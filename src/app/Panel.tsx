@@ -49,7 +49,10 @@ import {
   duplicateSelection,
   groupSelection,
   importAsset,
-  moveToBlock,
+  addBlockChild,
+  addChildLabel,
+  BLOCK_SPACING,
+  padLinked,
   removeImageItem,
   removeTextContent,
   renameGroup,
@@ -62,7 +65,9 @@ import {
   setImageItem,
   setImageRatio,
   setLayerProps,
+  setFreeInBlock,
   setLayout,
+  setPadLinked,
   setProps,
   setSlideSettings,
   setStyle,
@@ -559,21 +564,7 @@ function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
             <Switch
               label="Tự do trong Block"
               checked={objs.every((o) => !!o.free)}
-              onChange={(v) => {
-                for (const o of objs) {
-                  const m = geom.get(o.id);
-                  const p = o.parent ? geom.get(o.parent) : null;
-                  if (v && m && p)
-                    setProps([o.id], {
-                      free: true,
-                      x: Math.round(m.x - p.x),
-                      y: Math.round(m.y - p.y),
-                      w: Math.round(m.w),
-                      h: Math.round(m.h),
-                    });
-                  else if (!v) moveToBlock([o.id], { blockId: o.parent!, index: 9999 });
-                }
-              }}
+              onChange={(v) => setFreeInBlock(ids, v)}
             />
           </Row>
         </Section>
@@ -640,7 +631,7 @@ function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
   );
 }
 
-function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; adv: boolean }) {
+function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
   const { theme, u } = useCtx();
   const layout = block.layout!;
   const set = (patch: Partial<BlockLayout>, merge?: string) => setLayout(block.id, patch, merge);
@@ -648,10 +639,13 @@ function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; ad
   const kids = childrenOf(layer, block.id);
   const top = [block.id, ...ancestorIds(layer, block.id)].pop()!;
   const depth = blockDepth(layer, top);
+  useEditor((s) => s.padLink);
+  const linked = padLinked(block);
   const setSide = (i: number) => (v: number) => {
     const next = pad.map((x, k) => (k === i ? v : x));
     set({ padding: next.every((x) => x === next[0]) ? next[0] : next }, `padding:${block.id}:${i}`);
   };
+  const atDefault = layout.gap === BLOCK_SPACING.gap && layout.padding === BLOCK_SPACING.padding;
   return (
     <>
       <Section title="Bố cục">
@@ -711,7 +705,7 @@ function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; ad
             <OverrideMark
               on={typeof layout.gap === 'number'}
               name="Khoảng"
-              onReset={() => set({ gap: 'token:space.md' })}
+              onReset={() => set({ gap: BLOCK_SPACING.gap })}
             />
           }
         >
@@ -729,7 +723,7 @@ function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; ad
             <OverrideMark
               on={typeof layout.padding !== 'string'}
               name="Lề"
-              onReset={() => set({ padding: 'token:space.md' })}
+              onReset={() => set({ padding: BLOCK_SPACING.padding })}
             />
           }
         >
@@ -740,8 +734,16 @@ function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; ad
             max={400}
             onChange={(v) => set({ padding: v }, `padding:${block.id}`)}
           />
+          {/* Liên kết bật: đổi một cạnh thì cả bốn cạnh đổi theo. Tắt: chỉnh từng cạnh. */}
+          <IconButton
+            icon={linked ? 'link' : 'unlink'}
+            label="Liên kết bốn cạnh lề"
+            pressed={linked}
+            data-testid="pad-link"
+            onClick={() => setPadLinked(block.id, !linked)}
+          />
         </Row>
-        {(adv || Array.isArray(layout.padding)) && (
+        {!linked && (
           <>
             <Row label="Trên / phải">
               <NumberField label="Lề trên" value={pad[0]} min={0} max={400} onChange={setSide(0)} />
@@ -753,6 +755,16 @@ function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; ad
             </Row>
           </>
         )}
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          disabled={atDefault}
+          title="Đưa khoảng cách và lề về thông số gốc của Block"
+          data-testid="spacing-reset"
+          onClick={() => set({ ...BLOCK_SPACING })}
+        >
+          Đặt lại khoảng cách và lề
+        </button>
         <Row label="Căn chính">
           <Segmented
             label="Căn theo trục chính"
@@ -795,6 +807,14 @@ function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; ad
       </Section>
       <Section title={`Con (${kids.length})`}>
         {kids.length === 0 && <p className="empty">Kéo đối tượng vào Block.</p>}
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          title="Thêm vào cuối Block: nhân đôi con cuối cùng (Block trống thì thêm một Block con)"
+          onClick={() => addBlockChild(block.id)}
+        >
+          + {addChildLabel(block)}
+        </button>
         {kids.map((k, i) => (
           <div key={k.id} className="pn-child" data-testid="block-child">
             <button type="button" className="pn-child__name" onClick={() => selectDirect(k.id)}>
@@ -1518,7 +1538,7 @@ export function Panel({ width }: { width: number }) {
             </Section>
           )}
           <Geometry objs={objs} adv={adv} />
-          {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} adv={adv} />}
+          {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} />}
           {one && isCard && <CardPanel o={one} />}
           {one && QUIZ_OBJ_TYPES.includes(one.type) && <QuizObjPanel o={one} />}
           {sameType && !objs.some((o) => o.type === 'contentCard' || o.type === 'quizCard') && (

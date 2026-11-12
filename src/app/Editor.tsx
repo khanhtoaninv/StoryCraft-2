@@ -9,6 +9,7 @@ import { store, useEditor } from './ctx';
 import { closePreview } from './interact';
 import { Player } from '../player/Player';
 import { Panel } from './Panel';
+import { QuickBar } from './QuickBar';
 import { installShortcuts } from './shortcuts';
 import { Sidebar } from './Sidebar';
 import { Stage } from './Stage';
@@ -93,6 +94,7 @@ export function Editor({
         )}
         <main className="center">
           <Toolbar />
+          <QuickBar />
           <Stage />
         </main>
         {pnOpen && (

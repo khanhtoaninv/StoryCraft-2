@@ -112,3 +112,120 @@
   align-items: flex-start;
   gap: 2px;
 }
+
+/* ----- Bảng chọn mẫu Block ----- */
+.bp {
+  top: 100%;
+  left: 0;
+  width: 372px;
+  padding: var(--ui-space-2);
+}
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--ui-space-2);
+}
+.bp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.bp-item:hover {
+  border-color: var(--ui-accent);
+  background: var(--ui-surfaceAlt);
+}
+.bp-item__name {
+  font-size: var(--ui-size-xs);
+  text-align: center;
+}
+.bp-thumb {
+  width: 88px;
+  height: 60px;
+  pointer-events: none;
+}
+.bp-thumb__frame {
+  fill: var(--ui-bg);
+  stroke: var(--ui-textMuted);
+  stroke-width: 1;
+  stroke-dasharray: 2 1.5;
+}
+.bp-thumb__row {
+  fill: none;
+  stroke: var(--ui-kind-block);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 1;
+}
+.bp-thumb__cell {
+  fill: color-mix(in srgb, var(--ui-kind-block) 22%, transparent);
+  stroke: var(--ui-kind-block);
+  stroke-width: 0.8;
+}
+.bp-thumb__cell--img {
+  fill: color-mix(in srgb, var(--ui-kind-image) 30%, transparent);
+  stroke: var(--ui-kind-image);
+}
+.bp-thumb__cell--text {
+  fill: color-mix(in srgb, var(--ui-kind-text) 45%, transparent);
+  stroke: none;
+}
+.bp-mine {
+  margin-top: var(--ui-space-2);
+  padding-top: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+}
+.bp-mine__title {
+  font-size: var(--ui-size-xs);
+  color: var(--ui-textMuted);
+}
+.bp-mine__row {
+  display: flex;
+  align-items: center;
+}
+.bp-mine__row .ui-menu__item {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- Thanh thao tác nhanh (theo thứ đang chọn) ----- */
+.quickbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px var(--ui-space-1);
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--ui-space-2);
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  font-size: var(--ui-size-xs);
+}
+.quickbar__what {
+  color: var(--ui-textMuted);
+  margin-right: var(--ui-space-1);
+  white-space: nowrap;
+}
+.quickbar .ui-btn {
+  min-height: 24px;
+  padding: 0 var(--ui-space-2);
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+}
+.quickbar .ui-btn[aria-pressed='true'] {
+  background: var(--ui-selection);
+  border-color: var(--ui-accent);
+}
+.quickbar__sep {
+  width: 1px;
+  height: 16px;
+  background: var(--ui-border);
+}

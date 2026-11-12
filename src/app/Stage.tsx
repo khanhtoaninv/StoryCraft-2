@@ -40,8 +40,10 @@ import {
   insertQuizObj,
   insertObject,
   insertTemplate,
+  fillInBlock,
   lockedRatio,
   moveToBlock,
+  padLinked,
   setImageItem,
   setLayout,
   setCardPath,
@@ -112,6 +114,25 @@ function snapLines(layer: Layer, exclude: Set<string>, frame: { w: number; h: nu
     const r = rectOf(o);
     xs.push(r.x, r.x + r.w / 2, r.x + r.w);
     ys.push(r.y, r.y + r.h / 2, r.y + r.h);
+  }
+  return { xs, ys };
+}
+/** Đường bắt dính khi đổi cỡ một con trong Block: mép các con cùng cấp và mép trong của Block cha. */
+function blockSnapLines(layer: Layer, o: Obj, theme: Theme, u: number) {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const parent = findObj(layer, o.parent!);
+  const pr = parent ? geom.get(parent.id) : null;
+  if (parent?.layout && pr) {
+    const [pt, prt, pb, pl] = paddingOf(theme, parent.layout, u);
+    xs.push(pr.x + pl, pr.x + pr.w - prt);
+    ys.push(pr.y + pt, pr.y + pr.h - pb);
+  }
+  for (const k of childrenOf(layer, o.parent!)) {
+    if (k.id === o.id || k.hidden) continue;
+    const r = rectOf(k);
+    xs.push(r.x, r.x + r.w);
+    ys.push(r.y, r.y + r.h);
   }
   return { xs, ys };
 }
@@ -361,6 +382,7 @@ export function Stage() {
   const stateView = useEditor((s) => s.stateView);
   const hiddenLayers = useEditor((s) => s.hiddenLayers);
   const lockedLayers = useEditor((s) => s.lockedLayers);
+  useEditor((s) => s.padLink);
   const slide = store.slide;
   const layer = store.layer;
   const frame = course.frame;
@@ -516,13 +538,7 @@ export function Stage() {
         if (!moved || !last) return;
         const { dx, dy, drop } = last;
         const pos = new Map(objs.map((o) => [o.id, { x: rectOf(o).x + dx, y: rectOf(o).y + dy }]));
-        if (drop)
-          return moveToBlock(ids, {
-            blockId: drop.blockId,
-            index: drop.index,
-            free: ev.altKey,
-            pos,
-          });
+        if (drop) return moveToBlock(ids, { blockId: drop.blockId, index: drop.index, pos });
         const p = toLogical(ev.clientX, ev.clientY);
         const parentRect = sameParent ? geom.get(sameParent) : null;
         if (ghost || (parentRect && !contains(parentRect, p.x, p.y))) {
@@ -543,7 +559,10 @@ export function Stage() {
     const rot = free ? ((o.rot ?? 0) * Math.PI) / 180 : 0;
     const [hx, hy] = HANDLES[handle];
     const start = toLogical(e.clientX, e.clientY);
-    const lines = snapLines(lay, new Set([id, ...descendantIds(lay, id)]), frame);
+    // Trong Block: bắt dính vào mép các con cùng cấp và mép trong (sau lề) của Block cha.
+    const lines = o.parent
+      ? blockSnapLines(lay, o, course.theme, u)
+      : snapLines(lay, new Set([id, ...descendantIds(lay, id)]), frame);
     const cos = Math.cos(rot);
     const sin = Math.sin(rot);
     const ratio = lockedRatio(o); // Hình có tỉ lệ cố định: luôn giữ tỉ lệ khi đổi cỡ
@@ -568,7 +587,7 @@ export function Stage() {
           h = ratio !== null ? Math.max(8, w / ratio) : Math.max(8, r0.h * k);
         }
         const guides: Guide[] = [];
-        if (free && rot === 0 && !keep && !o.parent) {
+        if (rot === 0 && !keep) {
           const tol = SNAP_PX / scale;
           if (hx !== 0) {
             const edge = hx > 0 ? r0.x + w : r0.x + r0.w - w;
@@ -977,6 +996,14 @@ export function Stage() {
 
   /** Nhấp đúp tay nắm ở lề của Text / Nút: co khung cho khít chữ theo chiều đó (SPEC §3). */
   const fitByHandle = (o: Obj, handle: Handle) => {
+    // Đối tượng trong dòng dàn trang của Block: nhấp đúp tay nắm ở cạnh = lấp đầy theo chiều đó.
+    if (o.parent && !o.free) {
+      const [fx, fy] = HANDLES[handle];
+      store.breakMerge();
+      if (fx !== 0) fillInBlock([o.id], 'w');
+      if (fy !== 0) fillInBlock([o.id], 'h');
+      return;
+    }
     if (o.type !== 'text' && o.type !== 'button') return;
     const box = frameRef.current?.querySelector<HTMLElement>(`[data-oid="${o.id}"]`);
     const inner = box?.querySelector<HTMLElement>('[data-text-of]');
@@ -1108,11 +1135,16 @@ export function Stage() {
       .map(rectOf);
     const t = 6 * inv;
     const len = 28 * inv;
-    /** Kéo một cạnh đổi lề cạnh đó; giữ Shift đổi cả bốn cạnh. */
+    /** Liên kết lề bật (hoặc giữ Shift): kéo một cạnh đổi cả bốn cạnh; tắt: chỉ đổi cạnh đó. */
+    const linked = padLinked(single);
     const padApply = (side: 0 | 1 | 2 | 3, dir: 1 | -1) => (delta: number, shift: boolean) => {
       const v = Math.max(0, Math.round(pad[side] + delta * dir));
       const next = pad.map((x, i) => (i === side ? v : Math.round(x)));
-      setLayout(id, { padding: shift || next.every((x) => x === v) ? v : next }, `padding:${id}`);
+      setLayout(
+        id,
+        { padding: linked || shift || next.every((x) => x === v) ? v : next },
+        `padding:${id}`,
+      );
     };
     const out: {
       key: string;
@@ -1355,7 +1387,7 @@ export function Stage() {
                 className={`ov-space ov-space--${h.axis}`}
                 data-chrome
                 data-testid={`handle-${h.key}`}
-                title={`${h.label}: ${Math.round(h.value)} (kéo để đổi${h.key === 'gap' ? '' : '; Shift: cả bốn cạnh'})`}
+                title={`${h.label}: ${Math.round(h.value)} (kéo để đổi${h.key === 'gap' ? '' : '; liên kết lề bật hoặc giữ Shift: cả bốn cạnh'})`}
                 style={boxStyle(h.r)}
                 onPointerDown={(e) => startSpacing(e, h.axis, h.apply)}
               />

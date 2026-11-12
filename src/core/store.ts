@@ -36,6 +36,8 @@ export interface EditorState {
   /** Trạng thái chỉ dùng khi soạn, không lưu vào course (SPEC §8.2). */
   hiddenLayers: Record<string, boolean>;
   lockedLayers: Record<string, boolean>;
+  /** Liên kết bốn cạnh lề của Block (id → bật / tắt); chưa đặt = bật khi bốn cạnh đang bằng nhau. */
+  padLink: Record<string, boolean>;
   lastError: string | null;
 }
 
@@ -71,6 +73,7 @@ const EMPTY: EditorState = {
   saveStatus: 'idle',
   hiddenLayers: {},
   lockedLayers: {},
+  padLink: {},
   lastError: null,
 };
 

@@ -3,6 +3,12 @@ import type { ReactNode } from 'react';
 // Bộ icon nét 1,5 px kiểu Lucide, cỡ 16 / 20. Icon chỉ trang trí: nhãn nằm ở nút chứa nó.
 const PATHS = {
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  link: (
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  ),
+  unlink: (
+    <path d="m13 6 1-1a4 4 0 0 1 5.7 5.7l-1 1M11 18l-1 1a4 4 0 0 1-5.7-5.7l1-1M8 4v2M4 8h2M16 20v-2M20 16h-2" />
+  ),
   undo: <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
   redo: <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />,
   play: <path d="M7 5v14l12-7z" />,

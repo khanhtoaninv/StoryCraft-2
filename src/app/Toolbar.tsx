@@ -8,7 +8,6 @@ import { IconButton } from '../ui/IconButton';
 import {
   addLayer,
   alignSelection,
-  BLOCK_TEMPLATES,
   deleteTemplate,
   distributeSelection,
   insertBlockTemplate,
@@ -16,9 +15,9 @@ import {
   insertQuizObj,
   insertTemplate,
   reorderSelection,
-  type BlockTemplate,
   type QuizObjType,
 } from './commands';
+import { BlockPicker } from './BlockPicker';
 import { CardLibrary } from './CardLibrary';
 import { useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
@@ -88,38 +87,51 @@ export function Toolbar() {
   const mine = templates.filter((t) => t.kind === 'block');
   const ins = (k: InsertKind) => () => insertObject(k);
   const [library, setLibrary] = useState<'contentCard' | 'quizCard' | null>(null);
+  const [blocks, setBlocks] = useState(false);
   return (
     <div className="toolbar" data-testid="toolbar" role="toolbar" aria-label="Thanh công cụ">
       <div className="tb-group" aria-label="Thiết kế">
-        <Split
-          icon="block"
-          label="Block"
-          dragValue="block:col1"
-          disabled={locked}
-          onMain={() => insertBlockTemplate('col1')}
-          items={[
-            ...BLOCK_TEMPLATES.map((t) => ({ id: t.id, label: t.label })),
-            // Mẫu của tôi (SPEC §2.9): Block người dùng đã lưu từ Panel của Block.
-            ...(mine.length
-              ? mine.flatMap((t) => [
-                  { id: `tpl:${t.id}`, label: `Mẫu của tôi: ${t.name}` },
-                  { id: `del:${t.id}`, label: `Xóa mẫu: ${t.name}`, danger: true },
-                ])
-              : [
-                  {
-                    id: 'mine',
-                    label: 'Mẫu của tôi (chưa có)',
-                    disabled: true,
-                    hint: 'Chọn một Block rồi bấm "Lưu vào Mẫu của tôi" ở Panel',
-                  },
-                ]),
-          ]}
-          onPick={(id) => {
-            if (id.startsWith('tpl:')) insertTemplate(id.slice(4));
-            else if (id.startsWith('del:')) void deleteTemplate(id.slice(4));
-            else insertBlockTemplate(id as BlockTemplate);
-          }}
-        />
+        {/* Block: bấm mở bảng thumbnail các dạng Block (kéo nút vào khung = chèn Block trống). */}
+        <div className="tb-split">
+          <button
+            type="button"
+            className="ui-btn tb-main"
+            disabled={locked}
+            title="Chọn dạng Block (kéo nút vào khung để chèn Block trống)"
+            aria-haspopup="menu"
+            aria-expanded={blocks}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData(INSERT_MIME, 'block:empty');
+              e.dataTransfer.effectAllowed = 'copy';
+            }}
+            onClick={() => setBlocks(!blocks)}
+          >
+            <Icon name="block" />
+            Block
+          </button>
+          <button
+            type="button"
+            className="ui-btn tb-more"
+            aria-label="Danh sách Block"
+            aria-haspopup="menu"
+            aria-expanded={blocks}
+            disabled={locked}
+            onClick={() => setBlocks(!blocks)}
+          >
+            <Icon name="chevronDown" />
+          </button>
+          {blocks && (
+            <BlockPicker
+              mine={mine}
+              dragMime={INSERT_MIME}
+              onPick={(id) => insertBlockTemplate(id)}
+              onPickMine={insertTemplate}
+              onDeleteMine={(id) => void deleteTemplate(id)}
+              onClose={() => setBlocks(false)}
+            />
+          )}
+        </div>
         <Split
           icon="image"
           label="Hình"

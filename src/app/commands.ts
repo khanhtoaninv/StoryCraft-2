@@ -211,15 +211,22 @@ export function insertObject(
   return obj.id;
 }
 
-export type BlockTemplate = 'col1' | 'col2' | 'col3' | 'imageText' | 'grid2' | 'list';
+export type BlockTemplate =
+  'empty' | 'col1' | 'col2' | 'col3' | 'row2' | 'imageText' | 'grid2' | 'grid3' | 'list';
 export const BLOCK_TEMPLATES: { id: BlockTemplate; label: string }[] = [
+  { id: 'empty', label: 'Block trống' },
   { id: 'col1', label: '1 cột' },
   { id: 'col2', label: '2 cột' },
   { id: 'col3', label: '3 cột' },
+  { id: 'row2', label: 'Hàng 2 ô' },
   { id: 'imageText', label: 'Hàng ảnh–chữ' },
   { id: 'grid2', label: 'Lưới 2 × 2' },
+  { id: 'grid3', label: 'Lưới 3 × 2' },
   { id: 'list', label: 'Danh sách dọc' },
 ];
+
+/** Khoảng cách và lề gốc của Block (nút "đặt lại" đưa về đây). */
+export const BLOCK_SPACING = { gap: 'token:space.md', padding: 'token:space.md' } as const;
 
 function mkBlock(name: string, layout: Partial<BlockLayout>, extra: Partial<Obj> = {}): Obj {
   return {
@@ -239,8 +246,7 @@ function mkBlock(name: string, layout: Partial<BlockLayout>, extra: Partial<Obj>
       mode: 'flex',
       dir: 'column',
       wrap: false,
-      gap: 'token:space.md',
-      padding: 'token:space.md',
+      ...BLOCK_SPACING,
       justify: 'start',
       align: 'stretch',
       ...layout,
@@ -270,22 +276,32 @@ export function insertBlockTemplate(tpl: BlockTemplate, at?: { x: number; y: num
   const mk = (kind: InsertKind, patch: Partial<Obj> = {}) => ({ ...makeObject(kind, f), ...patch });
   let root: Obj;
   const kids: Obj[] = [];
-  if (tpl === 'col1') root = mkBlock('Block', { dir: 'column' }, pos);
-  else if (tpl === 'col2' || tpl === 'col3') {
+  if (tpl === 'empty') root = mkBlock('Block', { dir: 'column' }, pos);
+  else if (tpl === 'col1' || tpl === 'col2' || tpl === 'col3') {
+    // Cả ba mẫu cột cùng một cấu trúc: Block ngoài dàn ngang, mỗi cột là một Block con.
     root = mkBlock('Block', { dir: 'row' }, pos);
-    const n = tpl === 'col2' ? 2 : 3;
+    const n = tpl === 'col1' ? 1 : tpl === 'col2' ? 2 : 3;
     for (let i = 0; i < n; i++)
       kids.push(child(mkBlock(`Cột ${i + 1}`, { dir: 'column' }), root, i, fill));
+  } else if (tpl === 'row2') {
+    // Bảng theo hàng: Block ngoài dàn dọc, mỗi hàng là một Block ngang. Thêm hàng = nhân đôi hàng.
+    root = mkBlock('Các hàng', { dir: 'column' }, pos);
+    const row = child(mkBlock('Hàng 1', { dir: 'row', padding: 0 }), root, 0, fill);
+    kids.push(row);
+    for (let i = 0; i < 2; i++)
+      kids.push(child(mkBlock(`Ô ${i + 1}`, { dir: 'column' }), row, i, fill));
   } else if (tpl === 'imageText') {
-    root = mkBlock('Hàng', { dir: 'row' }, { ...pos, h: Math.round(f.h * 0.3) });
+    root = mkBlock('Các hàng', { dir: 'column' }, pos);
+    const row = child(mkBlock('Hàng', { dir: 'row', padding: 0 }), root, 0, fill);
     const col = child(
       mkBlock('Nội dung', { dir: 'column', gap: 'token:space.xs', padding: 0 }),
-      root,
+      row,
       1,
       fill,
     );
     kids.push(
-      child(mk('photo', { name: 'Hình', w: Math.round(w * 0.4) }), root, 0, {
+      row,
+      child(mk('photo', { name: 'Hình', w: Math.round(w * 0.3) }), row, 0, {
         w: 'fixed',
         h: 'fill',
       }),
@@ -296,9 +312,10 @@ export function insertBlockTemplate(tpl: BlockTemplate, at?: { x: number; y: num
       }),
       child(mk('text', { name: 'Mô tả', text: 'Mô tả' }), col, 1, fill),
     );
-  } else if (tpl === 'grid2') {
-    root = mkBlock('Lưới', { mode: 'grid', cols: 2, rows: 2 }, pos);
-    for (let i = 0; i < 4; i++)
+  } else if (tpl === 'grid2' || tpl === 'grid3') {
+    const cols = tpl === 'grid2' ? 2 : 3;
+    root = mkBlock('Lưới', { mode: 'grid', cols, rows: 2 }, pos);
+    for (let i = 0; i < cols * 2; i++)
       kids.push(child(mkBlock(`Ô ${i + 1}`, { dir: 'column' }), root, i, fill));
   } else {
     root = mkBlock('Danh sách', { dir: 'column' }, pos);
@@ -312,6 +329,57 @@ export function insertBlockTemplate(tpl: BlockTemplate, at?: { x: number; y: num
   }
   addObjects('Chèn Block', [root, ...kids], [root.id]);
   return root.id;
+}
+
+/** Tên nút "thêm con" của Block theo cách dàn: thêm hàng (dọc), thêm cột (ngang), thêm ô (lưới). */
+export function addChildLabel(block: Obj): string {
+  const l = block.layout;
+  if (l?.mode === 'grid') return 'Thêm ô';
+  return (l?.dir ?? 'row') === 'column' ? 'Thêm hàng' : 'Thêm cột';
+}
+/**
+ * Thêm một hàng / cột / ô vào cuối Block: nhân đôi con cuối cùng trong dòng dàn trang (giữ cấu trúc
+ * bên trong); Block chưa có con thì thêm một Block con trống lấp đầy.
+ */
+export function addBlockChild(blockId: string) {
+  const { layer } = cur();
+  const block = findObj(layer, blockId);
+  if (!block || block.type !== 'block' || isLayerLocked()) return;
+  const flow = childrenOf(layer, blockId).filter((o) => !o.free);
+  const last = flow[flow.length - 1];
+  let added: Obj[];
+  if (last) {
+    const ids = new Set([last.id, ...descendantIds(layer, last.id)]);
+    added = cloneObjects(layer.objects.filter((o) => ids.has(o.id)));
+    const top = added.find((o) => o.parent === blockId)!;
+    const m = /^(.*?)(\d+)$/.exec(last.name);
+    if (m) top.name = `${m[1]}${Number(m[2]) + 1}`;
+    top.order = (last.order ?? 0) + 0.5;
+    top.group = null;
+    delete top.groupName;
+  } else {
+    const l = block.layout!;
+    const name = l.mode === 'grid' ? 'Ô 1' : (l.dir ?? 'row') === 'column' ? 'Hàng 1' : 'Cột 1';
+    const dir = l.mode !== 'grid' && (l.dir ?? 'row') === 'column' ? 'row' : 'column';
+    const kid = child(mkBlock(name, { dir }), block, 0, { w: 'fill', h: 'fill' });
+    if (block.task) kid.task = block.task;
+    added = [kid];
+  }
+  const label = addChildLabel(block);
+  const ok = editLayer(label, (l) => {
+    l.objects.push(...added);
+    renumber(l, blockId);
+    // Lưới có số hàng cố định mà đã đầy: thêm một hàng lưới để ô mới có chỗ.
+    const b = findObj(l, blockId)!;
+    const lay = b.layout!;
+    if (lay.mode === 'grid' && lay.rows) {
+      const n = childrenOf(l, blockId).filter((o) => !o.free).length;
+      const cols = lay.cols ?? 2;
+      if (n > cols * lay.rows) lay.rows = Math.ceil(n / cols);
+    }
+  });
+  if (ok) warnDepth(blockId);
+  return ok;
 }
 
 /** Thêm ảnh vào thư viện và chèn Hình (dán ảnh / kéo tệp ảnh vào khung, SPEC §3). */
@@ -1231,7 +1299,7 @@ export interface DropSpec {
   blockId: string | null;
   /** Vị trí chèn giữa các con trong dòng dàn trang. */
   index: number;
-  /** Alt khi thả: đặt "tự do" trong Block. */
+  /** Đặt "tự do" trong Block (bật ở thanh thao tác nhanh hoặc Panel). */
   free?: boolean;
   /** Vị trí (đơn vị logic, theo khung) của góc trên trái từng đối tượng sau khi thả tự do. */
   pos?: Map<string, { x: number; y: number }>;
@@ -1289,7 +1357,8 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
         o.order = childrenOf(l, block.id).length;
       } else {
         delete o.free;
-        o.sizing ??= { w: 'fixed', h: 'fixed' };
+        // Mới vào Block: mặc định lấp đầy theo chiều ngang (đổi được ở Panel / thanh thao tác nhanh).
+        o.sizing ??= { w: 'fill', h: 'fixed' };
         o.rot = 0;
         moved.push(o);
       }
@@ -1318,6 +1387,58 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
   }
 }
 
+/** Bật / tắt "Tự do trong Block" cho các đối tượng đang nằm trong Block (giữ đúng chỗ đang hiển thị). */
+export function setFreeInBlock(ids: string[], free: boolean) {
+  const { layer } = cur();
+  for (const id of ids) {
+    const o = findObj(layer, id);
+    if (!o?.parent || !!o.free === free) continue;
+    if (!free) {
+      moveToBlock([id], { blockId: o.parent, index: 9999 });
+      continue;
+    }
+    const m = geom.get(id);
+    const p = geom.get(o.parent);
+    if (!m || !p) continue;
+    setProps([id], {
+      free: true,
+      x: Math.round(m.x - p.x),
+      y: Math.round(m.y - p.y),
+      w: Math.round(m.w),
+      h: Math.round(m.h),
+    });
+  }
+  store.select(ids, { scope: findObj(store.layer, ids[0])?.parent ?? null, groupScope: null });
+}
+
+/** Cho đối tượng trong dòng dàn trang của Block lấp đầy theo một chiều. */
+export function fillInBlock(ids: string[], axis: 'w' | 'h') {
+  const set = new Set(ids);
+  return editLayer('Lấp đầy trong Block', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || !o.parent || o.free) continue;
+      o.sizing = {
+        ...(o.sizing ?? {}),
+        [axis]: 'fill',
+        [axis === 'w' ? 'wPct' : 'hPct']: null,
+      };
+    }
+  });
+}
+
+/** Bốn cạnh lề của Block có đang liên kết không (mặc định bật khi bốn cạnh bằng nhau). */
+export function padLinked(block: Obj): boolean {
+  return store.getState().padLink[block.id] ?? !Array.isArray(block.layout?.padding);
+}
+export function setPadLinked(id: string, on: boolean) {
+  store.ui({ padLink: { ...store.getState().padLink, [id]: on } });
+}
+
+/** Đưa khoảng cách và lề của Block về thông số gốc. */
+export function resetBlockSpacing(id: string) {
+  return setLayout(id, { ...BLOCK_SPACING });
+}
+
 /** Ctrl Alt G: gói các đối tượng đang chọn vào một Block mới. */
 export function wrapInBlock() {
   const { s, layer } = cur();
@@ -1335,9 +1456,20 @@ export function wrapInBlock() {
   const sorted = objs
     .map((o, i) => ({ o, r: rects[i] }))
     .sort((a, b) => (dir === 'row' ? a.r.x - b.r.x : a.r.y - b.r.y));
+  // Khoảng cách giữa các con = khoảng trống trung bình đang có, để gói xong các con không xô lệch.
+  const gaps = sorted
+    .slice(1)
+    .map((it, i) =>
+      dir === 'row'
+        ? it.r.x - (sorted[i].r.x + sorted[i].r.w)
+        : it.r.y - (sorted[i].r.y + sorted[i].r.h),
+    );
+  const gap = gaps.length
+    ? Math.max(0, Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length))
+    : 0;
   const block = mkBlock(
     'Block',
-    { dir, padding: 0, align: 'start' },
+    { dir, padding: 0, gap, align: 'start' },
     { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h) },
   );
   const parentRect = parent ? geom.get(parent) : null;
