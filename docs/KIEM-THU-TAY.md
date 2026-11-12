@@ -1,0 +1,169 @@
+# Kế hoạch tự kiểm thử bằng tay · mốc 0–6
+
+Dành cho người duyệt. Mỗi dòng là một việc làm và kết quả mong đợi; đánh dấu `[x]` khi đạt, ghi lỗi vào cột cuối của bảng "Lỗi tìm thấy".
+Bộ kiểm tự động không thay thế phần này: nó không "nhìn" được cảm giác kéo thả, độ đẹp, độ rõ chữ.
+
+## 0. Chuẩn bị
+- Chạy app: `npm ci` (lần đầu) rồi `npm run dev`, mở địa chỉ in ra (thường `http://localhost:5173`). Dùng Chrome hoặc Edge bản mới.
+- Số bản hiện ở thanh trên (chữ nhỏ cạnh trạng thái lưu), đối chiếu với `package.json` (hiện `0.6.2`).
+- Nên mở thêm một cửa sổ ẩn danh để thử "máy sạch" (chưa có dữ liệu).
+- Kích thước màn hình thử: 1280 × 720 và 1920 × 1080.
+- Tệp mẫu: `docs/vi-du/course-mau.json`. Ảnh thử: một vài ảnh PNG/JPG bất kỳ; một tệp mp3 và một tệp mp4 ngắn.
+- Mẹo: mở DevTools (F12) tab Console; **mọi dòng đỏ trong lúc thao tác là lỗi cần ghi lại**.
+
+## Mốc 0 · Khung ứng dụng
+- [ ] Mở app: thấy thanh trên, thanh bên trái, màn thao tác ở giữa, Panel bên phải, thanh công cụ.
+- [ ] Ở 1280 × 720 và 1920 × 1080 khung không bị cắt, không có thanh cuộn thừa.
+- [ ] Nút sáng / tối đổi được; tải lại trang vẫn nhớ.
+- [ ] Kéo cạnh thanh bên và Panel đổi độ rộng; thu gọn / mở lại được; tải lại vẫn nhớ.
+- [ ] Bấm Tab đi hết các nút: có vòng tiêu điểm nhìn thấy rõ ở mọi nút.
+
+## Mốc 1 · Dữ liệu, lưu trữ, hoàn tác
+- [ ] Màn danh sách: tạo course mới (chọn tên, tỉ lệ khung, theme); mở được.
+- [ ] Nhân bản, đổi tên, xóa course: xóa luôn có hỏi xác nhận.
+- [ ] Nhập `course-mau.json`: có course mới, mở ra thấy nội dung đủ.
+- [ ] Sửa gì đó (thêm Text) → Ctrl Z hoàn tác → Ctrl Shift Z (hoặc Ctrl Y) làm lại: đúng từng bước.
+- [ ] Thao tác nhanh liên tiếp (gõ chữ, kéo ô số) gộp thành một bước hoàn tác; thử 20 thao tác khác nhau, hoàn tác hết được.
+- [ ] Tải lại trang (F5) sau khi thấy "Đã lưu": dữ liệu còn nguyên, mở lại đúng course.
+- [ ] Xuất course ra tệp JSON, xóa course, nhập lại: giống hệt (mở so tên, số slide, nội dung).
+- [ ] Nhập một tệp JSON sai (đổi đuôi tệp ảnh thành `.json`, hoặc xóa vài dấu ngoặc): có thông báo lỗi, course đang mở không hỏng.
+
+## Mốc 2 · Thanh bên, màn thao tác, đối tượng cơ bản
+**Thanh bên (Scene / Slide / Layer)**
+- [ ] Thêm / nhân đôi / xóa scene, slide, layer (xóa có hỏi). Đổi tên tại chỗ (bấm đúp). Kéo đổi thứ tự. Thu gọn / mở.
+- [ ] Nút mắt ẩn / hiện layer trên màn thao tác; nút khóa không cho sửa đối tượng của layer đó.
+- [ ] Trash: xóa đối tượng → vào Trash → khôi phục về đúng chỗ; xóa hẳn có hỏi.
+
+**Đối tượng** (thử đủ 7 loại + Audio, Video): Text, Hình, Nút, Line, Nền, Hotspot, Icon.
+- [ ] Chèn từ thanh công cụ (bấm nút) và kéo nút thả vào màn thao tác.
+- [ ] Kéo dời; đổi cỡ bằng 8 tay nắm; xoay bằng tay nắm xoay (Shift = bước 15°); có đường bắt dính khi gần mép / tâm.
+- [ ] Chọn nhiều bằng kéo khung chọn và Shift/Ctrl + bấm; đổi cỡ / xoay cả cụm.
+- [ ] Phím: Ctrl C / X / V / D (nhân đôi), Ctrl G (nhóm) / Ctrl Shift G (bỏ nhóm), Ctrl A, Delete, mũi tên (Shift = bước lớn).
+- [ ] Căn trái / giữa / phải / trên / giữa dọc / dưới; chia đều (cần từ 3 đối tượng); đưa lên / xuống một bậc.
+- [ ] Panel của từng loại hiện đúng ô; chuyển Cơ bản ↔ Nâng cao.
+- [ ] Xóa đối tượng có hậu quả (đang là đích của trigger) → hộp xác nhận liệt kê hậu quả; tick "Không nhắc lại" hoạt động.
+- [ ] Text: bấm đúp sửa chữ; bôi đen một đoạn → đậm / nghiêng / gạch chân / màu / cỡ trong dòng.
+- [ ] Hình: tải ảnh lên; bấm đúp chỉnh khung cắt (kéo để dời, cuộn để phóng); đổi tỉ lệ 1:1 / 4:3…; thêm nhiều hình (tối đa 12).
+- [ ] Audio / Video: tải tệp mp3 / mp4 hoặc dán link; biểu tượng hiện đúng.
+
+## Mốc 3 · Block
+- [ ] Chèn Block từ nút Block (và từng mẫu trong ▾: 1 cột, 2 cột, 3 cột, Hàng ảnh–chữ, Lưới 2 × 2, Danh sách dọc).
+- [ ] Panel Block: flex ↔ lưới, hướng, xuống dòng, khoảng, lề, căn: màn thao tác đổi ngay.
+- [ ] Kéo một đối tượng vào Block: có vạch chỉ chỗ thả; giữ Alt khi thả = đặt tự do trong Block.
+- [ ] Kéo tay nắm khoảng cách và lề của Block: số trên Panel đổi theo.
+- [ ] Cỡ con: cố định / lấp đầy / vừa nội dung; đổi cỡ Block thì các con giãn đúng.
+- [ ] Dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhân đôi hàng, đổi thứ tự hàng, thêm hàng: các hàng tự giãn.
+- [ ] Ctrl Alt G gói các đối tượng đang chọn vào Block; nút bỏ Block trả về đối tượng.
+- [ ] Nội dung vượt ra ngoài Block: hiện dấu "!" cảnh báo tràn.
+- [ ] Lồng quá 6 cấp: có cảnh báo.
+- [ ] Đổi tỉ lệ khung course (menu course): Block dàn lại, không vỡ.
+- [ ] Lưu một Block vào "Mẫu của tôi" (Panel Block), chèn lại từ ▾.
+
+## Mốc 4 · Theme
+- [ ] Course mới với theme "Mặc định": màu, font đúng; đối tượng mới lấy giá trị từ theme.
+- [ ] Menu course → đổi sang "Biển đêm": **mọi đối tượng đổi giao diện** (màu, font, bo); **UI của app (thanh bên, Panel, nút) không đổi một chút nào**.
+- [ ] Đối tượng đã chỉnh riêng một ô (ví dụ màu chữ) giữ ô đó sau khi đổi theme; các ô khác theo theme mới.
+- [ ] Panel: ô nào chỉnh riêng có chấm đánh dấu; bấm chấm = về theme từng ô; nút "Về theme" ở đầu Panel = cả đối tượng.
+- [ ] Đổi theme rồi Ctrl Z: quay về theme cũ.
+- [ ] Chữ nhỏ dưới ngưỡng chiếu: viền chấm cam trên màn thao tác + dòng cảnh báo ở Panel.
+- [ ] Xuất theme ra JSON; nhập lại. Thử nhập theme thiếu khóa (xóa vài mục màu) → được nhập và có báo "lấy mặc định"; nhập theme sai kiểu / tương phản kém → bị từ chối kèm lý do.
+- [ ] Bật "giảm chuyển động" của hệ điều hành rồi mở bài (Xem trước): hiệu ứng nền động tắt.
+
+## Mốc 5 · Trigger, biến, trình dạy
+**Xem trước và Dạy**
+- [ ] Nút Xem trước (thanh trên): chạy từ slide đang mở; Esc thoát. Nút Dạy: toàn màn hình.
+- [ ] Phím → ← PageUp/PageDown, Space chuyển slide; nút Trước / Sau; số slide đúng.
+- [ ] Mở `course-mau.json`, Xem trước: bấm Start mở Layer Bài học (phần Layer Bài học làm đầy đủ ở mốc 7, ở đây chỉ cần mở / đóng được).
+
+**Trigger** (Panel đối tượng → Tương tác): thử từng cặp, mỗi cặp một đối tượng nhỏ.
+- [ ] Sự kiện: bấm, bấm đúp, nhấn giữ, vào slide, rời slide, nhấn phím, biến thay đổi, media kết thúc.
+- [ ] Hành động: hiện / ẩn / bật tắt layer; đổi trạng thái; hiện / ẩn đối tượng; chuyển slide; phát / dừng âm; mở link; chuyển hình kế / đổi hình; phóng to ảnh; đặt / cộng / đảo biến; hiệu ứng nhấn mạnh; phát sự kiện ra ngoài.
+- [ ] Biến: tạo biến số; nút "cộng 1" nhiều lần; trigger có điều kiện `>=` chạy đúng khi đủ; chữ có `%tên biến%` cập nhật.
+- [ ] Slide đặt "Vào lại": **reset** → quay lại slide thì mọi thứ về đầu; **keep** → giữ trạng thái.
+
+**Layer phụ**
+- [ ] Layer phụ có "ẩn layer khác", "chặn bấm xuống dưới", nút ✕, "dừng layer nền": bật / tắt từng cái, kiểm tra khi dạy.
+- [ ] Mở layer A rồi từ A mở layer B: đóng B quay về A, đóng A quay về slide (lùi từng cấp).
+- [ ] Layer Audio, Video, Ảnh (gallery), Link: mỗi loại chạy đúng khi mở; video đóng được khi hết (nếu bật).
+- [ ] Khung nội dung (`box`) của layer thường: khi dạy đối tượng bị cắt theo khung; khi soạn thấy viền đứt.
+
+**Trạng thái, hiệu ứng, âm**
+- [ ] Trạng thái Click / Selected / Disabled: chỉnh ở Panel, khi dạy đổi đúng; Disabled thì không bấm được.
+- [ ] Hiệu ứng bấm (lún, trượt…), hiệu ứng vào, hiệu ứng nhấn mạnh chạy; **bật giảm chuyển động của hệ điều hành** thì tắt.
+- [ ] Đối tượng có âm hoặc dẫn tới video **luôn có biểu tượng báo trước** ở góc.
+- [ ] Hai âm cùng lúc: bấm đối tượng thứ hai thì âm thứ nhất dừng (chỉ một âm tại một thời điểm); bấm lại chính nó thì dừng.
+- [ ] Theme "Biển đêm": thấy cảnh nền (Panel Slide → Cảnh nền), nền động bong bóng chỉ khi dạy, âm bấm chung "pop" khi bấm nút.
+
+## Mốc 6 · Content Card và Quiz Card
+**Thư viện Content Card** (nút Content Card trên thanh công cụ)
+- [ ] Mở thư viện: 5 tab dạng + "Mẫu của tôi"; ảnh thu nhỏ vẽ đúng màu theme; Esc đóng.
+- [ ] Chèn từng dạng, ít nhất 2 mẫu mỗi dạng: Card ảnh (5 mẫu), Card thông tin (4), So sánh (3), Flashcard (3), Sơ đồ (Spider, Venn, Tree, Flow).
+- [ ] Kéo nút Content Card thả vào màn thao tác (chèn tại chỗ thả).
+
+**Soạn Content Card**
+- [ ] Bấm đúp chữ trên card: sửa tại chỗ, bấm ra ngoài là lưu; Ctrl Z hoàn tác.
+- [ ] Bấm một phần của card (ảnh, mô tả…): Panel hiện "Phần: …" với ô của phần đó.
+- [ ] Công tắc Phần bật / tắt: phần hiện / mất ngay.
+- [ ] **Đổi mẫu trong cùng dạng không mất nội dung** (nhập chữ → đổi mẫu → đổi lại: chữ còn). Đổi sang dạng khác: chữ trùng tên (tiêu đề…) được giữ.
+- [ ] Ảnh: tải ảnh lên; bấm đúp phần ảnh để kéo dời / cuộn phóng / Esc xong; đổi tỉ lệ ảnh; bố cục dọc / ngang / phủ ảnh.
+- [ ] So sánh: thêm cột (tối đa 4), xóa cột (có hỏi), đổi thứ tự cột, kiểu đánh dấu, ảnh đầu cột.
+- [ ] Flashcard: Panel đổi mặt đang soạn Trước / Sau, kiểu lật; thêm ảnh / âm cho từng mặt.
+- [ ] Sơ đồ: đổi kiểu Spider ↔ Tree ↔ Flow ↔ Venn (chữ giữ), đổi số nhánh / vòng / bước, hướng Flow; gắn ảnh cho một ô.
+- [ ] Co đều: kéo **góc** → cả card phóng cùng chữ (chữ co ngay lúc kéo); kéo **cạnh** làm card rộng hơn hẳn → bố cục đổi dọc → ngang.
+- [ ] Thu nhỏ card hoặc hạ chiều cao: phần kém quan trọng tự ẩn, tiêu đề không bao giờ ẩn, có viền cảnh báo khi soạn.
+- [ ] Hệ số co dưới 1,5: cảnh báo chữ nhỏ.
+- [ ] Mục Kiểu: đổi nền / màu nhấn / bo / bóng; chấm "chỉnh riêng" + về theme từng ô + nút "Kiểu về theme". Đổi theme course: ô theo theme đổi, ô chỉnh riêng giữ.
+- [ ] Lưu vào Mẫu của tôi; chèn lại từ thư viện (tab "Mẫu của tôi"); mở course khác vẫn thấy mẫu; xóa mẫu có hỏi.
+- [ ] Card có đủ thuộc tính đối tượng chung: kéo, xoay, ẩn lúc đầu, khóa, hiệu ứng vào (các phần hiện so le, cách nhau khoảng 0,1 s), trigger bấm.
+- [ ] Khi dạy: flashcard bấm lật qua lại, nút ↻ về mặt trước, Enter / Space cũng lật; Card ảnh mẫu "Video" bấm nút phát chạy được video đã gắn; nút nghe phát tệp âm (chưa có tệp thì máy đọc tiêu đề).
+
+**Quiz Card**
+- [ ] Thư viện Quiz Card: 5 dạng (Chọn đáp án 9 mẫu, Ghép và kéo thả 6, Điền gõ viết 4, Đúng / Sai 2, Gạch chân 1); chèn từng mẫu được.
+- [ ] Panel: đổi câu hỏi, sửa đáp án, tick đáp án đúng (khi soạn, đáp án đúng có viền đứt), thêm / xóa đáp án và câu, đổi kiểu câu, ảnh / âm / gợi ý / giải thích / điểm cho câu.
+- [ ] Thêm nhiều câu, mỗi câu một kiểu; chuyển câu bằng nút "Câu 1, Câu 2…".
+- [ ] Đổi mẫu trong cùng dạng: câu và đáp án giữ nguyên.
+
+**Làm bài khi dạy** (Xem trước): với **mỗi kiểu câu** thử ba tình huống: đúng, sai (còn lượt), sai đến hết lượt.
+
+| Kiểu | Cách trả lời | Mong đợi |
+|---|---|---|
+| Chọn một | bấm đáp án (+ Submit hoặc tự chấm tùy mẫu) | đúng: chữ "Great!" (theo theme), âm, pháo giấy |
+| Chọn nhiều | tick nhiều rồi Submit | chỉ đúng khi đúng đủ tập |
+| Đúng / Sai | bấm True / False (từng dòng nếu là danh sách) | |
+| Gạch chân | bấm từ cần gạch rồi Submit | |
+| Viết / Gõ | gõ vào ô, Enter hoặc Submit | không phân biệt hoa thường, thừa khoảng trắng vẫn đúng |
+| Điền chỗ trống | gõ từng chỗ | chỗ có nhiều đáp án "a/b" nhận cả hai |
+| Kéo thả ghép cặp / thẻ trên đích dưới | kéo thẻ vào ô, hoặc bấm thẻ rồi bấm ô | bấm thẻ đã đặt thì gỡ ra |
+| Phân loại vào nhóm | kéo thẻ vào nhóm | |
+| Kéo từ vào chỗ trống | kéo từ vào chỗ trống trong câu | |
+| Nối dây | bấm / kéo từ ô trái sang ô phải | có đường cong nối giữa hai chấm |
+
+- [ ] Sai: chữ "Try again!"; hết lượt: chữ báo, đáp án đúng được đánh dấu xanh, câu bị khóa (không đổi được).
+- [ ] Điểm / lượt thử hiện đúng; Panel Chấm: đổi số lượt (0 = vô hạn), ngưỡng đạt, bật "Giảm điểm theo lượt" (lượt 2 một nửa điểm), trừ điểm gợi ý.
+- [ ] Gợi ý chỉ hiện khi bấm nút; Giải thích chỉ hiện sau khi chấm xong câu.
+- [ ] Nhiều câu: nút "Tiếp" sang câu sau; cuối cùng hiện tổng điểm và Đạt / Chưa đạt theo ngưỡng. Mẫu "Nhiều câu cùng lúc": một Submit chấm tất cả.
+- [ ] Nút ↺ làm lại: điểm, lượt, trạng thái về đầu.
+- [ ] Bật "Xáo đáp án": đáp án đổi thứ tự mỗi lần mở; tắt thì giữ thứ tự soạn. Thẻ kéo thả luôn bị xáo.
+- [ ] **Bàn phím:** Tab vào đáp án, mũi tên chuyển, Enter / Space chọn, Tab tới Submit + Enter; **không bị nhảy sang slide khác**.
+- [ ] Đổi theme sang "Biển đêm": chữ phản hồi đổi theo theme ("Correct!" / "Not yet!").
+- [ ] Trigger: tạo trigger với nguồn là Quiz Card, sự kiện "Trả lời đúng" / "Trả lời sai" / "Hoàn thành" (ví dụ cộng biến, mở layer "Giỏi lắm"): chạy đúng.
+
+**Quiz đối tượng** (nút Quiz ▾): chèn đủ 5 loại: Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm.
+- [ ] Panel: sửa đáp án, đánh dấu đáp án đúng, số cột, lượt thử, điểm.
+- [ ] Quiz vùng bấm: chèn vài Hotspot, vào Panel của Quiz tick "Vùng" và "Đúng"; khi dạy bấm vùng sai → báo sai, bấm vùng đúng → báo đúng.
+- [ ] Khi dạy cả 5 loại chấm đúng / sai / hết lượt và phát sự kiện cho trigger.
+
+## Kiểm chéo cuối cùng
+- [ ] Tải lại trang giữa chừng: card, quiz, theme còn nguyên (nhớ chờ "Đã lưu").
+- [ ] Xuất course có card + quiz ra JSON, nhập lại, Xem trước: mọi thứ chạy như trước.
+- [ ] Mở `course-mau.json` ở Xem trước: Flashcard, Quiz Card, Card ảnh trong mẫu hiện và chạy được.
+- [ ] Thử ở chế độ sáng và tối của app: không có chữ mất tương phản.
+- [ ] Console không có dòng lỗi đỏ.
+
+## Lỗi tìm thấy
+| # | Mốc | Bước tái hiện | Mong đợi | Thực tế |
+|---|---|---|---|---|
+| 1 | | | | |
+
+## Chưa có ở mốc 0–6 (đừng tính là lỗi)
+Layer Bài học, Task, Task Quiz (mốc 7); Thư viện tài nguyên, giọng máy đọc nâng cao, Kho bài, Giáo trình, xuất / nhập Mẫu của tôi, Ctrl K (mốc 8); trợ năng và hiệu năng toàn diện (mốc 9). Dời khung `box` của layer bằng chuột chưa có (chỉ có ô số).
