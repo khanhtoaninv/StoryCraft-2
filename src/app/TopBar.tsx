@@ -31,15 +31,19 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const canRedo = useEditor((s) => s.canRedo);
   const status = useEditor((s) => s.saveStatus);
   const [menu, setMenu] = useState(false);
+  const [themeMenu, setThemeMenu] = useState(false);
   const themeFile = useRef<HTMLInputElement>(null);
 
-  const items: MenuItem[] = [
+  const themeItems: MenuItem[] = [
     ...BUILTIN_THEMES.map((t) => ({
       id: `theme:${t.id}`,
       label: `Theme: ${t.name}${course.theme.id === t.id ? ' ✓' : ''}`,
     })),
     { id: 'theme-import', label: 'Nhập theme (JSON)…' },
     { id: 'theme-export', label: 'Xuất theme (JSON)' },
+  ];
+  const items: MenuItem[] = [
+    ...themeItems,
     ...RATIOS.map((r) => ({
       id: `ratio:${r}`,
       label: `Tỉ lệ khung ${r}${course.frame.ratio === r ? ' ✓' : ''}`,
@@ -106,6 +110,25 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         disabled={!canRedo}
         onClick={() => store.redo()}
       />
+      {/* Đổi theme của course: nút riêng để dễ thấy (cũng có trong Menu course). */}
+      <span className="topbar__menu">
+        <button
+          type="button"
+          className="ui-btn"
+          title={`Theme của course: ${course.theme.name}. Bấm để đổi, nhập hoặc xuất theme.`}
+          data-testid="theme-btn"
+          aria-haspopup="menu"
+          aria-expanded={themeMenu}
+          onClick={() => setThemeMenu(!themeMenu)}
+        >
+          Theme: {course.theme.name}
+        </button>
+        {themeMenu && (
+          <div className="ui-menu--right-wrap">
+            <Menu items={themeItems} onPick={pick} onClose={() => setThemeMenu(false)} />
+          </div>
+        )}
+      </span>
       <button
         type="button"
         className="ui-btn"

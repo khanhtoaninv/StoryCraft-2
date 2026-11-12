@@ -38,8 +38,10 @@
   pointer-events: auto;
 }
 /* Dấu hiệu chỉ có khi soạn, vẽ trên đối tượng bài giảng bằng màu của UI app. */
+/* Hotspot: tấm xanh trong suốt để dễ thấy khi soạn (khi dạy vẫn vô hình). */
 .stage__canvas [data-type='hotspot'] {
-  outline: calc(2px * var(--inv)) dashed var(--ui-textMuted);
+  background: color-mix(in srgb, var(--ui-hotspotFill) 30%, transparent);
+  outline: calc(2px * var(--inv)) solid color-mix(in srgb, var(--ui-hotspotFill) 85%, transparent);
   outline-offset: calc(-1px * var(--inv));
 }
 .stage__canvas [data-type='block'] {
@@ -281,6 +283,11 @@
 }
 .ov-textbar__btn:hover {
   background: var(--ui-surfaceAlt);
+}
+.ov-textbar__btn[aria-pressed='true'] {
+  background: var(--ui-selection);
+  color: var(--ui-accentStrong);
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
 }
 .ov-textbar__b {
   font-weight: 800;

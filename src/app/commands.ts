@@ -1195,8 +1195,11 @@ export function reorderSelection(move: OrderMove) {
   });
 }
 
-/** Kéo thả trong cây ở thanh bên: đặt `id` ngay trước `beforeId` (cùng cấp). */
-export function moveObjectBefore(id: string, beforeId: string) {
+/**
+ * Kéo thả trong cây ở thanh bên: đặt `id` ngay trước `beforeId` (cùng cấp). `after` = đặt ngay sau
+ * (cấp layer hiện đảo thứ tự vẽ nên "phía trên hàng đích" nghĩa là sau nó trong mảng).
+ */
+export function moveObjectBefore(id: string, beforeId: string, after = false) {
   const { layer } = cur();
   const a = findObj(layer, id);
   const b = findObj(layer, beforeId);
@@ -1204,11 +1207,7 @@ export function moveObjectBefore(id: string, beforeId: string) {
   editLayer('Đổi thứ tự', (l) => {
     const list = childrenOf(l, a.parent ?? null).filter((o) => o.id !== id);
     const moving = findObj(l, id)!;
-    list.splice(
-      list.findIndex((o) => o.id === beforeId),
-      0,
-      moving,
-    );
+    list.splice(list.findIndex((o) => o.id === beforeId) + (after ? 1 : 0), 0, moving);
     if (a.parent)
       list.forEach((o, i) => {
         o.order = i;

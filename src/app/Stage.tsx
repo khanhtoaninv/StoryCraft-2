@@ -210,7 +210,33 @@ function findDrop(
 
 /** Thanh định dạng chữ trong dòng, hiện khi đang sửa chữ tại chỗ (SPEC §3: đậm, nghiêng, gạch chân, màu, cỡ). */
 function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
-  const run = (cmd: InlineCommand) => () => applyInline(cmd);
+  // Trạng thái đậm / nghiêng / gạch chân của phần chữ đang bôi (đổi theo vùng chọn).
+  const [on, setOn] = useState({ bold: false, italic: false, underline: false });
+  useEffect(() => {
+    const read = () => {
+      const q = (name: string) => {
+        try {
+          return document.queryCommandState(name);
+        } catch {
+          return false;
+        }
+      };
+      const next = { bold: q('bold'), italic: q('italic'), underline: q('underline') };
+      setOn((cur) =>
+        cur.bold === next.bold && cur.italic === next.italic && cur.underline === next.underline
+          ? cur
+          : next,
+      );
+    };
+    read();
+    document.addEventListener('selectionchange', read);
+    return () => document.removeEventListener('selectionchange', read);
+  }, []);
+  const run = (cmd: InlineCommand) => () => {
+    applyInline(cmd);
+    // execCommand không phát selectionchange khi vùng chọn giữ nguyên: đọc lại trạng thái ngay.
+    document.dispatchEvent(new Event('selectionchange'));
+  };
   // Không để nút lấy tiêu điểm: giữ vùng chữ đang bôi và không làm kết thúc việc sửa chữ.
   const keep = {
     onPointerDown: (e: ReactPointerEvent) => e.preventDefault(),
@@ -232,6 +258,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         type="button"
         className="ov-textbar__btn ov-textbar__b"
         aria-label="Đậm"
+        aria-pressed={on.bold}
         title="Đậm (Ctrl B)"
         {...keep}
         onClick={run({ kind: 'bold' })}
@@ -242,6 +269,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         type="button"
         className="ov-textbar__btn ov-textbar__i"
         aria-label="Nghiêng"
+        aria-pressed={on.italic}
         title="Nghiêng (Ctrl I)"
         {...keep}
         onClick={run({ kind: 'italic' })}
@@ -252,6 +280,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         type="button"
         className="ov-textbar__btn ov-textbar__u"
         aria-label="Gạch chân"
+        aria-pressed={on.underline}
         title="Gạch chân (Ctrl U)"
         {...keep}
         onClick={run({ kind: 'underline' })}

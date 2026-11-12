@@ -100,7 +100,9 @@ function dropProps(type: 'slide' | 'layer' | 'obj', onDrop: (id: string) => void
 
 function ObjRows({ layer, parent, depth }: { layer: Layer; parent: string | null; depth: number }) {
   const sel = useEditor((s) => s.sel);
-  const list = parent ? childrenOf(layer, parent) : rootObjects(layer);
+  // Cấp layer: hàng trên cùng = đối tượng nằm trên cùng ở màn thao tác (đảo thứ tự vẽ).
+  // Trong Block: giữ thứ tự dàn trang (con đầu tiên ở trên).
+  const list = parent ? childrenOf(layer, parent) : [...rootObjects(layer)].reverse();
   const rows: ReactNode[] = [];
   const seenGroups = new Set<string>();
   for (const o of list) {
@@ -155,7 +157,7 @@ function ObjRow({
         style={{ paddingLeft: 8 + depth * 14 }}
         onClick={(e) => selectDirect(o.id, e.shiftKey || e.ctrlKey || e.metaKey)}
         {...dragProps('obj', o.id)}
-        {...dropProps('obj', (id) => moveObjectBefore(id, o.id))}
+        {...dropProps('obj', (id) => moveObjectBefore(id, o.id, !o.parent))}
       >
         <span className="sb-kind" style={{ color: kindVar(o.type) }} title={typeName(o.type)}>
           <Icon name={KIND_ICON[o.type]} />
@@ -180,7 +182,6 @@ export function Sidebar({ width }: { width: number }) {
   );
   const slide = store.slide;
   const layer = store.layer;
-  const currentScene = course.scenes.find((sc) => sc.slides.some((s) => s.id === slideId));
   const toggle = (id: string) => {
     const next = { ...collapsed, [id]: !collapsed[id] };
     setCollapsed(next);
@@ -197,8 +198,7 @@ export function Sidebar({ width }: { width: number }) {
           <IconButton icon="plus" label="Thêm scene" onClick={addScene} />
         </div>
         {course.scenes.map((sc) => {
-          // Scene chứa slide đang mở luôn mở (SPEC §8.2).
-          const open = !collapsed[sc.id] || sc.id === currentScene?.id;
+          const open = !collapsed[sc.id];
           return (
             <div key={sc.id} data-testid="scene" data-scene={sc.id}>
               <div

@@ -52,6 +52,7 @@
   --ui-kind-card: #4338ca;
   --ui-kind-quiz: #b91c1c;
   --ui-kind-lesson: #15803d;
+  --ui-hotspotFill: #2563eb; /* tấm Hotspot khi soạn (xanh, vẽ trong suốt) */
 }
 
 :root[data-ui-theme='dark'] {
@@ -83,4 +84,5 @@
   --ui-kind-card: #818cf8;
   --ui-kind-quiz: #f87171;
   --ui-kind-lesson: #4ade80;
+  --ui-hotspotFill: #60a5fa;
 }
