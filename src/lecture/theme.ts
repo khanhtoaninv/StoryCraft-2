@@ -1,4 +1,4 @@
-// Theme bài giảng (SPEC §7). Lớp này KHÔNG dùng token `--ui-*` của UI app.
+// Theme bài giảng (SPEC §7). Lớp này KHÔNG dùng token của UI app.
 import defaultTheme from '../../docs/theme-mac-dinh.json';
 import type { Course, Theme } from '../core/types';
 import ocean from './themes/ocean.json';

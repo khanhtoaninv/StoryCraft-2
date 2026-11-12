@@ -102,6 +102,9 @@ test('đổi theme không làm đổi một điểm ảnh nào của UI app', as
   await setup(page);
   await clickEmpty(page);
   await noToast(page);
+  // Chờ phông chữ của UI tải xong để ảnh trước / sau không khác nhau vì phông dự phòng.
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByTestId('save-status')).toHaveText('Đã lưu');
   const shot = () =>
     page.screenshot({
       mask: [page.locator('[data-lecture]')],
@@ -215,13 +218,11 @@ test('nhập theme không hợp lệ (tương phản kém, sai kiểu, JSON hỏ
     await page.getByTestId('theme-file').setInputFiles(themeFile(data));
     await expect(page.locator('.ui-toast--error').last()).toContainText(msg);
   }
-  await page
-    .getByTestId('theme-file')
-    .setInputFiles({
-      name: 'hong.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('{ hỏng'),
-    });
+  await page.getByTestId('theme-file').setInputFiles({
+    name: 'hong.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{ hỏng'),
+  });
   await expect(page.locator('.ui-toast--error').last()).toContainText('Không nhập được theme');
   expect((await course(page)).theme).toEqual(before);
 });
@@ -275,13 +276,11 @@ test('theme có sẵn có bản mới: hỏi "Cập nhật theme", không tự �
   old.theme.version = 0;
   old.theme.tokens.color.primary = '#111111';
   await page.goto('/');
-  await page
-    .getByTestId('course-file')
-    .setInputFiles({
-      name: 'cu.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(old)),
-    });
+  await page.getByTestId('course-file').setInputFiles({
+    name: 'cu.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(old)),
+  });
   await page.getByTestId('course-item').first().getByRole('button').first().click();
   await expect(dialog(page)).toContainText('Cập nhật theme?');
   expect((await course(page)).theme.version).toBe(0);

@@ -6,7 +6,6 @@ export const SAMPLE_PATH = 'docs/vi-du/course-mau.json';
 export const sampleCourse = () => JSON.parse(readFileSync(SAMPLE_PATH, 'utf8'));
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc không có kiểu ở phía kiểm */
-const sc = () => (window as any).__sc;
 
 export interface Rect {
   x: number;
@@ -41,10 +40,11 @@ export async function openSample(page: Page) {
   await expect(page.getByTestId('canvas')).toBeVisible();
 }
 
-export const course = (page: Page) => page.evaluate(() => sc().store.getState().course);
+export const course = (page: Page) =>
+  page.evaluate(() => (window as any).__sc.store.getState().course);
 export const state = (page: Page) =>
   page.evaluate(() => {
-    const s = sc().store.getState();
+    const s = (window as any).__sc.store.getState();
     return {
       sel: s.sel as string[],
       scope: s.scope as string | null,
@@ -56,18 +56,20 @@ export const state = (page: Page) =>
     };
   });
 /** Đối tượng của layer đang soạn. */
-export const objs = (page: Page): Promise<any[]> => page.evaluate(() => sc().store.layer.objects);
+export const objs = (page: Page): Promise<any[]> =>
+  page.evaluate(() => (window as any).__sc.store.layer.objects);
 export const objByName = async (page: Page, name: string) =>
   (await objs(page)).find((o) => o.name === name);
 export const trash = (page: Page): Promise<any[]> =>
-  page.evaluate(() => sc().store.slide.trash ?? []);
-export const slide = (page: Page): Promise<any> => page.evaluate(() => sc().store.slide);
+  page.evaluate(() => (window as any).__sc.store.slide.trash ?? []);
+export const slide = (page: Page): Promise<any> =>
+  page.evaluate(() => (window as any).__sc.store.slide);
 /** Hình học đo được (đơn vị logic) của đối tượng theo tên. */
 export async function rectOf(page: Page, name: string): Promise<Rect> {
   await page.waitForTimeout(50);
   return page.evaluate((n) => {
-    const o = sc().store.layer.objects.find((x: any) => x.name === n);
-    return sc().geom.get(o.id);
+    const o = (window as any).__sc.store.layer.objects.find((x: any) => x.name === n);
+    return (window as any).__sc.geom.get(o.id);
   }, name);
 }
 /** Chờ lưu xong (trạng thái "Đã lưu"). */
@@ -77,7 +79,7 @@ export const saved = (page: Page) =>
 /** Thêm thẳng đối tượng vào layer đang soạn qua hàm chỉnh sửa trung tâm (chỉ để dựng dữ liệu kiểm). */
 export async function addObjects(page: Page, list: Record<string, unknown>[]) {
   await page.evaluate((items) => {
-    const { store } = sc();
+    const { store } = (window as any).__sc;
     const s = store.getState();
     store.edit('dựng dữ liệu kiểm', (d: any) => {
       for (const sc2 of d.scenes)
@@ -105,7 +107,7 @@ export async function addObjects(page: Page, list: Record<string, unknown>[]) {
 /** Sửa dữ liệu course qua hàm chỉnh sửa trung tâm (chỉ để dựng dữ liệu kiểm). */
 export async function editCourse(page: Page, fn: string) {
   await page.evaluate((src) => {
-    const { store } = sc();
+    const { store } = (window as any).__sc;
     const recipe = new Function('d', 's', src);
     store.edit('dựng dữ liệu kiểm', (d: any) => recipe(d, store.getState()));
   }, fn);
@@ -120,7 +122,7 @@ export async function objEl(page: Page, name: string): Promise<Locator> {
 }
 /** Tỉ lệ hiển thị hiện tại (px màn hình / đơn vị logic). */
 export async function scaleOf(page: Page): Promise<number> {
-  const w = await page.evaluate(() => sc().store.getState().course.frame.w);
+  const w = await page.evaluate(() => (window as any).__sc.store.getState().course.frame.w);
   const box = (await canvas(page).boundingBox())!;
   return box.width / w;
 }
@@ -194,7 +196,7 @@ export async function clickObject(
 }
 /** Bấm chỗ trống trên khung (góc dưới phải) để bỏ chọn. */
 export async function clickEmpty(page: Page) {
-  const f = await page.evaluate(() => sc().store.getState().course.frame);
+  const f = await page.evaluate(() => (window as any).__sc.store.getState().course.frame);
   const p = await toScreen(page, f.w - 6, f.h - 6);
   await page.mouse.click(p.x, p.y);
 }

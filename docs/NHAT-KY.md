@@ -1,17 +1,17 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Mốc:** 0 đã xong và đã chạy kiểm (22/22). **Mốc 1, 2, 3, 4 đã code xong, CHƯA chạy test** (theo quy trình: chờ người dùng ra lệnh "chạy test"). Chưa sang mốc 5.
+- **Mốc:** 0, 1, 2, 3, 4 đã code xong và **đã chạy test, đạt 122/122** (đơn vị 48/48, trình duyệt 74/74, gồm hồi quy mốc 0). Chờ người dùng duyệt. Chưa sang mốc 5.
 - **Đã làm (mốc 1–4):**
   - Mốc 1: kiểu dữ liệu + kiểm hợp lệ (Ajv theo schema, id trùng, formatVersion); hàm `edit` trung tâm (`src/core/store.ts`); hoàn tác / làm lại 200 bước, gộp 1,5 s; lưu IndexedDB qua giao diện `CourseStorage`; màn danh sách course (tạo, mở, nhân bản, đổi tên, xóa có hỏi); xuất / nhập JSON.
   - Mốc 2: thanh bên Scene / Slide / Layer / cây đối tượng / Trash; màn thao tác (chọn, kéo, đổi cỡ, xoay, bắt dính, khung chọn, sửa chữ tại chỗ, phóng / vừa khung); phím tắt §8.6 (trừ Ctrl K); xóa có hỏi + "Không nhắc lại" + hậu quả; thanh công cụ §8.3; Panel theo ngữ cảnh; 7 đối tượng cơ bản + Audio, Video (chỉ hình, chưa phát).
   - Mốc 3: Block flex / lưới, cỡ con, "Tự do trong Block", lồng nhiều cấp, 6 mẫu, kéo thả có vạch chỉ chỗ thả, Alt = tự do, Ctrl Alt G, Bỏ Block, tay nắm khoảng cách / lề, báo tràn, cảnh báo quá 6 cấp, Panel Block và "Trong Block", đổi tỉ lệ khung.
   - Mốc 4: theme mặc định + theme thứ hai "Biển đêm"; mọi kiểu lấy từ token; chấm "chỉnh riêng" + "về theme" từng ô và cả đối tượng; đổi theme; nhập / xuất theme có kiểm (bù khóa thiếu, từ chối sai kiểu / tương phản kém); cảnh báo chữ nhỏ; hỏi "Cập nhật theme"; `prefers-reduced-motion`.
-- **Kiểm:** đã VIẾT bộ kiểm, chưa chạy: đơn vị `src/core/core.test.ts`, `src/lecture/theme.test.ts`, `src/ui/tokens.test.ts`; trình duyệt `e2e/m1-data`, `m2-editor`, `m3-block`, `m4-theme` và `shell` (mốc 0, đã sửa để tạo course trước vì trang đầu giờ là danh sách course). Chỉ mới chạy typecheck, lint, build (đều sạch) và mở thử app bằng trình duyệt để xem có chạy không (không phải bộ kiểm).
-- **Việc dở dang / bước kế tiếp:** (1) người dùng ra lệnh "chạy test" → chạy `npm test` và `npm run test:e2e`, sửa kiểm đỏ (kiểm viết khi chưa chạy nên chắc chắn có chỗ phải chỉnh); (2) người dùng duyệt mốc 0–4 và mục "Tự quyết"; (3) làm mốc 5 khi có lệnh.
+- **Kiểm (12/11/2026):** `npm test` đạt 48/48; `npm run test:e2e` đạt 74/74, chạy 2 lần liên tiếp đều xanh (`shell` 12, `m1-data` 10, `m2-editor` 26, `m3-block` 13, `m4-theme` 13). Lint, build sạch. Lần chạy đầu có 2 chỗ đỏ, đều do tệp kiểm chứ không do app: hàm trợ giúp trong `e2e/helpers.ts` gọi nhầm biến ngoài trình duyệt; kiểm "UI không đổi điểm ảnh" chụp ảnh trước khi phông chữ tải xong. Thêm 1 chỗ đỏ ở kiểm đơn vị do một dòng chú thích trong `src/lecture/theme.ts` nhắc tên token UI.
+- **Việc dở dang / bước kế tiếp:** không còn việc dở. (1) Người dùng duyệt mốc 0–4 và mục "Tự quyết"; (2) làm mốc 5 khi có lệnh "code".
 - **Chưa làm trong mốc 1–4 (so với đặc tả §3, §8, §2.9, §7):** hít khoảng cách đều; đổi cỡ / xoay nhiều đối tượng cùng lúc; định dạng chữ trong dòng, viền chữ, bóng chữ; Text nhiều nội dung, Hình nhiều hình (chỉ vẽ nội dung đầu); chỉnh khung cắt ảnh, tỉ lệ hình; nhấp đúp lề co khít; tên nhóm; "Cơ bản / Nâng cao"; chọn tệp cho Audio / Video; cỡ cố định theo % và trọng số lấp đầy (schema chưa có khóa); min / max chỉ áp trục chính; tay nắm lề chỉ đổi lề đều 4 phía; "Mẫu của tôi"; cảnh nền và hiệu ứng nền động của theme; màu chữ tự đủ tương phản; ô lệnh nhanh Ctrl K (mốc 8). Panel mục Trạng thái / Hiệu ứng / Trigger thuộc mốc 5.
 - **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0; mốc 1–4 (sau khi chạy test); các mục "Tự quyết"; quy tắc "code xong chờ lệnh chạy test".
+- **Chờ người dùng duyệt:** mốc 0–4; các mục "Tự quyết" (đặc biệt: nghĩa của `text.*.pct`, token `ui.accentStrong`); quy tắc "code xong chờ lệnh chạy test".
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -57,3 +57,4 @@
 - 12/11/2026: thêm quy tắc: code xong chờ lệnh "chạy test" mới chạy kiểm (`CLAUDE.md`).
 - 12/11/2026: bổ sung mốc 2 trong `KE-HOACH-DUNG.md` (thanh công cụ, chia đều, Audio / Video), người dùng duyệt.
 - 12/11/2026: code xong mốc 1, 2, 3, 4 và viết bộ kiểm. Test: chưa chạy (chờ lệnh). Typecheck, lint, build sạch.
+- 12/11/2026: chạy test mốc 0–4 theo lệnh. Đạt 122/122 (đơn vị 48/48, trình duyệt 74/74). Sửa 3 chỗ trong tệp kiểm / chú thích, không sửa hành vi app.
