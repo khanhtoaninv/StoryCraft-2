@@ -138,6 +138,17 @@ export const QUIZ_PRESETS: QuizPreset[] = [
     size: [900, 760],
   },
   {
+    id: 'choice-all',
+    form: 'choice',
+    name: 'Nhiều câu cùng lúc',
+    kinds: ['one', 'many'],
+    parts: [...BASE, 'score'],
+    variant: { opts: 'list', all: true },
+    guide: 'Trả lời mọi câu rồi bấm Submit',
+    count: 3,
+    size: [1200, 900],
+  },
+  {
     id: 'match-pairs',
     form: 'match',
     name: 'Ghép cặp hai cột',

@@ -14,7 +14,7 @@ import {
 } from 'react';
 import './card.css';
 import './quiz.css';
-import { hideOrder, Ico, Pic, Txt, useFit, useRootRef, type CardEnv } from './kit';
+import { hideOrder, Ico, liveScale, Pic, Txt, useFit, useRootRef, type CardEnv } from './kit';
 import { DEFAULT_SCALE, lookVars } from './model';
 import {
   blanksOf,
@@ -897,7 +897,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const { obj, ctx } = env;
   const { quiz, run, live, act, setter, fbText } = useQuiz(env);
   const ref = useRootRef();
-  const scale = quiz.scale ?? DEFAULT_SCALE;
+  const scale = liveScale(env, quiz.scale ?? DEFAULT_SCALE);
   const { vars, fontPx, small } = lookVars(
     ctx.course.theme,
     ctx.course.frame,
@@ -1033,6 +1033,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
       data-quiz={quiz.form}
       data-preset={quiz.preset}
       data-layout={quiz.layout === 'row' ? 'row' : 'column'}
+      data-all={all ? '1' : undefined}
       data-over={!ctx.play && over ? '1' : undefined}
       data-hid={hidden.length ? hidden.join(' ') : undefined}
       data-small-card={!ctx.play && small ? '1' : undefined}

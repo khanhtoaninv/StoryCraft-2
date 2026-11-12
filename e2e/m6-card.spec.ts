@@ -349,3 +349,58 @@ test('card có đủ thuộc tính đối tượng chung: kéo, ẩn lúc đầu
     ),
   ).toBe(1);
 });
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+test('khung cắt ảnh của card: bấm đúp phần ảnh rồi kéo để dời, cuộn để phóng, Esc để xong', async ({
+  page,
+}) => {
+  await createCourse(page);
+  await insertCard(page, 'Card ảnh', 'media-vertical');
+  await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
+  await patchCard(page, `o.card.media.img = 'asset:a_pic';`);
+  const pic = root(page).locator('[data-part="img"]');
+  await pic.dblclick({ position: { x: 40, y: 40 } });
+  await expect(page.getByTestId('crop-box')).toBeVisible();
+  const b = (await pic.boundingBox())!;
+  const from = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  await dragScreen(page, from, { x: from.x - b.width / 4, y: from.y });
+  let crop = (await cardOf(page)).card.look.imgCrop;
+  expect(crop.x).toBeGreaterThan(70);
+  expect(crop.y).toBe(50);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.wheel(0, -100);
+  await expect.poll(async () => (await cardOf(page)).card.look.imgCrop.zoom).toBeGreaterThan(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('crop-box')).toHaveCount(0);
+  crop = (await cardOf(page)).card.look.imgCrop;
+  await expect(pic.locator('img')).toHaveCSS('object-position', `${crop.x}% ${crop.y}%`);
+});
+
+test('kéo góc: chữ co theo ngay trong lúc kéo', async ({ page }) => {
+  await createCourse(page);
+  await insertCard(page, 'Card thông tin', 'info-icon');
+  const font0 = await root(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const se = (await page.getByTestId('handle-se').boundingBox())!;
+  const from = { x: se.x + se.width / 2, y: se.y + se.height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 60, from.y + 60, { steps: 6 });
+  const mid = await root(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(mid).toBeGreaterThan(font0);
+  expect((await cardOf(page)).card.scale).toBe(1.5); // chưa nhả chuột: dữ liệu chưa đổi
+  await page.mouse.up();
+  expect((await cardOf(page)).card.scale).toBeGreaterThan(1.5);
+});
+
+test('sơ đồ: gắn ảnh cho một ô (tùy chọn)', async ({ page }) => {
+  await createCourse(page);
+  await insertCard(page, 'Sơ đồ', 'diagram-tree');
+  await root(page).locator('[data-part="node:1"]').click();
+  await expect(panel(page).getByRole('button', { name: 'Phần: Ô 2 của sơ đồ' })).toBeVisible();
+  await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
+  await patchCard(page, `o.card.media['node:1'] = 'asset:a_pic';`);
+  await expect(root(page).locator('[data-part="node:1"] .lc-node__img img')).toHaveCount(1);
+  await expect(root(page).locator('.lc-node__img')).toHaveCount(1);
+});

@@ -12,6 +12,7 @@ import {
 import type { Course, Obj, Theme } from '../../core/types';
 import { LectureIcon } from '../icons';
 import type { ViewCtx } from '../ObjectView';
+import { clampScale } from './model';
 
 export interface CardEnv {
   obj: Obj;
@@ -179,4 +180,19 @@ export function hideOrder(defs: { key: string; pri: number | null }[], on: (k: s
 
 export function useRootRef() {
   return useRef<HTMLDivElement>(null);
+}
+
+/**
+ * Hệ số co đang xem trước: lúc kéo góc (rộng và cao đổi cùng tỉ lệ) thì chữ co theo ngay,
+ * chưa cần nhả chuột. Kéo cạnh (chỉ một chiều đổi) thì giữ hệ số.
+ */
+export function liveScale(env: CardEnv, scale: number): number {
+  const { obj, ctx } = env;
+  // Chỉ khi đổi cỡ riêng card này (đổi cỡ cả cụm nhiều đối tượng không đổi hệ số).
+  const pv = ctx.preview?.size === 1 ? ctx.preview.get(obj.id) : undefined;
+  if (!pv?.w || !pv.h || !obj.w || !obj.h) return scale;
+  const kw = pv.w / obj.w;
+  const kh = pv.h / obj.h;
+  if (Math.abs(kw - 1) < 0.005 || Math.abs(kw - kh) > 0.02) return scale;
+  return clampScale(scale * kw);
 }

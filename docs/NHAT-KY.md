@@ -1,7 +1,7 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.1` (hiện ở thanh trên và màn danh sách course).
+- **Phiên bản app:** `0.6.2` (hiện ở thanh trên và màn danh sách course).
 - **Mốc:** 0–5 đã chạy test xanh (đơn vị 108/108, trình duyệt 123/123, ngày 12/11/2026). **Mốc 6 đã code, CHƯA chạy test** (chỉ typecheck, lint, build sạch). Chưa đẩy git.
 - **Mốc 6 đã làm (một lệnh "code", 5 vòng):**
   1. Content Card: mô hình `src/lecture/card/model.ts` (5 dạng, phần, 19 mẫu, `look` theo theme); vẽ `CardView.tsx` + `card.css` (media, info, compare, flash, diagram spider / venn / tree / flow); co đều theo `scale`, tràn ẩn theo `pri`, cảnh báo chữ nhỏ, hiện so le.
@@ -10,7 +10,8 @@
   4. Trình dạy: `SlideRun.quiz`, `Runtime.quizAct`, sự kiện `correct` / `wrong` / `complete` cho trigger, âm đúng / sai, pháo giấy, Quiz vùng bấm nhận bấm Hotspot.
   5. Trình soạn: thư viện card `CardLibrary.tsx` (thanh công cụ, ảnh thu nhỏ vẽ theo theme, Mẫu của tôi), Panel `PanelCard.tsx` (dạng và mẫu, phần, phần đang chọn, riêng của dạng, kiểu có "về theme", câu và đáp án, chấm), sửa chữ tại chỗ, bấm một phần → Panel phần, kéo góc = đổi `scale`, kéo cạnh qua điểm gãy = đổi bố cục.
 - **Tệp kiểm đã viết, chưa chạy:** `src/lecture/card/quiz.test.ts`, `model.test.ts`, thêm khối quiz ở `src/player/runtime.test.ts`; `e2e/m6-card.spec.ts`, `e2e/m6-quiz.spec.ts`. Vì chưa chạy lần nào nên dự kiến có ca đỏ cần sửa (cả mã lẫn tệp kiểm).
-- **Việc dở dang / bước kế tiếp:** người dùng ra lệnh "chạy test" → chạy mốc 6 và hồi quy 0–5, sửa đỏ. Phần của mốc 6 CHƯA làm: (a) kéo khung cắt ảnh của card bằng chuột (hiện chỉnh bằng ô số X / Y / phóng ở Panel); (b) ảnh cho từng ô của sơ đồ (đặc tả ghi "tùy chọn"); (c) xuất / nhập Mẫu của tôi (để mốc 8 theo kế hoạch); (d) kéo góc chưa xem trước cỡ chữ trong lúc kéo (nhả chuột mới co); (e) điểm của Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
+- **Bản 0.6.2 làm nốt phần thiếu của mốc 6:** kéo khung cắt ảnh của card bằng chuột (bấm đúp phần ảnh hoặc nút "Chỉnh khung"; kéo để dời, cuộn để phóng, Esc để xong); ảnh cho từng ô sơ đồ (lưu ở `media["node:<chỉ số>"]`, gắn ở Panel của ô); chữ co theo ngay lúc kéo góc; mẫu "Nhiều câu cùng lúc" (`choice-all`, một nút Submit chấm mọi câu). Có thêm 4 ca kiểm trình duyệt, chưa chạy.
+- **Việc dở dang / bước kế tiếp:** người dùng ra lệnh "chạy test" → chạy mốc 6 và hồi quy 0–5, sửa đỏ. Còn lại của mốc 6 theo kế hoạch để mốc sau: xuất / nhập Mẫu của tôi (mốc 8), điểm Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
 - **Để mốc sau:** Task Quiz, điểm Task, "mở Task" (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8).
 - **Thảo luận chưa chốt:** không. Người dùng chưa trả lời 3 câu hỏi trước khi code (chia vòng, kéo thả tự viết, ảnh mẫu vẽ bằng mã) nên đã tự quyết, ghi ở "Tự quyết (Mốc 6)".
 - **Chờ người dùng duyệt:** mốc 0–5 (đã xanh); mốc 6 sau khi chạy test.
@@ -88,7 +89,8 @@
 - **(Mốc 6) Đúng / Sai:** các dòng là `options`, `answer` chứa id các dòng Đúng. Mẫu "một câu hai ô lớn" là một dòng với hai nút lớn. Chữ nút mặc định "True" / "False", sửa được ở Panel.
 - **(Mốc 6) Kéo thả:** tự viết bằng sự kiện con trỏ, không thêm thư viện. Hai cách: bấm thẻ rồi bấm ô đích (dùng được bằng bàn phím), hoặc kéo thẻ. Bấm thẻ đã đặt thì gỡ ra. Thẻ / đích / từ trong kho **luôn xáo** (không xáo thì lộ đáp án); `shuffle` chỉ áp cho đáp án chọn.
 - **(Mốc 6) Submit:** phải trả lời đủ mới bấm được, chưa đủ không tính lượt. Tắt phần "Nút Submit" thì các kiểu chọn một / đúng sai / kéo thả / nối dây tự chấm khi trả lời đủ; kiểu chọn nhiều, gạch chân, viết, điền vẫn có nút.
-- **(Mốc 6) Mẫu "Trắc nghiệm nhiều câu"** tạo 3 câu hiện lần lượt (nút "Tiếp"), kèm thanh tiến độ và điểm. Chế độ "hiện tất cả cùng lúc" đã có trong lõi (Submit chung) nhưng chưa có mẫu nào bật.
+- **(Mốc 6) Mẫu "Trắc nghiệm nhiều câu"** tạo 3 câu hiện lần lượt (nút "Tiếp"), kèm thanh tiến độ và điểm. Chế độ "hiện tất cả cùng lúc" là mẫu thứ chín của dạng Chọn đáp án, "Nhiều câu cùng lúc" (`choice-all`; đặc tả liệt kê 8 mẫu và chỉ nhắc chế độ này ở §3.3). **Hỏi lại khi duyệt.**
+- **(Mốc 6) Ảnh của ô sơ đồ** lưu ở `card.media["node:<chỉ số ô>"]` (các ô sơ đồ là chuỗi nên không gắn ảnh vào ô được); đổi số ô / kiểu sơ đồ thì ảnh đi theo chỉ số.
 - **(Mốc 6) "Gắn nhãn lên ảnh":** vị trí ô đích lưu ở `pairs[i].x / y` (%), sửa bằng ô số ở Panel.
 - **(Mốc 6) Trạng thái làm bài** nằm trong bộ máy chạy (`run.quiz`), theo `onRevisit` của slide (reset thì làm lại, keep thì giữ). Quiz không tự phát sự kiện ra ngoài; muốn thì gắn trigger `emit`.
 - **(Mốc 6) Quiz đối tượng** đưa `config` về cùng mô hình với Quiz Card (một câu) để dùng chung chấm và phần vẽ; không có khung card. Quiz vùng bấm: mỗi lần bấm một Hotspot là một lượt.
@@ -137,3 +139,4 @@
 - 12/11/2026: chạy test mốc 0–5 theo lệnh. Lần đầu: đơn vị 108/108, trình duyệt 118/123 (5 đỏ). Sửa 1 chỗ mã app (ô Cảnh nền luôn hiện để UI không đổi theo theme) và 4 chỗ tệp kiểm; chạy lại: đơn vị 108/108, trình duyệt 123/123. Số phiên bản giữ 0.5.1 (lệnh chạy test không đổi số).
 - 12/11/2026: sửa `SPEC.md` theo các mục "Đề nghị sửa đặc tả" (formatVersion 2, sizing, groupName / trashLayer, định dạng chữ, `img.*`, trigger phím / biến, `fx.emphasis`, `config.badgePos`, `text.*.pct`, `scene.list`, `motion.*`, `accentStrong`, `box`, `pauseBase`) theo ủy quyền của người dùng.
 - 12/11/2026: **bản 0.6.1**: code mốc 6 (Content Card 5 dạng, Quiz Card 5 dạng với 11 kiểu câu, 5 loại Quiz đối tượng, thư viện card, Panel card / quiz, Mẫu của tôi, sự kiện quiz cho trigger) và viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
+- 12/11/2026: **bản 0.6.2**: code nốt phần thiếu của mốc 6 (kéo khung cắt ảnh card bằng chuột, ảnh cho ô sơ đồ, chữ co ngay lúc kéo góc, mẫu "Nhiều câu cùng lúc") và thêm kiểm. Test: chưa chạy. Typecheck, lint, build sạch.

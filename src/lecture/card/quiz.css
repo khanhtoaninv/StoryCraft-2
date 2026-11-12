@@ -636,3 +636,14 @@
 .lq--obj .lq-opts[data-view='tiles'] {
   grid-template-columns: repeat(var(--lq-cols, 3), minmax(0, 1fr));
 }
+
+/* Mẫu "nhiều câu cùng lúc": mỗi câu gọn một hàng đáp án. */
+.lq[data-all] .lq-q {
+  flex: 0 0 auto;
+}
+.lq[data-all] .lq-prompt__text {
+  font-size: 1.15em;
+}
+.lq[data-all] .lq-opts[data-view='list'] {
+  grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+}

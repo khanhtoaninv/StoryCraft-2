@@ -6,6 +6,7 @@ import './card.css';
 import {
   hideOrder,
   Ico,
+  liveScale,
   Pic,
   srcOf,
   Txt,
@@ -40,7 +41,7 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const { obj, ctx } = env;
   const card = obj.card as unknown as CardData;
   const ref = useRootRef();
-  const scale = card.scale ?? DEFAULT_SCALE;
+  const scale = liveScale(env, card.scale ?? DEFAULT_SCALE);
   const { vars, fontPx, small } = lookVars(
     ctx.course.theme,
     ctx.course.frame,
@@ -541,6 +542,9 @@ function Diagram({ env, card, show }: FormProps) {
           <div key={i} className="lc-flow__item" style={idx(i)}>
             {i > 0 && <Ico name="arrowRight" className="lc-flow__arrow" />}
             <div className="lc-node" data-part={`node:${i}`}>
+              {card.media?.[`node:${i}`] && (
+                <Pic env={env} src={card.media[`node:${i}`]} className="lc-node__img" />
+              )}
               <Txt
                 env={env}
                 path={`diagram.nodes.${i}.stage`}
@@ -617,6 +621,9 @@ function Diagram({ env, card, show }: FormProps) {
             data-part={`node:${i}`}
             style={{ left: `${p.x}%`, top: `${p.y}%`, ...idx(i) }}
           >
+            {card.media?.[`node:${i}`] && (
+              <Pic env={env} src={card.media[`node:${i}`]} className="lc-node__img" />
+            )}
             <Txt env={env} path={p.path} part={`node:${i}`} value={p.text} />
           </div>
         ))}

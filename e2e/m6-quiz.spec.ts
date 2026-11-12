@@ -433,7 +433,7 @@ test('thư viện Quiz Card: 5 dạng; mỗi mẫu chèn được và hợp lệ
     'Mẫu của tôi (0)',
   ]);
   const counts: Record<string, number> = {
-    'Chọn đáp án': 8,
+    'Chọn đáp án': 9,
     'Ghép và kéo thả': 6,
     'Điền, gõ, viết': 4,
     'Đúng / Sai': 2,
@@ -651,4 +651,18 @@ test('Quiz vùng bấm: vùng đáp án là các Hotspot; bấm sai rồi bấm 
   await frame(page).locator('[data-oid="h2"]').click();
   await expect(feedback(page, 'hq')).toHaveText(DEFAULT.tokens.quiz.okText);
   expect(await run(page, 'hq')).toMatchObject({ complete: true, passed: true });
+});
+
+test('mẫu "Nhiều câu cùng lúc": hiện mọi câu, một nút Submit chấm tất cả', async ({ page }) => {
+  await start(page, [KINDS.one.q, { ...KINDS.one.q, answer: ['b'] }], { preset: 'choice-all' });
+  await expect(quiz(page).locator('.lq-q')).toHaveCount(2);
+  await quiz(page).locator('[data-q="q1"] [data-opt="a"]').click();
+  await quiz(page).locator('[data-q="q2"] [data-opt="a"]').click();
+  await submit(page).click();
+  expect((await run(page)).qs.q1).toMatchObject({ done: true, ok: true });
+  expect((await run(page)).qs.q2).toMatchObject({ done: false, tries: 1 });
+  await expect(feedback(page)).toContainText(DEFAULT.tokens.quiz.noText);
+  await quiz(page).locator('[data-q="q2"] [data-opt="b"]').click();
+  await submit(page).click();
+  await expect(quiz(page).getByTestId('quiz-result')).toContainText('Điểm 2/2 · Đạt');
 });

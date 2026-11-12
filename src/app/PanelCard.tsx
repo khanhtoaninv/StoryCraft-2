@@ -419,6 +419,21 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
       </Section>
     );
   }
+  if (kind === 'node' && card.diagram) {
+    // Ảnh cho từng ô của sơ đồ (tùy chọn): lưu ở `media["node:<chỉ số>"]`.
+    return (
+      <Section title={`Phần: Ô ${Number(index) + 1} của sơ đồ`}>
+        <AssetRow
+          o={o}
+          label="Ảnh"
+          type="image"
+          path={`media.${part}`}
+          value={card.media?.[part]}
+        />
+        <p className="empty">Bấm đúp ô trên sơ đồ để sửa chữ.</p>
+      </Section>
+    );
+  }
   if (!def) return null;
   let body: ReactNode;
   switch (def.kind) {
@@ -455,6 +470,17 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
               max={100}
               onChange={(y) => setCrop({ y })}
             />
+          </Row>
+          <Row label="Khung ảnh">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!card.media?.img}
+              title="Kéo ảnh trên màn thao tác để dời, cuộn để phóng"
+              onClick={() => store.select([o.id], { cropping: o.id, part: 'img' })}
+            >
+              Chỉnh khung
+            </button>
           </Row>
           <Row label="Phóng ảnh">
             <NumberField

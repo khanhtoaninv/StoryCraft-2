@@ -581,3 +581,11 @@
   animation: lc-part-in 0.32s ease-out both;
   animation-delay: calc(var(--i) * 90ms + 120ms);
 }
+
+/* Ảnh của một ô sơ đồ (tùy chọn). */
+.lc-node__img {
+  width: 4em;
+  height: 3em;
+  margin: 0 auto 0.2em;
+  border-radius: calc(var(--lc-radius) * 0.3);
+}

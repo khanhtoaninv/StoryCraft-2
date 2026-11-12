@@ -24,6 +24,7 @@ import { LayerView, rootObjects } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
 import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
 import type { CardData } from '../lecture/card/model';
+import type { Crop } from '../lecture/card/kit';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
@@ -789,29 +790,41 @@ export function Stage() {
   };
 
   /** Chế độ chỉnh khung ảnh: kéo để dời ảnh trong khung (SPEC §8.4). */
+  /** Khung cắt đang có của Hình (hình đang hiện) hoặc của phần ảnh trong Content Card. */
+  const cropOf = (o: Obj, index: number): Crop =>
+    (o.type === 'contentCard'
+      ? ((o.card as unknown as CardData).look?.imgCrop as Crop | undefined)
+      : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
+  const writeCrop = (o: Obj, crop: Crop, index: number) =>
+    o.type === 'contentCard'
+      ? setCardPath(o.id, 'look.imgCrop', crop, `crop:${o.id}`)
+      : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
+
   const startCropDrag = (e: ReactPointerEvent, id: string) => {
     e.preventDefault();
     const o = findObj(store.layer, id)!;
     const index = store.getState().shown[id] ?? 0;
-    const c0 = imageItemAt(o, index).crop ?? { x: 50, y: 50, zoom: 1 };
-    const r = rectOf(o);
+    const c0 = cropOf(o, index);
+    // Card: tính theo cỡ của phần ảnh, không phải cả card.
+    const pic =
+      o.type === 'contentCard'
+        ? frameRef.current?.querySelector<HTMLElement>(`[data-oid="${id}"] .lc-media`)
+        : null;
+    const r = pic ? { w: pic.offsetWidth || 1, h: pic.offsetHeight || 1 } : rectOf(o);
     const p0 = toLogical(e.clientX, e.clientY);
     store.breakMerge();
     track(
       (ev) => {
         const p = toLogical(ev.clientX, ev.clientY);
         const clamp = (v: number) => Math.round(Math.min(100, Math.max(0, v)));
-        setImageItem(
-          id,
+        writeCrop(
+          o,
           {
-            crop: {
-              ...c0,
-              x: clamp(c0.x - ((p.x - p0.x) / r.w) * 100),
-              y: clamp(c0.y - ((p.y - p0.y) / r.h) * 100),
-            },
+            ...c0,
+            x: clamp(c0.x - ((p.x - p0.x) / r.w) * 100),
+            y: clamp(c0.y - ((p.y - p0.y) / r.h) * 100),
           },
           index,
-          `crop:${id}`,
         );
       },
       () => store.breakMerge(),
@@ -874,6 +887,17 @@ export function Stage() {
       });
       return;
     }
+    // Bấm đúp phần ảnh của Content Card (đã có tệp ảnh): chỉnh khung cắt bằng chuột.
+    if (
+      o?.type === 'contentCard' &&
+      !o.locked &&
+      targetFor(store.layer, id, st.scope) === id &&
+      el.closest<HTMLElement>('[data-part]')?.dataset.part === 'img' &&
+      (o.card as unknown as CardData).media?.img
+    ) {
+      store.select([id], { cropping: id, part: 'img' });
+      return;
+    }
     enterObject(id);
   };
 
@@ -884,12 +908,12 @@ export function Stage() {
       const o = findObj(store.layer, st.cropping);
       if (!o) return;
       const index = st.shown[o.id] ?? 0;
-      const c = imageItemAt(o, index).crop ?? { x: 50, y: 50, zoom: 1 };
+      const c = cropOf(o, index);
       const z = Math.min(
         2.5,
         Math.max(1, Math.round((c.zoom + (e.deltaY < 0 ? 0.1 : -0.1)) * 10) / 10),
       );
-      if (z !== c.zoom) setImageItem(o.id, { crop: { ...c, zoom: z } }, index, `crop:${o.id}`);
+      if (z !== c.zoom) writeCrop(o, { ...c, zoom: z }, index);
       return;
     }
     if (!e.ctrlKey && !e.metaKey) return; // cuộn thường: để trình duyệt cuộn vùng chứa
