@@ -11,6 +11,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
 import { storage } from './ctx';
+import { addDemo, seedDemo } from './demo';
 import './home.css';
 
 export function Home({
@@ -32,7 +33,10 @@ export function Home({
   const file = useRef<HTMLInputElement>(null);
   const refresh = () => storage.list().then(setList, () => setList([]));
   useEffect(() => {
-    void refresh();
+    // Lần đầu mở app trên máy: nạp sẵn course thử nghiệm. Khi chạy kiểm tự động (trình duyệt do
+    // WebDriver điều khiển) thì bỏ qua để danh sách course bắt đầu rỗng.
+    const first = navigator.webdriver ? Promise.resolve(false) : seedDemo(storage);
+    void first.catch(() => false).then(refresh);
   }, []);
 
   const create = async () => {
@@ -155,6 +159,20 @@ export function Home({
               onClick={() => file.current?.click()}
             >
               Nhập course (JSON)…
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              title="Course minh họa đủ tính năng mốc 0–6 để thử nghiệm"
+              data-testid="add-demo"
+              onClick={() =>
+                void addDemo(storage).then((id) => {
+                  if (id) toast('Đã thêm course thử nghiệm.');
+                  void refresh();
+                })
+              }
+            >
+              Thêm course thử nghiệm
             </button>
             <input
               ref={file}

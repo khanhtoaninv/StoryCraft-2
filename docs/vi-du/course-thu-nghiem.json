@@ -2503,6 +2503,1074 @@
           "trash": []
         },
         {
+          "id": "sl_n27",
+          "name": "Mẫu Block theo hàng và lưới",
+          "settings": {
+            "onRevisit": "reset",
+            "transition": "none",
+            "tools": {
+              "pen": true,
+              "spotlight": true,
+              "scoring": true,
+              "contest": false
+            }
+          },
+          "vars": [],
+          "layers": [
+            {
+              "id": "ly_n28",
+              "name": "Base layer",
+              "base": true,
+              "kind": "normal",
+              "owner": null,
+              "props": {
+                "hideOthers": true,
+                "blockBelow": true,
+                "closeButton": false,
+                "pauseBase": false
+              },
+              "bg": {
+                "color": "token:color.paper",
+                "opacity": 1,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "o_n1",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 60,
+                  "y": 30,
+                  "w": 1700,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "2b · Mẫu Block theo hàng và lưới: nhân đôi hàng ra hàng mới",
+                  "style": {
+                    "size": "L",
+                    "bold": true
+                  }
+                },
+                {
+                  "id": "o_n2",
+                  "type": "block",
+                  "name": "Bảng 2 hàng × 2 ô",
+                  "x": 60,
+                  "y": 150,
+                  "w": 880,
+                  "h": 420,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "start",
+                    "align": "stretch"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  }
+                },
+                {
+                  "id": "o_n3",
+                  "type": "block",
+                  "name": "Hàng 1",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "row",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 0,
+                    "justify": "start",
+                    "align": "stretch"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n2",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n4",
+                  "type": "block",
+                  "name": "Ô 1",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n3",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n5",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 300,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Hàng 1 · Ô 1",
+                  "style": {
+                    "align": "center"
+                  },
+                  "parent": "o_n4",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n6",
+                  "type": "block",
+                  "name": "Ô 2",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n3",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n7",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 300,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Hàng 1 · Ô 2",
+                  "style": {
+                    "align": "center"
+                  },
+                  "parent": "o_n6",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n8",
+                  "type": "block",
+                  "name": "Hàng 2",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "row",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 0,
+                    "justify": "start",
+                    "align": "stretch"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n2",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n9",
+                  "type": "block",
+                  "name": "Ô 1",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n8",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n10",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 300,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Hàng 2 · Ô 1",
+                  "style": {
+                    "align": "center"
+                  },
+                  "parent": "o_n9",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n11",
+                  "type": "block",
+                  "name": "Ô 2",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n8",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n12",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 300,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Hàng 2 · Ô 2",
+                  "style": {
+                    "align": "center"
+                  },
+                  "parent": "o_n11",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n13",
+                  "type": "block",
+                  "name": "Lưới 3 × 2",
+                  "x": 980,
+                  "y": 150,
+                  "w": 820,
+                  "h": 420,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "grid",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "start",
+                    "align": "stretch",
+                    "cols": 3,
+                    "rows": 2
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  }
+                },
+                {
+                  "id": "o_n14",
+                  "type": "block",
+                  "name": "Ô 1",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n13",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n15",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "1",
+                  "style": {
+                    "align": "center",
+                    "bold": true
+                  },
+                  "parent": "o_n14",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n16",
+                  "type": "block",
+                  "name": "Ô 2",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n13",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n17",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "2",
+                  "style": {
+                    "align": "center",
+                    "bold": true
+                  },
+                  "parent": "o_n16",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n18",
+                  "type": "block",
+                  "name": "Ô 3",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n13",
+                  "order": 2,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n19",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "3",
+                  "style": {
+                    "align": "center",
+                    "bold": true
+                  },
+                  "parent": "o_n18",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n20",
+                  "type": "block",
+                  "name": "Ô 4",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n13",
+                  "order": 3,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n21",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "4",
+                  "style": {
+                    "align": "center",
+                    "bold": true
+                  },
+                  "parent": "o_n20",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n22",
+                  "type": "block",
+                  "name": "Ô 5",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n13",
+                  "order": 4,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n23",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "5",
+                  "style": {
+                    "align": "center",
+                    "bold": true
+                  },
+                  "parent": "o_n22",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n24",
+                  "type": "block",
+                  "name": "Ô 6",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 16,
+                    "padding": 16,
+                    "justify": "center",
+                    "align": "center"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "borderW": 2,
+                    "borderColor": "token:color.line",
+                    "radius": 16
+                  },
+                  "parent": "o_n13",
+                  "order": 5,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_n25",
+                  "type": "text",
+                  "name": "Chữ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 100,
+                  "h": 60,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "6",
+                  "style": {
+                    "align": "center",
+                    "bold": true
+                  },
+                  "parent": "o_n24",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_n26",
+                  "type": "text",
+                  "name": "Gợi ý",
+                  "x": 60,
+                  "y": 620,
+                  "w": 1740,
+                  "h": 200,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Thử: chọn \"Hàng 1\" rồi Ctrl D · chọn Block rồi bấm \"+ Thêm hàng\" / \"+ Thêm ô\" · nút Block ▾ có bảng thumbnail đủ 9 mẫu · Alt + kéo để nhân đôi · liên kết lề và \"Đặt lại khoảng cách, lề\" ở Panel.",
+                  "style": {
+                    "size": "S"
+                  }
+                }
+              ]
+            }
+          ],
+          "triggers": [],
+          "trash": []
+        },
+        {
+          "id": "sl_n39",
+          "name": "Âm thanh theo thứ tự và Hotspot",
+          "settings": {
+            "onRevisit": "reset",
+            "transition": "none",
+            "tools": {
+              "pen": true,
+              "spotlight": true,
+              "scoring": true,
+              "contest": false
+            }
+          },
+          "vars": [
+            {
+              "name": "score",
+              "type": "number",
+              "value": 0
+            }
+          ],
+          "layers": [
+            {
+              "id": "ly_n40",
+              "name": "Base layer",
+              "base": true,
+              "kind": "normal",
+              "owner": null,
+              "props": {
+                "hideOthers": true,
+                "blockBelow": true,
+                "closeButton": false,
+                "pauseBase": false
+              },
+              "bg": {
+                "color": "token:color.paper",
+                "opacity": 1,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "o_n38",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 60,
+                  "y": 30,
+                  "w": 1700,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "2c · Âm của Hình / Text và Hotspot",
+                  "style": {
+                    "size": "L",
+                    "bold": true
+                  }
+                },
+                {
+                  "id": "o_n29",
+                  "type": "image",
+                  "name": "Hai hình hai âm",
+                  "x": 100,
+                  "y": 160,
+                  "w": 560,
+                  "h": 420,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "img": {
+                    "items": [
+                      {
+                        "kind": "sample",
+                        "shape": "rect",
+                        "text": "Hình 1"
+                      },
+                      {
+                        "kind": "color",
+                        "color": "token:color.secondary",
+                        "shape": "rect",
+                        "text": "Hình 2"
+                      }
+                    ]
+                  },
+                  "audios": [
+                    {
+                      "tts": "This is picture one"
+                    },
+                    {
+                      "tts": "This is picture two"
+                    }
+                  ]
+                },
+                {
+                  "id": "o_n30",
+                  "type": "text",
+                  "name": "Một âm dùng chung",
+                  "x": 760,
+                  "y": 160,
+                  "w": 560,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Chữ có một âm: dùng chung",
+                  "style": {
+                    "align": "center",
+                    "valign": "middle",
+                    "fill": "token:color.card"
+                  },
+                  "audios": [
+                    {
+                      "tts": "One shared sound"
+                    }
+                  ]
+                },
+                {
+                  "id": "o_n31",
+                  "type": "button",
+                  "name": "Hình kế",
+                  "x": 100,
+                  "y": 620,
+                  "w": 320,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Hình kế ▸"
+                },
+                {
+                  "id": "o_n32",
+                  "type": "hotspot",
+                  "name": "Vùng bấm",
+                  "x": 1400,
+                  "y": 160,
+                  "w": 400,
+                  "h": 260,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "shape": "rect"
+                  }
+                },
+                {
+                  "id": "o_n33",
+                  "type": "text",
+                  "name": "Kết quả",
+                  "x": 1400,
+                  "y": 450,
+                  "w": 400,
+                  "h": 200,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Bấm vùng xanh để tăng điểm: điểm = %score%",
+                  "style": {
+                    "size": "M"
+                  }
+                },
+                {
+                  "id": "o_n34",
+                  "type": "text",
+                  "name": "Gợi ý",
+                  "x": 100,
+                  "y": 760,
+                  "w": 1700,
+                  "h": 160,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Xem trước: bấm vào Hình chỉ đổi hình (trigger), nghe bằng nút loa ở góc (bấm lần 2 để dừng; đang phát thì rê chuột để tua / nghe lại). Âm 1 dùng chung, âm 2 đi với hình 2.",
+                  "style": {
+                    "size": "S"
+                  }
+                },
+                {
+                  "id": "o_ndrop_btn",
+                  "type": "button",
+                  "name": "Mở lớp phủ",
+                  "x": 760,
+                  "y": 360,
+                  "w": 420,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Mở lớp phủ (Nền)"
+                }
+              ]
+            },
+            {
+              "id": "ly_ndrop",
+              "name": "Lớp phủ Nền",
+              "base": false,
+              "kind": "normal",
+              "owner": null,
+              "props": {
+                "hideOthers": false,
+                "blockBelow": true,
+                "closeButton": true,
+                "pauseBase": false
+              },
+              "bg": {
+                "color": "token:color.overlay",
+                "opacity": 0,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "o_ndrop_bd",
+                  "type": "backdrop",
+                  "name": "Nền",
+                  "x": 0,
+                  "y": 0,
+                  "w": 1920,
+                  "h": 1080,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null
+                },
+                {
+                  "id": "o_ndrop_tx",
+                  "type": "text",
+                  "name": "Chữ trên nền",
+                  "x": 460,
+                  "y": 420,
+                  "w": 1000,
+                  "h": 200,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Đối tượng \"Nền\": tấm che chặn bấm xuống dưới (mặc định đen 80 %). Bấm ✕ để đóng.",
+                  "style": {
+                    "size": "M",
+                    "align": "center",
+                    "color": "token:color.onPrimary"
+                  }
+                }
+              ]
+            }
+          ],
+          "triggers": [
+            {
+              "id": "t_n35",
+              "event": "click",
+              "source": "o_n29",
+              "action": "nextImage",
+              "target": "o_n29",
+              "conds": []
+            },
+            {
+              "id": "t_n36",
+              "event": "click",
+              "source": "o_n31",
+              "action": "nextImage",
+              "target": "o_n29",
+              "conds": []
+            },
+            {
+              "id": "t_n37",
+              "event": "click",
+              "source": "o_n32",
+              "action": "addVar",
+              "target": "score",
+              "value": 1,
+              "conds": []
+            },
+            {
+              "id": "t_ndrop",
+              "event": "click",
+              "source": "o_ndrop_btn",
+              "action": "showLayer",
+              "target": "ly_ndrop",
+              "conds": []
+            }
+          ],
+          "trash": []
+        },
+        {
           "id": "sl_22",
           "name": "Block lồng sâu",
           "settings": {
@@ -3019,7 +4087,7 @@
                   "style": {
                     "textStroke": 3,
                     "textStrokeColor": "#1F2937",
-                    "color": "#FFFFFF",
+                    "color": "token:color.onPrimary",
                     "textShadow": "sm"
                   }
                 },

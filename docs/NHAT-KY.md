@@ -1,8 +1,9 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.7` (hiện ở thanh trên và màn danh sách course).
-- **Mốc:** 0–6 đã chạy test xanh ở bản 0.6.7 (đơn vị 200/200, trình duyệt 213/213, ngày 12/11/2026), gồm 4 đợt cải thiện sau kiểm tay mốc 0–4 (bản 0.6.3 → 0.6.6) và chỉnh bố cục nhỏ 0.6.7.
+- **Phiên bản app:** `0.6.8` (hiện ở thanh trên và màn danh sách course).
+- **Mốc:** 0–6 đã chạy test xanh ở bản 0.6.8 (đơn vị 201/201, trình duyệt 217/217, ngày 12/11/2026), gồm 4 đợt cải thiện sau kiểm tay mốc 0–4 (bản 0.6.3 → 0.6.6) , chỉnh bố cục nhỏ 0.6.7, và course thử nghiệm nạp sẵn trong app 0.6.8 (xem dưới).
+- **Course thử nghiệm nạp sẵn (0.6.8):** `docs/vi-du/course-thu-nghiem.json` được đóng gói vào app (`src/app/demo.ts`) và tự nạp **một lần** ở lần đầu mở app trên máy (cờ `sc.demoSeeded` trong localStorage); xóa đi thì không tự nạp lại, muốn có lại bấm "Thêm course thử nghiệm" ở màn danh sách (đã có thì thêm thành bản sao). Khi chạy kiểm tự động (`navigator.webdriver`) thì không nạp để danh sách bắt đầu rỗng. Course có 14 scene / 43 slide: Unit 3, nền tảng và Block (thêm 2 slide mới: mẫu theo hàng và lưới; âm theo thứ tự, Hotspot, lớp phủ Nền), biến và layer, 5 dạng Content Card, 5 dạng Quiz Card (mọi mẫu), 5 loại Quiz đối tượng.
 - **4 đợt đã làm (mỗi đợt một commit, chi tiết ở "Lịch sử"):**
   1. `0.6.3`: nút Theme ở thanh trên, trạng thái nút B / I / U, thu gọn mọi scene, thứ tự cây đối tượng, Hotspot xanh trong suốt.
   2. `0.6.4` (Block): bảng thumbnail 9 mẫu, mẫu theo hàng, "+ Thêm hàng / cột / ô", thanh thao tác nhanh (`QuickBar.tsx`), lấp đầy ngang mặc định, đặt lại khoảng cách / lề, liên kết bốn cạnh lề, bắt dính khi đổi cỡ trong Block.
@@ -201,3 +202,4 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy
 - 12/11/2026: **bản 0.6.6** (đợt cải thiện 4): Alt + kéo = nhân đôi (D3); âm của đối tượng thành `audios`, tự gán theo thứ tự, nghe bằng nút loa có thanh thời gian và nghe lại (D4); **nâng `formatVersion` 2 → 3** kèm hàm chuyển `v2to3`, cập nhật schema, `course-mau.json`, `course-thu-nghiem.json`; sửa `SPEC.md`, `WIREFRAME.md`, `KIEM-THU-TAY.md` theo cả 4 đợt. Sửa `runtime.test.ts`, `core.test.ts`, `e2e/m5-player.spec.ts`, `m5-bu.spec.ts`; kiểm mới `e2e/cai-thien-4.spec.ts`. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: chạy test toàn bộ theo lệnh (bản 0.6.6). Lần đầu: đơn vị 200/200, trình duyệt 207/213 (6 đỏ). Sửa 3 chỗ mã app (Esc đóng `Menu` / `BlockPicker` bằng ref, thanh thời gian chỉ hiện khi `:focus-visible`, nút Theme rộng cố định) và 3 chỗ tệp kiểm; chạy lại: đơn vị 200/200, trình duyệt 213/213, typecheck và lint sạch. Số phiên bản giữ 0.6.6.
 - 12/11/2026: **bản 0.6.7**: sau khi tự duyệt app bằng mắt (ảnh chụp), gọn bố cục: thanh Thao tác nhanh nhập vào hàng 2 của thanh công cụ cùng nhóm căn / thứ tự (còn 2 dòng thay vì 3), thông báo (toast) nâng lên trên thanh Trash. Chạy lại toàn bộ: đơn vị 200/200, trình duyệt 213/213, typecheck và lint sạch.
+- 12/11/2026: **bản 0.6.8**: course thử nghiệm nạp sẵn trong app (`src/app/demo.ts`, nút "Thêm course thử nghiệm" ở màn danh sách); thêm 2 slide minh họa tính năng mới (mẫu Block theo hàng / lưới, âm `audios`, Hotspot, lớp phủ Nền). Kiểm mới: `e2e/demo.spec.ts` (4 ca), `src/app/demo.test.ts`. Chạy lại toàn bộ: đơn vị 201/201, trình duyệt 217/217, typecheck và lint sạch.
