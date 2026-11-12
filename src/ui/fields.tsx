@@ -372,16 +372,21 @@ export function Menu({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // onClose giữ trong ref để đăng ký phím một lần (xem BlockPicker).
+  const closeRef = useRef(onClose);
   useEffect(() => {
-    const close = (e: Event) => !ref.current?.contains(e.target as Node) && onClose();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    const close = (e: Event) => !ref.current?.contains(e.target as Node) && closeRef.current();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('pointerdown', close);
     window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('pointerdown', close);
       window.removeEventListener('keydown', key);
     };
-  }, [onClose]);
+  }, []);
   return (
     <div className="ui-pop ui-menu" role="menu" ref={ref}>
       {items.map((it) => (

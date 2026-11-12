@@ -108,7 +108,7 @@
   align-items: center;
 }
 .lt-badge--btn:hover .lt-badge__ctl,
-.lt-badge--btn:focus-within .lt-badge__ctl {
+.lt-badge--btn:has(:focus-visible) .lt-badge__ctl {
   display: flex;
 }
 /* Biểu tượng ở mép phải thì bảng điều khiển mở sang trái, và ngược lại. */

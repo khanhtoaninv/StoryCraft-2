@@ -106,3 +106,14 @@
   height: 100%;
   color: var(--ui-textMuted);
 }
+
+/* Nút theme có độ rộng cố định để đổi theme (tên dài ngắn khác nhau) không làm xô các nút bên cạnh. */
+.topbar .topbar__theme {
+  width: 168px;
+  justify-content: flex-start;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+  text-align: left;
+}

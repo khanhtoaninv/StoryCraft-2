@@ -463,7 +463,7 @@ test('thư viện Quiz Card: 5 dạng; mỗi mẫu chèn được và hợp lệ
     await page.keyboard.press('Delete');
     if (await page.getByRole('alertdialog').count()) await confirmIn(page, 'Xóa');
   }
-  expect((await course(page)).formatVersion).toBe(2);
+  expect((await course(page)).formatVersion).toBe(3);
 });
 
 test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi mẫu không mất nội dung', async ({

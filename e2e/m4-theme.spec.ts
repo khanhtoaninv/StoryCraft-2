@@ -107,7 +107,8 @@ test('đổi theme không làm đổi một điểm ảnh nào của UI app', as
   await expect(page.getByTestId('save-status')).toHaveText('Đã lưu');
   const shot = () =>
     page.screenshot({
-      mask: [page.locator('[data-lecture]')],
+      // Nút "Theme: <tên>" ghi tên theme của course (dữ liệu course, như tên course) nên che như phần bài giảng.
+      mask: [page.locator('[data-lecture]'), page.getByTestId('theme-btn')],
       animations: 'disabled',
       caret: 'hide',
     });

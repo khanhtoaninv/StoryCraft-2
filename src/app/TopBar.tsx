@@ -114,7 +114,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       <span className="topbar__menu">
         <button
           type="button"
-          className="ui-btn"
+          className="ui-btn topbar__theme"
           title={`Theme của course: ${course.theme.name}. Bấm để đổi, nhập hoặc xuất theme.`}
           data-testid="theme-btn"
           aria-haspopup="menu"

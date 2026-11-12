@@ -61,7 +61,7 @@ test('D3: giữ Alt rồi kéo = nhân đôi; bản gốc đứng yên, bản sa
   await addObjects(page, [{ name: 'A', x: 300, y: 300, w: 200, h: 100 }]);
   const r = await rectOf(page, 'A');
   const from = await toScreen(page, r.x + r.w / 2, r.y + r.h / 2);
-  const to = await toScreen(page, r.x + r.w / 2 + 400, r.y + r.h / 2 + 200);
+  const to = await toScreen(page, r.x + r.w / 2 + 400, r.y + r.h / 2 + 120);
   await page.keyboard.down('Alt');
   await dragScreen(page, from, to);
   await page.keyboard.up('Alt');
@@ -69,7 +69,7 @@ test('D3: giữ Alt rồi kéo = nhân đôi; bản gốc đứng yên, bản sa
   expect(list).toHaveLength(2);
   expect(list[0]).toMatchObject({ name: 'A', x: 300, y: 300 });
   near(list[1].x, 700);
-  near(list[1].y, 500);
+  near(list[1].y, 420);
   expect(list[1].id).not.toBe(list[0].id);
   await page.keyboard.press('Control+z');
   expect(await objs(page)).toHaveLength(1);
