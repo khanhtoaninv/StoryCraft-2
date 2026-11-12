@@ -11,7 +11,7 @@
   5. Trình soạn: thư viện card `CardLibrary.tsx` (thanh công cụ, ảnh thu nhỏ vẽ theo theme, Mẫu của tôi), Panel `PanelCard.tsx` (dạng và mẫu, phần, phần đang chọn, riêng của dạng, kiểu có "về theme", câu và đáp án, chấm), sửa chữ tại chỗ, bấm một phần → Panel phần, kéo góc = đổi `scale`, kéo cạnh qua điểm gãy = đổi bố cục.
 - **Tệp kiểm đã viết, chưa chạy:** `src/lecture/card/quiz.test.ts`, `model.test.ts`, thêm khối quiz ở `src/player/runtime.test.ts`; `e2e/m6-card.spec.ts`, `e2e/m6-quiz.spec.ts`. Vì chưa chạy lần nào nên dự kiến có ca đỏ cần sửa (cả mã lẫn tệp kiểm).
 - **Bản 0.6.2 làm nốt phần thiếu của mốc 6:** kéo khung cắt ảnh của card bằng chuột (bấm đúp phần ảnh hoặc nút "Chỉnh khung"; kéo để dời, cuộn để phóng, Esc để xong); ảnh cho từng ô sơ đồ (lưu ở `media["node:<chỉ số>"]`, gắn ở Panel của ô); chữ co theo ngay lúc kéo góc; mẫu "Nhiều câu cùng lúc" (`choice-all`, một nút Submit chấm mọi câu). Có thêm 4 ca kiểm trình duyệt, chưa chạy.
-- **Việc dở dang / bước kế tiếp:** (1) chờ người dùng đánh giá nốt mốc 5–6; (2) người dùng duyệt đề xuất ở mục "Kết quả kiểm tay mốc 0–4" rồi ra lệnh "code" cho đợt sửa lỗi L1–L7 và các đề xuất được duyệt, trước khi sang mốc 7. Còn lại của mốc 6 theo kế hoạch để mốc sau: xuất / nhập Mẫu của tôi (mốc 8), điểm Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
+- **Việc dở dang / bước kế tiếp:** (1) chờ người dùng đánh giá nốt mốc 5–6; (2) người dùng ra lệnh "code" **đợt 1** theo kế hoạch 4 đợt ở mục "Kết quả kiểm tay mốc 0–4" (đã chốt D1, D3, D4, D11), trước khi sang mốc 7. Còn lại của mốc 6 theo kế hoạch để mốc sau: xuất / nhập Mẫu của tôi (mốc 8), điểm Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
 - **Tài liệu kiểm tay:** `docs/KIEM-THU-TAY.md` là kế hoạch người dùng tự kiểm mốc 0–6 (danh sách tick, bảng lỗi). Phiên sau: nếu người dùng báo lỗi từ đó thì sửa theo.
 - **Để mốc sau:** Task Quiz, điểm Task, "mở Task" (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8).
 - **Thảo luận chưa chốt:** không. Người dùng chưa trả lời 3 câu hỏi trước khi code (chia vòng, kéo thả tự viết, ảnh mẫu vẽ bằng mã) nên đã tự quyết, ghi ở "Tự quyết (Mốc 6)".
@@ -46,6 +46,18 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy
 - Panel "Cơ bản ↔ Nâng cao": chưa thấy khác biệt.
 - Nhập `course-mau.json` (mốc 1): người dùng chưa có tệp để nhập (nay đã có thêm `course-thu-nghiem.json`).
 - Mốc 5 và 6: chưa kiểm.
+
+### Quyết định của người dùng (12/11/2026) và kế hoạch 4 đợt
+- **D3:** "đặt tự do trong Block" chuyển sang **quick menu** (không dùng Alt khi thả); phím **Alt + kéo chuột = nhân đôi**.
+- **D1:** **bỏ hẳn nút mắt** ở thanh bên; chỉ giữ Khóa và Xóa trên từng đối tượng.
+- **D11:** slide chỉ liệt kê layer; mọi đối tượng nằm trong layer. Mỗi slide **luôn có Base layer** chứa các đối tượng ban đầu; Base layer **không xóa, không di chuyển được**, chỉ mất khi xóa slide.
+- **D4:** audio **tự gán theo thứ tự** (audio n ↔ hình n / text n).
+- Thứ tự đợt do tôi chọn (người dùng "tùy bạn"):
+  1. **Đợt 1:** L1, L7 (đổi theme ở menu course, qua `edit()`), L4, L6, D5, kiểm nhập `course-mau.json`; L2, L3 sửa tạm.
+  2. **Đợt 3 (làm trước đợt 2):** Block: D6 thumbnail dạng Block, D10 + L5 mẫu hàng / lưới và nhân đôi hàng, D7 lấp đầy ngang, D8 reset, D9 liên kết 4 lề, "tự do" vào quick menu.
+  3. **Đợt 2:** thanh bên hai nửa (D1, D11, Base layer), Trash thanh ngang (D2); có thể nâng `formatVersion`.
+  4. **Đợt 4:** D3 Alt + kéo nhân đôi; D4 audio hình / text (nâng `formatVersion` lên 3 kèm hàm chuyển).
+- Mỗi đợt: một lệnh "code", tăng `0.6.n`, viết kiểm, rồi người dùng ra lệnh "chạy test" (hồi quy 0–6). Các mục D1–D11 cần sửa `SPEC.md` / `WIREFRAME.md`: chờ người dùng duyệt trước khi sửa.
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -174,3 +186,4 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy
 - 12/11/2026: viết `docs/KIEM-THU-TAY.md` (kế hoạch tự kiểm bằng tay mốc 0–6). Đóng phiên: commit, đẩy nhánh phiên, gộp `main` (mốc 6 chưa chạy test).
 - 12/11/2026: chạy test mốc 6 và hồi quy 0–5: đơn vị 197/197, trình duyệt 186/186 (sửa 27 ca đỏ, toàn bộ lỗi ở tệp kiểm). Thêm `docs/vi-du/course-thu-nghiem.json`. Số phiên bản giữ 0.6.2.
 - 12/11/2026: ghi kết quả kiểm tay mốc 0–4 của người dùng (7 lỗi, 11 đề xuất) vào "Kết quả kiểm tay mốc 0–4"; chưa sửa mã, chưa sửa `SPEC.md`.
+- 12/11/2026: người dùng chốt D1, D3, D4, D11 và nhận kế hoạch 4 đợt sửa mốc 0–4; ghi vào nhật ký, chưa code.
