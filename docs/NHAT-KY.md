@@ -12,6 +12,7 @@
 - **Tệp kiểm đã viết, chưa chạy:** `src/lecture/card/quiz.test.ts`, `model.test.ts`, thêm khối quiz ở `src/player/runtime.test.ts`; `e2e/m6-card.spec.ts`, `e2e/m6-quiz.spec.ts`. Vì chưa chạy lần nào nên dự kiến có ca đỏ cần sửa (cả mã lẫn tệp kiểm).
 - **Bản 0.6.2 làm nốt phần thiếu của mốc 6:** kéo khung cắt ảnh của card bằng chuột (bấm đúp phần ảnh hoặc nút "Chỉnh khung"; kéo để dời, cuộn để phóng, Esc để xong); ảnh cho từng ô sơ đồ (lưu ở `media["node:<chỉ số>"]`, gắn ở Panel của ô); chữ co theo ngay lúc kéo góc; mẫu "Nhiều câu cùng lúc" (`choice-all`, một nút Submit chấm mọi câu). Có thêm 4 ca kiểm trình duyệt, chưa chạy.
 - **Việc dở dang / bước kế tiếp:** người dùng ra lệnh "chạy test" → chạy mốc 6 và hồi quy 0–5, sửa đỏ. Còn lại của mốc 6 theo kế hoạch để mốc sau: xuất / nhập Mẫu của tôi (mốc 8), điểm Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
+- **Tài liệu kiểm tay:** `docs/KIEM-THU-TAY.md` là kế hoạch người dùng tự kiểm mốc 0–6 (danh sách tick, bảng lỗi). Phiên sau: nếu người dùng báo lỗi từ đó thì sửa theo.
 - **Để mốc sau:** Task Quiz, điểm Task, "mở Task" (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8).
 - **Thảo luận chưa chốt:** không. Người dùng chưa trả lời 3 câu hỏi trước khi code (chia vòng, kéo thả tự viết, ảnh mẫu vẽ bằng mã) nên đã tự quyết, ghi ở "Tự quyết (Mốc 6)".
 - **Chờ người dùng duyệt:** mốc 0–5 (đã xanh); mốc 6 sau khi chạy test.
@@ -140,3 +141,4 @@
 - 12/11/2026: sửa `SPEC.md` theo các mục "Đề nghị sửa đặc tả" (formatVersion 2, sizing, groupName / trashLayer, định dạng chữ, `img.*`, trigger phím / biến, `fx.emphasis`, `config.badgePos`, `text.*.pct`, `scene.list`, `motion.*`, `accentStrong`, `box`, `pauseBase`) theo ủy quyền của người dùng.
 - 12/11/2026: **bản 0.6.1**: code mốc 6 (Content Card 5 dạng, Quiz Card 5 dạng với 11 kiểu câu, 5 loại Quiz đối tượng, thư viện card, Panel card / quiz, Mẫu của tôi, sự kiện quiz cho trigger) và viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: **bản 0.6.2**: code nốt phần thiếu của mốc 6 (kéo khung cắt ảnh card bằng chuột, ảnh cho ô sơ đồ, chữ co ngay lúc kéo góc, mẫu "Nhiều câu cùng lúc") và thêm kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
+- 12/11/2026: viết `docs/KIEM-THU-TAY.md` (kế hoạch tự kiểm bằng tay mốc 0–6). Đóng phiên: commit, đẩy nhánh phiên, gộp `main` (mốc 6 chưa chạy test).
