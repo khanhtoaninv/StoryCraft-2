@@ -121,7 +121,8 @@
 .ui-toasts {
   position: fixed;
   left: 50%;
-  bottom: var(--ui-space-5);
+  /* Cao hơn thanh Trash (dưới màn thao tác) để thông báo không che chữ của thanh đó. */
+  bottom: 72px;
   transform: translateX(-50%);
   z-index: 110;
   display: grid;

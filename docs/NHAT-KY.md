@@ -1,8 +1,8 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.6` (hiện ở thanh trên và màn danh sách course).
-- **Mốc:** 0–6 đã chạy test xanh ở bản 0.6.6 (đơn vị 200/200, trình duyệt 213/213, ngày 12/11/2026), gồm 4 đợt cải thiện sau kiểm tay mốc 0–4 (bản 0.6.3 → 0.6.6).
+- **Phiên bản app:** `0.6.7` (hiện ở thanh trên và màn danh sách course).
+- **Mốc:** 0–6 đã chạy test xanh ở bản 0.6.7 (đơn vị 200/200, trình duyệt 213/213, ngày 12/11/2026), gồm 4 đợt cải thiện sau kiểm tay mốc 0–4 (bản 0.6.3 → 0.6.6) và chỉnh bố cục nhỏ 0.6.7.
 - **4 đợt đã làm (mỗi đợt một commit, chi tiết ở "Lịch sử"):**
   1. `0.6.3`: nút Theme ở thanh trên, trạng thái nút B / I / U, thu gọn mọi scene, thứ tự cây đối tượng, Hotspot xanh trong suốt.
   2. `0.6.4` (Block): bảng thumbnail 9 mẫu, mẫu theo hàng, "+ Thêm hàng / cột / ô", thanh thao tác nhanh (`QuickBar.tsx`), lấp đầy ngang mặc định, đặt lại khoảng cách / lề, liên kết bốn cạnh lề, bắt dính khi đổi cỡ trong Block.
@@ -200,3 +200,4 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy
 - 12/11/2026: **bản 0.6.5** (đợt cải thiện 3, thanh bên và Trash): thanh bên chia hai nửa bằng nhau, trên Scene / Slide, dưới Layer / Đối tượng (D1); đối tượng chỉ hiện dưới layer của nó, layer nào cũng thu / mở được, bấm đối tượng của layer khác thì vào layer đó (D11, L2); mỗi đối tượng có nút Khóa và Xóa trên hàng; bỏ hẳn nút mắt và khóa của layer (bỏ `hiddenLayers`, `lockedLayers`); Base layer không có nút xóa / nhân đôi, không dời được; Trash thành thanh ngang dưới màn thao tác, chỉ hiện đồ đã xóa của layer đang soạn (đồ của layer đã mất tính cho Base layer), bấm mục = khôi phục, ✕ ở góc = xóa hẳn (hỏi), kéo đối tượng thả vào thanh = vào Trash (D2). Không đổi cấu trúc dữ liệu (`formatVersion` vẫn 2). Sửa `e2e/m2-editor.spec.ts`; kiểm mới `e2e/cai-thien-3.spec.ts`. Test: chưa chạy. Typecheck, lint sạch.
 - 12/11/2026: **bản 0.6.6** (đợt cải thiện 4): Alt + kéo = nhân đôi (D3); âm của đối tượng thành `audios`, tự gán theo thứ tự, nghe bằng nút loa có thanh thời gian và nghe lại (D4); **nâng `formatVersion` 2 → 3** kèm hàm chuyển `v2to3`, cập nhật schema, `course-mau.json`, `course-thu-nghiem.json`; sửa `SPEC.md`, `WIREFRAME.md`, `KIEM-THU-TAY.md` theo cả 4 đợt. Sửa `runtime.test.ts`, `core.test.ts`, `e2e/m5-player.spec.ts`, `m5-bu.spec.ts`; kiểm mới `e2e/cai-thien-4.spec.ts`. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: chạy test toàn bộ theo lệnh (bản 0.6.6). Lần đầu: đơn vị 200/200, trình duyệt 207/213 (6 đỏ). Sửa 3 chỗ mã app (Esc đóng `Menu` / `BlockPicker` bằng ref, thanh thời gian chỉ hiện khi `:focus-visible`, nút Theme rộng cố định) và 3 chỗ tệp kiểm; chạy lại: đơn vị 200/200, trình duyệt 213/213, typecheck và lint sạch. Số phiên bản giữ 0.6.6.
+- 12/11/2026: **bản 0.6.7**: sau khi tự duyệt app bằng mắt (ảnh chụp), gọn bố cục: thanh Thao tác nhanh nhập vào hàng 2 của thanh công cụ cùng nhóm căn / thứ tự (còn 2 dòng thay vì 3), thông báo (toast) nâng lên trên thanh Trash. Chạy lại toàn bộ: đơn vị 200/200, trình duyệt 213/213, typecheck và lint sạch.

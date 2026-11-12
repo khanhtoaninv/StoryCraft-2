@@ -19,6 +19,7 @@ import {
 } from './commands';
 import { BlockPicker } from './BlockPicker';
 import { CardLibrary } from './CardLibrary';
+import { QuickBar } from './QuickBar';
 import { useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
@@ -90,190 +91,196 @@ export function Toolbar() {
   const [blocks, setBlocks] = useState(false);
   return (
     <div className="toolbar" data-testid="toolbar" role="toolbar" aria-label="Thanh công cụ">
-      <div className="tb-group" aria-label="Thiết kế">
-        {/* Block: bấm mở bảng thumbnail các dạng Block (kéo nút vào khung = chèn Block trống). */}
-        <div className="tb-split">
-          <button
-            type="button"
-            className="ui-btn tb-main"
+      <div className="tb-row">
+        <div className="tb-group" aria-label="Thiết kế">
+          {/* Block: bấm mở bảng thumbnail các dạng Block (kéo nút vào khung = chèn Block trống). */}
+          <div className="tb-split">
+            <button
+              type="button"
+              className="ui-btn tb-main"
+              disabled={locked}
+              title="Chọn dạng Block (kéo nút vào khung để chèn Block trống)"
+              aria-haspopup="menu"
+              aria-expanded={blocks}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData(INSERT_MIME, 'block:empty');
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
+              onClick={() => setBlocks(!blocks)}
+            >
+              <Icon name="block" />
+              Block
+            </button>
+            <button
+              type="button"
+              className="ui-btn tb-more"
+              aria-label="Danh sách Block"
+              aria-haspopup="menu"
+              aria-expanded={blocks}
+              disabled={locked}
+              onClick={() => setBlocks(!blocks)}
+            >
+              <Icon name="chevronDown" />
+            </button>
+            {blocks && (
+              <BlockPicker
+                mine={mine}
+                dragMime={INSERT_MIME}
+                onPick={(id) => insertBlockTemplate(id)}
+                onPickMine={insertTemplate}
+                onDeleteMine={(id) => void deleteTemplate(id)}
+                onClose={() => setBlocks(false)}
+              />
+            )}
+          </div>
+          <Split
+            icon="image"
+            label="Hình"
+            dragValue="image"
             disabled={locked}
-            title="Chọn dạng Block (kéo nút vào khung để chèn Block trống)"
-            aria-haspopup="menu"
-            aria-expanded={blocks}
-            draggable
-            onDragStart={(e) => {
-              e.dataTransfer.setData(INSERT_MIME, 'block:empty');
-              e.dataTransfer.effectAllowed = 'copy';
-            }}
-            onClick={() => setBlocks(!blocks)}
-          >
-            <Icon name="block" />
-            Block
-          </button>
-          <button
-            type="button"
-            className="ui-btn tb-more"
-            aria-label="Danh sách Block"
-            aria-haspopup="menu"
-            aria-expanded={blocks}
-            disabled={locked}
-            onClick={() => setBlocks(!blocks)}
-          >
-            <Icon name="chevronDown" />
-          </button>
-          {blocks && (
-            <BlockPicker
-              mine={mine}
-              dragMime={INSERT_MIME}
-              onPick={(id) => insertBlockTemplate(id)}
-              onPickMine={insertTemplate}
-              onDeleteMine={(id) => void deleteTemplate(id)}
-              onClose={() => setBlocks(false)}
-            />
-          )}
-        </div>
-        <Split
-          icon="image"
-          label="Hình"
-          dragValue="image"
-          disabled={locked}
-          onMain={ins('image')}
-          items={[
-            { id: 'image', label: 'Hình' },
-            { id: 'circle', label: 'Tròn' },
-            { id: 'photo', label: 'Ảnh' },
-            { id: 'line', label: 'Line' },
-            { id: 'backdrop', label: 'Nền' },
-          ]}
-          onPick={(id) => insertObject(id as InsertKind)}
-        />
-        <Split icon="text" label="Text" dragValue="text" disabled={locked} onMain={ins('text')} />
-        <Split
-          icon="audio"
-          label="Media"
-          dragValue="audio"
-          disabled={locked}
-          onMain={ins('audio')}
-          items={[
-            { id: 'audio', label: 'Audio' },
-            { id: 'video', label: 'Video' },
-          ]}
-          onPick={(id) => insertObject(id as InsertKind)}
-        />
-        <Split
-          icon="button"
-          label="Nút"
-          dragValue="button"
-          disabled={locked}
-          onMain={ins('button')}
-          items={[
-            { id: 'button', label: 'Nút' },
-            { id: 'icon', label: 'Icon' },
-          ]}
-          onPick={(id) => insertObject(id as InsertKind)}
-        />
-        <Split
-          icon="hotspot"
-          label="Hotspot"
-          dragValue="hotspot"
-          disabled={locked}
-          onMain={ins('hotspot')}
-        />
-      </div>
-      <div className="tb-group" aria-label="Card">
-        <Split
-          icon="card"
-          label="Content Card"
-          dragValue="card:media-vertical"
-          disabled={locked}
-          hint="Mở thư viện Content Card (dạng, mẫu, Mẫu của tôi)"
-          onMain={() => setLibrary('contentCard')}
-        />
-        <Split
-          icon="quiz"
-          label="Quiz Card"
-          dragValue="quiz:choice-abcd"
-          disabled={locked}
-          hint="Mở thư viện Quiz Card (dạng, mẫu, Mẫu của tôi)"
-          onMain={() => setLibrary('quizCard')}
-        />
-        <Split
-          icon="quiz"
-          label="Quiz"
-          dragValue="pickOne"
-          disabled={locked}
-          hint="Chèn Quiz đối tượng: Chọn một"
-          onMain={() => insertQuizObj('pickOne')}
-          items={[
-            { id: 'pickOne', label: 'Chọn một' },
-            { id: 'pickMany', label: 'Chọn nhiều' },
-            { id: 'dragDrop', label: 'Kéo thả' },
-            { id: 'textEntry', label: 'Nhập chữ' },
-            { id: 'hotspotQuiz', label: 'Quiz vùng bấm' },
-          ]}
-          onPick={(id) => insertQuizObj(id as QuizObjType)}
-        />
-      </div>
-      <div className="tb-group" aria-label="Layer">
-        <Split
-          icon="layers"
-          label="Layer mới"
-          onMain={addLayer}
-          hint="Thêm layer thường"
-          items={[
-            { id: 'normal', label: 'Thường' },
-            { id: 'audio', label: 'Audio' },
-            { id: 'video', label: 'Video' },
-            { id: 'gallery', label: 'Ảnh' },
-            { id: 'link', label: 'Link' },
-            { id: 'lesson', label: 'Bài học', disabled: true, hint: 'Làm ở mốc 7' },
-          ]}
-          onPick={(id) => addLayerOfKind(id as LayerKind)}
-        />
-      </div>
-      <div className="tb-group" aria-label="Dàn trang">
-        {(
-          [
-            ['left', 'alignLeft', 'Căn trái'],
-            ['hcenter', 'alignHCenter', 'Căn giữa ngang'],
-            ['right', 'alignRight', 'Căn phải'],
-            ['top', 'alignTop', 'Căn trên'],
-            ['vcenter', 'alignVCenter', 'Căn giữa dọc'],
-            ['bottom', 'alignBottom', 'Căn dưới'],
-          ] as const
-        ).map(([m, icon, label]) => (
-          <IconButton
-            key={m}
-            icon={icon}
-            label={label}
-            disabled={count === 0}
-            onClick={() => alignSelection(m)}
+            onMain={ins('image')}
+            items={[
+              { id: 'image', label: 'Hình' },
+              { id: 'circle', label: 'Tròn' },
+              { id: 'photo', label: 'Ảnh' },
+              { id: 'line', label: 'Line' },
+              { id: 'backdrop', label: 'Nền' },
+            ]}
+            onPick={(id) => insertObject(id as InsertKind)}
           />
-        ))}
-        <IconButton
-          icon="distH"
-          label="Chia đều ngang"
-          disabled={count < 3}
-          onClick={() => distributeSelection('h')}
-        />
-        <IconButton
-          icon="distV"
-          label="Chia đều dọc"
-          disabled={count < 3}
-          onClick={() => distributeSelection('v')}
-        />
-        <IconButton
-          icon="up"
-          label="Đưa lên một bậc"
-          disabled={count === 0}
-          onClick={() => reorderSelection('up')}
-        />
-        <IconButton
-          icon="down"
-          label="Đưa xuống một bậc"
-          disabled={count === 0}
-          onClick={() => reorderSelection('down')}
-        />
+          <Split icon="text" label="Text" dragValue="text" disabled={locked} onMain={ins('text')} />
+          <Split
+            icon="audio"
+            label="Media"
+            dragValue="audio"
+            disabled={locked}
+            onMain={ins('audio')}
+            items={[
+              { id: 'audio', label: 'Audio' },
+              { id: 'video', label: 'Video' },
+            ]}
+            onPick={(id) => insertObject(id as InsertKind)}
+          />
+          <Split
+            icon="button"
+            label="Nút"
+            dragValue="button"
+            disabled={locked}
+            onMain={ins('button')}
+            items={[
+              { id: 'button', label: 'Nút' },
+              { id: 'icon', label: 'Icon' },
+            ]}
+            onPick={(id) => insertObject(id as InsertKind)}
+          />
+          <Split
+            icon="hotspot"
+            label="Hotspot"
+            dragValue="hotspot"
+            disabled={locked}
+            onMain={ins('hotspot')}
+          />
+        </div>
+        <div className="tb-group" aria-label="Card">
+          <Split
+            icon="card"
+            label="Content Card"
+            dragValue="card:media-vertical"
+            disabled={locked}
+            hint="Mở thư viện Content Card (dạng, mẫu, Mẫu của tôi)"
+            onMain={() => setLibrary('contentCard')}
+          />
+          <Split
+            icon="quiz"
+            label="Quiz Card"
+            dragValue="quiz:choice-abcd"
+            disabled={locked}
+            hint="Mở thư viện Quiz Card (dạng, mẫu, Mẫu của tôi)"
+            onMain={() => setLibrary('quizCard')}
+          />
+          <Split
+            icon="quiz"
+            label="Quiz"
+            dragValue="pickOne"
+            disabled={locked}
+            hint="Chèn Quiz đối tượng: Chọn một"
+            onMain={() => insertQuizObj('pickOne')}
+            items={[
+              { id: 'pickOne', label: 'Chọn một' },
+              { id: 'pickMany', label: 'Chọn nhiều' },
+              { id: 'dragDrop', label: 'Kéo thả' },
+              { id: 'textEntry', label: 'Nhập chữ' },
+              { id: 'hotspotQuiz', label: 'Quiz vùng bấm' },
+            ]}
+            onPick={(id) => insertQuizObj(id as QuizObjType)}
+          />
+        </div>
+        <div className="tb-group" aria-label="Layer">
+          <Split
+            icon="layers"
+            label="Layer mới"
+            onMain={addLayer}
+            hint="Thêm layer thường"
+            items={[
+              { id: 'normal', label: 'Thường' },
+              { id: 'audio', label: 'Audio' },
+              { id: 'video', label: 'Video' },
+              { id: 'gallery', label: 'Ảnh' },
+              { id: 'link', label: 'Link' },
+              { id: 'lesson', label: 'Bài học', disabled: true, hint: 'Làm ở mốc 7' },
+            ]}
+            onPick={(id) => addLayerOfKind(id as LayerKind)}
+          />
+        </div>
+      </div>
+      {/* Hàng 2: thao tác nhanh theo thứ đang chọn (trái) và căn / thứ tự (phải). */}
+      <div className="tb-row tb-row--ctx">
+        <QuickBar />
+        <div className="tb-group" aria-label="Dàn trang">
+          {(
+            [
+              ['left', 'alignLeft', 'Căn trái'],
+              ['hcenter', 'alignHCenter', 'Căn giữa ngang'],
+              ['right', 'alignRight', 'Căn phải'],
+              ['top', 'alignTop', 'Căn trên'],
+              ['vcenter', 'alignVCenter', 'Căn giữa dọc'],
+              ['bottom', 'alignBottom', 'Căn dưới'],
+            ] as const
+          ).map(([m, icon, label]) => (
+            <IconButton
+              key={m}
+              icon={icon}
+              label={label}
+              disabled={count === 0}
+              onClick={() => alignSelection(m)}
+            />
+          ))}
+          <IconButton
+            icon="distH"
+            label="Chia đều ngang"
+            disabled={count < 3}
+            onClick={() => distributeSelection('h')}
+          />
+          <IconButton
+            icon="distV"
+            label="Chia đều dọc"
+            disabled={count < 3}
+            onClick={() => distributeSelection('v')}
+          />
+          <IconButton
+            icon="up"
+            label="Đưa lên một bậc"
+            disabled={count === 0}
+            onClick={() => reorderSelection('up')}
+          />
+          <IconButton
+            icon="down"
+            label="Đưa xuống một bậc"
+            disabled={count === 0}
+            onClick={() => reorderSelection('down')}
+          />
+        </div>
       </div>
       {library && <CardLibrary kind={library} onClose={() => setLibrary(null)} />}
     </div>
