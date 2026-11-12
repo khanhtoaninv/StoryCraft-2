@@ -204,7 +204,7 @@ export async function clickEmpty(page: Page) {
 export async function selectInTree(page: Page, name: string, additive = false) {
   await page
     .getByTestId('obj-row')
-    .filter({ hasText: new RegExp(`^${name}$`) })
+    .filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
     .first()
     .click({ modifiers: additive ? ['Control'] : [] });
 }

@@ -37,7 +37,7 @@ async function insertCard(page: Page, form: string, preset: string) {
   await tool(page, 'Content Card').click();
   await expect(library(page)).toBeVisible();
   await library(page).getByRole('tab', { name: form, exact: true }).click();
-  await library(page).locator(`[data-preset="${preset}"]`).click();
+  await library(page).locator(`button.cl-item[data-preset="${preset}"]`).click();
   await expect(library(page)).toHaveCount(0);
 }
 /** Sửa dữ liệu card đầu tiên của layer đang soạn. */
@@ -70,7 +70,7 @@ test('thư viện Content Card: 5 dạng và Mẫu của tôi; chèn mẫu "Ản
     'background-color',
     rgb(DEFAULT.tokens.color.card),
   );
-  await library(page).locator('[data-preset="media-vertical"]').click();
+  await library(page).locator('button.cl-item[data-preset="media-vertical"]').click();
   const card = await cardOf(page);
   expect(card.card).toMatchObject({ form: 'media', preset: 'media-vertical', layout: 'column' });
   await expect(root(page)).toHaveAttribute('data-card', 'media');
@@ -108,14 +108,14 @@ test('đổi mẫu trong cùng dạng không mất nội dung; đổi dạng v�
   await insertCard(page, 'Card ảnh', 'media-vertical');
   await patchCard(page, `o.card.text.title = 'Dog'; o.card.text.sub = 'A friendly pet';`);
   await expect(root(page).locator('.lc-title')).toHaveText('Dog');
-  await panel(page).locator('[data-preset="media-vocab"]').click();
+  await panel(page).locator('button.pc-preset[data-preset="media-vocab"]').click();
   let c = (await cardOf(page)).card;
   expect(c.preset).toBe('media-vocab');
   expect(c.text).toMatchObject({ title: 'Dog', sub: 'A friendly pet' });
   expect(c.parts.sub).toBe(false);
   await expect(root(page).locator('.lc-sub')).toHaveCount(0);
   await expect(root(page).locator('.lc-aud')).toHaveCount(1);
-  await panel(page).locator('[data-preset="media-horizontal"]').click();
+  await panel(page).locator('button.pc-preset[data-preset="media-horizontal"]').click();
   await expect(root(page)).toHaveAttribute('data-layout', 'row');
   await expect(root(page).locator('.lc-sub')).toHaveText('A friendly pet');
   await panel(page).getByLabel('Dạng card').selectOption('info');
@@ -142,7 +142,7 @@ test('phần bật / tắt trên Panel; bấm một phần → Panel của phầ
   // Bấm phần Ảnh: Panel hiện ô ảnh (tải lên, khung cắt, phóng).
   await root(page)
     .locator('[data-part="img"]')
-    .click({ position: { x: 10, y: 10 } });
+    .click();
   await expect(panel(page).getByRole('button', { name: 'Phần: Ảnh' })).toBeVisible();
   await expect(panel(page).getByLabel('Phóng ảnh')).toBeVisible();
 });
@@ -397,7 +397,7 @@ test('kéo góc: chữ co theo ngay trong lúc kéo', async ({ page }) => {
 test('sơ đồ: gắn ảnh cho một ô (tùy chọn)', async ({ page }) => {
   await createCourse(page);
   await insertCard(page, 'Sơ đồ', 'diagram-tree');
-  await root(page).locator('[data-part="node:1"]').click();
+  await root(page).locator('.lc-node[data-part="node:1"]').click();
   await expect(panel(page).getByRole('button', { name: 'Phần: Ô 2 của sơ đồ' })).toBeVisible();
   await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
   await patchCard(page, `o.card.media['node:1'] = 'asset:a_pic';`);
