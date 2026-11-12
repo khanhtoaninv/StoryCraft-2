@@ -14,10 +14,13 @@ import './home.css';
 
 export function Home({
   onOpen,
+  onTeach,
   mode,
   onToggleMode,
 }: {
   onOpen: (id: string) => void;
+  /** Mở chế độ Dạy (toàn màn hình) của course. */
+  onTeach: (id: string) => void;
   mode: UiMode;
   onToggleMode: () => void;
 }) {
@@ -180,6 +183,14 @@ export function Home({
                     {m.ratio} · bản {m.rev} · {m.status === 'done' ? 'Hoàn thành' : 'Nháp'} ·{' '}
                     {new Date(m.updatedAt).toLocaleString('vi-VN')}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  title="Chạy bài toàn màn hình"
+                  onClick={() => onTeach(m.id)}
+                >
+                  Dạy
                 </button>
                 <button
                   type="button"

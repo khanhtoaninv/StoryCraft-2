@@ -1,0 +1,76 @@
+// Phần dùng chung của Panel: ngữ cảnh theme, nút chọn tệp, gắn tài nguyên.
+import { useRef } from 'react';
+import { draftLayer } from '../core/store';
+import type { Asset, Obj } from '../core/types';
+import { unit } from '../lecture/theme';
+import type { Swatch } from '../ui/fields';
+import { importAsset } from './commands';
+import { store, useEditor } from './ctx';
+
+export function useCtx() {
+  const course = useEditor((s) => s.course)!;
+  const theme = course.theme;
+  const swatches: Swatch[] = Object.entries(theme.tokens.color).map(([name, color]) => ({
+    ref: `token:color.${name}`,
+    color,
+    name,
+  }));
+  return { course, theme, frame: course.frame, swatches, u: unit(course.frame) };
+}
+
+/** Nút chọn tệp: đọc tệp vào thư viện của course rồi gắn vào đối tượng / layer qua hàm chỉnh sửa trung tâm. */
+export function FileButton({
+  label,
+  accept,
+  testId,
+  onFile,
+}: {
+  label: string;
+  accept: string;
+  testId?: string;
+  onFile: (f: File) => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={ref}
+        type="file"
+        accept={accept}
+        hidden
+        data-testid={testId}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = '';
+        }}
+      />
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pn-wide"
+        onClick={() => ref.current?.click()}
+      >
+        {label}
+      </button>
+    </>
+  );
+}
+/** Sửa một đối tượng của layer đang soạn kèm tài nguyên mới nhập. */
+export function attachAsset(
+  file: File,
+  type: Asset['type'],
+  label: string,
+  objId: string,
+  apply: (o: Obj, ref: string) => void,
+) {
+  const { slideId, layerId } = store.getState();
+  importAsset(file, type, label, (d, ref) => {
+    const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === objId);
+    if (o) apply(o, ref);
+  });
+}
+export const assetName = (ref: unknown): string => {
+  if (typeof ref !== 'string' || !ref) return 'Chưa có';
+  if (ref.startsWith('asset:')) return store.course.library[ref.slice(6)]?.name ?? 'Tệp đã mất';
+  return ref;
+};

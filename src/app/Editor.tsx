@@ -6,6 +6,8 @@ import { ResizeHandle } from '../ui/ResizeHandle';
 import { usePersistedBool, usePersistedNumber } from '../ui/useSize';
 import { applyTheme } from './commands';
 import { store, useEditor } from './ctx';
+import { closePreview } from './interact';
+import { Player } from '../player/Player';
 import { Panel } from './Panel';
 import { installShortcuts } from './shortcuts';
 import { Sidebar } from './Sidebar';
@@ -31,6 +33,9 @@ export function Editor({
   const [pnW, setPnW] = usePersistedNumber('panelW', PANEL.initial, PANEL.min, PANEL.max);
   const error = useEditor((s) => s.lastError);
   const courseId = useEditor((s) => s.course?.id);
+  const preview = useEditor((s) => s.preview);
+  const course = useEditor((s) => s.course);
+  const slideId = useEditor((s) => s.slideId);
 
   useEffect(() => installShortcuts(), []);
   useEffect(() => {
@@ -104,6 +109,10 @@ export function Editor({
           </>
         )}
       </div>
+      {/* Xem trước (SPEC §10.1): chạy bài trong trình soạn, bắt đầu ở slide đang mở. */}
+      {preview && course && (
+        <Player course={course} startSlideId={slideId} mode="preview" onExit={closePreview} />
+      )}
     </div>
   );
 }

@@ -20,6 +20,10 @@ export interface EditorState {
   editing: string | null;
   /** Hình đang chỉnh khung cắt ảnh. */
   cropping: string | null;
+  /** Trạng thái đang xem / sửa của đối tượng đang chọn (click | selected | disabled; null = Thường). */
+  stateView: string | null;
+  /** Đang mở Xem trước (trình dạy phủ lên trình soạn). */
+  preview: boolean;
   /** Nội dung đang hiện khi soạn của đối tượng nhiều nội dung / nhiều hình (id → chỉ số). */
   shown: Record<string, number>;
   canUndo: boolean;
@@ -53,6 +57,8 @@ const EMPTY: EditorState = {
   groupScope: null,
   editing: null,
   cropping: null,
+  stateView: null,
+  preview: false,
   shown: {},
   canUndo: false,
   canRedo: false,
@@ -253,17 +259,34 @@ export class EditorStore {
       groupScope: null,
       editing: null,
       cropping: null,
+      stateView: null,
     });
   }
   gotoLayer(layerId: string) {
     if (!findLayer(this.slide, layerId)) return;
-    this.set({ layerId, sel: [], scope: null, groupScope: null, editing: null, cropping: null });
+    this.set({
+      layerId,
+      sel: [],
+      scope: null,
+      groupScope: null,
+      editing: null,
+      cropping: null,
+      stateView: null,
+    });
   }
   select(
     ids: string[],
     extra: Partial<Pick<EditorState, 'scope' | 'groupScope' | 'editing' | 'cropping'>> = {},
   ) {
-    this.set({ sel: ids, editing: null, cropping: null, ...extra });
+    const same =
+      ids.length === this.state.sel.length && ids.every((id, i) => id === this.state.sel[i]);
+    this.set({
+      sel: ids,
+      editing: null,
+      cropping: null,
+      stateView: same ? this.state.stateView : null,
+      ...extra,
+    });
   }
 }
 

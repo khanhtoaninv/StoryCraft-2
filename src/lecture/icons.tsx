@@ -19,10 +19,39 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
     <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" />
   ),
   play: <path d="M8 5.500v13l11-6.500z" />,
+  pause: <path d="M8 5.500v13M16 5.500v13" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  left: <path d="m14.500 5-7 7 7 7" />,
+  right: <path d="m9.500 5 7 7-7 7" />,
+  zoomIn: (
+    <>
+      <circle cx="11" cy="11" r="6.500" />
+      <path d="m20 20-4.200-4.200M11 8.500v5M8.500 11h5" />
+    </>
+  ),
+  zoomOut: (
+    <>
+      <circle cx="11" cy="11" r="6.500" />
+      <path d="m20 20-4.200-4.200M8.500 11h5" />
+    </>
+  ),
+  external: (
+    <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
+  ),
 };
-export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter(
-  (n) => n !== 'volume' && n !== 'play',
-);
+/** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
+const CONTROL_ICONS = new Set([
+  'volume',
+  'play',
+  'pause',
+  'close',
+  'left',
+  'right',
+  'zoomIn',
+  'zoomOut',
+  'external',
+]);
+export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 
 export function LectureIcon({ name }: { name: string }) {
   return (

@@ -1,0 +1,452 @@
+import { describe, expect, it } from 'vitest';
+import { newCourse, newLayer, newSlide } from '../core/courseOps';
+import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
+import { validateCourse } from '../core/validate';
+import { DEFAULT_THEME } from '../lecture/theme';
+import {
+  compare,
+  mediaBadges,
+  Runtime,
+  substVars,
+  visibleLayers,
+  type AudioRef,
+  type Host,
+} from './runtime';
+
+const obj = (id: string, type: Obj['type'], extra: Partial<Obj> = {}): Obj => ({
+  id,
+  type,
+  name: id,
+  x: 0,
+  y: 0,
+  w: 100,
+  h: 100,
+  ...extra,
+});
+let n = 0;
+const trig = (t: Omit<Trigger, 'id'>): Trigger => ({ id: `t${++n}`, conds: [], ...t });
+const layer = (id: string, extra: Partial<Layer> = {}): Layer => ({
+  ...newLayer(false, id),
+  id,
+  ...extra,
+});
+
+function setup(build: (slide: Slide, course: Course) => void) {
+  const course = newCourse('Kiểm', '16:9', DEFAULT_THEME);
+  const slide = course.scenes[0].slides[0];
+  slide.id = 's1';
+  const s2 = newSlide('Hai');
+  s2.id = 's2';
+  course.scenes[0].slides.push(s2);
+  build(slide, course);
+  const v = validateCourse(course);
+  if (!v.ok) throw new Error(v.errors.join('; '));
+  const log: string[] = [];
+  const host: Host = {
+    playAudio: (ref: AudioRef, src) =>
+      log.push(`play:${typeof ref === 'string' ? ref : `tts:${ref.tts}`}:${src}`),
+    stopAudio: () => log.push('stop'),
+    openLink: (url) => log.push(`link:${url}`),
+    emphasize: (id, name) => log.push(`fx:${id}:${name}`),
+    emit: (name) => log.push(`emit:${name}`),
+  };
+  const rt = new Runtime(course, 's1', host);
+  rt.start();
+  return { rt, log, course };
+}
+
+describe('hàm thuần của trình dạy', () => {
+  it('so sánh điều kiện: số so theo số, chữ so theo chữ', () => {
+    expect(compare(3, '>=', 3)).toBe(true);
+    expect(compare(2, '>=', 3)).toBe(false);
+    expect(compare('10', '>', 9)).toBe(true);
+    expect(compare('a', '==', 'a')).toBe(true);
+    expect(compare(true, '==', true)).toBe(true);
+    expect(compare(true, '!=', false)).toBe(true);
+    expect(compare(1, '<', 2)).toBe(true);
+    expect(compare(2, '<=', 2)).toBe(true);
+  });
+  it('thay %tên% bằng giá trị biến, tên lạ giữ nguyên', () => {
+    expect(substVars('Điểm: %score% / %max%', { score: 3 })).toBe('Điểm: 3 / %max%');
+    expect(substVars('100%', { score: 3 })).toBe('100%');
+  });
+  it('hideOthers: layer mở sau che các layer mở trước; đóng thì hiện lại', () => {
+    const slide = newSlide('x');
+    slide.layers.push(
+      layer('a', { props: { hideOthers: false } }),
+      layer('b', { props: { hideOthers: true } }),
+      layer('c', { props: { hideOthers: false } }),
+    );
+    const ids = (open: string[]) => visibleLayers(slide, open).map((l) => l.id);
+    expect(ids(['a', 'b'])).toEqual(['b']);
+    expect(ids(['a', 'b', 'c'])).toEqual(['b', 'c']);
+    expect(ids(['a', 'c'])).toEqual(['a', 'c']);
+    expect(ids(['a'])).toEqual(['a']);
+  });
+  it('báo trước media: âm khi bấm, âm của hình, trigger phát âm, trigger mở layer Audio / Video', () => {
+    const slide = newSlide('x');
+    slide.layers.push(layer('la', { kind: 'audio' }), layer('lv', { kind: 'video' }));
+    slide.layers[0].objects.push(
+      obj('a', 'text', { audio: 'asset:x' }),
+      obj('b', 'image', { img: { items: [{ kind: 'color', audio: 'asset:x' }] } }),
+      obj('c', 'button'),
+      obj('d', 'button'),
+      obj('e', 'button'),
+      obj('f', 'button'),
+      obj('g', 'audio'),
+    );
+    slide.triggers.push(
+      trig({ event: 'click', source: 'c', action: 'playAudio', value: 'asset:x' }),
+      trig({ event: 'click', source: 'd', action: 'showLayer', target: 'la' }),
+      trig({ event: 'click', source: 'e', action: 'showLayer', target: 'lv' }),
+      trig({ event: 'click', source: 'g', action: 'playAudio', target: 'g' }),
+    );
+    expect(mediaBadges(slide)).toEqual({
+      a: 'audio',
+      b: 'audio',
+      c: 'audio',
+      d: 'audio',
+      e: 'video',
+    });
+  });
+});
+
+describe('vào slide', () => {
+  it('layer phụ ẩn, đối tượng hidden ẩn, chạy trigger "vào slide"', () => {
+    const { rt } = setup((s) => {
+      s.layers.push(layer('l1'));
+      s.vars = [{ name: 'score', type: 'number', value: 0 }];
+      s.triggers.push(trig({ event: 'enterSlide', action: 'addVar', target: 'score', value: 2 }));
+    });
+    expect(rt.layers().map((l) => l.base)).toEqual([true]);
+    expect(rt.run.vars.score).toBe(2);
+  });
+});
+
+describe('mỗi sự kiện có một kiểm (SPEC §2.6)', () => {
+  const base = (s: Slide) => {
+    s.layers.push(layer('l1'));
+    s.layers[0].objects.push(obj('btn', 'button', { text: 'Go' }), obj('aud', 'audio'));
+    s.vars = [{ name: 'n', type: 'number', value: 0 }];
+  };
+  for (const ev of ['click', 'dblclick', 'hold'] as const) {
+    it(`${ev} trên đối tượng`, () => {
+      const { rt } = setup((s) => {
+        base(s);
+        s.triggers.push(trig({ event: ev, source: 'btn', action: 'showLayer', target: 'l1' }));
+      });
+      expect(rt.handles(ev, 'btn')).toBe(true);
+      rt.interact(ev, 'btn');
+      expect(rt.run.open).toEqual(['l1']);
+    });
+  }
+  for (const ev of ['correct', 'wrong', 'complete', 'mediaEnd']) {
+    it(`${ev} ở một nguồn`, () => {
+      const { rt } = setup((s) => {
+        base(s);
+        s.triggers.push(
+          trig({ event: ev, source: 'aud', action: 'addVar', target: 'n', value: 1 }),
+        );
+      });
+      rt.fire(ev, 'btn');
+      expect(rt.run.vars.n).toBe(0);
+      rt.fire(ev, 'aud');
+      expect(rt.run.vars.n).toBe(1);
+    });
+  }
+  it('biến thay đổi', () => {
+    const { rt } = setup((s) => {
+      base(s);
+      s.triggers.push(trig({ event: 'varChange', source: 'n', action: 'showLayer', target: 'l1' }));
+    });
+    rt.setVar('n', 0);
+    expect(rt.run.open).toEqual([]);
+    rt.setVar('n', 5);
+    expect(rt.run.open).toEqual(['l1']);
+  });
+  it('vào slide và rời slide', () => {
+    const { rt, log } = setup((s) => {
+      base(s);
+      s.triggers.push(trig({ event: 'leaveSlide', action: 'emit', value: 'activity.complete' }));
+    });
+    rt.goSlide('next');
+    expect(log).toContain('emit:activity.complete');
+    expect(rt.getState().slideId).toBe('s2');
+  });
+  it('nhấn phím (đúng phím mới chạy; không nêu phím thì phím nào cũng chạy)', () => {
+    const { rt } = setup((s) => {
+      base(s);
+      s.triggers.push(
+        trig({ event: 'key', source: 'Enter', action: 'addVar', target: 'n', value: 1 }),
+        trig({ event: 'key', source: null, action: 'addVar', target: 'n', value: 10 }),
+      );
+    });
+    rt.fire('key', 'a');
+    expect(rt.run.vars.n).toBe(10);
+    rt.fire('key', 'enter');
+    expect(rt.run.vars.n).toBe(21);
+  });
+  it('vào Task, rời Task (bộ máy nhận sự kiện; nơi phát làm ở mốc 7)', () => {
+    const { rt } = setup((s) => {
+      base(s);
+      s.triggers.push(
+        trig({ event: 'enterTask', action: 'addVar', target: 'n', value: 1 }),
+        trig({ event: 'leaveTask', action: 'addVar', target: 'n', value: 5 }),
+      );
+    });
+    rt.fire('enterTask', 'tk1');
+    rt.fire('leaveTask', 'tk1');
+    expect(rt.run.vars.n).toBe(6);
+  });
+});
+
+describe('mỗi hành động có một kiểm (SPEC §2.6)', () => {
+  const base = (s: Slide) => {
+    s.layers.push(layer('l1'), layer('l2'));
+    s.layers[0].objects.push(
+      obj('btn', 'button', { text: 'Go' }),
+      obj('box', 'text', { text: ['Một', 'Hai', 'Ba'], hidden: true }),
+      obj('pic', 'image', {
+        img: { items: [{ kind: 'color' }, { kind: 'color' }, { kind: 'color' }] },
+      }),
+      obj('aud', 'audio', { config: { src: 'asset:a1' } }),
+    );
+    s.layers[1].objects.push(obj('inner', 'button', { text: 'Đóng' }));
+    s.vars = [
+      { name: 'n', type: 'number', value: 0 },
+      { name: 'on', type: 'bool', value: false },
+      { name: 'name', type: 'text', value: '' },
+    ];
+  };
+  const click = (t: Omit<Trigger, 'id' | 'event' | 'source'>, more: Trigger[] = []) => {
+    const r = setup((s, c) => {
+      base(s);
+      c.library.a1 = { name: 'a.mp3', type: 'audio', src: 'data:audio/wav;base64,AA==' };
+      s.triggers.push(trig({ event: 'click', source: 'btn', ...t }), ...more);
+    });
+    r.rt.interact('click', 'btn');
+    return r;
+  };
+
+  it('hiện layer, ẩn layer, bật / tắt layer', () => {
+    const { rt } = click({ action: 'showLayer', target: 'l1' }, [
+      trig({ event: 'click', source: 'inner', action: 'hideLayer', target: null }),
+      trig({ event: 'dblclick', source: 'btn', action: 'toggleLayer', target: 'l2' }),
+    ]);
+    expect(rt.run.open).toEqual(['l1']);
+    rt.interact('click', 'inner'); // không nêu đích: ẩn layer chứa đối tượng
+    expect(rt.run.open).toEqual([]);
+    rt.interact('dblclick', 'btn');
+    expect(rt.run.open).toEqual(['l2']);
+    rt.interact('dblclick', 'btn');
+    expect(rt.run.open).toEqual([]);
+  });
+  it('đổi trạng thái; đối tượng Disabled không nhận bấm', () => {
+    const { rt } = click({ action: 'setState', target: 'pic', value: 'selected' }, [
+      trig({
+        event: 'dblclick',
+        source: 'btn',
+        action: 'setState',
+        target: 'btn',
+        value: 'disabled',
+      }),
+    ]);
+    expect(rt.stateOf('pic')).toBe('selected');
+    rt.interact('dblclick', 'btn');
+    expect(rt.stateOf('btn')).toBe('disabled');
+    rt.setVar('n', 0);
+    rt.interact('click', 'btn');
+    expect(rt.stateOf('pic')).toBe('selected');
+  });
+  it('hiện / ẩn đối tượng', () => {
+    const { rt } = click({ action: 'showObj', target: 'box' }, [
+      trig({ event: 'dblclick', source: 'btn', action: 'hideObj', target: 'box' }),
+    ]);
+    expect(rt.run.vis.box).toBe(true);
+    rt.interact('dblclick', 'btn');
+    expect(rt.run.vis.box).toBe(false);
+  });
+  it('chuyển tới slide (theo id và theo hướng)', () => {
+    const a = click({ action: 'goSlide', target: 's2' });
+    expect(a.rt.getState().slideId).toBe('s2');
+    const b = click({ action: 'goSlide', target: null, value: 'next' });
+    expect(b.rt.getState().slideId).toBe('s2');
+    b.rt.goSlide('prev');
+    expect(b.rt.getState().slideId).toBe('s1');
+  });
+  it('phát âm (tệp hoặc đối tượng Audio) và dừng âm', () => {
+    const a = click({ action: 'playAudio', value: 'asset:a1' }, [
+      trig({ event: 'dblclick', source: 'btn', action: 'stopAudio' }),
+      trig({ event: 'hold', source: 'btn', action: 'playAudio', target: 'aud' }),
+    ]);
+    expect(a.log).toContain('play:asset:a1:null');
+    a.rt.interact('hold', 'btn');
+    expect(a.log).toContain('play:asset:a1:aud');
+    const stops = a.log.filter((x) => x === 'stop').length;
+    a.rt.interact('dblclick', 'btn');
+    expect(a.log.filter((x) => x === 'stop').length).toBe(stops + 1);
+  });
+  it('mở link', () => {
+    const { log } = click({ action: 'openLink', value: 'https://example.com' });
+    expect(log).toContain('link:https://example.com');
+  });
+  it('hình / chữ kế tiếp; xem hết các hình thì phát "hoàn thành" một lần', () => {
+    const { rt } = click({ action: 'nextImage', target: 'pic' }, [
+      trig({ event: 'complete', source: 'pic', action: 'addVar', target: 'n', value: 1 }),
+      trig({ event: 'dblclick', source: 'btn', action: 'nextImage', target: 'box' }),
+    ]);
+    expect(rt.run.shown.pic).toBe(1);
+    expect(rt.run.vars.n).toBe(0);
+    rt.interact('click', 'btn');
+    expect(rt.run.shown.pic).toBe(2);
+    expect(rt.run.vars.n).toBe(1);
+    rt.interact('click', 'btn'); // quay vòng về hình đầu
+    expect(rt.run.shown.pic).toBe(0);
+    rt.interact('click', 'btn');
+    expect(rt.run.vars.n).toBe(1);
+    rt.interact('dblclick', 'btn');
+    expect(rt.run.shown.box).toBe(1);
+  });
+  it('đổi hình / chữ theo thứ tự', () => {
+    const { rt } = click({ action: 'setImage', target: 'box', value: 2 });
+    expect(rt.run.shown.box).toBe(2);
+  });
+  it('phóng to ảnh toàn màn hình', () => {
+    const { rt } = click({ action: 'zoomObj', target: 'pic' });
+    expect(rt.getState().zoom).toBe('pic');
+    rt.closeZoom();
+    expect(rt.getState().zoom).toBeNull();
+  });
+  it('đặt biến, cộng biến, đảo biến', () => {
+    const { rt } = click({ action: 'setVar', target: 'name', value: 'Lan' }, [
+      trig({ event: 'click', source: 'btn', action: 'addVar', target: 'n', value: 2 }),
+      trig({ event: 'click', source: 'btn', action: 'toggleVar', target: 'on' }),
+    ]);
+    expect(rt.run.vars).toEqual({ n: 2, on: true, name: 'Lan' });
+    rt.interact('click', 'btn');
+    expect(rt.run.vars).toEqual({ n: 4, on: false, name: 'Lan' });
+  });
+  it('phát hiệu ứng nhấn mạnh', () => {
+    const { log } = click({ action: 'fx', target: 'pic', value: 'shake' }, [
+      trig({ event: 'click', source: 'btn', action: 'fx', target: null, value: null }),
+    ]);
+    expect(log).toContain('fx:pic:shake');
+    expect(log).toContain('fx:btn:theme');
+  });
+  it('phát sự kiện ra ngoài; celebrate bắn pháo giấy', () => {
+    const { rt, log } = click({ action: 'emit', value: 'celebrate' }, [
+      trig({ event: 'click', source: 'btn', action: 'emit', value: 'answer.correct' }),
+    ]);
+    expect(log).toEqual(expect.arrayContaining(['emit:celebrate', 'emit:answer.correct']));
+    expect(rt.getState().celebrate).toBe(1);
+  });
+});
+
+describe('biến và điều kiện', () => {
+  it('cộng biến rồi điều kiện >= chạy đúng', () => {
+    const { rt } = setup((s) => {
+      s.layers.push(layer('win'));
+      s.layers[0].objects.push(obj('btn', 'button'));
+      s.vars = [{ name: 'score', type: 'number', value: 0 }];
+      s.triggers.push(
+        trig({ event: 'click', source: 'btn', action: 'addVar', target: 'score', value: 1 }),
+        trig({
+          event: 'varChange',
+          source: 'score',
+          action: 'showLayer',
+          target: 'win',
+          conds: [{ var: 'score', op: '>=', value: 3 }],
+        }),
+      );
+    });
+    rt.interact('click', 'btn');
+    rt.interact('click', 'btn');
+    expect(rt.run.open).toEqual([]);
+    rt.interact('click', 'btn');
+    expect(rt.run.vars.score).toBe(3);
+    expect(rt.run.open).toEqual(['win']);
+  });
+  it('trigger tự gọi vòng không làm treo', () => {
+    const { rt } = setup((s) => {
+      s.vars = [{ name: 'n', type: 'number', value: 0 }];
+      s.triggers.push(trig({ event: 'varChange', action: 'addVar', target: 'n', value: 1 }));
+    });
+    rt.setVar('n', 1);
+    expect(Number(rt.run.vars.n)).toBeGreaterThan(1);
+  });
+});
+
+describe('quay lại slide (onRevisit)', () => {
+  const build = (mode: 'reset' | 'keep') => (s: Slide) => {
+    s.settings = { ...s.settings, onRevisit: mode };
+    s.layers.push(layer('l1'));
+    s.layers[0].objects.push(obj('btn', 'button'));
+    s.vars = [{ name: 'n', type: 'number', value: 0 }];
+    s.triggers.push(
+      trig({ event: 'click', source: 'btn', action: 'addVar', target: 'n', value: 1 }),
+      trig({ event: 'click', source: 'btn', action: 'showLayer', target: 'l1' }),
+    );
+  };
+  it('reset: đặt lại từ đầu', () => {
+    const { rt } = setup(build('reset'));
+    rt.interact('click', 'btn');
+    rt.goSlide('next');
+    rt.goSlide('prev');
+    expect(rt.run.vars.n).toBe(0);
+    expect(rt.run.open).toEqual([]);
+  });
+  it('keep: giữ nguyên trạng thái', () => {
+    const { rt } = setup(build('keep'));
+    rt.interact('click', 'btn');
+    rt.goSlide('next');
+    rt.goSlide('prev');
+    expect(rt.run.vars.n).toBe(1);
+    expect(rt.run.open).toEqual(['l1']);
+  });
+});
+
+describe('layer lồng nhiều cấp', () => {
+  it('đóng lùi từng cấp, layer bị che hiện lại', () => {
+    const { rt } = setup((s) => {
+      s.layers.push(layer('a'), layer('b'), layer('c'));
+    });
+    rt.showLayer('a');
+    rt.showLayer('b');
+    rt.showLayer('c');
+    const seen = () =>
+      rt
+        .layers()
+        .map((l) => l.id)
+        .slice(1);
+    expect(seen()).toEqual(['c']);
+    rt.closeLayer('c');
+    expect(seen()).toEqual(['b']);
+    rt.closeLayer('b');
+    expect(seen()).toEqual(['a']);
+    rt.closeLayer('a');
+    expect(seen()).toEqual([]);
+  });
+});
+
+describe('âm khi bấm', () => {
+  it('đối tượng có âm, Audio và giọng máy đều phát khi bấm, không cần trigger', () => {
+    const { rt, log } = setup((s) => {
+      s.layers[0].objects.push(
+        obj('t', 'text', { audio: 'asset:x' }),
+        obj('a', 'audio', { config: { src: 'asset:y' } }),
+        obj('v', 'text', { audio: { tts: 'hello' } }),
+        obj('plain', 'text'),
+      );
+    });
+    expect(rt.handles('click', 'plain')).toBe(false);
+    for (const id of ['t', 'a', 'v']) {
+      expect(rt.handles('click', id)).toBe(true);
+      rt.interact('click', id);
+    }
+    expect(log.filter((x) => x.startsWith('play:'))).toEqual([
+      'play:asset:x:t',
+      'play:asset:y:a',
+      'play:tts:hello:v',
+    ]);
+  });
+});

@@ -1,0 +1,311 @@
+// Trình dạy (SPEC §10): chạy bài từ một slide, xử lý bấm / phím, layer phụ, media, hiệu ứng.
+// Nội dung slide dùng theme bài giảng; thanh điều khiển là khung của app nên dùng token UI.
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from 'react';
+import type { Course, Layer } from '../core/types';
+import { playEmphasis } from '../lecture/fx';
+import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
+import { assetSrc, imageItemAt } from '../lecture/ObjectView';
+import { LayerView } from '../lecture/SlideView';
+import { Sound } from './media';
+import { mediaBadges, Runtime } from './runtime';
+import { toolsFor } from './tools';
+import { Confetti, ZoomView } from './Zoom';
+import './player.css';
+
+/** Trạng thái Click giữ tối thiểu 180 ms (SPEC §2.4). */
+const CLICK_MIN_MS = 180;
+const HOLD_MS = 600;
+
+declare global {
+  interface Window {
+    /** Cửa cho kiểm tự động khi đang dạy / xem trước. */
+    __scPlay?: { rt: Runtime; sound: Sound; links: string[]; events: string[] };
+  }
+}
+
+function useFit(frame: Course['frame']) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(el.clientWidth / frame.w, el.clientHeight / frame.h));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [frame.w, frame.h]);
+  return { ref, scale };
+}
+
+export function Player({
+  course,
+  startSlideId,
+  mode,
+  onExit,
+}: {
+  course: Course;
+  startSlideId?: string | null;
+  mode: 'preview' | 'teach';
+  onExit: () => void;
+}) {
+  const { rt, sound, links, events } = useMemo(() => {
+    const sound = new Sound();
+    const links: string[] = [];
+    const events: string[] = [];
+    const rt: Runtime = new Runtime(course, startSlideId ?? null, {
+      playAudio: (ref, source) =>
+        sound.play(
+          ref,
+          (r) => assetSrc(course, r),
+          source,
+          () => source && rt.fire('mediaEnd', source),
+        ),
+      stopAudio: () => sound.stop(),
+      openLink: (url) => {
+        links.push(url);
+        window.open(url, '_blank', 'noopener');
+      },
+      emphasize: (id, name) => {
+        const el = document.querySelector(`[data-play] [data-oid="${CSS.escape(id)}"]`);
+        if (el) playEmphasis(el, name, course.theme);
+      },
+      emit: (name, detail) => {
+        events.push(name);
+        window.dispatchEvent(new CustomEvent('storycraft:event', { detail: { name, ...detail } }));
+      },
+    });
+    return { rt, sound, links, events };
+  }, [course, startSlideId]);
+
+  const st = useSyncExternalStore(rt.subscribe, rt.getState);
+  const playing = useSyncExternalStore(sound.subscribe, sound.getPlaying);
+  const [pressed, setPressed] = useState<string | null>(null);
+  const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
+    at: 0,
+    hold: null,
+    held: false,
+  });
+  const { ref: fitRef, scale } = useFit(course.frame);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Đưa tiêu điểm vào trình dạy để phím không rơi vào nút của trình soạn phía dưới.
+  useEffect(() => rootRef.current?.focus(), []);
+
+  useEffect(() => {
+    rt.start();
+    window.__scPlay = { rt, sound, links, events };
+    return () => {
+      sound.stop();
+      if (window.__scPlay?.rt === rt) delete window.__scPlay;
+    };
+  }, [rt, sound, links, events]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      if (e.key === 'Escape') {
+        if (rt.getState().zoom) rt.closeZoom();
+        else if (mode === 'preview') onExit();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key === ' ' ? 'Space' : e.key;
+      const own = rt.slide.triggers.some(
+        (x) => x.event === 'key' && (!x.source || x.source.toLowerCase() === key.toLowerCase()),
+      );
+      // Phím có trigger riêng thì trigger được ưu tiên hơn chuyển slide.
+      if (own) {
+        e.preventDefault();
+        rt.fire('key', key);
+        return;
+      }
+      const onControl = ['BUTTON', 'A'].includes(t.tagName);
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !onControl)) {
+        e.preventDefault();
+        rt.goSlide('next');
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        rt.goSlide('prev');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rt, mode, onExit]);
+
+  const slide = rt.slide;
+  const run = st.runs[st.slideId] ?? rt.run;
+  const layers = rt.layers();
+  const badges = useMemo(() => mediaBadges(slide), [slide]);
+
+  /** Đối tượng nhận sự kiện: từ chỗ bấm đi ngược lên các Block cha, lấy cái đầu tiên có phản ứng. */
+  const pick = (target: EventTarget, events: string[]): string | null => {
+    let el = (target as HTMLElement).closest?.<HTMLElement>('[data-oid]') ?? null;
+    while (el) {
+      const id = el.dataset.oid!;
+      if (rt.stateOf(id) === 'disabled') return null;
+      if (events.some((ev) => rt.handles(ev, id))) return id;
+      el = el.parentElement?.closest<HTMLElement>('[data-oid]') ?? null;
+    }
+    return null;
+  };
+  const release = () => {
+    const p = press.current;
+    if (p.hold) clearTimeout(p.hold);
+    p.hold = null;
+    const wait = Math.max(0, CLICK_MIN_MS - (Date.now() - p.at));
+    setTimeout(() => setPressed(null), wait);
+  };
+  const onPointerDown = (e: PointerEvent) => {
+    const p = press.current;
+    p.held = false;
+    const id = pick(e.target, ['click', 'dblclick', 'hold']);
+    if (!id) return;
+    p.at = Date.now();
+    setPressed(id);
+    const holdId = pick(e.target, ['hold']);
+    if (holdId) {
+      p.hold = setTimeout(() => {
+        p.held = true;
+        rt.interact('hold', holdId);
+      }, HOLD_MS);
+    }
+  };
+  const onLayerMedia = (layer: Layer, ev: 'play' | 'end', el: HTMLMediaElement) => {
+    if (ev === 'play') return sound.claim(el, () => el.pause());
+    rt.fire('mediaEnd', layer.id);
+    if ((layer.media as { closeOnEnd?: boolean } | null)?.closeOnEnd) rt.closeLayer(layer.id);
+  };
+
+  const ctx = {
+    course,
+    play: true,
+    shown: run.shown,
+    states: run.states,
+    vis: run.vis,
+    vars: run.vars,
+    pressed,
+    badges,
+    playing,
+    clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
+    onMedia: (id: string, ev: 'play' | 'end', el: HTMLMediaElement) => {
+      if (ev === 'play') sound.claim(el, () => el.pause());
+      else rt.fire('mediaEnd', id);
+    },
+  };
+
+  const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
+  const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;
+  const zoomSrc = zoomItem?.kind === 'image' ? assetSrc(course, zoomItem.src) : null;
+  const { w, h } = course.frame;
+  const index = rt.slideIndex;
+  const tools = toolsFor(slide);
+
+  return (
+    <div
+      className="pl"
+      ref={rootRef}
+      tabIndex={-1}
+      data-testid="player"
+      data-mode={mode}
+      data-slide={st.slideId}
+      role="dialog"
+      aria-label={mode === 'preview' ? 'Xem trước' : 'Dạy'}
+    >
+      <div className="pl__stage" ref={fitRef}>
+        <div className="pl__fit" style={{ width: w * scale, height: h * scale }}>
+          <div
+            className="lt-frame"
+            data-play="1"
+            data-lecture="play"
+            data-testid="play-frame"
+            style={{ width: w, height: h, transform: `scale(${scale})` }}
+            onPointerDown={onPointerDown}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onClick={(e) => {
+              if (press.current.held) {
+                press.current.held = false;
+                return;
+              }
+              const id = pick(e.target, ['click']);
+              if (id) rt.interact('click', id);
+            }}
+            onDoubleClick={(e) => {
+              const id = pick(e.target, ['dblclick']);
+              if (id) rt.interact('dblclick', id);
+            }}
+          >
+            <div
+              className="lt-slide"
+              key={st.slideId}
+              data-transition={slide.settings?.transition ?? 'none'}
+            >
+              {layers.map((l) => (
+                <LayerView
+                  key={l.id}
+                  layer={l}
+                  ctx={ctx}
+                  pass={!l.base && l.props?.blockBelow === false}
+                >
+                  {!l.base && (
+                    <LayerMedia
+                      course={course}
+                      layer={l}
+                      play
+                      onMedia={(ev, el) => onLayerMedia(l, ev, el)}
+                    />
+                  )}
+                  {!l.base && l.props?.closeButton && (
+                    <LayerClose course={course} layer={l} onClose={() => rt.closeLayer(l.id)} />
+                  )}
+                </LayerView>
+              ))}
+            </div>
+            {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
+            <Confetti course={course} n={st.celebrate} />
+          </div>
+        </div>
+      </div>
+      <div className="pl__bar" data-testid="play-bar" role="toolbar" aria-label="Thanh công cụ dạy">
+        {mode === 'preview' && <span className="pl__tag">Xem trước</span>}
+        <button
+          type="button"
+          className="ui-btn"
+          disabled={index <= 0}
+          onClick={() => rt.goSlide('prev')}
+        >
+          ‹ Trước
+        </button>
+        <span className="pl__count" data-testid="play-count">
+          {index + 1} / {rt.slideCount}
+        </span>
+        <button
+          type="button"
+          className="ui-btn"
+          disabled={index >= rt.slideCount - 1}
+          onClick={() => rt.goSlide('next')}
+        >
+          Sau ›
+        </button>
+        <span className="pl__name">{slide.name}</span>
+        <span className="pl__spacer" />
+        {tools.map((t) => (
+          <span key={t.id} title={t.label}>
+            {t.render({ slideId: slide.id })}
+          </span>
+        ))}
+        <button type="button" className="ui-btn" onClick={onExit}>
+          {mode === 'preview' ? 'Thoát (Esc)' : 'Thoát'}
+        </button>
+      </div>
+    </div>
+  );
+}

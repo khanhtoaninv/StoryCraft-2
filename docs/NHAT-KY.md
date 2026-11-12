@@ -1,18 +1,20 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Mốc:** 0–4 đã code và đã chạy test đạt 122/122 (commit `d8bf50b`, đã gộp `main`). Sau đó **đã code bù các việc còn thiếu của mốc 2–4, CHƯA chạy test** (chờ lệnh "chạy test"). Chưa sang mốc 5.
-- **Đợt làm bù (12/11/2026), đã code, chưa chạy test:**
-  - Mốc 2: hít khoảng cách đều (có vạch báo); đổi cỡ và xoay nhiều đối tượng bằng khung bao chung; chữ có định dạng trong dòng (đậm, nghiêng, gạch chân, màu theo token, cỡ) với thanh định dạng khi sửa tại chỗ; viền chữ, bóng chữ; Text nhiều nội dung (tối đa 12); nhấp đúp tay nắm ở lề để co khít; Hình nhiều hình (tối đa 12), tỉ lệ 1:1 / 4:3 / 3:4 / 16:9, khung cắt ảnh (bấm đúp, kéo, cuộn 100–250 %), chữ trên hình; Audio / Video chọn tệp hoặc link, Video có tự phát / nút điều khiển; tên nhóm; Cơ bản / Nâng cao; ảnh nền của layer.
-  - Mốc 3: cỡ cố định theo % Block cha, trọng số lấp đầy, min / max riêng cho rộng và cao; lề từng cạnh (Panel và 4 tay nắm, Shift = cả bốn cạnh); "Mẫu của tôi" cho Block (lưu trong course, chèn từ menu Block, xóa có hỏi).
-  - Mốc 4: màu chữ theo theme tự đổi cho đủ tương phản trên nền của chính đối tượng.
-  - **Đổi cấu trúc dữ liệu: `formatVersion` 1 → 2** (schema, `course-mau.json`, hàm chuyển `src/core/migrate.ts`). Course bản 1 vẫn nhập / mở được, tự nâng lên bản 2.
-- **Kiểm:** đã VIẾT, chưa chạy: đơn vị `src/lecture/rich.test.ts`, `src/app/snap.test.ts`, thêm ca trong `core.test.ts`, `theme.test.ts`; trình duyệt `e2e/bo-sung.spec.ts` (mới), thêm ca trong `m3-block.spec.ts`, `m1-data.spec.ts`. Đã sửa ca cũ bị ảnh hưởng: tay nắm lề (giờ đổi một cạnh), formatVersion lạ. Mới chạy typecheck, lint, build (sạch) và mở thử app bằng trình duyệt (không phải bộ kiểm).
-- **Việc dở dang / bước kế tiếp:** (1) người dùng ra lệnh "chạy test" → chạy `npm test` và `npm run test:e2e` (cả hồi quy mốc 0–4), sửa kiểm đỏ; (2) duyệt mốc 0–4 và mục "Tự quyết"; (3) mốc 5 khi có lệnh "code".
-- **Vẫn chưa làm, vì thuộc mốc sau hoặc theme chưa có dữ liệu:** chuyển nội dung / hình bằng trigger, sự kiện "xem hết các hình", âm theo hình, âm đọc của Text, phát Audio / Video, Panel mục Trạng thái / Hiệu ứng / Trigger (mốc 5); thư viện mẫu cá nhân trên máy, xuất / nhập mẫu, mẫu cho card và Task (mốc 6, 8); cảnh nền và hiệu ứng nền động của theme (theme mặc định để trống, cần mốc 5); ô lệnh nhanh Ctrl K (mốc 8).
-- **Giới hạn đã biết của đợt làm bù:** đổi cỡ / xoay chung chỉ cho đối tượng đặt thẳng trên layer (không cho con trong Block); cỡ chữ trong dòng có 3 mức (nhỏ 0,75 · thường · lớn 1,5); chữ vốn đã đậm theo theme (cỡ L, XL) thì nút Đậm trong dòng không làm đậm thêm; màu trong dòng chọn từ 6 màu theme.
+- **Mốc:** 0–4 đã chạy test đạt 122/122 (commit `d8bf50b`, đã gộp `main`). Đợt làm bù mốc 2–4 đã commit `90b2fdf` (đã đẩy nhánh phiên, chưa gộp `main`), **chưa chạy test**. **Mốc 5 đã code (12/11/2026), CHƯA chạy test**; đã commit, đẩy và gộp `main` khi đóng phiên (gộp cả mã chưa chạy test theo lệnh "đóng phiên").
+- **Mốc 5 đã làm (mã chưa chạy lần nào trên trình duyệt; mới qua typecheck, lint, build):**
+  - Bộ máy chạy `src/player/runtime.ts` (không đụng DOM): trạng thái từng slide, mọi sự kiện và hành động của §2.6, điều kiện biến, layer phụ (hideOthers, đóng lùi từng cấp), `onRevisit`, nhiều hình / nhiều chữ, "xem hết các hình", chống trigger gọi vòng.
+  - Trình dạy `src/player/Player.tsx`: Xem trước (nút trên thanh trên, bắt đầu ở slide đang mở, Esc thoát) và Dạy toàn màn hình (`#/play/<id>`, nút "Dạy" ở danh sách course); phím → / ← / Space; hiệu ứng chuyển slide; trạng thái Click giữ 180 ms; nhấn giữ 0,6 s; một âm tại một thời điểm (`media.ts`); khung phóng ảnh; pháo giấy; thanh công cụ dạy có cơ chế đăng ký công cụ (`tools.ts`, chưa có công cụ nào).
+  - Lớp vẽ bài giảng: trạng thái Normal / Click / Selected / Disabled, kiểu bấm, hiệu ứng vào, nhấn mạnh (`fx.ts`), biến `%tên%` trong chữ, **biểu tượng báo trước media** (hiện cả khi soạn), video phát được, nội dung layer Audio / Video / Ảnh / Link và nút ✕ (`LayerMedia.tsx`).
+  - Panel (`PanelInteract.tsx`, lệnh ở `interact.ts`): Trigger của đối tượng, Trigger của slide, Biến, Công cụ giáo viên (cờ), Thao tác (tạo layer từ đối tượng, bấm để phóng to), Trạng thái, Âm thanh (âm khi bấm, âm của hình, vị trí biểu tượng media), Hiệu ứng (khi bấm, khi hiện, trễ, nhấn mạnh, xem thử); Panel Layer có Media theo loại, Khung nội dung, trigger "media kết thúc".
+  - Thanh công cụ: layer Audio / Video / Ảnh / Link đã mở.
+  - Không đổi cấu trúc dữ liệu: `formatVersion` vẫn là 2 (các khóa mới nằm trong `fx`, `config`, `img.items[]`, `media` vốn là đối tượng mở trong schema).
+- **Kiểm đã VIẾT, chưa chạy:** đơn vị `src/player/runtime.test.ts` (mỗi sự kiện và mỗi hành động của §2.6 một ca); trình duyệt `e2e/m5-player.spec.ts`. Cộng với kiểm của đợt làm bù mốc 2–4 cũng chưa chạy.
+- **Việc dở dang / bước kế tiếp:** (1) lệnh "chạy test" → chạy `npm test` và `npm run test:e2e` (mốc 5 + hồi quy 0–4 + đợt làm bù), sửa kiểm đỏ; lần chạy đầu của mốc 5 nhiều khả năng có lỗi vì mã chưa từng chạy; (2) duyệt mốc 0–5 và mục "Tự quyết".
+- **Mốc 5 chưa làm:** cảnh nền và hiệu ứng nền động của theme (theme mặc định để trống `scene.list`, `motion.ambient = none`); `pauseBase` (KHUNG, mới lưu cờ); hành động "mở Task" và sự kiện vào / rời Task (mốc 7, bộ máy đã nhận sự kiện); sự kiện đúng / sai / hoàn thành của quiz, card (mốc 6); giọng máy đọc ở Panel (mốc 8; trình dạy đã đọc được `{ tts }`); âm bấm chung của theme (chỉ có âm khi bấm của từng đối tượng); `box` của layer thường chưa cắt / dời đối tượng.
+- **Vẫn chưa làm của mốc trước / sau:** thư viện mẫu cá nhân, xuất / nhập mẫu, mẫu cho card và Task (mốc 6, 8); ô lệnh nhanh Ctrl K (mốc 8).
 - **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0–4; các mục "Tự quyết" (đặc biệt: `text.*.pct`, `ui.accentStrong`, nâng `formatVersion` lên 2); quy tắc "code xong chờ lệnh chạy test".
+- **Chờ người dùng duyệt:** mốc 0–4; các mục "Tự quyết" (đặc biệt: `text.*.pct`, `ui.accentStrong`, `formatVersion` 2, và các mục "(Mốc 5)" bên dưới).
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -56,6 +58,21 @@
 - **(Làm bù) Màu chữ tự đủ tương phản:** chỉ áp khi màu chữ chưa chỉnh riêng và đối tượng có nền đặc; chọn màu tương phản nhất trong `ink`, `card`, `paper`.
 - **(Làm bù) Audio / Video:** tệp tải lên lưu vào `course.library` (kiểu audio / video); link lưu thẳng ở `config.src`.
 
+- **(Mốc 5) Trigger "nhấn phím" và "biến thay đổi":** tên phím / tên biến lưu ở `source` (trống = phím / biến bất kỳ), vì trigger không có trường riêng. Phím có trigger thì trigger được ưu tiên hơn chuyển slide.
+- **(Mốc 5) Đích để trống** ở hành động trên đối tượng = chính đối tượng nguồn; "ẩn layer" để trống = layer chứa đối tượng nguồn (hoặc layer mở sau cùng).
+- **(Mốc 5) Chuyển slide theo hướng:** `target = null`, `value = next | prev | first | last`. "Phát âm": `target` là đối tượng Audio, hoặc `value` là `asset:…`.
+- **(Mốc 5) Layer phụ xếp theo thứ tự mở** (mở sau nằm trên). Layer có `hideOthers` che các layer mở trước nó; đóng thì các layer đó hiện lại (đóng lùi từng cấp).
+- **(Mốc 5) `onRevisit = keep`** vẫn chạy trigger "vào slide" mỗi lần vào (đặc tả §10.2 nói vào slide thì chạy).
+- **(Mốc 5) "Xem hết các hình"** dùng sự kiện `complete` với nguồn là Hình, phát một lần khi vừa xem đủ. "Kế tiếp" ở hình cuối thì quay về hình đầu.
+- **(Mốc 5) Hiệu ứng:** `fx.press` mặc định là "theo theme" cho Nút, "không" cho loại khác; `fx.enter` mặc định "không"; hiệu ứng nhấn mạnh riêng của đối tượng lưu ở `fx.emphasis` (nhịp, lắc, nảy, nháy, reo, hoặc theo theme). Token `motion.enter` của theme hiện chưa dùng cho đối tượng (layer phụ hiện ra luôn mờ dần).
+- **(Mốc 5) Trạng thái Disabled** chưa chỉnh riêng thì tự mờ 50 % và không nhận bấm. Khi soạn, chọn một trạng thái ở Panel thì mục Định dạng sửa phần khác biệt của trạng thái đó.
+- **(Mốc 5) Biểu tượng media:** hiện ở đối tượng có âm khi bấm, Hình có âm, đối tượng có trigger phát âm hoặc mở layer Audio / Video; Audio và Video tự là biểu tượng nên không thêm. Vị trí (4 góc) lưu ở `config.badgePos`, không tắt được. Âm của hình lưu ở `img.items[i].audio`.
+- **(Mốc 5) Layer Link** luôn có nút "Mở trong tab mới" (trình duyệt không cho biết trang có chặn nhúng hay không).
+- **(Mốc 5) `box` của layer** hiện là chỗ đặt media và nút ✕; đối tượng của layer vẫn dùng tọa độ của khung slide.
+- **(Mốc 5) Dạy toàn màn hình** mở bằng nút "Dạy" ở danh sách course (Kho bài, Giáo trình là mốc 8); trình duyệt từ chối toàn màn hình thì vẫn dạy trong cửa sổ.
+- **(Mốc 5) Sự kiện ra ngoài** phát bằng `window` `CustomEvent('storycraft:event')`; `celebrate` kèm pháo giấy. `window.__scPlay` là cửa cho kiểm tự động khi đang dạy.
+- **(Mốc 5) Xóa trigger, biến, điều kiện, âm, ảnh của layer** đều hỏi xác nhận; đổi tên biến thì sửa luôn trigger đang dùng; xóa biến gỡ trigger đang dùng (có báo số lượng).
+
 ## Đề nghị sửa đặc tả
 - §9.2.2 và §9.3: thêm token `ui.accentStrong` cho chữ / nút chính, vì `#0D9488` không đạt tương phản AA 4,5 : 1 với chữ (chỉ ~3,8 : 1). Đang áp dụng tạm trong mã, chờ duyệt.
 - §2.9 / schema `sizing`: thêm khóa cho "cố định theo % của Block cha" và "trọng số lấp đầy" (ví dụ `wPct`, `hPct`, `grow`); hiện schema chỉ có `w, h, min, max` nên hai tính năng này chưa làm được.
@@ -65,6 +82,10 @@
 - §2.1, §2.4 và ví dụ JSON trong `SPEC.md`: `formatVersion` giờ là 2; `sizing` có thêm `wPct`, `hPct`, `grow`, `minH`, `maxH`; đối tượng có `groupName`, `trashLayer`; `templates` có `{ id, name, kind, objects }`. Schema và course mẫu đã cập nhật; `SPEC.md` chưa sửa (chờ duyệt).
 - §3 Text: ghi rõ cách lưu định dạng trong dòng (đang dùng thẻ trong chuỗi `text`) và các mức cỡ chữ trong dòng.
 - §3 Hình: ghi rõ `img.ratio`, `img.items[i].crop`, `img.items[i].text`.
+
+- §2.6: ghi rõ chỗ lưu tên phím / tên biến của trigger "nhấn phím", "biến thay đổi" (đang dùng `source`), cách ghi "slide kế / trước" (đang dùng `value`), và nguồn âm của "phát âm".
+- §2.4: thêm `fx.emphasis`; ghi rõ mặc định của `fx.press`, `fx.enter`. §3 Hình: `img.items[i].audio`. §10.2: `config.badgePos`.
+- §2.3: ghi rõ `box` áp cho đối tượng của layer thường hay chỉ cho media.
 
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
@@ -76,3 +97,5 @@
 - 12/11/2026: chạy test mốc 0–4 theo lệnh. Đạt 122/122 (đơn vị 48/48, trình duyệt 74/74). Sửa 3 chỗ trong tệp kiểm / chú thích, không sửa hành vi app.
 - 12/11/2026: đẩy git, gộp `main` tại `d8bf50b` theo lệnh.
 - 12/11/2026: code bù các việc còn thiếu của mốc 2–4 và viết kiểm; nâng `formatVersion` lên 2 kèm hàm chuyển. Test: chưa chạy (chờ lệnh). Typecheck, lint, build sạch.
+- 12/11/2026: code mốc 5 (bộ máy trigger / biến, trình dạy Xem trước và Dạy, layer media, Panel Trigger / Biến / Trạng thái / Hiệu ứng / Âm thanh) và viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
+- 12/11/2026: đóng phiên: commit mốc 5, đẩy nhánh phiên, gộp `main` (chưa chạy test).

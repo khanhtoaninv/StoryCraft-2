@@ -162,3 +162,42 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Trigger, điều kiện, biến (mốc 5). */
+.pn-trig {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  padding: var(--ui-space-2);
+  margin-bottom: var(--ui-space-2);
+}
+.pn-trig__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  font-size: var(--ui-size-sm);
+  font-weight: 600;
+}
+.pn-conds {
+  margin-top: var(--ui-space-1);
+}
+.pn-cond,
+.pn-var {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-1);
+}
+.pn-cond > *,
+.pn-var > * {
+  flex: 1;
+  min-width: 0;
+}
+.pn-cond > .ui-iconbtn,
+.pn-var > .ui-iconbtn,
+.pn-cond__if {
+  flex: none;
+}
+.pn-cond__if {
+  font-size: var(--ui-size-xs);
+  color: var(--ui-textMuted);
+}

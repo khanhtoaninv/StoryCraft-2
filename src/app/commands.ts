@@ -344,11 +344,26 @@ export function setProps(ids: string[], patch: Partial<Obj>, merge?: string) {
 /** Đặt (hoặc xóa, khi giá trị = undefined) phần chỉnh riêng. Xóa hết khóa thì bỏ luôn `style`. */
 export function setStyle(ids: string[], patch: Partial<ObjStyle>, merge?: string) {
   const set = new Set(ids);
+  const st = store.getState().stateView;
   return editLayer(
     'Sửa kiểu',
     (l) => {
       for (const o of l.objects) {
         if (!set.has(o.id)) continue;
+        if (st) {
+          // Đang sửa một trạng thái (Click / Selected / Disabled): chỉ lưu khác biệt so với Thường.
+          const states = { ...(o.states ?? {}) };
+          const diff: ObjStyle = { ...((states[st] as ObjStyle | null) ?? {}) };
+          for (const [k, v] of Object.entries(patch)) {
+            if (v === undefined) delete diff[k];
+            else diff[k] = v;
+          }
+          if (Object.keys(diff).length) states[st] = diff;
+          else delete states[st];
+          if (Object.keys(states).length) o.states = states;
+          else delete o.states;
+          continue;
+        }
         const style: ObjStyle = { ...(o.style ?? {}) };
         for (const [k, v] of Object.entries(patch)) {
           if (v === undefined) delete style[k];
@@ -1424,7 +1439,7 @@ export async function deleteLayer(layerId: string) {
     const sl = draftSlide(d, slideId);
     sl.layers = sl.layers.filter((l) => l.id !== layerId);
     sl.triggers = sl.triggers.filter(
-      (t) => t.target !== layerId && !(t.source && ids.has(t.source)),
+      (t) => t.target !== layerId && t.source !== layerId && !(t.source && ids.has(t.source)),
     );
   });
 }

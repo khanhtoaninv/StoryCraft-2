@@ -1,0 +1,361 @@
+// Lệnh soạn phần tương tác (mốc 5): trigger, biến, hiệu ứng, âm khi bấm, layer media.
+// Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
+import { newLayer } from '../core/courseOps';
+import { newId } from '../core/ids';
+import { draftLayer, draftSlide } from '../core/store';
+import type { Layer, LayerKind, Obj, Slide, Trigger } from '../core/types';
+import { confirmDialog, toast } from '../ui/overlay';
+import { importAsset } from './commands';
+import { store } from './ctx';
+
+const here = () => {
+  const s = store.getState();
+  return { slideId: s.slideId, layerId: s.layerId };
+};
+const editSlide = (label: string, fn: (sl: Slide) => void, merge?: string) => {
+  const { slideId } = here();
+  return store.edit(label, (d) => fn(draftSlide(d, slideId)), { merge });
+};
+
+// ---------- Trigger ----------
+
+export function addTrigger(t: Omit<Trigger, 'id'>): string | null {
+  const id = newId('t');
+  const ok = editSlide('Thêm trigger', (sl) => {
+    sl.triggers.push({ conds: [], value: null, target: null, source: null, ...t, id });
+  });
+  return ok ? id : null;
+}
+
+export function updateTrigger(id: string, patch: Partial<Omit<Trigger, 'id'>>, merge?: string) {
+  editSlide(
+    'Sửa trigger',
+    (sl) => {
+      const t = sl.triggers.find((x) => x.id === id);
+      if (t) Object.assign(t, patch);
+    },
+    merge ? `trigger:${id}:${merge}` : undefined,
+  );
+}
+
+export async function deleteTrigger(id: string) {
+  const r = await confirmDialog({
+    title: 'Xóa trigger này?',
+    body: 'Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  editSlide('Xóa trigger', (sl) => {
+    sl.triggers = sl.triggers.filter((t) => t.id !== id);
+  });
+}
+
+/** Tạo layer từ đối tượng (SPEC §2.3.2): layer có `owner`, kèm trigger "bấm đối tượng thì hiện layer". */
+export function createOwnedLayer(objId: string) {
+  const obj = store.layer.objects.find((o) => o.id === objId);
+  if (!obj) return;
+  const layer = newLayer(false, `Layer của ${obj.name}`);
+  layer.owner = objId;
+  const ok = editSlide('Tạo layer từ đối tượng', (sl) => {
+    sl.layers.push(layer);
+    sl.triggers.push({
+      id: newId('t'),
+      event: 'click',
+      source: objId,
+      action: 'showLayer',
+      target: layer.id,
+      value: null,
+      conds: [],
+    });
+  });
+  if (ok) store.gotoLayer(layer.id);
+}
+
+/** Bật / tắt "bấm thì phóng to ảnh" (một trigger click → zoomObj trên chính đối tượng). */
+export function setZoomOnClick(objId: string, on: boolean) {
+  editSlide('Phóng to khi bấm', (sl) => {
+    const mine = (t: Trigger) =>
+      t.event === 'click' && t.source === objId && t.action === 'zoomObj' && !t.target;
+    if (!on) sl.triggers = sl.triggers.filter((t) => !mine(t));
+    else if (!sl.triggers.some(mine))
+      sl.triggers.push({
+        id: newId('t'),
+        event: 'click',
+        source: objId,
+        action: 'zoomObj',
+        target: null,
+        value: null,
+        conds: [],
+      });
+  });
+}
+
+// ---------- Biến ----------
+
+const VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+type Var = NonNullable<Slide['vars']>[number];
+
+export function addVar() {
+  const names = new Set((store.slide.vars ?? []).map((v) => v.name));
+  let i = 1;
+  while (names.has(`bien${i}`)) i++;
+  editSlide('Thêm biến', (sl) => {
+    sl.vars = [...(sl.vars ?? []), { name: `bien${i}`, type: 'number', value: 0 }];
+  });
+}
+
+const defaultFor = (type: Var['type']): Var['value'] =>
+  type === 'number' ? 0 : type === 'bool' ? false : '';
+
+export function updateVar(index: number, patch: Partial<Var>) {
+  const vars = store.slide.vars ?? [];
+  const cur = vars[index];
+  if (!cur) return;
+  if (patch.name !== undefined && patch.name !== cur.name) {
+    if (!VAR_NAME.test(patch.name))
+      return toast('Tên biến chỉ gồm chữ không dấu, số, gạch dưới; không bắt đầu bằng số.', 'warn');
+    if (vars.some((v) => v.name === patch.name))
+      return toast(`Đã có biến "${patch.name}".`, 'warn');
+  }
+  editSlide(
+    'Sửa biến',
+    (sl) => {
+      const v = sl.vars![index];
+      const old = v.name;
+      Object.assign(v, patch);
+      if (patch.type !== undefined && patch.value === undefined) v.value = defaultFor(patch.type);
+      if (v.name !== old) {
+        // Đổi tên: sửa luôn mọi trigger đang dùng biến này.
+        for (const t of sl.triggers) {
+          for (const c of t.conds ?? []) if (c.var === old) c.var = v.name;
+          if (['setVar', 'addVar', 'toggleVar'].includes(t.action) && t.target === old)
+            t.target = v.name;
+          if (t.event === 'varChange' && t.source === old) t.source = v.name;
+        }
+      }
+    },
+    patch.value !== undefined ? `var:${index}` : undefined,
+  );
+}
+
+export async function deleteVar(index: number) {
+  const v = (store.slide.vars ?? [])[index];
+  if (!v) return;
+  const uses = (t: Trigger) =>
+    (t.conds ?? []).some((c) => c.var === v.name) ||
+    (['setVar', 'addVar', 'toggleVar'].includes(t.action) && t.target === v.name) ||
+    (t.event === 'varChange' && t.source === v.name);
+  const n = store.slide.triggers.filter(uses).length;
+  const r = await confirmDialog({
+    title: `Xóa biến "${v.name}"?`,
+    body: 'Hoàn tác được bằng Ctrl Z.',
+    items: n ? [`${n} trigger đang dùng biến này sẽ bị gỡ.`] : undefined,
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  editSlide('Xóa biến', (sl) => {
+    sl.vars = (sl.vars ?? []).filter((_, i) => i !== index);
+    sl.triggers = sl.triggers.filter((t) => !uses(t));
+  });
+}
+
+export function setSlideTool(flag: string, on: boolean) {
+  editSlide('Sửa slide', (sl) => {
+    sl.settings = { ...(sl.settings ?? {}), tools: { ...(sl.settings?.tools ?? {}), [flag]: on } };
+  });
+}
+
+// ---------- Đối tượng: hiệu ứng, âm khi bấm, trạng thái ----------
+
+function editObjs(label: string, ids: string[], fn: (o: Obj) => void, merge?: string) {
+  const { slideId, layerId } = here();
+  const set = new Set(ids);
+  return store.edit(
+    label,
+    (d) => {
+      for (const o of draftLayer(d, slideId, layerId).objects) if (set.has(o.id)) fn(o);
+    },
+    { merge },
+  );
+}
+
+/** Đặt hiệu ứng (giá trị undefined = về mặc định). */
+export function setFx(ids: string[], patch: Record<string, unknown>, merge?: string) {
+  editObjs(
+    'Sửa hiệu ứng',
+    ids,
+    (o) => {
+      const fx = { ...(o.fx ?? {}) };
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === undefined) delete fx[k];
+        else fx[k] = v;
+      }
+      if (Object.keys(fx).length) o.fx = fx;
+      else delete o.fx;
+    },
+    merge,
+  );
+}
+
+export function setConfig(id: string, patch: Record<string, unknown>) {
+  editObjs('Sửa thuộc tính', [id], (o) => {
+    o.config = { ...(o.config ?? {}), ...patch };
+  });
+}
+
+/** Âm khi bấm của đối tượng: tệp tải lên (vào thư viện của course) hoặc gỡ. */
+export function setClickAudioFile(id: string, file: File) {
+  const { slideId, layerId } = here();
+  importAsset(file, 'audio', 'Đặt âm khi bấm', (d, ref) => {
+    const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id);
+    if (o) o.audio = ref;
+  });
+}
+export async function clearClickAudio(id: string) {
+  const r = await confirmDialog({
+    title: 'Gỡ âm khi bấm?',
+    body: 'Tệp vẫn còn trong thư viện của course.',
+    confirmLabel: 'Gỡ',
+    danger: true,
+  });
+  if (r.ok)
+    editObjs('Gỡ âm khi bấm', [id], (o) => {
+      o.audio = null;
+    });
+}
+/** Âm của hình thứ `index` (Hình nhiều hình, SPEC §3). */
+export function setItemAudioFile(id: string, index: number, file: File) {
+  const { slideId, layerId } = here();
+  importAsset(file, 'audio', 'Đặt âm của hình', (d, ref) => {
+    const it = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id)?.img?.items?.[
+      index
+    ];
+    if (it) it.audio = ref;
+  });
+}
+export async function clearItemAudio(id: string, index: number) {
+  const r = await confirmDialog({
+    title: 'Gỡ âm của hình?',
+    body: 'Tệp vẫn còn trong thư viện của course.',
+    confirmLabel: 'Gỡ',
+    danger: true,
+  });
+  if (r.ok)
+    editObjs('Gỡ âm của hình', [id], (o) => {
+      const it = o.img?.items?.[index];
+      if (it) delete it.audio;
+    });
+}
+
+/** Xóa phần chỉnh riêng của một trạng thái (có hỏi). */
+export async function clearState(ids: string[], st: string) {
+  const r = await confirmDialog({
+    title: 'Xóa chỉnh riêng của trạng thái này?',
+    body: 'Trạng thái sẽ giống trạng thái Thường. Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (r.ok)
+    editObjs('Xóa chỉnh riêng của trạng thái', ids, (o) => {
+      if (!o.states) return;
+      const states = { ...o.states };
+      delete states[st];
+      if (Object.keys(states).length) o.states = states;
+      else delete o.states;
+    });
+}
+
+// ---------- Layer media ----------
+
+const MEDIA_DEFAULT: Record<string, { name: string; media: Record<string, unknown> }> = {
+  audio: {
+    name: 'Audio',
+    media: { src: null, autoplay: true, timebar: true, loop: false, closeOnEnd: false },
+  },
+  video: { name: 'Video', media: { src: null, autoplay: true, controls: true, closeOnEnd: false } },
+  gallery: { name: 'Ảnh', media: { mode: 'thumbs', items: [], loop: true } },
+  link: { name: 'Link', media: { url: null } },
+};
+
+/** Thêm layer phụ theo loại: thường, Audio, Video, Ảnh, Link (SPEC §2.3.1). */
+export function addLayerOfKind(kind: LayerKind) {
+  const n = store.slide.layers.length;
+  const def = MEDIA_DEFAULT[kind];
+  const layer = newLayer(false, def ? `${def.name} ${n}` : `Layer ${n}`);
+  layer.kind = kind;
+  if (def) layer.media = structuredClone(def.media);
+  if (
+    editSlide('Thêm layer', (sl) => {
+      sl.layers.push(layer);
+    })
+  )
+    store.gotoLayer(layer.id);
+}
+
+export function setLayerMedia(layerId: string, patch: Record<string, unknown>, merge?: string) {
+  const { slideId } = here();
+  store.edit(
+    'Sửa media của layer',
+    (d) => {
+      const l = draftLayer(d, slideId, layerId);
+      l.media = { ...(l.media ?? {}), ...patch };
+    },
+    { merge },
+  );
+}
+
+export function setLayerMediaFile(layerId: string, type: 'audio' | 'video', file: File) {
+  const { slideId } = here();
+  importAsset(file, type, 'Đổi tệp media của layer', (d, ref) => {
+    const l = draftLayer(d, slideId, layerId);
+    l.media = { ...(l.media ?? {}), src: ref };
+  });
+}
+
+export const MAX_GALLERY = 24;
+export function addGalleryImage(layerId: string, file: File) {
+  const { slideId } = here();
+  importAsset(file, 'image', 'Thêm ảnh vào layer', (d, ref) => {
+    const l = draftLayer(d, slideId, layerId);
+    const items = ((l.media?.items as string[] | undefined) ?? []).slice(0, MAX_GALLERY - 1);
+    l.media = { ...(l.media ?? {}), items: [...items, ref] };
+  });
+}
+export async function removeGalleryImage(layerId: string, index: number) {
+  const r = await confirmDialog({
+    title: `Gỡ ảnh ${index + 1} khỏi layer?`,
+    body: 'Tệp vẫn còn trong thư viện của course. Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Gỡ',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const { slideId } = here();
+  store.edit('Gỡ ảnh khỏi layer', (d) => {
+    const l = draftLayer(d, slideId, layerId);
+    const items = ((l.media?.items as string[] | undefined) ?? []).filter((_, i) => i !== index);
+    l.media = { ...(l.media ?? {}), items };
+  });
+}
+
+export function setLayerBox(layerId: string, box: Layer['box'], merge?: string) {
+  const { slideId } = here();
+  store.edit(
+    'Sửa khung nội dung của layer',
+    (d) => {
+      draftLayer(d, slideId, layerId).box = box;
+    },
+    { merge },
+  );
+}
+
+// ---------- Xem trước ----------
+
+export function openPreview() {
+  store.breakMerge();
+  store.ui({ preview: true, editing: null, cropping: null });
+}
+export function closePreview() {
+  store.ui({ preview: false });
+}

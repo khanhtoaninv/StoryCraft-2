@@ -27,7 +27,7 @@ let pasteTimer: ReturnType<typeof setTimeout> | null = null;
 
 function onKey(e: KeyboardEvent) {
   const s = store.getState();
-  if (!s.course) return;
+  if (!s.course || s.preview) return; // đang xem trước: phím thuộc về trình dạy
   if (document.querySelector('.ui-backdrop')) return; // đang mở hộp thoại
   if (typing(e.target)) {
     if (e.key === 'Escape' && (e.target as HTMLElement).isContentEditable)
@@ -76,7 +76,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 function onPaste(e: ClipboardEvent) {
-  if (!store.getState().course || typing(e.target)) return;
+  if (!store.getState().course || store.getState().preview || typing(e.target)) return;
   const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'));
   if (!file) return;
   if (pasteTimer) {

@@ -1,0 +1,55 @@
+/* Khung của trình dạy (không phải nội dung bài giảng): dùng token UI của app. */
+.pl {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  outline: none;
+}
+.pl__stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pl__fit {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.pl__fit > .lt-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.pl__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border);
+}
+.pl__tag {
+  font-weight: 600;
+  color: var(--ui-accentStrong);
+}
+.pl__count {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pl__name {
+  color: var(--ui-textMuted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl__spacer {
+  flex: 1;
+}

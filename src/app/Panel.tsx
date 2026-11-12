@@ -1,5 +1,5 @@
 // Panel theo ngữ cảnh (SPEC §8.5): chỉ hiện thuộc tính của thứ đang chọn; thuộc tính không áp dụng thì không hiện.
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   ancestorIds,
   baseLayer,
@@ -12,7 +12,6 @@ import {
 import { draftLayer } from '../core/store';
 import { MAX_ITEMS } from '../core/types';
 import type {
-  Asset,
   BlockLayout,
   ImageRatio,
   Layer,
@@ -25,7 +24,7 @@ import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { isRich, plainText } from '../lecture/rich';
 import { contentAt, contentsOf, resolveStyle, themeDefaults } from '../lecture/style';
-import { colorOf, unit } from '../lecture/theme';
+import { colorOf } from '../lecture/theme';
 import {
   ColorField,
   NumberField,
@@ -35,7 +34,6 @@ import {
   Segmented,
   Switch,
   TextField,
-  type Swatch,
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
@@ -73,6 +71,20 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { geom } from './geom';
+import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import {
+  FxSection,
+  LayerBoxFields,
+  LayerMediaFields,
+  ObjectTriggers,
+  QuickActions,
+  SlideTriggers,
+  SoundSection,
+  SourceTriggers,
+  StateSection,
+  ToolsSection,
+  VarsSection,
+} from './PanelInteract';
 import { KIND_ICON, kindVar } from './Sidebar';
 import './panel.css';
 
@@ -81,74 +93,6 @@ function common<T>(values: T[]): T | null {
   return values.every((v) => v === values[0]) ? values[0] : null;
 }
 const isFree = (o: Obj) => !o.parent || !!o.free;
-
-function useCtx() {
-  const course = useEditor((s) => s.course)!;
-  const theme = course.theme;
-  const swatches: Swatch[] = Object.entries(theme.tokens.color).map(([name, color]) => ({
-    ref: `token:color.${name}`,
-    color,
-    name,
-  }));
-  return { course, theme, frame: course.frame, swatches, u: unit(course.frame) };
-}
-
-/** Nút chọn tệp: đọc tệp vào thư viện của course rồi gắn vào đối tượng / layer qua hàm chỉnh sửa trung tâm. */
-function FileButton({
-  label,
-  accept,
-  testId,
-  onFile,
-}: {
-  label: string;
-  accept: string;
-  testId?: string;
-  onFile: (f: File) => void;
-}) {
-  const ref = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <input
-        ref={ref}
-        type="file"
-        accept={accept}
-        hidden
-        data-testid={testId}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onFile(f);
-          e.target.value = '';
-        }}
-      />
-      <button
-        type="button"
-        className="ui-btn ui-btn--line pn-wide"
-        onClick={() => ref.current?.click()}
-      >
-        {label}
-      </button>
-    </>
-  );
-}
-/** Sửa một đối tượng của layer đang soạn kèm tài nguyên mới nhập. */
-function attachAsset(
-  file: File,
-  type: Asset['type'],
-  label: string,
-  objId: string,
-  apply: (o: Obj, ref: string) => void,
-) {
-  const { slideId, layerId } = store.getState();
-  importAsset(file, type, label, (d, ref) => {
-    const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === objId);
-    if (o) apply(o, ref);
-  });
-}
-const assetName = (ref: unknown): string => {
-  if (typeof ref !== 'string' || !ref) return 'Chưa có';
-  if (ref.startsWith('asset:')) return store.course.library[ref.slice(6)]?.name ?? 'Tệp đã mất';
-  return ref;
-};
 
 /** Một dòng thuộc tính kiểu: hiện chấm "đã chỉnh riêng" và nút về theme của ô đó (SPEC §7.3). */
 function StyleRow({
@@ -1126,7 +1070,6 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
             </Row>
           </>
         )}
-        <p className="empty">Phát thử khi dạy sẽ có ở mốc 5.</p>
       </Section>
     );
   }
@@ -1295,6 +1238,9 @@ function SlidePanel({ layer }: { layer: Layer }) {
           />
         </Row>
       </Section>
+      <VarsSection />
+      <SlideTriggers />
+      <ToolsSection />
       <Section title="Nền">
         <Row
           label="Màu nền"
@@ -1418,6 +1364,16 @@ function LayerPanel({ layer }: { layer: Layer }) {
         {prop('closeButton', 'Nút ✕')}
         {prop('pauseBase', 'Tạm dừng nền')}
       </Section>
+      <LayerMediaFields layer={layer} />
+      <LayerBoxFields layer={layer} />
+      {(layer.kind === 'audio' || layer.kind === 'video') && (
+        <SourceTriggers
+          title="Trigger"
+          sourceId={layer.id}
+          events={['mediaEnd']}
+          addLabel="+ Trigger khi media kết thúc"
+        />
+      )}
     </>
   );
 }
@@ -1436,6 +1392,14 @@ export function Panel({ width }: { width: number }) {
     objs.length > 1 && objs.every((o) => o.group && o.group === objs[0].group)
       ? objs[0].group!
       : null;
+  const stateView = useEditor((s) => s.stateView);
+  // Đang xem một trạng thái: mục Định dạng hiện và sửa kiểu của trạng thái đó (Thường + khác biệt).
+  const styled = stateView
+    ? objs.map((o) => ({
+        ...o,
+        style: { ...(o.style ?? {}), ...((o.states?.[stateView] as ObjStyle | null) ?? {}) },
+      }))
+    : objs;
   const hasOverride = objs.some(
     (o) => o.style && Object.keys(o.style).some((k) => k !== 'alignSelf'),
   );
@@ -1534,11 +1498,16 @@ export function Panel({ width }: { width: number }) {
               title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
               defaultOpen={objs[0].type !== 'block'}
             >
-              <StyleFields objs={objs} adv={adv} />
+              <StyleFields objs={styled} adv={adv} />
             </Section>
           )}
           {one && <Content o={one} adv={adv} />}
+          {one && <QuickActions o={one} />}
+          <StateSection objs={objs} />
+          {one && <SoundSection o={one} />}
+          {one && <ObjectTriggers o={one} />}
           <Actions multi={!one} />
+          <FxSection objs={objs} />
         </>
       )}
     </aside>

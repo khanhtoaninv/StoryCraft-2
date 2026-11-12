@@ -19,7 +19,9 @@ import type {
 import { ancestorIds, childrenOf, descendantIds, findObj } from '../core/courseOps';
 import type { Layer, Obj, Theme } from '../core/types';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
+import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { LayerView, rootObjects } from '../lecture/SlideView';
+import { mediaBadges } from '../player/runtime';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import {
@@ -317,6 +319,7 @@ export function Stage() {
   const editing = useEditor((s) => s.editing);
   const cropping = useEditor((s) => s.cropping);
   const shown = useEditor((s) => s.shown);
+  const stateView = useEditor((s) => s.stateView);
   const hiddenLayers = useEditor((s) => s.hiddenLayers);
   const lockedLayers = useEditor((s) => s.lockedLayers);
   const slide = store.slide;
@@ -1074,7 +1077,18 @@ export function Stage() {
   const editObj = editing ? findObj(layer, editing) : null;
   const editRect = editObj ? geom.get(editObj.id) : null;
   const cropRect = cropping ? geom.get(cropping) : null;
-  const viewCtx = { course, editingId: editing, onTextCommit: commitText, offsets, preview, shown };
+  // Trạng thái đang xem (Click / Selected / Disabled) áp cho các đối tượng đang chọn.
+  const states = stateView ? Object.fromEntries(sel.map((id) => [id, stateView])) : undefined;
+  const viewCtx = {
+    course,
+    editingId: editing,
+    onTextCommit: commitText,
+    offsets,
+    preview,
+    shown,
+    states,
+    badges: mediaBadges(store.slide),
+  };
 
   return (
     <div className="stage-wrap">
@@ -1113,7 +1127,15 @@ export function Stage() {
               <LayerView layer={base} dim={base.id !== layerId} ctx={viewCtx} />
             )}
             {layer.id !== base.id && !hiddenLayers[layer.id] && (
-              <LayerView layer={layer} ctx={viewCtx} />
+              <LayerView layer={layer} ctx={viewCtx}>
+                {/* Media và nút ✕ của layer: khi soạn chỉ vẽ tĩnh để thấy bố cục lúc dạy. */}
+                <LayerMedia course={course} layer={layer} play={false} />
+                {layer.props?.closeButton && (
+                  <div style={{ pointerEvents: 'none' }}>
+                    <LayerClose course={course} layer={layer} />
+                  </div>
+                )}
+              </LayerView>
             )}
           </div>
 

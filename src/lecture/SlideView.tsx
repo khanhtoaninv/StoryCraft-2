@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { Course, Layer, Slide } from '../core/types';
 import './lecture.css';
@@ -20,10 +20,16 @@ export function LayerView({
   layer,
   ctx,
   dim,
+  pass,
+  children,
 }: {
   layer: Layer;
   ctx: Omit<ViewCtx, 'layer'>;
   dim?: boolean;
+  /** Khi dạy: layer không chặn bấm xuống layer dưới (`blockBelow` tắt). */
+  pass?: boolean;
+  /** Phần thêm của layer: media theo loại, nút ✕. */
+  children?: ReactNode;
 }) {
   const theme = ctx.course.theme;
   const bg = layer.bg;
@@ -32,7 +38,13 @@ export function LayerView({
     : undefined;
   const full: ViewCtx = { ...ctx, layer };
   return (
-    <div className="lt-layer" data-layer={layer.id} style={style}>
+    <div
+      className="lt-layer"
+      data-layer={layer.id}
+      data-kind={layer.kind}
+      data-pass={pass ? '1' : undefined}
+      style={style}
+    >
       {bg?.color && (
         <div
           className="lt-layer__bg"
@@ -51,6 +63,7 @@ export function LayerView({
       {rootObjects(layer).map((o) => (
         <ObjectView key={o.id} obj={o} parent={null} ctx={full} />
       ))}
+      {children}
     </div>
   );
 }

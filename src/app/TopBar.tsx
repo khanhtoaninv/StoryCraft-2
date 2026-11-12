@@ -10,6 +10,7 @@ import { toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
 import { applyTheme, changeRatio, renameCourse } from './commands';
 import { store, useEditor } from './ctx';
+import { openPreview } from './interact';
 
 const STATUS = { idle: '', saved: 'Đã lưu', saving: 'Đang lưu…', error: 'Lỗi lưu' };
 
@@ -103,7 +104,13 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         disabled={!canRedo}
         onClick={() => store.redo()}
       />
-      <button type="button" className="ui-btn" disabled title="Làm ở mốc 5">
+      <button
+        type="button"
+        className="ui-btn"
+        title="Chạy bài từ slide đang mở (Esc để thoát)"
+        data-testid="preview-btn"
+        onClick={openPreview}
+      >
         Xem trước
       </button>
       <button type="button" className="ui-btn ui-btn--primary" disabled title="Làm ở mốc 8">

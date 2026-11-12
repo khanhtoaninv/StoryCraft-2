@@ -1,0 +1,131 @@
+// Khung xem ảnh phóng to khi dạy (SPEC §10.2): kéo để dời, cuộn để phóng, nút lớn.
+import { useRef, useState, type PointerEvent } from 'react';
+import type { Course } from '../core/types';
+import { ControlButton } from '../lecture/LayerMedia';
+import { colorOf, unit } from '../lecture/theme';
+
+const MIN = 1;
+const MAX = 5;
+
+export function ZoomView({
+  course,
+  src,
+  onClose,
+}: {
+  course: Course;
+  src: string;
+  onClose: () => void;
+}) {
+  const theme = course.theme;
+  const u = unit(course.frame);
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; px: number; py: number; k: number } | null>(null);
+  const change = (z: number) => {
+    const next = Math.max(MIN, Math.min(MAX, z));
+    setZoom(next);
+    if (next === 1) setPos({ x: 0, y: 0 });
+  };
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    // Tỉ lệ px màn hình → đơn vị logic của khung.
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      px: pos.x,
+      py: pos.y,
+      k: course.frame.w / r.width,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    setPos({ x: d.px + (e.clientX - d.x) * d.k, y: d.py + (e.clientY - d.y) * d.k });
+  };
+  const pad = theme.tokens.space.md * u;
+  return (
+    <div
+      className="lt-zoom"
+      data-testid="zoom-view"
+      data-zoom={zoom}
+      style={{ background: colorOf(theme, 'overlay') }}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={() => (drag.current = null)}
+      onWheel={(e) => change(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))}
+    >
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        style={{ translate: `${pos.x}px ${pos.y}px`, scale: String(zoom) }}
+      />
+      <div
+        className="lt-zoom__bar"
+        style={{ right: pad, top: pad, gap: theme.tokens.space.sm * u }}
+      >
+        <ControlButton
+          theme={theme}
+          u={u}
+          icon="zoomOut"
+          label="Thu nhỏ"
+          plain
+          disabled={zoom <= MIN}
+          onClick={() => change(zoom / 1.5)}
+        />
+        <ControlButton
+          theme={theme}
+          u={u}
+          icon="zoomIn"
+          label="Phóng to"
+          plain
+          disabled={zoom >= MAX}
+          onClick={() => change(zoom * 1.5)}
+        />
+        <ControlButton
+          theme={theme}
+          u={u}
+          icon="close"
+          label="Đóng ảnh"
+          plain
+          onClick={onClose}
+          testId="zoom-close"
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Pháo giấy cho sự kiện `celebrate`; màu lấy từ theme. `n` đổi thì bắn lại. */
+export function Confetti({ course, n }: { course: Course; n: number }) {
+  if (!n) return null;
+  const c = course.theme.tokens.color;
+  const colors = [c.primary, c.secondary, c.accent, c.reward, c.success];
+  const u = unit(course.frame);
+  return (
+    <div className="lt-confetti" key={n} data-testid="confetti" aria-hidden="true">
+      {Array.from({ length: 48 }, (_, i) => {
+        // Phân bố giả ngẫu nhiên nhưng cố định theo chỉ số (vẽ lại không đổi).
+        const a = (i * 73) % 100;
+        const b = (i * 37) % 100;
+        return (
+          <i
+            key={i}
+            style={{
+              left: `${a}%`,
+              width: (10 + (b % 3) * 5) * u,
+              height: (16 + (a % 3) * 6) * u,
+              background: colors[i % colors.length],
+              animationDelay: `${b * 6}ms`,
+              ['--dx' as string]: `${(b - 50) * 3 * u}px`,
+              ['--fall' as string]: `${course.frame.h * 1.1}px`,
+              ['--rot' as string]: `${(a - 50) * 14}deg`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
 import { LectureIcon } from './icons';
-import { parseRich } from './rich';
+import { parseRich, substVars } from './rich';
 import { contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, unit } from './theme';
 
@@ -20,6 +20,37 @@ export interface ViewCtx {
   shown?: Record<string, number>;
   /** true = khi dạy / ảnh thu nhỏ: đối tượng `hidden` không vẽ. */
   play?: boolean;
+  /** Trạng thái đang áp cho đối tượng (id → click | selected | disabled). */
+  states?: Record<string, string>;
+  /** Khi dạy: hiện / ẩn do trigger, đè lên `hidden`. */
+  vis?: Record<string, boolean>;
+  /** Khi dạy: giá trị biến để thay `%tên%` trong chữ. */
+  vars?: Record<string, unknown>;
+  /** Khi dạy: đối tượng đang được bấm (trạng thái Click + hiệu ứng bấm). */
+  pressed?: string | null;
+  /** Đối tượng có biểu tượng báo trước media (SPEC §10.2). */
+  badges?: Record<string, 'audio' | 'video'>;
+  /** Khi dạy: đối tượng bấm được (con trỏ tay). */
+  clickable?: (id: string) => boolean;
+  /** Khi dạy: đối tượng có âm đang phát. */
+  playing?: string | null;
+  /** Khi dạy: video của đối tượng bắt đầu phát / kết thúc. */
+  onMedia?: (id: string, ev: 'play' | 'end', el: HTMLMediaElement) => void;
+}
+
+/** Kiểu bấm thực của đối tượng: "theme" lấy theo token chuyển động của theme. */
+export function pressFxOf(obj: Obj, theme: Theme): string {
+  const p = String(obj.fx?.press ?? (obj.type === 'button' ? 'theme' : 'none'));
+  if (p !== 'theme') return p;
+  return String((theme.tokens.motion as { press?: string } | undefined)?.press ?? 'sink');
+}
+
+/** Mã video YouTube trong link (null nếu không phải YouTube). */
+export function youtubeId(url: string | null | undefined): string | null {
+  const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/.exec(
+    url ?? '',
+  );
+  return m ? m[1] : null;
 }
 
 const JUSTIFY = {
@@ -245,19 +276,42 @@ export function cropCss(crop: ImageItem['crop']): CSSProperties {
   };
 }
 
-export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null; ctx: ViewCtx }) {
+export function ObjectView({
+  obj: raw,
+  parent,
+  ctx,
+}: {
+  obj: Obj;
+  parent: Obj | null;
+  ctx: ViewCtx;
+}) {
   const { course, layer } = ctx;
   const theme = course.theme;
-  if (ctx.play && obj.hidden) return null;
+  if (ctx.play && !(ctx.vis?.[raw.id] ?? !raw.hidden)) return null;
+  // Trạng thái (SPEC §2.4): chỉ lưu khác biệt so với Thường; đang bấm thì là Click.
+  const base = ctx.states?.[raw.id];
+  const st = ctx.pressed === raw.id && base !== 'disabled' ? 'click' : base;
+  const diff = st && st !== 'normal' ? (raw.states?.[st] as Obj['style'] | null | undefined) : null;
+  const obj: Obj = diff ? { ...raw, style: { ...(raw.style ?? {}), ...diff } } : raw;
   const index = ctx.shown?.[obj.id] ?? 0;
   const r = resolveStyle(obj, theme, course.frame, index);
   const u = unit(course.frame);
   const style: CSSProperties = { ...placement(obj, parent, ctx), ...boxCss(r) };
+  // Giá trị suy ra: Disabled chưa chỉnh riêng thì mờ đi.
+  if (st === 'disabled' && !diff) style.opacity = r.opacity * 0.5;
+  const enter = ctx.play && ctx.vis !== undefined ? String(obj.fx?.enter ?? 'none') : 'none';
+  if (enter !== 'none' && obj.fx?.enterDelay)
+    style.animationDelay = `${Number(obj.fx.enterDelay)}s`;
+  const badge = ctx.badges?.[obj.id];
   const common = {
     'data-oid': obj.id,
     'data-type': obj.type,
     'data-hidden': obj.hidden ? '1' : undefined,
     'data-small': r.small ? '1' : undefined,
+    'data-state': st && st !== 'normal' ? st : undefined,
+    'data-press': ctx.pressed === raw.id ? pressFxOf(obj, theme) : undefined,
+    'data-enter': enter !== 'none' ? enter : undefined,
+    'data-click': ctx.clickable?.(obj.id) && st !== 'disabled' ? '1' : undefined,
   };
   const editing = ctx.editingId === obj.id;
 
@@ -276,7 +330,7 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
       cls += ' lt-text';
       Object.assign(style, textCss(r));
       if (obj.type === 'button') style.padding = `0 ${theme.tokens.space.sm * u}px`;
-      const content = contentAt(obj, index);
+      const content = ctx.vars ? substVars(contentAt(obj, index), ctx.vars) : contentAt(obj, index);
       body = (
         // Đổi key khi vào / ra chế độ sửa hoặc khi nội dung đổi: DOM do người dùng gõ không lẫn với DOM của React.
         <span
@@ -338,7 +392,15 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
       cls += ' lt-center';
       style.color = r.color;
       body = (
-        <LectureIcon name={obj.type === 'audio' ? 'volume' : String(obj.config?.icon ?? 'star')} />
+        <LectureIcon
+          name={
+            obj.type === 'audio'
+              ? ctx.playing === obj.id
+                ? 'pause'
+                : 'volume'
+              : String(obj.config?.icon ?? 'star')
+          }
+        />
       );
       break;
     case 'video': {
@@ -346,9 +408,30 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
       style.color = r.color;
       style.overflow = 'hidden';
       const src = assetSrc(course, obj.config?.src as string | null);
-      const file = src && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(src);
+      const yt = youtubeId(src);
+      const file = src && !yt;
+      const live = ctx.play && ctx.vis !== undefined;
       body = file ? (
-        <video src={src} muted preload="metadata" />
+        live ? (
+          <video
+            src={src}
+            preload="metadata"
+            playsInline
+            controls={obj.config?.controls !== false}
+            autoPlay={!!obj.config?.autoplay}
+            onPlay={(e) => ctx.onMedia?.(obj.id, 'play', e.currentTarget)}
+            onEnded={(e) => ctx.onMedia?.(obj.id, 'end', e.currentTarget)}
+          />
+        ) : (
+          <video src={src} muted preload="metadata" />
+        )
+      ) : yt && live ? (
+        <iframe
+          title={obj.name}
+          src={`https://www.youtube.com/embed/${yt}${obj.config?.autoplay ? '?autoplay=1' : ''}`}
+          allow="autoplay; fullscreen"
+          allowFullScreen
+        />
       ) : (
         <div style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}>
           <LectureIcon name="play" />
@@ -369,6 +452,23 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
   return (
     <div className={cls} style={style} {...common}>
       {body}
+      {badge && (
+        <span
+          className="lt-badge"
+          data-badge={badge}
+          data-pos={String(obj.config?.badgePos ?? 'tr')}
+          style={{
+            width: 44 * u,
+            height: 44 * u,
+            margin: 6 * u,
+            padding: 9 * u,
+            background: colorOf(theme, 'primary'),
+            color: colorOf(theme, 'onPrimary'),
+          }}
+        >
+          <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
+        </span>
+      )}
     </div>
   );
 }

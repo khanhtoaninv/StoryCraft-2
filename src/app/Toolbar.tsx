@@ -1,6 +1,7 @@
 // Thanh công cụ (SPEC §8.3): ít nút, mỗi nhóm dùng nút tách (bấm phần chính = chèn mặc định, ▾ = danh sách).
 import { useState, type DragEvent } from 'react';
 import type { InsertKind } from '../core/courseOps';
+import type { LayerKind } from '../core/types';
 import { Menu, type MenuItem } from '../ui/fields';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
@@ -17,6 +18,7 @@ import {
   type BlockTemplate,
 } from './commands';
 import { useEditor } from './ctx';
+import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
 import './toolbar.css';
 
@@ -177,15 +179,13 @@ export function Toolbar() {
           hint="Thêm layer thường"
           items={[
             { id: 'normal', label: 'Thường' },
-            ...['Audio', 'Video', 'Ảnh', 'Link'].map((l) => ({
-              id: l,
-              label: l,
-              disabled: true,
-              hint: 'Làm ở mốc 5',
-            })),
+            { id: 'audio', label: 'Audio' },
+            { id: 'video', label: 'Video' },
+            { id: 'gallery', label: 'Ảnh' },
+            { id: 'link', label: 'Link' },
             { id: 'lesson', label: 'Bài học', disabled: true, hint: 'Làm ở mốc 7' },
           ]}
-          onPick={() => addLayer()}
+          onPick={(id) => addLayerOfKind(id as LayerKind)}
         />
       </div>
       <div className="tb-group" aria-label="Dàn trang">

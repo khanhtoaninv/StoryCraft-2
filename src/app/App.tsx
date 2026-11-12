@@ -4,15 +4,19 @@ import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, writePref, type UiMode } from '../ui/prefs';
 import { storage, store, useEditor } from './ctx';
 import { Editor } from './Editor';
+import { Teach } from '../player/Teach';
 import { Home } from './Home';
 import './app.css';
 
 /** Course đang mở nằm trên địa chỉ (#/c/<id>) để tải lại trang vẫn mở đúng course. */
 const idFromHash = () => /^#\/c\/(.+)$/.exec(location.hash)?.[1] ?? null;
+/** Chế độ Dạy của một course: #/play/<id>. */
+const playFromHash = () => /^#\/play\/(.+)$/.exec(location.hash)?.[1] ?? null;
 
 export function App() {
   const [mode, setMode] = useState<UiMode>(initMode);
   const [route, setRoute] = useState<string | null>(idFromHash);
+  const [playId, setPlayId] = useState<string | null>(playFromHash);
   const openId = useEditor((s) => s.course?.id ?? null);
 
   const toggleMode = () => {
@@ -23,7 +27,10 @@ export function App() {
   };
 
   useEffect(() => {
-    const onHash = () => setRoute(idFromHash());
+    const onHash = () => {
+      setRoute(idFromHash());
+      setPlayId(playFromHash());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -63,7 +70,9 @@ export function App() {
 
   return (
     <>
-      {route && openId === decodeURIComponent(route) ? (
+      {playId ? (
+        <Teach id={decodeURIComponent(playId)} storage={storage} onExit={goHome} />
+      ) : route && openId === decodeURIComponent(route) ? (
         <Editor mode={mode} onToggleMode={toggleMode} onHome={goHome} />
       ) : route ? (
         <div className="loading">Đang mở course…</div>
@@ -72,6 +81,11 @@ export function App() {
           mode={mode}
           onToggleMode={toggleMode}
           onOpen={(id) => (location.hash = `#/c/${encodeURIComponent(id)}`)}
+          onTeach={(id) => {
+            // Toàn màn hình phải xin ngay trong lúc bấm; bị từ chối thì vẫn dạy trong cửa sổ.
+            void document.documentElement.requestFullscreen?.().catch(() => undefined);
+            location.hash = `#/play/${encodeURIComponent(id)}`;
+          }}
         />
       )}
       <OverlayHost />

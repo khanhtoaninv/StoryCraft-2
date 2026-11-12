@@ -92,3 +92,11 @@ export function plainText(s: string): string {
     .map((r) => r.text)
     .join('');
 }
+
+/** Thay `%tên%` bằng giá trị biến khi dạy (SPEC §2.7). Tên không phải biến thì giữ nguyên. */
+export function substVars(text: string, vars: Record<string, unknown>): string {
+  if (!text.includes('%')) return text;
+  return text.replace(/%([A-Za-z_][A-Za-z0-9_]*)%/g, (m, name: string) =>
+    name in vars ? String(vars[name]) : m,
+  );
+}
