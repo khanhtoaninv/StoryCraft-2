@@ -1,7 +1,7 @@
 {
   "id": "ocean",
   "name": "Biển đêm",
-  "version": 1,
+  "version": 2,
   "desc": "Nền xanh đậm, chữ sáng, bo vuông hơn, font Lexend. Dùng để kiểm đổi theme: khác hẳn theme mặc định.",
   "tokens": {
     "color": {
@@ -62,7 +62,20 @@
       "frameRadius": 10,
       "framePad": 24
     },
-    "motion": { "press": "scale", "enter": "up", "emphasis": "pulse", "ambient": "none" },
-    "scene": { "list": [] }
+    "motion": {
+      "press": "scale",
+      "enter": "up",
+      "emphasis": "pulse",
+      "ambient": "bubbles",
+      "ambientColor": "secondary",
+      "pressSound": "pop"
+    },
+    "scene": {
+      "list": [
+        { "id": "deep", "name": "Biển sâu", "kind": "gradient", "colors": ["paper", "card"] },
+        { "id": "waves", "name": "Sóng", "kind": "waves", "colors": ["paper", "card", "line"] },
+        { "id": "dots", "name": "Chấm bi", "kind": "dots", "colors": ["paper", "card"] }
+      ]
+    }
   }
 }

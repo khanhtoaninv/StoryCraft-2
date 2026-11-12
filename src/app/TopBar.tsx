@@ -8,6 +8,7 @@ import { Menu, type MenuItem } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
+import { Version } from '../ui/Version';
 import { applyTheme, changeRatio, renameCourse } from './commands';
 import { store, useEditor } from './ctx';
 import { openPreview } from './interact';
@@ -91,6 +92,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       <span className="topbar__status" data-testid="save-status" data-status={status}>
         {STATUS[status]}
       </span>
+      <Version />
       <span className="topbar__spacer" />
       <IconButton
         icon="undo"

@@ -11,10 +11,11 @@ import {
 import type { Course, Layer } from '../core/types';
 import { playEmphasis } from '../lecture/fx';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
-import { assetSrc, imageItemAt } from '../lecture/ObjectView';
+import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
+import { pressSoundOf } from '../lecture/Scene';
 import { LayerView } from '../lecture/SlideView';
 import { Sound } from './media';
-import { mediaBadges, Runtime } from './runtime';
+import { basePaused, clickAudio, mediaBadges, Runtime } from './runtime';
 import { toolsFor } from './tools';
 import { Confetti, ZoomView } from './Zoom';
 import './player.css';
@@ -102,7 +103,7 @@ export function Player({
     rt.start();
     window.__scPlay = { rt, sound, links, events };
     return () => {
-      sound.stop();
+      sound.dispose();
       if (window.__scPlay?.rt === rt) delete window.__scPlay;
     };
   }, [rt, sound, links, events]);
@@ -144,6 +145,30 @@ export function Player({
   const run = st.runs[st.slideId] ?? rt.run;
   const layers = rt.layers();
   const badges = useMemo(() => mediaBadges(slide), [slide]);
+  const paused = basePaused(layers);
+
+  // `pauseBase`: video của layer nền dừng khi layer phụ mở, phát tiếp khi layer đó đóng.
+  const frameRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!paused) return;
+    const stopped: HTMLVideoElement[] = [];
+    frameRef.current
+      ?.querySelectorAll<HTMLVideoElement>('.lt-layer[data-paused] video')
+      .forEach((v) => {
+        if (v.paused) return;
+        v.pause();
+        stopped.push(v);
+      });
+    return () => stopped.forEach((v) => void v.play().catch(() => undefined));
+  }, [paused, st.slideId]);
+
+  /** Âm bấm chung của theme: đối tượng có kiểu bấm và không có âm riêng. */
+  const pressSound = (id: string) => {
+    const obj = rt.findObj(id)?.obj;
+    if (!obj || pressFxOf(obj, course.theme) === 'none') return;
+    if (clickAudio(obj, run.shown[id] ?? 0)) return;
+    sound.press(pressSoundOf(course.theme));
+  };
 
   /** Đối tượng nhận sự kiện: từ chỗ bấm đi ngược lên các Block cha, lấy cái đầu tiên có phản ứng. */
   const pick = (target: EventTarget, events: string[]): string | null => {
@@ -187,6 +212,7 @@ export function Player({
   const ctx = {
     course,
     play: true,
+    ambient: true,
     shown: run.shown,
     states: run.states,
     vis: run.vis,
@@ -223,6 +249,7 @@ export function Player({
         <div className="pl__fit" style={{ width: w * scale, height: h * scale }}>
           <div
             className="lt-frame"
+            ref={frameRef}
             data-play="1"
             data-lecture="play"
             data-testid="play-frame"
@@ -236,7 +263,9 @@ export function Player({
                 return;
               }
               const id = pick(e.target, ['click']);
-              if (id) rt.interact('click', id);
+              if (!id) return;
+              pressSound(id);
+              rt.interact('click', id);
             }}
             onDoubleClick={(e) => {
               const id = pick(e.target, ['dblclick']);
@@ -254,6 +283,7 @@ export function Player({
                   layer={l}
                   ctx={ctx}
                   pass={!l.base && l.props?.blockBelow === false}
+                  paused={l.base && paused}
                 >
                   {!l.base && (
                     <LayerMedia

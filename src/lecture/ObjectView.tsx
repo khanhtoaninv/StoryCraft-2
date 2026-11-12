@@ -36,6 +36,8 @@ export interface ViewCtx {
   playing?: string | null;
   /** Khi dạy: video của đối tượng bắt đầu phát / kết thúc. */
   onMedia?: (id: string, ev: 'play' | 'end', el: HTMLMediaElement) => void;
+  /** Khi dạy: vẽ hiệu ứng nền động của theme trên layer nền (ảnh thu nhỏ thì không). */
+  ambient?: boolean;
 }
 
 /** Kiểu bấm thực của đối tượng: "theme" lấy theo token chuyển động của theme. */

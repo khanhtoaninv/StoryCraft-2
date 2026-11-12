@@ -9,6 +9,7 @@ import { BUILTIN_THEMES } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
+import { Version } from '../ui/Version';
 import { storage } from './ctx';
 import './home.css';
 
@@ -93,6 +94,7 @@ export function Home({
     <div className="home" data-testid="home">
       <header className="topbar">
         <b className="topbar__title">StoryCraft</b>
+        <Version />
         <span className="topbar__spacer" />
         <IconButton
           icon={mode === 'dark' ? 'sun' : 'moon'}

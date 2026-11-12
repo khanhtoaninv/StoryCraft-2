@@ -3,6 +3,7 @@ import { childrenOf } from '../core/courseOps';
 import type { Course, Layer, Slide } from '../core/types';
 import './lecture.css';
 import { assetSrc, ObjectView, type ViewCtx } from './ObjectView';
+import { Ambient, SceneView, sceneOf } from './Scene';
 import { colorOf } from './theme';
 
 /**
@@ -21,6 +22,7 @@ export function LayerView({
   ctx,
   dim,
   pass,
+  paused,
   children,
 }: {
   layer: Layer;
@@ -28,6 +30,8 @@ export function LayerView({
   dim?: boolean;
   /** Khi dạy: layer không chặn bấm xuống layer dưới (`blockBelow` tắt). */
   pass?: boolean;
+  /** Khi dạy: layer nền đang tạm dừng (một layer phụ đang mở có `pauseBase`). */
+  paused?: boolean;
   /** Phần thêm của layer: media theo loại, nút ✕. */
   children?: ReactNode;
 }) {
@@ -37,12 +41,20 @@ export function LayerView({
     ? { opacity: 0.35, pointerEvents: 'none' }
     : undefined;
   const full: ViewCtx = { ...ctx, layer };
+  const scene = sceneOf(layer, theme);
+  const { w: fw, h: fh } = ctx.course.frame;
+  // Khung nội dung riêng của layer thường: khi dạy cắt đối tượng theo khung; khi soạn chỉ vẽ viền.
+  const box = !layer.base && layer.kind === 'normal' ? (layer.box ?? null) : null;
+  const objects = rootObjects(layer).map((o) => (
+    <ObjectView key={o.id} obj={o} parent={null} ctx={full} />
+  ));
   return (
     <div
       className="lt-layer"
       data-layer={layer.id}
       data-kind={layer.kind}
       data-pass={pass ? '1' : undefined}
+      data-paused={paused ? '1' : undefined}
       style={style}
     >
       {bg?.color && (
@@ -60,9 +72,34 @@ export function LayerView({
           style={{ opacity: bg.opacity ?? 1 }}
         />
       )}
-      {rootObjects(layer).map((o) => (
-        <ObjectView key={o.id} obj={o} parent={null} ctx={full} />
-      ))}
+      {scene && <SceneView scene={scene} theme={theme} />}
+      {layer.base && ctx.play && ctx.ambient && <Ambient course={ctx.course} />}
+      {box && ctx.play ? (
+        <div
+          className="lt-layer__clip"
+          data-testid="layer-clip"
+          style={{
+            clipPath: `inset(${box.y}px ${fw - box.x - box.w}px ${fh - box.y - box.h}px ${box.x}px)`,
+          }}
+        >
+          {objects}
+        </div>
+      ) : (
+        objects
+      )}
+      {box && !ctx.play && (
+        <div
+          className="lt-layer__box"
+          data-testid="layer-box"
+          style={{
+            left: box.x,
+            top: box.y,
+            width: box.w,
+            height: box.h,
+            color: colorOf(theme, 'primary'),
+          }}
+        />
+      )}
       {children}
     </div>
   );

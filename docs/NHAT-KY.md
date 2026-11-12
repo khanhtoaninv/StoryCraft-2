@@ -1,20 +1,24 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Mốc:** 0–4 đã chạy test đạt 122/122 (commit `d8bf50b`, đã gộp `main`). Đợt làm bù mốc 2–4 đã commit `90b2fdf` (đã đẩy nhánh phiên, chưa gộp `main`), **chưa chạy test**. **Mốc 5 đã code (12/11/2026), CHƯA chạy test**; đã commit, đẩy và gộp `main` khi đóng phiên (gộp cả mã chưa chạy test theo lệnh "đóng phiên").
-- **Mốc 5 đã làm (mã chưa chạy lần nào trên trình duyệt; mới qua typecheck, lint, build):**
-  - Bộ máy chạy `src/player/runtime.ts` (không đụng DOM): trạng thái từng slide, mọi sự kiện và hành động của §2.6, điều kiện biến, layer phụ (hideOthers, đóng lùi từng cấp), `onRevisit`, nhiều hình / nhiều chữ, "xem hết các hình", chống trigger gọi vòng.
-  - Trình dạy `src/player/Player.tsx`: Xem trước (nút trên thanh trên, bắt đầu ở slide đang mở, Esc thoát) và Dạy toàn màn hình (`#/play/<id>`, nút "Dạy" ở danh sách course); phím → / ← / Space; hiệu ứng chuyển slide; trạng thái Click giữ 180 ms; nhấn giữ 0,6 s; một âm tại một thời điểm (`media.ts`); khung phóng ảnh; pháo giấy; thanh công cụ dạy có cơ chế đăng ký công cụ (`tools.ts`, chưa có công cụ nào).
-  - Lớp vẽ bài giảng: trạng thái Normal / Click / Selected / Disabled, kiểu bấm, hiệu ứng vào, nhấn mạnh (`fx.ts`), biến `%tên%` trong chữ, **biểu tượng báo trước media** (hiện cả khi soạn), video phát được, nội dung layer Audio / Video / Ảnh / Link và nút ✕ (`LayerMedia.tsx`).
-  - Panel (`PanelInteract.tsx`, lệnh ở `interact.ts`): Trigger của đối tượng, Trigger của slide, Biến, Công cụ giáo viên (cờ), Thao tác (tạo layer từ đối tượng, bấm để phóng to), Trạng thái, Âm thanh (âm khi bấm, âm của hình, vị trí biểu tượng media), Hiệu ứng (khi bấm, khi hiện, trễ, nhấn mạnh, xem thử); Panel Layer có Media theo loại, Khung nội dung, trigger "media kết thúc".
-  - Thanh công cụ: layer Audio / Video / Ảnh / Link đã mở.
-  - Không đổi cấu trúc dữ liệu: `formatVersion` vẫn là 2 (các khóa mới nằm trong `fx`, `config`, `img.items[]`, `media` vốn là đối tượng mở trong schema).
-- **Kiểm đã VIẾT, chưa chạy:** đơn vị `src/player/runtime.test.ts` (mỗi sự kiện và mỗi hành động của §2.6 một ca); trình duyệt `e2e/m5-player.spec.ts`. Cộng với kiểm của đợt làm bù mốc 2–4 cũng chưa chạy.
-- **Việc dở dang / bước kế tiếp:** (1) lệnh "chạy test" → chạy `npm test` và `npm run test:e2e` (mốc 5 + hồi quy 0–4 + đợt làm bù), sửa kiểm đỏ; lần chạy đầu của mốc 5 nhiều khả năng có lỗi vì mã chưa từng chạy; (2) duyệt mốc 0–5 và mục "Tự quyết".
-- **Mốc 5 chưa làm:** cảnh nền và hiệu ứng nền động của theme (theme mặc định để trống `scene.list`, `motion.ambient = none`); `pauseBase` (KHUNG, mới lưu cờ); hành động "mở Task" và sự kiện vào / rời Task (mốc 7, bộ máy đã nhận sự kiện); sự kiện đúng / sai / hoàn thành của quiz, card (mốc 6); giọng máy đọc ở Panel (mốc 8; trình dạy đã đọc được `{ tts }`); âm bấm chung của theme (chỉ có âm khi bấm của từng đối tượng); `box` của layer thường chưa cắt / dời đối tượng.
+- **Phiên bản app:** `0.5.1` (hiện ở thanh trên và màn danh sách course).
+- **Mốc:** 0–4 đã chạy test đạt 122/122 (commit `d8bf50b`). Đợt làm bù mốc 2–4 (`90b2fdf`), mốc 5 (`3353448`) và **phần làm bù mốc 5 (12/11/2026, bản 0.5.1)** đều **CHƯA chạy test**; mới qua typecheck, lint, build.
+- **Mốc 5 đã làm (đợt đầu):** bộ máy chạy `src/player/runtime.ts`; trình dạy `src/player/Player.tsx` (Xem trước, Dạy); lớp vẽ trạng thái / hiệu ứng / biểu tượng media; Panel Trigger, Biến, Trạng thái, Âm thanh, Hiệu ứng (`PanelInteract.tsx`, `interact.ts`); layer Audio / Video / Ảnh / Link.
+- **Phần làm bù mốc 5 (bản 0.5.1):**
+  - **Cảnh nền** của theme (`scene.list`, vẽ bằng mã theo màu theme: `gradient`, `dots`, `waves`, `hills`); Panel Slide mục Nền có ô "Cảnh nền" khi theme có cảnh. Mã ở `src/lecture/Scene.tsx`.
+  - **Nền động** (`motion.ambient`: `bubbles`, `snow`, `stars`, `float`): chỉ vẽ khi dạy, trên layer nền; tắt khi `prefers-reduced-motion`.
+  - **Âm bấm chung của theme** (`motion.pressSound`: `click`, `pop`, `tick`, `none`), tạo bằng máy (`Sound.press` ở `media.ts`).
+  - **`pauseBase`:** layer phụ đang thấy có cờ này thì layer nền dừng hiệu ứng (nền động, hiệu ứng vào) và dừng video; đóng layer thì chạy tiếp.
+  - **`box` của layer thường:** khi dạy cắt đối tượng theo khung; khi soạn vẽ viền nét đứt; dời khung ở Panel thì đối tượng đặt thẳng trên layer dời theo.
+  - Theme "Biển đêm" lên bản 2: thêm 3 cảnh nền, nền động bong bóng, âm bấm `pop`. Theme mặc định (`docs/theme-mac-dinh.json`) không sửa.
+  - **Số phiên bản:** `package.json` → `__APP_VERSION__` (`vite.config.ts`) → `src/ui/Version.tsx`.
+  - Không đổi cấu trúc dữ liệu: `formatVersion` vẫn là 2.
+- **Kiểm đã VIẾT, chưa chạy:** đơn vị `src/player/runtime.test.ts`, `src/lecture/scene.test.ts`; trình duyệt `e2e/m5-player.spec.ts`, `e2e/m5-bu.spec.ts`; cộng kiểm của đợt làm bù mốc 2–4.
+- **Việc dở dang / bước kế tiếp:** (1) lệnh "chạy test" → `npm test` và `npm run test:e2e` (mốc 5 + phần làm bù + hồi quy 0–4), sửa kiểm đỏ; mã mốc 5 chưa từng chạy trên trình duyệt nên nhiều khả năng có lỗi; (2) duyệt mốc 0–5 và mục "Tự quyết".
+- **Mốc 5 còn để mốc sau:** hành động "mở Task", sự kiện vào / rời Task (mốc 7); sự kiện đúng / sai / hoàn thành của quiz, card (mốc 6); giọng máy đọc ở Panel (mốc 8). Timeline của layer nền chưa có (KHUNG) nên `pauseBase` chỉ dừng hiệu ứng và video. Dời `box` bằng chuột trên màn thao tác chưa làm (chỉ có ô số ở Panel).
 - **Vẫn chưa làm của mốc trước / sau:** thư viện mẫu cá nhân, xuất / nhập mẫu, mẫu cho card và Task (mốc 6, 8); ô lệnh nhanh Ctrl K (mốc 8).
 - **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0–4; các mục "Tự quyết" (đặc biệt: `text.*.pct`, `ui.accentStrong`, `formatVersion` 2, và các mục "(Mốc 5)" bên dưới).
+- **Chờ người dùng duyệt:** mốc 0–5; các mục "Tự quyết" (đặc biệt: `text.*.pct`, `ui.accentStrong`, `formatVersion` 2, các mục "(Mốc 5)" và "(Mốc 5 bù)"); cách đánh số phiên bản `0.<mốc>.<n>`.
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -72,6 +76,13 @@
 - **(Mốc 5) Dạy toàn màn hình** mở bằng nút "Dạy" ở danh sách course (Kho bài, Giáo trình là mốc 8); trình duyệt từ chối toàn màn hình thì vẫn dạy trong cửa sổ.
 - **(Mốc 5) Sự kiện ra ngoài** phát bằng `window` `CustomEvent('storycraft:event')`; `celebrate` kèm pháo giấy. `window.__scPlay` là cửa cho kiểm tự động khi đang dạy.
 - **(Mốc 5) Xóa trigger, biến, điều kiện, âm, ảnh của layer** đều hỏi xác nhận; đổi tên biến thì sửa luôn trigger đang dùng; xóa biến gỡ trigger đang dùng (có báo số lượng).
+- **(Mốc 5 bù) Cảnh nền:** mỗi mục của `scene.list` là `{ id, name, kind, colors }`, `kind` thuộc `gradient | dots | waves | hills`, `colors` là vai trò màu của theme; vẽ bằng mã, không dùng tệp ảnh. Lý do: đặc tả chỉ nêu cấu trúc, cách này đổi theme là đổi màu theo.
+- **(Mốc 5 bù) Cảnh nền đang chọn** lưu ở `layer.media.scene` của layer nền (`media` là đối tượng mở trong schema; `bg` cấm khóa lạ nên thêm vào `bg` phải nâng `formatVersion`). Theme không có cảnh đó thì không vẽ. **Hỏi lại khi duyệt.**
+- **(Mốc 5 bù) Nền động** chỉ vẽ khi dạy (không vẽ khi soạn và ở ảnh thu nhỏ để khỏi rối mắt); màu theo `motion.ambientColor` (mặc định `primary`).
+- **(Mốc 5 bù) Âm bấm chung:** khóa `motion.pressSound`; theme chưa khai báo thì dùng `click`. Chỉ phát ở đối tượng có kiểu bấm khác "không" (mặc định là Nút) và không có âm riêng. Là tiếng ngắn tạo bằng máy nên không tính vào quy tắc "một âm tại một thời điểm" (không dừng âm đang phát). **Hỏi lại khi duyệt** (theme mặc định giờ có tiếng bấm ở Nút).
+- **(Mốc 5 bù) `pauseBase`:** chưa có timeline nên hiểu là dừng hiệu ứng đang chạy và video của layer nền; đối tượng nền vẫn bấm được nếu layer phụ không chặn bấm.
+- **(Mốc 5 bù) `box` của layer thường:** tọa độ đối tượng vẫn tính theo khung slide (không đổi sang tọa độ trong khung, để mọi thao tác soạn giữ nguyên); khung chỉ cắt khi dạy, và dời khung thì đối tượng dời theo. Thay cho mục "(Mốc 5) `box` của layer" ở trên.
+- **(Quy trình) Số phiên bản** `0.<mốc>.<n>`; hiện bằng chữ nhỏ cạnh trạng thái lưu ở thanh trên và cạnh tên app ở màn danh sách.
 
 ## Đề nghị sửa đặc tả
 - §9.2.2 và §9.3: thêm token `ui.accentStrong` cho chữ / nút chính, vì `#0D9488` không đạt tương phản AA 4,5 : 1 với chữ (chỉ ~3,8 : 1). Đang áp dụng tạm trong mã, chờ duyệt.
@@ -86,6 +97,9 @@
 - §2.6: ghi rõ chỗ lưu tên phím / tên biến của trigger "nhấn phím", "biến thay đổi" (đang dùng `source`), cách ghi "slide kế / trước" (đang dùng `value`), và nguồn âm của "phát âm".
 - §2.4: thêm `fx.emphasis`; ghi rõ mặc định của `fx.press`, `fx.enter`. §3 Hình: `img.items[i].audio`. §10.2: `config.badgePos`.
 - §2.3: ghi rõ `box` áp cho đối tượng của layer thường hay chỉ cho media.
+- §7.2: ghi rõ cấu trúc mục của `scene.list`, các giá trị của `motion.ambient`, và thêm khóa `motion.pressSound`, `motion.ambientColor`; có nên thêm vào `theme-mac-dinh.json` hay không.
+- §2.3 / schema `bg`: thêm khóa `scene` (cảnh nền đang chọn) thay cho chỗ lưu tạm `layer.media.scene`.
+- §2.3: `pauseBase` khi chưa có timeline dừng những gì; `box` của layer thường là khung cắt (tọa độ vẫn theo khung slide).
 
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
@@ -100,3 +114,4 @@
 - 12/11/2026: code mốc 5 (bộ máy trigger / biến, trình dạy Xem trước và Dạy, layer media, Panel Trigger / Biến / Trạng thái / Hiệu ứng / Âm thanh) và viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: đóng phiên: commit mốc 5, đẩy nhánh phiên, gộp `main` (chưa chạy test).
 - 12/11/2026: đổi quy trình trong `CLAUDE.md`: sau mỗi lần code tăng `version` (`0.<mốc>.<n>`) và hiển thị trong app; chưa code. Phiên bản hiện tại trong `package.json` vẫn là 0.0.0, lần code kế tiếp đặt 0.5.1 (nếu còn ở mốc 5).
+- 12/11/2026: **bản 0.5.1**: code phần làm bù mốc 5 (cảnh nền, nền động, âm bấm chung của theme, `pauseBase`, `box` của layer thường) và hiện số phiên bản trong app; viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.

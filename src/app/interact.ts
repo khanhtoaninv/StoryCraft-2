@@ -344,7 +344,17 @@ export function setLayerBox(layerId: string, box: Layer['box'], merge?: string) 
   store.edit(
     'Sửa khung nội dung của layer',
     (d) => {
-      draftLayer(d, slideId, layerId).box = box;
+      const l = draftLayer(d, slideId, layerId);
+      const prev = l.box ?? null;
+      // Layer thường: dời khung thì đối tượng đặt thẳng trên layer dời theo.
+      if (l.kind === 'normal' && prev && box && (prev.x !== box.x || prev.y !== box.y)) {
+        for (const o of l.objects) {
+          if (o.parent) continue;
+          o.x += box.x - prev.x;
+          o.y += box.y - prev.y;
+        }
+      }
+      l.box = box;
     },
     { merge },
   );

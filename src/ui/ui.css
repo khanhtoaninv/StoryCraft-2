@@ -390,3 +390,10 @@
   border: 1px solid var(--ui-border);
   background: var(--ui-surface);
 }
+
+.ui-version {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

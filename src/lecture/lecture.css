@@ -112,6 +112,7 @@
   pointer-events: none;
 }
 .lt-layer[data-pass] > .lt-obj,
+.lt-layer[data-pass] > .lt-layer__clip > .lt-obj,
 .lt-layer[data-pass] > .lt-media,
 .lt-layer[data-pass] > .lt-close {
   pointer-events: auto;
@@ -374,7 +375,100 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .lt-ambient,
   .lt-confetti {
     display: none;
   }
+}
+
+/* ----- Cảnh nền, nền động (SPEC §7.2) ----- */
+.lt-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lt-scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lt-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lt-ambient > i {
+  position: absolute;
+  border-radius: 50%;
+  box-sizing: border-box;
+  opacity: 0.35;
+  animation: 10s linear infinite both;
+}
+.lt-ambient[data-ambient='bubbles'] > i {
+  top: 104%;
+  animation-name: lt-amb-rise;
+}
+.lt-ambient[data-ambient='snow'] > i {
+  top: -8%;
+  animation-name: lt-amb-fall;
+}
+.lt-ambient[data-ambient='stars'] > i {
+  animation-name: lt-amb-twinkle;
+  animation-timing-function: ease-in-out;
+}
+.lt-ambient[data-ambient='float'] > i {
+  animation-name: lt-amb-float;
+  animation-timing-function: ease-in-out;
+}
+@keyframes lt-amb-rise {
+  to {
+    top: -8%;
+  }
+}
+@keyframes lt-amb-fall {
+  to {
+    top: 104%;
+  }
+}
+@keyframes lt-amb-twinkle {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes lt-amb-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -60%;
+  }
+}
+/* Layer nền tạm dừng (`pauseBase` của layer phụ đang mở, SPEC §2.3). */
+.lt-layer[data-paused],
+.lt-layer[data-paused] * {
+  animation-play-state: paused !important;
+}
+/* Khung nội dung của layer thường: khi dạy, đối tượng bị cắt theo khung (`box`). */
+.lt-layer__clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lt-layer__clip > .lt-obj {
+  pointer-events: auto;
+}
+.lt-layer__box {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 2px dashed currentColor;
+  opacity: 0.5;
 }

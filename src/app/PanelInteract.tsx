@@ -1086,7 +1086,10 @@ export function LayerMediaFields({ layer }: { layer: Layer }) {
   return <Section title="Media">{body}</Section>;
 }
 
-/** Khung nội dung của layer (SPEC §2.3 `box`): nơi đặt media và nút ✕. */
+/**
+ * Khung nội dung của layer (SPEC §2.3 `box`): nơi đặt media và nút ✕; với layer thường,
+ * khi dạy đối tượng bị cắt theo khung và dời khung thì đối tượng dời theo.
+ */
 export function LayerBoxFields({ layer }: { layer: Layer }) {
   const { frame } = useCtx();
   const box = layer.box ?? null;
@@ -1123,6 +1126,9 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
         </>
       )}
       {!box && <p className="empty">Đang dùng cả khung slide.</p>}
+      {box && layer.kind === 'normal' && (
+        <p className="empty">Khi dạy, phần đối tượng nằm ngoài khung bị cắt.</p>
+      )}
     </Section>
   );
 }

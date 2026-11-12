@@ -4,6 +4,7 @@ import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
 import { validateCourse } from '../core/validate';
 import { DEFAULT_THEME } from '../lecture/theme';
 import {
+  basePaused,
   compare,
   mediaBadges,
   Runtime,
@@ -448,5 +449,23 @@ describe('âm khi bấm', () => {
       'play:asset:y:a',
       'play:tts:hello:v',
     ]);
+  });
+});
+
+describe('pauseBase', () => {
+  it('layer nền tạm dừng khi layer phụ đang thấy có pauseBase, chạy lại khi đóng', () => {
+    const { rt } = setup((s) => {
+      s.layers.push(
+        layer('a', { props: { pauseBase: true } }),
+        layer('b', { props: { pauseBase: false } }),
+      );
+    });
+    expect(basePaused(rt.layers())).toBe(false);
+    rt.showLayer('b');
+    expect(basePaused(rt.layers())).toBe(false);
+    rt.showLayer('a');
+    expect(basePaused(rt.layers())).toBe(true);
+    rt.closeLayer('a');
+    expect(basePaused(rt.layers())).toBe(false);
   });
 });

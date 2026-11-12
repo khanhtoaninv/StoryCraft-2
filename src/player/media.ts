@@ -7,6 +7,13 @@ export interface SoundLog {
   source?: string | null;
 }
 
+const PRESS_TONES: Record<string, { type: OscillatorType; from: number; to: number; ms: number }> =
+  {
+    click: { type: 'square', from: 900, to: 500, ms: 45 },
+    pop: { type: 'sine', from: 420, to: 880, ms: 90 },
+    tick: { type: 'triangle', from: 1600, to: 1400, ms: 30 },
+  };
+
 export class Sound {
   private el: HTMLAudioElement | null = null;
   private stopCurrent: (() => void) | null = null;
@@ -16,6 +23,43 @@ export class Sound {
   playing: string | null = null;
   /** Nhật ký cho kiểm tự động. */
   log: SoundLog[] = [];
+  /** Các lần phát âm bấm chung của theme (cho kiểm tự động). */
+  presses: string[] = [];
+  private ctx: AudioContext | null = null;
+
+  /**
+   * Âm bấm chung của theme (SPEC §10.2): tiếng ngắn tạo bằng máy, không phải media
+   * nên không dừng âm đang phát.
+   */
+  press(name: string) {
+    const tone = PRESS_TONES[name];
+    if (!tone) return;
+    this.presses.push(name);
+    if (typeof AudioContext === 'undefined') return;
+    try {
+      const ctx = (this.ctx ??= new AudioContext());
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = tone.type;
+      osc.frequency.setValueAtTime(tone.from, t);
+      osc.frequency.exponentialRampToValueAtTime(tone.to, t + tone.ms / 1000);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + tone.ms / 1000);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + tone.ms / 1000);
+    } catch {
+      /* trình duyệt chặn âm: bỏ qua */
+    }
+  }
+
+  /** Giải phóng khi thoát trình dạy. */
+  dispose() {
+    this.stop();
+    void this.ctx?.close().catch(() => undefined);
+    this.ctx = null;
+  }
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);

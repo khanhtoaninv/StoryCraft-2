@@ -67,6 +67,11 @@ export function visibleLayers(slide: Slide, open: string[]): Layer[] {
   return out;
 }
 
+/** Layer nền tạm dừng khi một layer phụ đang thấy có `pauseBase` (SPEC §2.3, KHUNG). */
+export function basePaused(layers: Layer[]): boolean {
+  return layers.some((l) => !l.base && !!l.props?.pauseBase);
+}
+
 export function compare(a: unknown, op: string, b: unknown): boolean {
   const na = typeof a === 'boolean' ? NaN : Number(a);
   const nb = typeof b === 'boolean' ? NaN : Number(b);
