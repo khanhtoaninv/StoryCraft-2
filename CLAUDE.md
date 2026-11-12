@@ -16,7 +16,7 @@ Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ng
 
 ### 3. Đóng phiên (khi người dùng ra lệnh đóng phiên)
 1. **Cập nhật tài liệu** để phiên mới nắm được toàn bộ: mọi nội dung đã thảo luận và đã làm trong phiên được ghi vào đúng tệp liên quan:
-   - `docs/NHAT-KY.md`: ghi đè khối "Trạng thái hiện tại" (mốc, việc đã làm, **việc dở dang** kèm bước kế tiếp, vấn đề đang thảo luận chưa chốt, việc chờ duyệt); cập nhật "Tự quyết", "Đề nghị sửa đặc tả"; thêm dòng vào "Lịch sử".
+   - `docs/NHAT-KY.md`: ghi đè khối "Bàn giao phiên sau" (mốc, việc đã làm, **việc dở dang** kèm bước kế tiếp, vấn đề đang thảo luận chưa chốt, việc chờ duyệt); cập nhật "Tự quyết", "Đề nghị sửa đặc tả"; thêm dòng vào "Lịch sử".
    - Quyết định / vấn đề thuộc đặc tả: ghi vào "Đề nghị sửa đặc tả" của nhật ký (không tự sửa `SPEC.md`).
    - Quy trình, quy ước làm việc: ghi vào `CLAUDE.md`.
 2. Commit cục bộ (thông điệp theo mục Git).
@@ -38,7 +38,7 @@ Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ng
 - Dữ liệu kiểm thử dùng `docs/vi-du/course-mau.json` và course dựng trong test.
 
 ## Ghi nhận
-- Sau mỗi việc xong: cập nhật `docs/NHAT-KY.md` (ghi đè khối "Trạng thái hiện tại" ở đầu tệp, không chồng khối mới; thêm một dòng vào lịch sử).
+- Sau mỗi việc xong: cập nhật `docs/NHAT-KY.md` (ghi đè khối "Bàn giao phiên sau" ở đầu tệp, không chồng khối mới; thêm một dòng vào lịch sử).
 - Thay đổi hành vi so với đặc tả: không tự sửa `SPEC.md`; ghi vào nhật ký mục "Đề nghị sửa đặc tả" và chờ người dùng duyệt.
 
 ## Git
