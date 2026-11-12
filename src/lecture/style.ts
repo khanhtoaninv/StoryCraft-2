@@ -1,0 +1,167 @@
+// Tính giá trị giao diện cuối của đối tượng: theme → chỉnh riêng của đối tượng (SPEC §7.3).
+// Giá trị suy ra (bo theo cạnh ngắn…) tính lúc vẽ, không lưu.
+import type { Course, Obj, ObjStyle, Theme } from '../core/types';
+import { colorOf, fontFamily, SMALL_TEXT_PX, unit } from './theme';
+
+export interface Resolved {
+  fill: string | null;
+  color: string;
+  fontFamily: string;
+  fontWeight: number;
+  fontSize: number;
+  lineHeight: number;
+  italic: boolean;
+  underline: boolean;
+  align: 'left' | 'center' | 'right';
+  valign: 'top' | 'middle' | 'bottom';
+  borderW: number;
+  borderColor: string;
+  radius: number;
+  shadow: string;
+  opacity: number;
+  strokeW: number;
+  cap: 'round' | 'butt';
+  /** Chữ nhỏ hơn ngưỡng chiếu. */
+  small: boolean;
+}
+
+type Tok = Theme['tokens'];
+const grp = <T>(tokens: Tok, name: string) => (tokens[name] ?? {}) as T;
+
+export const TEXT_TYPES = new Set(['text', 'button']);
+export const hasText = (o: Obj) => TEXT_TYPES.has(o.type);
+
+/** Kiểu mặc định của một loại đối tượng theo theme (chưa tính chỉnh riêng). */
+export function themeDefaults(obj: Obj, theme: Theme, frame: Course['frame']): Required<ObjStyle> {
+  const t = theme.tokens;
+  const u = unit(frame);
+  const border = t.border ?? { thin: 2, thick: 4, color: 'line' };
+  const button = grp<{ shadow?: string; fill?: string; text?: string; radius?: string }>(
+    t,
+    'button',
+  );
+  const image = grp<{ border?: boolean; borderPct?: number; rounded?: boolean; shadow?: boolean }>(
+    t,
+    'image',
+  );
+  const frameTok = grp<{ radius?: number; border?: number; shadow?: string }>(t, 'frame');
+  const card = grp<{ radius?: number; border?: number; shadow?: string }>(t, 'card');
+  const short = Math.min(obj.w, obj.h);
+  const base: Required<ObjStyle> = {
+    fill: 'none',
+    color: 'token:color.ink',
+    size: 'M',
+    bold: false,
+    italic: false,
+    underline: false,
+    align: 'left',
+    valign: 'middle',
+    fit: 'fixed',
+    borderW: 0,
+    borderColor: `token:color.${border.color}`,
+    radius: 0,
+    shadow: 'none',
+    opacity: 1,
+    strokeW: border.thick * u,
+    cap: 'round',
+    alignSelf: 'start',
+  };
+  switch (obj.type) {
+    case 'button':
+      return {
+        ...base,
+        fill: `token:color.${button.fill ?? 'primary'}`,
+        color: `token:color.${button.text ?? 'onPrimary'}`,
+        align: 'center',
+        radius: Math.min((t.radius[button.radius ?? 'pill'] ?? 0) * u, short / 2),
+        shadow: button.shadow ?? 'none',
+      };
+    case 'image': {
+      const circle = obj.img?.items?.[0]?.shape === 'circle';
+      return {
+        ...base,
+        fill: 'token:color.secondary',
+        color: 'token:color.onSecondary',
+        align: 'center',
+        radius: circle
+          ? short / 2
+          : image.rounded
+            ? Math.min((short * (t.radius.pct ?? 0)) / 100, (t.radius.max ?? 0) * u)
+            : 0,
+        borderW: image.border ? Math.max(1, (short * (image.borderPct ?? 1.5)) / 100) : 0,
+        shadow: image.shadow ? 'soft' : 'none',
+      };
+    }
+    case 'backdrop':
+      return { ...base, fill: 'token:color.overlay', opacity: 0.8 };
+    case 'line':
+      return { ...base, color: 'token:color.ink' };
+    case 'icon':
+    case 'audio':
+      return { ...base, color: 'token:color.primary' };
+    case 'video':
+      return {
+        ...base,
+        fill: 'token:color.overlay',
+        color: 'token:color.onPrimary',
+        radius: (frameTok.radius ?? 0) * u,
+      };
+    case 'block':
+    case 'text':
+    case 'hotspot':
+      return base;
+    default:
+      // Card và quiz: chỗ giữ chỗ cho tới mốc 6.
+      return {
+        ...base,
+        fill: 'token:color.card',
+        align: 'center',
+        radius: (card.radius ?? 0) * u,
+        borderW: (card.border ?? 0) * u,
+        shadow: card.shadow ?? 'none',
+      };
+  }
+}
+
+export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame']): Resolved {
+  const t = theme.tokens;
+  const u = unit(frame);
+  const s = { ...themeDefaults(obj, theme, frame), ...(obj.style ?? {}) } as Required<ObjStyle>;
+  const scale = t.text ?? {};
+  const step = typeof s.size === 'string' ? (scale[s.size] ?? scale.M) : null;
+  const fontSize = typeof s.size === 'number' ? s.size : (step?.pct ?? 50) * u;
+  const heading = s.size === 'L' || s.size === 'XL';
+  const weights = t.weight ?? {};
+  const baseWeight =
+    obj.type === 'button'
+      ? (weights.button ?? 700)
+      : heading
+        ? (weights.heading ?? 800)
+        : (weights.body ?? 500);
+  const shadows = t.shadow ?? {};
+  return {
+    fill: s.fill === 'none' ? null : colorOf(theme, s.fill, 'card'),
+    color: colorOf(theme, s.color, 'ink'),
+    fontFamily: fontFamily(heading ? t.font.heading : t.font.body),
+    fontWeight: s.bold ? Math.max(baseWeight, 800) : baseWeight,
+    fontSize,
+    lineHeight: step?.line ?? 1.35,
+    italic: s.italic,
+    underline: s.underline,
+    align: s.align,
+    valign: s.valign,
+    borderW: s.borderW,
+    borderColor: colorOf(theme, s.borderColor, 'line'),
+    radius: s.radius,
+    shadow: shadows[s.shadow] ?? 'none',
+    opacity: s.opacity,
+    strokeW: s.strokeW,
+    cap: s.cap,
+    small: hasText(obj) && fontSize < SMALL_TEXT_PX * u,
+  };
+}
+
+/** Chữ hiển thị của đối tượng (đối tượng nhiều nội dung: nội dung đầu). */
+export function textOf(obj: Obj): string {
+  return Array.isArray(obj.text) ? (obj.text[0] ?? '') : (obj.text ?? '');
+}

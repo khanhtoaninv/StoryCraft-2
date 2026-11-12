@@ -1,0 +1,224 @@
+/* Màn thao tác: phần khung (chrome) của trình soạn dùng token UI; nội dung slide dùng theme bài giảng. */
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: var(--ui-space-5);
+  background: var(--ui-bg);
+  user-select: none;
+}
+.stage__sizer {
+  position: relative;
+  flex: none;
+  box-shadow: var(--ui-shadow);
+  /* Khung chọn / tay nắm thò ra ngoài khung không được làm giãn vùng cuộn (sẽ làm lệch tọa độ khi kéo). */
+  overflow: clip;
+  overflow-clip-margin: 40px;
+}
+.stage__canvas,
+.stage__overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.stage__overlay {
+  pointer-events: none;
+}
+.stage__overlay [data-chrome] {
+  pointer-events: auto;
+}
+/* Dấu hiệu chỉ có khi soạn, vẽ trên đối tượng bài giảng bằng màu của UI app. */
+.stage__canvas [data-type='hotspot'] {
+  outline: calc(2px * var(--inv)) dashed var(--ui-textMuted);
+  outline-offset: calc(-1px * var(--inv));
+}
+.stage__canvas [data-type='block'] {
+  outline: calc(1px * var(--inv)) dashed color-mix(in srgb, var(--ui-textMuted) 45%, transparent);
+  outline-offset: calc(-1px * var(--inv));
+}
+.stage__canvas [data-hidden] {
+  opacity: 0.4;
+}
+.stage__canvas [data-small] {
+  outline: calc(2px * var(--inv)) dotted var(--ui-warning);
+}
+.stage__canvas [contenteditable] {
+  user-select: text;
+  cursor: text;
+}
+.ov-sel,
+.ov-hover,
+.ov-scope,
+.ov-ghost,
+.ov-droptarget,
+.ov-dropline,
+.ov-marquee,
+.ov-guide,
+.ov-space,
+.ov-warn {
+  position: absolute;
+  box-sizing: border-box;
+}
+.ov-sel {
+  border: calc(1.5px * var(--inv)) solid var(--ui-accent);
+}
+.ov-hover {
+  border: calc(1px * var(--inv)) solid var(--ui-accent);
+}
+.ov-tag {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding: 0 calc(4px * var(--inv));
+  background: var(--ui-accentStrong);
+  color: var(--ui-accentText);
+  font-size: calc(12px * var(--inv));
+  line-height: 1.5;
+  font-family: var(--ui-font);
+}
+.ov-scope {
+  border: calc(1px * var(--inv)) dashed var(--ui-accent);
+}
+.ov-handle,
+.ov-rotate {
+  position: absolute;
+  width: calc(10px * var(--inv));
+  height: calc(10px * var(--inv));
+  margin: calc(-5px * var(--inv));
+  background: var(--ui-surface);
+  border: calc(1.5px * var(--inv)) solid var(--ui-accent);
+}
+/* Vùng bấm rộng hơn hình vẽ (≥ 24 px). */
+.ov-handle::after,
+.ov-rotate::after {
+  content: '';
+  position: absolute;
+  inset: calc(-7px * var(--inv));
+}
+.ov-handle--nw {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.ov-handle--n {
+  left: 50%;
+  top: 0;
+  cursor: ns-resize;
+}
+.ov-handle--ne {
+  left: 100%;
+  top: 0;
+  cursor: nesw-resize;
+}
+.ov-handle--e {
+  left: 100%;
+  top: 50%;
+  cursor: ew-resize;
+}
+.ov-handle--se {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+.ov-handle--s {
+  left: 50%;
+  top: 100%;
+  cursor: ns-resize;
+}
+.ov-handle--sw {
+  left: 0;
+  top: 100%;
+  cursor: nesw-resize;
+}
+.ov-handle--w {
+  left: 0;
+  top: 50%;
+  cursor: ew-resize;
+}
+.ov-rotate {
+  left: 50%;
+  top: calc(-24px * var(--inv));
+  border-radius: 50%;
+  cursor: grab;
+}
+.ov-ghost {
+  border: calc(1.5px * var(--inv)) dashed var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+}
+.ov-droptarget {
+  border: calc(2px * var(--inv)) solid var(--ui-accent);
+}
+.ov-dropline {
+  background: var(--ui-accent);
+  border-radius: calc(2px * var(--inv));
+}
+.ov-marquee {
+  border: calc(1px * var(--inv)) solid var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+}
+.ov-guide {
+  background: var(--ui-warning);
+}
+.ov-guide--x {
+  width: calc(1px * var(--inv));
+}
+.ov-guide--y {
+  height: calc(1px * var(--inv));
+}
+.ov-space {
+  background: var(--ui-warning);
+  border-radius: calc(3px * var(--inv));
+}
+.ov-space::after {
+  content: '';
+  position: absolute;
+  inset: calc(-9px * var(--inv));
+}
+.ov-space--x {
+  cursor: ew-resize;
+}
+.ov-space--y {
+  cursor: ns-resize;
+}
+.ov-warn {
+  width: calc(18px * var(--inv));
+  height: calc(18px * var(--inv));
+  margin: calc(-9px * var(--inv));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ui-warning);
+  color: var(--ui-surface);
+  font: 700 calc(12px * var(--inv)) / 1 var(--ui-font);
+  pointer-events: auto;
+}
+.zoombar {
+  position: absolute;
+  left: var(--ui-space-3);
+  bottom: var(--ui-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 2px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.zoombar__pct {
+  min-width: 40px;
+  text-align: center;
+  font-size: var(--ui-size-xs);
+}
+.zoombar .ui-btn {
+  padding: 0 var(--ui-space-2);
+}

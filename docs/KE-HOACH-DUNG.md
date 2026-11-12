@@ -19,7 +19,7 @@ Nguyên tắc cho mọi mốc:
 **Nghiệm thu:** nạp `course-mau.json` hợp lệ; sửa → hoàn tác → làm lại đúng; tải lại trang giữ nguyên dữ liệu; xuất rồi nhập lại giống hệt (so sâu); nhập tệp sai cấu trúc thì báo lỗi và không làm hỏng course đang mở.
 
 ## Mốc 2 · Thanh bên và màn thao tác cơ bản
-**Làm:** thanh bên Scene / Slide / Layer (§8.2: thu gọn, đổi tên tại chỗ, kéo đổi thứ tự, mắt, khóa); thêm / xóa / nhân đôi scene, slide, layer (xóa luôn hỏi, §8.8); Trash; màn thao tác (§8.4): chọn, kéo, đổi cỡ, xoay, bắt dính, chọn nhiều, khung chọn; phím tắt (§8.6); các đối tượng cơ bản **Text, Hình, Nút, Line, Nền, Hotspot, Icon** (§3) với Panel của từng loại (§8.5).
+**Làm:** thanh bên Scene / Slide / Layer (§8.2: thu gọn, đổi tên tại chỗ, kéo đổi thứ tự, mắt, khóa); thêm / xóa / nhân đôi scene, slide, layer (xóa luôn hỏi, §8.8); Trash; màn thao tác (§8.4): chọn, kéo, đổi cỡ, xoay, bắt dính, chọn nhiều, khung chọn; phím tắt (§8.6); các đối tượng cơ bản **Text, Hình, Nút, Line, Nền, Hotspot, Icon** (§3) với Panel của từng loại (§8.5). **Thanh công cụ** (§8.3) với đủ các nhóm nút; nút thuộc mốc sau thì hiện nhưng khóa; nút căn, chia đều (từ 3 đối tượng), thứ tự; đối tượng **Audio, Video** và nút Media (phần phát media ở mốc 5). *(Bổ sung 12/11/2026, người dùng duyệt.)*
 **Nghiệm thu:** tạo một slide có đủ 7 loại đối tượng; kéo, đổi cỡ, xoay, bắt dính đúng; Ctrl C / X / V / D / G / A, Delete, mũi tên chạy đúng; xóa hỏi đúng quy tắc §8.8, "Không nhắc lại" hoạt động; Trash khôi phục đúng.
 
 ## Mốc 3 · Block (dàn trang)

@@ -1,0 +1,219 @@
+// Danh sách course (SPEC §11.1): tạo mới, mở, nhân bản, đổi tên, xóa (có hỏi), nhập / xuất JSON.
+import { useEffect, useRef, useState } from 'react';
+import { newCourse, RATIOS } from '../core/courseOps';
+import { newId } from '../core/ids';
+import { downloadText, exportCourseJson, importCourseJson, safeFilename } from '../core/io';
+import type { CourseMeta } from '../core/storage';
+import type { Ratio } from '../core/types';
+import { BUILTIN_THEMES } from '../lecture/theme';
+import { IconButton } from '../ui/IconButton';
+import { confirmDialog, toast } from '../ui/overlay';
+import type { UiMode } from '../ui/prefs';
+import { storage } from './ctx';
+import './home.css';
+
+export function Home({
+  onOpen,
+  mode,
+  onToggleMode,
+}: {
+  onOpen: (id: string) => void;
+  mode: UiMode;
+  onToggleMode: () => void;
+}) {
+  const [list, setList] = useState<CourseMeta[] | null>(null);
+  const [title, setTitle] = useState('');
+  const [ratio, setRatio] = useState<Ratio>('16:9');
+  const [themeId, setThemeId] = useState(BUILTIN_THEMES[0].id);
+  const file = useRef<HTMLInputElement>(null);
+  const refresh = () => storage.list().then(setList, () => setList([]));
+  useEffect(() => {
+    void refresh();
+  }, []);
+
+  const create = async () => {
+    const theme = BUILTIN_THEMES.find((t) => t.id === themeId) ?? BUILTIN_THEMES[0];
+    const course = newCourse(title.trim() || 'Course chưa đặt tên', ratio, theme);
+    await storage.save(course);
+    onOpen(course.id);
+  };
+  const duplicate = async (id: string) => {
+    const src = await storage.load(id);
+    if (!src) return;
+    await storage.save({
+      ...structuredClone(src),
+      id: newId('c'),
+      title: `${src.title} (bản sao)`,
+      status: 'draft',
+      doneAt: null,
+    });
+    void refresh();
+  };
+  const rename = async (m: CourseMeta) => {
+    const r = await confirmDialog({
+      title: 'Đổi tên course',
+      input: { label: 'Tên course', value: m.title },
+      confirmLabel: 'Lưu',
+    });
+    const src = r.ok && r.value.trim() ? await storage.load(m.id) : null;
+    if (!src) return;
+    await storage.save({ ...src, title: r.value.trim() });
+    void refresh();
+  };
+  const remove = async (m: CourseMeta) => {
+    const r = await confirmDialog({
+      title: `Xóa course "${m.title}"?`,
+      body: 'Course sẽ bị xóa khỏi máy này và không khôi phục được. Hãy xuất JSON trước nếu cần giữ.',
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (!r.ok) return;
+    await storage.remove(m.id);
+    void refresh();
+  };
+  const exportOne = async (id: string) => {
+    const c = await storage.load(id);
+    if (c) downloadText(`${safeFilename(c.title)}.json`, exportCourseJson(c));
+  };
+  const importFile = async (f: File) => {
+    const res = await importCourseJson(await f.text(), storage);
+    if (!res.ok) return toast(`Không nhập được "${f.name}": ${res.errors[0]}`, 'error');
+    toast(
+      res.renamed
+        ? `Đã nhập "${res.course.title}" thành bản sao (trùng id với course đã có).`
+        : `Đã nhập "${res.course.title}".`,
+    );
+    void refresh();
+  };
+
+  return (
+    <div className="home" data-testid="home">
+      <header className="topbar">
+        <b className="topbar__title">StoryCraft</b>
+        <span className="topbar__spacer" />
+        <IconButton
+          icon={mode === 'dark' ? 'sun' : 'moon'}
+          label={mode === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+          onClick={onToggleMode}
+          data-testid="theme-toggle"
+        />
+      </header>
+      <main className="home__main">
+        <section className="home__new" aria-label="Course mới">
+          <h1 className="home__h">Course mới</h1>
+          <div className="home__form">
+            <label>
+              <span>Tên</span>
+              <input
+                className="ui-input"
+                aria-label="Tên course mới"
+                value={title}
+                placeholder="Unit 3 – Animals"
+                onChange={(e) => setTitle(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && void create()}
+              />
+            </label>
+            <label>
+              <span>Tỉ lệ khung</span>
+              <select
+                className="ui-input"
+                aria-label="Tỉ lệ khung"
+                value={ratio}
+                onChange={(e) => setRatio(e.target.value as Ratio)}
+              >
+                {RATIOS.map((r) => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Theme</span>
+              <select
+                className="ui-input"
+                aria-label="Theme"
+                value={themeId}
+                onChange={(e) => setThemeId(e.target.value)}
+              >
+                {BUILTIN_THEMES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="ui-btn ui-btn--primary" onClick={() => void create()}>
+              Tạo course
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => file.current?.click()}
+            >
+              Nhập course (JSON)…
+            </button>
+            <input
+              ref={file}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              data-testid="course-file"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void importFile(f);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        </section>
+        <section aria-label="Danh sách course">
+          <h2 className="home__h">Course của tôi</h2>
+          {list === null && <p className="empty">Đang tải…</p>}
+          {list?.length === 0 && (
+            <p className="empty">Chưa có course nào. Tạo course mới hoặc nhập tệp JSON.</p>
+          )}
+          <ul className="home__list">
+            {list?.map((m) => (
+              <li key={m.id} className="home__item" data-testid="course-item" data-course={m.id}>
+                <button type="button" className="home__open" onClick={() => onOpen(m.id)}>
+                  <b>{m.title}</b>
+                  <span>
+                    {m.ratio} · bản {m.rev} · {m.status === 'done' ? 'Hoàn thành' : 'Nháp'} ·{' '}
+                    {new Date(m.updatedAt).toLocaleString('vi-VN')}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => void duplicate(m.id)}
+                >
+                  Nhân bản
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => void rename(m)}
+                >
+                  Đổi tên
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => void exportOne(m.id)}
+                >
+                  Xuất
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line home__del"
+                  onClick={() => void remove(m)}
+                >
+                  Xóa
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
+  );
+}

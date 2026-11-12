@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import type { Obj, Theme } from '../core/types';
+import { resolveStyle, themeDefaults } from './style';
+import {
+  BUILTIN_THEMES,
+  checkTheme,
+  colorOf,
+  contrast,
+  DEFAULT_THEME,
+  newerBuiltin,
+  parseThemeJson,
+  spaceOf,
+} from './theme';
+
+const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
+const ocean = BUILTIN_THEMES[1];
+const text = (style?: Obj['style']): Obj => ({
+  id: 't',
+  type: 'text',
+  name: 't',
+  x: 0,
+  y: 0,
+  w: 400,
+  h: 100,
+  text: 'a',
+  style,
+});
+const button: Obj = { id: 'b', type: 'button', name: 'b', x: 0, y: 0, w: 300, h: 100, text: 'a' };
+
+describe('theme (mốc 4)', () => {
+  it('có hai theme có sẵn, khác hẳn nhau về màu và font', () => {
+    expect(BUILTIN_THEMES).toHaveLength(2);
+    expect(ocean.tokens.color.paper).not.toBe(DEFAULT_THEME.tokens.color.paper);
+    expect(ocean.tokens.color.primary).not.toBe(DEFAULT_THEME.tokens.color.primary);
+    expect(ocean.tokens.font.body).not.toBe(DEFAULT_THEME.tokens.font.body);
+  });
+  it('theme có sẵn đều qua được kiểm hợp lệ, không phải bù khóa', () => {
+    for (const t of BUILTIN_THEMES) {
+      const res = checkTheme(structuredClone(t));
+      expect(res).toMatchObject({ ok: true, filled: [] });
+    }
+  });
+  it('tham chiếu màu: token, tên vai trò, mã màu', () => {
+    expect(colorOf(DEFAULT_THEME, 'token:color.primary')).toBe('#2563EB');
+    expect(colorOf(DEFAULT_THEME, 'primary')).toBe('#2563EB');
+    expect(colorOf(DEFAULT_THEME, '#123456')).toBe('#123456');
+    expect(colorOf(DEFAULT_THEME, undefined, 'paper')).toBe('#FFF9EE');
+  });
+  it('khoảng cách theo token co theo khung, số thì giữ nguyên', () => {
+    expect(spaceOf(DEFAULT_THEME, 'token:space.md', 1)).toBe(20);
+    expect(spaceOf(DEFAULT_THEME, 'token:space.md', 0.5)).toBe(10);
+    expect(spaceOf(DEFAULT_THEME, 33, 0.5)).toBe(33);
+  });
+  it('đối tượng lấy mặc định từ token; đổi theme thì đổi theo', () => {
+    const a = resolveStyle(text(), DEFAULT_THEME, frame);
+    const b = resolveStyle(text(), ocean, frame);
+    expect(a.color).toBe(DEFAULT_THEME.tokens.color.ink);
+    expect(b.color).toBe(ocean.tokens.color.ink);
+    expect(a.fontFamily).toContain('Nunito');
+    expect(b.fontFamily).toContain('Lexend');
+    expect(a.fontSize).toBe(50);
+    expect(b.fontSize).toBe(46);
+    expect(resolveStyle(button, DEFAULT_THEME, frame).fill).toBe('#2563EB');
+    expect(resolveStyle(button, ocean, frame).fill).toBe('#FFD166');
+  });
+  it('ô chỉnh riêng giữ nguyên khi đổi theme; ô khác vẫn theo theme', () => {
+    const o = text({ color: '#FF0000', size: 'L' });
+    const a = resolveStyle(o, DEFAULT_THEME, frame);
+    const b = resolveStyle(o, ocean, frame);
+    expect(a.color).toBe('#FF0000');
+    expect(b.color).toBe('#FF0000');
+    expect(a.fontSize).toBe(87);
+    expect(b.fontSize).toBe(80);
+  });
+  it('chỉnh riêng bằng token vẫn theo theme mới', () => {
+    const o = text({ color: 'token:color.accent' });
+    expect(resolveStyle(o, DEFAULT_THEME, frame).color).toBe(DEFAULT_THEME.tokens.color.accent);
+    expect(resolveStyle(o, ocean, frame).color).toBe(ocean.tokens.color.accent);
+  });
+  it('cỡ chữ co theo khung; chữ dưới 24 px (khung 1080) bị đánh dấu nhỏ', () => {
+    expect(resolveStyle(text({ size: 23 }), DEFAULT_THEME, frame).small).toBe(true);
+    expect(resolveStyle(text({ size: 24 }), DEFAULT_THEME, frame).small).toBe(false);
+    expect(resolveStyle(text(), DEFAULT_THEME, frame).small).toBe(false);
+  });
+  it('mặc định của Block là trong suốt, không viền', () => {
+    const block: Obj = {
+      id: 'k',
+      type: 'block',
+      name: 'k',
+      x: 0,
+      y: 0,
+      w: 10,
+      h: 10,
+      layout: { mode: 'flex' },
+    };
+    expect(themeDefaults(block, DEFAULT_THEME, frame)).toMatchObject({
+      fill: 'none',
+      borderW: 0,
+      shadow: 'none',
+    });
+  });
+});
+
+describe('nhập theme (mốc 4, SPEC §7.4)', () => {
+  it('thiếu khóa thì lấy theme mặc định và báo khóa đã bù', () => {
+    const t = structuredClone(ocean) as Theme;
+    delete (t.tokens as Record<string, unknown>).lesson;
+    delete (t.tokens.space as Record<string, unknown>).xl;
+    const res = checkTheme(t);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.filled).toEqual(expect.arrayContaining(['tokens.lesson', 'tokens.space.xl']));
+    expect(res.theme.tokens.lesson).toEqual(DEFAULT_THEME.tokens.lesson);
+    expect(res.theme.tokens.space.xl).toBe(DEFAULT_THEME.tokens.space.xl);
+    expect(res.theme.tokens.color.paper).toBe(ocean.tokens.color.paper);
+  });
+  it('thiếu cả nhóm tokens thì thành theme mặc định', () => {
+    const res = checkTheme({ id: 'x', name: 'X', version: 1 });
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.theme.tokens).toEqual(DEFAULT_THEME.tokens);
+  });
+  it('sai kiểu giá trị thì từ chối', () => {
+    const t = structuredClone(ocean) as Theme;
+    (t.tokens.space as Record<string, unknown>).md = 'to';
+    const res = checkTheme(t);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.errors.join()).toContain('tokens.space.md');
+  });
+  it('mã màu sai thì từ chối', () => {
+    const t = structuredClone(ocean) as Theme;
+    t.tokens.color.ink = 'đỏ';
+    expect(checkTheme(t).ok).toBe(false);
+  });
+  it('tương phản chữ / nền không đạt thì từ chối', () => {
+    const t = structuredClone(DEFAULT_THEME) as Theme;
+    t.tokens.color.ink = '#EEEEEE';
+    const res = checkTheme(t);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.errors[0]).toContain('Tương phản');
+    expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21, 0);
+  });
+  it('không phải JSON / không phải đối tượng thì từ chối', () => {
+    expect(parseThemeJson('{').ok).toBe(false);
+    expect(parseThemeJson('[]').ok).toBe(false);
+  });
+  it('phát hiện theme có sẵn có bản mới hơn', () => {
+    expect(newerBuiltin({ ...DEFAULT_THEME, version: 0 })?.id).toBe('default');
+    expect(newerBuiltin(DEFAULT_THEME)).toBeNull();
+    expect(newerBuiltin({ ...DEFAULT_THEME, id: 'custom', version: 0 })).toBeNull();
+  });
+});

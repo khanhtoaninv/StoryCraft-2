@@ -27,6 +27,106 @@ const PATHS = {
       <path d="M15 4v16" />
     </>
   ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  eye: (
+    <>
+      <path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <path d="M3 3l18 18M10.600 5.200A9.700 9.700 0 0 1 12 5c6.400 0 10 7 10 7a17 17 0 0 1-3.200 4M6.600 6.600C3.700 8.500 2 12 2 12s3.600 7 10 7a9.700 9.700 0 0 0 4.200-1" />
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  unlock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 7.500-2" />
+    </>
+  ),
+  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </>
+  ),
+  layers: <path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5" />,
+  reset: <path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5" />,
+  home: <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  block: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 10h18M12 10v10" />
+    </>
+  ),
+  text: <path d="M5 6V4h14v2M12 4v16M9 20h6" />,
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="m3 16 5-5 5 5 3-3 5 5" />
+      <circle cx="15.500" cy="9" r="1.500" />
+    </>
+  ),
+  line: <path d="M4 19 20 5" />,
+  backdrop: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 9l5-5M3 15 14 4M5 20 21 4M11 20 21 10M17 20l4-4" />
+    </>
+  ),
+  audio: <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6" />,
+  video: (
+    <>
+      <rect x="3" y="5" width="13" height="14" rx="2" />
+      <path d="m16 10 5-3v10l-5-3" />
+    </>
+  ),
+  icon: (
+    <path d="m12 3 2.700 5.600 6.100.800-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.800z" />
+  ),
+  button: (
+    <>
+      <rect x="3" y="8" width="18" height="8" rx="4" />
+      <path d="M9 12h6" />
+    </>
+  ),
+  hotspot: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="2" strokeDasharray="3 3" />
+      <circle cx="12" cy="12" r="1.500" />
+    </>
+  ),
+  card: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="M4 12h16M8 16h8" />
+    </>
+  ),
+  quiz: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 1-1 1.700M12 17h.01" />
+    </>
+  ),
+  alignLeft: <path d="M4 4v16M8 8h10v3H8zM8 14h6v3H8z" />,
+  alignHCenter: <path d="M12 4v16M6 8h12v3H6zM8 14h8v3H8z" />,
+  alignRight: <path d="M20 4v16M6 8h10v3H6zM10 14h6v3h-6z" />,
+  alignTop: <path d="M4 4h16M8 8h3v10H8zM14 8h3v6h-3z" />,
+  alignVCenter: <path d="M4 12h16M8 6h3v12H8zM14 8h3v8h-3z" />,
+  alignBottom: <path d="M4 20h16M8 6h3v10H8zM14 10h3v6h-3z" />,
+  distH: <path d="M4 4v16M20 4v16M10 8h4v8h-4z" />,
+  distV: <path d="M4 4h16M4 20h16M8 10h8v4H8z" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  warn: <path d="M12 4 2.500 20h19zM12 10v4M12 17h.01" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
 } satisfies Record<string, ReactNode>;

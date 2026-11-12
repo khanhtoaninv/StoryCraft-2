@@ -108,4 +108,15 @@ describe('tách hai lớp giao diện (SPEC §1.2)', () => {
       expect(Number(m[1])).toBeGreaterThanOrEqual(12);
     }
   });
+  const lectureFiles = walk('src/lecture').filter(
+    (f) => /\.(css|tsx?)$/.test(f) && !f.includes('.test.'),
+  );
+  it('thành phần bài giảng không có mã màu cứng và không dùng token UI', () => {
+    expect(lectureFiles.length).toBeGreaterThan(3);
+    for (const f of lectureFiles) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/#[0-9a-fA-F]{6}\b|rgba?\(|hsla?\(/);
+      expect(src, f).not.toMatch(/--ui-/);
+    }
+  });
 });

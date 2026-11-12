@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createCourse } from './helpers';
 
 const SIZES = [
   { name: '1280 × 720', width: 1280, height: 720 },
@@ -16,7 +17,7 @@ for (const s of SIZES) {
     test.use({ viewport: { width: s.width, height: s.height } });
 
     test('đủ 5 vùng, đúng kích thước (WIREFRAME §1)', async ({ page }) => {
-      await page.goto('/');
+      await createCourse(page);
       const top = await box(page, 'topbar');
       expect(top.height).toBe(44);
       expect(top.width).toBe(s.width);
@@ -28,7 +29,7 @@ for (const s of SIZES) {
     });
 
     test('không tràn trang, mọi vùng nằm trong cửa sổ', async ({ page }) => {
-      await page.goto('/');
+      await createCourse(page);
       const o = await page.evaluate(() => ({
         sw: document.documentElement.scrollWidth,
         cw: document.documentElement.clientWidth,
@@ -47,7 +48,7 @@ for (const s of SIZES) {
     });
 
     test('khung slide 16:9 nằm gọn trong màn thao tác', async ({ page }) => {
-      await page.goto('/');
+      await createCourse(page);
       const stage = await box(page, 'stage');
       const frame = await box(page, 'stage-frame');
       expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1);
@@ -81,7 +82,7 @@ test.describe('sáng / tối', () => {
   test('đổi tay được, token và màu hiển thị đổi, được nhớ sau khi tải lại', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'light' });
     const page = await ctx.newPage();
-    await page.goto('/');
+    await createCourse(page);
     const lightBg = await cssVar(page, '--ui-bg');
     const lightPixel = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.getByTestId('theme-toggle').click();
@@ -100,7 +101,7 @@ test.describe('thanh bên và Panel', () => {
   test.use({ viewport: { width: 1280, height: 720 } });
 
   test('thu / mở được và nhớ trạng thái', async ({ page }) => {
-    await page.goto('/');
+    await createCourse(page);
     await page.getByRole('button', { name: 'Thu thanh bên' }).click();
     await expect(page.getByTestId('sidebar')).toHaveCount(0);
     await page.getByRole('button', { name: 'Thu Panel' }).click();
@@ -112,7 +113,7 @@ test.describe('thanh bên và Panel', () => {
   });
 
   test('kéo đổi độ rộng và nhớ sau khi tải lại', async ({ page }) => {
-    await page.goto('/');
+    await createCourse(page);
     const h = page.getByRole('separator', { name: 'Đổi độ rộng thanh bên' });
     const hb = (await h.boundingBox())!;
     await page.mouse.move(hb.x + hb.width / 2, hb.y + 100);
@@ -125,7 +126,7 @@ test.describe('thanh bên và Panel', () => {
   });
 
   test('đổi độ rộng bằng bàn phím và có giới hạn', async ({ page }) => {
-    await page.goto('/');
+    await createCourse(page);
     const h = page.getByRole('separator', { name: 'Đổi độ rộng Panel' });
     await h.focus();
     await page.keyboard.press('ArrowLeft');
@@ -135,7 +136,7 @@ test.describe('thanh bên và Panel', () => {
   });
 
   test('nút chỉ có icon đều có nhãn', async ({ page }) => {
-    await page.goto('/');
+    await createCourse(page);
     const btns = page.locator('button');
     const n = await btns.count();
     for (let i = 0; i < n; i++) {

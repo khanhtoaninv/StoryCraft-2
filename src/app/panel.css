@@ -1,0 +1,129 @@
+.panel {
+  padding: 0 var(--ui-space-3) var(--ui-space-4);
+}
+.panel__crumb {
+  flex-wrap: wrap;
+  gap: 2px var(--ui-space-1);
+  padding: var(--ui-space-1) 0;
+}
+.panel__crumb button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 24px;
+}
+.panel__crumb b {
+  color: var(--ui-text);
+}
+.panel__crumbpart {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.pn-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 40px;
+}
+.pn-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+.pn-kind {
+  flex: none;
+  font-size: var(--ui-size-xs);
+  font-weight: 700;
+}
+.pn-count {
+  flex: 1;
+}
+.pn-static {
+  font-size: var(--ui-size-sm);
+}
+.pn-warn {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin: 0 0 var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-left: 3px solid var(--ui-warning);
+  background: var(--ui-surfaceAlt);
+  font-size: var(--ui-size-xs);
+}
+.pn-toggle {
+  min-width: 32px;
+  font-weight: 700;
+}
+.pn-toggle[aria-pressed='true'] {
+  background: var(--ui-selection);
+  border-color: var(--ui-accent);
+}
+.pn-text {
+  height: auto;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  resize: vertical;
+  line-height: 1.4;
+}
+.pn-wide {
+  width: 100%;
+  margin-top: var(--ui-space-1);
+}
+.pn-danger {
+  color: var(--ui-danger);
+}
+.pn-aligns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.pn-icons {
+  display: grid;
+  grid-template-columns: repeat(4, 32px);
+  gap: var(--ui-space-1);
+}
+.pn-iconbtn {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: inherit;
+}
+.pn-iconbtn[aria-pressed='true'] {
+  outline: 2px solid var(--ui-focus);
+}
+.pn-child {
+  display: flex;
+  align-items: center;
+  min-height: var(--ui-rowH);
+}
+.pn-child__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: var(--ui-size-sm);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui-row__ctl .ui-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--ui-space-1);
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+}

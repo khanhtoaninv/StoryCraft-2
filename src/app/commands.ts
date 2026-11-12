@@ -1,0 +1,1227 @@
+// Bộ lệnh soạn thảo. Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
+import {
+  ancestorIds,
+  blockDepth,
+  childrenOf,
+  cloneObjects,
+  deleteImpact,
+  descendantIds,
+  findLayer,
+  findObj,
+  findSlide,
+  makeObject,
+  MAX_BLOCK_DEPTH,
+  newLayer,
+  newScene,
+  newSlide,
+  rescaleCourse,
+  rootsOnly,
+  typeName,
+  withDescendants,
+  type InsertKind,
+} from '../core/courseOps';
+import { newId } from '../core/ids';
+import { draftLayer, draftSlide } from '../core/store';
+import type { BlockLayout, Course, Layer, Obj, ObjStyle, Ratio, Theme } from '../core/types';
+import { confirmDialog, toast } from '../ui/overlay';
+import { store } from './ctx';
+import { geom, union, type Rect } from './geom';
+
+type Trashed = Obj & { trashLayer?: string };
+
+const cur = () => {
+  const s = store.getState();
+  return { s, course: store.course, slide: store.slide, layer: store.layer };
+};
+const here = () => {
+  const s = store.getState();
+  return { slideId: s.slideId, layerId: s.layerId };
+};
+/** Sửa layer đang soạn. */
+function editLayer(label: string, fn: (layer: Layer, draft: Course) => void, merge?: string) {
+  const { slideId, layerId } = here();
+  return store.edit(label, (d) => fn(draftLayer(d, slideId, layerId), d), { merge });
+}
+
+/** Đánh lại `order` = 0, 1, 2… cho con của một Block. */
+function renumber(layer: Layer, parentId: string) {
+  childrenOf(layer, parentId).forEach((o, i) => {
+    o.order = i;
+  });
+}
+/** Xếp lại các đối tượng đặt thẳng trên layer theo thứ tự mới (thứ tự vẽ = thứ tự mảng). */
+function reorderTop(layer: Layer, ordered: Obj[]) {
+  const slots = layer.objects
+    .map((o, i) => ((o.parent ?? null) === null ? i : -1))
+    .filter((i) => i >= 0);
+  slots.forEach((slot, k) => {
+    layer.objects[slot] = ordered[k];
+  });
+}
+const isLayerLocked = () => !!store.getState().lockedLayers[store.getState().layerId];
+const isFree = (o: Obj) => !o.parent || !!o.free;
+
+// ---------- Chọn ----------
+
+/** Đối tượng thực sự được chọn khi bấm vào `id`, theo cấp đang "vào trong" (SPEC §8.4). */
+export function targetFor(layer: Layer, id: string, scope: string | null): string {
+  const path = [id, ...ancestorIds(layer, id)];
+  if (scope) {
+    const i = path.indexOf(scope);
+    if (i > 0) return path[i - 1];
+    if (i === 0) return scope;
+  }
+  return path[path.length - 1];
+}
+
+export function clickSelect(id: string, additive: boolean) {
+  const { s, layer } = cur();
+  const target = targetFor(layer, id, s.scope);
+  const obj = findObj(layer, target);
+  if (!obj) return;
+  const parent = obj.parent ?? null;
+  let ids = [target];
+  let groupScope = s.groupScope;
+  if (obj.group && obj.group !== s.groupScope) {
+    ids = layer.objects.filter((o) => o.group === obj.group).map((o) => o.id);
+    groupScope = null;
+  } else if (!obj.group) groupScope = null;
+  if (additive) {
+    const has = ids.every((i) => s.sel.includes(i));
+    ids = has
+      ? s.sel.filter((i) => !ids.includes(i))
+      : [...s.sel, ...ids.filter((i) => !s.sel.includes(i))];
+  }
+  store.select(ids, { scope: parent, groupScope });
+}
+
+/** Chọn thẳng một đối tượng (từ cây ở thanh bên): vào đúng cấp chứa nó. */
+export function selectDirect(id: string, additive = false) {
+  const { s, layer } = cur();
+  const obj = findObj(layer, id);
+  if (!obj) return;
+  const ids = additive
+    ? s.sel.includes(id)
+      ? s.sel.filter((i) => i !== id)
+      : [...s.sel, id]
+    : [id];
+  store.select(ids, { scope: obj.parent ?? null, groupScope: obj.group ?? null });
+}
+
+/** Bấm đúp: vào trong Block / nhóm, hoặc sửa chữ tại chỗ. */
+export function enterObject(id: string) {
+  const { s, layer } = cur();
+  const target = targetFor(layer, id, s.scope);
+  const obj = findObj(layer, target);
+  if (!obj || isLayerLocked()) return;
+  if (obj.group && obj.group !== s.groupScope) {
+    store.select([target], { scope: obj.parent ?? null, groupScope: obj.group });
+    return;
+  }
+  if (obj.type === 'block') {
+    const path = [id, ...ancestorIds(layer, id)];
+    const i = path.indexOf(target);
+    if (i > 0) store.select([path[i - 1]], { scope: target, groupScope: null });
+    else store.select([], { scope: target, groupScope: null });
+    return;
+  }
+  if ((obj.type === 'text' || obj.type === 'button') && !obj.locked) {
+    store.select([target], { editing: target });
+  }
+}
+
+/** Esc: lùi đúng một cấp (đang sửa chữ → nhóm → Block cha → bỏ chọn). */
+export function escapeLevel() {
+  const { s, layer } = cur();
+  if (s.editing) return store.ui({ editing: null });
+  if (s.groupScope) {
+    const ids = layer.objects.filter((o) => o.group === s.groupScope).map((o) => o.id);
+    return store.select(ids, { groupScope: null });
+  }
+  if (s.scope) {
+    const block = findObj(layer, s.scope);
+    return store.select(block ? [block.id] : [], { scope: block?.parent ?? null });
+  }
+  if (s.sel.length) store.select([]);
+}
+
+export function selectAll() {
+  const { s, course, layer } = cur();
+  if (isLayerLocked()) return;
+  const ids = childrenOf(layer, s.scope)
+    .filter((o) => !o.locked)
+    .filter((o) => !(o.type === 'backdrop' && o.w >= course.frame.w && o.h >= course.frame.h))
+    .filter(
+      (o) => layer.kind !== 'lesson' || s.scope || !o.task || o.task === layer.lesson?.tasks[0]?.id,
+    )
+    .map((o) => o.id);
+  store.select(ids, { scope: s.scope, groupScope: null });
+}
+
+// ---------- Chèn ----------
+
+function addObjects(label: string, objs: Obj[], selectIds: string[]) {
+  if (isLayerLocked()) return toast('Layer đang khóa.', 'warn');
+  const { s, layer } = cur();
+  const scopeBlock = s.scope ? findObj(layer, s.scope) : null;
+  const task = scopeBlock?.task ?? null;
+  const ok = editLayer(label, (l) => {
+    for (const o of objs) {
+      if (task) o.task = task;
+      l.objects.push(o);
+    }
+  });
+  if (ok) store.select(selectIds, { scope: null, groupScope: null });
+}
+
+export function insertObject(
+  kind: InsertKind,
+  at?: { x: number; y: number },
+  patch?: Partial<Obj>,
+) {
+  const { course } = cur();
+  const obj = { ...makeObject(kind, course.frame, at?.x, at?.y), ...patch };
+  addObjects(`Chèn ${obj.name}`, [obj], [obj.id]);
+  return obj.id;
+}
+
+export type BlockTemplate = 'col1' | 'col2' | 'col3' | 'imageText' | 'grid2' | 'list';
+export const BLOCK_TEMPLATES: { id: BlockTemplate; label: string }[] = [
+  { id: 'col1', label: '1 cột' },
+  { id: 'col2', label: '2 cột' },
+  { id: 'col3', label: '3 cột' },
+  { id: 'imageText', label: 'Hàng ảnh–chữ' },
+  { id: 'grid2', label: 'Lưới 2 × 2' },
+  { id: 'list', label: 'Danh sách dọc' },
+];
+
+function mkBlock(name: string, layout: Partial<BlockLayout>, extra: Partial<Obj> = {}): Obj {
+  return {
+    id: newId('o'),
+    type: 'block',
+    name,
+    x: 0,
+    y: 0,
+    w: 400,
+    h: 300,
+    rot: 0,
+    hidden: false,
+    locked: false,
+    group: null,
+    clip: false,
+    layout: {
+      mode: 'flex',
+      dir: 'column',
+      wrap: false,
+      gap: 'token:space.md',
+      padding: 'token:space.md',
+      justify: 'start',
+      align: 'stretch',
+      ...layout,
+    },
+    ...extra,
+  };
+}
+const child = (o: Obj, parent: Obj, order: number, sizing: Obj['sizing']): Obj => ({
+  ...o,
+  parent: parent.id,
+  order,
+  sizing,
+});
+
+export function insertBlockTemplate(tpl: BlockTemplate, at?: { x: number; y: number }) {
+  const { course } = cur();
+  const f = course.frame;
+  const w = Math.round(f.w * 0.62);
+  const h = Math.round(f.h * 0.55);
+  const pos = {
+    x: Math.round((at?.x ?? f.w / 2) - w / 2),
+    y: Math.round((at?.y ?? f.h / 2) - h / 2),
+    w,
+    h,
+  };
+  const fill = { w: 'fill', h: 'fill' } as const;
+  const mk = (kind: InsertKind, patch: Partial<Obj> = {}) => ({ ...makeObject(kind, f), ...patch });
+  let root: Obj;
+  const kids: Obj[] = [];
+  if (tpl === 'col1') root = mkBlock('Block', { dir: 'column' }, pos);
+  else if (tpl === 'col2' || tpl === 'col3') {
+    root = mkBlock('Block', { dir: 'row' }, pos);
+    const n = tpl === 'col2' ? 2 : 3;
+    for (let i = 0; i < n; i++)
+      kids.push(child(mkBlock(`Cột ${i + 1}`, { dir: 'column' }), root, i, fill));
+  } else if (tpl === 'imageText') {
+    root = mkBlock('Hàng', { dir: 'row' }, { ...pos, h: Math.round(f.h * 0.3) });
+    const col = child(
+      mkBlock('Nội dung', { dir: 'column', gap: 'token:space.xs', padding: 0 }),
+      root,
+      1,
+      fill,
+    );
+    kids.push(
+      child(mk('photo', { name: 'Hình', w: Math.round(w * 0.4) }), root, 0, {
+        w: 'fixed',
+        h: 'fill',
+      }),
+      col,
+      child(mk('text', { name: 'Tiêu đề', text: 'Tiêu đề', style: { size: 'L' } }), col, 0, {
+        w: 'fill',
+        h: 'hug',
+      }),
+      child(mk('text', { name: 'Mô tả', text: 'Mô tả' }), col, 1, fill),
+    );
+  } else if (tpl === 'grid2') {
+    root = mkBlock('Lưới', { mode: 'grid', cols: 2, rows: 2 }, pos);
+    for (let i = 0; i < 4; i++)
+      kids.push(child(mkBlock(`Ô ${i + 1}`, { dir: 'column' }), root, i, fill));
+  } else {
+    root = mkBlock('Danh sách', { dir: 'column' }, pos);
+    for (let i = 0; i < 3; i++)
+      kids.push(
+        child(mk('text', { name: `Dòng ${i + 1}`, text: `Dòng ${i + 1}` }), root, i, {
+          w: 'fill',
+          h: 'hug',
+        }),
+      );
+  }
+  addObjects('Chèn Block', [root, ...kids], [root.id]);
+  return root.id;
+}
+
+/** Thêm ảnh vào thư viện và chèn Hình (dán ảnh / kéo tệp ảnh vào khung, SPEC §3). */
+export function insertImageFile(file: File, at?: { x: number; y: number }) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const assetId = newId('a');
+    const { course } = cur();
+    const obj = makeObject('image', course.frame, at?.x, at?.y);
+    obj.name = 'Ảnh';
+    obj.img = { items: [{ kind: 'image', src: `asset:${assetId}`, shape: 'rect' }] };
+    const { slideId, layerId } = here();
+    const ok = store.edit('Chèn ảnh', (d) => {
+      d.library[assetId] = { name: file.name, type: 'image', src: String(reader.result) };
+      draftLayer(d, slideId, layerId).objects.push(obj);
+    });
+    if (ok) store.select([obj.id], { scope: null, groupScope: null });
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---------- Sửa thuộc tính ----------
+
+export function setProps(ids: string[], patch: Partial<Obj>, merge?: string) {
+  const set = new Set(ids);
+  return editLayer(
+    'Sửa thuộc tính',
+    (l) => {
+      for (const o of l.objects) if (set.has(o.id)) Object.assign(o, patch);
+    },
+    merge,
+  );
+}
+
+/** Đặt (hoặc xóa, khi giá trị = undefined) phần chỉnh riêng. Xóa hết khóa thì bỏ luôn `style`. */
+export function setStyle(ids: string[], patch: Partial<ObjStyle>, merge?: string) {
+  const set = new Set(ids);
+  return editLayer(
+    'Sửa kiểu',
+    (l) => {
+      for (const o of l.objects) {
+        if (!set.has(o.id)) continue;
+        const style: ObjStyle = { ...(o.style ?? {}) };
+        for (const [k, v] of Object.entries(patch)) {
+          if (v === undefined) delete style[k];
+          else style[k] = v;
+        }
+        if (Object.keys(style).length) o.style = style;
+        else delete o.style;
+      }
+    },
+    merge,
+  );
+}
+
+/** "↺ Về theme": xóa mọi chỉnh riêng (giữ căn riêng trong Block vì đó là bố cục, không phải kiểu). */
+export async function resetToTheme(ids: string[]) {
+  if (ids.length > 1) {
+    const r = await confirmDialog({
+      title: `Đưa ${ids.length} đối tượng về theme?`,
+      body: 'Mọi chỉnh riêng về kiểu của các đối tượng này sẽ bị xóa.',
+      confirmLabel: 'Về theme',
+    });
+    if (!r.ok) return;
+  }
+  const set = new Set(ids);
+  editLayer('Về theme', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || !o.style) continue;
+      const keep = o.style.alignSelf;
+      if (keep) o.style = { alignSelf: keep };
+      else delete o.style;
+    }
+  });
+}
+
+export function setLayout(id: string, patch: Partial<BlockLayout>, merge?: string) {
+  return editLayer(
+    'Sửa bố cục Block',
+    (l) => {
+      const o = findObj(l, id);
+      if (o?.layout) Object.assign(o.layout, patch);
+    },
+    merge,
+  );
+}
+
+export function setText(id: string, text: string) {
+  const { layer } = cur();
+  const o = findObj(layer, id);
+  if (!o) return;
+  const old = Array.isArray(o.text) ? (o.text[0] ?? '') : (o.text ?? '');
+  const clean = text.replace(/\n$/, '');
+  if (clean === old) return;
+  editLayer(
+    'Sửa chữ',
+    (l) => {
+      const d = findObj(l, id)!;
+      if (Array.isArray(d.text)) d.text[0] = clean;
+      else d.text = clean;
+    },
+    `text:${id}`,
+  );
+}
+
+export function nudge(dx: number, dy: number) {
+  const { s, layer } = cur();
+  const ids = s.sel.filter((id) => {
+    const o = findObj(layer, id);
+    return o && isFree(o) && !o.locked;
+  });
+  if (!ids.length || isLayerLocked()) return;
+  const set = new Set(ids);
+  editLayer(
+    'Dời',
+    (l) => {
+      for (const o of l.objects) {
+        if (set.has(o.id)) {
+          o.x += dx;
+          o.y += dy;
+        }
+      }
+    },
+    `nudge:${ids.join(',')}`,
+  );
+}
+
+// ---------- Xóa, Trash ----------
+
+let skipDeleteConfirm = false;
+/** Đặt lại ô "Không nhắc lại" (dùng cho kiểm tự động). */
+export const resetDeleteConfirm = () => {
+  skipDeleteConfirm = false;
+};
+
+/** Xóa đối tượng đang chọn vào Trash, hỏi theo quy tắc SPEC §8.8. `silent` = cắt (Ctrl X). */
+export async function deleteSelection(silent = false): Promise<boolean> {
+  const { s, slide, layer } = cur();
+  if (!s.sel.length || isLayerLocked()) return false;
+  const ids = withDescendants(layer, s.sel);
+  const roots = rootsOnly(layer, s.sel);
+  const impact = deleteImpact(slide, ids);
+  const hasImpact = impact.ownedLayers.length > 0 || impact.triggers.length > 0;
+  const first = findObj(layer, roots[0])!;
+  const what = roots.length === 1 ? `"${first.name}"` : `${roots.length} đối tượng`;
+  if (hasImpact) {
+    const r = await confirmDialog({
+      title: `${silent ? 'Cắt' : 'Xóa'} ${what}?`,
+      body: 'Việc này kéo theo:',
+      items: [
+        ...impact.ownedLayers.map((l) => `Layer "${l.name}" sẽ mất (do đối tượng này sở hữu).`),
+        ...(impact.triggers.length ? [`${impact.triggers.length} trigger trỏ tới sẽ bị gỡ.`] : []),
+      ],
+      checkbox: { label: 'Không nhắc lại', disabled: true },
+      confirmLabel: silent ? 'Cắt' : 'Xóa',
+      danger: true,
+    });
+    if (!r.ok) return false;
+  } else if (!silent && !skipDeleteConfirm) {
+    const r = await confirmDialog({
+      title: `Xóa ${what}?`,
+      body: `${roots.length === 1 ? typeName(first.type) : 'Các đối tượng'} sẽ chuyển vào Trash của slide.`,
+      checkbox: { label: 'Không nhắc lại' },
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (!r.ok) return false;
+    if (r.checked) skipDeleteConfirm = true;
+  }
+  const { slideId, layerId } = here();
+  const set = new Set(ids);
+  const layerIds = new Set(impact.ownedLayers.map((l) => l.id));
+  const trigIds = new Set(impact.triggers.map((t) => t.id));
+  return store.edit(silent ? 'Cắt' : 'Xóa đối tượng', (d) => {
+    const sl = draftSlide(d, slideId);
+    const l = findLayer(sl, layerId)!;
+    const removed = l.objects.filter((o) => set.has(o.id));
+    l.objects = l.objects.filter((o) => !set.has(o.id));
+    sl.trash ??= [];
+    for (const o of removed) (sl.trash as Trashed[]).push({ ...o, trashLayer: layerId });
+    sl.layers = sl.layers.filter((x) => !layerIds.has(x.id));
+    sl.triggers = sl.triggers.filter((t) => !trigIds.has(t.id));
+    const parents = new Set(
+      removed.map((o) => o.parent).filter((p): p is string => !!p && !set.has(p)),
+    );
+    parents.forEach((p) => renumber(l, p));
+  });
+}
+
+/** Gốc trong Trash: đối tượng không có cha cũng nằm trong Trash. */
+export function trashRoots(trash: Obj[]): Obj[] {
+  const ids = new Set(trash.map((o) => o.id));
+  return trash.filter((o) => !o.parent || !ids.has(o.parent));
+}
+function trashSubtree(trash: Obj[], rootId: string): Set<string> {
+  const out = new Set([rootId]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const o of trash) {
+      if (o.parent && out.has(o.parent) && !out.has(o.id)) {
+        out.add(o.id);
+        grew = true;
+      }
+    }
+  }
+  return out;
+}
+
+/** Khôi phục về layer cũ (hoặc layer đang chọn nếu layer cũ đã mất). */
+export function restoreFromTrash(rootId: string) {
+  const { slideId, layerId } = here();
+  let target = layerId;
+  const ok = store.edit('Khôi phục', (d) => {
+    const sl = draftSlide(d, slideId);
+    const trash = (sl.trash ?? []) as Trashed[];
+    const ids = trashSubtree(trash, rootId);
+    const root = trash.find((o) => o.id === rootId);
+    if (!root) return;
+    const l = findLayer(sl, root.trashLayer ?? '') ?? findLayer(sl, layerId)!;
+    target = l.id;
+    for (const o of trash.filter((x) => ids.has(x.id))) {
+      const { trashLayer: _drop, ...clean } = o;
+      void _drop;
+      const obj = clean as Obj;
+      if (obj.id === rootId && obj.parent && !findObj(l, obj.parent)) {
+        obj.parent = null;
+        delete obj.order;
+        delete obj.free;
+      }
+      l.objects.push(obj);
+    }
+    sl.trash = trash.filter((x) => !ids.has(x.id));
+  });
+  if (ok) {
+    if (target !== layerId) store.gotoLayer(target);
+    store.select([rootId], {
+      scope: findObj(store.layer, rootId)?.parent ?? null,
+      groupScope: null,
+    });
+  }
+}
+
+/** "Xóa hẳn" trong Trash: luôn hỏi. */
+export async function purgeFromTrash(rootId: string | null) {
+  const { slide } = cur();
+  const trash = slide.trash ?? [];
+  const name = rootId ? trash.find((o) => o.id === rootId)?.name : null;
+  const r = await confirmDialog({
+    title: rootId ? `Xóa hẳn "${name}"?` : 'Xóa hẳn mọi thứ trong Trash?',
+    body: 'Không khôi phục lại được từ Trash (vẫn hoàn tác được bằng Ctrl Z).',
+    confirmLabel: 'Xóa hẳn',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const { slideId } = here();
+  store.edit('Xóa hẳn', (d) => {
+    const sl = draftSlide(d, slideId);
+    if (!rootId) sl.trash = [];
+    else {
+      const ids = trashSubtree(sl.trash ?? [], rootId);
+      sl.trash = (sl.trash ?? []).filter((o) => !ids.has(o.id));
+    }
+  });
+}
+
+// ---------- Sao chép, cắt, dán, nhân bản ----------
+
+interface Clip {
+  objs: Obj[];
+  roots: string[];
+  slideId: string;
+  layerId: string;
+  cut: boolean;
+  pastes: number;
+}
+let clip: Clip | null = null;
+
+export function copySelection(cut = false): boolean {
+  const { s, layer } = cur();
+  if (!s.sel.length) return false;
+  const ids = new Set(withDescendants(layer, s.sel));
+  clip = {
+    objs: structuredClone(layer.objects.filter((o) => ids.has(o.id))) as Obj[],
+    roots: rootsOnly(layer, s.sel),
+    slideId: s.slideId,
+    layerId: s.layerId,
+    cut,
+    pastes: 0,
+  };
+  return true;
+}
+export async function cutSelection() {
+  if (copySelection(true)) await deleteSelection(true);
+}
+
+export function paste() {
+  if (!clip || isLayerLocked()) return;
+  const { s, layer } = cur();
+  const samePlace = clip.slideId === s.slideId && clip.layerId === s.layerId;
+  // Dán lần đầu đúng vị trí cũ (cắt, hoặc dán sang slide / layer khác); các lần sau lệch dần.
+  const step = clip.cut || !samePlace ? clip.pastes : clip.pastes + 1;
+  clip.pastes++;
+  const rootSet = new Set(clip.roots);
+  const copies = cloneObjects(clip.objs);
+  const newRoots: string[] = [];
+  clip.objs.forEach((src, i) => {
+    const c = copies[i];
+    if (!rootSet.has(src.id)) return;
+    newRoots.push(c.id);
+    const parentHere = src.parent && findObj(layer, src.parent);
+    if (!parentHere) {
+      c.parent = null;
+      delete c.order;
+      delete c.free;
+    } else c.order = (c.order ?? 0) + 0.5;
+    if (isFree(c)) {
+      c.x += 20 * step;
+      c.y += 20 * step;
+    }
+  });
+  const ok = editLayer('Dán', (l) => {
+    l.objects.push(...copies);
+    new Set(copies.map((c) => c.parent).filter((p): p is string => !!p && !!findObj(l, p))).forEach(
+      (p) => renumber(l, p),
+    );
+    for (const c of l.objects)
+      if (c.order !== undefined && !Number.isInteger(c.order)) c.order = Math.round(c.order);
+  });
+  if (ok)
+    store.select(newRoots, {
+      scope: findObj(store.layer, newRoots[0])?.parent ?? null,
+      groupScope: null,
+    });
+}
+
+export function duplicateSelection() {
+  const { s, layer } = cur();
+  if (!s.sel.length || isLayerLocked()) return;
+  const roots = rootsOnly(layer, s.sel);
+  const ids = new Set(withDescendants(layer, roots));
+  const src = layer.objects.filter((o) => ids.has(o.id));
+  const copies = cloneObjects(src);
+  const rootSet = new Set(roots);
+  const newRoots: string[] = [];
+  src.forEach((o, i) => {
+    if (!rootSet.has(o.id)) return;
+    const c = copies[i];
+    newRoots.push(c.id);
+    if (isFree(c)) {
+      c.x += 20;
+      c.y += 20;
+    } else c.order = (o.order ?? 0) + 0.5;
+  });
+  const ok = editLayer('Nhân bản', (l) => {
+    l.objects.push(...copies);
+    new Set(copies.map((c) => c.parent).filter((p): p is string => !!p)).forEach((p) =>
+      renumber(l, p),
+    );
+  });
+  if (ok) store.select(newRoots, { scope: s.scope, groupScope: null });
+}
+
+// ---------- Nhóm, căn, thứ tự ----------
+
+export function groupSelection() {
+  const { s, layer } = cur();
+  const roots = rootsOnly(layer, s.sel);
+  if (roots.length < 2) return;
+  const parents = new Set(roots.map((id) => findObj(layer, id)?.parent ?? null));
+  if (parents.size > 1) return toast('Chỉ nhóm được các đối tượng cùng cấp.', 'warn');
+  const g = newId('g');
+  setProps(roots, { group: g });
+  store.select(roots, { groupScope: null });
+}
+export function ungroupSelection() {
+  const { s, layer } = cur();
+  const groups = new Set(s.sel.map((id) => findObj(layer, id)?.group).filter(Boolean));
+  if (!groups.size) return;
+  const ids = layer.objects.filter((o) => o.group && groups.has(o.group)).map((o) => o.id);
+  setProps(ids, { group: null });
+  store.select(ids, { groupScope: null });
+}
+
+export type AlignMode = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';
+const movable = () => {
+  const { s, layer } = cur();
+  return s.sel
+    .map((id) => findObj(layer, id))
+    .filter((o): o is Obj => !!o && isFree(o) && !o.locked)
+    .map((o) => ({ o, r: geom.get(o.id) ?? { x: o.x, y: o.y, w: o.w, h: o.h } }));
+};
+
+export function alignSelection(mode: AlignMode) {
+  const items = movable();
+  if (!items.length) return;
+  const { course } = cur();
+  const box: Rect =
+    items.length > 1
+      ? union(items.map((i) => i.r))!
+      : { x: 0, y: 0, w: course.frame.w, h: course.frame.h };
+  const delta = new Map<string, { dx: number; dy: number }>();
+  for (const { o, r } of items) {
+    let dx = 0;
+    let dy = 0;
+    if (mode === 'left') dx = box.x - r.x;
+    if (mode === 'hcenter') dx = box.x + box.w / 2 - (r.x + r.w / 2);
+    if (mode === 'right') dx = box.x + box.w - (r.x + r.w);
+    if (mode === 'top') dy = box.y - r.y;
+    if (mode === 'vcenter') dy = box.y + box.h / 2 - (r.y + r.h / 2);
+    if (mode === 'bottom') dy = box.y + box.h - (r.y + r.h);
+    delta.set(o.id, { dx: Math.round(dx), dy: Math.round(dy) });
+  }
+  editLayer('Căn', (l) => {
+    for (const o of l.objects) {
+      const d = delta.get(o.id);
+      if (d) {
+        o.x += d.dx;
+        o.y += d.dy;
+      }
+    }
+  });
+}
+
+/** Chia đều khoảng cách (từ 3 đối tượng). */
+export function distributeSelection(axis: 'h' | 'v') {
+  const items = movable();
+  if (items.length < 3) return;
+  const pos = axis === 'h' ? 'x' : 'y';
+  const size = axis === 'h' ? 'w' : 'h';
+  items.sort((a, b) => a.r[pos] - b.r[pos]);
+  const first = items[0].r;
+  const last = items[items.length - 1].r;
+  const total = items.reduce((sum, i) => sum + i.r[size], 0);
+  const gap = (last[pos] + last[size] - first[pos] - total) / (items.length - 1);
+  const delta = new Map<string, number>();
+  let at = first[pos];
+  for (const { o, r } of items) {
+    delta.set(o.id, Math.round(at - r[pos]));
+    at += r[size] + gap;
+  }
+  editLayer('Chia đều', (l) => {
+    for (const o of l.objects) {
+      const d = delta.get(o.id);
+      if (d !== undefined) o[pos] += d;
+    }
+  });
+}
+
+export type OrderMove = 'top' | 'up' | 'down' | 'bottom';
+export function reorderSelection(move: OrderMove) {
+  const { s, layer } = cur();
+  const roots = rootsOnly(layer, s.sel);
+  if (!roots.length) return;
+  const parent = findObj(layer, roots[0])?.parent ?? null;
+  const set = new Set(roots);
+  editLayer('Đổi thứ tự', (l) => {
+    let list = childrenOf(l, parent);
+    const picked = list.filter((o) => set.has(o.id));
+    if (move === 'top') list = [...list.filter((o) => !set.has(o.id)), ...picked];
+    else if (move === 'bottom') list = [...picked, ...list.filter((o) => !set.has(o.id))];
+    else {
+      const dir = move === 'up' ? 1 : -1;
+      const idx = dir === 1 ? [...list.keys()].reverse() : [...list.keys()];
+      for (const i of idx) {
+        const j = i + dir;
+        if (set.has(list[i].id) && j >= 0 && j < list.length && !set.has(list[j].id)) {
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+    }
+    if (parent)
+      list.forEach((o, i) => {
+        o.order = i;
+      });
+    else reorderTop(l, list);
+  });
+}
+
+/** Kéo thả trong cây ở thanh bên: đặt `id` ngay trước `beforeId` (cùng cấp). */
+export function moveObjectBefore(id: string, beforeId: string) {
+  const { layer } = cur();
+  const a = findObj(layer, id);
+  const b = findObj(layer, beforeId);
+  if (!a || !b || a.id === b.id || (a.parent ?? null) !== (b.parent ?? null)) return;
+  editLayer('Đổi thứ tự', (l) => {
+    const list = childrenOf(l, a.parent ?? null).filter((o) => o.id !== id);
+    const moving = findObj(l, id)!;
+    list.splice(
+      list.findIndex((o) => o.id === beforeId),
+      0,
+      moving,
+    );
+    if (a.parent)
+      list.forEach((o, i) => {
+        o.order = i;
+      });
+    else reorderTop(l, list);
+  });
+}
+
+// ---------- Block ----------
+
+function warnDepth(blockId: string) {
+  const layer = store.layer;
+  const top = [blockId, ...ancestorIds(layer, blockId)].pop()!;
+  if (blockDepth(layer, top) > MAX_BLOCK_DEPTH) {
+    toast(`Block lồng quá ${MAX_BLOCK_DEPTH} cấp: nên gộp bớt để dễ soạn.`, 'warn');
+  }
+}
+
+export interface DropSpec {
+  /** Block đích; null = thả ra layer. */
+  blockId: string | null;
+  /** Vị trí chèn giữa các con trong dòng dàn trang. */
+  index: number;
+  /** Alt khi thả: đặt "tự do" trong Block. */
+  free?: boolean;
+  /** Vị trí (đơn vị logic, theo khung) của góc trên trái từng đối tượng sau khi thả tự do. */
+  pos?: Map<string, { x: number; y: number }>;
+}
+
+/** Chuyển đối tượng vào / ra / trong Block (kéo thả trên màn thao tác, SPEC §8.4). */
+export function moveToBlock(ids: string[], drop: DropSpec) {
+  const { layer } = cur();
+  const roots = rootsOnly(layer, ids).filter(
+    (id) =>
+      id !== drop.blockId && !(drop.blockId && descendantIds(layer, id).includes(drop.blockId)),
+  );
+  if (!roots.length) return;
+  const sizes = new Map(roots.map((id) => [id, geom.get(id)]));
+  const blockRect = drop.blockId ? geom.get(drop.blockId) : null;
+  const ok = editLayer(drop.blockId ? 'Đưa vào Block' : 'Đưa ra khỏi Block', (l) => {
+    const block = drop.blockId ? findObj(l, drop.blockId) : null;
+    const oldParents = new Set<string>();
+    const siblings = block
+      ? childrenOf(l, block.id).filter((o) => !o.free && !roots.includes(o.id))
+      : [];
+    const moved: Obj[] = [];
+    for (const id of roots) {
+      const o = findObj(l, id)!;
+      if (o.parent) oldParents.add(o.parent);
+      const m = sizes.get(id);
+      if (m) {
+        o.w = Math.round(m.w);
+        o.h = Math.round(m.h);
+      }
+      const p = drop.pos?.get(id);
+      if (!block) {
+        o.parent = null;
+        delete o.order;
+        delete o.free;
+        delete o.sizing;
+        if (p) {
+          o.x = Math.round(p.x);
+          o.y = Math.round(p.y);
+        }
+        continue;
+      }
+      o.parent = block.id;
+      const task = block.task ?? null;
+      for (const sub of [o, ...descendantIds(l, o.id).map((d) => findObj(l, d)!)]) {
+        if (task) sub.task = task;
+        else if (sub.task) sub.task = null;
+      }
+      if (drop.free) {
+        o.free = true;
+        if (p && blockRect) {
+          o.x = Math.round(p.x - blockRect.x);
+          o.y = Math.round(p.y - blockRect.y);
+        }
+        o.order = childrenOf(l, block.id).length;
+      } else {
+        delete o.free;
+        o.sizing ??= { w: 'fixed', h: 'fixed' };
+        o.rot = 0;
+        moved.push(o);
+      }
+    }
+    if (block && moved.length) {
+      const at = Math.max(0, Math.min(drop.index, siblings.length));
+      const flow = [...siblings.slice(0, at), ...moved, ...siblings.slice(at)];
+      const freeKids = childrenOf(l, block.id).filter((o) => o.free);
+      [...flow, ...freeKids].forEach((o, i) => {
+        o.order = i;
+      });
+    }
+    oldParents.forEach((p) => p !== block?.id && findObj(l, p) && renumber(l, p));
+    if (!block) {
+      // Đưa các đối tượng vừa ra lên trên cùng của layer.
+      const top = childrenOf(l, null);
+      reorderTop(l, [
+        ...top.filter((o) => !roots.includes(o.id)),
+        ...top.filter((o) => roots.includes(o.id)),
+      ]);
+    }
+  });
+  if (ok) {
+    store.select(roots, { scope: drop.blockId, groupScope: null });
+    if (drop.blockId) warnDepth(drop.blockId);
+  }
+}
+
+/** Ctrl Alt G: gói các đối tượng đang chọn vào một Block mới. */
+export function wrapInBlock() {
+  const { s, layer } = cur();
+  const roots = rootsOnly(layer, s.sel);
+  if (!roots.length || isLayerLocked()) return;
+  const objs = roots.map((id) => findObj(layer, id)!);
+  const parent = objs[0].parent ?? null;
+  if (objs.some((o) => (o.parent ?? null) !== parent))
+    return toast('Chỉ gói được các đối tượng cùng cấp.', 'warn');
+  const rects = objs.map((o) => geom.get(o.id) ?? { x: o.x, y: o.y, w: o.w, h: o.h });
+  const box = union(rects)!;
+  const spreadX = Math.max(...rects.map((r) => r.x)) - Math.min(...rects.map((r) => r.x));
+  const spreadY = Math.max(...rects.map((r) => r.y)) - Math.min(...rects.map((r) => r.y));
+  const dir = spreadX > spreadY ? 'row' : 'column';
+  const sorted = objs
+    .map((o, i) => ({ o, r: rects[i] }))
+    .sort((a, b) => (dir === 'row' ? a.r.x - b.r.x : a.r.y - b.r.y));
+  const block = mkBlock(
+    'Block',
+    { dir, padding: 0, align: 'start' },
+    { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h) },
+  );
+  const parentRect = parent ? geom.get(parent) : null;
+  const first = objs.reduce((m, o) => Math.min(m, o.order ?? 0), Infinity);
+  const ok = editLayer('Gói vào Block', (l) => {
+    if (parent) {
+      block.parent = parent;
+      block.task = findObj(l, parent)?.task ?? null;
+      if (objs.every((o) => o.free)) {
+        block.free = true;
+        block.x = Math.round(box.x - (parentRect?.x ?? 0));
+        block.y = Math.round(box.y - (parentRect?.y ?? 0));
+      } else block.sizing = { w: 'fixed', h: 'fixed' };
+      block.order = first - 0.5;
+    }
+    const firstIndex = l.objects.findIndex((o) => roots.includes(o.id));
+    l.objects.splice(firstIndex, 0, block);
+    sorted.forEach(({ o, r }, i) => {
+      const d = findObj(l, o.id)!;
+      d.parent = block.id;
+      d.order = i;
+      delete d.free;
+      d.group = null;
+      d.rot = 0;
+      d.w = Math.round(r.w);
+      d.h = Math.round(r.h);
+      d.sizing = { w: 'fixed', h: 'fixed' };
+    });
+    if (parent) renumber(l, parent);
+  });
+  if (ok) {
+    store.select([block.id], { scope: parent, groupScope: null });
+    warnDepth(block.id);
+  }
+}
+
+/** "Bỏ Block": giữ con, đặt tự do đúng chỗ đang hiển thị. */
+export function unwrapBlock(id: string) {
+  const { layer } = cur();
+  const block = findObj(layer, id);
+  if (!block || block.type !== 'block') return;
+  const kids = childrenOf(layer, id);
+  const rects = new Map(kids.map((k) => [k.id, geom.get(k.id)]));
+  const gp = block.parent ?? null;
+  const gpRect = gp ? geom.get(gp) : null;
+  const ok = editLayer('Bỏ Block', (l) => {
+    for (const k of kids) {
+      const d = findObj(l, k.id)!;
+      const r = rects.get(k.id);
+      d.parent = gp;
+      delete d.sizing;
+      if (r) {
+        d.x = Math.round(r.x - (gpRect?.x ?? 0));
+        d.y = Math.round(r.y - (gpRect?.y ?? 0));
+        d.w = Math.round(r.w);
+        d.h = Math.round(r.h);
+      }
+      if (gp) {
+        d.free = true;
+        d.order = 1000 + (k.order ?? 0);
+      } else {
+        delete d.free;
+        delete d.order;
+      }
+    }
+    l.objects = l.objects.filter((o) => o.id !== id);
+    if (gp) renumber(l, gp);
+  });
+  if (ok)
+    store.select(
+      kids.map((k) => k.id),
+      { scope: gp, groupScope: null },
+    );
+}
+
+// ---------- Scene, slide, layer ----------
+
+export function addScene() {
+  const scene = newScene(`Scene ${store.course.scenes.length + 1}`);
+  if (
+    store.edit('Thêm scene', (d) => {
+      d.scenes.push(scene);
+    })
+  )
+    store.gotoSlide(scene.slides[0].id);
+}
+export function addSlide(sceneId?: string) {
+  const { s, course } = cur();
+  const f = findSlide(course, s.slideId)!;
+  const target = sceneId ?? f.scene.id;
+  const count = course.scenes.reduce((n, sc) => n + sc.slides.length, 0);
+  const slide = newSlide(`Slide ${count + 1}`);
+  const ok = store.edit('Thêm slide', (d) => {
+    const sc = d.scenes.find((x) => x.id === target)!;
+    const at = target === f.scene.id ? f.slideIndex + 1 : sc.slides.length;
+    sc.slides.splice(at, 0, slide);
+  });
+  if (ok) store.gotoSlide(slide.id);
+}
+
+function cloneSlide(src: Course['scenes'][0]['slides'][0]) {
+  const c = structuredClone(src) as typeof src;
+  c.id = newId('sl');
+  c.name = `${src.name} (bản sao)`;
+  const map = new Map<string, string>();
+  for (const l of c.layers) {
+    map.set(l.id, (l.id = newId('ly')));
+    const copies = cloneObjects(l.objects);
+    l.objects.forEach((o, i) => map.set(o.id, copies[i].id));
+    l.objects = copies;
+  }
+  for (const l of c.layers) if (l.owner) l.owner = map.get(l.owner) ?? null;
+  for (const t of c.triggers) {
+    t.id = newId('t');
+    if (t.source) t.source = map.get(t.source) ?? t.source;
+    if (t.target) t.target = map.get(t.target) ?? t.target;
+  }
+  c.trash = [];
+  return c;
+}
+export function duplicateSlide(slideId: string) {
+  const f = findSlide(store.course, slideId);
+  if (!f) return;
+  const copy = cloneSlide(f.slide);
+  const ok = store.edit('Nhân đôi slide', (d) => {
+    d.scenes[f.sceneIndex].slides.splice(f.slideIndex + 1, 0, copy);
+  });
+  if (ok) store.gotoSlide(copy.id);
+}
+export function duplicateScene(sceneId: string) {
+  const i = store.course.scenes.findIndex((s) => s.id === sceneId);
+  if (i < 0) return;
+  const src = store.course.scenes[i];
+  const copy = {
+    id: newId('sc'),
+    name: `${src.name} (bản sao)`,
+    slides: src.slides.map(cloneSlide),
+  };
+  copy.slides.forEach((s, k) => {
+    s.name = src.slides[k].name;
+  });
+  if (
+    store.edit('Nhân đôi scene', (d) => {
+      d.scenes.splice(i + 1, 0, copy);
+    })
+  )
+    store.gotoSlide(copy.slides[0].id);
+}
+
+export async function deleteSlide(slideId: string) {
+  const f = findSlide(store.course, slideId);
+  if (!f) return;
+  if (f.scene.slides.length === 1)
+    return toast('Scene phải có ít nhất một slide. Hãy xóa scene nếu muốn bỏ cả hai.', 'warn');
+  const n = f.slide.layers.reduce((k, l) => k + l.objects.length, 0);
+  const r = await confirmDialog({
+    title: `Xóa slide "${f.slide.name}"?`,
+    body: `Slide có ${f.slide.layers.length} layer và ${n} đối tượng. Hoàn tác được bằng Ctrl Z.`,
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  store.edit('Xóa slide', (d) => {
+    d.scenes[f.sceneIndex].slides.splice(f.slideIndex, 1);
+  });
+}
+export async function deleteScene(sceneId: string) {
+  const course = store.course;
+  const sc = course.scenes.find((s) => s.id === sceneId);
+  if (!sc) return;
+  if (course.scenes.length === 1) return toast('Course phải có ít nhất một scene.', 'warn');
+  const r = await confirmDialog({
+    title: `Xóa scene "${sc.name}"?`,
+    body: `${sc.slides.length} slide trong scene sẽ mất. Hoàn tác được bằng Ctrl Z.`,
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  store.edit('Xóa scene', (d) => {
+    d.scenes = d.scenes.filter((s) => s.id !== sceneId);
+  });
+}
+
+export function renameScene(id: string, name: string) {
+  store.edit('Đổi tên scene', (d) => {
+    const s = d.scenes.find((x) => x.id === id);
+    if (s) s.name = name;
+  });
+}
+export function renameSlide(id: string, name: string) {
+  store.edit('Đổi tên slide', (d) => {
+    draftSlide(d, id).name = name;
+  });
+}
+export function renameLayer(id: string, name: string) {
+  const { slideId } = here();
+  store.edit('Đổi tên layer', (d) => {
+    draftLayer(d, slideId, id).name = name;
+  });
+}
+export function renameObject(id: string, name: string) {
+  setProps([id], { name });
+}
+export function renameCourse(title: string) {
+  store.edit('Đổi tên course', (d) => {
+    d.title = title;
+  });
+}
+
+/** Kéo thả slide: đặt vào scene đích tại vị trí `index`. */
+export function moveSlide(slideId: string, toSceneId: string, index: number) {
+  const f = findSlide(store.course, slideId);
+  if (!f) return;
+  if (f.scene.slides.length === 1 && f.scene.id !== toSceneId)
+    return toast('Scene phải có ít nhất một slide.', 'warn');
+  store.edit('Chuyển slide', (d) => {
+    const from = d.scenes[f.sceneIndex];
+    const [slide] = from.slides.splice(f.slideIndex, 1);
+    const to = d.scenes.find((s) => s.id === toSceneId)!;
+    const at = from === to && index > f.slideIndex ? index - 1 : index;
+    to.slides.splice(Math.max(0, Math.min(at, to.slides.length)), 0, slide);
+  });
+}
+
+export function addLayer() {
+  const { slideId } = here();
+  const layer = newLayer(false, `Layer ${store.slide.layers.length}`);
+  if (
+    store.edit('Thêm layer', (d) => {
+      draftSlide(d, slideId).layers.push(layer);
+    })
+  )
+    store.gotoLayer(layer.id);
+}
+export function duplicateLayer(layerId: string) {
+  const { slideId } = here();
+  const src = findLayer(store.slide, layerId);
+  if (!src) return;
+  const copy = structuredClone(src) as Layer;
+  copy.id = newId('ly');
+  copy.name = `${src.name} (bản sao)`;
+  copy.base = false;
+  copy.owner = null;
+  copy.objects = cloneObjects(copy.objects);
+  if (copy.kind === 'lesson') return toast('Nhân đôi Layer Bài học sẽ làm ở mốc 7.', 'warn');
+  if (
+    store.edit('Nhân đôi layer', (d) => {
+      draftSlide(d, slideId).layers.push(copy);
+    })
+  )
+    store.gotoLayer(copy.id);
+}
+export async function deleteLayer(layerId: string) {
+  const { slideId } = here();
+  const layer = findLayer(store.slide, layerId);
+  if (!layer) return;
+  if (layer.base) return toast('Không xóa được layer nền.', 'warn');
+  const trig = store.slide.triggers.filter((t) => t.target === layerId);
+  const r = await confirmDialog({
+    title: `Xóa layer "${layer.name}"?`,
+    body: `Layer có ${layer.objects.length} đối tượng. Hoàn tác được bằng Ctrl Z.`,
+    items: trig.length ? [`${trig.length} trigger trỏ tới layer này sẽ bị gỡ.`] : undefined,
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const ids = new Set(layer.objects.map((o) => o.id));
+  store.edit('Xóa layer', (d) => {
+    const sl = draftSlide(d, slideId);
+    sl.layers = sl.layers.filter((l) => l.id !== layerId);
+    sl.triggers = sl.triggers.filter(
+      (t) => t.target !== layerId && !(t.source && ids.has(t.source)),
+    );
+  });
+}
+/** Kéo thả layer phụ tới vị trí `index` (layer nền luôn ở đầu mảng = dưới cùng). */
+export function moveLayer(layerId: string, index: number) {
+  const { slideId } = here();
+  store.edit('Đổi thứ tự layer', (d) => {
+    const sl = draftSlide(d, slideId);
+    const from = sl.layers.findIndex((l) => l.id === layerId);
+    if (from < 0 || sl.layers[from].base) return;
+    const [l] = sl.layers.splice(from, 1);
+    const at = index > from ? index - 1 : index;
+    sl.layers.splice(Math.max(1, Math.min(at, sl.layers.length)), 0, l);
+  });
+}
+export function setLayerProps(layerId: string, fn: (l: Layer) => void, merge?: string) {
+  const { slideId } = here();
+  store.edit('Sửa layer', (d) => fn(draftLayer(d, slideId, layerId)), { merge });
+}
+export function setSlideSettings(patch: NonNullable<Course['scenes'][0]['slides'][0]['settings']>) {
+  const { slideId } = here();
+  store.edit('Sửa slide', (d) => {
+    const sl = draftSlide(d, slideId);
+    sl.settings = { ...(sl.settings ?? {}), ...patch };
+  });
+}
+
+// ---------- Course ----------
+
+export async function changeRatio(ratio: Ratio) {
+  if (store.course.frame.ratio === ratio) return;
+  const r = await confirmDialog({
+    title: `Đổi tỉ lệ khung sang ${ratio}?`,
+    body: 'Mọi tọa độ và kích thước đặt tay sẽ co giãn theo tỉ lệ; Block tự dàn lại. Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Đổi',
+  });
+  if (r.ok) store.edit('Đổi tỉ lệ khung', (d) => rescaleCourse(d, ratio));
+}
+
+export function applyTheme(theme: Theme) {
+  return store.edit('Đổi theme', (d) => {
+    d.theme = structuredClone(theme);
+  });
+}

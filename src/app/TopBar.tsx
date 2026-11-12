@@ -1,0 +1,152 @@
+import { useRef, useState } from 'react';
+import { RATIOS } from '../core/courseOps';
+import { downloadText, exportCourseJson, safeFilename } from '../core/io';
+import type { Ratio } from '../core/types';
+import { BUILTIN_THEMES, parseThemeJson } from '../lecture/theme';
+import { EditableName } from '../ui/EditableName';
+import { Menu, type MenuItem } from '../ui/fields';
+import { IconButton } from '../ui/IconButton';
+import { toast } from '../ui/overlay';
+import type { UiMode } from '../ui/prefs';
+import { applyTheme, changeRatio, renameCourse } from './commands';
+import { store, useEditor } from './ctx';
+
+const STATUS = { idle: '', saved: 'Đã lưu', saving: 'Đang lưu…', error: 'Lỗi lưu' };
+
+interface Props {
+  mode: UiMode;
+  onToggleMode: () => void;
+  sbOpen: boolean;
+  pnOpen: boolean;
+  onSidebar: () => void;
+  onPanel: () => void;
+  onHome: () => void;
+}
+
+export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel, onHome }: Props) {
+  const course = useEditor((s) => s.course)!;
+  const canUndo = useEditor((s) => s.canUndo);
+  const canRedo = useEditor((s) => s.canRedo);
+  const status = useEditor((s) => s.saveStatus);
+  const [menu, setMenu] = useState(false);
+  const themeFile = useRef<HTMLInputElement>(null);
+
+  const items: MenuItem[] = [
+    ...BUILTIN_THEMES.map((t) => ({
+      id: `theme:${t.id}`,
+      label: `Theme: ${t.name}${course.theme.id === t.id ? ' ✓' : ''}`,
+    })),
+    { id: 'theme-import', label: 'Nhập theme (JSON)…' },
+    { id: 'theme-export', label: 'Xuất theme (JSON)' },
+    ...RATIOS.map((r) => ({
+      id: `ratio:${r}`,
+      label: `Tỉ lệ khung ${r}${course.frame.ratio === r ? ' ✓' : ''}`,
+    })),
+    { id: 'export', label: 'Xuất course (JSON)' },
+    { id: 'kho', label: 'Kho bài', disabled: true, hint: 'Làm ở mốc 8' },
+    { id: 'giaotrinh', label: 'Giáo trình', disabled: true, hint: 'Làm ở mốc 8' },
+  ];
+  const pick = (id: string) => {
+    if (id.startsWith('theme:')) {
+      const t = BUILTIN_THEMES.find((x) => x.id === id.slice(6));
+      if (t && applyTheme(t)) toast(`Đã đổi sang theme "${t.name}".`);
+    } else if (id === 'theme-import') themeFile.current?.click();
+    else if (id === 'theme-export')
+      downloadText(
+        `theme-${safeFilename(course.theme.name)}.json`,
+        JSON.stringify(course.theme, null, 2),
+      );
+    else if (id.startsWith('ratio:')) void changeRatio(id.slice(6) as Ratio);
+    else if (id === 'export')
+      downloadText(`${safeFilename(course.title)}.json`, exportCourseJson(store.course));
+  };
+  const importTheme = async (file: File) => {
+    const res = parseThemeJson(await file.text());
+    if (!res.ok) return toast(`Không nhập được theme: ${res.errors[0]}`, 'error');
+    if (!applyTheme(res.theme)) return;
+    if (res.filled.length) {
+      toast(
+        `Theme thiếu ${res.filled.length} khóa (${res.filled.slice(0, 3).join(', ')}${res.filled.length > 3 ? '…' : ''}): đã lấy từ theme mặc định.`,
+        'warn',
+      );
+    } else toast(`Đã nhập theme "${res.theme.name}".`);
+  };
+
+  return (
+    <header className="topbar" data-testid="topbar">
+      <IconButton icon="home" label="Về danh sách course" onClick={onHome} />
+      <IconButton
+        icon="panelLeft"
+        label={sbOpen ? 'Thu thanh bên' : 'Mở thanh bên'}
+        pressed={sbOpen}
+        onClick={onSidebar}
+      />
+      <EditableName
+        id="course-title"
+        className="topbar__title"
+        value={course.title}
+        onCommit={renameCourse}
+      />
+      <span className="topbar__status" data-testid="save-status" data-status={status}>
+        {STATUS[status]}
+      </span>
+      <span className="topbar__spacer" />
+      <IconButton
+        icon="undo"
+        label="Hoàn tác (Ctrl Z)"
+        disabled={!canUndo}
+        onClick={() => store.undo()}
+      />
+      <IconButton
+        icon="redo"
+        label="Làm lại (Ctrl Y)"
+        disabled={!canRedo}
+        onClick={() => store.redo()}
+      />
+      <button type="button" className="ui-btn" disabled title="Làm ở mốc 5">
+        Xem trước
+      </button>
+      <button type="button" className="ui-btn ui-btn--primary" disabled title="Làm ở mốc 8">
+        Hoàn thành
+      </button>
+      <IconButton
+        icon={mode === 'dark' ? 'sun' : 'moon'}
+        label={mode === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+        onClick={onToggleMode}
+        data-testid="theme-toggle"
+      />
+      <span className="topbar__menu">
+        <IconButton
+          icon="more"
+          label="Menu course"
+          aria-haspopup="menu"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        />
+        {menu && (
+          <div className="ui-menu--right-wrap">
+            <Menu items={items} onPick={pick} onClose={() => setMenu(false)} />
+          </div>
+        )}
+      </span>
+      <input
+        ref={themeFile}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        data-testid="theme-file"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void importTheme(f);
+          e.target.value = '';
+        }}
+      />
+      <IconButton
+        icon="panelRight"
+        label={pnOpen ? 'Thu Panel' : 'Mở Panel'}
+        pressed={pnOpen}
+        onClick={onPanel}
+      />
+    </header>
+  );
+}

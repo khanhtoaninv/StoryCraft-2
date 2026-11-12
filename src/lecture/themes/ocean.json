@@ -1,0 +1,68 @@
+{
+  "id": "ocean",
+  "name": "Biển đêm",
+  "version": 1,
+  "desc": "Nền xanh đậm, chữ sáng, bo vuông hơn, font Lexend. Dùng để kiểm đổi theme: khác hẳn theme mặc định.",
+  "tokens": {
+    "color": {
+      "ink": "#F1F5F9",
+      "muted": "#B6C2D2",
+      "paper": "#0B1F3A",
+      "card": "#14315A",
+      "line": "#3B5B8C",
+      "overlay": "#000000",
+      "primary": "#FFD166",
+      "onPrimary": "#1B1B1B",
+      "secondary": "#7DE2D1",
+      "onSecondary": "#10231F",
+      "accent": "#FF8FA3",
+      "onAccent": "#2B0B12",
+      "reward": "#FFE08A",
+      "onReward": "#1B1B1B",
+      "success": "#7BE495",
+      "onSuccess": "#0B2A14",
+      "danger": "#FF9B9B",
+      "onDanger": "#2B0B0B"
+    },
+    "font": { "heading": "Lexend", "body": "Lexend", "quiz": "Lexend" },
+    "weight": { "heading": 700, "body": 400, "button": 600, "quiz": 700 },
+    "text": {
+      "S": { "pct": 30, "line": 1.4 },
+      "M": { "pct": 46, "line": 1.4 },
+      "L": { "pct": 80, "line": 1.25 },
+      "XL": { "pct": 132, "line": 1.15 }
+    },
+    "space": { "xs": 6, "sm": 10, "md": 16, "lg": 24, "xl": 40 },
+    "radius": { "pct": 4, "max": 10, "card": 8, "pill": 12 },
+    "border": { "thin": 3, "thick": 6, "color": "line" },
+    "shadow": {
+      "none": "none",
+      "soft": "0 8px 24px rgba(0,0,0,0.45)",
+      "solid": "0 8px 0 rgba(0,0,0,0.5)"
+    },
+    "button": { "shadow": "soft", "fill": "primary", "text": "onPrimary", "radius": "card" },
+    "image": { "border": true, "borderPct": 1.5, "rounded": false, "shadow": true },
+    "card": { "radius": 8, "border": 3, "shadow": "soft", "pad": 24, "gap": 14, "upper": true },
+    "frame": { "radius": 8, "border": 3, "shadow": "soft" },
+    "quiz": {
+      "radius": 8,
+      "okText": "Correct!",
+      "noText": "Not yet!",
+      "failText": "Đáp án đúng được đánh dấu",
+      "accent": "primary",
+      "ok": "success",
+      "no": "danger"
+    },
+    "lesson": {
+      "menuBg": "card",
+      "menuText": "ink",
+      "menuActiveBg": "primary",
+      "menuActiveText": "onPrimary",
+      "frameBg": "card",
+      "frameRadius": 10,
+      "framePad": 24
+    },
+    "motion": { "press": "scale", "enter": "up", "emphasis": "pulse", "ambient": "none" },
+    "scene": { "list": [] }
+  }
+}

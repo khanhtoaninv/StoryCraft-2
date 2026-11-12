@@ -1,0 +1,197 @@
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 1).
+export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
+export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
+
+export interface ThemeTokens {
+  color: Record<string, string>;
+  font: Record<string, string>;
+  weight?: Record<string, number>;
+  text?: Record<string, { pct: number; line: number }>;
+  space: Record<string, number>;
+  radius: Record<string, number>;
+  border?: { thin: number; thick: number; color: string };
+  shadow?: Record<string, string>;
+  [group: string]: unknown;
+}
+export interface Theme {
+  id: string;
+  name: string;
+  version: number;
+  desc?: string;
+  tokens: ThemeTokens;
+}
+
+export interface Asset {
+  name: string;
+  type: 'image' | 'audio' | 'video';
+  src: string;
+}
+
+export type ObjType =
+  | 'block'
+  | 'text'
+  | 'image'
+  | 'line'
+  | 'backdrop'
+  | 'audio'
+  | 'video'
+  | 'icon'
+  | 'button'
+  | 'hotspot'
+  | 'contentCard'
+  | 'quizCard'
+  | 'pickOne'
+  | 'pickMany'
+  | 'dragDrop'
+  | 'textEntry'
+  | 'hotspotQuiz';
+
+export type SizeMode = 'fixed' | 'fill' | 'hug';
+export interface Sizing {
+  w?: SizeMode;
+  h?: SizeMode;
+  min?: number | null;
+  max?: number | null;
+}
+export interface BlockLayout {
+  mode: 'flex' | 'grid';
+  dir?: 'row' | 'column';
+  wrap?: boolean;
+  cols?: number;
+  rows?: number | null;
+  gap?: string | number;
+  padding?: string | number | number[];
+  justify?: 'start' | 'center' | 'end' | 'between' | 'around';
+  align?: 'start' | 'center' | 'end' | 'stretch';
+}
+
+/** Phần chỉnh riêng của đối tượng; khóa vắng mặt = theo theme (SPEC §7.3). */
+export interface ObjStyle {
+  fill?: ColorRef | 'none';
+  color?: ColorRef;
+  size?: 'S' | 'M' | 'L' | 'XL' | number;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  align?: 'left' | 'center' | 'right';
+  valign?: 'top' | 'middle' | 'bottom';
+  fit?: 'fixed' | 'height' | 'width';
+  borderW?: number;
+  borderColor?: ColorRef;
+  radius?: number;
+  shadow?: string;
+  opacity?: number;
+  strokeW?: number;
+  cap?: 'round' | 'butt';
+  alignSelf?: 'start' | 'center' | 'end' | 'stretch';
+  [k: string]: unknown;
+}
+
+export interface ImageItem {
+  kind: 'image' | 'color' | 'sample';
+  src?: string;
+  color?: ColorRef;
+  shape?: 'rect' | 'circle';
+  [k: string]: unknown;
+}
+
+export interface Obj {
+  id: string;
+  type: ObjType;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rot?: number;
+  hidden?: boolean;
+  locked?: boolean;
+  group?: string | null;
+  style?: ObjStyle;
+  states?: Record<string, unknown>;
+  fx?: Record<string, unknown>;
+  audio?: string | Record<string, unknown> | null;
+  task?: string | null;
+  parent?: string | null;
+  order?: number;
+  free?: boolean;
+  sizing?: Sizing;
+  layout?: BlockLayout;
+  clip?: boolean;
+  text?: string | string[];
+  img?: { items?: ImageItem[]; ratio?: string; [k: string]: unknown };
+  card?: Record<string, unknown>;
+  quiz?: Record<string, unknown>;
+  config?: Record<string, unknown>;
+}
+
+export type LayerKind = 'normal' | 'audio' | 'video' | 'gallery' | 'link' | 'lesson';
+export interface Layer {
+  id: string;
+  name: string;
+  base: boolean;
+  kind: LayerKind;
+  owner?: string | null;
+  props?: {
+    hideOthers?: boolean;
+    blockBelow?: boolean;
+    closeButton?: boolean;
+    pauseBase?: boolean;
+  };
+  bg?: { color?: ColorRef; opacity?: number; image?: string | null };
+  box?: { x: number; y: number; w: number; h: number } | null;
+  media?: Record<string, unknown> | null;
+  objects: Obj[];
+  lesson?: {
+    title: string;
+    tasks: { id: string; name: string; [k: string]: unknown }[];
+    [k: string]: unknown;
+  };
+}
+
+export interface Trigger {
+  id: string;
+  event: string;
+  source?: string | null;
+  action: string;
+  target?: string | null;
+  value?: unknown;
+  conds?: { var: string; op: string; value: unknown }[];
+}
+
+export interface Slide {
+  id: string;
+  name: string;
+  settings?: {
+    onRevisit?: 'reset' | 'keep';
+    transition?: 'none' | 'fade' | 'slide' | 'up' | 'zoom';
+    tools?: Record<string, boolean>;
+  };
+  vars?: { name: string; type: 'number' | 'text' | 'bool'; value: number | string | boolean }[];
+  layers: Layer[];
+  triggers: Trigger[];
+  trash?: Obj[];
+}
+
+export interface Scene {
+  id: string;
+  name: string;
+  slides: Slide[];
+}
+
+export interface Course {
+  formatVersion: 1;
+  id: string;
+  title: string;
+  frame: { ratio: Ratio; w: number; h: number };
+  theme: Theme;
+  library: Record<string, Asset>;
+  scenes: Scene[];
+  templates?: Record<string, unknown>[];
+  status?: 'draft' | 'done';
+  rev?: number;
+  doneAt?: number | null;
+  from?: string | null;
+}
+
+export const FORMAT_VERSION = 1;

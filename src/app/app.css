@@ -87,26 +87,22 @@
 }
 .toolbar {
   flex: none;
-  height: 40px;
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
 }
-.stage {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: var(--ui-space-5);
-  container-type: size;
-  background: var(--ui-bg);
+.topbar__menu {
+  position: relative;
 }
-/* Khung 16:9 co theo vùng chứa; chỉ là chỗ giữ chỗ ở mốc 0. */
-.stage__frame {
-  width: min(100cqw, 100cqh * 16 / 9);
-  aspect-ratio: 16 / 9;
+.ui-menu--right-wrap .ui-menu {
+  left: auto;
+  right: 0;
+}
+.topbar .ui-btn {
+  padding: 0 var(--ui-space-2);
+}
+.loading {
   display: grid;
   place-items: center;
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  box-shadow: var(--ui-shadow);
+  height: 100%;
+  color: var(--ui-textMuted);
 }

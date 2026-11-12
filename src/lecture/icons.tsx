@@ -1,0 +1,43 @@
+import type { ReactNode } from 'react';
+
+// Bộ icon nét cho đối tượng Icon / Audio / Video của bài giảng; màu lấy từ theme (currentColor).
+export const LECTURE_ICONS: Record<string, ReactNode> = {
+  star: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z" />,
+  heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z" />,
+  check: <path d="m5 12 5 5 9-10" />,
+  cross: <path d="M6 6l12 12M18 6 6 18" />,
+  arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
+  arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  home: <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  smile: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8.500 14.500a4.500 4.500 0 0 0 7 0M9 9.500h.01M15 9.500h.01" />
+    </>
+  ),
+  volume: (
+    <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" />
+  ),
+  play: <path d="M8 5.500v13l11-6.500z" />,
+};
+export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter(
+  (n) => n !== 'volume' && n !== 'play',
+);
+
+export function LectureIcon({ name }: { name: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="100%"
+      height="100%"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {LECTURE_ICONS[name] ?? LECTURE_ICONS.star}
+    </svg>
+  );
+}
