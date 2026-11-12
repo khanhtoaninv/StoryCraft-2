@@ -2,23 +2,14 @@
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
 - **Phiên bản app:** `0.5.1` (hiện ở thanh trên và màn danh sách course).
-- **Mốc:** 0–4 đã chạy test đạt 122/122 (commit `d8bf50b`). Đợt làm bù mốc 2–4 (`90b2fdf`), mốc 5 (`3353448`) và **phần làm bù mốc 5 (12/11/2026, bản 0.5.1)** đều **CHƯA chạy test**; mới qua typecheck, lint, build.
-- **Mốc 5 đã làm (đợt đầu):** bộ máy chạy `src/player/runtime.ts`; trình dạy `src/player/Player.tsx` (Xem trước, Dạy); lớp vẽ trạng thái / hiệu ứng / biểu tượng media; Panel Trigger, Biến, Trạng thái, Âm thanh, Hiệu ứng (`PanelInteract.tsx`, `interact.ts`); layer Audio / Video / Ảnh / Link.
-- **Phần làm bù mốc 5 (bản 0.5.1):**
-  - **Cảnh nền** của theme (`scene.list`, vẽ bằng mã theo màu theme: `gradient`, `dots`, `waves`, `hills`); Panel Slide mục Nền có ô "Cảnh nền" khi theme có cảnh. Mã ở `src/lecture/Scene.tsx`.
-  - **Nền động** (`motion.ambient`: `bubbles`, `snow`, `stars`, `float`): chỉ vẽ khi dạy, trên layer nền; tắt khi `prefers-reduced-motion`.
-  - **Âm bấm chung của theme** (`motion.pressSound`: `click`, `pop`, `tick`, `none`), tạo bằng máy (`Sound.press` ở `media.ts`).
-  - **`pauseBase`:** layer phụ đang thấy có cờ này thì layer nền dừng hiệu ứng (nền động, hiệu ứng vào) và dừng video; đóng layer thì chạy tiếp.
-  - **`box` của layer thường:** khi dạy cắt đối tượng theo khung; khi soạn vẽ viền nét đứt; dời khung ở Panel thì đối tượng đặt thẳng trên layer dời theo.
-  - Theme "Biển đêm" lên bản 2: thêm 3 cảnh nền, nền động bong bóng, âm bấm `pop`. Theme mặc định (`docs/theme-mac-dinh.json`) không sửa.
-  - **Số phiên bản:** `package.json` → `__APP_VERSION__` (`vite.config.ts`) → `src/ui/Version.tsx`.
-  - Không đổi cấu trúc dữ liệu: `formatVersion` vẫn là 2.
-- **Kiểm đã VIẾT, chưa chạy:** đơn vị `src/player/runtime.test.ts`, `src/lecture/scene.test.ts`; trình duyệt `e2e/m5-player.spec.ts`, `e2e/m5-bu.spec.ts`; cộng kiểm của đợt làm bù mốc 2–4.
-- **Việc dở dang / bước kế tiếp:** (1) lệnh "chạy test" → `npm test` và `npm run test:e2e` (mốc 5 + phần làm bù + hồi quy 0–4), sửa kiểm đỏ; mã mốc 5 chưa từng chạy trên trình duyệt nên nhiều khả năng có lỗi; (2) duyệt mốc 0–5 và mục "Tự quyết".
-- **Mốc 5 còn để mốc sau:** hành động "mở Task", sự kiện vào / rời Task (mốc 7); sự kiện đúng / sai / hoàn thành của quiz, card (mốc 6); giọng máy đọc ở Panel (mốc 8). Timeline của layer nền chưa có (KHUNG) nên `pauseBase` chỉ dừng hiệu ứng và video. Dời `box` bằng chuột trên màn thao tác chưa làm (chỉ có ô số ở Panel).
-- **Vẫn chưa làm của mốc trước / sau:** thư viện mẫu cá nhân, xuất / nhập mẫu, mẫu cho card và Task (mốc 6, 8); ô lệnh nhanh Ctrl K (mốc 8).
+- **Mốc:** 0–5 **đã chạy test, xanh** (12/11/2026): đơn vị 108/108, trình duyệt 123/123 (gồm hồi quy 0–4, đợt làm bù mốc 2–4 và phần làm bù mốc 5). Mốc 5 đang **chờ người dùng duyệt**.
+- **Lần chạy test đầu có 5 ca đỏ, đã sửa:** (1) ô "Cảnh nền" chỉ hiện khi theme có cảnh làm UI đổi theo theme (vi phạm §1.2, kiểm m4 bắt được) → luôn hiện ô, theme không có cảnh thì chỉ có "Không"; (2, 3) tệp kiểm dùng sai tên nút "Thêm slide" (đúng: "Thêm slide vào scene", phải rê chuột vào hàng scene) ; (4) tệp kiểm bấm "Hủy" nhưng nút là "Thôi"; (5) tệp kiểm tải lại trang khi chưa lưu xong (tự lưu trễ 0,3 s), thêm chờ "Đã lưu". Chỉ đổi 1 chỗ mã app (mục 1), còn lại là tệp kiểm.
+- **Mốc 5 đã làm:** bộ máy chạy `src/player/runtime.ts`; trình dạy `Player.tsx` (Xem trước, Dạy); trạng thái / hiệu ứng / biểu tượng media; Panel Trigger, Biến, Trạng thái, Âm thanh, Hiệu ứng; layer Audio / Video / Ảnh / Link; cảnh nền, nền động, âm bấm chung của theme, `pauseBase`, `box` của layer thường; số phiên bản trong app.
+- **Đặc tả:** `SPEC.md` đã được sửa theo các mục "Đề nghị sửa đặc tả" của mốc 0–5 theo ủy quyền của người dùng (12/11/2026); xem lịch sử.
+- **Việc dở dang / bước kế tiếp:** chờ duyệt mốc 0–5, rồi người dùng chỉ định mốc 6 (Content Card và Quiz Card). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột trên màn thao tác (hiện chỉ có ô số ở Panel).
+- **Để mốc sau:** hành động "mở Task", sự kiện vào / rời Task (mốc 7); sự kiện đúng / sai / hoàn thành của quiz, card (mốc 6); giọng máy đọc ở Panel, thư viện mẫu cá nhân, xuất / nhập mẫu và Task, ô lệnh nhanh Ctrl K (mốc 8). Timeline là KHUNG nên `pauseBase` chỉ dừng hiệu ứng và video.
 - **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0–5; các mục "Tự quyết" (đặc biệt: `text.*.pct`, `ui.accentStrong`, `formatVersion` 2, các mục "(Mốc 5)" và "(Mốc 5 bù)"); cách đánh số phiên bản `0.<mốc>.<n>`.
+- **Chờ người dùng duyệt:** mốc 0–5. Các mục "Tự quyết" đã được người dùng ủy quyền tự chốt (xem "Chốt 12/11/2026" bên dưới); nếu muốn đổi mục nào thì nói.
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -83,8 +74,10 @@
 - **(Mốc 5 bù) `pauseBase`:** chưa có timeline nên hiểu là dừng hiệu ứng đang chạy và video của layer nền; đối tượng nền vẫn bấm được nếu layer phụ không chặn bấm.
 - **(Mốc 5 bù) `box` của layer thường:** tọa độ đối tượng vẫn tính theo khung slide (không đổi sang tọa độ trong khung, để mọi thao tác soạn giữ nguyên); khung chỉ cắt khi dạy, và dời khung thì đối tượng dời theo. Thay cho mục "(Mốc 5) `box` của layer" ở trên.
 - **(Quy trình) Số phiên bản** `0.<mốc>.<n>`; hiện bằng chữ nhỏ cạnh trạng thái lưu ở thanh trên và cạnh tên app ở màn danh sách.
+- **Chốt 12/11/2026 (người dùng ủy quyền "tự quyết", `SPEC.md` đã sửa theo):** giữ `ui.accentStrong`; `text.*.pct` = px ở khung 1080; giữ `formatVersion` 2; âm bấm chung mặc định `click` (theme mặc định có tiếng bấm ở Nút, đổi bằng `motion.pressSound`); cảnh nền lưu ở `layer.media.scene` (không nâng `formatVersion`); `box` của layer thường chỉ cắt khi dạy, tọa độ vẫn theo khung slide; số phiên bản `0.<mốc>.<n>`; các mục nhỏ "(Mốc 5)" (phím có trigger ưu tiên hơn chuyển slide, `onRevisit = keep` vẫn chạy "vào slide", layer Link luôn có nút mở tab mới, nền động chỉ hiện khi dạy) giữ nguyên.
 
 ## Đề nghị sửa đặc tả
+- **Đã áp dụng vào `SPEC.md` (12/11/2026, theo ủy quyền):** tất cả các mục dưới đây trừ những mục ghi "chờ" (không còn mục nào chờ). Các mục giữ lại để tra cứu nguồn gốc.
 - §9.2.2 và §9.3: thêm token `ui.accentStrong` cho chữ / nút chính, vì `#0D9488` không đạt tương phản AA 4,5 : 1 với chữ (chỉ ~3,8 : 1). Đang áp dụng tạm trong mã, chờ duyệt.
 - §2.9 / schema `sizing`: thêm khóa cho "cố định theo % của Block cha" và "trọng số lấp đầy" (ví dụ `wPct`, `hPct`, `grow`); hiện schema chỉ có `w, h, min, max` nên hai tính năng này chưa làm được.
 - §7.2 / theme: ghi rõ `text.*.pct` là phần trăm của gì (đang hiểu là px ở khung 1080).
@@ -115,3 +108,5 @@
 - 12/11/2026: đóng phiên: commit mốc 5, đẩy nhánh phiên, gộp `main` (chưa chạy test).
 - 12/11/2026: đổi quy trình trong `CLAUDE.md`: sau mỗi lần code tăng `version` (`0.<mốc>.<n>`) và hiển thị trong app; chưa code. Phiên bản hiện tại trong `package.json` vẫn là 0.0.0, lần code kế tiếp đặt 0.5.1 (nếu còn ở mốc 5).
 - 12/11/2026: **bản 0.5.1**: code phần làm bù mốc 5 (cảnh nền, nền động, âm bấm chung của theme, `pauseBase`, `box` của layer thường) và hiện số phiên bản trong app; viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
+- 12/11/2026: chạy test mốc 0–5 theo lệnh. Lần đầu: đơn vị 108/108, trình duyệt 118/123 (5 đỏ). Sửa 1 chỗ mã app (ô Cảnh nền luôn hiện để UI không đổi theo theme) và 4 chỗ tệp kiểm; chạy lại: đơn vị 108/108, trình duyệt 123/123. Số phiên bản giữ 0.5.1 (lệnh chạy test không đổi số).
+- 12/11/2026: sửa `SPEC.md` theo các mục "Đề nghị sửa đặc tả" (formatVersion 2, sizing, groupName / trashLayer, định dạng chữ, `img.*`, trigger phím / biến, `fx.emphasis`, `config.badgePos`, `text.*.pct`, `scene.list`, `motion.*`, `accentStrong`, `box`, `pauseBase`) theo ủy quyền của người dùng.

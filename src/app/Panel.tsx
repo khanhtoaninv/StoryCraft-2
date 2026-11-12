@@ -1271,28 +1271,26 @@ function SlidePanel({ layer }: { layer: Layer }) {
           />
         </Row>
         <LayerBgImage layer={layer} />
-        {scenes.length > 0 && (
-          <Row label="Cảnh nền">
-            <select
-              className="ui-input"
-              aria-label="Cảnh nền"
-              data-testid="scene-select"
-              value={sceneOf(layer, theme)?.id ?? ''}
-              onChange={(e) =>
-                setLayerProps(layer.id, (l) => {
-                  l.media = e.target.value ? { scene: e.target.value } : null;
-                })
-              }
-            >
-              <option value="">Không</option>
-              {scenes.map((sc) => (
-                <option key={sc.id} value={sc.id}>
-                  {sc.name}
-                </option>
-              ))}
-            </select>
-          </Row>
-        )}
+        <Row label="Cảnh nền">
+          <select
+            className="ui-input"
+            aria-label="Cảnh nền"
+            data-testid="scene-select"
+            value={sceneOf(layer, theme)?.id ?? ''}
+            onChange={(e) =>
+              setLayerProps(layer.id, (l) => {
+                l.media = e.target.value ? { scene: e.target.value } : null;
+              })
+            }
+          >
+            <option value="">Không</option>
+            {scenes.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+        </Row>
       </Section>
     </>
   );

@@ -74,10 +74,12 @@ test('cảnh nền: theme có cảnh thì Panel Slide cho chọn, vẽ trên lay
   await expect(canvas(page).locator('.lt-scene')).toHaveCount(0);
 });
 
-test('cảnh nền: theme không có cảnh thì Panel không hiện ô chọn', async ({ page }) => {
+test('cảnh nền: theme không có cảnh thì ô chọn chỉ có "Không" (UI không đổi theo theme)', async ({
+  page,
+}) => {
   await createCourse(page);
-  await expect(page.getByTestId('panel')).toBeVisible();
-  await expect(page.getByTestId('scene-select')).toHaveCount(0);
+  const options = page.getByTestId('scene-select').locator('option');
+  await expect(options).toHaveText(['Không']);
 });
 
 test('nền động: chỉ hiện khi dạy, theo theme; theme mặc định không có', async ({ page }) => {

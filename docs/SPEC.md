@@ -87,17 +87,17 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
 ### 2.1 Course
 ```jsonc
 {
-  "formatVersion": 1,                     // bản định dạng tệp; tăng khi đổi cấu trúc
+  "formatVersion": 2,                     // bản định dạng tệp; tăng khi đổi cấu trúc
   "id": "c_…", "title": "Unit 3 – Animals",
   "frame": { "ratio": "16:9", "w": 1920, "h": 1080 },   // 16:9 | 9:16 | 4:3 | 3:4; cạnh ngắn = 1080
   "theme": { /* bản sao theme đang dùng, mục 7 */ },
   "library": { "a_…": { "name": "cat.png", "type": "image|audio|video", "src": "<data hoặc URL>" } },
   "scenes": [ /* Scene */ ],
-  "templates": [ /* "Mẫu của tôi": card / Task người dùng lưu lại, mục 11.4 */ ],
+  "templates": [ /* "Mẫu của tôi", mục 11.4: { id, name, kind, objects } (kind = block | card | task) */ ],
   "status": "draft|done", "rev": 1, "doneAt": null, "from": null   // Kho bài, mục 11.3
 }
 ```
-- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt (`crop: { x, y, zoom }`) lưu ở đối tượng, không sửa tệp gốc.
+- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt lưu ở từng hình của đối tượng (`img.items[i].crop = { x, y, zoom }`: x, y là điểm neo 0–100 %, zoom 1–2,5), không sửa tệp gốc. Tệp âm / video tải lên cũng lưu ở `library` (kiểu `audio` / `video`). Nâng `formatVersion` 1 → 2: thêm khóa mới ở `sizing`, `groupName`, `trashLayer` và cấu trúc `templates` (dữ liệu bản 1 vẫn hợp lệ; hàm chuyển chỉ nâng số bản).
 - Đổi tỉ lệ khung của course PHẢI co giãn mọi tọa độ theo tỉ lệ (có xác nhận).
 
 ### 2.2 Scene, Slide
@@ -119,16 +119,16 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
 ```jsonc
 { "id": "ly_…", "name": "Hint", "base": false,
   "kind": "normal|audio|video|gallery|link|lesson",
-  "owner": null,                  // id đối tượng sở hữu (layer tạo từ đối tượng), mục 2.3.2
+  "owner": null,                  // id đối tượng sở hữu (layer tạo từ đối tượng), mục 2.3.3
   "props": { "hideOthers": true, "blockBelow": true, "closeButton": true, "pauseBase": false },
   "bg": { "color": "token:color.overlay | #000000", "opacity": 0.8, "image": null },
-  "box": { "x": 0, "y": 0, "w": 1920, "h": 1080 },   // khung nội dung của layer (null = cả khung)
+  "box": { "x": 0, "y": 0, "w": 1920, "h": 1080 },   // khung nội dung của layer (null = cả khung); mục 2.3.2
   "media": { /* theo kind, mục 2.3.1 */ },
   "objects": [ /* Đối tượng */ ],
   "lesson": { /* chỉ khi kind = "lesson", mục 6 */ } }
 ```
-- Layer nền: luôn hiện, không có `owner`, nền mặc định theo token `color.paper` của theme.
-- Layer phụ: ẩn lúc vào slide; hiện / ẩn bằng trigger. `hideOthers` ẩn các layer phụ khác khi mở; `blockBelow` chặn bấm xuống layer dưới; `closeButton` có nút ✕; `pauseBase` tạm dừng timeline của layer nền (KHUNG).
+- Layer nền: luôn hiện, không có `owner`, nền mặc định theo token `color.paper` của theme. Có thể chọn một **cảnh nền** của theme (mục 7.2), lưu ở `media.scene` (id cảnh); theme không có cảnh đó thì không vẽ.
+- Layer phụ: ẩn lúc vào slide; hiện / ẩn bằng trigger. `hideOthers` ẩn các layer phụ khác khi mở; `blockBelow` chặn bấm xuống layer dưới; `closeButton` có nút ✕; `pauseBase` tạm dừng layer nền (KHUNG): khi chưa có timeline, dừng hiệu ứng đang chạy (nền động, hiệu ứng vào) và video của layer nền cho tới khi layer phụ đóng.
 - **Đóng quay về nơi mở:** nút ✕ của layer và của Quiz Card đóng lại thì trở về đúng nơi đã mở nó (slide, layer, Task, ghi chú đang mở trước đó, kể cả trạng thái màn đó). Mở lồng nhiều cấp thì đóng lùi từng cấp.
 
 #### 2.3.1 Loại layer
@@ -141,7 +141,11 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
 | `link` | Nhúng trang web | `{ url }`; trang không cho nhúng thì hiện nút mở tab mới |
 | `lesson` | Layer Bài học có Task | xem mục 6 |
 
-#### 2.3.2 Layer sở hữu
+#### 2.3.2 Khung nội dung (`box`)
+- Layer Audio / Video / Ảnh / Link: `box` là chỗ đặt nội dung media và nút ✕.
+- Layer thường: `box` là khung cắt. Tọa độ đối tượng vẫn tính theo khung slide (không đổi sang tọa độ trong khung); khi dạy, phần đối tượng nằm ngoài `box` bị cắt và không nhận bấm; khi soạn chỉ hiện viền nét đứt. Dời khung (đổi `x`, `y`) thì đối tượng đặt thẳng trên layer dời theo.
+
+#### 2.3.3 Layer sở hữu
 - **Tạo nhanh từ đối tượng:** chọn đối tượng → "Tạo layer" → hệ thống tự tạo trigger "bấm đối tượng thì hiện layer". Layer có `owner` = id đối tượng.
 - **Tạo thủ công** ở thanh Layer: không có `owner`.
 - Xóa đối tượng sở hữu: hộp xác nhận liệt kê layer sẽ mất (mục 8.8).
@@ -154,15 +158,22 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
   "hidden": false,          // ẩn lúc bắt đầu (hiện bằng trigger)
   "locked": false,          // khóa vị trí, kích thước
   "group": null,            // id nhóm; các đối tượng cùng group chọn / kéo chung
+  "groupName": null,        // tên nhóm, lưu ở mọi thành viên (nhóm không có đối tượng riêng)
+  "trashLayer": null,       // chỉ khi đối tượng nằm trong Trash: id layer cũ, gỡ khi khôi phục (mục 8.8)
   "style": { /* chỉ phần chỉnh riêng; phần còn lại lấy từ theme, mục 7.3 */ },
   "states": { "click": null, "selected": null, "disabled": null },   // chỉnh riêng theo trạng thái
-  "fx": { "press": "theme|sink|slide|clay|scale|none", "enter": "none|fade|up|down|left|right|zoom|pop|flip", "enterDelay": 0 },
+  "fx": { "press": "theme|sink|slide|clay|scale|none", "enter": "none|fade|up|down|left|right|zoom|pop|flip", "enterDelay": 0,
+          "emphasis": "theme|pulse|shake|bounce|flash|tada" },   // mặc định: press = theme với Nút, none với loại khác; enter = none; emphasis = theme
   "audio": null,            // âm phát khi bấm: "asset:…" hoặc { tts: "chữ đọc" }
   "task": null,             // id Task (chỉ trong Layer Bài học, mục 6.4)
   "parent": null,           // id Block chứa đối tượng (null = đặt thẳng trên layer), mục 2.9
   "order": 0,               // thứ tự trong Block cha
   "free": false,            // true = "Tự do trong Block": đặt bằng x, y trong Block cha, ra khỏi dòng dàn trang
-  "sizing": { "w": "fixed|fill|hug", "h": "fixed|fill|hug", "min": null, "max": null } }   // cỡ khi nằm trong Block
+  "sizing": { "w": "fixed|fill|hug", "h": "fixed|fill|hug",
+             "min": null, "max": null,          // rộng nhỏ nhất / lớn nhất
+             "minH": null, "maxH": null,        // cao nhỏ nhất / lớn nhất
+             "wPct": null, "hPct": null,        // cố định theo % của Block cha (thay cho w / h)
+             "grow": null } }                   // trọng số khi "lấp đầy" (mặc định 1)
 ```
 - Thứ tự vẽ = thứ tự trong mảng `objects` (sau vẽ đè trước); trong một Block, con vẽ trên nền Block, con "tự do" vẽ trên các con khác.
 - Đối tượng nằm trong Block (không `free`): `x, y` (và `w, h` khi cỡ là `fill` / `hug`) do Block tính, không lưu tay; Panel hiện giá trị tính được, chỉ đọc.
@@ -184,6 +195,8 @@ Cấu trúc: **Khi [sự kiện] trên [nguồn] thì [hành động] [đích] [
 | bấm, bấm đúp, nhấn giữ; trả lời đúng ở, trả lời sai ở, hoàn thành (quiz / card / Task); media kết thúc ở; biến thay đổi; vào slide, rời slide; nhấn phím; **vào Task, rời Task** | hiện layer, ẩn layer, bật / tắt layer; đổi trạng thái; hiện / ẩn đối tượng; chuyển tới slide; phát / dừng âm; mở link; chuyển hình / chữ kế tiếp, đổi hình / chữ (đối tượng nhiều nội dung); phóng to ảnh toàn màn hình; đặt biến, cộng biến, đảo biến; phát hiệu ứng nhấn mạnh; **mở Task**; phát sự kiện ra ngoài (`answer.correct`, `answer.wrong`, `activity.complete`, `celebrate`) |
 
 - Phép so điều kiện: `== != > >= < <=`.
+- Chỗ lưu: trigger "nhấn phím" lưu tên phím ở `source`, "biến thay đổi" lưu tên biến ở `source` (trống = phím / biến bất kỳ); phím có trigger thì được ưu tiên hơn chuyển slide. Chuyển slide theo hướng: `target = null`, `value = next | prev | first | last`. Phát âm: `target` là đối tượng Audio, hoặc `value` là `asset:…`. Đích trống ở hành động trên đối tượng = chính đối tượng nguồn; "ẩn layer" để trống = layer chứa đối tượng nguồn (hoặc layer mở sau cùng).
+- Sự kiện "xem hết các hình" dùng `complete` với nguồn là Hình, phát một lần khi vừa xem đủ.
 - Panel đối tượng có mục "Tương tác" liệt kê trigger có nguồn là đối tượng đó; trigger cấp slide (vào / rời slide, biến, phím) nằm ở Panel Slide.
 
 ### 2.7 Biến
@@ -238,8 +251,8 @@ Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đ�
 
 | Đối tượng | Phần riêng |
 |---|---|
-| **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng; căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
-| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh / Ảnh mẫu (vẽ theo màu theme), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình. Sự kiện riêng: "xem hết các hình". |
+| **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng; lưu trong chuỗi `text` bằng vài thẻ cố định `<b>`, `<i>`, `<u>`, `<span data-color data-size>`, chuỗi không thẻ là chữ thường, màu trùng màu theme lưu thành token, thẻ lạ không được hiểu); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng; căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
+| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh / Ảnh mẫu (vẽ theo màu theme), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình. Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `kind`, `src` / `color`, `shape`, `crop`, `text`, `audio`. Sự kiện riêng: "xem hết các hình". |
 | **Line** | Nét, độ dày, đầu tròn / vuông, góc. |
 | **Nền** | Tấm che phủ (mặc định đen 80 %) chặn bấm xuống dưới; kín khung thì không dời được. |
 | **Audio** | Nút phát âm (icon theo theme); tệp hoặc giọng máy. |
@@ -407,12 +420,12 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 | Nhóm | Ví dụ khóa |
 |---|---|
 | Màu theo vai trò | `color.ink`, `color.muted`, `color.paper` (nền slide), `color.card`, `color.line`, `color.primary`, `color.secondary`, `color.accent`, `color.reward`, `color.success`, `color.danger`, `color.overlay` |
-| Chữ | `font.heading`, `font.body`, `font.quiz`; `weight.heading`, `weight.body`, `weight.button`; thang cỡ `text.S/M/L/XL` |
+| Chữ | `font.heading`, `font.body`, `font.quiz`; `weight.heading`, `weight.body`, `weight.button`; thang cỡ `text.S/M/L/XL` (`pct` = cỡ chữ tính bằng px ở khung có cạnh ngắn 1080, co theo khung; mặc định S 33, M 50, L 87, XL 120) |
 | Khoảng cách | `space.xs … space.xl` (bậc 12 / 20 / 28 ở khung 1080 làm chuẩn) |
 | Hình khối | `radius.*`, `border.*`, `shadow.*` |
 | Thành phần | `button.*`, `image.*`, `card.*` (bo, viền, bóng, đệm, khoảng), `quiz.*` (bo, chữ phản hồi đúng / sai / hết lượt), `frame.*` (khung chung của đối tượng có khung), `lesson.*` (menu, khung nội dung của Layer Bài học) |
-| Chuyển động | kiểu bấm mặc định, hiệu ứng vào, hiệu ứng nền động |
-| Nền | cảnh nền tùy chọn cho layer nền |
+| Chuyển động | `motion.press` (kiểu bấm mặc định), `motion.enter` (hiệu ứng vào), `motion.emphasis` (nhấn mạnh), `motion.ambient` (nền động: `none | bubbles | snow | stars | float`, chỉ vẽ khi dạy, tắt khi giảm chuyển động) với màu `motion.ambientColor` (vai trò màu, mặc định `primary`), `motion.pressSound` (âm bấm chung: `none | click | pop | tick`, mặc định `click`) |
+| Nền | `scene.list`: cảnh nền tùy chọn cho layer nền; mỗi mục `{ id, name, kind, colors }`, `kind` là `gradient | dots | waves | hills`, `colors` là vai trò màu của theme (vẽ bằng mã, đổi theme thì đổi màu theo) |
 
 ### 7.3 Gắn đối tượng với theme
 - Mỗi thuộc tính giao diện của đối tượng có hai trạng thái: **theo theme** (lưu tên token hoặc không lưu gì) hoặc **chỉnh riêng** (lưu giá trị). Panel PHẢI cho thấy trạng thái này (ví dụ chấm nhỏ cạnh ô đã chỉnh riêng) và có "về theme" từng ô và cả đối tượng.
@@ -515,7 +528,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 ### 9.2 Quy tắc (đã đối chiếu với UI UX Pro Max v2.15.0, 13/11/2026)
 Kết quả tra skill cho "công cụ soạn chuyên nghiệp, mật độ dày, ít chuyển động": kiểu **Minimalism & Swiss Style** (hợp "công cụ chuyên nghiệp, dashboard, SaaS"), tham khảo thêm **Adobe Spectrum** (công cụ sáng tạo: token ngữ nghĩa, điều khiển dày nhưng dễ đọc, tiêu điểm rõ). Chỗ skill khác với quy tắc dự án được ghi rõ; quy tắc dự án thắng.
 1. **Kiểu:** phẳng, nền xám trung tính, ít trang trí, không gradient, không bóng đổ nặng (chỉ bóng nhẹ cho menu / hộp nổi), bo nhỏ 4–8 px, viền mảnh 1 px.
-2. **Màu:** token ngữ nghĩa, không mã màu cứng trong thành phần (skill). **Một** màu nhấn: teal `#0D9488` (skill đề xuất); màu cam `#EA580C` của skill chỉ dùng cho cảnh báo, không làm màu nhấn thứ hai. Nền và viền dùng xám trung tính (skill đề xuất nền và viền ngả teal: **không theo**, vì UI công cụ phải trung tính để không lẫn với màu bài giảng).
+2. **Màu:** token ngữ nghĩa, không mã màu cứng trong thành phần (skill). **Một** màu nhấn: teal `#0D9488` (skill đề xuất), chỉ dùng cho viền, vòng chọn và thành phần không phải chữ vì chỉ đạt khoảng 3,8 : 1 với chữ; chữ và nút chính dùng `ui.accentStrong` (`#0F766E` sáng, `#2DD4BF` tối) kèm `ui.accentText` để đạt AA 4,5 : 1; màu cam `#EA580C` của skill chỉ dùng cho cảnh báo, không làm màu nhấn thứ hai. Nền và viền dùng xám trung tính (skill đề xuất nền và viền ngả teal: **không theo**, vì UI công cụ phải trung tính để không lẫn với màu bài giảng).
 3. **Chữ:** họ **Plus Jakarta Sans** cho cả tiêu đề và thân (skill đề xuất; có bộ chữ tiếng Việt). Chữ nhỏ nhất **12 px** (skill coi dưới 12 px là lỗi): chữ Panel 12–13 px, tiêu đề mục 12 px chữ hoa, chữ nội dung hộp thoại 14–16 px; dòng 1,4–1,5.
 4. **Mật độ:** dày (density 8/10 của skill: thang khoảng 8–32 px), bậc 4 px; hàng 28–32 px.
 5. **Icon:** SVG nét (bộ kiểu Lucide / Heroicons), cỡ 16 / 20, nét 1,5 px; **không dùng emoji làm icon** trong UI app (skill). Nút chỉ có icon PHẢI có nhãn ẩn (aria-label) và chú thích khi di chuột.
@@ -529,7 +542,7 @@ Kết quả tra skill cho "công cụ soạn chuyên nghiệp, mật độ dày,
 Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 --variance 2 --motion 2`) và các tra cứu `--domain ux`, `--stack react` để tham khảo; lưu kết quả đã duyệt vào `design-system/storycraft/MASTER.md` của dự án.
 
 ### 9.3 Bộ token UI (tối thiểu)
-`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.border`, `ui.text`, `ui.textMuted`, `ui.accent`, `ui.accentText`, `ui.danger`, `ui.warning`, `ui.focus`, `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.kind.<loại>` (màu loại đối tượng). Mỗi token có giá trị sáng và tối.
+`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.border`, `ui.text`, `ui.textMuted`, `ui.accent`, `ui.accentStrong`, `ui.accentText`, `ui.danger`, `ui.warning`, `ui.focus`, `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.kind.<loại>` (màu loại đối tượng). Mỗi token có giá trị sáng và tối.
 
 ---
 
@@ -545,9 +558,9 @@ Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 
 - Trigger, biến, quiz, card, Task chạy theo mục 2, 4, 5, 6; phát sự kiện ngoài cho bộ công cụ.
 - Chuyển slide: phím → / ← / Space, nút; hiệu ứng chuyển slide; `onRevisit`.
 - Media: âm / video theo đối tượng và layer; một âm phát tại một thời điểm (âm mới dừng âm cũ).
-- **Báo trước media (bắt buộc):** ở đâu có audio hoặc video thì PHẢI có biểu tượng (loa / phát) hoặc chữ báo trước để giáo viên biết: đối tượng có âm khi bấm, Text có âm đọc, Hình có âm, card có nút nghe, layer Audio / Video. Biểu tượng media chỉ đặt **ở các đối tượng**; nút trên Menu Layer không có biểu tượng media (Task chỉ đánh số). Biểu tượng theo theme, không che nội dung; người soạn chỉnh vị trí được nhưng không tắt hẳn.
+- **Báo trước media (bắt buộc):** ở đâu có audio hoặc video thì PHẢI có biểu tượng (loa / phát) hoặc chữ báo trước để giáo viên biết: đối tượng có âm khi bấm, Text có âm đọc, Hình có âm, card có nút nghe, layer Audio / Video. Biểu tượng media chỉ đặt **ở các đối tượng**; nút trên Menu Layer không có biểu tượng media (Task chỉ đánh số). Biểu tượng theo theme, không che nội dung; người soạn chỉnh vị trí (4 góc, lưu ở `config.badgePos`) nhưng không tắt hẳn.
 - Ảnh: phóng to toàn màn hình (khung xem: kéo, cuộn phóng, nút lớn ≥ 55 px).
-- Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm.
+- Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm. **Âm bấm chung** (`motion.pressSound`) phát khi bấm đối tượng có kiểu bấm khác "không" và không có âm riêng; là tiếng ngắn nên không dừng âm đang phát (không tính vào quy tắc một âm tại một thời điểm).
 
 ### 10.3 Công cụ giáo viên (KHUNG)
 Slide có cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu). Dev PHẢI dựng thanh công cụ dạy với cơ chế đăng ký công cụ; chưa cần làm công cụ nào.

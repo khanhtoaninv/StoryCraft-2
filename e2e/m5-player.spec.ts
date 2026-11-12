@@ -185,7 +185,9 @@ for (const mode of ['reset', 'keep'] as const) {
         { event: 'click', source: 'o_add', action: 'showObj', target: 'o_hid' },
       ],
     });
-    await page.getByRole('button', { name: 'Thêm slide' }).first().click();
+    const scene1 = page.getByTestId('scene').first();
+    await scene1.locator('.sb-row--scene').hover();
+    await scene1.getByRole('button', { name: 'Thêm slide vào scene' }).click();
     await page.getByTestId('slide-row').first().click();
     await preview(page);
     await expect(pobj(page, 'o_hid')).toHaveCount(0);
@@ -306,7 +308,7 @@ test('Panel: thêm trigger khi bấm bằng giao diện, chạy được khi d�
   // Xóa: luôn hỏi; Hủy thì còn nguyên.
   await card.getByRole('button', { name: 'Xóa trigger' }).click();
   await expect(dialog(page)).toBeVisible();
-  await confirmIn(page, 'Hủy');
+  await confirmIn(page, 'Thôi');
   expect((await slide(page)).triggers).toHaveLength(1);
   await card.getByRole('button', { name: 'Xóa trigger' }).click();
   await confirmIn(page, 'Xóa');

@@ -17,6 +17,7 @@ import {
   objs,
   pickFromSplit,
   rectOf,
+  saved,
   selectInTree,
   slide,
   state,
@@ -206,6 +207,7 @@ test('viền chữ và bóng chữ ở chế độ Nâng cao; Cơ bản / Nâng 
   expect(await el.evaluate((n) => getComputedStyle(n).textShadow)).not.toBe('none');
   await expect(panel(page).getByLabel('Màu viền chữ', { exact: true })).toBeVisible();
 
+  await saved(page); // tự lưu trễ 0,3 s: chờ lưu xong rồi mới tải lại
   await page.reload();
   await expect(canvas(page)).toBeVisible();
   await selectInTree(page, 'T');
