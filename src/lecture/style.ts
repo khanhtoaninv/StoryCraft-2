@@ -1,7 +1,8 @@
 // Tính giá trị giao diện cuối của đối tượng: theme → chỉnh riêng của đối tượng (SPEC §7.3).
 // Giá trị suy ra (bo theo cạnh ngắn…) tính lúc vẽ, không lưu.
 import type { Course, Obj, ObjStyle, Theme } from '../core/types';
-import { colorOf, fontFamily, SMALL_TEXT_PX, unit } from './theme';
+import { plainText } from './rich';
+import { colorOf, contrast, fontFamily, MIN_CONTRAST, SMALL_TEXT_PX, unit } from './theme';
 
 export interface Resolved {
   fill: string | null;
@@ -21,6 +22,10 @@ export interface Resolved {
   opacity: number;
   strokeW: number;
   cap: 'round' | 'butt';
+  textStroke: number;
+  textStrokeColor: string;
+  /** Bóng chữ (giá trị CSS) hoặc 'none'. */
+  textShadow: string;
   /** Chữ nhỏ hơn ngưỡng chiếu. */
   small: boolean;
 }
@@ -32,7 +37,12 @@ export const TEXT_TYPES = new Set(['text', 'button']);
 export const hasText = (o: Obj) => TEXT_TYPES.has(o.type);
 
 /** Kiểu mặc định của một loại đối tượng theo theme (chưa tính chỉnh riêng). */
-export function themeDefaults(obj: Obj, theme: Theme, frame: Course['frame']): Required<ObjStyle> {
+export function themeDefaults(
+  obj: Obj,
+  theme: Theme,
+  frame: Course['frame'],
+  index = 0,
+): Required<ObjStyle> {
   const t = theme.tokens;
   const u = unit(frame);
   const border = t.border ?? { thin: 2, thick: 4, color: 'line' };
@@ -65,6 +75,9 @@ export function themeDefaults(obj: Obj, theme: Theme, frame: Course['frame']): R
     strokeW: border.thick * u,
     cap: 'round',
     alignSelf: 'start',
+    textStroke: 0,
+    textStrokeColor: 'token:color.card',
+    textShadow: 'none',
   };
   switch (obj.type) {
     case 'button':
@@ -77,7 +90,7 @@ export function themeDefaults(obj: Obj, theme: Theme, frame: Course['frame']): R
         shadow: button.shadow ?? 'none',
       };
     case 'image': {
-      const circle = obj.img?.items?.[0]?.shape === 'circle';
+      const circle = (obj.img?.items?.[index] ?? obj.img?.items?.[0])?.shape === 'circle';
       return {
         ...base,
         fill: 'token:color.secondary',
@@ -123,10 +136,13 @@ export function themeDefaults(obj: Obj, theme: Theme, frame: Course['frame']): R
   }
 }
 
-export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame']): Resolved {
+export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], index = 0): Resolved {
   const t = theme.tokens;
   const u = unit(frame);
-  const s = { ...themeDefaults(obj, theme, frame), ...(obj.style ?? {}) } as Required<ObjStyle>;
+  const s = {
+    ...themeDefaults(obj, theme, frame, index),
+    ...(obj.style ?? {}),
+  } as Required<ObjStyle>;
   const scale = t.text ?? {};
   const step = typeof s.size === 'string' ? (scale[s.size] ?? scale.M) : null;
   const fontSize = typeof s.size === 'number' ? s.size : (step?.pct ?? 50) * u;
@@ -139,9 +155,20 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame']): Re
         ? (weights.heading ?? 800)
         : (weights.body ?? 500);
   const shadows = t.shadow ?? {};
+  const fill = s.fill === 'none' ? null : colorOf(theme, s.fill, 'card');
+  let color = colorOf(theme, s.color, 'ink');
+  // Giá trị suy ra (SPEC §7.3): màu chữ theo theme tự đổi cho đủ tương phản trên nền của chính đối tượng.
+  const item = obj.img?.items?.[index] ?? obj.img?.items?.[0];
+  const solidBg = obj.type !== 'image' || (item?.kind ?? 'color') === 'color';
+  if (obj.style?.color === undefined && fill && solidBg && contrast(color, fill) < MIN_CONTRAST) {
+    const c = t.color;
+    color = [c.ink, c.card, c.paper].reduce((best, x) =>
+      contrast(x, fill) > contrast(best, fill) ? x : best,
+    );
+  }
   return {
-    fill: s.fill === 'none' ? null : colorOf(theme, s.fill, 'card'),
-    color: colorOf(theme, s.color, 'ink'),
+    fill,
+    color,
     fontFamily: fontFamily(heading ? t.font.heading : t.font.body),
     fontWeight: s.bold ? Math.max(baseWeight, 800) : baseWeight,
     fontSize,
@@ -157,11 +184,23 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame']): Re
     opacity: s.opacity,
     strokeW: s.strokeW,
     cap: s.cap,
+    textStroke: s.textStroke,
+    textStrokeColor: colorOf(theme, s.textStrokeColor, 'card'),
+    textShadow: shadows[s.textShadow] ?? 'none',
     small: hasText(obj) && fontSize < SMALL_TEXT_PX * u,
   };
 }
 
-/** Chữ hiển thị của đối tượng (đối tượng nhiều nội dung: nội dung đầu). */
-export function textOf(obj: Obj): string {
-  return Array.isArray(obj.text) ? (obj.text[0] ?? '') : (obj.text ?? '');
+/** Các nội dung của Text / Nút (đối tượng nhiều nội dung: tối đa 12, SPEC §3). */
+export function contentsOf(obj: Obj): string[] {
+  return Array.isArray(obj.text) ? (obj.text.length ? obj.text : ['']) : [obj.text ?? ''];
+}
+/** Nội dung thô (có thể có định dạng) đang hiện. */
+export function contentAt(obj: Obj, index = 0): string {
+  const list = contentsOf(obj);
+  return list[Math.min(Math.max(index, 0), list.length - 1)];
+}
+/** Chữ thuần của nội dung đang hiện. */
+export function textOf(obj: Obj, index = 0): string {
+  return plainText(contentAt(obj, index));
 }

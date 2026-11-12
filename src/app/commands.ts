@@ -22,7 +22,20 @@ import {
 } from '../core/courseOps';
 import { newId } from '../core/ids';
 import { draftLayer, draftSlide } from '../core/store';
-import type { BlockLayout, Course, Layer, Obj, ObjStyle, Ratio, Theme } from '../core/types';
+import { MAX_ITEMS } from '../core/types';
+import type {
+  Asset,
+  BlockLayout,
+  Course,
+  ImageItem,
+  ImageRatio,
+  Layer,
+  Obj,
+  ObjStyle,
+  Ratio,
+  Template,
+  Theme,
+} from '../core/types';
 import { confirmDialog, toast } from '../ui/overlay';
 import { store } from './ctx';
 import { geom, union, type Rect } from './geom';
@@ -127,6 +140,13 @@ export function enterObject(id: string) {
   }
   if ((obj.type === 'text' || obj.type === 'button') && !obj.locked) {
     store.select([target], { editing: target });
+    return;
+  }
+  // Bấm đúp Hình có ảnh: vào chế độ chỉnh khung ảnh (SPEC §8.4).
+  if (obj.type === 'image' && !obj.locked) {
+    const items = obj.img?.items ?? [];
+    const item = items[Math.min(s.shown[target] ?? 0, items.length - 1)];
+    if (item?.kind === 'image' && item.src) store.select([target], { cropping: target });
   }
 }
 
@@ -134,6 +154,7 @@ export function enterObject(id: string) {
 export function escapeLevel() {
   const { s, layer } = cur();
   if (s.editing) return store.ui({ editing: null });
+  if (s.cropping) return store.ui({ cropping: null });
   if (s.groupScope) {
     const ids = layer.objects.filter((o) => o.group === s.groupScope).map((o) => o.id);
     return store.select(ids, { groupScope: null });
@@ -373,22 +394,238 @@ export function setLayout(id: string, patch: Partial<BlockLayout>, merge?: strin
   );
 }
 
-export function setText(id: string, text: string) {
-  const { layer } = cur();
+/** Đặt nội dung đang hiện của Text / Nút (chuỗi chuẩn, có thể có định dạng trong dòng). */
+export function setText(id: string, content: string) {
+  const { s, layer } = cur();
   const o = findObj(layer, id);
   if (!o) return;
-  const old = Array.isArray(o.text) ? (o.text[0] ?? '') : (o.text ?? '');
-  const clean = text.replace(/\n$/, '');
-  if (clean === old) return;
+  const index = Array.isArray(o.text)
+    ? Math.min(s.shown[id] ?? 0, Math.max(0, o.text.length - 1))
+    : 0;
+  const old = Array.isArray(o.text) ? (o.text[index] ?? '') : (o.text ?? '');
+  if (content === old) return;
   editLayer(
     'Sửa chữ',
     (l) => {
       const d = findObj(l, id)!;
-      if (Array.isArray(d.text)) d.text[0] = clean;
-      else d.text = clean;
+      if (Array.isArray(d.text)) d.text[index] = content;
+      else d.text = content;
     },
-    `text:${id}`,
+    `text:${id}:${index}`,
   );
+}
+
+/** Chọn nội dung / hình đang hiện khi soạn (không đổi dữ liệu). */
+export function showItem(id: string, index: number) {
+  store.ui({ shown: { ...store.getState().shown, [id]: index }, cropping: null });
+}
+
+/** Thêm một nội dung cho Text / Nút (tối đa 12, SPEC §3). */
+export function addTextContent(id: string) {
+  const o = findObj(store.layer, id);
+  if (!o) return;
+  const list = Array.isArray(o.text) ? o.text : [o.text ?? ''];
+  if (list.length >= MAX_ITEMS) return toast(`Tối đa ${MAX_ITEMS} nội dung.`, 'warn');
+  if (setProps([id], { text: [...list, `Nội dung ${list.length + 1}`] })) showItem(id, list.length);
+}
+export async function removeTextContent(id: string, index: number) {
+  const o = findObj(store.layer, id);
+  if (!o || !Array.isArray(o.text) || o.text.length < 2) return;
+  const r = await confirmDialog({
+    title: `Xóa nội dung ${index + 1}?`,
+    body: 'Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const list = o.text.filter((_, i) => i !== index);
+  if (setProps([id], { text: list.length === 1 ? list[0] : list }))
+    showItem(id, Math.max(0, Math.min(index, list.length - 1)));
+}
+
+/** Sửa hình đang hiện (hoặc hình thứ `index`) của đối tượng Hình. */
+export function setImageItem(
+  id: string,
+  patch: Partial<ImageItem>,
+  index?: number,
+  merge?: string,
+) {
+  const at = index ?? store.getState().shown[id] ?? 0;
+  return editLayer(
+    'Sửa hình',
+    (l) => {
+      const o = findObj(l, id);
+      if (!o) return;
+      const items = o.img?.items?.length ? o.img.items : [{ kind: 'color' as const }];
+      const k = Math.min(at, items.length - 1);
+      const next = { ...items[k], ...patch };
+      for (const [key, v] of Object.entries(patch)) if (v === undefined) delete next[key];
+      o.img = { ...(o.img ?? {}), items: items.map((it, i) => (i === k ? next : it)) };
+    },
+    merge,
+  );
+}
+export function addImageItem(id: string) {
+  const o = findObj(store.layer, id);
+  if (!o) return;
+  const items = o.img?.items ?? [];
+  if (items.length >= MAX_ITEMS) return toast(`Tối đa ${MAX_ITEMS} hình.`, 'warn');
+  const shape = items[0]?.shape ?? 'rect';
+  if (setProps([id], { img: { ...(o.img ?? {}), items: [...items, { kind: 'sample', shape }] } }))
+    showItem(id, items.length);
+}
+export async function removeImageItem(id: string, index: number) {
+  const o = findObj(store.layer, id);
+  const items = o?.img?.items ?? [];
+  if (!o || items.length < 2) return;
+  const r = await confirmDialog({
+    title: `Xóa Hình ${index}?`,
+    body: 'Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const next = items.filter((_, i) => i !== index);
+  if (setProps([id], { img: { ...o.img, items: next } }))
+    showItem(id, Math.max(0, Math.min(index, next.length - 1)));
+}
+
+const RATIO: Record<Exclude<ImageRatio, 'free'>, number> = {
+  '1:1': 1,
+  '4:3': 4 / 3,
+  '3:4': 3 / 4,
+  '16:9': 16 / 9,
+};
+/** Tỉ lệ rộng / cao bị khóa của Hình (null = tự do). */
+export function lockedRatio(o: Obj): number | null {
+  const r = o.type === 'image' ? (o.img?.ratio as ImageRatio | undefined) : undefined;
+  return r && r !== 'free' ? RATIO[r] : null;
+}
+/** Đặt tỉ lệ của Hình: giữ chiều rộng, tính lại chiều cao. */
+export function setImageRatio(ids: string[], ratio: ImageRatio) {
+  const set = new Set(ids);
+  editLayer('Đổi tỉ lệ hình', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || o.type !== 'image') continue;
+      o.img = { ...(o.img ?? {}), ratio };
+      if (ratio !== 'free') o.h = Math.max(1, Math.round(o.w / RATIO[ratio]));
+    }
+  });
+}
+
+/** Đọc tệp thành tài nguyên trong thư viện của course rồi gọi `apply` với tham chiếu "asset:<id>". */
+export function importAsset(
+  file: File,
+  type: Asset['type'],
+  label: string,
+  apply: (d: Course, ref: string) => void,
+) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const assetId = newId('a');
+    store.edit(label, (d) => {
+      d.library[assetId] = { name: file.name, type, src: String(reader.result) };
+      apply(d, `asset:${assetId}`);
+    });
+  };
+  reader.onerror = () => toast(`Không đọc được tệp "${file.name}".`, 'error');
+  reader.readAsDataURL(file);
+}
+
+/** Đặt tên nhóm (lưu ở mọi thành viên của nhóm). */
+export function renameGroup(groupId: string, name: string) {
+  editLayer('Đổi tên nhóm', (l) => {
+    for (const o of l.objects) {
+      if (o.group !== groupId) continue;
+      if (name) o.groupName = name;
+      else delete o.groupName;
+    }
+  });
+}
+
+/** Co khung Text cho khít chữ theo một chiều (nhấp đúp tay nắm ở lề, SPEC §3). */
+export function fitTextBox(id: string, axis: 'w' | 'h', size: number) {
+  const o = findObj(store.layer, id);
+  if (!o || !(size > 0)) return;
+  const patch: Partial<Obj> = { [axis]: Math.ceil(size) };
+  if (o.parent && !o.free)
+    patch.sizing = { ...(o.sizing ?? {}), [axis]: 'fixed', [axis === 'w' ? 'wPct' : 'hPct']: null };
+  setProps([id], patch);
+}
+
+/** Ghi kết quả đổi cỡ / xoay nhiều đối tượng cùng lúc (một bước hoàn tác). */
+export function applyGeometry(
+  label: string,
+  next: Map<string, Partial<Pick<Obj, 'x' | 'y' | 'w' | 'h' | 'rot'>>>,
+) {
+  return editLayer(label, (l) => {
+    for (const o of l.objects) {
+      const g = next.get(o.id);
+      if (!g) continue;
+      for (const k of ['x', 'y', 'w', 'h', 'rot'] as const)
+        if (g[k] !== undefined) o[k] = Math.round(g[k]!);
+    }
+  });
+}
+
+// ---------- Mẫu của tôi (Block) ----------
+
+/** Lưu Block đang chọn (kèm con cháu) vào "Mẫu của tôi" của course (SPEC §2.9, §11.4). */
+export async function saveBlockTemplate(id: string) {
+  const layer = store.layer;
+  const block = findObj(layer, id);
+  if (!block || block.type !== 'block') return;
+  const r = await confirmDialog({
+    title: 'Lưu vào Mẫu của tôi',
+    input: { label: 'Tên mẫu', value: block.name },
+    confirmLabel: 'Lưu',
+  });
+  if (!r.ok || !r.value.trim()) return;
+  const ids = new Set([id, ...descendantIds(layer, id)]);
+  const objects = (structuredClone(layer.objects.filter((o) => ids.has(o.id))) as Obj[]).map(
+    (o) => {
+      const c = { ...o, task: null, group: null };
+      delete c.groupName;
+      if (c.id === id) {
+        c.parent = null;
+        delete c.order;
+        delete c.free;
+        delete c.sizing;
+      }
+      return c;
+    },
+  );
+  const tpl: Template = { id: newId('tp'), name: r.value.trim(), kind: 'block', objects };
+  if (
+    store.edit('Lưu mẫu', (d) => {
+      d.templates = [...(d.templates ?? []), tpl];
+    })
+  )
+    toast(`Đã lưu mẫu "${tpl.name}".`);
+}
+export function insertTemplate(templateId: string, at?: { x: number; y: number }) {
+  const { course } = cur();
+  const tpl = (course.templates ?? []).find((t) => t.id === templateId);
+  if (!tpl?.objects?.length) return;
+  const copies = cloneObjects(tpl.objects);
+  const root = copies.find((o) => !o.parent) ?? copies[0];
+  root.x = Math.round((at?.x ?? course.frame.w / 2) - root.w / 2);
+  root.y = Math.round((at?.y ?? course.frame.h / 2) - root.h / 2);
+  addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id]);
+}
+export async function deleteTemplate(templateId: string) {
+  const tpl = (store.course.templates ?? []).find((t) => t.id === templateId);
+  if (!tpl) return;
+  const r = await confirmDialog({
+    title: `Xóa mẫu "${tpl.name}"?`,
+    body: 'Các Block đã chèn từ mẫu không bị ảnh hưởng.',
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (r.ok)
+    store.edit('Xóa mẫu', (d) => {
+      d.templates = (d.templates ?? []).filter((t) => t.id !== templateId);
+    });
 }
 
 export function nudge(dx: number, dy: number) {
@@ -666,7 +903,13 @@ export function ungroupSelection() {
   const groups = new Set(s.sel.map((id) => findObj(layer, id)?.group).filter(Boolean));
   if (!groups.size) return;
   const ids = layer.objects.filter((o) => o.group && groups.has(o.group)).map((o) => o.id);
-  setProps(ids, { group: null });
+  editLayer('Bỏ nhóm', (l) => {
+    for (const o of l.objects) {
+      if (!ids.includes(o.id)) continue;
+      o.group = null;
+      delete o.groupName;
+    }
+  });
   store.select(ids, { groupScope: null });
 }
 
@@ -932,6 +1175,7 @@ export function wrapInBlock() {
       d.order = i;
       delete d.free;
       d.group = null;
+      delete d.groupName;
       d.rot = 0;
       d.w = Math.round(r.w);
       d.h = Math.round(r.h);

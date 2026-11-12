@@ -1,4 +1,5 @@
-// Màn thao tác (SPEC §8.4): chọn, kéo, đổi cỡ, xoay, bắt dính, khung chọn, thả vào Block.
+// Màn thao tác (SPEC §8.4): chọn, kéo, đổi cỡ, xoay, bắt dính, khung chọn, thả vào Block,
+// khung cắt ảnh, sửa chữ có định dạng tại chỗ.
 // Thao tác kéo chỉ đổi trạng thái tạm; nhả chuột mới ghi dữ liệu qua store.edit (một bước hoàn tác).
 /* eslint-disable react-hooks/refs -- ref khung chỉ được đọc trong hàm xử lý sự kiện con trỏ, không đọc lúc vẽ */
 import {
@@ -16,18 +17,23 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react';
 import { ancestorIds, childrenOf, descendantIds, findObj } from '../core/courseOps';
-import type { Layer, Obj } from '../core/types';
-import { gapOf, paddingOf } from '../lecture/ObjectView';
+import type { Layer, Obj, Theme } from '../core/types';
+import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { LayerView, rootObjects } from '../lecture/SlideView';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import {
+  applyGeometry,
   clickSelect,
   enterObject,
+  fitTextBox,
   insertBlockTemplate,
   insertImageFile,
   insertObject,
+  insertTemplate,
+  lockedRatio,
   moveToBlock,
+  setImageItem,
   setLayout,
   setProps,
   setText,
@@ -36,6 +42,8 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
+import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
+import { spacingSnap, type GapMark } from './snap';
 import './stage.css';
 
 const SNAP_PX = 6;
@@ -53,6 +61,7 @@ const HANDLES: Record<Handle, [number, number]> = {
   sw: [-1, 1],
   w: [-1, 0],
 };
+type Geo = Partial<Pick<Obj, 'x' | 'y' | 'w' | 'h' | 'rot'>>;
 
 interface Guide {
   axis: 'x' | 'y';
@@ -72,10 +81,12 @@ type Drag =
       dx: number;
       dy: number;
       guides: Guide[];
+      gaps: GapMark[];
       drop: DropInfo | null;
     }
   | { kind: 'resize'; id: string; box: Rect; guides: Guide[] }
   | { kind: 'rotate'; id: string; rot: number }
+  | { kind: 'multi'; box: Rect; angle: number; preview: Map<string, Geo> }
   | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number };
 
 const isFree = (o: Obj) => !o.parent || !!o.free;
@@ -110,7 +121,7 @@ function findDrop(
   x: number,
   y: number,
   dragged: Set<string>,
-  theme: Parameters<typeof gapOf>[0],
+  theme: Theme,
   u: number,
 ): DropInfo | null {
   const visible = new Set<string>();
@@ -186,6 +197,117 @@ function findDrop(
   return { blockId: block.id, index, line };
 }
 
+/** Thanh định dạng chữ trong dòng, hiện khi đang sửa chữ tại chỗ (SPEC §3: đậm, nghiêng, gạch chân, màu, cỡ). */
+function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
+  const run = (cmd: InlineCommand) => () => applyInline(cmd);
+  // Không để nút lấy tiêu điểm: giữ vùng chữ đang bôi và không làm kết thúc việc sửa chữ.
+  const keep = {
+    onPointerDown: (e: ReactPointerEvent) => e.preventDefault(),
+    onMouseDown: (e: React.MouseEvent) => e.preventDefault(),
+  };
+  const colors = ['ink', 'primary', 'secondary', 'accent', 'success', 'danger'].filter(
+    (k) => theme.tokens.color[k],
+  );
+  return (
+    <div
+      className="ov-textbar"
+      data-chrome
+      data-testid="text-bar"
+      role="toolbar"
+      aria-label="Định dạng chữ"
+      style={style}
+    >
+      <button
+        type="button"
+        className="ov-textbar__btn ov-textbar__b"
+        aria-label="Đậm"
+        title="Đậm (Ctrl B)"
+        {...keep}
+        onClick={run({ kind: 'bold' })}
+      >
+        B
+      </button>
+      <button
+        type="button"
+        className="ov-textbar__btn ov-textbar__i"
+        aria-label="Nghiêng"
+        title="Nghiêng (Ctrl I)"
+        {...keep}
+        onClick={run({ kind: 'italic' })}
+      >
+        I
+      </button>
+      <button
+        type="button"
+        className="ov-textbar__btn ov-textbar__u"
+        aria-label="Gạch chân"
+        title="Gạch chân (Ctrl U)"
+        {...keep}
+        onClick={run({ kind: 'underline' })}
+      >
+        U
+      </button>
+      <span className="ov-textbar__sep" />
+      <button
+        type="button"
+        className="ov-textbar__btn"
+        aria-label="Chữ nhỏ hơn"
+        title="Chữ nhỏ hơn"
+        {...keep}
+        onClick={run({ kind: 'size', value: 'small' })}
+      >
+        A−
+      </button>
+      <button
+        type="button"
+        className="ov-textbar__btn"
+        aria-label="Cỡ chữ thường"
+        title="Cỡ chữ thường"
+        {...keep}
+        onClick={run({ kind: 'size', value: 'normal' })}
+      >
+        A
+      </button>
+      <button
+        type="button"
+        className="ov-textbar__btn"
+        aria-label="Chữ lớn hơn"
+        title="Chữ lớn hơn"
+        {...keep}
+        onClick={run({ kind: 'size', value: 'large' })}
+      >
+        A+
+      </button>
+      <span className="ov-textbar__sep" />
+      <span className="ov-textbar__colors" data-lecture="swatches">
+        {colors.map((k) => (
+          <button
+            key={k}
+            type="button"
+            className="ov-textbar__sw"
+            aria-label={`Màu chữ ${k}`}
+            title={`Màu ${k}`}
+            style={{ background: theme.tokens.color[k] }}
+            {...keep}
+            onClick={run({ kind: 'color', value: theme.tokens.color[k] })}
+          />
+        ))}
+      </span>
+      <span className="ov-textbar__sep" />
+      <button
+        type="button"
+        className="ov-textbar__btn"
+        aria-label="Bỏ định dạng"
+        title="Bỏ định dạng phần đang bôi"
+        {...keep}
+        onClick={run({ kind: 'clear' })}
+      >
+        Bỏ
+      </button>
+    </div>
+  );
+}
+
 export function Stage() {
   const course = useEditor((s) => s.course)!;
   const slideId = useEditor((s) => s.slideId);
@@ -193,6 +315,8 @@ export function Stage() {
   const sel = useEditor((s) => s.sel);
   const scope = useEditor((s) => s.scope);
   const editing = useEditor((s) => s.editing);
+  const cropping = useEditor((s) => s.cropping);
+  const shown = useEditor((s) => s.shown);
   const hiddenLayers = useEditor((s) => s.hiddenLayers);
   const lockedLayers = useEditor((s) => s.lockedLayers);
   const slide = store.slide;
@@ -290,6 +414,9 @@ export function Stage() {
     const dragged = new Set(ids.flatMap((id) => [id, ...descendantIds(lay, id)]));
     const box0 = union(objs.map(rectOf))!;
     const lines = snapLines(lay, dragged, frame);
+    const others = rootObjects(lay)
+      .filter((o) => !dragged.has(o.id) && !o.hidden)
+      .map(rectOf);
     const sameParent = objs[0].parent ?? null;
     let moved = false;
     let last: Extract<Drag, { kind: 'move' }> | null = null;
@@ -301,6 +428,7 @@ export function Stage() {
         let dx = p.x - start.x;
         let dy = p.y - start.y;
         const guides: Guide[] = [];
+        const gaps: GapMark[] = [];
         const drop = findDrop(lay, p.x, p.y, dragged, course.theme, u);
         const stays = !ghost && drop?.blockId === sameParent;
         if (!ghost && (!drop || stays)) {
@@ -323,8 +451,22 @@ export function Stage() {
             dy += hy.d;
             guides.push({ axis: 'y', at: hy.line });
           }
+          // Không bắt được mép / tâm thì thử hít khoảng cách đều (chỉ với đối tượng đặt thẳng trên layer).
+          if (!sameParent) {
+            const at = (): Rect => ({ ...box0, x: box0.x + dx, y: box0.y + dy });
+            const gx = hx ? null : spacingSnap(at(), others, 'x', tol);
+            if (gx) {
+              dx += gx.d;
+              gaps.push(...gx.marks);
+            }
+            const gy = hy ? null : spacingSnap(at(), others, 'y', tol);
+            if (gy) {
+              dy += gy.d;
+              gaps.push(...gy.marks);
+            }
+          }
         }
-        last = { kind: 'move', ids, ghost, dx, dy, guides, drop: stays ? null : drop };
+        last = { kind: 'move', ids, ghost, dx, dy, guides, gaps, drop: stays ? null : drop };
         setDrag(last);
       },
       (ev) => {
@@ -344,20 +486,7 @@ export function Stage() {
         if (ghost || (parentRect && !contains(parentRect, p.x, p.y))) {
           return moveToBlock(ids, { blockId: null, index: 0, pos });
         }
-        const set = new Set(ids);
-        store.edit('Dời', (d) => {
-          for (const sc of d.scenes)
-            for (const sl of sc.slides)
-              for (const l of sl.layers) {
-                if (l.id !== lay.id) continue;
-                for (const o of l.objects) {
-                  if (set.has(o.id)) {
-                    o.x = Math.round(o.x + dx);
-                    o.y = Math.round(o.y + dy);
-                  }
-                }
-              }
-        });
+        applyGeometry('Dời', new Map(objs.map((o) => [o.id, { x: o.x + dx, y: o.y + dy }])));
       },
     );
   };
@@ -375,6 +504,7 @@ export function Stage() {
     const lines = snapLines(lay, new Set([id, ...descendantIds(lay, id)]), frame);
     const cos = Math.cos(rot);
     const sin = Math.sin(rot);
+    const ratio = lockedRatio(o); // Hình có tỉ lệ cố định: luôn giữ tỉ lệ khi đổi cỡ
     let last: Rect = r0;
     track(
       (ev) => {
@@ -385,16 +515,15 @@ export function Stage() {
         const ly = -gx * sin + gy * cos;
         let w = Math.max(8, r0.w + hx * lx);
         let h = Math.max(8, r0.h + hy * ly);
-        if (ev.shiftKey && r0.w > 0 && r0.h > 0) {
-          const k =
-            hx !== 0 && (hy === 0 || Math.abs(w / r0.w - 1) > Math.abs(h / r0.h - 1))
-              ? w / r0.w
-              : h / r0.h;
+        const keep = ev.shiftKey || ratio !== null;
+        if (keep && r0.w > 0 && r0.h > 0) {
+          const byW = hx !== 0 && (hy === 0 || Math.abs(w / r0.w - 1) > Math.abs(h / r0.h - 1));
+          const k = byW ? w / r0.w : h / r0.h;
           w = Math.max(8, r0.w * k);
-          h = Math.max(8, r0.h * k);
+          h = ratio !== null ? Math.max(8, w / ratio) : Math.max(8, r0.h * k);
         }
         const guides: Guide[] = [];
-        if (free && rot === 0 && !ev.shiftKey && !o.parent) {
+        if (free && rot === 0 && !keep && !o.parent) {
           const tol = SNAP_PX / scale;
           if (hx !== 0) {
             const edge = hx > 0 ? r0.x + w : r0.x + r0.w - w;
@@ -414,10 +543,10 @@ export function Stage() {
           }
         }
         // Giữ điểm neo đối diện đứng yên (tính trong hệ trục đã xoay).
-        const sx = (hx * (w - r0.w)) / 2;
-        const sy = (hy * (h - r0.h)) / 2;
-        const cx = r0.x + r0.w / 2 + sx * cos - sy * sin;
-        const cy = r0.y + r0.h / 2 + sx * sin + sy * cos;
+        const ox = (hx * (w - r0.w)) / 2;
+        const oy = (hy * (h - r0.h)) / 2;
+        const cx = r0.x + r0.w / 2 + ox * cos - oy * sin;
+        const cy = r0.y + r0.h / 2 + ox * sin + oy * cos;
         last = { x: cx - w / 2, y: cy - h / 2, w, h };
         setDrag({ kind: 'resize', id, box: last, guides });
       },
@@ -429,15 +558,17 @@ export function Stage() {
           patch.x = Math.round(o.x + (last.x - r0.x));
           patch.y = Math.round(o.y + (last.y - r0.y));
         } else {
+          // Kéo tay nắm trong Block: trục vừa kéo thành cỡ cố định tính bằng px.
+          const changedW = hx !== 0 || (ratio !== null && hy !== 0);
+          const changedH = hy !== 0 || (ratio !== null && hx !== 0);
           patch.sizing = {
             ...(o.sizing ?? {}),
-            w: hx !== 0 ? 'fixed' : (o.sizing?.w ?? 'fixed'),
-            h: hy !== 0 ? 'fixed' : (o.sizing?.h ?? 'fixed'),
+            ...(changedW ? { w: 'fixed' as const, wPct: null } : {}),
+            ...(changedH ? { h: 'fixed' as const, hPct: null } : {}),
           };
         }
-        if (o.type === 'text' && o.style?.fit && o.style.fit !== 'fixed') {
+        if (o.type === 'text' && o.style?.fit && o.style.fit !== 'fixed')
           patch.style = { ...o.style, fit: 'fixed' };
-        }
         setProps([id], patch);
       },
     );
@@ -467,13 +598,108 @@ export function Stage() {
     );
   };
 
+  /** Đổi cỡ nhiều đối tượng cùng lúc: co giãn vị trí và kích thước theo khung bao chung. */
+  const startMultiResize = (e: ReactPointerEvent, handle: Handle) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const lay = store.layer;
+    const objs = store
+      .getState()
+      .sel.map((id) => findObj(lay, id)!)
+      .filter(Boolean);
+    const box0 = union(objs.map(rectOf))!;
+    const [hx, hy] = HANDLES[handle];
+    const start = toLogical(e.clientX, e.clientY);
+    let preview: Map<string, Geo> | null = null;
+    track(
+      (ev) => {
+        const p = toLogical(ev.clientX, ev.clientY);
+        let w = Math.max(8, box0.w + hx * (p.x - start.x));
+        let h = Math.max(8, box0.h + hy * (p.y - start.y));
+        if (ev.shiftKey || hx === 0 || hy === 0) {
+          // Tay nắm ở cạnh, hoặc giữ Shift: giữ tỉ lệ của cả cụm.
+          const k =
+            hx !== 0 && (hy === 0 || Math.abs(w / box0.w - 1) > Math.abs(h / box0.h - 1))
+              ? w / box0.w
+              : h / box0.h;
+          w = Math.max(8, box0.w * k);
+          h = Math.max(8, box0.h * k);
+        }
+        const kx = w / box0.w;
+        const ky = h / box0.h;
+        const x = hx < 0 ? box0.x + box0.w - w : hx === 0 ? box0.x + (box0.w - w) / 2 : box0.x;
+        const y = hy < 0 ? box0.y + box0.h - h : hy === 0 ? box0.y + (box0.h - h) / 2 : box0.y;
+        preview = new Map(
+          objs.map((o) => [
+            o.id,
+            {
+              x: x + (o.x - box0.x) * kx,
+              y: y + (o.y - box0.y) * ky,
+              w: Math.max(1, o.w * kx),
+              h: Math.max(1, o.h * ky),
+            },
+          ]),
+        );
+        setDrag({ kind: 'multi', box: { x, y, w, h }, angle: 0, preview });
+      },
+      () => {
+        setDrag(null);
+        if (preview) applyGeometry('Đổi cỡ nhiều đối tượng', preview);
+      },
+    );
+  };
+
+  /** Xoay nhiều đối tượng quanh tâm khung bao chung. */
+  const startMultiRotate = (e: ReactPointerEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const lay = store.layer;
+    const objs = store
+      .getState()
+      .sel.map((id) => findObj(lay, id)!)
+      .filter(Boolean);
+    const box0 = union(objs.map(rectOf))!;
+    const cx = box0.x + box0.w / 2;
+    const cy = box0.y + box0.h / 2;
+    const angleAt = (ev: { clientX: number; clientY: number }) => {
+      const p = toLogical(ev.clientX, ev.clientY);
+      return (Math.atan2(p.y - cy, p.x - cx) * 180) / Math.PI;
+    };
+    const a0 = angleAt(e);
+    let preview: Map<string, Geo> | null = null;
+    track(
+      (ev) => {
+        let a = angleAt(ev) - a0;
+        if (ev.shiftKey) a = Math.round(a / 15) * 15;
+        a = Math.round(a);
+        const rad = (a * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        preview = new Map(
+          objs.map((o) => {
+            const ox = o.x + o.w / 2 - cx;
+            const oy = o.y + o.h / 2 - cy;
+            const rot = (((o.rot ?? 0) + a + 540) % 360) - 180;
+            return [
+              o.id,
+              { x: cx + ox * cos - oy * sin - o.w / 2, y: cy + ox * sin + oy * cos - o.h / 2, rot },
+            ];
+          }),
+        );
+        setDrag({ kind: 'multi', box: box0, angle: a, preview });
+      },
+      () => {
+        setDrag(null);
+        if (preview) applyGeometry('Xoay nhiều đối tượng', preview);
+      },
+    );
+  };
+
   /** Tay nắm khoảng cách / lề của Block: kéo để đổi giá trị (gộp thành một bước hoàn tác). */
   const startSpacing = (
     e: ReactPointerEvent,
-    id: string,
-    what: 'gap' | 'padding',
     axis: 'x' | 'y',
-    start: number,
+    apply: (delta: number, shift: boolean) => void,
   ) => {
     e.stopPropagation();
     e.preventDefault();
@@ -482,8 +708,7 @@ export function Stage() {
     track(
       (ev) => {
         const p = toLogical(ev.clientX, ev.clientY);
-        const v = Math.max(0, Math.round(start + (axis === 'x' ? p.x - p0.x : p.y - p0.y)));
-        setLayout(id, { [what]: v }, `${what}:${id}`);
+        apply(Math.round(axis === 'x' ? p.x - p0.x : p.y - p0.y), ev.shiftKey);
       },
       () => store.breakMerge(),
     );
@@ -527,6 +752,36 @@ export function Stage() {
     );
   };
 
+  /** Chế độ chỉnh khung ảnh: kéo để dời ảnh trong khung (SPEC §8.4). */
+  const startCropDrag = (e: ReactPointerEvent, id: string) => {
+    e.preventDefault();
+    const o = findObj(store.layer, id)!;
+    const index = store.getState().shown[id] ?? 0;
+    const c0 = imageItemAt(o, index).crop ?? { x: 50, y: 50, zoom: 1 };
+    const r = rectOf(o);
+    const p0 = toLogical(e.clientX, e.clientY);
+    store.breakMerge();
+    track(
+      (ev) => {
+        const p = toLogical(ev.clientX, ev.clientY);
+        const clamp = (v: number) => Math.round(Math.min(100, Math.max(0, v)));
+        setImageItem(
+          id,
+          {
+            crop: {
+              ...c0,
+              x: clamp(c0.x - ((p.x - p0.x) / r.w) * 100),
+              y: clamp(c0.y - ((p.y - p0.y) / r.h) * 100),
+            },
+          },
+          index,
+          `crop:${id}`,
+        );
+      },
+      () => store.breakMerge(),
+    );
+  };
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const el = e.target as HTMLElement;
@@ -535,6 +790,10 @@ export function Stage() {
     if (st.editing) {
       if (el.closest(`[data-oid="${st.editing}"]`)) return; // đang gõ trong chữ
       (document.activeElement as HTMLElement | null)?.blur();
+    }
+    if (st.cropping) {
+      if (el.closest(`[data-oid="${st.cropping}"]`)) return startCropDrag(e, st.cropping);
+      store.ui({ cropping: null });
     }
     const additive = e.shiftKey || e.ctrlKey || e.metaKey;
     const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
@@ -551,21 +810,37 @@ export function Stage() {
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
-    const hit = (e.target as HTMLElement).closest<HTMLElement>(
-      `[data-layer="${layerId}"] [data-oid]`,
-    );
-    if (hit && !locked && !store.getState().editing) enterObject(hit.dataset.oid!);
+    const el = e.target as HTMLElement;
+    if (el.closest('[data-chrome]')) return;
+    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    const st = store.getState();
+    if (hit && !locked && !st.editing && !st.cropping) enterObject(hit.dataset.oid!);
   };
 
   const onWheel = (e: React.WheelEvent) => {
+    const st = store.getState();
+    if (st.cropping) {
+      // Đang chỉnh khung ảnh: cuộn để phóng 100–250 %.
+      const o = findObj(store.layer, st.cropping);
+      if (!o) return;
+      const index = st.shown[o.id] ?? 0;
+      const c = imageItemAt(o, index).crop ?? { x: 50, y: 50, zoom: 1 };
+      const z = Math.min(
+        2.5,
+        Math.max(1, Math.round((c.zoom + (e.deltaY < 0 ? 0.1 : -0.1)) * 10) / 10),
+      );
+      if (z !== c.zoom) setImageItem(o.id, { crop: { ...c, zoom: z } }, index, `crop:${o.id}`);
+      return;
+    }
     if (!e.ctrlKey && !e.metaKey) return; // cuộn thường: để trình duyệt cuộn vùng chứa
     const next = Math.min(4, Math.max(0.1, scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
     setZoom(Math.round(next * 100) / 100);
   };
-  // Chặn phóng to cả trang khi Ctrl + cuộn trên màn thao tác.
+  // Chặn phóng to cả trang khi Ctrl + cuộn, và chặn cuộn vùng chứa khi đang chỉnh khung ảnh.
   useEffect(() => {
     const el = stageRef.current!;
-    const stop = (ev: WheelEvent) => (ev.ctrlKey || ev.metaKey) && ev.preventDefault();
+    const stop = (ev: WheelEvent) =>
+      (ev.ctrlKey || ev.metaKey || store.getState().cropping) && ev.preventDefault();
     el.addEventListener('wheel', stop, { passive: false });
     return () => el.removeEventListener('wheel', stop);
   }, []);
@@ -576,11 +851,48 @@ export function Stage() {
     const at = toLogical(e.clientX, e.clientY);
     const kind = e.dataTransfer.getData(INSERT_MIME);
     if (kind.startsWith('block:')) insertBlockTemplate(kind.slice(6) as BlockTemplate, at);
+    else if (kind.startsWith('template:')) insertTemplate(kind.slice(9), at);
     else if (kind) insertObject(kind as Parameters<typeof insertObject>[0], at);
     else {
       const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
       if (file) insertImageFile(file, at);
     }
+  };
+
+  /** Nhấp đúp tay nắm ở lề của Text / Nút: co khung cho khít chữ theo chiều đó (SPEC §3). */
+  const fitByHandle = (o: Obj, handle: Handle) => {
+    if (o.type !== 'text' && o.type !== 'button') return;
+    const box = frameRef.current?.querySelector<HTMLElement>(`[data-oid="${o.id}"]`);
+    const inner = box?.querySelector<HTMLElement>('[data-text-of]');
+    if (!box || !inner) return;
+    const range = document.createRange();
+    range.selectNodeContents(inner);
+    const tr = range.getBoundingClientRect();
+    const cs = getComputedStyle(box);
+    const px = (v: string) => parseFloat(v) || 0;
+    const [hx, hy] = HANDLES[handle];
+    store.breakMerge();
+    if (hx !== 0)
+      fitTextBox(
+        o.id,
+        'w',
+        tr.width / scale +
+          px(cs.paddingLeft) +
+          px(cs.paddingRight) +
+          px(cs.borderLeftWidth) +
+          px(cs.borderRightWidth) +
+          1,
+      );
+    if (hy !== 0)
+      fitTextBox(
+        o.id,
+        'h',
+        tr.height / scale +
+          px(cs.paddingTop) +
+          px(cs.paddingBottom) +
+          px(cs.borderTopWidth) +
+          px(cs.borderBottomWidth),
+      );
   };
 
   // ----- Trạng thái tạm đưa vào lớp vẽ -----
@@ -589,12 +901,13 @@ export function Stage() {
     return new Map(drag.ids.map((id) => [id, { dx: drag.dx, dy: drag.dy }]));
   }, [drag]);
   const preview = useMemo(() => {
-    if (drag?.kind === 'rotate') return new Map([[drag.id, { rot: drag.rot }]]);
+    if (drag?.kind === 'multi') return drag.preview;
+    if (drag?.kind === 'rotate') return new Map<string, Geo>([[drag.id, { rot: drag.rot }]]);
     if (drag?.kind === 'resize') {
       const o = findObj(layer, drag.id);
       const r0 = o ? rectOf(o) : null;
       if (!o || !r0) return undefined;
-      return new Map([
+      return new Map<string, Geo>([
         [
           drag.id,
           {
@@ -613,6 +926,15 @@ export function Stage() {
   const inv = 1 / scale;
   const selObjs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   const single = selObjs.length === 1 ? selObjs[0] : null;
+  // Nhiều đối tượng đặt thẳng trên layer, không cái nào khóa: đổi cỡ / xoay chung được.
+  const multi = selObjs.length > 1 && !locked && selObjs.every((o) => !o.parent && !o.locked);
+  const multiBox = multi
+    ? drag?.kind === 'multi'
+      ? drag.box
+      : drag
+        ? null
+        : union(selObjs.map(rectOf))
+    : null;
 
   const boxFor = (o: Obj): { r: Rect; rot: number } => {
     let r = rectOf(o);
@@ -621,6 +943,13 @@ export function Stage() {
       r = { ...r, x: r.x + drag.dx, y: r.y + drag.dy };
     if (drag?.kind === 'resize' && drag.id === o.id) r = drag.box;
     if (drag?.kind === 'rotate' && drag.id === o.id) rot = drag.rot;
+    if (drag?.kind === 'multi') {
+      const g = drag.preview.get(o.id);
+      if (g) {
+        r = { x: g.x ?? r.x, y: g.y ?? r.y, w: g.w ?? r.w, h: g.h ?? r.h };
+        rot = g.rot ?? rot;
+      }
+    }
     return { r, rot };
   };
   const boxStyle = (r: Rect, rot = 0): CSSProperties => ({
@@ -653,50 +982,84 @@ export function Stage() {
     const br = geom.get(single.id);
     const layout = single.layout!;
     if (!br) return null;
+    const id = single.id;
     const row = layout.mode === 'grid' || (layout.dir ?? 'row') === 'row';
-    const [pt, , , pl] = paddingOf(course.theme, layout, u);
+    const pad = paddingOf(course.theme, layout, u);
+    const [pt, pr, pb, pl] = pad;
     const gap = gapOf(course.theme, layout, u);
-    const kids = childrenOf(layer, single.id)
+    const kids = childrenOf(layer, id)
       .filter((k) => !k.free)
       .map(rectOf);
+    const t = 6 * inv;
+    const len = 28 * inv;
+    /** Kéo một cạnh đổi lề cạnh đó; giữ Shift đổi cả bốn cạnh. */
+    const padApply = (side: 0 | 1 | 2 | 3, dir: 1 | -1) => (delta: number, shift: boolean) => {
+      const v = Math.max(0, Math.round(pad[side] + delta * dir));
+      const next = pad.map((x, i) => (i === side ? v : Math.round(x)));
+      setLayout(id, { padding: shift || next.every((x) => x === v) ? v : next }, `padding:${id}`);
+    };
     const out: {
       key: string;
-      what: 'gap' | 'padding';
       axis: 'x' | 'y';
       value: number;
       r: Rect;
       label: string;
-    }[] = [];
-    const t = 6 * inv;
-    const len = 28 * inv;
-    out.push({
-      key: 'pad',
-      what: 'padding',
-      axis: 'x',
-      value: pl,
-      label: 'Lề trong',
-      r: { x: br.x + pl - t, y: br.y + br.h / 2 - len / 2, w: t, h: len },
-    });
-    void pt;
+      apply: (d: number, shift: boolean) => void;
+    }[] = [
+      {
+        key: 'pad',
+        axis: 'x',
+        value: pl,
+        label: 'Lề trái',
+        r: { x: br.x + pl - t, y: br.y + br.h / 2 - len / 2, w: t, h: len },
+        apply: padApply(3, 1),
+      },
+      {
+        key: 'pad-right',
+        axis: 'x',
+        value: pr,
+        label: 'Lề phải',
+        r: { x: br.x + br.w - pr, y: br.y + br.h / 2 - len / 2, w: t, h: len },
+        apply: padApply(1, -1),
+      },
+      {
+        key: 'pad-top',
+        axis: 'y',
+        value: pt,
+        label: 'Lề trên',
+        r: { x: br.x + br.w / 2 - len / 2, y: br.y + pt - t, w: len, h: t },
+        apply: padApply(0, 1),
+      },
+      {
+        key: 'pad-bottom',
+        axis: 'y',
+        value: pb,
+        label: 'Lề dưới',
+        r: { x: br.x + br.w / 2 - len / 2, y: br.y + br.h - pb, w: len, h: t },
+        apply: padApply(2, -1),
+      },
+    ];
     if (kids.length >= 2 && layout.mode !== 'grid') {
       const [a, b] = kids;
+      const apply = (delta: number) =>
+        setLayout(id, { gap: Math.max(0, Math.round(gap + delta)) }, `gap:${id}`);
       out.push(
         row
           ? {
               key: 'gap',
-              what: 'gap',
               axis: 'x',
               value: gap,
               label: 'Khoảng cách',
               r: { x: (a.x + a.w + b.x) / 2 - t / 2, y: a.y + a.h / 2 - len / 2, w: t, h: len },
+              apply,
             }
           : {
               key: 'gap',
-              what: 'gap',
               axis: 'y',
               value: gap,
               label: 'Khoảng cách',
               r: { x: a.x + a.w / 2 - len / 2, y: (a.y + a.h + b.y) / 2 - t / 2, w: len, h: t },
+              apply,
             },
       );
     }
@@ -708,6 +1071,10 @@ export function Stage() {
       ? union(drag.ids.map((id) => geom.get(id)).filter((r): r is Rect => !!r))
       : null;
   const hoverObj = hover && !drag ? findObj(layer, hover) : null;
+  const editObj = editing ? findObj(layer, editing) : null;
+  const editRect = editObj ? geom.get(editObj.id) : null;
+  const cropRect = cropping ? geom.get(cropping) : null;
+  const viewCtx = { course, editingId: editing, onTextCommit: commitText, offsets, preview, shown };
 
   return (
     <div className="stage-wrap">
@@ -743,17 +1110,10 @@ export function Stage() {
             style={{ width: frame.w, height: frame.h, transform: `scale(${scale})` }}
           >
             {!hiddenLayers[base.id] && (
-              <LayerView
-                layer={base}
-                dim={base.id !== layerId}
-                ctx={{ course, editingId: editing, onTextCommit: commitText, offsets, preview }}
-              />
+              <LayerView layer={base} dim={base.id !== layerId} ctx={viewCtx} />
             )}
             {layer.id !== base.id && !hiddenLayers[layer.id] && (
-              <LayerView
-                layer={layer}
-                ctx={{ course, editingId: editing, onTextCommit: commitText, offsets, preview }}
-              />
+              <LayerView layer={layer} ctx={viewCtx} />
             )}
           </div>
 
@@ -787,7 +1147,8 @@ export function Stage() {
             {!editing &&
               selObjs.map((o) => {
                 const { r, rot } = boxFor(o);
-                const canResize = single === o && !o.locked && !locked && !(drag?.kind === 'move');
+                const canResize =
+                  single === o && !o.locked && !locked && !cropping && !(drag?.kind === 'move');
                 return (
                   <div
                     key={o.id}
@@ -805,6 +1166,7 @@ export function Stage() {
                           data-handle={h}
                           data-testid={`handle-${h}`}
                           onPointerDown={(e) => startResize(e, o.id, h)}
+                          onDoubleClick={() => fitByHandle(o, h)}
                         />
                       ))}
                     {canResize && isFree(o) && (
@@ -819,15 +1181,47 @@ export function Stage() {
                   </div>
                 );
               })}
+            {multiBox && !editing && (
+              <div
+                className="ov-group"
+                data-testid="group-box"
+                style={boxStyle(multiBox, drag?.kind === 'multi' ? drag.angle : 0)}
+              >
+                {(Object.keys(HANDLES) as Handle[]).map((h) => (
+                  <div
+                    key={h}
+                    className={`ov-handle ov-handle--${h}`}
+                    data-chrome
+                    data-testid={`mhandle-${h}`}
+                    onPointerDown={(e) => startMultiResize(e, h)}
+                  />
+                ))}
+                <div
+                  className="ov-rotate"
+                  data-chrome
+                  data-testid="mhandle-rotate"
+                  title="Xoay cả cụm (Shift: bước 15°)"
+                  onPointerDown={startMultiRotate}
+                />
+              </div>
+            )}
+            {cropRect && (
+              <div className="ov-crop" data-testid="crop-box" style={boxStyle(cropRect)}>
+                <span className="ov-tag">Kéo để dời ảnh · cuộn để phóng · Esc để xong</span>
+              </div>
+            )}
+            {editObj && editRect && (editObj.type === 'text' || editObj.type === 'button') && (
+              <TextBar theme={course.theme} style={{ left: editRect.x, top: editRect.y }} />
+            )}
             {spacing?.map((h) => (
               <div
                 key={h.key}
                 className={`ov-space ov-space--${h.axis}`}
                 data-chrome
                 data-testid={`handle-${h.key}`}
-                title={`${h.label}: ${Math.round(h.value)} (kéo để đổi)`}
+                title={`${h.label}: ${Math.round(h.value)} (kéo để đổi${h.key === 'gap' ? '' : '; Shift: cả bốn cạnh'})`}
                 style={boxStyle(h.r)}
-                onPointerDown={(e) => startSpacing(e, single!.id, h.what, h.axis, h.value)}
+                onPointerDown={(e) => startSpacing(e, h.axis, h.apply)}
               />
             ))}
             {ghostBox && drag?.kind === 'move' && (
@@ -860,6 +1254,19 @@ export function Stage() {
                     g.axis === 'x'
                       ? { left: g.at, top: 0, height: frame.h }
                       : { top: g.at, left: 0, width: frame.w }
+                  }
+                />
+              ))}
+            {drag?.kind === 'move' &&
+              drag.gaps.map((m, i) => (
+                <div
+                  key={`gap${i}`}
+                  className={`ov-gap ov-gap--${m.axis}`}
+                  data-testid="gap-guide"
+                  style={
+                    m.axis === 'x'
+                      ? { left: m.from, width: m.to - m.from, top: m.at }
+                      : { top: m.from, height: m.to - m.from, left: m.at }
                   }
                 />
               ))}
@@ -900,7 +1307,8 @@ export function Stage() {
   );
 }
 
-function commitText(id: string, text: string) {
-  setText(id, text);
+/** Kết thúc sửa chữ tại chỗ: đọc nội dung (kèm định dạng trong dòng) từ vùng đang sửa rồi ghi vào dữ liệu. */
+function commitText(id: string, el: HTMLElement) {
+  setText(id, contentFromDom(el, store.course.theme));
   if (store.getState().editing === id) store.ui({ editing: null });
 }

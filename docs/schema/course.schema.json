@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 1 },
+    "formatVersion": { "const": 2 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -20,7 +20,7 @@
     "theme": { "$ref": "#/$defs/theme" },
     "library": { "type": "object", "additionalProperties": { "$ref": "#/$defs/asset" } },
     "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } },
-    "templates": { "type": "array", "items": { "type": "object" } },
+    "templates": { "type": "array", "items": { "type": "object", "required": ["id", "name", "kind"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "kind": { "enum": ["block", "contentCard", "quizCard", "task"] }, "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } } } } },
     "status": { "enum": ["draft", "done"] },
     "rev": { "type": "integer", "minimum": 1 },
     "doneAt": { "type": ["integer", "null"] },
@@ -116,7 +116,11 @@
       "type": "object", "additionalProperties": false,
       "properties": {
         "w": { "enum": ["fixed", "fill", "hug"] }, "h": { "enum": ["fixed", "fill", "hug"] },
-        "min": { "type": ["number", "null"] }, "max": { "type": ["number", "null"] }
+        "min": { "type": ["number", "null"], "description": "rộng nhỏ nhất" }, "max": { "type": ["number", "null"], "description": "rộng lớn nhất" },
+        "minH": { "type": ["number", "null"] }, "maxH": { "type": ["number", "null"] },
+        "wPct": { "type": ["number", "null"], "minimum": 1, "maximum": 100, "description": "cỡ cố định theo % rộng của Block cha (thay cho w)" },
+        "hPct": { "type": ["number", "null"], "minimum": 1, "maximum": 100, "description": "cỡ cố định theo % cao của Block cha (thay cho h)" },
+        "grow": { "type": ["number", "null"], "minimum": 0, "description": "trọng số khi lấp đầy (mặc định 1)" }
       }
     },
     "object": {
@@ -130,6 +134,8 @@
         "rot": { "type": "number" },
         "hidden": { "type": "boolean" }, "locked": { "type": "boolean" },
         "group": { "$ref": "#/$defs/idOrNull" },
+        "groupName": { "type": "string", "description": "tên nhóm, lưu ở mọi thành viên của nhóm" },
+        "trashLayer": { "type": "string", "description": "chỉ có khi nằm trong Trash: id layer cũ" },
         "style": { "type": "object" },
         "states": { "type": "object" },
         "fx": { "type": "object" },

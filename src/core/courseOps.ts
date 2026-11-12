@@ -51,7 +51,7 @@ export function newScene(name: string): Scene {
 
 export function newCourse(title: string, ratio: Ratio, theme: Theme): Course {
   return {
-    formatVersion: 1,
+    formatVersion: 2,
     id: newId('c'),
     title,
     frame: frameFor(ratio),

@@ -5,7 +5,8 @@ import { cloneObjects, deleteImpact, frameFor, newCourse, rescaleCourse } from '
 import { exportCourseJson, importCourseJson } from './io';
 import { MemoryStorage } from './storage';
 import { EditorStore, HISTORY_LIMIT } from './store';
-import type { Course, Obj } from './types';
+import { migrateCourse } from './migrate';
+import { FORMAT_VERSION, type Course, type Obj } from './types';
 import { parseCourseJson, validateCourse } from './validate';
 
 const course = () => structuredClone(sample) as unknown as Course;
@@ -43,7 +44,7 @@ describe('kiểm hợp lệ khi nạp (mốc 1)', () => {
     }
   });
   it('từ chối formatVersion lạ', () => {
-    const v = validateCourse({ ...course(), formatVersion: 2 });
+    const v = validateCourse({ ...course(), formatVersion: 99 });
     expect(v.ok).toBe(false);
     if (!v.ok) expect(v.errors[0]).toContain('formatVersion');
   });
@@ -62,6 +63,49 @@ describe('kiểm hợp lệ khi nạp (mốc 1)', () => {
     const v = validateCourse(c);
     expect(v.ok).toBe(false);
     if (!v.ok) expect(v.errors[0]).toContain('trùng');
+  });
+});
+
+describe('chuyển bản định dạng cũ lên bản hiện tại', () => {
+  it('course mẫu đang ở bản hiện tại', () => {
+    expect(course().formatVersion).toBe(FORMAT_VERSION);
+  });
+  it('course bản 1 được nhận và nâng lên bản 2, nội dung giữ nguyên', () => {
+    const v1 = { ...course(), formatVersion: 1 };
+    const v = validateCourse(v1);
+    expect(v.ok).toBe(true);
+    if (v.ok) expect(v.course).toEqual(course());
+    expect(v1.formatVersion).toBe(1); // không sửa dữ liệu đầu vào
+  });
+  it('mẫu bản 1 thiếu trường bắt buộc thì bỏ khi chuyển', () => {
+    const v1 = {
+      ...course(),
+      formatVersion: 1,
+      templates: [{ ten: 'cũ' }, { id: 'tp1', name: 'Mẫu', kind: 'block', objects: [] }],
+    };
+    const out = migrateCourse(v1) as Course;
+    expect(out.templates).toEqual([{ id: 'tp1', name: 'Mẫu', kind: 'block', objects: [] }]);
+    expect(validateCourse(v1).ok).toBe(true);
+  });
+  it('bản mới hơn bản app hiểu được thì từ chối', () => {
+    expect(validateCourse({ ...course(), formatVersion: FORMAT_VERSION + 1 }).ok).toBe(false);
+  });
+  it('khóa mới của bản 2 hợp lệ: cỡ theo %, trọng số, tên nhóm, mẫu', () => {
+    const c = course();
+    const objs = c.scenes[0].slides[0].layers[0].objects;
+    objs[0].sizing = { w: 'fixed', h: 'fill', wPct: 40, grow: 2, minH: 10, maxH: 500 };
+    objs[0].groupName = 'Cụm';
+    c.templates = [
+      {
+        id: 'tp1',
+        name: 'Mẫu',
+        kind: 'block',
+        objects: [obj('o_tpl', { type: 'block', layout: { mode: 'flex' } })],
+      },
+    ];
+    expect(validateCourse(c).ok).toBe(true);
+    objs[0].sizing = { wPct: 140 };
+    expect(validateCourse(c).ok).toBe(false);
   });
 });
 

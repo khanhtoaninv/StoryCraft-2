@@ -222,3 +222,83 @@
 .zoombar .ui-btn {
   padding: 0 var(--ui-space-2);
 }
+.ov-group,
+.ov-crop,
+.ov-gap,
+.ov-textbar {
+  position: absolute;
+  box-sizing: border-box;
+}
+.ov-group {
+  border: calc(1px * var(--inv)) dashed var(--ui-accent);
+}
+.ov-crop {
+  border: calc(2px * var(--inv)) solid var(--ui-warning);
+}
+.ov-crop .ov-tag {
+  background: var(--ui-text);
+  color: var(--ui-surface);
+  white-space: nowrap;
+}
+.ov-gap {
+  background: var(--ui-warning);
+}
+.ov-gap--x {
+  height: calc(2px * var(--inv));
+}
+.ov-gap--y {
+  width: calc(2px * var(--inv));
+}
+/* Thanh định dạng chữ: nằm ngay trên đối tượng đang sửa, giữ cỡ cố định trên màn hình dù khung phóng / thu. */
+.ov-textbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  transform: translateY(-100%) translateY(calc(-8px * var(--inv))) scale(var(--inv));
+  transform-origin: 0 100%;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow);
+  font-family: var(--ui-font);
+  white-space: nowrap;
+}
+.ov-textbar__btn {
+  min-width: 28px;
+  height: var(--ui-rowH);
+  padding: 0 var(--ui-space-1);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  font-size: var(--ui-size-sm);
+}
+.ov-textbar__btn:hover {
+  background: var(--ui-surfaceAlt);
+}
+.ov-textbar__b {
+  font-weight: 800;
+}
+.ov-textbar__i {
+  font-style: italic;
+}
+.ov-textbar__u {
+  text-decoration: underline;
+}
+.ov-textbar__sep {
+  width: 1px;
+  height: 16px;
+  background: var(--ui-border);
+}
+.ov-textbar__colors {
+  display: flex;
+  gap: 2px;
+  padding: 0 2px;
+}
+.ov-textbar__sw {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}

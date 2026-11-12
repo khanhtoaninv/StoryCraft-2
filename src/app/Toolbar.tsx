@@ -8,9 +8,11 @@ import {
   addLayer,
   alignSelection,
   BLOCK_TEMPLATES,
+  deleteTemplate,
   distributeSelection,
   insertBlockTemplate,
   insertObject,
+  insertTemplate,
   reorderSelection,
   type BlockTemplate,
 } from './commands';
@@ -79,6 +81,8 @@ const LATER6 = 'Làm ở mốc 6 (Content Card và Quiz Card)';
 export function Toolbar() {
   const count = useEditor((s) => s.sel.length);
   const locked = useEditor((s) => !!s.lockedLayers[s.layerId] || s.course?.status === 'done');
+  const templates = useEditor((s) => s.course?.templates) ?? [];
+  const mine = templates.filter((t) => t.kind === 'block');
   const ins = (k: InsertKind) => () => insertObject(k);
   return (
     <div className="toolbar" data-testid="toolbar" role="toolbar" aria-label="Thanh công cụ">
@@ -91,9 +95,26 @@ export function Toolbar() {
           onMain={() => insertBlockTemplate('col1')}
           items={[
             ...BLOCK_TEMPLATES.map((t) => ({ id: t.id, label: t.label })),
-            { id: 'mine', label: 'Mẫu của tôi', disabled: true, hint: 'Làm ở mốc 6' },
+            // Mẫu của tôi (SPEC §2.9): Block người dùng đã lưu từ Panel của Block.
+            ...(mine.length
+              ? mine.flatMap((t) => [
+                  { id: `tpl:${t.id}`, label: `Mẫu của tôi: ${t.name}` },
+                  { id: `del:${t.id}`, label: `Xóa mẫu: ${t.name}`, danger: true },
+                ])
+              : [
+                  {
+                    id: 'mine',
+                    label: 'Mẫu của tôi (chưa có)',
+                    disabled: true,
+                    hint: 'Chọn một Block rồi bấm "Lưu vào Mẫu của tôi" ở Panel',
+                  },
+                ]),
           ]}
-          onPick={(id) => insertBlockTemplate(id as BlockTemplate)}
+          onPick={(id) => {
+            if (id.startsWith('tpl:')) insertTemplate(id.slice(4));
+            else if (id.startsWith('del:')) void deleteTemplate(id.slice(4));
+            else insertBlockTemplate(id as BlockTemplate);
+          }}
         />
         <Split
           icon="image"

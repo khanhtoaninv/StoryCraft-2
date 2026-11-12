@@ -18,6 +18,10 @@ export interface EditorState {
   groupScope: string | null;
   /** Đối tượng đang sửa chữ tại chỗ. */
   editing: string | null;
+  /** Hình đang chỉnh khung cắt ảnh. */
+  cropping: string | null;
+  /** Nội dung đang hiện khi soạn của đối tượng nhiều nội dung / nhiều hình (id → chỉ số). */
+  shown: Record<string, number>;
   canUndo: boolean;
   canRedo: boolean;
   saveStatus: SaveStatus;
@@ -48,6 +52,8 @@ const EMPTY: EditorState = {
   scope: null,
   groupScope: null,
   editing: null,
+  cropping: null,
+  shown: {},
   canUndo: false,
   canRedo: false,
   saveStatus: 'idle',
@@ -192,6 +198,7 @@ export class EditorStore {
       groupScope:
         s.groupScope && layer.objects.some((o) => o.group === s.groupScope) ? s.groupScope : null,
       editing: s.editing && ids.has(s.editing) ? s.editing : null,
+      cropping: s.cropping && ids.has(s.cropping) ? s.cropping : null,
     };
   }
 
@@ -245,17 +252,18 @@ export class EditorStore {
       scope: null,
       groupScope: null,
       editing: null,
+      cropping: null,
     });
   }
   gotoLayer(layerId: string) {
     if (!findLayer(this.slide, layerId)) return;
-    this.set({ layerId, sel: [], scope: null, groupScope: null, editing: null });
+    this.set({ layerId, sel: [], scope: null, groupScope: null, editing: null, cropping: null });
   }
   select(
     ids: string[],
-    extra: Partial<Pick<EditorState, 'scope' | 'groupScope' | 'editing'>> = {},
+    extra: Partial<Pick<EditorState, 'scope' | 'groupScope' | 'editing' | 'cropping'>> = {},
   ) {
-    this.set({ sel: ids, editing: null, ...extra });
+    this.set({ sel: ids, editing: null, cropping: null, ...extra });
   }
 }
 

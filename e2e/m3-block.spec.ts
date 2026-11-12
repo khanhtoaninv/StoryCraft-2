@@ -7,12 +7,14 @@ import {
   course,
   courseMenu,
   createCourse,
+  dialog,
   dragObjectTo,
   dragScreen,
   objByName,
   objs,
   pickFromSplit,
   rectOf,
+  saved,
   selectInTree,
   state,
   toScreen,
@@ -343,12 +345,26 @@ test('tay nắm khoảng cách và lề kéo được; một lần kéo là mộ
   const p = (await page.getByTestId('handle-pad').boundingBox())!;
   const pf = { x: p.x + p.width / 2, y: p.y + p.height / 2 };
   await dragScreen(page, pf, { x: pf.x + k / 2, y: pf.y });
-  near((await objByName(page, 'Danh sách')).layout.padding, 50, 3);
+  // Kéo tay nắm lề trái: chỉ lề trái đổi, lưu thành [trên, phải, dưới, trái].
+  const pad = (await objByName(page, 'Danh sách')).layout.padding;
+  expect(pad.slice(0, 3)).toEqual([20, 20, 20]);
+  near(pad[3], 50, 3);
+  near((await rectOf(page, 'K1')).x, 300 + pad[3], 1);
 
   await page.keyboard.press('Control+z');
   expect((await objByName(page, 'Danh sách')).layout.padding).toBe(20);
   await page.keyboard.press('Control+z');
   expect((await objByName(page, 'Danh sách')).layout.gap).toBe(20);
+
+  // Giữ Shift khi kéo: đổi cả bốn cạnh, lưu thành một số.
+  const t = (await page.getByTestId('handle-pad-top').boundingBox())!;
+  const tf = { x: t.x + t.width / 2, y: t.y + t.height / 2 };
+  await page.keyboard.down('Shift');
+  await dragScreen(page, tf, { x: tf.x, y: tf.y + k / 2 });
+  await page.keyboard.up('Shift');
+  const all = (await objByName(page, 'Danh sách')).layout.padding;
+  expect(typeof all).toBe('number');
+  near(all, 50, 3);
 });
 
 test('Panel Block: hướng, xuống dòng, lưới, căn; Panel "Trong Block"', async ({ page }) => {
@@ -460,4 +476,125 @@ test('6 mẫu Block chèn được và cho dữ liệu hợp lệ', async ({ pag
     ).toHaveLength(n);
   }
   expect((await objByName(page, 'Lưới')).layout).toMatchObject({ mode: 'grid', cols: 2, rows: 2 });
+});
+
+// ----- Bổ sung mốc 3: cỡ theo %, trọng số, min / max, lề từng cạnh, Mẫu của tôi -----
+
+const advanced = (page: Page) =>
+  panel(page).getByLabel('Mức thuộc tính').getByRole('radio', { name: 'Nâng cao' }).click();
+const fillField = async (page: Page, label: string, value: string) => {
+  await panel(page).getByLabel(label, { exact: true }).fill(value);
+  await page.keyboard.press('Enter');
+};
+
+test('cỡ cố định theo % của Block cha; trọng số khi lấp đầy', async ({ page }) => {
+  await addObjects(page, [
+    block('o_b', 'Khối', 200, 200, 800, 400, 'row'),
+    kid('K1', 'o_b', 0, { sizing: { w: 'fixed', h: 'fill' } }),
+    kid('K2', 'o_b', 1, { sizing: { w: 'fill', h: 'fill' } }),
+    kid('K3', 'o_b', 2, { sizing: { w: 'fill', h: 'fill' } }),
+  ]);
+  await selectInTree(page, 'K1');
+  await fillField(page, 'Rộng theo % Block cha', '50');
+  expect((await objByName(page, 'K1')).sizing).toMatchObject({ w: 'fixed', wPct: 50 });
+  near((await rectOf(page, 'K1')).w, 380); // 50 % của phần trong lề (800 − 40)
+  await expect(panel(page).getByLabel('W', { exact: true })).toHaveAttribute('readonly', '');
+
+  // Block rộng ra thì con theo % rộng theo.
+  await selectInTree(page, 'Khối');
+  await fillField(page, 'W', '1000');
+  near((await rectOf(page, 'K1')).w, 480);
+
+  // Trọng số: K2 gấp đôi K3 trên phần còn lại.
+  await selectInTree(page, 'K2');
+  await fillField(page, 'Trọng số lấp đầy', '2');
+  expect((await objByName(page, 'K2')).sizing.grow).toBe(2);
+  const k2 = await rectOf(page, 'K2');
+  const k3 = await rectOf(page, 'K3');
+  near(k2.w, k3.w * 2, 2);
+  near(480 + 20 + k2.w + 20 + k3.w, 960, 2);
+
+  // Bỏ % (0) thì về cỡ px.
+  await selectInTree(page, 'K1');
+  await fillField(page, 'Rộng theo % Block cha', '0');
+  expect((await objByName(page, 'K1')).sizing.wPct ?? null).toBeNull();
+  expect((await rectOf(page, 'K1')).w).toBe(100);
+});
+
+test('rộng / cao nhỏ nhất, lớn nhất theo từng trục (Nâng cao)', async ({ page }) => {
+  await addObjects(page, [
+    block('o_b', 'Khối', 200, 200, 800, 400, 'row', {
+      layout: { mode: 'flex', dir: 'row', gap: 20, padding: 20, align: 'start' },
+    }),
+    kid('K1', 'o_b', 0, { sizing: { w: 'fill', h: 'fixed' } }),
+  ]);
+  await selectInTree(page, 'K1');
+  await expect(panel(page).getByLabel('Rộng lớn nhất')).toHaveCount(0); // Cơ bản: không hiện
+  await advanced(page);
+  expect((await rectOf(page, 'K1')).w).toBe(760);
+  await fillField(page, 'Rộng lớn nhất', '300');
+  expect((await rectOf(page, 'K1')).w).toBe(300);
+  await fillField(page, 'Cao nhỏ nhất', '250');
+  expect((await rectOf(page, 'K1')).h).toBe(250);
+  expect((await objByName(page, 'K1')).sizing).toMatchObject({ max: 300, minH: 250 });
+});
+
+test('lề từng cạnh ở Panel (Nâng cao); bốn cạnh bằng nhau thì gộp thành một số', async ({
+  page,
+}) => {
+  await addObjects(page, [
+    block('o_b', 'Khối', 200, 200, 800, 400),
+    kid('K1', 'o_b', 0, { sizing: { w: 'fill', h: 'fill' } }),
+  ]);
+  await selectInTree(page, 'Khối');
+  await advanced(page);
+  await fillField(page, 'Lề trên', '60');
+  await fillField(page, 'Lề trái', '100');
+  expect((await objByName(page, 'Khối')).layout.padding).toEqual([60, 20, 20, 100]);
+  expect(await rectOf(page, 'K1')).toEqual({ x: 300, y: 260, w: 680, h: 320 });
+  await expect(panel(page).getByLabel('Lề trong')).toHaveValue('—');
+  await fillField(page, 'Lề trong', '30');
+  expect((await objByName(page, 'Khối')).layout.padding).toBe(30);
+  await fillField(page, 'Lề phải', '30');
+  expect((await objByName(page, 'Khối')).layout.padding).toBe(30);
+});
+
+test('Mẫu của tôi: lưu Block, chèn lại từ thanh công cụ, xóa mẫu có hỏi', async ({ page }) => {
+  await addObjects(page, [
+    block('o_b', 'Hàng', 300, 300, 600, 200, 'row'),
+    kid('K1', 'o_b', 0),
+    kid('K2', 'o_b', 1),
+  ]);
+  await selectInTree(page, 'Hàng');
+  await panel(page).getByRole('button', { name: 'Lưu vào Mẫu của tôi…' }).click();
+  await dialog(page).getByLabel('Tên mẫu').fill('Hàng mẫu');
+  await confirmIn(page, 'Lưu');
+  let tpls = (await course(page)).templates;
+  expect(tpls).toHaveLength(1);
+  expect(tpls[0]).toMatchObject({ name: 'Hàng mẫu', kind: 'block' });
+  expect(tpls[0].objects).toHaveLength(3);
+
+  await pickFromSplit(page, 'Block', 'Mẫu của tôi: Hàng mẫu');
+  const list = await objs(page);
+  expect(list).toHaveLength(6);
+  const root = list.find(
+    (o) => o.id === (list[3].parent ?? list[3].id) && o.type === 'block' && o.id !== 'o_b',
+  );
+  expect(root).toMatchObject({ w: 600, h: 200 });
+  expect(root.x + root.w / 2).toBe(960);
+  expect(list.filter((o) => o.parent === root.id)).toHaveLength(2);
+  expect(new Set(list.map((o) => o.id)).size).toBe(6);
+  // Mẫu vẫn còn sau khi tải lại trang (lưu trong course).
+  await saved(page);
+  await page.reload();
+  await expect(canvas(page)).toBeVisible();
+  expect((await course(page)).templates).toHaveLength(1);
+
+  await page.getByTestId('toolbar').getByRole('button', { name: 'Danh sách Block' }).click();
+  await page.getByRole('menuitem', { name: 'Xóa mẫu: Hàng mẫu' }).click();
+  await expect(dialog(page)).toContainText('Xóa mẫu "Hàng mẫu"?');
+  await confirmIn(page, 'Xóa');
+  tpls = (await course(page)).templates;
+  expect(tpls).toHaveLength(0);
+  expect(await objs(page)).toHaveLength(6); // Block đã chèn không bị ảnh hưởng
 });

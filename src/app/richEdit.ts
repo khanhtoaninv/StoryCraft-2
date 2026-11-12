@@ -1,0 +1,115 @@
+// Sửa chữ có định dạng tại chỗ: đọc DOM của vùng đang gõ thành chuỗi chuẩn (src/lecture/rich.ts)
+// và áp định dạng cho phần chữ đang bôi.
+import type { Theme } from '../core/types';
+import { normalizeRuns, serializeRuns, type Run } from '../lecture/rich';
+
+type Fmt = Omit<Run, 'text'>;
+
+function toHex(css: string): string | null {
+  const s = css.trim();
+  if (/^#[0-9a-f]{6}$/i.test(s)) return s.toUpperCase();
+  const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(s);
+  if (!m) return null;
+  return `#${[m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
+
+/** Màu trùng một màu của theme thì lưu thành tham chiếu token (đổi theme thì đổi theo). */
+function colorRef(css: string, theme: Theme): string | undefined {
+  const hex = toHex(css);
+  if (!hex) return undefined;
+  const hit = Object.entries(theme.tokens.color).find(([, v]) => v.toUpperCase() === hex);
+  return hit ? `token:color.${hit[0]}` : hex;
+}
+
+const FONT_SIZE: Record<string, number> = { '1': 0.75, '2': 0.75, '5': 1.5, '6': 1.5, '7': 1.5 };
+const BLOCKS = new Set(['DIV', 'P', 'LI']);
+
+/** Đọc nội dung vùng đang sửa thành chuỗi chuẩn (chữ thường nếu không còn định dạng). */
+export function contentFromDom(root: HTMLElement, theme: Theme): string {
+  const runs: Run[] = [];
+  const walk = (node: Node, fmt: Fmt) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      runs.push({ ...fmt, text: node.textContent ?? '' });
+      return;
+    }
+    if (!(node instanceof HTMLElement)) return;
+    if (node.tagName === 'BR') {
+      runs.push({ ...fmt, text: '\n' });
+      return;
+    }
+    const f: Fmt = { ...fmt };
+    const st = node.style;
+    if (
+      node.tagName === 'B' ||
+      node.tagName === 'STRONG' ||
+      Number(st.fontWeight) >= 600 ||
+      st.fontWeight === 'bold'
+    )
+      f.b = true;
+    if (node.tagName === 'I' || node.tagName === 'EM' || st.fontStyle === 'italic') f.i = true;
+    if (
+      node.tagName === 'U' ||
+      st.textDecoration.includes('underline') ||
+      st.textDecorationLine.includes('underline')
+    )
+      f.u = true;
+    const dataColor = node.dataset.color;
+    const fontColor = node.tagName === 'FONT' ? node.getAttribute('color') : null;
+    if (fontColor) f.color = colorRef(fontColor, theme) ?? f.color;
+    else if (st.color && !(dataColor && toHex(st.color) === null))
+      f.color = colorRef(st.color, theme) ?? f.color;
+    else if (dataColor) f.color = dataColor;
+    const fontSize = node.tagName === 'FONT' ? node.getAttribute('size') : null;
+    if (fontSize) f.size = FONT_SIZE[fontSize];
+    else if (node.dataset.size) f.size = Number(node.dataset.size) || undefined;
+    if (
+      BLOCKS.has(node.tagName) &&
+      node !== root &&
+      runs.length &&
+      !runs[runs.length - 1].text.endsWith('\n')
+    ) {
+      runs.push({ text: '\n' });
+    }
+    node.childNodes.forEach((c) => walk(c, f));
+  };
+  walk(root, {});
+  const clean = normalizeRuns(runs);
+  // Trình duyệt hay thêm một dấu xuống dòng thừa ở cuối vùng đang sửa.
+  const last = clean[clean.length - 1];
+  if (last?.text.endsWith('\n')) last.text = last.text.slice(0, -1);
+  return serializeRuns(clean);
+}
+
+export type InlineCommand =
+  | { kind: 'bold' | 'italic' | 'underline' | 'clear' }
+  | { kind: 'color'; value: string }
+  | { kind: 'size'; value: 'small' | 'normal' | 'large' };
+
+/** Áp định dạng cho phần chữ đang bôi trong vùng đang sửa. */
+export function applyInline(cmd: InlineCommand): void {
+  const exec = (name: string, value?: string) => document.execCommand(name, false, value);
+  exec('styleWithCSS', 'false');
+  if (cmd.kind === 'clear') {
+    exec('removeFormat');
+    // removeFormat có thể để sót thẻ còn mang màu / cỡ: gỡ nốt ở phần đang bôi.
+    const range = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0) : null;
+    document.activeElement
+      ?.querySelectorAll<HTMLElement>('[data-color], [data-size], [style]')
+      .forEach((el) => {
+        if (range && !range.intersectsNode(el)) return;
+        delete el.dataset.color;
+        delete el.dataset.size;
+        el.removeAttribute('style');
+      });
+  } else if (cmd.kind === 'color') exec('foreColor', cmd.value);
+  else if (cmd.kind === 'size') {
+    exec('fontSize', { small: '2', normal: '3', large: '5' }[cmd.value]);
+    // Trình duyệt đặt cỡ tuyệt đối (<font size>): đổi ngay sang cỡ tương đối so với cỡ chữ của đối tượng.
+    const k = { small: 0.75, normal: 1, large: 1.5 }[cmd.value];
+    document.activeElement?.querySelectorAll<HTMLElement>('font[size]').forEach((el) => {
+      el.removeAttribute('size');
+      el.dataset.size = String(k);
+      el.style.fontSize = `${k}em`;
+    });
+  } else exec(cmd.kind);
+}

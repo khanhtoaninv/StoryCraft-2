@@ -1,5 +1,5 @@
 // Panel theo ngữ cảnh (SPEC §8.5): chỉ hiện thuộc tính của thứ đang chọn; thuộc tính không áp dụng thì không hiện.
-import { useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   ancestorIds,
   baseLayer,
@@ -9,10 +9,22 @@ import {
   MAX_BLOCK_DEPTH,
   typeName,
 } from '../core/courseOps';
-import type { BlockLayout, Layer, Obj, ObjStyle, SizeMode } from '../core/types';
+import { draftLayer } from '../core/store';
+import { MAX_ITEMS } from '../core/types';
+import type {
+  Asset,
+  BlockLayout,
+  ImageRatio,
+  Layer,
+  Obj,
+  ObjStyle,
+  SizeMode,
+  Sizing,
+} from '../core/types';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
-import { gapOf, paddingOf } from '../lecture/ObjectView';
-import { resolveStyle, textOf, themeDefaults } from '../lecture/style';
+import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
+import { isRich, plainText } from '../lecture/rich';
+import { contentAt, contentsOf, resolveStyle, themeDefaults } from '../lecture/style';
 import { colorOf, unit } from '../lecture/theme';
 import {
   ColorField,
@@ -27,27 +39,37 @@ import {
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
+import { readPref, writePref } from '../ui/prefs';
 import {
+  addImageItem,
+  addTextContent,
   alignSelection,
   deleteSelection,
   distributeSelection,
   duplicateSelection,
   groupSelection,
-  insertImageFile,
+  importAsset,
   moveToBlock,
+  removeImageItem,
+  removeTextContent,
+  renameGroup,
+  renameLayer,
+  renameSlide,
   reorderSelection,
   resetToTheme,
+  saveBlockTemplate,
   selectDirect,
+  setImageItem,
+  setImageRatio,
   setLayerProps,
   setLayout,
   setProps,
   setSlideSettings,
   setStyle,
   setText,
+  showItem,
   ungroupSelection,
   unwrapBlock,
-  renameSlide,
-  renameLayer,
 } from './commands';
 import { store, useEditor } from './ctx';
 import { geom } from './geom';
@@ -70,6 +92,63 @@ function useCtx() {
   }));
   return { course, theme, frame: course.frame, swatches, u: unit(course.frame) };
 }
+
+/** Nút chọn tệp: đọc tệp vào thư viện của course rồi gắn vào đối tượng / layer qua hàm chỉnh sửa trung tâm. */
+function FileButton({
+  label,
+  accept,
+  testId,
+  onFile,
+}: {
+  label: string;
+  accept: string;
+  testId?: string;
+  onFile: (f: File) => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={ref}
+        type="file"
+        accept={accept}
+        hidden
+        data-testid={testId}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = '';
+        }}
+      />
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pn-wide"
+        onClick={() => ref.current?.click()}
+      >
+        {label}
+      </button>
+    </>
+  );
+}
+/** Sửa một đối tượng của layer đang soạn kèm tài nguyên mới nhập. */
+function attachAsset(
+  file: File,
+  type: Asset['type'],
+  label: string,
+  objId: string,
+  apply: (o: Obj, ref: string) => void,
+) {
+  const { slideId, layerId } = store.getState();
+  importAsset(file, type, label, (d, ref) => {
+    const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === objId);
+    if (o) apply(o, ref);
+  });
+}
+const assetName = (ref: unknown): string => {
+  if (typeof ref !== 'string' || !ref) return 'Chưa có';
+  if (ref.startsWith('asset:')) return store.course.library[ref.slice(6)]?.name ?? 'Tệp đã mất';
+  return ref;
+};
 
 /** Một dòng thuộc tính kiểu: hiện chấm "đã chỉnh riêng" và nút về theme của ô đó (SPEC §7.3). */
 function StyleRow({
@@ -105,17 +184,30 @@ function StyleRow({
   );
 }
 
-function StyleFields({ objs }: { objs: Obj[] }) {
-  const { course, theme, frame, swatches } = useCtx();
+const SHADOW_OPTS = [
+  { value: 'none', label: 'Không' },
+  { value: 'soft', label: 'Nhẹ' },
+  { value: 'solid', label: 'Đặc' },
+];
+
+function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
+  const { theme, frame, swatches } = useCtx();
+  const shownMap = useEditor((s) => s.shown);
   const ids = objs.map((o) => o.id);
   const type = objs[0].type;
+  const at = (o: Obj) => shownMap[o.id] ?? 0;
   const eff = (k: keyof ObjStyle & string) =>
     common(
       objs.map(
-        (o) => (o.style?.[k] ?? themeDefaults(o, theme, frame)[k]) as string | number | boolean,
+        (o) =>
+          (o.style?.[k] ?? themeDefaults(o, theme, frame, at(o))[k]) as string | number | boolean,
       ),
     );
-  const color = (k: 'fill' | 'color' | 'borderColor', label: string, allowNone = false) => {
+  const color = (
+    k: 'fill' | 'color' | 'borderColor' | 'textStrokeColor',
+    label: string,
+    allowNone = false,
+  ) => {
     const v = eff(k) as string | null;
     return (
       <StyleRow objs={objs} k={k} label={label}>
@@ -131,7 +223,7 @@ function StyleFields({ objs }: { objs: Obj[] }) {
     );
   };
   const num = (
-    k: 'borderW' | 'radius' | 'opacity' | 'strokeW',
+    k: 'borderW' | 'radius' | 'opacity' | 'strokeW' | 'textStroke',
     label: string,
     opts: { step?: number; min?: number; max?: number } = {},
   ) => (
@@ -151,11 +243,7 @@ function StyleFields({ objs }: { objs: Obj[] }) {
       <Segmented
         label="Bóng"
         value={eff('shadow') as string | null}
-        options={[
-          { value: 'none', label: 'Không' },
-          { value: 'soft', label: 'Nhẹ' },
-          { value: 'solid', label: 'Đặc' },
-        ]}
+        options={SHADOW_OPTS}
         onChange={(v) => setStyle(ids, { shadow: v })}
       />
     </StyleRow>
@@ -171,7 +259,8 @@ function StyleFields({ objs }: { objs: Obj[] }) {
   );
   const hasText = type === 'text' || type === 'button';
   const size = eff('size');
-  const resolved = objs.map((o) => resolveStyle(o, theme, frame));
+  const resolved = objs.map((o) => resolveStyle(o, theme, frame, at(o)));
+  const item = (o: Obj) => imageItemAt(o, at(o));
   return (
     <>
       {hasText && (
@@ -201,19 +290,22 @@ function StyleFields({ objs }: { objs: Obj[] }) {
           )}
           {color('color', 'Màu chữ')}
           <Row label="Kiểu chữ">
-            {(['bold', 'italic', 'underline'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className="ui-btn ui-btn--line pn-toggle"
-                aria-pressed={eff(k) === true}
-                aria-label={{ bold: 'Đậm', italic: 'Nghiêng', underline: 'Gạch chân' }[k]}
-                title={{ bold: 'Đậm', italic: 'Nghiêng', underline: 'Gạch chân' }[k]}
-                onClick={() => setStyle(ids, { [k]: eff(k) === true ? undefined : true })}
-              >
-                {{ bold: 'B', italic: 'I', underline: 'U' }[k]}
-              </button>
-            ))}
+            {(['bold', 'italic', 'underline'] as const).map((k) => {
+              const label = { bold: 'Đậm', italic: 'Nghiêng', underline: 'Gạch chân' }[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className="ui-btn ui-btn--line pn-toggle"
+                  aria-pressed={eff(k) === true}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setStyle(ids, { [k]: eff(k) === true ? undefined : true })}
+                >
+                  {{ bold: 'B', italic: 'I', underline: 'U' }[k]}
+                </button>
+              );
+            })}
           </Row>
           <StyleRow objs={objs} k="align" label="Căn ngang">
             <Segmented
@@ -254,6 +346,21 @@ function StyleFields({ objs }: { objs: Obj[] }) {
             </StyleRow>
           )}
           {box}
+          {adv && (
+            <>
+              {num('textStroke', 'Viền chữ', { max: 40 })}
+              {(eff('textStroke') as number | null) !== 0 &&
+                color('textStrokeColor', 'Màu viền chữ')}
+              <StyleRow objs={objs} k="textShadow" label="Bóng chữ">
+                <Segmented
+                  label="Bóng chữ"
+                  value={eff('textShadow') as string | null}
+                  options={SHADOW_OPTS}
+                  onChange={(v) => setStyle(ids, { textShadow: v })}
+                />
+              </StyleRow>
+            </>
+          )}
         </>
       )}
       {type === 'image' && (
@@ -261,43 +368,41 @@ function StyleFields({ objs }: { objs: Obj[] }) {
           <Row label="Loại">
             <Segmented
               label="Loại hình"
-              value={common(objs.map((o) => o.img?.items?.[0]?.kind ?? 'color'))}
+              value={common(objs.map((o) => item(o).kind ?? 'color'))}
               options={[
                 { value: 'color', label: 'Màu đặc' },
                 { value: 'image', label: 'Ảnh' },
                 { value: 'sample', label: 'Ảnh mẫu' },
               ]}
-              onChange={(v) =>
-                objs.forEach((o) =>
-                  setProps([o.id], {
-                    img: { ...o.img, items: [{ ...(o.img?.items?.[0] ?? {}), kind: v }] },
-                  }),
-                )
-              }
+              onChange={(v) => objs.forEach((o) => setImageItem(o.id, { kind: v }))}
             />
           </Row>
           <Row label="Dạng">
             <Segmented
               label="Dạng hình"
-              value={common(objs.map((o) => o.img?.items?.[0]?.shape ?? 'rect'))}
+              value={common(objs.map((o) => item(o).shape ?? 'rect'))}
               options={[
                 { value: 'rect', label: 'Chữ nhật' },
                 { value: 'circle', label: 'Tròn' },
               ]}
-              onChange={(v) =>
-                objs.forEach((o) =>
-                  setProps([o.id], {
-                    img: {
-                      ...o.img,
-                      items: [{ kind: 'color', ...(o.img?.items?.[0] ?? {}), shape: v }],
-                    },
-                  }),
-                )
-              }
+              onChange={(v) => objs.forEach((o) => setImageItem(o.id, { shape: v }))}
             />
           </Row>
-          {common(objs.map((o) => o.img?.items?.[0]?.kind ?? 'color')) === 'color' &&
-            color('fill', 'Màu')}
+          <Row label="Tỉ lệ">
+            <Segmented
+              label="Tỉ lệ hình"
+              value={common(objs.map((o) => (o.img?.ratio as ImageRatio | undefined) ?? 'free'))}
+              options={[
+                { value: 'free', label: 'Tự do' },
+                { value: '1:1', label: '1:1' },
+                { value: '4:3', label: '4:3' },
+                { value: '3:4', label: '3:4' },
+                { value: '16:9', label: '16:9' },
+              ]}
+              onChange={(v) => setImageRatio(ids, v)}
+            />
+          </Row>
+          {common(objs.map((o) => item(o).kind ?? 'color')) === 'color' && color('fill', 'Màu')}
           {num('borderW', 'Viền')}
           {(eff('borderW') as number | null) !== 0 && color('borderColor', 'Màu viền')}
           {num('radius', 'Bo góc')}
@@ -308,17 +413,19 @@ function StyleFields({ objs }: { objs: Obj[] }) {
         <>
           {color('color', 'Màu nét')}
           {num('strokeW', 'Độ dày', { min: 1, max: 200 })}
-          <StyleRow objs={objs} k="cap" label="Đầu nét">
-            <Segmented
-              label="Đầu nét"
-              value={eff('cap') as string | null}
-              options={[
-                { value: 'round', label: 'Tròn' },
-                { value: 'butt', label: 'Vuông' },
-              ]}
-              onChange={(v) => setStyle(ids, { cap: v as ObjStyle['cap'] })}
-            />
-          </StyleRow>
+          {adv && (
+            <StyleRow objs={objs} k="cap" label="Đầu nét">
+              <Segmented
+                label="Đầu nét"
+                value={eff('cap') as string | null}
+                options={[
+                  { value: 'round', label: 'Tròn' },
+                  { value: 'butt', label: 'Vuông' },
+                ]}
+                onChange={(v) => setStyle(ids, { cap: v as ObjStyle['cap'] })}
+              />
+            </StyleRow>
+          )}
         </>
       )}
       {type === 'backdrop' && color('fill', 'Màu')}
@@ -359,8 +466,10 @@ function StyleFields({ objs }: { objs: Obj[] }) {
         </Row>
       )}
       {type === 'block' && box}
-      {type !== 'hotspot' && type !== 'block' && num('opacity', 'Độ đậm', { step: 0.05, max: 1 })}
-      <span hidden>{course.id}</span>
+      {(adv || type === 'backdrop') &&
+        type !== 'hotspot' &&
+        type !== 'block' &&
+        num('opacity', 'Độ đậm', { step: 0.05, max: 1 })}
     </>
   );
 }
@@ -371,7 +480,7 @@ const SIZE_OPTS: { value: SizeMode; label: string }[] = [
   { value: 'hug', label: 'Vừa ND' },
 ];
 
-function Geometry({ objs }: { objs: Obj[] }) {
+function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
   useSyncExternalStore(geom.subscribe, geom.version);
   const ids = objs.map((o) => o.id);
   const free = objs.every(isFree);
@@ -388,6 +497,51 @@ function Geometry({ objs }: { objs: Obj[] }) {
       if (v === 'fixed' && m) patch[axis] = Math.round(m[axis]);
       setProps([o.id], patch);
     });
+  /** Đặt một khóa số của `sizing`; 0 = bỏ (dùng mặc định). */
+  const sz = (
+    k: keyof Sizing & ('min' | 'max' | 'minH' | 'maxH' | 'wPct' | 'hPct' | 'grow'),
+    label: string,
+    opts: { max?: number; fallback?: number } = {},
+  ) => (
+    <NumberField
+      label={label}
+      value={common(objs.map((o) => o.sizing?.[k] ?? opts.fallback ?? 0))}
+      min={0}
+      max={opts.max ?? 9999}
+      onChange={(v) =>
+        objs.forEach((o) =>
+          setProps(
+            [o.id],
+            { sizing: { ...(o.sizing ?? {}), [k]: v || null } },
+            `sizing:${k}:${o.id}`,
+          ),
+        )
+      }
+    />
+  );
+  const allFixed = (axis: 'w' | 'h') =>
+    objs.every((o) => (o.sizing?.[axis] ?? 'fixed') === 'fixed');
+  const anyFill = objs.some((o) => o.sizing?.w === 'fill' || o.sizing?.h === 'fill');
+  /** Tỉ lệ khóa của Hình: sửa một chiều thì chiều kia tính theo. */
+  const setSize = (k: 'w' | 'h') => (v: number) => {
+    const ratios = objs.map(
+      (o) =>
+        ({ '1:1': 1, '4:3': 4 / 3, '3:4': 3 / 4, '16:9': 16 / 9 })[
+          String(o.type === 'image' ? o.img?.ratio : '')
+        ] ?? null,
+    );
+    if (ratios.every((r) => r === null)) return set(k)(v);
+    objs.forEach((o, i) => {
+      const r = ratios[i];
+      const other =
+        r === null
+          ? {}
+          : k === 'w'
+            ? { h: Math.max(1, Math.round(v / r)) }
+            : { w: Math.max(1, Math.round(v * r)) };
+      setProps([o.id], { [k]: v, ...other }, `geo:${k}:${o.id}`);
+    });
+  };
   return (
     <>
       {inBlock && (
@@ -410,6 +564,17 @@ function Geometry({ objs }: { objs: Obj[] }) {
                   onChange={sizing('h')}
                 />
               </Row>
+              {(allFixed('w') || allFixed('h')) && (
+                <Row label="Cố định theo %">
+                  {allFixed('w') && sz('wPct', 'Rộng theo % Block cha', { max: 100 })}
+                  {allFixed('h') && sz('hPct', 'Cao theo % Block cha', { max: 100 })}
+                </Row>
+              )}
+              {anyFill && (
+                <Row label="Trọng số">
+                  {sz('grow', 'Trọng số lấp đầy', { max: 100, fallback: 1 })}
+                </Row>
+              )}
               <Row label="Căn riêng">
                 <Segmented
                   label="Căn riêng"
@@ -429,30 +594,18 @@ function Geometry({ objs }: { objs: Obj[] }) {
                   }
                 />
               </Row>
-              <Row label="Nhỏ / lớn nhất">
-                <NumberField
-                  label="Nhỏ nhất"
-                  value={common(objs.map((o) => o.sizing?.min ?? 0))}
-                  min={0}
-                  max={9999}
-                  onChange={(v) =>
-                    objs.forEach((o) =>
-                      setProps([o.id], { sizing: { ...(o.sizing ?? {}), min: v || null } }),
-                    )
-                  }
-                />
-                <NumberField
-                  label="Lớn nhất"
-                  value={common(objs.map((o) => o.sizing?.max ?? 0))}
-                  min={0}
-                  max={9999}
-                  onChange={(v) =>
-                    objs.forEach((o) =>
-                      setProps([o.id], { sizing: { ...(o.sizing ?? {}), max: v || null } }),
-                    )
-                  }
-                />
-              </Row>
+              {adv && (
+                <>
+                  <Row label="Rộng nhỏ / lớn">
+                    {sz('min', 'Rộng nhỏ nhất')}
+                    {sz('max', 'Rộng lớn nhất')}
+                  </Row>
+                  <Row label="Cao nhỏ / lớn">
+                    {sz('minH', 'Cao nhỏ nhất')}
+                    {sz('maxH', 'Cao lớn nhất')}
+                  </Row>
+                </>
+              )}
             </>
           )}
           <Row label="Tự do">
@@ -497,16 +650,16 @@ function Geometry({ objs }: { objs: Obj[] }) {
           <NumberField
             label="W"
             value={free ? common(objs.map((o) => o.w)) : measured('w')}
-            readOnly={!free && !objs.every((o) => (o.sizing?.w ?? 'fixed') === 'fixed')}
+            readOnly={!free && !(allFixed('w') && objs.every((o) => o.sizing?.wPct == null))}
             min={1}
-            onChange={set('w')}
+            onChange={setSize('w')}
           />
           <NumberField
             label="H"
             value={free ? common(objs.map((o) => o.h)) : measured('h')}
-            readOnly={!free && !objs.every((o) => (o.sizing?.h ?? 'fixed') === 'fixed')}
+            readOnly={!free && !(allFixed('h') && objs.every((o) => o.sizing?.hPct == null))}
             min={1}
-            onChange={set('h')}
+            onChange={setSize('h')}
           />
         </Row>
         {free && (
@@ -540,14 +693,18 @@ function Geometry({ objs }: { objs: Obj[] }) {
   );
 }
 
-function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
+function BlockLayoutFields({ block, layer, adv }: { block: Obj; layer: Layer; adv: boolean }) {
   const { theme, u } = useCtx();
   const layout = block.layout!;
   const set = (patch: Partial<BlockLayout>, merge?: string) => setLayout(block.id, patch, merge);
-  const pad = paddingOf(theme, layout, u);
+  const pad = paddingOf(theme, layout, u).map(Math.round);
   const kids = childrenOf(layer, block.id);
   const top = [block.id, ...ancestorIds(layer, block.id)].pop()!;
   const depth = blockDepth(layer, top);
+  const setSide = (i: number) => (v: number) => {
+    const next = pad.map((x, k) => (k === i ? v : x));
+    set({ padding: next.every((x) => x === next[0]) ? next[0] : next }, `padding:${block.id}:${i}`);
+  };
   return (
     <>
       <Section title="Bố cục">
@@ -631,12 +788,24 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
         >
           <NumberField
             label="Lề trong"
-            value={common(pad.map(Math.round))}
+            value={common(pad)}
             min={0}
             max={400}
             onChange={(v) => set({ padding: v }, `padding:${block.id}`)}
           />
         </Row>
+        {(adv || Array.isArray(layout.padding)) && (
+          <>
+            <Row label="Trên / phải">
+              <NumberField label="Lề trên" value={pad[0]} min={0} max={400} onChange={setSide(0)} />
+              <NumberField label="Lề phải" value={pad[1]} min={0} max={400} onChange={setSide(1)} />
+            </Row>
+            <Row label="Dưới / trái">
+              <NumberField label="Lề dưới" value={pad[2]} min={0} max={400} onChange={setSide(2)} />
+              <NumberField label="Lề trái" value={pad[3]} min={0} max={400} onChange={setSide(3)} />
+            </Row>
+          </>
+        )}
         <Row label="Căn chính">
           <Segmented
             label="Căn theo trục chính"
@@ -717,81 +886,252 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
         >
           Bỏ Block (giữ con)
         </button>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          onClick={() => void saveBlockTemplate(block.id)}
+        >
+          Lưu vào Mẫu của tôi…
+        </button>
       </Section>
     </>
   );
 }
 
-function Content({ o }: { o: Obj }) {
-  const file = useRef<HTMLInputElement>(null);
+/** Danh sách nội dung / hình của đối tượng nhiều nội dung: chọn cái đang hiện khi soạn, thêm, xóa (tối đa 12). */
+function ItemList({
+  label,
+  count,
+  shown,
+  name,
+  onShow,
+  onAdd,
+  onRemove,
+}: {
+  label: string;
+  count: number;
+  shown: number;
+  name: (i: number) => string;
+  onShow: (i: number) => void;
+  onAdd: () => void;
+  onRemove: (i: number) => void;
+}) {
+  return (
+    <div className="pn-items" data-testid="item-list" role="group" aria-label={label}>
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} className="pn-item">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-item__btn"
+            aria-pressed={i === shown}
+            onClick={() => onShow(i)}
+          >
+            {name(i)}
+          </button>
+          {count > 1 && (
+            <IconButton icon="close" label={`Xóa ${name(i)}`} onClick={() => onRemove(i)} />
+          )}
+        </span>
+      ))}
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pn-item__btn"
+        disabled={count >= MAX_ITEMS}
+        title={count >= MAX_ITEMS ? `Tối đa ${MAX_ITEMS}` : undefined}
+        onClick={onAdd}
+      >
+        + {label}
+      </button>
+    </div>
+  );
+}
+
+function Content({ o, adv }: { o: Obj; adv: boolean }) {
+  const shownMap = useEditor((s) => s.shown);
+  const index = shownMap[o.id] ?? 0;
   if (o.type === 'text' || o.type === 'button') {
+    const list = contentsOf(o);
+    const at = Math.min(index, list.length - 1);
+    const content = contentAt(o, at);
+    const rich = isRich(content);
     return (
       <Section title="Nội dung">
-        <textarea
-          key={`${o.id}:${textOf(o)}`}
-          className="ui-input pn-text"
-          aria-label="Chữ"
-          defaultValue={textOf(o)}
-          rows={3}
-          onBlur={(e) => setText(o.id, e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
-        />
+        {rich ? (
+          <>
+            <p className="empty">
+              Chữ có định dạng trong dòng: bấm đúp vào chữ trên màn thao tác để sửa.
+            </p>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line pn-wide"
+              onClick={() => setText(o.id, plainText(content))}
+            >
+              Bỏ định dạng trong dòng
+            </button>
+          </>
+        ) : (
+          <textarea
+            key={`${o.id}:${at}:${content}`}
+            className="ui-input pn-text"
+            aria-label="Chữ"
+            defaultValue={content}
+            rows={3}
+            onBlur={(e) => setText(o.id, e.currentTarget.value)}
+            onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
+          />
+        )}
+        {(adv || list.length > 1) && (
+          <ItemList
+            label="Nội dung"
+            count={list.length}
+            shown={at}
+            name={(i) => `Nội dung ${i + 1}`}
+            onShow={(i) => showItem(o.id, i)}
+            onAdd={() => addTextContent(o.id)}
+            onRemove={(i) => void removeTextContent(o.id, i)}
+          />
+        )}
       </Section>
     );
   }
-  if (o.type === 'image' && (o.img?.items?.[0]?.kind ?? 'color') === 'image') {
+  if (o.type === 'image') {
+    const items = o.img?.items?.length ? o.img.items : [{ kind: 'color' as const }];
+    const at = Math.min(index, items.length - 1);
+    const item = items[at];
+    const crop = item.crop ?? { x: 50, y: 50, zoom: 1 };
     return (
       <Section title="Nội dung">
-        <input
-          ref={file}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              const s = store.getState();
-              const assetId = `a_${Date.now().toString(36)}`;
-              store.edit('Đổi ảnh', (d) => {
-                d.library[assetId] = { name: f.name, type: 'image', src: String(reader.result) };
-                for (const sc of d.scenes)
-                  for (const sl of sc.slides)
-                    for (const l of sl.layers) {
-                      if (l.id !== s.layerId) continue;
-                      const t = l.objects.find((x) => x.id === o.id);
-                      if (t)
-                        t.img = {
-                          ...t.img,
-                          items: [
-                            {
-                              ...(t.img?.items?.[0] ?? {}),
-                              kind: 'image',
-                              src: `asset:${assetId}`,
-                            },
-                          ],
-                        };
+        {item.kind === 'image' && (
+          <>
+            <Row label="Tệp ảnh">
+              <span className="pn-static">{assetName(item.src)}</span>
+            </Row>
+            <FileButton
+              label="Tải ảnh lên…"
+              accept="image/*"
+              testId="image-file"
+              onFile={(f) =>
+                attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
+                  const its = d.img?.items?.length ? d.img.items : [{ kind: 'image' as const }];
+                  d.img = {
+                    ...(d.img ?? {}),
+                    items: its.map((it, i) =>
+                      i === Math.min(at, its.length - 1) ? { ...it, kind: 'image', src: ref } : it,
+                    ),
+                  };
+                })
+              }
+            />
+            {item.src && (
+              <>
+                <Row label="Phóng ảnh">
+                  <NumberField
+                    label="Phóng ảnh"
+                    value={crop.zoom}
+                    min={1}
+                    max={2.5}
+                    step={0.1}
+                    onChange={(v) =>
+                      setImageItem(o.id, { crop: { ...crop, zoom: v } }, at, `crop:${o.id}`)
                     }
-              });
-            };
-            reader.readAsDataURL(f);
-            e.target.value = '';
-          }}
+                  />
+                </Row>
+                <Row label="Khung ảnh">
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => store.select([o.id], { cropping: o.id })}
+                  >
+                    Chỉnh khung
+                  </button>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    disabled={!item.crop}
+                    onClick={() => setImageItem(o.id, { crop: undefined }, at)}
+                  >
+                    Đặt lại
+                  </button>
+                </Row>
+              </>
+            )}
+          </>
+        )}
+        <Row label="Chữ trên hình">
+          <TextField
+            label="Chữ trên hình"
+            value={item.text ?? ''}
+            onChange={(v) => setImageItem(o.id, { text: v || undefined }, at)}
+          />
+        </Row>
+        {(adv || items.length > 1) && (
+          <ItemList
+            label="Hình"
+            count={items.length}
+            shown={at}
+            name={(i) => `Hình ${i}`}
+            onShow={(i) => showItem(o.id, i)}
+            onAdd={() => addImageItem(o.id)}
+            onRemove={(i) => void removeImageItem(o.id, i)}
+          />
+        )}
+      </Section>
+    );
+  }
+  if (o.type === 'audio' || o.type === 'video') {
+    const src = o.config?.src;
+    const isLink = typeof src === 'string' && !src.startsWith('asset:');
+    const cfg = (patch: Record<string, unknown>) =>
+      setProps([o.id], { config: { ...o.config, ...patch } });
+    return (
+      <Section title="Nội dung">
+        <Row label="Tệp">
+          <span className="pn-static" data-testid="media-name">
+            {assetName(src)}
+          </span>
+        </Row>
+        <FileButton
+          label={o.type === 'audio' ? 'Tải âm thanh lên…' : 'Tải video lên…'}
+          accept={o.type === 'audio' ? 'audio/*' : 'video/*'}
+          testId="media-file"
+          onFile={(f) =>
+            attachAsset(f, o.type as 'audio' | 'video', 'Đổi tệp media', o.id, (d, ref) => {
+              d.config = { ...d.config, src: ref };
+            })
+          }
         />
-        <button
-          type="button"
-          className="ui-btn ui-btn--line pn-wide"
-          onClick={() => file.current?.click()}
-        >
-          Tải ảnh lên…
-        </button>
+        <Row label="Link">
+          <TextField
+            label="Link media"
+            placeholder={o.type === 'video' ? 'https://… (kể cả YouTube)' : 'https://…'}
+            value={isLink ? (src as string) : ''}
+            onChange={(v) => cfg({ src: v.trim() || null })}
+          />
+        </Row>
+        {o.type === 'video' && (
+          <>
+            <Row label="Tự phát">
+              <Switch
+                label="Tự phát"
+                checked={!!o.config?.autoplay}
+                onChange={(v) => cfg({ autoplay: v })}
+              />
+            </Row>
+            <Row label="Nút điều khiển">
+              <Switch
+                label="Nút điều khiển"
+                checked={o.config?.controls !== false}
+                onChange={(v) => cfg({ controls: v })}
+              />
+            </Row>
+          </>
+        )}
+        <p className="empty">Phát thử khi dạy sẽ có ở mốc 5.</p>
       </Section>
     );
   }
   return null;
 }
-void insertImageFile;
 
 function Actions({ multi }: { multi: boolean }) {
   return (
@@ -872,6 +1212,42 @@ function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
   );
 }
 
+/** Ảnh nền của layer (SPEC §8.5: nền gồm màu, độ đậm, ảnh). */
+function LayerBgImage({ layer }: { layer: Layer }) {
+  const { slideId } = store.getState();
+  return (
+    <>
+      <Row label="Ảnh nền">
+        <span className="pn-static" data-testid="bg-image-name">
+          {layer.bg?.image ? assetName(layer.bg.image) : 'Không'}
+        </span>
+        {layer.bg?.image && (
+          <IconButton
+            icon="close"
+            label="Gỡ ảnh nền"
+            onClick={() =>
+              setLayerProps(layer.id, (l) => {
+                l.bg = { ...(l.bg ?? {}), image: null };
+              })
+            }
+          />
+        )}
+      </Row>
+      <FileButton
+        label="Tải ảnh nền lên…"
+        accept="image/*"
+        testId="bg-file"
+        onFile={(f) =>
+          importAsset(f, 'image', 'Đặt ảnh nền', (d, ref) => {
+            const l = draftLayer(d, slideId, layer.id);
+            l.bg = { ...(l.bg ?? {}), image: ref };
+          })
+        }
+      />
+    </>
+  );
+}
+
 function SlidePanel({ layer }: { layer: Layer }) {
   const { theme, swatches } = useCtx();
   const slide = store.slide;
@@ -946,6 +1322,7 @@ function SlidePanel({ layer }: { layer: Layer }) {
             }
           />
         </Row>
+        <LayerBgImage layer={layer} />
       </Section>
     </>
   );
@@ -1033,6 +1410,7 @@ function LayerPanel({ layer }: { layer: Layer }) {
             }
           />
         </Row>
+        <LayerBgImage layer={layer} />
       </Section>
       <Section title="Thuộc tính">
         {prop('hideOthers', 'Ẩn layer khác')}
@@ -1048,11 +1426,16 @@ export function Panel({ width }: { width: number }) {
   const sel = useEditor((s) => s.sel);
   useEditor((s) => s.course);
   useEditor((s) => s.layerId);
+  // Cơ bản: chỉ các thuộc tính hay dùng. Nâng cao: thêm viền / bóng chữ, độ đậm, min / max, lề từng cạnh, nhiều nội dung…
+  const [adv, setAdv] = useState<boolean>(() => readPref('panel.advanced', false));
   const layer = store.layer;
   const objs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   const one = objs.length === 1 ? objs[0] : null;
   const sameType = objs.length > 0 && objs.every((o) => o.type === objs[0].type);
-  const grouped = objs.length > 1 && objs.every((o) => o.group && o.group === objs[0].group);
+  const groupId =
+    objs.length > 1 && objs.every((o) => o.group && o.group === objs[0].group)
+      ? objs[0].group!
+      : null;
   const hasOverride = objs.some(
     (o) => o.style && Object.keys(o.style).some((k) => k !== 'alignSelf'),
   );
@@ -1080,7 +1463,7 @@ export function Panel({ width }: { width: number }) {
               </>
             ) : (
               <b className="pn-count" data-testid="sel-count">
-                {grouped ? `Nhóm · ${objs.length} đối tượng` : `${objs.length} đối tượng`}
+                {groupId ? `Nhóm · ${objs.length} đối tượng` : `${objs.length} đối tượng`}
               </b>
             )}
             <IconButton
@@ -1090,6 +1473,30 @@ export function Panel({ width }: { width: number }) {
               onClick={() => void resetToTheme(objs.map((o) => o.id))}
             />
           </div>
+          <div className="pn-mode">
+            <Segmented
+              label="Mức thuộc tính"
+              value={adv ? 'adv' : 'basic'}
+              options={[
+                { value: 'basic', label: 'Cơ bản' },
+                { value: 'adv', label: 'Nâng cao' },
+              ]}
+              onChange={(v) => {
+                setAdv(v === 'adv');
+                writePref('panel.advanced', v === 'adv');
+              }}
+            />
+          </div>
+          {groupId && (
+            <Row label="Tên nhóm">
+              <TextField
+                label="Tên nhóm"
+                placeholder="Nhóm"
+                value={objs[0].groupName ?? ''}
+                onChange={(v) => renameGroup(groupId, v.trim())}
+              />
+            </Row>
+          )}
           {!one && (
             <Section title="Căn và chia đều">
               <div className="pn-aligns">
@@ -1120,17 +1527,17 @@ export function Panel({ width }: { width: number }) {
               </div>
             </Section>
           )}
-          <Geometry objs={objs} />
-          {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} />}
+          <Geometry objs={objs} adv={adv} />
+          {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} adv={adv} />}
           {sameType && (
             <Section
               title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
               defaultOpen={objs[0].type !== 'block'}
             >
-              <StyleFields objs={objs} />
+              <StyleFields objs={objs} adv={adv} />
             </Section>
           )}
-          {one && <Content o={one} />}
+          {one && <Content o={one} adv={adv} />}
           <Actions multi={!one} />
         </>
       )}

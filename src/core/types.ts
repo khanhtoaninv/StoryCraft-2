@@ -1,4 +1,4 @@
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 1).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 2).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -50,8 +50,17 @@ export type SizeMode = 'fixed' | 'fill' | 'hug';
 export interface Sizing {
   w?: SizeMode;
   h?: SizeMode;
+  /** Rộng nhỏ / lớn nhất. */
   min?: number | null;
   max?: number | null;
+  /** Cao nhỏ / lớn nhất. */
+  minH?: number | null;
+  maxH?: number | null;
+  /** Cỡ cố định theo % của Block cha (thay cho w / h). */
+  wPct?: number | null;
+  hPct?: number | null;
+  /** Trọng số khi lấp đầy (mặc định 1). */
+  grow?: number | null;
 }
 export interface BlockLayout {
   mode: 'flex' | 'grid';
@@ -84,6 +93,11 @@ export interface ObjStyle {
   strokeW?: number;
   cap?: 'round' | 'butt';
   alignSelf?: 'start' | 'center' | 'end' | 'stretch';
+  /** Viền chữ (px) và màu viền chữ. */
+  textStroke?: number;
+  textStrokeColor?: ColorRef;
+  /** Bóng chữ: tên bóng trong theme hoặc 'none'. */
+  textShadow?: string;
   [k: string]: unknown;
 }
 
@@ -92,6 +106,21 @@ export interface ImageItem {
   src?: string;
   color?: ColorRef;
   shape?: 'rect' | 'circle';
+  /** Vùng cắt ảnh: x, y = điểm neo (0–100 %), zoom = 1–2,5 (SPEC §2.1, §3). */
+  crop?: { x: number; y: number; zoom: number };
+  /** Chữ trên hình. */
+  text?: string;
+  [k: string]: unknown;
+}
+export const MAX_ITEMS = 12;
+export type ImageRatio = 'free' | '1:1' | '4:3' | '3:4' | '16:9';
+
+/** Mẫu người dùng lưu lại ("Mẫu của tôi", SPEC §11.4). */
+export interface Template {
+  id: string;
+  name: string;
+  kind: 'block' | 'contentCard' | 'quizCard' | 'task';
+  objects?: Obj[];
   [k: string]: unknown;
 }
 
@@ -107,6 +136,8 @@ export interface Obj {
   hidden?: boolean;
   locked?: boolean;
   group?: string | null;
+  /** Tên nhóm, lưu ở mọi thành viên. */
+  groupName?: string;
   style?: ObjStyle;
   states?: Record<string, unknown>;
   fx?: Record<string, unknown>;
@@ -180,18 +211,18 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 1;
+  formatVersion: 2;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
   theme: Theme;
   library: Record<string, Asset>;
   scenes: Scene[];
-  templates?: Record<string, unknown>[];
+  templates?: Template[];
   status?: 'draft' | 'done';
   rev?: number;
   doneAt?: number | null;
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;

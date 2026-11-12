@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { Course, Layer, Slide } from '../core/types';
 import './lecture.css';
-import { ObjectView, type ViewCtx } from './ObjectView';
+import { assetSrc, ObjectView, type ViewCtx } from './ObjectView';
 import { colorOf } from './theme';
 
 /**
@@ -37,6 +37,15 @@ export function LayerView({
         <div
           className="lt-layer__bg"
           style={{ background: colorOf(theme, bg.color, 'paper'), opacity: bg.opacity ?? 1 }}
+        />
+      )}
+      {bg?.image && assetSrc(ctx.course, bg.image) && (
+        <img
+          className="lt-layer__bgimg"
+          src={assetSrc(ctx.course, bg.image)!}
+          alt=""
+          draggable={false}
+          style={{ opacity: bg.opacity ?? 1 }}
         />
       )}
       {rootObjects(layer).map((o) => (

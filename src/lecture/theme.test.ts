@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Obj, Theme } from '../core/types';
-import { resolveStyle, themeDefaults } from './style';
+import { contentsOf, resolveStyle, textOf, themeDefaults } from './style';
 import {
   BUILTIN_THEMES,
   checkTheme,
@@ -98,6 +98,64 @@ describe('theme (mốc 4)', () => {
       borderW: 0,
       shadow: 'none',
     });
+  });
+});
+
+describe('giá trị suy ra và kiểu chữ bổ sung (mốc 4, SPEC §7.3)', () => {
+  it('màu chữ theo theme tự đổi cho đủ tương phản trên nền của đối tượng', () => {
+    const dark = resolveStyle(text({ fill: 'token:color.ink' }), DEFAULT_THEME, frame);
+    expect(dark.color).not.toBe(DEFAULT_THEME.tokens.color.ink);
+    expect(contrast(dark.color, dark.fill!)).toBeGreaterThanOrEqual(4.5);
+    // Nền sáng thì giữ màu chữ của theme.
+    expect(resolveStyle(text({ fill: 'token:color.card' }), DEFAULT_THEME, frame).color).toBe(
+      DEFAULT_THEME.tokens.color.ink,
+    );
+    // Không có nền thì không đổi.
+    expect(resolveStyle(text(), DEFAULT_THEME, frame).color).toBe(DEFAULT_THEME.tokens.color.ink);
+  });
+  it('màu chữ đã chỉnh riêng thì không tự đổi', () => {
+    const r = resolveStyle(
+      text({ fill: 'token:color.ink', color: '#222222' }),
+      DEFAULT_THEME,
+      frame,
+    );
+    expect(r.color).toBe('#222222');
+  });
+  it('viền chữ và bóng chữ: mặc định không có, bật thì lấy bóng từ theme', () => {
+    const a = resolveStyle(text(), DEFAULT_THEME, frame);
+    expect([a.textStroke, a.textShadow]).toEqual([0, 'none']);
+    const b = resolveStyle(text({ textStroke: 4, textShadow: 'soft' }), DEFAULT_THEME, frame);
+    expect(b.textStroke).toBe(4);
+    expect(b.textShadow).toBe(DEFAULT_THEME.tokens.shadow!.soft);
+    expect(resolveStyle(text({ textShadow: 'soft' }), ocean, frame).textShadow).toBe(
+      ocean.tokens.shadow!.soft,
+    );
+  });
+  it('nhiều nội dung: kiểu tính theo nội dung đang hiện, chữ thuần bỏ định dạng', () => {
+    const o: Obj = { ...text(), text: ['một', '<b>hai</b>'] };
+    expect(contentsOf(o)).toHaveLength(2);
+    expect(textOf(o, 1)).toBe('hai');
+    expect(textOf(o, 9)).toBe('hai');
+    expect(textOf({ ...text(), text: 'đơn' })).toBe('đơn');
+  });
+  it('Hình tròn theo hình đang hiện', () => {
+    const img: Obj = {
+      id: 'i',
+      type: 'image',
+      name: 'i',
+      x: 0,
+      y: 0,
+      w: 200,
+      h: 100,
+      img: {
+        items: [
+          { kind: 'color', shape: 'rect' },
+          { kind: 'color', shape: 'circle' },
+        ],
+      },
+    };
+    expect(resolveStyle(img, DEFAULT_THEME, frame, 1).radius).toBe(50);
+    expect(resolveStyle(img, DEFAULT_THEME, frame, 0).radius).toBeLessThan(50);
   });
 });
 

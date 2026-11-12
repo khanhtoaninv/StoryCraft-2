@@ -114,7 +114,9 @@ function ObjRows({ layer, parent, depth }: { layer: Layer; parent: string | null
           style={{ paddingLeft: 8 + depth * 14 }}
         >
           <Icon name="layers" />
-          <span className="ui-name">Nhóm · {n} đối tượng</span>
+          <span className="ui-name">
+            {o.groupName ? `${o.groupName} · ` : ''}Nhóm · {n} đối tượng
+          </span>
         </div>,
       );
     }

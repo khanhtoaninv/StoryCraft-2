@@ -1,5 +1,6 @@
 import Ajv2020 from 'ajv/dist/2020';
 import schema from '../../docs/schema/course.schema.json';
+import { migrateCourse } from './migrate';
 import { FORMAT_VERSION, type Course } from './types';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -7,8 +8,12 @@ const check = ajv.compile(schema);
 
 export type Validation = { ok: true; course: Course } | { ok: false; errors: string[] };
 
-/** Kiểm một giá trị bất kỳ có phải course hợp lệ không (schema + luật bổ sung). */
-export function validateCourse(data: unknown): Validation {
+/**
+ * Kiểm một giá trị bất kỳ có phải course hợp lệ không (schema + luật bổ sung).
+ * Dữ liệu bản định dạng cũ được chuyển lên bản hiện tại trước khi kiểm; `course` trả về là bản đã chuyển.
+ */
+export function validateCourse(input: unknown): Validation {
+  const data = migrateCourse(input);
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     return { ok: false, errors: ['Tệp không phải là một course (cần một đối tượng JSON).'] };
   }

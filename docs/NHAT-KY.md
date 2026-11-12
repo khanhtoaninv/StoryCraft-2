@@ -1,17 +1,18 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Mốc:** 0, 1, 2, 3, 4 đã code xong và **đã chạy test, đạt 122/122** (đơn vị 48/48, trình duyệt 74/74, gồm hồi quy mốc 0). Chờ người dùng duyệt. Chưa sang mốc 5.
-- **Đã làm (mốc 1–4):**
-  - Mốc 1: kiểu dữ liệu + kiểm hợp lệ (Ajv theo schema, id trùng, formatVersion); hàm `edit` trung tâm (`src/core/store.ts`); hoàn tác / làm lại 200 bước, gộp 1,5 s; lưu IndexedDB qua giao diện `CourseStorage`; màn danh sách course (tạo, mở, nhân bản, đổi tên, xóa có hỏi); xuất / nhập JSON.
-  - Mốc 2: thanh bên Scene / Slide / Layer / cây đối tượng / Trash; màn thao tác (chọn, kéo, đổi cỡ, xoay, bắt dính, khung chọn, sửa chữ tại chỗ, phóng / vừa khung); phím tắt §8.6 (trừ Ctrl K); xóa có hỏi + "Không nhắc lại" + hậu quả; thanh công cụ §8.3; Panel theo ngữ cảnh; 7 đối tượng cơ bản + Audio, Video (chỉ hình, chưa phát).
-  - Mốc 3: Block flex / lưới, cỡ con, "Tự do trong Block", lồng nhiều cấp, 6 mẫu, kéo thả có vạch chỉ chỗ thả, Alt = tự do, Ctrl Alt G, Bỏ Block, tay nắm khoảng cách / lề, báo tràn, cảnh báo quá 6 cấp, Panel Block và "Trong Block", đổi tỉ lệ khung.
-  - Mốc 4: theme mặc định + theme thứ hai "Biển đêm"; mọi kiểu lấy từ token; chấm "chỉnh riêng" + "về theme" từng ô và cả đối tượng; đổi theme; nhập / xuất theme có kiểm (bù khóa thiếu, từ chối sai kiểu / tương phản kém); cảnh báo chữ nhỏ; hỏi "Cập nhật theme"; `prefers-reduced-motion`.
-- **Kiểm (12/11/2026):** `npm test` đạt 48/48; `npm run test:e2e` đạt 74/74, chạy 2 lần liên tiếp đều xanh (`shell` 12, `m1-data` 10, `m2-editor` 26, `m3-block` 13, `m4-theme` 13). Lint, build sạch. Lần chạy đầu có 2 chỗ đỏ, đều do tệp kiểm chứ không do app: hàm trợ giúp trong `e2e/helpers.ts` gọi nhầm biến ngoài trình duyệt; kiểm "UI không đổi điểm ảnh" chụp ảnh trước khi phông chữ tải xong. Thêm 1 chỗ đỏ ở kiểm đơn vị do một dòng chú thích trong `src/lecture/theme.ts` nhắc tên token UI.
-- **Việc dở dang / bước kế tiếp:** không còn việc dở. (1) Người dùng duyệt mốc 0–4 và mục "Tự quyết"; (2) làm mốc 5 khi có lệnh "code".
-- **Chưa làm trong mốc 1–4 (so với đặc tả §3, §8, §2.9, §7):** hít khoảng cách đều; đổi cỡ / xoay nhiều đối tượng cùng lúc; định dạng chữ trong dòng, viền chữ, bóng chữ; Text nhiều nội dung, Hình nhiều hình (chỉ vẽ nội dung đầu); chỉnh khung cắt ảnh, tỉ lệ hình; nhấp đúp lề co khít; tên nhóm; "Cơ bản / Nâng cao"; chọn tệp cho Audio / Video; cỡ cố định theo % và trọng số lấp đầy (schema chưa có khóa); min / max chỉ áp trục chính; tay nắm lề chỉ đổi lề đều 4 phía; "Mẫu của tôi"; cảnh nền và hiệu ứng nền động của theme; màu chữ tự đủ tương phản; ô lệnh nhanh Ctrl K (mốc 8). Panel mục Trạng thái / Hiệu ứng / Trigger thuộc mốc 5.
+- **Mốc:** 0–4 đã code và đã chạy test đạt 122/122 (commit `d8bf50b`, đã gộp `main`). Sau đó **đã code bù các việc còn thiếu của mốc 2–4, CHƯA chạy test** (chờ lệnh "chạy test"). Chưa sang mốc 5.
+- **Đợt làm bù (12/11/2026), đã code, chưa chạy test:**
+  - Mốc 2: hít khoảng cách đều (có vạch báo); đổi cỡ và xoay nhiều đối tượng bằng khung bao chung; chữ có định dạng trong dòng (đậm, nghiêng, gạch chân, màu theo token, cỡ) với thanh định dạng khi sửa tại chỗ; viền chữ, bóng chữ; Text nhiều nội dung (tối đa 12); nhấp đúp tay nắm ở lề để co khít; Hình nhiều hình (tối đa 12), tỉ lệ 1:1 / 4:3 / 3:4 / 16:9, khung cắt ảnh (bấm đúp, kéo, cuộn 100–250 %), chữ trên hình; Audio / Video chọn tệp hoặc link, Video có tự phát / nút điều khiển; tên nhóm; Cơ bản / Nâng cao; ảnh nền của layer.
+  - Mốc 3: cỡ cố định theo % Block cha, trọng số lấp đầy, min / max riêng cho rộng và cao; lề từng cạnh (Panel và 4 tay nắm, Shift = cả bốn cạnh); "Mẫu của tôi" cho Block (lưu trong course, chèn từ menu Block, xóa có hỏi).
+  - Mốc 4: màu chữ theo theme tự đổi cho đủ tương phản trên nền của chính đối tượng.
+  - **Đổi cấu trúc dữ liệu: `formatVersion` 1 → 2** (schema, `course-mau.json`, hàm chuyển `src/core/migrate.ts`). Course bản 1 vẫn nhập / mở được, tự nâng lên bản 2.
+- **Kiểm:** đã VIẾT, chưa chạy: đơn vị `src/lecture/rich.test.ts`, `src/app/snap.test.ts`, thêm ca trong `core.test.ts`, `theme.test.ts`; trình duyệt `e2e/bo-sung.spec.ts` (mới), thêm ca trong `m3-block.spec.ts`, `m1-data.spec.ts`. Đã sửa ca cũ bị ảnh hưởng: tay nắm lề (giờ đổi một cạnh), formatVersion lạ. Mới chạy typecheck, lint, build (sạch) và mở thử app bằng trình duyệt (không phải bộ kiểm).
+- **Việc dở dang / bước kế tiếp:** (1) người dùng ra lệnh "chạy test" → chạy `npm test` và `npm run test:e2e` (cả hồi quy mốc 0–4), sửa kiểm đỏ; (2) duyệt mốc 0–4 và mục "Tự quyết"; (3) mốc 5 khi có lệnh "code".
+- **Vẫn chưa làm, vì thuộc mốc sau hoặc theme chưa có dữ liệu:** chuyển nội dung / hình bằng trigger, sự kiện "xem hết các hình", âm theo hình, âm đọc của Text, phát Audio / Video, Panel mục Trạng thái / Hiệu ứng / Trigger (mốc 5); thư viện mẫu cá nhân trên máy, xuất / nhập mẫu, mẫu cho card và Task (mốc 6, 8); cảnh nền và hiệu ứng nền động của theme (theme mặc định để trống, cần mốc 5); ô lệnh nhanh Ctrl K (mốc 8).
+- **Giới hạn đã biết của đợt làm bù:** đổi cỡ / xoay chung chỉ cho đối tượng đặt thẳng trên layer (không cho con trong Block); cỡ chữ trong dòng có 3 mức (nhỏ 0,75 · thường · lớn 1,5); chữ vốn đã đậm theo theme (cỡ L, XL) thì nút Đậm trong dòng không làm đậm thêm; màu trong dòng chọn từ 6 màu theme.
 - **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0–4; các mục "Tự quyết" (đặc biệt: nghĩa của `text.*.pct`, token `ui.accentStrong`); quy tắc "code xong chờ lệnh chạy test".
+- **Chờ người dùng duyệt:** mốc 0–4; các mục "Tự quyết" (đặc biệt: `text.*.pct`, `ui.accentStrong`, nâng `formatVersion` lên 2); quy tắc "code xong chờ lệnh chạy test".
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -42,6 +43,18 @@
 - **(Mốc 4) Nhập theme:** khóa thiếu thì bù từ theme mặc định và báo; sai kiểu, mã màu sai, hoặc cặp chữ / nền dưới 4,5 : 1 thì từ chối. Theme nhập áp thẳng vào course đang mở (chưa có thư viện theme cá nhân).
 - **(Mốc 4) Block bật nền / viền** lưu như chỉnh riêng (chọn màu theme trong ô màu thì vẫn theo theme).
 - **(Kiểm) Sửa `e2e/shell.spec.ts` của mốc 0:** tạo course rồi mới kiểm khung, vì trang đầu giờ là danh sách course.
+- **(Làm bù) Nâng `formatVersion` lên 2.** Lý do: cỡ theo % và trọng số cần khóa mới trong `sizing` mà schema bản 1 cấm khóa lạ. Bản 2 thêm `sizing.wPct / hPct / grow / minH / maxH`, `groupName`, `trashLayer`, cấu trúc của `templates`. Dữ liệu bản 1 hợp lệ ở bản 2 nên hàm chuyển chỉ nâng số bản (và bỏ mẫu thiếu trường). `min / max` cũ giờ là giới hạn chiều rộng.
+- **(Làm bù) Chữ có định dạng trong dòng** lưu ngay trong chuỗi `text` bằng vài thẻ cố định (`<b>`, `<i>`, `<u>`, `<span data-color data-size>`); chuỗi không có thẻ là chữ thường (dữ liệu cũ giữ nguyên). Màu trùng màu theme lưu thành token. Thẻ lạ không được hiểu là định dạng (không chạy mã).
+- **(Làm bù) Nội dung / hình đang hiện khi soạn** của đối tượng nhiều nội dung là trạng thái lúc soạn, không lưu vào course (khi dạy bắt đầu từ nội dung đầu; chuyển bằng trigger ở mốc 5).
+- **(Làm bù) Vùng cắt ảnh** lưu ở từng hình: `img.items[i].crop = { x, y, zoom }`, x / y là điểm neo 0–100 %, zoom 1–2,5. Tỉ lệ hình lưu ở `img.ratio`; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao.
+- **(Làm bù) Tên nhóm** lưu ở khóa `groupName` của mọi thành viên (nhóm không có đối tượng riêng theo §2.5).
+- **(Làm bù) Cơ bản / Nâng cao:** mặc định Cơ bản, được nhớ. Nâng cao thêm: viền / bóng chữ, độ đậm, đầu nét, min / max, lề từng cạnh, danh sách nhiều nội dung / nhiều hình.
+- **(Làm bù) Tay nắm lề:** kéo một cạnh đổi lề cạnh đó; giữ Shift đổi cả bốn cạnh. Bốn cạnh bằng nhau thì lưu thành một số.
+- **(Làm bù) Đổi cỡ nhiều đối tượng:** tay nắm ở góc co giãn tự do theo hai chiều, tay nắm ở cạnh hoặc giữ Shift thì giữ tỉ lệ cả cụm.
+- **(Làm bù) Hít khoảng cách đều** chỉ thử khi không bắt được mép / tâm trên trục đó, và chỉ với đối tượng đặt thẳng trên layer.
+- **(Làm bù) "Mẫu của tôi"** mới làm cho Block, lưu trong `course.templates`; phần thư viện cá nhân trên máy và xuất / nhập để mốc 6, 8.
+- **(Làm bù) Màu chữ tự đủ tương phản:** chỉ áp khi màu chữ chưa chỉnh riêng và đối tượng có nền đặc; chọn màu tương phản nhất trong `ink`, `card`, `paper`.
+- **(Làm bù) Audio / Video:** tệp tải lên lưu vào `course.library` (kiểu audio / video); link lưu thẳng ở `config.src`.
 
 ## Đề nghị sửa đặc tả
 - §9.2.2 và §9.3: thêm token `ui.accentStrong` cho chữ / nút chính, vì `#0D9488` không đạt tương phản AA 4,5 : 1 với chữ (chỉ ~3,8 : 1). Đang áp dụng tạm trong mã, chờ duyệt.
@@ -49,6 +62,9 @@
 - §7.2 / theme: ghi rõ `text.*.pct` là phần trăm của gì (đang hiểu là px ở khung 1080).
 - §8.8 / schema: ghi nhận khóa `trashLayer` (layer cũ của đối tượng trong Trash) vào schema đối tượng.
 - `KE-HOACH-DUNG.md` mốc 2: đã bổ sung thanh công cụ, nút chia đều, đối tượng Audio / Video (người dùng duyệt "Ok" ngày 12/11/2026).
+- §2.1, §2.4 và ví dụ JSON trong `SPEC.md`: `formatVersion` giờ là 2; `sizing` có thêm `wPct`, `hPct`, `grow`, `minH`, `maxH`; đối tượng có `groupName`, `trashLayer`; `templates` có `{ id, name, kind, objects }`. Schema và course mẫu đã cập nhật; `SPEC.md` chưa sửa (chờ duyệt).
+- §3 Text: ghi rõ cách lưu định dạng trong dòng (đang dùng thẻ trong chuỗi `text`) và các mức cỡ chữ trong dòng.
+- §3 Hình: ghi rõ `img.ratio`, `img.items[i].crop`, `img.items[i].text`.
 
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
@@ -58,3 +74,5 @@
 - 12/11/2026: bổ sung mốc 2 trong `KE-HOACH-DUNG.md` (thanh công cụ, chia đều, Audio / Video), người dùng duyệt.
 - 12/11/2026: code xong mốc 1, 2, 3, 4 và viết bộ kiểm. Test: chưa chạy (chờ lệnh). Typecheck, lint, build sạch.
 - 12/11/2026: chạy test mốc 0–4 theo lệnh. Đạt 122/122 (đơn vị 48/48, trình duyệt 74/74). Sửa 3 chỗ trong tệp kiểm / chú thích, không sửa hành vi app.
+- 12/11/2026: đẩy git, gộp `main` tại `d8bf50b` theo lệnh.
+- 12/11/2026: code bù các việc còn thiếu của mốc 2–4 và viết kiểm; nâng `formatVersion` lên 2 kèm hàm chuyển. Test: chưa chạy (chờ lệnh). Typecheck, lint, build sạch.

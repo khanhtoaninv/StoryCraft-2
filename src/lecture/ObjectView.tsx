@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
-import type { BlockLayout, Course, Layer, Obj, Theme } from '../core/types';
+import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
 import { LectureIcon } from './icons';
-import { resolveStyle, textOf, type Resolved } from './style';
+import { parseRich } from './rich';
+import { contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, unit } from './theme';
 
 export interface ViewCtx {
@@ -10,11 +11,13 @@ export interface ViewCtx {
   layer: Layer;
   /** Đối tượng đang sửa chữ tại chỗ (chỉ khi soạn). */
   editingId?: string | null;
-  onTextCommit?: (id: string, text: string) => void;
+  onTextCommit?: (id: string, el: HTMLElement) => void;
   /** Dời tạm khi đang kéo (chưa ghi vào dữ liệu). */
   offsets?: Map<string, { dx: number; dy: number }>;
   /** Kích thước / góc tạm khi đang đổi cỡ, xoay. */
   preview?: Map<string, Partial<Pick<Obj, 'x' | 'y' | 'w' | 'h' | 'rot'>>>;
+  /** Nội dung / hình đang hiện của đối tượng nhiều nội dung (id → chỉ số). */
+  shown?: Record<string, number>;
   /** true = khi dạy / ảnh thu nhỏ: đối tượng `hidden` không vẽ. */
   play?: boolean;
 }
@@ -28,6 +31,7 @@ const JUSTIFY = {
 };
 const ALIGN = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' };
 
+/** Lề trong [trên, phải, dưới, trái]. */
 export function paddingOf(
   theme: Theme,
   layout: BlockLayout,
@@ -50,17 +54,17 @@ function blockCss(theme: Theme, layout: BlockLayout, u: number, clip: boolean): 
     overflow: clip ? 'hidden' : 'visible',
   };
   if (layout.mode === 'grid') {
+    const j =
+      layout.justify === 'between' || layout.justify === 'around'
+        ? 'stretch'
+        : (layout.justify ?? 'stretch');
     return {
       ...css,
       display: 'grid',
       gridTemplateColumns: `repeat(${layout.cols ?? 2}, minmax(0, 1fr))`,
       gridTemplateRows: layout.rows ? `repeat(${layout.rows}, minmax(0, 1fr))` : undefined,
       gridAutoRows: layout.rows ? undefined : 'minmax(0, 1fr)',
-      justifyItems: ALIGN[
-        layout.justify === 'between' || layout.justify === 'around'
-          ? 'stretch'
-          : (layout.justify ?? 'stretch')
-      ] as CSSProperties['justifyItems'],
+      justifyItems: ALIGN[j] as CSSProperties['justifyItems'],
       alignItems: ALIGN[layout.align ?? 'stretch'],
     };
   }
@@ -100,16 +104,24 @@ function placement(o: Obj, parent: Obj | null, ctx: ViewCtx): CSSProperties {
     };
   }
   const layout = parent.layout!;
-  const sw = o.sizing?.w ?? 'fixed';
-  const sh = o.sizing?.h ?? 'fixed';
+  const z = o.sizing ?? {};
+  const sw = z.w ?? 'fixed';
+  const sh = z.h ?? 'fixed';
   const hug = canHug(o);
+  // Cỡ cố định: px, hoặc % của Block cha khi có wPct / hPct (đang đổi cỡ bằng tay nắm thì dùng px tạm).
+  const fixedW = z.wPct != null && pv?.w === undefined ? `${z.wPct}%` : g.w;
+  const fixedH = z.hPct != null && pv?.h === undefined ? `${z.hPct}%` : g.h;
   const css: CSSProperties = { position: 'relative', transform, flex: '0 0 auto' };
   const selfAlign = o.style?.alignSelf ? ALIGN[o.style.alignSelf as keyof typeof ALIGN] : undefined;
+  if (z.min != null) css.minWidth = z.min;
+  if (z.max != null) css.maxWidth = z.max;
+  if (z.minH != null) css.minHeight = z.minH;
+  if (z.maxH != null) css.maxHeight = z.maxH;
 
   if (layout.mode === 'grid') {
     css.width =
-      sw === 'fixed' || (sw === 'hug' && !hug) ? g.w : sw === 'hug' ? 'max-content' : undefined;
-    css.height = sh === 'fixed' || (sh === 'hug' && !hug) ? g.h : undefined;
+      sw === 'fixed' || (sw === 'hug' && !hug) ? fixedW : sw === 'hug' ? 'max-content' : undefined;
+    css.height = sh === 'fixed' || (sh === 'hug' && !hug) ? fixedH : undefined;
     css.justifySelf = sw === 'fill' ? 'stretch' : (selfAlign ?? 'start');
     css.alignSelf = sh === 'fill' ? 'stretch' : 'start';
     return css;
@@ -119,16 +131,16 @@ function placement(o: Obj, parent: Obj | null, ctx: ViewCtx): CSSProperties {
   const cross = row ? sh : sw;
   const mainProp = row ? 'width' : 'height';
   const crossProp = row ? 'height' : 'width';
-  const mainSize = row ? g.w : g.h;
-  const crossSize = row ? g.h : g.w;
+  const mainSize = row ? fixedW : fixedH;
+  const crossSize = row ? fixedH : fixedW;
   if (main === 'fill') {
-    css.flex = '1 1 0';
-    css[row ? 'minWidth' : 'minHeight'] = 0;
+    css.flex = `${z.grow ?? 1} 1 0`;
+    if (css[row ? 'minWidth' : 'minHeight'] === undefined) css[row ? 'minWidth' : 'minHeight'] = 0;
   } else if (main === 'fixed' || !hug) {
     css[mainProp] = mainSize;
   } else if (row) {
     css.width = 'max-content';
-    css.maxWidth = '100%';
+    if (css.maxWidth === undefined) css.maxWidth = '100%';
   }
   if (cross === 'fill') {
     css.alignSelf = 'stretch';
@@ -138,8 +150,6 @@ function placement(o: Obj, parent: Obj | null, ctx: ViewCtx): CSSProperties {
     css.alignSelf =
       selfAlign ?? (layout.align === 'stretch' || !layout.align ? 'flex-start' : undefined);
   }
-  if (o.sizing?.min != null) css[row ? 'minWidth' : 'minHeight'] = o.sizing.min;
-  if (o.sizing?.max != null) css[row ? 'maxWidth' : 'maxHeight'] = o.sizing.max;
   return css;
 }
 
@@ -164,7 +174,40 @@ function textCss(r: Resolved): CSSProperties {
     textDecoration: r.underline ? 'underline' : undefined,
     textAlign: r.align,
     justifyContent: { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[r.valign],
+    WebkitTextStroke: r.textStroke ? `${r.textStroke}px ${r.textStrokeColor}` : undefined,
+    paintOrder: r.textStroke ? 'stroke fill' : undefined,
+    textShadow: r.textShadow !== 'none' ? r.textShadow.split(/,(?![^(]*\))/)[0] : undefined,
   };
+}
+
+/** Các đoạn chữ có định dạng trong dòng. Giữ data-color / data-size để lúc sửa tại chỗ đọc lại được. */
+function RichText({ content, theme }: { content: string; theme: Theme }) {
+  const runs = parseRich(content);
+  if (runs.length === 1 && Object.keys(runs[0]).length === 1) return <>{runs[0].text}</>;
+  return (
+    <>
+      {runs.map((r, i) => {
+        let node: ReactNode = r.text;
+        if (r.u) node = <u>{node}</u>;
+        if (r.i) node = <i>{node}</i>;
+        if (r.b) node = <b>{node}</b>;
+        if (!r.color && !r.size) return <span key={i}>{node}</span>;
+        return (
+          <span
+            key={i}
+            data-color={r.color}
+            data-size={r.size}
+            style={{
+              color: r.color ? colorOf(theme, r.color) : undefined,
+              fontSize: r.size ? `${r.size}em` : undefined,
+            }}
+          >
+            {node}
+          </span>
+        );
+      })}
+    </>
+  );
 }
 
 /** Ảnh mẫu vẽ theo màu theme (SPEC §3, Hình). */
@@ -180,17 +223,34 @@ function SampleImage({ theme }: { theme: Theme }) {
   );
 }
 
-function assetSrc(course: Course, ref: string | undefined | null): string | null {
+export function assetSrc(course: Course, ref: string | undefined | null): string | null {
   if (!ref) return null;
   if (ref.startsWith('asset:')) return course.library[ref.slice(6)]?.src ?? null;
   return ref;
+}
+
+/** Hình đang hiện của đối tượng Hình (nhiều hình: tối đa 12). */
+export function imageItemAt(obj: Obj, index = 0): ImageItem {
+  const items = obj.img?.items ?? [];
+  return items[Math.min(Math.max(index, 0), items.length - 1)] ?? { kind: 'color' };
+}
+
+/** CSS vùng cắt ảnh: neo tại (x %, y %), phóng 100–250 %. */
+export function cropCss(crop: ImageItem['crop']): CSSProperties {
+  const c = crop ?? { x: 50, y: 50, zoom: 1 };
+  return {
+    objectPosition: `${c.x}% ${c.y}%`,
+    transform: c.zoom !== 1 ? `scale(${c.zoom})` : undefined,
+    transformOrigin: `${c.x}% ${c.y}%`,
+  };
 }
 
 export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null; ctx: ViewCtx }) {
   const { course, layer } = ctx;
   const theme = course.theme;
   if (ctx.play && obj.hidden) return null;
-  const r = resolveStyle(obj, theme, course.frame);
+  const index = ctx.shown?.[obj.id] ?? 0;
+  const r = resolveStyle(obj, theme, course.frame, index);
   const u = unit(course.frame);
   const style: CSSProperties = { ...placement(obj, parent, ctx), ...boxCss(r) };
   const common = {
@@ -200,18 +260,6 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
     'data-small': r.small ? '1' : undefined,
   };
   const editing = ctx.editingId === obj.id;
-
-  const text = (
-    <span
-      className="lt-text__inner"
-      data-text-of={obj.id}
-      contentEditable={editing ? 'plaintext-only' : undefined}
-      suppressContentEditableWarning
-      onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget.innerText) : undefined}
-    >
-      {textOf(obj)}
-    </span>
-  );
 
   let cls = 'lt-obj';
   let body: ReactNode = null;
@@ -224,24 +272,51 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
       break;
     }
     case 'text':
-    case 'button':
+    case 'button': {
       cls += ' lt-text';
       Object.assign(style, textCss(r));
       if (obj.type === 'button') style.padding = `0 ${theme.tokens.space.sm * u}px`;
-      body = text;
+      const content = contentAt(obj, index);
+      body = (
+        // Đổi key khi vào / ra chế độ sửa hoặc khi nội dung đổi: DOM do người dùng gõ không lẫn với DOM của React.
+        <span
+          key={`${editing ? 'e' : 'v'}:${index}:${content}`}
+          className="lt-text__inner"
+          data-text-of={obj.id}
+          contentEditable={editing || undefined}
+          suppressContentEditableWarning
+          onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
+        >
+          <RichText content={content} theme={theme} />
+        </span>
+      );
       break;
+    }
     case 'image': {
       cls += ' lt-img';
-      const item = obj.img?.items?.[0] ?? { kind: 'color' as const };
+      const item = imageItemAt(obj, index);
       const src = item.kind === 'image' ? assetSrc(course, item.src) : null;
       if (item.kind === 'color' && item.color)
         style.background = colorOf(theme, item.color, 'secondary');
       if (item.kind !== 'color') style.background = undefined;
-      body = src ? (
-        <img src={src} alt="" draggable={false} />
-      ) : item.kind !== 'color' ? (
-        <SampleImage theme={theme} />
-      ) : null;
+      body = (
+        <>
+          {src ? (
+            <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />
+          ) : item.kind !== 'color' ? (
+            <SampleImage theme={theme} />
+          ) : null}
+          {item.text && (
+            <span
+              className="lt-img__text"
+              data-img-text
+              style={textCss({ ...r, align: 'center', valign: 'middle' })}
+            >
+              {item.text}
+            </span>
+          )}
+        </>
+      );
       break;
     }
     case 'line':
@@ -271,14 +346,14 @@ export function ObjectView({ obj, parent, ctx }: { obj: Obj; parent: Obj | null;
       style.color = r.color;
       style.overflow = 'hidden';
       const src = assetSrc(course, obj.config?.src as string | null);
-      body =
-        src && !/youtu/.test(src) ? (
-          <video src={src} muted />
-        ) : (
-          <div style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}>
-            <LectureIcon name="play" />
-          </div>
-        );
+      const file = src && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(src);
+      body = file ? (
+        <video src={src} muted preload="metadata" />
+      ) : (
+        <div style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}>
+          <LectureIcon name="play" />
+        </div>
+      );
       break;
     }
     case 'backdrop':

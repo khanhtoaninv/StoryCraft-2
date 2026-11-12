@@ -162,3 +162,20 @@ test('đổi tên course tại chỗ ở thanh trên', async ({ page }) => {
   await page.keyboard.press('Enter');
   expect((await course(page)).title).toBe('Tên mới');
 });
+
+test('nhập course bản định dạng 1: tự chuyển lên bản hiện tại, nội dung giữ nguyên', async ({
+  page,
+}) => {
+  const v1 = { ...sampleCourse(), formatVersion: 1 };
+  await page.goto('/');
+  await page.getByTestId('course-file').setInputFiles({
+    name: 'ban-1.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(v1)),
+  });
+  await expect(page.getByTestId('course-item')).toHaveCount(1);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const stored = await page.evaluate(() => (window as any).__sc.storage.load('c_demo'));
+  expect(stored.formatVersion).toBe(2);
+  expect(stored).toEqual(sampleCourse());
+});
