@@ -1,0 +1,86 @@
+/*
+ * Bộ token UI của app (SPEC §9.3). CHỈ dành cho lớp UI của app.
+ * Không dùng chung với token theme bài giảng (SPEC §1.2). Mọi mã màu của UI nằm ở tệp này.
+ * Mỗi token có giá trị sáng và tối; thang khoảng cách bậc 4 px.
+ */
+:root {
+  --ui-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ui-size-xs: 12px;
+  --ui-size-sm: 13px;
+  --ui-size-md: 14px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 8px;
+  --ui-rowH: 28px;
+  --ui-topH: 44px;
+  --ui-dur: 160ms;
+}
+
+:root,
+:root[data-ui-theme='light'] {
+  color-scheme: light;
+  --ui-bg: #f4f4f5;
+  --ui-surface: #ffffff;
+  --ui-surfaceAlt: #ececef;
+  --ui-border: #d4d4d8;
+  --ui-text: #18181b;
+  --ui-textMuted: #52525b;
+  --ui-accent: #0d9488;
+  --ui-accentStrong: #0f766e; /* chữ / viền màu nhấn trên nền sáng (đủ tương phản AA) */
+  --ui-accentText: #ffffff; /* chữ trên nền accentStrong (nút chính) */
+  --ui-danger: #b91c1c;
+  --ui-warning: #ea580c;
+  --ui-focus: #0f766e;
+  --ui-selection: #ccfbf1;
+  --ui-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+  /* Màu loại đối tượng (chấm đầu Panel, cây Layer); luôn kèm icon hoặc chữ */
+  --ui-kind-block: #6d28d9;
+  --ui-kind-text: #1d4ed8;
+  --ui-kind-image: #be185d;
+  --ui-kind-line: #4d7c0f;
+  --ui-kind-backdrop: #52525b;
+  --ui-kind-audio: #b45309;
+  --ui-kind-video: #c2410c;
+  --ui-kind-icon: #0e7490;
+  --ui-kind-button: #0f766e;
+  --ui-kind-hotspot: #a21caf;
+  --ui-kind-card: #4338ca;
+  --ui-kind-quiz: #b91c1c;
+  --ui-kind-lesson: #15803d;
+}
+
+:root[data-ui-theme='dark'] {
+  color-scheme: dark;
+  --ui-bg: #111113;
+  --ui-surface: #1b1b1f;
+  --ui-surfaceAlt: #26262b;
+  --ui-border: #3f3f46;
+  --ui-text: #fafafa;
+  --ui-textMuted: #a1a1aa;
+  --ui-accent: #14b8a6;
+  --ui-accentStrong: #2dd4bf;
+  --ui-accentText: #042f2e;
+  --ui-danger: #f87171;
+  --ui-warning: #fb923c;
+  --ui-focus: #2dd4bf;
+  --ui-selection: #134e4a;
+  --ui-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  --ui-kind-block: #a78bfa;
+  --ui-kind-text: #60a5fa;
+  --ui-kind-image: #f472b6;
+  --ui-kind-line: #a3e635;
+  --ui-kind-backdrop: #a1a1aa;
+  --ui-kind-audio: #fbbf24;
+  --ui-kind-video: #fb923c;
+  --ui-kind-icon: #22d3ee;
+  --ui-kind-button: #2dd4bf;
+  --ui-kind-hotspot: #e879f9;
+  --ui-kind-card: #818cf8;
+  --ui-kind-quiz: #f87171;
+  --ui-kind-lesson: #4ade80;
+}

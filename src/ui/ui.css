@@ -1,0 +1,39 @@
+.ui-iconbtn,
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  min-width: 28px;
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-size-sm);
+  transition:
+    background var(--ui-dur),
+    border-color var(--ui-dur);
+}
+.ui-iconbtn:hover:not(:disabled),
+.ui-btn:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.ui-iconbtn[aria-pressed='true'] {
+  background: var(--ui-selection);
+  border-color: var(--ui-accent);
+}
+.ui-btn--primary {
+  background: var(--ui-accentStrong);
+  color: var(--ui-accentText);
+  font-weight: 600;
+}
+.ui-btn--primary:hover:not(:disabled) {
+  background: var(--ui-accentStrong);
+  filter: brightness(1.08);
+}
+.ui-iconbtn:disabled,
+.ui-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
