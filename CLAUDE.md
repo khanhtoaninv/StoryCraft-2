@@ -1,10 +1,27 @@
 # StoryCraft
 
-## Đầu mỗi phiên (bắt buộc)
-1. Đọc `docs/SPEC.md` (đặc tả sản phẩm) và `docs/KE-HOACH-DUNG.md` (các mốc).
-2. Đọc `docs/NHAT-KY.md` (đang ở mốc nào, đã làm gì, chỗ tự quyết, việc chờ duyệt).
+## Quy trình phiên
+Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ngoài lệnh "code", mọi việc là thảo luận và thu thập vấn đề.
+
+### 1. Mở phiên (khi người dùng ra lệnh mở phiên)
+1. Đọc `docs/NHAT-KY.md` trước (mốc hiện tại, việc đã làm, việc dở dang, thảo luận chưa chốt, chỗ tự quyết, việc chờ duyệt).
+2. Đọc `docs/SPEC.md` (đặc tả sản phẩm) và `docs/KE-HOACH-DUNG.md` (các mốc).
 3. Chạy `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
-4. Tóm tắt 3–4 dòng: mốc hiện tại, việc dở, việc chờ người dùng duyệt.
+4. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
+
+### 2. Code (chỉ khi người dùng ra lệnh)
+- Chưa có lệnh "code" thì **không viết / sửa mã**: chỉ thảo luận, hỏi, thu thập và ghi lại vấn đề.
+- Sửa tài liệu thảo luận (nhật ký, ghi chú) không tính là code, nhưng không tự sửa `SPEC.md` (xem mục Ghi nhận).
+- Khi có lệnh: làm đúng phạm vi người dùng nêu, theo các nguyên tắc bên dưới.
+
+### 3. Đóng phiên (khi người dùng ra lệnh đóng phiên)
+1. **Cập nhật tài liệu** để phiên mới nắm được toàn bộ: mọi nội dung đã thảo luận và đã làm trong phiên được ghi vào đúng tệp liên quan:
+   - `docs/NHAT-KY.md`: ghi đè khối "Trạng thái hiện tại" (mốc, việc đã làm, **việc dở dang** kèm bước kế tiếp, vấn đề đang thảo luận chưa chốt, việc chờ duyệt); cập nhật "Tự quyết", "Đề nghị sửa đặc tả"; thêm dòng vào "Lịch sử".
+   - Quyết định / vấn đề thuộc đặc tả: ghi vào "Đề nghị sửa đặc tả" của nhật ký (không tự sửa `SPEC.md`).
+   - Quy trình, quy ước làm việc: ghi vào `CLAUDE.md`.
+2. Commit cục bộ (thông điệp theo mục Git).
+3. **Đẩy git** lên nhánh phiên, rồi **gộp vào `main`** và đẩy `main`. Lệnh "đóng phiên" là sự cho phép đẩy và gộp; không cần hỏi lại. Gặp xung đột hoặc kiểm đỏ thì dừng và báo, không ép gộp.
+4. Báo ngắn: đã ghi gì, commit nào, đã gộp `main` chưa, việc dở dang cho phiên sau.
 
 ## Nguyên tắc làm việc
 - **Đặc tả là nguồn sự thật.** Không tự thêm tính năng ngoài đặc tả. Điều đặc tả chưa nói: chọn phương án đơn giản nhất, nhất quán với nguyên tắc ở `SPEC.md` mục 1, ghi vào `docs/NHAT-KY.md` mục "Tự quyết" (kèm lý do) và hỏi lại khi duyệt mốc.
@@ -26,7 +43,7 @@
 
 ## Git
 - Commit cục bộ khi xong việc, thông điệp ngắn, nêu mốc và nội dung. Dòng cuối thân commit: `Test: chưa chạy | đạt N/N | lỗi: <bộ>`.
-- Chỉ đẩy lên nhánh `main` khi người dùng bảo "đẩy git". Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
+- Chỉ đẩy git và gộp `main` khi người dùng ra lệnh "đóng phiên" hoặc "đẩy git". Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
 
 ## Trả lời
 Tiếng Việt, ngắn, nêu kết quả trước. Không dài dòng, không thuật ngữ thừa.
