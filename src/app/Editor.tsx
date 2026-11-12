@@ -15,6 +15,7 @@ import { Sidebar } from './Sidebar';
 import { Stage } from './Stage';
 import { Toolbar } from './Toolbar';
 import { TopBar } from './TopBar';
+import { TrashBar } from './TrashBar';
 
 const SIDEBAR = { initial: 240, min: 180, max: 400 };
 const PANEL = { initial: 320, min: 240, max: 480 };
@@ -96,6 +97,7 @@ export function Editor({
           <Toolbar />
           <QuickBar />
           <Stage />
+          <TrashBar />
         </main>
         {pnOpen && (
           <>

@@ -31,6 +31,7 @@ import { IconButton } from '../ui/IconButton';
 import {
   applyGeometry,
   clickSelect,
+  deleteSelection,
   enterObject,
   fitTextBox,
   insertBlockTemplate,
@@ -103,6 +104,9 @@ type Drag =
   | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number };
 
 const isFree = (o: Obj) => !o.parent || !!o.free;
+/** Con trỏ đang ở trên thanh Trash (dưới màn thao tác). */
+const overTrash = (ev: { clientX: number; clientY: number }) =>
+  !!document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-trash-drop]');
 const rectOf = (o: Obj): Rect => geom.get(o.id) ?? { x: o.x, y: o.y, w: o.w, h: o.h };
 
 /** Các đường bắt dính: mép / tâm khung và mép / tâm đối tượng khác cùng cấp. */
@@ -380,8 +384,6 @@ export function Stage() {
   const cropping = useEditor((s) => s.cropping);
   const shown = useEditor((s) => s.shown);
   const stateView = useEditor((s) => s.stateView);
-  const hiddenLayers = useEditor((s) => s.hiddenLayers);
-  const lockedLayers = useEditor((s) => s.lockedLayers);
   useEditor((s) => s.padLink);
   const slide = store.slide;
   const layer = store.layer;
@@ -451,7 +453,7 @@ export function Stage() {
     [scale],
   );
 
-  const locked = !!lockedLayers[layerId] || course.status === 'done';
+  const locked = course.status === 'done';
 
   // ----- Bắt đầu thao tác -----
   const track = (move: (ev: PointerEvent) => void, up: (ev: PointerEvent) => void) => {
@@ -532,10 +534,15 @@ export function Stage() {
         }
         last = { kind: 'move', ids, ghost, dx, dy, guides, gaps, drop: stays ? null : drop };
         setDrag(last);
+        const hot = overTrash(ev);
+        if (store.getState().trashHot !== hot) store.ui({ trashHot: hot });
       },
       (ev) => {
         setDrag(null);
+        if (store.getState().trashHot) store.ui({ trashHot: false });
         if (!moved || !last) return;
+        // Thả trên thanh Trash: đưa các đối tượng đang kéo vào Trash (không hỏi, như Ctrl X).
+        if (overTrash(ev)) return void deleteSelection(true);
         const { dx, dy, drop } = last;
         const pos = new Map(objs.map((o) => [o.id, { x: rectOf(o).x + dx, y: rectOf(o).y + dy }]));
         if (drop) return moveToBlock(ids, { blockId: drop.blockId, index: drop.index, pos });
@@ -1269,10 +1276,8 @@ export function Stage() {
             ref={frameRef}
             style={{ width: frame.w, height: frame.h, transform: `scale(${scale})` }}
           >
-            {!hiddenLayers[base.id] && (
-              <LayerView layer={base} dim={base.id !== layerId} ctx={viewCtx} />
-            )}
-            {layer.id !== base.id && !hiddenLayers[layer.id] && (
+            <LayerView layer={base} dim={base.id !== layerId} ctx={viewCtx} />
+            {layer.id !== base.id && (
               <LayerView layer={layer} ctx={viewCtx}>
                 {/* Media và nút ✕ của layer: khi soạn chỉ vẽ tĩnh để thấy bố cục lúc dạy. */}
                 <LayerMedia course={course} layer={layer} play={false} />

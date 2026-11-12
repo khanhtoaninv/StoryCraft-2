@@ -486,23 +486,28 @@ test('scene thu gọn / mở; kéo đổi thứ tự slide', async ({ page }) =>
   expect(after).toEqual([before[2], before[0], before[1]]);
 });
 
-test('mắt ẩn layer khi soạn không đổi dữ liệu; khóa layer chặn thao tác', async ({ page }) => {
+test('nút Khóa / Xóa nằm trên từng đối tượng ở cây Layer; layer không còn mắt và khóa', async ({
+  page,
+}) => {
   await addObjects(page, [box('A', 300, 300)]);
-  const before = await course(page);
-  const base = (await state(page)).layerId;
-  await page.getByRole('button', { name: 'Ẩn layer khi soạn' }).click();
-  await expect(canvas(page).locator(`[data-layer="${base}"]`)).toHaveCount(0);
-  expect(await course(page)).toEqual(before);
-  await page.getByRole('button', { name: 'Hiện layer khi soạn' }).click();
-  await expect(canvas(page).locator(`[data-layer="${base}"]`)).toHaveCount(1);
+  const row = page.getByTestId('obj-row').filter({ hasText: /^A$/ });
+  // Layer không còn nút mắt / khóa.
+  await expect(page.getByRole('button', { name: /layer khi soạn/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Khóa layer' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Khóa layer' }).click();
-  await clickObject(page, 'A');
-  expect((await state(page)).sel).toEqual([]);
-  await expect(tool(page, 'Text')).toBeDisabled();
-  await page.getByRole('button', { name: 'Mở khóa layer' }).click();
-  await clickObject(page, 'A');
-  expect((await state(page)).sel).toHaveLength(1);
+  await row.getByRole('button', { name: 'Khóa A' }).click();
+  expect((await objByName(page, 'A')).locked).toBe(true);
+  await dragObjectBy(page, 'A', 200, 100);
+  expect(await objByName(page, 'A')).toMatchObject({ x: 300, y: 300 });
+  await row.getByRole('button', { name: 'Mở khóa A' }).click();
+  expect((await objByName(page, 'A')).locked).toBe(false);
+
+  // Xóa từ hàng: hỏi theo quy tắc chung, rồi vào Trash.
+  await row.getByRole('button', { name: 'Xóa A' }).click();
+  await expect(dialog(page)).toContainText('Xóa "A"?');
+  await confirmIn(page, 'Xóa');
+  expect(await objs(page)).toHaveLength(0);
+  expect(await trash(page)).toHaveLength(1);
 });
 
 test('đối tượng khóa không kéo được', async ({ page }) => {

@@ -3,18 +3,37 @@
   flex-direction: column;
   padding: 0;
 }
+/* Hai nửa bằng nhau, mỗi nửa cuộn riêng: trên Scene / Slide, dưới Layer / Đối tượng. */
 .sb-part {
-  flex: none;
-  max-height: 34%;
+  flex: 1 1 0;
+  min-height: 80px;
   overflow: auto;
-  border-top: 1px solid var(--ui-border);
   padding-bottom: var(--ui-space-1);
 }
-.sb-part--grow {
-  flex: 1;
-  max-height: none;
-  min-height: 80px;
-  border-top: 0;
+.sb-part + .sb-part {
+  border-top: 2px solid var(--ui-border);
+}
+.sb-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ui-surface);
+}
+.sb-count {
+  flex: none;
+  min-width: 16px;
+  text-align: center;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.sb-flag {
+  display: grid;
+  flex: none;
+  color: var(--ui-textMuted);
+}
+.sb-part .sb-empty {
+  margin: 0;
+  padding: var(--ui-space-1) var(--ui-space-3) var(--ui-space-1) calc(var(--ui-space-3) + 28px);
 }
 .sb-head {
   display: flex;

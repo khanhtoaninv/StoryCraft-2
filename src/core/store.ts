@@ -33,9 +33,8 @@ export interface EditorState {
   canUndo: boolean;
   canRedo: boolean;
   saveStatus: SaveStatus;
-  /** Trạng thái chỉ dùng khi soạn, không lưu vào course (SPEC §8.2). */
-  hiddenLayers: Record<string, boolean>;
-  lockedLayers: Record<string, boolean>;
+  /** Đang kéo đối tượng trên thanh Trash (thả là đưa vào Trash). */
+  trashHot: boolean;
   /** Liên kết bốn cạnh lề của Block (id → bật / tắt); chưa đặt = bật khi bốn cạnh đang bằng nhau. */
   padLink: Record<string, boolean>;
   lastError: string | null;
@@ -71,8 +70,7 @@ const EMPTY: EditorState = {
   canUndo: false,
   canRedo: false,
   saveStatus: 'idle',
-  hiddenLayers: {},
-  lockedLayers: {},
+  trashHot: false,
   padLink: {},
   lastError: null,
 };

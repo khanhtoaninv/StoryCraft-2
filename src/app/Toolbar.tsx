@@ -82,7 +82,7 @@ function Split({ icon, label, dragValue, onMain, items, onPick, disabled, hint }
 
 export function Toolbar() {
   const count = useEditor((s) => s.sel.length);
-  const locked = useEditor((s) => !!s.lockedLayers[s.layerId] || s.course?.status === 'done');
+  const locked = useEditor((s) => s.course?.status === 'done');
   const templates = useEditor((s) => s.course?.templates) ?? [];
   const mine = templates.filter((t) => t.kind === 'block');
   const ins = (k: InsertKind) => () => insertObject(k);

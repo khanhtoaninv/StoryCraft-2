@@ -1,4 +1,5 @@
-// Thanh bên: Scene / Slide (trên), Layer của slide đang mở (giữa), Trash (cuối). SPEC §8.2.
+// Thanh bên chia hai nửa: nửa trên Scene / Slide; nửa dưới Layer của slide đang mở, mỗi layer
+// chứa cây đối tượng của nó (đối tượng chỉ hiện ở layer). Trash là thanh ngang dưới màn thao tác.
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { childrenOf, typeName } from '../core/courseOps';
 import type { Layer, Obj, ObjType } from '../core/types';
@@ -12,6 +13,7 @@ import {
   addScene,
   addSlide,
   deleteLayer,
+  deleteObject,
   deleteScene,
   deleteSlide,
   duplicateLayer,
@@ -20,14 +22,12 @@ import {
   moveLayer,
   moveObjectBefore,
   moveSlide,
-  purgeFromTrash,
   renameLayer,
   renameObject,
   renameScene,
   renameSlide,
-  restoreFromTrash,
   selectDirect,
-  trashRoots,
+  toggleLock,
 } from './commands';
 import { store, useEditor } from './ctx';
 import './sidebar.css';
@@ -98,8 +98,15 @@ function dropProps(type: 'slide' | 'layer' | 'obj', onDrop: (id: string) => void
   };
 }
 
+/** Chạy một lệnh trên đối tượng của `layerId`: vào layer đó trước nếu đang soạn layer khác. */
+function inLayer(layerId: string, fn: () => void) {
+  if (store.getState().layerId !== layerId) store.gotoLayer(layerId);
+  fn();
+}
+
 function ObjRows({ layer, parent, depth }: { layer: Layer; parent: string | null; depth: number }) {
   const sel = useEditor((s) => s.sel);
+  const current = useEditor((s) => s.layerId) === layer.id;
   // Cấp layer: hàng trên cùng = đối tượng nằm trên cùng ở màn thao tác (đảo thứ tự vẽ).
   // Trong Block: giữ thứ tự dàn trang (con đầu tiên ở trên).
   const list = parent ? childrenOf(layer, parent) : [...rootObjects(layer)].reverse();
@@ -128,7 +135,7 @@ function ObjRows({ layer, parent, depth }: { layer: Layer; parent: string | null
         o={o}
         layer={layer}
         depth={depth + (o.group ? 1 : 0)}
-        selected={sel.includes(o.id)}
+        selected={current && sel.includes(o.id)}
       />,
     );
   }
@@ -155,44 +162,81 @@ function ObjRow({
         data-testid="obj-row"
         data-oid-row={o.id}
         style={{ paddingLeft: 8 + depth * 14 }}
-        onClick={(e) => selectDirect(o.id, e.shiftKey || e.ctrlKey || e.metaKey)}
+        onClick={(e) => {
+          const additive = e.shiftKey || e.ctrlKey || e.metaKey;
+          inLayer(layer.id, () => selectDirect(o.id, additive));
+        }}
         {...dragProps('obj', o.id)}
-        {...dropProps('obj', (id) => moveObjectBefore(id, o.id, !o.parent))}
+        {...dropProps('obj', (id) =>
+          inLayer(layer.id, () => moveObjectBefore(id, o.id, !o.parent)),
+        )}
       >
         <span className="sb-kind" style={{ color: kindVar(o.type) }} title={typeName(o.type)}>
           <Icon name={KIND_ICON[o.type]} />
         </span>
-        <EditableName id={o.id} value={o.name} onCommit={(v) => renameObject(o.id, v)} />
-        {o.locked && <Icon name="lock" />}
-        {o.hidden && <Icon name="eyeOff" />}
+        <EditableName
+          id={o.id}
+          value={o.name}
+          onCommit={(v) => inLayer(layer.id, () => renameObject(o.id, v))}
+        />
+        {o.hidden && (
+          <span className="sb-flag" title="Ẩn lúc bắt đầu (đổi ở Panel)">
+            <Icon name="eyeOff" />
+          </span>
+        )}
+        {/* Mỗi đối tượng có nút Khóa và Xóa ngay trên hàng. */}
+        <span className="sb-actions sb-actions--on">
+          <IconButton
+            icon={o.locked ? 'lock' : 'unlock'}
+            label={o.locked ? `Mở khóa ${o.name}` : `Khóa ${o.name}`}
+            pressed={!!o.locked}
+            onClick={(e) => {
+              e.stopPropagation();
+              inLayer(layer.id, () => toggleLock(o.id));
+            }}
+          />
+          <IconButton
+            icon="trash"
+            label={`Xóa ${o.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              inLayer(layer.id, () => void deleteObject(o.id));
+            }}
+          />
+        </span>
       </div>
       {o.type === 'block' && <ObjRows layer={layer} parent={o.id} depth={depth + 1} />}
     </>
   );
 }
 
+const LAYER_ICON: Partial<Record<Layer['kind'], IconName>> = {
+  lesson: 'card',
+  audio: 'audio',
+  video: 'video',
+  gallery: 'image',
+};
+
 export function Sidebar({ width }: { width: number }) {
   const course = useEditor((s) => s.course)!;
   const slideId = useEditor((s) => s.slideId);
   const layerId = useEditor((s) => s.layerId);
-  const hidden = useEditor((s) => s.hiddenLayers);
-  const lockedLayers = useEditor((s) => s.lockedLayers);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
     readPref('scenes.collapsed', {}),
   );
+  // Layer mở / thu cây đối tượng: chưa bấm thì layer đang soạn mở, các layer khác thu.
+  const [layerOpen, setLayerOpen] = useState<Record<string, boolean>>({});
   const slide = store.slide;
-  const layer = store.layer;
   const toggle = (id: string) => {
     const next = { ...collapsed, [id]: !collapsed[id] };
     setCollapsed(next);
     writePref('scenes.collapsed', next);
   };
-  const trash = trashRoots(slide.trash ?? []);
   const layersTopFirst = [...slide.layers].reverse();
 
   return (
     <aside className="sidebar" style={{ width }} data-testid="sidebar">
-      <div className="sb-part sb-part--grow" role="tree" aria-label="Scene và slide">
+      <div className="sb-part" role="tree" aria-label="Scene và slide" data-testid="sb-slides">
         <div className="sb-head">
           <h2 className="region-title">Scene / Slide</h2>
           <IconButton icon="plus" label="Thêm scene" onClick={addScene} />
@@ -235,47 +279,41 @@ export function Sidebar({ width }: { width: number }) {
               </div>
               {open &&
                 sc.slides.map((sl, i) => (
-                  <div key={sl.id}>
-                    <div
-                      className="sb-row sb-row--slide"
-                      role="treeitem"
-                      aria-selected={sl.id === slideId}
-                      data-testid="slide-row"
-                      data-slide={sl.id}
-                      onClick={() => sl.id !== slideId && store.gotoSlide(sl.id)}
-                      {...dragProps('slide', sl.id)}
-                      {...dropProps('slide', (id) => moveSlide(id, sc.id, i))}
-                    >
-                      <SlideThumb course={course} slide={sl} width={56} />
-                      <EditableName
-                        id={sl.id}
-                        value={sl.name}
-                        onCommit={(v) => renameSlide(sl.id, v)}
+                  <div
+                    key={sl.id}
+                    className="sb-row sb-row--slide"
+                    role="treeitem"
+                    aria-selected={sl.id === slideId}
+                    data-testid="slide-row"
+                    data-slide={sl.id}
+                    onClick={() => sl.id !== slideId && store.gotoSlide(sl.id)}
+                    {...dragProps('slide', sl.id)}
+                    {...dropProps('slide', (id) => moveSlide(id, sc.id, i))}
+                  >
+                    <SlideThumb course={course} slide={sl} width={56} />
+                    <EditableName
+                      id={sl.id}
+                      value={sl.name}
+                      onCommit={(v) => renameSlide(sl.id, v)}
+                    />
+                    <span className="sb-actions">
+                      <IconButton
+                        icon="copy"
+                        label="Nhân đôi slide"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          duplicateSlide(sl.id);
+                        }}
                       />
-                      <span className="sb-actions">
-                        <IconButton
-                          icon="copy"
-                          label="Nhân đôi slide"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            duplicateSlide(sl.id);
-                          }}
-                        />
-                        <IconButton
-                          icon="trash"
-                          label="Xóa slide"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void deleteSlide(sl.id);
-                          }}
-                        />
-                      </span>
-                    </div>
-                    {sl.id === slideId && (
-                      <div role="group" data-testid="obj-tree">
-                        <ObjRows layer={layer} parent={null} depth={2} />
-                      </div>
-                    )}
+                      <IconButton
+                        icon="trash"
+                        label="Xóa slide"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void deleteSlide(sl.id);
+                        }}
+                      />
+                    </span>
                   </div>
                 ))}
             </div>
@@ -283,118 +321,74 @@ export function Sidebar({ width }: { width: number }) {
         })}
       </div>
 
-      <div className="sb-part" aria-label="Layer">
+      <div className="sb-part" role="tree" aria-label="Layer và đối tượng" data-testid="sb-layers">
         <div className="sb-head">
-          <h2 className="region-title">Layer</h2>
+          <h2 className="region-title">Layer / Đối tượng</h2>
           <IconButton icon="plus" label="Thêm layer" onClick={addLayer} />
         </div>
         {layersTopFirst.map((l) => {
           const index = slide.layers.indexOf(l);
+          const current = l.id === layerId;
+          const open = layerOpen[l.id] ?? current;
           return (
-            <div
-              key={l.id}
-              className="sb-row sb-row--layer"
-              aria-current={l.id === layerId}
-              data-testid="layer-row"
-              data-layer-row={l.id}
-              onClick={() => l.id !== layerId && store.gotoLayer(l.id)}
-              {...(l.base ? {} : dragProps('layer', l.id))}
-              {...dropProps('layer', (id) => moveLayer(id, index + 1))}
-            >
-              <Icon
-                name={
-                  l.kind === 'lesson'
-                    ? 'card'
-                    : l.kind === 'audio'
-                      ? 'audio'
-                      : l.kind === 'video'
-                        ? 'video'
-                        : l.kind === 'gallery'
-                          ? 'image'
-                          : 'layers'
-                }
-              />
-              <EditableName id={l.id} value={l.name} onCommit={(v) => renameLayer(l.id, v)} />
-              <span className="sb-actions sb-actions--on">
-                {!l.base && (
-                  <IconButton
-                    icon="copy"
-                    label="Nhân đôi layer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      duplicateLayer(l.id);
-                    }}
-                  />
-                )}
-                {!l.base && (
-                  <IconButton
-                    icon="trash"
-                    label="Xóa layer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void deleteLayer(l.id);
-                    }}
-                  />
-                )}
-                <IconButton
-                  icon={hidden[l.id] ? 'eyeOff' : 'eye'}
-                  label={hidden[l.id] ? 'Hiện layer khi soạn' : 'Ẩn layer khi soạn'}
-                  pressed={!!hidden[l.id]}
+            <div key={l.id}>
+              <div
+                className="sb-row sb-row--layer"
+                aria-current={current}
+                data-testid="layer-row"
+                data-layer-row={l.id}
+                onClick={() => !current && store.gotoLayer(l.id)}
+                {...(l.base ? {} : dragProps('layer', l.id))}
+                {...dropProps('layer', (id) => moveLayer(id, index + 1))}
+              >
+                <button
+                  type="button"
+                  className="sb-twist"
+                  aria-label={open ? 'Thu gọn layer' : 'Mở layer'}
+                  aria-expanded={open}
                   onClick={(e) => {
                     e.stopPropagation();
-                    store.ui({ hiddenLayers: { ...hidden, [l.id]: !hidden[l.id] } });
+                    setLayerOpen({ ...layerOpen, [l.id]: !open });
                   }}
-                />
-                <IconButton
-                  icon={lockedLayers[l.id] ? 'lock' : 'unlock'}
-                  label={lockedLayers[l.id] ? 'Mở khóa layer' : 'Khóa layer'}
-                  pressed={!!lockedLayers[l.id]}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    store.ui({
-                      lockedLayers: { ...lockedLayers, [l.id]: !lockedLayers[l.id] },
-                      sel: [],
-                    });
-                  }}
-                />
-              </span>
+                >
+                  <Icon name={open ? 'chevronDown' : 'chevronRight'} />
+                </button>
+                <Icon name={LAYER_ICON[l.kind] ?? 'layers'} />
+                <EditableName id={l.id} value={l.name} onCommit={(v) => renameLayer(l.id, v)} />
+                <span className="sb-count" title="Số đối tượng của layer">
+                  {l.objects.length}
+                </span>
+                {/* Layer nền (Base layer) không xóa, không nhân đôi, không dời được. */}
+                {!l.base && (
+                  <span className="sb-actions sb-actions--on">
+                    <IconButton
+                      icon="copy"
+                      label="Nhân đôi layer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        duplicateLayer(l.id);
+                      }}
+                    />
+                    <IconButton
+                      icon="trash"
+                      label="Xóa layer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void deleteLayer(l.id);
+                      }}
+                    />
+                  </span>
+                )}
+              </div>
+              {open && (
+                <div role="group" data-testid={current ? 'obj-tree' : 'obj-tree-other'}>
+                  <ObjRows layer={l} parent={null} depth={2} />
+                  {l.objects.length === 0 && <p className="empty sb-empty">Chưa có đối tượng.</p>}
+                </div>
+              )}
             </div>
           );
         })}
-      </div>
-
-      <div className="sb-part" aria-label="Trash" data-testid="trash">
-        <div className="sb-head">
-          <h2 className="region-title">Trash{trash.length ? ` (${trash.length})` : ''}</h2>
-          {trash.length > 0 && (
-            <IconButton
-              icon="trash"
-              label="Xóa hẳn tất cả"
-              onClick={() => void purgeFromTrash(null)}
-            />
-          )}
-        </div>
-        {trash.length === 0 && <p className="empty">Trống.</p>}
-        {trash.map((o) => (
-          <div key={o.id} className="sb-row" data-testid="trash-row">
-            <span className="sb-kind" style={{ color: kindVar(o.type) }}>
-              <Icon name={KIND_ICON[o.type]} />
-            </span>
-            <span className="ui-name">{o.name}</span>
-            <span className="sb-actions sb-actions--on">
-              <IconButton
-                icon="reset"
-                label={`Khôi phục ${o.name}`}
-                onClick={() => restoreFromTrash(o.id)}
-              />
-              <IconButton
-                icon="trash"
-                label={`Xóa hẳn ${o.name}`}
-                onClick={() => void purgeFromTrash(o.id)}
-              />
-            </span>
-          </div>
-        ))}
       </div>
     </aside>
   );

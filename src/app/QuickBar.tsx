@@ -21,10 +21,9 @@ export function QuickBar() {
   const sel = useEditor((s) => s.sel);
   const course = useEditor((s) => s.course);
   useEditor((s) => s.layerId);
-  const layerLocked = useEditor((s) => !!s.lockedLayers[s.layerId]);
   const layer = store.layer;
   const objs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
-  const disabled = layerLocked || course?.status === 'done';
+  const disabled = course?.status === 'done';
 
   if (!objs.length) {
     return (

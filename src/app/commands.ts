@@ -33,6 +33,7 @@ import type {
   Obj,
   ObjStyle,
   Ratio,
+  Slide,
   Template,
   Theme,
 } from '../core/types';
@@ -76,7 +77,6 @@ function reorderTop(layer: Layer, ordered: Obj[]) {
     layer.objects[slot] = ordered[k];
   });
 }
-const isLayerLocked = () => !!store.getState().lockedLayers[store.getState().layerId];
 const isFree = (o: Obj) => !o.parent || !!o.free;
 
 // ---------- Chọn ----------
@@ -131,7 +131,7 @@ export function enterObject(id: string) {
   const { s, layer } = cur();
   const target = targetFor(layer, id, s.scope);
   const obj = findObj(layer, target);
-  if (!obj || isLayerLocked()) return;
+  if (!obj) return;
   if (obj.group && obj.group !== s.groupScope) {
     store.select([target], { scope: obj.parent ?? null, groupScope: obj.group });
     return;
@@ -173,7 +173,6 @@ export function escapeLevel() {
 
 export function selectAll() {
   const { s, course, layer } = cur();
-  if (isLayerLocked()) return;
   const ids = childrenOf(layer, s.scope)
     .filter((o) => !o.locked)
     .filter((o) => !(o.type === 'backdrop' && o.w >= course.frame.w && o.h >= course.frame.h))
@@ -187,7 +186,6 @@ export function selectAll() {
 // ---------- Chèn ----------
 
 function addObjects(label: string, objs: Obj[], selectIds: string[]) {
-  if (isLayerLocked()) return toast('Layer đang khóa.', 'warn');
   const { s, layer } = cur();
   const scopeBlock = s.scope ? findObj(layer, s.scope) : null;
   const task = scopeBlock?.task ?? null;
@@ -344,7 +342,7 @@ export function addChildLabel(block: Obj): string {
 export function addBlockChild(blockId: string) {
   const { layer } = cur();
   const block = findObj(layer, blockId);
-  if (!block || block.type !== 'block' || isLayerLocked()) return;
+  if (!block || block.type !== 'block') return;
   const flow = childrenOf(layer, blockId).filter((o) => !o.free);
   const last = flow[flow.length - 1];
   let added: Obj[];
@@ -889,7 +887,7 @@ export function nudge(dx: number, dy: number) {
     const o = findObj(layer, id);
     return o && isFree(o) && !o.locked;
   });
-  if (!ids.length || isLayerLocked()) return;
+  if (!ids.length) return;
   const set = new Set(ids);
   editLayer(
     'Dời',
@@ -916,7 +914,7 @@ export const resetDeleteConfirm = () => {
 /** Xóa đối tượng đang chọn vào Trash, hỏi theo quy tắc SPEC §8.8. `silent` = cắt (Ctrl X). */
 export async function deleteSelection(silent = false): Promise<boolean> {
   const { s, slide, layer } = cur();
-  if (!s.sel.length || isLayerLocked()) return false;
+  if (!s.sel.length) return false;
   const ids = withDescendants(layer, s.sel);
   const roots = rootsOnly(layer, s.sel);
   const impact = deleteImpact(slide, ids);
@@ -1021,13 +1019,27 @@ export function restoreFromTrash(rootId: string) {
   }
 }
 
-/** "Xóa hẳn" trong Trash: luôn hỏi. */
-export async function purgeFromTrash(rootId: string | null) {
+/** Gốc trong Trash thuộc một layer; đối tượng của layer đã mất thì tính cho layer nền. */
+export function trashOfLayer(slide: Slide, layerId: string): Obj[] {
+  const alive = new Set(slide.layers.map((l) => l.id));
+  const base = slide.layers.find((l) => l.base)?.id;
+  return trashRoots(slide.trash ?? []).filter((o) => {
+    const from = (o as Trashed).trashLayer;
+    return from === layerId || (layerId === base && (!from || !alive.has(from)));
+  });
+}
+
+/** "Xóa hẳn" trong Trash: luôn hỏi. Nhận một gốc, hoặc danh sách gốc (xóa hẳn mọi thứ đang hiện). */
+export async function purgeFromTrash(rootId: string | string[]) {
   const { slide } = cur();
   const trash = slide.trash ?? [];
-  const name = rootId ? trash.find((o) => o.id === rootId)?.name : null;
+  const roots = (Array.isArray(rootId) ? rootId : [rootId]).filter((id) =>
+    trash.some((o) => o.id === id),
+  );
+  if (!roots.length) return;
+  const name = Array.isArray(rootId) ? null : trash.find((o) => o.id === rootId)?.name;
   const r = await confirmDialog({
-    title: rootId ? `Xóa hẳn "${name}"?` : 'Xóa hẳn mọi thứ trong Trash?',
+    title: name ? `Xóa hẳn "${name}"?` : `Xóa hẳn ${roots.length} mục trong Trash?`,
     body: 'Không khôi phục lại được từ Trash (vẫn hoàn tác được bằng Ctrl Z).',
     confirmLabel: 'Xóa hẳn',
     danger: true,
@@ -1036,12 +1048,21 @@ export async function purgeFromTrash(rootId: string | null) {
   const { slideId } = here();
   store.edit('Xóa hẳn', (d) => {
     const sl = draftSlide(d, slideId);
-    if (!rootId) sl.trash = [];
-    else {
-      const ids = trashSubtree(sl.trash ?? [], rootId);
-      sl.trash = (sl.trash ?? []).filter((o) => !ids.has(o.id));
-    }
+    const ids = new Set<string>();
+    for (const root of roots) trashSubtree(sl.trash ?? [], root).forEach((id) => ids.add(id));
+    sl.trash = (sl.trash ?? []).filter((o) => !ids.has(o.id));
   });
+}
+
+/** Khóa / mở khóa một đối tượng (nút trên hàng của cây Layer). */
+export function toggleLock(id: string) {
+  const o = findObj(store.layer, id);
+  if (o) setProps([id], { locked: !o.locked });
+}
+/** Xóa một đối tượng từ hàng của cây Layer: chọn nó rồi xóa theo quy tắc hỏi của SPEC §8.8. */
+export function deleteObject(id: string) {
+  selectDirect(id);
+  return deleteSelection();
 }
 
 // ---------- Sao chép, cắt, dán, nhân bản ----------
@@ -1075,7 +1096,7 @@ export async function cutSelection() {
 }
 
 export function paste() {
-  if (!clip || isLayerLocked()) return;
+  if (!clip) return;
   const { s, layer } = cur();
   const samePlace = clip.slideId === s.slideId && clip.layerId === s.layerId;
   // Dán lần đầu đúng vị trí cũ (cắt, hoặc dán sang slide / layer khác); các lần sau lệch dần.
@@ -1116,7 +1137,7 @@ export function paste() {
 
 export function duplicateSelection() {
   const { s, layer } = cur();
-  if (!s.sel.length || isLayerLocked()) return;
+  if (!s.sel.length) return;
   const roots = rootsOnly(layer, s.sel);
   const ids = new Set(withDescendants(layer, roots));
   const src = layer.objects.filter((o) => ids.has(o.id));
@@ -1443,7 +1464,7 @@ export function resetBlockSpacing(id: string) {
 export function wrapInBlock() {
   const { s, layer } = cur();
   const roots = rootsOnly(layer, s.sel);
-  if (!roots.length || isLayerLocked()) return;
+  if (!roots.length) return;
   const objs = roots.map((id) => findObj(layer, id)!);
   const parent = objs[0].parent ?? null;
   if (objs.some((o) => (o.parent ?? null) !== parent))
