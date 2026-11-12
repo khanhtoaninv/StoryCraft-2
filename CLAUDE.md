@@ -1,4 +1,4 @@
-# StoryCraft (bản viết mới)
+# StoryCraft
 
 ## Đầu mỗi phiên (bắt buộc)
 1. Đọc `docs/SPEC.md` (đặc tả sản phẩm) và `docs/KE-HOACH-DUNG.md` (các mốc).

@@ -1,6 +1,6 @@
-# StoryCraft (bản viết mới)
+# StoryCraft
 
-Trình soạn và trình dạy **bài giảng tương tác** cho giáo viên, chiếu trên màn hình lớp học. Viết bằng React, từ trắng, theo đặc tả trong `docs/`.
+Trình soạn và trình dạy **bài giảng tương tác** cho giáo viên, chiếu trên màn hình lớp học. Viết bằng React theo đặc tả trong `docs/`.
 
 ## Tài liệu
 | Tệp | Nội dung |
