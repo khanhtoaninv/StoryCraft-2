@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "storycraft/course.schema.json",
+  "title": "StoryCraft course",
+  "type": "object",
+  "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "frame": {
+      "type": "object", "required": ["ratio", "w", "h"], "additionalProperties": false,
+      "properties": {
+        "ratio": { "enum": ["16:9", "9:16", "4:3", "3:4"] },
+        "w": { "type": "integer", "minimum": 540 },
+        "h": { "type": "integer", "minimum": 540 }
+      }
+    },
+    "theme": { "$ref": "#/$defs/theme" },
+    "library": { "type": "object", "additionalProperties": { "$ref": "#/$defs/asset" } },
+    "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } },
+    "templates": { "type": "array", "items": { "type": "object" } },
+    "status": { "enum": ["draft", "done"] },
+    "rev": { "type": "integer", "minimum": 1 },
+    "doneAt": { "type": ["integer", "null"] },
+    "from": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "idOrNull": { "type": ["string", "null"] },
+    "colorRef": { "type": "string", "description": "mã màu #RRGGBB hoặc tham chiếu token dạng token:color.primary" },
+    "theme": {
+      "type": "object", "required": ["id", "name", "version", "tokens"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "version": { "type": "integer" },
+        "desc": { "type": "string" },
+        "tokens": { "type": "object", "required": ["color", "font", "space", "radius"] }
+      }
+    },
+    "asset": {
+      "type": "object", "required": ["name", "type", "src"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "enum": ["image", "audio", "video"] },
+        "src": { "type": "string" }
+      }
+    },
+    "scene": {
+      "type": "object", "required": ["id", "name", "slides"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
+        "slides": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slide" } }
+      }
+    },
+    "slide": {
+      "type": "object", "required": ["id", "name", "layers", "triggers"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
+        "settings": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "onRevisit": { "enum": ["reset", "keep"] },
+            "transition": { "enum": ["none", "fade", "slide", "up", "zoom"] },
+            "tools": { "type": "object", "additionalProperties": { "type": "boolean" } }
+          }
+        },
+        "vars": { "type": "array", "items": { "$ref": "#/$defs/variable" } },
+        "layers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/layer" } },
+        "triggers": { "type": "array", "items": { "$ref": "#/$defs/trigger" } },
+        "trash": { "type": "array", "items": { "$ref": "#/$defs/object" } }
+      }
+    },
+    "variable": {
+      "type": "object", "required": ["name", "type", "value"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+        "type": { "enum": ["number", "text", "bool"] },
+        "value": { "type": ["number", "string", "boolean"] }
+      }
+    },
+    "layer": {
+      "type": "object", "required": ["id", "name", "base", "kind", "objects"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "base": { "type": "boolean" },
+        "kind": { "enum": ["normal", "audio", "video", "gallery", "link", "lesson"] },
+        "owner": { "$ref": "#/$defs/idOrNull" },
+        "props": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "hideOthers": { "type": "boolean" }, "blockBelow": { "type": "boolean" },
+            "closeButton": { "type": "boolean" }, "pauseBase": { "type": "boolean" }
+          }
+        },
+        "bg": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "color": { "$ref": "#/$defs/colorRef" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "image": { "type": ["string", "null"] }
+          }
+        },
+        "box": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/rect" }] },
+        "media": { "type": ["object", "null"] },
+        "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } },
+        "lesson": { "$ref": "#/$defs/lesson" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "lesson" } } }, "then": { "required": ["lesson"] } }
+      ]
+    },
+    "rect": {
+      "type": "object", "required": ["x", "y", "w", "h"], "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" } }
+    },
+    "sizing": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "w": { "enum": ["fixed", "fill", "hug"] }, "h": { "enum": ["fixed", "fill", "hug"] },
+        "min": { "type": ["number", "null"] }, "max": { "type": ["number", "null"] }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["id", "type", "name", "x", "y", "w", "h"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz"] },
+        "name": { "type": "string" },
+        "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
+        "rot": { "type": "number" },
+        "hidden": { "type": "boolean" }, "locked": { "type": "boolean" },
+        "group": { "$ref": "#/$defs/idOrNull" },
+        "style": { "type": "object" },
+        "states": { "type": "object" },
+        "fx": { "type": "object" },
+        "audio": { "type": ["string", "object", "null"] },
+        "task": { "$ref": "#/$defs/idOrNull" },
+        "parent": { "$ref": "#/$defs/idOrNull" },
+        "order": { "type": "integer" },
+        "free": { "type": "boolean" },
+        "sizing": { "$ref": "#/$defs/sizing" },
+        "layout": { "$ref": "#/$defs/blockLayout" },
+        "clip": { "type": "boolean" },
+        "text": { "type": ["string", "array"] },
+        "img": { "type": "object" },
+        "card": { "$ref": "#/$defs/contentCardData" },
+        "quiz": { "$ref": "#/$defs/quizCardData" },
+        "config": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "block" } } }, "then": { "required": ["layout"] } },
+        { "if": { "properties": { "type": { "const": "contentCard" } } }, "then": { "required": ["card"] } },
+        { "if": { "properties": { "type": { "const": "quizCard" } } }, "then": { "required": ["quiz"] } }
+      ]
+    },
+    "blockLayout": {
+      "type": "object", "required": ["mode"], "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["flex", "grid"] },
+        "dir": { "enum": ["row", "column"] },
+        "wrap": { "type": "boolean" },
+        "cols": { "type": "integer", "minimum": 1 },
+        "rows": { "type": ["integer", "null"] },
+        "gap": { "type": ["string", "number"] },
+        "padding": { "type": ["string", "number", "array"] },
+        "justify": { "enum": ["start", "center", "end", "between", "around"] },
+        "align": { "enum": ["start", "center", "end", "stretch"] }
+      }
+    },
+    "contentCardData": {
+      "type": "object", "required": ["form", "preset"],
+      "properties": {
+        "form": { "enum": ["media", "info", "compare", "flash", "diagram"] },
+        "preset": { "type": "string" },
+        "layout": { "enum": ["column", "row", "cover"] },
+        "scale": { "type": "number", "minimum": 0.5, "maximum": 4 },
+        "ratio": { "type": "string" },
+        "parts": { "type": "object", "additionalProperties": { "type": "boolean" } },
+        "text": { "type": "object", "additionalProperties": { "type": ["string", "array"] } },
+        "media": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
+        "look": { "type": "object" },
+        "flash": { "type": ["object", "null"] },
+        "compare": { "type": ["object", "null"] },
+        "diagram": {
+          "type": ["object", "null"],
+          "properties": { "kind": { "enum": ["spider", "venn", "tree", "flow"] }, "nodes": {} }
+        }
+      }
+    },
+    "quizCardData": {
+      "type": "object", "required": ["form", "preset", "questions"],
+      "properties": {
+        "form": { "enum": ["choice", "match", "fill", "tf", "underline"] },
+        "preset": { "type": "string" },
+        "layout": { "enum": ["column", "row", "cover"] },
+        "scale": { "type": "number", "minimum": 0.5, "maximum": 4 },
+        "parts": { "type": "object", "additionalProperties": { "type": "boolean" } },
+        "text": { "type": "object", "additionalProperties": { "type": "string" } },
+        "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } },
+        "tries": { "type": "integer", "minimum": 0 },
+        "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "shuffle": { "type": "boolean" },
+        "feedback": {
+          "type": "object",
+          "properties": { "mode": { "enum": ["bar", "text"] }, "sound": { "type": "boolean" }, "confetti": { "type": "boolean" } }
+        },
+        "scoring": { "type": "object", "properties": { "decay": { "type": "boolean" }, "hintPenalty": { "type": "number" } } },
+        "look": { "type": "object" }
+      }
+    },
+    "question": {
+      "type": "object", "required": ["id", "kind", "prompt"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["one", "many", "tf", "underline", "write", "cloze", "dnd-pairs", "dnd-topbottom", "dnd-sort", "dnd-words", "link"] },
+        "prompt": { "type": "string" },
+        "media": { "type": "object" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id"],
+            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
+          }
+        },
+        "answer": { "type": "array", "items": { "type": "string" } },
+        "pairs": { "type": "array", "items": { "type": "object", "required": ["item", "target"] } },
+        "groups": { "type": "array", "items": { "type": "object", "required": ["name", "items"] } },
+        "template": { "type": "string" },
+        "accept": { "type": "array", "items": { "type": "string" } },
+        "caseSensitive": { "type": "boolean" },
+        "hint": { "type": "string" }, "why": { "type": "string" },
+        "points": { "type": "number", "minimum": 0 }
+      }
+    },
+    "lesson": {
+      "type": "object", "required": ["title", "tasks"], "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" }, "label": { "type": "string" },
+        "menu": { "type": "object", "properties": { "showNumbers": { "type": "boolean" } } },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "name", "body"], "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "icon": { "type": "string" }, "body": { "type": "string" } }
+          }
+        },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } },
+        "startTask": { "$ref": "#/$defs/idOrNull" }
+      }
+    },
+    "task": {
+      "type": "object", "required": ["id", "name", "kind", "layout"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
+        "kind": { "enum": ["task", "quiz"] },
+        "quiz": { "type": ["object", "null"], "properties": { "target": { "type": "string" } } },
+        "layout": {
+          "type": "object", "required": ["panes", "root"], "additionalProperties": false,
+          "properties": {
+            "panes": { "enum": [1, 2] }, "ratio": { "type": "number", "minimum": 20, "maximum": 80 },
+            "swap": { "type": "boolean" }, "root": { "type": "string" }
+          }
+        },
+        "grade": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "mode": { "enum": ["none", "mark", "score"] },
+            "tries": { "enum": ["perQuiz", 0, 1, 2] },
+            "showAnswer": { "type": "boolean" }
+          }
+        },
+        "look": { "type": "object" },
+        "teacher": { "type": "object", "properties": { "say": { "type": "string" }, "note": { "type": "string" } } },
+        "hidden": { "type": "boolean" }
+      }
+    },
+    "trigger": {
+      "type": "object", "required": ["id", "event", "action"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "event": { "enum": ["click", "dblclick", "hold", "correct", "wrong", "complete", "mediaEnd", "varChange", "enterSlide", "leaveSlide", "key", "enterTask", "leaveTask"] },
+        "source": { "$ref": "#/$defs/idOrNull" },
+        "action": { "enum": ["showLayer", "hideLayer", "toggleLayer", "setState", "showObj", "hideObj", "goSlide", "playAudio", "stopAudio", "openLink", "nextImage", "setImage", "zoomObj", "setVar", "addVar", "toggleVar", "fx", "openTask", "emit"] },
+        "target": { "$ref": "#/$defs/idOrNull" },
+        "value": {},
+        "conds": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["var", "op", "value"], "additionalProperties": false,
+            "properties": { "var": { "type": "string" }, "op": { "enum": ["==", "!=", ">", ">=", "<", "<="] }, "value": {} }
+          }
+        }
+      }
+    }
+  }
+}

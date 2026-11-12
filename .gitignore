@@ -1,0 +1,10 @@
+# bộ nhớ đệm, build, phụ thuộc
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+# ảnh chụp tạm do kiểm thử sinh ra
+test-results/
+playwright-report/
+/s_*.png

@@ -1,0 +1,32 @@
+# StoryCraft (bản viết mới)
+
+## Đầu mỗi phiên (bắt buộc)
+1. Đọc `docs/SPEC.md` (đặc tả sản phẩm) và `docs/KE-HOACH-DUNG.md` (các mốc).
+2. Đọc `docs/NHAT-KY.md` (đang ở mốc nào, đã làm gì, chỗ tự quyết, việc chờ duyệt).
+3. Chạy `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
+4. Tóm tắt 3–4 dòng: mốc hiện tại, việc dở, việc chờ người dùng duyệt.
+
+## Nguyên tắc làm việc
+- **Đặc tả là nguồn sự thật.** Không tự thêm tính năng ngoài đặc tả. Điều đặc tả chưa nói: chọn phương án đơn giản nhất, nhất quán với nguyên tắc ở `SPEC.md` mục 1, ghi vào `docs/NHAT-KY.md` mục "Tự quyết" (kèm lý do) và hỏi lại khi duyệt mốc.
+- **Làm từng mốc.** Chỉ làm mốc người dùng chỉ định. Xong mốc thì dừng, báo kết quả và chờ duyệt; không tự sang mốc sau.
+- **Nguồn duy nhất là các tài liệu trong repo này.** Chỉ làm việc trong repo này; không gắn thêm repo khác vào phiên.
+- **Mọi thay đổi dữ liệu course đi qua hàm chỉnh sửa trung tâm** (`SPEC.md` 1.4). Không sửa thẳng dữ liệu.
+- **UI của app** theo `SPEC.md` mục 9 và skill `.claude/skills/ui-ux-pro-max` (quy tắc của đặc tả thắng khi mâu thuẫn). **Giao diện bài giảng** chỉ lấy giá trị từ token theme; không mã màu / cỡ cứng trong thành phần bài giảng. Hai lớp không dùng chung token.
+- **Mọi thao tác xóa phải hỏi xác nhận** (quy tắc đầy đủ ở `SPEC.md` 8.8).
+- Dữ liệu course phải hợp lệ với `docs/schema/course.schema.json`; đổi cấu trúc dữ liệu thì cập nhật schema, tăng `formatVersion`, viết hàm chuyển cũ → mới, và ghi vào nhật ký.
+
+## Kiểm thử
+- Mỗi mốc có tiêu chí nghiệm thu ở `KE-HOACH-DUNG.md`; viết kiểm tự động chạy trình duyệt thật cho từng tiêu chí.
+- Sau khi code xong mốc: chạy bộ kiểm của mốc đó và bộ kiểm của các mốc trước (hồi quy). Báo kết quả thật (đạt N/N, lỗi ở đâu); không báo "xong" khi còn kiểm đỏ.
+- Dữ liệu kiểm thử dùng `docs/vi-du/course-mau.json` và course dựng trong test.
+
+## Ghi nhận
+- Sau mỗi việc xong: cập nhật `docs/NHAT-KY.md` (ghi đè khối "Trạng thái hiện tại" ở đầu tệp, không chồng khối mới; thêm một dòng vào lịch sử).
+- Thay đổi hành vi so với đặc tả: không tự sửa `SPEC.md`; ghi vào nhật ký mục "Đề nghị sửa đặc tả" và chờ người dùng duyệt.
+
+## Git
+- Commit cục bộ khi xong việc, thông điệp ngắn, nêu mốc và nội dung. Dòng cuối thân commit: `Test: chưa chạy | đạt N/N | lỗi: <bộ>`.
+- Chỉ đẩy lên nhánh `main` khi người dùng bảo "đẩy git". Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
+
+## Trả lời
+Tiếng Việt, ngắn, nêu kết quả trước. Không dài dòng, không thuật ngữ thừa.

@@ -1,0 +1,629 @@
+# StoryCraft · Đặc tả sản phẩm · bản 1.1 (13/11/2026)
+
+Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
+
+Gói tài liệu đi kèm (cùng thư mục):
+| Tệp | Nội dung |
+|---|---|
+| `KE-HOACH-DUNG.md` | Các mốc dựng app và tiêu chí nghiệm thu từng mốc (làm theo thứ tự) |
+| `WIREFRAME.md` | Bố cục các màn hình chính (màn soạn, Panel, Menu Layer, thư viện card) |
+| `CARD-QUIZ-CHI-TIET.md` | Chi tiết từng dạng Content Card và Quiz Card: phần, mẫu, dữ liệu, hành vi chấm |
+| `theme-mac-dinh.json` | Theme mặc định đầy đủ giá trị |
+| `schema/course.schema.json` | JSON Schema của course |
+| `vi-du/course-mau.json` | Course mẫu hợp lệ, dùng làm dữ liệu kiểm thử |
+| `CLAUDE.md`, `README.md` | Cách làm việc với repo; cách chạy |
+
+Quy ước: **PHẢI** = bắt buộc; **NÊN** = khuyến nghị, dev được chọn cách khác nếu có lý do; **KHUNG** = chỉ dựng cấu trúc, chưa có dữ liệu / tính năng đầy đủ. Tên khóa dữ liệu viết bằng tiếng Anh (camelCase), chữ trên giao diện bằng tiếng Việt. Ví dụ JSON dùng `jsonc` (có chú thích); tệp thật không có chú thích.
+
+---
+
+## 0. Tổng quan
+
+### 0.1 App là gì
+StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (tiếng Anh tiểu học là trường hợp dùng chính), chiếu trên màn hình lớp học. Giáo viên soạn bài như soạn slide, thêm lớp nội dung (layer) bật / tắt khi dạy, câu hỏi tương tác, và các bài học chia thành Task.
+
+### 0.2 Phạm vi bản viết lại
+1. Nền tảng: course › scene › slide › layer › đối tượng; trigger, biến; Content Card; Quiz Card và Quiz đối tượng.
+2. Layer Bài học chung theo mô hình Layer › Task (Task = layout + đối tượng).
+3. Theme (chỉ cấu trúc chung).
+4. Giao diện soạn: thanh bên Scene / Slide / Layer, thanh công cụ, màn thao tác, Panel theo ngữ cảnh; hệ thiết kế UI của app.
+5. Trình dạy, lưu trữ, nhập / xuất, Kho bài, Giáo trình (một phần là KHUNG).
+6. Tính năng phụ: giọng máy đọc, liên kết hai chiều màn thao tác ↔ Panel, sửa Task bằng code.
+
+### 0.3 Ngoài phạm vi
+Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; backend, tài khoản, đồng bộ nhiều máy; công cụ giáo viên khi dạy (bút vẽ, đèn soi, chấm điểm, thi đấu) ngoài phần KHUNG; timeline.
+
+### 0.4 Thuật ngữ
+| Từ | Nghĩa |
+|---|---|
+| Course | Một bài giảng (một tệp dữ liệu). |
+| Scene | Nhóm slide. |
+| Slide | Một màn chiếu; có nhiều layer. |
+| Layer | Lớp đối tượng trên slide. Mỗi slide có đúng một **layer nền** (base) và có thể có các layer phụ bật / tắt khi dạy. |
+| Đối tượng | Phần tử đặt trên layer: Text, Hình, Nút… |
+| Block | Đối tượng hộp chứa tự dàn các phần tử con (đối tượng hoặc Block khác), lồng nhiều cấp; cách dàn trang chung của cả app (mục 2.9). |
+| Content Card | Nhóm đối tượng gom sẵn để trình bày nội dung (mục 4). |
+| Quiz Card | Nhóm đối tượng gom sẵn để hỏi và chấm (mục 5). |
+| Layer Bài học | Loại layer có menu Task và khung nội dung (mục 6). |
+| Task | Đơn vị nội dung đặc biệt thuộc Layer Bài học: một layout (Block gốc) + các đối tượng (mục 6). |
+| Theme | Bộ giá trị giao diện của bài giảng (mục 7). |
+| Panel | Bảng thuộc tính bên phải của trình soạn. |
+| Token | Tên một giá trị trong theme (ví dụ `color.primary`). |
+
+---
+
+## 1. Nguyên tắc chung
+
+### 1.1 Nguyên tắc thiết kế trình soạn (kiểu Figma / Claude Design)
+**Ít công cụ, tùy biến cao, tiện dụng, đụng đâu ra thông tin cần làm ở đó** (chuẩn tham chiếu: Figma, Claude Design, Elementor). Panel đổi theo thứ đang chọn, thao tác trực tiếp trên màn thao tác.
+1. **Ít nguyên thủy, nhiều tổ hợp.** Biến thể tạo bằng bật / tắt, chọn dạng, tham số; không thêm công cụ riêng cho mỗi biến thể.
+2. **Theo ngữ cảnh.** Panel chỉ hiện thuộc tính của thứ đang chọn; thuộc tính không áp dụng thì không hiện (không để ô xám). Có đường dẫn (breadcrumb) cấp chọn; Esc lùi một cấp.
+3. **Thao tác trực tiếp.** Sửa chữ tại chỗ, kéo, đổi cỡ, xoay ngay trên màn thao tác. Panel để tinh chỉnh, không bắt buộc.
+4. **Một thuộc tính, một chỗ, một cách điều khiển** ở mọi loại đối tượng (cùng tên, cùng loại điều khiển, cùng vị trí trong Panel).
+5. **Hiện dần.** Mục hay dùng mở sẵn, mục hiếm gập lại (nhớ trạng thái gập theo tên mục). Chọn nhiều đối tượng thì sửa chung được các thuộc tính chung.
+6. **Nhất quán và an toàn.** Mọi thay đổi dữ liệu hoàn tác được; xóa luôn hỏi (mục 8.8); nội dung tách khỏi bố cục và kiểu.
+7. **Nâng cao:** chọn nhiều, phím tắt đầy đủ, hoàn tác / làm lại nhiều bước, ô lệnh nhanh (tìm thao tác / đối tượng theo tên), chỉnh hàng loạt, kéo thả đối tượng từ thư viện vào màn thao tác.
+
+### 1.2 Hai lớp giao diện tách bạch
+| Lớp | Gồm | Quy tắc |
+|---|---|---|
+| **UI của app** | Thanh bên, thanh công cụ, Panel, breadcrumb, hộp thoại, menu | Hệ thiết kế riêng, cố định (mục 9); **không** đổi theo theme bài giảng. |
+| **Giao diện bài giảng** | Slide, layer, đối tượng, card, Task khi soạn và khi dạy | Đi theo theme và chỉnh riêng của người soạn (mục 7). |
+
+Hai lớp PHẢI dùng hai bộ token khác nhau; đổi theme không làm đổi bất kỳ điểm ảnh nào của UI app.
+
+### 1.3 Theme là nguồn giao diện duy nhất
+Không có tầng "cài đặt course" chồng lên theme. Mọi giá trị giao diện mặc định của đối tượng lấy từ theme; đối tượng chỉ lưu phần chỉnh riêng (mục 7.3).
+
+### 1.4 Mọi thay đổi qua một cửa
+Mọi thay đổi dữ liệu course PHẢI đi qua một hàm chỉnh sửa trung tâm (gọi tắt `edit`), để: ghi lịch sử hoàn tác, kiểm tính hợp lệ, đánh dấu cần lưu, vẽ lại. Không thành phần nào sửa thẳng dữ liệu.
+
+---
+
+## 2. Mô hình dữ liệu nền tảng
+
+Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư viện tài nguyên). Mọi `id` là chuỗi duy nhất trong course. Tọa độ dùng **đơn vị logic** của khung (mục 2.1), không phải px màn hình.
+
+### 2.1 Course
+```jsonc
+{
+  "formatVersion": 1,                     // bản định dạng tệp; tăng khi đổi cấu trúc
+  "id": "c_…", "title": "Unit 3 – Animals",
+  "frame": { "ratio": "16:9", "w": 1920, "h": 1080 },   // 16:9 | 9:16 | 4:3 | 3:4; cạnh ngắn = 1080
+  "theme": { /* bản sao theme đang dùng, mục 7 */ },
+  "library": { "a_…": { "name": "cat.png", "type": "image|audio|video", "src": "<data hoặc URL>" } },
+  "scenes": [ /* Scene */ ],
+  "templates": [ /* "Mẫu của tôi": card / Task người dùng lưu lại, mục 11.4 */ ],
+  "status": "draft|done", "rev": 1, "doneAt": null, "from": null   // Kho bài, mục 11.3
+}
+```
+- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt (`crop: { x, y, zoom }`) lưu ở đối tượng, không sửa tệp gốc.
+- Đổi tỉ lệ khung của course PHẢI co giãn mọi tọa độ theo tỉ lệ (có xác nhận).
+
+### 2.2 Scene, Slide
+```jsonc
+// Scene
+{ "id": "sc_…", "name": "Warm-up", "slides": [ /* Slide */ ] }
+// Slide
+{ "id": "sl_…", "name": "Slide 1",
+  "settings": { "onRevisit": "reset|keep", "transition": "none|fade|slide|up|zoom",
+                "tools": { "pen": true, "spotlight": true, "scoring": true, "contest": false } },   // tools: KHUNG
+  "vars": [ { "name": "score", "type": "number|text|bool", "value": 0 } ],
+  "layers": [ /* Layer; phần tử đầu là layer nền */ ],
+  "triggers": [ /* Trigger, mục 2.6 */ ],
+  "trash": [ /* đối tượng đã xóa, mục 8.8 */ ] }
+```
+- `onRevisit`: quay lại slide thì đặt lại từ đầu (`reset`) hay giữ nguyên trạng thái (`keep`).
+
+### 2.3 Layer
+```jsonc
+{ "id": "ly_…", "name": "Hint", "base": false,
+  "kind": "normal|audio|video|gallery|link|lesson",
+  "owner": null,                  // id đối tượng sở hữu (layer tạo từ đối tượng), mục 2.3.2
+  "props": { "hideOthers": true, "blockBelow": true, "closeButton": true, "pauseBase": false },
+  "bg": { "color": "token:color.overlay | #000000", "opacity": 0.8, "image": null },
+  "box": { "x": 0, "y": 0, "w": 1920, "h": 1080 },   // khung nội dung của layer (null = cả khung)
+  "media": { /* theo kind, mục 2.3.1 */ },
+  "objects": [ /* Đối tượng */ ],
+  "lesson": { /* chỉ khi kind = "lesson", mục 6 */ } }
+```
+- Layer nền: luôn hiện, không có `owner`, nền mặc định theo token `color.paper` của theme.
+- Layer phụ: ẩn lúc vào slide; hiện / ẩn bằng trigger. `hideOthers` ẩn các layer phụ khác khi mở; `blockBelow` chặn bấm xuống layer dưới; `closeButton` có nút ✕; `pauseBase` tạm dừng timeline của layer nền (KHUNG).
+- **Đóng quay về nơi mở:** nút ✕ của layer và của Quiz Card đóng lại thì trở về đúng nơi đã mở nó (slide, layer, Task, ghi chú đang mở trước đó, kể cả trạng thái màn đó). Mở lồng nhiều cấp thì đóng lùi từng cấp.
+
+#### 2.3.1 Loại layer
+| `kind` | Mục đích | `media` |
+|---|---|---|
+| `normal` | Lớp đối tượng thường | — |
+| `audio` | Phát âm thanh dài, có thanh thời gian | `{ src, autoplay, timebar, loop, closeOnEnd }` |
+| `video` | Phát video | `{ src, autoplay, controls, closeOnEnd }`; `src` là tài nguyên hoặc link (kể cả YouTube) |
+| `gallery` | Xem nhiều ảnh | `{ mode: "single|thumbs|buttons", items: ["asset:…"], loop }` |
+| `link` | Nhúng trang web | `{ url }`; trang không cho nhúng thì hiện nút mở tab mới |
+| `lesson` | Layer Bài học có Task | xem mục 6 |
+
+#### 2.3.2 Layer sở hữu
+- **Tạo nhanh từ đối tượng:** chọn đối tượng → "Tạo layer" → hệ thống tự tạo trigger "bấm đối tượng thì hiện layer". Layer có `owner` = id đối tượng.
+- **Tạo thủ công** ở thanh Layer: không có `owner`.
+- Xóa đối tượng sở hữu: hộp xác nhận liệt kê layer sẽ mất (mục 8.8).
+
+### 2.4 Đối tượng: phần chung
+```jsonc
+{ "id": "o_…", "type": "block|text|image|line|backdrop|audio|video|icon|button|hotspot|contentCard|quizCard|pickOne|pickMany|dragDrop|textEntry|hotspotQuiz",
+  "name": "Tiêu đề",
+  "x": 100, "y": 80, "w": 700, "h": 120, "rot": 0,
+  "hidden": false,          // ẩn lúc bắt đầu (hiện bằng trigger)
+  "locked": false,          // khóa vị trí, kích thước
+  "group": null,            // id nhóm; các đối tượng cùng group chọn / kéo chung
+  "style": { /* chỉ phần chỉnh riêng; phần còn lại lấy từ theme, mục 7.3 */ },
+  "states": { "click": null, "selected": null, "disabled": null },   // chỉnh riêng theo trạng thái
+  "fx": { "press": "theme|sink|slide|clay|scale|none", "enter": "none|fade|up|down|left|right|zoom|pop|flip", "enterDelay": 0 },
+  "audio": null,            // âm phát khi bấm: "asset:…" hoặc { tts: "chữ đọc" }
+  "task": null,             // id Task (chỉ trong Layer Bài học, mục 6.4)
+  "parent": null,           // id Block chứa đối tượng (null = đặt thẳng trên layer), mục 2.9
+  "order": 0,               // thứ tự trong Block cha
+  "free": false,            // true = "Tự do trong Block": đặt bằng x, y trong Block cha, ra khỏi dòng dàn trang
+  "sizing": { "w": "fixed|fill|hug", "h": "fixed|fill|hug", "min": null, "max": null } }   // cỡ khi nằm trong Block
+```
+- Thứ tự vẽ = thứ tự trong mảng `objects` (sau vẽ đè trước); trong một Block, con vẽ trên nền Block, con "tự do" vẽ trên các con khác.
+- Đối tượng nằm trong Block (không `free`): `x, y` (và `w, h` khi cỡ là `fill` / `hug`) do Block tính, không lưu tay; Panel hiện giá trị tính được, chỉ đọc.
+- Trạng thái: **Thường** (mặc định), **Click** (khi đang bấm, giữ tối thiểu 180 ms), **Selected**, **Disabled**. Mỗi trạng thái chỉ lưu khác biệt so với Thường.
+
+### 2.5 Nhóm
+- Nhóm = các đối tượng có cùng `group`. Không có đối tượng "nhóm" riêng.
+- Chọn một đối tượng trong nhóm → chọn cả nhóm. Bấm đúp → vào trong nhóm, chọn một đối tượng; Esc → ra lại cấp nhóm.
+- Ctrl G nhóm, Ctrl Shift G bỏ nhóm.
+
+### 2.6 Trigger
+Cấu trúc: **Khi [sự kiện] trên [nguồn] thì [hành động] [đích] [giá trị], nếu [điều kiện].**
+```jsonc
+{ "id": "t_…", "event": "click", "source": "o_…", "action": "showLayer", "target": "ly_…", "value": null,
+  "conds": [ { "var": "score", "op": ">=", "value": 3 } ] }
+```
+| Sự kiện | Hành động |
+|---|---|
+| bấm, bấm đúp, nhấn giữ; trả lời đúng ở, trả lời sai ở, hoàn thành (quiz / card / Task); media kết thúc ở; biến thay đổi; vào slide, rời slide; nhấn phím; **vào Task, rời Task** | hiện layer, ẩn layer, bật / tắt layer; đổi trạng thái; hiện / ẩn đối tượng; chuyển tới slide; phát / dừng âm; mở link; chuyển hình / chữ kế tiếp, đổi hình / chữ (đối tượng nhiều nội dung); phóng to ảnh toàn màn hình; đặt biến, cộng biến, đảo biến; phát hiệu ứng nhấn mạnh; **mở Task**; phát sự kiện ra ngoài (`answer.correct`, `answer.wrong`, `activity.complete`, `celebrate`) |
+
+- Phép so điều kiện: `== != > >= < <=`.
+- Panel đối tượng có mục "Tương tác" liệt kê trigger có nguồn là đối tượng đó; trigger cấp slide (vào / rời slide, biến, phím) nằm ở Panel Slide.
+
+### 2.7 Biến
+Biến khai báo ở slide; chèn vào chữ bằng `%tên%`, hiển thị giá trị khi dạy.
+
+### 2.8 Timeline (KHUNG)
+Mô hình chừa chỗ cho thời điểm xuất hiện / biến mất của đối tượng; giao diện tạm khóa, mặc định vô hạn. Dev PHẢI giữ được khóa dữ liệu, không cần làm giao diện.
+
+---
+
+### 2.9 Block (dàn trang)
+Block là **cách dàn trang duy nhất của app**, dùng ở mọi nơi: slide, layer, Task, và là nền để dựng Content Card / Task Card về sau. Mô hình theo flexbox / grid của web (như Elementor Flexbox Container, Figma Auto Layout).
+```jsonc
+// đối tượng type = "block" (có đủ phần chung mục 2.4)
+{ "type": "block",
+  "layout": {
+    "mode": "flex|grid",
+    "dir": "row|column",                 // flex: ngang | dọc
+    "wrap": false,                       // flex: xuống dòng khi hết chỗ
+    "cols": 2, "rows": null,             // grid: số cột (và số hàng, null = tự thêm)
+    "gap": "token:space.md | 20",        // khoảng giữa con
+    "padding": "token:space.md | [t, r, b, l]",
+    "justify": "start|center|end|between|around",   // căn theo trục chính
+    "align": "start|center|end|stretch" },          // căn theo trục phụ
+  "style": { /* nền, viền, bo, bóng: mặc định trong suốt, theo theme khi bật */ },
+  "clip": false }                        // true = cắt phần con tràn
+```
+- **Con của Block** là đối tượng có `parent` = id Block: đối tượng thường, card, hoặc Block khác (lồng không giới hạn cấp; NÊN cảnh báo khi quá 6 cấp).
+- **Cỡ của con** (`sizing`): *Cố định* (px hoặc % của Block cha), *Lấp đầy* (chia phần còn lại theo trục chính, nhiều con lấp đầy thì chia đều hoặc theo trọng số), *Vừa nội dung* (co theo chữ / ảnh); có min / max.
+- **Cỡ của Block:** như mọi đối tượng (cố định / lấp đầy / vừa nội dung khi nằm trong Block khác).
+- **Tự do trong Block** (`free: true`): con ra khỏi dòng dàn trang, đặt bằng `x, y` tương đối với góc Block cha, có thể chồng lên con khác (như "Ignore auto layout" của Figma, "Custom position" của Elementor). Nhờ vậy một Block vừa ngăn nắp vừa tự do.
+- **Đối tượng đặt thẳng trên layer** (`parent = null`) vẫn đặt tự do bằng `x, y` như slide thường.
+- **Tràn:** con vượt Block cha → dấu cảnh báo khi soạn; `clip` quyết định có cắt khi dạy.
+- **Mẫu Block** (chèn từ thanh công cụ): 1 cột, 2 cột, 3 cột, Hàng ảnh–chữ, Lưới 2 × 2, Danh sách dọc. Người dùng lưu Block đã chỉnh vào "Mẫu của tôi".
+- **Đổi tỉ lệ khung course** (16:9, 4:3…): Block tự dàn lại; con tự do co theo tỉ lệ Block cha.
+
+Ví dụ "3 hàng, mỗi hàng ảnh + nội dung":
+```
+Block dọc (gap 20)
+├─ Block ngang (gap 16)  ← Hàng 1
+│   ├─ Hình (cố định 40 %)
+│   └─ Block dọc (lấp đầy)
+│       ├─ Text tiêu đề (vừa nội dung)
+│       └─ Text mô tả (lấp đầy)
+├─ Hàng 2  (Ctrl D nhân đôi Hàng 1)
+└─ Hàng 3
+```
+
+## 3. Đối tượng nền tảng
+
+Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đầu, khóa, tên, âm khi bấm, hiệu ứng, trạng thái, tương tác (trigger). Bảng dưới chỉ ghi phần riêng.
+
+| Đối tượng | Phần riêng |
+|---|---|
+| **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng; căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
+| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh / Ảnh mẫu (vẽ theo màu theme), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình. Sự kiện riêng: "xem hết các hình". |
+| **Line** | Nét, độ dày, đầu tròn / vuông, góc. |
+| **Nền** | Tấm che phủ (mặc định đen 80 %) chặn bấm xuống dưới; kín khung thì không dời được. |
+| **Audio** | Nút phát âm (icon theo theme); tệp hoặc giọng máy. |
+| **Video** | Khung video; tệp tải lên hoặc link; tự phát, nút điều khiển. |
+| **Icon** | Biểu tượng từ bộ icon nét của app; màu theo theme. |
+| **Nút** | Dùng chung bộ chữ và khối của Text; nổi (bóng) theo theme; hiệu ứng bấm. Không tự chuyển slide: hành động gắn bằng trigger. |
+| **Hotspot** | Vùng bấm vô hình (chữ nhật / tròn); khi soạn hiện viền chấm. |
+| **Block** | Hộp dàn trang chứa con (mục 2.9). Khi soạn hiện viền mảnh và nhãn "Block" lúc di chuột; trong suốt khi dạy nếu không bật nền / viền. |
+
+- Thêm đối tượng: bấm nút trên thanh công cụ (chèn giữa khung, cỡ M), hoặc kéo nút vào vị trí trên màn thao tác. Dán ảnh / kéo tệp ảnh vào khung tạo Hình.
+- "↺ Về theme": xóa mọi chỉnh riêng của đối tượng (có xác nhận khi chọn nhiều).
+
+---
+
+## 4. Content Card
+
+### 4.1 Định nghĩa
+Content Card là **nhóm đối tượng trình bày được bằng cách dùng các đối tượng đơn lẻ để tự thiết kế**, nhưng gom thành card để **lôi ra một lần cho nhanh**, kèm một số **thông tin điều khiển trên Panel** mà đối tượng đơn lẻ không có.
+
+### 4.2 Các dạng
+| Dạng | Nội dung | Điều khiển riêng trên Panel |
+|---|---|---|
+| **Card ảnh** | Ảnh lớn kèm chữ: nhãn góc, nút phát, thời lượng, nhãn, tiêu đề, nút nghe, dòng phụ, mô tả, ví dụ, thẻ, tiến độ, người | Bố cục dọc / ngang / phủ ảnh; khung ảnh |
+| **Card thông tin** | Biểu tượng, ngày, nhãn, con số, tiêu đề, mô tả, danh sách, nút | Kiểu đánh dấu danh sách |
+| **So sánh** | Hai hoặc nhiều cột đối chiếu | Số cột |
+| **Flashcard** | Hai mặt, bấm để lật | Mặt đang soạn, kiểu lật |
+| **Sơ đồ** | Spider (tâm + nhánh), Venn (2–3 vòng), Tree (trên / dưới), Flow (các bước nối mũi tên) | Dạng sơ đồ, số nhánh / vòng / bước |
+
+### 4.3 Hành vi chung
+- Mỗi dạng có các **phần** (part) bật / tắt; mỗi dạng có các **mẫu** (preset) = tổ hợp phần bật + chữ mẫu. Đổi mẫu trong cùng dạng không mất nội dung.
+- Sửa chữ tại chỗ (bấm đúp phần chữ); bấm một phần → Panel của phần đó (mục 8.5).
+- Co đều: kéo góc phóng cả card (chữ, khoảng, bo theo tỉ lệ); kéo cạnh đổi bố cục khi vượt điểm gãy.
+- Phần nhìn (màu, chữ, bo, viền, bóng, đệm, khoảng) lấy hoàn toàn từ theme; chỉnh riêng được từng giá trị và "về theme".
+- Card hiện so le từng phần khi có hiệu ứng vào.
+- **Card luôn là một khối:** không có lệnh tách thành đối tượng rời; mọi thay đổi nội dung và hình thức làm bằng các mục chọn trên Panel (dạng, mẫu, phần bật / tắt, điều khiển riêng, kiểu) và sửa chữ tại chỗ.
+- Người dùng lưu card đã chỉnh vào "Mẫu của tôi" (mục 11.4).
+- Bên trong, card NÊN dựng bằng Block (mục 2.9) để dùng chung cách dàn trang; người soạn không thấy và không sửa trực tiếp các Block bên trong.
+
+---
+
+## 5. Quiz Card và Quiz đối tượng
+
+### 5.1 Quiz Card
+Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, mẫu, theme, sửa tại chỗ), thêm phần **hỏi và chấm**. Quan hệ với layer: **chỉ** qua trigger (ví dụ trả lời đúng thì hiện layer); Quiz Card không thuộc riêng loại layer nào.
+
+| Nhóm | Mẫu (gợi ý bộ khởi đầu) |
+|---|---|
+| Chọn đáp án | Trắc nghiệm A B C D; ô màu 2 × 2; chọn hình đúng; nghe và chọn; nhìn ảnh trả lời; chọn nhiều đáp án; câu hỏi có gợi ý; trắc nghiệm nhiều câu |
+| Ghép và kéo thả | Ghép cặp hai cột; thẻ trên, đích dưới; gắn nhãn lên ảnh; phân loại vào nhóm; kéo từ vào chỗ trống; nối dây |
+| Điền, gõ, viết | Gõ đáp án; điền từ còn thiếu; viết trên đường kẻ trong dòng; viết trên đường kẻ dưới câu |
+| Đúng / Sai | Một câu hai ô lớn; danh sách T / F |
+| Gạch chân | Bấm từ trong câu để gạch chân |
+| Câu hỏi | Trắc nghiệm; Đúng hay Sai |
+
+- **Phần:** Nhãn, Số câu, Tiến độ, Media (ảnh / video), Nút nghe, Câu hỏi (hoặc Lệnh chung), Hướng dẫn, Đáp án / Vật kéo và ô đích / Ô gõ, Nút Submit, Gợi ý, Giải thích, Điểm và lượt thử.
+- **Nhiều câu trong một card:** mỗi câu chọn kiểu (Chọn một, Chọn nhiều, Đúng / Sai, Gạch chân, Viết, Điền chỗ trống, Kéo thả ghép cặp / thẻ trên đích dưới / phân loại / từ vào chỗ trống).
+- **Chấm:** điểm mỗi câu, lượt thử, ngưỡng đạt (mặc định 80 %), phản hồi đúng / sai (thanh phản hồi hoặc chỉ dòng chữ, âm, pháo giấy; chữ phản hồi lấy từ theme), hết lượt thì đánh dấu đáp án đúng; xáo đáp án (tắt thì giữ thứ tự soạn).
+- Phát sự kiện `correct`, `wrong`, `complete` cho trigger và cho Task chứa nó (mục 6.6).
+
+### 5.2 Quiz đối tượng (giữ trong nền tảng)
+Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tượng tự đặt: **Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm** (vùng đáp án là các Hotspot). Cấu hình: đáp án đúng, lượt thử, điểm, số cột; Text Entry có danh sách đáp án chấp nhận và tùy chọn phân biệt hoa / thường. Phát cùng các sự kiện như Quiz Card.
+
+---
+
+## 6. Layer Bài học và Task
+
+### 6.1 Khái niệm
+- **Layer Bài học** (`kind: "lesson"`) gồm: **Menu Layer** + **khung nội dung**.
+- **Menu Layer** có hai phần:
+  - **Menu trái = Ghi chú:** mỗi nút là một ghi chú (lesson plan, hướng dẫn giáo viên, kiến thức nền… tùy người soạn đặt tên). Bấm để xem nội dung trong khung nội dung.
+  - **Menu phải = Task:** mỗi nút là một Task của bài học.
+- **Task** là đơn vị đối tượng đặc biệt thuộc Layer Bài học. Mỗi Task có một **nút trên menu phải**.
+- **Task Quiz** là Task đặc biệt: không chứa đối tượng riêng mà **liên kết với Quiz Card nằm ở bên ngoài** layer bài học (mục 6.9).
+- Khi dạy, **chỉ một Task hiện tại một thời điểm**: Task được chọn trên menu phải của Menu Layer. Task chỉ hiển thị **trong khung nội dung** của Layer.
+- Mỗi Task có **menu riêng** để thao tác nhanh các tính năng đặc biệt (danh sách bổ sung sau; mục 6.7).
+- Mỗi Task có **đối tượng thành phần riêng** (Text, Hình, Nút, Content Card, Quiz Card, Quiz đối tượng…). Đối tượng của Task nào chỉ hiện khi Task đó được chọn.
+- Giai đoạn này Task **chỉ gồm layout + đối tượng**; không có khối nội dung riêng. **Task Card** (nhóm đối tượng gom sẵn cho Task, có điều khiển trên Panel, cùng cách làm với Content Card) sẽ thêm sau (mục 14).
+
+### 6.2 Dữ liệu
+```jsonc
+// layer.lesson
+{ "title": "Can you…?",                 // tên bài, hiện ở đầu khung
+  "label": "Unit 3",                    // nhãn bài
+  "menu": { "showNumbers": true },      // nút Task đánh số 1, 2, 3…
+  "notes": [ { "id": "nt_…", "name": "Lesson plan", "icon": "note", "body": "<văn bản có định dạng>" } ],   // menu trái
+  "tasks": [ /* Task */ ],                // menu phải
+  "startTask": null }                   // Task mở sẵn khi hiện layer (null = Task đầu)
+// Task
+{ "id": "tk_…", "name": "Look and say",   // chữ trên nút menu phải
+  "kind": "task|quiz",                   // quiz = Task Quiz (mục 6.9)
+  "quiz": null,                          // Task Quiz: { "target": "<id Quiz Card hoặc id layer chứa Quiz Card>" }
+  "layout": { "panes": 1, "ratio": 50, "swap": false, "root": "o_…" },   // panes 1 | 2; ratio = % màn trái (20–80); root = Block gốc
+  "grade": { "mode": "none|mark|score", "tries": "perQuiz|1|2|0", "showAnswer": true },  // 0 = không giới hạn
+  "look": { "bg": null, "border": null },   // chỉnh riêng nền / viền khung Task; null = theo theme
+  "teacher": { "say": "", "note": "" },  // lời giáo viên, ghi chú: chỉ hiện khi soạn và ở chế độ giáo viên
+  "hidden": false }                      // ẩn khỏi menu khi dạy
+```
+- Đối tượng của Task nằm trong `layer.objects` với `task = <id Task>` (một danh sách đối tượng cho cả layer giúp dùng lại toàn bộ thao tác nền tảng). Đối tượng có `task = null` trong Layer Bài học là **đối tượng chung**, hiện ở mọi Task.
+- Mỗi Task có một **Block gốc** (`layout.root`, `task` = id Task) phủ kín khung nội dung của Layer. Mọi đối tượng của Task là con (trực tiếp hoặc lồng) của Block gốc; tọa độ tính trong khung nội dung.
+
+### 6.3 Task Layout
+Task Layout là Block gốc của Task với cấu hình sẵn:
+- **1 màn:** Block gốc dọc, con trực tiếp là nội dung.
+- **2 màn:** Block gốc ngang gồm hai Block con "Màn trái", "Màn phải" (không xóa được khi đang ở chế độ 2 màn). Tỉ lệ chia đặt bằng nút (30/70, 40/60, 50/50, 60/40, 70/30) hoặc kéo vạch chia trên màn thao tác (bắt nấc 5 %); "⇄ Đổi bên" đổi chỗ hai màn cùng nội dung.
+- Đổi 2 → 1 màn: nội dung hai màn nối vào Block gốc (trái trước, phải sau); đổi 1 → 2 màn: nội dung về Màn trái.
+- Trong mỗi màn người soạn tự lồng Block (hàng, cột, lưới) và thả đối tượng; đối tượng nào cần đặt tùy ý thì bật "Tự do trong Block".
+- Lề trong của màn, khoảng giữa con mặc định theo token theme (`lesson.*`, `space.*`).
+- **Báo tràn:** như mục 2.9; khi dạy phần tràn khỏi khung nội dung bị cắt.
+
+### 6.4 Soạn Task
+- Thanh Layer của layer bài học hiện **cây**: Layer › Task (mỗi dòng: số · tên, kéo đổi thứ tự) › đối tượng của Task. Nút "+ Task" thêm Task cuối danh sách.
+- Chọn Task (bấm dòng ở cây hoặc nút trên menu phải ở màn thao tác) → màn thao tác hiện Task đó; đối tượng chèn mới thuộc Task đang chọn.
+- Thao tác Task: thêm, đổi tên tại chỗ, nhân đôi (kèm đối tượng), kéo đổi thứ tự, ẩn khỏi menu, xóa (luôn hỏi, liệt kê số đối tượng mất).
+- Chuyển đối tượng sang Task khác: kéo trong cây hoặc lệnh "Chuyển sang Task…"; "Đặt làm đối tượng chung".
+- Cấp chọn: **Layer › Task › Block (các cấp lồng) › Đối tượng › Phần (của card)**; breadcrumb; Esc lùi một cấp. Cây Layer hiện đúng cấp lồng của Block.
+
+### 6.5 Panel theo cấp (Layer Bài học)
+| Cấp | Panel hiện |
+|---|---|
+| Layer | Bài (tên, nhãn); **Menu trái:** danh sách ghi chú (+ Ghi chú, đổi tên, kéo đổi thứ tự, xóa); **Menu phải:** danh sách Task (+ Task, + Task Quiz, đánh số); Nền và khung nội dung (theo theme) |
+| Ghi chú | Tên, icon; **trình soạn thảo đơn giản** ngay trên Panel: tiêu đề H1 / H2 / H3, đoạn, danh sách, đậm / nghiêng / gạch chân, màu chữ, nền chữ; chèn Ảnh, Video, Audio (mỗi thứ một dòng riêng) |
+| Task Quiz | Tên; Quiz liên kết (chọn Quiz Card hoặc layer chứa Quiz Card ở ngoài; nút "Tạo Quiz Card mới"); Chấm |
+| Task | Tên; Bố cục (1 / 2 màn, tỉ lệ, đổi bên; các ô Bố cục của Block gốc: khoảng, lề, căn); Đối tượng (danh sách, chèn); Chấm (không chấm / đúng sai / tính điểm), Lượt thử, Nút Hiện đáp án; Kiểu (nền, viền; "về theme"); Giáo viên (lời, ghi chú; gập sẵn); Nhân đôi / Ẩn / Xóa |
+| Đối tượng / Phần | Panel của đối tượng như ở nền tảng (mục 8.5), thêm dòng "thuộc Task …" |
+
+### 6.6 Chấm điểm của Task
+Task không tự có câu hỏi; điểm do **Quiz Card và Quiz đối tượng thuộc Task** cung cấp. Cấp Task chỉ tổng hợp:
+- `mode = none`: không hiện điểm; quiz bên trong vẫn phản hồi đúng / sai của riêng nó.
+- `mode = mark`: hiện kết quả đúng / sai từng quiz; Task "hoàn thành" khi mọi quiz đã trả lời.
+- `mode = score`: điểm Task = tổng điểm các quiz; hiện "điểm / điểm tối đa" ở khung Task.
+- `tries`: `perQuiz` = theo cài đặt từng quiz; số cụ thể = đè lượt thử của mọi quiz trong Task.
+- `showAnswer`: nút "Hiện đáp án" hiện đáp án của mọi quiz trong Task.
+- Task hoàn thành → phát sự kiện `complete` (nguồn = Task) cho trigger.
+
+### 6.7 Menu Task (KHUNG)
+Mỗi Task có vùng menu riêng (nằm ngoài khung nội dung, gắn với Task đang mở) chứa các lệnh nhanh. Giai đoạn này chỉ có hai lệnh: **Hiện đáp án** (khi bật ở Chấm) và **Làm lại** (đặt lại mọi quiz trong Task). Dev PHẢI dựng menu Task như một danh sách lệnh đăng ký được (thêm lệnh mới không sửa phần lõi).
+
+### 6.8 Khi dạy
+- Hiện layer bài học → mở `startTask`. Menu Layer: **menu trái** một nút cho mỗi ghi chú; **menu phải** một nút cho mỗi Task không ẩn (chỉ đánh số 1, 2, 3…, không icon; kể cả Task Quiz); nút ✕ đóng layer.
+- Bấm ghi chú → nội dung ghi chú hiện trong khung nội dung (như một Task); bấm lại hoặc bấm Task khác để rời.
+- Chuyển Task **chỉ bằng chuột** trên menu phải. Phím tắt chuyển Task chưa làm (bổ sung sau).
+- Kính lúp: phóng to khung nội dung để chiếu.
+- Đối tượng chung luôn hiện; đối tượng của Task khác bị ẩn và không nhận bấm.
+
+### 6.9 Task Quiz
+- Task Quiz là một nút trên menu phải, liên kết với **Quiz Card nằm ngoài layer bài học** (một Quiz Card, hoặc một layer chứa nhiều Quiz Card).
+- Khi dạy: bấm Task Quiz → hiện Quiz Card / layer quiz liên kết; đóng → quay về đúng nơi mở (layer bài học, Task đang mở trước đó), theo quy tắc mục 2.3.
+- **Quiz Card tạo được từ hai nơi:**
+  - Từ màn chính của slide (thanh công cụ › Quiz Card): Quiz Card là đối tượng thường của layer đang soạn.
+  - Từ nút **Task Quiz** trong layer bài học: hệ thống tạo **một layer Quiz chứa Quiz Card đó** và tự liên kết với Task Quiz.
+- Khi soạn: Panel Task Quiz có ô chọn đích (Quiz Card hoặc layer quiz đã có ở bất kỳ đâu trên slide) và nút "Tạo Quiz Card mới" (đường thứ hai ở trên); bấm đúp nút Task Quiz trên màn thao tác → chuyển tới Quiz Card để soạn.
+- Kết quả của Quiz Card liên kết được tính cho Task Quiz (phát `complete` khi xong).
+- Xóa Task Quiz không xóa Quiz Card; xóa Quiz Card đang được liên kết thì hỏi và báo Task Quiz nào mất liên kết.
+
+---
+
+## 7. Theme (cấu trúc chung)
+
+Đặc tả chỉ nêu **cấu trúc**; nội dung các theme cụ thể thiết kế riêng sau.
+
+### 7.1 Theme là gì
+Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diện bài giảng. Đổi theme của course → mọi slide, layer, đối tượng, card, Task đổi theo ngay, trừ những giá trị người soạn đã chỉnh riêng.
+
+### 7.2 Nhóm token
+| Nhóm | Ví dụ khóa |
+|---|---|
+| Màu theo vai trò | `color.ink`, `color.muted`, `color.paper` (nền slide), `color.card`, `color.line`, `color.primary`, `color.secondary`, `color.accent`, `color.reward`, `color.success`, `color.danger`, `color.overlay` |
+| Chữ | `font.heading`, `font.body`, `font.quiz`; `weight.heading`, `weight.body`, `weight.button`; thang cỡ `text.S/M/L/XL` |
+| Khoảng cách | `space.xs … space.xl` (bậc 12 / 20 / 28 ở khung 1080 làm chuẩn) |
+| Hình khối | `radius.*`, `border.*`, `shadow.*` |
+| Thành phần | `button.*`, `image.*`, `card.*` (bo, viền, bóng, đệm, khoảng), `quiz.*` (bo, chữ phản hồi đúng / sai / hết lượt), `frame.*` (khung chung của đối tượng có khung), `lesson.*` (menu, khung nội dung của Layer Bài học) |
+| Chuyển động | kiểu bấm mặc định, hiệu ứng vào, hiệu ứng nền động |
+| Nền | cảnh nền tùy chọn cho layer nền |
+
+### 7.3 Gắn đối tượng với theme
+- Mỗi thuộc tính giao diện của đối tượng có hai trạng thái: **theo theme** (lưu tên token hoặc không lưu gì) hoặc **chỉnh riêng** (lưu giá trị). Panel PHẢI cho thấy trạng thái này (ví dụ chấm nhỏ cạnh ô đã chỉnh riêng) và có "về theme" từng ô và cả đối tượng.
+- Giá trị suy ra (ví dụ bo góc theo cạnh ngắn, màu chữ tự đủ tương phản trên nền) tính lúc vẽ, không lưu.
+- Thứ tự áp: theme → chỉnh riêng của Task (`look`, chỉ khung Task) → chỉnh riêng của đối tượng.
+
+### 7.4 Vòng đời theme
+- Course lưu **bản sao** theme đang dùng (`course.theme`, có `id`, `name`, `version`, `tokens`).
+- Theme có sẵn của app có số bản; khi app có bản theme mới, course hỏi "Cập nhật theme" (không tự đổi).
+- Nhập / xuất theme dạng tệp JSON; khi nhập PHẢI kiểm hợp lệ (đủ khóa bắt buộc, kiểu giá trị, tương phản chữ / nền đạt mức tối thiểu); thiếu khóa thì lấy theme mặc định.
+- Cảnh báo chữ nhỏ khi chiếu: dưới ngưỡng (24 px ở khung 1080) thì báo khi soạn.
+- Hiệu ứng tôn trọng `prefers-reduced-motion`.
+
+---
+
+## 8. Giao diện soạn
+
+### 8.1 Bố cục màn hình
+| Vùng | Nội dung |
+|---|---|
+| Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Theme, Tỉ lệ khung, Nhập / Xuất, Kho bài, Giáo trình) |
+| Thanh bên trái | Scene / Slide (trên), Layer của slide đang mở (dưới), Trash (cuối) |
+| Thanh công cụ | Các nhóm chèn và dàn trang (mục 8.3) |
+| Màn thao tác | Khung slide co theo cửa sổ, cuộn / phóng được |
+| Panel (phải) | Thuộc tính theo thứ đang chọn (mục 8.5) |
+
+Thanh bên và Panel thu / mở được; độ rộng kéo được và được nhớ.
+
+### 8.2 Thanh bên Scene / Slide / Layer
+- **Scene:** dải nền đậm, nút ▾ / ▸ thu gọn (tự mở khi chuyển tới slide trong scene). **Slide** thụt một cấp, có ảnh thu nhỏ; đối tượng / nhóm của slide thụt cấp tiếp (nhóm hiện "Nhóm · n đối tượng").
+- Nhấp đúp tên Scene, Slide, Layer, đối tượng để **đổi tên tại chỗ** (Enter lưu, Esc hủy).
+- Kéo thả đổi thứ tự slide (trong và giữa scene), layer, đối tượng (đổi thứ tự vẽ).
+- **Layer:** mỗi dòng có biểu tượng loại, tên, mắt (ẩn khi soạn, không đổi dữ liệu dạy), khóa. Layer nền luôn ở dưới cùng. Layer bài học hiện cây Task (mục 6.4). Đổi sang layer bài học thì phần Scene / Slide thu còn một dòng "Scene › Slide" (bấm để mở lại).
+- Chiều cao hàng chung cho Scene, Layer và tiêu đề mục Panel.
+
+### 8.3 Thanh công cụ
+Ít nút, mỗi nút nhóm dùng **nút tách**: bấm phần chính chèn đối tượng mặc định của nhóm, bấm ▾ mở danh sách.
+| Nhóm | Nút |
+|---|---|
+| Thiết kế | Block ▾ (1 cột, 2 cột, 3 cột, Hàng ảnh–chữ, Lưới 2 × 2, Danh sách dọc, Mẫu của tôi) · Hình ▾ (Hình, Tròn, Ảnh, Line, Nền) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon) · Hotspot |
+| Card | Content Card (mở thư viện dạng / mẫu, kể cả Mẫu của tôi) · Quiz Card (thư viện) · Quiz ▾ (Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm) |
+| Layer | Layer mới ▾ (Thường, Audio, Video, Ảnh, Link, Bài học) |
+| Dàn trang | Căn trái / giữa / phải / trên / giữa dọc / dưới; chia đều ngang / dọc (từ 3 đối tượng); thứ tự lên / xuống |
+
+Thư viện card là hộp có ảnh thu nhỏ vẽ theo theme đang dùng; kéo mẫu thả vào màn thao tác hoặc bấm để chèn.
+
+### 8.4 Màn thao tác
+- **Chọn:** bấm chọn; Shift / Ctrl bấm thêm bớt; kéo khung chọn từ chỗ trống; Ctrl A chọn tất cả đối tượng của layer đang soạn (trừ nền kín khung, đối tượng khóa).
+- **Biến đổi:** kéo dời; tay nắm 8 hướng đổi cỡ (Shift giữ tỉ lệ); tay nắm xoay; mũi tên dời 1 đơn vị (Shift 10).
+- **Bắt dính:** mép / tâm khung, mép / tâm đối tượng khác, hít khoảng cách đều; hiện vạch hướng dẫn.
+- **Block trên màn thao tác:** kéo đối tượng vào Block thì hiện vạch chỉ chỗ thả (giữa hai con, đầu / cuối); kéo ra ngoài thì rời Block; giữ Alt khi thả để đặt "tự do" trong Block. Kéo trong Block đổi thứ tự con. Tay nắm khoảng cách (gap) và lề (padding) kéo được như Figma. Chọn nhiều đối tượng rồi Ctrl Alt G = "Gói vào Block".
+- **Vào trong:** bấm đúp Block → chọn con; bấm đúp nhóm → chọn một đối tượng; bấm đúp card → chọn phần; bấm đúp chữ → sửa tại chỗ; bấm đúp Hình có ảnh → chế độ chỉnh khung ảnh (kéo, cuộn phóng); Esc lùi một cấp.
+- Chỉ đối tượng của layer đang soạn nhận thao tác; layer khác hiện mờ hoặc ẩn (theo mắt).
+- Cuộn chuột trên nền khung để cuộn, Ctrl + cuộn để phóng; nút "Vừa khung".
+
+### 8.5 Panel theo ngữ cảnh
+Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hint › Card ảnh › Tiêu đề`), bấm một cấp để nhảy lên. Đầu Panel có chấm màu loại đối tượng, tên (sửa được), nút hành động nhanh.
+
+| Đang chọn | Panel hiện |
+|---|---|
+| Không chọn gì (layer nền) | **Slide:** tên, chuyển slide, khi quay lại (đặt lại / giữ), biến, trigger cấp slide, công cụ giáo viên (KHUNG); nền layer nền |
+| Không chọn gì (layer phụ) | **Layer:** tên, loại, nền (màu, độ đậm, ảnh), khung nội dung, thuộc tính (ẩn layer khác, chặn bấm, nút ✕, tạm dừng nền), media theo loại, đối tượng sở hữu |
+| Layer Bài học | Theo mục 6.5 |
+| Một đối tượng | Thứ tự cố định cho mọi loại (mục nào không áp dụng thì không hiện): **Đầu** (loại, tên, breadcrumb, "↺ Về theme", Cơ bản / Nâng cao) · **Cấu hình** (layer chứa / layer sở hữu, theme của đối tượng) · **Định dạng** (khung, tỉ lệ, cỡ S / M / L, vị trí, kích thước, xoay, khung theo chữ, căn, nền, viền, bo, bóng) · **Nội dung** (chữ / ảnh / màu / icon / tệp âm, video; âm đọc: Tải lên, Tạo, giọng máy) · **Thao tác** (khi bấm khi dạy: phóng to ảnh, mở link…) · **Thêm** (trạng thái Normal / Click / Selected / Disabled; nhiều hình / nhiều chữ) · **Biểu tượng media** (đối tượng có âm / video) · **Trigger** (+ Trigger khi bấm, danh sách) · **Thứ tự và thao tác** (trên cùng, lên, xuống, dưới cùng, nhân bản, xóa) · **Hiệu ứng** (khi bấm, khi hiện, nhấn mạnh, xem thử) |
+| Nhiều đối tượng | Số đang chọn; thuộc tính chung sửa hàng loạt (giá trị khác nhau hiện "—"); Nhóm lại / Bỏ nhóm / Về theme / Nhân bản / Xóa; căn, chia đều |
+| Nhóm | Như nhiều đối tượng + tên nhóm |
+| Block | **Bố cục:** Flex / Lưới, hướng, xuống dòng, số cột, khoảng, lề, căn (nút có hình); **Cỡ** (cố định / lấp đầy / vừa nội dung, min / max); Kiểu (nền, viền, bo, bóng; mặc định trong suốt); Cắt phần tràn; danh sách con (kéo đổi thứ tự); "Bỏ Block" (giữ con, đặt tự do) |
+| Đối tượng nằm trong Block | Như một đối tượng, mục "Kích thước và vị trí" thay bằng **Trong Block:** cỡ (cố định / lấp đầy / vừa nội dung), căn riêng, công tắc "Tự do trong Block" |
+| Content Card / Quiz Card | Dạng và mẫu (lưới ảnh thu nhỏ); Phần (công tắc bật / tắt); điều khiển riêng của dạng; Kiểu; Kích thước; (Quiz) Câu và đáp án, Chấm; Hiệu ứng; Tương tác |
+| Một phần của card | Nội dung phần, kiểu của phần, "← Card" |
+| Task / Layer Bài học | Theo mục 6.5 |
+
+- Ô số: kéo ngang trên nhãn để đổi giá trị, mũi tên ▲▼, giữ Shift bước lớn.
+- Điều khiển: công tắc trượt cho bật / tắt; nhóm nút (segmented) cho lựa chọn ít; lưới nút có hình cho dạng / mẫu; ô màu có dãy màu theme.
+
+### 8.6 Phím tắt
+Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); Ctrl D nhân bản; Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi cấp / bỏ chọn; Ctrl K ô lệnh nhanh; F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
+
+### 8.7 Hoàn tác
+Tối thiểu 100 bước; thao tác liên tiếp cùng loại trên cùng ô trong 1,5 giây gộp thành một bước (ví dụ gõ chữ, dời bằng mũi tên). Course đã Hoàn thành (khóa) không sửa, không hoàn tác.
+
+### 8.8 Xóa và Trash
+- Mọi thao tác xóa PHẢI hỏi xác nhận.
+- Hộp xóa **đối tượng** có ô "Không nhắc lại"; đã tick thì các lần xóa đối tượng sau trong cùng phiên làm việc không hỏi, **trừ khi** xóa kéo theo hậu quả (layer sở hữu, trigger trỏ tới) — khi đó vẫn hỏi và ô tick bị vô hiệu.
+- Xóa slide, scene, layer, Task và "Xóa hẳn" trong Trash **luôn hỏi**.
+- Đối tượng xóa vào **Trash** của slide; khôi phục về layer cũ (hoặc layer đang chọn nếu layer cũ đã mất).
+
+### 8.9 Ô lệnh nhanh (Ctrl K)
+Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code): gõ vài chữ để tìm **lệnh** (chèn Text, căn giữa, thêm Task…) hoặc **nơi** (đối tượng, slide, Task theo tên); mũi tên chọn, Enter thực hiện hoặc nhảy tới. Giúp làm nhanh mà không cần nhớ vị trí nút.
+
+---
+
+## 9. Hệ thiết kế UI của app
+
+### 9.1 Nguồn
+- Hướng dẫn thiết kế: skill **UI UX Pro Max** (repo `nextlevelbuilder/ui-ux-pro-max-skill`, cài từ repo gốc), kiểu **chuyên nghiệp**. Quy tắc của dự án (mục 1.1, 9.2) **thắng** khi mâu thuẫn với skill.
+- Chỉ áp cho lớp UI của app (mục 1.2), không áp cho giao diện bài giảng.
+- Dev PHẢI viết bộ token UI và rút gọn thành `SKILL.md` riêng của dự án để dùng khi phát triển tiếp.
+
+### 9.2 Quy tắc (đã đối chiếu với UI UX Pro Max v2.15.0, 13/11/2026)
+Kết quả tra skill cho "công cụ soạn chuyên nghiệp, mật độ dày, ít chuyển động": kiểu **Minimalism & Swiss Style** (hợp "công cụ chuyên nghiệp, dashboard, SaaS"), tham khảo thêm **Adobe Spectrum** (công cụ sáng tạo: token ngữ nghĩa, điều khiển dày nhưng dễ đọc, tiêu điểm rõ). Chỗ skill khác với quy tắc dự án được ghi rõ; quy tắc dự án thắng.
+1. **Kiểu:** phẳng, nền xám trung tính, ít trang trí, không gradient, không bóng đổ nặng (chỉ bóng nhẹ cho menu / hộp nổi), bo nhỏ 4–8 px, viền mảnh 1 px.
+2. **Màu:** token ngữ nghĩa, không mã màu cứng trong thành phần (skill). **Một** màu nhấn: teal `#0D9488` (skill đề xuất); màu cam `#EA580C` của skill chỉ dùng cho cảnh báo, không làm màu nhấn thứ hai. Nền và viền dùng xám trung tính (skill đề xuất nền và viền ngả teal: **không theo**, vì UI công cụ phải trung tính để không lẫn với màu bài giảng).
+3. **Chữ:** họ **Plus Jakarta Sans** cho cả tiêu đề và thân (skill đề xuất; có bộ chữ tiếng Việt). Chữ nhỏ nhất **12 px** (skill coi dưới 12 px là lỗi): chữ Panel 12–13 px, tiêu đề mục 12 px chữ hoa, chữ nội dung hộp thoại 14–16 px; dòng 1,4–1,5.
+4. **Mật độ:** dày (density 8/10 của skill: thang khoảng 8–32 px), bậc 4 px; hàng 28–32 px.
+5. **Icon:** SVG nét (bộ kiểu Lucide / Heroicons), cỡ 16 / 20, nét 1,5 px; **không dùng emoji làm icon** trong UI app (skill). Nút chỉ có icon PHẢI có nhãn ẩn (aria-label) và chú thích khi di chuột.
+6. **Trạng thái:** di chuột (chuyển 150–200 ms), chọn, khóa, lỗi, đang tải; con trỏ tay trên mọi phần bấm được; vòng tiêu điểm bàn phím luôn thấy; tương phản chữ ≥ 4,5 : 1 (WCAG AA).
+7. **Vùng bấm:** tối thiểu 24 × 24 px với chuột (WCAG 2.2), 44 × 44 px khi dùng cảm ứng (skill).
+8. **Chuyển động:** ít (motion 2/10): chỉ phản hồi trạng thái, 150–200 ms; tắt khi `prefers-reduced-motion`; không phụ thuộc sự kiện kết thúc hiệu ứng để đặt trạng thái (skill).
+9. **Sáng và tối:** cả hai, theo hệ thống, đổi được tay; mỗi token có hai giá trị; không phụ thuộc theme bài giảng.
+10. **Màn hình:** trình soạn tối thiểu rộng 1280 px; trình dạy co theo mọi màn chiếu (skill yêu cầu 375–1440 px cho web nói chung; trình soạn không nhắm điện thoại).
+11. Màu loại đối tượng (chấm đầu Panel, cây Layer) là màu của UI app; không dùng màu làm tín hiệu duy nhất (kèm icon hoặc chữ).
+
+Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 --variance 2 --motion 2`) và các tra cứu `--domain ux`, `--stack react` để tham khảo; lưu kết quả đã duyệt vào `design-system/storycraft/MASTER.md` của dự án.
+
+### 9.3 Bộ token UI (tối thiểu)
+`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.border`, `ui.text`, `ui.textMuted`, `ui.accent`, `ui.accentText`, `ui.danger`, `ui.warning`, `ui.focus`, `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.kind.<loại>` (màu loại đối tượng). Mỗi token có giá trị sáng và tối.
+
+---
+
+## 10. Trình dạy
+
+### 10.1 Chế độ
+- **Xem trước:** chạy bài trong trình soạn (cửa sổ phủ), bắt đầu ở slide đang mở; Esc thoát.
+- **Dạy:** toàn màn hình, không có công cụ soạn; mở từ Kho bài hoặc Giáo trình.
+- Khi dạy, ghi chú (menu trái) và lời giáo viên của Task luôn bấm xem được; không có công tắc ẩn ở bản này.
+
+### 10.2 Hành vi
+- Vào slide: layer nền hiện, layer phụ ẩn, đối tượng `hidden` ẩn, chạy trigger "vào slide", hiệu ứng vào.
+- Trigger, biến, quiz, card, Task chạy theo mục 2, 4, 5, 6; phát sự kiện ngoài cho bộ công cụ.
+- Chuyển slide: phím → / ← / Space, nút; hiệu ứng chuyển slide; `onRevisit`.
+- Media: âm / video theo đối tượng và layer; một âm phát tại một thời điểm (âm mới dừng âm cũ).
+- **Báo trước media (bắt buộc):** ở đâu có audio hoặc video thì PHẢI có biểu tượng (loa / phát) hoặc chữ báo trước để giáo viên biết: đối tượng có âm khi bấm, Text có âm đọc, Hình có âm, card có nút nghe, layer Audio / Video. Biểu tượng media chỉ đặt **ở các đối tượng**; nút trên Menu Layer không có biểu tượng media (Task chỉ đánh số). Biểu tượng theo theme, không che nội dung; người soạn chỉnh vị trí được nhưng không tắt hẳn.
+- Ảnh: phóng to toàn màn hình (khung xem: kéo, cuộn phóng, nút lớn ≥ 55 px).
+- Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm.
+
+### 10.3 Công cụ giáo viên (KHUNG)
+Slide có cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu). Dev PHẢI dựng thanh công cụ dạy với cơ chế đăng ký công cụ; chưa cần làm công cụ nào.
+
+---
+
+## 11. Lưu trữ, nhập / xuất, Kho bài, Giáo trình
+
+### 11.1 Lưu trữ
+- Lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu".
+- Lớp lưu trữ PHẢI là một giao diện thay được (sau này chuyển sang máy chủ không sửa phần còn lại).
+- Danh sách course: tạo mới (chọn tỉ lệ khung, theme), mở, nhân bản, đổi tên, xóa (hỏi).
+
+### 11.2 Nhập / xuất
+- **Course:** xuất / nhập một tệp JSON tự đủ (kèm tài nguyên). Nhập PHẢI kiểm `formatVersion` và cấu trúc; lỗi thì báo rõ, không làm hỏng course đang mở.
+- **Theme:** mục 7.4.
+- **Task:** xuất một Task (kèm đối tượng và tài nguyên dùng tới) thành tệp; nhập vào Layer Bài học bất kỳ (cuối danh sách).
+- **Card:** xuất / nhập Mẫu của tôi.
+- Xuất HTML chạy độc lập để chiếu không cần app: KHUNG.
+
+### 11.3 Kho bài (KHUNG có hành vi tối thiểu)
+- Vòng đời: **Nháp** → "Hoàn thành" → bài vào Kho bài, **bị khóa** (không sửa, không hoàn tác), dạy được ngay → "Mở khóa" về nháp, hoặc "Bản mới" (tạo course mới `rev + 1`, `from` = id bản trước).
+- Danh sách Kho bài: tên, bản, ngày hoàn thành; Dạy, Mở, Bản mới.
+
+### 11.4 Mẫu của tôi
+Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong course và trong thư viện cá nhân trên máy); xuất / nhập được.
+
+### 11.5 Giáo trình (KHUNG)
+Giáo trình › Unit › bài (tham chiếu course trong Kho bài). Tạo, đổi tên, kéo xếp, gỡ bài; Dạy từ giáo trình. Dữ liệu: `{ id, name, units: [{ id, name, lessons: [courseId] }] }`.
+
+### 11.6 Thư viện tài nguyên
+Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không còn dùng (hỏi). Tài nguyên dùng ở nhiều chỗ chỉ lưu một lần.
+
+---
+
+## 12. Tính năng phụ
+
+### 12.1 Giọng máy đọc
+- Mọi chữ bấm để nghe (Text có âm đọc, nút nghe của card, câu của Quiz) có hai nguồn: **tệp âm** (tải lên) hoặc **giọng máy** (Text-to-Speech của trình duyệt; chọn giọng, tốc độ).
+- "Tạo" = ghi giọng máy thành tệp lưu vào thư viện (khi có dịch vụ đọc ngoài; KHUNG cho dịch vụ ngoài).
+- Panel của Layer / Task có mục "Âm thanh các câu": liệt kê mọi chữ có thể bấm để nghe, mỗi dòng có Tải lên / Tạo / ▶ / ✕.
+
+### 12.2 Liên kết hai chiều màn thao tác ↔ Panel
+- Bấm đối tượng / phần trên màn thao tác → Panel mở đúng mục, cuộn tới ô, nhấp sáng, đặt con trỏ đúng đoạn chữ.
+- Đặt con trỏ / chọn ô trong Panel → màn thao tác viền sáng đối tượng / phần tương ứng (tự chuyển Task, mở layer nếu cần).
+- Liên kết dựa trên **id** đối tượng và id phần, không so khớp chữ.
+- Các nút điều hướng của bài (menu Task, nút ✕, ◀ ▶) vẫn bấm được khi soạn để chuyển màn.
+
+### 12.3 Sửa Task bằng code
+- Mỗi Task có chế độ "Code" gồm hai thẻ: **Nội dung** (JSON của Task và đối tượng của nó) và **Trình bày** (CSS riêng của Task).
+- Nội dung: sửa xong bấm Áp dụng → kiểm cấu trúc theo hợp đồng dữ liệu (mục 2, 6.2), kiểm tài nguyên `asset:` tồn tại; lỗi thì báo dòng / khóa sai, không áp dụng.
+- Trình bày: CSS chỉ tác dụng trong khung Task, chỉ khi Task đó hiện; màu chỉ được dùng biến theme; cấm `@import`, `url()`, `position: fixed / sticky`, `!important`; vượt luật thì báo và bỏ dòng đó.
+- Mọi thay đổi qua `edit` (hoàn tác được).
+
+---
+
+## 13. Tiêu chí nghiệm thu (tóm tắt)
+
+Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu chí dưới; mỗi chương trên là nguồn chi tiết.
+1. **Dữ liệu:** tạo course trắng → thêm scene, slide, layer các loại, đối tượng mọi loại, trigger, biến → xuất JSON → nhập lại → giống hệt (so sâu).
+2. **Theme:** đổi theme course → mọi đối tượng theo theme đổi giao diện; đối tượng có ô chỉnh riêng giữ ô đó; "về theme" xóa chỉnh riêng; UI app không đổi một điểm ảnh nào.
+3. **Panel theo ngữ cảnh:** với mỗi dòng của bảng 8.5 và 6.5, chọn đúng thứ đó → Panel hiện đúng các mục; Esc lùi đúng một cấp; breadcrumb đúng.
+4. **Thao tác:** kéo, đổi cỡ, xoay, bắt dính, chọn nhiều, nhóm / vào nhóm, sao chép / cắt / dán (kể cả sang slide khác), hoàn tác 100 bước.
+5. **Xóa:** mọi loại xóa hỏi đúng quy tắc 8.8; Trash khôi phục đúng.
+6. **Layer Bài học:** tạo layer, thêm 3 Task, mỗi Task có đối tượng riêng + một đối tượng chung → khi dạy chỉ đối tượng của Task đang chọn và đối tượng chung hiện; đổi 1 → 2 màn, đổi tỉ lệ, đổi bên thì nội dung các màn dàn lại đúng; Task 3 hàng ảnh + nội dung dựng bằng Block lồng, nhân đôi hàng, đổi thứ tự hàng, một đối tượng "tự do" giữ đúng vị trí; báo tràn đúng.
+7. **Chấm Task:** Task có 2 Quiz Card + 1 Quiz đối tượng → điểm tổng, lượt thử đè, Hiện đáp án, Làm lại, sự kiện `complete` đúng; Task Quiz mở đúng Quiz Card liên kết và quay về đúng Task.
+8. **Trình dạy:** trigger mọi sự kiện / hành động chạy đúng; `onRevisit` đúng; một âm tại một thời điểm.
+9. **Kho bài:** Hoàn thành khóa sửa; Mở khóa; Bản mới tăng `rev`.
+10. **Trợ năng UI:** điều khiển bằng bàn phím được mọi thao tác chính; tương phản UI đạt AA; vòng tiêu điểm luôn thấy.
+
+---
+
+## 14. Hướng mở rộng (không làm ở bản này)
+- **Task Card:** Block mẫu có điều khiển trên Panel cho Task, cùng cách làm với Content Card; người dùng yêu cầu khi thấy Task layout + đối tượng đã ổn.
+- Lệnh của menu Task; mẫu Task (bộ khởi đầu soạn nhanh) sau khi soạn tay làm được mọi việc.
+- Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…) dựng trên Layer Bài học + Task Card.
+- Timeline; công cụ giáo viên khi dạy; dịch vụ đọc ngoài; máy chủ, tài khoản, chia sẻ.
+
+---

@@ -1,0 +1,168 @@
+# Wireframe các màn hình chính
+
+Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI ở `SPEC.md` §9. Độ rộng tham khảo ở màn 1440 px.
+
+## 1. Màn soạn
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│ ☰  Animals · course mẫu    ● Đã lưu     ↶ ↷     ▶ Xem trước   ✔ Hoàn thành   ⋯      │ 44 px
+├────────────┬──────────────────────────────────────────────────────────┬──────────────┤
+│ Thanh bên  │  Thanh công cụ:                                          │ Panel        │
+│ 240 px     │  [Block▾][Hình▾][Text][Media▾][Nút▾][Hotspot] │ [Content │ 320 px       │
+│            │  [Card▾][Quiz Card][Quiz▾] │ [Layer▾] │ căn, chia đều   │  Card][..]   │
+│ ▾ Unit 3   ├──────────────────────────────────────────────────────────┤              │
+│   ▫ Mở đầu │                                                          │ Slide 1 ›    │
+│   ▫ Card   │        ┌──────────────────────────────────┐              │ Base ›       │
+│ ▸ Unit 4   │        │                                  │              │ Hình         │  ← breadcrumb
+│            │        │      MÀN THAO TÁC (khung slide)  │              │ ──────────── │
+│ ─ Layer ─  │        │      co theo cửa sổ, cuộn / phóng│              │ ● Hình   ↺   │
+│ ◉ Base     │        │                                  │              │ Tên [____]   │
+│ ◌ Bài học  │        └──────────────────────────────────┘              │ ▾ Định dạng  │
+│ ◌ Quiz     │                                                          │ ▾ Nội dung   │
+│            │  [− 50% +]  [Vừa khung]                                  │ ▸ Hiệu ứng   │
+│ ─ Trash ─  │                                                          │ ▸ Trigger    │
+└────────────┴──────────────────────────────────────────────────────────┴──────────────┘
+```
+- Thanh bên và Panel thu / mở được, kéo đổi độ rộng, nhớ kích thước.
+- Đầu Panel luôn có **breadcrumb**; dưới là dòng loại đối tượng (chấm màu, tên sửa được, "↺ Về theme").
+- Mục Panel gập được; nhớ trạng thái gập theo tên mục.
+
+## 2. Thanh bên khi layer đang soạn là Layer Bài học
+
+```
+─ Layer ─
+◌ Base
+◉ Bài học                 ← đang soạn
+   ├ 1 · Look and say         ← Task (kéo đổi thứ tự)
+   │   └ Task 1 · gốc (Block ngang)
+   │        ├ Màn trái (Block)
+   │        │   ├ Lệnh (Text)
+   │        │   └ Hình mèo
+   │        └ Màn phải (Block)
+   │            └ Flashcard cat
+   ├ 2 · Words
+   ├ 3 · Quiz  ⟶ Quiz (layer)  ← Task Quiz, bấm để tới layer quiz
+   └ + Task   + Task Quiz
+   Đối tượng chung (1)
+◌ Quiz
+```
+- Dòng Task chọn → màn thao tác hiện Task đó; Esc lùi một cấp (Đối tượng → Block → Task → Layer).
+- Layer bài học đang soạn: phần Scene / Slide của thanh bên thu còn một dòng "Scene › Slide" (bấm để mở lại).
+
+## 3. Layer Bài học khi dạy
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ┌──────────┐                                                      ┌─────┐  │
+│ │ MENU TRÁI│                 Unit 3 · Animals                     │  ✕  │  │
+│ │ Ghi chú  │                                                      └─────┘  │
+│ │ ▫ Lesson │  ┌──────────────────────────────────────────┐   ┌─────────┐   │
+│ │   plan   │  │                                          │   │ MENU    │   │
+│ │ ▫ Từ vựng│  │       KHUNG NỘI DUNG                     │   │ PHẢI    │   │
+│ │          │  │       (chỉ Task đang chọn hiện ở đây)    │   │ Task    │   │
+│ │          │  │                                          │   │ ① ② ③  │   │
+│ │          │  │                                          │   └─────────┘   │
+│ └──────────┘  └──────────────────────────────────────────┘                 │
+│                  [Hiện đáp án]  [Làm lại]      ← menu Task                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+- Menu phải: nút đánh số 1, 2, 3…, không icon (kể cả Task Quiz). Task đang chọn nổi bật.
+- Menu trái: mỗi nút một ghi chú; bấm → nội dung ghi chú hiện trong khung nội dung.
+- Menu Task nằm ngoài khung nội dung, gắn với Task đang mở; có hai lệnh: Hiện đáp án (khi bật), Làm lại.
+- Vị trí các menu là gợi ý; dev chọn bố cục cân đối trên khung 16:9 và các tỉ lệ khác, giữ nguyên nhóm trái = ghi chú, phải = Task.
+
+## 4. Panel theo cấp (Layer Bài học)
+
+```
+Cấp Layer                     Cấp Task                      Cấp Ghi chú
+┌────────────────────┐        ┌────────────────────┐        ┌────────────────────┐
+│ Bài học            │        │ Bài học › 1 Look…  │        │ Bài học › Lesson…  │
+│ Bài: [Animals]     │        │ Tên: [Look and say]│        │ Tên: [Lesson plan] │
+│ Nhãn: [Unit 3]     │        │ ▾ Bố cục           │        │ Icon: [note ▾]     │
+│ ▾ Menu trái        │        │  (1 màn)(2 màn) ⇄  │        │ ┌────────────────┐ │
+│  Lesson plan   ⠿ ✕ │        │  Tỉ lệ 30 40 [50]… │        │ │H1 H2 H3 ¶ • B I│ │
+│  Từ vựng       ⠿ ✕ │        │  Khoảng/Lề/Căn     │        │ │🖼 ▶ 🔊           │ │
+│  + Ghi chú         │        │ ▾ Chấm             │        │ │ Mục tiêu         │ │
+│ ▾ Menu phải        │        │  (Không)(Đ/S)(Điểm)│        │ │ ...              │ │
+│  ① Look and say ⠿ ✕│        │  Lượt thử, Đáp án  │        │ └────────────────┘ │
+│  ② Words        ⠿ ✕│        │ ▸ Kiểu             │        └────────────────────┘
+│  ③ Quiz         ⠿ ✕│        │ ▸ Giáo viên        │
+│  + Task + Task Quiz│        │ Nhân đôi Ẩn Xóa    │
+│ ▸ Nền, khung       │        └────────────────────┘
+└────────────────────┘
+```
+
+## 5. Panel Block và đối tượng trong Block
+
+```
+Block                              Đối tượng nằm trong Block
+┌──────────────────────────┐       ┌──────────────────────────┐
+│ ● Block   ↺              │       │ ● Text   ↺               │
+│ Bố cục                   │       │ ▾ Trong Block            │
+│ (Flex)(Lưới)             │       │   Rộng (Cố định|Lấp|Vừa) │
+│ Hướng (→)(↓)  Xuống dòng │       │   Cao  (Cố định|Lấp|Vừa) │
+│ Khoảng [20]  Lề [20]     │       │   Căn riêng (đầu…cuối)   │
+│ Căn (đầu)(giữa)(cuối)    │       │   ☐ Tự do trong Block    │
+│ ▾ Cỡ (Cố định|Lấp|Vừa)   │       │ ▾ Nội dung …             │
+│ ▸ Kiểu (trong suốt)      │       └──────────────────────────┘
+│ ☐ Cắt phần tràn          │
+│ ▾ Con (kéo đổi thứ tự)   │
+│   Hình          ⠿        │
+│   Nội dung      ⠿        │
+│ Bỏ Block                 │
+└──────────────────────────┘
+```
+Trên màn thao tác: viền Block hiện khi di chuột hoặc khi chọn; kéo đối tượng vào thì hiện vạch xanh chỉ chỗ thả giữa hai con; tay nắm khoảng cách giữa các con và lề trong kéo được.
+
+## 6. Thư viện card
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Content Card                                  🔍 [Tìm…]  ✕  │
+│ ┌──────┬──────┬──────┬──────┬──────┐                         │
+│ │ Card │ Card │ So   │ Flash│ Sơ   │   ← dạng               │
+│ │ ảnh  │ t.tin│ sánh │ card │ đồ   │                         │
+│ └──────┴──────┴──────┴──────┴──────┘                         │
+│ Mẫu của dạng đang chọn (ảnh thu nhỏ vẽ theo theme):          │
+│ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐      │
+│ │ Ảnh    │ │ Ảnh    │ │ Ảnh phủ│ │ Video  │ │ Từ vựng│      │
+│ │ trên   │ │ trái   │ │ chữ    │ │        │ │        │      │
+│ └────────┘ └────────┘ └────────┘ └────────┘ └────────┘      │
+│ Mẫu của tôi:  [ + ]                                          │
+└──────────────────────────────────────────────────────────────┘
+```
+Bấm mẫu = chèn vào giữa khung; kéo mẫu ra màn thao tác = chèn đúng chỗ thả. Thư viện Quiz Card cùng bố cục (dạng: Chọn đáp án, Ghép và kéo thả, Điền / gõ / viết, Đúng / Sai, Gạch chân).
+
+## 7. Panel Content Card / Quiz Card
+
+```
+┌──────────────────────────────┐
+│ Slide 1 › Base › Card ảnh    │
+│ ● Card ảnh   ↺ Về theme      │
+│ Dạng   [Card ảnh ▾]          │
+│ Mẫu    ┌──┐┌──┐┌──┐┌──┐ ...  │  ← lưới ảnh thu nhỏ
+│ Bố cục (Dọc)(Ngang)(Phủ)     │
+│ ▾ Phần  (công tắc bật / tắt) │
+│   Ảnh ▣  Nhãn ▣  Tiêu đề ▣   │
+│   Nút nghe ▢  Ví dụ ▢ …     │
+│ ▾ Điều khiển riêng của dạng  │
+│ ▸ Kiểu    ▸ Kích thước       │
+│ ▸ Hiệu ứng  ▸ Tương tác      │
+└──────────────────────────────┘
+Quiz Card thêm: ▾ Câu (danh sách, kéo đổi thứ tự, + Câu, kiểu từng câu)
+                ▾ Chấm (lượt thử, ngưỡng đạt, xáo, phản hồi)
+```
+Bấm một phần của card trên màn thao tác → Panel của phần đó (nội dung, kiểu), nút "← Card".
+
+## 8. Hộp xóa
+
+```
+┌─────────────────────────────────────┐
+│ Xóa "Hình mèo"?                     │
+│ Hình sẽ chuyển vào Trash của slide. │
+│ ☐ Không nhắc lại                    │
+│                    [Thôi]  [Xóa]    │
+└─────────────────────────────────────┘
+```
+Xóa kéo theo hậu quả (layer sở hữu, trigger trỏ tới, Task Quiz liên kết): liệt kê hậu quả; ô "Không nhắc lại" bị vô hiệu. Xóa slide, scene, layer, Task và "Xóa hẳn" luôn hỏi.
