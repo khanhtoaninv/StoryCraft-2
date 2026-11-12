@@ -1,7 +1,7 @@
 # StoryCraft
 
 ## Quy trình phiên
-Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ngoài lệnh "code", mọi việc là thảo luận và thu thập vấn đề.
+Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, **đóng phiên**. Ngoài lệnh "code", mọi việc là thảo luận và thu thập vấn đề.
 
 ### 1. Mở phiên (khi người dùng ra lệnh mở phiên)
 1. Đọc `docs/NHAT-KY.md` trước (mốc hiện tại, việc đã làm, việc dở dang, thảo luận chưa chốt, chỗ tự quyết, việc chờ duyệt).
@@ -13,6 +13,7 @@ Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ng
 - Chưa có lệnh "code" thì **không viết / sửa mã**: chỉ thảo luận, hỏi, thu thập và ghi lại vấn đề.
 - Sửa tài liệu thảo luận (nhật ký, ghi chú) không tính là code, nhưng không tự sửa `SPEC.md` (xem mục Ghi nhận).
 - Khi có lệnh: làm đúng phạm vi người dùng nêu, theo các nguyên tắc bên dưới.
+- **Code xong thì dừng, chưa chạy test.** Chỉ chạy bộ kiểm (đơn vị, trình duyệt, hồi quy) khi người dùng ra lệnh "chạy test". Trước đó được phép viết tệp kiểm nhưng không chạy; có thể chạy build / typecheck / lint nếu cần để mã biên dịch được, và phải nói rõ là chưa chạy test.
 
 ### 3. Đóng phiên (khi người dùng ra lệnh đóng phiên)
 1. **Cập nhật tài liệu** để phiên mới nắm được toàn bộ: mọi nội dung đã thảo luận và đã làm trong phiên được ghi vào đúng tệp liên quan:
@@ -34,7 +35,7 @@ Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ng
 
 ## Kiểm thử
 - Mỗi mốc có tiêu chí nghiệm thu ở `KE-HOACH-DUNG.md`; viết kiểm tự động chạy trình duyệt thật cho từng tiêu chí.
-- Sau khi code xong mốc: chạy bộ kiểm của mốc đó và bộ kiểm của các mốc trước (hồi quy). Báo kết quả thật (đạt N/N, lỗi ở đâu); không báo "xong" khi còn kiểm đỏ.
+- Sau khi code xong mốc: báo "đã code, chưa chạy test" và chờ lệnh "chạy test". Khi có lệnh: chạy bộ kiểm của mốc đó và bộ kiểm của các mốc trước (hồi quy). Báo kết quả thật (đạt N/N, lỗi ở đâu); không báo "xong" khi còn kiểm đỏ hoặc chưa chạy.
 - Dữ liệu kiểm thử dùng `docs/vi-du/course-mau.json` và course dựng trong test.
 
 ## Ghi nhận
@@ -42,7 +43,7 @@ Ba lệnh của người dùng: **mở phiên**, **code**, **đóng phiên**. Ng
 - Thay đổi hành vi so với đặc tả: không tự sửa `SPEC.md`; ghi vào nhật ký mục "Đề nghị sửa đặc tả" và chờ người dùng duyệt.
 
 ## Git
-- Commit cục bộ khi xong việc, thông điệp ngắn, nêu mốc và nội dung. Dòng cuối thân commit: `Test: chưa chạy | đạt N/N | lỗi: <bộ>`.
+- Commit cục bộ khi xong việc, thông điệp ngắn, nêu mốc và nội dung. Dòng cuối thân commit: `Test: chưa chạy | đạt N/N | lỗi: <bộ>`. Commit trước khi người dùng ra lệnh chạy test thì ghi `Test: chưa chạy`.
 - Chỉ đẩy git và gộp `main` khi người dùng ra lệnh "đóng phiên" hoặc "đẩy git". Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
 
 ## Trả lời

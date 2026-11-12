@@ -6,7 +6,7 @@
 - **Kiểm:** build sạch; lint sạch; đơn vị đạt 10/10; trình duyệt đạt 12/12 (1280 × 720 và 1920 × 1080, sáng / tối, thu mở, kéo, bàn phím). Chưa có mốc trước nên chưa có hồi quy.
 - **Việc dở dang:** không. Bước kế tiếp: người dùng duyệt mốc 0 và các mục "Tự quyết" bên dưới, rồi ra lệnh làm mốc 1 (dữ liệu, lưu trữ, hoàn tác).
 - **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0; các mục "Tự quyết".
+- **Chờ người dùng duyệt:** mốc 0; các mục "Tự quyết"; quy tắc mới "code xong chờ lệnh chạy test".
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -25,3 +25,4 @@
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
 - 12/11/2026: mốc 0 xong (khung ứng dụng, token UI, bộ kiểm, CI). Test: đơn vị 10/10, trình duyệt 12/12. Chờ duyệt.
+- 12/11/2026: thêm quy tắc: code xong chờ lệnh "chạy test" mới chạy kiểm (`CLAUDE.md`).
