@@ -2,7 +2,7 @@
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
 - **Phiên bản app:** `0.6.2` (hiện ở thanh trên và màn danh sách course).
-- **Mốc:** 0–5 đã chạy test xanh (đơn vị 108/108, trình duyệt 123/123, ngày 12/11/2026). **Mốc 6 đã code, CHƯA chạy test** (chỉ typecheck, lint, build sạch). Chưa đẩy git.
+- **Mốc:** 0–6 đã chạy test xanh (đơn vị 197/197, trình duyệt 186/186, ngày 12/11/2026). Người dùng đang tự kiểm tay: **đã đánh giá mốc 0–4, chưa đánh giá mốc 5–6** (xem "Kết quả kiểm tay" bên dưới). Course thử nghiệm: `docs/vi-du/course-thu-nghiem.json`.
 - **Mốc 6 đã làm (một lệnh "code", 5 vòng):**
   1. Content Card: mô hình `src/lecture/card/model.ts` (5 dạng, phần, 19 mẫu, `look` theo theme); vẽ `CardView.tsx` + `card.css` (media, info, compare, flash, diagram spider / venn / tree / flow); co đều theo `scale`, tràn ẩn theo `pri`, cảnh báo chữ nhỏ, hiện so le.
   2. Lõi Quiz thuần `src/lecture/card/quiz.ts` (11 kiểu câu, chấm, lượt thử, điểm, giảm điểm, gợi ý, xáo, sự kiện); mẫu `quizModel.ts` (21 mẫu của 5 dạng).
@@ -11,11 +11,41 @@
   5. Trình soạn: thư viện card `CardLibrary.tsx` (thanh công cụ, ảnh thu nhỏ vẽ theo theme, Mẫu của tôi), Panel `PanelCard.tsx` (dạng và mẫu, phần, phần đang chọn, riêng của dạng, kiểu có "về theme", câu và đáp án, chấm), sửa chữ tại chỗ, bấm một phần → Panel phần, kéo góc = đổi `scale`, kéo cạnh qua điểm gãy = đổi bố cục.
 - **Tệp kiểm đã viết, chưa chạy:** `src/lecture/card/quiz.test.ts`, `model.test.ts`, thêm khối quiz ở `src/player/runtime.test.ts`; `e2e/m6-card.spec.ts`, `e2e/m6-quiz.spec.ts`. Vì chưa chạy lần nào nên dự kiến có ca đỏ cần sửa (cả mã lẫn tệp kiểm).
 - **Bản 0.6.2 làm nốt phần thiếu của mốc 6:** kéo khung cắt ảnh của card bằng chuột (bấm đúp phần ảnh hoặc nút "Chỉnh khung"; kéo để dời, cuộn để phóng, Esc để xong); ảnh cho từng ô sơ đồ (lưu ở `media["node:<chỉ số>"]`, gắn ở Panel của ô); chữ co theo ngay lúc kéo góc; mẫu "Nhiều câu cùng lúc" (`choice-all`, một nút Submit chấm mọi câu). Có thêm 4 ca kiểm trình duyệt, chưa chạy.
-- **Việc dở dang / bước kế tiếp:** người dùng ra lệnh "chạy test" → chạy mốc 6 và hồi quy 0–5, sửa đỏ. Còn lại của mốc 6 theo kế hoạch để mốc sau: xuất / nhập Mẫu của tôi (mốc 8), điểm Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
+- **Việc dở dang / bước kế tiếp:** (1) chờ người dùng đánh giá nốt mốc 5–6; (2) người dùng duyệt đề xuất ở mục "Kết quả kiểm tay mốc 0–4" rồi ra lệnh "code" cho đợt sửa lỗi L1–L7 và các đề xuất được duyệt, trước khi sang mốc 7. Còn lại của mốc 6 theo kế hoạch để mốc sau: xuất / nhập Mẫu của tôi (mốc 8), điểm Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
 - **Tài liệu kiểm tay:** `docs/KIEM-THU-TAY.md` là kế hoạch người dùng tự kiểm mốc 0–6 (danh sách tick, bảng lỗi). Phiên sau: nếu người dùng báo lỗi từ đó thì sửa theo.
 - **Để mốc sau:** Task Quiz, điểm Task, "mở Task" (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8).
 - **Thảo luận chưa chốt:** không. Người dùng chưa trả lời 3 câu hỏi trước khi code (chia vòng, kéo thả tự viết, ảnh mẫu vẽ bằng mã) nên đã tự quyết, ghi ở "Tự quyết (Mốc 6)".
 - **Chờ người dùng duyệt:** mốc 0–5 (đã xanh); mốc 6 sau khi chạy test.
+
+## Kết quả kiểm tay mốc 0–4 (người dùng đánh giá 12/11/2026, bản 0.6.2)
+Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy" trong doc để trống; các mục dưới ghi từ ghi chú trong từng dòng. Chưa sửa gì.
+
+### Lỗi (so với đặc tả hiện hành)
+- **L1 (mốc 1):** xóa course không hỏi xác nhận (vi phạm §8.8).
+- **L2 (mốc 2):** thanh bên: không thu gọn được layer đang mở; không thu được scene chứa slide có layer đang mở (chỉ thu được scene đầu).
+- **L3 (mốc 2):** thứ tự đối tượng trong thanh bên ngược với màn soạn thảo (dưới trong cây lại nằm trên trong màn).
+- **L4 (mốc 2):** quick menu của Text không hiện trạng thái (đậm / nghiêng… nút không đổi trạng thái).
+- **L5 (mốc 3):** nhân bản mẫu "Hàng ảnh–chữ" cho 4 khối con trong cùng một hàng, không thành 2 hàng.
+- **L6 (mốc 3):** Block 1 cột chỉ hiện viền đứt Block ngoài; 2 và 3 cột hiện cả viền Block con (không nhất quán).
+- **L7 (mốc 4):** không đổi được theme của course sau khi tạo (chỉ chọn lúc tạo). Vì vậy 6 mục kiểm theme chưa kiểm được: đổi theme giữ ô chỉnh riêng; chấm "chỉnh riêng" / "Về theme"; Ctrl Z sau đổi theme; cảnh báo chữ nhỏ; xuất / nhập theme; giảm chuyển động.
+
+### Đề xuất thay đổi thiết kế (chờ duyệt, chưa sửa `SPEC.md`)
+- **D1 Thanh bên chia hai nửa:** trên là Scene + Slide, dưới là Layer + đối tượng. Nút Khóa và Xóa gắn vào từng đối tượng (không gắn vào layer). Người dùng nghĩ có thể bỏ nút mắt.
+- **D2 Trash thành thanh ngang** dưới màn soạn thảo: Ctrl X hoặc kéo xuống thanh = vào Trash; mỗi mục có ✕ góc trên phải = xóa hẳn; bấm mục = khôi phục; áp cho đối tượng thiết kế, Content Card, Quiz Card, Task card; chỉ hiện đối tượng của layer / slide đang mở.
+- **D3 Alt + chuột = nhân đôi** đối tượng. Xung đột với "Alt khi thả = đặt tự do trong Block" (§2.9): cần đổi phím một trong hai.
+- **D4 Audio đi kèm Hình / Text:** audio 1 dùng chung cho các hình / text; audio 2 mặc định gán hình 2 / text 2…; bấm Hình / Text làm hành động của chính nó, nghe audio phải bấm biểu tượng audio (lần 1 phát, lần 2 tắt); khi đang phát, rê chuột lên biểu tượng hiện thanh thời gian (kéo tùy ý) và nút phát lại.
+- **D5 Hotspot:** đổi từ ô trong suốt viền đứt sang ô nền xanh trong suốt như hotspot của Articulate.
+- **D6 Nút Block:** bấm hiện bảng thumbnail các dạng Block để chọn trực quan.
+- **D7 Đối tượng vào Block** mặc định "lấp đầy" ngang; khi kéo giãn vượt ra ngoài cần cách đưa về lấp đầy (double-click cạnh hoặc quick menu theo ngữ cảnh).
+- **D8 Nút reset** cho tay nắm khoảng cách và lề của Block (về thông số gốc).
+- **D9 Nút liên kết 4 cạnh lề**, mặc định bật (đổi một cạnh thì cả 4 đổi theo); tắt thì chỉnh tự do.
+- **D10 Mẫu Block theo hàng / lưới:** ví dụ "1 hàng 2 ô" rồi thêm hàng, hoặc tạo theo lưới; chưa có bắt dính lề khi kéo cỡ khối con; Ctrl Alt G làm được nhưng khó tùy biến, sắp xếp. Liên quan L5.
+- **D11 Chỉ hiện đối tượng ở layer**, bỏ hiện ở cả slide (cho nhất quán).
+
+### Chưa đánh giá được
+- Panel "Cơ bản ↔ Nâng cao": chưa thấy khác biệt.
+- Nhập `course-mau.json` (mốc 1): người dùng chưa có tệp để nhập (nay đã có thêm `course-thu-nghiem.json`).
+- Mốc 5 và 6: chưa kiểm.
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -142,3 +172,5 @@
 - 12/11/2026: **bản 0.6.1**: code mốc 6 (Content Card 5 dạng, Quiz Card 5 dạng với 11 kiểu câu, 5 loại Quiz đối tượng, thư viện card, Panel card / quiz, Mẫu của tôi, sự kiện quiz cho trigger) và viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: **bản 0.6.2**: code nốt phần thiếu của mốc 6 (kéo khung cắt ảnh card bằng chuột, ảnh cho ô sơ đồ, chữ co ngay lúc kéo góc, mẫu "Nhiều câu cùng lúc") và thêm kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: viết `docs/KIEM-THU-TAY.md` (kế hoạch tự kiểm bằng tay mốc 0–6). Đóng phiên: commit, đẩy nhánh phiên, gộp `main` (mốc 6 chưa chạy test).
+- 12/11/2026: chạy test mốc 6 và hồi quy 0–5: đơn vị 197/197, trình duyệt 186/186 (sửa 27 ca đỏ, toàn bộ lỗi ở tệp kiểm). Thêm `docs/vi-du/course-thu-nghiem.json`. Số phiên bản giữ 0.6.2.
+- 12/11/2026: ghi kết quả kiểm tay mốc 0–4 của người dùng (7 lỗi, 11 đề xuất) vào "Kết quả kiểm tay mốc 0–4"; chưa sửa mã, chưa sửa `SPEC.md`.
