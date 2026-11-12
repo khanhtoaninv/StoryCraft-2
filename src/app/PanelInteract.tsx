@@ -14,18 +14,18 @@ import {
   addGalleryImage,
   addTrigger,
   addVar,
-  clearClickAudio,
-  clearItemAudio,
+  addAudioFile,
+  maxAudios,
   clearState,
   createOwnedLayer,
   deleteTrigger,
   deleteVar,
   MAX_GALLERY,
   removeGalleryImage,
-  setClickAudioFile,
+  removeAudioAt,
   setConfig,
   setFx,
-  setItemAudioFile,
+  setAudioFileAt,
   setLayerBox,
   setLayerMedia,
   setLayerMediaFile,
@@ -780,53 +780,57 @@ export function QuickActions({ o }: { o: Obj }) {
   );
 }
 
-/** Âm khi bấm và biểu tượng báo trước media (SPEC §10.2). */
+/** Âm của đối tượng (tự gán theo thứ tự) và biểu tượng báo trước media (SPEC §10.2). */
 export function SoundSection({ o }: { o: Obj }) {
   useEditor((s) => s.course);
   const index = useEditor((s) => s.shown[o.id] ?? 0);
   const badge = mediaBadges(store.slide)[o.id];
   if (o.type === 'audio' || o.type === 'video') return null;
-  const item = o.type === 'image' ? o.img?.items?.[index] : null;
-  const tts = o.audio && typeof o.audio === 'object';
+  const list = o.audios ?? [];
+  const max = maxAudios(o);
+  const what = o.type === 'image' ? 'hình' : 'nội dung';
+  const filled = list.filter(Boolean).length;
   return (
     <Section title="Âm thanh">
-      <Row label="Âm khi bấm">
-        <span className="pn-static" data-testid="click-audio-name">
-          {tts ? 'Giọng máy' : assetName(o.audio)}
-        </span>
-        {o.audio && (
-          <IconButton
-            icon="close"
-            label="Gỡ âm khi bấm"
-            onClick={() => void clearClickAudio(o.id)}
-          />
-        )}
-      </Row>
-      <FileButton
-        label="Tải âm khi bấm lên…"
-        accept="audio/*"
-        testId="click-audio-file"
-        onFile={(f) => setClickAudioFile(o.id, f)}
-      />
-      {item && (
-        <>
-          <Row label={`Âm của hình ${index + 1}`}>
-            <span className="pn-static">{assetName(item.audio)}</span>
-            {!!item.audio && (
-              <IconButton
-                icon="close"
-                label="Gỡ âm của hình"
-                onClick={() => void clearItemAudio(o.id, index)}
-              />
-            )}
-          </Row>
-          <FileButton
-            label="Tải âm của hình lên…"
-            accept="audio/*"
-            testId="item-audio-file"
-            onFile={(f) => setItemAudioFile(o.id, index, f)}
-          />
-        </>
+      <p className="pn-note" data-testid="audio-note">
+        {max > 1
+          ? `Một âm: dùng chung cho mọi ${what}. Từ âm thứ hai: âm n đi với ${what} n. `
+          : ''}
+        Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng).
+      </p>
+      {list.map((a, i) => (
+        <Row key={i} label={`Âm ${i + 1}`}>
+          <span
+            className="pn-static"
+            data-testid="audio-name"
+            data-current={max > 1 && (i === index || (i === 0 && !list[index])) ? '1' : undefined}
+          >
+            {a && typeof a === 'object' ? 'Giọng máy' : a ? assetName(a) : '(trống: dùng âm 1)'}
+            {max > 1 && list.length > 1 ? ` → ${what} ${i + 1}` : max > 1 ? ' → dùng chung' : ''}
+          </span>
+          {a ? (
+            <IconButton
+              icon="close"
+              label={`Gỡ âm ${i + 1}`}
+              onClick={() => void removeAudioAt(o.id, i)}
+            />
+          ) : (
+            <FileButton
+              label="Tải lên…"
+              accept="audio/*"
+              testId={`audio-file-${i}`}
+              onFile={(f) => setAudioFileAt(o.id, i, f)}
+            />
+          )}
+        </Row>
+      ))}
+      {filled < max && list.every(Boolean) && (
+        <FileButton
+          label={list.length ? `Thêm âm ${list.length + 1}…` : 'Tải âm thanh lên…'}
+          accept="audio/*"
+          testId="audio-file"
+          onFile={(f) => addAudioFile(o.id, f)}
+        />
       )}
       {badge && (
         <Row label="Biểu tượng media">

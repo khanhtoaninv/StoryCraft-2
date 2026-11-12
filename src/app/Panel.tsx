@@ -1131,7 +1131,7 @@ function Actions({ multi }: { multi: boolean }) {
         </Row>
       )}
       <Row label="Thao tác">
-        <button type="button" className="ui-btn ui-btn--line" onClick={duplicateSelection}>
+        <button type="button" className="ui-btn ui-btn--line" onClick={() => duplicateSelection()}>
           Nhân bản
         </button>
         <button

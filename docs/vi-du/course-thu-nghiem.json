@@ -1,5 +1,5 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "id": "c_thunghiem",
   "title": "Course thử nghiệm · mốc 0–6",
   "frame": {
@@ -1364,13 +1364,17 @@
                         "kind": "image",
                         "src": "asset:a_cat",
                         "shape": "rect",
-                        "text": "cat",
-                        "audio": {
-                          "tts": "cat"
-                        }
+                        "text": "cat"
                       }
                     ]
-                  }
+                  },
+                  "audios": [
+                    null,
+                    null,
+                    {
+                      "tts": "cat"
+                    }
+                  ]
                 },
                 {
                   "id": "o_c",
@@ -1435,9 +1439,11 @@
                       }
                     ]
                   },
-                  "audio": {
-                    "tts": "A wide image"
-                  }
+                  "audios": [
+                    {
+                      "tts": "A wide image"
+                    }
+                  ]
                 },
                 {
                   "id": "o_f",
@@ -1596,12 +1602,14 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "audio": {
-                    "tts": "Hello class"
-                  },
                   "config": {
                     "src": null
-                  }
+                  },
+                  "audios": [
+                    {
+                      "tts": "Hello class"
+                    }
+                  ]
                 },
                 {
                   "id": "o_m",

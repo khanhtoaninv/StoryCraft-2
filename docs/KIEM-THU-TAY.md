@@ -31,7 +31,7 @@ Bộ kiểm tự động không thay thế phần này: nó không "nhìn" đư�
 ## Mốc 2 · Thanh bên, màn thao tác, đối tượng cơ bản
 **Thanh bên (Scene / Slide / Layer)**
 - [ ] Thêm / nhân đôi / xóa scene, slide, layer (xóa có hỏi). Đổi tên tại chỗ (bấm đúp). Kéo đổi thứ tự. Thu gọn / mở.
-- [ ] Nút mắt ẩn / hiện layer trên màn thao tác; nút khóa không cho sửa đối tượng của layer đó.
+- [ ] Mỗi đối tượng trong cây Layer có nút Khóa và Xóa trên hàng; khóa thì không kéo được, xóa có hỏi. (Bản 0.6.5: layer không còn nút mắt / khóa.)
 - [ ] Trash: xóa đối tượng → vào Trash → khôi phục về đúng chỗ; xóa hẳn có hỏi.
 
 **Đối tượng** (thử đủ 7 loại + Audio, Video): Text, Hình, Nút, Line, Nền, Hotspot, Icon.
@@ -49,7 +49,7 @@ Bộ kiểm tự động không thay thế phần này: nó không "nhìn" đư�
 ## Mốc 3 · Block
 - [ ] Chèn Block từ nút Block (và từng mẫu trong ▾: 1 cột, 2 cột, 3 cột, Hàng ảnh–chữ, Lưới 2 × 2, Danh sách dọc).
 - [ ] Panel Block: flex ↔ lưới, hướng, xuống dòng, khoảng, lề, căn: màn thao tác đổi ngay.
-- [ ] Kéo một đối tượng vào Block: có vạch chỉ chỗ thả; giữ Alt khi thả = đặt tự do trong Block.
+- [ ] Kéo một đối tượng vào Block: có vạch chỉ chỗ thả; vào Block thì mặc định lấp đầy ngang. "Tự do trong Block" bật ở thanh thao tác nhanh hoặc Panel. (Bản 0.6.4: không dùng Alt khi thả.)
 - [ ] Kéo tay nắm khoảng cách và lề của Block: số trên Panel đổi theo.
 - [ ] Cỡ con: cố định / lấp đầy / vừa nội dung; đổi cỡ Block thì các con giãn đúng.
 - [ ] Dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhân đôi hàng, đổi thứ tự hàng, thêm hàng: các hàng tự giãn.
@@ -159,6 +159,44 @@ Bộ kiểm tự động không thay thế phần này: nó không "nhìn" đư�
 - [ ] Mở `course-mau.json` ở Xem trước: Flashcard, Quiz Card, Card ảnh trong mẫu hiện và chạy được.
 - [ ] Thử ở chế độ sáng và tối của app: không có chữ mất tương phản.
 - [ ] Console không có dòng lỗi đỏ.
+
+## Kiểm lại sau 4 đợt cải thiện (bản 0.6.6)
+
+Các mục dưới đây là thay đổi theo đánh giá mốc 0–4 của bạn. Dùng `docs/vi-du/course-thu-nghiem.json` hoặc course mới.
+
+**Đợt 1 (0.6.3)**
+- [ ] Thanh trên có nút "Theme: …": bấm để đổi theme, nhập, xuất theme; Ctrl Z quay về theme cũ. (Sau đó kiểm lại 6 mục theme của mốc 4.)
+- [ ] Sửa chữ: bôi chữ đậm thì nút B sáng; đưa con trỏ sang chữ thường thì nút tắt (tương tự I, U).
+- [ ] Scene nào cũng thu gọn được, kể cả scene chứa slide đang mở.
+- [ ] Cây đối tượng: hàng trên cùng là đối tượng nằm trên cùng ở màn thao tác; kéo thả hàng đổi đúng thứ tự.
+- [ ] Hotspot là tấm xanh trong suốt khi soạn; Xem trước thì vô hình.
+- [ ] Xóa course ở màn danh sách có hỏi xác nhận.
+
+**Đợt 2 · Block (0.6.4)**
+- [ ] Bấm nút Block: hiện bảng thumbnail 9 dạng + Mẫu của tôi; bấm để chèn hoặc kéo vào khung.
+- [ ] "1 cột" thấy viền Block con như "2 cột", "3 cột".
+- [ ] "Hàng ảnh–chữ" / "Hàng 2 ô": chọn một hàng rồi Ctrl D → ra hàng mới bên dưới (không thành 4 ô một hàng); các hàng tự chia đều.
+- [ ] Chọn Block: thanh thao tác nhanh và Panel có "+ Thêm hàng / cột / ô".
+- [ ] Đối tượng thả vào Block lấp đầy ngang; nhấp đúp tay nắm cạnh = lấp đầy chiều đó; nút "↔ Lấp đầy ngang", "↕ Lấp đầy dọc" bật / tắt.
+- [ ] Panel Block: nút liên kết bốn cạnh lề (mặc định bật); tắt thì hiện ô từng cạnh. Kéo tay nắm lề theo đúng trạng thái liên kết.
+- [ ] "Đặt lại khoảng cách và lề" đưa về thông số gốc.
+- [ ] Đổi cỡ một con trong Block: hít vào mép con bên cạnh và mép trong của Block.
+
+**Đợt 3 · Thanh bên và Trash (0.6.5)**
+- [ ] Thanh bên hai nửa: trên Scene / Slide, dưới Layer / Đối tượng; đối tượng chỉ hiện dưới layer.
+- [ ] Layer nào cũng thu / mở được; bấm đối tượng của layer khác thì vào layer đó.
+- [ ] Base layer không có nút xóa / nhân đôi, không kéo dời được.
+- [ ] Thanh Trash dưới màn thao tác: Ctrl X hoặc kéo đối tượng thả xuống thanh → vào Trash; bấm mục = khôi phục; ✕ = xóa hẳn (có hỏi).
+- [ ] Sang layer khác: Trash chỉ hiện đồ đã xóa của layer đó.
+- [ ] Content Card, Quiz Card cũng vào Trash và khôi phục được.
+
+**Đợt 4 · Alt + kéo, Audio (0.6.6)**
+- [ ] Giữ Alt rồi kéo một đối tượng: ra bản sao ở chỗ thả, bản gốc đứng yên; Ctrl Z bỏ bản sao.
+- [ ] Hình có 2–3 hình: Panel → Âm thanh → tải âm 1 (ghi "dùng chung"), tải âm 2 (ghi "→ hình 2").
+- [ ] Xem trước: bấm vào Hình thì chỉ chạy việc của Hình (ví dụ trigger "hình kế"), không phát âm.
+- [ ] Bấm nút loa ở góc: lần 1 phát, lần 2 dừng; hình 2 đang hiện thì phát âm 2.
+- [ ] Đang phát, rê chuột vào nút loa: hiện thanh thời gian (kéo để tua) và nút nghe lại.
+- [ ] Mở course cũ (bản 2) có âm khi bấm: âm vẫn còn, nay nghe bằng nút loa.
 
 ## Lỗi tìm thấy
 | # | Mốc | Bước tái hiện | Mong đợi | Thực tế |

@@ -1,0 +1,114 @@
+// Nút nghe ở góc đối tượng có âm (SPEC §10.2): bấm lần 1 phát, lần 2 dừng. Đang phát mà rê chuột
+// (hoặc đưa tiêu điểm) vào thì hiện thanh thời gian để tua và nút nghe lại.
+import { useEffect, useState, type SyntheticEvent } from 'react';
+import type { Theme } from '../core/types';
+import type { AudioCtl } from './audio';
+import { LectureIcon } from './icons';
+import { colorOf } from './theme';
+
+const stop = (e: SyntheticEvent) => e.stopPropagation();
+
+export function AudioBadge({
+  id,
+  pos,
+  playing,
+  disabled,
+  u,
+  theme,
+  onToggle,
+  ctl,
+}: {
+  id: string;
+  pos: string;
+  playing: boolean;
+  disabled?: boolean;
+  /** Đơn vị co theo khung (px logic). */
+  u: number;
+  theme: Theme;
+  onToggle: (id: string) => void;
+  ctl?: AudioCtl;
+}) {
+  const [at, setAt] = useState<{ t: number; d: number } | null>(null);
+  useEffect(() => {
+    if (!playing || !ctl) return;
+    const read = () => setAt(ctl.position());
+    read();
+    const timer = setInterval(read, 150);
+    return () => {
+      clearInterval(timer);
+      setAt(null);
+    };
+  }, [playing, ctl]);
+  const size = 44 * u;
+  const primary = colorOf(theme, 'primary');
+  const onPrimary = colorOf(theme, 'onPrimary');
+  const frac = at && at.d > 0 ? Math.min(1, at.t / at.d) : 0;
+  return (
+    // Sự kiện trong nút nghe không lan ra đối tượng: bấm đối tượng làm việc của đối tượng.
+    <span
+      className="lt-badge lt-badge--btn"
+      data-badge="audio"
+      data-pos={pos}
+      data-playing={playing ? '1' : undefined}
+      style={{ margin: 6 * u, height: size, fontSize: 16 * u }}
+      onPointerDown={stop}
+      onPointerUp={stop}
+      onClick={stop}
+      onDoubleClick={stop}
+    >
+      <button
+        type="button"
+        className="lt-badge__btn"
+        data-badge-btn={id}
+        aria-label={playing ? 'Dừng âm' : 'Nghe'}
+        aria-pressed={playing}
+        disabled={disabled}
+        style={{ width: size, height: size, padding: 9 * u, background: primary, color: onPrimary }}
+        onClick={() => onToggle(id)}
+      >
+        <LectureIcon name={playing ? 'pause' : 'volume'} />
+      </button>
+      {playing && ctl && (
+        <span
+          className="lt-badge__ctl"
+          data-testid="audio-ctl"
+          style={{
+            height: size,
+            gap: 6 * u,
+            padding: `0 ${10 * u}px`,
+            borderRadius: size / 2,
+            background: colorOf(theme, 'card'),
+            color: colorOf(theme, 'ink'),
+            border: `${Math.max(1, 2 * u)}px solid ${primary}`,
+          }}
+        >
+          {at && at.d > 0 && (
+            <input
+              type="range"
+              className="lt-badge__bar"
+              aria-label="Vị trí phát"
+              min={0}
+              max={1000}
+              value={Math.round(frac * 1000)}
+              style={{ width: 160 * u, accentColor: primary }}
+              onChange={(e) => {
+                ctl.seek(Number(e.target.value) / 1000);
+                setAt(ctl.position());
+              }}
+            />
+          )}
+          <button
+            type="button"
+            className="lt-badge__again"
+            aria-label="Nghe lại từ đầu"
+            title="Nghe lại từ đầu"
+            style={{ width: size * 0.7, height: size * 0.7, color: primary }}
+            onClick={() => ctl.restart()}
+          >
+            <LectureIcon name="replay" />
+          </button>
+        </span>
+      )}
+    </span>
+  );
+}

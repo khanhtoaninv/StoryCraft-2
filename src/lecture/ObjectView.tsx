@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
+import { objAudio, type AudioCtl } from './audio';
+import { AudioBadge } from './AudioBadge';
 import { CardView } from './card/CardView';
 import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
 import { QuizObjView, QuizView } from './card/QuizView';
@@ -33,6 +35,10 @@ export interface ViewCtx {
   pressed?: string | null;
   /** Đối tượng có biểu tượng báo trước media (SPEC §10.2). */
   badges?: Record<string, 'audio' | 'video'>;
+  /** Khi dạy: bấm biểu tượng âm ở góc đối tượng (phát / dừng âm của hình, nội dung đang hiện). */
+  onBadge?: (id: string) => void;
+  /** Khi dạy: điều khiển âm đang phát (thanh thời gian, nghe lại). */
+  audioCtl?: AudioCtl;
   /** Khi dạy: đối tượng bấm được (con trỏ tay). */
   clickable?: (id: string) => boolean;
   /** Khi dạy: đối tượng có âm đang phát. */
@@ -476,22 +482,36 @@ export function ObjectView({
   return (
     <div className={cls} style={style} {...common}>
       {body}
-      {badge && (
-        <span
-          className="lt-badge"
-          data-badge={badge}
-          data-pos={String(obj.config?.badgePos ?? 'tr')}
-          style={{
-            width: 44 * u,
-            height: 44 * u,
-            margin: 6 * u,
-            padding: 9 * u,
-            background: colorOf(theme, 'primary'),
-            color: colorOf(theme, 'onPrimary'),
-          }}
-        >
-          <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
-        </span>
+      {badge === 'audio' && ctx.onBadge && objAudio(obj, index) ? (
+        // Đối tượng có âm riêng: biểu tượng là nút nghe (bấm phát, bấm lần nữa dừng).
+        <AudioBadge
+          id={obj.id}
+          pos={String(obj.config?.badgePos ?? 'tr')}
+          playing={ctx.playing === obj.id}
+          disabled={st === 'disabled'}
+          u={u}
+          theme={theme}
+          onToggle={ctx.onBadge}
+          ctl={ctx.audioCtl}
+        />
+      ) : (
+        badge && (
+          <span
+            className="lt-badge"
+            data-badge={badge}
+            data-pos={String(obj.config?.badgePos ?? 'tr')}
+            style={{
+              width: 44 * u,
+              height: 44 * u,
+              margin: 6 * u,
+              padding: 9 * u,
+              background: colorOf(theme, 'primary'),
+              color: colorOf(theme, 'onPrimary'),
+            }}
+          >
+            <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
+          </span>
+        )
       )}
     </div>
   );

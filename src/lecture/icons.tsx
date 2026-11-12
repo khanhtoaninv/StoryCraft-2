@@ -20,6 +20,7 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   ),
   play: <path d="M8 5.500v13l11-6.500z" />,
   pause: <path d="M8 5.500v13M16 5.500v13" />,
+  replay: <path d="M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   left: <path d="m14.500 5-7 7 7 7" />,
   right: <path d="m9.500 5 7 7-7 7" />,
@@ -41,6 +42,7 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
+  'replay',
   'volume',
   'play',
   'pause',

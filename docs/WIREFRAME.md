@@ -6,25 +6,29 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ ☰  Animals · course mẫu    ● Đã lưu     ↶ ↷     ▶ Xem trước   ✔ Hoàn thành   ⋯      │ 44 px
+│ ☰  Animals · course mẫu  ● Đã lưu   ↶ ↷  [Theme: …]  ▶ Xem trước  ✔ Hoàn thành  ⋯    │ 44 px
 ├────────────┬──────────────────────────────────────────────────────────┬──────────────┤
 │ Thanh bên  │  Thanh công cụ:                                          │ Panel        │
 │ 240 px     │  [Block▾][Hình▾][Text][Media▾][Nút▾][Hotspot] │ [Content │ 320 px       │
-│            │  [Card▾][Quiz Card][Quiz▾] │ [Layer▾] │ căn, chia đều   │  Card][..]   │
+│ SCENE/SLIDE│  [Card▾][Quiz Card][Quiz▾] │ [Layer▾] │ căn, chia đều   │  Card][..]   │
 │ ▾ Unit 3   ├──────────────────────────────────────────────────────────┤              │
-│   ▫ Mở đầu │                                                          │ Slide 1 ›    │
-│   ▫ Card   │        ┌──────────────────────────────────┐              │ Base ›       │
-│ ▸ Unit 4   │        │                                  │              │ Hình         │  ← breadcrumb
-│            │        │      MÀN THAO TÁC (khung slide)  │              │ ──────────── │
-│ ─ Layer ─  │        │      co theo cửa sổ, cuộn / phóng│              │ ● Hình   ↺   │
-│ ◉ Base     │        │                                  │              │ Tên [____]   │
-│ ◌ Bài học  │        └──────────────────────────────────┘              │ ▾ Định dạng  │
-│ ◌ Quiz     │                                                          │ ▾ Nội dung   │
-│            │  [− 50% +]  [Vừa khung]                                  │ ▸ Hiệu ứng   │
-│ ─ Trash ─  │                                                          │ ▸ Trigger    │
+│   ▫ Mở đầu │  Thao tác nhanh: [↔ Lấp đầy][Tự do][+ Thêm hàng][Nhân đôi]│ Slide 1 ›    │
+│   ▫ Card   ├──────────────────────────────────────────────────────────┤ Base ›       │
+│ ▸ Unit 4   │        ┌──────────────────────────────────┐              │ Hình         │  ← breadcrumb
+│════════════│        │                                  │              │ ──────────── │
+│ LAYER/ĐT   │        │      MÀN THAO TÁC (khung slide)  │              │ ● Hình   ↺   │
+│ ▸ Quiz   2 │        │      co theo cửa sổ, cuộn / phóng│              │ Tên [____]   │
+│ ▾ Base   3 │        │                                  │              │ ▾ Định dạng  │
+│   T Tiêu đề│        └──────────────────────────────────┘              │ ▾ Nội dung   │
+│      🔒 🗑 │  [− 50% +]  [Vừa khung]                                  │ ▸ Hiệu ứng   │
+│   ▣ Hình   ├──────────────────────────────────────────────────────────┤ ▸ Trigger    │
+│      🔓 🗑 │ 🗑 TRASH (2)  [▣ Hình ✕] [T Text ✕]      [Xóa hẳn tất cả] │              │
 └────────────┴──────────────────────────────────────────────────────────┴──────────────┘
 ```
 - Thanh bên và Panel thu / mở được, kéo đổi độ rộng, nhớ kích thước.
+- Thanh bên chia hai nửa bằng nhau: trên Scene / Slide, dưới Layer và cây đối tượng của từng layer (mỗi đối tượng có nút Khóa, Xóa). Base layer luôn ở dưới cùng, không xóa / dời được.
+- Thanh Trash nằm ngang dưới màn thao tác, hiện đồ đã xóa của layer đang soạn: bấm mục = khôi phục, ✕ = xóa hẳn; kéo đối tượng thả vào thanh = đưa vào Trash.
+- Nút Block mở bảng thumbnail các dạng Block.
 - Đầu Panel luôn có **breadcrumb**; dưới là dòng loại đối tượng (chấm màu, tên sửa được, "↺ Về theme").
 - Mục Panel gập được; nhớ trạng thái gập theo tên mục.
 

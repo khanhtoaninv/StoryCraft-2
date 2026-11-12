@@ -13,7 +13,10 @@ import {
 } from '../lecture/card/quiz';
 
 export type VarValue = number | string | boolean;
-export type AudioRef = string | { tts: string };
+import { hasAudios, objAudio, type AudioRef } from '../lecture/audio';
+
+export type { AudioRef };
+export { objAudio };
 export type BadgeKind = 'audio' | 'video';
 
 /** Trạng thái chạy của một slide. */
@@ -134,22 +137,13 @@ export function itemCount(o: Obj): number {
   return Array.isArray(o.text) ? Math.max(1, o.text.length) : 1;
 }
 
-/** Âm gắn với đối tượng khi bấm: Audio (tệp của nó), âm khi bấm, âm của hình đang hiện. */
-export function clickAudio(o: Obj, index = 0): AudioRef | null {
-  if (o.type === 'audio') {
-    const src = o.config?.src;
-    if (typeof src === 'string' && src) return src;
-    const tts = o.config?.tts;
-    return typeof tts === 'string' && tts ? { tts } : null;
-  }
-  if (o.type === 'image') {
-    const a = o.img?.items?.[index]?.audio;
-    if (typeof a === 'string' && a) return a;
-  }
-  if (typeof o.audio === 'string' && o.audio) return o.audio;
-  if (o.audio && typeof o.audio === 'object' && typeof o.audio.tts === 'string')
-    return { tts: o.audio.tts };
-  return null;
+/** Âm phát khi bấm chính đối tượng: chỉ đối tượng Audio (tệp của nó hoặc giọng máy). */
+export function clickAudio(o: Obj): AudioRef | null {
+  if (o.type !== 'audio') return null;
+  const src = o.config?.src;
+  if (typeof src === 'string' && src) return src;
+  const tts = o.config?.tts;
+  return typeof tts === 'string' && tts ? { tts } : null;
 }
 
 /**
@@ -162,8 +156,7 @@ export function mediaBadges(slide: Slide): Record<string, BadgeKind> {
   for (const l of slide.layers) {
     for (const o of l.objects) {
       if (o.type === 'audio' || o.type === 'video') continue;
-      const itemAudio = o.type === 'image' && o.img?.items?.some((it) => !!it.audio);
-      if (o.audio || itemAudio) out[o.id] = 'audio';
+      if (hasAudios(o)) out[o.id] = 'audio';
     }
   }
   for (const t of slide.triggers) {
@@ -412,15 +405,26 @@ export class Runtime {
     if (event !== 'click') return false;
     if (this.zoneQuizzes(objId).length) return true;
     const f = this.findObj(objId);
-    return !!f && clickAudio(f.obj, this.run.shown[objId] ?? 0) !== null;
+    return !!f && clickAudio(f.obj) !== null;
   }
 
-  /** Người dùng tác động lên đối tượng: phát âm khi bấm rồi chạy trigger. */
+  /**
+   * Bấm biểu tượng âm ở góc đối tượng: phát âm của hình / nội dung đang hiện; bấm lần nữa thì dừng.
+   * Bấm vào chính đối tượng không phát âm này (đối tượng làm việc của nó: trigger, đổi hình…).
+   */
+  badge(objId: string) {
+    if (this.stateOf(objId) === 'disabled') return;
+    const f = this.findObj(objId);
+    const audio = f ? objAudio(f.obj, this.run.shown[objId] ?? 0) : null;
+    if (audio) this.host.playAudio(audio, objId);
+  }
+
+  /** Người dùng tác động lên đối tượng: Audio thì phát / dừng, rồi chạy trigger. */
   interact(event: 'click' | 'dblclick' | 'hold', objId: string) {
     if (this.stateOf(objId) === 'disabled') return;
     if (event === 'click') {
       const f = this.findObj(objId);
-      const audio = f ? clickAudio(f.obj, this.run.shown[objId] ?? 0) : null;
+      const audio = f ? clickAudio(f.obj) : null;
       if (audio) this.host.playAudio(audio, objId);
     }
     this.fire(event, objId);
@@ -483,7 +487,7 @@ export class Runtime {
       case 'playAudio': {
         const f = target ? this.findObj(target) : null;
         const ref: AudioRef | null = f
-          ? clickAudio(f.obj, this.run.shown[f.obj.id] ?? 0)
+          ? (clickAudio(f.obj) ?? objAudio(f.obj, this.run.shown[f.obj.id] ?? 0))
           : typeof v === 'string' && v
             ? v
             : null;

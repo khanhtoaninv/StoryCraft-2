@@ -2,7 +2,9 @@
 import type { AudioRef } from './runtime';
 
 export interface SoundLog {
-  kind: 'play' | 'tts' | 'stop' | 'end';
+  kind: 'play' | 'tts' | 'stop' | 'end' | 'seek' | 'restart';
+  /** Vị trí tua tới (0–1) của lần 'seek'. */
+  at?: number;
   src?: string;
   source?: string | null;
 }
@@ -21,6 +23,8 @@ export class Sound {
   private el: HTMLAudioElement | null = null;
   private stopCurrent: (() => void) | null = null;
   private owner: object | null = null;
+  /** Phát lại từ đầu âm giọng máy đang phát (tệp âm thì tua về 0). */
+  private again: (() => void) | null = null;
   private listeners = new Set<() => void>();
   /** Đối tượng có âm đang phát (để đổi biểu tượng). */
   playing: string | null = null;
@@ -107,6 +111,10 @@ export class Sound {
         onEnd();
       };
       this.stopCurrent = () => speechSynthesis.cancel();
+      this.again = () => {
+        this.stop();
+        this.play(ref, resolve, source, onEnd);
+      };
       this.setPlaying(source);
       speechSynthesis.speak(u);
       return;
@@ -135,9 +143,33 @@ export class Sound {
     });
   }
 
+  /** Vị trí của tệp âm đang phát (giây); null khi không có hoặc là giọng máy (không tua được). */
+  position = (): { t: number; d: number } | null => {
+    const el = this.el;
+    if (!el) return null;
+    return { t: el.currentTime || 0, d: Number.isFinite(el.duration) ? el.duration : 0 };
+  };
+  /** Tua tệp âm đang phát tới vị trí `frac` (0–1). */
+  seek = (frac: number) => {
+    const el = this.el;
+    const at = Math.max(0, Math.min(1, frac));
+    this.log.push({ kind: 'seek', at, source: this.playing });
+    if (el && Number.isFinite(el.duration)) el.currentTime = at * el.duration;
+  };
+  /** Nghe lại từ đầu âm đang phát. */
+  restart = () => {
+    this.log.push({ kind: 'restart', source: this.playing });
+    const el = this.el;
+    if (el) {
+      el.currentTime = 0;
+      void el.play().catch(() => undefined);
+    } else this.again?.();
+  };
+
   stop() {
     const prev = this.stopCurrent;
     this.stopCurrent = null;
+    this.again = null;
     this.owner = null;
     if (prev) {
       prev();

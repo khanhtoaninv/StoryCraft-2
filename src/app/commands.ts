@@ -1135,7 +1135,11 @@ export function paste() {
     });
 }
 
-export function duplicateSelection() {
+/**
+ * Nhân đôi các đối tượng đang chọn. `offset` = độ lệch của bản sao so với bản gốc (Alt + kéo);
+ * mặc định lệch 20. Con trong dòng dàn trang của Block: bản sao nằm ngay sau bản gốc.
+ */
+export function duplicateSelection(offset?: { dx: number; dy: number }) {
   const { s, layer } = cur();
   if (!s.sel.length) return;
   const roots = rootsOnly(layer, s.sel);
@@ -1149,8 +1153,8 @@ export function duplicateSelection() {
     const c = copies[i];
     newRoots.push(c.id);
     if (isFree(c)) {
-      c.x += 20;
-      c.y += 20;
+      c.x += Math.round(offset?.dx ?? 20);
+      c.y += Math.round(offset?.dy ?? 20);
     } else c.order = (o.order ?? 0) + 0.5;
   });
   const ok = editLayer('Nhân bản', (l) => {

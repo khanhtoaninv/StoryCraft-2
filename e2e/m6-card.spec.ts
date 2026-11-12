@@ -140,9 +140,7 @@ test('phần bật / tắt trên Panel; bấm một phần → Panel của phầ
   await panel(page).getByLabel('Mô tả', { exact: true }).blur();
   await expect(root(page).locator('.lc-sub')).toHaveText('Chữ mới');
   // Bấm phần Ảnh: Panel hiện ô ảnh (tải lên, khung cắt, phóng).
-  await root(page)
-    .locator('[data-part="img"]')
-    .click();
+  await root(page).locator('[data-part="img"]').click();
   await expect(panel(page).getByRole('button', { name: 'Phần: Ảnh' })).toBeVisible();
   await expect(panel(page).getByLabel('Phóng ảnh')).toBeVisible();
 });

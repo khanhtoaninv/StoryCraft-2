@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 2 },
+    "formatVersion": { "const": 3 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -139,7 +139,11 @@
         "style": { "type": "object" },
         "states": { "type": "object" },
         "fx": { "type": "object" },
-        "audio": { "type": ["string", "object", "null"] },
+        "audios": {
+          "type": "array", "maxItems": 12,
+          "description": "âm của đối tượng: một âm thì dùng chung cho mọi hình / nội dung; từ âm thứ hai, âm n đi với hình / nội dung n (null hoặc thiếu thì dùng âm 1)",
+          "items": { "type": ["string", "object", "null"] }
+        },
         "task": { "$ref": "#/$defs/idOrNull" },
         "parent": { "$ref": "#/$defs/idOrNull" },
         "order": { "type": "integer" },

@@ -168,7 +168,7 @@ export function Player({
   const pressSound = (id: string) => {
     const obj = rt.findObj(id)?.obj;
     if (!obj || pressFxOf(obj, course.theme) === 'none') return;
-    if (clickAudio(obj, run.shown[id] ?? 0)) return;
+    if (clickAudio(obj)) return;
     sound.press(pressSoundOf(course.theme));
   };
 
@@ -222,6 +222,8 @@ export function Player({
     pressed,
     badges,
     playing,
+    onBadge: (id: string) => rt.badge(id),
+    audioCtl: { position: sound.position, seek: sound.seek, restart: sound.restart },
     clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
     quizRuns: run.quiz,
     onQuiz: (id: string, action: QuizAction) => rt.quizAct(id, action),

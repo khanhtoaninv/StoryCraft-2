@@ -1,4 +1,4 @@
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 2).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 3).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -113,6 +113,8 @@ export interface ImageItem {
   [k: string]: unknown;
 }
 export const MAX_ITEMS = 12;
+/** Một âm: tệp trong thư viện ("asset:<id>" hoặc link), giọng máy đọc, hoặc ô trống. */
+export type AudioSrc = string | { tts: string } | null;
 export type ImageRatio = 'free' | '1:1' | '4:3' | '3:4' | '16:9';
 
 /** Mẫu người dùng lưu lại ("Mẫu của tôi", SPEC §11.4). */
@@ -141,7 +143,11 @@ export interface Obj {
   style?: ObjStyle;
   states?: Record<string, unknown>;
   fx?: Record<string, unknown>;
-  audio?: string | Record<string, unknown> | null;
+  /**
+   * Âm của đối tượng (SPEC §3, §10.2). Một âm: dùng chung cho mọi hình / nội dung.
+   * Từ âm thứ hai: âm n đi với hình / nội dung n (ô trống hoặc thiếu thì dùng âm 1).
+   */
+  audios?: AudioSrc[];
   task?: string | null;
   parent?: string | null;
   order?: number;
@@ -211,7 +217,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 2;
+  formatVersion: 3;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -225,4 +231,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;

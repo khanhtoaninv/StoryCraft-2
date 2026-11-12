@@ -70,7 +70,7 @@ describe('chuyển bản định dạng cũ lên bản hiện tại', () => {
   it('course mẫu đang ở bản hiện tại', () => {
     expect(course().formatVersion).toBe(FORMAT_VERSION);
   });
-  it('course bản 1 được nhận và nâng lên bản 2, nội dung giữ nguyên', () => {
+  it('course bản 1 được nhận và nâng lên bản hiện tại, nội dung giữ nguyên', () => {
     const v1 = { ...course(), formatVersion: 1 };
     const v = validateCourse(v1);
     expect(v.ok).toBe(true);
@@ -86,6 +86,50 @@ describe('chuyển bản định dạng cũ lên bản hiện tại', () => {
     const out = migrateCourse(v1) as Course;
     expect(out.templates).toEqual([{ id: 'tp1', name: 'Mẫu', kind: 'block', objects: [] }]);
     expect(validateCourse(v1).ok).toBe(true);
+  });
+  it('bản 2 → 3: `audio` của đối tượng và âm của từng hình gom thành `audios`', () => {
+    const c = course() as unknown as Record<string, unknown> & Course;
+    const objs = c.scenes[0].slides[0].layers[0].objects as unknown as Record<string, unknown>[];
+    const base = { x: 0, y: 0, w: 10, h: 10 };
+    objs.push(
+      { ...base, id: 'o_m1', type: 'text', name: 'chỉ âm khi bấm', audio: 'asset:a' },
+      { ...base, id: 'o_m2', type: 'text', name: 'giọng máy', audio: { tts: 'hi' } },
+      { ...base, id: 'o_m3', type: 'text', name: 'không âm', audio: null },
+      {
+        ...base,
+        id: 'o_m4',
+        type: 'image',
+        name: 'âm từng hình',
+        audio: 'asset:own',
+        img: {
+          items: [{ kind: 'color' }, { kind: 'color', audio: 'asset:b' }, { kind: 'color' }],
+        },
+      },
+    );
+    c.scenes[0].slides[0].trash = [
+      { ...base, id: 'o_m5', type: 'text', name: 'trong Trash', audio: 'asset:t' },
+    ] as never;
+    const v2 = { ...c, formatVersion: 2 };
+    const v = validateCourse(v2);
+    expect(v.ok).toBe(true);
+    if (!v.ok) return;
+    expect(v.course.formatVersion).toBe(3);
+    const out = Object.fromEntries(
+      v.course.scenes[0].slides[0].layers[0].objects.map((o) => [
+        o.id,
+        o as unknown as Record<string, unknown>,
+      ]),
+    );
+    expect(out.o_m1.audios).toEqual(['asset:a']);
+    expect(out.o_m2.audios).toEqual([{ tts: 'hi' }]);
+    expect('audios' in out.o_m3).toBe(false);
+    // Hình không có âm riêng ở bản 2 phát âm của đối tượng: điền âm đó vào ô trống.
+    expect(out.o_m4.audios).toEqual(['asset:own', 'asset:b', 'asset:own']);
+    expect(JSON.stringify(out.o_m4.img)).not.toContain('audio');
+    for (const o of Object.values(out)) expect('audio' in o).toBe(false);
+    expect(v.course.scenes[0].slides[0].trash?.[0]).toMatchObject({ audios: ['asset:t'] });
+    expect(v2.formatVersion).toBe(2); // không sửa dữ liệu đầu vào
+    expect('audio' in objs[objs.length - 1]).toBe(true);
   });
   it('bản mới hơn bản app hiểu được thì từ chối', () => {
     expect(validateCourse({ ...course(), formatVersion: FORMAT_VERSION + 1 }).ok).toBe(false);

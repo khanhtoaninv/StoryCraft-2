@@ -205,48 +205,57 @@ export function setConfig(id: string, patch: Record<string, unknown>) {
   });
 }
 
-/** Âm khi bấm của đối tượng: tệp tải lên (vào thư viện của course) hoặc gỡ. */
-export function setClickAudioFile(id: string, file: File) {
+/** Số âm tối đa của đối tượng: bằng số hình / nội dung của nó (ít nhất 1). */
+export function maxAudios(o: Obj): number {
+  if (o.type === 'image') return Math.max(1, o.img?.items?.length ?? 1);
+  return Array.isArray(o.text) ? Math.max(1, o.text.length) : 1;
+}
+/**
+ * Thêm một âm cho đối tượng (tệp tải lên, vào thư viện của course). Âm tự gán theo thứ tự:
+ * âm đầu dùng chung, âm thứ n đi với hình / nội dung n.
+ */
+export function addAudioFile(id: string, file: File) {
   const { slideId, layerId } = here();
-  importAsset(file, 'audio', 'Đặt âm khi bấm', (d, ref) => {
+  importAsset(file, 'audio', 'Thêm âm thanh', (d, ref) => {
     const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id);
-    if (o) o.audio = ref;
+    if (!o) return;
+    const list = [...(o.audios ?? [])];
+    const empty = list.findIndex((a) => !a);
+    if (empty >= 0) list[empty] = ref;
+    else if (list.length < maxAudios(o)) list.push(ref);
+    else return;
+    o.audios = list;
   });
 }
-export async function clearClickAudio(id: string) {
-  const r = await confirmDialog({
-    title: 'Gỡ âm khi bấm?',
-    body: 'Tệp vẫn còn trong thư viện của course.',
-    confirmLabel: 'Gỡ',
-    danger: true,
-  });
-  if (r.ok)
-    editObjs('Gỡ âm khi bấm', [id], (o) => {
-      o.audio = null;
-    });
-}
-/** Âm của hình thứ `index` (Hình nhiều hình, SPEC §3). */
-export function setItemAudioFile(id: string, index: number, file: File) {
+/** Thay tệp của âm thứ `index`. */
+export function setAudioFileAt(id: string, index: number, file: File) {
   const { slideId, layerId } = here();
-  importAsset(file, 'audio', 'Đặt âm của hình', (d, ref) => {
-    const it = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id)?.img?.items?.[
-      index
-    ];
-    if (it) it.audio = ref;
+  importAsset(file, 'audio', 'Đổi âm thanh', (d, ref) => {
+    const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id);
+    if (!o) return;
+    const list = [...(o.audios ?? [])];
+    while (list.length < index) list.push(null);
+    list[index] = ref;
+    o.audios = list;
   });
 }
-export async function clearItemAudio(id: string, index: number) {
+/** Gỡ âm thứ `index` (có hỏi). Âm 1 còn âm phía sau thì để trống ô; các ô cuối trống thì bỏ. */
+export async function removeAudioAt(id: string, index: number) {
   const r = await confirmDialog({
-    title: 'Gỡ âm của hình?',
+    title: `Gỡ âm ${index + 1}?`,
     body: 'Tệp vẫn còn trong thư viện của course.',
     confirmLabel: 'Gỡ',
     danger: true,
   });
-  if (r.ok)
-    editObjs('Gỡ âm của hình', [id], (o) => {
-      const it = o.img?.items?.[index];
-      if (it) delete it.audio;
-    });
+  if (!r.ok) return;
+  editObjs('Gỡ âm thanh', [id], (o) => {
+    const list = [...(o.audios ?? [])];
+    if (index >= list.length) return;
+    list[index] = null;
+    while (list.length && !list[list.length - 1]) list.pop();
+    if (list.length) o.audios = list;
+    else delete o.audios;
+  });
 }
 
 /** Xóa phần chỉnh riêng của một trạng thái (có hỏi). */

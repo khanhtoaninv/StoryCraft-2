@@ -271,3 +271,12 @@
   gap: 4px;
   font-size: var(--ui-size-xs);
 }
+.pn-note {
+  margin: 0 0 var(--ui-space-1);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  line-height: 1.4;
+}
+.pn-static[data-current] {
+  font-weight: 600;
+}

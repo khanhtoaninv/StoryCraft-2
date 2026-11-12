@@ -87,7 +87,7 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
 ### 2.1 Course
 ```jsonc
 {
-  "formatVersion": 2,                     // bản định dạng tệp; tăng khi đổi cấu trúc
+  "formatVersion": 3,                     // bản định dạng tệp; tăng khi đổi cấu trúc
   "id": "c_…", "title": "Unit 3 – Animals",
   "frame": { "ratio": "16:9", "w": 1920, "h": 1080 },   // 16:9 | 9:16 | 4:3 | 3:4; cạnh ngắn = 1080
   "theme": { /* bản sao theme đang dùng, mục 7 */ },
@@ -97,7 +97,7 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
   "status": "draft|done", "rev": 1, "doneAt": null, "from": null   // Kho bài, mục 11.3
 }
 ```
-- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt lưu ở từng hình của đối tượng (`img.items[i].crop = { x, y, zoom }`: x, y là điểm neo 0–100 %, zoom 1–2,5), không sửa tệp gốc. Tệp âm / video tải lên cũng lưu ở `library` (kiểu `audio` / `video`). Nâng `formatVersion` 1 → 2: thêm khóa mới ở `sizing`, `groupName`, `trashLayer` và cấu trúc `templates` (dữ liệu bản 1 vẫn hợp lệ; hàm chuyển chỉ nâng số bản).
+- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt lưu ở từng hình của đối tượng (`img.items[i].crop = { x, y, zoom }`: x, y là điểm neo 0–100 %, zoom 1–2,5), không sửa tệp gốc. Tệp âm / video tải lên cũng lưu ở `library` (kiểu `audio` / `video`). Nâng `formatVersion` 1 → 2: thêm khóa mới ở `sizing`, `groupName`, `trashLayer` và cấu trúc `templates` (dữ liệu bản 1 vẫn hợp lệ; hàm chuyển chỉ nâng số bản). Nâng 2 → 3: âm của đối tượng lưu thành danh sách `audios` thay cho `audio` của đối tượng và `img.items[i].audio` (hàm chuyển gom lại, hình chưa có âm riêng được điền âm của đối tượng).
 - Đổi tỉ lệ khung của course PHẢI co giãn mọi tọa độ theo tỉ lệ (có xác nhận).
 
 ### 2.2 Scene, Slide
@@ -164,7 +164,7 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
   "states": { "click": null, "selected": null, "disabled": null },   // chỉnh riêng theo trạng thái
   "fx": { "press": "theme|sink|slide|clay|scale|none", "enter": "none|fade|up|down|left|right|zoom|pop|flip", "enterDelay": 0,
           "emphasis": "theme|pulse|shake|bounce|flash|tada" },   // mặc định: press = theme với Nút, none với loại khác; enter = none; emphasis = theme
-  "audio": null,            // âm phát khi bấm: "asset:…" hoặc { tts: "chữ đọc" }
+  "audios": [],             // âm của đối tượng, mỗi mục "asset:…" | { tts: "chữ đọc" } | null. Một âm: dùng chung cho mọi hình / nội dung; từ âm thứ hai: âm n đi với hình / nội dung n (null hoặc thiếu thì dùng âm 1)
   "task": null,             // id Task (chỉ trong Layer Bài học, mục 6.4)
   "parent": null,           // id Block chứa đối tượng (null = đặt thẳng trên layer), mục 2.9
   "order": 0,               // thứ tự trong Block cha
@@ -247,19 +247,19 @@ Block dọc (gap 20)
 
 ## 3. Đối tượng nền tảng
 
-Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đầu, khóa, tên, âm khi bấm, hiệu ứng, trạng thái, tương tác (trigger). Bảng dưới chỉ ghi phần riêng.
+Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đầu, khóa, tên, âm (`audios`, nghe bằng nút loa ở góc, mục 10.2), hiệu ứng, trạng thái, tương tác (trigger). Bảng dưới chỉ ghi phần riêng.
 
 | Đối tượng | Phần riêng |
 |---|---|
 | **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng; lưu trong chuỗi `text` bằng vài thẻ cố định `<b>`, `<i>`, `<u>`, `<span data-color data-size>`, chuỗi không thẻ là chữ thường, màu trùng màu theme lưu thành token, thẻ lạ không được hiểu); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng; căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
-| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh / Ảnh mẫu (vẽ theo màu theme), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình. Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `kind`, `src` / `color`, `shape`, `crop`, `text`, `audio`. Sự kiện riêng: "xem hết các hình". |
+| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh / Ảnh mẫu (vẽ theo màu theme), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình (tự gán theo thứ tự trong `audios` của đối tượng: âm n đi với hình n). Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `kind`, `src` / `color`, `shape`, `crop`, `text`. Sự kiện riêng: "xem hết các hình". |
 | **Line** | Nét, độ dày, đầu tròn / vuông, góc. |
 | **Nền** | Tấm che phủ (mặc định đen 80 %) chặn bấm xuống dưới; kín khung thì không dời được. |
 | **Audio** | Nút phát âm (icon theo theme); tệp hoặc giọng máy. |
 | **Video** | Khung video; tệp tải lên hoặc link; tự phát, nút điều khiển. |
 | **Icon** | Biểu tượng từ bộ icon nét của app; màu theo theme. |
 | **Nút** | Dùng chung bộ chữ và khối của Text; nổi (bóng) theo theme; hiệu ứng bấm. Không tự chuyển slide: hành động gắn bằng trigger. |
-| **Hotspot** | Vùng bấm vô hình (chữ nhật / tròn); khi soạn hiện viền chấm. |
+| **Hotspot** | Vùng bấm vô hình (chữ nhật / tròn); khi soạn hiện tấm xanh trong suốt có viền (token `ui.hotspotFill`), khi dạy vô hình. |
 | **Block** | Hộp dàn trang chứa con (mục 2.9). Khi soạn hiện viền mảnh và nhãn "Block" lúc di chuột; trong suốt khi dạy nếu không bật nền / viền. |
 
 - Thêm đối tượng: bấm nút trên thanh công cụ (chèn giữa khung, cỡ M), hoặc kéo nút vào vị trí trên màn thao tác. Dán ảnh / kéo tệp ảnh vào khung tạo Hình.
@@ -447,7 +447,8 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 | Vùng | Nội dung |
 |---|---|
 | Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Theme, Tỉ lệ khung, Nhập / Xuất, Kho bài, Giáo trình) |
-| Thanh bên trái | Scene / Slide (trên), Layer của slide đang mở (dưới), Trash (cuối) |
+| Thanh bên trái | Hai nửa bằng nhau: Scene / Slide (trên); Layer và đối tượng của slide đang mở (dưới) |
+| Dưới màn thao tác | Thanh Trash nằm ngang (mục 8.8) |
 | Thanh công cụ | Các nhóm chèn và dàn trang (mục 8.3) |
 | Màn thao tác | Khung slide co theo cửa sổ, cuộn / phóng được |
 | Panel (phải) | Thuộc tính theo thứ đang chọn (mục 8.5) |
@@ -455,17 +456,21 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 Thanh bên và Panel thu / mở được; độ rộng kéo được và được nhớ.
 
 ### 8.2 Thanh bên Scene / Slide / Layer
-- **Scene:** dải nền đậm, nút ▾ / ▸ thu gọn (tự mở khi chuyển tới slide trong scene). **Slide** thụt một cấp, có ảnh thu nhỏ; đối tượng / nhóm của slide thụt cấp tiếp (nhóm hiện "Nhóm · n đối tượng").
+Thanh bên chia **hai nửa**, mỗi nửa cuộn riêng.
+- **Nửa trên, Scene / Slide:** Scene là dải nền đậm, nút ▾ / ▸ thu gọn (scene nào cũng thu được, kể cả scene chứa slide đang mở). **Slide** thụt một cấp, có ảnh thu nhỏ. Dưới slide **không** liệt kê đối tượng.
+- **Nửa dưới, Layer / Đối tượng:** các layer của slide đang mở (layer trên cùng ở trên). Mỗi dòng layer có nút ▾ / ▸ thu / mở cây đối tượng, biểu tượng loại, tên, số đối tượng; layer đang soạn mặc định mở, layer khác mặc định thu. **Đối tượng chỉ hiện dưới layer của nó** (nhóm hiện "Nhóm · n đối tượng"); hàng trên cùng là đối tượng nằm trên cùng ở màn thao tác, con của Block theo thứ tự dàn trang. Bấm đối tượng của layer khác thì chuyển sang soạn layer đó.
+- **Mỗi đối tượng** có nút **Khóa** và **Xóa** ngay trên hàng (xóa hỏi theo mục 8.8). Layer **không** có nút mắt và khóa.
+- **Base layer:** mỗi slide luôn có, chứa các đối tượng ban đầu; luôn ở dưới cùng; không xóa, không nhân đôi, không dời được (chỉ mất khi xóa slide). Layer phụ có nút Nhân đôi và Xóa.
 - Nhấp đúp tên Scene, Slide, Layer, đối tượng để **đổi tên tại chỗ** (Enter lưu, Esc hủy).
-- Kéo thả đổi thứ tự slide (trong và giữa scene), layer, đối tượng (đổi thứ tự vẽ).
-- **Layer:** mỗi dòng có biểu tượng loại, tên, mắt (ẩn khi soạn, không đổi dữ liệu dạy), khóa. Layer nền luôn ở dưới cùng. Layer bài học hiện cây Task (mục 6.4). Đổi sang layer bài học thì phần Scene / Slide thu còn một dòng "Scene › Slide" (bấm để mở lại).
+- Kéo thả đổi thứ tự slide (trong và giữa scene), layer phụ, đối tượng (đổi thứ tự vẽ).
+- Layer bài học hiện cây Task (mục 6.4). Đổi sang layer bài học thì phần Scene / Slide thu còn một dòng "Scene › Slide" (bấm để mở lại).
 - Chiều cao hàng chung cho Scene, Layer và tiêu đề mục Panel.
 
 ### 8.3 Thanh công cụ
 Ít nút, mỗi nút nhóm dùng **nút tách**: bấm phần chính chèn đối tượng mặc định của nhóm, bấm ▾ mở danh sách.
 | Nhóm | Nút |
 |---|---|
-| Thiết kế | Block ▾ (1 cột, 2 cột, 3 cột, Hàng ảnh–chữ, Lưới 2 × 2, Danh sách dọc, Mẫu của tôi) · Hình ▾ (Hình, Tròn, Ảnh, Line, Nền) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon) · Hotspot |
+| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Ảnh, Line, Nền) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon) · Hotspot |
 | Card | Content Card (mở thư viện dạng / mẫu, kể cả Mẫu của tôi) · Quiz Card (thư viện) · Quiz ▾ (Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm) |
 | Layer | Layer mới ▾ (Thường, Audio, Video, Ảnh, Link, Bài học) |
 | Dàn trang | Căn trái / giữa / phải / trên / giữa dọc / dưới; chia đều ngang / dọc (từ 3 đối tượng); thứ tự lên / xuống |
@@ -476,9 +481,11 @@ Thư viện card là hộp có ảnh thu nhỏ vẽ theo theme đang dùng; kéo
 - **Chọn:** bấm chọn; Shift / Ctrl bấm thêm bớt; kéo khung chọn từ chỗ trống; Ctrl A chọn tất cả đối tượng của layer đang soạn (trừ nền kín khung, đối tượng khóa).
 - **Biến đổi:** kéo dời; tay nắm 8 hướng đổi cỡ (Shift giữ tỉ lệ); tay nắm xoay; mũi tên dời 1 đơn vị (Shift 10).
 - **Bắt dính:** mép / tâm khung, mép / tâm đối tượng khác, hít khoảng cách đều; hiện vạch hướng dẫn.
-- **Block trên màn thao tác:** kéo đối tượng vào Block thì hiện vạch chỉ chỗ thả (giữa hai con, đầu / cuối); kéo ra ngoài thì rời Block; giữ Alt khi thả để đặt "tự do" trong Block. Kéo trong Block đổi thứ tự con. Tay nắm khoảng cách (gap) và lề (padding) kéo được như Figma. Chọn nhiều đối tượng rồi Ctrl Alt G = "Gói vào Block".
+- **Block trên màn thao tác:** kéo đối tượng vào Block thì hiện vạch chỉ chỗ thả (giữa hai con, đầu / cuối); kéo ra ngoài thì rời Block. Đối tượng mới vào Block mặc định **lấp đầy theo chiều ngang**; nhấp đúp tay nắm ở cạnh = lấp đầy theo chiều đó; đổi cỡ con trong Block có bắt dính vào mép con cùng cấp và mép trong của Block. "Tự do trong Block" bật ở thanh thao tác nhanh hoặc Panel (không dùng Alt khi thả). Kéo trong Block đổi thứ tự con. Tay nắm khoảng cách (gap) và lề (padding) kéo được như Figma; lề có **liên kết bốn cạnh** (mặc định bật: đổi một cạnh thì cả bốn đổi theo; tắt thì chỉnh từng cạnh), và nút **đặt lại khoảng cách, lề** về thông số gốc. Block có lệnh **Thêm hàng / cột / ô** (nhân đôi con cuối; mẫu theo hàng là Block dọc chứa các hàng nên nhân đôi một hàng ra hàng mới). Chọn nhiều đối tượng rồi Ctrl Alt G = "Gói vào Block".
 - **Vào trong:** bấm đúp Block → chọn con; bấm đúp nhóm → chọn một đối tượng; bấm đúp card → chọn phần; bấm đúp chữ → sửa tại chỗ; bấm đúp Hình có ảnh → chế độ chỉnh khung ảnh (kéo, cuộn phóng); Esc lùi một cấp.
-- Chỉ đối tượng của layer đang soạn nhận thao tác; layer khác hiện mờ hoặc ẩn (theo mắt).
+- Chỉ đối tượng của layer đang soạn nhận thao tác; layer nền hiện mờ khi soạn layer phụ.
+- **Giữ Alt rồi kéo** đối tượng = nhân đôi: bản gốc đứng yên, bản sao nằm ở chỗ thả (con trong dòng dàn trang của Block thì bản sao nằm ngay sau bản gốc).
+- **Thanh thao tác nhanh** (dưới thanh công cụ) đổi theo thứ đang chọn: lấp đầy ngang / dọc, Tự do trong Block, thêm hàng / cột / ô, đặt lại khoảng cách và lề, gói vào Block, nhân đôi, khóa, xóa.
 - Cuộn chuột trên nền khung để cuộn, Ctrl + cuộn để phóng; nút "Vừa khung".
 
 ### 8.5 Panel theo ngữ cảnh
@@ -502,7 +509,7 @@ Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hi
 - Điều khiển: công tắc trượt cho bật / tắt; nhóm nút (segmented) cho lựa chọn ít; lưới nút có hình cho dạng / mẫu; ô màu có dãy màu theme.
 
 ### 8.6 Phím tắt
-Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); Ctrl D nhân bản; Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi cấp / bỏ chọn; Ctrl K ô lệnh nhanh; F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
+Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); Ctrl D nhân bản (hoặc giữ Alt rồi kéo); Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi cấp / bỏ chọn; Ctrl K ô lệnh nhanh; F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
 
 ### 8.7 Hoàn tác
 Tối thiểu 100 bước; thao tác liên tiếp cùng loại trên cùng ô trong 1,5 giây gộp thành một bước (ví dụ gõ chữ, dời bằng mũi tên). Course đã Hoàn thành (khóa) không sửa, không hoàn tác.
@@ -511,7 +518,8 @@ Tối thiểu 100 bước; thao tác liên tiếp cùng loại trên cùng ô tr
 - Mọi thao tác xóa PHẢI hỏi xác nhận.
 - Hộp xóa **đối tượng** có ô "Không nhắc lại"; đã tick thì các lần xóa đối tượng sau trong cùng phiên làm việc không hỏi, **trừ khi** xóa kéo theo hậu quả (layer sở hữu, trigger trỏ tới) — khi đó vẫn hỏi và ô tick bị vô hiệu.
 - Xóa slide, scene, layer, Task và "Xóa hẳn" trong Trash **luôn hỏi**.
-- Đối tượng xóa vào **Trash** của slide; khôi phục về layer cũ (hoặc layer đang chọn nếu layer cũ đã mất).
+- Đối tượng xóa (kể cả Content Card, Quiz Card) vào **Trash** của slide; khôi phục về layer cũ (hoặc layer đang chọn nếu layer cũ đã mất).
+- **Thanh Trash** nằm ngang dưới màn thao tác, chỉ hiện đối tượng đã xóa của **layer đang soạn** (đồ của layer đã mất tính cho Base layer). Ctrl X hoặc **kéo đối tượng thả xuống thanh** = đưa vào Trash (không hỏi, trừ khi có hậu quả). Bấm một mục = khôi phục; nút ✕ ở góc trên phải của mục = xóa hẳn (luôn hỏi). Task card vào Trash làm ở mốc 7.
 
 ### 8.9 Ô lệnh nhanh (Ctrl K)
 Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code): gõ vài chữ để tìm **lệnh** (chèn Text, căn giữa, thêm Task…) hoặc **nơi** (đối tượng, slide, Task theo tên); mũi tên chọn, Enter thực hiện hoặc nhảy tới. Giúp làm nhanh mà không cần nhớ vị trí nút.
@@ -542,7 +550,7 @@ Kết quả tra skill cho "công cụ soạn chuyên nghiệp, mật độ dày,
 Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 --variance 2 --motion 2`) và các tra cứu `--domain ux`, `--stack react` để tham khảo; lưu kết quả đã duyệt vào `design-system/storycraft/MASTER.md` của dự án.
 
 ### 9.3 Bộ token UI (tối thiểu)
-`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.border`, `ui.text`, `ui.textMuted`, `ui.accent`, `ui.accentStrong`, `ui.accentText`, `ui.danger`, `ui.warning`, `ui.focus`, `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.kind.<loại>` (màu loại đối tượng). Mỗi token có giá trị sáng và tối.
+`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.border`, `ui.text`, `ui.textMuted`, `ui.accent`, `ui.accentStrong`, `ui.accentText`, `ui.danger`, `ui.warning`, `ui.focus`, `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token có giá trị sáng và tối.
 
 ---
 
@@ -558,9 +566,10 @@ Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 
 - Trigger, biến, quiz, card, Task chạy theo mục 2, 4, 5, 6; phát sự kiện ngoài cho bộ công cụ.
 - Chuyển slide: phím → / ← / Space, nút; hiệu ứng chuyển slide; `onRevisit`.
 - Media: âm / video theo đối tượng và layer; một âm phát tại một thời điểm (âm mới dừng âm cũ).
+- **Âm của Hình / Text / đối tượng khác (`audios`):** bấm vào đối tượng thì đối tượng làm việc của nó (trigger, đổi hình…), **không** phát âm. Muốn nghe thì bấm **nút loa** ở góc đối tượng: lần 1 phát âm của hình / nội dung đang hiện, lần 2 dừng. Đang phát mà rê chuột (hoặc đưa tiêu điểm) vào nút loa thì hiện **thanh thời gian** (kéo để tua) và nút **nghe lại** từ đầu; giọng máy đọc chỉ có nút nghe lại. Đối tượng Audio vẫn phát / dừng khi bấm vào nó.
 - **Báo trước media (bắt buộc):** ở đâu có audio hoặc video thì PHẢI có biểu tượng (loa / phát) hoặc chữ báo trước để giáo viên biết: đối tượng có âm khi bấm, Text có âm đọc, Hình có âm, card có nút nghe, layer Audio / Video. Biểu tượng media chỉ đặt **ở các đối tượng**; nút trên Menu Layer không có biểu tượng media (Task chỉ đánh số). Biểu tượng theo theme, không che nội dung; người soạn chỉnh vị trí (4 góc, lưu ở `config.badgePos`) nhưng không tắt hẳn.
 - Ảnh: phóng to toàn màn hình (khung xem: kéo, cuộn phóng, nút lớn ≥ 55 px).
-- Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm. **Âm bấm chung** (`motion.pressSound`) phát khi bấm đối tượng có kiểu bấm khác "không" và không có âm riêng; là tiếng ngắn nên không dừng âm đang phát (không tính vào quy tắc một âm tại một thời điểm).
+- Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm. **Âm bấm chung** (`motion.pressSound`) phát khi bấm đối tượng có kiểu bấm khác "không" (trừ đối tượng Audio); là tiếng ngắn nên không dừng âm đang phát (không tính vào quy tắc một âm tại một thời điểm).
 
 ### 10.3 Công cụ giáo viên (KHUNG)
 Slide có cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu). Dev PHẢI dựng thanh công cụ dạy với cơ chế đăng ký công cụ; chưa cần làm công cụ nào.

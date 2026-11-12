@@ -107,7 +107,9 @@ export function QuickBar() {
           title: 'Gói các đối tượng đang chọn vào một Block (Ctrl Alt G)',
         })}
       <span className="quickbar__sep" />
-      {btn('Nhân đôi', duplicateSelection, { title: 'Nhân đôi (Ctrl D, hoặc giữ Alt rồi kéo)' })}
+      {btn('Nhân đôi', () => duplicateSelection(), {
+        title: 'Nhân đôi (Ctrl D, hoặc giữ Alt rồi kéo)',
+      })}
       {btn(allLocked ? 'Mở khóa' : 'Khóa', () => void setProps(ids, { locked: !allLocked }), {
         pressed: allLocked,
         title: 'Khóa vị trí và kích thước',

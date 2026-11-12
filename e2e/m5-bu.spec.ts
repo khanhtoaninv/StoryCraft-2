@@ -101,13 +101,13 @@ test('nền động tắt khi prefers-reduced-motion', async ({ page }) => {
   await expect(frame(page).getByTestId('ambient')).toBeHidden();
 });
 
-test('âm bấm chung của theme: Nút không có âm riêng thì phát, có âm riêng thì không', async ({
+test('âm bấm chung của theme: Nút có trigger thì phát; Nút không phản ứng hoặc tắt kiểu bấm thì không', async ({
   page,
 }) => {
   await createCourse(page);
   await addObjects(page, [
     btn('o_a', 100, 100),
-    btn('o_own', 100, 300, { audio: { tts: 'hello' } }),
+    btn('o_own', 100, 300, { audios: [{ tts: 'hello' }] }),
     btn('o_none', 100, 500, { fx: { press: 'none' } }),
   ]);
   await build(page, {

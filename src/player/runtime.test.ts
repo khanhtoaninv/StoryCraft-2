@@ -7,6 +7,7 @@ import {
   basePaused,
   compare,
   mediaBadges,
+  objAudio,
   Runtime,
   substVars,
   visibleLayers,
@@ -88,8 +89,11 @@ describe('hàm thuần của trình dạy', () => {
     const slide = newSlide('x');
     slide.layers.push(layer('la', { kind: 'audio' }), layer('lv', { kind: 'video' }));
     slide.layers[0].objects.push(
-      obj('a', 'text', { audio: 'asset:x' }),
-      obj('b', 'image', { img: { items: [{ kind: 'color', audio: 'asset:x' }] } }),
+      obj('a', 'text', { audios: ['asset:x'] }),
+      obj('b', 'image', {
+        img: { items: [{ kind: 'color' }, { kind: 'color' }] },
+        audios: [null, 'asset:x'],
+      }),
       obj('c', 'button'),
       obj('d', 'button'),
       obj('e', 'button'),
@@ -429,26 +433,73 @@ describe('layer lồng nhiều cấp', () => {
   });
 });
 
-describe('âm khi bấm', () => {
-  it('đối tượng có âm, Audio và giọng máy đều phát khi bấm, không cần trigger', () => {
+describe('âm của đối tượng', () => {
+  it('bấm đối tượng không phát âm riêng; bấm biểu tượng âm mới phát; Audio vẫn phát khi bấm', () => {
     const { rt, log } = setup((s) => {
       s.layers[0].objects.push(
-        obj('t', 'text', { audio: 'asset:x' }),
+        obj('t', 'text', { audios: ['asset:x'] }),
         obj('a', 'audio', { config: { src: 'asset:y' } }),
-        obj('v', 'text', { audio: { tts: 'hello' } }),
+        obj('v', 'text', { audios: [{ tts: 'hello' }] }),
         obj('plain', 'text'),
       );
     });
     expect(rt.handles('click', 'plain')).toBe(false);
-    for (const id of ['t', 'a', 'v']) {
-      expect(rt.handles('click', id)).toBe(true);
-      rt.interact('click', id);
-    }
+    // Đối tượng có âm nhưng không có trigger: bấm vào thân không làm gì.
+    expect(rt.handles('click', 't')).toBe(false);
+    rt.interact('click', 't');
+    expect(log.filter((x) => x.startsWith('play:'))).toEqual([]);
+    expect(rt.handles('click', 'a')).toBe(true);
+    rt.interact('click', 'a');
+    rt.badge('t');
+    rt.badge('v');
+    rt.badge('plain'); // không có âm: không phát
     expect(log.filter((x) => x.startsWith('play:'))).toEqual([
-      'play:asset:x:t',
       'play:asset:y:a',
+      'play:asset:x:t',
       'play:tts:hello:v',
     ]);
+  });
+  it('một âm thì dùng chung; từ âm thứ hai, âm n đi với hình / nội dung n, ô trống dùng âm 1', () => {
+    const img = (audios: Obj['audios']) =>
+      obj('i', 'image', {
+        img: { items: [{ kind: 'color' }, { kind: 'color' }, { kind: 'color' }] },
+        audios,
+      });
+    expect([0, 1, 2].map((i) => objAudio(img(['asset:a']), i))).toEqual([
+      'asset:a',
+      'asset:a',
+      'asset:a',
+    ]);
+    expect([0, 1, 2].map((i) => objAudio(img(['asset:a', 'asset:b']), i))).toEqual([
+      'asset:a',
+      'asset:b',
+      'asset:a',
+    ]);
+    expect([0, 1, 2].map((i) => objAudio(img(['asset:a', null, 'asset:c']), i))).toEqual([
+      'asset:a',
+      'asset:a',
+      'asset:c',
+    ]);
+    expect(objAudio(img(undefined), 0)).toBeNull();
+    const txt = obj('t', 'text', { text: ['một', 'hai'], audios: ['asset:a', { tts: 'two' }] });
+    expect(objAudio(txt, 1)).toEqual({ tts: 'two' });
+    // Audio / Video tự phát: không có âm kiểu này.
+    expect(objAudio(obj('a', 'audio', { audios: ['asset:a'] }), 0)).toBeNull();
+  });
+  it('biểu tượng âm phát âm của hình đang hiện; đối tượng Disabled thì không phát', () => {
+    const { rt, log } = setup((s) => {
+      s.layers[0].objects.push(
+        obj('i', 'image', {
+          img: { items: [{ kind: 'color' }, { kind: 'color' }] },
+          audios: ['asset:a', 'asset:b'],
+        }),
+      );
+      s.triggers.push(trig({ event: 'click', source: 'i', action: 'nextImage', target: 'i' }));
+    });
+    rt.badge('i');
+    rt.interact('click', 'i'); // việc của hình: sang hình kế, không phát âm
+    rt.badge('i');
+    expect(log.filter((x) => x.startsWith('play:'))).toEqual(['play:asset:a:i', 'play:asset:b:i']);
   });
 });
 

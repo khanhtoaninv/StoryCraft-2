@@ -32,6 +32,7 @@ import {
   applyGeometry,
   clickSelect,
   deleteSelection,
+  duplicateSelection,
   enterObject,
   fitTextBox,
   insertBlockTemplate,
@@ -468,12 +469,15 @@ export function Stage() {
   };
 
   const startMove = (e: ReactPointerEvent) => {
+    // Giữ Alt lúc bắt đầu kéo: nhân đôi (bản gốc đứng yên, thả ra thì bản sao nằm ở chỗ thả).
+    const copy = e.altKey;
     const st = store.getState();
     const lay = store.layer;
     const ids = st.sel.filter((id) => !findObj(lay, id)?.locked);
     if (!ids.length) return;
     const objs = ids.map((id) => findObj(lay, id)!);
-    const ghost = objs.some((o) => !isFree(o));
+    const flowKids = objs.some((o) => !isFree(o));
+    const ghost = flowKids || copy;
     const start = toLogical(e.clientX, e.clientY);
     const sx = e.clientX;
     const sy = e.clientY;
@@ -495,9 +499,9 @@ export function Stage() {
         let dy = p.y - start.y;
         const guides: Guide[] = [];
         const gaps: GapMark[] = [];
-        const drop = findDrop(lay, p.x, p.y, dragged, course.theme, u);
+        const drop = copy ? null : findDrop(lay, p.x, p.y, dragged, course.theme, u);
         const stays = !ghost && drop?.blockId === sameParent;
-        if (!ghost && (!drop || stays)) {
+        if (!flowKids && (copy || !drop || stays)) {
           const tol = SNAP_PX / scale;
           const hx = nearest(
             [box0.x + dx, box0.x + box0.w / 2 + dx, box0.x + box0.w + dx],
@@ -534,13 +538,14 @@ export function Stage() {
         }
         last = { kind: 'move', ids, ghost, dx, dy, guides, gaps, drop: stays ? null : drop };
         setDrag(last);
-        const hot = overTrash(ev);
+        const hot = !copy && overTrash(ev);
         if (store.getState().trashHot !== hot) store.ui({ trashHot: hot });
       },
       (ev) => {
         setDrag(null);
         if (store.getState().trashHot) store.ui({ trashHot: false });
         if (!moved || !last) return;
+        if (copy) return duplicateSelection({ dx: last.dx, dy: last.dy });
         // Thả trên thanh Trash: đưa các đối tượng đang kéo vào Trash (không hỏi, như Ctrl X).
         if (overTrash(ev)) return void deleteSelection(true);
         const { dx, dy, drop } = last;

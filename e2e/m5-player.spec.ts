@@ -238,11 +238,12 @@ test('báo trước media: đối tượng có âm / mở layer video luôn có 
 }) => {
   await createCourse(page);
   await addObjects(page, [
-    box('o_snd', 'text', 100, 100, { audio: 'asset:a_wav' }),
+    box('o_snd', 'text', 100, 100, { audios: ['asset:a_wav'] }),
     box('o_vid', 'button', 100, 300),
     box('o_plain', 'text', 100, 500),
     box('o_pic', 'image', 600, 100, {
-      img: { items: [{ kind: 'color', audio: 'asset:a_wav' }] },
+      img: { items: [{ kind: 'color' }] },
+      audios: ['asset:a_wav'],
     }),
   ]);
   await build(page, {
@@ -259,8 +260,11 @@ test('báo trước media: đối tượng có âm / mở layer video luôn có 
     await expect(at('o_vid')).toHaveAttribute('data-badge', 'video');
     await expect(at('o_plain')).toHaveCount(0);
   }
-  // Bấm đối tượng có âm: phát âm, không cần trigger.
-  await pobj(page, 'o_snd').click();
+  // Bấm vào thân đối tượng có âm: không phát (đối tượng làm việc của nó).
+  await pobj(page, 'o_snd').click({ position: { x: 10, y: 10 } });
+  expect((await soundLog(page)).some((x) => x.kind === 'play')).toBe(false);
+  // Bấm biểu tượng loa ở góc: phát âm, không cần trigger.
+  await pobj(page, 'o_snd').getByRole('button', { name: 'Nghe' }).click();
   expect((await soundLog(page)).some((x) => x.kind === 'play' && x.source === 'o_snd')).toBe(true);
 });
 
