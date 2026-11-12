@@ -55,7 +55,6 @@ export function themeDefaults(
     'image',
   );
   const frameTok = grp<{ radius?: number; border?: number; shadow?: string }>(t, 'frame');
-  const card = grp<{ radius?: number; border?: number; shadow?: string }>(t, 'card');
   const short = Math.min(obj.w, obj.h);
   const base: Required<ObjStyle> = {
     fill: 'none',
@@ -124,15 +123,8 @@ export function themeDefaults(
     case 'hotspot':
       return base;
     default:
-      // Card và quiz: chỗ giữ chỗ cho tới mốc 6.
-      return {
-        ...base,
-        fill: 'token:color.card',
-        align: 'center',
-        radius: (card.radius ?? 0) * u,
-        borderW: (card.border ?? 0) * u,
-        shadow: card.shadow ?? 'none',
-      };
+      // Content Card / Quiz Card tự vẽ khung theo `look`; Quiz đối tượng không có khung.
+      return base;
   }
 }
 

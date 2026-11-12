@@ -1,0 +1,670 @@
+// Mô hình Content Card (SPEC §4, CARD-QUIZ-CHI-TIET §1–2): dạng, phần, mẫu, giá trị nhìn theo theme.
+// Không đụng DOM.
+import type { Course, Theme } from '../../core/types';
+import { colorOf, fontFamily, unit } from '../theme';
+
+export type PartKind =
+  'text' | 'img' | 'badge' | 'chip' | 'list' | 'button' | 'audio' | 'progress' | 'person' | 'video';
+export interface PartDef {
+  key: string;
+  label: string;
+  kind: PartKind;
+  /** Độ ưu tiên khi tràn: số nhỏ = quan trọng; 0 = không bao giờ ẩn; null = nằm trên ảnh, không tính. */
+  pri: number | null;
+  /** Bật sẵn khi tạo card. */
+  on?: boolean;
+}
+
+export type CardForm = 'media' | 'info' | 'compare' | 'flash' | 'diagram';
+export type CardLayout = 'column' | 'row' | 'cover';
+export const CARD_FORMS: { id: CardForm; label: string }[] = [
+  { id: 'media', label: 'Card ảnh' },
+  { id: 'info', label: 'Card thông tin' },
+  { id: 'compare', label: 'So sánh' },
+  { id: 'flash', label: 'Flashcard' },
+  { id: 'diagram', label: 'Sơ đồ' },
+];
+export const FORM_LAYOUTS: Record<CardForm, CardLayout[]> = {
+  media: ['column', 'row', 'cover'],
+  info: ['column', 'row'],
+  compare: ['column'],
+  flash: ['column'],
+  diagram: ['column'],
+};
+export const LAYOUT_LABEL: Record<CardLayout, string> = {
+  column: 'Dọc',
+  row: 'Ngang',
+  cover: 'Phủ ảnh',
+};
+export const IMG_RATIOS = ['16:9', '4:3', '1:1', '3:4'];
+
+const HEAD: PartDef = { key: 'title', label: 'Tiêu đề', kind: 'text', pri: 0 };
+export const FORM_PARTS: Record<CardForm, PartDef[]> = {
+  media: [
+    { key: 'img', label: 'Ảnh', kind: 'img', pri: 4, on: true },
+    { key: 'corner', label: 'Nhãn góc', kind: 'chip', pri: null },
+    { key: 'play', label: 'Nút phát video', kind: 'button', pri: null },
+    { key: 'dur', label: 'Thời lượng', kind: 'chip', pri: null },
+    { key: 'chip', label: 'Nhãn', kind: 'chip', pri: 6, on: true },
+    { key: 'title', label: 'Tiêu đề', kind: 'text', pri: 0, on: true },
+    { key: 'aud', label: 'Nút nghe', kind: 'audio', pri: 5 },
+    { key: 'meta', label: 'Dòng phụ', kind: 'text', pri: 8 },
+    { key: 'sub', label: 'Mô tả', kind: 'text', pri: 8, on: true },
+    { key: 'ex', label: 'Ví dụ', kind: 'text', pri: 7 },
+    { key: 'tags', label: 'Thẻ', kind: 'list', pri: 7 },
+    { key: 'prog', label: 'Tiến độ', kind: 'progress', pri: 5 },
+    { key: 'who', label: 'Người', kind: 'person', pri: 7 },
+  ],
+  info: [
+    { key: 'badge', label: 'Biểu tượng', kind: 'badge', pri: 6, on: true },
+    { key: 'date', label: 'Ngày', kind: 'chip', pri: 7 },
+    { key: 'chip', label: 'Nhãn', kind: 'chip', pri: 6 },
+    { key: 'num', label: 'Con số', kind: 'text', pri: 6 },
+    { key: 'title', label: 'Tiêu đề', kind: 'text', pri: 1, on: true },
+    { key: 'sub', label: 'Mô tả', kind: 'text', pri: 8, on: true },
+    { key: 'list', label: 'Danh sách', kind: 'list', pri: 3 },
+    { key: 'btn', label: 'Nút', kind: 'button', pri: 2 },
+  ],
+  compare: [HEAD],
+  flash: [],
+  diagram: [HEAD],
+};
+
+export interface FlashFace {
+  text?: string;
+  img?: string | null;
+  audio?: string | null;
+}
+export interface FlashData {
+  front: FlashFace;
+  back: FlashFace;
+  flip?: 'horizontal' | 'vertical' | 'fade';
+  /** Mặt đang soạn. */
+  side?: 'front' | 'back';
+}
+export interface CompareCol {
+  title: string;
+  img?: string | null;
+  items: string[];
+}
+export interface CompareData {
+  cols: CompareCol[];
+  mark?: 'dot' | 'tick' | 'none';
+  headerStyle?: 'filled' | 'plain';
+  /** Có ảnh đầu cột. */
+  showImg?: boolean;
+}
+export type DiagramKind = 'spider' | 'venn' | 'tree' | 'flow';
+export interface DiagramData {
+  kind: DiagramKind;
+  nodes: unknown;
+  /** Hướng của flow. */
+  dir?: 'row' | 'column';
+}
+export interface CardData {
+  form: CardForm;
+  preset: string;
+  layout?: CardLayout;
+  scale?: number;
+  ratio?: string;
+  parts?: Record<string, boolean>;
+  text?: Record<string, string | string[]>;
+  media?: Record<string, string | null>;
+  look?: Record<string, unknown>;
+  flash?: FlashData | null;
+  compare?: CompareData | null;
+  diagram?: DiagramData | null;
+}
+
+export const MIN_SCALE = 0.5;
+export const MAX_SCALE = 4;
+export const DEFAULT_SCALE = 1.5;
+/** Cỡ chữ gốc của card ở hệ số 1 (đơn vị thiết kế, khung có cạnh ngắn 1080). */
+export const BASE_PX = 16;
+/** Điểm gãy bố cục: rộng / cao vượt mức này thì card dọc chuyển ngang (và ngược lại). */
+export const BREAKPOINT = 1.25;
+export const clampScale = (v: number) =>
+  Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(v * 100) / 100));
+
+// ---------- Mẫu ----------
+
+export interface CardPreset {
+  id: string;
+  form: CardForm;
+  name: string;
+  layout: CardLayout;
+  /** Các phần bật. */
+  parts: string[];
+  /** Chữ mẫu (chỉ điền vào phần chưa có nội dung). */
+  text: Record<string, string | string[]>;
+  ratio?: string;
+  /** Cỡ lúc chèn (đơn vị thiết kế). */
+  size: [number, number];
+  flash?: FlashData;
+  compare?: CompareData;
+  diagram?: DiagramData;
+}
+
+const MEDIA_TEXT = {
+  chip: 'Animal',
+  title: 'Tiêu đề',
+  sub: 'Mô tả ngắn',
+  corner: 'New',
+  dur: '2:30',
+  meta: 'Unit 1 · Lesson 2',
+  ex: 'This is an example.',
+  tags: ['pet', 'animal'],
+  prog: '60',
+  who: 'Teacher',
+};
+const INFO_TEXT = {
+  badge: 'star',
+  date: '12/11',
+  chip: 'Note',
+  num: '12',
+  title: 'Tiêu đề',
+  sub: 'Mô tả ngắn',
+  list: ['Ý thứ nhất', 'Ý thứ hai', 'Ý thứ ba'],
+  btn: 'Start',
+};
+const COMPARE: CompareData = {
+  cols: [
+    { title: 'Dog', img: null, items: ['barks', 'has a tail'] },
+    { title: 'Cat', img: null, items: ['meows', 'has a tail'] },
+  ],
+  mark: 'dot',
+  headerStyle: 'filled',
+  showImg: false,
+};
+const FLASH: FlashData = {
+  front: { text: 'cat', img: null, audio: null },
+  back: { text: 'con mèo', img: null, audio: null },
+  flip: 'horizontal',
+  side: 'front',
+};
+
+export const CARD_PRESETS: CardPreset[] = [
+  {
+    id: 'media-vertical',
+    form: 'media',
+    name: 'Ảnh trên',
+    layout: 'column',
+    parts: ['img', 'chip', 'title', 'sub'],
+    text: MEDIA_TEXT,
+    ratio: '16:9',
+    size: [560, 600],
+  },
+  {
+    id: 'media-horizontal',
+    form: 'media',
+    name: 'Ảnh trái',
+    layout: 'row',
+    parts: ['img', 'chip', 'title', 'sub'],
+    text: MEDIA_TEXT,
+    ratio: '4:3',
+    size: [860, 380],
+  },
+  {
+    id: 'media-cover',
+    form: 'media',
+    name: 'Ảnh phủ chữ',
+    layout: 'cover',
+    parts: ['img', 'title', 'sub'],
+    text: MEDIA_TEXT,
+    ratio: '4:3',
+    size: [600, 460],
+  },
+  {
+    id: 'media-video',
+    form: 'media',
+    name: 'Video',
+    layout: 'column',
+    parts: ['img', 'play', 'dur', 'title', 'sub'],
+    text: MEDIA_TEXT,
+    ratio: '16:9',
+    size: [560, 560],
+  },
+  {
+    id: 'media-vocab',
+    form: 'media',
+    name: 'Từ vựng',
+    layout: 'column',
+    parts: ['img', 'title', 'aud', 'ex'],
+    text: { ...MEDIA_TEXT, title: 'cat', ex: 'The cat is on the mat.' },
+    ratio: '4:3',
+    size: [520, 640],
+  },
+  {
+    id: 'info-icon',
+    form: 'info',
+    name: 'Biểu tượng + chữ',
+    layout: 'column',
+    parts: ['badge', 'title', 'sub'],
+    text: INFO_TEXT,
+    size: [520, 400],
+  },
+  {
+    id: 'info-number',
+    form: 'info',
+    name: 'Con số nổi bật',
+    layout: 'column',
+    parts: ['num', 'title', 'sub'],
+    text: INFO_TEXT,
+    size: [460, 400],
+  },
+  {
+    id: 'info-list',
+    form: 'info',
+    name: 'Danh sách đánh dấu',
+    layout: 'column',
+    parts: ['title', 'list'],
+    text: INFO_TEXT,
+    size: [560, 440],
+  },
+  {
+    id: 'info-notice',
+    form: 'info',
+    name: 'Thông báo có nút',
+    layout: 'row',
+    parts: ['badge', 'title', 'sub', 'btn'],
+    text: INFO_TEXT,
+    size: [820, 300],
+  },
+  {
+    id: 'compare-basic',
+    form: 'compare',
+    name: 'Hai cột',
+    layout: 'column',
+    parts: [],
+    text: { title: 'So sánh' },
+    size: [900, 480],
+    compare: COMPARE,
+  },
+  {
+    id: 'compare-plain',
+    form: 'compare',
+    name: 'Đầu cột trơn, dấu tích',
+    layout: 'column',
+    parts: [],
+    text: { title: 'So sánh' },
+    size: [900, 480],
+    compare: { ...COMPARE, mark: 'tick', headerStyle: 'plain' },
+  },
+  {
+    id: 'compare-img',
+    form: 'compare',
+    name: 'Có ảnh đầu cột',
+    layout: 'column',
+    parts: [],
+    text: { title: 'So sánh' },
+    size: [900, 620],
+    compare: { ...COMPARE, showImg: true },
+  },
+  {
+    id: 'flash-basic',
+    form: 'flash',
+    name: 'Chữ hai mặt',
+    layout: 'column',
+    parts: [],
+    text: {},
+    size: [520, 400],
+    flash: FLASH,
+  },
+  {
+    id: 'flash-vertical',
+    form: 'flash',
+    name: 'Lật dọc',
+    layout: 'column',
+    parts: [],
+    text: {},
+    size: [520, 400],
+    flash: { ...FLASH, flip: 'vertical' },
+  },
+  {
+    id: 'flash-fade',
+    form: 'flash',
+    name: 'Mờ dần',
+    layout: 'column',
+    parts: [],
+    text: {},
+    size: [520, 400],
+    flash: { ...FLASH, flip: 'fade' },
+  },
+  {
+    id: 'diagram-spider',
+    form: 'diagram',
+    name: 'Spider',
+    layout: 'column',
+    parts: [],
+    text: { title: 'Sơ đồ' },
+    size: [860, 600],
+    diagram: {
+      kind: 'spider',
+      nodes: { center: 'Animals', items: ['dog', 'cat', 'bird', 'fish'] },
+    },
+  },
+  {
+    id: 'diagram-venn',
+    form: 'diagram',
+    name: 'Venn',
+    layout: 'column',
+    parts: [],
+    text: { title: 'Sơ đồ' },
+    size: [860, 560],
+    diagram: {
+      kind: 'venn',
+      nodes: [
+        { pos: 'L', text: 'barks' },
+        { pos: 'B', text: 'has a tail' },
+        { pos: 'R', text: 'meows' },
+      ],
+    },
+  },
+  {
+    id: 'diagram-tree',
+    form: 'diagram',
+    name: 'Tree',
+    layout: 'column',
+    parts: [],
+    text: { title: 'Sơ đồ' },
+    size: [860, 520],
+    diagram: { kind: 'tree', nodes: { top: 'Food', bottom: ['fruit', 'meat', 'veg'] } },
+  },
+  {
+    id: 'diagram-flow',
+    form: 'diagram',
+    name: 'Flow',
+    layout: 'column',
+    parts: [],
+    text: { title: 'Sơ đồ' },
+    size: [1000, 360],
+    diagram: {
+      kind: 'flow',
+      dir: 'row',
+      nodes: [
+        { stage: '1', text: 'Wake up' },
+        { stage: '2', text: 'Brush teeth' },
+        { stage: '3', text: 'Go to school' },
+      ],
+    },
+  },
+];
+export const cardPreset = (id: string) => CARD_PRESETS.find((p) => p.id === id) ?? null;
+export const presetsOf = (form: CardForm) => CARD_PRESETS.filter((p) => p.form === form);
+
+/** Các phần đang bật của card (phần chưa khai báo lấy mặc định của dạng). */
+export function partOn(card: Pick<CardData, 'form' | 'parts'>, key: string): boolean {
+  const v = card.parts?.[key];
+  if (v !== undefined) return v;
+  return !!FORM_PARTS[card.form]?.find((p) => p.key === key)?.on;
+}
+
+// ---------- Sơ đồ: đổi qua lại giữa các kiểu mà không mất chữ ----------
+
+export const DIAGRAM_LIMITS: Record<DiagramKind, [number, number]> = {
+  spider: [3, 8],
+  venn: [2, 3],
+  tree: [1, 8],
+  flow: [2, 6],
+};
+type VennNode = { pos: string; text: string };
+type FlowNode = { stage: string; text: string };
+
+/** Mọi ô chữ của sơ đồ thành một danh sách (ô đầu = tâm / đỉnh nếu có). */
+export function diagramTexts(d: DiagramData): string[] {
+  const n = d.nodes;
+  if (d.kind === 'spider') {
+    const s = (n ?? {}) as { center?: string; items?: string[] };
+    return [s.center ?? '', ...(s.items ?? [])];
+  }
+  if (d.kind === 'tree') {
+    const t = (n ?? {}) as { top?: string; bottom?: string[] };
+    return [t.top ?? '', ...(t.bottom ?? [])];
+  }
+  if (d.kind === 'venn') {
+    const v = (Array.isArray(n) ? n : []) as VennNode[];
+    const b = v.find((x) => x.pos === 'B')?.text ?? '';
+    return [b, ...v.filter((x) => x.pos !== 'B').map((x) => x.text)];
+  }
+  return ((Array.isArray(n) ? n : []) as FlowNode[]).map((x) => x.text);
+}
+const pad = (list: string[], n: number, fill: (i: number) => string) =>
+  Array.from({ length: n }, (_, i) => list[i] ?? fill(i));
+
+/** Dựng `nodes` của một kiểu sơ đồ từ danh sách chữ. */
+export function diagramFrom(kind: DiagramKind, texts: string[], count?: number): DiagramData {
+  const [lo, hi] = DIAGRAM_LIMITS[kind];
+  const clamp = (n: number) => Math.min(hi, Math.max(lo, n));
+  if (kind === 'flow') {
+    const n = clamp(count ?? texts.filter(Boolean).length);
+    const src = texts.filter(Boolean);
+    return {
+      kind,
+      dir: 'row',
+      nodes: pad(src, n, (i) => `Bước ${i + 1}`).map((text, i) => ({ stage: String(i + 1), text })),
+    };
+  }
+  const [head, ...rest] = texts;
+  const n = clamp(count ?? rest.length);
+  const items = pad(rest, n, (i) => `Ý ${i + 1}`);
+  if (kind === 'spider') return { kind, nodes: { center: head || 'Chủ đề', items } };
+  if (kind === 'tree') return { kind, nodes: { top: head || 'Chủ đề', bottom: items } };
+  const pos = n === 2 ? ['L', 'R'] : ['L', 'R', 'D'];
+  return {
+    kind,
+    nodes: [
+      { pos: 'B', text: head || 'Chung' },
+      ...items.map((text, i) => ({ pos: pos[i], text })),
+    ],
+  };
+}
+/** Số nhánh / vòng / bước hiện có. */
+export function diagramCount(d: DiagramData): number {
+  const n = diagramTexts(d).length;
+  return d.kind === 'flow' ? n : n - 1;
+}
+
+// ---------- Tạo và đổi mẫu ----------
+
+function fillText(
+  cur: Record<string, string | string[]>,
+  sample: Record<string, string | string[]>,
+) {
+  const out = { ...cur };
+  for (const [k, v] of Object.entries(sample)) if (out[k] === undefined) out[k] = v;
+  return out;
+}
+
+/** Card mới theo một mẫu. */
+export function makeCard(presetId: string): CardData {
+  const p = cardPreset(presetId) ?? CARD_PRESETS[0];
+  return applyPreset(
+    { form: p.form, preset: p.id, scale: DEFAULT_SCALE, parts: {}, text: {}, media: {}, look: {} },
+    p.id,
+  );
+}
+
+/**
+ * Đổi mẫu. Trong cùng dạng: giữ nguyên nội dung đã nhập (phần mẫu mới không dùng chỉ bị ẩn).
+ * Khác dạng: giữ chữ / ảnh trùng khóa, dữ liệu riêng của dạng cũ vẫn nằm đó để quay lại được.
+ */
+export function applyPreset(card: CardData, presetId: string): CardData {
+  const p = cardPreset(presetId);
+  if (!p) return card;
+  const defs = FORM_PARTS[p.form];
+  const parts: Record<string, boolean> = { ...(card.parts ?? {}) };
+  for (const d of defs) parts[d.key] = p.parts.includes(d.key);
+  const next: CardData = {
+    ...card,
+    form: p.form,
+    preset: p.id,
+    layout: p.layout,
+    parts,
+    text: fillText(card.text ?? {}, p.text),
+    media: card.media ?? {},
+    look: card.look ?? {},
+  };
+  if (p.ratio) next.ratio = card.form === p.form ? (card.ratio ?? p.ratio) : p.ratio;
+  if (p.form === 'flash') {
+    const cur = card.flash;
+    next.flash = cur ? { ...cur, flip: p.flash!.flip } : (structuredClone(p.flash) as FlashData);
+  }
+  if (p.form === 'compare') {
+    const cur = card.compare;
+    const c = p.compare!;
+    next.compare = cur
+      ? { ...cur, mark: c.mark, headerStyle: c.headerStyle, showImg: c.showImg }
+      : (structuredClone(c) as CompareData);
+  }
+  if (p.form === 'diagram') {
+    const cur = card.diagram;
+    const d = p.diagram!;
+    next.diagram = !cur
+      ? (structuredClone(d) as DiagramData)
+      : cur.kind === d.kind
+        ? cur
+        : diagramFrom(d.kind, diagramTexts(cur));
+  }
+  return next;
+}
+
+// ---------- Hình thức theo theme + chỉnh riêng (`look`) ----------
+
+export interface CardLook {
+  fill: string;
+  ink: string;
+  muted: string;
+  accent: string;
+  onAccent: string;
+  line: string;
+  radius: number;
+  border: number;
+  shadow: string;
+  pad: number;
+  gap: number;
+  upper: boolean;
+}
+export const LOOK_KEYS = ['fill', 'ink', 'accent', 'radius', 'border', 'shadow', 'pad', 'gap'];
+
+type Tok = Record<string, unknown>;
+const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+
+/** Giá trị gốc theo theme (đơn vị thiết kế, chưa nhân hệ số) để Panel hiện và "về theme". */
+export function themeLook(theme: Theme, group: 'card' | 'quiz'): Record<string, unknown> {
+  const card = (theme.tokens.card ?? {}) as Tok;
+  const quiz = (theme.tokens.quiz ?? {}) as Tok;
+  return {
+    fill: 'token:color.card',
+    ink: 'token:color.ink',
+    accent: `token:color.${group === 'quiz' ? String(quiz.accent ?? 'primary') : 'primary'}`,
+    radius: num(group === 'quiz' ? quiz.radius : card.radius, num(card.radius, 20)),
+    border: num(card.border, 2),
+    shadow: String(card.shadow ?? 'none'),
+    pad: num(card.pad, 20),
+    gap: num(card.gap, 12),
+  };
+}
+
+/** Giá trị nhìn cuối: theme → chỉnh riêng. Cỡ đã nhân theo `k` (hệ số card × đơn vị khung). */
+export function resolveLook(
+  theme: Theme,
+  look: Record<string, unknown> | undefined,
+  group: 'card' | 'quiz',
+  k: number,
+): CardLook {
+  const t = theme.tokens;
+  const v = { ...themeLook(theme, group), ...(look ?? {}) };
+  const card = (t.card ?? {}) as Tok;
+  const accent = colorOf(theme, String(v.accent), 'primary');
+  const role = Object.entries(t.color).find(([, c]) => c === accent)?.[0];
+  const on = role ? `on${role[0].toUpperCase()}${role.slice(1)}` : '';
+  const k15 = k / DEFAULT_SCALE;
+  return {
+    fill: colorOf(theme, String(v.fill), 'card'),
+    ink: colorOf(theme, String(v.ink), 'ink'),
+    muted: t.color.muted,
+    accent,
+    onAccent: t.color[on] ?? t.color.onPrimary,
+    line: t.color[t.border?.color ?? 'line'] ?? t.color.line,
+    radius: num(v.radius, 0) * k15,
+    border: num(v.border, 0) * k15,
+    shadow: (t.shadow ?? {})[String(v.shadow)] ?? 'none',
+    pad: num(v.pad, 0) * k15,
+    gap: num(v.gap, 0) * k15,
+    upper: !!card.upper,
+  };
+}
+
+/** Biến CSS của card: phần vẽ chỉ dùng các biến này, không có mã màu cứng. */
+export function lookVars(
+  theme: Theme,
+  frame: Course['frame'],
+  scale: number,
+  look: Record<string, unknown> | undefined,
+  group: 'card' | 'quiz',
+): { vars: Record<string, string | number>; fontPx: number; small: boolean; l: CardLook } {
+  const u = unit(frame);
+  const l = resolveLook(theme, look, group, scale * u);
+  const c = theme.tokens.color;
+  const fontPx = BASE_PX * scale * u;
+  const quiz = (theme.tokens.quiz ?? {}) as Tok;
+  return {
+    l,
+    fontPx,
+    // Chữ nhỏ nhất của card = 1 em; dưới 24 px (khung 1080) thì cảnh báo khi soạn.
+    small: fontPx < 24 * u - 0.01,
+    vars: {
+      '--lc-fill': l.fill,
+      '--lc-ink': l.ink,
+      '--lc-muted': l.muted,
+      '--lc-accent': l.accent,
+      '--lc-on-accent': l.onAccent,
+      '--lc-line': l.line,
+      '--lc-paper': c.paper,
+      '--lc-second': c.secondary,
+      '--lc-on-second': c.onSecondary,
+      '--lc-third': c.accent,
+      '--lc-on-third': c.onAccent,
+      '--lc-reward': c.reward,
+      '--lc-on-reward': c.onReward,
+      '--lc-ok': c[String(quiz.ok ?? 'success')] ?? c.success,
+      '--lc-on-ok': c.onSuccess,
+      '--lc-no': c[String(quiz.no ?? 'danger')] ?? c.danger,
+      '--lc-on-no': c.onDanger,
+      '--lc-overlay': c.overlay,
+      '--lc-radius': `${l.radius}px`,
+      '--lc-border': `${l.border}px`,
+      '--lc-shadow': l.shadow,
+      '--lc-pad': `${l.pad}px`,
+      '--lc-gap': `${l.gap}px`,
+      '--lc-font-h': fontFamily(theme.tokens.font.heading),
+      '--lc-font-b': fontFamily(theme.tokens.font.body),
+      '--lc-font-q': fontFamily(theme.tokens.font.quiz ?? theme.tokens.font.heading),
+      '--lc-weight-h': theme.tokens.weight?.heading ?? 800,
+      '--lc-weight-b': theme.tokens.weight?.body ?? 500,
+      '--lc-weight-q': theme.tokens.weight?.quiz ?? 800,
+      '--lc-upper': l.upper ? 'uppercase' : 'none',
+    },
+  };
+}
+
+// ---------- Đường dẫn vào dữ liệu card (sửa tại chỗ, Panel) ----------
+
+export function getPath(root: unknown, path: string): unknown {
+  let cur = root;
+  for (const k of path.split('.')) {
+    if (cur === null || typeof cur !== 'object') return undefined;
+    cur = (cur as Record<string, unknown>)[k];
+  }
+  return cur;
+}
+/** Đặt giá trị theo đường dẫn "a.b.0.c"; tự tạo nhánh thiếu. Sửa trực tiếp `root` (bản nháp). */
+export function setPath(root: Record<string, unknown>, path: string, value: unknown): void {
+  const keys = path.split('.');
+  let cur: Record<string, unknown> = root;
+  keys.slice(0, -1).forEach((k, i) => {
+    if (cur[k] === null || typeof cur[k] !== 'object') cur[k] = /^\d+$/.test(keys[i + 1]) ? [] : {};
+    cur = cur[k] as Record<string, unknown>;
+  });
+  cur[keys[keys.length - 1]] = value;
+}

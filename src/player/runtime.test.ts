@@ -469,3 +469,114 @@ describe('pauseBase', () => {
     expect(basePaused(rt.layers())).toBe(false);
   });
 });
+
+describe('quiz khi dạy (SPEC §5, mốc 6)', () => {
+  const quizCard = (id: string, extra: Record<string, unknown> = {}): Obj =>
+    obj(id, 'quizCard', {
+      quiz: {
+        form: 'choice',
+        preset: 'choice-abcd',
+        questions: [
+          {
+            id: 'q1',
+            kind: 'one',
+            prompt: 'Cat?',
+            options: [
+              { id: 'a', text: 'cat' },
+              { id: 'b', text: 'dog' },
+            ],
+            answer: ['a'],
+            points: 1,
+          },
+        ],
+        tries: 2,
+        passPct: 80,
+        shuffle: false,
+        feedback: { mode: 'bar', sound: true, confetti: true },
+        ...extra,
+      },
+    } as Partial<Obj>);
+
+  it('trả lời đúng: phát correct rồi complete cho trigger; có âm và pháo giấy', () => {
+    const sounds: string[] = [];
+    const { rt } = setup((slide) => {
+      slide.vars = [{ name: 'score', type: 'number', value: 0 }];
+      slide.layers[0].objects.push(quizCard('qz'));
+      slide.layers.push(layer('ok'));
+      slide.triggers.push(
+        trig({ event: 'correct', source: 'qz', action: 'addVar', target: 'score', value: 1 }),
+        trig({ event: 'complete', source: 'qz', action: 'showLayer', target: 'ok' }),
+      );
+    });
+    // @ts-expect-error -- gắn thêm âm phản hồi vào host của kiểm
+    rt.host.quizSound = (kind: string) => sounds.push(kind);
+    rt.quizAct('qz', { t: 'set', q: 'q1', resp: ['a'] });
+    rt.quizAct('qz', { t: 'submit', q: 'q1' });
+    expect(rt.run.quiz.qz).toMatchObject({ complete: true, score: 1, passed: true });
+    expect(rt.run.vars.score).toBe(1);
+    expect(rt.run.open).toEqual(['ok']);
+    expect(rt.getState().celebrate).toBe(1);
+    expect(sounds).toEqual(['ok']);
+  });
+  it('trả lời sai: phát wrong; hết lượt thì complete nhưng không đạt', () => {
+    const { rt } = setup((slide) => {
+      slide.vars = [{ name: 'miss', type: 'number', value: 0 }];
+      slide.layers[0].objects.push(quizCard('qz'));
+      slide.triggers.push(
+        trig({ event: 'wrong', source: 'qz', action: 'addVar', target: 'miss', value: 1 }),
+      );
+    });
+    rt.quizAct('qz', { t: 'set', q: 'q1', resp: ['b'] });
+    rt.quizAct('qz', { t: 'submit', q: 'q1' });
+    expect(rt.run.vars.miss).toBe(1);
+    expect(rt.run.quiz.qz.complete).toBe(false);
+    rt.quizAct('qz', { t: 'submit', q: 'q1' });
+    expect(rt.run.vars.miss).toBe(2);
+    expect(rt.run.quiz.qz).toMatchObject({ complete: true, passed: false, score: 0 });
+  });
+  it('vào lại slide: reset thì quiz về đầu, keep thì giữ kết quả', () => {
+    for (const mode of ['reset', 'keep'] as const) {
+      const { rt } = setup((slide) => {
+        slide.settings = { onRevisit: mode };
+        slide.layers[0].objects.push(quizCard('qz'));
+      });
+      rt.quizAct('qz', { t: 'set', q: 'q1', resp: ['a'] });
+      rt.quizAct('qz', { t: 'submit', q: 'q1' });
+      rt.goSlide('next');
+      rt.goSlide('prev');
+      expect(rt.run.quiz.qz.complete).toBe(mode === 'keep');
+    }
+  });
+  it('Quiz vùng bấm: bấm Hotspot là trả lời; đúng vùng thì correct', () => {
+    const { rt } = setup((slide) => {
+      slide.vars = [{ name: 'ok', type: 'bool', value: false }];
+      slide.layers[0].objects.push(
+        obj('h1', 'hotspot', { config: { shape: 'rect' } }),
+        obj('h2', 'hotspot', { config: { shape: 'rect' } }),
+        obj('hq', 'hotspotQuiz', {
+          config: { zones: ['h1', 'h2'], correct: ['h2'], tries: 2, points: 1, prompt: 'Bấm' },
+        }),
+      );
+      slide.triggers.push(
+        trig({ event: 'correct', source: 'hq', action: 'setVar', target: 'ok', value: true }),
+      );
+    });
+    expect(rt.handles('click', 'h1')).toBe(true);
+    rt.interact('click', 'h1');
+    expect(rt.run.quiz.hq.qs.q).toMatchObject({ tries: 1, done: false, last: 'no' });
+    rt.interact('click', 'h2');
+    expect(rt.run.quiz.hq).toMatchObject({ complete: true, passed: true });
+    expect(rt.run.vars.ok).toBe(true);
+    expect(rt.handles('click', 'h1')).toBe(false); // quiz xong: vùng thôi nhận bấm
+  });
+  it('Quiz đối tượng Nhập chữ: gõ đúng thì complete', () => {
+    const { rt } = setup((slide) => {
+      slide.layers[0].objects.push(
+        obj('te', 'textEntry', { config: { prompt: '🍎 = ?', answers: ['apple'], tries: 3 } }),
+      );
+    });
+    rt.quizAct('te', { t: 'set', q: 'q', resp: ['Apple '] });
+    rt.quizAct('te', { t: 'submit', q: 'q' });
+    expect(rt.run.quiz.te).toMatchObject({ complete: true, passed: true });
+  });
+});

@@ -1,0 +1,182 @@
+// Mảnh dùng chung của Content Card và Quiz Card: chữ sửa tại chỗ, ảnh, đo tràn.
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ElementType,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import type { Course, Obj, Theme } from '../../core/types';
+import { LectureIcon } from '../icons';
+import type { ViewCtx } from '../ObjectView';
+
+export interface CardEnv {
+  obj: Obj;
+  ctx: ViewCtx;
+  /** Đang dạy / xem trước (tương tác được). Ảnh thu nhỏ và lúc soạn thì false. */
+  live: boolean;
+}
+
+export function srcOf(course: Course, ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  if (ref.startsWith('asset:')) return course.library[ref.slice(6)]?.src ?? null;
+  return ref;
+}
+
+/** Chữ của card: bấm đúp để sửa tại chỗ (`path` = đường dẫn trong dữ liệu card / quiz). */
+export function Txt({
+  env,
+  path,
+  part,
+  value,
+  className,
+  tag,
+  style,
+  children,
+}: {
+  env: CardEnv;
+  path: string;
+  part?: string;
+  value: string;
+  className?: string;
+  tag?: ElementType;
+  style?: CSSProperties;
+  /** Nội dung vẽ thay cho `value` khi không sửa (ví dụ có thay biến). */
+  children?: ReactNode;
+}) {
+  const { obj, ctx } = env;
+  const Tag: ElementType = tag ?? 'div';
+  const editing = !ctx.play && ctx.editingId === obj.id && ctx.editPath === path;
+  return (
+    <Tag
+      key={`${editing ? 'e' : 'v'}:${value}`}
+      className={`lc-txt${className ? ` ${className}` : ''}`}
+      style={style}
+      data-part={part}
+      data-edit={ctx.play ? undefined : path}
+      data-text-of={editing ? obj.id : undefined}
+      contentEditable={editing || undefined}
+      suppressContentEditableWarning
+      onBlur={
+        editing
+          ? (e: React.FocusEvent<HTMLElement>) => ctx.onTextCommit?.(obj.id, e.currentTarget)
+          : undefined
+      }
+    >
+      {editing ? value : (children ?? value)}
+    </Tag>
+  );
+}
+
+/** Ảnh mẫu vẽ theo màu theme (khi phần ảnh chưa có tệp). */
+export function SamplePic({ theme }: { theme: Theme }) {
+  const c = theme.tokens.color;
+  return (
+    <svg viewBox="0 0 40 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="40" height="30" fill={c.paper} />
+      <circle cx="30" cy="8" r="4" fill={c.reward} />
+      <path d="M0 30 12 12l9 11 6-7 13 14z" fill={c.secondary} />
+      <path d="M0 30 8 20l8 10z" fill={c.primary} />
+    </svg>
+  );
+}
+
+export interface Crop {
+  x: number;
+  y: number;
+  zoom: number;
+}
+export function Pic({
+  env,
+  src,
+  part,
+  className,
+  style,
+  crop,
+  children,
+}: {
+  env: CardEnv;
+  src: string | null | undefined;
+  part?: string;
+  className?: string;
+  style?: CSSProperties;
+  crop?: Crop | null;
+  children?: ReactNode;
+}) {
+  const url = srcOf(env.ctx.course, src);
+  const c = crop ?? { x: 50, y: 50, zoom: 1 };
+  return (
+    <div className={`lc-pic${className ? ` ${className}` : ''}`} style={style} data-part={part}>
+      {url ? (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          style={{
+            objectPosition: `${c.x}% ${c.y}%`,
+            transform: c.zoom !== 1 ? `scale(${c.zoom})` : undefined,
+            transformOrigin: `${c.x}% ${c.y}%`,
+          }}
+        />
+      ) : (
+        <SamplePic theme={env.ctx.course.theme} />
+      )}
+      {children}
+    </div>
+  );
+}
+
+export function Ico({ name, className }: { name: string; className?: string }) {
+  return (
+    <span className={`lc-ico${className ? ` ${className}` : ''}`} aria-hidden="true">
+      <LectureIcon name={name} />
+    </span>
+  );
+}
+
+/**
+ * Tràn (CARD-QUIZ §1): vùng `[data-fit]` không đủ chỗ thì ẩn dần các phần trong `candidates`
+ * (đã xếp phần kém quan trọng trước). `over` = phải ẩn phần đang bật hoặc vẫn còn tràn.
+ */
+export function useFit(
+  ref: RefObject<HTMLElement | null>,
+  candidates: string[],
+  dep: string,
+): { hidden: string[]; over: boolean } {
+  const [size, setSize] = useState('');
+  const key = `${dep}|${size}`;
+  const [st, setSt] = useState({ key, n: 0 });
+  const n = st.key === key ? st.n : 0;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const read = () => setSize(`${el.offsetWidth}x${el.offsetHeight}`);
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    void document.fonts?.ready.then(read);
+    return () => ro.disconnect();
+  }, [ref]);
+  useLayoutEffect(() => {
+    const box = ref.current?.querySelector<HTMLElement>('[data-fit]');
+    if (!box || n > candidates.length) return;
+    const over = box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    if (over) setSt({ key, n: n + 1 });
+  }, [ref, n, candidates.length, key]);
+  return { hidden: candidates.slice(0, Math.min(n, candidates.length)), over: n > 0 };
+}
+
+/** Phần bật / tắt được, xếp theo thứ tự ẩn khi tràn: `pri` lớn trước, cùng `pri` thì phần đứng sau trước. */
+export function hideOrder(defs: { key: string; pri: number | null }[], on: (k: string) => boolean) {
+  return defs
+    .map((d, i) => ({ ...d, i }))
+    .filter((d) => d.pri !== null && d.pri > 0 && on(d.key))
+    .sort((a, b) => b.pri! - a.pri! || b.i - a.i)
+    .map((d) => d.key);
+}
+
+export function useRootRef() {
+  return useRef<HTMLDivElement>(null);
+}

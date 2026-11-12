@@ -36,7 +36,12 @@ import type {
   Template,
   Theme,
 } from '../core/types';
+import { applyPreset, cardPreset, makeCard, setPath, type CardData } from '../lecture/card/model';
+import type { QuizData } from '../lecture/card/quiz';
+import { applyQuizPreset, makeQuiz, quizPreset } from '../lecture/card/quizModel';
+import { unit } from '../lecture/theme';
 import { confirmDialog, toast } from '../ui/overlay';
+import { readPref, writePref } from '../ui/prefs';
 import { store } from './ctx';
 import { geom, union, type Rect } from './geom';
 
@@ -618,9 +623,19 @@ export async function saveBlockTemplate(id: string) {
   )
     toast(`Đã lưu mẫu "${tpl.name}".`);
 }
+/** Thư viện mẫu cá nhân trên máy (SPEC §11.4): dùng lại được ở course khác. */
+export const myTemplates = (): Template[] => readPref<Template[]>('templates', []);
+/** Mẫu của tôi dùng được trong course đang mở: mẫu của course, rồi mẫu cá nhân chưa có trong course. */
+export function allTemplates(kind?: Template['kind']): Template[] {
+  const inCourse = store.course.templates ?? [];
+  const ids = new Set(inCourse.map((t) => t.id));
+  return [...inCourse, ...myTemplates().filter((t) => !ids.has(t.id))].filter(
+    (t) => !kind || t.kind === kind,
+  );
+}
 export function insertTemplate(templateId: string, at?: { x: number; y: number }) {
   const { course } = cur();
-  const tpl = (course.templates ?? []).find((t) => t.id === templateId);
+  const tpl = allTemplates().find((t) => t.id === templateId);
   if (!tpl?.objects?.length) return;
   const copies = cloneObjects(tpl.objects);
   const root = copies.find((o) => !o.parent) ?? copies[0];
@@ -637,10 +652,167 @@ export async function deleteTemplate(templateId: string) {
     confirmLabel: 'Xóa',
     danger: true,
   });
-  if (r.ok)
+  if (!r.ok) return;
+  writePref(
+    'templates',
+    myTemplates().filter((t) => t.id !== templateId),
+  );
+  if ((store.course.templates ?? []).some((t) => t.id === templateId))
     store.edit('Xóa mẫu', (d) => {
       d.templates = (d.templates ?? []).filter((t) => t.id !== templateId);
     });
+}
+
+// ---------- Content Card, Quiz Card, Quiz đối tượng (SPEC §4, §5) ----------
+
+/** Sửa một đối tượng của layer đang soạn. */
+export function editObj(id: string, label: string, fn: (o: Obj) => void, merge?: string) {
+  return editLayer(
+    label,
+    (l) => {
+      const o = findObj(l, id);
+      if (o) fn(o);
+    },
+    merge,
+  );
+}
+/** Sửa dữ liệu card (`card`) hoặc quiz (`quiz`) của đối tượng. */
+export function editCard<T = Record<string, unknown>>(
+  id: string,
+  label: string,
+  fn: (data: T, o: Obj) => void,
+  merge?: string,
+) {
+  return editObj(
+    id,
+    label,
+    (o) => {
+      const data = o.type === 'quizCard' ? o.quiz : o.type === 'contentCard' ? o.card : o.config;
+      if (data) fn(data as T, o);
+    },
+    merge,
+  );
+}
+/** Đặt một giá trị theo đường dẫn trong dữ liệu card / quiz (sửa chữ tại chỗ, ô trên Panel). */
+export function setCardPath(id: string, path: string, value: unknown, merge?: string) {
+  return editCard(
+    id,
+    'Sửa card',
+    (data) => setPath(data, path, value),
+    merge ?? `card:${id}:${path}`,
+  );
+}
+
+function placed(
+  type: Obj['type'],
+  name: string,
+  size: [number, number],
+  extra: Partial<Obj>,
+  at?: { x: number; y: number },
+): Obj {
+  const { course } = cur();
+  const u = unit(course.frame);
+  const w = Math.round(Math.min(size[0] * u, course.frame.w * 0.9));
+  const h = Math.round(Math.min(size[1] * u, course.frame.h * 0.9));
+  return {
+    id: newId('o'),
+    type,
+    name,
+    x: Math.round((at?.x ?? course.frame.w / 2) - w / 2),
+    y: Math.round((at?.y ?? course.frame.h / 2) - h / 2),
+    w,
+    h,
+    rot: 0,
+    hidden: false,
+    locked: false,
+    group: null,
+    ...extra,
+  };
+}
+export function insertCard(presetId: string, at?: { x: number; y: number }) {
+  const p = cardPreset(presetId);
+  if (!p) return null;
+  const obj = placed('contentCard', p.name, p.size, { card: makeCard(p.id) as never }, at);
+  addObjects(`Chèn Content Card ${p.name}`, [obj], [obj.id]);
+  return obj.id;
+}
+export function insertQuiz(presetId: string, at?: { x: number; y: number }) {
+  const p = quizPreset(presetId);
+  if (!p) return null;
+  const obj = placed('quizCard', 'Quiz Card', p.size, { quiz: makeQuiz(p.id) as never }, at);
+  addObjects(`Chèn Quiz Card ${p.name}`, [obj], [obj.id]);
+  return obj.id;
+}
+/** Đổi mẫu (hoặc dạng) của card / quiz đang chọn; nội dung đã nhập được giữ. */
+export function setCardPreset(id: string, presetId: string) {
+  return editObj(id, 'Đổi mẫu', (o) => {
+    if (o.type === 'contentCard' && o.card)
+      o.card = applyPreset(o.card as unknown as CardData, presetId) as never;
+    if (o.type === 'quizCard' && o.quiz)
+      o.quiz = applyQuizPreset(o.quiz as unknown as QuizData, presetId) as never;
+  });
+}
+
+export type QuizObjType = 'pickOne' | 'pickMany' | 'dragDrop' | 'textEntry' | 'hotspotQuiz';
+const QUIZ_OBJ: Record<QuizObjType, { size: [number, number]; config: Record<string, unknown> }> = {
+  pickOne: {
+    size: [760, 240],
+    config: { options: ['🍎', '🍌', '🍇'], answer: [0], tries: 2, cols: 3, points: 1 },
+  },
+  pickMany: {
+    size: [760, 300],
+    config: { options: ['🍎', '🚗', '🍌'], answer: [0, 2], tries: 2, cols: 3, points: 1 },
+  },
+  dragDrop: {
+    size: [820, 380],
+    config: {
+      pairs: [
+        { item: '🍎', target: 'apple' },
+        { item: '🍌', target: 'banana' },
+      ],
+      points: 1,
+    },
+  },
+  textEntry: {
+    size: [620, 260],
+    config: { prompt: '🍎 = ?', answers: ['apple'], caseSensitive: false, tries: 3, points: 1 },
+  },
+  hotspotQuiz: {
+    size: [720, 170],
+    config: { zones: [], correct: [], tries: 2, points: 1, prompt: 'Bấm vào vùng đúng' },
+  },
+};
+export function insertQuizObj(type: QuizObjType, at?: { x: number; y: number }) {
+  const spec = QUIZ_OBJ[type];
+  const obj = placed(type, typeName(type), spec.size, { config: structuredClone(spec.config) }, at);
+  addObjects(`Chèn ${obj.name}`, [obj], [obj.id]);
+  return obj.id;
+}
+
+/** Lưu card / quiz đang chọn vào "Mẫu của tôi": trong course và trong thư viện cá nhân trên máy (SPEC §11.4). */
+export async function saveCardTemplate(id: string) {
+  const o = findObj(store.layer, id);
+  if (!o || (o.type !== 'contentCard' && o.type !== 'quizCard')) return;
+  const r = await confirmDialog({
+    title: 'Lưu vào Mẫu của tôi',
+    input: { label: 'Tên mẫu', value: o.name },
+    confirmLabel: 'Lưu',
+  });
+  if (!r.ok || !r.value.trim()) return;
+  const copy = { ...(structuredClone(o) as Obj), task: null, group: null, parent: null };
+  delete copy.groupName;
+  delete copy.order;
+  delete copy.free;
+  delete copy.sizing;
+  const tpl: Template = { id: newId('tp'), name: r.value.trim(), kind: o.type, objects: [copy] };
+  if (
+    store.edit('Lưu mẫu', (d) => {
+      d.templates = [...(d.templates ?? []), tpl];
+    })
+  ) {
+    writePref('templates', [...myTemplates(), tpl]);
+    toast(`Đã lưu mẫu "${tpl.name}".`);
+  }
 }
 
 export function nudge(dx: number, dy: number) {

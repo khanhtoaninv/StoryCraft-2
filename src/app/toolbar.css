@@ -32,3 +32,83 @@
   padding: 0;
   margin-left: -2px;
 }
+
+/* ----- Thư viện Content Card / Quiz Card ----- */
+.cl {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+.cl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  padding-bottom: var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-border);
+}
+.cl-tab {
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-textMuted);
+  font: inherit;
+  cursor: pointer;
+}
+.cl-tab:hover {
+  background: var(--ui-surfaceAlt);
+}
+.cl-tab[aria-selected='true'] {
+  color: var(--ui-text);
+  border-color: var(--ui-accent);
+  background: var(--ui-selection);
+}
+.cl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-3);
+  overflow: auto;
+  align-items: start;
+}
+.cl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.cl-item:hover {
+  border-color: var(--ui-accent);
+  background: var(--ui-surfaceAlt);
+}
+.cl-item__name {
+  font-size: var(--ui-size-sm);
+  text-align: center;
+}
+.cl-thumb {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  pointer-events: none;
+  text-align: left;
+}
+.cl-mine {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}

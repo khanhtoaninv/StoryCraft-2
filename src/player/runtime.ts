@@ -3,6 +3,14 @@
 import { produce } from 'immer';
 import { allSlides } from '../core/courseOps';
 import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
+import {
+  quizDataOf,
+  quizStep,
+  startQuiz,
+  type QuizAction,
+  type QuizData,
+  type QuizRun,
+} from '../lecture/card/quiz';
 
 export type VarValue = number | string | boolean;
 export type AudioRef = string | { tts: string };
@@ -21,6 +29,8 @@ export interface SlideRun {
   /** Các hình đã xem (cho sự kiện "xem hết các hình"). */
   seen: Record<string, number[]>;
   vars: Record<string, VarValue>;
+  /** Trạng thái làm bài của Quiz Card / Quiz đối tượng (id đối tượng → lượt làm). */
+  quiz: Record<string, QuizRun>;
 }
 export interface RunState {
   slideId: string;
@@ -37,6 +47,8 @@ export interface Host {
   openLink(url: string): void;
   emphasize(objId: string, name: string): void;
   emit(name: string, detail: { slideId: string; source: string | null }): void;
+  /** Âm phản hồi đúng / sai của quiz (CARD-QUIZ §3.4). */
+  quizSound?(kind: 'ok' | 'no', objId: string): void;
 }
 
 export const EXTERNAL_EVENTS = ['answer.correct', 'answer.wrong', 'activity.complete', 'celebrate'];
@@ -44,7 +56,18 @@ const MAX_DEPTH = 20;
 
 // ---------- Hàm thuần ----------
 
-export function freshRun(slide: Slide): SlideRun {
+/** Mọi quiz của slide (Quiz Card và Quiz đối tượng) kèm dữ liệu đã đưa về một mô hình. */
+export function slideQuizzes(slide: Slide): { obj: Obj; quiz: QuizData }[] {
+  const out: { obj: Obj; quiz: QuizData }[] = [];
+  for (const l of slide.layers)
+    for (const obj of l.objects) {
+      const quiz = quizDataOf(obj);
+      if (quiz && quiz.questions?.length) out.push({ obj, quiz });
+    }
+  return out;
+}
+
+export function freshRun(slide: Slide, rand: () => number = Math.random): SlideRun {
   return {
     open: [],
     vis: {},
@@ -52,6 +75,9 @@ export function freshRun(slide: Slide): SlideRun {
     shown: {},
     seen: {},
     vars: Object.fromEntries((slide.vars ?? []).map((v) => [v.name, v.value])),
+    quiz: Object.fromEntries(
+      slideQuizzes(slide).map(({ obj, quiz }) => [obj.id, startQuiz(quiz, rand)]),
+    ),
   };
 }
 
@@ -190,6 +216,8 @@ export class Runtime {
   private listeners = new Set<() => void>();
   private slides: Slide[];
   private started = false;
+  /** Nguồn số ngẫu nhiên (xáo đáp án); kiểm tự động thay bằng hàm cố định. */
+  rand: () => number = Math.random;
 
   constructor(
     readonly course: Course,
@@ -224,7 +252,7 @@ export class Runtime {
     return this.slides.find((s) => s.id === this.state.slideId)!;
   }
   get run(): SlideRun {
-    return this.state.runs[this.state.slideId] ?? freshRun(this.slide);
+    return this.state.runs[this.state.slideId] ?? freshRun(this.slide, this.rand);
   }
   get slideIndex(): number {
     return this.slides.findIndex((s) => s.id === this.state.slideId);
@@ -255,7 +283,7 @@ export class Runtime {
     this.host.stopAudio();
     this.update((s) => {
       const keep = slide.settings?.onRevisit === 'keep' && s.runs[slideId];
-      if (!keep) s.runs[slideId] = freshRun(slide);
+      if (!keep) s.runs[slideId] = freshRun(slide, this.rand);
       s.slideId = slideId;
       s.zoom = null;
     });
@@ -338,11 +366,51 @@ export class Runtime {
     });
   }
 
+  // ----- Quiz -----
+  /** Một bước làm bài của Quiz Card / Quiz đối tượng: cập nhật trạng thái rồi phát sự kiện cho trigger. */
+  quizAct(objId: string, action: QuizAction) {
+    const f = this.findObj(objId);
+    const quiz = f ? quizDataOf(f.obj) : null;
+    const cur = this.run.quiz[objId];
+    if (!quiz || !cur) return;
+    const { run, events } = quizStep(quiz, cur, action, this.rand);
+    if (run === cur) return;
+    const sid = this.state.slideId;
+    const ok = events.some((e) => e.name === 'correct');
+    const no = events.some((e) => e.name === 'wrong');
+    this.update((s) => {
+      s.runs[sid].quiz[objId] = run;
+      if (ok && quiz.feedback?.confetti) s.celebrate += 1;
+    });
+    if ((ok || no) && quiz.feedback?.sound !== false)
+      this.host.quizSound?.(ok ? 'ok' : 'no', objId);
+    for (const e of events) {
+      if (this.state.slideId !== sid) break;
+      this.fire(e.name, objId);
+    }
+  }
+  /** Quiz vùng bấm đang chờ trả lời mà Hotspot này là một vùng đáp án. */
+  private zoneQuizzes(objId: string): string[] {
+    return this.slide.layers.flatMap((l) =>
+      l.objects
+        .filter(
+          (o) =>
+            o.type === 'hotspotQuiz' &&
+            Array.isArray(o.config?.zones) &&
+            (o.config.zones as unknown[]).includes(objId) &&
+            this.run.quiz[o.id] &&
+            !this.run.quiz[o.id].complete,
+        )
+        .map((o) => o.id),
+    );
+  }
+
   // ----- Trigger -----
   /** Có gì xảy ra khi sự kiện này tới đối tượng này không (để chọn đối tượng nhận bấm). */
   handles(event: string, objId: string): boolean {
     if (this.slide.triggers.some((t) => matches(t, event, objId))) return true;
     if (event !== 'click') return false;
+    if (this.zoneQuizzes(objId).length) return true;
     const f = this.findObj(objId);
     return !!f && clickAudio(f.obj, this.run.shown[objId] ?? 0) !== null;
   }
@@ -356,6 +424,12 @@ export class Runtime {
       if (audio) this.host.playAudio(audio, objId);
     }
     this.fire(event, objId);
+    // Bấm một vùng của Quiz vùng bấm = trả lời một lượt.
+    if (event === 'click')
+      for (const quizId of this.zoneQuizzes(objId)) {
+        this.quizAct(quizId, { t: 'set', q: 'q', resp: [objId] });
+        this.quizAct(quizId, { t: 'submit', q: 'q' });
+      }
   }
 
   fire(event: string, source: string | null = null, depth = 0) {

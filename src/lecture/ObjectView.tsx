@@ -1,6 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
+import { CardView } from './card/CardView';
+import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
+import { QuizObjView, QuizView } from './card/QuizView';
 import { LectureIcon } from './icons';
 import { parseRich, substVars } from './rich';
 import { contentAt, resolveStyle, type Resolved } from './style';
@@ -38,6 +41,13 @@ export interface ViewCtx {
   onMedia?: (id: string, ev: 'play' | 'end', el: HTMLMediaElement) => void;
   /** Khi dạy: vẽ hiệu ứng nền động của theme trên layer nền (ảnh thu nhỏ thì không). */
   ambient?: boolean;
+  /** Khi soạn: phần chữ của card / quiz đang sửa tại chỗ (đường dẫn trong dữ liệu card). */
+  editPath?: string | null;
+  /** Khi dạy: trạng thái làm bài của các quiz trên slide và hàm gửi một bước làm bài. */
+  quizRuns?: Record<string, QuizRun>;
+  onQuiz?: (id: string, action: QuizAction) => void;
+  /** Khi dạy: phát âm của một phần trong card (nút nghe, mặt flashcard, câu hỏi). */
+  onSound?: (id: string, key: string, ref: string | { tts: string }) => void;
 }
 
 /** Kiểu bấm thực của đối tượng: "theme" lấy theo token chuyển động của theme. */
@@ -445,11 +455,23 @@ export function ObjectView({
     case 'hotspot':
       if (obj.type === 'hotspot' && obj.config?.shape === 'circle') style.borderRadius = '50%';
       break;
+    case 'contentCard':
+    case 'quizCard': {
+      // Card tự vẽ khung của nó theo theme + `look`; lớp ngoài chỉ giữ vị trí và độ mờ.
+      const env = { obj, ctx, live: !!ctx.play && ctx.vis !== undefined };
+      const stagger = enter !== 'none';
+      body =
+        obj.type === 'contentCard' && obj.card ? (
+          <CardView env={env} stagger={stagger} />
+        ) : obj.type === 'quizCard' &&
+          (obj.quiz as { questions?: unknown[] } | undefined)?.questions?.length ? (
+          <QuizView env={env} stagger={stagger} />
+        ) : null;
+      break;
+    }
     default:
-      // Card / quiz: chỗ giữ chỗ tới mốc 6.
-      cls += ' lt-text';
-      Object.assign(style, textCss(r));
-      body = <span className="lt-text__inner">{obj.name}</span>;
+      if (isQuizType(obj.type))
+        body = <QuizObjView env={{ obj, ctx, live: !!ctx.play && ctx.vis !== undefined }} />;
   }
   return (
     <div className={cls} style={style} {...common}>

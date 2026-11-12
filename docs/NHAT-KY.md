@@ -1,15 +1,19 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.5.1` (hiện ở thanh trên và màn danh sách course).
-- **Mốc:** 0–5 **đã chạy test, xanh** (12/11/2026): đơn vị 108/108, trình duyệt 123/123 (gồm hồi quy 0–4, đợt làm bù mốc 2–4 và phần làm bù mốc 5). Mốc 5 đang **chờ người dùng duyệt**.
-- **Lần chạy test đầu có 5 ca đỏ, đã sửa:** (1) ô "Cảnh nền" chỉ hiện khi theme có cảnh làm UI đổi theo theme (vi phạm §1.2, kiểm m4 bắt được) → luôn hiện ô, theme không có cảnh thì chỉ có "Không"; (2, 3) tệp kiểm dùng sai tên nút "Thêm slide" (đúng: "Thêm slide vào scene", phải rê chuột vào hàng scene) ; (4) tệp kiểm bấm "Hủy" nhưng nút là "Thôi"; (5) tệp kiểm tải lại trang khi chưa lưu xong (tự lưu trễ 0,3 s), thêm chờ "Đã lưu". Chỉ đổi 1 chỗ mã app (mục 1), còn lại là tệp kiểm.
-- **Mốc 5 đã làm:** bộ máy chạy `src/player/runtime.ts`; trình dạy `Player.tsx` (Xem trước, Dạy); trạng thái / hiệu ứng / biểu tượng media; Panel Trigger, Biến, Trạng thái, Âm thanh, Hiệu ứng; layer Audio / Video / Ảnh / Link; cảnh nền, nền động, âm bấm chung của theme, `pauseBase`, `box` của layer thường; số phiên bản trong app.
-- **Đặc tả:** `SPEC.md` đã được sửa theo các mục "Đề nghị sửa đặc tả" của mốc 0–5 theo ủy quyền của người dùng (12/11/2026); xem lịch sử.
-- **Việc dở dang / bước kế tiếp:** chờ duyệt mốc 0–5, rồi người dùng chỉ định mốc 6 (Content Card và Quiz Card). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột trên màn thao tác (hiện chỉ có ô số ở Panel).
-- **Để mốc sau:** hành động "mở Task", sự kiện vào / rời Task (mốc 7); sự kiện đúng / sai / hoàn thành của quiz, card (mốc 6); giọng máy đọc ở Panel, thư viện mẫu cá nhân, xuất / nhập mẫu và Task, ô lệnh nhanh Ctrl K (mốc 8). Timeline là KHUNG nên `pauseBase` chỉ dừng hiệu ứng và video.
-- **Thảo luận chưa chốt:** không.
-- **Chờ người dùng duyệt:** mốc 0–5. Các mục "Tự quyết" đã được người dùng ủy quyền tự chốt (xem "Chốt 12/11/2026" bên dưới); nếu muốn đổi mục nào thì nói.
+- **Phiên bản app:** `0.6.1` (hiện ở thanh trên và màn danh sách course).
+- **Mốc:** 0–5 đã chạy test xanh (đơn vị 108/108, trình duyệt 123/123, ngày 12/11/2026). **Mốc 6 đã code, CHƯA chạy test** (chỉ typecheck, lint, build sạch). Chưa đẩy git.
+- **Mốc 6 đã làm (một lệnh "code", 5 vòng):**
+  1. Content Card: mô hình `src/lecture/card/model.ts` (5 dạng, phần, 19 mẫu, `look` theo theme); vẽ `CardView.tsx` + `card.css` (media, info, compare, flash, diagram spider / venn / tree / flow); co đều theo `scale`, tràn ẩn theo `pri`, cảnh báo chữ nhỏ, hiện so le.
+  2. Lõi Quiz thuần `src/lecture/card/quiz.ts` (11 kiểu câu, chấm, lượt thử, điểm, giảm điểm, gợi ý, xáo, sự kiện); mẫu `quizModel.ts` (21 mẫu của 5 dạng).
+  3. Giao diện quiz `QuizView.tsx` + `quiz.css` (Quiz Card và 5 loại Quiz đối tượng dùng chung phần vẽ câu; kéo thả bằng bấm–bấm hoặc kéo chuột; bàn phím; `aria-live`).
+  4. Trình dạy: `SlideRun.quiz`, `Runtime.quizAct`, sự kiện `correct` / `wrong` / `complete` cho trigger, âm đúng / sai, pháo giấy, Quiz vùng bấm nhận bấm Hotspot.
+  5. Trình soạn: thư viện card `CardLibrary.tsx` (thanh công cụ, ảnh thu nhỏ vẽ theo theme, Mẫu của tôi), Panel `PanelCard.tsx` (dạng và mẫu, phần, phần đang chọn, riêng của dạng, kiểu có "về theme", câu và đáp án, chấm), sửa chữ tại chỗ, bấm một phần → Panel phần, kéo góc = đổi `scale`, kéo cạnh qua điểm gãy = đổi bố cục.
+- **Tệp kiểm đã viết, chưa chạy:** `src/lecture/card/quiz.test.ts`, `model.test.ts`, thêm khối quiz ở `src/player/runtime.test.ts`; `e2e/m6-card.spec.ts`, `e2e/m6-quiz.spec.ts`. Vì chưa chạy lần nào nên dự kiến có ca đỏ cần sửa (cả mã lẫn tệp kiểm).
+- **Việc dở dang / bước kế tiếp:** người dùng ra lệnh "chạy test" → chạy mốc 6 và hồi quy 0–5, sửa đỏ. Phần của mốc 6 CHƯA làm: (a) kéo khung cắt ảnh của card bằng chuột (hiện chỉnh bằng ô số X / Y / phóng ở Panel); (b) ảnh cho từng ô của sơ đồ (đặc tả ghi "tùy chọn"); (c) xuất / nhập Mẫu của tôi (để mốc 8 theo kế hoạch); (d) kéo góc chưa xem trước cỡ chữ trong lúc kéo (nhả chuột mới co); (e) điểm của Task tổng hợp từ quiz (mốc 7). Việc nhỏ còn lại của mốc 5: dời `box` của layer bằng chuột.
+- **Để mốc sau:** Task Quiz, điểm Task, "mở Task" (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8).
+- **Thảo luận chưa chốt:** không. Người dùng chưa trả lời 3 câu hỏi trước khi code (chia vòng, kéo thả tự viết, ảnh mẫu vẽ bằng mã) nên đã tự quyết, ghi ở "Tự quyết (Mốc 6)".
+- **Chờ người dùng duyệt:** mốc 0–5 (đã xanh); mốc 6 sau khi chạy test.
 
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
@@ -73,6 +77,24 @@
 - **(Mốc 5 bù) Âm bấm chung:** khóa `motion.pressSound`; theme chưa khai báo thì dùng `click`. Chỉ phát ở đối tượng có kiểu bấm khác "không" (mặc định là Nút) và không có âm riêng. Là tiếng ngắn tạo bằng máy nên không tính vào quy tắc "một âm tại một thời điểm" (không dừng âm đang phát). **Hỏi lại khi duyệt** (theme mặc định giờ có tiếng bấm ở Nút).
 - **(Mốc 5 bù) `pauseBase`:** chưa có timeline nên hiểu là dừng hiệu ứng đang chạy và video của layer nền; đối tượng nền vẫn bấm được nếu layer phụ không chặn bấm.
 - **(Mốc 5 bù) `box` của layer thường:** tọa độ đối tượng vẫn tính theo khung slide (không đổi sang tọa độ trong khung, để mọi thao tác soạn giữ nguyên); khung chỉ cắt khi dạy, và dời khung thì đối tượng dời theo. Thay cho mục "(Mốc 5) `box` của layer" ở trên.
+- **(Mốc 6) Không đổi schema, không tăng `formatVersion`:** `contentCardData` / `quizCardData` trong schema đã đủ. Giá trị riêng của mẫu (kiểu vẽ đáp án, ô gõ dạng đường kẻ, hiện mọi câu) suy ra từ `preset`, không lưu thêm khóa.
+- **(Mốc 6) Cỡ card:** chữ gốc 16 px × `scale` × đơn vị khung; mọi cỡ trong card tính bằng em nên co đều. Chữ nhỏ nhất của card = 1 em, vì vậy `scale` mặc định 1,5 cho đúng ngưỡng 24 px; dưới 1,5 thì cảnh báo. Bo / viền / đệm / khoảng của theme hiểu là giá trị ở `scale` 1,5.
+- **(Mốc 6) Điểm gãy bố cục** = rộng / cao 1,25: kéo cạnh vượt qua thì card đổi dọc ↔ ngang (chỉ dạng có cả hai bố cục, không áp cho "phủ ảnh"). Kéo góc luôn giữ tỉ lệ và nhân `scale`.
+- **(Mốc 6) Tràn:** đo vùng nội dung sau khi vẽ; tràn thì ẩn dần phần có `pri` lớn nhất (cùng `pri`: phần đứng sau trước). Dữ liệu không đổi, chỉ không vẽ; khi soạn có viền cảnh báo.
+- **(Mốc 6) Kiểu của card** lưu ở `look` (nền, màu chữ, màu nhấn, bo, viền, bóng, đệm, khoảng), có dấu chỉnh riêng và "về theme" từng ô; mục Định dạng chung của đối tượng không hiện cho card. `look.listMark` (kiểu đánh dấu danh sách) và `look.imgCrop` (khung cắt ảnh) cũng nằm ở đây vì `text` / `media` chỉ nhận chuỗi.
+- **(Mốc 6) Phần của So sánh, Flashcard, Sơ đồ:** đặc tả không nêu bảng phần; So sánh và Sơ đồ có một phần "Tiêu đề" (tắt sẵn), Flashcard không có phần bật / tắt.
+- **(Mốc 6) Đổi mẫu không mất nội dung:** câu hỏi giữ mọi trường cũ, đổi kiểu chỉ thêm trường kiểu mới cần; sơ đồ đổi kiểu thì chuyển danh sách chữ sang cấu trúc mới; So sánh đổi mẫu chỉ đổi kiểu đầu cột / đánh dấu / ảnh.
+- **(Mốc 6) Venn 3 vòng** dùng thêm vị trí `D` (vòng dưới) ngoài `L`, `R`, `B` của đặc tả.
+- **(Mốc 6) Đúng / Sai:** các dòng là `options`, `answer` chứa id các dòng Đúng. Mẫu "một câu hai ô lớn" là một dòng với hai nút lớn. Chữ nút mặc định "True" / "False", sửa được ở Panel.
+- **(Mốc 6) Kéo thả:** tự viết bằng sự kiện con trỏ, không thêm thư viện. Hai cách: bấm thẻ rồi bấm ô đích (dùng được bằng bàn phím), hoặc kéo thẻ. Bấm thẻ đã đặt thì gỡ ra. Thẻ / đích / từ trong kho **luôn xáo** (không xáo thì lộ đáp án); `shuffle` chỉ áp cho đáp án chọn.
+- **(Mốc 6) Submit:** phải trả lời đủ mới bấm được, chưa đủ không tính lượt. Tắt phần "Nút Submit" thì các kiểu chọn một / đúng sai / kéo thả / nối dây tự chấm khi trả lời đủ; kiểu chọn nhiều, gạch chân, viết, điền vẫn có nút.
+- **(Mốc 6) Mẫu "Trắc nghiệm nhiều câu"** tạo 3 câu hiện lần lượt (nút "Tiếp"), kèm thanh tiến độ và điểm. Chế độ "hiện tất cả cùng lúc" đã có trong lõi (Submit chung) nhưng chưa có mẫu nào bật.
+- **(Mốc 6) "Gắn nhãn lên ảnh":** vị trí ô đích lưu ở `pairs[i].x / y` (%), sửa bằng ô số ở Panel.
+- **(Mốc 6) Trạng thái làm bài** nằm trong bộ máy chạy (`run.quiz`), theo `onRevisit` của slide (reset thì làm lại, keep thì giữ). Quiz không tự phát sự kiện ra ngoài; muốn thì gắn trigger `emit`.
+- **(Mốc 6) Quiz đối tượng** đưa `config` về cùng mô hình với Quiz Card (một câu) để dùng chung chấm và phần vẽ; không có khung card. Quiz vùng bấm: mỗi lần bấm một Hotspot là một lượt.
+- **(Mốc 6) Mẫu của tôi:** lưu vào `course.templates` và vào thư viện cá nhân trên máy (`localStorage`, khóa `sc.templates`). Mẫu cá nhân chèn sang course khác thì tệp ảnh / âm (thuộc thư viện course cũ) không đi theo, phần ảnh hiện ảnh mẫu.
+- **(Mốc 6) Âm phản hồi đúng / sai** tạo bằng máy (như âm bấm chung), không phải media nên không dừng âm đang phát. Nút nghe chưa có tệp thì máy đọc chữ.
+- **(Mốc 6) Ảnh mẫu của card** vẽ bằng mã theo màu theme.
 - **(Quy trình) Số phiên bản** `0.<mốc>.<n>`; hiện bằng chữ nhỏ cạnh trạng thái lưu ở thanh trên và cạnh tên app ở màn danh sách.
 - **Chốt 12/11/2026 (người dùng ủy quyền "tự quyết", `SPEC.md` đã sửa theo):** giữ `ui.accentStrong`; `text.*.pct` = px ở khung 1080; giữ `formatVersion` 2; âm bấm chung mặc định `click` (theme mặc định có tiếng bấm ở Nút, đổi bằng `motion.pressSound`); cảnh nền lưu ở `layer.media.scene` (không nâng `formatVersion`); `box` của layer thường chỉ cắt khi dạy, tọa độ vẫn theo khung slide; số phiên bản `0.<mốc>.<n>`; các mục nhỏ "(Mốc 5)" (phím có trigger ưu tiên hơn chuyển slide, `onRevisit = keep` vẫn chạy "vào slide", layer Link luôn có nút mở tab mới, nền động chỉ hiện khi dạy) giữ nguyên.
 
@@ -93,6 +115,10 @@
 - §7.2: ghi rõ cấu trúc mục của `scene.list`, các giá trị của `motion.ambient`, và thêm khóa `motion.pressSound`, `motion.ambientColor`; có nên thêm vào `theme-mac-dinh.json` hay không.
 - §2.3 / schema `bg`: thêm khóa `scene` (cảnh nền đang chọn) thay cho chỗ lưu tạm `layer.media.scene`.
 - §2.3: `pauseBase` khi chưa có timeline dừng những gì; `box` của layer thường là khung cắt (tọa độ vẫn theo khung slide).
+- (Mốc 6, chờ duyệt) `CARD-QUIZ-CHI-TIET.md` §2.3–2.5: nêu bảng phần của So sánh, Flashcard, Sơ đồ (đang: chỉ "Tiêu đề"); §2.5 Venn 3 vòng cần vị trí thứ ba (đang dùng `D`).
+- (Mốc 6, chờ duyệt) §1: ghi rõ cỡ thiết kế gốc và `breakpoint` (đang: chữ gốc 16 px ở `scale` 1, điểm gãy rộng / cao 1,25); chỗ lưu khung cắt ảnh và kiểu đánh dấu danh sách (đang: `look.imgCrop`, `look.listMark`).
+- (Mốc 6, chờ duyệt) §3.2: kiểu `tf` lưu dòng ở `options`, `answer` = id dòng Đúng; `pairs[i].x / y` cho "Gắn nhãn lên ảnh". §3.4: `shuffle` không áp cho thẻ kéo / đích (luôn xáo).
+
 
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
@@ -110,3 +136,4 @@
 - 12/11/2026: **bản 0.5.1**: code phần làm bù mốc 5 (cảnh nền, nền động, âm bấm chung của theme, `pauseBase`, `box` của layer thường) và hiện số phiên bản trong app; viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.
 - 12/11/2026: chạy test mốc 0–5 theo lệnh. Lần đầu: đơn vị 108/108, trình duyệt 118/123 (5 đỏ). Sửa 1 chỗ mã app (ô Cảnh nền luôn hiện để UI không đổi theo theme) và 4 chỗ tệp kiểm; chạy lại: đơn vị 108/108, trình duyệt 123/123. Số phiên bản giữ 0.5.1 (lệnh chạy test không đổi số).
 - 12/11/2026: sửa `SPEC.md` theo các mục "Đề nghị sửa đặc tả" (formatVersion 2, sizing, groupName / trashLayer, định dạng chữ, `img.*`, trigger phím / biến, `fx.emphasis`, `config.badgePos`, `text.*.pct`, `scene.list`, `motion.*`, `accentStrong`, `box`, `pauseBase`) theo ủy quyền của người dùng.
+- 12/11/2026: **bản 0.6.1**: code mốc 6 (Content Card 5 dạng, Quiz Card 5 dạng với 11 kiểu câu, 5 loại Quiz đối tượng, thư viện card, Panel card / quiz, Mẫu của tôi, sự kiện quiz cho trigger) và viết kiểm. Test: chưa chạy. Typecheck, lint, build sạch.

@@ -38,6 +38,8 @@ import { assetName, FileButton, useCtx } from './panelKit';
 
 // ---------- Bảng sự kiện và hành động ----------
 
+import { isQuizType } from '../lecture/card/quiz';
+
 const EVENT_LABEL: Record<string, string> = {
   click: 'Bấm',
   dblclick: 'Bấm đúp',
@@ -60,6 +62,7 @@ export function objectEvents(o: Obj): string[] {
   const ev = ['click', 'dblclick', 'hold'];
   if (o.type === 'image' && itemCount(o) > 1) ev.push('complete');
   if (o.type === 'audio' || o.type === 'video') ev.push('mediaEnd');
+  if (isQuizType(o.type)) ev.push('correct', 'wrong', 'complete');
   return ev;
 }
 

@@ -22,6 +22,9 @@ import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { LayerView, rootObjects } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
+import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
+import type { CardData } from '../lecture/card/model';
+import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import {
@@ -30,17 +33,22 @@ import {
   enterObject,
   fitTextBox,
   insertBlockTemplate,
+  insertCard,
   insertImageFile,
+  insertQuiz,
+  insertQuizObj,
   insertObject,
   insertTemplate,
   lockedRatio,
   moveToBlock,
   setImageItem,
   setLayout,
+  setCardPath,
   setProps,
   setText,
   targetFor,
   type BlockTemplate,
+  type QuizObjType,
 } from './commands';
 import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
@@ -317,6 +325,7 @@ export function Stage() {
   const sel = useEditor((s) => s.sel);
   const scope = useEditor((s) => s.scope);
   const editing = useEditor((s) => s.editing);
+  const editPath = useEditor((s) => s.editPath);
   const cropping = useEditor((s) => s.cropping);
   const shown = useEditor((s) => s.shown);
   const stateView = useEditor((s) => s.stateView);
@@ -508,6 +517,9 @@ export function Stage() {
     const cos = Math.cos(rot);
     const sin = Math.sin(rot);
     const ratio = lockedRatio(o); // Hình có tỉ lệ cố định: luôn giữ tỉ lệ khi đổi cỡ
+    // Card: kéo góc = co đều cả card (đổi `scale`); kéo cạnh = đổi tỉ lệ khung (CARD-QUIZ §1).
+    const isCard = o.type === 'contentCard' || o.type === 'quizCard';
+    const corner = hx !== 0 && hy !== 0;
     let last: Rect = r0;
     track(
       (ev) => {
@@ -518,7 +530,7 @@ export function Stage() {
         const ly = -gx * sin + gy * cos;
         let w = Math.max(8, r0.w + hx * lx);
         let h = Math.max(8, r0.h + hy * ly);
-        const keep = ev.shiftKey || ratio !== null;
+        const keep = ev.shiftKey || ratio !== null || (isCard && corner);
         if (keep && r0.w > 0 && r0.h > 0) {
           const byW = hx !== 0 && (hy === 0 || Math.abs(w / r0.w - 1) > Math.abs(h / r0.h - 1));
           const k = byW ? w / r0.w : h / r0.h;
@@ -572,6 +584,27 @@ export function Stage() {
         }
         if (o.type === 'text' && o.style?.fit && o.style.fit !== 'fixed')
           patch.style = { ...o.style, fit: 'fixed' };
+        if (isCard) {
+          const key = o.type === 'quizCard' ? 'quiz' : 'card';
+          const data = { ...(o[key] as Record<string, unknown>) };
+          if (corner && r0.w > 0) {
+            data.scale = clampScale(Number(data.scale ?? DEFAULT_SCALE) * (last.w / r0.w));
+          } else if (key === 'card') {
+            // Kéo cạnh qua điểm gãy: bố cục dọc ↔ ngang (dạng nào có cả hai bố cục mới đổi).
+            const c = data as unknown as CardData;
+            const can = FORM_LAYOUTS[c.form] ?? [];
+            const was = r0.w / r0.h > BREAKPOINT;
+            const now = last.w / last.h > BREAKPOINT;
+            if (
+              was !== now &&
+              c.layout !== 'cover' &&
+              can.includes('row') &&
+              can.includes('column')
+            )
+              data.layout = now ? 'row' : 'column';
+          }
+          patch[key] = data as never;
+        }
         setProps([id], patch);
       },
     );
@@ -809,6 +842,10 @@ export function Stage() {
     const id = hit.dataset.oid!;
     const target = targetFor(store.layer, id, st.scope);
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
+    // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
+    const partEl = !additive && target === id ? el.closest<HTMLElement>('[data-part]') : null;
+    const part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    if (store.getState().part !== part) store.ui({ part });
     if (!additive) startMove(e);
   };
 
@@ -817,7 +854,27 @@ export function Stage() {
     if (el.closest('[data-chrome]')) return;
     const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
     const st = store.getState();
-    if (hit && !locked && !st.editing && !st.cropping) enterObject(hit.dataset.oid!);
+    if (!hit || locked || st.editing || st.cropping) return;
+    const id = hit.dataset.oid!;
+    const o = findObj(store.layer, id);
+    const edit = el.closest<HTMLElement>('[data-edit]');
+    // Bấm đúp phần chữ của card / quiz: sửa tại chỗ đúng phần đó.
+    if (
+      o &&
+      (o.type === 'contentCard' || o.type === 'quizCard') &&
+      !o.locked &&
+      targetFor(store.layer, id, st.scope) === id &&
+      edit &&
+      hit.contains(edit)
+    ) {
+      store.select([id], {
+        editing: id,
+        editPath: edit.dataset.edit!,
+        part: edit.closest<HTMLElement>('[data-part]')?.dataset.part ?? null,
+      });
+      return;
+    }
+    enterObject(id);
   };
 
   const onWheel = (e: React.WheelEvent) => {
@@ -855,6 +912,9 @@ export function Stage() {
     const kind = e.dataTransfer.getData(INSERT_MIME);
     if (kind.startsWith('block:')) insertBlockTemplate(kind.slice(6) as BlockTemplate, at);
     else if (kind.startsWith('template:')) insertTemplate(kind.slice(9), at);
+    else if (kind.startsWith('card:')) insertCard(kind.slice(5), at);
+    else if (kind.startsWith('quiz:')) insertQuiz(kind.slice(5), at);
+    else if (QUIZ_OBJ_TYPES.includes(kind)) insertQuizObj(kind as QuizObjType, at);
     else if (kind) insertObject(kind as Parameters<typeof insertObject>[0], at);
     else {
       const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
@@ -1082,6 +1142,7 @@ export function Stage() {
   const viewCtx = {
     course,
     editingId: editing,
+    editPath,
     onTextCommit: commitText,
     offsets,
     preview,
@@ -1331,6 +1392,9 @@ export function Stage() {
 
 /** Kết thúc sửa chữ tại chỗ: đọc nội dung (kèm định dạng trong dòng) từ vùng đang sửa rồi ghi vào dữ liệu. */
 function commitText(id: string, el: HTMLElement) {
-  setText(id, contentFromDom(el, store.course.theme));
-  if (store.getState().editing === id) store.ui({ editing: null });
+  const path = el.dataset.edit;
+  // Phần chữ của card / quiz: chữ thuần, ghi theo đường dẫn trong dữ liệu card.
+  if (path) setCardPath(id, path, el.innerText.replace(/\n+$/, ''));
+  else setText(id, contentFromDom(el, store.course.theme));
+  if (store.getState().editing === id) store.ui({ editing: null, editPath: null });
 }

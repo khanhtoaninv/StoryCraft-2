@@ -12,6 +12,9 @@ const PRESS_TONES: Record<string, { type: OscillatorType; from: number; to: numb
     click: { type: 'square', from: 900, to: 500, ms: 45 },
     pop: { type: 'sine', from: 420, to: 880, ms: 90 },
     tick: { type: 'triangle', from: 1600, to: 1400, ms: 30 },
+    // Phản hồi quiz: đúng (lên giọng), sai (xuống giọng).
+    ok: { type: 'sine', from: 660, to: 1320, ms: 220 },
+    no: { type: 'sawtooth', from: 300, to: 160, ms: 240 },
   };
 
 export class Sound {

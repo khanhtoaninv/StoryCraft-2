@@ -49,8 +49,14 @@
 .stage__canvas [data-hidden] {
   opacity: 0.4;
 }
-.stage__canvas [data-small] {
+.stage__canvas [data-small],
+.stage__canvas [data-small-card] {
   outline: calc(2px * var(--inv)) dotted var(--ui-warning);
+}
+/* Card phải ẩn bớt phần đang bật (hoặc vẫn tràn): viền cảnh báo khi soạn. */
+.stage__canvas [data-over] {
+  outline: calc(2px * var(--inv)) dashed var(--ui-warning);
+  outline-offset: calc(2px * var(--inv));
 }
 .stage__canvas [contenteditable] {
   user-select: text;

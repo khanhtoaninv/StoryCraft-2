@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from 'react';
 import type { Course, Layer } from '../core/types';
+import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
@@ -78,6 +79,7 @@ export function Player({
         const el = document.querySelector(`[data-play] [data-oid="${CSS.escape(id)}"]`);
         if (el) playEmphasis(el, name, course.theme);
       },
+      quizSound: (kind) => sound.press(kind),
       emit: (name, detail) => {
         events.push(name);
         window.dispatchEvent(new CustomEvent('storycraft:event', { detail: { name, ...detail } }));
@@ -221,6 +223,15 @@ export function Player({
     badges,
     playing,
     clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
+    quizRuns: run.quiz,
+    onQuiz: (id: string, action: QuizAction) => rt.quizAct(id, action),
+    onSound: (id: string, key: string, ref: string | { tts: string }) =>
+      sound.play(
+        ref,
+        (r) => assetSrc(course, r),
+        `${id}:${key}`,
+        () => undefined,
+      ),
     onMedia: (id: string, ev: 'play' | 'end', el: HTMLMediaElement) => {
       if (ev === 'play') sound.claim(el, () => el.pause());
       else rt.fire('mediaEnd', id);

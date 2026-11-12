@@ -37,6 +37,7 @@ import {
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
+import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
 import {
@@ -72,6 +73,7 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { geom } from './geom';
+import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import {
   FxSection,
@@ -1409,6 +1411,8 @@ export function Panel({ width }: { width: number }) {
   const layer = store.layer;
   const objs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   const one = objs.length === 1 ? objs[0] : null;
+  // Content Card / Quiz Card có Panel riêng (dạng, mẫu, phần, kiểu theo `look`).
+  const isCard = one?.type === 'contentCard' || one?.type === 'quizCard';
   const sameType = objs.length > 0 && objs.every((o) => o.type === objs[0].type);
   const groupId =
     objs.length > 1 && objs.every((o) => o.group && o.group === objs[0].group)
@@ -1515,7 +1519,9 @@ export function Panel({ width }: { width: number }) {
           )}
           <Geometry objs={objs} adv={adv} />
           {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} adv={adv} />}
-          {sameType && (
+          {one && isCard && <CardPanel o={one} />}
+          {one && QUIZ_OBJ_TYPES.includes(one.type) && <QuizObjPanel o={one} />}
+          {sameType && !objs.some((o) => o.type === 'contentCard' || o.type === 'quizCard') && (
             <Section
               title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
               defaultOpen={objs[0].type !== 'block'}

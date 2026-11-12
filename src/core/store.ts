@@ -20,6 +20,10 @@ export interface EditorState {
   editing: string | null;
   /** Hình đang chỉnh khung cắt ảnh. */
   cropping: string | null;
+  /** Phần đang chọn của card / quiz đang chọn (Panel hiện ô của phần đó). */
+  part: string | null;
+  /** Phần chữ của card / quiz đang sửa tại chỗ (đường dẫn trong dữ liệu card), đi cùng `editing`. */
+  editPath: string | null;
   /** Trạng thái đang xem / sửa của đối tượng đang chọn (click | selected | disabled; null = Thường). */
   stateView: string | null;
   /** Đang mở Xem trước (trình dạy phủ lên trình soạn). */
@@ -57,6 +61,8 @@ const EMPTY: EditorState = {
   groupScope: null,
   editing: null,
   cropping: null,
+  part: null,
+  editPath: null,
   stateView: null,
   preview: false,
   shown: {},
@@ -276,7 +282,9 @@ export class EditorStore {
   }
   select(
     ids: string[],
-    extra: Partial<Pick<EditorState, 'scope' | 'groupScope' | 'editing' | 'cropping'>> = {},
+    extra: Partial<
+      Pick<EditorState, 'scope' | 'groupScope' | 'editing' | 'cropping' | 'part' | 'editPath'>
+    > = {},
   ) {
     const same =
       ids.length === this.state.sel.length && ids.every((id, i) => id === this.state.sel[i]);
@@ -284,6 +292,8 @@ export class EditorStore {
       sel: ids,
       editing: null,
       cropping: null,
+      part: same ? this.state.part : null,
+      editPath: null,
       stateView: same ? this.state.stateView : null,
       ...extra,
     });

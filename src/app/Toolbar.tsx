@@ -13,10 +13,13 @@ import {
   distributeSelection,
   insertBlockTemplate,
   insertObject,
+  insertQuizObj,
   insertTemplate,
   reorderSelection,
   type BlockTemplate,
+  type QuizObjType,
 } from './commands';
+import { CardLibrary } from './CardLibrary';
 import { useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
@@ -78,14 +81,13 @@ function Split({ icon, label, dragValue, onMain, items, onPick, disabled, hint }
   );
 }
 
-const LATER6 = 'Làm ở mốc 6 (Content Card và Quiz Card)';
-
 export function Toolbar() {
   const count = useEditor((s) => s.sel.length);
   const locked = useEditor((s) => !!s.lockedLayers[s.layerId] || s.course?.status === 'done');
   const templates = useEditor((s) => s.course?.templates) ?? [];
   const mine = templates.filter((t) => t.kind === 'block');
   const ins = (k: InsertKind) => () => insertObject(k);
+  const [library, setLibrary] = useState<'contentCard' | 'quizCard' | null>(null);
   return (
     <div className="toolbar" data-testid="toolbar" role="toolbar" aria-label="Thanh công cụ">
       <div className="tb-group" aria-label="Thiết kế">
@@ -167,9 +169,38 @@ export function Toolbar() {
         />
       </div>
       <div className="tb-group" aria-label="Card">
-        <Split icon="card" label="Content Card" disabled hint={LATER6} />
-        <Split icon="quiz" label="Quiz Card" disabled hint={LATER6} />
-        <Split icon="quiz" label="Quiz" disabled hint={LATER6} items={[]} />
+        <Split
+          icon="card"
+          label="Content Card"
+          dragValue="card:media-vertical"
+          disabled={locked}
+          hint="Mở thư viện Content Card (dạng, mẫu, Mẫu của tôi)"
+          onMain={() => setLibrary('contentCard')}
+        />
+        <Split
+          icon="quiz"
+          label="Quiz Card"
+          dragValue="quiz:choice-abcd"
+          disabled={locked}
+          hint="Mở thư viện Quiz Card (dạng, mẫu, Mẫu của tôi)"
+          onMain={() => setLibrary('quizCard')}
+        />
+        <Split
+          icon="quiz"
+          label="Quiz"
+          dragValue="pickOne"
+          disabled={locked}
+          hint="Chèn Quiz đối tượng: Chọn một"
+          onMain={() => insertQuizObj('pickOne')}
+          items={[
+            { id: 'pickOne', label: 'Chọn một' },
+            { id: 'pickMany', label: 'Chọn nhiều' },
+            { id: 'dragDrop', label: 'Kéo thả' },
+            { id: 'textEntry', label: 'Nhập chữ' },
+            { id: 'hotspotQuiz', label: 'Quiz vùng bấm' },
+          ]}
+          onPick={(id) => insertQuizObj(id as QuizObjType)}
+        />
       </div>
       <div className="tb-group" aria-label="Layer">
         <Split
@@ -232,6 +263,7 @@ export function Toolbar() {
           onClick={() => reorderSelection('down')}
         />
       </div>
+      {library && <CardLibrary kind={library} onClose={() => setLibrary(null)} />}
     </div>
   );
 }
