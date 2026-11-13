@@ -5,11 +5,13 @@ import type { Obj } from '../core/types';
 import {
   addBlockChild,
   addChildLabel,
+  addGridLine,
   BLOCK_SPACING,
   deleteSelection,
   duplicateSelection,
   fillInBlock,
   resetBlockSpacing,
+  saveBlockTemplate,
   setFreeInBlock,
   setProps,
   wrapInBlock,
@@ -93,15 +95,30 @@ export function QuickBar() {
         })}
       {block && (
         <>
-          {btn(`+ ${addChildLabel(block)}`, () => void addBlockChild(block.id), {
-            title: 'Thêm vào cuối Block: nhân đôi con cuối cùng (Block trống thì thêm Block con)',
-          })}
+          {block.layout?.mode === 'grid' ? (
+            <>
+              {btn('+ Thêm hàng', () => void addGridLine(block.id, 'row'), {
+                title: 'Thêm một hàng ô trống vào cuối lưới',
+              })}
+              {btn('+ Thêm cột', () => void addGridLine(block.id, 'col'), {
+                title: 'Thêm một cột ô trống vào bên phải lưới',
+              })}
+            </>
+          ) : (
+            btn(`+ ${addChildLabel(block)}`, () => void addBlockChild(block.id), {
+              title: 'Thêm vào cuối Block: nhân đôi con cuối cùng (Block trống thì thêm Block con)',
+            })
+          )}
           {btn('Đặt lại khoảng cách, lề', () => void resetBlockSpacing(block.id), {
             off: spacingDefault,
             title: 'Đưa khoảng cách và lề của Block về thông số gốc',
           })}
         </>
       )}
+      {block &&
+        btn('Lưu vào Mẫu của tôi…', () => void saveBlockTemplate(block.id), {
+          title: 'Lưu Block này (kèm các con) vào Mẫu của tôi',
+        })}
       {objs.length > 1 &&
         btn('Gói vào Block', wrapInBlock, {
           title: 'Gói các đối tượng đang chọn vào một Block (Ctrl Alt G)',

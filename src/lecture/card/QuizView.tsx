@@ -20,12 +20,14 @@ import {
   blanksOf,
   correctResp,
   isAnswered,
+  isExam,
   parseTemplate,
   quizDataOf,
   sortItems,
   startQuiz,
   tfList,
   tokensOf,
+  triesLimit,
   wordBank,
   type QState,
   type Question,
@@ -887,7 +889,9 @@ function useQuiz(env: CardEnv) {
     const tok = (ctx.course.theme.tokens.quiz ?? {}) as Record<string, unknown>;
     if (kind === 'ok') return String(tok.okText ?? 'Great!');
     if (kind === 'no') return String(tok.noText ?? 'Try again!');
-    if (kind === 'fail') return String(tok.failText ?? '');
+    // Bài kiểm tra: sai là hết lượt ngay, nên luôn có chữ báo sai.
+    if (kind === 'fail')
+      return String(tok.failText || (isExam(quiz) ? (tok.wrongText ?? 'Incorrect') : ''));
     return '';
   };
   return { quiz, run, live, act, setter, fbText };
@@ -919,7 +923,11 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const cur = quiz.questions[at];
   const s = run.qs[cur.id];
   const hasCheck = on('check');
-  const limit = quiz.tries ?? 0;
+  const limit = triesLimit(quiz);
+  const exam = isExam(quiz);
+  // Bài kiểm tra: làm xong thì mở bảng điểm; "Xem lại" quay về các câu (đã khóa, có đánh dấu đúng / sai).
+  const [sum, setSum] = useState(false);
+  const showSum = live && exam && run.complete && sum;
   const text = quiz.text ?? {};
   const list = all ? quiz.questions.map((q, i) => ({ q, i })) : [{ q: cur, i: at }];
   const needSubmit = (q: Question) => hasCheck || !AUTO_KINDS.has(q.kind);
@@ -1062,7 +1070,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           {show('score') && (
             <span className="lq-score" data-part="score" data-testid="quiz-score">
               {text.score ?? 'Điểm'} {run.score}/{run.max}
-              {limit > 0 && !all
+              {limit > 0 && !all && !exam
                 ? ` · ${text.tries ?? 'Lượt'} ${Math.min(s.tries + (s.done ? 0 : 1), limit)}/${limit}`
                 : ''}
             </span>
@@ -1075,6 +1083,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
               title="Làm lại"
               onClick={(e) => {
                 e.stopPropagation();
+                setSum(false);
                 act({ t: 'reset' });
               }}
             >
@@ -1099,9 +1108,46 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           />
         </div>
       )}
-      <div className="lq-main" data-fit>
-        {list.map(block)}
-      </div>
+      {showSum ? (
+        <div className="lq-main lq-sum" data-testid="quiz-summary">
+          <div className="lq-sum__score">
+            {text.score ?? 'Điểm'} {run.score}/{run.max}
+          </div>
+          <div className="lq-sum__pass" data-pass={run.passed ? '1' : '0'}>
+            {run.passed ? (text.pass ?? 'Đạt') : (text.failed ?? 'Chưa đạt')}
+          </div>
+          <ol className="lq-sum__list">
+            {quiz.questions.map((q, i) => (
+              <li key={q.id} data-ok={run.qs[q.id].ok ? '1' : '0'}>
+                <button
+                  type="button"
+                  className="lq-sum__item"
+                  title="Xem lại câu này"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSum(false);
+                    act({ t: 'go', at: i });
+                  }}
+                >
+                  <span className="lq-sum__mark" aria-hidden="true">
+                    <Ico name={run.qs[q.id].ok ? 'check' : 'cross'} />
+                  </span>
+                  <span className="lq-sum__q">
+                    {i + 1}. {q.prompt}
+                  </span>
+                  <span className="lq-sum__pts">
+                    {run.qs[q.id].score}/{typeof q.points === 'number' ? q.points : 1}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <div className="lq-main" data-fit>
+          {list.map(block)}
+        </div>
+      )}
       <div className="lq-foot">
         <div
           className="lq-fb"
@@ -1111,8 +1157,8 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           data-mode={mode}
           data-testid="quiz-feedback"
         >
-          {fbText(last)}
-          {run.complete && n > 1 && (
+          {showSum ? '' : fbText(last)}
+          {run.complete && n > 1 && !showSum && (
             <span data-testid="quiz-result">
               {' '}
               {text.score ?? 'Điểm'} {run.score}/{run.max} ·{' '}
@@ -1142,7 +1188,21 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             {text.check ?? 'Submit'}
           </Btn>
         )}
-        {live && !all && done && at < n - 1 && (
+        {live && exam && run.complete && !showSum && !all && at > 0 && (
+          <button
+            type="button"
+            className="lq-btn lq-btn--line"
+            data-testid="quiz-prev"
+            aria-label="Câu trước"
+            onClick={(e) => {
+              e.stopPropagation();
+              act({ t: 'go', at: at - 1 });
+            }}
+          >
+            ‹
+          </button>
+        )}
+        {live && !all && done && at < n - 1 && !showSum && (
           <button
             type="button"
             className="lq-btn"
@@ -1154,6 +1214,47 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           >
             {text.next ?? 'Tiếp'} ›
           </button>
+        )}
+        {live && exam && run.complete && !showSum && (all || at === n - 1) && (
+          <button
+            type="button"
+            className="lq-btn"
+            data-testid="quiz-to-summary"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSum(true);
+            }}
+          >
+            {text.result ?? 'Kết quả'} ›
+          </button>
+        )}
+        {showSum && (
+          <>
+            <button
+              type="button"
+              className="lq-btn lq-btn--line"
+              data-testid="quiz-review"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSum(false);
+                act({ t: 'go', at: 0 });
+              }}
+            >
+              {text.review ?? 'Xem lại'}
+            </button>
+            <button
+              type="button"
+              className="lq-btn"
+              data-testid="quiz-retry"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSum(false);
+                act({ t: 'reset' });
+              }}
+            >
+              {text.retry ?? 'Làm lại'}
+            </button>
+          </>
         )}
       </div>
     </div>
@@ -1177,7 +1278,7 @@ export function QuizObjView({ env }: { env: CardEnv }) {
   const s = run.qs[q.id];
   const zone = obj.type === 'hotspotQuiz';
   const cols = typeof c.cols === 'number' && c.cols > 0 ? c.cols : null;
-  const limit = quiz.tries ?? 0;
+  const limit = triesLimit(quiz);
   return (
     <div
       className="lc lq lq--obj"

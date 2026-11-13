@@ -94,7 +94,20 @@
   gap: var(--ui-space-3);
   padding-top: var(--ui-space-3);
   overflow: auto;
-  align-items: start;
+  /* Mọi ô mẫu cao bằng nhau, ảnh thu nhỏ nằm giữa, tên nằm đáy. */
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+.cl-grid .cl-item {
+  height: 100%;
+  min-height: 190px;
+  justify-content: space-between;
+}
+.cl-grid .cl-item > .cl-thumb {
+  margin: auto 0;
+}
+.cl-grid .cl-mine > .cl-item {
+  flex: 1;
 }
 .cl-item {
   display: flex;

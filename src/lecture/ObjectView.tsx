@@ -317,6 +317,12 @@ export function ObjectView({
   const style: CSSProperties = { ...placement(obj, parent, ctx), ...boxCss(r) };
   // Giá trị suy ra: Disabled chưa chỉnh riêng thì mờ đi.
   if (st === 'disabled' && !diff) style.opacity = r.opacity * 0.5;
+  // Click / Selected chưa chỉnh riêng: giao diện mặc định theo theme để thấy khác Thường.
+  if (st === 'click' && !diff) style.filter = 'brightness(0.86)';
+  if (st === 'selected' && !diff) {
+    style.outline = `${Math.max(2, 4 * u)}px solid ${colorOf(theme, 'token:color.primary', 'primary')}`;
+    style.outlineOffset = Math.max(1, 3 * u);
+  }
   const enter = ctx.play && ctx.vis !== undefined ? String(obj.fx?.enter ?? 'none') : 'none';
   if (enter !== 'none' && obj.fx?.enterDelay)
     style.animationDelay = `${Number(obj.fx.enterDelay)}s`;
@@ -372,7 +378,7 @@ export function ObjectView({
         style.background = colorOf(theme, item.color, 'secondary');
       if (item.kind !== 'color') style.background = undefined;
       body = (
-        <>
+        <span className="lt-img__clip">
           {src ? (
             <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />
           ) : item.kind !== 'color' ? (
@@ -387,7 +393,7 @@ export function ObjectView({
               {item.text}
             </span>
           )}
-        </>
+        </span>
       );
       break;
     }

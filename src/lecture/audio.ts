@@ -24,4 +24,7 @@ export interface AudioCtl {
   position: () => { t: number; d: number } | null;
   seek: (frac: number) => void;
   restart: () => void;
+  /** Tạm dừng / phát tiếp âm đang phát (không dừng hẳn). */
+  togglePause?: () => void;
+  isPaused?: () => boolean;
 }

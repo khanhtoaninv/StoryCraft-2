@@ -10,8 +10,10 @@ import { store, useEditor } from './ctx';
 export function useCtx() {
   const course = useEditor((s) => s.course)!;
   const theme = course.theme;
+  // Chọn một màu trong bảng màu theme = chỉnh riêng: lưu mã màu cố định, đổi theme không đổi theo.
+  // Ô chưa chạm vẫn theo theme (giá trị mặc định là token).
   const swatches: Swatch[] = Object.entries(theme.tokens.color).map(([name, color]) => ({
-    ref: `token:color.${name}`,
+    ref: color.toUpperCase(),
     color,
     name,
   }));

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
-import { applyMode, initMode, writePref, type UiMode } from '../ui/prefs';
+import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
 import { storage, store, useEditor } from './ctx';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
@@ -15,6 +15,7 @@ const playFromHash = () => /^#\/play\/(.+)$/.exec(location.hash)?.[1] ?? null;
 
 export function App() {
   const [mode, setMode] = useState<UiMode>(initMode);
+  useState(initMotion);
   const [route, setRoute] = useState<string | null>(idFromHash);
   const [playId, setPlayId] = useState<string | null>(playFromHash);
   const openId = useEditor((s) => s.course?.id ?? null);

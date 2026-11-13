@@ -137,14 +137,15 @@ test('L5 + D10: nhân đôi hàng tạo hàng mới bên dưới; "+ Thêm hàng
   expect(await flow(page, root.id)).toHaveLength(2);
 });
 
-test('D10: "+ Thêm ô" ở lưới đã đầy thì thêm một hàng lưới; Block trống thì thêm Block con', async ({
+test('D10: lưới "+ Thêm hàng" thêm đủ một hàng ô; Block trống thì thêm Block con', async ({
   page,
 }) => {
   await tool(page, 'Block').click();
   await picker(page).getByRole('menuitem', { name: 'Lưới 2 × 2' }).click();
-  await panel(page).getByRole('button', { name: '+ Thêm ô' }).click();
+  // Bản 0.6.9: lưới không còn "+ Thêm ô"; thêm hàng / cột tạo đủ ô trống cho cả hàng / cột.
+  await panel(page).getByRole('button', { name: '+ Thêm hàng' }).click();
   const grid = await objByName(page, 'Lưới');
-  expect(await flow(page, grid.id)).toHaveLength(5);
+  expect(await flow(page, grid.id)).toHaveLength(6);
   expect(grid.layout).toMatchObject({ cols: 2, rows: 3 });
 
   await tool(page, 'Block').click();

@@ -71,6 +71,9 @@ export function Player({
           () => source && rt.fire('mediaEnd', source),
         ),
       stopAudio: () => sound.stop(),
+      stopAudioOf: (id) => {
+        if (sound.playing === id) sound.stop();
+      },
       openLink: (url) => {
         links.push(url);
         window.open(url, '_blank', 'noopener');
@@ -183,6 +186,18 @@ export function Player({
     }
     return null;
   };
+  /** Đối tượng có kiểu bấm ở chỗ bấm (đi ngược lên Block cha), dù có trigger hay không. */
+  const pressTarget = (target: EventTarget): string | null => {
+    let el = (target as HTMLElement).closest?.<HTMLElement>('[data-oid]') ?? null;
+    while (el) {
+      const id = el.dataset.oid!;
+      if (rt.stateOf(id) === 'disabled') return null;
+      const obj = rt.findObj(id)?.obj;
+      if (obj && pressFxOf(obj, course.theme) !== 'none') return id;
+      el = el.parentElement?.closest<HTMLElement>('[data-oid]') ?? null;
+    }
+    return null;
+  };
   const release = () => {
     const p = press.current;
     if (p.hold) clearTimeout(p.hold);
@@ -193,7 +208,7 @@ export function Player({
   const onPointerDown = (e: PointerEvent) => {
     const p = press.current;
     p.held = false;
-    const id = pick(e.target, ['click', 'dblclick', 'hold']);
+    const id = pick(e.target, ['click', 'dblclick', 'hold']) ?? pressTarget(e.target);
     if (!id) return;
     p.at = Date.now();
     setPressed(id);
@@ -223,7 +238,13 @@ export function Player({
     badges,
     playing,
     onBadge: (id: string) => rt.badge(id),
-    audioCtl: { position: sound.position, seek: sound.seek, restart: sound.restart },
+    audioCtl: {
+      position: sound.position,
+      seek: sound.seek,
+      restart: sound.restart,
+      togglePause: sound.togglePause,
+      isPaused: sound.isPaused,
+    },
     clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
     quizRuns: run.quiz,
     onQuiz: (id: string, action: QuizAction) => rt.quizAct(id, action),
@@ -276,9 +297,10 @@ export function Player({
                 return;
               }
               const id = pick(e.target, ['click']);
-              if (!id) return;
-              pressSound(id);
-              rt.interact('click', id);
+              // Âm bấm chung phát theo đối tượng có kiểu bấm, không phụ thuộc trigger.
+              const pressId = id ?? pressTarget(e.target);
+              if (pressId) pressSound(pressId);
+              if (id) rt.interact('click', id);
             }}
             onDoubleClick={(e) => {
               const id = pick(e.target, ['dblclick']);

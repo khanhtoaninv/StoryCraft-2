@@ -2,6 +2,7 @@
 // và áp định dạng cho phần chữ đang bôi.
 import type { Theme } from '../core/types';
 import { normalizeRuns, serializeRuns, type Run } from '../lecture/rich';
+import { colorOf } from '../lecture/theme';
 
 type Fmt = Omit<Run, 'text'>;
 
@@ -13,12 +14,14 @@ function toHex(css: string): string | null {
   return `#${[m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
-/** Màu trùng một màu của theme thì lưu thành tham chiếu token (đổi theme thì đổi theo). */
-function colorRef(css: string, theme: Theme): string | undefined {
-  const hex = toHex(css);
-  if (!hex) return undefined;
-  const hit = Object.entries(theme.tokens.color).find(([, v]) => v.toUpperCase() === hex);
-  return hit ? `token:color.${hit[0]}` : hex;
+/** Màu người dùng chọn cho chữ trong dòng là chỉnh riêng: lưu mã màu cố định (đổi theme không đổi theo). */
+function colorRef(css: string): string | undefined {
+  return toHex(css) ?? undefined;
+}
+/** Tham chiếu màu cũ (token) còn đúng với màu đang vẽ thì giữ nguyên, không đổi ngầm thành mã màu. */
+function sameAsData(dataColor: string | undefined, css: string, theme: Theme): boolean {
+  if (!dataColor) return false;
+  return toHex(colorOf(theme, dataColor)) === toHex(css);
 }
 
 const FONT_SIZE: Record<string, number> = { '1': 0.75, '2': 0.75, '5': 1.5, '6': 1.5, '7': 1.5 };
@@ -55,9 +58,10 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       f.u = true;
     const dataColor = node.dataset.color;
     const fontColor = node.tagName === 'FONT' ? node.getAttribute('color') : null;
-    if (fontColor) f.color = colorRef(fontColor, theme) ?? f.color;
+    if (fontColor) f.color = colorRef(fontColor) ?? f.color;
+    else if (st.color && sameAsData(dataColor, st.color, theme)) f.color = dataColor;
     else if (st.color && !(dataColor && toHex(st.color) === null))
-      f.color = colorRef(st.color, theme) ?? f.color;
+      f.color = colorRef(st.color) ?? f.color;
     else if (dataColor) f.color = dataColor;
     const fontSize = node.tagName === 'FONT' ? node.getAttribute('size') : null;
     if (fontSize) f.size = FONT_SIZE[fontSize];

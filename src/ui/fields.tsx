@@ -1,6 +1,6 @@
 // Điều khiển dùng chung của Panel (SPEC §8.5): ô số kéo nhãn, công tắc, nhóm nút, mục gập, ô màu.
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { readPref, writePref } from './prefs';
 import './ui.css';
 
@@ -192,6 +192,8 @@ export interface Option<T extends string> {
   value: T;
   label: string;
   title?: string;
+  /** Vẽ icon thay chữ; nhãn vẫn là tên đọc được của nút (aria-label, chú thích). */
+  icon?: IconName;
 }
 /** Nhóm nút (segmented) cho lựa chọn ít. value = null khi nhiều đối tượng có giá trị khác nhau. */
 export function Segmented<T extends string>({
@@ -214,10 +216,11 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           title={o.title ?? o.label}
-          className="ui-seg__btn"
+          aria-label={o.icon ? o.label : undefined}
+          className={`ui-seg__btn${o.icon ? ' ui-seg__btn--icon' : ''}`}
           onClick={() => onChange(o.value)}
         >
-          {o.label}
+          {o.icon ? <Icon name={o.icon} /> : o.label}
         </button>
       ))}
     </div>
@@ -308,12 +311,12 @@ export function ColorField({
           <div className="ui-color__grid" data-lecture="swatches">
             {swatches.map((s) => (
               <button
-                key={s.ref}
+                key={s.name}
                 type="button"
                 className="ui-color__sw"
                 title={s.name}
                 aria-label={`Màu theme ${s.name}`}
-                aria-pressed={value === s.ref}
+                aria-pressed={value === s.ref || value === `token:color.${s.name}`}
                 style={{ background: s.color }}
                 onClick={() => {
                   onChange(s.ref);
@@ -351,7 +354,8 @@ export function ColorField({
   );
 }
 function swatchName(value: string, swatches: Swatch[]) {
-  return swatches.find((s) => s.ref === value)?.name ?? value;
+  const s = swatches.find((x) => x.ref === value || `token:color.${x.name}` === value);
+  return s?.name ?? value;
 }
 
 export interface MenuItem {

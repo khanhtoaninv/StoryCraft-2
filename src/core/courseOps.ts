@@ -23,7 +23,7 @@ export function newLayer(base: boolean, name?: string): Layer {
     base,
     kind: 'normal',
     owner: null,
-    props: { hideOthers: true, blockBelow: true, closeButton: !base, pauseBase: false },
+    props: { hideOthers: false, blockBelow: true, closeButton: !base, pauseBase: false },
     bg: base
       ? { color: 'token:color.paper', opacity: 1, image: null }
       : { color: 'token:color.overlay', opacity: 0.8, image: null },

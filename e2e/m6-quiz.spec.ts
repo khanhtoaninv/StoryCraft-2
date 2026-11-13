@@ -76,6 +76,8 @@ function quizCard(questions: Record<string, unknown>[], extra: Record<string, un
         ...q,
       })),
       tries: 2,
+      // Các kiểm ở tệp này kiểm chế độ luyện tập (thử lại theo lượt); chế độ bài kiểm tra kiểm ở sua-1.spec.ts.
+      exam: false,
       passPct: 80,
       shuffle: false,
       feedback: { mode: 'bar', sound: true, confetti: true },

@@ -129,6 +129,43 @@ const PATHS = {
   alignBottom: <path d="M4 20h16M8 6h3v10H8zM14 10h3v6h-3z" />,
   distH: <path d="M4 4v16M20 4v16M10 8h4v8h-4z" />,
   distV: <path d="M4 4h16M4 20h16M8 10h8v4H8z" />,
+  aroundH: <path d="M3 4v16M21 4v16M7 8h3v8H7zM14 8h3v8h-3z" />,
+  aroundV: <path d="M4 3h16M4 21h16M8 7h8v3H8zM8 14h8v3H8z" />,
+  stretchH: <path d="M4 4v16M20 4v16M7 9h10v6H7z" />,
+  stretchV: <path d="M4 4h16M4 20h16M9 7h6v10H9z" />,
+  textLeft: <path d="M4 6h16M4 10h10M4 14h16M4 18h8" />,
+  textCenter: <path d="M4 6h16M7 10h10M4 14h16M8 18h8" />,
+  textRight: <path d="M4 6h16M10 10h10M4 14h16M12 18h8" />,
+  textTop: <path d="M4 4h16M12 20V8M8 12l4-4 4 4" />,
+  textMiddle: <path d="M4 12h16M12 3v5M10 6l2 2 2-2M12 21v-5M10 18l2-2 2 2" />,
+  textBottom: <path d="M4 20h16M12 4v12M8 12l4 4 4-4" />,
+  boxFixed: <rect x="4" y="6" width="16" height="12" rx="1" />,
+  boxFitH: <path d="M4 8h16v8H4zM12 2v4M10 4l2 2 2-2M12 22v-4M10 20l2-2 2 2" />,
+  boxFitW: <path d="M8 6h8v12H8zM2 12h4M4 10l2 2-2 2M22 12h-4M20 10l-2 2 2 2" />,
+  shadowNone: (
+    <>
+      <rect x="5" y="5" width="14" height="14" rx="2" />
+      <path d="M5 19 19 5" />
+    </>
+  ),
+  shadowSoft: (
+    <>
+      <rect x="4" y="4" width="13" height="13" rx="2" />
+      <path d="M8 20h10a2 2 0 0 0 2-2V8" strokeDasharray="2 2" />
+    </>
+  ),
+  shadowSolid: (
+    <>
+      <rect x="4" y="4" width="13" height="13" rx="2" />
+      <path d="M8 20h10a2 2 0 0 0 2-2V8" />
+    </>
+  ),
+  shapeRect: <rect x="4" y="6" width="16" height="12" rx="1" />,
+  shapeCircle: <circle cx="12" cy="12" r="8" />,
+  volume: (
+    <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" />
+  ),
+  upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,

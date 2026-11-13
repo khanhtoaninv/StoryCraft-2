@@ -5,7 +5,7 @@ Bộ kiểm tự động không thay thế phần này: nó không "nhìn" đư�
 
 ## 0. Chuẩn bị
 - Chạy app: `npm ci` (lần đầu) rồi `npm run dev`, mở địa chỉ in ra (thường `http://localhost:5173`). Dùng Chrome hoặc Edge bản mới.
-- Số bản hiện ở thanh trên (chữ nhỏ cạnh trạng thái lưu), đối chiếu với `package.json` (hiện `0.6.2`).
+- Số bản hiện ở thanh trên (chữ nhỏ cạnh trạng thái lưu), đối chiếu với `version` trong `package.json` (hai số phải giống nhau).
 - Nên mở thêm một cửa sổ ẩn danh để thử "máy sạch" (chưa có dữ liệu).
 - Kích thước màn hình thử: 1280 × 720 và 1920 × 1080.
 - Tệp mẫu: `docs/vi-du/course-mau.json`. Ảnh thử: một vài ảnh PNG/JPG bất kỳ; một tệp mp3 và một tệp mp4 ngắn.
@@ -197,6 +197,46 @@ Các mục dưới đây là thay đổi theo đánh giá mốc 0–4 của bạ
 - [ ] Bấm nút loa ở góc: lần 1 phát, lần 2 dừng; hình 2 đang hiện thì phát âm 2.
 - [ ] Đang phát, rê chuột vào nút loa: hiện thanh thời gian (kéo để tua) và nút nghe lại.
 - [ ] Mở course cũ (bản 2) có âm khi bấm: âm vẫn còn, nay nghe bằng nút loa.
+
+## Kiểm lại sau đợt sửa theo kiểm tay lần 2 (bản 0.6.9)
+Các mục dưới là thay đổi theo ghi chú kiểm tay lần 2 của bạn. Dùng course mới hoặc `docs/vi-du/course-thu-nghiem.json`.
+
+**Lỗi đã sửa**
+- [ ] Theme "Biển đêm": bấm một Nút **không có trigger** vẫn nghe tiếng "pop".
+- [ ] Block "Lưới 2 × 2": Panel › Bố cục có hai dòng **Số cột**, **Số hàng**. Đặt 4 cột × 3 hàng: lưới có đủ 12 ô, ô nào cũng có viền nét đứt. Giảm xuống: ô trống tự bỏ; ô có nội dung thì hỏi trước, bỏ thì vào Trash.
+- [ ] Lưới: thanh thao tác nhanh và Panel có **+ Thêm hàng**, **+ Thêm cột** (thêm đủ cả hàng / cột ô trống).
+- [ ] Quiz Card "Chọn hình đúng": ở cuối mỗi dòng đáp án có nút tải hình; tải xong ô đáp án hiện ảnh thay emoji. Ảnh câu hỏi tải lên thì phần Media tự bật nên thấy ngay.
+- [ ] Hình hẹp (rộng khoảng 140) có âm: khi đang phát, rê chuột vào nút loa thấy **trọn** thanh thời gian (không bị cắt), kể cả khi Hình nằm trong Block hẹp.
+- [ ] Mở layer Audio / Video / Ảnh / Link: nút loa của Hình ở Base layer **không** nổi lên trên layer đang mở.
+- [ ] Content Card: mục **Kiểu** mở sẵn. Card ảnh: Panel có mục **Ảnh, video, âm thanh** ngay cả khi chưa bấm vào phần nào; tải lên thì phần tương ứng tự bật (kể cả video của mẫu Video).
+
+**Dễ tìm hơn**
+- [ ] Bỏ chọn mọi thứ (Panel Slide): mục **Khung và theme (cả course)** có ô **Tỉ lệ khung** và nút **Đưa cả slide về theme**.
+- [ ] Chọn một Block: thanh thao tác nhanh có **Lưu vào Mẫu của tôi…**; Panel Block có mục riêng **Mẫu của tôi**.
+- [ ] Menu course (⋯): **Giảm chuyển động: theo hệ điều hành / luôn giảm / không giảm**. Chọn "luôn giảm" rồi Xem trước: nền động và pháo giấy tắt.
+- [ ] Panel layer phụ: mục **Khung cắt (khung nội dung)** có dòng giải thích.
+
+**Hành vi đổi**
+- [ ] Chọn một màu trong bảng màu theme cho chữ / nền, rồi đổi theme: màu đã chọn **giữ nguyên**; ô chưa chạm đổi theo theme. Có thông báo "N đối tượng có chỉnh riêng giữ nguyên". Menu course › **Đưa cả course về theme…** (có hỏi) đưa tất cả về theme.
+- [ ] Tạo layer mới: "Ẩn layer khác" **tắt** sẵn. Mở layer 2 từ layer 1: layer 1 vẫn hiện bên dưới; đóng layer 2 thì còn layer 1.
+- [ ] Panel layer phụ › **Khi mở lại: Đặt lại / Giữ nguyên**. Đặt lại: đóng rồi mở lại layer thì đối tượng trong layer về trạng thái đầu.
+- [ ] Trạng thái **Click** (đang bấm): đối tượng tối đi; **Selected**: có viền màu nhấn. Chỉnh riêng ở Panel thì dùng phần chỉnh riêng.
+- [ ] Trigger: hành động thứ ba của layer tên là **Đảo hiện / ẩn layer** (Hiện layer và Ẩn layer vẫn là hai hành động riêng).
+- [ ] Quiz Card nhiều câu: mặc định là **bài kiểm tra**: mỗi câu một lượt, Submit xong hiện đúng / sai và đáp án đúng, bấm **Tiếp**; hết câu bấm **Kết quả** ra bảng điểm (điểm, Đạt / Chưa đạt, danh sách câu ✓ ✗); **Xem lại** từng câu, **Làm lại** từ đầu. Panel Chấm › tắt "Bài kiểm tra" thì về chế độ luyện tập (thử lại theo số lượt).
+- [ ] Màn danh sách: xóa course thì course vào **Thùng rác** (ghi còn 30 ngày); **Khôi phục** được; **Xóa hẳn** có hỏi.
+
+**Hình, Text, Block**
+- [ ] Hình: mục Nội dung có cả **Tải ảnh lên…** và **Tải âm thanh cho hình này…**. Hình 2 chưa có âm riêng thì ghi "Dùng âm của hình đầu".
+- [ ] Khi dạy: đang phát thì nút loa thành **Stop** (bấm để tắt); rê chuột có nút **Tạm dừng / Phát tiếp** cạnh nút nghe lại. Bấm sang hình kế thì âm cũ dừng.
+- [ ] Hình chữ nhật, bấm Dạng **Tròn**: thành hình tròn, đường kính bằng cạnh ngắn; sau đó co kéo tự do.
+- [ ] Loại hình chỉ còn **Màu đặc / Ảnh**; chọn Ảnh mà chưa tải tệp thì hiện ảnh mẫu.
+- [ ] Panel Text: Căn ngang, Căn dọc, Khung, Bóng, Bóng chữ là icon (rê chuột thấy tên). Panel Block: Căn chính, Căn phụ là icon, đổi theo hướng dàn.
+
+**Content Card**
+- [ ] Thư viện Content Card / Quiz Card: các ô mẫu cao bằng nhau.
+- [ ] Mục Kiểu: **Không nền**, **Ảnh nền**, **Giãn dòng**; Card ảnh có **Khung ảnh (%)** để chia phần ảnh / phần chữ; Sơ đồ có **Cỡ chữ ô** (Flow có thêm **Cỡ số bước**).
+- [ ] Cảnh báo chữ nhỏ chỉ hiện khi **Hệ số co dưới 1,0**.
+- [ ] Flashcard: **Loại thẻ** Chữ – Chữ / Chữ – Hình / Chữ – Hình – Video; mỗi mặt gắn được ảnh, video, âm. Thư viện có thêm hai mẫu "Chữ – Hình", "Chữ – Hình – Video".
 
 ## Lỗi tìm thấy
 | # | Mốc | Bước tái hiện | Mong đợi | Thực tế |

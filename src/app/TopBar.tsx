@@ -7,9 +7,15 @@ import { EditableName } from '../ui/EditableName';
 import { Menu, type MenuItem } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
-import type { UiMode } from '../ui/prefs';
+import { readPref, setMotion, type MotionPref, type UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
-import { applyTheme, changeRatio, renameCourse } from './commands';
+import {
+  applyTheme,
+  changeRatio,
+  overrideCount,
+  renameCourse,
+  resetScopeToTheme,
+} from './commands';
 import { store, useEditor } from './ctx';
 import { openPreview } from './interact';
 
@@ -33,6 +39,18 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const [menu, setMenu] = useState(false);
   const [themeMenu, setThemeMenu] = useState(false);
   const themeFile = useRef<HTMLInputElement>(null);
+  const [motion, setMotionPref] = useState<MotionPref>(() =>
+    readPref<MotionPref>('motion', 'auto'),
+  );
+  /** Báo sau khi đổi theme: ô đã chỉnh riêng giữ nguyên, chỉ ô chưa chạm đổi theo. */
+  const themeToast = (name: string) => {
+    const n = overrideCount('course');
+    toast(
+      n
+        ? `Đã đổi sang theme "${name}". ${n} đối tượng có chỉnh riêng giữ nguyên (muốn đổi theo: Menu course › Đưa cả course về theme).`
+        : `Đã đổi sang theme "${name}".`,
+    );
+  };
 
   const themeItems: MenuItem[] = [
     ...BUILTIN_THEMES.map((t) => ({
@@ -48,6 +66,18 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       id: `ratio:${r}`,
       label: `Tỉ lệ khung ${r}${course.frame.ratio === r ? ' ✓' : ''}`,
     })),
+    { id: 'theme-reset', label: 'Đưa cả course về theme…' },
+    ...(
+      [
+        ['auto', 'theo hệ điều hành'],
+        ['reduce', 'luôn giảm'],
+        ['full', 'không giảm'],
+      ] as const
+    ).map(([v, l]) => ({
+      id: `motion:${v}`,
+      label: `Giảm chuyển động: ${l}${motion === v ? ' ✓' : ''}`,
+      hint: 'Hiệu ứng của bài giảng. "Theo hệ điều hành": Windows › Cài đặt › Trợ năng › Hiệu ứng hình ảnh; macOS › Cài đặt › Trợ năng › Màn hình › Giảm chuyển động.',
+    })),
     { id: 'export', label: 'Xuất course (JSON)' },
     { id: 'kho', label: 'Kho bài', disabled: true, hint: 'Làm ở mốc 8' },
     { id: 'giaotrinh', label: 'Giáo trình', disabled: true, hint: 'Làm ở mốc 8' },
@@ -55,7 +85,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const pick = (id: string) => {
     if (id.startsWith('theme:')) {
       const t = BUILTIN_THEMES.find((x) => x.id === id.slice(6));
-      if (t && applyTheme(t)) toast(`Đã đổi sang theme "${t.name}".`);
+      if (t && applyTheme(t)) themeToast(t.name);
     } else if (id === 'theme-import') themeFile.current?.click();
     else if (id === 'theme-export')
       downloadText(
@@ -63,7 +93,12 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         JSON.stringify(course.theme, null, 2),
       );
     else if (id.startsWith('ratio:')) void changeRatio(id.slice(6) as Ratio);
-    else if (id === 'export')
+    else if (id === 'theme-reset') void resetScopeToTheme('course');
+    else if (id.startsWith('motion:')) {
+      const next = id.slice(7) as MotionPref;
+      setMotion(next);
+      setMotionPref(next);
+    } else if (id === 'export')
       downloadText(`${safeFilename(course.title)}.json`, exportCourseJson(store.course));
   };
   const importTheme = async (file: File) => {
@@ -75,7 +110,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         `Theme thiếu ${res.filled.length} khóa (${res.filled.slice(0, 3).join(', ')}${res.filled.length > 3 ? '…' : ''}): đã lấy từ theme mặc định.`,
         'warn',
       );
-    } else toast(`Đã nhập theme "${res.theme.name}".`);
+    } else themeToast(res.theme.name);
   };
 
   return (
