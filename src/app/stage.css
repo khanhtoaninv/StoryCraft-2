@@ -525,3 +525,13 @@
     transition: none;
   }
 }
+
+/* Khi soạn: biểu tượng loa ở góc đối tượng có âm bấm được để chọn âm (quick menu, Panel của âm). */
+[data-testid='canvas'] .lt-badge[data-badge='audio'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+[data-testid='canvas'] .lt-badge[data-picked] {
+  outline: calc(2px * var(--inv, 1)) solid var(--ui-accent);
+  outline-offset: calc(2px * var(--inv, 1));
+}

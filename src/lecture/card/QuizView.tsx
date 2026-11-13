@@ -13,10 +13,21 @@ import {
   type ReactNode,
 } from 'react';
 import { plainText } from '../rich';
+import { LectureIcon } from '../icons';
 import { RichText } from '../RichText';
 import './card.css';
 import './quiz.css';
-import { hideOrder, Ico, liveScale, Pic, Txt, useFit, useRootRef, type CardEnv } from './kit';
+import {
+  hideOrder,
+  Ico,
+  liveScale,
+  Pic,
+  Txt,
+  useFit,
+  useRootRef,
+  type CardEnv,
+  type Crop,
+} from './kit';
 import { DEFAULT_SCALE, lookVars } from './model';
 import {
   blanksOf,
@@ -207,8 +218,17 @@ function Choice({ env, q, qi, s, live, card, variant, set, reveal = true }: Body
             {view === 'image' &&
               (o.img ? (
                 <Pic env={env} src={o.img} className="lq-opt__img" />
+              ) : o.icon ? (
+                <span className="lq-opt__icon">
+                  <LectureIcon name={o.icon} />
+                </span>
+              ) : o.emoji ? (
+                <span className="lq-opt__emoji">{o.emoji}</span>
               ) : (
-                <span className="lq-opt__emoji">{o.emoji || '❓'}</span>
+                // Ô trống: hình đại diện, chờ tải ảnh / chọn icon (SPEC: mẫu "chọn hình").
+                <span className="lq-opt__icon lq-opt__ph" data-empty="1">
+                  <LectureIcon name="picture" />
+                </span>
               ))}
             {view !== 'image' && o.emoji && <span>{o.emoji}</span>}
             {card ? (
@@ -986,7 +1006,13 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
         data-done={qs.done ? (qs.ok ? 'ok' : 'fail') : undefined}
       >
         {show('img') && !variant.label && (
-          <Pic env={env} src={q.media?.img} part="img" className="lq-media" />
+          <Pic
+            env={env}
+            src={q.media?.img}
+            part="img"
+            className="lq-media"
+            crop={(q.media as { crop?: Crop } | undefined)?.crop}
+          />
         )}
         {(show('q') || show('aud')) && (
           <div className="lc-row lq-prompt">

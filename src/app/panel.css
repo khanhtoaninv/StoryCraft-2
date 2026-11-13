@@ -291,3 +291,44 @@
 .pn-trig[data-reveal] {
   box-shadow: 0 0 0 2px var(--ui-accent);
 }
+
+/* Ô hình của đáp án "chọn hình": thumbnail bấm mở bảng (tải ảnh, icon, emoji, về ô trống). */
+.pc-optpic {
+  position: relative;
+  flex: none;
+}
+.pc-optpic__btn {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  overflow: hidden;
+}
+.pc-optpic__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pc-optpic__emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+.pc-optpic__pop {
+  top: calc(100% + 2px);
+  right: 0;
+  width: 220px;
+  padding: var(--ui-space-2);
+}
+.pc-optmenu {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.pc-optmenu .pn-icons {
+  grid-template-columns: repeat(5, 32px);
+}

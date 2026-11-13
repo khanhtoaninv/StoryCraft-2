@@ -56,6 +56,20 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * Màu "Auto": giữ `fg` nếu đủ tương phản với `bg` (ngưỡng `min`); không thì lấy màu đầu tiên trong
+ * `pool` (màu của theme) đạt ngưỡng, hoặc màu tương phản cao nhất. `bg` không phải mã #RRGGBB thì giữ `fg`.
+ */
+export function readableOn(fg: string, bg: string, pool: string[], min: number): string {
+  const hex = /^#[0-9a-f]{6}$/i;
+  if (!hex.test(bg) || !hex.test(fg) || contrast(fg, bg) >= min) return fg;
+  const list = pool.filter((c) => hex.test(c));
+  return (
+    list.find((c) => contrast(c, bg) >= min) ??
+    list.reduce((best, c) => (contrast(c, bg) > contrast(best, bg) ? c : best), fg)
+  );
+}
+
 /** Các cặp chữ / nền phải đạt tương phản tối thiểu khi nhập theme. */
 const CONTRAST_PAIRS: [string, string][] = [
   ['ink', 'paper'],

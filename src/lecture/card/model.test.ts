@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newCourse, newLayer } from '../../core/courseOps';
 import type { Obj } from '../../core/types';
 import { validateCourse } from '../../core/validate';
-import { BUILTIN_THEMES, DEFAULT_THEME } from '../theme';
+import { BUILTIN_THEMES, contrast as contrastOf, DEFAULT_THEME } from '../theme';
 import { hideOrder } from './kit';
 import {
   applyPreset,
@@ -160,5 +160,24 @@ describe('đường dẫn vào dữ liệu card', () => {
     expect(getPath(root, 'flash.front.text')).toBe('cat');
     expect(Array.isArray(root.questions)).toBe(true);
     expect(getPath(root, 'a.b.c')).toBeUndefined();
+  });
+});
+
+describe('màu chữ / màu nhấn Auto của card (0.6.14)', () => {
+  it('nền tối: chữ và màu nhấn chưa chỉnh riêng tự đổi cho dễ đọc', () => {
+    const c = DEFAULT_THEME.tokens.color;
+    const l = resolveLook(DEFAULT_THEME, { fill: c.ink }, 'card', 1);
+    expect(l.ink).not.toBe(c.ink);
+    expect(contrastOf(l.ink, c.ink)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastOf(l.accent, c.ink)).toBeGreaterThanOrEqual(3);
+  });
+  it('đã chỉnh riêng màu chữ thì giữ đúng màu đã chọn', () => {
+    const c = DEFAULT_THEME.tokens.color;
+    const l = resolveLook(DEFAULT_THEME, { fill: c.ink, ink: c.ink }, 'card', 1);
+    expect(l.ink).toBe(c.ink);
+  });
+  it('nền theme mặc định: giữ màu chữ của theme', () => {
+    const l = resolveLook(DEFAULT_THEME, {}, 'card', 1);
+    expect(l.ink).toBe(DEFAULT_THEME.tokens.color.ink);
   });
 });

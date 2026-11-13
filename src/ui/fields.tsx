@@ -286,13 +286,28 @@ export function ColorField({
   swatches,
   onChange,
   allowNone,
+  noneLabel = 'Không màu',
+  noneOn,
+  onNone,
+  auto,
+  extra,
 }: {
   label: string;
   value: string | null;
   shown: string | null;
   swatches: Swatch[];
   onChange: (ref: string) => void;
+  /** Có ô "không màu" (ô trắng gạch chéo đỏ) ở đầu bảng màu. */
   allowNone?: boolean;
+  noneLabel?: string;
+  /** Đang "không màu" (khi trạng thái này không nằm trong `value`). */
+  noneOn?: boolean;
+  /** Chọn ô "không màu" (mặc định: `onChange('none')`). */
+  onNone?: () => void;
+  /** Có lựa chọn Auto (tự chỉnh theo màu nền); `on` = đang dùng Auto. */
+  auto?: { on: boolean; onPick: () => void };
+  /** Phần thêm ở cuối bảng màu (ví dụ tải ảnh nền). */
+  extra?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -302,6 +317,15 @@ export function ColorField({
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
   }, [open]);
+  const isNone = noneOn ?? value === 'none';
+  const text =
+    value === null
+      ? '—'
+      : isNone
+        ? noneLabel
+        : shown
+          ? `${auto?.on ? 'Auto · ' : ''}${auto?.on ? shown.toUpperCase() : swatchName(value, swatches)}`
+          : 'Không';
   return (
     <div className="ui-color" ref={ref}>
       <button
@@ -314,24 +338,38 @@ export function ColorField({
         <span
           className="ui-color__chip"
           data-lecture="swatch"
-          style={{ background: shown ?? 'transparent' }}
-          data-none={shown ? undefined : '1'}
+          style={{ background: !isNone && shown ? shown : 'transparent' }}
+          data-none={!isNone && shown ? undefined : '1'}
         />
-        <span className="ui-color__text">
-          {value === null ? '—' : shown ? swatchName(value, swatches) : 'Không'}
-        </span>
+        <span className="ui-color__text">{text}</span>
       </button>
       {open && (
         <div className="ui-pop ui-color__pop">
           <div className="ui-color__grid" data-lecture="swatches">
+            {allowNone && (
+              <button
+                type="button"
+                className="ui-color__sw ui-color__sw--none"
+                title={noneLabel}
+                aria-label={noneLabel}
+                aria-pressed={isNone}
+                onClick={() => {
+                  if (onNone) onNone();
+                  else onChange('none');
+                  setOpen(false);
+                }}
+              />
+            )}
             {swatches.map((s) => (
               <button
                 key={s.name}
                 type="button"
                 className="ui-color__sw"
-                title={s.name}
+                title={swatchLabel(s)}
                 aria-label={`Màu theme ${s.name}`}
-                aria-pressed={value === s.ref || value === `token:color.${s.name}`}
+                aria-pressed={
+                  !isNone && !auto?.on && (value === s.ref || value === `token:color.${s.name}`)
+                }
                 style={{ background: s.color }}
                 onClick={() => {
                   onChange(s.ref);
@@ -350,28 +388,33 @@ export function ColorField({
                 onChange={(e) => onChange(e.target.value.toUpperCase())}
               />
             </label>
-            {allowNone && (
+            {auto && (
               <button
                 type="button"
                 className="ui-btn ui-btn--line"
+                aria-pressed={auto.on}
+                title="Tự chọn màu dễ đọc trên màu nền"
                 onClick={() => {
-                  onChange('none');
+                  auto.onPick();
                   setOpen(false);
                 }}
               >
-                Không màu
+                Auto
               </button>
             )}
           </div>
+          {extra && <div className="ui-color__extra">{extra}</div>}
         </div>
       )}
     </div>
   );
 }
+/** Chữ của ô màu: màu theme hiện "tên · mã" (tên vai trò trong theme kèm mã màu), màu riêng hiện mã. */
 function swatchName(value: string, swatches: Swatch[]) {
   const s = swatches.find((x) => x.ref === value || `token:color.${x.name}` === value);
-  return s?.name ?? value;
+  return s ? swatchLabel(s) : value.toUpperCase();
 }
+const swatchLabel = (s: Swatch) => `${s.name} · ${s.color.toUpperCase()}`;
 
 export interface MenuItem {
   id: string;

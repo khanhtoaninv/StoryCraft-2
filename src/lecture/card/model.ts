@@ -1,7 +1,7 @@
 // Mô hình Content Card (SPEC §4, CARD-QUIZ-CHI-TIET §1–2): dạng, phần, mẫu, giá trị nhìn theo theme.
 // Không đụng DOM.
 import type { Course, Theme } from '../../core/types';
-import { colorOf, fontFamily, unit } from '../theme';
+import { colorOf, fontFamily, readableOn, unit } from '../theme';
 
 export type PartKind =
   'text' | 'img' | 'badge' | 'chip' | 'list' | 'button' | 'audio' | 'progress' | 'person' | 'video';
@@ -609,6 +609,9 @@ export function themeLook(theme: Theme, group: 'card' | 'quiz'): Record<string, 
   };
 }
 
+const roleOn = (role: string | undefined) =>
+  role ? `on${role[0].toUpperCase()}${role.slice(1)}` : '';
+
 /** Giá trị nhìn cuối: theme → chỉnh riêng. Cỡ đã nhân theo `k` (hệ số card × đơn vị khung). */
 export function resolveLook(
   theme: Theme,
@@ -623,12 +626,26 @@ export function resolveLook(
   const role = Object.entries(t.color).find(([, c]) => c === accent)?.[0];
   const on = role ? `on${role[0].toUpperCase()}${role.slice(1)}` : '';
   const k15 = k / DEFAULT_SCALE;
+  const fill = colorOf(theme, String(v.fill), 'card');
+  const c = t.color;
+  // Màu chữ / màu nhấn chưa chỉnh riêng = Auto: theo theme, nền không đủ tương phản thì đổi sang
+  // màu khác của theme dễ đọc trên nền (chữ ≥ 4,5 : 1, màu nhấn ≥ 3 : 1).
+  const ink =
+    look?.ink === undefined
+      ? readableOn(colorOf(theme, String(v.ink), 'ink'), fill, [c.ink, c.paper, c.onPrimary], 4.5)
+      : colorOf(theme, String(v.ink), 'ink');
+  const autoAccent =
+    look?.accent === undefined
+      ? readableOn(accent, fill, [c.primary, c.secondary, c.accent, ink], 3)
+      : accent;
+  const autoRole =
+    autoAccent === accent ? on : roleOn(Object.entries(c).find(([, x]) => x === autoAccent)?.[0]);
   return {
-    fill: colorOf(theme, String(v.fill), 'card'),
-    ink: colorOf(theme, String(v.ink), 'ink'),
+    fill,
+    ink,
     muted: t.color.muted,
-    accent,
-    onAccent: t.color[on] ?? t.color.onPrimary,
+    accent: autoAccent,
+    onAccent: t.color[autoRole] ?? t.color.onPrimary,
     line: t.color[t.border?.color ?? 'line'] ?? t.color.line,
     radius: num(v.radius, 0) * k15,
     border: num(v.border, 0) * k15,

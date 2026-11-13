@@ -32,6 +32,8 @@ export interface QOption {
   id: string;
   text?: string | null;
   img?: string | null;
+  /** Icon của bộ icon bài giảng (mẫu "chọn hình"): dùng khi chưa có ảnh. */
+  icon?: string | null;
   emoji?: string | null;
 }
 export interface QPair {

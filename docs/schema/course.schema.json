@@ -231,7 +231,7 @@
           "type": "array",
           "items": {
             "type": "object", "required": ["id"],
-            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
+            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "icon": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
           }
         },
         "answer": { "type": "array", "items": { "type": "string" } },

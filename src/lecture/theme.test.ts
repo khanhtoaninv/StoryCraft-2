@@ -9,6 +9,7 @@ import {
   DEFAULT_THEME,
   newerBuiltin,
   parseThemeJson,
+  readableOn,
   spaceOf,
 } from './theme';
 
@@ -205,5 +206,16 @@ describe('nhập theme (mốc 4, SPEC §7.4)', () => {
     expect(newerBuiltin({ ...DEFAULT_THEME, version: 0 })?.id).toBe('default');
     expect(newerBuiltin(DEFAULT_THEME)).toBeNull();
     expect(newerBuiltin({ ...DEFAULT_THEME, id: 'custom', version: 0 })).toBeNull();
+  });
+});
+
+describe('màu Auto (readableOn)', () => {
+  it('đủ tương phản thì giữ màu cũ; không đủ thì lấy màu đầu tiên trong danh sách đạt ngưỡng', () => {
+    expect(readableOn('#1E293B', '#FFFFFF', ['#FFFFFF'], 4.5)).toBe('#1E293B');
+    expect(readableOn('#1E293B', '#0F172A', ['#334155', '#FFFFFF'], 4.5)).toBe('#FFFFFF');
+  });
+  it('không có màu nào đạt thì lấy màu tương phản cao nhất; nền không phải mã màu thì giữ nguyên', () => {
+    expect(readableOn('#777777', '#808080', ['#000000', '#7F7F7F'], 21)).toBe('#000000');
+    expect(readableOn('#1E293B', 'transparent', ['#FFFFFF'], 4.5)).toBe('#1E293B');
   });
 });
