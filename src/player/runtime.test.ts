@@ -414,6 +414,7 @@ describe('layer lồng nhiều cấp', () => {
   it('đóng lùi từng cấp, layer bị che hiện lại', () => {
     const { rt } = setup((s) => {
       s.layers.push(layer('a'), layer('b'), layer('c'));
+      for (const l of s.layers) l.props = { ...l.props, hideOthers: true };
     });
     rt.showLayer('a');
     rt.showLayer('b');

@@ -253,7 +253,7 @@ test('xuất theme ra JSON rồi nhập lại vào course khác', async ({ page 
   await page
     .getByTestId('theme-file')
     .setInputFiles({ name: 'ocean.json', mimeType: 'application/json', buffer: Buffer.from(text) });
-  await expect(page.locator('.ui-toast').last()).toContainText('Đã nhập theme');
+  await expect(page.locator('.ui-toast').last()).toContainText('Đã đổi sang theme');
   expect((await course(page)).theme).toEqual(OCEAN);
 });
 

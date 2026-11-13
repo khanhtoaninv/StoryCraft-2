@@ -131,7 +131,7 @@ test('đối tượng khóa hoặc nằm trong Block thì không có khung đổ
 
 // ----- Text -----
 
-test('định dạng chữ trong dòng: gạch chân, màu theo token; đổi theme thì màu đổi theo', async ({
+test('định dạng chữ trong dòng: gạch chân, màu chọn là chỉnh riêng; đổi theme thì màu này giữ nguyên', async ({
   page,
 }) => {
   await addObjects(page, [textObj('T', 'Text')]);
@@ -161,9 +161,11 @@ test('định dạng chữ trong dòng: gạch chân, màu theo token; đổi th
   await clickEmpty(page);
   await courseMenu(page, /Theme: Biển đêm/);
   const ocean = (await course(page)).theme.tokens.color;
+  // Màu chọn trong dòng là chỉnh riêng (mã màu cố định): đổi theme không đổi màu này.
+  expect(ocean.accent.toUpperCase()).not.toBe(theme.accent.toUpperCase());
   await expect((await objEl(page, 'T')).locator('[data-color]')).toHaveCSS(
     'color',
-    rgb(ocean.accent),
+    rgb(theme.accent),
   );
 
   // Sửa lại lần nữa: định dạng cũ vẫn giữ.
