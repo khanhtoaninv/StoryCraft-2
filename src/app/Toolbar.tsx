@@ -19,7 +19,6 @@ import {
 } from './commands';
 import { BlockPicker } from './BlockPicker';
 import { CardLibrary } from './CardLibrary';
-import { QuickBar } from './QuickBar';
 import { useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
@@ -234,9 +233,8 @@ export function Toolbar() {
           />
         </div>
       </div>
-      {/* Hàng 2: thao tác nhanh theo thứ đang chọn (trái) và căn / thứ tự (phải). */}
+      {/* Hàng 2: căn / chia đều. Thao tác theo thứ đang chọn nằm ở quick menu nổi (SPEC §8.4.1). */}
       <div className="tb-row tb-row--ctx">
-        <QuickBar />
         <div className="tb-group" aria-label="Dàn trang">
           {(
             [

@@ -238,12 +238,12 @@ Các mục dưới là thay đổi theo ghi chú kiểm tay lần 2 của bạn.
 - [ ] Cảnh báo chữ nhỏ chỉ hiện khi **Hệ số co dưới 1,0**.
 - [ ] Flashcard: **Loại thẻ** Chữ – Chữ / Chữ – Hình / Chữ – Hình – Video; mỗi mặt gắn được ảnh, video, âm. Thư viện có thêm hai mẫu "Chữ – Hình", "Chữ – Hình – Video".
 
-## Kiểm quick menu (chưa code; sẽ có ở bản 0.6.10)
-Mục này chỉ dùng sau khi có bản quick menu. Danh sách nút từng ngữ cảnh: `docs/QUICK-MENU.md`.
+## Kiểm quick menu (bản 0.6.10)
+Danh sách nút từng ngữ cảnh: `docs/QUICK-MENU.md`. Điểm tự quyết: `docs/NHAT-KY.md` mục "Tự quyết (0.6.10)".
 - [ ] Chọn lần lượt Text, Hình, Nút, Line, Nền, Audio, Video, Icon, Hotspot, Block, nhóm, Content Card, Quiz Card: quick menu hiện đúng nút của loại, tối đa 6 nút + `⋯`, nằm trên đối tượng, không che tay nắm.
 - [ ] Đối tượng sát mép trên khung: menu lật xuống dưới; kéo / đổi cỡ / xoay thì menu ẩn; khi dạy hoặc Xem trước không hiện.
 - [ ] Không còn thanh thao tác nhanh cố định dưới thanh công cụ.
-- [ ] Text: nháy đúp → thanh B / I / U, cỡ, màu. Cùng thanh đó hiện khi sửa chữ của Nút, chữ trên Hình, phần chữ card, đáp án Quiz.
+- [ ] Text: nháy đúp → thanh B / I / U, cỡ, màu. Cùng thanh đó hiện khi sửa chữ của Nút; khi sửa chữ của card / Quiz Card thanh cũng hiện nhưng nút định dạng mờ (chữ card là chữ thường).
 - [ ] Hình loại Màu đặc: menu có "Màu", không có "Đổi ảnh". Hình loại Ảnh: có Đổi ảnh, Chỉnh khung ảnh.
 - [ ] Đối tượng nằm trong Block: có một nút "Trong Block" mở popover (lấp đầy ngang / dọc, Tự do, vị trí, ra khỏi Block). Đối tượng bé hoặc khung nhỏ: nút ưu tiên thấp tự vào `⋯`.
 - [ ] Nút có giá trị (màu, tỉ lệ…) mở một popover; mở popover khác thì cái cũ đóng; Esc đóng popover trước, Esc lần nữa mới đóng menu.
@@ -252,7 +252,7 @@ Mục này chỉ dùng sau khi có bản quick menu. Danh sách nút từng ng�
 - [ ] Dán kiểu (Ctrl Alt V): sao chép A, chọn B, dán kiểu: B đổi màu, viền, bóng, bo, cỡ chữ theo A; chữ, vị trí, kích thước, trigger của B giữ nguyên; Ctrl Z hoàn tác một bước.
 - [ ] Chọn 3 Text: menu có màu chữ, cỡ cùng nút dàn trang. Chọn Text lẫn Hình: chỉ nút chung.
 - [ ] Quiz Card nhiều câu: menu theo câu đang hiện (kiểu câu, thêm đáp án, đặt đáp án đúng, + Câu, Xóa câu hỏi xác nhận). Nút "Chấm" mở popover lượt thử / Submit / xáo.
-- [ ] Quiz đối tượng: chọn một đáp án thì có đặt đúng / sai, + Thêm đáp án.
+- [ ] Quiz đối tượng (Chọn một / Chọn nhiều): bấm một đáp án thì có Đặt là đáp án đúng, + Thêm đáp án, Xóa đáp án, ← Quiz. Hotspot là vùng của Quiz vùng bấm: có Đặt là vùng đúng.
 - [ ] Bàn phím: Shift F10 / phím Menu mở menu; F6 vào thanh nổi, mũi tên đổi nút, Enter bấm, Esc về màn thao tác.
 - [ ] Card: bấm một phần rồi Esc: chỉ thoát phần, vẫn chọn card; breadcrumb có cấp phần.
 - [ ] Text chỉ chọn: nút "Co khít chữ" khớp khung với chữ.

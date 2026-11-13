@@ -155,11 +155,13 @@ export function enterObject(id: string) {
   }
 }
 
-/** Esc: lùi đúng một cấp (đang sửa chữ → nhóm → Block cha → bỏ chọn). */
+/** Esc: lùi đúng một cấp (đang sửa chữ → phần của card → nhóm → Block cha → bỏ chọn). */
 export function escapeLevel() {
   const { s, layer } = cur();
-  if (s.editing) return store.ui({ editing: null });
+  if (s.editing) return store.ui({ editing: null, editPath: null });
   if (s.cropping) return store.ui({ cropping: null });
+  // Đang ở một phần của card / quiz (hoặc một đáp án của Quiz đối tượng): chỉ thoát phần, giữ chọn card.
+  if (s.part && s.sel.length === 1) return store.ui({ part: null });
   if (s.groupScope) {
     const ids = layer.objects.filter((o) => o.group === s.groupScope).map((o) => o.id);
     return store.select(ids, { groupScope: null });
@@ -1458,7 +1460,7 @@ export interface DropSpec {
   blockId: string | null;
   /** Vị trí chèn giữa các con trong dòng dàn trang. */
   index: number;
-  /** Đặt "tự do" trong Block (bật ở thanh thao tác nhanh hoặc Panel). */
+  /** Đặt "tự do" trong Block (bật ở quick menu hoặc Panel). */
   free?: boolean;
   /** Vị trí (đơn vị logic, theo khung) của góc trên trái từng đối tượng sau khi thả tự do. */
   pos?: Map<string, { x: number; y: number }>;
@@ -1516,7 +1518,7 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
         o.order = childrenOf(l, block.id).length;
       } else {
         delete o.free;
-        // Mới vào Block: mặc định lấp đầy theo chiều ngang (đổi được ở Panel / thanh thao tác nhanh).
+        // Mới vào Block: mặc định lấp đầy theo chiều ngang (đổi được ở Panel / quick menu).
         o.sizing ??= { w: 'fill', h: 'fixed' };
         o.rot = 0;
         moved.push(o);
@@ -1992,4 +1994,123 @@ export async function resetScopeToTheme(scope: 'slide' | 'course') {
       scope === 'slide' ? [draftSlide(d, slideId)] : d.scenes.flatMap((sc) => sc.slides);
     for (const sl of slides) for (const l of sl.layers) for (const o of l.objects) clearOverride(o);
   });
+}
+
+// ---------- Quick menu (SPEC §8.4.1) ----------
+
+/** Có đối tượng trong bộ nhớ sao chép (để bật Dán / Dán kiểu). */
+export const hasClip = (): boolean => !!clip?.objs.length;
+
+/** Phần giao diện được "Dán kiểu" chép sang (không gồm nội dung, vị trí, kích thước, trigger, âm). */
+export function styleOf(o: Obj): Pick<Obj, 'style' | 'states' | 'fx'> {
+  return {
+    style: o.style ? structuredClone(o.style) : undefined,
+    states: o.states ? structuredClone(o.states) : undefined,
+    fx: o.fx ? structuredClone(o.fx) : undefined,
+  };
+}
+
+/**
+ * Dán kiểu (Ctrl Alt V): các đối tượng đang chọn nhận `style`, `states`, `fx` của đối tượng đầu tiên
+ * trong bộ nhớ sao chép. Căn riêng trong Block (`alignSelf`) của đích giữ nguyên vì đó là bố cục.
+ */
+export function pasteStyle(): boolean {
+  const { s } = cur();
+  const src = clip?.objs.find((o) => clip!.roots.includes(o.id)) ?? clip?.objs[0];
+  if (!src || !s.sel.length) return false;
+  const look = styleOf(src);
+  const set = new Set(s.sel);
+  return editLayer('Dán kiểu', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || o.locked) continue;
+      const keep = o.style?.alignSelf;
+      const style: ObjStyle = { ...(look.style ?? {}) };
+      if (keep) style.alignSelf = keep;
+      else delete style.alignSelf;
+      if (Object.keys(style).length) o.style = style;
+      else delete o.style;
+      if (look.states) o.states = structuredClone(look.states);
+      else delete o.states;
+      if (look.fx) o.fx = structuredClone(look.fx);
+      else delete o.fx;
+    }
+  });
+}
+
+/** Căn giữa đối tượng đang chọn theo khung slide (ngang / dọc). Con trong dòng dàn trang của Block bỏ qua. */
+export function centerInFrame(axis: 'h' | 'v') {
+  const { s, course, layer } = cur();
+  const next = new Map<string, { x?: number; y?: number }>();
+  for (const id of rootsOnly(layer, s.sel)) {
+    const o = findObj(layer, id);
+    if (!o || o.locked || o.parent) continue;
+    if (axis === 'h') next.set(id, { x: (course.frame.w - o.w) / 2 });
+    else next.set(id, { y: (course.frame.h - o.h) / 2 });
+  }
+  if (next.size) applyGeometry('Căn giữa trong khung', next);
+}
+
+/** Đưa đối tượng đang chọn ra khỏi Block, đặt lên layer đúng chỗ đang hiển thị. */
+export function leaveBlock(ids: string[]) {
+  const pos = new Map<string, { x: number; y: number }>();
+  for (const id of ids) {
+    const m = geom.get(id);
+    if (m) pos.set(id, { x: m.x, y: m.y });
+  }
+  moveToBlock(ids, { blockId: null, index: 0, pos });
+}
+
+/** Đổi vị trí của con trong dòng dàn trang của Block: lên trước / ra sau một bậc. */
+export function moveInFlow(id: string, dir: -1 | 1) {
+  const { layer } = cur();
+  const o = findObj(layer, id);
+  if (!o?.parent || o.free) return;
+  const flow = childrenOf(layer, o.parent).filter((c) => !c.free);
+  const i = flow.findIndex((c) => c.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= flow.length) return;
+  moveObjectBefore(id, flow[j].id, dir > 0);
+}
+
+/** Bật / tắt "Ẩn lúc bắt đầu" (`hidden`) của các đối tượng. */
+export function toggleHidden(ids: string[]) {
+  const objs = ids.map((id) => findObj(store.layer, id)).filter((o): o is Obj => !!o);
+  const all = objs.length > 0 && objs.every((o) => o.hidden);
+  return setProps(ids, { hidden: !all });
+}
+
+/** Text / Block: nền bật (màu giấy của theme) hoặc tắt. */
+export function toggleFill(ids: string[]) {
+  const objs = ids.map((id) => findObj(store.layer, id)).filter((o): o is Obj => !!o);
+  const on = objs.length > 0 && objs.every((o) => !!o.style?.fill && o.style.fill !== 'none');
+  return setStyle(ids, { fill: on ? undefined : 'token:color.paper' });
+}
+
+/** Phủ kín khung (tấm Nền). */
+export function coverFrame(id: string) {
+  const { course } = cur();
+  applyGeometry(
+    'Phủ kín khung',
+    new Map([[id, { x: 0, y: 0, w: course.frame.w, h: course.frame.h, rot: 0 }]]),
+  );
+}
+
+/** Thêm trigger "khi bấm" cho đối tượng: hành động hiện layer (`layerId`), mặc định layer phụ đầu tiên. */
+export function addClickTrigger(objId: string, layerId?: string | null) {
+  const target = layerId ?? store.slide.layers.find((l) => !l.base)?.id ?? null;
+  const id = newId('t');
+  const ok = store.edit('Thêm trigger', (d) => {
+    const sl = draftSlide(d, store.getState().slideId);
+    sl.triggers.push({
+      id,
+      event: 'click',
+      source: objId,
+      action: 'showLayer',
+      target,
+      value: null,
+      conds: [],
+    });
+  });
+  if (ok) toast('Đã thêm trigger khi bấm. Chỉnh chi tiết ở Panel › Trigger.');
+  return ok ? id : null;
 }

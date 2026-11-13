@@ -57,6 +57,7 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
+import { openContextMenu, QuickMenu } from './QuickMenu';
 import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
 import { spacingSnap, type GapMark } from './snap';
 import './stage.css';
@@ -235,7 +236,7 @@ function findDrop(
 }
 
 /** Thanh định dạng chữ trong dòng, hiện khi đang sửa chữ tại chỗ (SPEC §3: đậm, nghiêng, gạch chân, màu, cỡ). */
-function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
+function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; plain?: boolean }) {
   // Trạng thái đậm / nghiêng / gạch chân của phần chữ đang bôi (đổi theo vùng chọn).
   const [on, setOn] = useState({ bold: false, italic: false, underline: false });
   useEffect(() => {
@@ -271,11 +272,17 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
   const colors = ['ink', 'primary', 'secondary', 'accent', 'success', 'danger'].filter(
     (k) => theme.tokens.color[k],
   );
+  // Chữ của card / quiz là chữ thường (đáp án được so khớp nguyên văn): thanh vẫn hiện để thống nhất
+  // nhưng các nút định dạng tắt, có chú thích (SPEC §8.4.1 mục 3; ghi ở nhật ký "Tự quyết").
+  const off = plain
+    ? { disabled: true, title: 'Chữ của card là chữ thường: định dạng ở Panel › Kiểu' }
+    : {};
   return (
     <div
       className="ov-textbar"
       data-chrome
       data-testid="text-bar"
+      data-plain={plain ? '1' : undefined}
       role="toolbar"
       aria-label="Định dạng chữ"
       style={style}
@@ -287,6 +294,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-pressed={on.bold}
         title="Đậm (Ctrl B)"
         {...keep}
+        {...off}
         onClick={run({ kind: 'bold' })}
       >
         B
@@ -298,6 +306,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-pressed={on.italic}
         title="Nghiêng (Ctrl I)"
         {...keep}
+        {...off}
         onClick={run({ kind: 'italic' })}
       >
         I
@@ -309,6 +318,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-pressed={on.underline}
         title="Gạch chân (Ctrl U)"
         {...keep}
+        {...off}
         onClick={run({ kind: 'underline' })}
       >
         U
@@ -320,6 +330,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-label="Chữ nhỏ hơn"
         title="Chữ nhỏ hơn"
         {...keep}
+        {...off}
         onClick={run({ kind: 'size', value: 'small' })}
       >
         A−
@@ -330,6 +341,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-label="Cỡ chữ thường"
         title="Cỡ chữ thường"
         {...keep}
+        {...off}
         onClick={run({ kind: 'size', value: 'normal' })}
       >
         A
@@ -340,6 +352,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-label="Chữ lớn hơn"
         title="Chữ lớn hơn"
         {...keep}
+        {...off}
         onClick={run({ kind: 'size', value: 'large' })}
       >
         A+
@@ -355,6 +368,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
             title={`Màu ${k}`}
             style={{ background: theme.tokens.color[k] }}
             {...keep}
+            {...off}
             onClick={run({ kind: 'color', value: theme.tokens.color[k] })}
           />
         ))}
@@ -366,6 +380,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         aria-label="Bỏ định dạng"
         title="Bỏ định dạng phần đang bôi"
         {...keep}
+        {...off}
         onClick={run({ kind: 'clear' })}
       >
         Bỏ
@@ -394,6 +409,7 @@ export function Stage() {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(0.5);
   const [zoom, setZoom] = useState<number | null>(null); // null = vừa khung
   const scale = zoom ?? fit;
@@ -917,9 +933,34 @@ export function Stage() {
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
     // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
     const partEl = !additive && target === id ? el.closest<HTMLElement>('[data-part]') : null;
-    const part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    let part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    // Một đáp án của Quiz đối tượng (Chọn một / Chọn nhiều): ngữ cảnh "đáp án của quiz" (SPEC §8.4.1).
+    const optEl = target === id ? el.closest<HTMLElement>('[data-opt]') : null;
+    const tObj = findObj(store.layer, target);
+    if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
+      part = `opt:${optEl.dataset.opt}`;
     if (store.getState().part !== part) store.ui({ part });
     if (!additive) startMove(e);
+  };
+
+  /** Chuột phải: vào đối tượng thì chọn nó (giữ chọn nếu đã chọn) rồi mở menu dọc; chỗ trống: menu chỗ trống. */
+  const onContextMenu = (e: React.MouseEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('[data-chrome]')) return;
+    const st = store.getState();
+    if (st.editing && el.closest(`[data-oid="${st.editing}"]`)) return; // menu của trình duyệt khi gõ chữ
+    e.preventDefault();
+    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    if (hit) {
+      const target = targetFor(store.layer, hit.dataset.oid!, st.scope);
+      if (!st.sel.includes(target)) clickSelect(hit.dataset.oid!, false);
+      openContextMenu(e.clientX, e.clientY, null);
+      return;
+    }
+    if (!frameRef.current) return;
+    store.select([]);
+    const p = toLogical(e.clientX, e.clientY);
+    openContextMenu(e.clientX, e.clientY, { x: Math.round(p.x), y: Math.round(p.y) });
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
@@ -1233,6 +1274,20 @@ export function Stage() {
   const hoverObj = hover && !drag ? findObj(layer, hover) : null;
   const editObj = editing ? findObj(layer, editing) : null;
   const editRect = editObj ? geom.get(editObj.id) : null;
+  // Thanh định dạng chữ dùng chung (SPEC §8.4.1 mục 3): đặt ở mép trên của đúng vùng chữ đang sửa.
+  const textBarAt = (() => {
+    if (!editObj || !editRect) return null;
+    if (!editPath) return { x: editRect.x, y: editRect.y };
+    const el = frameRef.current?.querySelector<HTMLElement>(
+      `[data-text-of="${CSS.escape(editObj.id)}"]`,
+    );
+    const fr = frameRef.current?.getBoundingClientRect();
+    if (!el || !fr) return { x: editRect.x, y: editRect.y };
+    const r = el.getBoundingClientRect();
+    return { x: (r.left - fr.left) / scale, y: (r.top - fr.top) / scale };
+  })();
+  // Khung của thứ đang chọn: chỗ đặt quick menu.
+  const quickAnchor = selObjs.length ? (union(selObjs.map((o) => boxFor(o).r)) ?? null) : null;
   const cropRect = cropping ? geom.get(cropping) : null;
   // Trạng thái đang xem (Click / Selected / Disabled) áp cho các đối tượng đang chọn.
   const states = stateView ? Object.fromEntries(sel.map((id) => [id, stateView])) : undefined;
@@ -1249,12 +1304,13 @@ export function Stage() {
   };
 
   return (
-    <div className="stage-wrap">
+    <div className="stage-wrap" ref={wrapRef}>
       <div
         className="stage"
         data-testid="stage"
         ref={stageRef}
         onPointerDown={onPointerDown}
+        onContextMenu={onContextMenu}
         onDoubleClick={onDoubleClick}
         onWheel={onWheel}
         onDragOver={(e) => e.preventDefault()}
@@ -1388,8 +1444,12 @@ export function Stage() {
                 <span className="ov-tag">Kéo để dời ảnh · cuộn để phóng · Esc để xong</span>
               </div>
             )}
-            {editObj && editRect && (editObj.type === 'text' || editObj.type === 'button') && (
-              <TextBar theme={course.theme} style={{ left: editRect.x, top: editRect.y }} />
+            {editObj && textBarAt && (
+              <TextBar
+                theme={course.theme}
+                plain={!!editPath}
+                style={{ left: textBarAt.x, top: textBarAt.y }}
+              />
             )}
             {spacing?.map((h) => (
               <div
@@ -1463,6 +1523,14 @@ export function Stage() {
         </div>
       </div>
 
+      <QuickMenu
+        anchor={quickAnchor}
+        scale={scale}
+        hidden={!!drag || !!editing}
+        aboveGap={single && !single.locked && !locked && isFree(single) ? 24 : 6}
+        frameEl={() => frameRef.current}
+        wrapEl={() => wrapRef.current}
+      />
       <div className="zoombar" data-chrome>
         <IconButton
           icon="minus"

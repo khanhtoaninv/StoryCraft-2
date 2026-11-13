@@ -21,7 +21,8 @@ test.beforeEach(async ({ page }) => createCourse(page));
 const near = (a: number, b: number, tol = 2) =>
   expect(Math.abs(a - b), `${a} ≈ ${b}`).toBeLessThanOrEqual(tol);
 const panel = (page: Page) => page.getByTestId('panel');
-const quick = (page: Page) => page.getByTestId('quickbar');
+const quick = (page: Page) => page.getByTestId('quick-menu');
+const qpop = (page: Page) => page.getByTestId('quick-pop');
 const picker = (page: Page) => page.getByTestId('block-picker');
 const block = (
   id: string,
@@ -125,7 +126,7 @@ test('L5 + D10: nhân đôi hàng tạo hàng mới bên dưới; "+ Thêm hàng
   near(r2.y, r1.y + r1.h + 20);
   for (const r of rows) expect(await flow(page, r.id)).toHaveLength(2);
 
-  // Thanh thao tác nhanh của Block ngoài: "+ Thêm hàng" nhân đôi hàng cuối, tên tăng số.
+  // Quick menu của Block ngoài: "+ Thêm hàng" nhân đôi hàng cuối, tên tăng số.
   await selectInTree(page, 'Các hàng');
   await quick(page).getByRole('button', { name: '+ Thêm hàng' }).click();
   rows = await flow(page, root.id);
@@ -172,14 +173,19 @@ test('D7: nhấp đúp tay nắm cạnh hoặc bấm "Lấp đầy ngang" để 
   expect((await objByName(page, 'K')).sizing).toMatchObject({ w: 'fill', h: 'fixed' });
   near((await rectOf(page, 'K')).w, 660);
 
-  const fillW = quick(page).getByRole('button', { name: '↔ Lấp đầy ngang' });
+  // Quick menu (0.6.10): lấp đầy nằm trong popover "Trong Block".
+  const inBlock = () => quick(page).getByRole('button', { name: 'Trong Block' }).click();
+  await inBlock();
+  const fillW = qpop(page).getByRole('button', { name: '↔ Lấp đầy ngang' });
   await expect(fillW).toHaveAttribute('aria-pressed', 'true');
   // Bấm lần nữa: về cỡ cố định bằng cỡ đang hiển thị.
   await fillW.click();
   expect(await objByName(page, 'K')).toMatchObject({ w: 660, sizing: { w: 'fixed' } });
-  const fillH = quick(page).getByRole('button', { name: '↕ Lấp đầy dọc' });
+  await inBlock();
+  const fillH = qpop(page).getByRole('button', { name: '↕ Lấp đầy dọc' });
   await fillH.click();
   near((await rectOf(page, 'K')).h, 460);
+  await inBlock();
   await expect(fillH).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -199,7 +205,7 @@ test('D8: "Đặt lại khoảng cách và lề" đưa Block về thông số g�
     gap: 'token:space.md',
     padding: 'token:space.md',
   });
-  // Nút trên thanh thao tác nhanh làm cùng việc.
+  // Nút trên quick menu làm cùng việc.
   await panel(page).getByLabel('Khoảng cách', { exact: true }).fill('10');
   await page.keyboard.press('Enter');
   await quick(page).getByRole('button', { name: 'Đặt lại khoảng cách, lề' }).click();

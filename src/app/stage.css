@@ -315,3 +315,181 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
 }
+
+/* ---------- Quick menu (SPEC §8.4.1): thanh nổi, popover, menu dọc. Lớp UI của app. ---------- */
+.qm-bar {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow);
+  font-family: var(--ui-font);
+  white-space: nowrap;
+}
+.qm-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.qm-btn:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.qm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.qm-btn[aria-pressed='true'],
+.qm-btn[aria-expanded='true'] {
+  background: var(--ui-selection);
+  color: var(--ui-accentStrong);
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+.qm-btn--danger {
+  color: var(--ui-danger);
+}
+.qm-more {
+  font-weight: 700;
+  border-left: 1px solid var(--ui-border);
+  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+}
+.qm-btn:focus-visible,
+.qm-menu__item:focus-visible,
+.qm-choice:focus-visible,
+.qm-sw:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.qm-menu,
+.qm-pop {
+  z-index: 40;
+  font-family: var(--ui-font);
+}
+.qm-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-height: calc(100% - 8px);
+  overflow: auto;
+  padding: 4px;
+}
+.qm-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  text-align: left;
+  font-size: var(--ui-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.qm-menu__item:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.qm-menu__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.qm-menu__item--danger {
+  color: var(--ui-danger);
+}
+.qm-menu__check {
+  width: 12px;
+  color: var(--ui-accentStrong);
+}
+.qm-menu__label {
+  flex: 1;
+}
+.qm-menu__keys {
+  color: var(--ui-textMuted);
+  font-family: var(--ui-font);
+  font-size: var(--ui-size-xs);
+}
+.qm-menu__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ui-border);
+}
+.qm-pop {
+  max-width: 360px;
+  max-height: min(480px, calc(100% - 8px));
+  overflow: auto;
+  padding: var(--ui-space-2);
+}
+.qm-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+.qm-choice {
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  text-align: left;
+  font-size: var(--ui-size-sm);
+  cursor: pointer;
+}
+.qm-choice:hover {
+  background: var(--ui-surfaceAlt);
+}
+.qm-choice[aria-pressed='true'] {
+  background: var(--ui-selection);
+  color: var(--ui-accentStrong);
+}
+.qm-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 28px);
+  gap: 4px;
+}
+.qm-swatches .qm-choice {
+  grid-column: 1 / -1;
+}
+.qm-sw {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+.qm-sw[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--ui-accent);
+}
+.qm-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 32px);
+  gap: 4px;
+}
+.ov-textbar[data-plain] .ov-textbar__btn:disabled,
+.ov-textbar[data-plain] .ov-textbar__sw:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qm-btn {
+    transition: none;
+  }
+}

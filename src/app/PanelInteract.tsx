@@ -95,7 +95,7 @@ const STATE_LABEL: Record<string, string> = {
   selected: 'Selected',
   disabled: 'Disabled',
 };
-const PRESS_LABEL: Record<string, string> = {
+export const PRESS_LABEL: Record<string, string> = {
   theme: 'Theo theme',
   sink: 'Lún',
   slide: 'Trượt',
@@ -103,7 +103,7 @@ const PRESS_LABEL: Record<string, string> = {
   scale: 'Thu nhỏ',
   none: 'Không',
 };
-const ENTER_LABEL: Record<string, string> = {
+export const ENTER_LABEL: Record<string, string> = {
   none: 'Không',
   fade: 'Mờ dần',
   up: 'Từ dưới lên',

@@ -22,7 +22,7 @@ test.use({ viewport: { width: 1600, height: 900 } });
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
 
 const panel = (page: Page) => page.getByTestId('panel');
-const quick = (page: Page) => page.getByTestId('quickbar');
+const quick = (page: Page) => page.getByTestId('quick-menu');
 const frame = (page: Page) => page.getByTestId('play-frame');
 const pobj = (page: Page, id: string) => frame(page).locator(`[data-oid="${id}"]`);
 const picker = (page: Page) => page.getByTestId('block-picker');
@@ -104,7 +104,7 @@ test('A2: đổi số cột / hàng của lưới thì số ô tự khớp; bớ
   expect((await objByName(page, 'Lưới')).layout).toMatchObject({ cols: 4, rows: 3 });
   // Ô cũ giữ đúng chỗ (hàng, cột): Ô 3 cũ ở hàng 2 cột 1 → vị trí thứ 5 của lưới 4 cột.
   expect((await flow(page, grid.id))[4].name).toBe('Ô 3');
-  // Thêm hàng / cột từ thanh thao tác nhanh.
+  // Thêm hàng / cột từ quick menu.
   await quick(page).getByRole('button', { name: '+ Thêm cột' }).click();
   expect(await flow(page, grid.id)).toHaveLength(15);
   // Bớt ô trống: không hỏi.

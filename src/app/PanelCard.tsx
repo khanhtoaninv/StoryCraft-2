@@ -881,7 +881,6 @@ export function CardPanel({ o }: { o: Obj }) {
   const part = useEditor((s) => s.part);
   if (o.type === 'quizCard') return <QuizPanel o={o} />;
   const card = o.card as unknown as CardData;
-  const layouts = FORM_LAYOUTS[card.form];
   return (
     <>
       <Section title="Dạng và mẫu">
@@ -940,47 +939,57 @@ export function CardPanel({ o }: { o: Obj }) {
         <p className="empty">Bấm một phần trên card để sửa phần đó; bấm đúp chữ để sửa tại chỗ.</p>
       )}
       <Section title={`Riêng của ${cardPreset(card.preset)?.name ?? 'dạng'}`}>
-        {layouts.length > 1 && (
-          <Row label="Bố cục">
-            <Segmented
-              label="Bố cục"
-              value={card.layout ?? 'column'}
-              options={layouts.map((l) => ({ value: l, label: LAYOUT_LABEL[l] }))}
-              onChange={(v) => setCardPath(o.id, 'layout', v)}
-            />
-          </Row>
-        )}
-        {card.form === 'media' && (
-          <Row label="Tỉ lệ ảnh">
-            <Pick
-              label="Tỉ lệ ảnh"
-              value={card.ratio ?? '16:9'}
-              options={IMG_RATIOS.map((r) => ({ id: r, label: r }))}
-              onChange={(v) => setCardPath(o.id, 'ratio', v)}
-            />
-          </Row>
-        )}
-        {card.form === 'info' && (
-          <Row label="Đánh dấu">
-            <Pick
-              label="Kiểu đánh dấu danh sách"
-              value={String(card.look?.listMark ?? 'dot')}
-              options={[
-                { id: 'dot', label: 'Chấm' },
-                { id: 'num', label: 'Số' },
-                { id: 'tick', label: 'Tích' },
-              ]}
-              onChange={(v) => setCardPath(o.id, 'look.listMark', v)}
-            />
-          </Row>
-        )}
-        {card.form === 'compare' && card.compare && <CompareFields o={o} c={card.compare} />}
-        {card.form === 'flash' && card.flash && <FlashFields o={o} flash={card.flash} />}
-        {card.form === 'diagram' && card.diagram && <DiagramFields o={o} d={card.diagram} />}
+        <FormFields o={o} card={card} />
         <ScaleRow o={o} scale={card.scale ?? DEFAULT_SCALE} />
       </Section>
       <LookSection o={o} group="card" />
       <SaveTemplate o={o} />
+    </>
+  );
+}
+
+/** Ô riêng của từng dạng Content Card (bố cục, tỉ lệ ảnh, đánh dấu, cột, mặt thẻ, sơ đồ). */
+function FormFields({ o, card }: { o: Obj; card: CardData }) {
+  const layouts = FORM_LAYOUTS[card.form];
+  return (
+    <>
+      {layouts.length > 1 && (
+        <Row label="Bố cục">
+          <Segmented
+            label="Bố cục"
+            value={card.layout ?? 'column'}
+            options={layouts.map((l) => ({ value: l, label: LAYOUT_LABEL[l] }))}
+            onChange={(v) => setCardPath(o.id, 'layout', v)}
+          />
+        </Row>
+      )}
+      {card.form === 'media' && (
+        <Row label="Tỉ lệ ảnh">
+          <Pick
+            label="Tỉ lệ ảnh"
+            value={card.ratio ?? '16:9'}
+            options={IMG_RATIOS.map((r) => ({ id: r, label: r }))}
+            onChange={(v) => setCardPath(o.id, 'ratio', v)}
+          />
+        </Row>
+      )}
+      {card.form === 'info' && (
+        <Row label="Đánh dấu">
+          <Pick
+            label="Kiểu đánh dấu danh sách"
+            value={String(card.look?.listMark ?? 'dot')}
+            options={[
+              { id: 'dot', label: 'Chấm' },
+              { id: 'num', label: 'Số' },
+              { id: 'tick', label: 'Tích' },
+            ]}
+            onChange={(v) => setCardPath(o.id, 'look.listMark', v)}
+          />
+        </Row>
+      )}
+      {card.form === 'compare' && card.compare && <CompareFields o={o} c={card.compare} />}
+      {card.form === 'flash' && card.flash && <FlashFields o={o} flash={card.flash} />}
+      {card.form === 'diagram' && card.diagram && <DiagramFields o={o} d={card.diagram} />}
     </>
   );
 }
@@ -1389,42 +1398,7 @@ function QuizPanel({ o }: { o: Obj }) {
         {q && <QuestionFields key={q.id} o={o} quiz={quiz} q={q} qi={at} />}
       </Section>
       <Section title="Chấm">
-        <Row label="Bài kiểm tra">
-          <Switch
-            label="Chế độ bài kiểm tra"
-            checked={isExam(quiz)}
-            onChange={(v) => set('exam', v)}
-          />
-        </Row>
-        <p className="empty">
-          {isExam(quiz)
-            ? 'Bài kiểm tra: mỗi câu một lượt, Submit xong hiện đúng / sai rồi bấm Tiếp; cuối bài có bảng điểm, Xem lại và Làm lại.'
-            : 'Luyện tập: sai thì được thử lại theo số lượt bên dưới.'}
-        </p>
-        {!isExam(quiz) && (
-          <Row label="Lượt thử">
-            <NumberField
-              label="Lượt thử (0 = không giới hạn)"
-              value={quiz.tries ?? 0}
-              min={0}
-              max={10}
-              onChange={(v) => set('tries', Math.round(v))}
-            />
-          </Row>
-        )}
-        <Row label="Ngưỡng đạt">
-          <NumberField
-            label="Ngưỡng đạt"
-            value={quiz.passPct ?? 80}
-            min={0}
-            max={100}
-            suffix="%"
-            onChange={(v) => set('passPct', v)}
-          />
-        </Row>
-        <Row label="Xáo đáp án">
-          <Switch label="Xáo đáp án" checked={!!quiz.shuffle} onChange={(v) => set('shuffle', v)} />
-        </Row>
+        <GradeFields o={o} quiz={quiz} />
         <Row label="Phản hồi">
           <Segmented
             label="Kiểu phản hồi"
@@ -1472,6 +1446,51 @@ function QuizPanel({ o }: { o: Obj }) {
       </Section>
       <LookSection o={o} group="quiz" />
       <SaveTemplate o={o} />
+    </>
+  );
+}
+
+/** Chấm của Quiz Card: chế độ bài kiểm tra, lượt thử, ngưỡng đạt, xáo đáp án. */
+function GradeFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
+  const set = (path: string, v: unknown) => setCardPath(o.id, path, v);
+  return (
+    <>
+      <Row label="Bài kiểm tra">
+        <Switch
+          label="Chế độ bài kiểm tra"
+          checked={isExam(quiz)}
+          onChange={(v) => set('exam', v)}
+        />
+      </Row>
+      <p className="empty">
+        {isExam(quiz)
+          ? 'Bài kiểm tra: mỗi câu một lượt, Submit xong hiện đúng / sai rồi bấm Tiếp; cuối bài có bảng điểm, Xem lại và Làm lại.'
+          : 'Luyện tập: sai thì được thử lại theo số lượt bên dưới.'}
+      </p>
+      {!isExam(quiz) && (
+        <Row label="Lượt thử">
+          <NumberField
+            label="Lượt thử (0 = không giới hạn)"
+            value={quiz.tries ?? 0}
+            min={0}
+            max={10}
+            onChange={(v) => set('tries', Math.round(v))}
+          />
+        </Row>
+      )}
+      <Row label="Ngưỡng đạt">
+        <NumberField
+          label="Ngưỡng đạt"
+          value={quiz.passPct ?? 80}
+          min={0}
+          max={100}
+          suffix="%"
+          onChange={(v) => set('passPct', v)}
+        />
+      </Row>
+      <Row label="Xáo đáp án">
+        <Switch label="Xáo đáp án" checked={!!quiz.shuffle} onChange={(v) => set('shuffle', v)} />
+      </Row>
     </>
   );
 }
@@ -1668,4 +1687,74 @@ export function QuizObjPanel({ o }: { o: Obj }) {
       {num('points', 'Điểm', 100)}
     </Section>
   );
+}
+
+// ---------- Popover của quick menu (SPEC §8.4.1): dùng lại đúng các ô của Panel ----------
+
+/** Đổi mẫu (lưới ảnh thu nhỏ của dạng đang dùng). */
+export function QuickPresets({ o }: { o: Obj }) {
+  if (o.type === 'quizCard') {
+    const quiz = o.quiz as unknown as QuizData;
+    return (
+      <PresetGrid o={o} kind="quizCard" presets={quizPresetsOf(quiz.form)} current={quiz.preset} />
+    );
+  }
+  const card = o.card as unknown as CardData;
+  return (
+    <PresetGrid o={o} kind="contentCard" presets={presetsOf(card.form)} current={card.preset} />
+  );
+}
+/** Bật / tắt phần của card. */
+export function QuickParts({ o }: { o: Obj }) {
+  if (o.type === 'quizCard') {
+    const quiz = o.quiz as unknown as QuizData;
+    return <PartSwitches o={o} defs={QUIZ_PARTS} isOn={(k) => quizPartOn(quiz, k)} />;
+  }
+  const card = o.card as unknown as CardData;
+  return <PartSwitches o={o} defs={FORM_PARTS[card.form]} isOn={(k) => partOn(card, k)} />;
+}
+/** Điều khiển riêng của dạng Content Card. */
+export function QuickForm({ o }: { o: Obj }) {
+  return (
+    <Section
+      title={`Riêng của ${cardPreset((o.card as unknown as CardData).preset)?.name ?? 'dạng'}`}
+    >
+      <FormFields o={o} card={o.card as unknown as CardData} />
+    </Section>
+  );
+}
+/** Có điều khiển riêng của dạng không (để quick menu biết có hiện nút "Dạng"). */
+export function hasFormFields(o: Obj): boolean {
+  const card = o.card as unknown as CardData | undefined;
+  if (!card) return false;
+  return (
+    FORM_LAYOUTS[card.form].length > 1 ||
+    ['media', 'info', 'compare', 'flash', 'diagram'].includes(card.form)
+  );
+}
+/** Chấm của Quiz Card. */
+export function QuickGrade({ o }: { o: Obj }) {
+  return (
+    <Section title="Chấm">
+      <GradeFields o={o} quiz={o.quiz as unknown as QuizData} />
+    </Section>
+  );
+}
+/** Câu đang hiện của Quiz Card: kiểu câu, câu hỏi, đáp án và đáp án đúng. */
+export function QuickQuestion({ o }: { o: Obj }) {
+  const shown = useEditor((s) => s.shown);
+  const quiz = o.quiz as unknown as QuizData;
+  const n = quiz.questions.length;
+  const at = Math.min(n - 1, Math.max(0, shown[o.id] ?? 0));
+  const q = quiz.questions[at];
+  if (!q) return null;
+  return (
+    <Section title={`Câu ${at + 1} / ${n}`}>
+      <QuestionFields key={q.id} o={o} quiz={quiz} q={q} qi={at} />
+    </Section>
+  );
+}
+/** Đáp án, lượt thử, điểm của Quiz đối tượng. */
+export function QuickQuizObj({ o }: { o: Obj }) {
+  return <QuizObjPanel o={o} />;
 }

@@ -40,6 +40,8 @@ import {
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
+import { FORM_PARTS, type CardData } from '../lecture/card/model';
+import { QUIZ_PARTS } from '../lecture/card/quizModel';
 import { layerRevisit } from '../player/runtime';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
@@ -1206,8 +1208,22 @@ function Actions({ multi }: { multi: boolean }) {
   );
 }
 
+/** Tên của phần đang chọn trong card / quiz (cấp "phần" của breadcrumb, SPEC §8.5). */
+export function partLabel(obj: Obj, part: string | null): string | null {
+  if (!part) return null;
+  if (part.startsWith('opt:')) return `Đáp án ${Number(part.slice(4)) + 1}`;
+  if (obj.type === 'contentCard') {
+    const form = (obj.card as unknown as CardData | undefined)?.form;
+    return (form && FORM_PARTS[form]?.find((d) => d.key === part)?.label) || null;
+  }
+  if (obj.type === 'quizCard') return QUIZ_PARTS.find((d) => d.key === part)?.label ?? null;
+  return null;
+}
+
 function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
   const slide = store.slide;
+  const part = useEditor((s) => s.part);
+  const partName = obj ? partLabel(obj, part) : null;
   const chain = obj
     ? [...ancestorIds(layer, obj.id)].reverse().map((id) => findObj(layer, id)!)
     : [];
@@ -1231,7 +1247,19 @@ function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
       {obj && (
         <span className="panel__crumbpart">
           <span aria-hidden="true">›</span>
-          <b aria-current="true">{obj.name}</b>
+          {partName ? (
+            <button type="button" onClick={() => store.ui({ part: null })}>
+              {obj.name}
+            </button>
+          ) : (
+            <b aria-current="true">{obj.name}</b>
+          )}
+        </span>
+      )}
+      {obj && partName && (
+        <span className="panel__crumbpart">
+          <span aria-hidden="true">›</span>
+          <b aria-current="true">{partName}</b>
         </span>
       )}
     </nav>
