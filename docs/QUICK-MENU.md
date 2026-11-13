@@ -6,20 +6,20 @@ Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu n
 - **Quick menu** = thanh nút nhỏ **nổi cạnh thứ đang chọn**, chỉ chứa các hành động hay dùng của đúng ngữ cảnh đó. Mẫu tham khảo: thanh nổi khi nháy đúp vào Text (`text-bar`: B / I / U, cỡ, màu).
 - Tinh chỉnh sâu vẫn ở Panel; quick menu không thay Panel. Mỗi nút trong menu có tương đương ở Panel hoặc phím tắt.
 - **Tối đa 6–7 nút hiện sẵn**, còn lại gom vào nút `⋯` (mở danh sách). Một cấp, không menu lồng.
-- **Thứ tự nhóm trong menu:** [riêng của loại] · [vị trí trong Block, nếu có] · [chung: Nhân đôi, Khóa, Xóa].
+- **Thứ tự nhóm trong menu:** [riêng của loại] · [vị trí trong Block, nếu có] · nút `⋯` cuối cùng (luôn có).
 - **Vị trí:** phía trên đối tượng, 8 px cách mép; hết chỗ thì lật xuống dưới hoặc vào trong khung; không che tay nắm; ẩn khi đang kéo / đổi cỡ / xoay.
 - **Chỉ hiện khi soạn** (không hiện khi dạy, Xem trước), không đổi theo theme bài giảng (thuộc lớp UI của app, §1.2).
-- Đối tượng đang **khóa**: chỉ có "Mở khóa" và "Xóa". Course đã Hoàn thành: không hiện.
+- **Nhân đôi, Khóa, Xóa không có nút riêng trong quick menu** (người dùng quyết 13/11/2026): nằm trong `⋯` và menu chuột phải, ngoài ra có phím Ctrl D / Delete và nút Khóa / Xóa trên hàng đối tượng ở thanh bên. Đối tượng đang **khóa**: quick menu chỉ có một nút "Mở khóa" và `⋯` (để không hiện menu rỗng). Course đã Hoàn thành: không hiện.
 - Mọi nút đi qua `edit()` (hoàn tác được); xóa vẫn hỏi theo §8.8. Nút bật / tắt dùng `aria-pressed`; menu là `role="toolbar"`, có tên; Esc đóng.
 - Ký hiệu cột "Có sẵn": ✓ = đã có lệnh / điều khiển trong app (thanh công cụ, thanh nhanh, Panel); ＋ = cần làm mới.
 
-## 2. Nhóm chung (gắn vào cuối mọi menu đối tượng)
+## 2. Nút `⋯` (gắn cuối mọi menu đối tượng; mở cùng menu với chuột phải, mục 9)
 | Nút | Có sẵn | Ghi chú |
 |---|---|---|
-| Nhân đôi | ✓ | Ctrl D |
+| Nhân đôi | ✓ | Ctrl D, hoặc Alt + kéo |
 | Khóa / Mở khóa | ✓ | |
-| Xóa | ✓ | hỏi xác nhận |
-| ⋯ Thêm | ＋ | Đưa lên trên cùng / xuống dưới cùng; Tạo layer từ đối tượng (§2.3.3); Thêm trigger "khi bấm"; Về theme; Đổi tên |
+| Xóa | ✓ | Delete; hỏi xác nhận theo §8.8 |
+| Thêm | ＋ | Đưa lên trên cùng / xuống dưới cùng; Tạo layer từ đối tượng (§2.3.3); Thêm trigger "khi bấm"; Về theme; Đổi tên |
 
 ## 3. Đối tượng nền tảng
 | Ngữ cảnh | Nút hiện sẵn (theo thứ tự) | Trong `⋯` |
@@ -38,22 +38,22 @@ Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu n
 ## 4. Block, con của Block, nhóm, nhiều đối tượng
 | Ngữ cảnh | Nút hiện sẵn | Trong `⋯` |
 |---|---|---|
-| **Block** | Hướng ngang / dọc ✓ · căn (`align`) · **+ Thêm hàng / cột / ô** ✓ · Đặt lại khoảng cách, lề ✓ · nền bật / tắt · Nhân đôi · Khóa · Xóa | Lưu vào "Mẫu của tôi" ✓ · Bỏ Block ✓ · cắt phần tràn · xuống dòng · lề / khoảng (số) |
+| **Block** | Hướng ngang / dọc ✓ · căn (`align`) · **+ Thêm hàng / cột / ô** ✓ · Đặt lại khoảng cách, lề ✓ · nền bật / tắt | Lưu vào "Mẫu của tôi" ✓ · Bỏ Block ✓ · cắt phần tràn · xuống dòng · lề / khoảng (số) |
 | **Con trong Block** (thêm vào menu của loại đó, nhóm riêng) | ↔ Lấp đầy ngang ✓ · ↕ Lấp đầy dọc ✓ · **Tự do trong Block** ✓ · vị trí trong dòng (trước / sau) ＋ | Ra khỏi Block ＋ |
-| **Nhóm** (cùng `group`) | Bỏ nhóm ✓ · Đổi tên nhóm ✓ · Vào trong (nháy đúp) ✓ · Gói vào Block ✓ · Nhân đôi · Khóa · Xóa | — |
-| **Nhiều đối tượng** | Căn 6 hướng ✓ · Chia đều (từ 3) ✓ · Nhóm lại ✓ · Gói vào Block ✓ · Nhân đôi · Khóa · Xóa | Về theme (có xác nhận) |
+| **Nhóm** (cùng `group`) | Bỏ nhóm ✓ · Đổi tên nhóm ✓ · Vào trong (nháy đúp) ✓ · Gói vào Block ✓ | — |
+| **Nhiều đối tượng** | Căn 6 hướng ✓ · Chia đều (từ 3) ✓ · Nhóm lại ✓ · Gói vào Block ✓ | Về theme (có xác nhận) |
 
 ## 5. Card
 | Ngữ cảnh | Nút hiện sẵn | Trong `⋯` |
 |---|---|---|
-| **Content Card, chung** | Đổi mẫu (bảng thumbnail) ✓ · Phần bật / tắt (danh sách công tắc) ✓ · điều khiển riêng của dạng (xem dưới) · Lưu vào "Mẫu của tôi" ✓ | scale · Nhân đôi · Khóa · Xóa |
+| **Content Card, chung** | Đổi mẫu (bảng thumbnail) ✓ · Phần bật / tắt (danh sách công tắc) ✓ · điều khiển riêng của dạng (xem dưới) · Lưu vào "Mẫu của tôi" ✓ | scale |
 | Card ảnh | + Bố cục dọc / ngang / phủ ảnh · Đổi ảnh | khung ảnh |
 | Card thông tin | + Kiểu đánh dấu danh sách | — |
 | So sánh | + Số cột (2–4), thêm cột · kiểu đánh dấu · ảnh đầu cột bật / tắt | — |
 | Flashcard | + Mặt đang soạn (Trước / Sau) · kiểu lật | — |
 | Sơ đồ | + Dạng (Spider / Venn / Tree / Flow) · thêm / bớt nhánh, vòng, bước | hướng (Flow) |
 | **Một phần của card** (bấm vào phần) | Sửa chữ · Bật / tắt phần ✓ · ← Card ✓ | phần ảnh: Đổi ảnh, Cắt; phần nút nghe: Tải âm / Giọng máy |
-| **Quiz Card, chung** | Đổi mẫu ✓ · **+ Thêm câu** ✓ · lượt thử · Submit bật / tắt · xáo bật / tắt · Lưu "Mẫu của tôi" | điểm đạt (%) · kiểu phản hồi · Nhân đôi · Khóa · Xóa |
+| **Quiz Card, chung** | Đổi mẫu ✓ · **+ Thêm câu** ✓ · lượt thử · Submit bật / tắt · xáo bật / tắt · Lưu "Mẫu của tôi" | điểm đạt (%) · kiểu phản hồi |
 | Quiz Card theo dạng | Chọn đáp án: + Thêm đáp án, đặt đáp án đúng · Ghép / kéo thả: + Thêm cặp, thẻ · Điền / gõ: + Thêm đáp án chấp nhận, phân biệt hoa / thường · Đúng / Sai: + Thêm dòng · Gạch chân: sửa câu `[…]` | — |
 | **Quiz đối tượng** (5 loại) | Đáp án đúng · lượt thử · điểm; Quiz vùng bấm: + Hotspot đáp án | số cột, đáp án chấp nhận (Nhập chữ) |
 
@@ -81,7 +81,7 @@ Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu n
 1. **Đã chốt (người dùng đồng ý):** đối tượng khác Text hiện quick menu ngay khi chọn; Text giữ nháy đúp để sửa chữ (thanh nổi hiện lúc đó).
 2. **Đã chốt (người dùng đồng ý):** bỏ hẳn thanh thao tác nhanh cố định (`QuickBar.tsx`).
 3. **Chuột phải: đang đề xuất, chờ duyệt.** Người dùng yêu cầu tự đối chiếu cách làm của các app; kết quả ở mục 9.
-4. **Chưa chốt:** người dùng chưa quyết mức nút và danh sách; đã gửi ảnh minh họa 11 ngữ cảnh (ảnh tạm, không đưa vào repo). Lưu ý khi xem ảnh: menu có 4–6 nút riêng cộng nhóm chung 4 biểu tượng (Nhân đôi, Khóa, Xóa, ⋯), tổng hiện sẵn 8–10 nút; quy tắc "6–7 nút" ở mục 1 cần hiểu là chỉ tính nút có chữ, hoặc phải giảm thêm.
+4. **Chưa chốt:** người dùng chưa quyết mức nút và danh sách; đã gửi ảnh minh họa 11 ngữ cảnh (ảnh tạm, không đưa vào repo). Lưu ý khi xem ảnh: bản đầu có thêm 3 nút Nhân đôi, Khóa, Xóa; người dùng đã yêu cầu bỏ 3 nút này khỏi menu (đưa vào `⋯` và chuột phải), còn lại 4–6 nút riêng + `⋯`. Ảnh đã vẽ lại theo đó.
 
 ## 9. Đối chiếu cách làm của các app khác (tìm trên web 13/11/2026)
 Chưa tra được tài liệu về Claude Design / Claude Code; phần Figma chủ yếu từ diễn đàn và bài tham khảo bên thứ ba, không phải tài liệu chính thức.
