@@ -341,7 +341,9 @@ export function ColorField({
           style={{ background: !isNone && shown ? shown : 'transparent' }}
           data-none={!isNone && shown ? undefined : '1'}
         />
-        <span className="ui-color__text">{text}</span>
+        <span className="ui-color__text" data-lecture="swatch-text">
+          {text}
+        </span>
       </button>
       {open && (
         <div className="ui-pop ui-color__pop">

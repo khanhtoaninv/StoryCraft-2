@@ -359,6 +359,10 @@
   ) !important;
 }
 .ui-color__text {
+  /* Chiếm hết bề ngang còn lại: vùng che của ảnh chụp không đổi theo độ dài mã màu. */
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: left;
   font-size: var(--ui-size-xs);
   overflow: hidden;
   text-overflow: ellipsis;
