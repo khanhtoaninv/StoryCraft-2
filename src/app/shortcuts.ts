@@ -17,7 +17,7 @@ import {
   wrapInBlock,
 } from './commands';
 import { store } from './ctx';
-import { focusQuickBar, openQuickMenu } from './QuickMenu';
+import { focusQuickMenu, openQuickMenu } from './QuickMenu';
 
 function typing(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -68,7 +68,7 @@ function onKey(e: KeyboardEvent) {
     if (s.sel.length) return (done(), openQuickMenu());
     return;
   }
-  if (e.key === 'F6' && s.sel.length) return (done(), focusQuickBar());
+  if (e.key === 'F6' && s.sel.length) return (done(), focusQuickMenu());
   if (e.key === 'Delete' || e.key === 'Backspace') return (done(), void deleteSelection());
   if (e.key === 'Escape') return escapeLevel();
   if (e.key === 'F2') {

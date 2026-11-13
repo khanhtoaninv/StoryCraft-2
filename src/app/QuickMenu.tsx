@@ -21,7 +21,7 @@ import {
   splitBar,
   type MenuEntry,
   type QItem,
-} from './quickMenu';
+} from './quickLogic';
 
 // ---------- Lối vào từ ngoài (chuột phải, phím tắt) ----------
 
@@ -31,7 +31,7 @@ type Request =
   | { kind: 'context'; x: number; y: number; canvasAt: { x: number; y: number } | null };
 const listeners = new Set<(r: Request) => void>();
 /** F6: đưa tiêu điểm vào thanh nổi. */
-export const focusQuickBar = () => listeners.forEach((f) => f({ kind: 'focus' }));
+export const focusQuickMenu = () => listeners.forEach((f) => f({ kind: 'focus' }));
 /** Shift F10 / phím Menu: mở menu dọc của đối tượng đang chọn. */
 export const openQuickMenu = () => listeners.forEach((f) => f({ kind: 'menu' }));
 /**

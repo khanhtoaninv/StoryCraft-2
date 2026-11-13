@@ -9,7 +9,7 @@ import {
   placeBar,
   splitBar,
   type QItem,
-} from './quickMenu';
+} from './quickLogic';
 
 const item = (id: string, prio: number, extra: Partial<QItem> = {}): QItem => ({
   id,

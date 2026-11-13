@@ -73,7 +73,7 @@ import {
 } from './PanelCard';
 import { ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
 import { attachAsset } from './panelKit';
-import { multiOnly, type MenuEntry, type QItem } from './quickMenu';
+import { multiOnly, type MenuEntry, type QItem } from './quickLogic';
 import { objAudio, type AudioRef } from '../lecture/audio';
 import { assetSrc } from '../lecture/ObjectView';
 import { Sound } from '../player/media';
