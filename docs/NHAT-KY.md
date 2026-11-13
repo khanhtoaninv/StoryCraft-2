@@ -73,6 +73,17 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6" (https://claude.ai/artifac
 - **K4 Thanh thời gian nút loa bị cắt** khi Hình nằm trong Block hẹp (người dùng báo; nguyên nhân khả năng là khung cha cắt phần tràn, chưa xác minh).
 - **K5 Layer Audio / Video / Ảnh mở ra vẫn thấy nút loa / video của Hình ở Base layer** (người dùng báo, chưa xác minh).
 
+### Chạy thử trên trình duyệt thật (13/11/2026, bản 0.6.8): nguyên nhân đã xác nhận
+Đây là chạy tay bằng Playwright (không phải bộ kiểm), chưa sửa mã.
+- **K1 pop:** Nút theme "Biển đêm" không có trigger bấm: bấm xong `sound.presses` rỗng; thêm một trigger `click`: ra `["pop"]`. Nguyên nhân là `Player.tsx` chỉ gọi `pressSound` khi `pick()` tìm được đối tượng có trigger. Sửa: gọi `pressSound` theo đối tượng bị bấm (đi lên Block cha), không theo trigger.
+- **K2 Lưới:** "Lưới 2 × 2" rồi đổi `cols` 4, `rows` 3: số ô con vẫn 4; chỉ một hàng ô thấp ở trên, khung 3 hàng bỏ trống. Ô số cột / hàng có (Panel › Bố cục › "Cột / hàng", hai ô không nhãn). Sửa: đổi cột / hàng thì thêm / bớt ô cho đủ (bớt ô có nội dung thì hỏi), ô con giãn theo hàng.
+- **K3 Quiz "Chọn hình đúng":** nút "Tải ảnh lên…" ở Panel Quiz Card là ảnh của **câu hỏi** (`question.img`). Tải thành công (1,2 s, không lỗi) nhưng mẫu này không vẽ ảnh câu hỏi nên màn hình không đổi gì: người dùng thấy "đơ". Đáp án chỉ có ô emoji, không có nút tải ảnh riêng. Sửa: nút tải ảnh trên từng đáp án; mẫu không hiện ảnh câu hỏi thì ẩn nút hoặc ghi chú.
+- **K4 Thanh thời gian bị cắt:** `.lt-img { overflow: hidden }` cắt chính nút loa của Hình. Hình rộng 400: thanh (175 px) nằm gọn; thu W xuống 140: thanh nhô ra trái 104 px khỏi khung Hình và bị cắt. Không riêng Block: mọi Hình hẹp. Sửa: nút loa và bảng điều khiển nằm ngoài khung cắt (đặt ngoài `.lt-img`, hoặc cắt chỉ phần ảnh bên trong).
+- **K5 Layer phụ vẫn thấy nút loa của Base:** badge có `z-index: 2` mà `.lt-layer` không tạo ngữ cảnh xếp chồng, nên badge của Base nổi lên trên layer đang mở (xác nhận bằng ảnh chụp: hai nút loa nằm trên bảng Audio). Thêm `isolation: isolate` cho `.lt-layer`: `elementFromPoint` ngay tại nút loa Base trả về nền layer, hết lỗi.
+- **C2 Mở layer 2 tắt layer 1:** `newLayer` đặt mặc định `hideOthers: true` (`courseOps.ts:26`) nên layer mới che layer mở trước nó. Sửa mặc định thành `false` (người dùng bật "Ẩn layer khác" khi cần); layer đã có giữ nguyên.
+- **C4 Click / Selected không khác Thường:** không có CSS hay token mặc định cho hai trạng thái; chỉ áp phần chênh `states[st]` do người dùng nhập (mặc định rỗng). Sửa: thêm giao diện mặc định theo theme.
+- **Tải ảnh Content Card:** tải được khi bấm đúng phần ảnh (Panel "Phần: Ảnh"), ảnh hiện ngay. Chưa tái hiện được "không tải lên được"; nghi do chọn card chứ không chọn phần, vì nút tải không có ở Panel card gốc. Sửa theo nhóm B (đưa nút tải lên Panel card gốc).
+
 ### Có nhưng khó tìm (không phải lỗi mã, là lỗi dễ thấy)
 - Đổi tỉ lệ khung: Menu course (⋯ góc phải thanh trên).
 - Lưu Block vào Mẫu của tôi: Panel Block, cuối mục "Con (n)".
@@ -269,3 +280,4 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - 13/11/2026: đóng phiên: commit, đẩy nhánh phiên, gộp `main` (chỉ tài liệu: nhật ký, `docs/QUICK-MENU.md`; bản vẫn 0.6.8, chưa chạy test vì không đổi mã).
 - 13/11/2026: chuyển `KIEM-THU-TAY.md` thành Claude Doc để người dùng ghi; người dùng kiểm tay lần 2 (bản 0.6.8); tôi phân loại kết quả (5 lỗi, 4 mục khó tìm, 1 vấn đề theme, các đề xuất) vào "Kết quả kiểm tay lần 2". Đã tái hiện tải ảnh card / quiz trên trình duyệt thật (chạy được). Chưa sửa mã.
 - 13/11/2026: ghi trả lời của người dùng: 7 mục Quiz Card không đạt (lỗi chung, chủ yếu muốn chế độ bài kiểm tra); "đơ" khi tải ảnh là do ô chỉ nhận emoji; đề xuất danh sách theo theme / không theo theme (theo cách Canva) và 2 đề nghị sửa đặc tả. Chưa sửa mã.
+- 13/11/2026: chạy thử trình duyệt thật theo ghi chú của người dùng, xác nhận nguyên nhân K1–K5, C2, C4 (ghi trong "Kết quả kiểm tay lần 2"). Chưa sửa mã.
