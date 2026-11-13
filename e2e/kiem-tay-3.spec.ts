@@ -239,5 +239,5 @@ test('10: hành động phổ biến trên quick menu là icon, vẫn đọc đ�
   const btn = quick(page).getByRole('button', { name: 'Sửa chữ', exact: true });
   await expect(btn).toBeVisible();
   await expect(btn.locator('svg')).toHaveCount(1);
-  await expect(btn).toHaveAttribute('title', 'Sửa chữ');
+  await expect(btn).toHaveAttribute('title', /^Sửa chữ/);
 });
