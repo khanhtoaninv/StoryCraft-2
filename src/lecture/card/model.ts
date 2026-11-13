@@ -74,13 +74,33 @@ export interface FlashFace {
   text?: string;
   img?: string | null;
   audio?: string | null;
+  /** Video của mặt thẻ (loại thẻ có video). */
+  video?: string | null;
 }
 export interface FlashData {
   front: FlashFace;
   back: FlashFace;
   flip?: 'horizontal' | 'vertical' | 'fade';
+  /**
+   * Loại thẻ: chỉ chữ (mặc định); chữ – hình (mặt trước có hình); chữ – hình – video (mặt trước
+   * hình, mặt sau video). Mặt nào cũng gắn thêm âm được.
+   */
+  kind?: FlashKind;
   /** Mặt đang soạn. */
   side?: 'front' | 'back';
+}
+export type FlashKind = 'text' | 'text-img' | 'text-img-video';
+export const FLASH_KINDS: { id: FlashKind; label: string }[] = [
+  { id: 'text', label: 'Chữ – Chữ' },
+  { id: 'text-img', label: 'Chữ – Hình' },
+  { id: 'text-img-video', label: 'Chữ – Hình – Video' },
+];
+/** Mặt thẻ có khung hình / khung video theo loại thẻ (kể cả khi chưa tải tệp: hiện ảnh mẫu). */
+export function flashSlots(kind: FlashKind | undefined, side: 'front' | 'back') {
+  return {
+    img: kind === 'text-img' || kind === 'text-img-video' ? side === 'front' : false,
+    video: kind === 'text-img-video' && side === 'back',
+  };
 }
 export interface CompareCol {
   title: string;
@@ -331,6 +351,26 @@ export const CARD_PRESETS: CardPreset[] = [
     flash: { ...FLASH, flip: 'fade' },
   },
   {
+    id: 'flash-text-img',
+    form: 'flash',
+    name: 'Chữ – Hình',
+    layout: 'column',
+    parts: [],
+    text: {},
+    size: [520, 480],
+    flash: { ...FLASH, kind: 'text-img' },
+  },
+  {
+    id: 'flash-img-video',
+    form: 'flash',
+    name: 'Chữ – Hình – Video',
+    layout: 'column',
+    parts: [],
+    text: {},
+    size: [640, 520],
+    flash: { ...FLASH, kind: 'text-img-video' },
+  },
+  {
     id: 'diagram-spider',
     form: 'diagram',
     name: 'Spider',
@@ -507,7 +547,9 @@ export function applyPreset(card: CardData, presetId: string): CardData {
   if (p.ratio) next.ratio = card.form === p.form ? (card.ratio ?? p.ratio) : p.ratio;
   if (p.form === 'flash') {
     const cur = card.flash;
-    next.flash = cur ? { ...cur, flip: p.flash!.flip } : (structuredClone(p.flash) as FlashData);
+    next.flash = cur
+      ? { ...cur, flip: p.flash!.flip, kind: p.flash!.kind ?? cur.kind }
+      : (structuredClone(p.flash) as FlashData);
   }
   if (p.form === 'compare') {
     const cur = card.compare;
@@ -548,6 +590,8 @@ export const LOOK_KEYS = ['fill', 'ink', 'accent', 'radius', 'border', 'shadow',
 
 type Tok = Record<string, unknown>;
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+const clampNum = (v: unknown, lo: number, hi: number, d: number) =>
+  Math.min(hi, Math.max(lo, num(v, d)));
 
 /** Giá trị gốc theo theme (đơn vị thiết kế, chưa nhân hệ số) để Panel hiện và "về theme". */
 export function themeLook(theme: Theme, group: 'card' | 'quiz'): Record<string, unknown> {
@@ -605,14 +649,20 @@ export function lookVars(
 ): { vars: Record<string, string | number>; fontPx: number; small: boolean; l: CardLook } {
   const u = unit(frame);
   const l = resolveLook(theme, look, group, scale * u);
+  // "Không nền": card trong suốt, bỏ viền và bóng (chữ nằm thẳng trên nền slide).
+  if (look?.noFill) {
+    l.fill = 'transparent';
+    l.border = 0;
+    l.shadow = 'none';
+  }
   const c = theme.tokens.color;
   const fontPx = BASE_PX * scale * u;
   const quiz = (theme.tokens.quiz ?? {}) as Tok;
   return {
     l,
     fontPx,
-    // Chữ nhỏ nhất của card = 1 em; dưới 24 px (khung 1080) thì cảnh báo khi soạn.
-    small: fontPx < 24 * u - 0.01,
+    // Cảnh báo chữ nhỏ khi hệ số co dưới 1,0 (chữ gốc dưới 16 px ở khung 1080).
+    small: scale < 1 - 0.001,
     vars: {
       '--lc-fill': l.fill,
       '--lc-ink': l.ink,
@@ -644,6 +694,11 @@ export function lookVars(
       '--lc-weight-b': theme.tokens.weight?.body ?? 500,
       '--lc-weight-q': theme.tokens.weight?.quiz ?? 800,
       '--lc-upper': l.upper ? 'uppercase' : 'none',
+      '--lc-lh': clampNum(look?.lineH, 1, 2.4, 1.35),
+      '--lc-media': `${clampNum(look?.mediaPct, 20, 80, 42)}%`,
+      '--lc-media-col': `${clampNum(look?.mediaPct, 20, 80, 62)}%`,
+      '--lc-node-k': clampNum(look?.nodeScale, 0.5, 2.5, 1),
+      '--lc-stage-k': clampNum(look?.stageScale, 0.5, 2.5, 1),
     },
   };
 }

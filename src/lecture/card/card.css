@@ -15,7 +15,9 @@
   box-shadow: var(--lc-shadow);
   font-family: var(--lc-font-b);
   font-weight: var(--lc-weight-b);
-  line-height: 1.35;
+  line-height: var(--lc-lh, 1.35);
+  background-size: cover;
+  background-position: center;
 }
 .lc *,
 .lc *::before,
@@ -226,10 +228,15 @@
 }
 .lc[data-layout='column'] > .lc-media {
   width: 100%;
-  max-height: 62%;
+  max-height: var(--lc-media-col, 62%);
+}
+/* Người soạn đặt tỉ lệ khung ảnh / khung chữ: ảnh cao đúng phần đã đặt (bỏ tỉ lệ ảnh). */
+.lc[data-layout='column'][data-split] > .lc-media {
+  height: var(--lc-media-col);
+  aspect-ratio: auto !important;
 }
 .lc[data-layout='row'] > .lc-media {
-  width: 42%;
+  width: var(--lc-media, 42%);
   height: 100%;
   aspect-ratio: auto !important;
 }
@@ -405,6 +412,14 @@
   width: 100%;
   border-radius: calc(var(--lc-radius) * 0.5);
 }
+.lc-face__video {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: calc(var(--lc-radius) * 0.5);
+  background: var(--lc-overlay);
+  object-fit: contain;
+}
 .lc-face__text {
   font-family: var(--lc-font-h);
   font-weight: var(--lc-weight-h);
@@ -506,6 +521,14 @@
 .lc-dia > .lc-node {
   position: absolute;
   translate: -50% -50%;
+}
+/* Cỡ chữ của ô sơ đồ và cỡ số bước do người soạn chỉnh (look.nodeScale, look.stageScale). */
+.lc-dia > .lc-node,
+.lc-flow__item > .lc-node {
+  font-size: calc(1em * var(--lc-node-k, 1));
+}
+.lc-flow__stage {
+  font-size: calc(1em * var(--lc-stage-k, 1));
 }
 .lc-node[data-main] {
   background: var(--lc-accent);

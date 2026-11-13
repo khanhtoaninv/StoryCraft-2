@@ -9,6 +9,7 @@ import { store, useEditor } from './ctx';
 import { closePreview } from './interact';
 import { Player } from '../player/Player';
 import { Panel } from './Panel';
+import { onPanelReveal } from './reveal';
 import { installShortcuts } from './shortcuts';
 import { Sidebar } from './Sidebar';
 import { Stage } from './Stage';
@@ -39,6 +40,8 @@ export function Editor({
   const slideId = useEditor((s) => s.slideId);
 
   useEffect(() => installShortcuts(), []);
+  // Quick menu cần chỉnh chi tiết ở Panel (ví dụ vừa thêm trigger): Panel đang thu thì mở ra.
+  useEffect(() => onPanelReveal(() => setPnOpen(true)), [setPnOpen]);
   useEffect(() => {
     if (error) {
       toast(error, 'error');

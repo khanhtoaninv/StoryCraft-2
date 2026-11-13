@@ -2,7 +2,7 @@
 import type { AudioRef } from './runtime';
 
 export interface SoundLog {
-  kind: 'play' | 'tts' | 'stop' | 'end' | 'seek' | 'restart';
+  kind: 'play' | 'tts' | 'stop' | 'end' | 'seek' | 'restart' | 'pause' | 'resume';
   /** Vị trí tua tới (0–1) của lần 'seek'. */
   at?: number;
   src?: string;
@@ -166,7 +166,31 @@ export class Sound {
     } else this.again?.();
   };
 
+  /** Âm đang phát có đang tạm dừng không. */
+  isPaused = (): boolean => {
+    if (this.el) return this.el.paused;
+    return this.playing !== null && this.ttsPaused;
+  };
+  private ttsPaused = false;
+  /** Tạm dừng / phát tiếp âm đang phát (vẫn giữ vị trí, khác với dừng hẳn). */
+  togglePause = () => {
+    if (this.playing === null) return;
+    const el = this.el;
+    if (el) {
+      if (el.paused) void el.play().catch(() => undefined);
+      else el.pause();
+      this.log.push({ kind: el.paused ? 'pause' : 'resume', source: this.playing });
+    } else if (typeof speechSynthesis !== 'undefined') {
+      this.ttsPaused = !this.ttsPaused;
+      if (this.ttsPaused) speechSynthesis.pause();
+      else speechSynthesis.resume();
+      this.log.push({ kind: this.ttsPaused ? 'pause' : 'resume', source: this.playing });
+    }
+    this.listeners.forEach((l) => l());
+  };
+
   stop() {
+    this.ttsPaused = false;
     const prev = this.stopCurrent;
     this.stopCurrent = null;
     this.again = null;

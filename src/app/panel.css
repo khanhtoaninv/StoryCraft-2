@@ -280,3 +280,7 @@
 .pn-static[data-current] {
   font-weight: 600;
 }
+/* Chỗ vừa được đưa ra từ quick menu (ví dụ trigger mới thêm): viền nhấn trong chốc lát. */
+.pn-trig[data-reveal] {
+  box-shadow: 0 0 0 2px var(--ui-accent);
+}

@@ -11,7 +11,7 @@
   min-height: 40px;
   padding: 2px var(--ui-space-2);
 }
-/* Hàng 2 gọn hơn: thao tác nhanh co giãn bên trái, nhóm căn / thứ tự dính bên phải. */
+/* Hàng 2: nhóm căn / thứ tự dính bên phải (thao tác theo thứ đang chọn ở quick menu nổi). */
 .tb-row--ctx {
   min-height: 34px;
   padding-top: 0;
@@ -94,7 +94,20 @@
   gap: var(--ui-space-3);
   padding-top: var(--ui-space-3);
   overflow: auto;
-  align-items: start;
+  /* Mọi ô mẫu cao bằng nhau, ảnh thu nhỏ nằm giữa, tên nằm đáy. */
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+.cl-grid .cl-item {
+  height: 100%;
+  min-height: 190px;
+  justify-content: space-between;
+}
+.cl-grid .cl-item > .cl-thumb {
+  margin: auto 0;
+}
+.cl-grid .cl-mine > .cl-item {
+  flex: 1;
 }
 .cl-item {
   display: flex;
@@ -212,36 +225,4 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* ----- Thanh thao tác nhanh (theo thứ đang chọn) ----- */
-.quickbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px var(--ui-space-1);
-  flex: 1;
-  min-width: 0;
-  min-height: 32px;
-  font-size: var(--ui-size-xs);
-}
-.quickbar__what {
-  color: var(--ui-textMuted);
-  margin-right: var(--ui-space-1);
-  white-space: nowrap;
-}
-.quickbar .ui-btn {
-  min-height: 24px;
-  padding: 0 var(--ui-space-2);
-  font-size: var(--ui-size-xs);
-  white-space: nowrap;
-}
-.quickbar .ui-btn[aria-pressed='true'] {
-  background: var(--ui-selection);
-  border-color: var(--ui-accent);
-}
-.quickbar__sep {
-  width: 1px;
-  height: 16px;
-  background: var(--ui-border);
 }

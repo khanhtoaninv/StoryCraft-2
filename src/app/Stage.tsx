@@ -57,6 +57,8 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
+import { openContextMenu, QuickMenu } from './QuickMenu';
+import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
 import { spacingSnap, type GapMark } from './snap';
 import './stage.css';
@@ -394,6 +396,7 @@ export function Stage() {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(0.5);
   const [zoom, setZoom] = useState<number | null>(null); // null = vừa khung
   const scale = zoom ?? fit;
@@ -914,12 +917,41 @@ export function Stage() {
     e.preventDefault();
     const id = hit.dataset.oid!;
     const target = targetFor(store.layer, id, st.scope);
+    // Như Figma / Canva: lần bấm đầu chọn cả card; bấm vào bên trong card ĐANG chọn mới chọn phần.
+    const wasOnly = st.sel.length === 1 && st.sel[0] === target;
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
     // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
-    const partEl = !additive && target === id ? el.closest<HTMLElement>('[data-part]') : null;
-    const part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    const partEl =
+      !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-part]') : null;
+    let part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    // Một đáp án của Quiz đối tượng (Chọn một / Chọn nhiều): ngữ cảnh "đáp án của quiz" (SPEC §8.4.1).
+    const optEl =
+      !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-opt]') : null;
+    const tObj = findObj(store.layer, target);
+    if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
+      part = `opt:${optEl.dataset.opt}`;
     if (store.getState().part !== part) store.ui({ part });
     if (!additive) startMove(e);
+  };
+
+  /** Chuột phải: vào đối tượng thì chọn nó (giữ chọn nếu đã chọn) rồi mở menu dọc; chỗ trống: menu chỗ trống. */
+  const onContextMenu = (e: React.MouseEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('[data-chrome]')) return;
+    const st = store.getState();
+    if (st.editing && el.closest(`[data-oid="${st.editing}"]`)) return; // menu của trình duyệt khi gõ chữ
+    e.preventDefault();
+    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    if (hit) {
+      const target = targetFor(store.layer, hit.dataset.oid!, st.scope);
+      if (!st.sel.includes(target)) clickSelect(hit.dataset.oid!, false);
+      openContextMenu(e.clientX, e.clientY, null);
+      return;
+    }
+    if (!frameRef.current) return;
+    store.select([]);
+    const p = toLogical(e.clientX, e.clientY);
+    openContextMenu(e.clientX, e.clientY, { x: Math.round(p.x), y: Math.round(p.y) });
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
@@ -1233,6 +1265,20 @@ export function Stage() {
   const hoverObj = hover && !drag ? findObj(layer, hover) : null;
   const editObj = editing ? findObj(layer, editing) : null;
   const editRect = editObj ? geom.get(editObj.id) : null;
+  // Thanh định dạng chữ dùng chung (SPEC §8.4.1 mục 3): đặt ở mép trên của đúng vùng chữ đang sửa.
+  const textBarAt = (() => {
+    if (!editObj || !editRect) return null;
+    if (!editPath) return { x: editRect.x, y: editRect.y };
+    const el = frameRef.current?.querySelector<HTMLElement>(
+      `[data-text-of="${CSS.escape(editObj.id)}"]`,
+    );
+    const fr = frameRef.current?.getBoundingClientRect();
+    if (!el || !fr) return { x: editRect.x, y: editRect.y };
+    const r = el.getBoundingClientRect();
+    return { x: (r.left - fr.left) / scale, y: (r.top - fr.top) / scale };
+  })();
+  // Khung của thứ đang chọn: chỗ đặt quick menu.
+  const quickAnchor = selObjs.length ? (union(selObjs.map((o) => boxFor(o).r)) ?? null) : null;
   const cropRect = cropping ? geom.get(cropping) : null;
   // Trạng thái đang xem (Click / Selected / Disabled) áp cho các đối tượng đang chọn.
   const states = stateView ? Object.fromEntries(sel.map((id) => [id, stateView])) : undefined;
@@ -1249,12 +1295,13 @@ export function Stage() {
   };
 
   return (
-    <div className="stage-wrap">
+    <div className="stage-wrap" ref={wrapRef}>
       <div
         className="stage"
         data-testid="stage"
         ref={stageRef}
         onPointerDown={onPointerDown}
+        onContextMenu={onContextMenu}
         onDoubleClick={onDoubleClick}
         onWheel={onWheel}
         onDragOver={(e) => e.preventDefault()}
@@ -1388,8 +1435,8 @@ export function Stage() {
                 <span className="ov-tag">Kéo để dời ảnh · cuộn để phóng · Esc để xong</span>
               </div>
             )}
-            {editObj && editRect && (editObj.type === 'text' || editObj.type === 'button') && (
-              <TextBar theme={course.theme} style={{ left: editRect.x, top: editRect.y }} />
+            {editObj && textBarAt && (
+              <TextBar theme={course.theme} style={{ left: textBarAt.x, top: textBarAt.y }} />
             )}
             {spacing?.map((h) => (
               <div
@@ -1463,6 +1510,14 @@ export function Stage() {
         </div>
       </div>
 
+      <QuickMenu
+        anchor={quickAnchor}
+        scale={scale}
+        hidden={!!drag || !!editing}
+        aboveGap={(single && !single.locked && !locked && isFree(single)) || multiBox ? 24 : 6}
+        frameEl={() => frameRef.current}
+        wrapEl={() => wrapRef.current}
+      />
       <div className="zoombar" data-chrome>
         <IconButton
           icon="minus"
@@ -1488,8 +1543,13 @@ export function Stage() {
 /** Kết thúc sửa chữ tại chỗ: đọc nội dung (kèm định dạng trong dòng) từ vùng đang sửa rồi ghi vào dữ liệu. */
 function commitText(id: string, el: HTMLElement) {
   const path = el.dataset.edit;
-  // Phần chữ của card / quiz: chữ thuần, ghi theo đường dẫn trong dữ liệu card.
-  if (path) setCardPath(id, path, el.innerText.replace(/\n+$/, ''));
+  // Phần chữ của card / quiz: có định dạng trong dòng như Text, ghi theo đường dẫn trong dữ liệu card.
+  const content = () => contentFromDom(el, store.course.theme).replace(/\n+$/, '');
+  // Chữ trên hình (quick menu "Sửa chữ" của Hình): ghi vào hình đang hiện.
+  if (path === 'img.text') {
+    const text = content();
+    setImageItem(id, { text: plainText(text).trim() ? text : undefined });
+  } else if (path) setCardPath(id, path, content());
   else setText(id, contentFromDom(el, store.course.theme));
   if (store.getState().editing === id) store.ui({ editing: null, editPath: null });
 }

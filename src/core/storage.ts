@@ -7,21 +7,34 @@ export interface CourseMeta {
   status: 'draft' | 'done';
   rev: number;
   ratio: string;
+  /** Thời điểm đưa vào Thùng rác (chỉ có ở course đã xóa). */
+  deletedAt?: number;
 }
+/** Course đã xóa nằm trong Thùng rác chừng này ngày rồi mới bị xóa hẳn. */
+export const TRASH_DAYS = 30;
+const TRASH_MS = TRASH_DAYS * 24 * 60 * 60 * 1000;
 
 /** Giao diện lưu trữ thay được (SPEC §11.1): sau này đổi sang máy chủ không sửa phần còn lại. */
 export interface CourseStorage {
   list(): Promise<CourseMeta[]>;
   load(id: string): Promise<Course | null>;
   save(course: Course): Promise<void>;
+  /** Xóa hẳn (không khôi phục được). */
   remove(id: string): Promise<void>;
+  /** Đưa vào Thùng rác: không còn trong `list()`, khôi phục được trong 30 ngày. */
+  trash(id: string): Promise<void>;
+  restore(id: string): Promise<void>;
+  /** Course trong Thùng rác (mới xóa trước). Course quá 30 ngày bị xóa hẳn ngay lúc gọi. */
+  listTrash(): Promise<CourseMeta[]>;
 }
 
 interface Row {
   id: string;
   updatedAt: number;
   course: Course;
+  deletedAt?: number;
 }
+const expired = (r: Row, now: number) => !!r.deletedAt && now - r.deletedAt > TRASH_MS;
 
 const toMeta = (r: Row): CourseMeta => ({
   id: r.id,
@@ -30,6 +43,7 @@ const toMeta = (r: Row): CourseMeta => ({
   status: r.course.status ?? 'draft',
   rev: r.course.rev ?? 1,
   ratio: r.course.frame.ratio,
+  ...(r.deletedAt ? { deletedAt: r.deletedAt } : {}),
 });
 
 export class IndexedDbStorage implements CourseStorage {
@@ -59,7 +73,32 @@ export class IndexedDbStorage implements CourseStorage {
 
   async list() {
     const rows = await this.run<Row[]>('readonly', (s) => s.getAll());
-    return rows.map(toMeta).sort((a, b) => b.updatedAt - a.updatedAt);
+    return rows
+      .filter((r) => !r.deletedAt)
+      .map(toMeta)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  private async mark(id: string, deletedAt: number | undefined) {
+    const row = await this.run<Row | undefined>('readonly', (s) => s.get(id));
+    if (!row) return;
+    const next: Row = { id: row.id, updatedAt: row.updatedAt, course: row.course };
+    if (deletedAt) next.deletedAt = deletedAt;
+    await this.run('readwrite', (s) => s.put(next));
+  }
+  trash(id: string) {
+    return this.mark(id, Date.now());
+  }
+  restore(id: string) {
+    return this.mark(id, undefined);
+  }
+  async listTrash() {
+    const rows = await this.run<Row[]>('readonly', (s) => s.getAll());
+    const now = Date.now();
+    for (const r of rows) if (expired(r, now)) await this.remove(r.id);
+    return rows
+      .filter((r) => r.deletedAt && !expired(r, now))
+      .map(toMeta)
+      .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
   }
   async load(id: string) {
     const row = await this.run<Row | undefined>('readonly', (s) => s.get(id));
@@ -77,7 +116,26 @@ export class IndexedDbStorage implements CourseStorage {
 export class MemoryStorage implements CourseStorage {
   private rows = new Map<string, Row>();
   async list() {
-    return [...this.rows.values()].map(toMeta).sort((a, b) => b.updatedAt - a.updatedAt);
+    return [...this.rows.values()]
+      .filter((r) => !r.deletedAt)
+      .map(toMeta)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  async trash(id: string) {
+    const r = this.rows.get(id);
+    if (r) r.deletedAt = Date.now();
+  }
+  async restore(id: string) {
+    const r = this.rows.get(id);
+    if (r) delete r.deletedAt;
+  }
+  async listTrash() {
+    const now = Date.now();
+    for (const r of [...this.rows.values()]) if (expired(r, now)) this.rows.delete(r.id);
+    return [...this.rows.values()]
+      .filter((r) => r.deletedAt)
+      .map(toMeta)
+      .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
   }
   async load(id: string) {
     const r = this.rows.get(id);

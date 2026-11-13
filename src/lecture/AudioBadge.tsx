@@ -29,14 +29,19 @@ export function AudioBadge({
   ctl?: AudioCtl;
 }) {
   const [at, setAt] = useState<{ t: number; d: number } | null>(null);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (!playing || !ctl) return;
-    const read = () => setAt(ctl.position());
+    const read = () => {
+      setAt(ctl.position());
+      setPaused(!!ctl.isPaused?.());
+    };
     read();
     const timer = setInterval(read, 150);
     return () => {
       clearInterval(timer);
       setAt(null);
+      setPaused(false);
     };
   }, [playing, ctl]);
   const size = 44 * u;
@@ -66,7 +71,8 @@ export function AudioBadge({
         style={{ width: size, height: size, padding: 9 * u, background: primary, color: onPrimary }}
         onClick={() => onToggle(id)}
       >
-        <LectureIcon name={playing ? 'pause' : 'volume'} />
+        {/* Đang phát: nút thành Stop (bấm để tắt hẳn). Tạm dừng nằm ở bảng điều khiển bên cạnh. */}
+        <LectureIcon name={playing ? 'stop' : 'volume'} />
       </button>
       {playing && ctl && (
         <span
@@ -96,6 +102,23 @@ export function AudioBadge({
                 setAt(ctl.position());
               }}
             />
+          )}
+          {ctl.togglePause && (
+            <button
+              type="button"
+              className="lt-badge__again"
+              data-testid="audio-pause"
+              aria-label={paused ? 'Phát tiếp' : 'Tạm dừng'}
+              title={paused ? 'Phát tiếp' : 'Tạm dừng'}
+              aria-pressed={paused}
+              style={{ width: size * 0.7, height: size * 0.7, color: primary }}
+              onClick={() => {
+                ctl.togglePause?.();
+                setPaused(!!ctl.isPaused?.());
+              }}
+            >
+              <LectureIcon name={paused ? 'play' : 'pause'} />
+            </button>
           )}
           <button
             type="button"

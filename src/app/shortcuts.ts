@@ -11,11 +11,13 @@ import {
   insertImageFile,
   nudge,
   paste,
+  pasteStyle,
   selectAll,
   ungroupSelection,
   wrapInBlock,
 } from './commands';
 import { store } from './ctx';
+import { focusQuickMenu, openQuickMenu } from './QuickMenu';
 
 function typing(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -35,6 +37,9 @@ function onKey(e: KeyboardEvent) {
     return;
   }
   const mod = e.ctrlKey || e.metaKey;
+  // Tiêu điểm đang ở quick menu / popover / menu dọc: phím đơn thuộc về các nút đó (Enter bấm nút, mũi tên
+  // đi, Delete không xóa đối tượng); tổ hợp có Ctrl (Ctrl Z, Ctrl C…) vẫn chạy.
+  if (!mod && (e.target as HTMLElement | null)?.closest?.('.qm-bar, .qm-menu, .qm-pop')) return;
   const key = e.key.toLowerCase();
   const done = () => e.preventDefault();
 
@@ -42,6 +47,7 @@ function onKey(e: KeyboardEvent) {
   if (mod && key === 'y') return (done(), store.redo());
   if (mod && key === 'c') return void (copySelection() && done());
   if (mod && key === 'x') return (done(), void cutSelection());
+  if (mod && e.altKey && key === 'v') return (done(), void pasteStyle());
   if (mod && key === 'v') {
     // Chờ sự kiện paste: nếu bảng tạm có ảnh thì chèn ảnh, không thì dán đối tượng đã sao chép.
     if (pasteTimer) clearTimeout(pasteTimer);
@@ -57,6 +63,12 @@ function onKey(e: KeyboardEvent) {
   if (mod && key === 'a') return (done(), selectAll());
   if (mod) return;
 
+  // Quick menu (SPEC §8.4.1): Shift F10 / phím Menu mở menu dọc; F6 đưa tiêu điểm vào thanh nổi.
+  if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
+    if (s.sel.length) return (done(), openQuickMenu());
+    return;
+  }
+  if (e.key === 'F6' && s.sel.length) return (done(), focusQuickMenu());
   if (e.key === 'Delete' || e.key === 'Backspace') return (done(), void deleteSelection());
   if (e.key === 'Escape') return escapeLevel();
   if (e.key === 'F2') {

@@ -27,11 +27,18 @@ button {
   outline: 2px solid var(--ui-focus);
   outline-offset: 1px;
 }
+/* Giảm chuyển động: theo hệ điều hành, trừ khi người dùng chọn "Không giảm" trong app (data-motion). */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
     transition: none !important;
     animation: none !important;
   }
+}
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  transition: none !important;
+  animation: none !important;
 }

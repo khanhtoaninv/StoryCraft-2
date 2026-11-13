@@ -12,7 +12,7 @@ Bổ sung cho `SPEC.md` mục 4 và 5. Tên khóa dữ liệu khớp `schema/cou
 - **Tràn:** khi không đủ chỗ, ẩn dần phần có `pri` lớn nhất trước; không bao giờ cắt chữ giữa chừng; hiện dấu cảnh báo khi soạn nếu phải ẩn phần đang bật.
 - **Chữ nhỏ nhất** khi chiếu: 24 px ở khung 1080; dưới ngưỡng thì cảnh báo khi soạn.
 - **Hình thức** (màu, chữ, bo, viền, bóng, đệm, khoảng) lấy hoàn toàn từ token theme (`card.*`, `quiz.*`); chỉnh riêng được từng giá trị, có "về theme".
-- **Sửa tại chỗ:** bấm đúp phần chữ để sửa; bấm một phần → Panel của phần đó.
+- **Sửa tại chỗ:** bấm đúp phần chữ để sửa; lần bấm đầu chọn cả card, bấm tiếp vào một phần của card đang chọn → Panel của phần đó. Chữ hiển thị của card và Quiz Card có định dạng trong dòng như Text (B / I / U, cỡ, màu; cùng thẻ trong chuỗi, không đổi dữ liệu); chấm điểm và giọng máy đọc bỏ định dạng trước khi so / đọc; ô "đáp án chấp nhận" là chữ thường.
 - Phần ảnh: tải lên / thư viện / ảnh mẫu (vẽ theo màu theme); khung cắt kéo được, phóng 100–250 %.
 - **Hiệu ứng vào:** mỗi phần hiện so le (trễ 90 ms giữa các phần) khi đối tượng có hiệu ứng vào.
 - Card có đủ thuộc tính đối tượng chung (vị trí, kích thước, xoay, ẩn lúc đầu, khóa, âm khi bấm, hiệu ứng, trigger).

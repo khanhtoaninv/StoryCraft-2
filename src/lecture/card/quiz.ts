@@ -72,6 +72,11 @@ export interface QuizData {
   questions: Question[];
   /** Lượt thử mỗi câu (0 = không giới hạn). */
   tries?: number;
+  /**
+   * Chế độ bài kiểm tra: mỗi câu một lượt, Submit xong hiện đúng / sai rồi sang câu sau, cuối bài có
+   * bảng điểm. Chưa đặt thì Quiz Card nhiều câu bật sẵn (xem `isExam`).
+   */
+  exam?: boolean;
   passPct?: number;
   shuffle?: boolean;
   feedback?: { mode?: 'bar' | 'text'; sound?: boolean; confetti?: boolean };
@@ -320,6 +325,11 @@ function orderOf(quiz: QuizData, q: Question, rand: () => number): string[] {
   }
 }
 
+/** Quiz chạy theo chế độ bài kiểm tra: đặt rõ thì theo đó; chưa đặt thì bật khi có từ 2 câu. */
+export const isExam = (quiz: QuizData): boolean => quiz.exam ?? quiz.questions.length > 1;
+/** Số lượt thử thực của mỗi câu (bài kiểm tra: luôn 1 lượt; 0 = không giới hạn). */
+export const triesLimit = (quiz: QuizData): number => (isExam(quiz) ? 1 : (quiz.tries ?? 0));
+
 const points = (q: Question) => (typeof q.points === 'number' ? q.points : 1);
 export const maxScore = (quiz: QuizData) => quiz.questions.reduce((s, q) => s + points(q), 0);
 
@@ -376,7 +386,7 @@ export function quizStep(
     const targets = quiz.questions.filter(
       (q) => (action.q ? q.id === action.q : true) && qs[q.id] && !qs[q.id].done,
     );
-    const limit = quiz.tries ?? 0;
+    const limit = triesLimit(quiz);
     for (const q of targets) {
       const s = qs[q.id];
       if (!isAnswered(q, s.resp)) continue;
@@ -460,6 +470,7 @@ export function quizDataOf(obj: Obj): QuizData | null {
     preset: obj.type,
     questions: [q],
     tries: typeof c.tries === 'number' ? c.tries : 0,
+    exam: false,
     passPct: 80,
     shuffle: false,
     feedback: { mode: 'text', sound: true, confetti: false },

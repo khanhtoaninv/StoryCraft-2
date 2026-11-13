@@ -115,13 +115,14 @@ describe('tràn và co đều', () => {
     expect(clampScale(9)).toBe(4);
     expect(clampScale(1.234)).toBe(1.23);
   });
-  it('chữ nhỏ nhất: hệ số dưới 1,5 thì dưới ngưỡng 24 px ở khung 1080', () => {
+  it('chữ nhỏ nhất: hệ số dưới 1,0 thì dưới ngưỡng 24 px ở khung 1080', () => {
     const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
     expect(lookVars(DEFAULT_THEME, frame, 1.5, {}, 'card')).toMatchObject({
       fontPx: 24,
       small: false,
     });
-    expect(lookVars(DEFAULT_THEME, frame, 1, {}, 'card').small).toBe(true);
+    expect(lookVars(DEFAULT_THEME, frame, 1, {}, 'card').small).toBe(false);
+    expect(lookVars(DEFAULT_THEME, frame, 0.9, {}, 'card').small).toBe(true);
   });
 });
 

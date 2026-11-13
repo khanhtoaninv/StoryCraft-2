@@ -414,6 +414,7 @@ describe('layer lồng nhiều cấp', () => {
   it('đóng lùi từng cấp, layer bị che hiện lại', () => {
     const { rt } = setup((s) => {
       s.layers.push(layer('a'), layer('b'), layer('c'));
+      for (const l of s.layers) l.props = { ...l.props, hideOthers: true };
     });
     rt.showLayer('a');
     rt.showLayer('b');
@@ -629,5 +630,52 @@ describe('quiz khi dạy (SPEC §5, mốc 6)', () => {
     rt.quizAct('te', { t: 'set', q: 'q', resp: ['Apple '] });
     rt.quizAct('te', { t: 'submit', q: 'q' });
     expect(rt.run.quiz.te).toMatchObject({ complete: true, passed: true });
+  });
+});
+
+describe('layer phụ: mặc định và khi mở lại (bản 0.6.9)', () => {
+  it('layer mới không che layer mở trước (hideOthers tắt sẵn)', () => {
+    const { rt } = setup((slide) => {
+      slide.layers.push(layer('a'), layer('b'));
+    });
+    rt.showLayer('a');
+    rt.showLayer('b');
+    expect(rt.layers().map((l) => l.id)).toEqual([rt.slide.layers[0].id, 'a', 'b']);
+  });
+  it('"Khi mở lại: Đặt lại" đưa đối tượng của layer về đầu; mặc định thì giữ nguyên', () => {
+    const { rt } = setup((slide) => {
+      slide.layers.push(
+        layer('keep', { objects: [obj('k1', 'text')] }),
+        layer('reset', { objects: [obj('r1', 'text')], media: { onRevisit: 'reset' } }),
+      );
+      slide.triggers.push(
+        trig({ event: 'click', source: 'k1', action: 'hideObj', target: 'k1' }),
+        trig({ event: 'click', source: 'r1', action: 'hideObj', target: 'r1' }),
+      );
+    });
+    for (const [l, o] of [
+      ['keep', 'k1'],
+      ['reset', 'r1'],
+    ]) {
+      rt.showLayer(l);
+      rt.interact('click', o);
+      rt.closeLayer(l);
+      rt.showLayer(l);
+    }
+    expect(rt.run.vis.k1).toBe(false);
+    expect(rt.run.vis.r1).toBeUndefined();
+  });
+  it('đổi sang hình khác thì báo dừng âm của đối tượng đó', () => {
+    const stopped: string[] = [];
+    const { rt } = setup((slide) => {
+      slide.layers[0].objects.push(
+        obj('pic', 'image', { img: { items: [{ kind: 'color' }, { kind: 'color' }] } }),
+      );
+    });
+    // @ts-expect-error -- gắn thêm hàm dừng âm vào host của kiểm
+    rt.host.stopAudioOf = (id: string) => stopped.push(id);
+    rt.setShown('pic', 1);
+    rt.setShown('pic', 1);
+    expect(stopped).toEqual(['pic']);
   });
 });

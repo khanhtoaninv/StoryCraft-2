@@ -71,7 +71,7 @@ type ValueKind = 'state' | 'url' | 'step' | 'index' | 'var' | 'number' | 'fx' | 
 const ACTIONS: Record<string, { label: string; target: TargetKind; value: ValueKind }> = {
   showLayer: { label: 'Hiện layer', target: 'layer', value: 'none' },
   hideLayer: { label: 'Ẩn layer', target: 'layer', value: 'none' },
-  toggleLayer: { label: 'Bật / tắt layer', target: 'layer', value: 'none' },
+  toggleLayer: { label: 'Đảo hiện / ẩn layer', target: 'layer', value: 'none' },
   setState: { label: 'Đổi trạng thái', target: 'obj', value: 'state' },
   showObj: { label: 'Hiện đối tượng', target: 'obj', value: 'none' },
   hideObj: { label: 'Ẩn đối tượng', target: 'obj', value: 'none' },
@@ -95,7 +95,7 @@ const STATE_LABEL: Record<string, string> = {
   selected: 'Selected',
   disabled: 'Disabled',
 };
-const PRESS_LABEL: Record<string, string> = {
+export const PRESS_LABEL: Record<string, string> = {
   theme: 'Theo theme',
   sink: 'Lún',
   slide: 'Trượt',
@@ -103,7 +103,7 @@ const PRESS_LABEL: Record<string, string> = {
   scale: 'Thu nhỏ',
   none: 'Không',
 };
-const ENTER_LABEL: Record<string, string> = {
+export const ENTER_LABEL: Record<string, string> = {
   none: 'Không',
   fade: 'Mờ dần',
   up: 'Từ dưới lên',
@@ -781,6 +781,42 @@ export function QuickActions({ o }: { o: Obj }) {
 }
 
 /** Âm của đối tượng (tự gán theo thứ tự) và biểu tượng báo trước media (SPEC §10.2). */
+/**
+ * Âm của hình / nội dung đang chọn, đặt ngay trong mục Nội dung (tải ảnh và tải âm cùng một chỗ).
+ * Hình chưa có âm riêng thì dùng âm của hình đầu tiên.
+ */
+export function ItemAudioRow({ o, index, what }: { o: Obj; index: number; what: string }) {
+  useEditor((s) => s.course);
+  if (o.type === 'audio' || o.type === 'video') return null;
+  const list = o.audios ?? [];
+  const own = list[index] ?? null;
+  const first = index > 0 ? (list[0] ?? null) : null;
+  const name = (a: (typeof list)[number]) =>
+    a && typeof a === 'object' ? 'Giọng máy' : a ? assetName(a) : '';
+  return (
+    <>
+      <Row label={`Âm của ${what}`}>
+        <span className="pn-static" data-testid="item-audio-name">
+          {own ? name(own) : first ? `Dùng âm của ${what} đầu (${name(first)})` : 'Chưa có'}
+        </span>
+        {own && (
+          <IconButton
+            icon="close"
+            label={`Gỡ âm của ${what} này`}
+            onClick={() => void removeAudioAt(o.id, index)}
+          />
+        )}
+      </Row>
+      <FileButton
+        label={own ? 'Đổi âm thanh…' : `Tải âm thanh cho ${what} này…`}
+        accept="audio/*"
+        testId="item-audio-file"
+        onFile={(f) => setAudioFileAt(o.id, index, f)}
+      />
+    </>
+  );
+}
+
 export function SoundSection({ o }: { o: Obj }) {
   useEditor((s) => s.course);
   const index = useEditor((s) => s.shown[o.id] ?? 0);
@@ -796,7 +832,8 @@ export function SoundSection({ o }: { o: Obj }) {
         {max > 1
           ? `Một âm: dùng chung cho mọi ${what}. Từ âm thứ hai: âm n đi với ${what} n. `
           : ''}
-        Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng).
+        Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng). Âm của {what} đang chọn
+        cũng tải được ngay ở mục Nội dung.
       </p>
       {list.map((a, i) => (
         <Row key={i} label={`Âm ${i + 1}`}>
@@ -1103,7 +1140,11 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
   const set = (k: 'x' | 'y' | 'w' | 'h', v: number) =>
     box && setLayerBox(layer.id, { ...box, [k]: Math.round(v) }, `box:${layer.id}:${k}`);
   return (
-    <Section title="Khung nội dung" defaultOpen={false}>
+    <Section title="Khung cắt (khung nội dung)" defaultOpen={false}>
+      <p className="empty">
+        Khung cắt là vùng của slide mà layer này được vẽ: khi dạy, phần đối tượng nằm ngoài khung bị
+        cắt. Tắt = dùng cả khung slide.
+      </p>
       <Row label="Khung riêng">
         <Switch
           label="Khung nội dung riêng"

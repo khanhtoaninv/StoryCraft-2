@@ -50,6 +50,8 @@ export interface Host {
   openLink(url: string): void;
   emphasize(objId: string, name: string): void;
   emit(name: string, detail: { slideId: string; source: string | null }): void;
+  /** Dừng âm nếu âm đang phát là của đối tượng này (đổi sang hình / nội dung khác). */
+  stopAudioOf?(objId: string): void;
   /** Âm phản hồi đúng / sai của quiz (CARD-QUIZ §3.4). */
   quizSound?(kind: 'ok' | 'no', objId: string): void;
 }
@@ -94,6 +96,16 @@ export function visibleLayers(slide: Slide, open: string[]): Layer[] {
     if (l.props?.hideOthers) break;
   }
   return out;
+}
+
+/**
+ * Khi mở lại một layer phụ: "reset" = mọi thứ trong layer về đầu, "keep" = giữ trạng thái lần trước
+ * (mặc định). Lưu ở `layer.media.onRevisit` (`props` cấm khóa lạ trong schema).
+ */
+export function layerRevisit(layer: Layer): 'reset' | 'keep' {
+  return (layer.media as { onRevisit?: string } | null | undefined)?.onRevisit === 'reset'
+    ? 'reset'
+    : 'keep';
 }
 
 /** Layer nền tạm dừng khi một layer phụ đang thấy có `pauseBase` (SPEC §2.3, KHUNG). */
@@ -303,9 +315,25 @@ export class Runtime {
     const l = this.slide.layers.find((x) => x.id === id);
     if (!l || l.base) return;
     const sid = this.state.slideId;
+    const reopen = !this.run.open.includes(id) && layerRevisit(l) === 'reset';
+    const quizzes = reopen
+      ? l.objects.flatMap((obj) => {
+          const quiz = quizDataOf(obj);
+          return quiz && quiz.questions?.length ? [{ id: obj.id, quiz }] : [];
+        })
+      : [];
     this.update((s) => {
       const run = s.runs[sid];
       run.open = [...run.open.filter((x) => x !== id), id];
+      if (!reopen) return;
+      // "Đặt lại": đối tượng của layer về trạng thái đầu (hiện / ẩn, trạng thái, hình đang hiện, bài làm).
+      for (const o of l.objects) {
+        delete run.vis[o.id];
+        delete run.states[o.id];
+        delete run.shown[o.id];
+        delete run.seen[o.id];
+      }
+      for (const q of quizzes) run.quiz[q.id] = startQuiz(q.quiz, this.rand);
     });
   }
   /** Đóng layer: các layer nó che hiện lại (đóng lùi từng cấp, SPEC §2.3). */
@@ -345,6 +373,8 @@ export class Runtime {
     const sid = this.state.slideId;
     const before = this.run.seen[id] ?? [0];
     const seen = before.includes(at) ? before : [...before, at];
+    // Sang hình / nội dung khác thì âm của hình cũ dừng luôn.
+    if (at !== (this.run.shown[id] ?? 0)) this.host.stopAudioOf?.(id);
     this.update((s) => {
       s.runs[sid].shown[id] = at;
       s.runs[sid].seen[id] = seen;

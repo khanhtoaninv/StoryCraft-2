@@ -171,18 +171,27 @@ test('"Về theme" khi chọn nhiều thì hỏi xác nhận', async ({ page }) 
   expect((await objByName(page, 'Theo theme')).style).toBeUndefined();
 });
 
-test('chọn màu theo token: đổi theme thì màu đổi theo', async ({ page }) => {
+test('chọn màu trong bảng màu theme là chỉnh riêng: đổi theme thì màu giữ nguyên', async ({
+  page,
+}) => {
   await setup(page);
   await selectInTree(page, 'Theo theme');
   await panel(page).getByRole('button', { name: 'Màu chữ', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Màu theme accent' }).click();
-  expect((await objByName(page, 'Theo theme')).style).toEqual({ color: 'token:color.accent' });
+  expect((await objByName(page, 'Theo theme')).style).toEqual({
+    color: DEFAULT.tokens.color.accent.toUpperCase(),
+  });
   await expect(await objEl(page, 'Theo theme')).toHaveCSS(
     'color',
     rgb(DEFAULT.tokens.color.accent),
   );
   await courseMenu(page, /Theme: Biển đêm/);
-  await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(OCEAN.tokens.color.accent));
+  // Màu đã chọn không đổi theo theme mới; thông báo nêu số đối tượng chỉnh riêng.
+  await expect(await objEl(page, 'Theo theme')).toHaveCSS(
+    'color',
+    rgb(DEFAULT.tokens.color.accent),
+  );
+  await expect(page.locator('.ui-toast').last()).toContainText('chỉnh riêng giữ nguyên');
 });
 
 test('nhập theme thiếu khóa: lấy theme mặc định cho khóa thiếu và báo', async ({ page }) => {
@@ -244,7 +253,7 @@ test('xuất theme ra JSON rồi nhập lại vào course khác', async ({ page 
   await page
     .getByTestId('theme-file')
     .setInputFiles({ name: 'ocean.json', mimeType: 'application/json', buffer: Buffer.from(text) });
-  await expect(page.locator('.ui-toast').last()).toContainText('Đã nhập theme');
+  await expect(page.locator('.ui-toast').last()).toContainText('Đã đổi sang theme');
   expect((await course(page)).theme).toEqual(OCEAN);
 });
 

@@ -647,3 +647,74 @@
 .lq[data-all] .lq-opts[data-view='list'] {
   grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
 }
+
+/* ----- Bảng điểm cuối bài (chế độ bài kiểm tra) ----- */
+.lq-sum {
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--lc-gap) * 0.6);
+  text-align: center;
+}
+.lq-sum__score {
+  font-family: var(--lc-font-q);
+  font-weight: var(--lc-weight-q);
+  font-size: 2.2em;
+  color: var(--lc-ink);
+}
+.lq-sum__pass {
+  padding: 0.2em 1em;
+  border-radius: 99em;
+  font-family: var(--lc-font-q);
+  font-weight: var(--lc-weight-q);
+  background: var(--lc-no);
+  color: var(--lc-on-no);
+}
+.lq-sum__pass[data-pass='1'] {
+  background: var(--lc-ok);
+  color: var(--lc-on-ok);
+}
+.lq-sum__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  overflow: auto;
+  min-height: 0;
+}
+.lq-sum__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  padding: 0.3em 0.6em;
+  border: var(--lc-border) solid var(--lc-line);
+  border-radius: calc(var(--lc-radius) * 0.5);
+  background: transparent;
+  color: var(--lc-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lq-sum__mark {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--lc-no);
+}
+.lq-sum__list li[data-ok='1'] .lq-sum__mark {
+  color: var(--lc-ok);
+}
+.lq-sum__q {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lq-sum__pts {
+  flex: none;
+  color: var(--lc-muted);
+}

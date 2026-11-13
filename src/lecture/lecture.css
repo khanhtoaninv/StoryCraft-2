@@ -7,6 +7,8 @@
 .lt-layer {
   position: absolute;
   inset: 0;
+  /* Mỗi layer là một lớp xếp chồng riêng: biểu tượng (z-index) của layer dưới không nổi lên layer trên. */
+  isolation: isolate;
 }
 .lt-layer__bg {
   position: absolute;
@@ -29,13 +31,19 @@
 }
 .lt-img {
   position: relative;
+}
+/* Khung cắt ảnh nằm trong Hình; nút nghe và thanh thời gian nằm ngoài khung cắt nên không bị cắt. */
+.lt-img__clip {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  border-radius: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.lt-img > img,
-.lt-img > svg,
+.lt-img__clip > img,
+.lt-img__clip > svg,
 .lt-video > video {
   width: 100%;
   height: 100%;
@@ -416,18 +424,21 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lt-frame *,
-  .lt-frame *::before,
-  .lt-frame *::after {
+  :root:not([data-motion='full']) .lt-frame *,
+  :root:not([data-motion='full']) .lt-frame *::before,
+  :root:not([data-motion='full']) .lt-frame *::after {
     transition: none !important;
     animation: none !important;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lt-ambient,
-  .lt-confetti {
+  :root:not([data-motion='full']) .lt-ambient,
+  :root:not([data-motion='full']) .lt-confetti {
     display: none;
   }
+}
+/* Người dùng chọn "Luôn giảm" trong app. */
+:root[data-motion='reduce'] .lt-ambient,
+:root[data-motion='reduce'] .lt-confetti {
+  display: none;
 }
 
 /* ----- Cảnh nền, nền động (SPEC §7.2) ----- */

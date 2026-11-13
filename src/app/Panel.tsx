@@ -7,6 +7,7 @@ import {
   childrenOf,
   findObj,
   MAX_BLOCK_DEPTH,
+  RATIOS,
   typeName,
 } from '../core/courseOps';
 import { draftLayer } from '../core/store';
@@ -17,6 +18,7 @@ import type {
   Layer,
   Obj,
   ObjStyle,
+  Ratio,
   SizeMode,
   Sizing,
 } from '../core/types';
@@ -38,6 +40,9 @@ import {
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
+import { FORM_PARTS, type CardData } from '../lecture/card/model';
+import { QUIZ_PARTS } from '../lecture/card/quizModel';
+import { layerRevisit } from '../player/runtime';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
 import {
@@ -51,7 +56,12 @@ import {
   importAsset,
   addBlockChild,
   addChildLabel,
+  addGridLine,
   BLOCK_SPACING,
+  changeRatio,
+  gridRows,
+  resetScopeToTheme,
+  setGridSize,
   padLinked,
   removeImageItem,
   removeTextContent,
@@ -64,6 +74,7 @@ import {
   selectDirect,
   setImageItem,
   setImageRatio,
+  setImageShape,
   setLayerProps,
   setFreeInBlock,
   setLayout,
@@ -82,6 +93,7 @@ import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import {
   FxSection,
+  ItemAudioRow,
   LayerBoxFields,
   LayerMediaFields,
   ObjectTriggers,
@@ -137,9 +149,9 @@ function StyleRow({
 }
 
 const SHADOW_OPTS = [
-  { value: 'none', label: 'Không' },
-  { value: 'soft', label: 'Nhẹ' },
-  { value: 'solid', label: 'Đặc' },
+  { value: 'none', label: 'Không', title: 'Không bóng', icon: 'shadowNone' as const },
+  { value: 'soft', label: 'Nhẹ', title: 'Bóng nhẹ', icon: 'shadowSoft' as const },
+  { value: 'solid', label: 'Đặc', title: 'Bóng đặc', icon: 'shadowSolid' as const },
 ];
 
 function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
@@ -264,9 +276,9 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
               label="Căn ngang"
               value={eff('align') as string | null}
               options={[
-                { value: 'left', label: 'Trái' },
-                { value: 'center', label: 'Giữa' },
-                { value: 'right', label: 'Phải' },
+                { value: 'left', label: 'Trái', icon: 'textLeft' },
+                { value: 'center', label: 'Giữa', icon: 'textCenter' },
+                { value: 'right', label: 'Phải', icon: 'textRight' },
               ]}
               onChange={(v) => setStyle(ids, { align: v as ObjStyle['align'] })}
             />
@@ -276,9 +288,9 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
               label="Căn dọc"
               value={eff('valign') as string | null}
               options={[
-                { value: 'top', label: 'Trên' },
-                { value: 'middle', label: 'Giữa' },
-                { value: 'bottom', label: 'Dưới' },
+                { value: 'top', label: 'Trên', icon: 'textTop' },
+                { value: 'middle', label: 'Giữa', icon: 'textMiddle' },
+                { value: 'bottom', label: 'Dưới', icon: 'textBottom' },
               ]}
               onChange={(v) => setStyle(ids, { valign: v as ObjStyle['valign'] })}
             />
@@ -289,9 +301,9 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
                 label="Khung theo chữ"
                 value={eff('fit') as string | null}
                 options={[
-                  { value: 'fixed', label: 'Cố định' },
-                  { value: 'height', label: 'Khít cao' },
-                  { value: 'width', label: 'Khít rộng' },
+                  { value: 'fixed', label: 'Cố định', icon: 'boxFixed' },
+                  { value: 'height', label: 'Khít cao', icon: 'boxFitH' },
+                  { value: 'width', label: 'Khít rộng', icon: 'boxFitW' },
                 ]}
                 onChange={(v) => setStyle(ids, { fit: v as ObjStyle['fit'] })}
               />
@@ -320,11 +332,12 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
           <Row label="Loại">
             <Segmented
               label="Loại hình"
-              value={common(objs.map((o) => item(o).kind ?? 'color'))}
+              value={common(
+                objs.map((o) => ((item(o).kind ?? 'color') === 'color' ? 'color' : 'image')),
+              )}
               options={[
                 { value: 'color', label: 'Màu đặc' },
-                { value: 'image', label: 'Ảnh' },
-                { value: 'sample', label: 'Ảnh mẫu' },
+                { value: 'image', label: 'Ảnh', title: 'Ảnh (chưa tải ảnh lên thì hiện ảnh mẫu)' },
               ]}
               onChange={(v) => objs.forEach((o) => setImageItem(o.id, { kind: v }))}
             />
@@ -334,10 +347,10 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
               label="Dạng hình"
               value={common(objs.map((o) => item(o).shape ?? 'rect'))}
               options={[
-                { value: 'rect', label: 'Chữ nhật' },
-                { value: 'circle', label: 'Tròn' },
+                { value: 'rect', label: 'Chữ nhật', icon: 'shapeRect' },
+                { value: 'circle', label: 'Tròn', icon: 'shapeCircle' },
               ]}
-              onChange={(v) => objs.forEach((o) => setImageItem(o.id, { shape: v }))}
+              onChange={(v) => setImageShape(ids, v)}
             />
           </Row>
           <Row label="Tỉ lệ">
@@ -646,6 +659,8 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
     set({ padding: next.every((x) => x === next[0]) ? next[0] : next }, `padding:${block.id}:${i}`);
   };
   const atDefault = layout.gap === BLOCK_SPACING.gap && layout.padding === BLOCK_SPACING.padding;
+  // Trục chính nằm ngang (flex ngang, hoặc lưới): icon căn vẽ theo đúng hướng.
+  const mainRow = layout.mode === 'grid' || (layout.dir ?? 'row') === 'row';
   return (
     <>
       <Section title="Bố cục">
@@ -682,22 +697,27 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
             </Row>
           </>
         ) : (
-          <Row label="Cột / hàng">
-            <NumberField
-              label="Số cột"
-              value={layout.cols ?? 2}
-              min={1}
-              max={12}
-              onChange={(v) => set({ cols: Math.round(v) })}
-            />
-            <NumberField
-              label="Số hàng"
-              value={layout.rows ?? 0}
-              min={0}
-              max={12}
-              onChange={(v) => set({ rows: Math.round(v) || null })}
-            />
-          </Row>
+          <>
+            {/* Đổi số cột / hàng thì số ô tự khớp theo (thêm ô trống, bỏ ô thừa có hỏi). */}
+            <Row label="Số cột">
+              <NumberField
+                label="Số cột"
+                value={layout.cols ?? 2}
+                min={1}
+                max={12}
+                onChange={(v) => void setGridSize(block.id, v, gridRows(layer, block))}
+              />
+            </Row>
+            <Row label="Số hàng">
+              <NumberField
+                label="Số hàng"
+                value={gridRows(layer, block)}
+                min={1}
+                max={12}
+                onChange={(v) => void setGridSize(block.id, layout.cols ?? 2, v)}
+              />
+            </Row>
+          </>
         )}
         <Row
           label="Khoảng"
@@ -770,11 +790,21 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
             label="Căn theo trục chính"
             value={layout.justify ?? 'start'}
             options={[
-              { value: 'start', label: 'Đầu' },
-              { value: 'center', label: 'Giữa' },
-              { value: 'end', label: 'Cuối' },
-              { value: 'between', label: 'Giãn' },
-              { value: 'around', label: 'Đều' },
+              { value: 'start', label: 'Đầu', icon: mainRow ? 'alignLeft' : 'alignTop' },
+              { value: 'center', label: 'Giữa', icon: mainRow ? 'alignHCenter' : 'alignVCenter' },
+              { value: 'end', label: 'Cuối', icon: mainRow ? 'alignRight' : 'alignBottom' },
+              {
+                value: 'between',
+                label: 'Giãn',
+                title: 'Giãn: con đầu và con cuối sát mép, khoảng giữa chia đều',
+                icon: mainRow ? 'distH' : 'distV',
+              },
+              {
+                value: 'around',
+                label: 'Đều',
+                title: 'Đều: khoảng trống chia đều quanh mỗi con',
+                icon: mainRow ? 'aroundH' : 'aroundV',
+              },
             ]}
             onChange={(v) => set({ justify: v })}
           />
@@ -784,10 +814,15 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
             label="Căn theo trục phụ"
             value={layout.align ?? 'stretch'}
             options={[
-              { value: 'start', label: 'Đầu' },
-              { value: 'center', label: 'Giữa' },
-              { value: 'end', label: 'Cuối' },
-              { value: 'stretch', label: 'Kéo' },
+              { value: 'start', label: 'Đầu', icon: mainRow ? 'alignTop' : 'alignLeft' },
+              { value: 'center', label: 'Giữa', icon: mainRow ? 'alignVCenter' : 'alignHCenter' },
+              { value: 'end', label: 'Cuối', icon: mainRow ? 'alignBottom' : 'alignRight' },
+              {
+                value: 'stretch',
+                label: 'Kéo',
+                title: 'Kéo: con giãn hết chiều phụ',
+                icon: mainRow ? 'stretchV' : 'stretchH',
+              },
             ]}
             onChange={(v) => set({ align: v })}
           />
@@ -807,14 +842,35 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
       </Section>
       <Section title={`Con (${kids.length})`}>
         {kids.length === 0 && <p className="empty">Kéo đối tượng vào Block.</p>}
-        <button
-          type="button"
-          className="ui-btn ui-btn--line pn-wide"
-          title="Thêm vào cuối Block: nhân đôi con cuối cùng (Block trống thì thêm một Block con)"
-          onClick={() => addBlockChild(block.id)}
-        >
-          + {addChildLabel(block)}
-        </button>
+        {layout.mode === 'grid' ? (
+          <Row label="Thêm">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              title="Thêm một hàng ô trống vào cuối lưới"
+              onClick={() => void addGridLine(block.id, 'row')}
+            >
+              + Thêm hàng
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              title="Thêm một cột ô trống vào bên phải lưới"
+              onClick={() => void addGridLine(block.id, 'col')}
+            >
+              + Thêm cột
+            </button>
+          </Row>
+        ) : (
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-wide"
+            title="Thêm vào cuối Block: nhân đôi con cuối cùng (Block trống thì thêm một Block con)"
+            onClick={() => addBlockChild(block.id)}
+          >
+            + {addChildLabel(block)}
+          </button>
+        )}
         {kids.map((k, i) => (
           <div key={k.id} className="pn-child" data-testid="block-child">
             <button type="button" className="pn-child__name" onClick={() => selectDirect(k.id)}>
@@ -853,9 +909,13 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
         >
           Bỏ Block (giữ con)
         </button>
+      </Section>
+      <Section title="Mẫu của tôi">
         <button
           type="button"
           className="ui-btn ui-btn--line pn-wide"
+          data-testid="save-block-template"
+          title="Lưu Block này (kèm các con) để chèn lại từ nút Block trên thanh công cụ"
           onClick={() => void saveBlockTemplate(block.id)}
         >
           Lưu vào Mẫu của tôi…
@@ -947,6 +1007,7 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
             onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
           />
         )}
+        <ItemAudioRow o={o} index={at} what="nội dung" />
         {(adv || list.length > 1) && (
           <ItemList
             label="Nội dung"
@@ -968,7 +1029,7 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
     const crop = item.crop ?? { x: 50, y: 50, zoom: 1 };
     return (
       <Section title="Nội dung">
-        {item.kind === 'image' && (
+        {item.kind !== 'color' && (
           <>
             <Row label="Tệp ảnh">
               <span className="pn-static">{assetName(item.src)}</span>
@@ -1024,10 +1085,11 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
             )}
           </>
         )}
+        <ItemAudioRow o={o} index={at} what="hình" />
         <Row label="Chữ trên hình">
           <TextField
             label="Chữ trên hình"
-            value={item.text ?? ''}
+            value={plainText(item.text ?? '')}
             onChange={(v) => setImageItem(o.id, { text: v || undefined }, at)}
           />
         </Row>
@@ -1146,8 +1208,22 @@ function Actions({ multi }: { multi: boolean }) {
   );
 }
 
+/** Tên của phần đang chọn trong card / quiz (cấp "phần" của breadcrumb, SPEC §8.5). */
+export function partLabel(obj: Obj, part: string | null): string | null {
+  if (!part) return null;
+  if (part.startsWith('opt:')) return `Đáp án ${Number(part.slice(4)) + 1}`;
+  if (obj.type === 'contentCard') {
+    const form = (obj.card as unknown as CardData | undefined)?.form;
+    return (form && FORM_PARTS[form]?.find((d) => d.key === part)?.label) || null;
+  }
+  if (obj.type === 'quizCard') return QUIZ_PARTS.find((d) => d.key === part)?.label ?? null;
+  return null;
+}
+
 function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
   const slide = store.slide;
+  const part = useEditor((s) => s.part);
+  const partName = obj ? partLabel(obj, part) : null;
   const chain = obj
     ? [...ancestorIds(layer, obj.id)].reverse().map((id) => findObj(layer, id)!)
     : [];
@@ -1171,7 +1247,19 @@ function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
       {obj && (
         <span className="panel__crumbpart">
           <span aria-hidden="true">›</span>
-          <b aria-current="true">{obj.name}</b>
+          {partName ? (
+            <button type="button" onClick={() => store.ui({ part: null })}>
+              {obj.name}
+            </button>
+          ) : (
+            <b aria-current="true">{obj.name}</b>
+          )}
+        </span>
+      )}
+      {obj && partName && (
+        <span className="panel__crumbpart">
+          <span aria-hidden="true">›</span>
+          <b aria-current="true">{partName}</b>
         </span>
       )}
     </nav>
@@ -1215,7 +1303,7 @@ function LayerBgImage({ layer }: { layer: Layer }) {
 }
 
 function SlidePanel({ layer }: { layer: Layer }) {
-  const { theme, swatches } = useCtx();
+  const { theme, swatches, course } = useCtx();
   const slide = store.slide;
   const s = slide.settings ?? {};
   const scenes = sceneList(theme);
@@ -1261,6 +1349,33 @@ function SlidePanel({ layer }: { layer: Layer }) {
             onChange={(v) => setSlideSettings({ onRevisit: v })}
           />
         </Row>
+      </Section>
+      <Section title="Khung và theme (cả course)">
+        <Row label="Tỉ lệ khung">
+          <select
+            className="ui-input"
+            aria-label="Tỉ lệ khung của course"
+            data-testid="ratio-select"
+            title="Tỉ lệ khung áp cho mọi slide của course (có hỏi trước khi đổi)"
+            value={course.frame.ratio}
+            onChange={(e) => void changeRatio(e.target.value as Ratio)}
+          >
+            {RATIOS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </Row>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="slide-to-theme"
+          title="Xóa mọi chỉnh riêng về kiểu của các đối tượng trên slide này (có hỏi)"
+          onClick={() => void resetScopeToTheme('slide')}
+        >
+          ↺ Đưa cả slide về theme
+        </button>
       </Section>
       <VarsSection />
       <SlideTriggers />
@@ -1407,6 +1522,32 @@ function LayerPanel({ layer }: { layer: Layer }) {
         {prop('blockBelow', 'Chặn bấm dưới')}
         {prop('closeButton', 'Nút ✕')}
         {prop('pauseBase', 'Tạm dừng nền')}
+        <Row label="Khi mở lại">
+          <Segmented
+            label="Khi mở lại layer"
+            value={layerRevisit(layer)}
+            options={[
+              {
+                value: 'reset',
+                label: 'Đặt lại',
+                title: 'Mở lại layer thì mọi thứ trong layer về đầu',
+              },
+              {
+                value: 'keep',
+                label: 'Giữ nguyên',
+                title: 'Mở lại layer thì giữ trạng thái lần trước',
+              },
+            ]}
+            onChange={(v) =>
+              setLayerProps(layer.id, (l) => {
+                l.media = { ...(l.media ?? {}), onRevisit: v };
+              })
+            }
+          />
+        </Row>
+        <p className="empty">
+          "Ẩn layer khác" tắt: mở layer này từ một layer khác thì layer kia vẫn hiện bên dưới.
+        </p>
       </Section>
       <LayerMediaFields layer={layer} />
       <LayerBoxFields layer={layer} />

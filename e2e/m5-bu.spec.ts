@@ -101,7 +101,7 @@ test('nền động tắt khi prefers-reduced-motion', async ({ page }) => {
   await expect(frame(page).getByTestId('ambient')).toBeHidden();
 });
 
-test('âm bấm chung của theme: Nút có trigger thì phát; Nút không phản ứng hoặc tắt kiểu bấm thì không', async ({
+test('âm bấm chung của theme: Nút có kiểu bấm thì phát (không cần trigger); tắt kiểu bấm thì không', async ({
   page,
 }) => {
   await createCourse(page);
@@ -119,9 +119,10 @@ test('âm bấm chung của theme: Nút có trigger thì phát; Nút không ph�
   await preview(page);
   await pobj(page, 'o_a').click();
   expect(await presses(page)).toEqual(['click']);
+  // Nút không có trigger vẫn phát âm bấm chung (A1); kiểu bấm none thì không.
   await pobj(page, 'o_own').click();
   await pobj(page, 'o_none').click();
-  expect(await presses(page)).toEqual(['click']);
+  expect(await presses(page)).toEqual(['click', 'click']);
 });
 
 test('âm bấm chung đổi theo theme', async ({ page }) => {
