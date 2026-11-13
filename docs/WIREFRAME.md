@@ -12,7 +12,7 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
 │ 240 px     │  [Block▾][Hình▾][Text][Media▾][Nút▾][Hotspot] │ [Content │ 320 px       │
 │ SCENE/SLIDE│  [Card▾][Quiz Card][Quiz▾] │ [Layer▾] │ căn, chia đều   │  Card][..]   │
 │ ▾ Unit 3   ├──────────────────────────────────────────────────────────┤              │
-│   ▫ Mở đầu │  Thao tác nhanh: [↔ Lấp đầy][Tự do][+ Thêm hàng][Nhân đôi]│ Slide 1 ›    │
+│   ▫ Mở đầu │                                                          │ Slide 1 ›    │
 │   ▫ Card   ├──────────────────────────────────────────────────────────┤ Base ›       │
 │ ▸ Unit 4   │        ┌──────────────────────────────────┐              │ Hình         │  ← breadcrumb
 │════════════│        │                                  │              │ ──────────── │
@@ -29,6 +29,14 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
 - Thanh bên chia hai nửa bằng nhau: trên Scene / Slide, dưới Layer và cây đối tượng của từng layer (mỗi đối tượng có nút Khóa, Xóa). Base layer luôn ở dưới cùng, không xóa / dời được.
 - Thanh Trash nằm ngang dưới màn thao tác, hiện đồ đã xóa của layer đang soạn: bấm mục = khôi phục, ✕ = xóa hẳn; kéo đối tượng thả vào thanh = đưa vào Trash.
 - Nút Block mở bảng thumbnail các dạng Block.
+- **Quick menu** nổi trên đối tượng đang chọn (không còn thanh thao tác nhanh cố định). Ví dụ khi chọn một Block:
+```
+        ┌───────────────────────────────────────────────┐
+        │ [⇄ Ngang] [Căn▾] [+ Hàng/cột▾] [Đặt lại] [Nền] [⋯] │   ≤ 6 nút + ⋯, cách đối tượng 8 px
+        └───────────────────────────────────────────────┘
+              ┌─────────────── Block ───────────────┐
+```
+  `⋯` và chuột phải mở cùng một menu dọc (Sao chép, Dán kiểu, Nhân đôi, Khóa, Xóa… kèm phím tắt). Nút cần chọn giá trị mở một popover dưới nút. Xem `SPEC.md` §8.4.1.
 - Đầu Panel luôn có **breadcrumb**; dưới là dòng loại đối tượng (chấm màu, tên sửa được, "↺ Về theme").
 - Mục Panel gập được; nhớ trạng thái gập theo tên mục.
 

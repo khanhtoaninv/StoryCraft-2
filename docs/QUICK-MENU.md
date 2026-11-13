@@ -1,6 +1,6 @@
 # Quick menu · danh sách theo ngữ cảnh (bản thảo thảo luận, 13/11/2026)
 
-Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu này lập danh sách để người dùng duyệt (xem "Quyết định và câu hỏi" và mục 9 cuối tệp).
+Trạng thái: **đã duyệt (13/11/2026) và đã vào `SPEC.md` §8.4.1; chưa code.** Tài liệu này lập danh sách để người dùng duyệt (xem "Quyết định và câu hỏi" và mục 9 cuối tệp).
 
 ## 1. Định nghĩa và quy tắc chung
 - **Quick menu** = thanh nút nhỏ **nổi cạnh thứ đang chọn**, chỉ chứa các hành động hay dùng của đúng ngữ cảnh đó. Mẫu tham khảo: thanh nổi khi nháy đúp vào Text (`text-bar`: B / I / U, cỡ, màu).
