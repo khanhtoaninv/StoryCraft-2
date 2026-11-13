@@ -10,6 +10,7 @@
 - **`SPEC.md`:** đã có quick menu (§8.4.1 và các điểm đã chốt, người dùng cho phép 13/11/2026). **Chưa sửa** cho các đổi hành vi của 0.6.9 (C1–C7, ngưỡng cảnh báo chữ nhỏ của card): xem "Đề nghị sửa đặc tả".
 - **Mốc:** 0–6 (đã chạy test xanh ở 0.6.8 và 0.6.9). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
+  0. **Người dùng thử chạy app trên Windows** (`git pull`, `npm ci`, `npm run dev`) để xác nhận lỗi tên tệp đã hết; rồi lệnh **"chạy test"** cho bản 0.6.12 (gồm `src/filenames.test.ts`).
   1. **Người dùng kiểm tay** theo `docs/KIEM-THU-TAY.md` (đã viết lại cho 0.6.11): A = lỗi 0.6.9, B = quick menu, C = hồi quy ngắn; ghi lỗi vào bảng cuối tệp và báo lại.
   2. Đợi người dùng cho phép áp các đổi hành vi của 0.6.9 (C1–C7, ngưỡng cảnh báo chữ nhỏ) vào `SPEC.md` / `CARD-QUIZ-CHI-TIET.md` / `WIREFRAME.md` (quick menu đã áp xong 13/11).
   3. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
@@ -356,3 +357,4 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - 13/11/2026: viết lại `docs/KIEM-THU-TAY.md` cho bản 0.6.11: bỏ các mục mốc 0–6 và 0.6.6 (đã qua lần kiểm tay thứ hai), giữ phần lỗi 0.6.9 (A), quick menu theo 7 nhóm (B), hồi quy ngắn (C).
 - 13/11/2026: đóng phiên: bản 0.6.11 (đơn vị 220/220, trình duyệt 256/256); đã đẩy git và gộp `main`.
 - 13/11/2026: **bản 0.6.12**: sửa lỗi app không chạy trên Windows do `QuickMenu.tsx` / `quickMenu.ts` trùng tên không phân biệt hoa thường; đổi tên logic thành `quickLogic.ts`, `focusQuickBar` thành `focusQuickMenu`; thêm `src/filenames.test.ts`; thêm quy ước tên tệp vào `CLAUDE.md`. Build, lint qua; chưa chạy test.
+- 13/11/2026: đóng phiên: bản 0.6.12 (test: chưa chạy); đã đẩy nhánh phiên và gộp `main`.
