@@ -69,7 +69,7 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6" (https://claude.ai/artifac
 ### Lỗi (đã xác minh trong mã)
 - **K1 Âm bấm chung ("pop") không phát** khi Nút không có trigger bấm: `Player.tsx` chỉ gọi `pressSound` khi tìm được đối tượng có trigger `click`.
 - **K2 Lưới:** đổi số cột / hàng ở Panel không tạo ô mới, ô trống không có viền; "+ Thêm ô" chỉ nhân ô cuối. Vì vậy dựng "3 hàng" rất khó (người dùng phải sao chép từng Block con).
-- **K3 Quiz "Chọn hình đúng":** đáp án chỉ nhận emoji, không tải được ảnh riêng cho từng đáp án (`PanelCard.tsx`, ô "Hình (emoji)"). Người dùng báo "đơ" khi tải hình; tôi chưa tái hiện được (tải ảnh câu hỏi 4 MB vẫn chạy), cần bước cụ thể.
+- **K3 Quiz "Chọn hình đúng":** đáp án chỉ nhận emoji, không tải được ảnh riêng cho từng đáp án (`PanelCard.tsx`, ô "Hình (emoji)"). Người dùng báo "đơ" khi tải hình; tôi chưa tái hiện được (tải ảnh câu hỏi 4 MB vẫn chạy), cần bước cụ thể. Người dùng xác nhận tệp ảnh bình thường (không lớn, không lạ); "đơ" xảy ra khi chọn một ô hình rồi bấm tải hình, tức là đang cố tải ảnh vào ô chỉ nhận emoji. Sửa K3 (cho tải ảnh từng đáp án) sẽ xử lý luôn chỗ này.
 - **K4 Thanh thời gian nút loa bị cắt** khi Hình nằm trong Block hẹp (người dùng báo; nguyên nhân khả năng là khung cha cắt phần tràn, chưa xác minh).
 - **K5 Layer Audio / Video / Ảnh mở ra vẫn thấy nút loa / video của Hình ở Base layer** (người dùng báo, chưa xác minh).
 
@@ -80,7 +80,18 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6" (https://claude.ai/artifac
 - Tải ảnh / video / ảnh đại diện của Content Card: chỉ hiện khi bấm đúng phần đó trên card (Panel "Phần: …"). Tải ảnh card 4 MB chạy được trên trình duyệt thật.
 
 ### Theme (cần quyết định đặc tả)
-- Người dùng đổi theme thấy mọi thứ đổi theo, kể cả màu đã chọn. Lý do: chọn màu từ bảng màu theme thì lưu thành token (theo theme), đúng tự quyết mốc 4, nhưng ngược với kỳ vọng "đã chọn là chỉnh riêng". Người dùng đề nghị liệt kê rõ cái gì theo theme (font, bo góc, màu / viền / bóng của nút, nền…) và cái gì không.
+- Người dùng đổi theme thấy mọi thứ đổi theo, kể cả màu đã chọn. Lý do: chọn màu từ bảng màu theme thì lưu thành token (theo theme), đúng tự quyết mốc 4, nhưng ngược với kỳ vọng "đã chọn là chỉnh riêng". Người dùng đề nghị liệt kê rõ cái gì theo theme (font, bo góc, màu / viền / bóng của nút, nền…) và cái gì không, và nhờ tôi tự đề xuất.
+- **Tham khảo app khác:** PowerPoint, Google Slides, Storyline: màu chọn từ hàng "màu theme" đổi theo theme, màu tự chọn thì giữ (giống cách hiện tại, nhưng hai hàng tách rõ). Canva, Genially: màu đã chọn luôn giữ; đổi theme / bộ nhận diện chỉ áp lên phần chưa chỉnh. Rise: chỉ theme quyết, hầu như không chỉnh riêng.
+- **Đề xuất (chờ duyệt):** theo cách Canva cho đơn giản, khớp kỳ vọng người dùng: **ô chưa chạm thì theo theme; đã chọn bất kỳ màu nào (kể cả màu trong bảng theme) là chỉnh riêng, lưu mã màu cố định.** Bảng màu vẫn gợi ý màu theme để chọn nhanh. Mỗi ô chỉnh riêng có chấm và nút "Về theme" như hiện tại; có thêm "Về theme" cho cả đối tượng / cả slide. Khi đổi theme, hộp thông báo ghi "N ô chỉnh riêng giữ nguyên" kèm nút "Đưa tất cả về theme".
+- **Danh sách đề xuất theo theme** (khi chưa chỉnh riêng):
+  - Chữ: font tiêu đề / nội dung, cỡ theo cấp (tiêu đề, phụ đề, nội dung, chú thích), màu chữ, giãn dòng.
+  - Nền slide: màu nền, cảnh nền, nền động.
+  - Nút: nền, chữ, viền, bo góc, bóng; giao diện các trạng thái Click / Selected / Disabled; hiệu ứng bấm; âm bấm chung.
+  - Hình, Text có khung, Block bật nền: màu khung mặc định, bo góc, viền, bóng.
+  - Content Card, Quiz Card: nền, chữ, màu nhấn, bo, viền, bóng, đệm, khoảng; màu đúng / sai; chữ phản hồi ("Great!", "Try again!"…); âm đúng / sai.
+  - Chuyển động: hiệu ứng chuyển slide mặc định, layer phụ hiện ra, hiệu ứng "theo theme".
+  - Biểu tượng báo trước media, nút loa, thanh thời gian.
+- **Không theo theme** (là nội dung, đổi theme không đụng tới): chữ đã gõ, ảnh / video / âm đã tải; vị trí, cỡ, xoay, thứ tự, dàn Block; trigger, biến, hành động; tỉ lệ khung; mọi ô có dấu chỉnh riêng (gồm màu / cỡ trong dòng của chữ có định dạng); hiệu ứng đã chọn cụ thể (không phải "theo theme").
 
 ### Đề xuất mới (chờ duyệt, ngoài đặc tả hiện hành)
 - Hình: âm nằm cùng mục Nội dung với ảnh (tải ảnh và âm cùng chỗ); hình chưa có âm dùng âm hình 0; khi phát nút loa thành Stop, thêm Pause cạnh nút nghe lại; bấm sang hình kế thì dừng âm cũ.
@@ -96,8 +107,12 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6" (https://claude.ai/artifac
 ### Câu hỏi của người dùng (đã giải thích trong phiên, chưa ghi vào tài liệu người dùng)
 Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "giảm chuyển động của hệ điều hành"; sự kiện slide / đối tượng tách đúng thiết kế (§2.6); "Bật / tắt layer" là hành động đảo, cạnh "Hiện layer" và "Ẩn layer".
 
+### Quiz Card: 7 mục không đạt (người dùng trả lời 13/11)
+- 7 mục (Try again / hết lượt, điểm và Panel Chấm, gợi ý / giải thích, nhiều câu, ↺, xáo, bàn phím) người dùng đã xem, **không đạt** vì cùng các lỗi chung ghi ở phần "Mong đợi" của doc: sai vẫn bấm Submit lại được; muốn chế độ Quiz (Submit → phản hồi → nút Tiếp → bảng điểm cuối, giáo viên làm lại / xem lại); âm đúng / sai; nút tải âm đặt cạnh câu; K3 tải ảnh đáp án.
+- Ghi chú: "Submit lại khi còn lượt" là đúng đặc tả hiện hành (lượt thử, mặc định > 1). Chế độ người dùng muốn tương đương **lượt thử = 1 + nút Tiếp + bảng điểm cuối có Xem lại**. Đề xuất: thêm lựa chọn "Chế độ bài kiểm tra" ở Panel Chấm và đặt làm mặc định cho Quiz Card nhiều câu (chờ duyệt, xem "Đề nghị sửa đặc tả").
+- Mục "Mở `course-mau.json` ở Xem trước": vẫn để trống, chưa có trả lời riêng.
+
 ### Chưa rõ
-- 7 mục Quiz Card để trống (Try again / hết lượt, điểm và Panel Chấm, gợi ý / giải thích, nhiều câu, ↺, xáo, bàn phím) và mục "Mở `course-mau.json` ở Xem trước": chưa kiểm hay không đạt.
 - Dòng "Chuẩn bị" vẫn ghi bản 0.6.2 (đã hỏi trong doc, chưa trả lời).
 
 ## Tự quyết (kèm lý do)
@@ -217,6 +232,8 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - (Đợt cải thiện, **đã áp dụng vào `SPEC.md` và `WIREFRAME.md` ngày 12/11/2026** theo lệnh "code" sau khi người dùng chốt D1–D11) §2.1 `formatVersion` 3 và `audios`; §3 âm theo thứ tự, Hotspot; §8.1, §8.2 thanh bên hai nửa, Base layer; §8.3 bảng thumbnail Block; §8.4 lấp đầy, liên kết lề, Alt + kéo, thanh thao tác nhanh; §8.6 phím; §8.8 thanh Trash; §9.3 `ui.hotspotFill`; §10.2 nút loa, thanh thời gian. Schema đã cập nhật (`formatVersion` 3, `audios`).
 
 - (Quick menu, **chờ duyệt, chưa sửa `SPEC.md`**, nguồn `docs/QUICK-MENU.md`) §8.4: thay mục "Thanh thao tác nhanh" bằng **Quick menu** nổi cạnh đối tượng đang chọn (hiện khi chọn; Text hiện khi nháy đúp), nội dung theo từng ngữ cảnh, tối đa 4–6 nút riêng + `⋯`, không có nút Nhân đôi / Khóa / Xóa; đối tượng khóa chỉ có "Mở khóa". §8.4 / §8.6: thêm **menu chuột phải** dùng chung danh sách với `⋯` (và menu chỗ trống), nếu người dùng duyệt. §8.5 / §9: ghi quick menu thuộc lớp UI của app (không theo theme). `WIREFRAME.md`, `KIEM-THU-TAY.md` sửa theo. `formatVersion` không đổi.
+- (Kiểm tay lần 2, **chờ duyệt**) §7 / §8.5: chọn màu bất kỳ (kể cả màu trong bảng theme) là chỉnh riêng, lưu mã màu cố định; chỉ ô chưa chạm mới theo theme; thêm "Về theme" cho cả slide và hộp báo khi đổi theme. Ghi danh sách "theo theme / không theo theme" (xem "Kết quả kiểm tay lần 2 › Theme"). Dữ liệu cũ: các token màu đã chọn giữ nguyên là token (không chuyển ngầm).
+- (Kiểm tay lần 2, **chờ duyệt**) `CARD-QUIZ-CHI-TIET.md` §3.4: thêm "Chế độ bài kiểm tra" ở Panel Chấm: lượt thử 1, Submit xong hiện phản hồi rồi nút Tiếp, cuối có bảng điểm với Làm lại / Xem lại; mặc định bật cho Quiz Card nhiều câu.
 
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
@@ -251,3 +268,4 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - 13/11/2026: thảo luận quick menu (chưa code, số phiên bản giữ 0.6.8): người dùng định nghĩa lại quick menu là menu nổi theo ngữ cảnh; rà soát đối tượng và nhóm, lập `docs/QUICK-MENU.md` (11 ngữ cảnh, ảnh minh họa tạm), đối chiếu Figma / Canva / Elementor; người dùng chốt hiện khi chọn, bỏ thanh cố định, bỏ nút Nhân đôi / Khóa / Xóa khỏi menu nổi. Còn chờ: chuột phải (và "Dán kiểu"), danh sách nút từng loại. Commit cục bộ `85fcaaf`, `a2a595c`, `5a1b21e`, `229aec2`, chưa đẩy.
 - 13/11/2026: đóng phiên: commit, đẩy nhánh phiên, gộp `main` (chỉ tài liệu: nhật ký, `docs/QUICK-MENU.md`; bản vẫn 0.6.8, chưa chạy test vì không đổi mã).
 - 13/11/2026: chuyển `KIEM-THU-TAY.md` thành Claude Doc để người dùng ghi; người dùng kiểm tay lần 2 (bản 0.6.8); tôi phân loại kết quả (5 lỗi, 4 mục khó tìm, 1 vấn đề theme, các đề xuất) vào "Kết quả kiểm tay lần 2". Đã tái hiện tải ảnh card / quiz trên trình duyệt thật (chạy được). Chưa sửa mã.
+- 13/11/2026: ghi trả lời của người dùng: 7 mục Quiz Card không đạt (lỗi chung, chủ yếu muốn chế độ bài kiểm tra); "đơ" khi tải ảnh là do ô chỉ nhận emoji; đề xuất danh sách theo theme / không theo theme (theo cách Canva) và 2 đề nghị sửa đặc tả. Chưa sửa mã.
