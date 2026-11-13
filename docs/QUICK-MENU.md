@@ -1,6 +1,6 @@
 # Quick menu · danh sách theo ngữ cảnh (bản thảo thảo luận, 13/11/2026)
 
-Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu này lập danh sách để người dùng duyệt (xem "Câu hỏi chờ chốt" cuối tệp).
+Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu này lập danh sách để người dùng duyệt (xem "Quyết định và câu hỏi" và mục 9 cuối tệp).
 
 ## 1. Định nghĩa và quy tắc chung
 - **Quick menu** = thanh nút nhỏ **nổi cạnh thứ đang chọn**, chỉ chứa các hành động hay dùng của đúng ngữ cảnh đó. Mẫu tham khảo: thanh nổi khi nháy đúp vào Text (`text-bar`: B / I / U, cỡ, màu).
@@ -77,8 +77,22 @@ Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu n
 3. Viết kiểm tự động cho từng ngữ cảnh ở bảng trên (có hiện, đúng nút, nút làm đúng việc, vị trí không che tay nắm, lật khi sát mép).
 4. Sửa `SPEC.md` §8.4 (thay "Thanh thao tác nhanh" bằng Quick menu), `WIREFRAME.md`, `KIEM-THU-TAY.md` sau khi duyệt; `formatVersion` không đổi (không đổi dữ liệu).
 
-## Câu hỏi chờ chốt
-1. Đối tượng khác Text hiện quick menu **ngay khi chọn**, hay chỉ khi **nháy đúp**? (Đề xuất: chọn là hiện; Text giữ nháy đúp để sửa chữ, vì nháy đúp Text đã là "sửa tại chỗ".)
-2. **Bỏ hẳn** thanh thao tác nhanh cố định, hay giữ song song? (Đề xuất: bỏ, vì trùng việc.)
-3. Có làm **chuột phải** mở cùng quick menu / menu chỗ trống (mục 7) không?
-4. Mức "6–7 nút + `⋯`" và danh sách nút ở bảng đã đúng ý chưa; nút nào bạn muốn đưa lên / hạ xuống?
+## Quyết định và câu hỏi (cập nhật 13/11/2026)
+1. **Đã chốt (người dùng đồng ý):** đối tượng khác Text hiện quick menu ngay khi chọn; Text giữ nháy đúp để sửa chữ (thanh nổi hiện lúc đó).
+2. **Đã chốt (người dùng đồng ý):** bỏ hẳn thanh thao tác nhanh cố định (`QuickBar.tsx`).
+3. **Chuột phải: đang đề xuất, chờ duyệt.** Người dùng yêu cầu tự đối chiếu cách làm của các app; kết quả ở mục 9.
+4. **Chưa chốt:** người dùng chưa quyết mức nút và danh sách; đã gửi ảnh minh họa 11 ngữ cảnh (ảnh tạm, không đưa vào repo). Lưu ý khi xem ảnh: menu có 4–6 nút riêng cộng nhóm chung 4 biểu tượng (Nhân đôi, Khóa, Xóa, ⋯), tổng hiện sẵn 8–10 nút; quy tắc "6–7 nút" ở mục 1 cần hiểu là chỉ tính nút có chữ, hoặc phải giảm thêm.
+
+## 9. Đối chiếu cách làm của các app khác (tìm trên web 13/11/2026)
+Chưa tra được tài liệu về Claude Design / Claude Code; phần Figma chủ yếu từ diễn đàn và bài tham khảo bên thứ ba, không phải tài liệu chính thức.
+| App | Cách làm | Rút ra cho StoryCraft |
+|---|---|---|
+| **Figma** | Chuột phải mở menu ngữ cảnh gọn theo đối tượng (hành động phụ); giao diện UI3 đưa công cụ xuống thanh dưới và đặt hành động của đối tượng ở đầu Panel; Ctrl / Cmd K mở ô tìm hành động. Người dùng phàn nàn khi menu "ngắn" thiếu mục và khi chuột phải làm mất chọn. | Có cả hai tầng: thao tác thường xuyên ở Panel, hành động phụ ở chuột phải. Chuột phải phải giữ chọn đối tượng và hiện rõ đang chọn gì. |
+| **Canva** | Thanh nổi (nay là "quick actions") đổi theo loại đối tượng: chữ có font, cỡ, kiểu; ảnh có cắt, hiệu ứng; hình có ô màu; phần còn lại nằm sau nút "thêm" (`⋯`), trên điện thoại là nhấn giữ. | Gần nhất với đề xuất: thanh nổi theo loại + nút `⋯` cho phần còn lại. |
+| **Elementor** | Chuột phải vào góc của Container / Widget mở menu: Edit, Duplicate, Add New, Copy, Paste, Paste Style, Reset Style, Save as Template, Structure, Delete. | Hành động "sao chép / dán kiểu / lưu mẫu / cấu trúc" hợp với menu chuột phải hơn là thanh nổi. |
+
+**Kết luận đề xuất cho câu 3: hai lối vào, một nguồn.**
+- **Quick menu (thanh nổi):** chỉ nút hay dùng của loại đang chọn, như các bảng ở mục 3–5.
+- **Chuột phải và nút `⋯` mở cùng một menu dọc đầy đủ**: Sao chép · Cắt · Dán · Dán kiểu · Nhân đôi · Đưa lên / xuống · Nhóm / Bỏ nhóm · Gói vào Block / Bỏ Block · Tạo layer · Thêm trigger · Lưu vào "Mẫu của tôi" · Về theme · Đổi tên · Khóa · Xóa, kèm phím tắt bên phải. Một danh sách, một chỗ bảo trì, không lệch nhau.
+- Chuột phải vào đối tượng thì **chọn đối tượng đó** (không bỏ chọn), vào chỗ trống thì hiện menu của chỗ trống (mục 7).
+- "Dán kiểu" là tính năng mới (chưa có trong đặc tả); nếu không muốn thì bỏ khỏi danh sách.
