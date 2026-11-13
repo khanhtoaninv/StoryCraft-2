@@ -257,6 +257,15 @@ Danh sách nút từng ngữ cảnh: `docs/QUICK-MENU.md`. Điểm tự quyết:
 - [ ] Card: bấm một phần rồi Esc: chỉ thoát phần, vẫn chọn card; breadcrumb có cấp phần.
 - [ ] Text chỉ chọn: nút "Co khít chữ" khớp khung với chữ.
 
+**Bản 0.6.11 (7 điểm đổi)**
+- [ ] Card: bấm đúp tiêu đề, bôi chữ, bấm **B**: chữ đậm và còn đậm sau khi bấm ra ngoài; Xem trước vẫn đậm. Ô ở Panel hiện chữ thường.
+- [ ] Hình: quick menu **+ Thêm chữ** → gõ chữ ngay trên hình; lần sau nút thành **Sửa chữ**. Nháy đúp Hình có ảnh vẫn là chỉnh khung ảnh.
+- [ ] Card chưa chọn: bấm vào tiêu đề chỉ chọn cả card; bấm thêm lần nữa mới chọn phần tiêu đề. Esc: phần → card → bỏ chọn.
+- [ ] Block lồng trong Block: con của Block trong → "Trong Block" › **Ra khỏi Block**: con sang Block ngoài, đứng ngay sau Block trong.
+- [ ] Nút: **+ Trigger** › chọn một mục: Panel mở mục Trigger, trigger mới có viền nhấn.
+- [ ] Text / Block: **Nền ▾** có bảng màu theme, **Không nền**, **Theo theme**.
+- [ ] Audio: **▶ Nghe thử** phát, nút thành **■ Dừng**; Text có âm: Nghe thử (trên thanh hoặc trong `⋯`).
+
 ## Lỗi tìm thấy
 | # | Mốc | Bước tái hiện | Mong đợi | Thực tế |
 |---|---|---|---|---|

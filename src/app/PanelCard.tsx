@@ -51,6 +51,7 @@ import {
 } from '../lecture/card/quizModel';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
 import { colorOf } from '../lecture/theme';
+import { isRich, plainText } from '../lecture/rich';
 import {
   ColorField,
   NumberField,
@@ -59,7 +60,7 @@ import {
   Section,
   Segmented,
   Switch,
-  TextField,
+  TextField as UiTextField,
 } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
@@ -69,6 +70,18 @@ import { store, useEditor } from './ctx';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 
 // ---------- Ô dùng chung ----------
+
+const RICH_HINT =
+  'Chữ có định dạng trong dòng: sửa ở đây sẽ bỏ định dạng (bấm đúp chữ trên màn thao tác để giữ).';
+/** Ô chữ của card: chữ có định dạng trong dòng thì hiện chữ thường; sửa ở đây thì bỏ định dạng. */
+function TextField(props: Parameters<typeof UiTextField>[0]) {
+  if (!isRich(props.value)) return <UiTextField {...props} />;
+  return (
+    <span title={RICH_HINT} className="pc-rich">
+      <UiTextField {...props} value={plainText(props.value)} />
+    </span>
+  );
+}
 
 function Area({
   label,
@@ -83,15 +96,18 @@ function Area({
   rows?: number;
   placeholder?: string;
 }) {
+  // Chữ có định dạng trong dòng (sửa tại chỗ trên màn thao tác): ô hiện chữ thường; sửa ở đây thì bỏ định dạng.
+  const shown = isRich(value) ? plainText(value) : value;
   return (
     <textarea
       key={value}
       className="ui-input pn-text"
       aria-label={label}
-      defaultValue={value}
+      defaultValue={shown}
       rows={rows}
       placeholder={placeholder}
-      onBlur={(e) => e.currentTarget.value !== value && onCommit(e.currentTarget.value)}
+      title={shown !== value ? RICH_HINT : undefined}
+      onBlur={(e) => e.currentTarget.value !== shown && onCommit(e.currentTarget.value)}
       onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
     />
   );

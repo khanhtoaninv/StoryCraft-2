@@ -45,6 +45,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { readPref, writePref } from '../ui/prefs';
 import { store } from './ctx';
 import { geom, union, type Rect } from './geom';
+import { revealInPanel } from './reveal';
 
 type Trashed = Obj & { trashLayer?: string };
 
@@ -2050,8 +2051,20 @@ export function centerInFrame(axis: 'h' | 'v') {
   if (next.size) applyGeometry('Căn giữa trong khung', next);
 }
 
-/** Đưa đối tượng đang chọn ra khỏi Block, đặt lên layer đúng chỗ đang hiển thị. */
+/**
+ * "Ra khỏi Block" lùi một cấp (như Figma): Block đang chứa nằm trong Block khác thì đưa lên Block đó,
+ * vào dòng dàn trang ngay sau Block cũ; không có Block cha thì đặt lên layer đúng chỗ đang hiển thị.
+ */
 export function leaveBlock(ids: string[]) {
+  const { layer } = cur();
+  const first = findObj(layer, ids[0]);
+  const parent = first?.parent ? findObj(layer, first.parent) : null;
+  if (parent?.parent) {
+    const flow = childrenOf(layer, parent.parent).filter((c) => !c.free && !ids.includes(c.id));
+    const at = flow.findIndex((c) => c.id === parent.id);
+    moveToBlock(ids, { blockId: parent.parent, index: at >= 0 ? at + 1 : flow.length });
+    return;
+  }
   const pos = new Map<string, { x: number; y: number }>();
   for (const id of ids) {
     const m = geom.get(id);
@@ -2079,13 +2092,6 @@ export function toggleHidden(ids: string[]) {
   return setProps(ids, { hidden: !all });
 }
 
-/** Text / Block: nền bật (màu giấy của theme) hoặc tắt. */
-export function toggleFill(ids: string[]) {
-  const objs = ids.map((id) => findObj(store.layer, id)).filter((o): o is Obj => !!o);
-  const on = objs.length > 0 && objs.every((o) => !!o.style?.fill && o.style.fill !== 'none');
-  return setStyle(ids, { fill: on ? undefined : 'token:color.paper' });
-}
-
 /** Phủ kín khung (tấm Nền). */
 export function coverFrame(id: string) {
   const { course } = cur();
@@ -2111,6 +2117,7 @@ export function addClickTrigger(objId: string, layerId?: string | null) {
       conds: [],
     });
   });
-  if (ok) toast('Đã thêm trigger khi bấm. Chỉnh chi tiết ở Panel › Trigger.');
+  // Như Storyline: thêm xong thì mở chi tiết trigger (Panel › Trigger, cuộn tới trigger mới).
+  if (ok) revealInPanel('Trigger', `[data-trigger="${id}"]`);
   return ok ? id : null;
 }

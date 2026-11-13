@@ -228,6 +228,12 @@ export function Segmented<T extends string>({
 }
 
 /** Mục gập của Panel; nhớ trạng thái gập theo tên mục (SPEC §1.1.5). */
+const revealers = new Set<(title: string) => void>();
+/** Mở mục Panel có tiêu đề `title` (đang gập thì mở ra), ví dụ sau khi quick menu thêm trigger. */
+export function revealSection(title: string) {
+  revealers.forEach((f) => f(title));
+}
+
 export function Section({
   title,
   children,
@@ -239,6 +245,15 @@ export function Section({
 }) {
   const key = `sec.${title}`;
   const [open, setOpen] = useState(() => readPref(key, defaultOpen));
+  useEffect(() => {
+    const f = (t: string) => {
+      if (t !== title) return;
+      setOpen(true);
+      writePref(key, true);
+    };
+    revealers.add(f);
+    return () => void revealers.delete(f);
+  }, [title, key]);
   return (
     <section className="ui-section">
       <button

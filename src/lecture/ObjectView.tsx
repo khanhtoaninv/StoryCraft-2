@@ -7,7 +7,8 @@ import { CardView } from './card/CardView';
 import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
 import { QuizObjView, QuizView } from './card/QuizView';
 import { LectureIcon } from './icons';
-import { parseRich, substVars } from './rich';
+import { substVars } from './rich';
+import { RichText } from './RichText';
 import { contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, unit } from './theme';
 
@@ -229,36 +230,6 @@ function textCss(r: Resolved): CSSProperties {
   };
 }
 
-/** Các đoạn chữ có định dạng trong dòng. Giữ data-color / data-size để lúc sửa tại chỗ đọc lại được. */
-function RichText({ content, theme }: { content: string; theme: Theme }) {
-  const runs = parseRich(content);
-  if (runs.length === 1 && Object.keys(runs[0]).length === 1) return <>{runs[0].text}</>;
-  return (
-    <>
-      {runs.map((r, i) => {
-        let node: ReactNode = r.text;
-        if (r.u) node = <u>{node}</u>;
-        if (r.i) node = <i>{node}</i>;
-        if (r.b) node = <b>{node}</b>;
-        if (!r.color && !r.size) return <span key={i}>{node}</span>;
-        return (
-          <span
-            key={i}
-            data-color={r.color}
-            data-size={r.size}
-            style={{
-              color: r.color ? colorOf(theme, r.color) : undefined,
-              fontSize: r.size ? `${r.size}em` : undefined,
-            }}
-          >
-            {node}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
 /** Ảnh mẫu vẽ theo màu theme (SPEC §3, Hình). */
 function SampleImage({ theme }: { theme: Theme }) {
   const c = theme.tokens.color;
@@ -384,13 +355,20 @@ export function ObjectView({
           ) : item.kind !== 'color' ? (
             <SampleImage theme={theme} />
           ) : null}
-          {item.text && (
+          {(item.text || editing) && (
             <span
+              key={`${editing ? 'e' : 'v'}:${index}:${item.text ?? ''}`}
               className="lt-img__text"
               data-img-text
+              data-text-of={editing ? obj.id : undefined}
+              data-edit={editing ? 'img.text' : undefined}
+              contentEditable={editing || undefined}
+              suppressContentEditableWarning
+              onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
               style={textCss({ ...r, align: 'center', valign: 'middle' })}
             >
-              {item.text}
+              {/* Chữ trên hình có định dạng trong dòng như Text; sửa tại chỗ từ quick menu "Sửa chữ". */}
+              <RichText content={item.text ?? ''} theme={theme} />
             </span>
           )}
         </span>

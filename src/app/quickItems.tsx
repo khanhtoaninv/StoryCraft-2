@@ -47,13 +47,13 @@ import {
   saveCardTemplate,
   selectAll,
   setFreeInBlock,
+  setImageItem,
   setImageRatio,
   setImageShape,
   setLayout,
   setProps,
   setStyle,
   showItem,
-  toggleFill,
   toggleHidden,
   ungroupSelection,
   unwrapBlock,
@@ -74,6 +74,37 @@ import {
 import { ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
 import { attachAsset } from './panelKit';
 import { multiOnly, type MenuEntry, type QItem } from './quickMenu';
+import { objAudio, type AudioRef } from '../lecture/audio';
+import { assetSrc } from '../lecture/ObjectView';
+import { Sound } from '../player/media';
+
+/** Nghe thử khi soạn (như Canva, Storyline): một âm một lúc; bấm lại thì dừng. */
+export const previewSound = new Sound();
+if (typeof window !== 'undefined')
+  (window as unknown as { __scPreview?: Sound }).__scPreview = previewSound;
+
+function previewItem(o: Obj, prio: number, ref: AudioRef | null): QItem[] {
+  if (!ref) return [];
+  const on = previewSound.playing === o.id;
+  return [
+    {
+      id: 'preview',
+      label: on ? '■ Dừng' : '▶ Nghe thử',
+      title: 'Nghe thử âm của đối tượng (chỉ khi soạn)',
+      prio,
+      pressed: on,
+      run: () =>
+        on
+          ? previewSound.stop()
+          : previewSound.play(
+              ref,
+              (r) => assetSrc(store.course, r),
+              o.id,
+              () => undefined,
+            ),
+    },
+  ];
+}
 
 // ---------- Thành phần popover dùng chung ----------
 
@@ -113,7 +144,8 @@ export function Swatches({
   value: string | undefined;
   onPick: (ref: string | undefined) => void;
   close: () => void;
-  none?: boolean;
+  /** Có nút "không màu" (chữ của nút, ví dụ "Không nền"). */
+  none?: string;
 }) {
   const colors = Object.entries(store.course.theme.tokens.color);
   return (
@@ -133,15 +165,29 @@ export function Swatches({
           }}
         />
       ))}
+      {none && (
+        <button
+          type="button"
+          className="qm-choice"
+          aria-pressed={value === 'none'}
+          onClick={() => {
+            onPick('none');
+            close();
+          }}
+        >
+          {none}
+        </button>
+      )}
       <button
         type="button"
         className="qm-choice"
+        aria-pressed={value === undefined}
         onClick={() => {
-          onPick(none ? 'none' : undefined);
+          onPick(undefined);
           close();
         }}
       >
-        {none ? 'Không màu' : 'Theo theme'}
+        Theo theme
       </button>
     </div>
   );
@@ -323,15 +369,7 @@ function textItems(objs: Obj[]): QItem[] {
       off: !!o.parent && !o.free && o.sizing?.h === 'fill',
       run: () => fitTextNow(o),
     },
-    {
-      id: 'fill',
-      label: 'Nền khối',
-      title: 'Bật / tắt nền của khung chữ',
-      prio: 5,
-      multi: true,
-      pressed: every(objs, (x) => !!x.style?.fill && x.style.fill !== 'none'),
-      run: () => toggleFill(ids),
-    },
+    fillItem(objs, 5, 'Nền của khung chữ: màu theme, không nền, hoặc theo theme'),
     {
       id: 'valign',
       label: 'Căn dọc',
@@ -361,6 +399,7 @@ function textItems(objs: Obj[]): QItem[] {
       prio: 9,
       run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
     },
+    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o, store.getState().shown[o.id] ?? 0)) : []),
   ];
 }
 
@@ -458,6 +497,20 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
       prio: 8,
       run: () => showItem(o.id, (at + 1) % items.length),
     });
+  if (objs.length === 1) {
+    // Chữ trên hình sửa tại chỗ (như Canva: nháy đúp ảnh vẫn là cắt ảnh).
+    list.push({
+      id: 'editImgText',
+      label: item.text ? 'Sửa chữ' : '+ Thêm chữ',
+      title: 'Sửa chữ trên hình tại chỗ',
+      prio: 2,
+      run: () => {
+        if (!item.text) setImageItem(o.id, { text: 'Chữ' }, at);
+        store.select([o.id], { editing: o.id, editPath: 'img.text' });
+      },
+    });
+    list.push(...previewItem(o, 6, objAudio(o, at)));
+  }
   list.push({
     id: 'imageAudio',
     label: 'Tải âm theo hình…',
@@ -495,6 +548,29 @@ const layerItem = (o: Obj, prio: number): QItem => ({
   title: 'Tạo layer từ đối tượng: bấm đối tượng thì hiện layer',
   prio,
   run: () => createOwnedLayer(o.id),
+});
+/** Nền (Text, Block): một nút mở bảng màu theme, có "Không nền" và "Theo theme" (như Canva, PowerPoint). */
+const fillItem = (objs: Obj[], prio: number, title: string): QItem => ({
+  id: 'fill',
+  label: 'Nền',
+  text: 'Nền ▾',
+  title,
+  prio,
+  multi: true,
+  pressed: every(objs, (x) => !!x.style?.fill && x.style.fill !== 'none'),
+  pop: pop((close) => (
+    <Swatches
+      value={styleOf(objs[0]).fill as string | undefined}
+      none="Không nền"
+      onPick={(c) =>
+        setStyle(
+          objs.map((o) => o.id),
+          { fill: c },
+        )
+      }
+      close={close}
+    />
+  )),
 });
 const colorItem = (objs: Obj[], key: 'fill' | 'color', label: string, prio: number): QItem => ({
   id: `color-${key}`,
@@ -549,6 +625,7 @@ function buttonItems(objs: Obj[]): QItem[] {
     },
     triggerItem(o, 4),
     layerItem(o, 5),
+    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o)) : []),
   ];
 }
 
@@ -642,7 +719,9 @@ function mediaItems(objs: Obj[]): QItem[] {
   const video = o.type === 'video';
   const cfg = (patch: Record<string, unknown>) =>
     setProps([o.id], { config: { ...o.config, ...patch } });
+  const src = typeof o.config?.src === 'string' && o.config.src ? o.config.src : null;
   const list: QItem[] = [
+    ...(video ? [] : previewItem(o, 1, src)),
     {
       id: 'mediaFile',
       label: video ? 'Tải video lên…' : 'Tải âm thanh lên…',
@@ -908,14 +987,7 @@ function blockItems(objs: Obj[]): QItem[] {
       off: spacingDefault,
       run: () => void resetBlockSpacing(o.id),
     },
-    {
-      id: 'blockFill',
-      label: 'Nền',
-      title: 'Bật / tắt nền của Block',
-      prio: 5,
-      pressed: !!o.style?.fill && o.style.fill !== 'none',
-      run: () => toggleFill([o.id]),
-    },
+    fillItem([o], 5, 'Nền của Block: màu theme, không nền, hoặc theo theme'),
     {
       id: 'saveTpl',
       label: 'Lưu vào Mẫu của tôi…',

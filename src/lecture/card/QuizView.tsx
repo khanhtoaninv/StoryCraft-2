@@ -12,6 +12,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { plainText } from '../rich';
+import { RichText } from '../RichText';
 import './card.css';
 import './quiz.css';
 import { hideOrder, Ico, liveScale, Pic, Txt, useFit, useRootRef, type CardEnv } from './kit';
@@ -232,7 +234,7 @@ function TrueFalse({ env, quiz, q, qi, s, live, card, variant, set }: BodyProps)
           key={o?.id ?? i}
           className="lq-tf__row"
           role="radiogroup"
-          aria-label={o?.text ?? q.prompt}
+          aria-label={plainText(o?.text ?? q.prompt)}
           onKeyDown={arrowNav}
         >
           {o &&
@@ -497,7 +499,7 @@ function usePlace(live: boolean, onPlace: (src: string, dst: string) => void) {
         };
   const ghostEl = ghost && (
     <div className="lq-chip lq-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
-      {ghost.text}
+      {plainText(ghost.text)}
     </div>
   );
   return { held, src, dst, ghostEl };
@@ -540,7 +542,7 @@ function Pairs({ env, q, qi, s, live, card, variant, set }: BodyProps) {
       {card && !placed ? (
         <Txt env={env} path={`questions.${qi}.pairs.${i}.item`} tag="span" value={pairs[i].item} />
       ) : (
-        pairs[i].item
+        <RichText content={pairs[i].item} theme={env.ctx.course.theme} />
       )}
     </Btn>
   );
@@ -555,7 +557,7 @@ function Pairs({ env, q, qi, s, live, card, variant, set }: BodyProps) {
         <Slot
           live={live}
           className="lq-slot"
-          aria-label={`Ô đích: ${pairs[ti].target}`}
+          aria-label={`Ô đích: ${plainText(pairs[ti].target)}`}
           disabled={s.done}
           {...dst(t)}
         >
@@ -569,7 +571,9 @@ function Pairs({ env, q, qi, s, live, card, variant, set }: BodyProps) {
             value={pairs[ti].target}
           />
         ) : (
-          <div className="lq-zone__label">{pairs[ti].target}</div>
+          <div className="lq-zone__label">
+            <RichText content={pairs[ti].target} theme={env.ctx.course.theme} />
+          </div>
         )}
       </div>
     );
@@ -806,7 +810,7 @@ function Link({ env, q, qi, s, live, card, set }: BodyProps) {
             {card ? (
               <Txt env={env} path={`questions.${qi}.pairs.${i}.item`} tag="span" value={p.item} />
             ) : (
-              p.item
+              <RichText content={p.item} theme={env.ctx.course.theme} />
             )}
             <i className="lq-dot" data-dot={`l${i}`} />
           </Btn>
@@ -830,7 +834,7 @@ function Link({ env, q, qi, s, live, card, set }: BodyProps) {
                 value={pairs[Number(t)].target}
               />
             ) : (
-              pairs[Number(t)].target
+              <RichText content={pairs[Number(t)].target} theme={env.ctx.course.theme} />
             )}
           </Btn>
         ))}
@@ -968,7 +972,11 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
                   live
                     ? (e) => {
                         e.stopPropagation();
-                        ctx.onSound?.(obj.id, `q:${q.id}`, q.media?.audio || { tts: q.prompt });
+                        ctx.onSound?.(
+                          obj.id,
+                          `q:${q.id}`,
+                          q.media?.audio || { tts: plainText(q.prompt) },
+                        );
                       }
                     : undefined
                 }
@@ -978,7 +986,11 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
                         if (e.key !== 'Enter' && e.key !== ' ') return;
                         e.preventDefault();
                         e.stopPropagation();
-                        ctx.onSound?.(obj.id, `q:${q.id}`, q.media?.audio || { tts: q.prompt });
+                        ctx.onSound?.(
+                          obj.id,
+                          `q:${q.id}`,
+                          q.media?.audio || { tts: plainText(q.prompt) },
+                        );
                       }
                     : undefined
                 }
@@ -1133,7 +1145,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
                     <Ico name={run.qs[q.id].ok ? 'check' : 'cross'} />
                   </span>
                   <span className="lq-sum__q">
-                    {i + 1}. {q.prompt}
+                    {i + 1}. {plainText(q.prompt)}
                   </span>
                   <span className="lq-sum__pts">
                     {run.qs[q.id].score}/{typeof q.points === 'number' ? q.points : 1}

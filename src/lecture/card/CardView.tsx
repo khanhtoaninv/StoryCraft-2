@@ -2,6 +2,7 @@
 // Mọi màu / cỡ lấy từ theme qua biến CSS (`lookVars`); tệp card.css chỉ có bố cục.
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { LECTURE_ICONS } from '../icons';
+import { plainText } from '../rich';
 import './card.css';
 import {
   hideOrder,
@@ -120,7 +121,7 @@ function Listen({
         env.live
           ? (e: React.MouseEvent) => {
               e.stopPropagation();
-              ctx.onSound?.(obj.id, soundKey, audio || { tts: say });
+              ctx.onSound?.(obj.id, soundKey, audio || { tts: plainText(say) });
             }
           : undefined
       }

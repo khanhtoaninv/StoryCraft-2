@@ -483,11 +483,6 @@
   grid-template-columns: repeat(6, 32px);
   gap: 4px;
 }
-.ov-textbar[data-plain] .ov-textbar__btn:disabled,
-.ov-textbar[data-plain] .ov-textbar__sw:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 @media (prefers-reduced-motion: reduce) {
   .qm-btn {
     transition: none;

@@ -58,6 +58,7 @@ import {
 import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
 import { openContextMenu, QuickMenu } from './QuickMenu';
+import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
 import { spacingSnap, type GapMark } from './snap';
 import './stage.css';
@@ -236,7 +237,7 @@ function findDrop(
 }
 
 /** Thanh định dạng chữ trong dòng, hiện khi đang sửa chữ tại chỗ (SPEC §3: đậm, nghiêng, gạch chân, màu, cỡ). */
-function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; plain?: boolean }) {
+function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
   // Trạng thái đậm / nghiêng / gạch chân của phần chữ đang bôi (đổi theo vùng chọn).
   const [on, setOn] = useState({ bold: false, italic: false, underline: false });
   useEffect(() => {
@@ -272,17 +273,11 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
   const colors = ['ink', 'primary', 'secondary', 'accent', 'success', 'danger'].filter(
     (k) => theme.tokens.color[k],
   );
-  // Chữ của card / quiz là chữ thường (đáp án được so khớp nguyên văn): thanh vẫn hiện để thống nhất
-  // nhưng các nút định dạng tắt, có chú thích (SPEC §8.4.1 mục 3; ghi ở nhật ký "Tự quyết").
-  const off = plain
-    ? { disabled: true, title: 'Chữ của card là chữ thường: định dạng ở Panel › Kiểu' }
-    : {};
   return (
     <div
       className="ov-textbar"
       data-chrome
       data-testid="text-bar"
-      data-plain={plain ? '1' : undefined}
       role="toolbar"
       aria-label="Định dạng chữ"
       style={style}
@@ -294,7 +289,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-pressed={on.bold}
         title="Đậm (Ctrl B)"
         {...keep}
-        {...off}
         onClick={run({ kind: 'bold' })}
       >
         B
@@ -306,7 +300,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-pressed={on.italic}
         title="Nghiêng (Ctrl I)"
         {...keep}
-        {...off}
         onClick={run({ kind: 'italic' })}
       >
         I
@@ -318,7 +311,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-pressed={on.underline}
         title="Gạch chân (Ctrl U)"
         {...keep}
-        {...off}
         onClick={run({ kind: 'underline' })}
       >
         U
@@ -330,7 +322,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-label="Chữ nhỏ hơn"
         title="Chữ nhỏ hơn"
         {...keep}
-        {...off}
         onClick={run({ kind: 'size', value: 'small' })}
       >
         A−
@@ -341,7 +332,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-label="Cỡ chữ thường"
         title="Cỡ chữ thường"
         {...keep}
-        {...off}
         onClick={run({ kind: 'size', value: 'normal' })}
       >
         A
@@ -352,7 +342,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-label="Chữ lớn hơn"
         title="Chữ lớn hơn"
         {...keep}
-        {...off}
         onClick={run({ kind: 'size', value: 'large' })}
       >
         A+
@@ -368,7 +357,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
             title={`Màu ${k}`}
             style={{ background: theme.tokens.color[k] }}
             {...keep}
-            {...off}
             onClick={run({ kind: 'color', value: theme.tokens.color[k] })}
           />
         ))}
@@ -380,7 +368,6 @@ function TextBar({ theme, style, plain }: { theme: Theme; style: CSSProperties; 
         aria-label="Bỏ định dạng"
         title="Bỏ định dạng phần đang bôi"
         {...keep}
-        {...off}
         onClick={run({ kind: 'clear' })}
       >
         Bỏ
@@ -930,12 +917,16 @@ export function Stage() {
     e.preventDefault();
     const id = hit.dataset.oid!;
     const target = targetFor(store.layer, id, st.scope);
+    // Như Figma / Canva: lần bấm đầu chọn cả card; bấm vào bên trong card ĐANG chọn mới chọn phần.
+    const wasOnly = st.sel.length === 1 && st.sel[0] === target;
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
     // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
-    const partEl = !additive && target === id ? el.closest<HTMLElement>('[data-part]') : null;
+    const partEl =
+      !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-part]') : null;
     let part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
     // Một đáp án của Quiz đối tượng (Chọn một / Chọn nhiều): ngữ cảnh "đáp án của quiz" (SPEC §8.4.1).
-    const optEl = target === id ? el.closest<HTMLElement>('[data-opt]') : null;
+    const optEl =
+      !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-opt]') : null;
     const tObj = findObj(store.layer, target);
     if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
       part = `opt:${optEl.dataset.opt}`;
@@ -1445,11 +1436,7 @@ export function Stage() {
               </div>
             )}
             {editObj && textBarAt && (
-              <TextBar
-                theme={course.theme}
-                plain={!!editPath}
-                style={{ left: textBarAt.x, top: textBarAt.y }}
-              />
+              <TextBar theme={course.theme} style={{ left: textBarAt.x, top: textBarAt.y }} />
             )}
             {spacing?.map((h) => (
               <div
@@ -1556,8 +1543,13 @@ export function Stage() {
 /** Kết thúc sửa chữ tại chỗ: đọc nội dung (kèm định dạng trong dòng) từ vùng đang sửa rồi ghi vào dữ liệu. */
 function commitText(id: string, el: HTMLElement) {
   const path = el.dataset.edit;
-  // Phần chữ của card / quiz: chữ thuần, ghi theo đường dẫn trong dữ liệu card.
-  if (path) setCardPath(id, path, el.innerText.replace(/\n+$/, ''));
+  // Phần chữ của card / quiz: có định dạng trong dòng như Text, ghi theo đường dẫn trong dữ liệu card.
+  const content = () => contentFromDom(el, store.course.theme).replace(/\n+$/, '');
+  // Chữ trên hình (quick menu "Sửa chữ" của Hình): ghi vào hình đang hiện.
+  if (path === 'img.text') {
+    const text = content();
+    setImageItem(id, { text: plainText(text).trim() ? text : undefined });
+  } else if (path) setCardPath(id, path, content());
   else setText(id, contentFromDom(el, store.course.theme));
   if (store.getState().editing === id) store.ui({ editing: null, editPath: null });
 }

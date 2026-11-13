@@ -1089,7 +1089,7 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
         <Row label="Chữ trên hình">
           <TextField
             label="Chữ trên hình"
-            value={item.text ?? ''}
+            value={plainText(item.text ?? '')}
             onChange={(v) => setImageItem(o.id, { text: v || undefined }, at)}
           />
         </Row>

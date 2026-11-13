@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { Course, Obj, Theme } from '../../core/types';
 import { LectureIcon } from '../icons';
+import { RichText } from '../RichText';
 import type { ViewCtx } from '../ObjectView';
 import { clampScale } from './model';
 
@@ -67,7 +68,12 @@ export function Txt({
           : undefined
       }
     >
-      {editing ? value : (children ?? value)}
+      {/* Chữ có định dạng trong dòng như Text (SPEC §8.4.1 mục 3): lúc sửa cũng vẽ định dạng để giữ khi ghi. */}
+      {editing ? (
+        <RichText content={value} theme={ctx.course.theme} />
+      ) : (
+        (children ?? <RichText content={value} theme={ctx.course.theme} />)
+      )}
     </Tag>
   );
 }

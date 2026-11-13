@@ -5,12 +5,13 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
 import { useEditor } from './ctx';
 import type { Rect } from './geom';
-import { canvasMenu, quickContext } from './quickItems';
+import { canvasMenu, previewSound, quickContext } from './quickItems';
 import {
   barLimit,
   GAP,
@@ -88,6 +89,8 @@ export function QuickMenu({
   useEditor((s) => s.cropping);
   useEditor((s) => s.preview);
   useEditor((s) => s.layerId);
+  // Nút "Nghe thử" đổi thành "Dừng" khi đang phát.
+  useSyncExternalStore(previewSound.subscribe, previewSound.getPlaying);
   const ctx = quickContext();
   const barRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -105,6 +108,9 @@ export function QuickMenu({
     setFit(MAX_BAR);
     setPopup(null);
   }
+
+  // Đổi thứ đang chọn: dừng âm đang nghe thử.
+  useEffect(() => () => previewSound.stop(), [key]);
 
   const anchorW = anchor ? anchor.w * scale : 0;
   const limit = barLimit(anchorW, fit);
