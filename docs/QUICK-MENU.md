@@ -81,6 +81,7 @@ Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu n
 1. **Đã chốt (người dùng đồng ý):** đối tượng khác Text hiện quick menu ngay khi chọn; Text giữ nháy đúp để sửa chữ (thanh nổi hiện lúc đó).
 2. **Đã chốt (người dùng đồng ý):** bỏ hẳn thanh thao tác nhanh cố định (`QuickBar.tsx`).
 3. **Chuột phải: đang đề xuất, chờ duyệt.** Người dùng yêu cầu tự đối chiếu cách làm của các app; kết quả ở mục 9.
+3c. **Đã chốt (13/11/2026, người dùng "đồng ý"):** hướng xử lý G1–G13 ở mục 11, và G14: chuột phải vào đối tượng mở cùng menu với `⋯` (giữ chọn đối tượng), chuột phải vào chỗ trống có menu riêng. Chưa sửa `SPEC.md`, chưa code.
 3b. **Đã chốt (13/11/2026):** giữ "Dán kiểu" trong menu chuột phải / `⋯`.
 4. **Chưa chốt:** người dùng chưa quyết mức nút và danh sách; đã gửi ảnh minh họa 11 ngữ cảnh (ảnh tạm, không đưa vào repo). Lưu ý khi xem ảnh: bản đầu có thêm 3 nút Nhân đôi, Khóa, Xóa; người dùng đã yêu cầu bỏ 3 nút này khỏi menu (đưa vào `⋯` và chuột phải), còn lại 4–6 nút riêng + `⋯`. Ảnh đã vẽ lại theo đó.
 
