@@ -247,7 +247,8 @@ export function makeObject(
       h: 360,
       extra: { config: { src: null, autoplay: false, controls: true } },
     },
-    icon: { type: 'icon', w: 120, h: 120, extra: { config: { icon: 'star' } } },
+    // Icon mới: trong hình tròn nền sáng, cỡ M (xem ICON_SIZES ở app).
+    icon: { type: 'icon', w: 96, h: 96, extra: { config: { icon: 'star', shape: 'circle' } } },
     button: { type: 'button', w: 360, h: 110, extra: { text: 'Button' } },
     hotspot: { type: 'hotspot', w: 300, h: 200, extra: { config: { shape: 'rect' } } },
   };

@@ -40,6 +40,15 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   external: (
     <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
   ),
+  picture: (
+    <>
+      <rect x="3.500" y="5" width="17" height="14" rx="2" />
+      <path d="m4 17 5-5 4 4 2.500-2.500L20 18M15.500 9.500h.01" />
+    </>
+  ),
+  bulb: (
+    <path d="M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z" />
+  ),
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
@@ -54,6 +63,8 @@ const CONTROL_ICONS = new Set([
   'zoomIn',
   'zoomOut',
   'external',
+  'bulb',
+  'picture',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

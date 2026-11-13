@@ -209,6 +209,7 @@
         "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } },
         "tries": { "type": "integer", "minimum": 0 },
         "exam": { "type": "boolean" },
+        "peek": { "type": "boolean" },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "shuffle": { "type": "boolean" },
         "feedback": {
@@ -230,7 +231,7 @@
           "type": "array",
           "items": {
             "type": "object", "required": ["id"],
-            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
+            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "icon": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
           }
         },
         "answer": { "type": "array", "items": { "type": "string" } },

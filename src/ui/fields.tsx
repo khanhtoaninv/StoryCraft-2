@@ -1,5 +1,5 @@
 // Điều khiển dùng chung của Panel (SPEC §8.5): ô số kéo nhãn, công tắc, nhóm nút, mục gập, ô màu.
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 import { readPref, writePref } from './prefs';
 import './ui.css';
@@ -286,13 +286,28 @@ export function ColorField({
   swatches,
   onChange,
   allowNone,
+  noneLabel = 'Không màu',
+  noneOn,
+  onNone,
+  auto,
+  extra,
 }: {
   label: string;
   value: string | null;
   shown: string | null;
   swatches: Swatch[];
   onChange: (ref: string) => void;
+  /** Có ô "không màu" (ô trắng gạch chéo đỏ) ở đầu bảng màu. */
   allowNone?: boolean;
+  noneLabel?: string;
+  /** Đang "không màu" (khi trạng thái này không nằm trong `value`). */
+  noneOn?: boolean;
+  /** Chọn ô "không màu" (mặc định: `onChange('none')`). */
+  onNone?: () => void;
+  /** Có lựa chọn Auto (tự chỉnh theo màu nền); `on` = đang dùng Auto. */
+  auto?: { on: boolean; onPick: () => void };
+  /** Phần thêm ở cuối bảng màu (ví dụ tải ảnh nền). */
+  extra?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -302,6 +317,15 @@ export function ColorField({
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
   }, [open]);
+  const isNone = noneOn ?? value === 'none';
+  const text =
+    value === null
+      ? '—'
+      : isNone
+        ? noneLabel
+        : shown
+          ? `${auto?.on ? 'Auto · ' : ''}${auto?.on ? shown.toUpperCase() : swatchName(value, swatches)}`
+          : 'Không';
   return (
     <div className="ui-color" ref={ref}>
       <button
@@ -314,24 +338,40 @@ export function ColorField({
         <span
           className="ui-color__chip"
           data-lecture="swatch"
-          style={{ background: shown ?? 'transparent' }}
-          data-none={shown ? undefined : '1'}
+          style={{ background: !isNone && shown ? shown : 'transparent' }}
+          data-none={!isNone && shown ? undefined : '1'}
         />
-        <span className="ui-color__text">
-          {value === null ? '—' : shown ? swatchName(value, swatches) : 'Không'}
+        <span className="ui-color__text" data-lecture="swatch-text">
+          {text}
         </span>
       </button>
       {open && (
         <div className="ui-pop ui-color__pop">
           <div className="ui-color__grid" data-lecture="swatches">
+            {allowNone && (
+              <button
+                type="button"
+                className="ui-color__sw ui-color__sw--none"
+                title={noneLabel}
+                aria-label={noneLabel}
+                aria-pressed={isNone}
+                onClick={() => {
+                  if (onNone) onNone();
+                  else onChange('none');
+                  setOpen(false);
+                }}
+              />
+            )}
             {swatches.map((s) => (
               <button
                 key={s.name}
                 type="button"
                 className="ui-color__sw"
-                title={s.name}
+                title={swatchLabel(s)}
                 aria-label={`Màu theme ${s.name}`}
-                aria-pressed={value === s.ref || value === `token:color.${s.name}`}
+                aria-pressed={
+                  !isNone && !auto?.on && (value === s.ref || value === `token:color.${s.name}`)
+                }
                 style={{ background: s.color }}
                 onClick={() => {
                   onChange(s.ref);
@@ -350,28 +390,33 @@ export function ColorField({
                 onChange={(e) => onChange(e.target.value.toUpperCase())}
               />
             </label>
-            {allowNone && (
+            {auto && (
               <button
                 type="button"
                 className="ui-btn ui-btn--line"
+                aria-pressed={auto.on}
+                title="Tự chọn màu dễ đọc trên màu nền"
                 onClick={() => {
-                  onChange('none');
+                  auto.onPick();
                   setOpen(false);
                 }}
               >
-                Không màu
+                Auto
               </button>
             )}
           </div>
+          {extra && <div className="ui-color__extra">{extra}</div>}
         </div>
       )}
     </div>
   );
 }
+/** Chữ của ô màu: màu theme hiện "tên · mã" (tên vai trò trong theme kèm mã màu), màu riêng hiện mã. */
 function swatchName(value: string, swatches: Swatch[]) {
   const s = swatches.find((x) => x.ref === value || `token:color.${x.name}` === value);
-  return s?.name ?? value;
+  return s ? swatchLabel(s) : value.toUpperCase();
 }
+const swatchLabel = (s: Swatch) => `${s.name} · ${s.color.toUpperCase()}`;
 
 export interface MenuItem {
   id: string;
@@ -379,6 +424,10 @@ export interface MenuItem {
   disabled?: boolean;
   hint?: string;
   danger?: boolean;
+  /** Tiêu đề nhóm: hiện một dòng tiêu đề trước mục đầu tiên của mỗi nhóm. */
+  group?: string;
+  /** Tên đọc cho trình đọc màn hình khi nhãn ngắn cần ngữ cảnh nhóm. */
+  ariaLabel?: string;
 }
 /** Danh sách thả xuống đơn giản; dùng cho nút tách và menu course. */
 export function Menu({
@@ -408,21 +457,29 @@ export function Menu({
   }, []);
   return (
     <div className="ui-pop ui-menu" role="menu" ref={ref}>
-      {items.map((it) => (
-        <button
-          key={it.id}
-          type="button"
-          role="menuitem"
-          className={`ui-menu__item${it.danger ? ' ui-menu__item--danger' : ''}`}
-          disabled={it.disabled}
-          title={it.hint}
-          onClick={() => {
-            onClose();
-            onPick(it.id);
-          }}
-        >
-          {it.label}
-        </button>
+      {items.map((it, i) => (
+        <Fragment key={it.id}>
+          {it.group && it.group !== items[i - 1]?.group && (
+            <div className="ui-menu__group" role="presentation">
+              {it.group}
+            </div>
+          )}
+          {!it.group && items[i - 1]?.group && <div className="ui-menu__sep" role="presentation" />}
+          <button
+            type="button"
+            role="menuitem"
+            className={`ui-menu__item${it.danger ? ' ui-menu__item--danger' : ''}${it.group ? ' ui-menu__item--in' : ''}`}
+            disabled={it.disabled}
+            title={it.hint}
+            aria-label={it.ariaLabel}
+            onClick={() => {
+              onClose();
+              onPick(it.id);
+            }}
+          >
+            {it.label}
+          </button>
+        </Fragment>
       ))}
     </div>
   );

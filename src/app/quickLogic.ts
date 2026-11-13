@@ -1,6 +1,7 @@
 // Phần logic thuần của quick menu (SPEC §8.4.1): chia nút theo độ ưu tiên, đặt vị trí, lật.
 // Không phụ thuộc DOM để kiểm đơn vị được.
 import type { ReactNode } from 'react';
+import type { IconName } from '../ui/Icon';
 
 /** Số nút hiện sẵn tối đa trên thanh (còn lại vào `⋯`). */
 export const MAX_BAR = 6;
@@ -14,6 +15,8 @@ export interface QItem {
   label: string;
   /** Chữ ngắn trên thanh (mặc định = label). */
   text?: string;
+  /** Biểu tượng thay chữ trên thanh (hành động phổ biến); label vẫn là tên đọc và chú thích. */
+  icon?: IconName;
   title?: string;
   /** Độ ưu tiên: số nhỏ hiện trước; hết chỗ thì nút số lớn vào `⋯`. */
   prio: number;

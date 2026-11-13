@@ -780,44 +780,11 @@ export function QuickActions({ o }: { o: Obj }) {
   );
 }
 
-/** Âm của đối tượng (tự gán theo thứ tự) và biểu tượng báo trước media (SPEC §10.2). */
 /**
- * Âm của hình / nội dung đang chọn, đặt ngay trong mục Nội dung (tải ảnh và tải âm cùng một chỗ).
- * Hình chưa có âm riêng thì dùng âm của hình đầu tiên.
+ * Âm của đối tượng (tự gán theo thứ tự) và biểu tượng báo trước media (SPEC §10.2).
+ * `inContent`: đặt ngay trong mục Nội dung của Hình / Text (tải hình và tải âm cùng một chỗ).
  */
-export function ItemAudioRow({ o, index, what }: { o: Obj; index: number; what: string }) {
-  useEditor((s) => s.course);
-  if (o.type === 'audio' || o.type === 'video') return null;
-  const list = o.audios ?? [];
-  const own = list[index] ?? null;
-  const first = index > 0 ? (list[0] ?? null) : null;
-  const name = (a: (typeof list)[number]) =>
-    a && typeof a === 'object' ? 'Giọng máy' : a ? assetName(a) : '';
-  return (
-    <>
-      <Row label={`Âm của ${what}`}>
-        <span className="pn-static" data-testid="item-audio-name">
-          {own ? name(own) : first ? `Dùng âm của ${what} đầu (${name(first)})` : 'Chưa có'}
-        </span>
-        {own && (
-          <IconButton
-            icon="close"
-            label={`Gỡ âm của ${what} này`}
-            onClick={() => void removeAudioAt(o.id, index)}
-          />
-        )}
-      </Row>
-      <FileButton
-        label={own ? 'Đổi âm thanh…' : `Tải âm thanh cho ${what} này…`}
-        accept="audio/*"
-        testId="item-audio-file"
-        onFile={(f) => setAudioFileAt(o.id, index, f)}
-      />
-    </>
-  );
-}
-
-export function SoundSection({ o }: { o: Obj }) {
+export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) {
   useEditor((s) => s.course);
   const index = useEditor((s) => s.shown[o.id] ?? 0);
   const badge = mediaBadges(store.slide)[o.id];
@@ -826,14 +793,14 @@ export function SoundSection({ o }: { o: Obj }) {
   const max = maxAudios(o);
   const what = o.type === 'image' ? 'hình' : 'nội dung';
   const filled = list.filter(Boolean).length;
-  return (
-    <Section title="Âm thanh">
+  const body = (
+    <>
+      {inContent && <h4 className="pn-subhead">Âm thanh</h4>}
       <p className="pn-note" data-testid="audio-note">
         {max > 1
           ? `Một âm: dùng chung cho mọi ${what}. Từ âm thứ hai: âm n đi với ${what} n. `
           : ''}
-        Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng). Âm của {what} đang chọn
-        cũng tải được ngay ở mục Nội dung.
+        Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng).
       </p>
       {list.map((a, i) => (
         <Row key={i} label={`Âm ${i + 1}`}>
@@ -884,8 +851,9 @@ export function SoundSection({ o }: { o: Obj }) {
           />
         </Row>
       )}
-    </Section>
+    </>
   );
+  return inContent ? body : <Section title="Âm thanh">{body}</Section>;
 }
 
 /** Trạng thái Normal / Click / Selected / Disabled (SPEC §2.4): chọn trạng thái đang xem và sửa. */

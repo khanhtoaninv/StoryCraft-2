@@ -263,6 +263,14 @@
 .lc[data-layout='cover'] .lc-meta {
   color: inherit;
 }
+.lc-media__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 .lc-media__video {
   position: absolute;
   inset: 0;

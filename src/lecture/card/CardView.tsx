@@ -153,6 +153,17 @@ function Media({ env, card, show }: FormProps) {
           crop={card.look?.imgCrop as Crop | undefined}
           style={{ aspectRatio: RATIO[card.ratio ?? '16:9'] ?? RATIO['16:9'], ...idx(i++) }}
         >
+          {/* Chưa có ảnh mà có video: khung hình đầu của video làm thumbnail. */}
+          {!card.media?.img && videoSrc && !(video && env.live) && (
+            <video
+              className="lc-media__thumb"
+              data-testid="card-video-thumb"
+              src={`${videoSrc}#t=0.1`}
+              muted
+              preload="metadata"
+              aria-hidden="true"
+            />
+          )}
           {video && videoSrc && env.live && (
             <video
               className="lc-media__video"

@@ -38,6 +38,7 @@ import {
   TextField,
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
+import { confirmDialog } from '../ui/overlay';
 import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
@@ -51,6 +52,7 @@ import {
   alignSelection,
   deleteSelection,
   distributeSelection,
+  matchSize,
   duplicateSelection,
   groupSelection,
   importAsset,
@@ -93,7 +95,6 @@ import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import {
   FxSection,
-  ItemAudioRow,
   LayerBoxFields,
   LayerMediaFields,
   ObjectTriggers,
@@ -152,6 +153,14 @@ const SHADOW_OPTS = [
   { value: 'none', label: 'Không', title: 'Không bóng', icon: 'shadowNone' as const },
   { value: 'soft', label: 'Nhẹ', title: 'Bóng nhẹ', icon: 'shadowSoft' as const },
   { value: 'solid', label: 'Đặc', title: 'Bóng đặc', icon: 'shadowSolid' as const },
+];
+
+/** Cỡ sẵn của Icon (đơn vị logic, khung 1920 × 1080): XS 48, S 64, M 96, L 128. */
+const ICON_SIZES: [string, number][] = [
+  ['XS', 48],
+  ['S', 64],
+  ['M', 96],
+  ['L', 128],
 ];
 
 function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
@@ -395,6 +404,45 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
       )}
       {type === 'backdrop' && color('fill', 'Màu')}
       {(type === 'icon' || type === 'audio' || type === 'video') && color('color', 'Màu')}
+      {type === 'icon' && (
+        <>
+          <Row label="Khung tròn">
+            <Switch
+              label="Icon trong hình tròn"
+              checked={objs.every((o) => o.config?.shape === 'circle')}
+              onChange={(v) =>
+                objs.forEach((o) =>
+                  setProps([o.id], { config: { ...o.config, shape: v ? 'circle' : undefined } }),
+                )
+              }
+            />
+          </Row>
+          <Row label="Cỡ icon">
+            <Segmented
+              label="Cỡ icon"
+              value={
+                ICON_SIZES.find(([, n]) => objs.every((o) => o.w === n && o.h === n))?.[0] ?? ''
+              }
+              options={ICON_SIZES.map(([id, n]) => ({
+                value: id,
+                label: id,
+                title: `${n} × ${n}`,
+              }))}
+              onChange={(v) => {
+                const n = ICON_SIZES.find(([id]) => id === v)![1];
+                // Đổi cỡ quanh tâm: icon không bị lệch chỗ.
+                for (const o of objs)
+                  setProps([o.id], {
+                    w: n,
+                    h: n,
+                    x: Math.round(o.x + (o.w - n) / 2),
+                    y: Math.round(o.y + (o.h - n) / 2),
+                  });
+              }}
+            />
+          </Row>
+        </>
+      )}
       {type === 'icon' && (
         <Row label="Biểu tượng">
           <div className="pn-icons" data-lecture="icons" style={{ color: resolved[0].color }}>
@@ -973,7 +1021,10 @@ function ItemList({
   );
 }
 
-function Content({ o, adv }: { o: Obj; adv: boolean }) {
+/** Loại có mục Nội dung chứa luôn phần Âm thanh (tải hình / chữ và tải âm cùng một chỗ). */
+const CONTENT_AUDIO: string[] = ['text', 'button', 'image'];
+
+function Content({ o }: { o: Obj }) {
   const shownMap = useEditor((s) => s.shown);
   const index = shownMap[o.id] ?? 0;
   if (o.type === 'text' || o.type === 'button') {
@@ -1007,18 +1058,16 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
             onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
           />
         )}
-        <ItemAudioRow o={o} index={at} what="nội dung" />
-        {(adv || list.length > 1) && (
-          <ItemList
-            label="Nội dung"
-            count={list.length}
-            shown={at}
-            name={(i) => `Nội dung ${i + 1}`}
-            onShow={(i) => showItem(o.id, i)}
-            onAdd={() => addTextContent(o.id)}
-            onRemove={(i) => void removeTextContent(o.id, i)}
-          />
-        )}
+        <ItemList
+          label="Nội dung"
+          count={list.length}
+          shown={at}
+          name={(i) => `Nội dung ${i + 1}`}
+          onShow={(i) => showItem(o.id, i)}
+          onAdd={() => addTextContent(o.id)}
+          onRemove={(i) => void removeTextContent(o.id, i)}
+        />
+        <SoundSection o={o} inContent />
       </Section>
     );
   }
@@ -1085,7 +1134,6 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
             )}
           </>
         )}
-        <ItemAudioRow o={o} index={at} what="hình" />
         <Row label="Chữ trên hình">
           <TextField
             label="Chữ trên hình"
@@ -1093,17 +1141,16 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
             onChange={(v) => setImageItem(o.id, { text: v || undefined }, at)}
           />
         </Row>
-        {(adv || items.length > 1) && (
-          <ItemList
-            label="Hình"
-            count={items.length}
-            shown={at}
-            name={(i) => `Hình ${i}`}
-            onShow={(i) => showItem(o.id, i)}
-            onAdd={() => addImageItem(o.id)}
-            onRemove={(i) => void removeImageItem(o.id, i)}
-          />
-        )}
+        <ItemList
+          label="Hình"
+          count={items.length}
+          shown={at}
+          name={(i) => `Hình ${i}`}
+          onShow={(i) => showItem(o.id, i)}
+          onAdd={() => addImageItem(o.id)}
+          onRemove={(i) => void removeImageItem(o.id, i)}
+        />
+        <SoundSection o={o} inContent />
       </Section>
     );
   }
@@ -1139,6 +1186,35 @@ function Content({ o, adv }: { o: Obj; adv: boolean }) {
         </Row>
         {o.type === 'video' && (
           <>
+            <Row label="Thumbnail">
+              <span className="pn-static" data-testid="video-poster">
+                {o.config?.poster ? assetName(o.config.poster as string) : 'Khung hình đầu'}
+              </span>
+              {!!o.config?.poster && (
+                <IconButton
+                  icon="close"
+                  label="Gỡ thumbnail"
+                  onClick={() =>
+                    void confirmDialog({
+                      title: 'Gỡ thumbnail?',
+                      body: 'Video sẽ dùng khung hình đầu làm thumbnail. Tệp vẫn còn trong thư viện của course.',
+                      confirmLabel: 'Gỡ',
+                      danger: true,
+                    }).then((r) => r.ok && cfg({ poster: null }))
+                  }
+                />
+              )}
+            </Row>
+            <FileButton
+              label="Tải ảnh thumbnail…"
+              accept="image/*"
+              testId="video-poster-file"
+              onFile={(f) =>
+                attachAsset(f, 'image', 'Đổi thumbnail', o.id, (d, ref) => {
+                  d.config = { ...d.config, poster: ref };
+                })
+              }
+            />
             <Row label="Tự phát">
               <Switch
                 label="Tự phát"
@@ -1676,6 +1752,14 @@ export function Panel({ width }: { width: number }) {
                   onClick={() => distributeSelection('v')}
                 />
               </div>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line pn-wide"
+                title="Các đối tượng chọn sau lấy rộng, cao của đối tượng chọn đầu tiên"
+                onClick={matchSize}
+              >
+                Đồng cỡ (theo đối tượng chọn đầu)
+              </button>
             </Section>
           )}
           <Geometry objs={objs} adv={adv} />
@@ -1690,10 +1774,10 @@ export function Panel({ width }: { width: number }) {
               <StyleFields objs={styled} adv={adv} />
             </Section>
           )}
-          {one && <Content o={one} adv={adv} />}
+          {one && <Content o={one} />}
           {one && <QuickActions o={one} />}
           <StateSection objs={objs} />
-          {one && <SoundSection o={one} />}
+          {one && !CONTENT_AUDIO.includes(one.type) && <SoundSection o={one} />}
           {one && <ObjectTriggers o={one} />}
           <Actions multi={!one} />
           <FxSection objs={objs} />

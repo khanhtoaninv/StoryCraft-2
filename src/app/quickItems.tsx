@@ -27,6 +27,7 @@ import {
   cutSelection,
   deleteSelection,
   distributeSelection,
+  matchSize,
   duplicateSelection,
   editCard,
   enterObject,
@@ -61,13 +62,21 @@ import {
 } from './commands';
 import { store } from './ctx';
 import { geom } from './geom';
-import { addAudioFile, createOwnedLayer, setConfig, setFx } from './interact';
+import {
+  addAudioFile,
+  createOwnedLayer,
+  removeAudioAt,
+  setAudioFileAt,
+  setConfig,
+  setFx,
+} from './interact';
 import {
   hasFormFields,
   QuickForm,
   QuickGrade,
   QuickParts,
   QuickPresets,
+  OptionPicMenu,
   QuickQuestion,
   QuickQuizObj,
 } from './PanelCard';
@@ -156,7 +165,7 @@ export function Swatches({
           type="button"
           className="qm-sw"
           aria-label={`Màu ${name}`}
-          title={name}
+          title={`${name} · ${color.toUpperCase()}`}
           aria-pressed={value?.toUpperCase() === color.toUpperCase()}
           style={{ background: color }}
           onClick={() => {
@@ -305,6 +314,7 @@ function textItems(objs: Obj[]): QItem[] {
   return [
     {
       id: 'editText',
+      icon: 'text',
       label: 'Sửa chữ',
       title: 'Sửa chữ tại chỗ (Enter)',
       keys: 'Enter',
@@ -395,6 +405,7 @@ function textItems(objs: Obj[]): QItem[] {
     { id: 'addText', label: '+ Thêm nội dung', prio: 9, run: () => addTextContent(o.id) },
     {
       id: 'readAudio',
+      icon: 'volume',
       label: 'Tải âm đọc…',
       prio: 9,
       run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
@@ -430,6 +441,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   } else {
     list.push({
       id: 'changeImage',
+      icon: 'image',
       label: 'Đổi ảnh…',
       text: 'Đổi ảnh',
       prio: 1,
@@ -513,6 +525,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   }
   list.push({
     id: 'imageAudio',
+    icon: 'volume',
     label: 'Tải âm theo hình…',
     prio: 9,
     run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
@@ -599,6 +612,7 @@ function buttonItems(objs: Obj[]): QItem[] {
   return [
     {
       id: 'editText',
+      icon: 'text',
       label: 'Sửa chữ',
       title: 'Sửa chữ tại chỗ (Enter)',
       keys: 'Enter',
@@ -724,6 +738,7 @@ function mediaItems(objs: Obj[]): QItem[] {
     ...(video ? [] : previewItem(o, 1, src)),
     {
       id: 'mediaFile',
+      icon: 'upload',
       label: video ? 'Tải video lên…' : 'Tải âm thanh lên…',
       text: 'Tải lên',
       prio: 1,
@@ -769,31 +784,67 @@ function mediaItems(objs: Obj[]): QItem[] {
         run: () => cfg({ controls: o.config?.controls === false }),
       },
     );
-  else
-    list.push({
-      id: 'badgePos',
-      label: 'Vị trí biểu tượng',
-      text: 'Vị trí ▾',
-      prio: 3,
-      pop: pop((close) => (
-        <Choices
-          close={close}
-          list={(
-            [
-              ['tl', '↖ Trên trái'],
-              ['tr', '↗ Trên phải'],
-              ['bl', '↙ Dưới trái'],
-              ['br', '↘ Dưới phải'],
-            ] as const
-          ).map(([v, l]) => ({
-            label: l,
-            pressed: (o.config?.badgePos ?? 'tr') === v,
-            run: () => setConfig(o.id, { badgePos: v }),
-          }))}
-        />
-      )),
-    });
+  else list.push(badgePosItem(o, 3));
   return list;
+}
+
+/** Vị trí biểu tượng media ở góc đối tượng. */
+function badgePosItem(o: Obj, prio: number): QItem {
+  return {
+    id: 'badgePos',
+    label: 'Vị trí biểu tượng',
+    text: 'Vị trí ▾',
+    prio,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={(
+          [
+            ['tl', '↖ Trên trái'],
+            ['tr', '↗ Trên phải'],
+            ['bl', '↙ Dưới trái'],
+            ['br', '↘ Dưới phải'],
+          ] as const
+        ).map(([v, l]) => ({
+          label: l,
+          pressed: (o.config?.badgePos ?? 'tr') === v,
+          run: () => setConfig(o.id, { badgePos: v }),
+        }))}
+      />
+    )),
+  };
+}
+
+/** Quick menu của biểu tượng loa (âm của hình / nội dung đang hiện). */
+function badgeItems(o: Obj, at: number): QItem[] {
+  const list = o.audios ?? [];
+  // Âm đang dùng: âm riêng của hình / nội dung này, không có thì âm đầu (dùng chung).
+  const index = list[at] ? at : 0;
+  return [
+    ...previewItem(o, 1, objAudio(o, at)),
+    {
+      id: 'badgeFile',
+      icon: 'upload',
+      label: 'Đổi âm thanh…',
+      prio: 2,
+      run: () => pickFile('audio/*', (f) => setAudioFileAt(o.id, index, f)),
+    },
+    badgePosItem(o, 3),
+    {
+      id: 'badgeRemove',
+      label: 'Gỡ âm',
+      prio: 4,
+      danger: true,
+      run: () => void removeAudioAt(o.id, index),
+    },
+    {
+      id: 'badgeBack',
+      label: '← Đối tượng',
+      title: 'Về quick menu của đối tượng',
+      prio: 5,
+      run: () => store.ui({ part: null }),
+    },
+  ];
 }
 
 function iconItems(objs: Obj[]): QItem[] {
@@ -1043,6 +1094,7 @@ function arrangeItem(n: number, prio: number): QItem {
                 { label: 'Chia đều dọc', run: () => distributeSelection('v') },
               ]
             : []),
+          { label: 'Đồng cỡ (theo đối tượng chọn đầu)', run: matchSize },
         ]}
       />
     )),
@@ -1136,6 +1188,42 @@ function quizCardItems(
   shown: Record<string, number>,
 ): { kind: string; items: QItem[] } {
   const quiz = o.quiz as unknown as QuizData;
+  if (part?.startsWith('opt:')) {
+    const at = Math.min(quiz.questions.length - 1, Math.max(0, shown[o.id] ?? 0));
+    const q = quiz.questions[at];
+    const j = (q?.options ?? []).findIndex((x) => x.id === part.slice(4));
+    const op = q?.options?.[j];
+    if (op)
+      return {
+        kind: 'quiz-option',
+        items: [
+          {
+            id: 'optPic',
+            label: `Hình đáp án ${j + 1}`,
+            text: 'Hình ▾',
+            title: 'Tải ảnh, chọn icon hoặc emoji',
+            prio: 1,
+            pop: pop((close) => (
+              <OptionPicMenu
+                o={o}
+                base={`questions.${at}.options.${j}`}
+                op={op}
+                n={j + 1}
+                close={close}
+              />
+            )),
+          },
+          {
+            id: 'backQuiz',
+            label: '← Quiz',
+            title: 'Về cả quiz (Esc)',
+            keys: 'Esc',
+            prio: 2,
+            run: () => store.ui({ part: null }),
+          },
+        ],
+      };
+  }
   if (part && part !== 'opts') {
     const def = QUIZ_PARTS.find((d) => d.key === part);
     return {
@@ -1429,6 +1517,7 @@ export function quickContext(): QuickCtx | null {
         {
           id: 'unlock',
           label: 'Mở khóa',
+          icon: 'unlock',
           prio: 1,
           run: () => void setProps(ids, { locked: false }),
         },
@@ -1439,6 +1528,14 @@ export function quickContext(): QuickCtx | null {
   if (one) {
     let kind: string = one.type;
     let items: QItem[];
+    // Biểu tượng loa ở góc đối tượng có âm (bấm vào loa khi soạn).
+    if (s.part === 'badge' && objAudio(one, s.shown[one.id] ?? 0))
+      return {
+        kind: 'badge',
+        title: `Âm của ${one.name}`,
+        items: badgeItems(one, s.shown[one.id] ?? 0),
+        menu,
+      };
     if (one.type === 'contentCard') ({ kind, items } = cardItems(one, s.part));
     else if (one.type === 'quizCard') ({ kind, items } = quizCardItems(one, s.part, s.shown));
     else if (isQuizType(one.type)) ({ kind, items } = quizObjItems(one, s.part));

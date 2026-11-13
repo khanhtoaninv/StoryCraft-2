@@ -15,6 +15,9 @@
   inset: 0;
 }
 .lt-obj {
+  /* Mỗi đối tượng là một lớp xếp chồng riêng: nút / biểu tượng (z-index) của đối tượng dưới
+     không nổi lên trên đối tượng nằm trên nó. */
+  isolation: isolate;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
@@ -72,6 +75,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.lt-video {
+  position: relative;
+}
+.lt-video__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+/* Dấu phát nằm trên thumbnail. */
+.lt-video__play {
+  position: absolute;
+  pointer-events: none;
 }
 .lt-video > iframe {
   width: 100%;

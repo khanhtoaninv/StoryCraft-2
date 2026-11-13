@@ -109,6 +109,10 @@ export function themeDefaults(
     case 'line':
       return { ...base, color: 'token:color.ink' };
     case 'icon':
+      // Icon trong hình tròn: nền thẻ (sáng), icon màu chữ (đậm), tròn theo cạnh ngắn.
+      if (obj.config?.shape === 'circle')
+        return { ...base, fill: 'token:color.card', color: 'token:color.ink', radius: short / 2 };
+      return { ...base, color: 'token:color.primary' };
     case 'audio':
       return { ...base, color: 'token:color.primary' };
     case 'video':

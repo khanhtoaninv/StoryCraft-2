@@ -24,10 +24,12 @@ import { LayerView, rootObjects } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
 import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
 import type { CardData } from '../lecture/card/model';
+import type { QuizData } from '../lecture/card/quiz';
 import type { Crop } from '../lecture/card/kit';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
+import { revealSection } from '../ui/fields';
 import {
   applyGeometry,
   clickSelect,
@@ -354,7 +356,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
             type="button"
             className="ov-textbar__sw"
             aria-label={`Màu chữ ${k}`}
-            title={`Màu ${k}`}
+            title={`${k} · ${String(theme.tokens.color[k]).toUpperCase()}`}
             style={{ background: theme.tokens.color[k] }}
             {...keep}
             onClick={run({ kind: 'color', value: theme.tokens.color[k] })}
@@ -387,6 +389,7 @@ export function Stage() {
   const cropping = useEditor((s) => s.cropping);
   const shown = useEditor((s) => s.shown);
   const stateView = useEditor((s) => s.stateView);
+  const part = useEditor((s) => s.part);
   useEditor((s) => s.padLink);
   const slide = store.slide;
   const layer = store.layer;
@@ -854,14 +857,24 @@ export function Stage() {
 
   /** Chế độ chỉnh khung ảnh: kéo để dời ảnh trong khung (SPEC §8.4). */
   /** Khung cắt đang có của Hình (hình đang hiện) hoặc của phần ảnh trong Content Card. */
+  /** Quiz Card: ảnh của câu đang hiện (`index` = câu đang hiện). */
+  const quizQ = (o: Obj, index: number) => {
+    const qs = (o.quiz as unknown as QuizData).questions;
+    return Math.min(qs.length - 1, Math.max(0, index));
+  };
   const cropOf = (o: Obj, index: number): Crop =>
     (o.type === 'contentCard'
       ? ((o.card as unknown as CardData).look?.imgCrop as Crop | undefined)
-      : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
+      : o.type === 'quizCard'
+        ? ((o.quiz as unknown as QuizData).questions[quizQ(o, index)]?.media as { crop?: Crop })
+            ?.crop
+        : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
   const writeCrop = (o: Obj, crop: Crop, index: number) =>
     o.type === 'contentCard'
       ? setCardPath(o.id, 'look.imgCrop', crop, `crop:${o.id}`)
-      : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
+      : o.type === 'quizCard'
+        ? setCardPath(o.id, `questions.${quizQ(o, index)}.media.crop`, crop, `crop:${o.id}`)
+        : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
 
   const startCropDrag = (e: ReactPointerEvent, id: string) => {
     e.preventDefault();
@@ -870,8 +883,10 @@ export function Stage() {
     const c0 = cropOf(o, index);
     // Card: tính theo cỡ của phần ảnh, không phải cả card.
     const pic =
-      o.type === 'contentCard'
-        ? frameRef.current?.querySelector<HTMLElement>(`[data-oid="${id}"] .lc-media`)
+      o.type === 'contentCard' || o.type === 'quizCard'
+        ? frameRef.current?.querySelector<HTMLElement>(
+            `[data-oid="${id}"] ${o.type === 'quizCard' ? '.lq-media' : '.lc-media'}`,
+          )
         : null;
     const r = pic ? { w: pic.offsetWidth || 1, h: pic.offsetHeight || 1 } : rectOf(o);
     const p0 = toLogical(e.clientX, e.clientY);
@@ -919,6 +934,15 @@ export function Stage() {
     const target = targetFor(store.layer, id, st.scope);
     // Như Figma / Canva: lần bấm đầu chọn cả card; bấm vào bên trong card ĐANG chọn mới chọn phần.
     const wasOnly = st.sel.length === 1 && st.sel[0] === target;
+    // Bấm biểu tượng loa ở góc đối tượng có âm: chọn loa (quick menu và Panel của âm).
+    const badgeEl = el.closest<HTMLElement>('[data-badge="audio"]');
+    if (!additive && target === id && badgeEl && hit.contains(badgeEl)) {
+      if (!wasOnly) clickSelect(id, false);
+      store.ui({ part: 'badge' });
+      revealSection('Nội dung');
+      revealSection('Âm thanh');
+      return;
+    }
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
     // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
     const partEl =
@@ -929,6 +953,14 @@ export function Stage() {
       !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-opt]') : null;
     const tObj = findObj(store.layer, target);
     if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
+      part = `opt:${optEl.dataset.opt}`;
+    // Ô của mẫu "chọn hình" trong Quiz Card: quick menu chọn hình cho đáp án đó.
+    if (
+      optEl &&
+      hit.contains(optEl) &&
+      tObj?.type === 'quizCard' &&
+      optEl.closest('[data-view="image"]')
+    )
       part = `opt:${optEl.dataset.opt}`;
     if (store.getState().part !== part) store.ui({ part });
     if (!additive) startMove(e);
@@ -989,6 +1021,19 @@ export function Stage() {
     ) {
       store.select([id], { cropping: id, part: 'img' });
       return;
+    }
+    // Bấm đúp ảnh câu hỏi của Quiz Card (đã có ảnh): chỉnh khung cắt như Hình.
+    if (
+      o?.type === 'quizCard' &&
+      !o.locked &&
+      targetFor(store.layer, id, st.scope) === id &&
+      el.closest<HTMLElement>('[data-part]')?.dataset.part === 'img'
+    ) {
+      const qs = (o.quiz as unknown as QuizData).questions;
+      if (qs[quizQ(o, st.shown[id] ?? 0)]?.media?.img) {
+        store.select([id], { cropping: id, part: 'img' });
+        return;
+      }
     }
     enterObject(id);
   };
@@ -1292,6 +1337,7 @@ export function Stage() {
     shown,
     states,
     badges: mediaBadges(store.slide),
+    pickedBadge: sel.length === 1 && part === 'badge' ? sel[0] : null,
   };
 
   return (
@@ -1488,13 +1534,32 @@ export function Stage() {
                   key={`gap${i}`}
                   className={`ov-gap ov-gap--${m.axis}`}
                   data-testid="gap-guide"
+                  title={`Khoảng cách ${Math.round(m.to - m.from)}`}
                   style={
                     m.axis === 'x'
                       ? { left: m.from, width: m.to - m.from, top: m.at }
                       : { top: m.from, height: m.to - m.from, left: m.at }
                   }
-                />
+                >
+                  <span className="ov-measure" data-testid="gap-value">
+                    {Math.round(m.to - m.from)}
+                  </span>
+                </div>
               ))}
+            {drag?.kind === 'rotate' &&
+              (() => {
+                const r = geom.get(drag.id);
+                if (!r) return null;
+                return (
+                  <div
+                    className="ov-angle"
+                    data-testid="rotate-value"
+                    style={{ left: r.x + r.w / 2, top: r.y + r.h / 2 }}
+                  >
+                    {drag.rot}°
+                  </div>
+                );
+              })()}
             {drag?.kind === 'marquee' && (
               <div
                 className="ov-marquee"

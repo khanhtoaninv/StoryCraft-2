@@ -36,6 +36,8 @@ export interface ViewCtx {
   pressed?: string | null;
   /** Đối tượng có biểu tượng báo trước media (SPEC §10.2). */
   badges?: Record<string, 'audio' | 'video'>;
+  /** Khi soạn: đối tượng có biểu tượng loa đang được chọn (quick menu của âm). */
+  pickedBadge?: string | null;
   /** Khi dạy: bấm biểu tượng âm ở góc đối tượng (phát / dừng âm của hình, nội dung đang hiện). */
   onBadge?: (id: string) => void;
   /** Khi dạy: điều khiển âm đang phát (thanh thời gian, nghe lại). */
@@ -397,6 +399,9 @@ export function ObjectView({
     case 'audio':
       cls += ' lt-center';
       style.color = r.color;
+      // Icon trong hình tròn: chừa lề để hình nằm gọn trong vòng tròn.
+      if (obj.type === 'icon' && obj.config?.shape === 'circle')
+        style.padding = Math.min(obj.w, obj.h) * 0.22 * u;
       body = (
         <LectureIcon
           name={
@@ -417,10 +422,23 @@ export function ObjectView({
       const yt = youtubeId(src);
       const file = src && !yt;
       const live = ctx.play && ctx.vis !== undefined;
+      // Thumbnail: ảnh tải lên (config.poster); không có thì khung hình đầu của video
+      // (tệp: tua tới 0,1 giây; YouTube: ảnh xem trước của YouTube).
+      const poster = assetSrc(course, obj.config?.poster as string | null) || undefined;
+      const thumb = poster ?? (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : undefined);
+      const playMark = (
+        <div
+          className="lt-video__play"
+          style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}
+        >
+          <LectureIcon name="play" />
+        </div>
+      );
       body = file ? (
         live ? (
           <video
             src={src}
+            poster={poster}
             preload="metadata"
             playsInline
             controls={obj.config?.controls !== false}
@@ -428,8 +446,16 @@ export function ObjectView({
             onPlay={(e) => ctx.onMedia?.(obj.id, 'play', e.currentTarget)}
             onEnded={(e) => ctx.onMedia?.(obj.id, 'end', e.currentTarget)}
           />
+        ) : poster ? (
+          <>
+            <img className="lt-video__thumb" src={poster} alt="" draggable={false} />
+            {playMark}
+          </>
         ) : (
-          <video src={src} muted preload="metadata" />
+          <>
+            <video src={`${src}#t=0.1`} muted preload="metadata" />
+            {playMark}
+          </>
         )
       ) : yt && live ? (
         <iframe
@@ -438,10 +464,13 @@ export function ObjectView({
           allow="autoplay; fullscreen"
           allowFullScreen
         />
+      ) : thumb ? (
+        <>
+          <img className="lt-video__thumb" src={thumb} alt="" draggable={false} />
+          {playMark}
+        </>
       ) : (
-        <div style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}>
-          <LectureIcon name="play" />
-        </div>
+        playMark
       );
       break;
     }
@@ -487,6 +516,7 @@ export function ObjectView({
           <span
             className="lt-badge"
             data-badge={badge}
+            data-picked={ctx.pickedBadge === obj.id ? '1' : undefined}
             data-pos={String(obj.config?.badgePos ?? 'tr')}
             style={{
               width: 44 * u,

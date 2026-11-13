@@ -1,6 +1,6 @@
 // Panel của Content Card, Quiz Card và Quiz đối tượng (SPEC §8.5): dạng và mẫu, phần bật / tắt,
 // điều khiển riêng của dạng, kiểu ("về theme" từng ô), câu và đáp án, chấm.
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { newId } from '../core/ids';
 import type { Asset, Obj } from '../core/types';
 import {
@@ -21,6 +21,7 @@ import {
   MIN_SCALE,
   partOn,
   presetsOf,
+  resolveLook,
   themeLook,
   type CardData,
   type CardForm,
@@ -35,6 +36,7 @@ import {
   isExam,
   Q_KINDS,
   type QKind,
+  type QOption,
   type Question,
   type QuizData,
   type QuizForm,
@@ -50,6 +52,7 @@ import {
   withKind,
 } from '../lecture/card/quizModel';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
+import { assetSrc } from '../lecture/ObjectView';
 import { colorOf } from '../lecture/theme';
 import { isRich, plainText } from '../lecture/rich';
 import {
@@ -179,21 +182,44 @@ function attachToPath(
   });
 }
 
-/** Nút nhỏ tải ảnh cho một đáp án của câu "chọn hình" (ảnh thay cho emoji). */
-function OptionImage({
+/** Hình đang dùng của một đáp án "chọn hình": ảnh tải lên > icon > emoji > ô trống. */
+function OptionThumb({ op }: { op: QOption }) {
+  const url = assetSrc(store.course, op.img ?? null);
+  if (url) return <img src={url} alt="" className="pc-optpic__img" />;
+  if (op.icon) return <LectureIcon name={op.icon} />;
+  if (op.emoji) return <span className="pc-optpic__emoji">{op.emoji}</span>;
+  return <LectureIcon name="picture" />;
+}
+
+/**
+ * Bảng chọn hình cho một đáp án "chọn hình" (Panel và quick menu dùng chung): tải ảnh lên,
+ * chọn icon, gõ emoji, về ô trống (có hỏi).
+ */
+export function OptionPicMenu({
   o,
-  path,
-  value,
+  base,
+  op,
   n,
+  close,
 }: {
   o: Obj;
-  path: string;
-  value: string | null | undefined;
+  /** Đường dẫn của đáp án trong dữ liệu quiz, ví dụ `questions.0.options.1`. */
+  base: string;
+  op: QOption;
   n: number;
+  close?: () => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  const pick = (patch: Partial<QOption>, label: string) =>
+    editCard<Record<string, unknown>>(o.id, label, (d) => {
+      const target = base
+        .split('.')
+        .reduce<unknown>((c, k) => (c as Record<string, unknown>)?.[k], d) as QOption | undefined;
+      if (target) Object.assign(target, { img: null, icon: null, emoji: null }, patch);
+    });
+  const has = !!(op.img || op.icon || op.emoji);
   return (
-    <>
+    <div className="pc-optmenu" data-testid={`opt-pic-menu-${n}`}>
       <input
         ref={ref}
         type="file"
@@ -202,26 +228,92 @@ function OptionImage({
         data-testid={`opt-img-file-${n}`}
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) attachToPath(o, f, 'image', `Gắn hình đáp án ${n}`, path);
+          if (f) attachToPath(o, f, 'image', `Gắn hình đáp án ${n}`, `${base}.img`);
           e.target.value = '';
+          close?.();
         }}
       />
-      <IconButton
-        icon="upload"
-        label={value ? `Đổi hình đáp án ${n} (${assetName(value)})` : `Tải hình cho đáp án ${n}`}
-        pressed={!!value}
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pn-wide"
         onClick={() => ref.current?.click()}
+      >
+        {op.img ? `Đổi ảnh (${assetName(op.img)})…` : 'Tải ảnh lên…'}
+      </button>
+      <div className="pn-icons" role="group" aria-label="Icon" data-lecture="icons">
+        {LECTURE_ICON_NAMES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="pn-iconbtn"
+            aria-label={`Icon ${name} cho đáp án ${n}`}
+            aria-pressed={!op.img && op.icon === name}
+            onClick={() => {
+              pick({ icon: name }, `Icon cho đáp án ${n}`);
+              close?.();
+            }}
+          >
+            <LectureIcon name={name} />
+          </button>
+        ))}
+      </div>
+      <TextField
+        label={`Hình (emoji) đáp án ${n}`}
+        value={op.img || op.icon ? '' : (op.emoji ?? '')}
+        placeholder="Emoji, ví dụ 🐱"
+        onChange={(v) => pick({ emoji: v || null }, `Emoji cho đáp án ${n}`)}
       />
-      {value && (
-        <IconButton
-          icon="image"
-          label={`Gỡ hình đáp án ${n} (về emoji)`}
+      {has && (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
           onClick={() =>
-            void askRemove(`hình của đáp án ${n}`).then((ok) => ok && setCardPath(o.id, path, null))
+            void askRemove(`hình của đáp án ${n}`).then((ok) => {
+              if (!ok) return;
+              pick({}, `Gỡ hình đáp án ${n}`);
+              close?.();
+            })
           }
-        />
+        >
+          Về ô trống
+        </button>
       )}
-    </>
+    </div>
+  );
+}
+
+/** Ô hình của đáp án ở Panel: thumbnail, bấm mở bảng chọn hình. */
+function OptionPic({ o, base, op, n }: { o: Obj; base: string; op: QOption; n: number }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: PointerEvent) =>
+      !box.current?.contains(e.target as Node) &&
+      !(e.target as Element).closest?.('.ui-overlay, [role="alertdialog"]') &&
+      setOpen(false);
+    window.addEventListener('pointerdown', off);
+    return () => window.removeEventListener('pointerdown', off);
+  }, [open]);
+  return (
+    <div className="pc-optpic" ref={box}>
+      <button
+        type="button"
+        className="pc-optpic__btn"
+        data-lecture="icons"
+        aria-label={`Hình đáp án ${n}`}
+        aria-expanded={open}
+        title="Tải ảnh, chọn icon hoặc emoji"
+        onClick={() => setOpen(!open)}
+      >
+        <OptionThumb op={op} />
+      </button>
+      {open && (
+        <div className="ui-pop pc-optpic__pop">
+          <OptionPicMenu o={o} base={base} op={op} n={n} close={() => setOpen(false)} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -369,18 +461,22 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
       {ctl}
     </Row>
   );
-  const color = (k: string, label: string) =>
-    row(
+  /** Màu chữ / màu nhấn: chưa chỉnh riêng = Auto (tự đổi cho dễ đọc trên nền, xem `resolveLook`). */
+  const autoColor = (k: 'ink' | 'accent', label: string) => {
+    const shown = resolveLook(theme, look, group, 1)[k];
+    return row(
       k,
       label,
       <ColorField
         label={label}
         value={String(val(k))}
-        shown={colorOf(theme, String(val(k)))}
+        shown={shown}
         swatches={swatches}
+        auto={{ on: look[k] === undefined, onPick: () => set(k, undefined) }}
         onChange={(ref) => set(k, ref)}
       />,
     );
+  };
   const num = (k: string, label: string, max: number) =>
     row(
       k,
@@ -416,22 +512,6 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
   const card = group === 'card' ? (o.card as unknown as CardData) : null;
   return (
     <Section title="Kiểu">
-      <Row label="Không nền">
-        <Switch
-          label="Không nền (card trong suốt, bỏ viền và bóng)"
-          checked={!!look.noFill}
-          onChange={(v) => set('noFill', v || undefined)}
-        />
-      </Row>
-      {card && !look.noFill && (
-        <AssetRow
-          o={o}
-          label="Ảnh nền"
-          type="image"
-          path="look.bgImg"
-          value={look.bgImg as string | undefined}
-        />
-      )}
       {opt('lineH', 'Giãn dòng', 1.35, 1, 2.4, 0.05)}
       {card?.form === 'media' &&
         (card.layout ?? 'column') !== 'cover' &&
@@ -440,9 +520,45 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
       {card?.form === 'diagram' &&
         card.diagram?.kind === 'flow' &&
         opt('stageScale', 'Cỡ số bước', 1, 0.5, 2.5, 0.1)}
-      {color('fill', 'Nền')}
-      {color('ink', 'Màu chữ')}
-      {color('accent', 'Màu nhấn')}
+      {row(
+        'fill',
+        'Nền',
+        <ColorField
+          label="Nền"
+          value={String(val('fill'))}
+          shown={colorOf(theme, String(val('fill')))}
+          swatches={swatches}
+          allowNone
+          noneLabel="Không nền"
+          noneOn={!!look.noFill}
+          onNone={() => set('noFill', true)}
+          onChange={(ref) =>
+            editCard<{ look?: Record<string, unknown> }>(
+              o.id,
+              'Sửa kiểu card',
+              (c) => {
+                const next: Record<string, unknown> = { ...(c.look ?? {}), fill: ref };
+                delete next.noFill;
+                c.look = next;
+              },
+              `look:${o.id}:fill`,
+            )
+          }
+          extra={
+            card && (
+              <AssetRow
+                o={o}
+                label="Ảnh nền"
+                type="image"
+                path="look.bgImg"
+                value={look.bgImg as string | undefined}
+              />
+            )
+          }
+        />,
+      )}
+      {autoColor('ink', 'Màu chữ')}
+      {autoColor('accent', 'Màu nhấn')}
       {num('radius', 'Bo góc', 200)}
       {num('border', 'Viền', 40)}
       {num('pad', 'Đệm', 200)}
@@ -1068,15 +1184,7 @@ function QuestionFields({ o, quiz, q, qi }: { o: Obj; quiz: QuizData; q: Questio
                 onChange={(v) => setCardPath(o.id, `${base}.options.${j}.text`, v)}
               />
               {choice && variant.opts === 'image' && (
-                <TextField
-                  label={`Hình (emoji) đáp án ${j + 1}`}
-                  value={op.emoji ?? ''}
-                  placeholder="🙂"
-                  onChange={(v) => setCardPath(o.id, `${base}.options.${j}.emoji`, v || null)}
-                />
-              )}
-              {choice && variant.opts === 'image' && (
-                <OptionImage o={o} path={`${base}.options.${j}.img`} value={op.img} n={j + 1} />
+                <OptionPic o={o} base={`${base}.options.${j}`} op={op} n={j + 1} />
               )}
               <IconButton
                 icon="close"
@@ -1271,7 +1379,31 @@ function QuestionFields({ o, quiz, q, qi }: { o: Obj; quiz: QuizData; q: Questio
         path={`${base}.media.img`}
         value={q.media?.img}
         partOn="img"
+        testId="quiz-img-file"
       />
+      {!!q.media?.img && (
+        <Row label="Khung ảnh">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            title="Kéo để dời ảnh, cuộn chuột để phóng, Esc để xong (hoặc bấm đúp ảnh trên card)"
+            onClick={() => {
+              showItem(o.id, qi);
+              store.select([o.id], { cropping: o.id, part: 'img' });
+            }}
+          >
+            Chỉnh khung
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={!(q.media as { crop?: unknown }).crop}
+            onClick={() => setCardPath(o.id, `${base}.media.crop`, null)}
+          >
+            Đặt lại
+          </button>
+        </Row>
+      )}
       <AssetRow
         o={o}
         label="Âm thanh câu hỏi"
@@ -1480,9 +1612,18 @@ function GradeFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
       </Row>
       <p className="empty">
         {isExam(quiz)
-          ? 'Bài kiểm tra: mỗi câu một lượt, Submit xong hiện đúng / sai rồi bấm Tiếp; cuối bài có bảng điểm, Xem lại và Làm lại.'
+          ? 'Bài kiểm tra: mỗi câu một lượt, Submit xong chỉ báo đúng / sai (chưa hiện đáp án) rồi bấm Tiếp; cuối bài có bảng điểm, bấm Xem lại mới hiện đáp án đúng.'
           : 'Luyện tập: sai thì được thử lại theo số lượt bên dưới.'}
       </p>
+      {isExam(quiz) && (
+        <Row label="Bóng đèn">
+          <Switch
+            label="Nút bóng đèn: cho xem đáp án câu vừa làm"
+            checked={!!quiz.peek}
+            onChange={(v) => set('peek', v)}
+          />
+        </Row>
+      )}
       {!isExam(quiz) && (
         <Row label="Lượt thử">
           <NumberField

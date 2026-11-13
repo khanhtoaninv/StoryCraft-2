@@ -9,6 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { Icon } from '../ui/Icon';
 import { useEditor } from './ctx';
 import type { Rect } from './geom';
 import { canvasMenu, previewSound, quickContext } from './quickItems';
@@ -319,9 +320,9 @@ export function QuickMenu({
             <button
               key={it.id}
               type="button"
-              className={`qm-btn${it.danger ? ' qm-btn--danger' : ''}`}
+              className={`qm-btn${it.danger ? ' qm-btn--danger' : ''}${it.icon ? ' qm-btn--icon' : ''}`}
               data-qid={it.id}
-              aria-label={it.text && it.text !== it.label ? it.label : undefined}
+              aria-label={it.icon || (it.text && it.text !== it.label) ? it.label : undefined}
               aria-pressed={it.pressed}
               aria-haspopup={it.pop ? 'dialog' : undefined}
               aria-expanded={it.pop ? popup?.id === it.id : undefined}
@@ -333,7 +334,7 @@ export function QuickMenu({
                 if (e.detail > 0 && !it.pop) e.currentTarget.blur();
               }}
             >
-              {it.text ?? it.label}
+              {it.icon ? <Icon name={it.icon} /> : (it.text ?? it.label)}
             </button>
           ))}
           <button
