@@ -8,12 +8,13 @@
 - **`SPEC.md`:** đã có quick menu (§8.4.1, người dùng cho phép 13/11/2026). **Chưa sửa** cho các đổi hành vi của 0.6.9 (C1–C7, ngưỡng cảnh báo chữ nhỏ của card): xem "Đề nghị sửa đặc tả".
 - **Mốc:** 0–6 (đã chạy test xanh ở 0.6.8 và 0.6.9). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
-  1. Lệnh "chạy test" cho 0.6.10. Dự đoán chỗ dễ đỏ: kiểm cũ bấm vào điểm ngay trên đối tượng đang chọn (nay quick menu nổi ở đó và chặn bấm); kiểm cũ bấm vào card rồi Esc (Esc nay thoát phần trước khi bỏ chọn); kiểm mới `e2e/quick-menu.spec.ts` chưa chạy lần nào.
+  0. **Đã chốt "Tự quyết (0.6.10)"** (người dùng giao tự quyết theo các app lớn, 13/11/2026): 7 điểm **[đổi]** (1, 2, 4, 5, 6, 7, 9) chờ lệnh "code" (bản 0.6.11); `SPEC.md` chờ người dùng cho phép áp (xem "Đề nghị sửa đặc tả").
+  1. Lệnh "chạy test" cho 0.6.10 (có thể chạy trước hoặc sau đợt 0.6.11). Dự đoán chỗ dễ đỏ: kiểm cũ bấm vào điểm ngay trên đối tượng đang chọn (nay quick menu nổi ở đó và chặn bấm); kiểm cũ bấm vào card rồi Esc (Esc nay thoát phần trước khi bỏ chọn); kiểm mới `e2e/quick-menu.spec.ts` chưa chạy lần nào.
   2. Người dùng kiểm tay quick menu và bản 0.6.9.
   3. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột.
-- **Thảo luận chưa chốt:** (a) Claude Doc "Kiểm thử tay · mốc 0–6" (bản riêng của người dùng) chưa thêm mục kiểm lại bản 0.6.6; chờ người dùng xác nhận. (b) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) Các điểm tự quyết của đợt quick menu (mục "Tự quyết (0.6.10)") chờ người dùng duyệt.
-- **Chờ người dùng duyệt:** mốc 0–6 sau khi chạy test và kiểm tay; "Tự quyết (0.6.10)"; các mục "Tự quyết (đợt cải thiện)" và "(0.6.9)".
+- **Thảo luận chưa chốt:** (a) Claude Doc "Kiểm thử tay · mốc 0–6" (bản riêng của người dùng) chưa thêm mục kiểm lại bản 0.6.6; chờ người dùng xác nhận. (b) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể.
+- **Chờ người dùng duyệt:** mốc 0–6 sau khi chạy test và kiểm tay; cho phép áp các điểm đã chốt của quick menu vào `SPEC.md`; các mục "Tự quyết (đợt cải thiện)" và "(0.6.9)".
 
 ## Đợt quick menu 0.6.10: đã code, chưa chạy test
 Theo `SPEC.md` §8.4.1 và `docs/QUICK-MENU.md` (mục 3–5, 11). Không đổi dữ liệu course (`formatVersion` vẫn 3).
@@ -260,19 +261,20 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - **Hình tròn:** bấm "Tròn" đặt lại cỡ thành hình vuông cạnh ngắn, giữ tâm; Hình đang lấp đầy trong Block thì không ép cỡ; tỉ lệ đang khóa khác 1:1 thì chuyển "Tự do".
 - **Cảnh báo chữ nhỏ của card** chuyển từ "dưới 24 px" sang "hệ số co dưới 1,0" theo yêu cầu người dùng; cảnh báo chữ nhỏ của Text thường vẫn 24 px.
 
-### Tự quyết (0.6.10, quick menu) · chờ duyệt
-- **Chữ của card / quiz là chữ thường** (đáp án so khớp nguyên văn): thanh định dạng chữ vẫn hiện khi sửa tại chỗ để thống nhất, nhưng các nút định dạng tắt, có chú thích "định dạng ở Panel › Kiểu". Muốn định dạng trong dòng cho chữ card thì phải đổi dữ liệu (để sau nếu cần).
-- **"Chữ trên hình"** chưa sửa tại chỗ được (chỉ có ô ở Panel) nên chưa có thanh định dạng.
-- **Đáp án của Quiz đối tượng** không phải đối tượng riêng mà là một phần bên trong: bấm một đáp án của Chọn một / Chọn nhiều thì chọn phần `opt:<số>` (trạng thái giao diện, không lưu); Hotspot là vùng của Quiz vùng bấm thì có nút "Đặt là vùng đúng" và "→ Quiz".
-- **Bấm vào card thường trúng một phần** (tiêu đề, ảnh…), nên ngữ cảnh "phần của card" vẫn giữ nút của cả card nhưng ưu tiên thấp (vào `⋯`). Esc thoát phần trước, Esc lần nữa mới bỏ chọn (kể cả phần "Đáp án" của Quiz Card).
-- **"Ra khỏi Block"** đưa đối tượng lên layer (cấp ngoài cùng) đúng chỗ đang hiển thị, không lên Block ông.
-- **"+ Trigger khi bấm"** mở popover chọn "Hiện layer …" hoặc "Trigger trống"; chỉnh chi tiết ở Panel › Trigger (có thông báo).
-- **Nền khối** của Text / Block bật = màu `paper` của theme (token, đổi theo theme); tắt = về theme.
-- **Content Card:** điều khiển riêng của dạng (bố cục, cột, mặt thẻ, sơ đồ…) gom vào một nút "Dạng ▾" (popover) thay cho nhiều nút riêng ở bảng mục 5 của `QUICK-MENU.md`, để giữ ≤ 6 nút. Đổi ảnh của Card ảnh, Cắt phần ảnh, âm của phần nút nghe vẫn ở Panel.
-- **Audio:** chưa có "Nghe thử" trên quick menu (cần trình phát riêng); có Tải lên, Link, Vị trí biểu tượng. Text: "Tải âm đọc…" (giọng máy vẫn ở Panel, mốc 8).
-- **Vị trí:** đối tượng có tay nắm xoay thì thanh đặt cao thêm 24 px để không che tay nắm; đối tượng rộng dưới 120 px màn hình tối đa 4 nút; thanh rộng hơn chỗ có thì bớt dần nút ưu tiên thấp.
-- **Popover dùng lại ô của Panel** (đổi mẫu, phần, dạng, chấm, câu hỏi, Quiz đối tượng): khi popover mở, cùng một ô có ở cả Panel và popover.
-- **Phím:** khi tiêu điểm ở trong quick menu / popover / menu dọc thì phím tắt của trình soạn không chạy (Enter bấm nút, Delete không xóa đối tượng).
+### Tự quyết (0.6.10, quick menu) · ĐÃ CHỐT (13/11/2026, người dùng giao tôi tự quyết theo cách của các app lớn)
+Đối chiếu: Canva, Figma, PowerPoint / Google Slides, Articulate Storyline (theo hiểu biết sẵn có, chưa tra web lần này). Ký hiệu: **[giữ]** = như bản 0.6.10; **[đổi]** = sửa ở lần "code" kế tiếp (0.6.11).
+1. **Chữ của card / quiz [đổi]:** PowerPoint, Google Slides, Canva cho định dạng trong dòng ở mọi ô chữ (kể cả bảng, SmartArt); Storyline cho định dạng chữ đáp án. → Bật đủ thanh định dạng (B / I / U, cỡ, màu) cho chữ hiển thị của card và quiz (tiêu đề, nội dung, câu hỏi, chữ đáp án), lưu bằng cùng các thẻ của Text (`rich.ts`, chuỗi nên không đổi schema). Chấm điểm bỏ thẻ trước khi so (`plainText`). Riêng ô "đáp án chấp nhận" (gõ chữ, điền chỗ trống) vẫn là chữ thường.
+2. **Chữ trên Hình [đổi]:** Canva: nháy đúp ảnh = cắt ảnh; chữ trên ảnh sửa tại chỗ. → Giữ nháy đúp Hình = chỉnh khung ảnh; thêm nút "Sửa chữ" trên quick menu của Hình (khi hình có chữ) để sửa tại chỗ với thanh định dạng chữ.
+3. **Đáp án của Quiz đối tượng [giữ]:** Storyline chọn từng đáp án rồi đánh dấu đúng. → Giữ cách bấm một đáp án để có "Đặt là đáp án đúng", "+ Thêm đáp án", "Xóa đáp án", "← Quiz"; Hotspot vùng của Quiz vùng bấm có "Đặt là vùng đúng".
+4. **Bấm vào card [đổi]:** Figma, Canva, Google Slides: lần bấm đầu chọn cả khối (nhóm / frame), bấm tiếp vào bên trong khối đang chọn (hoặc nháy đúp) mới chọn phần con; Esc chọn lại cấp cha. → Lần bấm đầu chọn **cả card** (quick menu của card); bấm vào một phần khi card đã chọn thì chọn phần đó; nháy đúp vào chữ vẫn sửa tại chỗ ngay. Esc: phần → card → bỏ chọn. Ngữ cảnh "phần" vẫn giữ nút của cả card ở `⋯`.
+5. **Ra khỏi Block [đổi]:** Figma, Framer: đưa ra khỏi khung lên **khung cha** (lùi một cấp), nhất quán với Esc lùi một cấp. → "Ra khỏi Block" đưa đối tượng lên Block cha của Block đang chứa (nếu có), không có thì lên layer; lên Block cha thì vào dòng dàn trang ngay sau Block cũ (như kéo thả vào Block); lên layer thì giữ đúng chỗ đang hiển thị.
+6. **+ Trigger khi bấm [giữ + đổi nhỏ]:** Canva mở popover gắn link; Storyline mở hộp chi tiết trigger. → Giữ popover chọn nhanh "Hiện layer …" / "Trigger trống"; thêm: chọn xong thì Panel mở mục Trigger và cuộn tới trigger vừa thêm (thay cho thông báo).
+7. **Nền khối [đổi]:** PowerPoint "Shape Fill", Canva "Màu nền": một nút mở bảng màu theme + "Không màu". → Thay công tắc "Nền khối" (Text) và "Nền" (Block) bằng nút "Nền ▾" mở bảng màu theme, có "Không nền" và "Theo theme".
+8. **Content Card "Dạng ▾" [giữ]:** Canva chỉ hiện vài nút chính, phần còn lại sau "…" hoặc trong bảng bên. → Giữ một nút "Dạng ▾" gom điều khiển riêng của dạng.
+9. **Audio "Nghe thử" [đổi]:** Canva, Storyline có nút phát thử trên thanh của âm thanh. → Thêm "▶ Nghe thử / ■ Dừng" cho Audio (và Text, Hình khi có âm), phát tệp hoặc link, chỉ khi soạn.
+10. **Vị trí, số nút [giữ]:** Canva đặt thanh trên đối tượng, tránh tay nắm xoay; Figma, Canva thu bớt nút vào "…" khi hẹp. → Giữ (cao thêm 24 px khi có tay nắm xoay; đối tượng dưới 120 px tối đa 4 nút; tự bớt khi hẹp).
+11. **Popover dùng lại ô của Panel [giữ]:** Canva, Figma cùng một điều khiển có ở thanh nổi và bảng bên. → Giữ.
+12. **Phím khi tiêu điểm trong menu [giữ]:** chuẩn menu của Windows / macOS và WAI-ARIA: phím thuộc về menu. → Giữ.
 
 ## Đề nghị sửa đặc tả
 - **Đã áp dụng vào `SPEC.md` (12/11/2026, theo ủy quyền):** tất cả các mục dưới đây trừ những mục ghi "chờ" (không còn mục nào chờ). Các mục giữ lại để tra cứu nguồn gốc.
@@ -301,7 +303,7 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - (0.6.9, **đã code theo lệnh người dùng, chưa sửa tài liệu đặc tả**) §2.3: `hideOthers` mặc định tắt; thêm "Khi mở lại" của layer phụ. §2.4: giao diện mặc định của Click / Selected. §2.6: tên hành động "Đảo hiện / ẩn layer". §2.9 / §8.5: lưới tự khớp số ô, "+ Thêm hàng / cột". §3: Hình chỉ còn Màu đặc / Ảnh; nút loa Stop + Tạm dừng; đổi hình dừng âm. §8.3 / §8.5: tỉ lệ khung ở Panel Slide. §10: tùy chọn giảm chuyển động của app. §11.1: Thùng rác của course 30 ngày. `CARD-QUIZ-CHI-TIET.md` §1: cảnh báo chữ nhỏ khi hệ số co < 1,0; các ô `look` mới; §2.4: loại thẻ Flashcard; §3.2: hình của đáp án.
 - (Kiểm tay lần 2, **đã code ở 0.6.9, chưa sửa tài liệu**) `CARD-QUIZ-CHI-TIET.md` §3.4: thêm "Chế độ bài kiểm tra" ở Panel Chấm: lượt thử 1, Submit xong hiện phản hồi rồi nút Tiếp, cuối có bảng điểm với Làm lại / Xem lại; mặc định bật cho Quiz Card nhiều câu.
 
-- (Quick menu 0.6.10, chờ duyệt) `SPEC.md` §8.4.1 mục 3: ghi rõ chữ của card / quiz là chữ thường nên thanh định dạng chữ hiện nhưng nút định dạng tắt; "chữ trên Hình" chưa sửa tại chỗ. Mục 6: đáp án của Quiz đối tượng là một phần bên trong (`opt:<số>`), Hotspot vùng của Quiz vùng bấm có nút đặt vùng đúng. Thêm: phần của card giữ nút của cả card ở `⋯`; Esc thoát phần trước khi bỏ chọn (§8.6 đã ghi). Xem "Tự quyết (0.6.10)".
+- (Quick menu, đã chốt 13/11/2026 theo "Tự quyết (0.6.10)", chờ cho phép áp vào `SPEC.md`) §8.4.1 mục 3: chữ hiển thị của card / quiz có định dạng trong dòng như Text (ô đáp án chấp nhận vẫn chữ thường); Hình có nút "Sửa chữ" cho chữ trên hình. Mục 6: đáp án của Quiz đối tượng chọn bằng cách bấm đáp án; Hotspot vùng của Quiz vùng bấm có nút đặt vùng đúng. Mục 8: "Ra khỏi Block" lùi một cấp (lên Block cha, không có thì lên layer). Thêm nút "Nền ▾" (bảng màu) thay công tắc nền; Audio có "Nghe thử". §8.4 "Vào trong": bấm lần đầu chọn cả card, bấm tiếp vào phần (hoặc nháy đúp chữ) mới chọn phần; Esc phần → card → bỏ chọn. Ghi thêm vào §5 / `CARD-QUIZ-CHI-TIET.md`: chấm điểm bỏ định dạng trước khi so.
 
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
@@ -345,3 +347,4 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - 13/11/2026: người dùng duyệt hướng quick menu (G1–G13, chuột phải cùng menu `⋯`, giữ Dán kiểu); chưa sửa `SPEC.md`, chưa code.
 - 13/11/2026: người dùng cho phép sửa đặc tả; áp quick menu vào `SPEC.md` (§8.4 bỏ thanh thao tác nhanh, thêm §8.4.1, §8.5 breadcrumb cấp phần, §8.6 phím, §9.2 quy tắc 12), `WIREFRAME.md`, `KIEM-THU-TAY.md` (mục "Kiểm quick menu"). Chưa code, số phiên bản giữ 0.6.9.
 - 13/11/2026: code đợt quick menu (G1–G13, `SPEC.md` §8.4.1): `QuickMenu.tsx`, `quickItems.tsx`, `quickMenu.ts`, lệnh `pasteStyle` và các lệnh phụ; bỏ `QuickBar.tsx`; viết `e2e/quick-menu.spec.ts`, `quickMenu.test.ts`, sửa 3 tệp kiểm cũ. Build, lint qua; **chưa chạy test**. Bản 0.6.10.
+- 13/11/2026: người dùng giao tự quyết các điểm còn chờ của quick menu theo cách của các app lớn; đã chốt 12 điểm ở "Tự quyết (0.6.10)" (5 giữ, 7 đổi ở lần code sau). Chưa code, bản giữ 0.6.10.
