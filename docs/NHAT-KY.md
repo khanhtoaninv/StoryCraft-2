@@ -63,6 +63,43 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy
   4. **Đợt 4:** D3 Alt + kéo nhân đôi; D4 audio hình / text (nâng `formatVersion` lên 3 kèm hàm chuyển).
 - Mỗi đợt: một lệnh "code", tăng `0.6.n`, viết kiểm, rồi người dùng ra lệnh "chạy test" (hồi quy 0–6). Các mục D1–D11 cần sửa `SPEC.md` / `WIREFRAME.md`: chờ người dùng duyệt trước khi sửa.
 
+## Kết quả kiểm tay lần 2 · mốc 0–6 (người dùng ghi 13/11/2026, bản 0.6.8)
+Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6" (https://claude.ai/artifact/VkjrRKqKqGPYH4VYuQ2LcW). Tôi đã đối chiếu mã và tái hiện một số mục trên trình duyệt thật (không phải chạy bộ kiểm). Chưa sửa mã, chưa sửa `SPEC.md`. Bảng "Lỗi tìm thấy" trong doc để trống; mọi ghi chú nằm trong từng dòng.
+
+### Lỗi (đã xác minh trong mã)
+- **K1 Âm bấm chung ("pop") không phát** khi Nút không có trigger bấm: `Player.tsx` chỉ gọi `pressSound` khi tìm được đối tượng có trigger `click`.
+- **K2 Lưới:** đổi số cột / hàng ở Panel không tạo ô mới, ô trống không có viền; "+ Thêm ô" chỉ nhân ô cuối. Vì vậy dựng "3 hàng" rất khó (người dùng phải sao chép từng Block con).
+- **K3 Quiz "Chọn hình đúng":** đáp án chỉ nhận emoji, không tải được ảnh riêng cho từng đáp án (`PanelCard.tsx`, ô "Hình (emoji)"). Người dùng báo "đơ" khi tải hình; tôi chưa tái hiện được (tải ảnh câu hỏi 4 MB vẫn chạy), cần bước cụ thể.
+- **K4 Thanh thời gian nút loa bị cắt** khi Hình nằm trong Block hẹp (người dùng báo; nguyên nhân khả năng là khung cha cắt phần tràn, chưa xác minh).
+- **K5 Layer Audio / Video / Ảnh mở ra vẫn thấy nút loa / video của Hình ở Base layer** (người dùng báo, chưa xác minh).
+
+### Có nhưng khó tìm (không phải lỗi mã, là lỗi dễ thấy)
+- Đổi tỉ lệ khung: Menu course (⋯ góc phải thanh trên).
+- Lưu Block vào Mẫu của tôi: Panel Block, cuối mục "Con (n)".
+- Mục "Kiểu" của card: có, gập sẵn ở cuối Panel.
+- Tải ảnh / video / ảnh đại diện của Content Card: chỉ hiện khi bấm đúng phần đó trên card (Panel "Phần: …"). Tải ảnh card 4 MB chạy được trên trình duyệt thật.
+
+### Theme (cần quyết định đặc tả)
+- Người dùng đổi theme thấy mọi thứ đổi theo, kể cả màu đã chọn. Lý do: chọn màu từ bảng màu theme thì lưu thành token (theo theme), đúng tự quyết mốc 4, nhưng ngược với kỳ vọng "đã chọn là chỉnh riêng". Người dùng đề nghị liệt kê rõ cái gì theo theme (font, bo góc, màu / viền / bóng của nút, nền…) và cái gì không.
+
+### Đề xuất mới (chờ duyệt, ngoài đặc tả hiện hành)
+- Hình: âm nằm cùng mục Nội dung với ảnh (tải ảnh và âm cùng chỗ); hình chưa có âm dùng âm hình 0; khi phát nút loa thành Stop, thêm Pause cạnh nút nghe lại; bấm sang hình kế thì dừng âm cũ.
+- Hình: bấm "tròn" khi đang chữ nhật thì thành tròn đường kính = cạnh ngắn; bỏ "Ảnh mẫu" (chỉ còn Màu đặc / Ảnh, chưa có ảnh thì dùng ảnh mẫu).
+- Panel Text (căn ngang / dọc, khung, bóng, bóng chữ) và Panel Block (căn chính / phụ): dùng icon thay chữ.
+- Đối tượng mới "Icon ghi nhớ" (info / note) đặt trên ảnh, bấm mở cửa sổ có chữ, ảnh, video, âm.
+- Layer phụ: thêm "Khi quay lại: Đặt lại / Giữ nguyên"; mở layer 2 từ layer 1 mặc định không tắt layer 1 (người dùng chọn). Layer Audio / Video / Ảnh / Link: cần tính năng riêng đủ lý do tồn tại (người dùng nhờ đề xuất).
+- Trạng thái Click / Selected gần như không khác Thường: cần giao diện mặc định khác biệt.
+- Course xóa vào Trash, 30 ngày mới xóa hẳn.
+- Content Card: ô mẫu trong thư viện đều nhau; đổi / bỏ nền card; chỉnh cỡ phần tử trong sơ đồ (số, cỡ chữ); tăng tùy biến (ảnh, video, ảnh người, giãn dòng); co giãn riêng khung ảnh / khung chữ; cảnh báo chữ nhỏ ở hệ số dưới 1,0 thay vì 1,5; Flashcard có loại thẻ (Chữ – Hình, Chữ – Hình – Video, âm), không chỉ kiểu lật.
+- Quiz: âm đúng / sai lấy ngẫu nhiên từ thư viện âm (sau này chỉnh ở cài đặt); nút tải âm đặt cạnh câu; dạng mới (mỗi câu một hình / video; Video Quiz dừng ở mốc thời gian để hỏi; tham khảo nền tảng khác); "câu hỏi độc lập" (một thanh True / False hoặc MCQ để ghép thành bài); chế độ Quiz: Submit một lần → phản hồi → nút Tiếp → bảng điểm cuối, giáo viên làm lại hoặc xem lại.
+
+### Câu hỏi của người dùng (đã giải thích trong phiên, chưa ghi vào tài liệu người dùng)
+Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "giảm chuyển động của hệ điều hành"; sự kiện slide / đối tượng tách đúng thiết kế (§2.6); "Bật / tắt layer" là hành động đảo, cạnh "Hiện layer" và "Ẩn layer".
+
+### Chưa rõ
+- 7 mục Quiz Card để trống (Try again / hết lượt, điểm và Panel Chấm, gợi ý / giải thích, nhiều câu, ↺, xáo, bàn phím) và mục "Mở `course-mau.json` ở Xem trước": chưa kiểm hay không đạt.
+- Dòng "Chuẩn bị" vẫn ghi bản 0.6.2 (đã hỏi trong doc, chưa trả lời).
+
 ## Tự quyết (kèm lý do)
 - **Mã ở gốc repo** (`src/`, `package.json`), tên mã tiếng Anh, chú thích và chữ giao diện tiếng Việt. Đã được người dùng đồng ý.
 - **Vite + React 19 + TS strict; Vitest; Playwright.** Phổ biến, ít cấu hình. Chưa thêm thư viện trạng thái; quyết ở mốc 1 theo nhu cầu.
@@ -213,3 +250,4 @@ Nguồn: Claude Doc "Kiểm thử tay · mốc 0–6". Bảng "Lỗi tìm thấy
 - 12/11/2026: đóng phiên: commit, đẩy nhánh phiên, gộp `main` (bản 0.6.8, mọi kiểm xanh: đơn vị 201/201, trình duyệt 217/217).
 - 13/11/2026: thảo luận quick menu (chưa code, số phiên bản giữ 0.6.8): người dùng định nghĩa lại quick menu là menu nổi theo ngữ cảnh; rà soát đối tượng và nhóm, lập `docs/QUICK-MENU.md` (11 ngữ cảnh, ảnh minh họa tạm), đối chiếu Figma / Canva / Elementor; người dùng chốt hiện khi chọn, bỏ thanh cố định, bỏ nút Nhân đôi / Khóa / Xóa khỏi menu nổi. Còn chờ: chuột phải (và "Dán kiểu"), danh sách nút từng loại. Commit cục bộ `85fcaaf`, `a2a595c`, `5a1b21e`, `229aec2`, chưa đẩy.
 - 13/11/2026: đóng phiên: commit, đẩy nhánh phiên, gộp `main` (chỉ tài liệu: nhật ký, `docs/QUICK-MENU.md`; bản vẫn 0.6.8, chưa chạy test vì không đổi mã).
+- 13/11/2026: chuyển `KIEM-THU-TAY.md` thành Claude Doc để người dùng ghi; người dùng kiểm tay lần 2 (bản 0.6.8); tôi phân loại kết quả (5 lỗi, 4 mục khó tìm, 1 vấn đề theme, các đề xuất) vào "Kết quả kiểm tay lần 2". Đã tái hiện tải ảnh card / quiz trên trình duyệt thật (chạy được). Chưa sửa mã.
