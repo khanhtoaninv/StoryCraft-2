@@ -121,3 +121,29 @@ Lỗ hổng cần xử lý trước khi code:
 - **G10 (nhỏ):** khung nhỏ (1280 × 720, đối tượng bé): quy tắc khi thanh rộng hơn đối tượng (đã có "lật" nhưng chưa có "thu bớt nút vào `⋯`").
 
 Điểm 7: lên khoảng 9 nếu xử lý G1–G9 trước khi code. Không có thứ nào ở đây buộc đổi dữ liệu; đều là nút và quy tắc hiển thị.
+
+## 11. Vấn đề và giải pháp để nâng điểm quick menu (13/11/2026, sau khi kiểm với mã)
+Đối chiếu mã đã sửa hai ghi chú ở mục 3–5: "← Card" chưa có nút (đổi thành ＋); "Co khít chữ" chưa phải nút (hiện là chọn ở Panel hoặc nháy đúp lề). Phần còn lại của dấu ✓ có thật; lệnh tương ứng đã nằm ở `commands.ts`.
+
+| # | Vấn đề | Giải pháp |
+|---|---|---|
+| G1 | Thiếu việc hay dùng: Ẩn lúc bắt đầu, Hiệu ứng vào, Căn giữa trong khung | Thêm vào `⋯` nhóm "Thêm": công tắc `hidden` (`setProps`), popover chọn `fx.enter`, hai nút căn giữa ngang / dọc theo khung slide (`applyGeometry`) |
+| G2 | Thanh định dạng chữ chỉ có cho Text | Tách `text-bar` thành thành phần dùng chung, hiện khi `editing` ở bất kỳ chữ nào (Nút, chữ trên Hình, phần chữ card, đáp án Quiz); ghi một dòng vào đặc tả |
+| G3 | Menu Hình không theo loại của hình đang hiện | Bộ dựng menu đọc `img.items[i].kind`: Ảnh → Đổi ảnh, Chỉnh khung ảnh; Màu đặc → Màu; Ảnh mẫu → Đổi ảnh / Màu |
+| G4 | Vượt giới hạn 6–7 nút (Text 6 + nhóm con trong Block 3; Quiz chung 6 + dạng 2) | Mỗi nút có độ ưu tiên; menu hiện tối đa 6 nút, phần dư tự vào `⋯`. Nhóm "Trong Block" gom thành 1 nút popover (Lấp đầy ngang / dọc, Tự do, Vị trí, Ra khỏi Block). Quiz: 1 nút "Chấm" popover (lượt thử, Submit, xáo, điểm đạt) |
+| G5 | Chọn nhiều đối tượng cùng loại chỉ có nút dàn trang | Mỗi nút đăng ký cờ `multi`. Cùng loại: giao các nút `multi` của loại đó + nút chung. Khác loại: chỉ nút chung (căn, chia đều, nhóm, gói, về theme) |
+| G6 | Quiz nhiều câu chưa có ngữ cảnh "câu đang chọn" | Thêm ngữ cảnh theo câu đang hiện (đã có chỉ số `showItem`): Kiểu câu (popover), nút thêm đáp án / cặp / nhóm theo kiểu, đặt đáp án đúng, + Câu, Xóa câu (hỏi xác nhận) |
+| G7 | Quiz đối tượng: chưa có ngữ cảnh cho từng đáp án | Ngữ cảnh "đáp án của quiz" (đối tượng có quiz cha): Đặt đúng / sai, + Thêm đáp án; chọn quiz cha vẫn có menu riêng |
+| G8 | Nút cần chọn giá trị (màu, tỉ lệ, đổi ảnh, + Trigger) mâu thuẫn "không menu lồng" | Quy tắc: nút mở **một popover** dưới nút, chỉ một popover một lúc, Esc đóng popover trước rồi mới tới menu; dùng lại ô màu / Segmented của `ui/fields` |
+| G9 | Chưa có đường bàn phím | Shift F10 hoặc phím Menu: mở menu dọc của đối tượng chọn; F6: tiêu điểm vào thanh nổi; mũi tên trái / phải đi giữa các nút (roving tabindex); Enter bấm; Esc trả tiêu điểm về màn thao tác |
+| G10 | Khung nhỏ hoặc đối tượng bé, thanh rộng hơn đối tượng | Gộp vào G4: đo bề rộng chỗ có, nút ưu tiên thấp tự vào `⋯`; vẫn lật lên / xuống như đã định |
+| G11 | `Esc` ở cấp phần của card bỏ chọn cả card; breadcrumb không có cấp phần | Sửa `escapeLevel()`: có `part` thì chỉ đặt `part = null`; thêm cấp phần vào `Crumbs`; nút "← Card" gọi cùng việc đó |
+| G12 | "Co khít chữ" chưa phải nút | Nút gọi `fitTextBox` với cỡ đo từ DOM (`geom`), như nháy đúp lề |
+| G13 | "Dán kiểu" (đã chốt giữ) chưa có lệnh | Lệnh mới `pasteStyle`: lấy đối tượng đầu của bộ nhớ sao chép, áp `style`, `states`, `fx` lên đối tượng đang chọn; không đụng nội dung, vị trí, kích thước, trigger, âm; qua `edit()`, một bước hoàn tác; phím gợi ý Ctrl Alt V |
+| G14 | Chưa duyệt chuột phải (mục 9) | Cần người dùng duyệt "chuột phải = cùng menu với `⋯`, giữ chọn đối tượng; chỗ trống có menu riêng" |
+
+**Cách dựng để các giải pháp khớp nhau:** một `QuickMenu` đăng ký theo loại (id nút, nhãn, độ ưu tiên, cờ `multi`, hàm áp dụng, hàm hiện / ẩn), thay `QuickBar.tsx`; menu dọc của chuột phải và `⋯` dùng chung danh sách đăng ký đó. Task, Task Quiz, ghi chú (mốc 7) chỉ cần đăng ký thêm.
+
+**Kiểm tự động bắt buộc:** mỗi ngữ cảnh có kiểm "hiện đúng nút, nút làm đúng việc, không che tay nắm, lật khi sát mép, ẩn khi kéo"; thêm kiểm cho G4 (tràn vào `⋯`), G5, G8, G9, G11, G13.
+
+**Điểm dự kiến:** bao phủ 7 → khoảng 9,5 khi xong G1–G13; còn thiếu ở phần chưa có người dùng dùng thử thật và mục G14 chờ duyệt, nên tôi không cam kết 10.
