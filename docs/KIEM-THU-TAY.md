@@ -1,18 +1,34 @@
-# Kế hoạch tự kiểm thử bằng tay · bản 0.6.11
+# Kế hoạch tự kiểm thử bằng tay · bản 0.6.12
 
 Dành cho người duyệt. Mỗi dòng là một việc làm và kết quả mong đợi; đánh dấu `[x]` khi đạt, ghi lỗi vào bảng "Lỗi tìm thấy" ở cuối.
-Bộ kiểm tự động (đơn vị 220/220, trình duyệt 256/256 ở bản 0.6.11) không thay thế phần này: nó không "nhìn" được cảm giác kéo thả, độ đẹp, độ rõ chữ, độ thuận tay.
+Bộ kiểm tự động (0.6.11: đơn vị 220/220, trình duyệt 256/256; 0.6.12 chỉ chạy phần liên quan: đơn vị 13/13, quick menu 25/25) không thay thế phần này: nó không "nhìn" được cảm giác kéo thả, độ đẹp, độ rõ chữ, độ thuận tay.
 
 **Đã bỏ so với bản kế hoạch cũ:** toàn bộ các mục kiểm mốc 0–6 và mục "sau 4 đợt cải thiện (0.6.6)", vì lần kiểm tay thứ hai (bản 0.6.8, 13/11/2026) đã chạy qua và chỉ báo các lỗi đã được sửa ở 0.6.9 (xem nhật ký). Nếu lần đó bạn chưa thử mục nào, nói tôi để thêm lại.
-**Thứ tự nên làm:** A (sửa lỗi 0.6.9, bạn chưa thấy) → B (quick menu, mới) → C (hồi quy ngắn những chỗ quick menu động tới).
+**Thứ tự nên làm:** 0.6.12 (Windows) → A (sửa lỗi 0.6.9, bạn chưa thấy) → B (quick menu, mới) → C (hồi quy ngắn những chỗ quick menu động tới).
 
 ## 0. Chuẩn bị
+- **Windows (PowerShell):** lấy bản mới nhất rồi chạy.
+  ```powershell
+  git fetch origin
+  git checkout claude/jolly-volta-q5dzga
+  git pull
+  npm ci
+  npm run dev
+  ```
 - Chạy app: `npm ci` (lần đầu) rồi `npm run dev`, mở địa chỉ in ra (thường `http://localhost:5173`). Dùng Chrome hoặc Edge bản mới.
 - Số bản hiện ở thanh trên (chữ nhỏ cạnh trạng thái lưu), đối chiếu với `version` trong `package.json` (hai số phải giống nhau).
 - Nên mở thêm một cửa sổ ẩn danh để thử "máy sạch" (chưa có dữ liệu).
 - Kích thước màn hình thử: 1280 × 720 và 1920 × 1080.
 - Tệp mẫu: `docs/vi-du/course-mau.json`. Ảnh thử: một vài ảnh PNG/JPG bất kỳ; một tệp mp3 và một tệp mp4 ngắn.
 - Mẹo: mở DevTools (F12) tab Console; **mọi dòng đỏ trong lúc thao tác là lỗi cần ghi lại**.
+
+## 0.6.12. App chạy được trên Windows
+Bản 0.6.12 sửa lỗi `focusQuickBar` do `QuickMenu.tsx` và `quickMenu.ts` trùng tên không phân biệt hoa thường (đã đổi `quickMenu.ts` thành `quickLogic.ts`).
+- [ ] `npm run dev` trên Windows: trang mở được, không báo lỗi `focusQuickBar`.
+- [ ] Thanh trên hiện đúng số bản **0.6.12**.
+- [ ] Chọn một đối tượng, nhấn **F6**: tiêu điểm vào quick menu; **Esc** trả về màn thao tác.
+- [ ] Thư mục `src\app` chỉ có `QuickMenu.tsx`, `quickItems.tsx`, `quickLogic.ts`, `quickLogic.test.ts` (không còn `quickMenu.ts`).
+- [ ] Console (F12) không có dòng đỏ khi mở course thử nghiệm.
 
 ## A. Các lỗi và thay đổi của bản 0.6.9 (chưa kiểm tay)
 Các mục dưới là thay đổi theo ghi chú kiểm tay lần 2 của bạn. Dùng course mới hoặc `docs/vi-du/course-thu-nghiem.json`.
