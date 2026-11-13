@@ -81,6 +81,7 @@ Trạng thái: **chưa chốt, chưa vào `SPEC.md`, chưa code.** Tài liệu n
 1. **Đã chốt (người dùng đồng ý):** đối tượng khác Text hiện quick menu ngay khi chọn; Text giữ nháy đúp để sửa chữ (thanh nổi hiện lúc đó).
 2. **Đã chốt (người dùng đồng ý):** bỏ hẳn thanh thao tác nhanh cố định (`QuickBar.tsx`).
 3. **Chuột phải: đang đề xuất, chờ duyệt.** Người dùng yêu cầu tự đối chiếu cách làm của các app; kết quả ở mục 9.
+3b. **Đã chốt (13/11/2026):** giữ "Dán kiểu" trong menu chuột phải / `⋯`.
 4. **Chưa chốt:** người dùng chưa quyết mức nút và danh sách; đã gửi ảnh minh họa 11 ngữ cảnh (ảnh tạm, không đưa vào repo). Lưu ý khi xem ảnh: bản đầu có thêm 3 nút Nhân đôi, Khóa, Xóa; người dùng đã yêu cầu bỏ 3 nút này khỏi menu (đưa vào `⋯` và chuột phải), còn lại 4–6 nút riêng + `⋯`. Ảnh đã vẽ lại theo đó.
 
 ## 9. Đối chiếu cách làm của các app khác (tìm trên web 13/11/2026)
@@ -95,4 +96,28 @@ Chưa tra được tài liệu về Claude Design / Claude Code; phần Figma ch
 - **Quick menu (thanh nổi):** chỉ nút hay dùng của loại đang chọn, như các bảng ở mục 3–5.
 - **Chuột phải và nút `⋯` mở cùng một menu dọc đầy đủ**: Sao chép · Cắt · Dán · Dán kiểu · Nhân đôi · Đưa lên / xuống · Nhóm / Bỏ nhóm · Gói vào Block / Bỏ Block · Tạo layer · Thêm trigger · Lưu vào "Mẫu của tôi" · Về theme · Đổi tên · Khóa · Xóa, kèm phím tắt bên phải. Một danh sách, một chỗ bảo trì, không lệch nhau.
 - Chuột phải vào đối tượng thì **chọn đối tượng đó** (không bỏ chọn), vào chỗ trống thì hiện menu của chỗ trống (mục 7).
-- "Dán kiểu" là tính năng mới (chưa có trong đặc tả); nếu không muốn thì bỏ khỏi danh sách.
+- "Dán kiểu" là tính năng mới (chưa có trong đặc tả). **Người dùng chọn GIỮ (13/11/2026).** Hành vi: sao chép đối tượng A, chọn B, "Dán kiểu" thì B nhận phần chỉnh riêng về giao diện của A (màu, viền, bóng, bo, cỡ chữ…), giữ nguyên nội dung, vị trí, kích thước, trigger. Cần ghi vào "Đề nghị sửa đặc tả".
+
+## 10. Rà soát độ bao phủ các ngữ cảnh (13/11/2026, tôi tự chấm: 7 / 10)
+Cách làm: đối chiếu mục 1–5 với `SPEC.md` mục 2.4, 2.9, 3, 4, 5 (đối tượng, thuộc tính chung, hành vi). Chưa đối chiếu với mã để xác nhận các nút đánh dấu ✓ thật sự có sẵn.
+
+| Nhóm | Điểm | Nhận xét |
+|---|---|---|
+| 10 ngữ cảnh đối tượng nền tảng (mục 3) | 7,5 | Mỗi loại có nút đúng việc chính. Thiếu việc dùng chung (G1, G2) và Hình chưa tính loại "Màu đặc" (G3). |
+| Block, con của Block, nhóm, nhiều đối tượng (mục 4) | 7 | Đủ việc dàn trang. Quá số nút khi cộng nhóm con (G4); chọn nhiều đối tượng cùng loại chưa có nút chung (G5). |
+| Card và Quiz (mục 5) | 6 | Phần riêng từng dạng có, nhưng quá số nút (G4), thiếu ngữ cảnh "câu đang chọn" của Quiz nhiều câu (G6) và con của Quiz đối tượng (G7). |
+| Quy tắc chung (mục 1) | 6 | Thiếu quy tắc popover (G8), bàn phím (G9), nhiều ngữ cảnh chồng nhau (G4). |
+
+Lỗ hổng cần xử lý trước khi code:
+- **G1 Việc dùng chung nhiều nhưng không có nút:** "Ẩn lúc bắt đầu" (`hidden`, rất hay dùng khi gắn trigger hiện / ẩn), "Hiệu ứng vào" (`fx.enter`), "Căn giữa trong khung" cho một đối tượng. Đề xuất đưa vào `⋯`.
+- **G2 Text-bar chỉ nêu cho Text:** mọi chữ sửa tại chỗ (Nút, chữ trên Hình, phần chữ của card, đáp án Quiz) cần cùng thanh B / I / U, cỡ, màu. Cần ghi một dòng "text-bar dùng chung cho mọi chữ đang sửa".
+- **G3 Hình có hai loại:** "Đổi ảnh" vô nghĩa khi loại là Màu đặc. Menu Hình phải đổi theo loại của hình đang hiện: Ảnh (Đổi ảnh, Chỉnh khung ảnh) hoặc Màu đặc (Màu).
+- **G4 Vượt giới hạn 6–7 nút:** Text chỉ chọn (6) + nhóm "con trong Block" (3) = 9; Quiz Card chung (6) + theo dạng (1–2) = 8. Đề xuất: nhóm "Trong Block" gom thành **một** nút mở popover; Quiz Card chuyển "lượt thử / Submit / xáo" vào một nút "Chấm" mở popover.
+- **G5 Chọn nhiều đối tượng cùng loại** (ví dụ 3 Text): chỉ có nút dàn trang. Cần hiện thêm nút chung của loại đó (màu chữ, cỡ). Chọn lẫn nhiều loại: chỉ hiện nút chung (§1.1 mục 5).
+- **G6 Quiz Card nhiều câu:** chưa có ngữ cảnh "câu đang chọn" (đổi kiểu câu, thêm / bớt đáp án, đặt đáp án đúng cho câu đó). Hiện "+ Thêm đáp án" không rõ áp cho câu nào.
+- **G7 Quiz đối tượng:** mỗi đáp án là đối tượng riêng (hộp đáp án, Hotspot, vật kéo, ô đích) nhưng chỉ có một dòng cho cả quiz. Cần ngữ cảnh "đáp án của quiz": đặt đúng / sai, + Thêm đáp án.
+- **G8 Nút cần chọn giá trị** (màu, tỉ lệ, đổi ảnh, + Trigger khi bấm) phải mở popover; mục 1 ghi "một cấp, không menu lồng". Cần phát biểu: nút được mở một popover chọn giá trị, chỉ một popover mở một lúc, Esc đóng.
+- **G9 Bàn phím:** chưa nói cách vào quick menu bằng phím (đề xuất Shift F10 hoặc phím Menu mở menu dọc; F6 chuyển tiêu điểm tới thanh nổi).
+- **G10 (nhỏ):** khung nhỏ (1280 × 720, đối tượng bé): quy tắc khi thanh rộng hơn đối tượng (đã có "lật" nhưng chưa có "thu bớt nút vào `⋯`").
+
+Điểm 7: lên khoảng 9 nếu xử lý G1–G9 trước khi code. Không có thứ nào ở đây buộc đổi dữ liệu; đều là nút và quy tắc hiển thị.
