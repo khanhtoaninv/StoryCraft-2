@@ -36,9 +36,10 @@ function onKey(e: KeyboardEvent) {
       (e.target as HTMLElement).blur();
     return;
   }
-  // Tiêu điểm đang ở quick menu / popover / menu dọc: phím thuộc về các nút đó (Enter bấm nút, mũi tên đi).
-  if ((e.target as HTMLElement | null)?.closest?.('.qm-bar, .qm-menu, .qm-pop')) return;
   const mod = e.ctrlKey || e.metaKey;
+  // Tiêu điểm đang ở quick menu / popover / menu dọc: phím đơn thuộc về các nút đó (Enter bấm nút, mũi tên
+  // đi, Delete không xóa đối tượng); tổ hợp có Ctrl (Ctrl Z, Ctrl C…) vẫn chạy.
+  if (!mod && (e.target as HTMLElement | null)?.closest?.('.qm-bar, .qm-menu, .qm-pop')) return;
   const key = e.key.toLowerCase();
   const done = () => e.preventDefault();
 

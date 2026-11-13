@@ -357,18 +357,22 @@ export function ObjectView({
           ) : null}
           {(item.text || editing) && (
             <span
-              key={`${editing ? 'e' : 'v'}:${index}:${item.text ?? ''}`}
               className="lt-img__text"
               data-img-text
-              data-text-of={editing ? obj.id : undefined}
-              data-edit={editing ? 'img.text' : undefined}
-              contentEditable={editing || undefined}
-              suppressContentEditableWarning
-              onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
               style={textCss({ ...r, align: 'center', valign: 'middle' })}
             >
-              {/* Chữ trên hình có định dạng trong dòng như Text; sửa tại chỗ từ quick menu "Sửa chữ". */}
-              <RichText content={item.text ?? ''} theme={theme} />
+              {/* Chữ trên hình có định dạng trong dòng như Text; sửa tại chỗ từ quick menu "Sửa chữ".
+                  Vùng sửa là phần tử con không có kiểu riêng để màu / cỡ của hình không lẫn vào dữ liệu. */}
+              <span
+                key={`${editing ? 'e' : 'v'}:${index}:${item.text ?? ''}`}
+                data-text-of={editing ? obj.id : undefined}
+                data-edit={editing ? 'img.text' : undefined}
+                contentEditable={editing || undefined}
+                suppressContentEditableWarning
+                onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
+              >
+                <RichText content={item.text ?? ''} theme={theme} />
+              </span>
             </span>
           )}
         </span>

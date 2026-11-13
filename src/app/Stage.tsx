@@ -1514,7 +1514,7 @@ export function Stage() {
         anchor={quickAnchor}
         scale={scale}
         hidden={!!drag || !!editing}
-        aboveGap={single && !single.locked && !locked && isFree(single) ? 24 : 6}
+        aboveGap={(single && !single.locked && !locked && isFree(single)) || multiBox ? 24 : 6}
         frameEl={() => frameRef.current}
         wrapEl={() => wrapRef.current}
       />

@@ -327,7 +327,11 @@ export function QuickMenu({
               aria-expanded={it.pop ? popup?.id === it.id : undefined}
               title={it.title ?? it.label}
               disabled={it.off}
-              onClick={(e) => runItem(it, e.currentTarget)}
+              onClick={(e) => {
+                runItem(it, e.currentTarget);
+                // Bấm bằng chuột: không giữ tiêu điểm ở nút (Esc kế tiếp lùi cấp ở màn thao tác).
+                if (e.detail > 0 && !it.pop) e.currentTarget.blur();
+              }}
             >
               {it.text ?? it.label}
             </button>

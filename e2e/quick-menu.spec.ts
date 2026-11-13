@@ -105,12 +105,12 @@ test('vị trí: nằm trên đối tượng, không che tay nắm; sát mép tr
   expect(bar.y + bar.height).toBeLessThanOrEqual(rot.y + 1);
   await expect(qm(page)).toHaveAttribute('data-side', 'top');
 
+  // Sát mép trên khung: còn chỗ ở vùng đệm phía trên khung thì vẫn nằm trên; luôn nằm trong vùng soạn.
   await selectInTree(page, 'Đỉnh');
-  const top = await toScreen(page, 0, 200);
-  await expect(qm(page)).not.toHaveAttribute('data-side', 'top');
+  const wrap = (await page.locator('.stage-wrap').boundingBox())!;
   const bar2 = (await qm(page).boundingBox())!;
-  if ((await qm(page).getAttribute('data-side')) === 'bottom')
-    expect(bar2.y).toBeGreaterThanOrEqual(top.y);
+  expect(bar2.y).toBeGreaterThanOrEqual(wrap.y);
+  expect(bar2.y + bar2.height).toBeLessThanOrEqual(wrap.y + wrap.height);
 
   // Kéo: thanh ẩn; thả: hiện lại.
   const r = await rectOf(page, 'Giữa');
@@ -269,8 +269,10 @@ test('nút thừa vào ⋯; ⋯ và chuột phải mở cùng một menu, chuộ
     .click();
   const frame = await page.evaluate(() => (window as any).__sc.store.getState().course.frame);
   expect((await objByName(page, 'H')).x).toBe((frame.w - 300) / 2);
-  // Xóa từ menu vẫn qua quy tắc xóa (hoàn tác được).
-  await page.mouse.click(ph.x + 1, ph.y + 1, { button: 'right' });
+  // H đã dời (căn giữa): chuột phải vào chỗ mới. Xóa từ menu vẫn qua quy tắc xóa (hoàn tác được).
+  const moved = await rectOf(page, 'H');
+  const pm = await toScreen(page, moved.x + moved.w / 2, moved.y + moved.h / 2);
+  await page.mouse.click(pm.x, pm.y, { button: 'right' });
   await list(page).getByRole('menuitem', { name: /^Xóa/ }).click();
   const dlg = page.getByRole('alertdialog');
   if (await dlg.count()) await dlg.getByRole('button', { name: /Xóa/ }).first().click();

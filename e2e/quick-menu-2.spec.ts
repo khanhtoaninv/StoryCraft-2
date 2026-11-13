@@ -53,15 +53,16 @@ test('1. chữ của card có định dạng trong dòng: thanh chữ đủ nút
   await card(page).locator('.lc-title').dblclick();
   const bar = page.getByTestId('text-bar');
   await expect(bar).toBeVisible();
-  await expect(bar.getByRole('button', { name: 'Đậm' })).toBeEnabled();
+  await expect(bar.getByRole('button', { name: 'Nghiêng' })).toBeEnabled();
   await page.keyboard.press('Control+a');
-  await bar.getByRole('button', { name: 'Đậm' }).click();
+  // (Tiêu đề card vốn đã đậm theo kiểu: dùng chữ nghiêng để thấy định dạng được lưu.)
+  await bar.getByRole('button', { name: 'Nghiêng' }).click();
   await clickEmpty(page);
-  expect((await cardOf(page)).card.text.title).toBe('<b>Tiêu đề</b>');
-  await expect(card(page).locator('.lc-title b')).toHaveText('Tiêu đề');
+  expect((await cardOf(page)).card.text.title).toBe('<i>Tiêu đề</i>');
+  await expect(card(page).locator('.lc-title i')).toHaveText('Tiêu đề');
   // Ô ở Panel hiện chữ thường (không lộ thẻ).
   await selectInTree(page, (await cardOf(page)).name);
-  await expect(page.getByTestId('panel').locator('input[value*="<b>"]')).toHaveCount(0);
+  await expect(page.getByTestId('panel').locator('input[value*="<i>"]')).toHaveCount(0);
 });
 
 test('2. Hình: "+ Thêm chữ" / "Sửa chữ" sửa chữ trên hình tại chỗ; nháy đúp vẫn là cắt ảnh', async ({
