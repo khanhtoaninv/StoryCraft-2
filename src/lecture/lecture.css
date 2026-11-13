@@ -15,6 +15,9 @@
   inset: 0;
 }
 .lt-obj {
+  /* Mỗi đối tượng là một lớp xếp chồng riêng: nút / biểu tượng (z-index) của đối tượng dưới
+     không nổi lên trên đối tượng nằm trên nó. */
+  isolation: isolate;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;

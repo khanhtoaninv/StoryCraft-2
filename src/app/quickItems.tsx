@@ -27,6 +27,7 @@ import {
   cutSelection,
   deleteSelection,
   distributeSelection,
+  matchSize,
   duplicateSelection,
   editCard,
   enterObject,
@@ -305,6 +306,7 @@ function textItems(objs: Obj[]): QItem[] {
   return [
     {
       id: 'editText',
+      icon: 'text',
       label: 'Sửa chữ',
       title: 'Sửa chữ tại chỗ (Enter)',
       keys: 'Enter',
@@ -395,6 +397,7 @@ function textItems(objs: Obj[]): QItem[] {
     { id: 'addText', label: '+ Thêm nội dung', prio: 9, run: () => addTextContent(o.id) },
     {
       id: 'readAudio',
+      icon: 'volume',
       label: 'Tải âm đọc…',
       prio: 9,
       run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
@@ -430,6 +433,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   } else {
     list.push({
       id: 'changeImage',
+      icon: 'image',
       label: 'Đổi ảnh…',
       text: 'Đổi ảnh',
       prio: 1,
@@ -513,6 +517,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   }
   list.push({
     id: 'imageAudio',
+    icon: 'volume',
     label: 'Tải âm theo hình…',
     prio: 9,
     run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
@@ -599,6 +604,7 @@ function buttonItems(objs: Obj[]): QItem[] {
   return [
     {
       id: 'editText',
+      icon: 'text',
       label: 'Sửa chữ',
       title: 'Sửa chữ tại chỗ (Enter)',
       keys: 'Enter',
@@ -724,6 +730,7 @@ function mediaItems(objs: Obj[]): QItem[] {
     ...(video ? [] : previewItem(o, 1, src)),
     {
       id: 'mediaFile',
+      icon: 'upload',
       label: video ? 'Tải video lên…' : 'Tải âm thanh lên…',
       text: 'Tải lên',
       prio: 1,
@@ -1043,6 +1050,7 @@ function arrangeItem(n: number, prio: number): QItem {
                 { label: 'Chia đều dọc', run: () => distributeSelection('v') },
               ]
             : []),
+          { label: 'Đồng cỡ (theo đối tượng chọn đầu)', run: matchSize },
         ]}
       />
     )),
@@ -1429,6 +1437,7 @@ export function quickContext(): QuickCtx | null {
         {
           id: 'unlock',
           label: 'Mở khóa',
+          icon: 'unlock',
           prio: 1,
           run: () => void setProps(ids, { locked: false }),
         },

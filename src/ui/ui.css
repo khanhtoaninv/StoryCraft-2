@@ -310,6 +310,21 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.ui-menu__group {
+  margin-top: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-2) 2px;
+  border-top: 1px solid var(--ui-border);
+  font-size: var(--ui-size-xs);
+  font-weight: 600;
+  color: var(--ui-textMuted);
+}
+.ui-menu__sep {
+  margin: var(--ui-space-1) 0;
+  border-top: 1px solid var(--ui-border);
+}
+.ui-menu__item--in {
+  padding-left: var(--ui-space-4);
+}
 .ui-menu__item--danger {
   color: var(--ui-danger);
 }

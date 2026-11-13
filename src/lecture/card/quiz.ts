@@ -77,6 +77,8 @@ export interface QuizData {
    * bảng điểm. Chưa đặt thì Quiz Card nhiều câu bật sẵn (xem `isExam`).
    */
   exam?: boolean;
+  /** Bài kiểm tra: có nút bóng đèn để xem đáp án câu vừa làm (mặc định tắt). */
+  peek?: boolean;
   passPct?: number;
   shuffle?: boolean;
   feedback?: { mode?: 'bar' | 'text'; sound?: boolean; confetti?: boolean };

@@ -277,6 +277,13 @@
   font-size: var(--ui-size-xs);
   line-height: 1.4;
 }
+/* Tiêu đề nhỏ của phần con trong một mục (ví dụ Âm thanh trong mục Nội dung). */
+.pn-subhead {
+  margin: var(--ui-space-2) 0 var(--ui-space-1);
+  font-size: var(--ui-size-xs);
+  font-weight: 600;
+  color: var(--ui-textMuted);
+}
 .pn-static[data-current] {
   font-weight: 600;
 }

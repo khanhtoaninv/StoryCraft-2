@@ -63,7 +63,21 @@ interface BodyProps {
   variant: QuizVariant;
   set: (resp: string[]) => void;
   submit: () => void;
+  /**
+   * Được hiện đáp án đúng chưa. Bài kiểm tra: chỉ khi đã xong cả bài (Xem lại) hoặc bấm bóng đèn;
+   * trước đó chỉ đánh dấu câu trả lời của học sinh (không lộ đáp án đúng). Mặc định: có.
+   */
+  reveal?: boolean;
 }
+
+/** Dấu đúng / sai của một lựa chọn sau khi chấm. Chưa được hiện đáp án: chỉ đánh dấu cái đã chọn. */
+function doneMark(s: QState, reveal: boolean, right: boolean, sel: boolean) {
+  if (reveal) return right ? 'ok' : sel ? 'no' : undefined;
+  return sel ? (s.ok ? 'ok' : 'no') : undefined;
+}
+/** Dấu của thẻ đã đặt (kéo thả): chưa được hiện đáp án thì chỉ đánh dấu khi đúng cả câu. */
+const placedMark = (s: QState, reveal: boolean, placed: boolean) =>
+  s.done && placed && (reveal || s.ok) ? 'ok' : undefined;
 
 /** Nút khi dạy, khối thường khi soạn (để bấm chọn và sửa chữ tại chỗ không bị nút nuốt). */
 function Btn({
@@ -147,7 +161,7 @@ const keepKeys = (e: KeyboardEvent) => {
 
 // ---------- Chọn đáp án ----------
 
-function Choice({ env, q, qi, s, live, card, variant, set }: BodyProps) {
+function Choice({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyProps) {
   const multi = q.kind === 'many';
   const all = q.options ?? [];
   const ids = s.order.length === all.length ? s.order : all.map((o) => o.id);
@@ -168,11 +182,7 @@ function Choice({ env, q, qi, s, live, card, variant, set }: BodyProps) {
         const sel = s.resp.includes(id);
         const right = (q.answer ?? []).includes(id);
         const mark = s.done
-          ? right
-            ? 'ok'
-            : sel
-              ? 'no'
-              : undefined
+          ? doneMark(s, reveal, right, sel)
           : s.last === 'no' && sel
             ? 'no'
             : undefined;
@@ -220,7 +230,7 @@ function Choice({ env, q, qi, s, live, card, variant, set }: BodyProps) {
 
 // ---------- Đúng / Sai ----------
 
-function TrueFalse({ env, quiz, q, qi, s, live, card, variant, set }: BodyProps) {
+function TrueFalse({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }: BodyProps) {
   const rows = tfList(q) ? q.options! : [null];
   const right = correctResp(q);
   const labels: [string, string][] = [
@@ -252,11 +262,7 @@ function TrueFalse({ env, quiz, q, qi, s, live, card, variant, set }: BodyProps)
             {labels.map(([v, label]) => {
               const sel = s.resp[i] === v;
               const mark = s.done
-                ? right[i] === v
-                  ? 'ok'
-                  : sel
-                    ? 'no'
-                    : undefined
+                ? doneMark(s, reveal, right[i] === v, sel)
                 : s.last === 'no' && sel
                   ? 'no'
                   : undefined;
@@ -291,7 +297,7 @@ function TrueFalse({ env, quiz, q, qi, s, live, card, variant, set }: BodyProps)
 
 // ---------- Gạch chân ----------
 
-function Underline({ env, q, s, live, set }: BodyProps) {
+function Underline({ env, q, s, live, set, reveal = true }: BodyProps) {
   const tokens = tokensOf(q);
   return (
     <div
@@ -304,7 +310,7 @@ function Underline({ env, q, s, live, set }: BodyProps) {
       {tokens.map((t, i) => {
         const id = String(i);
         const sel = s.resp.includes(id);
-        const mark = s.done ? (t.key ? 'ok' : sel ? 'no' : undefined) : undefined;
+        const mark = s.done ? doneMark(s, reveal, !!t.key, sel) : undefined;
         return (
           <Btn
             key={i}
@@ -334,6 +340,7 @@ function Field({
   value,
   answer,
   s,
+  reveal,
   view,
   label,
   onChange,
@@ -343,14 +350,15 @@ function Field({
   value: string;
   answer: string;
   s: QState;
+  reveal: boolean;
   view: string;
   label: string;
   onChange: (v: string) => void;
   onEnter: () => void;
 }) {
-  const shown = s.done && !s.ok ? answer : value;
+  const shown = s.done && !s.ok && reveal ? answer : value;
   const width = `${Math.max(4, Math.max(answer.length, shown.length) + 2)}ch`;
-  const mark = s.done ? 'ok' : s.last === 'no' ? 'no' : undefined;
+  const mark = s.done ? (reveal || s.ok ? 'ok' : 'no') : s.last === 'no' ? 'no' : undefined;
   if (!live)
     return (
       <span className="lq-input" data-view={view} style={{ width }}>
@@ -379,7 +387,7 @@ function Field({
   );
 }
 
-function Write({ q, s, live, variant, set, submit }: BodyProps) {
+function Write({ q, s, live, variant, set, submit, reveal = true }: BodyProps) {
   return (
     <div className="lq-write" data-view={variant.input ?? 'box'} data-part="opts">
       <Field
@@ -387,6 +395,7 @@ function Write({ q, s, live, variant, set, submit }: BodyProps) {
         value={s.resp[0] ?? ''}
         answer={(q.accept ?? [])[0] ?? ''}
         s={s}
+        reveal={reveal}
         view={variant.input ?? 'box'}
         label="Câu trả lời"
         onChange={(v) => set([v])}
@@ -396,7 +405,7 @@ function Write({ q, s, live, variant, set, submit }: BodyProps) {
   );
 }
 
-function Cloze({ q, s, live, variant, set, submit }: BodyProps) {
+function Cloze({ q, s, live, variant, set, submit, reveal = true }: BodyProps) {
   const segs = parseTemplate(q.template);
   const bank = wordBank(q);
   let b = -1;
@@ -412,6 +421,7 @@ function Cloze({ q, s, live, variant, set, submit }: BodyProps) {
             value={s.resp[at] ?? ''}
             answer={bank[at] ?? ''}
             s={s}
+            reveal={reveal}
             view={variant.input === 'line' ? 'line' : 'box'}
             label={`Chỗ trống ${at + 1}`}
             onChange={(v) => {
@@ -506,12 +516,13 @@ function usePlace(live: boolean, onPlace: (src: string, dst: string) => void) {
 }
 
 /** Câu trả lời đang hiện: hết lượt mà sai thì hiện đáp án đúng. */
-const shownResp = (q: Question, s: QState) => (s.done && !s.ok ? correctResp(q) : s.resp);
+const shownResp = (q: Question, s: QState, reveal = true) =>
+  s.done && !s.ok && reveal ? correctResp(q) : s.resp;
 const fill = (resp: string[], n: number) => Array.from({ length: n }, (_, k) => resp[k] ?? '');
 
-function Pairs({ env, q, qi, s, live, card, variant, set }: BodyProps) {
+function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyProps) {
   const pairs = q.pairs ?? [];
-  const resp = fill(shownResp(q, s), pairs.length);
+  const resp = fill(shownResp(q, s, reveal), pairs.length);
   const order = s.order.length === pairs.length ? s.order : pairs.map((_, i) => String(i));
   const put = (item: string, target: string) => {
     const next = fill(s.resp, pairs.length).map((t) => (t === target ? '' : t));
@@ -526,7 +537,7 @@ function Pairs({ env, q, qi, s, live, card, variant, set }: BodyProps) {
       live={live}
       className="lq-chip"
       disabled={s.done}
-      data-mark={s.done && placed ? 'ok' : undefined}
+      data-mark={placedMark(s, reveal, placed)}
       {...src(
         String(i),
         pairs[i].item,
@@ -594,10 +605,10 @@ function Pairs({ env, q, qi, s, live, card, variant, set }: BodyProps) {
   );
 }
 
-function Sort({ q, s, live, set }: BodyProps) {
+function Sort({ q, s, live, set, reveal = true }: BodyProps) {
   const items = sortItems(q);
   const groups = q.groups ?? [];
-  const resp = fill(shownResp(q, s), items.length);
+  const resp = fill(shownResp(q, s, reveal), items.length);
   const order = s.order.length === items.length ? s.order.map(Number) : items.map((_, i) => i);
   const put = (item: string, group: string) => {
     const next = fill(s.resp, items.length);
@@ -611,7 +622,7 @@ function Sort({ q, s, live, set }: BodyProps) {
       live={live}
       className="lq-chip"
       disabled={s.done}
-      data-mark={s.done && placed ? 'ok' : undefined}
+      data-mark={placedMark(s, reveal, placed)}
       {...src(
         String(i),
         items[i].text,
@@ -654,11 +665,11 @@ function Sort({ q, s, live, set }: BodyProps) {
   );
 }
 
-function Words({ q, s, live, set }: BodyProps) {
+function Words({ q, s, live, set, reveal = true }: BodyProps) {
   const segs = parseTemplate(q.template);
   const bank = wordBank(q);
   const n = blanksOf(q).length;
-  const resp = fill(shownResp(q, s), n);
+  const resp = fill(shownResp(q, s, reveal), n);
   const order = s.order.length === n ? s.order.map(Number) : bank.map((_, i) => i);
   // Thẻ trong kho đã dùng: mỗi lần một từ nằm trong câu thì một thẻ cùng chữ rời kho.
   const used = new Set<number>();
@@ -715,7 +726,7 @@ function Words({ q, s, live, set }: BodyProps) {
                   live={live}
                   className="lq-chip"
                   disabled={s.done}
-                  data-mark={s.done ? 'ok' : undefined}
+                  data-mark={placedMark(s, reveal, true)}
                   {...src(`s${at}`, w, () => {
                     const next = fill(s.resp, n);
                     next[at] = '';
@@ -736,9 +747,9 @@ function Words({ q, s, live, set }: BodyProps) {
 
 // ---------- Nối dây ----------
 
-function Link({ env, q, qi, s, live, card, set }: BodyProps) {
+function Link({ env, q, qi, s, live, card, set, reveal = true }: BodyProps) {
   const pairs = q.pairs ?? [];
-  const resp = fill(shownResp(q, s), pairs.length);
+  const resp = fill(shownResp(q, s, reveal), pairs.length);
   const order = s.order.length === pairs.length ? s.order : pairs.map((_, i) => String(i));
   const put = (item: string, target: string) => {
     const next = fill(s.resp, pairs.length).map((t) => (t === target ? '' : t));
@@ -889,11 +900,14 @@ function useQuiz(env: CardEnv) {
     act({ t: 'set', q: q.id, resp });
     if (auto && AUTO_KINDS.has(q.kind) && isAnswered(q, resp)) act({ t: 'submit', q: q.id });
   };
-  const fbText = (kind: QState['last']): string => {
+  /** `reveal` = được hiện đáp án đúng (bài kiểm tra: sau Xem lại hoặc bóng đèn). */
+  const fbText = (kind: QState['last'], reveal = true): string => {
     const tok = (ctx.course.theme.tokens.quiz ?? {}) as Record<string, unknown>;
     if (kind === 'ok') return String(tok.okText ?? 'Great!');
     if (kind === 'no') return String(tok.noText ?? 'Try again!');
     // Bài kiểm tra: sai là hết lượt ngay, nên luôn có chữ báo sai.
+    // Chưa được hiện đáp án thì không dùng chữ "đáp án đúng được đánh dấu".
+    if (kind === 'fail' && !reveal) return String(tok.wrongText ?? 'Incorrect');
     if (kind === 'fail')
       return String(tok.failText || (isExam(quiz) ? (tok.wrongText ?? 'Incorrect') : ''));
     return '';
@@ -932,6 +946,21 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   // Bài kiểm tra: làm xong thì mở bảng điểm; "Xem lại" quay về các câu (đã khóa, có đánh dấu đúng / sai).
   const [sum, setSum] = useState(false);
   const showSum = live && exam && run.complete && sum;
+  // Bài kiểm tra: đáp án đúng chỉ hiện khi đã xong bài và bấm Xem lại (hoặc câu đã bấm bóng đèn).
+  const [seen, setSeen] = useState(false);
+  const [peeked, setPeeked] = useState<string[]>([]);
+  const reviewed = seen && run.complete;
+  const reveal = (q: Question) => !live || !exam || reviewed || peeked.includes(q.id);
+  // Bài làm được đặt lại (Làm lại, vào lại slide): bỏ trạng thái đã xem đáp án.
+  const anyDone = Object.values(run.qs).some((x) => x.done);
+  const [wasDone, setWasDone] = useState(anyDone);
+  if (wasDone !== anyDone) {
+    setWasDone(anyDone);
+    if (!anyDone) {
+      setSeen(false);
+      setPeeked([]);
+    }
+  }
   const text = quiz.text ?? {};
   const list = all ? quiz.questions.map((q, i) => ({ q, i })) : [{ q: cur, i: at }];
   const needSubmit = (q: Question) => hasCheck || !AUTO_KINDS.has(q.kind);
@@ -1029,6 +1058,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           variant={variant}
           set={setter(q, !hasCheck)}
           submit={() => act({ t: 'submit', q: all ? undefined : q.id })}
+          reveal={reveal(q)}
         />
         {show('hint') && !!q.hint && (qs.hint || !ctx.play) && (
           <Txt
@@ -1039,7 +1069,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             value={q.hint}
           />
         )}
-        {show('expl') && !!q.why && (qs.done || !ctx.play) && (
+        {show('expl') && !!q.why && ((qs.done && reveal(q)) || !ctx.play) && (
           <Txt env={env} path={`questions.${i}.why`} part="expl" className="lq-why" value={q.why} />
         )}
       </div>
@@ -1096,6 +1126,8 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
               onClick={(e) => {
                 e.stopPropagation();
                 setSum(false);
+                setSeen(false);
+                setPeeked([]);
                 act({ t: 'reset' });
               }}
             >
@@ -1138,6 +1170,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
                   onClick={(e) => {
                     e.stopPropagation();
                     setSum(false);
+                    setSeen(true);
                     act({ t: 'go', at: i });
                   }}
                 >
@@ -1169,7 +1202,12 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           data-mode={mode}
           data-testid="quiz-feedback"
         >
-          {showSum ? '' : fbText(last)}
+          {showSum
+            ? ''
+            : fbText(
+                last,
+                list.every(({ q }) => reveal(q)),
+              )}
           {run.complete && n > 1 && !showSum && (
             <span data-testid="quiz-result">
               {' '}
@@ -1188,6 +1226,25 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             {text.hintLabel ?? 'Gợi ý'}
           </Btn>
         )}
+        {live &&
+          exam &&
+          !!quiz.peek &&
+          !showSum &&
+          list.some(({ q }) => run.qs[q.id].done && !reveal(q)) && (
+            <button
+              type="button"
+              className="lq-btn lq-btn--line lq-peek"
+              data-testid="quiz-peek"
+              aria-label="Xem đáp án câu này"
+              title="Xem đáp án câu này"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPeeked((p) => [...p, ...list.map(({ q }) => q.id)]);
+              }}
+            >
+              <Ico name="bulb" />
+            </button>
+          )}
         {showSubmit && (
           <Btn
             live={live}
@@ -1249,6 +1306,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
               onClick={(e) => {
                 e.stopPropagation();
                 setSum(false);
+                setSeen(true);
                 act({ t: 'go', at: 0 });
               }}
             >
@@ -1261,6 +1319,8 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
               onClick={(e) => {
                 e.stopPropagation();
                 setSum(false);
+                setSeen(false);
+                setPeeked([]);
                 act({ t: 'reset' });
               }}
             >

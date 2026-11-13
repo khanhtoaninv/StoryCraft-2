@@ -1395,6 +1395,35 @@ export function distributeSelection(axis: 'h' | 'v') {
   });
 }
 
+/**
+ * Đồng cỡ: các đối tượng chọn sau lấy rộng, cao của đối tượng chọn đầu tiên (một bước hoàn tác).
+ * Con trong dòng dàn trang của Block chuyển sang cỡ cố định để giữ đúng cỡ vừa đặt.
+ */
+export function matchSize() {
+  const { s, layer } = cur();
+  const objs = s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
+  if (objs.length < 2) return;
+  const first = geom.get(objs[0].id) ?? objs[0];
+  const w = Math.round(first.w);
+  const h = Math.round(first.h);
+  const rest = new Set(
+    objs
+      .slice(1)
+      .filter((o) => !o.locked)
+      .map((o) => o.id),
+  );
+  if (!rest.size) return;
+  editLayer('Đồng cỡ', (l) => {
+    for (const o of l.objects) {
+      if (!rest.has(o.id)) continue;
+      o.w = w;
+      o.h = h;
+      if (o.parent && !o.free && o.sizing)
+        o.sizing = { ...o.sizing, w: 'fixed', h: 'fixed', wPct: null, hPct: null };
+    }
+  });
+}
+
 export type OrderMove = 'top' | 'up' | 'down' | 'bottom';
 export function reorderSelection(move: OrderMove) {
   const { s, layer } = cur();
@@ -1521,6 +1550,8 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
         delete o.free;
         // Mới vào Block: mặc định lấp đầy theo chiều ngang (đổi được ở Panel / quick menu).
         o.sizing ??= { w: 'fill', h: 'fixed' };
+        // Cao hơn Block thì lấp đầy chiều cao để vừa Block (không tràn ra ngoài).
+        if (blockRect && o.h > blockRect.h) o.sizing = { ...o.sizing, h: 'fill', hPct: null };
         o.rot = 0;
         moved.push(o);
       }

@@ -257,6 +257,37 @@
 .ov-gap--y {
   width: calc(2px * var(--inv));
 }
+/* Số đo khoảng cách (giữa vạch khoảng hở) và góc xoay so với phương ngang (giữa đối tượng):
+   giữ cỡ cố định trên màn hình dù khung phóng / thu. */
+.ov-measure,
+.ov-angle {
+  position: absolute;
+  padding: 0 4px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-text);
+  color: var(--ui-surface);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ov-measure {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--inv));
+}
+.ov-gap--x .ov-measure {
+  transform: translate(-50%, -100%) translateY(calc(-4px * var(--inv))) scale(var(--inv));
+  transform-origin: 50% 100%;
+}
+.ov-gap--y .ov-measure {
+  transform: translate(calc(4px * var(--inv)), -50%) scale(var(--inv));
+  transform-origin: 0 50%;
+}
+.ov-angle {
+  transform: translate(-50%, -50%) scale(var(--inv));
+}
 /* Thanh định dạng chữ: nằm ngay trên đối tượng đang sửa, giữ cỡ cố định trên màn hình dù khung phóng / thu. */
 .ov-textbar {
   display: flex;
@@ -358,6 +389,12 @@
   background: var(--ui-selection);
   color: var(--ui-accentStrong);
   box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+.qm-btn--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 .qm-btn--danger {
   color: var(--ui-danger);

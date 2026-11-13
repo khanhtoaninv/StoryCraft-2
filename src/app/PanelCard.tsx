@@ -1480,9 +1480,18 @@ function GradeFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
       </Row>
       <p className="empty">
         {isExam(quiz)
-          ? 'Bài kiểm tra: mỗi câu một lượt, Submit xong hiện đúng / sai rồi bấm Tiếp; cuối bài có bảng điểm, Xem lại và Làm lại.'
+          ? 'Bài kiểm tra: mỗi câu một lượt, Submit xong chỉ báo đúng / sai (chưa hiện đáp án) rồi bấm Tiếp; cuối bài có bảng điểm, bấm Xem lại mới hiện đáp án đúng.'
           : 'Luyện tập: sai thì được thử lại theo số lượt bên dưới.'}
       </p>
+      {isExam(quiz) && (
+        <Row label="Bóng đèn">
+          <Switch
+            label="Nút bóng đèn: cho xem đáp án câu vừa làm"
+            checked={!!quiz.peek}
+            onChange={(v) => set('peek', v)}
+          />
+        </Row>
+      )}
       {!isExam(quiz) && (
         <Row label="Lượt thử">
           <NumberField

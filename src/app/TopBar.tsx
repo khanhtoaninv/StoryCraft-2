@@ -69,13 +69,15 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
     { id: 'theme-reset', label: 'Đưa cả course về theme…' },
     ...(
       [
-        ['auto', 'theo hệ điều hành'],
-        ['reduce', 'luôn giảm'],
-        ['full', 'không giảm'],
+        ['auto', 'Theo hệ điều hành'],
+        ['reduce', 'Luôn giảm'],
+        ['full', 'Không giảm'],
       ] as const
     ).map(([v, l]) => ({
       id: `motion:${v}`,
-      label: `Giảm chuyển động: ${l}${motion === v ? ' ✓' : ''}`,
+      group: 'Giảm chuyển động (hiệu ứng bài giảng)',
+      label: `${l}${motion === v ? ' ✓' : ''}`,
+      ariaLabel: `Giảm chuyển động: ${l.toLowerCase()}${motion === v ? ' ✓' : ''}`,
       hint: 'Hiệu ứng của bài giảng. "Theo hệ điều hành": Windows › Cài đặt › Trợ năng › Hiệu ứng hình ảnh; macOS › Cài đặt › Trợ năng › Màn hình › Giảm chuyển động.',
     })),
     { id: 'export', label: 'Xuất course (JSON)' },

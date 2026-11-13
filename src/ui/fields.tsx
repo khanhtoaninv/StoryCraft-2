@@ -1,5 +1,5 @@
 // Điều khiển dùng chung của Panel (SPEC §8.5): ô số kéo nhãn, công tắc, nhóm nút, mục gập, ô màu.
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 import { readPref, writePref } from './prefs';
 import './ui.css';
@@ -379,6 +379,10 @@ export interface MenuItem {
   disabled?: boolean;
   hint?: string;
   danger?: boolean;
+  /** Tiêu đề nhóm: hiện một dòng tiêu đề trước mục đầu tiên của mỗi nhóm. */
+  group?: string;
+  /** Tên đọc cho trình đọc màn hình khi nhãn ngắn cần ngữ cảnh nhóm. */
+  ariaLabel?: string;
 }
 /** Danh sách thả xuống đơn giản; dùng cho nút tách và menu course. */
 export function Menu({
@@ -408,21 +412,29 @@ export function Menu({
   }, []);
   return (
     <div className="ui-pop ui-menu" role="menu" ref={ref}>
-      {items.map((it) => (
-        <button
-          key={it.id}
-          type="button"
-          role="menuitem"
-          className={`ui-menu__item${it.danger ? ' ui-menu__item--danger' : ''}`}
-          disabled={it.disabled}
-          title={it.hint}
-          onClick={() => {
-            onClose();
-            onPick(it.id);
-          }}
-        >
-          {it.label}
-        </button>
+      {items.map((it, i) => (
+        <Fragment key={it.id}>
+          {it.group && it.group !== items[i - 1]?.group && (
+            <div className="ui-menu__group" role="presentation">
+              {it.group}
+            </div>
+          )}
+          {!it.group && items[i - 1]?.group && <div className="ui-menu__sep" role="presentation" />}
+          <button
+            type="button"
+            role="menuitem"
+            className={`ui-menu__item${it.danger ? ' ui-menu__item--danger' : ''}${it.group ? ' ui-menu__item--in' : ''}`}
+            disabled={it.disabled}
+            title={it.hint}
+            aria-label={it.ariaLabel}
+            onClick={() => {
+              onClose();
+              onPick(it.id);
+            }}
+          >
+            {it.label}
+          </button>
+        </Fragment>
       ))}
     </div>
   );

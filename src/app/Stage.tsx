@@ -1488,13 +1488,32 @@ export function Stage() {
                   key={`gap${i}`}
                   className={`ov-gap ov-gap--${m.axis}`}
                   data-testid="gap-guide"
+                  title={`Khoảng cách ${Math.round(m.to - m.from)}`}
                   style={
                     m.axis === 'x'
                       ? { left: m.from, width: m.to - m.from, top: m.at }
                       : { top: m.from, height: m.to - m.from, left: m.at }
                   }
-                />
+                >
+                  <span className="ov-measure" data-testid="gap-value">
+                    {Math.round(m.to - m.from)}
+                  </span>
+                </div>
               ))}
+            {drag?.kind === 'rotate' &&
+              (() => {
+                const r = geom.get(drag.id);
+                if (!r) return null;
+                return (
+                  <div
+                    className="ov-angle"
+                    data-testid="rotate-value"
+                    style={{ left: r.x + r.w / 2, top: r.y + r.h / 2 }}
+                  >
+                    {drag.rot}°
+                  </div>
+                );
+              })()}
             {drag?.kind === 'marquee' && (
               <div
                 className="ov-marquee"

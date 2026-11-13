@@ -144,6 +144,12 @@
   color: var(--lc-ink) !important;
   border: var(--lc-border) solid var(--lc-line);
 }
+/* Nút bóng đèn (bài kiểm tra): xem đáp án câu vừa làm. */
+.lq-peek {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35em 0.7em;
+}
 .lq-btn:disabled {
   opacity: 0.45;
   cursor: default;
