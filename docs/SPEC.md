@@ -669,7 +669,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - Mọi thay đổi qua `edit` (hoàn tác được).
 
 ### 12.4 Script của Audio
-- **Dữ liệu:** script thuộc tệp âm: `library["a_…"].script = { lines: [{ t0, t1, html }], words?: [{ w, t0, t1 }] }` (giây; `html` là văn bản có định dạng như Text). Dùng chung mọi nơi dùng tệp đó (nút loa của Hình / Text, Audio, layer Audio). Khi làm sẽ nâng `formatVersion` lên 4 (hàm chuyển chỉ nâng số bản).
+- **Dữ liệu:** script thuộc tệp âm: `library["a_…"].script = { lines: [{ t0, t1, html }], words?: [{ w, t0, t1 }] }` (giây; `html` là văn bản có định dạng như Text). Dùng chung mọi nơi dùng tệp đó (nút loa của Hình / Text, Audio, layer Audio). Khóa tùy chọn, dữ liệu cũ vẫn hợp lệ nên `formatVersion` giữ 3 (làm ở 0.6.16).
 - **Soạn (Panel › Audio › Script):** nhập hoặc dán tay; **Tạo script** tự sinh; sửa chữ từng dòng; ngắt / gộp dòng; định dạng như trình soạn blog đơn giản (như Note, không chèn media); xóa script (hỏi).
 - **Khi dạy:** nút Script mở khung (mục 10.4); tô chữ theo thời gian (từng từ khi có `words`, không thì từng dòng; chưa có thời gian thì chia theo độ dài chữ trên tổng thời lượng).
 - **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**
