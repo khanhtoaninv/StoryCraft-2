@@ -1,7 +1,7 @@
 // Khung nổi giữa màn hình dùng chung cho xem nhanh Video, Note, Script (SPEC §10.4).
 // Nằm ngoài layer (không bị `box` cắt), nền tối theo token `overlay` chặn bấm xuống dưới,
 // có nút toàn màn hình và nút đóng. Màu, cỡ lấy từ theme.
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Course } from '../core/types';
 import { isList, parseDoc, type DocBlock } from './doc';
 import { ControlButton } from './LayerMedia';
@@ -213,7 +213,11 @@ export function DocContent({ course, body }: { course: Course; body: string }) {
     }
     const T = b.t;
     return (
-      <T key={i} style={T === 'p' ? text : { ...head, fontSize: sz[T] }}>
+      <T
+        key={i}
+        data-doc-h={T === 'p' ? undefined : i}
+        style={T === 'p' ? text : { ...head, fontSize: sz[T] }}
+      >
         <RichText content={b.html} theme={theme} />
       </T>
     );
@@ -241,6 +245,16 @@ export function QuickNote({
   const u = unit(course.frame);
   const sz = docSizes(course);
   const pad = theme.tokens.space.lg * u;
+  const docRef = useRef<HTMLDivElement>(null);
+  // Toàn màn hình: cây mục lục bên trái từ các tiêu đề H1–H3 (kiểm tay 0.6.23, đề xuất chung).
+  const toc = full ? docHeadings(body) : [];
+  const jump = (i: number) => {
+    const box = docRef.current;
+    const el = box?.querySelector<HTMLElement>(`[data-doc-h="${i}"]`);
+    if (!box || !el) return;
+    box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - pad;
+  };
+  const tocW = 320 * u;
   return (
     <FloatFrame
       course={course}
@@ -251,10 +265,46 @@ export function QuickNote({
       label={`Note: ${title}`}
       testId="quick-note"
     >
+      {toc.length > 0 && (
+        <nav
+          className="lt-doc__toc"
+          aria-label="Mục lục"
+          data-testid="note-toc"
+          style={{
+            width: tocW,
+            padding: `${pad * 2.5}px ${pad / 2}px ${pad}px ${pad}px`,
+            background: colorOf(theme, 'paper'),
+            color: colorOf(theme, 'ink'),
+            borderRight: `${Math.max(1, u)}px solid ${colorOf(theme, 'line')}`,
+            fontFamily: fontFamily(theme.tokens.font.body),
+            fontSize: sz.p * 0.75,
+          }}
+        >
+          {toc.map((h) => (
+            <button
+              key={h.i}
+              type="button"
+              className="lt-doc__tocitem"
+              data-level={h.level}
+              style={{
+                paddingLeft: (h.level - 1) * pad * 0.75,
+                paddingTop: theme.tokens.space.xs * u,
+                paddingBottom: theme.tokens.space.xs * u,
+                fontWeight: h.level === 1 ? 700 : 400,
+              }}
+              onClick={() => jump(h.i)}
+            >
+              {h.text}
+            </button>
+          ))}
+        </nav>
+      )}
       <div
+        ref={docRef}
         className="lt-doc"
         data-testid="note-doc"
         style={{
+          left: toc.length > 0 ? tocW : 0,
           background: colorOf(theme, 'card'),
           color: colorOf(theme, 'ink'),
           fontFamily: fontFamily(theme.tokens.font.body),
@@ -282,6 +332,18 @@ export function QuickNote({
       </div>
     </FloatFrame>
   );
+}
+
+/** Các tiêu đề H1–H3 của Note (theo thứ tự) cho cây mục lục: chỉ số khối, cấp, chữ. */
+export function docHeadings(body: string): { i: number; level: number; text: string }[] {
+  const out: { i: number; level: number; text: string }[] = [];
+  parseDoc(body).forEach((b, i) => {
+    if (b.t === 'h1' || b.t === 'h2' || b.t === 'h3') {
+      const text = plainText(b.html).trim();
+      if (text) out.push({ i, level: Number(b.t[1]), text });
+    }
+  });
+  return out;
 }
 
 /** Đoạn chữ ngắn đầu Note cho khung nhỏ: nối chữ các khối đầu (bỏ media), cắt có dấu …. */
@@ -334,6 +396,8 @@ export function NotePeek({
   const img = first?.t === 'fig' && first.kind === 'image' ? assetSrc(course, first.src) : null;
   const text = img ? '' : notePeekText(body);
   const sz = docSizes(course);
+  // Khung nhỏ dùng chữ nhỏ hơn khung Note một bậc (kiểm tay 0.6.23 E7).
+  const PEEK = 0.85;
   return (
     <div
       className="lt-peek"
@@ -360,7 +424,7 @@ export function NotePeek({
           color: colorOf(theme, 'ink'),
           boxShadow: theme.tokens.shadow?.soft ?? 'none',
           fontFamily: fontFamily(theme.tokens.font.body),
-          fontSize: sz.p,
+          fontSize: sz.p * PEEK,
         }}
       >
         <div className="lt-peek__head" style={{ gap }}>
@@ -368,7 +432,7 @@ export function NotePeek({
             className="lt-peek__title"
             style={{
               fontFamily: fontFamily(theme.tokens.font.heading),
-              fontSize: sz.h2,
+              fontSize: sz.h2 * PEEK,
               fontWeight: 800,
             }}
           >

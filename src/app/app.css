@@ -42,6 +42,10 @@
 .topbar .topbar__more {
   border-color: var(--ui-border);
   background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+}
+.topbar .topbar__more svg {
+  stroke-width: 2;
 }
 .topbar__spacer {
   flex: 1;

@@ -171,6 +171,7 @@ const PATHS = {
   close: <path d="M6 6l12 12M18 6 6 18" />,
   warn: <path d="M12 4 2.500 20h19zM12 10v4M12 17h.01" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
+  chevronUp: <path d="m6 15 6-6 6 6" />,
   chevronLeft: <path d="m15 6-6 6 6 6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
 } satisfies Record<string, ReactNode>;

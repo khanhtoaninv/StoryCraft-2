@@ -214,7 +214,7 @@ export const speechKey = (objId: string) => `tts:${objId}`;
 /**
  * Tạo âm từ chữ (Gen Âm, SPEC §12.4) cho đối tượng Audio `objId`: gửi chữ tới OpenAI (tts-1, mp3),
  * lưu tệp vào thư viện như tệp tải lên và gán cho đối tượng; chữ đã nhập thành script nhập tay của
- * tệp mới (sau đó bấm Tạo script để có thời gian). Một bước hoàn tác. Trả về true nếu xong.
+ * tệp mới (Script trình chiếu). Một bước hoàn tác. Trả về true nếu xong.
  */
 export async function generateSpeech(objId: string, text: string, voice: string): Promise<boolean> {
   const key = speechKey(objId);
@@ -267,7 +267,7 @@ export async function generateSpeech(objId: string, text: string, voice: string)
       toast('Đối tượng Audio không còn trên slide này: chưa gán âm.', 'warn');
       return false;
     }
-    toast('Đã tạo âm. Bấm Tạo script để có thời gian từng dòng.');
+    toast('Đã tạo âm. Chữ đã nhập là Script trình chiếu của âm này.');
     return true;
   } catch (e) {
     const err = e as SttError;

@@ -220,7 +220,9 @@
         "optView": { "type": "object", "properties": { "content": { "enum": ["text", "img", "imgText", "icon", "iconText"] }, "layout": { "enum": ["preset", "col", "row"] }, "cols": { "type": "integer", "minimum": 1, "maximum": 12 } } },
         "shared": {
           "type": "object", "additionalProperties": false,
-          "properties": { "text": { "type": "string" }, "img": { "type": ["string", "null"] }, "audio": { "type": ["string", "null"] }, "video": { "type": ["string", "null"] } }
+          "properties": { "text": { "type": "string" }, "img": { "type": ["string", "null"] }, "audio": { "type": ["string", "null"] }, "video": { "type": ["string", "null"] },
+            "crop": { "type": ["object", "null"], "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "zoom": { "type": "number" } } },
+            "imgPct": { "type": ["number", "null"], "minimum": 20, "maximum": 100 } }
         },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "shuffle": { "type": "boolean" },

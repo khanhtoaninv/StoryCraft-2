@@ -863,19 +863,25 @@ export function Stage() {
     const qs = (o.quiz as unknown as QuizData).questions;
     return Math.min(qs.length - 1, Math.max(0, index));
   };
+  /** Quiz Card đang chỉnh khung ảnh chung (phần "shared") thay vì ảnh câu hỏi. */
+  const sharedCrop = (o: Obj) => o.type === 'quizCard' && store.getState().part === 'shared';
   const cropOf = (o: Obj, index: number): Crop =>
     (o.type === 'contentCard'
       ? ((o.card as unknown as CardData).look?.imgCrop as Crop | undefined)
-      : o.type === 'quizCard'
-        ? ((o.quiz as unknown as QuizData).questions[quizQ(o, index)]?.media as { crop?: Crop })
-            ?.crop
-        : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
+      : sharedCrop(o)
+        ? ((o.quiz as unknown as QuizData).shared?.crop ?? undefined)
+        : o.type === 'quizCard'
+          ? ((o.quiz as unknown as QuizData).questions[quizQ(o, index)]?.media as { crop?: Crop })
+              ?.crop
+          : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
   const writeCrop = (o: Obj, crop: Crop, index: number) =>
     o.type === 'contentCard'
       ? setCardPath(o.id, 'look.imgCrop', crop, `crop:${o.id}`)
-      : o.type === 'quizCard'
-        ? setCardPath(o.id, `questions.${quizQ(o, index)}.media.crop`, crop, `crop:${o.id}`)
-        : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
+      : sharedCrop(o)
+        ? setCardPath(o.id, 'shared.crop', crop, `crop:${o.id}`)
+        : o.type === 'quizCard'
+          ? setCardPath(o.id, `questions.${quizQ(o, index)}.media.crop`, crop, `crop:${o.id}`)
+          : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
 
   const startCropDrag = (e: ReactPointerEvent, id: string) => {
     e.preventDefault();
@@ -886,7 +892,9 @@ export function Stage() {
     const pic =
       o.type === 'contentCard' || o.type === 'quizCard'
         ? frameRef.current?.querySelector<HTMLElement>(
-            `[data-oid="${id}"] ${o.type === 'quizCard' ? '.lq-media' : '.lc-media'}`,
+            `[data-oid="${id}"] ${
+              sharedCrop(o) ? '.lq-shared__img' : o.type === 'quizCard' ? '.lq-media' : '.lc-media'
+            }`,
           )
         : null;
     const r = pic ? { w: pic.offsetWidth || 1, h: pic.offsetHeight || 1 } : rectOf(o);
@@ -1023,6 +1031,17 @@ export function Stage() {
       (o.card as unknown as CardData).media?.img
     ) {
       store.select([id], { cropping: id, part: 'img' });
+      return;
+    }
+    // Bấm đúp ảnh chung của Quiz Card: chỉnh khung cắt như ảnh câu hỏi (kiểm tay 0.6.22 D4).
+    if (
+      o?.type === 'quizCard' &&
+      !o.locked &&
+      targetFor(store.layer, id, st.scope) === id &&
+      el.closest('.lq-shared__img') &&
+      (o.quiz as unknown as QuizData).shared?.img
+    ) {
+      store.select([id], { cropping: id, part: 'shared' });
       return;
     }
     // Bấm đúp ảnh câu hỏi của Quiz Card (đã có ảnh): chỉnh khung cắt như Hình.

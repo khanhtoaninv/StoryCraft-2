@@ -535,3 +535,10 @@
   outline: calc(2px * var(--inv, 1)) solid var(--ui-accent);
   outline-offset: calc(2px * var(--inv, 1));
 }
+
+/* Ô ‹ Hình x / y › của quick menu: "Tải ảnh lên" ở trên, bảng màu ở dưới. */
+.qm-imgitem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}

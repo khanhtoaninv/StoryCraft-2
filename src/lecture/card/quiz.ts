@@ -121,6 +121,10 @@ export interface QuizShared {
   img?: string | null;
   audio?: string | null;
   video?: string | null;
+  /** Khung cắt ảnh chung như ảnh câu hỏi: x, y = điểm neo 0–100 %, zoom 1–2,5. */
+  crop?: { x: number; y: number; zoom: number } | null;
+  /** Độ rộng ảnh chung (% bề ngang vùng nội dung, 20–100); thiếu = hết bề ngang, cao cố định. */
+  imgPct?: number | null;
 }
 
 export type OptLayout = 'preset' | 'col' | 'row';

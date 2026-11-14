@@ -39,9 +39,26 @@ const QUIZ_PART_FIELDS: Record<string, [string, string]> = {
   shared: ['Nội dung chung', 'Chữ chung'],
 };
 
+/** Cuộn khung cuộn của Panel để `el` nằm ở đầu vùng nhìn (cách mép trên 8 px). */
+function scrollToTop(el: HTMLElement) {
+  let box: HTMLElement | null = el.parentElement;
+  while (box) {
+    const oy = getComputedStyle(box).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && box.scrollHeight > box.clientHeight) break;
+    box = box.parentElement;
+  }
+  if (!box) {
+    el.scrollIntoView({ block: 'start' });
+    return;
+  }
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+}
+
 /**
- * Bấm một phần của Content Card / Quiz Card (SPEC §12.2): mở Panel và cuộn tới ô của phần đó
- * (ô riêng của phần, không có thì dòng bật / tắt phần), nhấp sáng.
+ * Bấm một phần của Content Card / Quiz Card (SPEC §12.2, kiểm tay 0.6.20–0.6.24 D8): mở Panel,
+ * mở khối điều chỉnh riêng của phần đó (Content Card: mục "Phần: …"; Quiz Card: ô của phần)
+ * và đưa khối đó lên đầu vùng nhìn của Panel, nhấp sáng. Phần không có khối riêng thì dùng dòng
+ * bật / tắt phần ở mục Phần.
  */
 export function revealPart(part: string) {
   openers.forEach((f) => f());
@@ -52,16 +69,22 @@ export function revealPart(part: string) {
   const find = () => {
     const root = document.querySelector<HTMLElement>('[data-testid="panel"]');
     if (!root) return null;
-    return (
-      root.querySelector<HTMLElement>('[data-part-fields]') ??
-      (field ? root.querySelector<HTMLElement>(`[aria-label="${field}"]`) : null) ??
-      root.querySelector<HTMLElement>('.pc-part[data-current]')
-    );
+    const own = root.querySelector<HTMLElement>('[data-part-fields]');
+    if (own) {
+      // Mục "Phần: …" đang gập thì mở ra.
+      const head = own.querySelector<HTMLButtonElement>('.ui-section__head[aria-expanded="false"]');
+      head?.click();
+      return own;
+    }
+    const input = field ? root.querySelector<HTMLElement>(`[aria-label="${field}"]`) : null;
+    if (input) return (input.closest('.ui-row, .pn-row, label') as HTMLElement | null) ?? input;
+    return root.querySelector<HTMLElement>('.pc-part[data-current]');
   };
   const go = (tries: number) => {
     const el = find();
     if (el) {
-      el.scrollIntoView({ block: 'nearest' });
+      // Chờ một khung hình cho mục vừa mở vẽ xong rồi mới cuộn.
+      requestAnimationFrame(() => scrollToTop(el));
       el.dataset.reveal = '1';
       setTimeout(() => delete el.dataset.reveal, 1200);
       return;

@@ -502,13 +502,37 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     },
     { id: 'addImage', label: '+ Thêm hình', prio: 5, run: () => addImageItem(o.id) },
   );
-  if (items.length > 1)
-    list.push({
-      id: 'nextImage',
-      label: 'Hình kế',
-      prio: 8,
-      run: () => showItem(o.id, (at + 1) % items.length),
-    });
+  if (items.length > 1 && objs.length === 1) {
+    // Bộ chuyển ‹ Hình x / y › (kiểm tay 0.6.21 C4): ‹ › hai bên ô hình; ô hình có biểu tượng ảnh,
+    // bấm mở bảng màu (hình màu đặc) và "Tải ảnh lên" cho hình đang hiện.
+    const n = items.length;
+    list.unshift(
+      {
+        id: 'prevImage',
+        label: 'Hình trước',
+        icon: 'chevronLeft',
+        prio: 0,
+        off: at === 0,
+        run: () => showItem(o.id, at - 1),
+      },
+      {
+        id: 'imageAt',
+        label: `Hình ${at + 1} / ${n}`,
+        text: `Hình ${at + 1}/${n} ▾`,
+        title: 'Màu hoặc ảnh của hình đang hiện',
+        prio: 0,
+        pop: pop((close) => <QuickImageItem o={o} at={at} close={close} />),
+      },
+      {
+        id: 'nextImage',
+        label: 'Hình sau',
+        icon: 'chevronRight',
+        prio: 0,
+        off: at >= n - 1,
+        run: () => showItem(o.id, at + 1),
+      },
+    );
+  }
   if (objs.length === 1) {
     // Chữ trên hình sửa tại chỗ (như Canva: nháy đúp ảnh vẫn là cắt ảnh).
     list.push({
@@ -531,6 +555,43 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
   });
   return list;
+}
+
+/** Bảng của ô ‹ Hình x / y ›: màu đặc theo bảng màu theme, hoặc tải ảnh lên cho hình đang hiện. */
+function QuickImageItem({ o, at, close }: { o: Obj; at: number; close: () => void }) {
+  const item = o.img?.items?.[at];
+  return (
+    <div className="qm-imgitem" data-testid="quick-image-item">
+      <button
+        type="button"
+        className="qm-choice"
+        data-testid="quick-image-upload"
+        onClick={() => {
+          close();
+          pickFile('image/*', (f) =>
+            attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
+              const its = d.img?.items?.length ? d.img.items : [{ kind: 'image' as const }];
+              d.img = {
+                ...(d.img ?? {}),
+                items: its.map((it, i) =>
+                  i === Math.min(at, its.length - 1) ? { ...it, kind: 'image', src: ref } : it,
+                ),
+              };
+            }),
+          );
+        }}
+      >
+        Tải ảnh lên…
+      </button>
+      <Swatches
+        value={item?.kind === 'color' ? (item.color as string | undefined) : undefined}
+        onPick={(c) =>
+          setImageItem(o.id, { kind: 'color', color: c, src: undefined, crop: undefined }, at)
+        }
+        close={close}
+      />
+    </div>
+  );
 }
 
 /** "+ Trigger khi bấm": popover chọn layer sẽ hiện (chi tiết chỉnh ở Panel › Trigger). */
