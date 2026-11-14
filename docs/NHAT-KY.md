@@ -4,20 +4,20 @@
 - **Phiên bản app:** `0.6.19` (đã chạy test, xanh: đơn vị 239/239, trình duyệt 295/295; đã gộp `main`). **Phiên này chưa code, không đổi số phiên bản.**
 - **Việc đã làm (14/11/2026, phiên này):** người dùng kiểm tay 0.6.19 trên doc "Kiểm thử tay · mốc 0–6 (bản 0.6.19)"; mình tự kiểm lại bằng trình duyệt thật (không sửa mã); người dùng chốt Q1, Q2, L4, F14; **`SPEC.md` lên bản 1.4** (xem "Kiểm tay lần 4"); lập kế hoạch 5 đợt.
 - **Việc dở dang / bước kế tiếp: chờ lệnh "code" cho Đợt 1 (0.6.20)**; thứ tự và nội dung 5 đợt ở mục "Kế hoạch 0.6.20–0.6.24" bên dưới. Mỗi đợt xong thì chờ "chạy test", rồi người dùng kiểm tay, rồi mới sang đợt sau.
-- **Cần người dùng làm:** (a) L2 (Ctrl X / V Card ra "khối hình liên quan"): **chưa tái hiện** (thử Content Card, Quiz Card, chọn cả khối và từng phần, cùng slide và sang slide khác đều dán đủ khối); cần mô tả đúng thao tác. (b) Kiểm lại **s3-10** (Menu course › Giảm chuyển động) sau khi sửa L1. (c) Duyệt các "Tự quyết (kiểm tay lần 4)".
+- **Cần người dùng làm:** (a) ~~L2~~ đã tái hiện và biết nguyên nhân (xem "L2" ở Kiểm tay lần 4); sửa ở Đợt 1. (b) Kiểm lại **s3-10** (Menu course › Giảm chuyển động) sau khi sửa L1. (c) ~~Duyệt "Tự quyết (kiểm tay lần 4)"~~: người dùng cho phép tự quyết.
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. C3 tạm gác.
 - **`SPEC.md`:** bản 1.4 (14/11/2026): §3 (Hình / Audio / Video / Icon), §4.3 (màu nhãn Auto), §5.1 (Quiz: bố cục đáp án, khoảng cách, ghép cặp ảnh, Nội dung chung, chuyển câu), §8.1 (thanh trên), §10.2 (màu loa, Dừng nền đỏ), §10.4 (Note khung nhỏ, khung Script), §12.2, §12.4 (tô từng từ, script tay chỉ hiển thị, Xóa script, Tạo âm từ script). Chưa có mã cho các thay đổi này.
 - **Mốc:** 0–6 (đã chạy test xanh tới 0.6.19). Đợt 0.6.20–0.6.24 vẫn là hoàn thiện mốc 6, chưa sang mốc 7.
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm.
-- **Chờ người dùng duyệt:** "Tự quyết (kiểm tay lần 4)" và "Tự quyết (0.6.16)" đến "(0.6.19)"; "Tự quyết cho cách 2"; "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)".
+- **Chờ người dùng duyệt:** ("Tự quyết (kiểm tay lần 4)": người dùng đã cho phép mình tự quyết, 14/11/2026) và "Tự quyết (0.6.16)" đến "(0.6.19)"; "Tự quyết cho cách 2"; "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)".
 
 ## Kiểm tay lần 4 · bản 0.6.19 (người dùng ghi trên doc 14/11/2026; mình kiểm lại bằng trình duyệt; đã chốt, chưa code)
 **Thống kê: 38 mục = 4 lỗi, 2 quyết định, 3 nhận xét thiết kế, 20 đề xuất, 9 mục kiểm tay đã đạt hoặc đã xác nhận.** Tick toàn bộ B1–B8, C, A1, A3 (ba mục đầu), A4–A7; còn lại là ý kiến dưới đây. Bảng lỗi (D) của doc để trống.
 
 **Lỗi (L)**
 - **L1 Menu ⋯ biến mất:** xác nhận. Cửa sổ hẹp hơn 1280 px thì thanh trên tràn, nút ⋯ (ở 1024 px nằm tại x = 1129) và "Hoàn thành" bị đẩy ra ngoài; nút ⋯ cũng mờ. Đây cũng là lý do **s3-10** (= "Menu course (⋯) › Giảm chuyển động", mục thứ 10 của phần A trang kiểm 0.6.12) chưa tick và A2 / B1 người dùng không tìm thấy menu. → Đợt 1.
-- **L2 Ctrl X / V Card:** chưa tái hiện (xem bàn giao). Chờ người dùng mô tả thao tác. → Đợt 3 nếu tái hiện.
+- **L2 Ctrl X / V Card ra một Hình:** **đã tái hiện (14/11/2026).** Người dùng: chọn Content Card, Ctrl X, đưa chuột sang chỗ khác, Ctrl V thì ra một khối hình chứ không phải cả card. **Nguyên nhân:** `onPaste` (`src/app/shortcuts.ts`) ưu tiên ảnh trong bảng tạm hệ điều hành (chèn thành Hình); Ctrl C / X chỉ lưu vào biến nội bộ `clip` (`commands.ts`) mà không đụng bảng tạm hệ điều hành, nên nếu bảng tạm còn một ảnh cũ (ảnh chụp màn hình, ảnh chép từ nơi khác) thì Ctrl V dán ảnh đó. Mình dựng lại bằng trình duyệt: đặt ảnh vào bảng tạm, cắt card, dán → ra "Ảnh" thay vì card. **Cách sửa:** Ctrl C / X ghi một dấu chữ vào bảng tạm hệ điều hành (ghi đè ảnh cũ); khi dán, thấy dấu đó thì dán đối tượng nội bộ dù có ảnh. Đã thêm một câu vào SPEC §8.6. → **Đợt 1 (0.6.20)**, kèm một kiểm tự động.
 - **L3 Tô từng từ khi dạy:** chỉ có khi dòng là chữ thường và đủ số từ; dòng có Đậm / Nghiêng / Gạch chân hoặc lệch số từ thì chỉ tô cả dòng (`wordTokens` ở `src/lecture/script.ts`), nên "có câu tô chạy, có câu không". → Đợt 1.
 - **L4 Script nhập tay:** hiện tô cả dòng theo độ dài chữ. **Người dùng chốt: không tô gì cả, chỉ hiển thị.** → Đợt 1.
 
@@ -33,9 +33,9 @@
 - **F14 Gen Âm** (Đợt 5, người dùng chốt đưa vào mốc 6; mình hiểu "F4/ cứ đưa vào luôn" là F14): nhập script, tạo ra âm bằng OpenAI TTS, sau đó vẫn Tạo script để chạy highlight.
 
 ## Kế hoạch 0.6.20–0.6.24 (chờ lệnh "code" từng đợt; đều thuộc mốc 6)
-1. **0.6.20 · Thanh trên và Script:** L1, L3, L4, F6–F9, F13, F15. Schema không đổi.
+1. **0.6.20 · Thanh trên, Script, dán:** L1, L2, L3, L4, F6–F9, F13, F15. Schema không đổi.
 2. **0.6.21 · Loa, Audio, Video, Icon:** F4, F5, F10, F16, F17, F20. Khóa mới `config.shape = none` hoặc tương đương (tùy chọn, `formatVersion` giữ 3).
-3. **0.6.22 · Quiz và Card:** D1–D3, F1–F3, F11, F12; L2 nếu tái hiện. Khóa mới tùy chọn: `quiz.shared`, `optView.layout`, `look.labelColor`; cập nhật `course.schema.json`, `formatVersion` giữ 3, dữ liệu cũ đọc được (cols cũ → `col` / `row`).
+3. **0.6.22 · Quiz và Card:** D1–D3, F1–F3, F11, F12. Khóa mới tùy chọn: `quiz.shared`, `optView.layout`, `look.labelColor`; cập nhật `course.schema.json`, `formatVersion` giữ 3, dữ liệu cũ đọc được (cols cũ → `col` / `row`).
 4. **0.6.23 · Icon Note:** F18, F19. Dữ liệu `config.note` không đổi.
 5. **0.6.24 · Gen Âm:** F14 (`src/core/tts.ts` mới, mục "Tạo âm từ script" ở Panel Audio, dùng chung khóa `sc.stt`).
 - Mỗi đợt: tăng số phiên bản, viết kiểm tự động (chưa chạy), cập nhật `schema` nếu cần, ghi nhật ký, rồi dừng chờ "chạy test".
@@ -590,3 +590,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: **bản 0.6.19**: Script phần còn lại: nút Script cạnh Reset / Tạm dừng (nút loa và đối tượng Audio), khung Script 3:4 / toàn màn hình có thanh phát, tô dòng / từ theo lúc đọc, bấm dòng nhảy tới; Panel nhập / dán, sửa, định dạng, ngắt / gộp / xóa dòng; sửa lỗi mã hóa chữ script; kiểm mới `src/lecture/script.test.ts`, `e2e/script-khi-day.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: **chạy test 0.6.16–0.6.19 + hồi quy: đơn vị 239/239, trình duyệt 295/295.** Lần đầu 2 kiểm đỏ do kiểm lỗi thời, không phải lỗi app: `kiem-tay-3` mục 6 (menu course nay có thêm nhóm "Cài đặt app" từ 0.6.16) và `script-khi-day` (Ctrl Z khi con trỏ còn ở vùng chữ thuộc về vùng chữ, phải Esc rời vùng trước). Đã sửa kiểm.
 - 14/11/2026: **kiểm tay lần 4 (0.6.19)**: người dùng ghi 38 mục trên doc; mình kiểm lại bằng trình duyệt thật (xác nhận L1, L3, L4; L2 chưa tái hiện; CORS không kiểm được); người dùng chốt Q1 Giữ nguyên, Q2 gọi được, L4 không tô script tay, đưa Gen Âm (F14) vào mốc 6; **`SPEC.md` bản 1.4** (người dùng cho phép bổ sung đặc tả); ghi kế hoạch 5 đợt 0.6.20–0.6.24; chưa code, không đổi số phiên bản (vẫn 0.6.19).
+- 14/11/2026: **L2 đã tái hiện** (bảng tạm hệ điều hành còn ảnh thì Ctrl V chèn Hình thay vì dán card đã cắt); thêm vào SPEC §8.6 và chuyển sang Đợt 1 (0.6.20). Người dùng đồng ý để mình tự quyết các chỗ "Tự quyết (kiểm tay lần 4)" (coi như đã duyệt). Chưa code.
