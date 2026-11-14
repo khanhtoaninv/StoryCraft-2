@@ -12,7 +12,7 @@ import { isTimed, mergeLines, splitLine } from '../lecture/script';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
 import { store, useEditor } from './ctx';
-import { applyInline, contentFromDom } from './richEdit';
+import { applyInline, caretSplit, contentFromDom } from './richEdit';
 import {
   cancelScript,
   clearScript,
@@ -25,31 +25,7 @@ import {
   useSttConfig,
 } from './scriptOps';
 
-/** Chữ (định dạng chuẩn) trước và sau con trỏ trong vùng sửa `root`; null nếu con trỏ không ở đó. */
-function splitAtCaret(
-  root: HTMLElement,
-): { before: string; after: string; atStart: boolean } | null {
-  const sel = window.getSelection();
-  if (!sel || !sel.rangeCount) return null;
-  const range = sel.getRangeAt(0);
-  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
-  const pre = document.createRange();
-  pre.selectNodeContents(root);
-  pre.setEnd(range.startContainer, range.startOffset);
-  const post = document.createRange();
-  post.selectNodeContents(root);
-  post.setStart(range.endContainer, range.endOffset);
-  const a = document.createElement('div');
-  a.append(pre.cloneContents());
-  const b = document.createElement('div');
-  b.append(post.cloneContents());
-  const theme = store.course.theme;
-  return {
-    before: contentFromDom(a, theme),
-    after: contentFromDom(b, theme),
-    atStart: range.collapsed && pre.toString() === '',
-  };
-}
+const splitAtCaret = (root: HTMLElement) => caretSplit(root, store.course.theme);
 
 /** `src` là tham chiếu "asset:<id>" của tệp âm; link hoặc giọng máy thì không có script. */
 export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?: string }) {

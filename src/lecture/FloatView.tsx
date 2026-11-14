@@ -6,6 +6,7 @@ import type { Course } from '../core/types';
 import { isList, parseDoc, type DocBlock } from './doc';
 import { ControlButton } from './LayerMedia';
 import { assetSrc, youtubeId } from './ObjectView';
+import { plainText } from './rich';
 import { RichText } from './RichText';
 import { colorOf, fontFamily, unit } from './theme';
 
@@ -280,5 +281,127 @@ export function QuickNote({
         <DocContent course={course} body={body} />
       </div>
     </FloatFrame>
+  );
+}
+
+/** Đoạn chữ ngắn đầu Note cho khung nhỏ: nối chữ các khối đầu (bỏ media), cắt có dấu …. */
+export function notePeekText(body: string, max = 160): string {
+  const parts: string[] = [];
+  for (const b of parseDoc(body)) {
+    if (b.t === 'fig') continue;
+    const s = plainText(isList(b) ? b.items.join(' · ') : b.html).trim();
+    if (s) parts.push(s);
+    if (parts.join(' ').length > max) break;
+  }
+  const s = parts.join(' ');
+  return s.length > max ? `${s.slice(0, max).trimEnd()}…` : s;
+}
+
+/**
+ * Bước một của Icon Note khi dạy (SPEC §10.4, bản 1.4): khung nhỏ ngay cạnh nút, mở về phía còn chỗ;
+ * hiện tiêu đề và ảnh đầu (nếu khối đầu là ảnh) hoặc một đoạn chữ ngắn; nút phóng to mở khung Note
+ * (3:4 hoặc toàn màn hình theo "Mở ở"). Bấm ra ngoài thì đóng; không có nền tối, không dừng âm.
+ */
+export function NotePeek({
+  course,
+  obj,
+  title,
+  body,
+  onOpen,
+  onClose,
+}: {
+  course: Course;
+  obj: { x: number; y: number; w: number; h: number };
+  title: string;
+  body: string;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
+  const theme = course.theme;
+  const u = unit(course.frame);
+  const { w, h } = course.frame;
+  const sp = theme.tokens.space;
+  const gap = sp.sm * u;
+  const pad = sp.md * u;
+  const W = 440 * u;
+  const H = 400 * u;
+  // Bên phải nút nếu đủ chỗ, không thì bên trái; trên dưới giữ trong khung slide.
+  const right = obj.x + obj.w + gap + W <= w;
+  const left = right ? obj.x + obj.w + gap : Math.max(0, obj.x - gap - W);
+  const top = Math.min(Math.max(0, obj.y), Math.max(0, h - H));
+  const blocks = parseDoc(body);
+  const first = blocks[0];
+  const img = first?.t === 'fig' && first.kind === 'image' ? assetSrc(course, first.src) : null;
+  const text = img ? '' : notePeekText(body);
+  const sz = docSizes(course);
+  return (
+    <div
+      className="lt-peek"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Bấm ra ngoài khung (vùng trong suốt phủ slide) thì đóng. */}
+      <div className="lt-peek__out" data-testid="note-peek-out" onClick={onClose} />
+      <div
+        className="lt-peek__box"
+        role="dialog"
+        aria-label={`Note: ${title}`}
+        data-testid="note-peek"
+        data-side={right ? 'r' : 'l'}
+        style={{
+          left,
+          top,
+          width: W,
+          maxHeight: H,
+          padding: pad,
+          gap: gap,
+          borderRadius: (theme.tokens.radius.card ?? 0) * u,
+          background: colorOf(theme, 'card'),
+          color: colorOf(theme, 'ink'),
+          boxShadow: theme.tokens.shadow?.soft ?? 'none',
+          fontFamily: fontFamily(theme.tokens.font.body),
+          fontSize: sz.p,
+        }}
+      >
+        <div className="lt-peek__head" style={{ gap }}>
+          <h2
+            className="lt-peek__title"
+            style={{
+              fontFamily: fontFamily(theme.tokens.font.heading),
+              fontSize: sz.h2,
+              fontWeight: 800,
+            }}
+          >
+            {title || 'Note'}
+          </h2>
+          <ControlButton
+            theme={theme}
+            u={u}
+            icon="expand"
+            label="Phóng to"
+            plain
+            onClick={onOpen}
+            testId="note-peek-open"
+          />
+        </div>
+        {img ? (
+          <img
+            className="lt-peek__img"
+            data-testid="note-peek-img"
+            src={img}
+            alt=""
+            draggable={false}
+            style={{ borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.5 }}
+            onClick={onOpen}
+          />
+        ) : (
+          text && (
+            <p className="lt-peek__text" data-testid="note-peek-text" onClick={onOpen}>
+              {text}
+            </p>
+          )
+        )}
+      </div>
+    </div>
   );
 }
