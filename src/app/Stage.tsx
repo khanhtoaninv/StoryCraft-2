@@ -70,6 +70,13 @@ const SNAP_PX = 6;
 const DRAG_START_PX = 3;
 export const INSERT_MIME = 'application/x-storycraft-insert';
 
+/** Tay nắm chiều cao ảnh của card: ảnh nào (`kind`), kéo theo trục nào, và khung ảnh (tọa độ logic). */
+interface ImgEdge {
+  kind: 'shared' | 'q' | 'card';
+  axis: 'x' | 'y';
+  r: Rect;
+}
+
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 const HANDLES: Record<Handle, [number, number]> = {
   nw: [-1, -1],
@@ -918,6 +925,98 @@ export function Stage() {
     );
   };
 
+  /**
+   * Tay nắm kéo chiều cao ảnh của card (0.6.26, kiểm tay H6): đo khung ảnh trong card đang chọn.
+   * Ảnh câu hỏi của Quiz Card và ảnh của Content Card dùng `look.mediaPct` (20–80 %, bố cục ngang thì là
+   * % chiều rộng); ảnh chung của Quiz Card dùng `shared.imgH` (% so với bề rộng ảnh).
+   */
+  const measureImgEdge = (o: Obj | null): ImgEdge | null => {
+    const root = frameRef.current;
+    if (!o || !root || (o.type !== 'quizCard' && o.type !== 'contentCard')) return null;
+    const card = root.querySelector<HTMLElement>(`[data-oid="${o.id}"]`);
+    if (!card) return null;
+    let kind: ImgEdge['kind'] = 'card';
+    let pic: HTMLElement | null = null;
+    let axis: 'x' | 'y' = 'y';
+    if (o.type === 'quizCard') {
+      const shared = card.querySelector<HTMLElement>('.lq-shared__img');
+      const qpic = card.querySelector<HTMLElement>('.lq-q > .lq-media');
+      if (shared && (store.getState().part === 'shared' || !qpic)) {
+        pic = shared;
+        kind = 'shared';
+      } else if (qpic) {
+        pic = qpic;
+        kind = 'q';
+        axis = card.querySelector('.lq')?.getAttribute('data-layout') === 'row' ? 'x' : 'y';
+      }
+    } else {
+      const lc = card.querySelector<HTMLElement>('.lc');
+      pic = card.querySelector<HTMLElement>('.lc > .lc-media');
+      const layout = lc?.dataset.layout;
+      if (!pic || layout === 'cover') return null;
+      axis = layout === 'row' ? 'x' : 'y';
+    }
+    if (!pic) return null;
+    const fr = root.getBoundingClientRect();
+    const b = pic.getBoundingClientRect();
+    const r = {
+      x: (b.left - fr.left) / scale,
+      y: (b.top - fr.top) / scale,
+      w: b.width / scale,
+      h: b.height / scale,
+    };
+    return {
+      kind,
+      axis,
+      r: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) },
+    };
+  };
+
+  const startImgResize = (e: ReactPointerEvent, o: Obj, edge: ImgEdge) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const card = frameRef.current?.querySelector<HTMLElement>(`[data-oid="${o.id}"]`);
+    if (!card) return;
+    const pic = card.querySelector<HTMLElement>(
+      edge.kind === 'shared'
+        ? '.lq-shared__img'
+        : edge.kind === 'q'
+          ? '.lq-q > .lq-media'
+          : '.lc > .lc-media',
+    );
+    const box =
+      edge.kind === 'q'
+        ? pic?.closest<HTMLElement>('.lq-q')
+        : card.querySelector<HTMLElement>('.lc');
+    if (!pic) return;
+    const w0 = pic.offsetWidth || 1;
+    const h0 = pic.offsetHeight || 1;
+    const p0 = toLogical(e.clientX, e.clientY);
+    const clamp = (v: number, a: number, b: number) => Math.round(Math.min(b, Math.max(a, v)));
+    store.breakMerge();
+    track(
+      (ev) => {
+        const p = toLogical(ev.clientX, ev.clientY);
+        if (edge.kind === 'shared')
+          setCardPath(
+            o.id,
+            'shared.imgH',
+            clamp(((h0 + p.y - p0.y) / w0) * 100, 20, 200),
+            `imgh:${o.id}`,
+          );
+        else {
+          const whole = edge.axis === 'y' ? box?.clientHeight || 1 : box?.clientWidth || 1;
+          const size = edge.axis === 'y' ? h0 + (p.y - p0.y) : w0 + (p.x - p0.x);
+          setCardPath(o.id, 'look.mediaPct', clamp((size / whole) * 100, 20, 80), `imgh:${o.id}`);
+        }
+      },
+      () => store.breakMerge(),
+    );
+  };
+  /** Bấm đúp tay nắm: về mặc định (theo mẫu). */
+  const resetImgSize = (o: Obj, edge: ImgEdge) =>
+    setCardPath(o.id, edge.kind === 'shared' ? 'shared.imgH' : 'look.mediaPct', null);
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const el = e.target as HTMLElement;
@@ -1347,6 +1446,27 @@ export function Stage() {
   // Khung của thứ đang chọn: chỗ đặt quick menu.
   const quickAnchor = selObjs.length ? (union(selObjs.map((o) => boxFor(o).r)) ?? null) : null;
   const cropRect = cropping ? geom.get(cropping) : null;
+  // Tay nắm chiều cao ảnh của card đang chọn: đo lại sau mỗi lần vẽ, chỉ đặt state khi đổi vị trí.
+  const [imgEdge, setImgEdge] = useState<ImgEdge | null>(null);
+  const wantEdge = single && !single.locked && !locked && !editing && !cropping && !drag;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- đo DOM sau mỗi lần vẽ; so sánh bên dưới chặn lặp
+  useLayoutEffect(() => {
+    const next = wantEdge ? measureImgEdge(single) : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- vị trí khung ảnh chỉ đo được sau khi card đã vẽ
+    setImgEdge((prev) =>
+      prev === next ||
+      (prev &&
+        next &&
+        prev.kind === next.kind &&
+        prev.axis === next.axis &&
+        prev.r.x === next.r.x &&
+        prev.r.y === next.r.y &&
+        prev.r.w === next.r.w &&
+        prev.r.h === next.r.h)
+        ? prev
+        : next,
+    );
+  });
   // Trạng thái đang xem (Click / Selected / Disabled) áp cho các đối tượng đang chọn.
   const states = stateView ? Object.fromEntries(sel.map((id) => [id, stateView])) : undefined;
   const viewCtx = {
@@ -1497,6 +1617,32 @@ export function Stage() {
                   onPointerDown={startMultiRotate}
                 />
               </div>
+            )}
+            {imgEdge && single && wantEdge && (
+              <div
+                className={`ov-space ov-space--${imgEdge.axis === 'y' ? 'y' : 'x'} ov-imgedge`}
+                data-chrome
+                data-testid="img-resize"
+                data-edge={imgEdge.kind}
+                title="Kéo để đổi chiều cao ảnh (bấm đúp: về mặc định)"
+                style={
+                  imgEdge.axis === 'y'
+                    ? {
+                        left: imgEdge.r.x + imgEdge.r.w * 0.35,
+                        width: imgEdge.r.w * 0.3,
+                        top: imgEdge.r.y + imgEdge.r.h - 3 * inv,
+                        height: 6 * inv,
+                      }
+                    : {
+                        left: imgEdge.r.x + imgEdge.r.w - 3 * inv,
+                        width: 6 * inv,
+                        top: imgEdge.r.y + imgEdge.r.h * 0.35,
+                        height: imgEdge.r.h * 0.3,
+                      }
+                }
+                onPointerDown={(e) => startImgResize(e, single, imgEdge)}
+                onDoubleClick={() => resetImgSize(single, imgEdge)}
+              />
             )}
             {cropRect && (
               <div className="ov-crop" data-testid="crop-box" style={boxStyle(cropRect)}>

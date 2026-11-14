@@ -1001,7 +1001,8 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
   const sh = shared ?? {};
   const videoSrc = srcOf(ctx.course, sh.video);
   const empty = !sh.text && !sh.img && !sh.audio && !videoSrc;
-  if (empty && ctx.play) return null;
+  // Chưa có nội dung chung nào thì không hiện khung (cả khi soạn, kiểm tay 0.6.25).
+  if (empty) return null;
   return (
     <div className="lq-shared" data-part="shared" data-testid="quiz-shared">
       {videoSrc ? (
@@ -1033,8 +1034,18 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
             src={sh.img}
             className="lq-shared__media lq-shared__img"
             crop={sh.crop}
-            // Độ rộng < 100 %: thu hẹp bề ngang, giữ chiều cao như cũ (cao hơn thì card tràn và tự ẩn phần).
-            style={sh.imgPct ? { width: `${sh.imgPct}%`, alignSelf: 'center' } : undefined}
+            // Độ rộng < 100 %: thu hẹp bề ngang. Chiều cao đặt theo tỉ lệ với bề rộng (`imgH`, kéo mép
+            // dưới ảnh); chưa đặt thì giữ như cũ (cao hơn thì card tràn và tự ẩn phần).
+            style={
+              sh.imgPct || sh.imgH
+                ? {
+                    ...(sh.imgPct ? { width: `${sh.imgPct}%`, alignSelf: 'center' } : {}),
+                    ...(sh.imgH
+                      ? { aspectRatio: `100 / ${sh.imgH}`, height: 'auto', flex: 'none' }
+                      : {}),
+                  }
+                : undefined
+            }
           />
         )
       )}
@@ -1135,7 +1146,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
         data-kind={q.kind}
         data-done={qs.done ? (qs.ok ? 'ok' : 'fail') : undefined}
       >
-        {show('img') && !variant.label && (
+        {show('img') && !variant.label && (!!q.media?.img || !!env.sample) && (
           <Pic
             env={env}
             src={q.media?.img}

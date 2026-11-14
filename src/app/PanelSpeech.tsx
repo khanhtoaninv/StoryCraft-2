@@ -11,7 +11,13 @@ import { confirmDialog } from '../ui/overlay';
 import { store } from './ctx';
 import { setProps } from './commands';
 import { assetName } from './panelKit';
-import { cancelScript, generateSpeech, speechKey, useScriptRunning } from './scriptOps';
+import {
+  cancelScript,
+  generateSpeech,
+  speechKey,
+  useScriptRunning,
+  type SpeechTarget,
+} from './scriptOps';
 
 /** Chữ ban đầu: script của tệp âm đang gán (nếu có), mỗi dòng một dòng. */
 function initialText(src: unknown): string {
@@ -28,9 +34,9 @@ export async function confirmReplaceAudio(src: unknown, by: 'upload' | 'gen'): P
   if (typeof src !== 'string' || !src) return true;
   const r = await confirmDialog({
     title: 'Thay âm đang có?',
-    body: `Nút Audio chỉ có một âm. ${
+    body: `Mỗi chỗ gán âm chỉ có một âm. ${
       by === 'upload' ? 'Tải tệp mới' : 'Tạo âm mới'
-    } sẽ gỡ âm đang có (${assetName(src)}) khỏi nút. Tệp cũ vẫn còn trong thư viện; hoàn tác được bằng Ctrl Z.`,
+    } sẽ gỡ âm đang có (${assetName(src)}) khỏi chỗ này. Tệp cũ vẫn còn trong thư viện; hoàn tác được bằng Ctrl Z.`,
     confirmLabel: by === 'upload' ? 'Gỡ và tải lên' : 'Gỡ và tạo âm',
     danger: true,
   });
@@ -49,18 +55,32 @@ export async function removeAudioSrc(o: Obj) {
   setProps([o.id], { config: { ...o.config, src: null } });
 }
 
-export function SpeechSection({ o }: { o: Obj }) {
-  const src = o.config?.src;
+/**
+ * Khối Tạo âm của một chỗ gán âm. Mặc định là nút Audio (`config.src`); 0.6.26: dùng được cho âm
+ * của Hình / Text (`audios`), Content Card và Quiz Card (đường dẫn trong dữ liệu card) qua `target`.
+ * `tag` phân biệt các chỗ âm của cùng một đối tượng (trạng thái "đang tạo", hộp mở / đóng).
+ */
+export function SpeechSection({
+  o,
+  src = o.config?.src,
+  target = { kind: 'config' },
+  tag = '',
+}: {
+  o: Obj;
+  src?: unknown;
+  target?: SpeechTarget;
+  tag?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(() => initialText(src));
   const [voice, setVoice] = useState<string>(TTS_DEFAULT_VOICE);
-  const busy = useScriptRunning(speechKey(o.id));
+  const busy = useScriptRunning(speechKey(o.id, tag));
   const n = text.trim().length;
   const over = n > TTS_MAX_CHARS;
 
   const run = async () => {
     if (!(await confirmReplaceAudio(src, 'gen'))) return;
-    await generateSpeech(o.id, text, voice);
+    await generateSpeech(o.id, text, voice, target, tag);
   };
 
   if (!open && !busy)
@@ -130,7 +150,7 @@ export function SpeechSection({ o }: { o: Obj }) {
           <button
             type="button"
             className="ui-btn ui-btn--line"
-            onClick={() => cancelScript(speechKey(o.id))}
+            onClick={() => cancelScript(speechKey(o.id, tag))}
           >
             Hủy
           </button>

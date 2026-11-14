@@ -15,6 +15,7 @@ import { blobToDataUrl, speechFileName, synthesize, TTS_MAX_CHARS } from '../cor
 import { newId } from '../core/ids';
 import { draftLayer } from '../core/store';
 import type { ScriptLine } from '../core/types';
+import { setPath } from '../lecture/card/model';
 import { linesFromText } from '../lecture/script';
 import { confirmDialog, toast } from '../ui/overlay';
 import { store } from './ctx';
@@ -209,15 +210,30 @@ export const fmtTime = (t: number) => {
 };
 
 /** Khóa trạng thái "đang tạo âm" của đối tượng (dùng chung bảng trạng thái với tạo script). */
-export const speechKey = (objId: string) => `tts:${objId}`;
+export const speechKey = (objId: string, tag = '') => `tts:${objId}${tag ? `:${tag}` : ''}`;
 
 /**
- * Tạo âm từ chữ (Gen Âm, SPEC §12.4) cho đối tượng Audio `objId`: gửi chữ tới OpenAI (tts-1, mp3),
- * lưu tệp vào thư viện như tệp tải lên và gán cho đối tượng; chữ đã nhập thành script nhập tay của
- * tệp mới (Script trình chiếu). Một bước hoàn tác. Trả về true nếu xong.
+ * Chỗ nhận âm vừa tạo (0.6.26): `config` = nút Audio (`config.src`); `audios` = âm thứ `index` của
+ * Hình / Text; `card` = một đường dẫn trong dữ liệu Content Card / Quiz Card (kèm phần cần bật).
  */
-export async function generateSpeech(objId: string, text: string, voice: string): Promise<boolean> {
-  const key = speechKey(objId);
+export type SpeechTarget =
+  | { kind: 'config' }
+  | { kind: 'audios'; index: number }
+  | { kind: 'card'; path: string; partOn?: string };
+
+/**
+ * Tạo âm từ chữ (Gen Âm, SPEC §12.4) cho một chỗ gán âm của đối tượng `objId`: gửi chữ tới OpenAI
+ * (tts-1, mp3), lưu tệp vào thư viện như tệp tải lên và gán vào `target`; chữ đã nhập thành script
+ * nhập tay của tệp mới (Script trình chiếu). Một bước hoàn tác. Trả về true nếu xong.
+ */
+export async function generateSpeech(
+  objId: string,
+  text: string,
+  voice: string,
+  target: SpeechTarget = { kind: 'config' },
+  tag = '',
+): Promise<boolean> {
+  const key = speechKey(objId, tag);
   if (running.has(key)) return false;
   const input = text.trim();
   if (!input) {
@@ -260,11 +276,30 @@ export async function generateSpeech(objId: string, text: string, voice: string)
         src,
         ...(lines.length ? { script: { lines } } : {}),
       };
-      o.config = { ...(o.config ?? {}), src: `asset:${assetId}` };
+      const ref = `asset:${assetId}`;
+      if (target.kind === 'config') o.config = { ...(o.config ?? {}), src: ref };
+      else if (target.kind === 'audios') {
+        const list = [...(o.audios ?? [])];
+        while (list.length < target.index) list.push(null);
+        list[target.index] = ref;
+        o.audios = list;
+      } else {
+        const data = (
+          o.type === 'quizCard' ? o.quiz : o.type === 'contentCard' ? o.card : (o.config ??= {})
+        ) as Record<string, unknown> | undefined;
+        if (!data) return;
+        setPath(data, target.path, ref);
+        // Tạo âm là để nghe: phần đang tắt thì bật luôn (như tải lên).
+        if (target.partOn)
+          data.parts = {
+            ...((data.parts as Record<string, boolean>) ?? {}),
+            [target.partOn]: true,
+          };
+      }
       done = true;
     });
     if (!done) {
-      toast('Đối tượng Audio không còn trên slide này: chưa gán âm.', 'warn');
+      toast('Đối tượng không còn trên slide này: chưa gán âm.', 'warn');
       return false;
     }
     toast('Đã tạo âm. Chữ đã nhập là Script trình chiếu của âm này.');

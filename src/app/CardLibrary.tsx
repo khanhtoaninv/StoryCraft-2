@@ -25,7 +25,7 @@ export function CardThumb({
   width?: number;
 }) {
   const k = width / obj.w;
-  const env = { obj, ctx: { course, layer: NO_LAYER, play: true }, live: false };
+  const env = { obj, ctx: { course, layer: NO_LAYER, play: true }, live: false, sample: true };
   return (
     <div className="cl-thumb" style={{ width, height: Math.round(obj.h * k) }} aria-hidden="true">
       <div

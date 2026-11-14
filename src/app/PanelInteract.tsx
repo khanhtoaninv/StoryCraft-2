@@ -36,6 +36,7 @@ import {
 } from './interact';
 import { assetName, FileButton, useCtx } from './panelKit';
 import { ScriptSection } from './PanelScript';
+import { SpeechSection } from './PanelSpeech';
 
 // ---------- Bảng sự kiện và hành động ----------
 
@@ -829,6 +830,16 @@ export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) 
           )}
         </Row>
       ))}
+      {list.map((a, i) => (
+        // Tạo âm từ chữ cho từng chỗ âm của Hình / Text (0.6.26).
+        <SpeechSection
+          key={`speech-${i}`}
+          o={o}
+          src={a}
+          tag={`a${i}`}
+          target={{ kind: 'audios', index: i }}
+        />
+      ))}
       {list.map((a, i) =>
         typeof a === 'string' && a.startsWith('asset:') ? (
           <ScriptSection
@@ -844,6 +855,15 @@ export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) 
           accept="audio/*"
           testId="audio-file"
           onFile={(f) => addAudioFile(o.id, f)}
+        />
+      )}
+      {filled < max && list.every(Boolean) && (
+        <SpeechSection
+          key={`speech-new-${list.length}`}
+          o={o}
+          src={null}
+          tag={`a${list.length}`}
+          target={{ kind: 'audios', index: list.length }}
         />
       )}
       {badge && (

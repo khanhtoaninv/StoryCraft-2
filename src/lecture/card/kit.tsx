@@ -23,6 +23,11 @@ export interface CardEnv {
   ctx: ViewCtx;
   /** Đang dạy / xem trước (tương tác được). Ảnh thu nhỏ và lúc soạn thì false. */
   live: boolean;
+  /**
+   * true = ảnh thu nhỏ trong thư viện card: phần chưa có nội dung vẫn vẽ khung mẫu cho dễ hình dung.
+   * Còn lại (soạn, dạy) phần chưa có nội dung thì không hiện khung (kiểm tay 0.6.25, 0.6.26).
+   */
+  sample?: boolean;
 }
 
 export function srcOf(course: Course, ref: string | null | undefined): string | null {

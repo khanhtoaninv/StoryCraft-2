@@ -81,6 +81,7 @@ import { editCard, saveCardTemplate, setCardPath, setCardPreset, showItem } from
 import { store, useEditor } from './ctx';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { ScriptSection } from './PanelScript';
+import { confirmReplaceAudio, SpeechSection } from './PanelSpeech';
 
 // ---------- Ô dùng chung ----------
 
@@ -370,8 +371,24 @@ function AssetRow({
         label={`Tải ${label.toLowerCase()} lên…`}
         accept={accept}
         testId={testId}
-        onFile={(f) => attachToPath(o, f, type, `Gắn ${label.toLowerCase()}`, path, partOn)}
+        onFile={(f) =>
+          void (async () => {
+            // Một chỗ gán âm chỉ có một âm: đang có âm thì hỏi gỡ trước khi tải lên.
+            if (type === 'audio' && !(await confirmReplaceAudio(value, 'upload'))) return;
+            attachToPath(o, f, type, `Gắn ${label.toLowerCase()}`, path, partOn);
+          })()
+        }
       />
+      {type === 'audio' && (
+        // Tạo âm từ chữ cho đúng chỗ âm này (0.6.26), ngay dưới nút tải lên.
+        <SpeechSection
+          key={`${o.id}:${path}`}
+          o={o}
+          src={value}
+          tag={path}
+          target={{ kind: 'card', path, partOn }}
+        />
+      )}
       {type === 'audio' && typeof value === 'string' && value.startsWith('asset:') && (
         // Mọi âm trong card đều có Script như âm của khối (kiểm tay 0.6.22 D4), đặt ngay dưới âm đó.
         <ScriptSection src={value} title={`Script ${label.toLowerCase()}`} />
@@ -1853,6 +1870,24 @@ function SharedFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
               suffix="%"
               onChange={(v) => setCardPath(o.id, 'shared.imgPct', v >= 100 ? null : v)}
             />
+          </Row>
+          <Row label="Chiều cao ảnh">
+            <NumberField
+              label="Chiều cao ảnh chung (% bề rộng)"
+              value={sh.imgH ?? 56}
+              min={20}
+              max={200}
+              suffix="%"
+              onChange={(v) => setCardPath(o.id, 'shared.imgH', v)}
+            />
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!sh.imgH}
+              onClick={() => setCardPath(o.id, 'shared.imgH', null)}
+            >
+              Đặt lại
+            </button>
           </Row>
         </>
       )}

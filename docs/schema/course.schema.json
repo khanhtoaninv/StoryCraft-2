@@ -222,7 +222,8 @@
           "type": "object", "additionalProperties": false,
           "properties": { "text": { "type": "string" }, "img": { "type": ["string", "null"] }, "audio": { "type": ["string", "null"] }, "video": { "type": ["string", "null"] },
             "crop": { "type": ["object", "null"], "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "zoom": { "type": "number" } } },
-            "imgPct": { "type": ["number", "null"], "minimum": 20, "maximum": 100 } }
+            "imgPct": { "type": ["number", "null"], "minimum": 20, "maximum": 100 },
+            "imgH": { "type": ["number", "null"], "minimum": 20, "maximum": 200 } }
         },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "shuffle": { "type": "boolean" },

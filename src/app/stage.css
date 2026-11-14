@@ -192,6 +192,11 @@
   position: absolute;
   inset: calc(-9px * var(--inv));
 }
+/* Tay nắm chiều cao ảnh của card (kéo mép dưới ảnh; ảnh ở bố cục ngang thì kéo mép phải). */
+.ov-imgedge {
+  background: var(--ui-accent);
+  box-shadow: 0 0 0 calc(1.5px * var(--inv)) var(--ui-surface);
+}
 .ov-space--x {
   cursor: ew-resize;
 }

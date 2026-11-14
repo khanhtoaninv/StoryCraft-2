@@ -250,6 +250,14 @@ test('D8: bấm phần Ảnh của Content Card: khối "Phần: Ảnh" ở đ�
   page,
 }) => {
   const cc = await insert(page, 'Content Card', 'media-vertical');
+  // Chưa có ảnh thì không hiện khung ảnh (0.6.26): gắn ảnh trước khi bấm phần Ảnh.
+  await editCourse(
+    page,
+    `d.library.i_a = { name: 'a.png', type: 'image', src: 'data:image/png;base64,${PNG.toString('base64')}' };
+     const o = d.scenes.flatMap((s) => s.slides).flatMap((s) => s.layers)
+       .flatMap((l) => l.objects).find((x) => x.type === 'contentCard');
+     o.card.media = { ...(o.card.media ?? {}), img: 'asset:i_a' };`,
+  );
   await canvas(page).click({ position: { x: 5, y: 5 } });
   await canvas(page).locator(`[data-oid="${cc.id}"] [data-part="img"]`).first().click();
   expect((await state(page)).part).toBe('img');
@@ -359,7 +367,7 @@ test('F1 / F4: Tạo âm nằm dưới Tải âm lên, mở ra Script đầu và
   await p
     .getByTestId('media-file')
     .setInputFiles({ name: 'tom.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('ID3-x') });
-  await expect(dialog(page)).toContainText('Nút Audio chỉ có một âm');
+  await expect(dialog(page)).toContainText('Mỗi chỗ gán âm chỉ có một âm');
   await dialog(page).getByRole('button', { name: 'Thôi' }).click();
   await expect(p.getByTestId('media-name')).toHaveText('Hello Tom. I like cats..mp3');
   await p

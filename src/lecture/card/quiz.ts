@@ -125,6 +125,8 @@ export interface QuizShared {
   crop?: { x: number; y: number; zoom: number } | null;
   /** Độ rộng ảnh chung (% bề ngang vùng nội dung, 20–100); thiếu = hết bề ngang, cao cố định. */
   imgPct?: number | null;
+  /** Chiều cao ảnh chung (% so với bề rộng ảnh, 20–200); thiếu = theo mẫu (16:9). Kéo mép dưới ảnh trên màn thao tác. */
+  imgH?: number | null;
 }
 
 export type OptLayout = 'preset' | 'col' | 'row';

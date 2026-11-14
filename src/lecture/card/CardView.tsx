@@ -123,7 +123,7 @@ function Media({ env, card, show }: FormProps) {
   let i = 0;
   return (
     <>
-      {show('img') && (
+      {show('img') && (!!card.media?.img || !!videoSrc || !!env.sample) && (
         <Pic
           env={env}
           src={card.media?.img}
@@ -434,7 +434,9 @@ function Compare({ env, card, show }: FormProps) {
               className="lc-cmp__head"
               value={col.title}
             />
-            {c.showImg && <Pic env={env} src={col.img} part={`col:${i}`} className="lc-cmp__img" />}
+            {c.showImg && (!!col.img || !!env.sample) && (
+              <Pic env={env} src={col.img} part={`col:${i}`} className="lc-cmp__img" />
+            )}
             <ul className="lc-list" data-mark={mark}>
               {(col.items ?? []).map((it, j) => (
                 <li key={j}>
@@ -473,8 +475,10 @@ function Flash({ env, card }: { env: CardEnv; card: CardData }) {
     const video = srcOf(env.ctx.course, d.video);
     return (
       <div className="lc-face" data-face={which} data-part={which} aria-hidden={cur !== which}>
-        {(d.img || slot.img) && <Pic env={env} src={d.img} part={which} className="lc-face__img" />}
-        {(video || slot.video) &&
+        {(d.img || (slot.img && env.sample)) && (
+          <Pic env={env} src={d.img} part={which} className="lc-face__img" />
+        )}
+        {(video || (slot.video && env.sample)) &&
           (video ? (
             <video
               className="lc-face__video"

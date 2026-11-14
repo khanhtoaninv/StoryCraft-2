@@ -193,10 +193,12 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
-  await expect(canvas(page).getByTestId('quiz-shared')).toBeVisible();
+  // Bật phần nhưng chưa có nội dung nào thì không hiện khung (0.6.26).
+  await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
   const area = panel(page).getByLabel('Chữ chung', { exact: true });
   await area.fill('Đọc đoạn văn rồi trả lời.');
   await area.blur();
+  await expect(canvas(page).getByTestId('quiz-shared')).toBeVisible();
   expect((await objByName(page, card.name)).quiz.shared).toEqual({
     text: 'Đọc đoạn văn rồi trả lời.',
   });

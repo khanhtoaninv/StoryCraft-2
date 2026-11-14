@@ -77,7 +77,9 @@ export function revealPart(part: string) {
       return own;
     }
     const input = field ? root.querySelector<HTMLElement>(`[aria-label="${field}"]`) : null;
-    if (input) return (input.closest('.ui-row, .pn-row, label') as HTMLElement | null) ?? input;
+    // Quiz Card (0.6.26, kiểm tay H7): đưa cả khối chứa ô (tiêu đề mục, dòng "Câu x / y") lên đầu,
+    // không chỉ riêng ô. Nhấp sáng vẫn ở ô để thấy đúng chỗ.
+    if (input) return (input.closest('.ui-section') as HTMLElement | null) ?? input;
     return root.querySelector<HTMLElement>('.pc-part[data-current]');
   };
   const go = (tries: number) => {

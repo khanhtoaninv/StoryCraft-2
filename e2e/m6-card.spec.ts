@@ -139,7 +139,10 @@ test('phần bật / tắt trên Panel; bấm một phần → Panel của phầ
   await panel(page).getByLabel('Mô tả', { exact: true }).fill('Chữ mới');
   await panel(page).getByLabel('Mô tả', { exact: true }).blur();
   await expect(root(page).locator('.lc-sub')).toHaveText('Chữ mới');
-  // Bấm phần Ảnh: Panel hiện ô ảnh (tải lên, khung cắt, phóng).
+  // Bấm phần Ảnh: Panel hiện ô ảnh (tải lên, khung cắt, phóng). Chưa có ảnh thì không hiện khung
+  // (0.6.26), nên gắn ảnh trước.
+  await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
+  await patchCard(page, `o.card.media.img = 'asset:a_pic';`);
   await root(page).locator('[data-part="img"]').click();
   await expect(panel(page).getByRole('button', { name: 'Phần: Ảnh' })).toBeVisible();
   await expect(panel(page).getByLabel('Phóng ảnh')).toBeVisible();
