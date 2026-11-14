@@ -37,6 +37,14 @@ export interface AudioScript {
   words?: ScriptWord[];
 }
 
+/** Nội dung của Icon Note (`config.note`, SPEC §3): `body` là nội dung kiểu blog (src/lecture/doc.ts). */
+export interface NoteData {
+  title?: string;
+  body?: string;
+  /** Mở ở khung 3:4 (mặc định) hay toàn màn hình. */
+  view?: 'popup' | 'full';
+}
+
 export interface Asset {
   name: string;
   type: 'image' | 'audio' | 'video';

@@ -207,6 +207,7 @@ export type InsertKind =
   | 'audio'
   | 'video'
   | 'icon'
+  | 'note'
   | 'button'
   | 'hotspot';
 
@@ -245,6 +246,20 @@ export function makeObject(
     video: { type: 'video', w: 288, h: 162, extra: { config: { src: null } } },
     // Icon mới: trong hình tròn nền sáng, cỡ M (xem ICON_SIZES ở app).
     icon: { type: 'icon', w: 96, h: 96, extra: { config: { icon: 'star', shape: 'circle' } } },
+    // Icon Note (nhóm Nút, SPEC §3): Icon tròn biểu tượng ghi chú, bấm mở khung Note.
+    note: {
+      type: 'icon',
+      w: 96,
+      h: 96,
+      extra: {
+        name: 'Note',
+        config: {
+          icon: 'note',
+          shape: 'circle',
+          note: { title: 'Ghi chú', body: '', view: 'popup' },
+        },
+      },
+    },
     button: { type: 'button', w: 360, h: 110, extra: { text: 'Button' } },
     hotspot: { type: 'hotspot', w: 300, h: 200, extra: { config: { shape: 'rect' } } },
   };

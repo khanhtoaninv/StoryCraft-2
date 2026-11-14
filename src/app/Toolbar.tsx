@@ -170,6 +170,7 @@ export function Toolbar() {
             items={[
               { id: 'button', label: 'Nút' },
               { id: 'icon', label: 'Icon' },
+              { id: 'note', label: 'Icon Note' },
             ]}
             onPick={(id) => insertObject(id as InsertKind)}
           />

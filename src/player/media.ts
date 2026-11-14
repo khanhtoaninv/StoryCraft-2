@@ -5,6 +5,8 @@ export interface SoundLog {
   kind: 'play' | 'tts' | 'stop' | 'end' | 'seek' | 'restart' | 'pause' | 'resume';
   /** Vị trí tua tới (0–1) của lần 'seek'. */
   at?: number;
+  /** Thời điểm tua tới (giây) khi tua theo dòng script. */
+  t?: number;
   src?: string;
   source?: string | null;
 }
@@ -28,6 +30,8 @@ export class Sound {
   private listeners = new Set<() => void>();
   /** Đối tượng có âm đang phát (để đổi biểu tượng). */
   playing: string | null = null;
+  /** Tham chiếu tệp âm đang phát ("asset:<id>" hoặc link); null khi không phát hoặc là giọng máy. */
+  current: string | null = null;
   /** Nhật ký cho kiểm tự động. */
   log: SoundLog[] = [];
   /** Các lần phát âm bấm chung của theme (cho kiểm tự động). */
@@ -124,9 +128,11 @@ export class Sound {
     if (!src) return;
     const el = new Audio(src);
     this.el = el;
+    this.current = ref;
     el.onended = () => {
       if (this.el !== el) return;
       this.el = null;
+      this.current = null;
       this.stopCurrent = null;
       this.setPlaying(null);
       this.log.push({ kind: 'end', source });
@@ -135,7 +141,10 @@ export class Sound {
     this.stopCurrent = () => {
       el.onended = null;
       el.pause();
-      if (this.el === el) this.el = null;
+      if (this.el === el) {
+        this.el = null;
+        this.current = null;
+      }
     };
     this.setPlaying(source);
     void el.play().catch(() => {
@@ -155,6 +164,19 @@ export class Sound {
     const at = Math.max(0, Math.min(1, frac));
     this.log.push({ kind: 'seek', at, source: this.playing });
     if (el && Number.isFinite(el.duration)) el.currentTime = at * el.duration;
+  };
+  /** Tua tệp âm đang phát tới `t` giây (bấm một dòng script); đang tạm dừng thì phát tiếp. */
+  seekTime = (t: number) => {
+    const el = this.el;
+    if (!el) return;
+    const at = Math.max(0, t);
+    this.log.push({ kind: 'seek', t: at, source: this.playing });
+    if (el.readyState >= 1) el.currentTime = at;
+    else el.addEventListener('loadedmetadata', () => (el.currentTime = at), { once: true });
+    if (el.paused) {
+      void el.play().catch(() => undefined);
+      this.listeners.forEach((l) => l());
+    }
   };
   /** Nghe lại từ đầu âm đang phát. */
   restart = () => {

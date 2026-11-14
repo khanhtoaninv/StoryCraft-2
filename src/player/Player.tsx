@@ -11,10 +11,13 @@ import {
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
-import { QuickVideo } from '../lecture/FloatView';
+import type { NoteData } from '../core/types';
+import { QuickNote, QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
+import { assetIdOf } from '../lecture/script';
+import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
 import { LayerView } from '../lecture/SlideView';
 import { Sound } from './media';
 import { basePaused, clickAudio, mediaBadges, Runtime } from './runtime';
@@ -95,8 +98,25 @@ export function Player({
   const st = useSyncExternalStore(rt.subscribe, rt.getState);
   const playing = useSyncExternalStore(sound.subscribe, sound.getPlaying);
   const [pressed, setPressed] = useState<string | null>(null);
-  // Khung xem nhanh của Video đang ở chế độ toàn màn hình (Esc lùi từng tầng, SPEC §10.4).
-  const [quickFull, setQuickFull] = useState(false);
+  // Khung nổi (Video / Note) đang ở chế độ toàn màn hình: chỉnh tay theo id đối tượng; chưa chỉnh thì
+  // theo cài đặt của Note ("Mở ở"). Esc lùi từng tầng (SPEC §10.4).
+  const [fullOf, setFullOf] = useState<{ id: string; full: boolean } | null>(null);
+  const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
+  const note =
+    quickObj?.type === 'icon' ? (quickObj.config?.note as NoteData | undefined) : undefined;
+  const quickFull = fullOf && fullOf.id === st.quick ? fullOf.full : !!note && note.view === 'full';
+  const setQuickFull = (full: boolean) => st.quick && setFullOf({ id: st.quick, full });
+  // Khung Script (SPEC §10.4, §12.4): tệp âm đang mở script, đối tượng phát âm đó, slide mở khung.
+  // Sang slide khác thì khung tự đóng.
+  const [scriptOf, setScriptOf] = useState<{
+    ref: string;
+    source: string | null;
+    slide: string;
+    full: boolean;
+  } | null>(null);
+  const scriptView = scriptOf && scriptOf.slide === st.slideId ? scriptOf : null;
+  const scriptAsset = scriptView ? course.library[assetIdOf(scriptView.ref) ?? ''] : undefined;
+  const scriptOpen = !!scriptAsset?.script?.lines.length;
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
     at: 0,
     hold: null,
@@ -120,9 +140,14 @@ export function Player({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      // Khung Script đang mở: Esc lùi một tầng; phím khác không chuyển slide.
+      if (scriptOpen) {
+        if (e.key === 'Escape') setScriptOf((v) => (v && v.full ? { ...v, full: false } : null));
+        return;
+      }
       if (e.key === 'Escape') {
         if (rt.getState().quick) {
-          if (quickFull) setQuickFull(false);
+          if (quickFull) setFullOf({ id: rt.getState().quick!, full: false });
           else rt.closeQuick();
         } else if (rt.getState().zoom) rt.closeZoom();
         else if (mode === 'preview') onExit();
@@ -150,7 +175,7 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit, quickFull]);
+  }, [rt, mode, onExit, quickFull, scriptOpen]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -250,6 +275,19 @@ export function Player({
       restart: sound.restart,
       togglePause: sound.togglePause,
       isPaused: sound.isPaused,
+      hasScript: () => {
+        const id = assetIdOf(sound.current);
+        return !!id && !!course.library[id]?.script?.lines.length;
+      },
+      openScript: () => {
+        if (sound.current)
+          setScriptOf({
+            ref: sound.current,
+            source: sound.playing,
+            slide: rt.getState().slideId,
+            full: false,
+          });
+      },
     },
     clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
     quizRuns: run.quiz,
@@ -267,9 +305,49 @@ export function Player({
     },
   };
 
-  const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
+  /** Tệp âm của khung Script: dùng chung bộ phát (một âm một lúc). */
+  const scriptAudio = useMemo<ScriptAudio | null>(() => {
+    if (!scriptView) return null;
+    const { ref, source } = scriptView;
+    const mine = () => sound.current === ref;
+    const start = () =>
+      sound.play(
+        ref,
+        (r) => assetSrc(course, r),
+        source,
+        () => source && rt.fire('mediaEnd', source),
+      );
+    return {
+      state: () => {
+        if (!mine()) return null;
+        const p = sound.position();
+        return { paused: sound.isPaused(), t: p?.t ?? 0, d: p?.d ?? 0 };
+      },
+      play: () => {
+        if (!mine()) start();
+        else if (sound.isPaused()) sound.togglePause();
+      },
+      pause: () => {
+        if (mine() && !sound.isPaused()) sound.togglePause();
+      },
+      stop: () => {
+        if (mine()) sound.stop();
+      },
+      reset: () => (mine() ? sound.restart() : start()),
+      seek: (frac) => {
+        if (mine()) sound.seek(frac);
+      },
+      jump: (t) => {
+        if (!mine()) start();
+        sound.seekTime(t);
+      },
+    };
+    // Khung mới (tệp / nguồn khác) thì điều khiển mới; đổi toàn màn hình không tạo lại.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scriptView?.ref, scriptView?.source, sound, course, rt]);
+
   const closeQuick = () => {
-    setQuickFull(false);
+    setFullOf(null);
     rt.closeQuick();
   };
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
@@ -346,7 +424,18 @@ export function Player({
               ))}
             </div>
             {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
-            {quickObj && typeof quickObj.config?.src === 'string' && (
+            {note && (
+              <QuickNote
+                key={quickObj!.id}
+                course={course}
+                title={String(note.title ?? '')}
+                body={String(note.body ?? '')}
+                full={quickFull}
+                onFull={setQuickFull}
+                onClose={closeQuick}
+              />
+            )}
+            {quickObj?.type === 'video' && typeof quickObj.config?.src === 'string' && (
               <QuickVideo
                 key={quickObj.id}
                 course={course}
@@ -356,6 +445,18 @@ export function Player({
                 onFull={setQuickFull}
                 onClose={closeQuick}
                 onMedia={(ev, el) => ctx.onMedia(quickObj.id, ev, el)}
+              />
+            )}
+            {scriptOpen && scriptAudio && (
+              <QuickScript
+                key={scriptView!.ref}
+                course={course}
+                name={scriptAsset!.name}
+                script={scriptAsset!.script!}
+                audio={scriptAudio}
+                full={scriptView!.full}
+                onFull={(full) => setScriptOf((v) => v && { ...v, full })}
+                onClose={() => setScriptOf(null)}
               />
             )}
             <Confetti course={course} n={st.celebrate} />

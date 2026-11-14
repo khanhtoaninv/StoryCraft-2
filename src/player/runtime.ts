@@ -40,7 +40,7 @@ export interface RunState {
   runs: Record<string, SlideRun>;
   /** Hình đang phóng to toàn màn hình. */
   zoom: string | null;
-  /** Đối tượng Video đang mở ở khung xem nhanh (SPEC §10.4). */
+  /** Đối tượng đang mở ở khung nổi (SPEC §10.4): Video (xem nhanh) hoặc Icon Note. */
   quick: string | null;
   /** Số lần phát pháo giấy (sự kiện ngoài `celebrate`). */
   celebrate: number;
@@ -157,6 +157,13 @@ export function clickVideo(o: Obj): string | null {
   const src = o.config?.src;
   return typeof src === 'string' && src ? src : null;
 }
+
+/** Icon Note: bấm mở khung Note (SPEC §3, §10.4). */
+export function isNote(o: Obj): boolean {
+  return o.type === 'icon' && !!o.config?.note && typeof o.config.note === 'object';
+}
+/** Bấm đối tượng này thì mở khung nổi (Video có nguồn, hoặc Icon Note). */
+export const opensFloat = (o: Obj) => clickVideo(o) !== null || isNote(o);
 
 /** Âm phát khi bấm chính đối tượng: chỉ đối tượng Audio (tệp của nó hoặc giọng máy). */
 export function clickAudio(o: Obj): AudioRef | null {
@@ -452,7 +459,7 @@ export class Runtime {
     if (event !== 'click') return false;
     if (this.zoneQuizzes(objId).length) return true;
     const f = this.findObj(objId);
-    return !!f && (clickAudio(f.obj) !== null || clickVideo(f.obj) !== null);
+    return !!f && (clickAudio(f.obj) !== null || opensFloat(f.obj));
   }
 
   /**
@@ -473,9 +480,9 @@ export class Runtime {
       const f = this.findObj(objId);
       const audio = f ? clickAudio(f.obj) : null;
       if (audio) this.host.playAudio(audio, objId);
-      // Video là nút: bấm mở khung xem nhanh giữa màn hình, dừng âm đang phát (SPEC §10.4).
-      if (f && clickVideo(f.obj)) {
-        this.host.stopAudio();
+      // Video, Icon Note: bấm mở khung nổi giữa màn hình. Video thì dừng âm đang phát (SPEC §10.4).
+      if (f && opensFloat(f.obj)) {
+        if (clickVideo(f.obj)) this.host.stopAudio();
         this.update((s) => {
           s.quick = objId;
         });

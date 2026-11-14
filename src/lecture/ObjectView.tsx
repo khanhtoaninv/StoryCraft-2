@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
 import { objAudio, type AudioCtl } from './audio';
-import { AudioBadge } from './AudioBadge';
+import { AudioBadge, AudioCtlBar, stopEvents } from './AudioBadge';
 import { CardView } from './card/CardView';
 import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
 import { QuizObjView, QuizView } from './card/QuizView';
@@ -462,6 +462,18 @@ export function ObjectView({
   return (
     <div className={cls} style={style} {...common}>
       {body}
+      {obj.type === 'audio' && ctx.play && ctx.audioCtl && ctx.playing === obj.id && (
+        // Đối tượng Audio đang phát: rê chuột (hoặc đưa tiêu điểm) vào thì hiện bảng điều khiển
+        // như nút loa (thanh thời gian, Tạm dừng, Nghe lại, Script), mở về phía còn chỗ.
+        <span
+          className="lt-actl"
+          data-side={obj.x + obj.w / 2 > course.frame.w / 2 ? 'l' : 'r'}
+          style={{ top: `calc(50% - ${22 * u}px)`, height: 44 * u, fontSize: 16 * u }}
+          {...stopEvents}
+        >
+          <AudioCtlBar ctl={ctx.audioCtl} playing u={u} theme={theme} />
+        </span>
+      )}
       {badge === 'audio' && ctx.onBadge && objAudio(obj, index) ? (
         // Đối tượng có âm riêng: biểu tượng là nút nghe (bấm phát, bấm lần nữa dừng).
         <AudioBadge

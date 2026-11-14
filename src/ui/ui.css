@@ -102,6 +102,12 @@
   gap: var(--ui-space-1);
   margin-bottom: var(--ui-space-2);
 }
+.ui-dialog__area {
+  height: auto;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}
 .ui-dialog__check {
   display: flex;
   align-items: center;

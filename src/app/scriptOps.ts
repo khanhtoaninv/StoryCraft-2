@@ -11,6 +11,8 @@ import {
   writeStt,
   type SttConfig,
 } from '../core/stt';
+import type { ScriptLine } from '../core/types';
+import { linesFromText } from '../lecture/script';
 import { confirmDialog, toast } from '../ui/overlay';
 import { store } from './ctx';
 
@@ -151,6 +153,49 @@ export async function clearScript(assetId: string) {
   store.edit('Xóa script', (d) => {
     const a = d.library[assetId];
     if (a) delete a.script;
+  });
+}
+
+/**
+ * Sửa các dòng script của tài nguyên âm qua hàm chỉnh sửa trung tâm (một bước hoàn tác).
+ * Còn 0 dòng thì bỏ hẳn script. Thời gian từng từ giữ nguyên (tô từng từ chỉ khi chữ còn khớp).
+ */
+export function editScript(
+  assetId: string,
+  label: string,
+  fn: (lines: ScriptLine[]) => ScriptLine[],
+) {
+  store.edit(label, (d) => {
+    const a = d.library[assetId];
+    if (!a) return;
+    const lines = fn(a.script?.lines.map((l) => ({ ...l })) ?? []);
+    if (!lines.length) delete a.script;
+    else a.script = a.script?.words ? { lines, words: a.script.words } : { lines };
+  });
+}
+
+/** Nhập hoặc dán script bằng tay: mỗi dòng chữ một dòng script (chưa có thời gian). */
+export async function pasteScript(assetId: string) {
+  const has = !!store.course.library[assetId]?.script?.lines.length;
+  const r = await confirmDialog({
+    title: 'Nhập / dán script',
+    body:
+      'Mỗi dòng là một dòng script. Thời gian chưa có thì khi dạy tô chữ theo ước lượng độ dài chữ.' +
+      (has ? ' Script hiện có sẽ bị thay (hoàn tác được bằng Ctrl Z).' : ''),
+    input: {
+      label: 'Nội dung script',
+      value: '',
+      type: 'textarea',
+      placeholder: 'Dán lời của bài nghe…',
+    },
+    confirmLabel: has ? 'Thay script' : 'Lưu script',
+  });
+  if (!r.ok) return;
+  const lines = linesFromText(r.value);
+  if (!lines.length) return toast('Chưa có chữ nào.', 'warn');
+  store.edit('Nhập script', (d) => {
+    const a = d.library[assetId];
+    if (a) a.script = { lines };
   });
 }
 
