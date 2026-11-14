@@ -1,20 +1,32 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.15` (hiện ở thanh trên và màn danh sách course). **Đã chạy test, xanh (14/11/2026): đơn vị 226/226, trình duyệt 277/277** (gồm hồi quy 0.6.9–0.6.14). Đã gộp `main` khi đóng phiên 14/11/2026.
-- **Việc đã làm (13–14/11/2026):** 0.6.12 sửa lỗi tên tệp trùng trên Windows; 0.6.13, 0.6.14 xử lý 16 trên 21 ý kiến của kiểm tay lần 3; 0.6.15 làm mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi Quiz Card, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng). `SPEC.md` lên bản 1.2 (đã gồm đổi hành vi 0.6.9–0.6.15), cập nhật `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Chi tiết ở "Kết quả kiểm tay lần 3" và "Tự quyết (0.6.13 / 0.6.14 / 0.6.15)".
+- **Phiên bản app:** `0.6.16` (**đã code, CHƯA chạy test**; build, lint qua). Bản trước 0.6.15 đã chạy test xanh (đơn vị 226/226, trình duyệt 277/277). Nhánh phiên có các commit chưa đẩy, chưa gộp `main`.
+- **Việc đã làm (14/11/2026, phiên này):** thảo luận và chốt (16) nút Audio / Video, (17) Icon Note, (4) Script Audio, quy tắc nền / viền / bóng; `SPEC.md` lên **bản 1.3** (người dùng cho phép sửa đặc tả trong phiên 14/11/2026); chọn **OpenAI** cho tự sinh script. **0.6.16:** theo lệnh "code" của người dùng ("nhập API của OpenAI và chạy thẳng luôn"): nhập khóa OpenAI và nút **Tạo script** cho tệp âm (xem "Đợt 0.6.16").
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
-  1. **Người dùng kiểm tay lại 0.6.13 (9 điểm), 0.6.14 (7 điểm), 0.6.15 (mục 14)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` ở scratchpad phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
-  2. **Quyết C3** (tách khối Quiz thành đối tượng con để dàn trang tự do): tạm gác, người dùng thử 0.6.15 rồi quyết. Thêm: ảnh trong thẻ / ô đích kéo thả chưa có khung cắt riêng; B chưa áp cho Nối dây và Gắn nhãn lên ảnh; xoay cả cụm chưa hiện góc.
-  3. **Đặc tả của ba mục còn lại: người dùng nói "duyệt đặc tả" (14/11/2026) nhưng văn bản đề nghị cho (4) script Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note CHƯA được soạn.** Phiên sau: soạn đề nghị vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu), cho người dùng đọc và xác nhận rồi mới code. Gợi ý thứ tự: (16), (17) trước, (4) sau.
-  4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
-  5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
-- **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** Icon ghi nhớ; tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval.
-- **`SPEC.md`:** bản 1.2 (14/11/2026). Mục 14 ở §5.1 đã ghi là "làm ở 0.6.15".
-- **Mốc:** 0–6 (đã chạy test xanh). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
+  1. **Chờ lệnh "chạy test"** cho 0.6.16 (kiểm mới `src/core/stt.test.ts`, `e2e/script-audio.spec.ts` + hồi quy). Người dùng nên thử với khóa thật: Menu course › Khóa OpenAI, chọn đối tượng Audio có tệp tải lên › Panel › Script › Tạo script. **Chưa kiểm được trình duyệt có gọi thẳng `api.openai.com` được không (CORS)**: nếu báo "Không gọi được dịch vụ" thì cần máy chủ trung gian (người dùng quyết).
+  2. Còn lại của kế hoạch (16), (17), (4) (số bản dời lên một): **0.6.17** nút Audio / Video + nền / viền / bóng + khung xem nhanh; **0.6.18** Icon Note + trình soạn blog; **0.6.19** Script phần còn lại (nút Script khi dạy, khung 3:4 / toàn màn hình, thanh phát, tô chữ theo lúc đọc, nhập / sửa tay, ngắt / gộp dòng).
+  3. Người dùng kiểm tay lại 0.6.13, 0.6.14, 0.6.15 (mục 14); quyết C3; nhóm E; rồi mốc 7.
+- **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. (Icon ghi nhớ đã thành Icon Note, (17).)
+- **`SPEC.md`:** bản 1.3 (14/11/2026): Audio / Video nút, Icon Note, nền / viền / bóng, §10.4 khung nổi, §12.4 Script (OpenAI). Phần đã code: §12.4 nhập khóa + Tạo script (0.6.16).
+- **Mốc:** 0–6 (đã chạy test xanh tới 0.6.15). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể.
-- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)" (đã vào đặc tả theo cho phép của người dùng); văn bản đề nghị của (4), (16), (17) khi được soạn.
+- **Chờ người dùng duyệt:** "Tự quyết (0.6.16)"; "Tự quyết cho cách 2" (khóa lưu trong trình duyệt); các mục "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)".
+
+## Đợt 0.6.16: nhập khóa OpenAI, Tạo script (SPEC §12.4): đã code, CHƯA chạy test
+- **Tệp mới:** `src/core/stt.ts` (đọc / lưu khóa `sc.stt`, gọi `POST /v1/audio/transcriptions` với `whisper-1`, `verbose_json`, thời gian đoạn + từ; đổi kết quả thành `script`; báo lỗi tiếng Việt: thiếu khóa, khóa sai, tệp > 25 MB, mất mạng / bị chặn, lỗi máy chủ, hủy), `src/app/scriptOps.ts` (hộp nhập khóa, hỏi đồng ý gửi âm lần đầu, tạo / tạo lại / hủy / xóa script qua `store.edit`), `src/app/PanelScript.tsx` (mục "Script" ở Panel).
+- **Sửa:** `types.ts` (`Asset.script`), `overlay.tsx` (ô nhập của hộp thoại có kiểu mật khẩu), `TopBar.tsx` (Menu course › nhóm "Cài đặt app" › "Khóa OpenAI (tạo script)…"), `Panel.tsx` (Panel đối tượng Audio có mục Script), `PanelInteract.tsx` (âm của Hình / Text / đối tượng khác: mỗi âm tải lên có mục Script), `panel.css`; schema đã có `asset.script` từ bước 0.
+- **Kiểm đã viết (chưa chạy):** `src/core/stt.test.ts` (đọc kết quả, schema hợp lệ, gửi đúng khóa / mô hình, các lỗi), `e2e/script-audio.spec.ts` (4 ca, giả lập OpenAI bằng `page.route`).
+
+## Tự quyết (0.6.16) (chờ người dùng duyệt)
+- **Làm phần "nhập khóa + Tạo script" trước** phần hiển thị khi dạy (theo lệnh người dùng); script hiện ở Panel dạng danh sách dòng có thời gian, chỉ xem, chưa sửa tay. Nút Script khi dạy và khung script làm ở 0.6.19.
+- **Chỗ nhập khóa:** Menu course › "Khóa OpenAI (tạo script)…" và liên kết "Nhập khóa… / Đổi khóa…" ngay ở mục Script. Ô nhập kiểu mật khẩu; khóa đã lưu chỉ hiện dạng che (`sk-…1234`); có "Xóa khóa" (hỏi).
+- **Chưa có ô đổi địa chỉ dịch vụ** (đặc tả cho đổi): dùng mặc định `https://api.openai.com`; khóa `url` đã có trong `sc.stt` để thêm ô sau nếu cần.
+- **Hỏi đồng ý một lần** trước lần gửi âm đầu tiên (nhớ trong `sc.stt.consent`); tạo lại khi đã có script thì hỏi trước khi thay.
+- **Chỉ tệp âm tải lên** (data URL trong thư viện) mới tạo được script; âm là link hoặc giọng máy thì không hiện mục Script.
+- **`formatVersion` giữ 3:** `script` là khóa tùy chọn, dữ liệu cũ vẫn hợp lệ (như cách làm ở 0.6.9). Đã sửa câu tương ứng ở `SPEC.md` §12.4.
+- **Khóa sai (401 / 403):** báo lỗi rồi mở lại hộp nhập khóa.
 
 ## Kết quả kiểm tay lần 3 · bản 0.6.12 (người dùng ghi trên trang kiểm 13/11/2026; đã xử lý ở 0.6.13 và 0.6.14, trừ mốc riêng)
 Đã tick xong mọi mục mốc 0.6.12, A (0.6.9), B (quick menu), C (hồi quy) trừ **s3-10**; bảng "Lỗi tìm thấy" để trống. Ý kiến dưới mỗi mục, gom theo chủ đề (mã mục là mục trên trang kiểm, phần B = quick menu):
@@ -354,6 +366,74 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - **C3. Tách khối Quiz thành đối tượng con để dàn trang tự do: TẠM GÁC.** Lớn (ảnh hưởng chấm điểm, trigger, dữ liệu cũ). Người dùng thử xong A, B, C1, C2 rồi quyết.
 - **Thứ tự làm đề nghị:** C1 (nhỏ) → A → B → C2. Mỗi bước một lệnh "code".
 
+### Đề nghị · mục (16), (17), (4) của kiểm tay lần 3 (soạn 14/11/2026; **CHỜ người dùng đọc và xác nhận; chưa code, chưa sửa `SPEC.md`**)
+Gốc: ý kiến (16), (17), (4) ở "Kết quả kiểm tay lần 3". Thứ tự làm đề nghị: (16) → (17) → (4). Mỗi bước một lệnh "code". Mọi khóa mới đều tùy chọn.
+
+**(16) Icon mở Audio / Video** (sửa §3 mục Icon, §10.2)
+- Icon thêm "Khi bấm" ở Panel: **Không (mặc định) / Phát Audio / Mở Video** (`config.opens` = `null | "audio" | "video"`).
+- **Audio:** `config.audio` = `asset:…` (tải tệp hoặc chọn từ thư viện; giọng máy `{ tts }` như `audios`). Bấm icon: phát; bấm lần hai: dừng. Đang phát thì icon đổi dạng Dừng (như nút loa của Hình, mục 10.2), có thanh thời gian và nút phát lại khi rê chuột. Tuân quy tắc "một âm tại một thời điểm".
+- **Video:** `config.video` = `asset:…` hoặc link (kể cả YouTube, như đối tượng Video); `config.poster` tùy chọn. Bấm icon: hiện **khung xem nhanh ở giữa màn hình**, nền đen (mờ 80 %) chặn bấm xuống dưới, có nút ✕, tự phát, có nút điều khiển. Bấm nền đen, ✕ hoặc Esc thì đóng và dừng video, quay về đúng nơi đang đứng. **Không tạo layer, không cần trigger.** Khung xem nhanh nằm ngoài layer nên không bị `box` cắt. Mở video thì dừng âm đang phát.
+- Icon vẫn có sự kiện "bấm" cho trigger như cũ (chạy thêm, không thay thế).
+- Khi soạn: bấm icon chỉ chọn; nút "Xem thử" ở quick menu / Panel phát âm hoặc mở khung video. Icon có Audio / Video thì hiện biểu tượng báo trước như mọi đối tượng có media (mục 10.2).
+- Quick menu của Icon: nút "Âm / Video" mở popover chọn kiểu và tải tệp.
+
+**(17) Icon Note** (sửa §3 mục Icon; là phần "Icon ghi nhớ" của nhóm E)
+- `config.opens` thêm giá trị `"note"`; `config.note` = `{ title, body }`. `body` là văn bản có định dạng, cùng cách lưu như `notes[].body` của Layer Bài học (§6.2).
+- Bấm icon: mở **bảng Note** nổi giữa màn hình (nền mờ chặn bấm xuống dưới, ✕ / Esc / bấm nền để đóng), hiện tiêu đề + nội dung chỉ đọc, cuộn được.
+- Soạn: chọn icon thì Panel có mục **Note** với ô tiêu đề và trình soạn nội dung kiểu viết blog. Ở bước này trình soạn dùng định dạng chữ đã có (đậm, nghiêng, gạch chân, màu, cỡ) cộng thêm tiêu đề H1–H3, đoạn, danh sách. **Ảnh / video / audio chèn trong note để mốc 7**, khi làm trình soạn ghi chú của Layer Bài học (dùng chung một trình soạn, không làm hai lần).
+- Icon Note mặc định dùng biểu tượng "note" (tròn như mục Icon hiện hành).
+
+**(4) Script cho Audio** (sửa §10.2, §11.6; mục lớn nhất, làm sau cùng)
+- **Dữ liệu:** script thuộc về tệp âm: `library["a_…"].script = { "lines": [ { "t0": 0, "t1": 2.4, "text": "Hello, I am Tom." } ] }`; thời gian tính bằng giây, có thể thêm `words: [{ "w", "t0", "t1" }]` khi dịch vụ trả về thời gian từng từ. Dùng chung cho mọi nơi dùng tệp đó (nút loa của Hình / Text, Icon Audio, đối tượng Audio, layer Audio). Schema `asset` hiện `additionalProperties: false` nên **phải sửa schema** (thêm `script`); tăng `formatVersion` lên 4 (hàm chuyển chỉ nâng số bản).
+- **Sinh script:** ở chỗ tải audio có nút "Tạo script". Bấm thì hệ thống chuyển giọng nói thành chữ, kèm thời gian. Người soạn sửa được sau khi sinh: sửa chữ từng dòng, **ngắt / gộp dòng**, đổi định dạng chữ (cỡ, màu, đậm) cho cả script hoặc từng dòng, xóa script (có hỏi). Cũng cho **nhập / dán script thủ công** (không cần dịch vụ); khi chưa có thời gian thì chia theo độ dài chữ trên tổng thời lượng.
+- **Khi dạy:** audio có script thì rê chuột lên nút phát hiện thêm **nút Script** (cạnh Reset, Tạm dừng). Bấm: mở **khung chữ** hiển thị script, **đọc tới đâu tô chữ tới đó** (tô từng từ khi có `words`, không thì tô từng dòng), bấm một dòng thì nhảy tới dòng đó. Có **nút phóng to** khung cho cả lớp xem; đóng bằng ✕ / Esc. Khung nổi, nằm ngoài layer, không bị `box` cắt.
+- **Dịch vụ chuyển giọng nói thành chữ (CẦN NGƯỜI DÙNG QUYẾT).** App không có backend (§0.3), nên có ba cách:
+  1. **Whisper chạy ngay trong trình duyệt** (thư viện `transformers.js`, mô hình nhỏ khoảng 40–150 MB tải một lần, ngoại tuyến, không khóa API, miễn phí; chậm hơn và kém chính xác hơn dịch vụ lớn, đủ cho tiếng Anh tiểu học). **Tôi đề nghị cách này.**
+  2. **Dịch vụ đám mây** (OpenAI, Google…): chính xác hơn nhưng cần khóa API và chi phí; khóa không được nằm trong tệp course; cần một lớp trung gian giữ khóa, mà app chưa có.
+  3. **Chưa tự sinh**, chỉ làm nhập / dán thủ công + tô theo thời gian ước lượng; sinh tự động làm sau.
+- **Cách làm đề nghị (chia hai lần "code"):** lần 1 = dữ liệu + nhập / dán + khung chữ tô theo thời gian + nút phóng to + chỉnh sửa (không phụ thuộc dịch vụ); lần 2 = nút "Tạo script" theo cách người dùng chọn.
+
+**Câu hỏi chờ người dùng:** (a) đồng ý (16), (17) như trên? (b) bảng Note chỉ đọc khi dạy, ảnh / video / audio trong note để mốc 7: được không? (c) (4) chọn cách 1, 2 hay 3, và có đồng ý chia hai lần? (d) bấm nền đen của khung xem nhanh video có đóng không (đề nghị: có)?
+
+#### CẬP NHẬT sau thảo luận 14/11/2026: **thay thế phần (16), (17) và cách hiện khung của (4) ở trên** (chưa code, chưa sửa `SPEC.md`)
+Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) từ "Icon có ô Khi bấm" sang **chỉnh chính đối tượng Audio và Video** (đã có từ 0.6.14). Phần (4) về nút Script, dữ liệu, dịch vụ giữ nguyên, chỉ đổi cách hiện khung.
+- **(16) Đối tượng Audio và Video (nút):**
+  - **Icon không còn "Khi bấm" mở Audio / Video** (bỏ đề nghị cũ); Icon giữ như hiện nay.
+  - **Cỡ sẵn XS / S / M / L** như Icon (người dùng gõ "F", **hiểu là L**). Audio (tròn): 48 / 64 / 96 / 128. Video (chữ nhật 16:9): chiều rộng 128 / 192 / 288 / 384 (đổi quanh tâm). Cỡ nào cũng đổi tay được.
+  - **Nền, viền, bóng chỉnh được, theo theme** (mục "Kiểu" ở Panel, có "Về theme"). Mặc định tự quyết: Audio nền `card`, viền 2 đơn vị `ink`, bóng nhẹ của theme (giống Icon tròn); Video nền tối, viền không, bóng nhẹ của theme.
+  - **Audio:** hình tròn; hoạt động y như nút loa trong khối Hình / Text (bấm phát, bấm lần hai dừng; Tạm dừng; Phát lại / Reset; thanh thời gian; một âm tại một thời điểm).
+  - **Video:** hình chữ nhật, hiện thumbnail (`config.poster`, chưa có thì khung hình đầu) kèm **biểu tượng Play màu đỏ** ở giữa (màu đỏ lấy từ token theme, kiểm tên token khi code). Bấm: mở **khung xem nhanh giữa màn hình**, nền đen chặn bấm xuống dưới, có nút ✕ và Esc, **không cần tạo layer hay trigger**, có **nút thu phóng toàn màn hình**. Mở video thì dừng âm đang phát; đóng thì dừng video và về đúng chỗ.
+  - **Đổi hành vi hiện có (cần người dùng xác nhận):** Video hiện phát tại chỗ trong khung; theo ý trên, Video thành nút thumbnail + khung xem nhanh, **không còn phát tại chỗ**.
+- **(17) Icon Note:**
+  - **Nằm trong nhóm "Nút"** của thanh công cụ (cạnh Nút, Hotspot…). Về dữ liệu **tự quyết:** vẫn là đối tượng `icon` có `config.note` = `{ title, body, view }`, không thêm kiểu đối tượng mới (khỏi sửa danh sách `type` trong schema).
+  - Đồng ý đặc tả cũ (bảng Note chỉ đọc khi dạy; soạn ở Panel kiểu viết blog; ảnh / video / audio trong note để mốc 7).
+  - **Thêm: cách xem.** Bấm icon thì hiện **khung popup tỉ lệ 3:4 (dọc)** giữa màn hình, nền mờ chặn bấm xuống dưới, ✕ / Esc / bấm nền để đóng; trong khung có **nút xem toàn màn hình**. Người soạn chọn thêm "Mở ở: Popup 3:4 (mặc định) / Toàn màn hình" (`config.note.view`). *Hiểu ý người dùng như vậy, cần xác nhận.*
+- **(4) Script Audio:** nút **Script đặt cạnh Reset và Tạm dừng** (như đã đề nghị); bấm thì ra **khung script cùng kiểu khung Note** (popup 3:4, nền mờ, ✕ / Esc, nút toàn màn hình), tô chữ theo lúc đọc, bấm dòng nhảy tới dòng. Thay cho "khung nổi" và "nút phóng to" của đề nghị cũ. **Dữ liệu, sinh script, chỉnh sửa, chia hai lần "code": giữ nguyên;** câu (c) (chọn cách chuyển giọng nói thành chữ) **vẫn chờ người dùng**.
+- **Thứ tự làm:** (16) → (17) → (4) như cũ. Khung popup 3:4 dùng chung cho Note và Script: làm một thành phần chung ở (17), (4) dùng lại.
+
+#### CẬP NHẬT lần 2 (14/11/2026, người dùng bổ sung 4 điểm; ghi đè điểm tương ứng ở trên; chưa code, chưa sửa `SPEC.md`)
+1. **Icon của nút Audio nhất quán với app:** dùng đúng bộ icon bài giảng đang có (`LectureIcon`: `volume` khi nghỉ, `stop` khi đang phát; `pause` / `play` / `replay` cho điều khiển), không dùng emoji. Lưu ý mã hiện tại: nút loa của Hình / Text (`AudioBadge`) hiện `stop` khi phát, còn đối tượng Audio (`ObjectView`) hiện `pause`; khi code (16) thống nhất cả hai theo `AudioBadge` (`volume` ↔ `stop`).
+2. **Nút Video không có thumbnail:** là một nút bấm thuần (nền, viền, bóng theo Kiểu, biểu tượng Play đỏ ở giữa), **bỏ ô Thumbnail / `config.poster`** của đối tượng Video. Khung xem nhanh khi bấm không đổi.
+3. **Note: trình soạn đưa được audio, video, ảnh** như soạn blog (chèn khối ảnh / video / audio giữa các đoạn chữ; tải lên hoặc dán link). **Thay đổi so với đề nghị cũ** (từng để ảnh / video / audio của note sang mốc 7): nay làm ngay ở (17), và trình soạn này là trình soạn chung, mốc 7 (ghi chú của Layer Bài học) dùng lại.
+4. **Script ở toàn màn hình:** phía trên là **thanh phát audio** (Phát, Tạm dừng, Dừng, Reset, thanh thời gian); phía dưới là **khối nội dung script**, soạn và trình bày bằng trình soạn blog đơn giản (cùng trình soạn của Note, nhưng không chèn media). Khung popup 3:4 của Script cũng có thanh phát audio.
+5. **Nền khi xem toàn màn hình:** Note và Script ở chế độ toàn màn hình dùng **nền đen như khung xem nhanh của Video** (nền đen chặn bấm xuống dưới, ✕ và Esc để đóng).
+- **Quy tắc chung (người dùng bổ sung 14/11/2026): mọi khối Hình, Icon, Audio, Video trong app đều tùy chỉnh được nền, viền, bóng** (cùng tên ô, cùng loại điều khiển, cùng chỗ ở Panel, theo nguyên tắc "một thuộc tính, một chỗ" của §1.1; có "Về theme" từng ô). Mặc định của từng loại do theme quyết (tự quyết: như đã ghi ở (16)). **Sau này sẽ quy chuẩn thành các "set"** (bộ kiểu nền / viền / bóng đặt tên sẵn, chọn một lần): **chưa làm, chỉ ghi nhận hướng**; khi làm các ô này nên lưu theo cấu trúc `style` hiện có để set sau này chỉ là một nhóm giá trị `style` đặt tên. Việc cần làm khi code: rà từng loại (Hình, Icon, Audio, Video, và Icon Note) xem đã có đủ ba nhóm ô chưa, thiếu loại nào thì bổ sung; Text, Nút, Block đã có nền / viền / bóng thì giữ. Ghi lại kết quả rà vào "Tự quyết".
+#### Kế hoạch thực hiện (14/11/2026; chờ người dùng duyệt, mỗi bước một lệnh "code" rồi một lệnh "chạy test")
+- **Bước 0 (tài liệu, không mã):** người dùng trả lời câu hỏi chờ + cho phép sửa `SPEC.md`; tôi sửa `SPEC.md` (§3 Audio, Video, Icon; §10.2; §11.6), `WIREFRAME.md`, `schema/course.schema.json` (khóa `config` mới; sau này `script`), ghi nhật ký.
+- **Bước 1 · 0.6.16 · (16) Audio / Video + quy tắc nền, viền, bóng:** rà Hình, Icon, Audio, Video có đủ nền / viền / bóng thì bổ sung; Audio: cỡ XS–L, icon thống nhất theo `LectureIcon` (volume ↔ stop); Video: thành nút (cỡ XS–L, Play đỏ, bỏ `poster`), bấm mở **khung xem nhanh dùng chung** (nền đen, ✕, Esc, chặn bấm, thu phóng toàn màn hình, dừng âm đang phát); thành phần khung này dùng lại ở bước 2 và 3. Sửa kiểm cũ liên quan Video phát tại chỗ.
+- **Bước 2 · 0.6.17 · (17) Icon Note:** trình soạn nội dung kiểu blog dùng chung (H1–H3, đoạn, danh sách, định dạng, chèn ảnh / video / audio; chốt thẻ lưu media); Icon Note trong nhóm Nút (`config.note`); popup 3:4 + toàn màn hình nền đen (tái dùng khung bước 1); quick menu / Panel của Note.
+- **Bước 3 · 0.6.18 · (4) Script, lần 1 (không phụ thuộc dịch vụ):** schema `script` ở asset + `formatVersion` 4 + hàm chuyển; nút Script cạnh Reset / Tạm dừng; khung script (popup 3:4, toàn màn hình có thanh phát trên, khối script dưới, soạn bằng trình soạn của bước 2 không chèn media); nhập / dán tay, ngắt / gộp dòng, tô chữ theo thời gian (ước lượng theo độ dài chữ).
+- **Bước 4 · 0.6.19 · (4) Script, lần 2 (tự sinh):** nút "Tạo script" theo cách người dùng chọn (đề nghị Whisper chạy trong trình duyệt: tải mô hình một lần, hiện tiến độ, hủy được, báo lỗi), ghi thời gian từng dòng / từ.
+- **Rủi ro cần để mắt:** (1) Video đổi từ phát tại chỗ sang nút làm đỏ kiểm cũ và course thử nghiệm; (2) thứ tự Esc nhiều tầng (khung xem nhanh, toàn màn hình, layer, chọn); (3) "một âm tại một thời điểm" khi mở Video / Script; (4) khung nổi phải nằm trên layer và không bị `box` cắt; (5) schema `asset` chặn khóa lạ nên bước 3 phải sửa schema trước; (6) mô hình Whisper nặng, cần đo thời gian tải và cho hủy.
+- **Sau bốn bước:** kiểm tay lại 0.6.13–0.6.15, quyết C3, nhóm E, rồi mốc 7.
+
+#### Quyết định của người dùng 14/11/2026 và Bước 0 đã làm
+- Người dùng trả lời: (1) **đồng ý** Video chỉ là nút, không phát tại chỗ; (2) Note toàn màn hình **cách A** (mặc định khung 3:4, có nút toàn màn hình, người soạn chọn chế độ mở); (3) tự sinh script bằng **cách 2 (dịch vụ đám mây)**; (4) **cho phép sửa `SPEC.md` trong toàn phiên 14/11/2026**.
+- **Bước 0 đã làm:** `SPEC.md` lên **bản 1.3** (§3 Audio, Video, Icon / Icon Note, quy tắc nền / viền / bóng; §8.3 nhóm Nút; §10.2 nút Script; mới §10.4 khung nổi, §12.4 Script); `WIREFRAME.md` thêm mục khung nổi; `schema/course.schema.json` thêm `asset.script` (tùy chọn). **`formatVersion` schema vẫn 3**: nâng lên 4 cùng hàm chuyển khi code Bước 3 (0.6.18).
+- **Tự quyết cho cách 2 (chờ người dùng duyệt):** app chưa có máy chủ, nên khóa API nhập ở "Cài đặt app", lưu cục bộ trong trình duyệt (`sc.stt`), không vào course, không xuất; trình duyệt gọi thẳng dịch vụ; lần đầu hỏi xác nhận vì âm thanh gửi ra ngoài. Hệ quả: khóa nằm trên máy người dùng (chấp nhận được cho app một người dùng, không phù hợp nếu sau này nhiều giáo viên dùng chung khóa của trường: khi đó cần máy chủ trung gian). **Nhà cung cấp: OpenAI (người dùng chọn 14/11/2026)**; ghi vào `SPEC.md` §12.4 (`whisper-1`, `verbose_json`, thời gian từng dòng / từ, tệp tối đa 25 MB); khóa tự người dùng có. **Cần kiểm khi code Bước 4:** trình duyệt có gọi thẳng được `api.openai.com` không (CORS); nếu bị chặn thì phải có máy chủ trung gian, báo người dùng quyết.
+- **Cập nhật kế hoạch:** Bước 4 (0.6.19) dùng dịch vụ đám mây thay vì Whisper trong trình duyệt; bỏ rủi ro mô hình nặng, thêm rủi ro: khóa API và chi phí do người dùng chịu, trình duyệt có thể bị chặn gọi chéo miền (CORS) tùy nhà cung cấp (kiểm trước khi chọn).
+- **Hệ quả cần ghi:** dữ liệu `config.note.body` và `script` lưu theo cùng định dạng văn bản có định dạng (thẻ cố định như Text, thêm khối media); cần chốt khóa lưu khối media trong `body` khi code (đề nghị: thẻ `<figure data-kind data-src>` với `asset:…` hoặc link).
+
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
@@ -415,3 +495,11 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - 14/11/2026: **bản 0.6.15**: mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng); `SPEC.md` §5.1 cập nhật; kiểm mới `e2e/kiem-tay-3c.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: chạy test bản 0.6.15: đơn vị 226/226, trình duyệt 277/277.
 - 14/11/2026: đóng phiên: bản 0.6.15 (đơn vị 226/226, trình duyệt 277/277); đã đẩy nhánh phiên và gộp `main`. Người dùng nói "duyệt đặc tả" nhưng đề nghị cho (4), (16), (17) chưa soạn: để phiên sau.
+- 14/11/2026: soạn đề nghị đặc tả cho (16) Icon mở Audio / Video, (17) Icon Note, (4) script Audio vào "Đề nghị sửa đặc tả"; chưa code, chưa sửa `SPEC.md`, không đổi số phiên bản (vẫn 0.6.15).
+- 14/11/2026: người dùng chọn nhà cung cấp OpenAI cho tự sinh script; ghi vào `SPEC.md` §12.4 và nhật ký; chưa code.
+- 14/11/2026: Bước 0: người dùng chốt (1 đồng ý, 2 cách A, 3 cách 2, 4 cho phép sửa đặc tả); `SPEC.md` lên bản 1.3 (Audio / Video / Icon Note, nền viền bóng, §10.4 khung nổi, §12.4 Script), `WIREFRAME.md`, schema `asset.script`; chưa code.
+- 14/11/2026: tổng hợp và ghi kế hoạch thực hiện (16), (17), (4) thành bước 0–4 (0.6.16–0.6.19) vào "Đề nghị sửa đặc tả"; chờ người dùng duyệt; chưa code.
+- 14/11/2026: ghi quy tắc chung "mọi khối Hình, Icon, Audio, Video tùy chỉnh được nền, viền, bóng; sau này quy chuẩn thành các set" vào đề nghị (16); chưa code.
+- 14/11/2026: bổ sung lần 2 cho (16), (17), (4): icon Audio theo `LectureIcon`, nút Video không thumbnail, Note chèn được ảnh / video / audio, Script toàn màn hình có thanh phát trên và khối soạn dưới, Note / Script toàn màn hình nền đen; chưa code.
+- 14/11/2026: thảo luận (16), (17), (4): đổi hướng (16) sang chỉnh đối tượng Audio / Video (cỡ XS–L, nền / viền / bóng, Video thành nút thumbnail + khung xem nhanh), Note popup 3:4 + toàn màn hình, khung script cùng kiểu khung Note; ghi vào "Đề nghị sửa đặc tả"; chưa code.
+- 14/11/2026: **bản 0.6.16**: nhập khóa OpenAI (Menu course, mục Script) và nút Tạo script cho tệp âm (SPEC §12.4); kiểm mới `src/core/stt.test.ts`, `e2e/script-audio.spec.ts`. Build, lint qua; chưa chạy test.

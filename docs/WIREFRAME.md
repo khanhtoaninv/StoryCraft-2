@@ -181,3 +181,22 @@ Bấm một phần của card trên màn thao tác → Panel của phần đó (
 └─────────────────────────────────────┘
 ```
 Xóa kéo theo hậu quả (layer sở hữu, trigger trỏ tới, Task Quiz liên kết): liệt kê hậu quả; ô "Không nhắc lại" bị vô hiệu. Xóa slide, scene, layer, Task và "Xóa hẳn" luôn hỏi.
+
+## Khung nổi: xem nhanh Video, Note, Script (SPEC §10.4)
+```
+Khung (khi soạn: Xem trước; khi dạy)       Toàn màn hình
+┌──────────────────────────────┐          ┌────────────────────────────────────┐
+│ nền đen 80 %, chặn bấm       │          │ nền đen đặc            [⤢] [✕]    │
+│     ┌───────────┐ [⤢] [✕]    │          │  Script: ┌──────────────────────┐  │
+│     │ Video 16:9│            │          │  thanh   │ ▶ ⏸ ■ ↺ ━━━━━ 0:04 │  │
+│     └───────────┘            │          │  phát    └──────────────────────┘  │
+│  Note / Script: khung 3:4    │          │  ┌──────────────────────────────┐  │
+│     ┌───────┐                │          │  │ khối script (tô chữ theo     │  │
+│     │ 3 : 4 │                │          │  │ lúc đọc) / nội dung Note     │  │
+│     └───────┘                │          │  └──────────────────────────────┘  │
+└──────────────────────────────┘          └────────────────────────────────────┘
+```
+- Audio: nút tròn (XS–L), icon loa / Dừng; thanh điều khiển khi phát có **Script** cạnh Reset và Tạm dừng.
+- Video: nút chữ nhật 16:9 (XS–L), Play đỏ, không thumbnail.
+- Icon Note: trong nhóm "Nút"; Panel › Note có tiêu đề, "Mở ở" (Khung 3:4 / Toàn màn hình), trình soạn kiểu blog (H1–H3, đoạn, danh sách, định dạng, + Ảnh, + Video, + Audio).
+- Panel Audio › Script: nhập / dán, Tạo script, sửa dòng, ngắt / gộp, định dạng, xóa.

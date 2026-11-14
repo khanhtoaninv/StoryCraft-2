@@ -93,6 +93,7 @@ import { store, useEditor } from './ctx';
 import { geom } from './geom';
 import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { ScriptSection } from './PanelScript';
 import {
   FxSection,
   LayerBoxFields,
@@ -1231,6 +1232,7 @@ function Content({ o }: { o: Obj }) {
             </Row>
           </>
         )}
+        {o.type === 'audio' && <ScriptSection src={src} />}
       </Section>
     );
   }

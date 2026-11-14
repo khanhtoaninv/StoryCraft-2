@@ -43,7 +43,14 @@
       "properties": {
         "name": { "type": "string" },
         "type": { "enum": ["image", "audio", "video"] },
-        "src": { "type": "string" }
+        "src": { "type": "string" },
+        "script": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "lines": { "type": "array", "items": { "type": "object", "required": ["t0", "t1", "html"], "properties": { "t0": { "type": "number" }, "t1": { "type": "number" }, "html": { "type": "string" } } } },
+            "words": { "type": "array", "items": { "type": "object", "required": ["w", "t0", "t1"], "properties": { "w": { "type": "string" }, "t0": { "type": "number" }, "t1": { "type": "number" } } } }
+          }
+        }
       }
     },
     "scene": {

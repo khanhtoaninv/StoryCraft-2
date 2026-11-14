@@ -35,6 +35,7 @@ import {
   updateVar,
 } from './interact';
 import { assetName, FileButton, useCtx } from './panelKit';
+import { ScriptSection } from './PanelScript';
 
 // ---------- Bảng sự kiện và hành động ----------
 
@@ -828,6 +829,15 @@ export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) 
           )}
         </Row>
       ))}
+      {list.map((a, i) =>
+        typeof a === 'string' && a.startsWith('asset:') ? (
+          <ScriptSection
+            key={`script-${i}`}
+            src={a}
+            title={list.length > 1 ? `Script âm ${i + 1}` : 'Script'}
+          />
+        ) : null,
+      )}
       {filled < max && list.every(Boolean) && (
         <FileButton
           label={list.length ? `Thêm âm ${list.length + 1}…` : 'Tải âm thanh lên…'}

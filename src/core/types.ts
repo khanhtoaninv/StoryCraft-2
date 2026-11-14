@@ -21,10 +21,28 @@ export interface Theme {
   tokens: ThemeTokens;
 }
 
+/** Một dòng script của tệp âm (SPEC §12.4): thời gian tính bằng giây, `html` là chữ có định dạng như Text. */
+export interface ScriptLine {
+  t0: number;
+  t1: number;
+  html: string;
+}
+export interface ScriptWord {
+  w: string;
+  t0: number;
+  t1: number;
+}
+export interface AudioScript {
+  lines: ScriptLine[];
+  words?: ScriptWord[];
+}
+
 export interface Asset {
   name: string;
   type: 'image' | 'audio' | 'video';
   src: string;
+  /** Script của tệp âm (chỉ với `type = "audio"`), SPEC §12.4. */
+  script?: AudioScript;
 }
 
 export type ObjType =

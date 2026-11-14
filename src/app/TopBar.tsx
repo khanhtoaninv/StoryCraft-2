@@ -17,6 +17,7 @@ import {
   resetScopeToTheme,
 } from './commands';
 import { store, useEditor } from './ctx';
+import { setupSttKey } from './scriptOps';
 import { openPreview } from './interact';
 
 const STATUS = { idle: '', saved: 'Đã lưu', saving: 'Đang lưu…', error: 'Lỗi lưu' };
@@ -80,6 +81,12 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       ariaLabel: `Giảm chuyển động: ${l.toLowerCase()}${motion === v ? ' ✓' : ''}`,
       hint: 'Hiệu ứng của bài giảng. "Theo hệ điều hành": Windows › Cài đặt › Trợ năng › Hiệu ứng hình ảnh; macOS › Cài đặt › Trợ năng › Màn hình › Giảm chuyển động.',
     })),
+    {
+      id: 'stt-key',
+      group: 'Cài đặt app',
+      label: 'Khóa OpenAI (tạo script)…',
+      hint: 'Khóa API để tự sinh script cho âm thanh; chỉ lưu trong trình duyệt trên máy này.',
+    },
     { id: 'export', label: 'Xuất course (JSON)' },
     { id: 'kho', label: 'Kho bài', disabled: true, hint: 'Làm ở mốc 8' },
     { id: 'giaotrinh', label: 'Giáo trình', disabled: true, hint: 'Làm ở mốc 8' },
@@ -100,7 +107,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       const next = id.slice(7) as MotionPref;
       setMotion(next);
       setMotionPref(next);
-    } else if (id === 'export')
+    } else if (id === 'stt-key') void setupSttKey();
+    else if (id === 'export')
       downloadText(`${safeFilename(course.title)}.json`, exportCourseJson(store.course));
   };
   const importTheme = async (file: File) => {

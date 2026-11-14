@@ -13,7 +13,7 @@ export interface ConfirmOptions {
   /** Ô tick tùy chọn, ví dụ "Không nhắc lại". */
   checkbox?: { label: string; disabled?: boolean };
   /** Ô nhập (dùng cho đổi tên / đặt tên). */
-  input?: { label: string; value: string };
+  input?: { label: string; value: string; type?: 'text' | 'password'; placeholder?: string };
   /** Nút phụ thứ ba. */
   extraLabel?: string;
 }
@@ -111,6 +111,9 @@ function Dialog({ p }: { p: Pending }) {
             <input
               ref={inputRef}
               className="ui-input"
+              type={p.input.type ?? 'text'}
+              placeholder={p.input.placeholder}
+              autoComplete="off"
               value={value}
               onChange={(e) => setValue(e.target.value)}
             />

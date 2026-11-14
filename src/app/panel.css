@@ -332,3 +332,49 @@
 .pc-optmenu .pn-icons {
   grid-template-columns: repeat(5, 32px);
 }
+
+/* Script của tệp âm (SPEC §12.4): khóa OpenAI, Tạo script, danh sách dòng. */
+.pn-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-accentStrong);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pn-link:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.pn-script__busy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-size-xs);
+}
+.pn-script__lines {
+  margin: var(--ui-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow: auto;
+  font-size: var(--ui-size-xs);
+  line-height: 1.4;
+}
+.pn-script__lines li {
+  display: flex;
+  gap: var(--ui-space-2);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--ui-border);
+}
+.pn-script__time {
+  flex: none;
+  color: var(--ui-textMuted);
+  font-variant-numeric: tabular-nums;
+}
+.pn-script__actions {
+  display: flex;
+  justify-content: flex-end;
+}

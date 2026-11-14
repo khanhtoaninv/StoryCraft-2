@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.2 (14/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 1.3 (14/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -258,13 +258,14 @@ Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đ�
 | **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh (dữ liệu cũ có Ảnh mẫu vẫn vẽ được, không còn trong menu chọn), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình (tự gán theo thứ tự trong `audios` của đối tượng: âm n đi với hình n; đổi hình đang hiện thì âm của hình cũ dừng). Bấm "Tròn" đặt cỡ thành hình vuông theo cạnh ngắn, giữ tâm. Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `kind`, `src` / `color`, `shape`, `crop`, `text`. Sự kiện riêng: "xem hết các hình". |
 | **Line** | Nét, độ dày, đầu tròn / vuông, góc. |
 | **Nền** | Tấm che phủ (mặc định đen 80 %) chặn bấm xuống dưới; kín khung thì không dời được. |
-| **Audio** | Nút phát âm (icon theo theme); tệp hoặc giọng máy. |
-| **Video** | Khung video; tệp tải lên hoặc link; tự phát, nút điều khiển. **Thumbnail** (`config.poster`): ảnh tải lên; chưa có thì hiện khung hình đầu của video (YouTube: ảnh xem trước của YouTube). |
-| **Icon** | Biểu tượng từ bộ icon nét của app; màu theo theme. Mặc định nằm trong **hình tròn** (`config.shape = "circle"`: nền màu `card`, icon màu `ink`; tắt thì chỉ còn icon); cỡ sẵn XS 48 / S 64 / M 96 / L 128 (đơn vị logic, đổi quanh tâm). |
+| **Audio** | Nút bấm **hình tròn** phát âm; tệp hoặc giọng máy. Icon dùng đúng bộ icon bài giảng của app (loa khi nghỉ, Dừng khi đang phát), hoạt động như nút loa của Hình / Text (mục 10.2). Cỡ sẵn XS 48 / S 64 / M 96 / L 128 (đơn vị logic, đổi quanh tâm). Nền, viền, bóng chỉnh được (mặc định: nền `card`, viền 2 đơn vị `ink`, bóng nhẹ của theme). |
+| **Video** | **Nút bấm** hình chữ nhật 16:9 (không phát tại chỗ, không thumbnail): nền, viền, bóng chỉnh được (mặc định nền tối, không viền, bóng nhẹ), biểu tượng Play màu đỏ ở giữa (màu đỏ lấy từ token theme). Nguồn: tệp tải lên hoặc link (kể cả YouTube). Cỡ sẵn XS 128 / S 192 / M 288 / L 384 (chiều rộng, đơn vị logic). Bấm: mở **khung xem nhanh** (mục 10.4); không cần tạo layer hay trigger. Dữ liệu cũ có `config.poster` vẫn hợp lệ nhưng không còn được dùng. |
+| **Icon** | Biểu tượng từ bộ icon nét của app; màu theo theme. Mặc định nằm trong **hình tròn** (`config.shape = "circle"`: nền màu `card`, icon màu `ink`; tắt thì chỉ còn icon); cỡ sẵn XS 48 / S 64 / M 96 / L 128 (đơn vị logic, đổi quanh tâm). **Icon Note** (nằm trong nhóm "Nút" của thanh công cụ): Icon có `config.note = { title, body, view }`; bấm thì mở khung Note (mục 10.4). `body` là văn bản có định dạng do trình soạn kiểu blog (Panel › Note) tạo ra: tiêu đề H1–H3, đoạn, danh sách, đậm / nghiêng / gạch chân, màu, cỡ, và khối **ảnh / video / audio** chèn giữa các đoạn (`<figure data-kind="image|video|audio" data-src="asset:…|link">`); `view` = `popup` (mặc định, khung 3:4) hoặc `full` (toàn màn hình). |
 | **Nút** | Dùng chung bộ chữ và khối của Text; nổi (bóng) theo theme; hiệu ứng bấm. Không tự chuyển slide: hành động gắn bằng trigger. |
 | **Hotspot** | Vùng bấm vô hình (chữ nhật / tròn); khi soạn hiện tấm xanh trong suốt có viền (token `ui.hotspotFill`), khi dạy vô hình. |
 | **Block** | Hộp dàn trang chứa con (mục 2.9). Khi soạn hiện viền mảnh và nhãn "Block" lúc di chuột; trong suốt khi dạy nếu không bật nền / viền. |
 
+- **Nền, viền, bóng:** mọi khối Hình, Icon, Audio, Video (và Icon Note, Text, Nút, Block) đều chỉnh được nền, viền, bóng: cùng tên ô, cùng loại điều khiển, cùng chỗ ở Panel, mặc định theo theme, có "Về theme" từng ô. Lưu trong `style` của đối tượng. Sau này sẽ quy chuẩn thành các **set** (bộ kiểu đặt tên sẵn, chọn một lần); chưa làm.
 - Thêm đối tượng: bấm nút trên thanh công cụ (chèn giữa khung, cỡ M), hoặc kéo nút vào vị trí trên màn thao tác. Dán ảnh / kéo tệp ảnh vào khung tạo Hình.
 - "↺ Về theme": xóa mọi chỉnh riêng của đối tượng (có xác nhận khi chọn nhiều).
 
@@ -486,7 +487,7 @@ Thanh bên chia **hai nửa**, mỗi nửa cuộn riêng.
 Ít nút, mỗi nút nhóm dùng **nút tách**: bấm phần chính chèn đối tượng mặc định của nhóm, bấm ▾ mở danh sách.
 | Nhóm | Nút |
 |---|---|
-| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Ảnh, Line, Nền) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon) · Hotspot |
+| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Ảnh, Line, Nền) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon, Icon Note) · Hotspot |
 | Card | Content Card (mở thư viện dạng / mẫu, kể cả Mẫu của tôi) · Quiz Card (thư viện) · Quiz ▾ (Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm) |
 | Layer | Layer mới ▾ (Thường, Audio, Video, Ảnh, Link, Bài học) |
 | Dàn trang | Căn trái / giữa / phải / trên / giữa dọc / dưới; chia đều ngang / dọc (từ 3 đối tượng); thứ tự lên / xuống |
@@ -600,7 +601,7 @@ Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 
 - Trigger, biến, quiz, card, Task chạy theo mục 2, 4, 5, 6; phát sự kiện ngoài cho bộ công cụ.
 - Chuyển slide: phím → / ← / Space, nút; hiệu ứng chuyển slide; `onRevisit`.
 - Media: âm / video theo đối tượng và layer; một âm phát tại một thời điểm (âm mới dừng âm cũ).
-- **Âm của Hình / Text / đối tượng khác (`audios`):** bấm vào đối tượng thì đối tượng làm việc của nó (trigger, đổi hình…), **không** phát âm. Muốn nghe thì bấm **nút loa** ở góc đối tượng: lần 1 phát âm của hình / nội dung đang hiện, lần 2 dừng. Đang phát mà rê chuột (hoặc đưa tiêu điểm) vào nút loa thì hiện **thanh thời gian** (kéo để tua) và nút **nghe lại** từ đầu; đang phát thì nút loa thành **Dừng** (tắt hẳn), bảng bên cạnh có **Tạm dừng**; giọng máy đọc chỉ có nút nghe lại. Đối tượng Audio vẫn phát / dừng khi bấm vào nó.
+- **Âm của Hình / Text / đối tượng khác (`audios`):** bấm vào đối tượng thì đối tượng làm việc của nó (trigger, đổi hình…), **không** phát âm. Muốn nghe thì bấm **nút loa** ở góc đối tượng: lần 1 phát âm của hình / nội dung đang hiện, lần 2 dừng. Đang phát mà rê chuột (hoặc đưa tiêu điểm) vào nút loa thì hiện **thanh thời gian** (kéo để tua) và nút **nghe lại** từ đầu; đang phát thì nút loa thành **Dừng** (tắt hẳn), bảng bên cạnh có **Tạm dừng**; giọng máy đọc chỉ có nút nghe lại. Đối tượng Audio vẫn phát / dừng khi bấm vào nó. Audio có script thì thanh điều khiển có thêm nút **Script** cạnh Reset và Tạm dừng (mục 12.4).
 - **Xếp chồng của nút loa:** nút loa cùng cấp hiển thị với đối tượng chứa nó (mỗi đối tượng là một lớp xếp chồng riêng): đối tượng nằm trên che nút loa của đối tượng nằm dưới như che phần còn lại.
 - **Giảm chuyển động:** tùy chọn của app ở Menu course (nhóm "Giảm chuyển động": Theo hệ điều hành / Luôn giảm / Không giảm; lưu cục bộ `sc.motion`) áp cho cả UI app và bài giảng; "Không giảm" bỏ qua thiết lập của hệ điều hành.
 - **Báo trước media (bắt buộc):** ở đâu có audio hoặc video thì PHẢI có biểu tượng (loa / phát) hoặc chữ báo trước để giáo viên biết: đối tượng có âm khi bấm, Text có âm đọc, Hình có âm, card có nút nghe, layer Audio / Video. Biểu tượng media chỉ đặt **ở các đối tượng**; nút trên Menu Layer không có biểu tượng media (Task chỉ đánh số). Biểu tượng theo theme, không che nội dung; người soạn chỉnh vị trí (4 góc, lưu ở `config.badgePos`) nhưng không tắt hẳn.
@@ -609,6 +610,12 @@ Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 
 
 ### 10.3 Công cụ giáo viên (KHUNG)
 Slide có cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu). Dev PHẢI dựng thanh công cụ dạy với cơ chế đăng ký công cụ; chưa cần làm công cụ nào.
+
+### 10.4 Khung nổi: xem nhanh Video, Note, Script
+Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (không bị `box` cắt, không cần layer hay trigger), hiện giữa màn hình trên **nền đen** (đen 80 % khi ở chế độ khung, đen đặc khi toàn màn hình) chặn bấm xuống dưới. Có nút ✕ và phím Esc (đóng; Esc lùi một tầng: toàn màn hình → khung → đóng), nút **toàn màn hình**; bấm nền đen thì đóng. Đóng thì quay về đúng chỗ đang đứng.
+- **Video (khung xem nhanh):** khung 16:9, tự phát, có nút điều khiển. Mở thì dừng âm đang phát; đóng thì dừng video.
+- **Note:** khung **tỉ lệ 3:4 (dọc)**, hiện tiêu đề và nội dung chỉ đọc (cuộn được; ảnh, video, audio trong nội dung chạy tại chỗ). Mở ở khung hay toàn màn hình theo `config.note.view`; học sinh bấm nút toàn màn hình để phóng.
+- **Script:** cùng kiểu khung Note. Toàn màn hình: phía trên là **thanh phát audio** (Phát, Tạm dừng, Dừng, Reset, thanh thời gian), phía dưới là **khối script**; đọc tới đâu tô chữ tới đó, bấm một dòng thì nhảy tới dòng đó (mục 12.4).
 
 ---
 
@@ -660,6 +667,15 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - Nội dung: sửa xong bấm Áp dụng → kiểm cấu trúc theo hợp đồng dữ liệu (mục 2, 6.2), kiểm tài nguyên `asset:` tồn tại; lỗi thì báo dòng / khóa sai, không áp dụng.
 - Trình bày: CSS chỉ tác dụng trong khung Task, chỉ khi Task đó hiện; màu chỉ được dùng biến theme; cấm `@import`, `url()`, `position: fixed / sticky`, `!important`; vượt luật thì báo và bỏ dòng đó.
 - Mọi thay đổi qua `edit` (hoàn tác được).
+
+### 12.4 Script của Audio
+- **Dữ liệu:** script thuộc tệp âm: `library["a_…"].script = { lines: [{ t0, t1, html }], words?: [{ w, t0, t1 }] }` (giây; `html` là văn bản có định dạng như Text). Dùng chung mọi nơi dùng tệp đó (nút loa của Hình / Text, Audio, layer Audio). Khóa tùy chọn, dữ liệu cũ vẫn hợp lệ nên `formatVersion` giữ 3 (làm ở 0.6.16).
+- **Soạn (Panel › Audio › Script):** nhập hoặc dán tay; **Tạo script** tự sinh; sửa chữ từng dòng; ngắt / gộp dòng; định dạng như trình soạn blog đơn giản (như Note, không chèn media); xóa script (hỏi).
+- **Khi dạy:** nút Script mở khung (mục 10.4); tô chữ theo thời gian (từng từ khi có `words`, không thì từng dòng; chưa có thời gian thì chia theo độ dài chữ trên tổng thời lượng).
+- **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**
+  - App chưa có máy chủ nên người dùng nhập **địa chỉ dịch vụ và khóa API** ở "Cài đặt app"; lưu **cục bộ trong trình duyệt** (`sc.stt`), **không** nằm trong course, không xuất / nhập cùng course, không hiện lại sau khi lưu (chỉ cho thay hoặc xóa).
+  - Trình duyệt gửi tệp âm trực tiếp tới dịch vụ; lần đầu có hộp xác nhận nói rõ âm thanh được gửi ra ngoài thiết bị. Chưa có khóa thì nút Tạo script hướng tới Cài đặt app; lỗi mạng / khóa sai thì báo rõ, không làm mất script đang có; hủy được khi đang xử lý.
+  - Kết quả có thời gian từng dòng (và từng từ nếu dịch vụ trả). **Nhà cung cấp: OpenAI** (người dùng chọn 14/11/2026): gọi `POST /v1/audio/transcriptions` với mô hình `whisper-1`, `response_format = verbose_json`, `timestamp_granularities = [segment, word]` để có thời gian từng dòng và từng từ; địa chỉ mặc định `https://api.openai.com`, cho đổi (nhập địa chỉ khác tương thích). Tệp âm tối đa 25 MB: lớn hơn thì báo rõ, không gửi. Khóa là của người dùng (trả phí theo phút âm thanh).
 
 ---
 
