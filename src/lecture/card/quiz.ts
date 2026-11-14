@@ -105,10 +105,41 @@ export interface QuizData {
   scoring?: { decay?: boolean; hintPenalty?: number };
   look?: Record<string, unknown>;
   /**
-   * Cách hiện đáp án "Chọn một / Chọn nhiều" (mọi câu của quiz): kiểu nội dung và số cột
-   * (1 = dọc). Chưa đặt thì theo mẫu.
+   * Cách hiện đáp án "Chọn một / Chọn nhiều" (mọi câu của quiz): kiểu nội dung và bố cục
+   * (Mẫu / Dọc / Ngang; Ngang có số cột, mặc định bằng số đáp án). Chưa đặt thì theo mẫu.
    */
-  optView?: { content?: OptContent; cols?: number };
+  optView?: { content?: OptContent; layout?: OptLayout; cols?: number };
+  /**
+   * Nội dung chung cho mọi câu (Quiz Card nhiều câu), đặt trên các câu: chữ, ảnh, âm, video
+   * (`asset:` ở thư viện). Hiện khi bật phần "Nội dung chung".
+   */
+  shared?: QuizShared;
+}
+
+export interface QuizShared {
+  text?: string;
+  img?: string | null;
+  audio?: string | null;
+  video?: string | null;
+}
+
+export type OptLayout = 'preset' | 'col' | 'row';
+/**
+ * Bố cục đáp án đã đọc (SPEC §5.1, bản 1.4). Dữ liệu cũ chỉ có `cols` ("Dọc, Lưới 2, Lưới 3"):
+ * 1 → Dọc, 2 / 3 → Ngang với số cột đó.
+ */
+export function optLayoutOf(view: QuizData['optView']): OptLayout {
+  if (view?.layout) return view.layout;
+  if (typeof view?.cols === 'number') return view.cols <= 1 ? 'col' : 'row';
+  return 'preset';
+}
+/** Số cột của lưới đáp án theo bố cục; `undefined` = theo mẫu. */
+export function optColsOf(view: QuizData['optView'], n: number): number | undefined {
+  const layout = optLayoutOf(view);
+  if (layout === 'col') return 1;
+  if (layout === 'row')
+    return Math.max(1, Math.round(typeof view?.cols === 'number' ? view.cols : Math.max(1, n)));
+  return undefined;
 }
 
 // ---------- Câu có chỗ trống / từ gạch chân ----------

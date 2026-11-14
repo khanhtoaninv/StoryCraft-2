@@ -181,3 +181,37 @@ describe('màu chữ / màu nhấn Auto của card (0.6.14)', () => {
     expect(l.ink).toBe(DEFAULT_THEME.tokens.color.ink);
   });
 });
+
+describe('kiểm tay lần 4 (0.6.22): khoảng Quiz Card, màu nhãn Auto', () => {
+  const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
+  it('Quiz Card: khoảng mặc định là space.md; Content Card giữ card.gap', () => {
+    const t = DEFAULT_THEME.tokens;
+    const q = resolveLook(DEFAULT_THEME, {}, 'quiz', 1.5);
+    const c = resolveLook(DEFAULT_THEME, {}, 'card', 1.5);
+    expect(q.gap / q.pad).toBeCloseTo(t.space.md / (t.card as { pad: number }).pad, 5);
+    expect(c.gap / c.pad).toBeCloseTo(
+      (t.card as { gap: number }).gap / (t.card as { pad: number }).pad,
+      5,
+    );
+    // Đã chỉnh riêng thì giữ.
+    expect(resolveLook(DEFAULT_THEME, { gap: 6 }, 'quiz', 1.5).gap).toBe(6);
+  });
+  it('màu nhãn Auto = màu nhấn (đã tự đổi); chọn riêng thì dùng màu đó, chữ trên nhãn dễ đọc', () => {
+    const c = DEFAULT_THEME.tokens.color;
+    const a = resolveLook(DEFAULT_THEME, {}, 'card', 1);
+    expect(a.label).toBe(a.accent);
+    expect(a.onLabel).toBe(a.onAccent);
+    const dark = resolveLook(DEFAULT_THEME, { fill: c.ink }, 'card', 1);
+    expect(dark.label).toBe(dark.accent);
+    const own = resolveLook(DEFAULT_THEME, { labelColor: 'token:color.reward' }, 'card', 1);
+    expect(own.label).toBe(c.reward);
+    expect(own.onLabel).toBe(c.onReward);
+    const hex = resolveLook(DEFAULT_THEME, { labelColor: '#FFFFFF' }, 'quiz', 1);
+    expect(contrastOf(hex.onLabel, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(
+      lookVars(DEFAULT_THEME, frame, 1, { labelColor: 'token:color.reward' }, 'card').vars[
+        '--lc-label'
+      ],
+    ).toBe(c.reward);
+  });
+});

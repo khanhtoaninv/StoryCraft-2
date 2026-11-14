@@ -2,12 +2,12 @@
 // Mọi màu / cỡ lấy từ theme qua biến CSS (`lookVars`); tệp card.css chỉ có bố cục.
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { LECTURE_ICONS } from '../icons';
-import { plainText } from '../rich';
 import './card.css';
 import {
   hideOrder,
   Ico,
   liveScale,
+  CardSound,
   Pic,
   srcOf,
   Txt,
@@ -93,7 +93,7 @@ interface FormProps {
 }
 const idx = (i: number) => ({ ['--i' as string]: i }) as CSSProperties;
 
-/** Nút nghe: phát tệp âm của phần, chưa có tệp thì máy đọc chữ. */
+/** Nút nghe: phát tệp âm của phần, chưa có tệp thì máy đọc chữ (Audio theo khối, `CardSound`). */
 function Listen({
   env,
   part,
@@ -107,28 +107,7 @@ function Listen({
   audio: string | null | undefined;
   say: string;
 }) {
-  const { obj, ctx } = env;
-  const playing = ctx.playing === `${obj.id}:${soundKey}`;
-  const Tag = env.live ? 'button' : 'span';
-  return (
-    <Tag
-      {...(env.live ? { type: 'button' as const } : {})}
-      className="lc-aud"
-      data-part={part}
-      data-sound={soundKey}
-      aria-label="Nghe"
-      onClick={
-        env.live
-          ? (e: React.MouseEvent) => {
-              e.stopPropagation();
-              ctx.onSound?.(obj.id, soundKey, audio || { tts: plainText(say) });
-            }
-          : undefined
-      }
-    >
-      <Ico name={playing ? 'pause' : 'volume'} />
-    </Tag>
-  );
+  return <CardSound env={env} part={part} soundKey={soundKey} audio={audio} say={say} />;
 }
 
 // ---------- Card ảnh ----------

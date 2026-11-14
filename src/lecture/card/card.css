@@ -89,8 +89,9 @@
   flex: none;
   padding: 0.15em 0.7em;
   border-radius: 99em;
-  background: var(--lc-accent);
-  color: var(--lc-on-accent);
+  /* Màu nhãn: Auto = màu nhấn, chỉnh riêng ở look.labelColor (SPEC §4.3). */
+  background: var(--lc-label, var(--lc-accent));
+  color: var(--lc-on-label, var(--lc-on-accent));
   font-weight: var(--lc-weight-h);
   text-transform: var(--lc-upper);
 }
@@ -166,6 +167,33 @@
 .lc-aud .lc-ico {
   width: 100%;
   height: 100%;
+}
+/* Nút nghe chạy như Audio theo khối (SPEC §10.2): đang phát là Dừng nền đỏ; rê chuột thì hiện bảng
+   điều khiển (thanh thời gian, Tạm dừng, Nghe lại) đè lên bên phải nút. */
+.lc-snd {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+}
+.lc-snd[data-playing] > .lc-aud {
+  background: var(--lc-no);
+  color: var(--lc-on-no);
+}
+.lc-snd__ctl {
+  position: absolute;
+  z-index: 3;
+  left: calc(100% + 0.3em);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+}
+.lc-snd__ctl > .lt-badge__ctl {
+  position: static;
+}
+.lc-snd:hover > .lc-snd__ctl > .lt-badge__ctl,
+.lc-snd:has(:focus-visible) > .lc-snd__ctl > .lt-badge__ctl {
+  display: flex;
 }
 .lc-btn {
   align-self: flex-start;

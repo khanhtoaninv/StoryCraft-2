@@ -36,10 +36,13 @@ import {
 import {
   isExam,
   OPT_CONTENTS,
+  optColsOf,
+  optLayoutOf,
   optNeedsPic,
   Q_KINDS,
   quizDataOf,
   type OptContent,
+  type OptLayout,
   type PairSide,
   type QKind,
   type QOption,
@@ -473,14 +476,15 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
     </Row>
   );
   /** Màu chữ / màu nhấn: chưa chỉnh riêng = Auto (tự đổi cho dễ đọc trên nền, xem `resolveLook`). */
-  const autoColor = (k: 'ink' | 'accent', label: string) => {
-    const shown = resolveLook(theme, look, group, 1)[k];
+  const autoColor = (k: 'ink' | 'accent' | 'labelColor', label: string) => {
+    const l = resolveLook(theme, look, group, 1);
+    const shown = k === 'labelColor' ? l.label : l[k];
     return row(
       k,
       label,
       <ColorField
         label={label}
-        value={String(val(k))}
+        value={String(k === 'labelColor' ? (look[k] ?? val('accent')) : val(k))}
         shown={shown}
         swatches={swatches}
         auto={{ on: look[k] === undefined, onPick: () => set(k, undefined) }}
@@ -571,6 +575,7 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
       )}
       {autoColor('ink', 'Màu chữ')}
       {autoColor('accent', 'Màu nhấn')}
+      {autoColor('labelColor', 'Màu nhãn')}
       {num('radius', 'Bo góc', 200)}
       {num('border', 'Viền', 40)}
       {num('pad', 'Đệm', 200)}
@@ -1078,7 +1083,9 @@ export function CardPanel({ o }: { o: Obj }) {
       )}
       <PartSwitches o={o} defs={FORM_PARTS[card.form]} isOn={(k) => partOn(card, k)} />
       {part ? (
-        <CardPartFields o={o} card={card} part={part} />
+        <div data-part-fields={part}>
+          <CardPartFields o={o} card={card} part={part} />
+        </div>
       ) : (
         <p className="empty">Bấm một phần trên card để sửa phần đó; bấm đúp chữ để sửa tại chỗ.</p>
       )}
@@ -1225,13 +1232,19 @@ function PairPic({
 }
 
 /** Kiểu nội dung và bố cục của đáp án "Chọn một / Chọn nhiều" (Quiz Card và Quiz đối tượng). */
-function OptViewFields({ o, view }: { o: Obj; view: QuizData['optView'] }) {
-  const set = (patch: Partial<NonNullable<QuizData['optView']>>) =>
-    editCard<Record<string, unknown>>(o.id, 'Kiểu đáp án', (d) => {
-      const next: Record<string, unknown> = { ...((d.optView as object) ?? {}), ...patch };
-      for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-      d.optView = Object.keys(next).length ? next : undefined;
-    });
+function OptViewFields({ o, view, n }: { o: Obj; view: QuizData['optView']; n: number }) {
+  const set = (patch: Partial<NonNullable<QuizData['optView']>>, merge?: string) =>
+    editCard<Record<string, unknown>>(
+      o.id,
+      'Kiểu đáp án',
+      (d) => {
+        const next: Record<string, unknown> = { ...((d.optView as object) ?? {}), ...patch };
+        for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+        d.optView = Object.keys(next).length ? next : undefined;
+      },
+      merge,
+    );
+  const layout = optLayoutOf(view);
   return (
     <>
       <Row label="Nội dung đáp án">
@@ -1243,18 +1256,33 @@ function OptViewFields({ o, view }: { o: Obj; view: QuizData['optView'] }) {
         />
       </Row>
       <Row label="Bố cục đáp án">
-        <Segmented
+        <Segmented<OptLayout>
           label="Bố cục đáp án"
-          value={String(view?.cols ?? '')}
+          value={layout}
           options={[
-            { value: '', label: 'Mẫu', title: 'Theo mẫu' },
-            { value: '1', label: 'Dọc' },
-            { value: '2', label: 'Lưới 2' },
-            { value: '3', label: 'Lưới 3' },
+            { value: 'preset', label: 'Mẫu', title: 'Theo mẫu' },
+            { value: 'col', label: 'Dọc', title: 'Mỗi đáp án một hàng' },
+            { value: 'row', label: 'Ngang', title: 'Đáp án xếp ngang, xuống hàng theo số cột' },
           ]}
-          onChange={(v) => set({ cols: v ? Number(v) : undefined })}
+          onChange={(v) =>
+            // Đổi bố cục thì bỏ số cột cũ: Ngang mặc định bằng số đáp án.
+            set({ layout: v === 'preset' ? undefined : v, cols: undefined })
+          }
         />
       </Row>
+      {layout === 'row' && (
+        <Row label="Số cột">
+          <NumberField
+            label="Số cột"
+            value={optColsOf(view, n) ?? n}
+            min={1}
+            max={Math.max(1, n)}
+            onChange={(v) =>
+              set({ layout: 'row', cols: Math.max(1, Math.round(v)) }, `optcols:${o.id}`)
+            }
+          />
+        </Row>
+      )}
     </>
   );
 }
@@ -1291,7 +1319,7 @@ function QuestionFields({ o, quiz, q, qi }: { o: Obj; quiz: QuizData; q: Questio
         value={q.prompt}
         onCommit={(v) => setCardPath(o.id, `${base}.prompt`, v)}
       />
-      {choice && <OptViewFields o={o} view={quiz.optView} />}
+      {choice && <OptViewFields o={o} view={quiz.optView} n={(q.options ?? []).length} />}
       {(choice || q.kind === 'tf') && (
         <div role="group" aria-label="Đáp án">
           {options.map((op, j) => (
@@ -1654,7 +1682,32 @@ function QuizPanel({ o }: { o: Obj }) {
           </Row>
         )}
       </Section>
+      {quizPartOn(quiz, 'shared') && <SharedFields o={o} quiz={quiz} />}
       <Section title="Câu và đáp án">
+        {n > 1 && (
+          <div
+            className="pn-stepper"
+            data-testid="question-stepper"
+            role="group"
+            aria-label="Chuyển câu"
+          >
+            <IconButton
+              icon="chevronLeft"
+              label="Câu trước"
+              disabled={at <= 0}
+              onClick={() => showItem(o.id, at - 1)}
+            />
+            <span className="pn-stepper__label" data-testid="question-stepper-label">
+              Câu {at + 1} / {n}
+            </span>
+            <IconButton
+              icon="chevronRight"
+              label="Câu sau"
+              disabled={at >= n - 1}
+              onClick={() => showItem(o.id, at + 1)}
+            />
+          </div>
+        )}
         <div className="pn-items" data-testid="question-list" role="group" aria-label="Câu">
           {quiz.questions.map((x, i) => (
             <span key={x.id} className="pn-item">
@@ -1749,6 +1802,28 @@ function QuizPanel({ o }: { o: Obj }) {
       <LookSection o={o} group="quiz" />
       <SaveTemplate o={o} />
     </>
+  );
+}
+
+/** Nội dung chung cho mọi câu của Quiz Card (SPEC §5.1, bản 1.4): chữ, ảnh, âm, video. */
+function SharedFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
+  const sh = quiz.shared ?? {};
+  return (
+    <Section title="Nội dung chung">
+      <Area
+        label="Chữ chung"
+        value={sh.text ?? ''}
+        placeholder="Đoạn văn, lời dẫn dùng chung cho mọi câu"
+        rows={3}
+        onCommit={(v) => setCardPath(o.id, 'shared.text', v)}
+      />
+      <AssetRow o={o} label="Ảnh chung" type="image" path="shared.img" value={sh.img} />
+      <AssetRow o={o} label="Âm chung" type="audio" path="shared.audio" value={sh.audio} />
+      <AssetRow o={o} label="Video chung" type="video" path="shared.video" value={sh.video} />
+      <p className="empty">
+        Hiện trên các câu. Có video thì video thay ảnh. Âm chung bấm để nghe, đang nghe bấm để dừng.
+      </p>
+    </Section>
   );
 }
 
@@ -1897,8 +1972,7 @@ export function QuizObjPanel({ o }: { o: Obj }) {
               + Đáp án
             </button>
           </div>
-          {num('cols', 'Số cột', 6, 1)}
-          <OptViewFields o={o} view={objView} />
+          <OptViewFields o={o} view={objView} n={options.length} />
         </>
       )}
       {o.type === 'dragDrop' && (

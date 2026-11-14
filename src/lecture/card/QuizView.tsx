@@ -22,7 +22,9 @@ import {
   hideOrder,
   Ico,
   liveScale,
+  CardSound,
   Pic,
+  srcOf,
   Txt,
   useFit,
   useRootRef,
@@ -36,6 +38,8 @@ import {
   isAnswered,
   isExam,
   parseTemplate,
+  optColsOf,
+  optLayoutOf,
   quizDataOf,
   sortItems,
   startQuiz,
@@ -199,7 +203,8 @@ function Choice({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }
   const ids = s.order.length === all.length ? s.order : all.map((o) => o.id);
   // Kiểu nội dung do người soạn chọn (optView); chưa chọn thì theo mẫu.
   const content = quiz.optView?.content;
-  const colsSet = quiz.optView?.cols;
+  // Bố cục đáp án: Dọc = 1 cột, Ngang = số cột (mặc định bằng số đáp án), Mẫu = theo mẫu.
+  const colsSet = optColsOf(quiz.optView, all.length);
   const view = content
     ? content === 'text' || content === 'iconText'
       ? 'list'
@@ -215,8 +220,13 @@ function Choice({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }
       aria-label="Đáp án"
       data-view={view}
       data-content={content}
-      data-cols={cols && cols > 1 ? cols : undefined}
-      style={cols && cols > 1 ? ({ ['--lq-cols' as string]: cols } as CSSProperties) : undefined}
+      data-opt-layout={optLayoutOf(quiz.optView)}
+      data-cols={cols && (cols > 1 || colsSet) ? cols : undefined}
+      style={
+        cols && (cols > 1 || colsSet)
+          ? ({ ['--lq-cols' as string]: cols } as CSSProperties)
+          : undefined
+      }
       data-part="opts"
       onKeyDown={arrowNav}
     >
@@ -614,6 +624,22 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
     const style: CSSProperties | undefined = variant.label
       ? { left: `${pairs[ti].x ?? 50}%`, top: `${pairs[ti].y ?? 50}%` }
       : undefined;
+    // Ô đích là ảnh: khung thả bao quanh ảnh, thẻ thả vào nằm trong khung (một khối).
+    if (targetPic)
+      return (
+        <div key={t} className="lq-zone" style={style} data-zone={t} data-pic="1">
+          <Slot
+            live={live}
+            className="lq-slot lq-slot--pic"
+            aria-label={`Ô đích: ${plainText(pairs[ti].target) || `Ảnh ${ti + 1}`}`}
+            disabled={s.done}
+            {...dst(t)}
+          >
+            <Pic env={env} src={pairs[ti].targetImg} className="lq-zone__img" />
+            <div className="lq-slot__drop">{item >= 0 ? chip(item, true) : null}</div>
+          </Slot>
+        </div>
+      );
     return (
       <div key={t} className="lq-zone" style={style} data-zone={t}>
         <Slot
@@ -625,9 +651,7 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
         >
           {item >= 0 ? chip(item, true) : null}
         </Slot>
-        {targetPic ? (
-          <Pic env={env} src={pairs[ti].targetImg} className="lq-zone__img" />
-        ) : card ? (
+        {card ? (
           <Txt
             env={env}
             path={`questions.${qi}.pairs.${ti}.target`}
@@ -968,8 +992,68 @@ function useQuiz(env: CardEnv) {
   return { quiz, run, live, act, setter, fbText };
 }
 
-export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) {
+/**
+ * Nội dung chung của Quiz Card (SPEC §5.1, bản 1.4): video (có thì thay ảnh), ảnh, nút nghe (Audio
+ * theo khối) và chữ, đặt trên các câu. Chưa có gì thì khi soạn hiện ô mờ để bấm chọn phần.
+ */
+function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
   const { obj, ctx } = env;
+  const sh = shared ?? {};
+  const videoSrc = srcOf(ctx.course, sh.video);
+  const empty = !sh.text && !sh.img && !sh.audio && !videoSrc;
+  if (empty && ctx.play) return null;
+  return (
+    <div className="lq-shared" data-part="shared" data-testid="quiz-shared">
+      {videoSrc ? (
+        env.live ? (
+          <video
+            className="lq-shared__media"
+            data-testid="quiz-shared-video"
+            src={videoSrc}
+            controls
+            playsInline
+            onClick={(e) => e.stopPropagation()}
+            onPlay={(e) => ctx.onMedia?.(obj.id, 'play', e.currentTarget)}
+            onEnded={(e) => ctx.onMedia?.(obj.id, 'end', e.currentTarget)}
+          />
+        ) : (
+          <video
+            className="lq-shared__media"
+            data-testid="quiz-shared-video"
+            src={`${videoSrc}#t=0.1`}
+            muted
+            preload="metadata"
+            aria-hidden="true"
+          />
+        )
+      ) : (
+        !!sh.img && <Pic env={env} src={sh.img} className="lq-shared__media" />
+      )}
+      {(!!sh.audio || !!sh.text || empty) && (
+        <div className="lc-row lq-shared__row">
+          {!!sh.audio && (
+            <CardSound
+              env={env}
+              soundKey="shared"
+              audio={sh.audio}
+              say={sh.text ?? ''}
+              label="Nghe nội dung chung"
+            />
+          )}
+          <Txt
+            env={env}
+            path="shared.text"
+            className="lq-shared__text"
+            value={sh.text ?? (empty ? 'Nội dung chung' : '')}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) {
+  const { ctx } = env;
   const { quiz, run, live, act, setter, fbText } = useQuiz(env);
   const ref = useRootRef();
   const scale = liveScale(env, quiz.scale ?? DEFAULT_SCALE);
@@ -1054,41 +1138,14 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
         {(show('q') || show('aud')) && (
           <div className="lc-row lq-prompt">
             {show('aud') && (
-              <span
-                className="lc-aud"
-                data-part="aud"
-                role={live ? 'button' : undefined}
-                tabIndex={live ? 0 : undefined}
-                aria-label="Nghe câu hỏi"
-                onClick={
-                  live
-                    ? (e) => {
-                        e.stopPropagation();
-                        ctx.onSound?.(
-                          obj.id,
-                          `q:${q.id}`,
-                          q.media?.audio || { tts: plainText(q.prompt) },
-                        );
-                      }
-                    : undefined
-                }
-                onKeyDown={
-                  live
-                    ? (e) => {
-                        if (e.key !== 'Enter' && e.key !== ' ') return;
-                        e.preventDefault();
-                        e.stopPropagation();
-                        ctx.onSound?.(
-                          obj.id,
-                          `q:${q.id}`,
-                          q.media?.audio || { tts: plainText(q.prompt) },
-                        );
-                      }
-                    : undefined
-                }
-              >
-                <Ico name={ctx.playing === `${obj.id}:q:${q.id}` ? 'pause' : 'volume'} />
-              </span>
+              <CardSound
+                env={env}
+                part="aud"
+                soundKey={`q:${q.id}`}
+                audio={q.media?.audio}
+                say={q.prompt}
+                label="Nghe câu hỏi"
+              />
             )}
             {show('q') && (
               <Txt
@@ -1220,6 +1277,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           />
         </div>
       )}
+      {show('shared') && !showSum && <Shared env={env} shared={quiz.shared} />}
       {showSum ? (
         <div className="lq-main lq-sum" data-testid="quiz-summary">
           <div className="lq-sum__score">
