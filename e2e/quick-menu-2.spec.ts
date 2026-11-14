@@ -81,7 +81,7 @@ test('2. Hình: "+ Thêm chữ" / "Sửa chữ" sửa chữ trên hình tại ch
   await expect(btn(page, 'Sửa chữ')).toBeVisible();
 });
 
-test('4. bấm lần đầu chọn cả card; bấm tiếp vào phần mới chọn phần; Esc phần → card → bỏ chọn', async ({
+test('4. bấm một lần vào phần chọn cả card và phần (SPEC 1.4 §12.2); Esc phần → card → bỏ chọn', async ({
   page,
 }) => {
   await insertCard(page);
@@ -89,8 +89,6 @@ test('4. bấm lần đầu chọn cả card; bấm tiếp vào phần mới ch�
   await card(page).locator('[data-part="sub"]').click();
   const id = (await cardOf(page)).id;
   expect((await state(page)).sel).toEqual([id]);
-  await expect(qm(page)).toHaveAttribute('data-ctx', 'card');
-  await card(page).locator('[data-part="sub"]').click();
   await expect(qm(page)).toHaveAttribute('data-ctx', 'card-part');
   await page.keyboard.press('Escape');
   await expect(qm(page)).toHaveAttribute('data-ctx', 'card');
