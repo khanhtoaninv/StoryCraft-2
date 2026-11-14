@@ -11,6 +11,9 @@ import {
   writeStt,
   type SttConfig,
 } from '../core/stt';
+import { blobToDataUrl, speechFileName, synthesize, TTS_MAX_CHARS } from '../core/tts';
+import { newId } from '../core/ids';
+import { draftLayer } from '../core/store';
 import type { ScriptLine } from '../core/types';
 import { linesFromText } from '../lecture/script';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -204,3 +207,76 @@ export const fmtTime = (t: number) => {
   const s = Math.max(0, Math.floor(t));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+/** Khóa trạng thái "đang tạo âm" của đối tượng (dùng chung bảng trạng thái với tạo script). */
+export const speechKey = (objId: string) => `tts:${objId}`;
+
+/**
+ * Tạo âm từ chữ (Gen Âm, SPEC §12.4) cho đối tượng Audio `objId`: gửi chữ tới OpenAI (tts-1, mp3),
+ * lưu tệp vào thư viện như tệp tải lên và gán cho đối tượng; chữ đã nhập thành script nhập tay của
+ * tệp mới (sau đó bấm Tạo script để có thời gian). Một bước hoàn tác. Trả về true nếu xong.
+ */
+export async function generateSpeech(objId: string, text: string, voice: string): Promise<boolean> {
+  const key = speechKey(objId);
+  if (running.has(key)) return false;
+  const input = text.trim();
+  if (!input) {
+    toast('Chưa có chữ để tạo âm.', 'warn');
+    return false;
+  }
+  if (input.length > TTS_MAX_CHARS) {
+    toast(`Chữ dài ${input.length} ký tự, tối đa ${TTS_MAX_CHARS}: chưa gửi đi.`, 'error');
+    return false;
+  }
+  let cfg = readStt();
+  if (!cfg) cfg = await setupSttKey();
+  if (!cfg) return false;
+  if (!cfg.ttsConsent) {
+    const ok = await confirmDialog({
+      title: 'Gửi chữ tới OpenAI?',
+      body: `Đoạn chữ (${input.length} ký tự) sẽ được gửi tới dịch vụ của OpenAI để đọc thành âm thanh. Phí tính vào khóa API của bạn (theo số ký tự).`,
+      confirmLabel: 'Đồng ý, tạo âm',
+    });
+    if (!ok.ok) return false;
+    cfg = { ...cfg, ttsConsent: true };
+    writeStt(cfg);
+  }
+  const { slideId, layerId } = store.getState();
+  const ctrl = new AbortController();
+  running.set(key, ctrl);
+  emit();
+  try {
+    const blob = await synthesize(input, voice, cfg, ctrl.signal);
+    const src = await blobToDataUrl(blob);
+    const lines = linesFromText(input);
+    let done = false;
+    store.edit('Tạo âm từ chữ', (d) => {
+      const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === objId);
+      if (!o) return;
+      const assetId = newId('a');
+      d.library[assetId] = {
+        name: speechFileName(input),
+        type: 'audio',
+        src,
+        ...(lines.length ? { script: { lines } } : {}),
+      };
+      o.config = { ...(o.config ?? {}), src: `asset:${assetId}` };
+      done = true;
+    });
+    if (!done) {
+      toast('Đối tượng Audio không còn trên slide này: chưa gán âm.', 'warn');
+      return false;
+    }
+    toast('Đã tạo âm. Bấm Tạo script để có thời gian từng dòng.');
+    return true;
+  } catch (e) {
+    const err = e as SttError;
+    if (err.code === 'aborted') toast('Đã hủy tạo âm.');
+    else toast(`Không tạo được âm: ${err.message ?? String(e)}`, 'error');
+    if (err.code === 'auth') void setupSttKey();
+    return false;
+  } finally {
+    running.delete(key);
+    emit();
+  }
+}

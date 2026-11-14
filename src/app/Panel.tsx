@@ -95,6 +95,7 @@ import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
+import { SpeechSection } from './PanelSpeech';
 import {
   FxSection,
   LayerBoxFields,
@@ -1289,6 +1290,7 @@ function Content({ o }: { o: Obj }) {
           </p>
         )}
         {o.type === 'audio' && <ScriptSection src={src} />}
+        {o.type === 'audio' && <SpeechSection key={o.id} o={o} />}
       </Section>
     );
   }
