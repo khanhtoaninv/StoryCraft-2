@@ -5,7 +5,7 @@
 - **Việc đã làm phiên này (13/11/2026):** 0.6.12 sửa lỗi tên tệp trùng trên Windows; 0.6.13 và 0.6.14 xử lý 16 trên 21 ý kiến của kiểm tay lần 3 (chi tiết ở "Kết quả kiểm tay lần 3", "Tự quyết (0.6.13)" và "Tự quyết (0.6.14)" ngay dưới). Trang Artifact kiểm tay lần 3 (`GMcGE4WD3J4WcnyxmTVfQU`) đã dùng xong; trang kiểm mới cho 0.6.13 / 0.6.14 **chưa viết**.
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
   1. **Người dùng kiểm tay lại 0.6.13 (9 điểm) và 0.6.14 (7 điểm)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` nằm ở scratchpad của phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
-  2. **Mốc riêng, chờ người dùng duyệt đặc tả** (ngoài `SPEC.md`): (4) script cho Audio (cần dịch vụ chuyển giọng nói thành chữ), (14) tùy biến Khối Quiz (Chọn một chỉ icon, kéo thả đủ kiểu, dàn trang trong Khối Quiz), (16) Icon mở Audio / Video, (17) Icon Note. Tôi có thể soạn đề nghị đặc tả vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu, không cần lệnh "code").
+  2. **Mốc riêng:** mục (14) đã có đề nghị và người dùng duyệt A, B (14/11/2026): làm C1 → A → B → C2, mỗi bước một lệnh "code"; C3 tạm gác (xem "Đề nghị cho mốc riêng · mục 14"). Còn chờ duyệt đặc tả: (4) script cho Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note. Tôi có thể soạn đề nghị đặc tả vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu, không cần lệnh "code").
   3. Đợi người dùng cho phép áp các đổi hành vi của 0.6.9 (C1–C7, ngưỡng cảnh báo chữ nhỏ) và của 0.6.13 / 0.6.14 (xem "Đề nghị sửa đặc tả") vào `SPEC.md` / `CARD-QUIZ-CHI-TIET.md` / `WIREFRAME.md`.
   4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
   5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
@@ -336,6 +336,15 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 
 - (Quick menu, đã chốt 13/11/2026 theo "Tự quyết (0.6.10)"; **ĐÃ ÁP vào `SPEC.md` §8.4 (Vào trong), §8.4.1 mục 3, 4, 6 và `CARD-QUIZ-CHI-TIET.md` §1 ngày 13/11/2026, người dùng cho phép**) §8.4.1 mục 3: chữ hiển thị của card / quiz có định dạng trong dòng như Text (ô đáp án chấp nhận vẫn chữ thường); Hình có nút "Sửa chữ" cho chữ trên hình. Mục 6: đáp án của Quiz đối tượng chọn bằng cách bấm đáp án; Hotspot vùng của Quiz vùng bấm có nút đặt vùng đúng. Mục 8: "Ra khỏi Block" lùi một cấp (lên Block cha, không có thì lên layer). Thêm nút "Nền ▾" (bảng màu) thay công tắc nền; Audio có "Nghe thử". §8.4 "Vào trong": bấm lần đầu chọn cả card, bấm tiếp vào phần (hoặc nháy đúp chữ) mới chọn phần; Esc phần → card → bỏ chọn. Ghi thêm vào §5 / `CARD-QUIZ-CHI-TIET.md`: chấm điểm bỏ định dạng trước khi so.
 
+### Đề nghị cho mốc riêng · mục 14 "Tùy biến Khối Quiz" (người dùng duyệt A, B ngày 14/11/2026; C1, C2 theo phân tích; **C3 tạm gác**; chưa code, chưa sửa `SPEC.md`)
+Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; cần thì chép vào `docs/`). Quiz Card và 5 loại khối Quiz dùng chung các thành phần trả lời (`Body` trong `QuizView.tsx`), nên A và B làm một lần cho cả hai.
+- **A. Chọn một: kiểu nội dung đáp án.** Panel có mục "Nội dung đáp án" với 5 kiểu: chỉ chữ, chỉ ảnh, ảnh trên chữ dưới, chỉ icon (bộ icon có sẵn, không cần tải ảnh), icon kèm chữ; và bố cục dọc / lưới 2 / lưới 3. Ảnh: tải lên hoặc chọn icon, khung cắt như Hình. Dữ liệu: mở rộng `options[i]` (đã có `img`, `icon`, `emoji` từ 0.6.14) và thêm khóa kiểu hiển thị ở mức câu hoặc quiz (tùy chọn, dữ liệu cũ vẫn hợp lệ).
+- **B. Kéo thả: đủ bốn kiểu cặp.** Mục kéo và ô đích mỗi bên chọn riêng Chữ hoặc Ảnh (chữ–chữ, ảnh–ảnh, chữ–ảnh, ảnh–chữ); mỗi bên ảnh có nút đổi ảnh và khung cắt. Dữ liệu: `pairs[i]` thêm ảnh cho từng bên (tùy chọn).
+- **C1. Quiz Card: độ cao khung ảnh câu hỏi.** Hiện ảnh bị chặn `max-height: 38%` và tỉ lệ 16:9 (`quiz.css`, `.lq-media`) nên không cao thêm được. Thêm ô "Khung ảnh (%)" vào mục "Kiểu" của Quiz Card (20–80, như `look.mediaPct` của Content Card), bỏ mức chặn 38 % khi đặt. Nhỏ, không đổi cấu trúc dữ liệu.
+- **C2. Quiz thường (5 loại khối Quiz): bố trí bên trong.** Mỗi khối đã là một đối tượng nên đã nằm được trong Block, co kéo, căn chỉnh, Đồng cỡ, có số đo khoảng cách. Thêm tùy chọn bố trí bên trong khối: số cột đáp án (mở rộng `config.cols`), khoảng cách, căn lề, tỉ lệ vùng câu hỏi / vùng đáp án. Dữ liệu cũ không đổi.
+- **C3. Tách khối Quiz thành đối tượng con để dàn trang tự do: TẠM GÁC.** Lớn (ảnh hưởng chấm điểm, trigger, dữ liệu cũ). Người dùng thử xong A, B, C1, C2 rồi quyết.
+- **Thứ tự làm đề nghị:** C1 (nhỏ) → A → B → C2. Mỗi bước một lệnh "code".
+
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
@@ -392,3 +401,4 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 - 13/11/2026: **bản 0.6.14**: đợt hai sau kiểm tay lần 3 (7 ý kiến: 6, 7, 10, 11, 12, 13, 15), xem "Tự quyết (0.6.14)"; kiểm mới `e2e/kiem-tay-3b.spec.ts`. Build, lint qua; chưa chạy test.
 - 13/11/2026: chạy test bản 0.6.14: đơn vị 226/226, trình duyệt 272/272 (sửa 2 ca đỏ lần đầu: tệp kiểm A3, vùng che ảnh chụp ô màu).
 - 13/11/2026: đóng phiên: bản 0.6.14 (đơn vị 226/226, trình duyệt 272/272); đã đẩy nhánh phiên và gộp `main`.
+- 14/11/2026: ghi đề nghị mốc riêng mục 14 (A, B, C1, C2; C3 tạm gác) vào "Đề nghị sửa đặc tả"; chưa code.
