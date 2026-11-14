@@ -186,13 +186,13 @@ test('F17: Video mới cỡ M 171 × 96; cỡ sẵn cao bằng icon', async ({ p
   expect(v).toMatchObject({ w: 171, h: 96 });
   await selectInTree(page, v.name);
   const sizes = panel(page).getByLabel('Cỡ nút Video');
-  await expect(sizes.getByRole('radio', { name: 'M' })).toBeChecked();
+  await expect(sizes.getByRole('radio', { name: 'M', exact: true })).toBeChecked();
   for (const [id, w, h] of [
     ['XS', 85, 48],
     ['S', 114, 64],
     ['L', 228, 128],
   ] as const) {
-    await sizes.getByRole('radio', { name: id }).click();
+    await sizes.getByRole('radio', { name: id, exact: true }).click();
     expect(await objByName(page, v.name)).toMatchObject({ w, h });
   }
 });
