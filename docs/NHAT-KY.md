@@ -1,18 +1,28 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.26` (**đã chạy test: đơn vị 255/255; trình duyệt 334/336, 2 ca đỏ**; typecheck, lint, build sạch). **Chưa gộp `main`** vì kiểm đỏ (theo `CLAUDE.md`: dừng và báo).
-- **Việc đã làm (14/11/2026, phiên này):** người dùng kiểm tay 0.6.25; mình đọc lại doc, kiểm H7 trên trình duyệt thật (lỗi: cuộn tới ô, khuất tiêu đề khối), người dùng chốt rồi ra lệnh **code cả 4 việc một lần** (bản 0.6.26, xem "Đợt 0.6.26").
-- **Doc kiểm tay (nguồn sự thật cho kiểm tay):** [Kiểm thử tay · bản 0.6.20–0.6.24](https://claude.ai/artifact/9no7DXfsjS6723nSRAUtCi), rev 1396 lúc đọc; mục H là 12 mục kiểm 0.6.25 (người dùng đã tick và ghi nhận xét / đề xuất ngay trong mục H). **Chưa có mục kiểm cho 0.6.26** trong doc; phiên sau thêm mục I nếu người dùng muốn kiểm tay.
-- **Việc dở dang / bước kế tiếp:** (1) **sửa 2 ca đỏ của 0.6.26** (chờ người dùng duyệt hướng sửa, xem "Kết quả chạy test 0.6.26" ở "Đợt 0.6.26"): lỗi app (kéo cao quá thì ảnh bị `useFit` ẩn, tay nắm mất theo) và lỗi kiểm (bấm `.last()` vào nút Đặt lại đang khóa); (2) sau khi xanh: gộp `main` và đẩy; (3) người dùng kiểm tay 0.6.26 (H6, H7, khung rỗng, Gen Âm ở Hình / Content Card / Quiz Card; Gen cần khóa OpenAI thật); (3) sau đó chờ người dùng chọn việc tiếp (nhóm E, C3, hoặc mốc 7).
+- **Phiên bản app:** `0.6.27` (**đã chạy test, xanh**: đơn vị 255/255, trình duyệt 337/337; typecheck, lint, build, prettier qua). Đã đẩy nhánh và gộp `main`.
+- **Việc đã làm (14/11/2026, phiên này):** kiểm tay 0.6.25 → mình kiểm H7 trên trình duyệt thật → người dùng chốt, code cả 4 việc (0.6.26: H7 cuộn cả khối Quiz Card, H6 kéo chiều cao ảnh, khung rỗng không hiện, Gen Âm cho mọi nút âm) → chạy test đỏ 2 ca (H6 ảnh bị ẩn khi kéo quá cao, D4 kiểm bấm nhầm Đặt lại) → sửa (0.6.27) → chạy test xanh → đẩy và gộp `main`.
+- **Doc kiểm tay:** [Kiểm thử tay · bản 0.6.20–0.6.24](https://claude.ai/artifact/9no7DXfsjS6723nSRAUtCi) (mục H = 12 mục kiểm 0.6.25; người dùng đã tick và ghi nhận xét). **Chưa có mục kiểm tay cho 0.6.26 / 0.6.27** trong doc; phiên sau thêm mục I nếu người dùng muốn kiểm tay (H6, H7, khung rỗng, Gen Âm ở Hình / Content Card / Quiz Card; Gen cần khóa OpenAI thật).
+- **Việc dở dang / bước kế tiếp:** (1) người dùng kiểm tay 0.6.26 / 0.6.27 (xem "Đợt 0.6.26", "Đợt 0.6.27"); (2) sau đó chờ người dùng chọn việc tiếp (nhóm E, C3, hoặc mốc 7).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. C3 tạm gác. Chưa áp tay nắm chiều cao cho ảnh đáp án (chọn hình), ảnh của Flashcard, cột Compare.
-- **`SPEC.md`:** bản 1.4, chưa sửa. Các đổi của 0.6.25 và 0.6.26 ghi ở "Đề nghị sửa đặc tả", chờ duyệt.
-- **Mốc:** 0–6. Đợt 0.6.20–0.6.26 vẫn là hoàn thiện mốc 6, chưa sang mốc 7.
+- **`SPEC.md`:** bản 1.4, chưa sửa. Các đổi của 0.6.25, 0.6.26, 0.6.27 ghi ở "Đề nghị sửa đặc tả", chờ duyệt.
+- **Mốc:** 0–6. Đợt 0.6.20–0.6.27 vẫn là hoàn thiện mốc 6, chưa sang mốc 7.
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm.
-- **Chờ người dùng duyệt:** "Tự quyết (0.6.26)" và "Tự quyết (0.6.25)"; "Đề nghị sửa đặc tả" mục 0.6.25 và 0.6.26; các "Tự quyết" cũ như khối trước (0.6.13–0.6.19, cách 2).
+- **Chờ người dùng duyệt:** "Tự quyết (0.6.27)", "Tự quyết (0.6.26)", "Tự quyết (0.6.25)"; "Đề nghị sửa đặc tả" mục 0.6.25 và 0.6.26; các "Tự quyết" cũ như khối trước (0.6.13–0.6.19, cách 2).
 
-## Đợt 0.6.26: kiểm tay 0.6.25 (4 việc): đã code, chưa chạy test
+## Đợt 0.6.27: sửa 2 ca đỏ của 0.6.26: đã chạy test, xanh (đơn vị 255/255, trình duyệt 337/337)
+1. **H6 kéo chiều cao không làm ảnh biến mất** (`Stage.tsx`, `startImgResize`): kéo quá chỗ trống của card làm `useFit` ẩn bớt phần, kể cả ảnh và tay nắm. Nay mỗi giá trị mới ghi xong, nếu **số phần bị ẩn** (`data-hid` của `.lq` / `.lc`) **tăng** so với lúc bắt đầu kéo thì lùi về giá trị vừa ổn gần nhất và không nhận giá trị lớn hơn nữa. Hệ quả: ảnh chỉ cao tới mức card còn đủ chỗ cho các phần đang hiện; card nhỏ đã sát chỗ thì không kéo cao thêm được (người dùng kéo card cao hơn hoặc thu ảnh lại rồi kéo).
+2. **Sửa kiểm D4 Ảnh chung** (`e2e/kiem-tay-5.spec.ts`): bấm nút "Đặt lại" của Khung ảnh bằng `.nth(-2)` (trước là `.last()`, nay trỏ nhầm nút Đặt lại đang khóa của Chiều cao ảnh chung).
+3. **Kiểm H6 viết lại** (`e2e/kiem-tay-6.spec.ts`): card được làm cao hơn (`tall`) để có chỗ trống; thêm ca "kéo quá thì dừng, ảnh và tay nắm còn, không ẩn thêm phần" (10 ca của tệp).
+- **Kết quả chạy test:** đơn vị 255/255; trình duyệt **337/337** (lần trước 334/336).
+
+## Tự quyết (0.6.27) (chờ người dùng duyệt)
+- **Giới hạn chiều cao theo "không ẩn thêm phần nào"** (đo `data-hid`, hai khung hình sau khi ghi), không tính trước theo pixel: đơn giản, dùng đúng cơ chế co của card. Có thể thấy ảnh nhấp nháy một khung hình khi vượt giới hạn rồi lùi.
+- **Không báo bằng chữ** khi chạm giới hạn (tay nắm đơn giản dừng lại); thêm gợi ý nếu người dùng muốn.
+
+## Đợt 0.6.26: kiểm tay 0.6.25 (4 việc): đã chạy test (đỏ 2 ca, sửa ở 0.6.27)
 Nguồn: nhận xét / đề xuất của người dùng trong mục H của doc "Kiểm thử tay"; người dùng chốt 14/11/2026 và ra lệnh code cả 4 việc một lần.
 1. **H7 đưa cả khối lên đầu Panel (Quiz Card)** (`reveal.ts`, `panel.css`): kiểm trên trình duyệt thật thấy bấm Câu hỏi đã cuộn ô Câu hỏi lên đầu nhưng **tiêu đề "Câu và đáp án" khuất ~124 px và dòng "Câu x / y" khuất ~88 px** (cuộn tới ô, không tới khối). Nay Quiz Card cuộn tới **cả khối `.ui-section`** chứa ô (Câu và đáp án, Nội dung chung, Chữ của card). Nhấp sáng cũng ở khối (`[data-reveal]` thêm style cho `.ui-section` và `[data-part-fields]`).
 2. **H6 kéo chiều cao ảnh trên màn thao tác** (`Stage.tsx`, `stage.css`, `QuizView.tsx`, `PanelCard.tsx`, `quiz.ts`, schema): chọn một card có ảnh thì hiện **tay nắm ở mép dưới ảnh** (`data-testid="img-resize"`, `data-edge` = `q` / `card` / `shared`; bố cục ngang thì tay nắm ở mép phải, đổi bề rộng); kéo đổi, **bấm đúp về mặc định**; mỗi lần kéo là một bước hoàn tác. Ảnh câu hỏi của Quiz Card và ảnh Content Card ghi vào **`look.mediaPct`** (khóa đã có từ 0.6.12, ô "Khung ảnh (%)", 20–80 %, tính theo khung chứa: chiều cao của vùng câu hỏi / card; bố cục ngang là % chiều rộng). Ảnh chung của Quiz Card dùng khóa mới tùy chọn **`quiz.shared.imgH`** (chiều cao ảnh theo % bề rộng ảnh, 20–200; CSS `aspect-ratio: 100 / imgH`, nên co theo card): Panel › Nội dung chung thêm ô **"Chiều cao ảnh chung (% bề rộng)"** và nút Đặt lại. Schema thêm `imgH`; **`formatVersion` giữ 3** (khóa tùy chọn). Chưa áp cho ảnh đáp án, flashcard, cột Compare.
@@ -739,3 +749,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: **đóng phiên (lần 2)**: thêm link doc kiểm tay vào khối bàn giao; cây làm việc sạch, nhánh và `main` đã có bản 0.6.25; không đổi số phiên bản.
 - 14/11/2026: **bản 0.6.26** (4 việc từ kiểm tay 0.6.25: H7 cuộn cả khối Quiz Card, H6 kéo chiều cao ảnh, khung rỗng không hiện, Gen Âm cho mọi nút âm). Test: đỏ 2 (xem nhật ký).
 - 14/11/2026: **chạy test 0.6.26**: đơn vị 255/255; trình duyệt 334/336. Đỏ: H6 (ảnh bị ẩn khi kéo quá cao, lỗi app) và D4 Ảnh chung (kiểm bấm nhầm Đặt lại, lỗi kiểm). Chưa gộp `main`.
+- 14/11/2026: **bản 0.6.27** (sửa 2 ca đỏ của 0.6.26: kéo chiều cao ảnh không làm ảnh biến mất; kiểm D4). **Chạy test xanh: đơn vị 255/255, trình duyệt 337/337.** Đẩy nhánh và gộp `main`; **đóng phiên**.

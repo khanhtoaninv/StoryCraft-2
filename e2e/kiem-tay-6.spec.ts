@@ -43,6 +43,13 @@ const editCardData = (page: Page, src: string) =>
     `const c = d.scenes.flatMap((s) => s.slides).flatMap((s) => s.layers)
        .flatMap((l) => l.objects).find((o) => o.type === 'contentCard').card; ${src}`,
   );
+/** Card cao hơn để có chỗ trống cho ảnh cao thêm (kéo quá chỗ trống thì bị chặn). */
+const tall = (page: Page, type: 'quizCard' | 'contentCard') =>
+  editCourse(
+    page,
+    `const o = d.scenes.flatMap((s) => s.slides).flatMap((s) => s.layers)
+       .flatMap((l) => l.objects).find((x) => x.type === '${type}'); o.y = 60; o.h = 900;`,
+  );
 const addPic = (page: Page) =>
   editCourse(page, `d.library.i_a = { name: 'a.png', type: 'image', src: '${PNG}' };`);
 
@@ -114,10 +121,11 @@ test('H6: kéo mép dưới ảnh câu hỏi của Quiz Card để đổi chiề
     page,
     `q.questions[0].media = { img: 'asset:i_a' }; q.parts = { ...(q.parts ?? {}), img: true };`,
   );
+  await tall(page, 'quizCard');
   await expect(page.getByTestId('img-resize')).toBeVisible();
   const pic = canvas(page).locator(`[data-oid="${card.id}"] .lq-media`);
   const h0 = (await pic.boundingBox())!.height;
-  await dragHandle(page, 60);
+  await dragHandle(page, 30);
   await expect
     .poll(async () => (await objByName(page, card.name)).quiz.look?.mediaPct)
     .toEqual(expect.any(Number));
@@ -134,12 +142,32 @@ test('H6: kéo mép dưới ảnh câu hỏi của Quiz Card để đổi chiề
   expect((await objByName(page, card.name)).quiz.look.mediaPct ?? null).toBeNull();
 });
 
+test('H6: kéo ảnh cao quá chỗ trống thì dừng ở mức vừa card, ảnh và tay nắm không biến mất', async ({
+  page,
+}) => {
+  const card = await insert(page, 'Quiz Card', 'choice-abcd');
+  await addPic(page);
+  await editQuiz(
+    page,
+    `q.questions[0].media = { img: 'asset:i_a' }; q.parts = { ...(q.parts ?? {}), img: true };`,
+  );
+  const lq = canvas(page).locator(`[data-oid="${card.id}"] .lq`);
+  const hid0 = (await lq.getAttribute('data-hid')) ?? '';
+  await dragHandle(page, 400);
+  await page.waitForTimeout(300);
+  // Không ẩn thêm phần nào, ảnh còn, tay nắm còn.
+  expect((await lq.getAttribute('data-hid')) ?? '').toBe(hid0);
+  await expect(canvas(page).locator(`[data-oid="${card.id}"] .lq-media`)).toHaveCount(1);
+  await expect(page.getByTestId('img-resize')).toBeVisible();
+});
+
 test('H6: kéo mép dưới ảnh của Content Card đổi chiều cao khung ảnh; bấm đúp về mặc định', async ({
   page,
 }) => {
   const cc = await insert(page, 'Content Card', 'media-vertical');
   await addPic(page);
   await editCardData(page, `c.media = { ...(c.media ?? {}), img: 'asset:i_a' };`);
+  await tall(page, 'contentCard');
   const pic = canvas(page).locator(`[data-oid="${cc.id}"] [data-part="img"]`);
   const h0 = (await pic.boundingBox())!.height;
   await dragHandle(page, 40);
@@ -158,6 +186,7 @@ test('H6: ảnh chung của Quiz Card kéo được mép dưới (shared.imgH, %
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
   await addPic(page);
   await editQuiz(page, `q.shared = { img: 'asset:i_a' };`);
+  await tall(page, 'quizCard');
   await expect(page.getByTestId('img-resize')).toHaveAttribute('data-edge', 'shared');
   const pic = canvas(page).locator(`[data-oid="${card.id}"] .lq-shared__img`);
   const h0 = (await pic.boundingBox())!.height;
