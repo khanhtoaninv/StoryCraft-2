@@ -8,6 +8,8 @@ export interface SttConfig {
   key: string;
   /** Người dùng đã đồng ý gửi âm thanh ra ngoài thiết bị (hỏi lần đầu). */
   consent?: boolean;
+  /** Người dùng đã đồng ý gửi chữ ra ngoài để tạo âm (Gen Âm, hỏi lần đầu). */
+  ttsConsent?: boolean;
 }
 
 export const STT_DEFAULT_URL = 'https://api.openai.com';
@@ -27,6 +29,7 @@ export function readStt(): SttConfig | null {
       url: typeof v.url === 'string' && v.url ? v.url : STT_DEFAULT_URL,
       key: v.key,
       consent: !!v.consent,
+      ...(v.ttsConsent ? { ttsConsent: true } : {}),
     };
   } catch {
     return null;

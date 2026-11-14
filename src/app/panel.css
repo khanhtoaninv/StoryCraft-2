@@ -587,3 +587,24 @@
 .pn-note-doc__fig[data-current] .pn-note-doc__tools {
   opacity: 1;
 }
+
+/* Tạo âm từ script (Gen Âm, SPEC §12.4). */
+.pn-speech {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-3);
+}
+.pn-speech__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+.pn-speech__count {
+  font-size: var(--ui-size-xs);
+  color: var(--ui-textMuted);
+}
+.pn-speech__count[data-over] {
+  color: var(--ui-danger);
+}
