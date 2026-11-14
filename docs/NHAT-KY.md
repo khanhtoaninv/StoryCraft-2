@@ -6,7 +6,7 @@
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
   1. **Người dùng kiểm tay lại 0.6.13 (9 điểm), 0.6.14 (7 điểm), 0.6.15 (mục 14)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` ở scratchpad phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
   2. **Quyết C3** (tách khối Quiz thành đối tượng con để dàn trang tự do): tạm gác, người dùng thử 0.6.15 rồi quyết. Thêm: ảnh trong thẻ / ô đích kéo thả chưa có khung cắt riêng; B chưa áp cho Nối dây và Gắn nhãn lên ảnh; xoay cả cụm chưa hiện góc.
-  3. **Đặc tả của ba mục còn lại: đã soạn đề nghị (14/11/2026) cho (16) Icon mở Audio / Video, (17) Icon Note, (4) script Audio, nằm cuối mục "Đề nghị sửa đặc tả" (có 4 câu hỏi chờ trả lời, trong đó cách chuyển giọng nói thành chữ).** Người dùng đọc và xác nhận rồi mới code; sau đó mới sửa `SPEC.md` (cần người dùng cho phép). Thứ tự làm: (16), (17), (4).
+  3. **Đặc tả của ba mục còn lại: đã soạn đề nghị (14/11/2026) và đã chỉnh theo thảo luận cùng ngày** (xem khối "CẬP NHẬT sau thảo luận" cuối mục "Đề nghị sửa đặc tả"): (16) chỉnh đối tượng Audio / Video (cỡ XS–L, nền / viền / bóng, Video thành nút thumbnail + khung xem nhanh), (17) Icon Note trong nhóm Nút, popup 3:4 + toàn màn hình, (4) khung script cùng kiểu khung Note. **Còn chờ người dùng:** xác nhận Video không còn phát tại chỗ, cách hiểu "toàn màn hình" của Note, "F" = L, và **chọn cách chuyển giọng nói thành chữ cho (4)**. Xong thì mới code; sửa `SPEC.md` cần người dùng cho phép. Thứ tự làm: (16), (17), (4).
   4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
   5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** Icon ghi nhớ; tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval.
@@ -383,6 +383,22 @@ Gốc: ý kiến (16), (17), (4) ở "Kết quả kiểm tay lần 3". Thứ t�
 
 **Câu hỏi chờ người dùng:** (a) đồng ý (16), (17) như trên? (b) bảng Note chỉ đọc khi dạy, ảnh / video / audio trong note để mốc 7: được không? (c) (4) chọn cách 1, 2 hay 3, và có đồng ý chia hai lần? (d) bấm nền đen của khung xem nhanh video có đóng không (đề nghị: có)?
 
+#### CẬP NHẬT sau thảo luận 14/11/2026: **thay thế phần (16), (17) và cách hiện khung của (4) ở trên** (chưa code, chưa sửa `SPEC.md`)
+Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) từ "Icon có ô Khi bấm" sang **chỉnh chính đối tượng Audio và Video** (đã có từ 0.6.14). Phần (4) về nút Script, dữ liệu, dịch vụ giữ nguyên, chỉ đổi cách hiện khung.
+- **(16) Đối tượng Audio và Video (nút):**
+  - **Icon không còn "Khi bấm" mở Audio / Video** (bỏ đề nghị cũ); Icon giữ như hiện nay.
+  - **Cỡ sẵn XS / S / M / L** như Icon (người dùng gõ "F", **hiểu là L**). Audio (tròn): 48 / 64 / 96 / 128. Video (chữ nhật 16:9): chiều rộng 128 / 192 / 288 / 384 (đổi quanh tâm). Cỡ nào cũng đổi tay được.
+  - **Nền, viền, bóng chỉnh được, theo theme** (mục "Kiểu" ở Panel, có "Về theme"). Mặc định tự quyết: Audio nền `card`, viền 2 đơn vị `ink`, bóng nhẹ của theme (giống Icon tròn); Video nền tối, viền không, bóng nhẹ của theme.
+  - **Audio:** hình tròn; hoạt động y như nút loa trong khối Hình / Text (bấm phát, bấm lần hai dừng; Tạm dừng; Phát lại / Reset; thanh thời gian; một âm tại một thời điểm).
+  - **Video:** hình chữ nhật, hiện thumbnail (`config.poster`, chưa có thì khung hình đầu) kèm **biểu tượng Play màu đỏ** ở giữa (màu đỏ lấy từ token theme, kiểm tên token khi code). Bấm: mở **khung xem nhanh giữa màn hình**, nền đen chặn bấm xuống dưới, có nút ✕ và Esc, **không cần tạo layer hay trigger**, có **nút thu phóng toàn màn hình**. Mở video thì dừng âm đang phát; đóng thì dừng video và về đúng chỗ.
+  - **Đổi hành vi hiện có (cần người dùng xác nhận):** Video hiện phát tại chỗ trong khung; theo ý trên, Video thành nút thumbnail + khung xem nhanh, **không còn phát tại chỗ**.
+- **(17) Icon Note:**
+  - **Nằm trong nhóm "Nút"** của thanh công cụ (cạnh Nút, Hotspot…). Về dữ liệu **tự quyết:** vẫn là đối tượng `icon` có `config.note` = `{ title, body, view }`, không thêm kiểu đối tượng mới (khỏi sửa danh sách `type` trong schema).
+  - Đồng ý đặc tả cũ (bảng Note chỉ đọc khi dạy; soạn ở Panel kiểu viết blog; ảnh / video / audio trong note để mốc 7).
+  - **Thêm: cách xem.** Bấm icon thì hiện **khung popup tỉ lệ 3:4 (dọc)** giữa màn hình, nền mờ chặn bấm xuống dưới, ✕ / Esc / bấm nền để đóng; trong khung có **nút xem toàn màn hình**. Người soạn chọn thêm "Mở ở: Popup 3:4 (mặc định) / Toàn màn hình" (`config.note.view`). *Hiểu ý người dùng như vậy, cần xác nhận.*
+- **(4) Script Audio:** nút **Script đặt cạnh Reset và Tạm dừng** (như đã đề nghị); bấm thì ra **khung script cùng kiểu khung Note** (popup 3:4, nền mờ, ✕ / Esc, nút toàn màn hình), tô chữ theo lúc đọc, bấm dòng nhảy tới dòng. Thay cho "khung nổi" và "nút phóng to" của đề nghị cũ. **Dữ liệu, sinh script, chỉnh sửa, chia hai lần "code": giữ nguyên;** câu (c) (chọn cách chuyển giọng nói thành chữ) **vẫn chờ người dùng**.
+- **Thứ tự làm:** (16) → (17) → (4) như cũ. Khung popup 3:4 dùng chung cho Note và Script: làm một thành phần chung ở (17), (4) dùng lại.
+
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
@@ -445,3 +461,4 @@ Gốc: ý kiến (16), (17), (4) ở "Kết quả kiểm tay lần 3". Thứ t�
 - 14/11/2026: chạy test bản 0.6.15: đơn vị 226/226, trình duyệt 277/277.
 - 14/11/2026: đóng phiên: bản 0.6.15 (đơn vị 226/226, trình duyệt 277/277); đã đẩy nhánh phiên và gộp `main`. Người dùng nói "duyệt đặc tả" nhưng đề nghị cho (4), (16), (17) chưa soạn: để phiên sau.
 - 14/11/2026: soạn đề nghị đặc tả cho (16) Icon mở Audio / Video, (17) Icon Note, (4) script Audio vào "Đề nghị sửa đặc tả"; chưa code, chưa sửa `SPEC.md`, không đổi số phiên bản (vẫn 0.6.15).
+- 14/11/2026: thảo luận (16), (17), (4): đổi hướng (16) sang chỉnh đối tượng Audio / Video (cỡ XS–L, nền / viền / bóng, Video thành nút thumbnail + khung xem nhanh), Note popup 3:4 + toàn màn hình, khung script cùng kiểu khung Note; ghi vào "Đề nghị sửa đặc tả"; chưa code.
