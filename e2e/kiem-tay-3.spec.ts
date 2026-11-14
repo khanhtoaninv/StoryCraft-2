@@ -145,7 +145,7 @@ test('3, 4: Panel Hình có "+ Hình" ở mức Cơ bản; Âm thanh nằm trong
 test('6: menu course có nhóm "Giảm chuyển động" với 3 lựa chọn', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu course' }).click();
   const menu = page.getByRole('menu');
-  await expect(menu.locator('.ui-menu__group')).toContainText('Giảm chuyển động');
+  await expect(menu.locator('.ui-menu__group', { hasText: 'Giảm chuyển động' })).toHaveCount(1);
   await expect(menu.getByRole('menuitem', { name: /^Giảm chuyển động: / })).toHaveCount(3);
   await menu.getByRole('menuitem', { name: /Giảm chuyển động: luôn giảm/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
