@@ -211,7 +211,7 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   );
   await editQuiz(
     page,
-    `q.shared.audio = 'asset:a_tom'; q.questions[0].media = { audio: 'asset:a_tom' };`,
+    `q.shared.audio = 'asset:a_tom'; q.questions[0].media = { audio: 'asset:a_tom' }; q.parts = { ...(q.parts ?? {}), aud: true };`,
   );
   await preview(page);
   const shared = frame(page).getByTestId('quiz-shared');
@@ -224,7 +224,7 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   await expect(shared.getByTestId('audio-pause')).toBeVisible();
   await stop.click();
   await expect(shared.getByRole('button', { name: 'Nghe nội dung chung' })).toBeVisible();
-  // Âm của câu hỏi cũng chạy như vậy.
+  // Âm của câu hỏi (phần "Nút nghe" tắt sẵn ở mẫu này, bật lên) cũng chạy như vậy.
   const qBtn = frame(page).getByRole('button', { name: 'Nghe câu hỏi' });
   await qBtn.click();
   await expect(
@@ -257,7 +257,7 @@ test('F11: màu nhãn Auto theo màu nhấn; chọn riêng thì đổi, Auto qua
   await expect(field).toContainText('Auto');
   await field.click();
   await panel(page).getByRole('button', { name: 'Màu theme secondary' }).click();
-  expect((await objByName(page, card.name)).card.look.labelColor).toBe('token:color.secondary');
+  expect((await objByName(page, card.name)).card.look.labelColor).toBe(C.secondary.toUpperCase());
   await expect(chip).toHaveCSS('background-color', rgb(C.secondary));
   await expect(chip).toHaveCSS('color', rgb(C.onSecondary));
   await field.click();
