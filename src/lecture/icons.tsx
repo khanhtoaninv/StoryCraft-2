@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 // Bộ icon nét cho đối tượng Icon / Audio / Video của bài giảng; màu lấy từ theme (currentColor).
 export const LECTURE_ICONS: Record<string, ReactNode> = {
   star: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z" />,
+  note: <path d="M7 3.5h7.5L18 7v13.5H7zM14.5 3.5V7H18M9.5 11.5h6M9.5 15h6M9.5 18h4" />,
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z" />,
   check: <path d="m5 12 5 5 9-10" />,
   cross: <path d="M6 6l12 12M18 6 6 18" />,

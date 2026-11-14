@@ -92,6 +92,7 @@ import { store, useEditor } from './ctx';
 import { geom } from './geom';
 import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
 import {
   FxSection,
@@ -1180,6 +1181,13 @@ function Content({ o }: { o: Obj }) {
           onRemove={(i) => void removeImageItem(o.id, i)}
         />
         <SoundSection o={o} inContent />
+      </Section>
+    );
+  }
+  if (o.type === 'icon' && o.config?.note) {
+    return (
+      <Section title="Note">
+        <NoteSection o={o} />
       </Section>
     );
   }

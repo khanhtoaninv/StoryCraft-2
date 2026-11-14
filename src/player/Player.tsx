@@ -11,7 +11,8 @@ import {
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
-import { QuickVideo } from '../lecture/FloatView';
+import type { NoteData } from '../core/types';
+import { QuickNote, QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
@@ -95,8 +96,14 @@ export function Player({
   const st = useSyncExternalStore(rt.subscribe, rt.getState);
   const playing = useSyncExternalStore(sound.subscribe, sound.getPlaying);
   const [pressed, setPressed] = useState<string | null>(null);
-  // Khung xem nhanh của Video đang ở chế độ toàn màn hình (Esc lùi từng tầng, SPEC §10.4).
-  const [quickFull, setQuickFull] = useState(false);
+  // Khung nổi (Video / Note) đang ở chế độ toàn màn hình: chỉnh tay theo id đối tượng; chưa chỉnh thì
+  // theo cài đặt của Note ("Mở ở"). Esc lùi từng tầng (SPEC §10.4).
+  const [fullOf, setFullOf] = useState<{ id: string; full: boolean } | null>(null);
+  const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
+  const note =
+    quickObj?.type === 'icon' ? (quickObj.config?.note as NoteData | undefined) : undefined;
+  const quickFull = fullOf && fullOf.id === st.quick ? fullOf.full : !!note && note.view === 'full';
+  const setQuickFull = (full: boolean) => st.quick && setFullOf({ id: st.quick, full });
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
     at: 0,
     hold: null,
@@ -122,7 +129,7 @@ export function Player({
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
       if (e.key === 'Escape') {
         if (rt.getState().quick) {
-          if (quickFull) setQuickFull(false);
+          if (quickFull) setFullOf({ id: rt.getState().quick!, full: false });
           else rt.closeQuick();
         } else if (rt.getState().zoom) rt.closeZoom();
         else if (mode === 'preview') onExit();
@@ -267,9 +274,8 @@ export function Player({
     },
   };
 
-  const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
   const closeQuick = () => {
-    setQuickFull(false);
+    setFullOf(null);
     rt.closeQuick();
   };
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
@@ -346,7 +352,18 @@ export function Player({
               ))}
             </div>
             {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
-            {quickObj && typeof quickObj.config?.src === 'string' && (
+            {note && (
+              <QuickNote
+                key={quickObj!.id}
+                course={course}
+                title={String(note.title ?? '')}
+                body={String(note.body ?? '')}
+                full={quickFull}
+                onFull={setQuickFull}
+                onClose={closeQuick}
+              />
+            )}
+            {quickObj?.type === 'video' && typeof quickObj.config?.src === 'string' && (
               <QuickVideo
                 key={quickObj.id}
                 course={course}

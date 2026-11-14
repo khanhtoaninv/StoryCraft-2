@@ -378,3 +378,77 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Trình soạn Note kiểu blog (SPEC §3): mỗi khối một vùng chữ, thanh kiểu khối và thứ tự. */
+.pn-doc__fmt {
+  display: flex;
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-2);
+}
+.pn-doc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-2);
+  padding: 0;
+  list-style: none;
+}
+.pn-doc__block {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-1);
+  background: var(--ui-surface);
+}
+.pn-doc__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: var(--ui-space-1);
+}
+.pn-doc__kind {
+  flex: 1;
+  min-width: 0;
+}
+.pn-doc__bar > .pn-static {
+  flex: 1;
+}
+.pn-doc__text {
+  min-height: 1.6em;
+  padding: var(--ui-space-1);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--ui-size-sm);
+  line-height: 1.45;
+}
+.pn-doc__text[data-kind='h1'],
+.pn-doc__text[data-kind='h2'],
+.pn-doc__text[data-kind='h3'] {
+  font-weight: 700;
+}
+.pn-doc__text[data-kind='h1'] {
+  font-size: var(--ui-size-md);
+}
+.pn-doc__text:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.pn-doc__media {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.pn-doc__thumb {
+  width: 48px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: var(--ui-radius-sm);
+}
+.pn-doc__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-1);
+}

@@ -1,11 +1,11 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.17` (**đã code, CHƯA chạy test**; build, lint qua). 0.6.16 cũng chưa chạy test (đã gộp `main` theo lệnh người dùng). Bản chạy test xanh gần nhất: 0.6.15 (đơn vị 226/226, trình duyệt 277/277).
+- **Phiên bản app:** `0.6.18` (**đã code, CHƯA chạy test**; build, lint qua). 0.6.16, 0.6.17 cũng chưa chạy test (đã gộp `main` theo lệnh người dùng; 0.6.18 chưa đẩy). Bản chạy test xanh gần nhất: 0.6.15 (đơn vị 226/226, trình duyệt 277/277).
 - **Việc đã làm (14/11/2026, phiên này):** thảo luận và chốt (16) nút Audio / Video, (17) Icon Note, (4) Script Audio, quy tắc nền / viền / bóng; `SPEC.md` lên **bản 1.3** (người dùng cho phép sửa đặc tả trong phiên 14/11/2026); chọn **OpenAI** cho tự sinh script. **0.6.16:** theo lệnh "code" của người dùng ("nhập API của OpenAI và chạy thẳng luôn"): nhập khóa OpenAI và nút **Tạo script** cho tệp âm (xem "Đợt 0.6.16").
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
-  1. **Chờ lệnh "chạy test"** cho 0.6.17 và 0.6.16 (kiểm mới `e2e/nut-media.spec.ts`; sửa `e2e/bo-sung.spec.ts`, `e2e/kiem-tay-3b.spec.ts` theo hành vi Video mới). Cho 0.6.16 (kiểm mới `src/core/stt.test.ts`, `e2e/script-audio.spec.ts` + hồi quy). Người dùng nên thử với khóa thật: Menu course › Khóa OpenAI, chọn đối tượng Audio có tệp tải lên › Panel › Script › Tạo script. **Chưa kiểm được trình duyệt có gọi thẳng `api.openai.com` được không (CORS)**: nếu báo "Không gọi được dịch vụ" thì cần máy chủ trung gian (người dùng quyết).
-  2. Còn lại của kế hoạch (16), (17), (4): ~~0.6.17 nút Audio / Video~~ (đã code); **0.6.18** Icon Note + trình soạn blog; **0.6.19** Script phần còn lại (nút Script khi dạy, khung 3:4 / toàn màn hình, thanh phát, tô chữ theo lúc đọc, nhập / sửa tay, ngắt / gộp dòng).
+  1. **Chờ lệnh "chạy test"** cho 0.6.18, 0.6.17, 0.6.16 (kiểm mới `src/lecture/doc.test.ts`, `e2e/icon-note.spec.ts`, `e2e/nut-media.spec.ts`; sửa `e2e/bo-sung.spec.ts`, `e2e/kiem-tay-3b.spec.ts` theo hành vi Video mới). Cho 0.6.16 (kiểm mới `src/core/stt.test.ts`, `e2e/script-audio.spec.ts` + hồi quy). Người dùng nên thử với khóa thật: Menu course › Khóa OpenAI, chọn đối tượng Audio có tệp tải lên › Panel › Script › Tạo script. **Chưa kiểm được trình duyệt có gọi thẳng `api.openai.com` được không (CORS)**: nếu báo "Không gọi được dịch vụ" thì cần máy chủ trung gian (người dùng quyết).
+  2. Còn lại của kế hoạch (16), (17), (4): ~~0.6.17 nút Audio / Video~~, ~~0.6.18 Icon Note~~ (đã code); **0.6.19** Script phần còn lại (nút Script khi dạy, khung 3:4 / toàn màn hình, thanh phát, tô chữ theo lúc đọc, nhập / sửa tay, ngắt / gộp dòng).
   3. Người dùng kiểm tay lại 0.6.13, 0.6.14, 0.6.15 (mục 14); quyết C3; nhóm E; rồi mốc 7.
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. (Icon ghi nhớ đã thành Icon Note, (17).)
 - **`SPEC.md`:** bản 1.3 (14/11/2026): Audio / Video nút, Icon Note, nền / viền / bóng, §10.4 khung nổi, §12.4 Script (OpenAI). Phần đã code: §12.4 nhập khóa + Tạo script (0.6.16).
@@ -13,6 +13,21 @@
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể.
 - **Chờ người dùng duyệt:** "Tự quyết (0.6.16)"; "Tự quyết cho cách 2" (khóa lưu trong trình duyệt); các mục "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)".
+
+## Đợt 0.6.18: Icon Note (SPEC §3, §10.4): đã code, CHƯA chạy test
+- **Thêm:** thanh công cụ › Nút ▾ › **Icon Note**: đối tượng `icon` tròn, biểu tượng mới `note`, `config.note = { title: 'Ghi chú', body: '', view: 'popup' }`, tên "Note".
+- **Định dạng nội dung** (`src/lecture/doc.ts`): khối `<h1> <h2> <h3> <p>`, `<ul>/<ol><li>`, `<figure data-kind="image|video|audio" data-src>`; chữ trong khối là chữ có định dạng trong dòng như Text. Chữ thường (không thẻ khối) đọc thành mỗi dòng một đoạn.
+- **Panel › Note** (`src/app/PanelNote.tsx`): Tiêu đề, "Mở ở" (Khung 3:4 / Toàn màn hình), thanh Đậm / Nghiêng / Gạch chân cho chữ đang bôi, danh sách khối (mỗi khối: chọn kiểu, lên / xuống, xóa; xóa khối có nội dung thì hỏi), "+ Đoạn / + Tiêu đề / + Danh sách", "+ Ảnh / + Video / + Video bằng link… / + Audio" (tải vào thư viện course). Danh sách: mỗi dòng một mục.
+- **Khi dạy:** bấm Icon Note mở **khung 3:4** (`QuickNote` trong `FloatView.tsx`, dùng lại `FloatFrame` của 0.6.17): tiêu đề, nội dung chỉ đọc cuộn được, ảnh / video / audio chạy tại chỗ; nút toàn màn hình (nền tối đặc, chữ trong cột giữa); Esc: toàn màn hình → khung → đóng; bấm nền tối thì đóng. "Mở ở: Toàn màn hình" thì mở sẵn toàn màn hình. Khi soạn, bấm icon chỉ chọn.
+- **Runtime:** `quick` nay là Video hoặc Icon Note (`opensFloat`); Note không dừng âm đang phát.
+- **Kiểm:** mới `src/lecture/doc.test.ts`, `e2e/icon-note.spec.ts` (5 ca).
+
+## Tự quyết (0.6.18) (chờ người dùng duyệt)
+- **Trình soạn theo khối** (mỗi khối một vùng chữ) thay vì một vùng chữ chung: dễ đổi kiểu, đổi thứ tự, chèn media; khi dạy vẫn đọc liền như bài blog.
+- **Màu, cỡ chữ trong dòng** của Note chưa có nút riêng (đặc tả có nêu); dữ liệu đã nhận `<span data-color data-size>` như Text. Làm thêm khi người dùng cần.
+- **Cỡ chữ khi dạy:** đoạn = cỡ S của theme (33 ở khung 1080), H3 = 1,15 × S, H2 = 1,3 × S, H1 và tiêu đề Note = cỡ M (50). Toàn màn hình: cột chữ rộng tối đa 1100 đơn vị.
+- **Chèn media luôn ở cuối Note**, rồi dùng nút lên / xuống để dời.
+- **Icon Note là Icon** (khỏi thêm kiểu đối tượng mới): Panel vẫn có các ô của Icon (Màu, Khung tròn, Cỡ, Nền / Viền / Bóng, Biểu tượng).
 
 ## Đợt 0.6.17: nút Audio / Video, nền / viền / bóng, khung xem nhanh Video (SPEC §3, §10.4): đã code, CHƯA chạy test
 - **Audio:** nút tròn, mặc định nền `card`, viền mảnh màu `ink`, bóng nhẹ; icon `volume` ↔ `stop` khi đang phát (trước là `pause`, nay thống nhất với nút loa của Hình / Text); cỡ XS 48 / S 64 / M 96 / L 128; đối tượng mới cỡ M (96, trước 120).
@@ -518,3 +533,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: thảo luận (16), (17), (4): đổi hướng (16) sang chỉnh đối tượng Audio / Video (cỡ XS–L, nền / viền / bóng, Video thành nút thumbnail + khung xem nhanh), Note popup 3:4 + toàn màn hình, khung script cùng kiểu khung Note; ghi vào "Đề nghị sửa đặc tả"; chưa code.
 - 14/11/2026: **bản 0.6.16**: nhập khóa OpenAI (Menu course, mục Script) và nút Tạo script cho tệp âm (SPEC §12.4); kiểm mới `src/core/stt.test.ts`, `e2e/script-audio.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: **bản 0.6.17**: nút Audio / Video (cỡ XS–L, nền / viền / bóng, icon loa ↔ Dừng), Video mở khung xem nhanh (nền tối, toàn màn hình, Esc lùi tầng); Icon / Audio / Video có Nền, Viền, Bóng; kiểm mới `e2e/nut-media.spec.ts`. Build, lint qua; chưa chạy test.
+- 14/11/2026: **bản 0.6.18**: Icon Note (nhóm Nút): Panel › Note soạn kiểu blog (tiêu đề, đoạn, danh sách, Đậm / Nghiêng / Gạch chân, ảnh / video / audio), khi dạy mở khung 3:4 hoặc toàn màn hình; kiểm mới `src/lecture/doc.test.ts`, `e2e/icon-note.spec.ts`. Build, lint qua; chưa chạy test.

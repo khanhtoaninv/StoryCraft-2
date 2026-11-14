@@ -1,11 +1,13 @@
 // Khung nổi giữa màn hình dùng chung cho xem nhanh Video, Note, Script (SPEC §10.4).
 // Nằm ngoài layer (không bị `box` cắt), nền tối theo token `overlay` chặn bấm xuống dưới,
 // có nút toàn màn hình và nút đóng. Màu, cỡ lấy từ theme.
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Course } from '../core/types';
+import { isList, parseDoc, type DocBlock } from './doc';
 import { ControlButton } from './LayerMedia';
 import { assetSrc, youtubeId } from './ObjectView';
-import { colorOf, unit } from './theme';
+import { RichText } from './RichText';
+import { colorOf, fontFamily, unit } from './theme';
 
 export function FloatFrame({
   course,
@@ -138,6 +140,145 @@ export function QuickVideo({
           onEnded={(e) => onMedia?.('end', e.currentTarget)}
         />
       ) : null}
+    </FloatFrame>
+  );
+}
+
+/** Cỡ chữ (đơn vị logic) theo khối: đoạn theo cỡ S của theme, tiêu đề lớn dần. */
+function docSizes(course: Course) {
+  const u = unit(course.frame);
+  const t = (course.theme.tokens as { text?: Record<string, { pct?: number }> }).text ?? {};
+  const s = (t.S?.pct ?? 33) * u;
+  const m = (t.M?.pct ?? 50) * u;
+  return { p: s, h3: s * 1.15, h2: s * 1.3, h1: m };
+}
+
+/** Vẽ nội dung kiểu blog (tiêu đề, đoạn, danh sách, ảnh / video / audio), chỉ đọc. */
+export function DocContent({ course, body }: { course: Course; body: string }) {
+  const theme = course.theme;
+  const u = unit(course.frame);
+  const sz = docSizes(course);
+  const gap = theme.tokens.space.sm * u;
+  const head: CSSProperties = {
+    fontFamily: fontFamily(theme.tokens.font.heading),
+    fontWeight: 700,
+    margin: `${gap}px 0 ${gap / 2}px`,
+    lineHeight: 1.2,
+  };
+  const text: CSSProperties = { fontSize: sz.p, lineHeight: 1.45, margin: `0 0 ${gap}px` };
+  const block = (b: DocBlock, i: number): ReactNode => {
+    if (b.t === 'fig') {
+      const url = assetSrc(course, b.src);
+      if (!url) return null;
+      const fig: CSSProperties = {
+        margin: `0 0 ${gap}px`,
+        borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.5,
+        overflow: 'hidden',
+      };
+      if (b.kind === 'image')
+        return (
+          <figure key={i} className="lt-doc__fig" data-kind="image" style={fig}>
+            <img src={url} alt="" draggable={false} />
+          </figure>
+        );
+      if (b.kind === 'audio')
+        return (
+          <figure key={i} className="lt-doc__fig" data-kind="audio" style={fig}>
+            <audio src={url} controls preload="metadata" />
+          </figure>
+        );
+      const yt = youtubeId(url);
+      return (
+        <figure key={i} className="lt-doc__fig lt-doc__video" data-kind="video" style={fig}>
+          {yt ? (
+            <iframe title="video" src={`https://www.youtube.com/embed/${yt}`} allowFullScreen />
+          ) : (
+            <video src={url} controls preload="metadata" playsInline />
+          )}
+        </figure>
+      );
+    }
+    if (isList(b)) {
+      const L = b.t;
+      return (
+        <L key={i} style={{ ...text, paddingLeft: sz.p * 1.4 }}>
+          {b.items.map((it, j) => (
+            <li key={j}>
+              <RichText content={it} theme={theme} />
+            </li>
+          ))}
+        </L>
+      );
+    }
+    const T = b.t;
+    return (
+      <T key={i} style={T === 'p' ? text : { ...head, fontSize: sz[T] }}>
+        <RichText content={b.html} theme={theme} />
+      </T>
+    );
+  };
+  return <>{parseDoc(body).map(block)}</>;
+}
+
+/** Khung Note của Icon Note: tiêu đề + nội dung chỉ đọc, khung 3:4 hoặc toàn màn hình (SPEC §10.4). */
+export function QuickNote({
+  course,
+  title,
+  body,
+  full,
+  onFull,
+  onClose,
+}: {
+  course: Course;
+  title: string;
+  body: string;
+  full: boolean;
+  onFull: (full: boolean) => void;
+  onClose: () => void;
+}) {
+  const theme = course.theme;
+  const u = unit(course.frame);
+  const sz = docSizes(course);
+  const pad = theme.tokens.space.lg * u;
+  return (
+    <FloatFrame
+      course={course}
+      ratio={3 / 4}
+      full={full}
+      onFull={onFull}
+      onClose={onClose}
+      label={`Note: ${title}`}
+      testId="quick-note"
+    >
+      <div
+        className="lt-doc"
+        data-testid="note-doc"
+        style={{
+          background: colorOf(theme, 'card'),
+          color: colorOf(theme, 'ink'),
+          fontFamily: fontFamily(theme.tokens.font.body),
+          // Toàn màn hình: chữ nằm trong cột giữa cho dễ đọc; chừa chỗ cho nút ở góc trên.
+          padding: full
+            ? `${pad * 2.5}px max(${pad}px, calc((100% - ${1100 * u}px) / 2))`
+            : `${pad * 2.5}px ${pad}px ${pad}px`,
+        }}
+      >
+        {title && (
+          <h2
+            className="lt-doc__title"
+            style={{
+              fontFamily: fontFamily(theme.tokens.font.heading),
+              fontSize: sz.h1,
+              fontWeight: 800,
+              margin: `0 0 ${theme.tokens.space.sm * u}px`,
+              lineHeight: 1.15,
+            }}
+          >
+            {title}
+          </h2>
+        )}
+        <DocContent course={course} body={body} />
+      </div>
     </FloatFrame>
   );
 }
