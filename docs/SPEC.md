@@ -675,7 +675,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**
   - App chưa có máy chủ nên người dùng nhập **địa chỉ dịch vụ và khóa API** ở "Cài đặt app"; lưu **cục bộ trong trình duyệt** (`sc.stt`), **không** nằm trong course, không xuất / nhập cùng course, không hiện lại sau khi lưu (chỉ cho thay hoặc xóa).
   - Trình duyệt gửi tệp âm trực tiếp tới dịch vụ; lần đầu có hộp xác nhận nói rõ âm thanh được gửi ra ngoài thiết bị. Chưa có khóa thì nút Tạo script hướng tới Cài đặt app; lỗi mạng / khóa sai thì báo rõ, không làm mất script đang có; hủy được khi đang xử lý.
-  - Kết quả có thời gian từng dòng (và từng từ nếu dịch vụ trả). Nhà cung cấp cụ thể chọn khi làm (KHUNG cho đến lúc đó).
+  - Kết quả có thời gian từng dòng (và từng từ nếu dịch vụ trả). **Nhà cung cấp: OpenAI** (người dùng chọn 14/11/2026): gọi `POST /v1/audio/transcriptions` với mô hình `whisper-1`, `response_format = verbose_json`, `timestamp_granularities = [segment, word]` để có thời gian từng dòng và từng từ; địa chỉ mặc định `https://api.openai.com`, cho đổi (nhập địa chỉ khác tương thích). Tệp âm tối đa 25 MB: lớn hơn thì báo rõ, không gửi. Khóa là của người dùng (trả phí theo phút âm thanh).
 
 ---
 
