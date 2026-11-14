@@ -95,7 +95,7 @@ import { CardPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
-import { SpeechSection } from './PanelSpeech';
+import { confirmReplaceAudio, removeAudioSrc, SpeechSection } from './PanelSpeech';
 import {
   FxSection,
   LayerBoxFields,
@@ -1264,17 +1264,30 @@ function Content({ o }: { o: Obj }) {
           <span className="pn-static" data-testid="media-name">
             {assetName(src)}
           </span>
+          {o.type === 'audio' && typeof src === 'string' && src && (
+            <IconButton
+              icon="trash"
+              label="Gỡ âm khỏi nút Audio"
+              data-testid="audio-remove"
+              onClick={() => void removeAudioSrc(o)}
+            />
+          )}
         </Row>
         <FileButton
           label={o.type === 'audio' ? 'Tải âm thanh lên…' : 'Tải video lên…'}
           accept={o.type === 'audio' ? 'audio/*' : 'video/*'}
           testId="media-file"
           onFile={(f) =>
-            attachAsset(f, o.type as 'audio' | 'video', 'Đổi tệp media', o.id, (d, ref) => {
-              d.config = { ...d.config, src: ref };
-            })
+            void (async () => {
+              // Một nút Audio chỉ có một âm: đang có âm (tải lên hoặc tạo) thì phải gỡ âm đó trước.
+              if (o.type === 'audio' && !(await confirmReplaceAudio(src, 'upload'))) return;
+              attachAsset(f, o.type as 'audio' | 'video', 'Đổi tệp media', o.id, (d, ref) => {
+                d.config = { ...d.config, src: ref };
+              });
+            })()
           }
         />
+        {o.type === 'audio' && <SpeechSection key={o.id} o={o} />}
         <Row label="Link">
           <TextField
             label="Link media"
@@ -1289,8 +1302,7 @@ function Content({ o }: { o: Obj }) {
             đóng).
           </p>
         )}
-        {o.type === 'audio' && <ScriptSection src={src} />}
-        {o.type === 'audio' && <SpeechSection key={o.id} o={o} />}
+        {o.type === 'audio' && <ScriptSection src={src} title="Script trình chiếu" />}
       </Section>
     );
   }

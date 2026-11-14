@@ -1027,7 +1027,24 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
           />
         )
       ) : (
-        !!sh.img && <Pic env={env} src={sh.img} className="lq-shared__media" />
+        !!sh.img && (
+          <Pic
+            env={env}
+            src={sh.img}
+            className="lq-shared__media lq-shared__img"
+            crop={sh.crop}
+            style={
+              sh.imgPct
+                ? {
+                    width: `${sh.imgPct}%`,
+                    height: 'auto',
+                    aspectRatio: '16 / 9',
+                    alignSelf: 'center',
+                  }
+                : undefined
+            }
+          />
+        )
       )}
       {(!!sh.audio || !!sh.text || empty) && (
         <div className="lc-row lq-shared__row">

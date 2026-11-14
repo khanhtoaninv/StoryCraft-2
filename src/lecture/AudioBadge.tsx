@@ -1,7 +1,7 @@
 // Nút nghe ở góc đối tượng có âm (SPEC §10.2): bấm lần 1 phát, lần 2 dừng. Đang phát mà rê chuột
 // (hoặc đưa tiêu điểm) vào thì hiện thanh thời gian để tua, Tạm dừng, nghe lại, và nút Script
 // khi tệp âm có script (SPEC §12.4). Thanh điều khiển dùng chung cho đối tượng Audio.
-import { useEffect, useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type { Theme } from '../core/types';
 import type { AudioCtl } from './audio';
 import { LectureIcon } from './icons';
@@ -15,6 +15,34 @@ export const stopEvents = {
   onClick: stop,
   onDoubleClick: stop,
 };
+
+/**
+ * Giữ bảng điều khiển trong khung slide: bảng mở về phía mặc định (theo vị trí nút); nếu tràn ra
+ * ngoài khung (nút sát lề) thì lật sang phía bên kia của nút / đối tượng, còn tràn thì đẩy vào trong.
+ * Đo lại mỗi khi bảng hiện ra (ResizeObserver báo khi bảng đổi từ ẩn sang hiện).
+ */
+export function fitCtl(el: HTMLElement) {
+  el.style.transform = '';
+  const frame = el.closest('.lt-frame') as HTMLElement | null;
+  const anchor = (el.closest('.lt-badge--btn')?.querySelector('.lt-badge__btn') ??
+    el.closest('.lt-obj')) as HTMLElement | null;
+  if (!frame || !anchor || !el.offsetWidth) return;
+  const b = el.getBoundingClientRect();
+  const f = frame.getBoundingClientRect();
+  const a = anchor.getBoundingClientRect();
+  const scale = b.width / el.offsetWidth || 1;
+  let dx = 0;
+  if (b.left < f.left || b.right > f.right) {
+    // Lật sang phía kia của nút / đối tượng.
+    dx = b.right <= a.left + 1 ? a.right - b.left : a.left - b.right;
+    const left = b.left + dx;
+    const right = b.right + dx;
+    if (left < f.left) dx += f.left - left;
+    else if (right > f.right) dx -= right - f.right;
+  }
+  el.dataset.flip = dx ? '1' : '';
+  if (dx) el.style.transform = `translateX(${dx / scale}px)`;
+}
 
 /** Bảng điều khiển âm đang phát: thanh thời gian, Tạm dừng, Nghe lại, Script. */
 export function AudioCtlBar({
@@ -31,6 +59,14 @@ export function AudioCtlBar({
   const [at, setAt] = useState<{ t: number; d: number } | null>(null);
   const [paused, setPaused] = useState(false);
   const [script, setScript] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => fitCtl(el));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     if (!playing) return;
     const read = () => {
@@ -53,6 +89,7 @@ export function AudioCtlBar({
   const small = { width: size * 0.7, height: size * 0.7, color: primary };
   return (
     <span
+      ref={ref}
       className="lt-badge__ctl"
       data-testid="audio-ctl"
       style={{

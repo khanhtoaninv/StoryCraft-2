@@ -195,7 +195,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       />
       <span className="topbar__menu">
         <IconButton
-          icon="more"
+          icon="menu"
           label="Menu course"
           className="topbar__more"
           aria-haspopup="menu"

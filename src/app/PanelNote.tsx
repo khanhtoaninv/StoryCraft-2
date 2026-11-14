@@ -29,6 +29,9 @@ import { setConfig } from './interact';
 import { assetName, attachAsset, FileButton } from './panelKit';
 import { applyInline, caretSplit, contentFromDom } from './richEdit';
 
+/** Màu chữ của Note (theo token theme, như thanh sửa chữ của Text). */
+const NOTE_COLORS = ['ink', 'primary', 'secondary', 'accent', 'success', 'danger'];
+
 const KINDS: { value: string; label: string }[] = [
   { value: 'h1', label: 'Tiêu đề 1' },
   { value: 'h2', label: 'Tiêu đề 2' },
@@ -239,6 +242,27 @@ export function NoteSection({ o }: { o: Obj }) {
           >
             U
           </button>
+          <span
+            className="pn-note-doc__colors"
+            role="group"
+            aria-label="Màu chữ"
+            data-lecture="swatches"
+          >
+            {NOTE_COLORS.filter((k) => store.course.theme.tokens.color[k]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="pn-note-doc__sw"
+                aria-label={`Màu chữ ${k}`}
+                title={`Màu chữ: ${k}`}
+                style={{ background: String(store.course.theme.tokens.color[k]) }}
+                onMouseDown={keepDown}
+                onClick={() =>
+                  applyInline({ kind: 'color', value: String(store.course.theme.tokens.color[k]) })
+                }
+              />
+            ))}
+          </span>
         </div>
         <div className="pn-note-doc__ins" role="group" aria-label="Chèn vào Note tại con trỏ">
           <FileButton

@@ -10,6 +10,7 @@ import { plainText } from '../lecture/rich';
 import { RichText } from '../lecture/RichText';
 import { isTimed, mergeLines, splitLine } from '../lecture/script';
 import { IconButton } from '../ui/IconButton';
+import { readPref, writePref } from '../ui/prefs';
 import { confirmDialog } from '../ui/overlay';
 import { store, useEditor } from './ctx';
 import { applyInline, caretSplit, contentFromDom } from './richEdit';
@@ -38,6 +39,12 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
   const skipBlur = useRef(false);
   /** Dòng cần đưa con trỏ vào sau khi ngắt / gộp / thêm. */
   const [focusAt, setFocusAt] = useState<{ i: number; end: boolean } | null>(null);
+  /** Card soạn script thu gọn (chỉ còn thanh định dạng); nhớ theo app, không vào course. */
+  const [folded, setFolded] = useState(() => readPref('script.folded', false));
+  const fold = (v: boolean) => {
+    setFolded(v);
+    writePref('script.folded', v);
+  };
   useEffect(() => {
     if (!focusAt) return;
     skipBlur.current = false;
@@ -195,57 +202,73 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
             >
               Ngắt dòng
             </button>
+            <IconButton
+              icon={folded ? 'chevronDown' : 'chevronUp'}
+              label={folded ? 'Mở rộng script' : 'Thu gọn script'}
+              className="pn-script__fold"
+              data-testid="script-fold"
+              aria-expanded={!folded}
+              onClick={() => fold(!folded)}
+            />
           </div>
-          <ol className="pn-script__lines" ref={listRef} data-testid="script-lines">
-            {lines.map((l, i) => (
-              <li key={i}>
-                <div className="pn-script__row">
-                  <span className="pn-script__time">{time(l)}</span>
-                  <IconButton
-                    icon="close"
-                    label={`Xóa dòng ${i + 1}`}
-                    onClick={() => void removeLine(i)}
-                  />
-                </div>
-                <div
-                  key={`${i}:${l.html}`}
-                  className="pn-doc__text"
-                  data-line={i}
-                  role="textbox"
-                  aria-label={`Dòng ${i + 1}`}
-                  contentEditable
-                  suppressContentEditableWarning
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      split(i);
-                    } else if (e.key === 'Backspace' && i > 0) {
-                      const at = splitAtCaret(e.currentTarget);
-                      if (at?.atStart) {
-                        e.preventDefault();
-                        merge(i - 1);
-                      }
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (skipBlur.current) return;
-                    const v = contentFromDom(e.currentTarget, store.course.theme);
-                    if (v === l.html) return;
-                    editScript(assetId, 'Sửa script', (ls) =>
-                      ls.map((x, j) => (j === i ? { ...x, html: v } : x)),
-                    );
-                  }}
-                >
-                  <RichText content={l.html} theme={theme} />
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="pn-script__actions">
-            <button type="button" className="ui-btn ui-btn--line" onClick={addLine}>
-              + Dòng
-            </button>
-          </div>
+          {folded ? (
+            <p className="pn-note" data-testid="script-folded">
+              {lines.length} dòng (đang thu gọn)
+            </p>
+          ) : (
+            <>
+              <ol className="pn-script__lines" ref={listRef} data-testid="script-lines">
+                {lines.map((l, i) => (
+                  <li key={i}>
+                    <div className="pn-script__row">
+                      <span className="pn-script__time">{time(l)}</span>
+                      <IconButton
+                        icon="close"
+                        label={`Xóa dòng ${i + 1}`}
+                        onClick={() => void removeLine(i)}
+                      />
+                    </div>
+                    <div
+                      key={`${i}:${l.html}`}
+                      className="pn-doc__text"
+                      data-line={i}
+                      role="textbox"
+                      aria-label={`Dòng ${i + 1}`}
+                      contentEditable
+                      suppressContentEditableWarning
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          split(i);
+                        } else if (e.key === 'Backspace' && i > 0) {
+                          const at = splitAtCaret(e.currentTarget);
+                          if (at?.atStart) {
+                            e.preventDefault();
+                            merge(i - 1);
+                          }
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (skipBlur.current) return;
+                        const v = contentFromDom(e.currentTarget, store.course.theme);
+                        if (v === l.html) return;
+                        editScript(assetId, 'Sửa script', (ls) =>
+                          ls.map((x, j) => (j === i ? { ...x, html: v } : x)),
+                        );
+                      }}
+                    >
+                      <RichText content={l.html} theme={theme} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="pn-script__actions">
+                <button type="button" className="ui-btn ui-btn--line" onClick={addLine}>
+                  + Dòng
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

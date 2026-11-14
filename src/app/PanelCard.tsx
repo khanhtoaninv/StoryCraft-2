@@ -80,6 +80,7 @@ import { PresetThumb } from './CardLibrary';
 import { editCard, saveCardTemplate, setCardPath, setCardPreset, showItem } from './commands';
 import { store, useEditor } from './ctx';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { ScriptSection } from './PanelScript';
 
 // ---------- Ô dùng chung ----------
 
@@ -371,6 +372,10 @@ function AssetRow({
         testId={testId}
         onFile={(f) => attachToPath(o, f, type, `Gắn ${label.toLowerCase()}`, path, partOn)}
       />
+      {type === 'audio' && typeof value === 'string' && value.startsWith('asset:') && (
+        // Mọi âm trong card đều có Script như âm của khối (kiểm tay 0.6.22 D4), đặt ngay dưới âm đó.
+        <ScriptSection src={value} title={`Script ${label.toLowerCase()}`} />
+      )}
     </>
   );
 }
@@ -1818,6 +1823,39 @@ function SharedFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
         onCommit={(v) => setCardPath(o.id, 'shared.text', v)}
       />
       <AssetRow o={o} label="Ảnh chung" type="image" path="shared.img" value={sh.img} />
+      {!!sh.img && (
+        <>
+          <Row label="Khung ảnh">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="shared-crop"
+              title="Kéo để dời ảnh, cuộn chuột để phóng, Esc để xong (hoặc bấm đúp ảnh chung trên card)"
+              onClick={() => store.select([o.id], { cropping: o.id, part: 'shared' })}
+            >
+              Chỉnh khung
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!sh.crop}
+              onClick={() => setCardPath(o.id, 'shared.crop', null)}
+            >
+              Đặt lại
+            </button>
+          </Row>
+          <Row label="Độ rộng ảnh">
+            <NumberField
+              label="Độ rộng ảnh chung (%)"
+              value={sh.imgPct ?? 100}
+              min={20}
+              max={100}
+              suffix="%"
+              onChange={(v) => setCardPath(o.id, 'shared.imgPct', v >= 100 ? null : v)}
+            />
+          </Row>
+        </>
+      )}
       <AssetRow o={o} label="Âm chung" type="audio" path="shared.audio" value={sh.audio} />
       <AssetRow o={o} label="Video chung" type="video" path="shared.video" value={sh.video} />
       <p className="empty">

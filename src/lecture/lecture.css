@@ -613,6 +613,30 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Cây mục lục của Note toàn màn hình: cột trái, bấm tiêu đề thì cuộn nội dung tới đó. */
+.lt-doc__toc {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.lt-doc__tocitem {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lt-doc__tocitem:hover {
+  text-decoration: underline;
+}
 .lt-doc li {
   white-space: pre-wrap;
 }

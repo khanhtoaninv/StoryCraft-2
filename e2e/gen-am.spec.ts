@@ -42,8 +42,10 @@ test('F14: nhập chữ, chọn giọng, Tạo âm: hỏi đồng ý gửi chữ
       body: Buffer.from('ID3-giả'),
     });
   });
+  // 0.6.25: khối Tạo âm đóng sẵn, mở bằng nút "Tạo âm…" dưới nút tải âm lên.
+  await panel(page).getByTestId('tts-open').click();
   await expect(tts(page).getByTestId('tts-generate')).toBeDisabled();
-  await tts(page).getByLabel('Chữ để tạo âm').fill('Hello, I am Tom.\nI like cats.');
+  await tts(page).getByLabel('Script đầu vào').fill('Hello, I am Tom.\nI like cats.');
   await expect(tts(page).getByTestId('tts-count')).toHaveText('29 / 4096');
   await tts(page).getByLabel('Giọng đọc').selectOption('nova');
   await tts(page).getByTestId('tts-generate').click();
@@ -63,7 +65,7 @@ test('F14: nhập chữ, chọn giọng, Tạo âm: hỏi đồng ý gửi chữ
   const a = (await course(page)).library[src.slice(6)];
   expect(a).toMatchObject({ type: 'audio' });
   expect(a.src).toMatch(/^data:audio\/mpeg;base64,/);
-  // Chữ thành script nhập tay (chưa có thời gian): bấm Tạo script sau để có thời gian.
+  // Chữ thành Script trình chiếu (script nhập tay, chưa có thời gian).
   expect(a.script.lines.map((l: { html: string }) => l.html)).toEqual([
     'Hello, I am Tom.',
     'I like cats.',
@@ -92,7 +94,8 @@ test('F14: chữ dài hơn 4096 ký tự thì không bấm được, không gử
       body: Buffer.from('ID3'),
     });
   });
-  const area = tts(page).getByLabel('Chữ để tạo âm');
+  await panel(page).getByTestId('tts-open').click();
+  const area = tts(page).getByLabel('Script đầu vào');
   await area.fill('a'.repeat(4097));
   await expect(tts(page).getByTestId('tts-count')).toHaveAttribute('data-over', '1');
   await expect(tts(page).getByTestId('tts-generate')).toBeDisabled();

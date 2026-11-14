@@ -367,6 +367,9 @@
   font-size: var(--ui-size-xs);
 }
 /* Nội dung script nằm trong một card viền mờ (SPEC §12.4). */
+.pn-script__fold {
+  margin-left: auto;
+}
 .pn-script__card {
   margin-top: var(--ui-space-2);
   padding: var(--ui-space-2);
@@ -494,6 +497,19 @@
   gap: var(--ui-space-1);
   padding: var(--ui-space-1) var(--ui-space-2);
   border-bottom: 1px solid var(--ui-border);
+}
+.pn-note-doc__colors {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: var(--ui-space-1);
+}
+.pn-note-doc__sw {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
 }
 .pn-note-doc__ins {
   background: var(--ui-surfaceAlt);
