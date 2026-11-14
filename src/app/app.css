@@ -43,9 +43,6 @@
   border-color: var(--ui-border);
   background: var(--ui-surfaceAlt);
 }
-.topbar .topbar__more:hover:not(:disabled) {
-  border-color: var(--ui-accent);
-}
 .topbar__spacer {
   flex: 1;
 }
