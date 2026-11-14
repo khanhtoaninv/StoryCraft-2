@@ -1,9 +1,9 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.25` (**đã code, CHƯA chạy test**; typecheck, lint, build, prettier qua). 0.6.24 trở về trước đã chạy test xanh (đơn vị 255/255, trình duyệt 320/320).
-- **Việc đã làm (14/11/2026, phiên này):** lập doc "Kiểm thử tay · bản 0.6.20–0.6.24" (Claude Docs); người dùng tick đạt cả 38 mục A–F, ghi 10 ý kiến; mình tổng hợp thành 12 việc, người dùng chốt và cho **code cả 12 việc trong một lần** (bản 0.6.25, xem "Đợt 0.6.25").
-- **Việc dở dang / bước kế tiếp:** (1) chờ lệnh **"chạy test"**: bộ mới `e2e/kiem-tay-5.spec.ts` (8 ca) + `e2e/gen-am.spec.ts` đã sửa + hồi quy toàn bộ; (2) sau đó người dùng kiểm tay 0.6.25; (3) chờ người dùng chọn việc tiếp (nhóm E, C3, hoặc mốc 7).
+- **Phiên bản app:** `0.6.25` (**đã chạy test, xanh**: đơn vị 255/255, trình duyệt 328/328; lint, build, prettier qua).
+- **Việc đã làm (14/11/2026, phiên này):** lập doc "Kiểm thử tay · bản 0.6.20–0.6.24" (Claude Docs); người dùng tick đạt cả 38 mục A–F, ghi 10 ý kiến; mình tổng hợp thành 12 việc, người dùng chốt và cho **code cả 12 việc trong một lần** (bản 0.6.25, xem "Đợt 0.6.25"); đã chạy test xanh; người dùng yêu cầu cập nhật doc kiểm thử (mục H) để tự kiểm 0.6.25.
+- **Việc dở dang / bước kế tiếp:** (1) **người dùng kiểm tay 0.6.25** theo mục H của doc "Kiểm thử tay · bản 0.6.20–0.6.24" (H1–H12; H11, H12 cần khóa OpenAI thật); (2) sau đó chờ người dùng chọn việc tiếp (nhóm E, C3, hoặc mốc 7).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. C3 tạm gác.
 - **`SPEC.md`:** bản 1.4, chưa sửa. Các đổi của 0.6.25 ghi ở "Đề nghị sửa đặc tả" (mục "0.6.25"), chờ duyệt.
 - **Mốc:** 0–6. Đợt 0.6.20–0.6.25 vẫn là hoàn thiện mốc 6, chưa sang mốc 7.
@@ -11,7 +11,7 @@
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm.
 - **Chờ người dùng duyệt:** "Tự quyết (0.6.25)"; "Đề nghị sửa đặc tả" mục 0.6.25; các "Tự quyết" cũ như khối trước (0.6.13–0.6.19, cách 2).
 
-## Đợt 0.6.25: kiểm thử tay 0.6.20–0.6.24 (12 việc): đã code, CHƯA chạy test
+## Đợt 0.6.25: kiểm thử tay 0.6.20–0.6.24 (12 việc): đã chạy test, xanh (đơn vị 255/255, trình duyệt 328/328)
 Nguồn: doc "Kiểm thử tay · bản 0.6.20–0.6.24" (người dùng tick đạt cả 38 mục; 10 ý kiến → 12 việc, chốt 14/11/2026).
 1. **A3 nút Menu course** (`TopBar.tsx`, `app.css`): biểu tượng ⋯ (ba chấm, rất mờ, chỉ thấy ô vuông) đổi thành **ba gạch ngang** (`menu`), nét 2, màu chữ `--ui-text`.
 2. **B3 bảng điều khiển âm không bị cắt** (`fitCtl` ở `src/lecture/AudioBadge.tsx`): bảng mở theo phía mặc định; mỗi lần hiện ra (ResizeObserver) đo với `.lt-frame`, tràn thì **lật sang phía kia** của nút / đối tượng (gần lề trái thì hiện bên phải), còn tràn thì đẩy vào trong. Áp cho nút loa và đối tượng Audio (dùng chung `AudioCtlBar`); dấu `data-flip`.
@@ -25,7 +25,8 @@ Nguồn: doc "Kiểm thử tay · bản 0.6.20–0.6.24" (người dùng tick đ
 10. **Mục lục Note toàn màn hình** (`QuickNote`, `docHeadings` ở `FloatView.tsx`): khi toàn màn hình và Note có tiêu đề H1–H3: cột trái rộng 320 (đơn vị logic) liệt kê tiêu đề (thụt theo cấp), bấm thì cuộn nội dung tới tiêu đề đó. Khung 3:4 không có mục lục.
 11. **F1 Gen Âm bố cục mới** (`PanelSpeech.tsx`, `Panel.tsx`): thứ tự ở Panel › Nội dung của Audio: Tệp (có nút **Gỡ âm**, hỏi) → Tải âm thanh lên… → **Tạo âm…** (bấm mới mở khối: **Script đầu vào**, Giọng đọc, nút **Gen**, đếm ký tự, Đóng) → Link → **Script trình chiếu**. Gen xong tên tệp hiện ở dòng Tệp. **Một nút một âm:** đang có âm mà tải tệp mới hoặc Gen thì hỏi "Thay âm đang có?… Nút Audio chỉ có một âm…" (Gỡ và tải lên / Gỡ và tạo âm); tệp cũ vẫn ở thư viện, Ctrl Z được.
 12. **F4 hai ô script riêng:** Script đầu vào (khối Tạo âm) và **Script trình chiếu** (mục Script cũ, đổi tên, nằm dưới). Gen xong chữ đầu vào thành Script trình chiếu như cũ; bỏ lời nhắc "bấm Tạo script để có thời gian".
-- **Kiểm đã viết (chưa chạy):** mới `e2e/kiem-tay-5.spec.ts` (8 ca: A3, B3, C4, D4 script + thu gọn, D4 ảnh chung, D8, E2 / E7 / mục lục, F1 / F4); sửa `e2e/gen-am.spec.ts` (mở khối bằng "Tạo âm…", nhãn "Script đầu vào").
+- **Kiểm đã viết:** mới `e2e/kiem-tay-5.spec.ts` (8 ca: A3, B3, C4, D4 script + thu gọn, D4 ảnh chung, D8, E2 / E7 / mục lục, F1 / F4); sửa `e2e/gen-am.spec.ts` (mở khối bằng "Tạo âm…", nhãn "Script đầu vào").
+- **Kết quả chạy test:** lần đầu 3 kiểm đỏ, đều ở `kiem-tay-5`: (1) **lỗi của app, đã sửa:** đặt "Độ rộng ảnh" cho ảnh chung bắt ảnh 16:9 nên cao hơn; card tràn và tự ẩn Nhãn / Nội dung chung (`useFit`). Nay chỉ thu hẹp bề ngang, giữ chiều cao như cũ (`QuizView.tsx`); (2) **lỗi của kiểm:** màu chữ Note lưu mã màu (`#C73030`) như màu chữ của Text, không lưu `token:`; (3) **lỗi của kiểm:** tên tệp Gen Âm là 5 từ đầu "Hello Tom. I like cats..mp3". Sửa xong chạy lại: xanh. Số phiên bản giữ 0.6.25 (sửa lỗi ngay trong đợt, người dùng chưa kiểm).
 
 ## Tự quyết (0.6.25) (chờ người dùng duyệt)
 - **Đổi lệnh "chia hai đợt"**: người dùng ra lệnh code cả 12 việc một lần nên chỉ một số phiên bản 0.6.25.
@@ -33,7 +34,7 @@ Nguồn: doc "Kiểm thử tay · bản 0.6.20–0.6.24" (người dùng tick đ
 - **‹ Hình x/y ›** chỉ hiện khi chọn một Hình có từ 2 hình; Hình một hình giữ nút Màu / Đổi ảnh như cũ. Chọn màu ở ô hình lưu mã màu (như bảng màu quick menu), bỏ ảnh và khung cắt của hình đó.
 - **Script của âm trong card**: hiện cho mọi âm đã tải lên trong card (không chỉ Quiz Card) để thống nhất; âm là link thì không có Script.
 - **Thu gọn script** nhớ chung cho mọi mục Script của app, không lưu vào course.
-- **Độ rộng ảnh chung**: 100 % (mặc định) giữ cỡ cũ (hết bề ngang, cao cố định); dưới 100 % thì ảnh 16:9 căn giữa.
+- **Độ rộng ảnh chung**: 100 % (mặc định) giữ cỡ cũ (hết bề ngang, cao cố định); dưới 100 % thì thu hẹp bề ngang, căn giữa, giữ chiều cao (không đổi sang 16:9 vì cao hơn làm card tràn).
 - **Mục lục** chỉ ở toàn màn hình (theo lời người dùng); chữ mục lục bằng 0,75 cỡ đoạn; nền `paper`, đường kẻ `line` của theme.
 - **Màu chữ Note**: 6 màu chính của theme (như Text), chưa có ô mã màu riêng.
 - **Gỡ âm**: thêm nút thùng rác ở dòng Tệp của Audio để "xóa mục kia" rõ ràng; Link vẫn sửa thẳng (không hỏi) như cũ.
@@ -706,3 +707,6 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: **đóng phiên**: cập nhật khối bàn giao; đã gộp `main` các bản 0.6.20 đến 0.6.24 (kiểm tay lần 4, SPEC 1.4); test xanh (đơn vị 255/255, trình duyệt 320/320).
 - 14/11/2026: tạo doc "Kiểm thử tay · bản 0.6.20–0.6.24"; người dùng tick đạt 38/38 mục, ghi 10 ý kiến; tổng hợp 12 việc, người dùng chốt.
 - 14/11/2026: **bản 0.6.25** (kiểm thử tay 0.6.20–0.6.24, 12 việc): nút Menu course ba gạch; bảng điều khiển âm lật phía khi sát lề; ‹ Hình x/y › trên quick menu kèm bảng màu / tải ảnh; Script cho mọi âm của card, nút thu gọn script; ảnh chung có khung cắt và độ rộng; bấm phần card đưa khối của phần lên đầu Panel; màu chữ Note, khung nhỏ chữ nhỏ hơn, mục lục Note toàn màn hình; Gen Âm bố cục mới, một nút một âm, Script trình chiếu riêng; schema thêm `quiz.shared.crop`, `quiz.shared.imgPct`; kiểm mới `e2e/kiem-tay-5.spec.ts`. Typecheck, lint, build, prettier qua; chưa chạy test.
+- 14/11/2026: **chạy test 0.6.25 + hồi quy: đơn vị 255/255, trình duyệt 328/328.** Lần đầu 3 kiểm đỏ (1 lỗi app: độ rộng ảnh chung làm card tràn, đã sửa; 2 lỗi kiểm), chạy lại xanh. Lint, build, prettier qua. Không đổi số phiên bản.
+- 14/11/2026: cập nhật doc "Kiểm thử tay" (mục H: 12 mục kiểm 0.6.25) để người dùng tự kiểm.
+- 14/11/2026: **đóng phiên**: cập nhật khối bàn giao; gộp `main` bản 0.6.25; test xanh (đơn vị 255/255, trình duyệt 328/328).
