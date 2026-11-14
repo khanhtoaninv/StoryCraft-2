@@ -22,6 +22,7 @@ import type {
   SizeMode,
   Sizing,
 } from '../core/types';
+import { objAudio } from '../lecture/audio';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { isRich, plainText } from '../lecture/rich';
@@ -157,22 +158,18 @@ const SHADOW_OPTS = [
 ];
 
 /** Cỡ sẵn (đơn vị logic, khung 1920 × 1080). Icon, Audio: vuông XS 48, S 64, M 96, L 128.
- *  Video: chữ nhật 16:9, chiều rộng XS 128, S 192, M 288, L 384 (SPEC §3). */
+ *  Video: chữ nhật 16:9, cao bằng icon (XS 48, S 64, M 96, L 128), rộng theo 16:9 làm tròn:
+ *  85 / 114 / 171 / 228 (SPEC §3, bản 1.4). */
 const ICON_SIZES: [string, number][] = [
   ['XS', 48],
   ['S', 64],
   ['M', 96],
   ['L', 128],
 ];
-const VIDEO_SIZES: [string, number][] = [
-  ['XS', 128],
-  ['S', 192],
-  ['M', 288],
-  ['L', 384],
-];
-/** Cỡ (rộng, cao) của một mức theo loại đối tượng. */
+const VIDEO_SIZES = ICON_SIZES;
+/** Cỡ (rộng, cao) của một mức theo loại đối tượng; Video: `n` là chiều cao. */
 const presetSize = (type: string, n: number): [number, number] =>
-  type === 'video' ? [n, Math.round((n * 9) / 16)] : [n, n];
+  type === 'video' ? [Math.round((n * 16) / 9), n] : [n, n];
 
 function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
   const { theme, frame, swatches } = useCtx();
@@ -201,7 +198,23 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
           shown={v && v !== 'none' ? colorOf(theme, v) : null}
           swatches={swatches}
           allowNone={allowNone}
-          onChange={(ref) => setStyle(ids, { [k]: ref })}
+          onChange={(ref) => {
+            // Icon chuyển sang "Không nền" (SPEC §3): biểu tượng lấy luôn màu nền đang có để vẫn nhìn rõ.
+            if (k === 'fill' && ref === 'none' && type === 'icon') {
+              const key = `icon-nofill:${ids.join()}`;
+              for (const o of objs) {
+                const prev = (o.style?.fill ?? themeDefaults(o, theme, frame, at(o)).fill) as
+                  string | undefined;
+                setStyle(
+                  [o.id],
+                  prev && prev !== 'none' ? { fill: 'none', color: prev } : { fill: 'none' },
+                  key,
+                );
+              }
+              return;
+            }
+            setStyle(ids, { [k]: ref });
+          }}
         />
       </StyleRow>
     );
@@ -1003,7 +1016,11 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
   );
 }
 
-/** Danh sách nội dung / hình của đối tượng nhiều nội dung: chọn cái đang hiện khi soạn, thêm, xóa (tối đa 12). */
+/**
+ * Danh sách nội dung / hình của đối tượng nhiều nội dung: chọn cái đang hiện khi soạn, thêm, xóa (tối đa 12).
+ * Có từ hai cái thì có bộ chuyển ‹ Hình x / n › (SPEC §3, bản 1.4): chuyển tới đâu thì màn thao tác hiện
+ * cái đó và dòng dưới ghi âm của nó (mục Âm thanh đánh dấu cùng âm).
+ */
 function ItemList({
   label,
   count,
@@ -1012,6 +1029,7 @@ function ItemList({
   onShow,
   onAdd,
   onRemove,
+  sound,
 }: {
   label: string;
   count: number;
@@ -1020,35 +1038,76 @@ function ItemList({
   onShow: (i: number) => void;
   onAdd: () => void;
   onRemove: (i: number) => void;
+  /** Tên âm của cái thứ i (không có thì null). */
+  sound?: (i: number) => string | null;
 }) {
+  const snd = sound?.(shown);
   return (
-    <div className="pn-items" data-testid="item-list" role="group" aria-label={label}>
-      {Array.from({ length: count }, (_, i) => (
-        <span key={i} className="pn-item">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line pn-item__btn"
-            aria-pressed={i === shown}
-            onClick={() => onShow(i)}
-          >
-            {name(i)}
-          </button>
-          {count > 1 && (
-            <IconButton icon="close" label={`Xóa ${name(i)}`} onClick={() => onRemove(i)} />
-          )}
-        </span>
-      ))}
-      <button
-        type="button"
-        className="ui-btn ui-btn--line pn-item__btn"
-        disabled={count >= MAX_ITEMS}
-        title={count >= MAX_ITEMS ? `Tối đa ${MAX_ITEMS}` : undefined}
-        onClick={onAdd}
-      >
-        + {label}
-      </button>
-    </div>
+    <>
+      {count > 1 && (
+        <div
+          className="pn-stepper"
+          data-testid="item-stepper"
+          role="group"
+          aria-label={`Chuyển ${label.toLowerCase()}`}
+        >
+          <IconButton
+            icon="chevronLeft"
+            label={`${label} trước`}
+            disabled={shown <= 0}
+            onClick={() => onShow(shown - 1)}
+          />
+          <span className="pn-stepper__label" data-testid="item-stepper-label">
+            {name(shown)} · {shown + 1} / {count}
+          </span>
+          <IconButton
+            icon="chevronRight"
+            label={`${label} sau`}
+            disabled={shown >= count - 1}
+            onClick={() => onShow(shown + 1)}
+          />
+        </div>
+      )}
+      {count > 1 && sound && (
+        <p className="pn-note" data-testid="item-sound">
+          {snd ? `Âm: ${snd}` : 'Chưa có âm'}
+        </p>
+      )}
+      <div className="pn-items" data-testid="item-list" role="group" aria-label={label}>
+        {Array.from({ length: count }, (_, i) => (
+          <span key={i} className="pn-item">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line pn-item__btn"
+              aria-pressed={i === shown}
+              onClick={() => onShow(i)}
+            >
+              {name(i)}
+            </button>
+            {count > 1 && (
+              <IconButton icon="close" label={`Xóa ${name(i)}`} onClick={() => onRemove(i)} />
+            )}
+          </span>
+        ))}
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-item__btn"
+          disabled={count >= MAX_ITEMS}
+          title={count >= MAX_ITEMS ? `Tối đa ${MAX_ITEMS}` : undefined}
+          onClick={onAdd}
+        >
+          + {label}
+        </button>
+      </div>
+    </>
   );
+}
+
+/** Tên âm thứ `i` của đối tượng (âm của hình / nội dung đó, không có thì âm dùng chung). */
+function soundName(o: Obj, i: number): string | null {
+  const a = objAudio(o, i);
+  if (!a) return null;
+  return typeof a === 'string' ? assetName(a) : `Giọng máy: "${a.tts}"`;
 }
 
 /** Loại có mục Nội dung chứa luôn phần Âm thanh (tải hình / chữ và tải âm cùng một chỗ). */
@@ -1096,6 +1155,7 @@ function Content({ o }: { o: Obj }) {
           onShow={(i) => showItem(o.id, i)}
           onAdd={() => addTextContent(o.id)}
           onRemove={(i) => void removeTextContent(o.id, i)}
+          sound={(i) => soundName(o, i)}
         />
         <SoundSection o={o} inContent />
       </Section>
@@ -1179,6 +1239,7 @@ function Content({ o }: { o: Obj }) {
           onShow={(i) => showItem(o.id, i)}
           onAdd={() => addImageItem(o.id)}
           onRemove={(i) => void removeImageItem(o.id, i)}
+          sound={(i) => soundName(o, i)}
         />
         <SoundSection o={o} inContent />
       </Section>
