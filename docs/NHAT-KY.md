@@ -2,7 +2,7 @@
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
 - **Phiên bản app:** `0.6.15` (hiện ở thanh trên và màn danh sách course).
-- **Bản 0.6.15 = mục 14 "Tùy biến Khối Quiz" (14/11/2026): ĐÃ CODE, CHƯA CHẠY TEST** (tsc, vite build, lint, prettier qua; đã xem bằng ảnh chụp app thật). Làm C1 → A → B → C2 theo `SPEC.md` §5.1 (bản 1.2, đã sửa mục 14 thành "làm ở 0.6.15"); chi tiết ở "Tự quyết (0.6.15)". Kiểm mới `e2e/kiem-tay-3c.spec.ts` (5 ca), chưa chạy. Bước kế tiếp: lệnh **"chạy test"**, rồi người dùng thử để quyết C3 (tách khối Quiz thành đối tượng con).
+- **Bản 0.6.15 = mục 14 "Tùy biến Khối Quiz" (14/11/2026): ĐÃ CHẠY TEST, XANH (14/11/2026): đơn vị 226/226, trình duyệt 277/277 (gồm hồi quy 0.6.14), đạt ngay lần đầu.** Đã xem bằng ảnh chụp app thật. Làm C1 → A → B → C2 theo `SPEC.md` §5.1 (bản 1.2, đã sửa mục 14 thành "làm ở 0.6.15"); chi tiết ở "Tự quyết (0.6.15)". Kiểm mới `e2e/kiem-tay-3c.spec.ts` (5 ca). Bước kế tiếp: người dùng thử rồi quyết C3 (tách khối Quiz thành đối tượng con).
 - **Bản 0.6.14:** đã chạy test xanh 13/11/2026 (đơn vị 226/226, trình duyệt 272/272); đã gộp `main` khi đóng phiên 13/11/2026.
 - **Việc đã làm phiên này (13/11/2026):** 0.6.12 sửa lỗi tên tệp trùng trên Windows; 0.6.13 và 0.6.14 xử lý 16 trên 21 ý kiến của kiểm tay lần 3 (chi tiết ở "Kết quả kiểm tay lần 3", "Tự quyết (0.6.13)" và "Tự quyết (0.6.14)" ngay dưới). Trang Artifact kiểm tay lần 3 (`GMcGE4WD3J4WcnyxmTVfQU`) đã dùng xong; trang kiểm mới cho 0.6.13 / 0.6.14 **chưa viết**.
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
@@ -415,3 +415,4 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - 14/11/2026: ghi đề nghị mốc riêng mục 14 (A, B, C1, C2; C3 tạm gác) vào "Đề nghị sửa đặc tả"; chưa code.
 - 14/11/2026: người dùng cho phép sửa đặc tả; `SPEC.md` lên bản 1.2 (đổi hành vi 0.6.9, 0.6.13, 0.6.14; mục 14 ghi đề xuất chưa làm), cập nhật `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Không đổi mã.
 - 14/11/2026: **bản 0.6.15**: mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng); `SPEC.md` §5.1 cập nhật; kiểm mới `e2e/kiem-tay-3c.spec.ts`. Build, lint qua; chưa chạy test.
+- 14/11/2026: chạy test bản 0.6.15: đơn vị 226/226, trình duyệt 277/277.
