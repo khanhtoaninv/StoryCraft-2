@@ -3,6 +3,7 @@
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
 - **Phiên bản app:** `0.6.25` (**đã chạy test, xanh**: đơn vị 255/255, trình duyệt 328/328; lint, build, prettier qua).
 - **Việc đã làm (14/11/2026, phiên này):** lập doc "Kiểm thử tay · bản 0.6.20–0.6.24" (Claude Docs); người dùng tick đạt cả 38 mục A–F, ghi 10 ý kiến; mình tổng hợp thành 12 việc, người dùng chốt và cho **code cả 12 việc trong một lần** (bản 0.6.25, xem "Đợt 0.6.25"); đã chạy test xanh; người dùng yêu cầu cập nhật doc kiểm thử (mục H) để tự kiểm 0.6.25.
+- **Doc kiểm tay (nguồn sự thật cho kiểm tay):** [Kiểm thử tay · bản 0.6.20–0.6.24](https://claude.ai/artifact/9no7DXfsjS6723nSRAUtCi), rev 913; mục H là 12 mục kiểm 0.6.25. Người dùng đã sửa doc trực tiếp (không ghi lại ở đây); phiên sau đọc doc trước khi làm tiếp. Chưa có bản `.md` trên máy (xuất file không gửi được).
 - **Việc dở dang / bước kế tiếp:** (1) **người dùng kiểm tay 0.6.25** theo mục H của doc "Kiểm thử tay · bản 0.6.20–0.6.24" (H1–H12; H11, H12 cần khóa OpenAI thật); (2) sau đó chờ người dùng chọn việc tiếp (nhóm E, C3, hoặc mốc 7).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. C3 tạm gác.
 - **`SPEC.md`:** bản 1.4, chưa sửa. Các đổi của 0.6.25 ghi ở "Đề nghị sửa đặc tả" (mục "0.6.25"), chờ duyệt.
@@ -710,3 +711,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: **chạy test 0.6.25 + hồi quy: đơn vị 255/255, trình duyệt 328/328.** Lần đầu 3 kiểm đỏ (1 lỗi app: độ rộng ảnh chung làm card tràn, đã sửa; 2 lỗi kiểm), chạy lại xanh. Lint, build, prettier qua. Không đổi số phiên bản.
 - 14/11/2026: cập nhật doc "Kiểm thử tay" (mục H: 12 mục kiểm 0.6.25) để người dùng tự kiểm.
 - 14/11/2026: **đóng phiên**: cập nhật khối bàn giao; gộp `main` bản 0.6.25; test xanh (đơn vị 255/255, trình duyệt 328/328).
+- 14/11/2026: **đóng phiên (lần 2)**: thêm link doc kiểm tay vào khối bàn giao; cây làm việc sạch, nhánh và `main` đã có bản 0.6.25; không đổi số phiên bản.
