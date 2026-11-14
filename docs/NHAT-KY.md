@@ -1,11 +1,13 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.14` (hiện ở thanh trên và màn danh sách course). **Đã chạy test, xanh (13/11/2026): đơn vị 226/226, trình duyệt 272/272** (gồm hồi quy các bản 0.6.9–0.6.13). Đã gộp `main` khi đóng phiên 13/11/2026.
+- **Phiên bản app:** `0.6.15` (hiện ở thanh trên và màn danh sách course).
+- **Bản 0.6.15 = mục 14 "Tùy biến Khối Quiz" (14/11/2026): ĐÃ CODE, CHƯA CHẠY TEST** (tsc, vite build, lint, prettier qua; đã xem bằng ảnh chụp app thật). Làm C1 → A → B → C2 theo `SPEC.md` §5.1 (bản 1.2, đã sửa mục 14 thành "làm ở 0.6.15"); chi tiết ở "Tự quyết (0.6.15)". Kiểm mới `e2e/kiem-tay-3c.spec.ts` (5 ca), chưa chạy. Bước kế tiếp: lệnh **"chạy test"**, rồi người dùng thử để quyết C3 (tách khối Quiz thành đối tượng con).
+- **Bản 0.6.14:** đã chạy test xanh 13/11/2026 (đơn vị 226/226, trình duyệt 272/272); đã gộp `main` khi đóng phiên 13/11/2026.
 - **Việc đã làm phiên này (13/11/2026):** 0.6.12 sửa lỗi tên tệp trùng trên Windows; 0.6.13 và 0.6.14 xử lý 16 trên 21 ý kiến của kiểm tay lần 3 (chi tiết ở "Kết quả kiểm tay lần 3", "Tự quyết (0.6.13)" và "Tự quyết (0.6.14)" ngay dưới). Trang Artifact kiểm tay lần 3 (`GMcGE4WD3J4WcnyxmTVfQU`) đã dùng xong; trang kiểm mới cho 0.6.13 / 0.6.14 **chưa viết**.
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
   1. **Người dùng kiểm tay lại 0.6.13 (9 điểm) và 0.6.14 (7 điểm)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` nằm ở scratchpad của phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
-  2. **Mốc riêng:** mục (14) đã có đề nghị và người dùng duyệt A, B (14/11/2026): làm C1 → A → B → C2, mỗi bước một lệnh "code"; C3 tạm gác (xem "Đề nghị cho mốc riêng · mục 14"). Còn chờ duyệt đặc tả: (4) script cho Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note. Tôi có thể soạn đề nghị đặc tả vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu, không cần lệnh "code").
+  2. **Mốc riêng:** mục (14) đã code ở 0.6.15 (C1, A, B, C2); C3 tạm gác, người dùng thử rồi quyết. Còn chờ duyệt đặc tả: (4) script cho Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note. Tôi có thể soạn đề nghị đặc tả vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu, không cần lệnh "code").
   3. (Xong 14/11/2026) Đã áp các đổi hành vi của 0.6.9, 0.6.13, 0.6.14 vào `SPEC.md` (bản 1.2), `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`; mục 14 ghi dạng đề xuất chưa làm.
   4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
   5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
@@ -286,6 +288,13 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 11. **Popover dùng lại ô của Panel [giữ]:** Canva, Figma cùng một điều khiển có ở thanh nổi và bảng bên. → Giữ.
 12. **Phím khi tiêu điểm trong menu [giữ]:** chuẩn menu của Windows / macOS và WAI-ARIA: phím thuộc về menu. → Giữ.
 
+### Tự quyết (0.6.15, mục 14; hỏi lại khi duyệt)
+1. **Một lệnh "code" cho cả bốn bước** (người dùng: "code lần lượt tất cả các bước") nên chỉ tăng một bản (0.6.15).
+2. **C1:** `look.mediaPct` dùng chung khóa với Content Card; giá trị mặc định hiện ở ô là 38 (mức chặn cũ); bố cục ngang hiểu là % chiều rộng của cột ảnh.
+3. **A:** kiểu nội dung đặt ở mức **quiz** (mọi câu Chọn một / Chọn nhiều của Quiz Card dùng chung), không theo từng câu. "Chỉ ảnh / Ảnh trên chữ dưới" dùng ảnh > icon > emoji > ô trống; "Chỉ icon / Icon + chữ" ưu tiên icon. Kiểu có hình mà chưa chọn bố cục thì mặc định Lưới 2. Đáp án không hiện chữ thì chữ vẫn là tên đọc màn hình. Quiz đối tượng lưu hình đáp án ở `config.optPics` (mảng song song với `config.options`, vì đáp án của Quiz đối tượng là chuỗi).
+4. **B:** chỉ áp cho ghép cặp và thẻ trên–đích dưới (Nối dây vẽ đường giữa hai cột chữ, "Gắn nhãn lên ảnh" đã đặt ô trên ảnh). Ảnh trong thẻ / ô đích phủ khung, **chưa có khung cắt riêng** (đặc tả cũ ghi "có khung cắt": để sau nếu người dùng cần). Bên ảnh chưa có ảnh thì hiện ảnh mẫu của theme.
+5. **C2:** khoảng cách đặt bằng đơn vị logic (nhân hệ số khung), mặc định ô hiện 12; vùng câu hỏi 10–70 %; chỉ có tác dụng khi khối có câu hỏi.
+
 ### Tự quyết (0.6.14, kiểm tay lần 3 phần hai; hỏi lại khi duyệt)
 1. **Mã màu (ý kiến 11, người dùng chọn "tên + mã"):** ô màu ở Panel hiện "tên · #MÃ" (ví dụ "primary · #2563EB"); chú thích ô màu ở bảng màu Panel, quick menu và thanh chữ cũng "tên · mã". Màu riêng hiện mã.
 2. **Nền card (ý kiến 10):** bỏ công tắc "Không nền"; bảng màu của ô Nền có ô đầu tiên trắng gạch chéo đỏ = "Không nền" (`look.noFill`); chọn màu khác thì bỏ "Không nền"; "Ảnh nền" (tải / gỡ) nằm cuối bảng màu Nền. Ô "không màu" của Text / Block ở Panel cũng thành ô gạch chéo đầu bảng.
@@ -405,3 +414,4 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - 13/11/2026: đóng phiên: bản 0.6.14 (đơn vị 226/226, trình duyệt 272/272); đã đẩy nhánh phiên và gộp `main`.
 - 14/11/2026: ghi đề nghị mốc riêng mục 14 (A, B, C1, C2; C3 tạm gác) vào "Đề nghị sửa đặc tả"; chưa code.
 - 14/11/2026: người dùng cho phép sửa đặc tả; `SPEC.md` lên bản 1.2 (đổi hành vi 0.6.9, 0.6.13, 0.6.14; mục 14 ghi đề xuất chưa làm), cập nhật `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Không đổi mã.
+- 14/11/2026: **bản 0.6.15**: mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng); `SPEC.md` §5.1 cập nhật; kiểm mới `e2e/kiem-tay-3c.spec.ts`. Build, lint qua; chưa chạy test.

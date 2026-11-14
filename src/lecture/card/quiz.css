@@ -61,6 +61,19 @@
   max-height: none;
   height: 100%;
 }
+/* Khung ảnh câu hỏi do người soạn đặt (look.mediaPct): bỏ tỉ lệ 16:9 và mức chặn 38 %. */
+.lq[data-media-h] .lq-q > .lq-media {
+  flex: none;
+  aspect-ratio: auto;
+  height: var(--lq-media-h);
+  max-height: none;
+}
+.lq[data-layout='row'][data-media-h] .lq-q {
+  grid-template-columns: var(--lq-media-h) minmax(0, 1fr);
+}
+.lq[data-layout='row'][data-media-h] .lq-q > .lq-media {
+  height: 100%;
+}
 .lq[data-layout='row'] .lq-q > :not(.lq-media) {
   grid-column: 2;
 }
@@ -654,6 +667,40 @@
 .lq--obj .lq-opts[data-view='tiles'] {
   grid-template-columns: repeat(var(--lq-cols, 3), minmax(0, 1fr));
 }
+/* Bố trí bên trong Quiz đối tượng (config.align, qPos, qPct). */
+.lq--obj[data-align='center'] .lq-prompt__text {
+  text-align: center;
+}
+.lq--obj[data-align='end'] .lq-prompt__text {
+  text-align: right;
+}
+.lq--obj[data-align='center'] .lq-opt {
+  justify-content: center;
+}
+.lq--obj[data-align='end'] .lq-opt {
+  justify-content: flex-end;
+}
+.lq--obj[data-align='center'] > .lq-foot {
+  justify-content: center;
+}
+.lq--obj[data-qpct]:not([data-qpos]) > .lq-prompt__text {
+  flex: none;
+  height: var(--lq-q);
+  overflow: hidden;
+}
+.lq--obj[data-qpos='left'] {
+  display: grid;
+  grid-template-columns: var(--lq-q, 35%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.lq--obj[data-qpos='left'] > .lq-prompt__text {
+  grid-row: 1 / span 2;
+}
+.lq--obj[data-qpos='left'] > .lq-main,
+.lq--obj[data-qpos='left'] > .lq-foot {
+  grid-column: 2;
+}
 
 /* Mẫu "nhiều câu cùng lúc": mỗi câu gọn một hàng đáp án. */
 .lq[data-all] .lq-q {
@@ -735,4 +782,34 @@
 .lq-sum__pts {
   flex: none;
   color: var(--lc-muted);
+}
+
+/* Kiểu nội dung đáp án do người soạn chọn (quiz.optView): số cột của lưới. */
+.lq-opts[data-cols] {
+  grid-template-columns: repeat(var(--lq-cols, 2), minmax(0, 1fr));
+}
+.lq-opts[data-content='iconText'] .lq-opt__icon {
+  width: 1.9em;
+  height: 1.9em;
+}
+.lq-opts[data-content='icon'] .lq-opt__icon {
+  width: 3.4em;
+  height: 3.4em;
+}
+
+/* Kéo thả: bên là ảnh (q.pairView). */
+.lq-chip[data-pic] {
+  padding: 0.2em;
+}
+.lq-chip__img {
+  width: 4.6em;
+  height: 3.4em;
+  border-radius: calc(var(--lc-radius) * 0.3);
+  pointer-events: none;
+}
+.lq-zone__img {
+  flex: none;
+  width: 5.6em;
+  height: 4.2em;
+  border-radius: calc(var(--lc-radius) * 0.3);
 }

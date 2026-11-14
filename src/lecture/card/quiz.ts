@@ -42,6 +42,9 @@ export interface QPair {
   /** Vị trí ô đích trên ảnh (%), cho mẫu "Gắn nhãn lên ảnh". */
   x?: number;
   y?: number;
+  /** Ảnh của mục kéo / ô đích, dùng khi bên đó là ảnh (`pairView`). */
+  itemImg?: string | null;
+  targetImg?: string | null;
 }
 export interface QGroup {
   name: string;
@@ -55,6 +58,8 @@ export interface Question {
   options?: QOption[];
   answer?: string[];
   pairs?: QPair[];
+  /** Kéo thả ghép cặp: mỗi bên (mục kéo, ô đích) là chữ hay ảnh. Chưa đặt: chữ. */
+  pairView?: { item?: PairSide; target?: PairSide };
   groups?: QGroup[];
   template?: string;
   accept?: string[];
@@ -64,6 +69,19 @@ export interface Question {
   points?: number;
 }
 export type QuizForm = 'choice' | 'match' | 'fill' | 'tf' | 'underline';
+/** Kiểu nội dung của đáp án "Chọn một / Chọn nhiều". */
+export type OptContent = 'text' | 'img' | 'imgText' | 'icon' | 'iconText';
+export const OPT_CONTENTS: { id: OptContent; label: string }[] = [
+  { id: 'text', label: 'Chỉ chữ' },
+  { id: 'img', label: 'Chỉ ảnh' },
+  { id: 'imgText', label: 'Ảnh trên, chữ dưới' },
+  { id: 'icon', label: 'Chỉ icon' },
+  { id: 'iconText', label: 'Icon + chữ' },
+];
+/** Kiểu nội dung cần ô hình ở mỗi đáp án. */
+export const optNeedsPic = (c: OptContent | undefined) => !!c && c !== 'text';
+/** Mỗi bên của cặp kéo thả là chữ hay ảnh. */
+export type PairSide = 'text' | 'img';
 export interface QuizData {
   form: QuizForm;
   preset: string;
@@ -86,6 +104,11 @@ export interface QuizData {
   feedback?: { mode?: 'bar' | 'text'; sound?: boolean; confetti?: boolean };
   scoring?: { decay?: boolean; hintPenalty?: number };
   look?: Record<string, unknown>;
+  /**
+   * Cách hiện đáp án "Chọn một / Chọn nhiều" (mọi câu của quiz): kiểu nội dung và số cột
+   * (1 = dọc). Chưa đặt thì theo mẫu.
+   */
+  optView?: { content?: OptContent; cols?: number };
 }
 
 // ---------- Câu có chỗ trống / từ gạch chân ----------
@@ -442,7 +465,11 @@ export function quizDataOf(obj: Obj): QuizData | null {
     q = {
       ...base,
       kind: obj.type === 'pickOne' ? 'one' : 'many',
-      options: arr(c.options).map((text, i) => ({ id: String(i), text: String(text) })),
+      options: arr(c.options).map((text, i) => ({
+        id: String(i),
+        text: String(text),
+        ...picOf((c.optPics as Record<string, unknown> | undefined)?.[i]),
+      })),
       answer: arr(c.answer).map(String),
     };
   } else if (obj.type === 'dragDrop') {
@@ -451,8 +478,15 @@ export function quizDataOf(obj: Obj): QuizData | null {
       kind: 'dnd-pairs',
       pairs: arr(c.pairs).map((p) => {
         const x = (p ?? {}) as Record<string, unknown>;
-        return { item: String(x.item ?? ''), target: String(x.target ?? '') };
+        const img = (k: string) => (typeof x[k] === 'string' && x[k] ? (x[k] as string) : null);
+        return {
+          item: String(x.item ?? ''),
+          target: String(x.target ?? ''),
+          itemImg: img('itemImg'),
+          targetImg: img('targetImg'),
+        };
       }),
+      pairView: (c.pairView as Question['pairView']) ?? undefined,
     };
   } else if (obj.type === 'textEntry') {
     q = {
@@ -478,5 +512,13 @@ export function quizDataOf(obj: Obj): QuizData | null {
     passPct: 80,
     shuffle: false,
     feedback: { mode: 'text', sound: true, confetti: false },
+    optView: (c.optView as QuizData['optView']) ?? undefined,
   };
+}
+/** Hình của một đáp án Quiz đối tượng (`config.optPics[i]`). */
+function picOf(v: unknown): Pick<QOption, 'img' | 'icon' | 'emoji'> {
+  if (!v || typeof v !== 'object') return {};
+  const x = v as Record<string, unknown>;
+  const str = (k: string) => (typeof x[k] === 'string' && x[k] ? (x[k] as string) : null);
+  return { img: str('img'), icon: str('icon'), emoji: str('emoji') };
 }

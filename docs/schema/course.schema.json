@@ -210,6 +210,7 @@
         "tries": { "type": "integer", "minimum": 0 },
         "exam": { "type": "boolean" },
         "peek": { "type": "boolean" },
+        "optView": { "type": "object", "properties": { "content": { "enum": ["text", "img", "imgText", "icon", "iconText"] }, "cols": { "type": "integer", "minimum": 1, "maximum": 6 } } },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "shuffle": { "type": "boolean" },
         "feedback": {
@@ -235,7 +236,8 @@
           }
         },
         "answer": { "type": "array", "items": { "type": "string" } },
-        "pairs": { "type": "array", "items": { "type": "object", "required": ["item", "target"] } },
+        "pairs": { "type": "array", "items": { "type": "object", "required": ["item", "target"], "properties": { "itemImg": { "type": ["string", "null"] }, "targetImg": { "type": ["string", "null"] } } } },
+        "pairView": { "type": "object", "properties": { "item": { "enum": ["text", "img"] }, "target": { "enum": ["text", "img"] } } },
         "groups": { "type": "array", "items": { "type": "object", "required": ["name", "items"] } },
         "template": { "type": "string" },
         "accept": { "type": "array", "items": { "type": "string" } },

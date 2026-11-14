@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { plainText } from '../rich';
 import { LectureIcon } from '../icons';
+import { unit } from '../theme';
 import { RichText } from '../RichText';
 import './card.css';
 import './quiz.css';
@@ -42,6 +43,7 @@ import {
   tokensOf,
   triesLimit,
   wordBank,
+  type QOption,
   type QState,
   type Question,
   type QuizAction,
@@ -172,17 +174,49 @@ const keepKeys = (e: KeyboardEvent) => {
 
 // ---------- Chọn đáp án ----------
 
-function Choice({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyProps) {
+/** Hình của đáp án: ảnh > icon > emoji > ô trống (ưu tiên icon khi kiểu nội dung là icon). */
+function OptPic({ env, o, iconFirst }: { env: CardEnv; o: QOption; iconFirst?: boolean }) {
+  const icon = o.icon ? (
+    <span className="lq-opt__icon">
+      <LectureIcon name={o.icon} />
+    </span>
+  ) : null;
+  if (iconFirst && icon) return icon;
+  if (o.img) return <Pic env={env} src={o.img} className="lq-opt__img" />;
+  if (icon) return icon;
+  if (o.emoji) return <span className="lq-opt__emoji">{o.emoji}</span>;
+  // Ô trống: hình đại diện, chờ tải ảnh / chọn icon.
+  return (
+    <span className="lq-opt__icon lq-opt__ph" data-empty="1">
+      <LectureIcon name="picture" />
+    </span>
+  );
+}
+
+function Choice({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }: BodyProps) {
   const multi = q.kind === 'many';
   const all = q.options ?? [];
   const ids = s.order.length === all.length ? s.order : all.map((o) => o.id);
-  const view = variant.opts ?? 'list';
+  // Kiểu nội dung do người soạn chọn (optView); chưa chọn thì theo mẫu.
+  const content = quiz.optView?.content;
+  const colsSet = quiz.optView?.cols;
+  const view = content
+    ? content === 'text' || content === 'iconText'
+      ? 'list'
+      : 'image'
+    : (variant.opts ?? 'list');
+  const showText =
+    !content || content === 'text' || content === 'imgText' || content === 'iconText';
+  const cols = colsSet ?? (content && view === 'image' ? 2 : undefined);
   return (
     <div
       className="lq-opts"
       role={multi ? 'group' : 'radiogroup'}
       aria-label="Đáp án"
       data-view={view}
+      data-content={content}
+      data-cols={cols && cols > 1 ? cols : undefined}
+      style={cols && cols > 1 ? ({ ['--lq-cols' as string]: cols } as CSSProperties) : undefined}
       data-part="opts"
       onKeyDown={arrowNav}
     >
@@ -209,29 +243,19 @@ function Choice({ env, q, qi, s, live, card, variant, set, reveal = true }: Body
             data-mark={mark}
             data-answer={!env.ctx.play && right ? '1' : undefined}
             data-tone={view === 'tiles' ? n % 4 : undefined}
+            aria-label={showText ? undefined : plainText(o.text ?? '') || `Đáp án ${n + 1}`}
             disabled={s.done}
             onClick={() =>
               set(multi ? (sel ? s.resp.filter((x) => x !== id) : [...s.resp, id]) : [id])
             }
           >
-            {view === 'list' && <span className="lq-opt__key">{LETTERS[n] ?? n + 1}</span>}
-            {view === 'image' &&
-              (o.img ? (
-                <Pic env={env} src={o.img} className="lq-opt__img" />
-              ) : o.icon ? (
-                <span className="lq-opt__icon">
-                  <LectureIcon name={o.icon} />
-                </span>
-              ) : o.emoji ? (
-                <span className="lq-opt__emoji">{o.emoji}</span>
-              ) : (
-                // Ô trống: hình đại diện, chờ tải ảnh / chọn icon (SPEC: mẫu "chọn hình").
-                <span className="lq-opt__icon lq-opt__ph" data-empty="1">
-                  <LectureIcon name="picture" />
-                </span>
-              ))}
-            {view !== 'image' && o.emoji && <span>{o.emoji}</span>}
-            {card ? (
+            {view === 'list' && content !== 'iconText' && (
+              <span className="lq-opt__key">{LETTERS[n] ?? n + 1}</span>
+            )}
+            {content === 'iconText' && <OptPic env={env} o={o} iconFirst />}
+            {view === 'image' && <OptPic env={env} o={o} iconFirst={content === 'icon'} />}
+            {!content && view !== 'image' && o.emoji && <span>{o.emoji}</span>}
+            {!showText ? null : card ? (
               <Txt
                 env={env}
                 path={`questions.${qi}.options.${j}.text`}
@@ -551,11 +575,16 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
   };
   const { src, dst, ghostEl } = usePlace(live && !s.done, put);
   const free = pairs.map((_, i) => i).filter((i) => resp[i] === '');
+  // Mỗi bên của cặp là chữ hay ảnh (bốn kiểu: chữ–chữ, ảnh–ảnh, chữ–ảnh, ảnh–chữ).
+  const itemPic = q.pairView?.item === 'img' && !variant.label;
+  const targetPic = q.pairView?.target === 'img' && !variant.label;
   const chip = (i: number, placed: boolean) => (
     <Btn
       key={`c${i}`}
       live={live}
       className="lq-chip"
+      data-pic={itemPic ? '1' : undefined}
+      aria-label={itemPic ? plainText(pairs[i].item) || `Thẻ ${i + 1}` : undefined}
       disabled={s.done}
       data-mark={placedMark(s, reveal, placed)}
       {...src(
@@ -570,7 +599,9 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
           : undefined,
       )}
     >
-      {card && !placed ? (
+      {itemPic ? (
+        <Pic env={env} src={pairs[i].itemImg} className="lq-chip__img" />
+      ) : card && !placed ? (
         <Txt env={env} path={`questions.${qi}.pairs.${i}.item`} tag="span" value={pairs[i].item} />
       ) : (
         <RichText content={pairs[i].item} theme={env.ctx.course.theme} />
@@ -594,7 +625,9 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
         >
           {item >= 0 ? chip(item, true) : null}
         </Slot>
-        {card ? (
+        {targetPic ? (
+          <Pic env={env} src={pairs[ti].targetImg} className="lq-zone__img" />
+        ) : card ? (
           <Txt
             env={env}
             path={`questions.${qi}.pairs.${ti}.target`}
@@ -963,6 +996,10 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const hasCheck = on('check');
   const limit = triesLimit(quiz);
   const exam = isExam(quiz);
+  // Khung ảnh câu hỏi (% chiều cao; bố cục ngang: % chiều rộng). Chưa đặt: theo mẫu (tối đa 38 %).
+  const rawPct = (quiz.look as { mediaPct?: unknown } | undefined)?.mediaPct;
+  const mediaPct =
+    typeof rawPct === 'number' ? Math.min(80, Math.max(20, Math.round(rawPct))) : null;
   // Bài kiểm tra: làm xong thì mở bảng điểm; "Xem lại" quay về các câu (đã khóa, có đánh dấu đúng / sai).
   const [sum, setSum] = useState(false);
   const showSum = live && exam && run.complete && sum;
@@ -1115,7 +1152,12 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
       data-small-card={!ctx.play && small ? '1' : undefined}
       data-stagger={stagger ? '1' : undefined}
       data-complete={run.complete ? (run.passed ? 'pass' : 'fail') : undefined}
-      style={{ ...(vars as CSSProperties), fontSize: fontPx }}
+      data-media-h={mediaPct !== null ? '1' : undefined}
+      style={{
+        ...(vars as CSSProperties),
+        fontSize: fontPx,
+        ['--lq-media-h' as string]: mediaPct !== null ? `${mediaPct}%` : undefined,
+      }}
       onKeyDown={live ? keepKeys : undefined}
     >
       {(show('chip') || show('num') || show('score') || live) && (
@@ -1376,6 +1418,13 @@ export function QuizObjView({ env }: { env: CardEnv }) {
   const s = run.qs[q.id];
   const zone = obj.type === 'hotspotQuiz';
   const cols = typeof c.cols === 'number' && c.cols > 0 ? c.cols : null;
+  // Bố trí bên trong khối (Panel › Quiz › Bố trí): khoảng cách (đơn vị logic), căn, vị trí và
+  // phần trăm vùng câu hỏi (trên: % chiều cao; trái: % chiều rộng).
+  const u = unit(ctx.course.frame);
+  const gap = typeof c.gap === 'number' && c.gap >= 0 ? c.gap : null;
+  const align = c.align === 'center' || c.align === 'end' ? c.align : undefined;
+  const qpos = c.qPos === 'left' ? 'left' : undefined;
+  const qPct = typeof c.qPct === 'number' ? Math.min(70, Math.max(10, Math.round(c.qPct))) : null;
   const limit = triesLimit(quiz);
   return (
     <div
@@ -1383,10 +1432,15 @@ export function QuizObjView({ env }: { env: CardEnv }) {
       data-quiz-obj={obj.type}
       data-small-card={!ctx.play && small ? '1' : undefined}
       data-complete={run.complete ? (run.passed ? 'pass' : 'fail') : undefined}
+      data-align={align}
+      data-qpos={qpos && q.prompt ? qpos : undefined}
+      data-qpct={qPct !== null && q.prompt ? '1' : undefined}
       style={{
         ...(vars as CSSProperties),
         fontSize: fontPx,
         ['--lq-cols' as string]: cols ?? undefined,
+        ['--lc-gap' as string]: gap !== null ? `${gap * u}px` : undefined,
+        ['--lq-q' as string]: qPct !== null ? `${qPct}%` : undefined,
       }}
       onKeyDown={live ? keepKeys : undefined}
     >
