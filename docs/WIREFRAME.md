@@ -162,8 +162,11 @@ Bấm mẫu = chèn vào giữa khung; kéo mẫu ra màn thao tác = chèn đú
 │ ▸ Kiểu    ▸ Kích thước       │
 │ ▸ Hiệu ứng  ▸ Tương tác      │
 └──────────────────────────────┘
-Quiz Card thêm: ▾ Câu (danh sách, kéo đổi thứ tự, + Câu, kiểu từng câu)
-                ▾ Chấm (lượt thử, ngưỡng đạt, xáo, phản hồi)
+Quiz Card thêm: ▾ Câu (danh sách, kéo đổi thứ tự, + Câu, kiểu từng câu; ảnh câu hỏi: Chỉnh khung / Đặt lại;
+                  đáp án "chọn hình": ô thumbnail mở bảng Tải ảnh / Icon / Emoji / Về ô trống)
+                ▾ Chấm (bài kiểm tra, bóng đèn, lượt thử, ngưỡng đạt, xáo, phản hồi)
+Mục Kiểu: Nền (ô "Không nền" gạch chéo đầu bảng; Ảnh nền cuối bảng), Màu chữ / Màu nhấn có nút Auto;
+          ô màu hiện "tên · #MÃ".
 ```
 Bấm một phần của card trên màn thao tác → Panel của phần đó (nội dung, kiểu), nút "← Card".
 

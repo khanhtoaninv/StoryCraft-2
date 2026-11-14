@@ -6,15 +6,15 @@
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
   1. **Người dùng kiểm tay lại 0.6.13 (9 điểm) và 0.6.14 (7 điểm)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` nằm ở scratchpad của phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
   2. **Mốc riêng:** mục (14) đã có đề nghị và người dùng duyệt A, B (14/11/2026): làm C1 → A → B → C2, mỗi bước một lệnh "code"; C3 tạm gác (xem "Đề nghị cho mốc riêng · mục 14"). Còn chờ duyệt đặc tả: (4) script cho Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note. Tôi có thể soạn đề nghị đặc tả vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu, không cần lệnh "code").
-  3. Đợi người dùng cho phép áp các đổi hành vi của 0.6.9 (C1–C7, ngưỡng cảnh báo chữ nhỏ) và của 0.6.13 / 0.6.14 (xem "Đề nghị sửa đặc tả") vào `SPEC.md` / `CARD-QUIZ-CHI-TIET.md` / `WIREFRAME.md`.
+  3. (Xong 14/11/2026) Đã áp các đổi hành vi của 0.6.9, 0.6.13, 0.6.14 vào `SPEC.md` (bản 1.2), `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`; mục 14 ghi dạng đề xuất chưa làm.
   4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
   5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** Icon ghi nhớ; tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval.
-- **`SPEC.md`:** đã có quick menu (§8.4.1). **Chưa sửa** cho các đổi hành vi của 0.6.9, 0.6.13, 0.6.14: xem "Đề nghị sửa đặc tả" và các mục "Tự quyết".
+- **`SPEC.md`:** bản 1.2 (14/11/2026) đã gồm quick menu và các đổi hành vi của 0.6.9, 0.6.13, 0.6.14; mục 14 (A, B, C1, C2) ở §5.1 là đề xuất chưa làm.
 - **Mốc:** 0–6 (đã chạy test xanh). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Xoay cả cụm nhiều đối tượng chưa hiện góc xoay.
 - **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) Text / Block chưa có màu Auto (chỉ card).
-- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)" và "(0.6.14)"; đặc tả của mốc riêng; cho phép áp đổi hành vi vào `SPEC.md`.
+- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)" và "(0.6.14)" (đã vào đặc tả, người dùng đã cho phép); đặc tả của (4) script Audio, (16) Icon mở Audio / Video, (17) Icon Note.
 
 ## Kết quả kiểm tay lần 3 · bản 0.6.12 (người dùng ghi trên trang kiểm 13/11/2026; đã xử lý ở 0.6.13 và 0.6.14, trừ mốc riêng)
 Đã tick xong mọi mục mốc 0.6.12, A (0.6.9), B (quick menu), C (hồi quy) trừ **s3-10**; bảng "Lỗi tìm thấy" để trống. Ý kiến dưới mỗi mục, gom theo chủ đề (mã mục là mục trên trang kiểm, phần B = quick menu):
@@ -308,6 +308,8 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 9. **Icon quick menu (ý kiến 18):** thêm trường `icon` cho nút quick menu; nút có icon chỉ hiện icon, tên đầy đủ ở chú thích và tên đọc. Đợt này gắn icon cho: Sửa chữ, Đổi ảnh, Tải âm đọc, Tải âm theo hình, Tải lên (media), Mở khóa. Nút có "▾" (Căn, Màu…) và nút khó biểu diễn giữ chữ.
 
 ## Đề nghị sửa đặc tả
+- **ĐÃ ÁP vào `SPEC.md` (bản 1.2, 14/11/2026, người dùng cho phép sửa đặc tả), `CARD-QUIZ-CHI-TIET.md` và `WIREFRAME.md`:** các đổi hành vi của 0.6.9 (hideOthers mặc định tắt, "Khi mở lại" của layer, giao diện Click / Selected, đảo hiện / ẩn layer, lưới tự khớp, Hình chỉ Màu đặc / Ảnh, nút loa Dừng + Tạm dừng, tỉ lệ khung ở Panel Slide, Giảm chuyển động, Thùng rác course, chọn màu = chỉnh riêng, bài kiểm tra, cảnh báo chữ nhỏ, các khóa `look`, flashcard, hình đáp án); 0.6.13 (bài kiểm tra không lộ đáp án và bóng đèn, xếp chồng nút loa, Panel Hình / Text, nhóm Giảm chuyển động, con cao hơn Block, Đồng cỡ, số đo khoảng cách và góc xoay, icon quick menu); 0.6.14 (mã màu, Auto, Không nền, Icon tròn, chọn loa khi soạn, thumbnail video, đáp án chọn hình, khung cắt ảnh câu hỏi). Mục 14 (A, B, C1, C2) ghi vào `SPEC.md` §5.1 dưới nhãn "Đề xuất, CHƯA LÀM"; C3 tạm gác. Các mục (4), (16), (17) của kiểm tay lần 3 chưa vào đặc tả.
+- (Các mục dưới đây là bản ghi lịch sử; mục nào ghi "chưa sửa tài liệu" thì đã áp ở dòng trên.)
 - **Đã áp dụng vào `SPEC.md` (12/11/2026, theo ủy quyền):** tất cả các mục dưới đây trừ những mục ghi "chờ" (không còn mục nào chờ). Các mục giữ lại để tra cứu nguồn gốc.
 - §9.2.2 và §9.3: thêm token `ui.accentStrong` cho chữ / nút chính, vì `#0D9488` không đạt tương phản AA 4,5 : 1 với chữ (chỉ ~3,8 : 1). Đang áp dụng tạm trong mã, chờ duyệt.
 - §2.9 / schema `sizing`: thêm khóa cho "cố định theo % của Block cha" và "trọng số lấp đầy" (ví dụ `wPct`, `hPct`, `grow`); hiện schema chỉ có `w, h, min, max` nên hai tính năng này chưa làm được.
@@ -402,3 +404,4 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - 13/11/2026: chạy test bản 0.6.14: đơn vị 226/226, trình duyệt 272/272 (sửa 2 ca đỏ lần đầu: tệp kiểm A3, vùng che ảnh chụp ô màu).
 - 13/11/2026: đóng phiên: bản 0.6.14 (đơn vị 226/226, trình duyệt 272/272); đã đẩy nhánh phiên và gộp `main`.
 - 14/11/2026: ghi đề nghị mốc riêng mục 14 (A, B, C1, C2; C3 tạm gác) vào "Đề nghị sửa đặc tả"; chưa code.
+- 14/11/2026: người dùng cho phép sửa đặc tả; `SPEC.md` lên bản 1.2 (đổi hành vi 0.6.9, 0.6.13, 0.6.14; mục 14 ghi đề xuất chưa làm), cập nhật `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Không đổi mã.

@@ -10,8 +10,8 @@ Bổ sung cho `SPEC.md` mục 4 và 5. Tên khóa dữ liệu khớp `schema/cou
 - **Co đều:** card được vẽ ở "cỡ thiết kế" rồi phóng theo hệ số `scale` (0,5–4) cùng với chữ, khoảng, bo. Kéo góc = đổi `scale`; kéo cạnh = đổi tỉ lệ khung, qua điểm gãy `breakpoint` thì bố cục đổi (dọc ↔ ngang).
 - **Bố cục** (`layout`): `column` (ảnh trên, chữ dưới), `row` (ảnh trái, chữ phải), `cover` (chữ phủ trên ảnh). Mỗi dạng khai báo bố cục nào dùng được.
 - **Tràn:** khi không đủ chỗ, ẩn dần phần có `pri` lớn nhất trước; không bao giờ cắt chữ giữa chừng; hiện dấu cảnh báo khi soạn nếu phải ẩn phần đang bật.
-- **Chữ nhỏ nhất** khi chiếu: 24 px ở khung 1080; dưới ngưỡng thì cảnh báo khi soạn.
-- **Hình thức** (màu, chữ, bo, viền, bóng, đệm, khoảng) lấy hoàn toàn từ token theme (`card.*`, `quiz.*`); chỉnh riêng được từng giá trị, có "về theme".
+- **Chữ nhỏ nhất** khi chiếu: card và Quiz Card cảnh báo khi hệ số co (`scale`) **dưới 1,0** (chữ gốc dưới 16 px ở khung 1080); Text thường vẫn cảnh báo dưới 24 px ở khung 1080.
+- **Hình thức** (màu, chữ, bo, viền, bóng, đệm, khoảng) lấy hoàn toàn từ token theme (`card.*`, `quiz.*`); chỉnh riêng được từng giá trị, có "về theme". Các khóa `look` thêm: `noFill` (card trong suốt, bỏ viền và bóng; chọn bằng ô "Không nền" của bảng màu Nền), `bgImg` (ảnh nền), `lineH` (giãn dòng), `mediaPct` (khung ảnh %, card ảnh), `nodeScale`, `stageScale` (sơ đồ), `imgCrop` (khung cắt ảnh). Màu chữ (`ink`) và màu nhấn (`accent`) chưa chỉnh riêng là **Auto** (SPEC §7.3). Chữ hiển thị của card và Quiz Card có định dạng trong dòng như Text (chấm điểm và giọng máy đọc bỏ định dạng).
 - **Sửa tại chỗ:** bấm đúp phần chữ để sửa; lần bấm đầu chọn cả card, bấm tiếp vào một phần của card đang chọn → Panel của phần đó. Chữ hiển thị của card và Quiz Card có định dạng trong dòng như Text (B / I / U, cỡ, màu; cùng thẻ trong chuỗi, không đổi dữ liệu); chấm điểm và giọng máy đọc bỏ định dạng trước khi so / đọc; ô "đáp án chấp nhận" là chữ thường.
 - Phần ảnh: tải lên / thư viện / ảnh mẫu (vẽ theo màu theme); khung cắt kéo được, phóng 100–250 %.
 - **Hiệu ứng vào:** mỗi phần hiện so le (trễ 90 ms giữa các phần) khi đối tượng có hiệu ứng vào.
@@ -100,7 +100,7 @@ Hai mặt; bấm để lật (khi dạy và khi xem thử).
            "back":  { "text": "con mèo", "img": null, "audio": null },
            "flip": "horizontal|vertical|fade", "side": "front" }   // side = mặt đang soạn
 ```
-Điều khiển Panel: mặt đang soạn (Trước / Sau), kiểu lật, mỗi mặt có chữ / ảnh / âm. Dạy: bấm lật qua lại; có nút ↻ về mặt trước.
+Điều khiển Panel: mặt đang soạn (Trước / Sau), kiểu lật, mỗi mặt có chữ / ảnh / âm / video. Dạy: bấm lật qua lại; có nút ↻ về mặt trước. Loại thẻ (`flash.kind`) chọn kiểu thẻ.
 
 ### 2.5 Sơ đồ (`diagram`)
 ```jsonc
@@ -156,8 +156,8 @@ Mọi ô chữ của sơ đồ sửa tại chỗ được; có thể bật ảnh
 { "id": "q1",
   "kind": "one|many|tf|underline|write|cloze|dnd-pairs|dnd-topbottom|dnd-sort|dnd-words|link",
   "prompt": "Which one is a cat?",
-  "media": { "img": "asset:a_3", "audio": null, "video": null },
-  "options": [ { "id": "o1", "text": "cat", "img": null, "emoji": null }, … ],   // kind one | many | tf
+  "media": { "img": "asset:a_3", "audio": null, "video": null, "crop": null },   // crop = {x, y, zoom}: khung cắt ảnh câu hỏi
+  "options": [ { "id": "o1", "text": "cat", "img": null, "icon": null, "emoji": null }, … ],   // kind one | many | tf; mẫu "chọn hình": hình = img > icon > emoji > ô trống
   "answer": ["o1"],                    // id đáp án đúng (many: nhiều)
   "pairs": [ { "item": "cat", "target": "con mèo" } ],    // dnd-pairs | dnd-topbottom | link
   "groups": [ { "name": "Fruit", "items": ["apple","pear"] } ],   // dnd-sort
@@ -195,13 +195,14 @@ Quiz Card có thể chứa **nhiều câu, mỗi câu một kiểu khác nhau**;
 | `link` | Kéo từ chấm trái sang chấm phải, vẽ dây cong | mọi dây đúng cặp |
 
 Quy tắc chung:
-- **Phản hồi:** đúng → thanh phản hồi / chữ "Great!" (chữ lấy từ token `quiz.okText`), âm, pháo giấy; sai → "Try again!" (`quiz.noText`); hết lượt → đánh dấu đáp án đúng và chữ `quiz.failText`.
-- **Lượt thử** (`tries`): mỗi lần Submit sai trừ một lượt; hết lượt thì khóa câu và hiện đáp án đúng.
+- **Phản hồi:** đúng → thanh phản hồi / chữ "Great!" (chữ lấy từ token `quiz.okText`), âm, pháo giấy; sai → "Try again!" (`quiz.noText`); hết lượt (luyện tập) → đánh dấu đáp án đúng và chữ `quiz.failText`. **Bài kiểm tra** (`exam`): sai là hết lượt ngay, chỉ đánh dấu câu đã chọn và hiện `quiz.wrongText` (không có thì "Incorrect"); đáp án đúng chỉ hiện ở Xem lại hoặc khi bấm nút bóng đèn (`peek`, mặc định tắt, Panel Chấm).
+- **Lượt thử** (`tries`): mỗi lần Submit sai trừ một lượt; hết lượt thì khóa câu và (luyện tập) hiện đáp án đúng.
+- **Chế độ bài kiểm tra** (`exam`, Panel Chấm): mỗi câu một lượt; Submit xong hiện đúng / sai rồi bấm Tiếp; cuối bài có bảng điểm với Xem lại và Làm lại. Bật sẵn cho Quiz Card từ 2 câu khi chưa đặt; Quiz một câu và Quiz đối tượng là luyện tập.
 - **Điểm:** mỗi câu `points`; câu đúng ở lượt đầu được đủ điểm, đúng ở lượt sau được điểm giảm theo bậc (mặc định: đủ điểm ở lượt 1; một nửa ở lượt 2; một phần tư từ lượt 3) **hoặc** đủ điểm ở mọi lượt đúng, theo công tắc `scoring.decay` (mặc định tắt: đủ điểm).
 - **Đạt:** tổng điểm ≥ `passPct` % điểm tối đa.
 - **Xáo:** `shuffle` bật thì xáo đáp án mỗi lần mở; tắt thì giữ thứ tự soạn.
 - **Gợi ý** (`hint`): bấm mới hiện; có thể trừ điểm (tùy chọn `hintPenalty`, mặc định 0).
-- **Giải thích** (`why`): hiện sau khi chấm xong câu.
+- **Giải thích** (`why`): hiện sau khi chấm xong câu (bài kiểm tra: ở Xem lại hoặc sau khi bấm bóng đèn).
 - **Sự kiện phát ra:** `correct` / `wrong` (mỗi lần chấm một câu), `complete` (xong mọi câu; kèm `score`, `max`, `passed`) cho trigger và cho Task chứa card.
 - **Làm lại:** nút ↺ đặt lại toàn bộ card về trạng thái đầu (điểm, lượt thử, xáo lại).
 - **Trợ năng:** mọi đáp án chọn được bằng bàn phím (mũi tên + Enter / Space); thông báo đúng / sai cho trình đọc màn hình (`aria-live`).
