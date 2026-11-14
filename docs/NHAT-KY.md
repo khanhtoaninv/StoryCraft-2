@@ -399,6 +399,14 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - **(4) Script Audio:** nút **Script đặt cạnh Reset và Tạm dừng** (như đã đề nghị); bấm thì ra **khung script cùng kiểu khung Note** (popup 3:4, nền mờ, ✕ / Esc, nút toàn màn hình), tô chữ theo lúc đọc, bấm dòng nhảy tới dòng. Thay cho "khung nổi" và "nút phóng to" của đề nghị cũ. **Dữ liệu, sinh script, chỉnh sửa, chia hai lần "code": giữ nguyên;** câu (c) (chọn cách chuyển giọng nói thành chữ) **vẫn chờ người dùng**.
 - **Thứ tự làm:** (16) → (17) → (4) như cũ. Khung popup 3:4 dùng chung cho Note và Script: làm một thành phần chung ở (17), (4) dùng lại.
 
+#### CẬP NHẬT lần 2 (14/11/2026, người dùng bổ sung 4 điểm; ghi đè điểm tương ứng ở trên; chưa code, chưa sửa `SPEC.md`)
+1. **Icon của nút Audio nhất quán với app:** dùng đúng bộ icon bài giảng đang có (`LectureIcon`: `volume` khi nghỉ, `stop` khi đang phát; `pause` / `play` / `replay` cho điều khiển), không dùng emoji. Lưu ý mã hiện tại: nút loa của Hình / Text (`AudioBadge`) hiện `stop` khi phát, còn đối tượng Audio (`ObjectView`) hiện `pause`; khi code (16) thống nhất cả hai theo `AudioBadge` (`volume` ↔ `stop`).
+2. **Nút Video không có thumbnail:** là một nút bấm thuần (nền, viền, bóng theo Kiểu, biểu tượng Play đỏ ở giữa), **bỏ ô Thumbnail / `config.poster`** của đối tượng Video. Khung xem nhanh khi bấm không đổi.
+3. **Note: trình soạn đưa được audio, video, ảnh** như soạn blog (chèn khối ảnh / video / audio giữa các đoạn chữ; tải lên hoặc dán link). **Thay đổi so với đề nghị cũ** (từng để ảnh / video / audio của note sang mốc 7): nay làm ngay ở (17), và trình soạn này là trình soạn chung, mốc 7 (ghi chú của Layer Bài học) dùng lại.
+4. **Script ở toàn màn hình:** phía trên là **thanh phát audio** (Phát, Tạm dừng, Dừng, Reset, thanh thời gian); phía dưới là **khối nội dung script**, soạn và trình bày bằng trình soạn blog đơn giản (cùng trình soạn của Note, nhưng không chèn media). Khung popup 3:4 của Script cũng có thanh phát audio.
+5. **Nền khi xem toàn màn hình:** Note và Script ở chế độ toàn màn hình dùng **nền đen như khung xem nhanh của Video** (nền đen chặn bấm xuống dưới, ✕ và Esc để đóng).
+- **Hệ quả cần ghi:** dữ liệu `config.note.body` và `script` lưu theo cùng định dạng văn bản có định dạng (thẻ cố định như Text, thêm khối media); cần chốt khóa lưu khối media trong `body` khi code (đề nghị: thẻ `<figure data-kind data-src>` với `asset:…` hoặc link).
+
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
@@ -461,4 +469,5 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: chạy test bản 0.6.15: đơn vị 226/226, trình duyệt 277/277.
 - 14/11/2026: đóng phiên: bản 0.6.15 (đơn vị 226/226, trình duyệt 277/277); đã đẩy nhánh phiên và gộp `main`. Người dùng nói "duyệt đặc tả" nhưng đề nghị cho (4), (16), (17) chưa soạn: để phiên sau.
 - 14/11/2026: soạn đề nghị đặc tả cho (16) Icon mở Audio / Video, (17) Icon Note, (4) script Audio vào "Đề nghị sửa đặc tả"; chưa code, chưa sửa `SPEC.md`, không đổi số phiên bản (vẫn 0.6.15).
+- 14/11/2026: bổ sung lần 2 cho (16), (17), (4): icon Audio theo `LectureIcon`, nút Video không thumbnail, Note chèn được ảnh / video / audio, Script toàn màn hình có thanh phát trên và khối soạn dưới, Note / Script toàn màn hình nền đen; chưa code.
 - 14/11/2026: thảo luận (16), (17), (4): đổi hướng (16) sang chỉnh đối tượng Audio / Video (cỡ XS–L, nền / viền / bóng, Video thành nút thumbnail + khung xem nhanh), Note popup 3:4 + toàn màn hình, khung script cùng kiểu khung Note; ghi vào "Đề nghị sửa đặc tả"; chưa code.
