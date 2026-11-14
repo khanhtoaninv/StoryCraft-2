@@ -63,6 +63,7 @@ import { openContextMenu, QuickMenu } from './QuickMenu';
 import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
 import { spacingSnap, type GapMark } from './snap';
+import { revealPart } from './reveal';
 import './stage.css';
 
 const SNAP_PX = 6;
@@ -944,14 +945,15 @@ export function Stage() {
       return;
     }
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
-    // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
-    const partEl =
-      !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-part]') : null;
+    const tObj = findObj(store.layer, target);
+    // Bấm một phần của card: Panel hiện ô của phần đó (SPEC §4.3). Content Card / Quiz Card: ngay lần
+    // bấm đầu đã chọn card và nhảy tới phần (SPEC §12.2, bản 1.4); đối tượng khác cần đang được chọn.
+    const isCard = tObj?.type === 'contentCard' || tObj?.type === 'quizCard';
+    const partClick = !additive && target === id && (wasOnly || isCard);
+    const partEl = partClick ? el.closest<HTMLElement>('[data-part]') : null;
     let part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
     // Một đáp án của Quiz đối tượng (Chọn một / Chọn nhiều): ngữ cảnh "đáp án của quiz" (SPEC §8.4.1).
-    const optEl =
-      !additive && wasOnly && target === id ? el.closest<HTMLElement>('[data-opt]') : null;
-    const tObj = findObj(store.layer, target);
+    const optEl = partClick ? el.closest<HTMLElement>('[data-opt]') : null;
     if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
       part = `opt:${optEl.dataset.opt}`;
     // Ô của mẫu "chọn hình" trong Quiz Card: quick menu chọn hình cho đáp án đó.
@@ -963,6 +965,7 @@ export function Stage() {
     )
       part = `opt:${optEl.dataset.opt}`;
     if (store.getState().part !== part) store.ui({ part });
+    if (isCard && part && partClick) revealPart(part);
     if (!additive) startMove(e);
   };
 

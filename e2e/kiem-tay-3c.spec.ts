@@ -35,8 +35,15 @@ test('C1: Quiz Card có ô "Khung ảnh (%)"; đặt thì ảnh câu hỏi bỏ 
 test('A: Quiz Card: chọn kiểu nội dung đáp án và bố cục lưới', async ({ page }) => {
   const name = await quizCard(page);
   await panel(page).getByLabel('Nội dung đáp án').selectOption('icon');
-  await panel(page).getByLabel('Bố cục đáp án').getByRole('radio', { name: 'Lưới 3' }).click();
-  expect((await objByName(page, name)).quiz.optView).toEqual({ content: 'icon', cols: 3 });
+  // Bố cục Ngang (bản 1.4 thay "Lưới 2 / 3"): số cột 3.
+  await panel(page).getByLabel('Bố cục đáp án').getByRole('radio', { name: 'Ngang' }).click();
+  await panel(page).getByLabel('Số cột', { exact: true }).fill('3');
+  await page.keyboard.press('Enter');
+  expect((await objByName(page, name)).quiz.optView).toEqual({
+    content: 'icon',
+    layout: 'row',
+    cols: 3,
+  });
   await expect(canvas(page).locator('.lq-opts[data-content="icon"][data-cols="3"]')).toHaveCount(1);
   // Kiểu có hình: mỗi đáp án có ô hình ở Panel.
   await panel(page).getByRole('button', { name: 'Hình đáp án 1', exact: true }).click();

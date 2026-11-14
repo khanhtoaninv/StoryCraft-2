@@ -6,6 +6,8 @@ import {
   grade,
   isAnswered,
   isExam,
+  optColsOf,
+  optLayoutOf,
   parseTemplate,
   quizDataOf,
   quizStep,
@@ -348,5 +350,23 @@ describe('chế độ bài kiểm tra (bản 0.6.9)', () => {
       { t: 'submit', q: 'q1' },
     ]);
     expect(run.qs.q1).toMatchObject({ done: false, last: 'no', tries: 1 });
+  });
+});
+
+describe('Bố cục đáp án Mẫu / Dọc / Ngang (SPEC §5.1, bản 1.4)', () => {
+  it('chưa đặt = Mẫu; Dọc = 1 cột; Ngang mặc định bằng số đáp án, có số cột thì theo số đó', () => {
+    expect(optLayoutOf(undefined)).toBe('preset');
+    expect(optColsOf(undefined, 4)).toBeUndefined();
+    expect(optColsOf({ content: 'text' }, 4)).toBeUndefined();
+    expect(optColsOf({ layout: 'col' }, 4)).toBe(1);
+    expect(optColsOf({ layout: 'col', cols: 3 }, 4)).toBe(1);
+    expect(optColsOf({ layout: 'row' }, 4)).toBe(4);
+    expect(optColsOf({ layout: 'row', cols: 2 }, 4)).toBe(2);
+  });
+  it('dữ liệu cũ chỉ có cols: 1 → Dọc, 2 / 3 → Ngang với số cột đó', () => {
+    expect(optLayoutOf({ cols: 1 })).toBe('col');
+    expect(optLayoutOf({ cols: 3 })).toBe('row');
+    expect(optColsOf({ cols: 3 }, 4)).toBe(3);
+    expect(optColsOf({ cols: 1 }, 4)).toBe(1);
   });
 });

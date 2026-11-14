@@ -1222,7 +1222,20 @@ function quizCardItems(
   const q = quiz.questions[at];
   const editQ = (label: string, fn: (d: NonNullable<typeof q>) => void) =>
     editCard<QuizData>(o.id, label, (d) => d.questions[at] && fn(d.questions[at]));
+  // Bộ chuyển ‹ Câu x / y › (SPEC §5.1, bản 1.4): nút ‹ › nằm hai bên ô câu.
   const items: QItem[] = [
+    ...(n > 1
+      ? [
+          {
+            id: 'prevQ',
+            label: 'Câu trước',
+            icon: 'chevronLeft' as const,
+            prio: 1,
+            off: at === 0,
+            run: () => showItem(o.id, at - 1),
+          },
+        ]
+      : []),
     {
       id: 'question',
       label: `Câu ${at + 1} / ${n}`,
@@ -1231,6 +1244,18 @@ function quizCardItems(
       prio: 1,
       pop: pop(() => <QuickQuestion o={o} />),
     },
+    ...(n > 1
+      ? [
+          {
+            id: 'nextQ',
+            label: 'Câu sau',
+            icon: 'chevronRight' as const,
+            prio: 1,
+            off: at >= n - 1,
+            run: () => showItem(o.id, at + 1),
+          },
+        ]
+      : []),
   ];
   if (q) {
     const choice = q.kind === 'one' || q.kind === 'many' || q.kind === 'tf';
@@ -1295,39 +1320,23 @@ function quizCardItems(
     { id: 'parts', label: 'Phần', text: 'Phần ▾', prio: 6, pop: pop(() => <QuickParts o={o} />) },
   );
   if (n > 1)
-    items.push(
-      {
-        id: 'prevQ',
-        label: 'Câu trước',
-        prio: 7,
-        off: at === 0,
-        run: () => showItem(o.id, at - 1),
-      },
-      {
-        id: 'nextQ',
-        label: 'Câu sau',
-        prio: 7,
-        off: at >= n - 1,
-        run: () => showItem(o.id, at + 1),
-      },
-      {
-        id: 'delQuestion',
-        label: `Xóa câu ${at + 1}`,
-        prio: 9,
-        danger: true,
-        run: () =>
-          void confirmDialog({
-            title: `Xóa câu ${at + 1}?`,
-            body: 'Câu này và các đáp án của nó sẽ bị xóa (hoàn tác được).',
-            confirmLabel: 'Xóa',
-            danger: true,
-          }).then((r) => {
-            if (!r.ok) return;
-            editCard<QuizData>(o.id, 'Xóa câu', (d) => void d.questions.splice(at, 1));
-            showItem(o.id, Math.max(0, Math.min(at, n - 2)));
-          }),
-      },
-    );
+    items.push({
+      id: 'delQuestion',
+      label: `Xóa câu ${at + 1}`,
+      prio: 9,
+      danger: true,
+      run: () =>
+        void confirmDialog({
+          title: `Xóa câu ${at + 1}?`,
+          body: 'Câu này và các đáp án của nó sẽ bị xóa (hoàn tác được).',
+          confirmLabel: 'Xóa',
+          danger: true,
+        }).then((r) => {
+          if (!r.ok) return;
+          editCard<QuizData>(o.id, 'Xóa câu', (d) => void d.questions.splice(at, 1));
+          showItem(o.id, Math.max(0, Math.min(at, n - 2)));
+        }),
+    });
   items.push({
     id: 'saveTpl',
     label: 'Lưu vào Mẫu của tôi…',

@@ -784,8 +784,11 @@
   color: var(--lc-muted);
 }
 
-/* Kiểu nội dung đáp án do người soạn chọn (quiz.optView): số cột của lưới. */
-.lq-opts[data-cols] {
+/* Kiểu nội dung đáp án do người soạn chọn (quiz.optView): số cột của lưới. Bố cục Dọc / Ngang
+   do người soạn chọn thắng mọi bố cục của mẫu. */
+.lq-opts[data-cols],
+.lq .lq-opts[data-opt-layout='col'][data-cols],
+.lq .lq-opts[data-opt-layout='row'][data-cols] {
   grid-template-columns: repeat(var(--lq-cols, 2), minmax(0, 1fr));
 }
 .lq-opts[data-content='iconText'] .lq-opt__icon {
@@ -797,7 +800,26 @@
   height: 3.4em;
 }
 
-/* Kéo thả: bên là ảnh (q.pairView). */
+/* Kéo thả: bên là ảnh (q.pairView). Ô đích là ảnh: khung thả bao quanh ảnh đích, thẻ thả vào nằm
+   trong khung (một khối), SPEC §5.1 bản 1.4. */
+.lq-zones .lq-slot--pic,
+.lq-dnd[data-view='topbottom'] .lq-slot--pic {
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3em;
+  padding: 0.3em;
+  cursor: pointer;
+}
+.lq-slot--pic > .lq-zone__img {
+  width: 100%;
+}
+.lq-slot__drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.4em;
+}
 .lq-chip[data-pic] {
   padding: 0.2em;
 }
@@ -812,4 +834,31 @@
   width: 5.6em;
   height: 4.2em;
   border-radius: calc(var(--lc-radius) * 0.3);
+}
+
+/* Nội dung chung của Quiz Card (quiz.shared, SPEC §5.1 bản 1.4): trên các câu. */
+.lq-shared {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--lc-gap) * 0.6);
+  flex: none;
+  margin: var(--lc-gap) var(--lc-pad) 0;
+}
+.lq-shared__media {
+  display: block;
+  width: 100%;
+  height: 7em;
+  object-fit: cover;
+  border-radius: calc(var(--lc-radius) * 0.6);
+  background: var(--lc-paper);
+}
+.lq-shared__row {
+  align-items: center;
+  gap: calc(var(--lc-gap) * 0.6);
+}
+.lq-shared__text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--lc-font-b);
+  font-weight: var(--lc-weight-b);
 }

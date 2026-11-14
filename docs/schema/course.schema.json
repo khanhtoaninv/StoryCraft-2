@@ -195,7 +195,7 @@
         "parts": { "type": "object", "additionalProperties": { "type": "boolean" } },
         "text": { "type": "object", "additionalProperties": { "type": ["string", "array"] } },
         "media": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
-        "look": { "type": "object" },
+        "look": { "$ref": "#/$defs/cardLook" },
         "flash": { "type": ["object", "null"] },
         "compare": { "type": ["object", "null"] },
         "diagram": {
@@ -217,7 +217,11 @@
         "tries": { "type": "integer", "minimum": 0 },
         "exam": { "type": "boolean" },
         "peek": { "type": "boolean" },
-        "optView": { "type": "object", "properties": { "content": { "enum": ["text", "img", "imgText", "icon", "iconText"] }, "cols": { "type": "integer", "minimum": 1, "maximum": 6 } } },
+        "optView": { "type": "object", "properties": { "content": { "enum": ["text", "img", "imgText", "icon", "iconText"] }, "layout": { "enum": ["preset", "col", "row"] }, "cols": { "type": "integer", "minimum": 1, "maximum": 12 } } },
+        "shared": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "text": { "type": "string" }, "img": { "type": ["string", "null"] }, "audio": { "type": ["string", "null"] }, "video": { "type": ["string", "null"] } }
+        },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "shuffle": { "type": "boolean" },
         "feedback": {
@@ -225,8 +229,12 @@
           "properties": { "mode": { "enum": ["bar", "text"] }, "sound": { "type": "boolean" }, "confetti": { "type": "boolean" } }
         },
         "scoring": { "type": "object", "properties": { "decay": { "type": "boolean" }, "hintPenalty": { "type": "number" } } },
-        "look": { "type": "object" }
+        "look": { "$ref": "#/$defs/cardLook" }
       }
+    },
+    "cardLook": {
+      "type": "object",
+      "properties": { "labelColor": { "type": "string" } }
     },
     "question": {
       "type": "object", "required": ["id", "kind", "prompt"],
