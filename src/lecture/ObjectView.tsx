@@ -399,15 +399,16 @@ export function ObjectView({
     case 'audio':
       cls += ' lt-center';
       style.color = r.color;
-      // Icon trong hình tròn: chừa lề để hình nằm gọn trong vòng tròn.
-      if (obj.type === 'icon' && obj.config?.shape === 'circle')
+      // Icon trong hình tròn và nút Audio (luôn tròn): chừa lề để biểu tượng nằm gọn trong vòng tròn.
+      if (obj.type === 'audio' || (obj.type === 'icon' && obj.config?.shape === 'circle'))
         style.padding = Math.min(obj.w, obj.h) * 0.22 * u;
       body = (
         <LectureIcon
           name={
             obj.type === 'audio'
-              ? ctx.playing === obj.id
-                ? 'pause'
+              ? // Cùng bộ icon với nút loa của Hình / Text: loa khi nghỉ, Dừng khi đang phát.
+                ctx.playing === obj.id
+                ? 'stop'
                 : 'volume'
               : String(obj.config?.icon ?? 'star')
           }
@@ -415,62 +416,24 @@ export function ObjectView({
       );
       break;
     case 'video': {
+      // Video là nút bấm (không phát tại chỗ, không thumbnail): biểu tượng Play màu đỏ ở giữa;
+      // bấm khi dạy thì mở khung xem nhanh (SPEC §3, §10.4).
       cls += ' lt-center lt-video';
-      style.color = r.color;
-      style.overflow = 'hidden';
-      const src = assetSrc(course, obj.config?.src as string | null);
-      const yt = youtubeId(src);
-      const file = src && !yt;
-      const live = ctx.play && ctx.vis !== undefined;
-      // Thumbnail: ảnh tải lên (config.poster); không có thì khung hình đầu của video
-      // (tệp: tua tới 0,1 giây; YouTube: ảnh xem trước của YouTube).
-      const poster = assetSrc(course, obj.config?.poster as string | null) || undefined;
-      const thumb = poster ?? (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : undefined);
-      const playMark = (
-        <div
+      const d = Math.min(obj.w, obj.h) * 0.42 * u;
+      body = (
+        <span
           className="lt-video__play"
-          style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}
+          data-testid="video-play"
+          style={{
+            width: d,
+            height: d,
+            padding: d * 0.24,
+            background: colorOf(theme, 'danger'),
+            color: colorOf(theme, 'onDanger'),
+          }}
         >
           <LectureIcon name="play" />
-        </div>
-      );
-      body = file ? (
-        live ? (
-          <video
-            src={src}
-            poster={poster}
-            preload="metadata"
-            playsInline
-            controls={obj.config?.controls !== false}
-            autoPlay={!!obj.config?.autoplay}
-            onPlay={(e) => ctx.onMedia?.(obj.id, 'play', e.currentTarget)}
-            onEnded={(e) => ctx.onMedia?.(obj.id, 'end', e.currentTarget)}
-          />
-        ) : poster ? (
-          <>
-            <img className="lt-video__thumb" src={poster} alt="" draggable={false} />
-            {playMark}
-          </>
-        ) : (
-          <>
-            <video src={`${src}#t=0.1`} muted preload="metadata" />
-            {playMark}
-          </>
-        )
-      ) : yt && live ? (
-        <iframe
-          title={obj.name}
-          src={`https://www.youtube.com/embed/${yt}${obj.config?.autoplay ? '?autoplay=1' : ''}`}
-          allow="autoplay; fullscreen"
-          allowFullScreen
-        />
-      ) : thumb ? (
-        <>
-          <img className="lt-video__thumb" src={thumb} alt="" draggable={false} />
-          {playMark}
-        </>
-      ) : (
-        playMark
+        </span>
       );
       break;
     }

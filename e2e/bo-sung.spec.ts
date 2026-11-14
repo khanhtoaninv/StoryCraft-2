@@ -370,9 +370,7 @@ test('khung cắt ảnh: bấm đúp để vào, kéo để dời, cuộn để 
 
 // ----- Audio, Video, nhóm, ảnh nền -----
 
-test('Audio / Video: tải tệp lên thư viện hoặc gắn link; Video có tự phát và nút điều khiển', async ({
-  page,
-}) => {
+test('Audio / Video: tải tệp lên thư viện hoặc gắn link', async ({ page }) => {
   await pickFromSplit(page, 'Media', 'Audio');
   await page
     .getByTestId('media-file')
@@ -387,12 +385,9 @@ test('Audio / Video: tải tệp lên thư viện hoặc gắn link; Video có t
 
   await pickFromSplit(page, 'Media', 'Video');
   await fillField(page, 'Link media', 'https://www.youtube.com/watch?v=abc');
-  await panel(page).getByRole('switch', { name: 'Tự phát' }).click();
-  await panel(page).getByRole('switch', { name: 'Nút điều khiển' }).click();
+  // 0.6.17: Video là nút mở khung xem nhanh (luôn tự phát, có nút điều khiển): không còn hai công tắc.
   expect((await objByName(page, 'Video')).config).toEqual({
     src: 'https://www.youtube.com/watch?v=abc',
-    autoplay: true,
-    controls: false,
   });
   await expect(page.getByTestId('media-name')).toHaveText('https://www.youtube.com/watch?v=abc');
 });

@@ -240,13 +240,9 @@ export function makeObject(
     },
     line: { type: 'line', w: 400, h: 24 },
     backdrop: { type: 'backdrop', w: frame.w / u, h: frame.h / u },
-    audio: { type: 'audio', w: 120, h: 120, extra: { config: { src: null } } },
-    video: {
-      type: 'video',
-      w: 640,
-      h: 360,
-      extra: { config: { src: null, autoplay: false, controls: true } },
-    },
+    // Nút Audio / Video mới: cỡ M (SPEC §3: Audio tròn 96, Video 288 × 162).
+    audio: { type: 'audio', w: 96, h: 96, extra: { config: { src: null } } },
+    video: { type: 'video', w: 288, h: 162, extra: { config: { src: null } } },
     // Icon mới: trong hình tròn nền sáng, cỡ M (xem ICON_SIZES ở app).
     icon: { type: 'icon', w: 96, h: 96, extra: { config: { icon: 'star', shape: 'circle' } } },
     button: { type: 'button', w: 360, h: 110, extra: { text: 'Button' } },

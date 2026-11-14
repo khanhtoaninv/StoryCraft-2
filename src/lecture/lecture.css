@@ -88,9 +88,10 @@
   pointer-events: none;
   user-select: none;
 }
-/* Dấu phát nằm trên thumbnail. */
+/* Dấu Play của nút Video: tròn, nằm giữa. */
 .lt-video__play {
-  position: absolute;
+  display: flex;
+  border-radius: 50%;
   pointer-events: none;
 }
 .lt-video > iframe {
@@ -551,4 +552,34 @@
   pointer-events: none;
   border: 2px dashed currentColor;
   opacity: 0.5;
+}
+/* Khung nổi: xem nhanh Video, Note, Script (SPEC §10.4). Nền tối chặn bấm xuống dưới. */
+.lt-float {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lt-float__dim {
+  position: absolute;
+  inset: 0;
+}
+.lt-float__box {
+  position: relative;
+  overflow: hidden;
+}
+.lt-float__box > video,
+.lt-float__box > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+.lt-float__bar {
+  position: absolute;
+  z-index: 1;
+  display: flex;
 }

@@ -11,6 +11,7 @@ import {
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
+import { QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
@@ -94,6 +95,8 @@ export function Player({
   const st = useSyncExternalStore(rt.subscribe, rt.getState);
   const playing = useSyncExternalStore(sound.subscribe, sound.getPlaying);
   const [pressed, setPressed] = useState<string | null>(null);
+  // Khung xem nhanh của Video đang ở chế độ toàn màn hình (Esc lùi từng tầng, SPEC §10.4).
+  const [quickFull, setQuickFull] = useState(false);
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
     at: 0,
     hold: null,
@@ -118,7 +121,10 @@ export function Player({
       const t = e.target as HTMLElement;
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
       if (e.key === 'Escape') {
-        if (rt.getState().zoom) rt.closeZoom();
+        if (rt.getState().quick) {
+          if (quickFull) setQuickFull(false);
+          else rt.closeQuick();
+        } else if (rt.getState().zoom) rt.closeZoom();
         else if (mode === 'preview') onExit();
         return;
       }
@@ -144,7 +150,7 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit]);
+  }, [rt, mode, onExit, quickFull]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -261,6 +267,11 @@ export function Player({
     },
   };
 
+  const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
+  const closeQuick = () => {
+    setQuickFull(false);
+    rt.closeQuick();
+  };
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
   const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;
   const zoomSrc = zoomItem?.kind === 'image' ? assetSrc(course, zoomItem.src) : null;
@@ -335,6 +346,18 @@ export function Player({
               ))}
             </div>
             {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
+            {quickObj && typeof quickObj.config?.src === 'string' && (
+              <QuickVideo
+                key={quickObj.id}
+                course={course}
+                src={quickObj.config.src}
+                name={quickObj.name}
+                full={quickFull}
+                onFull={setQuickFull}
+                onClose={closeQuick}
+                onMedia={(ev, el) => ctx.onMedia(quickObj.id, ev, el)}
+              />
+            )}
             <Confetti course={course} n={st.celebrate} />
           </div>
         </div>

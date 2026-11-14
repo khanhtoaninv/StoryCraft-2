@@ -46,6 +46,8 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
       <path d="m4 17 5-5 4 4 2.500-2.500L20 18M15.500 9.500h.01" />
     </>
   ),
+  expand: <path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4" />,
+  shrink: <path d="M9 5v4H5M15 5v4h4M9 19v-4H5M15 19v-4h4" />,
   bulb: (
     <path d="M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z" />
   ),
@@ -65,6 +67,8 @@ const CONTROL_ICONS = new Set([
   'external',
   'bulb',
   'picture',
+  'expand',
+  'shrink',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

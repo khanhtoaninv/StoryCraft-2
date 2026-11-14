@@ -40,6 +40,8 @@ export interface RunState {
   runs: Record<string, SlideRun>;
   /** Hình đang phóng to toàn màn hình. */
   zoom: string | null;
+  /** Đối tượng Video đang mở ở khung xem nhanh (SPEC §10.4). */
+  quick: string | null;
   /** Số lần phát pháo giấy (sự kiện ngoài `celebrate`). */
   celebrate: number;
 }
@@ -149,6 +151,13 @@ export function itemCount(o: Obj): number {
   return Array.isArray(o.text) ? Math.max(1, o.text.length) : 1;
 }
 
+/** Nguồn video khi bấm chính đối tượng Video (mở khung xem nhanh, SPEC §10.4). */
+export function clickVideo(o: Obj): string | null {
+  if (o.type !== 'video') return null;
+  const src = o.config?.src;
+  return typeof src === 'string' && src ? src : null;
+}
+
 /** Âm phát khi bấm chính đối tượng: chỉ đối tượng Audio (tệp của nó hoặc giọng máy). */
 export function clickAudio(o: Obj): AudioRef | null {
   if (o.type !== 'audio') return null;
@@ -231,7 +240,7 @@ export class Runtime {
   ) {
     this.slides = allSlides(course);
     const first = this.slides.find((s) => s.id === startSlideId) ?? this.slides[0];
-    this.state = { slideId: first.id, runs: {}, zoom: null, celebrate: 0 };
+    this.state = { slideId: first.id, runs: {}, zoom: null, quick: null, celebrate: 0 };
   }
 
   /** Vào slide đầu (tách khỏi constructor để nơi dùng kịp đăng ký lắng nghe). */
@@ -291,6 +300,7 @@ export class Runtime {
       if (!keep) s.runs[slideId] = freshRun(slide, this.rand);
       s.slideId = slideId;
       s.zoom = null;
+      s.quick = null;
     });
     this.fire('enterSlide', null, depth + 1);
   }
@@ -389,6 +399,13 @@ export class Runtime {
     });
   }
 
+  /** Đóng khung xem nhanh của Video. */
+  closeQuick() {
+    this.update((s) => {
+      s.quick = null;
+    });
+  }
+
   // ----- Quiz -----
   /** Một bước làm bài của Quiz Card / Quiz đối tượng: cập nhật trạng thái rồi phát sự kiện cho trigger. */
   quizAct(objId: string, action: QuizAction) {
@@ -435,7 +452,7 @@ export class Runtime {
     if (event !== 'click') return false;
     if (this.zoneQuizzes(objId).length) return true;
     const f = this.findObj(objId);
-    return !!f && clickAudio(f.obj) !== null;
+    return !!f && (clickAudio(f.obj) !== null || clickVideo(f.obj) !== null);
   }
 
   /**
@@ -456,6 +473,13 @@ export class Runtime {
       const f = this.findObj(objId);
       const audio = f ? clickAudio(f.obj) : null;
       if (audio) this.host.playAudio(audio, objId);
+      // Video là nút: bấm mở khung xem nhanh giữa màn hình, dừng âm đang phát (SPEC §10.4).
+      if (f && clickVideo(f.obj)) {
+        this.host.stopAudio();
+        this.update((s) => {
+          s.quick = objId;
+        });
+      }
     }
     this.fire(event, objId);
     // Bấm một vùng của Quiz vùng bấm = trả lời một lượt.

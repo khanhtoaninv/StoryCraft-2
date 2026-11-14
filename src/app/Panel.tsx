@@ -38,7 +38,6 @@ import {
   TextField,
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
-import { confirmDialog } from '../ui/overlay';
 import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
@@ -156,13 +155,23 @@ const SHADOW_OPTS = [
   { value: 'solid', label: 'Đặc', title: 'Bóng đặc', icon: 'shadowSolid' as const },
 ];
 
-/** Cỡ sẵn của Icon (đơn vị logic, khung 1920 × 1080): XS 48, S 64, M 96, L 128. */
+/** Cỡ sẵn (đơn vị logic, khung 1920 × 1080). Icon, Audio: vuông XS 48, S 64, M 96, L 128.
+ *  Video: chữ nhật 16:9, chiều rộng XS 128, S 192, M 288, L 384 (SPEC §3). */
 const ICON_SIZES: [string, number][] = [
   ['XS', 48],
   ['S', 64],
   ['M', 96],
   ['L', 128],
 ];
+const VIDEO_SIZES: [string, number][] = [
+  ['XS', 128],
+  ['S', 192],
+  ['M', 288],
+  ['L', 384],
+];
+/** Cỡ (rộng, cao) của một mức theo loại đối tượng. */
+const presetSize = (type: string, n: number): [number, number] =>
+  type === 'video' ? [n, Math.round((n * 9) / 16)] : [n, n];
 
 function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
   const { theme, frame, swatches } = useCtx();
@@ -404,44 +413,63 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
         </>
       )}
       {type === 'backdrop' && color('fill', 'Màu')}
-      {(type === 'icon' || type === 'audio' || type === 'video') && color('color', 'Màu')}
-      {type === 'icon' && (
+      {(type === 'icon' || type === 'audio' || type === 'video') && (
         <>
-          <Row label="Khung tròn">
-            <Switch
-              label="Icon trong hình tròn"
-              checked={objs.every((o) => o.config?.shape === 'circle')}
-              onChange={(v) =>
-                objs.forEach((o) =>
-                  setProps([o.id], { config: { ...o.config, shape: v ? 'circle' : undefined } }),
-                )
-              }
-            />
-          </Row>
-          <Row label="Cỡ icon">
+          {type !== 'video' && color('color', 'Màu')}
+          {type === 'icon' && (
+            <Row label="Khung tròn">
+              <Switch
+                label="Icon trong hình tròn"
+                checked={objs.every((o) => o.config?.shape === 'circle')}
+                onChange={(v) =>
+                  objs.forEach((o) =>
+                    setProps([o.id], { config: { ...o.config, shape: v ? 'circle' : undefined } }),
+                  )
+                }
+              />
+            </Row>
+          )}
+          <Row label="Cỡ">
             <Segmented
-              label="Cỡ icon"
-              value={
-                ICON_SIZES.find(([, n]) => objs.every((o) => o.w === n && o.h === n))?.[0] ?? ''
+              label={
+                type === 'icon' ? 'Cỡ icon' : type === 'audio' ? 'Cỡ nút Audio' : 'Cỡ nút Video'
               }
-              options={ICON_SIZES.map(([id, n]) => ({
-                value: id,
-                label: id,
-                title: `${n} × ${n}`,
-              }))}
+              value={
+                (type === 'video' ? VIDEO_SIZES : ICON_SIZES).find(([, n]) =>
+                  objs.every((o) => {
+                    const [w, h] = presetSize(type, n);
+                    return o.w === w && o.h === h;
+                  }),
+                )?.[0] ?? ''
+              }
+              options={(type === 'video' ? VIDEO_SIZES : ICON_SIZES).map(([id, n]) => {
+                const [w, h] = presetSize(type, n);
+                return { value: id, label: id, title: `${w} × ${h}` };
+              })}
               onChange={(v) => {
-                const n = ICON_SIZES.find(([id]) => id === v)![1];
-                // Đổi cỡ quanh tâm: icon không bị lệch chỗ.
+                const n = (type === 'video' ? VIDEO_SIZES : ICON_SIZES).find(
+                  ([id]) => id === v,
+                )![1];
+                const [w, h] = presetSize(type, n);
+                // Đổi cỡ quanh tâm: không bị lệch chỗ.
                 for (const o of objs)
                   setProps([o.id], {
-                    w: n,
-                    h: n,
-                    x: Math.round(o.x + (o.w - n) / 2),
-                    y: Math.round(o.y + (o.h - n) / 2),
+                    w,
+                    h,
+                    x: Math.round(o.x + (o.w - w) / 2),
+                    y: Math.round(o.y + (o.h - h) / 2),
                   });
               }}
             />
           </Row>
+          {/* Nền, viền, bóng: chung cho mọi khối (SPEC §3). Audio luôn tròn nên không có Bo góc. */}
+          {color('fill', 'Nền', true)}
+          {num('borderW', 'Viền')}
+          {(eff('borderW') as number | null) !== 0 && color('borderColor', 'Màu viền')}
+          {type === 'video' || (type === 'icon' && !objs.every((o) => o.config?.shape === 'circle'))
+            ? num('radius', 'Bo góc')
+            : null}
+          {shadow}
         </>
       )}
       {type === 'icon' && (
@@ -1186,51 +1214,10 @@ function Content({ o }: { o: Obj }) {
           />
         </Row>
         {o.type === 'video' && (
-          <>
-            <Row label="Thumbnail">
-              <span className="pn-static" data-testid="video-poster">
-                {o.config?.poster ? assetName(o.config.poster as string) : 'Khung hình đầu'}
-              </span>
-              {!!o.config?.poster && (
-                <IconButton
-                  icon="close"
-                  label="Gỡ thumbnail"
-                  onClick={() =>
-                    void confirmDialog({
-                      title: 'Gỡ thumbnail?',
-                      body: 'Video sẽ dùng khung hình đầu làm thumbnail. Tệp vẫn còn trong thư viện của course.',
-                      confirmLabel: 'Gỡ',
-                      danger: true,
-                    }).then((r) => r.ok && cfg({ poster: null }))
-                  }
-                />
-              )}
-            </Row>
-            <FileButton
-              label="Tải ảnh thumbnail…"
-              accept="image/*"
-              testId="video-poster-file"
-              onFile={(f) =>
-                attachAsset(f, 'image', 'Đổi thumbnail', o.id, (d, ref) => {
-                  d.config = { ...d.config, poster: ref };
-                })
-              }
-            />
-            <Row label="Tự phát">
-              <Switch
-                label="Tự phát"
-                checked={!!o.config?.autoplay}
-                onChange={(v) => cfg({ autoplay: v })}
-              />
-            </Row>
-            <Row label="Nút điều khiển">
-              <Switch
-                label="Nút điều khiển"
-                checked={o.config?.controls !== false}
-                onChange={(v) => cfg({ controls: v })}
-              />
-            </Row>
-          </>
+          <p className="pn-note" data-testid="video-note">
+            Khi dạy, bấm nút Video để mở khung xem nhanh giữa màn hình (có nút toàn màn hình, Esc để
+            đóng).
+          </p>
         )}
         {o.type === 'audio' && <ScriptSection src={src} />}
       </Section>

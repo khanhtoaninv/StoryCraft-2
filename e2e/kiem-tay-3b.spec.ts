@@ -101,26 +101,7 @@ test('6: bấm biểu tượng loa khi soạn thì chọn loa: quick menu riêng
   await expect(quick(page)).toHaveAttribute('data-ctx', 'image');
 });
 
-test('7: Video: tải ảnh thumbnail ở Panel thì hiện thumbnail trên khung', async ({ page }) => {
-  await addObjects(page, [
-    {
-      name: 'Phim',
-      type: 'video',
-      x: 300,
-      y: 200,
-      w: 640,
-      h: 360,
-      config: { src: 'https://example.invalid/a.mp4' },
-    },
-  ]);
-  await selectInTree(page, 'Phim');
-  await expect(panel(page).getByTestId('video-poster')).toHaveText('Khung hình đầu');
-  await page.getByTestId('video-poster-file').setInputFiles(png('anh-bia.png'));
-  await expect
-    .poll(async () => (await objByName(page, 'Phim')).config.poster ?? '')
-    .toMatch(/^asset:/);
-  await expect(canvas(page).locator('.lt-video__thumb')).toHaveCount(1);
-});
+// 0.6.17: Video là nút bấm, không còn thumbnail (SPEC §3); kiểm mới ở e2e/nut-media.spec.ts.
 
 test('12: "chọn hình": ô chưa có hình là ô trống; chọn icon ở Panel hoặc trên ô', async ({
   page,

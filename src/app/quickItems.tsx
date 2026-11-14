@@ -767,24 +767,7 @@ function mediaItems(objs: Obj[]): QItem[] {
         }).then((r) => r.ok && cfg({ src: r.value.trim() || null })),
     },
   ];
-  if (video)
-    list.push(
-      {
-        id: 'autoplay',
-        label: 'Tự phát',
-        prio: 3,
-        pressed: !!o.config?.autoplay,
-        run: () => cfg({ autoplay: !o.config?.autoplay }),
-      },
-      {
-        id: 'controls',
-        label: 'Nút điều khiển',
-        prio: 4,
-        pressed: o.config?.controls !== false,
-        run: () => cfg({ controls: o.config?.controls === false }),
-      },
-    );
-  else list.push(badgePosItem(o, 3));
+  if (!video) list.push(badgePosItem(o, 3));
   return list;
 }
 
