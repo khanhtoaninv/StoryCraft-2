@@ -477,3 +477,113 @@
   gap: var(--ui-space-1);
   margin-bottom: var(--ui-space-1);
 }
+
+/* Trình soạn Note liền mạch (kiểm tay lần 4, F18): một card như trang viết, thanh công cụ chung ở
+   trên; các khối nối tiếp không viền riêng; media là một hàng có ảnh nhỏ và nút khi rê chuột. */
+.pn-note-doc {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  margin-bottom: var(--ui-space-2);
+}
+.pn-note-doc__bar,
+.pn-note-doc__ins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-border);
+}
+.pn-note-doc__ins {
+  background: var(--ui-surfaceAlt);
+}
+.pn-note-doc__kind {
+  flex: 1;
+  min-width: 0;
+}
+.pn-note-doc__page {
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  list-style: none;
+  min-height: 160px;
+  cursor: text;
+}
+.pn-note-doc__text {
+  min-height: 1.5em;
+  padding: 2px 0;
+  outline: none;
+  color: var(--ui-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--ui-size-sm);
+  line-height: 1.5;
+}
+.pn-note-doc__text[data-kind='h1'] {
+  font-size: calc(var(--ui-size-md) * 1.3);
+  font-weight: 700;
+  margin-top: var(--ui-space-1);
+}
+.pn-note-doc__text[data-kind='h2'] {
+  font-size: calc(var(--ui-size-md) * 1.12);
+  font-weight: 700;
+  margin-top: var(--ui-space-1);
+}
+.pn-note-doc__text[data-kind='h3'] {
+  font-weight: 700;
+}
+.pn-note-doc__text[data-kind='ul'],
+.pn-note-doc__text[data-kind='ol'] {
+  padding-left: 1.2em;
+  border-left: 2px solid var(--ui-border);
+}
+.pn-note-doc__text:focus {
+  background: var(--ui-surfaceAlt);
+  border-radius: var(--ui-radius-sm);
+}
+.pn-note-doc__text[data-placeholder]:empty::before,
+.pn-note-doc__text[data-placeholder][data-empty]:not(:focus)::before {
+  content: attr(data-placeholder);
+  color: var(--ui-textMuted);
+}
+.pn-note-doc__fig {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-1) 0;
+  padding: var(--ui-space-1);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+  cursor: default;
+}
+.pn-note-doc__fig[data-current] {
+  outline: 2px solid var(--ui-focus);
+}
+.pn-note-doc__img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--ui-radius-sm);
+}
+.pn-note-doc__chip {
+  padding: 2px var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border);
+  font-size: var(--ui-size-xs);
+}
+.pn-note-doc__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-note-doc__tools {
+  display: flex;
+  opacity: 0;
+}
+.pn-note-doc__fig:hover .pn-note-doc__tools,
+.pn-note-doc__fig:focus-within .pn-note-doc__tools,
+.pn-note-doc__fig[data-current] .pn-note-doc__tools {
+  opacity: 1;
+}

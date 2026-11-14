@@ -12,7 +12,7 @@ import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
 import type { NoteData } from '../core/types';
-import { QuickNote, QuickVideo } from '../lecture/FloatView';
+import { NotePeek, QuickNote, QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
@@ -106,6 +106,9 @@ export function Player({
     quickObj?.type === 'icon' ? (quickObj.config?.note as NoteData | undefined) : undefined;
   const quickFull = fullOf && fullOf.id === st.quick ? fullOf.full : !!note && note.view === 'full';
   const setQuickFull = (full: boolean) => st.quick && setFullOf({ id: st.quick, full });
+  // Icon Note mở hai bước (SPEC §10.4, bản 1.4): khung nhỏ cạnh nút, bấm phóng to mới mở khung Note.
+  const [bigNote, setBigNote] = useState<string | null>(null);
+  const noteBig = !!note && bigNote === st.quick;
   // Khung Script (SPEC §10.4, §12.4): tệp âm đang mở script, đối tượng phát âm đó, slide mở khung.
   // Sang slide khác thì khung tự đóng.
   const [scriptOf, setScriptOf] = useState<{
@@ -147,8 +150,8 @@ export function Player({
       }
       if (e.key === 'Escape') {
         if (rt.getState().quick) {
-          if (quickFull) setFullOf({ id: rt.getState().quick!, full: false });
-          else rt.closeQuick();
+          if (quickFull && (!note || noteBig)) setFullOf({ id: rt.getState().quick!, full: false });
+          else closeQuick();
         } else if (rt.getState().zoom) rt.closeZoom();
         else if (mode === 'preview') onExit();
         return;
@@ -175,7 +178,7 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit, quickFull, scriptOpen]);
+  }, [rt, mode, onExit, quickFull, scriptOpen, note, noteBig]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -346,10 +349,11 @@ export function Player({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptView?.ref, scriptView?.source, sound, course, rt]);
 
-  const closeQuick = () => {
+  function closeQuick() {
     setFullOf(null);
+    setBigNote(null);
     rt.closeQuick();
-  };
+  }
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
   const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;
   const zoomSrc = zoomItem?.kind === 'image' ? assetSrc(course, zoomItem.src) : null;
@@ -424,7 +428,18 @@ export function Player({
               ))}
             </div>
             {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
-            {note && (
+            {note && !noteBig && quickObj && (
+              <NotePeek
+                key={`peek:${quickObj.id}`}
+                course={course}
+                obj={quickObj}
+                title={String(note.title ?? '')}
+                body={String(note.body ?? '')}
+                onOpen={() => setBigNote(quickObj.id)}
+                onClose={closeQuick}
+              />
+            )}
+            {note && noteBig && (
               <QuickNote
                 key={quickObj!.id}
                 course={course}

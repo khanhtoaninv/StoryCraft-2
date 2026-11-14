@@ -117,3 +117,29 @@ export function applyInline(cmd: InlineCommand): void {
     });
   } else exec(cmd.kind);
 }
+
+/** Chữ (định dạng chuẩn) trước và sau con trỏ trong vùng sửa `root`; null nếu con trỏ không ở đó. */
+export function caretSplit(
+  root: HTMLElement,
+  theme: Theme,
+): { before: string; after: string; atStart: boolean } | null {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return null;
+  const range = sel.getRangeAt(0);
+  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
+  const pre = document.createRange();
+  pre.selectNodeContents(root);
+  pre.setEnd(range.startContainer, range.startOffset);
+  const post = document.createRange();
+  post.selectNodeContents(root);
+  post.setStart(range.endContainer, range.endOffset);
+  const a = document.createElement('div');
+  a.append(pre.cloneContents());
+  const b = document.createElement('div');
+  b.append(post.cloneContents());
+  return {
+    before: contentFromDom(a, theme),
+    after: contentFromDom(b, theme),
+    atStart: range.collapsed && pre.toString() === '',
+  };
+}

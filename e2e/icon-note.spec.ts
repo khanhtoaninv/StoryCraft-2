@@ -40,7 +40,7 @@ test('thêm Icon Note từ nhóm Nút: Icon tròn có biểu tượng ghi chú, 
   ).toHaveAttribute('aria-checked', 'true');
 });
 
-test('soạn Note: tiêu đề, đoạn có chữ đậm, danh sách, đổi kiểu, đổi thứ tự, xóa có hỏi, chèn ảnh', async ({
+test('soạn Note liền mạch: tiêu đề, chữ đậm, Enter ra đoạn mới, đổi kiểu, danh sách, chèn ảnh tại con trỏ, xóa có hỏi', async ({
   page,
 }) => {
   await pickFromSplit(page, 'Nút', 'Icon Note');
@@ -48,31 +48,44 @@ test('soạn Note: tiêu đề, đoạn có chữ đậm, danh sách, đổi ki�
   await page.keyboard.press('Enter');
   expect((await noteOf(page)).title).toBe('Lesson tip');
 
-  await editor(page).getByRole('button', { name: '+ Đoạn' }).click();
+  // Trang trống đã có sẵn một đoạn để gõ.
   const b1 = editor(page).getByRole('textbox', { name: 'Khối 1' });
   await b1.click();
   await page.keyboard.type('Ask students');
   await page.keyboard.press('Control+a');
   await editor(page).getByRole('button', { name: 'Đậm' }).click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('cat');
   await panel(page).getByLabel('Tiêu đề Note').click();
-  await expect.poll(async () => (await noteOf(page)).body).toBe('<p><b>Ask students</b></p>');
+  await expect
+    .poll(async () => (await noteOf(page)).body)
+    .toBe('<p><b>Ask students</b></p><p>cat</p>');
 
-  await editor(page).getByRole('button', { name: '+ Danh sách' }).click();
+  // Đổi kiểu khối đang gõ thành danh sách; Enter trong danh sách là mục mới.
   const b2 = editor(page).getByRole('textbox', { name: 'Khối 2' });
   await b2.click();
-  await page.keyboard.type('cat');
-  await page.keyboard.press('Shift+Enter');
+  await editor(page).getByLabel('Kiểu khối').selectOption('ul');
+  await expect.poll(async () => (await noteOf(page)).body).toMatch(/<ul><li>cat<\/li><\/ul>$/);
+  await editor(page).getByRole('textbox', { name: 'Khối 2' }).click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
   await page.keyboard.type('dog');
   await panel(page).getByLabel('Tiêu đề Note').click();
   await expect
     .poll(async () => (await noteOf(page)).body)
     .toBe('<p><b>Ask students</b></p><ul><li>cat</li><li>dog</li></ul>');
 
-  await editor(page).getByLabel('Kiểu khối 1').selectOption('h2');
-  expect((await noteOf(page)).body).toMatch(/^<h2><b>Ask students<\/b><\/h2>/);
-  await editor(page).getByRole('button', { name: 'Đưa khối 2 lên' }).click();
-  expect((await noteOf(page)).body).toMatch(/^<ul>/);
+  await editor(page).getByRole('textbox', { name: 'Khối 1' }).click();
+  await editor(page).getByLabel('Kiểu khối').selectOption('h2');
+  await expect
+    .poll(async () => (await noteOf(page)).body)
+    .toMatch(/^<h2><b>Ask students<\/b><\/h2>/);
 
+  // Chèn ảnh tại con trỏ: giữa "Ask" và " students" thì khối được ngắt làm hai.
+  await editor(page).getByRole('textbox', { name: 'Khối 1' }).click();
+  await page.keyboard.press('Home');
+  for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight');
   await editor(page).getByTestId('note-add-image').setInputFiles({
     name: 'zoo.png',
     mimeType: 'image/png',
@@ -80,9 +93,11 @@ test('soạn Note: tiêu đề, đoạn có chữ đậm, danh sách, đổi ki�
   });
   await expect
     .poll(async () => (await noteOf(page)).body)
-    .toMatch(/<figure data-kind="image" data-src="asset:[^"]+"><\/figure>$/);
+    .toMatch(
+      /^<h2><b>Ask<\/b><\/h2><figure data-kind="image" data-src="asset:[^"]+"><\/figure><p>.*students.*<\/p><ul>/,
+    );
 
-  await editor(page).getByRole('button', { name: 'Xóa khối 3' }).click();
+  await editor(page).getByRole('button', { name: 'Xóa khối 2' }).click();
   await expect(dialog(page)).toContainText('Xóa ảnh khỏi Note?');
   await dialog(page).getByRole('button', { name: 'Xóa', exact: true }).click();
   expect((await noteOf(page)).body).not.toContain('figure');
@@ -115,11 +130,13 @@ async function noteCourse(page: Page, view: 'popup' | 'full') {
   await expect(player(page)).toBeVisible();
 }
 
-test('khi dạy: bấm Icon Note mở khung 3:4; toàn màn hình; Esc lùi từng tầng; bấm nền tối thì đóng', async ({
+test('khi dạy: bấm Icon Note, phóng to mở khung 3:4; toàn màn hình; Esc lùi từng tầng; bấm nền tối thì đóng', async ({
   page,
 }) => {
   await noteCourse(page, 'popup');
   await frame(page).locator('[data-oid="o_note"]').click();
+  // Bước một: khung nhỏ cạnh nút; phóng to mới mở khung Note.
+  await page.getByTestId('note-peek-open').click();
   const q = page.getByTestId('quick-note');
   await expect(q).toBeVisible();
   await expect(q).not.toHaveAttribute('data-full', '1');
@@ -138,13 +155,15 @@ test('khi dạy: bấm Icon Note mở khung 3:4; toàn màn hình; Esc lùi từ
   await expect(player(page)).toBeVisible();
 
   await frame(page).locator('[data-oid="o_note"]').click();
+  await page.getByTestId('note-peek-open').click();
   await page.getByTestId('float-dim').click({ position: { x: 5, y: 5 } });
   await expect(q).toHaveCount(0);
 });
 
-test('Note đặt "Mở ở: Toàn màn hình" thì mở sẵn toàn màn hình', async ({ page }) => {
+test('Note đặt "Mở ở: Toàn màn hình" thì phóng to là mở toàn màn hình', async ({ page }) => {
   await noteCourse(page, 'full');
   await frame(page).locator('[data-oid="o_note"]').click();
+  await page.getByTestId('note-peek-open').click();
   await expect(page.getByTestId('quick-note')).toHaveAttribute('data-full', '1');
 });
 
