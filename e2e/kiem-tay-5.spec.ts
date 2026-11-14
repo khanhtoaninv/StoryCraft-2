@@ -283,7 +283,7 @@ test('E2 / E7 / mục lục: màu chữ trong Note; khung nhỏ chữ nhỏ hơn
   await panel(page).getByLabel('Tiêu đề Note').click();
   await expect
     .poll(async () => (await objByName(page, 'Note')).config.note.body)
-    .toMatch(/data-color="token:color\.danger"[^>]*>Đỏ/);
+    .toMatch(/<span data-color="#C73030">Đỏ<\/span>/);
 
   const long = Array.from({ length: 30 }, (_, i) => `<p>Đoạn ${i}</p>`).join('');
   await editCourse(
@@ -348,7 +348,7 @@ test('F1 / F4: Tạo âm nằm dưới Tải âm lên, mở ra Script đầu và
   await tts.getByLabel('Script đầu vào').fill('Hello Tom.\nI like cats.');
   await tts.getByLabel('Giọng đọc').selectOption('nova');
   await tts.getByRole('button', { name: 'Gen' }).click();
-  await expect(p.getByTestId('media-name')).toHaveText('Hello Tom. I like.mp3');
+  await expect(p.getByTestId('media-name')).toHaveText('Hello Tom. I like cats..mp3');
   // Script trình chiếu riêng, nằm dưới khối Tạo âm, có chữ đã nhập.
   const shown = p.getByTestId('script-section');
   await expect(shown.getByRole('heading', { name: 'Script trình chiếu' })).toBeVisible();
@@ -361,7 +361,7 @@ test('F1 / F4: Tạo âm nằm dưới Tải âm lên, mở ra Script đầu và
     .setInputFiles({ name: 'tom.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('ID3-x') });
   await expect(dialog(page)).toContainText('Nút Audio chỉ có một âm');
   await dialog(page).getByRole('button', { name: 'Thôi' }).click();
-  await expect(p.getByTestId('media-name')).toHaveText('Hello Tom. I like.mp3');
+  await expect(p.getByTestId('media-name')).toHaveText('Hello Tom. I like cats..mp3');
   await p
     .getByTestId('media-file')
     .setInputFiles({ name: 'tom.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('ID3-x') });

@@ -1033,16 +1033,8 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
             src={sh.img}
             className="lq-shared__media lq-shared__img"
             crop={sh.crop}
-            style={
-              sh.imgPct
-                ? {
-                    width: `${sh.imgPct}%`,
-                    height: 'auto',
-                    aspectRatio: '16 / 9',
-                    alignSelf: 'center',
-                  }
-                : undefined
-            }
+            // Độ rộng < 100 %: thu hẹp bề ngang, giữ chiều cao như cũ (cao hơn thì card tràn và tự ẩn phần).
+            style={sh.imgPct ? { width: `${sh.imgPct}%`, alignSelf: 'center' } : undefined}
           />
         )
       )}
