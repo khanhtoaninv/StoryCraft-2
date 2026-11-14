@@ -145,7 +145,7 @@ export function QuickVideo({
 }
 
 /** Cỡ chữ (đơn vị logic) theo khối: đoạn theo cỡ S của theme, tiêu đề lớn dần. */
-function docSizes(course: Course) {
+export function docSizes(course: Course) {
   const u = unit(course.frame);
   const t = (course.theme.tokens as { text?: Record<string, { pct?: number }> }).text ?? {};
   const s = (t.S?.pct ?? 33) * u;

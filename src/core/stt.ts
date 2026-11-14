@@ -65,8 +65,8 @@ export function dataUrlToBlob(dataUrl: string): Blob | null {
   return new Blob([bytes], { type });
 }
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Chữ của dịch vụ là chữ thường; định dạng chữ như Text (src/lecture/rich.ts) lưu chữ thường nguyên văn. */
+const toRich = (s: string) => s;
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /**
@@ -85,12 +85,12 @@ export function parseTranscription(json: unknown, duration?: number): AudioScrip
     .map((s) => ({
       t0: num(s.start),
       t1: num(s.end),
-      html: escapeHtml(String(s.text ?? '').trim()),
+      html: toRich(String(s.text ?? '').trim()),
     }))
     .filter((l) => l.html);
   if (!lines.length) {
     const text = String(r.text ?? '').trim();
-    if (text) lines.push({ t0: 0, t1: num(r.duration) || duration || 0, html: escapeHtml(text) });
+    if (text) lines.push({ t0: 0, t1: num(r.duration) || duration || 0, html: toRich(text) });
   }
   const words = Array.isArray(r.words)
     ? (r.words as Record<string, unknown>[])

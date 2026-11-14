@@ -27,4 +27,7 @@ export interface AudioCtl {
   /** Tạm dừng / phát tiếp âm đang phát (không dừng hẳn). */
   togglePause?: () => void;
   isPaused?: () => boolean;
+  /** Tệp âm đang phát có script (SPEC §12.4) thì có nút Script; bấm mở khung script. */
+  hasScript?: () => boolean;
+  openScript?: () => void;
 }

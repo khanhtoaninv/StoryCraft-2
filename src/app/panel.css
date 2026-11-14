@@ -358,25 +358,30 @@
   margin: var(--ui-space-2) 0 0;
   padding: 0;
   list-style: none;
-  max-height: 240px;
+  max-height: 360px;
   overflow: auto;
   font-size: var(--ui-size-xs);
   line-height: 1.4;
 }
 .pn-script__lines li {
-  display: flex;
-  gap: var(--ui-space-2);
-  padding: 2px 0;
+  padding: 2px 0 var(--ui-space-1);
   border-bottom: 1px solid var(--ui-border);
 }
+.pn-script__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 .pn-script__time {
-  flex: none;
+  flex: 1;
   color: var(--ui-textMuted);
   font-variant-numeric: tabular-nums;
 }
 .pn-script__actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--ui-space-2);
 }
 
 /* Trình soạn Note kiểu blog (SPEC §3): mỗi khối một vùng chữ, thanh kiểu khối và thứ tự. */

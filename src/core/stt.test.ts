@@ -30,7 +30,7 @@ describe('script của tệp âm', () => {
     });
     expect(s.lines).toEqual([
       { t0: 0, t1: 1.6, html: 'Hello, I am Tom.' },
-      { t0: 1.6, t1: 3.2, html: 'I like &lt;cats&gt;.' },
+      { t0: 1.6, t1: 3.2, html: 'I like <cats>.' },
     ]);
     expect(s.words).toEqual([
       { w: 'Hello', t0: 0, t1: 0.4 },
