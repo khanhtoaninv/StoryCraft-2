@@ -98,8 +98,10 @@ test('Panel: nhập / dán script, ngắt dòng bằng Enter, gộp bằng Backs
   // Nút gộp với dòng dưới; Ctrl Z hoàn tác.
   await sec.getByRole('button', { name: 'Gộp dòng 1 với dòng dưới' }).click();
   expect(await htmls(page)).toEqual(['Hello there I like cats']);
+  // Con trỏ đang ở vùng chữ (Ctrl Z thuộc về vùng chữ): Esc rời vùng rồi hoàn tác.
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
-  expect(await htmls(page)).toEqual(['Hello there', 'I like cats']);
+  await expect.poll(() => htmls(page)).toEqual(['Hello there', 'I like cats']);
 
   // Định dạng: bôi cả dòng rồi bấm Đậm.
   await sec.getByRole('textbox', { name: 'Dòng 2' }).click();
