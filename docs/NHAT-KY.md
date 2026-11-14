@@ -6,7 +6,7 @@
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
   1. **Người dùng kiểm tay lại 0.6.13 (9 điểm), 0.6.14 (7 điểm), 0.6.15 (mục 14)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` ở scratchpad phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
   2. **Quyết C3** (tách khối Quiz thành đối tượng con để dàn trang tự do): tạm gác, người dùng thử 0.6.15 rồi quyết. Thêm: ảnh trong thẻ / ô đích kéo thả chưa có khung cắt riêng; B chưa áp cho Nối dây và Gắn nhãn lên ảnh; xoay cả cụm chưa hiện góc.
-  3. **Đặc tả của ba mục còn lại: người dùng nói "duyệt đặc tả" (14/11/2026) nhưng văn bản đề nghị cho (4) script Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note CHƯA được soạn.** Phiên sau: soạn đề nghị vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu), cho người dùng đọc và xác nhận rồi mới code. Gợi ý thứ tự: (16), (17) trước, (4) sau.
+  3. **Đặc tả của ba mục còn lại: đã soạn đề nghị (14/11/2026) cho (16) Icon mở Audio / Video, (17) Icon Note, (4) script Audio, nằm cuối mục "Đề nghị sửa đặc tả" (có 4 câu hỏi chờ trả lời, trong đó cách chuyển giọng nói thành chữ).** Người dùng đọc và xác nhận rồi mới code; sau đó mới sửa `SPEC.md` (cần người dùng cho phép). Thứ tự làm: (16), (17), (4).
   4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
   5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** Icon ghi nhớ; tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval.
@@ -14,7 +14,7 @@
 - **Mốc:** 0–6 (đã chạy test xanh). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể.
-- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)" (đã vào đặc tả theo cho phép của người dùng); văn bản đề nghị của (4), (16), (17) khi được soạn.
+- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)" (đã vào đặc tả theo cho phép của người dùng); đề nghị của (16), (17), (4) (đã soạn, xem "Đề nghị sửa đặc tả").
 
 ## Kết quả kiểm tay lần 3 · bản 0.6.12 (người dùng ghi trên trang kiểm 13/11/2026; đã xử lý ở 0.6.13 và 0.6.14, trừ mốc riêng)
 Đã tick xong mọi mục mốc 0.6.12, A (0.6.9), B (quick menu), C (hồi quy) trừ **s3-10**; bảng "Lỗi tìm thấy" để trống. Ý kiến dưới mỗi mục, gom theo chủ đề (mã mục là mục trên trang kiểm, phần B = quick menu):
@@ -354,6 +354,35 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - **C3. Tách khối Quiz thành đối tượng con để dàn trang tự do: TẠM GÁC.** Lớn (ảnh hưởng chấm điểm, trigger, dữ liệu cũ). Người dùng thử xong A, B, C1, C2 rồi quyết.
 - **Thứ tự làm đề nghị:** C1 (nhỏ) → A → B → C2. Mỗi bước một lệnh "code".
 
+### Đề nghị · mục (16), (17), (4) của kiểm tay lần 3 (soạn 14/11/2026; **CHỜ người dùng đọc và xác nhận; chưa code, chưa sửa `SPEC.md`**)
+Gốc: ý kiến (16), (17), (4) ở "Kết quả kiểm tay lần 3". Thứ tự làm đề nghị: (16) → (17) → (4). Mỗi bước một lệnh "code". Mọi khóa mới đều tùy chọn.
+
+**(16) Icon mở Audio / Video** (sửa §3 mục Icon, §10.2)
+- Icon thêm "Khi bấm" ở Panel: **Không (mặc định) / Phát Audio / Mở Video** (`config.opens` = `null | "audio" | "video"`).
+- **Audio:** `config.audio` = `asset:…` (tải tệp hoặc chọn từ thư viện; giọng máy `{ tts }` như `audios`). Bấm icon: phát; bấm lần hai: dừng. Đang phát thì icon đổi dạng Dừng (như nút loa của Hình, mục 10.2), có thanh thời gian và nút phát lại khi rê chuột. Tuân quy tắc "một âm tại một thời điểm".
+- **Video:** `config.video` = `asset:…` hoặc link (kể cả YouTube, như đối tượng Video); `config.poster` tùy chọn. Bấm icon: hiện **khung xem nhanh ở giữa màn hình**, nền đen (mờ 80 %) chặn bấm xuống dưới, có nút ✕, tự phát, có nút điều khiển. Bấm nền đen, ✕ hoặc Esc thì đóng và dừng video, quay về đúng nơi đang đứng. **Không tạo layer, không cần trigger.** Khung xem nhanh nằm ngoài layer nên không bị `box` cắt. Mở video thì dừng âm đang phát.
+- Icon vẫn có sự kiện "bấm" cho trigger như cũ (chạy thêm, không thay thế).
+- Khi soạn: bấm icon chỉ chọn; nút "Xem thử" ở quick menu / Panel phát âm hoặc mở khung video. Icon có Audio / Video thì hiện biểu tượng báo trước như mọi đối tượng có media (mục 10.2).
+- Quick menu của Icon: nút "Âm / Video" mở popover chọn kiểu và tải tệp.
+
+**(17) Icon Note** (sửa §3 mục Icon; là phần "Icon ghi nhớ" của nhóm E)
+- `config.opens` thêm giá trị `"note"`; `config.note` = `{ title, body }`. `body` là văn bản có định dạng, cùng cách lưu như `notes[].body` của Layer Bài học (§6.2).
+- Bấm icon: mở **bảng Note** nổi giữa màn hình (nền mờ chặn bấm xuống dưới, ✕ / Esc / bấm nền để đóng), hiện tiêu đề + nội dung chỉ đọc, cuộn được.
+- Soạn: chọn icon thì Panel có mục **Note** với ô tiêu đề và trình soạn nội dung kiểu viết blog. Ở bước này trình soạn dùng định dạng chữ đã có (đậm, nghiêng, gạch chân, màu, cỡ) cộng thêm tiêu đề H1–H3, đoạn, danh sách. **Ảnh / video / audio chèn trong note để mốc 7**, khi làm trình soạn ghi chú của Layer Bài học (dùng chung một trình soạn, không làm hai lần).
+- Icon Note mặc định dùng biểu tượng "note" (tròn như mục Icon hiện hành).
+
+**(4) Script cho Audio** (sửa §10.2, §11.6; mục lớn nhất, làm sau cùng)
+- **Dữ liệu:** script thuộc về tệp âm: `library["a_…"].script = { "lines": [ { "t0": 0, "t1": 2.4, "text": "Hello, I am Tom." } ] }`; thời gian tính bằng giây, có thể thêm `words: [{ "w", "t0", "t1" }]` khi dịch vụ trả về thời gian từng từ. Dùng chung cho mọi nơi dùng tệp đó (nút loa của Hình / Text, Icon Audio, đối tượng Audio, layer Audio). Schema `asset` hiện `additionalProperties: false` nên **phải sửa schema** (thêm `script`); tăng `formatVersion` lên 4 (hàm chuyển chỉ nâng số bản).
+- **Sinh script:** ở chỗ tải audio có nút "Tạo script". Bấm thì hệ thống chuyển giọng nói thành chữ, kèm thời gian. Người soạn sửa được sau khi sinh: sửa chữ từng dòng, **ngắt / gộp dòng**, đổi định dạng chữ (cỡ, màu, đậm) cho cả script hoặc từng dòng, xóa script (có hỏi). Cũng cho **nhập / dán script thủ công** (không cần dịch vụ); khi chưa có thời gian thì chia theo độ dài chữ trên tổng thời lượng.
+- **Khi dạy:** audio có script thì rê chuột lên nút phát hiện thêm **nút Script** (cạnh Reset, Tạm dừng). Bấm: mở **khung chữ** hiển thị script, **đọc tới đâu tô chữ tới đó** (tô từng từ khi có `words`, không thì tô từng dòng), bấm một dòng thì nhảy tới dòng đó. Có **nút phóng to** khung cho cả lớp xem; đóng bằng ✕ / Esc. Khung nổi, nằm ngoài layer, không bị `box` cắt.
+- **Dịch vụ chuyển giọng nói thành chữ (CẦN NGƯỜI DÙNG QUYẾT).** App không có backend (§0.3), nên có ba cách:
+  1. **Whisper chạy ngay trong trình duyệt** (thư viện `transformers.js`, mô hình nhỏ khoảng 40–150 MB tải một lần, ngoại tuyến, không khóa API, miễn phí; chậm hơn và kém chính xác hơn dịch vụ lớn, đủ cho tiếng Anh tiểu học). **Tôi đề nghị cách này.**
+  2. **Dịch vụ đám mây** (OpenAI, Google…): chính xác hơn nhưng cần khóa API và chi phí; khóa không được nằm trong tệp course; cần một lớp trung gian giữ khóa, mà app chưa có.
+  3. **Chưa tự sinh**, chỉ làm nhập / dán thủ công + tô theo thời gian ước lượng; sinh tự động làm sau.
+- **Cách làm đề nghị (chia hai lần "code"):** lần 1 = dữ liệu + nhập / dán + khung chữ tô theo thời gian + nút phóng to + chỉnh sửa (không phụ thuộc dịch vụ); lần 2 = nút "Tạo script" theo cách người dùng chọn.
+
+**Câu hỏi chờ người dùng:** (a) đồng ý (16), (17) như trên? (b) bảng Note chỉ đọc khi dạy, ảnh / video / audio trong note để mốc 7: được không? (c) (4) chọn cách 1, 2 hay 3, và có đồng ý chia hai lần? (d) bấm nền đen của khung xem nhanh video có đóng không (đề nghị: có)?
+
 ## Lịch sử
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
@@ -415,3 +444,4 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - 14/11/2026: **bản 0.6.15**: mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng); `SPEC.md` §5.1 cập nhật; kiểm mới `e2e/kiem-tay-3c.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: chạy test bản 0.6.15: đơn vị 226/226, trình duyệt 277/277.
 - 14/11/2026: đóng phiên: bản 0.6.15 (đơn vị 226/226, trình duyệt 277/277); đã đẩy nhánh phiên và gộp `main`. Người dùng nói "duyệt đặc tả" nhưng đề nghị cho (4), (16), (17) chưa soạn: để phiên sau.
+- 14/11/2026: soạn đề nghị đặc tả cho (16) Icon mở Audio / Video, (17) Icon Note, (4) script Audio vào "Đề nghị sửa đặc tả"; chưa code, chưa sửa `SPEC.md`, không đổi số phiên bản (vẫn 0.6.15).
