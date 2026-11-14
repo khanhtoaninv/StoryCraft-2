@@ -59,7 +59,8 @@ test('Video: nút chữ nhật có Play đỏ, cỡ XS–L theo 16:9, không cò
   await expect(canvas(page).getByTestId('video-play')).toHaveCount(1);
   await expect(canvas(page).locator('.lt-video video, .lt-video img')).toHaveCount(0);
   await panel(page).getByLabel('Cỡ nút Video').getByRole('radio', { name: 'L' }).click();
-  expect(await objByName(page, 'Phim')).toMatchObject({ w: 384, h: 216, x: 352, y: 273 });
+  // 0.6.21: cỡ Video cao bằng icon (L = 128), rộng theo 16:9 (228).
+  expect(await objByName(page, 'Phim')).toMatchObject({ w: 228, h: 128, x: 430, y: 317 });
   for (const label of ['Nền', 'Viền', 'Bo góc', 'Bóng'])
     await expect(panel(page).getByText(label, { exact: true }).first()).toBeVisible();
 });

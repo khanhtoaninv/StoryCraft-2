@@ -10,7 +10,7 @@ import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
 import { contentAt, resolveStyle, type Resolved } from './style';
-import { colorOf, spaceOf, unit } from './theme';
+import { colorOf, spaceOf, speakerColors, unit } from './theme';
 
 export interface ViewCtx {
   course: Course;
@@ -300,6 +300,20 @@ export function ObjectView({
   if (enter !== 'none' && obj.fx?.enterDelay)
     style.animationDelay = `${Number(obj.fx.enterDelay)}s`;
   const badge = ctx.badges?.[obj.id];
+  /** Màu phía sau nút loa ở góc (SPEC §10.2): nền của đối tượng, không có thì nền Block cha, rồi nền layer. */
+  const behindBadge = (): string | null => {
+    if (obj.type === 'image') {
+      const it = imageItemAt(obj, index);
+      return it.kind === 'color' ? colorOf(theme, it.color, 'secondary') : null;
+    }
+    if (r.fill) return r.fill;
+    if (parent) {
+      const pf = resolveStyle(parent, theme, course.frame).fill;
+      if (pf) return pf;
+    }
+    if (layer.bg?.image) return null;
+    return colorOf(theme, layer.bg?.color, 'paper');
+  };
   const common = {
     'data-oid': obj.id,
     'data-type': obj.type,
@@ -399,6 +413,13 @@ export function ObjectView({
     case 'audio':
       cls += ' lt-center';
       style.color = r.color;
+      // Đối tượng Audio đang phát: nền đỏ, biểu tượng trắng, viền như nút loa (SPEC §10.2, bản 1.4).
+      if (obj.type === 'audio' && ctx.play && ctx.playing === obj.id) {
+        const sc = speakerColors(theme, null, true);
+        style.background = sc.bg;
+        style.color = sc.fg;
+        if (r.borderW) style.border = `${r.borderW}px solid ${sc.border}`;
+      }
       // Icon trong hình tròn và nút Audio (luôn tròn): chừa lề để biểu tượng nằm gọn trong vòng tròn.
       if (obj.type === 'audio' || (obj.type === 'icon' && obj.config?.shape === 'circle'))
         style.padding = Math.min(obj.w, obj.h) * 0.22 * u;
@@ -485,26 +506,32 @@ export function ObjectView({
           theme={theme}
           onToggle={ctx.onBadge}
           ctl={ctx.audioCtl}
+          behind={behindBadge()}
         />
       ) : (
-        badge && (
-          <span
-            className="lt-badge"
-            data-badge={badge}
-            data-picked={ctx.pickedBadge === obj.id ? '1' : undefined}
-            data-pos={String(obj.config?.badgePos ?? 'tr')}
-            style={{
-              width: 44 * u,
-              height: 44 * u,
-              margin: 6 * u,
-              padding: 9 * u,
-              background: colorOf(theme, 'primary'),
-              color: colorOf(theme, 'onPrimary'),
-            }}
-          >
-            <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
-          </span>
-        )
+        badge &&
+        (() => {
+          const sc = speakerColors(theme, behindBadge(), false);
+          return (
+            <span
+              className="lt-badge"
+              data-badge={badge}
+              data-picked={ctx.pickedBadge === obj.id ? '1' : undefined}
+              data-pos={String(obj.config?.badgePos ?? 'tr')}
+              style={{
+                width: 44 * u,
+                height: 44 * u,
+                margin: 6 * u,
+                padding: 9 * u,
+                background: sc.bg,
+                color: sc.fg,
+                border: `${Math.max(1, 2 * u)}px solid ${sc.border}`,
+              }}
+            >
+              <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
+            </span>
+          );
+        })()
       )}
     </div>
   );

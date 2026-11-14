@@ -16,7 +16,8 @@ body {
   font-size: var(--ui-size-sm);
   line-height: 1.45;
   overflow: hidden;
-  min-width: 1280px;
+  /* Cửa sổ tối thiểu 1024 px (SPEC §8.1); thanh trên tự rút gọn để không tràn. */
+  min-width: 1024px;
 }
 button {
   font: inherit;

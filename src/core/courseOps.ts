@@ -241,9 +241,9 @@ export function makeObject(
     },
     line: { type: 'line', w: 400, h: 24 },
     backdrop: { type: 'backdrop', w: frame.w / u, h: frame.h / u },
-    // Nút Audio / Video mới: cỡ M (SPEC §3: Audio tròn 96, Video 288 × 162).
+    // Nút Audio / Video mới: cỡ M (SPEC §3: Audio tròn 96, Video 171 × 96 cao bằng icon).
     audio: { type: 'audio', w: 96, h: 96, extra: { config: { src: null } } },
-    video: { type: 'video', w: 288, h: 162, extra: { config: { src: null } } },
+    video: { type: 'video', w: 171, h: 96, extra: { config: { src: null } } },
     // Icon mới: trong hình tròn nền sáng, cỡ M (xem ICON_SIZES ở app).
     icon: { type: 'icon', w: 96, h: 96, extra: { config: { icon: 'star', shape: 'circle' } } },
     // Icon Note (nhóm Nút, SPEC §3): Icon tròn biểu tượng ghi chú, bấm mở khung Note.

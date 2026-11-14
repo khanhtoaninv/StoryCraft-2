@@ -1,6 +1,7 @@
 // Phím tắt của trình soạn (SPEC §8.6). Không chạy khi đang gõ trong ô nhập.
 import { requestRename } from '../ui/EditableName';
 import {
+  clipboardMark,
   copySelection,
   cutSelection,
   deleteSelection,
@@ -89,6 +90,10 @@ function onKey(e: KeyboardEvent) {
 
 function onPaste(e: ClipboardEvent) {
   if (!store.getState().course || store.getState().preview || typing(e.target)) return;
+  // Bảng tạm còn đúng dấu của lần Ctrl C / X gần nhất: dán đối tượng đã chép (paste() sau 30 ms),
+  // kể cả khi bảng tạm còn kèm ảnh (SPEC §8.6).
+  const mark = clipboardMark();
+  if (mark && e.clipboardData?.getData('text/plain') === mark) return;
   const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'));
   if (!file) return;
   if (pasteTimer) {

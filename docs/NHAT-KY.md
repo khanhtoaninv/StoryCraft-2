@@ -1,17 +1,88 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.19` (**đã chạy test, xanh**: đơn vị 239/239, trình duyệt 295/295 sau khi sửa 2 kiểm lỗi thời; đã gộp `main`).
-- **Việc đã làm (14/11/2026, phiên này):** chốt (16) nút Audio / Video, (17) Icon Note, (4) Script Audio, quy tắc nền / viền / bóng; `SPEC.md` **bản 1.3**; chọn **OpenAI**. Đã code đủ kế hoạch: 0.6.16 (khóa OpenAI + Tạo script), 0.6.17 (nút Audio / Video), 0.6.18 (Icon Note), **0.6.19** (Script phần còn lại, xem "Đợt 0.6.19").
-- **Việc dở dang / bước kế tiếp (theo thứ tự):**
-  1. ~~Chạy test 0.6.16–0.6.19~~ xong (14/11/2026). Kiểm mới đã chạy: `src/core/stt.test.ts`, `src/lecture/doc.test.ts`, `src/lecture/script.test.ts`, `e2e/script-audio.spec.ts`, `e2e/nut-media.spec.ts`, `e2e/icon-note.spec.ts`, `e2e/script-khi-day.spec.ts`; đã sửa `e2e/bo-sung.spec.ts`, `e2e/kiem-tay-3b.spec.ts`. Người dùng nên thử khóa OpenAI thật (**CORS chưa kiểm**: báo "Không gọi được dịch vụ" thì cần máy chủ trung gian, người dùng quyết).
-  2. Người dùng kiểm tay 0.6.13–0.6.19; quyết C3; nhóm E; rồi mốc 7.
-- **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval.
-- **`SPEC.md`:** bản 1.3 (14/11/2026): Audio / Video nút, Icon Note, nền / viền / bóng, §10.4 khung nổi, §12.4 Script (OpenAI). Đã code hết phần này (0.6.16–0.6.19).
-- **Mốc:** 0–6 (đã chạy test xanh tới 0.6.15). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
+- **Phiên bản app:** `0.6.21` (**đã chạy test, xanh**: đơn vị 244/244, trình duyệt 306/306; lint, build qua). Đợt 1 (0.6.20) và Đợt 2 (0.6.21) của kiểm tay lần 4 xong.
+- **Việc đã làm (14/11/2026, phiên này):** người dùng kiểm tay 0.6.19 trên doc "Kiểm thử tay · mốc 0–6 (bản 0.6.19)"; mình tự kiểm lại bằng trình duyệt thật (không sửa mã); người dùng chốt Q1, Q2, L4, F14; **`SPEC.md` lên bản 1.4** (xem "Kiểm tay lần 4"); lập kế hoạch 5 đợt; **code Đợt 1 (0.6.20)**: L1, L2, L3, L4, F6–F9, F13, F15 (xem "Đợt 0.6.20: thanh trên…"); **code Đợt 2 (0.6.21)**: F4, F5, F10, F16, F17, F20 (xem "Đợt 0.6.21").
+- **Việc dở dang / bước kế tiếp:** (1) ~~chạy test 0.6.21~~ xong (14/11/2026); (2) người dùng kiểm tay 0.6.20 (menu ⋯ ở cửa sổ hẹp, s3-10, khung Script, Ctrl X / V card) và 0.6.21 (màu nút loa, Dừng đỏ, ‹ Hình x ›, cỡ Video, Icon không nền); (3) lệnh "code" Đợt 3 (0.6.22). Kế hoạch ở "Kế hoạch 0.6.20–0.6.24".
+- **Cần người dùng làm:** (a) ~~L2~~ đã tái hiện và biết nguyên nhân (xem "L2" ở Kiểm tay lần 4); sửa ở Đợt 1. (b) Kiểm lại **s3-10** (Menu course › Giảm chuyển động) sau khi sửa L1. (c) ~~Duyệt "Tự quyết (kiểm tay lần 4)"~~: người dùng cho phép tự quyết.
+- **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. C3 tạm gác.
+- **`SPEC.md`:** bản 1.4 (14/11/2026): §3 (Hình / Audio / Video / Icon), §4.3 (màu nhãn Auto), §5.1 (Quiz: bố cục đáp án, khoảng cách, ghép cặp ảnh, Nội dung chung, chuyển câu), §8.1 (thanh trên), §10.2 (màu loa, Dừng nền đỏ), §10.4 (Note khung nhỏ, khung Script), §12.2, §12.4 (tô từng từ, script tay chỉ hiển thị, Xóa script, Tạo âm từ script). Chưa có mã cho các thay đổi này.
+- **Mốc:** 0–6 (đã chạy test xanh tới 0.6.19). Đợt 0.6.20–0.6.24 vẫn là hoàn thiện mốc 6, chưa sang mốc 7.
 - **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
-- **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể.
-- **Chờ người dùng duyệt:** "Tự quyết (0.6.16)" đến "(0.6.19)"; "Tự quyết cho cách 2" (khóa lưu trong trình duyệt); "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)".
+- **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm.
+- **Chờ người dùng duyệt:** ("Tự quyết (kiểm tay lần 4)": người dùng đã cho phép mình tự quyết, 14/11/2026) và "Tự quyết (0.6.16)" đến "(0.6.19)"; "Tự quyết cho cách 2"; "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)".
+
+## Đợt 0.6.21: loa, Audio, Video, Icon (kiểm tay lần 4: F4, F5, F10, F16, F17, F20): đã chạy test, xanh (đơn vị 244/244, trình duyệt 306/306)
+- **F4 màu nút loa tự động** (SPEC §10.2): hàm mới `speakerColors(theme, behind, playing)` ở `src/lecture/theme.ts`: nền chọn trong `accent` → `ink` → `card` (cái đầu tiên tương phản ≥ 3 : 1 với màu phía sau; không có thì cái cao nhất); không biết màu phía sau (Hình là ảnh chụp, layer có ảnh nền) thì `ink`; biểu tượng lấy màu dễ đọc (≥ 4,5 : 1); viền trắng `onAccent` 2 đơn vị, không tách được khỏi nền nút thì `ink`. Màu phía sau (`ObjectView`): Hình màu đặc lấy màu hình; đối tượng có nền lấy nền; không có thì nền Block cha, rồi nền layer (mặc định `paper`). Áp cho nút loa bấm được (`AudioBadge`) và biểu tượng báo trước media không bấm được.
+- **F5 đang phát là Dừng nền đỏ:** nút loa của Hình / Text và đối tượng Audio đang phát: nền `danger`, biểu tượng `onDanger`, viền như trên.
+- **F16 Audio độc lập:** đã phát / dừng khi bấm và có bảng điều khiển khi rê chuột từ 0.6.19; nay thêm màu Dừng đỏ cho giống nút loa.
+- **F10 ‹ Hình x / n ›** (`ItemList` ở `src/app/Panel.tsx`): có từ 2 hình / nội dung thì có bộ chuyển (nút ‹ ›, nhãn "Hình 1 · 2 / 3"), chuyển thì màn thao tác hiện hình đó (`showItem`); dòng dưới ghi âm của hình đó ("Âm: tên tệp", giọng máy, hoặc "Chưa có âm"); mục Âm thanh vẫn đánh dấu âm đang dùng. Thêm biểu tượng UI `chevronLeft`.
+- **F17 cỡ Video:** cỡ sẵn theo chiều cao như icon (XS 48, S 64, M 96, L 128), rộng 16:9 làm tròn 85 / 114 / 171 / 228; Video mới 171 × 96 (`src/core/courseOps.ts`). Video cũ giữ cỡ.
+- **F20 Icon không nền:** chọn "Không màu" ở ô Nền của Icon thì lưu `fill: 'none'` và `color` = màu nền trước đó (token hoặc mã), một bước hoàn tác.
+- **Kết quả chạy test:** lần đầu 1 kiểm đỏ (`kiem-tay-4b` F17) do **lỗi của kiểm**: tìm nút cỡ bằng tên "S" khớp cả "XS" (strict mode). Đã sửa bằng `exact: true`; chạy lại toàn bộ: xanh. App không đổi.
+- **Kiểm đã viết:** mới `e2e/kiem-tay-4b.spec.ts` (5 ca: F4 / F5 nút loa trên nền trắng / cam và khi phát; F5 / F16 Audio; F10; F17; F20); `src/lecture/theme.test.ts` thêm 3 ca `speakerColors`; sửa `e2e/nut-media.spec.ts` (cỡ L của Video nay 228 × 128).
+
+## Tự quyết (0.6.21) (người dùng đã cho phép tự quyết)
+- **Thứ tự chọn màu nền nút loa** là `accent` trước (màu nhấn cam của theme mặc định), rồi `ink`, rồi `card`; nên trên nền sáng nút loa nay là màu cam thay cho xanh `primary`.
+- **Bảng điều khiển** (thanh thời gian, Tạm dừng, Nghe lại) giữ viền màu chính như cũ; chỉ nút loa đổi màu.
+- **Nhãn bộ chuyển** ghi cả tên ("Hình 0", đánh số từ 0 như danh sách) và vị trí "1 / 3" để không lẫn.
+- **F20 với Icon không có khung tròn** (mặc định đã không nền): chọn "Không màu" thì giữ màu biểu tượng (không có nền cũ để lấy).
+
+## Đợt 0.6.20: thanh trên, dán, Script (kiểm tay lần 4: L1–L4, F6–F9, F13, F15): đã chạy test, xanh (đơn vị 241/241, trình duyệt 301/301)
+- **L1 thanh trên** (SPEC §8.1): cửa sổ tối thiểu 1024 px (`body` trước là 1280 px nên cửa sổ hẹp hơn bị cắt mất nút ⋯). Mọi nút giữ cỡ, chỉ tên course co lại (cắt bằng …); dưới 1280 px nút Theme hẹp lại và bỏ chữ "Theme: ". Nút menu course có viền và nền nhạt (`topbar__more`). Sửa `src/ui/base.css`, `src/app/app.css`, `src/app/TopBar.tsx`.
+- **L2 dán** (SPEC §8.6): Ctrl C / X ghi dấu `storycraft:objects:…` vào bảng tạm hệ điều hành (`navigator.clipboard.writeText`, lỗi thì bỏ qua); sự kiện dán thấy đúng dấu thì dán đối tượng nội bộ dù có ảnh. Sửa `src/app/commands.ts` (`clipboardMark`), `src/app/shortcuts.ts`.
+- **L3 tô từng từ cả dòng có định dạng** (SPEC §12.4): `wordPieces` tách chữ có định dạng thành mảnh theo từ (một từ có thể nằm trên nhiều đoạn), `wordStarts` dùng thời gian từ thật nếu đủ số từ, lệch thì chia thời gian của dòng theo độ dài chữ; `runNode` (tách từ `RichText`) vẽ từng mảnh giữ định dạng. Bỏ `timedLines`, `wordTokens`.
+- **L4 script nhập tay chỉ hiển thị:** `activeLine` chỉ tính dòng có thời gian; dòng chưa có thời gian không tô, không mờ, không bấm nhảy (không còn chia theo độ dài chữ cả bài). Script lẫn (dòng có / chưa có thời gian) thì chỉ dòng có thời gian chạy theo âm.
+- **Khung Script khi dạy** (`src/lecture/ScriptView.tsx`, SPEC §10.4): F6 Phát / Dừng một nút (`script-play` ↔ `script-stop`), Tạm dừng chỉ bật khi có âm, lúc tạm dừng thành "Phát tiếp"; thanh thời gian hết bề ngang, đồng hồ dưới thanh. F7 nút −A / A / +A (7 mức 0,7–2,1; A về mặc định). F8 có dòng đang đọc thì dòng khác mờ (độ mờ 0,55) và mảnh (300).
+- **Panel › Script** (`src/app/PanelScript.tsx`): F9 có script thì nút "Tạo script" thành **"Xóa script"** (hỏi), xóa xong trở lại "Tạo script"; bỏ nút "Tạo lại script" và nút ✕ Xóa script cũ ở cuối. F13 thanh định dạng, các dòng và "+ Dòng" nằm trong card viền mờ (`pn-script__card`). F15 bỏ nút Gộp dòng (biểu tượng link); vẫn gộp bằng Backspace ở đầu dòng.
+- **Kết quả chạy test:** lần đầu 1 kiểm đỏ (`m4-theme` "đổi theme không làm đổi điểm ảnh nào của UI app") do **lỗi của mình**: quy tắc `.topbar__more:hover` (viền đổi màu khi rê chuột, có hiệu ứng chuyển 150 ms) làm ảnh chụp trước / sau khác nhau vì chụp lúc nút ⋯ đang chuyển từ hover về thường (sau khi bấm mục menu). Đã bỏ riêng quy tắc hover đó (nút ⋯ vẫn có viền và nền nhạt); chạy lại: xanh.
+- **Kiểm đã viết:** mới `e2e/kiem-tay-4.spec.ts` (thanh trên ở 1024 / 1100 / 1280 px; Ctrl X / V card khi bảng tạm có ảnh, và ảnh chép sau vẫn thành Hình); `e2e/script-khi-day.spec.ts` sửa ca Panel (bỏ nút Gộp) và ca khung Script (một nút Phát / Dừng, Phát tiếp, thanh thời gian / đồng hồ, −A A +A, dòng mờ), thêm 2 ca (dòng có định dạng tô từng từ; script tay không tô, không nhảy); `e2e/script-audio.spec.ts` (Tạo ↔ Xóa script, card viền); `src/lecture/script.test.ts` viết lại theo hàm mới.
+
+## Tự quyết (0.6.20) (người dùng đã cho phép tự quyết)
+- **Nút Theme ở cửa sổ hẹp** chỉ còn tên theme (bỏ "Theme: "); nút Xem trước giữ nguyên chữ (đủ chỗ ở 1024 px).
+- **Dấu trong bảng tạm** là chữ thường `storycraft:objects:<mã>`: dán sang app khác sẽ ra chuỗi này.
+- **Tô từng từ** chỉ khi script có `words` (từ OpenAI); script có thời gian dòng mà không có `words` thì tô cả dòng như cũ.
+- **Mức cỡ chữ (−A / +A)** không lưu, mở lại khung thì về mặc định.
+- **Nút Dừng** ở khung Script giữ màu chính của theme; màu đỏ khi đang phát (F5) làm ở Đợt 2 cho nút loa / Audio.
+
+## Kiểm tay lần 4 · bản 0.6.19 (người dùng ghi trên doc 14/11/2026; mình kiểm lại bằng trình duyệt; đã chốt, chưa code)
+**Thống kê: 38 mục = 4 lỗi, 2 quyết định, 3 nhận xét thiết kế, 20 đề xuất, 9 mục kiểm tay đã đạt hoặc đã xác nhận.** Tick toàn bộ B1–B8, C, A1, A3 (ba mục đầu), A4–A7; còn lại là ý kiến dưới đây. Bảng lỗi (D) của doc để trống.
+
+**Lỗi (L)**
+- **L1 Menu ⋯ biến mất:** xác nhận. Cửa sổ hẹp hơn 1280 px thì thanh trên tràn, nút ⋯ (ở 1024 px nằm tại x = 1129) và "Hoàn thành" bị đẩy ra ngoài; nút ⋯ cũng mờ. Đây cũng là lý do **s3-10** (= "Menu course (⋯) › Giảm chuyển động", mục thứ 10 của phần A trang kiểm 0.6.12) chưa tick và A2 / B1 người dùng không tìm thấy menu. → Đợt 1.
+- **L2 Ctrl X / V Card ra một Hình:** **đã tái hiện (14/11/2026).** Người dùng: chọn Content Card, Ctrl X, đưa chuột sang chỗ khác, Ctrl V thì ra một khối hình chứ không phải cả card. **Nguyên nhân:** `onPaste` (`src/app/shortcuts.ts`) ưu tiên ảnh trong bảng tạm hệ điều hành (chèn thành Hình); Ctrl C / X chỉ lưu vào biến nội bộ `clip` (`commands.ts`) mà không đụng bảng tạm hệ điều hành, nên nếu bảng tạm còn một ảnh cũ (ảnh chụp màn hình, ảnh chép từ nơi khác) thì Ctrl V dán ảnh đó. Mình dựng lại bằng trình duyệt: đặt ảnh vào bảng tạm, cắt card, dán → ra "Ảnh" thay vì card. **Cách sửa:** Ctrl C / X ghi một dấu chữ vào bảng tạm hệ điều hành (ghi đè ảnh cũ); khi dán, thấy dấu đó thì dán đối tượng nội bộ dù có ảnh. Đã thêm một câu vào SPEC §8.6. → **Đợt 1 (0.6.20)**, kèm một kiểm tự động.
+- **L3 Tô từng từ khi dạy:** chỉ có khi dòng là chữ thường và đủ số từ; dòng có Đậm / Nghiêng / Gạch chân hoặc lệch số từ thì chỉ tô cả dòng (`wordTokens` ở `src/lecture/script.ts`), nên "có câu tô chạy, có câu không". → Đợt 1.
+- **L4 Script nhập tay:** hiện tô cả dòng theo độ dài chữ. **Người dùng chốt: không tô gì cả, chỉ hiển thị.** → Đợt 1.
+
+**Quyết định:** Q1 "Khi mở lại" mặc định **Giữ nguyên** (đúng đặc tả, không đổi). Q2 gọi OpenAI từ trình duyệt **đã chạy được** (CORS ổn). Mình không kiểm được vì môi trường chặn mạng.
+
+**Nhận xét thiết kế Quiz (D1–D3):** D1 các thành phần dính sát, chưa cân đối; D2 "Số cột" vô tác dụng, đưa xuống "Bố cục đáp án" Mẫu / Dọc / Ngang (Ngang: số cột mặc định bằng số đáp án); D3 ghép cặp có ô đích Ảnh: khung thả phải bao quanh ảnh đích, thẻ thả vào thành một khối. → Đợt 3.
+
+**Đề xuất (F1–F20)**
+- Quiz / Card (Đợt 3): F1 Nội dung chung; F2 audio chung và audio câu theo chế độ Audio theo khối; F3 ‹ Câu x / y ›; F11 màu nhãn Auto; F12 bấm một lần chọn card và Panel nhảy tới phần.
+- Script và Panel Script (Đợt 1): F6 Phát / Dừng một nút, Tạm dừng bật khi đang phát, thanh thời gian dài, giờ dưới thanh; F7 −A A +A; F8 câu chưa tới / đã qua mỏng và mờ; F9 Tạo script ↔ Xóa script; F13 card viền mờ; F15 bỏ nút Gộp (link).
+- Loa, Audio, Video, Icon (Đợt 2): F4 màu nút loa tự động, viền trắng; F5 đang phát là Dừng nền đỏ; F10 ‹ Hình x › kèm âm; F16 Audio độc lập phát như loa trong khối; F17 Video cao bằng icon (85 / 114 / 171 / 228 × 48 / 64 / 96 / 128); F20 Icon không nền.
+- Icon Note (Đợt 4): F18 soạn kiểu blog liền mạch, chèn media tại con trỏ; F19 bấm ra khung nhỏ cạnh nút, có nút phóng to mở khung 3:4 / toàn màn hình.
+- **F14 Gen Âm** (Đợt 5, người dùng chốt đưa vào mốc 6; mình hiểu "F4/ cứ đưa vào luôn" là F14): nhập script, tạo ra âm bằng OpenAI TTS, sau đó vẫn Tạo script để chạy highlight.
+
+## Kế hoạch 0.6.20–0.6.24 (chờ lệnh "code" từng đợt; đều thuộc mốc 6)
+1. **0.6.20 · Thanh trên, Script, dán:** L1, L2, L3, L4, F6–F9, F13, F15. Schema không đổi.
+2. **0.6.21 · Loa, Audio, Video, Icon:** F4, F5, F10, F16, F17, F20. Khóa mới `config.shape = none` hoặc tương đương (tùy chọn, `formatVersion` giữ 3).
+3. **0.6.22 · Quiz và Card:** D1–D3, F1–F3, F11, F12. Khóa mới tùy chọn: `quiz.shared`, `optView.layout`, `look.labelColor`; cập nhật `course.schema.json`, `formatVersion` giữ 3, dữ liệu cũ đọc được (cols cũ → `col` / `row`).
+4. **0.6.23 · Icon Note:** F18, F19. Dữ liệu `config.note` không đổi.
+5. **0.6.24 · Gen Âm:** F14 (`src/core/tts.ts` mới, mục "Tạo âm từ script" ở Panel Audio, dùng chung khóa `sc.stt`).
+- Mỗi đợt: tăng số phiên bản, viết kiểm tự động (chưa chạy), cập nhật `schema` nếu cần, ghi nhật ký, rồi dừng chờ "chạy test".
+
+## Tự quyết (kiểm tay lần 4) (chờ người dùng duyệt)
+- **"Không nền" của Icon (F20):** hiểu "màu Icon chính là màu nền" là: lúc đổi từ có nền sang không nền, màu biểu tượng lấy luôn màu nền đang có (để vẫn nhìn rõ), sau đó chỉnh ở ô Màu.
+- **Video (F17):** chiều rộng 16:9 làm tròn 85 / 114 / 171 / 228; Video đã đặt cỡ tay giữ nguyên. Video mới sẽ **nhỏ hơn** trước (M 288 × 162 thành 171 × 96).
+- **Màu loa tự động (F4):** nền chọn trong `accent` / `ink` / `card` sao cho tương phản ≥ 3 : 1 với nền phía sau; viền trắng, không tách được thì `ink`.
+- **‹ Hình x › (F10):** đặt ở Panel (danh sách Hình / Nội dung), không thêm vào quick menu.
+- **Khung nhỏ của Note (F19):** hiện ảnh nếu khối đầu là ảnh, không thì một đoạn chữ ngắn; "Mở ở" (`view`) nay áp cho bước phóng to.
+- **Gen Âm (F14):** OpenAI `tts-1`, `mp3`, chữ ≤ 4096 ký tự, chọn giọng ở Panel; chữ đã nhập thành script nhập tay nếu chưa có script.
+- **Script nhập tay:** bấm một dòng khi dạy không nhảy (không có thời gian); chỉ hiển thị.
+- **Khoảng cách Quiz (D1):** đổi mặc định `spacing.sm` thành `spacing.md`; dữ liệu đã chỉnh riêng giữ nguyên.
+- **Bố cục đáp án:** "Dọc, Lưới 2, Lưới 3" cũ đọc thành `col` hoặc `row` với số cột 2 / 3.
 
 ## Đợt 0.6.19: Script phần còn lại (SPEC §10.2, §10.4, §12.4): đã chạy test, xanh
 - **Khi dạy:** nút loa của Hình / Text và **đối tượng Audio** (mới có bảng điều khiển khi rê chuột, như nút loa: thanh thời gian, Tạm dừng, Nghe lại) có thêm nút **Script** (biểu tượng mới `script`) khi tệp âm đang phát có script. Bấm mở **khung Script** (`src/lecture/ScriptView.tsx`, dùng `FloatFrame`): khung 3:4 / toàn màn hình, nền tối; trên là **thanh phát** (Phát, Tạm dừng, Dừng, Reset, thanh thời gian, đồng hồ), dưới là các dòng script; dòng đang đọc được tô (màu `accent` pha), có thời gian từng từ thì tô từng từ; bấm một dòng thì nhảy tới (chưa phát thì phát); dòng đang đọc tự cuộn vào vùng nhìn.
@@ -370,6 +441,7 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 9. **Icon quick menu (ý kiến 18):** thêm trường `icon` cho nút quick menu; nút có icon chỉ hiện icon, tên đầy đủ ở chú thích và tên đọc. Đợt này gắn icon cho: Sửa chữ, Đổi ảnh, Tải âm đọc, Tải âm theo hình, Tải lên (media), Mở khóa. Nút có "▾" (Căn, Màu…) và nút khó biểu diễn giữ chữ.
 
 ## Đề nghị sửa đặc tả
+- **ĐÃ ÁP vào `SPEC.md` (bản 1.4, 14/11/2026, người dùng cho phép bổ sung đặc tả):** các đổi của "Kiểm tay lần 4": thanh trên không tràn (§8.1); Hình ‹ Hình x ›, Audio độc lập, Video cao bằng icon, Icon không nền (§3); màu nhãn Auto (§4.3); Quiz: Bố cục đáp án, khoảng cách, ghép cặp ảnh đích, Nội dung chung, ‹ Câu x / y › (§5.1); màu loa tự động và Dừng nền đỏ (§10.2); Note khung nhỏ và điều khiển khung Script (§10.4); bấm một lần chọn phần card (§12.2); tô từng từ, script tay chỉ hiển thị, Xóa script, Tạo âm từ script (§12.4). Chưa có mã.
 - **ĐÃ ÁP vào `SPEC.md` (bản 1.2, 14/11/2026, người dùng cho phép sửa đặc tả), `CARD-QUIZ-CHI-TIET.md` và `WIREFRAME.md`:** các đổi hành vi của 0.6.9 (hideOthers mặc định tắt, "Khi mở lại" của layer, giao diện Click / Selected, đảo hiện / ẩn layer, lưới tự khớp, Hình chỉ Màu đặc / Ảnh, nút loa Dừng + Tạm dừng, tỉ lệ khung ở Panel Slide, Giảm chuyển động, Thùng rác course, chọn màu = chỉnh riêng, bài kiểm tra, cảnh báo chữ nhỏ, các khóa `look`, flashcard, hình đáp án); 0.6.13 (bài kiểm tra không lộ đáp án và bóng đèn, xếp chồng nút loa, Panel Hình / Text, nhóm Giảm chuyển động, con cao hơn Block, Đồng cỡ, số đo khoảng cách và góc xoay, icon quick menu); 0.6.14 (mã màu, Auto, Không nền, Icon tròn, chọn loa khi soạn, thumbnail video, đáp án chọn hình, khung cắt ảnh câu hỏi). Mục 14 (A, B, C1, C2) ghi vào `SPEC.md` §5.1 dưới nhãn "Đề xuất, CHƯA LÀM"; C3 tạm gác. Các mục (4), (16), (17) của kiểm tay lần 3 chưa vào đặc tả.
 - (Các mục dưới đây là bản ghi lịch sử; mục nào ghi "chưa sửa tài liệu" thì đã áp ở dòng trên.)
 - **Đã áp dụng vào `SPEC.md` (12/11/2026, theo ủy quyền):** tất cả các mục dưới đây trừ những mục ghi "chờ" (không còn mục nào chờ). Các mục giữ lại để tra cứu nguồn gốc.
@@ -550,3 +622,9 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 14/11/2026: **bản 0.6.18**: Icon Note (nhóm Nút): Panel › Note soạn kiểu blog (tiêu đề, đoạn, danh sách, Đậm / Nghiêng / Gạch chân, ảnh / video / audio), khi dạy mở khung 3:4 hoặc toàn màn hình; kiểm mới `src/lecture/doc.test.ts`, `e2e/icon-note.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: **bản 0.6.19**: Script phần còn lại: nút Script cạnh Reset / Tạm dừng (nút loa và đối tượng Audio), khung Script 3:4 / toàn màn hình có thanh phát, tô dòng / từ theo lúc đọc, bấm dòng nhảy tới; Panel nhập / dán, sửa, định dạng, ngắt / gộp / xóa dòng; sửa lỗi mã hóa chữ script; kiểm mới `src/lecture/script.test.ts`, `e2e/script-khi-day.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: **chạy test 0.6.16–0.6.19 + hồi quy: đơn vị 239/239, trình duyệt 295/295.** Lần đầu 2 kiểm đỏ do kiểm lỗi thời, không phải lỗi app: `kiem-tay-3` mục 6 (menu course nay có thêm nhóm "Cài đặt app" từ 0.6.16) và `script-khi-day` (Ctrl Z khi con trỏ còn ở vùng chữ thuộc về vùng chữ, phải Esc rời vùng trước). Đã sửa kiểm.
+- 14/11/2026: **kiểm tay lần 4 (0.6.19)**: người dùng ghi 38 mục trên doc; mình kiểm lại bằng trình duyệt thật (xác nhận L1, L3, L4; L2 chưa tái hiện; CORS không kiểm được); người dùng chốt Q1 Giữ nguyên, Q2 gọi được, L4 không tô script tay, đưa Gen Âm (F14) vào mốc 6; **`SPEC.md` bản 1.4** (người dùng cho phép bổ sung đặc tả); ghi kế hoạch 5 đợt 0.6.20–0.6.24; chưa code, không đổi số phiên bản (vẫn 0.6.19).
+- 14/11/2026: **L2 đã tái hiện** (bảng tạm hệ điều hành còn ảnh thì Ctrl V chèn Hình thay vì dán card đã cắt); thêm vào SPEC §8.6 và chuyển sang Đợt 1 (0.6.20). Người dùng đồng ý để mình tự quyết các chỗ "Tự quyết (kiểm tay lần 4)" (coi như đã duyệt). Chưa code.
+- 14/11/2026: **bản 0.6.20** (Đợt 1 kiểm tay lần 4): thanh trên không tràn ở cửa sổ ≥ 1024 px, nút ⋯ rõ hơn (L1); Ctrl C / X ghi dấu vào bảng tạm để Ctrl V không bị ảnh cũ chen vào (L2); khung Script tô từng từ cả dòng có định dạng (L3), script tay chỉ hiển thị (L4), Phát / Dừng một nút, −A A +A, dòng khác mờ (F6–F8); Panel Script: Tạo ↔ Xóa script, card viền mờ, bỏ nút Gộp (F9, F13, F15); kiểm mới `e2e/kiem-tay-4.spec.ts`. Build, lint qua; chưa chạy test.
+- 14/11/2026: **chạy test 0.6.20 + hồi quy: đơn vị 241/241, trình duyệt 301/301.** Lần đầu 1 kiểm đỏ (`m4-theme`, ảnh chụp UI) do quy tắc hover của nút ⋯ vừa thêm; đã bỏ quy tắc hover đó và chạy lại xanh. Lint, build qua. Không đổi số phiên bản.
+- 14/11/2026: **bản 0.6.21** (Đợt 2 kiểm tay lần 4): màu nút loa tự động theo nền, viền trắng (F4); đang phát là Dừng nền đỏ cho nút loa và đối tượng Audio (F5, F16); ‹ Hình x / n › ở Panel kèm âm của hình (F10); Video cao bằng icon, mới 171 × 96 (F17); Icon không nền lấy màu nền cũ cho biểu tượng (F20); kiểm mới `e2e/kiem-tay-4b.spec.ts`. Build, lint qua; chưa chạy test.
+- 14/11/2026: **chạy test 0.6.21 + hồi quy: đơn vị 244/244, trình duyệt 306/306.** Lần đầu 1 kiểm đỏ do chính kiểm mới viết (nhãn "S" khớp cả "XS"); đã sửa kiểm, không đổi mã app, chạy lại xanh. Lint, build qua. Không đổi số phiên bản.

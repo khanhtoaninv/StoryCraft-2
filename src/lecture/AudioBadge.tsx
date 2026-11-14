@@ -5,7 +5,7 @@ import { useEffect, useState, type SyntheticEvent } from 'react';
 import type { Theme } from '../core/types';
 import type { AudioCtl } from './audio';
 import { LectureIcon } from './icons';
-import { colorOf } from './theme';
+import { colorOf, speakerColors } from './theme';
 
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 /** Chặn sự kiện trong vùng điều khiển lan ra đối tượng (bấm đối tượng làm việc của đối tượng). */
@@ -133,6 +133,7 @@ export function AudioBadge({
   theme,
   onToggle,
   ctl,
+  behind = null,
 }: {
   id: string;
   pos: string;
@@ -143,8 +144,12 @@ export function AudioBadge({
   theme: Theme;
   onToggle: (id: string) => void;
   ctl?: AudioCtl;
+  /** Màu phía sau nút (nền của đối tượng / slide); null khi không biết (ảnh chụp). */
+  behind?: string | null;
 }) {
   const size = 44 * u;
+  // Màu tự động theo tương phản; đang phát: nền đỏ, biểu tượng trắng (SPEC §10.2, bản 1.4).
+  const sc = speakerColors(theme, behind, playing);
   return (
     <span
       className="lt-badge lt-badge--btn"
@@ -165,8 +170,9 @@ export function AudioBadge({
           width: size,
           height: size,
           padding: 9 * u,
-          background: colorOf(theme, 'primary'),
-          color: colorOf(theme, 'onPrimary'),
+          background: sc.bg,
+          color: sc.fg,
+          border: `${Math.max(1, 2 * u)}px solid ${sc.border}`,
         }}
         onClick={() => onToggle(id)}
       >
