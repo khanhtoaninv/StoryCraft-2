@@ -1,22 +1,20 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.6.15` (hiện ở thanh trên và màn danh sách course).
-- **Bản 0.6.15 = mục 14 "Tùy biến Khối Quiz" (14/11/2026): ĐÃ CHẠY TEST, XANH (14/11/2026): đơn vị 226/226, trình duyệt 277/277 (gồm hồi quy 0.6.14), đạt ngay lần đầu.** Đã xem bằng ảnh chụp app thật. Làm C1 → A → B → C2 theo `SPEC.md` §5.1 (bản 1.2, đã sửa mục 14 thành "làm ở 0.6.15"); chi tiết ở "Tự quyết (0.6.15)". Kiểm mới `e2e/kiem-tay-3c.spec.ts` (5 ca). Bước kế tiếp: người dùng thử rồi quyết C3 (tách khối Quiz thành đối tượng con).
-- **Bản 0.6.14:** đã chạy test xanh 13/11/2026 (đơn vị 226/226, trình duyệt 272/272); đã gộp `main` khi đóng phiên 13/11/2026.
-- **Việc đã làm phiên này (13/11/2026):** 0.6.12 sửa lỗi tên tệp trùng trên Windows; 0.6.13 và 0.6.14 xử lý 16 trên 21 ý kiến của kiểm tay lần 3 (chi tiết ở "Kết quả kiểm tay lần 3", "Tự quyết (0.6.13)" và "Tự quyết (0.6.14)" ngay dưới). Trang Artifact kiểm tay lần 3 (`GMcGE4WD3J4WcnyxmTVfQU`) đã dùng xong; trang kiểm mới cho 0.6.13 / 0.6.14 **chưa viết**.
+- **Phiên bản app:** `0.6.15` (hiện ở thanh trên và màn danh sách course). **Đã chạy test, xanh (14/11/2026): đơn vị 226/226, trình duyệt 277/277** (gồm hồi quy 0.6.9–0.6.14). Đã gộp `main` khi đóng phiên 14/11/2026.
+- **Việc đã làm (13–14/11/2026):** 0.6.12 sửa lỗi tên tệp trùng trên Windows; 0.6.13, 0.6.14 xử lý 16 trên 21 ý kiến của kiểm tay lần 3; 0.6.15 làm mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi Quiz Card, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng). `SPEC.md` lên bản 1.2 (đã gồm đổi hành vi 0.6.9–0.6.15), cập nhật `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Chi tiết ở "Kết quả kiểm tay lần 3" và "Tự quyết (0.6.13 / 0.6.14 / 0.6.15)".
 - **Việc dở dang / bước kế tiếp (theo thứ tự):**
-  1. **Người dùng kiểm tay lại 0.6.13 (9 điểm) và 0.6.14 (7 điểm)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` nằm ở scratchpad của phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
-  2. **Mốc riêng:** mục (14) đã code ở 0.6.15 (C1, A, B, C2); C3 tạm gác, người dùng thử rồi quyết. Còn chờ duyệt đặc tả: (4) script cho Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note. Tôi có thể soạn đề nghị đặc tả vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu, không cần lệnh "code").
-  3. (Xong 14/11/2026) Đã áp các đổi hành vi của 0.6.9, 0.6.13, 0.6.14 vào `SPEC.md` (bản 1.2), `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`; mục 14 ghi dạng đề xuất chưa làm.
+  1. **Người dùng kiểm tay lại 0.6.13 (9 điểm), 0.6.14 (7 điểm), 0.6.15 (mục 14)**; muốn thì nhờ tôi soạn trang kiểm (md → Artifact, công cụ `gen.py` ở scratchpad phiên cũ, dựng lại nếu cần). Ghi lỗi và ý kiến rồi báo lại.
+  2. **Quyết C3** (tách khối Quiz thành đối tượng con để dàn trang tự do): tạm gác, người dùng thử 0.6.15 rồi quyết. Thêm: ảnh trong thẻ / ô đích kéo thả chưa có khung cắt riêng; B chưa áp cho Nối dây và Gắn nhãn lên ảnh; xoay cả cụm chưa hiện góc.
+  3. **Đặc tả của ba mục còn lại: người dùng nói "duyệt đặc tả" (14/11/2026) nhưng văn bản đề nghị cho (4) script Audio (cần dịch vụ chuyển giọng nói thành chữ), (16) Icon mở Audio / Video, (17) Icon Note CHƯA được soạn.** Phiên sau: soạn đề nghị vào "Đề nghị sửa đặc tả" (chỉ sửa tài liệu), cho người dùng đọc và xác nhận rồi mới code. Gợi ý thứ tự: (16), (17) trước, (4) sau.
   4. Nhóm E (xếp ưu tiên và mô tả) và sửa lỗi từ kiểm tay.
   5. Rồi mới sang mốc 7 (Task và Task Quiz đăng ký thêm ngữ cảnh vào `quickItems.tsx`).
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** Icon ghi nhớ; tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval.
-- **`SPEC.md`:** bản 1.2 (14/11/2026) đã gồm quick menu và các đổi hành vi của 0.6.9, 0.6.13, 0.6.14; mục 14 (A, B, C1, C2) ở §5.1 là đề xuất chưa làm.
+- **`SPEC.md`:** bản 1.2 (14/11/2026). Mục 14 ở §5.1 đã ghi là "làm ở 0.6.15".
 - **Mốc:** 0–6 (đã chạy test xanh). Course thử nghiệm nạp sẵn trong app từ 0.6.8 (`src/app/demo.ts`).
-- **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Xoay cả cụm nhiều đối tượng chưa hiện góc xoay.
-- **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) Text / Block chưa có màu Auto (chỉ card).
-- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)" và "(0.6.14)" (đã vào đặc tả, người dùng đã cho phép); đặc tả của (4) script Audio, (16) Icon mở Audio / Video, (17) Icon Note.
+- **Để mốc sau:** Task card vào Trash, Task Quiz, điểm Task (mốc 7); giọng máy đọc ở Panel, xuất / nhập mẫu và Task, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
+- **Thảo luận chưa chốt:** (a) L1 (xóa course "không hỏi"): không tái hiện được; cần người dùng mô tả lại bước. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể.
+- **Chờ người dùng duyệt:** các mục "Tự quyết (0.6.13)", "(0.6.14)", "(0.6.15)" (đã vào đặc tả theo cho phép của người dùng); văn bản đề nghị của (4), (16), (17) khi được soạn.
 
 ## Kết quả kiểm tay lần 3 · bản 0.6.12 (người dùng ghi trên trang kiểm 13/11/2026; đã xử lý ở 0.6.13 và 0.6.14, trừ mốc riêng)
 Đã tick xong mọi mục mốc 0.6.12, A (0.6.9), B (quick menu), C (hồi quy) trừ **s3-10**; bảng "Lỗi tìm thấy" để trống. Ý kiến dưới mỗi mục, gom theo chủ đề (mã mục là mục trên trang kiểm, phần B = quick menu):
@@ -416,3 +414,4 @@ Hình minh hoạ A, B, C do tôi dựng ngày 14/11/2026 (chưa lưu vào repo; 
 - 14/11/2026: người dùng cho phép sửa đặc tả; `SPEC.md` lên bản 1.2 (đổi hành vi 0.6.9, 0.6.13, 0.6.14; mục 14 ghi đề xuất chưa làm), cập nhật `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Không đổi mã.
 - 14/11/2026: **bản 0.6.15**: mục 14 "Tùy biến Khối Quiz" (C1 khung ảnh câu hỏi, A kiểu nội dung đáp án, B kéo thả chữ / ảnh, C2 bố trí bên trong Quiz đối tượng); `SPEC.md` §5.1 cập nhật; kiểm mới `e2e/kiem-tay-3c.spec.ts`. Build, lint qua; chưa chạy test.
 - 14/11/2026: chạy test bản 0.6.15: đơn vị 226/226, trình duyệt 277/277.
+- 14/11/2026: đóng phiên: bản 0.6.15 (đơn vị 226/226, trình duyệt 277/277); đã đẩy nhánh phiên và gộp `main`. Người dùng nói "duyệt đặc tả" nhưng đề nghị cho (4), (16), (17) chưa soạn: để phiên sau.
