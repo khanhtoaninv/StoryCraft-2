@@ -1,4 +1,5 @@
-// Script của tệp âm (SPEC §12.4): thời gian ước lượng, dòng / từ đang đọc, ngắt / gộp dòng.
+// Script của tệp âm (SPEC §12.4): dòng / từ đang đọc (kể cả dòng có định dạng), script nhập tay
+// không tô, ngắt / gộp dòng.
 import { describe, expect, it } from 'vitest';
 import {
   activeLine,
@@ -8,22 +9,23 @@ import {
   linesFromText,
   mergeLines,
   splitLine,
-  timedLines,
-  wordTokens,
+  wordPieces,
+  wordStarts,
 } from './script';
 
 describe('script', () => {
-  it('chưa có thời gian thì chia theo độ dài chữ trên tổng thời lượng', () => {
+  it('script nhập tay (chưa có thời gian) không có dòng đang đọc; dòng chưa có thời gian bị bỏ qua', () => {
     const lines = linesFromText('ab\n\n  abcdef  \nab');
     expect(lines.map((l) => l.html)).toEqual(['ab', 'abcdef', 'ab']);
-    const t = timedLines(lines, 10);
-    expect(t.map((l) => [l.t0, l.t1])).toEqual([
-      [0, 2],
-      [2, 8],
-      [8, 10],
-    ]);
-    const timed = [{ t0: 0, t1: 1, html: 'a' }];
-    expect(timedLines(timed, 50)).toBe(timed);
+    expect(activeLine(lines, 0)).toBe(-1);
+    expect(activeLine(lines, 5)).toBe(-1);
+    const mixed = [
+      { t0: 0, t1: 2, html: 'a' },
+      { t0: 0, t1: 0, html: 'thêm tay' },
+      { t0: 2, t1: 4, html: 'b' },
+    ];
+    expect(activeLine(mixed, 1)).toBe(0);
+    expect(activeLine(mixed, 3)).toBe(2);
   });
 
   it('dòng đang đọc và từ đang đọc', () => {
@@ -43,11 +45,39 @@ describe('script', () => {
     ];
     const lw = lineWords(words, lines[1]);
     expect(lw.map((w) => w.w)).toEqual(['I', 'like', 'cats']);
-    expect(wordTokens(lines[1], lw)).toEqual(['I', ' ', 'like', ' ', 'cats.']);
-    expect(activeWord(lw, 2.5)).toBe(1);
-    // Dòng có định dạng hoặc số chữ không khớp: tô cả dòng.
-    expect(wordTokens({ ...lines[1], html: '<b>I</b> like cats.' }, lw)).toBeNull();
-    expect(wordTokens({ ...lines[1], html: 'I like' }, lw)).toBeNull();
+    const { pieces, lens } = wordPieces(lines[1].html);
+    expect(pieces.map((p) => [p.text, p.word])).toEqual([
+      ['I', 0],
+      [' ', -1],
+      ['like', 1],
+      [' ', -1],
+      ['cats.', 2],
+    ]);
+    const starts = wordStarts(lines[1], lw, lens);
+    expect(starts).toEqual([2, 2.3, 3]);
+    expect(activeWord(starts, 2.5)).toBe(1);
+    expect(activeWord(starts, 1)).toBe(-1);
+  });
+
+  it('dòng có định dạng vẫn tô từng từ; một từ nằm trên nhiều đoạn định dạng tính là một từ', () => {
+    const { pieces, lens } = wordPieces('<b>I</b> li<i>ke</i> cats');
+    expect(lens).toEqual([1, 4, 4]);
+    expect(pieces.map((p) => [p.text, p.word, !!p.run.b, !!p.run.i])).toEqual([
+      ['I', 0, true, false],
+      [' ', -1, false, false],
+      ['li', 1, false, false],
+      ['ke', 1, false, true],
+      [' ', -1, false, false],
+      ['cats', 2, false, false],
+    ]);
+  });
+
+  it('số từ có thời gian lệch số từ của dòng: chia thời gian của dòng theo độ dài chữ', () => {
+    const line = { t0: 2, t1: 6, html: 'ab abcdef ab' };
+    const { lens } = wordPieces(line.html);
+    expect(lens).toEqual([2, 6, 2]);
+    const st = wordStarts(line, [{ w: 'x', t0: 2, t1: 3 }], lens);
+    expect(st.map((t) => Math.round(t * 100) / 100)).toEqual([2, 2.8, 5.2]);
   });
 
   it('ngắt dòng chia thời gian theo độ dài; gộp lấy khoảng thời gian chung', () => {

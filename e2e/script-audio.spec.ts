@@ -119,10 +119,15 @@ test('Xóa script luôn hỏi; Đổi khóa / Xóa khóa', async ({ page }) => {
     });
   }, assetId);
   await expect(panel(page).getByTestId('script-lines').locator('li')).toHaveCount(1);
-  await panel(page).getByRole('button', { name: 'Xóa script' }).click();
+  // 0.6.20: có script thì nút Tạo script thành Xóa script; các dòng nằm trong card viền mờ.
+  await expect(panel(page).getByTestId('script-generate')).toHaveCount(0);
+  await expect(panel(page).getByTestId('script-card')).toHaveCSS('border-top-style', 'solid');
+  await panel(page).getByTestId('script-clear').click();
   await expect(dialog(page)).toContainText('Xóa script?');
   await dialog(page).getByRole('button', { name: 'Xóa', exact: true }).click();
   expect((await course(page)).library[assetId].script).toBeUndefined();
+  await expect(panel(page).getByTestId('script-clear')).toHaveCount(0);
+  await expect(panel(page).getByTestId('script-generate')).toHaveText('Tạo script');
 
   await panel(page).getByRole('button', { name: 'Nhập khóa…' }).click();
   await saveKey(page, 'sk-test-abcdefgh1234');

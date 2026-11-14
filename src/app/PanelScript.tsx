@@ -1,6 +1,7 @@
-// Mục "Script" của tệp âm trên Panel (SPEC §12.4): khóa OpenAI, Tạo script, nhập / dán tay,
-// sửa chữ từng dòng (đậm / nghiêng / gạch chân như trình soạn blog, không chèn media),
-// ngắt dòng (Enter hoặc nút Ngắt dòng), gộp dòng, xóa dòng, xóa script.
+// Mục "Script" của tệp âm trên Panel (SPEC §12.4): khóa OpenAI, Tạo script (có script rồi thì nút
+// thành Xóa script), nhập / dán tay, sửa chữ từng dòng (đậm / nghiêng / gạch chân như trình soạn blog,
+// không chèn media), ngắt dòng (Enter hoặc nút Ngắt dòng), gộp dòng (Backspace ở đầu dòng), xóa dòng.
+// Các dòng nằm trong một card viền mờ.
 // Mọi thay đổi đi qua hàm chỉnh sửa trung tâm (editScript / store.edit).
 import { useEffect, useRef, useState } from 'react';
 import { maskKey } from '../core/stt';
@@ -157,6 +158,15 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
             Hủy
           </button>
         </div>
+      ) : lines.length ? (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="script-clear"
+          onClick={() => void clearScript(assetId)}
+        >
+          Xóa script
+        </button>
       ) : (
         <button
           type="button"
@@ -164,7 +174,7 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
           data-testid="script-generate"
           onClick={() => void generateScript(assetId)}
         >
-          {lines.length ? 'Tạo lại script' : 'Tạo script'}
+          Tạo script
         </button>
       )}
       <button
@@ -176,7 +186,7 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
         Nhập / dán script…
       </button>
       {lines.length > 0 && (
-        <>
+        <div className="pn-script__card" data-testid="script-card">
           <div className="pn-doc__fmt" role="toolbar" aria-label="Định dạng chữ của script">
             {(
               [
@@ -215,12 +225,6 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
               <li key={i}>
                 <div className="pn-script__row">
                   <span className="pn-script__time">{time(l)}</span>
-                  <IconButton
-                    icon="link"
-                    label={`Gộp dòng ${i + 1} với dòng dưới`}
-                    disabled={i === lines.length - 1}
-                    onClick={() => merge(i)}
-                  />
                   <IconButton
                     icon="close"
                     label={`Xóa dòng ${i + 1}`}
@@ -265,9 +269,8 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
             <button type="button" className="ui-btn ui-btn--line" onClick={addLine}>
               + Dòng
             </button>
-            <IconButton icon="close" label="Xóa script" onClick={() => void clearScript(assetId)} />
           </div>
-        </>
+        </div>
       )}
     </div>
   );

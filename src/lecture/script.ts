@@ -1,32 +1,18 @@
 // Script của tệp âm khi dạy và khi soạn (SPEC §12.4): thời gian từng dòng, dòng / từ đang đọc,
 // ngắt và gộp dòng. Chữ mỗi dòng là chữ có định dạng như Text (src/lecture/rich.ts).
 import type { ScriptLine, ScriptWord } from '../core/types';
-import { isRich, plainText } from './rich';
+import { parseRich, plainText, type Run } from './rich';
 
 /** Dòng có thời gian thật (t1 > t0). */
 export const isTimed = (l: ScriptLine) => l.t1 > l.t0;
 
 /**
- * Thời gian dùng để tô chữ: mọi dòng có thời gian thì giữ nguyên; còn dòng nào chưa có
- * (nhập tay) thì chia cả bài theo độ dài chữ trên tổng thời lượng `dur` (giây).
+ * Chỉ số dòng đang đọc ở thời điểm `t` (giây); -1 khi chưa tới dòng nào. Chỉ dòng có thời gian
+ * mới được tô: script nhập tay (chưa có thời gian) chỉ để hiển thị, không chạy theo âm.
  */
-export function timedLines(lines: ScriptLine[], dur: number): ScriptLine[] {
-  if (!lines.length || lines.every(isTimed)) return lines;
-  const lens = lines.map((l) => Math.max(1, plainText(l.html).trim().length));
-  const total = lens.reduce((a, b) => a + b, 0);
-  const d = dur > 0 ? dur : 0;
-  let at = 0;
-  return lines.map((l, i) => {
-    const t0 = at;
-    at += (d * lens[i]) / total;
-    return { ...l, t0, t1: at };
-  });
-}
-
-/** Chỉ số dòng đang đọc ở thời điểm `t` (giây); -1 khi chưa tới dòng đầu. */
 export function activeLine(lines: ScriptLine[], t: number): number {
   let k = -1;
-  for (let i = 0; i < lines.length; i++) if (lines[i].t0 <= t) k = i;
+  for (let i = 0; i < lines.length; i++) if (isTimed(lines[i]) && lines[i].t0 <= t) k = i;
   return k;
 }
 
@@ -36,21 +22,59 @@ export function lineWords(words: ScriptWord[] | undefined, line: ScriptLine): Sc
   return words.filter((w) => w.t0 >= line.t0 - 0.05 && w.t0 < line.t1);
 }
 
-/**
- * Các chữ (tách theo khoảng trắng) của dòng để tô từng từ: chỉ khi dòng là chữ thường
- * (không định dạng) và số chữ khớp số từ có thời gian. Không khớp thì null (tô cả dòng).
- */
-export function wordTokens(line: ScriptLine, words: ScriptWord[]): string[] | null {
-  if (!words.length || isRich(line.html)) return null;
-  const toks = line.html.split(/(\s+)/).filter((s) => s !== '');
-  const n = toks.filter((s) => !/^\s+$/.test(s)).length;
-  return n === words.length ? toks : null;
+/** Một mảnh chữ của dòng: giữ định dạng của đoạn (`run`); `word` là số thứ tự từ, -1 với khoảng trắng. */
+export interface WordPiece {
+  run: Run;
+  text: string;
+  word: number;
 }
 
-/** Chỉ số từ đang đọc trong danh sách từ của dòng; -1 nếu không có. */
-export function activeWord(words: ScriptWord[], t: number): number {
+/**
+ * Tách chữ có định dạng của dòng thành các mảnh theo từ (một từ có thể nằm trên nhiều đoạn định dạng,
+ * ví dụ "an<b>imal</b>"). `lens` là độ dài chữ của từng từ.
+ */
+export function wordPieces(html: string): { pieces: WordPiece[]; lens: number[] } {
+  const pieces: WordPiece[] = [];
+  const lens: number[] = [];
+  let inWord = false;
+  for (const run of parseRich(html)) {
+    for (const part of run.text.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        inWord = false;
+        pieces.push({ run, text: part, word: -1 });
+        continue;
+      }
+      if (!inWord) {
+        lens.push(0);
+        inWord = true;
+      }
+      lens[lens.length - 1] += part.length;
+      pieces.push({ run, text: part, word: lens.length - 1 });
+    }
+  }
+  return { pieces, lens };
+}
+
+/**
+ * Thời điểm bắt đầu của từng từ trong dòng: số từ có thời gian khớp số từ của dòng thì dùng thời gian
+ * thật; không khớp (dòng đã sửa) thì chia khoảng thời gian của dòng theo độ dài chữ.
+ */
+export function wordStarts(line: ScriptLine, words: ScriptWord[], lens: number[]): number[] {
+  if (words.length === lens.length) return words.map((w) => w.t0);
+  const total = lens.reduce((a, b) => a + b, 0) || 1;
+  let at = line.t0;
+  return lens.map((n) => {
+    const t = at;
+    at += ((line.t1 - line.t0) * n) / total;
+    return t;
+  });
+}
+
+/** Chỉ số từ đang đọc theo thời điểm bắt đầu của các từ; -1 nếu chưa tới từ nào. */
+export function activeWord(starts: number[], t: number): number {
   let k = -1;
-  for (let i = 0; i < words.length; i++) if (words[i].t0 <= t) k = i;
+  for (let i = 0; i < starts.length; i++) if (starts[i] <= t) k = i;
   return k;
 }
 

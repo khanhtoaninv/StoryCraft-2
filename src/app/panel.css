@@ -354,6 +354,14 @@
   gap: var(--ui-space-2);
   font-size: var(--ui-size-xs);
 }
+/* Nội dung script nằm trong một card viền mờ (SPEC §12.4). */
+.pn-script__card {
+  margin-top: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
 .pn-script__lines {
   margin: var(--ui-space-2) 0 0;
   padding: 0;

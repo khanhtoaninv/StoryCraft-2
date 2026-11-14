@@ -166,7 +166,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
           aria-expanded={themeMenu}
           onClick={() => setThemeMenu(!themeMenu)}
         >
-          Theme: {course.theme.name}
+          <span className="topbar__short-hide">Theme: </span>
+          {course.theme.name}
         </button>
         {themeMenu && (
           <div className="ui-menu--right-wrap">
@@ -196,6 +197,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         <IconButton
           icon="more"
           label="Menu course"
+          className="topbar__more"
           aria-haspopup="menu"
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}

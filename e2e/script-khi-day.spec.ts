@@ -95,10 +95,13 @@ test('Panel: nhập / dán script, ngắt dòng bằng Enter, gộp bằng Backs
   await page.keyboard.press('Backspace');
   await expect.poll(() => htmls(page)).toEqual(['Hello there', 'I like cats']);
 
-  // Nút gộp với dòng dưới; Ctrl Z hoàn tác.
-  await sec.getByRole('button', { name: 'Gộp dòng 1 với dòng dưới' }).click();
-  expect(await htmls(page)).toEqual(['Hello there I like cats']);
-  // Con trỏ đang ở vùng chữ (Ctrl Z thuộc về vùng chữ): Esc rời vùng rồi hoàn tác.
+  // 0.6.20: không còn nút "Gộp dòng n với dòng dưới" (gộp bằng Backspace ở đầu dòng).
+  await expect(sec.getByRole('button', { name: /^Gộp dòng/ })).toHaveCount(0);
+  // Backspace ở đầu dòng 2 gộp với dòng 1; Esc rời vùng chữ rồi Ctrl Z hoàn tác.
+  await sec.getByRole('textbox', { name: 'Dòng 2' }).click();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Backspace');
+  await expect.poll(() => htmls(page)).toEqual(['Hello there I like cats']);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
   await expect.poll(() => htmls(page)).toEqual(['Hello there', 'I like cats']);
@@ -162,18 +165,54 @@ test('khi dạy: Audio có script thì bảng điều khiển có nút Script; k
   await expect.poll(async () => (await soundLog(page)).some((l: any) => l.t === 4)).toBe(true);
   await expect(qs(page).locator('[data-line="2"]')).toHaveAttribute('data-on', '1');
 
-  // Tạm dừng / Phát / Dừng / Reset.
+  // Dòng khác mờ hơn dòng đang đọc.
+  await expect(qs(page).locator('[data-line="0"]')).toHaveAttribute('data-dim', '1');
+  await expect(qs(page).locator('[data-line="2"]')).not.toHaveAttribute('data-dim', '1');
+
+  // 0.6.20: Phát / Dừng là một nút; Tạm dừng chỉ bấm được khi đang phát, bấm lại thì Phát tiếp.
+  await expect(qs(page).getByTestId('script-play')).toHaveCount(0);
   await qs(page).getByTestId('script-pause').click();
   await expect
     .poll(() => page.evaluate(() => (window as any).__scPlay.sound.isPaused()))
     .toBe(true);
-  await qs(page).getByTestId('script-play').click();
+  await expect(qs(page).getByTestId('script-pause')).toHaveAttribute('aria-label', 'Phát tiếp');
+  await qs(page).getByTestId('script-pause').click();
   await expect
     .poll(() => page.evaluate(() => (window as any).__scPlay.sound.isPaused()))
     .toBe(false);
   await qs(page).getByTestId('script-stop').click();
   await expect.poll(() => page.evaluate(() => (window as any).__scPlay.sound.playing)).toBeNull();
   await expect(qs(page).locator('[data-line][data-on]')).toHaveCount(0);
+  await expect(qs(page).getByTestId('script-stop')).toHaveCount(0);
+  await expect(qs(page).getByTestId('script-play')).toBeVisible();
+  await expect(qs(page).getByTestId('script-pause')).toBeDisabled();
+
+  // Thanh thời gian dài hết bề ngang, đồng hồ nằm dưới thanh.
+  const seek = await qs(page).getByTestId('script-seek').boundingBox();
+  const clk = await qs(page).getByTestId('script-clock').boundingBox();
+  const bar = await qs(page).getByTestId('script-bar').boundingBox();
+  expect(seek!.width).toBeGreaterThan(bar!.width * 0.8);
+  expect(clk!.y).toBeGreaterThanOrEqual(seek!.y + seek!.height - 1);
+
+  // −A / A / +A đổi cỡ chữ của các dòng.
+  const fsOf = () =>
+    qs(page)
+      .locator('[data-line="0"]')
+      .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const base = await fsOf();
+  await qs(page).getByTestId('script-zoom-in').click();
+  expect(await fsOf()).toBeGreaterThan(base);
+  await qs(page).getByTestId('script-zoom-reset').click();
+  expect(await fsOf()).toBeCloseTo(base, 1);
+  await qs(page).getByTestId('script-zoom-out').click();
+  expect(await fsOf()).toBeLessThan(base);
+  await qs(page).getByTestId('script-zoom-reset').click();
+
+  await qs(page).getByTestId('script-play').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__scPlay.sound.playing))
+    .toBe('o_aud');
+  await qs(page).getByTestId('script-stop').click();
   await qs(page).getByTestId('script-reset').click();
   await expect
     .poll(() => page.evaluate(() => (window as any).__scPlay.sound.playing))
@@ -259,4 +298,59 @@ test('khi dạy: script có thời gian từng từ thì tô từng từ của d
   await expect(qs(page).locator('[data-word="1"]')).toHaveAttribute('data-on', '1', {
     timeout: 3000,
   });
+});
+
+test('0.6.20: dòng có định dạng vẫn tô từng từ (từ lệch số thì ước lượng theo độ dài chữ)', async ({
+  page,
+}) => {
+  await setup(page, {
+    lines: [{ t0: 0, t1: 8, html: '<b>one</b> two <i>three</i> four' }],
+    words: [
+      { w: 'one', t0: 0, t1: 0.5 },
+      { w: 'two', t0: 0.6, t1: 1 },
+      { w: 'three', t0: 5, t1: 6 },
+      { w: 'four', t0: 6.5, t1: 7.5 },
+    ],
+  });
+  await preview(page);
+  const aud = frame(page).locator('[data-oid="o_aud"]');
+  await aud.click();
+  await aud.hover();
+  await aud.getByTestId('audio-script').click();
+  await expect(qs(page).locator('[data-word]')).toHaveCount(4);
+  // Định dạng của chữ còn nguyên.
+  await expect(qs(page).locator('b', { hasText: 'one' })).toHaveCount(1);
+  await expect(qs(page).locator('i', { hasText: 'three' })).toHaveCount(1);
+  await expect(qs(page).locator('[data-word="1"]')).toHaveAttribute('data-on', '1', {
+    timeout: 3000,
+  });
+});
+
+test('0.6.20: script nhập tay (chưa có thời gian) chỉ hiển thị: không tô, không mờ, bấm dòng không nhảy', async ({
+  page,
+}) => {
+  await setup(page, {
+    lines: [
+      { t0: 0, t1: 0, html: 'Hand line one' },
+      { t0: 0, t1: 0, html: 'Hand line two' },
+    ],
+  });
+  await preview(page);
+  const aud = frame(page).locator('[data-oid="o_aud"]');
+  await aud.click();
+  await aud.hover();
+  await aud.getByTestId('audio-script').click();
+  await expect(qs(page).locator('[data-line]')).toHaveCount(2);
+  // Âm đang phát nhưng không dòng nào được tô hay làm mờ.
+  await page.waitForTimeout(1500);
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__scPlay.sound.playing))
+    .toBe('o_aud');
+  await expect(qs(page).locator('[data-line][data-on]')).toHaveCount(0);
+  await expect(qs(page).locator('[data-line][data-dim]')).toHaveCount(0);
+  await expect(qs(page).locator('[data-line="1"]')).not.toHaveAttribute('role', 'button');
+  const before = (await soundLog(page)).length;
+  await qs(page).locator('[data-line="1"]').click();
+  await page.waitForTimeout(300);
+  expect((await soundLog(page)).length).toBe(before);
 });

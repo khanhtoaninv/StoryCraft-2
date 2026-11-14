@@ -1214,6 +1214,22 @@ interface Clip {
 }
 let clip: Clip | null = null;
 
+/**
+ * Dấu ghi vào bảng tạm của hệ điều hành mỗi lần Ctrl C / X (SPEC §8.6). Nhờ vậy một ảnh cũ còn trong
+ * bảng tạm bị ghi đè và không chen vào Ctrl V thành Hình; lúc dán, thấy đúng dấu này thì dán đối tượng
+ * đã chép. Ảnh chép sau đó từ ngoài app thay dấu này nên vẫn được chèn thành Hình.
+ */
+let clipMark = '';
+export const clipboardMark = () => clipMark;
+function markSystemClipboard() {
+  clipMark = `storycraft:objects:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    void navigator.clipboard?.writeText(clipMark).catch(() => undefined);
+  } catch {
+    // Trình duyệt không cho ghi bảng tạm: giữ cách cũ.
+  }
+}
+
 export function copySelection(cut = false): boolean {
   const { s, layer } = cur();
   if (!s.sel.length) return false;
@@ -1226,6 +1242,7 @@ export function copySelection(cut = false): boolean {
     cut,
     pastes: 0,
   };
+  markSystemClipboard();
   return true;
 }
 export async function cutSelection() {
