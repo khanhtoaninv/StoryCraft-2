@@ -39,7 +39,13 @@ export interface SlideRun {
   cur: Record<string, string>;
   /** Task đang bật "Hiện đáp án" (id Task → true). */
   reveal: Record<string, boolean>;
+  /** Bài học đang bật Focus (id bài học → true; SPEC §6.11). */
+  focus: Record<string, boolean>;
+  /** Task thông tin đang hiện trong khung của bài học (id bài học → Lesson plan / Take note). */
+  info: Record<string, LessonInfo>;
 }
+/** Task thông tin ở menu trái của bài học (SPEC §6.12). */
+export type LessonInfo = 'plan' | 'note';
 export interface RunState {
   slideId: string;
   runs: Record<string, SlideRun>;
@@ -97,6 +103,8 @@ export function freshRun(slide: Slide, rand: () => number = Math.random): SlideR
     ),
     cur: {},
     reveal: {},
+    focus: {},
+    info: {},
   };
 }
 
@@ -109,8 +117,19 @@ export function slotChildren(slide: Slide, parentId: string): Layer[] {
 }
 
 /**
+ * Layer kiểu `slot` (Task) chứa layer này trong cây của nó: chính nó, hoặc Task có đối tượng sở hữu
+ * layer (nhiều cấp). Layer phụ như vậy khi dạy là khung nổi trong khung bài học (SPEC §6.11).
+ */
+export function slotHost(slide: Slide, layerId: string): Layer | null {
+  for (const t of slide.layers)
+    if (isSlot(t) && layerTree(slide, t.id).some((x) => x.id === layerId)) return t;
+  return null;
+}
+
+/**
  * Layer phụ đang thấy được, dưới lên trên: layer mở sau có `hideOthers` che các layer mở trước nó.
  * Layer con hiện hành (`cur`: id layer cha → id layer con) đứng ngay sau layer cha của nó.
+ * Layer phụ của một Task là khung nổi trong khung bài học nên không che layer khác.
  */
 export function visibleLayers(
   slide: Slide,
@@ -125,7 +144,7 @@ export function visibleLayers(
       ? slide.layers.find((x) => x.id === cur[l.id] && x.parent === l.id && isSlot(x))
       : undefined;
     out.unshift(...(child ? [l, child] : [l]));
-    if (layerProp(l, 'hideOthers')) break;
+    if (layerProp(l, 'hideOthers') && !slotHost(slide, l.id)) break;
   }
   return out;
 }
@@ -426,11 +445,18 @@ export class Runtime {
   /** Mở chồng một layer thường / bài học lên trên các layer đang mở. */
   private openStack(l: Layer) {
     const sid = this.state.slideId;
-    const reopen = !this.run.open.includes(l.id) && layerRevisit(l) === 'reset';
+    const opening = !this.run.open.includes(l.id);
+    const reopen = opening && layerRevisit(l) === 'reset';
     this.update((s) => {
       const run = s.runs[sid];
       run.open = [...run.open.filter((x) => x !== l.id), l.id];
       if (reopen) resetObjects(run, [l], this.rand);
+      // Bài học vừa mở: Focus theo "bật sẵn" của Khung chung; không còn Task thông tin nào đang hiện.
+      if (opening && l.lesson) {
+        if (l.lesson.shell?.focus?.default) run.focus[l.id] = true;
+        else delete run.focus[l.id];
+        delete run.info[l.id];
+      }
     });
   }
   /**
@@ -453,6 +479,7 @@ export class Runtime {
     this.update((s) => {
       const run = s.runs[sid];
       run.cur[parent.id] = task.id;
+      delete run.info[parent.id];
       if (old) {
         run.open = run.open.filter((x) => !oldTree.includes(x));
         closeFloats(s);
@@ -482,6 +509,8 @@ export class Runtime {
     this.update((s) => {
       const run = s.runs[sid];
       run.open = run.open.filter((x) => !drop.includes(x));
+      delete run.focus[id];
+      delete run.info[id];
       if (!slots) return;
       delete run.cur[id];
       closeFloats(s);
@@ -541,6 +570,84 @@ export class Runtime {
         for (const o of l.objects) if (quizDataOf(o)) out[o.id] = true;
     }
     return out;
+  }
+
+  // ----- Khung bài học khi dạy (SPEC §6.11) -----
+  /** Bài học đang thấy (layer có Task con hoặc có dữ liệu bài học), không có thì null. */
+  curLesson(): Layer | null {
+    const list = this.layers();
+    for (let i = list.length - 1; i >= 0; i--) if (!list[i].base && list[i].lesson) return list[i];
+    return null;
+  }
+  /**
+   * Bài học chứa đối tượng này qua một Task (đối tượng nằm trong Task hoặc trong layer phụ của Task).
+   * Khung nổi mở từ đối tượng như vậy giới hạn trong khung của bài học đó; nơi khác trả null.
+   */
+  hostLesson(objId: string | null): Layer | null {
+    const layerId = objId ? this.findObj(objId)?.layer.id : null;
+    const task = layerId ? slotHost(this.slide, layerId) : null;
+    return (task && this.slide.layers.find((l) => l.id === task.parent)) ?? null;
+  }
+  /** Các layer phụ đang mở của Task đang hiện (khung nổi tự dựng), dưới lên trên. */
+  taskFloats(): Layer[] {
+    const task = this.curTask();
+    if (!task) return [];
+    const tree = new Set(layerTree(this.slide, task.id).map((l) => l.id));
+    return this.layers().filter((l) => l.id !== task.id && tree.has(l.id));
+  }
+  /** Đóng khung nổi tự dựng trên cùng của Task đang hiện; không có thì trả false. */
+  closeTopFloat(): boolean {
+    const top = this.taskFloats().pop();
+    if (top) this.closeLayer(top.id);
+    return !!top;
+  }
+  focusOn(lessonId: string): boolean {
+    return !!this.run.focus[lessonId];
+  }
+  /** Bật / tắt Focus của một bài học đang mở. */
+  setFocus(lessonId: string, on: boolean) {
+    const sid = this.state.slideId;
+    if (!this.run.open.includes(lessonId) || this.focusOn(lessonId) === on) return;
+    this.update((s) => {
+      if (on) s.runs[sid].focus[lessonId] = true;
+      else delete s.runs[sid].focus[lessonId];
+    });
+  }
+  infoOf(lessonId: string): LessonInfo | null {
+    return this.run.info[lessonId] ?? null;
+  }
+  /**
+   * Hiện / rời một Task thông tin (Lesson plan, Take note) trong khung của bài học. Task đang hiện
+   * vẫn là Task hiện hành (không phát `leaveTask`, không đặt lại); khung nổi của nó đóng như khi
+   * bấm menu sang chỗ khác và không tự mở lại.
+   */
+  setInfo(lessonId: string, which: LessonInfo | null) {
+    const sid = this.state.slideId;
+    if (!this.run.open.includes(lessonId) || this.infoOf(lessonId) === which) return;
+    const drop = which ? this.taskFloats().map((l) => l.id) : [];
+    this.update((s) => {
+      const run = s.runs[sid];
+      if (!which) {
+        delete run.info[lessonId];
+        return;
+      }
+      run.info[lessonId] = which;
+      run.open = run.open.filter((x) => !drop.includes(x));
+      closeFloats(s);
+    });
+  }
+  /**
+   * Task trước / sau (phím Alt + ↑ / ↓): đi trong các Task không ẩn của bài học đang thấy, không
+   * quay vòng. Đang đứng ở Task ẩn (mở bằng trigger) thì tính từ vị trí của nó.
+   */
+  stepTask(dir: 1 | -1) {
+    const task = this.curTask();
+    if (!task?.parent) return;
+    const all = slotChildren(this.slide, task.parent);
+    const at = all.findIndex((t) => t.id === task.id);
+    const rest = dir > 0 ? all.slice(at + 1) : all.slice(0, at).reverse();
+    const next = rest.find((t) => !t.task?.hidden);
+    if (next) this.showLayer(next.id);
   }
 
   private layerOf(objId: string | null): string | null {

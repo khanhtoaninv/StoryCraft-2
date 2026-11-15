@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
-import type { Course, Layer, Slide } from '../core/types';
+import type { Box, Course, Layer, Slide } from '../core/types';
 import './lecture.css';
 import { assetSrc, ObjectView, type ViewCtx } from './ObjectView';
 import { Ambient, SceneView, sceneOf } from './Scene';
@@ -13,6 +13,7 @@ export function LayerView({
   dim,
   pass,
   paused,
+  clip,
   children,
 }: {
   layer: Layer;
@@ -22,6 +23,8 @@ export function LayerView({
   pass?: boolean;
   /** Khi dạy: layer nền đang tạm dừng (một layer phụ đang mở có `pauseBase`). */
   paused?: boolean;
+  /** Khi dạy: cắt đối tượng theo khung của layer cha (Task lấy khung bài học, SPEC §6.5). */
+  clip?: { box: Box; radius?: number };
   /** Phần thêm của layer: media theo loại, nút ✕. */
   children?: ReactNode;
 }) {
@@ -34,7 +37,9 @@ export function LayerView({
   const scene = sceneOf(layer, theme);
   const { w: fw, h: fh } = ctx.course.frame;
   // Khung nội dung riêng của layer thường: khi dạy cắt đối tượng theo khung; khi soạn chỉ vẽ viền.
-  const box = !layer.base && layerKind(layer.kind).box === 'clip' ? (layer.box ?? null) : null;
+  const box =
+    clip?.box ?? (!layer.base && layerKind(layer.kind).box === 'clip' ? (layer.box ?? null) : null);
+  const round = clip?.radius ? ` round ${clip.radius}px` : '';
   const objects = childrenOf(layer, null).map((o) => (
     <ObjectView key={o.id} obj={o} parent={null} ctx={full} />
   ));
@@ -69,7 +74,7 @@ export function LayerView({
           className="lt-layer__clip"
           data-testid="layer-clip"
           style={{
-            clipPath: `inset(${box.y}px ${fw - box.x - box.w}px ${fh - box.y - box.h}px ${box.x}px)`,
+            clipPath: `inset(${box.y}px ${fw - box.x - box.w}px ${fh - box.y - box.h}px ${box.x}px${round})`,
           }}
         >
           {objects}

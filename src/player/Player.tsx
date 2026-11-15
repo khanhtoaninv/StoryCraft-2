@@ -1,6 +1,7 @@
 // Trình dạy (SPEC §10): chạy bài từ một slide, xử lý bấm / phím, layer phụ, media, hiệu ứng.
 // Nội dung slide dùng theme bài giảng; thanh điều khiển là khung của app nên dùng token UI.
 import {
+  Fragment,
   useEffect,
   useMemo,
   useRef,
@@ -8,20 +9,27 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
-import { hasCloseButton } from '../core/layerKinds';
+import { hasCloseButton, layerKind } from '../core/layerKinds';
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
 import type { NoteData } from '../core/types';
 import { NotePeek, QuickNote, QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
+import {
+  lessonBounds,
+  LessonFloat,
+  LessonFrame,
+  LessonInfoPanel,
+  LessonShell,
+} from '../lecture/LessonView';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
 import { assetIdOf } from '../lecture/script';
 import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
 import { LayerView } from '../lecture/SlideView';
 import { Sound } from './media';
-import { basePaused, clickAudio, isSlot, mediaBadges, Runtime } from './runtime';
+import { basePaused, clickAudio, isSlot, mediaBadges, Runtime, slotChildren } from './runtime';
 import { toolsFor } from './tools';
 import { Confetti, ZoomView } from './Zoom';
 import './player.css';
@@ -113,6 +121,26 @@ export function Player({
   // Icon Note mở hai bước (SPEC §10.4, bản 1.4): khung nhỏ cạnh nút, bấm phóng to mới mở khung Note.
   const [bigNote, setBigNote] = useState<string | null>(null);
   const noteBig = !!note && bigNote === quickKey;
+  // Chỗ thật trên slide của đối tượng vừa mở khung nổi (đo lúc bấm): đối tượng nằm trong Block không
+  // có tọa độ riêng, nên khung nhỏ của Note lấy chỗ đo được.
+  const [peekAt, setPeekAt] = useState<{
+    id: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  } | null>(null);
+  // Khung nổi mở từ đối tượng trong Task: giới hạn trong khung nội dung của bài học (SPEC §6.11).
+  const boundsOf = (objId: string | null) => {
+    const lesson = rt.hostLesson(objId);
+    return lesson ? lessonBounds(course, lesson) : null;
+  };
+  const quickBounds = boundsOf(st.quick);
+  const zoomBounds = boundsOf(st.zoom);
+  // Ảnh phóng to trong Task: có thêm chế độ toàn màn hình (ngoài Task khung đã phủ cả slide).
+  const zoomKey = st.zoom ? `${st.floatGen}:${st.zoom}` : null;
+  const [zoomFullOf, setZoomFullOf] = useState<string | null>(null);
+  const zoomFull = !!zoomBounds && !!zoomKey && zoomFullOf === zoomKey;
   // Khung Script (SPEC §10.4, §12.4): tệp âm đang mở script, đối tượng phát âm đó, slide mở khung.
   // Sang slide khác hoặc đổi / rời Task (`floatGen` đổi) thì khung tự đóng, không tự mở lại.
   const [scriptOf, setScriptOf] = useState<{
@@ -126,6 +154,13 @@ export function Player({
     scriptOf && scriptOf.slide === st.slideId && scriptOf.gen === st.floatGen ? scriptOf : null;
   const scriptAsset = scriptView ? course.library[assetIdOf(scriptView.ref) ?? ''] : undefined;
   const scriptOpen = !!scriptAsset?.script?.lines.length;
+  // Nguồn phát của Script là id đối tượng, hoặc "id:khóa" với âm của card.
+  const scriptBounds = scriptView ? boundsOf(scriptView.source?.split(':')[0] ?? null) : null;
+  // Một khung nổi đang toàn màn hình: không đổi Task được (SPEC §6.11).
+  const anyFull =
+    (scriptOpen && !!scriptView?.full) ||
+    (!!st.quick && quickFull && (!note || noteBig)) ||
+    zoomFull;
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
     at: 0,
     hold: null,
@@ -149,6 +184,12 @@ export function Player({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      // Alt + ↑ / ↓: Task trước / sau (lựa chọn thêm bên cạnh bấm menu, SPEC §6.11).
+      if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && rt.curTask()) {
+        e.preventDefault();
+        if (!anyFull) rt.stepTask(e.key === 'ArrowDown' ? 1 : -1);
+        return;
+      }
       // Khung Script đang mở: Esc lùi một tầng; phím khác không chuyển slide.
       if (scriptOpen) {
         if (e.key === 'Escape') setScriptOf((v) => (v && v.full ? { ...v, full: false } : null));
@@ -158,8 +199,14 @@ export function Player({
         if (rt.getState().quick) {
           if (quickFull && (!note || noteBig) && quickKey) setFullOf({ id: quickKey, full: false });
           else closeQuick();
-        } else if (rt.getState().zoom) rt.closeZoom();
-        else if (mode === 'preview') onExit();
+        } else if (rt.getState().zoom) {
+          if (zoomFull) setZoomFullOf(null);
+          else rt.closeZoom();
+        } else if (rt.closeTopFloat()) {
+          // Đã đóng khung nổi tự dựng trên cùng của Task.
+        } else if (rt.curLesson() && rt.focusOn(rt.curLesson()!.id)) {
+          rt.setFocus(rt.curLesson()!.id, false);
+        } else if (mode === 'preview') onExit();
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -184,7 +231,7 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit, quickFull, quickKey, scriptOpen, note, noteBig]);
+  }, [rt, mode, onExit, quickFull, quickKey, scriptOpen, note, noteBig, anyFull, zoomFull]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -369,6 +416,59 @@ export function Player({
   const index = rt.slideIndex;
   const tools = toolsFor(slide);
 
+  // Khung bài học khi dạy (SPEC §6.11): bài học đang thấy, Task đang hiện và các khung nổi tự dựng
+  // của Task. Khung (tên bài, hai menu, ✕, Focus, thanh Task) vẽ ngay trên nhóm layer đó; layer
+  // thường mở sau bài học nằm trên khung như mọi layer phụ.
+  const lesson = layers.find((l) => !l.base && layerKind(l.kind).box === 'frame') ?? null;
+  const task = lesson ? (layers.find((l) => isSlot(l) && l.parent === lesson.id) ?? null) : null;
+  const floatIds = new Set(lesson ? rt.taskFloats().map((l) => l.id) : []);
+  const shellAt = lesson
+    ? layers.reduce(
+        (at, l, i) => (l.id === lesson.id || l.id === task?.id || floatIds.has(l.id) ? i : at),
+        -1,
+      )
+    : -1;
+  const info = lesson ? rt.infoOf(lesson.id) : null;
+  const menuTasks = lesson ? slotChildren(slide, lesson.id).filter((t) => !t.task?.hidden) : [];
+  const taskNo = task ? menuTasks.findIndex((t) => t.id === task.id) + 1 : 0;
+  const shell = lesson && (
+    <Fragment key="lesson-shell">
+      {info && <LessonInfoPanel course={course} lesson={lesson} which={info} />}
+      <LessonShell
+        course={course}
+        lesson={lesson}
+        tasks={menuTasks}
+        current={task?.id ?? null}
+        onTask={(id) => {
+          // Bấm số của Task đang hiện khi đang xem Task thông tin: chỉ rời Task thông tin.
+          rt.setInfo(lesson.id, null);
+          rt.showLayer(id);
+        }}
+        onInfo={(which) => rt.setInfo(lesson.id, info === which ? null : which)}
+        onClose={() => rt.closeLayer(lesson.id)}
+        play={{
+          focus: rt.focusOn(lesson.id),
+          onFocus: (on) => rt.setFocus(lesson.id, on),
+          info,
+          infoOff: { note: 'Take note chưa dùng được ở bản này' },
+          // Đang xem Task thông tin thì thanh Task (lệnh của Task) tạm ẩn.
+          bar:
+            task && !info
+              ? {
+                  name: taskNo ? `${taskNo} · ${task.name}` : task.name,
+                  commands: rt.taskCommands(task).map((c) => ({
+                    id: c.id,
+                    label: c.label,
+                    active: c.active?.(rt, task),
+                  })),
+                  onCommand: (id) => rt.runTaskCommand(id),
+                }
+              : null,
+        }}
+      />
+    </Fragment>
+  );
+
   return (
     <div
       className="pl"
@@ -401,7 +501,21 @@ export function Player({
               // Âm bấm chung phát theo đối tượng có kiểu bấm, không phụ thuộc trigger.
               const pressId = id ?? pressTarget(e.target);
               if (pressId) pressSound(pressId);
-              if (id) rt.interact('click', id);
+              if (!id) return;
+              rt.interact('click', id);
+              // Vừa mở khung nổi: ghi chỗ thật của đối tượng trên slide (đơn vị logic).
+              const el = frameRef.current?.querySelector(`[data-oid="${CSS.escape(id)}"]`);
+              const fr = frameRef.current?.getBoundingClientRect();
+              if (rt.getState().quick !== id || !el || !fr?.width) return;
+              const r = el.getBoundingClientRect();
+              const k = course.frame.w / fr.width;
+              setPeekAt({
+                id,
+                x: (r.left - fr.left) * k,
+                y: (r.top - fr.top) * k,
+                w: r.width * k,
+                h: r.height * k,
+              });
             }}
             onDoubleClick={(e) => {
               const id = pick(e.target, ['dblclick']);
@@ -414,44 +528,88 @@ export function Player({
               data-transition={slide.settings?.transition ?? 'none'}
             >
               {layers.map((l, i) => {
-                // Task vẽ ngay trên layer bài học và phủ khung nội dung, nên nút ✕ của bài học được vẽ
-                // trong lớp của Task đang hiện để vẫn bấm được (khung bài học đầy đủ: đợt 7.4).
-                const next = layers[i + 1];
-                const covered = !!next && isSlot(next) && next.parent === l.id;
-                const closes = isSlot(l) ? layers.find((x) => x.id === l.parent) : l;
-                return (
-                  <LayerView
-                    key={l.id}
+                const media = !l.base && (
+                  <LayerMedia
+                    course={course}
                     layer={l}
-                    ctx={ctx}
-                    pass={!l.base && (isSlot(l) || l.props?.blockBelow === false)}
-                    paused={l.base && paused}
-                  >
-                    {!l.base && (
-                      <LayerMedia
-                        course={course}
-                        layer={l}
-                        play
-                        onMedia={(ev, el) => onLayerMedia(l, ev, el)}
-                      />
-                    )}
-                    {closes && !covered && hasCloseButton(closes) && (
-                      <LayerClose
-                        course={course}
-                        layer={closes}
-                        onClose={() => rt.closeLayer(closes.id)}
-                      />
-                    )}
-                  </LayerView>
+                    play
+                    onMedia={(ev, el) => onLayerMedia(l, ev, el)}
+                  />
                 );
+                const float = !!lesson && floatIds.has(l.id);
+                let view;
+                if (l.id === lesson?.id) {
+                  // Layer bài học: nền khung nội dung (và màn rỗng khi chưa có Task); ✕ nằm ở khung.
+                  view = (
+                    <LayerView key={l.id} layer={l} ctx={ctx} pass={l.props?.blockBelow === false}>
+                      {media}
+                      <LessonFrame course={course} lesson={l} task={task} empty={!task} />
+                    </LayerView>
+                  );
+                } else if (isSlot(l)) {
+                  // Task: vẽ trên khung nội dung, bị cắt theo khung (SPEC §6.5).
+                  view = (
+                    <LayerView
+                      key={l.id}
+                      layer={l}
+                      ctx={ctx}
+                      pass
+                      clip={
+                        lesson && l.parent === lesson.id ? lessonBounds(course, lesson) : undefined
+                      }
+                    >
+                      {media}
+                    </LayerView>
+                  );
+                } else {
+                  view = (
+                    <LayerView
+                      key={l.id}
+                      layer={l}
+                      ctx={ctx}
+                      pass={float || (!l.base && l.props?.blockBelow === false)}
+                      paused={l.base && paused}
+                    >
+                      {media}
+                      {!float && hasCloseButton(l) && (
+                        <LayerClose course={course} layer={l} onClose={() => rt.closeLayer(l.id)} />
+                      )}
+                    </LayerView>
+                  );
+                  // Layer phụ của Task đang hiện: khung nổi tự dựng trong khung bài học, luôn có ✕.
+                  if (float)
+                    view = (
+                      <LessonFloat
+                        key={l.id}
+                        course={course}
+                        lesson={lesson}
+                        layer={l}
+                        onClose={() => rt.closeLayer(l.id)}
+                      >
+                        {view}
+                      </LessonFloat>
+                    );
+                }
+                return i === shellAt ? [view, shell] : view;
               })}
             </div>
-            {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
+            {zoomSrc && (
+              <ZoomView
+                key={zoomKey}
+                course={course}
+                src={zoomSrc}
+                onClose={() => rt.closeZoom()}
+                bounds={zoomBounds}
+                full={zoomFull}
+                onFull={(full) => setZoomFullOf(full ? zoomKey : null)}
+              />
+            )}
             {note && !noteBig && quickObj && (
               <NotePeek
                 key={`peek:${quickObj.id}`}
                 course={course}
-                obj={quickObj}
+                bounds={quickBounds}
+                obj={quickObj.parent && peekAt?.id === quickObj.id ? peekAt : quickObj}
                 title={String(note.title ?? '')}
                 body={String(note.body ?? '')}
                 onOpen={() => setBigNote(quickKey)}
@@ -462,6 +620,7 @@ export function Player({
               <QuickNote
                 key={quickObj!.id}
                 course={course}
+                bounds={quickBounds}
                 title={String(note.title ?? '')}
                 body={String(note.body ?? '')}
                 full={quickFull}
@@ -473,6 +632,7 @@ export function Player({
               <QuickVideo
                 key={quickObj.id}
                 course={course}
+                bounds={quickBounds}
                 src={quickObj.config.src}
                 name={quickObj.name}
                 full={quickFull}
@@ -485,6 +645,7 @@ export function Player({
               <QuickScript
                 key={scriptView!.ref}
                 course={course}
+                bounds={scriptBounds}
                 name={scriptAsset!.name}
                 script={scriptAsset!.script!}
                 audio={scriptAudio}

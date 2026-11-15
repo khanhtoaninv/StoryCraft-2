@@ -53,6 +53,12 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   bulb: (
     <path d="M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z" />
   ),
+  focus: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
+    </>
+  ),
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
@@ -72,6 +78,7 @@ const CONTROL_ICONS = new Set([
   'expand',
   'shrink',
   'script',
+  'focus',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

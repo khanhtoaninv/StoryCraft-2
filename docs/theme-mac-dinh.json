@@ -64,7 +64,10 @@
       "menuActiveText": "onPrimary",
       "frameBg": "card",
       "frameRadius": 24,
-      "framePad": 28
+      "framePad": 28,
+      "focusDim": 0.8,
+      "decor": "muted",
+      "decorOpacity": 0.25
     },
     "motion": {
       "press": "sink",

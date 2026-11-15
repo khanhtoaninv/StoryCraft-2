@@ -1,6 +1,7 @@
 // Khung xem ảnh phóng to khi dạy (SPEC §10.2): kéo để dời, cuộn để phóng, nút lớn.
 import { useRef, useState, type PointerEvent } from 'react';
 import type { Course } from '../core/types';
+import type { FloatBounds } from '../lecture/FloatView';
 import { ControlButton } from '../lecture/LayerMedia';
 import { colorOf, unit } from '../lecture/theme';
 
@@ -11,13 +12,24 @@ export function ZoomView({
   course,
   src,
   onClose,
+  bounds,
+  full,
+  onFull,
 }: {
   course: Course;
   src: string;
   onClose: () => void;
+  /**
+   * Ảnh phóng to từ Task (SPEC §6.11): khung chỉ phủ khung nội dung của bài học, có nút toàn màn
+   * hình; ở toàn màn hình ✕ thu về khung, ✕ lần nữa mới đóng.
+   */
+  bounds?: FloatBounds | null;
+  full?: boolean;
+  onFull?: (full: boolean) => void;
 }) {
   const theme = course.theme;
   const u = unit(course.frame);
+  const lim = bounds && !full ? bounds.box : null;
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; px: number; py: number; k: number } | null>(null);
@@ -35,7 +47,7 @@ export function ZoomView({
       y: e.clientY,
       px: pos.x,
       py: pos.y,
-      k: course.frame.w / r.width,
+      k: (lim?.w ?? course.frame.w) / r.width,
     };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -50,7 +62,19 @@ export function ZoomView({
       className="lt-zoom"
       data-testid="zoom-view"
       data-zoom={zoom}
-      style={{ background: colorOf(theme, 'overlay') }}
+      data-full={bounds && full ? '1' : undefined}
+      data-bounded={bounds ? '1' : undefined}
+      style={{
+        background: colorOf(theme, 'overlay'),
+        ...(lim && {
+          inset: 'auto',
+          left: lim.x,
+          top: lim.y,
+          width: lim.w,
+          height: lim.h,
+          borderRadius: bounds!.radius,
+        }),
+      }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={() => (drag.current = null)}
@@ -84,13 +108,24 @@ export function ZoomView({
           disabled={zoom >= MAX}
           onClick={() => change(zoom * 1.5)}
         />
+        {bounds && onFull && (
+          <ControlButton
+            theme={theme}
+            u={u}
+            icon={full ? 'shrink' : 'expand'}
+            label={full ? 'Thu nhỏ' : 'Toàn màn hình'}
+            plain
+            onClick={() => onFull(!full)}
+            testId="zoom-full"
+          />
+        )}
         <ControlButton
           theme={theme}
           u={u}
           icon="close"
-          label="Đóng ảnh"
+          label={bounds && full ? 'Thu về khung' : 'Đóng ảnh'}
           plain
-          onClick={onClose}
+          onClick={bounds && full && onFull ? () => onFull(false) : onClose}
           testId="zoom-close"
         />
       </div>

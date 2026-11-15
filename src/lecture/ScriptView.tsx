@@ -5,7 +5,7 @@
 // Script nhập tay (chưa có thời gian) chỉ để hiển thị: không tô, không nhảy.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AudioScript, Course } from '../core/types';
-import { docSizes, FloatFrame } from './FloatView';
+import { docSizes, FloatFrame, type FloatBounds } from './FloatView';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
 import { RichText, runNode } from './RichText';
 import { activeLine, activeWord, isTimed, lineWords, wordPieces, wordStarts } from './script';
@@ -41,8 +41,10 @@ export function QuickScript({
   full,
   onFull,
   onClose,
+  bounds,
 }: {
   course: Course;
+  bounds?: FloatBounds | null;
   name: string;
   script: AudioScript;
   audio: ScriptAudio;
@@ -171,6 +173,7 @@ export function QuickScript({
       onClose={onClose}
       label={`Script: ${name}`}
       testId="quick-script"
+      bounds={bounds}
     >
       <div
         className="lt-script"
