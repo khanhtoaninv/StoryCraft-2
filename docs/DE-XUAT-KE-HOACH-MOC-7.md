@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 7 · Layer Bài học và Task (kiến trúc H)
 
-**Trạng thái:** bản nháp chờ duyệt (15/11/2026). Duyệt xong thì thay khối "Mốc 7" trong `KE-HOACH-DUNG.md` bằng mục 9 dưới đây.
+**Trạng thái:** đã duyệt (15/11/2026) và **đã đưa vào `KE-HOACH-DUNG.md`** (khối Mốc 7). Tệp này là kế hoạch chi tiết từng đợt, dùng khi code.
 **Căn cứ:** `docs/DE-XUAT-LAYER-TASK-H.md` (đặc tả H, đã duyệt tạm), và lần kiểm H trên bản sao của app (schema, runtime, trình soạn thật) ngày 15/11/2026.
 Ký hiệu: § = mục của đặc tả H (Phần B = mục 6 mới, Phần C = các mục khác của `SPEC.md`).
 

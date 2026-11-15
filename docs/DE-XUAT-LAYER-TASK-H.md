@@ -1,6 +1,6 @@
 # Đề xuất đặc tả · Layer Bài học và Task · kiến trúc H
 
-**Trạng thái:** bản nháp chờ chủ sản phẩm duyệt (15/11/2026). Duyệt xong thì thay **toàn bộ mục 6** của `SPEC.md` 1.4 bằng Phần B và sửa các mục liên quan theo Phần C; `SPEC.md` lên bản 1.5.
+**Trạng thái:** đã duyệt tạm (15/11/2026; chủ sản phẩm: "tạm đồng ý các đề xuất, sau này vào thực tế sẽ tinh chỉnh") và **đã đưa vào `SPEC.md` bản 1.5** (mục 6 và các mục liên quan). Tệp này giữ làm bản ghi nguồn; khi lệch thì `SPEC.md` thắng.
 
 **Nguồn:** thảo luận phiên 15/11/2026 (mốc 7), các bản thử artifact kiến trúc H, và lần kiểm H trên bản sao của app (schema, runtime, trình soạn thật).
 
