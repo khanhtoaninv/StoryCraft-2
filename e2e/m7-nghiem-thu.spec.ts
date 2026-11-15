@@ -133,9 +133,9 @@ test('4. enterTask / leaveTask đúng nguồn và đúng thứ tự khi bấm th
   await openSample(page);
   await editCourse(
     page,
-    `const s = d.scenes[0].slides[0];
+    `const sl = d.scenes[0].slides[0];
      const t = (id, event, source, value) =>
-       s.triggers.push({ id, event, source, action: 'emit', target: null, value, conds: [] });
+       sl.triggers.push({ id, event, source, action: 'emit', target: null, value, conds: [] });
      t('tn1', 'enterTask', null, 'vao');
      t('tn2', 'enterTask', 'tk2', 'vao2');
      t('tn3', 'leaveTask', 'tk1', 'roi1');
