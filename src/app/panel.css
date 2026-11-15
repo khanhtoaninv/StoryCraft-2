@@ -626,3 +626,70 @@
 .pn-speech__count[data-over] {
   color: var(--ui-danger);
 }
+
+/* Panel của Layer Bài học và Task (SPEC §6.8). */
+.pn-menuhost {
+  position: relative;
+}
+.pn-list {
+  display: flex;
+  flex-direction: column;
+}
+.pn-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-1);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.pn-list__row:hover {
+  background: var(--ui-surfaceAlt);
+}
+.pn-list__num {
+  flex: none;
+  min-width: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.pn-list__meta {
+  flex: none;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.pn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-2);
+}
+.pn-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ui-space-1);
+}
+.pn-preset {
+  height: 36px;
+  padding: var(--ui-space-1);
+}
+.pn-preset[aria-pressed='true'] {
+  border-color: var(--ui-accentStrong);
+  background: var(--ui-selection);
+}
+.pn-glyph {
+  width: 100%;
+  height: 100%;
+  gap: 2px;
+}
+.pn-glyph > i {
+  display: block;
+  min-height: 4px;
+  border-radius: 2px;
+  background: var(--ui-textMuted);
+}

@@ -22,6 +22,7 @@ import {
   planLayerCopy,
   removeLayerTree,
   rescaleCourse,
+  rootBlockOf,
   rootsOnly,
   tasksOf,
   typeName,
@@ -31,6 +32,7 @@ import {
 import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
+import { lastPaneOf } from '../core/taskLayout';
 import { MAX_ITEMS } from '../core/types';
 import type {
   Asset,
@@ -91,9 +93,18 @@ const isFree = (o: Obj) => !o.parent || !!o.free;
 
 // ---------- Chọn ----------
 
+/** id Block gốc nếu layer là Task (SPEC §6.5); layer khác thì null. */
+export function taskRootId(layer: Layer): string | null {
+  return layer.kind === 'task' ? (rootBlockOf(layer)?.id ?? null) : null;
+}
+/** Cấp chứa đối tượng "ngoài cùng" của layer: Block gốc với Task, cấp layer (null) với layer khác. */
+export const topScope = (layer: Layer): string | null => taskRootId(layer);
+
 /** Đối tượng thực sự được chọn khi bấm vào `id`, theo cấp đang "vào trong" (SPEC §8.4). */
 export function targetFor(layer: Layer, id: string, scope: string | null): string {
   const path = [id, ...ancestorIds(layer, id)];
+  // Block gốc của Task là nền của Task, không phải một cấp chọn: bấm con của nó là chọn thẳng con.
+  if (path.length > 1 && path[path.length - 1] === taskRootId(layer)) path.pop();
   if (scope) {
     const i = path.indexOf(scope);
     if (i > 0) return path[i - 1];
@@ -178,6 +189,8 @@ export function escapeLevel() {
   }
   if (s.scope) {
     const block = findObj(layer, s.scope);
+    // Ra khỏi Block gốc của Task = về cấp Task (không chọn Block gốc).
+    if (block && block.id === taskRootId(layer)) return store.select([], { scope: null });
     return store.select(block ? [block.id] : [], { scope: block?.parent ?? null });
   }
   if (s.sel.length) store.select([]);
@@ -185,20 +198,48 @@ export function escapeLevel() {
 
 export function selectAll() {
   const { s, course, layer } = cur();
-  const ids = childrenOf(layer, s.scope)
+  const scope = s.scope ?? topScope(layer);
+  const ids = childrenOf(layer, scope)
     .filter((o) => !o.locked)
     .filter((o) => !(o.type === 'backdrop' && o.w >= course.frame.w && o.h >= course.frame.h))
     .map((o) => o.id);
-  store.select(ids, { scope: s.scope, groupScope: null });
+  store.select(ids, { scope, groupScope: null });
 }
 
 // ---------- Chèn ----------
 
-function addObjects(label: string, objs: Obj[], selectIds: string[]) {
+/**
+ * Chỗ nhận đối tượng chèn mới khi đang soạn một Task và không thả vào điểm cụ thể (SPEC §6.7): Block
+ * đang chọn (hoặc Block đang "vào trong"), không thì màn cuối / Block gốc. Null = đặt tự do (layer
+ * thường, hoặc Task đang bật "Chèn dạng tự do").
+ */
+function taskFlowHost(layer: Layer, s: { sel: string[]; scope: string | null }): Obj | null {
+  if (layer.kind !== 'task' || readPref('task.insertFree', false)) return null;
+  const one = s.sel.length === 1 ? findObj(layer, s.sel[0]) : null;
+  if (one?.type === 'block') return one;
+  const scoped = s.scope ? findObj(layer, s.scope) : null;
+  return scoped?.type === 'block' ? scoped : lastPaneOf(layer);
+}
+function addObjects(label: string, objs: Obj[], selectIds: string[], at?: unknown) {
+  const { s, layer } = cur();
+  const host = at ? null : taskFlowHost(layer, s);
+  if (host) {
+    let order = Math.max(-1, ...childrenOf(layer, host.id).map((o) => o.order ?? 0));
+    for (const o of objs) {
+      if (o.parent) continue;
+      o.parent = host.id;
+      o.order = ++order;
+      o.x = 0;
+      o.y = 0;
+      if (o.type === 'text') o.sizing = { w: 'fill', h: 'hug' };
+      else if (['block', 'contentCard', 'quizCard'].includes(o.type))
+        o.sizing = { w: 'fill', h: 'fill' };
+    }
+  }
   const ok = editLayer(label, (l) => {
     for (const o of objs) l.objects.push(o);
   });
-  if (ok) store.select(selectIds, { scope: null, groupScope: null });
+  if (ok) store.select(selectIds, { scope: host?.id ?? null, groupScope: null });
 }
 
 export function insertObject(
@@ -208,7 +249,7 @@ export function insertObject(
 ) {
   const { course } = cur();
   const obj = { ...makeObject(kind, course.frame, at?.x, at?.y), ...patch };
-  addObjects(`Chèn ${obj.name}`, [obj], [obj.id]);
+  addObjects(`Chèn ${obj.name}`, [obj], [obj.id], at);
   return obj.id;
 }
 
@@ -328,7 +369,7 @@ export function insertBlockTemplate(tpl: BlockTemplate, at?: { x: number; y: num
         }),
       );
   }
-  addObjects('Chèn Block', [root, ...kids], [root.id]);
+  addObjects('Chèn Block', [root, ...kids], [root.id], at);
   return root.id;
 }
 
@@ -842,7 +883,7 @@ export function insertTemplate(templateId: string, at?: { x: number; y: number }
   const root = copies.find((o) => !o.parent) ?? copies[0];
   root.x = Math.round((at?.x ?? course.frame.w / 2) - root.w / 2);
   root.y = Math.round((at?.y ?? course.frame.h / 2) - root.h / 2);
-  addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id]);
+  addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id], at);
 }
 export async function deleteTemplate(templateId: string) {
   const tpl = (store.course.templates ?? []).find((t) => t.id === templateId);
@@ -934,14 +975,14 @@ export function insertCard(presetId: string, at?: { x: number; y: number }) {
   const p = cardPreset(presetId);
   if (!p) return null;
   const obj = placed('contentCard', p.name, p.size, { card: makeCard(p.id) as never }, at);
-  addObjects(`Chèn Content Card ${p.name}`, [obj], [obj.id]);
+  addObjects(`Chèn Content Card ${p.name}`, [obj], [obj.id], at);
   return obj.id;
 }
 export function insertQuiz(presetId: string, at?: { x: number; y: number }) {
   const p = quizPreset(presetId);
   if (!p) return null;
   const obj = placed('quizCard', 'Quiz Card', p.size, { quiz: makeQuiz(p.id) as never }, at);
-  addObjects(`Chèn Quiz Card ${p.name}`, [obj], [obj.id]);
+  addObjects(`Chèn Quiz Card ${p.name}`, [obj], [obj.id], at);
   return obj.id;
 }
 /** Đổi mẫu (hoặc dạng) của card / quiz đang chọn; nội dung đã nhập được giữ. */
@@ -986,7 +1027,7 @@ const QUIZ_OBJ: Record<QuizObjType, { size: [number, number]; config: Record<str
 export function insertQuizObj(type: QuizObjType, at?: { x: number; y: number }) {
   const spec = QUIZ_OBJ[type];
   const obj = placed(type, typeName(type), spec.size, { config: structuredClone(spec.config) }, at);
-  addObjects(`Chèn ${obj.name}`, [obj], [obj.id]);
+  addObjects(`Chèn ${obj.name}`, [obj], [obj.id], at);
   return obj.id;
 }
 
@@ -1926,9 +1967,12 @@ export async function deleteLayer(layerId: string) {
     danger: true,
   });
   if (!r.ok) return;
-  store.edit(`Xóa ${what}`, (d) => {
+  const wasHere = impact.layers.some((l) => l.id === store.getState().layerId);
+  const ok = store.edit(`Xóa ${what}`, (d) => {
     removeLayerTree(draftSlide(d, slideId), layerId);
   });
+  // Xóa Task đang soạn: ở lại trong bài học (không nhảy về layer nền).
+  if (ok && wasHere && layer.kind === 'task' && layer.parent) store.gotoLayer(layer.parent);
 }
 /**
  * Kéo thả layer phụ tới vị trí `index` (layer nền luôn ở đầu mảng = dưới cùng). Task chỉ đổi thứ tự

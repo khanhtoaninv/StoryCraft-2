@@ -1,11 +1,12 @@
 // Thanh bên chia hai nửa: nửa trên Scene / Slide; nửa dưới Layer của slide đang mở, mỗi layer
 // chứa cây đối tượng của nó (đối tượng chỉ hiện ở layer). Trash là thanh ngang dưới màn thao tác.
 import { useState, type DragEvent, type ReactNode } from 'react';
-import { childrenOf, typeName } from '../core/courseOps';
+import { childrenOf, ownedLayersOf, tasksOf, typeName } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, ObjType } from '../core/types';
 import { SlideThumb } from '../lecture/SlideView';
 import { EditableName } from '../ui/EditableName';
+import { Menu, revealSection } from '../ui/fields';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { readPref, writePref } from '../ui/prefs';
@@ -31,6 +32,13 @@ import {
   toggleLock,
 } from './commands';
 import { store, useEditor } from './ctx';
+import {
+  addTaskFromTemplate,
+  gotoTask,
+  taskTemplateItems,
+  taskType,
+  toggleTaskHidden,
+} from './taskOps';
 import './sidebar.css';
 
 export const KIND_ICON: Record<ObjType, IconName> = {
@@ -211,10 +219,193 @@ function ObjRow({
   );
 }
 
+/** Thụt lề của một dòng layer theo cấp trong cây (Task và layer phụ của Task nằm dưới bài học). */
+const layerPad = (depth: number) => (depth ? { paddingLeft: 8 + depth * 14 } : undefined);
+
+/**
+ * Một layer trong cây: dòng layer, rồi (khi mở) cây đối tượng. Layer bài học hiện cây riêng
+ * (SPEC §6.7): Lesson plan, Take note, các Task theo thứ tự menu, layer phụ của Task dưới Task đó.
+ */
+function LayerNode({
+  l,
+  depth,
+  open: openMap,
+  setOpen,
+  number,
+}: {
+  l: Layer;
+  depth: number;
+  open: Record<string, boolean>;
+  setOpen: (id: string, open: boolean) => void;
+  /** Số thứ tự trên menu phải (chỉ Task). */
+  number?: number;
+}) {
+  const layerId = useEditor((s) => s.layerId);
+  const slide = store.slide;
+  const index = slide.layers.indexOf(l);
+  const current = l.id === layerId;
+  const isTask = l.kind === 'task';
+  const isLesson = l.kind === 'lesson';
+  const tasks = isLesson ? tasksOf(slide, l.id) : [];
+  const owned = isTask ? ownedLayersOf(slide, l) : [];
+  // Chưa bấm: layer đang soạn mở cây đối tượng; bài học luôn mở cây Task.
+  const open = openMap[l.id] ?? (current || isLesson);
+  const [menu, setMenu] = useState(false);
+  const what = isTask ? 'Task' : 'layer';
+  return (
+    <div>
+      <div
+        className="sb-row sb-row--layer"
+        aria-current={current}
+        data-testid="layer-row"
+        data-layer-row={l.id}
+        data-task-row={isTask ? number : undefined}
+        style={layerPad(depth)}
+        onClick={() => !current && (isTask ? gotoTask(l.id) : store.gotoLayer(l.id))}
+        {...(l.base ? {} : dragProps('layer', l.id))}
+        {...dropProps('layer', (id) => moveLayer(id, isTask ? index : index + 1))}
+      >
+        <button
+          type="button"
+          className="sb-twist"
+          aria-label={open ? `Thu gọn ${what}` : `Mở ${what}`}
+          aria-expanded={open}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(l.id, !open);
+          }}
+        >
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} />
+        </button>
+        {isTask ? (
+          <span className="sb-num" title={`Task ${number} trên menu`}>
+            {number}
+          </span>
+        ) : (
+          <Icon name={layerKind(l.kind).icon as IconName} />
+        )}
+        <EditableName id={l.id} value={l.name} onCommit={(v) => renameLayer(l.id, v)} />
+        {isTask && <span className="sb-type">{taskType(l)}</span>}
+        {isTask && l.task?.hidden && (
+          <span className="sb-flag" title="Ẩn khỏi menu khi dạy">
+            <Icon name="eyeOff" />
+          </span>
+        )}
+        {!isTask && (
+          <span className="sb-count" title="Số đối tượng của layer">
+            {l.objects.length}
+          </span>
+        )}
+        {/* Layer nền (Base layer) không xóa, không nhân đôi, không dời được. Dòng Task hẹp nên nút
+            thao tác chỉ hiện khi rê chuột / có tiêu điểm. */}
+        {!l.base && (
+          <span className={isTask ? 'sb-actions' : 'sb-actions sb-actions--on'}>
+            {isTask && (
+              <IconButton
+                icon={l.task?.hidden ? 'eyeOff' : 'eye'}
+                label={l.task?.hidden ? 'Hiện Task trên menu' : 'Ẩn Task khỏi menu'}
+                pressed={!!l.task?.hidden}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleTaskHidden(l.id);
+                }}
+              />
+            )}
+            <IconButton
+              icon="copy"
+              label={`Nhân đôi ${what}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                duplicateLayer(l.id);
+              }}
+            />
+            <IconButton
+              icon="trash"
+              label={`Xóa ${what}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                void deleteLayer(l.id);
+              }}
+            />
+          </span>
+        )}
+      </div>
+      {open && isLesson && (
+        <div role="group" data-testid="lesson-tree">
+          {(['Lesson plan', 'Take note'] as const).map((name) => (
+            <div
+              key={name}
+              className="sb-row sb-row--info"
+              data-testid="info-row"
+              style={layerPad(depth + 1)}
+              onClick={() => {
+                store.gotoLayer(l.id);
+                revealSection('Task thông tin');
+              }}
+            >
+              <Icon name="text" />
+              <span className="ui-name">{name}</span>
+            </div>
+          ))}
+          {tasks.map((t, i) => (
+            <LayerNode
+              key={t.id}
+              l={t}
+              depth={depth + 1}
+              open={openMap}
+              setOpen={setOpen}
+              number={i + 1}
+            />
+          ))}
+          <div
+            className="sb-row sb-row--add"
+            style={layerPad(depth + 1)}
+            {...dropProps('layer', (id) =>
+              moveLayer(
+                id,
+                tasks.length ? slide.layers.indexOf(tasks[tasks.length - 1]) + 1 : index + 1,
+              ),
+            )}
+          >
+            <button
+              type="button"
+              className="ui-btn ui-btn--line sb-add"
+              data-testid="add-task"
+              aria-haspopup="menu"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              <Icon name="plus" />
+              Task
+            </button>
+            {menu && (
+              <Menu
+                items={taskTemplateItems()}
+                onPick={(key) => void addTaskFromTemplate(l.id, key)}
+                onClose={() => setMenu(false)}
+              />
+            )}
+          </div>
+        </div>
+      )}
+      {open && !isLesson && (
+        <div role="group" data-testid={current ? 'obj-tree' : 'obj-tree-other'}>
+          <ObjRows layer={l} parent={null} depth={depth + 2} />
+          {l.objects.length === 0 && <p className="empty sb-empty">Chưa có đối tượng.</p>}
+        </div>
+      )}
+      {/* Layer phụ của Task hiện dưới Task đó, kể cả khi cây đối tượng của Task đang thu. */}
+      {owned.map((x) => (
+        <LayerNode key={x.id} l={x} depth={depth + 1} open={openMap} setOpen={setOpen} />
+      ))}
+    </div>
+  );
+}
+
 export function Sidebar({ width }: { width: number }) {
   const course = useEditor((s) => s.course)!;
   const slideId = useEditor((s) => s.slideId);
-  const layerId = useEditor((s) => s.layerId);
+  useEditor((s) => s.layerId);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
     readPref('scenes.collapsed', {}),
   );
@@ -226,7 +417,16 @@ export function Sidebar({ width }: { width: number }) {
     setCollapsed(next);
     writePref('scenes.collapsed', next);
   };
-  const layersTopFirst = [...slide.layers].reverse();
+  // Cấp slide, lớp trên cùng đứng đầu. Task và layer phụ của Task hiện trong cây của bài học.
+  const nested = new Set(
+    slide.layers
+      .filter((l) => l.kind === 'task')
+      .flatMap((t) => ownedLayersOf(slide, t).map((x) => x.id)),
+  );
+  const topLayers = [...slide.layers]
+    .reverse()
+    .filter((l) => l.kind !== 'task' && !nested.has(l.id));
+  const setOpen = (id: string, open: boolean) => setLayerOpen({ ...layerOpen, [id]: open });
 
   return (
     <aside className="sidebar" style={{ width }} data-testid="sidebar">
@@ -320,69 +520,9 @@ export function Sidebar({ width }: { width: number }) {
           <h2 className="region-title">Layer / Đối tượng</h2>
           <IconButton icon="plus" label="Thêm layer" onClick={addLayer} />
         </div>
-        {layersTopFirst.map((l) => {
-          const index = slide.layers.indexOf(l);
-          const current = l.id === layerId;
-          const open = layerOpen[l.id] ?? current;
-          return (
-            <div key={l.id}>
-              <div
-                className="sb-row sb-row--layer"
-                aria-current={current}
-                data-testid="layer-row"
-                data-layer-row={l.id}
-                onClick={() => !current && store.gotoLayer(l.id)}
-                {...(l.base ? {} : dragProps('layer', l.id))}
-                {...dropProps('layer', (id) => moveLayer(id, index + 1))}
-              >
-                <button
-                  type="button"
-                  className="sb-twist"
-                  aria-label={open ? 'Thu gọn layer' : 'Mở layer'}
-                  aria-expanded={open}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLayerOpen({ ...layerOpen, [l.id]: !open });
-                  }}
-                >
-                  <Icon name={open ? 'chevronDown' : 'chevronRight'} />
-                </button>
-                <Icon name={layerKind(l.kind).icon as IconName} />
-                <EditableName id={l.id} value={l.name} onCommit={(v) => renameLayer(l.id, v)} />
-                <span className="sb-count" title="Số đối tượng của layer">
-                  {l.objects.length}
-                </span>
-                {/* Layer nền (Base layer) không xóa, không nhân đôi, không dời được. */}
-                {!l.base && (
-                  <span className="sb-actions sb-actions--on">
-                    <IconButton
-                      icon="copy"
-                      label="Nhân đôi layer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        duplicateLayer(l.id);
-                      }}
-                    />
-                    <IconButton
-                      icon="trash"
-                      label="Xóa layer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void deleteLayer(l.id);
-                      }}
-                    />
-                  </span>
-                )}
-              </div>
-              {open && (
-                <div role="group" data-testid={current ? 'obj-tree' : 'obj-tree-other'}>
-                  <ObjRows layer={l} parent={null} depth={2} />
-                  {l.objects.length === 0 && <p className="empty sb-empty">Chưa có đối tượng.</p>}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {topLayers.map((l) => (
+          <LayerNode key={l.id} l={l} depth={0} open={layerOpen} setOpen={setOpen} />
+        ))}
       </div>
     </aside>
   );
