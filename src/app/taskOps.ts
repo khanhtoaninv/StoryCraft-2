@@ -1,3 +1,4 @@
+import { revealSection } from '../ui/fields';
 // Lệnh soạn Layer Bài học và Task (SPEC §6.5–6.8). Mọi thay đổi dữ liệu gọi store.edit (§1.4).
 import {
   childrenOf,
@@ -451,4 +452,26 @@ export function addTaskSubLayer(taskId: string) {
     store.gotoLayer(taskId);
     store.select([btn.id], { scope: host.id });
   }
+}
+
+/** Task thông tin đang soạn ở Panel của layer bài học (Lesson plan / Take note). */
+export type InfoTab = 'plan' | 'note';
+let infoTab: InfoTab = 'plan';
+const infoSubs = new Set<() => void>();
+export const infoTabStore = {
+  get: () => infoTab,
+  subscribe: (fn: () => void) => {
+    infoSubs.add(fn);
+    return () => void infoSubs.delete(fn);
+  },
+  set: (which: InfoTab) => {
+    infoTab = which;
+    infoSubs.forEach((fn) => fn());
+  },
+};
+/** Mở trình soạn một Task thông tin: chọn layer bài học, đưa Panel tới mục đó. */
+export function openInfo(lessonId: string, which: InfoTab) {
+  store.gotoLayer(lessonId);
+  infoTabStore.set(which);
+  revealSection('Task thông tin');
 }

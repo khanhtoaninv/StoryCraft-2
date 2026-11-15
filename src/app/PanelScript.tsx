@@ -13,7 +13,7 @@ import { IconButton } from '../ui/IconButton';
 import { readPref, writePref } from '../ui/prefs';
 import { confirmDialog } from '../ui/overlay';
 import { store, useEditor } from './ctx';
-import { applyInline, caretSplit, contentFromDom } from './richEdit';
+import { applyInline, caretSplit, contentFromDom } from '../lecture/richEdit';
 import {
   cancelScript,
   clearScript,

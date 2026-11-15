@@ -906,3 +906,107 @@ div.lt-lesson__title {
   inset: 0;
   cursor: pointer;
 }
+
+/* Trình soạn Take note trong khung bài học khi dạy (SPEC §6.12). Cỡ, màu, bo đi qua biến do
+   TakeNotePane đặt từ token theme. */
+.lt-noteed {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  user-select: text;
+}
+.lt-noteed__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ne-gap);
+  padding: var(--ne-gap) var(--ne-pad);
+  border-bottom: 1px solid var(--ne-line);
+  font-size: var(--ne-p);
+}
+.lt-noteed__kind,
+.lt-noteed__btn {
+  box-sizing: border-box;
+  min-width: var(--ne-ctl);
+  height: var(--ne-ctl);
+  padding: 0 var(--ne-gap);
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lt-noteed__kind:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.lt-noteed__colors {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ne-gap) / 2);
+}
+.lt-noteed__sw {
+  width: calc(var(--ne-ctl) * 0.7);
+  height: calc(var(--ne-ctl) * 0.7);
+  padding: 0;
+  border: 1px solid var(--ne-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.lt-noteed__status {
+  margin-left: auto;
+  font-size: calc(var(--ne-p) * 0.8);
+}
+.lt-noteed__page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: var(--ne-pad);
+  list-style: none;
+  cursor: text;
+}
+.lt-noteed__text {
+  min-height: 1.45em;
+  margin-bottom: var(--ne-gap);
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--ne-p);
+  line-height: 1.45;
+}
+.lt-noteed__text[data-kind='h1'],
+.lt-noteed__text[data-kind='h2'],
+.lt-noteed__text[data-kind='h3'] {
+  font-family: var(--ne-head);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lt-noteed__text[data-kind='h1'] {
+  font-size: var(--ne-h1);
+}
+.lt-noteed__text[data-kind='h2'] {
+  font-size: var(--ne-h2);
+}
+.lt-noteed__text[data-kind='h3'] {
+  font-size: var(--ne-h3);
+}
+.lt-noteed__text[data-kind='ul'],
+.lt-noteed__text[data-kind='ol'] {
+  padding-left: 1.2em;
+  border-left: 2px solid var(--ne-line);
+}
+.lt-noteed__text[data-placeholder]:empty::before,
+.lt-noteed__text[data-placeholder][data-empty]:not(:focus)::before {
+  content: attr(data-placeholder);
+  color: var(--ne-muted);
+}
+.lt-noteed__kind:focus-visible,
+.lt-noteed__btn:focus-visible,
+.lt-noteed__sw:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

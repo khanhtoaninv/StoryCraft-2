@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { hasCloseButton, layerKind } from '../core/layerKinds';
+import type { NoteBox } from '../core/storage';
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
@@ -65,11 +66,14 @@ export function Player({
   startSlideId,
   mode,
   onExit,
+  notes,
 }: {
   course: Course;
   startSlideId?: string | null;
   mode: 'preview' | 'teach';
   onExit: () => void;
+  /** Kho Take note và tài khoản hiện hành (SPEC §6.12). */
+  notes: NoteBox;
 }) {
   const { rt, sound, links, events } = useMemo(() => {
     const sound = new Sound();
@@ -433,7 +437,7 @@ export function Player({
   const taskNo = task ? menuTasks.findIndex((t) => t.id === task.id) + 1 : 0;
   const shell = lesson && (
     <Fragment key="lesson-shell">
-      {info && <LessonInfoPanel course={course} lesson={lesson} which={info} />}
+      {info && <LessonInfoPanel course={course} lesson={lesson} which={info} notes={notes} />}
       <LessonShell
         course={course}
         lesson={lesson}
@@ -450,7 +454,6 @@ export function Player({
           focus: rt.focusOn(lesson.id),
           onFocus: (on) => rt.setFocus(lesson.id, on),
           info,
-          infoOff: { note: 'Take note chưa dùng được ở bản này' },
           // Đang xem Task thông tin thì thanh Task (lệnh của Task) tạm ẩn.
           bar:
             task && !info

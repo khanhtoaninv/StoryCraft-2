@@ -1,6 +1,6 @@
 // Chế độ Dạy (SPEC §10.1): nạp course từ kho lưu trữ, chạy toàn màn hình, không có công cụ soạn.
 import { useCallback, useEffect, useState } from 'react';
-import type { CourseStorage } from '../core/storage';
+import type { CourseStorage, NoteBox } from '../core/storage';
 import type { Course } from '../core/types';
 import { validateCourse } from '../core/validate';
 import { Player } from './Player';
@@ -8,10 +8,12 @@ import { Player } from './Player';
 export function Teach({
   id,
   storage,
+  notes,
   onExit,
 }: {
   id: string;
   storage: CourseStorage;
+  notes: NoteBox;
   onExit: () => void;
 }) {
   const [course, setCourse] = useState<Course | null>(null);
@@ -58,5 +60,5 @@ export function Teach({
     );
   }
   if (!course) return <div className="loading">Đang mở course…</div>;
-  return <Player course={course} mode="teach" onExit={exit} />;
+  return <Player course={course} mode="teach" onExit={exit} notes={notes} />;
 }

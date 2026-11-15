@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
-import { storage, store, useEditor } from './ctx';
+import { notes, storage, store, useEditor } from './ctx';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
@@ -72,7 +72,7 @@ export function App() {
   return (
     <>
       {playId ? (
-        <Teach id={decodeURIComponent(playId)} storage={storage} onExit={goHome} />
+        <Teach id={decodeURIComponent(playId)} storage={storage} notes={notes} onExit={goHome} />
       ) : route && openId === decodeURIComponent(route) ? (
         <Editor mode={mode} onToggleMode={toggleMode} onHome={goHome} />
       ) : route ? (

@@ -6,7 +6,7 @@ import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, ObjType } from '../core/types';
 import { SlideThumb } from '../lecture/SlideView';
 import { EditableName } from '../ui/EditableName';
-import { Menu, revealSection } from '../ui/fields';
+import { Menu } from '../ui/fields';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { readPref, writePref } from '../ui/prefs';
@@ -38,6 +38,7 @@ import {
   taskTemplateItems,
   taskType,
   toggleTaskHidden,
+  openInfo,
 } from './taskOps';
 import './sidebar.css';
 
@@ -332,16 +333,18 @@ function LayerNode({
       </div>
       {open && isLesson && (
         <div role="group" data-testid="lesson-tree">
-          {(['Lesson plan', 'Take note'] as const).map((name) => (
+          {(
+            [
+              ['plan', 'Lesson plan'],
+              ['note', 'Take note'],
+            ] as const
+          ).map(([which, name]) => (
             <div
               key={name}
               className="sb-row sb-row--info"
               data-testid="info-row"
               style={layerPad(depth + 1)}
-              onClick={() => {
-                store.gotoLayer(l.id);
-                revealSection('Task thông tin');
-              }}
+              onClick={() => openInfo(l.id, which)}
             >
               <Icon name="text" />
               <span className="ui-name">{name}</span>

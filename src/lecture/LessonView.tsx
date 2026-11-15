@@ -3,10 +3,12 @@
 // Khi soạn: vẽ tĩnh, bấm để chọn. Khi dạy (`play`): thêm Focus, thanh Task, Task thông tin và
 // khung nổi tự dựng của Task (SPEC §6.10, §6.11).
 import type { CSSProperties, ReactNode } from 'react';
+import type { NoteBox } from '../core/storage';
 import type { Box, Course, Layer } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
+import { TakeNotePane } from './TakeNote';
 import { colorOf, fontFamily, MIN_CONTRAST, readableOn, unit } from './theme';
 
 interface LessonTokens {
@@ -429,17 +431,20 @@ export function LessonShell({
 }
 
 /**
- * Task thông tin hiện trong khung nội dung khi dạy (SPEC §6.11, §6.12): Lesson plan chỉ đọc. Phủ kín
- * khung nên chặn bấm xuống Task bên dưới.
+ * Task thông tin hiện trong khung nội dung khi dạy (SPEC §6.11, §6.12): Lesson plan chỉ đọc, Take
+ * note soạn được ngay trong khung. Phủ kín khung nên chặn bấm xuống Task bên dưới.
  */
 export function LessonInfoPanel({
   course,
   lesson,
   which,
+  notes,
 }: {
   course: Course;
   lesson: Layer;
   which: LessonInfo;
+  /** Kho Take note và tài khoản hiện hành. */
+  notes: NoteBox;
 }) {
   const theme = course.theme;
   const tk = tokensOf(course);
@@ -465,18 +470,22 @@ export function LessonInfoPanel({
         fontFamily: fontFamily(theme.tokens.font.body),
       }}
     >
-      <div className="lt-doc" style={{ padding: (tk.framePad ?? 0) * u }}>
-        {body.trim() ? (
-          <DocContent course={course} body={body} />
-        ) : (
-          <p
-            data-testid="lesson-info-empty"
-            style={{ margin: 0, fontSize: docSizes(course).p, color: colorOf(theme, 'muted') }}
-          >
-            {`Chưa có ${label}.`}
-          </p>
-        )}
-      </div>
+      {which === 'note' ? (
+        <TakeNotePane course={course} lesson={lesson} notes={notes} pad={(tk.framePad ?? 0) * u} />
+      ) : (
+        <div className="lt-doc" style={{ padding: (tk.framePad ?? 0) * u }}>
+          {body.trim() ? (
+            <DocContent course={course} body={body} />
+          ) : (
+            <p
+              data-testid="lesson-info-empty"
+              style={{ margin: 0, fontSize: docSizes(course).p, color: colorOf(theme, 'muted') }}
+            >
+              {`Chưa có ${label}.`}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
