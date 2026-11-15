@@ -31,8 +31,9 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 5 và `SPEC.md` §6.9–6.11.
 **Quyết định của người dùng (15/11/2026):**
 - **Mục 1 duyệt, có sửa:** đổi Task hoặc đóng bài học thì **dừng cả video lẫn âm đang phát** (không chỉ âm). Chưa làm mã: chờ lệnh "code".
 - **Mục 2 duyệt** (đổi Task đóng mọi khung nổi đang mở).
-- **Mục 3 duyệt, ghi "Mở vẫn được":** ghi nhận là trigger "mở Task" / "hiện layer" vẫn mở được Task ẩn (mục "Task ẩn" trong danh sách hiện tại). **Chưa xác nhận chắc số mục:** nội dung mục 3 trong danh sách là thứ tự sự kiện, không khớp chữ "Mở vẫn được"; cần người dùng xác nhận.
-- **Mục 4–9:** chưa duyệt.
+- **"Mở vẫn được" là mục 5** (Task ẩn: trigger "mở Task" / "hiện layer" vẫn mở được Task ẩn). Mục 3 (thứ tự sự kiện) chưa duyệt. Đã đính chính 15/11/2026.
+- **Mục 3, 4, 6, 7, 8, 9:** chưa duyệt (mục 5 đã nhận "Mở vẫn được" ở trên).
+- **Kiểm tay (làm sau):** người dùng sẽ kiểm tay theo các mục trên, nhất là mục 1 (dừng video và âm), 5 (Task ẩn), 7 (đóng bài học đóng cây layer) và 8 (Hiện đáp án). Ghi kết quả kiểm tay vào đây khi có.
 
 - **Đổi Task hoặc đóng bài học thì dừng âm đang phát** (đặc tả chỉ nói "Video dừng"): nội dung Task cũ không còn trên màn, giống cách vào slide mới dừng âm.
 - **Đổi Task đóng mọi khung nổi đang mở**, không dò khung nổi thuộc đối tượng nào: khi bài học mở, khung nổi chỉ mở được từ nội dung đang thấy.
