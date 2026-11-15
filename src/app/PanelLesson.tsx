@@ -1,6 +1,6 @@
 // Panel của Layer Bài học và Task (SPEC §6.8). Các mục chung của layer (Nền, Thuộc tính, Khung nội
 // dung) vẫn do LayerPanel vẽ theo sổ đăng ký kiểu layer; tệp này thêm các mục riêng của bài học / Task.
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import {
   childrenOf,
   lessonOf,
@@ -37,6 +37,7 @@ import {
 } from './commands';
 import { store } from './ctx';
 import { SourceTriggers } from './PanelInteract';
+import { PlanEditor, TakeNoteEditor } from './PanelNote';
 import { useCtx } from './panelKit';
 import { KIND_ICON, kindVar } from './Sidebar';
 import {
@@ -44,6 +45,7 @@ import {
   addTaskSubLayer,
   applyTaskTemplate,
   gotoTask,
+  infoTabStore,
   moveToTask,
   saveTaskTemplate,
   setLesson,
@@ -54,6 +56,7 @@ import {
   taskTemplateItems,
   taskType,
   toggleTaskHidden,
+  type InfoTab,
 } from './taskOps';
 
 /** Nút mở menu chọn mẫu Task. */
@@ -90,6 +93,7 @@ export function LessonSections({ layer }: { layer: Layer }) {
   const slide = store.slide;
   const data = layer.lesson ?? { title: '' };
   const shell = data.shell ?? {};
+  const info = useSyncExternalStore(infoTabStore.subscribe, infoTabStore.get);
   const tasks = tasksOf(slide, layer.id);
   const tk = (theme.tokens.lesson ?? {}) as { menuBg?: string };
   return (
@@ -140,16 +144,20 @@ export function LessonSections({ layer }: { layer: Layer }) {
         />
       </Section>
       <Section title="Task thông tin">
-        <Row label="Lesson plan">
-          <span className="pn-static">{data.plan?.trim() ? 'Đã có nội dung' : 'Chưa viết'}</span>
-        </Row>
-        <Row label="Take note">
-          <span className="pn-static">Ghi chú riêng của từng giáo viên</span>
-        </Row>
-        <p className="empty">
-          Trình soạn Lesson plan và Take note làm ở đợt 7.5. Hai mục này luôn có trên menu trái của
-          bài học.
-        </p>
+        <Segmented
+          label="Task thông tin đang soạn"
+          value={info}
+          options={[
+            { value: 'plan', label: 'Lesson plan' },
+            { value: 'note', label: 'Take note' },
+          ]}
+          onChange={(v) => infoTabStore.set(v as InfoTab)}
+        />
+        {info === 'plan' ? (
+          <PlanEditor key={layer.id} layer={layer} />
+        ) : (
+          <TakeNoteEditor key={layer.id} layer={layer} />
+        )}
       </Section>
       <Section title="Khung chung">
         <Row

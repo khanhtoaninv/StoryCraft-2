@@ -5,7 +5,7 @@ import type { UiMode } from '../ui/prefs';
 import { ResizeHandle } from '../ui/ResizeHandle';
 import { usePersistedBool, usePersistedNumber } from '../ui/useSize';
 import { applyTheme } from './commands';
-import { store, useEditor } from './ctx';
+import { notes, store, useEditor } from './ctx';
 import { closePreview } from './interact';
 import { Player } from '../player/Player';
 import { Panel } from './Panel';
@@ -116,7 +116,13 @@ export function Editor({
       </div>
       {/* Xem trước (SPEC §10.1): chạy bài trong trình soạn, bắt đầu ở slide đang mở. */}
       {preview && course && (
-        <Player course={course} startSlideId={slideId} mode="preview" onExit={closePreview} />
+        <Player
+          course={course}
+          startSlideId={slideId}
+          mode="preview"
+          onExit={closePreview}
+          notes={notes}
+        />
       )}
     </div>
   );

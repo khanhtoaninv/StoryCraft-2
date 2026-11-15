@@ -1,8 +1,8 @@
 // Sửa chữ có định dạng tại chỗ: đọc DOM của vùng đang gõ thành chuỗi chuẩn (src/lecture/rich.ts)
 // và áp định dạng cho phần chữ đang bôi.
 import type { Theme } from '../core/types';
-import { normalizeRuns, serializeRuns, type Run } from '../lecture/rich';
-import { colorOf } from '../lecture/theme';
+import { normalizeRuns, serializeRuns, type Run } from './rich';
+import { colorOf } from './theme';
 
 type Fmt = Omit<Run, 'text'>;
 

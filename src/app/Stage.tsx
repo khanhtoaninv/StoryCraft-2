@@ -72,10 +72,10 @@ import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
 import { openContextMenu, QuickMenu } from './QuickMenu';
 import { plainText } from '../lecture/rich';
-import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
+import { applyInline, contentFromDom, type InlineCommand } from '../lecture/richEdit';
 import { spacingSnap, type GapMark } from './snap';
 import { revealPart } from './reveal';
-import { gotoTask } from './taskOps';
+import { gotoTask, openInfo } from './taskOps';
 import './stage.css';
 
 const SNAP_PX = 6;
@@ -1579,11 +1579,7 @@ export function Stage() {
                   current={shownTask?.id ?? null}
                   onTask={gotoTask}
                   onTitle={() => store.gotoLayer(lesson.id)}
-                  onInfo={(which) => {
-                    store.gotoLayer(lesson.id);
-                    revealSection('Task thông tin');
-                    void which;
-                  }}
+                  onInfo={(which) => openInfo(lesson.id, which)}
                   onClose={() => store.gotoLayer(lesson.id)}
                 />
               </>

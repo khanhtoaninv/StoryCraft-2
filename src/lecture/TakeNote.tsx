@@ -1,0 +1,159 @@
+// Take note của layer bài học (SPEC §6.12): ghi chú riêng của từng giáo viên, lưu ở kho riêng theo tài
+// khoản (ngoài course). Tệp này có phần đọc / ghi dùng chung cho Panel và trình dạy, và trình soạn
+// Take note ngay trong khung bài học khi dạy (giao diện lấy từ token theme).
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { NoteBox } from '../core/storage';
+import type { Course, Layer } from '../core/types';
+import { DocEditor } from './DocEditor';
+import { docSizes } from './FloatView';
+import { CONTROL_PX } from './LayerMedia';
+import { colorOf, fontFamily, unit } from './theme';
+
+export type NoteStatus = 'idle' | 'saving' | 'saved' | 'error';
+export interface TakeNote {
+  /** Nội dung đang có. */
+  body: string;
+  /** Đã đọc xong từ kho. */
+  loaded: boolean;
+  status: NoteStatus;
+  /** false = kho chỉ giữ trong bộ nhớ: ghi chú mất khi tải lại trang. */
+  persistent: boolean;
+  fresh: () => string;
+  save: (body: string) => void;
+  /** Ghi tạm bản đang gõ vào kho (không đổi `body`). */
+  draft: (body: string) => void;
+}
+
+/** Đọc và ghi Take note của một bài học cho tài khoản hiện hành. */
+export function useTakeNote(box: NoteBox, courseId: string, lessonId: string): TakeNote {
+  const { storage, account } = box;
+  const [state, setState] = useState<{ key: string; body: string; status: NoteStatus } | null>(
+    null,
+  );
+  const id = `${account}|${courseId}|${lessonId}`;
+  const cur = state?.key === id ? state : null;
+  const latest = useRef({ id, body: '' });
+  const seq = useRef(0);
+
+  useEffect(() => {
+    let stale = false;
+    latest.current = { id, body: '' };
+    const done = (body: string, status: NoteStatus) => {
+      if (stale) return;
+      latest.current = { id, body };
+      setState({ key: id, body, status });
+    };
+    storage.load({ account, courseId, lessonId }).then(
+      (body) => done(body, 'idle'),
+      () => done('', 'error'),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [storage, account, courseId, lessonId, id]);
+
+  const write = useCallback(
+    (body: string, commit: boolean) => {
+      const n = ++seq.current;
+      const mark = (status: NoteStatus) =>
+        setState((s) => (s && s.key === id && seq.current === n ? { ...s, status } : s));
+      if (commit) {
+        latest.current = { id, body };
+        setState({ key: id, body, status: 'saving' });
+      } else mark('saving');
+      storage.save({ account, courseId, lessonId }, body).then(
+        () => mark('saved'),
+        () => mark('error'),
+      );
+    },
+    [storage, account, courseId, lessonId, id],
+  );
+
+  return {
+    body: cur?.body ?? '',
+    loaded: !!cur,
+    status: cur?.status ?? 'idle',
+    persistent: storage.persistent,
+    fresh: () => (latest.current.id === id ? latest.current.body : ''),
+    save: (body) => write(body, true),
+    draft: (body) => write(body, false),
+  };
+}
+
+/** Dòng báo trạng thái lưu (SPEC §6.12): chặn lưu thì nói rõ ghi chú sẽ mất khi tải lại. */
+export function noteStatusText(tn: Pick<TakeNote, 'status' | 'persistent' | 'loaded'>): string {
+  if (tn.status === 'error')
+    return 'Không lưu được: trình duyệt chặn lưu trên máy. Ghi chú sẽ mất khi tải lại trang.';
+  if (!tn.persistent)
+    return 'Trình duyệt không cho lưu trên máy: ghi chú sẽ mất khi tải lại trang.';
+  if (!tn.loaded) return 'Đang mở ghi chú…';
+  if (tn.status === 'saving') return 'Đang lưu…';
+  if (tn.status === 'saved') return 'Đã lưu trên máy này.';
+  return 'Tự lưu trên máy này.';
+}
+
+/** Trình soạn Take note trong khung bài học khi dạy: phủ kín khung nội dung. */
+export function TakeNotePane({
+  course,
+  lesson,
+  notes,
+  pad,
+}: {
+  course: Course;
+  lesson: Layer;
+  notes: NoteBox;
+  /** Đệm của khung nội dung (px, đơn vị logic đã nhân). */
+  pad: number;
+}) {
+  const theme = course.theme;
+  const u = unit(course.frame);
+  const sz = docSizes(course);
+  const tn = useTakeNote(notes, course.id, lesson.id);
+  const bad = tn.status === 'error' || !tn.persistent;
+  const vars = {
+    '--ne-p': `${sz.p}px`,
+    '--ne-h3': `${sz.h3}px`,
+    '--ne-h2': `${sz.h2}px`,
+    '--ne-h1': `${sz.h1}px`,
+    '--ne-pad': `${pad}px`,
+    '--ne-gap': `${theme.tokens.space.sm * u}px`,
+    '--ne-ctl': `${CONTROL_PX * u * 0.8}px`,
+    '--ne-r': `${(theme.tokens.radius.card ?? 0) * u * 0.4}px`,
+    '--ne-line': colorOf(theme, 'line'),
+    '--ne-muted': colorOf(theme, 'muted'),
+    '--ne-head': fontFamily(theme.tokens.font.heading),
+  } as CSSProperties;
+  const status = (
+    <span
+      className="lt-noteed__status"
+      role="status"
+      data-testid="takenote-status"
+      data-status={tn.status}
+      data-error={bad ? '1' : undefined}
+      style={{ color: colorOf(theme, bad ? 'danger' : 'muted') }}
+    >
+      {noteStatusText(tn)}
+    </span>
+  );
+  if (!tn.loaded)
+    return (
+      <div className="lt-noteed" style={vars}>
+        <div className="lt-noteed__bar">{status}</div>
+      </div>
+    );
+  return (
+    <DocEditor
+      course={course}
+      body={tn.body}
+      fresh={tn.fresh}
+      onSave={tn.save}
+      onDraft={tn.draft}
+      prefix="lt-noteed"
+      label="Take note"
+      placeholder="Viết ghi chú của bạn…"
+      testId="takenote-blocks"
+      style={vars}
+      barEnd={status}
+    />
+  );
+}

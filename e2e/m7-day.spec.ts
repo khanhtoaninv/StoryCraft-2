@@ -366,7 +366,7 @@ test('6. Hiện đáp án, Làm lại; Quiz tính điểm hiện điểm trong c
   await expect(frame(page).getByTestId('lesson-shell')).not.toContainText('✓');
 });
 
-test('7. Lesson plan hiện trong khung (chỉ đọc), bấm lại hoặc bấm số Task để rời; Take note còn khóa', async ({
+test('7. Lesson plan hiện trong khung (chỉ đọc), bấm lại hoặc bấm số Task để rời; Take note bấm được', async ({
   page,
 }) => {
   await openLesson(page);
@@ -396,7 +396,8 @@ test('7. Lesson plan hiện trong khung (chỉ đọc), bấm lại hoặc bấm
   await nums(page).nth(1).click();
   await expect(info).toHaveCount(0);
   expect((await play(page)).cur).toEqual({ ly_lesson: 'tk2' });
-  await expect(frame(page).getByTestId('lesson-note')).toBeDisabled();
+  // Take note (đợt 7.5) bấm được; kiểm chi tiết ở m7-note.
+  await expect(frame(page).getByTestId('lesson-note')).toBeEnabled();
 });
 
 test('8. Ngoài Task, khung nổi vẫn giữa slide và phủ cả slide như cũ', async ({ page }) => {
