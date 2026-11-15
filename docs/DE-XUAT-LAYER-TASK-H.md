@@ -192,7 +192,8 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - **Giới hạn trong khung bài học:** khung nổi và nền tối của nó chỉ phủ **khung nội dung** của layer bài học; menu trái, menu phải, tên bài và nút ✕ của bài học **vẫn sáng và bấm được**. Cỡ khung tính theo khung nội dung (ví dụ tối đa 80 % chiều rộng và cao của khung, đúng tỉ lệ của nội dung). Nền tối dùng token `overlay` như §10.4.
 - **Nút ✕ bắt buộc** ở mọi khung nổi; bấm nền tối hoặc Esc cũng đóng. Esc lùi từng tầng: khung nổi → Focus → (không đóng layer bài học).
 - **Nút toàn màn hình** của khung nổi (Video, Note, Script, ảnh phóng to) trong Task nghĩa là phủ **hết khung nội dung** bài học, không phải cả màn hình.
-- **Đổi Task** (bấm menu hai bên, phím, trigger) thì **đóng khung nổi đang mở** (Video dừng); Task cũ giữ trạng thái theo "Khi mở lại" của nó.
+- **Khung nổi thuộc về Task mở ra nó.** Đổi sang Task khác (bấm menu hai bên, phím, trigger) thì khung nổi **tự đóng** (Video dừng). Khung nổi **không bao giờ tự mở lại**: quay về Task cũ thì không còn khung nổi nào, dù Task đó đặt "Giữ nguyên" hay "Đặt lại".
+- **Khi quay về Task cũ**, nội dung Task theo "Khi mở lại" (mục trên): **Đặt lại** (mặc định) thì Task về trạng thái đầu, kể cả đối tượng trong layer phụ tự dựng của Task; **Giữ nguyên** thì giữ trạng thái nội dung Task và của layer phụ (câu đã trả lời, hình đang hiện, ô điền…) nhưng khung nổi vẫn đóng, giáo viên bấm nút để mở lại.
 - **✕ của bài học** đóng luôn khung nổi đang mở và layer bài học.
 - Khung nổi đang mở không chặn menu hai bên; chặn bấm xuống **nội dung Task** bên dưới.
 - Phạm vi của luật: chỉ áp cho khung nổi mở từ đối tượng **nằm trong layer Task**. Khung nổi của layer / slide thường giữ nguyên §10.4 (giữa slide, phủ cả slide).
@@ -285,7 +286,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 **13 Tiêu chí nghiệm thu (thay mục 6, 7):**
 - 6. **Layer Bài học:** course 2 bài học (2 slide), mỗi bài 3 Task trở lên; khi dạy chỉ Task đang chọn hiện trong khung; trigger từ layer nền mở thẳng Task 3 khi bài học đang đóng; đổi Task không chồng; ✕ về layer nền; Focus bật / tắt; Task có Block lồng và một đối tượng tự do giữ đúng vị trí; đổi khung nội dung thì mọi Task theo; nhân đôi / xóa Task và xóa layer bài học hỏi đúng, không để Task mồ côi, hoàn tác một bước; nhân đôi slide giữ đúng `parent`.
-- 6b. **Khung nổi trong Task:** Task có nút Video, ảnh phóng to, Icon Note, audio có Script và một nút mở layer phụ tự dựng → mỗi thứ hiện đúng **trong khung bài học**, menu hai bên vẫn bấm được, có ✕; bấm số Task khác thì khung nổi đóng và Video dừng; ✕ của bài học đóng tất cả; Esc lùi từng tầng; ngoài Task (slide thường) khung nổi vẫn giữa slide như cũ.
+- 6b. **Khung nổi trong Task:** Task có nút Video, ảnh phóng to, Icon Note, audio có Script và một nút mở layer phụ tự dựng → mỗi thứ hiện đúng **trong khung bài học**, menu hai bên vẫn bấm được, có ✕; bấm số Task khác thì khung nổi đóng và Video dừng; quay về Task cũ không có khung nổi nào (cả hai chế độ Đặt lại và Giữ nguyên); Task `reset` quay về thì layer phụ cũng về trạng thái đầu; ✕ của bài học đóng tất cả; Esc lùi từng tầng; ngoài Task (slide thường) khung nổi vẫn giữa slide như cũ.
 - 7. **Đáp án, mở lại, Take note:** Task có Quiz Card + Quiz đối tượng → quiz thường chỉ đúng / sai; Hiện đáp án, Làm lại đúng; Quiz Card tính điểm hiện điểm trong card; Task `reset` đặt lại khi quay về, Task `keep` giữ nguyên; không có ✓ hay "Hoàn thành x/y"; `enterTask` / `leaveTask` đúng nguồn; Take note của hai tài khoản khác nhau không lẫn.
 
 **14 Hướng mở rộng:** giữ Task Card; thêm "đối tượng form thiết kế của layer bài học", "theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến tổng hợp cho trigger)", "live quiz cho Task Quiz", "Trash cho Task", "Take note lưu theo tài khoản trên máy chủ".
@@ -302,7 +303,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 3. Menu số Task không có dấu ✓, đầu khung không có "Hoàn thành x/y Task".
 
 4. "Toàn màn hình" của khung nổi trong Task nghĩa là phủ hết khung nội dung bài học (không phải cả màn hình).
-5. Khung nổi đang mở không chặn menu hai bên: bấm số Task thì đổi Task và đóng khung nổi (Video dừng).
+5. Khung nổi đang mở không chặn menu hai bên: bấm số Task thì đổi Task và đóng khung nổi (Video dừng). Quay về Task cũ thì không bao giờ tự mở lại khung nổi, kể cả khi Task đặt Giữ nguyên (chỉ giữ trạng thái nội dung).
 6. Ngoài Task, khung nổi giữ nguyên như §10.4 (giữa slide, phủ cả slide).
 
 **Còn mở:**
