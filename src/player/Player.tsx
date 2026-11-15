@@ -21,7 +21,7 @@ import { assetIdOf } from '../lecture/script';
 import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
 import { LayerView } from '../lecture/SlideView';
 import { Sound } from './media';
-import { basePaused, clickAudio, mediaBadges, Runtime } from './runtime';
+import { basePaused, clickAudio, isSlot, mediaBadges, Runtime } from './runtime';
 import { toolsFor } from './tools';
 import { Confetti, ZoomView } from './Zoom';
 import './player.css';
@@ -105,20 +105,25 @@ export function Player({
   const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
   const note =
     quickObj?.type === 'icon' ? (quickObj.config?.note as NoteData | undefined) : undefined;
-  const quickFull = fullOf && fullOf.id === st.quick ? fullOf.full : !!note && note.view === 'full';
-  const setQuickFull = (full: boolean) => st.quick && setFullOf({ id: st.quick, full });
+  // Khóa của khung nổi đang mở: kèm `floatGen` để khung bị đóng do đổi Task không nhớ trạng thái cũ
+  // (toàn màn hình, Note đã phóng to) khi mở lại (SPEC §6.11).
+  const quickKey = st.quick ? `${st.floatGen}:${st.quick}` : null;
+  const quickFull = fullOf && fullOf.id === quickKey ? fullOf.full : !!note && note.view === 'full';
+  const setQuickFull = (full: boolean) => quickKey && setFullOf({ id: quickKey, full });
   // Icon Note mở hai bước (SPEC §10.4, bản 1.4): khung nhỏ cạnh nút, bấm phóng to mới mở khung Note.
   const [bigNote, setBigNote] = useState<string | null>(null);
-  const noteBig = !!note && bigNote === st.quick;
+  const noteBig = !!note && bigNote === quickKey;
   // Khung Script (SPEC §10.4, §12.4): tệp âm đang mở script, đối tượng phát âm đó, slide mở khung.
-  // Sang slide khác thì khung tự đóng.
+  // Sang slide khác hoặc đổi / rời Task (`floatGen` đổi) thì khung tự đóng, không tự mở lại.
   const [scriptOf, setScriptOf] = useState<{
     ref: string;
     source: string | null;
     slide: string;
+    gen: number;
     full: boolean;
   } | null>(null);
-  const scriptView = scriptOf && scriptOf.slide === st.slideId ? scriptOf : null;
+  const scriptView =
+    scriptOf && scriptOf.slide === st.slideId && scriptOf.gen === st.floatGen ? scriptOf : null;
   const scriptAsset = scriptView ? course.library[assetIdOf(scriptView.ref) ?? ''] : undefined;
   const scriptOpen = !!scriptAsset?.script?.lines.length;
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
@@ -151,7 +156,7 @@ export function Player({
       }
       if (e.key === 'Escape') {
         if (rt.getState().quick) {
-          if (quickFull && (!note || noteBig)) setFullOf({ id: rt.getState().quick!, full: false });
+          if (quickFull && (!note || noteBig) && quickKey) setFullOf({ id: quickKey, full: false });
           else closeQuick();
         } else if (rt.getState().zoom) rt.closeZoom();
         else if (mode === 'preview') onExit();
@@ -179,7 +184,7 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit, quickFull, scriptOpen, note, noteBig]);
+  }, [rt, mode, onExit, quickFull, quickKey, scriptOpen, note, noteBig]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -289,12 +294,14 @@ export function Player({
             ref: sound.current,
             source: sound.playing,
             slide: rt.getState().slideId,
+            gen: rt.getState().floatGen,
             full: false,
           });
       },
     },
     clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
     quizRuns: run.quiz,
+    quizReveal: rt.quizReveal(),
     onQuiz: (id: string, action: QuizAction) => rt.quizAct(id, action),
     onSound: (id: string, key: string, ref: string | { tts: string }) =>
       sound.play(
@@ -406,27 +413,38 @@ export function Player({
               key={st.slideId}
               data-transition={slide.settings?.transition ?? 'none'}
             >
-              {layers.map((l) => (
-                <LayerView
-                  key={l.id}
-                  layer={l}
-                  ctx={ctx}
-                  pass={!l.base && l.props?.blockBelow === false}
-                  paused={l.base && paused}
-                >
-                  {!l.base && (
-                    <LayerMedia
-                      course={course}
-                      layer={l}
-                      play
-                      onMedia={(ev, el) => onLayerMedia(l, ev, el)}
-                    />
-                  )}
-                  {hasCloseButton(l) && (
-                    <LayerClose course={course} layer={l} onClose={() => rt.closeLayer(l.id)} />
-                  )}
-                </LayerView>
-              ))}
+              {layers.map((l, i) => {
+                // Task vẽ ngay trên layer bài học và phủ khung nội dung, nên nút ✕ của bài học được vẽ
+                // trong lớp của Task đang hiện để vẫn bấm được (khung bài học đầy đủ: đợt 7.4).
+                const next = layers[i + 1];
+                const covered = !!next && isSlot(next) && next.parent === l.id;
+                const closes = isSlot(l) ? layers.find((x) => x.id === l.parent) : l;
+                return (
+                  <LayerView
+                    key={l.id}
+                    layer={l}
+                    ctx={ctx}
+                    pass={!l.base && (isSlot(l) || l.props?.blockBelow === false)}
+                    paused={l.base && paused}
+                  >
+                    {!l.base && (
+                      <LayerMedia
+                        course={course}
+                        layer={l}
+                        play
+                        onMedia={(ev, el) => onLayerMedia(l, ev, el)}
+                      />
+                    )}
+                    {closes && !covered && hasCloseButton(closes) && (
+                      <LayerClose
+                        course={course}
+                        layer={closes}
+                        onClose={() => rt.closeLayer(closes.id)}
+                      />
+                    )}
+                  </LayerView>
+                );
+              })}
             </div>
             {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
             {note && !noteBig && quickObj && (
@@ -436,7 +454,7 @@ export function Player({
                 obj={quickObj}
                 title={String(note.title ?? '')}
                 body={String(note.body ?? '')}
-                onOpen={() => setBigNote(quickObj.id)}
+                onOpen={() => setBigNote(quickKey)}
                 onClose={closeQuick}
               />
             )}

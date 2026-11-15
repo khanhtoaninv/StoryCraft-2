@@ -968,8 +968,23 @@ function useQuiz(env: CardEnv) {
   // Khi soạn: trạng thái tĩnh, thứ tự đúng như soạn.
   const still = useMemo(() => startQuiz(quiz, FIXED_RAND), [quiz]);
   const n = quiz.questions.length;
+  // "Hiện đáp án" của Task: mọi câu hiện như đã chấm kèm đáp án đúng (chỉ đổi cách hiện, bài làm
+  // thật không đổi nên tắt lệnh thì trở lại như cũ). Bài kiểm tra không áp (SPEC §6.9).
+  const shownAll = live && !!ctx.quizReveal?.[obj.id] && !isExam(quiz);
+  const revealed = useMemo(
+    () =>
+      shownAll && liveRun
+        ? {
+            ...liveRun,
+            qs: Object.fromEntries(
+              Object.entries(liveRun.qs).map(([id, s]) => [id, s.done ? s : { ...s, done: true }]),
+            ),
+          }
+        : null,
+    [shownAll, liveRun],
+  );
   const run: QuizRun = live
-    ? liveRun
+    ? (revealed ?? liveRun)
     : { ...still, at: Math.min(n - 1, Math.max(0, ctx.shown?.[obj.id] ?? 0)) };
   const act = (a: QuizAction) => ctx.onQuiz?.(obj.id, a);
   /** Đặt câu trả lời; kiểu tự chấm (không cần nút Submit) thì chấm ngay khi trả lời đủ. */

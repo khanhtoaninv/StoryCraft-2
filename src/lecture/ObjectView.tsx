@@ -54,6 +54,8 @@ export interface ViewCtx {
   editPath?: string | null;
   /** Khi dạy: trạng thái làm bài của các quiz trên slide và hàm gửi một bước làm bài. */
   quizRuns?: Record<string, QuizRun>;
+  /** Quiz phải hiện đáp án theo lệnh "Hiện đáp án" của Task (id đối tượng → true; SPEC §6.9). */
+  quizReveal?: Record<string, boolean>;
   onQuiz?: (id: string, action: QuizAction) => void;
   /** Khi dạy: phát âm của một phần trong card (nút nghe, mặt flashcard, câu hỏi). */
   onSound?: (id: string, key: string, ref: string | { tts: string }) => void;
