@@ -915,4 +915,85 @@ describe('Layer Bài học và Task khi dạy (SPEC §6.11, mốc 7)', () => {
     rt.showLayer('tk0');
     expect(rt.curTask()?.id).toBe('tk0');
   });
+  it('8. layer phụ của Task là khung nổi: không che bài học dù bật "Ẩn layer khác"; Esc đóng cái trên cùng', () => {
+    const { rt } = setup((s, c) => {
+      lesson(s, c);
+      const sub = s.layers.find((l) => l.id === 'sub')!;
+      sub.props = { ...sub.props, hideOthers: true };
+    });
+    rt.interact('click', 'start');
+    rt.interact('click', 'hint');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1', 'sub']);
+    expect(rt.taskFloats().map((l) => l.id)).toEqual(['sub']);
+    expect(rt.hostLesson('subpic')?.id).toBe('les');
+    expect(rt.hostLesson('pic')?.id).toBe('les');
+    expect(rt.hostLesson('start')).toBeNull();
+    expect(rt.closeTopFloat()).toBe(true);
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+    expect(rt.closeTopFloat()).toBe(false);
+  });
+
+  it('9. Focus: bật sẵn theo Khung chung, bật / tắt, đóng bài học thì bỏ', () => {
+    const { rt } = setup((s, c) => {
+      lesson(s, c);
+      const les = s.layers.find((l) => l.id === 'les')!;
+      les.lesson = { ...les.lesson!, shell: { focus: { default: true, dim: 0.6 } } };
+    });
+    expect(rt.curLesson()).toBeNull();
+    rt.setFocus('les', true);
+    expect(rt.focusOn('les')).toBe(false);
+    rt.interact('click', 'start');
+    expect(rt.curLesson()?.id).toBe('les');
+    expect(rt.focusOn('les')).toBe(true);
+    rt.setFocus('les', false);
+    expect(rt.focusOn('les')).toBe(false);
+    rt.showLayer('tk2');
+    expect(rt.focusOn('les')).toBe(false);
+    rt.setFocus('les', true);
+    rt.closeLayer('les');
+    expect(rt.run.focus).toEqual({});
+    rt.interact('click', 'start');
+    expect(rt.focusOn('les')).toBe(true);
+  });
+
+  it('10. Task thông tin: hiện thì đóng khung nổi, Task vẫn là Task hiện hành; đổi Task hoặc đóng bài học thì rời', () => {
+    const { rt } = setup((s, c) => lesson(s, c));
+    rt.interact('click', 'start');
+    rt.interact('click', 'hint');
+    rt.interact('click', 'vid');
+    const gen = rt.getState().floatGen;
+    rt.setInfo('les', 'plan');
+    expect(rt.infoOf('les')).toBe('plan');
+    expect(rt.curTask()?.id).toBe('tk1');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+    expect(rt.getState().quick).toBeNull();
+    expect(rt.getState().floatGen).toBe(gen + 1);
+    rt.setInfo('les', null);
+    expect(rt.infoOf('les')).toBeNull();
+    rt.setInfo('les', 'plan');
+    rt.showLayer('tk2');
+    expect(rt.infoOf('les')).toBeNull();
+    rt.setInfo('les', 'note');
+    rt.closeLayer('les');
+    expect(rt.run.info).toEqual({});
+  });
+
+  it('11. Alt + ↑ / ↓: Task trước / sau, bỏ Task ẩn, không quay vòng', () => {
+    const { rt } = setup((s, c) => lesson(s, c, { hidden: true }));
+    rt.stepTask(1);
+    expect(rt.curTask()).toBeNull();
+    rt.interact('click', 'start');
+    expect(rt.curTask()?.id).toBe('tk1');
+    rt.stepTask(-1);
+    expect(rt.curTask()?.id).toBe('tk1');
+    rt.stepTask(1);
+    expect(rt.curTask()?.id).toBe('tk2');
+    rt.stepTask(1);
+    rt.stepTask(1);
+    expect(rt.curTask()?.id).toBe('tk3');
+    rt.showLayer('tk0');
+    expect(rt.curTask()?.id).toBe('tk0');
+    rt.stepTask(1);
+    expect(rt.curTask()?.id).toBe('tk1');
+  });
 });

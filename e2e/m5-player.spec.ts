@@ -110,7 +110,7 @@ test('course mẫu: Xem trước, bấm Start mở Layer Bài học, ✕ đóng 
   await expect(frame(page).locator('[data-layer="ly_lesson"]')).toHaveCount(0);
   await pobj(page, 'o_start').click();
   await expect(frame(page).locator('[data-layer="ly_lesson"]')).toBeVisible();
-  await frame(page).getByTestId('layer-close').click();
+  await frame(page).getByTestId('lesson-close').click();
   await expect(frame(page).locator('[data-layer="ly_lesson"]')).toHaveCount(0);
   await expect(pobj(page, 'o_start')).toBeVisible();
   await page.keyboard.press('Escape');

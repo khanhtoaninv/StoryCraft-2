@@ -703,6 +703,13 @@
   inset: 0;
   z-index: 5;
 }
+/* Trong Task: chỉ vùng trong khung bài học nhận bấm, menu hai bên của bài học vẫn bấm được. */
+.lt-peek[data-bounded] {
+  pointer-events: none;
+}
+.lt-peek[data-bounded] > * {
+  pointer-events: auto;
+}
 .lt-peek__out {
   position: absolute;
   inset: 0;
@@ -806,7 +813,96 @@
 }
 .lt-lesson__title:focus-visible,
 .lt-lesson__info:focus-visible,
-.lt-lesson__num:focus-visible {
+.lt-lesson__num:focus-visible,
+.lt-lesson__cmd:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
+}
+div.lt-lesson__title {
+  cursor: default;
+}
+.lt-lesson__info:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* Khi dạy: khung xếp theo thứ tự vẽ (layer mở sau bài học nằm trên khung). */
+.lt-lesson[data-play] {
+  z-index: auto;
+}
+/* Họa tiết nền của Khung chung: màu (currentColor), độ đậm, cỡ ô đặt bằng style từ token. */
+.lt-lesson__decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lt-lesson__decor[data-decor='dots'] {
+  background-image: radial-gradient(currentColor 16%, transparent 18%);
+}
+.lt-lesson__decor[data-decor='waves'] {
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 48'%3E%3Cpath d='M0 24Q40 0 80 24T160 24' fill='none' stroke='black' stroke-width='5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 48'%3E%3Cpath d='M0 24Q40 0 80 24T160 24' fill='none' stroke='black' stroke-width='5'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.lt-lesson__empty {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+/* Lớp phủ của Focus: phủ cả slide, chừa khung nội dung (clip-path đặt bằng style). */
+.lt-lesson__dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Thanh Task dưới khung nội dung: tên Task và các lệnh (SPEC §6.10). */
+.lt-lesson__bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+.lt-lesson__barname {
+  min-width: 0;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-lesson__cmd {
+  pointer-events: auto;
+  box-sizing: border-box;
+  flex: none;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: inherit;
+  line-height: 1.2;
+}
+/* Task thông tin (Lesson plan) hiện trong khung nội dung khi dạy. */
+.lt-lesson__panel {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.lt-lesson__panel > .lt-doc {
+  box-sizing: border-box;
+}
+/* Khung nổi tự dựng của Task: nền tối và nội dung bị cắt theo khung bài học. */
+.lt-lesson__float {
+  position: absolute;
+  inset: 0;
+}
+.lt-lesson__floatdim {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
 }

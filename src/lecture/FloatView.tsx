@@ -1,8 +1,15 @@
 // Khung nổi giữa màn hình dùng chung cho xem nhanh Video, Note, Script (SPEC §10.4).
 // Nằm ngoài layer (không bị `box` cắt), nền tối theo token `overlay` chặn bấm xuống dưới,
 // có nút toàn màn hình và nút đóng. Màu, cỡ lấy từ theme.
+// Mở từ đối tượng trong Task thì giới hạn trong khung nội dung của bài học (`bounds`, SPEC §6.11).
 import { useRef, type CSSProperties, type ReactNode } from 'react';
-import type { Course } from '../core/types';
+import type { Box, Course } from '../core/types';
+
+/** Vùng giới hạn của khung nổi mở từ Task: khung nội dung của bài học và bo góc của nó. */
+export interface FloatBounds {
+  box: Box;
+  radius: number;
+}
 import { isList, parseDoc, type DocBlock } from './doc';
 import { ControlButton } from './LayerMedia';
 import { assetSrc, youtubeId } from './ObjectView';
@@ -18,9 +25,12 @@ export function FloatFrame({
   onClose,
   label,
   testId,
+  bounds,
   children,
 }: {
   course: Course;
+  /** Khung nổi của Task: nền tối và khung chỉ nằm trong vùng này khi chưa toàn màn hình. */
+  bounds?: FloatBounds | null;
   /** Tỉ lệ rộng / cao của khung khi chưa toàn màn hình (16:9 cho video, 3:4 cho Note). */
   ratio: number;
   full: boolean;
@@ -34,11 +44,15 @@ export function FloatFrame({
   const u = unit(course.frame);
   const { w, h } = course.frame;
   const pad = theme.tokens.space.md * u;
-  // Khung: vừa trong 80 % khung slide theo tỉ lệ; toàn màn hình: phủ kín, chừa lề cho nút.
-  const maxW = full ? w : w * 0.8;
-  const maxH = full ? h : h * 0.8;
+  // Khung: vừa trong 80 % vùng giới hạn (khung slide, hoặc khung bài học khi mở từ Task) theo tỉ
+  // lệ; toàn màn hình: phủ kín cả slide, chừa lề cho nút.
+  const lim = !full && bounds ? bounds.box : null;
+  const maxW = full ? w : (lim?.w ?? w) * 0.8;
+  const maxH = full ? h : (lim?.h ?? h) * 0.8;
   const bw = Math.min(maxW, maxH * ratio);
   const bh = bw / ratio;
+  // Trong Task, ✕ ở toàn màn hình thu về khung nổi trong khung bài học; ✕ lần nữa mới đóng.
+  const close = bounds && full ? () => onFull(false) : onClose;
   return (
     <div
       className="lt-float"
@@ -46,6 +60,10 @@ export function FloatFrame({
       aria-label={label}
       data-testid={testId}
       data-full={full ? '1' : undefined}
+      data-bounded={bounds ? '1' : undefined}
+      style={
+        lim ? { inset: 'auto', left: lim.x, top: lim.y, width: lim.w, height: lim.h } : undefined
+      }
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
@@ -53,7 +71,11 @@ export function FloatFrame({
       <div
         className="lt-float__dim"
         data-testid="float-dim"
-        style={{ background: colorOf(theme, 'overlay'), opacity: full ? 1 : 0.8 }}
+        style={{
+          background: colorOf(theme, 'overlay'),
+          opacity: full ? 1 : 0.8,
+          borderRadius: lim ? bounds!.radius : undefined,
+        }}
         onClick={onClose}
       />
       <div
@@ -84,9 +106,9 @@ export function FloatFrame({
           theme={theme}
           u={u}
           icon="close"
-          label="Đóng"
+          label={bounds && full ? 'Thu về khung' : 'Đóng'}
           plain
-          onClick={onClose}
+          onClick={close}
           testId="float-close"
         />
       </div>
@@ -103,8 +125,10 @@ export function QuickVideo({
   onFull,
   onClose,
   onMedia,
+  bounds,
 }: {
   course: Course;
+  bounds?: FloatBounds | null;
   src: string;
   name: string;
   full: boolean;
@@ -123,6 +147,7 @@ export function QuickVideo({
       onClose={onClose}
       label={`Video: ${name}`}
       testId="quick-video"
+      bounds={bounds}
     >
       {yt ? (
         <iframe
@@ -233,8 +258,10 @@ export function QuickNote({
   full,
   onFull,
   onClose,
+  bounds,
 }: {
   course: Course;
+  bounds?: FloatBounds | null;
   title: string;
   body: string;
   full: boolean;
@@ -264,6 +291,7 @@ export function QuickNote({
       onClose={onClose}
       label={`Note: ${title}`}
       testId="quick-note"
+      bounds={bounds}
     >
       {toc.length > 0 && (
         <nav
@@ -371,8 +399,11 @@ export function NotePeek({
   body,
   onOpen,
   onClose,
+  bounds,
 }: {
   course: Course;
+  /** Khung nhỏ của Note trong Task: nằm trong khung bài học; bấm ra ngoài chỉ tính trong khung. */
+  bounds?: FloatBounds | null;
   obj: { x: number; y: number; w: number; h: number };
   title: string;
   body: string;
@@ -387,10 +418,12 @@ export function NotePeek({
   const pad = sp.md * u;
   const W = 440 * u;
   const H = 400 * u;
-  // Bên phải nút nếu đủ chỗ, không thì bên trái; trên dưới giữ trong khung slide.
-  const right = obj.x + obj.w + gap + W <= w;
-  const left = right ? obj.x + obj.w + gap : Math.max(0, obj.x - gap - W);
-  const top = Math.min(Math.max(0, obj.y), Math.max(0, h - H));
+  // Bên phải nút nếu đủ chỗ, không thì bên trái; trên dưới giữ trong khung slide (trong Task: khung
+  // bài học).
+  const lim = bounds?.box ?? { x: 0, y: 0, w, h };
+  const right = obj.x + obj.w + gap + W <= lim.x + lim.w;
+  const left = right ? obj.x + obj.w + gap : Math.max(lim.x, obj.x - gap - W);
+  const top = Math.min(Math.max(lim.y, obj.y), Math.max(lim.y, lim.y + lim.h - H));
   const blocks = parseDoc(body);
   const first = blocks[0];
   const img = first?.t === 'fig' && first.kind === 'image' ? assetSrc(course, first.src) : null;
@@ -401,11 +434,21 @@ export function NotePeek({
   return (
     <div
       className="lt-peek"
+      data-bounded={bounds ? '1' : undefined}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Bấm ra ngoài khung (vùng trong suốt phủ slide) thì đóng. */}
-      <div className="lt-peek__out" data-testid="note-peek-out" onClick={onClose} />
+      <div
+        className="lt-peek__out"
+        data-testid="note-peek-out"
+        onClick={onClose}
+        style={
+          bounds
+            ? { inset: 'auto', left: lim.x, top: lim.y, width: lim.w, height: lim.h }
+            : undefined
+        }
+      />
       <div
         className="lt-peek__box"
         role="dialog"
