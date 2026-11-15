@@ -993,22 +993,42 @@ export function Stage() {
     const h0 = pic.offsetHeight || 1;
     const p0 = toLogical(e.clientX, e.clientY);
     const clamp = (v: number, a: number, b: number) => Math.round(Math.min(b, Math.max(a, v)));
+    const path = edge.kind === 'shared' ? 'shared.imgH' : 'look.mediaPct';
+    const write = (v: number | null) => setCardPath(o.id, path, v, `imgh:${o.id}`);
+    // Không cho kéo cao quá chỗ còn trống của card: card tràn thì `useFit` ẩn bớt phần (kể cả chính
+    // ảnh, tay nắm biến mất). Mỗi giá trị mới ghi xong, nếu số phần bị ẩn tăng so với lúc bắt đầu thì
+    // lùi về giá trị vừa ổn gần nhất và không nhận giá trị lớn hơn nữa (kiểm 0.6.26: H6).
+    const fitRoot = card.querySelector<HTMLElement>('.lq, .lc');
+    const hiddenN = () =>
+      (fitRoot?.getAttribute('data-hid') ?? '').split(' ').filter(Boolean).length;
+    const hidden0 = hiddenN();
+    const cur = findObj(store.layer, o.id);
+    const cardData = (cur?.type === 'quizCard' ? cur.quiz : cur?.card) as
+      { look?: { mediaPct?: unknown }; shared?: { imgH?: unknown } } | undefined;
+    const raw = edge.kind === 'shared' ? cardData?.shared?.imgH : cardData?.look?.mediaPct;
+    let ok: number | null = typeof raw === 'number' ? raw : null;
+    let bad = Infinity;
     store.breakMerge();
     track(
       (ev) => {
         const p = toLogical(ev.clientX, ev.clientY);
-        if (edge.kind === 'shared')
-          setCardPath(
-            o.id,
-            'shared.imgH',
-            clamp(((h0 + p.y - p0.y) / w0) * 100, 20, 200),
-            `imgh:${o.id}`,
-          );
+        let v: number;
+        if (edge.kind === 'shared') v = clamp(((h0 + p.y - p0.y) / w0) * 100, 20, 200);
         else {
           const whole = edge.axis === 'y' ? box?.clientHeight || 1 : box?.clientWidth || 1;
           const size = edge.axis === 'y' ? h0 + (p.y - p0.y) : w0 + (p.x - p0.x);
-          setCardPath(o.id, 'look.mediaPct', clamp((size / whole) * 100, 20, 80), `imgh:${o.id}`);
+          v = clamp((size / whole) * 100, 20, 80);
         }
+        if (v >= bad) return;
+        write(v);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (hiddenN() > hidden0) {
+              bad = Math.min(bad, v);
+              write(ok);
+            } else if (v < bad) ok = v;
+          }),
+        );
       },
       () => store.breakMerge(),
     );

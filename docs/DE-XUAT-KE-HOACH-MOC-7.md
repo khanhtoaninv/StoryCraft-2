@@ -7,8 +7,8 @@ Ký hiệu: § = mục của đặc tả H (Phần B = mục 6 mới, Phần C =
 ---
 
 ## 1. Điều kiện bắt đầu
-1. **Mốc 6 còn nợ test.** `NHAT-KY.md` ghi bản `0.6.26` đã code, **chưa chạy test**. Trước khi code mốc 7 PHẢI chạy bộ kiểm hiện có (vitest, Playwright) và xử lý kiểm đỏ của mốc 6, để biết hồi quy mốc 7 so với nền nào.
-2. **Cập nhật `SPEC.md` lên 1.5** theo đặc tả H (đã được duyệt). Làm ở bước đóng phiên này, không để lệch giữa mã và đặc tả.
+1. **Nền hồi quy:** mốc 6 đã chạy test **xanh ở bản `0.6.27`** (đơn vị 255/255, trình duyệt 337/337; phiên 14/11/2026). Mốc 7 bắt đầu từ bản này; đầu mỗi đợt nên chạy lại bộ kiểm nếu `main` đã đổi.
+2. **`SPEC.md` bản 1.5** đã cập nhật theo đặc tả H (phiên 15/11/2026), nên mã và đặc tả khớp nhau ngay từ đợt 1.
 3. Nhánh làm việc: tạo từ `main` sau khi gộp phiên này.
 
 ## 2. Nguyên tắc triển khai
@@ -140,7 +140,7 @@ Ký hiệu: § = mục của đặc tả H (Phần B = mục 6 mới, Phần C =
 ## 10. Rủi ro và cách giảm
 | Rủi ro | Giảm |
 |---|---|
-| Mốc 6 chưa chạy test nên khó phân biệt kiểm đỏ cũ và mới | Chạy test `0.6.26` trước đợt 1 (mục 1) |
+| Kiểm đỏ cũ lẫn với kiểm đỏ mới | Mốc 6 đã xanh ở `0.6.27` (mục 1); chạy lại hồi quy đầu mỗi đợt |
 | Đổi `formatVersion` làm hỏng course cũ | Hàm chuyển có kiểm với bản-3 gốc; giữ course mẫu cũ làm tài liệu kiểm |
 | Kiểm cũ nhắc `ly_lesson` đỏ sau khi chuyển dữ liệu mẫu | Giữ id layer; `LessonView` giữ `data-layer`; rà `m5-player.spec.ts`, `core.test.ts` ở đợt 1 |
 | Khung nổi giới hạn trong khung làm Video nhỏ | Tính cỡ theo khung bài học, nút toàn màn hình phóng ra cả màn hình |

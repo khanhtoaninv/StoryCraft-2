@@ -235,7 +235,8 @@ test('D4: Ảnh chung chỉnh được khung cắt (Đặt lại) và độ rộ
   await page.keyboard.press('Escape');
   st = await state(page);
   expect(st.cropping).toBeFalsy();
-  await panel(page).getByRole('button', { name: 'Đặt lại' }).last().click();
+  // Nút Đặt lại của Khung ảnh nay đứng trước nút Đặt lại của Chiều cao ảnh chung (0.6.26): lấy kế cuối.
+  await panel(page).getByRole('button', { name: 'Đặt lại' }).nth(-2).click();
   expect((await objByName(page, card.name)).quiz.shared.crop ?? null).toBeNull();
 
   const w0 = (await pic.boundingBox())!.width;
