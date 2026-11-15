@@ -27,7 +27,13 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 5 và `SPEC.md` §6.9–6.11.
 - **Đã chạy:** typecheck (`tsc -b`), lint (2 cảnh báo có từ trước), prettier. **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** kiểm trình duyệt cũ mở layer bài học của course mẫu (`m5-player` dòng 107 và 520) nay có thêm Task 1 vẽ trên bài học; đã giữ nút ✕ bấm được, còn lại báo khi chạy test.
 
-## Tự quyết (0.7.3) (chờ người dùng duyệt)
+## Tự quyết (0.7.3) (duyệt một phần 15/11/2026; mục 4–9 chờ duyệt)
+**Quyết định của người dùng (15/11/2026):**
+- **Mục 1 duyệt, có sửa:** đổi Task hoặc đóng bài học thì **dừng cả video lẫn âm đang phát** (không chỉ âm). Chưa làm mã: chờ lệnh "code".
+- **Mục 2 duyệt** (đổi Task đóng mọi khung nổi đang mở).
+- **Mục 3 duyệt, ghi "Mở vẫn được":** ghi nhận là trigger "mở Task" / "hiện layer" vẫn mở được Task ẩn (mục "Task ẩn" trong danh sách hiện tại). **Chưa xác nhận chắc số mục:** nội dung mục 3 trong danh sách là thứ tự sự kiện, không khớp chữ "Mở vẫn được"; cần người dùng xác nhận.
+- **Mục 4–9:** chưa duyệt.
+
 - **Đổi Task hoặc đóng bài học thì dừng âm đang phát** (đặc tả chỉ nói "Video dừng"): nội dung Task cũ không còn trên màn, giống cách vào slide mới dừng âm.
 - **Đổi Task đóng mọi khung nổi đang mở**, không dò khung nổi thuộc đối tượng nào: khi bài học mở, khung nổi chỉ mở được từ nội dung đang thấy.
 - **Trạng thái đổi trước, sự kiện phát sau:** Task mới đã hiện rồi mới chạy trigger `leaveTask` (cũ) và `enterTask` (mới), đúng thứ tự đặc tả; nếu trigger `leaveTask` tự chuyển sang Task / slide khác thì `enterTask` của Task bị bỏ dở không phát.
