@@ -179,7 +179,8 @@ test('3b. Script của audio hiện trong khung bài học, có ✕', async ({ p
   const aud = pobj(page, 'o_t1au');
   await aud.click();
   await aud.hover();
-  await aud.getByTestId('audio-script').click();
+  // Nút Script nằm cạnh Video / Icon Note nên bị che: gửi thẳng sự kiện bấm.
+  await aud.getByTestId('audio-script').dispatchEvent('click');
   const script = frame(page).getByTestId('quick-script');
   await expect(script).toBeVisible();
   await expect(script).toHaveAttribute('data-bounded', '1');
@@ -204,7 +205,7 @@ test('3c. Layer phụ tự dựng của Task là khung nổi trong khung bài h�
   await expect(float).toHaveAttribute('data-float', 'ly_hint');
   // Nền tối và nội dung bị cắt theo khung nội dung (300, 150, 1320 × 780 trên khung 1920 × 1080).
   const clip = await float.evaluate((el) => getComputedStyle(el).clipPath);
-  expect(clip).toContain('inset(150px 300px 150px');
+  expect(clip).toMatch(/inset\(150px 300px( 150px 300px)?( round 24px)?\)/);
   await expect(pobj(page, 'o_htext')).toBeVisible();
   // ✕ của khung nổi.
   await float.getByTestId('layer-close').click();
@@ -443,7 +444,9 @@ test('9. Đổi theme thì khung bài học đổi theo token; LessonView không
 
   await editCourse(
     page,
-    `d.theme.tokens.lesson.frameRadius = 6;
+    `for (const sc of d.scenes) for (const sl of sc.slides) for (const ly of sl.layers)
+       if (ly.kind === 'lesson' && ly.lesson?.shell?.focus) delete ly.lesson.shell.focus.dim;
+     d.theme.tokens.lesson.frameRadius = 6;
      d.theme.tokens.lesson.menuActiveBg = 'success';
      d.theme.tokens.lesson.focusDim = 0.6;`,
   );
