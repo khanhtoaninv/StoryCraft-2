@@ -1,7 +1,7 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.7.4` (**đợt 7.3 · trình soạn: đã code, CHƯA chạy test**). Bản xanh gần nhất: `0.7.3` (đợt 7.2 runtime; đơn vị 310/310, trình duyệt 337/337). **Lưu ý đánh số:** số phiên bản tăng mỗi lần lệnh "code" nên lệch một so với `DE-XUAT-KE-HOACH-MOC-7.md` (đợt 7.3 = `0.7.4`, đợt 7.4 sẽ là `0.7.5`…). Nền hồi quy mốc 6: `0.6.27`.
+- **Phiên bản app:** `0.7.4` (**đợt 7.3 · trình soạn: đã code, chạy test xanh**). Bản xanh gần nhất: `0.7.3` (đợt 7.2 runtime; đơn vị 310/310, trình duyệt 337/337). **Lưu ý đánh số:** số phiên bản tăng mỗi lần lệnh "code" nên lệch một so với `DE-XUAT-KE-HOACH-MOC-7.md` (đợt 7.3 = `0.7.4`, đợt 7.4 sẽ là `0.7.5`…). Nền hồi quy mốc 6: `0.6.27`.
 - **Việc đã làm (15/11/2026, phiên 4):** **đợt 7.3 · trình soạn** của mốc 7: cây lồng ở thanh bên, khung bài học trên màn thao tác, Panel bài học / Task / Block gốc, mẫu bố cục Block gốc, mẫu Task (hệ thống và "Mẫu của tôi"), giữ ngữ cảnh khi đổi Task, Alt + ↑ / ↓, bật "Mở Task" ở Panel Trigger, mở nút "Layer mới ▾ › Bài học". Chi tiết ở "Đợt 0.7.4" bên dưới.
 - **Việc dở dang / bước kế tiếp:** (1) **Chờ lệnh "chạy test"** cho `0.7.4`: kiểm mới `src/core/taskLayout.test.ts` (10 ca) và `e2e/m7-soan.spec.ts` (8 ca) cùng hồi quy mốc 0–6. (2) Sau khi xanh: chờ lệnh "code" cho **đợt 7.4 · trình dạy** (`DE-XUAT-KE-HOACH-MOC-7.md` mục 7). (3) Đề nghị sửa đặc tả 0.6.25 / 0.6.26 đã duyệt nhưng chưa áp vào `SPEC.md`. (4) Commit `0.7.4` mới ở máy phiên, chưa đẩy (đẩy khi "đóng phiên" / "đẩy git").
 - **Trạng thái trung gian của 0.7.4 (đúng kế hoạch, làm ở đợt sau):** khung bài học khi soạn là bản tĩnh (tên bài, nhãn, menu trái, nút số, ✕); **khi dạy chưa dùng khung này** (vẫn như 0.7.3: chưa có nút số, Focus, thanh Task, Task chưa cắt theo khung, khung nổi phủ cả slide: đợt 7.4). Họa tiết nền và Focus lưu được ở Panel nhưng chưa vẽ (7.4). Lesson plan và Take note: có dòng ở cây và mục ở Panel, **chưa có trình soạn** (7.5).
@@ -13,7 +13,7 @@
 - **Mốc:** 0–6 xong. **Mốc 7: đợt 7.1 xanh (0.7.2); đợt 7.2 xanh (0.7.3); đợt 7.3 đã code, chưa chạy test (0.7.4); còn 7.4 trình dạy, 7.5 Lesson plan / Take note, 7.6 hồi quy.**
 - **Để mốc sau:** Task Card; đối tượng form thiết kế (đối tượng chung của layer bài học); theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến cho trigger); live quiz; Trash cho Task; Take note lưu theo tài khoản trên máy chủ; tô từ vựng bấm xem nghĩa (đều ở §14). Giọng máy đọc ở Panel, xuất / nhập mẫu và Task, sửa Task bằng code, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm. (d) **Mốc 7, chỗ chủ sản phẩm "tạm đồng ý, sẽ tinh chỉnh khi vào thực tế":** "Khi mở lại" thuộc từng Task, mở lại layer bài học luôn vào Task 1; bỏ `grade.mode` (Task không đánh giá hoàn thành), Task Quiz chỉ là cách gọi Task có Quiz Card tính điểm; menu số Task không có dấu hoàn thành; ngoài Task khung nổi giữ nguyên §10.4; kích thước / hành vi khung nổi trong khung bài học.
-- **Chờ người dùng duyệt:** **"Tự quyết (0.7.4)"** (mới); "Tự quyết (0.7.3)" mục 3, 4, 6–9 (mục 1 duyệt có sửa, mục 2 và 5 đã duyệt); các "Tự quyết" cũ (0.6.13–0.6.19, cách 2) và "Tự quyết (kiểm tay lần 4)" chưa được ghi duyệt rõ; áp "Đề nghị sửa đặc tả" 0.6.25 / 0.6.26 vào `SPEC.md` (đã duyệt, chưa làm).
+- **Chờ người dùng duyệt:** **"Tự quyết (0.7.4)"** đã duyệt cả 17 mục (15/11/2026); "Tự quyết (0.7.3)" mục 3, 4, 6–9 (mục 1 duyệt có sửa, mục 2 và 5 đã duyệt); các "Tự quyết" cũ (0.6.13–0.6.19, cách 2) và "Tự quyết (kiểm tay lần 4)" chưa được ghi duyệt rõ; áp "Đề nghị sửa đặc tả" 0.6.25 / 0.6.26 vào `SPEC.md` (đã duyệt, chưa làm).
 
 ## Đợt 0.7.4: mốc 7 · đợt 7.3 trình soạn (đã code, CHƯA chạy test)
 Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 6 và `SPEC.md` §6.5–6.8. Làm cả đợt một lần (không tách 3a / 3b).
@@ -30,7 +30,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 6 và `SPEC.md` §6.5–6.8. Làm cả đ
 - **Đã chạy:** typecheck (`tsc -b`), lint (2 cảnh báo có từ trước), prettier, build; mở bản build một lần để xem khung bài học vẽ ra và không có lỗi console (không phải chạy bộ kiểm). **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** (a) kiểm cũ dựa vào **thứ tự dòng layer** ở thanh bên với course mẫu (Task nay nằm dưới bài học theo thứ tự menu); đếm `layer-row` vẫn là 8. (b) Kiểm cũ chèn đối tượng khi đang ở layer Task (nếu có) nay vào luồng thay vì tự do. (c) Kéo thả HTML5 trong `m7-soan` ca 2 và các nút chỉ hiện khi rê chuột cần chạy thật để xác nhận.
 
-## Tự quyết (0.7.4) (chờ người dùng duyệt)
+## Tự quyết (0.7.4) (duyệt 15/11/2026: cả 17 mục, theo đề xuất)
 1. **Làm cả đợt 7.3 một lần**, không tách 3a / 3b (kế hoạch cho phép tách; lệnh là "code đợt 7.3").
 2. **Block gốc không phải cấp chọn trên màn thao tác** (mục 3 ở trên): đặc tả ghi cấp chọn "Task › Block (các cấp) › Đối tượng"; coi Block gốc là nền của Task để không phải bấm đúp mới chọn được đối tượng.
 3. **Đang chọn layer bài học thì Task đầu hiện mờ** trong khung (đặc tả không nói hiện gì).
@@ -871,3 +871,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 15/11/2026: **chạy test 0.7.3**: đơn vị 310/310 (17 tệp), trình duyệt 337/337. Không đổi số phiên bản.
 - 15/11/2026: **đóng phiên**: ghi duyệt một phần Tự quyết 0.7.3 (mục 1 có sửa, 2 và 5 duyệt), ghi kết quả chạy test 0.7.3, đính chính "Mở vẫn được" là mục 5. Đẩy nhánh và gộp `main`. Không đổi số phiên bản.
 - 15/11/2026 (phiên 4): **0.7.4**, mốc 7 · đợt 7.3 trình soạn (cây lồng, khung bài học khi soạn, Panel bài học / Task, mẫu bố cục, mẫu Task, giữ ngữ cảnh, Alt + ↑ / ↓, "Mở Task"). Test: chưa chạy. Typecheck, lint, prettier, build sạch.
+- 15/11/2026: **chạy test 0.7.4**: đơn vị 320/320 (18 tệp), trình duyệt 345/345. Duyệt cả 17 mục "Tự quyết (0.7.4)" theo đề xuất. Không đổi số phiên bản.
