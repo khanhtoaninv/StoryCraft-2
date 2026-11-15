@@ -9,7 +9,7 @@
 - **Mốc:** 0–6 xong. **Mốc 7: đợt 7.1 xanh (0.7.2); đợt 7.2 xanh (0.7.3); đợt 7.3 xanh (0.7.4); đợt 7.4 xanh (0.7.6); đợt 7.5 xanh (0.7.7); còn 7.6 hồi quy.**
 - **Để mốc sau:** Task Card; đối tượng form thiết kế (đối tượng chung của layer bài học); theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến cho trigger); live quiz; Trash cho Task; Take note lưu theo tài khoản trên máy chủ; tô từ vựng bấm xem nghĩa (đều ở §14). Giọng máy đọc ở Panel, xuất / nhập mẫu và Task, sửa Task bằng code, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm. (d) **Mốc 7, chỗ chủ sản phẩm "tạm đồng ý, sẽ tinh chỉnh khi vào thực tế":** "Khi mở lại" thuộc từng Task, mở lại layer bài học luôn vào Task 1; bỏ `grade.mode` (Task không đánh giá hoàn thành), Task Quiz chỉ là cách gọi Task có Quiz Card tính điểm; menu số Task không có dấu hoàn thành; ngoài Task khung nổi giữ nguyên §10.4; kích thước / hành vi khung nổi trong khung bài học.
-- **Chờ người dùng duyệt:** "Tự quyết (0.7.7)" (9 mục) và "Đề nghị sửa đặc tả (0.7.7)"; "Tự quyết (0.7.5)" (người dùng giao Claude tự quyết, đã chốt cả 14 mục); "Tự quyết (0.7.3)" mục 3, 4, 6–9 (mục 1 duyệt có sửa, mục 2 và 5 đã duyệt); các "Tự quyết" cũ (0.6.13–0.6.19, cách 2) và "Tự quyết (kiểm tay lần 4)" chưa được ghi duyệt rõ.
+- **Chờ người dùng duyệt:** "Tự quyết (0.7.5)" (người dùng giao Claude tự quyết, đã chốt cả 14 mục); "Tự quyết (0.7.3)" mục 3, 4, 6–9 (mục 1 duyệt có sửa, mục 2 và 5 đã duyệt); các "Tự quyết" cũ (0.6.13–0.6.19, cách 2) và "Tự quyết (kiểm tay lần 4)" chưa được ghi duyệt rõ.
 
 ## Đợt 0.7.7: mốc 7 · đợt 7.5 Lesson plan và Take note (đã chạy test, xanh: đơn vị 328/328, trình duyệt 363/363)
 Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 8 và `SPEC.md` §6.12.
@@ -24,7 +24,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 8 và `SPEC.md` §6.12.
 - **Đã chạy:** typecheck (`tsc -b`), lint (2 cảnh báo có từ trước), prettier, build; mở bản build một lần bằng script chụp ảnh (Take note ở Panel và khi dạy: gõ được, báo "Đã lưu", không lỗi console; không phải chạy bộ kiểm). **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** (a) kiểm cũ của Icon Note (`e2e/icon-note.spec.ts`, `kiem-tay-4*.spec.ts`) vì trình soạn Note đã tách sang `DocEditor` (giữ nguyên `data-testid`, nhãn, lớp CSS; hộp hỏi xóa media nay ghi "khỏi Note" như cũ); (b) kiểm nào mở cơ sở dữ liệu `storycraft` ở bản 1 (không tìm thấy bằng `grep`); (c) `m7-note` ca 1 dựa vào Lesson plan của course mẫu có chữ "Mục tiêu" và ca 5 dựa vào nút "Xuất" / "Nhân bản" ở màn danh sách.
 
-## Tự quyết (0.7.7) (chờ duyệt)
+## Tự quyết (0.7.7) (người dùng duyệt cả 9 mục, 15/11/2026, theo đề xuất)
 1. **Trình soạn Lesson plan và Take note nằm trong Panel của layer bài học** (mục "Task thông tin", hai thẻ), không vẽ trên màn thao tác: đơn giản nhất, dùng lại trình soạn Note. Panel hẹp; nếu muốn soạn rộng trên màn thao tác thì bàn sau.
 2. **Take note chỉ có chữ** (tiêu đề, đoạn, danh sách, đậm / nghiêng / gạch chân, màu), **không chèn ảnh / video / audio**: tệp nằm trong thư viện của course, mà Take note không thuộc course.
 3. **Take note không hoàn tác bằng Ctrl Z của app** (không đi qua hàm chỉnh sửa trung tâm vì không phải dữ liệu course); trong lúc gõ vẫn có hoàn tác của trình duyệt.
@@ -35,7 +35,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 8 và `SPEC.md` §6.12.
 8. **Tài khoản cục bộ có id `local`**; đổi tài khoản hiện chỉ làm được qua cửa kiểm tự động (chưa có giao diện đăng nhập, ngoài phạm vi).
 9. **Mở trình dạy không có IndexedDB:** dùng kho bộ nhớ và báo "ghi chú sẽ mất khi tải lại trang" ngay từ đầu (không chặn việc gõ).
 
-## Đề nghị sửa đặc tả (0.7.7) (chờ duyệt)
+## Đề nghị sửa đặc tả (0.7.7) (người dùng duyệt 15/11/2026; ĐÃ ÁP vào `SPEC.md` bản 1.7)
 - **§6.12:** ghi rõ "Take note chỉ có chữ có định dạng, không chèn tệp" (Tự quyết 2) và "không hoàn tác bằng Ctrl Z của app" (Tự quyết 3).
 - **§6.12 "Nhân bản course tạo id bài học mới":** câu trong `SPEC.md` đã là "id course mới" (đề nghị 0.7.1 đã áp); không cần sửa thêm.
 - **§6.8:** ghi rõ mục "Task thông tin" của Panel layer bài học có hai thẻ Lesson plan / Take note kèm trình soạn (Tự quyết 1).
@@ -946,3 +946,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 15/11/2026: **đóng phiên 7**: bàn giao đã cập nhật (Tự quyết 0.7.5 chốt, đặc tả bản 1.6); việc kế tiếp: đợt 7.5, rồi 7.6, rồi viết file Kiểm thử tay mốc 7; đẩy nhánh, gộp `main`.
 - 15/11/2026 (phiên 8): code mốc 7 · đợt 7.5 Lesson plan và Take note, bản `0.7.7` (kho Take note, trình soạn dùng chung, Panel, soạn khi dạy). Test: chưa chạy (chờ lệnh). Typecheck, lint, build sạch.
 - 15/11/2026 (phiên 8): chạy test `0.7.7`: đơn vị 328/328, trình duyệt 363/363, xanh (gồm hồi quy mốc 1–7).
+- 15/11/2026 (phiên 8): người dùng duyệt "Tự quyết (0.7.7)" (9 mục) và "Đề nghị sửa đặc tả (0.7.7)"; áp vào `SPEC.md` bản 1.7 (§6.8, §6.12, §11.1).

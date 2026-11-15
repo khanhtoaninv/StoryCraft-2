@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.6 (15/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 1.7 (15/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -475,7 +475,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 |---|---|
 | Layer bài học | Bài (tên, nhãn); Task (danh sách, + Task từ mẫu); Task thông tin (mở Lesson plan, Take note); **Khung chung** (màu menu, nút số tròn / vuông, họa tiết nền, Focus bật sẵn, độ phủ Focus); Khung nội dung (`box`); Thuộc tính (ẩn layer khác, chặn bấm, tạm dừng nền); Thao tác (xóa) |
 | Lesson plan | Trình soạn có định dạng như Note (H1–H3, đoạn, danh sách, đậm / nghiêng / gạch chân, màu chữ, nền chữ, chèn ảnh / video / audio) |
-| Take note | Cùng trình soạn; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
+| Take note | Trình soạn chữ có định dạng như Lesson plan nhưng **không chèn ảnh / video / audio**; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
 | Task | Tên; Thêm đối tượng (các nút chèn, thêm card, tùy chọn chèn dạng tự do); Bố cục Block gốc (mẫu bố cục, đổi bên, khoảng, lề); Đối tượng (danh sách); Mẫu Task (áp mẫu, lưu làm mẫu); Layer phụ của Task (+ layer phụ kèm nút mở); Tương tác (trigger trong Task); Đáp án (nút Hiện đáp án, mục 6.9); Khi mở lại (Giữ nguyên / Đặt lại, mặc định Đặt lại); Kiểu (nền, viền khung; "về theme"); Thao tác (nhân đôi, ẩn / hiện, xóa) |
 | Block gốc | Ghi chú "khóa, phủ khung"; nút về Panel Task |
 | Đối tượng / Block / card / Phần trong Task | Như nền tảng (mục 8.5), breadcrumb có cấp Task |
@@ -536,6 +536,9 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
   - Lưu ở **kho riêng theo tài khoản** (kho `notes`), khóa = id tài khoản + id course + id layer bài học. **Không nằm trong tệp course**, không vào tệp xuất; course chia sẻ cho giáo viên khác thì mỗi người có Take note riêng.
   - Khi app chưa có tài khoản: dùng một người dùng cục bộ duy nhất, lưu IndexedDB trên máy. Lớp lưu Take note là giao diện thay được để chuyển sang lưu theo tài khoản trên máy chủ mà không sửa phần còn lại.
   - Nhân bản course tạo id course mới nên Take note không đi theo bản sao.
+  - Take note **chỉ có chữ** (không chèn tệp) và **không hoàn tác bằng Ctrl Z của app** (không phải dữ liệu course; trình duyệt vẫn hoàn tác trong lúc gõ).
+  - Xóa course (vào Thùng rác) không xóa Take note của course đó; khôi phục course thì Take note còn. Nhập lại tệp course đã xuất với cùng id thì Take note cũ trên máy đó hiện lại.
+  - Gõ được ghi tạm sau khoảng 0,5 giây ngừng gõ, ngoài lần lưu khi rời khối.
   - Báo trạng thái lưu; trình duyệt chặn lưu thì báo rõ ghi chú sẽ mất khi tải lại.
 
 ### 6.13 Task Quiz
@@ -751,7 +754,7 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 ### 11.1 Lưu trữ
 - Lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu".
 - Lớp lưu trữ PHẢI là một giao diện thay được (sau này chuyển sang máy chủ không sửa phần còn lại).
-- **Take note** (mục 6.12) lưu ở kho riêng `notes` theo tài khoản, không thuộc dữ liệu course và không vào tệp xuất.
+- **Take note** (mục 6.12) lưu ở kho riêng `notes` theo tài khoản, không thuộc dữ liệu course và không vào tệp xuất. Kho `notes` nằm trong cùng cơ sở dữ liệu trên máy (nâng bản 1 → 2 để thêm kho này; kho course giữ nguyên).
 - Danh sách course: tạo mới (chọn tỉ lệ khung, theme), mở, nhân bản, đổi tên, xóa (hỏi).
 - **Thùng rác của course:** xóa course thì vào Thùng rác 30 ngày; khôi phục được; xóa hẳn có hỏi; quá 30 ngày tự xóa hẳn lúc mở màn danh sách. Cờ `deletedAt` nằm cạnh course trong IndexedDB, không thuộc dữ liệu course và không vào tệp xuất.
 
