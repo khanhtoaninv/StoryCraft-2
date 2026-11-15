@@ -1,5 +1,5 @@
 import { produce } from 'immer';
-import { baseLayer, findLayer, findSlide } from './courseOps';
+import { adoptStrays, baseLayer, findLayer, findSlide } from './courseOps';
 import type { CourseStorage } from './storage';
 import type { Course, Layer, Slide } from './types';
 import { validateCourse } from './validate';
@@ -138,7 +138,14 @@ export class EditorStore {
   edit(label: string, recipe: (draft: Course) => void, opts: EditOptions = {}): boolean {
     const before = this.state.course;
     if (!before || this.locked) return false;
-    const after = produce(before, recipe);
+    const slideId = this.state.slideId;
+    const after = produce(before, (draft) => {
+      recipe(draft);
+      // Giữ luật của Task (SPEC §6.4 luật 6): đối tượng vừa bị đặt thẳng lên layer Task của slide
+      // đang soạn được đưa vào Block gốc, trong cùng bước hoàn tác.
+      const slide = findSlide(draft, slideId)?.slide;
+      if (slide) for (const l of slide.layers) if (l.kind === 'task') adoptStrays(l);
+    });
     if (after === before) return true;
     const v = validateCourse(after);
     if (!v.ok) {

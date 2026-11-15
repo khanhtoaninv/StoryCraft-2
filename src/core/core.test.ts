@@ -113,7 +113,7 @@ describe('chuyển bản định dạng cũ lên bản hiện tại', () => {
     const v = validateCourse(v2);
     expect(v.ok).toBe(true);
     if (!v.ok) return;
-    expect(v.course.formatVersion).toBe(3);
+    expect(v.course.formatVersion).toBe(FORMAT_VERSION);
     const out = Object.fromEntries(
       v.course.scenes[0].slides[0].layers[0].objects.map((o) => [
         o.id,

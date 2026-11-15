@@ -1,21 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
+import { layerKind } from '../core/layerKinds';
 import type { Course, Layer, Slide } from '../core/types';
 import './lecture.css';
 import { assetSrc, ObjectView, type ViewCtx } from './ObjectView';
 import { Ambient, SceneView, sceneOf } from './Scene';
 import { colorOf } from './theme';
-
-/**
- * Đối tượng gốc cần vẽ của một layer. Layer Bài học (mốc 7 mới làm đầy đủ): tạm chỉ vẽ Task đầu
- * và đối tượng chung để các Task không chồng lên nhau.
- */
-export function rootObjects(layer: Layer) {
-  const roots = childrenOf(layer, null);
-  if (layer.kind !== 'lesson') return roots;
-  const first = layer.lesson?.tasks[0]?.id ?? null;
-  return roots.filter((o) => !o.task || o.task === first);
-}
 
 export function LayerView({
   layer,
@@ -44,8 +34,8 @@ export function LayerView({
   const scene = sceneOf(layer, theme);
   const { w: fw, h: fh } = ctx.course.frame;
   // Khung nội dung riêng của layer thường: khi dạy cắt đối tượng theo khung; khi soạn chỉ vẽ viền.
-  const box = !layer.base && layer.kind === 'normal' ? (layer.box ?? null) : null;
-  const objects = rootObjects(layer).map((o) => (
+  const box = !layer.base && layerKind(layer.kind).box === 'clip' ? (layer.box ?? null) : null;
+  const objects = childrenOf(layer, null).map((o) => (
     <ObjectView key={o.id} obj={o} parent={null} ctx={full} />
   ));
   return (

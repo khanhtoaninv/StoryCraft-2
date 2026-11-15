@@ -20,7 +20,7 @@ import { ancestorIds, childrenOf, descendantIds, findObj } from '../core/courseO
 import type { Layer, Obj, Theme } from '../core/types';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
-import { LayerView, rootObjects } from '../lecture/SlideView';
+import { LayerView } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
 import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
 import type { CardData } from '../lecture/card/model';
@@ -126,7 +126,7 @@ const rectOf = (o: Obj): Rect => geom.get(o.id) ?? { x: o.x, y: o.y, w: o.w, h: 
 function snapLines(layer: Layer, exclude: Set<string>, frame: { w: number; h: number }) {
   const xs = [0, frame.w / 2, frame.w];
   const ys = [0, frame.h / 2, frame.h];
-  for (const o of rootObjects(layer)) {
+  for (const o of childrenOf(layer, null)) {
     if (exclude.has(o.id) || o.hidden) continue;
     const r = rectOf(o);
     xs.push(r.x, r.x + r.w / 2, r.x + r.w);
@@ -178,7 +178,7 @@ function findDrop(
     visible.add(o.id);
     childrenOf(layer, o.id).forEach(walk);
   };
-  rootObjects(layer).forEach(walk);
+  childrenOf(layer, null).forEach(walk);
   let best: { o: Obj; depth: number } | null = null;
   for (const o of layer.objects) {
     if (o.type !== 'block' || !visible.has(o.id) || dragged.has(o.id) || o.locked || o.hidden)
@@ -498,7 +498,7 @@ export function Stage() {
     const dragged = new Set(ids.flatMap((id) => [id, ...descendantIds(lay, id)]));
     const box0 = union(objs.map(rectOf))!;
     const lines = snapLines(lay, dragged, frame);
-    const others = rootObjects(lay)
+    const others = childrenOf(lay, null)
       .filter((o) => !dragged.has(o.id) && !o.hidden)
       .map(rectOf);
     const sameParent = objs[0].parent ?? null;
@@ -849,7 +849,7 @@ export function Stage() {
           return;
         }
         const lay = store.layer;
-        const pool = sc ? childrenOf(lay, sc) : rootObjects(lay);
+        const pool = sc ? childrenOf(lay, sc) : childrenOf(lay, null);
         const hit = pool.filter((o) => !o.locked && intersects(rectOf(o), box!)).map((o) => o.id);
         const groups = new Set(hit.map((id) => findObj(lay, id)?.group).filter(Boolean));
         const all = pool

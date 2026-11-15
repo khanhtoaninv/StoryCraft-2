@@ -21,8 +21,9 @@ test('nạp course-mau.json hợp lệ và mở được', async ({ page }) => {
   const c = await course(page);
   expect(c.id).toBe('c_demo');
   expect(c).toEqual(sampleCourse());
-  await expect(page.getByTestId('slide-row')).toHaveCount(2);
-  await expect(page.getByTestId('layer-row')).toHaveCount(3);
+  // Course mẫu bản 4: 3 slide (bài 1, Card, bài 2); slide đầu có layer nền, bài học, 4 Task, 2 layer phụ.
+  await expect(page.getByTestId('slide-row')).toHaveCount(3);
+  await expect(page.getByTestId('layer-row')).toHaveCount(8);
 });
 
 test('sửa → hoàn tác → làm lại đúng', async ({ page }) => {
@@ -176,6 +177,6 @@ test('nhập course bản định dạng 1: tự chuyển lên bản hiện tạ
   await expect(page.getByTestId('course-item')).toHaveCount(1);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const stored = await page.evaluate(() => (window as any).__sc.storage.load('c_demo'));
-  expect(stored.formatVersion).toBe(3);
+  expect(stored.formatVersion).toBe(4);
   expect(stored).toEqual(sampleCourse());
 });

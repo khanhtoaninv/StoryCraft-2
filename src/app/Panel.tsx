@@ -43,7 +43,7 @@ import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
 import { QUIZ_PARTS } from '../lecture/card/quizModel';
-import { layerRevisit } from '../player/runtime';
+import { layerKind, layerRevisit, type LayerSection } from '../core/layerKinds';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
 import {
@@ -1600,14 +1600,10 @@ function LayerPanel({ layer }: { layer: Layer }) {
   const owner = layer.owner
     ? store.slide.layers.flatMap((l) => l.objects).find((o) => o.id === layer.owner)
     : null;
-  const KIND = {
-    normal: 'Thường',
-    audio: 'Audio',
-    video: 'Video',
-    gallery: 'Ảnh',
-    link: 'Link',
-    lesson: 'Bài học',
-  };
+  // Luật của kiểu layer đọc từ sổ đăng ký (SPEC §6.2): tên kiểu, thuộc tính và mục Panel dùng được.
+  const spec = layerKind(layer.kind);
+  const has = (section: LayerSection) => spec.panel.includes(section);
+  const parent = layer.parent ? store.slide.layers.find((l) => l.id === layer.parent) : null;
   return (
     <>
       <div className="pn-head">
@@ -1620,85 +1616,110 @@ function LayerPanel({ layer }: { layer: Layer }) {
       </div>
       <Section title="Layer">
         <Row label="Loại">
-          <span className="pn-static">{KIND[layer.kind]}</span>
+          <span className="pn-static">{spec.label}</span>
         </Row>
+        {parent && (
+          <Row label="Thuộc bài học">
+            <span className="pn-static">{parent.name}</span>
+          </Row>
+        )}
         {owner && (
           <Row label="Sở hữu bởi">
             <span className="pn-static">{owner.name}</span>
           </Row>
         )}
-        {layer.kind === 'lesson' && (
-          <p className="empty">Menu, Task và ghi chú của Layer Bài học sẽ soạn được ở mốc 7.</p>
+        {has('lesson') && (
+          <p className="empty">
+            Tên bài, khung chung, Task và Lesson plan của Layer Bài học sẽ soạn được ở đợt 7.3.
+          </p>
+        )}
+        {has('task') && (
+          <p className="empty">
+            Bố cục, mẫu, đáp án và kiểu của Task sẽ soạn được ở đợt 7.3. Đối tượng đặt thẳng lên
+            Task được đưa vào Block gốc ở dạng tự do.
+          </p>
         )}
       </Section>
-      <Section title="Nền">
-        <Row label="Màu">
-          <ColorField
-            label="Màu nền layer"
-            value={layer.bg?.color ?? null}
-            shown={colorOf(theme, layer.bg?.color, 'overlay')}
-            swatches={swatches}
-            onChange={(ref) =>
-              setLayerProps(layer.id, (l) => {
-                l.bg = { ...(l.bg ?? {}), color: ref };
-              })
-            }
-          />
-        </Row>
-        <Row label="Độ đậm">
-          <NumberField
-            label="Độ đậm nền"
-            value={layer.bg?.opacity ?? 1}
-            min={0}
-            max={1}
-            step={0.05}
-            onChange={(v) =>
-              setLayerProps(
-                layer.id,
-                (l) => {
-                  l.bg = { ...(l.bg ?? {}), opacity: v };
-                },
-                `layerbg:${layer.id}`,
-              )
-            }
-          />
-        </Row>
-        <LayerBgImage layer={layer} />
-      </Section>
-      <Section title="Thuộc tính">
-        {prop('hideOthers', 'Ẩn layer khác')}
-        {prop('blockBelow', 'Chặn bấm dưới')}
-        {prop('closeButton', 'Nút ✕')}
-        {prop('pauseBase', 'Tạm dừng nền')}
-        <Row label="Khi mở lại">
-          <Segmented
-            label="Khi mở lại layer"
-            value={layerRevisit(layer)}
-            options={[
-              {
-                value: 'reset',
-                label: 'Đặt lại',
-                title: 'Mở lại layer thì mọi thứ trong layer về đầu',
-              },
-              {
-                value: 'keep',
-                label: 'Giữ nguyên',
-                title: 'Mở lại layer thì giữ trạng thái lần trước',
-              },
-            ]}
-            onChange={(v) =>
-              setLayerProps(layer.id, (l) => {
-                l.media = { ...(l.media ?? {}), onRevisit: v };
-              })
-            }
-          />
-        </Row>
-        <p className="empty">
-          "Ẩn layer khác" tắt: mở layer này từ một layer khác thì layer kia vẫn hiện bên dưới.
-        </p>
-      </Section>
-      <LayerMediaFields layer={layer} />
-      <LayerBoxFields layer={layer} />
+      {has('bg') && (
+        <Section title="Nền">
+          <Row label="Màu">
+            <ColorField
+              label="Màu nền layer"
+              value={layer.bg?.color ?? null}
+              shown={colorOf(theme, layer.bg?.color, 'overlay')}
+              swatches={swatches}
+              onChange={(ref) =>
+                setLayerProps(layer.id, (l) => {
+                  l.bg = { ...(l.bg ?? {}), color: ref };
+                })
+              }
+            />
+          </Row>
+          <Row label="Độ đậm">
+            <NumberField
+              label="Độ đậm nền"
+              value={layer.bg?.opacity ?? 1}
+              min={0}
+              max={1}
+              step={0.05}
+              onChange={(v) =>
+                setLayerProps(
+                  layer.id,
+                  (l) => {
+                    l.bg = { ...(l.bg ?? {}), opacity: v };
+                  },
+                  `layerbg:${layer.id}`,
+                )
+              }
+            />
+          </Row>
+          <LayerBgImage layer={layer} />
+        </Section>
+      )}
+      {(has('props') || has('revisit')) && (
+        <Section title="Thuộc tính">
+          {has('props') && (
+            <>
+              {spec.props.includes('hideOthers') && prop('hideOthers', 'Ẩn layer khác')}
+              {spec.props.includes('blockBelow') && prop('blockBelow', 'Chặn bấm dưới')}
+              {spec.props.includes('closeButton') && prop('closeButton', 'Nút ✕')}
+              {spec.props.includes('pauseBase') && prop('pauseBase', 'Tạm dừng nền')}
+            </>
+          )}
+          {has('revisit') && (
+            <Row label="Khi mở lại">
+              <Segmented
+                label="Khi mở lại layer"
+                value={layerRevisit(layer)}
+                options={[
+                  {
+                    value: 'reset',
+                    label: 'Đặt lại',
+                    title: 'Mở lại layer thì mọi thứ trong layer về đầu',
+                  },
+                  {
+                    value: 'keep',
+                    label: 'Giữ nguyên',
+                    title: 'Mở lại layer thì giữ trạng thái lần trước',
+                  },
+                ]}
+                onChange={(v) =>
+                  setLayerProps(layer.id, (l) => {
+                    l.media = { ...(l.media ?? {}), onRevisit: v };
+                  })
+                }
+              />
+            </Row>
+          )}
+          {spec.props.includes('hideOthers') && (
+            <p className="empty">
+              "Ẩn layer khác" tắt: mở layer này từ một layer khác thì layer kia vẫn hiện bên dưới.
+            </p>
+          )}
+        </Section>
+      )}
+      {has('media') && <LayerMediaFields layer={layer} />}
+      {has('box') && <LayerBoxFields layer={layer} />}
       {(layer.kind === 'audio' || layer.kind === 'video') && (
         <SourceTriggers
           title="Trigger"

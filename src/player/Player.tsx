@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
+import { hasCloseButton } from '../core/layerKinds';
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
@@ -421,7 +422,7 @@ export function Player({
                       onMedia={(ev, el) => onLayerMedia(l, ev, el)}
                     />
                   )}
-                  {!l.base && l.props?.closeButton && (
+                  {hasCloseButton(l) && (
                     <LayerClose course={course} layer={l} onClose={() => rt.closeLayer(l.id)} />
                   )}
                 </LayerView>

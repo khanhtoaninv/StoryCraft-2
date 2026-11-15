@@ -2,6 +2,7 @@
 // Không đụng DOM: âm thanh, link, hiệu ứng đi qua `Host` để kiểm đơn vị được.
 import { produce } from 'immer';
 import { allSlides } from '../core/courseOps';
+import { layerProp, layerRevisit } from '../core/layerKinds';
 import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
 import {
   quizDataOf,
@@ -95,24 +96,20 @@ export function visibleLayers(slide: Slide, open: string[]): Layer[] {
     const l = slide.layers.find((x) => x.id === open[i] && !x.base);
     if (!l) continue;
     out.unshift(l);
-    if (l.props?.hideOthers) break;
+    if (layerProp(l, 'hideOthers')) break;
   }
   return out;
 }
 
 /**
- * Khi mở lại một layer phụ: "reset" = mọi thứ trong layer về đầu, "keep" = giữ trạng thái lần trước
- * (mặc định). Lưu ở `layer.media.onRevisit` (`props` cấm khóa lạ trong schema).
+ * Khi mở lại một layer phụ: "reset" = mọi thứ trong layer về đầu, "keep" = giữ trạng thái lần trước.
+ * Chưa đặt thì lấy mặc định của kiểu layer ở sổ đăng ký (layer thường `keep`, Task `reset`).
  */
-export function layerRevisit(layer: Layer): 'reset' | 'keep' {
-  return (layer.media as { onRevisit?: string } | null | undefined)?.onRevisit === 'reset'
-    ? 'reset'
-    : 'keep';
-}
+export { layerRevisit };
 
 /** Layer nền tạm dừng khi một layer phụ đang thấy có `pauseBase` (SPEC §2.3, KHUNG). */
 export function basePaused(layers: Layer[]): boolean {
-  return layers.some((l) => !l.base && !!l.props?.pauseBase);
+  return layers.some((l) => !l.base && layerProp(l, 'pauseBase'));
 }
 
 export function compare(a: unknown, op: string, b: unknown): boolean {

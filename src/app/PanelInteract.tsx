@@ -1,6 +1,7 @@
 // Panel phần tương tác (SPEC §2.6, §2.7, §8.5): Trigger, Biến, Trạng thái, Hiệu ứng, âm khi bấm, media của layer.
 import type { ReactNode } from 'react';
 import { allSlides, typeName } from '../core/courseOps';
+import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, Slide, Trigger } from '../core/types';
 import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_FX } from '../lecture/fx';
 import { mediaBox } from '../lecture/LayerMedia';
@@ -1143,22 +1144,24 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
         Khung cắt là vùng của slide mà layer này được vẽ: khi dạy, phần đối tượng nằm ngoài khung bị
         cắt. Tắt = dùng cả khung slide.
       </p>
-      <Row label="Khung riêng">
-        <Switch
-          label="Khung nội dung riêng"
-          checked={!!box}
-          onChange={(on) => {
-            if (!on) return setLayerBox(layer.id, null);
-            const b = mediaBox(layer, frame);
-            setLayerBox(layer.id, {
-              x: Math.round(b.x),
-              y: Math.round(b.y),
-              w: Math.round(b.w),
-              h: Math.round(b.h),
-            });
-          }}
-        />
-      </Row>
+      {(!box || layerKind(layer.kind).box !== 'frame') && (
+        <Row label="Khung riêng">
+          <Switch
+            label="Khung nội dung riêng"
+            checked={!!box}
+            onChange={(on) => {
+              if (!on) return setLayerBox(layer.id, null);
+              const b = mediaBox(layer, frame);
+              setLayerBox(layer.id, {
+                x: Math.round(b.x),
+                y: Math.round(b.y),
+                w: Math.round(b.w),
+                h: Math.round(b.h),
+              });
+            }}
+          />
+        </Row>
+      )}
       {box && (
         <>
           <Row label="Vị trí">
@@ -1172,8 +1175,13 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
         </>
       )}
       {!box && <p className="empty">Đang dùng cả khung slide.</p>}
-      {box && layer.kind === 'normal' && (
+      {box && layerKind(layer.kind).box === 'clip' && (
         <p className="empty">Khi dạy, phần đối tượng nằm ngoài khung bị cắt.</p>
+      )}
+      {layerKind(layer.kind).box === 'frame' && (
+        <p className="empty">
+          Đây là khung nội dung chung của mọi Task: đổi khung thì Block gốc của các Task đổi theo.
+        </p>
       )}
     </Section>
   );

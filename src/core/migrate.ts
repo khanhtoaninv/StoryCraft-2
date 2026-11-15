@@ -80,7 +80,356 @@ function v2to3(data: Raw): Raw {
   };
 }
 
-const STEPS: Record<number, (d: Raw) => Raw> = { 1: v1to2, 2: v2to3 };
+// ---------- Bản 3 → 4: Layer Bài học và Task theo kiến trúc H (SPEC §2.1, §6) ----------
+
+const isRaw = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v);
+const raws = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(isRaw) : []);
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+/** Bỏ khóa `task` của đối tượng (bản 4 không còn: đối tượng của Task nằm trong layer Task). */
+function dropTaskKey(list: unknown): unknown {
+  if (!Array.isArray(list) || !list.some((o) => isRaw(o) && 'task' in o)) return list;
+  return list.map((o) => {
+    if (!isRaw(o) || !('task' in o)) return o;
+    const copy = { ...o };
+    delete copy.task;
+    return copy;
+  });
+}
+
+/**
+ * Nội dung ghi chú bản 3 → nội dung kiểu blog như Note (src/lecture/doc.ts). Đã là thẻ khối thì giữ;
+ * chữ thường thì đọc theo dòng: `#` / `##` thành tiêu đề (lùi một cấp vì tên ghi chú là H1), `- ` thành
+ * danh sách, `!image(…)` / `!audio(…)` / `!video(…)` thành khối media, dòng khác thành đoạn.
+ */
+export function noteBodyToDoc(body: string): string {
+  if (/<(h1|h2|h3|p|ul|ol|figure)[\s>]/.test(body)) return body;
+  let out = '';
+  let items: string[] = [];
+  const flush = () => {
+    if (items.length) out += `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+    items = [];
+  };
+  for (const raw of body.split('\n')) {
+    const line = raw.trim();
+    const li = /^[-*]\s+(.*)$/.exec(line);
+    if (li) {
+      items.push(esc(li[1]));
+      continue;
+    }
+    flush();
+    if (!line) continue;
+    const head = /^(#{1,6})\s+(.*)$/.exec(line);
+    const fig = /^!(image|audio|video)\(([^|)]*)(?:\|[^)]*)?\)$/.exec(line);
+    if (head)
+      out += `<${head[1].length === 1 ? 'h2' : 'h3'}>${esc(head[2])}</${head[1].length === 1 ? 'h2' : 'h3'}>`;
+    else if (fig)
+      out += `<figure data-kind="${fig[1]}" data-src="${escAttr(fig[2].trim())}"></figure>`;
+    else out += `<p>${esc(line)}</p>`;
+  }
+  flush();
+  return out;
+}
+
+/** `lesson.notes` và `teacher.say / note` của các Task bản 3 gộp thành Lesson plan (`lesson.plan`). */
+function planFromV3(lesson: Raw, tasks: Raw[]): string {
+  let out = '';
+  for (const n of raws(lesson.notes))
+    out += `<h1>${esc(str(n.name) || 'Ghi chú')}</h1>${noteBodyToDoc(str(n.body))}`;
+  tasks.forEach((t, i) => {
+    const teacher = isRaw(t.teacher) ? t.teacher : {};
+    const parts = [str(teacher.say), str(teacher.note)].filter((x) => x.trim());
+    if (!parts.length) return;
+    out += `<h1>Task ${i + 1} · ${esc(str(t.name))}</h1>`;
+    for (const part of parts)
+      for (const line of part.split('\n')) if (line.trim()) out += `<p>${esc(line.trim())}</p>`;
+  });
+  return out;
+}
+
+type Frame = { w: number; h: number };
+type RawBox = { x: number; y: number; w: number; h: number };
+
+/** Một layer bài học bản 3 → layer bài học bản 4 và các layer Task con (đặt ngay sau, theo thứ tự). */
+function lessonV3to4(
+  layer: Raw,
+  slide: Raw,
+  frame: Frame,
+  uniq: (base: string) => string,
+  claim: (id: string) => boolean,
+): { layers: Raw[]; triggers: Raw[]; renamed: Map<string, string> } {
+  const lesson = layer.lesson as Raw;
+  const tasks = raws(lesson.tasks);
+  const b = isRaw(layer.box) ? layer.box : null;
+  const box: RawBox = b
+    ? {
+        x: Number(b.x) || 0,
+        y: Number(b.y) || 0,
+        w: Number(b.w) || frame.w,
+        h: Number(b.h) || frame.h,
+      }
+    : { x: 0, y: 0, w: frame.w, h: frame.h };
+  const objs = raws(layer.objects);
+  const byId = new Map(objs.map((o) => [str(o.id), o]));
+  const taskIds = new Set(tasks.map((t) => str(t.id)).filter(Boolean));
+  // Task của một đối tượng = Task của tổ tiên ngoài cùng (cả cây con đi cùng nhau).
+  const taskOf = (o: Raw): string | null => {
+    let cur = o;
+    for (let guard = 0; guard < 64; guard++) {
+      const parent = cur.parent ? byId.get(str(cur.parent)) : undefined;
+      if (!parent) break;
+      cur = parent;
+    }
+    const t = str(cur.task);
+    return taskIds.has(t) ? t : null;
+  };
+  const strip = (o: Raw): Raw => {
+    const copy = { ...o };
+    delete copy.task;
+    return copy;
+  };
+  const u = Math.min(frame.w, frame.h) / 1080;
+  const slideLayerIds = new Set(raws(slide.layers).map((l) => str(l.id)));
+  const outLayers: Raw[] = [];
+  const outTriggers: Raw[] = [];
+  const renamed = new Map<string, string>();
+
+  tasks.forEach((t, i) => {
+    const tid = str(t.id);
+    // Giữ id Task làm id layer để trigger "vào / rời / mở Task" bản 3 vẫn trỏ đúng; trùng thì đặt id mới.
+    const layerId = tid && claim(tid) ? tid : uniq(`ly_${tid || 'task'}`);
+    if (tid && layerId !== tid) renamed.set(tid, layerId);
+    const mine = objs.filter((o) => taskOf(o) === tid).map(strip);
+    const ids = new Set(mine.map((o) => str(o.id)));
+    const tops = mine.filter((o) => !o.parent || !ids.has(str(o.parent)));
+    const wanted = isRaw(t.layout) ? str(t.layout.root) : '';
+    const found =
+      tops.find((o) => o.id === wanted && o.type === 'block') ??
+      tops.find((o) => o.type === 'block');
+    // Block gốc: khóa vị trí, phủ đúng khung nội dung của bài học (SPEC §6.5).
+    const root: Raw = found
+      ? { ...found, x: box.x, y: box.y, w: box.w, h: box.h, locked: true }
+      : {
+          id: uniq(`${layerId}_root`),
+          type: 'block',
+          name: 'Block gốc',
+          ...box,
+          rot: 0,
+          hidden: false,
+          locked: true,
+          group: null,
+          clip: false,
+          layout: {
+            mode: 'flex',
+            dir: 'column',
+            wrap: false,
+            gap: 'token:space.md',
+            padding: 'token:space.md',
+            justify: 'start',
+            align: 'stretch',
+          },
+        };
+    delete root.parent;
+    delete root.order;
+    delete root.free;
+    let order = Math.max(
+      -1,
+      ...mine.filter((o) => o.parent === root.id).map((o) => Number(o.order) || 0),
+    );
+    // Đối tượng đặt thẳng trên layer (ngoài Block gốc) vào Block gốc ở dạng tự do, giữ vị trí.
+    const rest = mine
+      .filter((o) => o !== found)
+      .map((o) => {
+        if (!tops.includes(o)) return o;
+        const stray: Raw = {
+          ...o,
+          parent: root.id,
+          free: true,
+          order: ++order,
+          x: Math.round((Number(o.x) || 0) - box.x),
+          y: Math.round((Number(o.y) || 0) - box.y),
+        };
+        delete stray.sizing;
+        return stray;
+      });
+    const objects = [root, ...rest];
+    // Task Quiz bản 3 (liên kết Quiz Card ngoài) → Task thường có một Nút mở layer chứa Quiz Card đó.
+    const target = t.kind === 'quiz' && isRaw(t.quiz) ? str(t.quiz.target) : '';
+    if (target && slideLayerIds.has(target)) {
+      const btn = uniq(`${layerId}_open`);
+      objects.push({
+        id: btn,
+        type: 'button',
+        name: 'Mở quiz',
+        x: 0,
+        y: 0,
+        w: Math.round(360 * u),
+        h: Math.round(110 * u),
+        rot: 0,
+        hidden: false,
+        locked: false,
+        group: null,
+        parent: root.id,
+        order: ++order,
+        text: 'Mở quiz',
+      });
+      outTriggers.push({
+        id: uniq(`t_${layerId}_open`),
+        event: 'click',
+        source: btn,
+        action: 'showLayer',
+        target,
+        conds: [],
+      });
+    }
+    const grade = isRaw(t.grade) ? t.grade : {};
+    const look = isRaw(t.look) ? t.look : {};
+    const color = (v: unknown) => (typeof v === 'string' && v ? v : null);
+    outLayers.push({
+      id: layerId,
+      name: str(t.name) || `Task ${i + 1}`,
+      base: false,
+      kind: 'task',
+      parent: layer.id,
+      media: { onRevisit: 'reset' },
+      objects,
+      task: {
+        showAnswer: grade.showAnswer === true,
+        look: { bg: color(look.bg), border: color(look.border) },
+        hidden: t.hidden === true,
+      },
+    });
+  });
+
+  // Đối tượng chung (không thuộc Task nào) giữ trong layer bài học; mốc 7 không vẽ.
+  const shared = objs.filter((o) => taskOf(o) === null).map(strip);
+  const props = isRaw(layer.props) ? { ...layer.props } : undefined;
+  if (props) delete props.closeButton; // nút ✕ của bài học luôn có
+  const plan = planFromV3(lesson, tasks);
+  const next: Raw = {
+    ...layer,
+    ...(props ? { props } : {}),
+    box,
+    objects: shared,
+    lesson: {
+      title: str(lesson.title),
+      ...(typeof lesson.label === 'string' ? { label: lesson.label } : {}),
+      ...(plan ? { plan } : {}),
+    },
+  };
+  return { layers: [next, ...outLayers], triggers: outTriggers, renamed };
+}
+
+/**
+ * Bản 3 → 4 (15/11/2026, mốc 7): Task là layer con của Layer Bài học (`kind: "task"`, `parent`), không
+ * còn là bản ghi trong `lesson.tasks`; đối tượng bỏ khóa `task`. Mỗi `lesson.tasks[i]` thành một layer
+ * Task đặt ngay sau layer bài học: `name`, `hidden`, `look` giữ, `grade.showAnswer` → `task.showAnswer`,
+ * `media.onRevisit` = `reset`; bỏ `grade.mode`, `tries`, `layout`, `startTask`, `menu`. `lesson.notes`
+ * và `teacher.say / note` gộp thành `lesson.plan`. Task Quiz (liên kết Quiz Card ngoài) thành Task
+ * thường có một Nút mở layer đó. Đối tượng chung giữ trong layer bài học. `owner` trỏ tới đối tượng
+ * không còn thì gỡ (bản 4 kiểm luật này). Dữ liệu không có `lesson.tasks` thì chỉ nâng số bản.
+ */
+function v3to4(data: Raw): Raw {
+  const frame: Frame = isRaw(data.frame)
+    ? { w: Number(data.frame.w) || 1920, h: Number(data.frame.h) || 1080 }
+    : { w: 1920, h: 1080 };
+  // Mọi id đang dùng trong course, để id mới (layer Task, Block gốc, Nút, trigger) không trùng.
+  const taken = new Set<string>();
+  for (const sc of raws(data.scenes)) {
+    taken.add(str(sc.id));
+    for (const sl of raws(sc.slides)) {
+      taken.add(str(sl.id));
+      for (const t of raws(sl.triggers)) taken.add(str(t.id));
+      for (const l of raws(sl.layers)) {
+        taken.add(str(l.id));
+        for (const o of raws(l.objects)) taken.add(str(o.id));
+      }
+    }
+  }
+  const claim = (id: string) => {
+    if (taken.has(id)) return false;
+    taken.add(id);
+    return true;
+  };
+  const uniq = (base: string) => {
+    let id = base;
+    for (let n = 2; !claim(id); n++) id = `${base}_${n}`;
+    return id;
+  };
+
+  const slideV3to4 = (sl: Raw): Raw => {
+    if (!Array.isArray(sl.layers)) return sl;
+    const layers: unknown[] = [];
+    const added: Raw[] = [];
+    const renamed = new Map<string, string>();
+    for (const l of sl.layers as unknown[]) {
+      if (!isRaw(l)) {
+        layers.push(l);
+        continue;
+      }
+      if (l.kind === 'lesson' && isRaw(l.lesson) && Array.isArray(l.lesson.tasks)) {
+        const r = lessonV3to4(l, sl, frame, uniq, claim);
+        layers.push(...r.layers);
+        added.push(...r.triggers);
+        r.renamed.forEach((v, k) => renamed.set(k, v));
+      } else layers.push('objects' in l ? { ...l, objects: dropTaskKey(l.objects) } : l);
+    }
+    // `owner` phải trỏ tới đối tượng có thật trong slide (SPEC §6.4 luật 4).
+    const objIds = new Set(
+      layers.flatMap((l) => (isRaw(l) ? raws(l.objects).map((o) => str(o.id)) : [])),
+    );
+    const fixed = layers.map((l) =>
+      isRaw(l) && typeof l.owner === 'string' && !objIds.has(l.owner) ? { ...l, owner: null } : l,
+    );
+    let triggers = sl.triggers;
+    if (Array.isArray(triggers) && (added.length || renamed.size)) {
+      triggers = [
+        ...triggers.map((t) => {
+          if (!isRaw(t) || !renamed.size) return t;
+          const copy = { ...t };
+          if ((t.event === 'enterTask' || t.event === 'leaveTask') && renamed.has(str(t.source)))
+            copy.source = renamed.get(str(t.source));
+          if (t.action === 'openTask' && renamed.has(str(t.target)))
+            copy.target = renamed.get(str(t.target));
+          return copy;
+        }),
+        ...added,
+      ];
+    }
+    return {
+      ...sl,
+      layers: fixed,
+      ...(triggers !== undefined ? { triggers } : {}),
+      ...('trash' in sl ? { trash: dropTaskKey(sl.trash) } : {}),
+    };
+  };
+
+  const scenes = Array.isArray(data.scenes)
+    ? (data.scenes as unknown[]).map((sc) =>
+        isRaw(sc) && Array.isArray(sc.slides)
+          ? {
+              ...sc,
+              slides: (sc.slides as unknown[]).map((sl) => (isRaw(sl) ? slideV3to4(sl) : sl)),
+            }
+          : sc,
+      )
+    : data.scenes;
+  const templates = Array.isArray(data.templates)
+    ? (data.templates as unknown[]).map((t) =>
+        isRaw(t) && 'objects' in t ? { ...t, objects: dropTaskKey(t.objects) } : t,
+      )
+    : data.templates;
+  return {
+    ...data,
+    scenes,
+    ...(templates !== undefined ? { templates } : {}),
+    formatVersion: 4,
+  };
+}
+
+const STEPS: Record<number, (d: Raw) => Raw> = { 1: v1to2, 2: v2to3, 3: v3to4 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */
 export function migrateCourse(data: unknown): unknown {

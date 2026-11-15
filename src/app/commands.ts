@@ -4,23 +4,32 @@ import {
   blockDepth,
   childrenOf,
   cloneObjects,
+  cloneSlide,
   deleteImpact,
+  deleteLayerImpact,
   descendantIds,
   findLayer,
   findObj,
   findSlide,
+  insertLayerCopy,
   makeObject,
   MAX_BLOCK_DEPTH,
+  moveLayerIn,
   newLayer,
   newScene,
   newSlide,
+  newTask,
+  planLayerCopy,
+  removeLayerTree,
   rescaleCourse,
   rootsOnly,
+  tasksOf,
   typeName,
   withDescendants,
   type InsertKind,
 } from '../core/courseOps';
 import { newId } from '../core/ids';
+import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
 import { MAX_ITEMS } from '../core/types';
 import type {
@@ -179,9 +188,6 @@ export function selectAll() {
   const ids = childrenOf(layer, s.scope)
     .filter((o) => !o.locked)
     .filter((o) => !(o.type === 'backdrop' && o.w >= course.frame.w && o.h >= course.frame.h))
-    .filter(
-      (o) => layer.kind !== 'lesson' || s.scope || !o.task || o.task === layer.lesson?.tasks[0]?.id,
-    )
     .map((o) => o.id);
   store.select(ids, { scope: s.scope, groupScope: null });
 }
@@ -189,14 +195,8 @@ export function selectAll() {
 // ---------- Chèn ----------
 
 function addObjects(label: string, objs: Obj[], selectIds: string[]) {
-  const { s, layer } = cur();
-  const scopeBlock = s.scope ? findObj(layer, s.scope) : null;
-  const task = scopeBlock?.task ?? null;
   const ok = editLayer(label, (l) => {
-    for (const o of objs) {
-      if (task) o.task = task;
-      l.objects.push(o);
-    }
+    for (const o of objs) l.objects.push(o);
   });
   if (ok) store.select(selectIds, { scope: null, groupScope: null });
 }
@@ -363,7 +363,6 @@ export function addBlockChild(blockId: string) {
     const name = l.mode === 'grid' ? 'Ô 1' : (l.dir ?? 'row') === 'column' ? 'Hàng 1' : 'Cột 1';
     const dir = l.mode !== 'grid' && (l.dir ?? 'row') === 'column' ? 'row' : 'column';
     const kid = child(mkBlock(name, { dir }), block, 0, { w: 'fill', h: 'fill' });
-    if (block.task) kid.task = block.task;
     added = [kid];
   }
   const label = addChildLabel(block);
@@ -542,7 +541,6 @@ export async function setGridSize(id: string, cols: number, rows: number): Promi
   for (let k = 0; k < nc * nr; k++) {
     if (used.has(k)) continue;
     const kid = child(mkBlock('Ô', { dir: 'column' }), block, k, { w: 'fill', h: 'fill' });
-    if (block.task) kid.task = block.task;
     fresh.push(kid);
   }
   const { slideId, layerId } = here();
@@ -1002,7 +1000,7 @@ export async function saveCardTemplate(id: string) {
     confirmLabel: 'Lưu',
   });
   if (!r.ok || !r.value.trim()) return;
-  const copy = { ...(structuredClone(o) as Obj), task: null, group: null, parent: null };
+  const copy = { ...(structuredClone(o) as Obj), group: null, parent: null };
   delete copy.groupName;
   delete copy.order;
   delete copy.free;
@@ -1551,11 +1549,6 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
         continue;
       }
       o.parent = block.id;
-      const task = block.task ?? null;
-      for (const sub of [o, ...descendantIds(l, o.id).map((d) => findObj(l, d)!)]) {
-        if (task) sub.task = task;
-        else if (sub.task) sub.task = null;
-      }
       if (drop.free) {
         o.free = true;
         if (p && blockRect) {
@@ -1687,7 +1680,6 @@ export function wrapInBlock() {
   const ok = editLayer('Gói vào Block', (l) => {
     if (parent) {
       block.parent = parent;
-      block.task = findObj(l, parent)?.task ?? null;
       if (objs.every((o) => o.free)) {
         block.free = true;
         block.x = Math.round(box.x - (parentRect?.x ?? 0));
@@ -1781,26 +1773,6 @@ export function addSlide(sceneId?: string) {
   if (ok) store.gotoSlide(slide.id);
 }
 
-function cloneSlide(src: Course['scenes'][0]['slides'][0]) {
-  const c = structuredClone(src) as typeof src;
-  c.id = newId('sl');
-  c.name = `${src.name} (bản sao)`;
-  const map = new Map<string, string>();
-  for (const l of c.layers) {
-    map.set(l.id, (l.id = newId('ly')));
-    const copies = cloneObjects(l.objects);
-    l.objects.forEach((o, i) => map.set(o.id, copies[i].id));
-    l.objects = copies;
-  }
-  for (const l of c.layers) if (l.owner) l.owner = map.get(l.owner) ?? null;
-  for (const t of c.triggers) {
-    t.id = newId('t');
-    if (t.source) t.source = map.get(t.source) ?? t.source;
-    if (t.target) t.target = map.get(t.target) ?? t.target;
-  }
-  c.trash = [];
-  return c;
-}
 export function duplicateSlide(slideId: string) {
   const f = findSlide(store.course, slideId);
   if (!f) return;
@@ -1915,58 +1887,78 @@ export function addLayer() {
   )
     store.gotoLayer(layer.id);
 }
+/**
+ * Nhân đôi layer kèm cây của nó: Task con, layer sở hữu và trigger có nguồn trong cây (SPEC §6.7).
+ * Bản sao của Task đứng ngay sau bản gốc. Kiểu đã đủ số tối đa trên slide (Layer Bài học) thì không cho.
+ */
 export function duplicateLayer(layerId: string) {
   const { slideId } = here();
   const src = findLayer(store.slide, layerId);
   if (!src) return;
-  const copy = structuredClone(src) as Layer;
-  copy.id = newId('ly');
-  copy.name = `${src.name} (bản sao)`;
-  copy.base = false;
-  copy.owner = null;
-  copy.objects = cloneObjects(copy.objects);
-  if (copy.kind === 'lesson') return toast('Nhân đôi Layer Bài học sẽ làm ở mốc 7.', 'warn');
-  if (
-    store.edit('Nhân đôi layer', (d) => {
-      draftSlide(d, slideId).layers.push(copy);
-    })
-  )
-    store.gotoLayer(copy.id);
+  if (kindRoom(store.slide.layers, src.kind) < 1)
+    return toast(
+      `Mỗi slide chỉ có ${layerKind(src.kind).max} layer ${layerKind(src.kind).label}. Hãy dùng "Nhân đôi slide".`,
+      'warn',
+    );
+  const plan = planLayerCopy(store.slide, layerId);
+  if (!plan) return;
+  if (store.edit('Nhân đôi layer', (d) => insertLayerCopy(draftSlide(d, slideId), plan)))
+    store.gotoLayer(plan.rootId);
 }
+/** Xóa layer: luôn hỏi, liệt kê Task, layer phụ, trigger sẽ mất; xóa cả cây trong một bước hoàn tác. */
 export async function deleteLayer(layerId: string) {
   const { slideId } = here();
   const layer = findLayer(store.slide, layerId);
   if (!layer) return;
   if (layer.base) return toast('Không xóa được layer nền.', 'warn');
-  const trig = store.slide.triggers.filter((t) => t.target === layerId);
+  const impact = deleteLayerImpact(store.slide, layerId);
+  const what = layer.kind === 'task' ? 'Task' : 'layer';
+  const items = [
+    ...(impact.tasks.length ? [`${impact.tasks.length} Task của bài học sẽ mất.`] : []),
+    ...impact.owned.map((l) => `Layer phụ "${l.name}" sẽ mất (do đối tượng ở đây sở hữu).`),
+    ...(impact.triggers.length ? [`${impact.triggers.length} trigger trỏ tới sẽ bị gỡ.`] : []),
+  ];
   const r = await confirmDialog({
-    title: `Xóa layer "${layer.name}"?`,
-    body: `Layer có ${layer.objects.length} đối tượng. Hoàn tác được bằng Ctrl Z.`,
-    items: trig.length ? [`${trig.length} trigger trỏ tới layer này sẽ bị gỡ.`] : undefined,
+    title: `Xóa ${what} "${layer.name}"?`,
+    body: `${impact.layers.length > 1 ? `${impact.layers.length} layer sẽ mất, có` : 'Layer có'} ${impact.objects} đối tượng. Hoàn tác được bằng Ctrl Z.`,
+    items: items.length ? items : undefined,
     confirmLabel: 'Xóa',
     danger: true,
   });
   if (!r.ok) return;
-  const ids = new Set(layer.objects.map((o) => o.id));
-  store.edit('Xóa layer', (d) => {
-    const sl = draftSlide(d, slideId);
-    sl.layers = sl.layers.filter((l) => l.id !== layerId);
-    sl.triggers = sl.triggers.filter(
-      (t) => t.target !== layerId && t.source !== layerId && !(t.source && ids.has(t.source)),
-    );
+  store.edit(`Xóa ${what}`, (d) => {
+    removeLayerTree(draftSlide(d, slideId), layerId);
   });
 }
-/** Kéo thả layer phụ tới vị trí `index` (layer nền luôn ở đầu mảng = dưới cùng). */
+/**
+ * Kéo thả layer phụ tới vị trí `index` (layer nền luôn ở đầu mảng = dưới cùng). Task chỉ đổi thứ tự
+ * trong cùng bài học; layer bài học dời thì các Task đi theo.
+ */
 export function moveLayer(layerId: string, index: number) {
   const { slideId } = here();
+  let ok = true;
   store.edit('Đổi thứ tự layer', (d) => {
-    const sl = draftSlide(d, slideId);
-    const from = sl.layers.findIndex((l) => l.id === layerId);
-    if (from < 0 || sl.layers[from].base) return;
-    const [l] = sl.layers.splice(from, 1);
-    const at = index > from ? index - 1 : index;
-    sl.layers.splice(Math.max(1, Math.min(at, sl.layers.length)), 0, l);
+    ok = moveLayerIn(draftSlide(d, slideId), layerId, index);
   });
+  if (!ok && findLayer(store.slide, layerId)?.kind === 'task')
+    toast('Task chỉ đổi thứ tự trong cùng bài học.', 'warn');
+}
+/** Thêm một Task tự do vào cuối danh sách Task của bài học (SPEC §6.5, §6.7). */
+export function addTask(lessonId: string, name?: string) {
+  const { slideId } = here();
+  const { course, slide } = cur();
+  const lesson = findLayer(slide, lessonId);
+  if (!lesson || lesson.kind !== 'lesson') return;
+  const sibs = tasksOf(slide, lessonId);
+  const task = newTask(lesson, course.frame, name ?? `Task ${sibs.length + 1}`);
+  const after = sibs.length ? sibs[sibs.length - 1] : lesson;
+  if (
+    store.edit('Thêm Task', (d) => {
+      const sl = draftSlide(d, slideId);
+      sl.layers.splice(sl.layers.findIndex((l) => l.id === after.id) + 1, 0, task);
+    })
+  )
+    store.gotoLayer(task.id);
 }
 export function setLayerProps(layerId: string, fn: (l: Layer) => void, merge?: string) {
   const { slideId } = here();

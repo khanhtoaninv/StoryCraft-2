@@ -2,8 +2,9 @@
 // chứa cây đối tượng của nó (đối tượng chỉ hiện ở layer). Trash là thanh ngang dưới màn thao tác.
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { childrenOf, typeName } from '../core/courseOps';
+import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, ObjType } from '../core/types';
-import { rootObjects, SlideThumb } from '../lecture/SlideView';
+import { SlideThumb } from '../lecture/SlideView';
 import { EditableName } from '../ui/EditableName';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
@@ -109,7 +110,7 @@ function ObjRows({ layer, parent, depth }: { layer: Layer; parent: string | null
   const current = useEditor((s) => s.layerId) === layer.id;
   // Cấp layer: hàng trên cùng = đối tượng nằm trên cùng ở màn thao tác (đảo thứ tự vẽ).
   // Trong Block: giữ thứ tự dàn trang (con đầu tiên ở trên).
-  const list = parent ? childrenOf(layer, parent) : [...rootObjects(layer)].reverse();
+  const list = parent ? childrenOf(layer, parent) : [...childrenOf(layer, null)].reverse();
   const rows: ReactNode[] = [];
   const seenGroups = new Set<string>();
   for (const o of list) {
@@ -209,13 +210,6 @@ function ObjRow({
     </>
   );
 }
-
-const LAYER_ICON: Partial<Record<Layer['kind'], IconName>> = {
-  lesson: 'card',
-  audio: 'audio',
-  video: 'video',
-  gallery: 'image',
-};
 
 export function Sidebar({ width }: { width: number }) {
   const course = useEditor((s) => s.course)!;
@@ -353,7 +347,7 @@ export function Sidebar({ width }: { width: number }) {
                 >
                   <Icon name={open ? 'chevronDown' : 'chevronRight'} />
                 </button>
-                <Icon name={LAYER_ICON[l.kind] ?? 'layers'} />
+                <Icon name={layerKind(l.kind).icon as IconName} />
                 <EditableName id={l.id} value={l.name} onCommit={(v) => renameLayer(l.id, v)} />
                 <span className="sb-count" title="Số đối tượng của layer">
                   {l.objects.length}

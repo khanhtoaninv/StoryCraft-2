@@ -1,4 +1,4 @@
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 3).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 4).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -174,7 +174,6 @@ export interface Obj {
    * Từ âm thứ hai: âm n đi với hình / nội dung n (ô trống hoặc thiếu thì dùng âm 1).
    */
   audios?: AudioSrc[];
-  task?: string | null;
   parent?: string | null;
   order?: number;
   free?: boolean;
@@ -188,28 +187,63 @@ export interface Obj {
   config?: Record<string, unknown>;
 }
 
-export type LayerKind = 'normal' | 'audio' | 'video' | 'gallery' | 'link' | 'lesson';
+export type LayerKind = 'normal' | 'audio' | 'video' | 'gallery' | 'link' | 'lesson' | 'task';
+export type LayerProp = 'hideOthers' | 'blockBelow' | 'closeButton' | 'pauseBase';
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Khung chung của Layer Bài học (SPEC §6.3); trường vắng mặt = theo theme (token `lesson.*`). */
+export interface LessonShell {
+  /** Màu menu, nút ✕, lệnh Task; null = theo theme. */
+  menuColor?: ColorRef | null;
+  /** Nút số Task. */
+  numbers?: 'round' | 'square';
+  /** Họa tiết nền. */
+  decor?: 'none' | 'dots' | 'waves';
+  /** Focus: bật sẵn khi mở; độ phủ 0,5–0,95. */
+  focus?: { default?: boolean; dim?: number };
+}
+/** Dữ liệu riêng của Layer Bài học (`kind = "lesson"`, SPEC §6.3). */
+export interface LessonData {
+  /** Tên bài, hiện ở đầu khung. */
+  title: string;
+  /** Nhãn bài. */
+  label?: string;
+  /** Lesson plan: nội dung có định dạng như Note (src/lecture/doc.ts). */
+  plan?: string;
+  shell?: LessonShell;
+}
+/** Dữ liệu riêng của layer Task (`kind = "task"`, SPEC §6.3). */
+export interface TaskData {
+  /** Bật nút Hiện đáp án ở menu Task. */
+  showAnswer?: boolean;
+  /** Chỉnh riêng nền / viền khung khi Task này hiện; null = theo theme. */
+  look?: { bg?: ColorRef | null; border?: ColorRef | null };
+  /** Ẩn khỏi menu khi dạy. */
+  hidden?: boolean;
+}
+
 export interface Layer {
   id: string;
   name: string;
   base: boolean;
   kind: LayerKind;
   owner?: string | null;
-  props?: {
-    hideOthers?: boolean;
-    blockBelow?: boolean;
-    closeButton?: boolean;
-    pauseBase?: boolean;
-  };
+  /** Chỉ layer Task: id Layer Bài học cha (SPEC §6.3). */
+  parent?: string | null;
+  props?: Partial<Record<LayerProp, boolean>>;
   bg?: { color?: ColorRef; opacity?: number; image?: string | null };
-  box?: { x: number; y: number; w: number; h: number } | null;
+  box?: Box | null;
   media?: Record<string, unknown> | null;
   objects: Obj[];
-  lesson?: {
-    title: string;
-    tasks: { id: string; name: string; [k: string]: unknown }[];
-    [k: string]: unknown;
-  };
+  /** Chỉ khi `kind = "lesson"`. */
+  lesson?: LessonData;
+  /** Chỉ khi `kind = "task"`. */
+  task?: TaskData;
 }
 
 export interface Trigger {
@@ -243,7 +277,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 3;
+  formatVersion: 4;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -257,4 +291,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;

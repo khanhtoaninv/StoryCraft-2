@@ -1,7 +1,8 @@
 // Lệnh soạn phần tương tác (mốc 5): trigger, biến, hiệu ứng, âm khi bấm, layer media.
 // Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
-import { newLayer } from '../core/courseOps';
+import { newLayer, newLayerOfKind, syncTaskRoots } from '../core/courseOps';
 import { newId } from '../core/ids';
+import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
 import type { Layer, LayerKind, Obj, Slide, Trigger } from '../core/types';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -278,23 +279,16 @@ export async function clearState(ids: string[], st: string) {
 
 // ---------- Layer media ----------
 
-const MEDIA_DEFAULT: Record<string, { name: string; media: Record<string, unknown> }> = {
-  audio: {
-    name: 'Audio',
-    media: { src: null, autoplay: true, timebar: true, loop: false, closeOnEnd: false },
-  },
-  video: { name: 'Video', media: { src: null, autoplay: true, controls: true, closeOnEnd: false } },
-  gallery: { name: 'Ảnh', media: { mode: 'thumbs', items: [], loop: true } },
-  link: { name: 'Link', media: { url: null } },
-};
-
-/** Thêm layer phụ theo loại: thường, Audio, Video, Ảnh, Link (SPEC §2.3.1). */
+/**
+ * Thêm layer phụ theo kiểu (SPEC §2.3.1); tên, `media` mặc định và giới hạn đọc từ sổ đăng ký kiểu
+ * layer. Kiểu có layer cha (Task) không tạo ở cấp slide; kiểu đã đủ số tối đa trên slide thì báo.
+ */
 export function addLayerOfKind(kind: LayerKind) {
-  const n = store.slide.layers.length;
-  const def = MEDIA_DEFAULT[kind];
-  const layer = newLayer(false, def ? `${def.name} ${n}` : `Layer ${n}`);
-  layer.kind = kind;
-  if (def) layer.media = structuredClone(def.media);
+  const spec = layerKind(kind);
+  if (spec.parent) return;
+  if (kindRoom(store.slide.layers, kind) < 1)
+    return toast(`Slide này đã có layer ${spec.label} (tối đa ${spec.max}).`, 'warn');
+  const layer = newLayerOfKind(kind, store.course.frame, store.slide.layers.length);
   if (
     editSlide('Thêm layer', (sl) => {
       sl.layers.push(layer);
@@ -355,8 +349,9 @@ export function setLayerBox(layerId: string, box: Layer['box'], merge?: string) 
     (d) => {
       const l = draftLayer(d, slideId, layerId);
       const prev = l.box ?? null;
+      const mode = layerKind(l.kind).box;
       // Layer thường: dời khung thì đối tượng đặt thẳng trên layer dời theo.
-      if (l.kind === 'normal' && prev && box && (prev.x !== box.x || prev.y !== box.y)) {
+      if (mode === 'clip' && prev && box && (prev.x !== box.x || prev.y !== box.y)) {
         for (const o of l.objects) {
           if (o.parent) continue;
           o.x += box.x - prev.x;
@@ -364,6 +359,8 @@ export function setLayerBox(layerId: string, box: Layer['box'], merge?: string) 
         }
       }
       l.box = box;
+      // Layer bài học: Block gốc của mọi Task theo khung mới, trong cùng bước hoàn tác (SPEC §6.5).
+      if (mode === 'frame') syncTaskRoots(draftSlide(d, slideId), l, d.frame);
     },
     { merge },
   );
