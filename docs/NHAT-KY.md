@@ -913,3 +913,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 15/11/2026: **đóng phiên 6**: ghi bàn giao (việc kế tiếp: đợt 7.5 Lesson plan / Take note), đẩy nhánh, gộp `main`.
 - 15/11/2026: người dùng giao Claude tự quyết "Tự quyết (0.7.5)": chốt cả 14 mục theo đề xuất; ghi việc "viết file Kiểm thử tay mốc 7 sau khi xong mốc" vào bàn giao. Chỉ sửa tài liệu.
 - 15/11/2026: người dùng cho phép sửa đặc tả; áp vào `SPEC.md` (bản 1.6) các đề nghị 0.6.25, 0.6.26 và 0.7.5 (§3, §4.3, §5.1, §6.11, §7.2, §8.1, §8.4, §10.2, §10.4, §12.2, §12.4). Chỉ sửa tài liệu.
+- 15/11/2026: **đóng phiên 7**: bàn giao đã cập nhật (Tự quyết 0.7.5 chốt, đặc tả bản 1.6); việc kế tiếp: đợt 7.5, rồi 7.6, rồi viết file Kiểm thử tay mốc 7; đẩy nhánh, gộp `main`.
