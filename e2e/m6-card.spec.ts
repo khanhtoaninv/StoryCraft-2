@@ -139,7 +139,10 @@ test('phần bật / tắt trên Panel; bấm một phần → Panel của phầ
   await panel(page).getByLabel('Mô tả', { exact: true }).fill('Chữ mới');
   await panel(page).getByLabel('Mô tả', { exact: true }).blur();
   await expect(root(page).locator('.lc-sub')).toHaveText('Chữ mới');
-  // Bấm phần Ảnh: Panel hiện ô ảnh (tải lên, khung cắt, phóng).
+  // Bấm phần Ảnh: Panel hiện ô ảnh (tải lên, khung cắt, phóng). Chưa có ảnh thì không hiện khung
+  // (0.6.26), nên gắn ảnh trước.
+  await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
+  await patchCard(page, `o.card.media.img = 'asset:a_pic';`);
   await root(page).locator('[data-part="img"]').click();
   await expect(panel(page).getByRole('button', { name: 'Phần: Ảnh' })).toBeVisible();
   await expect(panel(page).getByLabel('Phóng ảnh')).toBeVisible();
@@ -207,7 +210,11 @@ test('chữ nhỏ hơn ngưỡng chiếu thì cảnh báo khi soạn', async ({ 
   await createCourse(page);
   await insertCard(page, 'Card thông tin', 'info-icon');
   await expect(root(page)).not.toHaveAttribute('data-small-card', '1');
+  // Ngưỡng cảnh báo: hệ số co dưới 1,0 (bản 0.6.9; trước là dưới 1,5).
   await panel(page).getByLabel('Hệ số co').fill('1');
+  await panel(page).getByLabel('Hệ số co').blur();
+  await expect(root(page)).not.toHaveAttribute('data-small-card', '1');
+  await panel(page).getByLabel('Hệ số co').fill('0.9');
   await panel(page).getByLabel('Hệ số co').blur();
   await expect(root(page)).toHaveAttribute('data-small-card', '1');
 });
@@ -220,7 +227,7 @@ test('hình thức lấy từ theme; chỉnh riêng từng ô và "về theme"',
   await expect(root(page).locator('.lc-badge')).toHaveCSS('background-color', rgb(c.primary));
   await expect(root(page)).toHaveCSS('border-top-left-radius', '20px');
   // Chỉnh riêng bo góc: có dấu chỉnh riêng, về theme được.
-  await panel(page).getByRole('button', { name: 'Kiểu', exact: true }).click();
+  // Mục Kiểu mở sẵn (bản 0.6.9).
   await panel(page).getByLabel('Bo góc').fill('4');
   await panel(page).getByLabel('Bo góc').blur();
   await expect(root(page)).toHaveCSS('border-top-left-radius', '4px');

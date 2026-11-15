@@ -82,3 +82,10 @@
 .home__del {
   color: var(--ui-danger);
 }
+
+.home__open--static {
+  cursor: default;
+}
+.home__open--static:hover b {
+  text-decoration: none;
+}

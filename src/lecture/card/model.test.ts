@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newCourse, newLayer } from '../../core/courseOps';
 import type { Obj } from '../../core/types';
 import { validateCourse } from '../../core/validate';
-import { BUILTIN_THEMES, DEFAULT_THEME } from '../theme';
+import { BUILTIN_THEMES, contrast as contrastOf, DEFAULT_THEME } from '../theme';
 import { hideOrder } from './kit';
 import {
   applyPreset,
@@ -115,13 +115,14 @@ describe('tràn và co đều', () => {
     expect(clampScale(9)).toBe(4);
     expect(clampScale(1.234)).toBe(1.23);
   });
-  it('chữ nhỏ nhất: hệ số dưới 1,5 thì dưới ngưỡng 24 px ở khung 1080', () => {
+  it('chữ nhỏ nhất: hệ số dưới 1,0 thì dưới ngưỡng 24 px ở khung 1080', () => {
     const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
     expect(lookVars(DEFAULT_THEME, frame, 1.5, {}, 'card')).toMatchObject({
       fontPx: 24,
       small: false,
     });
-    expect(lookVars(DEFAULT_THEME, frame, 1, {}, 'card').small).toBe(true);
+    expect(lookVars(DEFAULT_THEME, frame, 1, {}, 'card').small).toBe(false);
+    expect(lookVars(DEFAULT_THEME, frame, 0.9, {}, 'card').small).toBe(true);
   });
 });
 
@@ -159,5 +160,58 @@ describe('đường dẫn vào dữ liệu card', () => {
     expect(getPath(root, 'flash.front.text')).toBe('cat');
     expect(Array.isArray(root.questions)).toBe(true);
     expect(getPath(root, 'a.b.c')).toBeUndefined();
+  });
+});
+
+describe('màu chữ / màu nhấn Auto của card (0.6.14)', () => {
+  it('nền tối: chữ và màu nhấn chưa chỉnh riêng tự đổi cho dễ đọc', () => {
+    const c = DEFAULT_THEME.tokens.color;
+    const l = resolveLook(DEFAULT_THEME, { fill: c.ink }, 'card', 1);
+    expect(l.ink).not.toBe(c.ink);
+    expect(contrastOf(l.ink, c.ink)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastOf(l.accent, c.ink)).toBeGreaterThanOrEqual(3);
+  });
+  it('đã chỉnh riêng màu chữ thì giữ đúng màu đã chọn', () => {
+    const c = DEFAULT_THEME.tokens.color;
+    const l = resolveLook(DEFAULT_THEME, { fill: c.ink, ink: c.ink }, 'card', 1);
+    expect(l.ink).toBe(c.ink);
+  });
+  it('nền theme mặc định: giữ màu chữ của theme', () => {
+    const l = resolveLook(DEFAULT_THEME, {}, 'card', 1);
+    expect(l.ink).toBe(DEFAULT_THEME.tokens.color.ink);
+  });
+});
+
+describe('kiểm tay lần 4 (0.6.22): khoảng Quiz Card, màu nhãn Auto', () => {
+  const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
+  it('Quiz Card: khoảng mặc định là space.md; Content Card giữ card.gap', () => {
+    const t = DEFAULT_THEME.tokens;
+    const q = resolveLook(DEFAULT_THEME, {}, 'quiz', 1.5);
+    const c = resolveLook(DEFAULT_THEME, {}, 'card', 1.5);
+    expect(q.gap / q.pad).toBeCloseTo(t.space.md / (t.card as { pad: number }).pad, 5);
+    expect(c.gap / c.pad).toBeCloseTo(
+      (t.card as { gap: number }).gap / (t.card as { pad: number }).pad,
+      5,
+    );
+    // Đã chỉnh riêng thì giữ.
+    expect(resolveLook(DEFAULT_THEME, { gap: 6 }, 'quiz', 1.5).gap).toBe(6);
+  });
+  it('màu nhãn Auto = màu nhấn (đã tự đổi); chọn riêng thì dùng màu đó, chữ trên nhãn dễ đọc', () => {
+    const c = DEFAULT_THEME.tokens.color;
+    const a = resolveLook(DEFAULT_THEME, {}, 'card', 1);
+    expect(a.label).toBe(a.accent);
+    expect(a.onLabel).toBe(a.onAccent);
+    const dark = resolveLook(DEFAULT_THEME, { fill: c.ink }, 'card', 1);
+    expect(dark.label).toBe(dark.accent);
+    const own = resolveLook(DEFAULT_THEME, { labelColor: 'token:color.reward' }, 'card', 1);
+    expect(own.label).toBe(c.reward);
+    expect(own.onLabel).toBe(c.onReward);
+    const hex = resolveLook(DEFAULT_THEME, { labelColor: '#FFFFFF' }, 'quiz', 1);
+    expect(contrastOf(hex.onLabel, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(
+      lookVars(DEFAULT_THEME, frame, 1, { labelColor: 'token:color.reward' }, 'card').vars[
+        '--lc-label'
+      ],
+    ).toBe(c.reward);
   });
 });

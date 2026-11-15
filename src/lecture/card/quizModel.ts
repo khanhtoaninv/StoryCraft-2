@@ -16,6 +16,8 @@ export const QUIZ_PARTS: PartDef[] = [
   { key: 'num', label: 'Số câu', kind: 'text', pri: 7, on: true },
   { key: 'score', label: 'Điểm và lượt thử', kind: 'text', pri: 6 },
   { key: 'prog', label: 'Tiến độ', kind: 'progress', pri: 7 },
+  // Nội dung chung cho mọi câu (chữ, ảnh, âm, video), đặt trên các câu (SPEC §5.1, bản 1.4).
+  { key: 'shared', label: 'Nội dung chung', kind: 'text', pri: 5 },
   { key: 'img', label: 'Media', kind: 'img', pri: 5 },
   { key: 'aud', label: 'Nút nghe', kind: 'audio', pri: 6 },
   { key: 'q', label: 'Câu hỏi', kind: 'text', pri: 0, on: true },

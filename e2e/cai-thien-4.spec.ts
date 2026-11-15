@@ -279,7 +279,7 @@ test('nhập course bản 2 có `audio` cũ: tự chuyển thành `audios` (form
   await item.getByRole('button').first().click();
   await expect(canvas(page)).toBeVisible();
   const c = await course(page);
-  expect(c.formatVersion).toBe(3);
+  expect(c.formatVersion).toBe(4);
   const list = c.scenes[0].slides[0].layers[0].objects;
   const a = list.find((o: any) => o.id === 'o_cu_1');
   const b = list.find((o: any) => o.id === 'o_cu_2');

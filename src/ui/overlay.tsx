@@ -13,7 +13,13 @@ export interface ConfirmOptions {
   /** Ô tick tùy chọn, ví dụ "Không nhắc lại". */
   checkbox?: { label: string; disabled?: boolean };
   /** Ô nhập (dùng cho đổi tên / đặt tên). */
-  input?: { label: string; value: string };
+  input?: {
+    label: string;
+    value: string;
+    /** 'textarea': ô nhiều dòng (Enter xuống dòng, không xác nhận). */
+    type?: 'text' | 'password' | 'textarea';
+    placeholder?: string;
+  };
   /** Nút phụ thứ ba. */
   extraLabel?: string;
 }
@@ -68,7 +74,7 @@ function Dialog({ p }: { p: Pending }) {
   const [checked, setChecked] = useState(false);
   const [value, setValue] = useState(p.input?.value ?? '');
   const okRef = useRef<HTMLButtonElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const done = (ok: boolean, extra = false) => {
     pending = null;
     emit();
@@ -85,7 +91,7 @@ function Dialog({ p }: { p: Pending }) {
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Escape') done(false);
-        if (e.key === 'Enter' && p.input) done(true);
+        if (e.key === 'Enter' && p.input && p.input.type !== 'textarea') done(true);
       }}
     >
       <div
@@ -108,12 +114,26 @@ function Dialog({ p }: { p: Pending }) {
         {p.input && (
           <label className="ui-dialog__field">
             <span>{p.input.label}</span>
-            <input
-              ref={inputRef}
-              className="ui-input"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
+            {p.input.type === 'textarea' ? (
+              <textarea
+                ref={inputRef}
+                className="ui-input ui-dialog__area"
+                rows={8}
+                placeholder={p.input.placeholder}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+            ) : (
+              <input
+                ref={inputRef}
+                className="ui-input"
+                type={p.input.type ?? 'text'}
+                placeholder={p.input.placeholder}
+                autoComplete="off"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+            )}
           </label>
         )}
         {p.checkbox && (

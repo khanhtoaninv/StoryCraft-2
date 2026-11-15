@@ -8,15 +8,20 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
+import { hasCloseButton } from '../core/layerKinds';
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
 import { playEmphasis } from '../lecture/fx';
+import type { NoteData } from '../core/types';
+import { NotePeek, QuickNote, QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
+import { assetIdOf } from '../lecture/script';
+import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
 import { LayerView } from '../lecture/SlideView';
 import { Sound } from './media';
-import { basePaused, clickAudio, mediaBadges, Runtime } from './runtime';
+import { basePaused, clickAudio, isSlot, mediaBadges, Runtime } from './runtime';
 import { toolsFor } from './tools';
 import { Confetti, ZoomView } from './Zoom';
 import './player.css';
@@ -71,6 +76,9 @@ export function Player({
           () => source && rt.fire('mediaEnd', source),
         ),
       stopAudio: () => sound.stop(),
+      stopAudioOf: (id) => {
+        if (sound.playing === id) sound.stop();
+      },
       openLink: (url) => {
         links.push(url);
         window.open(url, '_blank', 'noopener');
@@ -91,6 +99,33 @@ export function Player({
   const st = useSyncExternalStore(rt.subscribe, rt.getState);
   const playing = useSyncExternalStore(sound.subscribe, sound.getPlaying);
   const [pressed, setPressed] = useState<string | null>(null);
+  // Khung nổi (Video / Note) đang ở chế độ toàn màn hình: chỉnh tay theo id đối tượng; chưa chỉnh thì
+  // theo cài đặt của Note ("Mở ở"). Esc lùi từng tầng (SPEC §10.4).
+  const [fullOf, setFullOf] = useState<{ id: string; full: boolean } | null>(null);
+  const quickObj = st.quick ? rt.findObj(st.quick)?.obj : null;
+  const note =
+    quickObj?.type === 'icon' ? (quickObj.config?.note as NoteData | undefined) : undefined;
+  // Khóa của khung nổi đang mở: kèm `floatGen` để khung bị đóng do đổi Task không nhớ trạng thái cũ
+  // (toàn màn hình, Note đã phóng to) khi mở lại (SPEC §6.11).
+  const quickKey = st.quick ? `${st.floatGen}:${st.quick}` : null;
+  const quickFull = fullOf && fullOf.id === quickKey ? fullOf.full : !!note && note.view === 'full';
+  const setQuickFull = (full: boolean) => quickKey && setFullOf({ id: quickKey, full });
+  // Icon Note mở hai bước (SPEC §10.4, bản 1.4): khung nhỏ cạnh nút, bấm phóng to mới mở khung Note.
+  const [bigNote, setBigNote] = useState<string | null>(null);
+  const noteBig = !!note && bigNote === quickKey;
+  // Khung Script (SPEC §10.4, §12.4): tệp âm đang mở script, đối tượng phát âm đó, slide mở khung.
+  // Sang slide khác hoặc đổi / rời Task (`floatGen` đổi) thì khung tự đóng, không tự mở lại.
+  const [scriptOf, setScriptOf] = useState<{
+    ref: string;
+    source: string | null;
+    slide: string;
+    gen: number;
+    full: boolean;
+  } | null>(null);
+  const scriptView =
+    scriptOf && scriptOf.slide === st.slideId && scriptOf.gen === st.floatGen ? scriptOf : null;
+  const scriptAsset = scriptView ? course.library[assetIdOf(scriptView.ref) ?? ''] : undefined;
+  const scriptOpen = !!scriptAsset?.script?.lines.length;
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
     at: 0,
     hold: null,
@@ -114,8 +149,16 @@ export function Player({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      // Khung Script đang mở: Esc lùi một tầng; phím khác không chuyển slide.
+      if (scriptOpen) {
+        if (e.key === 'Escape') setScriptOf((v) => (v && v.full ? { ...v, full: false } : null));
+        return;
+      }
       if (e.key === 'Escape') {
-        if (rt.getState().zoom) rt.closeZoom();
+        if (rt.getState().quick) {
+          if (quickFull && (!note || noteBig) && quickKey) setFullOf({ id: quickKey, full: false });
+          else closeQuick();
+        } else if (rt.getState().zoom) rt.closeZoom();
         else if (mode === 'preview') onExit();
         return;
       }
@@ -141,7 +184,7 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit]);
+  }, [rt, mode, onExit, quickFull, quickKey, scriptOpen, note, noteBig]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -183,6 +226,18 @@ export function Player({
     }
     return null;
   };
+  /** Đối tượng có kiểu bấm ở chỗ bấm (đi ngược lên Block cha), dù có trigger hay không. */
+  const pressTarget = (target: EventTarget): string | null => {
+    let el = (target as HTMLElement).closest?.<HTMLElement>('[data-oid]') ?? null;
+    while (el) {
+      const id = el.dataset.oid!;
+      if (rt.stateOf(id) === 'disabled') return null;
+      const obj = rt.findObj(id)?.obj;
+      if (obj && pressFxOf(obj, course.theme) !== 'none') return id;
+      el = el.parentElement?.closest<HTMLElement>('[data-oid]') ?? null;
+    }
+    return null;
+  };
   const release = () => {
     const p = press.current;
     if (p.hold) clearTimeout(p.hold);
@@ -193,7 +248,7 @@ export function Player({
   const onPointerDown = (e: PointerEvent) => {
     const p = press.current;
     p.held = false;
-    const id = pick(e.target, ['click', 'dblclick', 'hold']);
+    const id = pick(e.target, ['click', 'dblclick', 'hold']) ?? pressTarget(e.target);
     if (!id) return;
     p.at = Date.now();
     setPressed(id);
@@ -223,9 +278,30 @@ export function Player({
     badges,
     playing,
     onBadge: (id: string) => rt.badge(id),
-    audioCtl: { position: sound.position, seek: sound.seek, restart: sound.restart },
+    audioCtl: {
+      position: sound.position,
+      seek: sound.seek,
+      restart: sound.restart,
+      togglePause: sound.togglePause,
+      isPaused: sound.isPaused,
+      hasScript: () => {
+        const id = assetIdOf(sound.current);
+        return !!id && !!course.library[id]?.script?.lines.length;
+      },
+      openScript: () => {
+        if (sound.current)
+          setScriptOf({
+            ref: sound.current,
+            source: sound.playing,
+            slide: rt.getState().slideId,
+            gen: rt.getState().floatGen,
+            full: false,
+          });
+      },
+    },
     clickable: (id: string) => ['click', 'dblclick', 'hold'].some((ev) => rt.handles(ev, id)),
     quizRuns: run.quiz,
+    quizReveal: rt.quizReveal(),
     onQuiz: (id: string, action: QuizAction) => rt.quizAct(id, action),
     onSound: (id: string, key: string, ref: string | { tts: string }) =>
       sound.play(
@@ -240,6 +316,52 @@ export function Player({
     },
   };
 
+  /** Tệp âm của khung Script: dùng chung bộ phát (một âm một lúc). */
+  const scriptAudio = useMemo<ScriptAudio | null>(() => {
+    if (!scriptView) return null;
+    const { ref, source } = scriptView;
+    const mine = () => sound.current === ref;
+    const start = () =>
+      sound.play(
+        ref,
+        (r) => assetSrc(course, r),
+        source,
+        () => source && rt.fire('mediaEnd', source),
+      );
+    return {
+      state: () => {
+        if (!mine()) return null;
+        const p = sound.position();
+        return { paused: sound.isPaused(), t: p?.t ?? 0, d: p?.d ?? 0 };
+      },
+      play: () => {
+        if (!mine()) start();
+        else if (sound.isPaused()) sound.togglePause();
+      },
+      pause: () => {
+        if (mine() && !sound.isPaused()) sound.togglePause();
+      },
+      stop: () => {
+        if (mine()) sound.stop();
+      },
+      reset: () => (mine() ? sound.restart() : start()),
+      seek: (frac) => {
+        if (mine()) sound.seek(frac);
+      },
+      jump: (t) => {
+        if (!mine()) start();
+        sound.seekTime(t);
+      },
+    };
+    // Khung mới (tệp / nguồn khác) thì điều khiển mới; đổi toàn màn hình không tạo lại.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scriptView?.ref, scriptView?.source, sound, course, rt]);
+
+  function closeQuick() {
+    setFullOf(null);
+    setBigNote(null);
+    rt.closeQuick();
+  }
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
   const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;
   const zoomSrc = zoomItem?.kind === 'image' ? assetSrc(course, zoomItem.src) : null;
@@ -276,9 +398,10 @@ export function Player({
                 return;
               }
               const id = pick(e.target, ['click']);
-              if (!id) return;
-              pressSound(id);
-              rt.interact('click', id);
+              // Âm bấm chung phát theo đối tượng có kiểu bấm, không phụ thuộc trigger.
+              const pressId = id ?? pressTarget(e.target);
+              if (pressId) pressSound(pressId);
+              if (id) rt.interact('click', id);
             }}
             onDoubleClick={(e) => {
               const id = pick(e.target, ['dblclick']);
@@ -290,29 +413,86 @@ export function Player({
               key={st.slideId}
               data-transition={slide.settings?.transition ?? 'none'}
             >
-              {layers.map((l) => (
-                <LayerView
-                  key={l.id}
-                  layer={l}
-                  ctx={ctx}
-                  pass={!l.base && l.props?.blockBelow === false}
-                  paused={l.base && paused}
-                >
-                  {!l.base && (
-                    <LayerMedia
-                      course={course}
-                      layer={l}
-                      play
-                      onMedia={(ev, el) => onLayerMedia(l, ev, el)}
-                    />
-                  )}
-                  {!l.base && l.props?.closeButton && (
-                    <LayerClose course={course} layer={l} onClose={() => rt.closeLayer(l.id)} />
-                  )}
-                </LayerView>
-              ))}
+              {layers.map((l, i) => {
+                // Task vẽ ngay trên layer bài học và phủ khung nội dung, nên nút ✕ của bài học được vẽ
+                // trong lớp của Task đang hiện để vẫn bấm được (khung bài học đầy đủ: đợt 7.4).
+                const next = layers[i + 1];
+                const covered = !!next && isSlot(next) && next.parent === l.id;
+                const closes = isSlot(l) ? layers.find((x) => x.id === l.parent) : l;
+                return (
+                  <LayerView
+                    key={l.id}
+                    layer={l}
+                    ctx={ctx}
+                    pass={!l.base && (isSlot(l) || l.props?.blockBelow === false)}
+                    paused={l.base && paused}
+                  >
+                    {!l.base && (
+                      <LayerMedia
+                        course={course}
+                        layer={l}
+                        play
+                        onMedia={(ev, el) => onLayerMedia(l, ev, el)}
+                      />
+                    )}
+                    {closes && !covered && hasCloseButton(closes) && (
+                      <LayerClose
+                        course={course}
+                        layer={closes}
+                        onClose={() => rt.closeLayer(closes.id)}
+                      />
+                    )}
+                  </LayerView>
+                );
+              })}
             </div>
             {zoomSrc && <ZoomView course={course} src={zoomSrc} onClose={() => rt.closeZoom()} />}
+            {note && !noteBig && quickObj && (
+              <NotePeek
+                key={`peek:${quickObj.id}`}
+                course={course}
+                obj={quickObj}
+                title={String(note.title ?? '')}
+                body={String(note.body ?? '')}
+                onOpen={() => setBigNote(quickKey)}
+                onClose={closeQuick}
+              />
+            )}
+            {note && noteBig && (
+              <QuickNote
+                key={quickObj!.id}
+                course={course}
+                title={String(note.title ?? '')}
+                body={String(note.body ?? '')}
+                full={quickFull}
+                onFull={setQuickFull}
+                onClose={closeQuick}
+              />
+            )}
+            {quickObj?.type === 'video' && typeof quickObj.config?.src === 'string' && (
+              <QuickVideo
+                key={quickObj.id}
+                course={course}
+                src={quickObj.config.src}
+                name={quickObj.name}
+                full={quickFull}
+                onFull={setQuickFull}
+                onClose={closeQuick}
+                onMedia={(ev, el) => ctx.onMedia(quickObj.id, ev, el)}
+              />
+            )}
+            {scriptOpen && scriptAudio && (
+              <QuickScript
+                key={scriptView!.ref}
+                course={course}
+                name={scriptAsset!.name}
+                script={scriptAsset!.script!}
+                audio={scriptAudio}
+                full={scriptView!.full}
+                onFull={(full) => setScriptOf((v) => v && { ...v, full })}
+                onClose={() => setScriptOf(null)}
+              />
+            )}
             <Confetti course={course} n={st.celebrate} />
           </div>
         </div>

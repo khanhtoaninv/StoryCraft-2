@@ -32,6 +32,8 @@ export interface QOption {
   id: string;
   text?: string | null;
   img?: string | null;
+  /** Icon của bộ icon bài giảng (mẫu "chọn hình"): dùng khi chưa có ảnh. */
+  icon?: string | null;
   emoji?: string | null;
 }
 export interface QPair {
@@ -40,6 +42,9 @@ export interface QPair {
   /** Vị trí ô đích trên ảnh (%), cho mẫu "Gắn nhãn lên ảnh". */
   x?: number;
   y?: number;
+  /** Ảnh của mục kéo / ô đích, dùng khi bên đó là ảnh (`pairView`). */
+  itemImg?: string | null;
+  targetImg?: string | null;
 }
 export interface QGroup {
   name: string;
@@ -53,6 +58,8 @@ export interface Question {
   options?: QOption[];
   answer?: string[];
   pairs?: QPair[];
+  /** Kéo thả ghép cặp: mỗi bên (mục kéo, ô đích) là chữ hay ảnh. Chưa đặt: chữ. */
+  pairView?: { item?: PairSide; target?: PairSide };
   groups?: QGroup[];
   template?: string;
   accept?: string[];
@@ -62,6 +69,19 @@ export interface Question {
   points?: number;
 }
 export type QuizForm = 'choice' | 'match' | 'fill' | 'tf' | 'underline';
+/** Kiểu nội dung của đáp án "Chọn một / Chọn nhiều". */
+export type OptContent = 'text' | 'img' | 'imgText' | 'icon' | 'iconText';
+export const OPT_CONTENTS: { id: OptContent; label: string }[] = [
+  { id: 'text', label: 'Chỉ chữ' },
+  { id: 'img', label: 'Chỉ ảnh' },
+  { id: 'imgText', label: 'Ảnh trên, chữ dưới' },
+  { id: 'icon', label: 'Chỉ icon' },
+  { id: 'iconText', label: 'Icon + chữ' },
+];
+/** Kiểu nội dung cần ô hình ở mỗi đáp án. */
+export const optNeedsPic = (c: OptContent | undefined) => !!c && c !== 'text';
+/** Mỗi bên của cặp kéo thả là chữ hay ảnh. */
+export type PairSide = 'text' | 'img';
 export interface QuizData {
   form: QuizForm;
   preset: string;
@@ -72,11 +92,60 @@ export interface QuizData {
   questions: Question[];
   /** Lượt thử mỗi câu (0 = không giới hạn). */
   tries?: number;
+  /**
+   * Chế độ bài kiểm tra: mỗi câu một lượt, Submit xong hiện đúng / sai rồi sang câu sau, cuối bài có
+   * bảng điểm. Chưa đặt thì Quiz Card nhiều câu bật sẵn (xem `isExam`).
+   */
+  exam?: boolean;
+  /** Bài kiểm tra: có nút bóng đèn để xem đáp án câu vừa làm (mặc định tắt). */
+  peek?: boolean;
   passPct?: number;
   shuffle?: boolean;
   feedback?: { mode?: 'bar' | 'text'; sound?: boolean; confetti?: boolean };
   scoring?: { decay?: boolean; hintPenalty?: number };
   look?: Record<string, unknown>;
+  /**
+   * Cách hiện đáp án "Chọn một / Chọn nhiều" (mọi câu của quiz): kiểu nội dung và bố cục
+   * (Mẫu / Dọc / Ngang; Ngang có số cột, mặc định bằng số đáp án). Chưa đặt thì theo mẫu.
+   */
+  optView?: { content?: OptContent; layout?: OptLayout; cols?: number };
+  /**
+   * Nội dung chung cho mọi câu (Quiz Card nhiều câu), đặt trên các câu: chữ, ảnh, âm, video
+   * (`asset:` ở thư viện). Hiện khi bật phần "Nội dung chung".
+   */
+  shared?: QuizShared;
+}
+
+export interface QuizShared {
+  text?: string;
+  img?: string | null;
+  audio?: string | null;
+  video?: string | null;
+  /** Khung cắt ảnh chung như ảnh câu hỏi: x, y = điểm neo 0–100 %, zoom 1–2,5. */
+  crop?: { x: number; y: number; zoom: number } | null;
+  /** Độ rộng ảnh chung (% bề ngang vùng nội dung, 20–100); thiếu = hết bề ngang, cao cố định. */
+  imgPct?: number | null;
+  /** Chiều cao ảnh chung (% so với bề rộng ảnh, 20–200); thiếu = theo mẫu (16:9). Kéo mép dưới ảnh trên màn thao tác. */
+  imgH?: number | null;
+}
+
+export type OptLayout = 'preset' | 'col' | 'row';
+/**
+ * Bố cục đáp án đã đọc (SPEC §5.1, bản 1.4). Dữ liệu cũ chỉ có `cols` ("Dọc, Lưới 2, Lưới 3"):
+ * 1 → Dọc, 2 / 3 → Ngang với số cột đó.
+ */
+export function optLayoutOf(view: QuizData['optView']): OptLayout {
+  if (view?.layout) return view.layout;
+  if (typeof view?.cols === 'number') return view.cols <= 1 ? 'col' : 'row';
+  return 'preset';
+}
+/** Số cột của lưới đáp án theo bố cục; `undefined` = theo mẫu. */
+export function optColsOf(view: QuizData['optView'], n: number): number | undefined {
+  const layout = optLayoutOf(view);
+  if (layout === 'col') return 1;
+  if (layout === 'row')
+    return Math.max(1, Math.round(typeof view?.cols === 'number' ? view.cols : Math.max(1, n)));
+  return undefined;
 }
 
 // ---------- Câu có chỗ trống / từ gạch chân ----------
@@ -320,6 +389,11 @@ function orderOf(quiz: QuizData, q: Question, rand: () => number): string[] {
   }
 }
 
+/** Quiz chạy theo chế độ bài kiểm tra: đặt rõ thì theo đó; chưa đặt thì bật khi có từ 2 câu. */
+export const isExam = (quiz: QuizData): boolean => quiz.exam ?? quiz.questions.length > 1;
+/** Số lượt thử thực của mỗi câu (bài kiểm tra: luôn 1 lượt; 0 = không giới hạn). */
+export const triesLimit = (quiz: QuizData): number => (isExam(quiz) ? 1 : (quiz.tries ?? 0));
+
 const points = (q: Question) => (typeof q.points === 'number' ? q.points : 1);
 export const maxScore = (quiz: QuizData) => quiz.questions.reduce((s, q) => s + points(q), 0);
 
@@ -376,7 +450,7 @@ export function quizStep(
     const targets = quiz.questions.filter(
       (q) => (action.q ? q.id === action.q : true) && qs[q.id] && !qs[q.id].done,
     );
-    const limit = quiz.tries ?? 0;
+    const limit = triesLimit(quiz);
     for (const q of targets) {
       const s = qs[q.id];
       if (!isAnswered(q, s.resp)) continue;
@@ -428,7 +502,11 @@ export function quizDataOf(obj: Obj): QuizData | null {
     q = {
       ...base,
       kind: obj.type === 'pickOne' ? 'one' : 'many',
-      options: arr(c.options).map((text, i) => ({ id: String(i), text: String(text) })),
+      options: arr(c.options).map((text, i) => ({
+        id: String(i),
+        text: String(text),
+        ...picOf((c.optPics as Record<string, unknown> | undefined)?.[i]),
+      })),
       answer: arr(c.answer).map(String),
     };
   } else if (obj.type === 'dragDrop') {
@@ -437,8 +515,15 @@ export function quizDataOf(obj: Obj): QuizData | null {
       kind: 'dnd-pairs',
       pairs: arr(c.pairs).map((p) => {
         const x = (p ?? {}) as Record<string, unknown>;
-        return { item: String(x.item ?? ''), target: String(x.target ?? '') };
+        const img = (k: string) => (typeof x[k] === 'string' && x[k] ? (x[k] as string) : null);
+        return {
+          item: String(x.item ?? ''),
+          target: String(x.target ?? ''),
+          itemImg: img('itemImg'),
+          targetImg: img('targetImg'),
+        };
       }),
+      pairView: (c.pairView as Question['pairView']) ?? undefined,
     };
   } else if (obj.type === 'textEntry') {
     q = {
@@ -460,8 +545,17 @@ export function quizDataOf(obj: Obj): QuizData | null {
     preset: obj.type,
     questions: [q],
     tries: typeof c.tries === 'number' ? c.tries : 0,
+    exam: false,
     passPct: 80,
     shuffle: false,
     feedback: { mode: 'text', sound: true, confetti: false },
+    optView: (c.optView as QuizData['optView']) ?? undefined,
   };
+}
+/** Hình của một đáp án Quiz đối tượng (`config.optPics[i]`). */
+function picOf(v: unknown): Pick<QOption, 'img' | 'icon' | 'emoji'> {
+  if (!v || typeof v !== 'object') return {};
+  const x = v as Record<string, unknown>;
+  const str = (k: string) => (typeof x[k] === 'string' && x[k] ? (x[k] as string) : null);
+  return { img: str('img'), icon: str('icon'), emoji: str('emoji') };
 }

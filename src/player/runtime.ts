@@ -1,7 +1,8 @@
 // Bộ máy chạy bài khi dạy (SPEC §2.6, §2.7, §10): trạng thái slide, trigger, biến, layer phụ.
 // Không đụng DOM: âm thanh, link, hiệu ứng đi qua `Host` để kiểm đơn vị được.
 import { produce } from 'immer';
-import { allSlides } from '../core/courseOps';
+import { allSlides, layerTree } from '../core/courseOps';
+import { layerKind, layerProp, layerRevisit } from '../core/layerKinds';
 import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
 import {
   quizDataOf,
@@ -34,14 +35,25 @@ export interface SlideRun {
   vars: Record<string, VarValue>;
   /** Trạng thái làm bài của Quiz Card / Quiz đối tượng (id đối tượng → lượt làm). */
   quiz: Record<string, QuizRun>;
+  /** Layer con đang hiện trong layer cha kiểu có `slot` (id bài học → id Task; SPEC §6.11). */
+  cur: Record<string, string>;
+  /** Task đang bật "Hiện đáp án" (id Task → true). */
+  reveal: Record<string, boolean>;
 }
 export interface RunState {
   slideId: string;
   runs: Record<string, SlideRun>;
   /** Hình đang phóng to toàn màn hình. */
   zoom: string | null;
+  /** Đối tượng đang mở ở khung nổi (SPEC §10.4): Video (xem nhanh) hoặc Icon Note. */
+  quick: string | null;
   /** Số lần phát pháo giấy (sự kiện ngoài `celebrate`). */
   celebrate: number;
+  /**
+   * Tăng mỗi lần khung nổi bị đóng do đổi / rời Task. Khung nổi do nơi vẽ tự giữ (Script, toàn màn
+   * hình) ghi số này lúc mở; số đã khác thì coi như đã đóng, nên không bao giờ tự mở lại.
+   */
+  floatGen: number;
 }
 
 export interface Host {
@@ -50,6 +62,8 @@ export interface Host {
   openLink(url: string): void;
   emphasize(objId: string, name: string): void;
   emit(name: string, detail: { slideId: string; source: string | null }): void;
+  /** Dừng âm nếu âm đang phát là của đối tượng này (đổi sang hình / nội dung khác). */
+  stopAudioOf?(objId: string): void;
   /** Âm phản hồi đúng / sai của quiz (CARD-QUIZ §3.4). */
   quizSound?(kind: 'ok' | 'no', objId: string): void;
 }
@@ -81,24 +95,70 @@ export function freshRun(slide: Slide, rand: () => number = Math.random): SlideR
     quiz: Object.fromEntries(
       slideQuizzes(slide).map(({ obj, quiz }) => [obj.id, startQuiz(quiz, rand)]),
     ),
+    cur: {},
+    reveal: {},
   };
 }
 
-/** Layer phụ đang thấy được, dưới lên trên: layer mở sau có `hideOthers` che các layer mở trước nó. */
-export function visibleLayers(slide: Slide, open: string[]): Layer[] {
+/** Kiểu layer mở theo luật `slot`: thay layer con đang hiện trong layer cha, không chồng (Task). */
+export const isSlot = (l: Layer): boolean => layerKind(l.kind).open === 'slot';
+
+/** Các layer con kiểu `slot` của một layer (Task của bài học), theo thứ tự trong slide. */
+export function slotChildren(slide: Slide, parentId: string): Layer[] {
+  return slide.layers.filter((l) => l.parent === parentId && isSlot(l));
+}
+
+/**
+ * Layer phụ đang thấy được, dưới lên trên: layer mở sau có `hideOthers` che các layer mở trước nó.
+ * Layer con hiện hành (`cur`: id layer cha → id layer con) đứng ngay sau layer cha của nó.
+ */
+export function visibleLayers(
+  slide: Slide,
+  open: string[],
+  cur: Record<string, string> = {},
+): Layer[] {
   const out: Layer[] = [];
   for (let i = open.length - 1; i >= 0; i--) {
     const l = slide.layers.find((x) => x.id === open[i] && !x.base);
-    if (!l) continue;
-    out.unshift(l);
-    if (l.props?.hideOthers) break;
+    if (!l || isSlot(l)) continue;
+    const child = cur[l.id]
+      ? slide.layers.find((x) => x.id === cur[l.id] && x.parent === l.id && isSlot(x))
+      : undefined;
+    out.unshift(...(child ? [l, child] : [l]));
+    if (layerProp(l, 'hideOthers')) break;
   }
   return out;
 }
 
+/** "Đặt lại": đối tượng của các layer về trạng thái đầu (hiện / ẩn, trạng thái, hình đang hiện, bài làm). */
+function resetObjects(run: SlideRun, layers: Layer[], rand: () => number) {
+  for (const l of layers)
+    for (const o of l.objects) {
+      delete run.vis[o.id];
+      delete run.states[o.id];
+      delete run.shown[o.id];
+      delete run.seen[o.id];
+      const quiz = quizDataOf(o);
+      if (quiz && quiz.questions?.length) run.quiz[o.id] = startQuiz(quiz, rand);
+    }
+}
+
+/** Đóng mọi khung nổi (phóng to, xem nhanh, Note, Script) khi đổi / rời Task. */
+function closeFloats(s: RunState) {
+  s.zoom = null;
+  s.quick = null;
+  s.floatGen += 1;
+}
+
+/**
+ * Khi mở lại một layer phụ: "reset" = mọi thứ trong layer về đầu, "keep" = giữ trạng thái lần trước.
+ * Chưa đặt thì lấy mặc định của kiểu layer ở sổ đăng ký (layer thường `keep`, Task `reset`).
+ */
+export { layerRevisit };
+
 /** Layer nền tạm dừng khi một layer phụ đang thấy có `pauseBase` (SPEC §2.3, KHUNG). */
 export function basePaused(layers: Layer[]): boolean {
-  return layers.some((l) => !l.base && !!l.props?.pauseBase);
+  return layers.some((l) => !l.base && layerProp(l, 'pauseBase'));
 }
 
 export function compare(a: unknown, op: string, b: unknown): boolean {
@@ -136,6 +196,20 @@ export function itemCount(o: Obj): number {
   if (o.type === 'image') return o.img?.items?.length ?? 1;
   return Array.isArray(o.text) ? Math.max(1, o.text.length) : 1;
 }
+
+/** Nguồn video khi bấm chính đối tượng Video (mở khung xem nhanh, SPEC §10.4). */
+export function clickVideo(o: Obj): string | null {
+  if (o.type !== 'video') return null;
+  const src = o.config?.src;
+  return typeof src === 'string' && src ? src : null;
+}
+
+/** Icon Note: bấm mở khung Note (SPEC §3, §10.4). */
+export function isNote(o: Obj): boolean {
+  return o.type === 'icon' && !!o.config?.note && typeof o.config.note === 'object';
+}
+/** Bấm đối tượng này thì mở khung nổi (Video có nguồn, hoặc Icon Note). */
+export const opensFloat = (o: Obj) => clickVideo(o) !== null || isNote(o);
 
 /** Âm phát khi bấm chính đối tượng: chỉ đối tượng Audio (tệp của nó hoặc giọng máy). */
 export function clickAudio(o: Obj): AudioRef | null {
@@ -189,10 +263,11 @@ const OBJECT_EVENTS = new Set([
 function matches(t: Trigger, event: string, source: string | null): boolean {
   if (t.event !== event) return false;
   if (OBJECT_EVENTS.has(event)) return !!source && t.source === source;
-  if (event === 'varChange') return !t.source || t.source === source;
+  if (event === 'varChange' || event === 'enterTask' || event === 'leaveTask')
+    return !t.source || t.source === source;
   if (event === 'key')
     return !t.source || t.source.toLowerCase() === String(source ?? '').toLowerCase();
-  return true; // enterSlide, leaveSlide, enterTask, leaveTask
+  return true; // enterSlide, leaveSlide
 }
 
 function coerce(value: unknown, like: VarValue | undefined): VarValue {
@@ -201,6 +276,35 @@ function coerce(value: unknown, like: VarValue | undefined): VarValue {
   if (typeof like === 'string') return String(value ?? '');
   return typeof value === 'number' || typeof value === 'boolean' ? value : String(value ?? '');
 }
+
+// ---------- Lệnh của Task (SPEC §6.10) ----------
+
+/** Một lệnh ở menu Task. Thêm lệnh mới = thêm một mục vào TASK_COMMANDS, không sửa bộ máy. */
+export interface TaskCommand {
+  id: string;
+  label: string;
+  /** Task này có lệnh đó không. */
+  on(task: Layer): boolean;
+  /** Lệnh dạng bật / tắt: đang bật không. */
+  active?(rt: Runtime, task: Layer): boolean;
+  run(rt: Runtime, task: Layer): void;
+}
+
+export const TASK_COMMANDS: TaskCommand[] = [
+  {
+    id: 'showAnswer',
+    label: 'Hiện đáp án',
+    on: (task) => !!task.task?.showAnswer,
+    active: (rt, task) => rt.revealOn(task.id),
+    run: (rt, task) => rt.setReveal(task.id, !rt.revealOn(task.id)),
+  },
+  {
+    id: 'retry',
+    label: 'Làm lại',
+    on: () => true,
+    run: (rt, task) => rt.resetTask(task.id),
+  },
+];
 
 // ---------- Bộ máy ----------
 
@@ -219,7 +323,14 @@ export class Runtime {
   ) {
     this.slides = allSlides(course);
     const first = this.slides.find((s) => s.id === startSlideId) ?? this.slides[0];
-    this.state = { slideId: first.id, runs: {}, zoom: null, celebrate: 0 };
+    this.state = {
+      slideId: first.id,
+      runs: {},
+      zoom: null,
+      quick: null,
+      celebrate: 0,
+      floatGen: 0,
+    };
   }
 
   /** Vào slide đầu (tách khỏi constructor để nơi dùng kịp đăng ký lắng nghe). */
@@ -256,7 +367,7 @@ export class Runtime {
   layers(): Layer[] {
     const slide = this.slide;
     const base = slide.layers.find((l) => l.base) ?? slide.layers[0];
-    return [base, ...visibleLayers(slide, this.run.open)];
+    return [base, ...visibleLayers(slide, this.run.open, this.run.cur)];
   }
   findObj(id: string): { obj: Obj; layer: Layer } | null {
     for (const layer of this.slide.layers) {
@@ -279,6 +390,7 @@ export class Runtime {
       if (!keep) s.runs[slideId] = freshRun(slide, this.rand);
       s.slideId = slideId;
       s.zoom = null;
+      s.quick = null;
     });
     this.fire('enterSlide', null, depth + 1);
   }
@@ -299,24 +411,138 @@ export class Runtime {
   }
 
   // ----- Layer -----
-  showLayer(id: string) {
+  /** Mở layer. Layer kiểu `slot` (Task) thay Task đang hiện trong layer cha (SPEC §6.11). */
+  showLayer(id: string, depth = 0) {
     const l = this.slide.layers.find((x) => x.id === id);
     if (!l || l.base) return;
+    if (isSlot(l)) return this.openSlot(l, depth);
+    const wasOpen = this.run.open.includes(id);
+    this.openStack(l);
+    // Bài học vừa mở (lần đầu hoặc mở lại): vào Task 1, bỏ qua Task ẩn. Chưa có Task thì màn rỗng.
+    if (wasOpen || this.run.cur[id]) return;
+    const first = slotChildren(this.slide, id).find((t) => !t.task?.hidden);
+    if (first) this.openSlot(first, depth);
+  }
+  /** Mở chồng một layer thường / bài học lên trên các layer đang mở. */
+  private openStack(l: Layer) {
     const sid = this.state.slideId;
+    const reopen = !this.run.open.includes(l.id) && layerRevisit(l) === 'reset';
     this.update((s) => {
       const run = s.runs[sid];
-      run.open = [...run.open.filter((x) => x !== id), id];
+      run.open = [...run.open.filter((x) => x !== l.id), l.id];
+      if (reopen) resetObjects(run, [l], this.rand);
     });
   }
-  /** Đóng layer: các layer nó che hiện lại (đóng lùi từng cấp, SPEC §2.3). */
-  closeLayer(id: string) {
+  /**
+   * Vào một Task: thay Task đang hiện (không chồng); layer cha chưa mở thì mở trước. Task cũ kéo theo
+   * layer phụ và khung nổi của nó đóng lại. Phát `leaveTask` (Task cũ) rồi `enterTask` (Task mới).
+   */
+  private openSlot(task: Layer, depth: number) {
+    const slide = this.slide;
+    const sid = this.state.slideId;
+    const parent = slide.layers.find((x) => x.id === task.parent && !x.base);
+    if (!parent) return;
+    const parentOpen = this.run.open.includes(parent.id);
+    const old = this.run.cur[parent.id] ?? null;
+    if (parentOpen && old === task.id) return;
+    if (!parentOpen) this.openStack(parent);
+    const oldTree = old ? layerTree(slide, old).map((x) => x.id) : [];
+    const tree = layerTree(slide, task.id);
+    const reset = layerRevisit(task) === 'reset';
+    if (old) this.host.stopAudio();
+    this.update((s) => {
+      const run = s.runs[sid];
+      run.cur[parent.id] = task.id;
+      if (old) {
+        run.open = run.open.filter((x) => !oldTree.includes(x));
+        closeFloats(s);
+      }
+      // "Khi mở lại" = Đặt lại: Task và các layer phụ của nó về trạng thái đầu.
+      if (reset) {
+        resetObjects(run, tree, this.rand);
+        delete run.reveal[task.id];
+      }
+    });
+    if (old) this.fire('leaveTask', old, depth + 1);
+    if (this.state.slideId === sid && this.run.cur[parent.id] === task.id)
+      this.fire('enterTask', task.id, depth + 1);
+  }
+  /**
+   * Đóng layer: các layer nó che hiện lại (đóng lùi từng cấp, SPEC §2.3). Task không đóng riêng được
+   * (chỉ đổi). Đóng bài học thì Task, layer phụ và khung nổi của nó đóng theo, phát `leaveTask`.
+   */
+  closeLayer(id: string, depth = 0) {
+    const slide = this.slide;
     const sid = this.state.slideId;
     if (!this.run.open.includes(id)) return;
+    const old = this.run.cur[id] ?? null;
+    const slots = !!old || slotChildren(slide, id).length > 0;
+    const drop = slots ? layerTree(slide, id).map((x) => x.id) : [id];
+    if (old) this.host.stopAudio();
     this.update((s) => {
       const run = s.runs[sid];
-      run.open = run.open.filter((x) => x !== id);
+      run.open = run.open.filter((x) => !drop.includes(x));
+      if (!slots) return;
+      delete run.cur[id];
+      closeFloats(s);
+    });
+    if (old) this.fire('leaveTask', old, depth + 1);
+  }
+
+  // ----- Task -----
+  /** Task đang hiện (của bài học trên cùng đang thấy), không có thì null. */
+  curTask(): Layer | null {
+    const list = this.layers();
+    for (let i = list.length - 1; i >= 0; i--) if (isSlot(list[i])) return list[i];
+    return null;
+  }
+  /** Các lệnh ở menu của Task đang hiện (hoặc Task nêu ra). */
+  taskCommands(task: Layer | null = this.curTask()): TaskCommand[] {
+    return task ? TASK_COMMANDS.filter((c) => c.on(task)) : [];
+  }
+  /** Chạy một lệnh của Task đang hiện; Task không có lệnh đó thì bỏ qua. */
+  runTaskCommand(cmdId: string) {
+    const task = this.curTask();
+    const cmd = this.taskCommands(task).find((c) => c.id === cmdId);
+    if (task && cmd) cmd.run(this, task);
+  }
+  revealOn(taskId: string): boolean {
+    return !!this.run.reveal[taskId];
+  }
+  /** Bật / tắt "Hiện đáp án" của một Task. */
+  setReveal(taskId: string, on: boolean) {
+    const sid = this.state.slideId;
+    if (this.revealOn(taskId) === on) return;
+    this.update((s) => {
+      if (on) s.runs[sid].reveal[taskId] = true;
+      else delete s.runs[sid].reveal[taskId];
     });
   }
+  /** "Làm lại": Task và layer phụ của nó về trạng thái đầu, bất kể "Khi mở lại"; tắt Hiện đáp án. */
+  resetTask(taskId: string) {
+    const sid = this.state.slideId;
+    if (!this.slide.layers.some((x) => x.id === taskId && isSlot(x))) return;
+    const tree = layerTree(this.slide, taskId);
+    this.update((s) => {
+      resetObjects(s.runs[sid], tree, this.rand);
+      delete s.runs[sid].reveal[taskId];
+    });
+  }
+  /**
+   * Quiz đang phải hiện đáp án (id đối tượng → true): mọi quiz của Task đang hiện có bật Hiện đáp án,
+   * kể cả trong layer phụ của Task. Quiz Card ở chế độ bài kiểm tra tự bỏ qua cờ này (SPEC §6.9).
+   */
+  quizReveal(): Record<string, boolean> {
+    const out: Record<string, boolean> = {};
+    const slide = this.slide;
+    for (const t of this.layers()) {
+      if (!isSlot(t) || !this.run.reveal[t.id]) continue;
+      for (const l of layerTree(slide, t.id))
+        for (const o of l.objects) if (quizDataOf(o)) out[o.id] = true;
+    }
+    return out;
+  }
+
   private layerOf(objId: string | null): string | null {
     if (!objId) return null;
     const f = this.findObj(objId);
@@ -345,6 +571,8 @@ export class Runtime {
     const sid = this.state.slideId;
     const before = this.run.seen[id] ?? [0];
     const seen = before.includes(at) ? before : [...before, at];
+    // Sang hình / nội dung khác thì âm của hình cũ dừng luôn.
+    if (at !== (this.run.shown[id] ?? 0)) this.host.stopAudioOf?.(id);
     this.update((s) => {
       s.runs[sid].shown[id] = at;
       s.runs[sid].seen[id] = seen;
@@ -356,6 +584,13 @@ export class Runtime {
   closeZoom() {
     this.update((s) => {
       s.zoom = null;
+    });
+  }
+
+  /** Đóng khung xem nhanh của Video. */
+  closeQuick() {
+    this.update((s) => {
+      s.quick = null;
     });
   }
 
@@ -405,7 +640,7 @@ export class Runtime {
     if (event !== 'click') return false;
     if (this.zoneQuizzes(objId).length) return true;
     const f = this.findObj(objId);
-    return !!f && clickAudio(f.obj) !== null;
+    return !!f && (clickAudio(f.obj) !== null || opensFloat(f.obj));
   }
 
   /**
@@ -426,6 +661,13 @@ export class Runtime {
       const f = this.findObj(objId);
       const audio = f ? clickAudio(f.obj) : null;
       if (audio) this.host.playAudio(audio, objId);
+      // Video, Icon Note: bấm mở khung nổi giữa màn hình. Video thì dừng âm đang phát (SPEC §10.4).
+      if (f && opensFloat(f.obj)) {
+        if (clickVideo(f.obj)) this.host.stopAudio();
+        this.update((s) => {
+          s.quick = objId;
+        });
+      }
     }
     this.fire(event, objId);
     // Bấm một vùng của Quiz vùng bấm = trả lời một lượt.
@@ -454,17 +696,19 @@ export class Runtime {
     const v = t.value;
     switch (t.action) {
       case 'showLayer':
-        if (target) this.showLayer(target);
+        if (target) this.showLayer(target, depth);
         break;
       case 'hideLayer': {
         const id = target ?? this.layerOf(objSource) ?? this.run.open[this.run.open.length - 1];
-        if (id) this.closeLayer(id);
+        if (id) this.closeLayer(id, depth);
         break;
       }
       case 'toggleLayer':
         if (!target) break;
-        if (this.run.open.includes(target)) this.closeLayer(target);
-        else this.showLayer(target);
+        // Task chỉ đổi, không ẩn: "đảo hiện ẩn" tới Task không làm gì (SPEC §6.11).
+        if (this.slide.layers.some((x) => x.id === target && isSlot(x))) break;
+        if (this.run.open.includes(target)) this.closeLayer(target, depth);
+        else this.showLayer(target, depth);
         break;
       case 'setState':
         if (!obj) break;
@@ -538,7 +782,9 @@ export class Runtime {
         break;
       }
       case 'openTask':
-        // Task thuộc Layer Bài học: làm ở mốc 7.
+        // Cùng nghĩa với "hiện layer" tới Task; đích không phải Task thì bỏ qua.
+        if (target && this.slide.layers.some((x) => x.id === target && isSlot(x)))
+          this.showLayer(target, depth);
         break;
     }
   }

@@ -3,7 +3,7 @@ import sample from '../../docs/vi-du/course-mau.json';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { cloneObjects, deleteImpact, frameFor, newCourse, rescaleCourse } from './courseOps';
 import { exportCourseJson, importCourseJson } from './io';
-import { MemoryStorage } from './storage';
+import { MemoryStorage, TRASH_DAYS } from './storage';
 import { EditorStore, HISTORY_LIMIT } from './store';
 import { migrateCourse } from './migrate';
 import { FORMAT_VERSION, type Course, type Obj } from './types';
@@ -113,7 +113,7 @@ describe('chuyển bản định dạng cũ lên bản hiện tại', () => {
     const v = validateCourse(v2);
     expect(v.ok).toBe(true);
     if (!v.ok) return;
-    expect(v.course.formatVersion).toBe(3);
+    expect(v.course.formatVersion).toBe(FORMAT_VERSION);
     const out = Object.fromEntries(
       v.course.scenes[0].slides[0].layers[0].objects.map((o) => [
         o.id,
@@ -334,6 +334,26 @@ describe('lưu trữ và nhập / xuất (mốc 1)', () => {
       rev: 1,
     });
     await storage.remove('c_demo');
+    expect(await storage.load('c_demo')).toBeNull();
+  });
+  it('Thùng rác: xóa thì ẩn khỏi danh sách, khôi phục được; quá 30 ngày thì xóa hẳn', async () => {
+    const storage = new MemoryStorage();
+    await storage.save(course());
+    await storage.trash('c_demo');
+    expect(await storage.list()).toHaveLength(0);
+    expect((await storage.listTrash())[0]).toMatchObject({ id: 'c_demo' });
+    await storage.restore('c_demo');
+    expect(await storage.list()).toHaveLength(1);
+    expect(await storage.listTrash()).toHaveLength(0);
+    // Quá hạn giữ: lần liệt kê Thùng rác kế tiếp xóa hẳn.
+    await storage.trash('c_demo');
+    const real = Date.now;
+    Date.now = () => real() + (TRASH_DAYS + 1) * 24 * 60 * 60 * 1000;
+    try {
+      expect(await storage.listTrash()).toHaveLength(0);
+    } finally {
+      Date.now = real;
+    }
     expect(await storage.load('c_demo')).toBeNull();
   });
 });

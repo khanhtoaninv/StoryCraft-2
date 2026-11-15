@@ -2,14 +2,15 @@ import type { CSSProperties, ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
 import { objAudio, type AudioCtl } from './audio';
-import { AudioBadge } from './AudioBadge';
+import { AudioBadge, AudioCtlBar, stopEvents } from './AudioBadge';
 import { CardView } from './card/CardView';
 import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
 import { QuizObjView, QuizView } from './card/QuizView';
 import { LectureIcon } from './icons';
-import { parseRich, substVars } from './rich';
+import { substVars } from './rich';
+import { RichText } from './RichText';
 import { contentAt, resolveStyle, type Resolved } from './style';
-import { colorOf, spaceOf, unit } from './theme';
+import { colorOf, spaceOf, speakerColors, unit } from './theme';
 
 export interface ViewCtx {
   course: Course;
@@ -35,6 +36,8 @@ export interface ViewCtx {
   pressed?: string | null;
   /** Đối tượng có biểu tượng báo trước media (SPEC §10.2). */
   badges?: Record<string, 'audio' | 'video'>;
+  /** Khi soạn: đối tượng có biểu tượng loa đang được chọn (quick menu của âm). */
+  pickedBadge?: string | null;
   /** Khi dạy: bấm biểu tượng âm ở góc đối tượng (phát / dừng âm của hình, nội dung đang hiện). */
   onBadge?: (id: string) => void;
   /** Khi dạy: điều khiển âm đang phát (thanh thời gian, nghe lại). */
@@ -51,6 +54,8 @@ export interface ViewCtx {
   editPath?: string | null;
   /** Khi dạy: trạng thái làm bài của các quiz trên slide và hàm gửi một bước làm bài. */
   quizRuns?: Record<string, QuizRun>;
+  /** Quiz phải hiện đáp án theo lệnh "Hiện đáp án" của Task (id đối tượng → true; SPEC §6.9). */
+  quizReveal?: Record<string, boolean>;
   onQuiz?: (id: string, action: QuizAction) => void;
   /** Khi dạy: phát âm của một phần trong card (nút nghe, mặt flashcard, câu hỏi). */
   onSound?: (id: string, key: string, ref: string | { tts: string }) => void;
@@ -229,36 +234,6 @@ function textCss(r: Resolved): CSSProperties {
   };
 }
 
-/** Các đoạn chữ có định dạng trong dòng. Giữ data-color / data-size để lúc sửa tại chỗ đọc lại được. */
-function RichText({ content, theme }: { content: string; theme: Theme }) {
-  const runs = parseRich(content);
-  if (runs.length === 1 && Object.keys(runs[0]).length === 1) return <>{runs[0].text}</>;
-  return (
-    <>
-      {runs.map((r, i) => {
-        let node: ReactNode = r.text;
-        if (r.u) node = <u>{node}</u>;
-        if (r.i) node = <i>{node}</i>;
-        if (r.b) node = <b>{node}</b>;
-        if (!r.color && !r.size) return <span key={i}>{node}</span>;
-        return (
-          <span
-            key={i}
-            data-color={r.color}
-            data-size={r.size}
-            style={{
-              color: r.color ? colorOf(theme, r.color) : undefined,
-              fontSize: r.size ? `${r.size}em` : undefined,
-            }}
-          >
-            {node}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
 /** Ảnh mẫu vẽ theo màu theme (SPEC §3, Hình). */
 function SampleImage({ theme }: { theme: Theme }) {
   const c = theme.tokens.color;
@@ -317,10 +292,30 @@ export function ObjectView({
   const style: CSSProperties = { ...placement(obj, parent, ctx), ...boxCss(r) };
   // Giá trị suy ra: Disabled chưa chỉnh riêng thì mờ đi.
   if (st === 'disabled' && !diff) style.opacity = r.opacity * 0.5;
+  // Click / Selected chưa chỉnh riêng: giao diện mặc định theo theme để thấy khác Thường.
+  if (st === 'click' && !diff) style.filter = 'brightness(0.86)';
+  if (st === 'selected' && !diff) {
+    style.outline = `${Math.max(2, 4 * u)}px solid ${colorOf(theme, 'token:color.primary', 'primary')}`;
+    style.outlineOffset = Math.max(1, 3 * u);
+  }
   const enter = ctx.play && ctx.vis !== undefined ? String(obj.fx?.enter ?? 'none') : 'none';
   if (enter !== 'none' && obj.fx?.enterDelay)
     style.animationDelay = `${Number(obj.fx.enterDelay)}s`;
   const badge = ctx.badges?.[obj.id];
+  /** Màu phía sau nút loa ở góc (SPEC §10.2): nền của đối tượng, không có thì nền Block cha, rồi nền layer. */
+  const behindBadge = (): string | null => {
+    if (obj.type === 'image') {
+      const it = imageItemAt(obj, index);
+      return it.kind === 'color' ? colorOf(theme, it.color, 'secondary') : null;
+    }
+    if (r.fill) return r.fill;
+    if (parent) {
+      const pf = resolveStyle(parent, theme, course.frame).fill;
+      if (pf) return pf;
+    }
+    if (layer.bg?.image) return null;
+    return colorOf(theme, layer.bg?.color, 'paper');
+  };
   const common = {
     'data-oid': obj.id,
     'data-type': obj.type,
@@ -372,22 +367,33 @@ export function ObjectView({
         style.background = colorOf(theme, item.color, 'secondary');
       if (item.kind !== 'color') style.background = undefined;
       body = (
-        <>
+        <span className="lt-img__clip">
           {src ? (
             <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />
           ) : item.kind !== 'color' ? (
             <SampleImage theme={theme} />
           ) : null}
-          {item.text && (
+          {(item.text || editing) && (
             <span
               className="lt-img__text"
               data-img-text
               style={textCss({ ...r, align: 'center', valign: 'middle' })}
             >
-              {item.text}
+              {/* Chữ trên hình có định dạng trong dòng như Text; sửa tại chỗ từ quick menu "Sửa chữ".
+                  Vùng sửa là phần tử con không có kiểu riêng để màu / cỡ của hình không lẫn vào dữ liệu. */}
+              <span
+                key={`${editing ? 'e' : 'v'}:${index}:${item.text ?? ''}`}
+                data-text-of={editing ? obj.id : undefined}
+                data-edit={editing ? 'img.text' : undefined}
+                contentEditable={editing || undefined}
+                suppressContentEditableWarning
+                onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
+              >
+                <RichText content={item.text ?? ''} theme={theme} />
+              </span>
             </span>
           )}
-        </>
+        </span>
       );
       break;
     }
@@ -409,12 +415,23 @@ export function ObjectView({
     case 'audio':
       cls += ' lt-center';
       style.color = r.color;
+      // Đối tượng Audio đang phát: nền đỏ, biểu tượng trắng, viền như nút loa (SPEC §10.2, bản 1.4).
+      if (obj.type === 'audio' && ctx.play && ctx.playing === obj.id) {
+        const sc = speakerColors(theme, null, true);
+        style.background = sc.bg;
+        style.color = sc.fg;
+        if (r.borderW) style.border = `${r.borderW}px solid ${sc.border}`;
+      }
+      // Icon trong hình tròn và nút Audio (luôn tròn): chừa lề để biểu tượng nằm gọn trong vòng tròn.
+      if (obj.type === 'audio' || (obj.type === 'icon' && obj.config?.shape === 'circle'))
+        style.padding = Math.min(obj.w, obj.h) * 0.22 * u;
       body = (
         <LectureIcon
           name={
             obj.type === 'audio'
-              ? ctx.playing === obj.id
-                ? 'pause'
+              ? // Cùng bộ icon với nút loa của Hình / Text: loa khi nghỉ, Dừng khi đang phát.
+                ctx.playing === obj.id
+                ? 'stop'
                 : 'volume'
               : String(obj.config?.icon ?? 'star')
           }
@@ -422,38 +439,24 @@ export function ObjectView({
       );
       break;
     case 'video': {
+      // Video là nút bấm (không phát tại chỗ, không thumbnail): biểu tượng Play màu đỏ ở giữa;
+      // bấm khi dạy thì mở khung xem nhanh (SPEC §3, §10.4).
       cls += ' lt-center lt-video';
-      style.color = r.color;
-      style.overflow = 'hidden';
-      const src = assetSrc(course, obj.config?.src as string | null);
-      const yt = youtubeId(src);
-      const file = src && !yt;
-      const live = ctx.play && ctx.vis !== undefined;
-      body = file ? (
-        live ? (
-          <video
-            src={src}
-            preload="metadata"
-            playsInline
-            controls={obj.config?.controls !== false}
-            autoPlay={!!obj.config?.autoplay}
-            onPlay={(e) => ctx.onMedia?.(obj.id, 'play', e.currentTarget)}
-            onEnded={(e) => ctx.onMedia?.(obj.id, 'end', e.currentTarget)}
-          />
-        ) : (
-          <video src={src} muted preload="metadata" />
-        )
-      ) : yt && live ? (
-        <iframe
-          title={obj.name}
-          src={`https://www.youtube.com/embed/${yt}${obj.config?.autoplay ? '?autoplay=1' : ''}`}
-          allow="autoplay; fullscreen"
-          allowFullScreen
-        />
-      ) : (
-        <div style={{ width: '25%', maxHeight: '60%', aspectRatio: '1' }}>
+      const d = Math.min(obj.w, obj.h) * 0.42 * u;
+      body = (
+        <span
+          className="lt-video__play"
+          data-testid="video-play"
+          style={{
+            width: d,
+            height: d,
+            padding: d * 0.24,
+            background: colorOf(theme, 'danger'),
+            color: colorOf(theme, 'onDanger'),
+          }}
+        >
           <LectureIcon name="play" />
-        </div>
+        </span>
       );
       break;
     }
@@ -482,6 +485,18 @@ export function ObjectView({
   return (
     <div className={cls} style={style} {...common}>
       {body}
+      {obj.type === 'audio' && ctx.play && ctx.audioCtl && ctx.playing === obj.id && (
+        // Đối tượng Audio đang phát: rê chuột (hoặc đưa tiêu điểm) vào thì hiện bảng điều khiển
+        // như nút loa (thanh thời gian, Tạm dừng, Nghe lại, Script), mở về phía còn chỗ.
+        <span
+          className="lt-actl"
+          data-side={obj.x + obj.w / 2 > course.frame.w / 2 ? 'l' : 'r'}
+          style={{ top: `calc(50% - ${22 * u}px)`, height: 44 * u, fontSize: 16 * u }}
+          {...stopEvents}
+        >
+          <AudioCtlBar ctl={ctx.audioCtl} playing u={u} theme={theme} />
+        </span>
+      )}
       {badge === 'audio' && ctx.onBadge && objAudio(obj, index) ? (
         // Đối tượng có âm riêng: biểu tượng là nút nghe (bấm phát, bấm lần nữa dừng).
         <AudioBadge
@@ -493,25 +508,32 @@ export function ObjectView({
           theme={theme}
           onToggle={ctx.onBadge}
           ctl={ctx.audioCtl}
+          behind={behindBadge()}
         />
       ) : (
-        badge && (
-          <span
-            className="lt-badge"
-            data-badge={badge}
-            data-pos={String(obj.config?.badgePos ?? 'tr')}
-            style={{
-              width: 44 * u,
-              height: 44 * u,
-              margin: 6 * u,
-              padding: 9 * u,
-              background: colorOf(theme, 'primary'),
-              color: colorOf(theme, 'onPrimary'),
-            }}
-          >
-            <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
-          </span>
-        )
+        badge &&
+        (() => {
+          const sc = speakerColors(theme, behindBadge(), false);
+          return (
+            <span
+              className="lt-badge"
+              data-badge={badge}
+              data-picked={ctx.pickedBadge === obj.id ? '1' : undefined}
+              data-pos={String(obj.config?.badgePos ?? 'tr')}
+              style={{
+                width: 44 * u,
+                height: 44 * u,
+                margin: 6 * u,
+                padding: 9 * u,
+                background: sc.bg,
+                color: sc.fg,
+                border: `${Math.max(1, 2 * u)}px solid ${sc.border}`,
+              }}
+            >
+              <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
+            </span>
+          );
+        })()
       )}
     </div>
   );

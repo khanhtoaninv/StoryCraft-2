@@ -40,6 +40,9 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - Ghi số phiên bản vào dòng lịch sử của `docs/NHAT-KY.md` và dòng cuối của thông điệp commit (trước dòng `Test:`).
 - Lệnh "chạy test" không đổi số phiên bản.
 
+## Quy ước mã
+- **Tên tệp không được trùng khi bỏ đuôi và hoa thường** (ví dụ `QuickMenu.tsx` và `quickMenu.ts`). Windows / macOS không phân biệt hoa thường nên import không đuôi trỏ nhầm tệp, app không chạy mà Linux / CI không thấy. `src/filenames.test.ts` kiểm điều này. Component đặt tên `PascalCase.tsx`, tệp logic đặt tên khác hẳn (ví dụ `quickLogic.ts`).
+
 ## Kiểm thử
 - Mỗi mốc có tiêu chí nghiệm thu ở `KE-HOACH-DUNG.md`; viết kiểm tự động chạy trình duyệt thật cho từng tiêu chí.
 - Sau khi code xong mốc: báo "đã code, chưa chạy test" và chờ lệnh "chạy test". Khi có lệnh: chạy bộ kiểm của mốc đó và bộ kiểm của các mốc trước (hồi quy). Báo kết quả thật (đạt N/N, lỗi ở đâu); không báo "xong" khi còn kiểm đỏ hoặc chưa chạy.

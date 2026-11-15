@@ -192,6 +192,11 @@
   position: absolute;
   inset: calc(-9px * var(--inv));
 }
+/* Tay nắm chiều cao ảnh của card (kéo mép dưới ảnh; ảnh ở bố cục ngang thì kéo mép phải). */
+.ov-imgedge {
+  background: var(--ui-accent);
+  box-shadow: 0 0 0 calc(1.5px * var(--inv)) var(--ui-surface);
+}
 .ov-space--x {
   cursor: ew-resize;
 }
@@ -257,6 +262,37 @@
 .ov-gap--y {
   width: calc(2px * var(--inv));
 }
+/* Số đo khoảng cách (giữa vạch khoảng hở) và góc xoay so với phương ngang (giữa đối tượng):
+   giữ cỡ cố định trên màn hình dù khung phóng / thu. */
+.ov-measure,
+.ov-angle {
+  position: absolute;
+  padding: 0 4px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-text);
+  color: var(--ui-surface);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ov-measure {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--inv));
+}
+.ov-gap--x .ov-measure {
+  transform: translate(-50%, -100%) translateY(calc(-4px * var(--inv))) scale(var(--inv));
+  transform-origin: 50% 100%;
+}
+.ov-gap--y .ov-measure {
+  transform: translate(calc(4px * var(--inv)), -50%) scale(var(--inv));
+  transform-origin: 0 50%;
+}
+.ov-angle {
+  transform: translate(-50%, -50%) scale(var(--inv));
+}
 /* Thanh định dạng chữ: nằm ngay trên đối tượng đang sửa, giữ cỡ cố định trên màn hình dù khung phóng / thu. */
 .ov-textbar {
   display: flex;
@@ -314,4 +350,200 @@
   padding: 0;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
+}
+
+/* ---------- Quick menu (SPEC §8.4.1): thanh nổi, popover, menu dọc. Lớp UI của app. ---------- */
+.qm-bar {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow);
+  font-family: var(--ui-font);
+  white-space: nowrap;
+}
+.qm-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.qm-btn:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.qm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.qm-btn[aria-pressed='true'],
+.qm-btn[aria-expanded='true'] {
+  background: var(--ui-selection);
+  color: var(--ui-accentStrong);
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+.qm-btn--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.qm-btn--danger {
+  color: var(--ui-danger);
+}
+.qm-more {
+  font-weight: 700;
+  border-left: 1px solid var(--ui-border);
+  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+}
+.qm-btn:focus-visible,
+.qm-menu__item:focus-visible,
+.qm-choice:focus-visible,
+.qm-sw:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.qm-menu,
+.qm-pop {
+  z-index: 40;
+  font-family: var(--ui-font);
+}
+.qm-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-height: calc(100% - 8px);
+  overflow: auto;
+  padding: 4px;
+}
+.qm-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  text-align: left;
+  font-size: var(--ui-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.qm-menu__item:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.qm-menu__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.qm-menu__item--danger {
+  color: var(--ui-danger);
+}
+.qm-menu__check {
+  width: 12px;
+  color: var(--ui-accentStrong);
+}
+.qm-menu__label {
+  flex: 1;
+}
+.qm-menu__keys {
+  color: var(--ui-textMuted);
+  font-family: var(--ui-font);
+  font-size: var(--ui-size-xs);
+}
+.qm-menu__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ui-border);
+}
+.qm-pop {
+  max-width: 360px;
+  max-height: min(480px, calc(100% - 8px));
+  overflow: auto;
+  padding: var(--ui-space-2);
+}
+.qm-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+.qm-choice {
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  text-align: left;
+  font-size: var(--ui-size-sm);
+  cursor: pointer;
+}
+.qm-choice:hover {
+  background: var(--ui-surfaceAlt);
+}
+.qm-choice[aria-pressed='true'] {
+  background: var(--ui-selection);
+  color: var(--ui-accentStrong);
+}
+.qm-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 28px);
+  gap: 4px;
+}
+.qm-swatches .qm-choice {
+  grid-column: 1 / -1;
+}
+.qm-sw {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+.qm-sw[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--ui-accent);
+}
+.qm-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 32px);
+  gap: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qm-btn {
+    transition: none;
+  }
+}
+
+/* Khi soạn: biểu tượng loa ở góc đối tượng có âm bấm được để chọn âm (quick menu, Panel của âm). */
+[data-testid='canvas'] .lt-badge[data-badge='audio'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+[data-testid='canvas'] .lt-badge[data-picked] {
+  outline: calc(2px * var(--inv, 1)) solid var(--ui-accent);
+  outline-offset: calc(2px * var(--inv, 1));
+}
+
+/* Ô ‹ Hình x / y › của quick menu: "Tải ảnh lên" ở trên, bảng màu ở dưới. */
+.qm-imgitem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
 }

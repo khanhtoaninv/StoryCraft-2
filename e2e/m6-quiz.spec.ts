@@ -76,6 +76,8 @@ function quizCard(questions: Record<string, unknown>[], extra: Record<string, un
         ...q,
       })),
       tries: 2,
+      // Các kiểm ở tệp này kiểm chế độ luyện tập (thử lại theo lượt); chế độ bài kiểm tra kiểm ở sua-1.spec.ts.
+      exam: false,
       passPct: 80,
       shuffle: false,
       feedback: { mode: 'bar', sound: true, confetti: true },
@@ -463,7 +465,7 @@ test('thư viện Quiz Card: 5 dạng; mỗi mẫu chèn được và hợp lệ
     await page.keyboard.press('Delete');
     if (await page.getByRole('alertdialog').count()) await confirmIn(page, 'Xóa');
   }
-  expect((await course(page)).formatVersion).toBe(3);
+  expect((await course(page)).formatVersion).toBe(4);
 });
 
 test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi mẫu không mất nội dung', async ({

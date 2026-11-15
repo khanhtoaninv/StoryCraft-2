@@ -42,8 +42,19 @@ const EMPHASIS: Record<string, Keyframe[]> = {
   ],
 };
 
-export const reducedMotion = () =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Có giảm chuyển động không: theo hệ điều hành, trừ khi người dùng chọn trong app
+ * (`data-motion` trên thẻ gốc: "reduce" = luôn giảm, "full" = không giảm).
+ */
+export const reducedMotion = () => {
+  const pref =
+    typeof document !== 'undefined' ? document.documentElement.dataset.motion : undefined;
+  if (pref === 'reduce') return true;
+  if (pref === 'full') return false;
+  return (
+    typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+};
 
 /** Tên hiệu ứng nhấn mạnh thực: "theme" lấy theo token chuyển động của theme. */
 export function emphasisName(name: string, theme: Theme): string {

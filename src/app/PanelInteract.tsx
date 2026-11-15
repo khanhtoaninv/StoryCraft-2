@@ -1,6 +1,7 @@
 // Panel phần tương tác (SPEC §2.6, §2.7, §8.5): Trigger, Biến, Trạng thái, Hiệu ứng, âm khi bấm, media của layer.
 import type { ReactNode } from 'react';
 import { allSlides, typeName } from '../core/courseOps';
+import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, Slide, Trigger } from '../core/types';
 import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_FX } from '../lecture/fx';
 import { mediaBox } from '../lecture/LayerMedia';
@@ -35,6 +36,8 @@ import {
   updateVar,
 } from './interact';
 import { assetName, FileButton, useCtx } from './panelKit';
+import { ScriptSection } from './PanelScript';
+import { SpeechSection } from './PanelSpeech';
 
 // ---------- Bảng sự kiện và hành động ----------
 
@@ -71,7 +74,7 @@ type ValueKind = 'state' | 'url' | 'step' | 'index' | 'var' | 'number' | 'fx' | 
 const ACTIONS: Record<string, { label: string; target: TargetKind; value: ValueKind }> = {
   showLayer: { label: 'Hiện layer', target: 'layer', value: 'none' },
   hideLayer: { label: 'Ẩn layer', target: 'layer', value: 'none' },
-  toggleLayer: { label: 'Bật / tắt layer', target: 'layer', value: 'none' },
+  toggleLayer: { label: 'Đảo hiện / ẩn layer', target: 'layer', value: 'none' },
   setState: { label: 'Đổi trạng thái', target: 'obj', value: 'state' },
   showObj: { label: 'Hiện đối tượng', target: 'obj', value: 'none' },
   hideObj: { label: 'Ẩn đối tượng', target: 'obj', value: 'none' },
@@ -95,7 +98,7 @@ const STATE_LABEL: Record<string, string> = {
   selected: 'Selected',
   disabled: 'Disabled',
 };
-const PRESS_LABEL: Record<string, string> = {
+export const PRESS_LABEL: Record<string, string> = {
   theme: 'Theo theme',
   sink: 'Lún',
   slide: 'Trượt',
@@ -103,7 +106,7 @@ const PRESS_LABEL: Record<string, string> = {
   scale: 'Thu nhỏ',
   none: 'Không',
 };
-const ENTER_LABEL: Record<string, string> = {
+export const ENTER_LABEL: Record<string, string> = {
   none: 'Không',
   fade: 'Mờ dần',
   up: 'Từ dưới lên',
@@ -780,8 +783,11 @@ export function QuickActions({ o }: { o: Obj }) {
   );
 }
 
-/** Âm của đối tượng (tự gán theo thứ tự) và biểu tượng báo trước media (SPEC §10.2). */
-export function SoundSection({ o }: { o: Obj }) {
+/**
+ * Âm của đối tượng (tự gán theo thứ tự) và biểu tượng báo trước media (SPEC §10.2).
+ * `inContent`: đặt ngay trong mục Nội dung của Hình / Text (tải hình và tải âm cùng một chỗ).
+ */
+export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) {
   useEditor((s) => s.course);
   const index = useEditor((s) => s.shown[o.id] ?? 0);
   const badge = mediaBadges(store.slide)[o.id];
@@ -790,8 +796,9 @@ export function SoundSection({ o }: { o: Obj }) {
   const max = maxAudios(o);
   const what = o.type === 'image' ? 'hình' : 'nội dung';
   const filled = list.filter(Boolean).length;
-  return (
-    <Section title="Âm thanh">
+  const body = (
+    <>
+      {inContent && <h4 className="pn-subhead">Âm thanh</h4>}
       <p className="pn-note" data-testid="audio-note">
         {max > 1
           ? `Một âm: dùng chung cho mọi ${what}. Từ âm thứ hai: âm n đi với ${what} n. `
@@ -824,12 +831,40 @@ export function SoundSection({ o }: { o: Obj }) {
           )}
         </Row>
       ))}
+      {list.map((a, i) => (
+        // Tạo âm từ chữ cho từng chỗ âm của Hình / Text (0.6.26).
+        <SpeechSection
+          key={`speech-${i}`}
+          o={o}
+          src={a}
+          tag={`a${i}`}
+          target={{ kind: 'audios', index: i }}
+        />
+      ))}
+      {list.map((a, i) =>
+        typeof a === 'string' && a.startsWith('asset:') ? (
+          <ScriptSection
+            key={`script-${i}`}
+            src={a}
+            title={list.length > 1 ? `Script âm ${i + 1}` : 'Script'}
+          />
+        ) : null,
+      )}
       {filled < max && list.every(Boolean) && (
         <FileButton
           label={list.length ? `Thêm âm ${list.length + 1}…` : 'Tải âm thanh lên…'}
           accept="audio/*"
           testId="audio-file"
           onFile={(f) => addAudioFile(o.id, f)}
+        />
+      )}
+      {filled < max && list.every(Boolean) && (
+        <SpeechSection
+          key={`speech-new-${list.length}`}
+          o={o}
+          src={null}
+          tag={`a${list.length}`}
+          target={{ kind: 'audios', index: list.length }}
         />
       )}
       {badge && (
@@ -847,8 +882,9 @@ export function SoundSection({ o }: { o: Obj }) {
           />
         </Row>
       )}
-    </Section>
+    </>
   );
+  return inContent ? body : <Section title="Âm thanh">{body}</Section>;
 }
 
 /** Trạng thái Normal / Click / Selected / Disabled (SPEC §2.4): chọn trạng thái đang xem và sửa. */
@@ -1103,23 +1139,29 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
   const set = (k: 'x' | 'y' | 'w' | 'h', v: number) =>
     box && setLayerBox(layer.id, { ...box, [k]: Math.round(v) }, `box:${layer.id}:${k}`);
   return (
-    <Section title="Khung nội dung" defaultOpen={false}>
-      <Row label="Khung riêng">
-        <Switch
-          label="Khung nội dung riêng"
-          checked={!!box}
-          onChange={(on) => {
-            if (!on) return setLayerBox(layer.id, null);
-            const b = mediaBox(layer, frame);
-            setLayerBox(layer.id, {
-              x: Math.round(b.x),
-              y: Math.round(b.y),
-              w: Math.round(b.w),
-              h: Math.round(b.h),
-            });
-          }}
-        />
-      </Row>
+    <Section title="Khung cắt (khung nội dung)" defaultOpen={false}>
+      <p className="empty">
+        Khung cắt là vùng của slide mà layer này được vẽ: khi dạy, phần đối tượng nằm ngoài khung bị
+        cắt. Tắt = dùng cả khung slide.
+      </p>
+      {(!box || layerKind(layer.kind).box !== 'frame') && (
+        <Row label="Khung riêng">
+          <Switch
+            label="Khung nội dung riêng"
+            checked={!!box}
+            onChange={(on) => {
+              if (!on) return setLayerBox(layer.id, null);
+              const b = mediaBox(layer, frame);
+              setLayerBox(layer.id, {
+                x: Math.round(b.x),
+                y: Math.round(b.y),
+                w: Math.round(b.w),
+                h: Math.round(b.h),
+              });
+            }}
+          />
+        </Row>
+      )}
       {box && (
         <>
           <Row label="Vị trí">
@@ -1133,8 +1175,13 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
         </>
       )}
       {!box && <p className="empty">Đang dùng cả khung slide.</p>}
-      {box && layer.kind === 'normal' && (
+      {box && layerKind(layer.kind).box === 'clip' && (
         <p className="empty">Khi dạy, phần đối tượng nằm ngoài khung bị cắt.</p>
+      )}
+      {layerKind(layer.kind).box === 'frame' && (
+        <p className="empty">
+          Đây là khung nội dung chung của mọi Task: đổi khung thì Block gốc của các Task đổi theo.
+        </p>
       )}
     </Section>
   );

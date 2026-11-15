@@ -27,6 +27,22 @@ export function applyMode(mode: UiMode): void {
   document.documentElement.dataset.uiTheme = mode;
 }
 
+/** Giảm chuyển động: theo hệ điều hành, luôn giảm, hoặc không giảm. */
+export type MotionPref = 'auto' | 'reduce' | 'full';
+export function applyMotion(pref: MotionPref): void {
+  if (pref === 'auto') delete document.documentElement.dataset.motion;
+  else document.documentElement.dataset.motion = pref;
+}
+export function initMotion(): MotionPref {
+  const pref = readPref<MotionPref>('motion', 'auto');
+  applyMotion(pref);
+  return pref;
+}
+export function setMotion(pref: MotionPref): void {
+  writePref('motion', pref);
+  applyMotion(pref);
+}
+
 export function initMode(): UiMode {
   const mode = readPref<UiMode | null>('mode', null) ?? systemMode();
   applyMode(mode);

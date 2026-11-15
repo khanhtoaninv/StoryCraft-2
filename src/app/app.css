@@ -13,6 +13,22 @@
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
 }
+/* Thanh trên không được tràn (SPEC §8.1): chỉ tên course co lại (cắt bằng …), các nút giữ cỡ,
+   nên nút menu course (⋯) và Hoàn thành luôn nằm trong màn hình. */
+.topbar > * {
+  flex: none;
+}
+.topbar > .topbar__title {
+  flex: 0 1 auto;
+  min-width: 48px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.topbar > .topbar__spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .topbar__title {
   font-size: var(--ui-size-md);
   font-weight: 600;
@@ -20,6 +36,16 @@
 .topbar__status {
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
+  white-space: nowrap;
+}
+/* Nút menu course: có viền và nền nhạt để dễ thấy (người dùng không tìm ra nút ⋯ mờ). */
+.topbar .topbar__more {
+  border-color: var(--ui-border);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+}
+.topbar .topbar__more svg {
+  stroke-width: 2;
 }
 .topbar__spacer {
   flex: 1;
@@ -116,4 +142,13 @@
   text-overflow: ellipsis;
   display: block;
   text-align: left;
+}
+/* Cửa sổ hẹp: rút gọn nút Theme (tên theme cắt bằng …) và nút Xem trước. */
+@media (max-width: 1279px) {
+  .topbar .topbar__theme {
+    width: 112px;
+  }
+  .topbar .topbar__short-hide {
+    display: none;
+  }
 }

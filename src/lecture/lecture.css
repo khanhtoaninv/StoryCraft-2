@@ -7,12 +7,17 @@
 .lt-layer {
   position: absolute;
   inset: 0;
+  /* Mỗi layer là một lớp xếp chồng riêng: biểu tượng (z-index) của layer dưới không nổi lên layer trên. */
+  isolation: isolate;
 }
 .lt-layer__bg {
   position: absolute;
   inset: 0;
 }
 .lt-obj {
+  /* Mỗi đối tượng là một lớp xếp chồng riêng: nút / biểu tượng (z-index) của đối tượng dưới
+     không nổi lên trên đối tượng nằm trên nó. */
+  isolation: isolate;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
@@ -29,13 +34,19 @@
 }
 .lt-img {
   position: relative;
+}
+/* Khung cắt ảnh nằm trong Hình; nút nghe và thanh thời gian nằm ngoài khung cắt nên không bị cắt. */
+.lt-img__clip {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  border-radius: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.lt-img > img,
-.lt-img > svg,
+.lt-img__clip > img,
+.lt-img__clip > svg,
 .lt-video > video {
   width: 100%;
   height: 100%;
@@ -64,6 +75,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.lt-video {
+  position: relative;
+}
+.lt-video__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+/* Dấu Play của nút Video: tròn, nằm giữa. */
+.lt-video__play {
+  display: flex;
+  border-radius: 50%;
+  pointer-events: none;
 }
 .lt-video > iframe {
   width: 100%;
@@ -129,6 +158,28 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+/* Bảng điều khiển của đối tượng Audio đang phát (SPEC §3, §10.2): nằm sát cạnh nút. */
+.lt-actl {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+}
+.lt-actl[data-side='r'] {
+  left: 100%;
+}
+.lt-actl[data-side='l'] {
+  right: 100%;
+}
+.lt-actl[data-side='r'] .lt-badge__ctl {
+  left: 0;
+}
+.lt-actl[data-side='l'] .lt-badge__ctl {
+  right: 0;
+}
+.lt-obj:hover > .lt-actl .lt-badge__ctl,
+.lt-actl:has(:focus-visible) .lt-badge__ctl {
+  display: flex;
 }
 .lt-badge[data-pos='tr'] {
   top: 0;
@@ -416,18 +467,21 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lt-frame *,
-  .lt-frame *::before,
-  .lt-frame *::after {
+  :root:not([data-motion='full']) .lt-frame *,
+  :root:not([data-motion='full']) .lt-frame *::before,
+  :root:not([data-motion='full']) .lt-frame *::after {
     transition: none !important;
     animation: none !important;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lt-ambient,
-  .lt-confetti {
+  :root:not([data-motion='full']) .lt-ambient,
+  :root:not([data-motion='full']) .lt-confetti {
     display: none;
   }
+}
+/* Người dùng chọn "Luôn giảm" trong app. */
+:root[data-motion='reduce'] .lt-ambient,
+:root[data-motion='reduce'] .lt-confetti {
+  display: none;
 }
 
 /* ----- Cảnh nền, nền động (SPEC §7.2) ----- */
@@ -520,4 +574,169 @@
   pointer-events: none;
   border: 2px dashed currentColor;
   opacity: 0.5;
+}
+/* Khung nổi: xem nhanh Video, Note, Script (SPEC §10.4). Nền tối chặn bấm xuống dưới. */
+.lt-float {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lt-float__dim {
+  position: absolute;
+  inset: 0;
+}
+.lt-float__box {
+  position: relative;
+  overflow: hidden;
+}
+.lt-float__box > video,
+.lt-float__box > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+.lt-float__bar {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+}
+/* Nội dung kiểu blog của Icon Note (SPEC §3): cuộn trong khung; ảnh / video vừa chiều rộng. */
+.lt-doc {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Cây mục lục của Note toàn màn hình: cột trái, bấm tiêu đề thì cuộn nội dung tới đó. */
+.lt-doc__toc {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.lt-doc__tocitem {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lt-doc__tocitem:hover {
+  text-decoration: underline;
+}
+.lt-doc li {
+  white-space: pre-wrap;
+}
+.lt-doc__fig img,
+.lt-doc__fig video,
+.lt-doc__fig audio {
+  display: block;
+  width: 100%;
+}
+.lt-doc__video {
+  aspect-ratio: 16 / 9;
+}
+.lt-doc__video > iframe,
+.lt-doc__video > video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Khung Script khi dạy (SPEC §10.4, §12.4): thanh phát ở trên, khối script cuộn ở dưới. */
+.lt-script {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lt-script__bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.lt-script__btns {
+  display: flex;
+  align-items: center;
+}
+.lt-script__gap {
+  flex: 1;
+}
+.lt-script__zoom {
+  white-space: nowrap;
+}
+/* Thanh thời gian kéo hết bề ngang; đồng hồ nằm dưới thanh (SPEC §10.4). */
+.lt-script__time {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.lt-script__clock {
+  font-variant-numeric: tabular-nums;
+}
+.lt-script__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Khung nhỏ của Icon Note (SPEC §10.4, bản 1.4): cạnh nút, không nền tối. */
+.lt-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+.lt-peek__out {
+  position: absolute;
+  inset: 0;
+}
+.lt-peek__box {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lt-peek__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lt-peek__title {
+  margin: 0;
+  line-height: 1.2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-peek__img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+.lt-peek__text {
+  margin: 0;
+  line-height: 1.45;
+  cursor: zoom-in;
 }

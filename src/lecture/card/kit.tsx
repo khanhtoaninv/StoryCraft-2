@@ -10,7 +10,11 @@ import {
   type RefObject,
 } from 'react';
 import type { Course, Obj, Theme } from '../../core/types';
+import { AudioCtlBar, stopEvents } from '../AudioBadge';
 import { LectureIcon } from '../icons';
+import { plainText } from '../rich';
+import { RichText } from '../RichText';
+import { unit } from '../theme';
 import type { ViewCtx } from '../ObjectView';
 import { clampScale } from './model';
 
@@ -19,6 +23,11 @@ export interface CardEnv {
   ctx: ViewCtx;
   /** Đang dạy / xem trước (tương tác được). Ảnh thu nhỏ và lúc soạn thì false. */
   live: boolean;
+  /**
+   * true = ảnh thu nhỏ trong thư viện card: phần chưa có nội dung vẫn vẽ khung mẫu cho dễ hình dung.
+   * Còn lại (soạn, dạy) phần chưa có nội dung thì không hiện khung (kiểm tay 0.6.25, 0.6.26).
+   */
+  sample?: boolean;
 }
 
 export function srcOf(course: Course, ref: string | null | undefined): string | null {
@@ -67,7 +76,12 @@ export function Txt({
           : undefined
       }
     >
-      {editing ? value : (children ?? value)}
+      {/* Chữ có định dạng trong dòng như Text (SPEC §8.4.1 mục 3): lúc sửa cũng vẽ định dạng để giữ khi ghi. */}
+      {editing ? (
+        <RichText content={value} theme={ctx.course.theme} />
+      ) : (
+        (children ?? <RichText content={value} theme={ctx.course.theme} />)
+      )}
     </Tag>
   );
 }
@@ -195,4 +209,65 @@ export function liveScale(env: CardEnv, scale: number): number {
   const kh = pv.h / obj.h;
   if (Math.abs(kw - 1) < 0.005 || Math.abs(kw - kh) > 0.02) return scale;
   return clampScale(scale * kw);
+}
+
+/**
+ * Nút nghe trong card (Content Card, Quiz Card: âm câu hỏi, âm chung), chạy như "Audio theo khối"
+ * (SPEC §5.1, §10.2): bấm thì phát, đang phát thì thành nút Dừng nền đỏ; rê chuột / đưa tiêu điểm
+ * khi đang phát thì hiện bảng điều khiển (thanh thời gian, Tạm dừng, Nghe lại, Script).
+ * Chưa có tệp âm thì máy đọc chữ `say`.
+ */
+export function CardSound({
+  env,
+  part,
+  soundKey,
+  audio,
+  say,
+  label = 'Nghe',
+  className,
+}: {
+  env: CardEnv;
+  part?: string;
+  soundKey: string;
+  audio: string | null | undefined;
+  say: string;
+  label?: string;
+  className?: string;
+}) {
+  const { obj, ctx } = env;
+  const playing = ctx.playing === `${obj.id}:${soundKey}`;
+  const start = () => ctx.onSound?.(obj.id, soundKey, audio || { tts: plainText(say) });
+  const u = unit(ctx.course.frame);
+  return (
+    <span
+      className={`lc-snd${className ? ` ${className}` : ''}`}
+      data-part={part}
+      data-playing={playing ? '1' : undefined}
+    >
+      {env.live ? (
+        <button
+          type="button"
+          className="lc-aud"
+          data-sound={soundKey}
+          aria-label={playing ? 'Dừng âm' : label}
+          title={playing ? 'Dừng âm' : label}
+          onClick={(e) => {
+            e.stopPropagation();
+            start();
+          }}
+        >
+          <Ico name={playing ? 'stop' : 'volume'} />
+        </button>
+      ) : (
+        <span className="lc-aud" data-sound={soundKey} aria-label={label}>
+          <Ico name="volume" />
+        </span>
+      )}
+      {env.live && playing && ctx.audioCtl && (
+        <span className="lc-snd__ctl" {...stopEvents}>
+          <AudioCtlBar ctl={ctx.audioCtl} playing u={u} theme={ctx.course.theme} />
+        </span>
+      )}
+    </span>
+  );
 }

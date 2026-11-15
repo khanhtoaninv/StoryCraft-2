@@ -12,7 +12,7 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
 │ 240 px     │  [Block▾][Hình▾][Text][Media▾][Nút▾][Hotspot] │ [Content │ 320 px       │
 │ SCENE/SLIDE│  [Card▾][Quiz Card][Quiz▾] │ [Layer▾] │ căn, chia đều   │  Card][..]   │
 │ ▾ Unit 3   ├──────────────────────────────────────────────────────────┤              │
-│   ▫ Mở đầu │  Thao tác nhanh: [↔ Lấp đầy][Tự do][+ Thêm hàng][Nhân đôi]│ Slide 1 ›    │
+│   ▫ Mở đầu │                                                          │ Slide 1 ›    │
 │   ▫ Card   ├──────────────────────────────────────────────────────────┤ Base ›       │
 │ ▸ Unit 4   │        ┌──────────────────────────────────┐              │ Hình         │  ← breadcrumb
 │════════════│        │                                  │              │ ──────────── │
@@ -29,6 +29,14 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
 - Thanh bên chia hai nửa bằng nhau: trên Scene / Slide, dưới Layer và cây đối tượng của từng layer (mỗi đối tượng có nút Khóa, Xóa). Base layer luôn ở dưới cùng, không xóa / dời được.
 - Thanh Trash nằm ngang dưới màn thao tác, hiện đồ đã xóa của layer đang soạn: bấm mục = khôi phục, ✕ = xóa hẳn; kéo đối tượng thả vào thanh = đưa vào Trash.
 - Nút Block mở bảng thumbnail các dạng Block.
+- **Quick menu** nổi trên đối tượng đang chọn (không còn thanh thao tác nhanh cố định). Ví dụ khi chọn một Block:
+```
+        ┌───────────────────────────────────────────────┐
+        │ [⇄ Ngang] [Căn▾] [+ Hàng/cột▾] [Đặt lại] [Nền] [⋯] │   ≤ 6 nút + ⋯, cách đối tượng 8 px
+        └───────────────────────────────────────────────┘
+              ┌─────────────── Block ───────────────┐
+```
+  `⋯` và chuột phải mở cùng một menu dọc (Sao chép, Dán kiểu, Nhân đôi, Khóa, Xóa… kèm phím tắt). Nút cần chọn giá trị mở một popover dưới nút. Xem `SPEC.md` §8.4.1.
 - Đầu Panel luôn có **breadcrumb**; dưới là dòng loại đối tượng (chấm màu, tên sửa được, "↺ Về theme").
 - Mục Panel gập được; nhớ trạng thái gập theo tên mục.
 
@@ -38,63 +46,68 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
 ─ Layer ─
 ◌ Base
 ◉ Bài học                 ← đang soạn
-   ├ 1 · Look and say         ← Task (kéo đổi thứ tự)
-   │   └ Task 1 · gốc (Block ngang)
+   ├ ▫ Lesson plan
+   ├ ▫ Take note
+   ├ 1 · Look and say         ← Task (layer con, kéo đổi thứ tự trong bài học)
+   │   └ Block gốc (khóa, phủ khung)
    │        ├ Màn trái (Block)
    │        │   ├ Lệnh (Text)
    │        │   └ Hình mèo
    │        └ Màn phải (Block)
    │            └ Flashcard cat
    ├ 2 · Words
-   ├ 3 · Quiz  ⟶ Quiz (layer)  ← Task Quiz, bấm để tới layer quiz
-   └ + Task   + Task Quiz
-   Đối tượng chung (1)
+   │   └ Layer phụ · Gợi ý     ← layer sở hữu của một nút trong Task
+   ├ 3 · Quiz tính điểm
+   └ + Task ▾ (Tự do, Reading, Listening, True / False, … , Mẫu của tôi)
 ◌ Quiz
 ```
-- Dòng Task chọn → màn thao tác hiện Task đó; Esc lùi một cấp (Đối tượng → Block → Task → Layer).
+- Task thụt dưới layer bài học; kéo thả đổi thứ tự chỉ trong cùng bài học.
+- Dòng Task chọn → màn thao tác hiện khung bài học với Task đó; Esc lùi một cấp (Đối tượng → Block → Task → Layer).
 - Layer bài học đang soạn: phần Scene / Slide của thanh bên thu còn một dòng "Scene › Slide" (bấm để mở lại).
 
 ## 3. Layer Bài học khi dạy
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ ┌──────────┐                                                      ┌─────┐  │
-│ │ MENU TRÁI│                 Unit 3 · Animals                     │  ✕  │  │
-│ │ Ghi chú  │                                                      └─────┘  │
-│ │ ▫ Lesson │  ┌──────────────────────────────────────────┐   ┌─────────┐   │
-│ │   plan   │  │                                          │   │ MENU    │   │
-│ │ ▫ Từ vựng│  │       KHUNG NỘI DUNG                     │   │ PHẢI    │   │
-│ │          │  │       (chỉ Task đang chọn hiện ở đây)    │   │ Task    │   │
-│ │          │  │                                          │   │ ① ② ③  │   │
+│ ┌──────────┐                                      [Focus]        ┌─────┐   │
+│ │ MENU TRÁI│                 Unit 3 · Animals                     │  ✕  │   │
+│ │ Task     │                                                      └─────┘   │
+│ │ thông tin│  ┌──────────────────────────────────────────┐   ┌─────────┐   │
+│ │ ▫ Lesson │  │                                          │   │ MENU    │   │
+│ │   plan   │  │       KHUNG NỘI DUNG                     │   │ PHẢI    │   │
+│ │ ▫ Take   │  │       (chỉ Task đang chọn hiện ở đây;    │   │ Task    │   │
+│ │   note   │  │        khung nổi cũng chỉ hiện ở đây)    │   │ ① ② ③  │   │
 │ │          │  │                                          │   └─────────┘   │
 │ └──────────┘  └──────────────────────────────────────────┘                 │
 │                  [Hiện đáp án]  [Làm lại]      ← menu Task                  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
-- Menu phải: nút đánh số 1, 2, 3…, không icon (kể cả Task Quiz). Task đang chọn nổi bật.
-- Menu trái: mỗi nút một ghi chú; bấm → nội dung ghi chú hiện trong khung nội dung.
-- Menu Task nằm ngoài khung nội dung, gắn với Task đang mở; có hai lệnh: Hiện đáp án (khi bật), Làm lại.
-- Vị trí các menu là gợi ý; dev chọn bố cục cân đối trên khung 16:9 và các tỉ lệ khác, giữ nguyên nhóm trái = ghi chú, phải = Task.
+- Menu phải: nút đánh số 1, 2, 3…, không icon, không dấu hoàn thành. Task đang chọn nổi bật.
+- Menu trái: Lesson plan (người soạn viết, chỉ đọc khi dạy) và Take note (của giáo viên, viết được); bấm → nội dung hiện trong khung nội dung.
+- Menu Task nằm dưới khung nội dung, gắn với Task đang mở; có hai lệnh: Hiện đáp án (khi bật), Làm lại.
+- Focus: phủ đen (mặc định 80 %) mọi thứ trừ nút số Task và nội dung hiện hành.
+- Khung nổi (video, ảnh phóng to, Note, Script, layer phụ tự dựng) chỉ phủ khung nội dung, có ✕; menu hai bên vẫn bấm được; đổi Task thì khung nổi đóng. Nút toàn màn hình phóng ra cả màn hình.
+- Vị trí các menu là gợi ý; dev chọn bố cục cân đối trên khung 16:9 và các tỉ lệ khác, giữ nguyên nhóm trái = Task thông tin, phải = Task hoạt động.
 
 ## 4. Panel theo cấp (Layer Bài học)
 
 ```
-Cấp Layer                     Cấp Task                      Cấp Ghi chú
+Cấp Layer                     Cấp Task                      Cấp Lesson plan / Take note
 ┌────────────────────┐        ┌────────────────────┐        ┌────────────────────┐
-│ Bài học            │        │ Bài học › 1 Look…  │        │ Bài học › Lesson…  │
-│ Bài: [Animals]     │        │ Tên: [Look and say]│        │ Tên: [Lesson plan] │
-│ Nhãn: [Unit 3]     │        │ ▾ Bố cục           │        │ Icon: [note ▾]     │
-│ ▾ Menu trái        │        │  (1 màn)(2 màn) ⇄  │        │ ┌────────────────┐ │
-│  Lesson plan   ⠿ ✕ │        │  Tỉ lệ 30 40 [50]… │        │ │H1 H2 H3 ¶ • B I│ │
-│  Từ vựng       ⠿ ✕ │        │  Khoảng/Lề/Căn     │        │ │🖼 ▶ 🔊           │ │
-│  + Ghi chú         │        │ ▾ Chấm             │        │ │ Mục tiêu         │ │
-│ ▾ Menu phải        │        │  (Không)(Đ/S)(Điểm)│        │ │ ...              │ │
-│  ① Look and say ⠿ ✕│        │  Lượt thử, Đáp án  │        │ └────────────────┘ │
-│  ② Words        ⠿ ✕│        │ ▸ Kiểu             │        └────────────────────┘
-│  ③ Quiz         ⠿ ✕│        │ ▸ Giáo viên        │
-│  + Task + Task Quiz│        │ Nhân đôi Ẩn Xóa    │
-│ ▸ Nền, khung       │        └────────────────────┘
-└────────────────────┘
+│ Bài học            │        │ Bài học › 1 Look…  │        │ Bài học › Take note│
+│ Bài: [Animals]     │        │ Tên: [Look and say]│        │ ┌────────────────┐ │
+│ Nhãn: [Unit 3]     │        │ ▾ Thêm đối tượng   │        │ │H1 H2 H3 ¶ • B I│ │
+│ ▾ Task             │        │ ▾ Bố cục Block gốc │        │ │🖼 ▶ 🔊           │ │
+│  ① Look and say ⠿  │        │  (1)(2 màn) ⇄      │        │ │ Ghi chú của    │ │
+│  ② Words        ⠿  │        │  Khoảng / Lề       │        │ │ riêng tôi…     │ │
+│  ③ Quiz         ⠿  │        │ ▸ Mẫu Task         │        │ └────────────────┘ │
+│  + Task từ mẫu     │        │ ▸ Layer phụ        │        │ Đã lưu · riêng tài │
+│ ▾ Khung chung      │        │ ▸ Đáp án           │        │ khoản, ngoài course│
+│  Menu, số, họa tiết│        │ ▸ Khi mở lại       │        └────────────────────┘
+│  Focus, độ phủ     │        │   (Giữ)(Đặt lại)   │
+│ ▸ Khung nội dung   │        │ ▸ Kiểu             │
+│ ▸ Thuộc tính       │        │ Nhân đôi Ẩn Xóa    │
+└────────────────────┘        └────────────────────┘
 ```
 
 ## 5. Panel Block và đối tượng trong Block
@@ -154,8 +167,11 @@ Bấm mẫu = chèn vào giữa khung; kéo mẫu ra màn thao tác = chèn đú
 │ ▸ Kiểu    ▸ Kích thước       │
 │ ▸ Hiệu ứng  ▸ Tương tác      │
 └──────────────────────────────┘
-Quiz Card thêm: ▾ Câu (danh sách, kéo đổi thứ tự, + Câu, kiểu từng câu)
-                ▾ Chấm (lượt thử, ngưỡng đạt, xáo, phản hồi)
+Quiz Card thêm: ▾ Câu (danh sách, kéo đổi thứ tự, + Câu, kiểu từng câu; ảnh câu hỏi: Chỉnh khung / Đặt lại;
+                  đáp án "chọn hình": ô thumbnail mở bảng Tải ảnh / Icon / Emoji / Về ô trống)
+                ▾ Chấm (bài kiểm tra, bóng đèn, lượt thử, ngưỡng đạt, xáo, phản hồi)
+Mục Kiểu: Nền (ô "Không nền" gạch chéo đầu bảng; Ảnh nền cuối bảng), Màu chữ / Màu nhấn có nút Auto;
+          ô màu hiện "tên · #MÃ".
 ```
 Bấm một phần của card trên màn thao tác → Panel của phần đó (nội dung, kiểu), nút "← Card".
 
@@ -169,4 +185,23 @@ Bấm một phần của card trên màn thao tác → Panel của phần đó (
 │                    [Thôi]  [Xóa]    │
 └─────────────────────────────────────┘
 ```
-Xóa kéo theo hậu quả (layer sở hữu, trigger trỏ tới, Task Quiz liên kết): liệt kê hậu quả; ô "Không nhắc lại" bị vô hiệu. Xóa slide, scene, layer, Task và "Xóa hẳn" luôn hỏi.
+Xóa kéo theo hậu quả (layer sở hữu, trigger trỏ tới, Task con và layer phụ khi xóa layer bài học): liệt kê hậu quả; ô "Không nhắc lại" bị vô hiệu. Xóa slide, scene, layer, Task và "Xóa hẳn" luôn hỏi.
+
+## Khung nổi: xem nhanh Video, Note, Script (SPEC §10.4)
+```
+Khung (khi soạn: Xem trước; khi dạy)       Toàn màn hình
+┌──────────────────────────────┐          ┌────────────────────────────────────┐
+│ nền đen 80 %, chặn bấm       │          │ nền đen đặc            [⤢] [✕]    │
+│     ┌───────────┐ [⤢] [✕]    │          │  Script: ┌──────────────────────┐  │
+│     │ Video 16:9│            │          │  thanh   │ ▶ ⏸ ■ ↺ ━━━━━ 0:04 │  │
+│     └───────────┘            │          │  phát    └──────────────────────┘  │
+│  Note / Script: khung 3:4    │          │  ┌──────────────────────────────┐  │
+│     ┌───────┐                │          │  │ khối script (tô chữ theo     │  │
+│     │ 3 : 4 │                │          │  │ lúc đọc) / nội dung Note     │  │
+│     └───────┘                │          │  └──────────────────────────────┘  │
+└──────────────────────────────┘          └────────────────────────────────────┘
+```
+- Audio: nút tròn (XS–L), icon loa / Dừng; thanh điều khiển khi phát có **Script** cạnh Reset và Tạm dừng.
+- Video: nút chữ nhật 16:9 (XS–L), Play đỏ, không thumbnail.
+- Icon Note: trong nhóm "Nút"; Panel › Note có tiêu đề, "Mở ở" (Khung 3:4 / Toàn màn hình), trình soạn kiểu blog (H1–H3, đoạn, danh sách, định dạng, + Ảnh, + Video, + Audio).
+- Panel Audio › Script: nhập / dán, Tạo script, sửa dòng, ngắt / gộp, định dạng, xóa.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newCourse, newLayer, newSlide } from '../core/courseOps';
+import { newCourse, newLayer, newLesson, newSlide, newTask } from '../core/courseOps';
 import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
 import { validateCourse } from '../core/validate';
 import { DEFAULT_THEME } from '../lecture/theme';
@@ -191,7 +191,7 @@ describe('mỗi sự kiện có một kiểm (SPEC §2.6)', () => {
     rt.fire('key', 'enter');
     expect(rt.run.vars.n).toBe(21);
   });
-  it('vào Task, rời Task (bộ máy nhận sự kiện; nơi phát làm ở mốc 7)', () => {
+  it('vào Task, rời Task: trigger không nguồn khớp mọi Task', () => {
     const { rt } = setup((s) => {
       base(s);
       s.triggers.push(
@@ -414,6 +414,7 @@ describe('layer lồng nhiều cấp', () => {
   it('đóng lùi từng cấp, layer bị che hiện lại', () => {
     const { rt } = setup((s) => {
       s.layers.push(layer('a'), layer('b'), layer('c'));
+      for (const l of s.layers) l.props = { ...l.props, hideOthers: true };
     });
     rt.showLayer('a');
     rt.showLayer('b');
@@ -629,5 +630,289 @@ describe('quiz khi dạy (SPEC §5, mốc 6)', () => {
     rt.quizAct('te', { t: 'set', q: 'q', resp: ['Apple '] });
     rt.quizAct('te', { t: 'submit', q: 'q' });
     expect(rt.run.quiz.te).toMatchObject({ complete: true, passed: true });
+  });
+});
+
+describe('layer phụ: mặc định và khi mở lại (bản 0.6.9)', () => {
+  it('layer mới không che layer mở trước (hideOthers tắt sẵn)', () => {
+    const { rt } = setup((slide) => {
+      slide.layers.push(layer('a'), layer('b'));
+    });
+    rt.showLayer('a');
+    rt.showLayer('b');
+    expect(rt.layers().map((l) => l.id)).toEqual([rt.slide.layers[0].id, 'a', 'b']);
+  });
+  it('"Khi mở lại: Đặt lại" đưa đối tượng của layer về đầu; mặc định thì giữ nguyên', () => {
+    const { rt } = setup((slide) => {
+      slide.layers.push(
+        layer('keep', { objects: [obj('k1', 'text')] }),
+        layer('reset', { objects: [obj('r1', 'text')], media: { onRevisit: 'reset' } }),
+      );
+      slide.triggers.push(
+        trig({ event: 'click', source: 'k1', action: 'hideObj', target: 'k1' }),
+        trig({ event: 'click', source: 'r1', action: 'hideObj', target: 'r1' }),
+      );
+    });
+    for (const [l, o] of [
+      ['keep', 'k1'],
+      ['reset', 'r1'],
+    ]) {
+      rt.showLayer(l);
+      rt.interact('click', o);
+      rt.closeLayer(l);
+      rt.showLayer(l);
+    }
+    expect(rt.run.vis.k1).toBe(false);
+    expect(rt.run.vis.r1).toBeUndefined();
+  });
+  it('đổi sang hình khác thì báo dừng âm của đối tượng đó', () => {
+    const stopped: string[] = [];
+    const { rt } = setup((slide) => {
+      slide.layers[0].objects.push(
+        obj('pic', 'image', { img: { items: [{ kind: 'color' }, { kind: 'color' }] } }),
+      );
+    });
+    // @ts-expect-error -- gắn thêm hàm dừng âm vào host của kiểm
+    rt.host.stopAudioOf = (id: string) => stopped.push(id);
+    rt.setShown('pic', 1);
+    rt.setShown('pic', 1);
+    expect(stopped).toEqual(['pic']);
+  });
+});
+
+describe('Layer Bài học và Task khi dạy (SPEC §6.11, mốc 7)', () => {
+  const quizCard = (id: string): Obj =>
+    obj(id, 'quizCard', {
+      quiz: {
+        form: 'choice',
+        preset: 'choice-abcd',
+        exam: false,
+        questions: [
+          {
+            id: 'q1',
+            kind: 'one',
+            prompt: 'Cat?',
+            options: [
+              { id: 'a', text: 'cat' },
+              { id: 'b', text: 'dog' },
+            ],
+            answer: ['a'],
+            points: 1,
+          },
+        ],
+        tries: 2,
+        shuffle: false,
+        feedback: { mode: 'bar', sound: false, confetti: false },
+      },
+    } as Partial<Obj>);
+  /**
+   * Bài học `les` có 3 Task `tk1`–`tk3` (và `tk0` ẩn đứng đầu nếu `hidden`). `tk1` có nút `hint` mở
+   * layer phụ `sub` (có hình `subpic`), hình `pic`, video `vid`; `tk2` có quiz `qz`, đặt `revisit`.
+   */
+  function lesson(
+    s: Slide,
+    c: Course,
+    opt: { revisit1?: 'keep' | 'reset'; hidden?: boolean } = {},
+  ) {
+    const les = { ...newLesson(c.frame), id: 'les' };
+    const task = (id: string, objs: Obj[] = []): Layer => {
+      const t = { ...newTask(les, c.frame, id), id };
+      const root = t.objects[0];
+      t.objects.push(...objs.map((o, i) => ({ ...o, parent: root.id, order: i + 1 })));
+      return t;
+    };
+    const pics: Obj['img'] = { items: [{ kind: 'color' }, { kind: 'color' }] };
+    const tk1 = task('tk1', [
+      obj('hint', 'button'),
+      obj('pic', 'image', { img: pics }),
+      obj('vid', 'video', { config: { src: 'asset:v' } }),
+    ]);
+    if (opt.revisit1) tk1.media = { onRevisit: opt.revisit1 };
+    const tk2 = task('tk2', [quizCard('qz')]);
+    tk2.task = { ...tk2.task, showAnswer: true };
+    const tk3 = task('tk3');
+    const sub = layer('sub', { owner: 'hint', objects: [obj('subpic', 'image', { img: pics })] });
+    s.layers[0].objects.push(obj('go3', 'button'), obj('start', 'button'));
+    s.layers.push(les);
+    if (opt.hidden) {
+      const tk0 = task('tk0');
+      tk0.task = { ...tk0.task, hidden: true };
+      s.layers.push(tk0);
+    }
+    s.layers.push(tk1, tk2, tk3, sub);
+    s.vars = [{ name: 'log', type: 'text', value: '' }];
+    s.triggers.push(
+      trig({ event: 'click', source: 'go3', action: 'openTask', target: 'tk3' }),
+      trig({ event: 'click', source: 'start', action: 'showLayer', target: 'les' }),
+      trig({ event: 'click', source: 'hint', action: 'showLayer', target: 'sub' }),
+    );
+  }
+  const ids = (rt: Runtime) => rt.layers().map((l) => l.id);
+
+  it('1. mở Task 3 bằng trigger khi bài học đóng: bài học mở, vào Task 3', () => {
+    const { rt } = setup((s, c) => lesson(s, c));
+    expect(ids(rt)).toHaveLength(1);
+    rt.interact('click', 'go3');
+    expect(rt.run.open).toEqual(['les']);
+    expect(rt.run.cur).toEqual({ les: 'tk3' });
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk3']);
+    expect(rt.curTask()?.id).toBe('tk3');
+  });
+
+  it('2. mở Task 1 rồi Task 2: chỉ Task 2 hiện, không chồng', () => {
+    const { rt } = setup((s, c) => lesson(s, c));
+    rt.interact('click', 'start');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+    rt.showLayer('tk2');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk2']);
+    expect(rt.run.open).toEqual(['les']);
+    // Hàm thuần: Task hiện hành đứng ngay sau layer bài học, dưới layer phụ mở sau.
+    expect(visibleLayers(rt.slide, ['les', 'sub'], { les: 'tk1' }).map((l) => l.id)).toEqual([
+      'les',
+      'tk1',
+      'sub',
+    ]);
+    expect(visibleLayers(rt.slide, ['les'], {}).map((l) => l.id)).toEqual(['les']);
+  });
+
+  it('ẩn layer / đảo hiện ẩn tới Task không làm gì', () => {
+    const { rt } = setup((s, c) => {
+      lesson(s, c);
+      s.triggers.push(
+        trig({ event: 'key', source: 'h', action: 'hideLayer', target: 'tk1' }),
+        trig({ event: 'key', source: 't', action: 'toggleLayer', target: 'tk2' }),
+        trig({ event: 'key', source: 'o', action: 'openTask', target: 'sub' }),
+      );
+    });
+    rt.interact('click', 'start');
+    rt.fire('key', 'h');
+    rt.fire('key', 't');
+    rt.fire('key', 'o');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+  });
+
+  it('3. đổi Task khi layer phụ và khung nổi đang mở: cả hai đóng, không tự mở lại', () => {
+    const { rt, log } = setup((s, c) => lesson(s, c, { revisit1: 'keep' }));
+    rt.interact('click', 'start');
+    rt.interact('click', 'hint');
+    rt.interact('click', 'vid');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1', 'sub']);
+    expect(rt.getState().quick).toBe('vid');
+    const gen = rt.getState().floatGen;
+    log.length = 0;
+    rt.showLayer('tk2');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk2']);
+    expect(rt.getState().quick).toBeNull();
+    expect(rt.getState().floatGen).toBe(gen + 1);
+    expect(log).toContain('stop');
+    rt.showLayer('tk1');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+    expect(rt.getState().quick).toBeNull();
+  });
+
+  it('4. ✕ (đóng bài học) khi khung nổi mở: về layer nền, khung nổi và layer phụ đóng', () => {
+    const { rt } = setup((s, c) => {
+      lesson(s, c);
+      s.triggers.push(
+        trig({ event: 'click', source: 'pic', action: 'zoomObj', target: 'pic' }),
+        trig({ event: 'leaveTask', source: 'tk1', action: 'setVar', target: 'log', value: 'rời' }),
+      );
+    });
+    rt.interact('click', 'start');
+    rt.interact('click', 'hint');
+    rt.interact('click', 'pic');
+    expect(rt.getState().zoom).toBe('pic');
+    rt.closeLayer('les');
+    expect(ids(rt)).toHaveLength(1);
+    expect(rt.run.open).toEqual([]);
+    expect(rt.run.cur).toEqual({});
+    expect(rt.getState().zoom).toBeNull();
+    expect(rt.run.vars.log).toBe('rời');
+    expect(rt.curTask()).toBeNull();
+  });
+
+  it('5. quay về Task: reset thì về đầu (cả layer phụ), keep thì giữ; khung nổi vẫn đóng', () => {
+    for (const mode of ['reset', 'keep'] as const) {
+      const { rt } = setup((s, c) => lesson(s, c, { revisit1: mode }));
+      rt.interact('click', 'start');
+      rt.setShown('pic', 1);
+      rt.interact('click', 'hint');
+      rt.setShown('subpic', 1);
+      rt.showLayer('tk2');
+      rt.showLayer('tk1');
+      expect(rt.run.shown.pic ?? 0).toBe(mode === 'keep' ? 1 : 0);
+      expect(rt.run.shown.subpic ?? 0).toBe(mode === 'keep' ? 1 : 0);
+      expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+    }
+    // Mặc định của Task (chưa đặt) là Đặt lại; bài làm của quiz cũng về đầu.
+    const { rt } = setup((s, c) => lesson(s, c));
+    rt.interact('click', 'start');
+    rt.showLayer('tk2');
+    rt.quizAct('qz', { t: 'set', q: 'q1', resp: ['a'] });
+    rt.quizAct('qz', { t: 'submit', q: 'q1' });
+    expect(rt.run.quiz.qz.complete).toBe(true);
+    rt.showLayer('tk3');
+    rt.showLayer('tk2');
+    expect(rt.run.quiz.qz.complete).toBe(false);
+  });
+
+  it('6. enterTask / leaveTask đúng nguồn và đúng thứ tự', () => {
+    const { rt } = setup((s, c) => {
+      lesson(s, c);
+      s.vars = [
+        { name: 'log', type: 'text', value: '' },
+        { name: 'any', type: 'number', value: 0 },
+        { name: 'in2', type: 'number', value: 0 },
+        { name: 'out1', type: 'number', value: 0 },
+        { name: 'order', type: 'number', value: 0 },
+      ];
+      s.triggers.push(
+        trig({ event: 'enterTask', action: 'addVar', target: 'any', value: 1 }),
+        trig({ event: 'enterTask', source: 'tk2', action: 'addVar', target: 'in2', value: 1 }),
+        trig({ event: 'leaveTask', source: 'tk1', action: 'addVar', target: 'out1', value: 1 }),
+        // Rời Task 1 đặt 5, vào Task 2 nhân đôi bằng cách cộng chính nó: 10 nếu rời chạy trước.
+        trig({ event: 'leaveTask', source: 'tk1', action: 'setVar', target: 'order', value: 5 }),
+        trig({ event: 'enterTask', source: 'tk2', action: 'addVar', target: 'order', value: 5 }),
+        trig({ event: 'leaveTask', source: 'tk1', action: 'setVar', target: 'log', value: 'x' }),
+      );
+    });
+    rt.interact('click', 'start');
+    expect(rt.run.vars).toMatchObject({ any: 1, in2: 0, out1: 0 });
+    rt.showLayer('tk2');
+    expect(rt.run.vars).toMatchObject({ any: 2, in2: 1, out1: 1, order: 10 });
+    rt.showLayer('tk2'); // đang ở Task 2: không phát lại
+    expect(rt.run.vars).toMatchObject({ any: 2, in2: 1 });
+    rt.showLayer('tk3');
+    expect(rt.run.vars).toMatchObject({ any: 3, in2: 1, out1: 1 });
+  });
+
+  it('7. Hiện đáp án và Làm lại; mở lại bài học vào Task 1, bỏ qua Task ẩn', () => {
+    const { rt } = setup((s, c) => lesson(s, c, { hidden: true }));
+    rt.interact('click', 'start');
+    expect(rt.curTask()?.id).toBe('tk1'); // tk0 ẩn bị bỏ qua
+    expect(rt.taskCommands().map((x) => x.id)).toEqual(['retry']);
+    rt.showLayer('tk2');
+    expect(rt.taskCommands().map((x) => x.id)).toEqual(['showAnswer', 'retry']);
+    expect(rt.quizReveal()).toEqual({});
+    rt.runTaskCommand('showAnswer');
+    expect(rt.quizReveal()).toEqual({ qz: true });
+    expect(rt.taskCommands()[0].active?.(rt, rt.curTask()!)).toBe(true);
+    rt.quizAct('qz', { t: 'set', q: 'q1', resp: ['a'] });
+    rt.quizAct('qz', { t: 'submit', q: 'q1' });
+    expect(rt.run.quiz.qz.complete).toBe(true);
+    rt.runTaskCommand('retry');
+    expect(rt.run.quiz.qz.complete).toBe(false);
+    expect(rt.quizReveal()).toEqual({});
+    // Lệnh không có ở Task thì bỏ qua.
+    rt.showLayer('tk3');
+    rt.runTaskCommand('showAnswer');
+    expect(rt.quizReveal()).toEqual({});
+    // Đóng rồi mở lại bài học: vào Task 1.
+    rt.closeLayer('les');
+    rt.interact('click', 'start');
+    expect(ids(rt).slice(1)).toEqual(['les', 'tk1']);
+    // Task ẩn vẫn mở được bằng trigger.
+    rt.showLayer('tk0');
+    expect(rt.curTask()?.id).toBe('tk0');
   });
 });

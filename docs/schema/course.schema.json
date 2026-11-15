@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 3 },
+    "formatVersion": { "const": 4 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -43,7 +43,14 @@
       "properties": {
         "name": { "type": "string" },
         "type": { "enum": ["image", "audio", "video"] },
-        "src": { "type": "string" }
+        "src": { "type": "string" },
+        "script": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "lines": { "type": "array", "items": { "type": "object", "required": ["t0", "t1", "html"], "properties": { "t0": { "type": "number" }, "t1": { "type": "number" }, "html": { "type": "string" } } } },
+            "words": { "type": "array", "items": { "type": "object", "required": ["w", "t0", "t1"], "properties": { "w": { "type": "string" }, "t0": { "type": "number" }, "t1": { "type": "number" } } } }
+          }
+        }
       }
     },
     "scene": {
@@ -83,8 +90,9 @@
       "type": "object", "required": ["id", "name", "base", "kind", "objects"], "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "base": { "type": "boolean" },
-        "kind": { "enum": ["normal", "audio", "video", "gallery", "link", "lesson"] },
+        "kind": { "enum": ["normal", "audio", "video", "gallery", "link", "lesson", "task"] },
         "owner": { "$ref": "#/$defs/idOrNull" },
+        "parent": { "$ref": "#/$defs/idOrNull", "description": "chỉ layer task: id Layer Bài học cha (cùng slide)" },
         "props": {
           "type": "object", "additionalProperties": false,
           "properties": {
@@ -102,10 +110,12 @@
         "box": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/rect" }] },
         "media": { "type": ["object", "null"] },
         "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } },
-        "lesson": { "$ref": "#/$defs/lesson" }
+        "lesson": { "$ref": "#/$defs/lesson" },
+        "task": { "$ref": "#/$defs/task" }
       },
       "allOf": [
-        { "if": { "properties": { "kind": { "const": "lesson" } } }, "then": { "required": ["lesson"] } }
+        { "if": { "properties": { "kind": { "const": "lesson" } } }, "then": { "required": ["lesson"] } },
+        { "if": { "properties": { "kind": { "const": "task" } } }, "then": { "required": ["parent", "task"], "properties": { "parent": { "type": "string", "minLength": 1 } } } }
       ]
     },
     "rect": {
@@ -144,7 +154,6 @@
           "description": "âm của đối tượng: một âm thì dùng chung cho mọi hình / nội dung; từ âm thứ hai, âm n đi với hình / nội dung n (null hoặc thiếu thì dùng âm 1)",
           "items": { "type": ["string", "object", "null"] }
         },
-        "task": { "$ref": "#/$defs/idOrNull" },
         "parent": { "$ref": "#/$defs/idOrNull" },
         "order": { "type": "integer" },
         "free": { "type": "boolean" },
@@ -188,7 +197,7 @@
         "parts": { "type": "object", "additionalProperties": { "type": "boolean" } },
         "text": { "type": "object", "additionalProperties": { "type": ["string", "array"] } },
         "media": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
-        "look": { "type": "object" },
+        "look": { "$ref": "#/$defs/cardLook" },
         "flash": { "type": ["object", "null"] },
         "compare": { "type": ["object", "null"] },
         "diagram": {
@@ -208,6 +217,16 @@
         "text": { "type": "object", "additionalProperties": { "type": "string" } },
         "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } },
         "tries": { "type": "integer", "minimum": 0 },
+        "exam": { "type": "boolean" },
+        "peek": { "type": "boolean" },
+        "optView": { "type": "object", "properties": { "content": { "enum": ["text", "img", "imgText", "icon", "iconText"] }, "layout": { "enum": ["preset", "col", "row"] }, "cols": { "type": "integer", "minimum": 1, "maximum": 12 } } },
+        "shared": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "text": { "type": "string" }, "img": { "type": ["string", "null"] }, "audio": { "type": ["string", "null"] }, "video": { "type": ["string", "null"] },
+            "crop": { "type": ["object", "null"], "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "zoom": { "type": "number" } } },
+            "imgPct": { "type": ["number", "null"], "minimum": 20, "maximum": 100 },
+            "imgH": { "type": ["number", "null"], "minimum": 20, "maximum": 200 } }
+        },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "shuffle": { "type": "boolean" },
         "feedback": {
@@ -215,8 +234,12 @@
           "properties": { "mode": { "enum": ["bar", "text"] }, "sound": { "type": "boolean" }, "confetti": { "type": "boolean" } }
         },
         "scoring": { "type": "object", "properties": { "decay": { "type": "boolean" }, "hintPenalty": { "type": "number" } } },
-        "look": { "type": "object" }
+        "look": { "$ref": "#/$defs/cardLook" }
       }
+    },
+    "cardLook": {
+      "type": "object",
+      "properties": { "labelColor": { "type": "string" } }
     },
     "question": {
       "type": "object", "required": ["id", "kind", "prompt"],
@@ -229,11 +252,12 @@
           "type": "array",
           "items": {
             "type": "object", "required": ["id"],
-            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
+            "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "icon": { "type": ["string", "null"] }, "emoji": { "type": ["string", "null"] } }
           }
         },
         "answer": { "type": "array", "items": { "type": "string" } },
-        "pairs": { "type": "array", "items": { "type": "object", "required": ["item", "target"] } },
+        "pairs": { "type": "array", "items": { "type": "object", "required": ["item", "target"], "properties": { "itemImg": { "type": ["string", "null"] }, "targetImg": { "type": ["string", "null"] } } } },
+        "pairView": { "type": "object", "properties": { "item": { "enum": ["text", "img"] }, "target": { "enum": ["text", "img"] } } },
         "groups": { "type": "array", "items": { "type": "object", "required": ["name", "items"] } },
         "template": { "type": "string" },
         "accept": { "type": "array", "items": { "type": "string" } },
@@ -243,44 +267,35 @@
       }
     },
     "lesson": {
-      "type": "object", "required": ["title", "tasks"], "additionalProperties": false,
+      "type": "object", "required": ["title"], "additionalProperties": false,
+      "description": "dữ liệu của Layer Bài học (kind = lesson)",
       "properties": {
         "title": { "type": "string" }, "label": { "type": "string" },
-        "menu": { "type": "object", "properties": { "showNumbers": { "type": "boolean" } } },
-        "notes": {
-          "type": "array",
-          "items": {
-            "type": "object", "required": ["id", "name", "body"], "additionalProperties": false,
-            "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "icon": { "type": "string" }, "body": { "type": "string" } }
+        "plan": { "type": "string", "description": "Lesson plan: nội dung có định dạng như Note" },
+        "shell": {
+          "type": "object", "additionalProperties": false,
+          "description": "khung chung; trường vắng mặt = theo theme (token lesson.*)",
+          "properties": {
+            "menuColor": { "type": ["string", "null"] },
+            "numbers": { "enum": ["round", "square"] },
+            "decor": { "enum": ["none", "dots", "waves"] },
+            "focus": {
+              "type": "object", "additionalProperties": false,
+              "properties": { "default": { "type": "boolean" }, "dim": { "type": "number", "minimum": 0.5, "maximum": 0.95 } }
+            }
           }
-        },
-        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } },
-        "startTask": { "$ref": "#/$defs/idOrNull" }
+        }
       }
     },
     "task": {
-      "type": "object", "required": ["id", "name", "kind", "layout"], "additionalProperties": false,
+      "type": "object", "additionalProperties": false,
+      "description": "dữ liệu của layer Task (kind = task)",
       "properties": {
-        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
-        "kind": { "enum": ["task", "quiz"] },
-        "quiz": { "type": ["object", "null"], "properties": { "target": { "type": "string" } } },
-        "layout": {
-          "type": "object", "required": ["panes", "root"], "additionalProperties": false,
-          "properties": {
-            "panes": { "enum": [1, 2] }, "ratio": { "type": "number", "minimum": 20, "maximum": 80 },
-            "swap": { "type": "boolean" }, "root": { "type": "string" }
-          }
-        },
-        "grade": {
+        "showAnswer": { "type": "boolean" },
+        "look": {
           "type": "object", "additionalProperties": false,
-          "properties": {
-            "mode": { "enum": ["none", "mark", "score"] },
-            "tries": { "enum": ["perQuiz", 0, 1, 2] },
-            "showAnswer": { "type": "boolean" }
-          }
+          "properties": { "bg": { "type": ["string", "null"] }, "border": { "type": ["string", "null"] } }
         },
-        "look": { "type": "object" },
-        "teacher": { "type": "object", "properties": { "say": { "type": "string" }, "note": { "type": "string" } } },
         "hidden": { "type": "boolean" }
       }
     },

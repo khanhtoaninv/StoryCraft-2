@@ -20,14 +20,16 @@ import { ancestorIds, childrenOf, descendantIds, findObj } from '../core/courseO
 import type { Layer, Obj, Theme } from '../core/types';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
-import { LayerView, rootObjects } from '../lecture/SlideView';
+import { LayerView } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
 import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
 import type { CardData } from '../lecture/card/model';
+import type { QuizData } from '../lecture/card/quiz';
 import type { Crop } from '../lecture/card/kit';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
+import { revealSection } from '../ui/fields';
 import {
   applyGeometry,
   clickSelect,
@@ -57,13 +59,23 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
+import { openContextMenu, QuickMenu } from './QuickMenu';
+import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
 import { spacingSnap, type GapMark } from './snap';
+import { revealPart } from './reveal';
 import './stage.css';
 
 const SNAP_PX = 6;
 const DRAG_START_PX = 3;
 export const INSERT_MIME = 'application/x-storycraft-insert';
+
+/** Tay nắm chiều cao ảnh của card: ảnh nào (`kind`), kéo theo trục nào, và khung ảnh (tọa độ logic). */
+interface ImgEdge {
+  kind: 'shared' | 'q' | 'card';
+  axis: 'x' | 'y';
+  r: Rect;
+}
 
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 const HANDLES: Record<Handle, [number, number]> = {
@@ -114,7 +126,7 @@ const rectOf = (o: Obj): Rect => geom.get(o.id) ?? { x: o.x, y: o.y, w: o.w, h: 
 function snapLines(layer: Layer, exclude: Set<string>, frame: { w: number; h: number }) {
   const xs = [0, frame.w / 2, frame.w];
   const ys = [0, frame.h / 2, frame.h];
-  for (const o of rootObjects(layer)) {
+  for (const o of childrenOf(layer, null)) {
     if (exclude.has(o.id) || o.hidden) continue;
     const r = rectOf(o);
     xs.push(r.x, r.x + r.w / 2, r.x + r.w);
@@ -166,7 +178,7 @@ function findDrop(
     visible.add(o.id);
     childrenOf(layer, o.id).forEach(walk);
   };
-  rootObjects(layer).forEach(walk);
+  childrenOf(layer, null).forEach(walk);
   let best: { o: Obj; depth: number } | null = null;
   for (const o of layer.objects) {
     if (o.type !== 'block' || !visible.has(o.id) || dragged.has(o.id) || o.locked || o.hidden)
@@ -352,7 +364,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
             type="button"
             className="ov-textbar__sw"
             aria-label={`Màu chữ ${k}`}
-            title={`Màu ${k}`}
+            title={`${k} · ${String(theme.tokens.color[k]).toUpperCase()}`}
             style={{ background: theme.tokens.color[k] }}
             {...keep}
             onClick={run({ kind: 'color', value: theme.tokens.color[k] })}
@@ -385,6 +397,7 @@ export function Stage() {
   const cropping = useEditor((s) => s.cropping);
   const shown = useEditor((s) => s.shown);
   const stateView = useEditor((s) => s.stateView);
+  const part = useEditor((s) => s.part);
   useEditor((s) => s.padLink);
   const slide = store.slide;
   const layer = store.layer;
@@ -394,6 +407,7 @@ export function Stage() {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(0.5);
   const [zoom, setZoom] = useState<number | null>(null); // null = vừa khung
   const scale = zoom ?? fit;
@@ -484,7 +498,7 @@ export function Stage() {
     const dragged = new Set(ids.flatMap((id) => [id, ...descendantIds(lay, id)]));
     const box0 = union(objs.map(rectOf))!;
     const lines = snapLines(lay, dragged, frame);
-    const others = rootObjects(lay)
+    const others = childrenOf(lay, null)
       .filter((o) => !dragged.has(o.id) && !o.hidden)
       .map(rectOf);
     const sameParent = objs[0].parent ?? null;
@@ -835,7 +849,7 @@ export function Stage() {
           return;
         }
         const lay = store.layer;
-        const pool = sc ? childrenOf(lay, sc) : rootObjects(lay);
+        const pool = sc ? childrenOf(lay, sc) : childrenOf(lay, null);
         const hit = pool.filter((o) => !o.locked && intersects(rectOf(o), box!)).map((o) => o.id);
         const groups = new Set(hit.map((id) => findObj(lay, id)?.group).filter(Boolean));
         const all = pool
@@ -851,14 +865,30 @@ export function Stage() {
 
   /** Chế độ chỉnh khung ảnh: kéo để dời ảnh trong khung (SPEC §8.4). */
   /** Khung cắt đang có của Hình (hình đang hiện) hoặc của phần ảnh trong Content Card. */
+  /** Quiz Card: ảnh của câu đang hiện (`index` = câu đang hiện). */
+  const quizQ = (o: Obj, index: number) => {
+    const qs = (o.quiz as unknown as QuizData).questions;
+    return Math.min(qs.length - 1, Math.max(0, index));
+  };
+  /** Quiz Card đang chỉnh khung ảnh chung (phần "shared") thay vì ảnh câu hỏi. */
+  const sharedCrop = (o: Obj) => o.type === 'quizCard' && store.getState().part === 'shared';
   const cropOf = (o: Obj, index: number): Crop =>
     (o.type === 'contentCard'
       ? ((o.card as unknown as CardData).look?.imgCrop as Crop | undefined)
-      : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
+      : sharedCrop(o)
+        ? ((o.quiz as unknown as QuizData).shared?.crop ?? undefined)
+        : o.type === 'quizCard'
+          ? ((o.quiz as unknown as QuizData).questions[quizQ(o, index)]?.media as { crop?: Crop })
+              ?.crop
+          : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
   const writeCrop = (o: Obj, crop: Crop, index: number) =>
     o.type === 'contentCard'
       ? setCardPath(o.id, 'look.imgCrop', crop, `crop:${o.id}`)
-      : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
+      : sharedCrop(o)
+        ? setCardPath(o.id, 'shared.crop', crop, `crop:${o.id}`)
+        : o.type === 'quizCard'
+          ? setCardPath(o.id, `questions.${quizQ(o, index)}.media.crop`, crop, `crop:${o.id}`)
+          : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
 
   const startCropDrag = (e: ReactPointerEvent, id: string) => {
     e.preventDefault();
@@ -867,8 +897,12 @@ export function Stage() {
     const c0 = cropOf(o, index);
     // Card: tính theo cỡ của phần ảnh, không phải cả card.
     const pic =
-      o.type === 'contentCard'
-        ? frameRef.current?.querySelector<HTMLElement>(`[data-oid="${id}"] .lc-media`)
+      o.type === 'contentCard' || o.type === 'quizCard'
+        ? frameRef.current?.querySelector<HTMLElement>(
+            `[data-oid="${id}"] ${
+              sharedCrop(o) ? '.lq-shared__img' : o.type === 'quizCard' ? '.lq-media' : '.lc-media'
+            }`,
+          )
         : null;
     const r = pic ? { w: pic.offsetWidth || 1, h: pic.offsetHeight || 1 } : rectOf(o);
     const p0 = toLogical(e.clientX, e.clientY);
@@ -890,6 +924,118 @@ export function Stage() {
       () => store.breakMerge(),
     );
   };
+
+  /**
+   * Tay nắm kéo chiều cao ảnh của card (0.6.26, kiểm tay H6): đo khung ảnh trong card đang chọn.
+   * Ảnh câu hỏi của Quiz Card và ảnh của Content Card dùng `look.mediaPct` (20–80 %, bố cục ngang thì là
+   * % chiều rộng); ảnh chung của Quiz Card dùng `shared.imgH` (% so với bề rộng ảnh).
+   */
+  const measureImgEdge = (o: Obj | null): ImgEdge | null => {
+    const root = frameRef.current;
+    if (!o || !root || (o.type !== 'quizCard' && o.type !== 'contentCard')) return null;
+    const card = root.querySelector<HTMLElement>(`[data-oid="${o.id}"]`);
+    if (!card) return null;
+    let kind: ImgEdge['kind'] = 'card';
+    let pic: HTMLElement | null = null;
+    let axis: 'x' | 'y' = 'y';
+    if (o.type === 'quizCard') {
+      const shared = card.querySelector<HTMLElement>('.lq-shared__img');
+      const qpic = card.querySelector<HTMLElement>('.lq-q > .lq-media');
+      if (shared && (store.getState().part === 'shared' || !qpic)) {
+        pic = shared;
+        kind = 'shared';
+      } else if (qpic) {
+        pic = qpic;
+        kind = 'q';
+        axis = card.querySelector('.lq')?.getAttribute('data-layout') === 'row' ? 'x' : 'y';
+      }
+    } else {
+      const lc = card.querySelector<HTMLElement>('.lc');
+      pic = card.querySelector<HTMLElement>('.lc > .lc-media');
+      const layout = lc?.dataset.layout;
+      if (!pic || layout === 'cover') return null;
+      axis = layout === 'row' ? 'x' : 'y';
+    }
+    if (!pic) return null;
+    const fr = root.getBoundingClientRect();
+    const b = pic.getBoundingClientRect();
+    const r = {
+      x: (b.left - fr.left) / scale,
+      y: (b.top - fr.top) / scale,
+      w: b.width / scale,
+      h: b.height / scale,
+    };
+    return {
+      kind,
+      axis,
+      r: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) },
+    };
+  };
+
+  const startImgResize = (e: ReactPointerEvent, o: Obj, edge: ImgEdge) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const card = frameRef.current?.querySelector<HTMLElement>(`[data-oid="${o.id}"]`);
+    if (!card) return;
+    const pic = card.querySelector<HTMLElement>(
+      edge.kind === 'shared'
+        ? '.lq-shared__img'
+        : edge.kind === 'q'
+          ? '.lq-q > .lq-media'
+          : '.lc > .lc-media',
+    );
+    const box =
+      edge.kind === 'q'
+        ? pic?.closest<HTMLElement>('.lq-q')
+        : card.querySelector<HTMLElement>('.lc');
+    if (!pic) return;
+    const w0 = pic.offsetWidth || 1;
+    const h0 = pic.offsetHeight || 1;
+    const p0 = toLogical(e.clientX, e.clientY);
+    const clamp = (v: number, a: number, b: number) => Math.round(Math.min(b, Math.max(a, v)));
+    const path = edge.kind === 'shared' ? 'shared.imgH' : 'look.mediaPct';
+    const write = (v: number | null) => setCardPath(o.id, path, v, `imgh:${o.id}`);
+    // Không cho kéo cao quá chỗ còn trống của card: card tràn thì `useFit` ẩn bớt phần (kể cả chính
+    // ảnh, tay nắm biến mất). Mỗi giá trị mới ghi xong, nếu số phần bị ẩn tăng so với lúc bắt đầu thì
+    // lùi về giá trị vừa ổn gần nhất và không nhận giá trị lớn hơn nữa (kiểm 0.6.26: H6).
+    const fitRoot = card.querySelector<HTMLElement>('.lq, .lc');
+    const hiddenN = () =>
+      (fitRoot?.getAttribute('data-hid') ?? '').split(' ').filter(Boolean).length;
+    const hidden0 = hiddenN();
+    const cur = findObj(store.layer, o.id);
+    const cardData = (cur?.type === 'quizCard' ? cur.quiz : cur?.card) as
+      { look?: { mediaPct?: unknown }; shared?: { imgH?: unknown } } | undefined;
+    const raw = edge.kind === 'shared' ? cardData?.shared?.imgH : cardData?.look?.mediaPct;
+    let ok: number | null = typeof raw === 'number' ? raw : null;
+    let bad = Infinity;
+    store.breakMerge();
+    track(
+      (ev) => {
+        const p = toLogical(ev.clientX, ev.clientY);
+        let v: number;
+        if (edge.kind === 'shared') v = clamp(((h0 + p.y - p0.y) / w0) * 100, 20, 200);
+        else {
+          const whole = edge.axis === 'y' ? box?.clientHeight || 1 : box?.clientWidth || 1;
+          const size = edge.axis === 'y' ? h0 + (p.y - p0.y) : w0 + (p.x - p0.x);
+          v = clamp((size / whole) * 100, 20, 80);
+        }
+        if (v >= bad) return;
+        write(v);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (hiddenN() > hidden0) {
+              bad = Math.min(bad, v);
+              write(ok);
+            } else if (v < bad) ok = v;
+          }),
+        );
+      },
+      () => store.breakMerge(),
+    );
+  };
+  /** Bấm đúp tay nắm: về mặc định (theo mẫu). */
+  const resetImgSize = (o: Obj, edge: ImgEdge) =>
+    setCardPath(o.id, edge.kind === 'shared' ? 'shared.imgH' : 'look.mediaPct', null);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -914,12 +1060,60 @@ export function Stage() {
     e.preventDefault();
     const id = hit.dataset.oid!;
     const target = targetFor(store.layer, id, st.scope);
+    // Như Figma / Canva: lần bấm đầu chọn cả card; bấm vào bên trong card ĐANG chọn mới chọn phần.
+    const wasOnly = st.sel.length === 1 && st.sel[0] === target;
+    // Bấm biểu tượng loa ở góc đối tượng có âm: chọn loa (quick menu và Panel của âm).
+    const badgeEl = el.closest<HTMLElement>('[data-badge="audio"]');
+    if (!additive && target === id && badgeEl && hit.contains(badgeEl)) {
+      if (!wasOnly) clickSelect(id, false);
+      store.ui({ part: 'badge' });
+      revealSection('Nội dung');
+      revealSection('Âm thanh');
+      return;
+    }
     if (additive || !st.sel.includes(target)) clickSelect(id, additive);
-    // Bấm một phần của card đang chọn: Panel hiện ô của phần đó (SPEC §4.3).
-    const partEl = !additive && target === id ? el.closest<HTMLElement>('[data-part]') : null;
-    const part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    const tObj = findObj(store.layer, target);
+    // Bấm một phần của card: Panel hiện ô của phần đó (SPEC §4.3). Content Card / Quiz Card: ngay lần
+    // bấm đầu đã chọn card và nhảy tới phần (SPEC §12.2, bản 1.4); đối tượng khác cần đang được chọn.
+    const isCard = tObj?.type === 'contentCard' || tObj?.type === 'quizCard';
+    const partClick = !additive && target === id && (wasOnly || isCard);
+    const partEl = partClick ? el.closest<HTMLElement>('[data-part]') : null;
+    let part = partEl && hit.contains(partEl) ? (partEl.dataset.part ?? null) : null;
+    // Một đáp án của Quiz đối tượng (Chọn một / Chọn nhiều): ngữ cảnh "đáp án của quiz" (SPEC §8.4.1).
+    const optEl = partClick ? el.closest<HTMLElement>('[data-opt]') : null;
+    if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
+      part = `opt:${optEl.dataset.opt}`;
+    // Ô của mẫu "chọn hình" trong Quiz Card: quick menu chọn hình cho đáp án đó.
+    if (
+      optEl &&
+      hit.contains(optEl) &&
+      tObj?.type === 'quizCard' &&
+      optEl.closest('[data-view="image"]')
+    )
+      part = `opt:${optEl.dataset.opt}`;
     if (store.getState().part !== part) store.ui({ part });
+    if (isCard && part && partClick) revealPart(part);
     if (!additive) startMove(e);
+  };
+
+  /** Chuột phải: vào đối tượng thì chọn nó (giữ chọn nếu đã chọn) rồi mở menu dọc; chỗ trống: menu chỗ trống. */
+  const onContextMenu = (e: React.MouseEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('[data-chrome]')) return;
+    const st = store.getState();
+    if (st.editing && el.closest(`[data-oid="${st.editing}"]`)) return; // menu của trình duyệt khi gõ chữ
+    e.preventDefault();
+    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    if (hit) {
+      const target = targetFor(store.layer, hit.dataset.oid!, st.scope);
+      if (!st.sel.includes(target)) clickSelect(hit.dataset.oid!, false);
+      openContextMenu(e.clientX, e.clientY, null);
+      return;
+    }
+    if (!frameRef.current) return;
+    store.select([]);
+    const p = toLogical(e.clientX, e.clientY);
+    openContextMenu(e.clientX, e.clientY, { x: Math.round(p.x), y: Math.round(p.y) });
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
@@ -957,6 +1151,30 @@ export function Stage() {
     ) {
       store.select([id], { cropping: id, part: 'img' });
       return;
+    }
+    // Bấm đúp ảnh chung của Quiz Card: chỉnh khung cắt như ảnh câu hỏi (kiểm tay 0.6.22 D4).
+    if (
+      o?.type === 'quizCard' &&
+      !o.locked &&
+      targetFor(store.layer, id, st.scope) === id &&
+      el.closest('.lq-shared__img') &&
+      (o.quiz as unknown as QuizData).shared?.img
+    ) {
+      store.select([id], { cropping: id, part: 'shared' });
+      return;
+    }
+    // Bấm đúp ảnh câu hỏi của Quiz Card (đã có ảnh): chỉnh khung cắt như Hình.
+    if (
+      o?.type === 'quizCard' &&
+      !o.locked &&
+      targetFor(store.layer, id, st.scope) === id &&
+      el.closest<HTMLElement>('[data-part]')?.dataset.part === 'img'
+    ) {
+      const qs = (o.quiz as unknown as QuizData).questions;
+      if (qs[quizQ(o, st.shown[id] ?? 0)]?.media?.img) {
+        store.select([id], { cropping: id, part: 'img' });
+        return;
+      }
     }
     enterObject(id);
   };
@@ -1233,7 +1451,42 @@ export function Stage() {
   const hoverObj = hover && !drag ? findObj(layer, hover) : null;
   const editObj = editing ? findObj(layer, editing) : null;
   const editRect = editObj ? geom.get(editObj.id) : null;
+  // Thanh định dạng chữ dùng chung (SPEC §8.4.1 mục 3): đặt ở mép trên của đúng vùng chữ đang sửa.
+  const textBarAt = (() => {
+    if (!editObj || !editRect) return null;
+    if (!editPath) return { x: editRect.x, y: editRect.y };
+    const el = frameRef.current?.querySelector<HTMLElement>(
+      `[data-text-of="${CSS.escape(editObj.id)}"]`,
+    );
+    const fr = frameRef.current?.getBoundingClientRect();
+    if (!el || !fr) return { x: editRect.x, y: editRect.y };
+    const r = el.getBoundingClientRect();
+    return { x: (r.left - fr.left) / scale, y: (r.top - fr.top) / scale };
+  })();
+  // Khung của thứ đang chọn: chỗ đặt quick menu.
+  const quickAnchor = selObjs.length ? (union(selObjs.map((o) => boxFor(o).r)) ?? null) : null;
   const cropRect = cropping ? geom.get(cropping) : null;
+  // Tay nắm chiều cao ảnh của card đang chọn: đo lại sau mỗi lần vẽ, chỉ đặt state khi đổi vị trí.
+  const [imgEdge, setImgEdge] = useState<ImgEdge | null>(null);
+  const wantEdge = single && !single.locked && !locked && !editing && !cropping && !drag;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- đo DOM sau mỗi lần vẽ; so sánh bên dưới chặn lặp
+  useLayoutEffect(() => {
+    const next = wantEdge ? measureImgEdge(single) : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- vị trí khung ảnh chỉ đo được sau khi card đã vẽ
+    setImgEdge((prev) =>
+      prev === next ||
+      (prev &&
+        next &&
+        prev.kind === next.kind &&
+        prev.axis === next.axis &&
+        prev.r.x === next.r.x &&
+        prev.r.y === next.r.y &&
+        prev.r.w === next.r.w &&
+        prev.r.h === next.r.h)
+        ? prev
+        : next,
+    );
+  });
   // Trạng thái đang xem (Click / Selected / Disabled) áp cho các đối tượng đang chọn.
   const states = stateView ? Object.fromEntries(sel.map((id) => [id, stateView])) : undefined;
   const viewCtx = {
@@ -1246,15 +1499,17 @@ export function Stage() {
     shown,
     states,
     badges: mediaBadges(store.slide),
+    pickedBadge: sel.length === 1 && part === 'badge' ? sel[0] : null,
   };
 
   return (
-    <div className="stage-wrap">
+    <div className="stage-wrap" ref={wrapRef}>
       <div
         className="stage"
         data-testid="stage"
         ref={stageRef}
         onPointerDown={onPointerDown}
+        onContextMenu={onContextMenu}
         onDoubleClick={onDoubleClick}
         onWheel={onWheel}
         onDragOver={(e) => e.preventDefault()}
@@ -1383,13 +1638,39 @@ export function Stage() {
                 />
               </div>
             )}
+            {imgEdge && single && wantEdge && (
+              <div
+                className={`ov-space ov-space--${imgEdge.axis === 'y' ? 'y' : 'x'} ov-imgedge`}
+                data-chrome
+                data-testid="img-resize"
+                data-edge={imgEdge.kind}
+                title="Kéo để đổi chiều cao ảnh (bấm đúp: về mặc định)"
+                style={
+                  imgEdge.axis === 'y'
+                    ? {
+                        left: imgEdge.r.x + imgEdge.r.w * 0.35,
+                        width: imgEdge.r.w * 0.3,
+                        top: imgEdge.r.y + imgEdge.r.h - 3 * inv,
+                        height: 6 * inv,
+                      }
+                    : {
+                        left: imgEdge.r.x + imgEdge.r.w - 3 * inv,
+                        width: 6 * inv,
+                        top: imgEdge.r.y + imgEdge.r.h * 0.35,
+                        height: imgEdge.r.h * 0.3,
+                      }
+                }
+                onPointerDown={(e) => startImgResize(e, single, imgEdge)}
+                onDoubleClick={() => resetImgSize(single, imgEdge)}
+              />
+            )}
             {cropRect && (
               <div className="ov-crop" data-testid="crop-box" style={boxStyle(cropRect)}>
                 <span className="ov-tag">Kéo để dời ảnh · cuộn để phóng · Esc để xong</span>
               </div>
             )}
-            {editObj && editRect && (editObj.type === 'text' || editObj.type === 'button') && (
-              <TextBar theme={course.theme} style={{ left: editRect.x, top: editRect.y }} />
+            {editObj && textBarAt && (
+              <TextBar theme={course.theme} style={{ left: textBarAt.x, top: textBarAt.y }} />
             )}
             {spacing?.map((h) => (
               <div
@@ -1441,13 +1722,32 @@ export function Stage() {
                   key={`gap${i}`}
                   className={`ov-gap ov-gap--${m.axis}`}
                   data-testid="gap-guide"
+                  title={`Khoảng cách ${Math.round(m.to - m.from)}`}
                   style={
                     m.axis === 'x'
                       ? { left: m.from, width: m.to - m.from, top: m.at }
                       : { top: m.from, height: m.to - m.from, left: m.at }
                   }
-                />
+                >
+                  <span className="ov-measure" data-testid="gap-value">
+                    {Math.round(m.to - m.from)}
+                  </span>
+                </div>
               ))}
+            {drag?.kind === 'rotate' &&
+              (() => {
+                const r = geom.get(drag.id);
+                if (!r) return null;
+                return (
+                  <div
+                    className="ov-angle"
+                    data-testid="rotate-value"
+                    style={{ left: r.x + r.w / 2, top: r.y + r.h / 2 }}
+                  >
+                    {drag.rot}°
+                  </div>
+                );
+              })()}
             {drag?.kind === 'marquee' && (
               <div
                 className="ov-marquee"
@@ -1463,6 +1763,14 @@ export function Stage() {
         </div>
       </div>
 
+      <QuickMenu
+        anchor={quickAnchor}
+        scale={scale}
+        hidden={!!drag || !!editing}
+        aboveGap={(single && !single.locked && !locked && isFree(single)) || multiBox ? 24 : 6}
+        frameEl={() => frameRef.current}
+        wrapEl={() => wrapRef.current}
+      />
       <div className="zoombar" data-chrome>
         <IconButton
           icon="minus"
@@ -1488,8 +1796,13 @@ export function Stage() {
 /** Kết thúc sửa chữ tại chỗ: đọc nội dung (kèm định dạng trong dòng) từ vùng đang sửa rồi ghi vào dữ liệu. */
 function commitText(id: string, el: HTMLElement) {
   const path = el.dataset.edit;
-  // Phần chữ của card / quiz: chữ thuần, ghi theo đường dẫn trong dữ liệu card.
-  if (path) setCardPath(id, path, el.innerText.replace(/\n+$/, ''));
+  // Phần chữ của card / quiz: có định dạng trong dòng như Text, ghi theo đường dẫn trong dữ liệu card.
+  const content = () => contentFromDom(el, store.course.theme).replace(/\n+$/, '');
+  // Chữ trên hình (quick menu "Sửa chữ" của Hình): ghi vào hình đang hiện.
+  if (path === 'img.text') {
+    const text = content();
+    setImageItem(id, { text: plainText(text).trim() ? text : undefined });
+  } else if (path) setCardPath(id, path, content());
   else setText(id, contentFromDom(el, store.course.theme));
   if (store.getState().editing === id) store.ui({ editing: null, editPath: null });
 }

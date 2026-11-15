@@ -5,6 +5,9 @@ import {
   correctResp,
   grade,
   isAnswered,
+  isExam,
+  optColsOf,
+  optLayoutOf,
   parseTemplate,
   quizDataOf,
   quizStep,
@@ -315,5 +318,55 @@ describe('Quiz đối tượng đưa về cùng mô hình', () => {
     expect(grade(hs.questions[0], ['h2'])).toBe(true);
     expect(grade(hs.questions[0], ['h1'])).toBe(false);
     expect(quizDataOf(obj('text', {}))).toBeNull();
+  });
+});
+
+describe('chế độ bài kiểm tra (bản 0.6.9)', () => {
+  const one = CASES.one;
+  const two = (extra: Partial<QuizData> = {}) =>
+    quizOf(one.q, { questions: [one.q, { ...one.q, id: 'q2' }], tries: 3, ...extra });
+  it('chưa đặt: quiz một câu là luyện tập, từ hai câu là bài kiểm tra; đặt rõ thì theo đó', () => {
+    expect(isExam(quizOf(one.q))).toBe(false);
+    expect(isExam(two())).toBe(true);
+    expect(isExam(two({ exam: false }))).toBe(false);
+    expect(isExam(quizOf(one.q, { exam: true }))).toBe(true);
+  });
+  it('bài kiểm tra: sai một lần là khóa câu (bỏ qua số lượt thử), vẫn hoàn thành khi xong mọi câu', () => {
+    const { run, events } = play(two(), [
+      { t: 'set', q: 'q1', resp: one.wrong },
+      { t: 'submit', q: 'q1' },
+      { t: 'set', q: 'q1', resp: one.right },
+      { t: 'submit', q: 'q1' },
+      { t: 'set', q: 'q2', resp: one.right },
+      { t: 'submit', q: 'q2' },
+    ]);
+    expect(run.qs.q1).toMatchObject({ done: true, ok: false, last: 'fail', tries: 1 });
+    expect(events).toEqual(['wrong', 'correct', 'complete']);
+    expect(run).toMatchObject({ complete: true, score: 1, max: 2, passed: false });
+  });
+  it('luyện tập nhiều câu (exam: false): sai còn lượt thì thử lại được', () => {
+    const { run } = play(two({ exam: false }), [
+      { t: 'set', q: 'q1', resp: one.wrong },
+      { t: 'submit', q: 'q1' },
+    ]);
+    expect(run.qs.q1).toMatchObject({ done: false, last: 'no', tries: 1 });
+  });
+});
+
+describe('Bố cục đáp án Mẫu / Dọc / Ngang (SPEC §5.1, bản 1.4)', () => {
+  it('chưa đặt = Mẫu; Dọc = 1 cột; Ngang mặc định bằng số đáp án, có số cột thì theo số đó', () => {
+    expect(optLayoutOf(undefined)).toBe('preset');
+    expect(optColsOf(undefined, 4)).toBeUndefined();
+    expect(optColsOf({ content: 'text' }, 4)).toBeUndefined();
+    expect(optColsOf({ layout: 'col' }, 4)).toBe(1);
+    expect(optColsOf({ layout: 'col', cols: 3 }, 4)).toBe(1);
+    expect(optColsOf({ layout: 'row' }, 4)).toBe(4);
+    expect(optColsOf({ layout: 'row', cols: 2 }, 4)).toBe(2);
+  });
+  it('dữ liệu cũ chỉ có cols: 1 → Dọc, 2 / 3 → Ngang với số cột đó', () => {
+    expect(optLayoutOf({ cols: 1 })).toBe('col');
+    expect(optLayoutOf({ cols: 3 })).toBe('row');
+    expect(optColsOf({ cols: 3 }, 4)).toBe(3);
+    expect(optColsOf({ cols: 1 }, 4)).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
 // Nội dung của layer Audio / Video / Ảnh / Link (SPEC §2.3.1) và nút ✕ của layer phụ.
 // Màu, bo, khoảng lấy từ token theme; khi soạn chỉ vẽ tĩnh (không bấm được).
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { layerKind } from '../core/layerKinds';
 import type { Course, Layer, Theme } from '../core/types';
 import { LectureIcon } from './icons';
 import { assetSrc, youtubeId } from './ObjectView';
@@ -313,7 +314,7 @@ export function LayerMedia({
     if (play && layer.kind === 'video' && m.autoplay)
       void videoRef.current?.play().catch(() => undefined);
   }, [play, layer.kind, m.autoplay]);
-  if (!['audio', 'video', 'gallery', 'link'].includes(layer.kind)) return null;
+  if (layerKind(layer.kind).box !== 'media') return null;
   const box = mediaBox(layer, course.frame);
   const style: CSSProperties = {
     left: box.x,
@@ -419,7 +420,7 @@ export function LayerClose({
   onClose?: () => void;
 }) {
   const u = unit(course.frame);
-  const media = ['audio', 'video', 'gallery', 'link'].includes(layer.kind);
+  const media = layerKind(layer.kind).box === 'media';
   const box =
     layer.box ??
     (media ? mediaBox(layer, course.frame) : { x: 0, y: 0, w: course.frame.w, h: course.frame.h });

@@ -1,6 +1,19 @@
 // Hàm thuần đọc / dựng dữ liệu course. Không sửa course trực tiếp: mọi thay đổi đi qua store.edit.
 import { newId } from './ids';
-import type { Course, Layer, Obj, ObjType, Ratio, Scene, Slide, Theme, Trigger } from './types';
+import { kindRoom, layerKind } from './layerKinds';
+import type {
+  Box,
+  Course,
+  Layer,
+  LayerKind,
+  Obj,
+  ObjType,
+  Ratio,
+  Scene,
+  Slide,
+  Theme,
+  Trigger,
+} from './types';
 
 export const RATIOS: Ratio[] = ['16:9', '4:3', '9:16', '3:4'];
 
@@ -23,7 +36,7 @@ export function newLayer(base: boolean, name?: string): Layer {
     base,
     kind: 'normal',
     owner: null,
-    props: { hideOthers: true, blockBelow: true, closeButton: !base, pauseBase: false },
+    props: { hideOthers: false, blockBelow: true, closeButton: !base, pauseBase: false },
     bg: base
       ? { color: 'token:color.paper', opacity: 1, image: null }
       : { color: 'token:color.overlay', opacity: 0.8, image: null },
@@ -51,7 +64,7 @@ export function newScene(name: string): Scene {
 
 export function newCourse(title: string, ratio: Ratio, theme: Theme): Course {
   return {
-    formatVersion: 3,
+    formatVersion: 4,
     id: newId('c'),
     title,
     frame: frameFor(ratio),
@@ -207,6 +220,7 @@ export type InsertKind =
   | 'audio'
   | 'video'
   | 'icon'
+  | 'note'
   | 'button'
   | 'hotspot';
 
@@ -240,14 +254,25 @@ export function makeObject(
     },
     line: { type: 'line', w: 400, h: 24 },
     backdrop: { type: 'backdrop', w: frame.w / u, h: frame.h / u },
-    audio: { type: 'audio', w: 120, h: 120, extra: { config: { src: null } } },
-    video: {
-      type: 'video',
-      w: 640,
-      h: 360,
-      extra: { config: { src: null, autoplay: false, controls: true } },
+    // Nút Audio / Video mới: cỡ M (SPEC §3: Audio tròn 96, Video 171 × 96 cao bằng icon).
+    audio: { type: 'audio', w: 96, h: 96, extra: { config: { src: null } } },
+    video: { type: 'video', w: 171, h: 96, extra: { config: { src: null } } },
+    // Icon mới: trong hình tròn nền sáng, cỡ M (xem ICON_SIZES ở app).
+    icon: { type: 'icon', w: 96, h: 96, extra: { config: { icon: 'star', shape: 'circle' } } },
+    // Icon Note (nhóm Nút, SPEC §3): Icon tròn biểu tượng ghi chú, bấm mở khung Note.
+    note: {
+      type: 'icon',
+      w: 96,
+      h: 96,
+      extra: {
+        name: 'Note',
+        config: {
+          icon: 'note',
+          shape: 'circle',
+          note: { title: 'Ghi chú', body: '', view: 'popup' },
+        },
+      },
     },
-    icon: { type: 'icon', w: 120, h: 120, extra: { config: { icon: 'star' } } },
     button: { type: 'button', w: 360, h: 110, extra: { text: 'Button' } },
     hotspot: { type: 'hotspot', w: 300, h: 200, extra: { config: { shape: 'rect' } } },
   };
@@ -296,4 +321,360 @@ export function rescaleCourse(draft: Course, ratio: Ratio): void {
     slide.trash?.forEach(scaleObj);
   }
   draft.frame = next;
+}
+
+// ---------- Layer Bài học và Task (SPEC §6) ----------
+
+/** Khung nội dung mặc định của bài học: chừa chỗ cho menu hai bên và tên bài (SPEC §6.3). */
+export function defaultLessonBox(frame: Course['frame']): Box {
+  return {
+    x: Math.round((frame.w * 300) / 1920),
+    y: Math.round((frame.h * 150) / 1080),
+    w: Math.round((frame.w * 1320) / 1920),
+    h: Math.round((frame.h * 780) / 1080),
+  };
+}
+
+/** Layer phụ mới theo kiểu (kiểu cấp slide): tên, `media` mặc định đọc từ sổ đăng ký kiểu layer. */
+export function newLayerOfKind(kind: LayerKind, frame: Course['frame'], n: number): Layer {
+  if (kind === 'lesson') return newLesson(frame);
+  const spec = layerKind(kind);
+  const layer = newLayer(false, kind === 'normal' ? `Layer ${n}` : `${spec.label} ${n}`);
+  layer.kind = kind;
+  if (spec.media) layer.media = structuredClone(spec.media);
+  return layer;
+}
+
+/** Layer Bài học mới, chưa có Task (SPEC §6.3). */
+export function newLesson(frame: Course['frame'], title = 'Bài học'): Layer {
+  return {
+    id: newId('ly'),
+    name: 'Bài học',
+    base: false,
+    kind: 'lesson',
+    owner: null,
+    props: { hideOthers: false, blockBelow: true, pauseBase: false },
+    bg: { color: 'token:color.overlay', opacity: 0.8, image: null },
+    box: defaultLessonBox(frame),
+    media: null,
+    objects: [],
+    lesson: { title },
+  };
+}
+
+/** Block gốc của Task: khóa vị trí, phủ đúng khung nội dung của bài học (SPEC §6.5). */
+export function newRootBlock(box: Box, id = newId('o')): Obj {
+  return {
+    id,
+    type: 'block',
+    name: 'Block gốc',
+    x: box.x,
+    y: box.y,
+    w: box.w,
+    h: box.h,
+    rot: 0,
+    hidden: false,
+    locked: true,
+    group: null,
+    clip: false,
+    layout: {
+      mode: 'flex',
+      dir: 'column',
+      wrap: false,
+      gap: 'token:space.md',
+      padding: 'token:space.md',
+      justify: 'start',
+      align: 'stretch',
+    },
+  };
+}
+
+/** Task tự do mới của một bài học: Block gốc kèm một Text tiêu đề (SPEC §6.5). */
+export function newTask(lesson: Layer, frame: Course['frame'], name = 'Task mới'): Layer {
+  const root = newRootBlock(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h });
+  const title: Obj = {
+    ...makeObject('text', frame),
+    name: 'Tiêu đề',
+    text: name,
+    x: 0,
+    y: 0,
+    parent: root.id,
+    order: 0,
+    sizing: { w: 'fill', h: 'hug' },
+  };
+  return {
+    id: newId('ly'),
+    name,
+    base: false,
+    kind: 'task',
+    parent: lesson.id,
+    media: { onRevisit: 'reset' },
+    objects: [root, title],
+    task: { showAnswer: false, look: { bg: null, border: null }, hidden: false },
+  };
+}
+
+/**
+ * Layer Bài học liên quan: không truyền `layer` thì là bài học của slide (mỗi slide tối đa một);
+ * truyền layer Task thì là bài học cha; truyền chính layer bài học thì trả về nó.
+ */
+export function lessonOf(slide: Slide, layer?: Layer | null): Layer | null {
+  if (!layer) return slide.layers.find((l) => l.kind === 'lesson') ?? null;
+  if (layer.kind === 'lesson') return layer;
+  if (layer.kind !== 'task' || !layer.parent) return null;
+  return slide.layers.find((l) => l.id === layer.parent && l.kind === 'lesson') ?? null;
+}
+
+/** Các Task của một bài học, theo thứ tự trong `slide.layers` (= thứ tự trên menu số). */
+export function tasksOf(slide: Slide, lessonId: string): Layer[] {
+  return slide.layers.filter((l) => l.kind === 'task' && l.parent === lessonId);
+}
+
+/** Khung nội dung đang áp cho layer: Task lấy khung của bài học cha; không có khung thì cả khung slide. */
+export function boxOf(slide: Slide, layer: Layer, frame: Course['frame']): Box {
+  const owner = layerKind(layer.kind).box === 'parent' ? lessonOf(slide, layer) : layer;
+  return owner?.box ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+}
+
+/** Block gốc của Task: đối tượng cấp ngoài cùng đầu tiên, phải là Block (SPEC §6.4). */
+export function rootBlockOf(layer: Layer): Obj | null {
+  const first = layer.objects.find((o) => (o.parent ?? null) === null);
+  return first?.type === 'block' ? first : null;
+}
+
+/** Layer sở hữu trực tiếp của một layer: layer có `owner` là đối tượng nằm trong layer đó. */
+export function ownedLayersOf(slide: Slide, layer: Layer): Layer[] {
+  const ids = new Set(layer.objects.map((o) => o.id));
+  return slide.layers.filter((l) => !!l.owner && ids.has(l.owner));
+}
+
+/**
+ * Cây layer đi cùng một layer, theo thứ tự trong slide: chính nó, các Task con (nếu là bài học) và
+ * mọi layer sở hữu của các đối tượng trong cây (nhiều cấp). Nhân đôi và xóa layer chạy trên cây này.
+ */
+export function layerTree(slide: Slide, layerId: string): Layer[] {
+  const root = findLayer(slide, layerId);
+  if (!root) return [];
+  const inTree = new Set([root.id]);
+  const objIds = new Set(root.objects.map((o) => o.id));
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const l of slide.layers) {
+      if (inTree.has(l.id) || l.base) continue;
+      const child = (l.parent && inTree.has(l.parent)) || (l.owner && objIds.has(l.owner));
+      if (!child) continue;
+      inTree.add(l.id);
+      l.objects.forEach((o) => objIds.add(o.id));
+      grew = true;
+    }
+  }
+  return slide.layers.filter((l) => inTree.has(l.id));
+}
+
+/**
+ * Đưa Block gốc của mọi Task về đúng khung nội dung của bài học (SPEC §6.5). Sửa trực tiếp bản nháp;
+ * gọi trong cùng lần sửa khung để cả hai nằm trong một bước hoàn tác.
+ */
+export function syncTaskRoots(slide: Slide, lesson: Layer, frame: Course['frame']): void {
+  const box = lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+  for (const task of tasksOf(slide, lesson.id)) {
+    const root = rootBlockOf(task);
+    if (!root) continue;
+    if (root.x !== box.x) root.x = box.x;
+    if (root.y !== box.y) root.y = box.y;
+    if (root.w !== box.w) root.w = box.w;
+    if (root.h !== box.h) root.h = box.h;
+  }
+}
+
+/**
+ * Giữ luật "mọi đối tượng của Task nằm trong Block gốc" (SPEC §6.4 luật 6): đối tượng bị đặt thẳng
+ * lên layer Task (chèn, dán, kéo ra khỏi Block…) được đưa vào Block gốc ở dạng "Tự do trong Block",
+ * giữ nguyên vị trí trên màn thao tác. Sửa trực tiếp bản nháp; trả về true nếu có đổi.
+ */
+export function adoptStrays(layer: Layer): boolean {
+  if (layer.kind !== 'task') return false;
+  const root = rootBlockOf(layer);
+  if (!root) return false;
+  let order = Math.max(-1, ...childrenOf(layer, root.id).map((o) => o.order ?? 0));
+  let changed = false;
+  for (const o of layer.objects) {
+    if (o.id === root.id || (o.parent ?? null) !== null) continue;
+    o.parent = root.id;
+    o.free = true;
+    o.order = ++order;
+    o.x = Math.round(o.x - root.x);
+    o.y = Math.round(o.y - root.y);
+    delete o.sizing;
+    changed = true;
+  }
+  return changed;
+}
+
+/** Sao chép một slide với id mới; nối lại `parent`, `owner` của layer và nguồn / đích của trigger. */
+export function cloneSlide(src: Slide): Slide {
+  const c = structuredClone(src) as Slide;
+  c.id = newId('sl');
+  c.name = `${src.name} (bản sao)`;
+  const map = new Map<string, string>();
+  for (const l of c.layers) {
+    map.set(l.id, (l.id = newId('ly')));
+    const copies = cloneObjects(l.objects);
+    l.objects.forEach((o, i) => map.set(o.id, copies[i].id));
+    l.objects = copies;
+  }
+  for (const l of c.layers) {
+    if (l.owner) l.owner = map.get(l.owner) ?? null;
+    if (l.parent) l.parent = map.get(l.parent) ?? l.parent;
+  }
+  for (const t of c.triggers) {
+    t.id = newId('t');
+    if (t.source) t.source = map.get(t.source) ?? t.source;
+    if (t.target) t.target = map.get(t.target) ?? t.target;
+  }
+  c.trash = [];
+  return c;
+}
+
+export interface LayerTreeCopy {
+  /** Bản sao của layer gốc đứng đầu, rồi các layer đi kèm theo thứ tự trong slide. */
+  layers: Layer[];
+  /** Bản sao các trigger có nguồn trong cây (nguồn và đích trỏ lại đúng bản sao). */
+  triggers: Trigger[];
+  rootId: string;
+}
+/**
+ * Sao chép một layer kèm cây của nó (Task con, layer sở hữu) và các trigger có nguồn trong cây
+ * (SPEC §6.7). id mới; `parent`, `owner`, nguồn và đích trỏ lại bản sao. Layer gốc của bản sao
+ * không còn `owner` (đối tượng sở hữu nằm ngoài cây). `slide` phải là dữ liệu thường (không phải bản
+ * nháp immer).
+ */
+export function cloneLayerTree(slide: Slide, layerId: string): LayerTreeCopy | null {
+  const tree = layerTree(slide, layerId);
+  const src = tree.find((l) => l.id === layerId);
+  if (!src) return null;
+  const map = new Map<string, string>();
+  const copies = tree.map((l) => {
+    const c = structuredClone(l) as Layer;
+    c.id = newId('ly');
+    map.set(l.id, c.id);
+    c.base = false;
+    c.objects = cloneObjects(c.objects);
+    l.objects.forEach((o, i) => map.set(o.id, c.objects[i].id));
+    return c;
+  });
+  for (const c of copies) {
+    if (c.owner) c.owner = map.get(c.owner) ?? null;
+    if (c.parent) c.parent = map.get(c.parent) ?? c.parent;
+  }
+  const root = copies[tree.indexOf(src)];
+  root.name = `${src.name} (bản sao)`;
+  if ('owner' in root) root.owner = null;
+  const triggers = slide.triggers
+    .filter((t) => !!t.source && map.has(t.source))
+    .map((t) => ({
+      ...structuredClone(t),
+      id: newId('t'),
+      source: map.get(t.source!)!,
+      target: t.target ? (map.get(t.target) ?? t.target) : t.target,
+    }));
+  return { layers: [root, ...copies.filter((c) => c !== root)], triggers, rootId: root.id };
+}
+
+export interface LayerCopyPlan extends LayerTreeCopy {
+  /** Vị trí chèn trong `slide.layers`. */
+  at: number;
+}
+/**
+ * Tính bản sao khi nhân đôi một layer: bản sao của Task đứng ngay sau bản gốc; layer khác đứng trên
+ * cùng. Null nếu không nhân đôi được (không thấy layer, hoặc kiểu đã đủ số tối đa trên slide, ví dụ
+ * Layer Bài học). `slide` phải là dữ liệu thường (không phải bản nháp immer) vì có sao chép sâu.
+ */
+export function planLayerCopy(slide: Slide, layerId: string): LayerCopyPlan | null {
+  const src = findLayer(slide, layerId);
+  if (!src || kindRoom(slide.layers, src.kind) < 1) return null;
+  const copy = cloneLayerTree(slide, layerId);
+  if (!copy) return null;
+  const at = src.kind === 'task' ? slide.layers.indexOf(src) + 1 : slide.layers.length;
+  return { ...copy, at };
+}
+/** Đặt bản sao đã tính vào slide (sửa trực tiếp bản nháp). */
+export function insertLayerCopy(slide: Slide, plan: LayerCopyPlan): void {
+  slide.layers.splice(plan.at, 0, ...plan.layers);
+  slide.triggers.push(...plan.triggers);
+}
+
+export interface LayerImpact {
+  /** Mọi layer sẽ mất: layer bị xóa và cây của nó. */
+  layers: Layer[];
+  /** Task con sẽ mất (khi xóa layer bài học). */
+  tasks: Layer[];
+  /** Layer phụ (layer sở hữu) sẽ mất. */
+  owned: Layer[];
+  /** Tổng số đối tượng trong các layer sẽ mất. */
+  objects: number;
+  /** Trigger có nguồn hoặc đích nằm trong các layer sẽ mất. */
+  triggers: Trigger[];
+}
+/** Hậu quả khi xóa một layer (SPEC §6.7, §8.8): không để lại Task mồ côi, layer mồ côi, trigger treo. */
+export function deleteLayerImpact(slide: Slide, layerId: string): LayerImpact {
+  const layers = layerTree(slide, layerId);
+  const ids = new Set(layers.flatMap((l) => [l.id, ...l.objects.map((o) => o.id)]));
+  const rest = layers.filter((l) => l.id !== layerId);
+  const child = (l: Layer) => l.kind === 'task' && l.parent === layerId;
+  return {
+    layers,
+    tasks: rest.filter(child),
+    owned: rest.filter((l) => !child(l)),
+    objects: layers.reduce((n, l) => n + l.objects.length, 0),
+    triggers: slide.triggers.filter(
+      (t) => (!!t.source && ids.has(t.source)) || (!!t.target && ids.has(t.target)),
+    ),
+  };
+}
+
+/** Xóa một layer kèm cây của nó và các trigger liên quan (sửa trực tiếp bản nháp). Layer nền không xóa. */
+export function removeLayerTree(slide: Slide, layerId: string): boolean {
+  const layer = findLayer(slide, layerId);
+  if (!layer || layer.base) return false;
+  const impact = deleteLayerImpact(slide, layerId);
+  const gone = new Set(impact.layers.map((l) => l.id));
+  const trig = new Set(impact.triggers.map((t) => t.id));
+  slide.layers = slide.layers.filter((l) => !gone.has(l.id));
+  slide.triggers = slide.triggers.filter((t) => !trig.has(t.id));
+  return true;
+}
+
+/**
+ * Dời một layer tới trước vị trí `index` của `slide.layers` (sửa trực tiếp bản nháp). Layer nền đứng
+ * yên ở đầu mảng. Task chỉ đổi thứ tự giữa các Task cùng bài học: thả ra ngoài thì từ chối (false).
+ * Dời layer bài học thì các Task con đi theo, đứng ngay sau nó.
+ */
+export function moveLayerIn(slide: Slide, layerId: string, index: number): boolean {
+  const layers = slide.layers;
+  const from = layers.findIndex((l) => l.id === layerId);
+  if (from < 0 || layers[from].base) return false;
+  const layer = layers[from];
+  if (layer.kind === 'task') {
+    const sibs = layers
+      .map((l, i) => ({ l, i }))
+      .filter(({ l }) => l.kind === 'task' && l.parent === layer.parent);
+    const first = sibs[0].i;
+    const last = sibs[sibs.length - 1].i;
+    if (index < first || index > last + 1) return false;
+    const order = sibs.map(({ l }) => l).filter((l) => l !== layer);
+    order.splice(sibs.filter(({ l, i }) => l !== layer && i < index).length, 0, layer);
+    sibs.forEach(({ i }, k) => {
+      layers[i] = order[k];
+    });
+    return true;
+  }
+  const kids = layer.kind === 'lesson' ? tasksOf(slide, layer.id) : [];
+  const moving = new Set<Layer>([layer, ...kids]);
+  const before = layers.slice(0, index).filter((l) => !moving.has(l)).length;
+  const rest = layers.filter((l) => !moving.has(l));
+  rest.splice(Math.max(1, Math.min(before, rest.length)), 0, layer, ...kids);
+  slide.layers = rest;
+  return true;
 }

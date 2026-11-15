@@ -56,6 +56,52 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * Màu "Auto": giữ `fg` nếu đủ tương phản với `bg` (ngưỡng `min`); không thì lấy màu đầu tiên trong
+ * `pool` (màu của theme) đạt ngưỡng, hoặc màu tương phản cao nhất. `bg` không phải mã #RRGGBB thì giữ `fg`.
+ */
+export function readableOn(fg: string, bg: string, pool: string[], min: number): string {
+  const hex = /^#[0-9a-f]{6}$/i;
+  if (!hex.test(bg) || !hex.test(fg) || contrast(fg, bg) >= min) return fg;
+  const list = pool.filter((c) => hex.test(c));
+  return (
+    list.find((c) => contrast(c, bg) >= min) ??
+    list.reduce((best, c) => (contrast(c, bg) > contrast(best, bg) ? c : best), fg)
+  );
+}
+
+/**
+ * Màu nút loa (SPEC §10.2, bản 1.4): nền tự chọn trong `accent`, `ink`, `card` sao cho tương phản với
+ * màu phía sau (`behind`, null = không biết, ví dụ ảnh chụp) đạt ít nhất 3 : 1; đang phát thì nền đỏ
+ * `danger`. Viền trắng (`onAccent`), không tách được khỏi nền nút thì `ink`. Biểu tượng chọn màu dễ đọc.
+ */
+export function speakerColors(
+  theme: Theme,
+  behind: string | null,
+  playing: boolean,
+): { bg: string; fg: string; border: string } {
+  const c = theme.tokens.color;
+  const hex = /^#[0-9a-f]{6}$/i;
+  let bg: string;
+  let fg: string;
+  if (playing) {
+    bg = c.danger;
+    fg = c.onDanger;
+  } else {
+    const pool = [c.accent, c.ink, c.card].filter((x) => hex.test(x));
+    bg =
+      behind && hex.test(behind) && pool.length
+        ? (pool.find((x) => contrast(x, behind) >= 3) ??
+          pool.reduce((best, x) => (contrast(x, behind) > contrast(best, behind) ? x : best)))
+        : c.ink;
+    const own = bg === c.accent ? c.onAccent : bg === c.ink ? c.card : c.ink;
+    fg = readableOn(own, bg, [c.onAccent, c.card, c.ink, c.paper], MIN_CONTRAST);
+  }
+  const white = c.onAccent;
+  const border = hex.test(white) && hex.test(bg) && contrast(white, bg) < 3 ? c.ink : white;
+  return { bg, fg, border };
+}
+
 /** Các cặp chữ / nền phải đạt tương phản tối thiểu khi nhập theme. */
 const CONTRAST_PAIRS: [string, string][] = [
   ['ink', 'paper'],

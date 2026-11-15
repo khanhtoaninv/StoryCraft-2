@@ -1,0 +1,1790 @@
+// Bảng đăng ký nút của quick menu theo ngữ cảnh (SPEC §8.4.1, docs/QUICK-MENU.md mục 3–5, 11).
+// Mỗi ngữ cảnh trả danh sách nút (độ ưu tiên, cờ `multi`, việc làm, popover); menu dọc của `⋯`
+// và chuột phải dùng chung `objectMenu`. Mọi việc đi qua các lệnh ở commands.ts (qua `edit()`).
+import type { ReactNode } from 'react';
+import { findObj, typeName } from '../core/courseOps';
+import { newId } from '../core/ids';
+import type { ImageRatio, Obj, ObjStyle } from '../core/types';
+import { FORM_PARTS, type CardData } from '../lecture/card/model';
+import { isQuizType, type QuizData } from '../lecture/card/quiz';
+import { newQuestion, QUIZ_PARTS, quizPreset } from '../lecture/card/quizModel';
+import { ENTER_FX, PRESS_FX } from '../lecture/fx';
+import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
+import { requestRename } from '../ui/EditableName';
+import { confirmDialog } from '../ui/overlay';
+import {
+  addBlockChild,
+  addChildLabel,
+  addClickTrigger,
+  addGridLine,
+  addImageItem,
+  addTextContent,
+  alignSelection,
+  BLOCK_SPACING,
+  centerInFrame,
+  copySelection,
+  coverFrame,
+  cutSelection,
+  deleteSelection,
+  distributeSelection,
+  matchSize,
+  duplicateSelection,
+  editCard,
+  enterObject,
+  fillInBlock,
+  groupSelection,
+  hasClip,
+  insertBlockTemplate,
+  insertObject,
+  leaveBlock,
+  moveInFlow,
+  paste,
+  pasteStyle,
+  renameGroup,
+  reorderSelection,
+  resetBlockSpacing,
+  resetToTheme,
+  saveBlockTemplate,
+  saveCardTemplate,
+  selectAll,
+  setFreeInBlock,
+  setImageItem,
+  setImageRatio,
+  setImageShape,
+  setLayout,
+  setProps,
+  setStyle,
+  showItem,
+  toggleHidden,
+  ungroupSelection,
+  unwrapBlock,
+  wrapInBlock,
+} from './commands';
+import { store } from './ctx';
+import { geom } from './geom';
+import {
+  addAudioFile,
+  createOwnedLayer,
+  removeAudioAt,
+  setAudioFileAt,
+  setConfig,
+  setFx,
+} from './interact';
+import {
+  hasFormFields,
+  QuickForm,
+  QuickGrade,
+  QuickParts,
+  QuickPresets,
+  OptionPicMenu,
+  QuickQuestion,
+  QuickQuizObj,
+} from './PanelCard';
+import { ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
+import { attachAsset } from './panelKit';
+import { multiOnly, type MenuEntry, type QItem } from './quickLogic';
+import { objAudio, type AudioRef } from '../lecture/audio';
+import { assetSrc } from '../lecture/ObjectView';
+import { Sound } from '../player/media';
+
+/** Nghe thử khi soạn (như Canva, Storyline): một âm một lúc; bấm lại thì dừng. */
+export const previewSound = new Sound();
+if (typeof window !== 'undefined')
+  (window as unknown as { __scPreview?: Sound }).__scPreview = previewSound;
+
+function previewItem(o: Obj, prio: number, ref: AudioRef | null): QItem[] {
+  if (!ref) return [];
+  const on = previewSound.playing === o.id;
+  return [
+    {
+      id: 'preview',
+      label: on ? '■ Dừng' : '▶ Nghe thử',
+      title: 'Nghe thử âm của đối tượng (chỉ khi soạn)',
+      prio,
+      pressed: on,
+      run: () =>
+        on
+          ? previewSound.stop()
+          : previewSound.play(
+              ref,
+              (r) => assetSrc(store.course, r),
+              o.id,
+              () => undefined,
+            ),
+    },
+  ];
+}
+
+// ---------- Thành phần popover dùng chung ----------
+
+export interface Choice {
+  label: string;
+  pressed?: boolean;
+  run: () => void;
+}
+/** Danh sách lựa chọn (một cột nút); bấm xong đóng popover. */
+export function Choices({ list, close }: { list: Choice[]; close: () => void }) {
+  return (
+    <div className="qm-choices" role="group">
+      {list.map((c) => (
+        <button
+          key={c.label}
+          type="button"
+          className="qm-choice"
+          aria-pressed={c.pressed}
+          onClick={() => {
+            c.run();
+            close();
+          }}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+/** Ô màu theo bảng màu theme. Chọn = chỉnh riêng, lưu mã màu cố định (như Panel). */
+export function Swatches({
+  value,
+  onPick,
+  close,
+  none,
+}: {
+  value: string | undefined;
+  onPick: (ref: string | undefined) => void;
+  close: () => void;
+  /** Có nút "không màu" (chữ của nút, ví dụ "Không nền"). */
+  none?: string;
+}) {
+  const colors = Object.entries(store.course.theme.tokens.color);
+  return (
+    <div className="qm-swatches" role="group" aria-label="Màu">
+      {colors.map(([name, color]) => (
+        <button
+          key={name}
+          type="button"
+          className="qm-sw"
+          aria-label={`Màu ${name}`}
+          title={`${name} · ${color.toUpperCase()}`}
+          aria-pressed={value?.toUpperCase() === color.toUpperCase()}
+          style={{ background: color }}
+          onClick={() => {
+            onPick(color.toUpperCase());
+            close();
+          }}
+        />
+      ))}
+      {none && (
+        <button
+          type="button"
+          className="qm-choice"
+          aria-pressed={value === 'none'}
+          onClick={() => {
+            onPick('none');
+            close();
+          }}
+        >
+          {none}
+        </button>
+      )}
+      <button
+        type="button"
+        className="qm-choice"
+        aria-pressed={value === undefined}
+        onClick={() => {
+          onPick(undefined);
+          close();
+        }}
+      >
+        Theo theme
+      </button>
+    </div>
+  );
+}
+const pop = (render: (close: () => void) => ReactNode) => render;
+
+/** Mở hộp chọn tệp của trình duyệt (không cần ô ẩn trong trang). */
+export function pickFile(accept: string, onFile: (f: File) => void) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = accept;
+  input.setAttribute('data-testid', 'quick-file');
+  input.style.display = 'none';
+  input.onchange = () => {
+    const f = input.files?.[0];
+    if (f) onFile(f);
+    input.remove();
+  };
+  document.body.appendChild(input);
+  input.click();
+}
+
+// ---------- Ngữ cảnh ----------
+
+export interface QuickCtx {
+  /** Tên ngữ cảnh (dùng cho kiểm tự động: `data-ctx`). */
+  kind: string;
+  /** Chữ nhỏ đầu menu: thứ đang chọn. */
+  title: string;
+  items: QItem[];
+  menu: MenuEntry[];
+}
+
+const styleOf = (o: Obj) => (o.style ?? {}) as ObjStyle;
+const every = (objs: Obj[], f: (o: Obj) => boolean) => objs.length > 0 && objs.every(f);
+
+/** Co khung Text cho khít chữ theo chiều cao (đo chữ trên màn thao tác, như nhấp đúp lề dưới). */
+export function fitTextNow(o: Obj) {
+  const box = document.querySelector<HTMLElement>(
+    `[data-testid="canvas"] [data-oid="${CSS.escape(o.id)}"]`,
+  );
+  const inner = box?.querySelector<HTMLElement>('[data-text-of]');
+  const g = geom.get(o.id);
+  if (!box || !inner || !g) return;
+  const scale = box.getBoundingClientRect().width / Math.max(1, g.w);
+  const range = document.createRange();
+  range.selectNodeContents(inner);
+  const tr = range.getBoundingClientRect();
+  const cs = getComputedStyle(box);
+  const px = (v: string) => parseFloat(v) || 0;
+  const h =
+    tr.height / scale +
+    px(cs.paddingTop) +
+    px(cs.paddingBottom) +
+    px(cs.borderTopWidth) +
+    px(cs.borderBottomWidth) +
+    1;
+  store.breakMerge();
+  setProps([o.id], { h: Math.ceil(h) });
+}
+
+/** Nút "Trong Block" (con của Block): gom lấp đầy, tự do, vị trí, ra khỏi Block vào một popover. */
+function inBlockItem(objs: Obj[]): QItem | null {
+  if (!every(objs, (o) => !!o.parent)) return null;
+  const ids = objs.map((o) => o.id);
+  const flow = every(objs, (o) => !o.free);
+  const free = every(objs, (o) => !!o.free);
+  const filled = (axis: 'w' | 'h') => every(objs, (o) => o.sizing?.[axis] === 'fill');
+  const toggleFill = (axis: 'w' | 'h') => {
+    if (!filled(axis)) return void fillInBlock(ids, axis);
+    for (const o of objs) {
+      const m = geom.get(o.id);
+      setProps([o.id], {
+        sizing: { ...(o.sizing ?? {}), [axis]: 'fixed' },
+        ...(m ? { [axis]: Math.round(m[axis]) } : {}),
+      });
+    }
+  };
+  return {
+    id: 'inBlock',
+    label: 'Trong Block',
+    text: 'Trong Block ▾',
+    title: 'Lấp đầy, tự do, vị trí trong dòng, ra khỏi Block',
+    prio: 2,
+    multi: true,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={[
+          ...(flow
+            ? [
+                { label: '↔ Lấp đầy ngang', pressed: filled('w'), run: () => toggleFill('w') },
+                { label: '↕ Lấp đầy dọc', pressed: filled('h'), run: () => toggleFill('h') },
+              ]
+            : []),
+          { label: 'Tự do trong Block', pressed: free, run: () => setFreeInBlock(ids, !free) },
+          ...(flow && objs.length === 1
+            ? [
+                { label: '← Lên trước', run: () => moveInFlow(ids[0], -1) },
+                { label: 'Ra sau →', run: () => moveInFlow(ids[0], 1) },
+              ]
+            : []),
+          { label: 'Ra khỏi Block', run: () => leaveBlock(ids) },
+        ]}
+      />
+    )),
+  };
+}
+
+function textItems(objs: Obj[]): QItem[] {
+  const ids = objs.map((o) => o.id);
+  const o = objs[0];
+  const st = styleOf(o);
+  const sizes: ObjStyle['size'][] = ['S', 'M', 'L', 'XL'];
+  return [
+    {
+      id: 'editText',
+      icon: 'text',
+      label: 'Sửa chữ',
+      title: 'Sửa chữ tại chỗ (Enter)',
+      keys: 'Enter',
+      prio: 1,
+      run: () => enterObject(o.id),
+    },
+    {
+      id: 'size',
+      label: 'Cỡ chữ',
+      text: `Cỡ ${typeof st.size === 'string' ? st.size : 'M'} ▾`,
+      prio: 2,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={sizes.map((s) => ({
+            label: String(s),
+            pressed: (st.size ?? 'M') === s,
+            run: () => setStyle(ids, { size: s }),
+          }))}
+        />
+      )),
+    },
+    {
+      id: 'align',
+      label: 'Căn ngang',
+      text: 'Căn ▾',
+      prio: 3,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={(
+            [
+              ['left', 'Trái'],
+              ['center', 'Giữa'],
+              ['right', 'Phải'],
+            ] as const
+          ).map(([v, l]) => ({
+            label: l,
+            pressed: st.align === v,
+            run: () => setStyle(ids, { align: v }),
+          }))}
+        />
+      )),
+    },
+    {
+      id: 'color',
+      label: 'Màu chữ',
+      text: 'Màu ▾',
+      prio: 3,
+      multi: true,
+      pop: pop((close) => (
+        <Swatches value={st.color} onPick={(c) => setStyle(ids, { color: c })} close={close} />
+      )),
+    },
+    {
+      id: 'fit',
+      label: 'Co khít chữ',
+      title: 'Co chiều cao khung cho vừa khít chữ',
+      prio: 4,
+      off: !!o.parent && !o.free && o.sizing?.h === 'fill',
+      run: () => fitTextNow(o),
+    },
+    fillItem(objs, 5, 'Nền của khung chữ: màu theme, không nền, hoặc theo theme'),
+    {
+      id: 'valign',
+      label: 'Căn dọc',
+      prio: 8,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={(
+            [
+              ['top', 'Trên'],
+              ['middle', 'Giữa'],
+              ['bottom', 'Dưới'],
+            ] as const
+          ).map(([v, l]) => ({
+            label: l,
+            pressed: st.valign === v,
+            run: () => setStyle(ids, { valign: v }),
+          }))}
+        />
+      )),
+    },
+    { id: 'addText', label: '+ Thêm nội dung', prio: 9, run: () => addTextContent(o.id) },
+    {
+      id: 'readAudio',
+      icon: 'volume',
+      label: 'Tải âm đọc…',
+      prio: 9,
+      run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
+    },
+    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o, store.getState().shown[o.id] ?? 0)) : []),
+  ];
+}
+
+function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
+  const ids = objs.map((o) => o.id);
+  const o = objs[0];
+  const items = o.img?.items ?? [];
+  const at = Math.min(shown[o.id] ?? 0, Math.max(0, items.length - 1));
+  const item = items[at] ?? { kind: 'color' as const };
+  const ratio = (o.img?.ratio as ImageRatio | undefined) ?? 'free';
+  const shape = item.shape ?? 'rect';
+  const list: QItem[] = [];
+  if (item.kind === 'color') {
+    list.push({
+      id: 'imgColor',
+      label: 'Màu',
+      text: 'Màu ▾',
+      prio: 1,
+      multi: true,
+      pop: pop((close) => (
+        <Swatches
+          value={styleOf(o).fill as string | undefined}
+          onPick={(c) => setStyle(ids, { fill: c })}
+          close={close}
+        />
+      )),
+    });
+  } else {
+    list.push({
+      id: 'changeImage',
+      icon: 'image',
+      label: 'Đổi ảnh…',
+      text: 'Đổi ảnh',
+      prio: 1,
+      run: () =>
+        pickFile('image/*', (f) =>
+          attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
+            const its = d.img?.items?.length ? d.img.items : [{ kind: 'image' as const }];
+            d.img = {
+              ...(d.img ?? {}),
+              items: its.map((it, i) =>
+                i === Math.min(at, its.length - 1) ? { ...it, kind: 'image', src: ref } : it,
+              ),
+            };
+          }),
+        ),
+    });
+    if (item.kind === 'image' && item.src)
+      list.push({
+        id: 'crop',
+        label: 'Chỉnh khung ảnh',
+        prio: 2,
+        run: () => store.select([o.id], { cropping: o.id }),
+      });
+  }
+  list.push(
+    {
+      id: 'ratio',
+      label: 'Tỉ lệ',
+      text: `${ratio === 'free' ? 'Tự do' : ratio} ▾`,
+      prio: 3,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={(['free', '1:1', '4:3', '3:4', '16:9'] as ImageRatio[]).map((r) => ({
+            label: r === 'free' ? 'Tự do' : r,
+            pressed: ratio === r,
+            run: () => setImageRatio(ids, r),
+          }))}
+        />
+      )),
+    },
+    {
+      id: 'shape',
+      label: 'Dạng hình',
+      text: shape === 'circle' ? 'Tròn ▾' : 'Chữ nhật ▾',
+      prio: 4,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[
+            { label: 'Chữ nhật', pressed: shape === 'rect', run: () => setImageShape(ids, 'rect') },
+            { label: 'Tròn', pressed: shape === 'circle', run: () => setImageShape(ids, 'circle') },
+          ]}
+        />
+      )),
+    },
+    { id: 'addImage', label: '+ Thêm hình', prio: 5, run: () => addImageItem(o.id) },
+  );
+  if (items.length > 1 && objs.length === 1) {
+    // Bộ chuyển ‹ Hình x / y › (kiểm tay 0.6.21 C4): ‹ › hai bên ô hình; ô hình có biểu tượng ảnh,
+    // bấm mở bảng màu (hình màu đặc) và "Tải ảnh lên" cho hình đang hiện.
+    const n = items.length;
+    list.unshift(
+      {
+        id: 'prevImage',
+        label: 'Hình trước',
+        icon: 'chevronLeft',
+        prio: 0,
+        off: at === 0,
+        run: () => showItem(o.id, at - 1),
+      },
+      {
+        id: 'imageAt',
+        label: `Hình ${at + 1} / ${n}`,
+        text: `Hình ${at + 1}/${n} ▾`,
+        title: 'Màu hoặc ảnh của hình đang hiện',
+        prio: 0,
+        pop: pop((close) => <QuickImageItem o={o} at={at} close={close} />),
+      },
+      {
+        id: 'nextImage',
+        label: 'Hình sau',
+        icon: 'chevronRight',
+        prio: 0,
+        off: at >= n - 1,
+        run: () => showItem(o.id, at + 1),
+      },
+    );
+  }
+  if (objs.length === 1) {
+    // Chữ trên hình sửa tại chỗ (như Canva: nháy đúp ảnh vẫn là cắt ảnh).
+    list.push({
+      id: 'editImgText',
+      label: item.text ? 'Sửa chữ' : '+ Thêm chữ',
+      title: 'Sửa chữ trên hình tại chỗ',
+      prio: 2,
+      run: () => {
+        if (!item.text) setImageItem(o.id, { text: 'Chữ' }, at);
+        store.select([o.id], { editing: o.id, editPath: 'img.text' });
+      },
+    });
+    list.push(...previewItem(o, 6, objAudio(o, at)));
+  }
+  list.push({
+    id: 'imageAudio',
+    icon: 'volume',
+    label: 'Tải âm theo hình…',
+    prio: 9,
+    run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
+  });
+  return list;
+}
+
+/** Bảng của ô ‹ Hình x / y ›: màu đặc theo bảng màu theme, hoặc tải ảnh lên cho hình đang hiện. */
+function QuickImageItem({ o, at, close }: { o: Obj; at: number; close: () => void }) {
+  const item = o.img?.items?.[at];
+  return (
+    <div className="qm-imgitem" data-testid="quick-image-item">
+      <button
+        type="button"
+        className="qm-choice"
+        data-testid="quick-image-upload"
+        onClick={() => {
+          close();
+          pickFile('image/*', (f) =>
+            attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
+              const its = d.img?.items?.length ? d.img.items : [{ kind: 'image' as const }];
+              d.img = {
+                ...(d.img ?? {}),
+                items: its.map((it, i) =>
+                  i === Math.min(at, its.length - 1) ? { ...it, kind: 'image', src: ref } : it,
+                ),
+              };
+            }),
+          );
+        }}
+      >
+        Tải ảnh lên…
+      </button>
+      <Swatches
+        value={item?.kind === 'color' ? (item.color as string | undefined) : undefined}
+        onPick={(c) =>
+          setImageItem(o.id, { kind: 'color', color: c, src: undefined, crop: undefined }, at)
+        }
+        close={close}
+      />
+    </div>
+  );
+}
+
+/** "+ Trigger khi bấm": popover chọn layer sẽ hiện (chi tiết chỉnh ở Panel › Trigger). */
+function triggerItem(o: Obj, prio: number): QItem {
+  const layers = store.slide.layers.filter((l) => !l.base);
+  return {
+    id: 'trigger',
+    label: '+ Trigger khi bấm',
+    text: '+ Trigger ▾',
+    prio,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={[
+          ...layers.map((l) => ({
+            label: `Hiện layer "${l.name}"`,
+            run: () => void addClickTrigger(o.id, l.id),
+          })),
+          { label: 'Trigger trống (chỉnh ở Panel)', run: () => void addClickTrigger(o.id, null) },
+        ]}
+      />
+    )),
+  };
+}
+const layerItem = (o: Obj, prio: number): QItem => ({
+  id: 'ownLayer',
+  label: 'Tạo layer',
+  title: 'Tạo layer từ đối tượng: bấm đối tượng thì hiện layer',
+  prio,
+  run: () => createOwnedLayer(o.id),
+});
+/** Nền (Text, Block): một nút mở bảng màu theme, có "Không nền" và "Theo theme" (như Canva, PowerPoint). */
+const fillItem = (objs: Obj[], prio: number, title: string): QItem => ({
+  id: 'fill',
+  label: 'Nền',
+  text: 'Nền ▾',
+  title,
+  prio,
+  multi: true,
+  pressed: every(objs, (x) => !!x.style?.fill && x.style.fill !== 'none'),
+  pop: pop((close) => (
+    <Swatches
+      value={styleOf(objs[0]).fill as string | undefined}
+      none="Không nền"
+      onPick={(c) =>
+        setStyle(
+          objs.map((o) => o.id),
+          { fill: c },
+        )
+      }
+      close={close}
+    />
+  )),
+});
+const colorItem = (objs: Obj[], key: 'fill' | 'color', label: string, prio: number): QItem => ({
+  id: `color-${key}`,
+  label,
+  text: `${label} ▾`,
+  prio,
+  multi: true,
+  pop: pop((close) => (
+    <Swatches
+      value={styleOf(objs[0])[key] as string | undefined}
+      onPick={(c) =>
+        setStyle(
+          objs.map((o) => o.id),
+          { [key]: c },
+        )
+      }
+      close={close}
+    />
+  )),
+});
+
+function buttonItems(objs: Obj[]): QItem[] {
+  const o = objs[0];
+  const ids = objs.map((x) => x.id);
+  const press = String(o.fx?.press ?? 'theme');
+  return [
+    {
+      id: 'editText',
+      icon: 'text',
+      label: 'Sửa chữ',
+      title: 'Sửa chữ tại chỗ (Enter)',
+      keys: 'Enter',
+      prio: 1,
+      run: () => enterObject(o.id),
+    },
+    colorItem(objs, 'fill', 'Màu nút', 2),
+    {
+      id: 'press',
+      label: 'Kiểu bấm',
+      text: 'Kiểu bấm ▾',
+      prio: 3,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={PRESS_FX.map((p) => ({
+            label: PRESS_LABEL[p] ?? p,
+            pressed: press === p,
+            run: () => setFx(ids, { press: p }),
+          }))}
+        />
+      )),
+    },
+    triggerItem(o, 4),
+    layerItem(o, 5),
+    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o)) : []),
+  ];
+}
+
+function lineItems(objs: Obj[]): QItem[] {
+  const ids = objs.map((o) => o.id);
+  const st = styleOf(objs[0]);
+  return [
+    colorItem(objs, 'color', 'Màu', 1),
+    {
+      id: 'strokeW',
+      label: 'Độ dày',
+      text: 'Độ dày ▾',
+      prio: 2,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[2, 4, 8, 12, 16].map((w) => ({
+            label: `${w}`,
+            pressed: st.strokeW === w,
+            run: () => setStyle(ids, { strokeW: w }),
+          }))}
+        />
+      )),
+    },
+    {
+      id: 'cap',
+      label: 'Đầu nét',
+      text: 'Đầu nét ▾',
+      prio: 3,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[
+            {
+              label: 'Tròn',
+              pressed: st.cap !== 'butt',
+              run: () => setStyle(ids, { cap: 'round' }),
+            },
+            {
+              label: 'Vuông',
+              pressed: st.cap === 'butt',
+              run: () => setStyle(ids, { cap: 'butt' }),
+            },
+          ]}
+        />
+      )),
+    },
+  ];
+}
+
+function backdropItems(objs: Obj[]): QItem[] {
+  const ids = objs.map((o) => o.id);
+  const o = objs[0];
+  const op = styleOf(o).opacity;
+  const frame = store.course.frame;
+  const covered = o.x <= 0 && o.y <= 0 && o.w >= frame.w && o.h >= frame.h;
+  return [
+    colorItem(objs, 'fill', 'Màu', 1),
+    {
+      id: 'opacity',
+      label: 'Độ đậm',
+      text: 'Độ đậm ▾',
+      prio: 2,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[0.25, 0.5, 0.75, 1].map((v) => ({
+            label: `${v * 100}%`,
+            pressed: op === v,
+            run: () => setStyle(ids, { opacity: v }),
+          }))}
+        />
+      )),
+    },
+    {
+      id: 'cover',
+      label: 'Phủ kín khung',
+      prio: 3,
+      pressed: covered,
+      off: covered,
+      run: () => coverFrame(o.id),
+    },
+  ];
+}
+
+function mediaItems(objs: Obj[]): QItem[] {
+  const o = objs[0];
+  const video = o.type === 'video';
+  const cfg = (patch: Record<string, unknown>) =>
+    setProps([o.id], { config: { ...o.config, ...patch } });
+  const src = typeof o.config?.src === 'string' && o.config.src ? o.config.src : null;
+  const list: QItem[] = [
+    ...(video ? [] : previewItem(o, 1, src)),
+    {
+      id: 'mediaFile',
+      icon: 'upload',
+      label: video ? 'Tải video lên…' : 'Tải âm thanh lên…',
+      text: 'Tải lên',
+      prio: 1,
+      run: () =>
+        pickFile(video ? 'video/*' : 'audio/*', (f) =>
+          attachAsset(f, video ? 'video' : 'audio', 'Đổi tệp media', o.id, (d, ref) => {
+            d.config = { ...d.config, src: ref };
+          }),
+        ),
+    },
+    {
+      id: 'mediaLink',
+      label: 'Link…',
+      prio: 2,
+      run: () =>
+        void confirmDialog({
+          title: 'Link media',
+          input: {
+            label: 'Link',
+            value:
+              typeof o.config?.src === 'string' && !o.config.src.startsWith('asset:')
+                ? o.config.src
+                : '',
+          },
+          confirmLabel: 'Đặt link',
+        }).then((r) => r.ok && cfg({ src: r.value.trim() || null })),
+    },
+  ];
+  if (!video) list.push(badgePosItem(o, 3));
+  return list;
+}
+
+/** Vị trí biểu tượng media ở góc đối tượng. */
+function badgePosItem(o: Obj, prio: number): QItem {
+  return {
+    id: 'badgePos',
+    label: 'Vị trí biểu tượng',
+    text: 'Vị trí ▾',
+    prio,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={(
+          [
+            ['tl', '↖ Trên trái'],
+            ['tr', '↗ Trên phải'],
+            ['bl', '↙ Dưới trái'],
+            ['br', '↘ Dưới phải'],
+          ] as const
+        ).map(([v, l]) => ({
+          label: l,
+          pressed: (o.config?.badgePos ?? 'tr') === v,
+          run: () => setConfig(o.id, { badgePos: v }),
+        }))}
+      />
+    )),
+  };
+}
+
+/** Quick menu của biểu tượng loa (âm của hình / nội dung đang hiện). */
+function badgeItems(o: Obj, at: number): QItem[] {
+  const list = o.audios ?? [];
+  // Âm đang dùng: âm riêng của hình / nội dung này, không có thì âm đầu (dùng chung).
+  const index = list[at] ? at : 0;
+  return [
+    ...previewItem(o, 1, objAudio(o, at)),
+    {
+      id: 'badgeFile',
+      icon: 'upload',
+      label: 'Đổi âm thanh…',
+      prio: 2,
+      run: () => pickFile('audio/*', (f) => setAudioFileAt(o.id, index, f)),
+    },
+    badgePosItem(o, 3),
+    {
+      id: 'badgeRemove',
+      label: 'Gỡ âm',
+      prio: 4,
+      danger: true,
+      run: () => void removeAudioAt(o.id, index),
+    },
+    {
+      id: 'badgeBack',
+      label: '← Đối tượng',
+      title: 'Về quick menu của đối tượng',
+      prio: 5,
+      run: () => store.ui({ part: null }),
+    },
+  ];
+}
+
+function iconItems(objs: Obj[]): QItem[] {
+  return [
+    {
+      id: 'iconPick',
+      label: 'Đổi icon',
+      text: 'Icon ▾',
+      prio: 1,
+      multi: true,
+      pop: pop((close) => (
+        <div className="qm-icons" role="group" aria-label="Biểu tượng" data-lecture="icons">
+          {LECTURE_ICON_NAMES.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className="pn-iconbtn"
+              aria-label={`Biểu tượng ${n}`}
+              aria-pressed={objs.every((o) => o.config?.icon === n)}
+              onClick={() => {
+                objs.forEach((o) => setProps([o.id], { config: { ...o.config, icon: n } }));
+                close();
+              }}
+            >
+              <LectureIcon name={n} />
+            </button>
+          ))}
+        </div>
+      )),
+    },
+    colorItem(objs, 'color', 'Màu', 2),
+  ];
+}
+
+/** Quiz vùng bấm chứa Hotspot này (Hotspot là đáp án của quiz: G7). */
+function zoneQuiz(o: Obj): Obj | null {
+  for (const l of store.slide.layers)
+    for (const q of l.objects)
+      if (
+        q.type === 'hotspotQuiz' &&
+        Array.isArray(q.config?.zones) &&
+        (q.config.zones as string[]).includes(o.id)
+      )
+        return q;
+  return null;
+}
+
+function hotspotItems(objs: Obj[]): QItem[] {
+  const o = objs[0];
+  const shape = String(o.config?.shape ?? 'rect');
+  const list: QItem[] = [];
+  const quiz = objs.length === 1 ? zoneQuiz(o) : null;
+  if (quiz) {
+    const correct = (Array.isArray(quiz.config?.correct) ? quiz.config.correct : []) as string[];
+    const right = correct.includes(o.id);
+    list.push(
+      {
+        id: 'zoneRight',
+        label: right ? 'Vùng đúng ✓' : 'Đặt là vùng đúng',
+        prio: 1,
+        pressed: right,
+        run: () =>
+          editCard(quiz.id, 'Sửa quiz', (d) => {
+            d.correct = right ? correct.filter((z) => z !== o.id) : [...correct, o.id];
+          }),
+      },
+      {
+        id: 'toQuiz',
+        label: `→ ${quiz.name}`,
+        title: 'Chọn quiz chứa vùng này',
+        prio: 2,
+        run: () => selectAnywhere(quiz.id),
+      },
+    );
+  }
+  list.push(
+    {
+      id: 'hsShape',
+      label: 'Dạng vùng bấm',
+      text: shape === 'circle' ? 'Tròn ▾' : 'Chữ nhật ▾',
+      prio: 3,
+      multi: true,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[
+            {
+              label: 'Chữ nhật',
+              pressed: shape !== 'circle',
+              run: () => objs.forEach((x) => setConfig(x.id, { shape: 'rect' })),
+            },
+            {
+              label: 'Tròn',
+              pressed: shape === 'circle',
+              run: () => objs.forEach((x) => setConfig(x.id, { shape: 'circle' })),
+            },
+          ]}
+        />
+      )),
+    },
+    triggerItem(o, 4),
+    layerItem(o, 5),
+  );
+  return list;
+}
+
+/** Chọn một đối tượng ở bất kỳ layer nào của slide đang mở (chuyển layer nếu cần). */
+function selectAnywhere(id: string) {
+  const layer = store.slide.layers.find((l) => l.objects.some((x) => x.id === id));
+  if (!layer) return;
+  if (layer.id !== store.getState().layerId) store.gotoLayer(layer.id);
+  const o = findObj(store.layer, id);
+  store.select([id], { scope: o?.parent ?? null, groupScope: null });
+}
+
+function blockItems(objs: Obj[]): QItem[] {
+  const o = objs[0];
+  const lay = o.layout ?? { mode: 'flex' as const };
+  const grid = lay.mode === 'grid';
+  const row = (lay.dir ?? 'row') === 'row';
+  const spacingDefault = lay.gap === BLOCK_SPACING.gap && lay.padding === BLOCK_SPACING.padding;
+  const list: QItem[] = [];
+  if (!grid)
+    list.push({
+      id: 'dir',
+      label: 'Hướng dàn',
+      text: row ? '⇄ Ngang ▾' : '⇅ Dọc ▾',
+      prio: 1,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[
+            { label: '⇄ Ngang', pressed: row, run: () => setLayout(o.id, { dir: 'row' }) },
+            { label: '⇅ Dọc', pressed: !row, run: () => setLayout(o.id, { dir: 'column' }) },
+          ]}
+        />
+      )),
+    });
+  list.push({
+    id: 'blockAlign',
+    label: 'Căn trong Block',
+    text: 'Căn ▾',
+    prio: 2,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={[
+          ...(['start', 'center', 'end'] as const).map((v) => ({
+            label: `Dòng: ${{ start: 'đầu', center: 'giữa', end: 'cuối' }[v]}`,
+            pressed: (lay.justify ?? 'start') === v,
+            run: () => setLayout(o.id, { justify: v }),
+          })),
+          ...(['start', 'center', 'end', 'stretch'] as const).map((v) => ({
+            label: `Chiều kia: ${{ start: 'đầu', center: 'giữa', end: 'cuối', stretch: 'giãn' }[v]}`,
+            pressed: (lay.align ?? 'stretch') === v,
+            run: () => setLayout(o.id, { align: v }),
+          })),
+        ]}
+      />
+    )),
+  });
+  if (grid)
+    list.push(
+      {
+        id: 'addRow',
+        label: '+ Thêm hàng',
+        prio: 3,
+        title: 'Thêm một hàng ô trống vào cuối lưới',
+        run: () => void addGridLine(o.id, 'row'),
+      },
+      {
+        id: 'addCol',
+        label: '+ Thêm cột',
+        prio: 3,
+        title: 'Thêm một cột ô trống vào bên phải lưới',
+        run: () => void addGridLine(o.id, 'col'),
+      },
+    );
+  else
+    list.push({
+      id: 'addChild',
+      label: `+ ${addChildLabel(o)}`,
+      prio: 3,
+      run: () => void addBlockChild(o.id),
+    });
+  list.push(
+    {
+      id: 'resetSpacing',
+      label: 'Đặt lại khoảng cách, lề',
+      prio: 4,
+      off: spacingDefault,
+      run: () => void resetBlockSpacing(o.id),
+    },
+    fillItem([o], 5, 'Nền của Block: màu theme, không nền, hoặc theo theme'),
+    {
+      id: 'saveTpl',
+      label: 'Lưu vào Mẫu của tôi…',
+      prio: 8,
+      run: () => void saveBlockTemplate(o.id),
+    },
+    {
+      id: 'unwrap',
+      label: 'Bỏ Block',
+      title: 'Bỏ Block, giữ các con',
+      prio: 9,
+      run: () => unwrapBlock(o.id),
+    },
+    {
+      id: 'clip',
+      label: 'Cắt phần tràn',
+      prio: 9,
+      pressed: !!o.clip,
+      run: () => setProps([o.id], { clip: !o.clip }),
+    },
+  );
+  if (!grid)
+    list.push({
+      id: 'wrap',
+      label: 'Xuống dòng',
+      prio: 9,
+      pressed: !!lay.wrap,
+      run: () => setLayout(o.id, { wrap: !lay.wrap }),
+    });
+  return list;
+}
+
+/** Căn 6 hướng và chia đều (nhiều đối tượng, nhóm). */
+function arrangeItem(n: number, prio: number): QItem {
+  return {
+    id: 'arrange',
+    label: 'Căn và chia đều',
+    text: 'Căn ▾',
+    prio,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={[
+          { label: 'Căn trái', run: () => alignSelection('left') },
+          { label: 'Căn giữa ngang', run: () => alignSelection('hcenter') },
+          { label: 'Căn phải', run: () => alignSelection('right') },
+          { label: 'Căn trên', run: () => alignSelection('top') },
+          { label: 'Căn giữa dọc', run: () => alignSelection('vcenter') },
+          { label: 'Căn dưới', run: () => alignSelection('bottom') },
+          ...(n >= 3
+            ? [
+                { label: 'Chia đều ngang', run: () => distributeSelection('h') },
+                { label: 'Chia đều dọc', run: () => distributeSelection('v') },
+              ]
+            : []),
+          { label: 'Đồng cỡ (theo đối tượng chọn đầu)', run: matchSize },
+        ]}
+      />
+    )),
+  };
+}
+
+/** Hạ độ ưu tiên (nút của cấp ngoài khi đang ở một phần). */
+const later = (items: QItem[]): QItem[] => items.map((i) => ({ ...i, prio: i.prio + 10 }));
+
+function cardItems(o: Obj, part: string | null): { kind: string; items: QItem[] } {
+  const card = o.card as unknown as CardData;
+  const def = part ? FORM_PARTS[card.form]?.find((d) => d.key === part) : null;
+  // Phần đang chọn: nút của phần trước, nút của cả card lùi sau (thường vào `⋯`).
+  if (part)
+    return {
+      kind: 'card-part',
+      items: [...partItems(o, part, def?.label ?? part, !!def), ...later(cardItems(o, null).items)],
+    };
+  const items: QItem[] = [
+    {
+      id: 'preset',
+      label: 'Đổi mẫu',
+      text: 'Đổi mẫu ▾',
+      prio: 1,
+      pop: pop(() => <QuickPresets o={o} />),
+    },
+    { id: 'parts', label: 'Phần', text: 'Phần ▾', prio: 2, pop: pop(() => <QuickParts o={o} />) },
+  ];
+  if (hasFormFields(o))
+    items.push({
+      id: 'form',
+      label: 'Riêng của dạng',
+      text: 'Dạng ▾',
+      prio: 3,
+      pop: pop(() => <QuickForm o={o} />),
+    });
+  items.push({
+    id: 'saveTpl',
+    label: 'Lưu vào Mẫu của tôi…',
+    text: 'Lưu mẫu',
+    prio: 4,
+    run: () => void saveCardTemplate(o.id),
+  });
+  return { kind: 'card', items };
+}
+
+/** Một phần của card / quiz đang chọn: sửa chữ, tắt phần, về card. */
+function partItems(o: Obj, part: string, label: string, switchable: boolean): QItem[] {
+  const textEl = () =>
+    document.querySelector<HTMLElement>(
+      `[data-testid="canvas"] [data-oid="${CSS.escape(o.id)}"] [data-part="${CSS.escape(part)}"] [data-edit], [data-testid="canvas"] [data-oid="${CSS.escape(o.id)}"] [data-edit][data-part="${CSS.escape(part)}"]`,
+    );
+  const items: QItem[] = [];
+  if (textEl())
+    items.push({
+      id: 'editPart',
+      label: 'Sửa chữ',
+      prio: 1,
+      run: () => {
+        const el = textEl();
+        if (el) store.select([o.id], { editing: o.id, editPath: el.dataset.edit!, part });
+      },
+    });
+  if (switchable)
+    items.push({
+      id: 'partOff',
+      label: `Tắt phần ${label}`,
+      prio: 2,
+      run: () => {
+        editCard<{ parts?: Record<string, boolean> }>(o.id, 'Bật / tắt phần', (c) => {
+          c.parts = { ...(c.parts ?? {}), [part]: false };
+        });
+        store.ui({ part: null });
+      },
+    });
+  items.push({
+    id: 'backCard',
+    label: o.type === 'quizCard' ? '← Quiz' : '← Card',
+    title: 'Về cả card (Esc)',
+    keys: 'Esc',
+    prio: 3,
+    run: () => store.ui({ part: null }),
+  });
+  return items;
+}
+
+/** Quiz Card: ngữ cảnh theo câu đang hiện (G6) + Chấm, Đổi mẫu, Phần (G4). */
+function quizCardItems(
+  o: Obj,
+  part: string | null,
+  shown: Record<string, number>,
+): { kind: string; items: QItem[] } {
+  const quiz = o.quiz as unknown as QuizData;
+  if (part?.startsWith('opt:')) {
+    const at = Math.min(quiz.questions.length - 1, Math.max(0, shown[o.id] ?? 0));
+    const q = quiz.questions[at];
+    const j = (q?.options ?? []).findIndex((x) => x.id === part.slice(4));
+    const op = q?.options?.[j];
+    if (op)
+      return {
+        kind: 'quiz-option',
+        items: [
+          {
+            id: 'optPic',
+            label: `Hình đáp án ${j + 1}`,
+            text: 'Hình ▾',
+            title: 'Tải ảnh, chọn icon hoặc emoji',
+            prio: 1,
+            pop: pop((close) => (
+              <OptionPicMenu
+                o={o}
+                base={`questions.${at}.options.${j}`}
+                op={op}
+                n={j + 1}
+                close={close}
+              />
+            )),
+          },
+          {
+            id: 'backQuiz',
+            label: '← Quiz',
+            title: 'Về cả quiz (Esc)',
+            keys: 'Esc',
+            prio: 2,
+            run: () => store.ui({ part: null }),
+          },
+        ],
+      };
+  }
+  if (part && part !== 'opts') {
+    const def = QUIZ_PARTS.find((d) => d.key === part);
+    return {
+      kind: 'card-part',
+      items: [
+        ...partItems(o, part, def?.label ?? part, !!def),
+        ...later(quizCardItems(o, null, shown).items),
+      ],
+    };
+  }
+  const n = quiz.questions.length;
+  const at = Math.min(n - 1, Math.max(0, shown[o.id] ?? 0));
+  const q = quiz.questions[at];
+  const editQ = (label: string, fn: (d: NonNullable<typeof q>) => void) =>
+    editCard<QuizData>(o.id, label, (d) => d.questions[at] && fn(d.questions[at]));
+  // Bộ chuyển ‹ Câu x / y › (SPEC §5.1, bản 1.4): nút ‹ › nằm hai bên ô câu.
+  const items: QItem[] = [
+    ...(n > 1
+      ? [
+          {
+            id: 'prevQ',
+            label: 'Câu trước',
+            icon: 'chevronLeft' as const,
+            prio: 1,
+            off: at === 0,
+            run: () => showItem(o.id, at - 1),
+          },
+        ]
+      : []),
+    {
+      id: 'question',
+      label: `Câu ${at + 1} / ${n}`,
+      text: `Câu ${at + 1}/${n} ▾`,
+      title: 'Kiểu câu, câu hỏi, đáp án, đáp án đúng',
+      prio: 1,
+      pop: pop(() => <QuickQuestion o={o} />),
+    },
+    ...(n > 1
+      ? [
+          {
+            id: 'nextQ',
+            label: 'Câu sau',
+            icon: 'chevronRight' as const,
+            prio: 1,
+            off: at >= n - 1,
+            run: () => showItem(o.id, at + 1),
+          },
+        ]
+      : []),
+  ];
+  if (q) {
+    const choice = q.kind === 'one' || q.kind === 'many' || q.kind === 'tf';
+    const paired = q.kind === 'dnd-pairs' || q.kind === 'dnd-topbottom' || q.kind === 'link';
+    if (choice)
+      items.push({
+        id: 'addOption',
+        label: q.kind === 'tf' ? '+ Dòng' : '+ Đáp án',
+        prio: 2,
+        off: (q.options ?? []).length >= 8,
+        run: () =>
+          editQ(
+            'Thêm đáp án',
+            (d) =>
+              void (d.options = [
+                ...(d.options ?? []),
+                { id: newId('op'), text: 'Đáp án', img: null, emoji: null },
+              ]),
+          ),
+      });
+    if (paired)
+      items.push({
+        id: 'addPair',
+        label: '+ Cặp',
+        prio: 2,
+        off: (q.pairs ?? []).length >= 8,
+        run: () =>
+          editQ(
+            'Thêm cặp',
+            (d) => void (d.pairs = [...(d.pairs ?? []), { item: 'Thẻ', target: 'Đích' }]),
+          ),
+      });
+  }
+  items.push(
+    {
+      id: 'addQuestion',
+      label: '+ Câu',
+      prio: 3,
+      off: n >= 20,
+      run: () => {
+        editCard<QuizData>(o.id, 'Thêm câu', (d) => {
+          d.questions.push(newQuestion(quizPreset(d.preset)?.kinds[0] ?? 'one', d.preset));
+        });
+        showItem(o.id, n);
+      },
+    },
+    {
+      id: 'grade',
+      label: 'Chấm',
+      text: 'Chấm ▾',
+      title: 'Bài kiểm tra, lượt thử, ngưỡng đạt, xáo đáp án',
+      prio: 4,
+      pop: pop(() => <QuickGrade o={o} />),
+    },
+    {
+      id: 'preset',
+      label: 'Đổi mẫu',
+      text: 'Đổi mẫu ▾',
+      prio: 5,
+      pop: pop(() => <QuickPresets o={o} />),
+    },
+    { id: 'parts', label: 'Phần', text: 'Phần ▾', prio: 6, pop: pop(() => <QuickParts o={o} />) },
+  );
+  if (n > 1)
+    items.push({
+      id: 'delQuestion',
+      label: `Xóa câu ${at + 1}`,
+      prio: 9,
+      danger: true,
+      run: () =>
+        void confirmDialog({
+          title: `Xóa câu ${at + 1}?`,
+          body: 'Câu này và các đáp án của nó sẽ bị xóa (hoàn tác được).',
+          confirmLabel: 'Xóa',
+          danger: true,
+        }).then((r) => {
+          if (!r.ok) return;
+          editCard<QuizData>(o.id, 'Xóa câu', (d) => void d.questions.splice(at, 1));
+          showItem(o.id, Math.max(0, Math.min(at, n - 2)));
+        }),
+    });
+  items.push({
+    id: 'saveTpl',
+    label: 'Lưu vào Mẫu của tôi…',
+    prio: 9,
+    run: () => void saveCardTemplate(o.id),
+  });
+  return { kind: 'quiz', items };
+}
+
+/** Quiz đối tượng: cả quiz, hoặc một đáp án đang chọn (part = "opt:<chỉ số>", G7). */
+function quizObjItems(o: Obj, part: string | null): { kind: string; items: QItem[] } {
+  const c = o.config ?? {};
+  const options = (Array.isArray(c.options) ? c.options : []) as string[];
+  const answer = (Array.isArray(c.answer) ? c.answer : []).map(Number);
+  const multi = o.type === 'pickMany';
+  const opt = part?.startsWith('opt:') ? Number(part.slice(4)) : -1;
+  if (opt >= 0 && opt < options.length) {
+    const right = answer.includes(opt);
+    return {
+      kind: 'quiz-answer',
+      items: [
+        {
+          id: 'answerRight',
+          label: right ? 'Đáp án đúng ✓' : 'Đặt là đáp án đúng',
+          prio: 1,
+          pressed: right,
+          run: () =>
+            editCard(o.id, 'Sửa quiz', (d) => {
+              const rest = answer.filter((a) => a !== opt);
+              d.answer = right ? rest : multi ? [...rest, opt].sort() : [opt];
+            }),
+        },
+        {
+          id: 'addOption',
+          label: '+ Thêm đáp án',
+          prio: 2,
+          off: options.length >= 12,
+          run: () => editCard(o.id, 'Sửa quiz', (d) => void (d.options = [...options, 'Đáp án'])),
+        },
+        {
+          id: 'delOption',
+          label: 'Xóa đáp án',
+          prio: 3,
+          danger: true,
+          off: options.length <= 2,
+          run: () =>
+            void confirmDialog({
+              title: `Xóa đáp án "${options[opt]}"?`,
+              body: 'Hoàn tác được bằng Ctrl Z.',
+              confirmLabel: 'Xóa',
+              danger: true,
+            }).then((r) => {
+              if (!r.ok) return;
+              editCard(o.id, 'Sửa quiz', (d) => {
+                d.options = options.filter((_, k) => k !== opt);
+                d.answer = answer.filter((a) => a !== opt).map((a) => (a > opt ? a - 1 : a));
+              });
+              store.ui({ part: null });
+            }),
+        },
+        {
+          id: 'backQuiz',
+          label: '← Quiz',
+          title: 'Về cả quiz (Esc)',
+          keys: 'Esc',
+          prio: 4,
+          run: () => store.ui({ part: null }),
+        },
+      ],
+    };
+  }
+  const items: QItem[] = [
+    {
+      id: 'answers',
+      label: 'Đáp án',
+      text: 'Đáp án ▾',
+      title: 'Đáp án, đáp án đúng, lượt thử, điểm',
+      prio: 1,
+      pop: pop(() => <QuickQuizObj o={o} />),
+    },
+  ];
+  if (o.type === 'pickOne' || multi)
+    items.push({
+      id: 'addOption',
+      label: '+ Thêm đáp án',
+      prio: 2,
+      off: options.length >= 12,
+      run: () => editCard(o.id, 'Sửa quiz', (d) => void (d.options = [...options, 'Đáp án'])),
+    });
+  if (o.type === 'dragDrop') {
+    const pairs = (Array.isArray(c.pairs) ? c.pairs : []) as unknown[];
+    items.push({
+      id: 'addPair',
+      label: '+ Cặp',
+      prio: 2,
+      off: pairs.length >= 8,
+      run: () =>
+        editCard(
+          o.id,
+          'Sửa quiz',
+          (d) => void (d.pairs = [...pairs, { item: 'Thẻ', target: 'Đích' }]),
+        ),
+    });
+  }
+  if (o.type !== 'dragDrop')
+    items.push({
+      id: 'tries',
+      label: 'Lượt thử',
+      text: `Lượt ${typeof c.tries === 'number' && c.tries > 0 ? c.tries : '∞'} ▾`,
+      prio: 3,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={[1, 2, 3, 5, 0].map((t) => ({
+            label: t ? String(t) : 'Không giới hạn',
+            pressed: c.tries === t,
+            run: () => editCard(o.id, 'Sửa quiz', (d) => void (d.tries = t)),
+          }))}
+        />
+      )),
+    });
+  return { kind: 'quiz-obj', items };
+}
+
+/** Nút riêng của một loại (chọn một hoặc nhiều đối tượng cùng loại). */
+function typeItems(type: Obj['type'], objs: Obj[], shown: Record<string, number>): QItem[] {
+  switch (type) {
+    case 'text':
+      return textItems(objs);
+    case 'image':
+      return imageItems(objs, shown);
+    case 'button':
+      return buttonItems(objs);
+    case 'line':
+      return lineItems(objs);
+    case 'backdrop':
+      return backdropItems(objs);
+    case 'audio':
+    case 'video':
+      return mediaItems(objs);
+    case 'icon':
+      return iconItems(objs);
+    case 'hotspot':
+      return hotspotItems(objs);
+    case 'block':
+      return blockItems(objs);
+    default:
+      return [];
+  }
+}
+
+/** Ngữ cảnh của thứ đang chọn; null = không hiện quick menu. */
+export function quickContext(): QuickCtx | null {
+  const s = store.getState();
+  if (!s.course || s.preview || s.course.status === 'done' || s.cropping) return null;
+  const layer = store.layer;
+  const objs = s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
+  if (!objs.length) return null;
+  const ids = objs.map((o) => o.id);
+  const one = objs.length === 1 ? objs[0] : null;
+  const menu = objectMenu(objs);
+  const title = one ? one.name : `${objs.length} đối tượng`;
+
+  // Đối tượng khóa: chỉ "Mở khóa" (và `⋯`).
+  if (every(objs, (o) => !!o.locked))
+    return {
+      kind: 'locked',
+      title,
+      items: [
+        {
+          id: 'unlock',
+          label: 'Mở khóa',
+          icon: 'unlock',
+          prio: 1,
+          run: () => void setProps(ids, { locked: false }),
+        },
+      ],
+      menu,
+    };
+
+  if (one) {
+    let kind: string = one.type;
+    let items: QItem[];
+    // Biểu tượng loa ở góc đối tượng có âm (bấm vào loa khi soạn).
+    if (s.part === 'badge' && objAudio(one, s.shown[one.id] ?? 0))
+      return {
+        kind: 'badge',
+        title: `Âm của ${one.name}`,
+        items: badgeItems(one, s.shown[one.id] ?? 0),
+        menu,
+      };
+    if (one.type === 'contentCard') ({ kind, items } = cardItems(one, s.part));
+    else if (one.type === 'quizCard') ({ kind, items } = quizCardItems(one, s.part, s.shown));
+    else if (isQuizType(one.type)) ({ kind, items } = quizObjItems(one, s.part));
+    else items = typeItems(one.type, [one], s.shown);
+    const inBlock = inBlockItem([one]);
+    if (inBlock) items = [...items, inBlock];
+    return { kind, title, items, menu };
+  }
+
+  // Nhiều đối tượng: cả nhóm (cùng `group`), cùng loại, hay lẫn loại.
+  const g = objs[0].group;
+  const wholeGroup =
+    !!g &&
+    !s.groupScope &&
+    every(objs, (o) => o.group === g) &&
+    layer.objects.filter((o) => o.group === g).length === objs.length;
+  const sameType = every(objs, (o) => o.type === objs[0].type);
+  const common: QItem[] = [arrangeItem(objs.length, 3)];
+  if (wholeGroup) {
+    const name = objs[0].groupName ?? 'Nhóm';
+    return {
+      kind: 'group',
+      title: name,
+      menu,
+      items: [
+        { id: 'ungroup', label: 'Bỏ nhóm', keys: 'Ctrl Shift G', prio: 1, run: ungroupSelection },
+        {
+          id: 'renameGroup',
+          label: 'Đổi tên nhóm…',
+          text: 'Đổi tên',
+          prio: 2,
+          run: () =>
+            void confirmDialog({
+              title: 'Đổi tên nhóm',
+              input: { label: 'Tên nhóm', value: objs[0].groupName ?? '' },
+              confirmLabel: 'Đổi tên',
+            }).then((r) => r.ok && renameGroup(g, r.value.trim())),
+        },
+        {
+          id: 'enterGroup',
+          label: 'Vào trong',
+          title: 'Chọn từng đối tượng trong nhóm (bấm đúp)',
+          prio: 3,
+          run: () => store.select([ids[0]], { groupScope: g }),
+        },
+        { id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', prio: 4, run: wrapInBlock },
+        ...common.map((c) => ({ ...c, prio: 5 })),
+      ],
+    };
+  }
+  const own = sameType ? multiOnly(typeItems(objs[0].type, objs, s.shown)) : [];
+  const inBlock = inBlockItem(objs);
+  return {
+    kind: sameType ? `multi-${objs[0].type}` : 'multi',
+    title: sameType ? `${objs.length} ${typeName(objs[0].type)}` : title,
+    menu,
+    items: [
+      ...own,
+      ...common,
+      { id: 'group', label: 'Nhóm lại', keys: 'Ctrl G', prio: 4, run: groupSelection },
+      { id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', prio: 5, run: wrapInBlock },
+      ...(inBlock ? [inBlock] : []),
+    ],
+  };
+}
+
+/** Hiệu ứng vào: popover chọn `fx.enter` (mở từ menu dọc). */
+function enterFxPop(objs: Obj[]) {
+  const ids = objs.map((o) => o.id);
+  const cur = String(objs[0]?.fx?.enter ?? 'none');
+  return pop((close) => (
+    <Choices
+      close={close}
+      list={ENTER_FX.map((f) => ({
+        label: ENTER_LABEL[f] ?? f,
+        pressed: cur === f,
+        run: () => setFx(ids, { enter: f === 'none' ? undefined : f }),
+      }))}
+    />
+  ));
+}
+
+/** Menu dọc của đối tượng (nút `⋯` và chuột phải): đủ lệnh, kèm phím tắt. */
+export function objectMenu(objs: Obj[]): MenuEntry[] {
+  const ids = objs.map((o) => o.id);
+  const one = objs.length === 1 ? objs[0] : null;
+  const locked = every(objs, (o) => !!o.locked);
+  const grouped = objs.some((o) => !!o.group);
+  const sep = (id: string): MenuEntry => ({ id, label: '', sep: true });
+  const list: MenuEntry[] = [
+    { id: 'copy', label: 'Sao chép', keys: 'Ctrl C', run: () => void copySelection() },
+    { id: 'cut', label: 'Cắt', keys: 'Ctrl X', run: () => void cutSelection(), off: locked },
+    { id: 'paste', label: 'Dán', keys: 'Ctrl V', run: paste, off: !hasClip() },
+    {
+      id: 'pasteStyle',
+      label: 'Dán kiểu',
+      keys: 'Ctrl Alt V',
+      run: () => void pasteStyle(),
+      off: !hasClip() || locked,
+    },
+    { id: 'duplicate', label: 'Nhân đôi', keys: 'Ctrl D', run: () => duplicateSelection() },
+    sep('s1'),
+    { id: 'top', label: 'Đưa lên trên cùng', run: () => reorderSelection('top') },
+    { id: 'up', label: 'Đưa lên một bậc', run: () => reorderSelection('up') },
+    { id: 'down', label: 'Đưa xuống một bậc', run: () => reorderSelection('down') },
+    { id: 'bottom', label: 'Đưa xuống dưới cùng', run: () => reorderSelection('bottom') },
+    sep('s2'),
+  ];
+  if (objs.length > 1)
+    list.push({ id: 'group', label: 'Nhóm lại', keys: 'Ctrl G', run: groupSelection });
+  if (grouped)
+    list.push({ id: 'ungroup', label: 'Bỏ nhóm', keys: 'Ctrl Shift G', run: ungroupSelection });
+  if (one?.type === 'block')
+    list.push({ id: 'unwrap', label: 'Bỏ Block', run: () => unwrapBlock(one.id) });
+  else list.push({ id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', run: wrapInBlock });
+  if (one) {
+    list.push(
+      { id: 'ownLayer', label: 'Tạo layer từ đối tượng', run: () => createOwnedLayer(one.id) },
+      { id: 'trigger', label: 'Thêm trigger khi bấm', run: () => void addClickTrigger(one.id) },
+    );
+    if (one.type === 'block')
+      list.push({
+        id: 'saveTpl',
+        label: 'Lưu vào Mẫu của tôi…',
+        run: () => void saveBlockTemplate(one.id),
+      });
+    if (one.type === 'contentCard' || one.type === 'quizCard')
+      list.push({
+        id: 'saveTpl',
+        label: 'Lưu vào Mẫu của tôi…',
+        run: () => void saveCardTemplate(one.id),
+      });
+  }
+  const free = objs.every((o) => !o.parent);
+  list.push(
+    sep('s3'),
+    {
+      id: 'hidden',
+      label: 'Ẩn lúc bắt đầu',
+      checked: every(objs, (o) => !!o.hidden),
+      run: () => void toggleHidden(ids),
+    },
+    { id: 'enterFx', label: 'Hiệu ứng vào…', pop: enterFxPop(objs) },
+    {
+      id: 'centerH',
+      label: 'Căn giữa khung (ngang)',
+      run: () => centerInFrame('h'),
+      off: !free || locked,
+    },
+    {
+      id: 'centerV',
+      label: 'Căn giữa khung (dọc)',
+      run: () => centerInFrame('v'),
+      off: !free || locked,
+    },
+    sep('s4'),
+    { id: 'theme', label: 'Về theme', run: () => void resetToTheme(ids) },
+  );
+  if (one)
+    list.push({ id: 'rename', label: 'Đổi tên', keys: 'F2', run: () => requestRename(one.id) });
+  list.push(
+    {
+      id: 'lock',
+      label: locked ? 'Mở khóa' : 'Khóa',
+      checked: locked,
+      run: () => void setProps(ids, { locked: !locked }),
+    },
+    { id: 'delete', label: 'Xóa', keys: 'Delete', danger: true, run: () => void deleteSelection() },
+  );
+  return list;
+}
+
+/** Menu chuột phải vào chỗ trống của màn thao tác (`at` = điểm bấm, đơn vị logic). */
+export function canvasMenu(at: { x: number; y: number }): MenuEntry[] {
+  const locked = store.locked;
+  return [
+    { id: 'paste', label: 'Dán', keys: 'Ctrl V', run: paste, off: !hasClip() || locked },
+    { id: 'selectAll', label: 'Chọn tất cả', keys: 'Ctrl A', run: selectAll },
+    { id: 's1', label: '', sep: true },
+    {
+      id: 'insText',
+      label: 'Chèn Text tại đây',
+      run: () => void insertObject('text', at),
+      off: locked,
+    },
+    {
+      id: 'insImage',
+      label: 'Chèn Hình tại đây',
+      run: () => void insertObject('image', at),
+      off: locked,
+    },
+    {
+      id: 'insBlock',
+      label: 'Chèn Block tại đây',
+      run: () => insertBlockTemplate('empty', at),
+      off: locked,
+    },
+  ];
+}

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { newCourse, RATIOS } from '../core/courseOps';
 import { newId } from '../core/ids';
 import { downloadText, exportCourseJson, importCourseJson, safeFilename } from '../core/io';
-import type { CourseMeta } from '../core/storage';
+import { TRASH_DAYS, type CourseMeta } from '../core/storage';
 import type { Ratio } from '../core/types';
 import { BUILTIN_THEMES } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
@@ -31,7 +31,24 @@ export function Home({
   const [ratio, setRatio] = useState<Ratio>('16:9');
   const [themeId, setThemeId] = useState(BUILTIN_THEMES[0].id);
   const file = useRef<HTMLInputElement>(null);
-  const refresh = () => storage.list().then(setList, () => setList([]));
+  const [trash, setTrash] = useState<(CourseMeta & { left: number })[]>([]);
+  const refresh = () => {
+    void storage.listTrash().then(
+      (rows) => {
+        // Số ngày còn lại tính lúc nạp danh sách.
+        const now = Date.now();
+        const day = 24 * 60 * 60 * 1000;
+        setTrash(
+          rows.map((m) => ({
+            ...m,
+            left: Math.max(0, TRASH_DAYS - Math.floor((now - (m.deletedAt ?? now)) / day)),
+          })),
+        );
+      },
+      () => setTrash([]),
+    );
+    return storage.list().then(setList, () => setList([]));
+  };
   useEffect(() => {
     // Lần đầu mở app trên máy: nạp sẵn course thử nghiệm. Khi chạy kiểm tự động (trình duyệt do
     // WebDriver điều khiển) thì bỏ qua để danh sách course bắt đầu rỗng.
@@ -71,14 +88,31 @@ export function Home({
   const remove = async (m: CourseMeta) => {
     const r = await confirmDialog({
       title: `Xóa course "${m.title}"?`,
-      body: 'Course sẽ bị xóa khỏi máy này và không khôi phục được. Hãy xuất JSON trước nếu cần giữ.',
+      body: `Course chuyển vào Thùng rác, giữ ${TRASH_DAYS} ngày rồi mới bị xóa hẳn. Trong thời gian đó khôi phục được.`,
       confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (!r.ok) return;
+    await storage.trash(m.id);
+    void refresh();
+  };
+  const restore = async (m: CourseMeta) => {
+    await storage.restore(m.id);
+    toast(`Đã khôi phục "${m.title}".`);
+    void refresh();
+  };
+  const purge = async (m: CourseMeta) => {
+    const r = await confirmDialog({
+      title: `Xóa hẳn course "${m.title}"?`,
+      body: 'Course sẽ bị xóa khỏi máy này và không khôi phục được. Hãy khôi phục rồi xuất JSON trước nếu cần giữ.',
+      confirmLabel: 'Xóa hẳn',
       danger: true,
     });
     if (!r.ok) return;
     await storage.remove(m.id);
     void refresh();
   };
+
   const exportOne = async (id: string) => {
     const c = await storage.load(id);
     if (c) downloadText(`${safeFilename(c.title)}.json`, exportCourseJson(c));
@@ -244,6 +278,39 @@ export function Home({
             ))}
           </ul>
         </section>
+        {trash.length > 0 && (
+          <section aria-label="Thùng rác" data-testid="course-trash">
+            <h2 className="home__h">Thùng rác ({trash.length})</h2>
+            <p className="empty">Course đã xóa nằm ở đây {TRASH_DAYS} ngày rồi tự xóa hẳn.</p>
+            <ul className="home__list">
+              {trash.map((m) => (
+                <li key={m.id} className="home__item" data-testid="trash-item" data-course={m.id}>
+                  <span className="home__open home__open--static">
+                    <b>{m.title}</b>
+                    <span>
+                      {m.ratio} · còn {m.left} ngày · xóa lúc{' '}
+                      {new Date(m.deletedAt ?? 0).toLocaleString('vi-VN')}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => void restore(m)}
+                  >
+                    Khôi phục
+                  </button>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line home__del"
+                    onClick={() => void purge(m)}
+                  >
+                    Xóa hẳn
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </div>
   );

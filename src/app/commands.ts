@@ -4,23 +4,32 @@ import {
   blockDepth,
   childrenOf,
   cloneObjects,
+  cloneSlide,
   deleteImpact,
+  deleteLayerImpact,
   descendantIds,
   findLayer,
   findObj,
   findSlide,
+  insertLayerCopy,
   makeObject,
   MAX_BLOCK_DEPTH,
+  moveLayerIn,
   newLayer,
   newScene,
   newSlide,
+  newTask,
+  planLayerCopy,
+  removeLayerTree,
   rescaleCourse,
   rootsOnly,
+  tasksOf,
   typeName,
   withDescendants,
   type InsertKind,
 } from '../core/courseOps';
 import { newId } from '../core/ids';
+import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
 import { MAX_ITEMS } from '../core/types';
 import type {
@@ -45,6 +54,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { readPref, writePref } from '../ui/prefs';
 import { store } from './ctx';
 import { geom, union, type Rect } from './geom';
+import { revealInPanel } from './reveal';
 
 type Trashed = Obj & { trashLayer?: string };
 
@@ -155,11 +165,13 @@ export function enterObject(id: string) {
   }
 }
 
-/** Esc: lùi đúng một cấp (đang sửa chữ → nhóm → Block cha → bỏ chọn). */
+/** Esc: lùi đúng một cấp (đang sửa chữ → phần của card → nhóm → Block cha → bỏ chọn). */
 export function escapeLevel() {
   const { s, layer } = cur();
-  if (s.editing) return store.ui({ editing: null });
+  if (s.editing) return store.ui({ editing: null, editPath: null });
   if (s.cropping) return store.ui({ cropping: null });
+  // Đang ở một phần của card / quiz (hoặc một đáp án của Quiz đối tượng): chỉ thoát phần, giữ chọn card.
+  if (s.part && s.sel.length === 1) return store.ui({ part: null });
   if (s.groupScope) {
     const ids = layer.objects.filter((o) => o.group === s.groupScope).map((o) => o.id);
     return store.select(ids, { groupScope: null });
@@ -176,9 +188,6 @@ export function selectAll() {
   const ids = childrenOf(layer, s.scope)
     .filter((o) => !o.locked)
     .filter((o) => !(o.type === 'backdrop' && o.w >= course.frame.w && o.h >= course.frame.h))
-    .filter(
-      (o) => layer.kind !== 'lesson' || s.scope || !o.task || o.task === layer.lesson?.tasks[0]?.id,
-    )
     .map((o) => o.id);
   store.select(ids, { scope: s.scope, groupScope: null });
 }
@@ -186,14 +195,8 @@ export function selectAll() {
 // ---------- Chèn ----------
 
 function addObjects(label: string, objs: Obj[], selectIds: string[]) {
-  const { s, layer } = cur();
-  const scopeBlock = s.scope ? findObj(layer, s.scope) : null;
-  const task = scopeBlock?.task ?? null;
   const ok = editLayer(label, (l) => {
-    for (const o of objs) {
-      if (task) o.task = task;
-      l.objects.push(o);
-    }
+    for (const o of objs) l.objects.push(o);
   });
   if (ok) store.select(selectIds, { scope: null, groupScope: null });
 }
@@ -360,7 +363,6 @@ export function addBlockChild(blockId: string) {
     const name = l.mode === 'grid' ? 'Ô 1' : (l.dir ?? 'row') === 'column' ? 'Hàng 1' : 'Cột 1';
     const dir = l.mode !== 'grid' && (l.dir ?? 'row') === 'column' ? 'row' : 'column';
     const kid = child(mkBlock(name, { dir }), block, 0, { w: 'fill', h: 'fill' });
-    if (block.task) kid.task = block.task;
     added = [kid];
   }
   const label = addChildLabel(block);
@@ -480,6 +482,112 @@ export function setLayout(id: string, patch: Partial<BlockLayout>, merge?: strin
   );
 }
 
+/** Số hàng thực của Block lưới: số hàng đã đặt, hoặc đủ để chứa các ô đang có. */
+export function gridRows(layer: Layer, block: Obj): number {
+  const lay = block.layout;
+  const cols = Math.max(1, lay?.cols ?? 2);
+  const n = childrenOf(layer, block.id).filter((o) => !o.free).length;
+  return Math.max(1, lay?.rows || Math.ceil(n / cols));
+}
+
+/**
+ * Đặt số cột / hàng của Block lưới và giữ cho số ô khớp với lưới: ô ở (hàng, cột) cũ giữ nguyên chỗ,
+ * chỗ mới được thêm ô trống, ô nằm ngoài lưới mới bị bỏ (ô có nội dung thì hỏi, rồi vào Trash).
+ */
+let gridAsking = false;
+export async function setGridSize(id: string, cols: number, rows: number): Promise<boolean> {
+  // Đang hỏi xác nhận bỏ ô thì không nhận lần đổi mới (kéo ô số gọi liên tiếp).
+  if (gridAsking) return false;
+  const { slide, layer } = cur();
+  const block = findObj(layer, id);
+  if (!block || block.type !== 'block' || block.layout?.mode !== 'grid') return false;
+  const nc = Math.max(1, Math.min(12, Math.round(cols)));
+  const nr = Math.max(1, Math.min(12, Math.round(rows)));
+  const oldCols = Math.max(1, block.layout.cols ?? 2);
+  const flow = childrenOf(layer, id).filter((o) => !o.free);
+  // Ô cũ thứ i nằm ở (hàng, cột) = (i / cột cũ, i % cột cũ).
+  const keep = new Map<string, number>();
+  const drop: Obj[] = [];
+  flow.forEach((o, i) => {
+    const r = Math.floor(i / oldCols);
+    const c = i % oldCols;
+    if (r < nr && c < nc) keep.set(o.id, r * nc + c);
+    else drop.push(o);
+  });
+  const dropIds = withDescendants(
+    layer,
+    drop.map((o) => o.id),
+  );
+  const impact = deleteImpact(slide, dropIds);
+  const filled = drop.filter((o) => o.type !== 'block' || descendantIds(layer, o.id).length > 0);
+  if (filled.length || impact.ownedLayers.length || impact.triggers.length) {
+    gridAsking = true;
+    const r = await confirmDialog({
+      title: `Bỏ ${drop.length} ô nằm ngoài lưới ${nc} × ${nr}?`,
+      body: `${filled.length} ô đang có nội dung. Các ô bị bỏ chuyển vào Trash của slide.`,
+      items: [
+        ...impact.ownedLayers.map((l) => `Layer "${l.name}" sẽ mất (do đối tượng trong ô sở hữu).`),
+        ...(impact.triggers.length ? [`${impact.triggers.length} trigger trỏ tới sẽ bị gỡ.`] : []),
+      ],
+      confirmLabel: 'Bỏ ô',
+      danger: true,
+    }).finally(() => {
+      gridAsking = false;
+    });
+    if (!r.ok) return false;
+  }
+  const used = new Set(keep.values());
+  const fresh: Obj[] = [];
+  for (let k = 0; k < nc * nr; k++) {
+    if (used.has(k)) continue;
+    const kid = child(mkBlock('Ô', { dir: 'column' }), block, k, { w: 'fill', h: 'fill' });
+    fresh.push(kid);
+  }
+  const { slideId, layerId } = here();
+  const set = new Set(dropIds);
+  const layerIds = new Set(impact.ownedLayers.map((l) => l.id));
+  const trigIds = new Set(impact.triggers.map((t) => t.id));
+  return store.edit('Đổi lưới', (d) => {
+    const sl = draftSlide(d, slideId);
+    const l = findLayer(sl, layerId)!;
+    const b = findObj(l, id);
+    if (!b?.layout) return;
+    b.layout.cols = nc;
+    b.layout.rows = nr;
+    const removed = l.objects.filter((o) => set.has(o.id));
+    if (removed.length) {
+      l.objects = l.objects.filter((o) => !set.has(o.id));
+      sl.trash ??= [];
+      for (const o of removed) (sl.trash as Trashed[]).push({ ...o, trashLayer: layerId });
+      sl.layers = sl.layers.filter((x) => !layerIds.has(x.id));
+      sl.triggers = sl.triggers.filter((t) => !trigIds.has(t.id));
+    }
+    for (const o of l.objects) {
+      const at = keep.get(o.id);
+      if (at !== undefined) o.order = at;
+    }
+    l.objects.push(...fresh);
+    renumber(l, id);
+    // Đặt tên ô theo vị trí cho các ô mới.
+    const freshIds = new Set(fresh.map((o) => o.id));
+    childrenOf(l, id)
+      .filter((o) => !o.free)
+      .forEach((o, i) => {
+        if (freshIds.has(o.id)) o.name = `Ô ${i + 1}`;
+      });
+  });
+}
+/** Thêm một hàng / một cột ô trống vào Block lưới. */
+export function addGridLine(id: string, axis: 'row' | 'col') {
+  const { layer } = cur();
+  const block = findObj(layer, id);
+  if (!block || block.layout?.mode !== 'grid') return;
+  const cols = Math.max(1, block.layout.cols ?? 2);
+  const rows = gridRows(layer, block);
+  if ((axis === 'row' ? rows : cols) >= 12) return toast('Lưới tối đa 12 hàng / cột.', 'warn');
+  return setGridSize(id, axis === 'col' ? cols + 1 : cols, axis === 'row' ? rows + 1 : rows);
+}
+
 /** Đặt nội dung đang hiện của Text / Nút (chuỗi chuẩn, có thể có định dạng trong dòng). */
 export function setText(id: string, content: string) {
   const { s, layer } = cur();
@@ -574,6 +682,33 @@ export async function removeImageItem(id: string, index: number) {
   const next = items.filter((_, i) => i !== index);
   if (setProps([id], { img: { ...o.img, items: next } }))
     showItem(id, Math.max(0, Math.min(index, next.length - 1)));
+}
+
+/**
+ * Đổi dạng của hình đang hiện. Từ chữ nhật sang tròn: Hình thành hình tròn có đường kính bằng cạnh
+ * ngắn (sau đó co kéo tự do); tỉ lệ đang khóa khác 1:1 thì mở khóa.
+ */
+export function setImageShape(ids: string[], shape: 'rect' | 'circle') {
+  const set = new Set(ids);
+  const shown = store.getState().shown;
+  editLayer('Đổi dạng hình', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || o.type !== 'image') continue;
+      const items = o.img?.items?.length ? o.img.items : [{ kind: 'color' as const }];
+      const k = Math.min(shown[o.id] ?? 0, items.length - 1);
+      const was = items[k].shape ?? 'rect';
+      o.img = { ...(o.img ?? {}), items: items.map((it, i) => (i === k ? { ...it, shape } : it)) };
+      if (shape !== 'circle' || was === 'circle') continue;
+      const side = Math.max(1, Math.round(Math.min(o.w, o.h)));
+      // Trong dòng dàn trang mà đang lấp đầy thì cỡ do Block quyết: không ép.
+      if (o.parent && !o.free && (o.sizing?.w === 'fill' || o.sizing?.h === 'fill')) continue;
+      o.x = Math.round(o.x + (o.w - side) / 2);
+      o.y = Math.round(o.y + (o.h - side) / 2);
+      o.w = side;
+      o.h = side;
+      if (o.img.ratio && o.img.ratio !== 'free' && o.img.ratio !== '1:1') o.img.ratio = 'free';
+    }
+  });
 }
 
 const RATIO: Record<Exclude<ImageRatio, 'free'>, number> = {
@@ -865,7 +1000,7 @@ export async function saveCardTemplate(id: string) {
     confirmLabel: 'Lưu',
   });
   if (!r.ok || !r.value.trim()) return;
-  const copy = { ...(structuredClone(o) as Obj), task: null, group: null, parent: null };
+  const copy = { ...(structuredClone(o) as Obj), group: null, parent: null };
   delete copy.groupName;
   delete copy.order;
   delete copy.free;
@@ -1077,6 +1212,22 @@ interface Clip {
 }
 let clip: Clip | null = null;
 
+/**
+ * Dấu ghi vào bảng tạm của hệ điều hành mỗi lần Ctrl C / X (SPEC §8.6). Nhờ vậy một ảnh cũ còn trong
+ * bảng tạm bị ghi đè và không chen vào Ctrl V thành Hình; lúc dán, thấy đúng dấu này thì dán đối tượng
+ * đã chép. Ảnh chép sau đó từ ngoài app thay dấu này nên vẫn được chèn thành Hình.
+ */
+let clipMark = '';
+export const clipboardMark = () => clipMark;
+function markSystemClipboard() {
+  clipMark = `storycraft:objects:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    void navigator.clipboard?.writeText(clipMark).catch(() => undefined);
+  } catch {
+    // Trình duyệt không cho ghi bảng tạm: giữ cách cũ.
+  }
+}
+
 export function copySelection(cut = false): boolean {
   const { s, layer } = cur();
   if (!s.sel.length) return false;
@@ -1089,6 +1240,7 @@ export function copySelection(cut = false): boolean {
     cut,
     pastes: 0,
   };
+  markSystemClipboard();
   return true;
 }
 export async function cutSelection() {
@@ -1258,6 +1410,35 @@ export function distributeSelection(axis: 'h' | 'v') {
   });
 }
 
+/**
+ * Đồng cỡ: các đối tượng chọn sau lấy rộng, cao của đối tượng chọn đầu tiên (một bước hoàn tác).
+ * Con trong dòng dàn trang của Block chuyển sang cỡ cố định để giữ đúng cỡ vừa đặt.
+ */
+export function matchSize() {
+  const { s, layer } = cur();
+  const objs = s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
+  if (objs.length < 2) return;
+  const first = geom.get(objs[0].id) ?? objs[0];
+  const w = Math.round(first.w);
+  const h = Math.round(first.h);
+  const rest = new Set(
+    objs
+      .slice(1)
+      .filter((o) => !o.locked)
+      .map((o) => o.id),
+  );
+  if (!rest.size) return;
+  editLayer('Đồng cỡ', (l) => {
+    for (const o of l.objects) {
+      if (!rest.has(o.id)) continue;
+      o.w = w;
+      o.h = h;
+      if (o.parent && !o.free && o.sizing)
+        o.sizing = { ...o.sizing, w: 'fixed', h: 'fixed', wPct: null, hPct: null };
+    }
+  });
+}
+
 export type OrderMove = 'top' | 'up' | 'down' | 'bottom';
 export function reorderSelection(move: OrderMove) {
   const { s, layer } = cur();
@@ -1324,7 +1505,7 @@ export interface DropSpec {
   blockId: string | null;
   /** Vị trí chèn giữa các con trong dòng dàn trang. */
   index: number;
-  /** Đặt "tự do" trong Block (bật ở thanh thao tác nhanh hoặc Panel). */
+  /** Đặt "tự do" trong Block (bật ở quick menu hoặc Panel). */
   free?: boolean;
   /** Vị trí (đơn vị logic, theo khung) của góc trên trái từng đối tượng sau khi thả tự do. */
   pos?: Map<string, { x: number; y: number }>;
@@ -1368,11 +1549,6 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
         continue;
       }
       o.parent = block.id;
-      const task = block.task ?? null;
-      for (const sub of [o, ...descendantIds(l, o.id).map((d) => findObj(l, d)!)]) {
-        if (task) sub.task = task;
-        else if (sub.task) sub.task = null;
-      }
       if (drop.free) {
         o.free = true;
         if (p && blockRect) {
@@ -1382,8 +1558,10 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
         o.order = childrenOf(l, block.id).length;
       } else {
         delete o.free;
-        // Mới vào Block: mặc định lấp đầy theo chiều ngang (đổi được ở Panel / thanh thao tác nhanh).
+        // Mới vào Block: mặc định lấp đầy theo chiều ngang (đổi được ở Panel / quick menu).
         o.sizing ??= { w: 'fill', h: 'fixed' };
+        // Cao hơn Block thì lấp đầy chiều cao để vừa Block (không tràn ra ngoài).
+        if (blockRect && o.h > blockRect.h) o.sizing = { ...o.sizing, h: 'fill', hPct: null };
         o.rot = 0;
         moved.push(o);
       }
@@ -1502,7 +1680,6 @@ export function wrapInBlock() {
   const ok = editLayer('Gói vào Block', (l) => {
     if (parent) {
       block.parent = parent;
-      block.task = findObj(l, parent)?.task ?? null;
       if (objs.every((o) => o.free)) {
         block.free = true;
         block.x = Math.round(box.x - (parentRect?.x ?? 0));
@@ -1596,26 +1773,6 @@ export function addSlide(sceneId?: string) {
   if (ok) store.gotoSlide(slide.id);
 }
 
-function cloneSlide(src: Course['scenes'][0]['slides'][0]) {
-  const c = structuredClone(src) as typeof src;
-  c.id = newId('sl');
-  c.name = `${src.name} (bản sao)`;
-  const map = new Map<string, string>();
-  for (const l of c.layers) {
-    map.set(l.id, (l.id = newId('ly')));
-    const copies = cloneObjects(l.objects);
-    l.objects.forEach((o, i) => map.set(o.id, copies[i].id));
-    l.objects = copies;
-  }
-  for (const l of c.layers) if (l.owner) l.owner = map.get(l.owner) ?? null;
-  for (const t of c.triggers) {
-    t.id = newId('t');
-    if (t.source) t.source = map.get(t.source) ?? t.source;
-    if (t.target) t.target = map.get(t.target) ?? t.target;
-  }
-  c.trash = [];
-  return c;
-}
 export function duplicateSlide(slideId: string) {
   const f = findSlide(store.course, slideId);
   if (!f) return;
@@ -1730,58 +1887,78 @@ export function addLayer() {
   )
     store.gotoLayer(layer.id);
 }
+/**
+ * Nhân đôi layer kèm cây của nó: Task con, layer sở hữu và trigger có nguồn trong cây (SPEC §6.7).
+ * Bản sao của Task đứng ngay sau bản gốc. Kiểu đã đủ số tối đa trên slide (Layer Bài học) thì không cho.
+ */
 export function duplicateLayer(layerId: string) {
   const { slideId } = here();
   const src = findLayer(store.slide, layerId);
   if (!src) return;
-  const copy = structuredClone(src) as Layer;
-  copy.id = newId('ly');
-  copy.name = `${src.name} (bản sao)`;
-  copy.base = false;
-  copy.owner = null;
-  copy.objects = cloneObjects(copy.objects);
-  if (copy.kind === 'lesson') return toast('Nhân đôi Layer Bài học sẽ làm ở mốc 7.', 'warn');
-  if (
-    store.edit('Nhân đôi layer', (d) => {
-      draftSlide(d, slideId).layers.push(copy);
-    })
-  )
-    store.gotoLayer(copy.id);
+  if (kindRoom(store.slide.layers, src.kind) < 1)
+    return toast(
+      `Mỗi slide chỉ có ${layerKind(src.kind).max} layer ${layerKind(src.kind).label}. Hãy dùng "Nhân đôi slide".`,
+      'warn',
+    );
+  const plan = planLayerCopy(store.slide, layerId);
+  if (!plan) return;
+  if (store.edit('Nhân đôi layer', (d) => insertLayerCopy(draftSlide(d, slideId), plan)))
+    store.gotoLayer(plan.rootId);
 }
+/** Xóa layer: luôn hỏi, liệt kê Task, layer phụ, trigger sẽ mất; xóa cả cây trong một bước hoàn tác. */
 export async function deleteLayer(layerId: string) {
   const { slideId } = here();
   const layer = findLayer(store.slide, layerId);
   if (!layer) return;
   if (layer.base) return toast('Không xóa được layer nền.', 'warn');
-  const trig = store.slide.triggers.filter((t) => t.target === layerId);
+  const impact = deleteLayerImpact(store.slide, layerId);
+  const what = layer.kind === 'task' ? 'Task' : 'layer';
+  const items = [
+    ...(impact.tasks.length ? [`${impact.tasks.length} Task của bài học sẽ mất.`] : []),
+    ...impact.owned.map((l) => `Layer phụ "${l.name}" sẽ mất (do đối tượng ở đây sở hữu).`),
+    ...(impact.triggers.length ? [`${impact.triggers.length} trigger trỏ tới sẽ bị gỡ.`] : []),
+  ];
   const r = await confirmDialog({
-    title: `Xóa layer "${layer.name}"?`,
-    body: `Layer có ${layer.objects.length} đối tượng. Hoàn tác được bằng Ctrl Z.`,
-    items: trig.length ? [`${trig.length} trigger trỏ tới layer này sẽ bị gỡ.`] : undefined,
+    title: `Xóa ${what} "${layer.name}"?`,
+    body: `${impact.layers.length > 1 ? `${impact.layers.length} layer sẽ mất, có` : 'Layer có'} ${impact.objects} đối tượng. Hoàn tác được bằng Ctrl Z.`,
+    items: items.length ? items : undefined,
     confirmLabel: 'Xóa',
     danger: true,
   });
   if (!r.ok) return;
-  const ids = new Set(layer.objects.map((o) => o.id));
-  store.edit('Xóa layer', (d) => {
-    const sl = draftSlide(d, slideId);
-    sl.layers = sl.layers.filter((l) => l.id !== layerId);
-    sl.triggers = sl.triggers.filter(
-      (t) => t.target !== layerId && t.source !== layerId && !(t.source && ids.has(t.source)),
-    );
+  store.edit(`Xóa ${what}`, (d) => {
+    removeLayerTree(draftSlide(d, slideId), layerId);
   });
 }
-/** Kéo thả layer phụ tới vị trí `index` (layer nền luôn ở đầu mảng = dưới cùng). */
+/**
+ * Kéo thả layer phụ tới vị trí `index` (layer nền luôn ở đầu mảng = dưới cùng). Task chỉ đổi thứ tự
+ * trong cùng bài học; layer bài học dời thì các Task đi theo.
+ */
 export function moveLayer(layerId: string, index: number) {
   const { slideId } = here();
+  let ok = true;
   store.edit('Đổi thứ tự layer', (d) => {
-    const sl = draftSlide(d, slideId);
-    const from = sl.layers.findIndex((l) => l.id === layerId);
-    if (from < 0 || sl.layers[from].base) return;
-    const [l] = sl.layers.splice(from, 1);
-    const at = index > from ? index - 1 : index;
-    sl.layers.splice(Math.max(1, Math.min(at, sl.layers.length)), 0, l);
+    ok = moveLayerIn(draftSlide(d, slideId), layerId, index);
   });
+  if (!ok && findLayer(store.slide, layerId)?.kind === 'task')
+    toast('Task chỉ đổi thứ tự trong cùng bài học.', 'warn');
+}
+/** Thêm một Task tự do vào cuối danh sách Task của bài học (SPEC §6.5, §6.7). */
+export function addTask(lessonId: string, name?: string) {
+  const { slideId } = here();
+  const { course, slide } = cur();
+  const lesson = findLayer(slide, lessonId);
+  if (!lesson || lesson.kind !== 'lesson') return;
+  const sibs = tasksOf(slide, lessonId);
+  const task = newTask(lesson, course.frame, name ?? `Task ${sibs.length + 1}`);
+  const after = sibs.length ? sibs[sibs.length - 1] : lesson;
+  if (
+    store.edit('Thêm Task', (d) => {
+      const sl = draftSlide(d, slideId);
+      sl.layers.splice(sl.layers.findIndex((l) => l.id === after.id) + 1, 0, task);
+    })
+  )
+    store.gotoLayer(task.id);
 }
 export function setLayerProps(layerId: string, fn: (l: Layer) => void, merge?: string) {
   const { slideId } = here();
@@ -1811,4 +1988,176 @@ export function applyTheme(theme: Theme) {
   return store.edit('Đổi theme', (d) => {
     d.theme = structuredClone(theme);
   });
+}
+
+// ---------- Chỉnh riêng so với theme (SPEC §7.3) ----------
+
+/** Khóa `look` của card là chỉnh riêng về kiểu (không tính khung cắt ảnh, kiểu đánh dấu…). */
+const LOOK_OVERRIDES = ['fill', 'ink', 'accent', 'radius', 'border', 'shadow', 'pad', 'gap'];
+/** Đối tượng có chỉnh riêng về kiểu (căn riêng trong Block là bố cục nên không tính). */
+function hasOverride(o: Obj): boolean {
+  if (o.style && Object.keys(o.style).some((k) => k !== 'alignSelf')) return true;
+  const look = ((o.card ?? o.quiz) as { look?: Record<string, unknown> } | undefined)?.look;
+  return !!look && LOOK_OVERRIDES.some((k) => look[k] !== undefined);
+}
+function clearOverride(o: Obj) {
+  if (o.style) {
+    const keep = o.style.alignSelf;
+    if (keep) o.style = { alignSelf: keep };
+    else delete o.style;
+  }
+  const data = (o.card ?? o.quiz) as { look?: Record<string, unknown> } | undefined;
+  if (data?.look) for (const k of LOOK_OVERRIDES) delete data.look[k];
+}
+/** Số đối tượng có chỉnh riêng: của slide đang mở, hoặc của cả course. */
+export function overrideCount(scope: 'slide' | 'course'): number {
+  const slides = scope === 'slide' ? [store.slide] : store.course.scenes.flatMap((sc) => sc.slides);
+  return slides.reduce(
+    (n, sl) => n + sl.layers.reduce((k, l) => k + l.objects.filter(hasOverride).length, 0),
+    0,
+  );
+}
+/** "Về theme" cho cả slide đang mở hoặc cả course: xóa mọi chỉnh riêng về kiểu (có hỏi). */
+export async function resetScopeToTheme(scope: 'slide' | 'course') {
+  const n = overrideCount(scope);
+  if (!n) return toast('Không có đối tượng nào chỉnh riêng.');
+  const where = scope === 'slide' ? 'slide này' : 'cả course';
+  const r = await confirmDialog({
+    title: `Đưa ${n} đối tượng của ${where} về theme?`,
+    body: 'Mọi chỉnh riêng về kiểu (màu, viền, bo góc, bóng, cỡ chữ…) sẽ bị xóa. Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Về theme',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const { slideId } = here();
+  store.edit('Về theme', (d) => {
+    const slides =
+      scope === 'slide' ? [draftSlide(d, slideId)] : d.scenes.flatMap((sc) => sc.slides);
+    for (const sl of slides) for (const l of sl.layers) for (const o of l.objects) clearOverride(o);
+  });
+}
+
+// ---------- Quick menu (SPEC §8.4.1) ----------
+
+/** Có đối tượng trong bộ nhớ sao chép (để bật Dán / Dán kiểu). */
+export const hasClip = (): boolean => !!clip?.objs.length;
+
+/** Phần giao diện được "Dán kiểu" chép sang (không gồm nội dung, vị trí, kích thước, trigger, âm). */
+export function styleOf(o: Obj): Pick<Obj, 'style' | 'states' | 'fx'> {
+  return {
+    style: o.style ? structuredClone(o.style) : undefined,
+    states: o.states ? structuredClone(o.states) : undefined,
+    fx: o.fx ? structuredClone(o.fx) : undefined,
+  };
+}
+
+/**
+ * Dán kiểu (Ctrl Alt V): các đối tượng đang chọn nhận `style`, `states`, `fx` của đối tượng đầu tiên
+ * trong bộ nhớ sao chép. Căn riêng trong Block (`alignSelf`) của đích giữ nguyên vì đó là bố cục.
+ */
+export function pasteStyle(): boolean {
+  const { s } = cur();
+  const src = clip?.objs.find((o) => clip!.roots.includes(o.id)) ?? clip?.objs[0];
+  if (!src || !s.sel.length) return false;
+  const look = styleOf(src);
+  const set = new Set(s.sel);
+  return editLayer('Dán kiểu', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || o.locked) continue;
+      const keep = o.style?.alignSelf;
+      const style: ObjStyle = { ...(look.style ?? {}) };
+      if (keep) style.alignSelf = keep;
+      else delete style.alignSelf;
+      if (Object.keys(style).length) o.style = style;
+      else delete o.style;
+      if (look.states) o.states = structuredClone(look.states);
+      else delete o.states;
+      if (look.fx) o.fx = structuredClone(look.fx);
+      else delete o.fx;
+    }
+  });
+}
+
+/** Căn giữa đối tượng đang chọn theo khung slide (ngang / dọc). Con trong dòng dàn trang của Block bỏ qua. */
+export function centerInFrame(axis: 'h' | 'v') {
+  const { s, course, layer } = cur();
+  const next = new Map<string, { x?: number; y?: number }>();
+  for (const id of rootsOnly(layer, s.sel)) {
+    const o = findObj(layer, id);
+    if (!o || o.locked || o.parent) continue;
+    if (axis === 'h') next.set(id, { x: (course.frame.w - o.w) / 2 });
+    else next.set(id, { y: (course.frame.h - o.h) / 2 });
+  }
+  if (next.size) applyGeometry('Căn giữa trong khung', next);
+}
+
+/**
+ * "Ra khỏi Block" lùi một cấp (như Figma): Block đang chứa nằm trong Block khác thì đưa lên Block đó,
+ * vào dòng dàn trang ngay sau Block cũ; không có Block cha thì đặt lên layer đúng chỗ đang hiển thị.
+ */
+export function leaveBlock(ids: string[]) {
+  const { layer } = cur();
+  const first = findObj(layer, ids[0]);
+  const parent = first?.parent ? findObj(layer, first.parent) : null;
+  if (parent?.parent) {
+    const flow = childrenOf(layer, parent.parent).filter((c) => !c.free && !ids.includes(c.id));
+    const at = flow.findIndex((c) => c.id === parent.id);
+    moveToBlock(ids, { blockId: parent.parent, index: at >= 0 ? at + 1 : flow.length });
+    return;
+  }
+  const pos = new Map<string, { x: number; y: number }>();
+  for (const id of ids) {
+    const m = geom.get(id);
+    if (m) pos.set(id, { x: m.x, y: m.y });
+  }
+  moveToBlock(ids, { blockId: null, index: 0, pos });
+}
+
+/** Đổi vị trí của con trong dòng dàn trang của Block: lên trước / ra sau một bậc. */
+export function moveInFlow(id: string, dir: -1 | 1) {
+  const { layer } = cur();
+  const o = findObj(layer, id);
+  if (!o?.parent || o.free) return;
+  const flow = childrenOf(layer, o.parent).filter((c) => !c.free);
+  const i = flow.findIndex((c) => c.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= flow.length) return;
+  moveObjectBefore(id, flow[j].id, dir > 0);
+}
+
+/** Bật / tắt "Ẩn lúc bắt đầu" (`hidden`) của các đối tượng. */
+export function toggleHidden(ids: string[]) {
+  const objs = ids.map((id) => findObj(store.layer, id)).filter((o): o is Obj => !!o);
+  const all = objs.length > 0 && objs.every((o) => o.hidden);
+  return setProps(ids, { hidden: !all });
+}
+
+/** Phủ kín khung (tấm Nền). */
+export function coverFrame(id: string) {
+  const { course } = cur();
+  applyGeometry(
+    'Phủ kín khung',
+    new Map([[id, { x: 0, y: 0, w: course.frame.w, h: course.frame.h, rot: 0 }]]),
+  );
+}
+
+/** Thêm trigger "khi bấm" cho đối tượng: hành động hiện layer (`layerId`), mặc định layer phụ đầu tiên. */
+export function addClickTrigger(objId: string, layerId?: string | null) {
+  const target = layerId ?? store.slide.layers.find((l) => !l.base)?.id ?? null;
+  const id = newId('t');
+  const ok = store.edit('Thêm trigger', (d) => {
+    const sl = draftSlide(d, store.getState().slideId);
+    sl.triggers.push({
+      id,
+      event: 'click',
+      source: objId,
+      action: 'showLayer',
+      target,
+      value: null,
+      conds: [],
+    });
+  });
+  // Như Storyline: thêm xong thì mở chi tiết trigger (Panel › Trigger, cuộn tới trigger mới).
+  if (ok) revealInPanel('Trigger', `[data-trigger="${id}"]`);
+  return ok ? id : null;
 }

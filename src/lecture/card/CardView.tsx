@@ -7,6 +7,7 @@ import {
   hideOrder,
   Ico,
   liveScale,
+  CardSound,
   Pic,
   srcOf,
   Txt,
@@ -17,6 +18,7 @@ import {
 } from './kit';
 import {
   DEFAULT_SCALE,
+  flashSlots,
   FORM_PARTS,
   lookVars,
   partOn,
@@ -49,6 +51,7 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
     card.look,
     'card',
   );
+  const bgImg = srcOf(ctx.course, card.look?.bgImg as string | null | undefined);
   const on = (k: string) => partOn(card, k);
   const order = hideOrder(FORM_PARTS[card.form] ?? [], on);
   const { hidden, over } = useFit(ref, order, JSON.stringify(card));
@@ -71,7 +74,12 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
       data-hid={hidden.length ? hidden.join(' ') : undefined}
       data-small-card={!ctx.play && small ? '1' : undefined}
       data-stagger={stagger ? '1' : undefined}
-      style={{ ...(vars as CSSProperties), fontSize: fontPx }}
+      data-split={typeof card.look?.mediaPct === 'number' ? '1' : undefined}
+      style={{
+        ...(vars as CSSProperties),
+        fontSize: fontPx,
+        backgroundImage: bgImg && !card.look?.noFill ? `url("${bgImg}")` : undefined,
+      }}
     >
       {body}
     </div>
@@ -85,7 +93,7 @@ interface FormProps {
 }
 const idx = (i: number) => ({ ['--i' as string]: i }) as CSSProperties;
 
-/** Nút nghe: phát tệp âm của phần, chưa có tệp thì máy đọc chữ. */
+/** Nút nghe: phát tệp âm của phần, chưa có tệp thì máy đọc chữ (Audio theo khối, `CardSound`). */
 function Listen({
   env,
   part,
@@ -99,28 +107,7 @@ function Listen({
   audio: string | null | undefined;
   say: string;
 }) {
-  const { obj, ctx } = env;
-  const playing = ctx.playing === `${obj.id}:${soundKey}`;
-  const Tag = env.live ? 'button' : 'span';
-  return (
-    <Tag
-      {...(env.live ? { type: 'button' as const } : {})}
-      className="lc-aud"
-      data-part={part}
-      data-sound={soundKey}
-      aria-label="Nghe"
-      onClick={
-        env.live
-          ? (e: React.MouseEvent) => {
-              e.stopPropagation();
-              ctx.onSound?.(obj.id, soundKey, audio || { tts: say });
-            }
-          : undefined
-      }
-    >
-      <Ico name={playing ? 'pause' : 'volume'} />
-    </Tag>
-  );
+  return <CardSound env={env} part={part} soundKey={soundKey} audio={audio} say={say} />;
 }
 
 // ---------- Card ảnh ----------
@@ -136,7 +123,7 @@ function Media({ env, card, show }: FormProps) {
   let i = 0;
   return (
     <>
-      {show('img') && (
+      {show('img') && (!!card.media?.img || !!videoSrc || !!env.sample) && (
         <Pic
           env={env}
           src={card.media?.img}
@@ -145,6 +132,17 @@ function Media({ env, card, show }: FormProps) {
           crop={card.look?.imgCrop as Crop | undefined}
           style={{ aspectRatio: RATIO[card.ratio ?? '16:9'] ?? RATIO['16:9'], ...idx(i++) }}
         >
+          {/* Chưa có ảnh mà có video: khung hình đầu của video làm thumbnail. */}
+          {!card.media?.img && videoSrc && !(video && env.live) && (
+            <video
+              className="lc-media__thumb"
+              data-testid="card-video-thumb"
+              src={`${videoSrc}#t=0.1`}
+              muted
+              preload="metadata"
+              aria-hidden="true"
+            />
+          )}
           {video && videoSrc && env.live && (
             <video
               className="lc-media__video"
@@ -436,7 +434,9 @@ function Compare({ env, card, show }: FormProps) {
               className="lc-cmp__head"
               value={col.title}
             />
-            {c.showImg && <Pic env={env} src={col.img} part={`col:${i}`} className="lc-cmp__img" />}
+            {c.showImg && (!!col.img || !!env.sample) && (
+              <Pic env={env} src={col.img} part={`col:${i}`} className="lc-cmp__img" />
+            )}
             <ul className="lc-list" data-mark={mark}>
               {(col.items ?? []).map((it, j) => (
                 <li key={j}>
@@ -471,9 +471,28 @@ function Flash({ env, card }: { env: CardEnv; card: CardData }) {
   const turn = () => setSide((s) => (s === 'front' ? 'back' : 'front'));
   const face = (which: 'front' | 'back') => {
     const d: FlashFace = f[which] ?? {};
+    const slot = flashSlots(f.kind, which);
+    const video = srcOf(env.ctx.course, d.video);
     return (
       <div className="lc-face" data-face={which} data-part={which} aria-hidden={cur !== which}>
-        {d.img && <Pic env={env} src={d.img} part={which} className="lc-face__img" />}
+        {(d.img || (slot.img && env.sample)) && (
+          <Pic env={env} src={d.img} part={which} className="lc-face__img" />
+        )}
+        {(video || (slot.video && env.sample)) &&
+          (video ? (
+            <video
+              className="lc-face__video"
+              src={video}
+              preload="metadata"
+              playsInline
+              controls={env.live}
+              muted={!env.live}
+              onClick={(e) => e.stopPropagation()}
+              onPlay={(e) => env.live && env.ctx.onMedia?.(env.obj.id, 'play', e.currentTarget)}
+            />
+          ) : (
+            <Pic env={env} src={null} part={which} className="lc-face__img" />
+          ))}
         <Txt
           env={env}
           path={`flash.${which}.text`}

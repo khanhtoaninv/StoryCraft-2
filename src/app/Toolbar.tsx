@@ -1,6 +1,7 @@
 // Thanh công cụ (SPEC §8.3): ít nút, mỗi nhóm dùng nút tách (bấm phần chính = chèn mặc định, ▾ = danh sách).
 import { useState, type DragEvent } from 'react';
 import type { InsertKind } from '../core/courseOps';
+import { LAYER_KIND_IDS, layerKind } from '../core/layerKinds';
 import type { LayerKind } from '../core/types';
 import { Menu, type MenuItem } from '../ui/fields';
 import { Icon, type IconName } from '../ui/Icon';
@@ -19,7 +20,6 @@ import {
 } from './commands';
 import { BlockPicker } from './BlockPicker';
 import { CardLibrary } from './CardLibrary';
-import { QuickBar } from './QuickBar';
 import { useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
@@ -171,6 +171,7 @@ export function Toolbar() {
             items={[
               { id: 'button', label: 'Nút' },
               { id: 'icon', label: 'Icon' },
+              { id: 'note', label: 'Icon Note' },
             ]}
             onPick={(id) => insertObject(id as InsertKind)}
           />
@@ -222,21 +223,18 @@ export function Toolbar() {
             label="Layer mới"
             onMain={addLayer}
             hint="Thêm layer thường"
-            items={[
-              { id: 'normal', label: 'Thường' },
-              { id: 'audio', label: 'Audio' },
-              { id: 'video', label: 'Video' },
-              { id: 'gallery', label: 'Ảnh' },
-              { id: 'link', label: 'Link' },
-              { id: 'lesson', label: 'Bài học', disabled: true, hint: 'Làm ở mốc 7' },
-            ]}
+            items={LAYER_KIND_IDS.filter((k) => layerKind(k).menu).map((k) => ({
+              id: k,
+              label: layerKind(k).label,
+              // Bài học: dữ liệu và lệnh đã có (đợt 7.1); nút mở khi trình soạn Task xong (đợt 7.3).
+              ...(k === 'lesson' ? { disabled: true, hint: 'Soạn được ở đợt 7.3' } : {}),
+            }))}
             onPick={(id) => addLayerOfKind(id as LayerKind)}
           />
         </div>
       </div>
-      {/* Hàng 2: thao tác nhanh theo thứ đang chọn (trái) và căn / thứ tự (phải). */}
+      {/* Hàng 2: căn / chia đều. Thao tác theo thứ đang chọn nằm ở quick menu nổi (SPEC §8.4.1). */}
       <div className="tb-row tb-row--ctx">
-        <QuickBar />
         <div className="tb-group" aria-label="Dàn trang">
           {(
             [

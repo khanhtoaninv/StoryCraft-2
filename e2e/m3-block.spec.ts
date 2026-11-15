@@ -245,7 +245,7 @@ test('kéo thả vào Block có vạch chỉ chỗ thả; kéo trong Block đổ
   expect((await flow(page, 'o_l')).map((o) => o.name)).toEqual(['K1', 'K2']);
 });
 
-test('thả vào Block: mặc định lấp đầy ngang; "Tự do trong Block" bật ở thanh thao tác nhanh', async ({
+test('thả vào Block: mặc định lấp đầy ngang; "Tự do trong Block" bật ở quick menu', async ({
   page,
 }) => {
   await addObjects(page, [
@@ -262,18 +262,23 @@ test('thả vào Block: mặc định lấp đầy ngang; "Tự do trong Block" 
   near((await rectOf(page, 'N')).w, 700 - 40);
   expect((await flow(page, 'o_l')).map((o) => o.name)).toEqual(['K1', 'N']);
 
-  // Bật "Tự do trong Block" ở thanh thao tác nhanh: giữ đúng chỗ đang hiển thị, tọa độ tính từ góc Block.
+  // Bật "Tự do trong Block" ở quick menu (popover "Trong Block"): giữ đúng chỗ đang hiển thị,
+  // tọa độ tính từ góc Block.
   const before = await rectOf(page, 'N');
-  const quick = page.getByTestId('quickbar');
-  await quick.getByRole('button', { name: 'Tự do trong Block' }).click();
+  const quick = page.getByTestId('quick-menu');
+  const pop = page.getByTestId('quick-pop');
+  await quick.getByRole('button', { name: 'Trong Block' }).click();
+  await pop.getByRole('button', { name: 'Tự do trong Block' }).click();
   n = await objByName(page, 'N');
   expect(n).toMatchObject({ parent: 'o_l', free: true });
   near(n.x, before.x - 200, 2);
   near(n.y, before.y - 150, 2);
-  await expect(quick.getByRole('button', { name: 'Tự do trong Block' })).toHaveAttribute(
+  await quick.getByRole('button', { name: 'Trong Block' }).click();
+  await expect(pop.getByRole('button', { name: 'Tự do trong Block' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+  await page.keyboard.press('Escape');
   // Con tự do không chiếm chỗ trong dòng dàn trang.
   expect(await rectOf(page, 'K1')).toMatchObject({ x: 220, y: 170 });
 

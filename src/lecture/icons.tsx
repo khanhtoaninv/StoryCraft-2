@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 // Bộ icon nét cho đối tượng Icon / Audio / Video của bài giảng; màu lấy từ theme (currentColor).
 export const LECTURE_ICONS: Record<string, ReactNode> = {
   star: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z" />,
+  note: <path d="M7 3.5h7.5L18 7v13.5H7zM14.5 3.5V7H18M9.5 11.5h6M9.5 15h6M9.5 18h4" />,
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z" />,
   check: <path d="m5 12 5 5 9-10" />,
   cross: <path d="M6 6l12 12M18 6 6 18" />,
@@ -20,6 +21,7 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   ),
   play: <path d="M8 5.500v13l11-6.500z" />,
   pause: <path d="M8 5.500v13M16 5.500v13" />,
+  stop: <rect x="6.500" y="6.500" width="11" height="11" rx="1.500" />,
   replay: <path d="M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   left: <path d="m14.500 5-7 7 7 7" />,
@@ -39,6 +41,18 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   external: (
     <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
   ),
+  picture: (
+    <>
+      <rect x="3.500" y="5" width="17" height="14" rx="2" />
+      <path d="m4 17 5-5 4 4 2.500-2.500L20 18M15.500 9.500h.01" />
+    </>
+  ),
+  expand: <path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4" />,
+  shrink: <path d="M9 5v4H5M15 5v4h4M9 19v-4H5M15 19v-4h4" />,
+  script: <path d="M4 6h16M4 10h16M4 14h10M4 18h7" />,
+  bulb: (
+    <path d="M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z" />
+  ),
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
@@ -46,12 +60,18 @@ const CONTROL_ICONS = new Set([
   'volume',
   'play',
   'pause',
+  'stop',
   'close',
   'left',
   'right',
   'zoomIn',
   'zoomOut',
   'external',
+  'bulb',
+  'picture',
+  'expand',
+  'shrink',
+  'script',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

@@ -1,5 +1,5 @@
 // Phần dùng chung của Panel: ngữ cảnh theme, nút chọn tệp, gắn tài nguyên.
-import { useRef } from 'react';
+import { useRef, type MouseEvent as ReactMouseEvent } from 'react';
 import { draftLayer } from '../core/store';
 import type { Asset, Obj } from '../core/types';
 import { unit } from '../lecture/theme';
@@ -10,8 +10,10 @@ import { store, useEditor } from './ctx';
 export function useCtx() {
   const course = useEditor((s) => s.course)!;
   const theme = course.theme;
+  // Chọn một màu trong bảng màu theme = chỉnh riêng: lưu mã màu cố định, đổi theme không đổi theo.
+  // Ô chưa chạm vẫn theo theme (giá trị mặc định là token).
   const swatches: Swatch[] = Object.entries(theme.tokens.color).map(([name, color]) => ({
-    ref: `token:color.${name}`,
+    ref: color.toUpperCase(),
     color,
     name,
   }));
@@ -24,11 +26,15 @@ export function FileButton({
   accept,
   testId,
   onFile,
+  className = 'ui-btn ui-btn--line pn-wide',
+  onMouseDown,
 }: {
   label: string;
   accept: string;
   testId?: string;
   onFile: (f: File) => void;
+  className?: string;
+  onMouseDown?: (e: ReactMouseEvent) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
@@ -47,7 +53,8 @@ export function FileButton({
       />
       <button
         type="button"
-        className="ui-btn ui-btn--line pn-wide"
+        className={className}
+        onMouseDown={onMouseDown}
         onClick={() => ref.current?.click()}
       >
         {label}

@@ -9,7 +9,9 @@ import {
   DEFAULT_THEME,
   newerBuiltin,
   parseThemeJson,
+  readableOn,
   spaceOf,
+  speakerColors,
 } from './theme';
 
 const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
@@ -205,5 +207,45 @@ describe('nhập theme (mốc 4, SPEC §7.4)', () => {
     expect(newerBuiltin({ ...DEFAULT_THEME, version: 0 })?.id).toBe('default');
     expect(newerBuiltin(DEFAULT_THEME)).toBeNull();
     expect(newerBuiltin({ ...DEFAULT_THEME, id: 'custom', version: 0 })).toBeNull();
+  });
+});
+
+describe('màu Auto (readableOn)', () => {
+  it('đủ tương phản thì giữ màu cũ; không đủ thì lấy màu đầu tiên trong danh sách đạt ngưỡng', () => {
+    expect(readableOn('#1E293B', '#FFFFFF', ['#FFFFFF'], 4.5)).toBe('#1E293B');
+    expect(readableOn('#1E293B', '#0F172A', ['#334155', '#FFFFFF'], 4.5)).toBe('#FFFFFF');
+  });
+  it('không có màu nào đạt thì lấy màu tương phản cao nhất; nền không phải mã màu thì giữ nguyên', () => {
+    expect(readableOn('#777777', '#808080', ['#000000', '#7F7F7F'], 21)).toBe('#000000');
+    expect(readableOn('#1E293B', 'transparent', ['#FFFFFF'], 4.5)).toBe('#1E293B');
+  });
+});
+
+describe('màu nút loa (SPEC §10.2, bản 1.4)', () => {
+  const c = DEFAULT_THEME.tokens.color;
+  it('nền tự chọn trong accent / ink / card đạt tương phản ≥ 3 : 1 với màu phía sau', () => {
+    for (const behind of [c.paper, c.card, c.ink, c.accent, c.primary, '#777777', '#F3D34A']) {
+      const s = speakerColors(DEFAULT_THEME, behind, false);
+      expect([c.accent, c.ink, c.card]).toContain(s.bg);
+      if ([c.accent, c.ink, c.card].some((x) => contrast(x, behind) >= 3))
+        expect(contrast(s.bg, behind)).toBeGreaterThanOrEqual(3);
+      // Biểu tượng dễ đọc trên nền nút.
+      expect(contrast(s.fg, s.bg)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Trên nền sáng: không phải luôn màu nhấn xanh; trên nền màu nhấn thì đổi sang màu khác.
+    expect(speakerColors(DEFAULT_THEME, c.accent, false).bg).not.toBe(c.accent);
+  });
+  it('không biết màu phía sau (ảnh chụp) thì nền ink; viền trắng, nền sáng thì viền ink', () => {
+    expect(speakerColors(DEFAULT_THEME, null, false).bg).toBe(c.ink);
+    expect(speakerColors(DEFAULT_THEME, null, false).border).toBe(c.onAccent);
+    // Nền phía sau tối gần ink: nút chọn card (sáng) nên viền trắng không tách được → ink.
+    const s = speakerColors(DEFAULT_THEME, '#101010', false);
+    expect(contrast(s.bg, '#101010')).toBeGreaterThanOrEqual(3);
+    if (contrast(c.onAccent, s.bg) < 3) expect(s.border).toBe(c.ink);
+  });
+  it('đang phát: nền đỏ danger, biểu tượng onDanger', () => {
+    const s = speakerColors(DEFAULT_THEME, c.paper, true);
+    expect(s.bg).toBe(c.danger);
+    expect(s.fg).toBe(c.onDanger);
   });
 });

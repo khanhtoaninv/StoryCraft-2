@@ -1,5 +1,5 @@
 {
-  "formatVersion": 3,
+  "formatVersion": 4,
   "id": "c_thunghiem",
   "title": "Course thử nghiệm · mốc 0–6",
   "frame": {
@@ -169,6 +169,25 @@
       "name": "big.svg",
       "type": "image",
       "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'><rect width='800' height='300' fill='%23F97316'/><circle cx='700' cy='60' r='50' fill='white'/><text x='300' y='170' font-size='64' fill='white' font-family='sans-serif'>wide image</text></svg>"
+    },
+    "a_say": {
+      "name": "what-is-it.wav",
+      "type": "audio",
+      "src": "data:audio/wav;base64,UklGRmQfAABXQVZFZm10IBAAAAABAAEAoA8AAKAPAAABAAgAZGF0YUAfAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==",
+      "script": {
+        "lines": [
+          {
+            "t0": 0,
+            "t1": 1,
+            "html": "What is it?"
+          },
+          {
+            "t0": 1,
+            "t1": 2,
+            "html": "It's a <b>cat</b>."
+          }
+        ]
+      }
     }
   },
   "scenes": [
@@ -268,6 +287,20 @@
                   "locked": false,
                   "group": null,
                   "text": "Start"
+                },
+                {
+                  "id": "o_go3",
+                  "type": "button",
+                  "name": "Làm ngay Task 3",
+                  "x": 740,
+                  "y": 910,
+                  "w": 440,
+                  "h": 110,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Làm ngay Task 3"
                 }
               ]
             },
@@ -280,7 +313,6 @@
               "props": {
                 "hideOthers": true,
                 "blockBelow": true,
-                "closeButton": true,
                 "pauseBase": false
               },
               "bg": {
@@ -289,24 +321,49 @@
                 "image": null
               },
               "box": {
-                "x": 0,
-                "y": 0,
-                "w": 1920,
-                "h": 1080
+                "x": 300,
+                "y": 150,
+                "w": 1320,
+                "h": 780
               },
               "media": null,
+              "objects": [],
+              "lesson": {
+                "title": "Animals",
+                "label": "Unit 3 · Lesson 1",
+                "plan": "<h1>Lesson plan</h1><h2>Mục tiêu</h2><p>Học sinh nói được tên 3 con vật.</p><h2>Các bước</h2><ul><li>Warm-up 3 phút</li><li>Look and say</li><li>Words</li><li>Practice, rồi Quiz</li></ul><figure data-kind=\"audio\" data-src=\"asset:a_say\"></figure><h1>Task 1 · Look and say</h1><p>Hỏi: What is it?</p>",
+                "shell": {
+                  "menuColor": null,
+                  "numbers": "round",
+                  "decor": "none",
+                  "focus": {
+                    "default": false,
+                    "dim": 0.8
+                  }
+                }
+              }
+            },
+            {
+              "id": "tk1",
+              "name": "Look and say",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson",
+              "media": {
+                "onRevisit": "reset"
+              },
               "objects": [
                 {
                   "id": "o_t1",
                   "type": "block",
-                  "name": "Task 1 · gốc",
-                  "x": 0,
-                  "y": 0,
-                  "w": 1920,
-                  "h": 1080,
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
                   "rot": 0,
                   "hidden": false,
-                  "locked": false,
+                  "locked": true,
                   "group": null,
                   "layout": {
                     "mode": "flex",
@@ -318,7 +375,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk1",
                   "sizing": {
                     "w": "fill",
                     "h": "fill"
@@ -346,7 +402,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk1",
                   "parent": "o_t1",
                   "order": 0,
                   "sizing": {
@@ -376,7 +431,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk1",
                   "parent": "o_t1",
                   "order": 1,
                   "sizing": {
@@ -396,7 +450,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk1",
                   "parent": "o_t1l",
                   "order": 0,
                   "sizing": {
@@ -417,7 +470,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk1",
                   "parent": "o_t1l",
                   "order": 1,
                   "sizing": {
@@ -434,6 +486,127 @@
                   }
                 },
                 {
+                  "id": "o_t1tools",
+                  "type": "block",
+                  "name": "Công cụ",
+                  "x": 0,
+                  "y": 0,
+                  "w": 700,
+                  "h": 110,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "row",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 0,
+                    "justify": "start",
+                    "align": "center"
+                  },
+                  "parent": "o_t1l",
+                  "order": 2,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_t1au",
+                  "type": "audio",
+                  "name": "Audio",
+                  "x": 0,
+                  "y": 0,
+                  "w": 96,
+                  "h": 96,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "src": "asset:a_say"
+                  },
+                  "parent": "o_t1tools",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fixed"
+                  }
+                },
+                {
+                  "id": "o_t1v",
+                  "type": "video",
+                  "name": "Video",
+                  "x": 0,
+                  "y": 0,
+                  "w": 171,
+                  "h": 96,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "src": "https://www.w3schools.com/html/mov_bbb.mp4"
+                  },
+                  "parent": "o_t1tools",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fixed"
+                  }
+                },
+                {
+                  "id": "o_t1n",
+                  "type": "icon",
+                  "name": "Note",
+                  "x": 0,
+                  "y": 0,
+                  "w": 96,
+                  "h": 96,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "icon": "note",
+                    "shape": "circle",
+                    "note": {
+                      "title": "Từ mới",
+                      "body": "<h2>cat</h2><p>con mèo</p><ul><li>a cat</li><li>two cats</li></ul>",
+                      "view": "popup"
+                    }
+                  },
+                  "parent": "o_t1tools",
+                  "order": 2,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fixed"
+                  }
+                },
+                {
+                  "id": "o_t1hint",
+                  "type": "button",
+                  "name": "Gợi ý",
+                  "x": 0,
+                  "y": 0,
+                  "w": 240,
+                  "h": 96,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Gợi ý",
+                  "parent": "o_t1tools",
+                  "order": 3,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fixed"
+                  }
+                },
+                {
                   "id": "o_t1c",
                   "type": "contentCard",
                   "name": "Flashcard cat",
@@ -445,7 +618,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk1",
                   "parent": "o_t1r",
                   "order": 0,
                   "sizing": {
@@ -478,18 +650,38 @@
                       "side": "front"
                     }
                   }
+                }
+              ],
+              "task": {
+                "showAnswer": false,
+                "look": {
+                  "bg": null,
+                  "border": null
                 },
+                "hidden": false
+              }
+            },
+            {
+              "id": "tk2",
+              "name": "Words",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson",
+              "media": {
+                "onRevisit": "reset"
+              },
+              "objects": [
                 {
                   "id": "o_t2",
                   "type": "block",
-                  "name": "Task 2 · gốc",
-                  "x": 0,
-                  "y": 0,
-                  "w": 1920,
-                  "h": 1080,
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
                   "rot": 0,
                   "hidden": false,
-                  "locked": false,
+                  "locked": true,
                   "group": null,
                   "layout": {
                     "mode": "flex",
@@ -501,7 +693,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "sizing": {
                     "w": "fill",
                     "h": "fill"
@@ -529,7 +720,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "parent": "o_t2",
                   "order": 0,
                   "sizing": {
@@ -549,7 +739,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r0",
                   "order": 0,
                   "sizing": {
@@ -587,7 +776,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "parent": "o_t2r0",
                   "order": 1,
                   "sizing": {
@@ -607,7 +795,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r0c",
                   "order": 0,
                   "sizing": {
@@ -628,7 +815,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r0c",
                   "order": 1,
                   "sizing": {
@@ -659,7 +845,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "parent": "o_t2",
                   "order": 1,
                   "sizing": {
@@ -679,7 +864,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r1",
                   "order": 0,
                   "sizing": {
@@ -717,7 +901,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "parent": "o_t2r1",
                   "order": 1,
                   "sizing": {
@@ -737,7 +920,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r1c",
                   "order": 0,
                   "sizing": {
@@ -758,7 +940,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r1c",
                   "order": 1,
                   "sizing": {
@@ -789,7 +970,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "parent": "o_t2",
                   "order": 2,
                   "sizing": {
@@ -809,7 +989,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r2",
                   "order": 0,
                   "sizing": {
@@ -847,7 +1026,6 @@
                     "align": "stretch"
                   },
                   "clip": false,
-                  "task": "tk2",
                   "parent": "o_t2r2",
                   "order": 1,
                   "sizing": {
@@ -867,7 +1045,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r2c",
                   "order": 0,
                   "sizing": {
@@ -888,7 +1065,6 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": "tk2",
                   "parent": "o_t2r2c",
                   "order": 1,
                   "sizing": {
@@ -898,120 +1074,569 @@
                   "text": "con chim"
                 },
                 {
-                  "id": "o_all",
-                  "type": "text",
-                  "name": "Tiêu đề bài (chung)",
-                  "x": 60,
-                  "y": 24,
-                  "w": 900,
-                  "h": 60,
+                  "id": "o_t2quiz",
+                  "type": "button",
+                  "name": "Quiz nhanh",
+                  "x": 0,
+                  "y": 0,
+                  "w": 360,
+                  "h": 96,
                   "rot": 0,
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "task": null,
-                  "free": true,
-                  "text": "Unit 3 · Animals"
+                  "text": "Quiz nhanh",
+                  "style": {
+                    "alignSelf": "center"
+                  },
+                  "parent": "o_t2",
+                  "order": 3,
+                  "sizing": {
+                    "w": "hug",
+                    "h": "fixed"
+                  }
                 }
               ],
-              "lesson": {
-                "title": "Animals",
-                "label": "Unit 3",
-                "menu": {
-                  "showNumbers": true
+              "task": {
+                "showAnswer": false,
+                "look": {
+                  "bg": null,
+                  "border": null
                 },
-                "notes": [
-                  {
-                    "id": "nt1",
-                    "name": "Lesson plan",
-                    "icon": "note",
-                    "body": "# Mục tiêu\nHọc sinh nói được tên 3 con vật.\n\n## Các bước\n- Warm-up 3 phút\n- Look and say\n\n!audio(asset:a_cat|Âm mẫu)"
-                  }
-                ],
-                "tasks": [
-                  {
-                    "id": "tk1",
-                    "name": "Look and say",
-                    "kind": "task",
-                    "quiz": null,
-                    "layout": {
-                      "panes": 2,
-                      "ratio": 50,
-                      "swap": false,
-                      "root": "o_t1"
-                    },
-                    "grade": {
-                      "mode": "none",
-                      "tries": "perQuiz",
-                      "showAnswer": false
-                    },
-                    "look": {},
-                    "teacher": {
-                      "say": "Hỏi: What is it?",
-                      "note": ""
-                    },
-                    "hidden": false
-                  },
-                  {
-                    "id": "tk2",
-                    "name": "Words",
-                    "kind": "task",
-                    "quiz": null,
-                    "layout": {
-                      "panes": 1,
-                      "ratio": 50,
-                      "swap": false,
-                      "root": "o_t2"
-                    },
-                    "grade": {
-                      "mode": "none",
-                      "tries": "perQuiz",
-                      "showAnswer": false
-                    },
-                    "look": {},
-                    "teacher": {
-                      "say": "",
-                      "note": ""
-                    },
-                    "hidden": false
-                  },
-                  {
-                    "id": "tk3",
-                    "name": "Quiz",
-                    "kind": "quiz",
-                    "quiz": {
-                      "target": "ly_quiz"
-                    },
-                    "layout": {
-                      "panes": 1,
-                      "ratio": 50,
-                      "swap": false,
-                      "root": "o_t2"
-                    },
-                    "grade": {
-                      "mode": "score",
-                      "tries": "perQuiz",
-                      "showAnswer": true
-                    },
-                    "look": {},
-                    "teacher": {
-                      "say": "",
-                      "note": ""
-                    },
-                    "hidden": false
-                  }
-                ],
-                "startTask": null
+                "hidden": false
               }
+            },
+            {
+              "id": "tk3",
+              "name": "Practice",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson",
+              "media": {
+                "onRevisit": "reset"
+              },
+              "objects": [
+                {
+                  "id": "o_t3",
+                  "type": "block",
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": true,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "row",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "start",
+                    "align": "stretch"
+                  }
+                },
+                {
+                  "id": "o_t3q",
+                  "type": "quizCard",
+                  "name": "Quiz Card",
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 640,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "quiz": {
+                    "form": "tf",
+                    "preset": "tf-big",
+                    "layout": "column",
+                    "scale": 1.5,
+                    "parts": {
+                      "chip": true,
+                      "num": true,
+                      "score": false,
+                      "prog": false,
+                      "shared": false,
+                      "img": false,
+                      "aud": false,
+                      "q": true,
+                      "guide": false,
+                      "opts": true,
+                      "check": true,
+                      "hint": false,
+                      "expl": true
+                    },
+                    "text": {
+                      "chip": "True / False",
+                      "guide": "Đúng hay sai?"
+                    },
+                    "questions": [
+                      {
+                        "id": "t3q1",
+                        "kind": "tf",
+                        "prompt": "A cat says \"meow\".",
+                        "media": {
+                          "img": null,
+                          "audio": null,
+                          "video": null
+                        },
+                        "hint": "",
+                        "why": "",
+                        "points": 1,
+                        "options": [
+                          {
+                            "id": "t3q1o1",
+                            "text": "A cat can fly.",
+                            "img": null,
+                            "emoji": null
+                          }
+                        ],
+                        "answer": []
+                      }
+                    ],
+                    "tries": 2,
+                    "passPct": 80,
+                    "shuffle": false,
+                    "feedback": {
+                      "mode": "bar",
+                      "sound": true,
+                      "confetti": true
+                    },
+                    "scoring": {
+                      "decay": false,
+                      "hintPenalty": 0
+                    },
+                    "look": {},
+                    "exam": false
+                  },
+                  "parent": "o_t3",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_t3r",
+                  "type": "block",
+                  "name": "Màn phải",
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 640,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "center",
+                    "align": "stretch"
+                  },
+                  "parent": "o_t3",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_t3t",
+                  "type": "text",
+                  "name": "Lệnh",
+                  "x": 0,
+                  "y": 0,
+                  "w": 560,
+                  "h": 80,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Which one is a dog?",
+                  "parent": "o_t3r",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_t3p",
+                  "type": "pickOne",
+                  "name": "Chọn một",
+                  "x": 0,
+                  "y": 0,
+                  "w": 560,
+                  "h": 240,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "options": [
+                      "🐱",
+                      "🐶",
+                      "🐦"
+                    ],
+                    "answer": [
+                      1
+                    ],
+                    "tries": 2,
+                    "cols": 3,
+                    "points": 1
+                  },
+                  "parent": "o_t3r",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fixed"
+                  }
+                },
+                {
+                  "id": "o_t3s",
+                  "type": "text",
+                  "name": "Nhãn tự do",
+                  "x": 960,
+                  "y": 40,
+                  "w": 300,
+                  "h": 70,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "★ Try it!",
+                  "parent": "o_t3",
+                  "order": 2,
+                  "free": true
+                }
+              ],
+              "task": {
+                "showAnswer": true,
+                "look": {
+                  "bg": null,
+                  "border": null
+                },
+                "hidden": false
+              }
+            },
+            {
+              "id": "tk4",
+              "name": "Quiz",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson",
+              "media": {
+                "onRevisit": "reset"
+              },
+              "objects": [
+                {
+                  "id": "o_t4",
+                  "type": "block",
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": true,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "start",
+                    "align": "center"
+                  }
+                },
+                {
+                  "id": "o_t4q",
+                  "type": "quizCard",
+                  "name": "Quiz Card",
+                  "x": 0,
+                  "y": 0,
+                  "w": 900,
+                  "h": 700,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "quiz": {
+                    "form": "choice",
+                    "preset": "choice-multi",
+                    "layout": "column",
+                    "scale": 1.5,
+                    "parts": {
+                      "chip": true,
+                      "num": true,
+                      "score": true,
+                      "prog": true,
+                      "shared": false,
+                      "img": false,
+                      "aud": false,
+                      "q": true,
+                      "guide": false,
+                      "opts": true,
+                      "check": true,
+                      "hint": false,
+                      "expl": true
+                    },
+                    "text": {
+                      "chip": "Quiz",
+                      "guide": "Chọn một đáp án"
+                    },
+                    "questions": [
+                      {
+                        "id": "t4q1",
+                        "kind": "one",
+                        "prompt": "Which one says \"meow\"?",
+                        "media": {
+                          "img": null,
+                          "audio": null,
+                          "video": null
+                        },
+                        "hint": "",
+                        "why": "",
+                        "points": 1,
+                        "options": [
+                          {
+                            "id": "t4q1o1",
+                            "text": "cat",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t4q1o2",
+                            "text": "dog",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t4q1o3",
+                            "text": "bird",
+                            "img": null,
+                            "emoji": null
+                          }
+                        ],
+                        "answer": [
+                          "t4q1o1"
+                        ]
+                      },
+                      {
+                        "id": "t4q2",
+                        "kind": "one",
+                        "prompt": "Which one says \"woof\"?",
+                        "media": {
+                          "img": null,
+                          "audio": null,
+                          "video": null
+                        },
+                        "hint": "",
+                        "why": "",
+                        "points": 1,
+                        "options": [
+                          {
+                            "id": "t4q2o1",
+                            "text": "dog",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t4q2o2",
+                            "text": "fish",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t4q2o3",
+                            "text": "cat",
+                            "img": null,
+                            "emoji": null
+                          }
+                        ],
+                        "answer": [
+                          "t4q2o1"
+                        ]
+                      },
+                      {
+                        "id": "t4q3",
+                        "kind": "one",
+                        "prompt": "Which one can fly?",
+                        "media": {
+                          "img": null,
+                          "audio": null,
+                          "video": null
+                        },
+                        "hint": "",
+                        "why": "",
+                        "points": 1,
+                        "options": [
+                          {
+                            "id": "t4q3o1",
+                            "text": "bird",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t4q3o2",
+                            "text": "cat",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t4q3o3",
+                            "text": "dog",
+                            "img": null,
+                            "emoji": null
+                          }
+                        ],
+                        "answer": [
+                          "t4q3o1"
+                        ]
+                      }
+                    ],
+                    "tries": 2,
+                    "passPct": 80,
+                    "shuffle": false,
+                    "feedback": {
+                      "mode": "bar",
+                      "sound": true,
+                      "confetti": true
+                    },
+                    "scoring": {
+                      "decay": false,
+                      "hintPenalty": 0
+                    },
+                    "look": {},
+                    "exam": true
+                  },
+                  "parent": "o_t4",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fill"
+                  }
+                }
+              ],
+              "task": {
+                "showAnswer": true,
+                "look": {
+                  "bg": null,
+                  "border": null
+                },
+                "hidden": false
+              }
+            },
+            {
+              "id": "ly_hint",
+              "name": "Gợi ý (Task 1)",
+              "base": false,
+              "kind": "normal",
+              "owner": "o_t1hint",
+              "props": {
+                "hideOthers": false,
+                "blockBelow": true,
+                "closeButton": true,
+                "pauseBase": false
+              },
+              "bg": {
+                "color": "token:color.overlay",
+                "opacity": 0.8,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "o_hbox",
+                  "type": "block",
+                  "name": "Hộp gợi ý",
+                  "x": 610,
+                  "y": 380,
+                  "w": 700,
+                  "h": 320,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "center",
+                    "align": "stretch"
+                  },
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 24
+                  }
+                },
+                {
+                  "id": "o_htitle",
+                  "type": "text",
+                  "name": "Tiêu đề gợi ý",
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 80,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Gợi ý",
+                  "parent": "o_hbox",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_htext",
+                  "type": "text",
+                  "name": "Nội dung gợi ý",
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 70,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "It says \"meow\".",
+                  "parent": "o_hbox",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                }
+              ]
             },
             {
               "id": "ly_quiz",
               "name": "Quiz (Animals)",
               "base": false,
               "kind": "normal",
-              "owner": null,
+              "owner": "o_t2quiz",
               "props": {
-                "hideOthers": true,
+                "hideOthers": false,
                 "blockBelow": true,
                 "closeButton": true,
                 "pauseBase": false
@@ -1124,6 +1749,42 @@
               "action": "showLayer",
               "target": "ly_lesson",
               "conds": []
+            },
+            {
+              "id": "t2",
+              "event": "click",
+              "source": "o_go3",
+              "action": "openTask",
+              "target": "tk3",
+              "value": null,
+              "conds": []
+            },
+            {
+              "id": "t3",
+              "event": "click",
+              "source": "o_t1b",
+              "action": "zoomObj",
+              "target": "o_t1b",
+              "value": null,
+              "conds": []
+            },
+            {
+              "id": "t4",
+              "event": "click",
+              "source": "o_t1hint",
+              "action": "showLayer",
+              "target": "ly_hint",
+              "value": null,
+              "conds": []
+            },
+            {
+              "id": "t5",
+              "event": "click",
+              "source": "o_t2quiz",
+              "action": "showLayer",
+              "target": "ly_quiz",
+              "value": null,
+              "conds": []
             }
           ],
           "trash": []
@@ -1197,6 +1858,546 @@
             }
           ],
           "triggers": [],
+          "trash": []
+        },
+        {
+          "id": "sl3",
+          "name": "Bài 2 · Pets",
+          "settings": {
+            "onRevisit": "reset",
+            "transition": "none",
+            "tools": {}
+          },
+          "vars": [],
+          "layers": [
+            {
+              "id": "ly_base3",
+              "name": "Base layer",
+              "base": true,
+              "kind": "normal",
+              "owner": null,
+              "props": {
+                "hideOthers": true,
+                "blockBelow": true,
+                "closeButton": false,
+                "pauseBase": false
+              },
+              "bg": {
+                "color": "token:color.paper",
+                "opacity": 1,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "o_title3",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 260,
+                  "y": 300,
+                  "w": 1400,
+                  "h": 160,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Pets",
+                  "style": {
+                    "size": "XL",
+                    "align": "center"
+                  }
+                },
+                {
+                  "id": "o_start3",
+                  "type": "button",
+                  "name": "Bắt đầu",
+                  "x": 740,
+                  "y": 620,
+                  "w": 440,
+                  "h": 120,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Start"
+                }
+              ]
+            },
+            {
+              "id": "ly_lesson2",
+              "name": "Bài học",
+              "base": false,
+              "kind": "lesson",
+              "owner": null,
+              "props": {
+                "hideOthers": true,
+                "blockBelow": true,
+                "pauseBase": false
+              },
+              "bg": {
+                "color": "token:color.overlay",
+                "opacity": 0.8,
+                "image": null
+              },
+              "box": {
+                "x": 300,
+                "y": 150,
+                "w": 1320,
+                "h": 780
+              },
+              "media": null,
+              "objects": [],
+              "lesson": {
+                "title": "Pets",
+                "label": "Unit 3 · Lesson 2",
+                "plan": "<h1>Lesson plan</h1><p>Ôn tên thú nuôi: dog, cat, bird, fish.</p>"
+              }
+            },
+            {
+              "id": "tk21",
+              "name": "Warm-up",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson2",
+              "media": {
+                "onRevisit": "reset"
+              },
+              "objects": [
+                {
+                  "id": "o_t21",
+                  "type": "block",
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": true,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "row",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "start",
+                    "align": "stretch"
+                  }
+                },
+                {
+                  "id": "o_t21l",
+                  "type": "block",
+                  "name": "Màn trái",
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 640,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "start",
+                    "align": "stretch"
+                  },
+                  "parent": "o_t21",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_t21t",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 0,
+                  "y": 0,
+                  "w": 560,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "My pet is a dog.",
+                  "parent": "o_t21l",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "hug"
+                  }
+                },
+                {
+                  "id": "o_t21i",
+                  "type": "image",
+                  "name": "Hình dog",
+                  "x": 0,
+                  "y": 0,
+                  "w": 560,
+                  "h": 420,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "img": {
+                    "items": [
+                      {
+                        "kind": "image",
+                        "src": "asset:a_dog"
+                      }
+                    ]
+                  },
+                  "parent": "o_t21l",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                },
+                {
+                  "id": "o_t21c",
+                  "type": "contentCard",
+                  "name": "Flashcard dog",
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 640,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "card": {
+                    "form": "flash",
+                    "preset": "flash-basic",
+                    "scale": 1.5,
+                    "parts": {},
+                    "text": {},
+                    "media": {},
+                    "look": {},
+                    "layout": "column",
+                    "flash": {
+                      "front": {
+                        "text": "dog",
+                        "img": "asset:a_dog",
+                        "audio": null
+                      },
+                      "back": {
+                        "text": "con chó",
+                        "img": null,
+                        "audio": null
+                      },
+                      "flip": "horizontal",
+                      "side": "front"
+                    }
+                  },
+                  "parent": "o_t21",
+                  "order": 1,
+                  "sizing": {
+                    "w": "fill",
+                    "h": "fill"
+                  }
+                }
+              ],
+              "task": {
+                "showAnswer": false,
+                "look": {
+                  "bg": null,
+                  "border": null
+                },
+                "hidden": false
+              }
+            },
+            {
+              "id": "tk22",
+              "name": "True or false",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson2",
+              "media": {
+                "onRevisit": "keep"
+              },
+              "objects": [
+                {
+                  "id": "o_t22",
+                  "type": "block",
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": true,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "start",
+                    "align": "center"
+                  }
+                },
+                {
+                  "id": "o_t22q",
+                  "type": "quizCard",
+                  "name": "Quiz Card",
+                  "x": 0,
+                  "y": 0,
+                  "w": 1000,
+                  "h": 700,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "quiz": {
+                    "form": "tf",
+                    "preset": "tf-list",
+                    "layout": "column",
+                    "scale": 1.5,
+                    "parts": {
+                      "chip": true,
+                      "num": true,
+                      "score": false,
+                      "prog": false,
+                      "shared": false,
+                      "img": false,
+                      "aud": false,
+                      "q": true,
+                      "guide": false,
+                      "opts": true,
+                      "check": true,
+                      "hint": false,
+                      "expl": true
+                    },
+                    "text": {
+                      "chip": "Quiz",
+                      "guide": "Chọn T hoặc F cho từng câu"
+                    },
+                    "questions": [
+                      {
+                        "id": "t22q1",
+                        "kind": "tf",
+                        "prompt": "True or false?",
+                        "media": {
+                          "img": null,
+                          "audio": null,
+                          "video": null
+                        },
+                        "hint": "",
+                        "why": "",
+                        "points": 1,
+                        "options": [
+                          {
+                            "id": "t22q1o1",
+                            "text": "A cat can fly.",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t22q1o2",
+                            "text": "A dog can run.",
+                            "img": null,
+                            "emoji": null
+                          },
+                          {
+                            "id": "t22q1o3",
+                            "text": "A fish can swim.",
+                            "img": null,
+                            "emoji": null
+                          }
+                        ],
+                        "answer": [
+                          "t22q1o2",
+                          "t22q1o3"
+                        ]
+                      }
+                    ],
+                    "tries": 2,
+                    "passPct": 80,
+                    "shuffle": false,
+                    "feedback": {
+                      "mode": "bar",
+                      "sound": true,
+                      "confetti": true
+                    },
+                    "scoring": {
+                      "decay": false,
+                      "hintPenalty": 0
+                    },
+                    "look": {},
+                    "exam": false
+                  },
+                  "parent": "o_t22",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fill"
+                  }
+                }
+              ],
+              "task": {
+                "showAnswer": true,
+                "look": {
+                  "bg": null,
+                  "border": null
+                },
+                "hidden": false
+              }
+            },
+            {
+              "id": "tk23",
+              "name": "Match",
+              "base": false,
+              "kind": "task",
+              "parent": "ly_lesson2",
+              "media": {
+                "onRevisit": "reset"
+              },
+              "objects": [
+                {
+                  "id": "o_t23",
+                  "type": "block",
+                  "name": "Block gốc",
+                  "x": 300,
+                  "y": 150,
+                  "w": 1320,
+                  "h": 780,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": true,
+                  "group": null,
+                  "clip": false,
+                  "layout": {
+                    "mode": "flex",
+                    "dir": "column",
+                    "wrap": false,
+                    "gap": 20,
+                    "padding": 20,
+                    "justify": "start",
+                    "align": "center"
+                  }
+                },
+                {
+                  "id": "o_t23q",
+                  "type": "quizCard",
+                  "name": "Quiz Card",
+                  "x": 0,
+                  "y": 0,
+                  "w": 1000,
+                  "h": 700,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "quiz": {
+                    "form": "match",
+                    "preset": "match-pairs",
+                    "layout": "column",
+                    "scale": 1.5,
+                    "parts": {
+                      "chip": true,
+                      "num": true,
+                      "score": false,
+                      "prog": false,
+                      "shared": false,
+                      "img": false,
+                      "aud": false,
+                      "q": true,
+                      "guide": false,
+                      "opts": true,
+                      "check": true,
+                      "hint": false,
+                      "expl": true
+                    },
+                    "text": {
+                      "chip": "Quiz",
+                      "guide": "Kéo thẻ vào ô đúng"
+                    },
+                    "questions": [
+                      {
+                        "id": "t23q1",
+                        "kind": "dnd-pairs",
+                        "prompt": "Match the words.",
+                        "media": {
+                          "img": null,
+                          "audio": null,
+                          "video": null
+                        },
+                        "hint": "",
+                        "why": "",
+                        "points": 1,
+                        "pairs": [
+                          {
+                            "item": "cat",
+                            "target": "con mèo"
+                          },
+                          {
+                            "item": "dog",
+                            "target": "con chó"
+                          },
+                          {
+                            "item": "bird",
+                            "target": "con chim"
+                          }
+                        ]
+                      }
+                    ],
+                    "tries": 2,
+                    "passPct": 80,
+                    "shuffle": false,
+                    "feedback": {
+                      "mode": "bar",
+                      "sound": true,
+                      "confetti": true
+                    },
+                    "scoring": {
+                      "decay": false,
+                      "hintPenalty": 0
+                    },
+                    "look": {},
+                    "exam": false
+                  },
+                  "parent": "o_t23",
+                  "order": 0,
+                  "sizing": {
+                    "w": "fixed",
+                    "h": "fill"
+                  }
+                }
+              ],
+              "task": {
+                "showAnswer": false,
+                "look": {
+                  "bg": null,
+                  "border": null
+                },
+                "hidden": false
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "id": "t31",
+              "event": "click",
+              "source": "o_start3",
+              "action": "showLayer",
+              "target": "ly_lesson2",
+              "value": null,
+              "conds": []
+            }
+          ],
           "trash": []
         }
       ]

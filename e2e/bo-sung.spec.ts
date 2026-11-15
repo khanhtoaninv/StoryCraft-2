@@ -131,7 +131,7 @@ test('đối tượng khóa hoặc nằm trong Block thì không có khung đổ
 
 // ----- Text -----
 
-test('định dạng chữ trong dòng: gạch chân, màu theo token; đổi theme thì màu đổi theo', async ({
+test('định dạng chữ trong dòng: gạch chân, màu chọn là chỉnh riêng; đổi theme thì màu này giữ nguyên', async ({
   page,
 }) => {
   await addObjects(page, [textObj('T', 'Text')]);
@@ -147,8 +147,10 @@ test('định dạng chữ trong dòng: gạch chân, màu theo token; đổi th
   await bar.getByRole('button', { name: 'Màu chữ accent' }).click();
   expect((await state(page)).editing).toBeTruthy(); // bấm thanh định dạng không làm kết thúc sửa chữ
   await page.keyboard.press('Escape');
+  // Màu chọn cho chữ trong dòng là chỉnh riêng: lưu mã màu cố định, không lưu token.
+  const accent = (await course(page)).theme.tokens.color.accent.toUpperCase();
   expect((await objByName(page, 'T')).text).toBe(
-    'Hello <span data-color="token:color.accent"><u>world</u></span>',
+    `Hello <span data-color="${accent}"><u>world</u></span>`,
   );
 
   const el = await objEl(page, 'T');
@@ -159,9 +161,11 @@ test('định dạng chữ trong dòng: gạch chân, màu theo token; đổi th
   await clickEmpty(page);
   await courseMenu(page, /Theme: Biển đêm/);
   const ocean = (await course(page)).theme.tokens.color;
+  // Màu chọn trong dòng là chỉnh riêng (mã màu cố định): đổi theme không đổi màu này.
+  expect(ocean.accent.toUpperCase()).not.toBe(theme.accent.toUpperCase());
   await expect((await objEl(page, 'T')).locator('[data-color]')).toHaveCSS(
     'color',
-    rgb(ocean.accent),
+    rgb(theme.accent),
   );
 
   // Sửa lại lần nữa: định dạng cũ vẫn giữ.
@@ -301,9 +305,14 @@ test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; ch�
   await expect(el.locator('svg')).toHaveCount(0);
   await expect(el.locator('[data-img-text]')).toHaveCount(0);
   // Đổi loại chỉ đổi hình đang hiện.
-  await panel(page).getByLabel('Loại hình').getByRole('radio', { name: 'Ảnh mẫu' }).click();
+  // (Không còn loại "Ảnh mẫu": chọn "Ảnh" mà chưa tải tệp thì hiện ảnh mẫu.)
+  await panel(page)
+    .getByLabel('Loại hình')
+    .getByRole('radio', { name: 'Ảnh', exact: true })
+    .click();
   items = (await objByName(page, 'Hình')).img.items;
-  expect(items.map((i: { kind: string }) => i.kind)).toEqual(['sample', 'sample']);
+  expect(items.map((i: { kind: string }) => i.kind)).toEqual(['image', 'sample']);
+  await expect(el.locator('svg')).toHaveCount(1);
 
   await panel(page).getByRole('button', { name: 'Xóa Hình 1' }).click();
   await expect(dialog(page)).toContainText('Xóa Hình 1?');
@@ -361,9 +370,7 @@ test('khung cắt ảnh: bấm đúp để vào, kéo để dời, cuộn để 
 
 // ----- Audio, Video, nhóm, ảnh nền -----
 
-test('Audio / Video: tải tệp lên thư viện hoặc gắn link; Video có tự phát và nút điều khiển', async ({
-  page,
-}) => {
+test('Audio / Video: tải tệp lên thư viện hoặc gắn link', async ({ page }) => {
   await pickFromSplit(page, 'Media', 'Audio');
   await page
     .getByTestId('media-file')
@@ -378,12 +385,9 @@ test('Audio / Video: tải tệp lên thư viện hoặc gắn link; Video có t
 
   await pickFromSplit(page, 'Media', 'Video');
   await fillField(page, 'Link media', 'https://www.youtube.com/watch?v=abc');
-  await panel(page).getByRole('switch', { name: 'Tự phát' }).click();
-  await panel(page).getByRole('switch', { name: 'Nút điều khiển' }).click();
+  // 0.6.17: Video là nút mở khung xem nhanh (luôn tự phát, có nút điều khiển): không còn hai công tắc.
   expect((await objByName(page, 'Video')).config).toEqual({
     src: 'https://www.youtube.com/watch?v=abc',
-    autoplay: true,
-    controls: false,
   });
   await expect(page.getByTestId('media-name')).toHaveText('https://www.youtube.com/watch?v=abc');
 });
@@ -425,7 +429,7 @@ test('màu chữ theo theme tự đổi cho đủ tương phản khi đặt nề
   await expect(await objEl(page, 'T')).toHaveCSS('color', rgb(c.ink));
   await panel(page).getByRole('button', { name: 'Nền', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Màu theme ink' }).click();
-  expect((await objByName(page, 'T')).style).toEqual({ fill: 'token:color.ink' }); // màu chữ không bị lưu
+  expect((await objByName(page, 'T')).style).toEqual({ fill: c.ink.toUpperCase() }); // màu chữ không bị lưu
   await expect(await objEl(page, 'T')).toHaveCSS('background-color', rgb(c.ink));
   await expect(await objEl(page, 'T')).toHaveCSS('color', rgb(c.card));
 

@@ -122,13 +122,17 @@ test('Xem trước bắt đầu ở slide đang mở; phím → ← và nút chu
 }) => {
   await openSample(page);
   await preview(page);
-  await expect(page.getByTestId('play-count')).toHaveText('1 / 2');
+  // Course mẫu bản 4 có 3 slide (bài 1, Card, bài 2).
+  const count = page.getByTestId('play-count');
+  await expect(count).toHaveText('1 / 3');
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('play-count')).toHaveText('2 / 2');
+  await expect(count).toHaveText('2 / 3');
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByTestId('play-count')).toHaveText('1 / 2');
+  await expect(count).toHaveText('1 / 3');
   await page.getByRole('button', { name: 'Sau ›' }).click();
-  await expect(page.getByTestId('play-count')).toHaveText('2 / 2');
+  await expect(count).toHaveText('2 / 3');
+  await page.getByRole('button', { name: 'Sau ›' }).click();
+  await expect(count).toHaveText('3 / 3');
   await expect(page.getByRole('button', { name: 'Sau ›' })).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(player(page)).toHaveCount(0);

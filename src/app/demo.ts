@@ -31,7 +31,9 @@ export async function seedDemo(storage: CourseStorage): Promise<boolean> {
 
 /** Thêm một bản course thử nghiệm (nút trên màn danh sách): bản có sẵn thì thêm thành bản sao. */
 export async function addDemo(storage: CourseStorage): Promise<string | null> {
-  const course = bundled(!!(await storage.load(DEMO_ID)));
+  // Bản đã xóa (nằm trong thùng rác) không tính là có sẵn.
+  const exists = (await storage.list()).some((c) => c.id === DEMO_ID);
+  const course = bundled(exists);
   if (!course) return null;
   await storage.save(course);
   return course.id;
