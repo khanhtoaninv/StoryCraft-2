@@ -190,8 +190,8 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 **Khung nổi trong Task.** Mọi nội dung phụ mở từ đối tượng trong Task đều hiện dưới dạng **khung nổi**, không tạo layer để hiển thị:
 - **Gồm:** xem nhanh Video, phóng to ảnh, Icon Note (khung nhỏ cạnh nút rồi khung Note), Script của audio, và **layer phụ tự dựng** của Task (hộp gợi ý, từ mới, bài mẫu… do người soạn tự đặt đối tượng vào; dữ liệu vẫn là layer sở hữu, mục 6.3).
 - **Giới hạn trong khung bài học:** khung nổi và nền tối của nó chỉ phủ **khung nội dung** của layer bài học; menu trái, menu phải, tên bài và nút ✕ của bài học **vẫn sáng và bấm được**. Cỡ khung tính theo khung nội dung (ví dụ tối đa 80 % chiều rộng và cao của khung, đúng tỉ lệ của nội dung). Nền tối dùng token `overlay` như §10.4.
-- **Nút ✕ bắt buộc** ở mọi khung nổi; bấm nền tối hoặc Esc cũng đóng. Esc lùi từng tầng: khung nổi → Focus → (không đóng layer bài học).
-- **Nút toàn màn hình** của khung nổi (Video, Note, Script, ảnh phóng to) trong Task nghĩa là phủ **hết khung nội dung** bài học, không phải cả màn hình.
+- **Nút ✕ bắt buộc** ở mọi khung nổi; bấm nền tối hoặc Esc cũng đóng. Esc lùi từng tầng: toàn màn hình → khung nổi (trong khung bài học) → Focus; không đóng layer bài học.
+- **Nút toàn màn hình** của khung nổi (Video, Note, Script, ảnh phóng to) là phóng ra **toàn bộ màn hình**, như §10.4 (nền đen đặc, phủ cả menu hai bên và nút ✕ của bài học). Ở chế độ này không đổi Task được; bấm ✕ hoặc Esc thì thu về khung nổi trong khung bài học (✕ lần nữa mới đóng). Đóng khung nổi từ toàn màn hình thì về đúng Task đang đứng.
 - **Khung nổi thuộc về Task mở ra nó.** Đổi sang Task khác (bấm menu hai bên, phím, trigger) thì khung nổi **tự đóng** (Video dừng). Khung nổi **không bao giờ tự mở lại**: quay về Task cũ thì không còn khung nổi nào, dù Task đó đặt "Giữ nguyên" hay "Đặt lại".
 - **Khi quay về Task cũ**, nội dung Task theo "Khi mở lại" (mục trên): **Đặt lại** (mặc định) thì Task về trạng thái đầu, kể cả đối tượng trong layer phụ tự dựng của Task; **Giữ nguyên** thì giữ trạng thái nội dung Task và của layer phụ (câu đã trả lời, hình đang hiện, ô điền…) nhưng khung nổi vẫn đóng, giáo viên bấm nút để mở lại.
 - **✕ của bài học** đóng luôn khung nổi đang mở và layer bài học.
@@ -236,7 +236,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
   - Mỗi `lesson.tasks[i]` → một layer `task` đặt ngay sau layer bài học theo thứ tự; đối tượng có `task` = id đó chuyển sang layer mới (bỏ khóa `task`); `name`, `hidden`, `look` giữ; `grade.showAnswer` → `task.showAnswer`; `media.onRevisit` = `reset`; bỏ `grade.mode`, `tries`, `layout`, `startTask`, `menu`.
   - `lesson.notes` → `lesson.plan`: ghép nội dung các ghi chú, mỗi ghi chú một tiêu đề theo tên; `teacher.say / note` của Task ghép vào cuối plan dưới tiêu đề "Task n · tên".
   - Task Quiz bản 3 (liên kết Quiz Card ngoài) → Task thường có một Nút mở layer chứa Quiz Card đó (trigger "hiện layer").
-  - Đối tượng chung (`task = null`) của layer bài học giữ nguyên trong `objects` của layer bài học **(đề xuất; mốc 7 không vẽ, không cho thêm)**.
+  - Đối tượng chung (`task = null`) của layer bài học giữ nguyên trong `objects` của layer bài học (mốc 7 không vẽ, không cho thêm).
 - `templates[].kind`: `block | contentCard | quizCard | task` (task = cây Block gốc của Task).
 
 **2.3 Layer**
@@ -286,7 +286,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 **13 Tiêu chí nghiệm thu (thay mục 6, 7):**
 - 6. **Layer Bài học:** course 2 bài học (2 slide), mỗi bài 3 Task trở lên; khi dạy chỉ Task đang chọn hiện trong khung; trigger từ layer nền mở thẳng Task 3 khi bài học đang đóng; đổi Task không chồng; ✕ về layer nền; Focus bật / tắt; Task có Block lồng và một đối tượng tự do giữ đúng vị trí; đổi khung nội dung thì mọi Task theo; nhân đôi / xóa Task và xóa layer bài học hỏi đúng, không để Task mồ côi, hoàn tác một bước; nhân đôi slide giữ đúng `parent`.
-- 6b. **Khung nổi trong Task:** Task có nút Video, ảnh phóng to, Icon Note, audio có Script và một nút mở layer phụ tự dựng → mỗi thứ hiện đúng **trong khung bài học**, menu hai bên vẫn bấm được, có ✕; bấm số Task khác thì khung nổi đóng và Video dừng; quay về Task cũ không có khung nổi nào (cả hai chế độ Đặt lại và Giữ nguyên); Task `reset` quay về thì layer phụ cũng về trạng thái đầu; ✕ của bài học đóng tất cả; Esc lùi từng tầng; ngoài Task (slide thường) khung nổi vẫn giữa slide như cũ.
+- 6b. **Khung nổi trong Task:** Task có nút Video, ảnh phóng to, Icon Note, audio có Script và một nút mở layer phụ tự dựng → mỗi thứ hiện đúng **trong khung bài học**, menu hai bên vẫn bấm được, có ✕; bấm số Task khác thì khung nổi đóng và Video dừng; quay về Task cũ không có khung nổi nào (cả hai chế độ Đặt lại và Giữ nguyên); Task `reset` quay về thì layer phụ cũng về trạng thái đầu; nút toàn màn hình phóng ra cả màn hình, ✕ thu về khung nổi; ✕ của bài học đóng tất cả; Esc lùi từng tầng; ngoài Task (slide thường) khung nổi vẫn giữa slide như cũ.
 - 7. **Đáp án, mở lại, Take note:** Task có Quiz Card + Quiz đối tượng → quiz thường chỉ đúng / sai; Hiện đáp án, Làm lại đúng; Quiz Card tính điểm hiện điểm trong card; Task `reset` đặt lại khi quay về, Task `keep` giữ nguyên; không có ✓ hay "Hoàn thành x/y"; `enterTask` / `leaveTask` đúng nguồn; Take note của hai tài khoản khác nhau không lẫn.
 
 **14 Hướng mở rộng:** giữ Task Card; thêm "đối tượng form thiết kế của layer bài học", "theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến tổng hợp cho trigger)", "live quiz cho Task Quiz", "Trash cho Task", "Take note lưu theo tài khoản trên máy chủ".
@@ -297,17 +297,13 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 **Đã chốt** (phiên 15/11/2026): mọi nội dung phụ mở từ Task (video, phóng to ảnh, Note, Script, layer phụ tự dựng) là **khung nổi giới hạn trong khung bài học, có nút ✕**; kiến trúc H; Task là layer con; 2 Task thông tin cố định; Take note thuộc nội dung tài khoản, ngoài tệp course; Focus mặc định tắt, phủ ~80 %; ✕ về layer nền; quiz thường chỉ đúng / sai; Task Quiz là Task chứa Quiz Card tính điểm; bỏ `teacher`, `panes / ratio / swap`, `tries`; tạm gạt đối tượng form thiết kế; `formatVersion` 4; mỗi slide 1 bài học (nhân đôi bài học = nhân đôi slide); mốc 7 chỉ Task tự do + mẫu ghép từ card sẵn có; khung lưu ở `lesson.box`, màu theo token; Task tự do mở với Block gốc + Text tiêu đề; đổi Task thì đóng layer phụ của Task cũ; chuyển Task chủ yếu bằng bấm menu, Alt + ↑ / ↓ chỉ là lựa chọn thêm; Task có "Khi mở lại" Giữ nguyên / Đặt lại, mặc định Đặt lại; **Task là đơn vị trình chiếu, không đánh giá hoàn thành** (theo dõi và đánh giá làm sau).
 
-**Suy ra từ câu trả lời, cần bạn xác nhận:**
+**Đã xác nhận thêm** (15/11/2026): khung nổi không tự mở lại khi quay về Task, kể cả "Giữ nguyên" (chỉ giữ trạng thái nội dung); nút toàn màn hình của khung nổi phóng ra **toàn bộ màn hình** (không chỉ khung bài học); khung nổi đang mở không chặn menu hai bên (bấm số Task thì đóng khung nổi); câu 5: course bản 3 cũ có đối tượng chung thì giữ trong layer bài học, mốc 7 không vẽ.
+
+**Suy ra từ câu trả lời, chưa được xác nhận rõ:**
 1. "Khi mở lại" là thuộc tính của **từng Task**; layer bài học không có cài đặt riêng. Mở lại layer bài học thì luôn vào Task 1 (mỗi Task tự áp đặt lại / giữ nguyên của nó).
 2. Vì Task không đánh giá hoàn thành nên bỏ cả `grade.mode`: chỉ còn `showAnswer`. Task Quiz không còn là loại Task riêng; điểm do Quiz Card hiển thị, Task không tổng hợp.
 3. Menu số Task không có dấu ✓, đầu khung không có "Hoàn thành x/y Task".
-
-4. "Toàn màn hình" của khung nổi trong Task nghĩa là phủ hết khung nội dung bài học (không phải cả màn hình).
-5. Khung nổi đang mở không chặn menu hai bên: bấm số Task thì đổi Task và đóng khung nổi (Video dừng). Quay về Task cũ thì không bao giờ tự mở lại khung nổi, kể cả khi Task đặt Giữ nguyên (chỉ giữ trạng thái nội dung).
-6. Ngoài Task, khung nổi giữ nguyên như §10.4 (giữa slide, phủ cả slide).
-
-**Còn mở:**
-- (5) Course bản 3 cũ có **đối tượng chung** (đối tượng hiện ở mọi Task). Khi chuyển lên bản 4 làm gì với chúng? Đề xuất: giữ trong layer bài học, mốc 7 không vẽ.
+4. Ngoài Task, khung nổi giữ nguyên như §10.4 (giữa slide, phủ cả slide).
 
 ## Phần E · Ngoài phạm vi mốc 7
 Task Card (card chức năng Reading, Listening… có Panel theo phần); đối tượng form thiết kế của layer bài học; live quiz; Trash cho Task; Take note theo tài khoản; tô từ vựng bấm xem nghĩa trong đoạn đọc (thêm làm phần của Content Card ở mốc sau); xuất / nhập Task, sửa Task bằng code (mốc 8 như kế hoạch).
