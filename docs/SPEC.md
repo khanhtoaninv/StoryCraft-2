@@ -98,7 +98,7 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
   "status": "draft|done", "rev": 1, "doneAt": null, "from": null   // Kho bài, mục 11.3
 }
 ```
-- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt lưu ở từng hình của đối tượng (`img.items[i].crop = { x, y, zoom }`: x, y là điểm neo 0–100 %, zoom 1–2,5), không sửa tệp gốc. Tệp âm / video tải lên cũng lưu ở `library` (kiểu `audio` / `video`). Nâng `formatVersion` 1 → 2: thêm khóa mới ở `sizing`, `groupName`, `trashLayer` và cấu trúc `templates` (dữ liệu bản 1 vẫn hợp lệ; hàm chuyển chỉ nâng số bản). Nâng 2 → 3: âm của đối tượng lưu thành danh sách `audios` thay cho `audio` của đối tượng và `img.items[i].audio` (hàm chuyển gom lại, hình chưa có âm riêng được điền âm của đối tượng). Nâng 3 → 4: thêm kiểu layer `task`, khóa `parent`, khối `task` của layer; `lesson` đổi cấu trúc (mục 6.3); bỏ khóa `task` của đối tượng. Hàm chuyển 3 → 4: mỗi `lesson.tasks[i]` thành một layer `task` đặt ngay sau layer bài học theo thứ tự, đối tượng có `task` = id đó chuyển sang layer mới (bỏ khóa `task`); `name`, `hidden`, `look` giữ, `grade.showAnswer` thành `task.showAnswer`, `media.onRevisit` = `reset`; bỏ `grade.mode`, `tries`, `layout`, `startTask`, `menu`; `lesson.notes` gộp thành `lesson.plan` (mỗi ghi chú một tiêu đề theo tên), `teacher.say / note` của Task ghép vào cuối plan dưới tiêu đề "Task n · tên"; Task Quiz bản 3 (liên kết Quiz Card ngoài) thành Task thường có một Nút mở layer chứa Quiz Card đó (trigger "hiện layer"); đối tượng chung (`task = null`) của layer bài học giữ nguyên trong `objects` của layer bài học (mốc 7 không vẽ, không cho thêm).
+- Tài nguyên được tham chiếu bằng `"asset:<id>"`. Ảnh có thể kèm vùng cắt lưu ở từng hình của đối tượng (`img.items[i].crop = { x, y, zoom }`: x, y là điểm neo 0–100 %, zoom 1–2,5), không sửa tệp gốc. Tệp âm / video tải lên cũng lưu ở `library` (kiểu `audio` / `video`). Nâng `formatVersion` 1 → 2: thêm khóa mới ở `sizing`, `groupName`, `trashLayer` và cấu trúc `templates` (dữ liệu bản 1 vẫn hợp lệ; hàm chuyển chỉ nâng số bản). Nâng 2 → 3: âm của đối tượng lưu thành danh sách `audios` thay cho `audio` của đối tượng và `img.items[i].audio` (hàm chuyển gom lại, hình chưa có âm riêng được điền âm của đối tượng). Nâng 3 → 4: thêm kiểu layer `task`, khóa `parent`, khối `task` của layer; `lesson` đổi cấu trúc (mục 6.3); bỏ khóa `task` của đối tượng. Hàm chuyển 3 → 4: mỗi `lesson.tasks[i]` thành một layer `task` đặt ngay sau layer bài học theo thứ tự, đối tượng có `task` = id đó chuyển sang layer mới (bỏ khóa `task`); `name`, `hidden`, `look` giữ, `grade.showAnswer` thành `task.showAnswer`, `media.onRevisit` = `reset`; bỏ `grade.mode`, `tries`, `layout`, `startTask`, `menu`; `lesson.notes` gộp thành `lesson.plan` (mỗi ghi chú một tiêu đề theo tên), `teacher.say / note` của Task ghép vào cuối plan dưới tiêu đề "Task n · tên"; Task Quiz bản 3 (liên kết Quiz Card ngoài) thành Task thường có một Nút mở layer chứa Quiz Card đó (trigger "hiện layer"); đối tượng chung (`task = null`) của layer bài học giữ nguyên trong `objects` của layer bài học (mốc 7 không vẽ, không cho thêm). Slide bản 3 có từ 2 layer bài học không tự chuyển (báo lỗi "tối đa 1"; bản 3 chưa từng tạo được layer bài học trong app).
 - Đổi tỉ lệ khung của course PHẢI co giãn mọi tọa độ theo tỉ lệ (có xác nhận).
 
 ### 2.2 Scene, Slide
@@ -366,7 +366,10 @@ Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tư�
 | `parent` | Kiểu cha bắt buộc (`null` = layer cấp slide) |
 | `max` | Số layer kiểu này tối đa trên một slide (`null` = không giới hạn) |
 | `props` | Thuộc tính layer dùng được (`hideOthers`, `blockBelow`, `closeButton`, `pauseBase`) |
-| `box` | Có khung nội dung riêng không, hay lấy khung của cha |
+| `box` | Kiểu khung: `clip` (layer thường, khung cắt riêng), `media` (layer Audio / Video / Ảnh / Link: chỗ đặt media và nút ✕), `frame` (layer bài học: khung nội dung chung), `parent` (Task: lấy khung của layer cha) |
+| `closeAlways` | Luôn có nút ✕ (thay cho `props.closeButton`; layer bài học và Task luôn có) |
+| `media` | Giá trị mặc định khai báo cho khối `media` của layer mới (ví dụ `onRevisit`) |
+| `menu` | Kiểu có trong menu "Layer mới ▾" |
 | `revisit` | Giá trị mặc định của "Khi mở lại": `keep` (layer thường) hoặc `reset` (Task) |
 | `panel` | Các mục Panel hiện khi chọn layer kiểu này |
 
@@ -410,13 +413,14 @@ Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tư�
 - Layer phụ dùng **trong** một Task (gợi ý, từ mới, bài mẫu…) là layer thường có `owner` = id đối tượng nằm trong Task đó (layer sở hữu, mục 2.3.3); không có `box` riêng, khi dạy hiện như **khung nổi** trong khung bài học (mục 6.11). Không có layer con cấp 2.
 
 ### 6.4 Bất biến dữ liệu
-App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không mở course hỏng) và sau mỗi lần sửa ở chế độ phát triển:
+App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không mở course hỏng) và sau mỗi lần sửa (lần sửa vi phạm bị từ chối và báo lỗi):
 1. Layer `kind = "task"` có `parent`; `parent` trỏ tới layer `kind = "lesson"` **cùng slide**.
 2. Chỉ layer `task` có `parent`; không có cấp 2 (cha của Task không phải Task).
 3. Mỗi slide tối đa **1** layer bài học.
 4. `owner` (nếu có) trỏ tới đối tượng có thật trong cùng slide.
 5. Layer Task không có `box`, không có `props`.
 6. Layer Task có đúng một **Block gốc** (đối tượng `parent = null` đầu tiên, loại Block).
+- Đối tượng đặt thẳng lên layer Task (không có Block cha) được tự đưa vào Block gốc ở dạng "Tự do trong Block", giữ nguyên vị trí; luật 6 không bị phá bởi thao tác chèn, dán, kéo ra khỏi Block.
 - Mọi thao tác đổi id (nhân đôi slide, nhân đôi scene, nhân bản course, nhập mẫu, nhập Task) PHẢI đổi lại cả `parent`, `owner` và trigger trỏ tới.
 
 ### 6.5 Thân Task: Block gốc
@@ -527,7 +531,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - **Take note:** ghi chú riêng của **từng giáo viên**; thuộc **nội dung của tài khoản** người dùng: mỗi giáo viên tự ghi nội dung của mình, giáo viên khác mở cùng bài không thấy. Viết **lúc nào cũng được** (phần lớn khi chuẩn bị bài): ở Panel khi soạn và ngay trong khung khi dạy.
   - Lưu ở **kho riêng theo tài khoản** (kho `notes`), khóa = id tài khoản + id course + id layer bài học. **Không nằm trong tệp course**, không vào tệp xuất; course chia sẻ cho giáo viên khác thì mỗi người có Take note riêng.
   - Khi app chưa có tài khoản: dùng một người dùng cục bộ duy nhất, lưu IndexedDB trên máy. Lớp lưu Take note là giao diện thay được để chuyển sang lưu theo tài khoản trên máy chủ mà không sửa phần còn lại.
-  - Nhân bản course tạo id bài học mới nên Take note không đi theo bản sao.
+  - Nhân bản course tạo id course mới nên Take note không đi theo bản sao.
   - Báo trạng thái lưu; trình duyệt chặn lưu thì báo rõ ghi chú sẽ mất khi tải lại.
 
 ### 6.13 Task Quiz

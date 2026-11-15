@@ -7,11 +7,11 @@
 - **Trạng thái trung gian của 0.7.1 (đúng kế hoạch, sửa ở đợt sau):** khi dạy, mở layer bài học chỉ thấy khung rỗng có nút ✕, **Task chưa hiện** (luật `slot` ở 7.2, khung bài học ở 7.4); nút "Làm ngay Task 3" của course mẫu chưa chạy (`openTask` ở 7.2); khi soạn, Task hiện ở thanh bên như một layer phẳng và soạn như layer thường (cây lồng, Panel bài học / Task, "+ Task" ở 7.3); Block gốc bị khóa nên chưa kéo thả đối tượng vào bằng chuột; nút "Layer mới ▾ › Bài học" vẫn khóa tới 7.3.
 - **Doc kiểm tay:** [Kiểm thử tay · bản 0.6.20–0.6.24](https://claude.ai/artifact/9no7DXfsjS6723nSRAUtCi) (mục H = 12 mục kiểm 0.6.25). Chưa có mục kiểm tay cho 0.6.26 / 0.6.27 và mốc 7.
 - **Chưa làm (nhóm E, ngoài đặc tả, chờ người dùng xếp ưu tiên và mô tả):** tính năng riêng cho layer Audio / Video / Ảnh / Link; âm đúng / sai lấy ngẫu nhiên từ thư viện âm; dạng quiz mới (Video Quiz, mỗi câu một hình / video); "câu hỏi độc lập"; hình tròn kéo thành oval. C3 tạm gác. Chưa áp tay nắm chiều cao cho ảnh đáp án (chọn hình), ảnh của Flashcard, cột Compare.
-- **`SPEC.md`:** bản **1.5** (15/11/2026), mục 6 = kiến trúc H. **Các đề nghị của 0.6.25, 0.6.26, 0.6.27 và 0.7.1 chờ duyệt, chưa áp.**
+- **`SPEC.md`:** bản **1.5** (15/11/2026), mục 6 = kiến trúc H; đã áp thêm các đề nghị của **0.7.1** (§2.1, §6.2, §6.4, §6.12). **Tự quyết và đề nghị 0.7.1, Tự quyết 0.6.25–0.6.27 đã được người dùng duyệt (15/11/2026, "đồng ý tất cả"). Đề nghị 0.6.25 và 0.6.26 đã duyệt nhưng CHƯA áp vào `SPEC.md`** (xem "Đề nghị sửa đặc tả" 0.6.25 / 0.6.26).
 - **Mốc:** 0–6 xong. **Mốc 7: đợt 7.1 đã code (chưa test); còn 7.2 runtime, 7.3 trình soạn, 7.4 trình dạy, 7.5 Lesson plan / Take note, 7.6 hồi quy.**
 - **Để mốc sau:** Task Card; đối tượng form thiết kế (đối tượng chung của layer bài học); theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến cho trigger); live quiz; Trash cho Task; Take note lưu theo tài khoản trên máy chủ; tô từ vựng bấm xem nghĩa (đều ở §14). Giọng máy đọc ở Panel, xuất / nhập mẫu và Task, sửa Task bằng code, Ctrl K (mốc 8). Việc nhỏ của mốc 5: dời `box` của layer bằng chuột. Text / Block chưa có màu Auto (chỉ card).
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Sau này quy chuẩn thành các set (bộ kiểu nền / viền / bóng)": chưa làm. (d) **Mốc 7, chỗ chủ sản phẩm "tạm đồng ý, sẽ tinh chỉnh khi vào thực tế":** "Khi mở lại" thuộc từng Task, mở lại layer bài học luôn vào Task 1; bỏ `grade.mode` (Task không đánh giá hoàn thành), Task Quiz chỉ là cách gọi Task có Quiz Card tính điểm; menu số Task không có dấu hoàn thành; ngoài Task khung nổi giữ nguyên §10.4; kích thước / hành vi khung nổi trong khung bài học.
-- **Chờ người dùng duyệt:** **"Tự quyết (0.7.1)"** và "Đề nghị sửa đặc tả (0.7.1)" bên dưới; "Tự quyết" 0.6.25–0.6.27; "Đề nghị sửa đặc tả" 0.6.25–0.6.27; các "Tự quyết" cũ (0.6.13–0.6.19, cách 2). Đặc tả H đã được duyệt tạm (xem mục (d)).
+- **Chờ người dùng duyệt:** các "Tự quyết" cũ (0.6.13–0.6.19, cách 2) và "Tự quyết (kiểm tay lần 4)" vẫn chưa được ghi duyệt rõ. Đã duyệt 15/11/2026: "Tự quyết" và "Đề nghị sửa đặc tả" 0.7.1; "Tự quyết" 0.6.25–0.6.27. Còn lại: áp "Đề nghị sửa đặc tả" 0.6.25 / 0.6.26 vào `SPEC.md` (chưa làm). Đặc tả H đã được duyệt tạm (xem mục (d)).
 
 ## Đợt 0.7.1: mốc 7 · đợt 7.1 nền dữ liệu (đã code, chưa chạy test)
 Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 4 và `SPEC.md` §6 (bản 1.5).
@@ -26,7 +26,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 4 và `SPEC.md` §6 (bản 1.5).
 - **Đã chạy:** typecheck, lint (2 cảnh báo có từ trước), prettier, build; một script dựng dữ liệu mẫu (gọi `validateCourse` để chắc tệp ghi ra hợp lệ, và in thử kết quả hàm chuyển trên bản 3). **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** kiểm trình duyệt cũ nào đếm slide / layer của course mẫu hoặc dựa vào layer bài học có đối tượng có thể đỏ; đã sửa chỗ tìm thấy bằng `grep` (`m1-data`), còn lại báo khi chạy test.
 
-## Tự quyết (0.7.1) (chờ người dùng duyệt)
+## Tự quyết (0.7.1) (đã duyệt 15/11/2026)
 - **Bất biến kiểm ở mọi lần sửa, không chỉ ở chế độ phát triển** (đặc tả: "khi nhập tệp và sau mỗi lần sửa ở chế độ phát triển"): `store.edit` vốn đã kiểm hợp lệ mọi lần sửa nên gộp vào đó; lần sửa vi phạm bị từ chối thay vì chỉ ghi cảnh báo.
 - **Đối tượng đặt thẳng lên layer Task tự vào Block gốc ở dạng "Tự do trong Block"** (giữ vị trí), làm ngay trong `store.edit`: để luật 6 không bị phá khi chèn / dán / kéo ra khỏi Block trước khi trình soạn Task (7.3) xong.
 - **Block gốc đặt `locked: true`** ("khóa vị trí"); xóa hoặc bỏ Block gốc bị từ chối (vi phạm luật 6).
@@ -41,8 +41,8 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 4 và `SPEC.md` §6 (bản 1.5).
 - **Nút "Layer mới ▾ › Bài học" vẫn khóa** (ghi "Soạn được ở đợt 7.3") dù lệnh và dữ liệu đã có: chưa có "+ Task" và Panel bài học thì tạo ra cũng chưa soạn được.
 - **Panel của bài học / Task ở 7.1** chỉ hiện các mục theo sổ (bài học: Nền, Thuộc tính không có "Nút ✕" và "Khi mở lại", Khung nội dung luôn bật; Task: "Khi mở lại") kèm một dòng ghi chú; Panel đầy đủ ở 7.3.
 
-## Đề nghị sửa đặc tả (0.7.1) (chờ người dùng duyệt)
-- **§6.4:** đổi "sau mỗi lần sửa ở chế độ phát triển" thành "sau mỗi lần sửa" (xem Tự quyết), và thêm câu "đối tượng đặt thẳng lên layer Task được tự đưa vào Block gốc ở dạng tự do".
+## Đề nghị sửa đặc tả (0.7.1) (đã duyệt 15/11/2026, đã áp vào `SPEC.md`)
+- **§6.4:** đổi "sau mỗi lần sửa ở chế độ phát triển" thành "sau mỗi lần sửa" (xem Tự quyết), và thêm câu "đối tượng đặt thẳng lên layer Task được tự đưa vào Block gốc ở dạng tự do". *(Đã áp.)*
 - **§6.2:** thêm các khóa `closeAlways`, `media`, `menu` vào bảng khai báo; ghi rõ 4 giá trị của `box`.
 - **§6.12 "Nhân bản course tạo id bài học mới":** hiện nhân bản course chỉ đổi id course, id layer giữ nguyên. Khóa Take note có id course nên ghi chú vẫn không đi theo bản sao; đề nghị sửa câu thành "Nhân bản course tạo id course mới nên Take note không đi theo bản sao" (quyết ở đợt 7.5).
 - **§2.1:** ghi thêm "slide bản 3 có từ 2 layer bài học không tự chuyển" nếu đồng ý với Tự quyết.
@@ -60,7 +60,7 @@ Nguồn quyết định: trao đổi của người dùng trong phiên; chi ti�
 3. **Kiểm H6 viết lại** (`e2e/kiem-tay-6.spec.ts`): card được làm cao hơn (`tall`) để có chỗ trống; thêm ca "kéo quá thì dừng, ảnh và tay nắm còn, không ẩn thêm phần" (10 ca của tệp).
 - **Kết quả chạy test:** đơn vị 255/255; trình duyệt **337/337** (lần trước 334/336).
 
-## Tự quyết (0.6.27) (chờ người dùng duyệt)
+## Tự quyết (0.6.27) (đã duyệt 15/11/2026)
 - **Giới hạn chiều cao theo "không ẩn thêm phần nào"** (đo `data-hid`, hai khung hình sau khi ghi), không tính trước theo pixel: đơn giản, dùng đúng cơ chế co của card. Có thể thấy ảnh nhấp nháy một khung hình khi vượt giới hạn rồi lùi.
 - **Không báo bằng chữ** khi chạm giới hạn (tay nắm đơn giản dừng lại); thêm gợi ý nếu người dùng muốn.
 
@@ -80,7 +80,7 @@ Nguồn: nhận xét / đề xuất của người dùng trong mục H của doc
   - Các ca khác của 0.6.26 (H7, khung rỗng, H6 Content Card và ảnh chung, Gen Âm cho Content Card / Quiz Card / Hình) đều xanh.
   - Số kiểm đã xanh không đổi sau khi xóa ca thăm dò; không sửa mã trong lúc chạy test (theo lệnh "chạy test").
 
-## Tự quyết (0.6.26) (chờ người dùng duyệt)
+## Tự quyết (0.6.26) (đã duyệt 15/11/2026)
 - **Lưu chiều cao ảnh theo tỉ lệ, dùng lại `look.mediaPct`** cho ảnh câu hỏi và ảnh Content Card (không thêm khóa mới); chỉ ảnh chung cần khóa mới `shared.imgH` (theo % bề rộng, vì ảnh chung không có "vùng chứa" cao cố định để lấy %).
 - **Tay nắm:** mép dưới (bố cục dọc) hoặc mép phải (bố cục ngang); không có tay nắm ở bố cục `cover` của Content Card. Quiz Card có cả ảnh chung và ảnh câu hỏi: tay nắm theo ảnh câu hỏi, trừ khi đang chọn phần "Nội dung chung".
 - **Công tắc "Phần" giữ nguyên:** bật phần nhưng chưa có nội dung thì không hiện khung (người dùng đồng ý nguyên tắc, không trả lời riêng chuyện công tắc).
@@ -105,7 +105,7 @@ Nguồn: doc "Kiểm thử tay · bản 0.6.20–0.6.24" (người dùng tick đ
 - **Kiểm đã viết:** mới `e2e/kiem-tay-5.spec.ts` (8 ca: A3, B3, C4, D4 script + thu gọn, D4 ảnh chung, D8, E2 / E7 / mục lục, F1 / F4); sửa `e2e/gen-am.spec.ts` (mở khối bằng "Tạo âm…", nhãn "Script đầu vào").
 - **Kết quả chạy test:** lần đầu 3 kiểm đỏ, đều ở `kiem-tay-5`: (1) **lỗi của app, đã sửa:** đặt "Độ rộng ảnh" cho ảnh chung bắt ảnh 16:9 nên cao hơn; card tràn và tự ẩn Nhãn / Nội dung chung (`useFit`). Nay chỉ thu hẹp bề ngang, giữ chiều cao như cũ (`QuizView.tsx`); (2) **lỗi của kiểm:** màu chữ Note lưu mã màu (`#C73030`) như màu chữ của Text, không lưu `token:`; (3) **lỗi của kiểm:** tên tệp Gen Âm là 5 từ đầu "Hello Tom. I like cats..mp3". Sửa xong chạy lại: xanh. Số phiên bản giữ 0.6.25 (sửa lỗi ngay trong đợt, người dùng chưa kiểm).
 
-## Tự quyết (0.6.25) (chờ người dùng duyệt)
+## Tự quyết (0.6.25) (đã duyệt 15/11/2026)
 - **Đổi lệnh "chia hai đợt"**: người dùng ra lệnh code cả 12 việc một lần nên chỉ một số phiên bản 0.6.25.
 - **Bảng điều khiển âm**: đo bằng trình duyệt lúc hiện ra (không đoán theo vị trí đối tượng); áp cả lề phải.
 - **‹ Hình x/y ›** chỉ hiện khi chọn một Hình có từ 2 hình; Hình một hình giữ nút Màu / Đổi ảnh như cũ. Chọn màu ở ô hình lưu mã màu (như bảng màu quick menu), bỏ ảnh và khung cắt của hình đó.
@@ -798,3 +798,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 15/11/2026: **chạy test 0.7.1**: đơn vị 302/302; trình duyệt 336/337. Đỏ 1 ca: `m5-player` "Xem trước bắt đầu ở slide đang mở…" (kiểm còn đếm 2 slide của course mẫu, nay có 3; lỗi của kiểm). Chưa sửa (đang trong lệnh "chạy test").
 - 15/11/2026: **bản 0.7.2** (chỉ sửa kiểm đỏ của 0.7.1: `m5-player` Xem trước đếm 3 slide của course mẫu bản 4; không đổi app). Test: chưa chạy. Đã đẩy nhánh phiên; chưa gộp `main` vì còn kiểm đỏ.
 - 15/11/2026: **chạy test 0.7.2: xanh**, đơn vị 302/302, trình duyệt 337/337. Chưa đẩy commit này; chưa gộp `main`.
+- 15/11/2026: **người dùng duyệt "đồng ý tất cả"** các Tự quyết và Đề nghị sửa đặc tả 0.7.1, Tự quyết 0.6.25–0.6.27. Đã áp Đề nghị 0.7.1 vào `SPEC.md` (§2.1, §6.2, §6.4, §6.12). Chưa áp Đề nghị 0.6.25 / 0.6.26 vào `SPEC.md`. Không đổi mã, không đổi số phiên bản (vẫn `0.7.2`). Test: không chạy.
