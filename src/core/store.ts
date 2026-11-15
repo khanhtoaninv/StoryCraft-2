@@ -1,5 +1,5 @@
 import { produce } from 'immer';
-import { adoptStrays, baseLayer, findLayer, findSlide } from './courseOps';
+import { adoptStrays, baseLayer, findLayer, findObj, findSlide } from './courseOps';
 import type { CourseStorage } from './storage';
 import type { Course, Layer, Slide } from './types';
 import { validateCourse } from './validate';
@@ -276,17 +276,31 @@ export class EditorStore {
       stateView: null,
     });
   }
-  gotoLayer(layerId: string) {
-    if (!findLayer(this.slide, layerId)) return;
+  /**
+   * Sang layer khác. `carry` (đổi Task khi soạn, SPEC §6.7): đang chọn đúng một đối tượng thì chọn đối
+   * tượng cùng loại, cùng tên ở layer mới và giữ phần đang chọn của card; trả về false nếu layer mới
+   * không có đối tượng tương ứng (khi đó không chọn gì, Panel hiện cả layer).
+   */
+  gotoLayer(layerId: string, opts: { carry?: boolean } = {}): boolean {
+    const next = findLayer(this.slide, layerId);
+    if (!next) return false;
+    const s = this.state;
+    const from = opts.carry && s.sel.length === 1 ? findObj(this.layer, s.sel[0]) : null;
+    const twin = from
+      ? (next.objects.find((o) => o.type === from.type && o.name === from.name) ?? null)
+      : null;
     this.set({
       layerId,
-      sel: [],
-      scope: null,
+      sel: twin ? [twin.id] : [],
+      scope: twin?.parent ?? null,
       groupScope: null,
       editing: null,
       cropping: null,
+      editPath: null,
+      part: twin ? s.part : null,
       stateView: null,
     });
+    return !from || !!twin;
   }
   select(
     ids: string[],

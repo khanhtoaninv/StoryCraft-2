@@ -19,6 +19,7 @@ import {
 } from './commands';
 import { store } from './ctx';
 import { focusQuickMenu, openQuickMenu } from './QuickMenu';
+import { stepTask } from './taskOps';
 
 function typing(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -38,6 +39,10 @@ function onKey(e: KeyboardEvent) {
     return;
   }
   const mod = e.ctrlKey || e.metaKey;
+  // Alt + ↑ / ↓: Task trước / sau của bài học đang soạn (SPEC §6.7); ngoài bài học thì không làm gì.
+  if (e.altKey && !mod && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    if (stepTask(e.key === 'ArrowUp' ? -1 : 1)) return e.preventDefault();
+  }
   // Tiêu điểm đang ở quick menu / popover / menu dọc: phím đơn thuộc về các nút đó (Enter bấm nút, mũi tên
   // đi, Delete không xóa đối tượng); tổ hợp có Ctrl (Ctrl Z, Ctrl C…) vẫn chạy.
   if (!mod && (e.target as HTMLElement | null)?.closest?.('.qm-bar, .qm-menu, .qm-pop')) return;

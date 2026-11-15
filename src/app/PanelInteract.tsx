@@ -1,6 +1,6 @@
 // Panel phần tương tác (SPEC §2.6, §2.7, §8.5): Trigger, Biến, Trạng thái, Hiệu ứng, âm khi bấm, media của layer.
 import type { ReactNode } from 'react';
-import { allSlides, typeName } from '../core/courseOps';
+import { allSlides, lessonOf, tasksOf, typeName } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, Slide, Trigger } from '../core/types';
 import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_FX } from '../lecture/fx';
@@ -69,7 +69,7 @@ export function objectEvents(o: Obj): string[] {
   return ev;
 }
 
-type TargetKind = 'layer' | 'obj' | 'multi' | 'image' | 'slide' | 'var' | 'audio' | 'none';
+type TargetKind = 'layer' | 'task' | 'obj' | 'multi' | 'image' | 'slide' | 'var' | 'audio' | 'none';
 type ValueKind = 'state' | 'url' | 'step' | 'index' | 'var' | 'number' | 'fx' | 'emit' | 'none';
 const ACTIONS: Record<string, { label: string; target: TargetKind; value: ValueKind }> = {
   showLayer: { label: 'Hiện layer', target: 'layer', value: 'none' },
@@ -88,6 +88,7 @@ const ACTIONS: Record<string, { label: string; target: TargetKind; value: ValueK
   setVar: { label: 'Đặt biến', target: 'var', value: 'var' },
   addVar: { label: 'Cộng biến', target: 'var', value: 'number' },
   toggleVar: { label: 'Đảo biến', target: 'var', value: 'none' },
+  openTask: { label: 'Mở Task', target: 'task', value: 'none' },
   fx: { label: 'Hiệu ứng nhấn mạnh', target: 'obj', value: 'fx' },
   emit: { label: 'Phát sự kiện ra ngoài', target: 'none', value: 'emit' },
 };
@@ -188,6 +189,27 @@ function TargetField({ t, slide, selfId }: { t: Trigger; slide: Slide; selfId: s
             ...(t.action === 'hideLayer' ? [{ value: '', label: 'Layer đang mở' }] : []),
             ...(t.action !== 'hideLayer' && !t.target ? [{ value: '', label: 'Chọn layer…' }] : []),
             ...slide.layers.filter((l) => !l.base).map((l) => ({ value: l.id, label: l.name })),
+          ]}
+          onChange={(v) => set(v || null)}
+        />
+      </Row>
+    );
+  }
+  if (kind === 'task') {
+    // Đích là layer Task của slide; số = thứ tự trên menu phải của bài học (SPEC §6.11).
+    const lesson = lessonOf(slide);
+    const tasks = lesson ? tasksOf(slide, lesson.id) : [];
+    return (
+      <Row label="Task">
+        <Pick
+          label="Task đích"
+          testId="trig-target"
+          value={t.target ?? ''}
+          options={[
+            ...(t.target
+              ? []
+              : [{ value: '', label: tasks.length ? 'Chọn Task…' : 'Chưa có Task' }]),
+            ...tasks.map((x, i) => ({ value: x.id, label: `${i + 1} · ${x.name}` })),
           ]}
           onChange={(v) => set(v || null)}
         />
@@ -571,10 +593,7 @@ function TriggerCard({
           label="Hành động"
           testId="trig-action"
           value={t.action}
-          options={[
-            ...Object.entries(ACTIONS).map(([v, a]) => ({ value: v, label: a.label })),
-            { value: 'openTask', label: 'Mở Task (mốc 7)', disabled: true },
-          ]}
+          options={Object.entries(ACTIONS).map(([v, a]) => ({ value: v, label: a.label }))}
           onChange={(action) => updateTrigger(t.id, { action, target: null, value: null })}
         />
       </Row>

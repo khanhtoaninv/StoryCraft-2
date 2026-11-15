@@ -1,7 +1,7 @@
 // Thanh công cụ (SPEC §8.3): ít nút, mỗi nhóm dùng nút tách (bấm phần chính = chèn mặc định, ▾ = danh sách).
 import { useState, type DragEvent } from 'react';
 import type { InsertKind } from '../core/courseOps';
-import { LAYER_KIND_IDS, layerKind } from '../core/layerKinds';
+import { kindRoom, LAYER_KIND_IDS, layerKind } from '../core/layerKinds';
 import type { LayerKind } from '../core/types';
 import { Menu, type MenuItem } from '../ui/fields';
 import { Icon, type IconName } from '../ui/Icon';
@@ -20,7 +20,7 @@ import {
 } from './commands';
 import { BlockPicker } from './BlockPicker';
 import { CardLibrary } from './CardLibrary';
-import { useEditor } from './ctx';
+import { store, useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
 import './toolbar.css';
@@ -89,6 +89,9 @@ export function Toolbar() {
   const ins = (k: InsertKind) => () => insertObject(k);
   const [library, setLibrary] = useState<'contentCard' | 'quizCard' | null>(null);
   const [blocks, setBlocks] = useState(false);
+  useEditor((s) => s.slideId);
+  useEditor((s) => s.course);
+  const layers = store.slide.layers;
   return (
     <div className="toolbar" data-testid="toolbar" role="toolbar" aria-label="Thanh công cụ">
       <div className="tb-row">
@@ -226,8 +229,10 @@ export function Toolbar() {
             items={LAYER_KIND_IDS.filter((k) => layerKind(k).menu).map((k) => ({
               id: k,
               label: layerKind(k).label,
-              // Bài học: dữ liệu và lệnh đã có (đợt 7.1); nút mở khi trình soạn Task xong (đợt 7.3).
-              ...(k === 'lesson' ? { disabled: true, hint: 'Soạn được ở đợt 7.3' } : {}),
+              // Kiểu đã đủ số tối đa trên slide (Bài học: mỗi slide một) thì mờ (SPEC §6.7).
+              ...(kindRoom(layers, k) < 1
+                ? { disabled: true, hint: `Slide này đã có layer ${layerKind(k).label}` }
+                : {}),
             }))}
             onPick={(id) => addLayerOfKind(id as LayerKind)}
           />

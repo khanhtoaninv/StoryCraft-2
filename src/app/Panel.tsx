@@ -6,6 +6,7 @@ import {
   blockDepth,
   childrenOf,
   findObj,
+  lessonOf,
   MAX_BLOCK_DEPTH,
   RATIOS,
   typeName,
@@ -47,6 +48,13 @@ import { layerKind, layerRevisit, type LayerSection } from '../core/layerKinds';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
 import {
+  LessonActions,
+  LessonSections,
+  MoveToTask,
+  RootBlockNote,
+  TaskSections,
+} from './PanelLesson';
+import {
   addImageItem,
   addTextContent,
   alignSelection,
@@ -74,6 +82,7 @@ import {
   resetToTheme,
   saveBlockTemplate,
   selectDirect,
+  taskRootId,
   setImageItem,
   setImageRatio,
   setImageShape,
@@ -1309,7 +1318,7 @@ function Content({ o }: { o: Obj }) {
   return null;
 }
 
-function Actions({ multi }: { multi: boolean }) {
+function Actions({ multi, layer, objs }: { multi: boolean; layer: Layer; objs: Obj[] }) {
   return (
     <Section title="Thứ tự và thao tác">
       <Row label="Thứ tự">
@@ -1352,6 +1361,7 @@ function Actions({ multi }: { multi: boolean }) {
           Xóa
         </button>
       </Row>
+      <MoveToTask layer={layer} objs={objs} />
     </Section>
   );
 }
@@ -1372,15 +1382,29 @@ function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
   const slide = store.slide;
   const part = useEditor((s) => s.part);
   const partName = obj ? partLabel(obj, part) : null;
+  // Block gốc của Task không phải một cấp chọn: không hiện trên đường dẫn (trừ khi chính nó đang chọn).
+  const rootId = taskRootId(layer);
   const chain = obj
-    ? [...ancestorIds(layer, obj.id)].reverse().map((id) => findObj(layer, id)!)
+    ? [...ancestorIds(layer, obj.id)]
+        .reverse()
+        .filter((id) => id !== rootId)
+        .map((id) => findObj(layer, id)!)
     : [];
+  const lesson = layer.kind === 'task' ? lessonOf(slide, layer) : null;
   return (
     <nav className="panel__crumb" aria-label="Đường dẫn cấp chọn" data-testid="breadcrumb">
       <button type="button" onClick={() => store.gotoLayer(baseLayer(slide).id)}>
         {slide.name}
       </button>
       <span aria-hidden="true">›</span>
+      {lesson && (
+        <>
+          <button type="button" onClick={() => store.gotoLayer(lesson.id)}>
+            {lesson.name}
+          </button>
+          <span aria-hidden="true">›</span>
+        </>
+      )}
       <button type="button" onClick={() => store.select([], { scope: null, groupScope: null })}>
         {layer.name}
       </button>
@@ -1628,18 +1652,9 @@ function LayerPanel({ layer }: { layer: Layer }) {
             <span className="pn-static">{owner.name}</span>
           </Row>
         )}
-        {has('lesson') && (
-          <p className="empty">
-            Tên bài, khung chung, Task và Lesson plan của Layer Bài học sẽ soạn được ở đợt 7.3.
-          </p>
-        )}
-        {has('task') && (
-          <p className="empty">
-            Bố cục, mẫu, đáp án và kiểu của Task sẽ soạn được ở đợt 7.3. Đối tượng đặt thẳng lên
-            Task được đưa vào Block gốc ở dạng tự do.
-          </p>
-        )}
       </Section>
+      {has('lesson') && <LessonSections layer={layer} />}
+      {has('task') && <TaskSections layer={layer} />}
       {has('bg') && (
         <Section title="Nền">
           <Row label="Màu">
@@ -1728,6 +1743,7 @@ function LayerPanel({ layer }: { layer: Layer }) {
           addLabel="+ Trigger khi media kết thúc"
         />
       )}
+      {(has('lesson') || has('task')) && <LessonActions layer={layer} />}
     </>
   );
 }
@@ -1855,6 +1871,7 @@ export function Panel({ width }: { width: number }) {
               </button>
             </Section>
           )}
+          {one && one.id === taskRootId(layer) && <RootBlockNote />}
           <Geometry objs={objs} adv={adv} />
           {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} />}
           {one && isCard && <CardPanel o={one} />}
@@ -1872,7 +1889,7 @@ export function Panel({ width }: { width: number }) {
           <StateSection objs={objs} />
           {one && !CONTENT_AUDIO.includes(one.type) && <SoundSection o={one} />}
           {one && <ObjectTriggers o={one} />}
-          <Actions multi={!one} />
+          <Actions multi={!one} layer={layer} objs={objs} />
           <FxSection objs={objs} />
         </>
       )}

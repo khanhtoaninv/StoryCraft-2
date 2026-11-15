@@ -1,0 +1,454 @@
+// Lệnh soạn Layer Bài học và Task (SPEC §6.5–6.8). Mọi thay đổi dữ liệu gọi store.edit (§1.4).
+import {
+  childrenOf,
+  cloneObjects,
+  deleteImpact,
+  findLayer,
+  findObj,
+  lessonOf,
+  makeObject,
+  newLayer,
+  newTask,
+  ownedLayersOf,
+  removeLayerTree,
+  rootBlockOf,
+  rootsOnly,
+  tasksOf,
+  withDescendants,
+} from '../core/courseOps';
+import { newId } from '../core/ids';
+import { draftLayer, draftSlide } from '../core/store';
+import {
+  applyRootLayout,
+  lastPaneOf,
+  rootLayoutChangesTree,
+  rootPreset,
+  rootPresetOf,
+  swapRootPanes,
+  taskObjectCount,
+  type RootPreset,
+} from '../core/taskLayout';
+import type {
+  Box,
+  Course,
+  Layer,
+  LessonData,
+  LessonShell,
+  Obj,
+  Slide,
+  TaskData,
+  Template,
+} from '../core/types';
+import { makeCard } from '../lecture/card/model';
+import { isExam, type QuizData } from '../lecture/card/quiz';
+import { makeQuiz } from '../lecture/card/quizModel';
+import type { MenuItem } from '../ui/fields';
+import { confirmDialog, toast } from '../ui/overlay';
+import { writePref } from '../ui/prefs';
+import { allTemplates, myTemplates } from './commands';
+import { store } from './ctx';
+
+const slideId = () => store.getState().slideId;
+const editSlide = (label: string, fn: (sl: Slide, d: Course) => void, merge?: string) => {
+  const id = slideId();
+  return store.edit(label, (d) => fn(draftSlide(d, id), d), { merge });
+};
+
+// ---------- Mẫu Task (SPEC §6.6) ----------
+
+export type TaskTemplateId = 'free' | 'reading' | 'listening' | 'tf' | 'cloze' | 'match' | 'score';
+/** Mẫu hệ thống: chỉ ghép từ đối tượng và card đã có. */
+export const TASK_TEMPLATES: { id: TaskTemplateId; label: string; hint: string }[] = [
+  { id: 'free', label: 'Tự do', hint: 'Text tiêu đề' },
+  { id: 'reading', label: 'Reading', hint: 'Content Card + Quiz Card dạng Chọn' },
+  { id: 'listening', label: 'Listening', hint: 'Audio + Quiz Card dạng Chọn' },
+  { id: 'tf', label: 'True / False', hint: 'Quiz Card dạng Đúng / Sai' },
+  { id: 'cloze', label: 'Điền chỗ trống', hint: 'Quiz Card dạng Điền' },
+  { id: 'match', label: 'Nối cặp', hint: 'Quiz Card dạng Ghép' },
+  { id: 'score', label: 'Quiz tính điểm', hint: 'Quiz Card bật Điểm và lượt thử (Task Quiz)' },
+];
+
+const SYS = 'sys:';
+const MINE = 'tpl:';
+/** Các mục của menu "+ Task": mẫu hệ thống rồi "Mẫu của tôi" (khóa `sys:<id>` / `tpl:<id>`). */
+export function taskTemplateItems(): MenuItem[] {
+  return [
+    ...TASK_TEMPLATES.map((t) => ({
+      id: SYS + t.id,
+      label: t.label,
+      hint: t.hint,
+      group: 'Mẫu hệ thống',
+    })),
+    ...allTemplates('task').map((t) => ({ id: MINE + t.id, label: t.name, group: 'Mẫu của tôi' })),
+  ];
+}
+
+/** Đối tượng trong luồng của `host` (cỡ do Block dàn). */
+function part(type: Obj['type'], name: string, host: Obj, order: number, extra: Partial<Obj>): Obj {
+  return {
+    id: newId('o'),
+    type,
+    name,
+    x: 0,
+    y: 0,
+    w: 600,
+    h: 400,
+    rot: 0,
+    hidden: false,
+    locked: false,
+    group: null,
+    parent: host.id,
+    order,
+    sizing: { w: 'fill', h: 'fill' },
+    ...extra,
+  };
+}
+
+/** Cây Block gốc của một mẫu hệ thống: Block gốc, Text tiêu đề, rồi các card của mẫu. */
+function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame'], name: string) {
+  const [root, title] = newTask(lesson, frame, name).objects;
+  const out: Obj[] = [root, title];
+  const quiz = (preset: string, host: Obj, order: number) =>
+    part('quizCard', 'Quiz Card', host, order, {
+      quiz: makeQuiz(preset) as unknown as Record<string, unknown>,
+    });
+  if (id === 'reading' || id === 'listening') {
+    // Hàng hai cột dưới tiêu đề: nội dung bên trái, câu hỏi bên phải.
+    const row = part('block', 'Nội dung', root, 1, {
+      clip: false,
+      layout: {
+        mode: 'flex',
+        dir: 'row',
+        wrap: false,
+        gap: 'token:space.md',
+        padding: 0,
+        justify: 'start',
+        align: 'stretch',
+      },
+    });
+    out.push(row);
+    if (id === 'reading')
+      out.push(
+        part('contentCard', 'Content Card', row, 0, {
+          card: makeCard('media-vertical') as unknown as Record<string, unknown>,
+        }),
+      );
+    else {
+      const audio: Obj = { ...makeObject('audio', frame), x: 0, y: 0, parent: row.id, order: 0 };
+      out.push(audio);
+    }
+    out.push(quiz('choice-abcd', row, 1));
+  } else if (id !== 'free') {
+    const preset = {
+      tf: 'tf-big',
+      cloze: 'fill-cloze',
+      match: 'match-pairs',
+      score: 'choice-multi',
+    };
+    out.push(quiz(preset[id], root, 1));
+  }
+  return out;
+}
+
+/** Cây Block gốc dựng từ một mẫu (khóa `sys:` / `tpl:`), Block gốc khóa và phủ khung bài học. */
+function templateObjects(key: string, lesson: Layer, frame: Course['frame'], name: string) {
+  const box: Box = lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+  if (key.startsWith(MINE)) {
+    const tpl = allTemplates('task').find((t) => t.id === key.slice(MINE.length));
+    if (!tpl?.objects?.length) return null;
+    const objs = cloneObjects(tpl.objects);
+    const root = objs.find((o) => !o.parent && o.type === 'block');
+    if (!root) return null;
+    Object.assign(root, { x: box.x, y: box.y, w: box.w, h: box.h, locked: true });
+    // Block gốc phải là đối tượng cấp ngoài cùng đầu tiên (SPEC §6.4 luật 6).
+    return { objects: [root, ...objs.filter((o) => o !== root)], name: tpl.name };
+  }
+  const id = key.slice(SYS.length) as TaskTemplateId;
+  const spec = TASK_TEMPLATES.find((t) => t.id === id);
+  if (!spec) return null;
+  return { objects: systemObjects(id, lesson, frame, name), name: spec.label };
+}
+
+/** Thêm Task vào cuối danh sách Task của bài học, dựng từ mẫu (mặc định mẫu Tự do). */
+export function addTaskFromTemplate(lessonId: string, key = `${SYS}free`): string | null {
+  const slide = store.slide;
+  const lesson = findLayer(slide, lessonId);
+  if (!lesson || lesson.kind !== 'lesson') return null;
+  const sibs = tasksOf(slide, lessonId);
+  const name = `Task ${sibs.length + 1}`;
+  const built = templateObjects(key, lesson, store.course.frame, name);
+  if (!built) return null;
+  const task = newTask(lesson, store.course.frame, name);
+  task.objects = built.objects;
+  const after = sibs.length ? sibs[sibs.length - 1] : lesson;
+  const ok = editSlide('Thêm Task', (sl) => {
+    sl.layers.splice(sl.layers.findIndex((l) => l.id === after.id) + 1, 0, task);
+  });
+  if (!ok) return null;
+  store.gotoLayer(task.id);
+  return task.id;
+}
+
+/**
+ * Áp mẫu vào Task đang có: thay toàn bộ nội dung; luôn hỏi, liệt kê số đối tượng và layer phụ sẽ mất.
+ * Tên, đáp án, kiểu của Task giữ nguyên (SPEC §6.6).
+ */
+export async function applyTaskTemplate(taskId: string, key: string) {
+  const slide = store.slide;
+  const task = findLayer(slide, taskId);
+  const lesson = task ? lessonOf(slide, task) : null;
+  if (!task || task.kind !== 'task' || !lesson) return;
+  const built = templateObjects(key, lesson, store.course.frame, task.name);
+  if (!built) return;
+  const owned = ownedLayersOf(slide, task);
+  const impact = deleteImpact(
+    slide,
+    task.objects.map((o) => o.id),
+  );
+  const r = await confirmDialog({
+    title: `Áp mẫu "${built.name}" vào Task "${task.name}"?`,
+    body: 'Toàn bộ nội dung của Task được thay bằng mẫu. Tên, đáp án và kiểu của Task giữ nguyên. Hoàn tác được bằng Ctrl Z.',
+    items: [
+      `${taskObjectCount(task)} đối tượng của Task sẽ mất.`,
+      ...owned.map((l) => `Layer phụ "${l.name}" sẽ mất.`),
+      ...(impact.triggers.length ? [`${impact.triggers.length} trigger trỏ tới sẽ bị gỡ.`] : []),
+    ],
+    confirmLabel: 'Áp mẫu',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const gone = new Set(task.objects.map((o) => o.id));
+  const ok = editSlide('Áp mẫu Task', (sl) => {
+    for (const l of owned) removeLayerTree(sl, l.id);
+    sl.triggers = sl.triggers.filter(
+      (t) => !(t.source && gone.has(t.source)) && !(t.target && gone.has(t.target)),
+    );
+    const l = sl.layers.find((x) => x.id === taskId);
+    if (l) l.objects = built.objects;
+  });
+  if (ok) store.gotoLayer(taskId);
+}
+
+/** Lưu Task làm mẫu ("Mẫu của tôi", `Template.kind = "task"`, `objects` = cây Block gốc). */
+export async function saveTaskTemplate(taskId: string) {
+  const task = findLayer(store.slide, taskId);
+  if (!task || task.kind !== 'task') return;
+  const r = await confirmDialog({
+    title: 'Lưu Task vào Mẫu của tôi',
+    body: 'Layer phụ và trigger của Task không đi theo mẫu.',
+    input: { label: 'Tên mẫu', value: task.name },
+    confirmLabel: 'Lưu',
+  });
+  if (!r.ok || !r.value.trim()) return;
+  const objects = (structuredClone(task.objects) as Obj[]).map((o) => {
+    const c = { ...o, group: null };
+    delete c.groupName;
+    return c;
+  });
+  const tpl: Template = { id: newId('tp'), name: r.value.trim(), kind: 'task', objects };
+  if (
+    store.edit('Lưu mẫu', (d) => {
+      d.templates = [...(d.templates ?? []), tpl];
+    })
+  ) {
+    writePref('templates', [...myTemplates(), tpl]);
+    toast(`Đã lưu mẫu Task "${tpl.name}".`);
+  }
+}
+
+// ---------- Bố cục Block gốc (SPEC §6.5) ----------
+
+/** Áp mẫu bố cục vào Block gốc; mẫu làm đổi cây Block (thêm / bớt màn) thì hỏi trước. */
+export async function setRootLayout(taskId: string, preset: RootPreset) {
+  const task = findLayer(store.slide, taskId);
+  if (!task || task.kind !== 'task' || rootPresetOf(task) === preset) return;
+  if (rootLayoutChangesTree(task, preset) && taskObjectCount(task) > 0) {
+    const r = await confirmDialog({
+      title: `Đổi bố cục sang "${rootPreset(preset).label}"?`,
+      body: 'Cây Block của Task sẽ đổi (thêm hoặc bớt màn). Không đối tượng nào bị mất: nội dung được xếp lại vào các màn mới, đối tượng tự do giữ chỗ. Hoàn tác được bằng Ctrl Z.',
+      confirmLabel: 'Đổi bố cục',
+    });
+    if (!r.ok) return;
+  }
+  const id = slideId();
+  const ok = store.edit('Đổi bố cục Task', (d) => {
+    applyRootLayout(draftLayer(d, id, taskId), preset);
+  });
+  if (ok && store.getState().layerId === taskId) store.select([], { scope: null });
+}
+export function swapPanes(taskId: string) {
+  const id = slideId();
+  store.edit('Đổi bên', (d) => {
+    swapRootPanes(draftLayer(d, id, taskId));
+  });
+}
+
+// ---------- Dữ liệu bài học và Task ----------
+
+export function setLesson(layerId: string, patch: Partial<LessonData>, merge?: string) {
+  editSlide(
+    'Sửa bài học',
+    (sl) => {
+      const l = sl.layers.find((x) => x.id === layerId);
+      if (l?.kind === 'lesson') l.lesson = { title: '', ...(l.lesson ?? {}), ...patch };
+    },
+    merge ? `lesson:${layerId}:${merge}` : undefined,
+  );
+}
+/** Sửa khung chung; giá trị undefined = bỏ khóa (về theme). */
+export function setShell(layerId: string, patch: Partial<LessonShell>, merge?: string) {
+  editSlide(
+    'Sửa khung chung',
+    (sl) => {
+      const l = sl.layers.find((x) => x.id === layerId);
+      if (l?.kind !== 'lesson') return;
+      const shell: Record<string, unknown> = { ...(l.lesson?.shell ?? {}) };
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === undefined) delete shell[k];
+        else shell[k] = v;
+      }
+      l.lesson = { title: '', ...(l.lesson ?? {}), shell: shell as LessonShell };
+    },
+    merge ? `shell:${layerId}:${merge}` : undefined,
+  );
+}
+export function setTask(layerId: string, patch: Partial<TaskData>, merge?: string) {
+  editSlide(
+    'Sửa Task',
+    (sl) => {
+      const l = sl.layers.find((x) => x.id === layerId);
+      if (l?.kind === 'task') l.task = { ...(l.task ?? {}), ...patch };
+    },
+    merge ? `task:${layerId}:${merge}` : undefined,
+  );
+}
+export function toggleTaskHidden(layerId: string) {
+  const l = findLayer(store.slide, layerId);
+  if (l?.kind === 'task') setTask(layerId, { hidden: !l.task?.hidden });
+}
+
+/** "Loại theo nội dung" của Task, hiện ở cây và Panel (SPEC §6.7). */
+export function taskType(task: Layer): string {
+  const quizzes = task.objects.filter((o) => o.type === 'quizCard');
+  const scored = quizzes.some((o) => {
+    const q = o.quiz as unknown as QuizData | undefined;
+    return !!q && isExam(q) && !!q.parts?.score;
+  });
+  if (scored) return 'Quiz tính điểm';
+  const quizObj = ['pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz'];
+  if (quizzes.length || task.objects.some((o) => quizObj.includes(o.type))) return 'Quiz';
+  if (task.objects.some((o) => o.type === 'contentCard')) return 'Card';
+  return 'Tự do';
+}
+
+// ---------- Đổi Task khi soạn (SPEC §6.7) ----------
+
+/**
+ * Sang một layer của cây bài học, giữ ngữ cảnh: đối tượng cùng loại, cùng tên và phần của card đang
+ * chọn. Layer mới không có đối tượng tương ứng thì chọn cả Task và báo ngắn.
+ */
+export function gotoTask(layerId: string) {
+  if (store.getState().layerId === layerId) return;
+  const from =
+    store.getState().sel.length === 1 ? findObj(store.layer, store.getState().sel[0]) : null;
+  if (!store.gotoLayer(layerId, { carry: true }) && from)
+    toast(`Task này không có "${from.name}" tương ứng: đang chọn cả Task.`);
+}
+/** Alt + ↑ / ↓: Task trước / sau của bài học đang soạn. Trả về false nếu không ở trong bài học. */
+export function stepTask(dir: -1 | 1): boolean {
+  const slide = store.slide;
+  const layer = store.layer;
+  const lesson = lessonOf(slide, layer);
+  if (!lesson) return false;
+  const tasks = tasksOf(slide, lesson.id);
+  if (!tasks.length) return true;
+  const i = tasks.findIndex((t) => t.id === layer.id);
+  const next = i < 0 ? (dir > 0 ? 0 : tasks.length - 1) : i + dir;
+  if (next < 0 || next >= tasks.length) return true;
+  gotoTask(tasks[next].id);
+  return true;
+}
+
+/**
+ * "Chuyển sang Task…": đưa các đối tượng đang chọn (kèm con cháu) sang Task khác của cùng bài học.
+ * Đối tượng trong luồng vào Block cuối của Task đích, đối tượng tự do vào Block gốc; trigger giữ
+ * nguyên vì cùng slide (SPEC §6.7).
+ */
+export function moveToTask(ids: string[], taskId: string) {
+  const { layerId } = store.getState();
+  const from = store.layer;
+  const to = findLayer(store.slide, taskId);
+  const fromRoot = rootBlockOf(from);
+  if (!to || to.kind !== 'task' || to.id === from.id) return;
+  const roots = rootsOnly(from, ids).filter((id) => id !== fromRoot?.id);
+  if (!roots.length) return;
+  const moving = new Set(withDescendants(from, roots));
+  const id = slideId();
+  const ok = store.edit('Chuyển sang Task', (d) => {
+    const src = draftLayer(d, id, layerId);
+    const dst = draftLayer(d, id, taskId);
+    const root = rootBlockOf(dst);
+    const pane = lastPaneOf(dst);
+    if (!root || !pane) return;
+    let order = Math.max(-1, ...childrenOf(dst, pane.id).map((o) => o.order ?? 0));
+    const moved = src.objects.filter((o) => moving.has(o.id));
+    src.objects = src.objects.filter((o) => !moving.has(o.id));
+    for (const o of moved) {
+      if (roots.includes(o.id)) {
+        const free = !o.parent || !!o.free;
+        o.parent = free ? root.id : pane.id;
+        if (free) o.free = true;
+        else o.order = ++order;
+        o.group = null;
+        delete o.groupName;
+      }
+      dst.objects.push(o);
+    }
+  });
+  if (ok) {
+    store.gotoLayer(taskId);
+    store.select(roots, { scope: findObj(store.layer, roots[0])?.parent ?? null });
+    toast(`Đã chuyển sang Task "${to.name}".`);
+  }
+}
+
+/**
+ * "+ Layer phụ kèm nút mở" của Task (SPEC §6.8): thêm một Nút vào Task, một layer phụ do nút đó sở
+ * hữu và trigger "bấm nút thì hiện layer", trong một bước hoàn tác. Khi dạy layer phụ hiện như khung
+ * nổi trong khung bài học (SPEC §6.11).
+ */
+export function addTaskSubLayer(taskId: string) {
+  const slide = store.slide;
+  const task = findLayer(slide, taskId);
+  const host = task?.kind === 'task' ? lastPaneOf(task) : null;
+  if (!task || !host) return;
+  const n = ownedLayersOf(slide, task).length + 1;
+  const btn: Obj = {
+    ...makeObject('button', store.course.frame),
+    name: `Mở layer phụ ${n}`,
+    text: 'Mở',
+    x: 0,
+    y: 0,
+    parent: host.id,
+    order: Math.max(-1, ...childrenOf(task, host.id).map((o) => o.order ?? 0)) + 1,
+  };
+  const sub = newLayer(false, `Layer phụ ${n} (${task.name})`);
+  sub.owner = btn.id;
+  const ok = editSlide('Thêm layer phụ của Task', (sl) => {
+    sl.layers.find((l) => l.id === taskId)?.objects.push(btn);
+    sl.layers.push(sub);
+    sl.triggers.push({
+      id: newId('t'),
+      event: 'click',
+      source: btn.id,
+      action: 'showLayer',
+      target: sub.id,
+      value: null,
+      conds: [],
+    });
+  });
+  if (ok) {
+    store.gotoLayer(taskId);
+    store.select([btn.id], { scope: host.id });
+  }
+}

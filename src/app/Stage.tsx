@@ -16,10 +16,19 @@ import type {
   DragEvent as ReactDragEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
-import { ancestorIds, childrenOf, descendantIds, findObj } from '../core/courseOps';
+import {
+  ancestorIds,
+  childrenOf,
+  descendantIds,
+  findObj,
+  lessonOf,
+  tasksOf,
+} from '../core/courseOps';
+import { hasCloseButton } from '../core/layerKinds';
 import type { Layer, Obj, Theme } from '../core/types';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
+import { LessonFrame, LessonShell } from '../lecture/LessonView';
 import { LayerView } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
 import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
@@ -54,6 +63,8 @@ import {
   setProps,
   setText,
   targetFor,
+  taskRootId,
+  topScope,
   type BlockTemplate,
   type QuizObjType,
 } from './commands';
@@ -64,6 +75,7 @@ import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from './richEdit';
 import { spacingSnap, type GapMark } from './snap';
 import { revealPart } from './reveal';
+import { gotoTask } from './taskOps';
 import './stage.css';
 
 const SNAP_PX = 6;
@@ -849,7 +861,7 @@ export function Stage() {
           return;
         }
         const lay = store.layer;
-        const pool = sc ? childrenOf(lay, sc) : childrenOf(lay, null);
+        const pool = childrenOf(lay, sc ?? topScope(lay));
         const hit = pool.filter((o) => !o.locked && intersects(rectOf(o), box!)).map((o) => o.id);
         const groups = new Set(hit.map((id) => findObj(lay, id)?.group).filter(Boolean));
         const all = pool
@@ -1037,6 +1049,15 @@ export function Stage() {
   const resetImgSize = (o: Obj, edge: ImgEdge) =>
     setCardPath(o.id, edge.kind === 'shared' ? 'shared.imgH' : 'look.mediaPct', null);
 
+  /**
+   * Đối tượng của layer đang soạn nằm dưới con trỏ. Block gốc của Task là nền của Task: bấm vào nó
+   * coi như bấm chỗ trống (bỏ chọn, kéo khung chọn; Panel hiện Task).
+   */
+  const hitObj = (el: HTMLElement): HTMLElement | null => {
+    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    return hit && hit.dataset.oid === taskRootId(store.layer) ? null : hit;
+  };
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const el = e.target as HTMLElement;
@@ -1051,7 +1072,7 @@ export function Stage() {
       store.ui({ cropping: null });
     }
     const additive = e.shiftKey || e.ctrlKey || e.metaKey;
-    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    const hit = hitObj(el);
     if (!hit || locked) {
       if (!locked) startMarquee(e, additive);
       else if (!additive) store.select([]);
@@ -1103,7 +1124,7 @@ export function Stage() {
     const st = store.getState();
     if (st.editing && el.closest(`[data-oid="${st.editing}"]`)) return; // menu của trình duyệt khi gõ chữ
     e.preventDefault();
-    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    const hit = hitObj(el);
     if (hit) {
       const target = targetFor(store.layer, hit.dataset.oid!, st.scope);
       if (!st.sel.includes(target)) clickSelect(hit.dataset.oid!, false);
@@ -1119,7 +1140,7 @@ export function Stage() {
   const onDoubleClick = (e: React.MouseEvent) => {
     const el = e.target as HTMLElement;
     if (el.closest('[data-chrome]')) return;
-    const hit = el.closest<HTMLElement>(`[data-layer="${layerId}"] [data-oid]`);
+    const hit = hitObj(el);
     const st = store.getState();
     if (!hit || locked || st.editing || st.cropping) return;
     const id = hit.dataset.oid!;
@@ -1296,6 +1317,10 @@ export function Stage() {
   }, [drag, layer]);
 
   const base = slide.layers.find((l) => l.base)!;
+  // Đang soạn layer bài học hoặc một Task của nó: vẽ khung bài học quanh Task (SPEC §6.7).
+  const lesson = layer.kind === 'lesson' || layer.kind === 'task' ? lessonOf(slide, layer) : null;
+  const lessonTasks = lesson ? tasksOf(slide, lesson.id) : [];
+  const shownTask = !lesson ? null : layer.kind === 'task' ? layer : (lessonTasks[0] ?? null);
   const inv = 1 / scale;
   const selObjs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   const single = selObjs.length === 1 ? selObjs[0] : null;
@@ -1537,16 +1562,43 @@ export function Stage() {
             style={{ width: frame.w, height: frame.h, transform: `scale(${scale})` }}
           >
             <LayerView layer={base} dim={base.id !== layerId} ctx={viewCtx} />
-            {layer.id !== base.id && (
-              <LayerView layer={layer} ctx={viewCtx}>
-                {/* Media và nút ✕ của layer: khi soạn chỉ vẽ tĩnh để thấy bố cục lúc dạy. */}
-                <LayerMedia course={course} layer={layer} play={false} />
-                {layer.props?.closeButton && (
-                  <div style={{ pointerEvents: 'none' }}>
-                    <LayerClose course={course} layer={layer} />
-                  </div>
+            {lesson ? (
+              <>
+                {/* Khung bài học quanh Task đang soạn (SPEC §6.7). Đang chọn layer bài học thì Task
+                    đầu hiện mờ để thấy bố cục. */}
+                <LayerView layer={lesson} ctx={viewCtx}>
+                  <LessonFrame course={course} lesson={lesson} task={shownTask} />
+                </LayerView>
+                {shownTask && (
+                  <LayerView layer={shownTask} dim={shownTask.id !== layerId} ctx={viewCtx} />
                 )}
-              </LayerView>
+                <LessonShell
+                  course={course}
+                  lesson={lesson}
+                  tasks={lessonTasks}
+                  current={shownTask?.id ?? null}
+                  onTask={gotoTask}
+                  onTitle={() => store.gotoLayer(lesson.id)}
+                  onInfo={(which) => {
+                    store.gotoLayer(lesson.id);
+                    revealSection('Task thông tin');
+                    void which;
+                  }}
+                  onClose={() => store.gotoLayer(lesson.id)}
+                />
+              </>
+            ) : (
+              layer.id !== base.id && (
+                <LayerView layer={layer} ctx={viewCtx}>
+                  {/* Media và nút ✕ của layer: khi soạn chỉ vẽ tĩnh để thấy bố cục lúc dạy. */}
+                  <LayerMedia course={course} layer={layer} play={false} />
+                  {hasCloseButton(layer) && (
+                    <div style={{ pointerEvents: 'none' }}>
+                      <LayerClose course={course} layer={layer} />
+                    </div>
+                  )}
+                </LayerView>
+              )
             )}
           </div>
 

@@ -118,3 +118,45 @@
 .sb-part .empty {
   padding: 0 var(--ui-space-3);
 }
+/* Cây của Layer Bài học: số Task, loại theo nội dung, dòng Task thông tin, nút "+ Task". */
+.sb-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: var(--ui-radius-sm, 4px);
+  background: var(--ui-surfaceAlt);
+  border: 1px solid var(--ui-border);
+  font-size: var(--ui-size-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sb-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+}
+.sb-row[data-task-row] .ui-name {
+  flex: 1 0 40%;
+}
+.sb-row--info {
+  color: var(--ui-textMuted);
+}
+.sb-row--add {
+  position: relative;
+  cursor: default;
+}
+.sb-row--add:hover {
+  background: transparent;
+}
+.sb-add {
+  min-height: 24px;
+  padding: 0 var(--ui-space-2);
+  font-size: var(--ui-size-xs);
+}

@@ -649,7 +649,8 @@ export function removeLayerTree(slide: Slide, layerId: string): boolean {
 /**
  * Dời một layer tới trước vị trí `index` của `slide.layers` (sửa trực tiếp bản nháp). Layer nền đứng
  * yên ở đầu mảng. Task chỉ đổi thứ tự giữa các Task cùng bài học: thả ra ngoài thì từ chối (false).
- * Dời layer bài học thì các Task con đi theo, đứng ngay sau nó.
+ * Dời layer bài học thì các Task con đi theo, đứng ngay sau nó. Layer khác không chen được vào giữa
+ * một bài học và các Task của nó (thả vào đó thì đứng sau Task cuối).
  */
 export function moveLayerIn(slide: Slide, layerId: string, index: number): boolean {
   const layers = slide.layers;
@@ -672,9 +673,14 @@ export function moveLayerIn(slide: Slide, layerId: string, index: number): boole
   }
   const kids = layer.kind === 'lesson' ? tasksOf(slide, layer.id) : [];
   const moving = new Set<Layer>([layer, ...kids]);
-  const before = layers.slice(0, index).filter((l) => !moving.has(l)).length;
   const rest = layers.filter((l) => !moving.has(l));
-  rest.splice(Math.max(1, Math.min(before, rest.length)), 0, layer, ...kids);
+  let at = Math.max(
+    1,
+    Math.min(layers.slice(0, index).filter((l) => !moving.has(l)).length, rest.length),
+  );
+  // Không chen vào giữa một bài học và các Task của nó: lùi xuống sau Task cuối.
+  while (at < rest.length && rest[at].kind === 'task') at++;
+  rest.splice(at, 0, layer, ...kids);
   slide.layers = rest;
   return true;
 }
