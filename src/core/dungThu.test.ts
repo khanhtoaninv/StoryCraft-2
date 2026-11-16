@@ -112,7 +112,7 @@ describe('kiểu mặc định theo theme (A6-01, A7-01, 0-05)', () => {
   it('màu bóng: có `shadowColor` thì bóng đổi sang màu đó; không có thì theo theme', () => {
     const o = makeObject('audio', frame);
     const base = resolveStyle(o, DEFAULT_THEME, frame).shadow;
-    expect(base).toBe(DEFAULT_THEME.tokens.shadow?.soft);
+    expect(base).toContain('rgba(30,41,59,0.12)'); // bóng theo theme (độ lớn co theo cỡ đối tượng)
     const tinted = resolveStyle(
       { ...o, style: { shadowColor: '#FF0000' } },
       DEFAULT_THEME,

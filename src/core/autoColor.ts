@@ -60,7 +60,7 @@ export function oklchToHex(color: Oklch): string {
 /** Độ rực tối đa của màu sinh tự động (để bảng màu không lòe loẹt). */
 export const MAX_CHROMA = 0.16;
 /** Độ sáng của 5 bậc: rất nhạt → đậm. */
-export const TONE_L = [0.96, 0.88, 0.76, 0.6, 0.44] as const;
+export const TONE_L = [0.96, 0.88, 0.76, 0.55, 0.42] as const;
 
 /**
  * Bảng 5 bậc từ một màu chủ đạo: cùng sắc độ, độ sáng theo `TONE_L`, độ rực giảm dần ở bậc nhạt và
