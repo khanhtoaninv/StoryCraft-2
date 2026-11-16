@@ -1,7 +1,7 @@
 # Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
 
 - **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
-- **Đồng bộ lần 1:** 16/11/2026, đọc đến rev **5274** của doc. Lần sau đọc từ rev này để chỉ thấy phần mới (`sinceRev`).
+- **Đồng bộ lần 2:** 16/11/2026, đọc đến rev **5375** của doc (lần 1: rev 5274). Lần sau đọc từ rev 5375 để chỉ thấy phần mới (`sinceRev`). Lần 2 thêm: C2 mục 2 (Kiểu).
 - **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B3, C1–C3 (C3 đang nhập dở). Chưa nhập: B4, nhóm D đến J.
 - **Trạng thái xử lý:** chưa gom thành kế hoạch, chưa code. Chờ lệnh của người dùng.
 - Ảnh người dùng dán trong doc (ghi `[ảnh]`) chưa được xem; cần đọc lại ảnh trong doc khi làm kế hoạch.
@@ -108,6 +108,8 @@ Chưa có ý kiến (xem ghi chú ở B3).
 ## C2. Quiz Card
 
 1. **Màn thao tác.** `[ảnh]` Không hiện khung hình ảnh của câu hỏi, các mục trong Nội dung chung, mặc dù trên mục Phần đã chọn. Điều chỉnh: mục Phần chọn gì thì khung thao tác hiện mục đó; bấm vào phần nào thuộc mục Phần cũng ra breadcrumb. `[ảnh]` Nội dung chung: mặc định có một khung hình; nếu có text hay audio thì hiện ra text và nút audio riêng.
+
+2. **Kiểu.** Bổ sung tính năng cho phép chỉnh nền, viền, bo của Quiz Card và chỉnh nền của đáp án riêng. Ví dụ trong Quiz Card True / False: khi bỏ nền và viền của card thì lập tức cũng mất luôn nền và viền của các ô đáp án True và False (hiện đang bị ràng buộc với nhau; muốn tách riêng).
 
 ## C3. Quiz đối tượng (đang nhập dở)
 
