@@ -1,4 +1,5 @@
 import { produce } from 'immer';
+import { isQuestionPart, QUESTION_LEVEL } from './cardParts';
 import { adoptStrays, baseLayer, findLayer, findObj, findSlide } from './courseOps';
 import type { CourseStorage } from './storage';
 import type { Course, Layer, Slide } from './types';
@@ -289,6 +290,18 @@ export class EditorStore {
     const twin = from
       ? (next.objects.find((o) => o.type === from.type && o.name === from.name) ?? null)
       : null;
+    // Đang ở cấp Câu n / Đáp án của Quiz Card (SPEC §8.5.1): giữ Câu n nếu Quiz Card ở layer mới
+    // có câu đó (đáp án thì lùi về câu, vì đáp án của hai card khác nhau); không có thì về cấp card.
+    let part = twin ? s.part : null;
+    let shown = s.shown;
+    if (twin && from && twin.type === 'quizCard' && isQuestionPart(part)) {
+      const n = s.shown[from.id] ?? 0;
+      const count = (twin.quiz as { questions?: unknown[] } | undefined)?.questions?.length ?? 0;
+      if (n < count) {
+        shown = { ...shown, [twin.id]: n };
+        if (part!.startsWith('opt:')) part = QUESTION_LEVEL;
+      } else part = null;
+    }
     this.set({
       layerId,
       sel: twin ? [twin.id] : [],
@@ -297,7 +310,8 @@ export class EditorStore {
       editing: null,
       cropping: null,
       editPath: null,
-      part: twin ? s.part : null,
+      part,
+      shown,
       stateView: null,
     });
     return !from || !!twin;

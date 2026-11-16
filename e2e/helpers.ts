@@ -226,3 +226,16 @@ export async function courseMenu(page: Page, item: string | RegExp) {
   await page.getByRole('button', { name: 'Menu course' }).click();
   await page.getByRole('menuitem', { name: item }).click();
 }
+
+/**
+ * Panel card theo cấp (SPEC §8.5.1): vào một cấp con của card đang chọn. `part` = khóa của phần
+ * ("shared", "title"…), "ques" cho cấp Câu đang hiện, "opt:<id>" cho một đáp án; null = về cấp card.
+ */
+export const cardPart = (page: Page, part: string | null) =>
+  page.evaluate((p) => (window as any).__sc.store.ui({ part: p }), part);
+
+/** Mở một mục của Panel (đang gập thì bấm mở), ví dụ "Kiểu" của card (gập sẵn, SPEC §8.5.1). */
+export async function openSection(page: Page, title: string) {
+  const head = page.getByTestId('panel').getByRole('button', { name: title, exact: true });
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+}

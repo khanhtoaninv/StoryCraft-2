@@ -469,7 +469,8 @@ test('Quiz Card nhiều câu: menu theo câu đang hiện; Chấm là một popo
   // Bấm một phần (câu hỏi): menu của phần; Esc chỉ thoát phần; breadcrumb có cấp phần.
   await canvas(page).locator('[data-oid="qz"] [data-part="q"]').first().click();
   await expect(qm(page)).toHaveAttribute('data-ctx', 'card-part');
-  await expect(page.getByTestId('breadcrumb')).toContainText('Câu hỏi');
+  // Phần thuộc câu: cấp Câu n (SPEC §8.5.1).
+  await expect(page.getByTestId('breadcrumb')).toContainText('Câu 2');
   await page.keyboard.press('Escape');
   expect((await state(page)).sel).toEqual(['qz']);
   await expect(qm(page)).toHaveAttribute('data-ctx', 'quiz');

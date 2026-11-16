@@ -39,6 +39,25 @@ Bố cục (không phải kiểu dáng). Kiểu dáng theo hệ thiết kế UI 
   `⋯` và chuột phải mở cùng một menu dọc (Sao chép, Dán kiểu, Nhân đôi, Khóa, Xóa… kèm phím tắt). Nút cần chọn giá trị mở một popover dưới nút. Xem `SPEC.md` §8.4.1.
 - Đầu Panel luôn có **breadcrumb**; dưới là dòng loại đối tượng (chấm màu, tên sửa được, "↺ Về theme").
 - Mục Panel gập được; nhớ trạng thái gập theo tên mục.
+- **Panel card chia cấp** (`SPEC.md` §8.5.1): cấp cha chỉ có danh sách, bấm một dòng thì sang Panel của cấp con.
+```
+ Cấp Quiz Card                 Cấp Câu 2                      Cấp Đáp án B
+┌──────────────────────┐      ┌──────────────────────┐       ┌──────────────────────┐
+│ … › Quiz › Quiz Card │      │ … › Quiz Card › Câu 2│       │ … › Câu 2 › Đáp án B │
+│ ● Quiz Card [____] ↺ │      │ ‹  Câu 2 / 3  ›  ← QC│       │ ← Câu 2              │
+│ ▾ Dạng và mẫu        │      │ ▾ Kiểu câu           │       │ Chữ   [dog______]    │
+│ ▾ Phần               │      │ ▾ Câu hỏi            │       │ Hình  [Tải lên…]     │
+│   Nhãn          [●]  │      │ ▾ Đáp án             │       │ Âm    [Tải lên…]     │
+│   Câu hỏi       [●] ›│      │   ☑ cat           ›  │       │ Đúng  [ ]            │
+│   Gợi ý         [ ]  │      │   ☐ dog           ›  │       └──────────────────────┘
+│ ▾ Câu                │  →   │   + Đáp án           │   →
+│   1 Which one… Chọn ›│      │ ▾ Gợi ý · Giải thích │
+│   2 Is it a…   Đ/S  ›│      │ ▾ Điểm               │
+│   + Câu              │      │ ▾ Thao tác câu       │
+│ ▾ Chấm               │      └──────────────────────┘
+│ ▸ Kiểu  ▸ Hiệu ứng … │
+└──────────────────────┘
+```
 
 ## 2. Thanh bên khi layer đang soạn là Layer Bài học
 

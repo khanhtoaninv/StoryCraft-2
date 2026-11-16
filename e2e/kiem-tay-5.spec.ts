@@ -14,6 +14,7 @@ import {
   pickFromSplit,
   selectInTree,
   tool,
+  cardPart,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -185,6 +186,8 @@ test('D4: mọi âm trong Quiz Card có mục Script ngay dưới âm đó; scri
 }) => {
   await insert(page, 'Quiz Card', 'choice-abcd');
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
+  // Nội dung chung nằm ở Panel của phần (SPEC §8.5.1).
+  await cardPart(page, 'shared');
   await editCourse(
     page,
     `d.library.a_tom = { name: 'tom.wav', type: 'audio', src: ${JSON.stringify(wav(2))},
@@ -196,8 +199,11 @@ test('D4: mọi âm trong Quiz Card có mục Script ngay dưới âm đó; scri
   );
   const scripts = panel(page).getByTestId('script-section');
   await expect(panel(page).getByRole('heading', { name: 'Script âm chung' })).toBeVisible();
+  // Âm của câu hỏi nằm ở Panel Câu (SPEC §8.5.1).
+  await cardPart(page, 'ques');
   await expect(panel(page).getByRole('heading', { name: 'Script âm thanh câu hỏi' })).toBeVisible();
-  expect(await scripts.count()).toBeGreaterThanOrEqual(2);
+  await cardPart(page, 'shared');
+  expect(await scripts.count()).toBeGreaterThanOrEqual(1);
 
   const first = scripts.first();
   await expect(first.getByTestId('script-lines').locator('li')).toHaveCount(2);
@@ -215,6 +221,8 @@ test('D4: mọi âm trong Quiz Card có mục Script ngay dưới âm đó; scri
 test('D4: Ảnh chung chỉnh được khung cắt (Đặt lại) và độ rộng', async ({ page }) => {
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
+  // Nội dung chung nằm ở Panel của phần (SPEC §8.5.1).
+  await cardPart(page, 'shared');
   await editCourse(
     page,
     `d.library.i_a = { name: 'a.png', type: 'image', src: 'data:image/png;base64,${PNG.toString('base64')}' };`,
@@ -264,7 +272,8 @@ test('D8: bấm phần Ảnh của Content Card: khối "Phần: Ảnh" ở đ�
   expect((await state(page)).part).toBe('img');
   const own = panel(page).locator('[data-part-fields="img"]');
   await expect(own).toBeVisible();
-  await expect(own.getByRole('button', { name: 'Phần: Ảnh' })).toHaveAttribute(
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Ảnh');
+  await expect(own.getByRole('button', { name: 'Nội dung' })).toHaveAttribute(
     'aria-expanded',
     'true',
   );

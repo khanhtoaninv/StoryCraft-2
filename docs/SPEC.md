@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.7 (15/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 1.8 (16/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -625,7 +625,7 @@ Thư viện card là hộp có ảnh thu nhỏ vẽ theo theme đang dùng; kéo
 - **Bắt dính:** mép / tâm khung, mép / tâm đối tượng khác, hít khoảng cách đều; hiện vạch hướng dẫn, **số đo** của khoảng cách đều, và **góc xoay** (so với phương ngang) khi xoay.
 - **Block trên màn thao tác:** kéo đối tượng vào Block thì hiện vạch chỉ chỗ thả (giữa hai con, đầu / cuối); kéo ra ngoài thì rời Block. Đối tượng mới vào Block mặc định **lấp đầy theo chiều ngang** (con cao hơn Block thì thêm lấp đầy chiều dọc để vừa Block); nhấp đúp tay nắm ở cạnh = lấp đầy theo chiều đó; đổi cỡ con trong Block có bắt dính vào mép con cùng cấp và mép trong của Block. "Tự do trong Block" bật ở quick menu hoặc Panel (không dùng Alt khi thả). Kéo trong Block đổi thứ tự con. Tay nắm khoảng cách (gap) và lề (padding) kéo được như Figma; lề có **liên kết bốn cạnh** (mặc định bật: đổi một cạnh thì cả bốn đổi theo; tắt thì chỉnh từng cạnh), và nút **đặt lại khoảng cách, lề** về thông số gốc. Block có lệnh **Thêm hàng / cột / ô** (nhân đôi con cuối; mẫu theo hàng là Block dọc chứa các hàng nên nhân đôi một hàng ra hàng mới). Chọn nhiều đối tượng rồi Ctrl Alt G = "Gói vào Block".
 - **Chiều cao ảnh của card:** chọn card có ảnh thì hiện tay nắm ở **mép dưới ảnh** (bố cục ngang: mép phải, đổi bề rộng); kéo đổi, bấm đúp về mặc định, mỗi lần kéo là một bước hoàn tác. Ảnh câu hỏi của Quiz Card và ảnh Content Card ghi vào `look.mediaPct`; ảnh chung của Quiz Card ghi vào `quiz.shared.imgH`. Không kéo quá chỗ còn trống của card (không để card ẩn bớt phần).
-- **Vào trong:** bấm đúp Block → chọn con; bấm đúp nhóm → chọn một đối tượng; bấm card → chọn **cả card** (bấm tiếp vào một phần của card đang chọn, hoặc bấm đúp card → chọn phần); bấm đúp chữ → sửa tại chỗ; bấm đúp Hình có ảnh → chế độ chỉnh khung ảnh (kéo, cuộn phóng); Esc lùi một cấp (phần → card → bỏ chọn).
+- **Vào trong:** bấm đúp Block → chọn con; bấm đúp nhóm → chọn một đối tượng; bấm card → chọn **cả card** (bấm tiếp vào một phần của card đang chọn, hoặc bấm đúp card → chọn phần); bấm đúp chữ → sửa tại chỗ; bấm đúp Hình có ảnh → chế độ chỉnh khung ảnh (kéo, cuộn phóng); Esc lùi một cấp (phần → card; đáp án → câu → Quiz Card; → bỏ chọn; mục 8.5.1).
 - Chỉ đối tượng của layer đang soạn nhận thao tác; layer nền hiện mờ khi soạn layer phụ.
 - **Giữ Alt rồi kéo** đối tượng = nhân đôi: bản gốc đứng yên, bản sao nằm ở chỗ thả (con trong dòng dàn trang của Block thì bản sao nằm ngay sau bản gốc).
 - **Quick menu** (thanh nổi cạnh thứ đang chọn) thay thanh thao tác nhanh cố định cũ; xem mục 8.4.1.
@@ -661,15 +661,36 @@ Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hi
 | Nhóm | Như nhiều đối tượng + tên nhóm |
 | Block | **Bố cục:** Flex / Lưới, hướng, xuống dòng, số cột, khoảng, lề, căn (nút có hình); **Cỡ** (cố định / lấp đầy / vừa nội dung, min / max); Kiểu (nền, viền, bo, bóng; mặc định trong suốt); Cắt phần tràn; danh sách con (kéo đổi thứ tự); "Bỏ Block" (giữ con, đặt tự do) |
 | Đối tượng nằm trong Block | Như một đối tượng, mục "Kích thước và vị trí" thay bằng **Trong Block:** cỡ (cố định / lấp đầy / vừa nội dung), căn riêng, công tắc "Tự do trong Block" |
-| Content Card / Quiz Card | Dạng và mẫu (lưới ảnh thu nhỏ); Phần (công tắc bật / tắt); điều khiển riêng của dạng; Kiểu; Kích thước; (Quiz) Câu và đáp án, Chấm; Hiệu ứng; Tương tác |
-| Một phần của card | Nội dung phần, kiểu của phần, "← Card" |
+| Content Card / Quiz Card | Theo mục 8.5.1 (Panel chia cấp: card, phần, câu, đáp án) |
+| Một phần của card, một câu, một đáp án của Quiz Card | Theo mục 8.5.1 |
 | Task / Layer Bài học | Theo mục 6.8 |
 
 - Ô số: kéo ngang trên nhãn để đổi giá trị, mũi tên ▲▼, giữ Shift bước lớn.
 - Điều khiển: công tắc trượt cho bật / tắt; nhóm nút (segmented) cho lựa chọn ít; lưới nút có hình cho dạng / mẫu; ô màu có dãy màu theme.
 
+### 8.5.1 Panel của card theo cấp (bản 1.8)
+Content Card và Quiz Card dùng **cùng mô hình chia cấp với Panel Task** (mục 6.8): mỗi cấp chỉ hiện việc của chính nó; cấp con hiện thành **danh sách** ngắn, bấm một dòng là vào **Panel riêng** của cấp con; breadcrumb và Esc lùi lên. Không dồn nội dung của cấp con vào cột của cấp cha.
+
+Cấp chọn: **Content Card › Phần**; **Quiz Card › Phần** (phần chung của card) hoặc **Quiz Card › Câu n › Đáp án k**. Mỗi cấp trên breadcrumb ứng với đúng một Panel (ví dụ `Slide 3 › Bài học › Quiz › Quiz Card › Câu 2 › Đáp án B`).
+
+| Cấp | Panel hiện (theo thứ tự) |
+|---|---|
+| Content Card | **Đầu** (loại, tên, breadcrumb, "↺ Về theme", Cơ bản / Nâng cao) · **Dạng và mẫu** (dạng, lưới mẫu) · **Phần** (danh sách: mỗi dòng tên phần + công tắc bật / tắt; bấm tên một phần đang bật → cấp Phần) · **Riêng của dạng** (chỉ điều khiển áp cho cả card: bố cục, tỉ lệ ảnh, hệ số co, mặt đang soạn, kiểu đánh dấu…; cột của So sánh và ô của Sơ đồ là danh sách, bấm → Panel của cột / ô) · **Kiểu** · **Kích thước và vị trí** (hoặc **Trong Block**) · Thao tác · Trạng thái · Âm thanh · Trigger · Thứ tự và thao tác · Hiệu ứng |
+| Quiz Card | **Đầu** · **Dạng và mẫu** · **Phần** (như trên; bấm phần chung của card → cấp Phần; bấm phần thuộc câu: câu hỏi, media, nút nghe, đáp án, gợi ý, giải thích → cấp Câu đang hiện, mở đúng mục) · **Câu** (danh sách: số · đầu câu hỏi · kiểu câu; câu đang hiện tô nhấn; bấm → cấp Câu; "+ Câu"; kéo đổi thứ tự) · **Chấm** · Kiểu · Kích thước và vị trí / Trong Block · Thao tác · Trạng thái · Âm thanh · Trigger · Thứ tự và thao tác · Hiệu ứng |
+| Phần (của Content Card; phần chung của Quiz Card: Nhãn, Số câu, Điểm và lượt thử, Tiến độ, Nội dung chung, Hướng dẫn, Nút Submit) | **Đầu phần** (tên phần, công tắc "Hiện phần", "← Card") · **Nội dung** của phần (chữ; tệp ảnh / video / âm, ảnh đại diện, khung cắt) · **Kiểu** của phần (nếu có). Không hiện mục nào của cả card |
+| Câu n (Quiz Card) | **Đầu câu** ("Câu n / N", nút ‹ › sang câu trước / sau và vẫn ở cấp Câu, "← Quiz Card") · **Kiểu câu** · **Câu hỏi** (chữ; ảnh / video; âm) · **Đáp án** (theo kiểu câu: đáp án, cặp, nhóm, mẫu câu; đánh dấu đúng, sửa chữ ngay trên dòng, "+ Đáp án", xóa; dòng nào có ảnh / icon / âm thì có nút › → cấp Đáp án) · **Gợi ý** · **Giải thích** · **Điểm** · **Thao tác câu** (nhân đôi, lên / xuống, xóa câu có hỏi) |
+| Đáp án k (Quiz Card) | Chữ; ảnh / icon / emoji; âm; Đúng / Sai; "← Câu n" |
+
+- **Màn thao tác theo cấp:** vào cấp Câu n thì card hiện câu n; bấm câu hỏi trên Quiz Card đang chọn → cấp Câu đang hiện; bấm một đáp án → cấp Đáp án; bấm một phần chung → cấp Phần.
+- **Esc:** Đáp án → Câu → Card → bỏ chọn; Phần → Card.
+- **Mục mở sẵn:** Dạng và mẫu, Phần, Riêng của dạng, Câu, Chấm, Trigger, Thứ tự và thao tác. **Gập sẵn:** Kiểu, Kích thước và vị trí / Trong Block, Thao tác, Trạng thái, Âm thanh, Hiệu ứng. Panel nhớ trạng thái gập theo tên mục như mọi mục.
+- **Không lặp mục:** tệp ảnh / video / âm và ảnh đại diện của Content Card nằm ở Panel của phần tương ứng (Ảnh, Nút phát video, Nút nghe); bỏ mục "Ảnh, video, âm thanh" ở cấp card. Chữ của phần chung Quiz Card (Nhãn, Hướng dẫn, Nút Submit, chữ Đúng / Sai) và Nội dung chung nằm ở Panel phần; bỏ mục "Chữ của card", "Nội dung chung" ở cấp card. Mục "Âm thanh" ở cấp card (âm khi bấm cả card) giữ nguyên.
+- Phần đang tắt chỉ có công tắc (không vào được cấp Phần); tải tệp cho một phần thì phần đó tự bật như trước.
+- **Giữ ngữ cảnh khi đổi Task** (mục 6.7) thêm cấp Câu: đang ở Câu n thì giữ Câu n nếu Quiz Card ở Task mới có câu đó; không có thì về cấp Quiz Card.
+- Quick menu và popover không đổi (vẫn dùng chung ô với Panel). Quiz đối tượng chưa áp mô hình này (để sau). Không đổi dữ liệu course (`formatVersion` giữ 4).
+
 ### 8.6 Phím tắt
-Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); **Ctrl C / X ghi một dấu vào bảng tạm của hệ điều hành** (chữ thường), để Ctrl V sau đó dán đối tượng đã chép / cắt, không bị một ảnh cũ còn trong bảng tạm chen vào thành Hình; ảnh nào chép sau đó từ ngoài app thì Ctrl V vẫn chèn thành Hình); Ctrl D nhân bản (hoặc giữ Alt rồi kéo); Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi một cấp (đang ở một phần của card thì chỉ thoát phần, về card) / bỏ chọn; Shift F10 hoặc phím Menu mở menu của đối tượng chọn; Ctrl Alt V dán kiểu; Ctrl K ô lệnh nhanh; Alt + ↑ / ↓ đổi Task trước / sau (lựa chọn thêm; mục 6.11); F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
+Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); **Ctrl C / X ghi một dấu vào bảng tạm của hệ điều hành** (chữ thường), để Ctrl V sau đó dán đối tượng đã chép / cắt, không bị một ảnh cũ còn trong bảng tạm chen vào thành Hình; ảnh nào chép sau đó từ ngoài app thì Ctrl V vẫn chèn thành Hình); Ctrl D nhân bản (hoặc giữ Alt rồi kéo); Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi một cấp (đang ở một phần của card thì chỉ thoát phần, về card; đang ở đáp án thì về câu, đang ở câu thì về Quiz Card; mục 8.5.1) / bỏ chọn; Shift F10 hoặc phím Menu mở menu của đối tượng chọn; Ctrl Alt V dán kiểu; Ctrl K ô lệnh nhanh; Alt + ↑ / ↓ đổi Task trước / sau (lựa chọn thêm; mục 6.11); F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
 
 ### 8.7 Hoàn tác
 Tối thiểu 100 bước; thao tác liên tiếp cùng loại trên cùng ô trong 1,5 giây gộp thành một bước (ví dụ gõ chữ, dời bằng mũi tên). Course đã Hoàn thành (khóa) không sửa, không hoàn tác.

@@ -15,6 +15,7 @@ import {
   objs,
   selectInTree,
   tool,
+  cardPart,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -137,7 +138,8 @@ test('A3: Quiz "Chọn hình đúng" tải được hình riêng cho từng đá
     .getByTestId('card-library')
     .locator('button.cl-item[data-preset="choice-image"]')
     .click();
-  // Ô hình của đáp án mở bảng chọn hình (0.6.14): tải ảnh nằm trong bảng.
+  // Đáp án sửa ở Panel Câu (SPEC §8.5.1); ô hình mở bảng chọn hình (0.6.14): tải ảnh nằm trong bảng.
+  await cardPart(page, 'ques');
   await page.getByRole('button', { name: 'Hình đáp án 1', exact: true }).click();
   await page.getByTestId('opt-img-file-1').setInputFiles(png());
   await expect

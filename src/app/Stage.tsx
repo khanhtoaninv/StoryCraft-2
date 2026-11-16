@@ -1104,14 +1104,18 @@ export function Stage() {
     const optEl = partClick ? el.closest<HTMLElement>('[data-opt]') : null;
     if (optEl && hit.contains(optEl) && (tObj?.type === 'pickOne' || tObj?.type === 'pickMany'))
       part = `opt:${optEl.dataset.opt}`;
-    // Ô của mẫu "chọn hình" trong Quiz Card: quick menu chọn hình cho đáp án đó.
-    if (
-      optEl &&
-      hit.contains(optEl) &&
-      tObj?.type === 'quizCard' &&
-      optEl.closest('[data-view="image"]')
-    )
+    // Một đáp án rời của Quiz Card: cấp Đáp án (SPEC §8.5.1; mẫu "chọn hình" có quick menu chọn hình).
+    if (optEl && hit.contains(optEl) && tObj?.type === 'quizCard')
       part = `opt:${optEl.dataset.opt}`;
+    // Mẫu hiện mọi câu cùng lúc: bấm vào câu nào thì câu đó là câu đang hiện (cấp Câu n).
+    if (tObj?.type === 'quizCard' && partClick && part) {
+      const qEl = el.closest<HTMLElement>('[data-q]');
+      const qs = (tObj.quiz as unknown as { questions?: { id: string }[] } | undefined)?.questions;
+      const qi =
+        qEl && hit.contains(qEl) ? (qs ?? []).findIndex((x) => x.id === qEl.dataset.q) : -1;
+      if (qi >= 0 && (store.getState().shown[tObj.id] ?? 0) !== qi)
+        store.ui({ shown: { ...store.getState().shown, [tObj.id]: qi } });
+    }
     if (store.getState().part !== part) store.ui({ part });
     if (isCard && part && partClick) revealPart(part);
     if (!additive) startMove(e);

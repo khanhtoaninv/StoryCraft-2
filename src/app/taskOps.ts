@@ -17,6 +17,7 @@ import {
   tasksOf,
   withDescendants,
 } from '../core/courseOps';
+import { isQuestionPart } from '../core/cardParts';
 import { newId } from '../core/ids';
 import { draftLayer, draftSlide } from '../core/store';
 import {
@@ -352,8 +353,14 @@ export function gotoTask(layerId: string) {
   if (store.getState().layerId === layerId) return;
   const from =
     store.getState().sel.length === 1 ? findObj(store.layer, store.getState().sel[0]) : null;
+  const st = store.getState();
+  const atQuestion = from?.type === 'quizCard' && isQuestionPart(st.part);
+  const n = from ? (st.shown[from.id] ?? 0) : 0;
   if (!store.gotoLayer(layerId, { carry: true }) && from)
     toast(`Task này không có "${from.name}" tương ứng: đang chọn cả Task.`);
+  // Giữ cấp Câu n (SPEC §8.5.1): Quiz Card ở Task mới không có câu đó thì về cấp Quiz Card.
+  else if (atQuestion && store.getState().sel.length === 1 && !store.getState().part)
+    toast(`Quiz Card ở Task này không có câu ${n + 1}: đang ở cấp Quiz Card.`);
 }
 /** Alt + ↑ / ↓: Task trước / sau của bài học đang soạn. Trả về false nếu không ở trong bài học. */
 export function stepTask(dir: -1 | 1): boolean {

@@ -2,7 +2,17 @@
 // A kiểu nội dung đáp án "Chọn một / Chọn nhiều", B kéo thả bên chữ / ảnh, C2 bố trí bên trong
 // Quiz đối tượng.
 import { expect, test, type Page } from '@playwright/test';
-import { addObjects, canvas, createCourse, objByName, objs, selectInTree, tool } from './helpers';
+import {
+  addObjects,
+  canvas,
+  cardPart,
+  createCourse,
+  objByName,
+  objs,
+  openSection,
+  selectInTree,
+  tool,
+} from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 test.beforeEach(async ({ page }) => createCourse(page));
@@ -26,6 +36,7 @@ test('C1: Quiz Card có ô "Khung ảnh (%)"; đặt thì ảnh câu hỏi bỏ 
 }) => {
   const name = await quizCard(page);
   await expect(canvas(page).locator('.lq[data-media-h]')).toHaveCount(0);
+  await openSection(page, 'Kiểu');
   await panel(page).getByLabel('Khung ảnh (%)', { exact: true }).fill('60');
   await page.keyboard.press('Enter');
   expect((await objByName(page, name)).quiz.look.mediaPct).toBe(60);
@@ -34,6 +45,7 @@ test('C1: Quiz Card có ô "Khung ảnh (%)"; đặt thì ảnh câu hỏi bỏ 
 
 test('A: Quiz Card: chọn kiểu nội dung đáp án và bố cục lưới', async ({ page }) => {
   const name = await quizCard(page);
+  await cardPart(page, 'ques');
   await panel(page).getByLabel('Nội dung đáp án').selectOption('icon');
   // Bố cục Ngang (bản 1.4 thay "Lưới 2 / 3"): số cột 3.
   await panel(page).getByLabel('Bố cục đáp án').getByRole('radio', { name: 'Ngang' }).click();

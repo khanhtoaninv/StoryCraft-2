@@ -29,6 +29,7 @@ import {
   withDescendants,
   type InsertKind,
 } from '../core/courseOps';
+import { QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
@@ -182,7 +183,12 @@ export function escapeLevel() {
   if (s.editing) return store.ui({ editing: null, editPath: null });
   if (s.cropping) return store.ui({ cropping: null });
   // Đang ở một phần của card / quiz (hoặc một đáp án của Quiz đối tượng): chỉ thoát phần, giữ chọn card.
-  if (s.part && s.sel.length === 1) return store.ui({ part: null });
+  // Card chia cấp (SPEC §8.5.1): Đáp án → Câu → Quiz Card; Phần → Card.
+  if (s.part && s.sel.length === 1) {
+    const one = findObj(layer, s.sel[0]);
+    const toQuestion = one?.type === 'quizCard' && s.part.startsWith('opt:');
+    return store.ui({ part: toQuestion ? QUESTION_LEVEL : null });
+  }
   if (s.groupScope) {
     const ids = layer.objects.filter((o) => o.group === s.groupScope).map((o) => o.id);
     return store.select(ids, { groupScope: null });

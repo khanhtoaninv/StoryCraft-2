@@ -1,6 +1,9 @@
 // Panel của Content Card, Quiz Card và Quiz đối tượng (SPEC §8.5): dạng và mẫu, phần bật / tắt,
 // điều khiển riêng của dạng, kiểu ("về theme" từng ô), câu và đáp án, chấm.
+// Content Card và Quiz Card chia cấp (SPEC §8.5.1): `CardPanel` là cấp card, `CardSubPanel` là
+// Panel riêng của một Phần, một Câu, một Đáp án.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import type { Asset, Obj } from '../core/types';
 import {
@@ -76,10 +79,12 @@ import {
 } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
+import { optionLetter, type CardLevel } from './cardLevel';
 import { PresetThumb } from './CardLibrary';
 import { editCard, saveCardTemplate, setCardPath, setCardPreset, showItem } from './commands';
 import { store, useEditor } from './ctx';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { revealPart } from './reveal';
 import { ScriptSection } from './PanelScript';
 import { confirmReplaceAudio, SpeechSection } from './PanelSpeech';
 
@@ -429,6 +434,11 @@ function PresetGrid({
   );
 }
 
+/**
+ * Mục Phần (SPEC §8.5.1): danh sách, mỗi dòng tên phần + công tắc. Bấm tên một phần đang bật → Panel
+ * riêng của phần (phần thuộc câu của Quiz Card → cấp Câu đang hiện, mở đúng mục). Phần đang tắt chỉ
+ * có công tắc.
+ */
 function PartSwitches({
   o,
   defs,
@@ -440,30 +450,103 @@ function PartSwitches({
 }) {
   const part = useEditor((s) => s.part);
   if (!defs.length) return null;
+  const enter = (key: string) => {
+    store.ui({ part: key });
+    revealPart(key);
+  };
   return (
     <Section title="Phần">
-      {defs.map((d) => (
-        <div key={d.key} className="pc-part" data-current={part === d.key ? '1' : undefined}>
-          <button
-            type="button"
-            className="pc-part__name"
-            title="Mở ô của phần này"
-            onClick={() => store.ui({ part: d.key })}
-          >
-            {d.label}
-          </button>
-          <Switch
-            label={`Phần ${d.label}`}
-            checked={isOn(d.key)}
-            onChange={(v) =>
-              editCard<{ parts?: Record<string, boolean> }>(o.id, 'Bật / tắt phần', (c) => {
-                c.parts = { ...(c.parts ?? {}), [d.key]: v };
-              })
-            }
-          />
-        </div>
-      ))}
+      <div data-testid="part-list">
+        {defs.map((d) => {
+          const on = isOn(d.key);
+          return (
+            <div
+              key={d.key}
+              className="pc-part"
+              data-part-row={d.key}
+              data-current={part === d.key ? '1' : undefined}
+            >
+              <button
+                type="button"
+                className="pc-part__name"
+                title={on ? 'Mở Panel của phần này' : 'Phần đang tắt: bật để sửa'}
+                disabled={!on}
+                onClick={() => enter(d.key)}
+              >
+                {d.label}
+              </button>
+              <Switch
+                label={`Phần ${d.label}`}
+                checked={on}
+                onChange={(v) =>
+                  editCard<{ parts?: Record<string, boolean> }>(o.id, 'Bật / tắt phần', (c) => {
+                    c.parts = { ...(c.parts ?? {}), [d.key]: v };
+                  })
+                }
+              />
+              <IconButton
+                icon="chevronRight"
+                label={`Mở phần ${d.label}`}
+                disabled={!on}
+                onClick={() => enter(d.key)}
+              />
+            </div>
+          );
+        })}
+      </div>
     </Section>
+  );
+}
+
+/** Đầu Panel của một cấp con: nút lùi về cấp cha, tên cấp, điều khiển kèm (SPEC §8.5.1). */
+function SubHead({
+  back,
+  onBack,
+  title,
+  level,
+  children,
+}: {
+  back: string;
+  onBack: () => void;
+  title: string;
+  level: CardLevel['level'];
+  children?: ReactNode;
+}) {
+  return (
+    <div className="pc-sub" data-testid="sub-head" data-level={level}>
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pc-sub__back"
+        title="Lùi một cấp (Esc)"
+        data-testid="sub-back"
+        onClick={onBack}
+      >
+        ← {back}
+      </button>
+      <b className="pc-sub__title" data-testid="sub-title">
+        {title}
+      </b>
+      {children}
+    </div>
+  );
+}
+
+/** Công tắc "Hiện phần" ở đầu Panel phần: tắt thì về cấp card. */
+function PartShown({ o, part, label }: { o: Obj; part: string; label: string }) {
+  return (
+    <Row label="Hiện phần">
+      <Switch
+        label={`Hiện phần ${label}`}
+        checked
+        onChange={(v) => {
+          if (v) return;
+          editCard<{ parts?: Record<string, boolean> }>(o.id, 'Bật / tắt phần', (c) => {
+            c.parts = { ...(c.parts ?? {}), [part]: false };
+          });
+          store.ui({ part: null });
+        }}
+      />
+    </Row>
   );
 }
 
@@ -659,7 +742,7 @@ const SaveTemplate = ({ o }: { o: Obj }) => (
 
 // ---------- Content Card ----------
 
-/** Ô của phần đang chọn (bấm một phần trên card → Panel của phần đó). */
+/** Nội dung của phần đang chọn (Panel cấp Phần, SPEC §8.5.1). */
 function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: string }) {
   const t = card.text ?? {};
   const text = (key: string, label: string, rows = 2) => (
@@ -677,7 +760,7 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
     const col = card.compare.cols[i];
     if (!col) return null;
     return (
-      <Section title={`Phần: Cột ${i + 1}`}>
+      <Section title="Nội dung">
         <Row label="Tiêu đề cột">
           <TextField
             label="Tiêu đề cột"
@@ -700,7 +783,7 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
   if (kind === 'node' && card.diagram) {
     // Ảnh cho từng ô của sơ đồ (tùy chọn): lưu ở `media["node:<chỉ số>"]`.
     return (
-      <Section title={`Phần: Ô ${Number(index) + 1} của sơ đồ`}>
+      <Section title="Nội dung">
         <AssetRow
           o={o}
           label="Ảnh"
@@ -732,6 +815,7 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
             path="media.img"
             value={card.media?.img}
             testId="card-img-file"
+            partOn="img"
           />
           <Row label="Khung cắt">
             <NumberField
@@ -805,7 +889,14 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
     case 'audio':
       body = (
         <>
-          <AssetRow o={o} label="Âm thanh" type="audio" path="media.aud" value={card.media?.aud} />
+          <AssetRow
+            o={o}
+            label="Âm thanh"
+            type="audio"
+            path="media.aud"
+            value={card.media?.aud}
+            partOn="aud"
+          />
           <p className="empty">Chưa có tệp thì máy đọc Tiêu đề.</p>
         </>
       );
@@ -834,6 +925,7 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
             type="image"
             path="media.who"
             value={card.media?.who}
+            partOn="who"
           />
         </>
       );
@@ -841,12 +933,19 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
     default:
       body =
         def.key === 'play' ? (
-          <AssetRow o={o} label="Video" type="video" path="media.play" value={card.media?.play} />
+          <AssetRow
+            o={o}
+            label="Video"
+            type="video"
+            path="media.play"
+            value={card.media?.play}
+            partOn="play"
+          />
         ) : (
           text(def.key, def.label, def.key === 'sub' || def.key === 'ex' ? 3 : 2)
         );
   }
-  return <Section title={`Phần: ${def.label}`}>{body}</Section>;
+  return <Section title="Nội dung">{body}</Section>;
 }
 
 function FlashFields({ o, flash }: { o: Obj; flash: FlashData }) {
@@ -994,7 +1093,7 @@ function CompareFields({ o, c }: { o: Obj; c: CompareData }) {
   );
 }
 
-function DiagramFields({ o, d }: { o: Obj; d: DiagramData }) {
+function DiagramFields({ o, d, nav }: { o: Obj; d: DiagramData; nav?: boolean }) {
   const count = diagramCount(d);
   const [lo, hi] = DIAGRAM_LIMITS[d.kind];
   const setCount = async (n: number) => {
@@ -1043,13 +1142,30 @@ function DiagramFields({ o, d }: { o: Obj; d: DiagramData }) {
           />
         </Row>
       )}
+      {nav && (
+        <div className="pn-list" data-testid="node-list">
+          {diagramTexts(d).map((t, i) => (
+            <button
+              key={i}
+              type="button"
+              className="pn-list__row"
+              title="Mở Panel của ô này"
+              onClick={() => store.ui({ part: `node:${i}` })}
+            >
+              <b className="pn-list__num">{i + 1}</b>
+              <span className="pn-static">{d.kind === 'venn' ? `Ô ${i + 1}` : plainText(t)}</span>
+              <span className="pn-list__meta">›</span>
+            </button>
+          ))}
+        </div>
+      )}
       <p className="empty">Bấm đúp một ô trên sơ đồ để sửa chữ.</p>
     </>
   );
 }
 
+/** Panel cấp card (SPEC §8.5.1): dạng và mẫu, danh sách phần, riêng của dạng, kiểu. */
 export function CardPanel({ o }: { o: Obj }) {
-  const part = useEditor((s) => s.part);
   if (o.type === 'quizCard') return <QuizPanel o={o} />;
   const card = o.card as unknown as CardData;
   return (
@@ -1065,54 +1181,9 @@ export function CardPanel({ o }: { o: Obj }) {
         </Row>
         <PresetGrid o={o} kind="contentCard" presets={presetsOf(card.form)} current={card.preset} />
       </Section>
-      {card.form === 'media' && (
-        <Section title="Ảnh, video, âm thanh">
-          <AssetRow
-            o={o}
-            label="Ảnh"
-            type="image"
-            path="media.img"
-            value={card.media?.img}
-            partOn="img"
-            testId="card-root-img-file"
-          />
-          <AssetRow
-            o={o}
-            label="Video"
-            type="video"
-            path="media.play"
-            value={card.media?.play}
-            partOn="play"
-          />
-          <AssetRow
-            o={o}
-            label="Âm thanh"
-            type="audio"
-            path="media.aud"
-            value={card.media?.aud}
-            partOn="aud"
-          />
-          <AssetRow
-            o={o}
-            label="Ảnh đại diện"
-            type="image"
-            path="media.who"
-            value={card.media?.who}
-            partOn="who"
-          />
-          <p className="empty">Tải tệp lên thì phần tương ứng của card được bật.</p>
-        </Section>
-      )}
       <PartSwitches o={o} defs={FORM_PARTS[card.form]} isOn={(k) => partOn(card, k)} />
-      {part ? (
-        <div data-part-fields={part}>
-          <CardPartFields o={o} card={card} part={part} />
-        </div>
-      ) : (
-        <p className="empty">Bấm một phần trên card để sửa phần đó; bấm đúp chữ để sửa tại chỗ.</p>
-      )}
       <Section title={`Riêng của ${cardPreset(card.preset)?.name ?? 'dạng'}`}>
-        <FormFields o={o} card={card} />
+        <FormFields o={o} card={card} nav />
         <ScaleRow o={o} scale={card.scale ?? DEFAULT_SCALE} />
       </Section>
       <LookSection o={o} group="card" />
@@ -1121,8 +1192,41 @@ export function CardPanel({ o }: { o: Obj }) {
   );
 }
 
+/**
+ * Panel của một cấp con của card (SPEC §8.5.1): Phần, Câu n, Đáp án k. Chỉ hiện việc của cấp đó,
+ * không kèm mục nào của cả card.
+ */
+export function CardSubPanel({ o, lv }: { o: Obj; lv: Exclude<CardLevel, { level: 'card' }> }) {
+  const toCard = () => store.ui({ part: null });
+  if (o.type === 'quizCard') {
+    const quiz = o.quiz as unknown as QuizData;
+    if (lv.level === 'question') return <QuestionPanel o={o} quiz={quiz} at={lv.at} />;
+    if (lv.level === 'option') return <OptionPanel o={o} quiz={quiz} at={lv.at} index={lv.index} />;
+    return (
+      <>
+        <SubHead back="Quiz Card" onBack={toCard} title={lv.label} level="part" />
+        <PartShown o={o} part={lv.part} label={lv.label} />
+        <div data-part-fields={lv.part}>
+          <QuizPartFields o={o} quiz={quiz} part={lv.part} />
+        </div>
+      </>
+    );
+  }
+  if (lv.level !== 'part') return null;
+  const card = o.card as unknown as CardData;
+  return (
+    <>
+      <SubHead back="Card" onBack={toCard} title={lv.label} level="part" />
+      {lv.switchable && <PartShown o={o} part={lv.part} label={lv.label} />}
+      <div data-part-fields={lv.part}>
+        <CardPartFields o={o} card={card} part={lv.part} />
+      </div>
+    </>
+  );
+}
+
 /** Ô riêng của từng dạng Content Card (bố cục, tỉ lệ ảnh, đánh dấu, cột, mặt thẻ, sơ đồ). */
-function FormFields({ o, card }: { o: Obj; card: CardData }) {
+function FormFields({ o, card, nav }: { o: Obj; card: CardData; nav?: boolean }) {
   const layouts = FORM_LAYOUTS[card.form];
   return (
     <>
@@ -1162,7 +1266,9 @@ function FormFields({ o, card }: { o: Obj; card: CardData }) {
       )}
       {card.form === 'compare' && card.compare && <CompareFields o={o} c={card.compare} />}
       {card.form === 'flash' && card.flash && <FlashFields o={o} flash={card.flash} />}
-      {card.form === 'diagram' && card.diagram && <DiagramFields o={o} d={card.diagram} />}
+      {card.form === 'diagram' && card.diagram && (
+        <DiagramFields o={o} d={card.diagram} nav={nav} />
+      )}
     </>
   );
 }
@@ -1309,7 +1415,27 @@ function OptViewFields({ o, view, n }: { o: Obj; view: QuizData['optView']; n: n
   );
 }
 
-function QuestionFields({ o, quiz, q, qi }: { o: Obj; quiz: QuizData; q: Question; qi: number }) {
+type QBlock = 'kind' | 'prompt' | 'answers' | 'media' | 'hint' | 'why' | 'points';
+/**
+ * Ô của một câu. `only`: chỉ vẽ các khối nêu tên (Panel cấp Câu chia mục); bỏ trống = đủ mọi khối
+ * (popover của quick menu). `nav`: dòng đáp án có nút › sang cấp Đáp án.
+ */
+function QuestionFields({
+  o,
+  quiz,
+  q,
+  qi,
+  only,
+  nav,
+}: {
+  o: Obj;
+  quiz: QuizData;
+  q: Question;
+  qi: number;
+  only?: QBlock[];
+  nav?: boolean;
+}) {
+  const on = (k: QBlock) => !only || only.includes(k);
   const base = `questions.${qi}`;
   const edit = (fn: (d: Question) => void, merge?: string) =>
     editCard<QuizData>(o.id, 'Sửa câu hỏi', (d) => d.questions[qi] && fn(d.questions[qi]), merge);
@@ -1324,333 +1450,458 @@ function QuestionFields({ o, quiz, q, qi }: { o: Obj; quiz: QuizData; q: Questio
   const picPairs = (q.kind === 'dnd-pairs' || q.kind === 'dnd-topbottom') && !variant.label;
   return (
     <>
-      <Row label="Kiểu câu">
-        <Pick<QKind>
-          label="Kiểu câu"
-          value={q.kind}
-          options={Q_KINDS}
-          onChange={(k) =>
-            editCard<QuizData>(o.id, 'Đổi kiểu câu', (d) => {
-              d.questions[qi] = withKind(d.questions[qi], k, d.preset);
-            })
-          }
+      {on('kind') && (
+        <Row label="Kiểu câu">
+          <Pick<QKind>
+            label="Kiểu câu"
+            value={q.kind}
+            options={Q_KINDS}
+            onChange={(k) =>
+              editCard<QuizData>(o.id, 'Đổi kiểu câu', (d) => {
+                d.questions[qi] = withKind(d.questions[qi], k, d.preset);
+              })
+            }
+          />
+        </Row>
+      )}
+      {on('prompt') && (
+        <Area
+          label="Câu hỏi"
+          value={q.prompt}
+          onCommit={(v) => setCardPath(o.id, `${base}.prompt`, v)}
         />
-      </Row>
-      <Area
-        label="Câu hỏi"
-        value={q.prompt}
-        onCommit={(v) => setCardPath(o.id, `${base}.prompt`, v)}
-      />
-      {choice && <OptViewFields o={o} view={quiz.optView} n={(q.options ?? []).length} />}
-      {(choice || q.kind === 'tf') && (
-        <div role="group" aria-label="Đáp án">
-          {options.map((op, j) => (
-            <div key={op.id} className="pc-line">
-              <input
-                type="checkbox"
-                aria-label={q.kind === 'tf' ? `Dòng ${j + 1} là Đúng` : `Đáp án ${j + 1} đúng`}
-                title={q.kind === 'tf' ? 'Đúng (True)' : 'Đáp án đúng'}
-                checked={(q.answer ?? []).includes(op.id)}
-                onChange={(e) =>
+      )}
+      {on('answers') && (
+        <>
+          {choice && <OptViewFields o={o} view={quiz.optView} n={(q.options ?? []).length} />}
+          {(choice || q.kind === 'tf') && (
+            <div role="group" aria-label="Đáp án">
+              {options.map((op, j) => (
+                <div key={op.id} className="pc-line">
+                  <input
+                    type="checkbox"
+                    aria-label={q.kind === 'tf' ? `Dòng ${j + 1} là Đúng` : `Đáp án ${j + 1} đúng`}
+                    title={q.kind === 'tf' ? 'Đúng (True)' : 'Đáp án đúng'}
+                    checked={(q.answer ?? []).includes(op.id)}
+                    onChange={(e) =>
+                      edit((d) => {
+                        const cur = (d.answer ?? []).filter((a) => a !== op.id);
+                        d.answer = e.target.checked
+                          ? d.kind === 'one'
+                            ? [op.id]
+                            : [...cur, op.id]
+                          : cur;
+                      })
+                    }
+                  />
+                  <TextField
+                    label={`Chữ đáp án ${j + 1}`}
+                    value={op.text ?? ''}
+                    onChange={(v) => setCardPath(o.id, `${base}.options.${j}.text`, v)}
+                  />
+                  {choice &&
+                    (quiz.optView?.content
+                      ? optNeedsPic(quiz.optView.content)
+                      : variant.opts === 'image') && (
+                      <OptionPic o={o} base={`${base}.options.${j}`} op={op} n={j + 1} />
+                    )}
+                  {nav && choice && (
+                    <IconButton
+                      icon="chevronRight"
+                      label={`Mở đáp án ${j + 1}`}
+                      onClick={() => store.ui({ part: `opt:${op.id}` })}
+                    />
+                  )}
+                  <IconButton
+                    icon="close"
+                    label={`Xóa đáp án ${j + 1}`}
+                    disabled={options.length <= (q.kind === 'tf' ? 1 : 2)}
+                    onClick={() =>
+                      void askRemove(`đáp án "${op.text ?? ''}"`).then(
+                        (ok) =>
+                          ok &&
+                          edit((d) => {
+                            d.options = (d.options ?? []).filter((x) => x.id !== op.id);
+                            d.answer = (d.answer ?? []).filter((a) => a !== op.id);
+                          }),
+                      )
+                    }
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                className="ui-btn ui-btn--line pn-wide"
+                disabled={options.length >= 8}
+                onClick={() =>
                   edit((d) => {
-                    const cur = (d.answer ?? []).filter((a) => a !== op.id);
-                    d.answer = e.target.checked
-                      ? d.kind === 'one'
-                        ? [op.id]
-                        : [...cur, op.id]
-                      : cur;
+                    d.options = [
+                      ...(d.options ?? []),
+                      { id: newId('op'), text: 'Đáp án', img: null, emoji: null },
+                    ];
                   })
                 }
-              />
-              <TextField
-                label={`Chữ đáp án ${j + 1}`}
-                value={op.text ?? ''}
-                onChange={(v) => setCardPath(o.id, `${base}.options.${j}.text`, v)}
-              />
-              {choice &&
-                (quiz.optView?.content
-                  ? optNeedsPic(quiz.optView.content)
-                  : variant.opts === 'image') && (
-                  <OptionPic o={o} base={`${base}.options.${j}`} op={op} n={j + 1} />
-                )}
-              <IconButton
-                icon="close"
-                label={`Xóa đáp án ${j + 1}`}
-                disabled={options.length <= (q.kind === 'tf' ? 1 : 2)}
-                onClick={() =>
-                  void askRemove(`đáp án "${op.text ?? ''}"`).then(
-                    (ok) =>
-                      ok &&
-                      edit((d) => {
-                        d.options = (d.options ?? []).filter((x) => x.id !== op.id);
-                        d.answer = (d.answer ?? []).filter((a) => a !== op.id);
-                      }),
-                  )
-                }
-              />
+              >
+                + {q.kind === 'tf' ? 'Dòng' : 'Đáp án'}
+              </button>
             </div>
-          ))}
-          <button
-            type="button"
-            className="ui-btn ui-btn--line pn-wide"
-            disabled={options.length >= 8}
-            onClick={() =>
-              edit((d) => {
-                d.options = [
-                  ...(d.options ?? []),
-                  { id: newId('op'), text: 'Đáp án', img: null, emoji: null },
-                ];
-              })
-            }
-          >
-            + {q.kind === 'tf' ? 'Dòng' : 'Đáp án'}
-          </button>
-        </div>
-      )}
-      {templated && (
-        <>
-          <Area
-            label="Câu có đáp án trong [ngoặc vuông]"
-            value={q.template ?? ''}
-            rows={3}
-            onCommit={(v) => setCardPath(o.id, `${base}.template`, v)}
-          />
-          <p className="empty">
-            Đặt đáp án trong [ngoặc vuông]
-            {q.kind === 'underline' ? '.' : '; nhiều đáp án cho một chỗ thì cách nhau bằng dấu /.'}
-          </p>
+          )}
+          {templated && (
+            <>
+              <Area
+                label="Câu có đáp án trong [ngoặc vuông]"
+                value={q.template ?? ''}
+                rows={3}
+                onCommit={(v) => setCardPath(o.id, `${base}.template`, v)}
+              />
+              <p className="empty">
+                Đặt đáp án trong [ngoặc vuông]
+                {q.kind === 'underline'
+                  ? '.'
+                  : '; nhiều đáp án cho một chỗ thì cách nhau bằng dấu /.'}
+              </p>
+            </>
+          )}
+          {q.kind === 'write' && (
+            <Area
+              label="Đáp án chấp nhận (mỗi dòng một đáp án)"
+              value={(q.accept ?? []).join('\n')}
+              rows={3}
+              onCommit={(v) => setCardPath(o.id, `${base}.accept`, lines(v))}
+            />
+          )}
+          {(q.kind === 'write' || q.kind === 'cloze') && (
+            <Row label="Phân biệt hoa / thường">
+              <Switch
+                label="Phân biệt hoa / thường"
+                checked={!!q.caseSensitive}
+                onChange={(v) => setCardPath(o.id, `${base}.caseSensitive`, v)}
+              />
+            </Row>
+          )}
+          {picPairs && <PairViewFields o={o} base={base} view={q.pairView} />}
+          {paired && (
+            <div role="group" aria-label="Các cặp">
+              {pairs.map((p, j) => (
+                <div key={j} className="pc-line">
+                  <TextField
+                    label={`Thẻ ${j + 1}`}
+                    value={p.item}
+                    onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.item`, v)}
+                  />
+                  {picPairs && q.pairView?.item === 'img' && (
+                    <PairPic
+                      o={o}
+                      path={`${base}.pairs.${j}.itemImg`}
+                      value={p.itemImg}
+                      label={`Thẻ ${j + 1}`}
+                    />
+                  )}
+                  <TextField
+                    label={`Đích ${j + 1}`}
+                    value={p.target}
+                    onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.target`, v)}
+                  />
+                  {picPairs && q.pairView?.target === 'img' && (
+                    <PairPic
+                      o={o}
+                      path={`${base}.pairs.${j}.targetImg`}
+                      value={p.targetImg}
+                      label={`Đích ${j + 1}`}
+                    />
+                  )}
+                  {variant.label && (
+                    <>
+                      <NumberField
+                        label="X"
+                        value={p.x ?? 50}
+                        min={0}
+                        max={100}
+                        onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.x`, v)}
+                      />
+                      <NumberField
+                        label="Y"
+                        value={p.y ?? 50}
+                        min={0}
+                        max={100}
+                        onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.y`, v)}
+                      />
+                    </>
+                  )}
+                  <IconButton
+                    icon="close"
+                    label={`Xóa cặp ${j + 1}`}
+                    disabled={pairs.length <= 2}
+                    onClick={() =>
+                      void askRemove(`cặp "${p.item}"`).then(
+                        (ok) =>
+                          ok &&
+                          edit((d) => {
+                            d.pairs = (d.pairs ?? []).filter((_, k) => k !== j);
+                          }),
+                      )
+                    }
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                className="ui-btn ui-btn--line pn-wide"
+                disabled={pairs.length >= 8}
+                onClick={() =>
+                  edit((d) => {
+                    d.pairs = [...(d.pairs ?? []), { item: 'Thẻ', target: 'Đích' }];
+                  })
+                }
+              >
+                + Cặp
+              </button>
+            </div>
+          )}
+          {q.kind === 'dnd-sort' && (
+            <div role="group" aria-label="Các nhóm">
+              {groups.map((g, j) => (
+                <div key={j} className="pc-line">
+                  <TextField
+                    label={`Tên nhóm ${j + 1}`}
+                    value={g.name}
+                    onChange={(v) => setCardPath(o.id, `${base}.groups.${j}.name`, v)}
+                  />
+                  <TextField
+                    label={`Vật của nhóm ${j + 1} (cách nhau bằng dấu phẩy)`}
+                    value={g.items.join(', ')}
+                    onChange={(v) =>
+                      setCardPath(
+                        o.id,
+                        `${base}.groups.${j}.items`,
+                        v
+                          .split(',')
+                          .map((x) => x.trim())
+                          .filter(Boolean),
+                      )
+                    }
+                  />
+                  <IconButton
+                    icon="close"
+                    label={`Xóa nhóm ${j + 1}`}
+                    disabled={groups.length <= 2}
+                    onClick={() =>
+                      void askRemove(`nhóm "${g.name}"`).then(
+                        (ok) =>
+                          ok &&
+                          edit((d) => {
+                            d.groups = (d.groups ?? []).filter((_, k) => k !== j);
+                          }),
+                      )
+                    }
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                className="ui-btn ui-btn--line pn-wide"
+                disabled={groups.length >= 4}
+                onClick={() =>
+                  edit((d) => {
+                    d.groups = [...(d.groups ?? []), { name: 'Nhóm', items: ['vật'] }];
+                  })
+                }
+              >
+                + Nhóm
+              </button>
+            </div>
+          )}
+          {choice && variant.opts === 'image' && (
+            <p className="empty">
+              Hình của từng đáp án: bấm nút tải ở cuối dòng đáp án. Ô "Ảnh câu hỏi" bên dưới là ảnh
+              minh họa cho cả câu.
+            </p>
+          )}
         </>
       )}
-      {q.kind === 'write' && (
-        <Area
-          label="Đáp án chấp nhận (mỗi dòng một đáp án)"
-          value={(q.accept ?? []).join('\n')}
-          rows={3}
-          onCommit={(v) => setCardPath(o.id, `${base}.accept`, lines(v))}
-        />
+      {on('media') && (
+        <>
+          <AssetRow
+            o={o}
+            label="Ảnh câu hỏi"
+            type="image"
+            path={`${base}.media.img`}
+            value={q.media?.img}
+            partOn="img"
+            testId="quiz-img-file"
+          />
+          {!!q.media?.img && (
+            <Row label="Khung ảnh">
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                title="Kéo để dời ảnh, cuộn chuột để phóng, Esc để xong (hoặc bấm đúp ảnh trên card)"
+                onClick={() => {
+                  showItem(o.id, qi);
+                  store.select([o.id], { cropping: o.id, part: 'img' });
+                }}
+              >
+                Chỉnh khung
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                disabled={!(q.media as { crop?: unknown }).crop}
+                onClick={() => setCardPath(o.id, `${base}.media.crop`, null)}
+              >
+                Đặt lại
+              </button>
+            </Row>
+          )}
+          <AssetRow
+            o={o}
+            label="Âm thanh câu hỏi"
+            type="audio"
+            path={`${base}.media.audio`}
+            value={q.media?.audio}
+            partOn="aud"
+          />
+        </>
       )}
-      {(q.kind === 'write' || q.kind === 'cloze') && (
-        <Row label="Phân biệt hoa / thường">
-          <Switch
-            label="Phân biệt hoa / thường"
-            checked={!!q.caseSensitive}
-            onChange={(v) => setCardPath(o.id, `${base}.caseSensitive`, v)}
+      {on('hint') && (
+        <Row label="Gợi ý">
+          <TextField
+            label="Gợi ý"
+            value={q.hint ?? ''}
+            onChange={(v) => setCardPath(o.id, `${base}.hint`, v)}
           />
         </Row>
       )}
-      {picPairs && <PairViewFields o={o} base={base} view={q.pairView} />}
-      {paired && (
-        <div role="group" aria-label="Các cặp">
-          {pairs.map((p, j) => (
-            <div key={j} className="pc-line">
-              <TextField
-                label={`Thẻ ${j + 1}`}
-                value={p.item}
-                onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.item`, v)}
-              />
-              {picPairs && q.pairView?.item === 'img' && (
-                <PairPic
-                  o={o}
-                  path={`${base}.pairs.${j}.itemImg`}
-                  value={p.itemImg}
-                  label={`Thẻ ${j + 1}`}
-                />
-              )}
-              <TextField
-                label={`Đích ${j + 1}`}
-                value={p.target}
-                onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.target`, v)}
-              />
-              {picPairs && q.pairView?.target === 'img' && (
-                <PairPic
-                  o={o}
-                  path={`${base}.pairs.${j}.targetImg`}
-                  value={p.targetImg}
-                  label={`Đích ${j + 1}`}
-                />
-              )}
-              {variant.label && (
-                <>
-                  <NumberField
-                    label="X"
-                    value={p.x ?? 50}
-                    min={0}
-                    max={100}
-                    onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.x`, v)}
-                  />
-                  <NumberField
-                    label="Y"
-                    value={p.y ?? 50}
-                    min={0}
-                    max={100}
-                    onChange={(v) => setCardPath(o.id, `${base}.pairs.${j}.y`, v)}
-                  />
-                </>
-              )}
-              <IconButton
-                icon="close"
-                label={`Xóa cặp ${j + 1}`}
-                disabled={pairs.length <= 2}
-                onClick={() =>
-                  void askRemove(`cặp "${p.item}"`).then(
-                    (ok) =>
-                      ok &&
-                      edit((d) => {
-                        d.pairs = (d.pairs ?? []).filter((_, k) => k !== j);
-                      }),
-                  )
-                }
-              />
-            </div>
-          ))}
-          <button
-            type="button"
-            className="ui-btn ui-btn--line pn-wide"
-            disabled={pairs.length >= 8}
-            onClick={() =>
-              edit((d) => {
-                d.pairs = [...(d.pairs ?? []), { item: 'Thẻ', target: 'Đích' }];
-              })
-            }
-          >
-            + Cặp
-          </button>
-        </div>
-      )}
-      {q.kind === 'dnd-sort' && (
-        <div role="group" aria-label="Các nhóm">
-          {groups.map((g, j) => (
-            <div key={j} className="pc-line">
-              <TextField
-                label={`Tên nhóm ${j + 1}`}
-                value={g.name}
-                onChange={(v) => setCardPath(o.id, `${base}.groups.${j}.name`, v)}
-              />
-              <TextField
-                label={`Vật của nhóm ${j + 1} (cách nhau bằng dấu phẩy)`}
-                value={g.items.join(', ')}
-                onChange={(v) =>
-                  setCardPath(
-                    o.id,
-                    `${base}.groups.${j}.items`,
-                    v
-                      .split(',')
-                      .map((x) => x.trim())
-                      .filter(Boolean),
-                  )
-                }
-              />
-              <IconButton
-                icon="close"
-                label={`Xóa nhóm ${j + 1}`}
-                disabled={groups.length <= 2}
-                onClick={() =>
-                  void askRemove(`nhóm "${g.name}"`).then(
-                    (ok) =>
-                      ok &&
-                      edit((d) => {
-                        d.groups = (d.groups ?? []).filter((_, k) => k !== j);
-                      }),
-                  )
-                }
-              />
-            </div>
-          ))}
-          <button
-            type="button"
-            className="ui-btn ui-btn--line pn-wide"
-            disabled={groups.length >= 4}
-            onClick={() =>
-              edit((d) => {
-                d.groups = [...(d.groups ?? []), { name: 'Nhóm', items: ['vật'] }];
-              })
-            }
-          >
-            + Nhóm
-          </button>
-        </div>
-      )}
-      {choice && variant.opts === 'image' && (
-        <p className="empty">
-          Hình của từng đáp án: bấm nút tải ở cuối dòng đáp án. Ô "Ảnh câu hỏi" bên dưới là ảnh minh
-          họa cho cả câu.
-        </p>
-      )}
-      <AssetRow
-        o={o}
-        label="Ảnh câu hỏi"
-        type="image"
-        path={`${base}.media.img`}
-        value={q.media?.img}
-        partOn="img"
-        testId="quiz-img-file"
-      />
-      {!!q.media?.img && (
-        <Row label="Khung ảnh">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            title="Kéo để dời ảnh, cuộn chuột để phóng, Esc để xong (hoặc bấm đúp ảnh trên card)"
-            onClick={() => {
-              showItem(o.id, qi);
-              store.select([o.id], { cropping: o.id, part: 'img' });
-            }}
-          >
-            Chỉnh khung
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!(q.media as { crop?: unknown }).crop}
-            onClick={() => setCardPath(o.id, `${base}.media.crop`, null)}
-          >
-            Đặt lại
-          </button>
+      {on('why') && (
+        <Row label="Giải thích">
+          <TextField
+            label="Giải thích"
+            value={q.why ?? ''}
+            onChange={(v) => setCardPath(o.id, `${base}.why`, v)}
+          />
         </Row>
       )}
-      <AssetRow
-        o={o}
-        label="Âm thanh câu hỏi"
-        type="audio"
-        path={`${base}.media.audio`}
-        value={q.media?.audio}
-        partOn="aud"
-      />
-      <Row label="Gợi ý">
-        <TextField
-          label="Gợi ý"
-          value={q.hint ?? ''}
-          onChange={(v) => setCardPath(o.id, `${base}.hint`, v)}
-        />
-      </Row>
-      <Row label="Giải thích">
-        <TextField
-          label="Giải thích"
-          value={q.why ?? ''}
-          onChange={(v) => setCardPath(o.id, `${base}.why`, v)}
-        />
-      </Row>
-      <Row label="Điểm">
-        <NumberField
-          label="Điểm"
-          value={q.points ?? 1}
-          min={0}
-          max={100}
-          onChange={(v) => setCardPath(o.id, `${base}.points`, v)}
-        />
-      </Row>
+      {on('points') && (
+        <Row label="Điểm">
+          <NumberField
+            label="Điểm"
+            value={q.points ?? 1}
+            min={0}
+            max={100}
+            onChange={(v) => setCardPath(o.id, `${base}.points`, v)}
+          />
+        </Row>
+      )}
     </>
   );
 }
 
+/** Đầu câu hỏi rút gọn cho danh sách câu. */
+const promptHead = (q: Question) => plainText(q.prompt ?? '').trim() || '(chưa có câu hỏi)';
+const kindLabel = (k: QKind) => Q_KINDS.find((x) => x.id === k)?.label ?? k;
+
+/** Đổi chỗ câu `from` tới vị trí `to` (một bước hoàn tác); câu đang hiện đi theo. */
+function moveQuestion(o: Obj, from: number, to: number) {
+  const quiz = o.quiz as unknown as QuizData;
+  const n = quiz.questions.length;
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+  const cur = store.getState().shown[o.id] ?? 0;
+  const curId = quiz.questions[Math.min(n - 1, Math.max(0, cur))]?.id;
+  editCard<QuizData>(o.id, 'Đổi thứ tự câu', (d) => {
+    const [x] = d.questions.splice(from, 1);
+    d.questions.splice(to, 0, x);
+  });
+  const next = (store.layer.objects.find((x) => x.id === o.id)?.quiz as unknown as QuizData)
+    ?.questions;
+  const i = next ? next.findIndex((x) => x.id === curId) : -1;
+  if (i >= 0) showItem(o.id, i);
+}
+function addQuestion(o: Obj): void {
+  const n = (o.quiz as unknown as QuizData).questions.length;
+  editCard<QuizData>(o.id, 'Thêm câu', (d) => {
+    d.questions.push(newQuestion(quizPreset(d.preset)?.kinds[0] ?? 'one', d.preset));
+  });
+  showItem(o.id, n);
+}
+async function removeQuestion(o: Obj, i: number) {
+  const n = (o.quiz as unknown as QuizData).questions.length;
+  if (n <= 1 || !(await askRemove(`câu ${i + 1}`))) return;
+  const at = store.getState().shown[o.id] ?? 0;
+  editCard<QuizData>(o.id, 'Xóa câu', (d) => {
+    d.questions.splice(i, 1);
+  });
+  showItem(o.id, Math.max(0, Math.min(at > i ? at - 1 : at, n - 2)));
+}
+
+/** Mục Câu ở cấp Quiz Card (SPEC §8.5.1): danh sách, bấm → cấp Câu; kéo đổi thứ tự. */
+function QuestionList({ o, quiz, at }: { o: Obj; quiz: QuizData; at: number }) {
+  const n = quiz.questions.length;
+  const [drag, setDrag] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  return (
+    <Section title="Câu">
+      <div className="pn-list" data-testid="question-list" role="group" aria-label="Câu">
+        {quiz.questions.map((x, i) => (
+          <button
+            key={x.id}
+            type="button"
+            className="pn-list__row pc-qrow"
+            data-question={i}
+            aria-current={i === at ? 'true' : undefined}
+            data-over={over === i && drag !== null && drag !== i ? '1' : undefined}
+            title="Mở Panel của câu này (kéo để đổi thứ tự)"
+            draggable={n > 1}
+            onDragStart={(e) => {
+              setDrag(i);
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(i));
+            }}
+            onDragOver={(e) => {
+              if (drag === null) return;
+              e.preventDefault();
+              setOver(i);
+            }}
+            onDragEnd={() => {
+              setDrag(null);
+              setOver(null);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (drag !== null) moveQuestion(o, drag, i);
+              setDrag(null);
+              setOver(null);
+            }}
+            onClick={() => {
+              showItem(o.id, i);
+              store.ui({ part: QUESTION_LEVEL });
+            }}
+          >
+            <b className="pn-list__num">{i + 1}</b>
+            <span className="pn-static">{promptHead(x)}</span>
+            <span className="pn-list__meta">{kindLabel(x.kind)} ›</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pn-wide"
+        data-testid="add-question"
+        disabled={n >= 20}
+        onClick={() => addQuestion(o)}
+      >
+        + Câu
+      </button>
+    </Section>
+  );
+}
+
+/** Panel cấp Quiz Card (SPEC §8.5.1): dạng và mẫu, danh sách phần, danh sách câu, chấm, kiểu. */
 function QuizPanel({ o }: { o: Obj }) {
   const quiz = o.quiz as unknown as QuizData;
   const shown = useEditor((s) => s.shown);
   const n = quiz.questions.length;
   const at = Math.min(n - 1, Math.max(0, shown[o.id] ?? 0));
-  const q = quiz.questions[at];
   const fb = quiz.feedback ?? {};
-  const text = quiz.text ?? {};
   const set = (path: string, v: unknown) => setCardPath(o.id, path, v);
   return (
     <>
@@ -1671,109 +1922,7 @@ function QuizPanel({ o }: { o: Obj }) {
         />
       </Section>
       <PartSwitches o={o} defs={QUIZ_PARTS} isOn={(k) => quizPartOn(quiz, k)} />
-      <Section title="Chữ của card">
-        <Row label="Nhãn">
-          <TextField label="Nhãn" value={text.chip ?? ''} onChange={(v) => set('text.chip', v)} />
-        </Row>
-        <Row label="Hướng dẫn">
-          <TextField
-            label="Hướng dẫn"
-            value={text.guide ?? ''}
-            onChange={(v) => set('text.guide', v)}
-          />
-        </Row>
-        <Row label="Nút Submit">
-          <TextField
-            label="Chữ nút Submit"
-            value={text.check ?? 'Submit'}
-            onChange={(v) => set('text.check', v)}
-          />
-        </Row>
-        {quiz.form === 'tf' && (
-          <Row label="Đúng / Sai">
-            <TextField
-              label="Chữ nút Đúng"
-              value={text.t ?? 'True'}
-              onChange={(v) => set('text.t', v)}
-            />
-            <TextField
-              label="Chữ nút Sai"
-              value={text.f ?? 'False'}
-              onChange={(v) => set('text.f', v)}
-            />
-          </Row>
-        )}
-      </Section>
-      {quizPartOn(quiz, 'shared') && <SharedFields o={o} quiz={quiz} />}
-      <Section title="Câu và đáp án">
-        {n > 1 && (
-          <div
-            className="pn-stepper"
-            data-testid="question-stepper"
-            role="group"
-            aria-label="Chuyển câu"
-          >
-            <IconButton
-              icon="chevronLeft"
-              label="Câu trước"
-              disabled={at <= 0}
-              onClick={() => showItem(o.id, at - 1)}
-            />
-            <span className="pn-stepper__label" data-testid="question-stepper-label">
-              Câu {at + 1} / {n}
-            </span>
-            <IconButton
-              icon="chevronRight"
-              label="Câu sau"
-              disabled={at >= n - 1}
-              onClick={() => showItem(o.id, at + 1)}
-            />
-          </div>
-        )}
-        <div className="pn-items" data-testid="question-list" role="group" aria-label="Câu">
-          {quiz.questions.map((x, i) => (
-            <span key={x.id} className="pn-item">
-              <button
-                type="button"
-                className="ui-btn ui-btn--line pn-item__btn"
-                aria-pressed={i === at}
-                onClick={() => showItem(o.id, i)}
-              >
-                Câu {i + 1}
-              </button>
-              {n > 1 && (
-                <IconButton
-                  icon="close"
-                  label={`Xóa câu ${i + 1}`}
-                  onClick={() =>
-                    void askRemove(`câu ${i + 1}`).then((ok) => {
-                      if (!ok) return;
-                      editCard<QuizData>(o.id, 'Xóa câu', (d) => {
-                        d.questions.splice(i, 1);
-                      });
-                      showItem(o.id, Math.max(0, Math.min(at, n - 2)));
-                    })
-                  }
-                />
-              )}
-            </span>
-          ))}
-          <button
-            type="button"
-            className="ui-btn ui-btn--line pn-item__btn"
-            disabled={n >= 20}
-            onClick={() => {
-              editCard<QuizData>(o.id, 'Thêm câu', (d) => {
-                d.questions.push(newQuestion(quizPreset(d.preset)?.kinds[0] ?? 'one', d.preset));
-              });
-              showItem(o.id, n);
-            }}
-          >
-            + Câu
-          </button>
-        </div>
-        {q && <QuestionFields key={q.id} o={o} quiz={quiz} q={q} qi={at} />}
-      </Section>
+      <QuestionList o={o} quiz={quiz} at={at} />
       <Section title="Chấm">
         <GradeFields o={o} quiz={quiz} />
         <Row label="Phản hồi">
@@ -1827,11 +1976,231 @@ function QuizPanel({ o }: { o: Obj }) {
   );
 }
 
+/** Panel cấp Câu n (SPEC §8.5.1). */
+function QuestionPanel({ o, quiz, at }: { o: Obj; quiz: QuizData; at: number }) {
+  const n = quiz.questions.length;
+  const q = quiz.questions[at];
+  if (!q) return null;
+  const fields = (only: QBlock[]) => (
+    <QuestionFields key={q.id} o={o} quiz={quiz} q={q} qi={at} only={only} nav />
+  );
+  return (
+    <>
+      <SubHead
+        back="Quiz Card"
+        onBack={() => store.ui({ part: null })}
+        title={`Câu ${at + 1} / ${n}`}
+        level="question"
+      >
+        <span
+          className="pn-stepper pc-sub__step"
+          data-testid="question-stepper"
+          role="group"
+          aria-label="Chuyển câu"
+        >
+          <IconButton
+            icon="chevronLeft"
+            label="Câu trước"
+            disabled={at <= 0}
+            onClick={() => showItem(o.id, at - 1)}
+          />
+          <IconButton
+            icon="chevronRight"
+            label="Câu sau"
+            disabled={at >= n - 1}
+            onClick={() => showItem(o.id, at + 1)}
+          />
+        </span>
+      </SubHead>
+      <Section title="Kiểu câu">{fields(['kind'])}</Section>
+      <Section title="Câu hỏi">{fields(['prompt', 'media'])}</Section>
+      <Section title="Đáp án">{fields(['answers'])}</Section>
+      <Section title="Gợi ý, giải thích, điểm">{fields(['hint', 'why', 'points'])}</Section>
+      <Section title="Thao tác câu">
+        <Row label="Câu này">
+          <IconButton
+            icon="copy"
+            label="Nhân đôi câu"
+            disabled={n >= 20}
+            onClick={() => {
+              editCard<QuizData>(o.id, 'Nhân đôi câu', (d) => {
+                const src = d.questions[at];
+                if (!src) return;
+                const copy = JSON.parse(JSON.stringify(src)) as Question;
+                copy.id = newId('q');
+                d.questions.splice(at + 1, 0, copy);
+              });
+              showItem(o.id, at + 1);
+            }}
+          />
+          <IconButton
+            icon="up"
+            label="Đưa câu lên"
+            disabled={at <= 0}
+            onClick={() => moveQuestion(o, at, at - 1)}
+          />
+          <IconButton
+            icon="down"
+            label="Đưa câu xuống"
+            disabled={at >= n - 1}
+            onClick={() => moveQuestion(o, at, at + 1)}
+          />
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-danger"
+            disabled={n <= 1}
+            onClick={() => void removeQuestion(o, at)}
+          >
+            Xóa câu
+          </button>
+        </Row>
+      </Section>
+    </>
+  );
+}
+
+/** Panel cấp Đáp án k (SPEC §8.5.1): chữ, đúng / sai, hình. */
+function OptionPanel({
+  o,
+  quiz,
+  at,
+  index,
+}: {
+  o: Obj;
+  quiz: QuizData;
+  at: number;
+  index: number;
+}) {
+  const q = quiz.questions[at];
+  const op = q?.options?.[index];
+  if (!q || !op) return null;
+  const base = `questions.${at}.options.${index}`;
+  const right = (q.answer ?? []).includes(op.id);
+  const pic = quiz.optView?.content
+    ? optNeedsPic(quiz.optView.content)
+    : variantOf(quiz).opts === 'image';
+  return (
+    <>
+      <SubHead
+        back={`Câu ${at + 1}`}
+        onBack={() => store.ui({ part: QUESTION_LEVEL })}
+        title={`Đáp án ${optionLetter(index)}`}
+        level="option"
+      />
+      <Section title="Nội dung">
+        <Row label="Chữ">
+          <TextField
+            label={`Chữ đáp án ${index + 1}`}
+            value={op.text ?? ''}
+            onChange={(v) => setCardPath(o.id, `${base}.text`, v)}
+          />
+        </Row>
+        <Row label="Đáp án đúng">
+          <Switch
+            label="Đáp án đúng"
+            checked={right}
+            onChange={(v) =>
+              editCard<QuizData>(o.id, 'Sửa câu hỏi', (d) => {
+                const dq = d.questions[at];
+                if (!dq) return;
+                const cur = (dq.answer ?? []).filter((a) => a !== op.id);
+                dq.answer = v ? (dq.kind === 'one' ? [op.id] : [...cur, op.id]) : cur;
+              })
+            }
+          />
+        </Row>
+      </Section>
+      <Section title="Hình">
+        {pic ? (
+          <OptionPicMenu o={o} base={base} op={op} n={index + 1} />
+        ) : (
+          <p className="empty">
+            Mẫu đáp án đang dùng không hiện hình. Đổi "Nội dung đáp án" ở cấp Câu để dùng hình.
+          </p>
+        )}
+      </Section>
+    </>
+  );
+}
+
+/** Nội dung của một phần chung của Quiz Card (Panel cấp Phần, SPEC §8.5.1). */
+function QuizPartFields({ o, quiz, part }: { o: Obj; quiz: QuizData; part: string }) {
+  const text = quiz.text ?? {};
+  const set = (path: string, v: unknown) => setCardPath(o.id, path, v);
+  let body: ReactNode;
+  switch (part) {
+    case 'chip':
+      body = (
+        <Row label="Nhãn">
+          <TextField label="Nhãn" value={text.chip ?? ''} onChange={(v) => set('text.chip', v)} />
+        </Row>
+      );
+      break;
+    case 'guide':
+      body = (
+        <Row label="Hướng dẫn">
+          <TextField
+            label="Hướng dẫn"
+            value={text.guide ?? ''}
+            onChange={(v) => set('text.guide', v)}
+          />
+        </Row>
+      );
+      break;
+    case 'check':
+      body = (
+        <>
+          <Row label="Nút Submit">
+            <TextField
+              label="Chữ nút Submit"
+              value={text.check ?? 'Submit'}
+              onChange={(v) => set('text.check', v)}
+            />
+          </Row>
+          {quiz.form === 'tf' && (
+            <Row label="Đúng / Sai">
+              <TextField
+                label="Chữ nút Đúng"
+                value={text.t ?? 'True'}
+                onChange={(v) => set('text.t', v)}
+              />
+              <TextField
+                label="Chữ nút Sai"
+                value={text.f ?? 'False'}
+                onChange={(v) => set('text.f', v)}
+              />
+            </Row>
+          )}
+        </>
+      );
+      break;
+    case 'shared':
+      body = <SharedFields o={o} quiz={quiz} />;
+      break;
+    case 'num':
+      body = <p className="empty">Số câu tự đếm theo câu đang hiện (ví dụ 2 / 5).</p>;
+      break;
+    case 'score':
+      body = (
+        <p className="empty">
+          Điểm và số lượt thử tự tính khi dạy; cách chấm ở mục Chấm của Quiz Card.
+        </p>
+      );
+      break;
+    case 'prog':
+      body = <p className="empty">Thanh tiến độ tự chạy theo số câu đã làm.</p>;
+      break;
+    default:
+      return null;
+  }
+  return <Section title="Nội dung">{body}</Section>;
+}
+
 /** Nội dung chung cho mọi câu của Quiz Card (SPEC §5.1, bản 1.4): chữ, ảnh, âm, video. */
 function SharedFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
   const sh = quiz.shared ?? {};
   return (
-    <Section title="Nội dung chung">
+    <>
       <Area
         label="Chữ chung"
         value={sh.text ?? ''}
@@ -1896,7 +2265,7 @@ function SharedFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
       <p className="empty">
         Hiện trên các câu. Có video thì video thay ảnh. Âm chung bấm để nghe, đang nghe bấm để dừng.
       </p>
-    </Section>
+    </>
   );
 }
 

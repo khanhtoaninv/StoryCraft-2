@@ -12,6 +12,8 @@ import {
   selectInTree,
   state,
   tool,
+  cardPart,
+  openSection,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -48,6 +50,7 @@ test('10: card: "Không nền" là ô gạch chéo trong bảng Nền; màu ch�
   await tool(page, 'Content Card').click();
   await page.getByTestId('card-library').locator('button.cl-item').first().click();
   const name = (await objs(page))[0].name;
+  await openSection(page, 'Kiểu');
   await panel(page).getByRole('button', { name: 'Nền', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Không nền', exact: true }).click();
   expect((await objByName(page, name)).card.look.noFill).toBe(true);
@@ -108,6 +111,8 @@ test('12: "chọn hình": ô chưa có hình là ô trống; chọn icon ở Pan
 }) => {
   await quizImageCard(page);
   const name = (await objs(page))[0].name;
+  // Đáp án sửa ở Panel Câu (SPEC §8.5.1).
+  await cardPart(page, 'ques');
   // Về ô trống (có hỏi) để thấy hình đại diện.
   await panel(page).getByRole('button', { name: 'Hình đáp án 1', exact: true }).click();
   const menu = panel(page).getByTestId('opt-pic-menu-1');
@@ -121,7 +126,10 @@ test('12: "chọn hình": ô chưa có hình là ô trống; chọn icon ở Pan
   await cell.click();
   await expect(quick(page)).toHaveAttribute('data-ctx', 'quiz-option');
   await quick(page).getByRole('button', { name: 'Hình đáp án 2' }).click();
-  await page.getByRole('button', { name: 'Icon heart cho đáp án 2' }).click();
+  await page
+    .getByTestId('quick-pop')
+    .getByRole('button', { name: 'Icon heart cho đáp án 2' })
+    .click();
   op = (await objByName(page, name)).quiz.questions[0].options[1];
   expect(op.icon).toBe('heart');
 });
@@ -129,6 +137,7 @@ test('12: "chọn hình": ô chưa có hình là ô trống; chọn icon ở Pan
 test('13: ảnh câu hỏi của Quiz Card chỉnh khung được như Hình', async ({ page }) => {
   await quizImageCard(page);
   const name = (await objs(page))[0].name;
+  await cardPart(page, 'ques');
   await page.getByTestId('quiz-img-file').setInputFiles(png());
   await expect
     .poll(async () => (await objByName(page, name)).quiz.questions[0].media?.img ?? '')

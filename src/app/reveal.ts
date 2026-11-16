@@ -26,17 +26,14 @@ export function revealInPanel(section: string, selector: string) {
   requestAnimationFrame(() => go(10));
 }
 
-/** Ô của Panel Quiz Card ứng với từng phần trên card: [mục, tên ô (aria-label)]. */
-const QUIZ_PART_FIELDS: Record<string, [string, string]> = {
-  chip: ['Chữ của card', 'Nhãn'],
-  guide: ['Chữ của card', 'Hướng dẫn'],
-  check: ['Chữ của card', 'Chữ nút Submit'],
-  q: ['Câu và đáp án', 'Câu hỏi'],
-  opts: ['Câu và đáp án', 'Đáp án'],
-  hint: ['Câu và đáp án', 'Gợi ý'],
-  expl: ['Câu và đáp án', 'Giải thích'],
-  img: ['Câu và đáp án', 'Ảnh câu hỏi'],
-  shared: ['Nội dung chung', 'Chữ chung'],
+/** Mục của Panel cấp Câu ứng với phần của Quiz Card vừa bấm (SPEC §8.5.1). */
+const QUESTION_SECTIONS: Record<string, string> = {
+  q: 'Câu hỏi',
+  img: 'Câu hỏi',
+  aud: 'Câu hỏi',
+  opts: 'Đáp án',
+  hint: 'Gợi ý, giải thích, điểm',
+  expl: 'Gợi ý, giải thích, điểm',
 };
 
 /** Cuộn khung cuộn của Panel để `el` nằm ở đầu vùng nhìn (cách mép trên 8 px). */
@@ -55,32 +52,21 @@ function scrollToTop(el: HTMLElement) {
 }
 
 /**
- * Bấm một phần của Content Card / Quiz Card (SPEC §12.2, kiểm tay 0.6.20–0.6.24 D8): mở Panel,
- * mở khối điều chỉnh riêng của phần đó (Content Card: mục "Phần: …"; Quiz Card: ô của phần)
- * và đưa khối đó lên đầu vùng nhìn của Panel, nhấp sáng. Phần không có khối riêng thì dùng dòng
- * bật / tắt phần ở mục Phần.
+ * Bấm một phần của Content Card / Quiz Card (SPEC §12.2, §8.5.1): mở Panel (đang thu thì mở ra).
+ * Panel tự chuyển sang cấp của phần đó; phần thuộc câu của Quiz Card thì mở đúng mục của Panel cấp
+ * Câu, đưa mục đó lên đầu vùng nhìn và nhấp sáng.
  */
 export function revealPart(part: string) {
   openers.forEach((f) => f());
-  const key = part.split(':')[0];
-  const [section, field] = QUIZ_PART_FIELDS[key] ?? [];
-  revealSection('Phần');
-  if (section) revealSection(section);
+  const title = QUESTION_SECTIONS[part.split(':')[0]];
+  if (!title) return;
+  revealSection(title);
   const find = () => {
     const root = document.querySelector<HTMLElement>('[data-testid="panel"]');
     if (!root) return null;
-    const own = root.querySelector<HTMLElement>('[data-part-fields]');
-    if (own) {
-      // Mục "Phần: …" đang gập thì mở ra.
-      const head = own.querySelector<HTMLButtonElement>('.ui-section__head[aria-expanded="false"]');
-      head?.click();
-      return own;
-    }
-    const input = field ? root.querySelector<HTMLElement>(`[aria-label="${field}"]`) : null;
-    // Quiz Card (0.6.26, kiểm tay H7): đưa cả khối chứa ô (tiêu đề mục, dòng "Câu x / y") lên đầu,
-    // không chỉ riêng ô. Nhấp sáng vẫn ở ô để thấy đúng chỗ.
-    if (input) return (input.closest('.ui-section') as HTMLElement | null) ?? input;
-    return root.querySelector<HTMLElement>('.pc-part[data-current]');
+    for (const head of root.querySelectorAll<HTMLElement>('.ui-section__head'))
+      if (head.textContent?.trim() === title) return head.closest<HTMLElement>('.ui-section');
+    return null;
   };
   const go = (tries: number) => {
     const el = find();
