@@ -176,20 +176,20 @@ test('F10: ‹ Hình x / n › chuyển hình đang hiện và ghi âm của hì
   await expect(step.getByRole('button', { name: 'Hình sau' })).toBeDisabled();
 });
 
-test('F17: Video mới cỡ M 171 × 96; cỡ sẵn cao bằng icon', async ({ page }) => {
+test('F17: Video mới cỡ S 114 × 64 (0-04); cỡ sẵn cao bằng icon', async ({ page }) => {
   await pickFromSplit(page, 'Media', 'Video');
   const v = (await course(page)).scenes
     .flatMap((s: any) => s.slides)
     .flatMap((s: any) => s.layers)
     .flatMap((l: any) => l.objects)
     .find((o: any) => o.type === 'video');
-  expect(v).toMatchObject({ w: 171, h: 96 });
+  expect(v).toMatchObject({ w: 114, h: 64 });
   await selectInTree(page, v.name);
   const sizes = panel(page).getByLabel('Cỡ nút Video');
-  await expect(sizes.getByRole('radio', { name: 'M', exact: true })).toBeChecked();
+  await expect(sizes.getByRole('radio', { name: 'S', exact: true })).toBeChecked();
   for (const [id, w, h] of [
     ['XS', 85, 48],
-    ['S', 114, 64],
+    ['M', 171, 96],
     ['L', 228, 128],
   ] as const) {
     await sizes.getByRole('radio', { name: id, exact: true }).click();

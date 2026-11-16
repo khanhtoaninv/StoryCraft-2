@@ -186,8 +186,7 @@ export function NumberField({
               type="button"
               tabIndex={-1}
               className="ui-num__tri"
-              aria-label={`${label}: ${dir === 1 ? 'tăng' : 'giảm'}`}
-              title={dir === 1 ? 'Tăng' : 'Giảm'}
+              aria-label={dir === 1 ? 'Tăng' : 'Giảm'}
               disabled={disabled || value === null}
               data-dir={dir === 1 ? 'up' : 'down'}
               onPointerDown={startSpin(dir)}

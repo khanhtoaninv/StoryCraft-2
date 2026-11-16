@@ -88,18 +88,18 @@ test('H7: bấm Câu hỏi của Quiz Card thì cả khối "Câu và đáp án"
   expect((await stepper.boundingBox())!.y).toBeGreaterThanOrEqual(p.y - 1);
 });
 
-test('Phần chưa có nội dung thì không hiện khung: ảnh câu hỏi Quiz Card, ảnh Content Card; ảnh thu nhỏ trong thư viện vẫn có khung mẫu', async ({
+test('Phần đang bật mà chưa có nội dung: khi soạn vẫn hiện khung (SPEC 1.10 §4.3): ảnh câu hỏi Quiz Card, ảnh Content Card, ảnh thu nhỏ trong thư viện', async ({
   page,
 }) => {
   const quiz = await insert(page, 'Quiz Card', 'choice-abcd');
   await editQuiz(page, `q.parts = { ...(q.parts ?? {}), img: true };`);
-  await expect(canvas(page).locator(`[data-oid="${quiz.id}"] .lq-media`)).toHaveCount(0);
+  await expect(canvas(page).locator(`[data-oid="${quiz.id}"] .lq-media`)).toHaveCount(1);
   await addPic(page);
   await editQuiz(page, `q.questions[0].media = { img: 'asset:i_a' };`);
   await expect(canvas(page).locator(`[data-oid="${quiz.id}"] .lq-media`)).toHaveCount(1);
 
   const cc = await insert(page, 'Content Card', 'media-vertical');
-  await expect(canvas(page).locator(`[data-oid="${cc.id}"] [data-part="img"]`)).toHaveCount(0);
+  await expect(canvas(page).locator(`[data-oid="${cc.id}"] [data-part="img"]`)).toHaveCount(1);
   await editCardData(page, `c.media = { ...(c.media ?? {}), img: 'asset:i_a' };`);
   await expect(canvas(page).locator(`[data-oid="${cc.id}"] [data-part="img"]`)).toHaveCount(1);
 

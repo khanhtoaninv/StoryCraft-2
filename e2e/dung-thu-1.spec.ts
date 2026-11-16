@@ -35,10 +35,10 @@ test('0-03: ô số có hai tam giác trong ô; nhãn X Y W H và đơn vị n�
   await expect(x.locator('.ui-num__tri')).toHaveCount(2);
   await expect(panel(page).getByText('↔')).toHaveCount(0);
   const before = (await one(page)).x;
-  await x.getByRole('button', { name: 'X: tăng' }).click();
+  await x.getByRole('button', { name: 'Tăng' }).click();
   expect((await one(page)).x).toBe(before + 1);
-  await x.getByRole('button', { name: 'X: giảm' }).click();
-  await x.getByRole('button', { name: 'X: giảm' }).click();
+  await x.getByRole('button', { name: 'Giảm' }).click();
+  await x.getByRole('button', { name: 'Giảm' }).click();
   expect((await one(page)).x).toBe(before - 1);
   // Đơn vị trong ô: ° của Xoay, px của Cỡ riêng.
   const rot = panel(page).locator('.ui-num', { has: page.getByLabel('Góc xoay') });

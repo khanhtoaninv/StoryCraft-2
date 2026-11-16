@@ -28,7 +28,7 @@ test('thêm Icon Note từ nhóm Nút: Icon tròn có biểu tượng ghi chú, 
 }) => {
   await pickFromSplit(page, 'Nút', 'Icon Note');
   const o = await objByName(page, 'Note');
-  expect(o).toMatchObject({ type: 'icon', w: 96, h: 96 });
+  expect(o).toMatchObject({ type: 'icon', w: 64, h: 64 });
   expect(o.config).toMatchObject({
     icon: 'note',
     shape: 'circle',

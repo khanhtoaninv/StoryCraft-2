@@ -198,8 +198,8 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
   // Nội dung chung nằm ở Panel của phần (SPEC §8.5.1).
   await cardPart(page, 'shared');
-  // Bật phần nhưng chưa có nội dung nào thì không hiện khung (0.6.26).
-  await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
+  // Bật phần chưa có nội dung: khi soạn vẫn hiện khung mẫu (SPEC 1.10 §4.3).
+  await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(1);
   const area = panel(page).getByLabel('Chữ chung', { exact: true });
   await area.fill('Đọc đoạn văn rồi trả lời.');
   await area.blur();

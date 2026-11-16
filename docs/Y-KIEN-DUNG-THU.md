@@ -4,7 +4,7 @@
 - **Đồng bộ lần 4:** 16/11/2026, đọc đến rev **5386** của doc; không có ý kiến mới trong doc (rev 5386 là mục "Kiểm tra lại các điều chỉnh đã code" do Claude thêm). Chỉ chốt câu hỏi B3 / B4: áp cho cả hai. Lần sau đọc từ rev 5386.
 - **Đồng bộ lần 3:** đọc đến rev **5385** của doc (lần 1: rev 5274; lần 2: rev 5375). Lần 2 thêm: C2 mục 2 (Kiểu). Lần 3 thêm: A4 và B4 ghi "không có ý kiến"; C3 chỉ thêm một dấu chấm (có vẻ đã nhập xong).
 - **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B4, C1–C3. Chưa nhập: nhóm D đến J.
-- **Trạng thái xử lý:** kế hoạch `docs/KE-HOACH-DUNG-THU.md` đã duyệt; **đã code ở bản `0.7.13`** (Nhóm 0, A, B, C), chưa chạy test. Công thức viền / bo đã được duyệt ("đồng ý các đề xuất", 16/11/2026).
+- **Trạng thái xử lý:** kế hoạch `docs/KE-HOACH-DUNG-THU.md` đã duyệt; **đã code ở bản `0.7.13`** (Nhóm 0, A, B, C), đã chạy test: xanh (đơn vị 364/364, trình duyệt 411/411). Công thức viền / bo đã được duyệt ("đồng ý các đề xuất", 16/11/2026).
 - Đã xem 15 ảnh `[ảnh]` trong doc (phiên 14); nội dung ảnh ghi vào kế hoạch mục 1.
 - Mã việc dạng `A1-01`: đã gán trong kế hoạch.
 

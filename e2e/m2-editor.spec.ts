@@ -63,7 +63,7 @@ test('một slide có đủ 7 loại đối tượng, mỗi loại có Panel ri�
     Nút: 'Màu chữ',
     Hotspot: 'Dạng vùng bấm',
     Line: 'Độ dày',
-    Icon: 'Biểu tượng star',
+    Icon: 'Biểu tượng',
     Nền: 'Màu',
   };
   for (const [name, field] of Object.entries(fields)) {

@@ -65,12 +65,12 @@ test('1. chữ của card có định dạng trong dòng: thanh chữ đủ nút
   await expect(page.getByTestId('panel').locator('input[value*="<i>"]')).toHaveCount(0);
 });
 
-test('2. Hình: "+ Thêm chữ" / "Sửa chữ" sửa chữ trên hình tại chỗ; nháy đúp vẫn là cắt ảnh', async ({
+test('2. Hình: "+ Text" / "Sửa chữ" sửa chữ trên hình tại chỗ; nháy đúp vẫn là cắt ảnh', async ({
   page,
 }) => {
   await addObjects(page, [{ name: 'H', type: 'image', x: 400, y: 300, w: 400, h: 300 }]);
   await selectInTree(page, 'H');
-  await btn(page, '+ Thêm chữ').click();
+  await btn(page, '+ Text').click();
   expect((await state(page)).editing).toBe((await objByName(page, 'H')).id);
   await expect(page.getByTestId('text-bar')).toBeVisible();
   await page.keyboard.press('Control+a');
@@ -151,14 +151,20 @@ test('7. nút "Nền ▾" của Text / Block mở bảng màu theme, có "Không
     { name: 'T', type: 'text', text: 'Chào', x: 300, y: 300, w: 300, h: 80 },
   ]);
   await selectInTree(page, 'T');
-  await btn(page, 'Nền').click();
+  // Nền của Text nằm trong ⋯ (Q11, A1-09).
+  await qm(page).locator('[data-qid="more"]').click();
+  await page.getByTestId('quick-menu-list').getByRole('menuitemcheckbox', { name: 'Nền' }).click();
   await expect(pop(page).getByRole('button', { name: 'Không nền' })).toBeVisible();
   await pop(page).locator('.qm-sw').first().click();
   expect((await objByName(page, 'T')).style.fill).toMatch(/^#/);
-  await btn(page, 'Nền').click();
+  const openFill = async () => {
+    await qm(page).locator('[data-qid="more"]').click();
+    await page.getByTestId('quick-menu-list').getByRole('menuitemcheckbox', { name: 'Nền' }).click();
+  };
+  await openFill();
   await pop(page).getByRole('button', { name: 'Không nền' }).click();
   expect((await objByName(page, 'T')).style.fill).toBe('none');
-  await btn(page, 'Nền').click();
+  await openFill();
   await pop(page).getByRole('button', { name: 'Theo theme' }).click();
   expect((await objByName(page, 'T')).style?.fill).toBeUndefined();
 });
