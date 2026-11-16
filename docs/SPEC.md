@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.8 (16/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 1.9 (16/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -474,8 +474,8 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 | Cấp | Panel hiện |
 |---|---|
 | Layer bài học | Bài (tên, nhãn); Task (danh sách, + Task từ mẫu); Task thông tin (mở Lesson plan, Take note); **Khung chung** (màu menu, nút số tròn / vuông, họa tiết nền, Focus bật sẵn, độ phủ Focus); Khung nội dung (`box`); Thuộc tính (ẩn layer khác, chặn bấm, tạm dừng nền); Thao tác (xóa) |
-| Lesson plan | Trình soạn có định dạng như Note (H1–H3, đoạn, danh sách, đậm / nghiêng / gạch chân, màu chữ, nền chữ, chèn ảnh / video / audio) |
-| Take note | Trình soạn chữ có định dạng như Lesson plan nhưng **không chèn ảnh / video / audio**; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
+| Lesson plan | Trình soạn dùng chung (§6.12: kiểu chữ, danh sách, checklist, đường kẻ, bảng tối giản, đậm / nghiêng / gạch chân, màu chữ, nền chữ, liên kết, chèn ảnh / video / audio; ảnh chỉnh cỡ); soạn ở Panel hoặc trực tiếp trên màn thao tác |
+| Take note | Trình soạn dùng chung như Lesson plan nhưng **không chèn ảnh / video / audio**; soạn ở Panel, trực tiếp trên màn thao tác, hoặc trong khung khi dạy; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
 | Task | Tên; Thêm đối tượng (các nút chèn, thêm card, tùy chọn chèn dạng tự do); Bố cục Block gốc (mẫu bố cục, đổi bên, khoảng, lề); Đối tượng (danh sách); Mẫu Task (áp mẫu, lưu làm mẫu); Layer phụ của Task (+ layer phụ kèm nút mở); Tương tác (trigger trong Task); Đáp án (nút Hiện đáp án, mục 6.9); Khi mở lại (Giữ nguyên / Đặt lại, mặc định Đặt lại); Kiểu (nền, viền khung; "về theme"); Thao tác (nhân đôi, ẩn / hiện, xóa) |
 | Block gốc | Ghi chú "khóa, phủ khung"; nút về Panel Task |
 | Đối tượng / Block / card / Phần trong Task | Như nền tảng (mục 8.5), breadcrumb có cấp Task |
@@ -522,24 +522,38 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Phạm vi của luật: chỉ áp cho khung nổi mở từ đối tượng **nằm trong layer Task**. Khung nổi của layer / slide thường giữ nguyên §10.4 (giữa slide, phủ cả slide).
 - Người soạn chỉ tạo layer phụ khi cần **nội dung tự dựng**. Video, ảnh, Note, Script dùng đối tượng và hành động có sẵn, không cần layer.
 
+**Bố cục khi dạy (bản 1.9).** Mọi menu của bài học neo vào **mép slide**, không neo theo khung nội dung, nên khung nội dung đặt sát mép vẫn không làm mất chỗ của menu:
+- **Menu bài học** gồm hai cột dọc: **cột trái** (Lesson plan, Take note; hiện bằng icon) và **cột phải** (các nút số Task; nút ✕ đứng đầu cột, thẳng hàng với cột).
+- **Menu Task** là hàng ngang phía trên, chỉ gồm **Focus, Làm lại, Hiện đáp án** (đều là icon), nằm **cao hơn** đầu cột phải. Lệnh khác của Task (nếu có) gom vào nút "…".
+- **Khung nội dung** nằm giữa; có công tắc bật / tắt **viền** và **nền**. Khi soạn, `box` của layer bài học chỉ kéo và nhập được trong **vùng an toàn** bên trong các lề dành cho menu (lề tính theo tỉ lệ khung slide; mốc tham chiếu 1920 × 1080: trái khoảng 115, phải khoảng 130, trên khoảng 125). Course có `box` vượt vùng an toàn vẫn mở được: dữ liệu không bị sửa ngầm, menu vẫn vẽ ở mép slide và có thể chồng lên khung.
+- Tên bài hiện ở hàng trên, bên trái, cùng hàng với menu Task.
+
 **Menu và nút:**
-- Menu trái: Lesson plan, Take note; bấm thì nội dung hiện trong khung (như một Task); bấm lại hoặc bấm số Task để rời. **Mở Lesson plan / Take note không rời Task:** Task đang hiện vẫn là Task hiện hành (không phát `leaveTask`, không đặt lại), nhưng khung nổi của Task đóng và không tự mở lại; âm đang phát không dừng.
-- Menu phải: một nút số cho mỗi Task không ẩn (chỉ số, không icon); Task đang hiện được tô (không có dấu hoàn thành).
-- **✕** (đầu khung): đóng layer bài học, về layer nền; phát `leaveTask`; layer phụ của bài học đóng theo.
-- **Focus** (nút ở góc khung): mặc định tắt (hoặc bật sẵn theo Khung chung). Bật thì phủ đen (độ phủ mặc định 80 %, chỉnh được) lên mọi thứ trừ **nút số Task** và **nội dung hiện hành**; bấm vùng phủ hoặc Esc thì tắt.
+- Menu trái (cột dọc trái): Lesson plan, Take note; bấm thì nội dung hiện trong khung (như một Task); bấm lại hoặc bấm số Task để rời. **Mở Lesson plan / Take note không rời Task:** Task đang hiện vẫn là Task hiện hành (không phát `leaveTask`, không đặt lại), nhưng khung nổi của Task đóng và không tự mở lại; âm đang phát không dừng.
+- Menu phải (cột dọc phải): một nút số cho mỗi Task không ẩn (chỉ số, không icon); Task đang hiện được tô (không có dấu hoàn thành).
+- **✕** (đầu cột phải): đóng layer bài học, về layer nền; phát `leaveTask`; layer phụ của bài học đóng theo.
+- **Focus** (icon ở menu Task): mặc định tắt (hoặc bật sẵn theo Khung chung). Bật thì phủ đen (độ phủ mặc định 80 %, chỉnh được) lên mọi thứ trừ **nút số Task** và **nội dung hiện hành**; bấm vùng phủ hoặc Esc thì tắt.
 - Chuyển Task **chủ yếu bằng bấm** các menu dọc hai bên (nút số ở menu phải, Lesson plan / Take note ở menu trái). Phím **Alt + ↑ / ↓** (Task trước / sau) chỉ là **lựa chọn thêm**.
 - Đóng quay về nơi mở theo mục 2.3.
 
 ### 6.12 Task thông tin: Lesson plan và Take note
-- **Lesson plan:** một mục cố định của layer bài học, **người soạn viết** (mục tiêu, tiến trình…), lưu trong `lesson.plan`; khi dạy chỉ đọc.
-- **Take note:** ghi chú riêng của **từng giáo viên**; thuộc **nội dung của tài khoản** người dùng: mỗi giáo viên tự ghi nội dung của mình, giáo viên khác mở cùng bài không thấy. Viết **lúc nào cũng được** (phần lớn khi chuẩn bị bài): ở Panel khi soạn và ngay trong khung khi dạy.
+- **Lesson plan:** một mục cố định của layer bài học, **người soạn viết** (mục tiêu, tiến trình…), lưu trong `lesson.plan`; khi dạy chỉ đọc. Khi soạn, viết ở Panel hoặc **trực tiếp trên màn thao tác** (bên dưới).
+- **Take note:** ghi chú riêng của **từng giáo viên**; thuộc **nội dung của tài khoản** người dùng: mỗi giáo viên tự ghi nội dung của mình, giáo viên khác mở cùng bài không thấy. Viết **lúc nào cũng được** (phần lớn khi chuẩn bị bài): ở Panel khi soạn, trực tiếp trên màn thao tác khi soạn, và ngay trong khung khi dạy.
   - Lưu ở **kho riêng theo tài khoản** (kho `notes`), khóa = id tài khoản + id course + id layer bài học. **Không nằm trong tệp course**, không vào tệp xuất; course chia sẻ cho giáo viên khác thì mỗi người có Take note riêng.
   - Khi app chưa có tài khoản: dùng một người dùng cục bộ duy nhất, lưu IndexedDB trên máy. Lớp lưu Take note là giao diện thay được để chuyển sang lưu theo tài khoản trên máy chủ mà không sửa phần còn lại.
   - Nhân bản course tạo id course mới nên Take note không đi theo bản sao.
-  - Take note **chỉ có chữ** (không chèn tệp) và **không hoàn tác bằng Ctrl Z của app** (không phải dữ liệu course; trình duyệt vẫn hoàn tác trong lúc gõ).
+  - Take note dùng chung trình soạn với Lesson plan nhưng **không chèn ảnh / video / audio** (không chèn tệp), và **không hoàn tác bằng Ctrl Z của app** (không phải dữ liệu course; trình duyệt vẫn hoàn tác trong lúc gõ).
   - Xóa course (vào Thùng rác) không xóa Take note của course đó; khôi phục course thì Take note còn. Nhập lại tệp course đã xuất với cùng id thì Take note cũ trên máy đó hiện lại.
   - Gõ được ghi tạm sau khoảng 0,5 giây ngừng gõ, ngoài lần lưu khi rời khối.
   - Báo trạng thái lưu; trình duyệt chặn lưu thì báo rõ ghi chú sẽ mất khi tải lại.
+- **Soạn trực tiếp trên màn thao tác (bản 1.9).** Chọn dòng Lesson plan hoặc Take note ở thanh bên thì khung bài học trên màn thao tác chuyển sang **chế độ soạn tại chỗ** (Panel vẫn dùng cùng trình soạn). Esc, đổi Task hoặc chọn dòng khác thì thoát. Khi con trỏ đang trong vùng soạn, Ctrl Z chỉ hoàn tác chữ trong vùng đó. Lesson plan lưu vào course qua hàm chỉnh sửa trung tâm (mỗi lần lưu một bước hoàn tác); Take note giữ quy tắc lưu ở trên. Khi dạy: Take note soạn được, Lesson plan chỉ đọc.
+- **Trình soạn dùng chung (bản 1.9)** cho Lesson plan, Take note và Note của Icon Note, theo kiểu trình soạn của Claude Docs rút gọn:
+  - **Thanh cố định** ít nút: kiểu chữ (H1–H3, đoạn), danh sách, ảnh. **Thanh nổi** khi bôi chọn chữ: đậm, nghiêng, gạch chân, màu chữ, liên kết. **Menu "+"** cho khối ít dùng.
+  - **Khối:** tiêu đề, đoạn, danh sách (gạch đầu dòng, đánh số, **checklist**), **đường kẻ**, **bảng tối giản** (thêm bớt hàng và cột, không gộp ô), ảnh / video / audio (không áp cho Take note). **Ảnh chỉnh được cỡ** bằng tay cầm.
+  - **Liên kết** chỉ nhận `http`, `https`, `mailto`; mở ở tab mới.
+  - **Không có** (bản này): code block, chip ngày, bình luận, emoji. Mở trong Note của Icon Note: khối mới cũng hiện khi học sinh xem.
+  - Định dạng lưu vẫn là chuỗi với các thẻ cố định, thêm thẻ cho khối mới; thẻ lạ được bỏ qua, không làm hỏng các khối khác. `formatVersion` giữ nguyên.
+  - `@học sinh` trong Take note (gọi tài khoản học sinh, ghi chú về tài liệu học sinh gửi lên) **để mốc sau** (§14); cần dữ liệu lớp và học sinh.
 
 ### 6.13 Task Quiz
 - Task Quiz là hoạt động quiz **có tính điểm** (sau phát triển thành live quiz tương tác trực tiếp với học sinh online).
@@ -844,6 +858,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 5. **Xóa:** mọi loại xóa hỏi đúng quy tắc 8.8; Trash khôi phục đúng.
 6. **Layer Bài học:** course 2 bài học (2 slide), mỗi bài 3 Task trở lên; khi dạy chỉ Task đang chọn hiện trong khung; trigger từ layer nền mở thẳng Task 3 khi bài học đang đóng; đổi Task không chồng; ✕ về layer nền; Focus bật / tắt; Task có Block lồng và một đối tượng tự do giữ đúng vị trí; đổi mẫu bố cục thì đối tượng trong luồng xếp lại đúng, đối tượng tự do giữ chỗ; đổi khung nội dung thì mọi Task theo; nhân đôi / xóa Task và xóa layer bài học hỏi đúng, không để Task mồ côi, hoàn tác một bước; nhân đôi slide giữ đúng `parent`.
 6b. **Khung nổi trong Task:** Task có nút Video, ảnh phóng to, Icon Note, audio có Script và một nút mở layer phụ tự dựng → mỗi thứ hiện đúng **trong khung bài học**, menu hai bên vẫn bấm được, có ✕; nút toàn màn hình phóng ra cả màn hình, ✕ thu về khung nổi; bấm số Task khác thì khung nổi đóng và Video dừng; quay về Task cũ không có khung nổi nào (cả Đặt lại và Giữ nguyên); Task `reset` quay về thì layer phụ cũng về trạng thái đầu; ✕ của bài học đóng tất cả; Esc lùi từng tầng; ngoài Task (slide thường) khung nổi vẫn giữa slide như cũ.
+6c. **Bố cục menu và trình soạn (bản 1.9):** khung nội dung sát mép (trong vùng an toàn) vẫn đủ chỗ cho cột trái, cột phải, hàng menu Task; khung không kéo ra khỏi vùng an toàn; bật / tắt viền và nền; Lesson plan và Take note soạn được trực tiếp trên màn thao tác, thoát bằng Esc / đổi Task; khối mới (checklist, đường kẻ, bảng, ảnh đổi cỡ, liên kết) lưu rồi đọc lại đủ, dữ liệu cũ vẫn hiện; liên kết `javascript:` bị chặn.
 7. **Đáp án, mở lại, Take note:** Task có Quiz Card + Quiz đối tượng → quiz thường chỉ đúng / sai; Hiện đáp án, Làm lại đúng; Quiz Card tính điểm hiện điểm trong card; Task `reset` đặt lại khi quay về, Task `keep` giữ nguyên; không có ✓ hay "Hoàn thành x/y"; `enterTask` / `leaveTask` đúng nguồn; Take note của hai tài khoản khác nhau không lẫn và không vào tệp xuất.
 8. **Trình dạy:** trigger mọi sự kiện / hành động chạy đúng; `onRevisit` đúng; một âm tại một thời điểm.
 9. **Kho bài:** Hoàn thành khóa sửa; Mở khóa; Bản mới tăng `rev`.
@@ -856,6 +871,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 - Đối tượng form thiết kế (đối tượng chung của layer bài học, đặt dưới Task).
 - Theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến tổng hợp cho trigger); live quiz cho Task Quiz; Trash cho Task; Take note lưu theo tài khoản trên máy chủ; tô từ vựng bấm xem nghĩa trong đoạn đọc.
 - Lệnh mới của menu Task.
+- **`@học sinh` trong Take note** (gọi tài khoản, avatar, tên học sinh trong lớp của giáo viên để ghi chú về tài liệu học sinh gửi lên); cần dữ liệu lớp, học sinh, tài liệu gửi lên. Định dạng lưu của trình soạn (§6.12) chừa chỗ thêm khối này sau.
 - Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…) dựng trên Layer Bài học + Task Card.
 - Timeline; công cụ giáo viên khi dạy; dịch vụ đọc ngoài; máy chủ, tài khoản, chia sẻ.
 
