@@ -398,3 +398,8 @@ Mỗi lần code xong, từng mục đã sửa sẽ được thêm vào đây đ
 - [ ] I4: "+ Task", "+ Task từ mẫu", "Áp mẫu" mở bảng lưới có ảnh thu nhỏ của từng mẫu (Mẫu hệ thống, Mẫu của tôi).
 - [ ] I6: Panel Quiz Card › Chấm có hai ô "Âm khi đúng", "Âm khi sai": Theo theme, 5 âm chúc mừng / 3 âm sai có sẵn, tệp tải lên, hoặc Tắt; có nút nghe thử. Pháo giấy khi đúng giữ như cũ.
 - [ ] Course cũ mở lên tự chuyển sang bản dữ liệu 6; quiz đã tắt âm thì hai ô đều là "Tắt".
+
+### Bản 0.7.18 (đợt 5)
+- [ ] G1: đổi theme khi có đối tượng đã chỉnh riêng thì app hỏi: "Giữ chỉnh riêng" / "Đưa tất cả về theme" / "Thôi". Một lần Ctrl Z trả lại như trước.
+- [ ] G1: bảng thành phần nào theo token nào ở `docs/THEME-TOKEN-MAP.md`.
+- [ ] K (nút audio): mọi nút loa cùng một kiểu (nền màu nhấn, viền trắng, có bóng), không đổi theo nền của từng khối, kể cả trên ảnh.

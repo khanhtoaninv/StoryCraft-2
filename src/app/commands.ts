@@ -2245,6 +2245,33 @@ export function applyTheme(theme: Theme) {
   });
 }
 
+/**
+ * Đổi theme do người dùng chọn (SPEC §7.3, đợt D–L 5): course có đối tượng chỉnh riêng thì hỏi giữ
+ * chỉnh riêng (mặc định) hay đưa tất cả về theme; cả hai cách đều là một bước hoàn tác. Không có chỉnh
+ * riêng thì đổi thẳng. Trả về true nếu đã đổi.
+ */
+export async function changeTheme(theme: Theme): Promise<boolean> {
+  const n = overrideCount('course');
+  let reset = false;
+  if (n) {
+    const r = await confirmDialog({
+      title: `Đổi sang theme "${theme.name}"?`,
+      body: `Có ${n} đối tượng đang chỉnh riêng (màu, viền, bo góc, bóng, cỡ chữ…). Giữ chỉnh riêng: các đối tượng đó không đổi theo theme mới. Đưa tất cả về theme: xóa mọi chỉnh riêng để cả course theo theme mới. Hoàn tác được bằng Ctrl Z.`,
+      confirmLabel: 'Giữ chỉnh riêng',
+      extraLabel: 'Đưa tất cả về theme',
+      cancelLabel: 'Thôi',
+    });
+    if (!r.ok && !r.extra) return false;
+    reset = !!r.extra;
+  }
+  return store.edit('Đổi theme', (d) => {
+    d.theme = structuredClone(theme);
+    if (reset)
+      for (const sc of d.scenes)
+        for (const sl of sc.slides) for (const l of sl.layers) l.objects.forEach(clearOverride);
+  });
+}
+
 // ---------- Chỉnh riêng so với theme (SPEC §7.3) ----------
 
 /** Khóa `look` của card là chỉnh riêng về kiểu (không tính khung cắt ảnh, kiểu đánh dấu…). */

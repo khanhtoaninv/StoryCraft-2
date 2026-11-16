@@ -71,15 +71,17 @@ export function readableOn(fg: string, bg: string, pool: string[], min: number):
 }
 
 /**
- * Màu nút loa (SPEC §10.2, bản 1.4): nền tự chọn trong `accent`, `ink`, `card` sao cho tương phản với
- * màu phía sau (`behind`, null = không biết, ví dụ ảnh chụp) đạt ít nhất 3 : 1; đang phát thì nền đỏ
- * `danger`. Viền trắng (`onAccent`), không tách được khỏi nền nút thì `ink`. Biểu tượng chọn màu dễ đọc.
+ * Màu nút loa (SPEC §10.2; luật đợt D–L 5): **một kiểu cho mọi nút loa**, không đổi theo nền của từng
+ * đối tượng (kể cả trên ảnh). Nền = `accent`; chỉ khi `accent` không tách được khỏi nền slide của theme
+ * (`paper`, tương phản < 3 : 1) mới đổi sang `ink` / `card`, và đổi cho mọi nút. Đang phát thì nền đỏ
+ * `danger`. Viền trắng (`onAccent`), không tách được khỏi nền nút thì `ink`. Bóng nhẹ (theo `ink`) để
+ * nút tách khỏi mọi nền. `_behind` giữ để tương thích nơi gọi, không còn dùng.
  */
 export function speakerColors(
   theme: Theme,
-  behind: string | null,
+  _behind: string | null,
   playing: boolean,
-): { bg: string; fg: string; border: string } {
+): { bg: string; fg: string; border: string; shadow: string } {
   const c = theme.tokens.color;
   const hex = /^#[0-9a-f]{6}$/i;
   let bg: string;
@@ -88,18 +90,19 @@ export function speakerColors(
     bg = c.danger;
     fg = c.onDanger;
   } else {
+    const slide = c.paper;
     const pool = [c.accent, c.ink, c.card].filter((x) => hex.test(x));
     bg =
-      behind && hex.test(behind) && pool.length
-        ? (pool.find((x) => contrast(x, behind) >= 3) ??
-          pool.reduce((best, x) => (contrast(x, behind) > contrast(best, behind) ? x : best)))
-        : c.ink;
+      hex.test(slide) && pool.length
+        ? (pool.find((x) => contrast(x, slide) >= 3) ??
+          pool.reduce((best, x) => (contrast(x, slide) > contrast(best, slide) ? x : best)))
+        : c.accent;
     const own = bg === c.accent ? c.onAccent : bg === c.ink ? c.card : c.ink;
     fg = readableOn(own, bg, [c.onAccent, c.card, c.ink, c.paper], MIN_CONTRAST);
   }
   const white = c.onAccent;
   const border = hex.test(white) && hex.test(bg) && contrast(white, bg) < 3 ? c.ink : white;
-  return { bg, fg, border };
+  return { bg, fg, border, shadow: `color-mix(in srgb, ${c.ink} 35%, transparent)` };
 }
 
 /** Các cặp chữ / nền phải đạt tương phản tối thiểu khi nhập theme. */

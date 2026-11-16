@@ -10,7 +10,7 @@ import { toast } from '../ui/overlay';
 import { readPref, setMotion, type MotionPref, type UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
 import {
-  applyTheme,
+  changeTheme,
   changeRatio,
   overrideCount,
   renameCourse,
@@ -94,7 +94,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const pick = (id: string) => {
     if (id.startsWith('theme:')) {
       const t = BUILTIN_THEMES.find((x) => x.id === id.slice(6));
-      if (t && applyTheme(t)) themeToast(t.name);
+      if (t) void changeTheme(t).then((ok) => ok && themeToast(t.name));
     } else if (id === 'theme-import') themeFile.current?.click();
     else if (id === 'theme-export')
       downloadText(
@@ -114,7 +114,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const importTheme = async (file: File) => {
     const res = parseThemeJson(await file.text());
     if (!res.ok) return toast(`Không nhập được theme: ${res.errors[0]}`, 'error');
-    if (!applyTheme(res.theme)) return;
+    if (!(await changeTheme(res.theme))) return;
     if (res.filled.length) {
       toast(
         `Theme thiếu ${res.filled.length} khóa (${res.filled.slice(0, 3).join(', ')}${res.filled.length > 3 ? '…' : ''}): đã lấy từ theme mặc định.`,

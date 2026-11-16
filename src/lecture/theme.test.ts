@@ -223,25 +223,28 @@ describe('màu Auto (readableOn)', () => {
 
 describe('màu nút loa (SPEC §10.2, bản 1.4)', () => {
   const c = DEFAULT_THEME.tokens.color;
-  it('nền tự chọn trong accent / ink / card đạt tương phản ≥ 3 : 1 với màu phía sau', () => {
-    for (const behind of [c.paper, c.card, c.ink, c.accent, c.primary, '#777777', '#F3D34A']) {
-      const s = speakerColors(DEFAULT_THEME, behind, false);
-      expect([c.accent, c.ink, c.card]).toContain(s.bg);
-      if ([c.accent, c.ink, c.card].some((x) => contrast(x, behind) >= 3))
-        expect(contrast(s.bg, behind)).toBeGreaterThanOrEqual(3);
-      // Biểu tượng dễ đọc trên nền nút.
-      expect(contrast(s.fg, s.bg)).toBeGreaterThanOrEqual(4.5);
-    }
-    // Trên nền sáng: không phải luôn màu nhấn xanh; trên nền màu nhấn thì đổi sang màu khác.
-    expect(speakerColors(DEFAULT_THEME, c.accent, false).bg).not.toBe(c.accent);
+  it('một kiểu cho mọi nút loa: không đổi theo nền của từng đối tượng (kể cả ảnh)', () => {
+    const base = speakerColors(DEFAULT_THEME, null, false);
+    for (const behind of [c.paper, c.card, c.ink, c.accent, c.primary, '#777777', '#F3D34A', null])
+      expect(speakerColors(DEFAULT_THEME, behind, false)).toEqual(base);
+    // Nền tách được khỏi nền slide của theme; biểu tượng dễ đọc; có bóng để tách khỏi mọi nền.
+    expect(contrast(base.bg, c.paper)).toBeGreaterThanOrEqual(3);
+    expect(contrast(base.fg, base.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(base.shadow).toContain(c.ink);
   });
-  it('không biết màu phía sau (ảnh chụp) thì nền ink; viền trắng, nền sáng thì viền ink', () => {
-    expect(speakerColors(DEFAULT_THEME, null, false).bg).toBe(c.ink);
-    expect(speakerColors(DEFAULT_THEME, null, false).border).toBe(c.onAccent);
-    // Nền phía sau tối gần ink: nút chọn card (sáng) nên viền trắng không tách được → ink.
-    const s = speakerColors(DEFAULT_THEME, '#101010', false);
-    expect(contrast(s.bg, '#101010')).toBeGreaterThanOrEqual(3);
-    if (contrast(c.onAccent, s.bg) < 3) expect(s.border).toBe(c.ink);
+  it('nền là accent khi accent tách được khỏi nền slide; không thì đổi (cho mọi nút) sang ink / card', () => {
+    const s = speakerColors(DEFAULT_THEME, null, false);
+    if (contrast(c.accent, c.paper) >= 3) expect(s.bg).toBe(c.accent);
+    const same = structuredClone(DEFAULT_THEME);
+    same.tokens.color.accent = same.tokens.color.paper;
+    const t = speakerColors(same, null, false);
+    expect(t.bg).not.toBe(same.tokens.color.paper);
+    expect(contrast(t.bg, same.tokens.color.paper)).toBeGreaterThanOrEqual(3);
+    if (contrast(c.onAccent, t.bg) < 3) expect(t.border).toBe(c.ink);
+    for (const th of BUILTIN_THEMES) {
+      const x = speakerColors(th, null, false);
+      expect(contrast(x.bg, th.tokens.color.paper)).toBeGreaterThanOrEqual(3);
+    }
   });
   it('đang phát: nền đỏ danger, biểu tượng onDanger', () => {
     const s = speakerColors(DEFAULT_THEME, c.paper, true);

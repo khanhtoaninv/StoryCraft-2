@@ -560,6 +560,7 @@ export function ObjectView({
                 background: sc.bg,
                 color: sc.fg,
                 border: `${Math.max(1, 2 * u)}px solid ${sc.border}`,
+                boxShadow: `0 ${u}px ${4 * u}px ${sc.shadow}`,
               }}
             >
               <LectureIcon name={badge === 'video' ? 'play' : 'volume'} />
