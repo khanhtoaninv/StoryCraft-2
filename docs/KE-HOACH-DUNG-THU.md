@@ -1,6 +1,6 @@
 # Kế hoạch code đợt dùng thử theo đối tượng (Nhóm 0, A, B, C)
 
-Trạng thái: **đã duyệt (người dùng trả lời "ok", 16/11/2026, phiên 14): chấp nhận cả 12 điểm ở mục 5 theo đề nghị**. Chờ lệnh "code" để làm đợt 1. Chưa code.
+Trạng thái: **đã duyệt (người dùng trả lời "ok", 16/11/2026, phiên 14): chấp nhận cả 12 điểm ở mục 5 theo đề nghị**. **Đã code cả 5 đợt ở bản `0.7.13`** (một lệnh "code tất cả đi"), chưa chạy test.
 
 **Nguồn:**
 - `docs/Y-KIEN-DUNG-THU.md`: chữ người dùng viết, cùng 10 điểm đã chốt.

@@ -723,7 +723,9 @@ export function lookVars(
         : colorOf(theme, String(look.optFill), 'card');
   const optBorder = num(look?.optBorder, num(base.border, 0)) * k15;
   const optLine =
-    look?.optBorderColor === undefined ? l.line : colorOf(theme, String(look.optBorderColor), 'line');
+    look?.optBorderColor === undefined
+      ? l.line
+      : colorOf(theme, String(look.optBorderColor), 'line');
   const optRadius = num(look?.optRadius, num(base.radius, 0)) * k15;
   const fontPx = BASE_PX * scale * u;
   const quiz = (theme.tokens.quiz ?? {}) as Tok;

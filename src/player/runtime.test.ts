@@ -460,32 +460,29 @@ describe('âm của đối tượng', () => {
       'play:tts:hello:v',
     ]);
   });
-  it('một âm thì dùng chung; từ âm thứ hai, âm n đi với hình / nội dung n, ô trống dùng âm 1', () => {
+  it('âm n đi với hình / nội dung n; ô trống hoặc thiếu thì không có âm (bản 5: bỏ âm dùng chung)', () => {
     const img = (audios: Obj['audios']) =>
       obj('i', 'image', {
         img: { items: [{ kind: 'color' }, { kind: 'color' }, { kind: 'color' }] },
         audios,
       });
-    expect([0, 1, 2].map((i) => objAudio(img(['asset:a']), i))).toEqual([
-      'asset:a',
-      'asset:a',
-      'asset:a',
-    ]);
+    expect([0, 1, 2].map((i) => objAudio(img(['asset:a']), i))).toEqual(['asset:a', null, null]);
     expect([0, 1, 2].map((i) => objAudio(img(['asset:a', 'asset:b']), i))).toEqual([
       'asset:a',
       'asset:b',
-      'asset:a',
+      null,
     ]);
     expect([0, 1, 2].map((i) => objAudio(img(['asset:a', null, 'asset:c']), i))).toEqual([
       'asset:a',
-      'asset:a',
+      null,
       'asset:c',
     ]);
     expect(objAudio(img(undefined), 0)).toBeNull();
     const txt = obj('t', 'text', { text: ['một', 'hai'], audios: ['asset:a', { tts: 'two' }] });
     expect(objAudio(txt, 1)).toEqual({ tts: 'two' });
-    // Audio / Video tự phát: không có âm kiểu này.
+    // Audio / Video tự phát: không có âm kiểu này. Block không có âm (đợt dùng thử B1-04).
     expect(objAudio(obj('a', 'audio', { audios: ['asset:a'] }), 0)).toBeNull();
+    expect(objAudio(obj('b', 'block', { audios: ['asset:a'] }), 0)).toBeNull();
   });
   it('biểu tượng âm phát âm của hình đang hiện; đối tượng Disabled thì không phát', () => {
     const { rt, log } = setup((s) => {

@@ -35,6 +35,9 @@ export interface QOption {
   /** Icon của bộ icon bài giảng (mẫu "chọn hình"): dùng khi chưa có ảnh. */
   icon?: string | null;
   emoji?: string | null;
+  /** Video / audio của đáp án (Quiz đối tượng, đợt dùng thử C3): "asset:<id>" hoặc link. */
+  video?: string | null;
+  audio?: string | null;
 }
 export interface QPair {
   item: string;
@@ -78,6 +81,20 @@ export const OPT_CONTENTS: { id: OptContent; label: string }[] = [
   { id: 'icon', label: 'Chỉ icon' },
   { id: 'iconText', label: 'Icon + chữ' },
 ];
+/** Loại media của đáp án Quiz đối tượng (đợt dùng thử C3-02): Ảnh / Video / Audio / None. */
+export type OptMedia = 'img' | 'video' | 'audio' | 'none';
+export const OPT_MEDIA: { id: OptMedia; label: string }[] = [
+  { id: 'img', label: 'Ảnh' },
+  { id: 'video', label: 'Video' },
+  { id: 'audio', label: 'Audio' },
+  { id: 'none', label: 'None' },
+];
+/** Kiểu khối đáp án của Quiz đối tượng (đợt dùng thử C3-07): nền, có viền, có bo (mặc định có). */
+export interface OptStyle {
+  fill?: string;
+  border?: boolean;
+  radius?: boolean;
+}
 /** Kiểu nội dung cần ô hình ở mỗi đáp án. */
 export const optNeedsPic = (c: OptContent | undefined) => !!c && c !== 'text';
 /** Mỗi bên của cặp kéo thả là chữ hay ảnh. */
@@ -109,6 +126,14 @@ export interface QuizData {
    * (Mẫu / Dọc / Ngang; Ngang có số cột, mặc định bằng số đáp án). Chưa đặt thì theo mẫu.
    */
   optView?: { content?: OptContent; layout?: OptLayout; cols?: number };
+  /**
+   * Quiz đối tượng Chọn một / Chọn nhiều (đợt dùng thử C3): nội dung câu hỏi (Text, Audio), nội dung
+   * đáp án (media + Text) và kiểu khối đáp án. Có `optContent` thì đáp án vẽ theo cách mới; chưa có
+   * (dữ liệu cũ) thì theo `optView`.
+   */
+  qContent?: { text: boolean; audio: boolean };
+  optContent?: { media: OptMedia; text: boolean };
+  optStyle?: OptStyle;
   /**
    * Nội dung chung cho mọi câu (Quiz Card nhiều câu), đặt trên các câu: chữ, ảnh, âm, video
    * (`asset:` ở thư viện). Hiện khi bật phần "Nội dung chung".
@@ -501,6 +526,8 @@ export function quizDataOf(obj: Obj): QuizData | null {
   if (obj.type === 'pickOne' || obj.type === 'pickMany') {
     q = {
       ...base,
+      media:
+        typeof c.promptAudio === 'string' && c.promptAudio ? { audio: c.promptAudio } : undefined,
       kind: obj.type === 'pickOne' ? 'one' : 'many',
       options: arr(c.options).map((text, i) => ({
         id: String(i),
@@ -550,12 +577,36 @@ export function quizDataOf(obj: Obj): QuizData | null {
     shuffle: false,
     feedback: { mode: 'text', sound: true, confetti: false },
     optView: (c.optView as QuizData['optView']) ?? undefined,
+    ...(obj.type === 'pickOne' || obj.type === 'pickMany' ? objContent(c) : {}),
   };
 }
+/** Nội dung câu hỏi / đáp án và kiểu đáp án của Quiz đối tượng (`config.qContent / optContent / optStyle`). */
+function objContent(
+  c: Record<string, unknown>,
+): Pick<QuizData, 'qContent' | 'optContent' | 'optStyle'> {
+  const out: Pick<QuizData, 'qContent' | 'optContent' | 'optStyle'> = {};
+  const qc = c.qContent as { text?: unknown; audio?: unknown } | undefined;
+  if (qc && typeof qc === 'object') out.qContent = { text: qc.text !== false, audio: !!qc.audio };
+  const oc = c.optContent as { media?: unknown; text?: unknown } | undefined;
+  if (oc && typeof oc === 'object') {
+    const media = OPT_MEDIA.some((m) => m.id === oc.media) ? (oc.media as OptMedia) : 'img';
+    // Không media thì phải có chữ (đáp án không được rỗng).
+    out.optContent = { media, text: media === 'none' ? true : oc.text !== false };
+  }
+  const os = c.optStyle as OptStyle | undefined;
+  if (os && typeof os === 'object') out.optStyle = os;
+  return out;
+}
 /** Hình của một đáp án Quiz đối tượng (`config.optPics[i]`). */
-function picOf(v: unknown): Pick<QOption, 'img' | 'icon' | 'emoji'> {
+function picOf(v: unknown): Pick<QOption, 'img' | 'icon' | 'emoji' | 'video' | 'audio'> {
   if (!v || typeof v !== 'object') return {};
   const x = v as Record<string, unknown>;
   const str = (k: string) => (typeof x[k] === 'string' && x[k] ? (x[k] as string) : null);
-  return { img: str('img'), icon: str('icon'), emoji: str('emoji') };
+  return {
+    img: str('img'),
+    icon: str('icon'),
+    emoji: str('emoji'),
+    video: str('video'),
+    audio: str('audio'),
+  };
 }

@@ -949,3 +949,21 @@
   justify-content: space-between;
   margin-bottom: var(--ui-row-gap, 6px);
 }
+/* Nút tải tệp dạng icon trong dòng nhập liệu của quiz (đợt dùng thử C3-03); đã có tệp thì tô nền. */
+.pc-upload {
+  flex: none;
+  border-color: var(--ui-border);
+}
+.pc-upload--on {
+  background: var(--ui-selection);
+  border-color: var(--ui-accent);
+}
+.pc-line {
+  margin-bottom: 4px;
+}
+.panel .ui-row__ctl > select.ui-input {
+  width: 0;
+}
+.panel .ui-row__ctl > .ui-check {
+  flex: none;
+}

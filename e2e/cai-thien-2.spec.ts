@@ -75,20 +75,20 @@ test('D6: bấm nút Block mở bảng thumbnail; chọn mẫu thì chèn và b�
   await tool(page, 'Block').click();
   await expect(picker(page)).toBeVisible();
   const items = picker(page).locator('.bp-item');
-  await expect(items).toHaveCount(9);
+  await expect(items).toHaveCount(7);
   // Mỗi mẫu có hình thu nhỏ và tên.
-  await expect(picker(page).locator('.bp-item svg.bp-thumb')).toHaveCount(9);
-  await expect(items.first()).toContainText('Block trống');
+  await expect(picker(page).locator('.bp-item svg.bp-thumb')).toHaveCount(7);
+  await expect(items.first()).toContainText('Trống');
   expect(await objs(page)).toHaveLength(0); // mở bảng chưa chèn gì
-  await picker(page).getByRole('menuitem', { name: 'Hàng 2 ô' }).click();
+  await picker(page).getByRole('menuitem', { name: '2 cột' }).click();
   await expect(picker(page)).toHaveCount(0);
   const list = await objs(page);
-  expect(list.map((o) => o.name)).toEqual(['Các hàng', 'Hàng 1', 'Ô 1', 'Ô 2']);
+  expect(list.map((o) => o.name)).toEqual(['Block', 'Cột 1', 'Cột 2']);
   // Esc đóng bảng, không chèn.
   await tool(page, 'Block').click();
   await page.keyboard.press('Escape');
   await expect(picker(page)).toHaveCount(0);
-  expect(await objs(page)).toHaveLength(4);
+  expect(await objs(page)).toHaveLength(3);
 });
 
 test('L6: mẫu 1 cột có Block con như 2 cột, 3 cột (đều thấy viền Block con)', async ({ page }) => {
@@ -104,9 +104,10 @@ test('L5 + D10: nhân đôi hàng tạo hàng mới bên dưới; "+ Thêm hàng
   page,
 }) => {
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Hàng 2 ô' }).click();
+  // Mẫu "Hàng 2 ô" đã bỏ khỏi thực đơn (đợt dùng thử B1-01): dùng mẫu Ảnh – Chữ (một hàng, 2 con).
+  await picker(page).getByRole('menuitem', { name: 'Ảnh – Chữ' }).click();
   const root = await objByName(page, 'Các hàng');
-  await selectInTree(page, 'Hàng 1');
+  await selectInTree(page, 'Hàng');
   await page.keyboard.press('Control+d');
   let rows = await flow(page, root.id);
   expect(rows).toHaveLength(2);
@@ -128,11 +129,11 @@ test('L5 + D10: nhân đôi hàng tạo hàng mới bên dưới; "+ Thêm hàng
 
   // Quick menu của Block ngoài: "+ Thêm hàng" nhân đôi hàng cuối, tên tăng số.
   await selectInTree(page, 'Các hàng');
-  await quick(page).getByRole('button', { name: '+ Thêm hàng' }).click();
+  await quick(page).getByRole('button', { name: '+ Hàng' }).click();
   rows = await flow(page, root.id);
   expect(rows).toHaveLength(3);
   expect(await flow(page, rows[2].id)).toHaveLength(2);
-  expect(await objs(page)).toHaveLength(1 + 3 * 3);
+  expect(await objs(page)).toHaveLength(1 + 3 * 5);
   // Một lần thêm là một bước hoàn tác.
   await page.keyboard.press('Control+z');
   expect(await flow(page, root.id)).toHaveLength(2);
@@ -142,7 +143,7 @@ test('D10: lưới "+ Thêm hàng" thêm đủ một hàng ô; Block trống th�
   page,
 }) => {
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Lưới 2 × 2' }).click();
+  await picker(page).getByRole('menuitem', { name: 'Lưới', exact: true }).click();
   // Bản 0.6.9: lưới không còn "+ Thêm ô"; thêm hàng / cột tạo đủ ô trống cho cả hàng / cột.
   await panel(page).getByRole('button', { name: '+ Thêm hàng' }).click();
   const grid = await objByName(page, 'Lưới');
@@ -150,9 +151,9 @@ test('D10: lưới "+ Thêm hàng" thêm đủ một hàng ô; Block trống th�
   expect(grid.layout).toMatchObject({ cols: 2, rows: 3 });
 
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Block trống' }).click();
+  await picker(page).getByRole('menuitem', { name: 'Trống' }).click();
   const empty = (await state(page)).sel[0];
-  await quick(page).getByRole('button', { name: '+ Thêm hàng' }).click();
+  await quick(page).getByRole('button', { name: '+ Hàng' }).click();
   const kids = await flow(page, empty);
   expect(kids).toHaveLength(1);
   expect(kids[0]).toMatchObject({
@@ -191,7 +192,7 @@ test('D7: nhấp đúp tay nắm cạnh hoặc bấm "Lấp đầy ngang" để 
 
 test('D8: "Đặt lại khoảng cách và lề" đưa Block về thông số gốc', async ({ page }) => {
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Block trống' }).click();
+  await picker(page).getByRole('menuitem', { name: 'Trống' }).click();
   const reset = page.getByTestId('spacing-reset');
   await expect(reset).toBeDisabled();
   await panel(page).getByLabel('Khoảng cách', { exact: true }).fill('64');
@@ -201,15 +202,15 @@ test('D8: "Đặt lại khoảng cách và lề" đưa Block về thông số g�
   expect((await objByName(page, 'Block')).layout).toMatchObject({ gap: 64, padding: 48 });
   await expect(reset).toBeEnabled();
   await reset.click();
-  expect((await objByName(page, 'Block')).layout).toMatchObject({
-    gap: 'token:space.md',
-    padding: 'token:space.md',
-  });
+  // Thông số gốc của Block (đợt dùng thử B1-02): khoảng cách 20, lề 0.
+  expect((await objByName(page, 'Block')).layout).toMatchObject({ gap: 20, padding: 0 });
   // Nút trên quick menu làm cùng việc.
   await panel(page).getByLabel('Khoảng cách', { exact: true }).fill('10');
   await page.keyboard.press('Enter');
-  await quick(page).getByRole('button', { name: 'Đặt lại khoảng cách, lề' }).click();
-  expect((await objByName(page, 'Block')).layout.gap).toBe('token:space.md');
+  // Quick menu: nút Khoảng cách mở ô số kèm nút Đặt lại (đợt dùng thử B1-06).
+  await quick(page).getByRole('button', { name: 'Khoảng cách' }).click();
+  await page.getByTestId('quick-gap').getByRole('button', { name: 'Đặt lại' }).click();
+  expect((await objByName(page, 'Block')).layout.gap).toBe(20);
 });
 
 test('D9: liên kết lề bật thì chỉ có một ô lề; tắt thì hiện bốn ô từng cạnh', async ({ page }) => {

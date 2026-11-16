@@ -144,7 +144,7 @@ describe('course bản 4 (SPEC §6.3)', () => {
   it('course mẫu và course thử nghiệm ở bản 4, hợp lệ, không vi phạm bất biến', () => {
     for (const c of [course(), structuredClone(demo) as unknown as Course]) {
       expect(c.formatVersion).toBe(FORMAT_VERSION);
-      expect(FORMAT_VERSION).toBe(4);
+      expect(FORMAT_VERSION).toBe(5);
       expect(validateCourse(c)).toMatchObject({ ok: true });
       expect(invariantErrors(c)).toEqual([]);
     }
@@ -238,11 +238,11 @@ describe('chuyển bản 3 → 4', () => {
     if (!v.ok) throw new Error(v.errors.join('; '));
     return v.course;
   };
-  it('course bản 3 được nhận, nâng lên bản 4 và hợp lệ; dữ liệu đầu vào không bị sửa', () => {
+  it('course bản 3 được nhận, nâng lên bản hiện tại và hợp lệ; dữ liệu đầu vào không bị sửa', () => {
     const input = v3();
     const v = validateCourse(input);
     expect(v).toMatchObject({ ok: true });
-    if (v.ok) expect(v.course.formatVersion).toBe(4);
+    if (v.ok) expect(v.course.formatVersion).toBe(FORMAT_VERSION);
     expect(input).toEqual(sampleV3);
   });
   it('mỗi Task thành một layer con đặt ngay sau layer bài học, theo thứ tự', () => {

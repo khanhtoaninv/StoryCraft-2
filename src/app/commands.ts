@@ -709,13 +709,13 @@ export function addTextContent(id: string) {
   if (!o) return;
   const list = Array.isArray(o.text) ? o.text : [o.text ?? ''];
   if (list.length >= MAX_ITEMS) return toast(`Tối đa ${MAX_ITEMS} nội dung.`, 'warn');
-  if (setProps([id], { text: [...list, `Nội dung ${list.length + 1}`] })) showItem(id, list.length);
+  if (setProps([id], { text: [...list, `Text ${list.length + 1}`] })) showItem(id, list.length);
 }
 export async function removeTextContent(id: string, index: number) {
   const o = findObj(store.layer, id);
   if (!o || !Array.isArray(o.text) || o.text.length < 2) return;
   const r = await confirmDialog({
-    title: `Xóa nội dung ${index + 1}?`,
+    title: `Xóa Text ${index + 1}?`,
     body: 'Hoàn tác được bằng Ctrl Z.',
     confirmLabel: 'Xóa',
     danger: true,
@@ -762,7 +762,7 @@ export async function removeImageItem(id: string, index: number) {
   const items = o?.img?.items ?? [];
   if (!o || items.length < 2) return;
   const r = await confirmDialog({
-    title: `Xóa Hình ${index}?`,
+    title: `Xóa Hình ${index + 1}?`,
     body: 'Hoàn tác được bằng Ctrl Z.',
     confirmLabel: 'Xóa',
     danger: true,
@@ -1046,12 +1046,31 @@ export function setCardPreset(id: string, presetId: string) {
 export type QuizObjType = 'pickOne' | 'pickMany' | 'dragDrop' | 'textEntry' | 'hotspotQuiz';
 const QUIZ_OBJ: Record<QuizObjType, { size: [number, number]; config: Record<string, unknown> }> = {
   pickOne: {
-    size: [760, 240],
-    config: { options: ['🍎', '🍌', '🍇'], answer: [0], tries: 2, cols: 3, points: 1 },
+    // Đợt dùng thử C3: đáp án mặc định Ảnh + Text (ảnh 4:3 trên, chữ dưới), khoảng cách 20.
+    size: [760, 330],
+    config: {
+      options: ['🍎', '🍌', '🍇'],
+      answer: [0],
+      tries: 2,
+      cols: 3,
+      points: 1,
+      gap: 20,
+      qContent: { text: true, audio: false },
+      optContent: { media: 'img', text: true },
+    },
   },
   pickMany: {
-    size: [760, 300],
-    config: { options: ['🍎', '🚗', '🍌'], answer: [0, 2], tries: 2, cols: 3, points: 1 },
+    size: [760, 330],
+    config: {
+      options: ['🍎', '🚗', '🍌'],
+      answer: [0, 2],
+      tries: 2,
+      cols: 3,
+      points: 1,
+      gap: 20,
+      qContent: { text: true, audio: false },
+      optContent: { media: 'img', text: true },
+    },
   },
   dragDrop: {
     size: [820, 380],
@@ -1061,15 +1080,23 @@ const QUIZ_OBJ: Record<QuizObjType, { size: [number, number]; config: Record<str
         { item: '🍌', target: 'banana' },
       ],
       points: 1,
+      gap: 20,
     },
   },
   textEntry: {
     size: [620, 260],
-    config: { prompt: '🍎 = ?', answers: ['apple'], caseSensitive: false, tries: 3, points: 1 },
+    config: {
+      prompt: '🍎 = ?',
+      answers: ['apple'],
+      caseSensitive: false,
+      tries: 3,
+      points: 1,
+      gap: 20,
+    },
   },
   hotspotQuiz: {
     size: [720, 170],
-    config: { zones: [], correct: [], tries: 2, points: 1, prompt: 'Bấm vào vùng đúng' },
+    config: { zones: [], correct: [], tries: 2, points: 1, gap: 20, prompt: 'Bấm vào vùng đúng' },
   },
 };
 export function insertQuizObj(type: QuizObjType, at?: { x: number; y: number }) {

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { SoundSection } from './PanelInteract';
+import { Icon } from '../ui/Icon';
 import { newId } from '../core/ids';
 import type { Asset, Obj } from '../core/types';
 import {
@@ -40,6 +41,7 @@ import {
 import {
   isExam,
   OPT_CONTENTS,
+  OPT_MEDIA,
   optColsOf,
   optLayoutOf,
   optNeedsPic,
@@ -47,6 +49,7 @@ import {
   quizDataOf,
   type OptContent,
   type OptLayout,
+  type OptMedia,
   type PairSide,
   type QKind,
   type QOption,
@@ -1284,8 +1287,7 @@ export function CardSubPanel({ o, lv }: { o: Obj; lv: Exclude<CardLevel, { level
     const quiz = o.quiz as unknown as QuizData;
     if (lv.level === 'question') return <QuestionPanel o={o} quiz={quiz} at={lv.at} />;
     if (lv.level === 'option') return <OptionPanel o={o} quiz={quiz} at={lv.at} index={lv.index} />;
-    if (lv.part === CARD_SOUND)
-      return <CardSoundPanel o={o} back="Quiz Card" onBack={toCard} />;
+    if (lv.part === CARD_SOUND) return <CardSoundPanel o={o} back="Quiz Card" onBack={toCard} />;
     return (
       <>
         <SubHead back="Quiz Card" onBack={toCard} title={lv.label} level="part" />
@@ -1445,7 +1447,18 @@ function PairPic({
 }
 
 /** Kiểu nội dung và bố cục của đáp án "Chọn một / Chọn nhiều" (Quiz Card và Quiz đối tượng). */
-function OptViewFields({ o, view, n }: { o: Obj; view: QuizData['optView']; n: number }) {
+function OptViewFields({
+  o,
+  view,
+  n,
+  hideContent,
+}: {
+  o: Obj;
+  view: QuizData['optView'];
+  n: number;
+  /** Quiz đối tượng đã dùng bảng chọn nội dung mới: ẩn ô "Nội dung đáp án" cũ. */
+  hideContent?: boolean;
+}) {
   const set = (patch: Partial<NonNullable<QuizData['optView']>>, merge?: string) =>
     editCard<Record<string, unknown>>(
       o.id,
@@ -1460,14 +1473,16 @@ function OptViewFields({ o, view, n }: { o: Obj; view: QuizData['optView']; n: n
   const layout = optLayoutOf(view);
   return (
     <>
-      <Row label="Nội dung đáp án">
-        <Pick<OptContent | ''>
-          label="Nội dung đáp án"
-          value={view?.content ?? ''}
-          options={[{ id: '', label: 'Theo mẫu' }, ...OPT_CONTENTS]}
-          onChange={(v) => set({ content: v || undefined })}
-        />
-      </Row>
+      {!hideContent && (
+        <Row label="Nội dung đáp án">
+          <Pick<OptContent | ''>
+            label="Nội dung đáp án"
+            value={view?.content ?? ''}
+            options={[{ id: '', label: 'Theo mẫu' }, ...OPT_CONTENTS]}
+            onChange={(v) => set({ content: v || undefined })}
+          />
+        </Row>
+      )}
       <Row label="Bố cục đáp án">
         <Segmented<OptLayout>
           label="Bố cục đáp án"
@@ -2410,6 +2425,260 @@ function GradeFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
 
 // ---------- Quiz đối tượng (SPEC §5.2) ----------
 
+/** Loại tệp và nhãn của media đáp án Quiz đối tượng. */
+const OPT_MEDIA_FILE: Record<
+  Exclude<OptMedia, 'none'>,
+  { type: Asset['type']; accept: string; icon: 'image' | 'video' | 'volume'; name: string }
+> = {
+  img: { type: 'image', accept: 'image/*', icon: 'image', name: 'ảnh' },
+  video: { type: 'video', accept: 'video/*', icon: 'video', name: 'video' },
+  audio: { type: 'audio', accept: 'audio/*', icon: 'volume', name: 'audio' },
+};
+
+/**
+ * Ô nội dung của Quiz đối tượng Chọn một / Chọn nhiều (đợt dùng thử C3-02, C3-03, C3-07):
+ * bảng chọn nội dung (Câu hỏi: Text / Audio; Đáp án: loại media + Text), ô nhập liệu của câu hỏi và
+ * từng đáp án (chữ, tệp media, xóa), và kiểu khối đáp án (nền, có viền, có bo).
+ */
+function PickObjFields({ o, multi }: { o: Obj; multi: boolean }) {
+  const { theme, swatches } = useCtx();
+  const c = o.config ?? {};
+  const edit = (fn: (d: Record<string, unknown>) => void, merge?: string) =>
+    editCard(o.id, 'Sửa quiz', fn, merge);
+  const quiz = quizDataOf(o);
+  const view = quiz?.optView;
+  const options = asList(c.options);
+  const answer = (Array.isArray(c.answer) ? c.answer : []).map(Number);
+  const pics = (c.optPics ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  const qc = quiz?.qContent ?? { text: true, audio: false };
+  // Dữ liệu cũ chưa có `optContent`: suy ra từ "Nội dung đáp án" cũ để bảng chọn hiện đúng hiện trạng.
+  const legacy = !quiz?.optContent;
+  const oc: { media: OptMedia; text: boolean } =
+    quiz?.optContent ??
+    (view?.content === 'img'
+      ? { media: 'img', text: false }
+      : view?.content === 'imgText'
+        ? { media: 'img', text: true }
+        : { media: 'none', text: true });
+  const setQ = (patch: Partial<typeof qc>) =>
+    edit((d) => {
+      const next = { ...qc, ...patch };
+      // Câu hỏi có ít nhất một trong hai: Text hoặc Audio.
+      if (!next.text && !next.audio) next[patch.text === false ? 'audio' : 'text'] = true;
+      d.qContent = next;
+    });
+  const setO = (patch: Partial<typeof oc>) =>
+    edit((d) => {
+      const next = { ...oc, ...patch };
+      if (next.media === 'none') next.text = true;
+      d.optContent = next;
+      if (!d.qContent) d.qContent = qc;
+      // Sang cách vẽ mới thì bỏ kiểu nội dung cũ (bố cục Dọc / Ngang vẫn giữ).
+      const ov = { ...((d.optView as object) ?? {}) } as Record<string, unknown>;
+      delete ov.content;
+      d.optView = Object.keys(ov).length ? ov : undefined;
+    });
+  const file = oc.media === 'none' ? null : OPT_MEDIA_FILE[oc.media];
+  const os = quiz?.optStyle ?? {};
+  const setStyle = (patch: Record<string, unknown>) =>
+    edit((d) => {
+      const next: Record<string, unknown> = { ...((d.optStyle as object) ?? {}), ...patch };
+      for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+      d.optStyle = Object.keys(next).length ? next : undefined;
+    });
+  const upload = (path: string, type: Asset['type'], label: string) => (f: File) =>
+    attachAsset(f, type, label, o.id, (d, ref) => {
+      d.config = { ...(d.config ?? {}) };
+      setPath(d.config, path, ref);
+    });
+  return (
+    <>
+      <h4 className="pn-subhead">Nội dung</h4>
+      <div data-testid="quiz-content-table" data-legacy={legacy ? '1' : undefined}>
+        <Row label="Câu hỏi">
+          <CheckField
+            label="Câu hỏi có Text"
+            text="Text"
+            checked={qc.text}
+            onChange={(v) => setQ({ text: v })}
+          />
+          <CheckField
+            label="Câu hỏi có Audio"
+            text="Audio"
+            checked={qc.audio}
+            onChange={(v) => setQ({ audio: v })}
+          />
+        </Row>
+        <Row label="Đáp án">
+          <Pick<OptMedia>
+            label="Loại đáp án"
+            value={oc.media}
+            options={OPT_MEDIA}
+            onChange={(v) => setO({ media: v })}
+          />
+          <CheckField
+            label="Đáp án có Text"
+            text="Text"
+            checked={oc.text}
+            disabled={oc.media === 'none'}
+            onChange={(v) => setO({ text: v })}
+          />
+        </Row>
+      </div>
+      <h4 className="pn-subhead">Nhập liệu</h4>
+      <div className="pc-line" data-testid="quiz-prompt-line">
+        <TextField
+          label="Câu hỏi"
+          value={typeof c.prompt === 'string' ? c.prompt : ''}
+          onChange={(v) => edit((d) => void (d.prompt = v))}
+        />
+        {qc.audio && (
+          <>
+            <FileButton
+              label={
+                typeof c.promptAudio === 'string' && c.promptAudio
+                  ? `Audio câu hỏi: ${assetName(c.promptAudio)}. Tải tệp khác lên`
+                  : 'Tải audio câu hỏi lên'
+              }
+              icon={<Icon name="volume" />}
+              accept="audio/*"
+              testId="quiz-prompt-audio"
+              className={`ui-iconbtn pc-upload${c.promptAudio ? ' pc-upload--on' : ''}`}
+              onFile={upload('promptAudio', 'audio', 'Đặt audio câu hỏi')}
+            />
+            {!!c.promptAudio && (
+              <IconButton
+                icon="close"
+                label="Gỡ audio câu hỏi"
+                onClick={() => edit((d) => void delete d.promptAudio)}
+              />
+            )}
+          </>
+        )}
+      </div>
+      <div role="group" aria-label="Đáp án">
+        {options.map((text, j) => {
+          const has = file ? pics[String(j)]?.[oc.media] : null;
+          return (
+            <div key={j} className="pc-line">
+              <input
+                type="checkbox"
+                aria-label={`Đáp án ${j + 1} đúng`}
+                title="Đáp án đúng"
+                checked={answer.includes(j)}
+                onChange={(e) =>
+                  edit((d) => {
+                    const rest = answer.filter((a) => a !== j);
+                    d.answer = e.target.checked ? (multi ? [...rest, j].sort() : [j]) : rest;
+                  })
+                }
+              />
+              <TextField
+                label={`Chữ đáp án ${j + 1}`}
+                value={text}
+                onChange={(v) => edit((d) => void ((d.options as string[])[j] = v))}
+              />
+              {legacy && optNeedsPic(view?.content) && (
+                <OptionPic
+                  o={o}
+                  base={`optPics.${j}`}
+                  op={quiz?.questions[0]?.options?.[j] ?? { id: String(j) }}
+                  n={j + 1}
+                />
+              )}
+              {!legacy && file && (
+                <FileButton
+                  label={
+                    typeof has === 'string' && has
+                      ? `Đáp án ${j + 1}: ${assetName(has)}. Tải ${file.name} khác lên`
+                      : `Tải ${file.name} của đáp án ${j + 1} lên`
+                  }
+                  icon={<Icon name={file.icon} />}
+                  accept={file.accept}
+                  testId={`quiz-opt-media-${j}`}
+                  className={`ui-iconbtn pc-upload${has ? ' pc-upload--on' : ''}`}
+                  onFile={upload(`optPics.${j}.${oc.media}`, file.type, `Đặt ${file.name} đáp án`)}
+                />
+              )}
+              <IconButton
+                icon="close"
+                label={`Xóa đáp án ${j + 1}`}
+                disabled={options.length <= 2}
+                onClick={() =>
+                  void askRemove(`đáp án "${text}"`).then(
+                    (ok) =>
+                      ok &&
+                      edit((d) => {
+                        d.options = options.filter((_, k) => k !== j);
+                        d.answer = answer.filter((a) => a !== j).map((a) => (a > j ? a - 1 : a));
+                        // Media của các đáp án phía sau dồn lên một ô.
+                        const next: Record<string, unknown> = {};
+                        for (const [k, v] of Object.entries(pics)) {
+                          const i = Number(k);
+                          if (i === j || v === undefined) continue;
+                          next[String(i > j ? i - 1 : i)] = v;
+                        }
+                        if (Object.keys(next).length) d.optPics = next;
+                        else delete d.optPics;
+                      }),
+                  )
+                }
+              />
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          disabled={options.length >= 12}
+          title="Thêm một đáp án"
+          onClick={() => edit((d) => void (d.options = [...options, 'Đáp án']))}
+        >
+          + Đáp án
+        </button>
+      </div>
+      <OptViewFields o={o} view={view} n={options.length} hideContent={!legacy} />
+      <h4 className="pn-subhead">Kiểu đáp án</h4>
+      <div data-testid="quiz-opt-style">
+        <Row
+          label="Nền"
+          mark={
+            <OverrideMark
+              on={os.fill !== undefined}
+              name="Nền đáp án"
+              onReset={() => setStyle({ fill: undefined })}
+            />
+          }
+        >
+          <ColorField
+            label="Nền đáp án"
+            value={os.fill ?? 'token:color.card'}
+            shown={os.fill === 'none' ? null : colorOf(theme, os.fill ?? 'token:color.card')}
+            swatches={swatches}
+            allowNone
+            noneLabel="Không nền"
+            onChange={(ref) => setStyle({ fill: ref })}
+          />
+        </Row>
+        <div className="pn-checks">
+          <CheckField
+            label="Đáp án có viền"
+            text="Viền"
+            checked={os.border !== false}
+            onChange={(v) => setStyle({ border: v ? undefined : false })}
+          />
+          <CheckField
+            label="Đáp án có bo góc"
+            text="Bo góc"
+            checked={os.radius !== false}
+            onChange={(v) => setStyle({ radius: v ? undefined : false })}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function QuizObjPanel({ o }: { o: Obj }) {
   const c = o.config ?? {};
   useEditor((s) => s.course);
@@ -2426,11 +2695,6 @@ export function QuizObjPanel({ o }: { o: Obj }) {
       />
     </Row>
   );
-  const options = asList(c.options);
-  const objQuiz = quizDataOf(o);
-  const objView = objQuiz?.optView;
-  const objOpts = objQuiz?.questions[0]?.options ?? [];
-  const answer = (Array.isArray(c.answer) ? c.answer : []).map(Number);
   const pairs = (Array.isArray(c.pairs) ? c.pairs : []) as {
     item: string;
     target: string;
@@ -2443,65 +2707,7 @@ export function QuizObjPanel({ o }: { o: Obj }) {
   const correct = asList(c.correct);
   return (
     <Section title="Quiz">
-      {(o.type === 'pickOne' || multi) && (
-        <>
-          <div role="group" aria-label="Đáp án">
-            {options.map((text, j) => (
-              <div key={j} className="pc-line">
-                <input
-                  type="checkbox"
-                  aria-label={`Đáp án ${j + 1} đúng`}
-                  title="Đáp án đúng"
-                  checked={answer.includes(j)}
-                  onChange={(e) =>
-                    edit((d) => {
-                      const rest = answer.filter((a) => a !== j);
-                      d.answer = e.target.checked ? (multi ? [...rest, j].sort() : [j]) : rest;
-                    })
-                  }
-                />
-                <TextField
-                  label={`Chữ đáp án ${j + 1}`}
-                  value={text}
-                  onChange={(v) => edit((d) => void ((d.options as string[])[j] = v))}
-                />
-                {optNeedsPic(objView?.content) && (
-                  <OptionPic
-                    o={o}
-                    base={`optPics.${j}`}
-                    op={objOpts[j] ?? { id: String(j) }}
-                    n={j + 1}
-                  />
-                )}
-                <IconButton
-                  icon="close"
-                  label={`Xóa đáp án ${j + 1}`}
-                  disabled={options.length <= 2}
-                  onClick={() =>
-                    void askRemove(`đáp án "${text}"`).then(
-                      (ok) =>
-                        ok &&
-                        edit((d) => {
-                          d.options = options.filter((_, k) => k !== j);
-                          d.answer = answer.filter((a) => a !== j).map((a) => (a > j ? a - 1 : a));
-                        }),
-                    )
-                  }
-                />
-              </div>
-            ))}
-            <button
-              type="button"
-              className="ui-btn ui-btn--line pn-wide"
-              disabled={options.length >= 12}
-              onClick={() => edit((d) => void (d.options = [...options, 'Đáp án']))}
-            >
-              + Đáp án
-            </button>
-          </div>
-          <OptViewFields o={o} view={objView} n={options.length} />
-        </>
-      )}
+      {(o.type === 'pickOne' || multi) && <PickObjFields o={o} multi={multi} />}
       {o.type === 'dragDrop' && (
         <PairViewFields o={o} base="" view={c.pairView as Question['pairView']} />
       )}
@@ -2660,7 +2866,7 @@ function QuizObjLayout({ o }: { o: Obj }) {
       <Row label="Khoảng cách">
         <NumberField
           label="Khoảng cách"
-          value={typeof c.gap === 'number' ? c.gap : 12}
+          value={typeof c.gap === 'number' ? c.gap : 20}
           min={0}
           max={120}
           onChange={(v) => set({ gap: Math.round(v) }, `qlay:${o.id}:gap`)}

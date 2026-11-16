@@ -238,8 +238,9 @@ test('10: hành động phổ biến trên quick menu là icon, vẫn đọc đ�
     { name: 'Chữ', type: 'text', text: 'Xin chào', x: 300, y: 300, w: 400, h: 100 },
   ]);
   await clickObject(page, 'Chữ');
-  const btn = quick(page).getByRole('button', { name: 'Sửa chữ', exact: true });
+  // Đợt dùng thử A1: thanh của Text không còn nút Sửa chữ (vào ⋯); nút Căn ngang vẽ bằng icon.
+  const btn = quick(page).getByRole('button', { name: 'Căn ngang', exact: true });
   await expect(btn).toBeVisible();
   await expect(btn.locator('svg')).toHaveCount(1);
-  await expect(btn).toHaveAttribute('title', /^Sửa chữ/);
+  await expect(btn).toHaveAttribute('title', /^Căn ngang/);
 });

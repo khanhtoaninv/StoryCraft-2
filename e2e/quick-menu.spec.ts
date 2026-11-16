@@ -227,7 +227,7 @@ test('nút thừa vào ⋯; ⋯ và chuột phải mở cùng một menu, chuộ
   await selectInTree(page, 'Con');
   await qm(page).locator('[data-qid="more"]').click();
   const viaMore = await labels(page);
-  // Text: "Căn dọc", "+ Thêm nội dung" ưu tiên thấp nên ở `⋯`.
+  // Text: "Căn dọc", "Sửa chữ", "Nền" không thuộc thanh đã chốt nên ở `⋯`.
   expect(viaMore).toContain('Căn dọc');
   for (const name of [
     'Sao chép',
@@ -341,9 +341,17 @@ test('chọn nhiều: cùng loại có nút chung của loại; khác loại ch�
   await selectInTree(page, 'T1');
   await selectInTree(page, 'T2', true);
   await expect(qm(page)).toHaveAttribute('data-ctx', 'multi-text');
-  await expect(btn(page, 'Màu chữ')).toBeVisible();
+  // Đợt dùng thử B3 / B4: thanh của nhiều đối tượng = Căn, Nhóm, Đồng dạng, Đồng cỡ, Gói vào Block;
+  // nút riêng của loại (Cỡ chữ, Màu chữ…) nằm trong ⋯.
+  for (const name of ['Căn và chia đều', 'Nhóm lại', 'Đồng dạng', 'Đồng cỡ', 'Gói vào Block'])
+    await expect(btn(page, name)).toBeVisible();
+  await expect(btn(page, 'Màu chữ')).toHaveCount(0);
   await expect(btn(page, 'Sửa chữ')).toHaveCount(0);
-  await btn(page, 'Cỡ chữ').click();
+  await qm(page).locator('[data-qid="more"]').click();
+  const more = await labels(page);
+  expect(more).toContain('Cỡ chữ');
+  expect(more).toContain('Màu chữ');
+  await list(page).getByText('Cỡ chữ', { exact: true }).click();
   await pop(page).getByRole('button', { name: 'XL' }).click();
   for (const n of ['T1', 'T2']) expect((await objByName(page, n)).style?.size).toBe('XL');
 
@@ -355,6 +363,46 @@ test('chọn nhiều: cùng loại có nút chung của loại; khác loại ch�
   await expect(pop(page).getByRole('button', { name: 'Chia đều ngang' })).toBeVisible();
 });
 
+test('B3 / B4: Đồng dạng chép hình dạng, viền, bóng và màu của đối tượng chọn đầu; Đồng cỡ chép cỡ', async ({
+  page,
+}) => {
+  await addObjects(page, [
+    {
+      name: 'A',
+      type: 'image',
+      x: 100,
+      y: 300,
+      w: 300,
+      h: 200,
+      style: {
+        fill: '#FF0000',
+        radius: 30,
+        borderW: 6,
+        borderColor: '#00FF00',
+        shadow: 'solid',
+        shadowColor: '#0000FF',
+      },
+    },
+    { name: 'B', type: 'image', x: 500, y: 300, w: 200, h: 120, style: { radius: 0 } },
+  ]);
+  await selectInTree(page, 'A');
+  await selectInTree(page, 'B', true);
+  await btn(page, 'Đồng dạng').click();
+  expect((await objByName(page, 'B')).style).toMatchObject({
+    fill: '#FF0000',
+    radius: 30,
+    borderW: 6,
+    borderColor: '#00FF00',
+    shadow: 'solid',
+    shadowColor: '#0000FF',
+  });
+  // Một bước hoàn tác.
+  await page.keyboard.press('Control+z');
+  expect((await objByName(page, 'B')).style).toEqual({ radius: 0 });
+  await btn(page, 'Đồng cỡ').click();
+  expect(await objByName(page, 'B')).toMatchObject({ w: 300, h: 200 });
+});
+
 test('nhóm: Bỏ nhóm, Đổi tên, Vào trong', async ({ page }) => {
   await addObjects(page, [
     { name: 'A', type: 'image', x: 100, y: 300, w: 200, h: 200, group: 'g1' },
@@ -362,7 +410,11 @@ test('nhóm: Bỏ nhóm, Đổi tên, Vào trong', async ({ page }) => {
   ]);
   await clickObject(page, 'A');
   await expect(qm(page)).toHaveAttribute('data-ctx', 'group');
-  await btn(page, 'Vào trong').click();
+  // Đợt dùng thử B3: thanh của nhóm = Căn, Bỏ nhóm, Đồng dạng, Đồng cỡ, Gói vào Block; còn lại ở ⋯.
+  for (const name of ['Căn và chia đều', 'Bỏ nhóm', 'Đồng dạng', 'Đồng cỡ', 'Gói vào Block'])
+    await expect(btn(page, name)).toBeVisible();
+  await qm(page).locator('[data-qid="more"]').click();
+  await list(page).getByText('Vào trong', { exact: true }).click();
   expect((await state(page)).sel).toHaveLength(1);
   await clickObject(page, 'B');
   await page.keyboard.press('Escape');

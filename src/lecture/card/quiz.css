@@ -864,3 +864,118 @@
   font-family: var(--lc-font-b);
   font-weight: var(--lc-weight-b);
 }
+
+/* ----- Quiz đối tượng: đáp án theo media + Text (đợt dùng thử C3-05, C3-06) ----- */
+.lq--obj > .lq-prompt__text {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.lq--obj[data-align='center'] > .lq-prompt__text {
+  justify-content: center;
+}
+.lq--obj[data-align='end'] > .lq-prompt__text {
+  justify-content: flex-end;
+}
+.lq-prompt__snd {
+  align-self: center;
+}
+.lq-opts[data-view='media'] {
+  grid-template-columns: repeat(var(--lq-cols, 1), minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
+}
+.lq-opt--m {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.4em;
+  min-height: 0;
+  padding: 0 0 0.45em;
+  text-align: center;
+  font-family: var(--lc-font-q);
+  font-weight: var(--lc-weight-q);
+  outline-offset: 0.2em;
+}
+.lq-opt--m[aria-disabled] {
+  cursor: default;
+}
+.lq-opt__text {
+  padding: 0 0.6em;
+  overflow-wrap: anywhere;
+}
+/* Ảnh / Video: khung 4:3, sát lề trên, trái, phải của khung đáp án. */
+.lq-opt--m .lq-opt__media {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: calc(var(--lq-radius) * 0.6 - var(--lq-border))
+    calc(var(--lq-radius) * 0.6 - var(--lq-border)) 0 0;
+  background: var(--lc-paper);
+}
+/* Không chữ: chỉ còn khung ảnh / video (không có khung đáp án bao ngoài). */
+.lq-opt--m[data-bare] {
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+.lq-opt--m[data-bare] .lq-opt__media {
+  border: var(--lq-border) solid var(--lq-line);
+  border-radius: calc(var(--lq-radius) * 0.6);
+}
+.lq-opt__video > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lq-opt__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  width: 2.6em;
+  height: 2.6em;
+  padding: 0.55em;
+  border-radius: 50%;
+  background: var(--lc-no);
+  color: var(--lc-on-no);
+  cursor: pointer;
+}
+.lq-opt__play[data-on] {
+  opacity: 0.55;
+}
+.lq-opt__play .lc-ico {
+  width: 100%;
+  height: 100%;
+}
+/* Audio: nút cỡ M ở trên, chữ ở dưới; không chữ thì chỉ có nút. */
+.lq-opts[data-media='audio'] .lq-opt--m {
+  align-items: center;
+  padding: 0.6em 0.4em 0.45em;
+}
+.lq-opts[data-media='audio'] .lq-opt--m[data-bare] {
+  padding: 0;
+  border: 0;
+}
+.lq-opt__snd {
+  align-self: center;
+}
+.lq-opt__snd > .lc-aud {
+  width: 4em;
+  height: 4em;
+  padding: 0.9em;
+}
+/* Chỉ chữ: hiển thị như ô đáp án thường. */
+.lq-opts[data-media='none'] .lq-opt--m {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6em;
+  padding: 0.4em 0.9em;
+}

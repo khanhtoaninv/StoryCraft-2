@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { plainText } from '../rich';
 import { LectureIcon } from '../icons';
-import { unit } from '../theme';
+import { colorOf, unit } from '../theme';
 import { RichText } from '../RichText';
 import './card.css';
 import './quiz.css';
@@ -201,6 +201,9 @@ function Choice({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }
   const multi = q.kind === 'many';
   const all = q.options ?? [];
   const ids = s.order.length === all.length ? s.order : all.map((o) => o.id);
+  // Quiz đối tượng có `optContent` (đợt dùng thử C3): đáp án vẽ theo media + Text.
+  if (!card && quiz.optContent)
+    return <MediaChoice env={env} quiz={quiz} q={q} s={s} live={live} set={set} reveal={reveal} />;
   // Kiểu nội dung do người soạn chọn (optView); chưa chọn thì theo mẫu.
   const content = quiz.optView?.content;
   // Bố cục đáp án: Dọc = 1 cột, Ngang = số cột (mặc định bằng số đáp án), Mẫu = theo mẫu.
@@ -276,6 +279,172 @@ function Choice({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }
               <span>{o.text ?? ''}</span>
             )}
           </Btn>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Video của một đáp án: khung 4:3; bấm nút Play để xem / dừng, bấm chỗ khác trong ô để chọn đáp án. */
+function OptVideo({ env, src, live }: { env: CardEnv; src: string | null; live: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
+  const url = srcOf(env.ctx.course, src);
+  return (
+    <span className="lq-opt__media lq-opt__video" data-empty={url ? undefined : '1'}>
+      {url && (
+        <video
+          ref={ref}
+          src={live ? url : `${url}#t=0.1`}
+          muted={!live}
+          playsInline
+          preload="metadata"
+          onPlay={(e) => {
+            setOn(true);
+            env.ctx.onMedia?.(env.obj.id, 'play', e.currentTarget);
+          }}
+          onPause={() => setOn(false)}
+          onEnded={(e) => {
+            setOn(false);
+            env.ctx.onMedia?.(env.obj.id, 'end', e.currentTarget);
+          }}
+        />
+      )}
+      <span
+        className="lq-opt__play"
+        role={live && url ? 'button' : undefined}
+        tabIndex={live && url ? 0 : undefined}
+        aria-label={on ? 'Dừng video' : 'Phát video'}
+        data-on={on ? '1' : undefined}
+        onClick={
+          live && url
+            ? (e) => {
+                e.stopPropagation();
+                const v = ref.current;
+                if (!v) return;
+                if (v.paused) void v.play();
+                else v.pause();
+              }
+            : undefined
+        }
+        onKeyDown={
+          live && url
+            ? (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                e.stopPropagation();
+                const v = ref.current;
+                if (!v) return;
+                if (v.paused) void v.play();
+                else v.pause();
+              }
+            : undefined
+        }
+      >
+        <Ico name={on ? 'pause' : 'play'} />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Đáp án của Quiz đối tượng theo `optContent` (đợt dùng thử C3-05, C3-06):
+ * - Ảnh / Video: khung 4:3; không chữ thì chỉ có khung ảnh; có chữ thì ảnh trên, chữ dưới trong một
+ *   khung đáp án (ảnh sát lề trên, trái, phải của khung).
+ * - Audio: nút cỡ M; không chữ thì chỉ có nút; có chữ thì nút trên, chữ dưới trong một khung.
+ * - Chỉ chữ: như ô đáp án thường.
+ * Ô đáp án là `div` (không phải `button`) vì bên trong có nút Play / nút nghe.
+ */
+function MediaChoice({
+  env,
+  quiz,
+  q,
+  s,
+  live,
+  set,
+  reveal = true,
+}: Pick<BodyProps, 'env' | 'quiz' | 'q' | 's' | 'live' | 'set' | 'reveal'>) {
+  const multi = q.kind === 'many';
+  const all = q.options ?? [];
+  const ids = s.order.length === all.length ? s.order : all.map((o) => o.id);
+  const { media, text } = quiz.optContent!;
+  const colsSet = optColsOf(quiz.optView, all.length);
+  const cols = colsSet ?? (media === 'none' ? undefined : Math.max(1, all.length));
+  return (
+    <div
+      className="lq-opts"
+      role={multi ? 'group' : 'radiogroup'}
+      aria-label="Đáp án"
+      data-view="media"
+      data-media={media}
+      data-text={text ? '1' : undefined}
+      data-opt-layout={optLayoutOf(quiz.optView)}
+      data-cols={cols ? cols : undefined}
+      style={cols ? ({ ['--lq-cols' as string]: cols } as CSSProperties) : undefined}
+      data-part="opts"
+      onKeyDown={arrowNav}
+    >
+      {ids.map((id, n) => {
+        const o = all.find((x) => x.id === id);
+        if (!o) return null;
+        const sel = s.resp.includes(id);
+        const right = (q.answer ?? []).includes(id);
+        const mark = s.done
+          ? doneMark(s, reveal, right, sel)
+          : s.last === 'no' && sel
+            ? 'no'
+            : undefined;
+        const pick = () =>
+          set(multi ? (sel ? s.resp.filter((x) => x !== id) : [...s.resp, id]) : [id]);
+        const can = live && !s.done;
+        return (
+          <div
+            key={id}
+            className="lq-opt lq-opt--m"
+            role={multi ? 'checkbox' : 'radio'}
+            aria-checked={sel}
+            aria-disabled={s.done || undefined}
+            aria-label={text ? undefined : plainText(o.text ?? '') || `Đáp án ${n + 1}`}
+            tabIndex={can ? 0 : undefined}
+            data-opt={id}
+            data-sel={sel ? '1' : undefined}
+            data-mark={mark}
+            data-answer={!env.ctx.play && right ? '1' : undefined}
+            data-bare={media !== 'none' && !text ? '1' : undefined}
+            onClick={
+              can
+                ? (e) => {
+                    e.stopPropagation();
+                    pick();
+                  }
+                : undefined
+            }
+            onKeyDown={
+              can
+                ? (e) => {
+                    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' '))
+                      return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    pick();
+                  }
+                : undefined
+            }
+          >
+            {media === 'img' && <Pic env={env} src={o.img} className="lq-opt__media" />}
+            {media === 'video' && <OptVideo env={env} src={o.video ?? null} live={live} />}
+            {media === 'audio' && (
+              <CardSound
+                env={env}
+                soundKey={`opt:${id}`}
+                audio={o.audio}
+                say={o.text ?? ''}
+                label={`Nghe đáp án ${n + 1}`}
+                className="lq-opt__snd"
+              />
+            )}
+            {text && <span className="lq-opt__text">{o.text ?? ''}</span>}
+          </div>
         );
       })}
     </div>
@@ -1077,12 +1246,7 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
               label="Nghe nội dung chung"
             />
           )}
-          <Txt
-            env={env}
-            path="shared.text"
-            className="lq-shared__text"
-            value={sh.text ?? ''}
-          />
+          <Txt env={env} path="shared.text" className="lq-shared__text" value={sh.text ?? ''} />
         </div>
       )}
     </div>
@@ -1516,7 +1680,13 @@ export function QuizObjView({ env }: { env: CardEnv }) {
   // Bố trí bên trong khối (Panel › Quiz › Bố trí): khoảng cách (đơn vị logic), căn, vị trí và
   // phần trăm vùng câu hỏi (trên: % chiều cao; trái: % chiều rộng).
   const u = unit(ctx.course.frame);
-  const gap = typeof c.gap === 'number' && c.gap >= 0 ? c.gap : null;
+  // Khoảng cách mặc định của mọi loại Quiz đối tượng là 20 (đợt dùng thử C3-01).
+  const gap = typeof c.gap === 'number' && c.gap >= 0 ? c.gap : 20;
+  // Câu hỏi: Audio (nếu có) trước, rồi Text (C3-04). Kiểu khối đáp án: nền, có viền, có bo (C3-07).
+  const qc = quiz.qContent ?? { text: true, audio: false };
+  const os = quiz.optStyle;
+  const theme = ctx.course.theme;
+  const showPrompt = (qc.text && !!q.prompt) || qc.audio;
   const align = c.align === 'center' || c.align === 'end' ? c.align : undefined;
   const qpos = c.qPos === 'left' ? 'left' : undefined;
   const qPct = typeof c.qPct === 'number' ? Math.min(70, Math.max(10, Math.round(c.qPct))) : null;
@@ -1528,18 +1698,40 @@ export function QuizObjView({ env }: { env: CardEnv }) {
       data-small-card={!ctx.play && small ? '1' : undefined}
       data-complete={run.complete ? (run.passed ? 'pass' : 'fail') : undefined}
       data-align={align}
-      data-qpos={qpos && q.prompt ? qpos : undefined}
-      data-qpct={qPct !== null && q.prompt ? '1' : undefined}
+      data-qpos={qpos && showPrompt ? qpos : undefined}
+      data-qpct={qPct !== null && showPrompt ? '1' : undefined}
       style={{
         ...(vars as CSSProperties),
         fontSize: fontPx,
         ['--lq-cols' as string]: cols ?? undefined,
-        ['--lc-gap' as string]: gap !== null ? `${gap * u}px` : undefined,
+        ['--lc-gap' as string]: `${gap * u}px`,
+        ...(os?.fill !== undefined
+          ? {
+              ['--lq-fill' as string]:
+                os.fill === 'none' ? 'transparent' : colorOf(theme, os.fill, 'card'),
+            }
+          : {}),
+        ...(os?.border === false ? { ['--lq-border' as string]: '0px' } : {}),
+        ...(os?.radius === false ? { ['--lq-radius' as string]: '0px' } : {}),
         ['--lq-q' as string]: qPct !== null ? `${qPct}%` : undefined,
       }}
       onKeyDown={live ? keepKeys : undefined}
     >
-      {!!q.prompt && <div className="lq-prompt__text">{q.prompt}</div>}
+      {showPrompt && (
+        <div className="lq-prompt__text" data-part="q">
+          {qc.audio && (
+            <CardSound
+              env={env}
+              soundKey="prompt"
+              audio={q.media?.audio}
+              say={q.prompt}
+              label="Nghe câu hỏi"
+              className="lq-prompt__snd"
+            />
+          )}
+          {qc.text && !!q.prompt && <span>{q.prompt}</span>}
+        </div>
+      )}
       {!zone && (
         <div className="lq-main">
           <div className="lq-q" data-kind={q.kind}>

@@ -156,13 +156,13 @@ test('F10: ‹ Hình x / n › chuyển hình đang hiện và ghi âm của hì
   await selectInTree(page, 'Ba hình');
   const step = panel(page).getByTestId('item-stepper');
   await expect(step).toBeVisible();
-  await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 0 · 1 / 3');
-  await expect(panel(page).getByTestId('item-sound')).toHaveText('Âm: one.wav');
+  await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 1/3');
+  await expect(panel(page).getByTestId('audio-name')).toHaveText('one.wav');
   await expect(step.getByRole('button', { name: 'Hình trước' })).toBeDisabled();
 
   await step.getByRole('button', { name: 'Hình sau' }).click();
-  await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 1 · 2 / 3');
-  await expect(panel(page).getByTestId('item-sound')).toHaveText('Âm: two.wav');
+  await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 2/3');
+  await expect(panel(page).getByTestId('audio-name')).toHaveText('two.wav');
   expect(await page.evaluate(() => (window as any).__sc.store.getState().shown.o_pics)).toBe(1);
   // Màn thao tác hiện hình 1 (màu nhấn).
   await expect(canvas(page).locator('[data-oid="o_pics"]')).toHaveCSS(
@@ -170,9 +170,9 @@ test('F10: ‹ Hình x / n › chuyển hình đang hiện và ghi âm của hì
     rgb(C.accent),
   );
   await step.getByRole('button', { name: 'Hình sau' }).click();
-  await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 2 · 3 / 3');
-  // Hình 2 chưa có âm riêng: dùng âm của hình đầu.
-  await expect(panel(page).getByTestId('item-sound')).toHaveText('Âm: one.wav');
+  await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 3/3');
+  // Hình 3 chưa có âm: không còn dùng chung âm của hình đầu (bản 5, đợt dùng thử A1).
+  await expect(panel(page).getByTestId('audio-name')).toHaveText('Chưa có');
   await expect(step.getByRole('button', { name: 'Hình sau' })).toBeDisabled();
 });
 

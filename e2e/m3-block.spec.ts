@@ -73,7 +73,7 @@ test('dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhâ
   page,
 }) => {
   // Mẫu "Hàng ảnh–chữ": Block ngoài dàn dọc chứa sẵn một hàng (ảnh + khối nội dung) lấp đầy.
-  await pickFromSplit(page, 'Block', 'Hàng ảnh–chữ');
+  await pickFromSplit(page, 'Block', 'Ảnh – Chữ');
   expect(await objs(page)).toHaveLength(6); // gốc + hàng (Block) + hình + Block nội dung + 2 text
   const root = await objByName(page, 'Các hàng');
   const rr = await geomById(page, root.id);
@@ -470,18 +470,16 @@ test('xóa và nhân bản Block kéo theo cả con cháu', async ({ page }) => 
   expect(list.filter((o) => o.parent === copy.id)).toHaveLength(2);
 });
 
-test('9 mẫu Block chèn được từ bảng thumbnail và cho dữ liệu hợp lệ', async ({ page }) => {
+test('7 mẫu Block chèn được từ bảng thumbnail và cho dữ liệu hợp lệ', async ({ page }) => {
   // [số con trực tiếp của Block gốc, tổng số đối tượng của mẫu]
   const expectKids: Record<string, [number, number]> = {
-    'Block trống': [0, 1],
+    Trống: [0, 1],
     '1 cột': [1, 2],
     '2 cột': [2, 3],
     '3 cột': [3, 4],
-    'Hàng 2 ô': [1, 4],
-    'Hàng ảnh–chữ': [1, 6],
-    'Lưới 2 × 2': [4, 5],
-    'Lưới 3 × 2': [6, 7],
-    'Danh sách dọc': [3, 4],
+    'Ảnh – Chữ': [1, 6],
+    Lưới: [4, 5],
+    'Danh sách': [3, 4],
   };
   let total = 0;
   for (const [label, [n, all]] of Object.entries(expectKids)) {
@@ -500,7 +498,6 @@ test('9 mẫu Block chèn được từ bảng thumbnail và cho dữ liệu h�
   }
   expect((await objs(page)).filter((o) => o.name === 'Lưới').map((o) => o.layout)).toMatchObject([
     { mode: 'grid', cols: 2, rows: 2 },
-    { mode: 'grid', cols: 3, rows: 2 },
   ]);
 });
 

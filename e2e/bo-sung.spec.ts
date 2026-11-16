@@ -226,14 +226,14 @@ test('Text nhiều nội dung: thêm, chọn cái đang hiện, sửa, xóa có 
   await addObjects(page, [textObj('T', 'Một')]);
   await selectInTree(page, 'T');
   await advanced(page);
-  await panel(page).getByRole('button', { name: '+ Nội dung' }).click();
-  expect((await objByName(page, 'T')).text).toEqual(['Một', 'Nội dung 2']);
-  await expect(await objEl(page, 'T')).toHaveText('Nội dung 2'); // nội dung vừa thêm đang hiện
+  await panel(page).getByRole('button', { name: '+ Text' }).click();
+  expect((await objByName(page, 'T')).text).toEqual(['Một', 'Text 2']);
+  await expect(await objEl(page, 'T')).toHaveText('Text 2'); // nội dung vừa thêm đang hiện
   await panel(page).getByLabel('Chữ', { exact: true }).fill('Hai');
   await panel(page).getByLabel('Chữ', { exact: true }).blur();
   expect((await objByName(page, 'T')).text).toEqual(['Một', 'Hai']);
 
-  await panel(page).getByRole('button', { name: 'Nội dung 1', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Text 1', exact: true }).click();
   await expect(await objEl(page, 'T')).toHaveText('Một');
   // Sửa tại chỗ sửa đúng nội dung đang hiện.
   await clickObject(page, 'T', { double: true });
@@ -241,15 +241,14 @@ test('Text nhiều nội dung: thêm, chọn cái đang hiện, sửa, xóa có 
   await page.keyboard.press('Escape');
   expect((await objByName(page, 'T')).text).toEqual(['Một mới', 'Hai']);
 
-  await panel(page).getByRole('button', { name: 'Xóa Nội dung 2' }).click();
-  await expect(dialog(page)).toContainText('Xóa nội dung 2?');
+  await panel(page).getByRole('button', { name: 'Xóa Text 2' }).click();
+  await expect(dialog(page)).toContainText('Xóa Text 2?');
   await confirmIn(page, 'Xóa');
   expect((await objByName(page, 'T')).text).toBe('Một mới');
 
-  for (let i = 0; i < 11; i++)
-    await panel(page).getByRole('button', { name: '+ Nội dung' }).click();
+  for (let i = 0; i < 11; i++) await panel(page).getByRole('button', { name: '+ Text' }).click();
   expect((await objByName(page, 'T')).text).toHaveLength(12);
-  await expect(panel(page).getByRole('button', { name: '+ Nội dung' })).toBeDisabled();
+  await expect(panel(page).getByRole('button', { name: '+ Text' })).toBeDisabled();
 });
 
 test('nhấp đúp tay nắm ở lề để co khung Text cho khít chữ', async ({ page }) => {
@@ -301,7 +300,7 @@ test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; ch�
   await expect(el.locator('[data-img-text]')).toHaveText('Cat');
   expect((await objByName(page, 'Hình')).img.items[1].text).toBe('Cat');
 
-  await panel(page).getByRole('button', { name: 'Hình 0', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Hình 1', exact: true }).click();
   await expect(el.locator('svg')).toHaveCount(0);
   await expect(el.locator('[data-img-text]')).toHaveCount(0);
   // Đổi loại chỉ đổi hình đang hiện.
@@ -314,8 +313,8 @@ test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; ch�
   expect(items.map((i: { kind: string }) => i.kind)).toEqual(['image', 'sample']);
   await expect(el.locator('svg')).toHaveCount(1);
 
-  await panel(page).getByRole('button', { name: 'Xóa Hình 1' }).click();
-  await expect(dialog(page)).toContainText('Xóa Hình 1?');
+  await panel(page).getByRole('button', { name: 'Xóa Hình 2' }).click();
+  await expect(dialog(page)).toContainText('Xóa Hình 2?');
   await confirmIn(page, 'Xóa');
   expect((await objByName(page, 'Hình')).img.items).toHaveLength(1);
 });

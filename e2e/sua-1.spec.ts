@@ -96,7 +96,7 @@ test('A2: đổi số cột / hàng của lưới thì số ô tự khớp; bớ
 }) => {
   await createCourse(page);
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Lưới 2 × 2' }).click();
+  await picker(page).getByRole('menuitem', { name: 'Lưới', exact: true }).click();
   const grid = await objByName(page, 'Lưới');
   await fillField(page, 'Số cột', '4');
   expect(await flow(page, grid.id)).toHaveLength(8);
@@ -106,7 +106,7 @@ test('A2: đổi số cột / hàng của lưới thì số ô tự khớp; bớ
   // Ô cũ giữ đúng chỗ (hàng, cột): Ô 3 cũ ở hàng 2 cột 1 → vị trí thứ 5 của lưới 4 cột.
   expect((await flow(page, grid.id))[4].name).toBe('Ô 3');
   // Thêm hàng / cột từ quick menu.
-  await quick(page).getByRole('button', { name: '+ Thêm cột' }).click();
+  await quick(page).getByRole('button', { name: '+ Cột' }).click();
   expect(await flow(page, grid.id)).toHaveLength(15);
   // Bớt ô trống: không hỏi.
   await fillField(page, 'Số cột', '2');

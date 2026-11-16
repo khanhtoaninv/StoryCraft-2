@@ -443,13 +443,18 @@ function textItems(objs: Obj[]): QItem[] {
       title: 'Sửa chữ tại chỗ (Enter)',
       keys: 'Enter',
       prio: 11,
+      more: true,
       run: () => enterObject(o.id),
     },
-    { ...fillItem(objs, 12, 'Nền của khung chữ: màu theme, không nền, hoặc theo theme') },
+    {
+      ...fillItem(objs, 12, 'Nền của khung chữ: màu theme, không nền, hoặc theo theme'),
+      more: true,
+    },
     {
       id: 'valign',
       label: 'Căn dọc',
       prio: 13,
+      more: true,
       multi: true,
       pop: pop((close) => (
         <Choices
@@ -470,8 +475,15 @@ function textItems(objs: Obj[]): QItem[] {
     },
   );
   if (objs.length === 1 && n > 1)
-    list.push({ id: 'addText', label: '+ Text', prio: 14, run: () => addTextContent(o.id) });
-  if (objs.length === 1) list.push(...previewItem(o, 15, objAudio(o, shownAt)));
+    list.push({
+      id: 'addText',
+      label: '+ Text',
+      prio: 14,
+      more: true,
+      run: () => addTextContent(o.id),
+    });
+  if (objs.length === 1)
+    list.push(...previewItem(o, 15, objAudio(o, shownAt)).map((i) => ({ ...i, more: true })));
   return list;
 }
 
@@ -1211,11 +1223,12 @@ function blockItems(objs: Obj[]): QItem[] {
       prio: 4,
       pop: pop(() => <QuickGap o={o} />),
     },
-    fillItem([o], 11, 'Nền của Block: màu theme, không nền, hoặc theo theme'),
+    { ...fillItem([o], 11, 'Nền của Block: màu theme, không nền, hoặc theo theme'), more: true },
     {
       id: 'saveTpl',
       label: 'Lưu vào Mẫu của tôi…',
       prio: 12,
+      more: true,
       run: () => void saveBlockTemplate(o.id),
     },
     {
@@ -1223,12 +1236,14 @@ function blockItems(objs: Obj[]): QItem[] {
       label: 'Bỏ Block',
       title: 'Bỏ Block, giữ các con',
       prio: 13,
+      more: true,
       run: () => unwrapBlock(o.id),
     },
     {
       id: 'clip',
       label: 'Cắt phần tràn',
       prio: 13,
+      more: true,
       pressed: !!o.clip,
       run: () => setProps([o.id], { clip: !o.clip }),
     },
@@ -1238,6 +1253,7 @@ function blockItems(objs: Obj[]): QItem[] {
       id: 'wrap',
       label: 'Xuống dòng',
       prio: 13,
+      more: true,
       pressed: !!lay.wrap,
       run: () => setLayout(o.id, { wrap: !lay.wrap }),
     });
@@ -1800,6 +1816,7 @@ export function quickContext(): QuickCtx | null {
           label: 'Đổi tên nhóm…',
           text: 'Đổi tên',
           prio: 11,
+          more: true,
           run: () =>
             void confirmDialog({
               title: 'Đổi tên nhóm',
@@ -1812,18 +1829,21 @@ export function quickContext(): QuickCtx | null {
           label: 'Vào trong',
           title: 'Chọn từng đối tượng trong nhóm (bấm đúp)',
           prio: 12,
+          more: true,
           run: () => store.select([ids[0]], { groupScope: g }),
         },
       ],
     };
   }
-  const own = sameType ? later(multiOnly(typeItems(objs[0].type, objs, s.shown))) : [];
+  const own = sameType
+    ? later(multiOnly(typeItems(objs[0].type, objs, s.shown))).map((i) => ({ ...i, more: true }))
+    : [];
   const inBlock = inBlockItem(objs);
   return {
     kind: sameType ? `multi-${objs[0].type}` : 'multi',
     title: sameType ? `${objs.length} ${typeName(objs[0].type)}` : title,
     menu,
-    items: [...shared(false), ...own, ...(inBlock ? [{ ...inBlock, prio: 9 }] : [])],
+    items: [...shared(false), ...own, ...(inBlock ? [{ ...inBlock, prio: 9, more: true }] : [])],
   };
 }
 
