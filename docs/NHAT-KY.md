@@ -39,6 +39,11 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 8 và `SPEC.md` §6.12.
 - **Đã chạy:** typecheck (`tsc -b`), lint (2 cảnh báo có từ trước), prettier, build; mở bản build một lần bằng script chụp ảnh (Take note ở Panel và khi dạy: gõ được, báo "Đã lưu", không lỗi console; không phải chạy bộ kiểm). **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** (a) kiểm cũ của Icon Note (`e2e/icon-note.spec.ts`, `kiem-tay-4*.spec.ts`) vì trình soạn Note đã tách sang `DocEditor` (giữ nguyên `data-testid`, nhãn, lớp CSS; hộp hỏi xóa media nay ghi "khỏi Note" như cũ); (b) kiểm nào mở cơ sở dữ liệu `storycraft` ở bản 1 (không tìm thấy bằng `grep`); (c) `m7-note` ca 1 dựa vào Lesson plan của course mẫu có chữ "Mục tiêu" và ca 5 dựa vào nút "Xuất" / "Nhân bản" ở màn danh sách.
 
+## Đề nghị sửa đặc tả: Panel card theo cấp (người dùng cho phép sửa đặc tả 16/11/2026; ĐÃ ÁP vào `SPEC.md` bản 1.8, chưa code)
+- **Lý do:** rà soát Panel (phiên 10, đo trên course mẫu ở 1280 × 720) lấy Panel Task làm chuẩn: Task dài 1,8 màn, 55 điều khiển, cấp con là danh sách dẫn vào Panel riêng. Quiz Card dài 5,4 màn, 14 mục mở hết, 220 điều khiển; Content Card 3,9 màn, 145 điều khiển; cấp câu / đáp án / phần dồn vào cột của card; chọn một phần thì breadcrumb có cấp phần nhưng Panel chỉ chèn thêm mục "Phần: …" giữa cột. Điểm theo chuẩn Task: Slide 8, layer phụ 8, Block 7, Hình / Nút / Text / Audio 6,5, Quiz đối tượng 6, Content Card 3,5, Quiz Card 2,5.
+- **Đã áp:** `SPEC.md` §8.5.1 mới (cấp Card › Phần, Quiz Card › Câu › Đáp án; mỗi cấp một Panel; danh sách Phần có công tắc, danh sách Câu; mục mở / gập sẵn; bỏ mục lặp "Ảnh, video, âm thanh", "Chữ của card", "Nội dung chung" ở cấp card; giữ ngữ cảnh cấp Câu khi đổi Task); §8.4 và §8.6 thêm Esc đáp án → câu → card; bảng §8.5 trỏ về §8.5.1. `CARD-QUIZ-CHI-TIET.md` §1, `WIREFRAME.md` §1 (hình Panel ba cấp). Không đổi dữ liệu course.
+- **Để sau:** áp mô hình này cho Quiz đối tượng và đối tượng cơ bản (mục gập sẵn, danh sách Hình / Nội dung).
+
 ## Tự quyết (0.7.7) (người dùng duyệt cả 9 mục, 15/11/2026, theo đề xuất)
 1. **Trình soạn Lesson plan và Take note nằm trong Panel của layer bài học** (mục "Task thông tin", hai thẻ), không vẽ trên màn thao tác: đơn giản nhất, dùng lại trình soạn Note. Panel hẹp; nếu muốn soạn rộng trên màn thao tác thì bàn sau.
 2. **Take note chỉ có chữ** (tiêu đề, đoạn, danh sách, đậm / nghiêng / gạch chân, màu), **không chèn ảnh / video / audio**: tệp nằm trong thư viện của course, mà Take note không thuộc course.
@@ -965,3 +970,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 15/11/2026 (phiên 9): mốc 7 · đợt 7.6 hồi quy và nghiệm thu, bản `0.7.8`: rà soát theo §13 mục 6, 6b, 7 (không sửa mã app), thêm `e2e/m7-nghiem-thu.spec.ts` (5 ca), viết `docs/KIEM-THU-TAY-MOC-7.md`. Test: chưa chạy.
 - 15/11/2026 (phiên 9): chạy test `0.7.8`: đơn vị 328/328; trình duyệt 368/368 sau sửa 1 ca kiểm mới (lỗi cú pháp trong tệp kiểm); `m2-editor` Ctrl C/V/D/X đỏ một lần rồi xanh (không ổn định).
 - 15/11/2026 (phiên 9): đóng phiên: đẩy nhánh, gộp `main`.
+- 16/11/2026 (phiên 10): rà soát Panel mốc ≤ 6 theo chuẩn Panel Task (đọc mã, chụp 14 trạng thái); người dùng cho phép sửa đặc tả: áp "Panel card theo cấp" vào `SPEC.md` bản 1.8 (§8.5.1), `CARD-QUIZ-CHI-TIET.md`, `WIREFRAME.md`. Chưa code, số phiên bản giữ `0.7.8`.
