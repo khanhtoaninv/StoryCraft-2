@@ -372,4 +372,8 @@ Nhận xét chung (cảm giác dùng cả phiên, điều muốn giữ nguyên):
 
 Mỗi lần code xong, từng mục đã sửa sẽ được thêm vào đây để người dùng kiểm lại trong app. Tick khi đúng ý; nếu chưa đúng thì ghi vào dòng "Ý kiến" của mục đó (ở trên) hoặc ngay dưới mục. Mã mục trùng mã đối tượng để truy ngược.
 
-(Chưa có mục nào.)
+### Bản 0.7.14 (đợt 1)
+- [ ] D2-1: ở thanh bên, kéo một đối tượng vào **giữa** hàng Block khác thì vào trong Block đó; kéo lên mép trên / mép dưới một hàng thì nằm trước / sau hàng đó (kể cả khác Block).
+- [ ] D2-1: Ctrl C (hoặc Ctrl X), chọn Block đích, Ctrl V thì dán vào cuối Block đích. Chọn một đối tượng rồi Ctrl V thì dán ngay sau đối tượng đó.
+- [ ] E3: kéo vạch giữa hai nửa thanh bên để chia lại; nháy đúp vạch để về chia đôi; tải lại trang vẫn giữ.
+- [ ] Danh sách trong Lesson plan / Take note hiện dấu • hoặc số khi soạn.

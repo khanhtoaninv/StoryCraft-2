@@ -1095,3 +1095,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 17/11/2026 (phiên 15): đồng bộ ý kiến dùng thử lần 5 (rev 5675, không có ý kiến mới có chữ; `01cf3b3`); đóng phiên, gộp `main`.
 - 16/11/2026 (phiên 14): đóng phiên sau chạy test `0.7.13` (đẩy nhánh, gộp `main`).
 - 16/11/2026 (phiên 14): chạy test `0.7.13`: đơn vị 364/364; trình duyệt 391/411 lần đầu, sửa nhãn nút ▲▼ (mã) và 8 test cũ theo giao diện mới; chạy lại 411/411 xanh. Bản giữ `0.7.13`.
+- 16/11/2026 (phiên 16): code `0.7.14` (chưa chạy test): đợt D–L 1 theo `docs/KE-HOACH-DOT-D-L.md`: thanh bên kéo đối tượng vào / ra Block khác (`dropInTree`, ba vùng thả), Dán theo đích đang chọn (Block → vào cuối; đối tượng → ngay sau), tay nắm chia hai nửa thanh bên (nhớ tỉ lệ `sc.sidebar.split`), dấu đầu dòng của danh sách trong trình soạn. Kiểm mới `e2e/dot-dl-1.spec.ts` (7 ca). Build, typecheck, lint qua.

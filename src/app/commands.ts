@@ -1372,13 +1372,41 @@ export function paste() {
   clip.pastes++;
   const rootSet = new Set(clip.roots);
   const copies = cloneObjects(clip.objs);
+  // Luật đích của Dán (SPEC §8.6): một Block đang chọn → vào cuối Block; một đối tượng đang chọn →
+  // ngay sau nó; không chọn gì → về cha cũ. Bản gốc đang chọn (vừa chép xong) thì coi như không chọn.
+  const picked = s.sel.length === 1 ? findObj(layer, s.sel[0]) : null;
+  const target = picked && !(samePlace && !clip.cut && rootSet.has(picked.id)) ? picked : null;
+  const into = target?.type === 'block' ? target : null;
+  const after = target && !into ? target : null;
   const newRoots: string[] = [];
   clip.objs.forEach((src, i) => {
     const c = copies[i];
     if (!rootSet.has(src.id)) return;
     newRoots.push(c.id);
     const parentHere = src.parent && findObj(layer, src.parent);
-    if (!parentHere) {
+    if (into) {
+      // Đang chọn một Block: dán vào cuối dòng dàn trang của Block đó.
+      c.parent = into.id;
+      delete c.free;
+      c.sizing ??= { w: 'fill', h: 'fixed' };
+      c.rot = 0;
+      c.order = 1e6 + i;
+    } else if (after) {
+      // Đang chọn một đối tượng: dán ngay sau nó, cùng cha.
+      if (after.parent) {
+        c.parent = after.parent;
+        c.order = (after.order ?? 0) + 0.5 + i * 1e-3;
+        if (after.free) c.free = true;
+        else {
+          delete c.free;
+          c.sizing ??= { w: 'fill', h: 'fixed' };
+        }
+      } else {
+        c.parent = null;
+        delete c.order;
+        delete c.free;
+      }
+    } else if (!parentHere) {
       c.parent = null;
       delete c.order;
       delete c.free;
@@ -1776,6 +1804,42 @@ export function moveToBlock(ids: string[], drop: DropSpec) {
     store.select(roots, { scope: drop.blockId, groupScope: null });
     if (drop.blockId) warnDepth(drop.blockId);
   }
+}
+
+/**
+ * Kéo thả trên cây ở thanh bên (SPEC §8.2): đưa `ids` tới trước / sau hàng `targetId`, hoặc vào trong
+ * nếu hàng đích là Block. Khác cha thì chuyển cha; Block gốc của Task không dời và không có "trước / sau".
+ */
+export function dropInTree(ids: string[], targetId: string, where: 'before' | 'after' | 'inside') {
+  const { layer } = cur();
+  const target = findObj(layer, targetId);
+  if (!target) return;
+  const rootId = taskRootId(layer);
+  const roots = rootsOnly(layer, ids).filter(
+    (id) => id !== targetId && id !== rootId && !descendantIds(layer, id).includes(targetId),
+  );
+  if (!roots.length) return;
+  if (targetId === rootId) where = 'inside';
+  if (where === 'inside') {
+    if (target.type !== 'block') return;
+    return moveToBlock(roots, { blockId: targetId, index: 9999 });
+  }
+  const parent = target.parent ?? null;
+  const sameParent = roots.every((id) => (findObj(layer, id)?.parent ?? null) === parent);
+  if (!parent) {
+    // Cấp layer: hàng trên ở thanh bên = nằm trên ở màn thao tác (thứ tự mảng đảo lại).
+    if (sameParent && roots.length === 1)
+      return moveObjectBefore(roots[0], targetId, where === 'before');
+    return moveToBlock(roots, { blockId: null, index: 0 });
+  }
+  if (sameParent && roots.length === 1 && !findObj(layer, roots[0])?.free && !target.free)
+    return moveObjectBefore(roots[0], targetId, where === 'after');
+  const flow = childrenOf(layer, parent).filter((o) => !o.free && !roots.includes(o.id));
+  const at = flow.findIndex((o) => o.id === targetId);
+  moveToBlock(roots, {
+    blockId: parent,
+    index: at < 0 ? 9999 : at + (where === 'after' ? 1 : 0),
+  });
 }
 
 /** Bật / tắt "Tự do trong Block" cho các đối tượng đang nằm trong Block (giữ đúng chỗ đang hiển thị). */

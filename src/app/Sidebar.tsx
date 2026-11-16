@@ -1,6 +1,12 @@
 // Thanh bên chia hai nửa: nửa trên Scene / Slide; nửa dưới Layer của slide đang mở, mỗi layer
 // chứa cây đối tượng của nó (đối tượng chỉ hiện ở layer). Trash là thanh ngang dưới màn thao tác.
-import { useState, type DragEvent, type ReactNode } from 'react';
+import {
+  useRef,
+  useState,
+  type DragEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import { childrenOf, ownedLayersOf, tasksOf, typeName } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, ObjType } from '../core/types';
@@ -22,7 +28,7 @@ import {
   duplicateScene,
   duplicateSlide,
   moveLayer,
-  moveObjectBefore,
+  dropInTree,
   moveSlide,
   renameLayer,
   renameObject,
@@ -108,6 +114,36 @@ function dropProps(type: 'slide' | 'layer' | 'obj', onDrop: (id: string) => void
   };
 }
 
+/** Vùng thả trên một hàng đối tượng: trước, sau, hoặc vào trong (chỉ khi hàng là Block). */
+type DropZone = 'before' | 'after' | 'inside';
+function zoneOf(e: DragEvent, isBlock: boolean): DropZone {
+  const r = e.currentTarget.getBoundingClientRect();
+  const t = (e.clientY - r.top) / (r.height || 1);
+  if (isBlock) return t < 0.25 ? 'before' : t > 0.75 ? 'after' : 'inside';
+  return t < 0.5 ? 'before' : 'after';
+}
+/** Thả lên hàng đối tượng (SPEC §8.2): đổi thứ tự, chuyển sang Block khác, hoặc đưa vào trong Block. */
+function objDropProps(isBlock: boolean, onDrop: (id: string, zone: DropZone) => void) {
+  return {
+    onDragOver: (e: DragEvent) => {
+      if (dragging?.type !== 'obj') return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.setAttribute('data-drop', zoneOf(e, isBlock));
+    },
+    onDragLeave: (e: DragEvent) => e.currentTarget.removeAttribute('data-drop'),
+    onDrop: (e: DragEvent) => {
+      e.currentTarget.removeAttribute('data-drop');
+      if (dragging?.type !== 'obj') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = dragging.id;
+      dragging = null;
+      onDrop(id, zoneOf(e, isBlock));
+    },
+  };
+}
+
 /** Chạy một lệnh trên đối tượng của `layerId`: vào layer đó trước nếu đang soạn layer khác. */
 function inLayer(layerId: string, fn: () => void) {
   if (store.getState().layerId !== layerId) store.gotoLayer(layerId);
@@ -177,8 +213,12 @@ function ObjRow({
           inLayer(layer.id, () => selectDirect(o.id, additive));
         }}
         {...dragProps('obj', o.id)}
-        {...dropProps('obj', (id) =>
-          inLayer(layer.id, () => moveObjectBefore(id, o.id, !o.parent)),
+        {...objDropProps(o.type === 'block', (id, zone) =>
+          inLayer(layer.id, () => {
+            // Hàng đang kéo thuộc vùng chọn thì kéo cả vùng chọn.
+            const sel = store.getState().sel;
+            dropInTree(sel.includes(id) ? sel : [id], o.id, zone);
+          }),
         )}
       >
         <span className="sb-kind" style={{ color: kindVar(o.type) }} title={typeName(o.type)}>
@@ -405,6 +445,14 @@ function LayerNode({
   );
 }
 
+/** Phần nhỏ nhất của một nửa thanh bên (tỉ lệ), và ít nhất khoảng 3 hàng khi biết chiều cao. */
+const SPLIT_MIN = 0.15;
+function clampSplit(v: unknown, height?: number): number {
+  const n = typeof v === 'number' && Number.isFinite(v) ? v : 0.5;
+  const min = height ? Math.max(SPLIT_MIN, Math.min(0.45, 110 / height)) : SPLIT_MIN;
+  return Math.min(1 - min, Math.max(min, n));
+}
+
 export function Sidebar({ width }: { width: number }) {
   const course = useEditor((s) => s.course)!;
   const slideId = useEditor((s) => s.slideId);
@@ -430,10 +478,36 @@ export function Sidebar({ width }: { width: number }) {
     .reverse()
     .filter((l) => l.kind !== 'task' && !nested.has(l.id));
   const setOpen = (id: string, open: boolean) => setLayerOpen({ ...layerOpen, [id]: open });
+  // Chia hai nửa (SPEC §8.1): mặc định bằng nhau, kéo chia lại được; nhớ theo tỉ lệ.
+  const [split, setSplitState] = useState<number>(() => clampSplit(readPref('sidebar.split', 0.5)));
+  const asideRef = useRef<HTMLElement>(null);
+  const setSplit = (v: number) => {
+    const next = clampSplit(v, asideRef.current?.clientHeight);
+    setSplitState(next);
+    writePref('sidebar.split', next);
+  };
+  const splitDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const box = asideRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const move = (ev: PointerEvent) => setSplit((ev.clientY - box.top) / (box.height || 1));
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
 
   return (
-    <aside className="sidebar" style={{ width }} data-testid="sidebar">
-      <div className="sb-part" role="tree" aria-label="Scene và slide" data-testid="sb-slides">
+    <aside className="sidebar" style={{ width }} data-testid="sidebar" ref={asideRef}>
+      <div
+        className="sb-part"
+        role="tree"
+        aria-label="Scene và slide"
+        data-testid="sb-slides"
+        style={{ flexGrow: split }}
+      >
         <div className="sb-head">
           <h2 className="region-title">Scene / Slide</h2>
           <IconButton icon="plus" label="Thêm scene" onClick={addScene} />
@@ -518,7 +592,34 @@ export function Sidebar({ width }: { width: number }) {
         })}
       </div>
 
-      <div className="sb-part" role="tree" aria-label="Layer và đối tượng" data-testid="sb-layers">
+      <div
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Chia vùng Scene / Slide và Layer / Đối tượng"
+        aria-valuemin={Math.round(SPLIT_MIN * 100)}
+        aria-valuemax={Math.round((1 - SPLIT_MIN) * 100)}
+        aria-valuenow={Math.round(split * 100)}
+        title="Kéo để chia lại; nháy đúp để chia đôi"
+        tabIndex={0}
+        className="sb-split"
+        data-testid="sb-split"
+        onPointerDown={splitDown}
+        onDoubleClick={() => setSplit(0.5)}
+        onKeyDown={(e) => {
+          const step = e.shiftKey ? 0.1 : 0.02;
+          if (e.key === 'ArrowUp') setSplit(split - step);
+          else if (e.key === 'ArrowDown') setSplit(split + step);
+          else return;
+          e.preventDefault();
+        }}
+      />
+      <div
+        className="sb-part"
+        role="tree"
+        aria-label="Layer và đối tượng"
+        data-testid="sb-layers"
+        style={{ flexGrow: 1 - split }}
+      >
         <div className="sb-head">
           <h2 className="region-title">Layer / Đối tượng</h2>
           <IconButton icon="plus" label="Thêm layer" onClick={addLayer} />

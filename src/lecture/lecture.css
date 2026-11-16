@@ -1009,8 +1009,26 @@ div.lt-lesson__title {
 }
 .lt-noteed__text[data-kind='ul'],
 .lt-noteed__text[data-kind='ol'] {
-  padding-left: 1.2em;
-  border-left: 2px solid var(--ne-line);
+  padding-left: 1.8em;
+}
+/* Dấu đầu dòng của danh sách khi sửa (mỗi dòng là một mục). */
+.lt-noteed__row[data-list] {
+  position: relative;
+}
+.lt-noteed__marks {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1.5em;
+  pointer-events: none;
+  user-select: none;
+  font-size: var(--ne-p);
+  line-height: 1.45;
+  color: var(--ne-muted);
+}
+.lt-noteed__marks > span {
+  position: absolute;
+  right: 0;
+  white-space: nowrap;
 }
 .lt-noteed__text[data-placeholder]:empty::before,
 .lt-noteed__text[data-placeholder][data-empty]:not(:focus)::before {

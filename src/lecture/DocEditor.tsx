@@ -81,6 +81,70 @@ const MEDIA_NAME: Record<FigBlock['kind'], string> = {
 const atomName = (b: DocBlock) =>
   b.t === 'fig' ? MEDIA_NAME[b.kind] : b.t === 'hr' ? 'Đường kẻ' : 'Bảng';
 
+/** Vị trí dọc (px, hệ của `el`) của đầu mỗi dòng trong vùng sửa danh sách (mỗi dòng là một mục). */
+function lineTops(el: HTMLElement): number[] {
+  const box = el.getBoundingClientRect();
+  const k = box.width / (el.offsetWidth || 1) || 1;
+  const tops: number[] = [];
+  const range = document.createRange();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let pending = true;
+  const mark = (node: Node, at: number, len: number) => {
+    range.setStart(node, at);
+    range.setEnd(node, Math.min(len, at + 1));
+    const r = range.getClientRects()[0] ?? range.getBoundingClientRect();
+    tops.push((r.top - box.top) / k);
+  };
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n.nodeType === Node.TEXT_NODE) {
+      const t = n.textContent ?? '';
+      for (let i = 0; i < t.length; i++) {
+        if (pending && t[i] !== '\n') {
+          mark(n, i, t.length);
+          pending = false;
+        }
+        if (t[i] === '\n') pending = true;
+      }
+    } else if ((n as Element).tagName === 'BR') {
+      if (pending) tops.push(((n as Element).getBoundingClientRect().top - box.top) / k);
+      pending = true;
+    }
+  }
+  return tops.length ? tops : [0];
+}
+/** Dấu đầu dòng (• hoặc số) cạnh vùng sửa danh sách: vẽ theo vị trí thật của từng dòng. */
+function ListMarks({ prefix, kind, host }: { prefix: string; kind: 'ul' | 'ol'; host: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tops, setTops] = useState<number[]>([0]);
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement?.querySelector<HTMLElement>(`[data-block="${host}"]`);
+    if (!el) return;
+    const run = () => {
+      const next = lineTops(el);
+      setTops((old) =>
+        old.length === next.length && old.every((v, i) => Math.abs(v - next[i]) < 0.5) ? old : next,
+      );
+    };
+    run();
+    el.addEventListener('input', run);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run);
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('input', run);
+      ro?.disconnect();
+    };
+  });
+  return (
+    <div className={`${prefix}__marks`} ref={ref} aria-hidden="true" data-testid="list-marks">
+      {tops.map((top, i) => (
+        <span key={i} style={{ top }}>
+          {kind === 'ul' ? '•' : `${i + 1}.`}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** Chữ của khối khi sửa: danh sách là các dòng. */
 const blockText = (b: DocBlock) => (isAtom(b) ? '' : isList(b) ? listToLines(b.items) : b.html);
 /** Đổi kiểu khối, giữ nội dung. */
@@ -1041,7 +1105,12 @@ export function DocEditor({
               </li>
             );
           return (
-            <li key={`t${i}:${b.t}:${blockText(b)}`} className={`${prefix}__row`}>
+            <li
+              key={`t${i}:${b.t}:${blockText(b)}`}
+              className={`${prefix}__row`}
+              data-list={isList(b) ? b.t : undefined}
+            >
+              {isList(b) && <ListMarks prefix={prefix} kind={b.t} host={String(i)} />}
               {textCell(b, i)}
             </li>
           );
