@@ -5,6 +5,7 @@ import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
 import type { Layer, LayerKind, Obj, Slide, Trigger } from '../core/types';
+import { clampLessonBox } from '../lecture/lessonLayout';
 import { confirmDialog, toast } from '../ui/overlay';
 import { importAsset } from './commands';
 import { store } from './ctx';
@@ -358,7 +359,8 @@ export function setLayerBox(layerId: string, box: Layer['box'], merge?: string) 
           o.y += box.y - prev.y;
         }
       }
-      l.box = box;
+      // Layer bài học: khung chỉ đặt được trong vùng an toàn, chừa lề cho menu (SPEC §6.11 bản 1.9).
+      l.box = mode === 'frame' && box ? clampLessonBox(box, d.frame) : box;
       // Layer bài học: Block gốc của mọi Task theo khung mới, trong cùng bước hoàn tác (SPEC §6.5).
       if (mode === 'frame') syncTaskRoots(draftSlide(d, slideId), l, d.frame);
     },

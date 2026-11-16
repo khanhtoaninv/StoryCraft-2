@@ -56,6 +56,7 @@ import { unit } from '../lecture/theme';
 import { confirmDialog, toast } from '../ui/overlay';
 import { readPref, writePref } from '../ui/prefs';
 import { store } from './ctx';
+import { infoEditStore } from './infoEdit';
 import { geom, union, type Rect } from './geom';
 import { revealInPanel } from './reveal';
 
@@ -180,6 +181,8 @@ export function enterObject(id: string) {
 /** Esc: lùi đúng một cấp (đang sửa chữ → phần của card → nhóm → Block cha → bỏ chọn). */
 export function escapeLevel() {
   const { s, layer } = cur();
+  // Đang soạn Lesson plan / Take note tại chỗ: Esc thoát chế độ soạn (SPEC §6.12).
+  if (infoEditStore.get()) return infoEditStore.set(null);
   if (s.editing) return store.ui({ editing: null, editPath: null });
   if (s.cropping) return store.ui({ cropping: null });
   // Đang ở một phần của card / quiz (hoặc một đáp án của Quiz đối tượng): chỉ thoát phần, giữ chọn card.

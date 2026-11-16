@@ -53,6 +53,9 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   bulb: (
     <path d="M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z" />
   ),
+  book: (
+    <path d="M12 6.5C10.300 5.200 8 4.500 4.500 4.500v13c3.500 0 5.800.700 7.500 2 1.700-1.300 4-2 7.500-2v-13c-3.500 0-5.800.700-7.500 2zM12 6.500v13" />
+  ),
   focus: (
     <>
       <circle cx="12" cy="12" r="3" />
@@ -79,6 +82,7 @@ const CONTROL_ICONS = new Set([
   'shrink',
   'script',
   'focus',
+  'book',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

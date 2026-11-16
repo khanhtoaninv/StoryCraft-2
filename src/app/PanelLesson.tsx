@@ -203,6 +203,20 @@ export function LessonSections({ layer }: { layer: Layer }) {
             <option value="waves">Sóng</option>
           </select>
         </Row>
+        <Row label="Nền khung">
+          <Switch
+            label="Nền của khung nội dung"
+            checked={shell.frame?.bg !== false}
+            onChange={(v) => setShell(layer.id, { frame: { ...(shell.frame ?? {}), bg: v } })}
+          />
+        </Row>
+        <Row label="Viền khung">
+          <Switch
+            label="Viền của khung nội dung"
+            checked={!!shell.frame?.border}
+            onChange={(v) => setShell(layer.id, { frame: { ...(shell.frame ?? {}), border: v } })}
+          />
+        </Row>
         <Row label="Focus bật sẵn">
           <Switch
             label="Focus bật sẵn khi mở bài học"
@@ -222,7 +236,10 @@ export function LessonSections({ layer }: { layer: Layer }) {
             }
           />
         </Row>
-        <p className="empty">Họa tiết nền và Focus thấy được khi dạy (đợt 7.4).</p>
+        <p className="empty">
+          Họa tiết nền và Focus thấy được khi dạy. Viền tắt thì chỉ Task có viền chỉnh riêng mới có
+          viền.
+        </p>
       </Section>
     </>
   );

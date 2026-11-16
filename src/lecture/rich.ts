@@ -1,5 +1,6 @@
-// Chữ có định dạng trong dòng (SPEC §3, Text): đậm, nghiêng, gạch chân, màu, cỡ.
-// Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">.
+// Chữ có định dạng trong dòng (SPEC §3, Text): đậm, nghiêng, gạch chân, màu, cỡ, liên kết.
+// Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">,
+// <a href="http(s)://… | mailto:…">.
 // Chuỗi không có thẻ nào là chữ thường (giữ nguyên dữ liệu cũ). Xuống dòng là ký tự "\n".
 export interface Run {
   text: string;
@@ -10,10 +11,22 @@ export interface Run {
   color?: string;
   /** Hệ số cỡ chữ so với cỡ của đối tượng (ví dụ 0,75 hoặc 1,5). */
   size?: number;
+  /** Liên kết (SPEC §6.12): chỉ `http`, `https`, `mailto`. */
+  href?: string;
 }
 
-const TAG = /<(\/?)(b|i|u|span)((?:\s+data-(?:color|size)="[^"<>]*")*)\s*>/g;
-export const isRich = (s: string): boolean => /<(b|i|u|span)[\s>]/.test(s);
+const TAG = /<(\/?)(b|i|u|span|a)((?:\s+(?:data-(?:color|size)|href)="[^"<>]*")*)\s*>/g;
+export const isRich = (s: string): boolean => /<(b|i|u|span|a)[\s>]/.test(s);
+
+/** Địa chỉ liên kết được phép: `http`, `https`, `mailto`; còn lại (kể cả `javascript:`) trả null. */
+export function safeHref(raw: string | null | undefined): string | null {
+  const s = (raw ?? '').trim();
+  if (!s || /[\s<>"]/.test(s)) return null;
+  if (/^(https?:\/\/|mailto:)[^\s]+$/i.test(s)) return s;
+  // Người dùng gõ thiếu giao thức ("example.com/a"): coi là https.
+  if (/^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(s)) return `https://${s}`;
+  return null;
+}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -22,8 +35,10 @@ const sameFormat = (a: Run, b: Run) =>
   !!a.i === !!b.i &&
   !!a.u === !!b.u &&
   a.color === b.color &&
-  (a.size ?? 1) === (b.size ?? 1);
-const formatted = (r: Run) => !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1));
+  (a.size ?? 1) === (b.size ?? 1) &&
+  (a.href ?? '') === (b.href ?? '');
+const formatted = (r: Run) =>
+  !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1) || r.href);
 
 /** Gộp các đoạn liền nhau cùng định dạng, bỏ đoạn rỗng. */
 export function normalizeRuns(runs: Run[]): Run[] {
@@ -55,7 +70,10 @@ export function parseRich(s: string): Run[] {
     if (tag === 'b') cur.b = true;
     else if (tag === 'i') cur.i = true;
     else if (tag === 'u') cur.u = true;
-    else {
+    else if (tag === 'a') {
+      const href = safeHref(unesc(/href="([^"]*)"/.exec(attrs)?.[1] ?? '').replace(/&quot;/g, '"'));
+      if (href) cur.href = href;
+    } else {
       const color = /data-color="([^"]*)"/.exec(attrs)?.[1];
       const size = Number(/data-size="([^"]*)"/.exec(attrs)?.[1]);
       if (color && /^(token:color\.[\w-]+|#[0-9a-fA-F]{6})$/.test(color)) cur.color = color;
@@ -81,6 +99,7 @@ export function serializeRuns(input: Run[]): string {
         const a = `${r.color ? ` data-color="${r.color}"` : ''}${r.size && r.size !== 1 ? ` data-size="${r.size}"` : ''}`;
         t = `<span${a}>${t}</span>`;
       }
+      if (r.href) t = `<a href="${esc(r.href).replace(/"/g, '&quot;')}">${t}</a>`;
       return t;
     })
     .join('');

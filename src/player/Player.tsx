@@ -462,6 +462,7 @@ export function Player({
                   commands: rt.taskCommands(task).map((c) => ({
                     id: c.id,
                     label: c.label,
+                    icon: c.icon,
                     active: c.active?.(rt, task),
                   })),
                   onCommand: (id) => rt.runTaskCommand(id),

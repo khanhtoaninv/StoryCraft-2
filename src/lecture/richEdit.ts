@@ -1,7 +1,7 @@
 // Sửa chữ có định dạng tại chỗ: đọc DOM của vùng đang gõ thành chuỗi chuẩn (src/lecture/rich.ts)
 // và áp định dạng cho phần chữ đang bôi.
 import type { Theme } from '../core/types';
-import { normalizeRuns, serializeRuns, type Run } from './rich';
+import { normalizeRuns, safeHref, serializeRuns, type Run } from './rich';
 import { colorOf } from './theme';
 
 type Fmt = Omit<Run, 'text'>;
@@ -56,6 +56,10 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       st.textDecorationLine.includes('underline')
     )
       f.u = true;
+    if (node.tagName === 'A') {
+      const href = safeHref(node.getAttribute('href'));
+      if (href) f.href = href;
+    }
     const dataColor = node.dataset.color;
     const fontColor = node.tagName === 'FONT' ? node.getAttribute('color') : null;
     if (fontColor) f.color = colorRef(fontColor) ?? f.color;
@@ -85,7 +89,8 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
 }
 
 export type InlineCommand =
-  | { kind: 'bold' | 'italic' | 'underline' | 'clear' }
+  | { kind: 'bold' | 'italic' | 'underline' | 'clear' | 'unlink' }
+  | { kind: 'link'; value: string }
   | { kind: 'color'; value: string }
   | { kind: 'size'; value: 'small' | 'normal' | 'large' };
 
@@ -105,6 +110,9 @@ export function applyInline(cmd: InlineCommand): void {
         delete el.dataset.size;
         el.removeAttribute('style');
       });
+  } else if (cmd.kind === 'link') {
+    const href = safeHref(cmd.value);
+    if (href) exec('createLink', href);
   } else if (cmd.kind === 'color') exec('foreColor', cmd.value);
   else if (cmd.kind === 'size') {
     exec('fontSize', { small: '2', normal: '3', large: '5' }[cmd.value]);

@@ -5,7 +5,9 @@ import {
   linesToList,
   listToLines,
   mergeBack,
+  newTable,
   parseDoc,
+  resizeTable,
   serializeDoc,
   splitBlock,
   type DocBlock,
@@ -88,5 +90,96 @@ describe('soạn Note liền mạch (kiểm tay lần 4, F18)', () => {
       { t: 'p', html: 's' },
     ];
     expect(mergeBack(l, 1, 's')).toEqual([{ t: 'ul', items: ['cat', 'dogs'] }]);
+  });
+});
+
+describe('khối mới của trình soạn dùng chung (SPEC §6.12 bản 1.9)', () => {
+  const blocks: DocBlock[] = [
+    { t: 'h2', html: 'Việc' },
+    { t: 'todo', html: 'In <b>phiếu</b>', on: true },
+    { t: 'todo', html: 'Mượn loa', on: false },
+    { t: 'hr' },
+    {
+      t: 'table',
+      rows: [
+        ['Bước', 'Phút'],
+        ['Warm-up', '<i>3</i>'],
+      ],
+    },
+    { t: 'fig', kind: 'image', src: 'asset:a_1', w: 60 },
+    { t: 'p', html: 'Hết' },
+  ];
+
+  it('ghi rồi đọc lại giống hệt', () => {
+    const s = serializeDoc(blocks);
+    expect(s).toContain('<p data-todo="1">In <b>phiếu</b></p><p data-todo="0">Mượn loa</p><hr>');
+    expect(s).toContain('<table><tr><td>Bước</td><td>Phút</td></tr>');
+    expect(s).toContain('<figure data-kind="image" data-src="asset:a_1" data-w="60"></figure>');
+    expect(parseDoc(s)).toEqual(blocks);
+  });
+
+  it('độ rộng ảnh: 100 hoặc sai thì bỏ, nhỏ quá thì về 20; video / audio không có độ rộng', () => {
+    const s = serializeDoc([
+      { t: 'fig', kind: 'image', src: 'a', w: 100 },
+      { t: 'fig', kind: 'image', src: 'b', w: 5 },
+      { t: 'fig', kind: 'video', src: 'c', w: 50 },
+    ]);
+    expect(parseDoc(s)).toEqual([
+      { t: 'fig', kind: 'image', src: 'a' },
+      { t: 'fig', kind: 'image', src: 'b', w: 20 },
+      { t: 'fig', kind: 'video', src: 'c' },
+    ]);
+  });
+
+  it('thẻ lạ được bỏ qua, các khối khác vẫn đọc đúng', () => {
+    const s = '<p>a</p><blockquote>lạ</blockquote><video src="x"></video><p>b</p><hr>';
+    expect(parseDoc(s)).toEqual([{ t: 'p', html: 'a' }, { t: 'p', html: 'b' }, { t: 'hr' }]);
+  });
+
+  it('bảng: hàng thiếu ô được thêm ô trống; bảng không có ô thì bỏ', () => {
+    expect(parseDoc('<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>')).toEqual([
+      {
+        t: 'table',
+        rows: [
+          ['a', 'b'],
+          ['c', ''],
+        ],
+      },
+    ]);
+    expect(parseDoc('<p>x</p><table></table>')).toEqual([{ t: 'p', html: 'x' }]);
+  });
+
+  it('thêm / bớt hàng và cột cuối của bảng; không bớt dưới 1 × 1', () => {
+    let t = newTable();
+    expect(t.rows).toEqual([
+      ['', ''],
+      ['', ''],
+    ]);
+    t = resizeTable(t, 'row', 1);
+    t = resizeTable(t, 'col', 1);
+    expect(t.rows.length).toBe(3);
+    expect(t.rows.every((r) => r.length === 3)).toBe(true);
+    t = resizeTable(resizeTable(resizeTable(t, 'row', -1), 'row', -1), 'row', -1);
+    t = resizeTable(resizeTable(resizeTable(t, 'col', -1), 'col', -1), 'col', -1);
+    expect(t.rows).toEqual([['']]);
+  });
+
+  it('Enter ở mục checklist: mục mới chưa đánh dấu; gộp ngược giữ ô đánh dấu của mục trên', () => {
+    const out = splitBlock([{ t: 'todo', html: 'ab', on: true }], 0, 'a', 'b');
+    expect(out).toEqual([
+      { t: 'todo', html: 'a', on: true },
+      { t: 'todo', html: 'b', on: false },
+    ]);
+    expect(mergeBack(out, 1, 'b')).toEqual([{ t: 'todo', html: 'ab', on: true }]);
+  });
+
+  it('không gộp ngược vào đường kẻ / bảng; chèn khối sau đường kẻ', () => {
+    const b: DocBlock[] = [{ t: 'hr' }, { t: 'p', html: 'x' }];
+    expect(mergeBack(b, 1, 'x')).toBeNull();
+    expect(insertAtCaret(b, { i: 0 }, newTable(1, 1))).toEqual([
+      { t: 'hr' },
+      { t: 'table', rows: [['']] },
+      { t: 'p', html: 'x' },
+    ]);
   });
 });

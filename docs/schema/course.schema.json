@@ -282,6 +282,11 @@
             "focus": {
               "type": "object", "additionalProperties": false,
               "properties": { "default": { "type": "boolean" }, "dim": { "type": "number", "minimum": 0.5, "maximum": 0.95 } }
+            },
+            "frame": {
+              "type": "object", "additionalProperties": false,
+              "description": "nền và viền của khung nội dung (bản 1.9); vắng mặt: nền bật, viền theo Task",
+              "properties": { "bg": { "type": "boolean" }, "border": { "type": "boolean" } }
             }
           }
         }

@@ -2,12 +2,14 @@
 // của layer bài học (SPEC §6.12). Phần soạn dùng chung nằm ở src/lecture/DocEditor.tsx; tệp này là lớp
 // vỏ của Panel (nút chèn ảnh / video / audio, hàng media) và chỗ lưu của từng loại. Nội dung thuộc
 // course đi qua hàm chỉnh sửa trung tâm; Take note lưu ở kho riêng theo tài khoản, ngoài course.
+import type { CSSProperties, ReactNode } from 'react';
 import { draftLayer } from '../core/store';
 import type { Course, Layer, NoteData, Obj } from '../core/types';
 import {
   insertAtCaret,
   parseDoc,
   serializeDoc,
+  type DocBlock,
   type DocCaret,
   type MediaKind,
 } from '../lecture/doc';
@@ -24,9 +26,41 @@ import { assetName, attachAsset, FileButton } from './panelKit';
 import { setLesson } from './taskOps';
 
 const MEDIA_LABEL: Record<MediaKind, string> = { image: 'Ảnh', video: 'Video', audio: 'Audio' };
+/** Tên khối trong câu hỏi xóa. */
+const blockLabel = (b: DocBlock) =>
+  b.t === 'fig' ? MEDIA_LABEL[b.kind] : b.t === 'table' ? 'Bảng' : 'Đường kẻ';
 
-/** Trình soạn ở Panel. `addMedia` không có = nội dung chỉ có chữ (không chèn tệp). */
-function PanelDocEditor({
+/** Lớp vỏ của trình soạn: ở Panel (token UI của app) hoặc trong khung bài học trên màn thao tác. */
+export interface DocSkin {
+  prefix: string;
+  btnClass: string;
+  selectClass: string;
+  /** Lớp của nút chèn tệp. */
+  fileClass: string;
+  /** Hàng media gọn (ảnh nhỏ, tên tệp, nút) hay vẽ ảnh thật có tay cầm đổi cỡ. */
+  compactFig: boolean;
+  testId: string;
+}
+const PANEL_SKIN: DocSkin = {
+  prefix: 'pn-note-doc',
+  btnClass: 'ui-btn ui-btn--line pn-toggle',
+  selectClass: 'ui-input',
+  fileClass: 'ui-btn ui-btn--line',
+  compactFig: true,
+  testId: 'note-blocks',
+};
+/** Trong khung bài học: lớp `lt-noteed` lấy màu, cỡ từ token theme (biến đặt ở `style`). */
+export const STAGE_SKIN: DocSkin = {
+  prefix: 'lt-noteed',
+  btnClass: '',
+  selectClass: '',
+  fileClass: 'lt-noteed__btn',
+  compactFig: false,
+  testId: 'stage-info-blocks',
+};
+
+/** Trình soạn của app. `addMedia` không có = nội dung không chèn ảnh / video / audio. */
+export function AppDocEditor({
   course,
   body,
   fresh,
@@ -34,6 +68,9 @@ function PanelDocEditor({
   onDraft,
   label,
   addMedia,
+  skin = PANEL_SKIN,
+  style,
+  barEnd,
 }: {
   course: Course;
   body: string;
@@ -44,6 +81,9 @@ function PanelDocEditor({
   label: string;
   /** Tải tệp vào thư viện rồi chèn khối media tại con trỏ (một bước hoàn tác). */
   addMedia?: (f: File, kind: MediaKind, at: DocCaret | null) => void;
+  skin?: DocSkin;
+  style?: CSSProperties;
+  barEnd?: ReactNode;
 }) {
   return (
     <DocEditor
@@ -52,45 +92,62 @@ function PanelDocEditor({
       fresh={fresh}
       onSave={onSave}
       onDraft={onDraft}
-      prefix="pn-note-doc"
-      btnClass="ui-btn ui-btn--line pn-toggle"
-      selectClass="ui-input"
+      prefix={skin.prefix}
+      btnClass={skin.btnClass}
+      selectClass={skin.selectClass}
       label={label}
       placeholder={`Viết nội dung ${label}…`}
-      testId="note-blocks"
-      confirmRemove={async (b) =>
+      testId={skin.testId}
+      style={style}
+      barEnd={barEnd}
+      confirmRemove={async (b, what) =>
         (
           await confirmDialog({
-            title: `Xóa ${MEDIA_LABEL[b.kind].toLowerCase()} khỏi ${label}?`,
-            body: 'Hoàn tác được bằng Ctrl Z. Tệp vẫn còn trong thư viện của course.',
-            confirmLabel: 'Xóa',
+            title:
+              what === 'block'
+                ? `Xóa ${blockLabel(b).toLowerCase()} khỏi ${label}?`
+                : `Bớt ${what === 'row' ? 'hàng' : 'cột'} cuối của bảng?`,
+            body:
+              what !== 'block'
+                ? 'Chữ trong các ô bị bớt sẽ mất.'
+                : b.t === 'fig'
+                  ? 'Tệp vẫn còn trong thư viện của course.'
+                  : b.t === 'table'
+                    ? 'Chữ trong các ô sẽ mất.'
+                    : undefined,
+            confirmLabel: what === 'block' ? 'Xóa' : 'Bớt',
             danger: true,
           })
         ).ok
+      }
+      quickBar={
+        addMedia &&
+        ((h) => (
+          <FileButton
+            label="+ Ảnh"
+            accept="image/*"
+            testId="note-add-image"
+            className={skin.fileClass}
+            onMouseDown={h.keep}
+            onFile={(f) => addMedia(f, 'image', h.caret())}
+          />
+        ))
       }
       insertBar={
         addMedia &&
         ((h) => (
           <>
             <FileButton
-              label="+ Ảnh"
-              accept="image/*"
-              testId="note-add-image"
-              className="ui-btn ui-btn--line"
-              onMouseDown={h.keep}
-              onFile={(f) => addMedia(f, 'image', h.caret())}
-            />
-            <FileButton
               label="+ Video"
               accept="video/*"
               testId="note-add-video"
-              className="ui-btn ui-btn--line"
+              className={skin.fileClass}
               onMouseDown={h.keep}
               onFile={(f) => addMedia(f, 'video', h.caret())}
             />
             <button
               type="button"
-              className="ui-btn ui-btn--line"
+              className={skin.fileClass}
               onMouseDown={h.keep}
               onClick={async () => {
                 const r = await confirmDialog({
@@ -112,45 +169,62 @@ function PanelDocEditor({
               label="+ Audio"
               accept="audio/*"
               testId="note-add-audio"
-              className="ui-btn ui-btn--line"
+              className={skin.fileClass}
               onMouseDown={h.keep}
               onFile={(f) => addMedia(f, 'audio', h.caret())}
             />
           </>
         ))
       }
-      figRow={(b, i, t) => (
-        <>
-          {b.kind === 'image' && assetSrc(course, b.src) ? (
-            <img src={assetSrc(course, b.src)!} alt="" className="pn-note-doc__img" />
-          ) : (
-            <span className="pn-note-doc__chip">{MEDIA_LABEL[b.kind]}</span>
-          )}
-          <span className="pn-static pn-note-doc__name">{assetName(b.src)}</span>
-          <span className="pn-note-doc__tools">
-            <IconButton
-              icon="up"
-              label={`Đưa khối ${i + 1} lên`}
-              disabled={i === 0}
-              onClick={() => t.move(-1)}
-            />
-            <IconButton
-              icon="down"
-              label={`Đưa khối ${i + 1} xuống`}
-              disabled={i === t.count - 1}
-              onClick={() => t.move(1)}
-            />
-            <IconButton icon="close" label={`Xóa khối ${i + 1}`} onClick={t.remove} />
-          </span>
-        </>
-      )}
+      figRow={
+        !skin.compactFig
+          ? undefined
+          : (b, i, t) => (
+              <>
+                {b.kind === 'image' && assetSrc(course, b.src) ? (
+                  <img src={assetSrc(course, b.src)!} alt="" className="pn-note-doc__img" />
+                ) : (
+                  <span className="pn-note-doc__chip">{MEDIA_LABEL[b.kind]}</span>
+                )}
+                <span className="pn-static pn-note-doc__name">{assetName(b.src)}</span>
+                {b.kind === 'image' && (
+                  <input
+                    type="range"
+                    className="pn-note-doc__w"
+                    aria-label={`Độ rộng ảnh ở khối ${i + 1} (%)`}
+                    title={`Độ rộng ảnh: ${b.w ?? 100} %`}
+                    min={20}
+                    max={100}
+                    step={5}
+                    value={b.w ?? 100}
+                    onChange={(e) => t.setWidth(Number(e.target.value))}
+                  />
+                )}
+                <span className="pn-note-doc__tools">
+                  <IconButton
+                    icon="up"
+                    label={`Đưa khối ${i + 1} lên`}
+                    disabled={i === 0}
+                    onClick={() => t.move(-1)}
+                  />
+                  <IconButton
+                    icon="down"
+                    label={`Đưa khối ${i + 1} xuống`}
+                    disabled={i === t.count - 1}
+                    onClick={() => t.move(1)}
+                  />
+                  <IconButton icon="close" label={`Xóa khối ${i + 1}`} onClick={t.remove} />
+                </span>
+              </>
+            )
+      }
     />
   );
 }
 const HINT = (
   <p className="pn-note">
-    Enter: đoạn mới. Backspace ở đầu đoạn: nối với đoạn trên. Ảnh / video / audio chèn tại chỗ con
-    trỏ.
+    Enter: đoạn mới. Backspace ở đầu đoạn: nối với đoạn trên. Bôi chọn chữ để đậm, nghiêng, đổi màu,
+    gắn liên kết. Nút + thêm đường kẻ, bảng, video, audio tại chỗ con trỏ.
   </p>
 );
 
@@ -186,7 +260,7 @@ export function NoteSection({ o }: { o: Obj }) {
         />
       </Row>
       <h4 className="pn-subhead">Nội dung</h4>
-      <PanelDocEditor
+      <AppDocEditor
         course={course}
         body={String(note.body ?? '')}
         fresh={() => String(freshNote().body ?? '')}
@@ -213,35 +287,56 @@ export function NoteSection({ o }: { o: Obj }) {
   );
 }
 
-/** Lesson plan của layer bài học (SPEC §6.12): người soạn viết, lưu ở `lesson.plan`. */
-export function PlanEditor({ layer }: { layer: Layer }) {
+/**
+ * Lesson plan của layer bài học (SPEC §6.12): người soạn viết, lưu ở `lesson.plan`. `skin` chọn nơi
+ * soạn: Panel (mặc định) hoặc ngay trong khung bài học trên màn thao tác.
+ */
+export function PlanDoc({
+  layer,
+  skin,
+  style,
+  barEnd,
+}: {
+  layer: Layer;
+  skin?: DocSkin;
+  style?: CSSProperties;
+  barEnd?: ReactNode;
+}) {
   const course = useEditor((s) => s.course)!;
   const slideId = useEditor((s) => s.slideId);
   const fresh = () =>
     store.slide.layers.find((l) => l.id === layer.id)?.lesson?.plan ?? layer.lesson?.plan ?? '';
   return (
+    <AppDocEditor
+      course={course}
+      body={layer.lesson?.plan ?? ''}
+      fresh={fresh}
+      onSave={(plan) => setLesson(layer.id, { plan })}
+      label="Lesson plan"
+      skin={skin}
+      style={style}
+      barEnd={barEnd}
+      addMedia={(f, kind, at) =>
+        importAsset(
+          f,
+          kind,
+          `Thêm ${MEDIA_LABEL[kind].toLowerCase()} vào Lesson plan`,
+          (d, ref) => {
+            const l = draftLayer(d, slideId, layer.id);
+            if (!l.lesson) return;
+            l.lesson.plan = serializeDoc(
+              insertAtCaret(parseDoc(l.lesson.plan), at, { t: 'fig', kind, src: ref }),
+            );
+          },
+        )
+      }
+    />
+  );
+}
+export function PlanEditor({ layer }: { layer: Layer }) {
+  return (
     <div className="pn-note-ed" data-testid="plan-editor">
-      <PanelDocEditor
-        course={course}
-        body={layer.lesson?.plan ?? ''}
-        fresh={fresh}
-        onSave={(plan) => setLesson(layer.id, { plan })}
-        label="Lesson plan"
-        addMedia={(f, kind, at) =>
-          importAsset(
-            f,
-            kind,
-            `Thêm ${MEDIA_LABEL[kind].toLowerCase()} vào Lesson plan`,
-            (d, ref) => {
-              const l = draftLayer(d, slideId, layer.id);
-              if (!l.lesson) return;
-              l.lesson.plan = serializeDoc(
-                insertAtCaret(parseDoc(l.lesson.plan), at, { t: 'fig', kind, src: ref }),
-              );
-            },
-          )
-        }
-      />
+      <PlanDoc layer={layer} />
       <p className="pn-note">Khi dạy, Lesson plan hiện trong khung bài học và chỉ để đọc.</p>
     </div>
   );
@@ -257,7 +352,7 @@ export function TakeNoteEditor({ layer }: { layer: Layer }) {
   return (
     <div className="pn-note-ed" data-testid="takenote-editor">
       {tn.loaded ? (
-        <PanelDocEditor
+        <AppDocEditor
           course={course}
           body={tn.body}
           fresh={tn.fresh}
@@ -279,7 +374,7 @@ export function TakeNoteEditor({ layer }: { layer: Layer }) {
       </p>
       <p className="pn-note">
         Ghi chú riêng của bạn trên máy này: không nằm trong course, không vào tệp xuất, giáo viên
-        khác không thấy. Chỉ có chữ (không chèn tệp).
+        khác không thấy. Không chèn ảnh, video, audio.
       </p>
     </div>
   );

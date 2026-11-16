@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRich, parseRich, plainText, serializeRuns } from './rich';
+import { isRich, parseRich, plainText, safeHref, serializeRuns } from './rich';
 
 describe('chữ có định dạng trong dòng (SPEC §3)', () => {
   it('chữ thường giữ nguyên, kể cả có ký tự < > &', () => {
@@ -50,5 +50,25 @@ describe('chữ có định dạng trong dòng (SPEC §3)', () => {
     const runs = parseRich(s);
     expect(runs.every((r) => !r.color)).toBe(true);
     expect(plainText(s)).toContain('<script>alert(1)</script>');
+  });
+  it('liên kết: ghi rồi đọc lại; chỉ nhận http, https, mailto (SPEC §6.12 bản 1.9)', () => {
+    const runs = [
+      { text: 'xem ' },
+      { text: 'tài liệu', b: true, href: 'https://example.com/a?x=1&y=2' },
+    ];
+    const s = serializeRuns(runs);
+    expect(s).toBe('xem <a href="https://example.com/a?x=1&amp;y=2"><b>tài liệu</b></a>');
+    expect(parseRich(s)).toEqual(runs);
+    expect(plainText(s)).toBe('xem tài liệu');
+    expect(safeHref('mailto:a@b.co')).toBe('mailto:a@b.co');
+    expect(safeHref('example.com/bai-1')).toBe('https://example.com/bai-1');
+    expect(safeHref(' http://a.b ')).toBe('http://a.b');
+  });
+  it('liên kết javascript: và địa chỉ lạ bị chặn, chữ vẫn giữ', () => {
+    for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'file:///etc', 'x y', ''])
+      expect(safeHref(bad)).toBeNull();
+    const runs = parseRich('<a href="javascript:alert(1)">bấm</a> <b>x</b>');
+    expect(runs.every((r) => !r.href)).toBe(true);
+    expect(runs.map((r) => r.text).join('')).toBe('bấm x');
   });
 });

@@ -20,6 +20,13 @@ export function runNode(
   if (r.u) node = <u>{node}</u>;
   if (r.i) node = <i>{node}</i>;
   if (r.b) node = <b>{node}</b>;
+  // Liên kết mở ở tab mới (SPEC §6.12); trong vùng đang sửa trình duyệt không mở theo khi bấm.
+  if (r.href)
+    node = (
+      <a href={r.href} target="_blank" rel="noopener noreferrer" data-doc-link>
+        {node}
+      </a>
+    );
   if (!r.color && !r.size)
     return (
       <span key={key} style={style} {...attrs}>

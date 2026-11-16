@@ -8,6 +8,7 @@ import type { Box, Course, Layer } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
+import { lessonLayout } from './lessonLayout';
 import { TakeNotePane } from './TakeNote';
 import { colorOf, fontFamily, MIN_CONTRAST, readableOn, unit } from './theme';
 
@@ -29,11 +30,21 @@ const tokensOf = (course: Course) => (course.theme.tokens.lesson ?? {}) as Lesso
 const boxOfLesson = (course: Course, lesson: Layer): Box =>
   lesson.box ?? { x: 0, y: 0, w: course.frame.w, h: course.frame.h };
 
-/** Khung nội dung của bài học và bo góc của nó (đơn vị logic): giới hạn của Task và khung nổi. */
-export function lessonBounds(course: Course, lesson: Layer): { box: Box; radius: number } {
+/**
+ * Khung nội dung của bài học, bo góc và đệm của nó (đơn vị logic): giới hạn của Task và khung nổi.
+ * `bg` = màu nền khung theo theme.
+ */
+export function lessonBounds(
+  course: Course,
+  lesson: Layer,
+): { box: Box; radius: number; pad: number; bg: string } {
+  const tk = tokensOf(course);
+  const u = unit(course.frame);
   return {
     box: boxOfLesson(course, lesson),
-    radius: (tokensOf(course).frameRadius ?? 0) * unit(course.frame),
+    radius: (tk.frameRadius ?? 0) * u,
+    pad: (tk.framePad ?? 0) * u,
+    bg: colorOf(course.theme, tk.frameBg, 'card'),
   };
 }
 
@@ -58,7 +69,18 @@ export function LessonFrame({
   const u = unit(course.frame);
   const box = boxOfLesson(course, lesson);
   const look = task?.task?.look;
-  const border = look?.border ? colorOf(theme, look.border, 'line') : null;
+  // Viền và nền của khung bật / tắt ở Khung chung (SPEC §6.11 bản 1.9): nền mặc định bật, viền mặc
+  // định theo Task (chỉ Task chỉnh riêng mới có viền).
+  const fr = lesson.lesson?.shell?.frame;
+  const bgOn = fr?.bg !== false;
+  const border =
+    fr?.border === false
+      ? null
+      : look?.border
+        ? colorOf(theme, look.border, 'line')
+        : fr?.border
+          ? colorOf(theme, 'line')
+          : null;
   const decor = lesson.lesson?.shell?.decor ?? 'none';
   const cell = (decor === 'dots' ? 48 : 160) * u;
   const size = decor === 'dots' ? `${cell}px ${cell}px` : `${cell}px ${cell * 0.3}px`;
@@ -81,13 +103,15 @@ export function LessonFrame({
       <div
         className="lt-lesson__frame"
         data-testid="lesson-frame"
+        data-bg={bgOn ? '1' : '0'}
+        data-border={border ? '1' : '0'}
         style={{
           left: box.x,
           top: box.y,
           width: box.w,
           height: box.h,
           borderRadius: (tk.frameRadius ?? 0) * u,
-          background: colorOf(theme, look?.bg ?? tk.frameBg, 'card'),
+          background: bgOn ? colorOf(theme, look?.bg ?? tk.frameBg, 'card') : 'transparent',
           boxShadow: border
             ? `inset 0 0 0 ${(theme.tokens.border?.thick ?? 4) * u}px ${border}`
             : undefined,
@@ -112,9 +136,9 @@ export function LessonFrame({
 }
 
 export type LessonInfo = 'plan' | 'note';
-const INFO: { id: LessonInfo; label: string }[] = [
-  { id: 'plan', label: 'Lesson plan' },
-  { id: 'note', label: 'Take note' },
+const INFO: { id: LessonInfo; label: string; icon: string }[] = [
+  { id: 'plan', label: 'Lesson plan', icon: 'book' },
+  { id: 'note', label: 'Take note', icon: 'note' },
 ];
 
 /** Phần chỉ có khi dạy của khung bài học: Focus, Task thông tin đang hiện, thanh Task. */
@@ -125,10 +149,10 @@ export interface LessonPlay {
   info: LessonInfo | null;
   /** Task thông tin chưa dùng được: nút hiện nhưng khóa, kèm lý do. */
   infoOff?: Partial<Record<LessonInfo, string>>;
-  /** Thanh Task của Task đang hiện (SPEC §6.10); không có Task thì null. */
+  /** Tên và lệnh của Task đang hiện ở menu Task (SPEC §6.10); không có Task thì null. */
   bar: {
     name: string;
-    commands: { id: string; label: string; active?: boolean }[];
+    commands: { id: string; label: string; icon?: string; active?: boolean }[];
     onCommand: (id: string) => void;
   } | null;
 }
@@ -147,8 +171,9 @@ function holePath(w: number, h: number, b: Box, radius: number): string {
 }
 
 /**
- * Phần nổi của khung bài học: tên bài, hai menu, nút ✕. Vẽ trên Task đang hiện; chỉ các nút nhận bấm
- * (phần còn lại để bấm xuyên xuống nội dung Task).
+ * Phần nổi của khung bài học (SPEC §6.11, bản 1.9): tên bài và menu Task ở hàng trên, cột trái (Task
+ * thông tin), cột phải (✕ và nút số Task). Mọi thứ neo vào mép slide (src/lecture/lessonLayout.ts),
+ * không neo theo khung nội dung. Vẽ trên Task đang hiện; chỉ các nút nhận bấm.
  */
 export function LessonShell({
   course,
@@ -160,11 +185,14 @@ export function LessonShell({
   onTitle,
   onClose,
   play,
+  editing,
 }: {
   course: Course;
   lesson: Layer;
-  /** Chỉ khi dạy: Focus, Task thông tin, thanh Task. */
+  /** Chỉ khi dạy: Focus, Task thông tin, menu Task. */
   play?: LessonPlay;
+  /** Khi soạn: Task thông tin đang soạn tại chỗ trên màn thao tác (nút của nó được tô). */
+  editing?: LessonInfo | null;
   /** Các Task hiện trên menu phải, theo thứ tự (khi dạy: bỏ Task ẩn). */
   tasks: Layer[];
   /** id Task đang hiện. */
@@ -179,8 +207,8 @@ export function LessonShell({
   const u = unit(course.frame);
   const box = boxOfLesson(course, lesson);
   const shell = lesson.lesson?.shell;
-  const gap = theme.tokens.space.md * u;
-  const size = CONTROL_PX * u;
+  const L = lessonLayout(course.frame);
+  const { btn: size, gap } = L;
   const menuBg = colorOf(theme, shell?.menuColor ?? tk.menuBg, 'card');
   // Màu menu chỉnh riêng: chữ tự chọn màu của theme đủ tương phản với nền mới.
   const c = theme.tokens.color;
@@ -203,12 +231,27 @@ export function LessonShell({
     fontWeight: theme.tokens.weight?.button ?? 700,
   };
   const round = (shell?.numbers ?? 'round') === 'round';
-  const leftW = Math.max(0, box.x - gap * 2);
   // Khi dạy tên bài chỉ để đọc (không phải nút); khi soạn bấm để chọn layer bài học.
   const Title = play ? 'div' : 'button';
   const radius = (tk.frameRadius ?? 0) * u;
   const dim = Math.min(0.95, Math.max(0.5, shell?.focus?.dim ?? tk.focusDim ?? 0.8));
-  const top = course.frame.h - box.y + gap * 0.6;
+  const pad = gap * 0.5;
+  const circle = (on?: boolean): CSSProperties => ({
+    width: size,
+    height: size,
+    padding: size * 0.24,
+    borderRadius: '50%',
+    background: on ? activeBg : menuBg,
+    color: on ? activeText : menuText,
+  });
+  // Số nút của menu Task (Focus và các lệnh): tên bài không lấn sang chỗ đó.
+  const cmdCount = play ? 1 + (play.bar?.commands.length ?? 0) : 0;
+  const menuW = cmdCount ? cmdCount * size + (cmdCount - 1) * gap : 0;
+  const headW = Math.max(0, L.taskMenuRight - menuW - gap * 2 - L.safe.x);
+  const num = size * 0.9;
+  const colRadius = round ? (size + pad * 2) / 2 : radius * 0.5;
+  const numsH = course.frame.h - L.numsTop - gap;
+  const infoOn = (id: LessonInfo) => (play ? play.info === id : editing === id);
   return (
     <div
       className="lt-lesson"
@@ -218,141 +261,148 @@ export function LessonShell({
       data-play={play ? '1' : undefined}
       data-focus={play?.focus ? '1' : undefined}
     >
-      <Title
-        type={play ? undefined : 'button'}
-        className="lt-lesson__title"
-        data-chrome
-        data-testid="lesson-title"
-        onClick={play ? undefined : onTitle}
+      <div
+        className="lt-lesson__head"
         style={{
-          left: box.x,
-          bottom: top,
-          maxWidth: box.w - (size + gap) * (play ? 2 : 1),
-          color: colorOf(theme, 'card'),
-          fontFamily: fontFamily(theme.tokens.font.heading),
-          fontWeight: theme.tokens.weight?.heading ?? 800,
-          gap: gap * 0.6,
+          left: L.safe.x,
+          top: L.topY - size / 2,
+          height: size,
+          width: headW,
+          gap,
+          fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
         }}
       >
-        {lesson.lesson?.label && (
-          <span
-            className="lt-lesson__label"
-            style={{
-              ...pill,
-              fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
-              padding: `${gap * 0.2}px ${gap * 0.6}px`,
-              borderRadius: theme.tokens.radius.pill,
-            }}
-          >
-            {lesson.lesson.label}
-          </span>
-        )}
-        <span style={{ fontSize: textPx(theme.tokens.text?.L?.pct ?? 87) }}>
-          {lesson.lesson?.title ?? lesson.name}
-        </span>
-      </Title>
-      <div
-        className="lt-lesson__side"
-        role="group"
-        aria-label="Task thông tin"
-        style={{ left: gap, top: box.y, width: leftW, gap: gap * 0.6 }}
-      >
-        {INFO.map((it) => {
-          const on = play?.info === it.id;
-          const off = play?.infoOff?.[it.id];
-          return (
-            <button
-              key={it.id}
-              type="button"
-              className="lt-lesson__info"
-              data-chrome
-              data-testid={`lesson-${it.id}`}
-              aria-pressed={play ? on : undefined}
-              disabled={!!off}
-              title={off}
-              onClick={() => onInfo?.(it.id)}
+        <Title
+          type={play ? undefined : 'button'}
+          className="lt-lesson__title"
+          data-chrome
+          data-testid="lesson-title"
+          onClick={play ? undefined : onTitle}
+          style={{
+            color: colorOf(theme, 'card'),
+            fontFamily: fontFamily(theme.tokens.font.heading),
+            fontWeight: theme.tokens.weight?.heading ?? 800,
+            gap: gap * 0.6,
+          }}
+        >
+          {lesson.lesson?.label && (
+            <span
+              className="lt-lesson__label"
               style={{
                 ...pill,
                 fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
-                padding: `${gap * 0.6}px ${gap * 0.5}px`,
-                borderRadius: radius * 0.6,
-                background: on ? activeBg : menuBg,
-                color: on ? activeText : menuText,
+                padding: `${gap * 0.2}px ${gap * 0.6}px`,
+                borderRadius: theme.tokens.radius.pill,
               }}
             >
-              {it.label}
-            </button>
-          );
-        })}
-      </div>
-      {play && (
-        <button
-          type="button"
-          className="lt-lesson__close lt-btn"
-          data-testid="lesson-focus"
-          aria-label="Focus"
-          aria-pressed={play.focus}
-          title="Focus: làm tối mọi thứ quanh nội dung"
-          onClick={() => play.onFocus(!play.focus)}
-          style={{
-            left: box.x + box.w - size * 2 - gap * 0.5,
-            bottom: top,
-            width: size,
-            height: size,
-            padding: size * 0.24,
-            borderRadius: '50%',
-            background: play.focus ? activeBg : menuBg,
-            color: play.focus ? activeText : menuText,
-          }}
-        >
-          <LectureIcon name="focus" />
-        </button>
-      )}
-      {play?.bar && (
-        <div
-          className="lt-lesson__bar"
-          role="toolbar"
-          aria-label="Menu Task"
-          data-testid="task-bar"
-          style={{
-            left: box.x,
-            top: box.y + box.h + gap * 0.6,
-            width: box.w,
-            gap: gap * 0.6,
-            fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
-          }}
-        >
+              {lesson.lesson.label}
+            </span>
+          )}
+          <span style={{ fontSize: textPx(theme.tokens.text?.L?.pct ?? 87) }}>
+            {lesson.lesson?.title ?? lesson.name}
+          </span>
+        </Title>
+        {play?.bar && (
           <span
             className="lt-lesson__barname"
             data-testid="task-name"
             style={{
               ...pill,
               padding: `${gap * 0.3}px ${gap * 0.8}px`,
-              borderRadius: radius * 0.6,
+              borderRadius: theme.tokens.radius.pill,
             }}
           >
             {play.bar.name}
           </span>
-          {play.bar.commands.map((c) => (
+        )}
+      </div>
+      <div
+        className="lt-lesson__side lt-lesson__col"
+        role="group"
+        aria-label="Task thông tin"
+        style={{
+          left: L.leftX - size / 2 - pad,
+          top: course.frame.h / 2,
+          transform: 'translateY(-50%)',
+          padding: pad,
+          gap: pad,
+          borderRadius: colRadius,
+          background: menuBg,
+        }}
+      >
+        {INFO.map((it) => {
+          const on = infoOn(it.id);
+          const off = play?.infoOff?.[it.id];
+          return (
             <button
-              key={c.id}
+              key={it.id}
               type="button"
-              className="lt-lesson__cmd"
-              data-testid="task-cmd"
-              data-cmd={c.id}
-              aria-pressed={c.active === undefined ? undefined : c.active}
-              onClick={() => play.bar?.onCommand(c.id)}
+              className="lt-lesson__info lt-btn"
+              data-chrome
+              data-testid={`lesson-${it.id}`}
+              aria-label={it.label}
+              aria-pressed={on}
+              disabled={!!off}
+              title={off ?? it.label}
+              onClick={() => onInfo?.(it.id)}
               style={{
-                ...pill,
-                padding: `${gap * 0.3}px ${gap * 0.8}px`,
-                borderRadius: theme.tokens.radius.pill,
-                background: c.active ? activeBg : menuBg,
-                color: c.active ? activeText : menuText,
+                ...circle(on),
+                background: on ? activeBg : 'transparent',
+                borderRadius: round ? '50%' : radius * 0.4,
               }}
             >
-              {c.label}
+              <LectureIcon name={it.icon} />
+              <span className="lt-sr">{it.label}</span>
             </button>
-          ))}
+          );
+        })}
+      </div>
+      {play && (
+        <div
+          className="lt-lesson__taskmenu"
+          role="toolbar"
+          aria-label="Menu Task"
+          data-testid="task-menu"
+          style={{
+            right: course.frame.w - L.taskMenuRight,
+            top: L.topY - size / 2,
+            height: size,
+            gap,
+          }}
+        >
+          {play.bar && (
+            <div className="lt-lesson__bar" data-testid="task-bar" style={{ gap }}>
+              {play.bar.commands.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="lt-lesson__cmd lt-btn"
+                  data-testid="task-cmd"
+                  data-cmd={c.id}
+                  aria-label={c.label}
+                  aria-pressed={c.active === undefined ? undefined : c.active}
+                  title={c.label}
+                  onClick={() => play.bar?.onCommand(c.id)}
+                  style={circle(c.active)}
+                >
+                  <LectureIcon name={c.icon ?? 'star'} />
+                  <span className="lt-sr">{c.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            className="lt-lesson__cmd lt-btn"
+            data-testid="lesson-focus"
+            aria-label="Focus"
+            aria-pressed={play.focus}
+            title="Focus: làm tối mọi thứ quanh nội dung"
+            onClick={() => play.onFocus(!play.focus)}
+            style={circle(play.focus)}
+          >
+            <LectureIcon name="focus" />
+          </button>
         </div>
       )}
       <button
@@ -363,16 +413,7 @@ export function LessonShell({
         aria-label="Đóng bài học"
         title="Đóng bài học"
         onClick={onClose}
-        style={{
-          left: box.x + box.w - size,
-          bottom: top,
-          width: size,
-          height: size,
-          padding: size * 0.24,
-          borderRadius: '50%',
-          background: menuBg,
-          color: menuText,
-        }}
+        style={{ ...circle(), left: L.rightX - size / 2, top: L.topY - size / 2 }}
       >
         <LectureIcon name="close" />
       </button>
@@ -391,13 +432,22 @@ export function LessonShell({
         />
       )}
       <div
-        className="lt-lesson__side"
+        className="lt-lesson__side lt-lesson__col lt-lesson__nums"
         role="group"
         aria-label="Task"
-        style={{ left: box.x + box.w + gap, top: box.y, gap: gap * 0.6 }}
+        style={{
+          left: L.rightX - num / 2 - pad,
+          top: L.numsTop + numsH / 2,
+          transform: 'translateY(-50%)',
+          maxHeight: numsH,
+          padding: pad,
+          gap: pad,
+          borderRadius: colRadius,
+          background: tasks.length ? menuBg : 'transparent',
+        }}
       >
         {tasks.map((t, i) => {
-          const on = t.id === current && !play?.info;
+          const on = t.id === current && !play?.info && !editing;
           return (
             <button
               key={t.id}
@@ -412,12 +462,13 @@ export function LessonShell({
               title={t.name}
               onClick={() => onTask?.(t.id)}
               style={{
-                ...pill,
-                width: size * 1.2,
-                height: size * 1.2,
+                fontFamily: font,
+                fontWeight: theme.tokens.weight?.button ?? 700,
+                width: num,
+                height: num,
                 fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
-                borderRadius: round ? '50%' : (tk.frameRadius ?? 0) * u * 0.5,
-                background: on ? activeBg : menuBg,
+                borderRadius: round ? '50%' : radius * 0.4,
+                background: on ? activeBg : 'transparent',
                 color: on ? activeText : menuText,
               }}
             >

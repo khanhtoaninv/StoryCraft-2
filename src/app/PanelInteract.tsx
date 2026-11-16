@@ -5,6 +5,7 @@ import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, Slide, Trigger } from '../core/types';
 import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_FX } from '../lecture/fx';
 import { mediaBox } from '../lecture/LayerMedia';
+import { inLessonSafe } from '../lecture/lessonLayout';
 import { EXTERNAL_EVENTS, itemCount, mediaBadges } from '../player/runtime';
 import { NumberField, Row, Section, Segmented, Switch, TextField } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
@@ -1198,9 +1199,25 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
         <p className="empty">Khi dạy, phần đối tượng nằm ngoài khung bị cắt.</p>
       )}
       {layerKind(layer.kind).box === 'frame' && (
-        <p className="empty">
-          Đây là khung nội dung chung của mọi Task: đổi khung thì Block gốc của các Task đổi theo.
-        </p>
+        <>
+          <p className="empty">
+            Đây là khung nội dung chung của mọi Task: đổi khung thì Block gốc của các Task đổi theo.
+            Khung chỉ đặt được trong vùng an toàn, chừa lề cho menu của bài học.
+          </p>
+          {box && !inLessonSafe(box, frame) && (
+            <p className="empty" data-testid="lesson-box-out">
+              Khung đang lấn ra lề của menu (course cũ): khi dạy menu có thể chồng lên khung.
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="lesson-box-fit"
+                onClick={() => setLayerBox(layer.id, box)}
+              >
+                Đưa vào vùng an toàn
+              </button>
+            </p>
+          )}
+        </>
       )}
     </Section>
   );

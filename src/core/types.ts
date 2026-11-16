@@ -206,6 +206,8 @@ export interface LessonShell {
   decor?: 'none' | 'dots' | 'waves';
   /** Focus: bật sẵn khi mở; độ phủ 0,5–0,95. */
   focus?: { default?: boolean; dim?: number };
+  /** Nền và viền của khung nội dung: nền mặc định bật; viền mặc định chỉ có khi Task chỉnh riêng. */
+  frame?: { bg?: boolean; border?: boolean };
 }
 /** Dữ liệu riêng của Layer Bài học (`kind = "lesson"`, SPEC §6.3). */
 export interface LessonData {

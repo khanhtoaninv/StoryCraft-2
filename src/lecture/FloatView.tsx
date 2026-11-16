@@ -10,7 +10,7 @@ export interface FloatBounds {
   box: Box;
   radius: number;
 }
-import { isList, parseDoc, type DocBlock } from './doc';
+import { hasHtml, isList, parseDoc, type DocBlock } from './doc';
 import { ControlButton } from './LayerMedia';
 import { assetSrc, youtubeId } from './ObjectView';
 import { plainText } from './rich';
@@ -198,6 +198,7 @@ export function DocContent({ course, body }: { course: Course; body: string }) {
       if (!url) return null;
       const fig: CSSProperties = {
         margin: `0 0 ${gap}px`,
+        width: b.kind === 'image' && b.w ? `${b.w}%` : undefined,
         borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.5,
         overflow: 'hidden',
       };
@@ -236,6 +237,46 @@ export function DocContent({ course, body }: { course: Course; body: string }) {
         </L>
       );
     }
+    if (b.t === 'hr')
+      return (
+        <hr
+          key={i}
+          className="lt-doc__hr"
+          style={{ borderColor: colorOf(theme, 'line'), margin: `${gap}px 0` }}
+        />
+      );
+    if (b.t === 'table')
+      return (
+        <table
+          key={i}
+          className="lt-doc__table"
+          style={{ fontSize: sz.p, margin: `0 0 ${gap}px`, borderColor: colorOf(theme, 'line') }}
+        >
+          <tbody>
+            {b.rows.map((r, y) => (
+              <tr key={y}>
+                {r.map((c, x) => (
+                  <td key={x} style={{ padding: gap * 0.5 }}>
+                    <RichText content={c} theme={theme} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    if (b.t === 'todo')
+      return (
+        <p key={i} className="lt-doc__todo" data-on={b.on ? '1' : '0'} style={text}>
+          <span className="lt-doc__box" aria-hidden="true">
+            {b.on ? '☑' : '☐'}
+          </span>
+          <span className="lt-sr">{b.on ? 'Đã xong: ' : 'Chưa xong: '}</span>
+          <span>
+            <RichText content={b.html} theme={theme} />
+          </span>
+        </p>
+      );
     const T = b.t;
     return (
       <T
@@ -378,7 +419,7 @@ export function docHeadings(body: string): { i: number; level: number; text: str
 export function notePeekText(body: string, max = 160): string {
   const parts: string[] = [];
   for (const b of parseDoc(body)) {
-    if (b.t === 'fig') continue;
+    if (!isList(b) && !hasHtml(b)) continue;
     const s = plainText(isList(b) ? b.items.join(' · ') : b.html).trim();
     if (s) parts.push(s);
     if (parts.join(' ').length > max) break;

@@ -49,6 +49,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { writePref } from '../ui/prefs';
 import { allTemplates, myTemplates } from './commands';
 import { store } from './ctx';
+import { infoEditStore } from './infoEdit';
 
 const slideId = () => store.getState().slideId;
 const editSlide = (label: string, fn: (sl: Slide, d: Course) => void, merge?: string) => {
@@ -476,9 +477,14 @@ export const infoTabStore = {
     infoSubs.forEach((fn) => fn());
   },
 };
-/** Mở trình soạn một Task thông tin: chọn layer bài học, đưa Panel tới mục đó. */
+/**
+ * Mở trình soạn một Task thông tin: chọn layer bài học, đưa Panel tới mục đó và chuyển khung bài học
+ * trên màn thao tác sang soạn tại chỗ (SPEC §6.12 bản 1.9).
+ */
 export function openInfo(lessonId: string, which: InfoTab) {
   store.gotoLayer(lessonId);
+  store.select([], { scope: null });
   infoTabStore.set(which);
+  infoEditStore.set(lessonId);
   revealSection('Task thông tin');
 }

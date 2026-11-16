@@ -75,6 +75,8 @@ import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from '../lecture/richEdit';
 import { spacingSnap, type GapMark } from './snap';
 import { revealPart } from './reveal';
+import { StageInfoEditor, useInfoEdit } from './StageInfo';
+import { infoEditStore } from './infoEdit';
 import { gotoTask, openInfo } from './taskOps';
 import './stage.css';
 
@@ -1325,6 +1327,8 @@ export function Stage() {
   const lesson = layer.kind === 'lesson' || layer.kind === 'task' ? lessonOf(slide, layer) : null;
   const lessonTasks = lesson ? tasksOf(slide, lesson.id) : [];
   const shownTask = !lesson ? null : layer.kind === 'task' ? layer : (lessonTasks[0] ?? null);
+  /** Lesson plan / Take note đang soạn tại chỗ trong khung bài học (SPEC §6.12 bản 1.9). */
+  const infoEditing = useInfoEdit(lesson?.id);
   const inv = 1 / scale;
   const selObjs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   const single = selObjs.length === 1 ? selObjs[0] : null;
@@ -1576,15 +1580,27 @@ export function Stage() {
                 {shownTask && (
                   <LayerView layer={shownTask} dim={shownTask.id !== layerId} ctx={viewCtx} />
                 )}
+                {infoEditing && (
+                  <StageInfoEditor course={course} lesson={lesson} which={infoEditing} />
+                )}
                 <LessonShell
                   course={course}
                   lesson={lesson}
                   tasks={lessonTasks}
                   current={shownTask?.id ?? null}
+                  editing={infoEditing}
                   onTask={gotoTask}
-                  onTitle={() => store.gotoLayer(lesson.id)}
-                  onInfo={(which) => openInfo(lesson.id, which)}
-                  onClose={() => store.gotoLayer(lesson.id)}
+                  onTitle={() => {
+                    infoEditStore.set(null);
+                    store.gotoLayer(lesson.id);
+                  }}
+                  onInfo={(which) =>
+                    infoEditing === which ? infoEditStore.set(null) : openInfo(lesson.id, which)
+                  }
+                  onClose={() => {
+                    infoEditStore.set(null);
+                    store.gotoLayer(lesson.id);
+                  }}
                 />
               </>
             ) : (

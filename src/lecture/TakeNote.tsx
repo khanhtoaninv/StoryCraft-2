@@ -24,6 +24,12 @@ export interface TakeNote {
   draft: (body: string) => void;
 }
 
+/**
+ * Các trình soạn đang mở cùng một ghi chú (Panel và trình soạn tại chỗ trên màn thao tác): bên này
+ * lưu thì bên kia nhận nội dung mới, không ghi đè nhau bằng bản cũ.
+ */
+const noteBus = new Map<string, Set<(body: string, from: object) => void>>();
+
 /** Đọc và ghi Take note của một bài học cho tài khoản hiện hành. */
 export function useTakeNote(box: NoteBox, courseId: string, lessonId: string): TakeNote {
   const { storage, account } = box;
@@ -34,6 +40,23 @@ export function useTakeNote(box: NoteBox, courseId: string, lessonId: string): T
   const cur = state?.key === id ? state : null;
   const latest = useRef({ id, body: '' });
   const seq = useRef(0);
+  const me = useRef({});
+
+  useEffect(() => {
+    const self = me.current;
+    const onOther = (body: string, from: object) => {
+      if (from === self) return;
+      latest.current = { id, body };
+      setState((s) => (s && s.key === id ? { ...s, body } : s));
+    };
+    const set = noteBus.get(id) ?? new Set();
+    noteBus.set(id, set);
+    set.add(onOther);
+    return () => {
+      set.delete(onOther);
+      if (!set.size) noteBus.delete(id);
+    };
+  }, [id]);
 
   useEffect(() => {
     let stale = false;
@@ -60,6 +83,7 @@ export function useTakeNote(box: NoteBox, courseId: string, lessonId: string): T
       if (commit) {
         latest.current = { id, body };
         setState({ key: id, body, status: 'saving' });
+        noteBus.get(id)?.forEach((fn) => fn(body, me.current));
       } else mark('saving');
       storage.save({ account, courseId, lessonId }, body).then(
         () => mark('saved'),
@@ -92,6 +116,35 @@ export function noteStatusText(tn: Pick<TakeNote, 'status' | 'persistent' | 'loa
   return 'Tự lưu trên máy này.';
 }
 
+/**
+ * Biến CSS của trình soạn trong khung bài giảng (lớp `lt-noteed`), lấy từ token theme: dùng cho Take
+ * note khi dạy và trình soạn tại chỗ trên màn thao tác. `pad` = đệm của khung nội dung (px).
+ */
+export function noteEdVars(course: Course, pad: number): CSSProperties {
+  const theme = course.theme;
+  const u = unit(course.frame);
+  const sz = docSizes(course);
+  return {
+    '--ne-p': `${sz.p}px`,
+    '--ne-h3': `${sz.h3}px`,
+    '--ne-h2': `${sz.h2}px`,
+    '--ne-h1': `${sz.h1}px`,
+    '--ne-pad': `${pad}px`,
+    '--ne-gap': `${theme.tokens.space.sm * u}px`,
+    '--ne-ctl': `${CONTROL_PX * u * 0.8}px`,
+    '--ne-r': `${(theme.tokens.radius.card ?? 0) * u * 0.4}px`,
+    '--ne-line': colorOf(theme, 'line'),
+    '--ne-muted': colorOf(theme, 'muted'),
+    '--ne-danger': colorOf(theme, 'danger'),
+    '--ne-bg': colorOf(
+      theme,
+      (theme.tokens.lesson as { frameBg?: string } | undefined)?.frameBg,
+      'card',
+    ),
+    '--ne-head': fontFamily(theme.tokens.font.heading),
+  } as CSSProperties;
+}
+
 /** Trình soạn Take note trong khung bài học khi dạy: phủ kín khung nội dung. */
 export function TakeNotePane({
   course,
@@ -106,23 +159,9 @@ export function TakeNotePane({
   pad: number;
 }) {
   const theme = course.theme;
-  const u = unit(course.frame);
-  const sz = docSizes(course);
   const tn = useTakeNote(notes, course.id, lesson.id);
   const bad = tn.status === 'error' || !tn.persistent;
-  const vars = {
-    '--ne-p': `${sz.p}px`,
-    '--ne-h3': `${sz.h3}px`,
-    '--ne-h2': `${sz.h2}px`,
-    '--ne-h1': `${sz.h1}px`,
-    '--ne-pad': `${pad}px`,
-    '--ne-gap': `${theme.tokens.space.sm * u}px`,
-    '--ne-ctl': `${CONTROL_PX * u * 0.8}px`,
-    '--ne-r': `${(theme.tokens.radius.card ?? 0) * u * 0.4}px`,
-    '--ne-line': colorOf(theme, 'line'),
-    '--ne-muted': colorOf(theme, 'muted'),
-    '--ne-head': fontFamily(theme.tokens.font.heading),
-  } as CSSProperties;
+  const vars = noteEdVars(course, pad);
   const status = (
     <span
       className="lt-noteed__status"

@@ -293,10 +293,11 @@ test('E2 / E7 / mục lục: màu chữ trong Note; khung nhỏ chữ nhỏ hơn
   await pickFromSplit(page, 'Nút', 'Icon Note');
   const editor = panel(page).getByTestId('note-editor');
   const colors = editor.getByRole('group', { name: 'Màu chữ' });
-  await expect(colors.getByRole('button', { name: 'Màu chữ danger' })).toBeVisible();
   await editor.getByRole('textbox', { name: 'Khối 1' }).click();
   await page.keyboard.type('Đỏ');
   await page.keyboard.press('Shift+Home');
+  // Màu chữ nằm ở thanh nổi, hiện khi đang bôi chọn chữ (SPEC §6.12 bản 1.9).
+  await expect(colors.getByRole('button', { name: 'Màu chữ danger' })).toBeVisible();
   await colors.getByRole('button', { name: 'Màu chữ danger' }).click();
   await panel(page).getByLabel('Tiêu đề Note').click();
   await expect

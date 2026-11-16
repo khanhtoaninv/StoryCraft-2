@@ -760,15 +760,17 @@
   z-index: 3;
   pointer-events: none;
 }
-.lt-lesson__title,
+.lt-lesson__head,
 .lt-lesson__side,
+.lt-lesson__taskmenu,
 .lt-lesson__close {
   position: absolute;
 }
 .lt-lesson__title,
 .lt-lesson__info,
 .lt-lesson__num,
-.lt-lesson__close {
+.lt-lesson__close,
+.lt-lesson__cmd {
   pointer-events: auto;
   box-sizing: border-box;
   border: 0;
@@ -776,9 +778,22 @@
   cursor: pointer;
   line-height: 1.2;
 }
+/* Hàng trên: tên bài (và tên Task khi dạy) bên trái, menu Task bên phải, cùng hàng với nút ✕. */
+.lt-lesson__head,
+.lt-lesson__taskmenu,
+.lt-lesson__bar {
+  display: flex;
+  align-items: center;
+}
+.lt-lesson__head {
+  min-width: 0;
+  line-height: 1.2;
+}
 .lt-lesson__title {
   display: flex;
   align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
   padding: 0;
   background: none;
   text-align: left;
@@ -792,14 +807,24 @@
 .lt-lesson__label {
   flex: none;
 }
+.lt-lesson__barname {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Hai cột dọc của menu bài học: Task thông tin (trái), nút số Task (phải). */
 .lt-lesson__side {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
+  box-sizing: border-box;
 }
-.lt-lesson__info {
-  text-align: center;
-  overflow-wrap: anywhere;
+.lt-lesson__nums {
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
 }
 .lt-lesson__num {
   display: inline-flex;
@@ -824,6 +849,15 @@ div.lt-lesson__title {
 .lt-lesson__info:disabled {
   opacity: 0.45;
   cursor: default;
+}
+/* Chữ chỉ dành cho trình đọc màn hình (nút chỉ có icon). */
+.lt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Khi dạy: khung xếp theo thứ tự vẽ (layer mở sau bài học nằm trên khung). */
 .lt-lesson[data-play] {
@@ -860,31 +894,6 @@ div.lt-lesson__title {
   inset: 0;
   pointer-events: auto;
   cursor: pointer;
-}
-/* Thanh Task dưới khung nội dung: tên Task và các lệnh (SPEC §6.10). */
-.lt-lesson__bar {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  line-height: 1.2;
-}
-.lt-lesson__barname {
-  min-width: 0;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lt-lesson__cmd {
-  pointer-events: auto;
-  box-sizing: border-box;
-  flex: none;
-  border: 0;
-  margin: 0;
-  cursor: pointer;
-  font-size: inherit;
-  line-height: 1.2;
 }
 /* Task thông tin (Lesson plan) hiện trong khung nội dung khi dạy. */
 .lt-lesson__panel {
@@ -1004,8 +1013,209 @@ div.lt-lesson__title {
   content: attr(data-placeholder);
   color: var(--ne-muted);
 }
+/* Trình soạn dùng chung (SPEC §6.12 bản 1.9): menu "+", thanh nổi khi bôi chọn, checklist, đường kẻ,
+   bảng tối giản, ảnh kéo đổi cỡ. Màu và cỡ vẫn đi qua biến đặt từ token theme. */
+.lt-noteed__ins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ne-gap);
+  padding: var(--ne-gap) var(--ne-pad);
+  border-bottom: 1px solid var(--ne-line);
+  font-size: var(--ne-p);
+}
+.lt-noteed__ins[hidden] {
+  display: none;
+}
+.lt-noteed__float {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - var(--ne-gap)));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--ne-gap) / 2);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--ne-gap) / 2);
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  background: var(--ne-bg);
+  font-size: var(--ne-p);
+}
+.lt-noteed__float[data-below] {
+  transform: translate(-50%, var(--ne-gap));
+}
+.lt-noteed__url {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 12em;
+  height: var(--ne-ctl);
+  padding: 0 var(--ne-gap);
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.lt-noteed__warn {
+  flex-basis: 100%;
+  color: var(--ne-danger);
+  font-size: calc(var(--ne-p) * 0.8);
+}
+.lt-noteed__text a,
+.lt-noteed__cell a,
+.lt-doc a {
+  color: inherit;
+  text-decoration: underline;
+}
+.lt-noteed__todo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ne-gap);
+}
+.lt-noteed__todo > .lt-noteed__text {
+  flex: 1;
+  min-width: 0;
+}
+.lt-noteed__text[data-on] {
+  color: var(--ne-muted);
+  text-decoration: line-through;
+}
+.lt-noteed__check {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: calc(var(--ne-p) * 1.2);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.lt-noteed__atom,
+.lt-noteed__fig {
+  position: relative;
+  margin-bottom: var(--ne-gap);
+}
+.lt-noteed__hr {
+  margin: var(--ne-gap) 0;
+  border: 0;
+  border-top: 2px solid var(--ne-line);
+}
+.lt-noteed__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--ne-p);
+}
+.lt-noteed__cell {
+  min-width: 0;
+  height: 1.45em;
+  padding: calc(var(--ne-gap) / 2);
+  border: 1px solid var(--ne-line);
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+  cursor: text;
+}
+.lt-noteed__cell:focus {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+/* Nút của khối (dời, xóa, thêm bớt hàng cột): nổi ngay dưới khối, chỉ hiện khi rê chuột hoặc đang
+   chọn khối, không chiếm chỗ của trang. */
+.lt-noteed__tools {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  display: none;
+  flex-wrap: wrap;
+  gap: calc(var(--ne-gap) / 2);
+  padding: calc(var(--ne-gap) / 2);
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  background: var(--ne-bg);
+  font-size: calc(var(--ne-p) * 0.8);
+}
+.lt-noteed__tools + .lt-noteed__tools {
+  right: auto;
+  left: 0;
+}
+.lt-noteed__atom:hover .lt-noteed__tools,
+.lt-noteed__atom:focus-within .lt-noteed__tools,
+.lt-noteed__atom[data-current] .lt-noteed__tools,
+.lt-noteed__fig:hover .lt-noteed__tools,
+.lt-noteed__fig:focus-within .lt-noteed__tools,
+.lt-noteed__fig[data-current] .lt-noteed__tools {
+  display: flex;
+}
+.lt-noteed__pic {
+  position: relative;
+  display: block;
+  max-width: 100%;
+}
+.lt-noteed__pic > img {
+  display: block;
+  width: 100%;
+  border-radius: var(--ne-r);
+}
+.lt-noteed__handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--ne-gap);
+  border-radius: var(--ne-r);
+  background: currentColor;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.lt-noteed__fig:hover .lt-noteed__handle,
+.lt-noteed__fig[data-current] .lt-noteed__handle,
+.lt-noteed__handle:focus-visible {
+  opacity: 0.5;
+}
+.lt-noteed__chip {
+  display: inline-block;
+  padding: calc(var(--ne-gap) / 2) var(--ne-gap);
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  font-size: var(--ne-p);
+}
+/* Nội dung chỉ đọc: checklist, đường kẻ, bảng. */
+.lt-doc__todo {
+  display: flex;
+  gap: 0.5em;
+}
+.lt-doc__todo[data-on='1'] > span:last-child {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.lt-doc__box {
+  flex: none;
+}
+.lt-doc__hr {
+  border: 0;
+  border-top: 2px solid;
+}
+.lt-doc__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.lt-doc__table td {
+  border: 1px solid;
+  border-color: inherit;
+  height: 1.45em;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
 .lt-noteed__kind:focus-visible,
 .lt-noteed__btn:focus-visible,
+.lt-noteed__check:focus-visible,
+.lt-noteed__url:focus-visible,
 .lt-noteed__sw:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;

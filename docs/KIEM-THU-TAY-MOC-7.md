@@ -125,6 +125,20 @@ Vào bài 1, Task 1 (có Audio, Video, Icon Note, hình mèo bấm phóng to, n�
 - [ ] ★ (0.7.9) Chọn một **Hình** hoặc **Text** sau khi xem card: các mục "Định dạng", "Kích thước và vị trí" vẫn mở như trước (mục gập sẵn của card không ảnh hưởng). Quick menu của card và quiz chạy như trước.
 - [ ] ★ (0.7.9) Nhận xét: Panel cấp Quiz Card còn dài khoảng 2,5–3 màn (mục tiêu 2). Có muốn gập sẵn thêm **Chấm** hoặc **Dạng và mẫu** không? (ghi nhận xét)
 
+## F3. Bố cục menu, trình soạn, soạn tại chỗ (đợt 7.8–7.10, bản 0.7.10; `SPEC.md` §6.11, §6.12 bản 1.9)
+- [ ] ★ (0.7.10) Khi dạy, mở một bài học: **cột trái** là viên có 2 icon (Lesson plan, Take note); **cột phải** là ✕ ở trên và viên nút số Task ở dưới; **hàng trên** có tên bài, tên Task (trái) và icon Hiện đáp án / Làm lại / Focus (phải), cùng hàng với ✕. Rê chuột lên icon thấy tên. So với ảnh mẫu của bạn: vị trí, cỡ, khoảng cách có đúng ý không? (ghi nhận xét, kể cả số đo lề muốn đổi)
+- [ ] ★ (0.7.10) Chọn layer bài học › Panel › **Khung cắt (khung nội dung)**: nhập X = 0, Y = 0, W = 1920, H = 1080. Khung tự về **115 / 125 / 1675 / 955** (vùng an toàn), không lấn lề của menu. Xem trước: menu không chồng lên khung.
+- [ ] (0.7.10) Panel › **Khung chung**: tắt **Nền khung** thì khung trong suốt; bật **Viền khung** thì có viền. Xem trước thấy đúng như lúc soạn.
+- [ ] (0.7.10) Bật **Focus**: mọi thứ tối trừ khung nội dung và viên nút số; bấm vùng tối hoặc Esc thì tắt.
+- [ ] ★ (0.7.10) Panel › Task thông tin › Lesson plan: thanh trên chỉ còn **Kiểu khối**, **+ Ảnh**, **+**. **Bôi chọn** vài chữ: hiện **thanh nổi** (B, I, U, màu, 🔗). Bấm 🔗, gõ `example.com`, Enter: chữ thành liên kết. Gõ `javascript:alert(1)`: bị từ chối, có dòng báo.
+- [ ] ★ (0.7.10) Đổi Kiểu khối sang **Checklist**: có ô ☐; Enter tạo mục mới; bấm ô thành ☑ và chữ gạch ngang; Enter ở mục trống thì về đoạn thường.
+- [ ] ★ (0.7.10) Bấm **+** › **Đường kẻ**, **Bảng**: bảng 2 × 2, gõ vào ô, Tab sang ô sau. Rê chuột lên bảng: có nút + Hàng, − Hàng, + Cột, − Cột, ↑ ↓ ✕. Bớt hàng / cột đang có chữ thì **hỏi**; xóa bảng, đường kẻ thì **hỏi**.
+- [ ] (0.7.10) Chèn một ảnh vào Lesson plan, kéo **thanh trượt độ rộng** ở hàng ảnh: khi dạy ảnh nhỏ theo.
+- [ ] ★ (0.7.10) Bấm dòng **Lesson plan** ở cây layer (hoặc icon ở cột trái trên màn thao tác): khung bài học trên màn thao tác chuyển sang **soạn tại chỗ**. Gõ, chèn ảnh, kéo **tay cầm bên phải ảnh** để đổi cỡ. Panel bên phải hiện cùng nội dung. **Esc** hai lần (lần đầu rời vùng gõ), bấm **Xong**, hoặc bấm một số Task: thoát. Sau khi thoát, **Ctrl Z** lùi được phần vừa soạn.
+- [ ] ★ (0.7.10) Bấm dòng **Take note**: soạn tại chỗ được; không có nút chèn ảnh; có + (đường kẻ, bảng) và checklist. Ctrl Z của app **không** hoàn tác Take note. Xem trước, mở Take note: thấy đúng nội dung và sửa tiếp được.
+- [ ] (0.7.10) Khi dạy mở **Lesson plan**: chỉ đọc; checklist, đường kẻ, bảng, liên kết (bấm mở tab mới) hiện đúng.
+- [ ] (0.7.10) Mở một **Icon Note** cũ: nội dung cũ còn nguyên; soạn thêm checklist / bảng được; khi dạy khung Note hiện đúng.
+
 ## G. Hồi quy ngắn (những chỗ mốc 7 động tới)
 - [ ] Slide thường (không có bài học): layer phụ, nút ✕ của layer, "Ẩn layer khác", "Khi mở lại" chạy như trước.
 - [ ] Icon Note ở slide thường: soạn Note ở Panel (chèn ảnh, video, audio), khi dạy khung nhỏ rồi khung Note như trước.

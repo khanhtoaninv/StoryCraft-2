@@ -302,6 +302,8 @@ function coerce(value: unknown, like: VarValue | undefined): VarValue {
 export interface TaskCommand {
   id: string;
   label: string;
+  /** Icon của nút lệnh ở menu Task (src/lecture/icons.tsx). */
+  icon: string;
   /** Task này có lệnh đó không. */
   on(task: Layer): boolean;
   /** Lệnh dạng bật / tắt: đang bật không. */
@@ -313,6 +315,7 @@ export const TASK_COMMANDS: TaskCommand[] = [
   {
     id: 'showAnswer',
     label: 'Hiện đáp án',
+    icon: 'bulb',
     on: (task) => !!task.task?.showAnswer,
     active: (rt, task) => rt.revealOn(task.id),
     run: (rt, task) => rt.setReveal(task.id, !rt.revealOn(task.id)),
@@ -320,6 +323,7 @@ export const TASK_COMMANDS: TaskCommand[] = [
   {
     id: 'retry',
     label: 'Làm lại',
+    icon: 'replay',
     on: () => true,
     run: (rt, task) => rt.resetTask(task.id),
   },
