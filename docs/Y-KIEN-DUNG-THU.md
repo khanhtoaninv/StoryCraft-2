@@ -4,9 +4,9 @@
 - **Đồng bộ lần 4:** 16/11/2026, đọc đến rev **5386** của doc; không có ý kiến mới trong doc (rev 5386 là mục "Kiểm tra lại các điều chỉnh đã code" do Claude thêm). Chỉ chốt câu hỏi B3 / B4: áp cho cả hai. Lần sau đọc từ rev 5386.
 - **Đồng bộ lần 3:** đọc đến rev **5385** của doc (lần 1: rev 5274; lần 2: rev 5375). Lần 2 thêm: C2 mục 2 (Kiểu). Lần 3 thêm: A4 và B4 ghi "không có ý kiến"; C3 chỉ thêm một dấu chấm (có vẻ đã nhập xong).
 - **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B4, C1–C3. Chưa nhập: nhóm D đến J.
-- **Trạng thái xử lý:** chưa gom thành kế hoạch, chưa code. Chờ lệnh của người dùng.
-- Ảnh người dùng dán trong doc (ghi `[ảnh]`) chưa được xem; cần đọc lại ảnh trong doc khi làm kế hoạch.
-- Mã việc dạng `A1-01`: chưa gán, sẽ gán khi gom kế hoạch.
+- **Trạng thái xử lý:** đã gom thành kế hoạch `docs/KE-HOACH-DUNG-THU.md` (bản rà soát lần 2, phiên 14), chờ duyệt; chưa code. Công thức viền / bo đã được duyệt ("đồng ý các đề xuất", 16/11/2026).
+- Đã xem 15 ảnh `[ảnh]` trong doc (phiên 14); nội dung ảnh ghi vào kế hoạch mục 1.
+- Mã việc dạng `A1-01`: đã gán trong kế hoạch.
 
 ## Nhóm 0. Chung (áp dụng cho nhiều đối tượng)
 
@@ -141,7 +141,7 @@ Claude tóm tắt lại Nhóm 0, A, B, C; người dùng trả lời 10 câu h�
 9. **Quiz Card (C2.1):** khung hình "Nội dung chung" hiện sẵn dù chưa có ảnh. **Người dùng cho phép sửa đặc tả** (SPEC §4.3 đang ghi "phần chưa có nội dung không hiện khung"); ghi vào "Đề nghị sửa đặc tả" của nhật ký, sửa `SPEC.md` khi gom kế hoạch.
 10. **Quiz đối tượng (C3.2):** chỉ ô **loại đáp án** (Ảnh / Video / Audio / None) là dropdown; các tùy chọn còn lại hiện sẵn dạng bảng chọn.
 
-### Đề xuất công thức viền / bo góc tự động (A1; chờ duyệt)
+### Công thức viền / bo góc tự động (A1; đã duyệt 16/11/2026)
 Cạnh ngắn `s = min(w, h)` của đối tượng, đơn vị logic (khung 1080):
 - **Bo góc** = `clamp(round(s × 0.12), 4, 48)`, không vượt `s / 2`. Cơ sở: bo tỉ lệ theo cạnh ngắn, như thang bo của Material 3 / iOS (nút 8–16, thẻ 12–28).
 - **Viền** = `clamp(round(s / 80), 2, 6)`. Cơ sở: viền mảnh, tỉ lệ với cạnh ngắn, đủ nhìn rõ ở khung chiếu lớp học; Text 120 cao → 2, thẻ 400 → 5.

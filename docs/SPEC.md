@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.9 (16/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 1.10 (16/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -296,7 +296,7 @@ Content Card là **nhóm đối tượng trình bày được bằng cách dùng
 - Co đều: kéo góc phóng cả card (chữ, khoảng, bo theo tỉ lệ); kéo cạnh đổi bố cục khi vượt điểm gãy.
 - Phần nhìn (màu, chữ, bo, viền, bóng, đệm, khoảng) lấy hoàn toàn từ theme; chỉnh riêng được từng giá trị và "về theme".
 - Card hiện so le từng phần khi có hiệu ứng vào.
-- **Phần chưa có nội dung không hiện khung** (ảnh, Nội dung chung, video, ảnh cột / mặt Flashcard) trên màn thao tác và khi dạy; thêm nội dung qua Panel thì phần hiện. Ảnh thu nhỏ trong thư viện card vẫn vẽ khung mẫu.
+- **Phần đang bật luôn hiện khung trên màn thao tác**, kể cả khi chưa có nội dung (ảnh, Nội dung chung, video, ảnh cột / mặt Flashcard): khung rỗng vẽ dạng ô trống để người soạn thấy và bấm vào (mở Panel của phần). Quiz Card: phần "Nội dung chung" bật thì mặc định có một khung hình; có chữ hoặc âm thì hiện thêm chữ và nút âm riêng. **Khi dạy (và Xem trước), phần chưa có nội dung không hiện khung.** Ảnh thu nhỏ trong thư viện card vẫn vẽ khung mẫu. *(Sửa 16/11/2026 theo ý kiến dùng thử C1.1, C2.1.)*
 - **Card luôn là một khối:** không có lệnh tách thành đối tượng rời; mọi thay đổi nội dung và hình thức làm bằng các mục chọn trên Panel (dạng, mẫu, phần bật / tắt, điều khiển riêng, kiểu) và sửa chữ tại chỗ.
 - **Màu nhãn** (nhãn của Content Card và Quiz Card) có chế độ **Auto** như màu chữ và màu nhấn (mặc định Auto: tự chọn màu dễ đọc theo màu nền và màu nhấn), chọn màu riêng thì hết Auto, bảng màu có nút Auto để quay lại (`look.labelColor`, thiếu = Auto).
 - Người dùng lưu card đã chỉnh vào "Mẫu của tôi" (mục 11.4).

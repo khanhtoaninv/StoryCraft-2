@@ -1,108 +1,229 @@
 # Kế hoạch code đợt dùng thử theo đối tượng (Nhóm 0, A, B, C)
 
-Trạng thái: **dự thảo chờ duyệt (16/11/2026, phiên 14)**. Nguồn yêu cầu: `docs/Y-KIEN-DUNG-THU.md` (kể cả mục "Đã chốt khi đối chiếu cách hiểu"). Chưa code, chưa sửa `SPEC.md`. Việc dưới đây mô tả theo **mã việc** (số nhóm · thứ tự ý kiến) để đối chiếu từng ý.
+Trạng thái: **bản rà soát lần 2, chờ duyệt (16/11/2026, phiên 14)**. Chưa code.
 
-**Giới hạn:** chưa xem được các ảnh `[ảnh]` trong doc; việc nào phụ thuộc ảnh được đánh dấu 🖼 và cần người dùng xác nhận (hoặc Claude đọc ảnh) trước khi code.
+**Nguồn:**
+- `docs/Y-KIEN-DUNG-THU.md`: chữ người dùng viết, cùng 10 điểm đã chốt.
+- 15 ảnh trong doc gốc (đã xem hết ở phiên 14).
+- Ảnh chụp bản 0.7.12 đang chạy (kiểm bằng hình ảnh ở phiên 14).
 
-## 1. Hiện trạng đã kiểm trong mã (cơ sở của kế hoạch)
-- **Ô số** `NumberField` (`src/ui/fields.tsx`): 49 chỗ dùng ở 4 tệp. Hiện: nhãn dài hơn 2 ký tự thì hiện "↔" (kéo ngang đổi giá trị), mũi tên bàn phím, hậu tố `suffix`; **chưa có nút tam giác**.
-- **Panel** (`Panel.tsx`): `Geometry` (Trong Block, Kích thước và vị trí: X Y, W H, Xoay, **Ẩn lúc đầu và Khóa là `Switch`**), `StyleFields` (viền, bo, bóng, màu), `Content` (Text: textarea rồi `ItemList` "Nội dung n", rồi `SoundSection`), `Actions` (Thứ tự: nút chữ Trên cùng, Dưới cùng; Nhân bản, Xóa), `BlockLayoutFields`.
-- **Mặc định theo theme** nằm ở `themeDefaults` (`src/lecture/style.ts`): viền Text = 0, bo = 0, Line dày `border.thick × u` = 4, Audio nền `card`, viền `ink` (thin = 2), bóng nhẹ, tròn; Video nền tối, không viền; Icon tròn nền `card`, không viền.
-- **Kích cỡ khi tạo** ở `makeObject` (`src/core/courseOps.ts`): Audio / Icon / Note 96 (M), Video 171 × 96, Hình 400 × 300 nhưng `img.ratio` chưa đặt (= Tự do).
-- **Block:** `BLOCK_SPACING = { gap: token:space.md, padding: token:space.md }` (cả hai = 20). `newRootBlock` của Task cũng dùng `space.md`. **Mẫu "Block trống" đã có** (cải chính: trước đây tôi nói chưa có). Panel Block vẫn hiện mục Âm thanh (`SoundSection` cho mọi loại trừ Text / Nút / Hình).
-- **Quiz Card:** ô đáp án (`.lq-opt`, `.lq-tf__btn`…) dùng **cùng biến** `--lc-fill / --lc-border / --lc-line / --lc-radius` với khung card, và `look.noFill` đặt `fill = transparent, border = 0` cho cả hai. Đó là nguyên nhân C2.2.
-- **Quiz đối tượng:** `QuizObjPanel` + `OptViewFields` (dropdown "Nội dung đáp án": Chỉ chữ, Chỉ ảnh, Ảnh trên chữ dưới, Chỉ icon, Icon + chữ); khoảng cách mặc định ở Panel là 12; đáp án là danh sách chữ, hình ở `optPics`; `QOption` chưa có video / audio.
-- **Quick menu:** `quickItems.tsx` (1797 dòng), mỗi nút là `QItem { label, text?, icon?, prio, pop?… }` nên "icon hóa" = thêm `icon`, giữ `label` làm tên đọc và chú thích.
-- **Bóng:** token `shadow` của theme là chuỗi CSS; chưa có khóa màu bóng trong `ObjStyle`.
-- **Bộ kiểm hiện có chịu ảnh hưởng:** `e2e` 39 tệp; chuỗi bị đổi tên: "Nội dung n" (4 chỗ), "Hình 0" (2), "Ẩn lúc bắt đầu" (3), "Về theme" (10), "Lưu vào Mẫu của tôi" (2), `data-scrub` (1). Công tắc `role="switch"` của Khóa / Ẩn nếu đổi sang ô tích sẽ đổi vai trò.
+Doc gốc không có ý kiến mới sau rev 5386.
+
+**Quy ước:**
+- Mã việc dạng `A1-03`, nghĩa là ý thứ 3 của mục A1.
+- Cột "Nguồn" trỏ về câu người dùng viết.
+- Dấu ★ đánh dấu chỗ Claude hiểu hoặc tự quyết, cần người dùng xác nhận ở mục 5.
+
+## 1. Hiện trạng đã kiểm (mã và ảnh chụp bản 0.7.12)
+
+**Ô số, công tắc, Panel**
+- Ô số `NumberField` (`src/ui/fields.tsx`) có 49 chỗ dùng. Có nút "↔" phía trước ô và đơn vị nằm ngoài ô. Chưa có tam giác.
+- Ẩn lúc đầu và Khóa là hai công tắc trên hai hàng riêng.
+- Hàng Thứ tự và Thao tác là nút chữ.
+- **Panel tràn mép phải** ở mọi đối tượng: nút "Dưới cùng" và hàng "Nhấn mạnh / Xem thử" bị cắt (thấy trên ảnh chụp).
+
+**Text**
+- Ô nhập nằm trên dãy `[Nội dung 1] × [Nội dung 2]`.
+- Thanh `‹ Nội dung 1 · 1/2 ›` nằm giữa (ảnh A1).
+- Âm thanh dùng luật "âm 1 dùng chung, từ âm 2 thì âm n đi với nội dung n". Mục này có thêm khối Script (khóa OpenAI, Tạo script, Nhập script, Thêm âm 2) và "Biểu tượng media" (4 góc).
+- Quick menu Text: Cỡ, Căn, Màu, Co khít chữ, **Nền**, ⋯.
+
+**Mặc định khi tạo**
+- Hình: tỉ lệ "Tự do"; nhãn đầu là "Hình 0".
+- Line: dày 4.
+- Audio, Icon, Icon Note: cỡ M (96). Video 171 × 96, nền tối.
+- Icon: viền 0.
+- Icon Note: dùng chung thư viện biểu tượng với Icon.
+- Nút: Màu chữ nằm trên Nền; chưa có Màu viền, Màu bóng.
+
+**Block**
+- Thực đơn chèn có 9 mẫu, gồm cả Hàng 2 ô và Lưới 3 × 2.
+- Mặc định: lề 20, khoảng cách 20.
+- Panel có mục Âm thanh, mục "Mẫu của tôi" riêng và mục Kiểu thu gọn.
+- Quick menu: Ngang, Căn, + Thêm cột, Đặt lại khoảng cách lề, Nền, Lưu vào Mẫu của tôi, ⋯ (ảnh B1).
+
+**Nhóm**
+- Quick menu: Căn, Nhóm lại, Gói vào Block, ⋯ (ảnh B3).
+
+**Card**
+- Content Card: bật phần Ảnh nhưng màn thao tác không có khung (ảnh C1).
+- Nút loa nằm cao hơn nhãn "Animal".
+- Bấm nút loa thì Panel không có cấp riêng; mục Âm thanh nằm cuối Panel card.
+- Quiz Card: bật Nội dung chung và Media nhưng màn thao tác không có khung (2 ảnh C2).
+- Ô đáp án dùng chung biến nền và viền với khung card.
+
+**Quiz đối tượng**
+- Khoảng cách mặc định 12.
+- "Nội dung đáp án" là ô sổ "Theo mẫu"; đáp án là danh sách chữ hoặc emoji (ảnh C3).
+
+**Đặc tả đang ngược ý người dùng**
+- §4.3: "phần chưa có nội dung không hiện khung trên màn thao tác và khi dạy" (ngược C1-01, C2-01).
+- §8.5: "mục Âm thanh ở cấp card giữ nguyên" (ngược C1-03).
 
 ## 2. Nguyên tắc thực hiện
-1. **Mọi giá trị mặc định mới** đi qua `themeDefaults` hoặc `makeObject`, không rải mã cứng (SPEC §1.3, §7.3). Đối tượng cũ chưa chỉnh riêng sẽ đổi giao diện theo mặc định mới (Video, Icon); **cỡ** (S, 4:3, độ dày Line) chỉ áp cho đối tượng **mới tạo**, không đụng đối tượng đã có.
-2. **Một điều khiển, một chỗ** (SPEC §1.1.4): ô số, ô tích, hàng icon làm thành thành phần dùng chung ở `src/ui/fields.tsx`; các Panel chỉ gọi.
-3. **Mọi thay đổi dữ liệu qua `edit`**, hoàn tác được; xóa vẫn hỏi.
-4. **Dữ liệu:** thêm khóa mới (màu bóng, tùy chọn nội dung / kiểu của Quiz đối tượng, kiểu đáp án của Quiz Card) → cập nhật `schema/course.schema.json`, **`formatVersion` 4 → 5** (một lần, ở đợt 1), hàm chuyển 4 → 5 chỉ đóng dấu số bản (khóa mới đều tùy chọn).
-5. **Phiên bản app:** mỗi đợt là một lệnh "code", tăng `0.7.n` (đợt dùng thử tách khỏi mốc 7 nhưng vẫn mang số của mốc đang mở).
-6. Mỗi đợt xong: báo "đã code, chưa chạy test"; viết sẵn kiểm (đơn vị + trình duyệt) cho từng ý bên dưới, chưa chạy; sửa các ca cũ bị đổi tên. Chạy test khi người dùng ra lệnh.
 
-## 3. Giải pháp theo từng nhóm
+**Giá trị mặc định**
+- Mọi giá trị mặc định mới đi qua `themeDefaults` hoặc `makeObject`; không mã cứng.
+- Phần nhìn đổi theo theme (nền, viền, bóng của Video và Icon): đối tượng cũ chưa chỉnh riêng cũng đổi.
+- Cỡ và tỉ lệ (cỡ S, Hình 4:3, Line dày 1, lề Block 0): chỉ áp cho đối tượng **mới tạo** (★ Q7).
+
+**Điều khiển dùng chung**
+- Ô số, ô tích, hàng `[ô tích][số][màu]`, nút icon có chú thích đều đặt ở `src/ui/fields.tsx`. Panel chỉ gọi.
+- Text là mẫu Panel cho mọi khối.
+
+**Dữ liệu**
+- Mọi thay đổi dữ liệu đi qua `edit` và hoàn tác được. Xóa vẫn hỏi.
+- Khóa mới trong dữ liệu: `style.shadowColor`, `style.fillImage`, kiểu đáp án của Quiz Card, nội dung và kiểu của Quiz đối tượng.
+- Khi thêm khóa mới:
+  - Cập nhật `docs/schema/course.schema.json`.
+  - Tăng `formatVersion` lên 5, làm một lần ở đợt 1.
+  - Viết hàm chuyển 4 → 5.
+  - Ghi vào nhật ký.
+
+**Phiên bản và kiểm**
+- Mỗi đợt là một lệnh "code": tăng `0.7.n` và hiện số này trên thanh trên.
+- Viết sẵn kiểm (đơn vị và trình duyệt) cho từng mã việc, nhưng chưa chạy cho tới khi có lệnh "chạy test".
+
+## 3. Việc theo mã
 
 ### Nhóm 0 · Chung
-| Mã | Giải pháp | Nơi sửa |
+| Mã | Nguồn (người dùng) | Việc |
 |---|---|---|
-| 0.1 | Lề trang 30 ở bốn phía: thêm **4 đường bắt dính** (x = 30, x = W − 30, y = 30, y = H − 30) vào bộ bắt dính hiện có, kèm đường dẫn nét mờ khi đang kéo. Việc "menu dọc / ✕ của Task bám lề 30" là **"sau này"** nên **chưa làm** (hiện lề an toàn của bài học là 115 / 130 / 125 / 0), chỉ ghi vào nhật ký. | `snap.ts`, `Stage.tsx` |
-| 0.2 | Làm lại `NumberField`: **hai tam giác ▲▼ xếp dọc nằm trong ô**, bấm giữ lặp lại; **nhãn nằm trong ô** (X, Y, W, H, độ, … màu nhạt), **đơn vị sau số** (px, °, %) màu nhạt; bỏ nút "↔" trước ô (kéo ngang trên nhãn vẫn giữ, nhãn đổi con trỏ `ew-resize`). Giữ `aria-label`, `data-scrub`, mũi tên bàn phím, Shift = bước lớn. Chuẩn hóa hàng: mọi ô số cùng chiều cao, mép trái và mép phải thẳng hàng với các nhóm điều khiển khác (lưới cột cố định của `.ui-row`). Áp cho **cả 49 chỗ** dùng. | `fields.tsx`, `ui.css`, `panel.css` |
-| 0.3 | Icon / Audio / Video / Icon Note mới tạo **cỡ S = 64** (Video 114 × 64). | `courseOps.ts` `makeObject` |
-| 0.4 | **Ô màu bóng**: thêm khóa `style.shadowColor` (tùy chọn); `resolveStyle` dựng bóng từ token (`soft`, `solid`) rồi thay màu bằng `shadowColor` khi có; Panel hiện ô màu cạnh nhóm bóng ở mọi đối tượng có bóng (Text, Nút, Hình, Icon, Audio, Video, Block, card). Chế độ tự động màu: chưa làm. | `types.ts`, `style.ts`, `Panel.tsx`, schema |
-| 0.5 | **Công thức viền / bo tự động** (chờ duyệt, xem `Y-KIEN-DUNG-THU.md`): hàm thuần `autoBorder(s)`, `autoRadius(s)` ở tệp mới `src/core/autoStyle.ts`, có kiểm đơn vị. Dùng chung cho mọi khối. | `autoStyle.ts` (mới) |
-| 0.6 | **Ô tích dùng chung** `CheckField` (ô tích + nhãn) ở `fields.tsx`. Dùng cho: Khóa, Ẩn lúc đầu (A1.6, áp **mọi khối** qua `Geometry`), Viền, Bo góc (0.5). Các `Switch` còn lại giữ nguyên (xem câu hỏi Q1). | `fields.tsx`, `Panel.tsx` |
-| 0.7 | **Khoảng hở hàng Panel**: một biến `--ui-row-gap` cho `.ui-row` và mục; rà các chỗ "dính sát" (Audio, mục Thứ tự, Thao tác). | `ui.css`, `panel.css` |
+| 0-01 | 0.1 Lề trang 30 bốn phía, các lề bắt dính khi di chuyển | Thêm 4 đường bắt dính x = 30, W − 30, y = 30, H − 30. Khi kéo đối tượng tới gần thì hiện đường dẫn mờ. |
+| 0-02 | 0.1 "Sau này" menu dọc trái, phải và nút ✕ của Task bám lề | ★ Chưa làm ở đợt này; ghi lại để làm cùng Nhóm D (Layer bài học, Task). |
+| 0-03 | 0.2 và chốt 1: ô số có hai tam giác trong ô, đơn vị trong ô màu nhạt, ngay hàng thẳng lối; áp **mọi ô số trong app** | Làm lại `NumberField` cho cả 49 chỗ dùng (chi tiết ở hai dòng sau). |
+| | (tiếp 0-03) Cách hiện | Tam giác ▲▼ đặt cuối ô; bấm giữ thì lặp. Nhãn ngắn (X, Y, W, H) và đơn vị (px, °, %) nằm trong ô, màu nhạt. Bỏ nút "↔". |
+| | (tiếp 0-03) Giữ nguyên và căn hàng | Vẫn kéo được trên nhãn; giữ phím mũi tên và Shift. Mọi ô số cao bằng nhau; mép trái và mép phải thẳng với các nhóm nút (S, M, L, XL). |
+| 0-04 | 0.3 Icon khi tạo có cỡ S | Audio, Icon, Icon Note mới tạo: 64. Video mới tạo: 114 × 64. |
+| 0-05 | 0.4 Mọi đối tượng có bóng có ô màu bóng | Thêm khóa `style.shadowColor`. Hàng Bóng mẫu: `[Không][Nhẹ][Đặc] [màu ▼]` (theo ví dụ A9). Áp cho Text, Hình, Nút, Audio, Video, Icon, Icon Note, Block, card. Chưa làm chế độ màu tự động. |
+| 0-06 | A1 và chốt 2: công thức viền, bo dùng chung (người dùng đã duyệt) | Tệp mới `src/core/autoStyle.ts`. Gọi s là cạnh ngắn: bo = clamp(round(s × 0.12), 4, 48), không vượt s / 2; viền = clamp(round(s / 80), 2, 6). Có kiểm đơn vị. |
+| 0-07 | A1 "ô tích thay công tắc… áp dụng cho mọi khối" | Thêm `CheckField` dùng chung. Khóa đưa lên cùng hàng Ẩn lúc đầu, cả hai là ô tích, áp mọi khối. Viền, Bo góc dùng ô tích (A1-07). ★ Q1: các công tắc khác giữ nguyên. |
+| 0-08 | A1-2, A5 "các hàng không dính nhau, khoảng hở nhất quán" | Dùng một biến khoảng hở hàng cho mọi mục Panel. Rà Audio, Thứ tự, Thao tác. |
+| 0-09 | (thấy khi kiểm ảnh) "ngay hàng thẳng lối" | Sửa tràn mép phải Panel: hàng Thứ tự, hàng Nhấn mạnh / Xem thử. |
 
 ### Nhóm A · Đối tượng đơn
-**A1 Text** (chuẩn cho các khối khác):
-1. **Nội dung → "Text"**: đưa `‹ Text x/y ›` và dãy `[Text 1] × [Text 2] …` lên **đầu mục**, trên ô nhập; ô nhập; Âm thanh (Tải lên, Tạo âm) đi theo Text đang chọn. Đổi nhãn "Nội dung n" → "Text n" (ở `ItemList`, mặc định tên mục theo loại: Text n, Hình n, Nút n). "Biểu tượng media" → "Vị trí".
-2. **Hàng thứ tự (4 ô) và hàng thao tác (2 ô)** đổi sang **icon trong ô chữ nhật**, chia đều, căn hai mép (Trên cùng, Lên, Xuống, Dưới cùng; Nhân bản, Xóa). Tên đọc qua `aria-label`.
-3. **Xoay**: icon độ ở cạnh số 0 (theo 0.2); ô kéo dài đến mép phải của hàng trên.
-4. **X, Y, W, H**: nhãn trong ô (0.2), nhóm Vị trí / Kích thước chia đều, mép trái thẳng với các nhóm Icon (S, M, L, XL).
-5. **Khóa** cùng hàng **Ẩn lúc đầu**, dùng ô tích (0.6).
-6. **Cỡ riêng**: "px" sau số, tam giác trong ô (0.2).
-7. **Viền, Bo góc**: mỗi dòng `[☐] [số] [màu]`. Không tích → ô số **vô hiệu nhưng vẫn hiện giá trị theo công thức**; tích → đặt giá trị công thức (`autoBorder`, `autoRadius`), mỗi lần bật / tắt đều về mặc định, nhập đè được. Mặc định Text = không tích (giữ `borderW = radius = 0`). Dữ liệu vẫn là `style.borderW`, `style.radius` (0 = tắt), không thêm khóa.
-8. **Quick menu Text**: `‹ Text x/y ▼ ›` (1 text thì chỉ "+ Text"; nhiều thì bấm mở danh sách chọn text, "+ Text" ở cuối), Cỡ, Căn (icon; mặc định trái), Màu (icon vẽ **màu hiện tại**), Co khít chữ (icon co dọc như ở Panel), "+ Audio" (bấm là mở hộp tải audio). Gom Căn dọc, âm đọc… trong `⋯` như hiện nay.
 
-**A2 Hình**: Panel như Text: `‹ Hình x/y ›` lên đầu; tên Hình 1, Hình 2, "+ Hình" (bỏ "Hình 0"; chỉ mục lưu vẫn bắt đầu từ 0, chỉ đổi cách hiển thị). Quick menu icon hóa: Màu (chấm màu hiện tại), Khung (nhãn tỉ lệ `a:b` hiện tại), chữ nhật / tròn (icon của dạng đang dùng), "+ Hình" = `+ [icon ô hình]`, "+ Text", "+ [icon loa]". **Hình mới tạo: `img.ratio = '4:3'`** (400 × 300 đã đúng 4:3); Hình "Tròn" giữ 1:1 (xem Q4).
+**A1 Text (mẫu cho các khối khác)**
+| Mã | Nguồn | Việc |
+|---|---|---|
+| A1-01 | A1.1 đổi tên | "Nội dung 1, 2" → **Text 1, 2**; "Biểu tượng media" → **Vị trí** (chọn 4 góc của nút loa). |
+| A1-02 | A1.1 bố cục mục Text | Thứ tự từ trên xuống: `‹ Text x/y ›`, `[Text 1] × [Text 2] … [+ Text]`, ô nhập, Audio `[Tải lên] [Tạo âm]`, Vị trí. |
+| A1-03 | A1.1 "Âm thanh của nội dung nào đi cùng nội dung đó" | Mỗi Text có âm riêng; Panel chỉ hiện âm của Text đang chọn. ★ Q13: bỏ luật "âm 1 dùng chung"? Giữ khối Script trong mục Audio? |
+| A1-04 | A1.1 hàng Thứ tự và Thao tác (ảnh) | Hàng Thứ tự 4 ô icon (Trên cùng, Lên, Xuống, Dưới cùng); hàng Thao tác 2 ô icon (Nhân bản, Xóa). Chia đều, thẳng hai mép; rê chuột thì hiện tên. |
+| A1-05 | A1.1 hàng Xoay (ảnh) | Dùng ô số mới; dấu ° nằm trong ô; ô kéo dài tới mép phải như hàng X, Y. |
+| A1-06 | A1.1 X, Y, W, H (ảnh) | Nhãn nằm trong ô; hai nhóm Vị trí và Kích thước chia đều; mép trái thẳng với nhóm S, M, L, XL. |
+| A1-07 | A1.1 Viền, Bo góc | Viền `[☐][số][màu ▼]`; Bo `[☐][số]`. Với Text: mặc định không tích. Không tích: ô số mờ, vẫn hiện số của công thức. Tích: đặt số theo công thức, nhập đè được. Mỗi lần bật hoặc tắt đều về số của công thức. ★ Q10: các khối mà theme đã có viền, bo. |
+| A1-08 | A1.1 Cỡ riêng | Dùng ô số mới: "px" nằm sau số, tam giác trong ô, mép thẳng với nhóm S, M, L, XL. |
+| A1-09 | A1.3 Quick menu (ảnh) | Thứ tự: Text x/y, Cỡ, Căn, Màu, Co khít, + Audio (chi tiết ở dòng sau). Nền không có trong danh sách người dùng: ★ Q11 đưa vào ⋯. |
+| | (tiếp A1-09) Chi tiết từng nút | Text x/y: có 1 Text thì hiện "+ Text"; nhiều Text thì hiện `‹ Text x/y ▼ ›`, mở danh sách, "+ Text" ở cuối. Căn: icon, mặc định trái. Màu: icon vẽ màu hiện tại. Co khít: icon co dọc như ở Panel. + Audio: mở hộp tải audio. |
 
-**A3 Line**: Line mới tạo `style.strokeW = 1`; thang chọn **1–9** (Panel và quick menu: nút 1–9, nhập số kẹp 1–9); Panel theo mẫu Text (ô số mới, viền không có). Line cũ giữ độ dày hiện có (dữ liệu cũ không có `strokeW` vẫn theo theme = 4, chỉ Line mới có 1).
-**A4 Nền**: không đổi.
-**A5 Audio**: chỉ khoảng cách hàng (0.7).
-**A6 Video**: `themeDefaults.video` → nền `card` (trắng), viền `ink` mảnh, bóng nhẹ, **nút play đỏ** (dấu Play đã vẽ riêng màu đỏ từ token; bỏ vòng tròn đỏ nếu còn); cỡ S; Panel theo Text.
-**A7 Icon**: mặc định trùng Audio: Icon tròn có **viền `ink` mảnh và bóng nhẹ** (thêm vào `themeDefaults.icon` nhánh `shape = circle`), cỡ S. Mục "Biểu tượng" thành **một ô sổ**: hiện biểu tượng đang dùng, bấm mở lưới thư viện (popover) để chọn.
-**A8 Icon Note**: cỡ / viền / bóng như Icon (A7); **bỏ ô sổ thư viện biểu tượng**; chữ ở khung Note khi bấm lần 1 nhỏ hơn **2 cấp** so với hiện tại (xem Q5); Panel Note: thay các nút chữ "+ Ảnh", "Đường kẻ" … bằng **nút icon SVG** (thêm icon vào bộ icon app nếu thiếu).
-**A9 Nút**: Cỡ S, M, L, XL đổi **cả kích thước (w, h) và cỡ chữ**, giữ ô Cỡ riêng; thứ tự: Màu nền, **Màu chữ** (xuống dưới), Viền `[số][màu ▼]`, Bóng `[Không][Nhẹ][Đặc][màu ▼]` (dùng 0.4); phần Nội dung `‹ Nút x/y ›`, `[Nút 1] [Nút 2] [+ Nút]`, Âm thanh; quick menu giữ, thêm icon + chú thích rê chuột.
-**A10 Hotspot**: Panel dùng đúng bố cục Text (những phần không áp dụng thì bỏ).
+**A2 Hình**
+| Mã | Nguồn | Việc |
+|---|---|---|
+| A2-01 | A2.1 Panel | Áp A1; `‹ Hình x/y ›` lên đầu; dãy tên **Hình 1, Hình 2, + Hình**, không còn "Hình 0". |
+| A2-02 | A2.2 và chốt 3: mặc định 4:3, áp cho Hình mới | Hình mới tạo có `img.ratio = 4:3`. ★ Q4: Hình Tròn vẫn 1:1. |
+| A2-03 | A2.2 Quick menu icon hóa | Màu: chấm màu hiện tại. Khung: chữ "a:b" của tỉ lệ hiện tại. Dạng: icon của dạng đang dùng. Ba nút thêm: `+ [icon ô hình]`, `+ Text`, `+ [icon loa]`. |
+
+**A3–A5**
+| Mã | Nguồn | Việc |
+|---|---|---|
+| A3-01 | A3.1 | Line mới tạo dày 1; thang chọn 1–9 ở cả Panel và quick menu. Ô nhập kẹp trong 1–9. |
+| A3-02 | A3.2 | Panel Line áp A1 (ô số, ô tích, khoảng hàng). |
+| A4 | Không có ý kiến | Không đổi. |
+| A5-01 | A5.1 | Khoảng hở hàng của Panel Audio (0-08). Audio mới tạo cỡ S (0-04). |
+
+**A6–A8**
+| Mã | Nguồn | Việc |
+|---|---|---|
+| A6-01 | A6.1 và chốt 4 | Video mới: cỡ S, nền trắng (`card`), viền đen (`ink`) mảnh, bóng nhẹ, nút play đỏ (lấy từ token theme), bỏ vòng tròn đỏ. |
+| A6-02 | A6.2 | Panel Video áp A1. |
+| A7-01 | A7.1 và chốt 4 | Icon mới: cỡ S, nền trắng, viền đen mảnh, bóng nhẹ (như Audio). |
+| A7-02 | A7.2 | Panel Icon như Panel Audio. "Biểu tượng" thành một ô sổ: hiện biểu tượng đang dùng; bấm thì mở lưới thư viện để chọn. |
+| A8-01 | A8.1, A8.2 | Icon Note: mặc định như A7-01; không có ô chọn biểu tượng. |
+| A8-02 | A8.3 | Chữ trong khung Note khi bấm lần 1: nhỏ hơn 2 cấp (★ Q5). |
+| A8-03 | A8.4 (ảnh Panel Note) | Panel Note áp A1. Các nút chữ "+ Ảnh", "+", "+ Đường kẻ", "+ Bảng", "+ Video", "+ Link video", "+ Audio" thành nút icon SVG có chú thích. |
+
+**A9, A10**
+| Mã | Nguồn | Việc |
+|---|---|---|
+| A9-01 | A9.1 (ảnh) | Cỡ S, M, L, XL đổi cả kích thước (w, h) và cỡ chữ; vẫn giữ Cỡ riêng. |
+| A9-02 | A9.1 | Thứ tự: Nền, Màu chữ, Viền `[số][màu ▼]`, Bóng `[Không][Nhẹ][Đặc][màu ▼]`. |
+| A9-03 | A9.1 phần Nội dung | `‹ Nút x/y ›`, `[Nút 1] [Nút 2] [+ Nút]`, Âm thanh. |
+| A9-04 | A9.2 | Giữ các nút quick menu hiện có, đổi sang icon kèm chú thích khi rê chuột. |
+| A10-01 | A10.1 | Panel Hotspot áp A1, bỏ phần không áp dụng. |
 
 ### Nhóm B · Block, Nhóm, Chọn nhiều
-| Mã | Giải pháp |
-|---|---|
-| B1.1 | Danh sách mẫu Block hiện có: Trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2×2, Lưới 3×2, Danh sách dọc. Sửa thành đúng danh sách người dùng: **Trống · 1 cột · 2 cột · 3 cột · Lưới (mặc định 2×2, chỉnh hàng / cột bên trong) · Ảnh–Chữ · Danh sách** (bỏ "Hàng 2 ô"; gộp Lưới 2×2 / 3×2 thành một mục "Lưới"). |
-| B1.2, B2 | `BLOCK_SPACING = { gap: 20, padding: 0 }`; áp cho Block mới, mọi mẫu, Block con (bỏ các `padding: 0` rải rác thành mặc định chung); `gap` của mẫu Ảnh–Chữ ("Nội dung") từ `space.xs` về 20. Task mới: Block gốc `padding: 0`. Block cũ giữ nguyên. Nút "đặt lại" và dấu "đã chỉnh riêng" so với giá trị mới. |
-| B1.3 | Panel Block theo bố cục Text (ô số mới, ô tích, khoảng cách hàng). |
-| B1.4 | **Bỏ Âm thanh của Block**: không hiện mục Âm thanh và nút loa cho Block; dữ liệu `audios` của Block cũ (nếu có) giữ trong tệp nhưng không phát. |
-| B1.5 | **Kiểu** của Block: Nền (bảng màu thêm "Tải ảnh lên": ảnh nền lưu `style.fillImage = asset:…`, cắt theo bo), Viền `[☐][số][màu]`, Bo `[☐][số]`, Bóng `[loại][màu]` (0.4, 0.5, 0.6). Cần khóa mới `style.fillImage`. |
-| B1.6 | Quick menu Block: `[Ngang]` `[Căn]` `[+ Cột]` `[+ Hàng]` `[Khoảng cách ▼]` (popover số khoảng cách + nút đặt lại 20); **"Lưu vào Mẫu của tôi" chuyển vào `⋯`**. 🖼 Ảnh mẫu chưa xem. |
-| B3, B4 | Quick menu nhóm / nhiều đối tượng, icon hóa tối đa: `[Căn ▼]` · `[Nhóm / Bỏ nhóm]` · `[Đồng dạng]` (hàm mới `matchLook`: sao chép từ đối tượng chọn đầu sang các đối tượng còn lại **hình dạng, viền, bóng và màu**: `radius`, `borderW`, `borderColor`, `shadow`, `shadowColor`, `fill`, `color`, dạng tròn / chữ nhật của Hình) · `[Đồng cỡ]` (đã có ở Panel, thêm vào menu) · `[Gói vào Block]`. Chọn một **nhóm**: chỉ các nút áp dụng được cho nhóm (Căn, Bỏ nhóm, Đồng dạng, Đồng cỡ, Gói vào Block). "Nhóm" chỉ hiện khi không sinh đối tượng mới (vốn không sinh). |
+| Mã | Nguồn | Việc |
+|---|---|---|
+| B1-01 | B1.1 và chốt 5 | Thực đơn chèn Block còn đúng 7 mục: Trống, 1 cột, 2 cột, 3 cột, Lưới, Ảnh – Chữ, Danh sách. Bỏ Hàng 2 ô; gộp Lưới 2 × 2 và 3 × 2 thành "Lưới" (mặc định 2 × 2, chỉnh số hàng, cột trong Panel). |
+| B1-02 | B1.2, B2.1 và chốt 7 | Mọi Block (mẹ và con), mọi mẫu: lề 0, khoảng cách 20. Block cũ giữ số đang có. Nút "đặt lại" và dấu "đã chỉnh riêng" so với 0 / 20. ★ Q8: Block gốc của Task mới. |
+| B1-03 | B1.3 | Panel Block áp A1. |
+| B1-04 | B1.4 | Bỏ Âm thanh của Block: không còn mục Âm thanh, không còn nút loa. Âm của Block cũ giữ trong tệp nhưng không phát. |
+| B1-05 | B1.5 | Mục Kiểu (chi tiết ở dòng sau). Ảnh nền lưu ở khóa mới `style.fillImage`. |
+| | (tiếp B1-05) Các hàng của Kiểu | Nền: bảng màu có thêm "Tải ảnh lên". Viền `[☐][số][màu]`. Bo `[☐][số]`. Bóng `[loại][màu]`. |
+| B1-06 | B1.6 (2 ảnh) và chốt 6 | Quick menu `[Ngang] [Căn] [+ Cột] [+ Hàng] [Khoảng cách ▼]`, chi tiết ở dòng sau. ★ Q12: "+ Hàng" ở Block flex. |
+| | (tiếp B1-06) Chi tiết | Khoảng cách hiện số đang dùng; mở ô số kèm nút đặt lại. Bỏ khỏi menu "Đặt lại khoảng cách, lề" và "Nền". "Lưu vào Mẫu của tôi" chuyển vào ⋯. Mục "Mẫu của tôi" trong Panel giữ nguyên. |
+| B3-01 | B3.1 (ảnh), chốt B3 / B4 và chốt 8 | Quick menu `[Căn] [Nhóm / Bỏ nhóm] [Đồng dạng] [Đồng cỡ] [Gói vào Block]`, icon hóa tối đa. Đồng dạng chép hình dạng, viền, bóng và màu (chi tiết ở dòng sau). |
+| | (tiếp B3-01) Đồng dạng | Chép từ đối tượng chọn đầu tiên (★) sang các đối tượng còn lại: bo, viền, màu viền, bóng, màu bóng, nền, màu chữ, dạng chữ nhật hay tròn. |
+| B4-01 | B4 và chốt B3 / B4 | Cùng menu B3-01 cho chọn nhiều đối tượng. Với nhóm: chỉ hiện các nút dùng được cho nhóm. |
 
 ### Nhóm C · Card và Quiz
-| Mã | Giải pháp |
-|---|---|
-| C1.1 | **Content Card**: phần Ảnh (và các phần cùng loại: Nội dung chung, video, ảnh cột / mặt Flashcard) **bật thì khung hiện trên màn thao tác** dù chưa có ảnh (khung mờ có viền nét đứt như ô trống); **khi dạy / Xem trước vẫn ẩn** nếu rỗng (Q3). Nút Audio **căn giữa ngang** với thẻ (ví dụ "Animal"). 🖼 Ảnh mẫu chưa xem. |
-| C1.2 | **Âm thanh gom vào một mục breadcrumb**: kiểm kê mọi chỗ có âm thanh trong Panel card (`PanelCard.tsx`: nút nghe, âm câu hỏi, `SoundSection` ở thân Panel) và đưa vào **một cấp riêng "Âm thanh"** (`part = 'audio'`, thêm vào `cardLevel`), bấm mục Âm thanh ở danh sách Phần hoặc bấm nút nghe trên màn thao tác đều tới đó; thân Panel card không còn mục Âm thanh nằm cuối. |
-| C2.1 | **Quiz Card**: phần Ảnh câu hỏi, các mục "Nội dung chung" hiện trên màn thao tác ngay khi phần được bật; bấm vào phần nào cũng ra breadcrumb tương ứng (mở rộng `Stage.tsx` bấm phần → `part`). "Nội dung chung": mặc định có **một khung hình**; có text hoặc audio thì hiện text và nút audio riêng. Cần sửa SPEC §4.3 / §5.1 (đã được cho phép). |
-| C2.2 | **Tách kiểu card / đáp án**: card dùng `--lc-card-fill/-border/-radius` (theo `look.fill/border/radius/noFill`); ô đáp án dùng `--lc-opt-fill/-border/-radius` **tính từ theme**, không từ chỉnh riêng của card, và có chỉnh riêng ở khóa mới `look.optFill`, `look.optBorder` (bật / tắt + dày), `look.optRadius`. Panel Quiz Card › Kiểu có hai nhóm: **Card** (nền, viền, bo, bóng) và **Đáp án** (nền, viền, bo), mỗi ô có "Về theme". Tình huống kiểm: True / False, bỏ nền và viền card → ô True, False **vẫn giữ** nền, viền. |
-| C3.1 | Khoảng cách mặc định của Quiz đối tượng = 20 (Panel đang mặc định 12; view dùng `look.gap` của theme). Đặt `20` làm mặc định ở cả Panel và view, mọi loại Quiz đối tượng. |
-| C3.2 | **Ô nội dung Quiz** (Chọn một, Chọn nhiều; xem Q2): hàng 1 Câu hỏi `[☐ Text] [☐ Audio]` (chọn một hoặc cả hai); hàng 2 Đáp án `[Ảnh ▼ / Video / Audio / None]` + `[☐ Text]` (mặc định Ảnh + Text); nhập liệu: câu hỏi `[ô text] [icon audio] [Tải lên]`; mỗi đáp án `[ô text] [icon ảnh / video / audio] [Tải lên] [×]`; nút "+ Thêm câu" (hiểu là **+ Thêm đáp án**, Q2). Dữ liệu mới: `config.qContent = { text, audio }`, `config.optContent = { media: 'img'|'video'|'audio'|'none', text }` (đáp án cũ `optView.content` được ánh xạ khi đọc: text → none + text; img → img; imgText → img + text; icon / iconText giữ đọc được, không còn trong dropdown), `QOption` thêm `video`, `audio`; câu hỏi thêm `config.promptAudio`. |
-| C3.3 | **Trình bày**: câu hỏi: Audio (nếu có) trước, rồi Text. Đáp án Ảnh / Video: khung **4:3**; ảnh không text → chỉ khung ảnh; ảnh + text → một khung đáp án, ảnh trên, text dưới (ảnh nằm trong khung đáp án, lề trên, phải, trái trùng lề khung). Audio: nút cỡ M; Audio không text → chỉ nút; Audio + Text → một khung đáp án, Audio trên, Text dưới. Chỉ text → như cũ. Video / Audio trong ô đáp án: bấm **nút Play / Audio** để xem / nghe, bấm chỗ khác trong ô để chọn đáp án (Q6). |
-| C3.4 | **Kiểu đáp án của Quiz đối tượng**: nền (mặc định theo theme + chọn màu), viền và bo (chỉ tích có / không, **mặc định có**) → `config.optStyle = { fill?, border?, radius? }`, hiện ở mục Kiểu của Quiz đối tượng, áp cho các khối đáp án A, B, C. |
+| Mã | Nguồn | Việc |
+|---|---|---|
+| C1-01 | C1.1 (ảnh) | Content Card: phần Ảnh bật thì khung hiện trên **màn thao tác** dù chưa có ảnh. Cũng áp cho các phần cùng loại (video, ảnh cột, mặt Flashcard). Khi dạy, phần rỗng vẫn ẩn. Phải sửa SPEC §4.3. |
+| C1-02 | C1.1 (ảnh) | Tâm nút loa thẳng hàng ngang với tâm nhãn "Animal". |
+| C1-03 | C1.2 (ảnh) | Gom mọi thứ về âm (tệp, Tạo âm, Script, Vị trí) vào một cấp breadcrumb **Âm thanh**. Bấm nút loa trên màn thao tác hoặc mục âm thanh trong Panel đều tới cấp này. Thân Panel card bỏ mục Âm thanh ở cuối. Phải sửa SPEC §8.5. |
+| C2-01 | C2.1 (2 ảnh) và chốt 9 | Quiz Card: phần nào bật ở mục Phần thì khung phần đó hiện trên màn thao tác; bấm vào phần nào cũng mở cấp breadcrumb của phần đó. |
+| | (tiếp C2-01) Nội dung chung | Mặc định có một khung hình; có text hoặc audio thì hiện thêm text và nút audio riêng. Phải sửa SPEC §4.3. |
+| C2-02 | C2.2 | Tách kiểu card và kiểu đáp án. Kiểu card: nền, viền, bo (bóng). Kiểu đáp án: nền, viền, bo, theo theme và chỉnh riêng được. Ca kiểm: Đúng / Sai, bỏ nền và viền card thì ô Đúng, Sai vẫn giữ nền, viền. |
+| C3-01 | C3.1 (ảnh) | Mọi loại Quiz đối tượng: khoảng cách mặc định 20. |
+| C3-02 | C3.2 và chốt 10 | Bảng chọn nội dung, chỉ ô loại đáp án là ô sổ (2 hàng ở dòng sau). Áp Chọn một, Chọn nhiều (★ Q2b). |
+| | (tiếp C3-02) Hai hàng | Câu hỏi: `[☐ Text] [☐ Audio]`, chọn một hoặc cả hai. Đáp án: `[Ảnh / Video / Audio / None ▼] [☐ Text]`, mặc định Ảnh + Text. |
+| C3-03 | C3.2 Nhập liệu | Câu hỏi `[ô text] [icon audio] [Tải lên]`. Mỗi đáp án `[ô text] [icon ảnh / video / audio] [Tải lên] [×]`. Có nút "Thêm câu" (★ Q2a). |
+| C3-04 | C3.2 Trình bày: câu hỏi | Audio (nếu có) trước, rồi Text. |
+| C3-05 | C3.2 Trình bày: đáp án Ảnh, Video | Khung 4:3. Không text: chỉ khung ảnh. Có text: ảnh và text chung một khung đáp án, ảnh trên, text dưới; lề trên, trái, phải của ảnh trùng lề khung. |
+| C3-06 | C3.2 Trình bày: đáp án Audio, Text | Audio: nút cỡ M. Không text: chỉ nút. Có text: Audio trên, Text dưới, chung một khung. Chỉ có text: hiện bình thường. ★ Q6: bấm Play hay chọn đáp án. |
+| C3-07 | C3.2 Kiểu | Khối đáp án A, B, C: màu nền (mặc định theo theme, chọn được màu khác); viền và bo chỉ có ô tích, mặc định có. |
 
-## 4. Chia đợt code (mỗi đợt một lệnh "code", dừng chờ "chạy test")
-| Đợt | Nội dung | Phụ thuộc | Rủi ro chính |
+## 4. Chia đợt code
+Mỗi đợt là một lệnh "code"; xong đợt thì dừng, chờ lệnh "chạy test".
+
+| Đợt | Mã việc | Phụ thuộc | Rủi ro chính |
 |---|---|---|---|
-| **1 · Nền chung** | 0.2 (ô số mới), 0.6 (ô tích), 0.7 (khoảng hàng), 0.5 (công thức + kiểm đơn vị), 0.4 (màu bóng), **formatVersion 5** (schema + hàm chuyển + `validate`), 0.1 (bắt dính lề 30) | — | Đổi 49 chỗ dùng ô số; nhiều ca e2e chạm ô số |
-| **2 · Đối tượng đơn (A)** | A1 → A10, 0.3 (cỡ S), mặc định Video / Icon / Line / Hình 4:3, quick menu icon hóa theo nhóm A | Đợt 1 | Nhiều ca e2e đổi tên ("Text n", "Hình n", "Về theme", thứ tự) |
-| **3 · Block, Nhóm, Chọn nhiều (B)** | B1 → B4, bỏ âm Block, ảnh nền (`fillImage`), `matchLook` | Đợt 1, 2 | Mặc định lề 0 làm lệch bố cục các ca test dựng bằng Block |
-| **4 · Card (C1, C2)** | khung phần bật, gom Âm thanh, tách kiểu card / đáp án, sửa SPEC §4.3 / §5.1 | Đợt 1 | `cardLevel` và quick menu card đã phức tạp (7.7); phải giữ cấp Panel và Esc |
-| **5 · Quiz đối tượng (C3)** | khoảng cách 20, bảng chọn nội dung, nhập liệu, trình bày ảnh / video / audio, kiểu đáp án | Đợt 1, 4 | Mô hình đáp án mới, tương thích dữ liệu cũ, Video / Audio trong ô đáp án |
+| 1 · Nền chung | 0-01, 0-03, 0-05, 0-06, 0-07, 0-08, 0-09; schema và `formatVersion` 5 | Không | 49 ô số; nhiều ca kiểm e2e chạm ô số và công tắc Khóa / Ẩn |
+| 2 · Đối tượng đơn | 0-04, A1 → A10 | Đợt 1 | Ca kiểm đổi tên ("Text n", "Hình n", nút thứ tự) |
+| 3 · Block, Nhóm, Chọn nhiều | B1 → B4 | Đợt 1, 2 | Lề 0 làm lệch các ca kiểm dựng bằng Block |
+| 4 · Card | C1, C2 | Đợt 1 | Cấp Panel card và Esc (đã phức tạp từ 7.7) |
+| 5 · Quiz đối tượng | C3 | Đợt 1, 4 | Mô hình đáp án mới; dữ liệu cũ; Video / Audio trong ô đáp án |
 
-Mỗi đợt kèm: kiểm tự động mới cho từng mã việc (đơn vị + trình duyệt), sửa các ca cũ đổi tên, cập nhật `docs/QUICK-MENU.md`, `docs/KIEM-THU-TAY-*`, nhật ký, và mục "Kiểm tra lại các điều chỉnh đã code" trong doc dùng thử.
+Mỗi đợt cập nhật thêm:
+- `docs/QUICK-MENU.md` và `docs/KIEM-THU-TAY-*`.
+- Nhật ký.
+- Mục "Kiểm tra lại các điều chỉnh đã code" trong doc dùng thử.
 
-**Đề nghị sửa đặc tả** (người dùng đã cho phép, áp khi code đợt liên quan): §4.3 / §5.1 (khung phần bật hiện khi soạn; Quiz Card "Nội dung chung" mặc định có khung hình); §3 và §9 (ô số có tam giác, đơn vị trong ô; ô tích; viền / bo có tick và công thức tự động; màu bóng); §3 (mặc định Icon / Audio / Video / Icon Note cỡ S, Video nền trắng viền đen, Hình 4:3, Line dày 1); §2.9 (lề Block = 0, khoảng cách 20; bỏ âm Block); §5.2 (Quiz đối tượng: nội dung câu hỏi / đáp án, Video / Audio, kiểu đáp án); §2.1 `formatVersion` 5.
+**Sửa đặc tả**
+- Đã sửa ở phiên 14, theo cho phép của người dùng: §4.3 về khung của phần đang bật trên màn thao tác (C1-01, C2-01).
+- Sửa khi code đợt tương ứng:
+  - §3, §9: ô số, ô tích, viền và bo có ô tích cùng công thức, màu bóng; mặc định cỡ S, Video, Icon, Hình 4:3, Line 1.
+  - §2.9: lề Block 0, bỏ âm Block.
+  - §8.5: cấp Âm thanh của card.
+  - §5.2: Quiz đối tượng.
+  - §2.1: `formatVersion` 5.
 
 ## 5. Điểm cần người dùng chốt trước khi code
-1. **Q1 · Ô tích thay công tắc:** chỉ thay ở Khóa, Ẩn lúc đầu, Viền, Bo (đề nghị), hay thay **mọi** công tắc gạt trong Panel (28 chỗ: Xuống dòng, Tự do trong Block, Khung tròn, Phân biệt hoa / thường, công tắc phần của card…)?
-2. **Q2 · C3:** (a) "Thêm câu" ở Quiz đối tượng là **thêm đáp án** hay thêm câu hỏi? (Quiz đối tượng hiện chỉ có một câu hỏi, SPEC §5.2.) (b) Bảng chọn nội dung áp cho **Chọn một và Chọn nhiều** (đề nghị); Kéo thả, Nhập chữ, Vùng bấm giữ như hiện nay?
-3. **Q3 · C1.1 / C2.1:** khung ảnh rỗng chỉ hiện **khi soạn** (đề nghị; khi dạy vẫn ẩn như SPEC §4.3), hay cũng hiện khi dạy?
-4. **Q4 · A2:** Hình "Tròn" (ô vuông) giữ tỉ lệ 1:1 (đề nghị) hay cũng 4:3?
-5. **Q5 · A8:** chữ khung Note "nhỏ hơn 2 cấp": hiện đang cỡ nào? (Đề nghị: lùi hai bậc trong thang S / M / L / XL, thấp nhất là S, và nếu đã ở M thì dùng cỡ S rồi giảm thêm 1 bậc nội bộ; cần xem ảnh hoặc số đo cụ thể.)
-6. **Q6 · C3.3:** bấm vào ô đáp án có Video / Audio: bấm nút Play / Audio thì phát, bấm chỗ khác thì chọn đáp án (đề nghị), đúng ý chưa?
-7. **Q7 · Mặc định cũ:** Video / Icon (nền, viền, bóng) đổi qua `themeDefaults` nên đối tượng **cũ chưa chỉnh riêng** cũng đổi giao diện; cỡ S, Hình 4:3, Line dày 1 chỉ áp cho đối tượng **mới**. Đồng ý?
-8. **Q8 · Block gốc của Task:** lề mặc định 0 áp cho Task mới (đề nghị) hay giữ 20 cho riêng Block gốc?
-9. **Q9 · Công thức viền / bo** (`Y-KIEN-DUNG-THU.md`): duyệt hoặc chỉnh.
-10. 🖼 Cần đọc ảnh: A1 (Panel và quick menu Text, hàng thứ tự / xoay), A8 (Panel Note), B1 (lề, quick menu Block), B3, C1 (khung ảnh, nút Audio với thẻ Animal), C2.1, C3.1. Cho phép Claude đọc ảnh trong doc, hoặc người dùng mô tả những điểm khác với chữ.
+Mỗi câu có một đề nghị. Nếu anh/chị không có ý kiến khác, tôi làm theo đề nghị.
+
+1. **Q1 · Ô tích:** chỉ thay công tắc ở Khóa, Ẩn lúc đầu, Viền, Bo. Các công tắc khác (Xuống dòng, Khung tròn, công tắc phần của card…) giữ nguyên.
+2. **Q2 · Quiz đối tượng:**
+   - (a) "Thêm câu" hiểu là **thêm đáp án**, vì Quiz đối tượng chỉ có một câu hỏi.
+   - (b) Bảng chọn nội dung áp cho Chọn một và Chọn nhiều. Kéo thả, Nhập chữ, Vùng bấm giữ như cũ.
+3. **Q4 · Hình Tròn:** giữ 1:1, không theo 4:3.
+4. **Q5 · Chữ Note:** lùi hai bậc trên thang cỡ chữ của theme so với cỡ hiện tại.
+5. **Q6 · Đáp án có Video / Audio:** bấm nút Play hoặc loa thì phát; bấm chỗ khác trong ô thì chọn đáp án.
+6. **Q7 · Áp cho đối tượng cũ:** nền, viền, bóng mới của Video và Icon áp cả cho đối tượng cũ chưa chỉnh riêng. Cỡ S, Hình 4:3, Line 1, lề Block 0 chỉ áp cho đối tượng mới.
+7. **Q8 · Block gốc của Task mới:** lề cũng là 0.
+8. **Q10 · Ô tích Viền / Bo ở khối mà theme đã có số** (Hình bo 28, Nút bo 55, Audio viền 2): khi tạo mới, ô tích đã bật và giữ số của theme. Chỉ khi người dùng tắt rồi bật lại thì mới đặt số theo công thức.
+9. **Q11 · Nút Nền trong quick menu Text:** chuyển vào ⋯ (không có trong danh sách anh/chị liệt kê).
+10. **Q12 · "+ Hàng" ở Block flex:** Lưới hiện cả "+ Cột" và "+ Hàng". Block Ngang chỉ hiện "+ Cột"; Block Dọc chỉ hiện "+ Hàng". Cả hai đều thêm một ô con.
+11. **Q13 · Âm của Text:** bỏ luật "âm 1 dùng chung". Text nào chưa có âm thì không phát âm. Khối Script (OpenAI) giữ trong mục Audio của từng Text.
+12. **Đồng dạng (B3-01):** lấy đối tượng **chọn đầu tiên** làm mẫu.
