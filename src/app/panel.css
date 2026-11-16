@@ -945,3 +945,7 @@
 .pn-items {
   margin-bottom: var(--ui-space-2);
 }
+.pn-navrow {
+  justify-content: space-between;
+  margin-bottom: var(--ui-row-gap, 6px);
+}

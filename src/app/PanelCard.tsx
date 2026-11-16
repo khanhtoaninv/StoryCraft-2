@@ -3,7 +3,8 @@
 // Content Card và Quiz Card chia cấp (SPEC §8.5.1): `CardPanel` là cấp card, `CardSubPanel` là
 // Panel riêng của một Phần, một Câu, một Đáp án.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { QUESTION_LEVEL } from '../core/cardParts';
+import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
+import { SoundSection } from './PanelInteract';
 import { newId } from '../core/ids';
 import type { Asset, Obj } from '../core/types';
 import {
@@ -68,6 +69,7 @@ import { assetSrc } from '../lecture/ObjectView';
 import { colorOf } from '../lecture/theme';
 import { isRich, plainText } from '../lecture/rich';
 import {
+  CheckField,
   ColorField,
   NumberField,
   OverrideMark,
@@ -698,6 +700,74 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
           onChange={(v) => set('shadow', v)}
         />,
       )}
+      {group === 'quiz' && (
+        // Đợt dùng thử C2-02: kiểu ô đáp án tách khỏi khung card (bỏ nền / viền card không làm mất
+        // nền / viền của ô đáp án).
+        <div data-testid="quiz-opt-look">
+          <h4 className="pn-subhead">Đáp án</h4>
+          {row(
+            'optFill',
+            'Nền đáp án',
+            <ColorField
+              label="Nền đáp án"
+              value={String(look.optFill ?? base.fill)}
+              shown={
+                look.optFill === 'none' ? null : colorOf(theme, String(look.optFill ?? base.fill))
+              }
+              swatches={swatches}
+              allowNone
+              noneLabel="Không nền"
+              onChange={(ref) => set('optFill', ref)}
+            />,
+          )}
+          {row(
+            'optBorder',
+            'Viền đáp án',
+            <>
+              <CheckField
+                label="Có viền đáp án"
+                checked={Number(look.optBorder ?? base.border) > 0}
+                onChange={(c) => set('optBorder', c ? Number(base.border) || 2 : 0)}
+              />
+              <NumberField
+                label="Viền đáp án"
+                value={Number(look.optBorder ?? base.border) || 0}
+                min={0}
+                max={40}
+                disabled={!(Number(look.optBorder ?? base.border) > 0)}
+                onChange={(v) => set('optBorder', v)}
+              />
+              <ColorField
+                compact
+                label="Màu viền đáp án"
+                value={String(look.optBorderColor ?? 'token:color.line')}
+                shown={colorOf(theme, String(look.optBorderColor ?? 'token:color.line'))}
+                swatches={swatches}
+                onChange={(ref) => set('optBorderColor', ref)}
+              />
+            </>,
+          )}
+          {row(
+            'optRadius',
+            'Bo đáp án',
+            <>
+              <CheckField
+                label="Có bo góc đáp án"
+                checked={Number(look.optRadius ?? base.radius) > 0}
+                onChange={(c) => set('optRadius', c ? Number(base.radius) || 12 : 0)}
+              />
+              <NumberField
+                label="Bo đáp án"
+                value={Number(look.optRadius ?? base.radius) || 0}
+                min={0}
+                max={200}
+                disabled={!(Number(look.optRadius ?? base.radius) > 0)}
+                onChange={(v) => set('optRadius', v)}
+              />
+            </>,
+          )}
+        </div>
+      )}
       <button
         type="button"
         className="ui-btn ui-btn--line pn-wide"
@@ -1196,12 +1266,26 @@ export function CardPanel({ o }: { o: Obj }) {
  * Panel của một cấp con của card (SPEC §8.5.1): Phần, Câu n, Đáp án k. Chỉ hiện việc của cấp đó,
  * không kèm mục nào của cả card.
  */
+/** Cấp Âm thanh của card (đợt dùng thử C1-03): tệp âm, Tạo âm, Script, Vị trí nút loa ở một chỗ. */
+function CardSoundPanel({ o, back, onBack }: { o: Obj; back: string; onBack: () => void }) {
+  return (
+    <>
+      <SubHead back={back} onBack={onBack} title="Âm thanh" level="part" />
+      <div data-part-fields={CARD_SOUND} data-testid="card-sound">
+        <SoundSection o={o} inContent />
+      </div>
+    </>
+  );
+}
+
 export function CardSubPanel({ o, lv }: { o: Obj; lv: Exclude<CardLevel, { level: 'card' }> }) {
   const toCard = () => store.ui({ part: null });
   if (o.type === 'quizCard') {
     const quiz = o.quiz as unknown as QuizData;
     if (lv.level === 'question') return <QuestionPanel o={o} quiz={quiz} at={lv.at} />;
     if (lv.level === 'option') return <OptionPanel o={o} quiz={quiz} at={lv.at} index={lv.index} />;
+    if (lv.part === CARD_SOUND)
+      return <CardSoundPanel o={o} back="Quiz Card" onBack={toCard} />;
     return (
       <>
         <SubHead back="Quiz Card" onBack={toCard} title={lv.label} level="part" />
@@ -1214,6 +1298,7 @@ export function CardSubPanel({ o, lv }: { o: Obj; lv: Exclude<CardLevel, { level
   }
   if (lv.level !== 'part') return null;
   const card = o.card as unknown as CardData;
+  if (lv.part === CARD_SOUND) return <CardSoundPanel o={o} back="Card" onBack={toCard} />;
   return (
     <>
       <SubHead back="Card" onBack={toCard} title={lv.label} level="part" />

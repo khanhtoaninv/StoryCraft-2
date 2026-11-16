@@ -1016,8 +1016,10 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
   const sh = shared ?? {};
   const videoSrc = srcOf(ctx.course, sh.video);
   const empty = !sh.text && !sh.img && !sh.audio && !videoSrc;
-  // Chưa có nội dung chung nào thì không hiện khung (cả khi soạn, kiểm tay 0.6.25).
-  if (empty) return null;
+  // Khi soạn (đợt dùng thử C2-01): phần bật thì mặc định có một khung hình; có chữ hoặc âm thì hiện thêm
+  // chữ và nút âm riêng. Khi dạy: chưa có nội dung chung nào thì không hiện gì.
+  const frame = !!env.sample;
+  if (empty && !frame) return null;
   return (
     <div className="lq-shared" data-part="shared" data-testid="quiz-shared">
       {videoSrc ? (
@@ -1043,7 +1045,7 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
           />
         )
       ) : (
-        !!sh.img && (
+        (!!sh.img || frame) && (
           <Pic
             env={env}
             src={sh.img}
@@ -1064,7 +1066,7 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
           />
         )
       )}
-      {(!!sh.audio || !!sh.text || empty) && (
+      {(!!sh.audio || !!sh.text) && (
         <div className="lc-row lq-shared__row">
           {!!sh.audio && (
             <CardSound
@@ -1079,7 +1081,7 @@ function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
             env={env}
             path="shared.text"
             className="lq-shared__text"
-            value={sh.text ?? (empty ? 'Nội dung chung' : '')}
+            value={sh.text ?? ''}
           />
         </div>
       )}

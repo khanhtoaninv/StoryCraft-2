@@ -74,6 +74,7 @@ import { openContextMenu, QuickMenu } from './QuickMenu';
 import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from '../lecture/richEdit';
 import { marginLines, spacingSnap, type GapMark } from './snap';
+import { CARD_SOUND } from '../core/cardParts';
 import { revealPart } from './reveal';
 import { StageInfoEditor, useInfoEdit } from './StageInfo';
 import { infoEditStore } from './infoEdit';
@@ -1091,7 +1092,10 @@ export function Stage() {
     const badgeEl = el.closest<HTMLElement>('[data-badge="audio"]');
     if (!additive && target === id && badgeEl && hit.contains(badgeEl)) {
       if (!wasOnly) clickSelect(id, false);
-      store.ui({ part: 'badge' });
+      // Card: âm có cấp riêng trên breadcrumb (đợt dùng thử C1-03).
+      const hitObj = findObj(store.layer, id);
+      const isCard = hitObj?.type === 'contentCard' || hitObj?.type === 'quizCard';
+      store.ui({ part: isCard ? CARD_SOUND : 'badge' });
       revealSection('Nội dung');
       revealSection('Âm thanh');
       return;
@@ -1534,7 +1538,7 @@ export function Stage() {
     shown,
     states,
     badges: mediaBadges(store.slide),
-    pickedBadge: sel.length === 1 && part === 'badge' ? sel[0] : null,
+    pickedBadge: sel.length === 1 && (part === 'badge' || part === CARD_SOUND) ? sel[0] : null,
   };
 
   return (

@@ -1,6 +1,6 @@
 // Cấp chọn của Content Card / Quiz Card (SPEC §8.5.1): Card › Phần; Quiz Card › Phần hoặc
 // Quiz Card › Câu n › Đáp án k. Suy ra từ `part` của trình soạn, không thêm trạng thái mới.
-import { isQuestionPart, QUIZ_Q_PARTS } from '../core/cardParts';
+import { CARD_SOUND, isQuestionPart, QUIZ_Q_PARTS } from '../core/cardParts';
 import type { Obj } from '../core/types';
 import { diagramTexts, FORM_PARTS, type CardData } from '../lecture/card/model';
 import type { QuizData } from '../lecture/card/quiz';
@@ -31,6 +31,9 @@ export function cardLevel(
   shown: Record<string, number> = {},
 ): CardLevel {
   if (!o || !part) return CARD;
+  // Cấp Âm thanh của card: bấm nút loa trên màn thao tác hoặc mục Âm thanh ở Panel card đều tới đây.
+  if (part === CARD_SOUND && (o.type === 'contentCard' || o.type === 'quizCard'))
+    return { level: 'part', part, label: 'Âm thanh', switchable: false };
   if (o.type === 'contentCard') {
     const card = o.card as unknown as CardData | undefined;
     if (!card) return CARD;

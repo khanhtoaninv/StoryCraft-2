@@ -24,8 +24,8 @@ export interface CardEnv {
   /** Đang dạy / xem trước (tương tác được). Ảnh thu nhỏ và lúc soạn thì false. */
   live: boolean;
   /**
-   * true = ảnh thu nhỏ trong thư viện card: phần chưa có nội dung vẫn vẽ khung mẫu cho dễ hình dung.
-   * Còn lại (soạn, dạy) phần chưa có nội dung thì không hiện khung (kiểm tay 0.6.25, 0.6.26).
+   * true = phần đang bật mà chưa có nội dung vẫn vẽ khung mẫu: ảnh thu nhỏ trong thư viện card và màn
+   * thao tác khi soạn (SPEC §4.3 bản 1.10). Khi dạy / xem trước thì false: phần rỗng không hiện khung.
    */
   sample?: boolean;
 }

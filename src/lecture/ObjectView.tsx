@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
 import { objAudio, type AudioCtl } from './audio';
@@ -269,6 +269,33 @@ export function cropCss(crop: ImageItem['crop']): CSSProperties {
   };
 }
 
+/**
+ * Card có nút loa ở góc trên (đợt dùng thử C1-02): đặt tâm nút loa thẳng hàng ngang với tâm nhãn của
+ * card (ví dụ "Animal"). Đo sau khi vẽ vì chiều cao nhãn theo cỡ chữ và đệm của card. Không có nhãn
+ * thì nút loa giữ chỗ ở góc như các đối tượng khác.
+ */
+function BadgeAlign() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current?.parentElement;
+    const badge = box?.querySelector<HTMLElement>(':scope > .lt-badge');
+    if (!box || !badge) return;
+    const chip = box.querySelector<HTMLElement>('[data-part="chip"]');
+    const top = (badge.dataset.pos ?? 'tr').startsWith('t');
+    if (!chip || !top || !box.offsetHeight) {
+      badge.style.top = '';
+      return;
+    }
+    const br = box.getBoundingClientRect();
+    const scale = br.height / box.offsetHeight || 1;
+    const cr = chip.getBoundingClientRect();
+    const center = (cr.top + cr.height / 2 - br.top) / scale;
+    const margin = parseFloat(getComputedStyle(badge).marginTop) || 0;
+    badge.style.top = `${Math.max(0, center - badge.offsetHeight / 2 - margin)}px`;
+  });
+  return <span ref={ref} hidden data-badge-align />;
+}
+
 export function ObjectView({
   obj: raw,
   parent,
@@ -469,7 +496,9 @@ export function ObjectView({
     case 'contentCard':
     case 'quizCard': {
       // Card tự vẽ khung của nó theo theme + `look`; lớp ngoài chỉ giữ vị trí và độ mờ.
-      const env = { obj, ctx, live: !!ctx.play && ctx.vis !== undefined };
+      // Khi soạn (màn thao tác): phần đang bật mà chưa có nội dung vẫn vẽ khung để thấy và bấm vào
+      // (SPEC §4.3 bản 1.10, đợt dùng thử C1-01 / C2-01). Khi dạy / xem trước: phần rỗng không hiện.
+      const env = { obj, ctx, live: !!ctx.play && ctx.vis !== undefined, sample: !ctx.play };
       const stagger = enter !== 'none';
       body =
         obj.type === 'contentCard' && obj.card ? (
@@ -499,6 +528,7 @@ export function ObjectView({
           <AudioCtlBar ctl={ctx.audioCtl} playing u={u} theme={theme} />
         </span>
       )}
+      {badge && (obj.type === 'contentCard' || obj.type === 'quizCard') && <BadgeAlign />}
       {badge === 'audio' && ctx.onBadge && objAudio(obj, index) ? (
         // Đối tượng có âm riêng: biểu tượng là nút nghe (bấm phát, bấm lần nữa dừng).
         <AudioBadge

@@ -599,6 +599,11 @@ export const LOOK_KEYS = [
   'shadow',
   'pad',
   'gap',
+  // Kiểu ô đáp án của Quiz Card (đợt dùng thử C2-02).
+  'optFill',
+  'optBorder',
+  'optBorderColor',
+  'optRadius',
 ];
 
 type Tok = Record<string, unknown>;
@@ -706,6 +711,20 @@ export function lookVars(
     l.shadow = 'none';
   }
   const c = theme.tokens.color;
+  // Ô đáp án (và các ô con của quiz) có kiểu riêng, tách khỏi khung card (đợt dùng thử C2-02):
+  // mặc định theo theme, chỉnh riêng ở `look.optFill / optBorder / optBorderColor / optRadius`.
+  const base = themeLook(theme, group);
+  const k15 = (scale * u) / DEFAULT_SCALE;
+  const optFill =
+    look?.optFill === undefined
+      ? colorOf(theme, String(base.fill), 'card')
+      : look.optFill === 'none'
+        ? 'transparent'
+        : colorOf(theme, String(look.optFill), 'card');
+  const optBorder = num(look?.optBorder, num(base.border, 0)) * k15;
+  const optLine =
+    look?.optBorderColor === undefined ? l.line : colorOf(theme, String(look.optBorderColor), 'line');
+  const optRadius = num(look?.optRadius, num(base.radius, 0)) * k15;
   const fontPx = BASE_PX * scale * u;
   const quiz = (theme.tokens.quiz ?? {}) as Tok;
   return {
@@ -734,6 +753,10 @@ export function lookVars(
       '--lc-no': c[String(quiz.no ?? 'danger')] ?? c.danger,
       '--lc-on-no': c.onDanger,
       '--lc-overlay': c.overlay,
+      '--lq-fill': optFill,
+      '--lq-border': `${optBorder}px`,
+      '--lq-line': optLine,
+      '--lq-radius': `${optRadius}px`,
       '--lc-radius': `${l.radius}px`,
       '--lc-border': `${l.border}px`,
       '--lc-shadow': l.shadow,

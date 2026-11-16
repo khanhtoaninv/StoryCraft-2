@@ -1,3 +1,5 @@
+/* Đợt dùng thử C2-02: ô đáp án và các ô con của quiz dùng biến riêng --lq-fill / --lq-border / --lq-line /
+   --lq-radius (theo theme + `look.opt*`), không ăn theo nền / viền / bo của khung card. */
 /* Quiz Card và Quiz đối tượng: chỉ bố cục; màu / cỡ qua biến --lc-* của theme. */
 .lq button,
 .lq input {
@@ -27,9 +29,9 @@
   flex: none;
   width: 2em;
   height: 2em;
-  border: var(--lc-border) solid var(--lc-line);
+  border: var(--lq-border) solid var(--lq-line);
   border-radius: 50%;
-  background: var(--lc-fill);
+  background: var(--lq-fill);
   cursor: pointer;
 }
 .lq > .lc-prog {
@@ -82,7 +84,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 38%;
-  border-radius: calc(var(--lc-radius) * 0.6);
+  border-radius: calc(var(--lq-radius) * 0.6);
 }
 .lq-prompt {
   flex-wrap: nowrap;
@@ -99,7 +101,7 @@
 .lq-why {
   flex: none;
   padding: 0.4em 0.8em;
-  border-radius: calc(var(--lc-radius) * 0.5);
+  border-radius: calc(var(--lq-radius) * 0.5);
   background: var(--lc-paper);
   border-left: 0.25em solid var(--lc-reward);
 }
@@ -123,7 +125,7 @@
 }
 .lq-fb[data-mode='bar'][data-kind] {
   padding: 0.3em 0.9em;
-  border-radius: calc(var(--lc-radius) * 0.5);
+  border-radius: calc(var(--lq-radius) * 0.5);
 }
 .lq-fb[data-kind='ok'] {
   color: var(--lc-ok);
@@ -155,7 +157,7 @@
 .lq-btn--line {
   background: transparent;
   color: var(--lc-ink) !important;
-  border: var(--lc-border) solid var(--lc-line);
+  border: var(--lq-border) solid var(--lq-line);
 }
 /* Nút bóng đèn (bài kiểm tra): xem đáp án câu vừa làm. */
 .lq-peek {
@@ -193,9 +195,9 @@
   min-height: 2.6em;
   padding: 0.4em 0.9em;
   text-align: left;
-  background: var(--lc-fill);
-  border: var(--lc-border) solid var(--lc-line);
-  border-radius: calc(var(--lc-radius) * 0.6);
+  background: var(--lq-fill);
+  border: var(--lq-border) solid var(--lq-line);
+  border-radius: calc(var(--lq-radius) * 0.6);
   cursor: pointer;
 }
 .lq-opt:disabled {
@@ -210,7 +212,7 @@
   align-items: center;
   justify-content: center;
   background: var(--lc-paper);
-  border: var(--lc-border) solid var(--lc-line);
+  border: var(--lq-border) solid var(--lq-line);
   font-weight: var(--lc-weight-q);
 }
 .lq-opts[data-view='tiles'] .lq-opt,
@@ -248,7 +250,7 @@
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  border-radius: calc(var(--lc-radius) * 0.4);
+  border-radius: calc(var(--lq-radius) * 0.4);
 }
 .lq-opt__icon {
   display: inline-flex;
@@ -389,8 +391,8 @@
   max-width: 100%;
   padding: 0.25em 0.6em;
   background: var(--lc-paper);
-  border: var(--lc-border) solid var(--lc-line);
-  border-radius: calc(var(--lc-radius) * 0.4);
+  border: var(--lq-border) solid var(--lq-line);
+  border-radius: calc(var(--lq-radius) * 0.4);
   vertical-align: baseline;
 }
 .lq-input[data-view='line'],
@@ -447,8 +449,8 @@
   justify-content: center;
   min-height: 2.2em;
   padding: 0.25em 0.9em;
-  border: var(--lc-border) solid transparent;
-  border-radius: calc(var(--lc-radius) * 0.5);
+  border: var(--lq-border) solid transparent;
+  border-radius: calc(var(--lq-radius) * 0.5);
   background: var(--lc-accent);
   color: var(--lc-on-accent) !important;
   font-weight: var(--lc-weight-q);
@@ -505,8 +507,8 @@
   min-width: 6em;
   min-height: 2.8em;
   padding: 0.2em;
-  border: var(--lc-border) dashed var(--lc-muted);
-  border-radius: calc(var(--lc-radius) * 0.5);
+  border: var(--lq-border) dashed var(--lc-muted);
+  border-radius: calc(var(--lq-radius) * 0.5);
   background: var(--lc-paper);
   cursor: pointer;
 }
@@ -534,7 +536,7 @@
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  border-radius: calc(var(--lc-radius) * 0.6);
+  border-radius: calc(var(--lq-radius) * 0.6);
 }
 .lq-labelpic > .lq-zone {
   position: absolute;
@@ -553,8 +555,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--lc-fill);
-  border: var(--lc-border) solid var(--lc-line);
+  background: var(--lq-fill);
+  border: var(--lq-border) solid var(--lq-line);
   font-weight: var(--lc-weight-q);
 }
 .lq-groups {
@@ -570,8 +572,8 @@
   flex-direction: column;
   gap: 0.4em;
   padding: 0.5em;
-  border: var(--lc-border) dashed var(--lc-muted);
-  border-radius: calc(var(--lc-radius) * 0.6);
+  border: var(--lq-border) dashed var(--lc-muted);
+  border-radius: calc(var(--lq-radius) * 0.6);
   background: var(--lc-paper);
   cursor: pointer;
 }
@@ -629,9 +631,9 @@
   gap: 0.6em;
   min-height: 2.6em;
   padding: 0.3em 0.8em;
-  background: var(--lc-fill);
-  border: var(--lc-border) solid var(--lc-line);
-  border-radius: calc(var(--lc-radius) * 0.5);
+  background: var(--lq-fill);
+  border: var(--lq-border) solid var(--lq-line);
+  border-radius: calc(var(--lq-radius) * 0.5);
   cursor: pointer;
   touch-action: none;
   text-align: left;
@@ -755,8 +757,8 @@
   gap: 0.6em;
   width: 100%;
   padding: 0.3em 0.6em;
-  border: var(--lc-border) solid var(--lc-line);
-  border-radius: calc(var(--lc-radius) * 0.5);
+  border: var(--lq-border) solid var(--lq-line);
+  border-radius: calc(var(--lq-radius) * 0.5);
   background: transparent;
   color: var(--lc-ink);
   font: inherit;
@@ -826,14 +828,14 @@
 .lq-chip__img {
   width: 4.6em;
   height: 3.4em;
-  border-radius: calc(var(--lc-radius) * 0.3);
+  border-radius: calc(var(--lq-radius) * 0.3);
   pointer-events: none;
 }
 .lq-zone__img {
   flex: none;
   width: 5.6em;
   height: 4.2em;
-  border-radius: calc(var(--lc-radius) * 0.3);
+  border-radius: calc(var(--lq-radius) * 0.3);
 }
 
 /* Nội dung chung của Quiz Card (quiz.shared, SPEC §5.1 bản 1.4): trên các câu. */
@@ -849,7 +851,7 @@
   width: 100%;
   height: 7em;
   object-fit: cover;
-  border-radius: calc(var(--lc-radius) * 0.6);
+  border-radius: calc(var(--lq-radius) * 0.6);
   background: var(--lc-paper);
 }
 .lq-shared__row {

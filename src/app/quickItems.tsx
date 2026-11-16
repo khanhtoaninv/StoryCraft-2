@@ -3,7 +3,7 @@
 // và chuột phải dùng chung `objectMenu`. Mọi việc đi qua các lệnh ở commands.ts (qua `edit()`).
 import type { ReactNode } from 'react';
 import { findObj, typeName } from '../core/courseOps';
-import { QUESTION_LEVEL } from '../core/cardParts';
+import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import type { ImageRatio, Obj, ObjStyle } from '../core/types';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
@@ -1717,7 +1717,7 @@ export function quickContext(): QuickCtx | null {
     let kind: string = one.type;
     let items: QItem[];
     // Biểu tượng loa ở góc đối tượng có âm (bấm vào loa khi soạn).
-    if (s.part === 'badge' && objAudio(one, s.shown[one.id] ?? 0))
+    if ((s.part === 'badge' || s.part === CARD_SOUND) && objAudio(one, s.shown[one.id] ?? 0))
       return {
         kind: 'badge',
         title: `Âm của ${one.name}`,

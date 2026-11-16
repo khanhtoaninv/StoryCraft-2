@@ -45,7 +45,7 @@ import {
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
-import { QUESTION_LEVEL } from '../core/cardParts';
+import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { layerKind, layerRevisit, type LayerSection } from '../core/layerKinds';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
@@ -62,6 +62,7 @@ import {
   alignSelection,
   deleteSelection,
   distributeSelection,
+  matchLook,
   matchSize,
   duplicateSelection,
   groupSelection,
@@ -2043,6 +2044,15 @@ export function Panel({ width }: { width: number }) {
           >
             Đồng cỡ (theo đối tượng chọn đầu)
           </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-wide"
+            title="Các đối tượng chọn sau lấy hình dạng, viền, bóng và màu của đối tượng chọn đầu tiên"
+            data-testid="match-look"
+            onClick={matchLook}
+          >
+            Đồng dạng (theo đối tượng chọn đầu)
+          </button>
         </Section>
       )}
       {one && one.id === taskRootId(layer) && <RootBlockNote />}
@@ -2062,7 +2072,21 @@ export function Panel({ width }: { width: number }) {
       {one && <Content o={one} />}
       {one && <QuickActions o={one} />}
       <StateSection objs={objs} />
-      {one && !CONTENT_AUDIO.includes(one.type) && one.type !== 'block' && <SoundSection o={one} />}
+      {one && isCard && (
+        // Card (đợt dùng thử C1-03): mọi thứ về âm nằm ở một cấp riêng trên breadcrumb.
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide pn-navrow"
+          data-testid="card-sound-link"
+          onClick={() => store.ui({ part: CARD_SOUND })}
+        >
+          <Icon name="volume" /> Âm thanh
+          <Icon name="chevronRight" />
+        </button>
+      )}
+      {one && !isCard && !CONTENT_AUDIO.includes(one.type) && one.type !== 'block' && (
+        <SoundSection o={one} />
+      )}
       {one && <ObjectTriggers o={one} />}
       <Actions multi={!one} layer={layer} objs={objs} />
       <FxSection objs={objs} />
