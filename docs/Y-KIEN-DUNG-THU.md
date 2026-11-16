@@ -1,8 +1,8 @@
 # Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
 
 - **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
-- **Đồng bộ lần 2:** 16/11/2026, đọc đến rev **5375** của doc (lần 1: rev 5274). Lần sau đọc từ rev 5375 để chỉ thấy phần mới (`sinceRev`). Lần 2 thêm: C2 mục 2 (Kiểu).
-- **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B3, C1–C3 (C3 đang nhập dở). Chưa nhập: B4, nhóm D đến J.
+- **Đồng bộ lần 3:** 16/11/2026, đọc đến rev **5385** của doc (lần 1: rev 5274; lần 2: rev 5375). Lần sau đọc từ rev 5385 để chỉ thấy phần mới (`sinceRev`). Lần 2 thêm: C2 mục 2 (Kiểu). Lần 3 thêm: A4 và B4 ghi "không có ý kiến"; C3 chỉ thêm một dấu chấm (có vẻ đã nhập xong).
+- **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B4, C1–C3. Chưa nhập: nhóm D đến J.
 - **Trạng thái xử lý:** chưa gom thành kế hoạch, chưa code. Chờ lệnh của người dùng.
 - Ảnh người dùng dán trong doc (ghi `[ảnh]`) chưa được xem; cần đọc lại ảnh trong doc khi làm kế hoạch.
 - Mã việc dạng `A1-01`: chưa gán, sẽ gán khi gom kế hoạch.
@@ -45,7 +45,7 @@
 
 ## A4. Nền (tấm che)
 
-Chưa có ý kiến.
+Người dùng ghi: không có ý kiến.
 
 ## A5. Audio
 
@@ -98,7 +98,7 @@ Chưa có ý kiến.
 
 ## B4. Chọn nhiều đối tượng
 
-Chưa có ý kiến (xem ghi chú ở B3).
+Người dùng ghi: không có ý kiến. (Ý kiến Đồng dạng / Đồng cỡ vẫn đứng ở B3; chưa được xác nhận áp cho B3, B4 hay cả hai.)
 
 ## C1. Content Card
 
@@ -111,7 +111,7 @@ Chưa có ý kiến (xem ghi chú ở B3).
 
 2. **Kiểu.** Bổ sung tính năng cho phép chỉnh nền, viền, bo của Quiz Card và chỉnh nền của đáp án riêng. Ví dụ trong Quiz Card True / False: khi bỏ nền và viền của card thì lập tức cũng mất luôn nền và viền của các ô đáp án True và False (hiện đang bị ràng buộc với nhau; muốn tách riêng).
 
-## C3. Quiz đối tượng (đang nhập dở)
+## C3. Quiz đối tượng
 
 1. **Cấu hình.** `[ảnh]` Khoảng cách mặc định của các loại Quiz đối tượng là 20.
 2. **Ô nội dung Quiz:**
@@ -128,4 +128,4 @@ Chưa có ý kiến (xem ghi chú ở B3).
 
 ## Chưa nhập
 
-B4 (có ghi chú ở B3), nhóm D đến J, và dòng "Ý kiến" các mục A4, B4.
+Nhóm D đến J.
