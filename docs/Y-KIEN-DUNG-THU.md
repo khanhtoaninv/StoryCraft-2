@@ -1,0 +1,129 @@
+# Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
+
+- **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
+- **Đồng bộ lần 1:** 16/11/2026, đọc đến rev **5274** của doc. Lần sau đọc từ rev này để chỉ thấy phần mới (`sinceRev`).
+- **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B3, C1–C3 (C3 đang nhập dở). Chưa nhập: B4, nhóm D đến J.
+- **Trạng thái xử lý:** chưa gom thành kế hoạch, chưa code. Chờ lệnh của người dùng.
+- Ảnh người dùng dán trong doc (ghi `[ảnh]`) chưa được xem; cần đọc lại ảnh trong doc khi làm kế hoạch.
+- Mã việc dạng `A1-01`: chưa gán, sẽ gán khi gom kế hoạch.
+
+## Nhóm 0. Chung (áp dụng cho nhiều đối tượng)
+
+1. **Trang và lề.** Lề trang 1920×1080: trên, dưới, trái, phải = 30. Sau này ở trang như Layer bài học: menu dọc trái bám sát lề trái của trang; menu dọc phải bám sát lề phải; nút ✕ của Task bám sát lề trên. Các lề có thể bắt dính khi di chuyển đối tượng.
+2. **Ô chỉ số.** Ô có chỉnh chỉ số không dùng nút ↔ ở phía trước, mà dùng 2 nút tam giác (tăng / giảm) đặt trong cùng ô số liệu, vừa tiết kiệm chỗ vừa gọn. Chỉ số có đơn vị đặc biệt (px, độ °, %) thì đặt đơn vị phía sau số, trong cùng ô, chữ mờ nhạt, chủ yếu để người dùng biết nó là gì. Mọi thứ cần được ngay hàng thẳng lối.
+3. **Icon.** Mặc định các icon khi tạo có cỡ S.
+4. **Bóng.** Tất cả đối tượng có bóng thì có thêm ô màu cho bóng (chế độ tự động màu sẽ bàn sau).
+
+## A1. Text
+
+1. **Panel.**
+   - Các nút [Nội dung 1] × [Nội dung 2]… phải đặt lên trên cùng, trên cả ô nội dung; âm thanh của nội dung nào đi cùng nội dung đó. Đổi tên "Nội dung 1, 2" thành **Text 1, 2**.
+   - Bố cục đề xuất: `< Text x/y >` · `[Text 1] × [Text 2] …` · Text · `[Ô nhập text]` · Audio `[Tải lên]` `[Tạo âm]`. "Biểu tượng media" đổi thành **Vị trí**. `[ảnh]`
+   - Hàng Trên cùng, Dưới cùng, Nhân bản, Xóa đổi thành icon trong các ô chữ nhật cho cùng UI tổng thể (hàng thứ tự 4 ô, hàng thao tác 2 ô); chia đều và căn lề trái, phải cho đẹp. `[ảnh]`
+   - Hàng xoay: đưa biểu tượng độ vào cạnh số 0 (màu nhạt); thay nút chỉnh ngang bằng 2 nút tam giác tăng giảm đặt ở cuối ô; kéo dài ô chỉ số bằng mép phải của hàng trên.
+   - Bổ sung 2 nút tam giác tăng giảm vào các ô X, Y, W, H. Kéo dài và chia đều nhóm ô vị trí, kích thước sao cho mép trái bằng mép trái chung của các nhóm Icon khác (S, M, L, XL); đưa nhãn X, Y, W, H vào trong ô chỉ số (màu nhạt).
+   - Đưa hàng Khóa lên cùng hàng Ẩn lúc đầu; thay công tắc gạt bằng ô tích. Cách chỉnh này áp dụng cho mọi khối khác. `[ảnh]`
+   - Dòng Cỡ riêng: đưa px vào sau số, thay nút kéo ngang bằng tam giác tăng giảm đặt trong ô, kéo dài ô chỉ số cho bằng mép với các nhóm icon khác.
+   - Viền và bo góc: thêm ô tích. Mặc định với Text là không tích. Chỉ số viền và bo góc có cơ chế tính tự động theo kích thước (cần lập công thức tự động để áp dụng cho các khối khác trong app). Không tích thì ô chỉ số bị vô hiệu (vẫn có số); tích thì hiện chỉ số mặc định theo công thức (mỗi lần tắt / bật đều đưa về mặc định) và người dùng nhập thêm được.
+   - Bổ sung nhóm nút tam giác tăng giảm vào trong ô.
+2. **Khoảng cách các hàng trong panel.** Các hàng không dính vào nhau; khoảng hở giữa các hàng có nội dung nhất quán.
+3. **Quick menu.** `[ảnh]` Danh sách: `[Text x/y]` (chỉ có 1 text thì hiện "+ Text"; có nhiều thì `< Text x/y ▼ >` bấm để chọn text, và có "+ Text" dưới cùng) · `[Cỡ]` · `[Căn]` (thể hiện bằng icon, mặc định căn lề trái) · `[Màu]` (icon là màu hiện tại) · `[Co khít chữ]` (icon co dọc như trong panel) · `[+ Audio]` (bấm để tải audio).
+
+## A2. Hình
+
+1. **Panel.** Điều chỉnh giống khối Text: đưa `< Hình x/y >` lên đầu; ký hiệu "Hình 0, + Hình" đổi thành **Hình 1, Hình 2, + Hình** (không dùng "Hình 0", cho nhất quán với Text 1, 2…).
+2. **Quick menu.** Thứ nhất: icon hóa tối đa các biểu thị thao tác.
+   - Màu: hiện luôn màu hiện tại, bấm ra bảng màu.
+   - Khung: hiện tỉ lệ khung hiện tại (a:b), mặc định 4:3.
+   - Chữ nhật / tròn: hiện luôn dạng hình hiện tại.
+   - "+ Hình": ghi `+ [icon ô hình]`. "+ Thêm chữ": `+ Text`. "+ Audio": `+ icon loa`.
+
+## A3. Line
+
+1. Mặc định độ dày là 1; các thang gồm 1–9.
+2. Panel: chỉnh như cách điều chỉnh các khối trên.
+
+## A4. Nền (tấm che)
+
+Chưa có ý kiến.
+
+## A5. Audio
+
+1. Điều chỉnh khoảng cách giữa các hạng mục trong panel để đồng bộ nhất quán toàn app (hiện nhiều mục dính sát nhau).
+
+## A6. Video
+
+1. **Mặc định:** có các thông số giống nút Audio: cỡ S, nền trắng, viền đen, icon là **nút play màu đỏ** (không dùng nút play trắng trên nền vòng tròn đỏ như hiện tại).
+2. Panel: chỉnh như các khối trên, lấy khối Text làm chuẩn.
+
+## A7. Icon
+
+1. **Mặc định:** có các thông số giống nút Audio.
+2. **Panel:** giống các điều chỉnh của nút Audio. Riêng phần Biểu tượng: đưa vào một hộp sổ, mặc định hiện biểu tượng đang dùng, bấm vào thì ra thư viện biểu tượng để chọn.
+
+## A8. Icon Note
+
+1. **Mặc định:** chỉ số giống nút Audio.
+2. Không cần thư viện chọn Biểu tượng.
+3. Chữ hiển thị khi bấm lần 1: cho nhỏ hơn 2 cấp chữ nữa.
+4. **Panel:** cơ bản giống khối Text. `[ảnh]` Thay nhóm "+ Ảnh", "Đường kẻ"… bằng biểu tượng icon SVG hết.
+
+## A9. Nút
+
+1. **Cỡ S, M, L, XL:** điều chỉnh cả kích thước và cỡ chữ, không chỉ cỡ chữ như hiện tại; vẫn giữ mục Cỡ riêng để tự chỉnh. `[ảnh]` Đưa mục Màu chữ xuống dưới Màu nền; bổ sung Màu viền và Màu bóng nhưng cho gọn. Ví dụ: `Viền [Ô chỉ số] [màu hiện tại ▼]`; `Bóng [Không bóng] [Bóng nhẹ] [Bóng đặc] [màu hiện tại ▼]`.
+   - Phần Nội dung: `< Nút x/y >` · `[Nút 1] [Nút 2] [+ Nút]` · `[Âm thanh] …`
+2. **Quick menu:** như hiện tại là ổn, nhưng cố gắng icon hóa (rê chuột vào thì hiện tên tính năng để người dùng hiểu).
+
+## A10. Hotspot
+
+1. Panel: tối ưu trình bày như khối Text.
+
+## B1. Block
+
+1. **Thao tác (các dạng Block còn lại):** Trống · 1 cột · 2 cột · 3 cột · Lưới (mặc định 2×2, vào trong chỉnh số hàng, cột theo ý) · Ảnh – Chữ · Danh sách.
+2. **Lề:** mặc định lề = 0, khoảng cách = 20. `[ảnh]`
+3. **Panel:** tối ưu trình bày nội dung như khối Text.
+4. **Âm thanh:** bỏ tính năng âm thanh của Block; âm thanh được thêm thông qua đối tượng.
+5. **Kiểu** gồm: Nền (trong chọn màu có thêm "Tải ảnh lên") · Viền `[Tickbox] [Chỉ số] [màu viền]` · Bo góc `[Tickbox] [chỉ số]` · Bóng `[loại bóng] [Màu bóng]`.
+6. **Quick menu:** `[ảnh]` tối ưu lại: `[Ngang]` `[Căn]` `[+ Cột]` `[+ Hàng]` `[Khoảng cách – chỉ số hiện tại ▼]` (cho lưu vào mẫu, vào mục …).
+
+## B2. Con trong Block
+
+1. **Lề:** tất cả lề trong Block bằng 0, khoảng cách 20.
+
+## B3. Nhóm
+
+1. **Quick menu:** `[ảnh]` `[Căn]` · `[Nhóm / Bỏ nhóm]` (nếu không phát sinh đối tượng mới) · `[Đồng dạng]` (hình dạng, viền, bóng) · `[Đồng cỡ]` · `[Gói vào Block]`. Cố gắng icon hóa tối đa các thao tác.
+   - *Ghi chú của người đồng bộ:* ý kiến này nằm dưới B3 (Nhóm) nhưng nội dung (Đồng dạng, Đồng cỡ) giống menu của B4 (Chọn nhiều đối tượng). Cần hỏi lại người dùng muốn áp cho B3, B4 hay cả hai.
+
+## B4. Chọn nhiều đối tượng
+
+Chưa có ý kiến (xem ghi chú ở B3).
+
+## C1. Content Card
+
+1. **Khung thao tác.** `[ảnh]` Để lại chế độ hiển thị khung hình ảnh trong màn thao tác khi nút Ảnh trong mục Phần được bật. Điều chỉnh nút Audio căn ngang giữa với thẻ (Animal). `[ảnh]`
+2. **Vấn đề Panel.** Khi chọn mục âm thanh, panel không chuyển tới một mục Âm thanh riêng trên breadcrumb mà phải kéo xuống dưới cùng của panel Card mới thấy. Điều chỉnh lại cho nhất quán: gom hết nội dung liên quan đến Âm thanh vào một mục breadcrumb.
+
+## C2. Quiz Card
+
+1. **Màn thao tác.** `[ảnh]` Không hiện khung hình ảnh của câu hỏi, các mục trong Nội dung chung, mặc dù trên mục Phần đã chọn. Điều chỉnh: mục Phần chọn gì thì khung thao tác hiện mục đó; bấm vào phần nào thuộc mục Phần cũng ra breadcrumb. `[ảnh]` Nội dung chung: mặc định có một khung hình; nếu có text hay audio thì hiện ra text và nút audio riêng.
+
+## C3. Quiz đối tượng (đang nhập dở)
+
+1. **Cấu hình.** `[ảnh]` Khoảng cách mặc định của các loại Quiz đối tượng là 20.
+2. **Ô nội dung Quiz:**
+   - **Nội dung đáp án:** không theo kiểu nút sổ mà theo kiểu bảng chọn.
+     - Hàng 1 – Câu hỏi: có `[Tick chọn]` `[Tick Audio]`; chọn 1 trong 2 hoặc cả 2.
+     - Hàng 2 – Đáp án: có box dropdown `[Ảnh / Video / Audio / None]` và `[Tickbox Text]`. Mặc định: Ảnh – Text.
+   - **Nhập liệu:** Câu hỏi: `[Ô nhập text]` + icon Audio + `[Tải lên]`. Đáp án: `[Ô nhập text]` `[icon ảnh/video/audio]` `[Tải lên]` `[x]`. Có nút "Thêm câu".
+   - **Trình bày:**
+     - Phần câu hỏi: Audio (nếu có) trước, rồi Text câu hỏi.
+     - Phần đáp án, Ảnh / Video: kích thước 4:3; ảnh không text thì chỉ cần khung ảnh; ảnh kèm text thì cả hai nằm trong một khung đáp án, ảnh trên text dưới (khung ảnh nằm trong khung đáp án, lề trên, phải, trái trùng lề khung).
+     - Audio: mặc định size M; Audio không text thì chỉ cần nút Audio; Audio + Text thì cả hai nằm trong một khung đáp án, Audio trên Text dưới.
+     - Chỉ có text: hiển thị bình thường.
+   - **Kiểu:** nếu có thì bổ sung: màu nền (có màu mặc định và chọn màu), viền, bo (chỉ cần tích có hoặc không, mặc định là có) cho khối đáp án (các khối theo A, B, C).
+
+## Chưa nhập
+
+B4 (có ghi chú ở B3), nhóm D đến J, và dòng "Ý kiến" các mục A4, B4.
