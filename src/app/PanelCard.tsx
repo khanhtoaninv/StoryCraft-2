@@ -89,6 +89,8 @@ import { PresetThumb } from './CardLibrary';
 import { editCard, saveCardTemplate, setCardPath, setCardPreset, showItem } from './commands';
 import { store, useEditor } from './ctx';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { Sound } from '../player/media';
+import { feedbackSound, sfxList, sfxOf } from '../lecture/sfx';
 import { revealPart } from './reveal';
 import { ScriptSection } from './PanelScript';
 import { confirmReplaceAudio, SpeechSection } from './PanelSpeech';
@@ -181,6 +183,98 @@ async function askRemove(what: string): Promise<boolean> {
 }
 
 /** Gắn một tệp vào đường dẫn trong dữ liệu card / quiz (nhánh thiếu thì tạo); `partOn` = bật luôn phần đó. */
+/** Máy phát để nghe thử âm phản hồi ở Panel (tạo khi bấm lần đầu). */
+let fbPreview: Sound | null = null;
+
+/**
+ * Âm phản hồi của quiz khi đúng / sai (đợt D–L 4): theo theme, một âm có sẵn của app, tệp tải lên, hoặc
+ * tắt. Có nút nghe thử. Dữ liệu cũ `feedback.sound = false` hiện là "Tắt".
+ */
+function FeedbackSound({
+  o,
+  kind,
+  fb,
+}: {
+  o: Obj;
+  kind: 'correct' | 'wrong';
+  fb: NonNullable<QuizData['feedback']>;
+}) {
+  const { theme } = useCtx();
+  const key = kind === 'correct' ? 'soundCorrect' : 'soundWrong';
+  const label = kind === 'correct' ? 'Âm khi đúng' : 'Âm khi sai';
+  const own = fb[key] ?? (fb.sound === false ? 'off' : 'theme');
+  const isFile = own !== 'theme' && own !== 'off' && !own.startsWith('sfx:');
+  const tokens = theme.tokens.quiz as Record<string, unknown> | undefined;
+  const themeFx = sfxOf((feedbackSound({}, kind, tokens) ?? '').slice(4));
+  const set = (v: string) =>
+    editCard<QuizData>(o.id, label, (q) => {
+      const next = { ...(q.feedback ?? {}) };
+      // Đặt lần đầu trên dữ liệu cũ: chuyển công tắc `sound` thành hai ô, giữ ô còn lại như đang nghe.
+      if (next.sound === false) {
+        next.soundCorrect ??= 'off';
+        next.soundWrong ??= 'off';
+      }
+      delete next.sound;
+      if (v === 'theme') delete next[key];
+      else next[key] = v;
+      q.feedback = next;
+    });
+  const play = () => {
+    const ref = feedbackSound(fb, kind, tokens);
+    if (!ref) return;
+    fbPreview ??= new Sound();
+    if (ref.startsWith('sfx:')) fbPreview.sfx(ref.slice(4));
+    else fbPreview.clip(assetSrc(store.course, ref));
+  };
+  return (
+    <>
+      <Row label={label}>
+        <select
+          className="ui-input"
+          aria-label={label}
+          data-testid={`fb-sound-${kind}`}
+          value={isFile ? 'file' : own}
+          onChange={(e) => e.target.value !== 'file' && set(e.target.value)}
+        >
+          <option value="theme">Theo theme{themeFx ? ` (${themeFx.label})` : ''}</option>
+          {sfxList(kind).map((s) => (
+            <option key={s.id} value={`sfx:${s.id}`}>
+              {s.label}
+            </option>
+          ))}
+          {isFile && <option value="file">Tệp: {assetName(own)}</option>}
+          <option value="off">Tắt</option>
+        </select>
+        <IconButton
+          icon="play"
+          label={`Nghe thử ${label.toLowerCase()}`}
+          disabled={own === 'off'}
+          onClick={play}
+        />
+      </Row>
+      <FileButton
+        label={`Tải ${label.toLowerCase()} lên…`}
+        accept="audio/*"
+        testId={`fb-sound-file-${kind}`}
+        onFile={(f) =>
+          attachAsset(f, 'audio', label, o.id, (d, ref) => {
+            const q = d.quiz as QuizData | undefined;
+            if (!q) return;
+            const next = { ...(q.feedback ?? {}) };
+            if (next.sound === false) {
+              next.soundCorrect ??= 'off';
+              next.soundWrong ??= 'off';
+            }
+            delete next.sound;
+            next[key] = ref;
+            q.feedback = next;
+          })
+        }
+      />
+    </>
+  );
+}
+
 function attachToPath(
   o: Obj,
   file: File,
@@ -2036,13 +2130,8 @@ function QuizPanel({ o }: { o: Obj }) {
             onChange={(v) => set('feedback.mode', v)}
           />
         </Row>
-        <Row label="Âm phản hồi">
-          <Switch
-            label="Âm phản hồi"
-            checked={fb.sound !== false}
-            onChange={(v) => set('feedback.sound', v)}
-          />
-        </Row>
+        <FeedbackSound o={o} kind="correct" fb={fb} />
+        <FeedbackSound o={o} kind="wrong" fb={fb} />
         <Row label="Pháo giấy">
           <Switch
             label="Pháo giấy khi đúng"

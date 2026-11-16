@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 5 },
+    "formatVersion": { "const": 6 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -238,7 +238,7 @@
         "shuffle": { "type": "boolean" },
         "feedback": {
           "type": "object",
-          "properties": { "mode": { "enum": ["bar", "text"] }, "sound": { "type": "boolean" }, "confetti": { "type": "boolean" } }
+          "properties": { "mode": { "enum": ["bar", "text"] }, "sound": { "type": "boolean" }, "soundCorrect": { "type": ["string", "null"] }, "soundWrong": { "type": ["string", "null"] }, "confetti": { "type": "boolean" } }
         },
         "scoring": { "type": "object", "properties": { "decay": { "type": "boolean" }, "hintPenalty": { "type": "number" } } },
         "look": { "$ref": "#/$defs/cardLook" }

@@ -501,7 +501,76 @@ function v4to5(data: Raw): Raw {
   };
 }
 
-const STEPS: Record<number, (d: Raw) => Raw> = { 1: v1to2, 2: v2to3, 3: v3to4, 4: v4to5 };
+/** Âm phản hồi của quiz: `feedback.sound` (bật / tắt) → `soundCorrect` / `soundWrong`. */
+function feedbackFromV5(o: Raw): Raw {
+  const quiz = o.quiz;
+  if (!quiz || typeof quiz !== 'object') return o;
+  const fb = (quiz as Raw).feedback;
+  if (!fb || typeof fb !== 'object' || !('sound' in (fb as Raw))) return o;
+  const { sound, ...rest } = fb as Raw;
+  const next: Raw = { ...rest };
+  // Tắt âm: tắt cả hai. Bật (mặc định): theo theme, không cần lưu gì.
+  if (sound === false) {
+    next.soundCorrect ??= 'off';
+    next.soundWrong ??= 'off';
+  }
+  return { ...o, quiz: { ...(quiz as Raw), feedback: next } };
+}
+
+/**
+ * Bản 5 → 6 (16/11/2026, đợt D–L 4): âm phản hồi của Quiz Card chọn được cho từng trường hợp
+ * (`feedback.soundCorrect`, `feedback.soundWrong`: `theme` | `off` | `sfx:<tên>` | `asset:<id>`), thay cho
+ * công tắc `feedback.sound`. Dữ liệu khác giữ nguyên.
+ */
+function v5to6(data: Raw): Raw {
+  const objs = (list: unknown) =>
+    Array.isArray(list)
+      ? list.map((o) => (o && typeof o === 'object' ? feedbackFromV5(o as Raw) : o))
+      : list;
+  const scenes = Array.isArray(data.scenes)
+    ? (data.scenes as Raw[]).map((sc) =>
+        sc && typeof sc === 'object'
+          ? {
+              ...sc,
+              slides: Array.isArray(sc.slides)
+                ? (sc.slides as Raw[]).map((sl) =>
+                    sl && typeof sl === 'object'
+                      ? {
+                          ...sl,
+                          layers: Array.isArray(sl.layers)
+                            ? (sl.layers as Raw[]).map((l) =>
+                                l && typeof l === 'object' ? { ...l, objects: objs(l.objects) } : l,
+                              )
+                            : sl.layers,
+                          ...('trash' in sl ? { trash: objs(sl.trash) } : {}),
+                        }
+                      : sl,
+                  )
+                : sc.slides,
+            }
+          : sc,
+      )
+    : data.scenes;
+  const templates = Array.isArray(data.templates)
+    ? (data.templates as Raw[]).map((t) =>
+        t && typeof t === 'object' && 'objects' in t ? { ...t, objects: objs(t.objects) } : t,
+      )
+    : data.templates;
+  return {
+    ...data,
+    scenes,
+    ...(templates !== undefined ? { templates } : {}),
+    formatVersion: 6,
+  };
+}
+
+const STEPS: Record<number, (d: Raw) => Raw> = {
+  1: v1to2,
+  2: v2to3,
+  3: v3to4,
+  4: v4to5,
+  5: v5to6,
+};
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */
 export function migrateCourse(data: unknown): unknown {

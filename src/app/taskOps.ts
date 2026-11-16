@@ -173,6 +173,17 @@ function templateObjects(key: string, lesson: Layer, frame: Course['frame'], nam
   return { objects: systemObjects(id, lesson, frame, name), name: spec.label };
 }
 
+/** Task dựng thử từ một mẫu (không ghi vào course): để vẽ ảnh thu nhỏ ở bảng chọn mẫu. */
+export function taskTemplatePreview(lessonId: string, key: string): Layer | null {
+  const lesson = findLayer(store.slide, lessonId);
+  if (!lesson || lesson.kind !== 'lesson') return null;
+  const built = templateObjects(key, lesson, store.course.frame, 'Task');
+  if (!built) return null;
+  const task = newTask(lesson, store.course.frame, built.name);
+  task.objects = built.objects;
+  return task;
+}
+
 /** Thêm Task vào cuối danh sách Task của bài học, dựng từ mẫu (mặc định mẫu Tự do). */
 export function addTaskFromTemplate(lessonId: string, key = `${SYS}free`): string | null {
   const slide = store.slide;

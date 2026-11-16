@@ -118,7 +118,18 @@ export interface QuizData {
   peek?: boolean;
   passPct?: number;
   shuffle?: boolean;
-  feedback?: { mode?: 'bar' | 'text'; sound?: boolean; confetti?: boolean };
+  /**
+   * `soundCorrect` / `soundWrong` (bản 6): âm khi đúng / sai. Vắng mặt hoặc `theme` = theo theme; `off` =
+   * tắt; `sfx:<tên>` = âm có sẵn (src/lecture/sfx.ts); `asset:<id>` = tệp của course. `sound` (bản ≤ 5):
+   * `false` = tắt cả hai, chỉ còn đọc để tương thích.
+   */
+  feedback?: {
+    mode?: 'bar' | 'text';
+    sound?: boolean;
+    soundCorrect?: string | null;
+    soundWrong?: string | null;
+    confetti?: boolean;
+  };
   scoring?: { decay?: boolean; hintPenalty?: number };
   look?: Record<string, unknown>;
   /**
@@ -575,7 +586,7 @@ export function quizDataOf(obj: Obj): QuizData | null {
     exam: false,
     passPct: 80,
     shuffle: false,
-    feedback: { mode: 'text', sound: true, confetti: false },
+    feedback: { mode: 'text', confetti: false },
     optView: (c.optView as QuizData['optView']) ?? undefined,
     ...(obj.type === 'pickOne' || obj.type === 'pickMany' ? objContent(c) : {}),
   };

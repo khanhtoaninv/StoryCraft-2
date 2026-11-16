@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { findObj, typeName } from '../core/courseOps';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
-import type { ImageRatio, Obj, ObjStyle } from '../core/types';
+import type { ImageRatio, Obj, ObjStyle, Layer } from '../core/types';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
 import { isQuizType, optNeedsPic, type QuizData } from '../lecture/card/quiz';
 import { newQuestion, QUIZ_PARTS, quizPreset, variantOf } from '../lecture/card/quizModel';
@@ -60,7 +60,18 @@ import {
   ungroupSelection,
   unwrapBlock,
   wrapInBlock,
+  deleteLayer,
+  duplicateLayer,
 } from './commands';
+import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
+import {
+  applyTaskTemplate,
+  saveTaskTemplate,
+  setRootLayout,
+  swapPanes,
+  toggleTaskHidden,
+} from './taskOps';
+import { TaskTemplateGrid } from './TaskTemplateGrid';
 import { store } from './ctx';
 import { geom } from './geom';
 import {
@@ -1701,12 +1712,91 @@ function typeItems(type: Obj['type'], objs: Obj[], shown: Record<string, number>
 }
 
 /** Ngữ cảnh của thứ đang chọn; null = không hiện quick menu. */
+/**
+ * Quick menu của Task: Bố cục Block gốc, Đổi bên, Nhân đôi, Ẩn khỏi menu, Lưu vào Mẫu của tôi; `⋯` có Áp
+ * mẫu và Xóa. Mọi lệnh gọi đúng hàm mà Panel Task đang gọi.
+ */
+function taskContext(task: Layer): QuickCtx {
+  const preset = rootPresetOf(task);
+  const panes = rootPanes(task);
+  const hidden = !!task.task?.hidden;
+  const items: QItem[] = [
+    {
+      id: 'task-layout',
+      label: 'Bố cục Block gốc',
+      text: 'Bố cục',
+      title: 'Bố cục Block gốc: 1 màn, 2 màn theo tỉ lệ, 3 hàng, lưới',
+      prio: 1,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={ROOT_PRESETS.map((p) => ({
+            label: p.label,
+            pressed: preset === p.id,
+            run: () => void setRootLayout(task.id, p.id),
+          }))}
+        />
+      )),
+    },
+    {
+      id: 'task-swap',
+      label: 'Đổi bên',
+      text: '⇄ Đổi bên',
+      title: 'Đổi chỗ hai màn (chỉ khi Task có 2 màn)',
+      prio: 2,
+      off: panes?.length !== 2,
+      run: () => swapPanes(task.id),
+    },
+    {
+      id: 'task-dup',
+      label: 'Nhân đôi Task',
+      icon: 'copy',
+      prio: 3,
+      run: () => duplicateLayer(task.id),
+    },
+    {
+      id: 'task-hide',
+      label: hidden ? 'Hiện Task trên menu' : 'Ẩn Task khỏi menu',
+      icon: hidden ? 'eyeOff' : 'eye',
+      pressed: hidden,
+      prio: 4,
+      run: () => toggleTaskHidden(task.id),
+    },
+    {
+      id: 'task-save',
+      label: 'Lưu vào Mẫu của tôi…',
+      text: 'Lưu mẫu',
+      title: 'Lưu Task này vào Mẫu của tôi',
+      prio: 5,
+      run: () => void saveTaskTemplate(task.id),
+    },
+  ];
+  const menu: MenuEntry[] = [
+    {
+      id: 'task-apply',
+      label: 'Áp mẫu…',
+      pop: pop((close) => (
+        <TaskTemplateGrid
+          lessonId={task.parent ?? ''}
+          title="Áp mẫu"
+          onPick={(key) => void applyTaskTemplate(task.id, key)}
+          onClose={close}
+        />
+      )),
+    },
+    { id: 'task-sep', label: '', sep: true },
+    { id: 'task-del', label: 'Xóa Task', danger: true, run: () => void deleteLayer(task.id) },
+  ];
+  return { kind: 'task', title: `Task: ${task.name}`, items, menu };
+}
+
 export function quickContext(): QuickCtx | null {
   const s = store.getState();
   if (!s.course || s.preview || s.course.status === 'done' || s.cropping) return null;
   const layer = store.layer;
   const objs = s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
-  if (!objs.length) return null;
+  // Đang soạn một Task mà chưa chọn đối tượng nào: quick menu của Task (đợt D–L 4, SPEC §8.4.1).
+  if (!objs.length) return layer.kind === 'task' ? taskContext(layer) : null;
   const ids = objs.map((o) => o.id);
   const one = objs.length === 1 ? objs[0] : null;
   const menu = objectMenu(objs);

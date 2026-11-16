@@ -55,7 +55,9 @@
       "failText": "Đáp án đúng được đánh dấu",
       "accent": "primary",
       "ok": "success",
-      "no": "danger"
+      "no": "danger",
+      "soundCorrect": "chime",
+      "soundWrong": "buzz"
     },
     "lesson": {
       "menuBg": "card",

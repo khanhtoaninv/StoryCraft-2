@@ -1,5 +1,6 @@
 // Âm thanh khi dạy (SPEC §10.2): một âm phát tại một thời điểm, âm mới dừng âm cũ.
 import type { AudioRef } from './runtime';
+import { sfxOf } from '../lecture/sfx';
 
 export interface SoundLog {
   kind: 'play' | 'tts' | 'stop' | 'end' | 'seek' | 'restart' | 'pause' | 'resume';
@@ -60,6 +61,49 @@ export class Sound {
       osc.connect(gain).connect(ctx.destination);
       osc.start(t);
       osc.stop(t + tone.ms / 1000);
+    } catch {
+      /* trình duyệt chặn âm: bỏ qua */
+    }
+  }
+
+  /**
+   * Âm phản hồi có sẵn (src/lecture/sfx.ts): vài nốt nối nhau, tạo bằng máy. Là tiếng ngắn nên không
+   * dừng âm đang phát (như âm bấm chung).
+   */
+  sfx(id: string) {
+    const fx = sfxOf(id);
+    if (!fx) return;
+    this.presses.push(`sfx:${id}`);
+    if (typeof AudioContext === 'undefined') return;
+    try {
+      const ctx = (this.ctx ??= new AudioContext());
+      const t0 = ctx.currentTime;
+      for (const note of fx.notes) {
+        const t = t0 + note.at / 1000;
+        const end = t + note.ms / 1000;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = note.type ?? 'sine';
+        osc.frequency.setValueAtTime(note.from, t);
+        if (note.to) osc.frequency.exponentialRampToValueAtTime(note.to, end);
+        gain.gain.setValueAtTime(0.12 * (note.vol ?? 1), t);
+        gain.gain.exponentialRampToValueAtTime(0.001, end);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(end);
+      }
+    } catch {
+      /* trình duyệt chặn âm: bỏ qua */
+    }
+  }
+
+  /** Tệp âm phản hồi của course (người soạn tải lên): phát riêng, không dừng âm đang phát. */
+  clip(src: string | null) {
+    if (!src) return;
+    this.presses.push('clip');
+    if (typeof Audio === 'undefined') return;
+    try {
+      void new Audio(src).play().catch(() => undefined);
     } catch {
       /* trình duyệt chặn âm: bỏ qua */
     }

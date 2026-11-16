@@ -411,7 +411,7 @@ export function makeQuiz(presetId: string): QuizData {
       tries: 2,
       passPct: 80,
       shuffle: false,
-      feedback: { mode: 'bar', sound: true, confetti: true },
+      feedback: { mode: 'bar', confetti: true },
       scoring: { decay: false, hintPenalty: 0 },
       look: {},
     },

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 5,
+  "formatVersion": 6,
   "id": "c_thunghiem",
   "title": "Course thử nghiệm · mốc 0–6",
   "frame": {
@@ -1204,7 +1204,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -1513,7 +1512,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -1728,7 +1726,6 @@
                     "shuffle": true,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -2229,7 +2226,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -2359,7 +2355,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -8310,7 +8305,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -8463,7 +8457,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -8616,7 +8609,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -8769,7 +8761,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -8922,7 +8913,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -9077,7 +9067,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -9230,7 +9219,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -9467,7 +9455,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -9704,7 +9691,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -9848,7 +9834,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -9986,7 +9971,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10130,7 +10114,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10270,7 +10253,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10395,7 +10377,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10533,7 +10514,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10667,7 +10647,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10792,7 +10771,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -10917,7 +10895,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -11045,7 +11022,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -11184,7 +11160,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -11332,7 +11307,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -11463,7 +11437,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -11873,7 +11846,6 @@
                     "shuffle": true,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -12389,7 +12361,6 @@
             "shuffle": false,
             "feedback": {
               "mode": "bar",
-              "sound": true,
               "confetti": true
             },
             "scoring": {

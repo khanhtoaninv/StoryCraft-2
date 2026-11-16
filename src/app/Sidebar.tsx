@@ -12,10 +12,10 @@ import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, ObjType } from '../core/types';
 import { SlideThumb } from '../lecture/SlideView';
 import { EditableName } from '../ui/EditableName';
-import { Menu } from '../ui/fields';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { readPref, writePref } from '../ui/prefs';
+import { TaskTemplateGrid } from './TaskTemplateGrid';
 import {
   addLayer,
   addScene,
@@ -38,14 +38,7 @@ import {
   toggleLock,
 } from './commands';
 import { store, useEditor } from './ctx';
-import {
-  addTaskFromTemplate,
-  gotoTask,
-  taskTemplateItems,
-  taskType,
-  toggleTaskHidden,
-  openInfo,
-} from './taskOps';
+import { addTaskFromTemplate, gotoTask, taskType, toggleTaskHidden, openInfo } from './taskOps';
 import './sidebar.css';
 
 export const KIND_ICON: Record<ObjType, IconName> = {
@@ -422,8 +415,9 @@ function LayerNode({
               Task
             </button>
             {menu && (
-              <Menu
-                items={taskTemplateItems()}
+              <TaskTemplateGrid
+                lessonId={l.id}
+                title="Thêm Task từ mẫu"
                 onPick={(key) => void addTaskFromTemplate(l.id, key)}
                 onClose={() => setMenu(false)}
               />

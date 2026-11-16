@@ -99,7 +99,8 @@ export function Player({
         const el = document.querySelector(`[data-play] [data-oid="${CSS.escape(id)}"]`);
         if (el) playEmphasis(el, name, course.theme);
       },
-      quizSound: (kind) => sound.press(kind),
+      quizSound: (_kind, _id, ref) =>
+        ref.startsWith('sfx:') ? sound.sfx(ref.slice(4)) : sound.clip(assetSrc(course, ref)),
       emit: (name, detail) => {
         events.push(name);
         window.dispatchEvent(new CustomEvent('storycraft:event', { detail: { name, ...detail } }));

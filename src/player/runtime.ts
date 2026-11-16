@@ -15,6 +15,7 @@ import {
 
 export type VarValue = number | string | boolean;
 import { hasAudios, objAudio, type AudioRef } from '../lecture/audio';
+import { feedbackSound } from '../lecture/sfx';
 
 export type { AudioRef };
 export { objAudio };
@@ -71,7 +72,8 @@ export interface Host {
   /** Dừng âm nếu âm đang phát là của đối tượng này (đổi sang hình / nội dung khác). */
   stopAudioOf?(objId: string): void;
   /** Âm phản hồi đúng / sai của quiz (CARD-QUIZ §3.4). */
-  quizSound?(kind: 'ok' | 'no', objId: string): void;
+  /** `ref`: âm cần phát, đã tính theme (`sfx:<tên>` hoặc tệp `asset:<id>` / link). */
+  quizSound?(kind: 'ok' | 'no', objId: string, ref: string): void;
 }
 
 export const EXTERNAL_EVENTS = ['answer.correct', 'answer.wrong', 'activity.complete', 'celebrate'];
@@ -721,8 +723,14 @@ export class Runtime {
       s.runs[sid].quiz[objId] = run;
       if (ok && quiz.feedback?.confetti) s.celebrate += 1;
     });
-    if ((ok || no) && quiz.feedback?.sound !== false)
-      this.host.quizSound?.(ok ? 'ok' : 'no', objId);
+    if (ok || no) {
+      const ref = feedbackSound(
+        quiz.feedback,
+        ok ? 'correct' : 'wrong',
+        this.course.theme.tokens.quiz as Record<string, unknown> | undefined,
+      );
+      if (ref) this.host.quizSound?.(ok ? 'ok' : 'no', objId, ref);
+    }
     for (const e of events) {
       if (this.state.slideId !== sid) break;
       this.fire(e.name, objId);

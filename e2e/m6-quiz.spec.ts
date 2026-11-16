@@ -409,7 +409,8 @@ test('sự kiện correct / wrong / complete chạy trigger', async ({ page }) =
   await submit(page).click();
   expect(await vars(page)).toEqual({ ok: 1, no: 1, done: true });
   const presses: string[] = await page.evaluate(() => (window as any).__scPlay.sound.presses);
-  expect(presses).toEqual(['no', 'ok']);
+  // Âm phản hồi theo theme (bản 6): sai = `buzz`, đúng = `chime`.
+  expect(presses).toEqual(['sfx:buzz', 'sfx:chime']);
 });
 
 test('Panel Quiz Card có mục Câu, Chấm', async ({ page }) => {
@@ -465,7 +466,7 @@ test('thư viện Quiz Card: 5 dạng; mỗi mẫu chèn được và hợp lệ
     await page.keyboard.press('Delete');
     if (await page.getByRole('alertdialog').count()) await confirmIn(page, 'Xóa');
   }
-  expect((await course(page)).formatVersion).toBe(5);
+  expect((await course(page)).formatVersion).toBe(6);
 });
 
 test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi mẫu không mất nội dung', async ({

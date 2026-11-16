@@ -392,3 +392,9 @@ Mỗi lần code xong, từng mục đã sửa sẽ được thêm vào đây đ
 - [ ] D4-1: Bullet gộp • và 1. (mũi tên để chọn, nhớ lần gần nhất); Checklist là nút riêng; Dropdown là khối bấm tiêu đề để xổ nội dung; Ngày chèn chip ngày.
 - [ ] D4-1: ảnh rộng hết trang, kéo vạch dưới ảnh để đổi chiều cao; nháy đúp vào ảnh để thu phóng, dời tâm; "Vừa ảnh" để khung theo đúng tỉ lệ ảnh.
 - [ ] Ghi chú: nút Đường kẻ được giữ lại ở cuối thanh (không có trong danh sách bạn nêu) để không mất tính năng đang có. Muốn bỏ thì báo.
+
+### Bản 0.7.17 (đợt 4)
+- [ ] I4: chọn một Task (chưa chọn đối tượng nào) thì hiện quick menu: Bố cục · Đổi bên · Nhân đôi · Ẩn khỏi menu · Lưu mẫu · ⋯ (Áp mẫu, Xóa).
+- [ ] I4: "+ Task", "+ Task từ mẫu", "Áp mẫu" mở bảng lưới có ảnh thu nhỏ của từng mẫu (Mẫu hệ thống, Mẫu của tôi).
+- [ ] I6: Panel Quiz Card › Chấm có hai ô "Âm khi đúng", "Âm khi sai": Theo theme, 5 âm chúc mừng / 3 âm sai có sẵn, tệp tải lên, hoặc Tắt; có nút nghe thử. Pháo giấy khi đúng giữ như cũ.
+- [ ] Course cũ mở lên tự chuyển sang bản dữ liệu 6; quiz đã tắt âm thì hai ô đều là "Tắt".

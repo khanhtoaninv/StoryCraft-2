@@ -15,7 +15,6 @@ import { gapOf, paddingOf } from '../lecture/ObjectView';
 import { colorOf } from '../lecture/theme';
 import {
   ColorField,
-  Menu,
   NumberField,
   OverrideMark,
   Row,
@@ -51,20 +50,23 @@ import {
   setShell,
   setTask,
   swapPanes,
-  taskTemplateItems,
   taskType,
   toggleTaskHidden,
   type InfoTab,
 } from './taskOps';
+import { TaskTemplateGrid } from './TaskTemplateGrid';
 
 /** Nút mở menu chọn mẫu Task. */
 function TemplateButton({
   label,
   testId,
+  lessonId,
   onPick,
 }: {
   label: string;
   testId: string;
+  /** Bài học chứa Task (khung để vẽ ảnh thu nhỏ của mẫu). */
+  lessonId: string;
   onPick: (key: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -80,7 +82,14 @@ function TemplateButton({
       >
         {label}
       </button>
-      {open && <Menu items={taskTemplateItems()} onPick={onPick} onClose={() => setOpen(false)} />}
+      {open && (
+        <TaskTemplateGrid
+          lessonId={lessonId}
+          title={label.replace(/^\+ /, '').replace(/…$/, '')}
+          onPick={onPick}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -121,6 +130,7 @@ export function LessonSections({ layer }: { layer: Layer }) {
         <TemplateButton
           label="+ Task từ mẫu"
           testId="panel-add-task"
+          lessonId={layer.id}
           onPick={(key) => void addTaskFromTemplate(layer.id, key)}
         />
       </Section>
@@ -238,7 +248,7 @@ const INSERTS: { label: string; run: () => void }[] = [
 ];
 
 /** Hình nhỏ của một mẫu bố cục (các màn theo tỉ lệ). */
-function PresetGlyph({ id }: { id: string }) {
+export function PresetGlyph({ id }: { id: string }) {
   const spec = ROOT_PRESETS.find((p) => p.id === id)!;
   const grid = spec.layout.mode === 'grid';
   return (
@@ -386,6 +396,7 @@ export function TaskSections({ layer }: { layer: Layer }) {
         <TemplateButton
           label="Áp mẫu…"
           testId="apply-task-template"
+          lessonId={layer.parent ?? ''}
           onPick={(key) => void applyTaskTemplate(layer.id, key)}
         />
         <button
@@ -394,7 +405,7 @@ export function TaskSections({ layer }: { layer: Layer }) {
           data-testid="save-task-template"
           onClick={() => void saveTaskTemplate(layer.id)}
         >
-          Lưu làm mẫu
+          Lưu vào Mẫu của tôi…
         </button>
         <p className="empty">Áp mẫu thay toàn bộ nội dung của Task (có hỏi trước).</p>
       </Section>

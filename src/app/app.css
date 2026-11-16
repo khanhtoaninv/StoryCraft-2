@@ -152,3 +152,63 @@
     display: none;
   }
 }
+
+/* Bảng chọn mẫu Task dạng lưới ảnh thu nhỏ (đợt D–L 4). */
+.tpl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ui-text) 35%, transparent);
+}
+.tpl-dialog {
+  position: static;
+  width: min(92vw, 820px);
+  max-height: 86vh;
+  overflow: auto;
+  padding: var(--ui-space-3);
+}
+.tpl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--ui-space-2);
+}
+.tpl-head .region-title {
+  margin: 0;
+}
+.tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-3);
+}
+.tpl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-size-sm);
+  cursor: pointer;
+}
+.tpl-item:hover,
+.tpl-item:focus-visible {
+  border-color: var(--ui-accent);
+  outline: none;
+}
+.tpl-thumb {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border);
+}
+.tpl-name {
+  font-weight: 600;
+}

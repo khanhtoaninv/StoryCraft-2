@@ -1503,7 +1503,12 @@ export function Stage() {
     return { x: (r.left - fr.left) / scale, y: (r.top - fr.top) / scale };
   })();
   // Khung của thứ đang chọn: chỗ đặt quick menu.
-  const quickAnchor = selObjs.length ? (union(selObjs.map((o) => boxFor(o).r)) ?? null) : null;
+  // Chưa chọn đối tượng nào trong một Task: quick menu của Task, neo vào khung bài học.
+  const quickAnchor = selObjs.length
+    ? (union(selObjs.map((o) => boxFor(o).r)) ?? null)
+    : layer.kind === 'task' && lesson && !infoEditing
+      ? (lesson.box ?? { x: 0, y: 0, w: course.frame.w, h: course.frame.h })
+      : null;
   const cropRect = cropping ? geom.get(cropping) : null;
   // Tay nắm chiều cao ảnh của card đang chọn: đo lại sau mỗi lần vẽ, chỉ đặt state khi đổi vị trí.
   const [imgEdge, setImgEdge] = useState<ImgEdge | null>(null);

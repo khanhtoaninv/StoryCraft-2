@@ -1,5 +1,5 @@
 {
-  "formatVersion": 5,
+  "formatVersion": 6,
   "id": "c_demo",
   "title": "Animals · course mẫu",
   "frame": {
@@ -1184,7 +1184,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -1493,7 +1492,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -1708,7 +1706,6 @@
                     "shuffle": true,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -2209,7 +2206,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
@@ -2339,7 +2335,6 @@
                     "shuffle": false,
                     "feedback": {
                       "mode": "bar",
-                      "sound": true,
                       "confetti": true
                     },
                     "scoring": {
