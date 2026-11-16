@@ -1,5 +1,5 @@
 // Panel theo ngữ cảnh (SPEC §8.5): chỉ hiện thuộc tính của thứ đang chọn; thuộc tính không áp dụng thì không hiện.
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   ancestorIds,
   baseLayer,
@@ -38,12 +38,12 @@ import {
   Segmented,
   Switch,
   TextField,
+  SectionGroup,
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
-import { FORM_PARTS, type CardData } from '../lecture/card/model';
-import { QUIZ_PARTS } from '../lecture/card/quizModel';
+import { QUESTION_LEVEL } from '../core/cardParts';
 import { layerKind, layerRevisit, type LayerSection } from '../core/layerKinds';
 import { sceneList, sceneOf } from '../lecture/Scene';
 import { readPref, writePref } from '../ui/prefs';
@@ -100,7 +100,8 @@ import {
 } from './commands';
 import { store, useEditor } from './ctx';
 import { geom } from './geom';
-import { CardPanel, QuizObjPanel } from './PanelCard';
+import { cardLevel, optionLetter } from './cardLevel';
+import { CardPanel, CardSubPanel, QuizObjPanel } from './PanelCard';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
@@ -1366,22 +1367,34 @@ function Actions({ multi, layer, objs }: { multi: boolean; layer: Layer; objs: O
   );
 }
 
-/** Tên của phần đang chọn trong card / quiz (cấp "phần" của breadcrumb, SPEC §8.5). */
-export function partLabel(obj: Obj, part: string | null): string | null {
-  if (!part) return null;
-  if (part.startsWith('opt:')) return `Đáp án ${Number(part.slice(4)) + 1}`;
-  if (obj.type === 'contentCard') {
-    const form = (obj.card as unknown as CardData | undefined)?.form;
-    return (form && FORM_PARTS[form]?.find((d) => d.key === part)?.label) || null;
-  }
-  if (obj.type === 'quizCard') return QUIZ_PARTS.find((d) => d.key === part)?.label ?? null;
-  return null;
+/**
+ * Các cấp bên trong đối tượng đang chọn trên breadcrumb (SPEC §8.5.1): Phần; Câu n; Câu n › Đáp án k.
+ * Mỗi cấp ứng với đúng một Panel; `part` = giá trị đặt khi bấm vào cấp đó.
+ */
+export function innerCrumbs(
+  obj: Obj,
+  part: string | null,
+  shown: Record<string, number>,
+): { label: string; part: string }[] {
+  if (!part) return [];
+  if (obj.type !== 'contentCard' && obj.type !== 'quizCard')
+    return part.startsWith('opt:') ? [{ label: `Đáp án ${Number(part.slice(4)) + 1}`, part }] : [];
+  const lv = cardLevel(obj, part, shown);
+  if (lv.level === 'part') return [{ label: lv.label, part }];
+  if (lv.level === 'question') return [{ label: `Câu ${lv.at + 1}`, part }];
+  if (lv.level === 'option')
+    return [
+      { label: `Câu ${lv.at + 1}`, part: QUESTION_LEVEL },
+      { label: `Đáp án ${optionLetter(lv.index)}`, part },
+    ];
+  return [];
 }
 
 function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
   const slide = store.slide;
   const part = useEditor((s) => s.part);
-  const partName = obj ? partLabel(obj, part) : null;
+  const shown = useEditor((s) => s.shown);
+  const inner = obj ? innerCrumbs(obj, part, shown) : [];
   // Block gốc của Task không phải một cấp chọn: không hiện trên đường dẫn (trừ khi chính nó đang chọn).
   const rootId = taskRootId(layer);
   const chain = obj
@@ -1419,7 +1432,7 @@ function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
       {obj && (
         <span className="panel__crumbpart">
           <span aria-hidden="true">›</span>
-          {partName ? (
+          {inner.length ? (
             <button type="button" onClick={() => store.ui({ part: null })}>
               {obj.name}
             </button>
@@ -1428,12 +1441,18 @@ function Crumbs({ layer, obj }: { layer: Layer; obj: Obj | null }) {
           )}
         </span>
       )}
-      {obj && partName && (
-        <span className="panel__crumbpart">
+      {inner.map((c, i) => (
+        <span key={c.part} className="panel__crumbpart" data-crumb-level={i + 1}>
           <span aria-hidden="true">›</span>
-          <b aria-current="true">{partName}</b>
+          {i < inner.length - 1 ? (
+            <button type="button" onClick={() => store.ui({ part: c.part })}>
+              {c.label}
+            </button>
+          ) : (
+            <b aria-current="true">{c.label}</b>
+          )}
         </span>
-      )}
+      ))}
     </nav>
   );
 }
@@ -1748,6 +1767,18 @@ function LayerPanel({ layer }: { layer: Layer }) {
   );
 }
 
+/** Mục gập sẵn ở Panel cấp card (SPEC §8.5.1). */
+const CARD_CLOSED = [
+  'Kiểu',
+  'Kích thước và vị trí',
+  'Vị trí tính được',
+  'Trong Block',
+  'Thao tác',
+  'Trạng thái',
+  'Âm thanh',
+  'Hiệu ứng',
+] as const;
+
 export function Panel({ width }: { width: number }) {
   const sel = useEditor((s) => s.sel);
   useEditor((s) => s.course);
@@ -1775,124 +1806,153 @@ export function Panel({ width }: { width: number }) {
   const hasOverride = objs.some(
     (o) => o.style && Object.keys(o.style).some((k) => k !== 'alignSelf'),
   );
+  // Card chia cấp (SPEC §8.5.1): ở cấp con (Phần, Câu, Đáp án) Panel chỉ hiện việc của cấp đó.
+  const part = useEditor((s) => s.part);
+  const shown = useEditor((s) => s.shown);
+  const lv = one && isCard ? cardLevel(one, part, shown) : null;
+  const sub = lv && lv.level !== 'card' ? lv : null;
+  const levelKey = sub
+    ? `${one!.id}:${sub.level}:${sub.level === 'part' ? sub.part : sub.at}:${sub.level === 'option' ? sub.id : ''}`
+    : '';
+  const box = useRef<HTMLElement>(null);
+  // Sang cấp khác: Panel về đầu (mỗi cấp một Panel riêng).
+  useLayoutEffect(() => {
+    if (box.current) box.current.scrollTop = 0;
+  }, [levelKey]);
+  const body = (
+    <>
+      <div className="pn-head" data-testid="panel-head">
+        {one ? (
+          <>
+            <span className="pn-dot" style={{ background: kindVar(one.type) }} />
+            <span style={{ color: kindVar(one.type) }} title={typeName(one.type)}>
+              <Icon name={KIND_ICON[one.type]} />
+            </span>
+            <span className="pn-kind">{typeName(one.type)}</span>
+            <TextField
+              label="Tên đối tượng"
+              value={one.name}
+              onChange={(v) => v.trim() && setProps([one.id], { name: v.trim() })}
+            />
+          </>
+        ) : (
+          <b className="pn-count" data-testid="sel-count">
+            {groupId ? `Nhóm · ${objs.length} đối tượng` : `${objs.length} đối tượng`}
+          </b>
+        )}
+        <IconButton
+          icon="reset"
+          label="Về theme"
+          disabled={!hasOverride}
+          onClick={() => void resetToTheme(objs.map((o) => o.id))}
+        />
+      </div>
+      <div className="pn-mode">
+        <Segmented
+          label="Mức thuộc tính"
+          value={adv ? 'adv' : 'basic'}
+          options={[
+            { value: 'basic', label: 'Cơ bản' },
+            { value: 'adv', label: 'Nâng cao' },
+          ]}
+          onChange={(v) => {
+            setAdv(v === 'adv');
+            writePref('panel.advanced', v === 'adv');
+          }}
+        />
+      </div>
+      {groupId && (
+        <Row label="Tên nhóm">
+          <TextField
+            label="Tên nhóm"
+            placeholder="Nhóm"
+            value={objs[0].groupName ?? ''}
+            onChange={(v) => renameGroup(groupId, v.trim())}
+          />
+        </Row>
+      )}
+      {!one && (
+        <Section title="Căn và chia đều">
+          <div className="pn-aligns">
+            {(
+              [
+                ['left', 'alignLeft', 'Căn trái'],
+                ['hcenter', 'alignHCenter', 'Căn giữa ngang'],
+                ['right', 'alignRight', 'Căn phải'],
+                ['top', 'alignTop', 'Căn trên'],
+                ['vcenter', 'alignVCenter', 'Căn giữa dọc'],
+                ['bottom', 'alignBottom', 'Căn dưới'],
+              ] as const
+            ).map(([m, icon, label]) => (
+              <IconButton key={m} icon={icon} label={label} onClick={() => alignSelection(m)} />
+            ))}
+            <IconButton
+              icon="distH"
+              label="Chia đều ngang"
+              disabled={objs.length < 3}
+              onClick={() => distributeSelection('h')}
+            />
+            <IconButton
+              icon="distV"
+              label="Chia đều dọc"
+              disabled={objs.length < 3}
+              onClick={() => distributeSelection('v')}
+            />
+          </div>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-wide"
+            title="Các đối tượng chọn sau lấy rộng, cao của đối tượng chọn đầu tiên"
+            onClick={matchSize}
+          >
+            Đồng cỡ (theo đối tượng chọn đầu)
+          </button>
+        </Section>
+      )}
+      {one && one.id === taskRootId(layer) && <RootBlockNote />}
+      {!isCard && <Geometry objs={objs} adv={adv} />}
+      {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} />}
+      {one && isCard && <CardPanel o={one} />}
+      {isCard && <Geometry objs={objs} adv={adv} />}
+      {one && QUIZ_OBJ_TYPES.includes(one.type) && <QuizObjPanel o={one} />}
+      {sameType && !objs.some((o) => o.type === 'contentCard' || o.type === 'quizCard') && (
+        <Section
+          title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
+          defaultOpen={objs[0].type !== 'block'}
+        >
+          <StyleFields objs={styled} adv={adv} />
+        </Section>
+      )}
+      {one && <Content o={one} />}
+      {one && <QuickActions o={one} />}
+      <StateSection objs={objs} />
+      {one && !CONTENT_AUDIO.includes(one.type) && <SoundSection o={one} />}
+      {one && <ObjectTriggers o={one} />}
+      <Actions multi={!one} layer={layer} objs={objs} />
+      <FxSection objs={objs} />
+    </>
+  );
 
   return (
-    <aside className="panel" style={{ width }} data-testid="panel">
+    <aside className="panel" style={{ width }} data-testid="panel" ref={box}>
       <Crumbs layer={layer} obj={one} />
       {objs.length === 0 &&
         (layer.base ? <SlidePanel layer={layer} /> : <LayerPanel layer={layer} />)}
-      {objs.length > 0 && (
-        <>
-          <div className="pn-head" data-testid="panel-head">
-            {one ? (
-              <>
-                <span className="pn-dot" style={{ background: kindVar(one.type) }} />
-                <span style={{ color: kindVar(one.type) }} title={typeName(one.type)}>
-                  <Icon name={KIND_ICON[one.type]} />
-                </span>
-                <span className="pn-kind">{typeName(one.type)}</span>
-                <TextField
-                  label="Tên đối tượng"
-                  value={one.name}
-                  onChange={(v) => v.trim() && setProps([one.id], { name: v.trim() })}
-                />
-              </>
-            ) : (
-              <b className="pn-count" data-testid="sel-count">
-                {groupId ? `Nhóm · ${objs.length} đối tượng` : `${objs.length} đối tượng`}
-              </b>
-            )}
-            <IconButton
-              icon="reset"
-              label="Về theme"
-              disabled={!hasOverride}
-              onClick={() => void resetToTheme(objs.map((o) => o.id))}
-            />
-          </div>
-          <div className="pn-mode">
-            <Segmented
-              label="Mức thuộc tính"
-              value={adv ? 'adv' : 'basic'}
-              options={[
-                { value: 'basic', label: 'Cơ bản' },
-                { value: 'adv', label: 'Nâng cao' },
-              ]}
-              onChange={(v) => {
-                setAdv(v === 'adv');
-                writePref('panel.advanced', v === 'adv');
-              }}
-            />
-          </div>
-          {groupId && (
-            <Row label="Tên nhóm">
-              <TextField
-                label="Tên nhóm"
-                placeholder="Nhóm"
-                value={objs[0].groupName ?? ''}
-                onChange={(v) => renameGroup(groupId, v.trim())}
-              />
-            </Row>
-          )}
-          {!one && (
-            <Section title="Căn và chia đều">
-              <div className="pn-aligns">
-                {(
-                  [
-                    ['left', 'alignLeft', 'Căn trái'],
-                    ['hcenter', 'alignHCenter', 'Căn giữa ngang'],
-                    ['right', 'alignRight', 'Căn phải'],
-                    ['top', 'alignTop', 'Căn trên'],
-                    ['vcenter', 'alignVCenter', 'Căn giữa dọc'],
-                    ['bottom', 'alignBottom', 'Căn dưới'],
-                  ] as const
-                ).map(([m, icon, label]) => (
-                  <IconButton key={m} icon={icon} label={label} onClick={() => alignSelection(m)} />
-                ))}
-                <IconButton
-                  icon="distH"
-                  label="Chia đều ngang"
-                  disabled={objs.length < 3}
-                  onClick={() => distributeSelection('h')}
-                />
-                <IconButton
-                  icon="distV"
-                  label="Chia đều dọc"
-                  disabled={objs.length < 3}
-                  onClick={() => distributeSelection('v')}
-                />
+      {objs.length > 0 &&
+        (isCard ? (
+          // Mục của card nhớ trạng thái gập riêng; các mục ít dùng gập sẵn (SPEC §8.5.1).
+          <SectionGroup id="card" closed={CARD_CLOSED}>
+            {sub ? (
+              <div data-testid="card-sub" data-level={sub.level}>
+                <CardSubPanel o={one!} lv={sub} />
               </div>
-              <button
-                type="button"
-                className="ui-btn ui-btn--line pn-wide"
-                title="Các đối tượng chọn sau lấy rộng, cao của đối tượng chọn đầu tiên"
-                onClick={matchSize}
-              >
-                Đồng cỡ (theo đối tượng chọn đầu)
-              </button>
-            </Section>
-          )}
-          {one && one.id === taskRootId(layer) && <RootBlockNote />}
-          <Geometry objs={objs} adv={adv} />
-          {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} />}
-          {one && isCard && <CardPanel o={one} />}
-          {one && QUIZ_OBJ_TYPES.includes(one.type) && <QuizObjPanel o={one} />}
-          {sameType && !objs.some((o) => o.type === 'contentCard' || o.type === 'quizCard') && (
-            <Section
-              title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
-              defaultOpen={objs[0].type !== 'block'}
-            >
-              <StyleFields objs={styled} adv={adv} />
-            </Section>
-          )}
-          {one && <Content o={one} />}
-          {one && <QuickActions o={one} />}
-          <StateSection objs={objs} />
-          {one && !CONTENT_AUDIO.includes(one.type) && <SoundSection o={one} />}
-          {one && <ObjectTriggers o={one} />}
-          <Actions multi={!one} layer={layer} objs={objs} />
-          <FxSection objs={objs} />
-        </>
-      )}
+            ) : (
+              body
+            )}
+          </SectionGroup>
+        ) : (
+          body
+        ))}
     </aside>
   );
 }

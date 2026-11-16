@@ -12,6 +12,7 @@ import {
   objs,
   selectInTree,
   tool,
+  cardPart,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -193,6 +194,8 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
+  // Nội dung chung nằm ở Panel của phần (SPEC §8.5.1).
+  await cardPart(page, 'shared');
   // Bật phần nhưng chưa có nội dung nào thì không hiện khung (0.6.26).
   await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
   const area = panel(page).getByLabel('Chữ chung', { exact: true });
@@ -236,18 +239,19 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
 
 test('F3: ‹ Câu x / y › ở Panel và quick menu đổi câu đang soạn', async ({ page }) => {
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
-  await expect(panel(page).getByTestId('question-stepper')).toHaveCount(0);
   await panel(page).getByRole('button', { name: '+ Câu' }).click();
+  // ‹ › nằm ở đầu Panel cấp Câu (SPEC §8.5.1).
+  await panel(page).locator('[data-question="1"]').click();
   const step = panel(page).getByTestId('question-stepper');
-  await expect(panel(page).getByTestId('question-stepper-label')).toHaveText('Câu 2 / 2');
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Câu 2 / 2');
   await step.getByRole('button', { name: 'Câu trước' }).click();
-  await expect(panel(page).getByTestId('question-stepper-label')).toHaveText('Câu 1 / 2');
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Câu 1 / 2');
   expect((await state(page)).shown[card.id] ?? 0).toBe(0);
   await expect(step.getByRole('button', { name: 'Câu trước' })).toBeDisabled();
   // Quick menu: nút ‹ › nằm hai bên ô câu.
   await quick(page).getByRole('button', { name: 'Câu sau' }).click();
   expect((await state(page)).shown[card.id]).toBe(1);
-  await expect(panel(page).getByTestId('question-stepper-label')).toHaveText('Câu 2 / 2');
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Câu 2 / 2');
   await expect(canvas(page).locator('.lq-num')).toContainText('2/2');
 });
 

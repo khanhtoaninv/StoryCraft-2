@@ -412,12 +412,12 @@ test('sự kiện correct / wrong / complete chạy trigger', async ({ page }) =
   expect(presses).toEqual(['no', 'ok']);
 });
 
-test('Panel Quiz Card có mục Câu và đáp án, Chấm', async ({ page }) => {
+test('Panel Quiz Card có mục Câu, Chấm', async ({ page }) => {
   await createCourse(page);
   await tool(page, 'Quiz Card').click();
   await library(page).locator('button.cl-item[data-preset="choice-abcd"]').click();
   const text = (await panel(page).innerText()).toLowerCase();
-  expect(text).toContain('câu và đáp án');
+  await expect(panel(page).getByTestId('question-list')).toBeVisible();
   expect(text).toContain('chấm');
 });
 
@@ -475,6 +475,8 @@ test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi m
   await tool(page, 'Quiz Card').click();
   await library(page).locator('button.cl-item[data-preset="choice-abcd"]').click();
   const q = async () => (await objs(page)).find((o) => o.type === 'quizCard').quiz;
+  // Câu và đáp án sửa ở Panel cấp Câu (SPEC §8.5.1).
+  await panel(page).locator('[data-question="0"]').click();
   await panel(page).getByLabel('Câu hỏi', { exact: true }).fill('Con nào là mèo?');
   await panel(page).getByLabel('Câu hỏi', { exact: true }).blur();
   await expect(canvas(page).locator('.lq-prompt__text')).toHaveText('Con nào là mèo?');
@@ -487,15 +489,18 @@ test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi m
   // Khi soạn: đáp án đúng có dấu cho người soạn.
   await expect(canvas(page).locator('.lq-opt[data-answer]')).toHaveText(/chó/);
   // Thêm câu thứ hai rồi đổi kiểu.
+  await panel(page).getByTestId('sub-back').click();
   await panel(page).getByRole('button', { name: '+ Câu' }).click();
   await expect(canvas(page).locator('.lq-num')).toHaveText('Câu 2/2');
+  await panel(page).locator('[data-question="1"]').click();
   await panel(page).getByLabel('Kiểu câu').selectOption('write');
   await expect(canvas(page).locator('.lq-write')).toHaveCount(1);
   data = await q();
   expect(data.questions).toHaveLength(2);
   expect(data.questions[1].kind).toBe('write');
   // Đổi mẫu trong cùng dạng: nội dung giữ nguyên.
-  await panel(page).getByRole('button', { name: 'Câu 1', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Câu trước' }).click();
+  await panel(page).getByTestId('sub-back').click();
   await panel(page).locator('button.pc-preset[data-preset="choice-tiles"]').click();
   data = await q();
   expect(data.preset).toBe('choice-tiles');
@@ -503,7 +508,8 @@ test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi m
   expect(data.questions[0].options[1].text).toBe('chó');
   await expect(canvas(page).locator('.lq-opts')).toHaveAttribute('data-view', 'tiles');
   // Xóa câu luôn hỏi.
-  await panel(page).getByRole('button', { name: 'Xóa câu 2' }).click();
+  await panel(page).locator('[data-question="1"]').click();
+  await panel(page).getByRole('button', { name: 'Xóa câu' }).click();
   await confirmIn(page, 'Xóa');
   expect((await q()).questions).toHaveLength(1);
   // Sửa câu hỏi tại chỗ.

@@ -1,5 +1,15 @@
 // Điều khiển dùng chung của Panel (SPEC §8.5): ô số kéo nhãn, công tắc, nhóm nút, mục gập, ô màu.
-import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { Icon, type IconName } from './Icon';
 import { readPref, writePref } from './prefs';
 import './ui.css';
@@ -234,6 +244,24 @@ export function revealSection(title: string) {
   revealers.forEach((f) => f(title));
 }
 
+/**
+ * Nhóm mục của một loại Panel (SPEC §8.5.1): mục trong nhóm nhớ trạng thái gập riêng (không lẫn với
+ * mục cùng tên của loại đối tượng khác) và các mục trong `closed` gập sẵn.
+ */
+const SectionScope = createContext<{ id: string; closed: readonly string[] } | null>(null);
+export function SectionGroup({
+  id,
+  closed,
+  children,
+}: {
+  id: string;
+  closed: readonly string[];
+  children: ReactNode;
+}) {
+  const value = useMemo(() => ({ id, closed }), [id, closed]);
+  return <SectionScope.Provider value={value}>{children}</SectionScope.Provider>;
+}
+
 export function Section({
   title,
   children,
@@ -243,8 +271,11 @@ export function Section({
   children: ReactNode;
   defaultOpen?: boolean;
 }) {
-  const key = `sec.${title}`;
-  const [open, setOpen] = useState(() => readPref(key, defaultOpen));
+  const scope = useContext(SectionScope);
+  const key = scope ? `sec.${scope.id}.${title}` : `sec.${title}`;
+  const [open, setOpen] = useState(() =>
+    readPref(key, scope?.closed.includes(title) ? false : defaultOpen),
+  );
   useEffect(() => {
     const f = (t: string) => {
       if (t !== title) return;

@@ -226,3 +226,10 @@ export async function courseMenu(page: Page, item: string | RegExp) {
   await page.getByRole('button', { name: 'Menu course' }).click();
   await page.getByRole('menuitem', { name: item }).click();
 }
+
+/**
+ * Panel card theo cấp (SPEC §8.5.1): vào một cấp con của card đang chọn. `part` = khóa của phần
+ * ("shared", "title"…), "ques" cho cấp Câu đang hiện, "opt:<id>" cho một đáp án; null = về cấp card.
+ */
+export const cardPart = (page: Page, part: string | null) =>
+  page.evaluate((p) => (window as any).__sc.store.ui({ part: p }), part);

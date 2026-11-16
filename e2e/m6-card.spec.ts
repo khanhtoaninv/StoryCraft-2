@@ -135,7 +135,7 @@ test('phần bật / tắt trên Panel; bấm một phần → Panel của phầ
   await expect(root(page).locator('.lc-tag')).toHaveCount(2);
   // Bấm phần Mô tả trên card: Panel hiện ô của phần đó.
   await root(page).locator('[data-part="sub"]').click();
-  await expect(panel(page).getByRole('button', { name: 'Phần: Mô tả' })).toBeVisible();
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Mô tả');
   await panel(page).getByLabel('Mô tả', { exact: true }).fill('Chữ mới');
   await panel(page).getByLabel('Mô tả', { exact: true }).blur();
   await expect(root(page).locator('.lc-sub')).toHaveText('Chữ mới');
@@ -144,7 +144,7 @@ test('phần bật / tắt trên Panel; bấm một phần → Panel của phầ
   await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
   await patchCard(page, `o.card.media.img = 'asset:a_pic';`);
   await root(page).locator('[data-part="img"]').click();
-  await expect(panel(page).getByRole('button', { name: 'Phần: Ảnh' })).toBeVisible();
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Ảnh');
   await expect(panel(page).getByLabel('Phóng ảnh')).toBeVisible();
 });
 
@@ -403,7 +403,7 @@ test('sơ đồ: gắn ảnh cho một ô (tùy chọn)', async ({ page }) => {
   await createCourse(page);
   await insertCard(page, 'Sơ đồ', 'diagram-tree');
   await root(page).locator('.lc-node[data-part="node:1"]').click();
-  await expect(panel(page).getByRole('button', { name: 'Phần: Ô 2 của sơ đồ' })).toBeVisible();
+  await expect(panel(page).getByTestId('sub-title')).toHaveText('Ô 2');
   await editCourse(page, `d.library.a_pic = { name: 'pic.png', type: 'image', src: '${PNG}' };`);
   await patchCard(page, `o.card.media['node:1'] = 'asset:a_pic';`);
   await expect(root(page).locator('[data-part="node:1"] .lc-node__img img')).toHaveCount(1);

@@ -112,6 +112,19 @@ Vào bài 1, Task 1 (có Audio, Video, Icon Note, hình mèo bấm phóng to, n�
 - [ ] Xuất course mẫu rồi nhập lại: bài học, Task, layer phụ, trigger đủ như trước.
 - [ ] Lưu, đóng trình duyệt, mở lại: course còn nguyên, vào đúng slide.
 
+## F2. Panel card theo cấp (đợt 7.7, bản 0.7.9; `SPEC.md` §8.5.1)
+- [ ] ★ (0.7.9) Chọn một **Content Card**: Panel ngắn, thứ tự mục **Dạng và mẫu · Phần · Riêng của dạng · Kiểu · Kích thước và vị trí…**; Kiểu, Kích thước, Trạng thái, Âm thanh, Hiệu ứng **gập sẵn**; không còn mục "Ảnh, video, âm thanh".
+- [ ] ★ (0.7.9) Ở mục **Phần** bấm tên một phần đang bật (hoặc nút ›): Panel đổi hẳn sang Panel của phần đó (đầu có "← Card", tên phần, công tắc "Hiện phần"), **không còn mục nào của cả card**; đường dẫn hiện `… › Card › Tiêu đề`. Phần đang tắt: tên mờ, chỉ bật / tắt được.
+- [ ] ★ (0.7.9) Ở Panel phần: **Esc** về cấp card (card vẫn đang chọn), Esc lần nữa bỏ chọn. Nút "← Card" và bấm tên card trên đường dẫn cũng về cấp card. Tắt "Hiện phần" thì phần tắt và Panel về cấp card.
+- [ ] ★ (0.7.9) Phần **Ảnh**, **Nút nghe**, **Nút phát video**, **Người**: ô tải tệp nằm trong Panel của phần đó. Card **So sánh**: bấm một cột trong danh sách → Panel của cột. Card **Sơ đồ**: có danh sách ô, bấm → Panel của ô.
+- [ ] ★ (0.7.9) Chọn một **Quiz Card**: mục **Dạng và mẫu · Phần · Câu · Chấm** mở; không còn "Câu và đáp án", "Chữ của card", "Nội dung chung". Mục **Câu** là danh sách (số · đầu câu hỏi · kiểu câu), câu đang hiện tô nhấn; "+ Câu" thêm câu; **kéo** một dòng để đổi thứ tự (Ctrl Z hoàn tác một bước).
+- [ ] ★ (0.7.9) Bấm một dòng câu: sang **Panel Câu n** (đầu có "← Quiz Card", "Câu n / N", nút ‹ ›); card trên màn thao tác hiện đúng câu đó; ‹ › đổi câu mà vẫn ở Panel Câu. Các mục: Kiểu câu · Câu hỏi · Đáp án · Gợi ý, giải thích, điểm · Thao tác câu (nhân đôi, lên, xuống, xóa có hỏi).
+- [ ] ★ (0.7.9) Ở Panel Câu, dòng đáp án có nút ›: bấm sang **Panel Đáp án** (chữ, Đáp án đúng, hình); đường dẫn `… › Quiz Card › Câu 2 › Đáp án B`. **Esc** lùi đúng từng cấp: Đáp án → Câu → Quiz Card → bỏ chọn.
+- [ ] ★ (0.7.9) Trên màn thao tác, với Quiz Card: bấm **câu hỏi** → Panel Câu; bấm **một đáp án** → Panel Đáp án; bấm **Nhãn / Hướng dẫn / Nút Submit / Nội dung chung** → Panel của phần đó (sửa chữ của phần tại đây).
+- [ ] ★ (0.7.9) Đang ở Panel Câu 1 của Quiz Card trong một Task, bấm **Alt + ↑ / ↓** sang Task có Quiz Card cùng tên: vẫn ở Câu 1. Đang ở câu mà Quiz Card bên kia không có: về cấp Quiz Card, có báo ngắn.
+- [ ] ★ (0.7.9) Chọn một **Hình** hoặc **Text** sau khi xem card: các mục "Định dạng", "Kích thước và vị trí" vẫn mở như trước (mục gập sẵn của card không ảnh hưởng). Quick menu của card và quiz chạy như trước.
+- [ ] ★ (0.7.9) Nhận xét: Panel cấp Quiz Card còn dài khoảng 2,5–3 màn (mục tiêu 2). Có muốn gập sẵn thêm **Chấm** hoặc **Dạng và mẫu** không? (ghi nhận xét)
+
 ## G. Hồi quy ngắn (những chỗ mốc 7 động tới)
 - [ ] Slide thường (không có bài học): layer phụ, nút ✕ của layer, "Ẩn layer khác", "Khi mở lại" chạy như trước.
 - [ ] Icon Note ở slide thường: soạn Note ở Panel (chèn ảnh, video, audio), khi dạy khung nhỏ rồi khung Note như trước.

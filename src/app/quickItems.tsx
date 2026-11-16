@@ -3,11 +3,12 @@
 // và chuột phải dùng chung `objectMenu`. Mọi việc đi qua các lệnh ở commands.ts (qua `edit()`).
 import type { ReactNode } from 'react';
 import { findObj, typeName } from '../core/courseOps';
+import { QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import type { ImageRatio, Obj, ObjStyle } from '../core/types';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
-import { isQuizType, type QuizData } from '../lecture/card/quiz';
-import { newQuestion, QUIZ_PARTS, quizPreset } from '../lecture/card/quizModel';
+import { isQuizType, optNeedsPic, type QuizData } from '../lecture/card/quiz';
+import { newQuestion, QUIZ_PARTS, quizPreset, variantOf } from '../lecture/card/quizModel';
 import { ENTER_FX, PRESS_FX } from '../lecture/fx';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
 import { requestRename } from '../ui/EditableName';
@@ -1232,10 +1233,16 @@ function quizCardItems(
   shown: Record<string, number>,
 ): { kind: string; items: QItem[] } {
   const quiz = o.quiz as unknown as QuizData;
+  // Cấp Câu (SPEC §8.5.1) = ngữ cảnh "câu đang hiện"; cấp Đáp án có nút riêng chỉ ở mẫu "chọn hình".
+  if (part === QUESTION_LEVEL) part = null;
+  const picOpts = quiz.optView?.content
+    ? optNeedsPic(quiz.optView.content)
+    : variantOf(quiz).opts === 'image';
+  if (part?.startsWith('opt:') && !picOpts) part = 'opts';
   if (part?.startsWith('opt:')) {
     const at = Math.min(quiz.questions.length - 1, Math.max(0, shown[o.id] ?? 0));
     const q = quiz.questions[at];
-    const j = (q?.options ?? []).findIndex((x) => x.id === part.slice(4));
+    const j = (q?.options ?? []).findIndex((x) => x.id === part!.slice(4));
     const op = q?.options?.[j];
     if (op)
       return {
@@ -1259,11 +1266,11 @@ function quizCardItems(
           },
           {
             id: 'backQuiz',
-            label: '← Quiz',
-            title: 'Về cả quiz (Esc)',
+            label: '← Câu',
+            title: 'Về câu đang hiện (Esc)',
             keys: 'Esc',
             prio: 2,
-            run: () => store.ui({ part: null }),
+            run: () => store.ui({ part: QUESTION_LEVEL }),
           },
         ],
       };
