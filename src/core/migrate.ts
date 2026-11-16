@@ -429,7 +429,79 @@ function v3to4(data: Raw): Raw {
   };
 }
 
-const STEPS: Record<number, (d: Raw) => Raw> = { 1: v1to2, 2: v2to3, 3: v3to4 };
+/**
+ * Âm của đối tượng nhiều hình / nội dung ở bản 4: một âm thì dùng chung, ô trống thì dùng âm 1.
+ * Bản 5 bỏ luật dùng chung (âm n chỉ đi với hình / nội dung n) nên điền sẵn âm 1 vào các ô trống
+ * để bài cũ phát âm y như trước.
+ */
+export function audiosFromV4(o: Raw): Raw {
+  if (!Array.isArray(o.audios) || !o.audios.length) return o;
+  const img = o.img as { items?: unknown } | undefined;
+  const count =
+    o.type === 'image'
+      ? Array.isArray(img?.items)
+        ? img.items.length
+        : 1
+      : Array.isArray(o.text)
+        ? o.text.length
+        : 1;
+  if (count <= 1) return o;
+  const list = o.audios as unknown[];
+  const first = list[0] ?? null;
+  if (first == null) return o;
+  const audios = Array.from({ length: Math.max(count, list.length) }, (_, i) => list[i] ?? first);
+  return { ...o, audios };
+}
+
+/**
+ * Bản 4 → 5 (16/11/2026, đợt dùng thử theo đối tượng): thêm khóa tùy chọn `style.shadowColor`,
+ * `style.fillImage`, kiểu ô đáp án của Quiz Card (`look.opt*`), nội dung và kiểu đáp án của Quiz đối tượng
+ * (`config.qContent`, `config.optContent`, `config.optStyle`, đáp án có `video`, `audio`). Âm của đối tượng:
+ * bỏ luật "âm 1 dùng chung" (xem `audiosFromV4`). Dữ liệu khác giữ nguyên.
+ */
+function v4to5(data: Raw): Raw {
+  const objs = (list: unknown) =>
+    Array.isArray(list)
+      ? list.map((o) => (o && typeof o === 'object' ? audiosFromV4(o as Raw) : o))
+      : list;
+  const scenes = Array.isArray(data.scenes)
+    ? (data.scenes as Raw[]).map((sc) =>
+        sc && typeof sc === 'object'
+          ? {
+              ...sc,
+              slides: Array.isArray(sc.slides)
+                ? (sc.slides as Raw[]).map((sl) =>
+                    sl && typeof sl === 'object'
+                      ? {
+                          ...sl,
+                          layers: Array.isArray(sl.layers)
+                            ? (sl.layers as Raw[]).map((l) =>
+                                l && typeof l === 'object' ? { ...l, objects: objs(l.objects) } : l,
+                              )
+                            : sl.layers,
+                          ...('trash' in sl ? { trash: objs(sl.trash) } : {}),
+                        }
+                      : sl,
+                  )
+                : sc.slides,
+            }
+          : sc,
+      )
+    : data.scenes;
+  const templates = Array.isArray(data.templates)
+    ? (data.templates as Raw[]).map((t) =>
+        t && typeof t === 'object' && 'objects' in t ? { ...t, objects: objs(t.objects) } : t,
+      )
+    : data.templates;
+  return {
+    ...data,
+    scenes,
+    ...(templates !== undefined ? { templates } : {}),
+    formatVersion: 5,
+  };
+}
+
+const STEPS: Record<number, (d: Raw) => Raw> = { 1: v1to2, 2: v2to3, 3: v3to4, 4: v4to5 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */
 export function migrateCourse(data: unknown): unknown {

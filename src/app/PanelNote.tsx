@@ -2,6 +2,7 @@
 // của layer bài học (SPEC §6.12). Phần soạn dùng chung nằm ở src/lecture/DocEditor.tsx; tệp này là lớp
 // vỏ của Panel (nút chèn ảnh / video / audio, hàng media) và chỗ lưu của từng loại. Nội dung thuộc
 // course đi qua hàm chỉnh sửa trung tâm; Take note lưu ở kho riêng theo tài khoản, ngoài course.
+import { Icon } from '../ui/Icon';
 import type { CSSProperties, ReactNode } from 'react';
 import { draftLayer } from '../core/store';
 import type { Course, Layer, NoteData, Obj } from '../core/types';
@@ -124,7 +125,8 @@ export function AppDocEditor({
         addMedia &&
         ((h) => (
           <FileButton
-            label="+ Ảnh"
+            label="Thêm ảnh"
+            icon={<Icon name="image" />}
             accept="image/*"
             testId="note-add-image"
             className={skin.fileClass}
@@ -138,7 +140,8 @@ export function AppDocEditor({
         ((h) => (
           <>
             <FileButton
-              label="+ Video"
+              label="Thêm video (tải tệp lên)"
+              icon={<Icon name="video" />}
               accept="video/*"
               testId="note-add-video"
               className={skin.fileClass}
@@ -148,6 +151,9 @@ export function AppDocEditor({
             <button
               type="button"
               className={skin.fileClass}
+              aria-label="Thêm video bằng link"
+              title="Thêm video bằng link"
+              data-testid="note-add-link-video"
               onMouseDown={h.keep}
               onClick={async () => {
                 const r = await confirmDialog({
@@ -163,10 +169,11 @@ export function AppDocEditor({
                 if (r.ok && url) h.insert({ t: 'fig', kind: 'video', src: url });
               }}
             >
-              + Link video
+              <Icon name="linkVideo" />
             </button>
             <FileButton
-              label="+ Audio"
+              label="Thêm audio"
+              icon={<Icon name="volume" />}
               accept="audio/*"
               testId="note-add-audio"
               className={skin.fileClass}

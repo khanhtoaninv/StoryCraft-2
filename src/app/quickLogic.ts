@@ -17,6 +17,8 @@ export interface QItem {
   text?: string;
   /** Biểu tượng thay chữ trên thanh (hành động phổ biến); label vẫn là tên đọc và chú thích. */
   icon?: IconName;
+  /** Nội dung riêng trên thanh (ví dụ ô màu hiện tại, "+" kèm icon); label vẫn là tên đọc và chú thích. */
+  node?: ReactNode;
   title?: string;
   /** Độ ưu tiên: số nhỏ hiện trước; hết chỗ thì nút số lớn vào `⋯`. */
   prio: number;

@@ -15,7 +15,6 @@ import { requestRename } from '../ui/EditableName';
 import { confirmDialog } from '../ui/overlay';
 import {
   addBlockChild,
-  addChildLabel,
   addClickTrigger,
   addGridLine,
   addImageItem,
@@ -28,6 +27,7 @@ import {
   cutSelection,
   deleteSelection,
   distributeSelection,
+  matchLook,
   matchSize,
   duplicateSelection,
   editCard,
@@ -82,10 +82,13 @@ import {
   QuickQuizObj,
 } from './PanelCard';
 import { ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
+import { Icon, type IconName } from '../ui/Icon';
+import { resolveStyle, contentsOf } from '../lecture/style';
+import { colorOf } from '../lecture/theme';
 import { attachAsset } from './panelKit';
 import { multiOnly, type MenuEntry, type QItem } from './quickLogic';
 import { objAudio, type AudioRef } from '../lecture/audio';
-import { assetSrc } from '../lecture/ObjectView';
+import { assetSrc, gapOf } from '../lecture/ObjectView';
 import { Sound } from '../player/media';
 
 /** Nghe thử khi soạn (như Canva, Storyline): một âm một lúc; bấm lại thì dừng. */
@@ -204,6 +207,21 @@ export function Swatches({
 }
 const pop = (render: (close: () => void) => ReactNode) => render;
 
+/** Ô màu hiện tại trên thanh (đợt dùng thử: nút Màu vẽ luôn màu đang dùng, bấm ra bảng màu). */
+const colorChip = (color: string | null): ReactNode => (
+  <span
+    className="qm-chip"
+    data-none={color ? undefined : '1'}
+    style={{ background: color ?? undefined }}
+  />
+);
+/** "+ [icon]" trên thanh (ví dụ "+ Hình", "+ Audio"). */
+const plusIcon = (icon: IconName): ReactNode => (
+  <span className="qm-plus">
+    +<Icon name={icon} />
+  </span>
+);
+
 /** Mở hộp chọn tệp của trình duyệt (không cần ô ẩn trong trang). */
 export function pickFile(accept: string, onFile: (f: File) => void) {
   const input = document.createElement('input');
@@ -312,16 +330,46 @@ function textItems(objs: Obj[]): QItem[] {
   const o = objs[0];
   const st = styleOf(o);
   const sizes: ObjStyle['size'][] = ['S', 'M', 'L', 'XL'];
-  return [
-    {
-      id: 'editText',
-      icon: 'text',
-      label: 'Sửa chữ',
-      title: 'Sửa chữ tại chỗ (Enter)',
-      keys: 'Enter',
-      prio: 1,
-      run: () => enterObject(o.id),
-    },
+  const course = store.course;
+  const at = store.getState().shown[o.id] ?? 0;
+  const r = resolveStyle(o, course.theme, course.frame, at);
+  const n = contentsOf(o).length;
+  const shownAt = Math.min(at, n - 1);
+  const align = st.align ?? 'left';
+  // Đợt dùng thử A1: thanh của Text = Text x/y, Cỡ, Căn, Màu, Co khít chữ, + Audio; còn lại vào ⋯.
+  const list: QItem[] = [];
+  if (objs.length === 1)
+    list.push(
+      n > 1
+        ? {
+            id: 'textAt',
+            label: `Text ${shownAt + 1} / ${n}`,
+            text: `Text ${shownAt + 1}/${n} ▾`,
+            title: 'Chọn Text đang hiện, hoặc thêm Text',
+            prio: 1,
+            pop: pop((close) => (
+              <Choices
+                close={close}
+                list={[
+                  ...Array.from({ length: n }, (_, i) => ({
+                    label: `Text ${i + 1}`,
+                    pressed: i === shownAt,
+                    run: () => showItem(o.id, i),
+                  })),
+                  { label: '+ Text', run: () => addTextContent(o.id) },
+                ]}
+              />
+            )),
+          }
+        : {
+            id: 'addText',
+            label: '+ Text',
+            title: 'Thêm một Text (nội dung thứ hai) cho đối tượng này',
+            prio: 1,
+            run: () => addTextContent(o.id),
+          },
+    );
+  list.push(
     {
       id: 'size',
       label: 'Cỡ chữ',
@@ -342,7 +390,7 @@ function textItems(objs: Obj[]): QItem[] {
     {
       id: 'align',
       label: 'Căn ngang',
-      text: 'Căn ▾',
+      icon: align === 'center' ? 'textCenter' : align === 'right' ? 'textRight' : 'textLeft',
       prio: 3,
       multi: true,
       pop: pop((close) => (
@@ -356,7 +404,7 @@ function textItems(objs: Obj[]): QItem[] {
             ] as const
           ).map(([v, l]) => ({
             label: l,
-            pressed: st.align === v,
+            pressed: align === v,
             run: () => setStyle(ids, { align: v }),
           }))}
         />
@@ -365,8 +413,8 @@ function textItems(objs: Obj[]): QItem[] {
     {
       id: 'color',
       label: 'Màu chữ',
-      text: 'Màu ▾',
-      prio: 3,
+      node: colorChip(r.color),
+      prio: 4,
       multi: true,
       pop: pop((close) => (
         <Swatches value={st.color} onPick={(c) => setStyle(ids, { color: c })} close={close} />
@@ -375,16 +423,33 @@ function textItems(objs: Obj[]): QItem[] {
     {
       id: 'fit',
       label: 'Co khít chữ',
+      icon: 'boxFitH',
       title: 'Co chiều cao khung cho vừa khít chữ',
-      prio: 4,
+      prio: 5,
       off: !!o.parent && !o.free && o.sizing?.h === 'fill',
       run: () => fitTextNow(o),
     },
-    fillItem(objs, 5, 'Nền của khung chữ: màu theme, không nền, hoặc theo theme'),
+    {
+      id: 'readAudio',
+      label: '+ Audio',
+      title: 'Tải audio cho Text đang hiện',
+      prio: 6,
+      run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
+    },
+    {
+      id: 'editText',
+      icon: 'text',
+      label: 'Sửa chữ',
+      title: 'Sửa chữ tại chỗ (Enter)',
+      keys: 'Enter',
+      prio: 11,
+      run: () => enterObject(o.id),
+    },
+    { ...fillItem(objs, 12, 'Nền của khung chữ: màu theme, không nền, hoặc theo theme') },
     {
       id: 'valign',
       label: 'Căn dọc',
-      prio: 8,
+      prio: 13,
       multi: true,
       pop: pop((close) => (
         <Choices
@@ -403,16 +468,11 @@ function textItems(objs: Obj[]): QItem[] {
         />
       )),
     },
-    { id: 'addText', label: '+ Thêm nội dung', prio: 9, run: () => addTextContent(o.id) },
-    {
-      id: 'readAudio',
-      icon: 'volume',
-      label: 'Tải âm đọc…',
-      prio: 9,
-      run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
-    },
-    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o, store.getState().shown[o.id] ?? 0)) : []),
-  ];
+  );
+  if (objs.length === 1 && n > 1)
+    list.push({ id: 'addText', label: '+ Text', prio: 14, run: () => addTextContent(o.id) });
+  if (objs.length === 1) list.push(...previewItem(o, 15, objAudio(o, shownAt)));
+  return list;
 }
 
 function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
@@ -428,7 +488,14 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     list.push({
       id: 'imgColor',
       label: 'Màu',
-      text: 'Màu ▾',
+      node: colorChip(
+        colorOf(
+          store.course.theme,
+          (item.color as string | undefined) ??
+            (styleOf(o).fill as string | undefined) ??
+            'token:color.secondary',
+        ),
+      ),
       prio: 1,
       multi: true,
       pop: pop((close) => (
@@ -488,7 +555,8 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     {
       id: 'shape',
       label: 'Dạng hình',
-      text: shape === 'circle' ? 'Tròn ▾' : 'Chữ nhật ▾',
+      icon: shape === 'circle' ? 'shapeCircle' : 'shapeRect',
+      title: shape === 'circle' ? 'Dạng hình: tròn' : 'Dạng hình: chữ nhật',
       prio: 4,
       multi: true,
       pop: pop((close) => (
@@ -501,7 +569,14 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
         />
       )),
     },
-    { id: 'addImage', label: '+ Thêm hình', prio: 5, run: () => addImageItem(o.id) },
+    {
+      id: 'addImage',
+      label: '+ Hình',
+      node: plusIcon('image'),
+      title: 'Thêm hình',
+      prio: 5,
+      run: () => addImageItem(o.id),
+    },
   );
   if (items.length > 1 && objs.length === 1) {
     // Bộ chuyển ‹ Hình x / y › (kiểm tay 0.6.21 C4): ‹ › hai bên ô hình; ô hình có biểu tượng ảnh,
@@ -538,7 +613,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     // Chữ trên hình sửa tại chỗ (như Canva: nháy đúp ảnh vẫn là cắt ảnh).
     list.push({
       id: 'editImgText',
-      label: item.text ? 'Sửa chữ' : '+ Thêm chữ',
+      label: item.text ? 'Sửa chữ' : '+ Text',
       title: 'Sửa chữ trên hình tại chỗ',
       prio: 2,
       run: () => {
@@ -550,9 +625,10 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   }
   list.push({
     id: 'imageAudio',
-    icon: 'volume',
-    label: 'Tải âm theo hình…',
-    prio: 9,
+    node: plusIcon('volume'),
+    label: '+ Audio',
+    title: 'Tải audio cho hình đang hiện',
+    prio: 6,
     run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
   });
   return list;
@@ -681,11 +757,15 @@ function buttonItems(objs: Obj[]): QItem[] {
       prio: 1,
       run: () => enterObject(o.id),
     },
-    colorItem(objs, 'fill', 'Màu nút', 2),
+    {
+      ...colorItem(objs, 'fill', 'Màu nút', 2),
+      text: undefined,
+      node: colorChip(resolveStyle(o, store.course.theme, store.course.frame).fill),
+    },
     {
       id: 'press',
       label: 'Kiểu bấm',
-      text: 'Kiểu bấm ▾',
+      icon: 'press',
       prio: 3,
       multi: true,
       pop: pop((close) => (
@@ -699,9 +779,9 @@ function buttonItems(objs: Obj[]): QItem[] {
         />
       )),
     },
-    triggerItem(o, 4),
-    layerItem(o, 5),
-    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o)) : []),
+    { ...triggerItem(o, 4), text: undefined, icon: 'trigger' },
+    { ...layerItem(o, 5), icon: 'layerAdd' },
+    ...(objs.length === 1 ? previewItem(o, 6, objAudio(o, store.getState().shown[o.id] ?? 0)) : []),
   ];
 }
 
@@ -719,7 +799,7 @@ function lineItems(objs: Obj[]): QItem[] {
       pop: pop((close) => (
         <Choices
           close={close}
-          list={[2, 4, 8, 12, 16].map((w) => ({
+          list={[1, 2, 3, 4, 5, 6, 7, 8, 9].map((w) => ({
             label: `${w}`,
             pressed: st.strokeW === w,
             run: () => setStyle(ids, { strokeW: w }),
@@ -1005,12 +1085,66 @@ function selectAnywhere(id: string) {
   store.select([id], { scope: o?.parent ?? null, groupScope: null });
 }
 
+/** Ô số Khoảng cách của Block trong quick menu (đợt dùng thử B1-06): số hiện tại, tăng / giảm, đặt lại. */
+function QuickGap({ o }: { o: Obj }) {
+  const course = store.course;
+  const u = Math.min(course.frame.w, course.frame.h) / 1080;
+  const lay = store.layer.objects.find((x) => x.id === o.id)?.layout ?? o.layout!;
+  const gap = Math.round(gapOf(course.theme, lay, u));
+  const set = (v: number) =>
+    void setLayout(o.id, { gap: Math.max(0, Math.min(400, v)) }, `gap:${o.id}`);
+  return (
+    <div className="qm-gap" data-testid="quick-gap">
+      <button
+        type="button"
+        className="qm-choice"
+        aria-label="Giảm khoảng cách"
+        onClick={() => set(gap - 4)}
+      >
+        −
+      </button>
+      <input
+        className="ui-input"
+        aria-label="Khoảng cách"
+        inputMode="numeric"
+        key={gap}
+        defaultValue={gap}
+        onBlur={(e) => {
+          const n = Number(e.currentTarget.value);
+          if (Number.isFinite(n) && n !== gap) set(Math.round(n));
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+      <button
+        type="button"
+        className="qm-choice"
+        aria-label="Tăng khoảng cách"
+        onClick={() => set(gap + 4)}
+      >
+        +
+      </button>
+      <button
+        type="button"
+        className="qm-choice"
+        disabled={lay.gap === BLOCK_SPACING.gap && lay.padding === BLOCK_SPACING.padding}
+        title="Đưa khoảng cách và lề về thông số gốc của Block (khoảng cách 20, lề 0)"
+        onClick={() => void resetBlockSpacing(o.id)}
+      >
+        Đặt lại
+      </button>
+    </div>
+  );
+}
+
 function blockItems(objs: Obj[]): QItem[] {
   const o = objs[0];
   const lay = o.layout ?? { mode: 'flex' as const };
   const grid = lay.mode === 'grid';
   const row = (lay.dir ?? 'row') === 'row';
-  const spacingDefault = lay.gap === BLOCK_SPACING.gap && lay.padding === BLOCK_SPACING.padding;
+  const course = store.course;
+  const u = Math.min(course.frame.w, course.frame.h) / 1080;
+  const gap = Math.round(gapOf(course.theme, lay, u));
+  // Đợt dùng thử B1-06: thanh của Block = Ngang / Dọc, Căn, + Cột, + Hàng, Khoảng cách; còn lại vào ⋯.
   const list: QItem[] = [];
   if (!grid)
     list.push({
@@ -1051,56 +1185,50 @@ function blockItems(objs: Obj[]): QItem[] {
       />
     )),
   });
-  if (grid)
-    list.push(
-      {
-        id: 'addRow',
-        label: '+ Thêm hàng',
-        prio: 3,
-        title: 'Thêm một hàng ô trống vào cuối lưới',
-        run: () => void addGridLine(o.id, 'row'),
-      },
-      {
-        id: 'addCol',
-        label: '+ Thêm cột',
-        prio: 3,
-        title: 'Thêm một cột ô trống vào bên phải lưới',
-        run: () => void addGridLine(o.id, 'col'),
-      },
-    );
-  else
+  // Lưới: cả "+ Cột" và "+ Hàng"; Block ngang: "+ Cột"; Block dọc: "+ Hàng" (thêm một ô con).
+  if (grid || row)
     list.push({
-      id: 'addChild',
-      label: `+ ${addChildLabel(o)}`,
+      id: grid ? 'addCol' : 'addChild',
+      label: '+ Cột',
+      title: grid ? 'Thêm một cột ô trống vào bên phải lưới' : 'Thêm một cột vào cuối Block',
       prio: 3,
-      run: () => void addBlockChild(o.id),
+      run: () => (grid ? void addGridLine(o.id, 'col') : void addBlockChild(o.id)),
+    });
+  if (grid || !row)
+    list.push({
+      id: grid ? 'addRow' : 'addChild',
+      label: '+ Hàng',
+      title: grid ? 'Thêm một hàng ô trống vào cuối lưới' : 'Thêm một hàng vào cuối Block',
+      prio: 3,
+      run: () => (grid ? void addGridLine(o.id, 'row') : void addBlockChild(o.id)),
     });
   list.push(
     {
-      id: 'resetSpacing',
-      label: 'Đặt lại khoảng cách, lề',
+      id: 'gap',
+      label: 'Khoảng cách',
+      text: `Khoảng cách ${gap} ▾`,
+      title: 'Khoảng cách giữa các con của Block',
       prio: 4,
-      off: spacingDefault,
-      run: () => void resetBlockSpacing(o.id),
+      pop: pop(() => <QuickGap o={o} />),
     },
-    fillItem([o], 5, 'Nền của Block: màu theme, không nền, hoặc theo theme'),
+    fillItem([o], 11, 'Nền của Block: màu theme, không nền, hoặc theo theme'),
     {
       id: 'saveTpl',
       label: 'Lưu vào Mẫu của tôi…',
-      prio: 8,
+      prio: 12,
       run: () => void saveBlockTemplate(o.id),
     },
     {
       id: 'unwrap',
       label: 'Bỏ Block',
       title: 'Bỏ Block, giữ các con',
-      prio: 9,
+      prio: 13,
       run: () => unwrapBlock(o.id),
     },
     {
       id: 'clip',
       label: 'Cắt phần tràn',
-      prio: 9,
+      prio: 13,
       pressed: !!o.clip,
       run: () => setProps([o.id], { clip: !o.clip }),
     },
@@ -1109,7 +1237,7 @@ function blockItems(objs: Obj[]): QItem[] {
     list.push({
       id: 'wrap',
       label: 'Xuống dòng',
-      prio: 9,
+      prio: 13,
       pressed: !!lay.wrap,
       run: () => setLayout(o.id, { wrap: !lay.wrap }),
     });
@@ -1121,7 +1249,8 @@ function arrangeItem(n: number, prio: number): QItem {
   return {
     id: 'arrange',
     label: 'Căn và chia đều',
-    text: 'Căn ▾',
+    icon: 'alignLeft',
+    title: 'Căn và chia đều',
     prio,
     pop: pop((close) => (
       <Choices
@@ -1139,7 +1268,6 @@ function arrangeItem(n: number, prio: number): QItem {
                 { label: 'Chia đều dọc', run: () => distributeSelection('v') },
               ]
             : []),
-          { label: 'Đồng cỡ (theo đối tượng chọn đầu)', run: matchSize },
         ]}
       />
     )),
@@ -1613,7 +1741,52 @@ export function quickContext(): QuickCtx | null {
     every(objs, (o) => o.group === g) &&
     layer.objects.filter((o) => o.group === g).length === objs.length;
   const sameType = every(objs, (o) => o.type === objs[0].type);
-  const common: QItem[] = [arrangeItem(objs.length, 3)];
+  // Đợt dùng thử B3 / B4: thanh của nhóm và của nhiều đối tượng = Căn, Nhóm / Bỏ nhóm, Đồng dạng,
+  // Đồng cỡ, Gói vào Block (icon, rê chuột hiện tên); nút riêng của loại lùi vào ⋯.
+  const shared = (grouped: boolean): QItem[] => [
+    arrangeItem(objs.length, 1),
+    grouped
+      ? {
+          id: 'ungroup',
+          label: 'Bỏ nhóm',
+          icon: 'ungroup',
+          keys: 'Ctrl Shift G',
+          prio: 2,
+          run: ungroupSelection,
+        }
+      : {
+          id: 'group',
+          label: 'Nhóm lại',
+          icon: 'group',
+          keys: 'Ctrl G',
+          prio: 2,
+          run: groupSelection,
+        },
+    {
+      id: 'matchLook',
+      label: 'Đồng dạng',
+      icon: 'matchLook',
+      title: 'Đồng dạng: lấy hình dạng, viền, bóng và màu của đối tượng chọn đầu tiên',
+      prio: 3,
+      run: matchLook,
+    },
+    {
+      id: 'matchSize',
+      label: 'Đồng cỡ',
+      icon: 'matchSize',
+      title: 'Đồng cỡ: lấy rộng, cao của đối tượng chọn đầu tiên',
+      prio: 4,
+      run: matchSize,
+    },
+    {
+      id: 'wrap',
+      label: 'Gói vào Block',
+      icon: 'wrapBlock',
+      keys: 'Ctrl Alt G',
+      prio: 5,
+      run: wrapInBlock,
+    },
+  ];
   if (wholeGroup) {
     const name = objs[0].groupName ?? 'Nhóm';
     return {
@@ -1621,12 +1794,12 @@ export function quickContext(): QuickCtx | null {
       title: name,
       menu,
       items: [
-        { id: 'ungroup', label: 'Bỏ nhóm', keys: 'Ctrl Shift G', prio: 1, run: ungroupSelection },
+        ...shared(true),
         {
           id: 'renameGroup',
           label: 'Đổi tên nhóm…',
           text: 'Đổi tên',
-          prio: 2,
+          prio: 11,
           run: () =>
             void confirmDialog({
               title: 'Đổi tên nhóm',
@@ -1638,27 +1811,19 @@ export function quickContext(): QuickCtx | null {
           id: 'enterGroup',
           label: 'Vào trong',
           title: 'Chọn từng đối tượng trong nhóm (bấm đúp)',
-          prio: 3,
+          prio: 12,
           run: () => store.select([ids[0]], { groupScope: g }),
         },
-        { id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', prio: 4, run: wrapInBlock },
-        ...common.map((c) => ({ ...c, prio: 5 })),
       ],
     };
   }
-  const own = sameType ? multiOnly(typeItems(objs[0].type, objs, s.shown)) : [];
+  const own = sameType ? later(multiOnly(typeItems(objs[0].type, objs, s.shown))) : [];
   const inBlock = inBlockItem(objs);
   return {
     kind: sameType ? `multi-${objs[0].type}` : 'multi',
     title: sameType ? `${objs.length} ${typeName(objs[0].type)}` : title,
     menu,
-    items: [
-      ...own,
-      ...common,
-      { id: 'group', label: 'Nhóm lại', keys: 'Ctrl G', prio: 4, run: groupSelection },
-      { id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', prio: 5, run: wrapInBlock },
-      ...(inBlock ? [inBlock] : []),
-    ],
+    items: [...shared(false), ...own, ...(inBlock ? [{ ...inBlock, prio: 9 }] : [])],
   };
 }
 

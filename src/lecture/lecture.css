@@ -88,11 +88,15 @@
   pointer-events: none;
   user-select: none;
 }
-/* Dấu Play của nút Video: tròn, nằm giữa. */
+/* Dấu Play của nút Video: tam giác đặc màu đỏ, nằm giữa (đợt dùng thử A6). */
 .lt-video__play {
   display: flex;
-  border-radius: 50%;
   pointer-events: none;
+}
+.lt-video__play svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
 }
 .lt-video > iframe {
   width: 100%;

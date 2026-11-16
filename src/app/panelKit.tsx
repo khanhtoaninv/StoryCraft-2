@@ -1,5 +1,5 @@
 // Phần dùng chung của Panel: ngữ cảnh theme, nút chọn tệp, gắn tài nguyên.
-import { useRef, type MouseEvent as ReactMouseEvent } from 'react';
+import { useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { draftLayer } from '../core/store';
 import type { Asset, Obj } from '../core/types';
 import { unit } from '../lecture/theme';
@@ -28,7 +28,10 @@ export function FileButton({
   onFile,
   className = 'ui-btn ui-btn--line pn-wide',
   onMouseDown,
+  icon,
 }: {
+  /** Vẽ icon thay chữ (nhãn vẫn là tên đọc và chú thích khi rê chuột). */
+  icon?: ReactNode;
   label: string;
   accept: string;
   testId?: string;
@@ -54,10 +57,12 @@ export function FileButton({
       <button
         type="button"
         className={className}
+        aria-label={icon ? label : undefined}
+        title={icon ? label : undefined}
         onMouseDown={onMouseDown}
         onClick={() => ref.current?.click()}
       >
-        {label}
+        {icon ?? label}
       </button>
     </>
   );

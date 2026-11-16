@@ -29,3 +29,15 @@ describe('hít khoảng cách đều (SPEC §8.4)', () => {
     expect(spacingSnap(r(300, 404), col, 'y', 12)?.d).toBe(-4); // đích y = 350 + 50 = 400
   });
 });
+
+import { marginLines, PAGE_MARGIN } from './snap';
+describe('lề trang 30 (đợt dùng thử 0-01)', () => {
+  it('khung 1920 × 1080: bốn đường lề cách mép 30', () => {
+    expect(PAGE_MARGIN).toBe(30);
+    expect(marginLines({ w: 1920, h: 1080 })).toEqual({ xs: [30, 1890], ys: [30, 1050] });
+  });
+  it('khung khác co theo cạnh ngắn', () => {
+    expect(marginLines({ w: 1080, h: 1920 })).toEqual({ xs: [30, 1050], ys: [30, 1890] });
+    expect(marginLines({ w: 960, h: 540 })).toEqual({ xs: [15, 945], ys: [15, 525] });
+  });
+});

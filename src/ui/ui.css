@@ -156,7 +156,7 @@
   align-items: center;
   gap: var(--ui-space-2);
   min-height: var(--ui-rowH);
-  margin-bottom: var(--ui-space-1);
+  margin-bottom: var(--ui-row-gap, 6px);
 }
 .ui-row__label {
   display: flex;
@@ -190,18 +190,134 @@
   align-items: center;
   flex: 1;
   min-width: 0;
-  gap: 2px;
+  height: var(--ui-rowH);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+}
+.ui-num:focus-within {
+  border-color: var(--ui-focus);
+}
+.ui-num[data-readonly] {
+  background: var(--ui-surfaceAlt);
+}
+.ui-num[data-disabled] {
+  background: var(--ui-surfaceAlt);
+  opacity: 0.6;
 }
 .ui-num__label {
-  min-width: 16px;
+  flex: none;
+  padding-left: 6px;
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
   cursor: ew-resize;
   user-select: none;
+  opacity: 0.75;
+}
+/* Ô có nhãn dài (nhãn nằm ở đầu hàng): chỉ còn một dải mảnh để kéo ngang. */
+.ui-num__label--grip {
+  align-self: stretch;
+  width: 6px;
+  padding: 0;
+}
+.ui-num .ui-num__input {
+  flex: 1 1 0;
+  width: auto;
+  height: 100%;
+  padding: 0 2px 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.ui-num .ui-num__input:focus-visible {
+  outline: none;
 }
 .ui-num__suffix {
+  flex: none;
+  padding-right: 4px;
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.ui-num__spin {
+  flex: none;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-self: stretch;
+  width: 16px;
+  border-left: 1px solid var(--ui-border);
+}
+.ui-num__tri {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-textMuted);
+}
+.ui-num__tri + .ui-num__tri {
+  border-top: 1px solid var(--ui-border);
+}
+.ui-num__tri:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+}
+.ui-num__tri:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ui-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-height: var(--ui-rowH);
+  font-size: var(--ui-size-xs);
+  color: var(--ui-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ui-accentStrong);
+  cursor: pointer;
+}
+.ui-check--bare {
+  flex: none;
+  justify-content: center;
+  width: 20px;
+}
+.ui-iconrow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--ui-space-1);
+  flex: 1;
+  min-width: 0;
+}
+.ui-iconrow__btn {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: var(--ui-rowH);
+  padding: 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.ui-iconrow__btn:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.ui-iconrow__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ui-iconrow__btn--danger {
+  color: var(--ui-danger);
 }
 .ui-switch {
   width: 36px;
@@ -447,4 +563,14 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+}
+
+/* Ô màu gọn: nằm cùng hàng với ô số / nhóm nút (Viền, Bóng). */
+.ui-color--compact {
+  flex: none;
+  width: 46px;
+}
+.ui-color--compact .ui-color__btn {
+  gap: 2px;
+  padding: 0 2px 0 4px;
 }

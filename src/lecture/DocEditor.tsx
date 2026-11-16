@@ -50,6 +50,28 @@ const KINDS: { value: string; label: string }[] = [
   { value: 'ol', label: 'Danh sách 1.' },
   { value: 'todo', label: 'Checklist ☑' },
 ];
+/** Icon SVG của các nút chèn khối (đợt dùng thử A8: thay nút chữ "+ Đường kẻ", "+ Bảng", "+"). */
+const docSvg = (d: string) => (
+  <svg
+    viewBox="0 0 24 24"
+    width="16"
+    height="16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={d} />
+  </svg>
+);
+const DOC_ICON = {
+  plus: docSvg('M12 5v14M5 12h14'),
+  hr: docSvg('M3 12h18M7 7h10M7 17h10'),
+  table: docSvg('M3 5h18v14H3zM3 10h18M3 15h18M9 5v14M15 5v14'),
+};
+
 const MEDIA_NAME: Record<FigBlock['kind'], string> = {
   image: 'Ảnh',
   video: 'Video',
@@ -614,7 +636,7 @@ export function DocEditor({
           }}
           onClick={() => setMenu(!menu)}
         >
-          +
+          {DOC_ICON.plus}
         </button>
         {barEnd}
       </div>
@@ -631,19 +653,23 @@ export function DocEditor({
           type="button"
           className={btn}
           data-testid="doc-add-hr"
+          aria-label="Thêm đường kẻ"
+          title="Thêm đường kẻ"
           onMouseDown={keepDown}
           onClick={() => insert.insert({ t: 'hr' })}
         >
-          + Đường kẻ
+          {DOC_ICON.hr}
         </button>
         <button
           type="button"
           className={btn}
           data-testid="doc-add-table"
+          aria-label="Thêm bảng"
+          title="Thêm bảng"
           onMouseDown={keepDown}
           onClick={() => insert.insert(newTable())}
         >
-          + Bảng
+          {DOC_ICON.table}
         </button>
         {insertBar && <InsertSlot render={insertBar} h={insert} />}
       </div>

@@ -110,7 +110,7 @@ function newPane(name: string): Obj {
       mode: 'flex',
       dir: 'column',
       wrap: false,
-      gap: 'token:space.md',
+      gap: 20,
       padding: 0,
       justify: 'start',
       align: 'stretch',
@@ -129,8 +129,8 @@ export function applyRootLayout(layer: Layer, preset: RootPreset): boolean {
   const spec = rootPreset(preset);
   const panes = rootPanes(layer);
   const keepLayout = {
-    gap: root.layout?.gap ?? 'token:space.md',
-    padding: root.layout?.padding ?? 'token:space.md',
+    gap: root.layout?.gap ?? 20,
+    padding: root.layout?.padding ?? 0,
     justify: root.layout?.justify ?? 'start',
     align: 'stretch' as const,
   };

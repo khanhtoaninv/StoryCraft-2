@@ -1,6 +1,14 @@
 // Hít khoảng cách đều khi kéo đối tượng (hàm thuần, kiểm đơn vị được).
 import type { Rect } from './geom';
 
+/** Lề trang (đợt dùng thử 0.1): 30 đơn vị ở khung 1920 × 1080, cả bốn phía; co theo cạnh ngắn của khung. */
+export const PAGE_MARGIN = 30;
+/** Bốn đường lề trang để bắt dính khi di chuyển / đổi cỡ đối tượng. */
+export function marginLines(frame: { w: number; h: number }): { xs: number[]; ys: number[] } {
+  const m = Math.round((PAGE_MARGIN * Math.min(frame.w, frame.h)) / 1080);
+  return { xs: [m, frame.w - m], ys: [m, frame.h - m] };
+}
+
 /** Vạch báo khoảng cách đều: đoạn [from, to] dọc theo `axis`, nằm ở tọa độ `at` của trục kia. */
 export interface GapMark {
   axis: 'x' | 'y';

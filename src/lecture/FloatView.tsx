@@ -470,8 +470,9 @@ export function NotePeek({
   const img = first?.t === 'fig' && first.kind === 'image' ? assetSrc(course, first.src) : null;
   const text = img ? '' : notePeekText(body);
   const sz = docSizes(course);
-  // Khung nhỏ dùng chữ nhỏ hơn khung Note một bậc (kiểm tay 0.6.23 E7).
-  const PEEK = 0.85;
+  // Khung nhỏ dùng chữ nhỏ hơn khung Note: trước là một bậc (0,85; kiểm tay 0.6.23 E7); đợt dùng thử
+  // A8 lùi thêm hai bậc nữa (0,85³).
+  const PEEK = 0.85 ** 3;
   return (
     <div
       className="lt-peek"

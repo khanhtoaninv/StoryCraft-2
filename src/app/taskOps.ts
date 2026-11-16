@@ -123,7 +123,7 @@ function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame']
         mode: 'flex',
         dir: 'row',
         wrap: false,
-        gap: 'token:space.md',
+        gap: 20,
         padding: 0,
         justify: 'start',
         align: 'stretch',

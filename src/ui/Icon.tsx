@@ -57,6 +57,73 @@ const PATHS = {
     </>
   ),
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
+  toTop: <path d="M5 4h14M12 20V9M7 13l5-5 5 5" />,
+  toBottom: <path d="M5 20h14M12 4v11M7 11l5 5 5-5" />,
+  group: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" strokeDasharray="3 3" />
+      <rect x="7" y="7" width="5" height="5" />
+      <rect x="12" y="12" width="5" height="5" />
+    </>
+  ),
+  ungroup: (
+    <>
+      <rect x="3" y="3" width="8" height="8" rx="1" />
+      <rect x="13" y="13" width="8" height="8" rx="1" />
+      <path d="M14 6h4M16 4v4" opacity="0" />
+    </>
+  ),
+  matchLook: <path d="M4 5h12v5H4zM16 7h4v6h-8v3M10 16h4v5h-4z" />,
+  matchSize: (
+    <>
+      <rect x="3" y="8" width="8" height="8" rx="1" />
+      <rect x="13" y="8" width="8" height="8" rx="1" />
+      <path d="M5 4h14M5 20h14" />
+    </>
+  ),
+  wrapBlock: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M8 12h8M12 8v8" />
+    </>
+  ),
+  dirRow: <path d="M4 12h16M15 7l5 5-5 5" />,
+  dirColumn: <path d="M12 4v16M7 15l5 5 5-5" />,
+  gap: <path d="M5 4v16M19 4v16M9 12h6M9 12l2-2M9 12l2 2M15 12l-2-2M15 12l-2 2" />,
+  addCol: (
+    <>
+      <rect x="3" y="4" width="8" height="16" rx="1" />
+      <path d="M17 9v6M14 12h6" />
+    </>
+  ),
+  addRow: (
+    <>
+      <rect x="4" y="3" width="16" height="8" rx="1" />
+      <path d="M12 14v6M9 17h6" />
+    </>
+  ),
+  fitText: <path d="M5 4h14M5 20h14M12 7v10M9 10l3-3 3 3M9 14l3 3 3-3" />,
+  table: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="1" />
+      <path d="M3 10h18M3 15h18M9 5v14M15 5v14" />
+    </>
+  ),
+  divider: <path d="M3 12h18M7 7h10M7 17h10" opacity="1" />,
+  linkVideo: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <path d="M10 9.500v5l4.500-2.500z" />
+    </>
+  ),
+  fontSize: <path d="M3 18 8 6l5 12M5 14h6M15 18l3-7 3 7M16 16h4" />,
+  trigger: <path d="M13 3 5 13h6l-1 8 8-10h-6z" />,
+  press: (
+    <path d="M9 11V5a2 2 0 0 1 4 0v6M13 9a2 2 0 0 1 4 0v2M17 11a2 2 0 0 1 3 1v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-3-5a1.500 1.500 0 0 1 2.500-1.500L9 13" />
+  ),
+  swap: <path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  layerAdd: <path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5M19 17v4M17 19h4" />,
   copy: (
     <>
       <rect x="9" y="9" width="11" height="11" rx="2" />

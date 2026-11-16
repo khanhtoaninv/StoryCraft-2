@@ -1,4 +1,4 @@
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 4).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 5).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -115,6 +115,10 @@ export interface ObjStyle {
   borderColor?: ColorRef;
   radius?: number;
   shadow?: string;
+  /** Màu bóng (đợt dùng thử 0-05); vắng mặt = màu bóng của theme. */
+  shadowColor?: ColorRef;
+  /** Ảnh nền của Block (đợt dùng thử B1-05): "asset:<id>". */
+  fillImage?: string;
   opacity?: number;
   strokeW?: number;
   cap?: 'round' | 'butt';
@@ -170,8 +174,9 @@ export interface Obj {
   states?: Record<string, unknown>;
   fx?: Record<string, unknown>;
   /**
-   * Âm của đối tượng (SPEC §3, §10.2). Một âm: dùng chung cho mọi hình / nội dung.
-   * Từ âm thứ hai: âm n đi với hình / nội dung n (ô trống hoặc thiếu thì dùng âm 1).
+   * Âm của đối tượng (SPEC §3, §10.2). Âm n đi với hình / nội dung n (bản 5: không còn
+   * "âm 1 dùng chung"; ô trống hoặc thiếu thì hình / nội dung đó không có âm).
+   * Đối tượng không có nhiều nội dung (Icon, Hotspot, card…) chỉ dùng âm 1.
    */
   audios?: AudioSrc[];
   parent?: string | null;
@@ -279,7 +284,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 4;
+  formatVersion: 5;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -293,4 +298,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 4;
+export const FORMAT_VERSION = 5;

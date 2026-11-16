@@ -73,7 +73,7 @@ import { contains, geom, intersects, measure, union, type Rect } from './geom';
 import { openContextMenu, QuickMenu } from './QuickMenu';
 import { plainText } from '../lecture/rich';
 import { applyInline, contentFromDom, type InlineCommand } from '../lecture/richEdit';
-import { spacingSnap, type GapMark } from './snap';
+import { marginLines, spacingSnap, type GapMark } from './snap';
 import { revealPart } from './reveal';
 import { StageInfoEditor, useInfoEdit } from './StageInfo';
 import { infoEditStore } from './infoEdit';
@@ -138,8 +138,10 @@ const rectOf = (o: Obj): Rect => geom.get(o.id) ?? { x: o.x, y: o.y, w: o.w, h: 
 
 /** Các đường bắt dính: mép / tâm khung và mép / tâm đối tượng khác cùng cấp. */
 function snapLines(layer: Layer, exclude: Set<string>, frame: { w: number; h: number }) {
-  const xs = [0, frame.w / 2, frame.w];
-  const ys = [0, frame.h / 2, frame.h];
+  // Mép / tâm khung và bốn đường lề trang (lề 30, đợt dùng thử 0.1).
+  const m = marginLines(frame);
+  const xs = [0, frame.w / 2, frame.w, ...m.xs];
+  const ys = [0, frame.h / 2, frame.h, ...m.ys];
   for (const o of childrenOf(layer, null)) {
     if (exclude.has(o.id) || o.hidden) continue;
     const r = rectOf(o);

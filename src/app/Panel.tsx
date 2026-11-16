@@ -11,6 +11,7 @@ import {
   RATIOS,
   typeName,
 } from '../core/courseOps';
+import { autoBorder, autoRadius, shortSide } from '../core/autoStyle';
 import { draftLayer } from '../core/store';
 import { MAX_ITEMS } from '../core/types';
 import type {
@@ -23,14 +24,15 @@ import type {
   SizeMode,
   Sizing,
 } from '../core/types';
-import { objAudio } from '../lecture/audio';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { isRich, plainText } from '../lecture/rich';
 import { contentAt, contentsOf, resolveStyle, themeDefaults } from '../lecture/style';
 import { colorOf } from '../lecture/theme';
 import {
+  CheckField,
   ColorField,
+  IconRow,
   NumberField,
   OverrideMark,
   Row,
@@ -68,6 +70,7 @@ import {
   addChildLabel,
   addGridLine,
   BLOCK_SPACING,
+  BUTTON_SIZES,
   changeRatio,
   gridRows,
   resetScopeToTheme,
@@ -88,6 +91,7 @@ import {
   setImageShape,
   setLayerProps,
   setFreeInBlock,
+  setButtonSize,
   setLayout,
   setPadLinked,
   setProps,
@@ -182,6 +186,73 @@ const VIDEO_SIZES = ICON_SIZES;
 const presetSize = (type: string, n: number): [number, number] =>
   type === 'video' ? [Math.round((n * 16) / 9), n] : [n, n];
 
+/** Ô sổ chọn biểu tượng: hiện biểu tượng đang dùng; bấm thì mở lưới thư viện biểu tượng. */
+function IconPicker({
+  value,
+  color,
+  onPick,
+}: {
+  value: string | null;
+  color: string;
+  onPick: (name: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <div className="pn-iconpick" ref={ref}>
+      <button
+        type="button"
+        className="pn-iconpick__btn"
+        aria-label="Biểu tượng"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        data-testid="icon-picker"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="pn-iconpick__cur" data-lecture="icons" style={{ color }}>
+          {value ? <LectureIcon name={value} /> : '—'}
+        </span>
+        <span className="pn-iconpick__name">{value ?? 'Nhiều biểu tượng'}</span>
+        <Icon name="chevronDown" />
+      </button>
+      {open && (
+        <div className="ui-pop pn-iconpick__pop" role="listbox" aria-label="Thư viện biểu tượng">
+          <div className="pn-icons" data-lecture="icons" style={{ color }}>
+            {LECTURE_ICON_NAMES.map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="option"
+                className="pn-iconbtn"
+                aria-label={`Biểu tượng ${n}`}
+                aria-selected={value === n}
+                aria-pressed={value === n}
+                onClick={() => {
+                  onPick(n);
+                  setOpen(false);
+                }}
+              >
+                <LectureIcon name={n} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
   const { theme, frame, swatches } = useCtx();
   const shownMap = useEditor((s) => s.shown);
@@ -199,6 +270,7 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
     k: 'fill' | 'color' | 'borderColor' | 'textStrokeColor',
     label: string,
     allowNone = false,
+    extra?: ReactNode,
   ) => {
     const v = eff(k) as string | null;
     return (
@@ -209,6 +281,7 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
           shown={v && v !== 'none' ? colorOf(theme, v) : null}
           swatches={swatches}
           allowNone={allowNone}
+          extra={extra}
           onChange={(ref) => {
             // Icon chuyển sang "Không nền" (SPEC §3): biểu tượng lấy luôn màu nền đang có để vẫn nhìn rõ.
             if (k === 'fill' && ref === 'none' && type === 'icon') {
@@ -246,6 +319,54 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
       />
     </StyleRow>
   );
+  /** Màu trong cùng hàng (ô màu gọn: chỉ có ô màu hiện tại, bấm mở bảng màu). */
+  const chip = (k: 'borderColor' | 'shadowColor', label: string, fallback: string) => {
+    const v = (eff(k) as string | null) || null;
+    return (
+      <ColorField
+        compact
+        label={label}
+        value={v ?? fallback}
+        shown={colorOf(theme, v ?? fallback)}
+        swatches={swatches}
+        onChange={(ref) => setStyle(ids, { [k]: ref })}
+      />
+    );
+  };
+  /**
+   * Viền / Bo góc có ô tích (đợt dùng thử A1). Không tích: ô số vô hiệu, vẫn hiện số theo công thức.
+   * Tích: đặt số theo công thức (theo cạnh ngắn của từng đối tượng), nhập đè được. Mỗi lần bật / tắt đều
+   * về số của công thức. Khối mà theme đã có viền / bo thì ô tích bật sẵn với số của theme.
+   */
+  const ticked = (k: 'borderW' | 'radius', label: string, auto: (s: number) => number) => {
+    const v = eff(k) as number | null;
+    const on = objs.some(
+      (o) => ((o.style?.[k] ?? themeDefaults(o, theme, frame, at(o))[k]) as number) > 0,
+    );
+    const formula = common(objs.map((o) => auto(shortSide(o))));
+    return (
+      <StyleRow objs={objs} k={k} label={label}>
+        <CheckField
+          label={`Có ${label.toLowerCase()}`}
+          checked={on}
+          onChange={(c) =>
+            objs.forEach((o) => setStyle([o.id], { [k]: c ? auto(shortSide(o)) : 0 }))
+          }
+        />
+        <NumberField
+          label={label}
+          value={on ? v : formula}
+          min={0}
+          max={400}
+          disabled={!on}
+          onChange={(n) => setStyle(ids, { [k]: n }, `style:${k}:${ids.join()}`)}
+        />
+        {k === 'borderW' && on && chip('borderColor', 'Màu viền', 'token:color.line')}
+      </StyleRow>
+    );
+  };
+  const border = ticked('borderW', 'Viền', autoBorder);
+  const radius = ticked('radius', 'Bo góc', autoRadius);
   const shadow = (
     <StyleRow objs={objs} k="shadow" label="Bóng">
       <Segmented
@@ -254,14 +375,43 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
         options={SHADOW_OPTS}
         onChange={(v) => setStyle(ids, { shadow: v })}
       />
+      {(eff('shadow') as string | null) !== 'none' &&
+        chip('shadowColor', 'Màu bóng', 'token:color.ink')}
     </StyleRow>
   );
+  /** Ảnh nền của Block (đợt dùng thử B1-05): nằm trong bảng màu Nền. */
+  const bgImage =
+    type === 'block' && objs.length === 1 ? (eff('fillImage') as string | null) : null;
+  const fillExtra =
+    type === 'block' && objs.length === 1 ? (
+      <>
+        <FileButton
+          label="Tải ảnh lên…"
+          accept="image/*"
+          testId="block-bg-file"
+          onFile={(f) =>
+            attachAsset(f, 'image', 'Đặt ảnh nền Block', objs[0].id, (d, ref) => {
+              d.style = { ...(d.style ?? {}), fillImage: ref };
+            })
+          }
+        />
+        {bgImage && (
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-wide"
+            data-testid="block-bg-remove"
+            onClick={() => setStyle(ids, { fillImage: undefined })}
+          >
+            Gỡ ảnh nền ({assetName(bgImage)})
+          </button>
+        )}
+      </>
+    ) : undefined;
   const box = (
     <>
-      {color('fill', 'Nền', true)}
-      {num('borderW', 'Viền')}
-      {(eff('borderW') as number | null) !== 0 && color('borderColor', 'Màu viền')}
-      {num('radius', 'Bo góc')}
+      {color('fill', 'Nền', true, fillExtra)}
+      {border}
+      {radius}
       {shadow}
     </>
   );
@@ -273,12 +423,23 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
     <>
       {hasText && (
         <>
-          <StyleRow objs={objs} k="size" label="Cỡ chữ">
+          <StyleRow objs={objs} k="size" label={type === 'button' ? 'Cỡ' : 'Cỡ chữ'}>
             <Segmented
-              label="Cỡ chữ"
+              label={type === 'button' ? 'Cỡ nút' : 'Cỡ chữ'}
               value={typeof size === 'string' ? size : null}
-              options={['S', 'M', 'L', 'XL'].map((v) => ({ value: v, label: v }))}
-              onChange={(v) => setStyle(ids, { size: v as ObjStyle['size'] })}
+              options={['S', 'M', 'L', 'XL'].map((v) => ({
+                value: v,
+                label: v,
+                title:
+                  type === 'button'
+                    ? `Nút cỡ ${v}: ${BUTTON_SIZES[v as keyof typeof BUTTON_SIZES].join(' × ')}, chữ cỡ ${v}`
+                    : undefined,
+              }))}
+              onChange={(v) => {
+                if (type !== 'button') return setStyle(ids, { size: v as ObjStyle['size'] });
+                // Nút (đợt dùng thử A9): cỡ S, M, L, XL đổi cả kích thước nút và cỡ chữ.
+                setButtonSize(ids, v as keyof typeof BUTTON_SIZES);
+              }}
             />
           </StyleRow>
           <Row label="Cỡ riêng">
@@ -296,6 +457,7 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
               <Icon name="warn" /> Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080).
             </p>
           )}
+          {type === 'button' && color('fill', 'Nền', true)}
           {color('color', 'Màu chữ')}
           <Row label="Kiểu chữ">
             {(['bold', 'italic', 'underline'] as const).map((k) => {
@@ -353,7 +515,15 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
               />
             </StyleRow>
           )}
-          {box}
+          {type === 'button' ? (
+            <>
+              {border}
+              {radius}
+              {shadow}
+            </>
+          ) : (
+            box
+          )}
           {adv && (
             <>
               {num('textStroke', 'Viền chữ', { max: 40 })}
@@ -412,16 +582,15 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
             />
           </Row>
           {common(objs.map((o) => item(o).kind ?? 'color')) === 'color' && color('fill', 'Màu')}
-          {num('borderW', 'Viền')}
-          {(eff('borderW') as number | null) !== 0 && color('borderColor', 'Màu viền')}
-          {num('radius', 'Bo góc')}
+          {border}
+          {!objs.every((o) => item(o).shape === 'circle') && radius}
           {shadow}
         </>
       )}
       {type === 'line' && (
         <>
           {color('color', 'Màu nét')}
-          {num('strokeW', 'Độ dày', { min: 1, max: 200 })}
+          {num('strokeW', 'Độ dày', { min: 1, max: 9 })}
           {adv && (
             <StyleRow objs={objs} k="cap" label="Đầu nét">
               <Segmented
@@ -489,32 +658,23 @@ function StyleFields({ objs, adv }: { objs: Obj[]; adv: boolean }) {
           </Row>
           {/* Nền, viền, bóng: chung cho mọi khối (SPEC §3). Audio luôn tròn nên không có Bo góc. */}
           {color('fill', 'Nền', true)}
-          {num('borderW', 'Viền')}
-          {(eff('borderW') as number | null) !== 0 && color('borderColor', 'Màu viền')}
+          {border}
           {type === 'video' || (type === 'icon' && !objs.every((o) => o.config?.shape === 'circle'))
-            ? num('radius', 'Bo góc')
+            ? radius
             : null}
           {shadow}
         </>
       )}
-      {type === 'icon' && (
+      {/* Icon (đợt dùng thử A7): ô sổ hiện biểu tượng đang dùng, bấm mở thư viện. Icon Note không có (A8). */}
+      {type === 'icon' && !objs.some((o) => o.config?.note) && (
         <Row label="Biểu tượng">
-          <div className="pn-icons" data-lecture="icons" style={{ color: resolved[0].color }}>
-            {LECTURE_ICON_NAMES.map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="pn-iconbtn"
-                aria-label={`Biểu tượng ${n}`}
-                aria-pressed={objs.every((o) => o.config?.icon === n)}
-                onClick={() =>
-                  objs.forEach((o) => setProps([o.id], { config: { ...o.config, icon: n } }))
-                }
-              >
-                <LectureIcon name={n} />
-              </button>
-            ))}
-          </div>
+          <IconPicker
+            value={common(objs.map((o) => String(o.config?.icon ?? 'star')))}
+            color={resolved[0].color}
+            onPick={(n) =>
+              objs.forEach((o) => setProps([o.id], { config: { ...o.config, icon: n } }))
+            }
+          />
         </Row>
       )}
       {type === 'hotspot' && (
@@ -727,20 +887,21 @@ function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
             />
           </Row>
         )}
-        <Row label="Ẩn lúc đầu">
-          <Switch
+        {/* Ẩn lúc đầu và Khóa cùng một hàng, dùng ô tích (đợt dùng thử A1, áp mọi khối). */}
+        <div className="pn-checks" data-testid="geo-checks">
+          <CheckField
             label="Ẩn lúc bắt đầu"
+            text="Ẩn lúc đầu"
             checked={objs.every((o) => !!o.hidden)}
             onChange={(v) => setProps(ids, { hidden: v })}
           />
-        </Row>
-        <Row label="Khóa">
-          <Switch
+          <CheckField
             label="Khóa vị trí và kích thước"
+            text="Khóa"
             checked={objs.every((o) => !!o.locked)}
             onChange={(v) => setProps(ids, { locked: v })}
           />
-        </Row>
+        </div>
       </Section>
     </>
   );
@@ -825,7 +986,7 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
           label="Khoảng"
           mark={
             <OverrideMark
-              on={typeof layout.gap === 'number'}
+              on={layout.gap !== BLOCK_SPACING.gap}
               name="Khoảng"
               onReset={() => set({ gap: BLOCK_SPACING.gap })}
             />
@@ -843,7 +1004,7 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
           label="Lề"
           mark={
             <OverrideMark
-              on={typeof layout.padding !== 'string'}
+              on={layout.padding !== BLOCK_SPACING.padding}
               name="Lề"
               onReset={() => set({ padding: BLOCK_SPACING.padding })}
             />
@@ -1040,7 +1201,6 @@ function ItemList({
   onShow,
   onAdd,
   onRemove,
-  sound,
 }: {
   label: string;
   count: number;
@@ -1049,41 +1209,32 @@ function ItemList({
   onShow: (i: number) => void;
   onAdd: () => void;
   onRemove: (i: number) => void;
-  /** Tên âm của cái thứ i (không có thì null). */
-  sound?: (i: number) => string | null;
 }) {
-  const snd = sound?.(shown);
   return (
     <>
-      {count > 1 && (
-        <div
-          className="pn-stepper"
-          data-testid="item-stepper"
-          role="group"
-          aria-label={`Chuyển ${label.toLowerCase()}`}
-        >
-          <IconButton
-            icon="chevronLeft"
-            label={`${label} trước`}
-            disabled={shown <= 0}
-            onClick={() => onShow(shown - 1)}
-          />
-          <span className="pn-stepper__label" data-testid="item-stepper-label">
-            {name(shown)} · {shown + 1} / {count}
-          </span>
-          <IconButton
-            icon="chevronRight"
-            label={`${label} sau`}
-            disabled={shown >= count - 1}
-            onClick={() => onShow(shown + 1)}
-          />
-        </div>
-      )}
-      {count > 1 && sound && (
-        <p className="pn-note" data-testid="item-sound">
-          {snd ? `Âm: ${snd}` : 'Chưa có âm'}
-        </p>
-      )}
+      {/* Đợt dùng thử A1: bộ chuyển ‹ Text x/y › và dãy [Text 1] × [Text 2] nằm trên cùng của mục. */}
+      <div
+        className="pn-stepper"
+        data-testid="item-stepper"
+        role="group"
+        aria-label={`Chuyển ${label.toLowerCase()}`}
+      >
+        <IconButton
+          icon="chevronLeft"
+          label={`${label} trước`}
+          disabled={shown <= 0}
+          onClick={() => onShow(shown - 1)}
+        />
+        <span className="pn-stepper__label" data-testid="item-stepper-label">
+          {label} {shown + 1}/{count}
+        </span>
+        <IconButton
+          icon="chevronRight"
+          label={`${label} sau`}
+          disabled={shown >= count - 1}
+          onClick={() => onShow(shown + 1)}
+        />
+      </div>
       <div className="pn-items" data-testid="item-list" role="group" aria-label={label}>
         {Array.from({ length: count }, (_, i) => (
           <span key={i} className="pn-item">
@@ -1114,13 +1265,6 @@ function ItemList({
   );
 }
 
-/** Tên âm thứ `i` của đối tượng (âm của hình / nội dung đó, không có thì âm dùng chung). */
-function soundName(o: Obj, i: number): string | null {
-  const a = objAudio(o, i);
-  if (!a) return null;
-  return typeof a === 'string' ? assetName(a) : `Giọng máy: "${a.tts}"`;
-}
-
 /** Loại có mục Nội dung chứa luôn phần Âm thanh (tải hình / chữ và tải âm cùng một chỗ). */
 const CONTENT_AUDIO: string[] = ['text', 'button', 'image'];
 
@@ -1132,8 +1276,19 @@ function Content({ o }: { o: Obj }) {
     const at = Math.min(index, list.length - 1);
     const content = contentAt(o, at);
     const rich = isRich(content);
+    const what = o.type === 'button' ? 'Nút' : 'Text';
     return (
       <Section title="Nội dung">
+        <ItemList
+          label={what}
+          count={list.length}
+          shown={at}
+          name={(i) => `${what} ${i + 1}`}
+          onShow={(i) => showItem(o.id, i)}
+          onAdd={() => addTextContent(o.id)}
+          onRemove={(i) => void removeTextContent(o.id, i)}
+        />
+        <h4 className="pn-subhead">Text</h4>
         {rich ? (
           <>
             <p className="empty">
@@ -1158,16 +1313,6 @@ function Content({ o }: { o: Obj }) {
             onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
           />
         )}
-        <ItemList
-          label="Nội dung"
-          count={list.length}
-          shown={at}
-          name={(i) => `Nội dung ${i + 1}`}
-          onShow={(i) => showItem(o.id, i)}
-          onAdd={() => addTextContent(o.id)}
-          onRemove={(i) => void removeTextContent(o.id, i)}
-          sound={(i) => soundName(o, i)}
-        />
         <SoundSection o={o} inContent />
       </Section>
     );
@@ -1179,6 +1324,15 @@ function Content({ o }: { o: Obj }) {
     const crop = item.crop ?? { x: 50, y: 50, zoom: 1 };
     return (
       <Section title="Nội dung">
+        <ItemList
+          label="Hình"
+          count={items.length}
+          shown={at}
+          name={(i) => `Hình ${i + 1}`}
+          onShow={(i) => showItem(o.id, i)}
+          onAdd={() => addImageItem(o.id)}
+          onRemove={(i) => void removeImageItem(o.id, i)}
+        />
         {item.kind !== 'color' && (
           <>
             <Row label="Tệp ảnh">
@@ -1242,16 +1396,6 @@ function Content({ o }: { o: Obj }) {
             onChange={(v) => setImageItem(o.id, { text: v || undefined }, at)}
           />
         </Row>
-        <ItemList
-          label="Hình"
-          count={items.length}
-          shown={at}
-          name={(i) => `Hình ${i}`}
-          onShow={(i) => showItem(o.id, i)}
-          onAdd={() => addImageItem(o.id)}
-          onRemove={(i) => void removeImageItem(o.id, i)}
-          sound={(i) => soundName(o, i)}
-        />
         <SoundSection o={o} inContent />
       </Section>
     );
@@ -1323,22 +1467,15 @@ function Actions({ multi, layer, objs }: { multi: boolean; layer: Layer; objs: O
   return (
     <Section title="Thứ tự và thao tác">
       <Row label="Thứ tự">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          onClick={() => reorderSelection('top')}
-        >
-          Trên cùng
-        </button>
-        <IconButton icon="up" label="Lên một bậc" onClick={() => reorderSelection('up')} />
-        <IconButton icon="down" label="Xuống một bậc" onClick={() => reorderSelection('down')} />
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          onClick={() => reorderSelection('bottom')}
-        >
-          Dưới cùng
-        </button>
+        <IconRow
+          label="Thứ tự"
+          items={[
+            { icon: 'toTop', label: 'Trên cùng', onClick: () => reorderSelection('top') },
+            { icon: 'up', label: 'Lên một bậc', onClick: () => reorderSelection('up') },
+            { icon: 'down', label: 'Xuống một bậc', onClick: () => reorderSelection('down') },
+            { icon: 'toBottom', label: 'Dưới cùng', onClick: () => reorderSelection('bottom') },
+          ]}
+        />
       </Row>
       {multi && (
         <Row label="Nhóm">
@@ -1351,16 +1488,13 @@ function Actions({ multi, layer, objs }: { multi: boolean; layer: Layer; objs: O
         </Row>
       )}
       <Row label="Thao tác">
-        <button type="button" className="ui-btn ui-btn--line" onClick={() => duplicateSelection()}>
-          Nhân bản
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--line pn-danger"
-          onClick={() => void deleteSelection()}
-        >
-          Xóa
-        </button>
+        <IconRow
+          label="Thao tác"
+          items={[
+            { icon: 'copy', label: 'Nhân bản', onClick: () => duplicateSelection() },
+            { icon: 'trash', label: 'Xóa', danger: true, onClick: () => void deleteSelection() },
+          ]}
+        />
       </Row>
       <MoveToTask layer={layer} objs={objs} />
     </Section>
@@ -1928,7 +2062,7 @@ export function Panel({ width }: { width: number }) {
       {one && <Content o={one} />}
       {one && <QuickActions o={one} />}
       <StateSection objs={objs} />
-      {one && !CONTENT_AUDIO.includes(one.type) && <SoundSection o={one} />}
+      {one && !CONTENT_AUDIO.includes(one.type) && one.type !== 'block' && <SoundSection o={one} />}
       {one && <ObjectTriggers o={one} />}
       <Actions multi={!one} layer={layer} objs={objs} />
       <FxSection objs={objs} />

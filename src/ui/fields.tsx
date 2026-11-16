@@ -64,10 +64,17 @@ interface NumberProps {
   min?: number;
   max?: number;
   readOnly?: boolean;
+  /** Đơn vị (px, °, %): hiện sau số, trong ô, màu nhạt. */
   suffix?: string;
+  /** Ô bị vô hiệu: vẫn hiện số nhưng không sửa được (ví dụ Viền / Bo góc chưa tích). */
+  disabled?: boolean;
 }
 
-/** Ô số: kéo ngang trên nhãn để đổi giá trị, ▲▼ / mũi tên, Shift = bước lớn. null hiện "—". */
+/**
+ * Ô số (đợt dùng thử, Nhóm 0.2): nhãn ngắn (X, Y, W, H) và đơn vị nằm trong ô, màu nhạt; hai tam giác
+ * tăng / giảm ở cuối ô (bấm giữ thì lặp); kéo ngang trên nhãn để đổi giá trị; mũi tên bàn phím,
+ * Shift = bước lớn. null hiện "—".
+ */
 export function NumberField({
   label,
   value,
@@ -77,10 +84,41 @@ export function NumberField({
   max = 1e6,
   readOnly,
   suffix,
+  disabled,
 }: NumberProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const round = (v: number) => Math.round(v * 100) / 100;
   const clamp = (v: number) => Math.min(max, Math.max(min, round(v)));
+  const off = !!readOnly || !!disabled;
+  // Giá trị mới nhất cho nút bấm giữ (mỗi nhịp lặp cộng tiếp từ giá trị vừa đặt).
+  const live = useRef(value);
+  useEffect(() => {
+    live.current = value;
+  }, [value]);
+  const timer = useRef<{ t?: number; i?: number }>({});
+  const stopSpin = () => {
+    window.clearTimeout(timer.current.t);
+    window.clearInterval(timer.current.i);
+    timer.current = {};
+  };
+  useEffect(() => stopSpin, []);
+  const bump = (dir: 1 | -1, big: boolean) => {
+    if (off || live.current === null) return;
+    const next = clamp(live.current + dir * step * (big ? 10 : 1));
+    live.current = next;
+    onChange(next);
+  };
+  const startSpin = (dir: 1 | -1) => (e: PointerEvent<HTMLButtonElement>) => {
+    if (off || value === null) return;
+    e.preventDefault();
+    setDraft(null);
+    const big = e.shiftKey;
+    bump(dir, big);
+    stopSpin();
+    timer.current.t = window.setTimeout(() => {
+      timer.current.i = window.setInterval(() => bump(dir, big), 70);
+    }, 400);
+  };
   const commit = () => {
     if (draft === null) return;
     const n = Number(draft.replace(',', '.'));
@@ -88,7 +126,7 @@ export function NumberField({
     setDraft(null);
   };
   const scrub = (e: PointerEvent<HTMLSpanElement>) => {
-    if (readOnly || value === null) return;
+    if (off || value === null) return;
     e.preventDefault();
     const start = value;
     const x0 = e.clientX;
@@ -101,21 +139,27 @@ export function NumberField({
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
+  const short = label.length <= 2;
   return (
-    <label className="ui-num">
+    <div
+      className="ui-num"
+      data-disabled={disabled ? '1' : undefined}
+      data-readonly={readOnly ? '1' : undefined}
+    >
       <span
-        className="ui-num__label"
+        className={`ui-num__label${short ? '' : ' ui-num__label--grip'}`}
         data-scrub={label}
         onPointerDown={scrub}
-        title={readOnly ? label : `${label}: kéo ngang để đổi giá trị`}
+        title={off ? label : `${label}: kéo ngang để đổi giá trị`}
       >
-        {label.length <= 2 ? label : '↔'}
+        {short ? label : ''}
       </span>
       <input
-        className="ui-input"
+        className="ui-input ui-num__input"
         aria-label={label}
         inputMode="decimal"
         readOnly={readOnly}
+        disabled={disabled}
         value={draft ?? (value === null ? '—' : String(round(value)))}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={(e) => e.currentTarget.select()}
@@ -126,7 +170,7 @@ export function NumberField({
             setDraft(null);
             e.currentTarget.blur();
           }
-          if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !readOnly && value !== null) {
+          if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !off && value !== null) {
             e.preventDefault();
             setDraft(null);
             onChange(clamp(value + (e.key === 'ArrowUp' ? 1 : -1) * step * (e.shiftKey ? 10 : 1)));
@@ -134,7 +178,99 @@ export function NumberField({
         }}
       />
       {suffix && <span className="ui-num__suffix">{suffix}</span>}
+      {!readOnly && (
+        <span className="ui-num__spin">
+          {([1, -1] as const).map((dir) => (
+            <button
+              key={dir}
+              type="button"
+              tabIndex={-1}
+              className="ui-num__tri"
+              aria-label={`${label}: ${dir === 1 ? 'tăng' : 'giảm'}`}
+              title={dir === 1 ? 'Tăng' : 'Giảm'}
+              disabled={disabled || value === null}
+              data-dir={dir === 1 ? 'up' : 'down'}
+              onPointerDown={startSpin(dir)}
+              onPointerUp={stopSpin}
+              onPointerLeave={stopSpin}
+              onPointerCancel={stopSpin}
+            >
+              <svg viewBox="0 0 8 5" width="8" height="5" aria-hidden="true">
+                <path d={dir === 1 ? 'M0 5 4 0l4 5z' : 'M0 0l4 5 4-5z'} fill="currentColor" />
+              </svg>
+            </button>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Ô tích có nhãn (đợt dùng thử, Nhóm 0): dùng cho Khóa, Ẩn lúc đầu, Viền, Bo góc. */
+export function CheckField({
+  label,
+  text,
+  checked,
+  onChange,
+  disabled,
+}: {
+  /** Tên đọc của ô tích. */
+  label: string;
+  /** Chữ hiện cạnh ô tích (không có thì chỉ có ô). */
+  text?: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className={`ui-check${text ? '' : ' ui-check--bare'}`} title={label}>
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.currentTarget.checked)}
+      />
+      {text && <span>{text}</span>}
     </label>
+  );
+}
+
+/**
+ * Hàng nút icon trong ô chữ nhật, chia đều và thẳng hai mép (đợt dùng thử, A1: hàng Thứ tự, Thao tác).
+ * Mỗi nút có tên đọc và chú thích khi rê chuột.
+ */
+export function IconRow({
+  label,
+  items,
+}: {
+  label: string;
+  items: {
+    icon: IconName;
+    label: string;
+    onClick: () => void;
+    danger?: boolean;
+    disabled?: boolean;
+    testId?: string;
+  }[];
+}) {
+  return (
+    <div className="ui-iconrow" role="group" aria-label={label}>
+      {items.map((it) => (
+        <button
+          key={it.label}
+          type="button"
+          className={`ui-iconrow__btn${it.danger ? ' ui-iconrow__btn--danger' : ''}`}
+          aria-label={it.label}
+          title={it.label}
+          disabled={it.disabled}
+          data-testid={it.testId}
+          onClick={it.onClick}
+        >
+          <Icon name={it.icon} />
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -322,7 +458,10 @@ export function ColorField({
   onNone,
   auto,
   extra,
+  compact,
 }: {
+  /** Ô màu gọn (chỉ ô màu hiện tại và mũi tên), dùng khi nằm cùng hàng với điều khiển khác. */
+  compact?: boolean;
   label: string;
   value: string | null;
   shown: string | null;
@@ -358,11 +497,12 @@ export function ColorField({
           ? `${auto?.on ? 'Auto · ' : ''}${auto?.on ? shown.toUpperCase() : swatchName(value, swatches)}`
           : 'Không';
   return (
-    <div className="ui-color" ref={ref}>
+    <div className={`ui-color${compact ? ' ui-color--compact' : ''}`} ref={ref}>
       <button
         type="button"
         className="ui-color__btn"
         aria-label={label}
+        title={compact ? `${label}: ${text}` : undefined}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -372,9 +512,13 @@ export function ColorField({
           style={{ background: !isNone && shown ? shown : 'transparent' }}
           data-none={!isNone && shown ? undefined : '1'}
         />
-        <span className="ui-color__text" data-lecture="swatch-text">
-          {text}
-        </span>
+        {compact ? (
+          <Icon name="chevronDown" />
+        ) : (
+          <span className="ui-color__text" data-lecture="swatch-text">
+            {text}
+          </span>
+        )}
       </button>
       {open && (
         <div className="ui-pop ui-color__pop">

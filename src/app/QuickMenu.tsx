@@ -320,9 +320,11 @@ export function QuickMenu({
             <button
               key={it.id}
               type="button"
-              className={`qm-btn${it.danger ? ' qm-btn--danger' : ''}${it.icon ? ' qm-btn--icon' : ''}`}
+              className={`qm-btn${it.danger ? ' qm-btn--danger' : ''}${it.icon || it.node ? ' qm-btn--icon' : ''}`}
               data-qid={it.id}
-              aria-label={it.icon || (it.text && it.text !== it.label) ? it.label : undefined}
+              aria-label={
+                it.icon || it.node || (it.text && it.text !== it.label) ? it.label : undefined
+              }
               aria-pressed={it.pressed}
               aria-haspopup={it.pop ? 'dialog' : undefined}
               aria-expanded={it.pop ? popup?.id === it.id : undefined}
@@ -334,7 +336,7 @@ export function QuickMenu({
                 if (e.detail > 0 && !it.pop) e.currentTarget.blur();
               }}
             >
-              {it.icon ? <Icon name={it.icon} /> : (it.text ?? it.label)}
+              {it.node ?? (it.icon ? <Icon name={it.icon} /> : (it.text ?? it.label))}
             </button>
           ))}
           <button

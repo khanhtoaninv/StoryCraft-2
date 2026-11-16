@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 4 },
+    "formatVersion": { "const": 5 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -146,12 +146,19 @@
         "group": { "$ref": "#/$defs/idOrNull" },
         "groupName": { "type": "string", "description": "tên nhóm, lưu ở mọi thành viên của nhóm" },
         "trashLayer": { "type": "string", "description": "chỉ có khi nằm trong Trash: id layer cũ" },
-        "style": { "type": "object" },
+        "style": {
+          "type": "object",
+          "description": "chỉnh riêng của đối tượng; khóa vắng mặt = theo theme. Bản 5 thêm shadowColor (màu bóng) và fillImage (ảnh nền của Block, \"asset:<id>\")",
+          "properties": {
+            "shadowColor": { "type": "string" },
+            "fillImage": { "type": "string" }
+          }
+        },
         "states": { "type": "object" },
         "fx": { "type": "object" },
         "audios": {
           "type": "array", "maxItems": 12,
-          "description": "âm của đối tượng: một âm thì dùng chung cho mọi hình / nội dung; từ âm thứ hai, âm n đi với hình / nội dung n (null hoặc thiếu thì dùng âm 1)",
+          "description": "âm của đối tượng: âm n đi với hình / nội dung n; null hoặc thiếu thì hình / nội dung đó không có âm (bản 5 bỏ luật âm 1 dùng chung)",
           "items": { "type": ["string", "object", "null"] }
         },
         "parent": { "$ref": "#/$defs/idOrNull" },
@@ -239,7 +246,13 @@
     },
     "cardLook": {
       "type": "object",
-      "properties": { "labelColor": { "type": "string" } }
+      "properties": {
+        "labelColor": { "type": "string" },
+        "optFill": { "type": "string", "description": "bản 5: nền ô đáp án của Quiz Card (màu hoặc \"none\"), tách khỏi nền card" },
+        "optBorder": { "type": "number", "description": "bản 5: độ dày viền ô đáp án (0 = không viền)" },
+        "optBorderColor": { "type": "string" },
+        "optRadius": { "type": "number", "description": "bản 5: bo góc ô đáp án" }
+      }
     },
     "question": {
       "type": "object", "required": ["id", "kind", "prompt"],

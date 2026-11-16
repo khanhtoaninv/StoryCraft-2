@@ -878,3 +878,70 @@
 .pc-qrow[data-over] {
   box-shadow: inset 0 2px 0 var(--ui-accent);
 }
+
+/* Đợt dùng thử (Nhóm 0, A1): ô tích Ẩn lúc đầu / Khóa cùng một hàng. */
+.pn-checks {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  min-height: var(--ui-rowH);
+  margin-bottom: var(--ui-row-gap, 6px);
+}
+/* Ô sổ chọn biểu tượng (A7). */
+.pn-iconpick {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.pn-iconpick__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  height: var(--ui-rowH);
+  padding: 0 var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+}
+.pn-iconpick__cur {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.pn-iconpick__cur svg {
+  width: 100%;
+  height: 100%;
+}
+.pn-iconpick__name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: var(--ui-size-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-iconpick__pop {
+  top: calc(100% + 2px);
+  right: 0;
+  padding: var(--ui-space-2);
+}
+.pn-iconpick__pop .pn-icons {
+  grid-template-columns: repeat(5, 32px);
+}
+/* Mọi hàng của Panel nằm gọn trong bề ngang Panel (0-09: không tràn mép phải). */
+.panel .ui-row__ctl > * {
+  min-width: 0;
+}
+.panel .ui-row__ctl > select.ui-input {
+  flex: 1 1 0;
+}
+.pn-stepper {
+  margin-top: 0;
+}
+.pn-items {
+  margin-bottom: var(--ui-space-2);
+}

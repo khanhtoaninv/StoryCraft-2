@@ -64,7 +64,7 @@ export function newScene(name: string): Scene {
 
 export function newCourse(title: string, ratio: Ratio, theme: Theme): Course {
   return {
-    formatVersion: 4,
+    formatVersion: 5,
     id: newId('c'),
     title,
     frame: frameFor(ratio),
@@ -224,7 +224,7 @@ export type InsertKind =
   | 'button'
   | 'hotspot';
 
-/** Dựng đối tượng mới cỡ M, tâm tại (cx, cy) (mặc định giữa khung). */
+/** Dựng đối tượng mới với cỡ mặc định của loại, tâm tại (cx, cy) (mặc định giữa khung). */
 export function makeObject(
   kind: InsertKind,
   frame: Course['frame'],
@@ -234,36 +234,37 @@ export function makeObject(
   const u = Math.min(frame.w, frame.h) / 1080;
   const spec: Record<InsertKind, { type: ObjType; w: number; h: number; extra?: Partial<Obj> }> = {
     text: { type: 'text', w: 600, h: 120, extra: { text: 'Text' } },
+    // Hình mới: tỉ lệ khung 4:3 (đợt dùng thử A2); Hình Tròn giữ 1:1.
     image: {
       type: 'image',
       w: 400,
       h: 300,
-      extra: { img: { items: [{ kind: 'color', shape: 'rect' }] } },
+      extra: { img: { ratio: '4:3', items: [{ kind: 'color', shape: 'rect' }] } },
     },
     circle: {
       type: 'image',
       w: 300,
       h: 300,
-      extra: { name: 'Tròn', img: { items: [{ kind: 'color', shape: 'circle' }] } },
+      extra: { name: 'Tròn', img: { ratio: '1:1', items: [{ kind: 'color', shape: 'circle' }] } },
     },
     photo: {
       type: 'image',
       w: 400,
       h: 300,
-      extra: { name: 'Ảnh', img: { items: [{ kind: 'sample', shape: 'rect' }] } },
+      extra: { name: 'Ảnh', img: { ratio: '4:3', items: [{ kind: 'sample', shape: 'rect' }] } },
     },
-    line: { type: 'line', w: 400, h: 24 },
+    // Line mới: dày 1 (đợt dùng thử A3; thang 1–9).
+    line: { type: 'line', w: 400, h: 24, extra: { style: { strokeW: 1 } } },
     backdrop: { type: 'backdrop', w: frame.w / u, h: frame.h / u },
-    // Nút Audio / Video mới: cỡ M (SPEC §3: Audio tròn 96, Video 171 × 96 cao bằng icon).
-    audio: { type: 'audio', w: 96, h: 96, extra: { config: { src: null } } },
-    video: { type: 'video', w: 171, h: 96, extra: { config: { src: null } } },
-    // Icon mới: trong hình tròn nền sáng, cỡ M (xem ICON_SIZES ở app).
-    icon: { type: 'icon', w: 96, h: 96, extra: { config: { icon: 'star', shape: 'circle' } } },
+    // Nút Audio / Video / Icon / Icon Note mới: cỡ S (đợt dùng thử 0.3): vuông 64, Video 114 × 64.
+    audio: { type: 'audio', w: 64, h: 64, extra: { config: { src: null } } },
+    video: { type: 'video', w: 114, h: 64, extra: { config: { src: null } } },
+    icon: { type: 'icon', w: 64, h: 64, extra: { config: { icon: 'star', shape: 'circle' } } },
     // Icon Note (nhóm Nút, SPEC §3): Icon tròn biểu tượng ghi chú, bấm mở khung Note.
     note: {
       type: 'icon',
-      w: 96,
-      h: 96,
+      w: 64,
+      h: 64,
       extra: {
         name: 'Note',
         config: {
@@ -381,8 +382,9 @@ export function newRootBlock(box: Box, id = newId('o')): Obj {
       mode: 'flex',
       dir: 'column',
       wrap: false,
-      gap: 'token:space.md',
-      padding: 'token:space.md',
+      // Đợt dùng thử B1-02 / B2: mọi Block (kể cả Block gốc của Task mới) lề 0, khoảng cách 20.
+      gap: 20,
+      padding: 0,
       justify: 'start',
       align: 'stretch',
     },

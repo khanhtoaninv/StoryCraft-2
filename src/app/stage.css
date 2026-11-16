@@ -547,3 +547,41 @@
   flex-direction: column;
   gap: var(--ui-space-1);
 }
+
+/* Đợt dùng thử: nút quick menu vẽ ô màu hiện tại, "+ icon", ô số khoảng cách. */
+.qm-chip {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ui-border);
+  border-radius: 50%;
+}
+.qm-chip[data-none] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ui-surfaceAlt) 0 3px,
+    var(--ui-surface) 3px 6px
+  );
+}
+.qm-plus {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-weight: 600;
+}
+.qm-gap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.qm-gap .ui-input {
+  width: 56px;
+  text-align: center;
+}
+.qm-gap .qm-choice:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.qm-btn--icon:has(.qm-plus) {
+  padding: 0 6px;
+}

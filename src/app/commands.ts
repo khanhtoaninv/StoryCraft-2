@@ -264,20 +264,64 @@ export function insertObject(
 
 export type BlockTemplate =
   'empty' | 'col1' | 'col2' | 'col3' | 'row2' | 'imageText' | 'grid2' | 'grid3' | 'list';
+/**
+ * Các dạng Block chèn được (đợt dùng thử B1-01): Trống, 1 / 2 / 3 cột, Lưới (mặc định 2 × 2, chỉnh số
+ * hàng / cột trong Panel), Ảnh – Chữ, Danh sách. `row2`, `grid3` còn nhận để mẫu cũ vẫn chèn được
+ * nhưng không còn trong thực đơn.
+ */
 export const BLOCK_TEMPLATES: { id: BlockTemplate; label: string }[] = [
-  { id: 'empty', label: 'Block trống' },
+  { id: 'empty', label: 'Trống' },
   { id: 'col1', label: '1 cột' },
   { id: 'col2', label: '2 cột' },
   { id: 'col3', label: '3 cột' },
-  { id: 'row2', label: 'Hàng 2 ô' },
-  { id: 'imageText', label: 'Hàng ảnh–chữ' },
-  { id: 'grid2', label: 'Lưới 2 × 2' },
-  { id: 'grid3', label: 'Lưới 3 × 2' },
-  { id: 'list', label: 'Danh sách dọc' },
+  { id: 'grid2', label: 'Lưới' },
+  { id: 'imageText', label: 'Ảnh – Chữ' },
+  { id: 'list', label: 'Danh sách' },
 ];
 
-/** Khoảng cách và lề gốc của Block (nút "đặt lại" đưa về đây). */
-export const BLOCK_SPACING = { gap: 'token:space.md', padding: 'token:space.md' } as const;
+/**
+ * Khoảng cách và lề gốc của Block (nút "đặt lại" đưa về đây). Đợt dùng thử B1-02 / B2: mọi Block
+ * (mẹ và con) lề 0, khoảng cách 20.
+ */
+export const BLOCK_SPACING: { gap: number; padding: number } = { gap: 20, padding: 0 };
+
+/** Cỡ sẵn của Nút (đợt dùng thử A9): rộng × cao theo đơn vị logic ở khung 1080; cỡ chữ theo cùng mức. */
+export const BUTTON_SIZES = {
+  S: [240, 72],
+  M: [360, 110],
+  L: [480, 144],
+  XL: [600, 180],
+} as const;
+/** Đặt cỡ S / M / L / XL cho Nút: đổi cả kích thước (quanh tâm) và cỡ chữ, một bước hoàn tác. */
+export function setButtonSize(ids: string[], size: keyof typeof BUTTON_SIZES) {
+  const { course } = cur();
+  const u = Math.min(course.frame.w, course.frame.h) / 1080;
+  const [bw, bh] = BUTTON_SIZES[size];
+  const w = Math.round(bw * u);
+  const h = Math.round(bh * u);
+  const set = new Set(ids);
+  const st = store.getState().stateView;
+  if (st) return setStyle(ids, { size });
+  return editLayer('Đổi cỡ nút', (l) => {
+    for (const o of l.objects) {
+      if (!set.has(o.id) || o.type !== 'button') continue;
+      o.style = { ...(o.style ?? {}), size };
+      // Trong dòng dàn trang mà đang lấp đầy / theo % thì cỡ do Block quyết: chỉ đổi cỡ chữ.
+      const flow = !!o.parent && !o.free;
+      const fixedW = !flow || ((o.sizing?.w ?? 'fixed') === 'fixed' && o.sizing?.wPct == null);
+      const fixedH = !flow || ((o.sizing?.h ?? 'fixed') === 'fixed' && o.sizing?.hPct == null);
+      if (o.locked) continue;
+      if (fixedW) {
+        if (!flow) o.x = Math.round(o.x + (o.w - w) / 2);
+        o.w = w;
+      }
+      if (fixedH) {
+        if (!flow) o.y = Math.round(o.y + (o.h - h) / 2);
+        o.h = h;
+      }
+    }
+  });
+}
 
 function mkBlock(name: string, layout: Partial<BlockLayout>, extra: Partial<Obj> = {}): Obj {
   return {
@@ -337,19 +381,14 @@ export function insertBlockTemplate(tpl: BlockTemplate, at?: { x: number; y: num
   } else if (tpl === 'row2') {
     // Bảng theo hàng: Block ngoài dàn dọc, mỗi hàng là một Block ngang. Thêm hàng = nhân đôi hàng.
     root = mkBlock('Các hàng', { dir: 'column' }, pos);
-    const row = child(mkBlock('Hàng 1', { dir: 'row', padding: 0 }), root, 0, fill);
+    const row = child(mkBlock('Hàng 1', { dir: 'row' }), root, 0, fill);
     kids.push(row);
     for (let i = 0; i < 2; i++)
       kids.push(child(mkBlock(`Ô ${i + 1}`, { dir: 'column' }), row, i, fill));
   } else if (tpl === 'imageText') {
     root = mkBlock('Các hàng', { dir: 'column' }, pos);
-    const row = child(mkBlock('Hàng', { dir: 'row', padding: 0 }), root, 0, fill);
-    const col = child(
-      mkBlock('Nội dung', { dir: 'column', gap: 'token:space.xs', padding: 0 }),
-      row,
-      1,
-      fill,
-    );
+    const row = child(mkBlock('Hàng', { dir: 'row' }), root, 0, fill);
+    const col = child(mkBlock('Nội dung', { dir: 'column' }), row, 1, fill);
     kids.push(
       row,
       child(mk('photo', { name: 'Hình', w: Math.round(w * 0.3) }), row, 0, {
@@ -1489,6 +1528,78 @@ export function matchSize() {
   });
 }
 
+/** Các khóa kiểu mà "Đồng dạng" chép: hình dạng (bo), viền, bóng và màu (đợt dùng thử B3 / B4). */
+const LOOK_KEYS = [
+  'radius',
+  'borderW',
+  'borderColor',
+  'shadow',
+  'shadowColor',
+  'fill',
+  'color',
+] as const;
+/**
+ * Đồng dạng: các đối tượng chọn sau lấy hình dạng (bo góc, dạng chữ nhật / tròn của Hình), viền, bóng
+ * và màu của đối tượng chọn đầu tiên. Khóa nào đối tượng mẫu đang theo theme thì đối tượng kia cũng
+ * về theme ở khóa đó. Card và Quiz tự vẽ theo `look` nên bỏ qua.
+ */
+export function matchLook() {
+  const { s, layer } = cur();
+  const objs = s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
+  if (objs.length < 2) return;
+  const first = objs[0];
+  const skip = (o: Obj) =>
+    o.locked || o.type === 'contentCard' || o.type === 'quizCard' || o.type in QUIZ_OBJ;
+  const rest = new Set(
+    objs
+      .slice(1)
+      .filter((o) => !skip(o))
+      .map((o) => o.id),
+  );
+  if (!rest.size) return;
+  const shown = store.getState().shown;
+  const srcItem =
+    first.type === 'image'
+      ? (first.img?.items?.[shown[first.id] ?? 0] ?? first.img?.items?.[0])
+      : null;
+  const circle =
+    first.type === 'image'
+      ? srcItem?.shape === 'circle'
+      : first.type === 'hotspot' || first.type === 'icon'
+        ? first.config?.shape === 'circle'
+        : null;
+  editLayer('Đồng dạng', (l) => {
+    for (const o of l.objects) {
+      if (!rest.has(o.id)) continue;
+      const style: ObjStyle = { ...(o.style ?? {}) };
+      for (const k of LOOK_KEYS) {
+        const v = first.style?.[k];
+        if (v === undefined) delete style[k];
+        else (style as Record<string, unknown>)[k] = v;
+      }
+      // Màu của Hình màu đặc nằm ở từng hình (`img.items[i].color`): chép sang cùng chỗ.
+      if (o.type === 'image' && o.img?.items?.length) {
+        o.img = {
+          ...o.img,
+          items: o.img.items.map((it) => ({
+            ...it,
+            ...(circle !== null ? { shape: circle ? ('circle' as const) : ('rect' as const) } : {}),
+            ...(srcItem?.color !== undefined && it.kind === 'color'
+              ? { color: srcItem.color }
+              : {}),
+          })),
+        };
+      } else if ((o.type === 'hotspot' || o.type === 'icon') && circle !== null) {
+        o.config = {
+          ...(o.config ?? {}),
+          shape: circle ? 'circle' : o.type === 'icon' ? undefined : 'rect',
+        };
+      }
+      if (Object.keys(style).length) o.style = style;
+      else delete o.style;
+    }
+  });
+}
 export type OrderMove = 'top' | 'up' | 'down' | 'bottom';
 export function reorderSelection(move: OrderMove) {
   const { s, layer } = cur();

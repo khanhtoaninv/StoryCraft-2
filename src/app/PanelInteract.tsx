@@ -16,7 +16,6 @@ import {
   addGalleryImage,
   addTrigger,
   addVar,
-  addAudioFile,
   maxAudios,
   clearState,
   createOwnedLayer,
@@ -809,86 +808,56 @@ export function QuickActions({ o }: { o: Obj }) {
  */
 export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) {
   useEditor((s) => s.course);
-  const index = useEditor((s) => s.shown[o.id] ?? 0);
+  const shownIndex = useEditor((s) => s.shown[o.id] ?? 0);
   const badge = mediaBadges(store.slide)[o.id];
-  if (o.type === 'audio' || o.type === 'video') return null;
+  // Audio, Video tự phát; Block không có âm (đợt dùng thử B1-04: âm thêm qua đối tượng con).
+  if (o.type === 'audio' || o.type === 'video' || o.type === 'block') return null;
   const list = o.audios ?? [];
   const max = maxAudios(o);
-  const what = o.type === 'image' ? 'hình' : 'nội dung';
-  const filled = list.filter(Boolean).length;
+  // Âm n đi với hình / nội dung n (đợt dùng thử A1): Panel chỉ hiện âm của cái đang chọn.
+  const index = Math.min(shownIndex, max - 1);
+  const a = list[index] ?? null;
+  const what = o.type === 'image' ? 'Hình' : o.type === 'button' ? 'Nút' : 'Text';
   const body = (
     <>
-      {inContent && <h4 className="pn-subhead">Âm thanh</h4>}
+      {inContent && (
+        <h4 className="pn-subhead">Audio{max > 1 ? ` của ${what} ${index + 1}` : ''}</h4>
+      )}
+      <Row label="Audio">
+        <span className="pn-static" data-testid="audio-name" data-current="1">
+          {a && typeof a === 'object' ? 'Giọng máy' : a ? assetName(a) : 'Chưa có'}
+        </span>
+        {a && (
+          <IconButton
+            icon="close"
+            label={max > 1 ? `Gỡ âm của ${what} ${index + 1}` : 'Gỡ âm'}
+            data-testid="audio-remove-at"
+            onClick={() => void removeAudioAt(o.id, index)}
+          />
+        )}
+      </Row>
+      <FileButton
+        label={a ? 'Tải âm khác lên…' : 'Tải lên…'}
+        accept="audio/*"
+        testId="audio-file"
+        onFile={(f) => setAudioFileAt(o.id, index, f)}
+      />
+      {/* Tạo âm từ chữ cho đúng chỗ âm đang chọn (0.6.26). */}
+      <SpeechSection
+        key={`speech-${o.id}-${index}`}
+        o={o}
+        src={a}
+        tag={`a${index}`}
+        target={{ kind: 'audios', index }}
+      />
+      {typeof a === 'string' && a.startsWith('asset:') && (
+        <ScriptSection key={`script-${o.id}-${index}`} src={a} title="Script" />
+      )}
       <p className="pn-note" data-testid="audio-note">
-        {max > 1
-          ? `Một âm: dùng chung cho mọi ${what}. Từ âm thứ hai: âm n đi với ${what} n. `
-          : ''}
         Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng).
       </p>
-      {list.map((a, i) => (
-        <Row key={i} label={`Âm ${i + 1}`}>
-          <span
-            className="pn-static"
-            data-testid="audio-name"
-            data-current={max > 1 && (i === index || (i === 0 && !list[index])) ? '1' : undefined}
-          >
-            {a && typeof a === 'object' ? 'Giọng máy' : a ? assetName(a) : '(trống: dùng âm 1)'}
-            {max > 1 && list.length > 1 ? ` → ${what} ${i + 1}` : max > 1 ? ' → dùng chung' : ''}
-          </span>
-          {a ? (
-            <IconButton
-              icon="close"
-              label={`Gỡ âm ${i + 1}`}
-              onClick={() => void removeAudioAt(o.id, i)}
-            />
-          ) : (
-            <FileButton
-              label="Tải lên…"
-              accept="audio/*"
-              testId={`audio-file-${i}`}
-              onFile={(f) => setAudioFileAt(o.id, i, f)}
-            />
-          )}
-        </Row>
-      ))}
-      {list.map((a, i) => (
-        // Tạo âm từ chữ cho từng chỗ âm của Hình / Text (0.6.26).
-        <SpeechSection
-          key={`speech-${i}`}
-          o={o}
-          src={a}
-          tag={`a${i}`}
-          target={{ kind: 'audios', index: i }}
-        />
-      ))}
-      {list.map((a, i) =>
-        typeof a === 'string' && a.startsWith('asset:') ? (
-          <ScriptSection
-            key={`script-${i}`}
-            src={a}
-            title={list.length > 1 ? `Script âm ${i + 1}` : 'Script'}
-          />
-        ) : null,
-      )}
-      {filled < max && list.every(Boolean) && (
-        <FileButton
-          label={list.length ? `Thêm âm ${list.length + 1}…` : 'Tải âm thanh lên…'}
-          accept="audio/*"
-          testId="audio-file"
-          onFile={(f) => addAudioFile(o.id, f)}
-        />
-      )}
-      {filled < max && list.every(Boolean) && (
-        <SpeechSection
-          key={`speech-new-${list.length}`}
-          o={o}
-          src={null}
-          tag={`a${list.length}`}
-          target={{ kind: 'audios', index: list.length }}
-        />
-      )}
       {badge && (
-        <Row label="Biểu tượng media">
+        <Row label="Vị trí">
           <Segmented
             label="Vị trí biểu tượng media"
             value={String(o.config?.badgePos ?? 'tr')}

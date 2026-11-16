@@ -333,6 +333,13 @@ export function ObjectView({
   switch (obj.type) {
     case 'block': {
       Object.assign(style, blockCss(theme, obj.layout!, u, !!obj.clip));
+      // Ảnh nền của Block (đợt dùng thử B1-05): phủ kín, cắt theo bo góc.
+      const bgSrc = r.fillImage ? assetSrc(course, r.fillImage) : null;
+      if (bgSrc) {
+        style.backgroundImage = `url("${bgSrc.replace(/"/g, '%22')}")`;
+        style.backgroundSize = 'cover';
+        style.backgroundPosition = 'center';
+      }
       body = childrenOf(layer, obj.id).map((c) => (
         <ObjectView key={c.id} obj={c} parent={obj} ctx={ctx} />
       ));
@@ -442,18 +449,13 @@ export function ObjectView({
       // Video là nút bấm (không phát tại chỗ, không thumbnail): biểu tượng Play màu đỏ ở giữa;
       // bấm khi dạy thì mở khung xem nhanh (SPEC §3, §10.4).
       cls += ' lt-center lt-video';
-      const d = Math.min(obj.w, obj.h) * 0.42 * u;
+      // Đợt dùng thử A6: dấu Play màu đỏ vẽ thẳng trên nền nút (không còn vòng tròn đỏ).
+      const d = Math.min(obj.w, obj.h) * 0.56;
       body = (
         <span
           className="lt-video__play"
           data-testid="video-play"
-          style={{
-            width: d,
-            height: d,
-            padding: d * 0.24,
-            background: colorOf(theme, 'danger'),
-            color: colorOf(theme, 'onDanger'),
-          }}
+          style={{ width: d, height: d, color: r.color }}
         >
           <LectureIcon name="play" />
         </span>

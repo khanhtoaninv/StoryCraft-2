@@ -1,5 +1,6 @@
 // Tính giá trị giao diện cuối của đối tượng: theme → chỉnh riêng của đối tượng (SPEC §7.3).
 // Giá trị suy ra (bo theo cạnh ngắn…) tính lúc vẽ, không lưu.
+import { tintShadow } from '../core/autoStyle';
 import type { Course, Obj, ObjStyle, Theme } from '../core/types';
 import { plainText } from './rich';
 import { colorOf, contrast, fontFamily, MIN_CONTRAST, SMALL_TEXT_PX, unit } from './theme';
@@ -19,6 +20,8 @@ export interface Resolved {
   borderColor: string;
   radius: number;
   shadow: string;
+  /** Ảnh nền của Block ("asset:<id>" hoặc link); null = không có. */
+  fillImage: string | null;
   opacity: number;
   strokeW: number;
   cap: 'round' | 'butt';
@@ -70,6 +73,8 @@ export function themeDefaults(
     borderColor: `token:color.${border.color}`,
     radius: 0,
     shadow: 'none',
+    shadowColor: '',
+    fillImage: '',
     opacity: 1,
     strokeW: border.thick * u,
     cap: 'round',
@@ -109,9 +114,18 @@ export function themeDefaults(
     case 'line':
       return { ...base, color: 'token:color.ink' };
     case 'icon':
-      // Icon trong hình tròn: nền thẻ (sáng), icon màu chữ (đậm), tròn theo cạnh ngắn.
+      // Icon trong hình tròn: thông số như nút Audio (đợt dùng thử A7): nền thẻ, viền mảnh màu chữ,
+      // bóng nhẹ, tròn theo cạnh ngắn.
       if (obj.config?.shape === 'circle')
-        return { ...base, fill: 'token:color.card', color: 'token:color.ink', radius: short / 2 };
+        return {
+          ...base,
+          fill: 'token:color.card',
+          color: 'token:color.ink',
+          borderW: border.thin * u,
+          borderColor: 'token:color.ink',
+          radius: short / 2,
+          shadow: 'soft',
+        };
       return { ...base, color: 'token:color.primary' };
     case 'audio':
       // Nút Audio tròn: nền thẻ, viền mảnh màu chữ, bóng nhẹ (giống Icon tròn), SPEC §3.
@@ -125,11 +139,14 @@ export function themeDefaults(
         shadow: 'soft',
       };
     case 'video':
-      // Nút Video chữ nhật: nền tối, không viền, bóng nhẹ; dấu Play màu đỏ vẽ riêng.
+      // Nút Video chữ nhật (đợt dùng thử A6): thông số như nút Audio (nền thẻ, viền mảnh màu chữ,
+      // bóng nhẹ); dấu Play màu đỏ vẽ riêng (`color` = màu dấu Play).
       return {
         ...base,
-        fill: 'token:color.ink',
-        color: 'token:color.onPrimary',
+        fill: 'token:color.card',
+        color: 'token:color.danger',
+        borderW: border.thin * u,
+        borderColor: 'token:color.ink',
         radius: (frameTok.radius ?? 0) * u,
         shadow: 'soft',
       };
@@ -167,7 +184,13 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
   // Giá trị suy ra (SPEC §7.3): màu chữ theo theme tự đổi cho đủ tương phản trên nền của chính đối tượng.
   const item = obj.img?.items?.[index] ?? obj.img?.items?.[0];
   const solidBg = obj.type !== 'image' || (item?.kind ?? 'color') === 'color';
-  if (obj.style?.color === undefined && fill && solidBg && contrast(color, fill) < MIN_CONTRAST) {
+  if (
+    obj.type !== 'video' &&
+    obj.style?.color === undefined &&
+    fill &&
+    solidBg &&
+    contrast(color, fill) < MIN_CONTRAST
+  ) {
     const c = t.color;
     color = [c.ink, c.card, c.paper].reduce((best, x) =>
       contrast(x, fill) > contrast(best, fill) ? x : best,
@@ -187,7 +210,11 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
     borderW: s.borderW,
     borderColor: colorOf(theme, s.borderColor, 'line'),
     radius: s.radius,
-    shadow: shadows[s.shadow] ?? 'none',
+    shadow: tintShadow(
+      shadows[s.shadow] ?? 'none',
+      s.shadowColor ? colorOf(theme, s.shadowColor, 'ink') : null,
+    ),
+    fillImage: s.fillImage || null,
     opacity: s.opacity,
     strokeW: s.strokeW,
     cap: s.cap,

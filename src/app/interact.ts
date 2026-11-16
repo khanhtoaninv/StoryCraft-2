@@ -213,21 +213,11 @@ export function maxAudios(o: Obj): number {
   return Array.isArray(o.text) ? Math.max(1, o.text.length) : 1;
 }
 /**
- * Thêm một âm cho đối tượng (tệp tải lên, vào thư viện của course). Âm tự gán theo thứ tự:
- * âm đầu dùng chung, âm thứ n đi với hình / nội dung n.
+ * Thêm âm cho hình / nội dung đang hiện của đối tượng (tệp tải lên, vào thư viện của course).
+ * Âm n đi với hình / nội dung n (bản 5: không còn âm dùng chung).
  */
 export function addAudioFile(id: string, file: File) {
-  const { slideId, layerId } = here();
-  importAsset(file, 'audio', 'Thêm âm thanh', (d, ref) => {
-    const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id);
-    if (!o) return;
-    const list = [...(o.audios ?? [])];
-    const empty = list.findIndex((a) => !a);
-    if (empty >= 0) list[empty] = ref;
-    else if (list.length < maxAudios(o)) list.push(ref);
-    else return;
-    o.audios = list;
-  });
+  setAudioFileAt(id, store.getState().shown[id] ?? 0, file);
 }
 /** Thay tệp của âm thứ `index`. */
 export function setAudioFileAt(id: string, index: number, file: File) {
@@ -236,8 +226,9 @@ export function setAudioFileAt(id: string, index: number, file: File) {
     const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === id);
     if (!o) return;
     const list = [...(o.audios ?? [])];
-    while (list.length < index) list.push(null);
-    list[index] = ref;
+    const at = Math.min(Math.max(index, 0), maxAudios(o) - 1);
+    while (list.length < at) list.push(null);
+    list[at] = ref;
     o.audios = list;
   });
 }
