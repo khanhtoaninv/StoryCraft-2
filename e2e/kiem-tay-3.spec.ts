@@ -99,6 +99,8 @@ test('1: bài kiểm tra: chọn sai chỉ đánh dấu câu đã chọn; đáp 
 test('1: nút bóng đèn (bật ở Panel Chấm) hiện đáp án câu vừa làm', async ({ page }) => {
   await addObjects(page, [examQuiz()]);
   await selectInTree(page, 'Quiz');
+  // 0.7.11: mục "Chấm" của Quiz Card gập sẵn; mở ra rồi bật công tắc.
+  await panel(page).locator('.ui-section__head', { hasText: 'Chấm' }).click();
   await panel(page)
     .getByRole('switch', { name: /Nút bóng đèn/ })
     .click();

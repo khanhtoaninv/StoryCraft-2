@@ -501,6 +501,8 @@ test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi m
   // Đổi mẫu trong cùng dạng: nội dung giữ nguyên.
   await panel(page).getByRole('button', { name: 'Câu trước' }).click();
   await panel(page).getByTestId('sub-back').click();
+  // 0.7.11: "Dạng và mẫu" của Quiz Card gập sẵn; mở ra rồi chọn mẫu.
+  await panel(page).locator('.ui-section__head', { hasText: 'Dạng và mẫu' }).click();
   await panel(page).locator('button.pc-preset[data-preset="choice-tiles"]').click();
   data = await q();
   expect(data.preset).toBe('choice-tiles');
