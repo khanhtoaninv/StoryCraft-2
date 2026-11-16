@@ -7,7 +7,8 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 1. Đọc `docs/NHAT-KY.md` trước (mốc hiện tại, việc đã làm, việc dở dang, thảo luận chưa chốt, chỗ tự quyết, việc chờ duyệt).
 2. Đọc `docs/SPEC.md` (đặc tả sản phẩm) và `docs/KE-HOACH-DUNG.md` (các mốc).
 3. Chạy `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
-4. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
+4. Nếu nhật ký có mục "Đợt dùng thử theo đối tượng": đọc `docs/Y-KIEN-DUNG-THU.md`, rồi đọc doc Claude Docs gốc từ rev đã ghi (`sinceRev`) để thấy ý kiến người dùng mới nhập và phần "Kiểm tra lại các điều chỉnh đã code". Không tạo lại doc, không ghi đè dòng Ý kiến của người dùng. Báo: đã nhập tới đâu, ý kiến mới, mục chờ kiểm lại. Chỉ đồng bộ (chép vào bản chụp) khi người dùng nói "đồng bộ".
+5. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
 
 ### 2. Code (chỉ khi người dùng ra lệnh)
 - Chưa có lệnh "code" thì **không viết / sửa mã**: chỉ thảo luận, hỏi, thu thập và ghi lại vấn đề.
