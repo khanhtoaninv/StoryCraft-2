@@ -1141,6 +1141,8 @@ div.lt-lesson__title {
 .lt-noteed__tools + .lt-noteed__tools {
   right: auto;
   left: 0;
+  top: auto;
+  bottom: 100%;
 }
 .lt-noteed__atom:hover .lt-noteed__tools,
 .lt-noteed__atom:focus-within .lt-noteed__tools,

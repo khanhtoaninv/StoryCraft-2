@@ -732,6 +732,8 @@
 .pn-note-doc__atom .pn-note-doc__tools + .pn-note-doc__tools {
   right: auto;
   left: 0;
+  top: auto;
+  bottom: 100%;
 }
 .pn-note-doc__atom:hover .pn-note-doc__tools,
 .pn-note-doc__atom:focus-within .pn-note-doc__tools,
