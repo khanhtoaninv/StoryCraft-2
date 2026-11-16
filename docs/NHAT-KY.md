@@ -36,7 +36,7 @@ Theo `SPEC.md` bản 1.9 (§6.11, §6.12, §13 mục 6c). `formatVersion` giữ 
 - **Đã chạy:** typecheck (`tsc -b`), lint (0 lỗi, 2 cảnh báo cũ), prettier, `npm run build`; chạy app bằng script chụp ảnh (không phải bộ kiểm): khi dạy, soạn tại chỗ, bảng, thanh nổi, Lesson plan khi dạy đều hiện, không lỗi console. **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** (a) ca cũ có thể đỏ ở chỗ: bấm Đậm / Nghiêng / màu trong Note mà **chưa bôi chọn chữ** (nút nay ở thanh nổi); so vị trí / màu nền của nút số, nút Lesson plan / Take note (nay trong viên, nền trong suốt); nút media `note-add-video` / `note-add-audio` nay trong menu "+" (ẩn cho tới khi bấm "+"; `setInputFiles` vẫn chạy); đổi `box` bài học ra ngoài vùng an toàn; bấm đối tượng trên màn thao tác ngay sau khi bấm dòng Lesson plan / Take note (khung đang bị trình soạn phủ); hai `takenote`/`note-add-image` trùng `data-testid` giữa Panel và trình soạn tại chỗ nếu ca không khoanh vùng. (b) ca mới: thanh nổi dựa vào `selectionchange`; gắn liên kết dựa vào `execCommand('createLink')`; hoàn tác bằng vòng lặp Ctrl Z ở ca 5; `canUndo` = false sau khi mở course mẫu ở ca 8; tên vai trò `radio` "Take note" ở Panel.
 
-## Tự quyết (0.7.10) (chờ người dùng duyệt)
+## Tự quyết (0.7.10) (duyệt 16/11/2026: mục 1; mục 2–10 chờ duyệt)
 1. **Một lệnh "code" cho cả ba đợt nên chỉ tăng một số phiên bản** (`0.7.10`), như 0.7.9.
 2. **Tên bài và tên Task ở hàng trên, bên trái** (ảnh mẫu không có tên bài; tên Task trong ảnh nằm trong nội dung): giữ để giáo viên biết đang ở bài / Task nào và giữ `task-name`.
 3. **Thứ tự menu Task:** Hiện đáp án, Làm lại, rồi Focus ở sát ✕. Menu Task và ✕ cùng một hàng (câu nhận xét bị cụt "đẩy lên cao bằng menu…" hiểu là cao bằng nút ✕).
@@ -57,7 +57,7 @@ Người dùng nhận xét trên Claude Docs "Đánh giá mốc 7 và đề xu�
 3. **§3, §10.4:** Icon Note dùng chung trình soạn và khối mới. Khối mới: checklist, đường kẻ, bảng tối giản (thêm bớt hàng cột, không gộp ô), ảnh kéo chỉnh cỡ, liên kết.
 4. **Để mốc sau:** `@học sinh` trong Take note (cần dữ liệu lớp, học sinh, tài liệu học sinh gửi; định dạng lưu được chừa chỗ để thêm sau).
 
-### Tự quyết (đợt 7.8–7.10) (người dùng giao "tự quyết" 16/11/2026; chờ duyệt)
+### Tự quyết (đợt 7.8–7.10) (người dùng giao "tự quyết" 16/11/2026; người dùng duyệt cả 5 mục 16/11/2026)
 1. **Bỏ khỏi trình soạn so với Claude Docs:** code block, chip ngày, gạch ngang, bình luận, emoji, "rộng trang". Giữ bảng (tối giản) và liên kết theo trả lời "có" của người dùng. Lý do: soạn ngắn trên khung nhỏ khi dạy; mỗi công cụ thêm là thêm mã phải kiểm.
 2. **Không thêm thư viện soạn thảo**: mở rộng `DocEditor` hiện có (dự án không có thư viện nào; phương án đơn giản nhất). Bù lại phải tự làm bảng và chỉnh cỡ ảnh.
 3. **Không tăng `formatVersion`** (giữ 4): nội dung vẫn là chuỗi `body` / `plan` với thẻ cố định, schema không đổi; Take note ở IndexedDB không có `formatVersion`. Rủi ro: bản app cũ đọc tệp có thẻ mới sẽ bỏ khối lạ; chấp nhận vì app chỉ có một dòng phiên bản. Đổi ý thì tăng lên 5 kèm hàm chuyển.
@@ -106,7 +106,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 8 (đợt 6: rà soát, hoàn thiện vă
 - **Đã chạy:** typecheck (`tsc -b`), lint, prettier (xem commit). **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm (ca mới viết, chưa chạy lần nào):** (a) ca 1 dựa vào âm mẫu `a_say` dài khoảng 2 giây (phải kịp kiểm trước khi âm tự hết) và `sound.playing` = id đối tượng Audio; (b) ca 2 dựa vào khung xem nhanh của Video đường dẫn mp4 có thẻ `video`; (c) ca 3 dựa vào Block gốc có `data-oid` khi dạy và đối tượng tự do định vị theo góc Block gốc; (d) ca 4 dùng hành động `emit` và `window.__scPlay.events`; (e) ca 5 thoát Xem trước bằng Esc rồi sửa course và Xem trước lại.
 
-## Tự quyết (0.7.8) (chờ người dùng duyệt)
+## Tự quyết (0.7.8) (người dùng duyệt cả 3 mục, 16/11/2026)
 1. **Đợt 7.6 không sửa mã app:** kế hoạch ghi "sửa các điểm vỡ còn lại từ hồi quy", mà bản 0.7.7 đã xanh toàn bộ; điểm vỡ mới (nếu có) chỉ lộ khi chạy test hoặc kiểm tay, sẽ sửa ở lần "code" sau.
 2. **File kiểm tay mốc 7 viết ngay trong đợt 7.6** (bàn giao cũ ghi "sau khi xong cả mốc 7"): kế hoạch đợt 6 gồm "hoàn thiện bộ kiểm tay", và người dùng cần file này để nghiệm thu mốc. Đặt tệp riêng `KIEM-THU-TAY-MOC-7.md`, giữ nguyên `KIEM-THU-TAY.md` (bản 0.6.12).
 3. **Số phiên bản là `0.7.8`**, không phải `0.7.6` như kế hoạch (theo quy tắc "mỗi lần code tăng một"). `KE-HOACH-DUNG.md` còn ghi số theo kế hoạch gốc; không sửa (đã có lưu ý ở khối bàn giao).
@@ -231,7 +231,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-7.md` mục 5 và `SPEC.md` §6.9–6.11.
 - **Đã chạy:** typecheck (`tsc -b`), lint (2 cảnh báo có từ trước), prettier. **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** kiểm trình duyệt cũ mở layer bài học của course mẫu (`m5-player` dòng 107 và 520) nay có thêm Task 1 vẽ trên bài học; đã giữ nút ✕ bấm được, còn lại báo khi chạy test.
 
-## Tự quyết (0.7.3) (duyệt một phần 15/11/2026; mục 4–9 chờ duyệt)
+## Tự quyết (0.7.3) (duyệt 15/11/2026: mục 1 có sửa, 2, 5; duyệt 16/11/2026: mục 3, 4, 6–9)
 **Quyết định của người dùng (15/11/2026):**
 - **Mục 1 duyệt, có sửa:** đổi Task hoặc đóng bài học thì **dừng cả video lẫn âm đang phát** (không chỉ âm). Chưa làm mã: chờ lệnh "code".
 - **Mục 2 duyệt** (đổi Task đóng mọi khung nổi đang mở).
@@ -1065,5 +1065,6 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 16/11/2026 (phiên 11): chạy test `0.7.10`: đơn vị 343/343, trình duyệt 387/387 (lần đầu 386/387, sửa chồng nút công cụ bảng ở CSS). Đóng phiên: đẩy nhánh, gộp `main`.
 - 16/11/2026 (phiên 12): chạy lại toàn bộ bộ kiểm `0.7.10` (đơn vị 343/343, trình duyệt 387/387, `m2-editor` đạt). Code `0.7.11` (chưa chạy test): Panel cấp Quiz Card gập sẵn thêm "Dạng và mẫu" và "Chấm" (nhóm mục riêng `quiz`, không lẫn Content Card; `Panel.tsx`); thêm kiểm độ dài cấp Quiz Card ≤ 2 màn ở `e2e/m7-card-cap.spec.ts`. Chưa đóng phiên.
 - 16/11/2026 (phiên 12): đóng phiên. Ghi nhật ký (`0.7.11` chưa chạy test); đẩy nhánh `claude/mo-phien-j3ytmb` rồi gộp `main`.
+- 16/11/2026 (phiên 13): người dùng duyệt tự quyết qua doc "Tự quyết cần duyệt": 0.7.10 mục 1 (mục 2–10 chưa tick); đợt 7.8–7.10 cả 5 mục; 0.7.8 cả 3 mục; 0.7.3 mục 1 (có sửa), 2, 3, 4, 5, 6, 7, 8, 9. Chỉ sửa tài liệu, không code, không đổi phiên bản.
 - 16/11/2026 (phiên 12): chạy test `0.7.11`: đơn vị 343/343, trình duyệt 385/387 (hai test giả định mục Quiz Card đang mở). Code `0.7.12` (chưa chạy test): sửa hai test mở mục "Chấm" / "Dạng và mẫu" trước khi thao tác; không đổi mã ứng dụng.
 - 16/11/2026 (phiên 12): chạy test `0.7.12`: đơn vị 343/343, trình duyệt 387/387, xanh. Đóng phiên: đẩy nhánh `claude/mo-phien-j3ytmb`, gộp `main`.
