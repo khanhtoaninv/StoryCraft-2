@@ -305,7 +305,9 @@ test('6. Alt + ↓ / ↑ đổi Task, giữ đối tượng cùng tên và phầ
   const q4 = (await objs(page)).find((o) => o.type === 'quizCard');
   expect(st.sel).toEqual([q4.id]);
   expect(st.part).toBe('q');
-  await expect(panel(page).getByTestId('panel-head')).toContainText('Quiz Card');
+  // Đang ở phần của card: Panel cấp con, đường dẫn có tên card.
+  await expect(panel(page).getByTestId('breadcrumb')).toContainText('Quiz Card');
+  await expect(panel(page).getByTestId('sub-title')).toHaveText(/^Câu 1/);
   // Task cuối: Alt + ↓ không đi đâu.
   await page.keyboard.press('Alt+ArrowDown');
   expect((await state(page)).layerId).toBe('tk4');

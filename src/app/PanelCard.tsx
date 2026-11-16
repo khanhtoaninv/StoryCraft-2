@@ -815,6 +815,7 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
             path="media.img"
             value={card.media?.img}
             testId="card-img-file"
+            partOn="img"
           />
           <Row label="Khung cắt">
             <NumberField
@@ -888,7 +889,14 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
     case 'audio':
       body = (
         <>
-          <AssetRow o={o} label="Âm thanh" type="audio" path="media.aud" value={card.media?.aud} />
+          <AssetRow
+            o={o}
+            label="Âm thanh"
+            type="audio"
+            path="media.aud"
+            value={card.media?.aud}
+            partOn="aud"
+          />
           <p className="empty">Chưa có tệp thì máy đọc Tiêu đề.</p>
         </>
       );
@@ -917,6 +925,7 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
             type="image"
             path="media.who"
             value={card.media?.who}
+            partOn="who"
           />
         </>
       );
@@ -924,7 +933,14 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
     default:
       body =
         def.key === 'play' ? (
-          <AssetRow o={o} label="Video" type="video" path="media.play" value={card.media?.play} />
+          <AssetRow
+            o={o}
+            label="Video"
+            type="video"
+            path="media.play"
+            value={card.media?.play}
+            partOn="play"
+          />
         ) : (
           text(def.key, def.label, def.key === 'sub' || def.key === 'ex' ? 3 : 2)
         );

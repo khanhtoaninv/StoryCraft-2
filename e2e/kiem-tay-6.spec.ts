@@ -81,7 +81,8 @@ test('H7: bấm Câu hỏi của Quiz Card thì cả khối "Câu và đáp án"
       const b = (await head.boundingBox())!;
       return b.y - p.y;
     })
-    .toBeLessThan(80);
+    // Panel Câu: đầu câu (‹ ›) và mục Câu hỏi ở đầu vùng nhìn.
+    .toBeLessThan(200);
   const p = (await panel(page).boundingBox())!;
   expect((await head.boundingBox())!.y).toBeGreaterThanOrEqual(p.y - 1);
   expect((await stepper.boundingBox())!.y).toBeGreaterThanOrEqual(p.y - 1);
@@ -235,6 +236,8 @@ test('Gen Âm cho Content Card: tệp gán vào media.aud, phần âm được b
 }) => {
   await withKey(page);
   const cc = await insert(page, 'Content Card', 'media-vertical');
+  // Âm của card nằm ở Panel phần "Nút nghe"; tạo âm thì phần tự bật (SPEC §8.5.1).
+  await cardPart(page, 'aud');
   await gen(page, 'Hello Tom.');
   await expect
     .poll(async () => (await objByName(page, cc.name)).card.media?.aud)
@@ -260,8 +263,9 @@ test('Gen Âm cho Quiz Card: Âm chung và Âm thanh câu hỏi, mỗi chỗ m�
   await expect
     .poll(async () => (await objByName(page, card.name)).quiz.shared?.audio)
     .toMatch(/^asset:/);
-  // Khối đầu đã dùng: nút "Tạo âm…" còn lại đầu tiên là của âm câu hỏi.
-  await gen(page, 'Câu một.', 1);
+  // Âm câu hỏi nằm ở Panel Câu.
+  await cardPart(page, 'ques');
+  await gen(page, 'Câu một.', 0);
   await expect
     .poll(async () => (await objByName(page, card.name)).quiz.questions[0].media?.audio)
     .toMatch(/^asset:/);

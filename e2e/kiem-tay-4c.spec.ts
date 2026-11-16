@@ -13,6 +13,7 @@ import {
   selectInTree,
   tool,
   cardPart,
+  openSection,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -100,6 +101,7 @@ test('D2: Bố cục đáp án Mẫu / Dọc / Ngang; Ngang mặc định bằng
   page,
 }) => {
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
+  await cardPart(page, 'ques');
   const lay = panel(page).getByLabel('Bố cục đáp án');
   await expect(lay.getByRole('radio', { name: 'Mẫu' })).toBeChecked();
   await expect(panel(page).getByLabel('Số cột', { exact: true })).toHaveCount(0);
@@ -259,6 +261,7 @@ test('F11: màu nhãn Auto theo màu nhấn; chọn riêng thì đổi, Auto qua
   const card = await insert(page, 'Content Card', 'media-vertical');
   const chip = canvas(page).locator('.lc-chip:not(.lc-corner):not(.lc-dur)').first();
   await expect(chip).toHaveCSS('background-color', rgb(C.primary));
+  await openSection(page, 'Kiểu');
   const field = panel(page).getByRole('button', { name: 'Màu nhãn', exact: true });
   await expect(field).toContainText('Auto');
   await field.click();

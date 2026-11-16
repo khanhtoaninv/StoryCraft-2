@@ -79,15 +79,15 @@ test('mục gập sẵn của card không làm gập mục cùng tên của đ�
   await pick(page, CARD);
   expect((await sections(page)).find((s) => s.title === 'Kích thước và vị trí')?.open).toBe(false);
   // Chọn một đối tượng khác loại ở cùng layer: mục Kích thước vẫn mở như cũ.
-  const other = await page.evaluate(
-    () =>
-      (window as any).__sc.store.layer.objects.find(
-        (o: any) =>
-          o.type !== 'contentCard' && o.type !== 'quizCard' && o.type !== 'block' && !o.parent,
-      )?.id,
-  );
+  const other = await page.evaluate(() => {
+    const st = (window as any).__sc.store;
+    st.gotoSlide('sl1');
+    st.gotoLayer('ly_base1');
+    const o = st.layer.objects.find((x: any) => x.type === 'image' && !x.parent);
+    if (o) st.select([o.id]);
+    return o?.id;
+  });
   expect(other).toBeTruthy();
-  await page.evaluate((id) => (window as any).__sc.store.select([id]), other);
   expect((await sections(page)).find((s) => s.title === 'Kích thước và vị trí')?.open).toBe(true);
 });
 

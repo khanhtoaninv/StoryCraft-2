@@ -199,8 +199,11 @@ test('D4: mọi âm trong Quiz Card có mục Script ngay dưới âm đó; scri
   );
   const scripts = panel(page).getByTestId('script-section');
   await expect(panel(page).getByRole('heading', { name: 'Script âm chung' })).toBeVisible();
+  // Âm của câu hỏi nằm ở Panel Câu (SPEC §8.5.1).
+  await cardPart(page, 'ques');
   await expect(panel(page).getByRole('heading', { name: 'Script âm thanh câu hỏi' })).toBeVisible();
-  expect(await scripts.count()).toBeGreaterThanOrEqual(2);
+  await cardPart(page, 'shared');
+  expect(await scripts.count()).toBeGreaterThanOrEqual(1);
 
   const first = scripts.first();
   await expect(first.getByTestId('script-lines').locator('li')).toHaveCount(2);

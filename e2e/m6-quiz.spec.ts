@@ -515,7 +515,7 @@ test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi m
   // Sửa câu hỏi tại chỗ.
   await canvas(page).locator('.lq-prompt__text').dblclick();
   await page.keyboard.type('Which one?');
-  await panel(page).getByTestId('panel-head').click();
+  await panel(page).getByTestId('sub-title').click();
   expect((await q()).questions[0].prompt).toBe('Which one?');
 });
 

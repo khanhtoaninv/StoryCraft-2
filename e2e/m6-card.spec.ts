@@ -227,7 +227,8 @@ test('hình thức lấy từ theme; chỉnh riêng từng ô và "về theme"',
   await expect(root(page).locator('.lc-badge')).toHaveCSS('background-color', rgb(c.primary));
   await expect(root(page)).toHaveCSS('border-top-left-radius', '20px');
   // Chỉnh riêng bo góc: có dấu chỉnh riêng, về theme được.
-  // Mục Kiểu mở sẵn (bản 0.6.9).
+  // Mục Kiểu của card gập sẵn (bản 0.7.9): mở ra rồi chỉnh.
+  await panel(page).getByRole('button', { name: 'Kiểu', exact: true }).click();
   await panel(page).getByLabel('Bo góc').fill('4');
   await panel(page).getByLabel('Bo góc').blur();
   await expect(root(page)).toHaveCSS('border-top-left-radius', '4px');
