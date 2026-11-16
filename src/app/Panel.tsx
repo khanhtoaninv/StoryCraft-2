@@ -1778,6 +1778,8 @@ const CARD_CLOSED = [
   'Âm thanh',
   'Hiệu ứng',
 ] as const;
+/** Quiz Card dài hơn Content Card: gập sẵn thêm "Dạng và mẫu" và "Chấm" để Panel cấp card còn ~2 màn. */
+const QUIZ_CLOSED = [...CARD_CLOSED, 'Dạng và mẫu', 'Chấm'] as const;
 
 export function Panel({ width }: { width: number }) {
   const sel = useEditor((s) => s.sel);
@@ -1941,7 +1943,10 @@ export function Panel({ width }: { width: number }) {
       {objs.length > 0 &&
         (isCard ? (
           // Mục của card nhớ trạng thái gập riêng; các mục ít dùng gập sẵn (SPEC §8.5.1).
-          <SectionGroup id="card" closed={CARD_CLOSED}>
+          <SectionGroup
+            id={one?.type === 'quizCard' ? 'quiz' : 'card'}
+            closed={one?.type === 'quizCard' ? QUIZ_CLOSED : CARD_CLOSED}
+          >
             {sub ? (
               <div data-testid="card-sub" data-level={sub.level}>
                 <CardSubPanel o={one!} lv={sub} />

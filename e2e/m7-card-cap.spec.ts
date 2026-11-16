@@ -155,6 +155,12 @@ test('Quiz Card cấp card: có mục Phần, Câu, Chấm; không còn "Câu v�
   for (const t of ['Câu và đáp án', 'Chữ của card', 'Nội dung chung'])
     expect(titles).not.toContain(t);
   expect(secs.find((s) => s.title === 'Kiểu')?.open).toBe(false);
+  // 0.7.11: Quiz Card gập sẵn thêm "Dạng và mẫu" và "Chấm"; "Phần" và "Câu" vẫn mở.
+  for (const t of ['Dạng và mẫu', 'Chấm'])
+    expect(secs.find((s) => s.title === t)?.open).toBe(false);
+  for (const t of ['Phần', 'Câu']) expect(secs.find((s) => s.title === t)?.open).toBe(true);
+  // Cấp Quiz Card không quá 2 màn ở khung 1280 × 720.
+  expect(await panel(page).evaluate((e) => e.scrollHeight / e.clientHeight)).toBeLessThanOrEqual(2);
   await expect(panel(page).locator('[data-question]')).toHaveCount(
     (await quizOf(page)).questions.length,
   );
