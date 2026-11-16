@@ -1,49 +1,65 @@
-# Ý kiến dùng thử: nhóm D đến J (nhập tay)
+# Ý kiến dùng thử: nhóm D đến J
 
-Tệp này để bạn dán ý kiến cho nhóm D đến J, vì chưa đọc được doc Claude Docs gốc.
-Nhập theo mẫu: một mục cho mỗi ý kiến, ghi số mục và nội dung. Không cần định dạng đẹp.
-Khi nhập xong, bảo tôi đọc tệp này. Tôi sẽ chép sang `docs/Y-KIEN-DUNG-THU.md` và không sửa các nhóm đã nhập.
-
-Mẫu một mục:
-- **D1.** Ý kiến của bạn ở đây.
-
----
+Gõ ý kiến ngay dưới từng mã. Mỗi dòng là một ý kiến, bắt đầu bằng mã (D1, D2…).
+Không có ý kiến thì để trống. Không cần xóa dòng mẫu, chỉ thêm chữ vào sau mã.
+Nhập xong, bảo tôi đọc tệp này để chép sang `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Nhóm D
 
-- **D1.**
-- **D2.**
+D1.
+
+D2.
+
+D3.
 
 ## Nhóm E
 
-- **E1.**
-- **E2.**
+E1.
+
+E2.
+
+E3.
 
 ## Nhóm F
 
-- **F1.**
-- **F2.**
+F1.
+
+F2.
+
+F3.
 
 ## Nhóm G
 
-- **G1.**
-- **G2.**
+G1.
+
+G2.
+
+G3.
 
 ## Nhóm H
 
-- **H1.**
-- **H2.**
+H1.
+
+H2.
+
+H3.
 
 ## Nhóm I
 
-- **I1.**
-- **I2.**
+I1.
+
+I2.
+
+I3.
 
 ## Nhóm J
 
-- **J1.**
-- **J2.**
+J1.
 
-## Ghi chú khác (không thuộc nhóm nào)
+J2.
 
--
+J3.
+
+## Ghi chú khác
+
+(ý kiến không thuộc nhóm nào)
