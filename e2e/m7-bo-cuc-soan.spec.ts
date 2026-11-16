@@ -202,7 +202,7 @@ test('5. Checklist, đường kẻ, bảng: thêm, sửa, lưu, hoàn tác; khi 
   const before = await plan(page);
   // Checklist: đổi kiểu khối, Enter tạo mục mới, bấm ô để đánh dấu.
   await typeLast(ed, 'In phiếu');
-  await ed.getByLabel('Kiểu khối').selectOption('todo');
+  await ed.getByTestId('doc-todo').click();
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await page.keyboard.type('Mượn loa');
@@ -210,13 +210,11 @@ test('5. Checklist, đường kẻ, bảng: thêm, sửa, lưu, hoàn tác; khi 
   await expect.poll(() => plan(page)).toContain('<p data-todo="0">Mượn loa</p>');
   await ed.getByTestId('doc-check').first().click();
   await expect.poll(() => plan(page)).toMatch(/<p data-todo="1">[^<]*In phiếu<\/p>/);
-  // Đường kẻ và bảng từ menu "+".
+  // Đường kẻ và bảng từ nút trên thanh (đợt D–L 3: không còn menu "+").
   await typeLast(ed, '');
-  await ed.getByTestId('doc-more').click();
   await ed.getByTestId('doc-add-hr').click();
   await expect.poll(() => plan(page)).toContain('<hr>');
   await typeLast(ed, '');
-  await ed.getByTestId('doc-more').click();
   await ed.getByTestId('doc-add-table').click();
   await expect(ed.getByTestId('doc-table')).toHaveCount(1);
   const cell = (y: number, x: number) =>
@@ -262,7 +260,7 @@ test('5. Checklist, đường kẻ, bảng: thêm, sửa, lưu, hoàn tác; khi 
   expect(await plan(page)).toBe(before);
 });
 
-test('6. Ảnh trong Lesson plan: đổi độ rộng ở Panel và kéo tay cầm khi soạn tại chỗ', async ({
+test('6. Ảnh trong Lesson plan: đổi chiều cao ở Panel và bằng tay cầm khi soạn tại chỗ', async ({
   page,
 }) => {
   await openSample(page);
@@ -275,25 +273,27 @@ test('6. Ảnh trong Lesson plan: đổi độ rộng ở Panel và kéo tay c�
     buffer: Buffer.from(PNG, 'base64'),
   });
   await expect.poll(() => plan(page)).toMatch(/<figure data-kind="image" data-src="asset:[^"]+">/);
-  await ed.getByLabel(/^Độ rộng ảnh ở khối \d+ \(%\)$/).fill('50');
+  await ed.getByLabel(/^Chiều cao ảnh ở khối \d+/).fill('50');
   await expect
     .poll(() => plan(page))
-    .toMatch(/data-kind="image" data-src="asset:[^"]+" data-w="50"/);
-  // Soạn tại chỗ: ảnh vẽ thật, tay cầm đổi cỡ bằng phím mũi tên (mỗi lần 5 %).
+    .toMatch(/data-kind="image" data-src="asset:[^"]+" data-h="50"/);
+  // Soạn tại chỗ: ảnh vẽ thật, tay cầm đổi chiều cao bằng phím mũi tên (mỗi lần 5 %).
   const pic = stageInfo(page).getByTestId('doc-pic');
-  await expect(pic).toHaveAttribute('data-w', '50');
+  await expect(pic).toHaveAttribute('data-h', '50');
   await stageInfo(page).getByTestId('doc-pic-handle').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(() => plan(page)).toMatch(/data-w="55"/);
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await expect.poll(() => plan(page)).toMatch(/data-w="45"/);
-  // Khi dạy ảnh hiện đúng độ rộng.
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => plan(page)).toMatch(/data-h="55"/);
+  await stageInfo(page).getByTestId('doc-pic-handle').focus();
+  await page.keyboard.press('ArrowUp');
+  await stageInfo(page).getByTestId('doc-pic-handle').focus();
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => plan(page)).toMatch(/data-h="45"/);
+  // Khi dạy ảnh hiện đúng chiều cao khung (45 % bề rộng trang).
   await preview(page);
   await pobj(page, 'o_start').click();
   await frame(page).getByTestId('lesson-plan').click();
   const fig = frame(page).getByTestId('lesson-info').locator('.lt-doc__fig[data-kind="image"]');
-  expect(await fig.evaluate((el) => (el as HTMLElement).style.width)).toBe('45%');
+  expect(await fig.evaluate((el) => (el as HTMLElement).style.aspectRatio)).toBe('100 / 45');
 });
 
 test('7. Soạn tại chỗ: chọn dòng ở thanh bên thì khung chuyển sang soạn; Esc, đổi Task, Xong thì thoát', async ({
@@ -362,7 +362,7 @@ test('8. Take note soạn tại chỗ: lưu ở kho riêng, không vào course; 
   await expect(stageInfo(page).getByTestId('note-add-image')).toHaveCount(0);
   const saved0 = JSON.stringify((await slide(page)).layers);
   const last = await typeLast(stageInfo(page), 'GHI-CHU-TAI-CHO');
-  await stageInfo(page).getByLabel('Kiểu khối').selectOption('todo');
+  await stageInfo(page).getByTestId('doc-todo').click();
   await last.page().keyboard.press('End');
   await page.getByTestId('breadcrumb').click({ position: { x: 2, y: 2 } });
   await expect.poll(() => stored(page)).toContain('<p data-todo="0">GHI-CHU-TAI-CHO</p>');

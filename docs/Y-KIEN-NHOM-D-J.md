@@ -384,3 +384,11 @@ Mỗi lần code xong, từng mục đã sửa sẽ được thêm vào đây đ
 - [ ] D2-2: không còn tên bài, nhãn bài, tên Task trên khung; Panel layer bài học không còn mục Bài.
 - [ ] D2-2: nội dung Task bắt đầu dưới menu Task (Task mới, hoặc Task cũ sau khi đặt lại khung).
 - [ ] H2: layer phụ tạo trong Task có khung bằng khung bài học; Video / Note / Script mở trong Task to bằng khung bài học.
+
+### Bản 0.7.16 (đợt 3)
+- [ ] D4-1: thanh công cụ một hàng, toàn icon, không còn nút "+": [Đoạn ▾] · Ảnh · Audio · Video · Liên kết · Bảng · Bullet ▾ · Checklist · Dropdown · Ngày · Đường kẻ. Take note không có Ảnh / Audio / Video.
+- [ ] D4-1: bấm Ảnh / Audio / Video mở bảng nhỏ có nút "Tải lên" và ô dán link.
+- [ ] D4-1: ô kiểu chữ chỉ còn Đoạn, Tiêu đề 1–3; cỡ tiêu đề đều hơn (50 / 41 / 36 / 33).
+- [ ] D4-1: Bullet gộp • và 1. (mũi tên để chọn, nhớ lần gần nhất); Checklist là nút riêng; Dropdown là khối bấm tiêu đề để xổ nội dung; Ngày chèn chip ngày.
+- [ ] D4-1: ảnh rộng hết trang, kéo vạch dưới ảnh để đổi chiều cao; nháy đúp vào ảnh để thu phóng, dời tâm; "Vừa ảnh" để khung theo đúng tỉ lệ ảnh.
+- [ ] Ghi chú: nút Đường kẻ được giữ lại ở cuối thanh (không có trong danh sách bạn nêu) để không mất tính năng đang có. Muốn bỏ thì báo.

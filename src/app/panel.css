@@ -517,8 +517,58 @@
   background: var(--ui-surfaceAlt);
 }
 .pn-note-doc__kind {
-  flex: 1;
+  flex: 0 1 96px;
   min-width: 0;
+}
+/* Thanh soạn (đợt D–L 3): nhóm nút icon, bảng nhỏ chèn media / link / ngày, khối gập. */
+.pn-note-doc__grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.pn-note-doc__bar .pn-note-doc__btn,
+.pn-note-doc__ins .pn-note-doc__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  min-width: 28px;
+  padding: 0 var(--ui-space-1);
+}
+.pn-note-doc__bar .pn-note-doc__caret {
+  min-width: 16px;
+  padding: 0;
+}
+.pn-note-doc__btn[aria-pressed='true'] {
+  background: var(--ui-selection);
+}
+.pn-note-doc__fold {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  font-size: var(--ui-size-sm);
+  line-height: 1.5;
+}
+.pn-note-doc__foldtitle,
+.pn-note-doc__foldbody {
+  min-height: 1.5em;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pn-note-doc__foldtitle {
+  font-weight: 700;
+}
+.pn-note-doc__foldtitle::before {
+  content: '▾ ';
+}
+.pn-note-doc__foldbody {
+  padding-left: 1.2em;
+}
+.pn-note-doc__foldbody[data-empty]:not(:focus)::before,
+.pn-note-doc__foldtitle[data-empty]:not(:focus)::after {
+  content: attr(data-placeholder);
+  color: var(--ui-textMuted);
 }
 .pn-note-doc__page {
   margin: 0;

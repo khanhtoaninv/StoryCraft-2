@@ -2,7 +2,6 @@
 // của layer bài học (SPEC §6.12). Phần soạn dùng chung nằm ở src/lecture/DocEditor.tsx; tệp này là lớp
 // vỏ của Panel (nút chèn ảnh / video / audio, hàng media) và chỗ lưu của từng loại. Nội dung thuộc
 // course đi qua hàm chỉnh sửa trung tâm; Take note lưu ở kho riêng theo tài khoản, ngoài course.
-import { Icon } from '../ui/Icon';
 import type { CSSProperties, ReactNode } from 'react';
 import { draftLayer } from '../core/store';
 import type { Course, Layer, NoteData, Obj } from '../core/types';
@@ -23,13 +22,19 @@ import { confirmDialog } from '../ui/overlay';
 import { importAsset } from './commands';
 import { notes, store, useEditor } from './ctx';
 import { setConfig } from './interact';
-import { assetName, attachAsset, FileButton } from './panelKit';
+import { assetName, attachAsset } from './panelKit';
 import { setLesson } from './taskOps';
 
 const MEDIA_LABEL: Record<MediaKind, string> = { image: 'Ảnh', video: 'Video', audio: 'Audio' };
 /** Tên khối trong câu hỏi xóa. */
 const blockLabel = (b: DocBlock) =>
-  b.t === 'fig' ? MEDIA_LABEL[b.kind] : b.t === 'table' ? 'Bảng' : 'Đường kẻ';
+  b.t === 'fig'
+    ? MEDIA_LABEL[b.kind]
+    : b.t === 'table'
+      ? 'Bảng'
+      : b.t === 'fold'
+        ? 'Khối gập'
+        : 'Đường kẻ';
 
 /** Lớp vỏ của trình soạn: ở Panel (token UI của app) hoặc trong khung bài học trên màn thao tác. */
 export interface DocSkin {
@@ -115,74 +120,15 @@ export function AppDocEditor({
                   ? 'Tệp vẫn còn trong thư viện của course.'
                   : b.t === 'table'
                     ? 'Chữ trong các ô sẽ mất.'
-                    : undefined,
+                    : b.t === 'fold'
+                      ? 'Tiêu đề và nội dung của khối sẽ mất.'
+                      : undefined,
             confirmLabel: what === 'block' ? 'Xóa' : 'Bớt',
             danger: true,
           })
         ).ok
       }
-      quickBar={
-        addMedia &&
-        ((h) => (
-          <FileButton
-            label="Thêm ảnh"
-            icon={<Icon name="image" />}
-            accept="image/*"
-            testId="note-add-image"
-            className={skin.fileClass}
-            onMouseDown={h.keep}
-            onFile={(f) => addMedia(f, 'image', h.caret())}
-          />
-        ))
-      }
-      insertBar={
-        addMedia &&
-        ((h) => (
-          <>
-            <FileButton
-              label="Thêm video (tải tệp lên)"
-              icon={<Icon name="video" />}
-              accept="video/*"
-              testId="note-add-video"
-              className={skin.fileClass}
-              onMouseDown={h.keep}
-              onFile={(f) => addMedia(f, 'video', h.caret())}
-            />
-            <button
-              type="button"
-              className={skin.fileClass}
-              aria-label="Thêm video bằng link"
-              title="Thêm video bằng link"
-              data-testid="note-add-link-video"
-              onMouseDown={h.keep}
-              onClick={async () => {
-                const r = await confirmDialog({
-                  title: 'Thêm video bằng link',
-                  input: {
-                    label: 'Link video',
-                    value: '',
-                    placeholder: 'https://… (kể cả YouTube)',
-                  },
-                  confirmLabel: 'Thêm',
-                });
-                const url = r.value.trim();
-                if (r.ok && url) h.insert({ t: 'fig', kind: 'video', src: url });
-              }}
-            >
-              <Icon name="linkVideo" />
-            </button>
-            <FileButton
-              label="Thêm audio"
-              icon={<Icon name="volume" />}
-              accept="audio/*"
-              testId="note-add-audio"
-              className={skin.fileClass}
-              onMouseDown={h.keep}
-              onFile={(f) => addMedia(f, 'audio', h.caret())}
-            />
-          </>
-        ))
-      }
+      addFile={addMedia}
       figRow={
         !skin.compactFig
           ? undefined
@@ -198,13 +144,13 @@ export function AppDocEditor({
                   <input
                     type="range"
                     className="pn-note-doc__w"
-                    aria-label={`Độ rộng ảnh ở khối ${i + 1} (%)`}
-                    title={`Độ rộng ảnh: ${b.w ?? 100} %`}
-                    min={20}
-                    max={100}
+                    aria-label={`Chiều cao ảnh ở khối ${i + 1} (% bề rộng trang)`}
+                    title={`Chiều cao ảnh: ${b.h ?? 'theo ảnh'}${b.h ? ' % bề rộng trang' : ''}`}
+                    min={10}
+                    max={200}
                     step={5}
-                    value={b.w ?? 100}
-                    onChange={(e) => t.setWidth(Number(e.target.value))}
+                    value={b.h ?? 56}
+                    onChange={(e) => t.setHeight(Number(e.target.value))}
                   />
                 )}
                 <span className="pn-note-doc__tools">
@@ -231,7 +177,7 @@ export function AppDocEditor({
 const HINT = (
   <p className="pn-note">
     Enter: đoạn mới. Backspace ở đầu đoạn: nối với đoạn trên. Bôi chọn chữ để đậm, nghiêng, đổi màu,
-    gắn liên kết. Nút + thêm đường kẻ, bảng, video, audio tại chỗ con trỏ.
+    gắn liên kết. Các nút trên thanh chèn ảnh, audio, video, bảng, khối gập, ngày tại chỗ con trỏ.
   </p>
 );
 

@@ -1178,28 +1178,117 @@ div.lt-lesson__title {
   position: relative;
   display: block;
   max-width: 100%;
+  border-radius: var(--ne-r);
+  overflow: hidden;
 }
 .lt-noteed__pic > img {
   display: block;
   width: 100%;
-  border-radius: var(--ne-r);
 }
+.lt-noteed__pic[data-crop] {
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+  cursor: grab;
+  touch-action: none;
+}
+/* Tay nắm đổi chiều cao: vạch ngang ở mép dưới ảnh. */
 .lt-noteed__handle {
   position: absolute;
-  top: 0;
-  right: 0;
+  left: 30%;
+  right: 30%;
   bottom: 0;
-  width: var(--ne-gap);
+  height: var(--ne-gap);
   border-radius: var(--ne-r);
   background: currentColor;
   opacity: 0;
-  cursor: ew-resize;
+  cursor: ns-resize;
   touch-action: none;
 }
 .lt-noteed__fig:hover .lt-noteed__handle,
 .lt-noteed__fig[data-current] .lt-noteed__handle,
 .lt-noteed__handle:focus-visible {
   opacity: 0.5;
+}
+.lt-noteed__croptools {
+  position: absolute;
+  left: var(--ne-gap);
+  bottom: var(--ne-gap);
+  display: flex;
+  align-items: center;
+  gap: var(--ne-gap);
+  padding: calc(var(--ne-gap) / 2);
+  border-radius: var(--ne-r);
+  background: var(--ne-bg);
+  font-size: var(--ne-p);
+  cursor: default;
+}
+/* Thanh soạn một hàng: nhóm nút, nút có chữ (trong bảng nhỏ), nút mũi tên hẹp. */
+.lt-noteed__grp {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ne-gap) / 3);
+  padding-left: calc(var(--ne-gap) / 2);
+  border-left: 1px solid var(--ne-line);
+}
+.lt-noteed__bar .lt-noteed__kind,
+.lt-noteed__bar .lt-noteed__btn,
+.lt-noteed__ins .lt-noteed__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--ne-gap) / 2);
+  font-size: calc(var(--ne-p) * 0.8);
+  font-weight: 600;
+}
+.lt-noteed__bar .lt-noteed__btn {
+  padding: 0;
+  width: var(--ne-ctl);
+}
+.lt-noteed__bar .lt-noteed__btn[data-testid='stage-info-close'] {
+  width: auto;
+  padding: 0 var(--ne-gap);
+}
+.lt-noteed__bar .lt-noteed__caret {
+  width: calc(var(--ne-ctl) * 0.55);
+  min-width: 0;
+  border-left: 0;
+  margin-left: calc(var(--ne-gap) / -3);
+}
+.lt-noteed__btn[aria-pressed='true'] {
+  background: var(--ne-line);
+}
+.lt-noteed__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* Khối gập ("Dropdown") khi sửa: tiêu đề đậm, nội dung thụt vào. */
+.lt-noteed__fold {
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  padding: calc(var(--ne-gap) / 2) var(--ne-gap);
+  font-size: var(--ne-p);
+  line-height: 1.45;
+}
+.lt-noteed__foldtitle,
+.lt-noteed__foldbody {
+  min-height: 1.45em;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lt-noteed__foldtitle {
+  font-weight: 700;
+}
+.lt-noteed__foldtitle::before {
+  content: '▾ ';
+}
+.lt-noteed__foldbody {
+  padding-left: 1.2em;
+}
+.lt-noteed__foldbody[data-empty]:not(:focus)::before,
+.lt-noteed__foldtitle[data-empty]:not(:focus)::after {
+  content: attr(data-placeholder);
+  color: var(--ne-muted);
 }
 .lt-noteed__chip {
   display: inline-block;
@@ -1243,4 +1332,31 @@ div.lt-lesson__title {
 .lt-noteed__sw:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+/* Chip ngày trong nội dung (trình soạn và lúc xem). */
+.lt-date {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 0.5em;
+  font-size: 0.9em;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+/* Khối gập ("Dropdown") lúc xem. */
+.lt-doc__fold {
+  border: 1px solid;
+  border-radius: 0.4em;
+  padding: 0.3em 0.6em;
+}
+.lt-doc__fold > summary {
+  cursor: pointer;
+}
+.lt-doc__foldbody {
+  padding: 0.3em 0 0 1.2em;
+  white-space: pre-wrap;
+}
+.lt-doc__fig[data-kind='image'] > img {
+  display: block;
 }

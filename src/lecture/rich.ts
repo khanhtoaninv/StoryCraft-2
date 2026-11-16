@@ -1,6 +1,6 @@
 // Chữ có định dạng trong dòng (SPEC §3, Text): đậm, nghiêng, gạch chân, màu, cỡ, liên kết.
 // Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">,
-// <a href="http(s)://… | mailto:…">.
+// <a href="http(s)://… | mailto:…">, <time datetime="YYYY-MM-DD"> (chip ngày của trình soạn).
 // Chuỗi không có thẻ nào là chữ thường (giữ nguyên dữ liệu cũ). Xuống dòng là ký tự "\n".
 export interface Run {
   text: string;
@@ -13,10 +13,31 @@ export interface Run {
   size?: number;
   /** Liên kết (SPEC §6.12): chỉ `http`, `https`, `mailto`. */
   href?: string;
+  /** Chip ngày (SPEC §6.12, đợt D–L 3): ngày dạng `YYYY-MM-DD`; chữ của đoạn là ngày đã định dạng. */
+  date?: string;
 }
 
-const TAG = /<(\/?)(b|i|u|span|a)((?:\s+(?:data-(?:color|size)|href)="[^"<>]*")*)\s*>/g;
-export const isRich = (s: string): boolean => /<(b|i|u|span|a)[\s>]/.test(s);
+const TAG =
+  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size)|href|datetime)="[^"<>]*")*)\s*>/g;
+export const isRich = (s: string): boolean => /<(b|i|u|span|a|time)[\s>]/.test(s);
+
+/** Ngày hợp lệ dạng `YYYY-MM-DD`; sai trả null. */
+export function safeDate(raw: string | null | undefined): string | null {
+  const s = (raw ?? '').trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3]
+    ? s
+    : null;
+}
+/** Ngày hiển thị kiểu vi-VN: `DD/MM/YYYY`. */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+/** Chuỗi chuẩn của một chip ngày. */
+export const dateChip = (iso: string) => `<time datetime="${iso}">${formatDate(iso)}</time>`;
 
 /** Địa chỉ liên kết được phép: `http`, `https`, `mailto`; còn lại (kể cả `javascript:`) trả null. */
 export function safeHref(raw: string | null | undefined): string | null {
@@ -36,9 +57,12 @@ const sameFormat = (a: Run, b: Run) =>
   !!a.u === !!b.u &&
   a.color === b.color &&
   (a.size ?? 1) === (b.size ?? 1) &&
-  (a.href ?? '') === (b.href ?? '');
+  (a.href ?? '') === (b.href ?? '') &&
+  // Hai chip ngày liền nhau không gộp vào nhau.
+  !a.date &&
+  !b.date;
 const formatted = (r: Run) =>
-  !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1) || r.href);
+  !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1) || r.href || r.date);
 
 /** Gộp các đoạn liền nhau cùng định dạng, bỏ đoạn rỗng. */
 export function normalizeRuns(runs: Run[]): Run[] {
@@ -73,6 +97,9 @@ export function parseRich(s: string): Run[] {
     else if (tag === 'a') {
       const href = safeHref(unesc(/href="([^"]*)"/.exec(attrs)?.[1] ?? '').replace(/&quot;/g, '"'));
       if (href) cur.href = href;
+    } else if (tag === 'time') {
+      const date = safeDate(/datetime="([^"]*)"/.exec(attrs)?.[1]);
+      if (date) cur.date = date;
     } else {
       const color = /data-color="([^"]*)"/.exec(attrs)?.[1];
       const size = Number(/data-size="([^"]*)"/.exec(attrs)?.[1]);
@@ -99,6 +126,7 @@ export function serializeRuns(input: Run[]): string {
         const a = `${r.color ? ` data-color="${r.color}"` : ''}${r.size && r.size !== 1 ? ` data-size="${r.size}"` : ''}`;
         t = `<span${a}>${t}</span>`;
       }
+      if (r.date) t = `<time datetime="${r.date}">${t}</time>`;
       if (r.href) t = `<a href="${esc(r.href).replace(/"/g, '&quot;')}">${t}</a>`;
       return t;
     })

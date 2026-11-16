@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   insertAtCaret,
+  isAtom,
   linesToList,
   listToLines,
   mergeBack,
@@ -180,6 +181,51 @@ describe('khối mới của trình soạn dùng chung (SPEC §6.12 bản 1.9)',
       { t: 'hr' },
       { t: 'table', rows: [['']] },
       { t: 'p', html: 'x' },
+    ]);
+  });
+});
+
+describe('đợt D–L 3: ảnh theo chiều cao, vùng căn, khối gập, chip ngày', () => {
+  it('ảnh có chiều cao và vùng căn: ghi rồi đọc lại giống hệt; có `h` thì bỏ `w`', () => {
+    const blocks: DocBlock[] = [
+      { t: 'fig', kind: 'image', src: 'asset:a_1', h: 45, crop: { zoom: 2, cx: 30, cy: 60 } },
+    ];
+    const s = serializeDoc(blocks);
+    expect(s).toBe(
+      '<figure data-kind="image" data-src="asset:a_1" data-h="45" data-crop="2,30,60"></figure>',
+    );
+    expect(parseDoc(s)).toEqual(blocks);
+    expect(serializeDoc([{ t: 'fig', kind: 'image', src: 'asset:a_1', w: 50, h: 45 }])).toBe(
+      '<figure data-kind="image" data-src="asset:a_1" data-h="45"></figure>',
+    );
+  });
+  it('chiều cao ngoài khoảng được đưa về 10–200; vùng căn mặc định thì không lưu', () => {
+    const s = serializeDoc([
+      { t: 'fig', kind: 'image', src: 'asset:a', h: 500, crop: { zoom: 1, cx: 50, cy: 50 } },
+      { t: 'fig', kind: 'image', src: 'asset:b', h: 3 },
+    ]);
+    expect(s).toContain('data-src="asset:a" data-h="200"></figure>');
+    expect(s).toContain('data-src="asset:b" data-h="10"></figure>');
+  });
+  it('ảnh kiểu cũ chỉ có độ rộng vẫn đọc như trước', () => {
+    expect(
+      parseDoc('<figure data-kind="image" data-src="asset:a_1" data-w="60"></figure>'),
+    ).toEqual([{ t: 'fig', kind: 'image', src: 'asset:a_1', w: 60 }]);
+  });
+  it('khối gập: ghi rồi đọc lại giống hệt, là khối không gõ thẳng', () => {
+    const blocks: DocBlock[] = [
+      { t: 'p', html: 'Trước' },
+      { t: 'fold', title: 'Đáp án', body: 'dog<b>!</b>' },
+    ];
+    const s = serializeDoc(blocks);
+    expect(s).toBe('<p>Trước</p><details><summary>Đáp án</summary>dog<b>!</b></details>');
+    expect(parseDoc(s)).toEqual(blocks);
+    expect(isAtom(blocks[1])).toBe(true);
+  });
+  it('thẻ lạ cạnh khối mới không làm hỏng khối khác', () => {
+    expect(parseDoc('<p>A</p><blink>x</blink><details><summary>T</summary>B</details>')).toEqual([
+      { t: 'p', html: 'A' },
+      { t: 'fold', title: 'T', body: 'B' },
     ]);
   });
 });

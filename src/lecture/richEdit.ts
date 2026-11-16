@@ -1,7 +1,7 @@
 // Sửa chữ có định dạng tại chỗ: đọc DOM của vùng đang gõ thành chuỗi chuẩn (src/lecture/rich.ts)
 // và áp định dạng cho phần chữ đang bôi.
 import type { Theme } from '../core/types';
-import { normalizeRuns, safeHref, serializeRuns, type Run } from './rich';
+import { formatDate, normalizeRuns, safeDate, safeHref, serializeRuns, type Run } from './rich';
 import { colorOf } from './theme';
 
 type Fmt = Omit<Run, 'text'>;
@@ -56,6 +56,14 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       st.textDecorationLine.includes('underline')
     )
       f.u = true;
+    if (node.tagName === 'TIME') {
+      const date = safeDate(node.getAttribute('datetime'));
+      if (date) {
+        // Chip ngày là một khối liền: chữ luôn là ngày đã định dạng, không đọc chữ gõ bên trong.
+        runs.push({ ...fmt, date, text: formatDate(date) });
+        return;
+      }
+    }
     if (node.tagName === 'A') {
       const href = safeHref(node.getAttribute('href'));
       if (href) f.href = href;
@@ -135,12 +143,20 @@ export function caretSplit(
   if (!sel || !sel.rangeCount) return null;
   const range = sel.getRangeAt(0);
   if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
+  // Con trỏ lọt vào trong chip ngày thì coi như đứng ngay sau chip (chip không bị cắt đôi).
+  const chipOf = (n: Node) =>
+    (n instanceof HTMLElement ? n : n.parentElement)?.closest<HTMLElement>('time[datetime]') ??
+    null;
   const pre = document.createRange();
   pre.selectNodeContents(root);
-  pre.setEnd(range.startContainer, range.startOffset);
+  const startChip = chipOf(range.startContainer);
+  if (startChip && root.contains(startChip)) pre.setEndAfter(startChip);
+  else pre.setEnd(range.startContainer, range.startOffset);
   const post = document.createRange();
   post.selectNodeContents(root);
-  post.setStart(range.endContainer, range.endOffset);
+  const endChip = chipOf(range.endContainer);
+  if (endChip && root.contains(endChip)) post.setStartAfter(endChip);
+  else post.setStart(range.endContainer, range.endOffset);
   const a = document.createElement('div');
   a.append(pre.cloneContents());
   const b = document.createElement('div');

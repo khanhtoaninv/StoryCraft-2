@@ -10,7 +10,7 @@ export interface FloatBounds {
   box: Box;
   radius: number;
 }
-import { hasHtml, isList, parseDoc, type DocBlock } from './doc';
+import { hasHtml, isList, parseDoc, type DocBlock, type FigBlock } from './doc';
 import { ControlButton } from './LayerMedia';
 import { assetSrc, youtubeId } from './ObjectView';
 import { plainText } from './rich';
@@ -175,7 +175,30 @@ export function docSizes(course: Course) {
   const t = (course.theme.tokens as { text?: Record<string, { pct?: number }> }).text ?? {};
   const s = (t.S?.pct ?? 33) * u;
   const m = (t.M?.pct ?? 50) * u;
-  return { p: s, h3: s * 1.15, h2: s * 1.3, h1: m };
+  // Thang cỡ (đợt D–L 3): Đoạn = S, Tiêu đề 3 = 1,1 S, Tiêu đề 2 = 1,25 S, Tiêu đề 1 = M.
+  return { p: s, h3: s * 1.1, h2: s * 1.25, h1: m };
+}
+
+/**
+ * Kiểu của khung ảnh có chiều cao (`h` = phần trăm bề rộng trang) và của ảnh bên trong (cắt vừa
+ * khung, phóng và dời tâm theo `crop`). Dùng chung cho trình soạn và lúc xem.
+ */
+export function figFrameCss(b: Pick<FigBlock, 'h' | 'crop'>): {
+  frame: CSSProperties;
+  img: CSSProperties;
+} {
+  const c = b.crop ?? { zoom: 1, cx: 50, cy: 50 };
+  return {
+    frame: { width: '100%', aspectRatio: `100 / ${b.h ?? 56}`, overflow: 'hidden' },
+    img: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      objectPosition: `${c.cx}% ${c.cy}%`,
+      transform: c.zoom === 1 ? undefined : `scale(${c.zoom})`,
+      transformOrigin: `${c.cx}% ${c.cy}%`,
+    },
+  };
 }
 
 /** Vẽ nội dung kiểu blog (tiêu đề, đoạn, danh sách, ảnh / video / audio), chỉ đọc. */
@@ -195,16 +218,18 @@ export function DocContent({ course, body }: { course: Course; body: string }) {
     if (b.t === 'fig') {
       const url = assetSrc(course, b.src);
       if (!url) return null;
+      const framed = b.kind === 'image' && b.h ? figFrameCss(b) : null;
       const fig: CSSProperties = {
         margin: `0 0 ${gap}px`,
-        width: b.kind === 'image' && b.w ? `${b.w}%` : undefined,
+        width: b.kind === 'image' && !b.h && b.w ? `${b.w}%` : undefined,
+        ...framed?.frame,
         borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.5,
         overflow: 'hidden',
       };
       if (b.kind === 'image')
         return (
           <figure key={i} className="lt-doc__fig" data-kind="image" style={fig}>
-            <img src={url} alt="" draggable={false} />
+            <img src={url} alt="" draggable={false} style={framed?.img} />
           </figure>
         );
       if (b.kind === 'audio')
@@ -275,6 +300,22 @@ export function DocContent({ course, body }: { course: Course; body: string }) {
             <RichText content={b.html} theme={theme} />
           </span>
         </p>
+      );
+    if (b.t === 'fold')
+      return (
+        <details
+          key={i}
+          className="lt-doc__fold"
+          data-testid="doc-fold"
+          style={{ ...text, borderColor: colorOf(theme, 'line') }}
+        >
+          <summary style={{ fontWeight: 700 }}>
+            <RichText content={b.title} theme={theme} />
+          </summary>
+          <div className="lt-doc__foldbody">
+            <RichText content={b.body} theme={theme} />
+          </div>
+        </details>
       );
     const T = b.t;
     return (

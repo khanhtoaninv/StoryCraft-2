@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { isRich, parseRich, plainText, safeHref, serializeRuns } from './rich';
+import {
+  dateChip,
+  formatDate,
+  isRich,
+  parseRich,
+  plainText,
+  safeDate,
+  safeHref,
+  serializeRuns,
+} from './rich';
 
 describe('chữ có định dạng trong dòng (SPEC §3)', () => {
   it('chữ thường giữ nguyên, kể cả có ký tự < > &', () => {
@@ -70,5 +79,32 @@ describe('chữ có định dạng trong dòng (SPEC §3)', () => {
     const runs = parseRich('<a href="javascript:alert(1)">bấm</a> <b>x</b>');
     expect(runs.every((r) => !r.href)).toBe(true);
     expect(runs.map((r) => r.text).join('')).toBe('bấm x');
+  });
+});
+
+describe('chip ngày (đợt D–L 3)', () => {
+  it('ngày hợp lệ dạng YYYY-MM-DD; ngày sai trả null', () => {
+    expect(safeDate('2026-11-20')).toBe('2026-11-20');
+    for (const bad of ['2026-02-30', '20/11/2026', '', '2026-13-01', 'abc']) {
+      expect(safeDate(bad)).toBeNull();
+    }
+    expect(formatDate('2026-11-20')).toBe('20/11/2026');
+  });
+  it('ghi rồi đọc lại giống hệt; chip nằm giữa chữ', () => {
+    const s = `Hạn: ${dateChip('2026-11-20')} nhé`;
+    expect(s).toBe('Hạn: <time datetime="2026-11-20">20/11/2026</time> nhé');
+    const runs = parseRich(s);
+    expect(runs).toEqual([
+      { text: 'Hạn: ' },
+      { text: '20/11/2026', date: '2026-11-20' },
+      { text: ' nhé' },
+    ]);
+    expect(serializeRuns(runs)).toBe(s);
+    expect(plainText(s)).toBe('Hạn: 20/11/2026 nhé');
+  });
+  it('hai chip liền nhau không gộp; ngày sai thì chỉ còn chữ', () => {
+    const two = dateChip('2026-11-20') + dateChip('2026-11-20');
+    expect(parseRich(two)).toHaveLength(2);
+    expect(parseRich('<time datetime="x">abc</time>')).toEqual([{ text: 'abc' }]);
   });
 });

@@ -65,7 +65,8 @@ test('soạn Note liền mạch: tiêu đề, chữ đậm, Enter ra đoạn m�
   // Đổi kiểu khối đang gõ thành danh sách; Enter trong danh sách là mục mới.
   const b2 = editor(page).getByRole('textbox', { name: 'Khối 2' });
   await b2.click();
-  await editor(page).getByLabel('Kiểu khối').selectOption('ul');
+  await editor(page).getByTestId('doc-list-kind').click();
+  await editor(page).getByTestId('doc-list-ul').click();
   await expect.poll(async () => (await noteOf(page)).body).toMatch(/<ul><li>cat<\/li><\/ul>$/);
   await editor(page).getByRole('textbox', { name: 'Khối 2' }).click();
   await page.keyboard.press('End');

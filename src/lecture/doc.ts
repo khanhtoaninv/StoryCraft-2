@@ -3,7 +3,8 @@
 // chữ có định dạng trong dòng như Text (src/lecture/rich.ts).
 // Lưu thành chuỗi với vài thẻ cố định: <h1> <h2> <h3> <p> <ul><li> <ol><li>,
 // <p data-todo="0|1"> (một mục checklist), <hr>, <table><tr><td>…</td></tr></table>
-// và <figure data-kind="image|video|audio" data-src="asset:…|link" data-w="20–100"></figure>.
+// <figure data-kind="image|video|audio" data-src="asset:…|link" data-w="20–100" data-h="10–200"
+// data-crop="zoom,cx,cy"></figure> và khối gập / mở <details><summary>tiêu đề</summary>nội dung</details>.
 // Thẻ lạ được bỏ qua, không làm hỏng các khối khác.
 
 export type TextKind = 'h1' | 'h2' | 'h3' | 'p';
@@ -14,20 +15,40 @@ export type TextBlock = { t: TextKind; html: string };
 /** Một mục checklist: `on` = đã đánh dấu. */
 export type TodoBlock = { t: 'todo'; html: string; on: boolean };
 export type ListBlock = { t: ListKind; items: string[] };
-/** `w`: độ rộng ảnh theo phần trăm của trang (20–100); vắng mặt = 100. */
-export type FigBlock = { t: 'fig'; kind: MediaKind; src: string; w?: number };
+/** Vùng căn của ảnh trong khung: phóng 1–4, tâm (cx, cy) theo phần trăm của ảnh. */
+export interface FigCrop {
+  zoom: number;
+  cx: number;
+  cy: number;
+}
+/**
+ * `h`: chiều cao khung ảnh theo phần trăm bề rộng trang (10–200); có `h` thì ảnh rộng hết trang và
+ * được cắt theo khung (đợt D–L 3). `w`: dữ liệu cũ, độ rộng ảnh theo phần trăm của trang (20–100),
+ * chỉ dùng khi chưa có `h`. `crop`: phóng và dời tâm ảnh trong khung.
+ */
+export type FigBlock = {
+  t: 'fig';
+  kind: MediaKind;
+  src: string;
+  w?: number;
+  h?: number;
+  crop?: FigCrop;
+};
+/** Khối gập / mở ("Dropdown"): bấm tiêu đề để xổ nội dung; cả hai là chữ có định dạng trong dòng. */
+export type FoldBlock = { t: 'fold'; title: string; body: string };
 export type HrBlock = { t: 'hr' };
 /** Bảng tối giản: mọi hàng cùng số ô, không gộp ô; mỗi ô là chữ có định dạng trong dòng. */
 export type TableBlock = { t: 'table'; rows: string[][] };
-export type DocBlock = TextBlock | TodoBlock | ListBlock | FigBlock | HrBlock | TableBlock;
+export type DocBlock =
+  TextBlock | TodoBlock | ListBlock | FigBlock | HrBlock | TableBlock | FoldBlock;
 
 export const isList = (b: DocBlock): b is ListBlock => b.t === 'ul' || b.t === 'ol';
 /** Khối có một dòng chữ sửa được (tiêu đề, đoạn, mục checklist). */
 export const hasHtml = (b: DocBlock): b is TextBlock | TodoBlock =>
   b.t === 'h1' || b.t === 'h2' || b.t === 'h3' || b.t === 'p' || b.t === 'todo';
-/** Khối không gõ chữ thẳng vào (media, đường kẻ, bảng). */
-export const isAtom = (b: DocBlock): b is FigBlock | HrBlock | TableBlock =>
-  b.t === 'fig' || b.t === 'hr' || b.t === 'table';
+/** Khối không gõ chữ thẳng vào (media, đường kẻ, bảng, khối gập). */
+export const isAtom = (b: DocBlock): b is FigBlock | HrBlock | TableBlock | FoldBlock =>
+  b.t === 'fig' || b.t === 'hr' || b.t === 'table' || b.t === 'fold';
 
 export const FIG_MIN_W = 20;
 /** Độ rộng ảnh hợp lệ (20–100, làm tròn); 100 hoặc sai thì bỏ (mặc định). */
@@ -36,6 +57,30 @@ export function figWidth(w: unknown): number | undefined {
   if (!Number.isFinite(n) || n >= 100) return undefined;
   return Math.max(FIG_MIN_W, n);
 }
+export const FIG_MIN_H = 10;
+export const FIG_MAX_H = 200;
+/** Chiều cao khung ảnh hợp lệ (10–200 % bề rộng trang, làm tròn); sai thì bỏ. */
+export function figHeight(h: unknown): number | undefined {
+  if (h === undefined || h === null || h === '') return undefined;
+  const n = Math.round(Number(h));
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  return Math.min(FIG_MAX_H, Math.max(FIG_MIN_H, n));
+}
+/** Vùng căn hợp lệ; mặc định (phóng 1, tâm giữa) hoặc sai thì bỏ. */
+export function figCrop(c: Partial<FigCrop> | null | undefined): FigCrop | undefined {
+  if (!c) return undefined;
+  const num = (v: unknown, lo: number, hi: number, d: number) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * 100) / 100)) : d;
+  };
+  const out = { zoom: num(c.zoom, 1, 4, 1), cx: num(c.cx, 0, 100, 50), cy: num(c.cy, 0, 100, 50) };
+  return out.zoom === 1 && out.cx === 50 && out.cy === 50 ? undefined : out;
+}
+const parseCrop = (s: string | undefined): FigCrop | undefined => {
+  if (!s) return undefined;
+  const [zoom, cx, cy] = s.split(',').map(Number);
+  return figCrop({ zoom, cx, cy });
+};
 export const TABLE_MAX = 12;
 /** Bảng trống `rows` × `cols`. */
 export const newTable = (rows = 2, cols = 2): TableBlock => ({
@@ -57,7 +102,7 @@ export function resizeTable(b: TableBlock, what: 'row' | 'col', d: 1 | -1): Tabl
 }
 
 const BLOCK =
-  /<(h1|h2|h3|p|ul|ol)>([\s\S]*?)<\/\1>|<p data-todo="([01])">([\s\S]*?)<\/p>|<figure data-kind="(image|video|audio)" data-src="([^"<>]*)"(?: data-w="(\d{1,3})")?><\/figure>|<(hr)>|<table>([\s\S]*?)<\/table>/g;
+  /<(h1|h2|h3|p|ul|ol)>([\s\S]*?)<\/\1>|<p data-todo="([01])">([\s\S]*?)<\/p>|<figure data-kind="(image|video|audio)" data-src="([^"<>]*)"(?: data-w="(\d{1,3})")?(?: data-h="(\d{1,3})")?(?: data-crop="([\d.,]{1,40})")?><\/figure>|<(hr)>|<table>([\s\S]*?)<\/table>|<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
 const LI = /<li>([\s\S]*?)<\/li>/g;
 const TR = /<tr>([\s\S]*?)<\/tr>/g;
 const TD = /<td>([\s\S]*?)<\/td>/g;
@@ -83,13 +128,20 @@ export function parseDoc(body: string | null | undefined): DocBlock[] {
   let found = false;
   for (const m of s.matchAll(BLOCK)) {
     found = true;
-    const [, tag, inner, todo, todoHtml, kind, src, w, hr, table] = m;
+    const [, tag, inner, todo, todoHtml, kind, src, w, h, crop, hr, table, foldTitle, foldBody] = m;
     if (kind) {
       const fig: FigBlock = { t: 'fig', kind: kind as MediaKind, src: unescAttr(src) };
-      const fw = kind === 'image' ? figWidth(w) : undefined;
-      if (fw) fig.w = fw;
+      if (kind === 'image') {
+        const fh = figHeight(h);
+        const fw = figWidth(w);
+        const fc = parseCrop(crop);
+        if (fh) fig.h = fh;
+        else if (fw) fig.w = fw;
+        if (fc) fig.crop = fc;
+      }
       out.push(fig);
-    } else if (todo) out.push({ t: 'todo', html: todoHtml, on: todo === '1' });
+    } else if (foldTitle !== undefined) out.push({ t: 'fold', title: foldTitle, body: foldBody });
+    else if (todo) out.push({ t: 'todo', html: todoHtml, on: todo === '1' });
     else if (hr) out.push({ t: 'hr' });
     else if (table !== undefined) {
       const tb = parseTable(table);
@@ -107,9 +159,13 @@ export function serializeDoc(blocks: DocBlock[]): string {
   return blocks
     .map((b) => {
       if (b.t === 'fig') {
-        const w = b.kind === 'image' ? figWidth(b.w) : undefined;
-        return `<figure data-kind="${b.kind}" data-src="${escAttr(b.src)}"${w ? ` data-w="${w}"` : ''}></figure>`;
+        const img = b.kind === 'image';
+        const h = img ? figHeight(b.h) : undefined;
+        const w = img && !h ? figWidth(b.w) : undefined;
+        const c = img ? figCrop(b.crop) : undefined;
+        return `<figure data-kind="${b.kind}" data-src="${escAttr(b.src)}"${w ? ` data-w="${w}"` : ''}${h ? ` data-h="${h}"` : ''}${c ? ` data-crop="${c.zoom},${c.cx},${c.cy}"` : ''}></figure>`;
       }
+      if (b.t === 'fold') return `<details><summary>${b.title}</summary>${b.body}</details>`;
       if (b.t === 'hr') return '<hr>';
       if (b.t === 'table')
         return `<table>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;

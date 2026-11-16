@@ -1,6 +1,7 @@
 // Trình soạn nội dung dùng chung (SPEC §3, §6.12 bản 1.9): Note của Icon Note, Lesson plan và Take
-// note. Mọi khối nằm liền nhau như một trang viết. Thanh cố định chỉ có ít nút (kiểu khối, ảnh, menu
-// "+" cho khối ít dùng); bôi chọn chữ thì hiện thanh nổi (đậm / nghiêng / gạch chân, màu, liên kết).
+// note. Mọi khối nằm liền nhau như một trang viết. Thanh cố định một hàng, toàn icon (đợt D–L 3): kiểu
+// chữ, Ảnh / Audio / Video (tải lên hoặc dán link), liên kết, bảng, danh sách, checklist, khối gập,
+// ngày, đường kẻ; bôi chọn chữ thì hiện thanh nổi (đậm / nghiêng / gạch chân, màu, liên kết).
 // Enter ngắt đoạn, Backspace ở đầu khối gộp với khối trên. Thành phần này không biết nội dung lưu ở
 // đâu: nơi dùng đưa `body`, `fresh`, `onSave`; lớp vỏ (Panel của app hay khung bài giảng) chọn bằng
 // `prefix` của lớp CSS.
@@ -14,7 +15,10 @@ import {
 } from 'react';
 import type { Course } from '../core/types';
 import {
-  FIG_MIN_W,
+  FIG_MAX_H,
+  FIG_MIN_H,
+  figCrop,
+  figHeight,
   hasHtml,
   insertAtCaret,
   isAtom,
@@ -31,34 +35,36 @@ import {
   type DocBlock,
   type DocCaret,
   type FigBlock,
+  type FigCrop,
+  type FoldBlock,
+  type MediaKind,
   type TableBlock,
 } from './doc';
 import { assetSrc } from './ObjectView';
-import { plainText, safeHref } from './rich';
+import { figFrameCss } from './FloatView';
+import { dateChip, parseRich, plainText, safeDate, safeHref, serializeRuns } from './rich';
 import { applyInline, caretSplit, contentFromDom } from './richEdit';
 import { RichText } from './RichText';
 
 /** Màu chữ (theo token theme, như thanh sửa chữ của Text). */
 const COLORS = ['ink', 'primary', 'secondary', 'accent', 'success', 'danger'];
 
+/** Kiểu chữ của ô chọn (danh sách, checklist là nút riêng trên thanh). */
 const KINDS: { value: string; label: string }[] = [
+  { value: 'p', label: 'Đoạn' },
   { value: 'h1', label: 'Tiêu đề 1' },
   { value: 'h2', label: 'Tiêu đề 2' },
   { value: 'h3', label: 'Tiêu đề 3' },
-  { value: 'p', label: 'Đoạn' },
-  { value: 'ul', label: 'Danh sách •' },
-  { value: 'ol', label: 'Danh sách 1.' },
-  { value: 'todo', label: 'Checklist ☑' },
 ];
-/** Icon SVG của các nút chèn khối (đợt dùng thử A8: thay nút chữ "+ Đường kẻ", "+ Bảng", "+"). */
+/** Icon SVG của thanh soạn (cỡ theo chữ của thanh: 1,15em). */
 const docSvg = (d: string) => (
   <svg
     viewBox="0 0 24 24"
-    width="16"
-    height="16"
+    width="1.15em"
+    height="1.15em"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.6"
+    strokeWidth="1.7"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -67,10 +73,43 @@ const docSvg = (d: string) => (
   </svg>
 );
 const DOC_ICON = {
-  plus: docSvg('M12 5v14M5 12h14'),
   hr: docSvg('M3 12h18M7 7h10M7 17h10'),
   table: docSvg('M3 5h18v14H3zM3 10h18M3 15h18M9 5v14M15 5v14'),
+  image: docSvg('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01'),
+  audio: docSvg('M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'),
+  video: docSvg('M3 6h13v12H3zM16 10l5-3v10l-5-3'),
+  link: docSvg(
+    'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  ),
+  ul: docSvg('M9 6h12M9 12h12M9 18h12M4.5 6h.01M4.5 12h.01M4.5 18h.01'),
+  ol: docSvg('M10 6h11M10 12h11M10 18h11M4 4.5l1.5-.5v4M3.5 14.5c0-1.5 3-1.5 3 0 0 1-3 2-3 3.5h3'),
+  todo: docSvg('M3 5h6v6H3zM4.5 8l1.2 1.2L8 7M13 8h8M3 14h6v6H3zM13 17h8'),
+  fold: docSvg('M4 6h16M4 6l3 3M4 6l3-3M8 12h12M8 18h12M4 12h.01M4 18h.01'),
+  date: docSvg('M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h.01M12 14h.01M16 14h.01'),
+  caret: docSvg('M7 10l5 5 5-5'),
+  upload: docSvg('M12 16V5M7 10l5-5 5 5M5 19h14'),
 };
+const MEDIA_ACCEPT: Record<MediaKind, string> = {
+  image: 'image/*',
+  audio: 'audio/*',
+  video: 'video/*',
+};
+/** Danh sách dùng lần gần nhất (• hoặc 1.), nhớ trên máy. */
+const LIST_KEY = 'sc.doc.list';
+function lastList(): 'ul' | 'ol' {
+  try {
+    return localStorage.getItem(LIST_KEY) === 'ol' ? 'ol' : 'ul';
+  } catch {
+    return 'ul';
+  }
+}
+function rememberList(kind: 'ul' | 'ol') {
+  try {
+    localStorage.setItem(LIST_KEY, kind);
+  } catch {
+    /* bỏ qua */
+  }
+}
 
 const MEDIA_NAME: Record<FigBlock['kind'], string> = {
   image: 'Ảnh',
@@ -79,7 +118,13 @@ const MEDIA_NAME: Record<FigBlock['kind'], string> = {
 };
 /** Tên một khối không gõ chữ (cho nhãn nút và câu hỏi xóa). */
 const atomName = (b: DocBlock) =>
-  b.t === 'fig' ? MEDIA_NAME[b.kind] : b.t === 'hr' ? 'Đường kẻ' : 'Bảng';
+  b.t === 'fig'
+    ? MEDIA_NAME[b.kind]
+    : b.t === 'hr'
+      ? 'Đường kẻ'
+      : b.t === 'fold'
+        ? 'Khối gập'
+        : 'Bảng';
 
 /** Vị trí dọc (px, hệ của `el`) của đầu mỗi dòng trong vùng sửa danh sách (mỗi dòng là một mục). */
 function lineTops(el: HTMLElement): number[] {
@@ -219,14 +264,11 @@ export interface DocFigTools {
   move: (d: -1 | 1) => void;
   remove: () => void;
   count: number;
-  /** Đặt độ rộng ảnh (phần trăm của trang, 20–100). */
-  setWidth: (w: number) => void;
+  /** Đặt chiều cao khung ảnh (phần trăm bề rộng trang, 10–200). */
+  setHeight: (h: number) => void;
 }
 
 /** Chỗ lớp vỏ vẽ phần của mình (tay cầm chỉ dùng trong lúc bấm, không đọc lúc vẽ). */
-function InsertSlot({ render, h }: { render: (h: DocInsert) => ReactNode; h: DocInsert }) {
-  return <>{render(h)}</>;
-}
 function FigSlot({
   render,
   b,
@@ -255,8 +297,7 @@ export function DocEditor({
   testId,
   style,
   barEnd,
-  quickBar,
-  insertBar,
+  addFile,
   figRow,
   confirmRemove,
 }: {
@@ -279,10 +320,11 @@ export function DocEditor({
   style?: CSSProperties;
   /** Phần thêm ở cuối thanh công cụ (ví dụ trạng thái lưu). */
   barEnd?: ReactNode;
-  /** Nút chèn ảnh ở thanh cố định (không đưa = nội dung không chèn ảnh). */
-  quickBar?: (h: DocInsert) => ReactNode;
-  /** Các nút chèn media khác (video, audio), nằm trong menu "+". */
-  insertBar?: (h: DocInsert) => ReactNode;
+  /**
+   * Tải một tệp ảnh / audio / video vào nơi lưu của lớp vỏ rồi chèn khối tại con trỏ. Không đưa =
+   * nội dung không chèn ảnh / audio / video (Take note): ba nút media không hiện.
+   */
+  addFile?: (f: File, kind: MediaKind, at: DocCaret | null) => void;
   /** Nội dung của một hàng media (không đưa = vẽ ảnh thật, kéo tay cầm để đổi cỡ). */
   figRow?: (b: FigBlock, i: number, tools: DocFigTools) => ReactNode;
   /**
@@ -304,8 +346,11 @@ export function DocEditor({
   /** Sau khi ngắt / gộp: đặt con trỏ vào khối `i` (đầu hoặc cuối). */
   const [focusAt, setFocusAt] = useState<{ i: number; end: boolean } | null>(null);
   const skipBlur = useRef(false);
-  /** Menu "+" đang mở. */
-  const [menu, setMenu] = useState(false);
+  /** Bảng nhỏ đang mở dưới thanh: chèn media (tải lên / dán link), liên kết mới, ngày, kiểu danh sách. */
+  const [pop, setPop] = useState<MediaKind | 'link' | 'date' | 'list' | null>(null);
+  const [popValue, setPopValue] = useState('');
+  const [popBad, setPopBad] = useState(false);
+  const [listKind, setListKind] = useState<'ul' | 'ol'>(lastList);
   /** Thanh nổi: chỗ đặt (theo trình soạn) khi đang bôi chọn chữ; `inLink` = chữ bôi nằm trong liên kết. */
   const [float, setFloat] = useState<{
     x: number;
@@ -318,8 +363,10 @@ export function DocEditor({
   const [link, setLink] = useState<{ spot: SelSpot; url: string; bad: boolean } | null>(null);
   /** Nút xóa đang chờ bấm lần hai (khi nơi dùng không có hộp hỏi). */
   const [armed, setArmed] = useState<string | null>(null);
-  /** Độ rộng ảnh đang kéo (chưa lưu). */
-  const [dragW, setDragW] = useState<{ i: number; w: number } | null>(null);
+  /** Chiều cao khung ảnh đang kéo (chưa lưu). */
+  const [dragH, setDragH] = useState<{ i: number; h: number } | null>(null);
+  /** Ảnh đang căn trong khung (nháy đúp): khối và vùng căn chưa lưu. */
+  const [cropping, setCropping] = useState<{ i: number; crop: FigCrop } | null>(null);
   /** Bản nháp chờ ghi và hàm ghi mới nhất (đọc lúc gỡ thành phần). */
   const draft = useRef<{ body: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const draftFn = useRef(onDraft);
@@ -462,10 +509,28 @@ export function DocEditor({
     next[i] = fn(next[i]);
     save(next);
   };
-  const setWidth = (i: number, w: number) =>
-    patch(i, (b) =>
-      b.t === 'fig' ? { ...b, w: Math.min(100, Math.max(FIG_MIN_W, Math.round(w))) } : b,
-    );
+  /** Đặt chiều cao khung ảnh: ảnh rộng hết trang, bỏ độ rộng kiểu cũ. */
+  const setHeight = (i: number, h: number) =>
+    patch(i, (b) => {
+      if (b.t !== 'fig') return b;
+      const next: FigBlock = { ...b, h: figHeight(h) ?? FIG_MIN_H };
+      delete next.w;
+      return next;
+    });
+  /** Lưu vùng căn của ảnh đang căn rồi thoát chế độ căn. */
+  const endCrop = () => {
+    const c = cropping;
+    setCropping(null);
+    if (!c) return;
+    patch(c.i, (b) => {
+      if (b.t !== 'fig') return b;
+      const next: FigBlock = { ...b };
+      const crop = figCrop(c.crop);
+      if (crop) next.crop = crop;
+      else delete next.crop;
+      return next;
+    });
+  };
   /** Thêm / bớt hàng, cột cuối của bảng; bớt hàng / cột đang có chữ thì hỏi trước. */
   const tableSize = (i: number, what: 'row' | 'col', d: 1 | -1) => {
     const b = freshBlocks()[i];
@@ -486,6 +551,72 @@ export function DocEditor({
   };
   const curBlock = cur !== null ? blocks[cur] : undefined;
   const btn = `${prefix}__btn ${btnClass}`.trim();
+  /** Nút trên thanh: giữ chỗ con trỏ, không lấy tiêu điểm của trang. */
+  const keepBar = (e: React.MouseEvent) => {
+    e.preventDefault();
+    insert.keep();
+  };
+  const openPop = (which: NonNullable<typeof pop>) => {
+    setPopValue('');
+    setPopBad(false);
+    setPop(pop === which ? null : which);
+  };
+  /** Đổi kiểu của khối đang gõ (chữ đang gõ chưa lưu đi theo khối). */
+  const setKind = (kind: string) => {
+    if (cur === null) return;
+    const b = freshBlocks();
+    const el = blockEl(cur);
+    const x = b[cur] ?? blocks[cur];
+    if (!x || isAtom(x)) return;
+    const typed = el ? withText(x, contentFromDom(el, theme)) : x;
+    skipBlur.current = true;
+    const next = [...b];
+    next[cur] = retype(typed, kind);
+    save(next);
+    setFocusAt({ i: cur, end: true });
+  };
+  /** Chèn một đoạn chữ có định dạng (chip ngày, liên kết mới) tại con trỏ; không có con trỏ thì thêm đoạn mới. */
+  const insertInline = (html: string) => {
+    const at = caret.current;
+    const b = freshBlocks();
+    const x = at ? b[at.i] : undefined;
+    if (!at || !x || !hasHtml(x)) return save(insertAtCaret(b, at, { t: 'p', html }));
+    const before = at.before ?? x.html;
+    const after = at.after ?? '';
+    skipBlur.current = true;
+    b[at.i] = {
+      ...x,
+      html: serializeRuns([...parseRich(before), ...parseRich(html), ...parseRich(after)]),
+    };
+    save(b);
+    setFocusAt({ i: at.i, end: true });
+  };
+  /** Tệp vừa chọn: lớp vỏ tải vào nơi lưu rồi chèn tại chỗ con trỏ lần cuối. */
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    const kind = e.target.dataset.file as MediaKind;
+    if (f) addFile?.(f, kind, caret.current);
+    e.target.value = '';
+    setPop(null);
+  };
+  /** Bấm "Chèn" của bảng nhỏ đang mở. */
+  const applyPop = () => {
+    const v = popValue.trim();
+    if (pop === 'date') {
+      const d = safeDate(v);
+      if (!d) return setPopBad(true);
+      insertInline(dateChip(d));
+    } else if (pop === 'link') {
+      const href = safeHref(v);
+      if (!href) return setPopBad(true);
+      insertInline(serializeRuns([{ text: v, href }]));
+    } else if (pop === 'image' || pop === 'audio' || pop === 'video') {
+      const href = safeHref(v);
+      if (!href || href.startsWith('mailto:')) return setPopBad(true);
+      insert.insert({ t: 'fig', kind: pop, src: href });
+    }
+    setPop(null);
+  };
 
   /** Bắt đầu nhập liên kết: nhớ chỗ chữ đang bôi (theo số ký tự) rồi mở ô địa chỉ. */
   const startLink = () => {
@@ -527,7 +658,10 @@ export function DocEditor({
   };
 
   /** Vùng sửa chữ của khối `i` (đoạn, tiêu đề, danh sách, mục checklist). */
-  const textCell = (b: Exclude<DocBlock, FigBlock | TableBlock | { t: 'hr' }>, i: number) => (
+  const textCell = (
+    b: Exclude<DocBlock, FigBlock | TableBlock | FoldBlock | { t: 'hr' }>,
+    i: number,
+  ) => (
     <div
       className={`${prefix}__text`}
       data-kind={b.t}
@@ -662,23 +796,10 @@ export function DocEditor({
         <select
           className={`${prefix}__kind ${selectClass}`.trim()}
           aria-label="Kiểu khối"
-          title="Kiểu của khối đang gõ"
+          title="Kiểu chữ của khối đang gõ"
           disabled={!curBlock || isAtom(curBlock)}
-          value={curBlock && !isAtom(curBlock) ? curBlock.t : 'p'}
-          onChange={(e) => {
-            if (cur === null) return;
-            const b = freshBlocks();
-            const el = blockEl(cur);
-            const x = b[cur] ?? blocks[cur];
-            if (!x || isAtom(x)) return;
-            // Chữ đang gõ (chưa lưu) đi theo khối khi đổi kiểu.
-            const typed = el ? withText(x, contentFromDom(el, theme)) : x;
-            skipBlur.current = true;
-            const next = [...b];
-            next[cur] = retype(typed, e.target.value);
-            save(next);
-            setFocusAt({ i: cur, end: true });
-          }}
+          value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
+          onChange={(e) => setKind(e.target.value)}
         >
           {KINDS.map((k) => (
             <option key={k.value} value={k.value}>
@@ -686,57 +807,252 @@ export function DocEditor({
             </option>
           ))}
         </select>
-        {quickBar && <InsertSlot render={quickBar} h={insert} />}
-        <button
-          type="button"
-          className={btn}
-          aria-label="Thêm khối"
-          aria-expanded={menu}
-          title="Thêm khối: đường kẻ, bảng…"
-          data-testid="doc-more"
-          onMouseDown={(e) => {
-            e.preventDefault();
-            insert.keep();
-          }}
-          onClick={() => setMenu(!menu)}
+        {addFile && (
+          <span className={`${prefix}__grp`} role="group" aria-label="Chèn ảnh, audio, video">
+            {(['image', 'audio', 'video'] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                className={btn}
+                aria-label={`Thêm ${MEDIA_NAME[kind].toLowerCase()}`}
+                aria-expanded={pop === kind}
+                title={`Thêm ${MEDIA_NAME[kind].toLowerCase()}: tải lên hoặc dán link`}
+                data-testid={`doc-add-${kind}`}
+                onMouseDown={keepBar}
+                onClick={() => openPop(kind)}
+              >
+                {DOC_ICON[kind]}
+              </button>
+            ))}
+          </span>
+        )}
+        <span className={`${prefix}__grp`} role="group" aria-label="Liên kết và bảng">
+          <button
+            type="button"
+            className={btn}
+            aria-label="Liên kết"
+            aria-expanded={pop === 'link'}
+            title="Liên kết: bôi chọn chữ rồi bấm, hoặc bấm để chèn liên kết mới"
+            data-testid="doc-add-link"
+            onMouseDown={keepBar}
+            onClick={() => {
+              const sel = window.getSelection();
+              const inPage =
+                !!sel &&
+                !sel.isCollapsed &&
+                !!sel.rangeCount &&
+                !!docRef.current?.contains(sel.getRangeAt(0).commonAncestorContainer);
+              if (inPage) {
+                setPop(null);
+                startLink();
+              } else openPop('link');
+            }}
+          >
+            {DOC_ICON.link}
+          </button>
+          <button
+            type="button"
+            className={btn}
+            data-testid="doc-add-table"
+            aria-label="Thêm bảng"
+            title="Thêm bảng"
+            onMouseDown={keepBar}
+            onClick={() => insert.insert(newTable())}
+          >
+            {DOC_ICON.table}
+          </button>
+        </span>
+        <span
+          className={`${prefix}__grp`}
+          role="group"
+          aria-label="Danh sách, checklist, khối gập, ngày"
         >
-          {DOC_ICON.plus}
-        </button>
+          <button
+            type="button"
+            className={btn}
+            aria-label={listKind === 'ul' ? 'Danh sách dấu chấm' : 'Danh sách đánh số'}
+            aria-pressed={!!curBlock && isList(curBlock)}
+            title="Danh sách (bấm lần nữa để về đoạn thường)"
+            data-testid="doc-list"
+            data-list={listKind}
+            disabled={!curBlock || isAtom(curBlock)}
+            onMouseDown={keepBar}
+            onClick={() => setKind(curBlock && isList(curBlock) ? 'p' : listKind)}
+          >
+            {DOC_ICON[listKind]}
+          </button>
+          <button
+            type="button"
+            className={`${btn} ${prefix}__caret`}
+            aria-label="Chọn kiểu danh sách"
+            aria-expanded={pop === 'list'}
+            title="Chọn kiểu danh sách: dấu chấm hoặc đánh số"
+            data-testid="doc-list-kind"
+            onMouseDown={keepBar}
+            onClick={() => openPop('list')}
+          >
+            {DOC_ICON.caret}
+          </button>
+          <button
+            type="button"
+            className={btn}
+            aria-label="Checklist"
+            aria-pressed={curBlock?.t === 'todo'}
+            title="Checklist (bấm lần nữa để về đoạn thường)"
+            data-testid="doc-todo"
+            disabled={!curBlock || isAtom(curBlock)}
+            onMouseDown={keepBar}
+            onClick={() => setKind(curBlock?.t === 'todo' ? 'p' : 'todo')}
+          >
+            {DOC_ICON.todo}
+          </button>
+          <button
+            type="button"
+            className={btn}
+            aria-label="Thêm khối gập (Dropdown)"
+            title="Dropdown: khối có tiêu đề, bấm để xổ / gập nội dung"
+            data-testid="doc-add-fold"
+            onMouseDown={keepBar}
+            onClick={() => insert.insert({ t: 'fold', title: 'Tiêu đề', body: '' })}
+          >
+            {DOC_ICON.fold}
+          </button>
+          <button
+            type="button"
+            className={btn}
+            aria-label="Thêm ngày"
+            aria-expanded={pop === 'date'}
+            title="Chèn ngày"
+            data-testid="doc-add-date"
+            onMouseDown={keepBar}
+            onClick={() => openPop('date')}
+          >
+            {DOC_ICON.date}
+          </button>
+          <button
+            type="button"
+            className={btn}
+            data-testid="doc-add-hr"
+            aria-label="Thêm đường kẻ"
+            title="Thêm đường kẻ"
+            onMouseDown={keepBar}
+            onClick={() => insert.insert({ t: 'hr' })}
+          >
+            {DOC_ICON.hr}
+          </button>
+        </span>
         {barEnd}
       </div>
-      {/* Menu "+": luôn có trong trang (chỉ ẩn) để ô chọn tệp của nút media không mất khi menu đóng. */}
-      <div
-        className={`${prefix}__ins`}
-        role="group"
-        aria-label={`Chèn vào ${label} tại con trỏ`}
-        data-testid="doc-menu"
-        hidden={!menu}
-        onClick={() => setMenu(false)}
-      >
-        <button
-          type="button"
-          className={btn}
-          data-testid="doc-add-hr"
-          aria-label="Thêm đường kẻ"
-          title="Thêm đường kẻ"
-          onMouseDown={keepDown}
-          onClick={() => insert.insert({ t: 'hr' })}
+      {/* Ô chọn tệp luôn có trong trang (ẩn) để chọn tệp xong vẫn chèn được khi bảng nhỏ đã đóng. */}
+      {addFile &&
+        (['image', 'audio', 'video'] as const).map((kind) => (
+          <input
+            key={kind}
+            type="file"
+            data-file={kind}
+            accept={MEDIA_ACCEPT[kind]}
+            hidden
+            data-testid={`note-add-${kind}`}
+            onChange={onFileChange}
+          />
+        ))}
+      {pop && (
+        <div
+          className={`${prefix}__ins`}
+          role="group"
+          aria-label={
+            pop === 'list'
+              ? 'Kiểu danh sách'
+              : pop === 'date'
+                ? 'Chèn ngày'
+                : pop === 'link'
+                  ? 'Chèn liên kết'
+                  : `Thêm ${MEDIA_NAME[pop].toLowerCase()}`
+          }
+          data-testid="doc-pop"
+          data-pop={pop}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            e.preventDefault();
+            e.stopPropagation();
+            setPop(null);
+          }}
         >
-          {DOC_ICON.hr}
-        </button>
-        <button
-          type="button"
-          className={btn}
-          data-testid="doc-add-table"
-          aria-label="Thêm bảng"
-          title="Thêm bảng"
-          onMouseDown={keepDown}
-          onClick={() => insert.insert(newTable())}
-        >
-          {DOC_ICON.table}
-        </button>
-        {insertBar && <InsertSlot render={insertBar} h={insert} />}
-      </div>
+          {pop === 'list' ? (
+            (['ul', 'ol'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={btn}
+                aria-pressed={listKind === k}
+                data-testid={`doc-list-${k}`}
+                onMouseDown={keepDown}
+                onClick={() => {
+                  setListKind(k);
+                  rememberList(k);
+                  setPop(null);
+                  setKind(k);
+                }}
+              >
+                {DOC_ICON[k]}
+                <span>{k === 'ul' ? 'Dấu chấm' : 'Đánh số'}</span>
+              </button>
+            ))
+          ) : (
+            <>
+              {(pop === 'image' || pop === 'audio' || pop === 'video') && (
+                <button
+                  type="button"
+                  className={btn}
+                  data-testid="doc-upload"
+                  onClick={() =>
+                    rootRef.current
+                      ?.querySelector<HTMLInputElement>(`input[data-file="${pop}"]`)
+                      ?.click()
+                  }
+                >
+                  {DOC_ICON.upload}
+                  <span>Tải lên</span>
+                </button>
+              )}
+              <input
+                className={`${prefix}__url ${selectClass}`.trim()}
+                type={pop === 'date' ? 'date' : 'text'}
+                aria-label={
+                  pop === 'date'
+                    ? 'Ngày'
+                    : pop === 'link'
+                      ? 'Địa chỉ liên kết mới'
+                      : `Link ${MEDIA_NAME[pop].toLowerCase()}`
+                }
+                aria-invalid={popBad}
+                placeholder={pop === 'date' ? undefined : 'Dán link: https://…'}
+                data-testid="doc-pop-input"
+                autoFocus={pop === 'date' || pop === 'link'}
+                value={popValue}
+                onChange={(e) => {
+                  setPopValue(e.target.value);
+                  setPopBad(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  applyPop();
+                }}
+              />
+              <button type="button" className={btn} data-testid="doc-pop-ok" onClick={applyPop}>
+                Chèn
+              </button>
+              {popBad && (
+                <span className={`${prefix}__warn`} role="alert">
+                  {pop === 'date' ? 'Chọn một ngày' : 'Chỉ nhận link http, https'}
+                </span>
+              )}
+            </>
+          )}
+        </div>
+      )}
       {(float || link) && (
         <div
           className={`${prefix}__float`}
@@ -875,10 +1191,23 @@ export function DocEditor({
               move: (d) => move(i, d),
               remove: () => removeAtom(i),
               count: blocks.length,
-              setWidth: (w) => setWidth(i, w),
+              setHeight: (h) => setHeight(i, h),
             };
             const url = b.kind === 'image' ? assetSrc(course, b.src) : null;
-            const w = dragW?.i === i ? dragW.w : (b.w ?? 100);
+            const crop = cropping?.i === i ? cropping.crop : b.crop;
+            const h = dragH?.i === i ? dragH.h : b.h;
+            const framed = h ? figFrameCss({ h, crop }) : null;
+            const inCrop = cropping?.i === i;
+            /** Bề rộng trang (px màn hình) và tỉ lệ thu phóng của trang. */
+            const pageMetrics = () => {
+              const page = docRef.current;
+              if (!page) return null;
+              const cs = getComputedStyle(page);
+              const k = page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1;
+              const full =
+                (page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * k;
+              return { full: full || 1 };
+            };
             return (
               <li
                 key={`f${i}:${b.src}`}
@@ -898,57 +1227,187 @@ export function DocEditor({
                       <span
                         className={`${prefix}__pic`}
                         data-testid="doc-pic"
-                        data-w={w}
-                        style={{ width: `${w}%` }}
+                        data-h={h ?? undefined}
+                        data-crop={inCrop ? '1' : undefined}
+                        tabIndex={inCrop ? 0 : undefined}
+                        title={inCrop ? undefined : 'Nháy đúp để căn ảnh trong khung'}
+                        style={framed ? framed.frame : { width: `${b.w ?? 100}%` }}
+                        onDoubleClick={(e) => {
+                          if (inCrop) return;
+                          // Ảnh kiểu cũ (chưa có chiều cao): lấy chiều cao đang hiển thị làm khung.
+                          if (!b.h) {
+                            const m = pageMetrics();
+                            const r = e.currentTarget.getBoundingClientRect();
+                            if (m) setHeight(i, (r.height / m.full) * 100);
+                          }
+                          setCropping({ i, crop: b.crop ?? { zoom: 1, cx: 50, cy: 50 } });
+                        }}
+                        onKeyDown={(e) => {
+                          if (!inCrop || (e.key !== 'Escape' && e.key !== 'Enter')) return;
+                          e.preventDefault();
+                          e.stopPropagation();
+                          endCrop();
+                        }}
+                        onWheel={(e) => {
+                          if (!inCrop || !cropping) return;
+                          const zoom = Math.min(
+                            4,
+                            Math.max(1, cropping.crop.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)),
+                          );
+                          setCropping({ i, crop: { ...cropping.crop, zoom } });
+                        }}
+                        onPointerDown={(e) => {
+                          if (!inCrop || !cropping) return;
+                          e.preventDefault();
+                          const el = e.currentTarget;
+                          el.focus();
+                          el.setPointerCapture(e.pointerId);
+                          const box = el.getBoundingClientRect();
+                          const start = { x: e.clientX, y: e.clientY, c: cropping.crop };
+                          const at = (ev: PointerEvent): FigCrop => ({
+                            zoom: start.c.zoom,
+                            cx: Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                start.c.cx -
+                                  ((ev.clientX - start.x) / box.width / start.c.zoom) * 100,
+                              ),
+                            ),
+                            cy: Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                start.c.cy -
+                                  ((ev.clientY - start.y) / box.height / start.c.zoom) * 100,
+                              ),
+                            ),
+                          });
+                          const onMove = (ev: PointerEvent) => setCropping({ i, crop: at(ev) });
+                          const onUp = () => {
+                            el.removeEventListener('pointermove', onMove);
+                            el.removeEventListener('pointerup', onUp);
+                          };
+                          el.addEventListener('pointermove', onMove);
+                          el.addEventListener('pointerup', onUp);
+                        }}
                       >
-                        <img src={url} alt="" draggable={false} />
-                        <span
-                          className={`${prefix}__handle`}
-                          role="slider"
-                          tabIndex={0}
-                          aria-label={`Độ rộng ảnh ở khối ${i + 1} (%)`}
-                          aria-valuemin={FIG_MIN_W}
-                          aria-valuemax={100}
-                          aria-valuenow={w}
-                          data-testid="doc-pic-handle"
-                          onKeyDown={(e) => {
-                            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-                            e.preventDefault();
-                            setWidth(i, w + (e.key === 'ArrowLeft' ? -5 : 5));
-                          }}
-                          onPointerDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            const page = docRef.current;
-                            const pic = e.currentTarget.parentElement;
-                            if (!page || !pic) return;
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                            const left = pic.getBoundingClientRect().left;
-                            const cs = getComputedStyle(page);
-                            const k =
-                              page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1;
-                            const full =
-                              (page.clientWidth -
-                                parseFloat(cs.paddingLeft) -
-                                parseFloat(cs.paddingRight)) *
-                              k;
-                            const at = (x: number) =>
-                              Math.min(
-                                100,
-                                Math.max(FIG_MIN_W, Math.round(((x - left) / (full || 1)) * 100)),
-                              );
-                            const el = e.currentTarget;
-                            const onMove = (ev: PointerEvent) => setDragW({ i, w: at(ev.clientX) });
-                            const onUp = (ev: PointerEvent) => {
-                              el.removeEventListener('pointermove', onMove);
-                              el.removeEventListener('pointerup', onUp);
-                              setDragW(null);
-                              setWidth(i, at(ev.clientX));
-                            };
-                            el.addEventListener('pointermove', onMove);
-                            el.addEventListener('pointerup', onUp);
-                          }}
-                        />
+                        <img src={url} alt="" draggable={false} style={framed?.img} />
+                        {inCrop && cropping ? (
+                          <span
+                            className={`${prefix}__croptools`}
+                            role="toolbar"
+                            aria-label={`Căn ảnh ở khối ${i + 1}`}
+                            data-testid="doc-crop"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onDoubleClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="range"
+                              aria-label="Thu phóng ảnh"
+                              title="Thu phóng (cuộn chuột trên ảnh cũng được)"
+                              min={1}
+                              max={4}
+                              step={0.05}
+                              value={cropping.crop.zoom}
+                              data-testid="doc-crop-zoom"
+                              onChange={(e) =>
+                                setCropping({
+                                  i,
+                                  crop: { ...cropping.crop, zoom: Number(e.target.value) },
+                                })
+                              }
+                            />
+                            <button
+                              type="button"
+                              className={btn}
+                              data-testid="doc-crop-fit"
+                              title="Khung theo đúng tỉ lệ ảnh, không cắt"
+                              onClick={(e) => {
+                                const img =
+                                  e.currentTarget.parentElement?.parentElement?.querySelector(
+                                    'img',
+                                  );
+                                const ratio =
+                                  img?.naturalWidth && img.naturalHeight
+                                    ? (img.naturalHeight / img.naturalWidth) * 100
+                                    : null;
+                                setCropping(null);
+                                patch(i, (x) => {
+                                  if (x.t !== 'fig') return x;
+                                  const next: FigBlock = {
+                                    ...x,
+                                    h: figHeight(ratio ?? x.h) ?? FIG_MIN_H,
+                                  };
+                                  delete next.w;
+                                  delete next.crop;
+                                  return next;
+                                });
+                              }}
+                            >
+                              Vừa ảnh
+                            </button>
+                            <button
+                              type="button"
+                              className={btn}
+                              data-testid="doc-crop-done"
+                              onClick={endCrop}
+                            >
+                              Xong
+                            </button>
+                          </span>
+                        ) : (
+                          <span
+                            className={`${prefix}__handle`}
+                            role="slider"
+                            tabIndex={0}
+                            aria-orientation="vertical"
+                            aria-label={`Chiều cao ảnh ở khối ${i + 1} (% bề rộng trang)`}
+                            aria-valuemin={FIG_MIN_H}
+                            aria-valuemax={FIG_MAX_H}
+                            aria-valuenow={h ?? 0}
+                            title="Kéo để đổi chiều cao ảnh"
+                            data-testid="doc-pic-handle"
+                            onDoubleClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => {
+                              if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                              e.preventDefault();
+                              const m = pageMetrics();
+                              const pic = e.currentTarget.parentElement;
+                              const now =
+                                h ??
+                                (m && pic
+                                  ? (pic.getBoundingClientRect().height / m.full) * 100
+                                  : 56);
+                              setHeight(i, now + (e.key === 'ArrowUp' ? -5 : 5));
+                            }}
+                            onPointerDown={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const pic = e.currentTarget.parentElement;
+                              const m = pageMetrics();
+                              if (!m || !pic) return;
+                              e.currentTarget.setPointerCapture(e.pointerId);
+                              const top = pic.getBoundingClientRect().top;
+                              const at = (y: number) =>
+                                Math.min(
+                                  FIG_MAX_H,
+                                  Math.max(FIG_MIN_H, Math.round(((y - top) / m.full) * 100)),
+                                );
+                              const el = e.currentTarget;
+                              const onMove = (ev: PointerEvent) =>
+                                setDragH({ i, h: at(ev.clientY) });
+                              const onUp = (ev: PointerEvent) => {
+                                el.removeEventListener('pointermove', onMove);
+                                el.removeEventListener('pointerup', onUp);
+                                setDragH(null);
+                                setHeight(i, at(ev.clientY));
+                              };
+                              el.addEventListener('pointermove', onMove);
+                              el.addEventListener('pointerup', onUp);
+                            }}
+                          />
+                        )}
                       </span>
                     ) : (
                       <span className={`${prefix}__chip`}>{MEDIA_NAME[b.kind]}</span>
@@ -959,6 +1418,51 @@ export function DocEditor({
               </li>
             );
           }
+          if (b.t === 'fold')
+            return (
+              <li
+                key={`fold${i}:${b.title}:${b.body}`}
+                className={`${prefix}__atom`}
+                data-kind="fold"
+                data-current={cur === i ? '1' : undefined}
+                onMouseDown={() => {
+                  setCur(i);
+                  caret.current = { i };
+                }}
+              >
+                <div className={`${prefix}__fold`} data-testid="doc-fold-edit">
+                  {(['title', 'body'] as const).map((part) => (
+                    <div
+                      key={part}
+                      className={`${prefix}__fold${part}`}
+                      data-fold={`${i}:${part}`}
+                      data-placeholder={part === 'title' ? 'Tiêu đề' : 'Nội dung khi xổ ra…'}
+                      data-empty={!plainText(b[part]).trim() ? '1' : undefined}
+                      role="textbox"
+                      aria-multiline={part === 'body'}
+                      aria-label={`${part === 'title' ? 'Tiêu đề' : 'Nội dung'} khối gập ở khối ${i + 1}`}
+                      contentEditable
+                      suppressContentEditableWarning
+                      onFocus={() => setCur(i)}
+                      onKeyDown={(e) => {
+                        // Tiêu đề một dòng: Enter xuống phần nội dung.
+                        if (part !== 'title' || e.key !== 'Enter') return;
+                        e.preventDefault();
+                        (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                      }}
+                      onBlur={(e) => {
+                        const v = contentFromDom(e.currentTarget, theme);
+                        if (v === b[part]) return;
+                        patch(i, (x) => (x.t === 'fold' ? { ...x, [part]: v } : x));
+                      }}
+                    >
+                      <RichText content={b[part]} theme={theme} />
+                    </div>
+                  ))}
+                </div>
+                {atomTools(b, i)}
+              </li>
+            );
           if (b.t === 'hr')
             return (
               <li
