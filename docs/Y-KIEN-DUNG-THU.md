@@ -127,6 +127,26 @@ Người dùng ghi: không có ý kiến riêng. Quick menu ở B3 (Căn, Nhóm 
      - Chỉ có text: hiển thị bình thường.
    - **Kiểu:** nếu có thì bổ sung: màu nền (có màu mặc định và chọn màu), viền, bo (chỉ cần tích có hoặc không, mặc định là có) cho khối đáp án (các khối theo A, B, C).
 
+## Đã chốt khi đối chiếu cách hiểu (phiên 14, 16/11/2026)
+
+Claude tóm tắt lại Nhóm 0, A, B, C; người dùng trả lời 10 câu hỏi:
+1. **Ô chỉ số có tam giác tăng / giảm, nhãn và đơn vị nằm trong ô** (Nhóm 0.2, A1): quy chuẩn cho **mọi ô số trong app**, không riêng Text.
+2. **Công thức viền / bo góc tự động (A1):** người dùng giao Claude **tự đề xuất theo chuẩn thiết kế chung**; đề xuất ghi ở mục dưới, chờ duyệt.
+3. **Hình (A2):** tỉ lệ mặc định **4:3**, áp cho cả hình tạo mới.
+4. **Video, Icon, Icon Note (A6–A8):** "giống nút Audio" = cỡ S, nền trắng, viền đen; Video đổi sang nền trắng, viền đen, nút play đỏ (khác mặc định cũ nền tối, không viền).
+5. **Block (B1.1):** thêm dạng **Trống** vào mẫu Block.
+6. **Block (B1.6):** "Lưu vào Mẫu của tôi" **đưa vào menu ⋯** của quick menu (không để nút riêng).
+7. **Lề trong Block (B1.2, B2):** **mọi padding của Block mẹ và Block con = 0**, khoảng cách (gap) = 20.
+8. **Đồng dạng (B3, B4):** gồm hình dạng, viền, bóng **và cả màu** (nền, màu).
+9. **Quiz Card (C2.1):** khung hình "Nội dung chung" hiện sẵn dù chưa có ảnh. **Người dùng cho phép sửa đặc tả** (SPEC §4.3 đang ghi "phần chưa có nội dung không hiện khung"); ghi vào "Đề nghị sửa đặc tả" của nhật ký, sửa `SPEC.md` khi gom kế hoạch.
+10. **Quiz đối tượng (C3.2):** chỉ ô **loại đáp án** (Ảnh / Video / Audio / None) là dropdown; các tùy chọn còn lại hiện sẵn dạng bảng chọn.
+
+### Đề xuất công thức viền / bo góc tự động (A1; chờ duyệt)
+Cạnh ngắn `s = min(w, h)` của đối tượng, đơn vị logic (khung 1080):
+- **Bo góc** = `clamp(round(s × 0.12), 4, 48)`, không vượt `s / 2`. Cơ sở: bo tỉ lệ theo cạnh ngắn, như thang bo của Material 3 / iOS (nút 8–16, thẻ 12–28).
+- **Viền** = `clamp(round(s / 80), 2, 6)`. Cơ sở: viền mảnh, tỉ lệ với cạnh ngắn, đủ nhìn rõ ở khung chiếu lớp học; Text 120 cao → 2, thẻ 400 → 5.
+- Bật / tắt ô tích đều đưa về giá trị công thức; người dùng nhập đè được. Công thức đặt ở một hàm dùng chung cho mọi khối.
+
 ## Chưa nhập
 
 Nhóm D đến J.
