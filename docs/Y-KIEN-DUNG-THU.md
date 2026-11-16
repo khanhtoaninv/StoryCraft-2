@@ -1,7 +1,8 @@
 # Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
 
 - **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
-- **Đồng bộ lần 3:** 16/11/2026, đọc đến rev **5385** của doc (lần 1: rev 5274; lần 2: rev 5375). Lần sau đọc từ rev 5385 để chỉ thấy phần mới (`sinceRev`). Lần 2 thêm: C2 mục 2 (Kiểu). Lần 3 thêm: A4 và B4 ghi "không có ý kiến"; C3 chỉ thêm một dấu chấm (có vẻ đã nhập xong).
+- **Đồng bộ lần 4:** 16/11/2026, đọc đến rev **5386** của doc; không có ý kiến mới trong doc (rev 5386 là mục "Kiểm tra lại các điều chỉnh đã code" do Claude thêm). Chỉ chốt câu hỏi B3 / B4: áp cho cả hai. Lần sau đọc từ rev 5386.
+- **Đồng bộ lần 3:** đọc đến rev **5385** của doc (lần 1: rev 5274; lần 2: rev 5375). Lần 2 thêm: C2 mục 2 (Kiểu). Lần 3 thêm: A4 và B4 ghi "không có ý kiến"; C3 chỉ thêm một dấu chấm (có vẻ đã nhập xong).
 - **Phạm vi đã nhập:** Nhóm 0 (chung), A1–A10, B1–B4, C1–C3. Chưa nhập: nhóm D đến J.
 - **Trạng thái xử lý:** chưa gom thành kế hoạch, chưa code. Chờ lệnh của người dùng.
 - Ảnh người dùng dán trong doc (ghi `[ảnh]`) chưa được xem; cần đọc lại ảnh trong doc khi làm kế hoạch.
@@ -94,11 +95,11 @@ Người dùng ghi: không có ý kiến.
 ## B3. Nhóm
 
 1. **Quick menu:** `[ảnh]` `[Căn]` · `[Nhóm / Bỏ nhóm]` (nếu không phát sinh đối tượng mới) · `[Đồng dạng]` (hình dạng, viền, bóng) · `[Đồng cỡ]` · `[Gói vào Block]`. Cố gắng icon hóa tối đa các thao tác.
-   - *Ghi chú của người đồng bộ:* ý kiến này nằm dưới B3 (Nhóm) nhưng nội dung (Đồng dạng, Đồng cỡ) giống menu của B4 (Chọn nhiều đối tượng). Cần hỏi lại người dùng muốn áp cho B3, B4 hay cả hai.
+   - **Đã xác nhận (16/11/2026): áp cho cả B3 (Nhóm) và B4 (Chọn nhiều đối tượng).** Nội dung Đồng dạng, Đồng cỡ vốn là menu chọn nhiều, nên với B3 chỉ áp các nút phù hợp với nhóm.
 
 ## B4. Chọn nhiều đối tượng
 
-Người dùng ghi: không có ý kiến. (Ý kiến Đồng dạng / Đồng cỡ vẫn đứng ở B3; chưa được xác nhận áp cho B3, B4 hay cả hai.)
+Người dùng ghi: không có ý kiến riêng. Quick menu ở B3 (Căn, Nhóm / Bỏ nhóm, Đồng dạng, Đồng cỡ, Gói vào Block, icon hóa) **áp cho cả B4** (người dùng xác nhận 16/11/2026).
 
 ## C1. Content Card
 
