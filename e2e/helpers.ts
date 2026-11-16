@@ -222,6 +222,13 @@ export async function confirmIn(page: Page, label: string) {
   await dialog(page).getByRole('button', { name: label, exact: true }).click();
   await expect(dialog(page)).toHaveCount(0);
 }
+/** Đổi theme qua menu course; có đối tượng chỉnh riêng thì app hỏi, chọn "Giữ chỉnh riêng". */
+export async function themeKeep(page: Page, name: RegExp) {
+  await courseMenu(page, name);
+  const d = dialog(page);
+  await d.waitFor({ timeout: 1500 }).catch(() => undefined);
+  if (await d.count()) await d.getByRole('button', { name: 'Giữ chỉnh riêng' }).click();
+}
 export async function courseMenu(page: Page, item: string | RegExp) {
   await page.getByRole('button', { name: 'Menu course' }).click();
   await page.getByRole('menuitem', { name: item }).click();

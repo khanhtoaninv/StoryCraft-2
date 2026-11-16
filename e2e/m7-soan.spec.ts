@@ -108,7 +108,7 @@ test('2. Thêm Task từ mẫu; kéo đổi thứ tự (menu số cập nhật);
   const st = await state(page);
   expect(st.layerId).toBe(ids[4]);
   const made = await objs(page);
-  expect(made[0]).toMatchObject({ type: 'block', locked: true, x: 300, y: 150, w: 1320, h: 780 });
+  expect(made[0]).toMatchObject({ type: 'block', locked: true, x: 300, y: 238, w: 1320, h: 692 });
   expect(made.map((o) => o.type)).toEqual(
     expect.arrayContaining(['text', 'contentCard', 'quizCard']),
   );
@@ -218,7 +218,9 @@ test('4. Đổi khung nội dung của bài học: Block gốc của mọi Task 
       }));
   const want = { x: 300, y: 150, w: 1200, h: 780 };
   expect((await slide(page)).layers[1].box).toEqual(want);
-  expect(await roots()).toEqual([want, want, want, want]);
+  // Block gốc của Task chừa 88 ở trên cho menu Task (TASK_MENU_RESERVE).
+  const root = { ...want, y: want.y + 88, h: want.h - 88 };
+  expect(await roots()).toEqual([root, root, root, root]);
   const frame = (await canvas(page).getByTestId('lesson-frame').boundingBox())!;
   const cv = (await canvas(page).boundingBox())!;
   expect(frame.width / cv.width).toBeCloseTo(1200 / 1920, 2);

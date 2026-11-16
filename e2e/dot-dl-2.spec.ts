@@ -112,10 +112,7 @@ test('5. Layer phụ tạo trong Task: khung bằng khung bài học lúc tạo,
   await openSample(page);
   await page.locator('[data-layer-row="tk2"]').click();
   await panel(page).getByText('Layer phụ của Task').click();
-  await panel(page)
-    .getByRole('button', { name: /layer phụ/i })
-    .first()
-    .click();
+  await panel(page).getByTestId('add-sub-layer').click();
   const subs = (await slide(page)).layers.filter((l: any) =>
     /^Layer phụ \d+ \(Words\)/.test(l.name),
   );

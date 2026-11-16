@@ -83,8 +83,8 @@ test('F4 / F5: nút loa của Hình đổi màu theo nền (không luôn xanh); 
   const onAccent = frame(page).locator('[data-badge-btn="o_accent"]');
   // Trên nền trắng: nút lấy màu nhấn (accent), không phải màu chính xanh.
   await expect(light).toHaveCSS('background-color', rgb(C.accent));
-  // Trên nền cam (accent): nút đổi sang màu khác để tách khỏi nền.
-  await expect(onAccent).not.toHaveCSS('background-color', rgb(C.accent));
+  // Đợt D–L 5: một kiểu cho mọi nút loa, không đổi theo nền đối tượng (kể cả nền cam).
+  await expect(onAccent).toHaveCSS('background-color', rgb(C.accent));
   await expect(light).toHaveCSS('border-top-color', rgb(C.onAccent));
 
   await light.click();

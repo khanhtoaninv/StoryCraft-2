@@ -89,7 +89,7 @@ test('L3: cây đối tượng xếp trên cùng trước; kéo thả trong cây
   const rows = page.getByTestId('obj-row');
   await expect(rows).toHaveText(['Trên', 'Giữa', 'Dưới']);
   // Kéo "Dưới" thả lên hàng "Trên": nằm ngay phía trên "Trên" = trên cùng.
-  await rows.nth(2).dragTo(rows.nth(0));
+  await rows.nth(2).dragTo(rows.nth(0), { targetPosition: { x: 20, y: 3 } }); // nửa trên của hàng
   expect((await objs(page)).map((o) => o.name)).toEqual(['Giữa', 'Trên', 'Dưới']);
   await expect(rows).toHaveText(['Dưới', 'Trên', 'Giữa']);
   // Nút "Đưa xuống một bậc" trên thanh công cụ: hàng trong cây đi xuống một hàng.

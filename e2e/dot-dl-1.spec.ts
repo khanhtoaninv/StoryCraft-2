@@ -63,6 +63,7 @@ test('4. Chép, chọn Block đích, Ctrl V: bản sao vào Block đích; cắt 
   await page.keyboard.press('Control+c');
   await row(page, 'o_t2r2').click();
   await page.keyboard.press('Control+v');
+  await page.waitForTimeout(150); // Ctrl V chờ sự kiện paste 30 ms
   const all = await objs(page);
   expect(all.length).toBe(n + 1);
   const copy = all.find((o) => o.name === 'Hình dog' && o.id !== 'o_t2r0i');
@@ -73,6 +74,7 @@ test('4. Chép, chọn Block đích, Ctrl V: bản sao vào Block đích; cắt 
   await page.keyboard.press('Control+x');
   await row(page, 'o_t2r0').click();
   await page.keyboard.press('Control+v');
+  await page.waitForTimeout(150); // Ctrl V chờ sự kiện paste 30 ms
   const after = await objs(page);
   expect(after.filter((o) => o.name === 'Hình cat').map((o) => o.parent)).toEqual(['o_t2r0']);
 });
@@ -83,6 +85,7 @@ test('5. Chọn một đối tượng rồi Ctrl V: bản sao nằm ngay sau đ�
   await page.keyboard.press('Control+c');
   await row(page, 'o_t2r1i').click();
   await page.keyboard.press('Control+v');
+  await page.waitForTimeout(150); // Ctrl V chờ sự kiện paste 30 ms
   const list = await kids(page, 'o_t2r1');
   const copy = (await objs(page)).find((o) => o.name === 'Hình dog' && o.id !== 'o_t2r0i');
   expect(list.indexOf(copy.id)).toBe(list.indexOf('o_t2r1i') + 1);
@@ -107,7 +110,6 @@ test('6. Tay nắm chia hai nửa thanh bên: kéo, nhớ sau khi tải lại, n
   expect(a0 - a1).toBeGreaterThan(120);
   expect(b1 - b0).toBeGreaterThan(120);
   await page.reload();
-  await page.getByTestId('course-item').first().getByRole('button').first().click();
   await expect(page.getByTestId('canvas')).toBeVisible();
   const [a2] = await h();
   expect(Math.abs(a2 - a1)).toBeLessThanOrEqual(4);

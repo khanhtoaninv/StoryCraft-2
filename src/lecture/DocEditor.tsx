@@ -1449,7 +1449,7 @@ export function DocEditor({
           if (b.t === 'fold')
             return (
               <li
-                key={`fold${i}:${b.title}:${b.body}`}
+                key={`fold${i}`}
                 className={`${prefix}__atom`}
                 data-kind="fold"
                 data-current={cur === i ? '1' : undefined}
@@ -1484,7 +1484,7 @@ export function DocEditor({
                         patch(i, (x) => (x.t === 'fold' ? { ...x, [part]: v } : x));
                       }}
                     >
-                      <RichText content={b[part]} theme={theme} />
+                      <RichText key={b[part]} content={b[part]} theme={theme} />
                     </div>
                   ))}
                 </div>

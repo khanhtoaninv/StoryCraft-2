@@ -1,7 +1,16 @@
 // Đợt D–L 4 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.17): quick menu của Task, bảng chọn mẫu Task dạng lưới
 // ảnh thu nhỏ, âm phản hồi đúng / sai chọn từ thư viện (formatVersion 6).
 import { expect, test, type Page } from '@playwright/test';
-import { confirmIn, course, editCourse, openSample, sampleCourse, slide } from './helpers';
+import {
+  openSection,
+  confirmIn,
+  course,
+  dialog,
+  editCourse,
+  openSample,
+  sampleCourse,
+  slide,
+} from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
@@ -41,7 +50,7 @@ test('1. Chọn Task: quick menu hiện đúng 5 nút theo thứ tự và ⋯; F
   await page.keyboard.press('F6');
   await expect(qm(page).locator('button').first()).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(qm(page).locator('button').nth(1)).toBeFocused();
+  await expect(qm(page).locator('button').nth(2)).toBeFocused();
   // Chọn một đối tượng thì thanh đổi sang ngữ cảnh của đối tượng.
   await page.locator('[data-oid-row="o_t2quiz"]').click();
   await expect(qm(page)).not.toHaveAttribute('data-ctx', 'task');
@@ -55,14 +64,14 @@ test('2. Quick menu Task: Ẩn khỏi menu, Nhân đôi, Bố cục 2 màn rồi
   await qm(page).getByRole('button', { name: 'Hiện Task trên menu' }).click();
   await qm(page).getByRole('button', { name: 'Nhân đôi Task' }).click();
   expect(await tasks(page)).toHaveLength(5);
-  await page.locator('[data-layer-row="tk1"]').click();
+  await page.locator('[data-layer-row="tk4"]').click(); // Task 1 màn
   await expect(qm(page).getByRole('button', { name: 'Đổi bên' })).toBeDisabled();
   await qm(page).getByRole('button', { name: 'Bố cục Block gốc' }).click();
   await page
     .getByRole('button', { name: /^2 màn/ })
     .first()
     .click();
-  const dlg = page.getByRole('dialog');
+  const dlg = dialog(page);
   if (await dlg.count()) await confirmIn(page, 'Đổi bố cục');
   await expect(qm(page).getByRole('button', { name: 'Đổi bên' })).toBeEnabled();
 });
@@ -73,7 +82,7 @@ test('3. "Lưu vào Mẫu của tôi" từ quick menu: mẫu có trong lưới, 
   await openSample(page);
   await page.locator('[data-layer-row="tk2"]').click();
   await qm(page).getByRole('button', { name: 'Lưu vào Mẫu của tôi…' }).click();
-  const dlg = page.getByRole('dialog');
+  const dlg = dialog(page);
   await dlg.getByRole('textbox').fill('Mẫu từ vựng');
   await dlg.getByRole('button', { name: /Lưu/ }).click();
   await page.getByTestId('add-task').click();
@@ -130,6 +139,7 @@ test('5. Course bản 5 có `sound: false`: nhập lên thành bản 6, hai ô �
   expect('sound' in q.quiz.feedback).toBe(false);
   await page.locator('[data-layer-row="tk3"]').click();
   await page.locator(`[data-oid-row="${q.id}"]`).click();
+  await openSection(page, 'Chấm');
   await expect(panel(page).getByTestId('fb-sound-correct')).toHaveValue('off');
   await expect(panel(page).getByTestId('fb-sound-wrong')).toHaveValue('off');
   await page.getByRole('button', { name: 'Xem trước' }).click();
@@ -151,6 +161,7 @@ test('6. Đặt âm đúng "Ta-đa": trả lời đúng phát đúng âm đó v�
   );
   await page.locator('[data-layer-row="tk3"]').click();
   await page.locator(`[data-oid-row="${q.id}"]`).click();
+  await openSection(page, 'Chấm');
   await expect(panel(page).getByTestId('fb-sound-correct')).toHaveValue('theme');
   await panel(page).getByTestId('fb-sound-correct').selectOption('sfx:tada');
   expect((await quizOf(page)).quiz.feedback.soundCorrect).toBe('sfx:tada');

@@ -7,7 +7,6 @@ import {
   clickEmpty,
   confirmIn,
   course,
-  courseMenu,
   createCourse,
   dialog,
   dragScreen,
@@ -18,6 +17,7 @@ import {
   selectInTree,
   tool,
   toScreen,
+  themeKeep,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -234,7 +234,7 @@ test('hình thức lấy từ theme; chỉnh riêng từng ô và "về theme"',
   await expect(root(page)).toHaveCSS('border-top-left-radius', '4px');
   expect((await cardOf(page)).card.look).toEqual({ radius: 4 });
   // Đổi theme: ô theo theme đổi, ô chỉnh riêng giữ.
-  await courseMenu(page, /Theme: Biển đêm/);
+  await themeKeep(page, /Theme: Biển đêm/);
   await expect(root(page)).toHaveCSS('background-color', rgb(OCEAN.tokens.color.card));
   await expect(root(page)).toHaveCSS('border-top-left-radius', '4px');
   await selectInTree(page, 'Biểu tượng + chữ');

@@ -4,6 +4,7 @@
 // khung nổi tự dựng của Task (SPEC §6.10, §6.11).
 import type { CSSProperties, ReactNode } from 'react';
 import type { NoteBox } from '../core/storage';
+import { TASK_MENU_RESERVE } from '../core/courseOps';
 import type { Box, Course, Layer } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
@@ -523,7 +524,10 @@ export function LessonFloat({
         style={{ background: colorOf(theme, 'overlay'), opacity: 0.8 }}
       />
       {children}
-      <div className="lt-close" style={{ left: box.x + box.w - size - pad, top: box.y + pad }}>
+      <div
+        className="lt-close"
+        style={{ left: box.x + box.w - size - pad, top: box.y + TASK_MENU_RESERVE + pad }}
+      >
         <ControlButton
           theme={theme}
           u={u}

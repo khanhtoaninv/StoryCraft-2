@@ -14,8 +14,7 @@ import {
   objEl,
   sampleCourse,
   selectInTree,
-  tool,
-} from './helpers';
+  tool, themeKeep } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
@@ -76,7 +75,7 @@ test('đổi theme: mọi đối tượng đổi giao diện, ô chỉnh riêng 
   expect((await objByName(page, 'Chỉnh riêng')).style).toEqual({ color: '#FF0000' });
   await clickEmpty(page);
 
-  await courseMenu(page, /Theme: Biển đêm/);
+  await themeKeep(page, /Theme: Biển đêm/);
   expect((await course(page)).theme.id).toBe('ocean');
   const c = OCEAN.tokens.color;
   await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(c.ink));
@@ -185,13 +184,12 @@ test('chọn màu trong bảng màu theme là chỉnh riêng: đổi theme thì 
     'color',
     rgb(DEFAULT.tokens.color.accent),
   );
-  await courseMenu(page, /Theme: Biển đêm/);
-  // Màu đã chọn không đổi theo theme mới; thông báo nêu số đối tượng chỉnh riêng.
+  await themeKeep(page, /Theme: Biển đêm/);
+  // Màu đã chọn không đổi theo theme mới (app hỏi, chọn Giữ chỉnh riêng).
   await expect(await objEl(page, 'Theo theme')).toHaveCSS(
     'color',
     rgb(DEFAULT.tokens.color.accent),
   );
-  await expect(page.locator('.ui-toast').last()).toContainText('chỉnh riêng giữ nguyên');
 });
 
 test('nhập theme thiếu khóa: lấy theme mặc định cho khóa thiếu và báo', async ({ page }) => {
@@ -312,7 +310,7 @@ test('course mẫu vẽ được bằng theme (kiểm hồi quy với dữ liệ
     'background-color',
     rgb(DEFAULT.tokens.color.primary),
   );
-  await courseMenu(page, /Theme: Biển đêm/);
+  await themeKeep(page, /Theme: Biển đêm/);
   await expect(canvas(page).locator('[data-oid="o_start"]')).toHaveCSS(
     'background-color',
     rgb(OCEAN.tokens.color.primary),

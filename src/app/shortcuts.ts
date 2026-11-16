@@ -74,7 +74,7 @@ function onKey(e: KeyboardEvent) {
     if (s.sel.length) return (done(), openQuickMenu());
     return;
   }
-  if (e.key === 'F6' && s.sel.length) return (done(), focusQuickMenu());
+  if (e.key === 'F6' && (s.sel.length || store.layer.kind === 'task')) return (done(), focusQuickMenu());
   if (e.key === 'Delete' || e.key === 'Backspace') return (done(), void deleteSelection());
   if (e.key === 'Escape') return escapeLevel();
   if (e.key === 'F2') {
