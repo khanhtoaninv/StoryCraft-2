@@ -44,11 +44,10 @@ export function FloatFrame({
   const u = unit(course.frame);
   const { w, h } = course.frame;
   const pad = theme.tokens.space.md * u;
-  // Khung: vừa trong 80 % vùng giới hạn (khung slide, hoặc khung bài học khi mở từ Task) theo tỉ
-  // lệ; toàn màn hình: phủ kín cả slide, chừa lề cho nút.
+  // Khung: mở từ Task thì bằng khung bài học (giữ tỉ lệ nội dung); nơi khác vừa trong 80 % khung slide; toàn màn hình: phủ kín cả slide, chừa lề cho nút.
   const lim = !full && bounds ? bounds.box : null;
-  const maxW = full ? w : (lim?.w ?? w) * 0.8;
-  const maxH = full ? h : (lim?.h ?? h) * 0.8;
+  const maxW = full ? w : lim ? lim.w : w * 0.8;
+  const maxH = full ? h : lim ? lim.h : h * 0.8;
   const bw = Math.min(maxW, maxH * ratio);
   const bh = bw / ratio;
   // Trong Task, ✕ ở toàn màn hình thu về khung nổi trong khung bài học; ✕ lần nữa mới đóng.

@@ -171,9 +171,9 @@ function holePath(w: number, h: number, b: Box, radius: number): string {
 }
 
 /**
- * Phần nổi của khung bài học (SPEC §6.11, bản 1.9): tên bài và menu Task ở hàng trên, cột trái (Task
- * thông tin), cột phải (✕ và nút số Task). Mọi thứ neo vào mép slide (src/lecture/lessonLayout.ts),
- * không neo theo khung nội dung. Vẽ trên Task đang hiện; chỉ các nút nhận bấm.
+ * Phần nổi của khung bài học (SPEC §6.11; bố cục đợt D–L 2): cột trái (Task thông tin) và cột phải
+ * (✕, nút số Task) neo vào mép slide, thẳng mép trên với nhau; menu Task nằm trong khung nội dung, góc
+ * phải trên. Không vẽ tên bài, nhãn bài, tên Task. Vẽ trên Task đang hiện; chỉ các nút nhận bấm.
  */
 export function LessonShell({
   course,
@@ -182,7 +182,6 @@ export function LessonShell({
   current,
   onTask,
   onInfo,
-  onTitle,
   onClose,
   play,
   editing,
@@ -199,7 +198,6 @@ export function LessonShell({
   current: string | null;
   onTask?: (id: string) => void;
   onInfo?: (which: LessonInfo) => void;
-  onTitle?: () => void;
   onClose?: () => void;
 }) {
   const theme = course.theme;
@@ -208,7 +206,7 @@ export function LessonShell({
   const box = boxOfLesson(course, lesson);
   const shell = lesson.lesson?.shell;
   const L = lessonLayout(course.frame);
-  const { btn: size, gap } = L;
+  const { btn: size, gap, pad } = L;
   const menuBg = colorOf(theme, shell?.menuColor ?? tk.menuBg, 'card');
   // Màu menu chỉnh riêng: chữ tự chọn màu của theme đủ tương phản với nền mới.
   const c = theme.tokens.color;
@@ -224,18 +222,9 @@ export function LessonShell({
   const activeText = colorOf(theme, tk.menuActiveText, 'onPrimary');
   const font = fontFamily(theme.tokens.font.body);
   const textPx = (pct: number) => (pct / 100) * 48 * u;
-  const pill: CSSProperties = {
-    background: menuBg,
-    color: menuText,
-    fontFamily: font,
-    fontWeight: theme.tokens.weight?.button ?? 700,
-  };
   const round = (shell?.numbers ?? 'round') === 'round';
-  // Khi dạy tên bài chỉ để đọc (không phải nút); khi soạn bấm để chọn layer bài học.
-  const Title = play ? 'div' : 'button';
   const radius = (tk.frameRadius ?? 0) * u;
   const dim = Math.min(0.95, Math.max(0.5, shell?.focus?.dim ?? tk.focusDim ?? 0.8));
-  const pad = gap * 0.5;
   const circle = (on?: boolean): CSSProperties => ({
     width: size,
     height: size,
@@ -244,13 +233,14 @@ export function LessonShell({
     background: on ? activeBg : menuBg,
     color: on ? activeText : menuText,
   });
-  // Số nút của menu Task (Focus và các lệnh): tên bài không lấn sang chỗ đó.
-  const cmdCount = play ? 1 + (play.bar?.commands.length ?? 0) : 0;
-  const menuW = cmdCount ? cmdCount * size + (cmdCount - 1) * gap : 0;
-  const headW = Math.max(0, L.taskMenuRight - menuW - gap * 2 - L.safe.x);
-  const num = size * 0.9;
+  // Nút ✕ và menu Task cùng mép trên: cách mép trên khung nội dung một khoảng (menu Task nằm trong khung).
+  const closeTop = box.y + L.menuInset;
+  // Cột phải thẳng mép trên với cột trái; nút cùng cỡ để từng hàng nút thẳng nhau. Khung đặt thấp làm
+  // nút ✕ chạm cột thì cột lùi xuống dưới nút ✕.
+  const num = size;
   const colRadius = round ? (size + pad * 2) / 2 : radius * 0.5;
-  const numsH = course.frame.h - L.numsTop - gap;
+  const numsTop = closeTop + size + gap > L.colTop ? closeTop + size + gap : L.colTop;
+  const numsH = Math.max(size + pad * 2, L.colBottom - numsTop);
   const infoOn = (id: LessonInfo) => (play ? play.info === id : editing === id);
   return (
     <div
@@ -262,68 +252,12 @@ export function LessonShell({
       data-focus={play?.focus ? '1' : undefined}
     >
       <div
-        className="lt-lesson__head"
-        style={{
-          left: L.safe.x,
-          top: L.topY - size / 2,
-          height: size,
-          width: headW,
-          gap,
-          fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
-        }}
-      >
-        <Title
-          type={play ? undefined : 'button'}
-          className="lt-lesson__title"
-          data-chrome
-          data-testid="lesson-title"
-          onClick={play ? undefined : onTitle}
-          style={{
-            color: colorOf(theme, 'card'),
-            fontFamily: fontFamily(theme.tokens.font.heading),
-            fontWeight: theme.tokens.weight?.heading ?? 800,
-            gap: gap * 0.6,
-          }}
-        >
-          {lesson.lesson?.label && (
-            <span
-              className="lt-lesson__label"
-              style={{
-                ...pill,
-                fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
-                padding: `${gap * 0.2}px ${gap * 0.6}px`,
-                borderRadius: theme.tokens.radius.pill,
-              }}
-            >
-              {lesson.lesson.label}
-            </span>
-          )}
-          <span style={{ fontSize: textPx(theme.tokens.text?.L?.pct ?? 87) }}>
-            {lesson.lesson?.title ?? lesson.name}
-          </span>
-        </Title>
-        {play?.bar && (
-          <span
-            className="lt-lesson__barname"
-            data-testid="task-name"
-            style={{
-              ...pill,
-              padding: `${gap * 0.3}px ${gap * 0.8}px`,
-              borderRadius: theme.tokens.radius.pill,
-            }}
-          >
-            {play.bar.name}
-          </span>
-        )}
-      </div>
-      <div
         className="lt-lesson__side lt-lesson__col"
         role="group"
         aria-label="Task thông tin"
         style={{
           left: L.leftX - size / 2 - pad,
-          top: course.frame.h / 2,
-          transform: 'translateY(-50%)',
+          top: L.colTop,
           padding: pad,
           gap: pad,
           borderRadius: colRadius,
@@ -364,8 +298,8 @@ export function LessonShell({
           aria-label="Menu Task"
           data-testid="task-menu"
           style={{
-            right: course.frame.w - L.taskMenuRight,
-            top: L.topY - size / 2,
+            right: course.frame.w - (box.x + box.w) + L.menuInset,
+            top: closeTop,
             height: size,
             gap,
           }}
@@ -413,7 +347,7 @@ export function LessonShell({
         aria-label="Đóng bài học"
         title="Đóng bài học"
         onClick={onClose}
-        style={{ ...circle(), left: L.rightX - size / 2, top: L.topY - size / 2 }}
+        style={{ ...circle(), left: L.rightX - size / 2, top: closeTop }}
       >
         <LectureIcon name="close" />
       </button>
@@ -437,8 +371,7 @@ export function LessonShell({
         aria-label="Task"
         style={{
           left: L.rightX - num / 2 - pad,
-          top: L.numsTop + numsH / 2,
-          transform: 'translateY(-50%)',
+          top: numsTop,
           maxHeight: numsH,
           padding: pad,
           gap: pad,

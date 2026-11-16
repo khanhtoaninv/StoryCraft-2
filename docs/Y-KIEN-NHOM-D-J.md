@@ -377,3 +377,10 @@ Mỗi lần code xong, từng mục đã sửa sẽ được thêm vào đây đ
 - [ ] D2-1: Ctrl C (hoặc Ctrl X), chọn Block đích, Ctrl V thì dán vào cuối Block đích. Chọn một đối tượng rồi Ctrl V thì dán ngay sau đối tượng đó.
 - [ ] E3: kéo vạch giữa hai nửa thanh bên để chia lại; nháy đúp vạch để về chia đôi; tải lại trang vẫn giữ.
 - [ ] Danh sách trong Lesson plan / Take note hiện dấu • hoặc số khi soạn.
+
+### Bản 0.7.15 (đợt 2)
+- [ ] D2-2: layer bài học **mới** có khung nội dung rộng (cách mép trên / dưới 30; cách cột menu 30). Course cũ giữ khung cũ; vào Panel layer bài học › Khung cắt › "Đặt khung về mặc định" để lấy khung mới.
+- [ ] D2-2: hai cột menu thẳng mép trên (Lesson plan cùng hàng với Task 1); menu Task nằm trong khung, góc phải trên; nút ✕ cùng mép trên với menu Task.
+- [ ] D2-2: không còn tên bài, nhãn bài, tên Task trên khung; Panel layer bài học không còn mục Bài.
+- [ ] D2-2: nội dung Task bắt đầu dưới menu Task (Task mới, hoặc Task cũ sau khi đặt lại khung).
+- [ ] H2: layer phụ tạo trong Task có khung bằng khung bài học; Video / Note / Script mở trong Task to bằng khung bài học.

@@ -68,7 +68,7 @@ test('1. Cây lồng ở thanh bên; chọn Task thì màn thao tác hiện khun
   await expect(canvas(page).locator('[data-layer="tk1"]')).toHaveCount(0);
   await expect(nums(page)).toHaveCount(4);
   await expect(nums(page).nth(1)).toHaveAttribute('aria-current', 'true');
-  await expect(canvas(page).getByTestId('lesson-title')).toContainText('Animals');
+  await expect(canvas(page).getByTestId('lesson-title')).toHaveCount(0);
   await expect(page.getByTestId('breadcrumb')).toContainText('Bài học');
 
   // Bấm nút số trên màn thao tác: đổi Task.
@@ -81,10 +81,10 @@ test('1. Cây lồng ở thanh bên; chọn Task thì màn thao tác hiện khun
   await expect(panel(page).getByText('Ẩn layer khác', { exact: true })).toHaveCount(0);
   await expect(panel(page).getByText('Nút ✕', { exact: true })).toHaveCount(0);
 
-  // Bấm tên bài: chọn layer bài học (Panel khung chung), Task đầu hiện mờ.
-  await canvas(page).getByTestId('lesson-title').click();
+  // Bấm dòng bài học ở thanh bên: chọn layer bài học (Panel khung chung), Task đầu hiện mờ.
+  await row(page, 'ly_lesson').click();
   expect((await state(page)).layerId).toBe('ly_lesson');
-  await expect(panel(page).getByLabel('Tên bài', { exact: true })).toHaveValue(/Animals/);
+  await expect(panel(page).getByLabel('Tên bài', { exact: true })).toHaveCount(0);
   await expect(panel(page).getByText('Khung chung')).toBeVisible();
   await expect(canvas(page).locator('[data-layer="tk1"]')).toBeVisible();
 
@@ -357,8 +357,6 @@ test('7. Nhân đôi slide chứa bài học: Task giữ đúng parent, bài h�
   await expect(canvas(page).getByTestId('lesson-shell')).toHaveAttribute('data-lesson', lesson.id);
   // Sửa bản sao không đụng bản gốc.
   await row(page, lesson.id).click();
-  await panel(page).getByLabel('Tên bài', { exact: true }).fill('Bản sao');
-  await panel(page).getByLabel('Tên bài', { exact: true }).press('Enter');
   await row(page, tasks[0].id).hover();
   await row(page, tasks[0].id).getByRole('button', { name: 'Xóa Task' }).click();
   await confirmIn(page, 'Xóa');

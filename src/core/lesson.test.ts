@@ -25,6 +25,7 @@ import {
   removeLayerTree,
   rootBlockOf,
   syncTaskRoots,
+  taskRootBox,
   tasksOf,
 } from './courseOps';
 import { exportCourseJson, importCourseJson } from './io';
@@ -212,7 +213,18 @@ describe('course bản 4 (SPEC §6.3)', () => {
     expect(t1).toMatchObject({ kind: 'task', parent: lesson.id, media: { onRevisit: 'reset' } });
     expect(t1.task).toEqual({ showAnswer: false, look: { bg: null, border: null }, hidden: false });
     const root = rootBlockOf(t1)!;
-    expect(root).toMatchObject({ type: 'block', locked: true, ...lesson.box });
+    // Block gốc phủ khung bài học, trừ dải trên dành cho menu Task (đợt D–L 2).
+    expect(root).toMatchObject({
+      type: 'block',
+      locked: true,
+      ...taskRootBox(lesson.box!, c.frame),
+    });
+    expect(taskRootBox({ x: 140, y: 30, w: 1640, h: 1020 }, c.frame)).toEqual({
+      x: 140,
+      y: 118,
+      w: 1640,
+      h: 932,
+    });
     expect(t1.objects).toHaveLength(2);
     expect(t1.objects[1]).toMatchObject({ type: 'text', text: 'Task mới', parent: root.id });
     expect(t2.objects[1].text).toBe('Task 2');
@@ -692,11 +704,11 @@ describe('Block gốc của Task (SPEC §6.5)', () => {
     lesson.box = { x: 100, y: 80, w: 1500, h: 900 };
     syncTaskRoots(sl, lesson, c.frame);
     for (const t of tasksOf(sl, 'ly_lesson'))
-      expect(rootBlockOf(t)).toMatchObject({ x: 100, y: 80, w: 1500, h: 900 });
+      expect(rootBlockOf(t)).toMatchObject({ x: 100, y: 168, w: 1500, h: 812 });
     expect(validateCourse(c)).toMatchObject({ ok: true });
     lesson.box = null;
     syncTaskRoots(sl, lesson, c.frame);
-    expect(rootBlockOf(layerById(sl, 'tk2'))).toMatchObject({ x: 0, y: 0, w: 1920, h: 1080 });
+    expect(rootBlockOf(layerById(sl, 'tk2'))).toMatchObject({ x: 0, y: 88, w: 1920, h: 992 });
   });
   it('đối tượng đặt thẳng lên layer Task được đưa vào Block gốc ở dạng tự do, giữ vị trí; một bước hoàn tác', () => {
     const store = opened();

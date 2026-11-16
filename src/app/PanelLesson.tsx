@@ -22,7 +22,6 @@ import {
   Section,
   Segmented,
   Switch,
-  TextField,
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { readPref, writePref } from '../ui/prefs';
@@ -48,7 +47,6 @@ import {
   infoTabStore,
   moveToTask,
   saveTaskTemplate,
-  setLesson,
   setRootLayout,
   setShell,
   setTask,
@@ -87,7 +85,7 @@ function TemplateButton({
   );
 }
 
-/** Các mục riêng của Layer Bài học: Bài, Task, Task thông tin, Khung chung. */
+/** Các mục riêng của Layer Bài học: Task, Task thông tin, Khung chung (đợt D–L 2: bỏ mục Bài). */
 export function LessonSections({ layer }: { layer: Layer }) {
   const { theme, swatches } = useCtx();
   const slide = store.slide;
@@ -98,23 +96,6 @@ export function LessonSections({ layer }: { layer: Layer }) {
   const tk = (theme.tokens.lesson ?? {}) as { menuBg?: string };
   return (
     <>
-      <Section title="Bài">
-        <Row label="Tên bài">
-          <TextField
-            label="Tên bài"
-            value={data.title}
-            onChange={(v) => setLesson(layer.id, { title: v }, 'title')}
-          />
-        </Row>
-        <Row label="Nhãn bài">
-          <TextField
-            label="Nhãn bài"
-            placeholder="Unit 3 · Lesson 1"
-            value={data.label ?? ''}
-            onChange={(v) => setLesson(layer.id, { label: v }, 'label')}
-          />
-        </Row>
-      </Section>
       <Section title="Task">
         {tasks.length === 0 && (
           <p className="empty">Chưa có Task. Khi dạy bài học hiện màn rỗng.</p>

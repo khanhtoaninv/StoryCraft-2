@@ -1,6 +1,6 @@
 // Lệnh soạn phần tương tác (mốc 5): trigger, biến, hiệu ứng, âm khi bấm, layer media.
 // Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
-import { newLayer, newLayerOfKind, syncTaskRoots } from '../core/courseOps';
+import { lessonOf, newLayer, newLayerOfKind, syncTaskRoots } from '../core/courseOps';
 import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
@@ -59,6 +59,9 @@ export function createOwnedLayer(objId: string) {
   if (!obj) return;
   const layer = newLayer(false, `Layer của ${obj.name}`);
   layer.owner = objId;
+  // Tạo từ đối tượng trong Task: khung nổi mặc định bằng khung bài học lúc tạo (đợt D–L 2).
+  const lessonBox = store.layer.kind === 'task' ? lessonOf(store.slide, store.layer)?.box : null;
+  if (lessonBox) layer.box = { ...lessonBox };
   const ok = editSlide('Tạo layer từ đối tượng', (sl) => {
     sl.layers.push(layer);
     sl.triggers.push({

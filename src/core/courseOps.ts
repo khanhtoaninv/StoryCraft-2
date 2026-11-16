@@ -328,12 +328,24 @@ export function rescaleCourse(draft: Course, ratio: Ratio): void {
 
 /** Khung nội dung mặc định của bài học: chừa chỗ cho menu hai bên và tên bài (SPEC §6.3). */
 export function defaultLessonBox(frame: Course['frame']): Box {
-  return {
-    x: Math.round((frame.w * 300) / 1920),
-    y: Math.round((frame.h * 150) / 1080),
-    w: Math.round((frame.w * 1320) / 1920),
-    h: Math.round((frame.h * 780) / 1080),
-  };
+  // Đợt D–L 2: lề 30, cột menu 80, hở 30 mỗi bên (140); trên / dưới 30. Số đo theo cạnh ngắn 1080
+  // (cùng nguồn với src/lecture/lessonLayout.ts; kiểm ở lessonLayout.test.ts).
+  const u = Math.min(frame.w, frame.h) / 1080;
+  const mx = Math.round(140 * u);
+  const my = Math.round(30 * u);
+  return { x: mx, y: my, w: frame.w - mx * 2, h: frame.h - my * 2 };
+}
+
+/** Dải trên của khung nội dung dành cho menu Task (cách mép trên 20 + nút 68), khung tham chiếu 1080. */
+export const TASK_MENU_RESERVE = 88;
+/**
+ * Hình học của Block gốc trong khung nội dung `box`: phủ khung, trừ dải trên dành cho menu Task (để
+ * menu Task nằm trong khung không đè nội dung). Khung quá thấp thì không chừa.
+ */
+export function taskRootBox(box: Box, frame: Course['frame']): Box {
+  const r = Math.round((TASK_MENU_RESERVE * Math.min(frame.w, frame.h)) / 1080);
+  if (box.h - r < r) return { ...box };
+  return { x: box.x, y: box.y + r, w: box.w, h: box.h - r };
 }
 
 /** Layer phụ mới theo kiểu (kiểu cấp slide): tên, `media` mặc định đọc từ sổ đăng ký kiểu layer. */
@@ -363,7 +375,7 @@ export function newLesson(frame: Course['frame'], title = 'Bài học'): Layer {
   };
 }
 
-/** Block gốc của Task: khóa vị trí, phủ đúng khung nội dung của bài học (SPEC §6.5). */
+/** Block gốc của Task: khóa vị trí, phủ khung nội dung của bài học trừ dải menu Task (`taskRootBox`). */
 export function newRootBlock(box: Box, id = newId('o')): Obj {
   return {
     id,
@@ -393,7 +405,9 @@ export function newRootBlock(box: Box, id = newId('o')): Obj {
 
 /** Task tự do mới của một bài học: Block gốc kèm một Text tiêu đề (SPEC §6.5). */
 export function newTask(lesson: Layer, frame: Course['frame'], name = 'Task mới'): Layer {
-  const root = newRootBlock(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h });
+  const root = newRootBlock(
+    taskRootBox(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h }, frame),
+  );
   const title: Obj = {
     ...makeObject('text', frame),
     name: 'Tiêu đề',
@@ -475,11 +489,11 @@ export function layerTree(slide: Slide, layerId: string): Layer[] {
 }
 
 /**
- * Đưa Block gốc của mọi Task về đúng khung nội dung của bài học (SPEC §6.5). Sửa trực tiếp bản nháp;
+ * Đưa Block gốc của mọi Task về đúng khung nội dung của bài học, trừ dải menu Task (SPEC §6.5). Sửa trực tiếp bản nháp;
  * gọi trong cùng lần sửa khung để cả hai nằm trong một bước hoàn tác.
  */
 export function syncTaskRoots(slide: Slide, lesson: Layer, frame: Course['frame']): void {
-  const box = lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+  const box = taskRootBox(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h }, frame);
   for (const task of tasksOf(slide, lesson.id)) {
     const root = rootBlockOf(task);
     if (!root) continue;

@@ -1,6 +1,6 @@
 // Panel phần tương tác (SPEC §2.6, §2.7, §8.5): Trigger, Biến, Trạng thái, Hiệu ứng, âm khi bấm, media của layer.
 import type { ReactNode } from 'react';
-import { allSlides, lessonOf, tasksOf, typeName } from '../core/courseOps';
+import { allSlides, defaultLessonBox, lessonOf, tasksOf, typeName } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, Slide, Trigger } from '../core/types';
 import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_FX } from '../lecture/fx';
@@ -1173,6 +1173,14 @@ export function LayerBoxFields({ layer }: { layer: Layer }) {
             Đây là khung nội dung chung của mọi Task: đổi khung thì Block gốc của các Task đổi theo.
             Khung chỉ đặt được trong vùng an toàn, chừa lề cho menu của bài học.
           </p>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="lesson-box-default"
+            onClick={() => setLayerBox(layer.id, defaultLessonBox(frame))}
+          >
+            Đặt khung về mặc định
+          </button>
           {box && !inLessonSafe(box, frame) && (
             <p className="empty" data-testid="lesson-box-out">
               Khung đang lấn ra lề của menu (course cũ): khi dạy menu có thể chồng lên khung.

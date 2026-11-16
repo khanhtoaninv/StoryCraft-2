@@ -58,7 +58,7 @@ async function typeLast(root: Locator, text: string) {
   return last;
 }
 
-test('1. Bố cục khi dạy: cột trái, cột phải, hàng menu Task neo mép slide, không chồng khung nội dung', async ({
+test('1. Bố cục khi dạy: cột trái, cột phải neo mép slide, không chồng khung nội dung; menu Task trong khung', async ({
   page,
 }) => {
   await openSample(page);
@@ -75,20 +75,20 @@ test('1. Bố cục khi dạy: cột trái, cột phải, hàng menu Task neo m�
     await panel(page).getByLabel(k, { exact: true }).press('Enter');
   }
   // Khung bị đưa vào vùng an toàn, không lấn lề của menu.
-  expect((await lesson(page)).box).toEqual({ x: 115, y: 125, w: 1675, h: 955 });
+  expect((await lesson(page)).box).toEqual({ x: 140, y: 30, w: 1640, h: 1020 });
   await expect(panel(page).getByTestId('lesson-box-out')).toHaveCount(0);
 
   await preview(page);
   await pobj(page, 'o_start').click();
   const f = frame(page);
   const box = f.getByTestId('lesson-frame');
-  for (const id of ['lesson-plan', 'lesson-note', 'lesson-close', 'lesson-focus', 'lesson-title']) {
+  for (const id of ['lesson-plan', 'lesson-note', 'lesson-close']) {
     await expect(f.getByTestId(id)).toBeVisible();
     await apart(f.getByTestId(id), box);
   }
   for (const n of await f.getByTestId('lesson-num').all()) await apart(n, box);
-  for (const c of await f.getByTestId('task-cmd').all()) await apart(c, box);
-  // ✓ thẳng hàng với cột số; hàng menu Task cao hơn đầu cột số; Lesson plan ở mép trái.
+  await expect(f.getByTestId('lesson-focus')).toBeVisible();
+  // ✕ thẳng hàng với cột số; menu Task nằm trong khung, cùng mép trên với ✕; Lesson plan ở mép trái.
   const [close, num, focus, planBtn, fr] = [
     (await f.getByTestId('lesson-close').boundingBox())!,
     (await f.getByTestId('lesson-num').first().boundingBox())!,
@@ -100,6 +100,9 @@ test('1. Bố cục khi dạy: cột trái, cột phải, hàng menu Task neo m�
   expect(focus.y + focus.height).toBeLessThanOrEqual(num.y + 1);
   expect(Math.abs(focus.y - close.y)).toBeLessThan(2);
   expect(focus.x + focus.width).toBeLessThan(close.x);
+  const frameBox = (await box.boundingBox())!;
+  expect(focus.x + focus.width).toBeLessThanOrEqual(frameBox.x + frameBox.width);
+  expect(focus.y).toBeGreaterThanOrEqual(frameBox.y);
   expect(planBtn.x + planBtn.width).toBeLessThan(fr.x + fr.width * 0.07);
   // Nút chỉ có icon nhưng vẫn có tên cho trình đọc màn hình.
   await expect(f.getByRole('button', { name: 'Lesson plan' })).toBeVisible();
@@ -124,11 +127,14 @@ test('2. Course cũ có khung lấn lề: dữ liệu giữ nguyên, Panel báo 
   await preview(page);
   await pobj(page, 'o_start').click();
   await frame(page).getByTestId('lesson-num').nth(1).click();
-  await expect(frame(page).getByTestId('task-name')).toContainText('2 ·');
+  await expect(frame(page).getByTestId('lesson-num').nth(1)).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('player')).toHaveCount(0);
   await panel(page).getByTestId('lesson-box-fit').click();
-  expect((await lesson(page)).box).toEqual({ x: 115, y: 125, w: 1675, h: 955 });
+  expect((await lesson(page)).box).toEqual({ x: 140, y: 30, w: 1640, h: 1020 });
   await expect(panel(page).getByTestId('lesson-box-out')).toHaveCount(0);
 });
 
@@ -172,7 +178,7 @@ test('4. Trình soạn: thanh nổi chỉ hiện khi bôi chọn; đậm và li�
   await url.fill('https://example.com/bai-1');
   await url.press('Enter');
   await expect(url).toHaveCount(0);
-  await panel(page).getByLabel('Tên bài').click();
+  await page.getByTestId('breadcrumb').click({ position: { x: 2, y: 2 } });
   await expect
     .poll(() => plan(page))
     .toContain('<a href="https://example.com/bai-1"><b>LINKME</b></a>');
@@ -200,7 +206,7 @@ test('5. Checklist, đường kẻ, bảng: thêm, sửa, lưu, hoàn tác; khi 
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await page.keyboard.type('Mượn loa');
-  await panel(page).getByLabel('Tên bài').click();
+  await page.getByTestId('breadcrumb').click({ position: { x: 2, y: 2 } });
   await expect.poll(() => plan(page)).toContain('<p data-todo="0">Mượn loa</p>');
   await ed.getByTestId('doc-check').first().click();
   await expect.poll(() => plan(page)).toMatch(/<p data-todo="1">[^<]*In phiếu<\/p>/);
@@ -358,7 +364,7 @@ test('8. Take note soạn tại chỗ: lưu ở kho riêng, không vào course; 
   const last = await typeLast(stageInfo(page), 'GHI-CHU-TAI-CHO');
   await stageInfo(page).getByLabel('Kiểu khối').selectOption('todo');
   await last.page().keyboard.press('End');
-  await panel(page).getByLabel('Tên bài').click();
+  await page.getByTestId('breadcrumb').click({ position: { x: 2, y: 2 } });
   await expect.poll(() => stored(page)).toContain('<p data-todo="0">GHI-CHU-TAI-CHO</p>');
   expect(JSON.stringify((await slide(page)).layers)).toBe(saved0);
   expect((await state(page)).canUndo).toBe(false);

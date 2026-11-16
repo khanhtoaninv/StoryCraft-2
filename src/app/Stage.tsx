@@ -1596,10 +1596,6 @@ export function Stage() {
                   current={shownTask?.id ?? null}
                   editing={infoEditing}
                   onTask={gotoTask}
-                  onTitle={() => {
-                    infoEditStore.set(null);
-                    store.gotoLayer(lesson.id);
-                  }}
                   onInfo={(which) =>
                     infoEditing === which ? infoEditStore.set(null) : openInfo(lesson.id, which)
                   }

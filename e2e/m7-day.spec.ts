@@ -69,15 +69,15 @@ test('1. Hai bài học; vào bài từ layer nền; chỉ Task đang chọn hi�
   await pobj(page, 'o_start').click();
   expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk1']);
 
-  // Khung: tên bài, nhãn, menu trái, nút số (chỉ số, không icon, không ✓), thanh Task.
-  await expect(frame(page).getByTestId('lesson-title')).toContainText('Animals');
-  await expect(frame(page).getByTestId('lesson-title')).toContainText('Unit 3 · Lesson 1');
+  // Khung: menu trái, nút số (chỉ số, không icon, không ✓), menu Task. Đợt D–L 2: không còn tên bài,
+  // nhãn bài, tên Task trên khung.
+  await expect(frame(page).getByTestId('lesson-title')).toHaveCount(0);
+  await expect(frame(page).getByTestId('task-name')).toHaveCount(0);
   await expect(frame(page).getByTestId('lesson-plan')).toBeVisible();
   await expect(frame(page).getByTestId('lesson-note')).toBeVisible();
   await expect(nums(page)).toHaveText(['1', '2', '3', '4']);
   await expect(nums(page).locator('svg')).toHaveCount(0);
   await expect(nums(page).nth(0)).toHaveAttribute('aria-current', 'true');
-  await expect(frame(page).getByTestId('task-name')).toContainText('1 ·');
   // Task bị cắt theo khung nội dung.
   await expect(frame(page).locator('[data-layer="tk1"] [data-testid="layer-clip"]')).toHaveCount(1);
 
@@ -88,7 +88,6 @@ test('1. Hai bài học; vào bài từ layer nền; chỉ Task đang chọn hi�
   await expect(pobj(page, 'o_t2r0t')).toBeVisible();
   await expect(nums(page).nth(1)).toHaveAttribute('aria-current', 'true');
   await expect(nums(page).nth(0)).toHaveAttribute('aria-current', 'false');
-  await expect(frame(page).getByTestId('task-name')).toContainText('2 ·');
 
   // Alt + ↓ / ↑: Task sau / trước; không quay vòng ở hai đầu.
   await page.keyboard.press('Alt+ArrowDown');
@@ -113,7 +112,10 @@ test('1. Hai bài học; vào bài từ layer nền; chỉ Task đang chọn hi�
   await pobj(page, 'o_start3').click();
   expect(await shown(page)).toEqual(['ly_base3', 'ly_lesson2', 'tk21']);
   await expect(nums(page)).toHaveText(['1', '2', '3']);
-  await expect(frame(page).getByTestId('lesson-title')).toContainText('Pets');
+  await expect(frame(page).getByTestId('lesson-shell')).toHaveAttribute(
+    'data-lesson',
+    'ly_lesson2',
+  );
 });
 
 test('2. Nút "Làm ngay Task 3" trên layer nền mở bài học và vào thẳng Task 3', async ({ page }) => {
@@ -122,7 +124,6 @@ test('2. Nút "Làm ngay Task 3" trên layer nền mở bài học và vào th�
   await pobj(page, 'o_go3').click();
   expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk3']);
   await expect(nums(page).nth(2)).toHaveAttribute('aria-current', 'true');
-  await expect(frame(page).getByTestId('task-name')).toContainText('3 ·');
 });
 
 test('3a. Xem nhanh Video, phóng to ảnh, Icon Note hiện trong khung bài học, có ✕; đổi Task thì đóng, không tự mở lại', async ({

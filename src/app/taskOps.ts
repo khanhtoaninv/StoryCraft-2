@@ -7,6 +7,7 @@ import {
   findLayer,
   findObj,
   lessonOf,
+  taskRootBox,
   makeObject,
   newLayer,
   newTask,
@@ -155,7 +156,7 @@ function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame']
 
 /** Cây Block gốc dựng từ một mẫu (khóa `sys:` / `tpl:`), Block gốc khóa và phủ khung bài học. */
 function templateObjects(key: string, lesson: Layer, frame: Course['frame'], name: string) {
-  const box: Box = lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+  const box: Box = taskRootBox(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h }, frame);
   if (key.startsWith(MINE)) {
     const tpl = allTemplates('task').find((t) => t.id === key.slice(MINE.length));
     if (!tpl?.objects?.length) return null;
@@ -443,6 +444,9 @@ export function addTaskSubLayer(taskId: string) {
   };
   const sub = newLayer(false, `Layer phụ ${n} (${task.name})`);
   sub.owner = btn.id;
+  // Khung nổi của Task mặc định bằng khung bài học lúc tạo (không co theo khi khung bài học đổi sau này).
+  const frameBox = lessonOf(slide, task)?.box;
+  if (frameBox) sub.box = { ...frameBox };
   const ok = editSlide('Thêm layer phụ của Task', (sl) => {
     sl.layers.find((l) => l.id === taskId)?.objects.push(btn);
     sl.layers.push(sub);
