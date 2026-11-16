@@ -1360,3 +1360,53 @@ div.lt-lesson__title {
 .lt-doc__fig[data-kind='image'] > img {
   display: block;
 }
+
+/* Mở liên kết trong app (đợt D–L 6): menu chọn cách mở và khung nổi chứa trang. Màu đặt từ token theme. */
+.lt-linkmenu {
+  position: fixed;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.lt-linkframe {
+  position: fixed;
+  z-index: 290;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.lt-linkframe[data-full] {
+  border-radius: 0;
+  z-index: 310;
+}
+.lt-linkframe__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+.lt-linkframe__url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-linkframe__note {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.lt-linkframe > iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+}

@@ -403,3 +403,10 @@ Mỗi lần code xong, từng mục đã sửa sẽ được thêm vào đây đ
 - [ ] G1: đổi theme khi có đối tượng đã chỉnh riêng thì app hỏi: "Giữ chỉnh riêng" / "Đưa tất cả về theme" / "Thôi". Một lần Ctrl Z trả lại như trước.
 - [ ] G1: bảng thành phần nào theo token nào ở `docs/THEME-TOKEN-MAP.md`.
 - [ ] K (nút audio): mọi nút loa cùng một kiểu (nền màu nhấn, viền trắng, có bóng), không đổi theo nền của từng khối, kể cả trên ảnh.
+
+### Bản 0.7.19 (đợt 6)
+- [ ] K (chữ): chọn một Block có các Text cùng vai trò lệch cỡ thì Panel báo và có nút "Đồng bộ cỡ chữ" (cũng có trong menu ⋯ của Block). Chữ trong card chưa tham gia.
+- [ ] K (bóng): khối lớn bóng lớn, khối nhỏ bóng nhỏ.
+- [ ] K (màu): khối đã chọn màu nền riêng thì viền và bóng tự theo sắc của nền (khi chưa chọn màu viền / bóng); bảng màu có thêm 5 bậc "chủ đạo 1…5" sinh từ màu chủ đạo của theme.
+- [ ] D4-2: bấm liên kết trong Lesson plan khi dạy thì chọn "Mở trong app" / "Mở cửa sổ mới"; mở trong app có nút Toàn màn hình, ✕ hoặc Esc để lùi. Khi soạn, bôi chọn liên kết để đặt sẵn "Cách mở".
+- [ ] Chưa làm: `@` gọi người dùng, Live Course, Task mẫu mới, giới hạn 3 sắc mỗi slide, theme mẫu thứ ba.

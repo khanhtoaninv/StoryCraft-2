@@ -2,6 +2,7 @@
 import { useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { draftLayer } from '../core/store';
 import type { Asset, Obj } from '../core/types';
+import { tonesOf } from '../core/autoColor';
 import { unit } from '../lecture/theme';
 import type { Swatch } from '../ui/fields';
 import { importAsset } from './commands';
@@ -17,6 +18,11 @@ export function useCtx() {
     color,
     name,
   }));
+  // Bảng màu sinh từ màu chủ đạo của theme (đợt D–L 6): 5 bậc cùng sắc, từ rất nhạt tới đậm.
+  tonesOf(theme.tokens.color.primary).forEach((color, i) => {
+    if (!swatches.some((s) => s.ref === color))
+      swatches.push({ ref: color, color, name: `chủ đạo ${i + 1}` });
+  });
   return { course, theme, frame: course.frame, swatches, u: unit(course.frame) };
 }
 

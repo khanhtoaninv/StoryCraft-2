@@ -62,6 +62,7 @@ import {
   wrapInBlock,
   deleteLayer,
   duplicateLayer,
+  syncTextSizes,
 } from './commands';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
 import {
@@ -1983,9 +1984,14 @@ export function objectMenu(objs: Obj[]): MenuEntry[] {
     list.push({ id: 'group', label: 'Nhóm lại', keys: 'Ctrl G', run: groupSelection });
   if (grouped)
     list.push({ id: 'ungroup', label: 'Bỏ nhóm', keys: 'Ctrl Shift G', run: ungroupSelection });
-  if (one?.type === 'block')
+  if (one?.type === 'block') {
     list.push({ id: 'unwrap', label: 'Bỏ Block', run: () => unwrapBlock(one.id) });
-  else list.push({ id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', run: wrapInBlock });
+    list.push({
+      id: 'syncText',
+      label: 'Đồng bộ cỡ chữ trong Block',
+      run: () => syncTextSizes(one.id),
+    });
+  } else list.push({ id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', run: wrapInBlock });
   if (one) {
     list.push(
       { id: 'ownLayer', label: 'Tạo layer từ đối tượng', run: () => createOwnedLayer(one.id) },

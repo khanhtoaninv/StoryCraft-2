@@ -108,3 +108,20 @@ describe('chip ngày (đợt D–L 3)', () => {
     expect(parseRich('<time datetime="x">abc</time>')).toEqual([{ text: 'abc' }]);
   });
 });
+
+describe('cách mở liên kết (đợt D–L 6)', () => {
+  it('`data-open` = app | new được giữ khi ghi rồi đọc lại; giá trị lạ thì bỏ', () => {
+    const s = '<a href="https://example.com/" data-open="app">trang</a>';
+    expect(parseRich(s)).toEqual([{ text: 'trang', href: 'https://example.com/', open: 'app' }]);
+    expect(serializeRuns(parseRich(s))).toBe(s);
+    expect(parseRich('<a href="https://example.com/" data-open="xyz">t</a>')).toEqual([
+      { text: 't', href: 'https://example.com/' },
+    ]);
+    // Hai liên kết cùng địa chỉ nhưng khác cách mở không gộp.
+    expect(
+      parseRich(
+        '<a href="https://example.com/" data-open="app">a</a><a href="https://example.com/">b</a>',
+      ),
+    ).toHaveLength(2);
+  });
+});

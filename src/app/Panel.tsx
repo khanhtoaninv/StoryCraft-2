@@ -75,6 +75,8 @@ import {
   changeRatio,
   gridRows,
   resetScopeToTheme,
+  syncTextSizes,
+  textSizeMismatch,
   setGridSize,
   padLinked,
   removeImageItem,
@@ -925,8 +927,22 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
   const atDefault = layout.gap === BLOCK_SPACING.gap && layout.padding === BLOCK_SPACING.padding;
   // Trục chính nằm ngang (flex ngang, hoặc lưới): icon căn vẽ theo đúng hướng.
   const mainRow = layout.mode === 'grid' || (layout.dir ?? 'row') === 'row';
+  const sizeOff = textSizeMismatch(block.id);
   return (
     <>
+      {sizeOff > 0 && (
+        <p className="empty" data-testid="text-size-warn">
+          {sizeOff} Text trong Block đang lệch cỡ so với chữ cùng vai trò (tiêu đề / nội dung).{' '}
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="text-size-sync"
+            onClick={() => syncTextSizes(block.id)}
+          >
+            Đồng bộ cỡ chữ
+          </button>
+        </p>
+      )}
       <Section title="Bố cục">
         <Row label="Kiểu">
           <Segmented

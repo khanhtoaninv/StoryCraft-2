@@ -30,7 +30,7 @@ export function runNode(
   // Liên kết mở ở tab mới (SPEC §6.12); trong vùng đang sửa trình duyệt không mở theo khi bấm.
   if (r.href)
     node = (
-      <a href={r.href} target="_blank" rel="noopener noreferrer" data-doc-link>
+      <a href={r.href} target="_blank" rel="noopener noreferrer" data-doc-link data-open={r.open}>
         {node}
       </a>
     );

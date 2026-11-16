@@ -1,6 +1,7 @@
 // Tính giá trị giao diện cuối của đối tượng: theme → chỉnh riêng của đối tượng (SPEC §7.3).
 // Giá trị suy ra (bo theo cạnh ngắn…) tính lúc vẽ, không lưu.
-import { tintShadow } from '../core/autoStyle';
+import { borderFor, isHex, shadowFor } from '../core/autoColor';
+import { autoShadowScale, scaleShadow, shortSide, tintShadow } from '../core/autoStyle';
 import type { Course, Obj, ObjStyle, Theme } from '../core/types';
 import { plainText } from './rich';
 import { colorOf, contrast, fontFamily, MIN_CONTRAST, SMALL_TEXT_PX, unit } from './theme';
@@ -196,6 +197,8 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
       contrast(x, fill) > contrast(best, fill) ? x : best,
     );
   }
+  // Màu nền do người soạn chọn riêng cho khối (mã màu), không phải màu của theme.
+  const ownFill = obj.style?.fill !== undefined && fill && isHex(fill) ? fill : null;
   return {
     fill,
     color,
@@ -208,11 +211,24 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
     align: s.align,
     valign: s.valign,
     borderW: s.borderW,
-    borderColor: colorOf(theme, s.borderColor, 'line'),
+    // Luật màu trong một khối (đợt D–L 6): khối có màu nền chỉnh riêng mà chưa chọn màu viền / màu bóng
+    // thì viền và bóng suy từ chính màu nền (cùng sắc, đậm hơn), không lấy màu đường kẻ chung của theme.
+    borderColor:
+      obj.style?.borderColor === undefined && ownFill
+        ? borderFor(ownFill)
+        : colorOf(theme, s.borderColor, 'line'),
     radius: s.radius,
-    shadow: tintShadow(
-      shadows[s.shadow] ?? 'none',
-      s.shadowColor ? colorOf(theme, s.shadowColor, 'ink') : null,
+    // Bóng theo kích thước khối (cạnh ngắn): khối lớn bóng lớn, khối nhỏ bóng nhỏ.
+    shadow: scaleShadow(
+      tintShadow(
+        shadows[s.shadow] ?? 'none',
+        s.shadowColor
+          ? colorOf(theme, s.shadowColor, 'ink')
+          : ownFill && s.shadow !== 'none'
+            ? shadowFor(ownFill)
+            : null,
+      ),
+      autoShadowScale(shortSide(obj)),
     ),
     fillImage: s.fillImage || null,
     opacity: s.opacity,

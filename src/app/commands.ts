@@ -1,4 +1,5 @@
 // Bộ lệnh soạn thảo. Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
+import { syncedSizes, type TextSize } from '../core/autoStyle';
 import {
   ancestorIds,
   blockDepth,
@@ -501,6 +502,36 @@ export function setProps(ids: string[], patch: Partial<Obj>, merge?: string) {
     },
     merge,
   );
+}
+
+/** Các Text nằm trong một Block (mọi cấp) kèm cỡ đang dùng và cỡ đích theo luật vai trò. */
+function blockTextSizes(blockId: string): { id: string; size: TextSize; want: TextSize }[] {
+  const { layer } = cur();
+  const course = store.course;
+  const lPx =
+    ((course.theme.tokens.text?.L?.pct ?? 87) * Math.min(course.frame.w, course.frame.h)) / 1080;
+  const texts = descendantIds(layer, blockId)
+    .map((id) => findObj(layer, id))
+    .filter((o): o is Obj => !!o && o.type === 'text');
+  const sizes = texts.map((o) => (o.style?.size ?? 'M') as TextSize);
+  const want = syncedSizes(sizes, lPx);
+  return texts.map((o, i) => ({ id: o.id, size: sizes[i], want: want[i] }));
+}
+/** Số Text trong Block đang lệch cỡ so với các Text cùng vai trò (để cảnh báo ở Panel). */
+export const textSizeMismatch = (blockId: string): number =>
+  blockTextSizes(blockId).filter((t) => t.size !== t.want).length;
+/** "Đồng bộ cỡ chữ trong Block": các Text cùng vai trò (tiêu đề / nội dung) về cùng một cỡ; một bước hoàn tác. */
+export function syncTextSizes(blockId: string) {
+  const off = blockTextSizes(blockId).filter((t) => t.size !== t.want);
+  if (!off.length) return toast('Cỡ chữ trong Block đã đồng nhất.');
+  const want = new Map(off.map((t) => [t.id, t.want]));
+  const ok = editLayer('Đồng bộ cỡ chữ', (l) => {
+    for (const o of l.objects) {
+      const size = want.get(o.id);
+      if (size !== undefined) o.style = { ...(o.style ?? {}), size } as ObjStyle;
+    }
+  });
+  if (ok) toast(`Đã đồng bộ cỡ chữ của ${off.length} Text.`);
 }
 
 /** Đặt (hoặc xóa, khi giá trị = undefined) phần chỉnh riêng. Xóa hết khóa thì bỏ luôn `style`. */

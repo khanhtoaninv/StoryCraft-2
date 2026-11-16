@@ -9,6 +9,7 @@ import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
 import { lessonLayout } from './lessonLayout';
+import { DocLinkHost } from './LinkView';
 import { TakeNotePane } from './TakeNote';
 import { colorOf, fontFamily, MIN_CONTRAST, readableOn, unit } from './theme';
 
@@ -443,6 +444,7 @@ export function LessonInfoPanel({
       aria-label={label}
       data-testid="lesson-info"
       data-info={which}
+      data-doc-link-area
       style={{
         left: box.x,
         top: box.y,
@@ -459,7 +461,9 @@ export function LessonInfoPanel({
       ) : (
         <div className="lt-doc" style={{ padding: (tk.framePad ?? 0) * u }}>
           {body.trim() ? (
-            <DocContent course={course} body={body} />
+            <DocLinkHost theme={theme}>
+              <DocContent course={course} body={body} />
+            </DocLinkHost>
           ) : (
             <p
               data-testid="lesson-info-empty"

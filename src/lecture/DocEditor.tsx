@@ -357,6 +357,8 @@ export function DocEditor({
     y: number;
     below: boolean;
     inLink: boolean;
+    /** Cách mở của liên kết đang bôi: `ask` | `app` | `new`. */
+    open: string;
   } | null>(null);
   const floatRef = useRef<HTMLDivElement>(null);
   /** Đang nhập địa chỉ liên kết: chỗ chữ đã bôi và địa chỉ đang gõ. */
@@ -455,6 +457,7 @@ export function DocEditor({
         y: below ? (r.bottom - box.top) / k : top,
         below,
         inLink: !!node?.closest('a'),
+        open: node?.closest('a')?.dataset.open ?? 'ask',
       });
     };
     document.addEventListener('selectionchange', onSel);
@@ -1168,6 +1171,31 @@ export function DocEditor({
               >
                 🔗
               </button>
+              {float?.inLink && (
+                <select
+                  className={`${prefix}__kind ${selectClass}`.trim()}
+                  aria-label="Cách mở liên kết"
+                  title="Khi xem: hỏi, mở trong app, hoặc mở cửa sổ mới"
+                  data-testid="doc-link-open"
+                  value={float.open}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onChange={(e) => {
+                    const sel = window.getSelection();
+                    const node = sel?.anchorNode;
+                    const a = (node instanceof HTMLElement ? node : node?.parentElement)?.closest(
+                      'a',
+                    );
+                    if (!a) return;
+                    if (e.target.value === 'ask') delete a.dataset.open;
+                    else a.dataset.open = e.target.value;
+                    setFloat({ ...float, open: e.target.value });
+                  }}
+                >
+                  <option value="ask">Mở: hỏi</option>
+                  <option value="app">Mở: trong app</option>
+                  <option value="new">Mở: cửa sổ mới</option>
+                </select>
+              )}
               {float?.inLink && (
                 <button
                   type="button"
