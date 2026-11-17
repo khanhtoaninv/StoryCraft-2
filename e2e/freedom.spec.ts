@@ -328,3 +328,109 @@ test.describe('Quiz Freedom: ô trống trong Text, kiểu Điền (0.7.26)', ()
     await expect(inputs.nth(0)).toHaveAttribute('data-mark', 'ok');
   });
 });
+
+test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => {
+  test.beforeEach(async ({ page }) => createCourse(page));
+  const el = (page: Page, id: string) => frame(page).locator(`[data-oid="${id}"]`);
+
+  test('Ghép cặp: bấm trái rồi phải vẽ đường nối; Sắp xếp: bấm lần lượt gắn số', async ({
+    page,
+  }) => {
+    await addObjects(page, [
+      box('L1', 100, 100),
+      box('L2', 100, 300),
+      box('R1', 600, 100),
+      box('R2', 600, 300),
+      box('O1', 1000, 100),
+      box('O2', 1300, 100),
+    ]);
+    const id = async (n: string) => (await objByName(page, n)).id;
+    const [l1, l2, r1, r2, o1, o2] = await Promise.all(
+      ['L1', 'L2', 'R1', 'R2', 'O1', 'O2'].map(id),
+    );
+    await addFreedom(page, {
+      submit: 'page',
+      questions: [
+        {
+          id: 'm',
+          kind: 'match',
+          pairs: [
+            { left: { obj: l1 }, right: { obj: r1 } },
+            { left: { obj: l2 }, right: { obj: r2 } },
+          ],
+        },
+        { id: 'o', kind: 'order', items: [{ obj: o2 }, { obj: o1 }] },
+      ],
+    });
+    await preview(page);
+    await el(page, l1).click();
+    await expect(frame(page).getByTestId('freedom-mark-pick')).toHaveCount(1);
+    await el(page, r1).click();
+    await el(page, l2).click();
+    await el(page, r2).click();
+    await expect(frame(page).locator('.lfd-lines line')).toHaveCount(2);
+    await el(page, o2).click();
+    await el(page, o1).click();
+    await expect(frame(page).locator('.lfd-num')).toHaveText(['1', '2']);
+    await frame(page).getByTestId('freedom-bar').getByTestId('freedom-submit').click();
+    expect(await run(page)).toMatchObject({ complete: true, passed: true, score: 2 });
+  });
+
+  test('Phân loại: kéo vật thả vào vùng (khi dạy), vật nằm lại chỗ thả; dữ liệu course không đổi', async ({
+    page,
+  }) => {
+    await addObjects(page, [
+      box('Z1', 100, 400, { w: 500, h: 400 }),
+      box('Z2', 900, 400, { w: 500, h: 400 }),
+      box('X', 300, 100, { w: 120, h: 80 }),
+    ]);
+    const [z1, z2, x] = await Promise.all(
+      ['Z1', 'Z2', 'X'].map(async (n) => (await objByName(page, n)).id),
+    );
+    await addFreedom(page, {
+      submit: 'question',
+      questions: [
+        {
+          id: 's',
+          kind: 'sort',
+          zones: [{ obj: z1 }, { obj: z2 }],
+          items: [{ obj: x }],
+          answer: [1],
+        },
+      ],
+    });
+    const before = await objByName(page, 'X');
+    await preview(page);
+    const from = (await el(page, x).boundingBox())!;
+    const to = (await el(page, z2).boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+    expect((await run(page)).qs.s.resp).toEqual(['1']);
+    const now = (await el(page, x).boundingBox())!;
+    expect(Math.abs(now.x + now.width / 2 - (to.x + to.width / 2))).toBeLessThan(4);
+    await frame(page).getByTestId('freedom-bar-s').getByTestId('freedom-submit').click();
+    expect(await run(page)).toMatchObject({ complete: true, passed: true });
+    await page.keyboard.press('Escape');
+    expect(await objByName(page, 'X')).toMatchObject({ x: before.x, y: before.y });
+  });
+
+  test('Panel: Ghép cặp chọn vế trái rồi vế phải; Phân loại đặt vùng đúng của vật', async ({
+    page,
+  }) => {
+    await addObjects(page, [box('A', 100, 100), box('B', 500, 100), box('V', 100, 500)]);
+    await addFreedom(page, { submit: 'question', questions: [] });
+    await selectInTree(page, 'FD');
+    await panel(page).getByTestId('freedom-add-question').selectOption('match');
+    await panel(page).getByLabel('+ Cặp: vế trái').selectOption({ label: 'A' });
+    await panel(page).getByLabel('Vế phải').selectOption({ label: 'B' });
+    await expect(panel(page).getByTestId('freedom-pair')).toContainText('A ↔ B');
+    await panel(page).getByTestId('freedom-add-question').selectOption('sort');
+    await panel(page).getByLabel('+ Vùng').selectOption({ label: 'V' });
+    await panel(page).getByLabel('+ Vật kéo').selectOption({ label: 'A' });
+    await panel(page).getByLabel('Vùng đúng của A').selectOption('0');
+    const q = (await objByName(page, 'FD')).config.questions[1];
+    expect(q).toMatchObject({ kind: 'sort', answer: [0] });
+  });
+});

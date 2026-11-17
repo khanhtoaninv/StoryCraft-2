@@ -1098,3 +1098,9 @@
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
 }
+.pfd-num {
+  flex: none;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  font-variant-numeric: tabular-nums;
+}

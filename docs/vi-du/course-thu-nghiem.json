@@ -12584,6 +12584,404 @@
             }
           ],
           "triggers": []
+        },
+        {
+          "id": "sl_fd3",
+          "name": "Freedom: Ghép cặp / Sắp xếp / Phân loại",
+          "settings": {
+            "onRevisit": "reset",
+            "transition": "none"
+          },
+          "layers": [
+            {
+              "id": "ly_sl_fd3",
+              "name": "Base layer",
+              "base": true,
+              "kind": "normal",
+              "owner": null,
+              "props": {},
+              "bg": {
+                "color": "token:color.paper",
+                "opacity": 1,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "fd3_t",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 60,
+                  "y": 30,
+                  "w": 1800,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại"
+                },
+                {
+                  "id": "fd3_l1",
+                  "type": "text",
+                  "name": "Mèo",
+                  "x": 80,
+                  "y": 180,
+                  "w": 220,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Mèo",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_l2",
+                  "type": "text",
+                  "name": "Chó",
+                  "x": 80,
+                  "y": 320,
+                  "w": 220,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Chó",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_r1",
+                  "type": "text",
+                  "name": "Gâu",
+                  "x": 500,
+                  "y": 180,
+                  "w": 220,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Gâu gâu",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_r2",
+                  "type": "text",
+                  "name": "Meo",
+                  "x": 500,
+                  "y": 320,
+                  "w": 220,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Meo meo",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_o1",
+                  "type": "text",
+                  "name": "3",
+                  "x": 820,
+                  "y": 180,
+                  "w": 140,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "3",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_o2",
+                  "type": "text",
+                  "name": "1",
+                  "x": 980,
+                  "y": 180,
+                  "w": 140,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "1",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_o3",
+                  "type": "text",
+                  "name": "2",
+                  "x": 1140,
+                  "y": 180,
+                  "w": 140,
+                  "h": 100,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "2",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_z1",
+                  "type": "text",
+                  "name": "Vùng quả",
+                  "x": 820,
+                  "y": 420,
+                  "w": 480,
+                  "h": 300,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Quả",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_z2",
+                  "type": "text",
+                  "name": "Vùng rau",
+                  "x": 1340,
+                  "y": 420,
+                  "w": 480,
+                  "h": 300,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Rau",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_i1",
+                  "type": "text",
+                  "name": "Táo",
+                  "x": 820,
+                  "y": 780,
+                  "w": 180,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🍎",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_i2",
+                  "type": "text",
+                  "name": "Cà rốt",
+                  "x": 1040,
+                  "y": 780,
+                  "w": 180,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🥕",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3_i3",
+                  "type": "text",
+                  "name": "Chuối",
+                  "x": 1260,
+                  "y": 780,
+                  "w": 180,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🍌",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd3",
+                  "type": "freedom",
+                  "name": "Quiz Freedom",
+                  "x": 1480,
+                  "y": 960,
+                  "w": 360,
+                  "h": 80,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "submit": "page",
+                    "questions": [
+                      {
+                        "shuffle": true,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq5",
+                        "kind": "match",
+                        "pairs": [
+                          {
+                            "left": {
+                              "obj": "fd3_l1"
+                            },
+                            "right": {
+                              "obj": "fd3_r2"
+                            }
+                          },
+                          {
+                            "left": {
+                              "obj": "fd3_l2"
+                            },
+                            "right": {
+                              "obj": "fd3_r1"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "shuffle": false,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq6",
+                        "kind": "order",
+                        "items": [
+                          {
+                            "obj": "fd3_o2"
+                          },
+                          {
+                            "obj": "fd3_o3"
+                          },
+                          {
+                            "obj": "fd3_o1"
+                          }
+                        ]
+                      },
+                      {
+                        "shuffle": false,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq7",
+                        "kind": "sort",
+                        "zones": [
+                          {
+                            "obj": "fd3_z1"
+                          },
+                          {
+                            "obj": "fd3_z2"
+                          }
+                        ],
+                        "items": [
+                          {
+                            "obj": "fd3_i1"
+                          },
+                          {
+                            "obj": "fd3_i2"
+                          },
+                          {
+                            "obj": "fd3_i3"
+                          }
+                        ],
+                        "answer": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "triggers": []
         }
       ]
     }

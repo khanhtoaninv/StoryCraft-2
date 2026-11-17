@@ -1,5 +1,5 @@
 // Panel của Quiz Freedom (phiên 19): cách Submit, các câu, đáp án chọn bằng ô thả có cây nhóm.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import { newId } from '../core/ids';
 import type { Layer, Obj } from '../core/types';
@@ -24,7 +24,7 @@ import { editFQuestion, editFreedom, editObj } from './commands';
 import { store, useEditor } from './ctx';
 
 /** Kiểu câu đã làm được. */
-const KINDS_ON: FKind[] = ['pickOne', 'pickMany', 'fill'];
+const KINDS_ON: FKind[] = ['pickOne', 'pickMany', 'fill', 'match', 'order', 'sort'];
 
 async function askRemove(what: string): Promise<boolean> {
   const r = await confirmDialog({
@@ -293,6 +293,182 @@ function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   );
 }
 
+/** Ghép cặp: mỗi cặp một vế trái, một vế phải; thêm cặp = chọn vế trái rồi vế phải. */
+function MatchFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
+  const pairs = q.pairs ?? [];
+  const [left, setLeft] = useState<FRef | null>(null);
+  const edit = (label: string, fn: (x: FQuestion) => void) => editFQuestion(o.id, q.id, label, fn);
+  const used = [...pairs.flatMap((p) => [p.left, p.right]), ...(left ? [left] : [])];
+  const name = (r: FRef) => refLabel(r, layer.objects);
+  return (
+    <div role="group" aria-label="Các cặp">
+      {pairs.map((p, i) => (
+        <div key={i} className="pc-line" data-testid="freedom-pair">
+          <span className="pc-part__name">
+            {name(p.left)} ↔ {name(p.right)}
+          </span>
+          <IconButton
+            icon="close"
+            label={`Bỏ cặp ${i + 1}`}
+            onClick={async () => {
+              if (await askRemove(`cặp ${i + 1}`))
+                edit('Bỏ cặp', (x) => void (x.pairs = (x.pairs ?? []).filter((_, j) => j !== i)));
+            }}
+          />
+        </div>
+      ))}
+      {left ? (
+        <div className="pc-line">
+          <span className="pc-part__name">{name(left)} ↔</span>
+          <RefPicker
+            label="Vế phải"
+            layer={layer}
+            skip={used}
+            onPick={(right) => {
+              edit('Thêm cặp', (x) => void (x.pairs = [...(x.pairs ?? []), { left, right }]));
+              setLeft(null);
+            }}
+          />
+          <IconButton icon="close" label="Thôi thêm cặp" onClick={() => setLeft(null)} />
+        </div>
+      ) : (
+        <RefPicker label="+ Cặp: vế trái" layer={layer} skip={used} onPick={setLeft} />
+      )}
+    </div>
+  );
+}
+
+/** Sắp xếp: danh sách theo thứ tự đúng (↑ ↓ để đổi). */
+function OrderFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
+  const items = q.items ?? [];
+  const edit = (label: string, fn: (x: FQuestion) => void) => editFQuestion(o.id, q.id, label, fn);
+  const swap = (i: number, j: number) =>
+    edit('Đổi thứ tự đúng', (x) => {
+      const list = [...(x.items ?? [])];
+      [list[i], list[j]] = [list[j], list[i]];
+      x.items = list;
+    });
+  return (
+    <div role="group" aria-label="Thứ tự đúng">
+      {items.map((r, i) => (
+        <RefLine
+          key={refKey(r)}
+          r={r}
+          layer={layer}
+          testId="freedom-item"
+          onRemove={() =>
+            edit('Bỏ đáp án', (x) => void (x.items = (x.items ?? []).filter((_, j) => j !== i)))
+          }
+        >
+          <span className="pfd-num">{i + 1}</span>
+          <IconButton
+            icon="chevronUp"
+            label={`Đưa ${refLabel(r, layer.objects)} lên`}
+            disabled={i === 0}
+            onClick={() => swap(i, i - 1)}
+          />
+          <IconButton
+            icon="chevronDown"
+            label={`Đưa ${refLabel(r, layer.objects)} xuống`}
+            disabled={i === items.length - 1}
+            onClick={() => swap(i, i + 1)}
+          />
+        </RefLine>
+      ))}
+      <RefPicker
+        label="+ Đáp án"
+        layer={layer}
+        skip={items}
+        onPick={(ref) => edit('Thêm đáp án', (x) => void (x.items = [...(x.items ?? []), ref]))}
+      />
+    </div>
+  );
+}
+
+/** Phân loại: vùng đích, vật kéo và vùng đúng của từng vật. */
+function SortFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
+  const zones = q.zones ?? [];
+  const items = q.items ?? [];
+  const answer = q.answer ?? [];
+  const edit = (label: string, fn: (x: FQuestion) => void) => editFQuestion(o.id, q.id, label, fn);
+  const skip = [...zones, ...items];
+  return (
+    <>
+      <div role="group" aria-label="Vùng đích">
+        {zones.map((r, i) => (
+          <RefLine
+            key={refKey(r)}
+            r={r}
+            layer={layer}
+            testId="freedom-zone"
+            onRemove={() =>
+              edit('Bỏ vùng', (x) => {
+                x.zones = (x.zones ?? []).filter((_, j) => j !== i);
+                x.answer = (x.answer ?? []).map((z) => (z === i ? -1 : z > i ? z - 1 : z));
+              })
+            }
+          >
+            <span className="pfd-num">Vùng {i + 1}</span>
+          </RefLine>
+        ))}
+        <RefPicker
+          label="+ Vùng"
+          layer={layer}
+          skip={skip}
+          onPick={(ref) => edit('Thêm vùng', (x) => void (x.zones = [...(x.zones ?? []), ref]))}
+        />
+      </div>
+      <div role="group" aria-label="Vật kéo">
+        {items.map((r, i) => (
+          <RefLine
+            key={refKey(r)}
+            r={r}
+            layer={layer}
+            testId="freedom-item"
+            onRemove={() =>
+              edit('Bỏ vật', (x) => {
+                x.items = (x.items ?? []).filter((_, j) => j !== i);
+                x.answer = (x.answer ?? []).filter((_, j) => j !== i);
+              })
+            }
+          >
+            <select
+              className="ui-input"
+              aria-label={`Vùng đúng của ${refLabel(r, layer.objects)}`}
+              value={String(answer[i] ?? -1)}
+              onChange={(e) =>
+                edit('Vùng đúng', (x) => {
+                  const a = (x.items ?? []).map((_, j) => (x.answer ?? [])[j] ?? -1);
+                  a[i] = Number(e.target.value);
+                  x.answer = a;
+                })
+              }
+            >
+              <option value="-1">(không vùng nào)</option>
+              {zones.map((_, zi) => (
+                <option key={zi} value={zi}>
+                  Vùng {zi + 1}
+                </option>
+              ))}
+            </select>
+          </RefLine>
+        ))}
+        <RefPicker
+          label="+ Vật kéo"
+          layer={layer}
+          skip={skip}
+          onPick={(ref) =>
+            edit('Thêm vật', (x) => {
+              x.items = [...(x.items ?? []), ref];
+              x.answer = [...(x.answer ?? []), -1];
+            })
+          }
+        />
+      </div>
+    </>
+  );
+}
+
 /** Ô nhập riêng của từng kiểu câu. */
 function KindFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   switch (q.kind) {
@@ -301,6 +477,12 @@ function KindFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
       return <PickFields o={o} q={q} layer={layer} />;
     case 'fill':
       return <FillFields o={o} q={q} layer={layer} />;
+    case 'match':
+      return <MatchFields o={o} q={q} layer={layer} />;
+    case 'order':
+      return <OrderFields o={o} q={q} layer={layer} />;
+    case 'sort':
+      return <SortFields o={o} q={q} layer={layer} />;
     default:
       return null;
   }

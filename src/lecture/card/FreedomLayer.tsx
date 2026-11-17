@@ -29,6 +29,7 @@ import {
   freedomQuiz,
   refKey,
   shuffleRefs,
+  sortRefs,
   type FQuestion,
   type FRef,
 } from './freedomLogic';
@@ -125,7 +126,17 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
 
   // Độ dời của từng đáp án: đảo vị trí (khi dạy) + chỗ thả (Phân loại).
   const [drops, setDrops] = useState<Record<string, { dx: number; dy: number }>>({});
-  const shift = useMemo(() => {
+  /** Vật đang kéo (Phân loại). */
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  /** Vật của câu Phân loại đã làm lại (chưa thả lần nào) thì về chỗ cũ: chỉ giữ chỗ thả khi câu có trả lời. */
+  const sortAlive = useMemo(() => {
+    const out = new Set<string>();
+    for (const f of cfg.questions)
+      if (f.kind === 'sort' && (run.qs[f.id]?.resp.length ?? 0) > 0)
+        for (const r of sortRefs(f)) out.add(refKey(r));
+    return out;
+  }, [cfg, run]);
+  const shuf = useMemo(() => {
     const out: Record<string, { dx: number; dy: number }> = {};
     if (live)
       for (const f of cfg.questions) {
@@ -146,12 +157,17 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           out[key] = { dx: b.x - a.x, dy: b.y - a.y };
         });
       }
+    return out;
+  }, [live, cfg, run, boxes]);
+  const shift = useMemo(() => {
+    const out = { ...shuf };
     for (const [k, d] of Object.entries(drops)) {
+      if (!sortAlive.has(k) && dragKey !== k) continue;
       const o = out[k] ?? { dx: 0, dy: 0 };
       out[k] = { dx: o.dx + d.dx, dy: o.dy + d.dy };
     }
     return out;
-  }, [live, cfg, run, boxes, drops]);
+  }, [shuf, drops, sortAlive, dragKey]);
 
   // Đo lại sau mọi lần vẽ (đối tượng của layer đổi chỗ / cỡ); chỉ đặt state khi số đo đổi.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,6 +238,70 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     },
     [],
   );
+
+  // ----- Phân loại: kéo vật thả vào vùng (chỉ khi dạy; dữ liệu course không đổi) -----
+  const latest = useRef({ cfg, run, boxes, shuf, drops, objs, act });
+  useLayoutEffect(() => {
+    latest.current = { cfg, run, boxes, shuf, drops, objs, act };
+  });
+  useLayoutEffect(() => {
+    const self = selfRef.current?.parentElement;
+    const root = self?.closest<HTMLElement>('[data-layer]');
+    if (!live || !self || !root) return;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const L = latest.current;
+      const target = e.target as Node;
+      for (const f of L.cfg.questions) {
+        const st = L.run.qs[f.id];
+        if (f.kind !== 'sort' || !st || st.done) continue;
+        const items = sortRefs(f).map(refKey);
+        const i = items.findIndex((key) =>
+          elementsOf(root, key, L.objs).some((el) => el.contains(target)),
+        );
+        if (i < 0) continue;
+        const key = items[i];
+        e.preventDefault();
+        e.stopPropagation();
+        const k = self.offsetWidth ? self.getBoundingClientRect().width / self.offsetWidth : 1;
+        const base = (L.drops[key] && st.resp.length ? L.drops[key] : null) ?? { dx: 0, dy: 0 };
+        const sx = e.clientX;
+        const sy = e.clientY;
+        setDragKey(key);
+        const place = (ev: PointerEvent) => ({
+          dx: base.dx + (ev.clientX - sx) / k,
+          dy: base.dy + (ev.clientY - sy) / k,
+        });
+        const move = (ev: PointerEvent) => setDrops((d) => ({ ...d, [key]: place(ev) }));
+        const up = (ev: PointerEvent) => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          const p = place(ev);
+          setDrops((d) => ({ ...d, [key]: p }));
+          setDragKey(null);
+          // Vùng chứa tâm vật (vật ở chỗ gốc + độ dời của đảo vị trí + chỗ thả).
+          const now = latest.current;
+          const b = now.boxes[key];
+          const sh = now.shuf[key] ?? { dx: 0, dy: 0 };
+          if (!b) return;
+          const c = center({ ...b, x: b.x + sh.dx + p.dx, y: b.y + sh.dy + p.dy });
+          const zi = (f.zones ?? []).findIndex((z) => {
+            const r = now.boxes[refKey(z)];
+            return !!r && c.x >= r.x && c.x <= r.x + r.w && c.y >= r.y && c.y <= r.y + r.h;
+          });
+          const cur = now.run.qs[f.id]?.resp ?? [];
+          const resp = items.map((_, j) => cur[j] ?? '');
+          resp[i] = zi >= 0 ? String(zi) : '';
+          now.act({ t: 'set', q: f.id, resp });
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        return;
+      }
+    };
+    root.addEventListener('pointerdown', onDown, true);
+    return () => root.removeEventListener('pointerdown', onDown, true);
+  }, [live]);
 
   /** Khung hiện của đáp án (đã cộng độ dời). */
   const at = (key: string): Rect | null => {

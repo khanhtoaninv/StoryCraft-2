@@ -6,11 +6,14 @@ import { parseRich, serializeRuns } from '../rich';
 import {
   blanksIn,
   clickResp,
+  freedomOf,
   freedomQuiz,
   freedomUsing,
+  matchClick,
   pruneFreedom,
   refsFromSelection,
   setBlankAnswers,
+  sortRefs,
   type FQuestion,
 } from './freedomLogic';
 import { quizStep, startQuiz } from './quiz';
@@ -170,5 +173,72 @@ describe('Quiz Freedom: ô trống trong Text và kiểu Điền (0.7.26)', () =
     const plain = obj('t', { text: 'The cat says <span data-blank="b2">meow</span>.' });
     expect(pruneFreedom(f, [plain, f])).toBe(true);
     expect((f.config!.questions as FQuestion[])[0].blanks).toEqual([{ obj: 't', blank: 'b2' }]);
+  });
+});
+
+describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => {
+  const pairs = [
+    { item: 'L1', target: 'R1' },
+    { item: 'L2', target: 'R2' },
+  ];
+  it('Ghép cặp: bấm trái rồi phải thì nối; bấm lại một đầu thì gỡ; một vế phải một vế trái', () => {
+    let r = matchClick(pairs, [], null, 'L1');
+    expect(r).toEqual({ resp: ['', ''], pick: 'L1' });
+    r = matchClick(pairs, r.resp, r.pick, 'R2');
+    expect(r).toEqual({ resp: ['1', ''], pick: null });
+    r = matchClick(pairs, r.resp, matchClick(pairs, r.resp, null, 'L2').pick, 'R2');
+    expect(r.resp).toEqual(['', '1']);
+    expect(matchClick(pairs, r.resp, null, 'L2').resp).toEqual(['', '']);
+    expect(matchClick(pairs, ['1', ''], null, 'R2').resp).toEqual(['', '']);
+  });
+  it('chấm Ghép cặp, Sắp xếp, Phân loại', () => {
+    const f = fd([
+      {
+        id: 'm',
+        kind: 'match',
+        pairs: [
+          { left: { obj: 'L1' }, right: { obj: 'R1' } },
+          { left: { obj: 'L2' }, right: { obj: 'R2' } },
+        ],
+      },
+      { id: 'o', kind: 'order', items: [{ obj: 'c' }, { obj: 'a' }, { obj: 'b' }] },
+      {
+        id: 's',
+        kind: 'sort',
+        zones: [{ obj: 'Z1' }, { obj: 'Z2' }],
+        items: [{ obj: 'x' }, { obj: 'y' }, { obj: 'z' }],
+        answer: [1, 0, 1],
+      },
+    ]);
+    const quiz = freedomQuiz(f);
+    let run = startQuiz(quiz);
+    // Phân loại: chỉ số theo thứ tự chấm (theo vùng đúng): y (vùng 1), x, z (vùng 2).
+    expect(sortRefs(freedomOf(f).questions[2]).map((r) => r.obj)).toEqual(['y', 'x', 'z']);
+    for (const [q, resp] of [
+      ['m', ['0', '1']],
+      ['o', ['c', 'a', 'b']],
+      ['s', ['0', '1', '1']],
+    ] as const)
+      run = quizStep(quiz, run, { t: 'set', q, resp: [...resp] }).run;
+    run = quizStep(quiz, run, { t: 'submit' }).run;
+    expect(run).toMatchObject({ complete: true, score: 3, max: 3 });
+    const wrong = quizStep(quiz, startQuiz(quiz), { t: 'set', q: 'o', resp: ['a', 'c', 'b'] }).run;
+    expect(quizStep(quiz, wrong, { t: 'submit', q: 'o' }).events[0].name).toBe('wrong');
+  });
+  it('xóa vùng: vùng đúng của các vật dời theo, vật mất vùng thì -1', () => {
+    const f = fd([
+      {
+        id: 's',
+        kind: 'sort',
+        zones: [{ obj: 'Z1' }, { obj: 'Z2' }],
+        items: [{ obj: 'x' }, { obj: 'y' }],
+        answer: [0, 1],
+      },
+    ]);
+    pruneFreedom(f, [obj('Z2'), obj('x'), obj('y'), f]);
+    expect((f.config!.questions as FQuestion[])[0]).toMatchObject({
+      zones: [{ obj: 'Z2' }],
+      answer: [-1, 0],
+    });
   });
 });
