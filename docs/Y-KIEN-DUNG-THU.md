@@ -356,13 +356,17 @@ Nguồn: doc checklist `ee4d8a21-3726-4184-b9e7-fe442f8e19be` (rev 5519), phần
 **H2. Khung nổi**
 - Khung nổi Video không bám hết khung nổi (dải trống trên, dưới, hai bên).
 
-**Chưa rõ, cần người dùng xác nhận**
-- Viền nút Audio trong khối: mục Cấu trúc panel ghi viền "tương phản ngược với màu nền"; mục A5 ghi nút lấy "màu viền của khối". Chọn cách nào?
-- "nền 1E" trong A5 là theme mặc định hay mã màu #1E…?
-- A7/A9: Nút mặc định cỡ M, còn Icon hiện mặc định cỡ S. Nút M đúng không?
-- Nhãn X, Y, W, H: đặt sau số (ví dụ `139 X`) hay chỉ đơn vị đứng sau số, nhãn vẫn đứng trước?
-- Lề khung bài học 20 (D2.2) khác lề trang 30 (mục 0.1). Hiểu như vậy có đúng không?
-- Ô tích: người dùng để trống, không tích, ở mục 0.2 (nhãn trong ô), C1.1 (Audio căn giữa), D1 và D4.3c. Các mục D4.3a, D4.3b, L4 đang tích, Claude ghi Chưa đạt.
+**Đã chốt khi hỏi lại (17/11/2026)**
+1. **Nút Audio trong Khối Hình / Text** (thay cho hai câu lệch ở Cấu trúc panel và A5; người dùng ghi trước đó chưa đúng, giao Claude tự cân theo luật):
+   - Nền nút = màu nền của khối.
+   - Viền nút = màu tương phản với màu nền, cho dễ thấy.
+   - Khối ảnh hoặc khối không có nền: nút tự lấy màu theo hệ thống, dựa trên bảng màu của theme (phần cài đặt theme).
+   - Mọi nút Audio này có đổ bóng cho dễ nhận ra.
+2. **"nền 1E"**: đã giải thích ở câu 1, không còn là yêu cầu riêng.
+3. **Nút mặc định cỡ M** (Icon vẫn cỡ S).
+4. **Nhãn X, Y, W, H đặt sau số**, như đơn vị (ví dụ `139 X`).
+5. **Lề khung bài học là lề riêng của khung** (mặc định 20), khác lề trang 30. Mục đích: block con và đối tượng đặt trong khung bài học không bị sát mép.
+6. **Ô tích**: mục nào tích hoặc không tích mà không có đề xuất kèm theo đều được xem là người dùng đồng ý với hiện trạng. Theo đó D1, C1.1 (Audio căn giữa), 0.2 (nhãn trong ô), D4.3a, D4.3b và L4 coi như đồng ý. D4.3a, D4.3b và L4 vẫn hoãn như nhật ký ghi. Mục nào có đề xuất kèm theo thì làm theo đề xuất.
 
 ## Chưa nhập
 
