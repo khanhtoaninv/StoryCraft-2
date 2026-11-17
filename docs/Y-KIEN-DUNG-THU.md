@@ -1,6 +1,7 @@
 # Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
 
 - **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
+- **Đồng bộ lần 6 (17/11/2026):** đọc doc gốc; rev lớn nhất trong doc là **5675**, không có đoạn nào rev > 5675, nên không có ý kiến mới. Bản chụp không đổi. Mục "Kiểm tra lại các điều chỉnh đã code" vẫn ghi "chưa có mục nào" (các bản 0.7.13–0.7.20 chưa được liệt kê để kiểm trong doc). Lần sau đọc từ rev **5675**.
 - **Đồng bộ lần 5 (17/11/2026):** đọc từ rev 5386 đến rev **5675**. Không có ý kiến mới có chữ. Thay đổi: thêm một mục "Ý kiến:" trống (rev 5675, chưa rõ thuộc mục nào); xóa một dòng "1/ Khung bài học mặc đinh" (rev 5675; nội dung dòng này không có trong bản chụp, không khôi phục được từ doc đang đọc) và vài khối trống. Chưa nhập gì thêm.
 - **Đồng bộ lần 4:** 16/11/2026, đọc đến rev **5386** của doc; không có ý kiến mới trong doc (rev 5386 là mục "Kiểm tra lại các điều chỉnh đã code" do Claude thêm). Chỉ chốt câu hỏi B3 / B4: áp cho cả hai. Lần sau đọc từ rev 5386.
 - **Đồng bộ lần 3:** đọc đến rev **5385** của doc (lần 1: rev 5274; lần 2: rev 5375). Lần 2 thêm: C2 mục 2 (Kiểu). Lần 3 thêm: A4 và B4 ghi "không có ý kiến"; C3 chỉ thêm một dấu chấm (có vẻ đã nhập xong).
