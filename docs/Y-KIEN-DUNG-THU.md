@@ -370,4 +370,4 @@ Nguồn: doc checklist `ee4d8a21-3726-4184-b9e7-fe442f8e19be` (rev 5519), phần
 
 ## Chưa nhập
 
-Nhóm K, L: người dùng gửi ở lần 8, chưa có trong doc gốc. Doc gốc vẫn kết thúc ở J; cần kiểm lại khi đồng bộ sau.
+Không còn. Doc checklist rev 5519 đã có nhóm K và L; mọi mục đều tích, không kèm đề xuất, coi như đồng ý hiện trạng (câu chốt 6). Riêng K8, K9 (nút Audio một kiểu cho cả slide) được thay bằng câu chốt 1. Giải pháp cho đồng bộ lần 10: `docs/GIAI-PHAP-DONG-BO-10.md`.
