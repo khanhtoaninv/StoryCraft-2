@@ -34,6 +34,14 @@ Theo `docs/GIAI-PHAP-DONG-BO-10.md` (5 đợt, một lần "code"):
 9. Vùng menu Task khi soạn: dải tô mờ rộng 3 nút ở góc phải trên khung.
 10. Esc thoát soạn tại chỗ: rời ô đang gõ trước (để lưu) rồi đóng.
 
+### Chốt 6 việc làm chưa trọn của 0.7.21 (Claude tự quyết theo lệnh người dùng, 17/11/2026; chờ lệnh "code" = `0.7.22`)
+11. **Viền, bo, bóng của ô đáp án:** tính theo cạnh ngắn của chính ô (thường là chiều cao ô, đo khi vẽ) bằng công thức chung (`autoBorder`, `autoRadius`, `autoShadowScale`); chỉ áp khi người soạn chưa chỉnh tay `optBorder` / `optRadius`. Khung card giữ cách tính hiện nay.
+12. **Rà mã màu cố định:** mở rộng `tokensScan.test.ts` quét cả `lecture.css`, `card.css`, `quiz.css`; chỗ nào còn màu cố định thì đổi sang token hoặc luật màu. Ngoại lệ (màu thưởng / đúng / sai cố định trong `palette.ts`, nằm ở `src/core`) ghi rõ trong tệp kiểm.
+13. **Thanh hover của nút nghe trong Card:** lấy màu `--lc-aud-line` (đã tính theo nền card), truyền vào `AudioCtlBar` như nút loa ngoài slide.
+14. **Nguồn màu của Quiz Card:** card có nền → theo nền card (đã làm); card "Không nền" → nút nghe và màu phụ theo màu nền đáp án nếu đã chọn riêng; không có thì theo theme. Không thêm lựa chọn mới.
+15. **Khung nổi Video trong khung bài học:** khung nổi co đúng bằng khung video (tỉ lệ thật, nằm giữa khung bài học), nền tối phủ phần còn lại của khung bài học như các khung nổi khác. Không cắt hình, không còn "khung" rỗng quanh video.
+16. **Thanh hover nút loa bị che:** giữ cách đưa đối tượng lên lớp trên cùng; nếu kiểm tay còn bị che (do Block có hiệu ứng / độ mờ tạo lớp riêng) thì chuyển sang vẽ thanh ở lớp riêng trên cùng khung slide.
+
 ## Đề nghị sửa đặc tả (0.7.21) (chờ duyệt; chưa áp vào `SPEC.md`)
 - §3 Hình / Text: kiểu riêng từng khối (`looks`), gộp Màu đặc / Ảnh (có ảnh thì phủ, không thì màu nền), dạng chung, bỏ ảnh mẫu, bỏ nút Ảnh trên thanh công cụ; nút Đồng bộ với Khối 1.
 - §8 Kéo đổi cỡ: góc giữ tỉ lệ, cạnh tự do.
@@ -1181,3 +1189,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 16/11/2026 (phiên 16): `0.7.20` sửa các ca đỏ sau lần "chạy test" đầu của `0.7.14–0.7.19`. **Lỗi mã thật (3):** khối gập mất nội dung khi bấm từ tiêu đề sang nội dung (khóa React đổi làm dựng lại ô, `DocEditor.tsx`); F6 không vào được quick menu khi mới chọn Task (`shortcuts.ts`); nút ✕ của khung nổi layer phụ bị menu Task che (`LessonView.tsx`, dời xuống dưới vùng chừa 88). **Mã tinh chỉnh (1):** bậc màu 4–5 của `tonesOf` rơi vùng chữ nào cũng dưới 4,5 : 1 (đổi `TONE_L` 0,6 / 0,44 → 0,55 / 0,42). **Bài kiểm lỗi thời (còn lại):** Ctrl V chờ 30 ms, hộp thoại là `alertdialog`, mục Chấm gập sẵn, đổi theme nay có hộp hỏi (thêm `themeKeep`), tọa độ Block gốc Task (y 238, h 692), nút loa một kiểu cho mọi nền, `formatVersion` 6. Kết quả: đơn vị 390/390, trình duyệt 444/444, lint 0 lỗi.
 - 17/11/2026: thêm `docs/HUONG-DAN-DONG-BO-Y-KIEN.md` (hướng dẫn đồng bộ ý kiến cho phiên sau, tài khoản khác). Không đổi mã, không đổi phiên bản.
 - 17/11/2026 (phiên 17): `0.7.21` code cả 5 đợt của `docs/GIAI-PHAP-DONG-BO-10.md` (ô nhập, Hình / Text có kiểu riêng từng khối, màu nút loa theo khối, nút trắng mặc định, màu card theo nền, Bộ màu, panel Quiz Card, lề khung bài học, trình soạn, mở liên kết). **`formatVersion` 6 → 7** (`imageFromV6`, `rootsFromV6`). Build, typecheck, lint qua. Chưa chạy test.
+- 17/11/2026 (phiên 17): chốt 6 việc làm chưa trọn của `0.7.21` (Tự quyết 11–16), chờ lệnh "code" (`0.7.22`). Đã đẩy nhánh `claude/gracious-volta-d7xfg1` (người dùng giao tự quyết); chưa gộp `main`.
