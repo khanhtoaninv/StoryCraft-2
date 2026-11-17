@@ -1468,7 +1468,7 @@ div.lt-lesson__title {
   max-width: 90%;
   border: 1px solid var(--ne-line, currentColor);
   border-radius: var(--ne-r, 6px);
-  background: var(--ne-bg, var(--ui-surface));
+  background: var(--ne-bg, Canvas);
   box-shadow: 0 4px 16px color-mix(in srgb, currentColor 18%, transparent);
 }
 /* Đồng bộ 10, D4.1d: Dropdown ngoài trang là một dòng đã gập; bấm dòng mở bảng nhỏ để sửa. */
@@ -1502,7 +1502,7 @@ div.lt-lesson__title {
   padding: 0.5em;
   border: 1px solid var(--ne-line, currentColor);
   border-radius: var(--ne-r, 6px);
-  background: var(--ne-bg, var(--ui-surface));
+  background: var(--ne-bg, Canvas);
   box-shadow: 0 4px 16px color-mix(in srgb, currentColor 18%, transparent);
 }
 [data-testid='doc-fold-close'] {

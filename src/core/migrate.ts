@@ -619,8 +619,10 @@ export function imageFromV6(o: Raw): Raw {
       anyLook = true;
     }
     looks[i] = look;
-    if (kind !== 'image') delete rest.src;
-    if (kind !== 'image') delete rest.crop;
+    // Mục không có `kind` mà có ảnh (dữ liệu đã ở dạng bản 7) giữ nguyên ảnh.
+    const keepImg = kind === 'image' || (kind === undefined && typeof rest.src === 'string');
+    if (!keepImg) delete rest.src;
+    if (!keepImg) delete rest.crop;
     return rest;
   });
   const shape = (items[0] as Raw | undefined)?.shape === 'circle' ? 'circle' : undefined;

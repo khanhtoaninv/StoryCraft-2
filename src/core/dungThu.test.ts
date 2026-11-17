@@ -12,8 +12,8 @@ import { FORMAT_VERSION, type Obj } from './types';
 const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
 
 describe('bản dữ liệu 5 (đợt dùng thử)', () => {
-  it('FORMAT_VERSION = 6 (bản 5 của đợt dùng thử đã có bước chuyển tiếp 5 → 6)', () => {
-    expect(FORMAT_VERSION).toBe(6);
+  it('FORMAT_VERSION = 7 (đồng bộ 10: bản 6 → 7 đã có bước chuyển tiếp)', () => {
+    expect(FORMAT_VERSION).toBe(7);
   });
   it('bản 4 → 5: âm dùng chung của đối tượng nhiều nội dung được điền vào từng nội dung', () => {
     const text = { id: 't', type: 'text', text: ['a', 'b', 'c'], audios: ['asset:x'] };

@@ -62,8 +62,9 @@ describe('theme (mốc 4)', () => {
     expect(b.fontFamily).toContain('Lexend');
     expect(a.fontSize).toBe(50);
     expect(b.fontSize).toBe(46);
-    expect(resolveStyle(button, DEFAULT_THEME, frame).fill).toBe('#2563EB');
-    expect(resolveStyle(button, ocean, frame).fill).toBe('#FFD166');
+    // Nút mặc định nền trắng (token card), chữ / viền ink (đồng bộ 10).
+    expect(resolveStyle(button, DEFAULT_THEME, frame).fill).toBe(DEFAULT_THEME.tokens.color.card);
+    expect(resolveStyle(button, ocean, frame).fill).toBe(ocean.tokens.color.card);
   });
   it('ô chỉnh riêng giữ nguyên khi đổi theme; ô khác vẫn theo theme', () => {
     const o = text({ color: '#FF0000', size: 'L' });
@@ -149,14 +150,12 @@ describe('giá trị suy ra và kiểu chữ bổ sung (mốc 4, SPEC §7.3)', (
       y: 0,
       w: 200,
       h: 100,
-      img: {
-        items: [
-          { kind: 'color', shape: 'rect' },
-          { kind: 'color', shape: 'circle' },
-        ],
-      },
+      img: { shape: 'circle', items: [{}, {}] },
     };
+    // Dạng là của cả khối (đồng bộ 10): mọi hình cùng tròn.
     expect(resolveStyle(img, DEFAULT_THEME, frame, 1).radius).toBe(50);
+    expect(resolveStyle(img, DEFAULT_THEME, frame, 0).radius).toBe(50);
+    img.img = { items: [{}, {}] };
     expect(resolveStyle(img, DEFAULT_THEME, frame, 0).radius).toBeLessThan(50);
   });
 });
@@ -223,11 +222,14 @@ describe('màu Auto (readableOn)', () => {
 
 describe('màu nút loa (SPEC §10.2, bản 1.4)', () => {
   const c = DEFAULT_THEME.tokens.color;
-  it('một kiểu cho mọi nút loa: không đổi theo nền của từng đối tượng (kể cả ảnh)', () => {
+  it('khối có màu nền thì nút theo màu khối; khối ảnh / không nền thì một kiểu theo theme', () => {
     const base = speakerColors(DEFAULT_THEME, null, false);
-    for (const behind of [c.paper, c.card, c.ink, c.accent, c.primary, '#777777', '#F3D34A', null])
-      expect(speakerColors(DEFAULT_THEME, behind, false)).toEqual(base);
-    // Nền tách được khỏi nền slide của theme; biểu tượng dễ đọc; có bóng để tách khỏi mọi nền.
+    for (const behind of [c.paper, c.card, c.ink, '#2563EB', '#F3D34A']) {
+      const s = speakerColors(DEFAULT_THEME, behind, false);
+      expect(s.bg).toBe(behind);
+      expect(contrast(s.fg, s.bg)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Không nền: nền tách được khỏi nền slide của theme; biểu tượng dễ đọc; có bóng.
     expect(contrast(base.bg, c.paper)).toBeGreaterThanOrEqual(3);
     expect(contrast(base.fg, base.bg)).toBeGreaterThanOrEqual(4.5);
     expect(base.shadow).toContain(c.ink);
@@ -246,9 +248,11 @@ describe('màu nút loa (SPEC §10.2, bản 1.4)', () => {
       expect(contrast(x.bg, th.tokens.color.paper)).toBeGreaterThanOrEqual(3);
     }
   });
-  it('đang phát: nền đỏ danger, biểu tượng onDanger', () => {
-    const s = speakerColors(DEFAULT_THEME, c.paper, true);
-    expect(s.bg).toBe(c.danger);
-    expect(s.fg).toBe(c.onDanger);
+  it('đang phát: đảo màu (nền = màu icon, icon = màu nền), không còn nền đỏ', () => {
+    const off = speakerColors(DEFAULT_THEME, c.paper, false);
+    const on = speakerColors(DEFAULT_THEME, c.paper, true);
+    expect(on.bg).toBe(off.fg);
+    expect(on.fg).toBe(off.bg);
+    expect(on.bg).not.toBe(c.danger);
   });
 });

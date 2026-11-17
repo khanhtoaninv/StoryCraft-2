@@ -145,7 +145,7 @@ describe('course bản 4 (SPEC §6.3)', () => {
   it('course mẫu và course thử nghiệm ở bản 4, hợp lệ, không vi phạm bất biến', () => {
     for (const c of [course(), structuredClone(demo) as unknown as Course]) {
       expect(c.formatVersion).toBe(FORMAT_VERSION);
-      expect(FORMAT_VERSION).toBe(6);
+      expect(FORMAT_VERSION).toBe(7);
       expect(validateCourse(c)).toMatchObject({ ok: true });
       expect(invariantErrors(c)).toEqual([]);
     }
@@ -173,7 +173,10 @@ describe('course bản 4 (SPEC §6.3)', () => {
       for (const t of tasksOf(sl, lesson.id)) {
         const root = rootBlockOf(t)!;
         expect(root.locked).toBe(true);
-        expect({ x: root.x, y: root.y, w: root.w, h: root.h }).toEqual(lesson.box);
+        // Bản 7: Block gốc cách 4 cạnh khung bài học một lề (`taskRootBox`).
+        expect({ x: root.x, y: root.y, w: root.w, h: root.h }).toEqual(
+          taskRootBox(lesson.box!, c.frame),
+        );
         expect(boxOf(sl, t, c.frame)).toEqual(lesson.box);
         expect(t.box ?? null).toBeNull();
         expect(t.props).toBeUndefined();
@@ -213,17 +216,17 @@ describe('course bản 4 (SPEC §6.3)', () => {
     expect(t1).toMatchObject({ kind: 'task', parent: lesson.id, media: { onRevisit: 'reset' } });
     expect(t1.task).toEqual({ showAnswer: false, look: { bg: null, border: null }, hidden: false });
     const root = rootBlockOf(t1)!;
-    // Block gốc phủ khung bài học, trừ dải trên dành cho menu Task (đợt D–L 2).
+    // Block gốc nằm trong khung bài học, cách 4 cạnh một lề 20 (đồng bộ 10).
     expect(root).toMatchObject({
       type: 'block',
       locked: true,
       ...taskRootBox(lesson.box!, c.frame),
     });
     expect(taskRootBox({ x: 140, y: 30, w: 1640, h: 1020 }, c.frame)).toEqual({
-      x: 140,
-      y: 118,
-      w: 1640,
-      h: 932,
+      x: 160,
+      y: 50,
+      w: 1600,
+      h: 980,
     });
     expect(t1.objects).toHaveLength(2);
     expect(t1.objects[1]).toMatchObject({ type: 'text', text: 'Task mới', parent: root.id });
@@ -290,7 +293,10 @@ describe('chuyển bản 3 → 4', () => {
     expect(lesson.props).toEqual({ hideOthers: true, blockBelow: true, pauseBase: false });
     for (const t of tasksOf(sl, 'ly_lesson')) {
       const root = rootBlockOf(t)!;
-      expect(root).toMatchObject({ locked: true, ...lesson.box });
+      expect(root).toMatchObject({
+        locked: true,
+        ...taskRootBox(lesson.box!, { ratio: '16:9', w: 1920, h: 1080 }),
+      });
       expect(t.objects.filter((o) => !o.parent)).toEqual([root]);
     }
     expect(rootBlockOf(layerById(sl, 'tk1'))!.id).toBe('o_t1');
@@ -388,7 +394,7 @@ describe('chuyển bản 3 → 4', () => {
       order: 2,
     });
     const tk3 = layerById(sl, 'tk3');
-    expect(rootBlockOf(tk3)).toMatchObject({ id: 'tk3_root', x: 100, y: 50, w: 1600, h: 900 });
+    expect(rootBlockOf(tk3)).toMatchObject({ id: 'tk3_root', x: 120, y: 70, w: 1560, h: 860 });
     expect(tk3.objects.find((o) => o.id === 'o_only')).toMatchObject({
       parent: 'tk3_root',
       free: true,
@@ -704,11 +710,11 @@ describe('Block gốc của Task (SPEC §6.5)', () => {
     lesson.box = { x: 100, y: 80, w: 1500, h: 900 };
     syncTaskRoots(sl, lesson, c.frame);
     for (const t of tasksOf(sl, 'ly_lesson'))
-      expect(rootBlockOf(t)).toMatchObject({ x: 100, y: 168, w: 1500, h: 812 });
+      expect(rootBlockOf(t)).toMatchObject({ x: 120, y: 100, w: 1460, h: 860 });
     expect(validateCourse(c)).toMatchObject({ ok: true });
     lesson.box = null;
     syncTaskRoots(sl, lesson, c.frame);
-    expect(rootBlockOf(layerById(sl, 'tk2'))).toMatchObject({ x: 0, y: 88, w: 1920, h: 992 });
+    expect(rootBlockOf(layerById(sl, 'tk2'))).toMatchObject({ x: 20, y: 20, w: 1880, h: 1040 });
   });
   it('đối tượng đặt thẳng lên layer Task được đưa vào Block gốc ở dạng tự do, giữ vị trí; một bước hoàn tác', () => {
     const store = opened();
@@ -721,7 +727,7 @@ describe('Block gốc của Task (SPEC §6.5)', () => {
     const tk1 = store.getState().course!.scenes[0].slides[0].layers[2];
     expect(tk1.id).toBe('tk1');
     const added = tk1.objects.find((o) => o.id === 'o_new')!;
-    expect(added).toMatchObject({ parent: 'o_t1', free: true, x: 200, y: 250, order: 2 });
+    expect(added).toMatchObject({ parent: 'o_t1', free: true, x: 180, y: 230, order: 2 });
     expect(added.sizing).toBeUndefined();
     expect(tk1.objects.filter((o) => !o.parent)).toHaveLength(1);
     store.undo();
@@ -735,7 +741,7 @@ describe('Block gốc của Task (SPEC §6.5)', () => {
     expect(base.objects.filter((o) => !o.parent)).toHaveLength(n);
     const tk4 = layerById(sl, 'tk4');
     expect(adoptStrays(tk4)).toBe(false);
-    tk4.objects.push(obj('o_a', { x: 310, y: 160 }), obj('o_b', { x: 300, y: 150 }));
+    tk4.objects.push(obj('o_a', { x: 330, y: 180 }), obj('o_b', { x: 320, y: 170 }));
     expect(adoptStrays(tk4)).toBe(true);
     expect(tk4.objects.find((o) => o.id === 'o_a')).toMatchObject({
       parent: 'o_t4',
