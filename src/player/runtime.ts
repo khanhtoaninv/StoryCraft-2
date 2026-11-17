@@ -12,6 +12,7 @@ import {
   type QuizData,
   type QuizRun,
 } from '../lecture/card/quiz';
+import { clickHits, clickResp, isFreedom, matchClick } from '../lecture/card/freedomLogic';
 
 export type VarValue = number | string | boolean;
 import { hasAudios, objAudio, type AudioRef } from '../lecture/audio';
@@ -88,7 +89,7 @@ export function slideQuizzes(slide: Slide): { obj: Obj; quiz: QuizData }[] {
   const out: { obj: Obj; quiz: QuizData }[] = [];
   for (const l of slide.layers)
     for (const obj of l.objects) {
-      const quiz = quizDataOf(obj);
+      const quiz = quizDataOf(obj, l.objects);
       if (quiz && quiz.questions?.length) out.push({ obj, quiz });
     }
   return out;
@@ -161,7 +162,7 @@ function resetObjects(run: SlideRun, layers: Layer[], rand: () => number) {
       delete run.states[o.id];
       delete run.shown[o.id];
       delete run.seen[o.id];
-      const quiz = quizDataOf(o);
+      const quiz = quizDataOf(o, l.objects);
       if (quiz && quiz.questions?.length) run.quiz[o.id] = startQuiz(quiz, rand);
     }
 }
@@ -716,7 +717,7 @@ export class Runtime {
   /** Một bước làm bài của Quiz Card / Quiz đối tượng: cập nhật trạng thái rồi phát sự kiện cho trigger. */
   quizAct(objId: string, action: QuizAction) {
     const f = this.findObj(objId);
-    const quiz = f ? quizDataOf(f.obj) : null;
+    const quiz = f ? quizDataOf(f.obj, f.layer.objects) : null;
     const cur = this.run.quiz[objId];
     if (!quiz || !cur) return;
     const { run, events } = quizStep(quiz, cur, action, this.rand);
@@ -757,12 +758,43 @@ export class Runtime {
     );
   }
 
+  /**
+   * Quiz Freedom cùng layer mà bấm vào đối tượng này là bấm một đáp án (đối tượng, hoặc nhóm chứa nó),
+   * của câu chưa xong.
+   */
+  private freedomHits(objId: string) {
+    const f = this.findObj(objId);
+    if (!f) return [];
+    return f.layer.objects.flatMap((fd) => {
+      const run = isFreedom(fd) ? this.run.quiz[fd.id] : null;
+      if (!run) return [];
+      return clickHits(fd, f.obj)
+        .filter(({ q }) => run.qs[q.id] && !run.qs[q.id].done)
+        .map((h) => ({ fd, ...h }));
+    });
+  }
+  /** Bấm một đáp án của Quiz Freedom: chọn / bỏ chọn, gắn / gỡ số thứ tự, nối / gỡ cặp. Chưa chấm. */
+  private freedomClick(objId: string) {
+    for (const { fd, q, key } of this.freedomHits(objId)) {
+      const s = this.run.quiz[fd.id]?.qs[q.id];
+      if (!s) continue;
+      if (q.kind === 'match') {
+        const quiz = quizDataOf(fd);
+        const pairs = quiz?.questions.find((x) => x.id === q.id)?.pairs ?? [];
+        const r = matchClick(pairs, s.resp, s.pick ?? null, key);
+        this.quizAct(fd.id, { t: 'set', q: q.id, resp: r.resp });
+        this.quizAct(fd.id, { t: 'pick', q: q.id, key: r.pick });
+      } else this.quizAct(fd.id, { t: 'set', q: q.id, resp: clickResp(q.kind, s.resp, key) });
+    }
+  }
+
   // ----- Trigger -----
   /** Có gì xảy ra khi sự kiện này tới đối tượng này không (để chọn đối tượng nhận bấm). */
   handles(event: string, objId: string): boolean {
     if (this.slide.triggers.some((t) => matches(t, event, objId))) return true;
     if (event !== 'click') return false;
     if (this.zoneQuizzes(objId).length) return true;
+    if (this.freedomHits(objId).length) return true;
     const f = this.findObj(objId);
     return !!f && (clickAudio(f.obj) !== null || opensFloat(f.obj));
   }
@@ -800,6 +832,8 @@ export class Runtime {
         this.quizAct(quizId, { t: 'set', q: 'q', resp: [objId] });
         this.quizAct(quizId, { t: 'submit', q: 'q' });
       }
+    // Quiz Freedom: trigger "khi bấm" của đối tượng đã chạy ở trên, giờ mới chọn đáp án.
+    if (event === 'click' && this.stateOf(objId) !== 'disabled') this.freedomClick(objId);
   }
 
   fire(event: string, source: string | null = null, depth = 0) {

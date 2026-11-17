@@ -133,7 +133,7 @@ test('5. Course bản 5 có `sound: false`: nhập lên thành bản 6, hai ô �
   });
   await page.getByTestId('course-item').first().getByRole('button').first().click();
   await expect(page.getByTestId('canvas')).toBeVisible();
-  expect((await course(page)).formatVersion).toBe(7);
+  expect((await course(page)).formatVersion).toBe(8);
   const q = await quizOf(page);
   expect(q.quiz.feedback).toMatchObject({ soundCorrect: 'off', soundWrong: 'off' });
   expect('sound' in q.quiz.feedback).toBe(false);

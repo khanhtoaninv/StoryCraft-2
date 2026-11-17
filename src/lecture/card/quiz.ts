@@ -1,6 +1,7 @@
 // Lõi Quiz (SPEC §5, CARD-QUIZ-CHI-TIET §3–4): kiểu câu, chấm, lượt thử, điểm, sự kiện.
 // Hàm thuần, không đụng DOM: trình dạy giữ trạng thái `QuizRun` và gọi `quizStep`.
 import type { Obj } from '../../core/types';
+import { freedomQuiz } from './freedomLogic';
 
 export type QKind =
   | 'one'
@@ -13,7 +14,9 @@ export type QKind =
   | 'dnd-topbottom'
   | 'dnd-sort'
   | 'dnd-words'
-  | 'link';
+  | 'link'
+  /** Sắp xếp (chỉ Quiz Freedom): bấm lần lượt; câu trả lời = các id theo thứ tự bấm. */
+  | 'order';
 export const Q_KINDS: { id: QKind; label: string }[] = [
   { id: 'one', label: 'Chọn một' },
   { id: 'many', label: 'Chọn nhiều' },
@@ -72,6 +75,10 @@ export interface Question {
   hint?: string;
   why?: string;
   points?: number;
+  /** Lượt thử riêng của câu (Quiz Freedom); vắng mặt = theo quiz. */
+  tries?: number;
+  /** Đảo thứ tự riêng của câu (Quiz Freedom); vắng mặt = theo quiz. */
+  shuffle?: boolean;
 }
 export type QuizForm = 'choice' | 'match' | 'fill' | 'tf' | 'underline';
 /** Kiểu nội dung của đáp án "Chọn một / Chọn nhiều". */
@@ -253,6 +260,8 @@ function slots(q: Question): number {
       return q.pairs?.length ?? 0;
     case 'dnd-sort':
       return sortItems(q).length;
+    case 'order':
+      return q.options?.length ?? 0;
     default:
       return 1;
   }
@@ -323,9 +332,14 @@ export function grade(q: Question, resp: string[]): boolean {
       return (
         items.length > 0 &&
         items.every(
-          (it, i) => resp[i] !== '' && q.groups?.[Number(resp[i])]?.items.includes(it.text),
+          (it, i) =>
+            !!resp[i] && resp[i] !== '' && q.groups?.[Number(resp[i])]?.items.includes(it.text),
         )
       );
+    }
+    case 'order': {
+      const want = q.answer ?? [];
+      return want.length > 0 && resp.length === want.length && want.every((x, i) => resp[i] === x);
     }
   }
 }
@@ -355,6 +369,8 @@ export function correctResp(q: Question): string[] {
       return (q.pairs ?? []).map((_, i) => String(i));
     case 'dnd-sort':
       return sortItems(q).map((it) => String(it.group));
+    case 'order':
+      return [...(q.answer ?? [])];
   }
 }
 
@@ -372,6 +388,8 @@ export interface QState {
   score: number;
   /** Thứ tự hiện của đáp án / thẻ / từ (id hoặc chỉ số), đã xáo nếu cần. */
   order: string[];
+  /** Ghép cặp của Quiz Freedom: vế trái đang chờ nối. */
+  pick?: string | null;
 }
 export interface QuizRun {
   /** Câu đang hiện. */
@@ -387,7 +405,9 @@ export type QuizAction =
   | { t: 'submit'; q?: string }
   | { t: 'hint'; q: string }
   | { t: 'go'; at: number }
-  | { t: 'reset' };
+  | { t: 'pick'; q: string; key: string | null }
+  /** Làm lại cả quiz, hoặc chỉ một câu (`q`, Quiz Freedom). */
+  | { t: 'reset'; q?: string };
 export interface QuizEvent {
   name: 'correct' | 'wrong' | 'complete';
   q?: string;
@@ -410,16 +430,20 @@ function orderOf(quiz: QuizData, q: Question, rand: () => number): string[] {
   const idx = (n: number) => Array.from({ length: n }, (_, i) => String(i));
   switch (q.kind) {
     case 'one':
-    case 'many': {
+    case 'many':
+    case 'order': {
       const ids = (q.options ?? []).map((o) => o.id);
-      return quiz.shuffle ? shuffled(ids, rand) : ids;
+      return (q.shuffle ?? quiz.shuffle) ? shuffled(ids, rand) : ids;
     }
+    case 'link':
+    case 'dnd-sort':
+      // Quiz Freedom tắt đảo của câu: giữ nguyên chỗ.
+      if (q.shuffle === false)
+        return idx(q.kind === 'link' ? (q.pairs?.length ?? 0) : sortItems(q).length);
+      return shuffled(idx(q.kind === 'link' ? (q.pairs?.length ?? 0) : sortItems(q).length), rand);
     case 'dnd-pairs':
     case 'dnd-topbottom':
-    case 'link':
       return shuffled(idx(q.pairs?.length ?? 0), rand);
-    case 'dnd-sort':
-      return shuffled(idx(sortItems(q).length), rand);
     case 'dnd-words':
       return shuffled(idx(blanksOf(q).length), rand);
     default:
@@ -466,7 +490,14 @@ export function quizStep(
   rand: () => number = Math.random,
 ): { run: QuizRun; events: QuizEvent[] } {
   const events: QuizEvent[] = [];
-  if (action.t === 'reset') return { run: startQuiz(quiz, rand), events };
+  if (action.t === 'reset') {
+    if (!action.q) return { run: startQuiz(quiz, rand), events };
+    const one = quiz.questions.filter((q) => q.id === action.q);
+    if (!one.length) return { run, events };
+    const qs = { ...run.qs, ...startQuiz({ ...quiz, questions: one }, rand).qs };
+    const score = quiz.questions.reduce((sum, q) => sum + (qs[q.id]?.score ?? 0), 0);
+    return { run: { ...run, qs, score, complete: false, passed: false }, events };
+  }
   if (action.t === 'go') {
     const at = Math.min(quiz.questions.length - 1, Math.max(0, Math.round(action.at)));
     return { run: at === run.at ? run : { ...run, at }, events };
@@ -479,6 +510,10 @@ export function quizStep(
     const s = qs[action.q];
     if (!s || s.done) return { run, events };
     edit(action.q, { resp: action.resp, last: null });
+  } else if (action.t === 'pick') {
+    const s = qs[action.q];
+    if (!s || s.done || (s.pick ?? null) === action.key) return { run, events };
+    edit(action.q, { pick: action.key });
   } else if (action.t === 'hint') {
     const s = qs[action.q];
     if (!s || s.done || s.hint) return { run, events };
@@ -488,10 +523,11 @@ export function quizStep(
     const targets = quiz.questions.filter(
       (q) => (action.q ? q.id === action.q : true) && qs[q.id] && !qs[q.id].done,
     );
-    const limit = triesLimit(quiz);
+    const quizLimit = triesLimit(quiz);
     for (const q of targets) {
       const s = qs[q.id];
       if (!isAnswered(q, s.resp)) continue;
+      const limit = typeof q.tries === 'number' ? q.tries : quizLimit;
       const tries = s.tries + 1;
       if (grade(q, s.resp)) {
         edit(q.id, {
@@ -521,13 +557,17 @@ export function quizStep(
 // ---------- Quiz đối tượng (SPEC §5.2): đưa `config` về cùng mô hình với Quiz Card ----------
 
 export const QUIZ_OBJ_TYPES = ['pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz'];
-export const isQuizType = (type: string) => type === 'quizCard' || QUIZ_OBJ_TYPES.includes(type);
+/** Loại có chấm điểm (Quiz Card, Quiz đối tượng, Quiz Freedom). */
+export const isQuizType = (type: string) =>
+  type === 'quizCard' || type === 'freedom' || QUIZ_OBJ_TYPES.includes(type);
 
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** Dữ liệu quiz của một đối tượng (Quiz Card hoặc Quiz đối tượng); loại khác trả null. */
-export function quizDataOf(obj: Obj): QuizData | null {
+export function quizDataOf(obj: Obj, objs?: Obj[]): QuizData | null {
   if (obj.type === 'quizCard') return (obj.quiz as unknown as QuizData) ?? null;
+  // Quiz Freedom: `objs` = đối tượng cùng layer (đáp án của ô trống nằm trong Text).
+  if (obj.type === 'freedom') return freedomQuiz(obj, objs);
   if (!QUIZ_OBJ_TYPES.includes(obj.type)) return null;
   const c = obj.config ?? {};
   const base = {

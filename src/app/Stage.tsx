@@ -51,6 +51,7 @@ import {
   insertImageFile,
   insertQuiz,
   insertQuizObj,
+  insertFreedom,
   insertObject,
   insertTemplate,
   fillInBlock,
@@ -60,6 +61,7 @@ import {
   setImageItem,
   setLayout,
   setCardPath,
+  setFreedomBtn,
   setProps,
   setText,
   targetFor,
@@ -519,6 +521,7 @@ export function Stage() {
       .filter((o) => !dragged.has(o.id) && !o.hidden)
       .map(rectOf);
     const sameParent = objs[0].parent ?? null;
+    const inTask = lay.kind === 'task';
     let moved = false;
     let last: Extract<Drag, { kind: 'move' }> | null = null;
     track(
@@ -528,11 +531,16 @@ export function Stage() {
         const p = toLogical(ev.clientX, ev.clientY);
         let dx = p.x - start.x;
         let dy = p.y - start.y;
+        // Giữ Shift: chỉ đi theo phương ngang hoặc dọc (phương dịch xa hơn); bấm / nhả giữa chừng có tác dụng ngay.
+        const axis = ev.shiftKey ? (Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y') : null;
+        if (axis === 'x') dy = 0;
+        if (axis === 'y') dx = 0;
         const guides: Guide[] = [];
         const gaps: GapMark[] = [];
         const drop = copy ? null : findDrop(lay, p.x, p.y, dragged, course.theme, u);
         const stays = !ghost && drop?.blockId === sameParent;
-        if (!flowKids && (copy || !drop || stays)) {
+        // Layer Task: không bắt dính mép / tâm / khoảng đều (vạch kéo vào / ra Block vẫn giữ).
+        if (!inTask && !flowKids && (copy || !drop || stays)) {
           const tol = SNAP_PX / scale;
           const hx = nearest(
             [box0.x + dx, box0.x + box0.w / 2 + dx, box0.x + box0.w + dx],
@@ -544,23 +552,23 @@ export function Stage() {
             lines.ys,
             tol,
           );
-          if (hx) {
+          if (hx && axis !== 'y') {
             dx += hx.d;
             guides.push({ axis: 'x', at: hx.line });
           }
-          if (hy) {
+          if (hy && axis !== 'x') {
             dy += hy.d;
             guides.push({ axis: 'y', at: hy.line });
           }
           // Không bắt được mép / tâm thì thử hít khoảng cách đều (chỉ với đối tượng đặt thẳng trên layer).
           if (!sameParent) {
             const at = (): Rect => ({ ...box0, x: box0.x + dx, y: box0.y + dy });
-            const gx = hx ? null : spacingSnap(at(), others, 'x', tol);
+            const gx = hx || axis === 'y' ? null : spacingSnap(at(), others, 'x', tol);
             if (gx) {
               dx += gx.d;
               gaps.push(...gx.marks);
             }
-            const gy = hy ? null : spacingSnap(at(), others, 'y', tol);
+            const gy = hy || axis === 'x' ? null : spacingSnap(at(), others, 'y', tol);
             if (gy) {
               dy += gy.d;
               gaps.push(...gy.marks);
@@ -911,13 +919,13 @@ export function Stage() {
       ? ((o.quiz as unknown as QuizData).questions[optCrop(o)!.qi].options![optCrop(o)!.oi].crop ??
         undefined)
       : o.type === 'contentCard'
-      ? ((o.card as unknown as CardData).look?.imgCrop as Crop | undefined)
-      : sharedCrop(o)
-        ? ((o.quiz as unknown as QuizData).shared?.crop ?? undefined)
-        : o.type === 'quizCard'
-          ? ((o.quiz as unknown as QuizData).questions[quizQ(o, index)]?.media as { crop?: Crop })
-              ?.crop
-          : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
+        ? ((o.card as unknown as CardData).look?.imgCrop as Crop | undefined)
+        : sharedCrop(o)
+          ? ((o.quiz as unknown as QuizData).shared?.crop ?? undefined)
+          : o.type === 'quizCard'
+            ? ((o.quiz as unknown as QuizData).questions[quizQ(o, index)]?.media as { crop?: Crop })
+                ?.crop
+            : imageItemAt(o, index).crop) ?? { x: 50, y: 50, zoom: 1 };
   const writeCrop = (o: Obj, crop: Crop, index: number) =>
     optCrop(o)
       ? setCardPath(
@@ -927,12 +935,12 @@ export function Stage() {
           `crop:${o.id}`,
         )
       : o.type === 'contentCard'
-      ? setCardPath(o.id, 'look.imgCrop', crop, `crop:${o.id}`)
-      : sharedCrop(o)
-        ? setCardPath(o.id, 'shared.crop', crop, `crop:${o.id}`)
-        : o.type === 'quizCard'
-          ? setCardPath(o.id, `questions.${quizQ(o, index)}.media.crop`, crop, `crop:${o.id}`)
-          : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
+        ? setCardPath(o.id, 'look.imgCrop', crop, `crop:${o.id}`)
+        : sharedCrop(o)
+          ? setCardPath(o.id, 'shared.crop', crop, `crop:${o.id}`)
+          : o.type === 'quizCard'
+            ? setCardPath(o.id, `questions.${quizQ(o, index)}.media.crop`, crop, `crop:${o.id}`)
+            : setImageItem(o.id, { crop }, index, `crop:${o.id}`);
 
   const startCropDrag = (e: ReactPointerEvent, id: string) => {
     e.preventDefault();
@@ -1293,6 +1301,7 @@ export function Stage() {
     else if (kind.startsWith('template:')) insertTemplate(kind.slice(9), at);
     else if (kind.startsWith('card:')) insertCard(kind.slice(5), at);
     else if (kind.startsWith('quiz:')) insertQuiz(kind.slice(5), at);
+    else if (kind === 'freedom') insertFreedom(at, false);
     else if (QUIZ_OBJ_TYPES.includes(kind)) insertQuizObj(kind as QuizObjType, at);
     else if (kind) insertObject(kind as Parameters<typeof insertObject>[0], at);
     else {
@@ -1588,6 +1597,8 @@ export function Stage() {
     states,
     badges: mediaBadges(store.slide),
     pickedBadge: sel.length === 1 && (part === 'badge' || part === CARD_SOUND) ? sel[0] : null,
+    selection: sel,
+    onFreedomBtn: setFreedomBtn,
   };
 
   return (

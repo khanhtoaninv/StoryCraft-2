@@ -65,6 +65,11 @@ const CASES: Record<QKind, { q: Question; right: string[]; wrong: string[] }> = 
     wrong: ['1', '0'],
   },
   link: { q: q('link', { pairs: PAIRS }), right: ['0', '1'], wrong: ['1', '0'] },
+  order: {
+    q: q('order', { options: OPTS, answer: ['a', 'b', 'c'] }),
+    right: ['a', 'b', 'c'],
+    wrong: ['b', 'a', 'c'],
+  },
   'dnd-sort': {
     q: q('dnd-sort', {
       groups: [

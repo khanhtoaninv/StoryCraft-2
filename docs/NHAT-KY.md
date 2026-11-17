@@ -60,6 +60,27 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 - **Lần 3 `0.7.27`:** Ghép cặp, Sắp xếp, Phân loại.
 - Mỗi lần: kiểm đơn vị + `e2e/freedom.spec.ts` (viết, chưa chạy), tăng phiên bản, commit, dừng.
 
+## Đợt 0.7.25–0.7.27: Quiz Freedom và luật kéo mới (lệnh "code lần lượt tất cả các lần", phiên 19)
+### Lần 1 `0.7.25` (ĐÃ CODE, CHƯA CHẠY TEST)
+- **Dữ liệu:** `type: "freedom"`, `formatVersion` 8 (`v7to8` chỉ đổi số bản), `course.schema.json` (enum + mô tả `config`), `course-mau.json` / `course-thu-nghiem.json` lên bản 8.
+- **Lõi `src/lecture/card/freedomLogic.ts`:** kiểu `FRef` / `FQuestion` / `FreedomConfig`; `freedomQuiz` đưa Freedom về mô hình chấm của Quiz (`QuizData`, id đáp án = khóa tham chiếu `obj` / `g:<nhóm>` / `obj#ô trống`) nên dùng lại lượt thử, điểm, sự kiện `correct` / `wrong` / `complete`, "Hiện đáp án" của Task. Đã viết sẵn ánh xạ cả 6 kiểu (Điền → `cloze`, Ghép cặp → `link`, Sắp xếp → kiểu mới `order`, Phân loại → `dnd-sort`); lần 1 chỉ mở Chọn một / Chọn nhiều ở Panel. `pruneFreedom` (bỏ tham chiếu đã mất), `freedomUsing` (hỏi trước khi xóa), `refsFromSelection` (Cách 2, thứ tự theo vị trí).
+- **`quiz.ts`:** `Question.tries` / `shuffle` riêng từng câu; `QState.pick`; hành động `pick` và `reset` một câu; kiểu câu `order`.
+- **Runtime:** bấm đối tượng (hoặc thành viên nhóm) là đáp án của câu chưa xong → trigger "khi bấm" chạy trước, rồi chọn (`freedomClick`); `handles` tính cả đáp án Freedom (con trỏ tay).
+- **Vẽ (`FreedomLayer.tsx`):** đo khung đáp án trên DOM (đúng cả với đối tượng trong Block); đánh dấu chọn / đúng / sai / đáp án; đảo vị trí bằng thuộc tính `translate` (không đụng `transform`); nút Submit theo câu (góc dưới phải vùng đáp án, kéo được khi soạn) hoặc toàn trang (ở chỗ của đối tượng Freedom); icon mở đáp án (bóng đèn), làm lại khi xong, phản hồi cạnh nút (toàn trang: kèm điểm tổng). Khi soạn và đang chọn Freedom: viền nét đứt và nhãn "C1·A ✓" trên các đáp án.
+- **Soạn:** thanh công cụ Quiz › Freedom (đang chọn đối tượng thì làm Cách 2); quick menu nhiều đối tượng có nút Freedom; quick menu Freedom (số câu → Panel, đổi cách Submit); Panel `PanelFreedom.tsx` (Submit, câu, kiểu câu, đáp án chọn từ danh sách có cây nhóm / Block, Đúng, đảo vị trí, lượt thử, điểm, nhắc trigger, nút Submit về chỗ mặc định). Xóa đáp án luôn hỏi (§8.8) rồi gỡ khỏi câu; mọi sửa layer (`editLayer`) dọn tham chiếu mất (bỏ nhóm thì đáp án nhóm mất, Ctrl Z khôi phục).
+- **Kéo:** layer Task không bắt dính / không hít khoảng đều (vạch vào / ra Block giữ); Shift khi kéo khóa phương (mọi layer, cả Alt + kéo), đổi ngay khi bấm / nhả.
+- **Course thử nghiệm:** scene "Quiz Freedom" (slide Chọn một / nhiều).
+- **Kiểm (viết, chưa chạy):** `freedomLogic.test.ts`, thêm 1 kiểm ở `runtime.test.ts`, `quiz.test.ts` (kiểu `order`), `e2e/freedom.spec.ts`; sửa các kiểm đang chờ `formatVersion` 7 → 8.
+
+## Tự quyết (0.7.25–0.7.27) (chờ duyệt)
+1. Chấm Freedom bằng lõi Quiz có sẵn (đưa về `QuizData`), không viết bộ chấm riêng. Lý do: dùng lại lượt thử, điểm, sự kiện, "Hiện đáp án".
+2. `btn` của câu lưu **độ lệch** so với chỗ mặc định (góc dưới phải vùng đáp án), không phải tọa độ tuyệt đối: đáp án dời thì nút đi theo. Panel có nút "Nút Submit về chỗ mặc định".
+3. Freedom luôn vẽ trên các đối tượng khác của layer (`z-index` 1) để dấu đánh không bị che.
+4. Đáp án là nhóm: viền đánh dấu bao cả nhóm (khung bao các thành viên).
+5. Ghép cặp lưu `pairs: [{left, right}]` (mỗi vế trái một vế phải đúng), không tách `left` / `right` / `pairs` như đề xuất dữ liệu; chưa có vế phải gây nhiễu.
+6. Lượt thử mặc định 2 / câu; Submit chỉ bật khi câu đã trả lời đủ.
+7. Mở đáp án (bóng đèn) chỉ đổi cách hiện, không tính lượt; hết lượt thì đáp án tự hiện.
+
 ## Đợt 0.7.24: vùng soạn liền mạch, liên kết bậc 1 (ĐÃ CODE, ĐÃ CHẠY TEST: XANH 415/415 và 445/445)
 - **Vùng soạn liền mạch (`DocEditor.tsx`):** `<ol class="…__page" contentEditable>` là vùng sửa duy nhất của trang; khối chữ (`[data-block]`) chỉ còn là `div` thường; media, bảng, đường kẻ, khối gập là `li contentEditable={false}`, ô bảng và khối gập vẫn có vùng sửa lồng riêng. Khối đang gõ lấy từ `selectionchange` (không còn `onFocus` từng khối); chuyển sang khối khác thì `flushDirty` ghi nốt các khối gõ dở (`readDom`). Phím của cả trang ở `onPageKeyDown` (chỉ khi đích là chính vùng sửa): Enter ngắt khối, Backspace ở đầu khối luôn chặn rồi gộp lên khối trước (khối trước là media thì không làm gì, không xóa mất media), Delete ở cuối khối gộp khối chữ sau vào. `beforeinput` (gắn bằng `addEventListener`) chặn mặc định khi vùng bôi trải qua nhiều khối: Delete / gõ đè / dán / Enter làm ở mô hình bằng `replaceAcross` / `splitAcross`, có media nằm giữa thì hỏi xác nhận; con trỏ lọt ra ngoài khối chữ thì đưa về khối chữ cuối. Con trỏ đặt lại theo số ký tự (`placeCaretAt`).
 - **Liên kết bậc 1 (`linkRead.ts`, `LinkView.tsx`):** `linkKind(href)`: `image` / `pdf` / `video` / `audio` theo đuôi tệp (mở bằng `<img>`, `<iframe …#toolbar=0>`, `<video>`, `<audio>`); `wiki` cho `*.wikipedia.org`, wikibooks, wiktionary, wikiversity, wikivoyage, wikinews (`/wiki/<bài>` hoặc `?title=`): tải `https://<host>/api/rest_v1/page/html/<bài>`, lọc bằng `cleanWikiHtml` (danh sách thẻ cho phép, bỏ điều hướng, hộp thông báo, nút sửa, tham khảo, mọi thuộc tính trừ `href` / `src` / `alt` / `colspan` / `rowspan`; liên kết mở cửa sổ mới); còn lại giữ khung nhúng `embedHref`.
@@ -1293,3 +1314,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 17/11/2026 (phiên 18, tiếp): người dùng ra lệnh "code vùng soạn liền mạch và liên kết bậc 1". `0.7.24`: xem "Đợt 0.7.24". Build, typecheck, lint qua. Chưa chạy test; viết thêm kiểm đơn vị (`doc.test.ts`, `dongBo10.test.ts`) và một kiểm trình duyệt (`dot-dl-3` mục 8), chưa chạy.
 - 17/11/2026 (phiên 18, tiếp): người dùng ra lệnh "đồng bộ": đồng bộ lần 11 (doc checklist `Fj36…` rev 2174, doc gốc rev 5675 không đổi) vào `docs/Y-KIEN-DUNG-THU.md`. Chỉ tài liệu, không đổi mã, giữ `0.7.24`.
 - 17/11/2026 (phiên 18): đóng phiên. Chạy test `0.7.24`: đơn vị 415/415, trình duyệt 445/445 (lần đầu đỏ 18, sửa 3 lỗi thật và chỉnh kiểm). Đồng bộ lần 11 ý kiến. Đẩy nhánh `claude/wizardly-einstein-isu9h3` và `origin/main`.
+- 17/11/2026 (phiên 19): người dùng ra lệnh "code lần lượt tất cả các lần". `0.7.25` (lần 1): nền Quiz Freedom (`formatVersion` 8), Chọn một / Chọn nhiều đủ soạn và dạy, Task không bắt dính, Shift khóa phương. Build, typecheck, lint qua. Chưa chạy test.

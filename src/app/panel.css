@@ -1069,3 +1069,32 @@
   content: '└ ';
   color: var(--ui-textMuted);
 }
+
+/* ----- Quiz Freedom (phiên 19) ----- */
+.pfd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.pfd-q {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.pfd-q__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.pfd-q__head > .ui-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pfd-hint {
+  margin: 0;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}

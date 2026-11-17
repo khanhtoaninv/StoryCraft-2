@@ -64,7 +64,11 @@ import {
   deleteLayer,
   duplicateLayer,
   syncTextSizes,
+  insertFreedom,
+  editFreedom,
 } from './commands';
+import { revealInPanel } from './reveal';
+import { canBeAnswer, freedomOf } from '../lecture/card/freedomLogic';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
 import {
   applyTaskTemplate,
@@ -500,8 +504,7 @@ function textItems(objs: Obj[]): QItem[] {
       )),
     },
   );
-  if (objs.length === 1)
-    list.push(...previewItem(o, 7, objAudio(o, shownAt)));
+  if (objs.length === 1) list.push(...previewItem(o, 7, objAudio(o, shownAt)));
   return list;
 }
 
@@ -1651,6 +1654,34 @@ function quizCardItems(
 }
 
 /** Quiz đối tượng: cả quiz, hoặc một đáp án đang chọn (part = "opt:<chỉ số>", G7). */
+/** Quick menu của Quiz Freedom: cách Submit và mở Panel để soạn câu. */
+function freedomItems(o: Obj): { kind: string; items: QItem[] } {
+  const cfg = freedomOf(o);
+  return {
+    kind: 'freedom',
+    items: [
+      {
+        id: 'freedomQuestions',
+        label: `Soạn câu (${cfg.questions.length} câu) ở Panel`,
+        text: `${cfg.questions.length} câu`,
+        prio: 1,
+        run: () => revealInPanel('Quiz Freedom', '[data-testid="freedom-panel"]'),
+      },
+      {
+        id: 'freedomSubmit',
+        label: cfg.submit === 'page' ? 'Submit: toàn trang' : 'Submit: theo câu',
+        text: cfg.submit === 'page' ? 'Toàn trang' : 'Theo câu',
+        title: 'Đổi cách Submit (theo câu / toàn trang)',
+        prio: 2,
+        run: () =>
+          void editFreedom(o.id, 'Cách Submit', (c) => {
+            c.submit = c.submit === 'page' ? 'question' : 'page';
+          }),
+      },
+    ],
+  };
+}
+
 function quizObjItems(o: Obj, part: string | null): { kind: string; items: QItem[] } {
   const c = o.config ?? {};
   const options = (Array.isArray(c.options) ? c.options : []) as string[];
@@ -1913,11 +1944,18 @@ export function quickContext(): QuickCtx | null {
       };
     if (one.type === 'contentCard') ({ kind, items } = cardItems(one, s.part));
     else if (one.type === 'quizCard') ({ kind, items } = quizCardItems(one, s.part, s.shown));
+    else if (one.type === 'freedom') ({ kind, items } = freedomItems(one));
     else if (isQuizType(one.type)) ({ kind, items } = quizObjItems(one, s.part));
     else items = typeItems(one.type, [one], s.shown);
     const inBlock = inBlockItem([one]);
     if (inBlock) items = [...items, inBlock];
-    return { kind, title, items, menu, max: one.type === 'image' || one.type === 'text' ? 8 : undefined };
+    return {
+      kind,
+      title,
+      items,
+      menu,
+      max: one.type === 'image' || one.type === 'text' ? 8 : undefined,
+    };
   }
 
   // Nhiều đối tượng: cả nhóm (cùng `group`), cùng loại, hay lẫn loại.
@@ -1972,6 +2010,15 @@ export function quickContext(): QuickCtx | null {
       keys: 'Ctrl Alt G',
       prio: 5,
       run: wrapInBlock,
+    },
+    // Quiz Freedom (phiên 19): các đối tượng đang chọn thành đáp án một câu Chọn một.
+    {
+      id: 'freedom',
+      label: 'Freedom: tạo câu Chọn một từ các đối tượng đang chọn',
+      text: 'Freedom',
+      prio: 6,
+      off: !objs.some(canBeAnswer),
+      run: () => void insertFreedom(),
     },
   ];
   if (wholeGroup) {

@@ -53,6 +53,15 @@ import type {
 import { applyPreset, cardPreset, makeCard, setPath, type CardData } from '../lecture/card/model';
 import type { QuizData } from '../lecture/card/quiz';
 import { applyQuizPreset, makeQuiz, quizPreset } from '../lecture/card/quizModel';
+import {
+  canBeAnswer,
+  freedomUsing,
+  newFQuestion,
+  pruneFreedom,
+  refsFromSelection,
+  type FQuestion,
+  type FreedomConfig,
+} from '../lecture/card/freedomLogic';
 import { unit } from '../lecture/theme';
 import { BLOCK_LOOK_KEYS, SYNC_KEYS, ownStyle } from '../lecture/style';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -75,7 +84,19 @@ const here = () => {
 /** Sửa layer đang soạn. */
 function editLayer(label: string, fn: (layer: Layer, draft: Course) => void, merge?: string) {
   const { slideId, layerId } = here();
-  return store.edit(label, (d) => fn(draftLayer(d, slideId, layerId), d), { merge });
+  return store.edit(
+    label,
+    (d) => {
+      const l = draftLayer(d, slideId, layerId);
+      fn(l, d);
+      pruneLayer(l);
+    },
+    { merge },
+  );
+}
+/** Quiz Freedom bỏ tham chiếu tới đối tượng / nhóm / ô trống đã mất (xóa, bỏ nhóm, sửa chữ). */
+function pruneLayer(l: Layer) {
+  for (const o of l.objects) if (o.type === 'freedom') pruneFreedom(o, l.objects);
 }
 
 /** Đánh lại `order` = 0, 1, 2… cho con của một Block. */
@@ -1227,6 +1248,78 @@ const QUIZ_OBJ: Record<QuizObjType, { size: [number, number]; config: Record<str
     config: { zones: [], correct: [], tries: 2, points: 1, gap: 20, prompt: 'Bấm vào vùng đúng' },
   },
 };
+// ---------- Quiz Freedom (phiên 19) ----------
+
+/**
+ * Chèn Quiz Freedom. Đang chọn đối tượng làm đáp án được (Cách 2): tạo sẵn một câu Chọn một chứa các
+ * đối tượng đó (mỗi nhóm một đáp án, thứ tự theo vị trí), chưa có đáp án đúng; đặt Freedom (Submit theo
+ * câu) ngay dưới phải vùng chọn. Không thì một Freedom chưa có câu (Cách 1, thêm câu ở Panel).
+ */
+export function insertFreedom(at?: { x: number; y: number }, fromSelection = true) {
+  const { s, layer } = cur();
+  const picked = fromSelection
+    ? s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o && canBeAnswer(o))
+    : [];
+  // Chọn cả nhóm (vùng chọn có mọi thành viên) thì nhóm là một đáp án; đang ở trong nhóm thì tính lẻ.
+  const members = picked;
+  const refs = refsFromSelection(
+    s.groupScope ? members.map((o) => ({ ...o, group: null })) : members,
+  );
+  const q = refs.length ? { ...newFQuestion('pickOne', newId('fq')), options: refs } : null;
+  const config: FreedomConfig = { submit: 'question', questions: q ? [q] : [] };
+  const box = refs.length ? union(members.map((o) => geom.get(o.id) ?? o)) : null;
+  const pos = at ?? (box ? { x: box.x + box.w - 120, y: box.y + box.h + 60 } : undefined);
+  const obj = placed('freedom', typeName('freedom'), [240, 60], { config: config as never }, pos);
+  addObjects(`Chèn ${obj.name}`, [obj], [obj.id], at ?? (box ? pos : undefined));
+  revealInPanel('Quiz Freedom', '[data-testid="freedom-panel"]');
+  return obj.id;
+}
+/** Sửa `config` của một Quiz Freedom. */
+export function editFreedom(
+  id: string,
+  label: string,
+  fn: (c: FreedomConfig) => void,
+  merge?: string,
+) {
+  return editObj(
+    id,
+    label,
+    (o) => {
+      if (o.type !== 'freedom') return;
+      const c = (o.config ?? {}) as unknown as FreedomConfig;
+      if (!Array.isArray(c.questions)) c.questions = [];
+      if (c.submit !== 'page') c.submit = 'question';
+      fn(c);
+      o.config = c as never;
+    },
+    merge,
+  );
+}
+/** Sửa một câu của Quiz Freedom. */
+export function editFQuestion(
+  id: string,
+  qid: string,
+  label: string,
+  fn: (q: FQuestion) => void,
+  merge?: string,
+) {
+  return editFreedom(
+    id,
+    label,
+    (c) => {
+      const q = c.questions.find((x) => x.id === qid);
+      if (q) fn(q);
+    },
+    merge,
+  );
+}
+/** Kéo nút Submit của một câu (Submit theo câu): độ lệch so với chỗ mặc định. */
+export function setFreedomBtn(id: string, qid: string, off: { x: number; y: number }) {
+  editFQuestion(id, qid, 'Dời nút Submit', (q) => {
+    q.btn = off.x || off.y ? off : null;
+  });
+}
+
 export function insertQuizObj(type: QuizObjType, at?: { x: number; y: number }) {
   const spec = QUIZ_OBJ[type];
   const obj = placed(type, typeName(type), spec.size, { config: structuredClone(spec.config) }, at);
@@ -1297,7 +1390,10 @@ export async function deleteSelection(silent = false): Promise<boolean> {
   const ids = withDescendants(layer, s.sel);
   const roots = rootsOnly(layer, s.sel);
   const impact = deleteImpact(slide, ids);
-  const hasImpact = impact.ownedLayers.length > 0 || impact.triggers.length > 0;
+  // Đối tượng đang là đáp án của Quiz Freedom: luôn hỏi (phiên 19), rồi gỡ khỏi câu.
+  const usedBy = freedomUsing(layer.objects, new Set(ids));
+  const hasImpact =
+    impact.ownedLayers.length > 0 || impact.triggers.length > 0 || usedBy.length > 0;
   const first = findObj(layer, roots[0])!;
   const what = roots.length === 1 ? `"${first.name}"` : `${roots.length} đối tượng`;
   if (hasImpact) {
@@ -1307,6 +1403,7 @@ export async function deleteSelection(silent = false): Promise<boolean> {
       items: [
         ...impact.ownedLayers.map((l) => `Layer "${l.name}" sẽ mất (do đối tượng này sở hữu).`),
         ...(impact.triggers.length ? [`${impact.triggers.length} trigger trỏ tới sẽ bị gỡ.`] : []),
+        ...usedBy.map((f) => `Đáp án của "${f.name}" sẽ bị gỡ khỏi câu.`),
       ],
       checkbox: { label: 'Không nhắc lại', disabled: true },
       confirmLabel: silent ? 'Cắt' : 'Xóa',
@@ -1341,6 +1438,7 @@ export async function deleteSelection(silent = false): Promise<boolean> {
       removed.map((o) => o.parent).filter((p): p is string => !!p && !set.has(p)),
     );
     parents.forEach((p) => renumber(l, p));
+    pruneLayer(l);
   });
 }
 
@@ -1607,6 +1705,7 @@ export function ungroupSelection() {
   const groups = new Set(s.sel.map((id) => findObj(layer, id)?.group).filter(Boolean));
   if (!groups.size) return;
   const ids = layer.objects.filter((o) => o.group && groups.has(o.group)).map((o) => o.id);
+  // Nhóm đang là đáp án của Quiz Freedom thì đáp án mất theo (editLayer gỡ tham chiếu; Ctrl Z khôi phục).
   editLayer('Bỏ nhóm', (l) => {
     for (const o of l.objects) {
       if (!ids.includes(o.id)) continue;

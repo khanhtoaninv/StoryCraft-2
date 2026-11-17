@@ -1,0 +1,132 @@
+// Quiz Freedom (phiên 19): đưa về mô hình chấm của Quiz, bấm đáp án, dọn tham chiếu, Cách 2 tạo câu.
+import { describe, expect, it } from 'vitest';
+import type { Obj } from '../../core/types';
+import { migrateCourse } from '../../core/migrate';
+import {
+  clickResp,
+  freedomQuiz,
+  freedomUsing,
+  pruneFreedom,
+  refsFromSelection,
+  type FQuestion,
+} from './freedomLogic';
+import { quizStep, startQuiz } from './quiz';
+
+const obj = (id: string, extra: Partial<Obj> = {}): Obj => ({
+  id,
+  type: 'text',
+  name: id,
+  x: 0,
+  y: 0,
+  w: 100,
+  h: 50,
+  ...extra,
+});
+const fd = (questions: FQuestion[], submit: 'question' | 'page' = 'question'): Obj =>
+  obj('fd', { type: 'freedom', config: { submit, questions } as never });
+const pick = (extra: Partial<FQuestion> = {}): FQuestion => ({
+  id: 'q1',
+  kind: 'pickOne',
+  options: [{ obj: 'a' }, { obj: 'b' }, { group: 'g1' }],
+  correct: [1],
+  tries: 2,
+  points: 1,
+  ...extra,
+});
+
+describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
+  it('Chọn một: id đáp án là khóa tham chiếu; đúng thì correct + complete', () => {
+    const quiz = freedomQuiz(fd([pick()]));
+    expect(quiz.questions[0]).toMatchObject({ kind: 'one', answer: ['b'], tries: 2 });
+    expect(quiz.questions[0].options!.map((o) => o.id)).toEqual(['a', 'b', 'g:g1']);
+    let run = startQuiz(quiz);
+    run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['b'] }).run;
+    const r = quizStep(quiz, run, { t: 'submit', q: 'q1' });
+    expect(r.events.map((e) => e.name)).toEqual(['correct', 'complete']);
+  });
+  it('Chọn nhiều: đúng khi chọn đủ và không thừa; lượt thử theo câu', () => {
+    const quiz = freedomQuiz(fd([pick({ kind: 'pickMany', correct: [0, 2], tries: 1 })]));
+    let run = startQuiz(quiz);
+    run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['a'] }).run;
+    const r = quizStep(quiz, run, { t: 'submit', q: 'q1' });
+    expect(r.events.map((e) => e.name)).toEqual(['wrong', 'complete']);
+    expect(r.run.qs.q1).toMatchObject({ done: true, ok: false, last: 'fail' });
+  });
+  it('toàn trang: Submit không nêu câu chấm mọi câu đã trả lời; điểm = tổng', () => {
+    const quiz = freedomQuiz(fd([pick(), pick({ id: 'q2', points: 3, correct: [0] })], 'page'));
+    let run = startQuiz(quiz);
+    run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['b'] }).run;
+    run = quizStep(quiz, run, { t: 'set', q: 'q2', resp: ['a'] }).run;
+    run = quizStep(quiz, run, { t: 'submit' }).run;
+    expect(run).toMatchObject({ score: 4, max: 4, complete: true, passed: true });
+  });
+  it('làm lại một câu: chỉ câu đó về đầu', () => {
+    const quiz = freedomQuiz(fd([pick(), pick({ id: 'q2', correct: [0] })]));
+    let run = startQuiz(quiz);
+    for (const [q, a] of [
+      ['q1', 'b'],
+      ['q2', 'a'],
+    ]) {
+      run = quizStep(quiz, run, { t: 'set', q, resp: [a] }).run;
+      run = quizStep(quiz, run, { t: 'submit', q }).run;
+    }
+    run = quizStep(quiz, run, { t: 'reset', q: 'q1' }).run;
+    expect(run.qs.q1).toMatchObject({ done: false, resp: [] });
+    expect(run.qs.q2).toMatchObject({ done: true, ok: true });
+    expect(run).toMatchObject({ complete: false, score: 1 });
+  });
+  it('đảo vị trí theo câu: tắt thì giữ thứ tự soạn', () => {
+    const rand = () => 0;
+    const off = startQuiz(freedomQuiz(fd([pick({ shuffle: false })])), rand);
+    expect(off.qs.q1.order).toEqual(['a', 'b', 'g:g1']);
+    const on = startQuiz(freedomQuiz(fd([pick({ shuffle: true })])), rand);
+    expect(on.qs.q1.order).not.toEqual(['a', 'b', 'g:g1']);
+  });
+  it('bấm đáp án: Chọn một thay, Chọn nhiều bật / tắt', () => {
+    expect(clickResp('pickOne', ['a'], 'b')).toEqual(['b']);
+    expect(clickResp('pickOne', ['b'], 'b')).toEqual([]);
+    expect(clickResp('pickMany', ['a'], 'b')).toEqual(['a', 'b']);
+    expect(clickResp('pickMany', ['a', 'b'], 'a')).toEqual(['b']);
+  });
+});
+
+describe('Quiz Freedom: soạn', () => {
+  it('xóa đối tượng / bỏ nhóm: câu bỏ tham chiếu, chỉ số đáp án đúng dời theo', () => {
+    const f = fd([pick({ correct: [1, 2] as never, kind: 'pickMany' })]);
+    const objs = [obj('b'), obj('m1', { group: 'g1' }), f];
+    expect(pruneFreedom(f, objs)).toBe(true);
+    const q = (f.config!.questions as FQuestion[])[0];
+    expect(q.options).toEqual([{ obj: 'b' }, { group: 'g1' }]);
+    expect(q.correct).toEqual([0, 1]);
+    // Bỏ nhóm: không còn đối tượng nào mang id nhóm.
+    expect(pruneFreedom(f, [obj('b'), obj('m1'), f])).toBe(true);
+    expect((f.config!.questions as FQuestion[])[0].options).toEqual([{ obj: 'b' }]);
+  });
+  it('biết Freedom nào dùng đối tượng sắp xóa (để hỏi xác nhận)', () => {
+    const f = fd([pick()]);
+    const objs = [obj('a'), obj('b'), obj('m1', { group: 'g1' }), obj('m2', { group: 'g1' }), f];
+    expect(freedomUsing(objs, new Set(['a'])).map((o) => o.id)).toEqual(['fd']);
+    expect(freedomUsing(objs, new Set(['m1']))).toEqual([]);
+    expect(freedomUsing(objs, new Set(['m1', 'm2'])).map((o) => o.id)).toEqual(['fd']);
+  });
+  it('Cách 2: thứ tự theo vị trí trên → dưới, trái → phải; một nhóm là một đáp án', () => {
+    const sel = [
+      obj('c', { x: 300, y: 0 }),
+      obj('a', { x: 0, y: 10 }),
+      obj('d', { x: 0, y: 200 }),
+      obj('g1a', { x: 150, y: 0, group: 'g' }),
+      obj('g1b', { x: 150, y: 60, group: 'g' }),
+      obj('card', { type: 'quizCard', x: 0, y: 400 }),
+    ];
+    expect(refsFromSelection(sel)).toEqual([
+      { obj: 'a' },
+      { group: 'g' },
+      { obj: 'c' },
+      { obj: 'd' },
+    ]);
+  });
+  it('dữ liệu bản 7 lên bản 8 không đổi gì ngoài số bản', () => {
+    const v7 = { formatVersion: 7, id: 'x', scenes: [] };
+    expect(migrateCourse(v7)).toEqual({ formatVersion: 8, id: 'x', scenes: [] });
+  });
+});

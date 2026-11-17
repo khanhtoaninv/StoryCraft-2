@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 7 },
+    "formatVersion": { "const": 8 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -139,7 +139,7 @@
       "required": ["id", "type", "name", "x", "y", "w", "h"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz"] },
+        "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz", "freedom"] },
         "name": { "type": "string" },
         "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
         "rot": { "type": "number" },
@@ -185,7 +185,7 @@
         },
         "card": { "$ref": "#/$defs/contentCardData" },
         "quiz": { "$ref": "#/$defs/quizCardData" },
-        "config": { "type": "object" }
+        "config": { "type": "object", "description": "dữ liệu riêng của loại. Quiz Freedom (bản 8): { submit: \"question\" | \"page\", questions: [{ id, kind: pickOne | pickMany | fill | match | order | sort, shuffle, tries, points, btn: {x, y} | null, options, correct, blanks, caseSensitive, pairs: [{left, right}], items, zones, answer }] }; tham chiếu = { obj } | { group } | { obj, blank }. Ô trống trong Text: <span data-blank=\"id\" data-ans=\"đáp án khác|…\">chữ gốc</span>" }
       },
       "allOf": [
         { "if": { "properties": { "type": { "const": "block" } } }, "then": { "required": ["layout"] } },

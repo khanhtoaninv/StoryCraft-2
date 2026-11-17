@@ -64,7 +64,7 @@ export function newScene(name: string): Scene {
 
 export function newCourse(title: string, ratio: Ratio, theme: Theme): Course {
   return {
-    formatVersion: 7,
+    formatVersion: 8,
     id: newId('c'),
     title,
     frame: frameFor(ratio),
@@ -207,6 +207,7 @@ const TYPE_NAMES: Record<ObjType, string> = {
   dragDrop: 'Kéo thả',
   textEntry: 'Nhập chữ',
   hotspotQuiz: 'Quiz vùng bấm',
+  freedom: 'Quiz Freedom',
 };
 export const typeName = (t: ObjType) => TYPE_NAMES[t];
 

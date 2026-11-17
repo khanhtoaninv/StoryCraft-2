@@ -618,6 +618,34 @@ describe('quiz khi dạy (SPEC §5, mốc 6)', () => {
     expect(rt.run.vars.ok).toBe(true);
     expect(rt.handles('click', 'h1')).toBe(false); // quiz xong: vùng thôi nhận bấm
   });
+  it('Quiz Freedom: bấm đối tượng là chọn đáp án (sau trigger); bấm thành viên nhóm là chọn nhóm', () => {
+    const { rt } = setup((slide) => {
+      slide.vars = [{ name: 'n', type: 'number', value: 0 }];
+      slide.layers[0].objects.push(
+        obj('a', 'text'),
+        obj('m1', 'text', { group: 'g1' }),
+        obj('m2', 'text', { group: 'g1' }),
+        obj('fd', 'freedom', {
+          config: {
+            submit: 'question',
+            questions: [
+              { id: 'q1', kind: 'pickOne', options: [{ obj: 'a' }, { group: 'g1' }], correct: [1] },
+            ],
+          },
+        }),
+      );
+      slide.triggers.push(trig({ event: 'click', source: 'a', action: 'addVar', target: 'n' }));
+    });
+    expect(rt.handles('click', 'm2')).toBe(true);
+    rt.interact('click', 'a');
+    expect(rt.run.vars.n).toBe(1);
+    expect(rt.run.quiz.fd.qs.q1.resp).toEqual(['a']);
+    rt.interact('click', 'm2');
+    expect(rt.run.quiz.fd.qs.q1.resp).toEqual(['g:g1']);
+    rt.quizAct('fd', { t: 'submit', q: 'q1' });
+    expect(rt.run.quiz.fd).toMatchObject({ complete: true, passed: true });
+    expect(rt.handles('click', 'm1')).toBe(false); // câu xong: đáp án thôi nhận bấm
+  });
   it('Quiz đối tượng Nhập chữ: gõ đúng thì complete', () => {
     const { rt } = setup((slide) => {
       slide.layers[0].objects.push(

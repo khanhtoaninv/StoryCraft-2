@@ -1,5 +1,5 @@
 {
-  "formatVersion": 7,
+  "formatVersion": 8,
   "id": "c_thunghiem",
   "title": "Course thử nghiệm · mốc 0–6",
   "frame": {
@@ -12197,6 +12197,275 @@
           ],
           "triggers": [],
           "trash": []
+        }
+      ]
+    },
+    {
+      "id": "sc_fd",
+      "name": "Quiz Freedom",
+      "slides": [
+        {
+          "id": "sl_fd1",
+          "name": "Freedom: Chọn một / nhiều",
+          "settings": {
+            "onRevisit": "reset",
+            "transition": "none"
+          },
+          "layers": [
+            {
+              "id": "ly_sl_fd1",
+              "name": "Base layer",
+              "base": true,
+              "kind": "normal",
+              "owner": null,
+              "props": {},
+              "bg": {
+                "color": "token:color.paper",
+                "opacity": 1,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "fd1_t",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 60,
+                  "y": 30,
+                  "w": 1800,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Quiz Freedom: Chọn một, Chọn nhiều (tự dựng câu, đáp án)"
+                },
+                {
+                  "id": "fd1_q1",
+                  "type": "text",
+                  "name": "Câu 1",
+                  "x": 80,
+                  "y": 160,
+                  "w": 800,
+                  "h": 70,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Câu 1. Con vật nào biết bay?"
+                },
+                {
+                  "id": "fd1_a",
+                  "type": "text",
+                  "name": "Chó",
+                  "x": 80,
+                  "y": 250,
+                  "w": 240,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🐶 Chó",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd1_b",
+                  "type": "text",
+                  "name": "Chim",
+                  "x": 360,
+                  "y": 250,
+                  "w": 240,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🐦 Chim",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd1_c",
+                  "type": "text",
+                  "name": "Cá",
+                  "x": 640,
+                  "y": 250,
+                  "w": 240,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🐟 Cá",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd1_q2",
+                  "type": "text",
+                  "name": "Câu 2",
+                  "x": 1000,
+                  "y": 160,
+                  "w": 840,
+                  "h": 70,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Câu 2. Quả nào màu đỏ? (chọn nhiều)"
+                },
+                {
+                  "id": "fd1_d",
+                  "type": "text",
+                  "name": "Táo",
+                  "x": 1000,
+                  "y": 250,
+                  "w": 240,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🍎 Táo",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd1_e",
+                  "type": "text",
+                  "name": "Chuối",
+                  "x": 1280,
+                  "y": 250,
+                  "w": 240,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🍌 Chuối",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd1_f",
+                  "type": "text",
+                  "name": "Dâu",
+                  "x": 1560,
+                  "y": 250,
+                  "w": 240,
+                  "h": 140,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "🍓 Dâu",
+                  "style": {
+                    "fill": "token:color.card",
+                    "radius": 16,
+                    "borderW": 2,
+                    "align": "center",
+                    "valign": "middle",
+                    "size": "L"
+                  }
+                },
+                {
+                  "id": "fd1",
+                  "type": "freedom",
+                  "name": "Quiz Freedom",
+                  "x": 1480,
+                  "y": 900,
+                  "w": 360,
+                  "h": 80,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "submit": "question",
+                    "questions": [
+                      {
+                        "shuffle": true,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq1",
+                        "kind": "pickOne",
+                        "options": [
+                          {
+                            "obj": "fd1_a"
+                          },
+                          {
+                            "obj": "fd1_b"
+                          },
+                          {
+                            "obj": "fd1_c"
+                          }
+                        ],
+                        "correct": [
+                          1
+                        ]
+                      },
+                      {
+                        "shuffle": false,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq2",
+                        "kind": "pickMany",
+                        "options": [
+                          {
+                            "obj": "fd1_d"
+                          },
+                          {
+                            "obj": "fd1_e"
+                          },
+                          {
+                            "obj": "fd1_f"
+                          }
+                        ],
+                        "correct": [
+                          0,
+                          2
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "triggers": []
         }
       ]
     }

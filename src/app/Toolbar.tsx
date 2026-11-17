@@ -14,6 +14,7 @@ import {
   insertBlockTemplate,
   insertObject,
   insertQuizObj,
+  insertFreedom,
   insertTemplate,
   reorderSelection,
   type QuizObjType,
@@ -215,8 +216,9 @@ export function Toolbar() {
               { id: 'dragDrop', label: 'Kéo thả' },
               { id: 'textEntry', label: 'Nhập chữ' },
               { id: 'hotspotQuiz', label: 'Quiz vùng bấm' },
+              { id: 'freedom', label: 'Freedom' },
             ]}
-            onPick={(id) => insertQuizObj(id as QuizObjType)}
+            onPick={(id) => (id === 'freedom' ? insertFreedom() : insertQuizObj(id as QuizObjType))}
           />
         </div>
         <div className="tb-group" aria-label="Layer">

@@ -697,6 +697,11 @@ function rootsFromV6(data: Raw): unknown {
   );
 }
 
+/** Bản 7 → 8 (phiên 19): thêm loại Quiz Freedom (`type: "freedom"`) và ô trống trong Text; dữ liệu cũ không đổi. */
+function v7to8(data: Raw): Raw {
+  return { ...data, formatVersion: 8 };
+}
+
 const STEPS: Record<number, (d: Raw) => Raw> = {
   1: v1to2,
   2: v2to3,
@@ -704,6 +709,7 @@ const STEPS: Record<number, (d: Raw) => Raw> = {
   4: v4to5,
   5: v5to6,
   6: v6to7,
+  7: v7to8,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

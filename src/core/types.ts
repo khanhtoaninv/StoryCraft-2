@@ -1,4 +1,4 @@
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 6).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 8).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -70,7 +70,9 @@ export type ObjType =
   | 'pickMany'
   | 'dragDrop'
   | 'textEntry'
-  | 'hotspotQuiz';
+  | 'hotspotQuiz'
+  /** Quiz Freedom: gắn tương tác lên đối tượng thường của layer (`config`: src/lecture/card/freedomLogic.ts). */
+  | 'freedom';
 
 export type SizeMode = 'fixed' | 'fill' | 'hug';
 export interface Sizing {
@@ -300,7 +302,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 7;
+  formatVersion: 8;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -314,4 +316,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 7;
+export const FORMAT_VERSION = 8;

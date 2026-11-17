@@ -1006,3 +1006,212 @@
 .lq-opts[data-content='imgText'] .lq-opt:has(.lq-opt__img) > :not(.lq-opt__img) {
   padding: 0.3em 0.9em 0.4em;
 }
+
+/* ----- Quiz Freedom (phiên 19): lớp tương tác chồng lên đối tượng của layer, không có khung ----- */
+.lfd {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-family: var(--lc-font-q);
+  color: var(--lc-ink);
+}
+.lfd-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0.08em dashed var(--lc-line);
+  border-radius: var(--lq-radius);
+  color: var(--lc-muted);
+  font-size: 0.6em;
+}
+.lfd-page {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+}
+.lfd-over {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.lfd-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.lfd-lines line {
+  stroke: var(--lc-accent);
+  stroke-linecap: round;
+}
+.lfd-lines line[data-mark='ok'] {
+  stroke: var(--lc-ok);
+}
+.lfd-lines line[data-mark='no'] {
+  stroke: var(--lc-no);
+}
+.lfd-lines line[data-mark='key'] {
+  stroke: var(--lc-ok);
+  stroke-dasharray: 0.4em 0.3em;
+}
+.lfd-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: var(--lq-radius);
+  outline: 0.16em solid var(--lc-accent);
+  outline-offset: 0.08em;
+}
+.lfd-mark[data-mark='ok'] {
+  outline-color: var(--lc-ok);
+}
+.lfd-mark[data-mark='no'] {
+  outline-color: var(--lc-no);
+}
+.lfd-mark[data-mark='key'] {
+  outline: 0.14em dashed var(--lc-ok);
+}
+.lfd-mark[data-mark='pick'] {
+  outline: 0.16em dashed var(--lc-accent);
+}
+.lfd-mark[data-mark='author'] {
+  outline: 0.06em dashed var(--lc-muted);
+}
+.lfd-num,
+.lfd-tick,
+.lfd-label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6em;
+  line-height: 1;
+}
+.lfd-num {
+  left: -0.7em;
+  top: -0.7em;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 0.3em;
+  box-sizing: border-box;
+  border-radius: 99em;
+  background: var(--lc-accent);
+  color: var(--lc-on-accent);
+  font-weight: var(--lc-weight-q);
+}
+.lfd-mark[data-mark='ok'] .lfd-num {
+  background: var(--lc-ok);
+  color: var(--lc-on-ok);
+}
+.lfd-mark[data-mark='no'] .lfd-num {
+  background: var(--lc-no);
+  color: var(--lc-on-no);
+}
+.lfd-mark[data-mark='key'] .lfd-num {
+  background: var(--lc-fill);
+  color: var(--lc-ok);
+  outline: 0.12em solid var(--lc-ok);
+}
+.lfd-tick {
+  right: -0.7em;
+  top: -0.7em;
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0.25em;
+  box-sizing: border-box;
+  border-radius: 99em;
+  background: var(--lc-ok);
+  color: var(--lc-on-ok);
+}
+.lfd-mark[data-mark='no'] .lfd-tick {
+  background: var(--lc-no);
+  color: var(--lc-on-no);
+}
+.lfd-label {
+  left: 0;
+  top: -1.5em;
+  padding: 0.2em 0.4em;
+  border-radius: 0.3em;
+  background: var(--lc-paper);
+  color: var(--lc-on-paper);
+  white-space: nowrap;
+}
+.lfd-label[data-ok] {
+  color: var(--lc-ok);
+}
+.lfd-qbar {
+  position: absolute;
+  transform: translateX(-100%);
+  pointer-events: auto;
+}
+.lfd:not([data-live]) .lfd-qbar {
+  cursor: move;
+}
+.lfd-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  white-space: nowrap;
+  font-size: 0.8em;
+}
+.lfd-page .lfd-bar {
+  pointer-events: auto;
+}
+.lfd-ico {
+  display: inline-flex;
+  align-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0.45em;
+  justify-content: center;
+}
+.lfd-ico[aria-pressed='true'] {
+  background: var(--lc-paper);
+}
+.lfd-fb {
+  font-weight: var(--lc-weight-q);
+}
+.lfd-fb[data-kind='ok'] {
+  color: var(--lc-ok);
+}
+.lfd-fb[data-kind='no'],
+.lfd-fb[data-kind='fail'] {
+  color: var(--lc-no);
+}
+/* Ô nhập của ô trống trong Text khi dạy (kiểu Điền). */
+.lfd-blank {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 0.2em;
+  border: 0;
+  border-bottom: 0.1em solid var(--lc-accent);
+  border-radius: 0.15em;
+  background: var(--lc-paper);
+  color: var(--lc-ink);
+  font: inherit;
+  text-align: center;
+  pointer-events: auto;
+}
+.lfd-blank[data-mark='ok'] {
+  border-bottom-color: var(--lc-ok);
+  color: var(--lc-ok);
+}
+.lfd-blank[data-mark='no'] {
+  border-bottom-color: var(--lc-no);
+  color: var(--lc-no);
+}
+/* Khi soạn: bấm vào nút Submit toàn trang là chọn đối tượng Freedom. */
+.lfd:not([data-live]) .lfd-page {
+  pointer-events: none;
+}
