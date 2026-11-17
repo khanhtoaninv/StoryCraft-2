@@ -914,7 +914,7 @@ function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
             {objs.some((o) => (o.rot ?? 0) !== 0) && (
               <IconButton
                 icon="reset"
-                label="Đưa góc xoay về 0"
+                label="Đưa về 0°"
                 className="pn-reset"
                 data-testid="rot-reset"
                 onClick={() => setProps(ids, { rot: 0 })}

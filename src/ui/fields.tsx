@@ -322,7 +322,7 @@ export function TextField({
         <button
           type="button"
           className="ui-textf__clear"
-          aria-label={`Xóa chữ: ${label}`}
+          aria-label="Xóa chữ"
           title="Xóa chữ"
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => {
