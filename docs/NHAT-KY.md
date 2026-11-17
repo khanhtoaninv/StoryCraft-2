@@ -15,6 +15,41 @@
 - **Thảo luận chưa chốt:** (a) L1 cũ (xóa course "không hỏi"): không tái hiện được. (b) Panel "Cơ bản ↔ Nâng cao": chưa có yêu cầu cụ thể. (c) "Bộ kiểu nền / viền / bóng (set)": chưa làm. (d) Độ dài Panel cấp Quiz Card. (e) Take note có nên chèn ảnh không (đặc tả giữ "không chèn ảnh / video / audio"). (f) Ảnh mẫu B2 có 5 icon ở hàng trên, mới làm 3 (Focus, Làm lại, Hiện đáp án): người dùng tick mục này không nói thêm, tạm giữ 3 icon (hỏi lại nếu người dùng nhắc). (g) Dịch vụ chế độ đọc cho liên kết bất kỳ (bậc 2): chờ người dùng quyết.
 - **Đề nghị sửa đặc tả chờ:** không còn đề nghị nào của `0.7.21` và đợt D–L đang chờ áp; đã áp vào `SPEC.md` 1.11.
 
+## Phiên 19 (17/11/2026): thiết kế Quiz Freedom (thảo luận; chưa code, chưa sửa `SPEC.md`)
+Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong cùng đợt.
+
+### Đề nghị sửa đặc tả: Quiz Freedom (§5.2, §3 Text, schema)
+1. **Bản chất.** Freedom là loại Quiz đối tượng thứ 6 (`type: "freedom"`). Nó **không có khung, không có quy cách trình bày, không tự vẽ câu hỏi hay đáp án**. Người dùng tự dựng và xếp câu hỏi, đáp án bằng đối tượng thường; Freedom chỉ gắn tương tác lên các đối tượng đó: chọn, chấm, đánh dấu đúng / sai, đảo ngẫu nhiên, mở đáp án. Mọi câu hiện cùng lúc trên layer (không lật câu như Quiz Card). Giống Quiz vùng bấm (trỏ tới Hotspot có sẵn) nhưng trỏ tới đối tượng bất kỳ.
+2. **Phần Freedom tự vẽ** (lấy token của Quiz Card, cùng cấp chữ / màu): lớp đánh dấu trên đối tượng đáp án (đang chọn, đúng, sai, ✓ ✗), nút Submit, icon mở đáp án, dòng phản hồi cạnh Submit; đường nối (Ghép cặp), số thứ tự (Sắp xếp).
+3. **Đáp án được trỏ tới:** mọi đối tượng trong cùng layer **trừ Content Card, Quiz Card** (và trừ Quiz đối tượng khác). Có thể là:
+   - **đối tượng lẻ**: bấm vào nó là tính, dù nó đứng riêng hay nằm trong nhóm / Block nào;
+   - **nhóm**: ungroup thì đáp án mất; group lại cũng không khôi phục (id nhóm mới); chỉ Ctrl + Z khôi phục.
+   - Ô chọn đáp án (dropdown ở Panel) hiện **cây nhóm** để chọn đích danh đối tượng con hoặc chọn cả nhóm. Trên canvas: bấm một lần chọn nhóm, bấm đúp vào trong.
+4. **Sáu kiểu câu** (`questions[i].kind`):
+   - **Chọn một** (`pickOne`), **Chọn nhiều** (`pickMany`): bấm đáp án để chọn / bỏ chọn.
+   - **Điền** (`fill`): trỏ tới các **ô trống trong Text** (mục 7); người học gõ chữ, so với danh sách đáp án chấp nhận (tùy chọn phân biệt hoa / thường).
+   - **Ghép cặp** (`match`): câu có vế trái và vế phải (đều là đối tượng); người học bấm một đối tượng vế trái rồi bấm một đối tượng vế phải → vẽ đường nối; bấm lại một đầu để gỡ. Không di chuyển đối tượng (giữ bố cục người soạn).
+   - **Sắp xếp** (`order`): người học bấm lần lượt các đối tượng, mỗi lần bấm gắn số 1, 2, 3…; bấm lại để gỡ số (các số sau dồn lên). Thứ tự đúng = thứ tự khai báo ở Panel. Không di chuyển đối tượng.
+   - **Phân loại** (`sort`): câu có **vùng đích** (đối tượng bất kỳ, ví dụ Hình, nhóm, Hotspot) và **vật** (đối tượng kéo được); người học kéo vật thả vào vùng, vật nằm lại tại chỗ thả (chỉ khi dạy; dữ liệu course không đổi). Đúng = mọi vật vào đúng vùng.
+5. **Đảo ngẫu nhiên** (bật / tắt theo câu): **hoán đổi vị trí** các đối tượng đáp án **trong cùng câu** (đổi chỗ theo tâm đối tượng), mỗi lần vào layer / làm lại. Ghép cặp: đảo vế phải; Phân loại: đảo vật; không đảo vị trí giữa các câu.
+6. **Submit** (`config.submit`):
+   - **Theo câu** (`question`): mỗi câu một nút Submit nhỏ, mặc định ở góc dưới phải vùng bao các đáp án của câu, kéo được tới chỗ khác.
+   - **Toàn trang** (`page`): một nút Submit ở góc dưới phải layer, chấm mọi câu.
+   - Cạnh nút Submit có icon **mở đáp án** và (khi hết lượt / đúng) nút làm lại; phản hồi đúng / sai hiện cạnh nút. Lượt thử, điểm theo câu; toàn trang = tổng các câu. Phát `correct` / `wrong` / `complete` như Quiz Card. Trong Task: chỉ đúng / sai (§6.13).
+7. **Ô trống trong Text** (dùng cho kiểu Điền): bôi một đoạn chữ trong Text → nút **"Thành ô trống"**; đoạn đó thành ô trống có id, chữ gốc là đáp án đầu tiên, thêm được đáp án chấp nhận khác ở Panel. Khi dạy hiện thành ô nhập (cỡ theo chữ gốc, chữ theo kiểu của Text). Chỉ gõ, chưa có kéo từ vào ô.
+8. **Tạo Freedom:**
+   - Cách 1: thanh công cụ / mục Quiz đối tượng → Freedom → Panel mục Câu, chọn đáp án bằng dropdown.
+   - Cách 2: chọn sẵn nhiều đối tượng trên layer → nút **Freedom** trên Quick Menu (hoặc mục Quiz đối tượng): tạo **một câu Chọn một** chứa mọi đối tượng đang chọn (mỗi nhóm đang chọn là một đáp án), thứ tự theo vị trí (trên → dưới, trái → phải), chưa có đáp án đúng.
+9. **Trigger trên đáp án:** trigger "khi bấm" của đối tượng chạy trước, sau đó mới chọn đáp án (bố trí trigger sai là việc của người soạn). Panel Freedom hiện dòng nhắc (không chặn) "Đáp án X có trigger khi bấm".
+10. **Xóa đối tượng đang là đáp án:** hỏi xác nhận (§8.8), rồi gỡ khỏi câu. Đối tượng / nhóm bị mất (ungroup, xóa) thì câu bỏ tham chiếu đó.
+11. **Phạm vi chưa làm:** kéo từ vào ô trống; đảo vị trí giữa các câu.
+
+### Dữ liệu (đề xuất; đổi schema → `formatVersion` 8, hàm chuyển 7 → 8 không cần đổi dữ liệu cũ)
+- `type` thêm `freedom`. `config`: `{ submit: "question" | "page", questions: [ { id, kind, shuffle, tries, points, btn?: {x, y}, … } ] }`. Vị trí nút Submit toàn trang = `x`, `y` của chính đối tượng Freedom.
+- Tham chiếu đáp án `ref`: `{ obj: "<id>" }` hoặc `{ group: "<id nhóm>" }` hoặc (Điền) `{ obj: "<id Text>", blank: "<id ô trống>" }`.
+- Theo kiểu: `pickOne` / `pickMany`: `options: [ref]`, `correct: [chỉ số]`; `fill`: `blanks: [ref]`; `match`: `left: [ref]`, `right: [ref]`, `pairs: [[i, j]]`; `order`: `items: [ref]` (thứ tự đúng); `sort`: `zones: [ref]`, `items: [ref]`, `answer: [chỉ số vùng của từng vật]`.
+- Ô trống trong Text: lưu trong nội dung Text dạng đoạn đánh dấu có `id` và `answers`, `caseSensitive`.
+
 ## Đợt 0.7.24: vùng soạn liền mạch, liên kết bậc 1 (ĐÃ CODE, ĐÃ CHẠY TEST: XANH 415/415 và 445/445)
 - **Vùng soạn liền mạch (`DocEditor.tsx`):** `<ol class="…__page" contentEditable>` là vùng sửa duy nhất của trang; khối chữ (`[data-block]`) chỉ còn là `div` thường; media, bảng, đường kẻ, khối gập là `li contentEditable={false}`, ô bảng và khối gập vẫn có vùng sửa lồng riêng. Khối đang gõ lấy từ `selectionchange` (không còn `onFocus` từng khối); chuyển sang khối khác thì `flushDirty` ghi nốt các khối gõ dở (`readDom`). Phím của cả trang ở `onPageKeyDown` (chỉ khi đích là chính vùng sửa): Enter ngắt khối, Backspace ở đầu khối luôn chặn rồi gộp lên khối trước (khối trước là media thì không làm gì, không xóa mất media), Delete ở cuối khối gộp khối chữ sau vào. `beforeinput` (gắn bằng `addEventListener`) chặn mặc định khi vùng bôi trải qua nhiều khối: Delete / gõ đè / dán / Enter làm ở mô hình bằng `replaceAcross` / `splitAcross`, có media nằm giữa thì hỏi xác nhận; con trỏ lọt ra ngoài khối chữ thì đưa về khối chữ cuối. Con trỏ đặt lại theo số ký tự (`placeCaretAt`).
 - **Liên kết bậc 1 (`linkRead.ts`, `LinkView.tsx`):** `linkKind(href)`: `image` / `pdf` / `video` / `audio` theo đuôi tệp (mở bằng `<img>`, `<iframe …#toolbar=0>`, `<video>`, `<audio>`); `wiki` cho `*.wikipedia.org`, wikibooks, wiktionary, wikiversity, wikivoyage, wikinews (`/wiki/<bài>` hoặc `?title=`): tải `https://<host>/api/rest_v1/page/html/<bài>`, lọc bằng `cleanWikiHtml` (danh sách thẻ cho phép, bỏ điều hướng, hộp thông báo, nút sửa, tham khảo, mọi thuộc tính trừ `href` / `src` / `alt` / `colspan` / `rowspan`; liên kết mở cửa sổ mới); còn lại giữ khung nhúng `embedHref`.
