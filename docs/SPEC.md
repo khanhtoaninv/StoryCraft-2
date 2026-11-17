@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.10 (16/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 1.11 (17/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -260,17 +260,19 @@ Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đ�
 | Đối tượng | Phần riêng |
 |---|---|
 | **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng; lưu trong chuỗi `text` bằng vài thẻ cố định `<b>`, `<i>`, `<u>`, `<span data-color data-size>`, chuỗi không thẻ là chữ thường, màu trùng màu theme lưu thành token, thẻ lạ không được hiểu); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng; căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
-| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; mỗi hình: loại Màu đặc / Ảnh (dữ liệu cũ có Ảnh mẫu vẫn vẽ được, không còn trong menu chọn), dạng chữ nhật / tròn, tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình (tự gán theo thứ tự trong `audios` của đối tượng: âm n đi với hình n; đổi hình đang hiện thì âm của hình cũ dừng). Bấm "Tròn" đặt cỡ thành hình vuông theo cạnh ngắn, giữ tâm. Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `kind`, `src` / `color`, `shape`, `crop`, `text`. Sự kiện riêng: "xem hết các hình". Ở Panel, danh sách Hình 0…n (và Nội dung 1…n của Text) có thêm bộ chuyển **‹ Hình x / n ›**: chuyển nhanh giữa các hình / nội dung; chuyển tới đâu thì màn thao tác hiện hình đó và mục Âm thanh của Panel hiện **âm của hình đó**. Bộ chuyển ‹ Hình x / y › cũng có trên quick menu; ô hình ở quick menu mở bảng màu kèm nút Tải ảnh lên. |
+| **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; Hình gộp Màu đặc và Ảnh: có ảnh thì ảnh phủ, không có ảnh thì tô màu nền (dữ liệu cũ có Ảnh mẫu vẫn vẽ được, không còn trong menu chọn); dạng chung cho mọi hình (`img.shape`: chữ nhật / tròn); tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình (tự gán theo thứ tự trong `audios` của đối tượng: âm n đi với hình n; đổi hình đang hiện thì âm của hình cũ dừng). Bấm "Tròn" đặt cỡ thành hình vuông theo cạnh ngắn, giữ tâm. Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `src`, `crop`, `text` (không còn `kind`, `color`, `shape` riêng từng hình). Sự kiện riêng: "xem hết các hình". Ở Panel, danh sách Hình 0…n (và Nội dung 1…n của Text) có thêm bộ chuyển **‹ Hình x / n ›**: chuyển nhanh giữa các hình / nội dung; chuyển tới đâu thì màn thao tác hiện hình đó và mục Âm thanh của Panel hiện **âm của hình đó**. Bộ chuyển ‹ Hình x / y › cũng có trên quick menu; ô hình ở quick menu mở bảng màu kèm nút Tải ảnh lên. |
 | **Line** | Nét, độ dày, đầu tròn / vuông, góc. |
 | **Nền** | Tấm che phủ (mặc định đen 80 %) chặn bấm xuống dưới; kín khung thì không dời được. |
 | **Audio** | Nút bấm **hình tròn** phát âm; tệp hoặc giọng máy. Icon dùng đúng bộ icon bài giảng của app (loa khi nghỉ, Dừng khi đang phát), hoạt động như nút loa của Hình / Text (mục 10.2). Cỡ sẵn XS 48 / S 64 / M 96 / L 128 (đơn vị logic, đổi quanh tâm). Nền, viền, bóng chỉnh được (mặc định: nền `card`, viền 2 đơn vị `ink`, bóng nhẹ của theme). **Đối tượng Audio độc lập có cùng chế độ phát với nút loa của Hình / Text** (mục 10.2): bấm phát / dừng, đang phát thì nút thành Dừng nền đỏ, rê chuột thì hiện thanh thời gian, Tạm dừng, Nghe lại (và Script). |
 | **Video** | **Nút bấm** hình chữ nhật 16:9 (không phát tại chỗ, không thumbnail): nền, viền, bóng chỉnh được (mặc định nền tối, không viền, bóng nhẹ), biểu tượng Play màu đỏ ở giữa (màu đỏ lấy từ token theme). Nguồn: tệp tải lên hoặc link (kể cả YouTube). Cỡ sẵn theo **chiều cao bằng các icon** XS 48 / S 64 / M 96 / L 128, chiều rộng theo 16:9 (làm tròn): 85 / 114 / 171 / 228 (đơn vị logic, đổi quanh tâm). Video đã đặt cỡ tay trước đây giữ nguyên cỡ. Bấm: mở **khung xem nhanh** (mục 10.4); không cần tạo layer hay trigger. Dữ liệu cũ có `config.poster`, `config.autoplay`, `config.controls` vẫn hợp lệ nhưng không còn được dùng (khung xem nhanh luôn tự phát, có nút điều khiển). |
 | **Icon** | Biểu tượng từ bộ icon nét của app; màu theo theme. Mặc định nằm trong **hình tròn** (`config.shape = "circle"`: nền màu `card`, icon màu `ink`; tắt thì chỉ còn icon); **chế độ không nền:** chọn "Không nền" ở ô Nền (ô đầu bảng màu) thì không vẽ nền; lúc đổi từ có nền sang không nền, màu biểu tượng lấy luôn màu nền đang có để vẫn nhìn rõ (về sau chỉnh ở ô Màu); cỡ sẵn XS 48 / S 64 / M 96 / L 128 (đơn vị logic, đổi quanh tâm). **Icon Note** (nằm trong nhóm "Nút" của thanh công cụ): Icon có `config.note = { title, body, view }`; bấm thì mở khung Note (mục 10.4). `body` là văn bản có định dạng do trình soạn kiểu blog (Panel › Note) tạo ra: tiêu đề H1–H3, đoạn, danh sách, đậm / nghiêng / gạch chân, màu, cỡ, và khối **ảnh / video / audio** chèn giữa các đoạn (`<figure data-kind="image|video|audio" data-src="asset:…|link">`); `view` = `popup` (mặc định, khung 3:4) hoặc `full` (toàn màn hình). |
-| **Nút** | Dùng chung bộ chữ và khối của Text; nổi (bóng) theo theme; hiệu ứng bấm. Không tự chuyển slide: hành động gắn bằng trigger. |
+| **Nút** | Dùng chung bộ chữ và khối của Text; nền mặc định trắng (`card`), chữ và viền đen (`ink`), không bóng mặc định; bo góc và viền tự tính theo công thức (`button.radius`, `button.border` = `auto`); hiệu ứng bấm. Không tự chuyển slide: hành động gắn bằng trigger. |
 | **Hotspot** | Vùng bấm vô hình (chữ nhật / tròn); khi soạn hiện tấm xanh trong suốt có viền (token `ui.hotspotFill`), khi dạy vô hình. |
 | **Block** | Hộp dàn trang chứa con (mục 2.9). Khi soạn hiện viền mảnh và nhãn "Block" lúc di chuột; trong suốt khi dạy nếu không bật nền / viền. |
 
 - **Nền, viền, bóng:** mọi khối Hình, Icon, Audio, Video (và Icon Note, Text, Nút, Block) đều chỉnh được nền, viền, bóng: cùng tên ô, cùng loại điều khiển, cùng chỗ ở Panel, mặc định theo theme, có "Về theme" từng ô. Lưu trong `style` của đối tượng. Sau này sẽ quy chuẩn thành các **set** (bộ kiểu đặt tên sẵn, chọn một lần); chưa làm.
+- **Kiểu riêng từng khối (Hình, Text; bản 1.11, `formatVersion` 7):** Khối 1 ghi vào `style` (kiểu chung); khối n > 1 ghi vào `looks[n]`, khóa nào chưa chỉnh thì theo Khối 1. Khối mới theo Khối 1 cho tới khi chỉnh riêng. Nút **Đồng bộ với Khối 1** xóa chỉnh riêng (nền, viền, bo, bóng, độ đậm) để theo lại Khối 1. Hình có ảnh vẫn giữ màu nền dưới ảnh; bỏ ảnh thì hiện lại màu nền. Chọn nhiều Hình: phần Nền chỉnh chung ở mục Định dạng.
+- **Công thức tự động (bản 1.11):** bo = clamp(round(s × 0,12), 4, 48) và không quá s / 2; viền = clamp(round(s / 80), 2, 6); s = cạnh ngắn của đối tượng. Chỉ áp khi người soạn chưa chỉnh tay (ô đáp án Quiz: cạnh ngắn đo lúc vẽ). Khối có màu nền riêng và chưa chọn màu viền / bóng thì viền, bóng suy từ màu nền.
 - Thêm đối tượng: bấm nút trên thanh công cụ (chèn giữa khung, cỡ M), hoặc kéo nút vào vị trí trên màn thao tác. Dán ảnh / kéo tệp ảnh vào khung tạo Hình.
 - "↺ Về theme": xóa mọi chỉnh riêng của đối tượng (có xác nhận khi chọn nhiều).
 
@@ -297,6 +299,7 @@ Content Card là **nhóm đối tượng trình bày được bằng cách dùng
 - Phần nhìn (màu, chữ, bo, viền, bóng, đệm, khoảng) lấy hoàn toàn từ theme; chỉnh riêng được từng giá trị và "về theme".
 - Card hiện so le từng phần khi có hiệu ứng vào.
 - **Phần đang bật luôn hiện khung trên màn thao tác**, kể cả khi chưa có nội dung (ảnh, Nội dung chung, video, ảnh cột / mặt Flashcard): khung rỗng vẽ dạng ô trống để người soạn thấy và bấm vào (mở Panel của phần). Quiz Card: phần "Nội dung chung" bật thì mặc định có một khung hình; có chữ hoặc âm thì hiện thêm chữ và nút âm riêng. **Khi dạy (và Xem trước), phần chưa có nội dung không hiện khung.** Ảnh thu nhỏ trong thư viện card vẫn vẽ khung mẫu. *(Sửa 16/11/2026 theo ý kiến dùng thử C1.1, C2.1.)*
+- **Màu phụ và nút nghe của card (bản 1.11):** card có nền riêng khác nền thẻ của theme thì màu phụ và nút nghe tính từ nền card (`subTone`); card nền trắng mặc định giữ màu theme. Quiz Card "Không nền": nút nghe và màu phụ theo màu nền đáp án nếu đã chọn riêng; không có thì theo theme. Viền khung có ô màu (`look.lineColor`); bóng có 3 kiểu, bóng đặc có ô màu (`look.shadowColor`).
 - **Card luôn là một khối:** không có lệnh tách thành đối tượng rời; mọi thay đổi nội dung và hình thức làm bằng các mục chọn trên Panel (dạng, mẫu, phần bật / tắt, điều khiển riêng, kiểu) và sửa chữ tại chỗ.
 - **Màu nhãn** (nhãn của Content Card và Quiz Card) có chế độ **Auto** như màu chữ và màu nhấn (mặc định Auto: tự chọn màu dễ đọc theo màu nền và màu nhấn), chọn màu riêng thì hết Auto, bảng màu có nút Auto để quay lại (`look.labelColor`, thiếu = Auto).
 - Người dùng lưu card đã chỉnh vào "Mẫu của tôi" (mục 11.4).
@@ -319,6 +322,7 @@ Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, m�
 | Câu hỏi | Trắc nghiệm; Đúng hay Sai |
 
 - **Phần:** Nhãn, Số câu, Tiến độ, Media (ảnh / video), Nút nghe, Câu hỏi (hoặc Lệnh chung), Hướng dẫn, Đáp án / Vật kéo và ô đích / Ô gõ, Nút Submit, Gợi ý, Giải thích, Điểm và lượt thử.
+- **Panel theo cấp (bản 1.11):** bỏ cấp Đáp án: bấm đáp án mở cấp Câu, cuộn và tô sáng hàng. Mục Phần: Câu hỏi › Khung hình, Nút nghe; Nội dung chung › Khung hình, Nút nghe bật / tắt riêng (`parts.sharedImg`, `parts.sharedAud`).
 - **Nhiều câu trong một card:** mỗi câu chọn kiểu (Chọn một, Chọn nhiều, Đúng / Sai, Gạch chân, Viết, Điền chỗ trống, Kéo thả ghép cặp / thẻ trên đích dưới / phân loại / từ vào chỗ trống).
 - **Chấm:** điểm mỗi câu, lượt thử, ngưỡng đạt (mặc định 80 %), phản hồi đúng / sai (thanh phản hồi hoặc chỉ dòng chữ, âm, pháo giấy; chữ phản hồi lấy từ theme), luyện tập: hết lượt thì đánh dấu đáp án đúng; xáo đáp án (tắt thì giữ thứ tự soạn).
 - Phát sự kiện `correct`, `wrong`, `complete` cho trigger (nguồn là quiz / card; Task không tổng hợp, mục 6.9).
@@ -390,11 +394,12 @@ Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tư�
   "box": { "x": 300, "y": 150, "w": 1320, "h": 780 },   // khung nội dung chung của mọi Task (đơn vị logic)
   "objects": [],                                       // mốc 7 không dùng (dành cho đối tượng form thiết kế, bàn sau)
   "lesson": {
-    "title": "Wild animals",                // tên bài, hiện ở đầu khung
+    "title": "Wild animals",                // tên bài, không hiện trên khung (bản 1.11)
     "label": "Unit 3 · Lesson 1",           // nhãn bài
     "plan": "<Lesson plan: nội dung có định dạng, cùng trình soạn với Note>",
     "shell": {                              // khung chung; trường vắng mặt = theo theme (token lesson.*)
       "menuColor": null,                    // màu menu, nút ✕, lệnh Task; chọn màu = chỉnh riêng (mục 7.3)
+      "pad": 20, "gap": 20,               // bản 1.11: lề 4 cạnh và khoảng hở khung nội dung (mặc định 20)
       "numbers": "round",                   // nút số Task: round | square
       "decor": "none",                      // họa tiết nền: none | dots | waves
       "focus": { "default": false, "dim": 0.8 } } } }   // Focus bật sẵn khi mở; độ phủ 0,5–0,95
@@ -409,6 +414,7 @@ Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tư�
     "look": { "bg": null, "border": null },  // chỉnh riêng nền / viền khung khi Task này hiện; null = theo theme
     "hidden": false } }                      // ẩn khỏi menu khi dạy
 ```
+- **Khung nội dung (bản 1.11):** lề 4 cạnh `shell.pad` và khoảng hở `shell.gap`, mặc định 20; Panel Khung bài học có Lề và Khoảng hở. Hai cột menu của bài học cùng cỡ nút 68 để từng hàng thẳng nhau.
 - **Thứ tự Task** = thứ tự các layer Task trong `slide.layers` (chỉ tính layer có cùng `parent`). Menu phải tự sinh theo thứ tự này; không lưu danh sách riêng.
 - `media.onRevisit` của Task mặc định **`reset`** (layer thường mặc định `keep`): giá trị mặc định do sổ đăng ký khai báo cho từng kiểu. Layer bài học **không có** `onRevisit` riêng: mỗi Task tự quyết.
 - Layer phụ dùng **trong** một Task (gợi ý, từ mới, bài mẫu…) là layer thường có `owner` = id đối tượng nằm trong Task đó (layer sở hữu, mục 2.3.3); không có `box` riêng, khi dạy hiện như **khung nổi** trong khung bài học (mục 6.11). Không có layer con cấp 2.
@@ -425,7 +431,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Mọi thao tác đổi id (nhân đôi slide, nhân đôi scene, nhân bản course, nhập mẫu, nhập Task) PHẢI đổi lại cả `parent`, `owner` và trigger trỏ tới.
 
 ### 6.5 Thân Task: Block gốc
-- Mỗi Task có một **Block gốc**: Block cấp ngoài cùng, **khóa vị trí**, phủ đúng khung nội dung (`box` của layer bài học). Mọi đối tượng của Task là con (trực tiếp hoặc lồng) của Block gốc.
+- Mỗi Task có một **Block gốc**: Block cấp ngoài cùng, **khóa vị trí**, phủ khung nội dung (`box` của layer bài học) trừ lề `shell.pad` ở 4 cạnh và dải menu Task ở trên (`taskRootBox`; Task cũ giữ nguyên tới khi khung bài học được đặt lại). Mọi đối tượng của Task là con (trực tiếp hoặc lồng) của Block gốc.
 - Đổi khung nội dung của layer bài học: Block gốc của **mọi Task con** đổi theo, trong **một bước hoàn tác**.
 - Trong Block gốc người soạn tự lồng Block (hàng, cột, lưới) và thả đối tượng; đối tượng cần đặt tùy ý thì bật **"Tự do trong Block"** (mục 2.9): đặt bằng `x, y` trong Block, chồng lên được, kéo thả trên màn thao tác.
 - Đối tượng dùng được: mọi đối tượng nền tảng (Text, Hình, Âm, Video, Nút, Icon…), Content Card, Quiz Card, Quiz đối tượng.
@@ -447,6 +453,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 | Nối cặp | Quiz Card dạng Ghép |
 | Quiz tính điểm | Quiz Card bật phần Điểm và lượt thử (Task Quiz, mục 6.13) |
 
+- Chọn mẫu Task bằng lưới ảnh thu nhỏ (Mẫu hệ thống, Mẫu của tôi) (bản 1.11).
 - **Lưu Task làm mẫu** ("Mẫu của tôi", `Template.kind = "task"`, `objects` = cây Block gốc): dùng lại ở "+ Task từ mẫu" và "Áp mẫu".
 - **Task Card** (card chức năng riêng cho Task: Reading, Listening… có Panel theo phần) để sau, khi kiến trúc Task đã ổn (mục 14).
 
@@ -473,7 +480,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 ### 6.8 Panel theo cấp
 | Cấp | Panel hiện |
 |---|---|
-| Layer bài học | Bài (tên, nhãn); Task (danh sách, + Task từ mẫu); Task thông tin (mở Lesson plan, Take note); **Khung chung** (màu menu, nút số tròn / vuông, họa tiết nền, Focus bật sẵn, độ phủ Focus); Khung nội dung (`box`); Thuộc tính (ẩn layer khác, chặn bấm, tạm dừng nền); Thao tác (xóa) |
+| Layer bài học | Task (danh sách, + Task từ mẫu); Task thông tin (mở Lesson plan, Take note); **Khung chung** (màu menu, nút số tròn / vuông, họa tiết nền, Focus bật sẵn, độ phủ Focus); Khung nội dung (`box`); Thuộc tính (ẩn layer khác, chặn bấm, tạm dừng nền); Thao tác (xóa) |
 | Lesson plan | Trình soạn dùng chung (§6.12: kiểu chữ, danh sách, checklist, đường kẻ, bảng tối giản, đậm / nghiêng / gạch chân, màu chữ, nền chữ, liên kết, chèn ảnh / video / audio; ảnh chỉnh cỡ); soạn ở Panel hoặc trực tiếp trên màn thao tác |
 | Take note | Trình soạn dùng chung như Lesson plan nhưng **không chèn ảnh / video / audio**; soạn ở Panel, trực tiếp trên màn thao tác, hoặc trong khung khi dạy; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
 | Task | Tên; Thêm đối tượng (các nút chèn, thêm card, tùy chọn chèn dạng tự do); Bố cục Block gốc (mẫu bố cục, đổi bên, khoảng, lề); Đối tượng (danh sách); Mẫu Task (áp mẫu, lưu làm mẫu); Layer phụ của Task (+ layer phụ kèm nút mở); Tương tác (trigger trong Task); Đáp án (nút Hiện đáp án, mục 6.9); Khi mở lại (Giữ nguyên / Đặt lại, mặc định Đặt lại); Kiểu (nền, viền khung; "về theme"); Thao tác (nhân đôi, ẩn / hiện, xóa) |
@@ -490,7 +497,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Sự kiện `complete` của quiz / card (nguồn là quiz / card) vẫn dùng như nền tảng (mục 2.6).
 
 ### 6.10 Menu Task
-- Thanh dưới khung nội dung, gắn với Task đang hiện: tên Task và các lệnh nhanh (không hiện trạng thái hoàn thành hay điểm).
+- Hàng ngang nằm **trong** khung nội dung, góc phải trên, cách mép 20 (bản 1.11, thay "thanh dưới khung"); gắn với Task đang hiện. **Không hiện tên Task**; các lệnh nhanh không hiện trạng thái hoàn thành hay điểm. Vùng menu Task tô mờ khi soạn.
 - Mốc 7 có hai lệnh: **Hiện đáp án** (khi `showAnswer` bật) và **Làm lại** (đặt lại mọi quiz trong Task).
 - Dev PHẢI dựng menu Task như danh sách lệnh đăng ký được (thêm lệnh mới không sửa phần lõi).
 
@@ -509,7 +516,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 **Khung nổi trong Task.** Mọi nội dung phụ mở từ đối tượng trong Task đều hiện dưới dạng **khung nổi**, không tạo layer để hiển thị:
 - **Gồm:** xem nhanh Video, phóng to ảnh, Icon Note (khung nhỏ cạnh nút rồi khung Note), Script của audio, và **layer phụ tự dựng** của Task (hộp gợi ý, từ mới, bài mẫu… do người soạn tự đặt đối tượng vào; dữ liệu vẫn là layer sở hữu, mục 6.3).
-- **Giới hạn trong khung bài học:** khung nổi và nền tối của nó chỉ phủ **khung nội dung** của layer bài học; menu trái, menu phải, tên bài và nút ✕ của bài học **vẫn sáng và bấm được**. Cỡ khung tính theo khung nội dung (ví dụ tối đa 80 % chiều rộng và cao của khung, đúng tỉ lệ của nội dung). Nền tối dùng token `overlay` như §10.4.
+- **Giới hạn trong khung bài học:** khung nổi và nền tối của nó chỉ phủ **khung nội dung** của layer bài học; menu trái, menu phải, tên bài và nút ✕ của bài học **vẫn sáng và bấm được**. Cỡ khung nổi mặc định bằng khung nội dung, đúng tỉ lệ của nội dung (bản 1.11, thay "tối đa 80 %"); layer phụ tạo trong Task lấy khung bài học lúc tạo. Nền tối dùng token `overlay` như §10.4.
 - **Nút ✕ bắt buộc** ở mọi khung nổi; bấm nền tối hoặc Esc cũng đóng. Esc lùi từng tầng: toàn màn hình → khung nổi (trong khung bài học) → Focus; không đóng layer bài học.
 - **Nút toàn màn hình** của khung nổi (Video, Note, Script, ảnh phóng to) là phóng ra **toàn bộ màn hình**, như §10.4 (nền đen đặc, phủ cả menu hai bên và nút ✕ của bài học). Ở chế độ này không đổi Task được; bấm ✕ hoặc Esc thì thu về khung nổi trong khung bài học (✕ lần nữa mới đóng). Đóng khung nổi từ toàn màn hình thì về đúng Task đang đứng.
 - **Khung nổi thuộc về Task mở ra nó.** Đổi sang Task khác (bấm menu hai bên, phím, trigger) thì khung nổi **tự đóng** (Video dừng). Khung nổi **không bao giờ tự mở lại**: quay về Task cũ thì không còn khung nổi nào, dù Task đó đặt "Giữ nguyên" hay "Đặt lại".
@@ -524,9 +531,9 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 **Bố cục khi dạy (bản 1.9).** Mọi menu của bài học neo vào **mép slide**, không neo theo khung nội dung, nên khung nội dung đặt sát mép vẫn không làm mất chỗ của menu:
 - **Menu bài học** gồm hai cột dọc: **cột trái** (Lesson plan, Take note; hiện bằng icon) và **cột phải** (các nút số Task; nút ✕ đứng đầu cột, thẳng hàng với cột).
-- **Menu Task** là hàng ngang phía trên, chỉ gồm **Focus, Làm lại, Hiện đáp án** (đều là icon), nằm **cao hơn** đầu cột phải. Lệnh khác của Task (nếu có) gom vào nút "…".
+- **Menu Task** là hàng ngang phía trên, chỉ gồm **Focus, Làm lại, Hiện đáp án** (đều là icon), nằm trong khung nội dung, góc phải trên, cách mép 20; hai cột menu và ✕ thẳng mép trên (bằng mép trên của menu Task). Lệnh khác của Task (nếu có) gom vào nút "…".
 - **Khung nội dung** nằm giữa; có công tắc bật / tắt **viền** và **nền**. Khi soạn, `box` của layer bài học chỉ kéo và nhập được trong **vùng an toàn** bên trong các lề dành cho menu (lề tính theo tỉ lệ khung slide; mốc tham chiếu 1920 × 1080: trái khoảng 115, phải khoảng 130, trên khoảng 125). Course có `box` vượt vùng an toàn vẫn mở được: dữ liệu không bị sửa ngầm, menu vẫn vẽ ở mép slide và có thể chồng lên khung.
-- Tên bài hiện ở hàng trên, bên trái, cùng hàng với menu Task.
+- Không hiện tên bài trên khung (bản 1.11).
 
 **Menu và nút:**
 - Menu trái (cột dọc trái): Lesson plan, Take note; bấm thì nội dung hiện trong khung (như một Task); bấm lại hoặc bấm số Task để rời. **Mở Lesson plan / Take note không rời Task:** Task đang hiện vẫn là Task hiện hành (không phát `leaveTask`, không đặt lại), nhưng khung nổi của Task đóng và không tự mở lại; âm đang phát không dừng.
@@ -548,10 +555,10 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
   - Báo trạng thái lưu; trình duyệt chặn lưu thì báo rõ ghi chú sẽ mất khi tải lại.
 - **Soạn trực tiếp trên màn thao tác (bản 1.9).** Chọn dòng Lesson plan hoặc Take note ở thanh bên thì khung bài học trên màn thao tác chuyển sang **chế độ soạn tại chỗ** (Panel vẫn dùng cùng trình soạn). Esc, đổi Task hoặc chọn dòng khác thì thoát. Khi con trỏ đang trong vùng soạn, Ctrl Z chỉ hoàn tác chữ trong vùng đó. Lesson plan lưu vào course qua hàm chỉnh sửa trung tâm (mỗi lần lưu một bước hoàn tác); Take note giữ quy tắc lưu ở trên. Khi dạy: Take note soạn được, Lesson plan chỉ đọc.
 - **Trình soạn dùng chung (bản 1.9)** cho Lesson plan, Take note và Note của Icon Note, theo kiểu trình soạn của Claude Docs rút gọn:
-  - **Thanh cố định** ít nút: kiểu chữ (H1–H3, đoạn), danh sách, ảnh. **Thanh nổi** khi bôi chọn chữ: đậm, nghiêng, gạch chân, màu chữ, liên kết. **Menu "+"** cho khối ít dùng.
-  - **Khối:** tiêu đề, đoạn, danh sách (gạch đầu dòng, đánh số, **checklist**), **đường kẻ**, **bảng tối giản** (thêm bớt hàng và cột, không gộp ô), ảnh / video / audio (không áp cho Take note). **Ảnh chỉnh được cỡ** bằng tay cầm.
-  - **Liên kết** chỉ nhận `http`, `https`, `mailto`; mở ở tab mới.
-  - **Không có** (bản này): code block, chip ngày, bình luận, emoji. Mở trong Note của Icon Note: khối mới cũng hiện khi học sinh xem.
+  - **Thanh cố định một hàng**, toàn icon, không có menu "+" (bản 1.11): kiểu chữ (H1–H3, đoạn), danh sách, ảnh, khối gập, chip ngày. **Thanh nổi** khi bôi chọn chữ: đậm, nghiêng, gạch chân, màu chữ, liên kết. Soạn tại chỗ không có nút Xong: Esc hoặc bấm ra ngoài.
+  - **Khối:** tiêu đề, đoạn, danh sách (gạch đầu dòng, đánh số, **checklist**), **đường kẻ**, **bảng tối giản** (thêm bớt hàng và cột, không gộp ô), ảnh / video / audio (không áp cho Take note). Khối gập có nội dung là một vùng chữ (nhiều dòng, định dạng trong dòng). **Ảnh** chỉnh chiều cao theo % bề rộng trang (`data-h`, 10–200) và căn trong khung; bảng chèn ảnh / audio / video neo dưới nút, [Tải lên] [Link].
+  - **Liên kết** chỉ nhận `http`, `https`, `mailto`; mở trong app hoặc cửa sổ mới (`data-open`), mặc định cửa sổ mới; link YouTube / Google tự đổi sang dạng nhúng (bản 1.11).
+  - **Không có** (bản này): code block, bình luận, emoji, gạch ngang, gộp ô bảng, chèn hàng / cột giữa bảng. Mở trong Note của Icon Note: khối mới cũng hiện khi học sinh xem.
   - Định dạng lưu vẫn là chuỗi với các thẻ cố định, thêm thẻ cho khối mới; thẻ lạ được bỏ qua, không làm hỏng các khối khác. `formatVersion` giữ nguyên.
   - `@học sinh` trong Take note (gọi tài khoản học sinh, ghi chú về tài liệu học sinh gửi lên) **để mốc sau** (§14); cần dữ liệu lớp và học sinh.
 
@@ -577,20 +584,21 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 | Chữ | `font.heading`, `font.body`, `font.quiz`; `weight.heading`, `weight.body`, `weight.button`; thang cỡ `text.S/M/L/XL` (`pct` = cỡ chữ tính bằng px ở khung có cạnh ngắn 1080, co theo khung; mặc định S 33, M 50, L 87, XL 120) |
 | Khoảng cách | `space.xs … space.xl` (bậc 12 / 20 / 28 ở khung 1080 làm chuẩn) |
 | Hình khối | `radius.*`, `border.*`, `shadow.*` |
-| Thành phần | `button.*`, `image.*`, `card.*` (bo, viền, bóng, đệm, khoảng), `quiz.*` (bo, chữ phản hồi đúng / sai / hết lượt), `frame.*` (khung chung của đối tượng có khung), `lesson.*` (màu và chữ của menu, nút đang chọn, nền / bo / đệm của khung nội dung, độ phủ Focus `lesson.focusDim`, họa tiết nền `lesson.decor` (vai trò màu, mặc định `muted`) và `lesson.decorOpacity`) |
+| Thành phần | `button.*`, `image.*`, `card.*` (bo, viền, bóng, đệm, khoảng), `quiz.*` (bo, chữ phản hồi đúng / sai / hết lượt; âm phản hồi `quiz.soundCorrect`, `quiz.soundWrong`), `frame.*` (khung chung của đối tượng có khung), `lesson.*` (màu và chữ của menu, nút đang chọn, nền / bo / đệm của khung nội dung, độ phủ Focus `lesson.focusDim`, họa tiết nền `lesson.decor` (vai trò màu, mặc định `muted`) và `lesson.decorOpacity`) |
 | Chuyển động | `motion.press` (kiểu bấm mặc định), `motion.enter` (hiệu ứng vào), `motion.emphasis` (nhấn mạnh), `motion.ambient` (nền động: `none | bubbles | snow | stars | float`, chỉ vẽ khi dạy, tắt khi giảm chuyển động) với màu `motion.ambientColor` (vai trò màu, mặc định `primary`), `motion.pressSound` (âm bấm chung: `none | click | pop | tick`, mặc định `click`) |
 | Nền | `scene.list`: cảnh nền tùy chọn cho layer nền; mỗi mục `{ id, name, kind, colors }`, `kind` là `gradient | dots | waves | hills`, `colors` là vai trò màu của theme (vẽ bằng mã, đổi theme thì đổi màu theo) |
 
 ### 7.3 Gắn đối tượng với theme
 - Mỗi thuộc tính giao diện của đối tượng có hai trạng thái: **theo theme** (lưu tên token hoặc không lưu gì) hoặc **chỉnh riêng** (lưu giá trị). Panel PHẢI cho thấy trạng thái này (ví dụ chấm nhỏ cạnh ô đã chỉnh riêng) và có "về theme" từng ô và cả đối tượng.
-- Giá trị suy ra (ví dụ bo góc theo cạnh ngắn, màu chữ tự đủ tương phản trên nền) tính lúc vẽ, không lưu.
-- **Chọn màu là chỉnh riêng:** chọn bất kỳ màu nào (kể cả màu trong bảng theme) là chỉnh riêng và lưu **mã màu**; chỉ ô chưa chạm mới theo theme. Dữ liệu cũ đang là token giữ nguyên là token cho tới khi chọn lại. Đổi theme chỉ báo bằng thông báo (không hộp thoại); "Về theme" có cho từng ô, đối tượng, cả slide (Panel Slide) và cả course (Menu course). Ô màu ở Panel hiện "tên · #MÃ" cho màu theme (chú thích ở bảng màu, quick menu cũng vậy) và mã cho màu riêng.
+- Giá trị suy ra (ví dụ bo góc theo cạnh ngắn, màu chữ tự đủ tương phản trên nền) tính lúc vẽ, không lưu. Viền và bóng suy từ màu nền khi khối có màu nền chỉnh riêng và chưa chọn màu viền / bóng; bóng theo kích thước (hệ số 0,5–2 theo cạnh ngắn).
+- **Chọn màu là chỉnh riêng:** chọn bất kỳ màu nào (kể cả màu trong bảng theme) là chỉnh riêng và lưu **mã màu**; chỉ ô chưa chạm mới theo theme. Dữ liệu cũ đang là token giữ nguyên là token cho tới khi chọn lại. Đổi theme khi có chỉnh riêng thì hỏi (giữ chỉnh riêng, hoặc đưa tất cả về theme) (bản 1.11); "Về theme" có cho từng ô, đối tượng, cả slide (Panel Slide) và cả course (Menu course). Ô màu ở Panel hiện "tên · #MÃ" cho màu theme (chú thích ở bảng màu, quick menu cũng vậy) và mã cho màu riêng.
 - **Auto (card, Quiz Card):** màu chữ và màu nhấn chưa chỉnh riêng là **Auto**: giữ màu theme nếu đủ tương phản với nền (chữ ≥ 4,5 : 1, màu nhấn ≥ 3 : 1), không thì lấy màu khác của theme đạt ngưỡng; bảng màu có nút "Auto". **Nền** của card có ô "Không nền" (trắng gạch chéo đỏ) ở đầu bảng màu và phần "Ảnh nền" ở cuối bảng.
 - Thứ tự áp: theme → chỉnh riêng của Task (`look`, chỉ khung Task) → chỉnh riêng của đối tượng.
 
 ### 7.4 Vòng đời theme
 - Course lưu **bản sao** theme đang dùng (`course.theme`, có `id`, `name`, `version`, `tokens`).
 - Theme có sẵn của app có số bản; khi app có bản theme mới, course hỏi "Cập nhật theme" (không tự đổi).
+- **Bộ màu (bản 1.11):** menu Theme có mục Bộ màu: 6 bộ có sẵn và "Tự chọn màu chủ đạo" (sinh màu phụ / nhấn bằng xoay sắc độ 150° / 40°). Bộ màu ghi đè token màu của theme course và lưu tên bộ ở `theme.palette`; "Mặc định" lấy đúng màu của theme mặc định; màu thưởng, đúng, sai giữ cố định (đạt 4,5 : 1). Đổi bộ màu hỏi như đổi theme.
 - Nhập / xuất theme dạng tệp JSON; khi nhập PHẢI kiểm hợp lệ (đủ khóa bắt buộc, kiểu giá trị, tương phản chữ / nền đạt mức tối thiểu); thiếu khóa thì lấy theme mặc định.
 - Cảnh báo chữ nhỏ khi chiếu: dưới ngưỡng (24 px ở khung 1080) thì báo khi soạn.
 - Hiệu ứng tôn trọng `prefers-reduced-motion`, trừ khi người dùng chọn "Không giảm" ở tùy chọn **Giảm chuyển động** của app (mục 10.2).
@@ -603,7 +611,7 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 | Vùng | Nội dung |
 |---|---|
 | Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Theme, Tỉ lệ khung, Giảm chuyển động, Cài đặt app, Nhập / Xuất, Kho bài, Giáo trình). **Cửa sổ tối thiểu 1024 px rộng:** thanh trên không được tràn; hẹp thì rút gọn tên course trước, rồi rút gọn nhãn nút (Theme, Xem trước); nút menu course (biểu tượng ba gạch) và Hoàn thành luôn nằm trong màn hình, nút menu course có viền / nền đủ thấy rõ |
-| Thanh bên trái | Hai nửa bằng nhau: Scene / Slide (trên); Layer và đối tượng của slide đang mở (dưới) |
+| Thanh bên trái | Hai nửa: Scene / Slide (trên); Layer và đối tượng của slide đang mở (dưới); kéo chia lại được, nhớ tỉ lệ |
 | Dưới màn thao tác | Thanh Trash nằm ngang (mục 8.8) |
 | Thanh công cụ | Các nhóm chèn và dàn trang (mục 8.3) |
 | Màn thao tác | Khung slide co theo cửa sổ, cuộn / phóng được |
@@ -618,7 +626,7 @@ Thanh bên chia **hai nửa**, mỗi nửa cuộn riêng.
 - **Mỗi đối tượng** có nút **Khóa** và **Xóa** ngay trên hàng (xóa hỏi theo mục 8.8). Layer **không** có nút mắt và khóa.
 - **Base layer:** mỗi slide luôn có, chứa các đối tượng ban đầu; luôn ở dưới cùng; không xóa, không nhân đôi, không dời được (chỉ mất khi xóa slide). Layer phụ có nút Nhân đôi và Xóa.
 - Nhấp đúp tên Scene, Slide, Layer, đối tượng để **đổi tên tại chỗ** (Enter lưu, Esc hủy).
-- Kéo thả đổi thứ tự slide (trong và giữa scene), layer phụ, đối tượng (đổi thứ tự vẽ).
+- Kéo thả đổi thứ tự slide (trong và giữa scene), layer phụ, đối tượng (đổi thứ tự vẽ). Kéo đối tượng vào / ra Block ở thanh bên: thả theo ba vùng (trước / vào trong Block / sau).
 - Layer bài học hiện cây theo mục 6.7; Task kéo đổi thứ tự trong cùng bài học. Đổi sang layer bài học thì phần Scene / Slide thu còn một dòng "Scene › Slide" (bấm để mở lại).
 - Chiều cao hàng chung cho Scene, Layer và tiêu đề mục Panel.
 
@@ -626,7 +634,7 @@ Thanh bên chia **hai nửa**, mỗi nửa cuộn riêng.
 Ít nút, mỗi nút nhóm dùng **nút tách**: bấm phần chính chèn đối tượng mặc định của nhóm, bấm ▾ mở danh sách.
 | Nhóm | Nút |
 |---|---|
-| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Ảnh, Line, Nền) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon, Icon Note) · Hotspot |
+| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Line, Nền; nút Ảnh đã bỏ, ảnh thêm qua Hình) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon, Icon Note) · Hotspot |
 | Card | Content Card (mở thư viện dạng / mẫu, kể cả Mẫu của tôi) · Quiz Card (thư viện) · Quiz ▾ (Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm) |
 | Layer | Layer mới ▾ (Thường, Audio, Video, Ảnh, Link, Bài học; Bài học mờ khi slide đã có) |
 | Dàn trang | Căn trái / giữa / phải / trên / giữa dọc / dưới; chia đều ngang / dọc (từ 3 đối tượng); thứ tự lên / xuống |
@@ -635,14 +643,14 @@ Thư viện card là hộp có ảnh thu nhỏ vẽ theo theme đang dùng; kéo
 
 ### 8.4 Màn thao tác
 - **Chọn:** bấm chọn; Shift / Ctrl bấm thêm bớt; kéo khung chọn từ chỗ trống; Ctrl A chọn tất cả đối tượng của layer đang soạn (trừ nền kín khung, đối tượng khóa).
-- **Biến đổi:** kéo dời; tay nắm 8 hướng đổi cỡ (Shift giữ tỉ lệ); tay nắm xoay; mũi tên dời 1 đơn vị (Shift 10).
+- **Biến đổi:** kéo dời; tay nắm 8 hướng đổi cỡ: kéo góc giữ tỉ lệ (trừ Line; Shift cũng giữ tỉ lệ), kéo cạnh đổi một chiều tự do (Hình đang khóa tỉ lệ thì kéo cạnh chuyển về Tự do); tay nắm xoay; mũi tên dời 1 đơn vị (Shift 10).
 - **Bắt dính:** mép / tâm khung, mép / tâm đối tượng khác, hít khoảng cách đều; hiện vạch hướng dẫn, **số đo** của khoảng cách đều, và **góc xoay** (so với phương ngang) khi xoay.
 - **Block trên màn thao tác:** kéo đối tượng vào Block thì hiện vạch chỉ chỗ thả (giữa hai con, đầu / cuối); kéo ra ngoài thì rời Block. Đối tượng mới vào Block mặc định **lấp đầy theo chiều ngang** (con cao hơn Block thì thêm lấp đầy chiều dọc để vừa Block); nhấp đúp tay nắm ở cạnh = lấp đầy theo chiều đó; đổi cỡ con trong Block có bắt dính vào mép con cùng cấp và mép trong của Block. "Tự do trong Block" bật ở quick menu hoặc Panel (không dùng Alt khi thả). Kéo trong Block đổi thứ tự con. Tay nắm khoảng cách (gap) và lề (padding) kéo được như Figma; lề có **liên kết bốn cạnh** (mặc định bật: đổi một cạnh thì cả bốn đổi theo; tắt thì chỉnh từng cạnh), và nút **đặt lại khoảng cách, lề** về thông số gốc. Block có lệnh **Thêm hàng / cột / ô** (nhân đôi con cuối; mẫu theo hàng là Block dọc chứa các hàng nên nhân đôi một hàng ra hàng mới). Chọn nhiều đối tượng rồi Ctrl Alt G = "Gói vào Block".
 - **Chiều cao ảnh của card:** chọn card có ảnh thì hiện tay nắm ở **mép dưới ảnh** (bố cục ngang: mép phải, đổi bề rộng); kéo đổi, bấm đúp về mặc định, mỗi lần kéo là một bước hoàn tác. Ảnh câu hỏi của Quiz Card và ảnh Content Card ghi vào `look.mediaPct`; ảnh chung của Quiz Card ghi vào `quiz.shared.imgH`. Không kéo quá chỗ còn trống của card (không để card ẩn bớt phần).
 - **Vào trong:** bấm đúp Block → chọn con; bấm đúp nhóm → chọn một đối tượng; bấm card → chọn **cả card** (bấm tiếp vào một phần của card đang chọn, hoặc bấm đúp card → chọn phần); bấm đúp chữ → sửa tại chỗ; bấm đúp Hình có ảnh → chế độ chỉnh khung ảnh (kéo, cuộn phóng); Esc lùi một cấp (phần → card; đáp án → câu → Quiz Card; → bỏ chọn; mục 8.5.1).
 - Chỉ đối tượng của layer đang soạn nhận thao tác; layer nền hiện mờ khi soạn layer phụ.
 - **Giữ Alt rồi kéo** đối tượng = nhân đôi: bản gốc đứng yên, bản sao nằm ở chỗ thả (con trong dòng dàn trang của Block thì bản sao nằm ngay sau bản gốc).
-- **Quick menu** (thanh nổi cạnh thứ đang chọn) thay thanh thao tác nhanh cố định cũ; xem mục 8.4.1.
+- **Quick menu** (thanh nổi cạnh thứ đang chọn) thay thanh thao tác nhanh cố định cũ; xem mục 8.4.1. Quick menu của Task: 5 nút và ⋯ (bản 1.11).
 - Cuộn chuột trên nền khung để cuộn, Ctrl + cuộn để phóng; nút "Vừa khung".
 
 ### 8.4.1 Quick menu (menu nổi theo ngữ cảnh)
@@ -704,7 +712,7 @@ Cấp chọn: **Content Card › Phần**; **Quiz Card › Phần** (phần chun
 - Quick menu và popover không đổi (vẫn dùng chung ô với Panel). Quiz đối tượng chưa áp mô hình này (để sau). Không đổi dữ liệu course (`formatVersion` giữ 4).
 
 ### 8.6 Phím tắt
-Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); **Ctrl C / X ghi một dấu vào bảng tạm của hệ điều hành** (chữ thường), để Ctrl V sau đó dán đối tượng đã chép / cắt, không bị một ảnh cũ còn trong bảng tạm chen vào thành Hình; ảnh nào chép sau đó từ ngoài app thì Ctrl V vẫn chèn thành Hình); Ctrl D nhân bản (hoặc giữ Alt rồi kéo); Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi một cấp (đang ở một phần của card thì chỉ thoát phần, về card; đang ở đáp án thì về câu, đang ở câu thì về Quiz Card; mục 8.5.1) / bỏ chọn; Shift F10 hoặc phím Menu mở menu của đối tượng chọn; Ctrl Alt V dán kiểu; Ctrl K ô lệnh nhanh; Alt + ↑ / ↓ đổi Task trước / sau (lựa chọn thêm; mục 6.11); F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
+Ctrl Z hoàn tác; Ctrl Y / Ctrl Shift Z làm lại; Ctrl C / X / V sao chép / cắt / dán (cắt = cất gốc vào Trash, dán lần đầu đúng vị trí cũ, kể cả sang slide khác); Đích của Dán: một Block đang chọn → vào cuối Block; một đối tượng đang chọn → ngay sau nó; **Ctrl C / X ghi một dấu vào bảng tạm của hệ điều hành** (chữ thường), để Ctrl V sau đó dán đối tượng đã chép / cắt, không bị một ảnh cũ còn trong bảng tạm chen vào thành Hình; ảnh nào chép sau đó từ ngoài app thì Ctrl V vẫn chèn thành Hình); Ctrl D nhân bản (hoặc giữ Alt rồi kéo); Ctrl G / Ctrl Shift G nhóm / bỏ nhóm; Ctrl A chọn tất cả; Delete / Backspace xóa; mũi tên / Shift mũi tên dời; Esc lùi một cấp (đang ở một phần của card thì chỉ thoát phần, về card; đang ở đáp án thì về câu, đang ở câu thì về Quiz Card; mục 8.5.1) / bỏ chọn; Shift F10 hoặc phím Menu mở menu của đối tượng chọn; Ctrl Alt V dán kiểu; Ctrl K ô lệnh nhanh; Alt + ↑ / ↓ đổi Task trước / sau (lựa chọn thêm; mục 6.11); F2 đổi tên đối tượng / slide / layer / Task đang chọn (tên ở thanh bên, không đổi chữ hiển thị); Enter sửa chữ tại chỗ của đối tượng có chữ đang chọn. Phím tắt không chạy khi đang gõ trong ô nhập.
 
 ### 8.7 Hoàn tác
 Tối thiểu 100 bước; thao tác liên tiếp cùng loại trên cùng ô trong 1,5 giây gộp thành một bước (ví dụ gõ chữ, dời bằng mũi tên). Course đã Hoàn thành (khóa) không sửa, không hoàn tác.
@@ -763,9 +771,9 @@ Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 
 - Chuyển slide: phím → / ← / Space, nút; hiệu ứng chuyển slide; `onRevisit`.
 - Media: âm / video theo đối tượng và layer; một âm phát tại một thời điểm (âm mới dừng âm cũ).
 - **Âm của Hình / Text / đối tượng khác (`audios`):** bấm vào đối tượng thì đối tượng làm việc của nó (trigger, đổi hình…), **không** phát âm. Muốn nghe thì bấm **nút loa** ở góc đối tượng: lần 1 phát âm của hình / nội dung đang hiện, lần 2 dừng. Đang phát mà rê chuột (hoặc đưa tiêu điểm) vào nút loa thì hiện **thanh thời gian** (kéo để tua) và nút **nghe lại** từ đầu; đang phát thì nút loa thành **Dừng** (tắt hẳn), bảng bên cạnh có **Tạm dừng**; giọng máy đọc chỉ có nút nghe lại. Bảng điều khiển bên cạnh nút loa **lật sang phía còn chỗ** khi nút sát lề khung slide. Đối tượng Audio vẫn phát / dừng khi bấm vào nó. Audio có script thì thanh điều khiển có thêm nút **Script** cạnh Reset và Tạm dừng (mục 12.4).
-- **Màu nút loa (loa trong khối Hình / Text và các nút loa khác):** nền và viền **tự động** theo quy tắc tương phản, không luôn là màu nhấn xanh: nền chọn trong `accent`, `ink`, `card` sao cho tương phản với màu phía sau (nền của đối tượng chứa, không có thì nền slide) đạt ít nhất 3 : 1; viền mặc định **trắng** (`onAccent`), nếu trắng không tách được khỏi nền thì đổi sang `ink`.
-- **Loa đang phát (loa trong khối, đối tượng Audio, Icon loa độc lập):** nút thành **Dừng** có **nền đỏ** (`danger`), biểu tượng trắng (`onDanger`), viền như trên, để phân biệt nút nào đang phát khi một slide có nhiều nút loa.
-- **Xếp chồng của nút loa:** nút loa cùng cấp hiển thị với đối tượng chứa nó (mỗi đối tượng là một lớp xếp chồng riêng): đối tượng nằm trên che nút loa của đối tượng nằm dưới như che phần còn lại.
+- **Màu nút loa (bản 1.11, thay luật "một kiểu cho cả slide"):** khối có màu nền riêng thì nút loa lấy màu khối: icon và viền tương phản với màu khối, bóng cùng sắc; khối theo theme (không có nền riêng) thì theo nền slide. Nút loa đạt ít nhất 3 : 1 với nền phía sau; thanh điều khiển khi rê chuột lấy màu viền của nút (`ctl`).
+- **Loa đang phát (bản 1.11, bỏ nền đỏ):** nút thành **Dừng** và đảo màu (màu nền khối đảo với biểu tượng), để phân biệt nút nào đang phát khi một slide có nhiều nút loa.
+- **Xếp chồng của nút loa:** nút loa cùng cấp hiển thị với đối tượng chứa nó (mỗi đối tượng là một lớp xếp chồng riêng): đối tượng nằm trên che nút loa của đối tượng nằm dưới như che phần còn lại, trừ nút loa đang phát hoặc đang rê chuột (luôn nằm trên mọi đối tượng, bản 1.11).
 - **Giảm chuyển động:** tùy chọn của app ở Menu course (nhóm "Giảm chuyển động": Theo hệ điều hành / Luôn giảm / Không giảm; lưu cục bộ `sc.motion`) áp cho cả UI app và bài giảng; "Không giảm" bỏ qua thiết lập của hệ điều hành.
 - **Báo trước media (bắt buộc):** ở đâu có audio hoặc video thì PHẢI có biểu tượng (loa / phát) hoặc chữ báo trước để giáo viên biết: đối tượng có âm khi bấm, Text có âm đọc, Hình có âm, card có nút nghe, layer Audio / Video. Biểu tượng media chỉ đặt **ở các đối tượng**; nút trên Menu Layer không có biểu tượng media (Task chỉ đánh số). Biểu tượng theo theme, không che nội dung; người soạn chỉnh vị trí (4 góc, lưu ở `config.badgePos`) nhưng không tắt hẳn.
 - Ảnh: phóng to toàn màn hình (khung xem: kéo, cuộn phóng, nút lớn ≥ 55 px).
