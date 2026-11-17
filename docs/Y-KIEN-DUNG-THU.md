@@ -1,6 +1,7 @@
 # Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
 
 - **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
+- **Đồng bộ lần 9 (17/11/2026):** đọc lại doc gốc; rev lớn nhất vẫn **5675**, không có đoạn mới. Doc không có nhóm K, L; ý kiến D–L hiện có chỉ từ lần 8 (chat). Ô Ý kiến D–J trong doc vẫn trống. Lần sau đọc từ rev **5675**.
 - **Đồng bộ lần 8 (17/11/2026):** người dùng gửi lại ý kiến D–L trong chat, đã ghi vào các mục D–L (K, L chỉ có trong chat). Chưa đối chiếu với doc gốc.
 - **Đồng bộ lần 7 (17/11/2026):** chép nội dung nhóm D1–I6 và J từ doc gốc (rev lớn nhất vẫn 5675, không có ý kiến mới có chữ).Chưa có K, L trong doc.
 - **Đồng bộ lần 6 (17/11/2026):** đọc doc gốc; rev lớn nhất trong doc là **5675**, không có đoạn nào rev > 5675, nên không có ý kiến mới. Bản chụp không đổi. Mục "Kiểm tra lại các điều chỉnh đã code" vẫn ghi "chưa có mục nào" (các bản 0.7.13–0.7.20 chưa được liệt kê để kiểm trong doc). Lần sau đọc từ rev **5675**.
