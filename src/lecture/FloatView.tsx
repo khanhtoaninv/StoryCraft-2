@@ -26,9 +26,12 @@ export function FloatFrame({
   label,
   testId,
   bounds,
+  bare,
   children,
 }: {
   course: Course;
+  /** Khung không có nền riêng (Video: khung co đúng bằng hình, không còn viền tối quanh video). */
+  bare?: boolean;
   /** Khung nổi của Task: nền tối và khung chỉ nằm trong vùng này khi chưa toàn màn hình. */
   bounds?: FloatBounds | null;
   /** Tỉ lệ rộng / cao của khung khi chưa toàn màn hình (16:9 cho video, 3:4 cho Note). */
@@ -83,7 +86,7 @@ export function FloatFrame({
           width: full ? w : bw,
           height: full ? h : bh,
           borderRadius: full ? 0 : (theme.tokens.radius.card ?? 0) * u,
-          background: colorOf(theme, 'overlay'),
+          background: bare && !full ? 'transparent' : colorOf(theme, 'overlay'),
         }}
       >
         {children}
@@ -149,6 +152,7 @@ export function QuickVideo({
       label={`Video: ${name}`}
       testId="quick-video"
       bounds={bounds}
+      bare
     >
       {yt ? (
         <iframe

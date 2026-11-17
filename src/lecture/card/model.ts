@@ -744,28 +744,37 @@ export function lookVars(
   // Đồng bộ 10, C1 / C2: card có nền riêng (khác nền thẻ của theme) thì mọi màu phụ tính từ nền card: nền
   // phụ = bậc kế cận, viền = viền theo nền, chữ mờ = chữ pha 65 % với nền (vẫn ≥ 3 : 1), màu phụ / nhấn
   // tự đổi cho tách khỏi nền.
-  const own = isHex(l.fill) && l.fill.toUpperCase() !== String(c.card).toUpperCase();
+  // Đồng bộ 10, việc 14: card "Không nền" lấy nguồn màu từ nền đáp án nếu đã chọn riêng (`optFill`),
+  // không có thì theo theme.
+  const pickedOpt = look?.optFill !== undefined && look.optFill !== 'none' && isHex(optFill);
+  const src = look?.noFill ? (pickedOpt ? optFill : null) : l.fill;
+  const own = !!src && isHex(src) && src.toUpperCase() !== String(c.card).toUpperCase();
+  const srcInk =
+    own && look?.noFill ? inkFor(src!, [l.ink, c.ink, c.card, c.paper, c.onPrimary], 4.5) : l.ink;
   const darkPool = [c.ink, c.card, c.paper, c.onPrimary];
-  const paper = own ? subTone(l.fill) : c.paper;
+  const paper = own ? subTone(src!) : c.paper;
   // Màu viền khung chọn riêng (đồng bộ 10, C2: `look.lineColor`), không thì theo nền card / theme.
   const line =
     look?.lineColor !== undefined
       ? colorOf(theme, String(look.lineColor), 'line')
-      : own
-        ? borderFor(l.fill)
+      : own && !look?.noFill
+        ? borderFor(src!)
         : l.line;
-  const mutedMix = own ? mixHex(l.ink, l.fill, 0.65) : l.muted;
-  const muted = own && contrastOf(mutedMix, l.fill) < 3 ? l.ink : mutedMix;
+  // Chữ mờ, viền nằm thẳng trên nền khi card "Không nền" nên giữ theo theme.
+  const ownBg = own && !look?.noFill;
+  const mutedMix = ownBg ? mixHex(l.ink, src!, 0.65) : l.muted;
+  const muted = ownBg && contrastOf(mutedMix, src!) < 3 ? l.ink : mutedMix;
   const second = own
-    ? readableOn(c.secondary, l.fill, [c.secondary, c.primary, c.accent, l.ink], 3)
+    ? readableOn(c.secondary, src!, [c.secondary, c.primary, c.accent, srcInk], 3)
     : c.secondary;
   const third = own
-    ? readableOn(c.accent, l.fill, [c.accent, c.primary, c.secondary, l.ink], 3)
+    ? readableOn(c.accent, src!, [c.accent, c.primary, c.secondary, srcInk], 3)
     : c.accent;
   const onOf = (bg: string, pref: string) => inkFor(bg, [pref, ...darkPool], 4.5);
   const optBg = optFill === 'transparent' ? l.fill : optFill;
-  // Nút nghe trong card theo luật nút Audio (màu nền card; "Không nền" thì theo theme).
-  const aud = speakerColors(theme, look?.noFill ? null : l.fill, false);
+  // Nút nghe trong card theo luật nút Audio (màu nền card; "Không nền" thì theo nền đáp án đã chọn riêng,
+  // không có thì theo theme).
+  const aud = speakerColors(theme, look?.noFill ? (pickedOpt ? optFill : null) : l.fill, false);
   return {
     l,
     fontPx,
@@ -790,6 +799,8 @@ export function lookVars(
       '--lc-aud-fg': aud.fg,
       '--lc-aud-line': aud.border,
       '--lc-aud-shadow': aud.shadow,
+      // Màu thanh hover của nút nghe (đồng bộ 10, việc 13): như nút loa ngoài slide (`speakerColors.ctl`).
+      '--lc-aud-ctl': aud.ctl,
       '--lc-reward': c.reward,
       '--lc-on-reward': c.onReward,
       '--lc-ok': c[String(quiz.ok ?? 'success')] ?? c.success,

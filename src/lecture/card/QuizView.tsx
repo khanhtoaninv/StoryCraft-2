@@ -27,6 +27,7 @@ import {
   srcOf,
   Txt,
   useFit,
+  useOptAuto,
   useRootRef,
   type CardEnv,
   type Crop,
@@ -1288,6 +1289,11 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
     `${JSON.stringify(quiz)}|${run.at}`,
   );
   const show = (k: string) => on(k) && !hidden.includes(k);
+  const look = (quiz.look ?? {}) as Record<string, unknown>;
+  const optAuto = useOptAuto(ref, `${JSON.stringify(quiz)}|${run.at}|${hidden.join()}`, {
+    border: look.optBorder !== undefined,
+    radius: look.optRadius !== undefined,
+  });
   const variant = variantOf(quiz);
   const n = quiz.questions.length;
   const all = !!variant.all && n > 1;
@@ -1429,6 +1435,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
       data-media-h={mediaPct !== null ? '1' : undefined}
       style={{
         ...(vars as CSSProperties),
+        ...optAuto,
         fontSize: fontPx,
         ['--lq-media-h' as string]: mediaPct !== null ? `${mediaPct}%` : undefined,
       }}
@@ -1687,6 +1694,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
 export function QuizObjView({ env }: { env: CardEnv }) {
   const { obj, ctx } = env;
   const { quiz, run, live, act, setter, fbText } = useQuiz(env);
+  const objRef = useRootRef();
   const c = obj.config ?? {};
   const scale = typeof c.scale === 'number' ? c.scale : DEFAULT_SCALE;
   const { vars, fontPx, small } = lookVars(
@@ -1714,8 +1722,13 @@ export function QuizObjView({ env }: { env: CardEnv }) {
   const qpos = c.qPos === 'left' ? 'left' : undefined;
   const qPct = typeof c.qPct === 'number' ? Math.min(70, Math.max(10, Math.round(c.qPct))) : null;
   const limit = triesLimit(quiz);
+  const optAuto = useOptAuto(objRef, `${JSON.stringify(quiz)}|${obj.w}x${obj.h}`, {
+    border: os?.border === false,
+    radius: os?.radius === false,
+  });
   return (
     <div
+      ref={objRef}
       className="lc lq lq--obj"
       data-quiz-obj={obj.type}
       data-small-card={!ctx.play && small ? '1' : undefined}
@@ -1725,6 +1738,7 @@ export function QuizObjView({ env }: { env: CardEnv }) {
       data-qpct={qPct !== null && showPrompt ? '1' : undefined}
       style={{
         ...(vars as CSSProperties),
+        ...optAuto,
         fontSize: fontPx,
         ['--lq-cols' as string]: cols ?? undefined,
         ['--lc-gap' as string]: `${gap * u}px`,

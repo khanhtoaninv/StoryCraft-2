@@ -197,8 +197,10 @@
   text-align: left;
   background: var(--lq-fill);
   color: var(--lq-ink, inherit);
-  border: var(--lq-border) solid var(--lq-line);
-  border-radius: calc(var(--lq-radius) * 0.6);
+  /* Đồng bộ 10, việc 11: viền / bo theo cạnh ngắn của chính ô (đo khi vẽ, `useOptAuto`); người soạn
+     chỉnh tay thì theo số đã chỉnh. */
+  border: var(--lq-opt-border, var(--lq-border)) solid var(--lq-line);
+  border-radius: var(--lq-opt-radius, calc(var(--lq-radius) * 0.6));
   cursor: pointer;
 }
 .lq-opt:disabled {

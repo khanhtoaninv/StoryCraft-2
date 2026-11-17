@@ -16,6 +16,7 @@ import { plainText } from '../rich';
 import { RichText } from '../RichText';
 import { unit } from '../theme';
 import type { ViewCtx } from '../ObjectView';
+import { autoBorder, autoRadius } from '../../core/autoStyle';
 import { clampScale } from './model';
 
 export interface CardEnv {
@@ -192,6 +193,43 @@ export function hideOrder(defs: { key: string; pri: number | null }[], on: (k: s
     .map((d) => d.key);
 }
 
+/**
+ * Viền / bo ô đáp án theo cạnh ngắn của chính ô (đồng bộ 10, việc 11): đo các `.lq-opt` khi vẽ, lấy cạnh
+ * ngắn nhỏ nhất (để mọi ô cùng kiểu), áp công thức chung `autoBorder` / `autoRadius`. Trả về biến CSS
+ * `--lq-opt-border` / `--lq-opt-radius`; khóa nào người soạn đã chỉnh tay (`manual`) thì bỏ.
+ */
+export function useOptAuto(
+  ref: RefObject<HTMLElement | null>,
+  dep: string,
+  manual: { border: boolean; radius: boolean },
+): Record<string, string> {
+  const [s, setS] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => {
+      const opts = el.querySelectorAll<HTMLElement>('.lq-opt');
+      let min = 0;
+      opts.forEach((o) => {
+        const v = Math.min(o.offsetWidth, o.offsetHeight);
+        if (v > 0 && (!min || v < min)) min = v;
+      });
+      // Làm tròn theo bậc 4 px để đổi viền (làm ô đổi cỡ vài px) không gây đo lại lặp vòng.
+      setS(Math.round(min / 4) * 4);
+    };
+    // ResizeObserver gọi `read` ngay khi bắt đầu theo dõi và mỗi khi khung đổi cỡ.
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, dep]);
+  if (!s) return {};
+  const out: Record<string, string> = {};
+  if (!manual.border) out['--lq-opt-border'] = `${autoBorder(s)}px`;
+  if (!manual.radius) out['--lq-opt-radius'] = `${autoRadius(s)}px`;
+  return out;
+}
+
 export function useRootRef() {
   return useRef<HTMLDivElement>(null);
 }
@@ -265,7 +303,13 @@ export function CardSound({
       )}
       {env.live && playing && ctx.audioCtl && (
         <span className="lc-snd__ctl" {...stopEvents}>
-          <AudioCtlBar ctl={ctx.audioCtl} playing u={u} theme={ctx.course.theme} />
+          <AudioCtlBar
+            ctl={ctx.audioCtl}
+            playing
+            u={u}
+            theme={ctx.course.theme}
+            tint="var(--lc-aud-ctl)"
+          />
         </span>
       )}
     </span>

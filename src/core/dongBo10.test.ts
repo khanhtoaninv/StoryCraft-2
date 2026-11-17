@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_THEME, speakerColors } from '../lecture/theme';
 import { embedHref } from '../lecture/LinkView';
+import { lookVars } from '../lecture/card/model';
 import { ownStyle, resolveStyle } from '../lecture/style';
 import { contrastOf } from './autoColor';
 import { taskRootBox } from './courseOps';
@@ -146,5 +147,23 @@ describe('Link nhúng', () => {
       'https://drive.google.com/file/d/F9/preview',
     );
     expect(embedHref('https://example.com/a')).toBe('https://example.com/a');
+  });
+});
+
+describe('Quiz Card “Không nền” (0.7.22, việc 14)', () => {
+  it('có nền đáp án riêng: nút nghe và màu phụ theo nền đáp án; không có thì theo theme', () => {
+    const own = lookVars(
+      DEFAULT_THEME,
+      FRAME,
+      1.5,
+      { noFill: true, optFill: '#1E293B' },
+      'quiz',
+    ).vars;
+    expect(own['--lc-aud-bg']).toBe('#1E293B');
+    expect(contrastOf(String(own['--lc-second']), '#1E293B')).toBeGreaterThanOrEqual(3);
+    const plain = lookVars(DEFAULT_THEME, FRAME, 1.5, { noFill: true }, 'quiz').vars;
+    expect(plain['--lc-aud-bg']).toBe(speakerColors(DEFAULT_THEME, null, false).bg);
+    expect(plain['--lc-paper']).toBe(DEFAULT_THEME.tokens.color.paper);
+    expect(own['--lc-aud-ctl']).toBeTruthy();
   });
 });

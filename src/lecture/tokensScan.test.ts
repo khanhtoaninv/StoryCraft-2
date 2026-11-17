@@ -39,6 +39,25 @@ describe('lớp bài giảng không có mã màu viết cứng', () => {
     }
     expect(found).toEqual([]);
   });
+  // Đồng bộ 10, việc 12: CSS của lớp bài giảng (lecture.css, card.css, quiz.css…) cũng không dùng tên màu
+  // cố định (white, black, red…) cho thuộc tính màu. Ngoại lệ: mặt nạ hình (`mask-image` dạng SVG chỉ dùng
+  // độ trong của nét, màu không hiện ra). Màu thưởng / đúng / sai cố định của bộ màu nằm ở
+  // `src/core/palette.ts` (lớp dữ liệu theme, ngoài phạm vi quét này).
+  it('CSS không dùng tên màu cố định cho thuộc tính màu', () => {
+    const NAMED =
+      /^\s*(?:color|background(?:-color)?|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|box-shadow|text-shadow|accent-color|caret-color|text-decoration-color)\s*:[^;]*\b(white|black|red|blue|green|gr[ae]y|yellow|orange|purple|pink|silver|navy)\b/;
+    const found: string[] = [];
+    for (const p of files(ROOT).filter((x) => x.endsWith('.css'))) {
+      strip(readFileSync(p, 'utf8'))
+        .split('\n')
+        .forEach((line, i) => {
+          const m = line.match(NAMED);
+          if (m) found.push(`${p}:${i + 1}: ${m[1]}`);
+        });
+    }
+    expect(files(ROOT).some((x) => x.endsWith('card/quiz.css'))).toBe(true);
+    expect(found).toEqual([]);
+  });
   it('bộ quét nhận ra mã màu và bỏ qua chú thích, biểu thức chính quy', () => {
     const hit = (s: string) => [...strip(s).matchAll(COLOR)].map((m) => m[0]);
     expect(hit("color: '#ff00aa'")).toEqual(['#ff00aa']);
