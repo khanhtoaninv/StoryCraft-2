@@ -247,9 +247,9 @@ describe('vùng soạn liền mạch: sửa xuyên khối (ý kiến dùng thử
     expect(out).toEqual([{ t: 'h1', html: 'Tiêu hai' }, { t: 'p', html: 'Đoạn ba' }]);
   });
 
-  it('gõ đè: chữ mới nằm giữa phần trước và phần sau; ký tự đặc biệt được thoát', () => {
+  it('gõ đè: chữ mới nằm giữa phần trước và phần sau (chữ thường lưu nguyên, như dữ liệu cũ)', () => {
     const out = replaceAcross([...doc], 1, 4, 'Đoạn ', 'a<b', 'ba');
-    expect(out[1]).toEqual({ t: 'p', html: 'Đoạn a&lt;bba' });
+    expect(out[1]).toEqual({ t: 'p', html: 'Đoạn a<bba' });
     expect(out).toHaveLength(2);
   });
 
