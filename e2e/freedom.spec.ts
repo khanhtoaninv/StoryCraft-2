@@ -64,8 +64,8 @@ test.describe('kéo trên màn thao tác', () => {
     await addObjects(page, [box('A', 300, 300)]);
     await dragShift(page, 'A', 300, 70);
     expect(await objByName(page, 'A')).toMatchObject({ x: 600, y: 300 });
-    await dragShift(page, 'A', 40, 250);
-    expect(await objByName(page, 'A')).toMatchObject({ x: 600, y: 550 });
+    await dragShift(page, 'A', 40, 200);
+    expect(await objByName(page, 'A')).toMatchObject({ x: 600, y: 500 });
   });
   test('Shift + bấm không kéo vẫn thêm vào vùng chọn', async ({ page }) => {
     await createCourse(page);
@@ -78,16 +78,27 @@ test.describe('kéo trên màn thao tác', () => {
     await openSample(page);
     await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk1'));
     const root = (await objs(page)).find((o: any) => !o.parent && o.type === 'block');
+    // Một Block lớn trong Block gốc, hai đối tượng "Tự do trong Block" bên trong.
     await addObjects(page, [
-      box('TA', 0, 0, { parent: root.id, free: true, x: 100, y: 100 }),
-      box('TB', 0, 0, { parent: root.id, free: true, x: 500, y: 400 }),
+      {
+        id: 'o_big',
+        name: 'Big',
+        type: 'block',
+        parent: root.id,
+        order: 90,
+        sizing: { w: 'fill', h: 'fill' },
+        layout: { mode: 'flex', dir: 'column' },
+        img: undefined,
+      },
+      box('TA', 0, 0, { parent: 'o_big', order: 0, free: true, x: 100, y: 100 }),
+      box('TB', 0, 0, { parent: 'o_big', order: 1, free: true, x: 140, y: 400 }),
     ]);
-    const before = await objByName(page, 'TB');
+    await selectInTree(page, 'TB');
     // Đưa mép trái TB gần mép trái TA (lệch 3 đơn vị): layer thường sẽ hít, Task thì không.
     const ta = await rectOf(page, 'TA');
     const tb = await rectOf(page, 'TB');
     const r = await toScreen(page, tb.x + tb.w / 2, tb.y + tb.h / 2);
-    const to = await toScreen(page, ta.x + 3 + tb.w / 2, tb.y + tb.h / 2);
+    const to = await toScreen(page, tb.x - (tb.x - ta.x - 3) + tb.w / 2, tb.y + tb.h / 2);
     await page.mouse.move(r.x, r.y);
     await page.mouse.down();
     await page.mouse.move((r.x + to.x) / 2, r.y, { steps: 3 });
@@ -95,7 +106,9 @@ test.describe('kéo trên màn thao tác', () => {
     await expect(page.getByTestId('snap-guide')).toHaveCount(0);
     await page.mouse.up();
     const after = await objByName(page, 'TB');
-    expect(Math.abs(after.x - (before.x - (tb.x - ta.x) + 3))).toBeLessThanOrEqual(1);
+    // Không hít: lệch đúng 3 so với mép TA (bắt dính sẽ cho 0).
+    const taNow = await objByName(page, 'TA');
+    expect(Math.abs(after.x - taNow.x - 3)).toBeLessThanOrEqual(1);
   });
 });
 
@@ -266,10 +279,17 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
         ids.map(async (id) => (await frame(page).locator(`[data-oid="${id}"]`).boundingBox())!.x),
       );
     const order = (await run(page)).qs.q1.order;
-    const now = await xs();
-    // Chỗ thứ i (theo vị trí soạn) là đáp án order[i].
-    const sorted = [...now].sort((p, q) => p - q);
-    expect(order.map((id: string) => now[ids.indexOf(id)])).toEqual(sorted);
+    // Chỗ thứ i (theo vị trí soạn) là đáp án order[i]: các đáp án đã đổi chỗ cho nhau.
+    await expect
+      .poll(async () => {
+        const now = await xs();
+        const sorted = [...now].sort((p, q) => p - q);
+        return (
+          order.map((id: string) => Math.round(now[ids.indexOf(id)])).join() ===
+          sorted.map(Math.round).join()
+        );
+      })
+      .toBe(true);
   });
 });
 
@@ -408,8 +428,12 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
     await page.mouse.up();
     expect((await run(page)).qs.s.resp).toEqual(['1']);
-    const now = (await el(page, x).boundingBox())!;
-    expect(Math.abs(now.x + now.width / 2 - (to.x + to.width / 2))).toBeLessThan(4);
+    await expect
+      .poll(async () => {
+        const n = (await el(page, x).boundingBox())!;
+        return Math.abs(n.x + n.width / 2 - (to.x + to.width / 2));
+      })
+      .toBeLessThan(4);
     await frame(page).getByTestId('freedom-bar-s').getByTestId('freedom-submit').click();
     expect(await run(page)).toMatchObject({ complete: true, passed: true });
     await page.keyboard.press('Escape');

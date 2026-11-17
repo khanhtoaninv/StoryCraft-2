@@ -177,17 +177,16 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     if (!self || !root) return;
     const sr = self.getBoundingClientRect();
     const k = self.offsetWidth ? sr.width / self.offsetWidth : 1;
-    // Bỏ độ dời đang áp khi đo để có chỗ gốc của đáp án.
+    // Bỏ độ dời đang áp khi đo để có chỗ gốc của đáp án (áp lại ở cuối).
+    for (const [el] of applied.current) el.style.removeProperty('translate');
     const next: Record<string, Rect> = {};
     for (const key of allKeys) {
       const els = elementsOf(root, key, objs);
       const rects = els.map((el) => {
         const r = el.getBoundingClientRect();
-        const t = applied.current.get(el);
-        const [tx, ty] = t ? t.split(' ').map((v) => parseFloat(v) * k) : [0, 0];
         return {
-          x: (r.left - tx - sr.left) / k,
-          y: (r.top - ty - sr.top) / k,
+          x: (r.left - sr.left) / k,
+          y: (r.top - sr.top) / k,
           w: r.width / k,
           h: r.height / k,
         };
