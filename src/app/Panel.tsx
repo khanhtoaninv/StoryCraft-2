@@ -1403,7 +1403,7 @@ function Content({ o }: { o: Obj }) {
         label="Tải ảnh lên…"
         accept="image/*"
         testId="image-file"
-        className="ui-btn ui-btn--line pn-wide"
+        className="ui-btn ui-btn--line"
         onFile={(f) =>
           attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
             const its: ImageItem[] = d.img?.items?.length ? d.img.items : [{}];
@@ -1417,57 +1417,70 @@ function Content({ o }: { o: Obj }) {
         }
       />
     );
-    // Hàng Ảnh của khối đang chọn (bản 7): tên tệp, Phóng, Khung cắt, nút x bỏ ảnh (khối về màu nền).
-    const imageRows = item.src ? (
+    // Hàng Ảnh của khối đang chọn: chưa có ảnh thì nút Tải ảnh lên; có ảnh thì tên tệp, nút x bỏ ảnh
+    // (khối về màu nền), rồi Phóng ảnh, Khung cắt.
+    const imageRows = (
       <>
         <Row label="Ảnh">
-          <span className="pn-static" data-testid="image-name">
-            {assetName(item.src)}
-          </span>
-          <IconButton
-            icon="close"
-            label="Bỏ ảnh"
-            data-testid="image-remove"
-            onClick={async () => {
-              const r = await confirmDialog({
-                title: 'Bỏ ảnh của khối này?',
-                body: 'Khối trở về màu nền. Hoàn tác được bằng Ctrl Z.',
-                confirmLabel: 'Bỏ ảnh',
-                danger: true,
-              });
-              if (r.ok) setImageItem(o.id, { src: undefined, crop: undefined }, at);
-            }}
-          />
+          {item.src ? (
+            <>
+              <span className="pn-static" data-testid="image-name">
+                {assetName(item.src)}
+              </span>
+              <IconButton
+                icon="close"
+                label="Bỏ ảnh"
+                data-testid="image-remove"
+                onClick={async () => {
+                  const r = await confirmDialog({
+                    title: 'Bỏ ảnh của khối này?',
+                    body: 'Khối trở về màu nền. Hoàn tác được bằng Ctrl Z.',
+                    confirmLabel: 'Bỏ ảnh',
+                    danger: true,
+                  });
+                  if (r.ok) setImageItem(o.id, { src: undefined, crop: undefined }, at);
+                }}
+              />
+            </>
+          ) : (
+            upload
+          )}
         </Row>
-        <Row label="Phóng ảnh">
-          <NumberField
-            label="Phóng ảnh"
-            value={crop.zoom}
-            min={1}
-            max={2.5}
-            step={0.1}
-            onChange={(v) => setImageItem(o.id, { crop: { ...crop, zoom: v } }, at, `crop:${o.id}`)}
-          />
-        </Row>
-        <Row label="Khung cắt">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            onClick={() => store.select([o.id], { cropping: o.id })}
-          >
-            Chỉnh khung
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!item.crop}
-            onClick={() => setImageItem(o.id, { crop: undefined }, at)}
-          >
-            Đặt lại
-          </button>
-        </Row>
+        {item.src && (
+          <>
+            <Row label="Phóng ảnh">
+              <NumberField
+                label="Phóng ảnh"
+                value={crop.zoom}
+                min={1}
+                max={2.5}
+                step={0.1}
+                onChange={(v) =>
+                  setImageItem(o.id, { crop: { ...crop, zoom: v } }, at, `crop:${o.id}`)
+                }
+              />
+            </Row>
+            <Row label="Khung cắt">
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                onClick={() => store.select([o.id], { cropping: o.id })}
+              >
+                Chỉnh khung
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                disabled={!item.crop}
+                onClick={() => setImageItem(o.id, { crop: undefined }, at)}
+              >
+                Đặt lại
+              </button>
+            </Row>
+          </>
+        )}
       </>
-    ) : null;
+    );
     return (
       <Section title="Nội dung">
         <ItemList
@@ -1480,7 +1493,7 @@ function Content({ o }: { o: Obj }) {
           onRemove={(i) => void removeImageItem(o.id, i)}
         />
         <h4 className="pn-subhead">Nền</h4>
-        <StyleFields objs={[o]} adv={false} part="look" fillExtra={upload} lookExtra={imageRows} />
+        <StyleFields objs={[o]} adv={false} part="look" lookExtra={imageRows} />
         {at > 0 && <SyncFirstButton o={o} at={at} />}
         <Row label="Chữ trên hình">
           <TextField
@@ -2150,7 +2163,8 @@ export function Panel({ width }: { width: number }) {
       )}
       {one && <Content o={one} />}
       {one && <QuickActions o={one} />}
-      <StateSection objs={objs} />
+      {/* Quiz Card không có trạng thái Click / Selected / Disabled riêng: bỏ mục này (ý kiến dùng thử 17/11/2026). */}
+      {one?.type !== 'quizCard' && <StateSection objs={objs} />}
       {one && isCard && (
         // Card (đợt dùng thử C1-03): mọi thứ về âm nằm ở một cấp riêng trên breadcrumb.
         <button

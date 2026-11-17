@@ -113,7 +113,7 @@ export function placeBar(
 }
 
 /** Số nút tối đa theo chỗ có: đối tượng bé (< 120 px màn hình) chỉ 4 nút; luôn ít nhất 1. */
-export function barLimit(anchorW: number, fitted: number): number {
-  const cap = anchorW < 120 ? 4 : MAX_BAR;
+export function barLimit(anchorW: number, fitted: number, max = MAX_BAR): number {
+  const cap = anchorW < 120 ? 4 : max;
   return Math.max(1, Math.min(cap, fitted));
 }

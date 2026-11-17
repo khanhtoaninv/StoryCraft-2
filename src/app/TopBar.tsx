@@ -69,6 +69,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       id: `palette:${p.id}`,
       group: 'Bộ màu',
       label: `${p.name}${paletteName === p.name ? ' ✓' : ''}`,
+      swatches: [p.seed.primary, p.seed.secondary, p.seed.accent],
     })),
     {
       id: 'palette-custom',

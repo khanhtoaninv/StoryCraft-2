@@ -228,6 +228,7 @@ const PATHS = {
     </>
   ),
   shapeRect: <rect x="4" y="6" width="16" height="12" rx="1" />,
+  ratio: <path d="M4 7h16v10H4zM7 10v1.500M7 10h1.500M17 14v-1.500M17 14h-1.500" />,
   shapeCircle: <circle cx="12" cy="12" r="8" />,
   volume: (
     <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" />

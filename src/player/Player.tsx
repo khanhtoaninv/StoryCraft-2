@@ -409,6 +409,22 @@ export function Player({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptView?.ref, scriptView?.source, sound, course, rt]);
 
+  /** ✕ của menu dọc bên phải: đóng khung nổi trên cùng; không có khung nổi thì trả false. */
+  function closeFloatFirst(): boolean {
+    if (rt.getState().quick) {
+      closeQuick();
+      return true;
+    }
+    if (rt.getState().zoom) {
+      rt.closeZoom();
+      return true;
+    }
+    if (scriptOpen) {
+      setScriptOf(null);
+      return true;
+    }
+    return rt.closeTopFloat();
+  }
   function closeQuick() {
     setFullOf(null);
     setBigNote(null);
@@ -417,6 +433,22 @@ export function Player({
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
   const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;
   const zoomSrc = zoomItem?.src ? assetSrc(course, zoomItem.src) : null;
+  // Trình chiếu: thumbnail các hình của đối tượng; bấm thumbnail đổi hình đang xem.
+  const zoomThumbs =
+    st.zoomShow && zoomObj
+      ? (zoomObj.img?.items ?? []).flatMap((it, i) => {
+          const url = it.src ? assetSrc(course, it.src) : null;
+          return url
+            ? [
+                {
+                  src: url,
+                  active: i === (run.shown[zoomObj.id] ?? 0),
+                  onPick: () => rt.setShown(zoomObj.id, i),
+                },
+              ]
+            : [];
+        })
+      : undefined;
   const { w, h } = course.frame;
   const index = rt.slideIndex;
   const tools = toolsFor(slide);
@@ -450,7 +482,11 @@ export function Player({
           rt.showLayer(id);
         }}
         onInfo={(which) => rt.setInfo(lesson.id, info === which ? null : which)}
-        onClose={() => rt.closeLayer(lesson.id)}
+        onClose={() => {
+          // Có khung nổi đang mở (ảnh phóng to, Video, Note, Script, layer phụ): ✕ đóng khung nổi trước.
+          if (closeFloatFirst()) return;
+          rt.closeLayer(lesson.id);
+        }}
         play={{
           focus: rt.focusOn(lesson.id),
           onFocus: (on) => rt.setFocus(lesson.id, on),
@@ -607,6 +643,7 @@ export function Player({
                 bounds={zoomBounds}
                 full={zoomFull}
                 onFull={(full) => setZoomFullOf(full ? zoomKey : null)}
+                thumbs={zoomThumbs}
               />
             )}
             {note && !noteBig && quickObj && (

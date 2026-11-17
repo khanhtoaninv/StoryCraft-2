@@ -85,6 +85,7 @@ const ACTIONS: Record<string, { label: string; target: TargetKind; value: ValueK
   nextImage: { label: 'Hình / chữ kế tiếp', target: 'multi', value: 'step' },
   setImage: { label: 'Đổi hình / chữ', target: 'multi', value: 'index' },
   zoomObj: { label: 'Phóng to ảnh', target: 'image', value: 'none' },
+  slideshow: { label: 'Trình chiếu hình', target: 'multi', value: 'none' },
   setVar: { label: 'Đặt biến', target: 'var', value: 'var' },
   addVar: { label: 'Cộng biến', target: 'var', value: 'number' },
   toggleVar: { label: 'Đảo biến', target: 'var', value: 'none' },

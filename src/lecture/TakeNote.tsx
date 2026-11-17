@@ -6,6 +6,7 @@ import type { NoteBox } from '../core/storage';
 import type { Course, Layer } from '../core/types';
 import { DocEditor } from './DocEditor';
 import { docSizes } from './FloatView';
+import { LESSON_MENU_INSET } from './lessonLayout';
 import { CONTROL_PX } from './LayerMedia';
 import { colorOf, fontFamily, unit } from './theme';
 
@@ -131,8 +132,11 @@ export function noteEdVars(course: Course, pad: number): CSSProperties {
     '--ne-h1': `${sz.h1}px`,
     '--ne-pad': `${pad}px`,
     '--ne-gap': `${theme.tokens.space.sm * u}px`,
-    // Đồng bộ 10, D4.1: thanh soạn cao thêm 8.
-    '--ne-ctl': `${(CONTROL_PX * 0.8 + 8) * u}px`,
+    // Ý kiến dùng thử 17/11/2026 (D4.1): thanh soạn cao bằng hai lần khoảng từ mép trên khung tới tâm
+    // menu Task (cách mép `menuInset`, cao `CONTROL_PX`), để khung nhỏ chứa menu Task nằm chính giữa
+    // chiều cao thanh; nút và icon to lên theo tỉ lệ (nút = 0,73 chiều cao thanh).
+    '--ne-bar': `${(LESSON_MENU_INSET + CONTROL_PX / 2) * 2 * u}px`,
+    '--ne-ctl': `${(LESSON_MENU_INSET + CONTROL_PX / 2) * 2 * 0.73 * u}px`,
     '--ne-r': `${(theme.tokens.radius.card ?? 0) * u * 0.4}px`,
     '--ne-line': colorOf(theme, 'line'),
     '--ne-muted': colorOf(theme, 'muted'),

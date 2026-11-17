@@ -360,6 +360,30 @@ export function OptionPicMenu({
       >
         {op.img ? `Đổi ảnh (${assetName(op.img)})…` : 'Tải ảnh lên…'}
       </button>
+      {op.img && o.type === 'quizCard' && (
+        <Row label="Khung ảnh">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid={`opt-crop-${n}`}
+            title="Kéo để dời ảnh, cuộn để phóng"
+            onClick={() => {
+              store.select([o.id], { cropping: o.id, part: `opt:${op.id}` });
+              close?.();
+            }}
+          >
+            Chỉnh khung
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={!op.crop}
+            onClick={() => setCardPath(o.id, `${base}.crop`, null)}
+          >
+            Đặt lại
+          </button>
+        </Row>
+      )}
       <div className="pn-icons" role="group" aria-label="Icon" data-lecture="icons">
         {LECTURE_ICON_NAMES.map((name) => (
           <button
@@ -620,6 +644,15 @@ function PartSwitches({
                           },
                         )
                       }
+                    />
+                    {/* Giữ chỗ nút ›: công tắc thẳng hàng với các dòng phần ở trên. */}
+                    <IconButton
+                      icon="chevronRight"
+                      label=""
+                      aria-hidden="true"
+                      tabIndex={-1}
+                      disabled
+                      style={{ visibility: 'hidden' }}
                     />
                   </div>
                 ))}

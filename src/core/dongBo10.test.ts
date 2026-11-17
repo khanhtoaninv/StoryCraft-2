@@ -147,6 +147,20 @@ describe('Link nhúng', () => {
       'https://drive.google.com/file/d/F9/preview',
     );
     expect(embedHref('https://example.com/a')).toBe('https://example.com/a');
+    // Ý kiến dùng thử 17/11/2026: thêm các dịch vụ có địa chỉ nhúng chính thức.
+    expect(embedHref('https://vimeo.com/123456789')).toBe('https://player.vimeo.com/video/123456789');
+    expect(embedHref('https://www.loom.com/share/abc123def')).toBe(
+      'https://www.loom.com/embed/abc123def',
+    );
+    expect(embedHref('https://open.spotify.com/track/xyz')).toBe(
+      'https://open.spotify.com/embed/track/xyz',
+    );
+    expect(embedHref('https://docs.google.com/forms/d/e/FORMID/viewform')).toBe(
+      'https://docs.google.com/forms/d/e/FORMID/viewform?embedded=true',
+    );
+    expect(embedHref('https://www.google.com/maps?q=Hanoi')).toBe(
+      'https://maps.google.com/maps?q=Hanoi&output=embed',
+    );
   });
 });
 

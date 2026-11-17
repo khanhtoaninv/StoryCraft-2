@@ -1,7 +1,16 @@
 // Nút nghe ở góc đối tượng có âm (SPEC §10.2): bấm lần 1 phát, lần 2 dừng. Đang phát mà rê chuột
 // (hoặc đưa tiêu điểm) vào thì hiện thanh thời gian để tua, Tạm dừng, nghe lại, và nút Script
 // khi tệp âm có script (SPEC §12.4). Thanh điều khiển dùng chung cho đối tượng Audio.
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
 import type { Theme } from '../core/types';
 import type { AudioCtl } from './audio';
 import { LectureIcon } from './icons';
@@ -44,6 +53,95 @@ export function fitCtl(el: HTMLElement) {
   if (dx) el.style.transform = `translateX(${dx / scale}px)`;
 }
 
+/**
+ * Vẽ thanh điều khiển của nút loa thẳng trong khung slide (`.lt-frame`, cùng hệ tọa độ logic nên co giãn theo
+ * khung) với z-index rất cao, ngoài mọi layer và đối tượng: không bị đối tượng, Block hay layer khác che (đồng
+ * bộ 10, D2 / Tự quyết 16). Đặt cạnh nút `anchor` (mở về phía `side`), giữ trong khung (lật sang phía kia
+ * rồi đẩy vào). Hiện khi rê chuột / đưa tiêu điểm vào nút hoặc vào chính thanh; rời cả hai thì ẩn (trễ ngắn
+ * để chuột kịp đi từ nút sang thanh).
+ */
+function TopCtl({
+  anchor,
+  side,
+  size,
+  children,
+}: {
+  anchor: HTMLElement | null;
+  /** Phía của thanh so với nút: 'l' = bên trái nút, 'r' = bên phải. */
+  side: 'l' | 'r';
+  /** Cao của thanh (px logic): thanh thẳng hàng với nút. */
+  size: number;
+  children: ReactNode;
+}) {
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const hold = useCallback((on: boolean) => {
+    window.clearTimeout(timer.current);
+    if (on) setHover(true);
+    else timer.current = window.setTimeout(() => setHover(false), 120);
+  }, []);
+  useEffect(() => {
+    if (!anchor) return;
+    const enter = () => hold(true);
+    const leave = () => hold(false);
+    const on = (e: Event) => setFocus((e.target as HTMLElement).matches(':focus-visible'));
+    const off = () => setFocus(false);
+    const host = anchor.closest<HTMLElement>('.lt-badge--btn') ?? anchor;
+    host.addEventListener('pointerenter', enter);
+    host.addEventListener('pointerleave', leave);
+    host.addEventListener('focusin', on);
+    host.addEventListener('focusout', off);
+    return () => {
+      window.clearTimeout(timer.current);
+      host.removeEventListener('pointerenter', enter);
+      host.removeEventListener('pointerleave', leave);
+      host.removeEventListener('focusin', on);
+      host.removeEventListener('focusout', off);
+    };
+  }, [anchor, hold]);
+  const show = hover || focus;
+  const frame = anchor?.closest<HTMLElement>('.lt-frame') ?? null;
+  // Đặt thanh theo tọa độ logic của khung (ghi thẳng vào style, như `fitCtl`): cạnh nút, thẳng mép trên.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!show || !bar || !frame || !anchor) return;
+    const f = frame.getBoundingClientRect();
+    const k = f.width / (frame.offsetWidth || 1) || 1;
+    const a = anchor.getBoundingClientRect();
+    const w = bar.offsetWidth;
+    const h = bar.offsetHeight || size;
+    const W = frame.offsetWidth;
+    const H = frame.offsetHeight;
+    const aL = (a.left - f.left) / k;
+    const aR = (a.right - f.left) / k;
+    let left = side === 'l' ? aL - w : aR;
+    if (left < 0 || left + w > W) left = side === 'l' ? aR : aL - w; // lật sang phía kia của nút
+    left = Math.max(0, Math.min(left, W - w));
+    const top = Math.max(0, Math.min((a.top - f.top) / k, H - h));
+    bar.style.left = `${left}px`;
+    bar.style.top = `${top}px`;
+    bar.style.visibility = 'visible';
+    bar.dataset.flip = left !== (side === 'l' ? aL - w : aR) ? '1' : '';
+  });
+  if (!show || !frame) return null;
+  return createPortal(
+    <div
+      ref={barRef}
+      className="lt-top__ctl"
+      data-testid="audio-ctl-host"
+      style={{ left: 0, top: 0, height: size, visibility: 'hidden', fontSize: 16 * (size / 44) }}
+      onPointerEnter={() => hold(true)}
+      onPointerLeave={() => hold(false)}
+      {...stopEvents}
+    >
+      {children}
+    </div>,
+    frame,
+  );
+}
+
 /** Bảng điều khiển âm đang phát: thanh thời gian, Tạm dừng, Nghe lại, Script. */
 export function AudioCtlBar({
   ctl,
@@ -51,11 +149,14 @@ export function AudioCtlBar({
   u,
   theme,
   tint,
+  shown,
 }: {
   ctl: AudioCtl;
   playing: boolean;
   u: number;
   theme: Theme;
+  /** Vẽ ở lớp trên cùng (đã tự hiện / ẩn theo rê chuột): luôn hiện, đặt theo luồng thường. */
+  shown?: boolean;
   /** Màu icon, thanh thời gian, viền (đồng bộ 10: theo màu viền của nút); vắng mặt = `primary`. */
   tint?: string;
 }) {
@@ -94,6 +195,7 @@ export function AudioCtlBar({
     <span
       ref={ref}
       className="lt-badge__ctl"
+      data-shown={shown ? '1' : undefined}
       data-testid="audio-ctl"
       style={{
         height: size,
@@ -190,6 +292,7 @@ export function AudioBadge({
   const size = 44 * u;
   // Màu theo màu nền khối (đồng bộ 10); đang phát: đảo màu (xem `speakerColors`).
   const sc = speakerColors(theme, behind, playing);
+  const [btn, setBtn] = useState<HTMLButtonElement | null>(null);
   return (
     <span
       className="lt-badge lt-badge--btn"
@@ -202,6 +305,7 @@ export function AudioBadge({
       <button
         type="button"
         className="lt-badge__btn"
+        ref={setBtn}
         data-badge-btn={id}
         aria-label={playing ? 'Dừng âm' : 'Nghe'}
         aria-pressed={playing}
@@ -221,7 +325,10 @@ export function AudioBadge({
         <LectureIcon name={playing ? 'stop' : 'volume'} />
       </button>
       {playing && ctl && (
-        <AudioCtlBar ctl={ctl} playing={playing} u={u} theme={theme} tint={sc.ctl} />
+        // Thanh điều khiển vẽ ở lớp trên cùng của khung slide: không bị đối tượng, Block hay layer khác che.
+        <TopCtl anchor={btn} side={pos.endsWith('r') ? 'l' : 'r'} size={size}>
+          <AudioCtlBar ctl={ctl} playing={playing} u={u} theme={theme} tint={sc.ctl} shown />
+        </TopCtl>
       )}
     </span>
   );

@@ -632,6 +632,8 @@ export interface MenuItem {
   group?: string;
   /** Tên đọc cho trình đọc màn hình khi nhãn ngắn cần ngữ cảnh nhóm. */
   ariaLabel?: string;
+  /** Các ô màu nhỏ hiện sau nhãn (ví dụ 3 màu gốc của một bộ màu), để nhìn thấy màu ngay. */
+  swatches?: string[];
 }
 /** Danh sách thả xuống đơn giản; dùng cho nút tách và menu course. */
 export function Menu({
@@ -682,6 +684,13 @@ export function Menu({
             }}
           >
             {it.label}
+            {it.swatches && (
+              <span className="ui-menu__swatches" aria-hidden="true">
+                {it.swatches.map((c, k) => (
+                  <i key={k} style={{ background: c }} />
+                ))}
+              </span>
+            )}
           </button>
         </Fragment>
       ))}

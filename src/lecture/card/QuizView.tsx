@@ -187,7 +187,7 @@ function OptPic({ env, o, iconFirst }: { env: CardEnv; o: QOption; iconFirst?: b
     </span>
   ) : null;
   if (iconFirst && icon) return icon;
-  if (o.img) return <Pic env={env} src={o.img} className="lq-opt__img" />;
+  if (o.img) return <Pic env={env} src={o.img} className="lq-opt__img" crop={o.crop} />;
   if (icon) return icon;
   if (o.emoji) return <span className="lq-opt__emoji">{o.emoji}</span>;
   // Ô trống: hình đại diện, chờ tải ảnh / chọn icon.

@@ -53,8 +53,6 @@ export function FloatFrame({
   const maxH = full ? h : lim ? lim.h : h * 0.8;
   const bw = Math.min(maxW, maxH * ratio);
   const bh = bw / ratio;
-  // Trong Task, ✕ ở toàn màn hình thu về khung nổi trong khung bài học; ✕ lần nữa mới đóng.
-  const close = bounds && full ? () => onFull(false) : onClose;
   return (
     <div
       className="lt-float"
@@ -104,15 +102,18 @@ export function FloatFrame({
           onClick={() => onFull(!full)}
           testId="float-full"
         />
-        <ControlButton
-          theme={theme}
-          u={u}
-          icon="close"
-          label={bounds && full ? 'Thu về khung' : 'Đóng'}
-          plain
-          onClick={close}
-          testId="float-close"
-        />
+        {/* Khung nổi trong Task: không có ✕ riêng; đóng bằng ✕ của menu dọc bên phải hoặc bấm vùng tối. */}
+        {!bounds && (
+          <ControlButton
+            theme={theme}
+            u={u}
+            icon="close"
+            label="Đóng"
+            plain
+            onClick={onClose}
+            testId="float-close"
+          />
+        )}
       </div>
     </div>
   );

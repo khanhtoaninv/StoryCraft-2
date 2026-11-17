@@ -188,6 +188,13 @@
   grid-auto-rows: minmax(3.2em, 1fr);
   align-content: stretch;
 }
+/* `.lq button { color: inherit }` (độ ưu tiên cao hơn `.lq-opt`) làm chữ đáp án lấy màu chữ của card: card đổi
+   sang nền đậm thì chữ trắng nằm trên ô đáp án trắng. Nâng độ ưu tiên để chữ luôn theo `--lq-ink`
+   (tính từ nền ô đáp án). Nút tròn (↻ Làm lại) có nền ô đáp án nên cũng theo `--lq-ink`. */
+.lq .lq-opt,
+.lq .lq-icon {
+  color: var(--lq-ink, inherit);
+}
 .lq-opt {
   display: flex;
   align-items: center;

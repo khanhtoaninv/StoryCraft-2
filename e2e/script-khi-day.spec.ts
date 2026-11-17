@@ -265,7 +265,7 @@ test('khi dạy: nút loa của Text có nút Script khi tệp có script; tệp
   const badge = frame(page).locator('[data-badge-btn="o_txt"]');
   await badge.click();
   await badge.hover();
-  await frame(page).locator('[data-oid="o_txt"]').getByTestId('audio-script').click();
+  await frame(page).getByTestId('audio-script').click();
   await expect(qs(page)).toBeVisible();
   await page.getByTestId('float-close').click();
   await expect(qs(page)).toHaveCount(0);
@@ -273,7 +273,7 @@ test('khi dạy: nút loa của Text có nút Script khi tệp có script; tệp
   const badge2 = frame(page).locator('[data-badge-btn="o_txt2"]');
   await badge2.click();
   await badge2.hover();
-  const ctl2 = frame(page).locator('[data-oid="o_txt2"]').getByTestId('audio-ctl');
+  const ctl2 = frame(page).getByTestId('audio-ctl');
   await expect(ctl2).toBeVisible();
   await expect(ctl2.getByTestId('audio-script')).toHaveCount(0);
 });

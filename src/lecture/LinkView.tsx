@@ -28,9 +28,43 @@ export function embedHref(href: string): string {
     const id = u.searchParams.get('v') ?? u.pathname.match(/^\/shorts\/([^/]+)/)?.[1];
     if (id) return `https://www.youtube.com/embed/${id}`;
   }
+  if (host === 'docs.google.com' && /^\/forms\/d\/e\/[^/]+\/viewform/.test(u.pathname)) {
+    u.searchParams.set('embedded', 'true');
+    return u.toString();
+  }
   if (host === 'docs.google.com' || host === 'drive.google.com') {
     const m = u.pathname.match(/^(.*\/d\/[^/]+)/);
     if (m) return `${u.origin}${m[1]}/preview`;
+  }
+  // Các dịch vụ có địa chỉ nhúng chính thức (không cần khóa API).
+  if (host === 'vimeo.com') {
+    const id = u.pathname.match(/^\/(?:channels\/[^/]+\/)?(\d{5,})/)?.[1];
+    if (id) return `https://player.vimeo.com/video/${id}`;
+  }
+  if (host === 'loom.com') {
+    const id = u.pathname.match(/^\/share\/([\w-]+)/)?.[1];
+    if (id) return `https://www.loom.com/embed/${id}`;
+  }
+  if (host === 'dailymotion.com') {
+    const id = u.pathname.match(/^\/video\/([\w]+)/)?.[1];
+    if (id) return `https://www.dailymotion.com/embed/video/${id}`;
+  }
+  if (host === 'open.spotify.com' && !u.pathname.startsWith('/embed')) {
+    return `https://open.spotify.com/embed${u.pathname}`;
+  }
+  if (host === 'soundcloud.com' && u.pathname.split('/').filter(Boolean).length >= 2) {
+    return `https://w.soundcloud.com/player/?url=${encodeURIComponent(href)}`;
+  }
+  if (host === 'figma.com' && /^\/(file|design|proto|board)\//.test(u.pathname)) {
+    return `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(href)}`;
+  }
+  if (host === 'canva.com' && /^\/design\/[^/]+\/[^/]+\/(view|watch)/.test(u.pathname)) {
+    u.searchParams.set('embed', '');
+    return u.toString().replace('embed=', 'embed');
+  }
+  if ((host === 'google.com' || host === 'maps.google.com') && u.pathname.startsWith('/maps')) {
+    const q = u.searchParams.get('q') ?? u.pathname.match(/^\/maps\/place\/([^/]+)/)?.[1];
+    if (q) return `https://maps.google.com/maps?q=${encodeURIComponent(decodeURIComponent(q))}&output=embed`;
   }
   return href;
 }

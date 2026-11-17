@@ -214,7 +214,8 @@ test('D4 (dạy): đang nghe, rê chuột vào nút loa hiện thanh thời gian
 }) => {
   await playSetup(page);
   const badge = pobj(page, 'o_pic').locator('.lt-badge');
-  const ctl = pobj(page, 'o_pic').getByTestId('audio-ctl');
+  // Thanh điều khiển của nút loa vẽ ở lớp trên cùng của khung (không nằm trong đối tượng).
+  const ctl = page.getByTestId('audio-ctl');
   await expect(ctl).toHaveCount(0); // chưa phát thì chưa có
   await pobj(page, 'o_pic').getByRole('button', { name: 'Nghe' }).click();
   await page.mouse.move(5, 5);

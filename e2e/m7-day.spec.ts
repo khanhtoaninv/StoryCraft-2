@@ -138,7 +138,8 @@ test('3a. Xem nhanh Video, phóng to ảnh, Icon Note hiện trong khung bài h�
   await expect(video).toHaveAttribute('data-bounded', '1');
   await covers(video.getByTestId('float-dim'), box(page));
   await within(video.locator('.lt-float__box'), box(page));
-  await expect(video.getByTestId('float-close')).toBeVisible();
+  // Trong Task: không có ✕ riêng; đóng bằng ✕ của menu dọc hoặc bấm vùng tối.
+  await expect(video.getByTestId('float-close')).toHaveCount(0);
   // Menu phải vẫn bấm được: sang Task 2 thì khung nổi đóng (Video dừng theo).
   await nums(page).nth(1).click();
   await expect(video).toHaveCount(0);
@@ -154,7 +155,7 @@ test('3a. Xem nhanh Video, phóng to ảnh, Icon Note hiện trong khung bài h�
   const zoom = frame(page).getByTestId('zoom-view');
   await expect(zoom).toBeVisible();
   await covers(zoom, box(page));
-  await zoom.getByTestId('zoom-close').click();
+  await frame(page).getByTestId('lesson-close').click();
   await expect(zoom).toHaveCount(0);
 
   // Icon Note: khung nhỏ cạnh nút rồi khung Note, đều trong khung bài học.
@@ -187,7 +188,7 @@ test('3b. Script của audio hiện trong khung bài học, có ✕', async ({ p
   await expect(script).toHaveAttribute('data-bounded', '1');
   await covers(script.getByTestId('float-dim'), box(page));
   await within(script.locator('.lt-float__box'), box(page));
-  await script.getByTestId('float-close').click();
+  await frame(page).getByTestId('lesson-close').click();
   await expect(script).toHaveCount(0);
   expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk1']);
 });
@@ -245,13 +246,13 @@ test('4. Toàn màn hình của khung nổi phủ cả màn hình; ✕ / Esc thu
   // Ở toàn màn hình không đổi Task được bằng phím.
   await page.keyboard.press('Alt+ArrowDown');
   expect((await play(page)).cur).toEqual({ ly_lesson: 'tk1' });
-  // ✕ thu về khung nổi trong khung bài học.
-  await video.getByTestId('float-close').click();
+  // Nút toàn màn hình thu về khung nổi trong khung bài học (không có ✕ riêng).
+  await video.getByTestId('float-full').click();
   await expect(video).toBeVisible();
   await expect(video).not.toHaveAttribute('data-full', '1');
   await covers(video.getByTestId('float-dim'), box(page));
-  // ✕ lần nữa mới đóng; vẫn đứng ở Task 1.
-  await video.getByTestId('float-close').click();
+  // ✕ của menu dọc đóng khung nổi; vẫn đứng ở Task 1.
+  await frame(page).getByTestId('lesson-close').click();
   await expect(video).toHaveCount(0);
   expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk1']);
 
@@ -270,9 +271,9 @@ test('4. Toàn màn hình của khung nổi phủ cả màn hình; ✕ / Esc thu
   const zoom = frame(page).getByTestId('zoom-view');
   await zoom.getByTestId('zoom-full').click();
   await covers(zoom, frame(page));
-  await zoom.getByTestId('zoom-close').click();
+  await zoom.getByTestId('zoom-full').click();
   await covers(zoom, box(page));
-  await zoom.getByTestId('zoom-close').click();
+  await frame(page).getByTestId('lesson-close').click();
   await expect(zoom).toHaveCount(0);
 });
 

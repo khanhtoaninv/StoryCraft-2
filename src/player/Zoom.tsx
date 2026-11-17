@@ -15,9 +15,12 @@ export function ZoomView({
   bounds,
   full,
   onFull,
+  thumbs,
 }: {
   course: Course;
   src: string;
+  /** Trình chiếu: thumbnail các hình ở dưới, bấm để xem hình đó. */
+  thumbs?: { src: string; active: boolean; onPick: () => void }[];
   onClose: () => void;
   /**
    * Ảnh phóng to từ Task (SPEC §6.11): khung chỉ phủ khung nội dung của bài học, có nút toàn màn
@@ -38,8 +41,10 @@ export function ZoomView({
     setZoom(next);
     if (next === 1) setPos({ x: 0, y: 0 });
   };
+  const moved = useRef(false);
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
+    moved.current = false;
     const r = e.currentTarget.getBoundingClientRect();
     // Tỉ lệ px màn hình → đơn vị logic của khung.
     drag.current = {
@@ -54,6 +59,7 @@ export function ZoomView({
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
+    if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) moved.current = true;
     setPos({ x: d.px + (e.clientX - d.x) * d.k, y: d.py + (e.clientY - d.y) * d.k });
   };
   const pad = theme.tokens.space.md * u;
@@ -77,7 +83,12 @@ export function ZoomView({
       }}
       onPointerDown={down}
       onPointerMove={move}
-      onPointerUp={() => (drag.current = null)}
+      onPointerUp={(e) => {
+        const wasDrag = moved.current;
+        drag.current = null;
+        // Bấm (không kéo) vào vùng tối quanh ảnh thì đóng.
+        if (!wasDrag && bounds && e.target === e.currentTarget) onClose();
+      }}
       onWheel={(e) => change(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))}
     >
       <img
@@ -86,6 +97,32 @@ export function ZoomView({
         draggable={false}
         style={{ translate: `${pos.x}px ${pos.y}px`, scale: String(zoom) }}
       />
+      {thumbs && thumbs.length > 1 && (
+        <div
+          className="lt-zoom__thumbs"
+          data-testid="zoom-thumbs"
+          style={{ bottom: pad, gap: theme.tokens.space.sm * u }}
+        >
+          {thumbs.map((t, i) => (
+            <button
+              key={i}
+              type="button"
+              className="lt-zoom__thumb"
+              aria-label={`Hình ${i + 1}`}
+              aria-pressed={t.active}
+              data-active={t.active ? '1' : undefined}
+              style={{
+                height: (theme.tokens.space.xl ?? 40) * 2 * u,
+                borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.5,
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={t.onPick}
+            >
+              <img src={t.src} alt="" draggable={false} />
+            </button>
+          ))}
+        </div>
+      )}
       <div
         className="lt-zoom__bar"
         style={{ right: pad, top: pad, gap: theme.tokens.space.sm * u }}
@@ -119,15 +156,18 @@ export function ZoomView({
             testId="zoom-full"
           />
         )}
-        <ControlButton
-          theme={theme}
-          u={u}
-          icon="close"
-          label={bounds && full ? 'Thu về khung' : 'Đóng ảnh'}
-          plain
-          onClick={bounds && full && onFull ? () => onFull(false) : onClose}
-          testId="zoom-close"
-        />
+        {/* Trong Task: không có ✕ riêng; đóng bằng ✕ của menu dọc bên phải hoặc bấm vùng tối. */}
+        {!bounds && (
+          <ControlButton
+            theme={theme}
+            u={u}
+            icon="close"
+            label="Đóng ảnh"
+            plain
+            onClick={onClose}
+            testId="zoom-close"
+          />
+        )}
       </div>
     </div>
   );

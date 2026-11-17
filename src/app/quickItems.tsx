@@ -79,6 +79,8 @@ import { geom } from './geom';
 import {
   addAudioFile,
   createOwnedLayer,
+  hasSelfClick,
+  toggleSelfClick,
   removeAudioAt,
   setAudioFileAt,
   setConfig,
@@ -116,6 +118,8 @@ function previewItem(o: Obj, prio: number, ref: AudioRef | null): QItem[] {
     {
       id: 'preview',
       label: on ? '■ Dừng' : '▶ Nghe thử',
+      icon: on ? undefined : 'play',
+      node: on ? <span aria-hidden="true">■</span> : undefined,
       title: 'Nghe thử âm của đối tượng (chỉ khi soạn)',
       prio,
       pressed: on,
@@ -228,13 +232,6 @@ const colorChip = (color: string | null): ReactNode => (
     style={{ background: color ?? undefined }}
   />
 );
-/** "+ [icon]" trên thanh (ví dụ "+ Hình", "+ Audio"). */
-const plusIcon = (icon: IconName): ReactNode => (
-  <span className="qm-plus">
-    +<Icon name={icon} />
-  </span>
-);
-
 /** Mở hộp chọn tệp của trình duyệt (không cần ô ẩn trong trang). */
 export function pickFile(accept: string, onFile: (f: File) => void) {
   const input = document.createElement('input');
@@ -260,6 +257,8 @@ export interface QuickCtx {
   title: string;
   items: QItem[];
   menu: MenuEntry[];
+  /** Số nút tối đa trên thanh (mặc định `MAX_BAR`); Hình và Text dùng 8 để đủ hàng nút đã chốt. */
+  max?: number;
 }
 
 const styleOf = (o: Obj) => (o.style ?? {}) as ObjStyle;
@@ -502,7 +501,7 @@ function textItems(objs: Obj[]): QItem[] {
     },
   );
   if (objs.length === 1)
-    list.push(...previewItem(o, 15, objAudio(o, shownAt)).map((i) => ({ ...i, more: true })));
+    list.push(...previewItem(o, 7, objAudio(o, shownAt)));
   return list;
 }
 
@@ -515,6 +514,43 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   const ratio = (o.img?.ratio as ImageRatio | undefined) ?? 'free';
   const shape = o.img?.shape ?? 'rect';
   const list: QItem[] = [];
+  // Thứ tự thanh (ý kiến dùng thử 17/11/2026): ‹ Hình x/y ▾ ›, Hình dạng, Tỷ lệ, Màu nền, Ảnh, Text,
+  // Audio, Nghe thử (nếu có), Trigger, ⋯. Toàn bằng icon.
+  list.push({
+    id: 'shape',
+    label: 'Dạng hình',
+    icon: shape === 'circle' ? 'shapeCircle' : 'shapeRect',
+    title: shape === 'circle' ? 'Dạng hình: tròn' : 'Dạng hình: chữ nhật',
+    prio: 1,
+    multi: true,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={[
+          { label: 'Chữ nhật', pressed: shape === 'rect', run: () => setImageShape(ids, 'rect') },
+          { label: 'Tròn', pressed: shape === 'circle', run: () => setImageShape(ids, 'circle') },
+        ]}
+      />
+    )),
+  });
+  list.push({
+    id: 'ratio',
+    label: 'Tỉ lệ',
+    icon: 'ratio',
+    title: `Tỉ lệ hình: ${ratio === 'free' ? 'Tự do' : ratio}`,
+    prio: 2,
+    multi: true,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={(['free', '1:1', '4:3', '3:4', '16:9'] as ImageRatio[]).map((r) => ({
+          label: r === 'free' ? 'Tự do' : r,
+          pressed: ratio === r,
+          run: () => setImageRatio(ids, r),
+        }))}
+      />
+    )),
+  });
   // Bản 7 (đồng bộ 10, A2): màu nền của khối đang hiện; ảnh (nếu có) phủ lên.
   const look = ownStyle(o, at) ?? {};
   list.push({
@@ -523,7 +559,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     node: colorChip(
       colorOf(store.course.theme, (look.fill as string | undefined) ?? 'token:color.secondary'),
     ),
-    prio: 1,
+    prio: 3,
     multi: true,
     pop: pop((close) => (
       <Swatches
@@ -537,7 +573,6 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     id: 'changeImage',
     icon: 'image',
     label: item.src ? 'Đổi ảnh…' : 'Tải ảnh lên…',
-    text: item.src ? 'Đổi ảnh' : 'Tải ảnh lên',
     prio: 4,
     run: () =>
       pickFile('image/*', (f) =>
@@ -556,48 +591,12 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     list.push({
       id: 'crop',
       label: 'Chỉnh khung ảnh',
-      prio: 5,
+      prio: 11,
+      more: true,
       run: () => store.select([o.id], { cropping: o.id }),
     });
-  list.push(
-    {
-      id: 'ratio',
-      label: 'Tỉ lệ',
-      text: `${ratio === 'free' ? 'Tự do' : ratio} ▾`,
-      prio: 3,
-      multi: true,
-      pop: pop((close) => (
-        <Choices
-          close={close}
-          list={(['free', '1:1', '4:3', '3:4', '16:9'] as ImageRatio[]).map((r) => ({
-            label: r === 'free' ? 'Tự do' : r,
-            pressed: ratio === r,
-            run: () => setImageRatio(ids, r),
-          }))}
-        />
-      )),
-    },
-    {
-      id: 'shape',
-      label: 'Dạng hình',
-      icon: shape === 'circle' ? 'shapeCircle' : 'shapeRect',
-      title: shape === 'circle' ? 'Dạng hình: tròn' : 'Dạng hình: chữ nhật',
-      prio: 4,
-      multi: true,
-      pop: pop((close) => (
-        <Choices
-          close={close}
-          list={[
-            { label: 'Chữ nhật', pressed: shape === 'rect', run: () => setImageShape(ids, 'rect') },
-            { label: 'Tròn', pressed: shape === 'circle', run: () => setImageShape(ids, 'circle') },
-          ]}
-        />
-      )),
-    },
-  );
   if (objs.length === 1) {
-    // Bộ chuyển ‹ Hình x / y › (kiểm tay 0.6.21 C4): ‹ › hai bên ô hình; ô hình có biểu tượng ảnh,
-    // bấm mở bảng màu (hình màu đặc) và "Tải ảnh lên" cho hình đang hiện.
+    // Bộ chuyển ‹ Hình x / y › (kiểm tay 0.6.21 C4): ‹ › hai bên ô hình.
     // Đồng bộ 10, A2: ‹ Hình x/y ▾ › luôn có; ▾ mở danh sách Hình và "+ Hình" ở cuối.
     const n = Math.max(1, items.length);
     list.unshift(
@@ -641,31 +640,81 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
         run: () => showItem(o.id, at + 1),
       },
     );
-  }
-  if (objs.length === 1) {
     // Chữ trên hình sửa tại chỗ (như Canva: nháy đúp ảnh vẫn là cắt ảnh).
     list.push({
       id: 'editImgText',
       icon: 'text',
       label: item.text ? 'Sửa chữ' : '+ Text',
       title: 'Sửa chữ trên hình tại chỗ',
-      prio: 2,
+      prio: 5,
       run: () => {
         if (!item.text) setImageItem(o.id, { text: 'Chữ' }, at);
         store.select([o.id], { editing: o.id, editPath: 'img.text' });
       },
     });
-    list.push(...previewItem(o, 6, objAudio(o, at)));
   }
   list.push({
     id: 'imageAudio',
-    node: plusIcon('volume'),
+    icon: 'volume',
     label: '+ Audio',
     title: 'Tải audio cho hình đang hiện',
     prio: 6,
     run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
   });
+  if (objs.length === 1) {
+    list.push(...previewItem(o, 7, objAudio(o, at)));
+    list.push(imageTriggerItem(o, items.length, 8));
+  }
   return list;
+}
+
+/**
+ * Trigger của Hình (quick menu): các lựa chọn nhanh khi bấm vào Hình: phóng to, Hình kế tiếp,
+ * trình chiếu, mở Layer; "+ Trigger mới" thêm trigger trống rồi chỉnh ở Panel.
+ */
+function imageTriggerItem(o: Obj, count: number, prio: number): QItem {
+  const slide = store.slide;
+  const layers = slide.layers.filter((l) => !l.base);
+  const on = (action: string) => hasSelfClick(slide, o.id, action);
+  const multi = count > 1;
+  return {
+    id: 'trigger',
+    label: 'Trigger khi bấm',
+    icon: 'trigger',
+    title: 'Trigger: việc xảy ra khi bấm vào hình',
+    prio,
+    pop: pop((close) => (
+      <Choices
+        close={close}
+        list={[
+          {
+            label: 'Bấm để phóng to',
+            pressed: on('zoomObj'),
+            run: () => toggleSelfClick(o.id, 'zoomObj', 'Phóng to khi bấm'),
+          },
+          ...(multi
+            ? [
+                {
+                  label: 'Bấm để Hình kế tiếp',
+                  pressed: on('nextImage'),
+                  run: () => toggleSelfClick(o.id, 'nextImage', 'Hình kế tiếp khi bấm', 'next'),
+                },
+                {
+                  label: 'Bấm để trình chiếu',
+                  pressed: on('slideshow'),
+                  run: () => toggleSelfClick(o.id, 'slideshow', 'Trình chiếu khi bấm'),
+                },
+              ]
+            : []),
+          ...layers.map((l) => ({
+            label: `Bấm để mở layer "${l.name}"`,
+            run: () => void addClickTrigger(o.id, l.id),
+          })),
+          { label: '+ Trigger mới (chỉnh ở Panel)', run: () => void addClickTrigger(o.id, null) },
+        ]}
+      />
+    )),
+  };
 }
 
 /** "+ Trigger khi bấm": popover chọn layer sẽ hiện (chi tiết chỉnh ở Panel › Trigger). */
@@ -1868,7 +1917,7 @@ export function quickContext(): QuickCtx | null {
     else items = typeItems(one.type, [one], s.shown);
     const inBlock = inBlockItem([one]);
     if (inBlock) items = [...items, inBlock];
-    return { kind, title, items, menu };
+    return { kind, title, items, menu, max: one.type === 'image' || one.type === 'text' ? 8 : undefined };
   }
 
   // Nhiều đối tượng: cả nhóm (cùng `group`), cùng loại, hay lẫn loại.

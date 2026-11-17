@@ -477,6 +477,19 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.ui-menu__swatches {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: var(--ui-space-2);
+  vertical-align: middle;
+}
+.ui-menu__swatches > i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--ui-border);
+}
 .ui-menu__group {
   margin-top: var(--ui-space-1);
   padding: var(--ui-space-1) var(--ui-space-2) 2px;

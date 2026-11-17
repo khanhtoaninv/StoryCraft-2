@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react';
 import type { Course } from '../core/types';
@@ -62,6 +63,79 @@ const KINDS: { value: string; label: string }[] = [
   { value: 'h2', label: 'Tiêu đề 2' },
   { value: 'h3', label: 'Tiêu đề 3' },
 ];
+/** Hộp chọn kiểu khối tự vẽ (Đoạn, Tiêu đề 1–3) cho trình soạn trong khung bài giảng. */
+function KindPick({
+  prefix,
+  value,
+  disabled,
+  onPick,
+}: {
+  prefix: string;
+  value: string;
+  disabled: boolean;
+  onPick: (kind: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpen(false);
+    };
+    window.addEventListener('pointerdown', off);
+    window.addEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('pointerdown', off);
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [open]);
+  const cur = KINDS.find((k) => k.value === value) ?? KINDS[0];
+  // Bấm không cướp con trỏ của vùng soạn: đổi kiểu áp cho khối đang gõ.
+  const keepCaret = (e: ReactMouseEvent) => e.preventDefault();
+  return (
+    <span className={`${prefix}__kindbox`} ref={box}>
+      <button
+        type="button"
+        role="combobox"
+        className={`${prefix}__kind`}
+        aria-label="Kiểu khối"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title="Kiểu chữ của khối đang gõ"
+        disabled={disabled}
+        onMouseDown={keepCaret}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{cur.label}</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <ul className={`${prefix}__kindlist`} role="listbox" aria-label="Kiểu khối">
+          {KINDS.map((k) => (
+            <li key={k.value} role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected={k.value === value}
+                data-kind={k.value}
+                onMouseDown={keepCaret}
+                onClick={() => {
+                  setOpen(false);
+                  onPick(k.value);
+                }}
+              >
+                {k.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
+  );
+}
 /** Icon SVG của thanh soạn (cỡ theo chữ của thanh: 1,15em). */
 const docSvg = (d: string) => (
   <svg
@@ -812,20 +886,31 @@ export function DocEditor({
   return (
     <div className={prefix} style={style} ref={rootRef} data-doc-editor>
       <div className={`${prefix}__bar`} role="toolbar" aria-label={`Thanh soạn của ${label}`}>
-        <select
-          className={`${prefix}__kind ${selectClass}`.trim()}
-          aria-label="Kiểu khối"
-          title="Kiểu chữ của khối đang gõ"
-          disabled={!curBlock || isAtom(curBlock)}
-          value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
-          onChange={(e) => setKind(e.target.value)}
-        >
-          {KINDS.map((k) => (
-            <option key={k.value} value={k.value}>
-              {k.label}
-            </option>
-          ))}
-        </select>
+        {prefix === 'lt-noteed' ? (
+          // Trong khung bài giảng (bị thu / phóng theo khung): hộp chọn tự vẽ để danh sách cùng tỉ lệ, cùng
+          // cỡ chữ với ô đang hiện; danh sách của <select> hệ thống luôn vẽ cỡ thật, to gấp nhiều lần.
+          <KindPick
+            prefix={prefix}
+            disabled={!curBlock || isAtom(curBlock)}
+            value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
+            onPick={setKind}
+          />
+        ) : (
+          <select
+            className={`${prefix}__kind ${selectClass}`.trim()}
+            aria-label="Kiểu khối"
+            title="Kiểu chữ của khối đang gõ"
+            disabled={!curBlock || isAtom(curBlock)}
+            value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
+            onChange={(e) => setKind(e.target.value)}
+          >
+            {KINDS.map((k) => (
+              <option key={k.value} value={k.value}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        )}
         {addFile && (
           <span className={`${prefix}__grp`} role="group" aria-label="Chèn ảnh, audio, video">
             {(['image', 'audio', 'video'] as const).map((kind) => (

@@ -97,7 +97,8 @@ export function QuickMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
-  const [fit, setFit] = useState(MAX_BAR);
+  const maxBar = ctx?.max ?? MAX_BAR;
+  const [fit, setFit] = useState(maxBar);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [popup, setPopup] = useState<PopState | null>(null);
   const key = ctx ? `${ctx.kind}:${ctx.title}:${ctx.items.map((i) => i.id).join(',')}` : '';
@@ -106,7 +107,7 @@ export function QuickMenu({
     // Đổi ngữ cảnh: đo lại số nút vừa chỗ, đóng popover của ngữ cảnh cũ (menu dọc giữ: chuột phải
     // chọn đối tượng rồi mới mở menu trong cùng một lần bấm).
     setLastKey(key);
-    setFit(MAX_BAR);
+    setFit(maxBar);
     setPopup(null);
   }
 
@@ -114,7 +115,7 @@ export function QuickMenu({
   useEffect(() => () => previewSound.stop(), [key]);
 
   const anchorW = anchor ? anchor.w * scale : 0;
-  const limit = barLimit(anchorW, fit);
+  const limit = barLimit(anchorW, fit, maxBar);
   const { bar, rest } = ctx ? splitBar(ctx.items, limit) : { bar: [], rest: [] };
   const objectEntries = ctx ? [...overflowEntries(rest), ...ctx.menu] : [];
 

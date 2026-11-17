@@ -96,6 +96,32 @@ export function setZoomOnClick(objId: string, on: boolean) {
   });
 }
 
+/** Trigger click của đối tượng chạy `action` trên chính nó (không đích): phóng to, hình kế tiếp, trình chiếu. */
+export function hasSelfClick(slide: Slide, objId: string, action: string): boolean {
+  return slide.triggers.some(
+    (t) => t.event === 'click' && t.source === objId && t.action === action && !t.target,
+  );
+}
+
+/** Bật / tắt một trigger click tự tác động lên chính đối tượng (quick menu › Trigger). */
+export function toggleSelfClick(objId: string, action: string, label: string, value: unknown = null) {
+  editSlide(label, (sl) => {
+    const mine = (t: Trigger) =>
+      t.event === 'click' && t.source === objId && t.action === action && !t.target;
+    if (sl.triggers.some(mine)) sl.triggers = sl.triggers.filter((t) => !mine(t));
+    else
+      sl.triggers.push({
+        id: newId('t'),
+        event: 'click',
+        source: objId,
+        action,
+        target: null,
+        value,
+        conds: [],
+      });
+  });
+}
+
 // ---------- Biến ----------
 
 const VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;

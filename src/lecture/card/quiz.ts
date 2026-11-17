@@ -32,6 +32,8 @@ export interface QOption {
   id: string;
   text?: string | null;
   img?: string | null;
+  /** Khung cắt ảnh của đáp án (như ảnh câu hỏi): x, y = điểm neo 0–100 %, zoom 1–2,5. */
+  crop?: { x: number; y: number; zoom: number } | null;
   /** Icon của bộ icon bài giảng (mẫu "chọn hình"): dùng khi chưa có ảnh. */
   icon?: string | null;
   emoji?: string | null;

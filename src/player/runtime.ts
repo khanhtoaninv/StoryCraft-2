@@ -52,6 +52,8 @@ export interface RunState {
   runs: Record<string, SlideRun>;
   /** Hình đang phóng to toàn màn hình. */
   zoom: string | null;
+  /** Đang trình chiếu (khung phóng to có thumbnail các hình bên dưới để chọn hình xem). */
+  zoomShow?: boolean;
   /** Đối tượng đang mở ở khung nổi (SPEC §10.4): Video (xem nhanh) hoặc Icon Note. */
   quick: string | null;
   /** Số lần phát pháo giấy (sự kiện ngoài `celebrate`). */
@@ -167,6 +169,7 @@ function resetObjects(run: SlideRun, layers: Layer[], rand: () => number) {
 /** Đóng mọi khung nổi (phóng to, xem nhanh, Note, Script) khi đổi / rời Task. */
 function closeFloats(s: RunState) {
   s.zoom = null;
+  s.zoomShow = undefined;
   s.quick = null;
   s.floatGen += 1;
 }
@@ -415,6 +418,7 @@ export class Runtime {
       if (!keep) s.runs[slideId] = freshRun(slide, this.rand);
       s.slideId = slideId;
       s.zoom = null;
+      s.zoomShow = undefined;
       s.quick = null;
     });
     this.fire('enterSlide', null, depth + 1);
@@ -697,6 +701,7 @@ export class Runtime {
   closeZoom() {
     this.update((s) => {
       s.zoom = null;
+      s.zoomShow = undefined;
     });
   }
 
@@ -873,6 +878,15 @@ export class Runtime {
         if (!obj) break;
         this.update((s) => {
           s.zoom = obj;
+          s.zoomShow = undefined;
+        });
+        break;
+      case 'slideshow':
+        // Trình chiếu: khung nổi xem hình kèm thumbnail để chọn hình (chỉ có nghĩa khi có từ 2 hình).
+        if (!obj) break;
+        this.update((s) => {
+          s.zoom = obj;
+          s.zoomShow = true;
         });
         break;
       case 'setVar':

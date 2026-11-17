@@ -189,7 +189,7 @@ test('A2-01, A2-02: Hình mới tỉ lệ 4:3; tên Hình 1, + Hình (không cò
   await expect(panel(page).getByRole('button', { name: 'Khối 0', exact: true })).toHaveCount(0);
   await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 1/1');
   // Quick menu: nút Tỉ lệ ghi tỉ lệ hiện tại.
-  await expect(qbtn(page, 'Tỉ lệ')).toContainText('4:3');
+  await expect(qbtn(page, 'Tỉ lệ')).toHaveAttribute('title', /4:3/);
 });
 
 test('A3-01: Line mới dày 1; thang chọn 1–9', async ({ page }) => {

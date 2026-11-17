@@ -311,9 +311,8 @@ test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; ch�
 
 test('khung cắt ảnh: bấm đúp để vào, kéo để dời, cuộn để phóng, Esc để xong', async ({ page }) => {
   await tool(page, 'Hình').click();
-  // Bản 7: "Tải ảnh lên" nằm trong bảng màu của ô Màu nền.
-  await panel(page).getByRole('button', { name: 'Màu nền' }).click();
-  await page.getByTestId('image-file').setInputFiles(png());
+  // Ý kiến dùng thử 17/11/2026: "Tải ảnh lên" là hàng "Ảnh" riêng của khối, không còn trong ô Màu nền.
+  await panel(page).getByTestId('image-file').setInputFiles(png());
   await expect
     .poll(async () => (await objByName(page, 'Hình')).img.items[0].src ?? '')
     .toMatch(/^asset:/);

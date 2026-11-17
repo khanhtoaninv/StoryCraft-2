@@ -669,7 +669,13 @@ export function resolveLook(
       : accent;
   const autoRole =
     autoAccent === accent ? on : roleOn(Object.entries(c).find(([, x]) => x === autoAccent)?.[0]);
-  const onAccent = t.color[autoRole] ?? t.color.onPrimary;
+  // Chữ trên màu nhấn: theo cặp "on" của theme; nếu không đạt 4,5 : 1 (nhấn tự đổi sang màu khác, ví dụ
+  // trắng trên card nền đỏ) thì chọn màu chữ dễ đọc nhất trên chính màu nhấn đó.
+  const pairOn = t.color[autoRole] ?? t.color.onPrimary;
+  const onAccent =
+    isHex(pairOn) && isHex(autoAccent) && contrastOf(pairOn, autoAccent) < 4.5
+      ? inkFor(autoAccent, [c.ink, c.card, c.paper, c.onPrimary], 4.5)
+      : pairOn;
   // Màu nhãn (SPEC §4.3): Auto = màu nhấn (đã tự đổi cho dễ thấy trên nền); chọn riêng thì dùng màu
   // đó. Chữ trên nhãn tự chọn màu dễ đọc (≥ 4,5 : 1).
   const label =

@@ -140,6 +140,16 @@
   box-sizing: border-box;
   align-items: center;
 }
+.lt-top__ctl {
+  position: absolute;
+  z-index: 1000;
+  display: flex;
+}
+/* Thanh ở lớp trên cùng: tự hiện theo rê chuột, nằm theo luồng trong khung `.lt-top__ctl`. */
+.lt-badge__ctl[data-shown] {
+  display: flex;
+  position: static;
+}
 .lt-badge--btn:hover .lt-badge__ctl,
 .lt-badge--btn:has(:focus-visible) .lt-badge__ctl {
   display: flex;
@@ -456,6 +466,34 @@
 .lt-zoom__bar {
   position: absolute;
   display: flex;
+}
+/* Trình chiếu: thumbnail các hình ở dưới khung. */
+.lt-zoom__thumbs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.lt-zoom__thumb {
+  padding: 0;
+  border: 2px solid transparent;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.7;
+}
+.lt-zoom__thumb[data-active] {
+  opacity: 1;
+  border-color: currentColor;
+}
+.lt-zoom__thumb > img {
+  display: block;
+  height: 100%;
+  width: auto;
+  pointer-events: none;
 }
 /* Pháo giấy (sự kiện celebrate). */
 .lt-confetti {
@@ -940,6 +978,9 @@ div.lt-lesson__title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  box-sizing: border-box;
+  /* Cao bằng hai lần khoảng từ mép trên khung tới tâm menu Task: menu Task nằm giữa chiều cao thanh. */
+  min-height: var(--ne-bar, 0px);
   gap: var(--ne-gap);
   padding: var(--ne-gap) var(--ne-pad);
   border-bottom: 1px solid var(--ne-line);
@@ -1425,6 +1466,52 @@ div.lt-lesson__title {
   pointer-events: none;
 }
 
+/* Hộp chọn kiểu khối tự vẽ (Đoạn, Tiêu đề 1–3): ô rộng hơn, danh sách cùng cỡ chữ với ô đang hiện. */
+.lt-noteed__kindbox {
+  position: relative;
+  display: inline-flex;
+}
+.lt-noteed__bar .lt-noteed__kind {
+  gap: var(--ne-gap);
+  min-width: calc(var(--ne-ctl) * 2.6);
+  justify-content: space-between;
+  text-align: left;
+}
+.lt-noteed__kindlist {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 2px);
+  left: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: calc(var(--ne-gap) / 2);
+  list-style: none;
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-r);
+  background: var(--ne-bg);
+  color: inherit;
+}
+.lt-noteed__kindlist button {
+  display: block;
+  width: 100%;
+  padding: calc(var(--ne-gap) / 2) var(--ne-gap);
+  border: 0;
+  border-radius: calc(var(--ne-r) / 2);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: calc(var(--ne-p) * 0.8);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.lt-noteed__kindlist button[data-kind]:not([data-kind='p']) {
+  font-weight: 800;
+}
+.lt-noteed__kindlist button:hover,
+.lt-noteed__kindlist button[aria-selected='true'] {
+  background: var(--ne-line);
+}
 /* Đồng bộ 10, D4.1: danh sách Đoạn / Tiêu đề cùng cỡ chữ "Đoạn" (phân biệt bằng độ đậm); icon thanh soạn to hơn. */
 .lt-noteed__kind option {
   font-size: calc(var(--ne-p) * 0.8);

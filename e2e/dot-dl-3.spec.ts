@@ -47,12 +47,15 @@ test('1. Thanh Lesson plan: một hàng theo đúng thứ tự, không có "+"; 
   ]);
   await expect(stage(page).getByTestId('doc-more')).toHaveCount(0);
   // Ô kiểu chữ chỉ còn Đoạn và ba cấp tiêu đề.
-  await expect(stage(page).getByLabel('Kiểu khối').locator('option')).toHaveText([
+  // Trong khung bài giảng hộp chọn tự vẽ (danh sách cùng tỉ lệ với khung), không dùng <select> hệ thống.
+  await stage(page).getByRole('combobox', { name: 'Kiểu khối' }).click();
+  await expect(stage(page).getByRole('listbox', { name: 'Kiểu khối' }).getByRole('option')).toHaveText([
     'Đoạn',
     'Tiêu đề 1',
     'Tiêu đề 2',
     'Tiêu đề 3',
   ]);
+  await page.keyboard.press('Escape');
   await page.getByTestId('info-row').filter({ hasText: 'Take note' }).click();
   await expect(stage(page)).toHaveAttribute('data-info', 'note');
   const labels = await barLabels(page);
