@@ -2,7 +2,7 @@
 // điều khiển riêng của dạng, kiểu ("về theme" từng ô), câu và đáp án, chấm.
 // Content Card và Quiz Card chia cấp (SPEC §8.5.1): `CardPanel` là cấp card, `CardSubPanel` là
 // Panel riêng của một Phần, một Câu, một Đáp án.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { SoundSection } from './PanelInteract';
 import { Icon } from '../ui/Icon';
@@ -84,7 +84,7 @@ import {
 } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
-import { optionLetter, type CardLevel } from './cardLevel';
+import { type CardLevel } from './cardLevel';
 import { PresetThumb } from './CardLibrary';
 import { editCard, saveCardTemplate, setCardPath, setCardPreset, showItem } from './commands';
 import { store, useEditor } from './ctx';
@@ -538,6 +538,16 @@ function PresetGrid({
  * riêng của phần (phần thuộc câu của Quiz Card → cấp Câu đang hiện, mở đúng mục). Phần đang tắt chỉ
  * có công tắc.
  */
+/** Mục con của một phần (đồng bộ 10, C2): bật / tắt riêng, lưu trong `parts` (vắng mặt = bật). */
+const SUB_TOGGLES: Record<string, { key: string; label: string }[]> = {
+  shared: [
+    { key: 'sharedImg', label: 'Khung Hình' },
+    { key: 'sharedAud', label: 'Nút Audio' },
+  ],
+};
+const subOn = (o: Obj, key: string) =>
+  (o.quiz as { parts?: Record<string, boolean> } | undefined)?.parts?.[key] !== false;
+
 function PartSwitches({
   o,
   defs,
@@ -558,38 +568,62 @@ function PartSwitches({
       <div data-testid="part-list">
         {defs.map((d) => {
           const on = isOn(d.key);
+          const subs = SUB_TOGGLES[d.key];
           return (
-            <div
-              key={d.key}
-              className="pc-part"
-              data-part-row={d.key}
-              data-current={part === d.key ? '1' : undefined}
-            >
-              <button
-                type="button"
-                className="pc-part__name"
-                title={on ? 'Mở Panel của phần này' : 'Phần đang tắt: bật để sửa'}
-                disabled={!on}
-                onClick={() => enter(d.key)}
+            <Fragment key={d.key}>
+              <div
+                className="pc-part"
+                data-part-row={d.key}
+                data-under={d.under ? '1' : undefined}
+                data-current={part === d.key ? '1' : undefined}
               >
-                {d.label}
-              </button>
-              <Switch
-                label={`Phần ${d.label}`}
-                checked={on}
-                onChange={(v) =>
-                  editCard<{ parts?: Record<string, boolean> }>(o.id, 'Bật / tắt phần', (c) => {
-                    c.parts = { ...(c.parts ?? {}), [d.key]: v };
-                  })
-                }
-              />
-              <IconButton
-                icon="chevronRight"
-                label={`Mở phần ${d.label}`}
-                disabled={!on}
-                onClick={() => enter(d.key)}
-              />
-            </div>
+                <button
+                  type="button"
+                  className="pc-part__name"
+                  title={on ? 'Mở Panel của phần này' : 'Phần đang tắt: bật để sửa'}
+                  disabled={!on}
+                  onClick={() => enter(d.key)}
+                >
+                  {d.label}
+                </button>
+                <Switch
+                  label={`Phần ${d.label}`}
+                  checked={on}
+                  onChange={(v) =>
+                    editCard<{ parts?: Record<string, boolean> }>(o.id, 'Bật / tắt phần', (c) => {
+                      c.parts = { ...(c.parts ?? {}), [d.key]: v };
+                    })
+                  }
+                />
+                <IconButton
+                  icon="chevronRight"
+                  label={`Mở phần ${d.label}`}
+                  disabled={!on}
+                  onClick={() => enter(d.key)}
+                />
+              </div>
+              {/* Mục con bật / tắt riêng (Nội dung chung › Khung Hình, Nút Audio). */}
+              {o.type === 'quizCard' &&
+                subs?.map((sub) => (
+                  <div key={sub.key} className="pc-part" data-part-row={sub.key} data-under="1">
+                    <span className="pc-part__name">{sub.label}</span>
+                    <Switch
+                      label={`${d.label}: ${sub.label}`}
+                      checked={on && subOn(o, sub.key)}
+                      disabled={!on}
+                      onChange={(v) =>
+                        editCard<{ parts?: Record<string, boolean> }>(
+                          o.id,
+                          'Bật / tắt phần',
+                          (c) => {
+                            c.parts = { ...(c.parts ?? {}), [sub.key]: v };
+                          },
+                        )
+                      }
+                    />
+                  </div>
+                ))}
+            </Fragment>
           );
         })}
       </div>
@@ -781,21 +815,64 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
       {autoColor('accent', 'Màu nhấn')}
       {autoColor('labelColor', 'Màu nhãn')}
       {num('radius', 'Bo góc', 200)}
-      {num('border', 'Viền', 40)}
+      {/* Đồng bộ 10, C2: Viền [ô tích] [số] [màu ▾] như Block. */}
+      {row(
+        'border',
+        'Viền',
+        <>
+          <CheckField
+            label="Có viền"
+            checked={Number(val('border')) > 0}
+            onChange={(c) => set('border', c ? Number(base.border) || 2 : 0)}
+          />
+          <NumberField
+            label="Viền"
+            value={Number(val('border')) || 0}
+            min={0}
+            max={40}
+            disabled={!(Number(val('border')) > 0)}
+            onChange={(v) => set('border', v)}
+          />
+          {Number(val('border')) > 0 && (
+            <ColorField
+              compact
+              label="Màu viền"
+              value={String(look.lineColor ?? 'token:color.line')}
+              shown={colorOf(theme, String(look.lineColor ?? 'token:color.line'))}
+              swatches={swatches}
+              onChange={(ref) => set('lineColor', ref)}
+            />
+          )}
+        </>,
+      )}
       {num('pad', 'Đệm', 200)}
       {num('gap', 'Khoảng', 200)}
       {row(
         'shadow',
         'Bóng',
-        <Pick
-          label="Bóng"
-          value={String(val('shadow'))}
-          options={Object.keys(theme.tokens.shadow ?? { none: '' }).map((id) => ({
-            id,
-            label: id,
-          }))}
-          onChange={(v) => set('shadow', v)}
-        />,
+        // Đồng bộ 10, C2: cùng cụm 3 icon như khối Hình; bóng đặc có ô màu.
+        <>
+          <Segmented
+            label="Bóng"
+            value={String(val('shadow'))}
+            options={[
+              { value: 'none', label: 'Không', title: 'Không bóng', icon: 'shadowNone' },
+              { value: 'soft', label: 'Nhẹ', title: 'Bóng nhẹ', icon: 'shadowSoft' },
+              { value: 'solid', label: 'Đặc', title: 'Bóng đặc', icon: 'shadowSolid' },
+            ]}
+            onChange={(v) => set('shadow', v)}
+          />
+          {String(val('shadow')) === 'solid' && (
+            <ColorField
+              compact
+              label="Màu bóng"
+              value={String(look.shadowColor ?? 'token:color.ink')}
+              shown={colorOf(theme, String(look.shadowColor ?? 'token:color.ink'))}
+              swatches={swatches}
+              onChange={(ref) => set('shadowColor', ref)}
+            />
+          )}
+        </>,
       )}
       {group === 'quiz' && (
         // Đợt dùng thử C2-02: kiểu ô đáp án tách khỏi khung card (bỏ nền / viền card không làm mất
@@ -1380,7 +1457,6 @@ export function CardSubPanel({ o, lv }: { o: Obj; lv: Exclude<CardLevel, { level
   if (o.type === 'quizCard') {
     const quiz = o.quiz as unknown as QuizData;
     if (lv.level === 'question') return <QuestionPanel o={o} quiz={quiz} at={lv.at} />;
-    if (lv.level === 'option') return <OptionPanel o={o} quiz={quiz} at={lv.at} index={lv.index} />;
     if (lv.part === CARD_SOUND) return <CardSoundPanel o={o} back="Quiz Card" onBack={toCard} />;
     return (
       <>
@@ -1671,7 +1747,7 @@ function QuestionFields({
           {(choice || q.kind === 'tf') && (
             <div role="group" aria-label="Đáp án">
               {options.map((op, j) => (
-                <div key={op.id} className="pc-line">
+                <div key={op.id} className="pc-line" data-opt-row={op.id}>
                   <input
                     type="checkbox"
                     aria-label={q.kind === 'tf' ? `Dòng ${j + 1} là Đúng` : `Đáp án ${j + 1} đúng`}
@@ -2169,6 +2245,19 @@ function QuizPanel({ o }: { o: Obj }) {
 function QuestionPanel({ o, quiz, at }: { o: Obj; quiz: QuizData; at: number }) {
   const n = quiz.questions.length;
   const q = quiz.questions[at];
+  // Đồng bộ 10, C2: bấm đáp án trên màn mở cấp Câu x (không còn cấp Đáp án), cuộn tới và tô sáng hàng đó.
+  const part = useEditor((s) => s.part);
+  useEffect(() => {
+    if (!part?.startsWith('opt:')) return;
+    const row = document.querySelector<HTMLElement>(
+      `[data-testid="panel"] [data-opt-row="${CSS.escape(part.slice(4))}"]`,
+    );
+    if (!row) return;
+    row.scrollIntoView({ block: 'nearest' });
+    row.dataset.reveal = '1';
+    const t = window.setTimeout(() => delete row.dataset.reveal, 1200);
+    return () => window.clearTimeout(t);
+  }, [part]);
   if (!q) return null;
   const fields = (only: QBlock[]) => (
     <QuestionFields key={q.id} o={o} quiz={quiz} q={q} qi={at} only={only} nav />
@@ -2243,70 +2332,6 @@ function QuestionPanel({ o, quiz, at }: { o: Obj; quiz: QuizData; at: number }) 
             Xóa câu
           </button>
         </Row>
-      </Section>
-    </>
-  );
-}
-
-/** Panel cấp Đáp án k (SPEC §8.5.1): chữ, đúng / sai, hình. */
-function OptionPanel({
-  o,
-  quiz,
-  at,
-  index,
-}: {
-  o: Obj;
-  quiz: QuizData;
-  at: number;
-  index: number;
-}) {
-  const q = quiz.questions[at];
-  const op = q?.options?.[index];
-  if (!q || !op) return null;
-  const base = `questions.${at}.options.${index}`;
-  const right = (q.answer ?? []).includes(op.id);
-  const pic = quiz.optView?.content
-    ? optNeedsPic(quiz.optView.content)
-    : variantOf(quiz).opts === 'image';
-  return (
-    <>
-      <SubHead
-        back={`Câu ${at + 1}`}
-        onBack={() => store.ui({ part: QUESTION_LEVEL })}
-        title={`Đáp án ${optionLetter(index)}`}
-        level="option"
-      />
-      <Section title="Nội dung">
-        <Row label="Chữ">
-          <TextField
-            label={`Chữ đáp án ${index + 1}`}
-            value={op.text ?? ''}
-            onChange={(v) => setCardPath(o.id, `${base}.text`, v)}
-          />
-        </Row>
-        <Row label="Đáp án đúng">
-          <Switch
-            label="Đáp án đúng"
-            checked={right}
-            onChange={(v) =>
-              editCard<QuizData>(o.id, 'Sửa câu hỏi', (d) => {
-                const dq = d.questions[at];
-                if (!dq) return;
-                const cur = (dq.answer ?? []).filter((a) => a !== op.id);
-                dq.answer = v ? (dq.kind === 'one' ? [op.id] : [...cur, op.id]) : cur;
-              })
-            }
-          />
-        </Row>
-      </Section>
-      <Section title="Hình">
-        {pic ? (
-          <OptionPicMenu o={o} base={base} op={op} n={index + 1} />
-        ) : (
-          <p className="empty">
-            Mẫu đáp án đang dùng không hiện hình. Đổi "Nội dung đáp án" ở cấp Câu để dùng hình.
-          </p>
-        )}
       </Section>
     </>
   );

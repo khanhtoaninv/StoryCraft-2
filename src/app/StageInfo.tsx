@@ -1,9 +1,10 @@
 // Soạn Lesson plan / Take note tại chỗ trên màn thao tác (SPEC §6.12 bản 1.9): phủ kín khung nội
 // dung của layer bài học bằng cùng trình soạn với Panel, giao diện theo token theme (lớp `lt-noteed`).
 // Lesson plan lưu vào course qua hàm chỉnh sửa trung tâm; Take note lưu ở kho riêng theo tài khoản.
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import type { Course, Layer } from '../core/types';
 import { lessonBounds, type LessonInfo } from '../lecture/LessonView';
+import { DocLinkHost } from '../lecture/LinkView';
 import { noteEdVars, noteStatusText, useTakeNote } from '../lecture/TakeNote';
 import { colorOf, fontFamily } from '../lecture/theme';
 import { notes } from './ctx';
@@ -68,18 +69,20 @@ export function StageInfoEditor({
   which: LessonInfo;
 }) {
   const { box, radius, pad, bg } = lessonBounds(course, lesson);
-  const done = (
-    <button
-      type="button"
-      className="lt-noteed__btn"
-      data-testid="stage-info-close"
-      title="Thoát soạn tại chỗ (Esc)"
-      style={which === 'plan' ? { marginLeft: 'auto' } : undefined}
-      onClick={() => infoEditStore.set(null)}
-    >
-      Xong
-    </button>
-  );
+  // Đồng bộ 10, D4.1: bỏ nút Xong. Nội dung lưu theo từng lần sửa (rời ô thì lưu); thoát bằng Esc hoặc bấm ra
+  // ngoài trình soạn. Esc: rời ô đang gõ trước (để lưu) rồi mới đóng.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const box = document.querySelector('[data-testid="stage-info"]');
+      const active = document.activeElement as HTMLElement | null;
+      if (box && active && box.contains(active)) active.blur();
+      requestAnimationFrame(() => infoEditStore.set(null));
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+  const done = null;
   return (
     // `data-chrome`: màn thao tác không coi bấm trong trình soạn là chọn / kéo đối tượng.
     <div
@@ -100,17 +103,20 @@ export function StageInfoEditor({
         fontFamily: fontFamily(course.theme.tokens.font.body),
       }}
     >
-      {which === 'plan' ? (
-        <PlanDoc
-          key={lesson.id}
-          layer={lesson}
-          skin={STAGE_SKIN}
-          style={noteEdVars(course, pad)}
-          barEnd={done}
-        />
-      ) : (
-        <TakeNoteDoc key={lesson.id} course={course} lesson={lesson} done={done} />
-      )}
+      {/* Đồng bộ 10, D4.3c: Ctrl + bấm liên kết khi đang soạn tại chỗ thì mở liên kết. */}
+      <DocLinkHost theme={course.theme}>
+        {which === 'plan' ? (
+          <PlanDoc
+            key={lesson.id}
+            layer={lesson}
+            skin={STAGE_SKIN}
+            style={noteEdVars(course, pad)}
+            barEnd={done}
+          />
+        ) : (
+          <TakeNoteDoc key={lesson.id} course={course} lesson={lesson} done={done} />
+        )}
+      </DocLinkHost>
     </div>
   );
 }

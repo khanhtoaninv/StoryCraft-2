@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 6 },
+    "formatVersion": { "const": 7 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -35,6 +35,7 @@
       "properties": {
         "id": { "type": "string" }, "name": { "type": "string" }, "version": { "type": "integer" },
         "desc": { "type": "string" },
+        "palette": { "type": "string", "description": "bản 7: tên bộ màu chủ đạo đang dùng (đã ghi vào tokens.color)" },
         "tokens": { "type": "object", "required": ["color", "font", "space", "radius"] }
       }
     },
@@ -168,7 +169,20 @@
         "layout": { "$ref": "#/$defs/blockLayout" },
         "clip": { "type": "boolean" },
         "text": { "type": ["string", "array"] },
-        "img": { "type": "object" },
+        "img": {
+          "type": "object",
+          "description": "đối tượng Hình. Bản 7: hình không còn kind / color / shape riêng; có src thì ảnh phủ khối, không có thì tô màu nền; shape chung ở img.shape",
+          "properties": {
+            "items": { "type": "array", "maxItems": 12, "items": { "type": "object", "properties": { "src": { "type": "string" }, "crop": { "type": "object" }, "text": { "type": "string" } } } },
+            "ratio": { "type": "string" },
+            "shape": { "enum": ["rect", "circle"] }
+          }
+        },
+        "looks": {
+          "type": "array", "maxItems": 12,
+          "description": "bản 7: kiểu riêng của khối n (Hình n / Text n), đè lên style; null = theo kiểu chung",
+          "items": { "type": ["object", "null"] }
+        },
         "card": { "$ref": "#/$defs/contentCardData" },
         "quiz": { "$ref": "#/$defs/quizCardData" },
         "config": { "type": "object" }
@@ -296,6 +310,8 @@
               "type": "object", "additionalProperties": false,
               "properties": { "default": { "type": "boolean" }, "dim": { "type": "number", "minimum": 0.5, "maximum": 0.95 } }
             },
+            "pad": { "type": "number", "minimum": 0, "maximum": 120, "description": "bản 7: lề trong khung bài học (padding 4 cạnh), mặc định 20" },
+            "gap": { "type": "number", "minimum": 0, "maximum": 120, "description": "bản 7: khoảng hở giữa các khối của Block gốc Task, mặc định 20" },
             "frame": {
               "type": "object", "additionalProperties": false,
               "description": "nền và viền của khung nội dung (bản 1.9); vắng mặt: nền bật, viền theo Task",

@@ -2,7 +2,7 @@
 // Nằm ngoài layer (không bị `box` cắt), nền tối theo token `overlay` chặn bấm xuống dưới,
 // có nút toàn màn hình và nút đóng. Màu, cỡ lấy từ theme.
 // Mở từ đối tượng trong Task thì giới hạn trong khung nội dung của bài học (`bounds`, SPEC §6.11).
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Box, Course } from '../core/types';
 
 /** Vùng giới hạn của khung nổi mở từ Task: khung nội dung của bài học và bo góc của nó. */
@@ -137,10 +137,12 @@ export function QuickVideo({
 }) {
   const url = assetSrc(course, src);
   const yt = youtubeId(url);
+  // Đồng bộ 10, H2: khung nổi co theo tỉ lệ thật của video (đọc khi tải xong), không dải trống, không cắt hình.
+  const [ratio, setRatio] = useState(16 / 9);
   return (
     <FloatFrame
       course={course}
-      ratio={16 / 9}
+      ratio={ratio}
       full={full}
       onFull={onFull}
       onClose={onClose}
@@ -161,6 +163,10 @@ export function QuickVideo({
           autoPlay
           controls
           playsInline
+          onLoadedMetadata={(e) => {
+            const v = e.currentTarget;
+            if (v.videoWidth > 0 && v.videoHeight > 0) setRatio(v.videoWidth / v.videoHeight);
+          }}
           onPlay={(e) => onMedia?.('play', e.currentTarget)}
           onEnded={(e) => onMedia?.('end', e.currentTarget)}
         />

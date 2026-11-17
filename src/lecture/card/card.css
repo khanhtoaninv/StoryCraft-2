@@ -110,6 +110,7 @@
   padding: 0.1em 0.6em;
   border-radius: 99em;
   background: var(--lc-paper);
+  color: var(--lc-on-paper, inherit);
   border: 0.1em solid var(--lc-line);
 }
 .lc-prog {
@@ -156,10 +157,12 @@
   width: 2.4em;
   height: 2.4em;
   padding: 0.5em;
-  border: 0;
+  /* Đồng bộ 10: nút nghe theo luật nút Audio (màu nền card, viền / icon tương phản, có bóng). */
+  border: 0.08em solid var(--lc-aud-line, transparent);
   border-radius: 50%;
-  background: var(--lc-accent);
-  color: var(--lc-on-accent);
+  background: var(--lc-aud-bg, var(--lc-accent));
+  color: var(--lc-aud-fg, var(--lc-on-accent));
+  box-shadow: 0 0.04em 0.18em var(--lc-aud-shadow, transparent);
   font: inherit;
   flex: none;
   cursor: pointer;
@@ -177,8 +180,9 @@
   align-self: flex-start;
 }
 .lc-snd[data-playing] > .lc-aud {
-  background: var(--lc-no);
-  color: var(--lc-on-no);
+  /* Đang phát: đảo màu (đồng bộ 10). */
+  background: var(--lc-aud-fg, var(--lc-no));
+  color: var(--lc-aud-bg, var(--lc-on-no));
 }
 .lc-snd__ctl {
   position: absolute;

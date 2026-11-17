@@ -7,7 +7,8 @@ import {
   findLayer,
   findObj,
   lessonOf,
-  taskRootBox,
+  lessonRootBox,
+  syncTaskRoots,
   makeObject,
   newLayer,
   newTask,
@@ -156,7 +157,7 @@ function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame']
 
 /** Cây Block gốc dựng từ một mẫu (khóa `sys:` / `tpl:`), Block gốc khóa và phủ khung bài học. */
 function templateObjects(key: string, lesson: Layer, frame: Course['frame'], name: string) {
-  const box: Box = taskRootBox(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h }, frame);
+  const box: Box = lessonRootBox(lesson, frame);
   if (key.startsWith(MINE)) {
     const tpl = allTemplates('task').find((t) => t.id === key.slice(MINE.length));
     if (!tpl?.objects?.length) return null;
@@ -323,6 +324,8 @@ export function setShell(layerId: string, patch: Partial<LessonShell>, merge?: s
         else shell[k] = v;
       }
       l.lesson = { title: '', ...(l.lesson ?? {}), shell: shell as LessonShell };
+      // Lề / khoảng hở đổi thì Block gốc của mọi Task đổi theo trong cùng một bước hoàn tác.
+      if ('pad' in patch || 'gap' in patch) syncTaskRoots(sl, l, store.course.frame);
     },
     merge ? `shell:${layerId}:${merge}` : undefined,
   );

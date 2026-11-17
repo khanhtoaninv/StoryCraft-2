@@ -220,15 +220,7 @@ function Media({ env, card, show }: FormProps) {
         )}
         {(show('title') || show('aud')) && (
           <div className="lc-row" style={idx(i++)}>
-            {show('title') && (
-              <Txt
-                env={env}
-                path="text.title"
-                part="title"
-                className="lc-title"
-                value={str(t.title)}
-              />
-            )}
+            {/* Đồng bộ 10, C1.1: nút Nghe đứng trước tiêu đề, cùng hàng. */}
             {show('aud') && (
               <Listen
                 env={env}
@@ -236,6 +228,15 @@ function Media({ env, card, show }: FormProps) {
                 soundKey="aud"
                 audio={card.media?.aud}
                 say={str(t.title)}
+              />
+            )}
+            {show('title') && (
+              <Txt
+                env={env}
+                path="text.title"
+                part="title"
+                className="lc-title"
+                value={str(t.title)}
               />
             )}
           </div>

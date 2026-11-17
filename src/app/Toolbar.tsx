@@ -146,7 +146,6 @@ export function Toolbar() {
             items={[
               { id: 'image', label: 'Hình' },
               { id: 'circle', label: 'Tròn' },
-              { id: 'photo', label: 'Ảnh' },
               { id: 'line', label: 'Line' },
               { id: 'backdrop', label: 'Nền' },
             ]}

@@ -1,7 +1,14 @@
 // Tính giá trị giao diện cuối của đối tượng: theme → chỉnh riêng của đối tượng (SPEC §7.3).
 // Giá trị suy ra (bo theo cạnh ngắn…) tính lúc vẽ, không lưu.
 import { borderFor, isHex, shadowFor } from '../core/autoColor';
-import { autoShadowScale, scaleShadow, shortSide, tintShadow } from '../core/autoStyle';
+import {
+  autoBorder,
+  autoRadius,
+  autoShadowScale,
+  scaleShadow,
+  shortSide,
+  tintShadow,
+} from '../core/autoStyle';
 import type { Course, Obj, ObjStyle, Theme } from '../core/types';
 import { plainText } from './rich';
 import { colorOf, contrast, fontFamily, MIN_CONTRAST, SMALL_TEXT_PX, unit } from './theme';
@@ -40,20 +47,58 @@ const grp = <T>(tokens: Tok, name: string) => (tokens[name] ?? {}) as T;
 export const TEXT_TYPES = new Set(['text', 'button']);
 export const hasText = (o: Obj) => TEXT_TYPES.has(o.type);
 
+/**
+ * Khóa kiểu riêng được từng khối (bản 7, đồng bộ 10): nền, ảnh nền, viền, bo, bóng, độ đậm; Text thêm cỡ,
+ * màu chữ, căn lề.
+ */
+export const BLOCK_LOOK_KEYS = [
+  'fill',
+  'borderW',
+  'borderColor',
+  'radius',
+  'shadow',
+  'shadowColor',
+  'opacity',
+  'size',
+  'color',
+  'align',
+] as const;
+/** Sáu thông số "Đồng bộ với Khối 1" chép lại (đồng bộ 10, A1 / A2). */
+export const SYNC_KEYS = [
+  'fill',
+  'borderW',
+  'borderColor',
+  'radius',
+  'shadow',
+  'shadowColor',
+  'opacity',
+] as const;
+
+/** Kiểu chỉnh riêng của khối thứ `index`: kiểu chung (`style`) đè bởi `looks[index]`. */
+export function ownStyle(obj: Obj, index = 0): ObjStyle | undefined {
+  const look = index > 0 ? obj.looks?.[index] : null;
+  if (!look) return obj.style;
+  return { ...(obj.style ?? {}), ...look };
+}
+
 /** Kiểu mặc định của một loại đối tượng theo theme (chưa tính chỉnh riêng). */
 export function themeDefaults(
   obj: Obj,
   theme: Theme,
   frame: Course['frame'],
-  index = 0,
+  _index = 0,
 ): Required<ObjStyle> {
+  void _index; // Bản 7: dạng tròn là chung cho mọi hình (img.shape), không còn theo hình thứ n.
   const t = theme.tokens;
   const u = unit(frame);
   const border = t.border ?? { thin: 2, thick: 4, color: 'line' };
-  const button = grp<{ shadow?: string; fill?: string; text?: string; radius?: string }>(
-    t,
-    'button',
-  );
+  const button = grp<{
+    shadow?: string;
+    fill?: string;
+    text?: string;
+    radius?: string;
+    border?: string;
+  }>(t, 'button');
   const image = grp<{ border?: boolean; borderPct?: number; rounded?: boolean; shadow?: boolean }>(
     t,
     'image',
@@ -86,16 +131,23 @@ export function themeDefaults(
   };
   switch (obj.type) {
     case 'button':
+      // Đồng bộ 10, A9: nút mặc định nền trắng (`card`), chữ / viền đen (`ink`), không bóng; bo góc và độ dày
+      // viền theo công thức của cạnh ngắn (`radius: "auto"`). Đổi nền thì chữ, viền tự đổi theo luật màu.
       return {
         ...base,
-        fill: `token:color.${button.fill ?? 'primary'}`,
-        color: `token:color.${button.text ?? 'onPrimary'}`,
+        fill: `token:color.${button.fill ?? 'card'}`,
+        color: `token:color.${button.text ?? 'ink'}`,
         align: 'center',
-        radius: Math.min((t.radius[button.radius ?? 'pill'] ?? 0) * u, short / 2),
+        radius:
+          (button.radius ?? 'auto') === 'auto'
+            ? autoRadius(short)
+            : Math.min((t.radius[button.radius!] ?? 0) * u, short / 2),
+        borderW: button.border ? autoBorder(short) : 0,
+        borderColor: `token:color.${button.border ?? border.color}`,
         shadow: button.shadow ?? 'none',
       };
     case 'image': {
-      const circle = (obj.img?.items?.[index] ?? obj.img?.items?.[0])?.shape === 'circle';
+      const circle = obj.img?.shape === 'circle';
       return {
         ...base,
         fill: 'token:color.secondary',
@@ -164,9 +216,10 @@ export function themeDefaults(
 export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], index = 0): Resolved {
   const t = theme.tokens;
   const u = unit(frame);
+  const own = ownStyle(obj, index);
   const s = {
     ...themeDefaults(obj, theme, frame, index),
-    ...(obj.style ?? {}),
+    ...(own ?? {}),
   } as Required<ObjStyle>;
   const scale = t.text ?? {};
   const step = typeof s.size === 'string' ? (scale[s.size] ?? scale.M) : null;
@@ -184,21 +237,17 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
   let color = colorOf(theme, s.color, 'ink');
   // Giá trị suy ra (SPEC §7.3): màu chữ theo theme tự đổi cho đủ tương phản trên nền của chính đối tượng.
   const item = obj.img?.items?.[index] ?? obj.img?.items?.[0];
-  const solidBg = obj.type !== 'image' || (item?.kind ?? 'color') === 'color';
-  if (
-    obj.type !== 'video' &&
-    obj.style?.color === undefined &&
-    fill &&
-    solidBg &&
-    contrast(color, fill) < MIN_CONTRAST
-  ) {
+  const solidBg = obj.type !== 'image' || !item?.src;
+  // Dấu Play của nút Video (đồng bộ 10, A7): mặc định đỏ, chỉ đổi khi đỏ tách khỏi nền dưới 3 : 1.
+  const minC = obj.type === 'video' ? 3 : MIN_CONTRAST;
+  if (own?.color === undefined && fill && solidBg && contrast(color, fill) < minC) {
     const c = t.color;
     color = [c.ink, c.card, c.paper].reduce((best, x) =>
       contrast(x, fill) > contrast(best, fill) ? x : best,
     );
   }
   // Màu nền do người soạn chọn riêng cho khối (mã màu), không phải màu của theme.
-  const ownFill = obj.style?.fill !== undefined && fill && isHex(fill) ? fill : null;
+  const ownFill = own?.fill !== undefined && fill && isHex(fill) ? fill : null;
   return {
     fill,
     color,
@@ -214,7 +263,7 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
     // Luật màu trong một khối (đợt D–L 6): khối có màu nền chỉnh riêng mà chưa chọn màu viền / màu bóng
     // thì viền và bóng suy từ chính màu nền (cùng sắc, đậm hơn), không lấy màu đường kẻ chung của theme.
     borderColor:
-      obj.style?.borderColor === undefined && ownFill
+      own?.borderColor === undefined && ownFill
         ? borderFor(ownFill)
         : colorOf(theme, s.borderColor, 'line'),
     radius: s.radius,

@@ -764,7 +764,7 @@ export function QuickActions({ o }: { o: Obj }) {
   useEditor((s) => s.course);
   const slide = store.slide;
   const owned = slide.layers.filter((l) => l.owner === o.id);
-  const hasImage = o.type === 'image' && !!o.img?.items?.some((it) => it.kind === 'image');
+  const hasImage = o.type === 'image' && !!o.img?.items?.some((it) => !!it.src);
   const zoom = slide.triggers.some(
     (t) => t.event === 'click' && t.source === o.id && t.action === 'zoomObj' && !t.target,
   );
@@ -820,9 +820,7 @@ export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) 
   const what = o.type === 'image' ? 'Hình' : o.type === 'button' ? 'Nút' : 'Text';
   const body = (
     <>
-      {inContent && (
-        <h4 className="pn-subhead">Audio{max > 1 ? ` của ${what} ${index + 1}` : ''}</h4>
-      )}
+      {inContent && <h4 className="pn-subhead">Audio</h4>}
       <Row label="Audio">
         <span className="pn-static" data-testid="audio-name" data-current="1">
           {a && typeof a === 'object' ? 'Giọng máy' : a ? assetName(a) : 'Chưa có'}
@@ -853,9 +851,6 @@ export function SoundSection({ o, inContent }: { o: Obj; inContent?: boolean }) 
       {typeof a === 'string' && a.startsWith('asset:') && (
         <ScriptSection key={`script-${o.id}-${index}`} src={a} title="Script" />
       )}
-      <p className="pn-note" data-testid="audio-note">
-        Khi dạy, bấm biểu tượng loa ở góc để nghe (bấm lần nữa để dừng).
-      </p>
       {badge && (
         <Row label="Vị trí">
           <Segmented

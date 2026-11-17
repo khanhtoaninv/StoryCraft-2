@@ -2,10 +2,10 @@
 // Mỗi ngữ cảnh trả danh sách nút (độ ưu tiên, cờ `multi`, việc làm, popover); menu dọc của `⋯`
 // và chuột phải dùng chung `objectMenu`. Mọi việc đi qua các lệnh ở commands.ts (qua `edit()`).
 import type { ReactNode } from 'react';
-import { findObj, typeName } from '../core/courseOps';
+import { childrenOf, findObj, typeName } from '../core/courseOps';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
-import type { ImageRatio, Obj, ObjStyle, Layer } from '../core/types';
+import type { ImageItem, ImageRatio, Obj, ObjStyle, Layer } from '../core/types';
 import { FORM_PARTS, type CardData } from '../lecture/card/model';
 import { isQuizType, optNeedsPic, type QuizData } from '../lecture/card/quiz';
 import { newQuestion, QUIZ_PARTS, quizPreset, variantOf } from '../lecture/card/quizModel';
@@ -17,6 +17,7 @@ import {
   addBlockChild,
   addClickTrigger,
   addGridLine,
+  flexToGrid,
   addImageItem,
   addTextContent,
   alignSelection,
@@ -95,7 +96,7 @@ import {
 } from './PanelCard';
 import { ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
 import { Icon, type IconName } from '../ui/Icon';
-import { resolveStyle, contentsOf } from '../lecture/style';
+import { contentsOf, ownStyle, resolveStyle } from '../lecture/style';
 import { colorOf } from '../lecture/theme';
 import { attachAsset } from './panelKit';
 import { multiOnly, type MenuEntry, type QItem } from './quickLogic';
@@ -340,46 +341,56 @@ function inBlockItem(objs: Obj[]): QItem | null {
 function textItems(objs: Obj[]): QItem[] {
   const ids = objs.map((o) => o.id);
   const o = objs[0];
-  const st = styleOf(o);
   const sizes: ObjStyle['size'][] = ['S', 'M', 'L', 'XL'];
   const course = store.course;
   const at = store.getState().shown[o.id] ?? 0;
+  // Bản 7: cỡ, màu, căn của Text đang hiện (kiểu riêng từng khối).
+  const st = (ownStyle(o, objs.length === 1 ? at : 0) ?? {}) as ObjStyle;
   const r = resolveStyle(o, course.theme, course.frame, at);
   const n = contentsOf(o).length;
   const shownAt = Math.min(at, n - 1);
   const align = st.align ?? 'left';
   // Đợt dùng thử A1: thanh của Text = Text x/y, Cỡ, Căn, Màu, Co khít chữ, + Audio; còn lại vào ⋯.
   const list: QItem[] = [];
+  // Đồng bộ 10, A1.3: ‹ Text x/y ▾ › luôn có; ▾ mở danh sách Text và "+ Text" ở cuối.
   if (objs.length === 1)
     list.push(
-      n > 1
-        ? {
-            id: 'textAt',
-            label: `Text ${shownAt + 1} / ${n}`,
-            text: `Text ${shownAt + 1}/${n} ▾`,
-            title: 'Chọn Text đang hiện, hoặc thêm Text',
-            prio: 1,
-            pop: pop((close) => (
-              <Choices
-                close={close}
-                list={[
-                  ...Array.from({ length: n }, (_, i) => ({
-                    label: `Text ${i + 1}`,
-                    pressed: i === shownAt,
-                    run: () => showItem(o.id, i),
-                  })),
-                  { label: '+ Text', run: () => addTextContent(o.id) },
-                ]}
-              />
-            )),
-          }
-        : {
-            id: 'addText',
-            label: '+ Text',
-            title: 'Thêm một Text (nội dung thứ hai) cho đối tượng này',
-            prio: 1,
-            run: () => addTextContent(o.id),
-          },
+      {
+        id: 'prevText',
+        label: 'Text trước',
+        icon: 'chevronLeft',
+        prio: 0,
+        off: shownAt === 0,
+        run: () => showItem(o.id, shownAt - 1),
+      },
+      {
+        id: 'textAt',
+        label: `Text ${shownAt + 1} / ${n}`,
+        text: `Text ${shownAt + 1}/${n} ▾`,
+        title: 'Chọn Text đang hiện, hoặc thêm Text',
+        prio: 0,
+        pop: pop((close) => (
+          <Choices
+            close={close}
+            list={[
+              ...Array.from({ length: n }, (_, i) => ({
+                label: `Text ${i + 1}`,
+                pressed: i === shownAt,
+                run: () => showItem(o.id, i),
+              })),
+              { label: '+ Text', run: () => addTextContent(o.id) },
+            ]}
+          />
+        )),
+      },
+      {
+        id: 'nextText',
+        label: 'Text sau',
+        icon: 'chevronRight',
+        prio: 0,
+        off: shownAt >= n - 1,
+        run: () => showItem(o.id, shownAt + 1),
+      },
     );
   list.push(
     {
@@ -443,6 +454,7 @@ function textItems(objs: Obj[]): QItem[] {
     },
     {
       id: 'readAudio',
+      icon: 'volume',
       label: '+ Audio',
       title: 'Tải audio cho Text đang hiện',
       prio: 6,
@@ -486,14 +498,6 @@ function textItems(objs: Obj[]): QItem[] {
       )),
     },
   );
-  if (objs.length === 1 && n > 1)
-    list.push({
-      id: 'addText',
-      label: '+ Text',
-      prio: 14,
-      more: true,
-      run: () => addTextContent(o.id),
-    });
   if (objs.length === 1)
     list.push(...previewItem(o, 15, objAudio(o, shownAt)).map((i) => ({ ...i, more: true })));
   return list;
@@ -504,60 +508,54 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   const o = objs[0];
   const items = o.img?.items ?? [];
   const at = Math.min(shown[o.id] ?? 0, Math.max(0, items.length - 1));
-  const item = items[at] ?? { kind: 'color' as const };
+  const item: ImageItem = items[at] ?? {};
   const ratio = (o.img?.ratio as ImageRatio | undefined) ?? 'free';
-  const shape = item.shape ?? 'rect';
+  const shape = o.img?.shape ?? 'rect';
   const list: QItem[] = [];
-  if (item.kind === 'color') {
-    list.push({
-      id: 'imgColor',
-      label: 'Màu',
-      node: colorChip(
-        colorOf(
-          store.course.theme,
-          (item.color as string | undefined) ??
-            (styleOf(o).fill as string | undefined) ??
-            'token:color.secondary',
-        ),
+  // Bản 7 (đồng bộ 10, A2): màu nền của khối đang hiện; ảnh (nếu có) phủ lên.
+  const look = ownStyle(o, at) ?? {};
+  list.push({
+    id: 'imgColor',
+    label: 'Màu nền',
+    node: colorChip(
+      colorOf(store.course.theme, (look.fill as string | undefined) ?? 'token:color.secondary'),
+    ),
+    prio: 1,
+    multi: true,
+    pop: pop((close) => (
+      <Swatches
+        value={look.fill as string | undefined}
+        onPick={(c) => setStyle(ids, { fill: c })}
+        close={close}
+      />
+    )),
+  });
+  list.push({
+    id: 'changeImage',
+    icon: 'image',
+    label: item.src ? 'Đổi ảnh…' : 'Tải ảnh lên…',
+    text: item.src ? 'Đổi ảnh' : 'Tải ảnh lên',
+    prio: 4,
+    run: () =>
+      pickFile('image/*', (f) =>
+        attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
+          const its: ImageItem[] = d.img?.items?.length ? d.img.items : [{}];
+          d.img = {
+            ...(d.img ?? {}),
+            items: its.map((it, i) =>
+              i === Math.min(at, its.length - 1) ? { ...it, src: ref } : it,
+            ),
+          };
+        }),
       ),
-      prio: 1,
-      multi: true,
-      pop: pop((close) => (
-        <Swatches
-          value={styleOf(o).fill as string | undefined}
-          onPick={(c) => setStyle(ids, { fill: c })}
-          close={close}
-        />
-      )),
-    });
-  } else {
+  });
+  if (item.src)
     list.push({
-      id: 'changeImage',
-      icon: 'image',
-      label: 'Đổi ảnh…',
-      text: 'Đổi ảnh',
-      prio: 1,
-      run: () =>
-        pickFile('image/*', (f) =>
-          attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
-            const its = d.img?.items?.length ? d.img.items : [{ kind: 'image' as const }];
-            d.img = {
-              ...(d.img ?? {}),
-              items: its.map((it, i) =>
-                i === Math.min(at, its.length - 1) ? { ...it, kind: 'image', src: ref } : it,
-              ),
-            };
-          }),
-        ),
+      id: 'crop',
+      label: 'Chỉnh khung ảnh',
+      prio: 5,
+      run: () => store.select([o.id], { cropping: o.id }),
     });
-    if (item.kind === 'image' && item.src)
-      list.push({
-        id: 'crop',
-        label: 'Chỉnh khung ảnh',
-        prio: 2,
-        run: () => store.select([o.id], { cropping: o.id }),
-      });
-  }
   list.push(
     {
       id: 'ratio',
@@ -593,19 +591,12 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
         />
       )),
     },
-    {
-      id: 'addImage',
-      label: '+ Hình',
-      node: plusIcon('image'),
-      title: 'Thêm hình',
-      prio: 5,
-      run: () => addImageItem(o.id),
-    },
   );
-  if (items.length > 1 && objs.length === 1) {
+  if (objs.length === 1) {
     // Bộ chuyển ‹ Hình x / y › (kiểm tay 0.6.21 C4): ‹ › hai bên ô hình; ô hình có biểu tượng ảnh,
     // bấm mở bảng màu (hình màu đặc) và "Tải ảnh lên" cho hình đang hiện.
-    const n = items.length;
+    // Đồng bộ 10, A2: ‹ Hình x/y ▾ › luôn có; ▾ mở danh sách Hình và "+ Hình" ở cuối.
+    const n = Math.max(1, items.length);
     list.unshift(
       {
         id: 'prevImage',
@@ -619,9 +610,21 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
         id: 'imageAt',
         label: `Hình ${at + 1} / ${n}`,
         text: `Hình ${at + 1}/${n} ▾`,
-        title: 'Màu hoặc ảnh của hình đang hiện',
+        title: 'Chọn hình, thêm hình',
         prio: 0,
-        pop: pop((close) => <QuickImageItem o={o} at={at} close={close} />),
+        pop: pop((close) => (
+          <Choices
+            close={close}
+            list={[
+              ...Array.from({ length: n }, (_, i) => ({
+                label: `Hình ${i + 1}`,
+                pressed: i === at,
+                run: () => showItem(o.id, i),
+              })),
+              { label: '+ Hình', pressed: false, run: () => addImageItem(o.id) },
+            ]}
+          />
+        )),
       },
       {
         id: 'nextImage',
@@ -637,6 +640,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     // Chữ trên hình sửa tại chỗ (như Canva: nháy đúp ảnh vẫn là cắt ảnh).
     list.push({
       id: 'editImgText',
+      icon: 'text',
       label: item.text ? 'Sửa chữ' : '+ Text',
       title: 'Sửa chữ trên hình tại chỗ',
       prio: 2,
@@ -656,43 +660,6 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     run: () => pickFile('audio/*', (f) => addAudioFile(o.id, f)),
   });
   return list;
-}
-
-/** Bảng của ô ‹ Hình x / y ›: màu đặc theo bảng màu theme, hoặc tải ảnh lên cho hình đang hiện. */
-function QuickImageItem({ o, at, close }: { o: Obj; at: number; close: () => void }) {
-  const item = o.img?.items?.[at];
-  return (
-    <div className="qm-imgitem" data-testid="quick-image-item">
-      <button
-        type="button"
-        className="qm-choice"
-        data-testid="quick-image-upload"
-        onClick={() => {
-          close();
-          pickFile('image/*', (f) =>
-            attachAsset(f, 'image', 'Đổi ảnh', o.id, (d, ref) => {
-              const its = d.img?.items?.length ? d.img.items : [{ kind: 'image' as const }];
-              d.img = {
-                ...(d.img ?? {}),
-                items: its.map((it, i) =>
-                  i === Math.min(at, its.length - 1) ? { ...it, kind: 'image', src: ref } : it,
-                ),
-              };
-            }),
-          );
-        }}
-      >
-        Tải ảnh lên…
-      </button>
-      <Swatches
-        value={item?.kind === 'color' ? (item.color as string | undefined) : undefined}
-        onPick={(c) =>
-          setImageItem(o.id, { kind: 'color', color: c, src: undefined, crop: undefined }, at)
-        }
-        close={close}
-      />
-    </div>
-  );
 }
 
 /** "+ Trigger khi bấm": popover chọn layer sẽ hiện (chi tiết chỉnh ở Panel › Trigger). */
@@ -1209,23 +1176,40 @@ function blockItems(objs: Obj[]): QItem[] {
       />
     )),
   });
-  // Lưới: cả "+ Cột" và "+ Hàng"; Block ngang: "+ Cột"; Block dọc: "+ Hàng" (thêm một ô con).
-  if (grid || row)
-    list.push({
-      id: grid ? 'addCol' : 'addChild',
-      label: '+ Cột',
-      title: grid ? 'Thêm một cột ô trống vào bên phải lưới' : 'Thêm một cột vào cuối Block',
-      prio: 3,
-      run: () => (grid ? void addGridLine(o.id, 'col') : void addBlockChild(o.id)),
-    });
-  if (grid || !row)
-    list.push({
-      id: grid ? 'addRow' : 'addChild',
-      label: '+ Hàng',
-      title: grid ? 'Thêm một hàng ô trống vào cuối lưới' : 'Thêm một hàng vào cuối Block',
-      prio: 3,
-      run: () => (grid ? void addGridLine(o.id, 'row') : void addBlockChild(o.id)),
-    });
+  // Đồng bộ 10, B1.6: luôn có "+ Cột" và "+ Hàng". Lưới: thêm cột / hàng ô trống. Block ngang: "+ Cột" thêm
+  // một con, "+ Hàng" chuyển thành lưới 2 hàng; Block dọc ngược lại.
+  const flowKids = childrenOf(store.layer, o.id).filter((c) => !c.free).length;
+  const canGrid = !grid && flowKids > 0 && flowKids <= 12;
+  list.push({
+    id: grid ? 'addCol' : row ? 'addChild' : 'toGridCol',
+    label: '+ Cột',
+    title: grid
+      ? 'Thêm một cột ô trống vào bên phải lưới'
+      : row
+        ? 'Thêm một cột vào cuối Block'
+        : 'Thêm cột: Block thành lưới 2 cột (nội dung cũ ở cột 1)',
+    prio: 3,
+    off: !grid && !row && !canGrid,
+    run: () =>
+      grid ? void addGridLine(o.id, 'col') : row ? void addBlockChild(o.id) : void flexToGrid(o.id),
+  });
+  list.push({
+    id: grid ? 'addRow' : !row ? 'addChild' : 'toGridRow',
+    label: '+ Hàng',
+    title: grid
+      ? 'Thêm một hàng ô trống vào cuối lưới'
+      : !row
+        ? 'Thêm một hàng vào cuối Block'
+        : 'Thêm hàng: Block thành lưới 2 hàng (nội dung cũ ở hàng 1)',
+    prio: 3,
+    off: !grid && row && !canGrid,
+    run: () =>
+      grid
+        ? void addGridLine(o.id, 'row')
+        : !row
+          ? void addBlockChild(o.id)
+          : void flexToGrid(o.id),
+  });
   list.push(
     {
       id: 'gap',
@@ -1280,26 +1264,67 @@ function arrangeItem(n: number, prio: number): QItem {
     icon: 'alignLeft',
     title: 'Căn và chia đều',
     prio,
+    // Đồng bộ 10, B3: mục sổ xuống là lưới icon, rê chuột có chú thích.
     pop: pop((close) => (
-      <Choices
+      <IconChoices
         close={close}
+        label="Căn và chia đều"
         list={[
-          { label: 'Căn trái', run: () => alignSelection('left') },
-          { label: 'Căn giữa ngang', run: () => alignSelection('hcenter') },
-          { label: 'Căn phải', run: () => alignSelection('right') },
-          { label: 'Căn trên', run: () => alignSelection('top') },
-          { label: 'Căn giữa dọc', run: () => alignSelection('vcenter') },
-          { label: 'Căn dưới', run: () => alignSelection('bottom') },
+          { icon: 'alignLeft', label: 'Căn trái', run: () => alignSelection('left') },
+          { icon: 'alignHCenter', label: 'Căn giữa ngang', run: () => alignSelection('hcenter') },
+          { icon: 'alignRight', label: 'Căn phải', run: () => alignSelection('right') },
+          { icon: 'alignTop', label: 'Căn trên', run: () => alignSelection('top') },
+          { icon: 'alignVCenter', label: 'Căn giữa dọc', run: () => alignSelection('vcenter') },
+          { icon: 'alignBottom', label: 'Căn dưới', run: () => alignSelection('bottom') },
           ...(n >= 3
             ? [
-                { label: 'Chia đều ngang', run: () => distributeSelection('h') },
-                { label: 'Chia đều dọc', run: () => distributeSelection('v') },
+                {
+                  icon: 'distH' as const,
+                  label: 'Chia đều ngang',
+                  run: () => distributeSelection('h'),
+                },
+                {
+                  icon: 'distV' as const,
+                  label: 'Chia đều dọc',
+                  run: () => distributeSelection('v'),
+                },
               ]
             : []),
         ]}
       />
     )),
   };
+}
+
+/** Lưới icon trong bảng sổ của quick menu; mỗi icon có tên đọc và chú thích khi rê chuột. */
+function IconChoices({
+  list,
+  close,
+  label,
+}: {
+  list: { icon: IconName; label: string; run: () => void }[];
+  close: () => void;
+  label: string;
+}) {
+  return (
+    <div className="qm-iconchoices" role="group" aria-label={label}>
+      {list.map((c) => (
+        <button
+          key={c.label}
+          type="button"
+          className="qm-btn qm-btn--icon"
+          aria-label={c.label}
+          title={c.label}
+          onClick={() => {
+            c.run();
+            close();
+          }}
+        >
+          <Icon name={c.icon} />
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** Hạ độ ưu tiên (nút của cấp ngoài khi đang ở một phần). */

@@ -212,3 +212,12 @@
 .tpl-name {
   font-weight: 600;
 }
+
+/* Ô chọn màu chủ đạo (đồng bộ 10, K4): ẩn khỏi mắt nhưng vẫn mở được bảng chọn màu của trình duyệt. */
+.topbar__palette-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

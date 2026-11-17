@@ -40,7 +40,7 @@
       "soft": "0 8px 24px rgba(0,0,0,0.45)",
       "solid": "0 8px 0 rgba(0,0,0,0.5)"
     },
-    "button": { "shadow": "soft", "fill": "primary", "text": "onPrimary", "radius": "card" },
+    "button": { "shadow": "none", "fill": "card", "text": "ink", "radius": "auto", "border": "ink" },
     "image": { "border": true, "borderPct": 1.5, "rounded": false, "shadow": true },
     "card": { "radius": 8, "border": 3, "shadow": "soft", "pad": 24, "gap": 14, "upper": true },
     "frame": { "radius": 8, "border": 3, "shadow": "soft" },

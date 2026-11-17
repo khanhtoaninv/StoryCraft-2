@@ -1,5 +1,5 @@
 // Cấp chọn của Content Card / Quiz Card (SPEC §8.5.1): Card › Phần; Quiz Card › Phần hoặc
-// Quiz Card › Câu n › Đáp án k. Suy ra từ `part` của trình soạn, không thêm trạng thái mới.
+// Quiz Card › Câu n (đồng bộ 10: bỏ cấp Đáp án). Suy ra từ `part` của trình soạn, không thêm trạng thái mới.
 import { CARD_SOUND, isQuestionPart, QUIZ_Q_PARTS } from '../core/cardParts';
 import type { Obj } from '../core/types';
 import { diagramTexts, FORM_PARTS, type CardData } from '../lecture/card/model';
@@ -11,8 +11,7 @@ export type CardLevel =
   /** Một phần của card (kể cả cột của So sánh, ô của Sơ đồ, mặt của Flashcard). */
   | { level: 'part'; part: string; label: string; switchable: boolean }
   /** Câu đang hiện của Quiz Card; `focus` = mục cần mở (q, img, aud, opts, hint, expl). */
-  | { level: 'question'; at: number; focus: string | null }
-  | { level: 'option'; at: number; index: number; id: string };
+  | { level: 'question'; at: number; focus: string | null };
 
 const CARD: CardLevel = { level: 'card' };
 
@@ -59,12 +58,8 @@ export function cardLevel(
     if (!quiz) return CARD;
     if (isQuestionPart(part)) {
       const at = questionAt(o, shown);
-      if (part.startsWith('opt:')) {
-        const id = part.slice(4);
-        const index = (quiz.questions[at]?.options ?? []).findIndex((x) => x.id === id);
-        if (index >= 0) return { level: 'option', at, index, id };
-        return { level: 'question', at, focus: 'opts' };
-      }
+      // Đồng bộ 10, C2: không còn cấp Đáp án; bấm đáp án mở cấp Câu (Panel cuộn tới hàng đáp án).
+      if (part.startsWith('opt:')) return { level: 'question', at, focus: 'opts' };
       return { level: 'question', at, focus: QUIZ_Q_PARTS.includes(part) ? part : null };
     }
     const def = QUIZ_PARTS.find((d) => d.key === part);

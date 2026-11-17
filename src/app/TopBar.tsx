@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { RATIOS } from '../core/courseOps';
 import { downloadText, exportCourseJson, safeFilename } from '../core/io';
 import type { Ratio } from '../core/types';
-import { BUILTIN_THEMES, parseThemeJson } from '../lecture/theme';
+import { PALETTES, paletteTokens, seedFromPrimary } from '../core/palette';
+import { BUILTIN_THEMES, DEFAULT_THEME, parseThemeJson } from '../lecture/theme';
 import { EditableName } from '../ui/EditableName';
 import { Menu, type MenuItem } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
@@ -10,6 +11,7 @@ import { toast } from '../ui/overlay';
 import { readPref, setMotion, type MotionPref, type UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
 import {
+  changePalette,
   changeTheme,
   changeRatio,
   overrideCount,
@@ -40,6 +42,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const [menu, setMenu] = useState(false);
   const [themeMenu, setThemeMenu] = useState(false);
   const themeFile = useRef<HTMLInputElement>(null);
+  const paletteInput = useRef<HTMLInputElement>(null);
+  const paletteName = (course.theme as { palette?: string }).palette;
   const [motion, setMotionPref] = useState<MotionPref>(() =>
     readPref<MotionPref>('motion', 'auto'),
   );
@@ -60,6 +64,17 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
     })),
     { id: 'theme-import', label: 'Nhập theme (JSON)…' },
     { id: 'theme-export', label: 'Xuất theme (JSON)' },
+    // Đồng bộ 10, C1 / K4: bộ màu chủ đạo (đổi màu của theme course, giữ phông và kiểu).
+    ...PALETTES.map((p) => ({
+      id: `palette:${p.id}`,
+      group: 'Bộ màu',
+      label: `${p.name}${paletteName === p.name ? ' ✓' : ''}`,
+    })),
+    {
+      id: 'palette-custom',
+      group: 'Bộ màu',
+      label: `Tự chọn màu chủ đạo…${paletteName && !PALETTES.some((p) => p.name === paletteName) ? ' ✓' : ''}`,
+    },
   ];
   const items: MenuItem[] = [
     ...themeItems,
@@ -92,7 +107,15 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
     { id: 'giaotrinh', label: 'Giáo trình', disabled: true, hint: 'Làm ở mốc 8' },
   ];
   const pick = (id: string) => {
-    if (id.startsWith('theme:')) {
+    if (id.startsWith('palette:')) {
+      const p = PALETTES.find((x) => x.id === id.slice(8));
+      if (!p) return;
+      const colors = p.id === 'default' ? { ...DEFAULT_THEME.tokens.color } : paletteTokens(p.seed);
+      void changePalette(p.name, colors).then(
+        (ok) => ok && toast(`Đã đổi sang bộ màu "${p.name}".`),
+      );
+    } else if (id === 'palette-custom') paletteInput.current?.click();
+    else if (id.startsWith('theme:')) {
       const t = BUILTIN_THEMES.find((x) => x.id === id.slice(6));
       if (t) void changeTheme(t).then((ok) => ok && themeToast(t.name));
     } else if (id === 'theme-import') themeFile.current?.click();
@@ -208,6 +231,26 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
           </div>
         )}
       </span>
+      {/* Tự chọn màu chủ đạo: chọn xong (sự kiện change) mới đổi bộ màu. */}
+      <input
+        ref={(el) => {
+          paletteInput.current = el;
+          if (!el || el.dataset.bound) return;
+          el.dataset.bound = '1';
+          el.addEventListener('change', () => {
+            const colors = paletteTokens(seedFromPrimary(el.value.toUpperCase()));
+            void changePalette(`Màu ${el.value.toUpperCase()}`, colors).then(
+              (ok) => ok && toast('Đã đổi bộ màu theo màu chủ đạo đã chọn.'),
+            );
+          });
+        }}
+        type="color"
+        className="topbar__palette-input"
+        aria-label="Màu chủ đạo"
+        tabIndex={-1}
+        data-testid="palette-color"
+        defaultValue={course.theme.tokens.color.primary}
+      />
       <input
         ref={themeFile}
         type="file"

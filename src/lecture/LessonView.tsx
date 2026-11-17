@@ -293,6 +293,23 @@ export function LessonShell({
           );
         })}
       </div>
+      {/* Khi soạn (đồng bộ 10, D2.2): menu Task nổi đè góc phải trên khung nên tô mờ vùng đó để người soạn
+          tránh đặt nội dung ở đây. */}
+      {!play && (
+        <div
+          className="lt-lesson__menuzone"
+          data-testid="task-menu-zone"
+          aria-hidden="true"
+          style={{
+            right: course.frame.w - (box.x + box.w) + L.menuInset,
+            top: closeTop,
+            width: size * 3 + gap * 2,
+            height: size,
+            borderRadius: size / 2,
+            background: colorOf(course.theme, 'overlay'),
+          }}
+        />
+      )}
       {play && (
         <div
           className="lt-lesson__taskmenu"
@@ -458,7 +475,15 @@ export function LessonInfoPanel({
       }}
     >
       {which === 'note' ? (
-        <TakeNotePane course={course} lesson={lesson} notes={notes} pad={(tk.framePad ?? 0) * u} />
+        // Đồng bộ 10, D4.3c: liên kết trong Take note cũng mở được (Ctrl + bấm khi đang gõ).
+        <DocLinkHost theme={theme}>
+          <TakeNotePane
+            course={course}
+            lesson={lesson}
+            notes={notes}
+            pad={(tk.framePad ?? 0) * u}
+          />
+        </DocLinkHost>
       ) : (
         <div className="lt-doc" style={{ padding: (tk.framePad ?? 0) * u }}>
           {body.trim() ? (

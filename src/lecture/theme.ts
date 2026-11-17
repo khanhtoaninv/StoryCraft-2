@@ -1,6 +1,7 @@
 // Theme bài giảng (SPEC §7). Lớp này KHÔNG dùng token của UI app.
 import defaultTheme from '../../docs/theme-mac-dinh.json';
 import type { Course, Theme } from '../core/types';
+import { inkFor, shadowFor } from '../core/autoColor';
 import ocean from './themes/ocean.json';
 
 export const DEFAULT_THEME = defaultTheme as unknown as Theme;
@@ -71,24 +72,31 @@ export function readableOn(fg: string, bg: string, pool: string[], min: number):
 }
 
 /**
- * Màu nút loa (SPEC §10.2; luật đợt D–L 5): **một kiểu cho mọi nút loa**, không đổi theo nền của từng
- * đối tượng (kể cả trên ảnh). Nền = `accent`; chỉ khi `accent` không tách được khỏi nền slide của theme
- * (`paper`, tương phản < 3 : 1) mới đổi sang `ink` / `card`, và đổi cho mọi nút. Đang phát thì nền đỏ
- * `danger`. Viền trắng (`onAccent`), không tách được khỏi nền nút thì `ink`. Bóng nhẹ (theo `ink`) để
- * nút tách khỏi mọi nền. `_behind` giữ để tương thích nơi gọi, không còn dùng.
+ * Màu nút loa (SPEC §10.2; luật đồng bộ 10, thay luật "một kiểu cho cả slide").
+ * - Khối có màu nền (`fill`, mã #RRGGBB, không ảnh): nền nút = màu nền khối; icon và viền = màu tương phản
+ *   (đen / trắng của theme, đạt 4,5 : 1); bóng cùng sắc với nền khối.
+ * - Khối có ảnh hoặc không nền (`fill` = null): theo bảng màu theme: nền = `accent`, hoặc `ink` / `card` khi
+ *   `accent` không tách được khỏi nền slide (`paper`, < 3 : 1).
+ * - Đang phát: đảo màu (nền = màu tương phản, icon = màu nền nút), không còn nền đỏ.
+ * - `ctl`: màu icon, thanh thời gian, viền của thanh hover (nền `card`); < 3 : 1 với `card` thì lấy `ink`.
+ * Mọi nút có bóng đổ.
  */
 export function speakerColors(
   theme: Theme,
-  _behind: string | null,
+  fill: string | null,
   playing: boolean,
-): { bg: string; fg: string; border: string; shadow: string } {
+): { bg: string; fg: string; border: string; shadow: string; ctl: string } {
   const c = theme.tokens.color;
   const hex = /^#[0-9a-f]{6}$/i;
   let bg: string;
   let fg: string;
-  if (playing) {
-    bg = c.danger;
-    fg = c.onDanger;
+  let border: string;
+  let shadow = `color-mix(in srgb, ${c.ink} 35%, transparent)`;
+  if (fill && hex.test(fill)) {
+    bg = fill;
+    fg = inkFor(fill, [c.ink, c.card, c.paper, c.onAccent], MIN_CONTRAST);
+    border = fg;
+    shadow = `color-mix(in srgb, ${shadowFor(fill)} 45%, transparent)`;
   } else {
     const slide = c.paper;
     const pool = [c.accent, c.ink, c.card].filter((x) => hex.test(x));
@@ -99,10 +107,12 @@ export function speakerColors(
         : c.accent;
     const own = bg === c.accent ? c.onAccent : bg === c.ink ? c.card : c.ink;
     fg = readableOn(own, bg, [c.onAccent, c.card, c.ink, c.paper], MIN_CONTRAST);
+    const white = c.onAccent;
+    border = hex.test(white) && hex.test(bg) && contrast(white, bg) < 3 ? c.ink : white;
   }
-  const white = c.onAccent;
-  const border = hex.test(white) && hex.test(bg) && contrast(white, bg) < 3 ? c.ink : white;
-  return { bg, fg, border, shadow: `color-mix(in srgb, ${c.ink} 35%, transparent)` };
+  const ctl = hex.test(border) && hex.test(c.card) && contrast(border, c.card) < 3 ? c.ink : border;
+  if (playing) return { bg: fg, fg: bg, border: bg, shadow, ctl };
+  return { bg, fg, border, shadow, ctl };
 }
 
 /** Các cặp chữ / nền phải đạt tương phản tối thiểu khi nhập theme. */

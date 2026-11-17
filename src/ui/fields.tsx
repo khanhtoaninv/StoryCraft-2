@@ -140,27 +140,29 @@ export function NumberField({
     window.addEventListener('pointerup', up);
   };
   const short = label.length <= 2;
+  const shownText = draft ?? (value === null ? '—' : String(round(value)));
   return (
     <div
       className="ui-num"
       data-disabled={disabled ? '1' : undefined}
       data-readonly={readOnly ? '1' : undefined}
     >
-      <span
-        className={`ui-num__label${short ? '' : ' ui-num__label--grip'}`}
-        data-scrub={label}
-        onPointerDown={scrub}
-        title={off ? label : `${label}: kéo ngang để đổi giá trị`}
-      >
-        {short ? label : ''}
-      </span>
+      {!short && (
+        <span
+          className="ui-num__label ui-num__label--grip"
+          data-scrub={label}
+          onPointerDown={scrub}
+          title={off ? label : `${label}: kéo ngang để đổi giá trị`}
+        />
+      )}
       <input
         className="ui-input ui-num__input"
         aria-label={label}
         inputMode="decimal"
         readOnly={readOnly}
         disabled={disabled}
-        value={draft ?? (value === null ? '—' : String(round(value)))}
+        style={{ width: `${Math.max(2, shownText.length) + 1}ch` }}
+        value={shownText}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={(e) => e.currentTarget.select()}
         onBlur={commit}
@@ -177,7 +179,16 @@ export function NumberField({
           }
         }}
       />
+      {/* Đơn vị và nhãn ngắn (X, Y, W, H) nằm ngay sau số (đồng bộ 10, Nhóm 0.2); phần trống sau đó kéo ngang được. */}
       {suffix && <span className="ui-num__suffix">{suffix}</span>}
+      <span
+        className="ui-num__fill"
+        data-scrub={short ? label : undefined}
+        onPointerDown={scrub}
+        title={off ? label : `${label}: kéo ngang để đổi giá trị`}
+      >
+        {short && <span className="ui-num__label">{label}</span>}
+      </span>
       {!readOnly && (
         <span className="ui-num__spin">
           {([1, -1] as const).map((dir) => (
@@ -285,25 +296,44 @@ export function TextField({
   placeholder?: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? value;
   return (
-    <input
-      className="ui-input"
-      aria-label={label}
-      placeholder={placeholder}
-      value={draft ?? value}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => {
-        if (draft !== null && draft !== value) onChange(draft);
-        setDraft(null);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') e.currentTarget.blur();
-        if (e.key === 'Escape') {
+    <span className="ui-textf">
+      <input
+        className="ui-input"
+        aria-label={label}
+        placeholder={placeholder}
+        value={shown}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          if (draft !== null && draft !== value) onChange(draft);
           setDraft(null);
-          requestAnimationFrame(() => (e.target as HTMLInputElement).blur());
-        }
-      }}
-    />
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') {
+            setDraft(null);
+            requestAnimationFrame(() => (e.target as HTMLInputElement).blur());
+          }
+        }}
+      />
+      {/* Nút x xóa chữ trong ô (đồng bộ 10, Nhóm 0): chỉ xóa nội dung ô, lưu ngay. */}
+      {shown !== '' && (
+        <button
+          type="button"
+          className="ui-textf__clear"
+          aria-label={`Xóa chữ: ${label}`}
+          title="Xóa chữ"
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setDraft(null);
+            onChange('');
+          }}
+        >
+          <Icon name="close" />
+        </button>
+      )}
+    </span>
   );
 }
 

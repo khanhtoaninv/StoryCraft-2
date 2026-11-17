@@ -564,12 +564,144 @@ function v5to6(data: Raw): Raw {
   };
 }
 
+/** Áp `fn` cho mọi đối tượng của course (layer, Trash, mẫu). */
+function mapAllObjects(data: Raw, fn: (o: Raw) => Raw): Raw {
+  const objs = (list: unknown) =>
+    Array.isArray(list) ? list.map((o) => (o && typeof o === 'object' ? fn(o as Raw) : o)) : list;
+  const scenes = Array.isArray(data.scenes)
+    ? (data.scenes as Raw[]).map((sc) =>
+        sc && typeof sc === 'object' && Array.isArray(sc.slides)
+          ? {
+              ...sc,
+              slides: (sc.slides as Raw[]).map((sl) =>
+                sl && typeof sl === 'object'
+                  ? {
+                      ...sl,
+                      layers: Array.isArray(sl.layers)
+                        ? (sl.layers as Raw[]).map((l) =>
+                            l && typeof l === 'object' ? { ...l, objects: objs(l.objects) } : l,
+                          )
+                        : sl.layers,
+                      ...('trash' in sl ? { trash: objs(sl.trash) } : {}),
+                    }
+                  : sl,
+              ),
+            }
+          : sc,
+      )
+    : data.scenes;
+  const templates = Array.isArray(data.templates)
+    ? (data.templates as Raw[]).map((t) =>
+        t && typeof t === 'object' && 'objects' in t ? { ...t, objects: objs(t.objects) } : t,
+      )
+    : data.templates;
+  return { ...data, scenes, ...(templates !== undefined ? { templates } : {}) };
+}
+
+/**
+ * Hình bản 6 → 7: bỏ `kind` (Màu đặc / Ảnh / Ảnh mẫu) và `shape` riêng từng hình. Có ảnh thì ảnh phủ khối,
+ * không có thì khối tô màu nền. Màu của hình "Màu đặc" chuyển thành màu nền riêng của khối đó
+ * (`looks[n].fill`); ảnh mẫu bỏ (khối màu nền theo theme); dạng lấy theo Hình 1 (`img.shape`).
+ */
+export function imageFromV6(o: Raw): Raw {
+  if (o.type !== 'image' || !o.img || typeof o.img !== 'object') return o;
+  const img = o.img as Raw;
+  const items = Array.isArray(img.items) ? (img.items as Raw[]) : [];
+  if (!items.length) return o;
+  const looks: Raw[] = [];
+  let anyLook = false;
+  const next = items.map((it, i) => {
+    const { kind, color, shape: _shape, ...rest } = (it ?? {}) as Raw;
+    void _shape;
+    const look: Raw = {};
+    if (kind === 'color' && typeof color === 'string') {
+      look.fill = color;
+      anyLook = true;
+    }
+    looks[i] = look;
+    if (kind !== 'image') delete rest.src;
+    if (kind !== 'image') delete rest.crop;
+    return rest;
+  });
+  const shape = (items[0] as Raw | undefined)?.shape === 'circle' ? 'circle' : undefined;
+  const out: Raw = { ...o, img: { ...img, items: next, ...(shape ? { shape } : {}) } };
+  // Hình 1 lấy kiểu chung (`style`), nên màu riêng của Hình 1 ghi thẳng vào style.fill.
+  if (anyLook) {
+    const first = looks[0];
+    if (first && 'fill' in first) {
+      out.style = { ...((o.style as Raw | undefined) ?? {}), fill: first.fill };
+      looks[0] = {};
+    }
+    if (looks.some((l) => Object.keys(l).length)) out.looks = looks.map((l) => l ?? {});
+  }
+  return out;
+}
+
+/**
+ * Bản 6 → 7 (17/11/2026, đồng bộ 10): khối Hình / Text có kiểu riêng từng khối (`looks[n]`, đè lên `style`);
+ * Hình bỏ `kind` / `shape` riêng (xem `imageFromV6`); Layer Bài học thêm tùy chọn `shell.pad`, `shell.gap`.
+ */
+function v6to7(data: Raw): Raw {
+  const out = mapAllObjects(data, imageFromV6);
+  return { ...out, scenes: rootsFromV6(out), formatVersion: 7 };
+}
+
+/**
+ * Block gốc của Task bản 6 phủ khung bài học trừ dải trên 88 cho menu Task. Bản 7 đặt nội dung trong khung,
+ * cách 4 cạnh một lề 20 (đơn vị theo cạnh ngắn 1080); menu Task nổi đè góc phải trên.
+ */
+function rootsFromV6(data: Raw): unknown {
+  const frame = (data.frame ?? {}) as { w?: number; h?: number };
+  const fw = Number(frame.w) || 1920;
+  const fh = Number(frame.h) || 1080;
+  const p = Math.round((20 * Math.min(fw, fh)) / 1080);
+  if (!Array.isArray(data.scenes)) return data.scenes;
+  return (data.scenes as Raw[]).map((sc) =>
+    sc && Array.isArray(sc.slides)
+      ? {
+          ...sc,
+          slides: (sc.slides as Raw[]).map((sl) => {
+            if (!sl || !Array.isArray(sl.layers)) return sl;
+            const layers = sl.layers as Raw[];
+            const boxOf = new Map<string, { x: number; y: number; w: number; h: number }>();
+            for (const l of layers) {
+              if (l?.kind !== 'lesson') continue;
+              const b = (l.box as { x: number; y: number; w: number; h: number } | null) ?? {
+                x: 0,
+                y: 0,
+                w: fw,
+                h: fh,
+              };
+              if (b.w - 2 * p < p || b.h - 2 * p < p) continue;
+              boxOf.set(String(l.id), { x: b.x + p, y: b.y + p, w: b.w - 2 * p, h: b.h - 2 * p });
+            }
+            if (!boxOf.size) return sl;
+            return {
+              ...sl,
+              layers: layers.map((l) => {
+                const box = l?.kind === 'task' ? boxOf.get(String(l.parent)) : undefined;
+                if (!box || !Array.isArray(l.objects)) return l;
+                const objs = l.objects as Raw[];
+                const i = objs.findIndex((o) => o && !o.parent && o.type === 'block');
+                if (i < 0) return l;
+                const next = [...objs];
+                next[i] = { ...objs[i], ...box };
+                return { ...l, objects: next };
+              }),
+            };
+          }),
+        }
+      : sc,
+  );
+}
+
 const STEPS: Record<number, (d: Raw) => Raw> = {
   1: v1to2,
   2: v2to3,
   3: v3to4,
   4: v4to5,
   5: v5to6,
+  6: v6to7,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

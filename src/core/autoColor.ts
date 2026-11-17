@@ -120,3 +120,27 @@ export function inkFor(bg: string, candidates: string[], min = 4.5): string {
     list.reduce((best, c) => (contrastOf(c, bg) > contrastOf(best, bg) ? c : best))
   );
 }
+
+/**
+ * Bậc kế cận của một màu nền (đồng bộ 10, C1): nền sáng thì đậm hơn một chút, nền tối thì sáng hơn; dùng cho
+ * nền phụ (tag, ô phụ) nằm trên nền card.
+ */
+export function subTone(fill: string): string {
+  if (!isHex(fill)) return fill;
+  const f = hexToOklch(fill);
+  const l = f.l > 0.6 ? f.l - 0.07 : f.l + 0.1;
+  return oklchToHex({ l: Math.min(0.98, Math.max(0.1, l)), c: Math.min(f.c, MAX_CHROMA), h: f.h });
+}
+
+/** Pha hai màu #RRGGBB theo tỉ lệ `t` của `a` (0–1). */
+export function mixHex(a: string, b: string, t: number): string {
+  if (!isHex(a) || !isHex(b)) return a;
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (n: number, sh: number) => (n >> sh) & 255;
+  const m = [16, 8, 0].map((sh) => Math.round(ch(pa, sh) * t + ch(pb, sh) * (1 - t)));
+  return `#${m
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()}`;
+}

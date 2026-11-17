@@ -131,11 +131,12 @@ export interface ObjStyle {
   [k: string]: unknown;
 }
 
+/**
+ * Một hình của đối tượng Hình (bản 7): có ảnh thì ảnh phủ khối, không có thì khối tô màu nền
+ * (màu nền, viền, bo, bóng của khối n ở `Obj.looks[n]`, đè lên `Obj.style`).
+ */
 export interface ImageItem {
-  kind: 'image' | 'color' | 'sample';
   src?: string;
-  color?: ColorRef;
-  shape?: 'rect' | 'circle';
   /** Vùng cắt ảnh: x, y = điểm neo (0–100 %), zoom = 1–2,5 (SPEC §2.1, §3). */
   crop?: { x: number; y: number; zoom: number };
   /** Chữ trên hình. */
@@ -186,7 +187,18 @@ export interface Obj {
   layout?: BlockLayout;
   clip?: boolean;
   text?: string | string[];
-  img?: { items?: ImageItem[]; ratio?: string; [k: string]: unknown };
+  img?: {
+    items?: ImageItem[];
+    ratio?: string;
+    /** Dạng chung của mọi hình (bản 7); vắng mặt = chữ nhật. */
+    shape?: 'rect' | 'circle';
+    [k: string]: unknown;
+  };
+  /**
+   * Kiểu riêng của từng khối (bản 7): khối n của Hình / Text = `style` đè bởi `looks[n]`. Ô trống hoặc
+   * thiếu = theo kiểu chung (Khối 1).
+   */
+  looks?: (ObjStyle | null)[];
   card?: Record<string, unknown>;
   quiz?: Record<string, unknown>;
   config?: Record<string, unknown>;
@@ -213,6 +225,10 @@ export interface LessonShell {
   focus?: { default?: boolean; dim?: number };
   /** Nền và viền của khung nội dung: nền mặc định bật; viền mặc định chỉ có khi Task chỉnh riêng. */
   frame?: { bg?: boolean; border?: boolean };
+  /** Lề trong khung bài học, 4 cạnh (bản 7, đồng bộ 10); vắng mặt = 20. */
+  pad?: number;
+  /** Khoảng hở giữa các khối trong Block gốc của Task (bản 7); vắng mặt = 20. */
+  gap?: number;
 }
 /** Dữ liệu riêng của Layer Bài học (`kind = "lesson"`, SPEC §6.3). */
 export interface LessonData {
@@ -284,7 +300,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 6;
+  formatVersion: 7;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -298,4 +314,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 6;
+export const FORMAT_VERSION = 7;

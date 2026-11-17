@@ -64,7 +64,7 @@ export function newScene(name: string): Scene {
 
 export function newCourse(title: string, ratio: Ratio, theme: Theme): Course {
   return {
-    formatVersion: 6,
+    formatVersion: 7,
     id: newId('c'),
     title,
     frame: frameFor(ratio),
@@ -239,20 +239,16 @@ export function makeObject(
       type: 'image',
       w: 400,
       h: 300,
-      extra: { img: { ratio: '4:3', items: [{ kind: 'color', shape: 'rect' }] } },
+      extra: { img: { ratio: '4:3', items: [{}] } },
     },
     circle: {
       type: 'image',
       w: 300,
       h: 300,
-      extra: { name: 'Tròn', img: { ratio: '1:1', items: [{ kind: 'color', shape: 'circle' }] } },
+      extra: { name: 'Tròn', img: { ratio: '1:1', shape: 'circle', items: [{}] } },
     },
-    photo: {
-      type: 'image',
-      w: 400,
-      h: 300,
-      extra: { name: 'Ảnh', img: { ratio: '4:3', items: [{ kind: 'sample', shape: 'rect' }] } },
-    },
+    // Bản 7: không còn ảnh mẫu; "Ảnh" là Hình chưa có ảnh (thanh công cụ không còn nút này).
+    photo: { type: 'image', w: 400, h: 300, extra: { img: { ratio: '4:3', items: [{}] } } },
     // Line mới: dày 1 (đợt dùng thử A3; thang 1–9).
     line: { type: 'line', w: 400, h: 24, extra: { style: { strokeW: 1 } } },
     backdrop: { type: 'backdrop', w: frame.w / u, h: frame.h / u },
@@ -338,14 +334,26 @@ export function defaultLessonBox(frame: Course['frame']): Box {
 
 /** Dải trên của khung nội dung dành cho menu Task (cách mép trên 20 + nút 68), khung tham chiếu 1080. */
 export const TASK_MENU_RESERVE = 88;
+/** Lề trong và khoảng hở mặc định của khung bài học (đồng bộ 10, D2.2), khung tham chiếu 1080. */
+export const LESSON_PAD = 20;
+export const LESSON_GAP = 20;
 /**
- * Hình học của Block gốc trong khung nội dung `box`: phủ khung, trừ dải trên dành cho menu Task (để
- * menu Task nằm trong khung không đè nội dung). Khung quá thấp thì không chừa.
+ * Hình học của Block gốc trong khung nội dung `box` (đồng bộ 10, D2.2): khung bài học giữ nguyên, nội dung
+ * đặt trong khung cách 4 cạnh một lề `pad` (mặc định 20; menu Task nổi đè lên góc phải trên). Khung quá
+ * nhỏ thì không chừa.
  */
-export function taskRootBox(box: Box, frame: Course['frame']): Box {
-  const r = Math.round((TASK_MENU_RESERVE * Math.min(frame.w, frame.h)) / 1080);
-  if (box.h - r < r) return { ...box };
-  return { x: box.x, y: box.y + r, w: box.w, h: box.h - r };
+export function taskRootBox(box: Box, frame: Course['frame'], pad = LESSON_PAD): Box {
+  const p = Math.round((Math.max(0, pad) * Math.min(frame.w, frame.h)) / 1080);
+  if (box.w - 2 * p < p || box.h - 2 * p < p) return { ...box };
+  return { x: box.x + p, y: box.y + p, w: box.w - 2 * p, h: box.h - 2 * p };
+}
+/** Khung Block gốc của Task trong bài học `lesson` (theo lề của bài học). */
+export function lessonRootBox(lesson: Layer, frame: Course['frame']): Box {
+  return taskRootBox(
+    lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h },
+    frame,
+    lesson.lesson?.shell?.pad ?? LESSON_PAD,
+  );
 }
 
 /** Layer phụ mới theo kiểu (kiểu cấp slide): tên, `media` mặc định đọc từ sổ đăng ký kiểu layer. */
@@ -375,7 +383,7 @@ export function newLesson(frame: Course['frame'], title = 'Bài học'): Layer {
   };
 }
 
-/** Block gốc của Task: khóa vị trí, phủ khung nội dung của bài học trừ dải menu Task (`taskRootBox`). */
+/** Block gốc của Task: khóa vị trí, nằm trong khung nội dung của bài học trừ lề (`taskRootBox`). */
 export function newRootBlock(box: Box, id = newId('o')): Obj {
   return {
     id,
@@ -405,9 +413,8 @@ export function newRootBlock(box: Box, id = newId('o')): Obj {
 
 /** Task tự do mới của một bài học: Block gốc kèm một Text tiêu đề (SPEC §6.5). */
 export function newTask(lesson: Layer, frame: Course['frame'], name = 'Task mới'): Layer {
-  const root = newRootBlock(
-    taskRootBox(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h }, frame),
-  );
+  const root = newRootBlock(lessonRootBox(lesson, frame));
+  if (root.layout) root.layout.gap = lesson.lesson?.shell?.gap ?? LESSON_GAP;
   const title: Obj = {
     ...makeObject('text', frame),
     name: 'Tiêu đề',
@@ -493,10 +500,13 @@ export function layerTree(slide: Slide, layerId: string): Layer[] {
  * gọi trong cùng lần sửa khung để cả hai nằm trong một bước hoàn tác.
  */
 export function syncTaskRoots(slide: Slide, lesson: Layer, frame: Course['frame']): void {
-  const box = taskRootBox(lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h }, frame);
+  const box = lessonRootBox(lesson, frame);
+  const gap = lesson.lesson?.shell?.gap;
   for (const task of tasksOf(slide, lesson.id)) {
     const root = rootBlockOf(task);
     if (!root) continue;
+    // Khoảng hở chỉnh ở khung bài học áp cho Block gốc của mọi Task (đồng bộ 10, D2.2).
+    if (gap !== undefined && root.layout && root.layout.gap !== gap) root.layout.gap = gap;
     if (root.x !== box.x) root.x = box.x;
     if (root.y !== box.y) root.y = box.y;
     if (root.w !== box.w) root.w = box.w;

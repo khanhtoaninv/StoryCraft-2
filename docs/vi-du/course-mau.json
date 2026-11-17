@@ -1,5 +1,5 @@
 {
-  "formatVersion": 6,
+  "formatVersion": 7,
   "id": "c_demo",
   "title": "Animals · course mẫu",
   "frame": {
@@ -248,7 +248,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -337,10 +336,10 @@
                   "id": "o_t1",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -459,7 +458,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_cat"
                       }
                     ]
@@ -655,10 +653,10 @@
                   "id": "o_t2",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -728,7 +726,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -853,7 +850,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_cat"
                       }
                     ]
@@ -978,7 +974,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -1100,10 +1095,10 @@
                   "id": "o_t3",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -1322,10 +1317,10 @@
                   "id": "o_t4",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -1945,10 +1940,10 @@
                   "id": "o_t21",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -2028,7 +2023,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -2107,10 +2101,10 @@
                   "id": "o_t22",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -2246,10 +2240,10 @@
                   "id": "o_t23",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,

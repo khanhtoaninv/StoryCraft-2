@@ -74,6 +74,11 @@
 .pn-wide {
   width: 100%;
   margin-top: var(--ui-space-1);
+  margin-bottom: var(--ui-row-gap, 6px);
+}
+/* Đồng bộ 10: hàng đứng sau nút rộng / phần con không dính vào phần trên (khoảng hàng chuẩn). */
+.panel :not(.ui-row):not(.pn-wide) + .ui-row {
+  margin-top: var(--ui-row-gap, 6px);
 }
 .pn-danger {
   color: var(--ui-danger);
@@ -302,6 +307,7 @@
 /* Chỗ vừa được đưa ra từ quick menu (ví dụ trigger mới thêm): viền nhấn trong chốc lát. */
 .pn-trig[data-reveal],
 .ui-section[data-reveal],
+[data-opt-row][data-reveal],
 [data-part-fields][data-reveal] {
   box-shadow: 0 0 0 2px var(--ui-accent);
 }
@@ -952,6 +958,8 @@
   display: flex;
   align-items: center;
   gap: var(--ui-space-4);
+  /* Thẳng cột điều khiển của các hàng trên (đồng bộ 10, A1). */
+  padding-left: calc(84px + var(--ui-space-2));
   min-height: var(--ui-rowH);
   margin-bottom: var(--ui-row-gap, 6px);
 }
@@ -1034,4 +1042,22 @@
 }
 .panel .ui-row__ctl > .ui-check {
   flex: none;
+}
+
+/* Icon Reset mờ trước ô số (đồng bộ 10, A1). */
+.pn-reset {
+  flex: none;
+  opacity: 0.5;
+}
+.pn-reset:hover {
+  opacity: 1;
+}
+
+/* Phần con thụt một cấp (đồng bộ 10, C2: Câu hỏi › Khung Hình, Nút Audio; Nội dung chung › …). */
+.pc-part[data-under] {
+  padding-left: var(--ui-space-4);
+}
+.pc-part[data-under] > .pc-part__name::before {
+  content: '└ ';
+  color: var(--ui-textMuted);
 }

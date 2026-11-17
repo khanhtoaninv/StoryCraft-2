@@ -45,9 +45,23 @@ Nguyên tắc chung:
 
 | Luật | Công thức | Nơi cài | Kiểm |
 |---|---|---|---|
-| Một kiểu cho mọi nút loa | Nền `accent`, viền trắng (`onAccent`), bóng nhẹ theo `ink`; không đổi theo nền của từng khối, kể cả trên ảnh | `theme.ts` (`speakerColors`) | `theme.test.ts`, `e2e/dot-dl-5` ca 4 |
-| Khi `accent` không tách được khỏi nền slide của theme (`paper`, < 3 : 1) | Đổi nền nút sang `ink` / `card`, áp cho mọi nút | như trên | `theme.test.ts` |
-| Đang phát | Nền `danger`, biểu tượng `onDanger` | như trên | có sẵn |
+| Khối có màu nền (đồng bộ 10, thay luật "một kiểu cho cả slide") | Nền nút = màu nền khối; icon và viền = đen / trắng của theme đạt 4,5 : 1; bóng cùng sắc với nền khối. Trong một slide các nút có thể khác màu nhưng cùng một luật | `theme.ts` (`speakerColors`) | `src/core/dongBo10.test.ts` |
+| Khối có ảnh hoặc không nền | Nền `accent`, viền trắng (`onAccent`); `accent` không tách khỏi nền slide (`paper`, < 3 : 1) thì đổi sang `ink` / `card` | như trên | `theme.test.ts` |
+| Đang phát | Đảo màu: nền = màu icon, icon = màu nền nút (bỏ nền đỏ) | như trên | `dongBo10.test.ts` |
+| Thanh hover | Nền `card`; icon, thanh thời gian, viền = màu viền của nút; < 3 : 1 với `card` thì `ink` | `AudioBadge.tsx` | `dongBo10.test.ts` |
+
+## 4b. Bộ màu chủ đạo (đồng bộ 10)
+
+| Bộ | Chủ đạo | Phụ | Nhấn |
+|---|---|---|---|
+| Mặc định | màu của theme mặc định | | |
+| Biển | `#0E7490` | `#1D4ED8` | `#D97706` |
+| Rừng | `#15803D` | `#4D7C0F` | `#B45309` |
+| Hoàng hôn | `#C2410C` | `#BE185D` | `#7C3AED` |
+| Kẹo ngọt | `#DB2777` | `#7C3AED` | `#0891B2` |
+| Trầm | `#334155` | `#475569` | `#B45309` |
+
+Từ 3 màu gốc, `paletteTokens` (`src/core/palette.ts`) sinh đủ token màu trong OKLCH: màu nút giới hạn độ rực `MAX_CHROMA`, đậm dần cho tới khi chữ trắng đạt 4,5 : 1; `paper`, `ink`, `muted`, `line` theo sắc của màu chủ đạo; mọi cặp chữ / nền đạt 4,5 : 1. "Tự chọn màu chủ đạo": phụ / nhấn = xoay sắc độ 150° / 40°.
 
 ## 5. Âm phản hồi
 

@@ -18,9 +18,10 @@ export const QUIZ_PARTS: PartDef[] = [
   { key: 'prog', label: 'Tiến độ', kind: 'progress', pri: 7 },
   // Nội dung chung cho mọi câu (chữ, ảnh, âm, video), đặt trên các câu (SPEC §5.1, bản 1.4).
   { key: 'shared', label: 'Nội dung chung', kind: 'text', pri: 5 },
-  { key: 'img', label: 'Media', kind: 'img', pri: 5 },
-  { key: 'aud', label: 'Nút nghe', kind: 'audio', pri: 6 },
+  // Đồng bộ 10, C2: Câu hỏi lên trên; Khung Hình và Nút Audio (của câu) nằm dưới Câu hỏi một cấp.
   { key: 'q', label: 'Câu hỏi', kind: 'text', pri: 0, on: true },
+  { key: 'img', label: 'Khung Hình', kind: 'img', pri: 5, under: 'q' },
+  { key: 'aud', label: 'Nút Audio', kind: 'audio', pri: 6, under: 'q' },
   { key: 'guide', label: 'Hướng dẫn', kind: 'text', pri: 6 },
   { key: 'opts', label: 'Đáp án', kind: 'list', pri: 0, on: true },
   { key: 'check', label: 'Nút Submit', kind: 'button', pri: 0, on: true },

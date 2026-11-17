@@ -144,6 +144,13 @@
 .lt-badge--btn:has(:focus-visible) .lt-badge__ctl {
   display: flex;
 }
+/* Đồng bộ 10, D2: nút đang phát / đang rê chuột và thanh hover nằm trên mọi đối tượng, Block khác: đưa đối
+   tượng mang nút (và mọi Block chứa nó) lên lớp trên cùng của khung slide. */
+.lt-obj:has(.lt-badge--btn[data-playing]),
+.lt-obj:has(.lt-badge--btn:hover),
+.lt-obj:has(.lt-badge--btn:focus-within) {
+  z-index: 50 !important;
+}
 /* Biểu tượng ở mép phải thì bảng điều khiển mở sang trái, và ngược lại. */
 .lt-badge--btn[data-pos$='r'] .lt-badge__ctl {
   right: 100%;
@@ -1409,4 +1416,95 @@ div.lt-lesson__title {
   min-height: 0;
   width: 100%;
   border: 0;
+}
+
+/* Vùng menu Task khi soạn (đồng bộ 10, D2.2): tô mờ, không bắt chuột. */
+.lt-lesson__menuzone {
+  position: absolute;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* Đồng bộ 10, D4.1: danh sách Đoạn / Tiêu đề cùng cỡ chữ "Đoạn" (phân biệt bằng độ đậm); icon thanh soạn to hơn. */
+.lt-noteed__kind option {
+  font-size: calc(var(--ne-p) * 0.8);
+  font-weight: 500;
+}
+.lt-noteed__kind option:not([value='p']) {
+  font-weight: 800;
+}
+.lt-noteed__bar .lt-noteed__btn svg {
+  width: calc(var(--ne-ctl) * 0.42);
+  height: calc(var(--ne-ctl) * 0.42);
+}
+
+/* Cách mở liên kết (đồng bộ 10, D4.3c): 3 icon nhỏ viền mảnh, chữ một cỡ. */
+[data-testid='doc-link-open'] {
+  display: inline-flex;
+  gap: 2px;
+}
+[data-testid='doc-link-open'] > button {
+  min-width: 0;
+  width: 1.9em;
+  padding: 0;
+  border-width: 1px;
+  font-size: 1em;
+  font-weight: 600;
+}
+[data-testid='doc-link-open'] > button[aria-checked='true'] {
+  background: transparent;
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Đồng bộ 10, D4.1g: bảng chèn nhỏ neo dưới nút vừa bấm (thay hàng chiếm cả bề ngang). */
+[data-doc-editor] {
+  position: relative;
+}
+[data-doc-editor] > [data-testid='doc-pop'][data-anchored] {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: 90%;
+  border: 1px solid var(--ne-line, currentColor);
+  border-radius: var(--ne-r, 6px);
+  background: var(--ne-bg, var(--ui-surface));
+  box-shadow: 0 4px 16px color-mix(in srgb, currentColor 18%, transparent);
+}
+/* Đồng bộ 10, D4.1d: Dropdown ngoài trang là một dòng đã gập; bấm dòng mở bảng nhỏ để sửa. */
+[data-doc-editor] [data-kind='fold'] {
+  position: relative;
+}
+[data-testid='doc-fold-row'] {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+  padding: 0.3em 0.5em;
+  border: 1px solid var(--ne-line, currentColor);
+  border-radius: var(--ne-r, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+[data-testid='doc-fold-row'][aria-expanded='true'] > span:first-child {
+  transform: rotate(90deg);
+}
+[data-testid='doc-fold-edit'] {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  padding: 0.5em;
+  border: 1px solid var(--ne-line, currentColor);
+  border-radius: var(--ne-r, 6px);
+  background: var(--ne-bg, var(--ui-surface));
+  box-shadow: 0 4px 16px color-mix(in srgb, currentColor 18%, transparent);
+}
+[data-testid='doc-fold-close'] {
+  float: right;
 }

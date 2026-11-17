@@ -1180,14 +1180,30 @@ function useQuiz(env: CardEnv) {
  * Nội dung chung của Quiz Card (SPEC §5.1, bản 1.4): video (có thì thay ảnh), ảnh, nút nghe (Audio
  * theo khối) và chữ, đặt trên các câu. Chưa có gì thì khi soạn hiện ô mờ để bấm chọn phần.
  */
-function Shared({ env, shared }: { env: CardEnv; shared: QuizData['shared'] }) {
+function Shared({
+  env,
+  shared,
+  showImg = true,
+  showAud = true,
+}: {
+  env: CardEnv;
+  shared: QuizData['shared'];
+  /** Đồng bộ 10, C2: bật / tắt riêng Khung Hình và Nút Audio của Nội dung chung. */
+  showImg?: boolean;
+  showAud?: boolean;
+}) {
   const { obj, ctx } = env;
-  const sh = shared ?? {};
+  const raw = shared ?? {};
+  const sh = {
+    ...raw,
+    ...(showImg ? {} : { img: undefined, video: undefined }),
+    ...(showAud ? {} : { audio: undefined }),
+  };
   const videoSrc = srcOf(ctx.course, sh.video);
   const empty = !sh.text && !sh.img && !sh.audio && !videoSrc;
   // Khi soạn (đợt dùng thử C2-01): phần bật thì mặc định có một khung hình; có chữ hoặc âm thì hiện thêm
   // chữ và nút âm riêng. Khi dạy: chưa có nội dung chung nào thì không hiện gì.
-  const frame = !!env.sample;
+  const frame = !!env.sample && showImg;
   if (empty && !frame) return null;
   return (
     <div className="lq-shared" data-part="shared" data-testid="quiz-shared">
@@ -1478,7 +1494,14 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           />
         </div>
       )}
-      {show('shared') && !showSum && <Shared env={env} shared={quiz.shared} />}
+      {show('shared') && !showSum && (
+        <Shared
+          env={env}
+          shared={quiz.shared}
+          showImg={quiz.parts?.sharedImg !== false}
+          showAud={quiz.parts?.sharedAud !== false}
+        />
+      )}
       {showSum ? (
         <div className="lq-main lq-sum" data-testid="quiz-summary">
           <div className="lq-sum__score">

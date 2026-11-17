@@ -416,7 +416,7 @@ export function Player({
   }
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
   const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;
-  const zoomSrc = zoomItem?.kind === 'image' ? assetSrc(course, zoomItem.src) : null;
+  const zoomSrc = zoomItem?.src ? assetSrc(course, zoomItem.src) : null;
   const { w, h } = course.frame;
   const index = rt.slideIndex;
   const tools = toolsFor(slide);

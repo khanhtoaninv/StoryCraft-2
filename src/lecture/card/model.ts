@@ -1,7 +1,9 @@
 // Mô hình Content Card (SPEC §4, CARD-QUIZ-CHI-TIET §1–2): dạng, phần, mẫu, giá trị nhìn theo theme.
 // Không đụng DOM.
 import type { Course, Theme } from '../../core/types';
-import { colorOf, fontFamily, readableOn, unit } from '../theme';
+import { borderFor, contrastOf, inkFor, isHex, mixHex, subTone } from '../../core/autoColor';
+import { tintShadow } from '../../core/autoStyle';
+import { colorOf, fontFamily, readableOn, speakerColors, unit } from '../theme';
 
 export type PartKind =
   'text' | 'img' | 'badge' | 'chip' | 'list' | 'button' | 'audio' | 'progress' | 'person' | 'video';
@@ -13,6 +15,8 @@ export interface PartDef {
   pri: number | null;
   /** Bật sẵn khi tạo card. */
   on?: boolean;
+  /** Phần con của một phần khác (Panel thụt vào một cấp dưới phần đó). */
+  under?: string;
 }
 
 export type CardForm = 'media' | 'info' | 'compare' | 'flash' | 'diagram';
@@ -604,6 +608,9 @@ export const LOOK_KEYS = [
   'optBorder',
   'optBorderColor',
   'optRadius',
+  // Màu viền khung, màu bóng (đồng bộ 10, C2).
+  'lineColor',
+  'shadowColor',
 ];
 
 type Tok = Record<string, unknown>;
@@ -710,6 +717,9 @@ export function lookVars(
     l.border = 0;
     l.shadow = 'none';
   }
+  // Màu bóng chọn riêng (đồng bộ 10, C2).
+  if (look?.shadowColor !== undefined)
+    l.shadow = tintShadow(l.shadow, colorOf(theme, String(look.shadowColor), 'ink'));
   const c = theme.tokens.color;
   // Ô đáp án (và các ô con của quiz) có kiểu riêng, tách khỏi khung card (đợt dùng thử C2-02):
   // mặc định theo theme, chỉnh riêng ở `look.optFill / optBorder / optBorderColor / optRadius`.
@@ -724,11 +734,38 @@ export function lookVars(
   const optBorder = num(look?.optBorder, num(base.border, 0)) * k15;
   const optLine =
     look?.optBorderColor === undefined
-      ? l.line
+      ? isHex(l.fill) && l.fill.toUpperCase() !== String(c.card).toUpperCase()
+        ? borderFor(l.fill)
+        : l.line
       : colorOf(theme, String(look.optBorderColor), 'line');
   const optRadius = num(look?.optRadius, num(base.radius, 0)) * k15;
   const fontPx = BASE_PX * scale * u;
   const quiz = (theme.tokens.quiz ?? {}) as Tok;
+  // Đồng bộ 10, C1 / C2: card có nền riêng (khác nền thẻ của theme) thì mọi màu phụ tính từ nền card: nền
+  // phụ = bậc kế cận, viền = viền theo nền, chữ mờ = chữ pha 65 % với nền (vẫn ≥ 3 : 1), màu phụ / nhấn
+  // tự đổi cho tách khỏi nền.
+  const own = isHex(l.fill) && l.fill.toUpperCase() !== String(c.card).toUpperCase();
+  const darkPool = [c.ink, c.card, c.paper, c.onPrimary];
+  const paper = own ? subTone(l.fill) : c.paper;
+  // Màu viền khung chọn riêng (đồng bộ 10, C2: `look.lineColor`), không thì theo nền card / theme.
+  const line =
+    look?.lineColor !== undefined
+      ? colorOf(theme, String(look.lineColor), 'line')
+      : own
+        ? borderFor(l.fill)
+        : l.line;
+  const mutedMix = own ? mixHex(l.ink, l.fill, 0.65) : l.muted;
+  const muted = own && contrastOf(mutedMix, l.fill) < 3 ? l.ink : mutedMix;
+  const second = own
+    ? readableOn(c.secondary, l.fill, [c.secondary, c.primary, c.accent, l.ink], 3)
+    : c.secondary;
+  const third = own
+    ? readableOn(c.accent, l.fill, [c.accent, c.primary, c.secondary, l.ink], 3)
+    : c.accent;
+  const onOf = (bg: string, pref: string) => inkFor(bg, [pref, ...darkPool], 4.5);
+  const optBg = optFill === 'transparent' ? l.fill : optFill;
+  // Nút nghe trong card theo luật nút Audio (màu nền card; "Không nền" thì theo theme).
+  const aud = speakerColors(theme, look?.noFill ? null : l.fill, false);
   return {
     l,
     fontPx,
@@ -737,17 +774,22 @@ export function lookVars(
     vars: {
       '--lc-fill': l.fill,
       '--lc-ink': l.ink,
-      '--lc-muted': l.muted,
+      '--lc-muted': muted,
       '--lc-accent': l.accent,
       '--lc-on-accent': l.onAccent,
       '--lc-label': l.label,
       '--lc-on-label': l.onLabel,
-      '--lc-line': l.line,
-      '--lc-paper': c.paper,
-      '--lc-second': c.secondary,
-      '--lc-on-second': c.onSecondary,
-      '--lc-third': c.accent,
-      '--lc-on-third': c.onAccent,
+      '--lc-line': line,
+      '--lc-paper': paper,
+      '--lc-on-paper': onOf(paper, l.ink),
+      '--lc-second': second,
+      '--lc-on-second': onOf(second, c.onSecondary),
+      '--lc-third': third,
+      '--lc-on-third': onOf(third, c.onAccent),
+      '--lc-aud-bg': aud.bg,
+      '--lc-aud-fg': aud.fg,
+      '--lc-aud-line': aud.border,
+      '--lc-aud-shadow': aud.shadow,
       '--lc-reward': c.reward,
       '--lc-on-reward': c.onReward,
       '--lc-ok': c[String(quiz.ok ?? 'success')] ?? c.success,
@@ -756,6 +798,7 @@ export function lookVars(
       '--lc-on-no': c.onDanger,
       '--lc-overlay': c.overlay,
       '--lq-fill': optFill,
+      '--lq-ink': isHex(optBg) ? inkFor(optBg, [l.ink, ...darkPool], 4.5) : l.ink,
       '--lq-border': `${optBorder}px`,
       '--lq-line': optLine,
       '--lq-radius': `${optRadius}px`,

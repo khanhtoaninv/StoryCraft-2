@@ -549,12 +549,13 @@
 }
 
 /* Đợt dùng thử: nút quick menu vẽ ô màu hiện tại, "+ icon", ô số khoảng cách. */
+/* Đồng bộ 10, Nhóm 0: ô màu là hình chữ nhật cùng khung với icon ảnh (khung 18 × 16 trên lưới 24). */
 .qm-chip {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 11px;
   border: 1px solid var(--ui-border);
-  border-radius: 50%;
+  border-radius: 2px;
 }
 .qm-chip[data-none] {
   background: repeating-linear-gradient(
@@ -584,4 +585,15 @@
 }
 .qm-btn--icon:has(.qm-plus) {
   padding: 0 6px;
+}
+
+/* Lưới icon trong bảng sổ của quick menu (đồng bộ 10, B3). */
+.qm-iconchoices {
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  gap: 2px;
+}
+.qm-iconchoices .qm-btn {
+  width: 32px;
+  height: 32px;
 }

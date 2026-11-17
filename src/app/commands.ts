@@ -54,6 +54,7 @@ import { applyPreset, cardPreset, makeCard, setPath, type CardData } from '../le
 import type { QuizData } from '../lecture/card/quiz';
 import { applyQuizPreset, makeQuiz, quizPreset } from '../lecture/card/quizModel';
 import { unit } from '../lecture/theme';
+import { BLOCK_LOOK_KEYS, SYNC_KEYS, ownStyle } from '../lecture/style';
 import { confirmDialog, toast } from '../ui/overlay';
 import { readPref, writePref } from '../ui/prefs';
 import { store } from './ctx';
@@ -175,7 +176,7 @@ export function enterObject(id: string) {
   if (obj.type === 'image' && !obj.locked) {
     const items = obj.img?.items ?? [];
     const item = items[Math.min(s.shown[target] ?? 0, items.length - 1)];
-    if (item?.kind === 'image' && item.src) store.select([target], { cropping: target });
+    if (item?.src) store.select([target], { cropping: target });
   }
 }
 
@@ -480,7 +481,7 @@ export function insertImageFile(file: File, at?: { x: number; y: number }) {
     const { course } = cur();
     const obj = makeObject('image', course.frame, at?.x, at?.y);
     obj.name = 'Ảnh';
-    obj.img = { items: [{ kind: 'image', src: `asset:${assetId}`, shape: 'rect' }] };
+    obj.img = { items: [{ src: `asset:${assetId}` }] };
     const { slideId, layerId } = here();
     const ok = store.edit('Chèn ảnh', (d) => {
       d.library[assetId] = { name: file.name, type: 'image', src: String(reader.result) };
@@ -538,6 +539,7 @@ export function syncTextSizes(blockId: string) {
 export function setStyle(ids: string[], patch: Partial<ObjStyle>, merge?: string) {
   const set = new Set(ids);
   const st = store.getState().stateView;
+  const shown = store.getState().shown;
   return editLayer(
     'Sửa kiểu',
     (l) => {
@@ -557,17 +559,62 @@ export function setStyle(ids: string[], patch: Partial<ObjStyle>, merge?: string
           else delete o.states;
           continue;
         }
+        // Bản 7 (đồng bộ 10): Hình / Text đang hiện khối n > 1 thì nền, viền, bo, bóng… ghi vào kiểu riêng
+        // của khối đó (`looks[n]`); khối 1 và các khóa chung ghi vào `style`.
+        const n = LOOK_TYPES.has(o.type) ? (shown[o.id] ?? 0) : 0;
         const style: ObjStyle = { ...(o.style ?? {}) };
+        const look: ObjStyle = { ...((n > 0 ? o.looks?.[n] : null) ?? {}) };
         for (const [k, v] of Object.entries(patch)) {
-          if (v === undefined) delete style[k];
-          else style[k] = v;
+          const dst = n > 0 && (BLOCK_LOOK_KEYS as readonly string[]).includes(k) ? look : style;
+          if (v === undefined) delete dst[k];
+          else dst[k] = v;
         }
         if (Object.keys(style).length) o.style = style;
         else delete o.style;
+        if (n > 0) setLook(o, n, look);
       }
     },
     merge,
   );
+}
+
+/** Loại đối tượng có kiểu riêng từng khối (bản 7). */
+export const LOOK_TYPES = new Set(['image', 'text']);
+/** Ghi kiểu riêng của khối n (rỗng = theo Khối 1); dọn mảng khi không còn kiểu riêng nào. */
+function setLook(o: Obj, n: number, look: ObjStyle) {
+  const looks = [...(o.looks ?? [])];
+  while (looks.length <= n) looks.push(null);
+  looks[n] = Object.keys(look).length ? look : null;
+  while (looks.length && !looks[looks.length - 1]) looks.pop();
+  if (looks.length) o.looks = looks;
+  else delete o.looks;
+}
+
+/**
+ * "Đồng bộ với Khối 1" (đồng bộ 10): khối n bỏ các chỉnh riêng về nền, viền, bo, bóng, độ đậm để theo lại
+ * Khối 1. Ảnh của khối giữ nguyên.
+ */
+export function syncLookWithFirst(id: string, n: number) {
+  if (n <= 0) return;
+  return editLayer('Đồng bộ với Khối 1', (l) => {
+    const o = findObj(l, id);
+    if (!o) return;
+    const look: ObjStyle = { ...(o.looks?.[n] ?? {}) };
+    for (const k of SYNC_KEYS) delete look[k];
+    setLook(o, n, look);
+  });
+}
+
+/** Xóa / chèn kiểu riêng khi xóa khối thứ `index` (giữ kiểu đi đúng với khối). */
+function dropLook(o: Obj, index: number) {
+  if (!o.looks) return;
+  const looks = o.looks.filter((_, i) => i !== index);
+  // Khối 1 bị xóa: khối 2 thành khối 1, kiểu riêng của nó nhập vào kiểu chung.
+  if (index === 0 && o.looks[1]) o.style = { ...(o.style ?? {}), ...o.looks[1] };
+  if (index === 0) looks[0] = null;
+  o.looks = looks;
+  while (o.looks.length && !o.looks[o.looks.length - 1]) o.looks.pop();
+  if (!o.looks.length) delete o.looks;
 }
 
 /** "↺ Về theme": xóa mọi chỉnh riêng (giữ căn riêng trong Block vì đó là bố cục, không phải kiểu). */
@@ -708,6 +755,47 @@ export function addGridLine(id: string, axis: 'row' | 'col') {
   return setGridSize(id, axis === 'col' ? cols + 1 : cols, axis === 'row' ? rows + 1 : rows);
 }
 
+/**
+ * "+ Hàng" ở Block ngang / "+ Cột" ở Block dọc (đồng bộ 10, B1.6): Block thành lưới linh hoạt. Block ngang n
+ * con → lưới n cột × 2 hàng (con cũ là hàng 1); Block dọc n con → lưới 2 cột × n hàng (con cũ là cột 1).
+ * Ô mới là Block trống. Trả về false khi không chuyển được (không có con, quá 12).
+ */
+export function flexToGrid(id: string): boolean {
+  const { layer } = cur();
+  const block = findObj(layer, id);
+  if (!block || block.type !== 'block' || block.layout?.mode === 'grid') return false;
+  const flow = childrenOf(layer, id).filter((o) => !o.free);
+  const n = flow.length;
+  if (!n || n > 12) return false;
+  const row = (block.layout?.dir ?? 'column') === 'row';
+  const cols = row ? n : 2;
+  const rows = row ? 2 : n;
+  const at = new Map(flow.map((o, i) => [o.id, row ? i : i * 2]));
+  const fresh: Obj[] = [];
+  for (let k = 0; k < cols * rows; k++) {
+    if ([...at.values()].includes(k)) continue;
+    const kid = child(mkBlock('Ô', { dir: 'column' }), block, k, { w: 'fill', h: 'fill' });
+    fresh.push(kid);
+  }
+  return editLayer(row ? 'Thêm hàng (thành lưới)' : 'Thêm cột (thành lưới)', (l) => {
+    const b = findObj(l, id);
+    if (!b?.layout) return;
+    b.layout = { ...b.layout, mode: 'grid', cols, rows };
+    for (const o of l.objects) {
+      const k = at.get(o.id);
+      if (k !== undefined) o.order = k;
+    }
+    l.objects.push(...fresh);
+    renumber(l, id);
+    const freshIds = new Set(fresh.map((o) => o.id));
+    childrenOf(l, id)
+      .filter((o) => !o.free)
+      .forEach((o, i) => {
+        if (freshIds.has(o.id)) o.name = `Ô ${i + 1}`;
+      });
+  });
+}
+
 /** Đặt nội dung đang hiện của Text / Nút (chuỗi chuẩn, có thể có định dạng trong dòng). */
 export function setText(id: string, content: string) {
   const { s, layer } = cur();
@@ -753,8 +841,13 @@ export async function removeTextContent(id: string, index: number) {
   });
   if (!r.ok) return;
   const list = o.text.filter((_, i) => i !== index);
-  if (setProps([id], { text: list.length === 1 ? list[0] : list }))
-    showItem(id, Math.max(0, Math.min(index, list.length - 1)));
+  const ok = editLayer('Xóa nội dung', (l) => {
+    const d = findObj(l, id);
+    if (!d) return;
+    d.text = list.length === 1 ? list[0] : list;
+    dropLook(d, index);
+  });
+  if (ok) showItem(id, Math.max(0, Math.min(index, list.length - 1)));
 }
 
 /** Sửa hình đang hiện (hoặc hình thứ `index`) của đối tượng Hình. */
@@ -770,7 +863,7 @@ export function setImageItem(
     (l) => {
       const o = findObj(l, id);
       if (!o) return;
-      const items = o.img?.items?.length ? o.img.items : [{ kind: 'color' as const }];
+      const items: ImageItem[] = o.img?.items?.length ? o.img.items : [{}];
       const k = Math.min(at, items.length - 1);
       const next = { ...items[k], ...patch };
       for (const [key, v] of Object.entries(patch)) if (v === undefined) delete next[key];
@@ -784,9 +877,10 @@ export function addImageItem(id: string) {
   if (!o) return;
   const items = o.img?.items ?? [];
   if (items.length >= MAX_ITEMS) return toast(`Tối đa ${MAX_ITEMS} hình.`, 'warn');
-  const shape = items[0]?.shape ?? 'rect';
-  if (setProps([id], { img: { ...(o.img ?? {}), items: [...items, { kind: 'sample', shape }] } }))
-    showItem(id, items.length);
+  // Khối mới: chưa có ảnh (tô màu nền), kiểu theo Khối 1 (bản 7).
+  const base = items.length ? items : [{}];
+  if (setProps([id], { img: { ...(o.img ?? {}), items: [...base, {}] } }))
+    showItem(id, base.length);
 }
 export async function removeImageItem(id: string, index: number) {
   const o = findObj(store.layer, id);
@@ -800,24 +894,27 @@ export async function removeImageItem(id: string, index: number) {
   });
   if (!r.ok) return;
   const next = items.filter((_, i) => i !== index);
-  if (setProps([id], { img: { ...o.img, items: next } }))
-    showItem(id, Math.max(0, Math.min(index, next.length - 1)));
+  const ok = editLayer('Xóa hình', (l) => {
+    const d = findObj(l, id);
+    if (!d) return;
+    d.img = { ...d.img, items: next };
+    dropLook(d, index);
+  });
+  if (ok) showItem(id, Math.max(0, Math.min(index, next.length - 1)));
 }
 
 /**
- * Đổi dạng của hình đang hiện. Từ chữ nhật sang tròn: Hình thành hình tròn có đường kính bằng cạnh
+ * Đổi dạng chung của Hình (bản 7: một dạng cho mọi hình). Từ chữ nhật sang tròn: Hình thành hình tròn có đường kính bằng cạnh
  * ngắn (sau đó co kéo tự do); tỉ lệ đang khóa khác 1:1 thì mở khóa.
  */
 export function setImageShape(ids: string[], shape: 'rect' | 'circle') {
   const set = new Set(ids);
-  const shown = store.getState().shown;
   editLayer('Đổi dạng hình', (l) => {
     for (const o of l.objects) {
       if (!set.has(o.id) || o.type !== 'image') continue;
-      const items = o.img?.items?.length ? o.img.items : [{ kind: 'color' as const }];
-      const k = Math.min(shown[o.id] ?? 0, items.length - 1);
-      const was = items[k].shape ?? 'rect';
-      o.img = { ...(o.img ?? {}), items: items.map((it, i) => (i === k ? { ...it, shape } : it)) };
+      const was = o.img?.shape ?? 'rect';
+      o.img = { ...(o.img ?? {}), shape };
+      if (shape === 'rect') delete o.img.shape;
       if (shape !== 'circle' || was === 'circle') continue;
       const side = Math.max(1, Math.round(Math.min(o.w, o.h)));
       // Trong dòng dàn trang mà đang lấp đầy thì cỡ do Block quyết: không ép.
@@ -1644,13 +1741,11 @@ export function matchLook() {
   );
   if (!rest.size) return;
   const shown = store.getState().shown;
-  const srcItem =
-    first.type === 'image'
-      ? (first.img?.items?.[shown[first.id] ?? 0] ?? first.img?.items?.[0])
-      : null;
+  // Kiểu của khối đang hiện ở đối tượng nguồn (bản 7: kiểu riêng từng khối).
+  const srcStyle = ownStyle(first, shown[first.id] ?? 0);
   const circle =
     first.type === 'image'
-      ? srcItem?.shape === 'circle'
+      ? first.img?.shape === 'circle'
       : first.type === 'hotspot' || first.type === 'icon'
         ? first.config?.shape === 'circle'
         : null;
@@ -1659,22 +1754,14 @@ export function matchLook() {
       if (!rest.has(o.id)) continue;
       const style: ObjStyle = { ...(o.style ?? {}) };
       for (const k of LOOK_KEYS) {
-        const v = first.style?.[k];
+        const v = srcStyle?.[k];
         if (v === undefined) delete style[k];
         else (style as Record<string, unknown>)[k] = v;
       }
-      // Màu của Hình màu đặc nằm ở từng hình (`img.items[i].color`): chép sang cùng chỗ.
-      if (o.type === 'image' && o.img?.items?.length) {
-        o.img = {
-          ...o.img,
-          items: o.img.items.map((it) => ({
-            ...it,
-            ...(circle !== null ? { shape: circle ? ('circle' as const) : ('rect' as const) } : {}),
-            ...(srcItem?.color !== undefined && it.kind === 'color'
-              ? { color: srcItem.color }
-              : {}),
-          })),
-        };
+      // Đích nhận một kiểu cho mọi khối: bỏ kiểu riêng từng khối (bản 7).
+      delete o.looks;
+      if (o.type === 'image' && circle !== null) {
+        o.img = { ...(o.img ?? {}), shape: circle ? 'circle' : 'rect' };
       } else if ((o.type === 'hotspot' || o.type === 'icon') && circle !== null) {
         o.config = {
           ...(o.config ?? {}),
@@ -2303,10 +2390,51 @@ export async function changeTheme(theme: Theme): Promise<boolean> {
   });
 }
 
+/**
+ * Đổi bộ màu chủ đạo của course (đồng bộ 10, C1 / K4): ghi đè token màu của theme course. Có đối tượng
+ * chỉnh riêng thì hỏi như khi đổi theme (giữ chỉnh riêng / đưa cả course về theo bộ màu).
+ */
+export async function changePalette(
+  name: string,
+  colors: Record<string, string>,
+): Promise<boolean> {
+  const n = overrideCount('course');
+  let reset = false;
+  if (n) {
+    const r = await confirmDialog({
+      title: `Đổi sang bộ màu "${name}"?`,
+      body: `Có ${n} đối tượng đang chỉnh riêng. Giữ chỉnh riêng: các đối tượng đó không đổi màu. Đưa cả course về theo bộ màu: xóa mọi chỉnh riêng để cả course theo bộ màu mới. Hoàn tác được bằng Ctrl Z.`,
+      confirmLabel: 'Giữ chỉnh riêng',
+      extraLabel: 'Đưa cả course về theo bộ màu',
+      cancelLabel: 'Thôi',
+    });
+    if (!r.ok && !r.extra) return false;
+    reset = !!r.extra;
+  }
+  return store.edit('Đổi bộ màu', (d) => {
+    d.theme.tokens.color = { ...d.theme.tokens.color, ...colors };
+    (d.theme as { palette?: string }).palette = name;
+    if (reset)
+      for (const sc of d.scenes)
+        for (const sl of sc.slides) for (const l of sl.layers) l.objects.forEach(clearOverride);
+  });
+}
+
 // ---------- Chỉnh riêng so với theme (SPEC §7.3) ----------
 
 /** Khóa `look` của card là chỉnh riêng về kiểu (không tính khung cắt ảnh, kiểu đánh dấu…). */
-const LOOK_OVERRIDES = ['fill', 'ink', 'accent', 'radius', 'border', 'shadow', 'pad', 'gap'];
+const LOOK_OVERRIDES = [
+  'fill',
+  'ink',
+  'accent',
+  'radius',
+  'border',
+  'shadow',
+  'pad',
+  'gap',
+  'lineColor',
+  'shadowColor',
+];
 /** Đối tượng có chỉnh riêng về kiểu (căn riêng trong Block là bố cục nên không tính). */
 function hasOverride(o: Obj): boolean {
   if (o.style && Object.keys(o.style).some((k) => k !== 'alignSelf')) return true;

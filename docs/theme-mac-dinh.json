@@ -44,7 +44,7 @@
       "soft": "0 6px 18px rgba(30,41,59,0.12)",
       "solid": "0 6px 0 rgba(30,41,59,0.22)"
     },
-    "button": { "shadow": "solid", "fill": "primary", "text": "onPrimary", "radius": "pill" },
+    "button": { "shadow": "none", "fill": "card", "text": "ink", "radius": "auto", "border": "ink" },
     "image": { "border": false, "borderPct": 1.5, "rounded": true, "shadow": false },
     "card": { "radius": 20, "border": 2, "shadow": "soft", "pad": 20, "gap": 12, "upper": false },
     "frame": { "radius": 16, "border": 2, "shadow": "soft" },

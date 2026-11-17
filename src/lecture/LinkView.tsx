@@ -1,5 +1,5 @@
-// Mở liên kết trong nội dung khi xem (SPEC §6.12, đợt D–L 6): bấm liên kết thì chọn "Mở trong app" hoặc
-// "Mở cửa sổ mới" (người soạn có thể đặt sẵn cách mở cho từng liên kết). Mở trong app: khung nổi phủ
+// Mở liên kết trong nội dung khi xem (SPEC §6.12, đợt D–L 6; đồng bộ 10): mặc định mở cửa sổ mới; người
+// soạn đặt được "Mở trong app" hoặc "Hỏi" cho từng liên kết. Mở trong app: khung nổi phủ
 // đúng vùng nội dung, có nút Toàn màn hình (phủ cả màn hình, ra ngoài khung bài học), ✕ / Esc lùi từng
 // tầng: toàn màn hình → khung → đóng. Trang cấm nhúng thì trình duyệt để trống: luôn có nút mở cửa sổ mới.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -7,6 +7,33 @@ import { createPortal } from 'react-dom';
 import type { Theme } from '../core/types';
 import { safeHref } from './rich';
 import { colorOf, fontFamily } from './theme';
+
+/**
+ * Đổi link của trang cho nhúng được sang dạng nhúng (đồng bộ 10, D4.3c): YouTube → /embed, Google Docs /
+ * Slides / Sheets / Drive → /preview. Trang khác giữ nguyên.
+ */
+export function embedHref(href: string): string {
+  let u: URL;
+  try {
+    u = new URL(href);
+  } catch {
+    return href;
+  }
+  const host = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
+  if (host === 'youtu.be') {
+    const id = u.pathname.slice(1).split('/')[0];
+    if (id) return `https://www.youtube.com/embed/${id}`;
+  }
+  if (host === 'youtube.com') {
+    const id = u.searchParams.get('v') ?? u.pathname.match(/^\/shorts\/([^/]+)/)?.[1];
+    if (id) return `https://www.youtube.com/embed/${id}`;
+  }
+  if (host === 'docs.google.com' || host === 'drive.google.com') {
+    const m = u.pathname.match(/^(.*\/d\/[^/]+)/);
+    if (m) return `${u.origin}${m[1]}/preview`;
+  }
+  return href;
+}
 
 interface Rect {
   left: number;
@@ -73,16 +100,19 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
       data-doc-links
       onClickCapture={(e) => {
         const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-doc-link]');
-        if (!a || a.closest('[contenteditable="true"]')) return;
+        if (!a) return;
+        // Đang soạn (ô sửa được): chỉ Ctrl / ⌘ + bấm mới mở liên kết (bấm thường là đặt con trỏ).
+        if (a.closest('[contenteditable="true"]') && !(e.ctrlKey || e.metaKey)) return;
         const href = safeHref(a.getAttribute('href'));
         if (!href) return;
         e.preventDefault();
         e.stopPropagation();
-        // mailto không nhúng được: để trình duyệt xử lý như cửa sổ mới.
-        const mode = href.startsWith('mailto:') ? 'new' : a.dataset.open;
-        if (mode === 'new') openNew(href);
-        else if (mode === 'app') openInApp(href);
-        else setMenu({ x: e.clientX, y: e.clientY, href });
+        // mailto không nhúng được: để trình duyệt xử lý như cửa sổ mới. Đồng bộ 10: mặc định mở cửa sổ mới
+        // (phần lớn trang cấm nhúng); "trong app" và "hỏi" là lựa chọn người soạn đặt cho từng liên kết.
+        const mode = href.startsWith('mailto:') ? 'new' : (a.dataset.open ?? 'new');
+        if (mode === 'app') openInApp(href);
+        else if (mode === 'ask') setMenu({ x: e.clientX, y: e.clientY, href });
+        else openNew(href);
       }}
     >
       {children}
@@ -150,7 +180,17 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
               >
                 {open.full ? 'Thu về khung' : 'Toàn màn hình'}
               </button>
-              <button type="button" style={btn} onClick={() => openNew(open.href)}>
+              <button
+                type="button"
+                data-testid="doc-link-newwin"
+                style={{
+                  ...btn,
+                  background: colorOf(theme, 'primary'),
+                  color: colorOf(theme, 'onPrimary'),
+                  borderColor: colorOf(theme, 'primary'),
+                }}
+                onClick={() => openNew(open.href)}
+              >
                 Mở cửa sổ mới
               </button>
               <button
@@ -168,7 +208,7 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
             </p>
             <iframe
               title="Liên kết"
-              src={open.href}
+              src={embedHref(open.href)}
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
               referrerPolicy="no-referrer"
             />

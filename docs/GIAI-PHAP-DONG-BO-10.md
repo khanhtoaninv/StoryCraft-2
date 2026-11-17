@@ -2,7 +2,7 @@
 
 Nguồn: `docs/Y-KIEN-DUNG-THU.md`, mục "Ý kiến mới, đồng bộ lần 10" và "Đã chốt khi hỏi lại". Đối chiếu lại với doc checklist `ee4d8a21` (rev 5519): đủ mọi đề xuất / điều chỉnh, không sót. Nhóm E, F, G, I, J, K, L và các ô tích không kèm đề xuất: giữ hiện trạng (câu chốt 6).
 
-Chưa code. Mọi mục dưới đây chờ lệnh "code". Mỗi mục có: **hiện trạng** (đọc mã), **giải pháp**, **tệp sẽ sửa**.
+**Đã code ở `0.7.21` (17/11/2026), chưa chạy test** (cả 5 đợt trong một lần "code"; chi tiết và chỗ tự quyết ở `docs/NHAT-KY.md`, mục "Đợt 0.7.21"). Mỗi mục có: **hiện trạng** (đọc mã), **giải pháp**, **tệp sẽ sửa**.
 
 ---
 

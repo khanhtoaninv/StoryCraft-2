@@ -50,6 +50,12 @@ import { RichText } from './RichText';
 const COLORS = ['ink', 'primary', 'secondary', 'accent', 'success', 'danger'];
 
 /** Kiểu chữ của ô chọn (danh sách, checklist là nút riêng trên thanh). */
+/** Cách mở liên kết khi xem (đồng bộ 10): cửa sổ mới (mặc định), trong app, hỏi mỗi lần. */
+const LINK_OPEN: { value: string; label: string; icon: string }[] = [
+  { value: 'new', label: 'cửa sổ mới', icon: '↗' },
+  { value: 'app', label: 'trong app', icon: '▣' },
+  { value: 'ask', label: 'hỏi mỗi lần', icon: '?' },
+];
 const KINDS: { value: string; label: string }[] = [
   { value: 'p', label: 'Đoạn' },
   { value: 'h1', label: 'Tiêu đề 1' },
@@ -348,6 +354,11 @@ export function DocEditor({
   const skipBlur = useRef(false);
   /** Bảng nhỏ đang mở dưới thanh: chèn media (tải lên / dán link), liên kết mới, ngày, kiểu danh sách. */
   const [pop, setPop] = useState<MediaKind | 'link' | 'date' | 'list' | null>(null);
+  // Đồng bộ 10, D4.1g: bảng nhỏ neo dưới nút vừa bấm; Ảnh / Audio / Video: [Tải lên] [Link].
+  const [popAt, setPopAt] = useState<number | null>(null);
+  const [popLink, setPopLink] = useState(false);
+  // Đồng bộ 10, D4.1d: khối Dropdown soạn trong bảng nhỏ; ngoài trang chỉ còn một dòng đã gập.
+  const [foldOpen, setFoldOpen] = useState<number | null>(null);
   const [popValue, setPopValue] = useState('');
   const [popBad, setPopBad] = useState(false);
   const [listKind, setListKind] = useState<'ul' | 'ol'>(lastList);
@@ -457,7 +468,7 @@ export function DocEditor({
         y: below ? (r.bottom - box.top) / k : top,
         below,
         inLink: !!node?.closest('a'),
-        open: node?.closest('a')?.dataset.open ?? 'ask',
+        open: node?.closest('a')?.dataset.open ?? 'new',
       });
     };
     document.addEventListener('selectionchange', onSel);
@@ -559,9 +570,14 @@ export function DocEditor({
     e.preventDefault();
     insert.keep();
   };
-  const openPop = (which: NonNullable<typeof pop>) => {
+  const openPop = (which: NonNullable<typeof pop>, from?: HTMLElement) => {
     setPopValue('');
     setPopBad(false);
+    setPopLink(false);
+    const root = rootRef.current?.getBoundingClientRect();
+    const b = from?.getBoundingClientRect();
+    const k = root && rootRef.current?.offsetWidth ? root.width / rootRef.current.offsetWidth : 1;
+    setPopAt(root && b ? (b.left - root.left) / (k || 1) : null);
     setPop(pop === which ? null : which);
   };
   /** Đổi kiểu của khối đang gõ (chữ đang gõ chưa lưu đi theo khối). */
@@ -822,7 +838,7 @@ export function DocEditor({
                 title={`Thêm ${MEDIA_NAME[kind].toLowerCase()}: tải lên hoặc dán link`}
                 data-testid={`doc-add-${kind}`}
                 onMouseDown={keepBar}
-                onClick={() => openPop(kind)}
+                onClick={(e) => openPop(kind, e.currentTarget)}
               >
                 {DOC_ICON[kind]}
               </button>
@@ -892,7 +908,7 @@ export function DocEditor({
             title="Chọn kiểu danh sách: dấu chấm hoặc đánh số"
             data-testid="doc-list-kind"
             onMouseDown={keepBar}
-            onClick={() => openPop('list')}
+            onClick={(e) => openPop('list', e.currentTarget)}
           >
             {DOC_ICON.caret}
           </button>
@@ -916,7 +932,13 @@ export function DocEditor({
             title="Dropdown: khối có tiêu đề, bấm để xổ / gập nội dung"
             data-testid="doc-add-fold"
             onMouseDown={keepBar}
-            onClick={() => insert.insert({ t: 'fold', title: 'Tiêu đề', body: '' })}
+            onClick={() => {
+              // Dropdown mới mở luôn bảng nhỏ để nhập (đồng bộ 10, D4.1d).
+              const fold: DocBlock = { t: 'fold', title: 'Tiêu đề', body: '' };
+              const at = insertAtCaret(freshBlocks(), caret.current, fold).indexOf(fold);
+              insert.insert(fold);
+              if (at >= 0) setFoldOpen(at);
+            }}
           >
             {DOC_ICON.fold}
           </button>
@@ -928,7 +950,7 @@ export function DocEditor({
             title="Chèn ngày"
             data-testid="doc-add-date"
             onMouseDown={keepBar}
-            onClick={() => openPop('date')}
+            onClick={(e) => openPop('date', e.currentTarget)}
           >
             {DOC_ICON.date}
           </button>
@@ -974,6 +996,8 @@ export function DocEditor({
           }
           data-testid="doc-pop"
           data-pop={pop}
+          data-anchored={popAt !== null ? '1' : undefined}
+          style={popAt !== null ? { left: popAt } : undefined}
           onKeyDown={(e) => {
             if (e.key !== 'Escape') return;
             e.preventDefault();
@@ -1004,49 +1028,65 @@ export function DocEditor({
           ) : (
             <>
               {(pop === 'image' || pop === 'audio' || pop === 'video') && (
-                <button
-                  type="button"
-                  className={btn}
-                  data-testid="doc-upload"
-                  onClick={() =>
-                    rootRef.current
-                      ?.querySelector<HTMLInputElement>(`input[data-file="${pop}"]`)
-                      ?.click()
-                  }
-                >
-                  {DOC_ICON.upload}
-                  <span>Tải lên</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={btn}
+                    data-testid="doc-upload"
+                    onClick={() =>
+                      rootRef.current
+                        ?.querySelector<HTMLInputElement>(`input[data-file="${pop}"]`)
+                        ?.click()
+                    }
+                  >
+                    {DOC_ICON.upload}
+                    <span>Tải lên</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={btn}
+                    aria-pressed={popLink}
+                    data-testid="doc-pop-link"
+                    onClick={() => setPopLink(!popLink)}
+                  >
+                    {DOC_ICON.link}
+                    <span>Link</span>
+                  </button>
+                </>
               )}
-              <input
-                className={`${prefix}__url ${selectClass}`.trim()}
-                type={pop === 'date' ? 'date' : 'text'}
-                aria-label={
-                  pop === 'date'
-                    ? 'Ngày'
-                    : pop === 'link'
-                      ? 'Địa chỉ liên kết mới'
-                      : `Link ${MEDIA_NAME[pop].toLowerCase()}`
-                }
-                aria-invalid={popBad}
-                placeholder={pop === 'date' ? undefined : 'Dán link: https://…'}
-                data-testid="doc-pop-input"
-                autoFocus={pop === 'date' || pop === 'link'}
-                value={popValue}
-                onChange={(e) => {
-                  setPopValue(e.target.value);
-                  setPopBad(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  applyPop();
-                }}
-              />
-              <button type="button" className={btn} data-testid="doc-pop-ok" onClick={applyPop}>
-                Chèn
-              </button>
+              {(popLink || (pop !== 'image' && pop !== 'audio' && pop !== 'video')) && (
+                <>
+                  <input
+                    className={`${prefix}__url ${selectClass}`.trim()}
+                    type={pop === 'date' ? 'date' : 'text'}
+                    aria-label={
+                      pop === 'date'
+                        ? 'Ngày'
+                        : pop === 'link'
+                          ? 'Địa chỉ liên kết mới'
+                          : `Link ${MEDIA_NAME[pop].toLowerCase()}`
+                    }
+                    aria-invalid={popBad}
+                    placeholder={pop === 'date' ? undefined : 'Dán link: https://…'}
+                    data-testid="doc-pop-input"
+                    autoFocus={pop === 'date' || pop === 'link' || popLink}
+                    value={popValue}
+                    onChange={(e) => {
+                      setPopValue(e.target.value);
+                      setPopBad(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      applyPop();
+                    }}
+                  />
+                  <button type="button" className={btn} data-testid="doc-pop-ok" onClick={applyPop}>
+                    Chèn
+                  </button>
+                </>
+              )}
               {popBad && (
                 <span className={`${prefix}__warn`} role="alert">
                   {pop === 'date' ? 'Chọn một ngày' : 'Chỉ nhận link http, https'}
@@ -1172,29 +1212,40 @@ export function DocEditor({
                 🔗
               </button>
               {float?.inLink && (
-                <select
-                  className={`${prefix}__kind ${selectClass}`.trim()}
+                // Đồng bộ 10, D4.3c: 3 icon nhỏ viền mảnh thay ô chọn; mặc định "cửa sổ mới".
+                <span
+                  className={`${prefix}__open`}
+                  role="radiogroup"
                   aria-label="Cách mở liên kết"
-                  title="Khi xem: hỏi, mở trong app, hoặc mở cửa sổ mới"
                   data-testid="doc-link-open"
-                  value={float.open}
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onChange={(e) => {
-                    const sel = window.getSelection();
-                    const node = sel?.anchorNode;
-                    const a = (node instanceof HTMLElement ? node : node?.parentElement)?.closest(
-                      'a',
-                    );
-                    if (!a) return;
-                    if (e.target.value === 'ask') delete a.dataset.open;
-                    else a.dataset.open = e.target.value;
-                    setFloat({ ...float, open: e.target.value });
-                  }}
                 >
-                  <option value="ask">Mở: hỏi</option>
-                  <option value="app">Mở: trong app</option>
-                  <option value="new">Mở: cửa sổ mới</option>
-                </select>
+                  {LINK_OPEN.map((m) => (
+                    <button
+                      key={m.value}
+                      type="button"
+                      role="radio"
+                      className={btn}
+                      aria-checked={float.open === m.value}
+                      aria-label={`Mở: ${m.label}`}
+                      title={`Khi xem: ${m.label}`}
+                      data-open-mode={m.value}
+                      onMouseDown={keepDown}
+                      onClick={() => {
+                        const sel = window.getSelection();
+                        const node = sel?.anchorNode;
+                        const a = (
+                          node instanceof HTMLElement ? node : node?.parentElement
+                        )?.closest('a');
+                        if (!a) return;
+                        if (m.value === 'new') delete a.dataset.open;
+                        else a.dataset.open = m.value;
+                        setFloat({ ...float, open: m.value });
+                      }}
+                    >
+                      {m.icon}
+                    </button>
+                  ))}
+                </span>
               )}
               {float?.inLink && (
                 <button
@@ -1458,36 +1509,74 @@ export function DocEditor({
                   caret.current = { i };
                 }}
               >
-                <div className={`${prefix}__fold`} data-testid="doc-fold-edit">
-                  {(['title', 'body'] as const).map((part) => (
-                    <div
-                      key={part}
-                      className={`${prefix}__fold${part}`}
-                      data-fold={`${i}:${part}`}
-                      data-placeholder={part === 'title' ? 'Tiêu đề' : 'Nội dung khi xổ ra…'}
-                      data-empty={!plainText(b[part]).trim() ? '1' : undefined}
-                      role="textbox"
-                      aria-multiline={part === 'body'}
-                      aria-label={`${part === 'title' ? 'Tiêu đề' : 'Nội dung'} khối gập ở khối ${i + 1}`}
-                      contentEditable
-                      suppressContentEditableWarning
-                      onFocus={() => setCur(i)}
-                      onKeyDown={(e) => {
-                        // Tiêu đề một dòng: Enter xuống phần nội dung.
-                        if (part !== 'title' || e.key !== 'Enter') return;
-                        e.preventDefault();
-                        (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
-                      }}
-                      onBlur={(e) => {
-                        const v = contentFromDom(e.currentTarget, theme);
-                        if (v === b[part]) return;
-                        patch(i, (x) => (x.t === 'fold' ? { ...x, [part]: v } : x));
+                <button
+                  type="button"
+                  className={`${prefix}__foldrow`}
+                  data-testid="doc-fold-row"
+                  aria-expanded={foldOpen === i}
+                  title="Bấm để sửa Dropdown"
+                  onClick={() => setFoldOpen(foldOpen === i ? null : i)}
+                >
+                  <span aria-hidden="true">▸</span>
+                  <RichText content={b.title || 'Tiêu đề'} theme={theme} />
+                </button>
+                {foldOpen === i && (
+                  <div
+                    className={`${prefix}__fold ${prefix}__foldpop`}
+                    data-testid="doc-fold-edit"
+                    role="dialog"
+                    aria-label="Sửa Dropdown"
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Escape') return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      (document.activeElement as HTMLElement | null)?.blur();
+                      setFoldOpen(null);
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className={`${btn} ${prefix}__foldclose`}
+                      aria-label="Đóng"
+                      data-testid="doc-fold-close"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        (document.activeElement as HTMLElement | null)?.blur();
+                        setFoldOpen(null);
                       }}
                     >
-                      <RichText key={b[part]} content={b[part]} theme={theme} />
-                    </div>
-                  ))}
-                </div>
+                      ✕
+                    </button>
+                    {(['title', 'body'] as const).map((part) => (
+                      <div
+                        key={part}
+                        className={`${prefix}__fold${part}`}
+                        data-fold={`${i}:${part}`}
+                        data-placeholder={part === 'title' ? 'Tiêu đề' : 'Nội dung khi xổ ra…'}
+                        data-empty={!plainText(b[part]).trim() ? '1' : undefined}
+                        role="textbox"
+                        aria-multiline={part === 'body'}
+                        aria-label={`${part === 'title' ? 'Tiêu đề' : 'Nội dung'} khối gập ở khối ${i + 1}`}
+                        contentEditable
+                        suppressContentEditableWarning
+                        onFocus={() => setCur(i)}
+                        onKeyDown={(e) => {
+                          // Tiêu đề một dòng: Enter xuống phần nội dung.
+                          if (part !== 'title' || e.key !== 'Enter') return;
+                          e.preventDefault();
+                          (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                        }}
+                        onBlur={(e) => {
+                          const v = contentFromDom(e.currentTarget, theme);
+                          if (v === b[part]) return;
+                          patch(i, (x) => (x.t === 'fold' ? { ...x, [part]: v } : x));
+                        }}
+                      >
+                        <RichText key={b[part]} content={b[part]} theme={theme} />
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {atomTools(b, i)}
               </li>
             );

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 6,
+  "formatVersion": 7,
   "id": "c_thunghiem",
   "title": "Course thử nghiệm · mốc 0–6",
   "frame": {
@@ -268,7 +268,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -357,10 +356,10 @@
                   "id": "o_t1",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -479,7 +478,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_cat"
                       }
                     ]
@@ -675,10 +673,10 @@
                   "id": "o_t2",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -748,7 +746,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -873,7 +870,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_cat"
                       }
                     ]
@@ -998,7 +994,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -1120,10 +1115,10 @@
                   "id": "o_t3",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -1342,10 +1337,10 @@
                   "id": "o_t4",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -1965,10 +1960,10 @@
                   "id": "o_t21",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -2048,7 +2043,6 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_dog"
                       }
                     ]
@@ -2127,10 +2121,10 @@
                   "id": "o_t22",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -2266,10 +2260,10 @@
                   "id": "o_t23",
                   "type": "block",
                   "name": "Block gốc",
-                  "x": 300,
-                  "y": 150,
-                  "w": 1320,
-                  "h": 780,
+                  "x": 320,
+                  "y": 170,
+                  "w": 1280,
+                  "h": 740,
                   "rot": 0,
                   "hidden": false,
                   "locked": true,
@@ -2547,19 +2541,11 @@
                     "ratio": "4:3",
                     "items": [
                       {
-                        "kind": "color",
-                        "color": "token:color.primary",
-                        "shape": "rect",
                         "text": "Màu đặc"
                       },
+                      {},
                       {
-                        "kind": "sample",
-                        "shape": "rect"
-                      },
-                      {
-                        "kind": "image",
                         "src": "asset:a_cat",
-                        "shape": "rect",
                         "text": "cat"
                       }
                     ]
@@ -2570,7 +2556,10 @@
                     {
                       "tts": "cat"
                     }
-                  ]
+                  ],
+                  "style": {
+                    "fill": "token:color.primary"
+                  }
                 },
                 {
                   "id": "o_c",
@@ -2600,12 +2589,12 @@
                   "group": null,
                   "img": {
                     "items": [
-                      {
-                        "kind": "color",
-                        "color": "token:color.secondary",
-                        "shape": "circle"
-                      }
-                    ]
+                      {}
+                    ],
+                    "shape": "circle"
+                  },
+                  "style": {
+                    "fill": "token:color.secondary"
                   }
                 },
                 {
@@ -2624,9 +2613,7 @@
                     "ratio": "4:3",
                     "items": [
                       {
-                        "kind": "image",
                         "src": "asset:a_big",
-                        "shape": "rect",
                         "crop": {
                           "x": 70,
                           "y": 40,
@@ -3064,9 +3051,7 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
-                        "src": "asset:a_cat",
-                        "shape": "rect"
+                        "src": "asset:a_cat"
                       }
                     ]
                   }
@@ -3197,9 +3182,7 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
-                        "src": "asset:a_dog",
-                        "shape": "rect"
+                        "src": "asset:a_dog"
                       }
                     ]
                   }
@@ -3330,9 +3313,7 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "image",
-                        "src": "asset:a_bird",
-                        "shape": "rect"
+                        "src": "asset:a_bird"
                       }
                     ]
                   }
@@ -4549,14 +4530,9 @@
                   "img": {
                     "items": [
                       {
-                        "kind": "sample",
-                        "shape": "rect",
                         "text": "Hình 1"
                       },
                       {
-                        "kind": "color",
-                        "color": "token:color.secondary",
-                        "shape": "rect",
                         "text": "Hình 2"
                       }
                     ]
@@ -4567,6 +4543,12 @@
                     },
                     {
                       "tts": "This is picture two"
+                    }
+                  ],
+                  "looks": [
+                    {},
+                    {
+                      "fill": "token:color.secondary"
                     }
                   ]
                 },

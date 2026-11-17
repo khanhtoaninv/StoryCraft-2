@@ -196,6 +196,7 @@
   padding: 0.4em 0.9em;
   text-align: left;
   background: var(--lq-fill);
+  color: var(--lq-ink, inherit);
   border: var(--lq-border) solid var(--lq-line);
   border-radius: calc(var(--lq-radius) * 0.6);
   cursor: pointer;
@@ -978,4 +979,21 @@
   justify-content: center;
   min-height: 2.6em;
   padding: 0.4em 0.9em;
+}
+
+/* Đồng bộ 10, C2: đáp án chỉ ảnh: ảnh bám đủ 4 lề khung đáp án; ảnh + chữ: ảnh bám trên, trái, phải, chữ ở
+   dưới trong khung. Ảnh không đệm, bo theo bo trong của ô (bo ô − viền). */
+.lq-opts[data-content='img'] .lq-opt:has(.lq-opt__img),
+.lq-opts[data-content='imgText'] .lq-opt:has(.lq-opt__img) {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  align-items: stretch;
+}
+.lq-opts[data-content='img'] .lq-opt__img,
+.lq-opts[data-content='imgText'] .lq-opt__img {
+  border-radius: 0;
+}
+.lq-opts[data-content='imgText'] .lq-opt:has(.lq-opt__img) > :not(.lq-opt__img) {
+  padding: 0.3em 0.9em 0.4em;
 }

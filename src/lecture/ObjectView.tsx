@@ -234,19 +234,6 @@ function textCss(r: Resolved): CSSProperties {
   };
 }
 
-/** Ảnh mẫu vẽ theo màu theme (SPEC §3, Hình). */
-function SampleImage({ theme }: { theme: Theme }) {
-  const c = theme.tokens.color;
-  return (
-    <svg viewBox="0 0 40 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="40" height="30" fill={c.card} />
-      <circle cx="30" cy="8" r="4" fill={c.reward} />
-      <path d="M0 30 12 12l9 11 6-7 13 14z" fill={c.secondary} />
-      <path d="M0 30 8 20l8 10z" fill={c.primary} />
-    </svg>
-  );
-}
-
 export function assetSrc(course: Course, ref: string | undefined | null): string | null {
   if (!ref) return null;
   if (ref.startsWith('asset:')) return course.library[ref.slice(6)]?.src ?? null;
@@ -256,7 +243,7 @@ export function assetSrc(course: Course, ref: string | undefined | null): string
 /** Hình đang hiện của đối tượng Hình (nhiều hình: tối đa 12). */
 export function imageItemAt(obj: Obj, index = 0): ImageItem {
   const items = obj.img?.items ?? [];
-  return items[Math.min(Math.max(index, 0), items.length - 1)] ?? { kind: 'color' };
+  return items[Math.min(Math.max(index, 0), items.length - 1)] ?? {};
 }
 
 /** CSS vùng cắt ảnh: neo tại (x %, y %), phóng 100–250 %. */
@@ -329,19 +316,10 @@ export function ObjectView({
   if (enter !== 'none' && obj.fx?.enterDelay)
     style.animationDelay = `${Number(obj.fx.enterDelay)}s`;
   const badge = ctx.badges?.[obj.id];
-  /** Màu phía sau nút loa ở góc (SPEC §10.2): nền của đối tượng, không có thì nền Block cha, rồi nền layer. */
+  /** Màu nền của khối mang nút loa (đồng bộ 10): khối có ảnh hoặc không nền thì null (nút theo theme). */
   const behindBadge = (): string | null => {
-    if (obj.type === 'image') {
-      const it = imageItemAt(obj, index);
-      return it.kind === 'color' ? colorOf(theme, it.color, 'secondary') : null;
-    }
-    if (r.fill) return r.fill;
-    if (parent) {
-      const pf = resolveStyle(parent, theme, course.frame).fill;
-      if (pf) return pf;
-    }
-    if (layer.bg?.image) return null;
-    return colorOf(theme, layer.bg?.color, 'paper');
+    if (obj.type === 'image' && imageItemAt(obj, index).src) return null;
+    return r.fill;
   };
   const common = {
     'data-oid': obj.id,
@@ -396,17 +374,12 @@ export function ObjectView({
     case 'image': {
       cls += ' lt-img';
       const item = imageItemAt(obj, index);
-      const src = item.kind === 'image' ? assetSrc(course, item.src) : null;
-      if (item.kind === 'color' && item.color)
-        style.background = colorOf(theme, item.color, 'secondary');
-      if (item.kind !== 'color') style.background = undefined;
+      // Bản 7: có ảnh thì ảnh phủ khối; không có thì khối tô màu nền (đã ở `boxCss`).
+      const src = assetSrc(course, item.src);
+      if (src) style.background = undefined;
       body = (
         <span className="lt-img__clip">
-          {src ? (
-            <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />
-          ) : item.kind !== 'color' ? (
-            <SampleImage theme={theme} />
-          ) : null}
+          {src && <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />}
           {(item.text || editing) && (
             <span
               className="lt-img__text"
@@ -449,9 +422,9 @@ export function ObjectView({
     case 'audio':
       cls += ' lt-center';
       style.color = r.color;
-      // Đối tượng Audio đang phát: nền đỏ, biểu tượng trắng, viền như nút loa (SPEC §10.2, bản 1.4).
+      // Đối tượng Audio đang phát: đảo màu như nút loa (đồng bộ 10).
       if (obj.type === 'audio' && ctx.play && ctx.playing === obj.id) {
-        const sc = speakerColors(theme, null, true);
+        const sc = speakerColors(theme, r.fill, true);
         style.background = sc.bg;
         style.color = sc.fg;
         if (r.borderW) style.border = `${r.borderW}px solid ${sc.border}`;

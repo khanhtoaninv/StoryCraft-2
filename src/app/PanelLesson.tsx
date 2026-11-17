@@ -3,6 +3,8 @@
 import { useState, useSyncExternalStore } from 'react';
 import {
   childrenOf,
+  LESSON_GAP,
+  LESSON_PAD,
   lessonOf,
   ownedLayersOf,
   rootBlockOf,
@@ -193,6 +195,27 @@ export function LessonSections({ layer }: { layer: Layer }) {
             <option value="dots">Chấm</option>
             <option value="waves">Sóng</option>
           </select>
+        </Row>
+        {/* Đồng bộ 10, D2.2: lề trong khung bài học (4 cạnh) và khoảng hở giữa các khối của Block gốc. */}
+        <Row label="Lề">
+          <NumberField
+            label="Lề trong khung bài học"
+            value={shell.pad ?? LESSON_PAD}
+            min={0}
+            max={120}
+            suffix="px"
+            onChange={(v) => setShell(layer.id, { pad: v }, 'pad')}
+          />
+        </Row>
+        <Row label="Khoảng hở">
+          <NumberField
+            label="Khoảng hở giữa các khối"
+            value={shell.gap ?? LESSON_GAP}
+            min={0}
+            max={120}
+            suffix="px"
+            onChange={(v) => setShell(layer.id, { gap: v }, 'gap')}
+          />
         </Row>
         <Row label="Nền khung">
           <Switch

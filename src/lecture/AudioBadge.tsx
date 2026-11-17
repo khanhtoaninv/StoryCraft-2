@@ -50,11 +50,14 @@ export function AudioCtlBar({
   playing,
   u,
   theme,
+  tint,
 }: {
   ctl: AudioCtl;
   playing: boolean;
   u: number;
   theme: Theme;
+  /** Màu icon, thanh thời gian, viền (đồng bộ 10: theo màu viền của nút); vắng mặt = `primary`. */
+  tint?: string;
 }) {
   const [at, setAt] = useState<{ t: number; d: number } | null>(null);
   const [paused, setPaused] = useState(false);
@@ -84,7 +87,7 @@ export function AudioCtlBar({
     };
   }, [playing, ctl]);
   const size = 44 * u;
-  const primary = colorOf(theme, 'primary');
+  const primary = tint ?? colorOf(theme, 'primary');
   const frac = at && at.d > 0 ? Math.min(1, at.t / at.d) : 0;
   const small = { width: size * 0.7, height: size * 0.7, color: primary };
   return (
@@ -181,11 +184,11 @@ export function AudioBadge({
   theme: Theme;
   onToggle: (id: string) => void;
   ctl?: AudioCtl;
-  /** Màu phía sau nút (nền của đối tượng / slide); null khi không biết (ảnh chụp). */
+  /** Màu nền của khối mang nút (#RRGGBB); null khi khối có ảnh hoặc không nền. */
   behind?: string | null;
 }) {
   const size = 44 * u;
-  // Màu tự động theo tương phản; đang phát: nền đỏ, biểu tượng trắng (SPEC §10.2, bản 1.4).
+  // Màu theo màu nền khối (đồng bộ 10); đang phát: đảo màu (xem `speakerColors`).
   const sc = speakerColors(theme, behind, playing);
   return (
     <span
@@ -217,7 +220,9 @@ export function AudioBadge({
         {/* Đang phát: nút thành Stop (bấm để tắt hẳn). Tạm dừng nằm ở bảng điều khiển bên cạnh. */}
         <LectureIcon name={playing ? 'stop' : 'volume'} />
       </button>
-      {playing && ctl && <AudioCtlBar ctl={ctl} playing={playing} u={u} theme={theme} />}
+      {playing && ctl && (
+        <AudioCtlBar ctl={ctl} playing={playing} u={u} theme={theme} tint={sc.ctl} />
+      )}
     </span>
   );
 }

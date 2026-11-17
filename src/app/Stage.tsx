@@ -608,10 +608,14 @@ export function Stage() {
       : snapLines(lay, new Set([id, ...descendantIds(lay, id)]), frame);
     const cos = Math.cos(rot);
     const sin = Math.sin(rot);
-    const ratio = lockedRatio(o); // Hình có tỉ lệ cố định: luôn giữ tỉ lệ khi đổi cỡ
+    // Đồng bộ 10, Nhóm 0: kéo góc giữ tỉ lệ hiện tại (mọi đối tượng có khung, trừ Line); kéo cạnh đổi tự do
+    // theo phương kéo (Hình đang khóa tỉ lệ thì chuyển về Tự do); Shift khi kéo cạnh vẫn giữ tỉ lệ.
     // Card: kéo góc = co đều cả card (đổi `scale`); kéo cạnh = đổi tỉ lệ khung (CARD-QUIZ §1).
     const isCard = o.type === 'contentCard' || o.type === 'quizCard';
     const corner = hx !== 0 && hy !== 0;
+    const cornerKeep = corner && o.type !== 'line';
+    const ratio = cornerKeep ? lockedRatio(o) : null;
+    let unlocked = false;
     let last: Rect = r0;
     track(
       (ev) => {
@@ -622,7 +626,8 @@ export function Stage() {
         const ly = -gx * sin + gy * cos;
         let w = Math.max(8, r0.w + hx * lx);
         let h = Math.max(8, r0.h + hy * ly);
-        const keep = ev.shiftKey || ratio !== null || (isCard && corner);
+        const keep = ev.shiftKey || cornerKeep;
+        unlocked = !keep && lockedRatio(o) !== null;
         if (keep && r0.w > 0 && r0.h > 0) {
           const byW = hx !== 0 && (hy === 0 || Math.abs(w / r0.w - 1) > Math.abs(h / r0.h - 1));
           const k = byW ? w / r0.w : h / r0.h;
@@ -666,8 +671,8 @@ export function Stage() {
           patch.y = Math.round(o.y + (last.y - r0.y));
         } else {
           // Kéo tay nắm trong Block: trục vừa kéo thành cỡ cố định tính bằng px.
-          const changedW = hx !== 0 || (ratio !== null && hy !== 0);
-          const changedH = hy !== 0 || (ratio !== null && hx !== 0);
+          const changedW = hx !== 0 || (cornerKeep && hy !== 0);
+          const changedH = hy !== 0 || (cornerKeep && hx !== 0);
           patch.sizing = {
             ...(o.sizing ?? {}),
             ...(changedW ? { w: 'fixed' as const, wPct: null } : {}),
@@ -676,6 +681,7 @@ export function Stage() {
         }
         if (o.type === 'text' && o.style?.fit && o.style.fit !== 'fixed')
           patch.style = { ...o.style, fit: 'fixed' };
+        if (unlocked && o.type === 'image') patch.img = { ...(o.img ?? {}), ratio: 'free' };
         if (isCard) {
           const key = o.type === 'quizCard' ? 'quiz' : 'card';
           const data = { ...(o[key] as Record<string, unknown>) };

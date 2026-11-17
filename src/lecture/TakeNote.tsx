@@ -131,7 +131,8 @@ export function noteEdVars(course: Course, pad: number): CSSProperties {
     '--ne-h1': `${sz.h1}px`,
     '--ne-pad': `${pad}px`,
     '--ne-gap': `${theme.tokens.space.sm * u}px`,
-    '--ne-ctl': `${CONTROL_PX * u * 0.8}px`,
+    // Đồng bộ 10, D4.1: thanh soạn cao thêm 8.
+    '--ne-ctl': `${(CONTROL_PX * 0.8 + 8) * u}px`,
     '--ne-r': `${(theme.tokens.radius.card ?? 0) * u * 0.4}px`,
     '--ne-line': colorOf(theme, 'line'),
     '--ne-muted': colorOf(theme, 'muted'),
