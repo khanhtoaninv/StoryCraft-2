@@ -50,6 +50,16 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 - Theo kiểu: `pickOne` / `pickMany`: `options: [ref]`, `correct: [chỉ số]`; `fill`: `blanks: [ref]`; `match`: `left: [ref]`, `right: [ref]`, `pairs: [[i, j]]`; `order`: `items: [ref]` (thứ tự đúng); `sort`: `zones: [ref]`, `items: [ref]`, `answer: [chỉ số vùng của từng vật]`.
 - Ô trống trong Text: lưu trong nội dung Text dạng đoạn đánh dấu có `id` và `answers`, `caseSensitive`.
 
+### Đề nghị sửa đặc tả: kéo trên màn thao tác (§8.4; gộp vào lần code 1)
+1. **Trong Task không bắt dính:** kéo đối tượng trên layer Task (kể cả "Tự do trong Block") **không bắt dính** mép / tâm đối tượng khác, không hít khoảng cách đều, không hiện vạch hướng dẫn. Việc kéo vào / ra Block (vạch chỉ chỗ thả) giữ nguyên. Layer thường giữ bắt dính như cũ. Không có phím gọi lại bắt dính (Ctrl đang là thêm vào vùng chọn, Alt là nhân đôi).
+2. **Shift khi kéo dời:** giữ Shift thì đối tượng chỉ đi theo phương ngang hoặc dọc (phương dịch xa hơn); bấm / nhả Shift giữa chừng có tác dụng ngay; áp cả khi Alt + kéo. Shift + bấm không kéo vẫn là thêm / bớt vùng chọn. Áp mọi layer.
+
+### Kế hoạch code (người dùng đồng ý hướng chia 3 lần; chờ lệnh "code")
+- **Lần 1 `0.7.25`:** nền Freedom (type, schema, `formatVersion` 8, `freedomLogic.ts`, lệnh trong `commands.ts`, dọn tham chiếu khi xóa / ungroup) + Chọn một / Chọn nhiều đủ soạn và dạy (`runtime.ts`, `FreedomLayer.tsx`, Panel, thanh công cụ, Quick Menu, course thử nghiệm) + hai mục kéo ở trên.
+- **Lần 2 `0.7.26`:** ô trống trong Text + kiểu Điền.
+- **Lần 3 `0.7.27`:** Ghép cặp, Sắp xếp, Phân loại.
+- Mỗi lần: kiểm đơn vị + `e2e/freedom.spec.ts` (viết, chưa chạy), tăng phiên bản, commit, dừng.
+
 ## Đợt 0.7.24: vùng soạn liền mạch, liên kết bậc 1 (ĐÃ CODE, ĐÃ CHẠY TEST: XANH 415/415 và 445/445)
 - **Vùng soạn liền mạch (`DocEditor.tsx`):** `<ol class="…__page" contentEditable>` là vùng sửa duy nhất của trang; khối chữ (`[data-block]`) chỉ còn là `div` thường; media, bảng, đường kẻ, khối gập là `li contentEditable={false}`, ô bảng và khối gập vẫn có vùng sửa lồng riêng. Khối đang gõ lấy từ `selectionchange` (không còn `onFocus` từng khối); chuyển sang khối khác thì `flushDirty` ghi nốt các khối gõ dở (`readDom`). Phím của cả trang ở `onPageKeyDown` (chỉ khi đích là chính vùng sửa): Enter ngắt khối, Backspace ở đầu khối luôn chặn rồi gộp lên khối trước (khối trước là media thì không làm gì, không xóa mất media), Delete ở cuối khối gộp khối chữ sau vào. `beforeinput` (gắn bằng `addEventListener`) chặn mặc định khi vùng bôi trải qua nhiều khối: Delete / gõ đè / dán / Enter làm ở mô hình bằng `replaceAcross` / `splitAcross`, có media nằm giữa thì hỏi xác nhận; con trỏ lọt ra ngoài khối chữ thì đưa về khối chữ cuối. Con trỏ đặt lại theo số ký tự (`placeCaretAt`).
 - **Liên kết bậc 1 (`linkRead.ts`, `LinkView.tsx`):** `linkKind(href)`: `image` / `pdf` / `video` / `audio` theo đuôi tệp (mở bằng `<img>`, `<iframe …#toolbar=0>`, `<video>`, `<audio>`); `wiki` cho `*.wikipedia.org`, wikibooks, wiktionary, wikiversity, wikivoyage, wikinews (`/wiki/<bài>` hoặc `?title=`): tải `https://<host>/api/rest_v1/page/html/<bài>`, lọc bằng `cleanWikiHtml` (danh sách thẻ cho phép, bỏ điều hướng, hộp thông báo, nút sửa, tham khảo, mọi thuộc tính trừ `href` / `src` / `alt` / `colspan` / `rowspan`; liên kết mở cửa sổ mới); còn lại giữ khung nhúng `embedHref`.
