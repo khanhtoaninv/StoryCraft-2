@@ -522,6 +522,9 @@
 .pn-note-doc__ins {
   background: var(--ui-surfaceAlt);
 }
+.pn-note-doc__page:focus {
+  outline: none;
+}
 .pn-note-doc__kind {
   flex: 0 1 96px;
   min-width: 0;

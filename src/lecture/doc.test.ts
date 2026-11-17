@@ -6,10 +6,13 @@ import {
   linesToList,
   listToLines,
   mergeBack,
+  mergeForward,
   newTable,
   parseDoc,
+  replaceAcross,
   resizeTable,
   serializeDoc,
+  splitAcross,
   splitBlock,
   type DocBlock,
 } from './doc';
@@ -227,5 +230,63 @@ describe('đợt D–L 3: ảnh theo chiều cao, vùng căn, khối gập, chip
       { t: 'p', html: 'A' },
       { t: 'fold', title: 'T', body: 'B' },
     ]);
+  });
+});
+
+describe('vùng soạn liền mạch: sửa xuyên khối (ý kiến dùng thử 17/11/2026)', () => {
+  const doc = [
+    { t: 'h1', html: 'Tiêu đề' },
+    { t: 'p', html: 'Đoạn một' },
+    { t: 'hr' },
+    { t: 'p', html: 'Đoạn hai' },
+    { t: 'p', html: 'Đoạn ba' },
+  ] as const;
+
+  it('xóa vùng bôi từ giữa khối 1 tới giữa khối 3: gộp thành một khối loại của khối đầu', () => {
+    const out = replaceAcross([...doc], 0, 3, 'Tiêu', '', ' hai');
+    expect(out).toEqual([{ t: 'h1', html: 'Tiêu hai' }, { t: 'p', html: 'Đoạn ba' }]);
+  });
+
+  it('gõ đè: chữ mới nằm giữa phần trước và phần sau; ký tự đặc biệt được thoát', () => {
+    const out = replaceAcross([...doc], 1, 4, 'Đoạn ', 'a<b', 'ba');
+    expect(out[1]).toEqual({ t: 'p', html: 'Đoạn a&lt;bba' });
+    expect(out).toHaveLength(2);
+  });
+
+  it('khối đầu là danh sách: kết quả vẫn là danh sách, tách theo dòng', () => {
+    const out = replaceAcross(
+      [{ t: 'ul', items: ['a', 'b'] }, { t: 'p', html: 'c' }],
+      0,
+      1,
+      'a\nb',
+      '',
+      '!',
+    );
+    expect(out).toEqual([{ t: 'ul', items: ['a', 'b!'] }]);
+  });
+
+  it('khối đầu là media: không đổi', () => {
+    const blocks = [...doc];
+    expect(replaceAcross(blocks, 2, 3, '', '', '')).toBe(blocks);
+  });
+
+  it('Enter trên vùng bôi xuyên khối: khối đầu giữ phần trước, phần sau thành đoạn mới', () => {
+    const out = splitAcross([...doc], 1, 4, 'Đoạn ', 'ba');
+    expect(out).toEqual([
+      { t: 'h1', html: 'Tiêu đề' },
+      { t: 'p', html: 'Đoạn ' },
+      { t: 'p', html: 'ba' },
+    ]);
+  });
+
+  it('Delete ở cuối khối: gộp khối chữ sau vào; khối sau là media thì không gộp', () => {
+    expect(mergeForward([...doc], 3)).toEqual([
+      { t: 'h1', html: 'Tiêu đề' },
+      { t: 'p', html: 'Đoạn một' },
+      { t: 'hr' },
+      { t: 'p', html: 'Đoạn haiĐoạn ba' },
+    ]);
+    expect(mergeForward([...doc], 1)).toBeNull();
+    expect(mergeForward([...doc], 4)).toBeNull();
   });
 });

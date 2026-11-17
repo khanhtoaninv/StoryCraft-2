@@ -27,10 +27,13 @@ import {
   linesToList,
   listToLines,
   mergeBack,
+  mergeForward,
   newTable,
   parseDoc,
+  replaceAcross,
   resizeTable,
   serializeDoc,
+  splitAcross,
   splitBlock,
   TABLE_MAX,
   type DocBlock,
@@ -251,16 +254,24 @@ function ListMarks({ prefix, kind, host }: { prefix: string; kind: 'ul' | 'ol'; 
       );
     };
     run();
-    el.addEventListener('input', run);
+    // Cả trang là một vùng sửa: sự kiện `input` phát ở vùng đó, không phải ở khối.
+    const page = el.closest('ol') ?? el;
+    page.addEventListener('input', run);
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run);
     ro?.observe(el);
     return () => {
-      el.removeEventListener('input', run);
+      page.removeEventListener('input', run);
       ro?.disconnect();
     };
   });
   return (
-    <div className={`${prefix}__marks`} ref={ref} aria-hidden="true" data-testid="list-marks">
+    <div
+      className={`${prefix}__marks`}
+      ref={ref}
+      aria-hidden="true"
+      contentEditable={false}
+      data-testid="list-marks"
+    >
       {tops.map((top, i) => (
         <span key={i} style={{ top }}>
           {kind === 'ul' ? '•' : `${i + 1}.`}
@@ -337,6 +348,33 @@ export interface DocInsert {
   caret: () => DocCaret | null;
   /** Chèn một khối tại con trỏ rồi lưu. */
   insert: (fig: DocBlock) => void;
+}
+/** Đặt con trỏ trong `root` sau `chars` ký tự (`<br>` tính một ký tự); quá dài thì ở cuối. */
+function placeCaretAt(root: HTMLElement, chars: number) {
+  const r = document.createRange();
+  r.selectNodeContents(root);
+  let left = chars;
+  let placed = false;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = walker.nextNode(); n && !placed; n = walker.nextNode()) {
+    if (n.nodeType === Node.TEXT_NODE) {
+      const len = n.textContent?.length ?? 0;
+      if (left <= len) {
+        r.setStart(n, left);
+        placed = true;
+      } else left -= len;
+    } else if ((n as Element).tagName === 'BR') {
+      if (left <= 0) {
+        r.setStartBefore(n);
+        placed = true;
+      } else left -= 1;
+    }
+  }
+  if (!placed) r.collapse(false);
+  else r.collapse(true);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(r);
 }
 /** Việc xóa cần hỏi: cả khối, hoặc hàng / cột cuối của bảng. */
 export type DocRemove = 'block' | 'row' | 'col';
@@ -424,7 +462,7 @@ export function DocEditor({
   const [cur, setCur] = useState<number | null>(null);
   const caret = useRef<DocCaret | null>(null);
   /** Sau khi ngắt / gộp: đặt con trỏ vào khối `i` (đầu hoặc cuối). */
-  const [focusAt, setFocusAt] = useState<{ i: number; end: boolean } | null>(null);
+  const [focusAt, setFocusAt] = useState<{ i: number; end: boolean; at?: number } | null>(null);
   const skipBlur = useRef(false);
   /** Bảng nhỏ đang mở dưới thanh: chèn media (tải lên / dán link), liên kết mới, ngày, kiểu danh sách. */
   const [pop, setPop] = useState<MediaKind | 'link' | 'date' | 'list' | null>(null);
@@ -502,7 +540,12 @@ export function DocEditor({
     skipBlur.current = false;
     const el = docRef.current?.querySelector<HTMLElement>(`[data-block="${focusAt.i}"]`);
     if (!el) return;
-    el.focus();
+    // Cả trang là một vùng sửa: lấy tiêu điểm ở vùng đó rồi đặt con trỏ vào khối.
+    docRef.current?.focus();
+    if (focusAt.at !== undefined) {
+      placeCaretAt(el, focusAt.at);
+      return;
+    }
     const r = document.createRange();
     r.selectNodeContents(el);
     r.collapse(!focusAt.end);
@@ -628,6 +671,240 @@ export function DocEditor({
     if (d === -1 && last.some(cellFilled)) void askRemove(`tb:${i}:${what}`, b, what, run);
     else run();
   };
+  // ----- Cả trang là một vùng sửa (ý kiến dùng thử 17/11/2026, D4): bôi chọn, sao chép, xóa xuyên đoạn -----
+  /** Chỉ số khối chữ chứa điểm `node`; null nếu điểm không nằm trong khối chữ của trang. */
+  const blockAt = (node: Node | null): number | null => {
+    const el = (node instanceof HTMLElement ? node : node?.parentElement)?.closest<HTMLElement>(
+      '[data-block]',
+    );
+    if (!el || !docRef.current?.contains(el)) return null;
+    const n = Number(el.dataset.block);
+    return Number.isInteger(n) ? n : null;
+  };
+  /** Khối chữ đang đặt con trỏ (đầu vùng chọn). */
+  const selBlock = () => blockAt(window.getSelection()?.anchorNode ?? null);
+  /** Đọc chữ hiện có trong DOM của mọi khối chữ (trừ khối `skip`) vào bản lưu; `changed` = có khối gõ dở. */
+  const readDom = (skip?: (i: number) => boolean) => {
+    const next = freshBlocks();
+    let changed = false;
+    docRef.current?.querySelectorAll<HTMLElement>('[data-block]').forEach((el) => {
+      const i = Number(el.dataset.block);
+      if (skip?.(i) || !next[i] || isAtom(next[i])) return;
+      const v = contentFromDom(el, theme);
+      if (v !== blockText(next[i])) {
+        next[i] = withText(next[i], v);
+        changed = true;
+      }
+    });
+    return { next, changed };
+  };
+  /** Ghi các khối chữ đã gõ dở. `leaving`: rời trang (bỏ đoạn trống cuối). */
+  const flushDirty = (leaving = false, skip?: (i: number) => boolean) => {
+    const { next, changed } = readDom(skip);
+    if (changed || leaving) save(next, leaving);
+  };
+  /** Vùng bôi trải qua nhiều khối chữ: khối đầu, khối cuối, chữ trước điểm đầu và sau điểm cuối. */
+  const crossSel = () => {
+    const sel = window.getSelection();
+    if (!docRef.current || !sel || !sel.rangeCount || sel.isCollapsed) return null;
+    const r = sel.getRangeAt(0);
+    const a = blockAt(r.startContainer);
+    const z = blockAt(r.endContainer);
+    if (a === null || z === null || a === z) return null;
+    const aEl = blockEl(a);
+    const zEl = blockEl(z);
+    if (!aEl || !zEl) return null;
+    const html = (range: Range) => {
+      const d = document.createElement('div');
+      d.append(range.cloneContents());
+      return contentFromDom(d, theme);
+    };
+    const pre = document.createRange();
+    pre.selectNodeContents(aEl);
+    pre.setEnd(r.startContainer, r.startOffset);
+    const post = document.createRange();
+    post.selectNodeContents(zEl);
+    post.setStart(r.endContainer, r.endOffset);
+    return { s: a, e: z, before: html(pre), after: html(post) };
+  };
+  /** Việc nhập trên vùng bôi xuyên khối (Delete, gõ đè, Enter, dán): làm ở mô hình rồi đặt lại con trỏ. */
+  const editAcross = (
+    cross: NonNullable<ReturnType<typeof crossSel>>,
+    kind: 'enter' | 'text',
+    typed: string,
+  ) => {
+    const { s: a, e: z, before, after } = cross;
+    flushDirty(false, (i) => i >= a && i <= z);
+    const run = () => {
+      skipBlur.current = true;
+      const cur = freshBlocks();
+      if (kind === 'enter') {
+        save(splitAcross(cur, a, z, before, after));
+        setFocusAt({ i: a + 1, end: false });
+      } else {
+        save(replaceAcross(cur, a, z, before, typed, after));
+        setFocusAt({ i: a, end: false, at: plainText(before + typed).length });
+      }
+    };
+    // Vùng bôi có cả media / bảng / khối gập nằm giữa: hỏi trước khi xóa (SPEC §8.8).
+    const hidden = freshBlocks()
+      .slice(a + 1, z)
+      .find(isAtom);
+    if (hidden) void askRemove(`across:${a}:${z}`, hidden, 'block', run);
+    else run();
+  };
+  /** `beforeinput` của cả trang (gắn ở useEffect): chặn mặc định của trình duyệt trên vùng bôi xuyên khối. */
+  const onBeforeInput = (ev: InputEvent) => {
+    const t = ev.inputType;
+    const destructive =
+      t.startsWith('delete') ||
+      t === 'insertText' ||
+      t === 'insertFromPaste' ||
+      t === 'insertFromDrop' ||
+      t === 'insertReplacementText' ||
+      t === 'insertParagraph' ||
+      t === 'insertLineBreak';
+    if (!destructive) return;
+    const sel = window.getSelection();
+    const cross = crossSel();
+    if (cross) {
+      ev.preventDefault();
+      if (t === 'insertParagraph' || t === 'insertLineBreak') editAcross(cross, 'enter', '');
+      else {
+        const typed =
+          t === 'insertText'
+            ? (ev.data ?? '')
+            : t === 'insertFromPaste' || t === 'insertFromDrop'
+              ? (ev.dataTransfer?.getData('text/plain') ?? '')
+              : '';
+        editAcross(cross, 'text', typed);
+      }
+      return;
+    }
+    // Đầu hoặc cuối vùng bôi lọt ra ngoài khối chữ (khối media, khoảng giữa các khối): trình duyệt sẽ xóa
+    // lẫn cấu trúc trang, nên không làm gì. Con trỏ đứng ngoài mọi khối chữ thì đưa về khối chữ cuối.
+    if (sel && sel.rangeCount && docRef.current?.contains(sel.anchorNode)) {
+      const r = sel.getRangeAt(0);
+      if (blockAt(r.startContainer) === null || blockAt(r.endContainer) === null) {
+        ev.preventDefault();
+        if (sel.isCollapsed) {
+          const all = freshBlocks();
+          let last = all.length - 1;
+          while (last >= 0 && isAtom(all[last])) last--;
+          if (last >= 0) setFocusAt({ i: last, end: true });
+        }
+      }
+    }
+  };
+  /** Phím của cả trang (đích là chính vùng sửa của trang; ô bảng, khối gập tự xử lý phím của chúng). */
+  const onPageKeyDown = (e: React.KeyboardEvent<HTMLOListElement>) => {
+    if (e.target !== e.currentTarget || e.nativeEvent.isComposing) return;
+    const i = selBlock();
+    const b = i === null ? undefined : blocks[i];
+    const el = i === null ? null : blockEl(i);
+    if (i === null || !b || !el || isAtom(b)) return;
+    const sel = window.getSelection();
+    const collapsed = !!sel && sel.isCollapsed;
+    if (e.key === 'Enter' && !e.shiftKey && !isList(b) && collapsed) {
+      e.preventDefault();
+      const at = caretSplit(el, theme);
+      if (!at) return;
+      skipBlur.current = true;
+      flushDirty(false, (k) => k === i);
+      // Enter ở mục checklist trống: thoát checklist, về đoạn thường.
+      if (b.t === 'todo' && !plainText(at.before + at.after).trim()) {
+        patch(i, (x) => retype(x, 'p'));
+        setFocusAt({ i, end: false });
+        return;
+      }
+      // Enter: ngắt khối tại con trỏ, phần sau thành đoạn mới (checklist: mục mới).
+      save(splitBlock(freshBlocks(), i, at.before, at.after));
+      setFocusAt({ i: i + 1, end: false });
+    } else if (e.key === 'Enter' && isList(b) && collapsed) {
+      // Danh sách: Enter là mục mới (dòng mới trong khối).
+      e.preventDefault();
+      document.execCommand('insertLineBreak');
+    } else if (e.key === 'Backspace' && collapsed) {
+      const at = caretSplit(el, theme);
+      if (!at?.atStart) return;
+      // Ở đầu khối luôn chặn: mặc định của trình duyệt sẽ gộp / xóa cả khối nằm ngoài vùng sửa này.
+      e.preventDefault();
+      skipBlur.current = true;
+      flushDirty(false, (k) => k === i);
+      // Backspace ở đầu mục checklist: bỏ ô đánh dấu, về đoạn thường.
+      if (b.t === 'todo') {
+        const v = contentFromDom(el, theme);
+        patch(i, (x) => retype(withText(x, v), 'p'));
+        setFocusAt({ i, end: false });
+        return;
+      }
+      const merged = i === 0 ? null : mergeBack(freshBlocks(), i, contentFromDom(el, theme));
+      if (!merged) {
+        skipBlur.current = false;
+        return;
+      }
+      save(merged);
+      setFocusAt({ i: i - 1, end: true });
+    } else if (e.key === 'Delete' && collapsed) {
+      const at = caretSplit(el, theme);
+      if (!at || at.after !== '') return;
+      // Ở cuối khối: gộp khối chữ sau vào (khối sau là media / bảng thì không làm gì).
+      e.preventDefault();
+      skipBlur.current = true;
+      flushDirty(false, (k) => k === i);
+      const cur = freshBlocks();
+      cur[i] = withText(cur[i], contentFromDom(el, theme));
+      const merged = mergeForward(cur, i);
+      if (!merged) {
+        skipBlur.current = false;
+        return;
+      }
+      save(merged);
+      setFocusAt({ i, end: false, at: plainText(at.before).length });
+    } else if (e.key === 'Enter' && !collapsed) {
+      // Enter trên vùng bôi trong một khối: bỏ phần bôi rồi ngắt (xuyên khối do `beforeinput` lo).
+      if (crossSel()) return;
+      e.preventDefault();
+      const at = caretSplit(el, theme);
+      if (!at) return;
+      skipBlur.current = true;
+      flushDirty(false, (k) => k === i);
+      save(splitBlock(freshBlocks(), i, at.before, at.after));
+      setFocusAt({ i: i + 1, end: false });
+    }
+  };
+  // Chuyển sang khối chữ khác thì ghi nốt khối vừa gõ; theo dõi khối đang gõ cho ô "Kiểu khối".
+  const curRef = useRef<number | null>(null);
+  const live = useRef<{ flush: () => void; before: ((ev: InputEvent) => void) | null }>({
+    flush: () => undefined,
+    before: null,
+  });
+  useEffect(() => {
+    curRef.current = cur;
+    live.current = { flush: () => flushDirty(), before: onBeforeInput };
+  });
+  useEffect(() => {
+    const page = docRef.current;
+    if (!page) return;
+    const onSel = () => {
+      const sel = window.getSelection();
+      const i = blockAt(sel?.anchorNode ?? null);
+      if (i === null || i === curRef.current) return;
+      live.current.flush();
+      curRef.current = i;
+      setCur(i);
+    };
+    const before = (ev: Event) => {
+      if (ev.target === page) live.current.before?.(ev as InputEvent);
+    };
+    document.addEventListener('selectionchange', onSel);
+    page.addEventListener('beforeinput', before);
+    return () => {
+      document.removeEventListener('selectionchange', onSel);
+      page.removeEventListener('beforeinput', before);
+    };
+  }, []);
+
   /** Nút định dạng: không lấy tiêu điểm của trang (giữ chữ đang bôi). */
   const keepDown = (e: React.MouseEvent) => e.preventDefault();
   const insert: DocInsert = {
@@ -720,7 +997,7 @@ export function DocEditor({
       range.commonAncestorContainer instanceof HTMLElement
         ? range.commonAncestorContainer
         : range.commonAncestorContainer.parentElement
-    )?.closest<HTMLElement>('[contenteditable="true"]');
+    )?.closest<HTMLElement>('[data-block], [data-cell]');
     const el = host?.dataset.block ?? host?.dataset.cell;
     if (!host || el === undefined) return;
     const pre = document.createRange();
@@ -745,7 +1022,8 @@ export function DocEditor({
     setLink(null);
     setFloat(null);
     if (!host) return;
-    host.focus();
+    // Khối chữ không tự lấy tiêu điểm: vùng sửa là cả trang; ô bảng có vùng sửa riêng.
+    (host.dataset.block !== undefined ? docRef.current : host)?.focus();
     selectChars(host, link.spot.start, link.spot.end);
     applyInline({ kind: 'link', value: href });
   };
@@ -773,74 +1051,6 @@ export function DocEditor({
       role="textbox"
       aria-multiline="true"
       aria-label={`Khối ${i + 1}`}
-      contentEditable
-      suppressContentEditableWarning
-      onFocus={() => setCur(i)}
-      onKeyUp={() => keepCaret(i)}
-      onMouseUp={() => keepCaret(i)}
-      onInput={(e) => {
-        if (!onDraft) return;
-        const next = freshBlocks();
-        if (!next[i]) return;
-        next[i] = withText(next[i], contentFromDom(e.currentTarget, theme));
-        queueDraft(next);
-      }}
-      onKeyDown={(e) => {
-        const el = e.currentTarget;
-        if (e.key === 'Enter' && !e.shiftKey && !isList(b)) {
-          e.preventDefault();
-          const at = caretSplit(el, theme);
-          if (!at) return;
-          skipBlur.current = true;
-          // Enter ở mục checklist trống: thoát checklist, về đoạn thường.
-          if (b.t === 'todo' && !plainText(at.before + at.after).trim()) {
-            patch(i, (x) => retype(x, 'p'));
-            setFocusAt({ i, end: false });
-            return;
-          }
-          // Enter: ngắt khối tại con trỏ, phần sau thành đoạn mới (checklist: mục mới).
-          save(splitBlock(freshBlocks(), i, at.before, at.after));
-          setFocusAt({ i: i + 1, end: false });
-        } else if (e.key === 'Enter' && isList(b)) {
-          // Danh sách: Enter là mục mới (dòng mới trong khối).
-          e.preventDefault();
-          document.execCommand('insertLineBreak');
-        } else if (e.key === 'Backspace') {
-          const at = caretSplit(el, theme);
-          if (!at?.atStart) return;
-          // Backspace ở đầu mục checklist: bỏ ô đánh dấu, về đoạn thường.
-          if (b.t === 'todo') {
-            e.preventDefault();
-            skipBlur.current = true;
-            const v = contentFromDom(el, theme);
-            patch(i, (x) => retype(withText(x, v), 'p'));
-            setFocusAt({ i, end: false });
-            return;
-          }
-          if (i === 0) return;
-          const merged = mergeBack(freshBlocks(), i, contentFromDom(el, theme));
-          if (!merged) return;
-          e.preventDefault();
-          skipBlur.current = true;
-          save(merged);
-          setFocusAt({ i: i - 1, end: true });
-        }
-      }}
-      onBlur={(e) => {
-        keepCaret(i);
-        if (skipBlur.current) return;
-        // Rời trang (không sang khối khác) thì bỏ các đoạn trống ở cuối.
-        const leaving = !docRef.current?.contains(e.relatedTarget as Node | null);
-        const v = contentFromDom(e.currentTarget, theme);
-        if (v === blockText(b)) {
-          if (leaving) save(freshBlocks(), true);
-          return;
-        }
-        const next = freshBlocks();
-        if (!next[i]) return;
-        next[i] = withText(next[i], v);
-        save(next, leaving);
-      }}
     >
       <RichText content={blockText(b)} theme={theme} />
     </div>
@@ -1348,7 +1558,41 @@ export function DocEditor({
           )}
         </div>
       )}
-      <ol className={`${prefix}__page`} data-testid={testId} ref={docRef}>
+      <ol
+        className={`${prefix}__page`}
+        data-testid={testId}
+        ref={docRef}
+        // Cả trang là một vùng sửa: bôi chọn, sao chép, xóa xuyên đoạn. Khối media, bảng, khối gập là các ô
+        // không sửa được nằm trong vùng này; ô bảng và khối gập tự có vùng sửa riêng.
+        contentEditable
+        suppressContentEditableWarning
+        onKeyDown={onPageKeyDown}
+        onKeyUp={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const i = selBlock();
+          if (i !== null) keepCaret(i);
+        }}
+        onMouseUp={(e) => {
+          if (e.target !== e.currentTarget && !(e.target as HTMLElement).closest('[data-block]'))
+            return;
+          const i = selBlock();
+          if (i !== null) keepCaret(i);
+        }}
+        onInput={(e) => {
+          if (e.target !== e.currentTarget || !onDraft) return;
+          queueDraft(readDom().next);
+          const i = selBlock();
+          if (i !== null) keepCaret(i);
+        }}
+        onBlur={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const i = selBlock();
+          if (i !== null) keepCaret(i);
+          if (skipBlur.current) return;
+          // Rời trang (không sang ô bảng / khối gập trong trang) thì bỏ các đoạn trống ở cuối.
+          flushDirty(!docRef.current?.contains(e.relatedTarget as Node | null));
+        }}
+      >
         {blocks.map((b, i) => {
           if (b.t === 'fig') {
             const tools: DocFigTools = {
@@ -1376,6 +1620,7 @@ export function DocEditor({
               <li
                 key={`f${i}:${b.src}`}
                 className={`${prefix}__fig`}
+                contentEditable={false}
                 data-kind={b.kind}
                 data-current={cur === i ? '1' : undefined}
                 onMouseDown={() => {
@@ -1587,6 +1832,7 @@ export function DocEditor({
               <li
                 key={`fold${i}`}
                 className={`${prefix}__atom`}
+                contentEditable={false}
                 data-kind="fold"
                 data-current={cur === i ? '1' : undefined}
                 onMouseDown={() => {
@@ -1671,6 +1917,7 @@ export function DocEditor({
                 key={`hr${i}`}
                 className={`${prefix}__atom`}
                 data-kind="hr"
+                contentEditable={false}
                 data-current={cur === i ? '1' : undefined}
                 onMouseDown={() => {
                   setCur(i);
@@ -1688,6 +1935,7 @@ export function DocEditor({
                 key={`tb${i}:${b.rows.length}x${cols}`}
                 className={`${prefix}__atom`}
                 data-kind="table"
+                contentEditable={false}
                 data-current={cur === i ? '1' : undefined}
                 onMouseDown={() => {
                   setCur(i);
@@ -1800,6 +2048,7 @@ export function DocEditor({
                   type="button"
                   className={`${prefix}__check`}
                   role="checkbox"
+                  contentEditable={false}
                   aria-checked={b.on}
                   aria-label={`Đánh dấu xong mục ở khối ${i + 1}`}
                   data-testid="doc-check"

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Theme } from '../core/types';
+import { cleanWikiHtml, linkKind, wikiApiUrl, type LinkKind } from './linkRead';
 import { safeHref } from './rich';
 import { colorOf, fontFamily } from './theme';
 
@@ -67,6 +68,94 @@ export function embedHref(href: string): string {
     if (q) return `https://maps.google.com/maps?q=${encodeURIComponent(decodeURIComponent(q))}&output=embed`;
   }
   return href;
+}
+
+/** Nội dung lõi của bài Wikimedia: tải qua API công khai, lọc rồi vẽ; lỗi thì báo và để nút mở cửa sổ mới. */
+function WikiRead({ host, title, muted }: { host: string; title: string; muted: string }) {
+  const [res, setRes] = useState<{ key: string; html: string | null } | null>(null);
+  const key = `${host}/${title}`;
+  useEffect(() => {
+    const ctl = new AbortController();
+    fetch(wikiApiUrl(host, title), { signal: ctl.signal, headers: { Accept: 'text/html' } })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((t) => setRes({ key, html: cleanWikiHtml(t, host) }))
+      .catch((e: unknown) => {
+        if ((e as { name?: string }).name !== 'AbortError') setRes({ key, html: null });
+      });
+    return () => ctl.abort();
+  }, [host, title, key]);
+  const mine = res?.key === key ? res : null;
+  if (!mine)
+    return (
+      <p className="lt-linkframe__note" style={{ color: muted }}>
+        Đang tải nội dung…
+      </p>
+    );
+  if (mine.html === null)
+    return (
+      <p className="lt-linkframe__note" role="alert" style={{ color: muted }}>
+        Không tải được nội dung bài này: bấm "Mở cửa sổ mới".
+      </p>
+    );
+  return (
+    <div
+      className="lt-linkframe__read"
+      data-testid="doc-link-read"
+      // HTML đã lọc qua `cleanWikiHtml`: chỉ còn thẻ chữ, bảng, ảnh, liên kết có địa chỉ đầy đủ.
+      dangerouslySetInnerHTML={{ __html: `<h1>${escapeHtml(title.replace(/_/g, ' '))}</h1>${mine.html}` }}
+    />
+  );
+}
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Phần thân của khung liên kết theo loại: tệp trực tiếp, bài Wikimedia, hoặc trang nhúng. */
+function LinkBody({ kind, muted }: { kind: LinkKind; muted: string }) {
+  switch (kind.kind) {
+    case 'image':
+      return (
+        <div className="lt-linkframe__media" data-testid="doc-link-image">
+          <img src={kind.src} alt="" referrerPolicy="no-referrer" />
+        </div>
+      );
+    case 'video':
+      return (
+        <div className="lt-linkframe__media">
+          <video src={kind.src} controls playsInline preload="metadata" />
+        </div>
+      );
+    case 'audio':
+      return (
+        <div className="lt-linkframe__media">
+          <audio src={kind.src} controls preload="metadata" />
+        </div>
+      );
+    case 'pdf':
+      return (
+        <iframe
+          title="Liên kết"
+          src={`${kind.src.split('#')[0]}#toolbar=0&navpanes=0`}
+          sandbox="allow-scripts allow-same-origin"
+          referrerPolicy="no-referrer"
+        />
+      );
+    case 'wiki':
+      return <WikiRead host={kind.host} title={kind.title} muted={muted} />;
+    default:
+      return (
+        <>
+          <p className="lt-linkframe__note" style={{ color: muted }}>
+            Trang để trống nghĩa là trang đó không cho mở trong app: bấm "Mở cửa sổ mới".
+          </p>
+          <iframe
+            title="Liên kết"
+            src={embedHref(kind.src)}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            referrerPolicy="no-referrer"
+          />
+        </>
+      );
+  }
 }
 
 interface Rect {
@@ -237,15 +326,7 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
                 ✕
               </button>
             </div>
-            <p className="lt-linkframe__note" style={{ color: colorOf(theme, 'muted') }}>
-              Trang để trống nghĩa là trang đó không cho mở trong app: bấm "Mở cửa sổ mới".
-            </p>
-            <iframe
-              title="Liên kết"
-              src={embedHref(open.href)}
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              referrerPolicy="no-referrer"
-            />
+            <LinkBody kind={linkKind(open.href)} muted={colorOf(theme, 'muted')} />
           </div>,
           document.body,
         )}

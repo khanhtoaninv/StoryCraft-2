@@ -233,3 +233,29 @@ test('7. Ảnh kiểu cũ (data-w) vẫn hiện như trước; thang cỡ H1 : H
   if (await figs.count())
     expect(await figs.first().evaluate((el) => (el as HTMLElement).style.width)).toBe('50%');
 });
+
+test('8. Vùng soạn liền mạch: bôi chọn xuyên nhiều đoạn rồi gõ đè / Backspace gộp các khối; Delete ở cuối khối gộp khối sau', async ({
+  page,
+}) => {
+  await openSample(page);
+  await openInfo(page, 'Lesson plan');
+  const count = async () => ((await plan(page)).match(/<(h1|h2|h3|p|ul|ol)[ >]/g) ?? []).length;
+  const before = await count();
+  expect(before).toBeGreaterThanOrEqual(3);
+  // Cả trang là một vùng sửa duy nhất (khối chữ không còn tự có vùng sửa riêng).
+  await expect(stage(page).locator('[data-block][contenteditable="true"]')).toHaveCount(0);
+  // Bôi từ đầu khối 1 xuống khối 3 bằng bàn phím rồi gõ đè: ba khối thành một.
+  await block(page, 1).click();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.type('X');
+  await expect.poll(count).toBeLessThan(before);
+  expect(await plan(page)).toContain('X');
+  // Delete ở cuối khối 1: gộp khối sau vào.
+  const n1 = await count();
+  await block(page, 1).click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Delete');
+  await expect.poll(count).toBeLessThan(n1);
+});

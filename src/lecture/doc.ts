@@ -6,6 +6,7 @@
 // <figure data-kind="image|video|audio" data-src="asset:…|link" data-w="20–100" data-h="10–200"
 // data-crop="zoom,cx,cy"></figure> và khối gập / mở <details><summary>tiêu đề</summary>nội dung</details>.
 // Thẻ lạ được bỏ qua, không làm hỏng các khối khác.
+import { parseRich, serializeRuns } from './rich';
 
 export type TextKind = 'h1' | 'h2' | 'h3' | 'p';
 export type ListKind = 'ul' | 'ol';
@@ -237,4 +238,66 @@ export function mergeBack(blocks: DocBlock[], i: number, html: string): DocBlock
     ? { t: prev.t, items: [...prev.items.slice(0, -1), (prev.items.at(-1) ?? '') + text] }
     : { ...prev, html: prev.html + text };
   return [...blocks.slice(0, i - 1), merged, ...blocks.slice(i + 1)];
+}
+
+/** Chữ đã sửa của khối chữ (danh sách: các dòng); khối không gõ chữ trả chuỗi rỗng. */
+const textOfBlock = (b: DocBlock): string =>
+  isAtom(b) ? '' : isList(b) ? listToLines(b.items) : b.html;
+/** Khối cùng loại với `cur` nhưng mang chữ `html` (danh sách: tách dòng, ít nhất một mục). */
+function withHtml(cur: DocBlock, html: string): DocBlock {
+  if (isAtom(cur)) return cur;
+  if (isList(cur)) return { t: cur.t, items: linesToList(html).length ? linesToList(html) : [''] };
+  return { ...cur, html };
+}
+
+/**
+ * Thay vùng bôi chọn trải qua nhiều khối chữ (từ khối `s` tới khối `e`): giữ chữ `before` (đầu khối `s` tới
+ * điểm đầu vùng bôi) và `after` (điểm cuối vùng bôi tới cuối khối `e`), chèn `mid` giữa chúng; các khối
+ * `s`…`e` thành một khối loại của khối `s`. Gõ đè, Delete, Backspace, dán trên vùng bôi xuyên khối.
+ */
+export function replaceAcross(
+  blocks: DocBlock[],
+  s: number,
+  e: number,
+  before: string,
+  mid: string,
+  after: string,
+): DocBlock[] {
+  const cur = blocks[s];
+  if (!cur || isAtom(cur) || e < s || e >= blocks.length) return blocks;
+  const html = serializeRuns([
+    ...parseRich(before),
+    ...(mid ? [{ text: mid }] : []),
+    ...parseRich(after),
+  ]);
+  return [...blocks.slice(0, s), withHtml(cur, html), ...blocks.slice(e + 1)];
+}
+
+/**
+ * Enter trên vùng bôi xuyên khối: bỏ phần đang bôi rồi ngắt tại đó; khối `s` giữ `before`, phần `after` thành
+ * đoạn mới (mục checklist thì mục mới chưa đánh dấu).
+ */
+export function splitAcross(
+  blocks: DocBlock[],
+  s: number,
+  e: number,
+  before: string,
+  after: string,
+): DocBlock[] {
+  const cur = blocks[s];
+  if (!cur || isAtom(cur) || e < s || e >= blocks.length) return blocks;
+  const first = withHtml(cur, before);
+  const second: DocBlock =
+    cur.t === 'todo' ? { t: 'todo', html: after, on: false } : { t: 'p', html: after };
+  return [...blocks.slice(0, s), first, second, ...blocks.slice(e + 1)];
+}
+
+/**
+ * Gộp khối chữ ngay sau khối `i` vào khối `i` (Delete ở cuối khối `i`). Khối sau là media, đường kẻ, bảng, khối
+ * gập (hoặc khối `i` là một trong số đó) thì không gộp (trả null).
+ */
+export function mergeForward(blocks: DocBlock[], i: number): DocBlock[] | null {
+  const next = blocks[i + 1];
+  if (!next || isAtom(next)) return null;
+  return mergeBack(blocks, i + 1, textOfBlock(next));
 }

@@ -1021,6 +1021,9 @@ div.lt-lesson__title {
   margin-left: auto;
   font-size: calc(var(--ne-p) * 0.8);
 }
+.lt-noteed__page:focus {
+  outline: none;
+}
 .lt-noteed__page {
   flex: 1;
   min-height: 0;
@@ -1446,6 +1449,57 @@ div.lt-lesson__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.lt-linkframe__media {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: auto;
+}
+.lt-linkframe__media > img,
+.lt-linkframe__media > video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.lt-linkframe__media > audio {
+  width: min(100%, 520px);
+}
+/* Nội dung lõi của bài Wikimedia: chữ, bảng, ảnh; cỡ và khoảng cách đơn giản, màu theo khung. */
+.lt-linkframe__read {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 20px 24px;
+  line-height: 1.6;
+}
+.lt-linkframe__read h1,
+.lt-linkframe__read h2,
+.lt-linkframe__read h3 {
+  line-height: 1.25;
+}
+.lt-linkframe__read img {
+  max-width: 100%;
+  height: auto;
+}
+.lt-linkframe__read table {
+  border-collapse: collapse;
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+.lt-linkframe__read td,
+.lt-linkframe__read th {
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  vertical-align: top;
+}
+.lt-linkframe__read a {
+  color: inherit;
+  text-decoration: underline;
 }
 .lt-linkframe__note {
   margin: 0;

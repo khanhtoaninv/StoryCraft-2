@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_THEME, speakerColors } from '../lecture/theme';
 import { embedHref } from '../lecture/LinkView';
+import { linkKind, wikiApiUrl } from '../lecture/linkRead';
 import { lookVars } from '../lecture/card/model';
 import { ownStyle, resolveStyle } from '../lecture/style';
 import { contrastOf } from './autoColor';
@@ -179,5 +180,41 @@ describe('Quiz Card “Không nền” (0.7.22, việc 14)', () => {
     expect(plain['--lc-aud-bg']).toBe(speakerColors(DEFAULT_THEME, null, false).bg);
     expect(plain['--lc-paper']).toBe(DEFAULT_THEME.tokens.color.paper);
     expect(own['--lc-aud-ctl']).toBeTruthy();
+  });
+});
+
+describe('Liên kết bậc 1: xem nội dung lõi (ý kiến dùng thử 17/11/2026)', () => {
+  it('tệp trực tiếp mở bằng thẻ tương ứng, không qua khung nhúng', () => {
+    expect(linkKind('https://x.com/a/b.PNG?v=1')).toEqual({
+      kind: 'image',
+      src: 'https://x.com/a/b.PNG?v=1',
+    });
+    expect(linkKind('https://x.com/doc.pdf')).toMatchObject({ kind: 'pdf' });
+    expect(linkKind('https://x.com/v.mp4')).toMatchObject({ kind: 'video' });
+    expect(linkKind('https://x.com/s.mp3')).toMatchObject({ kind: 'audio' });
+  });
+  it('Wikipedia và dự án Wikimedia: lấy tên bài, bỏ bản di động', () => {
+    expect(linkKind('https://vi.wikipedia.org/wiki/H%C3%A0_N%E1%BB%99i#L%E1%BB%8Bch_s%E1%BB%AD')).toEqual({
+      kind: 'wiki',
+      host: 'vi.wikipedia.org',
+      title: 'Hà_Nội',
+    });
+    expect(linkKind('https://en.m.wikipedia.org/wiki/Cat')).toEqual({
+      kind: 'wiki',
+      host: 'en.wikipedia.org',
+      title: 'Cat',
+    });
+    expect(linkKind('https://en.wikipedia.org/w/index.php?title=Dog&action=view')).toMatchObject({
+      kind: 'wiki',
+      title: 'Dog',
+    });
+    expect(wikiApiUrl('vi.wikipedia.org', 'Hà Nội')).toBe(
+      'https://vi.wikipedia.org/api/rest_v1/page/html/H%C3%A0_N%E1%BB%99i',
+    );
+  });
+  it('trang khác, địa chỉ lạ: khung nhúng như cũ', () => {
+    expect(linkKind('https://example.com/a')).toEqual({ kind: 'page', src: 'https://example.com/a' });
+    expect(linkKind('mailto:a@b.c')).toMatchObject({ kind: 'page' });
+    expect(linkKind('not a url')).toMatchObject({ kind: 'page' });
   });
 });
