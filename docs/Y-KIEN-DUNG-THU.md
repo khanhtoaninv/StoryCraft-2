@@ -1,6 +1,7 @@
 # Ý kiến dùng thử theo từng đối tượng (bản chụp từ doc)
 
 - **Doc gốc (nơi người dùng nhập, KHÔNG tạo lại):** https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr
+- **Đồng bộ lần 10 (17/11/2026):** người dùng sửa lại doc checklist `ee4d8a21` (rev 5519) sau khi tự kiểm tay; Claude đọc toàn bộ chữ và 21 ảnh, chép vào mục "Ý kiến mới, đồng bộ lần 10" ở cuối tệp (trước "Chưa nhập"). Chỉ thêm, không sửa dòng ý kiến cũ. Lưu ý: doc gốc ghi ở đầu tệp là `QU5p2pjJRR5U6N1PaQxXyr`, chưa đọc lại trong lần này; cần xác nhận đây có phải cùng nguồn.
 - **Đồng bộ lần 9 (17/11/2026):** đọc lại doc gốc; rev lớn nhất vẫn **5675**, không có đoạn mới. Doc không có nhóm K, L; ý kiến D–L hiện có chỉ từ lần 8 (chat). Ô Ý kiến D–J trong doc vẫn trống. Lần sau đọc từ rev **5675**.
 - **Đồng bộ lần 8 (17/11/2026):** người dùng gửi lại ý kiến D–L trong chat, đã ghi vào các mục D–L (K, L chỉ có trong chat). Chưa đối chiếu với doc gốc.
 - **Đồng bộ lần 7 (17/11/2026):** chép nội dung nhóm D1–I6 và J từ doc gốc (rev lớn nhất vẫn 5675, không có ý kiến mới có chữ).Chưa có K, L trong doc.
@@ -287,6 +288,81 @@ Cạnh ngắn `s = min(w, h)` của đối tượng, đơn vị logic (khung 108
 - **Bo góc** = `clamp(round(s × 0.12), 4, 48)`, không vượt `s / 2`. Cơ sở: bo tỉ lệ theo cạnh ngắn, như thang bo của Material 3 / iOS (nút 8–16, thẻ 12–28).
 - **Viền** = `clamp(round(s / 80), 2, 6)`. Cơ sở: viền mảnh, tỉ lệ với cạnh ngắn, đủ nhìn rõ ở khung chiếu lớp học; Text 120 cao → 2, thẻ 400 → 5.
 - Bật / tắt ô tích đều đưa về giá trị công thức; người dùng nhập đè được. Công thức đặt ở một hàm dùng chung cho mọi khối.
+
+## Ý kiến mới, đồng bộ lần 10 (17/11/2026)
+
+Nguồn: doc checklist `ee4d8a21-3726-4184-b9e7-fe442f8e19be` (rev 5519), phần "Đề xuất" và "Điều chỉnh" do người dùng viết, kèm ảnh. Mỗi mục ghi mã nhóm gần nhất. Ý kiến đã có ở các mục trên không chép lại.
+
+**Nhóm 0**
+- 0.2: đặt nút tam giác ở mọi ô số, chỉ cần nút, không đóng viền quanh nút.
+- 0.2 (nguyên tắc): luôn đặt đơn vị sau số. Ô X, Y, W, H đưa về sau số; hàng Xoay đặt dấu ° ngay sau số 0.
+- Icon màu trên Quick menu: đưa về hình chữ nhật, cỡ như icon ảnh trên Quick menu.
+- Ô nhập text ngắn trong panel (mọi đối tượng): thêm nút x nằm trong ô để xóa nhanh nội dung chữ, không xóa ô.
+- Panel Layer: chuẩn hóa khoảng cách giữa "Tải ảnh nền lên" và hàng Cảnh nền.
+- Cấu trúc panel Khối Hình / Text (vấn đề lớn): hiện chỉ có một Định dạng chung cho mọi Khối 1, 2…. Đề nghị đưa định dạng vào Khối Nội dung:
+  - Định dạng: Dạng (Chữ nhật, Tròn); Tỷ lệ (Tự do, 1:1…).
+  - Nội dung: `< Khối 1,2 >`, `[Khối 1] [Khối 2]…`; mỗi khối có Nền (màu nền, ảnh, viền, bo góc, bóng, độ đậm) và Audio (Tải lên, Tạo âm).
+  - Màu nền quyết định màu nút Audio đi kèm, viền và bóng theo luật tự động. Nút Audio có nền giống màu nền, viền tương phản ngược với nền, thêm bóng nhẹ để tách khỏi hình nền.
+  - Ảnh: có ảnh thì ảnh thay màu fill; không có ảnh thì fill là màu nền.
+  - Khối 2 khi tạo ra lấy y nguyên cấu hình Khối 1, nhưng chỉnh riêng được. Có nút đồng bộ để đưa khối về thông số Khối 1 (màu nền, ảnh, viền, bo góc, bóng, độ đậm).
+  - Bỏ phân biệt Khối màu đặc và Khối ảnh: có ảnh là khối ảnh, không có ảnh là khối màu đặc.
+- Kéo khối: kéo góc thì giữ tỉ lệ hiện tại; kéo cạnh thì kéo tự do theo phương đang kéo, tỉ lệ chuyển về Tự do.
+
+**A1. Text**
+- Bỏ dòng "Audio của Text 1" và dòng hướng dẫn "Khi dạy, bấm biểu tượng loa ở góc để nghe". Làm tương tự cho Audio ở khối Hình và các khối khác.
+- Dòng tên audio ("Hello Puppy") dịch xuống để dóng hàng với nhãn Audio và nút x.
+- Ẩn lúc đầu / Khóa: đưa vào trong, mép trái ô tích "Ẩn lúc đầu" thẳng cột với mép trái các ô phía trên.
+- Hàng Xoay: thêm icon Reset mờ ngay trước ô số để đưa về 0 độ.
+- Quick menu Text: khi có nhiều Text, đổi `[Text x/y ▼]` thành `< text x/y ▼ >`; đổi "+ Audio" thành icon loa. Quick menu gồm Cỡ, Màu chữ, Căn lề, Khít cao, Loa; các nút tác động lên Text đang chọn ở `< text x/y ▼ >`.
+
+**A2. Hình**
+- Thanh công cụ: Hình, Tròn, Ảnh, Line, Nền → bỏ Ảnh (còn Hình, Tròn, Line, Nền). Gộp Màu đặc và Ảnh theo mục Cấu trúc panel ở Nhóm 0.
+- Khối ảnh: ô "Tải ảnh lên" đang dính sát ô Phóng ảnh; hàng Tệp ảnh chưa có nút x để xóa ảnh đã tải.
+- Quick menu Hình: thêm `< Hình x/y ▼ >` ở đầu, các nút sau tác động lên Hình đó. Tiếp theo: Màu nền, Tỷ lệ hiện tại, Hình dạng (chữ nhật / tròn), icon Ảnh, Text, Audio (thêm vào Hình hiện tại), Nghe thử. "+ Hình" đưa vào trong `< Hình x/y ▼ >`, nhất quán với Text.
+
+**A5. Audio**
+- Nút Audio độc lập: tăng khoảng cách giữa hàng Link và các hàng trên.
+- Nút Audio trong khối: theme mặc định (nền 1E) thì nút nền trắng, viền đen. Đổi màu nền khối thì nút Audio lấy màu nền và viền của khối, thêm bóng đổ.
+- Thanh hover của nút Audio: đồng bộ với khối. Nền hover trắng; các màu khác lấy theo viền của khối, tự chỉnh theo màu nền khối.
+
+**A7, A9. Icon, Nút**
+- Icon Play mặc định đỏ, nhưng vẫn tự đổi độ theo luật như nút Icon khi màu nền thay đổi.
+- Nút mặc định giống Icon: cỡ M, nền trắng, viền đen, không bóng, góc bo tự động (không bo hết cỡ như hiện nay).
+- Khi đổi màu nền hoặc kích thước nút thì tự đổi màu chữ, màu và độ dày viền, bóng theo luật tự động.
+
+**B. Block và nhóm**
+- B1.6 Quick menu Block: có cả "+ Cột" lẫn "+ Hàng" (hiện chỉ có một trong hai theo hướng).
+- B3 Quick menu Nhóm: mục sổ xuống cũng icon hóa tối đa; icon có chú thích nhỏ khi rê chuột. Không áp cho nội dung trong menu ⋯.
+
+**C. Card và Quiz**
+- C1.1 Content Card: chuẩn lại khoảng cách giữa "Tải ảnh lên" và hàng Khung cắt. Đưa nút Nghe sang bên trái (đang ở bên phải tiêu đề).
+- C1 Tự động màu (vấn đề lớn nhất): các thành phần trong card chưa tự đổi màu triệt để theo màu nền. Ảnh cho thấy tag thành ô trắng trống, nút loa thành vòng trắng mất icon, thanh tiến độ khó thấy.
+- Theme, bộ màu chủ đạo: thêm mục bộ màu chủ đạo. Claude tính vài bộ màu (một mặc định, các bộ khác chọn thêm); mỗi bộ quyết định màu mặc định của mọi thành phần trong app một cách hài hòa. Người dùng ghi đây là yêu cầu rất quan trọng, cần xử lý triệt để.
+- C2 Quiz Card, breadcrumb: bỏ việc chọn tới từng đáp án; câu hỏi và đáp án phải đi cùng nhau.
+- C2 Quiz Card, Kiểu: viền khung Card có nút chọn màu; bóng đổi từ dropdown (soft / none / solid) sang 3 icon như khối Hình, chọn bóng đặc thì hiện ô màu.
+- C2 Quiz Card, danh mục Phần: đưa Câu hỏi lên trên Media; Media đổi thành Khung Hình; Nút nghe đổi thành Nút Audio; Khung Hình và Nút Audio thụt vào một cấp, là tập con của Câu hỏi.
+- C2 Quiz Card, Nội dung chung: tạo hai nút con Khung Hình và Nút Audio (bật / tắt để hiện ảnh / video và nút audio lên màn); chuẩn lại khoảng cách từ "Tải ảnh chung lên" tới Chỉnh khung.
+- C2 Quiz Card, tự động màu: mọi thành phần theo màu nền card; không có nền thì theo màu đáp án; đáp án cũng không có màu thì về một màu nào đó hoặc chọn tay. Viền, bo, bóng của đối tượng nào thì tự theo kích thước của chính đối tượng đó.
+- C2 Quiz Card, kiểu đáp án: chỉ ảnh thì ảnh bám đủ 4 lề khung đáp án. Ảnh – Text: ảnh bám lề trên, trái, phải; text dưới; tất cả nằm trong khung đáp án.
+
+**D. Layer bài học, Lesson plan, Take note**
+- D2.2 Lề khung bài học: hiện lề trên khá rộng, lề trái, phải, dưới bằng 0. Đề nghị lề 4 cạnh = 20, mọi block con nằm trong đó. Thêm vào panel Khung bài học mục chỉnh Lề 4 cạnh (mặc định 20) và Khoảng hở (mặc định 20).
+- D2 Nút Audio khi dạy: khi mở, thanh hover bị đối tượng và block khác che dù nút tạo sau. Đề nghị khi mở thì nút hiện lên trên cùng của task.
+- D4.1 Thanh công cụ: danh sách Đoạn, Tiêu đề quá to, xấu; thu nhỏ về cỡ chữ như "Đoạn" trong ô. Tăng chiều cao thanh công cụ một chút cho icon dễ nhìn. Bỏ nút Xong, mặc định tự lưu.
+- D4.1d Dropdown: cách trình bày đang rối. Đề nghị: bấm nút thì ra popup nhỏ để nhập nội dung; đóng popup thì trên màn chỉ còn một nút dropdown.
+- D4.1g Ảnh / Audio / Video: cụm Tải lên và Link đang chiếm cả một hàng, quá xấu. Đề nghị: bấm nút thì hiện popup nhỏ ngay cạnh với 2 lựa chọn Link và Tải lên.
+- D4.3c Hyperlink: giao diện "Mở: hỏi / trong app / cửa sổ mới" quá xấu và cục. Đề nghị thanh mảnh lại, nét viền mảnh, thu chữ về một cỡ. Hiện không mở được link trong app.
+
+**H2. Khung nổi**
+- Khung nổi Video không bám hết khung nổi (dải trống trên, dưới, hai bên).
+
+**Chưa rõ, cần người dùng xác nhận**
+- Viền nút Audio trong khối: mục Cấu trúc panel ghi viền "tương phản ngược với màu nền"; mục A5 ghi nút lấy "màu viền của khối". Chọn cách nào?
+- "nền 1E" trong A5 là theme mặc định hay mã màu #1E…?
+- A7/A9: Nút mặc định cỡ M, còn Icon hiện mặc định cỡ S. Nút M đúng không?
+- Nhãn X, Y, W, H: đặt sau số (ví dụ `139 X`) hay chỉ đơn vị đứng sau số, nhãn vẫn đứng trước?
+- Lề khung bài học 20 (D2.2) khác lề trang 30 (mục 0.1). Hiểu như vậy có đúng không?
+- Ô tích: người dùng để trống, không tích, ở mục 0.2 (nhãn trong ô), C1.1 (Audio căn giữa), D1 và D4.3c. Các mục D4.3a, D4.3b, L4 đang tích, Claude ghi Chưa đạt.
 
 ## Chưa nhập
 
