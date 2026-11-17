@@ -1649,3 +1649,15 @@ div.lt-lesson__title {
 [data-testid='doc-fold-close'] {
   float: right;
 }
+
+/* Ô trống trong Text (Quiz Freedom kiểu Điền, phiên 19): gạch chân nét đứt, nền nhạt theo màu chữ. */
+.lt-blank {
+  border-bottom: 0.08em dashed currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 0.12em;
+}
+/* Khi dạy, câu Điền đang dùng ô này: chữ gốc (đáp án) ẩn, ô nhập vẽ đè đúng chỗ. */
+.lt-blank[data-fd-live] {
+  color: transparent;
+  border-bottom-color: transparent;
+}

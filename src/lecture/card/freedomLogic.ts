@@ -2,6 +2,7 @@
 // dựng câu hỏi, đáp án bằng đối tượng thường; Freedom trỏ tới các đối tượng đó và chỉ gắn tương tác
 // (chọn, chấm, đánh dấu đúng / sai, đảo vị trí, mở đáp án). Hàm thuần, không đụng DOM.
 import type { Obj } from '../../core/types';
+import { parseRich, serializeRuns } from '../rich';
 import type { Question, QuizData } from './quiz';
 
 /** Sáu kiểu câu của Freedom (`questions[i].kind`). */
@@ -121,29 +122,34 @@ export interface Blank {
   /** Mọi đáp án chấp nhận; đầu tiên là chữ gốc. */
   answers: string[];
 }
-const BLANK_RE = /<span\b[^>]*\bdata-blank="([^"]+)"[^>]*>([\s\S]*?)<\/span>/g;
-const attr = (tag: string, name: string) =>
-  new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1] ?? null;
-const unescape = (s: string) =>
-  s
-    .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&');
-/** Các ô trống trong một chuỗi nội dung Text. */
+/** Các ô trống trong một chuỗi nội dung Text (đọc bằng mô hình chữ có định dạng `rich.ts`). */
 export function blanksIn(html: string): Blank[] {
   const out: Blank[] = [];
-  for (const m of html.matchAll(BLANK_RE)) {
-    const text = unescape(m[2]).trim();
-    const extra = (attr(m[0], 'data-ans') ?? '')
-      .split('|')
-      .map((x) => unescape(x).trim())
-      .filter(Boolean);
-    out.push({ id: m[1], text, answers: [text, ...extra.filter((x) => x !== text)] });
+  for (const r of parseRich(html)) {
+    if (!r.blank) continue;
+    const prev = out.find((b) => b.id === r.blank);
+    if (prev) {
+      prev.text += r.text;
+      continue;
+    }
+    out.push({ id: r.blank, text: r.text, answers: (r.ans ?? '').split('|') });
   }
-  return out;
+  // Đáp án đầu là chữ gốc; sau đó các đáp án khác (bỏ trống, bỏ trùng).
+  return out.map((b) => {
+    const text = b.text.trim();
+    const extra = b.answers.map((x) => x.trim()).filter((x) => x && x !== text);
+    return { id: b.id, text, answers: [text, ...new Set(extra)] };
+  });
+}
+/** Đặt các đáp án khác của một ô trống trong một chuỗi nội dung Text. */
+export function setBlankAnswers(html: string, id: string, extra: string[]): string {
+  const runs = parseRich(html);
+  if (!runs.some((r) => r.blank === id)) return html;
+  const ans = extra
+    .map((x) => x.replace(/\|/g, ' ').trim())
+    .filter(Boolean)
+    .join('|');
+  return serializeRuns(runs.map((r) => (r.blank === id ? { ...r, ans: ans || undefined } : r)));
 }
 /** Mọi ô trống của một đối tượng Text (mọi nội dung). */
 export function blanksOfObj(o: Obj): Blank[] {

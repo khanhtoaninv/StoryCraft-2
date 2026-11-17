@@ -70,6 +70,11 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       const open = node.dataset.open;
       if (href && (open === 'app' || open === 'new' || open === 'ask')) f.open = open;
     }
+    // Ô trống (Quiz Freedom kiểu Điền).
+    if (node.dataset.blank && /^[\w-]+$/.test(node.dataset.blank)) {
+      f.blank = node.dataset.blank;
+      f.ans = node.dataset.ans || undefined;
+    }
     const dataColor = node.dataset.color;
     const fontColor = node.tagName === 'FONT' ? node.getAttribute('color') : null;
     if (fontColor) f.color = colorRef(fontColor) ?? f.color;
@@ -99,7 +104,7 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
 }
 
 export type InlineCommand =
-  | { kind: 'bold' | 'italic' | 'underline' | 'clear' | 'unlink' }
+  | { kind: 'bold' | 'italic' | 'underline' | 'clear' | 'unlink' | 'blank' }
   | { kind: 'link'; value: string }
   | { kind: 'color'; value: string }
   | { kind: 'size'; value: 'small' | 'normal' | 'large' };
@@ -120,7 +125,8 @@ export function applyInline(cmd: InlineCommand): void {
         delete el.dataset.size;
         el.removeAttribute('style');
       });
-  } else if (cmd.kind === 'link') {
+  } else if (cmd.kind === 'blank') toggleBlank();
+  else if (cmd.kind === 'link') {
     const href = safeHref(cmd.value);
     if (href) exec('createLink', href);
   } else if (cmd.kind === 'color') exec('foreColor', cmd.value);
@@ -134,6 +140,39 @@ export function applyInline(cmd: InlineCommand): void {
       el.style.fontSize = `${k}em`;
     });
   } else exec(cmd.kind);
+}
+
+/**
+ * "Ô trống" (Quiz Freedom kiểu Điền, phiên 19): phần chữ đang bôi thành ô trống có id (chữ gốc là đáp
+ * án đầu tiên); con trỏ / vùng bôi đang ở trong ô trống thì bỏ ô trống (giữ chữ).
+ */
+function toggleBlank() {
+  const sel = window.getSelection();
+  if (!sel?.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const root = document.activeElement as HTMLElement | null;
+  const anc = range.commonAncestorContainer;
+  const inside = (anc instanceof Element ? anc : anc.parentElement)?.closest<HTMLElement>(
+    '[data-blank]',
+  );
+  const hits = [...(root?.querySelectorAll<HTMLElement>('[data-blank]') ?? [])].filter(
+    (el) => el === inside || (!range.collapsed && range.intersectsNode(el)),
+  );
+  if (inside && !hits.includes(inside)) hits.push(inside);
+  if (hits.length) {
+    for (const el of hits) el.replaceWith(...el.childNodes);
+    return;
+  }
+  if (range.collapsed || !root?.contains(range.commonAncestorContainer)) return;
+  const span = document.createElement('span');
+  span.dataset.blank = `b${Math.random().toString(36).slice(2, 8)}`;
+  span.className = 'lt-blank';
+  span.appendChild(range.extractContents());
+  range.insertNode(span);
+  const r = document.createRange();
+  r.selectNodeContents(span);
+  sel.removeAllRanges();
+  sel.addRange(r);
 }
 
 /** Chữ (định dạng chuẩn) trước và sau con trỏ trong vùng sửa `root`; null nếu con trỏ không ở đó. */

@@ -20,6 +20,13 @@ export function runNode(
   if (r.u) node = <u>{node}</u>;
   if (r.i) node = <i>{node}</i>;
   if (r.b) node = <b>{node}</b>;
+  // Ô trống (Quiz Freedom kiểu Điền): giữ id và đáp án khác để sửa tại chỗ đọc lại được.
+  if (r.blank)
+    node = (
+      <span className="lt-blank" data-blank={r.blank} data-ans={r.ans || undefined}>
+        {node}
+      </span>
+    );
   // Chip ngày: một khối liền, không sửa chữ bên trong (xóa cả chip).
   if (r.date)
     node = (

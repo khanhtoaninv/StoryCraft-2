@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   addObjects,
+  canvas,
   clickObject,
   confirmIn,
   createCourse,
@@ -269,5 +270,61 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
     // Chỗ thứ i (theo vị trí soạn) là đáp án order[i].
     const sorted = [...now].sort((p, q) => p - q);
     expect(order.map((id: string) => now[ids.indexOf(id)])).toEqual(sorted);
+  });
+});
+
+test.describe('Quiz Freedom: ô trống trong Text, kiểu Điền (0.7.26)', () => {
+  test.beforeEach(async ({ page }) => createCourse(page));
+
+  test('bôi chữ trong Text rồi bấm "[ ]": thành ô trống; bấm lại trong ô thì bỏ', async ({
+    page,
+  }) => {
+    await addObjects(page, [box('Câu', 200, 200, { w: 800, text: 'The cat says meow' })]);
+    await clickObject(page, 'Câu', { double: true });
+    const el = canvas(page).locator('[data-text-of]').first();
+    await expect(el).toHaveAttribute('contenteditable', 'true');
+    // Bôi chữ "cat".
+    await el.evaluate((n) => {
+      const t = n.firstChild!;
+      const r = document.createRange();
+      r.setStart(t, 4);
+      r.setEnd(t, 7);
+      const s = window.getSelection()!;
+      s.removeAllRanges();
+      s.addRange(r);
+    });
+    await page.getByTestId('text-blank').click();
+    await page.keyboard.press('Escape');
+    const t = await objByName(page, 'Câu');
+    expect(t.text).toMatch(/^The <span data-blank="b[\w]+">cat<\/span> says meow$/);
+  });
+
+  test('Panel: thêm ô trống vào câu Điền, đáp án khác; khi dạy gõ đúng thì đúng', async ({
+    page,
+  }) => {
+    await addObjects(page, [
+      box('Câu', 200, 200, {
+        w: 900,
+        text: 'The <span data-blank="b1">cat</span> says <span data-blank="b2">meow</span>.',
+      }),
+    ]);
+    await addFreedom(page, { submit: 'page', questions: [] });
+    await selectInTree(page, 'FD');
+    await panel(page).getByTestId('freedom-add-question').selectOption('fill');
+    await panel(page).getByTestId('freedom-add-blank').selectOption({ label: 'Câu › [cat]' });
+    await panel(page).getByTestId('freedom-add-blank').selectOption({ label: 'Câu › [meow]' });
+    await expect(panel(page).getByTestId('freedom-blank-row')).toHaveCount(2);
+    const other = panel(page).getByLabel('Đáp án khác của ô 1 (phân cách bằng |)');
+    await other.fill('kitten');
+    await other.press('Enter');
+    expect((await objByName(page, 'Câu')).text).toContain('data-ans="kitten"');
+    await preview(page);
+    const inputs = frame(page).getByTestId('freedom-blank');
+    await expect(inputs).toHaveCount(2);
+    await inputs.nth(0).fill('Kitten');
+    await inputs.nth(1).fill('meow');
+    await frame(page).getByTestId('freedom-bar').getByTestId('freedom-submit').click();
+    expect(await run(page)).toMatchObject({ complete: true, passed: true });
+    await expect(inputs.nth(0)).toHaveAttribute('data-mark', 'ok');
   });
 });

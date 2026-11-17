@@ -401,6 +401,18 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
       >
         Bỏ
       </button>
+      <span className="ov-textbar__sep" />
+      <button
+        type="button"
+        className="ov-textbar__btn"
+        aria-label="Ô trống"
+        title="Phần đang bôi thành ô trống (Quiz Freedom kiểu Điền); bấm trong ô trống để bỏ"
+        data-testid="text-blank"
+        {...keep}
+        onClick={run({ kind: 'blank' })}
+      >
+        [ ]
+      </button>
     </div>
   );
 }

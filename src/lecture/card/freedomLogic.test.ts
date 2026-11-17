@@ -2,12 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Obj } from '../../core/types';
 import { migrateCourse } from '../../core/migrate';
+import { parseRich, serializeRuns } from '../rich';
 import {
+  blanksIn,
   clickResp,
   freedomQuiz,
   freedomUsing,
   pruneFreedom,
   refsFromSelection,
+  setBlankAnswers,
   type FQuestion,
 } from './freedomLogic';
 import { quizStep, startQuiz } from './quiz';
@@ -128,5 +131,44 @@ describe('Quiz Freedom: soạn', () => {
   it('dữ liệu bản 7 lên bản 8 không đổi gì ngoài số bản', () => {
     const v7 = { formatVersion: 7, id: 'x', scenes: [] };
     expect(migrateCourse(v7)).toEqual({ formatVersion: 8, id: 'x', scenes: [] });
+  });
+});
+
+describe('Quiz Freedom: ô trống trong Text và kiểu Điền (0.7.26)', () => {
+  const html =
+    'The <span data-blank="b1" data-ans="kitten|Kitty">cat</span> says <span data-blank="b2">meow</span>.';
+  it('đọc ô trống: chữ gốc là đáp án đầu, đáp án khác theo sau', () => {
+    expect(blanksIn(html)).toEqual([
+      { id: 'b1', text: 'cat', answers: ['cat', 'kitten', 'Kitty'] },
+      { id: 'b2', text: 'meow', answers: ['meow'] },
+    ]);
+  });
+  it('chữ có định dạng giữ ô trống khi đọc / ghi lại; đổi đáp án khác', () => {
+    expect(serializeRuns(parseRich(html))).toBe(html);
+    const next = setBlankAnswers(html, 'b2', ['miau', ' ', 'mew']);
+    expect(blanksIn(next)[1].answers).toEqual(['meow', 'miau', 'mew']);
+    expect(blanksIn(setBlankAnswers(next, 'b2', []))[1].answers).toEqual(['meow']);
+  });
+  it('chấm câu Điền: mọi ô khớp một đáp án (không phân biệt hoa / thường mặc định)', () => {
+    const text = obj('t', { text: html });
+    const f = fd([
+      {
+        id: 'q1',
+        kind: 'fill',
+        blanks: [
+          { obj: 't', blank: 'b1' },
+          { obj: 't', blank: 'b2' },
+        ],
+      },
+    ]);
+    const quiz = freedomQuiz(f, [text, f]);
+    expect(quiz.questions[0].kind).toBe('cloze');
+    let run = startQuiz(quiz);
+    run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['KITTEN', ' meow '] }).run;
+    expect(quizStep(quiz, run, { t: 'submit', q: 'q1' }).events[0].name).toBe('correct');
+    // Xóa ô trống khỏi Text: câu bỏ tham chiếu.
+    const plain = obj('t', { text: 'The cat says <span data-blank="b2">meow</span>.' });
+    expect(pruneFreedom(f, [plain, f])).toBe(true);
+    expect((f.config!.questions as FQuestion[])[0].blanks).toEqual([{ obj: 't', blank: 'b2' }]);
   });
 });

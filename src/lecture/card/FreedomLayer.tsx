@@ -14,8 +14,10 @@ import { LectureIcon } from '../icons';
 import { unit } from '../theme';
 import { DEFAULT_SCALE, lookVars } from './model';
 import {
+  blanksOf,
   correctResp,
   isAnswered,
+  norm,
   startQuiz,
   type QState,
   type Question,
@@ -37,6 +39,8 @@ interface Rect {
   y: number;
   w: number;
   h: number;
+  /** Ô trống: cỡ chữ (đơn vị logic) để ô nhập cùng cỡ với chữ của Text. */
+  fs?: number;
 }
 type Mark = 'sel' | 'ok' | 'no' | 'key' | 'pick';
 
@@ -67,8 +71,9 @@ function elementsOf(root: ParentNode, key: string, objs: Obj[]): HTMLElement[] {
     const el = root.querySelector<HTMLElement>(`[data-oid="${CSS.escape(id)}"]`);
     if (!el) return [];
     if (key.includes('#')) {
-      const b = el.querySelector<HTMLElement>(`[data-blank="${CSS.escape(key.split('#')[1])}"]`);
-      return b ? [b] : [];
+      return [
+        ...el.querySelectorAll<HTMLElement>(`[data-blank="${CSS.escape(key.split('#')[1])}"]`),
+      ];
     }
     return [el];
   });
@@ -103,6 +108,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const selfRef = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Rect>>({});
   const applied = useRef(new Map<HTMLElement, string>());
+  const hidden = useRef(new Set<HTMLElement>());
   const allKeys = useMemo(() => {
     const out = new Set<string>();
     for (const q of cfg.questions)
@@ -171,6 +177,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         };
       });
       const b = union(rects);
+      if (b && key.includes('#')) b.fs = Math.round(parseFloat(getComputedStyle(els[0]).fontSize));
       if (b) next[key] = b;
     }
     const same =
@@ -195,11 +202,23 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     for (const [el] of applied.current) if (!want.has(el)) el.style.removeProperty('translate');
     for (const [el, v] of want) el.style.translate = v;
     applied.current = want;
+    // Ô trống của câu Điền khi dạy: ẩn chữ gốc (đáp án), ô nhập vẽ đè đúng chỗ.
+    const hide = new Set<HTMLElement>();
+    if (live)
+      for (const f of cfg.questions)
+        if (f.kind === 'fill')
+          for (const r of f.blanks ?? [])
+            for (const el of elementsOf(root, refKey(r), objs)) hide.add(el);
+    for (const el of hidden.current) if (!hide.has(el)) delete el.dataset.fdLive;
+    for (const el of hide) el.dataset.fdLive = '1';
+    hidden.current = hide;
   });
   useLayoutEffect(
     () => () => {
       for (const [el] of applied.current) el.style.removeProperty('translate');
       applied.current = new Map();
+      for (const el of hidden.current) delete el.dataset.fdLive;
+      hidden.current = new Set();
     },
     [],
   );
@@ -431,6 +450,61 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
             </div>
           );
         })}
+        {live &&
+          cfg.questions.map((f) => {
+            if (f.kind !== 'fill') return null;
+            const q = quiz.questions.find((x) => x.id === f.id);
+            const s = run.qs[f.id];
+            if (!q || !s) return null;
+            const reveal = taskReveal || !!peek[f.id] || !!peek['*'] || (s.done && !s.ok);
+            const want = blanksOf(q);
+            const graded = s.done || s.last === 'no';
+            return (f.blanks ?? []).map((r, i) => {
+              const b = at(refKey(r));
+              if (!b) return null;
+              const given = s.resp[i] ?? '';
+              const right = want[i]
+                ?.split('/')
+                .some(
+                  (a) =>
+                    norm(a, q.caseSensitive) === norm(given, q.caseSensitive) && norm(given) !== '',
+                );
+              const showKey = reveal && !right;
+              const mark = showKey ? 'key' : graded && given ? (right ? 'ok' : 'no') : undefined;
+              return (
+                <input
+                  key={`${f.id}:${i}`}
+                  className="lfd-blank"
+                  data-testid="freedom-blank"
+                  data-mark={mark}
+                  aria-label={`Ô trống ${i + 1}`}
+                  value={showKey ? (want[i]?.split('/')[0] ?? '') : given}
+                  readOnly={s.done || showKey}
+                  spellCheck={false}
+                  autoComplete="off"
+                  style={{
+                    left: b.x,
+                    top: b.y,
+                    width: Math.max(b.w, 2 * (b.fs ?? 16)),
+                    height: b.h,
+                    fontSize: b.fs,
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (e.key === 'Enter' && cfg.submit === 'question')
+                      act({ t: 'submit', q: f.id });
+                  }}
+                  onChange={(e) => {
+                    const resp = (f.blanks ?? []).map((_, j) => s.resp[j] ?? '');
+                    resp[i] = e.target.value;
+                    act({ t: 'set', q: f.id, resp });
+                  }}
+                />
+              );
+            });
+          })}
         {cfg.submit === 'question' &&
           cfg.questions.map((f) => {
             const keys = authorRefs(f).map((x) => x.key);

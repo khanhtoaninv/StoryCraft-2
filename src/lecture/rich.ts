@@ -1,6 +1,7 @@
 // Chữ có định dạng trong dòng (SPEC §3, Text): đậm, nghiêng, gạch chân, màu, cỡ, liên kết.
 // Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">,
-// <a href="http(s)://… | mailto:…">, <time datetime="YYYY-MM-DD"> (chip ngày của trình soạn).
+// <a href="http(s)://… | mailto:…">, <time datetime="YYYY-MM-DD"> (chip ngày của trình soạn),
+// <span data-blank="id" data-ans="đáp án khác|…"> (ô trống cho Quiz Freedom kiểu Điền, phiên 19).
 // Chuỗi không có thẻ nào là chữ thường (giữ nguyên dữ liệu cũ). Xuống dòng là ký tự "\n".
 export interface Run {
   text: string;
@@ -17,10 +18,14 @@ export interface Run {
   open?: 'app' | 'new' | 'ask';
   /** Chip ngày (SPEC §6.12, đợt D–L 3): ngày dạng `YYYY-MM-DD`; chữ của đoạn là ngày đã định dạng. */
   date?: string;
+  /** Ô trống (Quiz Freedom kiểu Điền): id ô; chữ của đoạn là đáp án đầu tiên. */
+  blank?: string;
+  /** Các đáp án chấp nhận khác của ô trống, phân cách bằng "|". */
+  ans?: string;
 }
 
 const TAG =
-  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size|open)|href|datetime)="[^"<>]*")*)\s*>/g;
+  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size|open|blank|ans)|href|datetime)="[^"<>]*")*)\s*>/g;
 export const isRich = (s: string): boolean => /<(b|i|u|span|a|time)[\s>]/.test(s);
 
 /** Ngày hợp lệ dạng `YYYY-MM-DD`; sai trả null. */
@@ -52,7 +57,13 @@ export function safeHref(raw: string | null | undefined): string | null {
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const unesc = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const unesc = (s: string) =>
+  s
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
+const escAttr = (s: string) => esc(s).replace(/"/g, '&quot;');
 const sameFormat = (a: Run, b: Run) =>
   !!a.b === !!b.b &&
   !!a.i === !!b.i &&
@@ -61,11 +72,13 @@ const sameFormat = (a: Run, b: Run) =>
   (a.size ?? 1) === (b.size ?? 1) &&
   (a.href ?? '') === (b.href ?? '') &&
   (a.open ?? '') === (b.open ?? '') &&
+  (a.blank ?? '') === (b.blank ?? '') &&
+  (a.ans ?? '') === (b.ans ?? '') &&
   // Hai chip ngày liền nhau không gộp vào nhau.
   !a.date &&
   !b.date;
 const formatted = (r: Run) =>
-  !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1) || r.href || r.date);
+  !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1) || r.href || r.date || r.blank);
 
 /** Gộp các đoạn liền nhau cùng định dạng, bỏ đoạn rỗng. */
 export function normalizeRuns(runs: Run[]): Run[] {
@@ -105,6 +118,11 @@ export function parseRich(s: string): Run[] {
     } else if (tag === 'time') {
       const date = safeDate(/datetime="([^"]*)"/.exec(attrs)?.[1]);
       if (date) cur.date = date;
+    } else if (/data-blank="/.test(attrs)) {
+      const id = /data-blank="([\w-]+)"/.exec(attrs)?.[1];
+      if (id) cur.blank = id;
+      const ans = /data-ans="([^"]*)"/.exec(attrs)?.[1];
+      if (id && ans) cur.ans = unesc(ans);
     } else {
       const color = /data-color="([^"]*)"/.exec(attrs)?.[1];
       const size = Number(/data-size="([^"]*)"/.exec(attrs)?.[1]);
@@ -131,6 +149,8 @@ export function serializeRuns(input: Run[]): string {
         const a = `${r.color ? ` data-color="${r.color}"` : ''}${r.size && r.size !== 1 ? ` data-size="${r.size}"` : ''}`;
         t = `<span${a}>${t}</span>`;
       }
+      if (r.blank)
+        t = `<span data-blank="${r.blank}"${r.ans ? ` data-ans="${escAttr(r.ans)}"` : ''}>${t}</span>`;
       if (r.date) t = `<time datetime="${r.date}">${t}</time>`;
       if (r.href)
         t = `<a href="${esc(r.href).replace(/"/g, '&quot;')}"${r.open ? ` data-open="${r.open}"` : ''}>${t}</a>`;

@@ -14,15 +14,17 @@ import {
   type FKind,
   type FQuestion,
   type FRef,
+  blanksOfObj,
+  setBlankAnswers,
 } from '../lecture/card/freedomLogic';
-import { NumberField, Row, Section, Segmented, Switch } from '../ui/fields';
+import { NumberField, Row, Section, Segmented, Switch, TextField } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
-import { editFQuestion, editFreedom } from './commands';
+import { editFQuestion, editFreedom, editObj } from './commands';
 import { store, useEditor } from './ctx';
 
 /** Kiểu câu đã làm được. */
-const KINDS_ON: FKind[] = ['pickOne', 'pickMany'];
+const KINDS_ON: FKind[] = ['pickOne', 'pickMany', 'fill'];
 
 async function askRemove(what: string): Promise<boolean> {
   const r = await confirmDialog({
@@ -208,12 +210,97 @@ function PickFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   );
 }
 
+/** Đặt đáp án khác của một ô trống (sửa nội dung của Text chứa ô đó). */
+function setAnswers(textId: string, blank: string, extra: string[]) {
+  editObj(textId, 'Đáp án ô trống', (t) => {
+    const map = (v: unknown) => setBlankAnswers(String(v ?? ''), blank, extra);
+    t.text = Array.isArray(t.text) ? t.text.map(map) : map(t.text);
+  });
+}
+
+/** Kiểu Điền: các ô trống (trong Text của layer), đáp án khác, phân biệt hoa / thường. */
+function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
+  const blanks = q.blanks ?? [];
+  const edit = (label: string, fn: (x: FQuestion) => void) => editFQuestion(o.id, q.id, label, fn);
+  const used = new Set(blanks.map(refKey));
+  const free = layer.objects.flatMap((t) =>
+    blanksOfObj(t)
+      .map((b) => ({ ref: { obj: t.id, blank: b.id } as FRef, label: `${t.name} › [${b.text}]` }))
+      .filter((x) => !used.has(refKey(x.ref))),
+  );
+  return (
+    <div role="group" aria-label="Ô trống">
+      {blanks.map((r, i) => {
+        const t = layer.objects.find((x) => x.id === r.obj);
+        const b = t ? blanksOfObj(t).find((x) => x.id === r.blank) : undefined;
+        return (
+          <div key={refKey(r)}>
+            <RefLine
+              r={r}
+              layer={layer}
+              testId="freedom-blank-row"
+              onRemove={() =>
+                edit('Bỏ ô trống', (x) => {
+                  x.blanks = (x.blanks ?? []).filter((_, j) => j !== i);
+                })
+              }
+            />
+            {b && t && (
+              <Row label="Đáp án khác">
+                <TextField
+                  label={`Đáp án khác của ô ${i + 1} (phân cách bằng |)`}
+                  placeholder="ví dụ: kitten | Kitty"
+                  value={b.answers.slice(1).join(' | ')}
+                  onChange={(v) => setAnswers(t.id, b.id, v.split('|'))}
+                />
+              </Row>
+            )}
+          </div>
+        );
+      })}
+      {free.length === 0 && (
+        <p className="pfd-hint">
+          Bôi chữ trong một Text rồi bấm "[ ]" (Ô trống) trên thanh định dạng chữ để tạo ô trống.
+        </p>
+      )}
+      {free.length > 0 && (
+        <select
+          className="ui-input"
+          aria-label="+ Ô trống"
+          value=""
+          data-testid="freedom-add-blank"
+          onChange={(e) => {
+            const c = free.find((x) => refKey(x.ref) === e.target.value);
+            if (c) edit('Thêm ô trống', (x) => void (x.blanks = [...(x.blanks ?? []), c.ref]));
+          }}
+        >
+          <option value="">+ Ô trống</option>
+          {free.map((c) => (
+            <option key={refKey(c.ref)} value={refKey(c.ref)}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      )}
+      <Row label="Phân biệt hoa / thường">
+        <Switch
+          label="Phân biệt hoa / thường"
+          checked={!!q.caseSensitive}
+          onChange={(v) => edit('Phân biệt hoa / thường', (x) => void (x.caseSensitive = v))}
+        />
+      </Row>
+    </div>
+  );
+}
+
 /** Ô nhập riêng của từng kiểu câu. */
 function KindFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   switch (q.kind) {
     case 'pickOne':
     case 'pickMany':
       return <PickFields o={o} q={q} layer={layer} />;
+    case 'fill':
+      return <FillFields o={o} q={q} layer={layer} />;
     default:
       return null;
   }
@@ -265,13 +352,15 @@ function QuestionBlock({ o, q, n, layer }: { o: Obj; q: FQuestion; n: number; la
           {h}
         </p>
       ))}
-      <Row label="Đảo vị trí">
-        <Switch
-          label={`Đảo vị trí đáp án câu ${n}`}
-          checked={!!q.shuffle}
-          onChange={(v) => edit('Đảo vị trí', (x) => void (x.shuffle = v))}
-        />
-      </Row>
+      {q.kind !== 'fill' && (
+        <Row label="Đảo vị trí">
+          <Switch
+            label={`Đảo vị trí đáp án câu ${n}`}
+            checked={!!q.shuffle}
+            onChange={(v) => edit('Đảo vị trí', (x) => void (x.shuffle = v))}
+          />
+        </Row>
+      )}
       <Row label="Lượt thử">
         <NumberField
           label={`Lượt thử câu ${n}`}

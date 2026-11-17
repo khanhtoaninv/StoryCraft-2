@@ -12466,6 +12466,124 @@
             }
           ],
           "triggers": []
+        },
+        {
+          "id": "sl_fd2",
+          "name": "Freedom: Điền",
+          "settings": {
+            "onRevisit": "reset",
+            "transition": "none"
+          },
+          "layers": [
+            {
+              "id": "ly_sl_fd2",
+              "name": "Base layer",
+              "base": true,
+              "kind": "normal",
+              "owner": null,
+              "props": {},
+              "bg": {
+                "color": "token:color.paper",
+                "opacity": 1,
+                "image": null
+              },
+              "box": null,
+              "media": null,
+              "objects": [
+                {
+                  "id": "fd2_t",
+                  "type": "text",
+                  "name": "Tiêu đề",
+                  "x": 60,
+                  "y": 30,
+                  "w": 1800,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Quiz Freedom: Điền (ô trống trong Text), Submit toàn trang"
+                },
+                {
+                  "id": "fd2_s1",
+                  "type": "text",
+                  "name": "Câu 1",
+                  "x": 80,
+                  "y": 200,
+                  "w": 1700,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "The <span data-blank=\"b1\" data-ans=\"kitten\">cat</span> says <span data-blank=\"b2\">meow</span>."
+                },
+                {
+                  "id": "fd2_s2",
+                  "type": "text",
+                  "name": "Câu 2",
+                  "x": 80,
+                  "y": 360,
+                  "w": 1700,
+                  "h": 90,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "text": "Thủ đô của Việt Nam là <span data-blank=\"b3\" data-ans=\"Ha Noi|Hanoi\">Hà Nội</span>."
+                },
+                {
+                  "id": "fd2",
+                  "type": "freedom",
+                  "name": "Quiz Freedom",
+                  "x": 1480,
+                  "y": 900,
+                  "w": 360,
+                  "h": 80,
+                  "rot": 0,
+                  "hidden": false,
+                  "locked": false,
+                  "group": null,
+                  "config": {
+                    "submit": "page",
+                    "questions": [
+                      {
+                        "shuffle": false,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq3",
+                        "kind": "fill",
+                        "blanks": [
+                          {
+                            "obj": "fd2_s1",
+                            "blank": "b1"
+                          },
+                          {
+                            "obj": "fd2_s1",
+                            "blank": "b2"
+                          }
+                        ]
+                      },
+                      {
+                        "shuffle": false,
+                        "tries": 2,
+                        "points": 1,
+                        "id": "fq4",
+                        "kind": "fill",
+                        "blanks": [
+                          {
+                            "obj": "fd2_s2",
+                            "blank": "b3"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "triggers": []
         }
       ]
     }

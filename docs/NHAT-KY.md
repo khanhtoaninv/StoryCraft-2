@@ -72,6 +72,11 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 - **Course thử nghiệm:** scene "Quiz Freedom" (slide Chọn một / nhiều).
 - **Kiểm (viết, chưa chạy):** `freedomLogic.test.ts`, thêm 1 kiểm ở `runtime.test.ts`, `quiz.test.ts` (kiểu `order`), `e2e/freedom.spec.ts`; sửa các kiểm đang chờ `formatVersion` 7 → 8.
 
+### Lần 2 `0.7.26` (ĐÃ CODE, CHƯA CHẠY TEST)
+- **Ô trống trong Text:** mô hình chữ có định dạng (`rich.ts`) thêm `Run.blank` / `Run.ans`, lưu `<span data-blank="id" data-ans="đáp án khác|…">chữ gốc</span>`; `RichText` vẽ `.lt-blank` (gạch chân nét đứt, nền nhạt theo màu chữ); sửa tại chỗ đọc lại được (`contentFromDom`). Thanh định dạng chữ có nút **"[ ]" (Ô trống)**: phần đang bôi thành ô trống (id ngẫu nhiên), bấm trong ô trống thì bỏ (`toggleBlank` ở `richEdit.ts`).
+- **Kiểu Điền:** Panel thêm ô trống từ danh sách "Text › [chữ]" của layer, ô "Đáp án khác" (phân cách `|`, ghi vào `data-ans` của Text), Phân biệt hoa / thường; chấm bằng `cloze` (mỗi ô một chỗ trống, đáp án = chữ gốc + đáp án khác). Khi dạy: chữ gốc ẩn, ô nhập vẽ đè đúng chỗ, cùng cỡ chữ; Enter = Submit (theo câu); chấm xong ô đổi màu đúng / sai, hết lượt / mở đáp án thì hiện đáp án đầu. Xóa ô trống khỏi Text thì câu bỏ tham chiếu.
+- **Course thử nghiệm:** slide "Freedom: Điền" (Submit toàn trang). **Kiểm (viết, chưa chạy):** `freedomLogic.test.ts` (ô trống, chấm Điền), `e2e/freedom.spec.ts` (nút "[ ]", Panel + dạy).
+
 ## Tự quyết (0.7.25–0.7.27) (chờ duyệt)
 1. Chấm Freedom bằng lõi Quiz có sẵn (đưa về `QuizData`), không viết bộ chấm riêng. Lý do: dùng lại lượt thử, điểm, sự kiện, "Hiện đáp án".
 2. `btn` của câu lưu **độ lệch** so với chỗ mặc định (góc dưới phải vùng đáp án), không phải tọa độ tuyệt đối: đáp án dời thì nút đi theo. Panel có nút "Nút Submit về chỗ mặc định".
@@ -80,6 +85,7 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 5. Ghép cặp lưu `pairs: [{left, right}]` (mỗi vế trái một vế phải đúng), không tách `left` / `right` / `pairs` như đề xuất dữ liệu; chưa có vế phải gây nhiễu.
 6. Lượt thử mặc định 2 / câu; Submit chỉ bật khi câu đã trả lời đủ.
 7. Mở đáp án (bóng đèn) chỉ đổi cách hiện, không tính lượt; hết lượt thì đáp án tự hiện.
+8. Ô trống: phân biệt hoa / thường đặt theo câu (không theo từng ô); ô nhập dùng phông của quiz, cỡ chữ theo Text; ô trống không có câu Điền nào dùng thì khi dạy vẫn hiện chữ gốc (có gạch chân nét đứt).
 
 ## Đợt 0.7.24: vùng soạn liền mạch, liên kết bậc 1 (ĐÃ CODE, ĐÃ CHẠY TEST: XANH 415/415 và 445/445)
 - **Vùng soạn liền mạch (`DocEditor.tsx`):** `<ol class="…__page" contentEditable>` là vùng sửa duy nhất của trang; khối chữ (`[data-block]`) chỉ còn là `div` thường; media, bảng, đường kẻ, khối gập là `li contentEditable={false}`, ô bảng và khối gập vẫn có vùng sửa lồng riêng. Khối đang gõ lấy từ `selectionchange` (không còn `onFocus` từng khối); chuyển sang khối khác thì `flushDirty` ghi nốt các khối gõ dở (`readDom`). Phím của cả trang ở `onPageKeyDown` (chỉ khi đích là chính vùng sửa): Enter ngắt khối, Backspace ở đầu khối luôn chặn rồi gộp lên khối trước (khối trước là media thì không làm gì, không xóa mất media), Delete ở cuối khối gộp khối chữ sau vào. `beforeinput` (gắn bằng `addEventListener`) chặn mặc định khi vùng bôi trải qua nhiều khối: Delete / gõ đè / dán / Enter làm ở mô hình bằng `replaceAcross` / `splitAcross`, có media nằm giữa thì hỏi xác nhận; con trỏ lọt ra ngoài khối chữ thì đưa về khối chữ cuối. Con trỏ đặt lại theo số ký tự (`placeCaretAt`).
@@ -1315,3 +1321,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 17/11/2026 (phiên 18, tiếp): người dùng ra lệnh "đồng bộ": đồng bộ lần 11 (doc checklist `Fj36…` rev 2174, doc gốc rev 5675 không đổi) vào `docs/Y-KIEN-DUNG-THU.md`. Chỉ tài liệu, không đổi mã, giữ `0.7.24`.
 - 17/11/2026 (phiên 18): đóng phiên. Chạy test `0.7.24`: đơn vị 415/415, trình duyệt 445/445 (lần đầu đỏ 18, sửa 3 lỗi thật và chỉnh kiểm). Đồng bộ lần 11 ý kiến. Đẩy nhánh `claude/wizardly-einstein-isu9h3` và `origin/main`.
 - 17/11/2026 (phiên 19): người dùng ra lệnh "code lần lượt tất cả các lần". `0.7.25` (lần 1): nền Quiz Freedom (`formatVersion` 8), Chọn một / Chọn nhiều đủ soạn và dạy, Task không bắt dính, Shift khóa phương. Build, typecheck, lint qua. Chưa chạy test.
+- 17/11/2026 (phiên 19, tiếp): `0.7.26` (lần 2): ô trống trong Text (nút "[ ]" trên thanh định dạng chữ) và kiểu Điền. Build, typecheck, lint qua. Chưa chạy test.
