@@ -89,6 +89,8 @@ function TopCtl({
     const on = (e: Event) => setFocus((e.target as HTMLElement).matches(':focus-visible'));
     const off = () => setFocus(false);
     const host = anchor.closest<HTMLElement>('.lt-badge--btn') ?? anchor;
+    // Thanh chỉ có khi đang phát: chuột đã nằm sẵn trên nút từ lúc bấm (không có `pointerenter` mới) thì hiện ngay.
+    queueMicrotask(() => host.matches(':hover') && hold(true));
     host.addEventListener('pointerenter', enter);
     host.addEventListener('pointerleave', leave);
     host.addEventListener('focusin', on);
@@ -104,7 +106,8 @@ function TopCtl({
   const show = hover || focus;
   const frame = anchor?.closest<HTMLElement>('.lt-frame') ?? null;
   // Đặt thanh theo tọa độ logic của khung (ghi thẳng vào style, như `fitCtl`): cạnh nút, thẳng mép trên.
-  useLayoutEffect(() => {
+  // Thanh đổi bề rộng khi có thanh thời gian (đo lại bằng ResizeObserver) nên đặt lại mỗi lần đổi cỡ.
+  const place = () => {
     const bar = barRef.current;
     if (!show || !bar || !frame || !anchor) return;
     const f = frame.getBoundingClientRect();
@@ -123,8 +126,23 @@ function TopCtl({
     bar.style.left = `${left}px`;
     bar.style.top = `${top}px`;
     bar.style.visibility = 'visible';
-    bar.dataset.flip = left !== (side === 'l' ? aL - w : aR) ? '1' : '';
+    const flipped = left !== (side === 'l' ? aL - w : aR) ? '1' : '';
+    bar.dataset.flip = flipped;
+    const inner = bar.querySelector<HTMLElement>('[data-testid="audio-ctl"]');
+    if (inner) inner.dataset.flip = flipped;
+  };
+  const placeRef = useRef(place);
+  useLayoutEffect(() => {
+    placeRef.current = place;
+    place();
   });
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!show || !bar || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => placeRef.current());
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, [show, frame]);
   if (!show || !frame) return null;
   return createPortal(
     <div

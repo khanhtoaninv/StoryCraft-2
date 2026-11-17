@@ -376,6 +376,20 @@ function placeCaretAt(root: HTMLElement, chars: number) {
   sel?.removeAllRanges();
   sel?.addRange(r);
 }
+/**
+ * Ctrl / ⌘ + A trong một vùng sửa lồng (ô bảng, tiêu đề / nội dung khối gập): chỉ chọn chữ của chính vùng đó.
+ * Mặc định của trình duyệt chọn cả vùng sửa gốc (cả trang) vì các vùng này nằm trong trang.
+ */
+function selectOwnText(e: React.KeyboardEvent<HTMLElement>): boolean {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'a') return false;
+  e.preventDefault();
+  const r = document.createRange();
+  r.selectNodeContents(e.currentTarget);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(r);
+  return true;
+}
 /** Việc xóa cần hỏi: cả khối, hoặc hàng / cột cuối của bảng. */
 export type DocRemove = 'block' | 'row' | 'col';
 export interface DocFigTools {
@@ -874,14 +888,17 @@ export function DocEditor({
     }
   };
   // Chuyển sang khối chữ khác thì ghi nốt khối vừa gõ; theo dõi khối đang gõ cho ô "Kiểu khối".
+  // Khối chữ lần cuối đặt con trỏ: chỉ `selectionchange` ghi vào (không đọc lại từ state, tránh đua với lần vẽ).
   const curRef = useRef<number | null>(null);
-  const live = useRef<{ flush: () => void; before: ((ev: InputEvent) => void) | null }>({
+  const live = useRef<{
+    flush: (skip?: (i: number) => boolean) => void;
+    before: ((ev: InputEvent) => void) | null;
+  }>({
     flush: () => undefined,
     before: null,
   });
   useEffect(() => {
-    curRef.current = cur;
-    live.current = { flush: () => flushDirty(), before: onBeforeInput };
+    live.current = { flush: (skip) => flushDirty(false, skip), before: onBeforeInput };
   });
   useEffect(() => {
     const page = docRef.current;
@@ -890,7 +907,9 @@ export function DocEditor({
       const sel = window.getSelection();
       const i = blockAt(sel?.anchorNode ?? null);
       if (i === null || i === curRef.current) return;
-      live.current.flush();
+      // Chuyển từ khối này sang khối khác: ghi nốt các khối gõ dở, trừ khối con trỏ vừa vào (đang gõ).
+      // Lần đầu con trỏ vào trang (chưa có khối trước) thì chưa có gì để ghi.
+      if (curRef.current !== null) live.current.flush((k) => k === i);
       curRef.current = i;
       setCur(i);
     };
@@ -1590,7 +1609,9 @@ export function DocEditor({
           if (i !== null) keepCaret(i);
           if (skipBlur.current) return;
           // Rời trang (không sang ô bảng / khối gập trong trang) thì bỏ các đoạn trống ở cuối.
-          flushDirty(!docRef.current?.contains(e.relatedTarget as Node | null));
+          const leaving = !docRef.current?.contains(e.relatedTarget as Node | null);
+          flushDirty(leaving);
+          if (leaving) curRef.current = null;
         }}
       >
         {blocks.map((b, i) => {
@@ -1892,6 +1913,7 @@ export function DocEditor({
                         suppressContentEditableWarning
                         onFocus={() => setCur(i)}
                         onKeyDown={(e) => {
+                          if (selectOwnText(e)) return;
                           // Tiêu đề một dòng: Enter xuống phần nội dung.
                           if (part !== 'title' || e.key !== 'Enter') return;
                           e.preventDefault();
@@ -1956,6 +1978,7 @@ export function DocEditor({
                             contentEditable
                             suppressContentEditableWarning
                             onFocus={() => setCur(i)}
+                            onKeyDown={selectOwnText}
                             onInput={(e) => {
                               if (!onDraft) return;
                               const v = contentFromDom(e.currentTarget, theme);

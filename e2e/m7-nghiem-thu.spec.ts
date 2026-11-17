@@ -92,7 +92,9 @@ test('2. Video đang xem nhanh: đổi Task hoặc đóng bài học thì khung 
   await nums(page).nth(0).click();
   await expect(quick).toHaveCount(0);
 
+  // ✕ của menu dọc đóng khung nổi (video bị gỡ) trước; ✕ lần nữa mới đóng bài học.
   await detached(() => frame(page).getByTestId('lesson-close').click());
+  await frame(page).getByTestId('lesson-close').click();
   expect(await shown(page)).toEqual(['ly_base1']);
   await expect(frame(page).locator('video')).toHaveCount(0);
   // Mở lại bài học: vào Task 1, không có khung nổi nào.

@@ -113,19 +113,19 @@ test('B3: nút loa sát lề trái: bảng điều khiển lật sang phải, n�
   ]);
   await preview(page);
   const fr = (await frame(page).boundingBox())!;
-  const inFrame = async (sel: string) => {
-    const b = (await frame(page).locator(sel).getByTestId('audio-ctl').boundingBox())!;
+  // Thanh của nút loa trong đối tượng vẽ ở lớp trên cùng của khung (`sel` = null); Audio độc lập nằm trong đối tượng.
+  const ctlOf = (sel: string | null) =>
+    sel ? frame(page).locator(sel).getByTestId('audio-ctl') : frame(page).getByTestId('audio-ctl');
+  const inFrame = async (sel: string | null) => {
+    const b = (await ctlOf(sel).boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(fr.x - 1);
     expect(b.x + b.width).toBeLessThanOrEqual(fr.x + fr.width + 1);
   };
   await frame(page).locator('[data-badge-btn="o_left"]').click();
   await frame(page).locator('[data-badge-btn="o_left"]').hover();
-  await expect(frame(page).locator('[data-oid="o_left"]').getByTestId('audio-ctl')).toBeVisible();
-  await inFrame('[data-oid="o_left"]');
-  await expect(frame(page).locator('[data-oid="o_left"]').getByTestId('audio-ctl')).toHaveAttribute(
-    'data-flip',
-    '1',
-  );
+  await expect(ctlOf(null)).toBeVisible();
+  await inFrame(null);
+  await expect(ctlOf(null)).toHaveAttribute('data-flip', '1');
 
   await frame(page).locator('[data-oid="o_aud"]').click();
   await frame(page).locator('[data-oid="o_aud"]').hover();

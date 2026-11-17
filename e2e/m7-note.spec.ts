@@ -15,7 +15,7 @@ const frame = (page: Page) => page.getByTestId('play-frame');
 const pobj = (page: Page, id: string) => frame(page).locator(`[data-oid="${id}"]`);
 const planEd = (page: Page) => panel(page).getByTestId('plan-editor');
 const noteEd = (page: Page) => panel(page).getByTestId('takenote-editor');
-const blocks = (root: Locator) => root.locator('[contenteditable="true"]');
+const blocks = (root: Locator) => root.locator('[data-block]');
 const plan = async (page: Page): Promise<string> =>
   (await slide(page)).layers.find((l: any) => l.id === 'ly_lesson').lesson.plan ?? '';
 /** Take note đang lưu trong kho của một tài khoản. */
@@ -37,7 +37,7 @@ async function typeLast(root: Locator, text: string) {
   await last.click();
   await last.page().keyboard.press('End');
   await last.page().keyboard.type(text);
-  await last.blur();
+  await last.page().evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
 async function preview(page: Page) {
   await page.getByTestId('preview-btn').click();
@@ -209,7 +209,7 @@ test('6. Khi dạy: Take note soạn ngay trong khung, phím gõ không chuyển
   await page.keyboard.type('GHI KHI DAY');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowRight');
-  await last.blur();
+  await last.page().evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect(info.getByTestId('takenote-status')).toHaveAttribute('data-status', 'saved');
   expect(await page.getByTestId('player').getAttribute('data-slide')).toBe(slideBefore);
   expect(await stored(page)).toContain('GHI KHI DAY');

@@ -26,7 +26,18 @@ test('F18: trang Note liền mạch: Enter ngắt đoạn, Backspace ở đầu 
   await page.keyboard.type('Hello world');
   for (let k = 0; k < 6; k++) await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
-  await expect(editor(page).getByRole('textbox', { name: 'Khối 2' })).toBeFocused();
+  // Cả trang là một vùng sửa: con trỏ nằm ở đầu khối 2 (không còn tiêu điểm riêng từng khối).
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => {
+          const n = window.getSelection()?.anchorNode;
+          const el = n instanceof Element ? n : n?.parentElement;
+          return (el?.closest('[data-block]') as HTMLElement | null)?.dataset.block;
+        },
+      ),
+    )
+    .toBe('1');
   await panel(page).getByLabel('Tiêu đề Note').click();
   await expect.poll(async () => (await noteOf(page)).body).toBe('<p>Hello</p><p> world</p>');
 

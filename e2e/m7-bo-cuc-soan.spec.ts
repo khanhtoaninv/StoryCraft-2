@@ -318,7 +318,7 @@ test('7. Soạn tại chỗ: chọn dòng ở thanh bên thì khung chuyển san
   await page.keyboard.press('Control+z');
   expect(await plan(page)).toBe(before);
   await page.keyboard.type(' TAI-CHO');
-  await last.blur();
+  await last.page().evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect.poll(() => plan(page)).toContain('TAI-CHO');
   await expect(planEd(page)).toContainText('TAI-CHO');
   // Bấm trong trình soạn không chọn đối tượng của Task bên dưới.

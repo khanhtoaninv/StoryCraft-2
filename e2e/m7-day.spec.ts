@@ -228,8 +228,10 @@ test('3c. Layer phụ tự dựng của Task là khung nổi trong khung bài h�
   expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk2']);
   await nums(page).nth(0).click();
   expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk1']);
-  // ✕ của bài học đóng luôn khung nổi và bài học.
+  // ✕ của menu dọc đóng khung nổi trước; ✕ lần nữa mới đóng bài học.
   await open();
+  await frame(page).getByTestId('lesson-close').click();
+  expect(await shown(page)).toEqual(['ly_base1', 'ly_lesson', 'tk1']);
   await frame(page).getByTestId('lesson-close').click();
   expect(await shown(page)).toEqual(['ly_base1']);
 });
