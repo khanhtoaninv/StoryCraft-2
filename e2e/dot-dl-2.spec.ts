@@ -32,7 +32,7 @@ async function resetBox(page: Page) {
   await panel(page).getByTestId('lesson-box-default').click();
 }
 
-test('1. Layer bài học mới: khung nội dung 140, 30, 1640 × 1020; Block gốc chừa dải menu Task', async ({
+test('1. Layer bài học mới: khung nội dung 140, 30, 1640 × 1020; Block gốc cách 4 cạnh khung 20', async ({
   page,
 }) => {
   await createCourse(page, 'Bố cục mới');
@@ -42,7 +42,7 @@ test('1. Layer bài học mới: khung nội dung 140, 30, 1640 × 1020; Block g
   await page.getByTestId('add-task').click();
   await page.getByRole('menuitem', { name: 'Tự do' }).click();
   const task = (await slide(page)).layers.find((l: any) => l.kind === 'task');
-  expect(task.objects[0]).toMatchObject({ x: 140, y: 118, w: 1640, h: 932, locked: true });
+  expect(task.objects[0]).toMatchObject({ x: 160, y: 50, w: 1600, h: 980, locked: true });
 });
 
 test('2. Course cũ: khung giữ nguyên; "Đặt khung về mặc định" đổi khung và Block gốc trong một bước hoàn tác', async ({
@@ -53,7 +53,7 @@ test('2. Course cũ: khung giữ nguyên; "Đặt khung về mặc định" đ�
   await resetBox(page);
   expect((await lesson(page)).box).toEqual({ x: 140, y: 30, w: 1640, h: 1020 });
   const tk2 = (await slide(page)).layers.find((l: any) => l.id === 'tk2');
-  expect(tk2.objects[0]).toMatchObject({ x: 140, y: 118, w: 1640, h: 932 });
+  expect(tk2.objects[0]).toMatchObject({ x: 160, y: 50, w: 1600, h: 980 });
   await page.getByRole('button', { name: 'Hoàn tác (Ctrl Z)' }).click();
   expect((await lesson(page)).box).toEqual({ x: 300, y: 150, w: 1320, h: 780 });
 });

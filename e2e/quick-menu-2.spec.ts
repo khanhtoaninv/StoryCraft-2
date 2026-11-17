@@ -159,7 +159,10 @@ test('7. nút "Nền ▾" của Text / Block mở bảng màu theme, có "Không
   expect((await objByName(page, 'T')).style.fill).toMatch(/^#/);
   const openFill = async () => {
     await qm(page).locator('[data-qid="more"]').click();
-    await page.getByTestId('quick-menu-list').getByRole('menuitemcheckbox', { name: 'Nền' }).click();
+    await page
+      .getByTestId('quick-menu-list')
+      .getByRole('menuitemcheckbox', { name: 'Nền' })
+      .click();
   };
   await openFill();
   await pop(page).getByRole('button', { name: 'Không nền' }).click();

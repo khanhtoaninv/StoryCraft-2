@@ -68,7 +68,7 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       const href = safeHref(node.getAttribute('href'));
       if (href) f.href = href;
       const open = node.dataset.open;
-      if (href && (open === 'app' || open === 'new')) f.open = open;
+      if (href && (open === 'app' || open === 'new' || open === 'ask')) f.open = open;
     }
     const dataColor = node.dataset.color;
     const fontColor = node.tagName === 'FONT' ? node.getAttribute('color') : null;

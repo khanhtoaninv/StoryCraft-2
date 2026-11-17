@@ -49,9 +49,7 @@ async function preview(page: Page) {
   await expect(page.getByTestId('player')).toBeVisible();
 }
 
-test('F4 / F5: nút loa của Hình đổi màu theo nền (không luôn xanh); đang phát là Dừng nền đỏ', async ({
-  page,
-}) => {
+test('F4 / F5: nút loa của Hình lấy màu nền của khối; đang phát thì đảo màu', async ({ page }) => {
   await editCourse(
     page,
     `d.library.a_tom = { name: 'tom.wav', type: 'audio', src: ${JSON.stringify(wav(6))} };`,
@@ -64,7 +62,8 @@ test('F4 / F5: nút loa của Hình đổi màu theo nền (không luôn xanh); 
       y: 100,
       w: 400,
       h: 300,
-      img: { items: [{ kind: 'color', color: 'token:color.card' }] },
+      style: { fill: 'token:color.card' },
+      img: { items: [{}] },
       audios: ['asset:a_tom'],
     },
     {
@@ -74,28 +73,29 @@ test('F4 / F5: nút loa của Hình đổi màu theo nền (không luôn xanh); 
       y: 100,
       w: 400,
       h: 300,
-      img: { items: [{ kind: 'color', color: 'token:color.accent' }] },
+      style: { fill: 'token:color.accent' },
+      img: { items: [{}] },
       audios: ['asset:a_tom'],
     },
   ]);
   await preview(page);
   const light = frame(page).locator('[data-badge-btn="o_light"]');
   const onAccent = frame(page).locator('[data-badge-btn="o_accent"]');
-  // Trên nền trắng: nút lấy màu nhấn (accent), không phải màu chính xanh.
-  await expect(light).toHaveCSS('background-color', rgb(C.accent));
-  // Đợt D–L 5: một kiểu cho mọi nút loa, không đổi theo nền đối tượng (kể cả nền cam).
+  // Đồng bộ 10: nút loa lấy màu nền của khối (nền trắng → nút trắng; nền cam → nút cam).
+  await expect(light).toHaveCSS('background-color', rgb(C.card));
   await expect(onAccent).toHaveCSS('background-color', rgb(C.accent));
-  await expect(light).toHaveCSS('border-top-color', rgb(C.onAccent));
+  const fg = await light.evaluate((el) => getComputedStyle(el).color);
 
+  // Đang phát: đảo màu (nền = màu icon, icon = màu nền), không còn nền đỏ.
   await light.click();
   await expect(light).toHaveAttribute('aria-label', 'Dừng âm');
-  await expect(light).toHaveCSS('background-color', rgb(C.danger));
-  await expect(light).toHaveCSS('color', rgb(C.onDanger));
+  await expect(light).toHaveCSS('background-color', fg);
+  await expect(light).toHaveCSS('color', rgb(C.card));
   await light.click();
-  await expect(light).toHaveCSS('background-color', rgb(C.accent));
+  await expect(light).toHaveCSS('background-color', rgb(C.card));
 });
 
-test('F5 / F16: đối tượng Audio đang phát là Dừng nền đỏ, rê chuột có bảng điều khiển như nút loa', async ({
+test('F5 / F16: đối tượng Audio đang phát đảo màu, rê chuột có bảng điều khiển như nút loa', async ({
   page,
 }) => {
   await editCourse(
@@ -117,9 +117,10 @@ test('F5 / F16: đối tượng Audio đang phát là Dừng nền đỏ, rê ch
   await preview(page);
   const aud = frame(page).locator('[data-oid="o_aud"]');
   await expect(aud).toHaveCSS('background-color', rgb(C.card));
+  const fg = await aud.evaluate((el) => getComputedStyle(el).color);
   await aud.click();
-  await expect(aud).toHaveCSS('background-color', rgb(C.danger));
-  await expect(aud).toHaveCSS('color', rgb(C.onDanger));
+  await expect(aud).toHaveCSS('background-color', fg);
+  await expect(aud).toHaveCSS('color', rgb(C.card));
   await aud.hover();
   const ctl = aud.getByTestId('audio-ctl');
   await expect(ctl).toBeVisible();
@@ -143,13 +144,10 @@ test('F10: ‹ Hình x / n › chuyển hình đang hiện và ghi âm của hì
       y: 100,
       w: 300,
       h: 200,
-      img: {
-        items: [
-          { kind: 'color', color: 'token:color.card' },
-          { kind: 'color', color: 'token:color.accent' },
-          { kind: 'color', color: 'token:color.ink' },
-        ],
-      },
+      // Bản 7: Hình 1 theo kiểu chung (`style`), Hình 2, 3 có màu nền riêng (`looks`).
+      style: { fill: 'token:color.card' },
+      looks: [null, { fill: 'token:color.accent' }, { fill: 'token:color.ink' }],
+      img: { items: [{}, {}, {}] },
       audios: ['asset:a_one', 'asset:a_two'],
     },
   ]);

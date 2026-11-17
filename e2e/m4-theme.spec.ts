@@ -14,7 +14,9 @@ import {
   objEl,
   sampleCourse,
   selectInTree,
-  tool, themeKeep } from './helpers';
+  tool,
+  themeKeep,
+} from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
@@ -54,8 +56,9 @@ test('mọi đối tượng lấy mặc định từ token theme', async ({ page
   const c = DEFAULT.tokens.color;
   await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(c.ink));
   await expect(await objEl(page, 'Theo theme')).toHaveCSS('font-size', '50px');
-  await expect(await objEl(page, 'Nút')).toHaveCSS('background-color', rgb(c.primary));
-  await expect(await objEl(page, 'Nút')).toHaveCSS('color', rgb(c.onPrimary));
+  // Đồng bộ 10: nút mặc định nền trắng (token card), chữ ink.
+  await expect(await objEl(page, 'Nút')).toHaveCSS('background-color', rgb(c.card));
+  await expect(await objEl(page, 'Nút')).toHaveCSS('color', rgb(c.ink));
   expect(
     await (await objEl(page, 'Nút')).evaluate((el) => getComputedStyle(el).fontFamily),
   ).toContain('Nunito');
@@ -83,7 +86,7 @@ test('đổi theme: mọi đối tượng đổi giao diện, ô chỉnh riêng 
   expect(
     await (await objEl(page, 'Theo theme')).evaluate((el) => getComputedStyle(el).fontFamily),
   ).toContain('Lexend');
-  await expect(await objEl(page, 'Nút')).toHaveCSS('background-color', rgb(c.primary));
+  await expect(await objEl(page, 'Nút')).toHaveCSS('background-color', rgb(c.card));
   await expect(canvas(page).locator('.lt-layer__bg').first()).toHaveCSS(
     'background-color',
     rgb(c.paper),
@@ -313,6 +316,6 @@ test('course mẫu vẽ được bằng theme (kiểm hồi quy với dữ liệ
   await themeKeep(page, /Theme: Biển đêm/);
   await expect(canvas(page).locator('[data-oid="o_start"]')).toHaveCSS(
     'background-color',
-    rgb(OCEAN.tokens.color.primary),
+    rgb(OCEAN.tokens.color.card),
   );
 });

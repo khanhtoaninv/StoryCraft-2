@@ -225,7 +225,8 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   const btn = shared.getByRole('button', { name: 'Nghe nội dung chung' });
   await btn.click();
   const stop = shared.getByRole('button', { name: 'Dừng âm' });
-  await expect(stop).toHaveCSS('background-color', rgb(C.danger));
+  // Đồng bộ 10: đang phát thì đảo màu (không còn nền đỏ).
+  await expect(stop).not.toHaveCSS('background-color', rgb(C.danger));
   await shared.locator('.lc-snd').hover();
   await expect(shared.getByTestId('audio-ctl')).toBeVisible();
   await expect(shared.getByTestId('audio-pause')).toBeVisible();
@@ -236,7 +237,7 @@ test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm c
   await qBtn.click();
   await expect(
     frame(page).locator('.lq-prompt').getByRole('button', { name: 'Dừng âm' }),
-  ).toHaveCSS('background-color', rgb(C.danger));
+  ).toBeVisible();
 });
 
 test('F3: ‹ Câu x / y › ở Panel và quick menu đổi câu đang soạn', async ({ page }) => {

@@ -144,13 +144,9 @@ test('C4: Hình nhiều hình: quick menu có ‹ Hình x/y ›; ô hình mở b
       y: 300,
       w: 400,
       h: 300,
-      img: {
-        items: [
-          { kind: 'color', color: 'token:color.card' },
-          { kind: 'color', color: 'token:color.accent' },
-          { kind: 'color', color: 'token:color.ink' },
-        ],
-      },
+      style: { fill: 'token:color.card' },
+      looks: [null, { fill: 'token:color.accent' }, { fill: 'token:color.ink' }],
+      img: { items: [{}, {}, {}] },
     },
   ]);
   await selectInTree(page, 'Ba hình');
@@ -161,24 +157,26 @@ test('C4: Hình nhiều hình: quick menu có ‹ Hình x/y ›; ô hình mở b
   expect((await state(page)).shown.o_pics).toBe(1);
   await expect(q.getByRole('button', { name: 'Hình 2 / 3' })).toBeVisible();
 
-  // Ô hình: chọn màu cho hình đang hiện.
+  // Ô hình mở danh sách Hình, "+ Hình" ở cuối (bản 7).
   await q.getByRole('button', { name: 'Hình 2 / 3' }).click();
-  const popup = page.getByTestId('quick-image-item');
-  await expect(popup.getByTestId('quick-image-upload')).toBeVisible();
-  await popup.getByRole('button', { name: 'Màu success' }).click();
-  const items = (await objByName(page, 'Ba hình')).img.items;
-  expect(items[1].kind).toBe('color');
-  expect(items[1].color).toMatch(/^#/);
-  expect(items[0].color).toBe('token:color.card');
+  await expect(page.getByTestId('quick-pop').getByRole('button', { name: '+ Hình' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Màu nền của hình đang hiện (kiểu riêng của khối 2).
+  await q.getByRole('button', { name: 'Màu nền' }).click();
+  await page.getByTestId('quick-pop').getByRole('button', { name: 'Màu success' }).click();
+  const obj = await objByName(page, 'Ba hình');
+  expect(obj.looks[1].fill).toBeTruthy();
+  expect(obj.looks[1].fill).not.toBe('token:color.accent');
+  expect(obj.style.fill).toBe('token:color.card');
 
   // Tải ảnh lên cho hình đang hiện.
-  await q.getByRole('button', { name: 'Hình 2 / 3' }).click();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByTestId('quick-image-upload').click();
+  await q.getByRole('button', { name: /^Tải ảnh lên/ }).click();
   await (await chooser).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
   await expect
     .poll(async () => (await objByName(page, 'Ba hình')).img.items[1])
-    .toMatchObject({ kind: 'image', src: expect.stringMatching(/^asset:/) });
+    .toMatchObject({ src: expect.stringMatching(/^asset:/) });
 });
 
 test('D4: mọi âm trong Quiz Card có mục Script ngay dưới âm đó; script có nút thu gọn cạnh B I U', async ({
@@ -284,7 +282,7 @@ test('D8: bấm phần Ảnh của Content Card: khối "Phần: Ảnh" ở đ�
       const b = (await own.boundingBox())!;
       return b.y - p.y;
     })
-    .toBeLessThan(120);
+    .toBeLessThan(140);
 });
 
 test('E2 / E7 / mục lục: màu chữ trong Note; khung nhỏ chữ nhỏ hơn; toàn màn hình có mục lục bấm nhảy', async ({

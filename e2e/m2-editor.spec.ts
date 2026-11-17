@@ -59,7 +59,7 @@ test('một slide có đủ 7 loại đối tượng, mỗi loại có Panel ri�
   }
   const fields: Record<string, string> = {
     Text: 'Cỡ chữ',
-    Hình: 'Loại hình',
+    Hình: 'Dạng hình',
     Nút: 'Màu chữ',
     Hotspot: 'Dạng vùng bấm',
     Line: 'Độ dày',
@@ -102,11 +102,13 @@ test('đổi cỡ bằng tay nắm; Shift giữ tỉ lệ', async ({ page }) => 
   const to = await toScreen(page, 600, 450);
   await dragScreen(page, se, to);
   let a = await objByName(page, 'A');
-  near(a.w, 300);
-  near(a.h, 150);
+  // Đồng bộ 10: kéo góc giữ tỉ lệ (200 × 100 = 2 : 1), kéo cạnh thì tự do.
+  near(a.w / a.h, 2, 0.05);
+  expect(a.w).toBeGreaterThan(250);
   expect([a.x, a.y]).toEqual([300, 300]);
 
   // Kéo tay nắm trái: mép phải đứng yên.
+  const right = a.x + a.w;
   const w = await handle(page, 'w');
   await dragScreen(page, w, {
     x: w.x - (await toScreen(page, 100, 0)).x + (await toScreen(page, 0, 0)).x,
@@ -114,7 +116,7 @@ test('đổi cỡ bằng tay nắm; Shift giữ tỉ lệ', async ({ page }) => 
   });
   a = await objByName(page, 'A');
   near(a.x, 200);
-  near(a.x + a.w, 600);
+  near(a.x + a.w, right);
 
   await page.keyboard.down('Shift');
   const se2 = await handle(page, 'se');

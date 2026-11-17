@@ -114,13 +114,13 @@ test('3. Khi dạy: đối tượng tự do trong Task nằm đúng chỗ so v�
     frame(page).getByTestId('lesson-frame').boundingBox(),
   ]);
   const k = fr!.width / 1920;
-  // Block gốc phủ khung nội dung của bài học (300, 150, 1320 × 780).
-  expect(Math.abs(root!.x - (fr!.x + 300 * k))).toBeLessThan(2);
-  expect(Math.abs(root!.y - (fr!.y + 150 * k))).toBeLessThan(2);
-  expect(Math.abs(root!.width - 1320 * k)).toBeLessThan(2);
-  expect(Math.abs(root!.height - 780 * k)).toBeLessThan(2);
-  expect(Math.abs(root!.x - box!.x)).toBeLessThan(2);
-  expect(Math.abs(root!.y - box!.y)).toBeLessThan(2);
+  // Block gốc nằm trong khung nội dung (300, 150, 1320 × 780), cách 4 cạnh một lề 20 (bản 7).
+  expect(Math.abs(root!.x - (fr!.x + 320 * k))).toBeLessThan(2);
+  expect(Math.abs(root!.y - (fr!.y + 170 * k))).toBeLessThan(2);
+  expect(Math.abs(root!.width - 1280 * k)).toBeLessThan(2);
+  expect(Math.abs(root!.height - 740 * k)).toBeLessThan(2);
+  expect(Math.abs(root!.x - (box!.x + 20 * k))).toBeLessThan(2);
+  expect(Math.abs(root!.y - (box!.y + 20 * k))).toBeLessThan(2);
   // Đối tượng tự do: x = 960, y = 40 tính từ góc Block gốc, không bị luồng đẩy đi.
   expect(Math.abs(free!.x - (root!.x + 960 * k))).toBeLessThan(2);
   expect(Math.abs(free!.y - (root!.y + 40 * k))).toBeLessThan(2);

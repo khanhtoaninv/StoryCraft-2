@@ -22,6 +22,8 @@ export interface QItem {
   title?: string;
   /** Độ ưu tiên: số nhỏ hiện trước; hết chỗ thì nút số lớn vào `⋯`. */
   prio: number;
+  /** Bộ chuyển ‹ x/y ▾ › của Hình / Text: luôn ở thanh, không tính vào hạn mức nút của thanh. */
+  nav?: boolean;
   /** Chỉ nằm trong `⋯` (không lên thanh dù còn chỗ): thanh chỉ gồm đúng các nút đã chốt cho ngữ cảnh. */
   more?: boolean;
   /** Áp được cho nhiều đối tượng cùng loại đang chọn. */
@@ -53,10 +55,13 @@ export interface MenuEntry {
 export function splitBar(items: QItem[], max: number): { bar: QItem[]; rest: QItem[] } {
   const ranked = items
     .map((it, i) => ({ it, i }))
-    .filter((r) => !r.it.more)
+    .filter((r) => !r.it.more && !r.it.nav)
     .sort((a, b) => a.it.prio - b.it.prio || a.i - b.i)
     .slice(0, Math.max(0, max));
-  const keep = new Set(ranked.map((r) => r.it.id));
+  const keep = new Set([
+    ...ranked.map((r) => r.it.id),
+    ...items.filter((i) => i.nav).map((i) => i.id),
+  ]);
   return { bar: items.filter((i) => keep.has(i.id)), rest: items.filter((i) => !keep.has(i.id)) };
 }
 

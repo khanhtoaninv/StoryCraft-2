@@ -296,7 +296,7 @@ test('6. Ảnh trong Lesson plan: đổi chiều cao ở Panel và bằng tay c�
   expect(await fig.evaluate((el) => (el as HTMLElement).style.aspectRatio)).toBe('100 / 45');
 });
 
-test('7. Soạn tại chỗ: chọn dòng ở thanh bên thì khung chuyển sang soạn; Esc, đổi Task, Xong thì thoát', async ({
+test('7. Soạn tại chỗ: chọn dòng ở thanh bên thì khung chuyển sang soạn; Esc, đổi Task thì thoát', async ({
   page,
 }) => {
   await openSample(page);
@@ -327,13 +327,11 @@ test('7. Soạn tại chỗ: chọn dòng ở thanh bên thì khung chuyển san
   // Đổi mục ở Panel thì trình soạn tại chỗ đổi theo.
   await panel(page).getByRole('radio', { name: 'Take note' }).click();
   await expect(stageInfo(page)).toHaveAttribute('data-info', 'note');
-  // Esc lần một rời vùng gõ, lần hai thoát soạn tại chỗ.
+  // Esc (bản 7): rời vùng gõ để lưu rồi thoát soạn tại chỗ trong một lần bấm.
   await stageInfo(page)
     .getByRole('textbox', { name: /^Khối \d+$/ })
     .last()
     .click();
-  await page.keyboard.press('Escape');
-  await expect(stageInfo(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(stageInfo(page)).toHaveCount(0);
   // Đổi Task thì thoát.
@@ -342,9 +340,10 @@ test('7. Soạn tại chỗ: chọn dòng ở thanh bên thì khung chuyển san
   await canvas(page).getByTestId('lesson-num').nth(1).click();
   await expect(stageInfo(page)).toHaveCount(0);
   expect((await state(page)).layerId).toBe('tk2');
-  // Nút Xong thì thoát.
+  // Bản 7 bỏ nút Xong: Esc thoát.
   await openInfo(page, 'Lesson plan');
-  await stageInfo(page).getByTestId('stage-info-close').click();
+  await expect(stageInfo(page).getByTestId('stage-info-close')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(stageInfo(page)).toHaveCount(0);
   // Sau khi thoát, Ctrl Z của app hoàn tác được Lesson plan.
   await focusStage(page);

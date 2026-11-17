@@ -357,6 +357,7 @@ function textItems(objs: Obj[]): QItem[] {
     list.push(
       {
         id: 'prevText',
+        nav: true,
         label: 'Text trước',
         icon: 'chevronLeft',
         prio: 0,
@@ -365,6 +366,7 @@ function textItems(objs: Obj[]): QItem[] {
       },
       {
         id: 'textAt',
+        nav: true,
         label: `Text ${shownAt + 1} / ${n}`,
         text: `Text ${shownAt + 1}/${n} ▾`,
         title: 'Chọn Text đang hiện, hoặc thêm Text',
@@ -385,6 +387,7 @@ function textItems(objs: Obj[]): QItem[] {
       },
       {
         id: 'nextText',
+        nav: true,
         label: 'Text sau',
         icon: 'chevronRight',
         prio: 0,
@@ -600,6 +603,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
     list.unshift(
       {
         id: 'prevImage',
+        nav: true,
         label: 'Hình trước',
         icon: 'chevronLeft',
         prio: 0,
@@ -608,6 +612,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
       },
       {
         id: 'imageAt',
+        nav: true,
         label: `Hình ${at + 1} / ${n}`,
         text: `Hình ${at + 1}/${n} ▾`,
         title: 'Chọn hình, thêm hình',
@@ -628,6 +633,7 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
       },
       {
         id: 'nextImage',
+        nav: true,
         label: 'Hình sau',
         icon: 'chevronRight',
         prio: 0,

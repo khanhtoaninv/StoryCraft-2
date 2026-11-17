@@ -86,6 +86,8 @@ test('0-04, A6-01, A7-01: Audio, Video, Icon, Icon Note mới cỡ S; Video nề
 
 test('0-05: đối tượng có bóng có ô màu bóng; chọn màu thì lưu `shadowColor`', async ({ page }) => {
   await tool(page, 'Nút').click();
+  // Nút mặc định không có bóng (đồng bộ 10): bật bóng nhẹ thì có ô màu bóng.
+  await panel(page).getByRole('radio', { name: /Nhẹ/ }).click();
   await panel(page).getByRole('button', { name: 'Màu bóng' }).click();
   await panel(page).getByRole('button', { name: 'Màu theme danger' }).click();
   expect((await one(page)).style?.shadowColor).toBeTruthy();
@@ -161,13 +163,14 @@ test('A1-09: quick menu Text = + Text, Cỡ, Căn, Màu, Co khít chữ, + Audio
   page,
 }) => {
   await tool(page, 'Text').click();
-  for (const name of ['+ Text', 'Cỡ chữ', 'Căn ngang', 'Màu chữ', 'Co khít chữ', '+ Audio'])
+  // Đồng bộ 10: ‹ Text x/y ▾ › luôn có; "+ Text" nằm cuối danh sách của nó.
+  for (const name of ['Text 1 / 1', 'Cỡ chữ', 'Căn ngang', 'Màu chữ', 'Co khít chữ', '+ Audio'])
     await expect(qbtn(page, name)).toBeVisible();
   for (const name of ['Sửa chữ', 'Nền']) await expect(qbtn(page, name)).toHaveCount(0);
-  await qbtn(page, '+ Text').click();
-  // Có nhiều Text: nút thành "Text x/y", bấm mở danh sách chọn, "+ Text" ở cuối.
-  await qbtn(page, 'Text 2 / 2').click();
   const pop = page.getByTestId('quick-pop');
+  await qbtn(page, 'Text 1 / 1').click();
+  await pop.getByRole('button', { name: '+ Text' }).click();
+  await qbtn(page, 'Text 2 / 2').click();
   await expect(pop.getByRole('button', { name: '+ Text' })).toBeVisible();
   await pop.getByRole('button', { name: 'Text 1', exact: true }).click();
   expect((await state(page)).sel).toHaveLength(1);
@@ -182,8 +185,8 @@ test('A2-01, A2-02: Hình mới tỉ lệ 4:3; tên Hình 1, + Hình (không cò
   await tool(page, 'Hình').click();
   expect((await one(page)).img.ratio).toBe('4:3');
   await expect(panel(page).getByRole('radio', { name: '4:3' })).toBeChecked();
-  await expect(panel(page).getByRole('button', { name: 'Hình 1', exact: true })).toBeVisible();
-  await expect(panel(page).getByRole('button', { name: 'Hình 0', exact: true })).toHaveCount(0);
+  await expect(panel(page).getByRole('button', { name: 'Khối 1', exact: true })).toBeVisible();
+  await expect(panel(page).getByRole('button', { name: 'Khối 0', exact: true })).toHaveCount(0);
   await expect(panel(page).getByTestId('item-stepper-label')).toHaveText('Hình 1/1');
   // Quick menu: nút Tỉ lệ ghi tỉ lệ hiện tại.
   await expect(qbtn(page, 'Tỉ lệ')).toContainText('4:3');
@@ -239,6 +242,7 @@ test('A9-01, A9-02: Nút cỡ S, M, L, XL đổi cả kích thước và cỡ ch
     ),
   );
   expect(tops[0]).toBeLessThan(tops[1]);
+  await panel(page).getByRole('radio', { name: /Nhẹ/ }).click();
   await expect(panel(page).getByRole('button', { name: 'Màu bóng' })).toBeVisible();
   await panel(page).getByRole('checkbox', { name: 'Có viền' }).check();
   await expect(panel(page).getByRole('button', { name: 'Màu viền' })).toBeVisible();

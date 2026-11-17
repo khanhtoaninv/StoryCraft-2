@@ -91,7 +91,7 @@ test('3. Liên kết trong Lesson plan khi dạy: hỏi cách mở; mở trong a
   await editCourse(
     page,
     `const l = d.scenes.flatMap((s) => s.slides).flatMap((s) => s.layers).find((x) => x.id === 'ly_lesson');
-     l.lesson.plan = '<p>Xem <a href="https://example.com/">trang mẫu</a> và <a href="https://example.org/" data-open="app">trang trong app</a></p>';`,
+     l.lesson.plan = '<p>Xem <a href="https://example.com/" data-open="ask">trang mẫu</a> và <a href="https://example.org/" data-open="app">trang trong app</a></p>';`,
   );
   await page.getByRole('button', { name: 'Xem trước' }).click();
   await frame(page).getByText('Start').click();
@@ -134,7 +134,8 @@ test('4. Khi soạn: thanh nổi của liên kết có ô "Cách mở", lưu `da
   await page.getByTestId('info-row').filter({ hasText: 'Lesson plan' }).click();
   const stage = page.getByTestId('stage-info');
   await stage.getByText('LINKME').dblclick();
-  await stage.getByTestId('doc-link-open').selectOption('app');
+  // Bản 7: cách mở là 3 icon (cửa sổ mới / trong app / hỏi mỗi lần), mặc định cửa sổ mới.
+  await stage.getByTestId('doc-link-open').getByRole('radio', { name: 'Mở: trong app' }).click();
   await page.getByTestId('breadcrumb').click({ position: { x: 2, y: 2 } });
   await expect
     .poll(() =>

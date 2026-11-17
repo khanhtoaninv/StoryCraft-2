@@ -169,7 +169,7 @@ test('Quiz Card cấp card: có mục Phần, Câu, Chấm; không còn "Câu v�
   await expect(panel(page).getByLabel('Chữ đáp án 1')).toHaveCount(0);
 });
 
-test('Quiz Card › Câu › Đáp án: đi vào từng cấp, breadcrumb đúng, Esc lùi ba cấp', async ({
+test('Quiz Card › Câu: đi vào cấp, breadcrumb đúng, Esc lùi hai cấp (bản 7 bỏ cấp Đáp án)', async ({
   page,
 }) => {
   await pick(page, QUIZ);
@@ -188,18 +188,10 @@ test('Quiz Card › Câu › Đáp án: đi vào từng cấp, breadcrumb đúng
   await panel(page).getByLabel('Chữ đáp án 2').fill('Đáp án sửa');
   await panel(page).getByLabel('Chữ đáp án 2').blur();
   expect((await quizOf(page)).questions[0].options[1].text).toBe('Đáp án sửa');
-  // › trên dòng đáp án → cấp Đáp án.
+  // Không còn cấp Đáp án: › trên dòng đáp án vẫn ở cấp Câu, cuộn tới và tô sáng dòng đó.
   await panel(page).getByRole('button', { name: 'Mở đáp án 2' }).click();
-  await expect(sub(page)).toHaveAttribute('data-level', 'option');
-  await expect(panel(page).getByTestId('sub-title')).toHaveText('Đáp án B');
-  await expect(crumb(page).locator('b[aria-current]')).toHaveText('Đáp án B');
-  await expect(crumb(page).getByRole('button', { name: 'Câu 1' })).toBeVisible();
-  // Đánh dấu đúng ở cấp Đáp án.
-  const opt = (await quizOf(page)).questions[0].options[1].id;
-  const sw = panel(page).getByRole('switch', { name: 'Đáp án đúng' });
-  if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click();
-  expect((await quizOf(page)).questions[0].answer).toContain(opt);
-  // Esc: Đáp án → Câu → Quiz Card → bỏ chọn.
+  await expect(sub(page)).toHaveAttribute('data-level', 'question');
+  // Esc: dòng đáp án → Câu → Quiz Card → bỏ chọn.
   await page.keyboard.press('Escape');
   await expect(sub(page)).toHaveAttribute('data-level', 'question');
   await page.keyboard.press('Escape');
@@ -215,9 +207,10 @@ test('màn thao tác theo cấp: bấm câu hỏi → Câu; bấm một đáp á
   await pick(page, QUIZ);
   await obj(page, QUIZ.id).locator('[data-part="q"]').first().click();
   await expect(sub(page)).toHaveAttribute('data-level', 'question');
+  // Bấm một đáp án: vẫn ở cấp Câu (bản 7 bỏ cấp Đáp án), dòng đáp án được cuộn tới và tô sáng.
   await obj(page, QUIZ.id).locator('[data-opt]').nth(1).click();
-  await expect(sub(page)).toHaveAttribute('data-level', 'option');
-  await expect(panel(page).getByTestId('sub-title')).toHaveText('Đáp án B');
+  await expect(sub(page)).toHaveAttribute('data-level', 'question');
+  await expect(panel(page).locator('[data-opt-row]').nth(1)).toBeVisible();
   await obj(page, QUIZ.id).locator('[data-part="chip"]').first().click();
   await expect(sub(page)).toHaveAttribute('data-level', 'part');
   await expect(panel(page).getByTestId('sub-title')).toHaveText('Nhãn');

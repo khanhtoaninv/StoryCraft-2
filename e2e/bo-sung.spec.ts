@@ -292,28 +292,18 @@ test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; ch�
   await tool(page, 'Hình').click();
   await advanced(page);
   await panel(page).getByRole('button', { name: '+ Hình' }).click();
-  let items = (await objByName(page, 'Hình')).img.items;
-  expect(items.map((i: { kind: string }) => i.kind)).toEqual(['color', 'sample']);
+  const items = (await objByName(page, 'Hình')).img.items;
+  // Bản 7: mỗi hình chỉ là một khối ({ src?, crop?, text? }); không còn loại màu đặc / ảnh mẫu.
+  expect(items).toEqual([{}, {}]);
   const el = await objEl(page, 'Hình');
-  await expect(el.locator('svg')).toHaveCount(1); // đang hiện Hình 1 (ảnh mẫu)
   await fillField(page, 'Chữ trên hình', 'Cat');
   await expect(el.locator('[data-img-text]')).toHaveText('Cat');
   expect((await objByName(page, 'Hình')).img.items[1].text).toBe('Cat');
 
-  await panel(page).getByRole('button', { name: 'Hình 1', exact: true }).click();
-  await expect(el.locator('svg')).toHaveCount(0);
+  await panel(page).getByRole('button', { name: 'Khối 1', exact: true }).click();
   await expect(el.locator('[data-img-text]')).toHaveCount(0);
-  // Đổi loại chỉ đổi hình đang hiện.
-  // (Không còn loại "Ảnh mẫu": chọn "Ảnh" mà chưa tải tệp thì hiện ảnh mẫu.)
-  await panel(page)
-    .getByLabel('Loại hình')
-    .getByRole('radio', { name: 'Ảnh', exact: true })
-    .click();
-  items = (await objByName(page, 'Hình')).img.items;
-  expect(items.map((i: { kind: string }) => i.kind)).toEqual(['image', 'sample']);
-  await expect(el.locator('svg')).toHaveCount(1);
 
-  await panel(page).getByRole('button', { name: 'Xóa Hình 2' }).click();
+  await panel(page).getByRole('button', { name: 'Xóa Khối 2' }).click();
   await expect(dialog(page)).toContainText('Xóa Hình 2?');
   await confirmIn(page, 'Xóa');
   expect((await objByName(page, 'Hình')).img.items).toHaveLength(1);
@@ -321,10 +311,8 @@ test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; ch�
 
 test('khung cắt ảnh: bấm đúp để vào, kéo để dời, cuộn để phóng, Esc để xong', async ({ page }) => {
   await tool(page, 'Hình').click();
-  await panel(page)
-    .getByLabel('Loại hình')
-    .getByRole('radio', { name: 'Ảnh', exact: true })
-    .click();
+  // Bản 7: "Tải ảnh lên" nằm trong bảng màu của ô Màu nền.
+  await panel(page).getByRole('button', { name: 'Màu nền' }).click();
   await page.getByTestId('image-file').setInputFiles(png());
   await expect
     .poll(async () => (await objByName(page, 'Hình')).img.items[0].src ?? '')

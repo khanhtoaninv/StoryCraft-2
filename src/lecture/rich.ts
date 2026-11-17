@@ -14,7 +14,7 @@ export interface Run {
   /** Liên kết (SPEC §6.12): chỉ `http`, `https`, `mailto`. */
   href?: string;
   /** Cách mở liên kết khi xem (đợt D–L 6): `app` = trong app, `new` = cửa sổ mới; vắng mặt = hỏi. */
-  open?: 'app' | 'new';
+  open?: 'app' | 'new' | 'ask';
   /** Chip ngày (SPEC §6.12, đợt D–L 3): ngày dạng `YYYY-MM-DD`; chữ của đoạn là ngày đã định dạng. */
   date?: string;
 }
@@ -100,8 +100,8 @@ export function parseRich(s: string): Run[] {
     else if (tag === 'a') {
       const href = safeHref(unesc(/href="([^"]*)"/.exec(attrs)?.[1] ?? '').replace(/&quot;/g, '"'));
       if (href) cur.href = href;
-      const open = /data-open="(app|new)"/.exec(attrs)?.[1];
-      if (href && open) cur.open = open as 'app' | 'new';
+      const open = /data-open="(app|new|ask)"/.exec(attrs)?.[1];
+      if (href && open) cur.open = open as 'app' | 'new' | 'ask';
     } else if (tag === 'time') {
       const date = safeDate(/datetime="([^"]*)"/.exec(attrs)?.[1]);
       if (date) cur.date = date;

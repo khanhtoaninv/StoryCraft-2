@@ -154,7 +154,9 @@ test('5. Liên kết mới từ thanh; media bằng link (video) qua bảng nh�
     .poll(() => plan(page))
     .toContain('<a href="https://example.com/bai-1">example.com/bai-1</a>');
   await stage(page).getByTestId('doc-add-video').click();
+  // Bản 7: bảng chèn media nhỏ, chọn [Tải lên] hoặc [Link] rồi mới hiện ô nhập.
   await expect(stage(page).getByTestId('doc-upload')).toBeVisible();
+  await stage(page).getByTestId('doc-pop-link').click();
   await stage(page).getByTestId('doc-pop-input').fill('javascript:alert(1)');
   await stage(page).getByTestId('doc-pop-ok').click();
   await expect(stage(page).getByRole('alert')).toContainText('http');

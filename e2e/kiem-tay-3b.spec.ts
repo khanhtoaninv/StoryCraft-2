@@ -68,7 +68,9 @@ test('10: card: "Không nền" là ô gạch chéo trong bảng Nền; màu ch�
   );
 });
 
-test('15: Icon mới nằm trong hình tròn, cỡ S (0-04); đổi cỡ XS / S / M / L ở Panel', async ({ page }) => {
+test('15: Icon mới nằm trong hình tròn, cỡ S (0-04); đổi cỡ XS / S / M / L ở Panel', async ({
+  page,
+}) => {
   await pickFromSplit(page, 'Nút', 'Icon');
   const o = (await objs(page))[0];
   expect(o).toMatchObject({ type: 'icon', w: 64, h: 64 });

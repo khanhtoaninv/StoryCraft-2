@@ -322,6 +322,7 @@ export function QuickMenu({
               type="button"
               className={`qm-btn${it.danger ? ' qm-btn--danger' : ''}${it.icon || it.node ? ' qm-btn--icon' : ''}`}
               data-qid={it.id}
+              data-nav={it.nav ? '1' : undefined}
               aria-label={
                 it.icon || it.node || (it.text && it.text !== it.label) ? it.label : undefined
               }

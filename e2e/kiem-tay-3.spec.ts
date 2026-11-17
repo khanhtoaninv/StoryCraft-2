@@ -133,9 +133,9 @@ test('3, 4: Panel Hình có "+ Hình" ở mức Cơ bản; Âm thanh nằm trong
   await addObjects(page, [box('Hình', 300, 200, 400, 300)]);
   await selectInTree(page, 'Hình');
   await expect(panel(page).getByRole('button', { name: '+ Hình' })).toBeVisible();
-  // Phần âm nằm ngay sau danh sách hình, không còn mục Âm thanh riêng.
-  const items = panel(page).getByTestId('item-list');
-  await expect(items.locator('xpath=following-sibling::h4[1]')).toHaveText('Audio');
+  // Phần âm nằm trong mục Nội dung (sau mục Nền), không còn mục Âm thanh riêng.
+  await expect(panel(page).getByTestId('item-list')).toBeVisible();
+  await expect(panel(page).locator('h4', { hasText: 'Audio' })).toHaveCount(1);
   await expect(panel(page).getByTestId('audio-note')).toHaveCount(0);
   await expect(panel(page).getByTestId('item-audio-file')).toHaveCount(0);
   await panel(page).getByRole('button', { name: '+ Hình' }).click();

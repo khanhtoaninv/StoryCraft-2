@@ -84,7 +84,7 @@ test('mỗi loại đối tượng có quick menu riêng: tối đa 6 nút + ⋯
   ]) {
     await selectInTree(page, name);
     await expect(qm(page)).toHaveAttribute('data-ctx', ctx);
-    const n = await qm(page).locator('.qm-btn').count();
+    const n = await qm(page).locator('.qm-btn:not([data-nav])').count();
     expect(n).toBeLessThanOrEqual(7);
     await expect(qm(page).locator('[data-qid="more"]')).toBeVisible();
   }
@@ -144,7 +144,7 @@ test('Text: nháy đúp hiện thanh định dạng chữ (quick menu ẩn); Co 
   await expect(qm(page)).toHaveCount(0);
 });
 
-test('Hình: menu theo loại hình đang hiện (Màu đặc / Ảnh mẫu)', async ({ page }) => {
+test('Hình: menu theo hình đang hiện (chưa có ảnh / đã có ảnh)', async ({ page }) => {
   await addObjects(page, [
     {
       name: 'Màu',
@@ -153,7 +153,7 @@ test('Hình: menu theo loại hình đang hiện (Màu đặc / Ảnh mẫu)', a
       y: 300,
       w: 200,
       h: 200,
-      img: { items: [{ kind: 'color' }] },
+      img: { items: [{}] },
     },
     {
       name: 'Mẫu',
@@ -162,23 +162,25 @@ test('Hình: menu theo loại hình đang hiện (Màu đặc / Ảnh mẫu)', a
       y: 300,
       w: 200,
       h: 200,
-      img: { items: [{ kind: 'sample' }] },
+      img: { items: [{ src: 'asset:x' }] },
     },
   ]);
   await selectInTree(page, 'Màu');
-  await expect(btn(page, 'Màu')).toBeVisible();
+  await expect(btn(page, 'Màu nền')).toBeVisible();
+  await expect(btn(page, 'Tải ảnh lên…')).toBeVisible();
   await expect(btn(page, 'Đổi ảnh…')).toHaveCount(0);
-  await selectInTree(page, 'Mẫu');
-  await expect(btn(page, 'Đổi ảnh…')).toBeVisible();
-  await expect(btn(page, 'Màu')).toHaveCount(0);
   // Chưa có tệp ảnh: chưa có "Chỉnh khung ảnh".
   await expect(btn(page, 'Chỉnh khung ảnh')).toHaveCount(0);
+  await selectInTree(page, 'Mẫu');
+  await expect(btn(page, 'Đổi ảnh…')).toBeVisible();
+  await expect(btn(page, 'Màu nền')).toBeVisible();
+  await expect(btn(page, 'Tải ảnh lên…')).toHaveCount(0);
 });
 
 test('popover: một popover một lúc; Esc đóng popover trước rồi mới tới chọn', async ({ page }) => {
   await addObjects(page, [{ name: 'H', type: 'image', x: 500, y: 300, w: 300, h: 300 }]);
   await selectInTree(page, 'H');
-  await btn(page, 'Màu').click();
+  await btn(page, 'Màu nền').click();
   await expect(pop(page)).toHaveCount(1);
   await btn(page, 'Tỉ lệ').click();
   await expect(pop(page)).toHaveCount(1);
@@ -191,7 +193,7 @@ test('popover: một popover một lúc; Esc đóng popover trước rồi mới
   await pop(page).getByRole('button', { name: '1:1' }).click();
   await expect(pop(page)).toHaveCount(0);
   expect((await objByName(page, 'H')).img.ratio).toBe('1:1');
-  await btn(page, 'Màu').click();
+  await btn(page, 'Màu nền').click();
   await pop(page).locator('.qm-sw').first().click();
   expect((await objByName(page, 'H')).style?.fill).toMatch(/^#/);
 });
@@ -206,7 +208,7 @@ test('con trong Block: một nút "Trong Block" mở popover (lấp đầy, tự
   await selectInTree(page, 'Con');
   await expect(btn(page, 'Trong Block')).toBeVisible();
   // Text có 6 nút riêng: tổng vượt 6 nên phần ưu tiên thấp vào `⋯`.
-  expect(await qm(page).locator('.qm-btn').count()).toBeLessThanOrEqual(7);
+  expect(await qm(page).locator('.qm-btn:not([data-nav])').count()).toBeLessThanOrEqual(7);
   await btn(page, 'Trong Block').click();
   await pop(page).getByRole('button', { name: '↔ Lấp đầy ngang' }).click();
   expect((await objByName(page, 'Con')).sizing.w).toBe('fill');
@@ -450,10 +452,11 @@ test('bàn phím: Shift F10 mở menu; F6 vào thanh, mũi tên đổi nút, Esc
   await expect(list(page)).toHaveCount(0);
 
   await page.keyboard.press('F6');
-  const first = qm(page).locator('.qm-btn').first();
-  await expect(first).toBeFocused();
+  // Nút ‹ Hình trước bị mờ khi đang ở Hình 1: tiêu điểm vào nút đầu còn dùng được.
+  const live = qm(page).locator('.qm-btn:not(:disabled)');
+  await expect(live.first()).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(qm(page).locator('.qm-btn').nth(1)).toBeFocused();
+  await expect(live.nth(1)).toBeFocused();
   // Enter bấm nút đang có tiêu điểm (không bị phím tắt "sửa chữ" chặn).
   await page.keyboard.press('Enter');
   await expect(pop(page)).toHaveCount(1);

@@ -122,7 +122,7 @@ const twoImages = {
   y: 200,
   w: 400,
   h: 300,
-  img: { items: [{ kind: 'color' }, { kind: 'sample' }] },
+  img: { items: [{}, {}] },
 };
 
 test('D4 (soạn): âm n đi với hình n; Panel chỉ hiện âm của hình đang chọn (bản 5)', async ({
@@ -144,7 +144,7 @@ test('D4 (soạn): âm n đi với hình n; Panel chỉ hiện âm của hình �
   );
 
   // Sang Hình 2: chưa có âm (không còn dùng chung âm của Hình 1); tải lên thì âm đi với Hình 2.
-  await panel(page).getByRole('button', { name: 'Hình 2', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Khối 2', exact: true }).click();
   await expect(panel(page).getByTestId('audio-name')).toHaveText('Chưa có');
   await page.getByTestId('audio-file').setInputFiles(mp3('hai.mp3'));
   await expect(panel(page).getByTestId('audio-name')).toHaveText('hai.mp3');
@@ -159,7 +159,7 @@ test('D4 (soạn): âm n đi với hình n; Panel chỉ hiện âm của hình �
   await confirmIn(page, 'Gỡ');
   expect((await objByName(page, 'Hình')).audios).toHaveLength(1);
   await expect(panel(page).getByTestId('audio-name')).toHaveText('Chưa có');
-  await panel(page).getByRole('button', { name: 'Hình 1', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Khối 1', exact: true }).click();
   await expect(panel(page).getByTestId('audio-name')).toHaveText('mot.mp3');
   await panel(page).getByTestId('audio-remove-at').click();
   await confirmIn(page, 'Gỡ');
@@ -281,7 +281,7 @@ test('nhập course bản 2 có `audio` cũ: tự chuyển thành `audios` (form
   await item.getByRole('button').first().click();
   await expect(canvas(page)).toBeVisible();
   const c = await course(page);
-  expect(c.formatVersion).toBe(6);
+  expect(c.formatVersion).toBe(7);
   const list = c.scenes[0].slides[0].layers[0].objects;
   const a = list.find((o: any) => o.id === 'o_cu_1');
   const b = list.find((o: any) => o.id === 'o_cu_2');
