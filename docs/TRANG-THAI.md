@@ -16,7 +16,8 @@
 4. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (đã xác nhận làm sau được, không đổi schema).
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- Không còn mục chờ duyệt (tự quyết mốc 9 và sửa `SPEC.md` 8.5 / 8.5.1 đã duyệt 18/11/2026).
+- Tự quyết mốc 9 và sửa `SPEC.md` 8.5 / 8.5.1 đã duyệt 18/11/2026.
+- **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 1 (phiên 27, 18/11/2026): chờ duyệt Q1–Q5 và tự quyết T1–T6; chỉ code sau khi đóng mốc 9.
 
 ## Thảo luận chưa chốt
 - Bộ kiểu nền / viền / bóng (hoãn, thêm khóa tùy chọn sau); độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).
