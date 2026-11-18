@@ -158,7 +158,10 @@
    tượng mang nút (và mọi Block chứa nó) lên lớp trên cùng của khung slide. */
 .lt-obj:has(.lt-badge--btn[data-playing]),
 .lt-obj:has(.lt-badge--btn:hover),
-.lt-obj:has(.lt-badge--btn:focus-within) {
+.lt-obj:has(.lt-badge--btn:focus-within),
+/* Phiên 20: đối tượng Audio đang phát (bảng điều khiển nằm trong chính nó) và mọi Block chứa nó cũng lên
+   trên cùng, để bảng khi rê chuột không bị khối đứng sau trong thứ tự vẽ che. */
+.lt-obj:has(.lt-actl) {
   z-index: 50 !important;
 }
 /* Biểu tượng ở mép phải thì bảng điều khiển mở sang trái, và ngược lại. */
