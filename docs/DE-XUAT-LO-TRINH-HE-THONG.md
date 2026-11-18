@@ -22,7 +22,8 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 12. **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng** (không thuộc dữ liệu course, không theo theme bài), nhưng **nối dữ liệu** với bài để thu và hiển thị. Hai nhóm: **Trình chiếu** (bút, vẽ, đèn soi…) và **Quản lớp** (bảng điểm, kết quả làm bài). Quản lớp bám **dữ liệu lớp** (học sinh, nhóm) và **dữ liệu buổi học** (bước của buổi, bài giảng, tài nguyên).
 13. **Tài nguyên của buổi** có hai loại: **đi kèm bài giảng** (người soạn gắn vào bài) và **giáo viên tự thêm** (lấy từ kho tài nguyên của công ty, hoặc từ bên ngoài bằng tệp / link).
 14. **Bảng điểm linh hoạt:** gộp chung điểm tự chấm và điểm cộng tay, đồng thời xem tách được theo từng hoạt động; theo cá nhân và theo nhóm.
-15. **Worksheet:** bàn sau; chủ sản phẩm có repo riêng, sẽ bàn tích hợp sau (ngoài lộ trình này).
+15. **Game** cũng nằm trong thanh công cụ giảng bài: chủ yếu là game do chủ sản phẩm tự thiết kế, đi kèm app; game bám dữ liệu lớp (học sinh, nhóm) và dữ liệu bài, điểm vào bảng điểm của buổi.
+16. **Worksheet:** bàn sau; chủ sản phẩm có repo riêng, sẽ bàn tích hợp sau (ngoài lộ trình này).
 
 ---
 
@@ -155,14 +156,15 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 5. Chọn nhà cung cấp, ước chi phí, kiểm điều kiện xử lý giọng nói trẻ em.
 **Hoàn thành khi:** chấm phát âm khớp đánh giá của giáo viên ở ít nhất 80 % trường hợp trên bộ mẫu 100 câu đọc; AI sinh bộ câu hỏi từ một bài đọc trong dưới 30 giây và người soạn chèn được bằng một lần duyệt; chi phí mỗi học sinh mỗi tháng nằm trong ngân sách chủ sản phẩm đặt.
 
-### Mốc 16 · Thư viện game
-**Mục tiêu:** trò chơi học tập lắp nhanh như mẫu.
+### Mốc 16 · Game trong thanh công cụ giảng bài
+**Mục tiêu:** giáo viên mở game ngay trong giờ từ thanh công cụ, game tự lấy nội dung của bài và danh sách lớp, kết quả vào bảng điểm. Game chủ yếu do chủ sản phẩm tự thiết kế, đi kèm app.
 **Làm:**
-1. Game là **mẫu có tham số** (mốc 10) dựng trên FreeQuiz, trigger, biến, timer: ví dụ ghép thẻ, đua trả lời nhanh, bánh xe may mắn, ô chữ, lật thẻ trí nhớ, chọn đúng sai theo thời gian.
-2. Game chạy được cả **trên màn chiếu chung** và **trên máy học sinh trong buổi trực tiếp** (thi đấu nhóm, bảng xếp hạng của mốc 12).
-3. Game phát sự kiện theo chuẩn, điểm vào bảng điểm của buổi.
-4. Chỉ nhận game **khởi động được bằng 1 bấm** và chơi trọn **dưới 5 phút**; game cần giải thích luật lâu thì không làm.
-**Hoàn thành khi:** có ít nhất 8 game; mỗi game dựng từ mẫu bằng cách điền ô thay trong dưới 5 phút; mỗi game có kiểm trình duyệt ở cả hai chế độ; kết quả game vào báo cáo.
+1. **Khung game (giao diện cắm):** mỗi game là một công cụ đăng ký vào thanh công cụ giảng bài (12a). Khung cấp cho game: **nội dung** (bộ từ vựng, câu hỏi… của bài), **lớp** (học sinh, nhóm), **màn** (màn chiếu, máy học sinh), **bảng điểm** và **sự kiện**. Game chỉ việc chơi; không tự quản lớp hay lưu dữ liệu.
+2. **Nguồn nội dung của game** (chờ chốt, mục D): lấy sẵn từ bài (từ vựng, câu hỏi Quiz / FreeQuiz) hoặc người soạn gắn bộ dữ liệu cho game khi soạn bài; giáo viên không nhập nội dung trong giờ.
+3. **Các game của chủ sản phẩm:** mỗi game có bản thiết kế riêng (luật, màn, điểm, thời lượng) do chủ sản phẩm duyệt, rồi mới code; mỗi game một đợt "code".
+4. Luật "một chạm": mở game bằng 1 bấm, chơi trọn dưới 5 phút (hoặc theo thiết kế được duyệt); game phát sự kiện theo chuẩn, điểm vào bảng điểm theo hoạt động.
+**Hoàn thành khi:** khung game có kiểm cho đủ 5 thứ cấp cho game; mỗi game có kiểm trình duyệt ở các màn nó dùng; mở game từ thanh công cụ trong 1 bấm; điểm game hiện đúng trong bảng điểm của buổi.
+Mốc 16 có thể bắt đầu ngay sau 12a với game chỉ dùng màn chiếu; game có máy học sinh cần 12b.
 
 ### Mốc 17 · Phân tích chất lượng (làm sau)
 **Mục tiêu:** dùng dữ liệu đã thu để đánh giá chất lượng lớp, giáo viên, học sinh.
@@ -171,7 +173,7 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 
 ### Thứ tự phụ thuộc
 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17.
-Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 10 và 12; 13 và 14 làm song song được sau 12. **12a** chỉ cần mốc 9 (không cần máy chủ), có thể làm sớm để giáo viên dùng ngay. Mốc 14 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
+Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 12a (game trên màn chiếu) và 12b (game có máy học sinh); 13 và 14 làm song song được sau 12. **12a** chỉ cần mốc 9 (không cần máy chủ), có thể làm sớm để giáo viên dùng ngay. Mốc 14 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
 
 ### Đối chiếu với mốc 8, 9 cũ
 | Việc cũ | Mốc mới |
@@ -203,5 +205,6 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 - Chu kỳ chụp ảnh, thời hạn lưu âm / ảnh (trường quyết; app cho đặt).
 - Nhà cung cấp giọng đọc, chấm phát âm, AI (mốc 15).
 - Chỉ tiêu cụ thể của mốc 9 (số bước, thời gian dựng bài mẫu).
+- **Game:** nội dung lấy từ đâu (sẵn trong bài / bộ dữ liệu gắn khi soạn); game chạy ở màn chiếu, máy học sinh hay cả hai; danh sách game đầu tiên.
 - **Worksheet:** tích hợp với repo riêng của chủ sản phẩm; bàn sau, ngoài lộ trình này.
 - **Tự quyết (chờ duyệt cùng đề xuất):** (1) nét vẽ lưu theo buổi và slide / Task, ẩn khi chuyển slide, hiện lại khi quay về, không vào dữ liệu course (chủ sản phẩm giao "tùy bạn"); lý do: không mất nét khi giáo viên quay lại giảng tiếp, không làm bẩn bài gốc, xem lại được cùng bản ghi. (2) Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, có sẵn ở buổi sau dạy cùng bài; lý do: tránh thêm lại mỗi buổi. (3) Sáu tính năng "một chạm" (QR vào lớp, hai màn, kết quả tự hiện, Hỏi nhanh, sự cố tự xử lý, khen thưởng 1 chạm) và luật "một chạm" đưa vào đề xuất; chủ sản phẩm chưa trả lời riêng, duyệt cùng toàn bộ đề xuất.

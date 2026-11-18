@@ -1387,3 +1387,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 21): thảo luận lộ trình hệ thống; viết `docs/DE-XUAT-LO-TRINH-HE-THONG.md` (mốc 8–17, chờ duyệt). Chưa code, không đổi số phiên bản.
 - 18/11/2026 (phiên 21): sửa đề xuất lộ trình theo chủ sản phẩm: bỏ bài tập về nhà / giao bài (ngoài phạm vi); mốc 13 thành "Báo cáo buổi dạy", ghi lớp học sang mốc 14.
 - 18/11/2026 (phiên 21): bổ sung đề xuất lộ trình: luật "một chạm" trong giờ học; mốc 12 tách 12a (thanh công cụ giảng bài, Trình chiếu; làm được trước máy chủ) và 12b (Quản lớp, lớp học trực tiếp, 6 tính năng một chạm); tài nguyên hai loại; bảng điểm linh hoạt; 2 tự quyết (nét vẽ, tài nguyên tự thêm).
+- 18/11/2026 (phiên 21): game đưa vào thanh công cụ giảng bài (game chủ sản phẩm tự thiết kế, đi kèm app); mốc 16 thành "Game trong thanh công cụ giảng bài" với khung game cắm vào thanh công cụ.
