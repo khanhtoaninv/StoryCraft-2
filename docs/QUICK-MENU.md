@@ -2,10 +2,15 @@
 
 Trạng thái: **đã duyệt (13/11/2026), đã vào `SPEC.md` §8.4.1, đã code ở bản 0.6.10 (chưa chạy test).** Chỗ làm khác bảng dưới: xem `docs/NHAT-KY.md` mục "Tự quyết (0.6.10)". Tài liệu này lập danh sách để người dùng duyệt (xem "Quyết định và câu hỏi" và mục 9 cuối tệp).
 
+**Đồng bộ với `SPEC.md` bản 2.2 (18/11/2026).** Khi hai nơi khác nhau thì `SPEC.md` §8.4.1 thắng; tệp này giữ danh sách nút theo ngữ cảnh. Đã chỉnh theo bản 2.2: mục 1 (số nút, popover, thanh định dạng chữ dùng chung, bàn phím), mục 3 (thứ tự nút Hình / Text, nút chèn nhãn, loa), mục 4 (nút "Trong Block", "Nền ▾"), mục 5 (nút "Chấm", đáp án Quiz đối tượng), mục 6 (Task đã làm ở mốc 7). Phần thảo luận ở mục 9–11 giữ nguyên như lúc viết.
+
 ## 1. Định nghĩa và quy tắc chung
 - **Quick menu** = thanh nút nhỏ **nổi cạnh thứ đang chọn**, chỉ chứa các hành động hay dùng của đúng ngữ cảnh đó. Mẫu tham khảo: thanh nổi khi nháy đúp vào Text (`text-bar`: B / I / U, cỡ, màu).
 - Tinh chỉnh sâu vẫn ở Panel; quick menu không thay Panel. Mỗi nút trong menu có tương đương ở Panel hoặc phím tắt.
-- **Tối đa 6–7 nút hiện sẵn**, còn lại gom vào nút `⋯` (mở danh sách). Một cấp, không menu lồng.
+- **Tối đa 6 nút hiện sẵn**, còn lại gom vào nút `⋯` (mở danh sách). Mỗi nút có độ ưu tiên: thanh đo chỗ có, nút ưu tiên thấp tự vào `⋯`, kể cả khi đối tượng bé hoặc khung nhỏ (SPEC §8.4.1 mục 4). Một cấp, không menu lồng.
+- **Popover:** nút cần chọn giá trị (màu, tỉ lệ, đổi ảnh, + Trigger…) mở **một popover** dưới nút; một lúc chỉ một popover; Esc đóng popover trước rồi mới tới menu (mục 5 của SPEC §8.4.1).
+- **Thanh định dạng chữ dùng chung** cho mọi chữ sửa tại chỗ (Text, Nút, chữ trên Hình, phần chữ của card, đáp án Quiz): B / I / U, cỡ, màu (Text thêm âm đọc). **Text và Nút** có thêm 3 nút chèn nhãn ký hiệu tắt: ô số, Task, (a) (SPEC §8.4.1 mục 3; §3 "Ký hiệu tắt").
+- **Bàn phím:** Shift F10 hoặc phím Menu mở menu dọc; F6 đưa tiêu điểm vào thanh nổi; mũi tên trái / phải đi giữa nút; Enter bấm; Esc trả tiêu điểm về màn thao tác.
 - **Thứ tự nhóm trong menu:** [riêng của loại] · [vị trí trong Block, nếu có] · nút `⋯` cuối cùng (luôn có).
 - **Vị trí:** phía trên đối tượng, 8 px cách mép; hết chỗ thì lật xuống dưới hoặc vào trong khung; không che tay nắm; ẩn khi đang kéo / đổi cỡ / xoay.
 - **Chỉ hiện khi soạn** (không hiện khi dạy, Xem trước), không đổi theo theme bài giảng (thuộc lớp UI của app, §1.2).
@@ -24,13 +29,14 @@ Trạng thái: **đã duyệt (13/11/2026), đã vào `SPEC.md` §8.4.1, đã co
 ## 3. Đối tượng nền tảng
 | Ngữ cảnh | Nút hiện sẵn (theo thứ tự) | Trong `⋯` |
 |---|---|---|
-| **Text, đang sửa chữ** (nháy đúp) | **B · I · U** · A− / A / A+ · màu chữ · âm đọc (Tải lên / Giọng máy) | — (đã có `text-bar`; thêm âm đọc) |
-| **Text, chỉ chọn** | Sửa chữ (Enter) · cỡ S / M / L / XL · căn ngang (trái / giữa / phải) · màu chữ · co khít chữ ✓ · nền khối bật / tắt | căn dọc · thêm nội dung (tối đa 12) · âm đọc |
-| **Hình** | Đổi ảnh (tải lên / thư viện / ảnh mẫu) · Chỉnh khung ảnh · tỉ lệ (1:1, 4:3, 3:4, 16:9, tự do) · dạng chữ nhật / tròn · + Thêm hình (nhiều hình) | hình kế · chữ trên hình · âm theo hình · viền, bo |
+| **Text, đang sửa chữ** (nháy đúp) | **B · I · U** · A− / A / A+ · màu chữ · âm đọc (Tải lên / Giọng máy) · 3 nút chèn nhãn: ô số, Task, (a) (số tự tăng; bôi đen thì chữ thành nội dung nhãn) | — (đã có `text-bar`) |
+| **Text, chỉ chọn** (bản 2.2) | `‹ Text x/y ▾ ›` (danh sách nội dung, "+ Nội dung") · Cỡ · Lề · Màu chữ · Khít cao · Audio · Nghe thử (chỉ khi soạn); nền là một nút "Nền ▾" (mục 4); nút hết chỗ vào `⋯` theo độ ưu tiên | căn dọc · thêm nội dung (tối đa 12) · căn ngang · Sửa chữ (Enter) |
+| **Hình** (bản 2.2) | `‹ Hình x/y ▾ ›` (danh sách hình, "+ Hình") · Dạng · Tỉ lệ · Màu nền · Ảnh · Text ("Sửa chữ" / "+ Thêm chữ" trên hình) · Audio · Nghe thử · Trigger · `⋯`. Đổi theo loại của hình đang hiện: Ảnh có Đổi ảnh, Chỉnh khung ảnh; Màu đặc có Màu. "+ Trigger khi bấm" mở popover chia vùng: Quick Trigger cố định (phóng to, hiện Hình / Chữ tiếp theo, mở layer "Bài học"), + Trigger mới, gạch ngang, tối đa 3 trigger mới nhất | viền, bo · hình kế · âm theo hình |
 | **Nút** | Sửa chữ · màu nút · kiểu bấm (`fx.press`) · **+ Trigger khi bấm** · Tạo layer | cỡ · âm · trạng thái Click / Selected / Disabled |
 | **Line** | Màu · độ dày · đầu nét (tròn / vuông) | góc |
 | **Nền** (tấm che) | Màu · độ đậm | Phủ kín khung (khi kín khung thì không dời được) |
 | **Audio** | Nghe thử · Tải âm / Giọng máy · vị trí biểu tượng (4 góc) | — |
+| **Loa ở góc đối tượng có âm** (bấm biểu tượng loa) | Nghe thử · Đổi âm thanh · Vị trí · Gỡ âm (có hỏi) · ← Đối tượng; Panel mở phần Âm thanh | — |
 | **Video** | Tải lên / Link · Tự phát bật / tắt · Nút điều khiển bật / tắt | — |
 | **Icon** | Đổi icon · màu · cỡ | — |
 | **Hotspot** | Dạng chữ nhật / tròn · **+ Trigger khi bấm** · Tạo layer | — |
@@ -38,8 +44,8 @@ Trạng thái: **đã duyệt (13/11/2026), đã vào `SPEC.md` §8.4.1, đã co
 ## 4. Block, con của Block, nhóm, nhiều đối tượng
 | Ngữ cảnh | Nút hiện sẵn | Trong `⋯` |
 |---|---|---|
-| **Block** | Hướng ngang / dọc ✓ · căn (`align`) · **+ Thêm hàng / cột / ô** ✓ · Đặt lại khoảng cách, lề ✓ · nền bật / tắt | Lưu vào "Mẫu của tôi" ✓ · Bỏ Block ✓ · cắt phần tràn · xuống dòng · lề / khoảng (số) |
-| **Con trong Block** (thêm vào menu của loại đó, nhóm riêng) | ↔ Lấp đầy ngang ✓ · ↕ Lấp đầy dọc ✓ · **Tự do trong Block** ✓ · vị trí trong dòng (trước / sau) ＋ | Ra khỏi Block ＋ |
+| **Block** | Hướng ngang / dọc ✓ · căn (`align`) · **+ Thêm hàng / cột / ô** ✓ · Đặt lại khoảng cách, lề ✓ · **Nền ▾** (popover bảng màu theme, có "Không nền", "Theo theme"; dùng chung với Text) | Lưu vào "Mẫu của tôi" ✓ · Bỏ Block ✓ · cắt phần tràn · xuống dòng · lề / khoảng (số) |
+| **Con trong Block** (thêm vào menu của loại đó, nhóm riêng) | Nhóm "Trong Block" là **một nút mở popover** (bản 2.2): ↔ Lấp đầy ngang ✓ · ↕ Lấp đầy dọc ✓ · **Tự do trong Block** ✓ · vị trí trong dòng (trước / sau) · **Ra khỏi Block** (lùi một cấp: lên Block cha, ngay sau Block cũ; không có Block cha thì lên layer đúng chỗ đang hiển thị) | — |
 | **Nhóm** (cùng `group`) | Bỏ nhóm ✓ · Đổi tên nhóm ✓ · Vào trong (nháy đúp) ✓ · Gói vào Block ✓ | — |
 | **Nhiều đối tượng** | Căn 6 hướng ✓ · Chia đều (từ 3) ✓ · Nhóm lại ✓ · Gói vào Block ✓ | Về theme (có xác nhận) |
 
@@ -53,11 +59,16 @@ Trạng thái: **đã duyệt (13/11/2026), đã vào `SPEC.md` §8.4.1, đã co
 | Flashcard | + Mặt đang soạn (Trước / Sau) · kiểu lật | — |
 | Sơ đồ | + Dạng (Spider / Venn / Tree / Flow) · thêm / bớt nhánh, vòng, bước | hướng (Flow) |
 | **Một phần của card** (bấm vào phần) | Sửa chữ · Bật / tắt phần ✓ · ← Card ✓ | phần ảnh: Đổi ảnh, Cắt; phần nút nghe: Tải âm / Giọng máy |
-| **Quiz Card, chung** | Đổi mẫu ✓ · **+ Thêm câu** ✓ · lượt thử · Submit bật / tắt · xáo bật / tắt · Lưu "Mẫu của tôi" | điểm đạt (%) · kiểu phản hồi |
+| **Quiz Card, chung** (bản 2.2) | Đổi mẫu ✓ · **+ Thêm câu** ✓ · **Chấm ▾** (một nút mở popover: lượt thử, Submit bật / tắt, xáo bật / tắt, điểm đạt %) · Lưu "Mẫu của tôi" | kiểu phản hồi |
 | Quiz Card theo dạng | Chọn đáp án: + Thêm đáp án, đặt đáp án đúng · Ghép / kéo thả: + Thêm cặp, thẻ · Điền / gõ: + Thêm đáp án chấp nhận, phân biệt hoa / thường · Đúng / Sai: + Thêm dòng · Gạch chân: sửa câu `[…]` | — |
 | **Quiz đối tượng** (5 loại) | Đáp án đúng · lượt thử · điểm; Quiz vùng bấm: + Hotspot đáp án | số cột, đáp án chấp nhận (Nhập chữ) |
+| **Đáp án của Quiz đối tượng** (Chọn một / Chọn nhiều; bấm vào đáp án của quiz đang chọn) | Đặt là đáp án đúng · + Thêm đáp án · Xóa đáp án · ← Quiz | — |
+| **Hotspot** của Quiz vùng bấm | Đặt là vùng đúng · ← Quiz | — |
+| **Quiz Card nhiều câu** | Ngữ cảnh "câu đang hiện": kiểu câu · thêm đáp án / cặp · đặt đáp án đúng · + Câu · Xóa câu hỏi (có xác nhận). Đang ở một phần của card: nút của cả card vẫn có nhưng nằm trong `⋯` | — |
 
 ## 6. Mốc sau (ghi để khỏi sót; không làm ở đợt này)
+**Cập nhật bản 2.2:** Task đã làm ở mốc 7: quick menu của Task có 5 nút và `⋯` (SPEC §8.4, chi tiết Panel và thao tác ở §6.8). Bảng dưới là gợi ý ban đầu, **không còn là danh sách chính thức** cho Task; hai dòng sau (Task Quiz, ghi chú Layer Bài học) giữ làm ghi chú.
+
 | Ngữ cảnh | Nút gợi ý |
 |---|---|
 | Task (mốc 7) | 1 / 2 màn · đổi bên · tỉ lệ (30/70…70/30) · chấm điểm (không / đúng sai / điểm) · Nhân đôi · Ẩn khỏi menu |

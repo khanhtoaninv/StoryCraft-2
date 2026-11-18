@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Ghi nhận kiểm tay mốc 7 còn mở và đồng bộ QUICK-MENU (phiên 25, 18/11/2026; chỉ tài liệu, chưa code, chưa đổi phiên bản `0.8.5`)
+- **0.7.32:** người dùng báo đã kiểm tay xong 6 việc, kết quả đạt (ký hiệu tắt đã đạt từ 0.7.35). Người dùng không gửi chi tiết từng việc nên không ghi thêm. Hai hạn chế vẫn mở: kéo thả con trong cây vào Hình; con không co theo cỡ Hình.
+- **0.7.21 mục 16** (lỗi còn mở): người dùng báo đã kiểm, kết quả đạt. Đóng mục này.
+- **`docs/QUICK-MENU.md`** đồng bộ với `SPEC.md` bản 2.2 (mục 1, 3, 4, 5, 6 của tệp; nguồn `SPEC.md` §8.4.1 mục 3, 4, 5, 10, 13, 15, 16). Không đổi `SPEC.md`. Khi hai nơi khác nhau thì `SPEC.md` thắng (ghi ở đầu tệp). Mục 9–11 (thảo luận) giữ nguyên.
+- Test: không chạy (chỉ tài liệu).
+
 ## Đợt 0.8.5: mốc 8 đợt 5, đo tải, nối lại, sự kiện mạng (phiên 24, 18/11/2026; lệnh "code đợt 5"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 500/500, máy chủ 15/15, tải 5/5 ×3, trình duyệt 484/484)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 5" và `KIEN-TRUC.md` mục 8.2 luật 4, 5. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch).
 - **`src/core/liveSink.ts`:**
