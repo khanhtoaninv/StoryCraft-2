@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 9 · Chuẩn hóa thao tác dựng bài
 
-**Trạng thái:** bản 2, **chờ duyệt** (18/11/2026, phiên 26). Chưa code.
+**Trạng thái:** bản 3 (18/11/2026, phiên 26). **Q1 đã chốt: phương án Y, với điều kiện không mất tính năng nào** (mục 1.1). Q2–Q4 chờ chốt. Chưa code, chờ lệnh "code".
 - Bản 1 đề xuất 6 đợt, sửa cả 10 thao tác.
 - Bản 2 thu gọn theo ý chủ sản phẩm: các thao tác dựng bài đã tối ưu, nên chỉ **đo một lần để có bằng chứng**, **bỏ nút Cơ bản ↔ Nâng cao** (đã kiểm: gần như rỗng) và **xác nhận không đổi schema**.
 
@@ -44,12 +44,26 @@ Cờ `adv` chỉ được dùng ở 4 chỗ trong `Panel.tsx`. **Toàn bộ nh�
 Lợi: Panel bớt một hàng đầu, bớt một trạng thái ẩn ("trường đâu mất?"), `SPEC.md` đơn giản hơn. Dữ liệu course **không đổi** (chỉ giao diện), bỏ khóa lưu `panel.advanced`.
 Phương án thay thế: **X** = bỏ nút và hiện thẳng 8 trường (Panel Text dài thêm 3–4 hàng); **Z** = giữ nút nhưng chỉ hiện ở Text, Nút, Line, Icon, Audio, Video.
 
+### 1.1. Điều kiện bắt buộc: không mất tính năng nào (chủ sản phẩm, 18/11/2026)
+Bỏ nút chỉ được đổi **chỗ hiện** của trường, không được đổi **khả năng chỉnh** hay **dữ liệu**. Cách bảo đảm:
+1. **Bản đồ trường trước / sau.** Trước khi sửa, kiểm tay mã `Panel.tsx` và ghi vào `docs/DO-BUOC-MOC-9.md` danh sách mọi trường mà Nâng cao đang mở, theo từng loại đối tượng (đã kiểm 8 trường, mục 1). Sau khi sửa, mỗi trường phải có chỗ hiện tương ứng.
+2. **Bài kiểm trình duyệt mới (đợt 2), mỗi loại đối tượng có trường ở Nâng cao:**
+   - Text, Nút: mở "Hiệu ứng chữ", đổi Viền chữ, Màu viền chữ, Bóng chữ; Độ đậm. Đọc lại dữ liệu đúng giá trị.
+   - Line: Đầu nét, Độ đậm. Icon, Audio, Video: Độ đậm.
+   - Con theo luồng trong Block / Card: Rộng, Cao nhỏ nhất / lớn nhất.
+   - Hình, Nền, Hotspot, Block, Quiz: Panel **không mất** hàng nào so với hiện tại (so danh sách hàng trước / sau).
+3. **Dữ liệu course không đổi:** cùng thao tác thì cùng gói thay đổi (patch). Bài kiểm chạy một chuỗi chỉnh trước và sau, so kết quả giống nhau.
+4. **Chỉnh nhiều đối tượng cùng lúc** (chọn nhiều, giá trị lẫn lộn) vẫn chỉnh được 8 trường như cũ.
+5. **Quick menu và phím tắt không đổi** (Đầu nét ở quick menu Line vẫn còn).
+6. Có trường nào không giữ được thì **dừng và báo**, không tự bỏ.
+7. Bài kiểm cũ ở `bo-sung.spec.ts` và `m3-block.spec.ts` được sửa **chỉ phần bấm nút**, không bỏ phần kiểm giá trị.
+
 ## 2. Mục tiêu và đợt
 
 | Đợt | Bản | Nội dung | Thước đo đạt / không đạt |
 |---|---|---|---|
 | **1** | `0.9.1` | **Bộ đo bước** (chỉ bật khi kiểm) cho 10 thao tác và bài mẫu chuẩn; ghi bảng số vào `docs/DO-BUOC-MOC-9.md`. Không đổi hành vi app. | Mỗi thao tác có số đo, chạy 3 lần ra cùng số; bản build thật không có bộ đếm. |
-| **2** | `0.9.2` | **Bỏ nút Cơ bản ↔ Nâng cao** theo phương án Y; sửa 3 bài kiểm, ghi "Đề nghị sửa đặc tả". Thao tác nào số đo đợt 1 cho thấy còn dài bất thường thì sửa kèm. | Không còn nút; 8 trường vẫn chỉnh được; trình duyệt xanh. |
+| **2** | `0.9.2` | **Bỏ nút Cơ bản ↔ Nâng cao** theo phương án Y; sửa 3 bài kiểm, ghi "Đề nghị sửa đặc tả". Thao tác nào số đo đợt 1 cho thấy còn dài bất thường thì sửa kèm. | Không còn nút; 8 trường vẫn chỉnh được (bài kiểm mục 1.1 xanh); dữ liệu không đổi; trình duyệt xanh. |
 | **3** | `0.9.3` | **Giới hạn bước vào hồi quy** (tệp số bước tối đa mỗi thao tác, lấy từ đợt 1) và **kiểm schema không đổi** (không đổi `formatVersion` 9 nếu chưa ghi nhật ký). | Kiểm đỏ khi bước tăng hoặc schema đổi. |
 | **4** | (tay) | **Nghiệm thu:** 1 giáo viên chưa dùng app dựng bài mẫu chuẩn (1 slide, 1 bài học, 3 Task, 1 FreeQuiz) trong 15 phút. | Đạt chỉ tiêu thời gian. |
 
@@ -77,7 +91,7 @@ Nếu đợt 3 phát hiện điểm nào **bắt buộc** đổi cấu trúc th�
 ## 5. Còn cần chủ sản phẩm chốt
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Phương án Panel: **Y** (bỏ nút, mục gập "Hiệu ứng chữ"), X hay Z? | Y |
+| Q1 | Phương án Panel | **Đã chốt: Y**, kèm điều kiện mục 1.1 |
 | Q2 | Thao tác 1 "tạo slide từ mẫu" chưa có (mẫu slide thuộc mốc 10): đo "thêm slide mới có sẵn Layer Bài học" thay thế? | Đồng ý |
 | Q3 | Ai bấm giờ bài mẫu chuẩn 15 phút (1 giáo viên), khi nào? | Một lần, sau đợt 3 |
 | Q4 | Ctrl K giữ ở mốc 10? | Giữ |
