@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.8.2: mốc 8 đợt 2, player phát sự kiện (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.8.2: mốc 8 đợt 2, player phát sự kiện (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 471/471, trình duyệt 481/481)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 2" và `SU-KIEN-HOC-TAP.md` mục 3–4. Đã chạy `tsc -b`, `eslint`, `prettier`; chưa chạy kiểm.
 - **`src/player/runtime.ts`:** `Host.log?: SessionLog` (chỉ chế độ Dạy truyền; trình soạn và Xem trước không có nên không phát gì). Bộ máy phát:
   - `slide.enter` (`x.from`), `slide.leave` (`ms` từ lúc vào slide), khi chuyển slide và khi kết thúc buổi.
@@ -24,9 +24,13 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 2" và `SU-KIEN-HOC-TAP.md` m�
   7. Âm không gắn đối tượng (trigger phát một tệp bằng giá trị) không ghi, vì A2 bắt buộc `obj`.
   8. `layer` của sự kiện quiz / media là layer chứa đối tượng; đối tượng ở layer nền thì `null`.
 - **Dữ liệu cá nhân:** thu gì: thao tác của giáo viên khi dạy trên máy (slide, Task, câu trả lời bấm thử, thời gian), không có tên, không có chữ Take note. Ai xem: chỉ người dùng máy đó. Lưu bao lâu: 90 ngày (đợt 1).
-- Phiên bản: `0.8.1` → `0.8.2`. Test: chưa chạy.
+- **Kết quả chạy test (18/11/2026, chung cho đợt 1 và 2):** lần đầu xanh, không sửa mã. Đơn vị 471/471 (449 cũ + 22 mới); trình duyệt 481/481 (476 cũ + 5 mới); `tsc -b` sạch. Số kiểm cũ không giảm.
+  - Số đo đợt 1 #5: ghi 1000 sự kiện mất 138 ms (ngưỡng < 1000 ms).
+  - Số đo đợt 2 #6: một lần chuyển slide + trả lời, không ghi 0,14 ms, có ghi 0,15 ms (ngưỡng chậm thêm ≤ 5 ms).
+  - Số đo đợt 2 #7 (H3), kịch bản trên `course-mau.json`: 15 sự kiện, cỡ trung bình **285 byte**, **5 sự kiện / slide** (3 slide). Dùng cho đợt 5 tính lại 12 GB / năm.
+- Phiên bản: `0.8.1` → `0.8.2`. Test: đạt (xem trên).
 
-## Đợt 0.8.1: mốc 8 đợt 1, lớp sự kiện cục bộ (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.8.1: mốc 8 đợt 1, lớp sự kiện cục bộ (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 471/471, trình duyệt 481/481)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 1" và `SU-KIEN-HOC-TAP.md`. Đã chạy `tsc -b`, `eslint`, `prettier`; chưa chạy kiểm đơn vị / trình duyệt.
 - **`src/core/events.ts` (mới):** kiểu `LearnEvent` (khuôn A2, `v = 1`), danh sách 14 `verb`, `checkEvent` (trả lỗi đầu tiên hoặc null; kiểm trường chung và trường bắt buộc theo `verb`), `makeEvent(ctx, seq, verb, fields, tc)` (`t = null`, máy chủ điền sau), `EventSink { emit, flush }`, `EventStore { append, list, purgeExpired }`, `BatchSink` (ghi theo lô: đủ 50 sự kiện hoặc sau 1 giây), `MemoryEventStore`, `MemoryEventSink`, `SessionLog` (giữ ngữ cảnh buổi, đánh `seq` từ 1, đồng hồ thay được, `open` phát `session.start`, `close` chạy việc đăng ký trước rồi phát `session.end`, chỉ một lần), `localCtx(course)` (ngữ cảnh cục bộ: `actor = "local"`, vai giáo viên, chưa có trường / lớp).
 - **`src/core/storage.ts`:** `DB_VERSION` 2 → 3, thêm kho `events` (khóa tự tăng, đọc đúng thứ tự ghi); nâng bản chỉ tạo kho thiếu, không đụng course / Take note. `IndexedDbEventStore`: ghi thêm cả lô trong một giao dịch; `purgeExpired` xóa theo cả buổi.
@@ -39,7 +43,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 1" và `SU-KIEN-HOC-TAP.md`. Đ
   3. `checkEvent` trả chuỗi lỗi (tên trường) thay vì true / false, để báo rõ khi kiểm.
   4. Ghi lỗi IndexedDB thì bỏ qua lô đó, không làm hỏng buổi dạy.
 - **Dữ liệu cá nhân:** thu gì: các sự kiện của buổi dạy trên máy (id, không có tên; `actor = "local"`). Ai xem: chỉ người dùng máy đó (chưa có màn xem; mốc 13). Lưu bao lâu: 90 ngày, tự xóa khi mở app.
-- Phiên bản: `0.7.35` → `0.8.1`. Test: chưa chạy.
+- Phiên bản: `0.7.35` → `0.8.1`. Test: đạt (kết quả ở mục "Đợt 0.8.2").
 
 ## Duyệt mục D lộ trình và ghi nhận ý định về game (phiên 24, 18/11/2026; chỉ tài liệu, chưa code, chưa đổi phiên bản)
 - **Duyệt:** mục 0.6.x còn chờ (0.6.16–0.6.19) và "kiểm tay lần 4": người dùng báo đã duyệt. Mục D của `DE-XUAT-LO-TRINH-HE-THONG.md`: đồng ý toàn bộ **trừ mục game** (xem dưới): D1 + R2 không dùng Postgres (đã chốt ở Q1 kế hoạch mốc 8), học sinh vào bằng mã lớp + PIN (Q2), chu kỳ chụp ảnh và thời hạn lưu do trường đặt, nhà cung cấp giọng / AI (chốt ở mốc 15), chỉ tiêu mốc 9 (chốt ở mốc 9), worksheet (repo riêng, bàn sau), bốn "Tự quyết" (nét vẽ theo buổi và slide / Task; tài nguyên giáo viên tự thêm gắn giáo viên + bài; nội dung game nạp bằng bảng và Excel; sáu tính năng "một chạm").
