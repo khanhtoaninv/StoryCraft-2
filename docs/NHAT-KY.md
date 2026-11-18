@@ -4,12 +4,12 @@
 - **Phiên bản app:** `0.7.31`. Lần chạy test gần nhất (18/11/2026, `0.7.31`, phiên 22): đơn vị 439/439; trình duyệt 465/465 (xanh). `icon-note.spec.ts:43` không phải chập chờn mà là lỗi thật: ô "Kiểu khối" (`setKind` ở `DocEditor.tsx`) lấy khối từ state `cur` còn chậm sau lần bấm sang khối khác nên đổi nhầm khối; đã sửa để đọc thẳng vùng chọn (`selBlock()`).
 - **Mốc:** 0–6 xong. Mốc 7 đang dở, sắp đóng (đợt 7.1–7.10, FreeQuiz `0.7.28`, Audio `0.7.29`). Lộ trình hệ thống mốc 8–17 **đã duyệt (18/11/2026)**; `SPEC.md` bản 2.0 và `KE-HOACH-DUNG.md` đã cập nhật.
 - **Việc đã làm (phiên 22, 18/11/2026):** sửa lỗi thật `setKind` (`0.7.31`), kiểm xanh 439/439 và 465/465; người dùng kiểm tay FreeQuiz `0.7.28`, Audio `0.7.29`, hover loa và ảnh mẫu B2 (icon 4, 5): **"ổn"**; người dùng **duyệt lộ trình mốc 8–17** kể cả các mục "Tự quyết" ở mục D của đề xuất; đã áp mục C vào `SPEC.md` (bản 2.0: §0, §6.12, §10.3, §11.1, §13 mục 11–16, §14, §15–§20 mới) và thay mốc 8, 9 cũ của `KE-HOACH-DUNG.md` bằng mốc 8–17 (mốc 7 thêm phần "Đóng mốc"). Thu ý kiến từ doc "Ý kiến sau 0.7.31" (xem mục "Ý kiến phiên 22" bên dưới): 1 lỗi và 6 việc muốn làm; **chưa code**.
-- **Việc dở dang / bước kế tiếp:** (a) **chờ lệnh "code"** cho các việc ở "Ý kiến phiên 22": lỗi khung nhảy khi chọn đối tượng thò ra ngoài khung (đã tái hiện và tìm nguyên nhân, chưa sửa), rồi 6 việc 1–6; mục 4–6 (Quick menu Khối hình, Block mọi cấp, chế độ Block) đổi hành vi nên đã ghi "Đề nghị sửa đặc tả", chờ duyệt; (b) đóng mốc 7: duyệt các "Tự quyết" (0.7.21–0.7.31) và "Đề nghị sửa đặc tả" còn chờ của mốc 7 (hai kiểm chập chờn đã xong, kiểm tay đã ổn); (c) mốc 8 (nền hệ thống) bắt đầu sau khi chủ sản phẩm duyệt đóng mốc 7; (d) còn mở ở mục D của đề xuất (chốt khi tới mốc): D1 hay Postgres, chỉ tiêu mốc 9, ai nạp nội dung game, danh sách game đầu, nhà cung cấp giọng / AI; (e) worksheet: repo riêng, bàn sau.
+- **Việc dở dang / bước kế tiếp:** (a) **chờ lệnh "code"** cho các việc ở "Ý kiến phiên 22": lỗi khung nhảy khi chọn đối tượng thò ra ngoài khung (đã tái hiện và tìm nguyên nhân, chưa sửa), rồi 6 việc 1–6 (đặc tả đã sửa ở bản 2.1; các chỗ "Tự quyết" của người dùng cần xem lại, đặc biệt mục 4 và 6); (b) đóng mốc 7: duyệt các "Tự quyết" (0.7.21–0.7.31) và "Đề nghị sửa đặc tả" còn chờ của mốc 7 (hai kiểm chập chờn đã xong, kiểm tay đã ổn); (c) mốc 8 (nền hệ thống) bắt đầu sau khi chủ sản phẩm duyệt đóng mốc 7; (d) còn mở ở mục D của đề xuất (chốt khi tới mốc): D1 hay Postgres, chỉ tiêu mốc 9, ai nạp nội dung game, danh sách game đầu, nhà cung cấp giọng / AI; (e) worksheet: repo riêng, bàn sau.
 - **Thảo luận chưa chốt (từ phiên 20):** Panel "Cơ bản ↔ Nâng cao" (tạm chưa động vào); bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2). FreeQuiz chưa làm (theo thiết kế): kéo từ vào ô trống; đảo vị trí giữa các câu.
 - **Git (đóng phiên 21, 18/11/2026):** đẩy nhánh `claude/confident-bell-9sps33` và gộp vào `origin/main` (fast-forward). Phiên sau lấy `origin/main`.
 - **Đợt dùng thử theo đối tượng:** không đổi (doc gốc `QU5p…` rev 5675, checklist `Fj36…` rev 2174; xem `docs/Y-KIEN-DUNG-THU.md`).
 
-## Ý kiến phiên 22 (18/11/2026, doc "Ý kiến sau 0.7.31"; đã thu thập và hiểu, CHƯA CODE)
+## Ý kiến phiên 22 (18/11/2026, doc "Ý kiến sau 0.7.31"; ĐÃ ÁP vào `SPEC.md` bản 2.1 theo lệnh "sửa đặc tả"; CHƯA CODE)
 Người dùng xác nhận: mục 1 (FreeQuiz, Audio, hover loa) và 2 (ảnh mẫu B2) đều "ổn"; duyệt lộ trình (đã áp, xem trên). Mục 5 (Block mọi cấp) và mục 6 (chế độ Block) là **hai việc riêng**.
 ### Lỗi
 - **Khung nhảy khi chọn đối tượng thò ra ngoài khung bài.** Đã tái hiện bằng trình duyệt thật (thanh cuộn kiểu cổ điển như Windows): đối tượng vượt khung bài đủ xa thì khi chọn, khung chọn / tay nắm kéo dài vùng cuộn của `.stage` (`overflow: auto`) nên hiện thanh cuộn và màn thao tác lệch lên khoảng 7,5 px (canvas y 263 → 255,5); bỏ chọn thì lệch lại. Nguyên nhân: `overflow-clip-margin` của `.stage__sizer` không chặn phần mở rộng vùng cuộn. Hướng sửa (chờ lệnh "code"): không cho khung chọn nằm ngoài vùng cuộn của `.stage`, hoặc giữ chỗ thanh cuộn ổn định; kèm kiểm trình duyệt đo vị trí canvas trước / sau khi chọn.
@@ -20,7 +20,15 @@ Người dùng xác nhận: mục 1 (FreeQuiz, Audio, hover loa) và 2 (ảnh m�
 4. **Quick menu Khối hình:** trên cùng các Quick Trigger (Phóng to, Hiện Hình/Chữ tiếp theo, Layer "Bài học", không liệt kê Task); kế đó "+ Trigger mới"; gạch ngang; dưới cùng tối đa 3 trigger mới nhất liên quan đến hình.
 5. **Block trong Task:** block cấp nào cũng tạo được bố cục (hiện chỉ Block gốc).
 6. **Chế độ Block cho Khối hình:** nút bật / tắt trong menu; bật thì đặt thêm hình, text, icon vào trong khung của khối hình hiện tại (áp mọi Hình 1, 2…); hình chính, hình thêm, icon thêm, text thêm đều hiển thị trong một khung block của hình chính; phóng to thì mọi đối tượng phóng theo, riêng hình chính vẫn thu phóng và kéo tâm như hiện tại. Cách xử lý khi tắt chế độ: người dùng để Claude đề xuất.
-Các mục 4–6 đổi hành vi so với đặc tả: sẽ ghi "Đề nghị sửa đặc tả" chi tiết khi thảo luận chốt phương án.
+### Đã áp vào `SPEC.md` bản 2.1 (người dùng ra lệnh "sửa đặc tả" 18/11/2026) và các chỗ Claude tự quyết (chờ duyệt)
+- **Mục 1:** §5.3 mới (FreeQuiz; gom nội dung hai đề nghị FreeQuiz cũ vốn đã code ở 0.7.25–0.7.28 và đã được người dùng kiểm tay) + Panel hàng ô tích + Quick menu `‹ Câu x/y ▼ ›`. **Tự quyết:** `‹` `›` đi câu trước / sau; bấm `Câu x/y ▼` mở danh sách câu và "+ Câu mới" ở cuối.
+- **Mục 2:** §8.3: "Note", "Vùng bấm" (thêm FreeQuiz vào danh sách Quiz); §5.2. **Tự quyết:** chỉ đổi nhãn trên menu / Panel, thuật ngữ đặc tả và dữ liệu vẫn là Icon Note, Quiz vùng bấm.
+- **Mục 3:** §8.5 (sau dòng "Về theme"): ký hiệu tắt. **Tự quyết:** `[1]`, `[T1]` → ô số / "Task 1"; `(a)` → chữ trong vòng tròn; thẻ `<span data-tag="box|task|ans">`; Ctrl Z / Backspace hoàn lại chữ thô. Hình minh họa tự dựng và kiểm khi code.
+- **Mục 4:** §8.4.1 mục 15: popover trigger của Hình chia vùng. **Tự quyết:** "Tiếp theo" ở dòng 2 của người dùng được hiểu là "Hiện Hình / Chữ tiếp theo" (đã có ở vùng trên); layer Task thêm qua "+ Trigger mới".
+- **Mục 5:** §6.5 và bảng Panel §8.5: mẫu bố cục áp vào mọi cấp Block trong Task.
+- **Mục 6:** §3 (sau "Kiểu riêng từng khối"): chế độ Block của Hình. **Tự quyết (người dùng giao "tùy bạn"):** tắt chế độ thì các đối tượng đã thêm giữ nguyên, chỉ không thả thêm được; con là `parent` = Hình, `free: true`; cờ chung cho mọi Hình 1, 2…; `formatVersion` giữ nguyên (khóa mới tùy chọn, nới ràng buộc `parent` của schema).
+- **§13 mục 17:** tiêu chí nghiệm thu bản 2.1. Còn **chưa đồng bộ** `docs/QUICK-MENU.md` (bản thảo) với mục 1, 4, 6: làm khi code.
+- Chưa áp: các "Đề nghị sửa đặc tả (0.7.23)", "(0.7.24)" và "kéo trên màn thao tác" (vẫn chờ duyệt, xem các mục tương ứng).
 
 ## Phiên 21 (18/11/2026): lộ trình hệ thống (thảo luận; chưa code, chưa sửa `SPEC.md`)
 ### Đề nghị sửa đặc tả: lộ trình hệ thống mốc 8–17 (ĐÃ DUYỆT 18/11/2026, ĐÃ ÁP vào `SPEC.md` bản 2.0 và `KE-HOACH-DUNG.md`)
@@ -30,7 +38,7 @@ Chủ sản phẩm chốt: học sinh mỗi em một máy; dạy có mạng; c�
 ## Phiên 19 (17/11/2026): thiết kế Quiz Freedom (thảo luận; chưa code, chưa sửa `SPEC.md`)
 Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong cùng đợt.
 
-### Đề nghị sửa đặc tả: Quiz Freedom (§5.2, §3 Text, schema)
+### Đề nghị sửa đặc tả: Quiz Freedom (§5.2, §3 Text, schema) (phần cốt lõi ĐÃ ÁP gọn vào `SPEC.md` §5.3 bản 2.1; chi tiết dữ liệu ở schema)
 1. **Bản chất.** Freedom là loại Quiz đối tượng thứ 6 (`type: "freedom"`). Nó **không có khung, không có quy cách trình bày, không tự vẽ câu hỏi hay đáp án**. Người dùng tự dựng và xếp câu hỏi, đáp án bằng đối tượng thường; Freedom chỉ gắn tương tác lên các đối tượng đó: chọn, chấm, đánh dấu đúng / sai, đảo ngẫu nhiên, mở đáp án. Mọi câu hiện cùng lúc trên layer (không lật câu như Quiz Card). Giống Quiz vùng bấm (trỏ tới Hotspot có sẵn) nhưng trỏ tới đối tượng bất kỳ.
 2. **Phần Freedom tự vẽ** (lấy token của Quiz Card, cùng cấp chữ / màu): lớp đánh dấu trên đối tượng đáp án (đang chọn, đúng, sai, ✓ ✗), nút Submit, icon mở đáp án, dòng phản hồi cạnh Submit; đường nối (Ghép cặp), số thứ tự (Sắp xếp).
 3. **Đáp án được trỏ tới:** mọi đối tượng trong cùng layer **trừ Content Card, Quiz Card** (và trừ Quiz đối tượng khác). Có thể là:
@@ -72,7 +80,7 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 - **Lần 3 `0.7.27`:** Ghép cặp, Sắp xếp, Phân loại.
 - Mỗi lần: kiểm đơn vị + `e2e/freedom.spec.ts` (viết, chưa chạy), tăng phiên bản, commit, dừng.
 
-### Đề nghị sửa đặc tả: FreeQuiz (người dùng kiểm tay 18/11/2026; CHỜ DUYỆT, chưa sửa `SPEC.md`, chưa code)
+### Đề nghị sửa đặc tả: FreeQuiz (người dùng kiểm tay 18/11/2026; ĐÃ ÁP vào `SPEC.md` §5.3 bản 2.1; đã code ở 0.7.28)
 Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người dùng nhập; các mục dưới chép đúng ý người dùng. Người dùng đã tick đạt toàn bộ mục A–I của checklist.
 1. **Tên gọi:** đổi Freedom thành **FreeQuiz đồng bộ ở mọi nơi** (người dùng chốt "đổi luôn", 18/11/2026, sau khi giao tự quyết "miễn sao app vận hành tốt, nhất quán, ổn định"). Gồm:
    - **Dữ liệu:** `type` `"freedom"` → `"freequiz"`; tăng `formatVersion` lên 9; viết hàm chuyển 8 → 9 đổi `type` trong mọi layer (kể cả layer Task); cập nhật `course.schema.json`, `course-mau.json`, `course-thu-nghiem.json`.
@@ -1408,3 +1416,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 22): **bản 0.7.30**: sửa kiểm chập chờn `icon-note.spec.ts:43` và `dung-thu-1.spec.ts` B1-05 (đọc ngay sau thao tác nên đua với lần ghi; đổi sang `expect.poll`). Hover loa (D2 / A5) đã code từ `0.7.23` / `0.7.29`, còn chờ người dùng kiểm tay; ảnh mẫu B2 chờ người dùng trả lời. Typecheck, lint, prettier qua; chưa chạy test.
 - 18/11/2026 (phiên 22): **bản 0.7.31**: sửa lỗi thật của trình soạn: ô "Kiểu khối" đổi nhầm khối khi vừa bấm sang khối khác (nay đọc thẳng vùng chọn). Chạy test: đơn vị 439/439, trình duyệt 465/465.
 - 18/11/2026 (phiên 22): **chỉ tài liệu, không đổi mã (giữ `0.7.31`)**: người dùng duyệt lộ trình mốc 8–17 và các "Tự quyết" kèm theo; `SPEC.md` lên bản 2.0, `KE-HOACH-DUNG.md` thay mốc 8, 9 cũ bằng mốc 8–17; thu ý kiến dùng thử (1 lỗi, 6 việc) và tái hiện lỗi khung nhảy; chưa code.
+- 18/11/2026 (phiên 22): **chỉ tài liệu (giữ `0.7.31`)**: người dùng ra lệnh "sửa đặc tả"; `SPEC.md` lên bản 2.1 (§5.3 FreeQuiz, §3 chế độ Block của Hình, §5.2 / §8.3 đổi tên menu, §6.5 bố cục mọi cấp Block, §8.4.1 trigger nhanh của Hình, §8.5 ký hiệu tắt Text, §13 mục 17). Chưa code, chưa chạy test.

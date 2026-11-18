@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.0 (18/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.1 (18/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -284,9 +284,19 @@ Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đ�
 
 - **Nền, viền, bóng:** mọi khối Hình, Icon, Audio, Video (và Icon Note, Text, Nút, Block) đều chỉnh được nền, viền, bóng: cùng tên ô, cùng loại điều khiển, cùng chỗ ở Panel, mặc định theo theme, có "Về theme" từng ô. Lưu trong `style` của đối tượng. Sau này sẽ quy chuẩn thành các **set** (bộ kiểu đặt tên sẵn, chọn một lần); chưa làm.
 - **Kiểu riêng từng khối (Hình, Text; bản 1.11, `formatVersion` 7):** Khối 1 ghi vào `style` (kiểu chung); khối n > 1 ghi vào `looks[n]`, khóa nào chưa chỉnh thì theo Khối 1. Khối mới theo Khối 1 cho tới khi chỉnh riêng. Nút **Đồng bộ với Khối 1** xóa chỉnh riêng (nền, viền, bo, bóng, độ đậm) để theo lại Khối 1. Hình có ảnh vẫn giữ màu nền dưới ảnh; bỏ ảnh thì hiện lại màu nền. Chọn nhiều Hình: phần Nền chỉnh chung ở mục Định dạng.
+- **Chế độ Block của Hình (bản 2.1):** menu của Hình có nút bật / tắt **Block** (`config.blockMode`, mặc định tắt; một cờ chung, áp cho mọi Hình 1, 2… của đối tượng).
+  - **Bật:** có thể đặt thêm **hình, text, icon khác** vào trong khung của Hình (kéo thả vào khung, hoặc dán / chèn khi đang chọn Hình). Các đối tượng này là **con** của Hình (`parent` = id Hình, `free: true`, `x, y` tương đối góc khung Hình, hiện trên Hình). Quan điểm: Hình chính, hình thêm, icon thêm, text thêm đều **hiển thị trong một khung block của hình chính**.
+  - **Phóng to:** khi Hình phóng to (trigger "Phóng to"), mọi con **phóng theo** cùng tỉ lệ. Riêng ảnh của Hình chính vẫn thu phóng và kéo tâm (`img.items[i].crop`) như hiện tại, không ảnh hưởng con.
+  - **Tắt:** các con đã thêm **giữ nguyên** (vẫn là con, vẫn hiện, vẫn chạy trigger); chỉ **không thả thêm con mới** vào Hình. Không mất dữ liệu khi bật / tắt; hiện ở thanh bên dạng cây dưới Hình. Xóa Hình thì hỏi xác nhận kèm số con (§8.8).
+  - Con của Hình khác Block §2.9: không dàn trang tự động, chỉ đặt bằng `x, y`; Hình không thay được Block.
+  - Dữ liệu: `config.blockMode` là khóa mới tùy chọn; ràng buộc `parent` của schema nới cho Hình; hàm chuyển không cần đổi dữ liệu cũ.
 - **Công thức tự động (bản 1.11):** bo = clamp(round(s × 0,12), 4, 48) và không quá s / 2; viền = clamp(round(s / 80), 2, 6); s = cạnh ngắn của đối tượng. Chỉ áp khi người soạn chưa chỉnh tay (ô đáp án Quiz: cạnh ngắn đo lúc vẽ). Khối có màu nền riêng và chưa chọn màu viền / bóng thì viền, bóng suy từ màu nền.
 - Thêm đối tượng: bấm nút trên thanh công cụ (chèn giữa khung, cỡ M), hoặc kéo nút vào vị trí trên màn thao tác. Dán ảnh / kéo tệp ảnh vào khung tạo Hình.
 - "↺ Về theme": xóa mọi chỉnh riêng của đối tượng (có xác nhận khi chọn nhiều).
+- **Ký hiệu tắt trong Text (bản 2.1):** khi sửa chữ trong Text, gõ ký hiệu rồi đóng ngoặc thì tự đổi thành nhãn nhỏ nằm trong dòng chữ (Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô):
+  - `[1]`, `[2]`… → **ô số**: ô chữ nhật bo góc, nền màu chủ đạo của theme (`color.primary`), chữ tương phản, bên trong là số; `[T1]`, `[T2]`… → cùng kiểu ô, bên trong là "Task 1", "Task 2" (dùng cho tiêu đề).
+  - `(a)`, `(b)`, `(c)`… (một chữ cái) → **ô đáp án**: chữ cái nằm trong vòng tròn (viền hoặc nền màu chủ đạo).
+  - Lưu trong chuỗi `text` bằng thẻ cố định `<span data-tag="box|task|ans">…</span>` (thẻ lạ vẫn bị bỏ qua; `formatVersion` giữ nguyên); màu, bo, cỡ chỉ lấy từ token theme (cỡ theo chữ xung quanh); nhãn đọc / chấm điểm như chữ thường. Ví dụ mẫu: ô vuông bo góc nền tối chứa "2" cạnh chữ "Pick the best answer".
 
 ---
 
@@ -356,7 +366,16 @@ Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, m�
   - Mọi khóa mới đều tùy chọn; dữ liệu cũ không đổi (`formatVersion` giữ nguyên).
 
 ### 5.2 Quiz đối tượng (giữ trong nền tảng)
-Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tượng tự đặt: **Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm** (vùng đáp án là các Hotspot). Cấu hình: đáp án đúng, lượt thử, điểm, số cột; Text Entry có danh sách đáp án chấp nhận và tùy chọn phân biệt hoa / thường. Phát cùng các sự kiện như Quiz Card.
+Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tượng tự đặt: **Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Vùng bấm** (tên cũ "Quiz vùng bấm"; vùng đáp án là các Hotspot) và **FreeQuiz** (mục 5.3). Cấu hình: đáp án đúng, lượt thử, điểm, số cột; Text Entry có danh sách đáp án chấp nhận và tùy chọn phân biệt hoa / thường. Phát cùng các sự kiện như Quiz Card.
+
+### 5.3 FreeQuiz (bản 2.1; đã code ở 0.7.25–0.7.28, người dùng kiểm tay 18/11/2026)
+- **Bản chất:** loại Quiz đối tượng (`type: "freequiz"`; bản 8 tên `freedom`, hàm chuyển 8 → 9, `formatVersion` 9) **không có khung, không tự vẽ câu hỏi hay đáp án**. Người soạn dựng câu hỏi và đáp án bằng đối tượng thường; FreeQuiz gắn tương tác lên chúng: chọn, chấm, đánh dấu đúng / sai, đảo ngẫu nhiên, mở đáp án. Mọi câu hiện cùng lúc trên layer. Phát `correct` / `wrong` / `complete` như Quiz Card; trong Task chỉ đúng / sai (§6.13).
+- **Đáp án trỏ tới:** đối tượng lẻ hoặc nhóm trong cùng layer; **Content Card chọn được, Quiz Card và Quiz đối tượng khác không**. Ô chọn đáp án ở Panel hiện cây nhóm. Xóa hoặc tách nhóm đối tượng đang là đáp án thì hỏi (§8.8) rồi gỡ khỏi câu.
+- **Sáu kiểu câu** (`questions[i].kind`): Chọn một (`pickOne`), Chọn nhiều (`pickMany`), Điền (`fill`; ô trống trong Text, ô nhập **co giãn theo chữ gõ**, chưa gõ thì một độ rộng cố định), Ghép cặp (`match`, bấm hai đầu, vẽ đường nối), Sắp xếp (`order`, bấm lần lượt gắn số), Phân loại (`sort`, kéo vật thả vào vùng; chỉ khi dạy). Đảo ngẫu nhiên theo câu: hoán đổi vị trí đáp án trong câu. Chưa làm: kéo từ vào ô trống; đảo vị trí giữa các câu.
+- **Submit** (`config.submit`): **Theo câu** (nút nhỏ mỗi câu, kéo dời được) hoặc **Toàn trang** (một nút, tổng điểm các câu). Cạnh nút có icon mở đáp án (bóng đèn) và nút làm lại. **Chọn một luôn có nút Làm lại** sau mỗi lần Submit.
+- **Panel (bản 2.1):** hai mục **Cấu hình** và **Câu hỏi**. Cấu hình: hàng **Submit** [Theo câu | Toàn trang] và **một hàng hai ô tích** `☐ Nút làm lại ☐ Ẩn đáp án` (cùng kiểu hàng "Ẩn lúc đầu · Khóa" của mục Định dạng; mặc định cả hai tick; tick "Ẩn đáp án" thì ẩn luôn bóng đèn). Câu hỏi: chi tiết từng câu; Chọn một / Chọn nhiều có ô tích đáp án đúng đứng đầu dòng, không có chữ "Đúng".
+- **Quick menu (bản 2.1):** nút chính dạng **`‹ Câu x/y ▼ ›`**: `‹` `›` đi tới câu trước / sau (Panel cuộn tới câu đó); bấm vào `Câu x/y ▼` mở popover **danh sách các câu hiện có** (bấm một câu để tới câu đó) kèm nút **`+ Câu mới`** ở cuối. Không còn mục "Theo câu" riêng ở Quick menu. Nút Panel đưa phần câu liên quan lên trên trong Panel.
+- **Dữ liệu `config`:** `{ submit: "question" | "page", retry (mặc định true), hideAnswer (mặc định true), questions: [{ id, kind, shuffle, tries, points, btn, options, correct, blanks, caseSensitive, pairs, items, zones, answer }] }`; tham chiếu = `{ obj }` | `{ group }` | `{ obj, blank }`; ô trống trong Text là thẻ `<span data-blank data-ans>`. Chi tiết ở `schema/course.schema.json`.
 
 ---
 
@@ -447,7 +466,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Đổi khung nội dung của layer bài học: Block gốc của **mọi Task con** đổi theo, trong **một bước hoàn tác**.
 - Trong Block gốc người soạn tự lồng Block (hàng, cột, lưới) và thả đối tượng; đối tượng cần đặt tùy ý thì bật **"Tự do trong Block"** (mục 2.9): đặt bằng `x, y` trong Block, chồng lên được, kéo thả trên màn thao tác.
 - Đối tượng dùng được: mọi đối tượng nền tảng (Text, Hình, Âm, Video, Nút, Icon…), Content Card, Quiz Card, Quiz đối tượng.
-- **Mẫu bố cục** áp vào Block gốc (nút có hình ở Panel Task): 1 màn; 2 màn 30/70, 40/60, 50/50, 60/40, 70/30 (kèm "⇄ Đổi bên"); 3 hàng; lưới 2×2. Áp mẫu chỉ xếp lại đối tượng **trong luồng**; đối tượng tự do giữ chỗ. Đổi sang mẫu làm đổi cây Block thì hỏi trước (nói rõ không mất đối tượng). Không lưu "số màn" thành trường dữ liệu.
+- **Mẫu bố cục** áp vào Block gốc (nút có hình ở Panel Task) và (**bản 2.1**) **vào bất kỳ Block nào trong Task**: chọn một Block con thì Panel Block có mục **Bố cục Block** với cùng bộ mẫu và "⇄ Đổi bên", áp vào chính Block đó (Block gốc vẫn khóa vị trí; Block con kéo, đổi cỡ như thường); lồng được nhiều cấp, mỗi cấp một mẫu. Bộ mẫu: 1 màn; 2 màn 30/70, 40/60, 50/50, 60/40, 70/30 (kèm "⇄ Đổi bên"); 3 hàng; lưới 2×2. Áp mẫu chỉ xếp lại đối tượng **trong luồng**; đối tượng tự do giữ chỗ. Đổi sang mẫu làm đổi cây Block thì hỏi trước (nói rõ không mất đối tượng); với Block con, mẫu chỉ ảnh hưởng phần bên trong Block đó. Không lưu "số màn" thành trường dữ liệu.
 - **Báo tràn** như mục 2.9; khi dạy phần tràn khỏi khung bị cắt.
 - Task tự do mới tạo có sẵn Block gốc kèm một Text tiêu đề "Task mới".
 
@@ -496,7 +515,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 | Lesson plan | Trình soạn dùng chung (§6.12: kiểu chữ, danh sách, checklist, đường kẻ, bảng tối giản, đậm / nghiêng / gạch chân, màu chữ, nền chữ, liên kết, chèn ảnh / video / audio; ảnh chỉnh cỡ); soạn ở Panel hoặc trực tiếp trên màn thao tác |
 | Take note | Trình soạn dùng chung như Lesson plan nhưng **không chèn ảnh / video / audio**; soạn ở Panel, trực tiếp trên màn thao tác, hoặc trong khung khi dạy; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
 | Task | Tên; Thêm đối tượng (các nút chèn, thêm card, tùy chọn chèn dạng tự do); Bố cục Block gốc (mẫu bố cục, đổi bên, khoảng, lề); Đối tượng (danh sách); Mẫu Task (áp mẫu, lưu làm mẫu); Layer phụ của Task (+ layer phụ kèm nút mở); Tương tác (trigger trong Task); Đáp án (nút Hiện đáp án, mục 6.9); Khi mở lại (Giữ nguyên / Đặt lại, mặc định Đặt lại); Kiểu (nền, viền khung; "về theme"); Thao tác (nhân đôi, ẩn / hiện, xóa) |
-| Block gốc | Ghi chú "khóa, phủ khung"; nút về Panel Task |
+| Block gốc | Ghi chú "khóa, phủ khung"; **Bố cục Block** (mẫu bố cục, đổi bên); nút về Panel Task |
 | Đối tượng / Block / card / Phần trong Task | Như nền tảng (mục 8.5), breadcrumb có cấp Task |
 
 - Không hiện ở Task: ẩn layer khác, chặn bấm, nút ✕, tạm dừng nền, khung nội dung (đọc từ sổ đăng ký).
@@ -647,8 +666,8 @@ Thanh bên chia **hai nửa**, mỗi nửa cuộn riêng.
 Ít nút, mỗi nút nhóm dùng **nút tách**: bấm phần chính chèn đối tượng mặc định của nhóm, bấm ▾ mở danh sách.
 | Nhóm | Nút |
 |---|---|
-| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Line, Nền; nút Ảnh đã bỏ, ảnh thêm qua Hình) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon, Icon Note) · Hotspot |
-| Card | Content Card (mở thư viện dạng / mẫu, kể cả Mẫu của tôi) · Quiz Card (thư viện) · Quiz ▾ (Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Quiz vùng bấm) |
+| Thiết kế | Block (bấm mở **bảng thumbnail** các dạng: Block trống, 1 cột, 2 cột, 3 cột, Hàng 2 ô, Hàng ảnh–chữ, Lưới 2 × 2, Lưới 3 × 2, Danh sách dọc, và Mẫu của tôi; bấm một dạng để chèn hoặc kéo vào khung) · Hình ▾ (Hình, Tròn, Line, Nền; nút Ảnh đã bỏ, ảnh thêm qua Hình) · Text · Media ▾ (Audio, Video) · Nút ▾ (Nút, Icon, **Note**; bản 2.1: tên trên menu và Panel là "Note", thuật ngữ đặc tả vẫn là Icon Note) · Hotspot |
+| Card | Content Card (mở thư viện dạng / mẫu, kể cả Mẫu của tôi) · Quiz Card (thư viện) · Quiz ▾ (Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, **Vùng bấm**, FreeQuiz; bản 2.1: "Vùng bấm" là dạng Quiz vùng bấm, khác nút "Hotspot" là đối tượng vùng bấm) |
 | Layer | Layer mới ▾ (Thường, Audio, Video, Ảnh, Link, Bài học; Bài học mờ khi slide đã có) |
 | Dàn trang | Căn trái / giữa / phải / trên / giữa dọc / dưới; chia đều ngang / dọc (từ 3 đối tượng); thứ tự lên / xuống |
 
@@ -682,6 +701,11 @@ Chi tiết từng ngữ cảnh và nút: `docs/QUICK-MENU.md` (mục 3–5, 11).
 12. **Icon:** hành động phổ biến hiện bằng icon (tên đầy đủ ở chú thích và tên đọc); hành động khó biểu diễn và nút mở popover (▾) giữ chữ.
 13. **Loa và ô hình khi soạn:** bấm biểu tượng loa ở góc đối tượng có âm thì chọn loa (viền nhấn), quick menu riêng: Nghe thử, Đổi âm thanh, Vị trí, Gỡ âm (có hỏi), ← Đối tượng; Panel mở phần Âm thanh. Ô hình của đáp án "chọn hình" trong Quiz Card: bấm card rồi bấm ô thì quick menu "Hình ▾".
 14. Mọi nút đi qua hàm chỉnh sửa trung tâm (hoàn tác được); xóa hỏi xác nhận theo §8.8. Không đổi dữ liệu course (`formatVersion` giữ nguyên).
+15. **Trigger nhanh của Hình (bản 2.1):** nút "+ Trigger khi bấm" của Hình mở popover chia vùng, từ trên xuống:
+    - **Quick Trigger cố định:** *Bấm để phóng to*; *Hiện Hình / Chữ tiếp theo*; *Bấm để mở layer "Bài học"* (không liệt kê layer Task).
+    - **+ Trigger mới** (chỉnh chi tiết ở Panel; layer Task và mọi layer khác thêm qua đây).
+    - Một **gạch ngang**.
+    - **Tối đa 3 trigger mới nhất** của chính Hình đó (bấm để mở trigger ở Panel); không có thì bỏ vùng này và gạch ngang.
 
 ### 8.5 Panel theo ngữ cảnh
 Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hint › Card ảnh › Tiêu đề`), bấm một cấp để nhảy lên (có cả cấp **phần** của card). Đầu Panel có chấm màu loại đối tượng, tên (sửa được), nút hành động nhanh.
@@ -694,7 +718,7 @@ Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hi
 | Một đối tượng | Thứ tự cố định cho mọi loại (mục nào không áp dụng thì không hiện): **Đầu** (loại, tên, breadcrumb, "↺ Về theme", Cơ bản / Nâng cao) · **Cấu hình** (layer chứa / layer sở hữu, theme của đối tượng) · **Định dạng** (khung, tỉ lệ, cỡ S / M / L, vị trí, kích thước, xoay, khung theo chữ, căn, nền, viền, bo, bóng) · **Nội dung** (chữ / ảnh / màu / icon / tệp âm, video; Hình và Text có danh sách Hình / Nội dung kèm "+ Hình" / "+ Nội dung" luôn hiện, cả mức Cơ bản; **Âm thanh** của hình / nội dung nằm cuối mục này: tải lên, giọng máy, vị trí biểu tượng; Video có thumbnail) · **Thao tác** (khi bấm khi dạy: phóng to ảnh, mở link…) · **Thêm** (trạng thái Normal / Click / Selected / Disabled; nhiều hình / nhiều chữ) · **Biểu tượng media** (đối tượng có âm / video) · **Trigger** (+ Trigger khi bấm, danh sách) · **Thứ tự và thao tác** (trên cùng, lên, xuống, dưới cùng, nhân bản, xóa) · **Hiệu ứng** (khi bấm, khi hiện, nhấn mạnh, xem thử) |
 | Nhiều đối tượng | Số đang chọn; thuộc tính chung sửa hàng loạt (giá trị khác nhau hiện "—"); Nhóm lại / Bỏ nhóm / Về theme / Nhân bản / Xóa; căn, chia đều, **Đồng cỡ** (đối tượng chọn sau lấy rộng, cao của đối tượng chọn đầu; một bước hoàn tác) |
 | Nhóm | Như nhiều đối tượng + tên nhóm |
-| Block | **Bố cục:** Flex / Lưới, hướng, xuống dòng, số cột, khoảng, lề, căn (nút có hình); **Cỡ** (cố định / lấp đầy / vừa nội dung, min / max); Kiểu (nền, viền, bo, bóng; mặc định trong suốt); Cắt phần tràn; danh sách con (kéo đổi thứ tự); "Bỏ Block" (giữ con, đặt tự do) |
+| Block | **Bố cục Block** (trong Task, bản 2.1: mẫu bố cục có hình và "⇄ Đổi bên" cho mọi cấp Block, mục 6.5); **Bố cục:** Flex / Lưới, hướng, xuống dòng, số cột, khoảng, lề, căn (nút có hình); **Cỡ** (cố định / lấp đầy / vừa nội dung, min / max); Kiểu (nền, viền, bo, bóng; mặc định trong suốt); Cắt phần tràn; danh sách con (kéo đổi thứ tự); "Bỏ Block" (giữ con, đặt tự do) |
 | Đối tượng nằm trong Block | Như một đối tượng, mục "Kích thước và vị trí" thay bằng **Trong Block:** cỡ (cố định / lấp đầy / vừa nội dung), căn riêng, công tắc "Tự do trong Block" |
 | Content Card / Quiz Card | Theo mục 8.5.1 (Panel chia cấp: card, phần, câu, đáp án) |
 | Một phần của card, một câu, một đáp án của Quiz Card | Theo mục 8.5.1 |
@@ -894,6 +918,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 14. **Báo cáo buổi dạy (mốc 13, §18):** số liệu khớp sự kiện gốc; giáo viên không xem được lớp khác.
 15. **Ghi lớp học (mốc 14, §19, §20):** ghi 45 phút không mất đoạn; người không có quyền không mở được bản ghi; quá hạn lưu thì bị xóa; chưa có đồng ý thì không bật được ghi.
 16. **Mục game và bài Storyline (mốc 16, §16b, §16c):** theo tiêu chí "Hoàn thành khi" của mốc tương ứng.
+17. **Bản 2.1 (ý kiến 18/11/2026):** FreeQuiz có Quick menu `‹ Câu x/y ▼ ›` (danh sách câu, "+ Câu mới") và hàng ô tích ở Panel; menu hiện "Note", "Vùng bấm"; ký hiệu tắt `[1]`, `[T1]`, `(a)` tạo đúng nhãn theo theme và hoàn lại được; popover trigger của Hình chia vùng đúng; mẫu bố cục áp được cho Block con trong Task; chế độ Block của Hình (bật / tắt, con phóng theo, tắt không mất con); mỗi mục có kiểm trình duyệt.
 (Mỗi mốc có tiêu chí đầy đủ ở `KE-HOACH-DUNG.md`; mục 11–16 bắt buộc kiểm tự động như mục 1–10, kèm bộ hồi quy toàn bộ.)
 
 ---
