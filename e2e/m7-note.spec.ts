@@ -2,7 +2,7 @@
 // soạn Lesson plan ở Panel (thuộc course, hoàn tác được), chỉ đọc khi dạy; Take note soạn ở Panel và
 // ngay trong khung khi dạy, lưu ở kho riêng theo tài khoản, không vào course / tệp xuất / bản sao;
 // trình duyệt chặn lưu thì báo.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { course, openSample, slide, state } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

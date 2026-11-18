@@ -1,7 +1,8 @@
-import { produce } from 'immer';
+import { produce, produceWithPatches } from 'immer';
 import { isQuestionPart, QUESTION_LEVEL } from './cardParts';
 import { adoptStrays, baseLayer, findLayer, findObj, findSlide } from './courseOps';
 import type { CourseStorage } from './storage';
+import type { CoursePack, CourseSync, Patch } from './sync';
 import type { Course, Layer, Slide } from './types';
 import { validateCourse } from './validate';
 
@@ -43,6 +44,12 @@ export interface EditorState {
 
 interface HistoryEntry {
   course: Course;
+  /** Tên bước (cho nhãn gói hoàn tác / làm lại). */
+  label: string;
+  /** Gói xuôi của bước: áp lên bản trước bước ra bản sau bước. */
+  fwd: Patch[];
+  /** Gói ngược của bước: áp lên bản sau bước ra bản trước bước. */
+  inv: Patch[];
 }
 
 export interface EditOptions {
@@ -89,8 +96,16 @@ export class EditorStore {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private saving: Promise<void> = Promise.resolve();
   now: () => number = () => Date.now();
+  /** `seq` cuối đã gửi, theo bài (mốc 8: tính trong lần chạy app; mốc 11 lấy từ máy chủ). */
+  private seqs = new Map<string, number>();
+  /** Bản lúc mở bài và `seq` lúc đó: dùng để kiểm phát lại gói (đợt 3 #1). Giữ cả sau khi đóng bài. */
+  private replayFrom: { base: Course; seq: number; last: Course } | null = null;
 
-  constructor(private storage: CourseStorage) {}
+  constructor(
+    private storage: CourseStorage,
+    /** Nơi nhận gói thay đổi (KIEN-TRUC mục 5). Không có thì không sinh gói. */
+    readonly sync?: CourseSync,
+  ) {}
 
   getState = (): EditorState => this.state;
   subscribe = (fn: () => void) => {
@@ -107,6 +122,12 @@ export class EditorStore {
   }
 
   open(course: Course) {
+    const prev = this.state.course;
+    if (prev && prev.id !== course.id) void this.sync?.unlock(prev.id);
+    if (this.sync) {
+      void this.sync.lock(course.id);
+      this.replayFrom = { base: course, seq: this.seqs.get(course.id) ?? 0, last: course };
+    }
     this.past = [];
     this.future = [];
     this.lastMerge = null;
@@ -122,7 +143,9 @@ export class EditorStore {
   }
 
   async close() {
+    const id = this.state.course?.id;
     await this.flush();
+    if (id) void this.sync?.unlock(id);
     this.past = [];
     this.future = [];
     this.set({ ...EMPTY });
@@ -140,13 +163,19 @@ export class EditorStore {
     const before = this.state.course;
     if (!before || this.locked) return false;
     const slideId = this.state.slideId;
-    const after = produce(before, (draft) => {
+    const run = (draft: Course) => {
       recipe(draft);
       // Giữ luật của Task (SPEC §6.4 luật 6): đối tượng vừa bị đặt thẳng lên layer Task của slide
       // đang soạn được đưa vào Block gốc, trong cùng bước hoàn tác.
       const slide = findSlide(draft, slideId)?.slide;
       if (slide) for (const l of slide.layers) if (l.kind === 'task') adoptStrays(l);
-    });
+    };
+    // Có nơi nhận gói thì sinh gói xuôi / ngược (KIEN-TRUC mục 5.1); không thì như cũ.
+    let after: Course;
+    let fwd: Patch[] = [];
+    let inv: Patch[] = [];
+    if (this.sync) [after, fwd, inv] = produceWithPatches(before, run);
+    else after = produce(before, run);
     if (after === before) return true;
     const v = validateCourse(after);
     if (!v.ok) {
@@ -160,12 +189,18 @@ export class EditorStore {
       this.lastMerge?.key === opts.merge &&
       t - this.lastMerge.at <= MERGE_WINDOW_MS &&
       this.past.length > 0;
-    if (!merged) {
-      this.past.push({ course: before });
+    if (merged) {
+      // Sửa gộp: bước hoàn tác cũ nối thêm gói của lần sửa này.
+      const top = this.past[this.past.length - 1];
+      top.fwd = [...top.fwd, ...fwd];
+      top.inv = [...inv, ...top.inv];
+    } else {
+      this.past.push({ course: before, label, fwd, inv });
       if (this.past.length > HISTORY_LIMIT) this.past.shift();
     }
     this.lastMerge = opts.merge !== undefined ? { key: opts.merge, at: t } : null;
     this.future = [];
+    this.emitPack(before.id, label, fwd);
     this.commit(after);
     return true;
   }
@@ -173,17 +208,36 @@ export class EditorStore {
   undo() {
     const entry = this.past.pop();
     if (!entry || !this.state.course || this.locked) return;
-    this.future.push({ course: this.state.course });
+    this.future.push({ ...entry, course: this.state.course });
     this.lastMerge = null;
+    this.emitPack(entry.course.id, `Hoàn tác: ${entry.label}`, entry.inv);
     this.commit(entry.course);
   }
 
   redo() {
     const entry = this.future.pop();
     if (!entry || !this.state.course || this.locked) return;
-    this.past.push({ course: this.state.course });
+    this.past.push({ ...entry, course: this.state.course });
     this.lastMerge = null;
+    this.emitPack(entry.course.id, `Làm lại: ${entry.label}`, entry.fwd);
     this.commit(entry.course);
+  }
+
+  /** Gửi một gói thay đổi (KIEN-TRUC mục 5.1): mỗi bước sửa / hoàn tác / làm lại một gói. */
+  private emitPack(courseId: string, label: string, patches: Patch[]) {
+    if (!this.sync) return;
+    const seq = (this.seqs.get(courseId) ?? 0) + 1;
+    this.seqs.set(courseId, seq);
+    const pack: CoursePack = { courseId, seq, label, patches };
+    this.sync.push(pack);
+  }
+
+  /**
+   * Cho kiểm tự động (đợt 3 #1): bản lúc mở bài, `seq` lúc đó và bản cuối cùng đã nhận (kể cả khi bài đã
+   * đóng). Áp các gói có `seq` lớn hơn lên `base` phải ra đúng `last`.
+   */
+  get replayRef() {
+    return this.replayFrom;
   }
 
   /** Ngắt gộp: lần sửa kế tiếp luôn là một bước hoàn tác mới. */
@@ -192,6 +246,7 @@ export class EditorStore {
   }
 
   private commit(course: Course) {
+    if (this.replayFrom && this.replayFrom.base.id === course.id) this.replayFrom.last = course;
     this.set({
       course,
       ...this.fixContext(course),

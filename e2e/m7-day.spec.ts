@@ -2,7 +2,7 @@
 // khung bài học khi dạy, đổi Task không chồng, khung nổi trong khung bài học, toàn màn hình, Focus,
 // Esc lùi từng tầng, Khi mở lại, lệnh Task, khung nổi ngoài Task, khung theo token theme.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { addObjects, createCourse, editCourse, openSample } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

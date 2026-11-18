@@ -1,7 +1,7 @@
 // Đợt 0.6.19 (SPEC §10.2, §10.4, §12.4): soạn script ở Panel (nhập / dán tay, sửa chữ, định dạng,
 // ngắt / gộp / xóa dòng) và khung Script khi dạy (nút Script cạnh Reset / Tạm dừng, khung 3:4 /
 // toàn màn hình, thanh phát, tô chữ theo lúc đọc, bấm dòng nhảy tới).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { addObjects, course, createCourse, dialog, editCourse, selectInTree } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

@@ -1,6 +1,6 @@
 // Đợt cải thiện 1 (sau kiểm tay mốc 0–4): nút Theme, trạng thái nút định dạng chữ,
 // thu gọn scene, thứ tự cây đối tượng, Hotspot dễ thấy, xóa course có hỏi.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import {
   addObjects,
   clickObject,

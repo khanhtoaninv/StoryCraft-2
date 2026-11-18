@@ -1,6 +1,6 @@
 // Đợt D–L 4 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.17): quick menu của Task, bảng chọn mẫu Task dạng lưới
 // ảnh thu nhỏ, âm phản hồi đúng / sai chọn từ thư viện (formatVersion 6).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   openSection,
   confirmIn,

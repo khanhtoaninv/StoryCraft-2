@@ -2,7 +2,7 @@
 // bóng đèn), nút loa không nổi lên đối tượng khác, Panel Hình / Text có "+ Hình" và Âm thanh trong
 // Nội dung, nhóm "Giảm chuyển động" trong menu course, con cao hơn Block thì lấp đầy chiều cao,
 // Đồng cỡ, số đo khoảng cách và góc xoay, icon trên quick menu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

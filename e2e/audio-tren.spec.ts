@@ -1,5 +1,5 @@
 // Phiên 20: bảng điều khiển của đối tượng Audio đang phát không bị khối khác (đứng sau trong thứ tự vẽ) che.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { addObjects, createCourse, editCourse } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

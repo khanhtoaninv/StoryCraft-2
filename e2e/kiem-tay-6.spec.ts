@@ -2,7 +2,7 @@
 // ảnh để đổi chiều cao ngay trên màn thao tác (bấm đúp về mặc định); phần chưa có nội dung thì không
 // hiện khung trên màn thao tác; Gen Âm cho mọi nút âm (Hình, Content Card, Quiz Card).
 // Dịch vụ OpenAI được giả lập bằng page.route nên kiểm không gọi mạng thật.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

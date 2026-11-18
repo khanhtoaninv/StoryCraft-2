@@ -1,7 +1,7 @@
 // Mốc 7 · đợt 7.8–7.10 (SPEC §6.11, §6.12 bản 1.9; §13 mục 6c): bố cục menu neo mép slide và vùng an
 // toàn của khung nội dung; trình soạn dùng chung (thanh nổi, menu "+", checklist, đường kẻ, bảng,
 // liên kết, độ rộng ảnh); soạn Lesson plan / Take note tại chỗ trên màn thao tác.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { canvas, editCourse, openSample, openSection, slide, state } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

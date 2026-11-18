@@ -1,6 +1,6 @@
 // Đợt cải thiện 3 (sau kiểm tay mốc 0–4): thanh bên hai nửa (Scene / Slide · Layer / Đối tượng),
 // đối tượng chỉ hiện ở layer, Base layer cố định, thanh Trash nằm ngang dưới màn thao tác.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   confirmIn,

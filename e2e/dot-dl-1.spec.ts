@@ -1,6 +1,6 @@
 // Đợt D–L 1 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.14): thanh bên kéo đối tượng vào Block khác, Dán theo
 // đích đang chọn, tay nắm chia hai nửa thanh bên, dấu đầu dòng của danh sách trong trình soạn.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { objs, openSample } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

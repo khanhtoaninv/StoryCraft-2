@@ -1,6 +1,6 @@
 // Đợt 0.6.20 (kiểm tay lần 4): L1 thanh trên không tràn ở cửa sổ hẹp (SPEC §8.1),
 // L2 Ctrl X / V Content Card khi bảng tạm hệ điều hành còn ảnh cũ (SPEC §8.6).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { canvas, clickObject, createCourse, objs, tool } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

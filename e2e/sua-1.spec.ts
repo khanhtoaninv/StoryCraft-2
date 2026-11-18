@@ -2,7 +2,7 @@
 // tải hình cho từng đáp án, nút loa không bị cắt / không nổi lên layer trên, layer mới không che
 // layer trước, trạng thái Click / Selected có giao diện mặc định, chế độ bài kiểm tra, Trash của
 // course, màu đã chọn giữ nguyên khi đổi theme, tỉ lệ khung ở Panel Slide.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   confirmIn,

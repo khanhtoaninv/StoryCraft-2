@@ -1,7 +1,7 @@
 // Mốc 6 · Content Card (KE-HOACH-DUNG.md, CARD-QUIZ-CHI-TIET §1–2): thư viện, 5 dạng, mẫu, phần,
 // co đều, tràn, sửa tại chỗ, bấm một phần → Panel phần, kiểu theo theme, Mẫu của tôi.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   canvas,
   clickEmpty,

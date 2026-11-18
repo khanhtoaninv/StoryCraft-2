@@ -1,6 +1,6 @@
 // Quick menu (bản 0.6.10, SPEC §8.4.1, docs/QUICK-MENU.md mục 11 G1–G13): thanh nổi theo ngữ cảnh,
 // ưu tiên và tràn vào `⋯`, popover, `⋯` và chuột phải chung một menu, Dán kiểu, bàn phím, Esc cấp phần.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

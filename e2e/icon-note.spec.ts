@@ -1,6 +1,6 @@
 // Đợt 0.6.18 (SPEC §3, §10.4): Icon Note trong nhóm Nút; soạn nội dung kiểu blog ở Panel
 // (tiêu đề, đoạn, danh sách, định dạng, ảnh / video / audio); khi dạy bấm mở khung 3:4 hoặc toàn màn hình.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   createCourse,

@@ -1,6 +1,6 @@
 // Đợt dùng thử theo đối tượng (bản 0.7.13, docs/KE-HOACH-DUNG-THU.md): Nhóm 0, A, B, C.
 // Mỗi ca ghi mã việc tương ứng (0-01 … C3-07).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

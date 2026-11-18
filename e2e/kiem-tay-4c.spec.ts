@@ -2,7 +2,7 @@
 // Mẫu / Dọc / Ngang, D3 khung thả bao quanh ảnh đích, F1 / F2 Nội dung chung (âm chạy như Audio theo
 // khối), F3 ‹ Câu x / y ›, F11 màu nhãn Auto, F12 bấm một lần chọn card và Panel nhảy tới phần.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

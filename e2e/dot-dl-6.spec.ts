@@ -1,6 +1,6 @@
 // Đợt D–L 6 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.19): luật tự cân chỉnh (đồng bộ cỡ chữ trong Block, bóng
 // theo kích thước, viền / bóng suy từ màu nền, bảng màu từ màu chủ đạo) và mở liên kết trong app.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

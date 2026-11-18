@@ -1,6 +1,6 @@
 // Mốc 5 · Trigger, biến, trình dạy (KE-HOACH-DUNG.md).
 // Mỗi cặp sự kiện – hành động của §2.6 có kiểm ở src/player/runtime.test.ts; tệp này kiểm trên trình duyệt thật.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   clickObject,

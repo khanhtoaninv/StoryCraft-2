@@ -1,6 +1,6 @@
 // Đợt cải thiện 2 (Block, sau kiểm tay mốc 0–4): bảng thumbnail mẫu Block, mẫu theo hàng,
 // thêm hàng / cột / ô, lấp đầy, đặt lại khoảng cách và lề, bắt dính khi đổi cỡ trong Block.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

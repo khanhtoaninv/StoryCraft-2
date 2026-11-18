@@ -1,7 +1,7 @@
 // Quick menu, bản 0.6.11: 7 điểm đổi theo cách của các app lớn (docs/NHAT-KY.md "Tự quyết (0.6.10)"):
 // định dạng chữ card, sửa chữ trên Hình, bấm đầu chọn cả card, ra khỏi Block lùi một cấp,
 // thêm trigger mở Panel, nút Nền mở bảng màu, Nghe thử.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

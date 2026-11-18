@@ -1,6 +1,6 @@
 // Đợt cải thiện 4 (sau kiểm tay mốc 0–4): Alt + kéo = nhân đôi; âm của Hình / Text tự gán theo
 // thứ tự (`audios`), nghe bằng nút loa ở góc (thanh thời gian, nghe lại); chuyển dữ liệu bản 2 → 3.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

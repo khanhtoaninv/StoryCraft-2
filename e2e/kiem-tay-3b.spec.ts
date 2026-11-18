@@ -1,7 +1,7 @@
 // Đợt 0.6.14 (sau kiểm tay lần 3, phần hai): mã màu cạnh tên màu theme, "Không nền" trong ô Nền
 // của card, Icon trong hình tròn với cỡ XS / S / M / L, chọn được biểu tượng loa khi soạn,
 // thumbnail video, ô hình đáp án "chọn hình" (ô trống + bảng chọn), khung cắt ảnh câu hỏi Quiz.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

@@ -1,5 +1,5 @@
 // Mốc 2 · Thanh bên và màn thao tác cơ bản (KE-HOACH-DUNG.md).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

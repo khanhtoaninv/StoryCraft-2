@@ -1,7 +1,7 @@
 // Mốc 8 · đợt 1 (0.8.1) và đợt 2 (0.8.2): sự kiện học tập (DE-XUAT-KE-HOACH-MOC-8 mục 5,
 // docs/SU-KIEN-HOC-TAP.md). Đợt 1: #3 nâng DB, #4 ghi bền, #5 ghi nhanh. Đợt 2: #3 chuỗi sự kiện của
 // kịch bản dạy cố định, #4 trình soạn không phát, #6 không chậm.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { importSample, openSample, sampleCourse } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

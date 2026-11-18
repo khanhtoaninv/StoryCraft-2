@@ -1,5 +1,5 @@
 // Bổ sung mốc 2 và 4: các việc trong SPEC §3, §8.4, §8.5, §7.3 chưa làm ở đợt đầu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

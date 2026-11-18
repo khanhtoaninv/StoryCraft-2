@@ -12,6 +12,7 @@ import {
   type NoteStorage,
 } from '../core/storage';
 import { EditorStore, type EditorState } from '../core/store';
+import { LocalCourseSync, replayCheck } from '../core/sync';
 import { geom } from './geom';
 
 function makeStorage(): CourseStorage {
@@ -49,7 +50,9 @@ export const eventSink = new BatchSink(eventStore);
 void eventStore.purgeExpired().catch(() => undefined);
 /** Kho Take note và tài khoản hiện hành (SPEC §6.12): chưa có đăng nhập thì là người dùng cục bộ. */
 export const notes: NoteBox = { storage: makeNoteStorage(), account: LOCAL_ACCOUNT };
-export const store = new EditorStore(storage);
+/** Nơi nhận gói thay đổi bài giảng (mốc 8 đợt 3; KIEN-TRUC mục 5): bản cục bộ, máy chủ ở mốc 11. */
+export const courseSync = new LocalCourseSync();
+export const store = new EditorStore(storage, courseSync);
 
 export function useEditor<T>(selector: (s: EditorState) => T): T {
   return useSyncExternalStore(store.subscribe, () => selector(store.getState()));
@@ -64,6 +67,9 @@ declare global {
       notes: NoteBox;
       geom: typeof geom;
       events: { store: EventStore; sink: BatchSink };
+      sync: LocalCourseSync;
+      /** Đợt 3 #1: phát lại gói của bài đang / vừa soạn ra đúng bản cuối. */
+      syncCheck: () => { packs: number; ok: boolean };
     };
   }
 }
@@ -74,4 +80,9 @@ if (typeof window !== 'undefined')
     notes,
     geom,
     events: { store: eventStore, sink: eventSink },
+    sync: courseSync,
+    syncCheck: () => {
+      const ref = store.replayRef;
+      return replayCheck(ref, ref ? courseSync.packs(ref.base.id) : []);
+    },
   };

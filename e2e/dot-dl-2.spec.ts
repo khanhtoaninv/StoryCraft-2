@@ -1,6 +1,6 @@
 // Đợt D–L 2 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.15): bố cục mặc định của khung bài học (lề 30, cột 80,
 // hở 30; hai cột thẳng mép trên; menu Task trong khung; bỏ tên bài) và khung nổi bằng khung bài học.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { createCourse, openSample, slide } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

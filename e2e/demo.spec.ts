@@ -1,5 +1,5 @@
 // Course thử nghiệm nạp sẵn trong app (mốc 0–6): có ngay ở lần mở đầu, xóa rồi không tự nạp lại.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { confirmIn } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

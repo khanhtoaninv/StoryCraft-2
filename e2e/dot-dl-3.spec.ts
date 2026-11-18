@@ -1,7 +1,7 @@
 // Đợt D–L 3 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.16): thanh công cụ một hàng của trình soạn Lesson plan /
 // Take note (toàn icon, không có menu "+"), khối gập, chip ngày, thang cỡ chữ, ảnh theo chiều cao và
 // căn ảnh trong khung.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { editCourse, openSample, slide } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

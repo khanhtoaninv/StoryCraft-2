@@ -2,7 +2,7 @@
 // bị cắt ở lề, C4 ‹ Hình x / y › trên quick menu, D4 Script cho mọi âm của card, nút thu gọn script,
 // Ảnh chung chỉnh khung / độ rộng, D8 bấm một phần thì khối của phần lên đầu Panel, E2 màu chữ Note,
 // E7 chữ khung nhỏ Note nhỏ hơn, mục lục Note toàn màn hình, F1 / F4 Gen Âm bố cục mới, một nút một âm.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

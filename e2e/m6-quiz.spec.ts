@@ -1,7 +1,7 @@
 // Mốc 6 · Quiz Card và Quiz đối tượng (KE-HOACH-DUNG.md, CARD-QUIZ-CHI-TIET §3–4):
 // thư viện, mọi kiểu câu đúng / sai / hết lượt, điểm, phản hồi theo theme, bàn phím, sự kiện cho trigger.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

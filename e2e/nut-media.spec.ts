@@ -1,6 +1,6 @@
 // Đợt 0.6.17 (SPEC §3, §10.4): nút Audio / Video có cỡ XS–L và nền / viền / bóng; Video không phát
 // tại chỗ mà mở khung xem nhanh giữa màn hình (nền tối, ✕, Esc, toàn màn hình).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { addObjects, canvas, createCourse, objByName, selectInTree } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

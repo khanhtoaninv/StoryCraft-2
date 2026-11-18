@@ -1,7 +1,7 @@
 // Đợt 0.6.15 (mục 14 của kiểm tay lần 3, "Tùy biến Khối Quiz"): C1 khung ảnh câu hỏi của Quiz Card,
 // A kiểu nội dung đáp án "Chọn một / Chọn nhiều", B kéo thả bên chữ / ảnh, C2 bố trí bên trong
 // Quiz đối tượng.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

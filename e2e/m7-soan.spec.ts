@@ -1,7 +1,7 @@
 // Mốc 7 · đợt 7.3 · trình soạn Layer Bài học và Task (DE-XUAT-KE-HOACH-MOC-7.md mục 6, SPEC §6.5–6.8):
 // cây lồng ở thanh bên, khung bài học trên màn thao tác, thêm / nhân đôi / xóa / đổi thứ tự Task,
 // khung nội dung, mẫu bố cục, giữ ngữ cảnh khi đổi Task, nhân đôi slide.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   canvas,
   confirmIn,

@@ -2,7 +2,7 @@
 // F10 bộ chuyển ‹ Hình x / n › kèm âm, F16 Audio độc lập phát như nút loa, F17 cỡ Video cao bằng icon,
 // F20 Icon không nền.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

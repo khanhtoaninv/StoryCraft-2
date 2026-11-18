@@ -1,6 +1,6 @@
 // Phiên 22, đợt 0.7.32 (SPEC bản 2.1): khung không nhảy khi chọn đối tượng thò ra ngoài khung bài;
 // menu "Note", "Vùng bấm"; FreeQuiz: Quick menu ‹ Câu x/y ▾ › có danh sách câu và "+ Câu mới", Panel có hàng ô tích.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

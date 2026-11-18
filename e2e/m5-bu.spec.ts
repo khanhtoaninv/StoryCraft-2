@@ -1,7 +1,7 @@
 // Mốc 5 · phần làm bù: cảnh nền và nền động của theme, âm bấm chung, pauseBase,
 // khung nội dung (`box`) của layer thường, số phiên bản của app.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { addObjects, canvas, createCourse, editCourse, slide } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

@@ -1,6 +1,6 @@
 // Đợt 0.6.24 (kiểm tay lần 4, F14; SPEC §12.4 bản 1.4): Tạo âm từ script cho đối tượng Audio.
 // Dịch vụ OpenAI được giả lập bằng page.route nên kiểm không gọi mạng thật và không tốn phí.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { course, createCourse, dialog, objByName, pickFromSplit } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

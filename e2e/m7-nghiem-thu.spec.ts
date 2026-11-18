@@ -1,6 +1,6 @@
 // Mốc 7 · đợt 7.6 · hồi quy và nghiệm thu (DE-XUAT-KE-HOACH-MOC-7.md mục 8, SPEC §13 mục 6, 6b, 7):
 // các ý của tiêu chí nghiệm thu chưa có ca kiểm trình duyệt ở m7-day / m7-soan / m7-note.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { editCourse, openSample } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */

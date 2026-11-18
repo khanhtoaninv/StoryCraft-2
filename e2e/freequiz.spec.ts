@@ -1,6 +1,6 @@
 // Phiên 19: FreeQuiz (gắn tương tác lên đối tượng thường của layer) và hai luật kéo mới
 // (Task: đối tượng tự do cùng Block bắt dính với nhau, phiên 20; Shift khi kéo chỉ đi ngang hoặc dọc).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,

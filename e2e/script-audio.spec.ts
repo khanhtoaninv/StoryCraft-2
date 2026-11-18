@@ -1,6 +1,6 @@
 // Đợt 0.6.16 (SPEC §12.4): nhập khóa OpenAI và tự sinh script cho tệp âm. Dịch vụ OpenAI được giả lập
 // bằng page.route nên kiểm không gọi mạng thật và không tốn phí.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { course, courseMenu, createCourse, dialog, objByName, pickFromSplit } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

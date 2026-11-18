@@ -1,6 +1,6 @@
 // Mốc 7 · đợt 7.7: Panel của card theo cấp (SPEC §8.5.1). Content Card › Phần; Quiz Card › Phần
 // hoặc Quiz Card › Câu n › Đáp án k. Mỗi cấp một Panel riêng; breadcrumb và Esc lùi từng cấp.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { openSample } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc không có kiểu ở phía kiểm */

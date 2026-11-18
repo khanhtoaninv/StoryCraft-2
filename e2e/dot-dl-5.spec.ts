@@ -1,6 +1,6 @@
 // Đợt D–L 5 (docs/KE-HOACH-DOT-D-L.md, bản 0.7.18): đổi theme khi có chỉnh riêng thì hỏi (giữ / đưa tất
 // cả về theme, một bước hoàn tác); nút loa một kiểu cho mọi đối tượng.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { confirmIn, course, dialog, editCourse, openSample } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });

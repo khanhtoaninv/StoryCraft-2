@@ -1,6 +1,6 @@
 // Đợt 0.6.23 (kiểm tay lần 4, SPEC bản 1.4): F18 soạn Note liền mạch (Enter / Backspace, media tại
 // con trỏ), F19 bấm Icon Note khi dạy ra khung nhỏ cạnh nút, phóng to mới mở khung Note.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { addObjects, createCourse, editCourse, objByName, pickFromSplit } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
