@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 9 · Chuẩn hóa thao tác dựng bài
 
-**Trạng thái:** bản 3 (18/11/2026, phiên 26). **Q1 đã chốt: phương án Y, với điều kiện không mất tính năng nào** (mục 1.1). Q2–Q4 chờ chốt. Chưa code, chờ lệnh "code".
+**Trạng thái:** bản 3, **đã duyệt** (18/11/2026, phiên 26): Q1 phương án Y với điều kiện không mất tính năng nào (mục 1.1); Q2–Q4 đồng ý theo đề xuất. Lệnh "code lần lượt tất cả các đợt": đợt 1–3 (`0.9.1`–`0.9.3`).
 - Bản 1 đề xuất 6 đợt, sửa cả 10 thao tác.
 - Bản 2 thu gọn theo ý chủ sản phẩm: các thao tác dựng bài đã tối ưu, nên chỉ **đo một lần để có bằng chứng**, **bỏ nút Cơ bản ↔ Nâng cao** (đã kiểm: gần như rỗng) và **xác nhận không đổi schema**.
 
@@ -83,8 +83,8 @@ Lý do: cả bốn điểm còn treo đều có thể thêm sau bằng **khóa t
 Nếu đợt 3 phát hiện điểm nào **bắt buộc** đổi cấu trúc thì dừng và báo, không tự đổi.
 
 ## 4. Tự quyết đề nghị (ghi `LICH-SU.md` khi duyệt)
-- **T1. Một bước** = một lần bấm chuột (kể cả bắt đầu kéo), một phím tắt, hoặc một lần chuyển Panel / thẻ. Gõ nội dung đếm riêng là "lần gõ". Lý do: kế hoạch đo ba loại riêng; nội dung bài là việc bắt buộc.
-- **T2. Bộ đếm nằm trong app**, chỉ bật bằng cờ kiểm, không vào bản build thật.
+- **T1. Một bước** = một lần bấm chuột (kể cả bắt đầu kéo), một phím tắt, hoặc một lần chọn trong hộp thoại hệ điều hành / danh sách thả gốc (chọn tệp, chọn mục). Chuyển Panel / thẻ là bấm nên đã tính, ghi riêng để thấy. Gõ nội dung đếm riêng là "lần gõ". Lý do: kế hoạch đo ba loại riêng; nội dung bài là việc bắt buộc.
+- **T2. Bộ đếm nằm ở phía kiểm** (`e2e/buoc.ts`, tiêm vào trang khi kiểm), nên bản build thật không có dòng mã đếm nào. (Bản 2 ghi "trong app, bật bằng cờ"; đổi khi code đợt 1 vì kiểm chạy trên bản build thật.)
 - **T3. Số đo đầu** lấy theo cách nhanh nhất hiện có (thanh công cụ, quick menu hoặc phím tắt). Lý do: không thổi phồng mức giảm.
 - **T4. Chỉ tiêu bước:** không đặt "giảm 30 %". Giới hạn bước tối đa = số đo đợt 1 (giữ nguyên, không cho tăng), vì các thao tác đã tối ưu.
 

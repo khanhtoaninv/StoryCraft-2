@@ -2,6 +2,17 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.9.1: mốc 9 đợt 1, bộ đo bước thao tác dựng bài (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-9.md` bản 3 (đã duyệt: Q1 phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
+- **`e2e/buoc.ts` (mới):** bộ đếm bước tiêm vào trang bằng `addInitScript`: bấm (pointerdown nút chính), phím tắt, lần chọn (tệp / mục danh sách thả gốc, qua `chooseFile`, `pickOption`), lần gõ (mỗi lần nhập liền vào một ô), số bấm vào điều hướng Panel. Ghi `test-results/do-buoc.jsonl`.
+- **`e2e/m9-do-buoc.spec.ts` (mới):** 10 thao tác + bài mẫu chuẩn; mỗi thao tác đo 3 lần trên trình duyệt sạch, kiểm 3 lần cùng số và kết quả đúng.
+- **`docs/DO-BUOC-MOC-9.md` (mới):** cách đếm, bảng số đo (cột "dự kiến" đếm tay; cột "đo được" điền khi chạy test).
+- Không đổi mã app, dữ liệu course, schema.
+- **Tự quyết (chờ duyệt cùng mốc 9):**
+  1. Bộ đếm nằm **ở phía kiểm**, không nằm trong app (kế hoạch bản 2 ghi "trong app, bật bằng cờ"). Lý do: kiểm chạy trên bản build thật; đặt ở phía kiểm thì bản build chắc chắn không có bộ đếm.
+  2. Chọn tệp trong hộp thoại hệ điều hành và chọn mục trong danh sách thả gốc tính **một bước "chọn"** (bấm mở tính riêng). Lý do: đó là một quyết định của người dùng mà sự kiện trang không thấy.
+  3. Thao tác 10 "đặt trigger mở layer" đo bằng nút Panel "Tạo layer (bấm thì hiện)" (tạo layer kèm trigger), là cách nhanh nhất hiện có. Bài mẫu chuẩn chưa tính gõ nội dung.
+
 ## Đợt 0.8.6: dọn cảnh báo lint và định dạng (phiên 25, 18/11/2026; lệnh "hãy xử lý" cảnh báo còn lại của mốc 8; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 500/500, máy chủ 15/15, trình duyệt 484/484)
 Xử lý khoảng trống "lint, prettier sạch" của thước đo chung mốc 8 (7 tệp prettier cảnh báo và 2 cảnh báo eslint có từ trước mốc 8). Đã chạy `prettier --check .` (sạch), `eslint .` (0 lỗi, 0 cảnh báo), `tsc -b` (sạch); chưa chạy kiểm.
 - **Prettier:** `prettier --write` cho 7 tệp: `e2e/dot-dl-3.spec.ts`, `src/app/interact.ts`, `src/core/dongBo10.test.ts`, `src/lecture/doc.test.ts`, `src/lecture/linkRead.ts`, `src/lecture/LinkView.tsx`, `src/process.test.ts`. Chỉ đổi cách ngắt dòng, không đổi logic.
@@ -1642,3 +1653,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: người dùng duyệt đóng mốc 8; ghi `seq` dải riêng của phòng và thứ tự gửi lại hàng đợi trước `hello` vào `SU-KIEN-HOC-TAP.md` 2.1 / mục 3 và `KIEN-TRUC.md` 8.2.
 - 18/11/2026: code `0.8.6` (dọn 7 tệp prettier và 2 cảnh báo eslint; `Player.tsx` `closeQuick` thành `useCallback`). Test xanh: đơn vị 500/500, máy chủ 15/15, trình duyệt 484/484.
 - 18/11/2026: đóng phiên 25 (kiểm tay mốc 7 còn mở đạt, đồng bộ `QUICK-MENU.md`, dọn lint `0.8.6` test xanh); đẩy nhánh, gộp `main`.
+- 18/11/2026 (phiên 26): duyệt kế hoạch mốc 9 bản 3 (phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Code `0.9.1` (bộ đo bước `e2e/buoc.ts`, kiểm đo `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`). Chưa chạy test.
