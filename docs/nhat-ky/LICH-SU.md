@@ -14,7 +14,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 2" và `SU-KIEN-HOC-TAP.md` m�
 - **`src/player/Player.tsx`:** nhận `log`, truyền vào `Host`; theo dõi bộ phát âm để báo `rt.audioChanged`. **`media.ts`:** giữ `ref` của lần phát gần nhất; ghi `end` vào nhật ký trước khi báo thôi phát (để biết phát hết bài). **`App.tsx`:** truyền `eventSink` cho `Teach`.
 - Không thêm giao diện. Màn soạn, Xem trước không đổi.
 - **Kiểm (chưa chạy):** `src/player/events.test.ts`: #1–#2 tám loại (Quiz Card, Quiz đối tượng, FreeQuiz Chọn một / Chọn nhiều / Thứ tự / Nối, Quiz vùng bấm, Task), mỗi loại kiểm `verb` đúng thứ tự, `result.ok`, `attempt` tăng khi làm lại, `ms` (đồng hồ giả); slide, buổi, vào lại slide Đặt lại, media; không có nhật ký thì không phát; #5 `src/player`, `src/lecture` không import `src/app`; #7 in cỡ trung bình một sự kiện và số sự kiện / slide trên kịch bản `course-mau.json`. `e2e/m8-su-kien.spec.ts`: #3 kịch bản dạy cố định trên `course-mau.json` so cả chuỗi 13 sự kiện, #4 Xem trước không phát (0 sự kiện), #6 chuyển slide + trả lời có ghi chậm thêm ≤ 5 ms so với không ghi (đo 100 lần, in số). Số đo #6, #7 ghi vào đây khi chạy test.
-- **Tự quyết (chờ duyệt):**
+- **Tự quyết (đã duyệt 18/11/2026, 8 mục):**
   1. **Lần thử chỉ tăng khi lần trước đã có trả lời** (`answer` hoặc `submit`). Làm lại / mở lại khi chưa làm gì thì giữ số cũ. Lý do: layer kiểu Đặt lại cũng đặt lại lúc mở lần đầu; không có luật này thì lần đầu đã là lần 2.
   2. Ngoài `retry` và vào lại slide Đặt lại (A2 mục 4.1), **mở lại Task / layer kiểu Đặt lại** cũng sang lần thử mới (không phát `retry` vì giáo viên không bấm làm lại). Lý do: bài làm bị xóa như khi làm lại.
   3. `retry` của cả quiz hoặc của Task: `q` và `attempt` để trống (mỗi câu có số lần thử riêng). `retry` một câu (FreeQuiz) có `q` và `attempt` mới.
@@ -37,7 +37,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 1" và `SU-KIEN-HOC-TAP.md`. Đ
 - **`src/app/ctx.ts`:** tạo kho sự kiện (IndexedDB, hỏng thì bộ nhớ) và `eventSink`; mở app thì xóa buổi quá 90 ngày. Cửa kiểm `window.__sc.events`.
 - Không đổi dữ liệu course, schema hay `formatVersion`. Không thêm giao diện.
 - **Kiểm (chưa chạy):** `src/core/events.test.ts`: #1 (14 ví dụ JSON đọc thẳng từ `SU-KIEN-HOC-TAP.md` mục 5 đều qua; mỗi `verb` một ca bị từ chối), #2 (giao diện kho chỉ có `append`, `list`, `purgeExpired`), #6 (91 ngày xóa, 89 ngày còn, xóa theo buổi), ghi theo lô, thứ tự trong `SessionLog`. `e2e/m8-su-kien.spec.ts` (nằm trong commit của 0.8.2): #3 nâng DB 2 → 3 so từng byte JSON course và Take note, #4 ghi 1000 sự kiện rồi tải lại đọc đủ đúng thứ tự `seq`, #5 ghi 1000 sự kiện dưới 1 giây (in số đo).
-- **Tự quyết (chờ duyệt):**
+- **Tự quyết (đã duyệt 18/11/2026, 4 mục):**
   1. Hạn 90 ngày tính theo **sự kiện cuối của buổi**: buổi có sự kiện cuối cũ hơn 90 ngày thì xóa cả buổi. Lý do: A2 mục 1.2 chỉ cho xóa theo cả buổi.
   2. Thước đo #1 ghi "13/14 verb qua"; tôi kiểm **cả 14** vì A2 mục 5 yêu cầu `checkEvent` nhận cả 14.
   3. `checkEvent` trả chuỗi lỗi (tên trường) thay vì true / false, để báo rõ khi kiểm.
