@@ -7,6 +7,7 @@ import type { Browser } from '@playwright/test';
 import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
+  clickEmpty,
   clickObject,
   createCourse,
   objs,
@@ -153,14 +154,15 @@ const OPS: StepOp[] = [
     name: '7. Gắn audio cho đối tượng có sẵn',
     setup: async (page) => {
       await createCourse(page);
-      await addObjects(page, [box('Hình A', 300, 300)]);
+      await tool(page, 'Hình').click(); // dựng sẵn một Hình, rồi bỏ chọn
+      await clickEmpty(page);
     },
     act: async (page) => {
-      await clickObject(page, 'Hình A');
+      await clickObject(page, 'Hình');
       await chooseFile(page, qm(page).locator('[data-qid="imageAudio"]'), mp3('am.mp3'));
     },
     check: async (page) =>
-      expect((await objs(page)).find((o) => o.name === 'Hình A').audios).toHaveLength(1),
+      expect((await objs(page)).find((o) => o.name === 'Hình').audios).toHaveLength(1),
   },
   {
     id: 'bo-cuc-block',

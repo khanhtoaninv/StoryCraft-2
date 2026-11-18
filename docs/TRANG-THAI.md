@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.9.3` (mốc 9 đợt 3; **chưa chạy test** từ `0.9.1`). Bản đã kiểm xanh gần nhất: `0.8.6` (đơn vị 500/500, máy chủ 15/15, trình duyệt 484/484; 18/11/2026).
+- **Phiên bản app:** `0.9.3` (mốc 9 đợt 3). Bản đã kiểm xanh gần nhất: `0.9.3` (đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–8 xong (mốc 8 duyệt đóng 18/11/2026). **Mốc 9 đang làm**: kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-9.md` bản 3 đã duyệt (phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 26, 18/11/2026):** lệnh "code lần lượt tất cả các đợt": `0.9.1` bộ đo bước (`e2e/buoc.ts`, `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`); `0.9.2` bỏ nút Cơ bản ↔ Nâng cao (mục gập "Hiệu ứng chữ", `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ); `0.9.3` giới hạn bước (`e2e/so-buoc-toi-da.json`) và khóa schema (`docs/schema/khoa-schema.json`, `src/schemaLock.test.ts`). Chi tiết `LICH-SU.md`, mục "Đợt 0.9.1"…"Đợt 0.9.3".
 
 ## Việc dở dang (bước kế tiếp)
-1. **Chạy test** (chờ lệnh): đơn vị, máy chủ, trình duyệt. Sau khi chạy: điền cột "đo được" của `docs/DO-BUOC-MOC-9.md` từ `test-results/do-buoc.jsonl`; sửa `e2e/so-buoc-toi-da.json` cho bằng số đo thật (đang là số đếm tay); thao tác nào dài bất thường thì báo.
+1. (Xong 18/11/2026) Chạy test `0.9.3` xanh; số đo thật đã điền `docs/DO-BUOC-MOC-9.md` (11/11 khớp số đếm tay, không thao tác nào dài bất thường).
 2. **Đợt 4 (tay):** một giáo viên chưa dùng app dựng bài mẫu chuẩn (1 slide, 1 bài học, 3 Task, 1 FreeQuiz) trong 15 phút, sau khi test xanh (Q3).
 3. Duyệt đóng mốc 9 sau đợt 4.
 4. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (đã xác nhận làm sau được, không đổi schema).

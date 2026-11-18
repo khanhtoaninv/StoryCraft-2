@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.9.3: mốc 9 đợt 3, giới hạn bước trong hồi quy và khóa schema (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.9.3: mốc 9 đợt 3, giới hạn bước trong hồi quy và khóa schema (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 2 (đợt 3) và mục 3. Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`e2e/so-buoc-toi-da.json` (mới):** số bước tối đa của 10 thao tác và bài mẫu chuẩn. `e2e/m9-do-buoc.spec.ts` kiểm số bước không vượt giới hạn (nằm trong bộ trình duyệt nên chạy cùng hồi quy).
 - **`docs/schema/khoa-schema.json` (mới) và `src/schemaLock.test.ts` (mới, 3 ca):** khóa `course.schema.json` bằng mã băm SHA-256 của bản JSON chuẩn hóa, khóa `formatVersion` 9 (`FORMAT_VERSION` và `const` trong schema), và nhật ký phải có ghi `formatVersion` đang khóa. Đổi schema mà chưa cập nhật khóa thì đỏ.
@@ -12,7 +12,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 2 (đợt 3) và mục 3. Đã chạy `ts
   1. Giới hạn bước ở `0.9.3` là **số đếm tay theo kịch bản** (chưa chạy test nên chưa có số đo thật); lần chạy test đầu đối chiếu và sửa cho bằng số đo. Thao tác 8 để 4 (có thể có hộp hỏi "Đổi bố cục").
   2. Khóa schema băm **bản JSON chuẩn hóa**, không băm tệp thô. Lý do: máy Windows có thể đổi xuống dòng thành CRLF làm kiểm đỏ oan.
 
-## Đợt 0.9.2: mốc 9 đợt 2, bỏ nút Cơ bản ↔ Nâng cao theo phương án Y (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.9.2: mốc 9 đợt 2, bỏ nút Cơ bản ↔ Nâng cao theo phương án Y (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 1, 1.1 (điều kiện của chủ sản phẩm: không mất tính năng nào). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`src/app/Panel.tsx`:** bỏ cờ `adv`, ô "Mức thuộc tính" và khóa lưu `panel.advanced`. 8 trường trước chỉ hiện ở Nâng cao:
   - **Độ đậm** hiện luôn ở mọi loại trước đây có ở Nâng cao (Text, Nút, Line, Icon, Audio, Video; Nền như cũ). Hotspot, Block, Hình giữ như cũ (Hình có Độ đậm ở phần Nền của khối).
@@ -30,7 +30,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 1, 1.1 (điều kiện của chủ sản 
   2. `SPEC.md` 8.5.1, hàng Content Card (dòng 745): bỏ "Cơ bản / Nâng cao" khỏi **Đầu**.
 - **Tự quyết (chờ duyệt cùng mốc 9):** "Hiệu ứng chữ" là mục gập con trong Định dạng (cùng thành phần `Section` của Panel), nhớ mở / gập theo trình duyệt như mọi mục. Lý do: không thêm kiểu điều khiển mới; ai đã mở thì lần sau thấy ngay.
 
-## Đợt 0.9.1: mốc 9 đợt 1, bộ đo bước thao tác dựng bài (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.9.1: mốc 9 đợt 1, bộ đo bước thao tác dựng bài (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` bản 3 (đã duyệt: Q1 phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`e2e/buoc.ts` (mới):** bộ đếm bước tiêm vào trang bằng `addInitScript`: bấm (pointerdown nút chính), phím tắt, lần chọn (tệp / mục danh sách thả gốc, qua `chooseFile`, `pickOption`), lần gõ (mỗi lần nhập liền vào một ô), số bấm vào điều hướng Panel. Ghi `test-results/do-buoc.jsonl`.
 - **`e2e/m9-do-buoc.spec.ts` (mới):** 10 thao tác + bài mẫu chuẩn; mỗi thao tác đo 3 lần trên trình duyệt sạch, kiểm 3 lần cùng số và kết quả đúng.
@@ -1684,3 +1684,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 26): duyệt kế hoạch mốc 9 bản 3 (phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Code `0.9.1` (bộ đo bước `e2e/buoc.ts`, kiểm đo `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`). Chưa chạy test.
 - 18/11/2026 (phiên 26): code `0.9.2` (bỏ nút Cơ bản ↔ Nâng cao theo phương án Y, mục gập "Hiệu ứng chữ", kiểm `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ; 2 đề nghị sửa đặc tả 8.5 / 8.5.1). Chưa chạy test.
 - 18/11/2026 (phiên 26): code `0.9.3` (giới hạn bước `e2e/so-buoc-toi-da.json`, khóa schema `docs/schema/khoa-schema.json` + `src/schemaLock.test.ts`; xác nhận không đổi schema ở mốc 9). Đợt 4 (nghiệm thu bài mẫu 15 phút) làm tay. Chưa chạy test.
+- 18/11/2026 (phiên 26): chạy test `0.9.3`: đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503 (lần đầu đỏ 1: bài đo thao tác 7 dùng dữ liệu giả không hiện quick menu, sửa kiểm bằng cách dựng Hình qua thanh công cụ). Số đo thật: 11/11 khớp số đếm tay, giới hạn bước giữ nguyên. Không đổi số phiên bản.
