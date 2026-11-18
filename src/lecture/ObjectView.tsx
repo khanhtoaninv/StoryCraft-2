@@ -377,6 +377,12 @@ export function ObjectView({
               ? (e) => void autoTag(e.currentTarget, theme, e.nativeEvent as InputEvent)
               : undefined
           }
+          // Bộ gõ ghép chữ: chữ chỉ vào hẳn lúc kết thúc ghép, lúc đó mới đổi ký hiệu tắt.
+          onCompositionEnd={
+            editing
+              ? (e) => void autoTag(e.currentTarget, theme, { inputType: 'insertText' })
+              : undefined
+          }
           onKeyDown={
             editing
               ? (e) => {

@@ -2,7 +2,7 @@
 // và áp định dạng cho phần chữ đang bôi.
 import type { Theme } from '../core/types';
 import { formatDate, normalizeRuns, safeDate, safeHref, serializeRuns, type Run } from './rich';
-import { tagStyle } from './RichText';
+import { paintTag, tagStyle } from './RichText';
 import { colorOf } from './theme';
 
 type Fmt = Omit<Run, 'text'>;
@@ -222,15 +222,43 @@ export function caretSplit(
 const TAG_RE = /\[(T?)(\d{1,3})\]$|\(([A-Za-z])\)$/;
 let lastAuto: HTMLElement | null = null;
 
+type TagKind = 'box' | 'task' | 'ans';
 const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
+/** HTML của một nhãn để chèn bằng `execCommand` (không có màu riêng: nhãn theo màu chữ, `paintTag` chọn chữ trong ô). */
+function chipHtml(kind: TagKind, text: string): string {
+  const css = Object.entries(tagStyle(kind))
+    .map(([k, v]) => `${kebab(k)}:${v}`)
+    .join(';');
+  const safe = text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return `<span class="lt-tag" data-tag="${kind}" contenteditable="false" style="${css}">${safe}</span>`;
+}
+
+/** Tô lại chữ trong ô của mọi nhãn trong vùng sửa (sau khi chèn hoặc đổi màu chữ). */
+export function paintTags(root: ParentNode | null, theme: Theme): void {
+  root?.querySelectorAll<HTMLElement>('[data-tag]').forEach((el) => paintTag(el, theme));
+}
+
+const AUTO_INPUT = new Set([
+  'insertText',
+  'insertFromPaste',
+  'insertFromDrop',
+  'insertCompositionText',
+  'insertReplacementText',
+]);
+
 /**
- * Sau mỗi lần gõ `]` hoặc `)`: nếu ngay trước con trỏ là ký hiệu tắt thì đổi thành nhãn (một bước hoàn tác
- * của trình duyệt; Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô). Trả true nếu đã đổi.
+ * Sau mỗi lần nhập kết thúc bằng `]` hoặc `)`: nếu ngay trước con trỏ là ký hiệu tắt thì đổi thành nhãn (một bước
+ * hoàn tác của trình duyệt; Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô). Nhận mọi kiểu nhập (gõ từng phím,
+ * dán, bộ gõ); đang trong lúc ghép chữ của bộ gõ thì chờ `compositionend`. Trả true nếu đã đổi.
  */
-export function autoTag(root: HTMLElement, theme: Theme, e: InputEvent): boolean {
+export function autoTag(
+  root: HTMLElement,
+  theme: Theme,
+  e: { inputType?: string; isComposing?: boolean },
+): boolean {
   lastAuto = null;
-  if (e.inputType !== 'insertText' || (e.data !== ']' && e.data !== ')')) return false;
+  if (e.isComposing || (e.inputType && !AUTO_INPUT.has(e.inputType))) return false;
   const sel = window.getSelection();
   const node = sel?.anchorNode;
   if (!sel || !sel.isCollapsed || !node || node.nodeType !== Node.TEXT_NODE) return false;
@@ -240,19 +268,52 @@ export function autoTag(root: HTMLElement, theme: Theme, e: InputEvent): boolean
   const before = (node.textContent ?? '').slice(0, sel.anchorOffset);
   const m = TAG_RE.exec(before);
   if (!m) return false;
-  const kind: 'box' | 'task' | 'ans' = m[3] ? 'ans' : m[1] ? 'task' : 'box';
+  const kind: TagKind = m[3] ? 'ans' : m[1] ? 'task' : 'box';
   const text = m[3] ? m[3].toLowerCase() : m[1] ? `Task ${m[2]}` : m[2];
   const range = document.createRange();
   range.setStart(node, sel.anchorOffset - m[0].length);
   range.setEnd(node, sel.anchorOffset);
   sel.removeAllRanges();
   sel.addRange(range);
-  const css = Object.entries(tagStyle(kind, theme))
-    .map(([k, v]) => `${kebab(k)}:${v}`)
-    .join(';');
-  const chip = `<span class="lt-tag" data-tag="${kind}" contenteditable="false" style="${css}">${text}</span>`;
-  const ok = document.execCommand('insertHTML', false, `${chip}&nbsp;`);
-  if (ok) lastAuto = root;
+  const ok = document.execCommand('insertHTML', false, `${chipHtml(kind, text)}&nbsp;`);
+  if (ok) {
+    lastAuto = root;
+    paintTags(root, theme);
+  }
+  return ok;
+}
+
+/** Nội dung nhãn kế tiếp của một loại trong vùng sửa: số lớn nhất + 1, "Task n" lớn nhất + 1, chữ cái kế tiếp (z rồi a). */
+function nextTagText(root: HTMLElement, kind: TagKind): string {
+  const list = [...root.querySelectorAll<HTMLElement>(`[data-tag="${kind}"]`)].map(
+    (el) => el.textContent ?? '',
+  );
+  if (kind === 'ans') {
+    const last = list
+      .map((t) => t.trim().toLowerCase())
+      .filter((t) => /^[a-z]$/.test(t))
+      .map((t) => t.charCodeAt(0) - 97);
+    return String.fromCharCode(97 + (last.length ? (Math.max(...last) + 1) % 26 : 0));
+  }
+  const nums = list.map((t) => Number(/(\d+)\s*$/.exec(t)?.[1])).filter((n) => Number.isFinite(n));
+  const n = nums.length ? Math.max(...nums) + 1 : 1;
+  return kind === 'task' ? `Task ${n}` : String(n);
+}
+
+/**
+ * Nút trên thanh định dạng chữ: chèn nhãn tại con trỏ (đang bôi đen chữ thì chữ đó thành nội dung nhãn).
+ * Một bước hoàn tác của trình duyệt. Trả true nếu đã chèn.
+ */
+export function insertTag(kind: TagKind, theme: Theme): boolean {
+  const root = document.activeElement as HTMLElement | null;
+  const sel = window.getSelection();
+  if (!root?.isContentEditable || !sel?.rangeCount) return false;
+  if (!root.contains(sel.getRangeAt(0).commonAncestorContainer)) return false;
+  const picked = sel.isCollapsed ? '' : sel.toString().replace(/\s+/g, ' ').trim();
+  const text = picked || nextTagText(root, kind);
+  lastAuto = null;
+  const ok = document.execCommand('insertHTML', false, `${chipHtml(kind, text)}&nbsp;`);
+  if (ok) paintTags(root, theme);
   return ok;
 }
 

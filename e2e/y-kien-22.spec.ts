@@ -149,20 +149,12 @@ test('gõ [1], [T2], (a) trong Text thì thành nhãn theo theme; Backspace ngay
   await expect(el.locator('[data-tag="box"]')).toHaveText('1');
   await expect(el.locator('[data-tag="task"]')).toHaveText('Task 2');
   await expect(el.locator('[data-tag="ans"]')).toHaveText('b');
-  // Màu nền của ô số lấy từ token màu chủ đạo của theme.
-  const css = await el
-    .locator('[data-tag="box"]')
-    .evaluate((n) => getComputedStyle(n).backgroundColor);
-  const primary = await page.evaluate(() => {
-    const t = (window as any).__sc.store.getState().course.theme.tokens.color.primary as string;
-    const d = document.createElement('div');
-    d.style.color = t;
-    document.body.append(d);
-    const c = getComputedStyle(d).color;
-    d.remove();
-    return c;
-  });
-  expect(css).toBe(primary);
+  // Bản 2.2: nền ô số = màu chữ của đoạn chứa nhãn (không phải màu chủ đạo của theme).
+  const colors = await el.locator('[data-tag="box"]').evaluate((n) => ({
+    bg: getComputedStyle(n).backgroundColor,
+    ink: getComputedStyle(n.parentElement!).color,
+  }));
+  expect(colors.bg).toBe(colors.ink);
   await page.mouse.click(1500, 800);
   const saved = await text();
   expect(saved).toContain('<span data-tag="box">1</span>');
@@ -175,6 +167,86 @@ test('gõ [1], [T2], (a) trong Text thì thành nhãn theo theme; Backspace ngay
   await expect(el.locator('[data-tag="ans"]')).toHaveCount(2);
   await page.keyboard.press('Backspace');
   await expect(el.locator('[data-tag="ans"]')).toHaveCount(1);
+  await expect(el).toContainText('(c)');
+});
+
+// ---------- 0.7.35: nút chèn nhãn, nhãn theo màu chữ, gõ tắt khi chữ vào theo cụm ----------
+test('thanh Text có 3 nút chèn nhãn: số tự tăng, bôi đen thành nội dung nhãn, Ctrl Z gỡ', async ({
+  page,
+}) => {
+  await createCourse(page);
+  await addObjects(page, [
+    { id: 'o_t', name: 'T', type: 'text', text: 'Pick', x: 300, y: 300, w: 900, h: 200 },
+  ]);
+  const el = canvas(page).locator('[data-oid="o_t"]');
+  await el.dblclick();
+  await page.keyboard.press('Control+End');
+  const bar = page.getByTestId('text-bar');
+  await bar.getByTestId('tag-box').click();
+  await bar.getByTestId('tag-box').click();
+  await bar.getByTestId('tag-task').click();
+  await bar.getByTestId('tag-ans').click();
+  await bar.getByTestId('tag-ans').click();
+  await expect(el.locator('[data-tag="box"]')).toHaveText(['1', '2']);
+  await expect(el.locator('[data-tag="task"]')).toHaveText('Task 1');
+  await expect(el.locator('[data-tag="ans"]')).toHaveText(['a', 'b']);
+  // Ctrl Z gỡ nhãn vừa chèn.
+  await page.keyboard.press('Control+z');
+  await expect(el.locator('[data-tag="ans"]')).toHaveCount(1);
+  // Bôi đen chữ thì chữ đó thành nội dung nhãn.
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await page.keyboard.type('Pick');
+  await page.keyboard.press('Control+a');
+  await bar.getByTestId('tag-box').click();
+  await expect(el.locator('[data-tag="box"]')).toHaveText('Pick');
+});
+
+test('nhãn theo màu chữ và đổi theo khi đổi màu chữ; chữ trong ô tương phản với nền ô', async ({
+  page,
+}) => {
+  await createCourse(page);
+  await addObjects(page, [
+    { id: 'o_t', name: 'T', type: 'text', text: '', x: 300, y: 300, w: 900, h: 200 },
+  ]);
+  const el = canvas(page).locator('[data-oid="o_t"]');
+  await el.dblclick();
+  await page.keyboard.type('[1]');
+  const box = el.locator('[data-tag="box"]');
+  const read = () =>
+    box.evaluate((n) => ({
+      bg: getComputedStyle(n).backgroundColor,
+      ink: getComputedStyle(n.parentElement!).color,
+      on: getComputedStyle(n).webkitTextFillColor,
+    }));
+  const before = await read();
+  expect(before.bg).toBe(before.ink);
+  expect(before.on).not.toBe(before.ink);
+  // Đổi màu chữ bằng thanh định dạng: nền ô đổi theo màu chữ mới.
+  await page.keyboard.press('Control+a');
+  await page.getByTestId('text-bar').getByLabel('Màu chữ danger').click();
+  const after = await read();
+  expect(after.ink).not.toBe(before.ink);
+  expect(after.bg).toBe(after.ink);
+  expect(after.on).not.toBe(after.ink);
+});
+
+test('gõ tắt chạy cả khi chữ vào một lần (dán, bộ gõ): [3] [T4] (c)', async ({ page }) => {
+  await createCourse(page);
+  await addObjects(page, [
+    { id: 'o_t', name: 'T', type: 'text', text: '', x: 300, y: 300, w: 900, h: 200 },
+  ]);
+  const el = canvas(page).locator('[data-oid="o_t"]');
+  await el.dblclick();
+  await page.keyboard.insertText('[3]');
+  await expect(el.locator('[data-tag="box"]')).toHaveText('3');
+  await page.keyboard.insertText('[T4]');
+  await expect(el.locator('[data-tag="task"]')).toHaveText('Task 4');
+  await page.keyboard.insertText('(c)');
+  await expect(el.locator('[data-tag="ans"]')).toHaveText('c');
+  // Backspace ngay sau đó trả về chữ thô.
+  await page.keyboard.press('Backspace');
+  await expect(el.locator('[data-tag="ans"]')).toHaveCount(0);
   await expect(el).toContainText('(c)');
 });
 

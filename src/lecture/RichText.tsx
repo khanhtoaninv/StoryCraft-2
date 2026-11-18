@@ -1,16 +1,16 @@
 // Vẽ chữ có định dạng trong dòng (SPEC §3): dùng chung cho Text, Nút, chữ của Content Card / Quiz Card.
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { inkFor } from '../core/autoColor';
 import type { Theme } from '../core/types';
 import { parseRich, type Run } from './rich';
 import { colorOf } from './theme';
 
 /**
- * Kiểu của nhãn ký hiệu tắt (SPEC §8.5, 0.7.32): màu chỉ lấy từ token theme, cỡ và bo theo chữ xung quanh.
- * `box` / `task`: ô chữ nhật bo góc màu chủ đạo; `ans`: chữ trong vòng tròn.
+ * Kiểu của nhãn ký hiệu tắt (SPEC §3, bản 2.2): màu theo màu chữ chứ không theo theme (không đặt `color`
+ * nên nhãn thừa hưởng màu chữ của đoạn chứa nó), cỡ và bo theo chữ xung quanh.
+ * `box` / `task`: ô chữ nhật bo góc nền là màu chữ (chữ trong ô do `paintTag` chọn); `ans`: chữ trong vòng tròn.
  */
-export function tagStyle(kind: 'box' | 'task' | 'ans', theme: Theme): CSSProperties {
-  const primary = colorOf(theme, 'token:color.primary');
-  const onPrimary = colorOf(theme, 'token:color.onPrimary');
+export function tagStyle(kind: 'box' | 'task' | 'ans'): CSSProperties {
   const base: CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -29,8 +29,7 @@ export function tagStyle(kind: 'box' | 'task' | 'ans', theme: Theme): CSSPropert
       minWidth: '1.6em',
       height: '1.6em',
       borderRadius: '50%',
-      border: `0.12em solid ${primary}`,
-      color: primary,
+      border: '0.12em solid currentColor',
     };
   return {
     ...base,
@@ -38,9 +37,54 @@ export function tagStyle(kind: 'box' | 'task' | 'ans', theme: Theme): CSSPropert
     height: '1.7em',
     padding: '0 0.5em',
     borderRadius: '0.4em',
-    background: primary,
-    color: onPrimary,
+    background: 'currentColor',
   };
+}
+
+/** `rgb(r, g, b)` do trình duyệt trả về → `#RRGGBB` (null nếu không đọc được). */
+function cssToHex(css: string): string | null {
+  const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(css.trim());
+  if (!m) return null;
+  return `#${[m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
+
+/**
+ * Chữ trong ô số / ô Task lấy màu tương phản với nền ô (= màu chữ hiện hành của nhãn): chọn trong giấy và mực
+ * của theme màu đầu tiên đạt 4,5 : 1, không có thì màu tương phản cao nhất. Gọi sau khi vẽ và sau khi đổi màu chữ.
+ */
+export function paintTag(el: HTMLElement, theme: Theme): void {
+  if (el.dataset.tag !== 'box' && el.dataset.tag !== 'task') return;
+  const ink = cssToHex(getComputedStyle(el).color);
+  if (!ink) return;
+  const { paper, ink: dark } = theme.tokens.color;
+  el.style.setProperty('-webkit-text-fill-color', inkFor(ink, [paper, dark]));
+}
+
+/** Nhãn ký hiệu tắt khi hiển thị: tự chọn màu chữ trong ô sau mỗi lần vẽ (màu chữ của đoạn có thể đổi). */
+function TagChip({
+  kind,
+  theme,
+  children,
+}: {
+  kind: 'box' | 'task' | 'ans';
+  theme: Theme;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) paintTag(ref.current, theme);
+  });
+  return (
+    <span
+      ref={ref}
+      className="lt-tag"
+      data-tag={kind}
+      contentEditable={false}
+      style={tagStyle(kind)}
+    >
+      {children}
+    </span>
+  );
 }
 
 /**
@@ -69,14 +113,9 @@ export function runNode(
   // Nhãn ký hiệu tắt: một khối liền, không sửa chữ bên trong (xóa cả nhãn).
   if (r.tag)
     node = (
-      <span
-        className="lt-tag"
-        data-tag={r.tag}
-        contentEditable={false}
-        style={tagStyle(r.tag, theme)}
-      >
+      <TagChip kind={r.tag} theme={theme}>
         {node}
-      </span>
+      </TagChip>
     );
   // Chip ngày: một khối liền, không sửa chữ bên trong (xóa cả chip).
   if (r.date)

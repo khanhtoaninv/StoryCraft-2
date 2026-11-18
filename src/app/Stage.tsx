@@ -75,7 +75,13 @@ import { store, useEditor } from './ctx';
 import { contains, geom, intersects, measure, union, type Rect } from './geom';
 import { openContextMenu, QuickMenu } from './QuickMenu';
 import { plainText } from '../lecture/rich';
-import { applyInline, contentFromDom, type InlineCommand } from '../lecture/richEdit';
+import {
+  applyInline,
+  contentFromDom,
+  insertTag,
+  paintTags,
+  type InlineCommand,
+} from '../lecture/richEdit';
 import { marginLines, spacingSnap, type GapMark } from './snap';
 import { CARD_SOUND } from '../core/cardParts';
 import { revealPart } from './reveal';
@@ -305,7 +311,16 @@ function findDrop(
 }
 
 /** Thanh định dạng chữ trong dòng, hiện khi đang sửa chữ tại chỗ (SPEC §3: đậm, nghiêng, gạch chân, màu, cỡ). */
-function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
+function TextBar({
+  theme,
+  style,
+  tags,
+}: {
+  theme: Theme;
+  style: CSSProperties;
+  /** Hiện 3 nút chèn nhãn ký hiệu tắt (chỉ Text và Nút, SPEC §8.4.1). */
+  tags: boolean;
+}) {
   // Trạng thái đậm / nghiêng / gạch chân của phần chữ đang bôi (đổi theo vùng chọn).
   const [on, setOn] = useState({ bold: false, italic: false, underline: false });
   useEffect(() => {
@@ -330,6 +345,8 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
   }, []);
   const run = (cmd: InlineCommand) => () => {
     applyInline(cmd);
+    // Đổi màu chữ thì chữ trong ô số / ô Task của nhãn phải đổi theo.
+    paintTags(document.activeElement, theme);
     // execCommand không phát selectionchange khi vùng chọn giữ nguyên: đọc lại trạng thái ngay.
     document.dispatchEvent(new Event('selectionchange'));
   };
@@ -452,6 +469,44 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
       >
         [ ]
       </button>
+      {tags && (
+        <>
+          <span className="ov-textbar__sep" />
+          <button
+            type="button"
+            className="ov-textbar__btn"
+            aria-label="Chèn ô số"
+            title="Chèn ô số (số kế tiếp); bôi đen chữ thì chữ đó thành nội dung ô. Gõ tắt: [1]"
+            data-testid="tag-box"
+            {...keep}
+            onClick={() => insertTag('box', theme)}
+          >
+            ①
+          </button>
+          <button
+            type="button"
+            className="ov-textbar__btn"
+            aria-label="Chèn ô Task"
+            title="Chèn ô Task (Task kế tiếp). Gõ tắt: [T1]"
+            data-testid="tag-task"
+            {...keep}
+            onClick={() => insertTag('task', theme)}
+          >
+            Task
+          </button>
+          <button
+            type="button"
+            className="ov-textbar__btn"
+            aria-label="Chèn ô đáp án"
+            title="Chèn chữ trong vòng tròn (chữ cái kế tiếp). Gõ tắt: (a)"
+            data-testid="tag-ans"
+            {...keep}
+            onClick={() => insertTag('ans', theme)}
+          >
+            (a)
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -1862,7 +1917,11 @@ export function Stage() {
               </div>
             )}
             {editObj && textBarAt && (
-              <TextBar theme={course.theme} style={{ left: textBarAt.x, top: textBarAt.y }} />
+              <TextBar
+                theme={course.theme}
+                style={{ left: textBarAt.x, top: textBarAt.y }}
+                tags={editObj.type === 'text' || editObj.type === 'button'}
+              />
             )}
             {spacing?.map((h) => (
               <div
