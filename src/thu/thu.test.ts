@@ -29,7 +29,7 @@ describe('bài của buổi thử', () => {
     expect(JSON.stringify(thuCourse().scenes)).toBe(JSON.stringify(c.scenes));
   });
 
-  it('học sinh chọn rồi nộp trên Player thật: sự kiện đúng khuôn, resp là id đáp án', () => {
+  it('học sinh chọn rồi nộp trên Player thật: sự kiện đúng khuôn, resp là id đáp án', async () => {
     const c = thuCourse();
     const sent: Record<string, unknown>[] = [];
     const sock: LiveSocket = {
@@ -45,7 +45,7 @@ describe('bài của buổi thử', () => {
       queue: new MemoryLiveQueue(),
       makeSocket: () => sock,
     });
-    void sink.start();
+    await sink.start();
     sock.onopen?.({});
     const log = new SessionLog(
       {
@@ -153,6 +153,6 @@ describe('#7 dữ liệu cá nhân', () => {
     for (const { f, text } of src('src/core'))
       expect(text, f).not.toMatch(/from '\.\.\/(app|thu|player|lecture|ui)\//);
     for (const { f, text } of src('server/src'))
-      expect(text, f).not.toMatch(/src\/(app|thu|player|lecture|ui)\//);
+      expect(text, f).not.toMatch(/from '[^']*src\/(app|thu|player|lecture|ui)\//);
   });
 });

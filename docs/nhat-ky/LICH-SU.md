@@ -2,8 +2,8 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.8.4: mốc 8 đợt 4, bản chạy thử máy chủ (phiên 24, 18/11/2026; lệnh "code đợt 4"; ĐÃ CODE, CHƯA CHẠY TEST)
-Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 4" và `KIEN-TRUC.md` mục 2, 4.4, 6.2, 8. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch; cảnh báo còn lại là của tệp cũ), `npm run build` và đóng gói Worker (`wrangler deploy --dry-run`, 20 KiB). Chưa chạy kiểm đơn vị, kiểm máy chủ, kiểm trình duyệt.
+## Đợt 0.8.4: mốc 8 đợt 4, bản chạy thử máy chủ (phiên 24, 18/11/2026; lệnh "code đợt 4"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484)
+Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 4" và `KIEN-TRUC.md` mục 2, 4.4, 6.2, 8. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch; cảnh báo còn lại là của tệp cũ), `npm run build` và đóng gói Worker (`wrangler deploy --dry-run`, 20 KiB).
 - **Môi trường:** `wrangler` 4.164.0 cài và chạy được trên máy kiểm (Durable Object SQLite, D1, R2, WebSocket đều chạy trong `wrangler dev`). Thêm `wrangler`, `@cloudflare/workers-types` vào `devDependencies`. Không cần tài khoản Cloudflare (Q3).
 - **`server/` (mới):**
   - `wrangler.toml`: Worker `storycraft-thu`, DO `LiveRoom` (SQLite), D1 `DB`, R2 `R2`; chỉ chạy trên máy.
@@ -16,12 +16,12 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 4" và `KIEN-TRUC.md` mục 2, 
 - **Màn thử ẩn `src/thu/` (mới, gỡ ở mốc 12):** `#/thu/gv`: bấm "Mở buổi" (một chạm) → mã lớp 6 số + bảng 30 học sinh (kết nối, lựa chọn, đúng / sai, "Đã nộp n/30"), "Kết thúc buổi"; tải lại trang thì vào lại đúng buổi. `#/thu/hs`: mã lớp → chọn tên → PIN → làm câu bằng **Player thật**; góc dưới hiện trạng thái kết nối và số sự kiện chờ gửi. Bài thử dựng bằng mã (`thuCourse.ts`): một câu FreeQuiz Chọn một "Con mèo kêu thế nào?" (Meo meo / Gâu gâu / Ò ó o). `main.tsx` tải màn thử bằng import động (gói riêng).
 - **Cấu hình:** `vite.config.ts` chuyển `/api` (cả WebSocket) sang `127.0.0.1:8787`; `playwright.config.ts` chạy thêm máy chủ thử (`npm run dev:server`, dữ liệu ở `.wrangler/e2e`); lệnh mới `dev:server`, `test:server`; `.wrangler/` bỏ khỏi git / lint / prettier; `server/tsconfig.json` vào `tsc -b`. `package-lock.json` cập nhật (nay khớp phiên bản app).
 - Không đổi màn soạn / dạy, dữ liệu course, schema hay `formatVersion`.
-- **Kiểm (chưa chạy):**
+- **Kiểm:**
   - `src/core/liveSink.test.ts`: `ack` mới gỡ khỏi hàng đợi; mất kết nối xếp hàng rồi gửi lại đúng thứ tự; nhịp nối lại 1–2–4–8–10–10 giây, nối được thì đếm lại; tải lại trang nạp lại hàng đợi và đánh `seq` tiếp; dừng hẳn không nối lại.
   - `src/thu/thu.test.ts`: bài thử hợp lệ schema, id cố định; Player thật phát `answer` / `submit` đúng khuôn, `resp` là id đáp án; #7 lớp giả không có tên thật, sự kiện gửi đi và hàng đợi trên máy không có tên, màn thử không ghi nhật ký cục bộ của trình soạn, ranh giới `core` / `server` không import giao diện.
   - `server/test/phong.test.ts` (`npm run test:server`; chạy `wrangler dev` thật ở cổng 8791, dữ liệu trong thư mục tạm): #4 mã lớp sai, lớp chưa có buổi, sai PIN còn 4-3-2-1 lần, lần 5 khóa 1 phút (PIN đúng cũng bị chặn, em khác không ảnh hưởng), hết khóa vào được; #1 #2 ba học sinh (giờ máy lệch 1 giờ) → giáo viên nhận đủ 3 câu đúng người, đúng lựa chọn, D1 có 9 sự kiện, `t` theo giờ máy chủ; giáo viên vào sau thấy đủ; #5 gửi 3 lần ghi 1 lần (cả sau nối lại); sự kiện mạo danh / sai khuôn bị từ chối; #6 dừng và chạy lại máy chủ giữa buổi: câu trả lời đã `ack` còn đủ, học sinh nối lại `seq` tiếp đúng; kết thúc buổi.
   - `e2e/m8-phong.spec.ts` (4 trang): #1 giáo viên + 3 học sinh, bảng hiện đúng tên, lựa chọn, đúng / sai; #3 đếm bấm khi mở buổi (≤ 2, không gõ phím); giáo viên tải lại trang vẫn đủ bảng; mã lớp sai / PIN sai báo rõ trên màn học sinh.
-- **Tự quyết (chờ duyệt, 10 mục):**
+- **Tự quyết (đã duyệt 18/11/2026, 10 mục):**
   1. Màn thử đặt ở `#/thu/gv`, `#/thu/hs`, thư mục `src/thu/`; gỡ khi có `/day`, `/hoc` ở mốc 12 (kế hoạch mục 10.4).
   2. Bản thử **ghi từng sự kiện vào D1** ngay khi nhận (sau `ack`) để kiểm #2. Bản thật theo `KIEN-TRUC.md` 8.2 luật 6 (gom cuối buổi vào `session_results`); đợt 5 xem lại chi phí.
   3. Worker **tự tạo bảng và nạp lớp giả** ở lần chạy đầu (không cần lệnh migrate riêng). Chỉ cho bản thử.
@@ -33,7 +33,10 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 4" và `KIEN-TRUC.md` mục 2, 
   9. Đường kiểm của máy chủ (`/api/thu/kiem/*`) chỉ mở khi chạy với `THU_KIEM=1` (kiểm máy chủ bật, màn thử không bật). `kiem/het-khoa` giả "đã qua 1 phút" để kiểm hết khóa PIN mà không phải chờ.
   10. Trình soạn vẫn nạp như cũ (import tĩnh); chỉ màn thử tách gói. Tách gói trình soạn làm ở mốc 12 cùng `/soan`, `/day`, `/hoc`, để không đổi cách nạp trang của 481 kiểm cũ.
 - **Dữ liệu cá nhân:** thu gì: 30 tên giả và PIN (băm) của lớp thử; sự kiện của buổi thử (chỉ id học sinh). Ai xem: chỉ máy kiểm (máy chủ chạy trên máy, không lên mạng). Tên chỉ ở máy chủ thử, gửi cho màn giáo viên và danh sách chọn tên; trên máy học sinh không lưu tên (hàng đợi chỉ có sự kiện). Lưu bao lâu: dữ liệu giả lập trong `.wrangler/` tới khi xóa thư mục; phòng tự xóa 7 ngày sau khi buổi kết thúc; hàng đợi trên máy tự gỡ khi có `ack`.
-- Phiên bản: `0.8.3` → `0.8.4`. Test: chưa chạy.
+- **Kết quả chạy test (18/11/2026):** đơn vị 495/495 (483 cũ + 12 mới); máy chủ 12/12 (`npm run test:server`, `wrangler dev` thật); trình duyệt 484/484 (481 cũ + 3 mới, kể cả bước kiểm phát lại của đợt 3: 400 kiểm, 1264 gói, đều đúng); `tsc -b` sạch; lint không lỗi (2 cảnh báo cũ). Số kiểm cũ không giảm.
+  - Lần đầu đơn vị đỏ 2 ca, đều lỗi ở ca kiểm của tôi, không phải mã: (1) ca "Player thật" gọi `onopen` trước khi `start()` xong nên chưa có ổ cắm (đổi sang `await`); (2) ca ranh giới khớp nhầm chữ trong chú thích của `thuConst.ts` (đổi sang chỉ khớp dòng `import`). Sau đó xanh.
+  - #1 kịch bản trọn vẹn (1 giáo viên + 3 học sinh, 4 trang) đạt; #3 một chạm: mở buổi ≤ 2 lần bấm, 0 phím; #2 #4 #5 #6 đạt ở kiểm máy chủ; #7 đạt ở kiểm đơn vị.
+- Phiên bản: `0.8.3` → `0.8.4`. Test: đạt (xem trên).
 
 ## Đợt 0.8.3: mốc 8 đợt 3, gói thay đổi bài giảng (phiên 24, 18/11/2026; lệnh "code đợt 3"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 483/483, trình duyệt 481/481)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 3" và `KIEN-TRUC.md` mục 5. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch); chưa chạy kiểm.
@@ -1583,4 +1586,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: duyệt phần A mốc 8 (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`, Tự quyết K1–K8). Mốc 8 chờ lệnh "code" đợt 1 (`0.8.1`). Chỉ tài liệu.
 - 18/11/2026: code `0.8.1` (lớp sự kiện cục bộ) và `0.8.2` (player phát sự kiện); test xanh đơn vị 471/471, trình duyệt 481/481; 12 Tự quyết đã duyệt.
 - 18/11/2026: code `0.8.3` (gói thay đổi bài giảng); test xanh đơn vị 483/483, trình duyệt 481/481; 6 Tự quyết đã duyệt.
-- 18/11/2026: code `0.8.4` (bản chạy thử máy chủ: `server/` Worker + `LiveRoom` + D1 + R2 giả lập, `LiveSink`, màn thử `#/thu/gv`, `#/thu/hs`). Test: chưa chạy. 10 Tự quyết chờ duyệt.
+- 18/11/2026: code `0.8.4` (bản chạy thử máy chủ: `server/` Worker + `LiveRoom` + D1 + R2 giả lập, `LiveSink`, màn thử `#/thu/gv`, `#/thu/hs`). Test xanh: đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484; 10 Tự quyết đã duyệt.
