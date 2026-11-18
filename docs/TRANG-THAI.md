@@ -12,11 +12,11 @@
 1. (Xong 18/11/2026) Chạy test `0.9.3` xanh; số đo thật đã điền `docs/DO-BUOC-MOC-9.md` (11/11 khớp số đếm tay, không thao tác nào dài bất thường).
 2. **Đợt 4 (tay):** một giáo viên chưa dùng app dựng bài mẫu chuẩn (1 slide, 1 bài học, 3 Task, 1 FreeQuiz) trong 15 phút, sau khi test xanh (Q3).
 3. Duyệt đóng mốc 9 sau đợt 4.
+   (Đã xong: duyệt tự quyết và sửa `SPEC.md` 8.5 / 8.5.1, 18/11/2026.)
 4. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (đã xác nhận làm sau được, không đổi schema).
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- Tự quyết đợt 0.9.1 (3 mục), 0.9.2 (1 mục), 0.9.3 (2 mục); Tự quyết T1–T4 của kế hoạch mốc 9.
-- Đề nghị sửa đặc tả 0.9.2: `SPEC.md` 8.5 (dòng 726) và 8.5.1 (dòng 745) bỏ "Cơ bản / Nâng cao", thêm Độ đậm, Hiệu ứng chữ, Đầu nét, min / max.
+- Không còn mục chờ duyệt (tự quyết mốc 9 và sửa `SPEC.md` 8.5 / 8.5.1 đã duyệt 18/11/2026).
 
 ## Thảo luận chưa chốt
 - Bộ kiểu nền / viền / bóng (hoãn, thêm khóa tùy chọn sau); độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).

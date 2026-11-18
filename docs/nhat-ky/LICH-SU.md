@@ -30,6 +30,13 @@ Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 1, 1.1 (điều kiện của chủ sản 
   2. `SPEC.md` 8.5.1, hàng Content Card (dòng 745): bỏ "Cơ bản / Nâng cao" khỏi **Đầu**.
 - **Tự quyết (chờ duyệt cùng mốc 9):** "Hiệu ứng chữ" là mục gập con trong Định dạng (cùng thành phần `Section` của Panel), nhớ mở / gập theo trình duyệt như mọi mục. Lý do: không thêm kiểu điều khiển mới; ai đã mở thì lần sau thấy ngay.
 
+## Duyệt tự quyết và đề nghị sửa đặc tả mốc 9 (phiên 26, 18/11/2026; chủ sản phẩm ra lệnh "duyệt tự quyết và đồng ý cho sửa đặc tả"; chỉ tài liệu, không đổi mã, không đổi phiên bản `0.9.3`)
+- **Tự quyết đã duyệt:** T1–T4 của kế hoạch mốc 9; `0.9.1` (3 mục: bộ đếm nằm phía kiểm; chọn tệp / mục danh sách tính một bước; thao tác 10 đo bằng "Tạo layer (bấm thì hiện)"); `0.9.2` (1 mục: "Hiệu ứng chữ" là mục gập con, nhớ mở / gập); `0.9.3` (2 mục: số đếm tay làm giới hạn ban đầu, nay thay bằng số đo thật; khóa schema băm bản JSON chuẩn hóa).
+- **Đề nghị sửa đặc tả đã áp vào `SPEC.md`:**
+  1. Mục 8.5 (bảng "Một đối tượng"): bỏ "Cơ bản / Nâng cao" khỏi **Đầu**; bỏ "cả mức Cơ bản" khỏi **Nội dung** (danh sách Hình / Nội dung luôn hiện); thêm vào **Định dạng**: Độ đậm cho mọi đối tượng chỉnh được, Đầu nét của Line, mục gập **Hiệu ứng chữ** (viền chữ, màu viền chữ, bóng chữ) của Text và Nút mặc định đóng, và rộng / cao nhỏ nhất, lớn nhất trong **Trong Block**.
+  2. Mục 8.5.1 (hàng Content Card): bỏ "Cơ bản / Nâng cao" khỏi **Đầu**.
+- Mốc 9 chờ đợt 4 (làm tay: giáo viên dựng bài mẫu chuẩn trong 15 phút) rồi duyệt đóng.
+
 ## Đợt 0.9.1: mốc 9 đợt 1, bộ đo bước thao tác dựng bài (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` bản 3 (đã duyệt: Q1 phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`e2e/buoc.ts` (mới):** bộ đếm bước tiêm vào trang bằng `addInitScript`: bấm (pointerdown nút chính), phím tắt, lần chọn (tệp / mục danh sách thả gốc, qua `chooseFile`, `pickOption`), lần gõ (mỗi lần nhập liền vào một ô), số bấm vào điều hướng Panel. Ghi `test-results/do-buoc.jsonl`.
@@ -1685,3 +1692,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 26): code `0.9.2` (bỏ nút Cơ bản ↔ Nâng cao theo phương án Y, mục gập "Hiệu ứng chữ", kiểm `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ; 2 đề nghị sửa đặc tả 8.5 / 8.5.1). Chưa chạy test.
 - 18/11/2026 (phiên 26): code `0.9.3` (giới hạn bước `e2e/so-buoc-toi-da.json`, khóa schema `docs/schema/khoa-schema.json` + `src/schemaLock.test.ts`; xác nhận không đổi schema ở mốc 9). Đợt 4 (nghiệm thu bài mẫu 15 phút) làm tay. Chưa chạy test.
 - 18/11/2026 (phiên 26): chạy test `0.9.3`: đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503 (lần đầu đỏ 1: bài đo thao tác 7 dùng dữ liệu giả không hiện quick menu, sửa kiểm bằng cách dựng Hình qua thanh công cụ). Số đo thật: 11/11 khớp số đếm tay, giới hạn bước giữ nguyên. Không đổi số phiên bản.
+- 18/11/2026 (phiên 26): chủ sản phẩm duyệt tự quyết mốc 9 và đồng ý sửa đặc tả 8.5 / 8.5.1; áp vào `SPEC.md` (chỉ hai mục đó). Chỉ tài liệu, không đổi phiên bản.
