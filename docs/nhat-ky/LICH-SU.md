@@ -1452,3 +1452,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 22): **bản 0.7.32** (lệnh "code đi"): sửa lỗi khung nhảy khi chọn đối tượng thò ra ngoài; đổi tên menu "Note", "Vùng bấm"; FreeQuiz: Quick menu `Câu x/y ▾` + hàng ô tích; ký hiệu tắt `[1]` `[T1]` `(a)` trong Text; popover trigger nhanh của Hình; bố cục mẫu cho Block con trong Task; chế độ Block của Hình. Typecheck, lint, prettier qua; chưa chạy test.
 - 18/11/2026: duyệt đóng mốc 7 (chi tiết mục "Duyệt đóng mốc 7" đầu tệp); các mục chờ của mốc 7 đã duyệt, chưa áp SPEC 0.7.23 / 0.7.24; chưa code, không đổi phiên bản.
 - 18/11/2026: viết đề xuất kế hoạch mốc 8 (`docs/DE-XUAT-KE-HOACH-MOC-8.md`: phần A tài liệu, phần B 5 đợt `0.8.1`–`0.8.5`, câu hỏi Q1–Q4); chờ duyệt. Chỉ tài liệu, phiên bản 0.7.34 không đổi.
+- 18/11/2026: chạy test ở 0.7.34 (lệnh "chạy test"): đơn vị 449/449, trình duyệt 473/473, typecheck sạch. Không đổi mã.
