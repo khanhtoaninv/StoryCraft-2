@@ -1,4 +1,5 @@
 import type { Course } from './types';
+import { expiredSessions, type EventStore, type LearnEvent } from './events';
 
 export interface CourseMeta {
   id: string;
@@ -46,8 +47,11 @@ const toMeta = (r: Row): CourseMeta => ({
   ...(r.deletedAt ? { deletedAt: r.deletedAt } : {}),
 });
 
-/** Các kho của cơ sở dữ liệu trên máy: course và Take note (SPEC §6.12). */
-const DB_VERSION = 2;
+/**
+ * Các kho của cơ sở dữ liệu trên máy: course, Take note (SPEC §6.12) và sự kiện học tập (bản 3, mốc 8).
+ * Nâng bản chỉ tạo kho còn thiếu, không đụng dữ liệu cũ.
+ */
+export const DB_VERSION = 3;
 const dbs = new Map<string, Promise<IDBDatabase>>();
 /** Mở cơ sở dữ liệu của app (một kết nối cho mỗi tên), tạo các kho còn thiếu. */
 function openDb(name: string): Promise<IDBDatabase> {
@@ -60,6 +64,9 @@ function openDb(name: string): Promise<IDBDatabase> {
         if (!d.objectStoreNames.contains('courses'))
           d.createObjectStore('courses', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('notes')) d.createObjectStore('notes', { keyPath: 'key' });
+        // Khóa tự tăng: đọc ra đúng thứ tự đã ghi.
+        if (!d.objectStoreNames.contains('events'))
+          d.createObjectStore('events', { autoIncrement: true });
       };
       req.onsuccess = () => {
         // Tab khác cần nâng bản: nhả kết nối để không chặn.
@@ -247,4 +254,53 @@ export class MemoryNoteStorage implements NoteStorage {
 export interface NoteBox {
   storage: NoteStorage;
   account: string;
+}
+
+/**
+ * Kho sự kiện học tập trên máy (docs/SU-KIEN-HOC-TAP.md mục 6): chỉ ghi thêm; xóa theo hạn 90 ngày,
+ * theo cả buổi.
+ */
+export class IndexedDbEventStore implements EventStore {
+  constructor(private name = 'storycraft') {}
+  async append(events: LearnEvent[]) {
+    if (!events.length) return;
+    const db = await openDb(this.name);
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('events', 'readwrite');
+      const s = tx.objectStore('events');
+      for (const e of events) s.add(e);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  list() {
+    return runIn<LearnEvent[]>(this.name, 'events', 'readonly', (s) => s.getAll());
+  }
+  async purgeExpired(now = Date.now()) {
+    const db = await openDb(this.name);
+    return new Promise<number>((resolve, reject) => {
+      const tx = db.transaction('events', 'readwrite');
+      const s = tx.objectStore('events');
+      let n = 0;
+      const all = s.getAll();
+      all.onsuccess = () => {
+        const old = expiredSessions(all.result as LearnEvent[], now);
+        if (!old.size) return;
+        const cur = s.openCursor();
+        cur.onsuccess = () => {
+          const c = cur.result;
+          if (!c) return;
+          if (old.has((c.value as LearnEvent).session)) {
+            c.delete();
+            n += 1;
+          }
+          c.continue();
+        };
+      };
+      tx.oncomplete = () => resolve(n);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
 }

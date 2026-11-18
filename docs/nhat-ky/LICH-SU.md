@@ -2,6 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.8.1: mốc 8 đợt 1, lớp sự kiện cục bộ (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 1" và `SU-KIEN-HOC-TAP.md`. Đã chạy `tsc -b`, `eslint`, `prettier`; chưa chạy kiểm đơn vị / trình duyệt.
+- **`src/core/events.ts` (mới):** kiểu `LearnEvent` (khuôn A2, `v = 1`), danh sách 14 `verb`, `checkEvent` (trả lỗi đầu tiên hoặc null; kiểm trường chung và trường bắt buộc theo `verb`), `makeEvent(ctx, seq, verb, fields, tc)` (`t = null`, máy chủ điền sau), `EventSink { emit, flush }`, `EventStore { append, list, purgeExpired }`, `BatchSink` (ghi theo lô: đủ 50 sự kiện hoặc sau 1 giây), `MemoryEventStore`, `MemoryEventSink`, `SessionLog` (giữ ngữ cảnh buổi, đánh `seq` từ 1, đồng hồ thay được, `open` phát `session.start`, `close` chạy việc đăng ký trước rồi phát `session.end`, chỉ một lần), `localCtx(course)` (ngữ cảnh cục bộ: `actor = "local"`, vai giáo viên, chưa có trường / lớp).
+- **`src/core/storage.ts`:** `DB_VERSION` 2 → 3, thêm kho `events` (khóa tự tăng, đọc đúng thứ tự ghi); nâng bản chỉ tạo kho thiếu, không đụng course / Take note. `IndexedDbEventStore`: ghi thêm cả lô trong một giao dịch; `purgeExpired` xóa theo cả buổi.
+- **`src/app/ctx.ts`:** tạo kho sự kiện (IndexedDB, hỏng thì bộ nhớ) và `eventSink`; mở app thì xóa buổi quá 90 ngày. Cửa kiểm `window.__sc.events`.
+- Không đổi dữ liệu course, schema hay `formatVersion`. Không thêm giao diện.
+- **Kiểm (chưa chạy):** `src/core/events.test.ts`: #1 (14 ví dụ JSON đọc thẳng từ `SU-KIEN-HOC-TAP.md` mục 5 đều qua; mỗi `verb` một ca bị từ chối), #2 (giao diện kho chỉ có `append`, `list`, `purgeExpired`), #6 (91 ngày xóa, 89 ngày còn, xóa theo buổi), ghi theo lô, thứ tự trong `SessionLog`. `e2e/m8-su-kien.spec.ts` (nằm trong commit của 0.8.2): #3 nâng DB 2 → 3 so từng byte JSON course và Take note, #4 ghi 1000 sự kiện rồi tải lại đọc đủ đúng thứ tự `seq`, #5 ghi 1000 sự kiện dưới 1 giây (in số đo).
+- **Tự quyết (chờ duyệt):**
+  1. Hạn 90 ngày tính theo **sự kiện cuối của buổi**: buổi có sự kiện cuối cũ hơn 90 ngày thì xóa cả buổi. Lý do: A2 mục 1.2 chỉ cho xóa theo cả buổi.
+  2. Thước đo #1 ghi "13/14 verb qua"; tôi kiểm **cả 14** vì A2 mục 5 yêu cầu `checkEvent` nhận cả 14.
+  3. `checkEvent` trả chuỗi lỗi (tên trường) thay vì true / false, để báo rõ khi kiểm.
+  4. Ghi lỗi IndexedDB thì bỏ qua lô đó, không làm hỏng buổi dạy.
+- **Dữ liệu cá nhân:** thu gì: các sự kiện của buổi dạy trên máy (id, không có tên; `actor = "local"`). Ai xem: chỉ người dùng máy đó (chưa có màn xem; mốc 13). Lưu bao lâu: 90 ngày, tự xóa khi mở app.
+- Phiên bản: `0.7.35` → `0.8.1`. Test: chưa chạy.
+
 ## Duyệt mục D lộ trình và ghi nhận ý định về game (phiên 24, 18/11/2026; chỉ tài liệu, chưa code, chưa đổi phiên bản)
 - **Duyệt:** mục 0.6.x còn chờ (0.6.16–0.6.19) và "kiểm tay lần 4": người dùng báo đã duyệt. Mục D của `DE-XUAT-LO-TRINH-HE-THONG.md`: đồng ý toàn bộ **trừ mục game** (xem dưới): D1 + R2 không dùng Postgres (đã chốt ở Q1 kế hoạch mốc 8), học sinh vào bằng mã lớp + PIN (Q2), chu kỳ chụp ảnh và thời hạn lưu do trường đặt, nhà cung cấp giọng / AI (chốt ở mốc 15), chỉ tiêu mốc 9 (chốt ở mốc 9), worksheet (repo riêng, bàn sau), bốn "Tự quyết" (nét vẽ theo buổi và slide / Task; tài nguyên giáo viên tự thêm gắn giáo viên + bài; nội dung game nạp bằng bảng và Excel; sáu tính năng "một chạm").
 - **Game: để dành bàn ở mốc 16.** Chưa chốt: ai nạp nội dung game cho từng bài (người soạn bài hay đội nội dung công ty); game chạy ở màn chiếu, máy học sinh hay cả hai; danh sách game đầu tiên. Bốn "Tự quyết" nói trên được duyệt nhưng phần (3) về cách nạp nội dung game (bảng + Excel) vẫn nằm trong chủ đề cần xem lại khi bàn mốc 16.

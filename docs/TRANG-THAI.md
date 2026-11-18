@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.7.35`. Bản đã kiểm xanh gần nhất: `0.7.35` (đơn vị 449/449, trình duyệt 476/476; typecheck sạch; 18/11/2026).
+- **Phiên bản app:** `0.8.1` (đã code, chưa chạy test). Bản đã kiểm xanh gần nhất: `0.7.35` (đơn vị 449/449, trình duyệt 476/476; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 chưa bắt đầu. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
 - **Việc gần nhất:** phiên 23: duyệt đóng mốc 7; kế hoạch mốc 8 và phần A đã duyệt; sửa đặc tả bản 2.2; code `0.7.35` (3 nút chèn nhãn, nhãn theo màu chữ, gõ tắt nhận dán / bộ gõ), test xanh, kiểm tay đạt.
 
