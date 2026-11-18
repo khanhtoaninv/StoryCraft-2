@@ -46,7 +46,7 @@ test('soạn Note liền mạch: tiêu đề, chữ đậm, Enter ra đoạn m�
   await pickFromSplit(page, 'Nút', 'Icon Note');
   await panel(page).getByLabel('Tiêu đề Note').fill('Lesson tip');
   await page.keyboard.press('Enter');
-  expect((await noteOf(page)).title).toBe('Lesson tip');
+  await expect.poll(async () => (await noteOf(page)).title).toBe('Lesson tip');
 
   // Trang trống đã có sẵn một đoạn để gõ.
   const b1 = editor(page).getByRole('textbox', { name: 'Khối 1' });
@@ -101,9 +101,9 @@ test('soạn Note liền mạch: tiêu đề, chữ đậm, Enter ra đoạn m�
   await editor(page).getByRole('button', { name: 'Xóa khối 2' }).click();
   await expect(dialog(page)).toContainText('Xóa ảnh khỏi Note?');
   await dialog(page).getByRole('button', { name: 'Xóa', exact: true }).click();
-  expect((await noteOf(page)).body).not.toContain('figure');
+  await expect.poll(async () => (await noteOf(page)).body).not.toContain('figure');
   await page.keyboard.press('Control+z');
-  expect((await noteOf(page)).body).toContain('figure');
+  await expect.poll(async () => (await noteOf(page)).body).toContain('figure');
 });
 
 async function noteCourse(page: Page, view: 'popup' | 'full') {

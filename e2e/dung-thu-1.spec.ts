@@ -284,7 +284,7 @@ test('B1-05: Kiểu của Block có Nền (kèm Tải ảnh lên), Viền, Bo g�
         'base64',
       ),
     });
-  expect((await one(page)).style?.fillImage).toMatch(/^asset:/);
+  await expect.poll(async () => (await one(page)).style?.fillImage).toMatch(/^asset:/);
   await expect(canvas(page).locator('[data-type="block"]')).toHaveCSS('background-image', /url\(/);
   await expect(panel(page).getByRole('checkbox', { name: 'Có viền' })).toBeVisible();
   await expect(panel(page).getByRole('checkbox', { name: 'Có bo góc' })).toBeVisible();
