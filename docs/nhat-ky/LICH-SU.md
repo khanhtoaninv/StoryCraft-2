@@ -2,6 +2,34 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.8.5: mốc 8 đợt 5, đo tải, nối lại, sự kiện mạng (phiên 24, 18/11/2026; lệnh "code đợt 5"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 5" và `KIEN-TRUC.md` mục 8.2 luật 4, 5. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch); chưa chạy kiểm.
+- **`src/core/liveSink.ts`:**
+  - Mỗi lần nối: gửi lại hàng đợi theo thứ tự `seq` **rồi mới** `hello` (trước là `hello` trước). Nhờ vậy lúc trả `welcome` phòng đã nhận đủ hàng đợi, kể cả `net.disconnect` máy ghi lúc mất mạng.
+  - `LiveSession` (mới): `LiveSink` + nhật ký buổi + sự kiện mạng. `welcome` đầu tiên dựng `SessionLog` (`seq` đánh tiếp từ số lớn nhất phòng giữ hoặc còn chờ). Mỗi `welcome` ghi đúng một `net.connect { again }`. Mỗi lần mất kết nối sau khi đã nối ghi đúng một `net.disconnect { by: "client" }` (dù nối lại hỏng nhiều lần), xếp hàng và gửi khi nối lại. Tin `ended` hoặc đóng màn: dừng, không ghi mất kết nối.
+  - `LiveSink.isStopped`.
+- **Màn thử `ThuGv`, `ThuHs`:** dùng `LiveSession` (bỏ mã dựng nhật ký lặp ở hai màn). Giao diện không đổi.
+- **`server/src/liveRoom.ts`:**
+  - Luật 8.2.5, phòng ghi thay `net.disconnect { by: "server" }` khi máy không báo. Sổ mất kết nối mỗi em (meta `gap:<id>`): kết nối đã `welcome` mà đóng thì thêm một lần; `net.disconnect` của máy (mới, không trùng) thì khớp bỏ một lần. Lần chưa khớp thì phòng ghi thay lúc em vào lại (sau hàng đợi), ngay khi phòng thấy kết nối cũ đóng mà em đã vào lại trên kết nối khác, hoặc lúc kết thúc buổi. Máy báo trước khi phòng thấy kết nối cũ đóng (mạng chập chờn) thì tính trước, không ghi thừa.
+  - Sự kiện phòng ghi thay: `actor` là em, `seq` trong dải riêng của phòng (từ `ROOM_SEQ` = 1.000.000.000, `server/src/roster.ts`), `tc` = `t` = giờ phòng thấy kết nối đóng, ngữ cảnh lấy từ sự kiện gần nhất của em. `welcome.lastSeq` không tính dải này.
+  - Kết thúc buổi trả thêm `raw`, `gz` (byte nhật ký thô trước / sau nén) để tính dung lượng R2.
+- **Kiểm (chưa chạy):**
+  - `src/core/liveSink.test.ts`: sửa ca nối lại (hàng đợi trước `hello`); thêm 5 ca `LiveSession`: vào phòng một `net.connect` (`again = false`); 2 lần mất mạng (một lần nối hỏng giữa chừng) đúng 2 `net.disconnect` + 2 `net.connect` (`again = true`), `seq` liền; tải lại trang `seq` tiếp từ `lastSeq`; đóng trước `welcome` không ghi gì; `ended` / đóng màn không ghi, không nối lại.
+  - `server/test/mang.test.ts` (mới, `npm run test:server`, cổng 8792): #3 mất mạng ngắn 2 lần (máy ghi `client`, mỗi lần đúng một); tải lại trang (phòng ghi thay `server`, `seq` dải riêng, trang mới đánh tiếp `seq`); em không quay lại thì phòng ghi lúc kết thúc buổi, em đang nối lúc kết thúc thì không.
+  - `server/test/phong.test.ts`: #5, #6 nay có thêm `net.disconnect` phòng ghi thay (máy kiểm thô không báo mất kết nối); chờ phòng xác nhận đóng trước khi nối lại.
+  - `server/test/tai.load.ts` (mới, lệnh mới `npm run test:load`, cổng 8793): #1 30 học sinh (`LiveSession` thật, WebSocket thật) × 5 câu, cả lớp chọn và nộp cùng lúc, 3 lần: mọi tin (300 / lần) tới giáo viên dưới 1 giây, in p50 / p95 / lớn nhất của 150 câu nộp, D1 đủ 330 sự kiện; in cỡ sự kiện thô / nén. #2 #3 3 học sinh mất mạng 30 giây (`THU_MAT_MANG_MS` đổi được), mỗi em 2 câu lúc mất: giáo viên đủ 6/6, không trùng, D1 đủ 7 sự kiện / em đúng thứ tự, mỗi lần mất / có lại đúng một `net.*`.
+  - `serverKit.ts`: `Net` (mạng giả cắt / nối lại được), `liveKid` (học sinh dùng `LiveSession`), `answerQ`, giờ nhận từng tin, `closeAndWait`.
+- **Chưa làm (làm khi chạy test, cần số đo):** cập nhật `KIEN-TRUC.md` mục 10 (dung lượng, chi phí) bằng số đợt 2 (285 byte / sự kiện, 5 sự kiện / slide), đợt 3 (gói 198 byte) và đợt 5 (cỡ nén / sự kiện, độ trễ). #4 ổn định: chạy `npm run test:load` 3 lần liên tiếp.
+- Không đổi màn soạn / dạy, dữ liệu course, schema hay `formatVersion`.
+- **Tự quyết (chờ duyệt, 5 mục):**
+  1. Máy **gửi lại hàng đợi trước `hello`** (đổi thứ tự so với `KIEN-TRUC.md` 8.1 / đợt 4). Lý do: phòng biết máy đã tự báo mất kết nối hay chưa ngay lúc `hello`, nên ghi thay đúng một lần.
+  2. Sự kiện phòng ghi thay dùng `actor` của em và **`seq` dải riêng của phòng** (> 1.000.000.000). Lý do: `seq` là số của máy phát; nếu phòng dùng số kế tiếp của em thì sự kiện thật em gửi sau có thể bị bỏ như trùng. Đề nghị ghi vào `SU-KIEN-HOC-TAP.md` mục 2.1 khi duyệt.
+  3. Phòng ghi thay vào **lúc em vào lại hoặc lúc kết thúc buổi**, không ghi ngay lúc kết nối đóng (lúc đó chưa biết máy có tự báo không). `tc` = `t` = giờ phòng thấy kết nối đóng.
+  4. Chỉ tính mất kết nối với kết nối **đã `welcome`**; nối được mà đóng trước `welcome` thì cả máy lẫn phòng không ghi. Máy giáo viên cũng ghi `net.*`; phòng chỉ ghi thay cho học sinh (luật 8.2.5).
+  5. Kiểm tải chạy trong Node (một tiến trình cho 30 máy học sinh + máy giáo viên), mỗi câu cả lớp gửi cùng lúc (dồn nhất); tách thành lệnh `test:load` riêng vì có ca chờ 30 giây.
+- **Dữ liệu cá nhân:** không thêm loại dữ liệu mới. `net.*` chỉ có id em, giờ, `again` / `by`.
+- Phiên bản: `0.8.4` → `0.8.5`. Test: chưa chạy.
+
 ## Đợt 0.8.4: mốc 8 đợt 4, bản chạy thử máy chủ (phiên 24, 18/11/2026; lệnh "code đợt 4"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 4" và `KIEN-TRUC.md` mục 2, 4.4, 6.2, 8. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch; cảnh báo còn lại là của tệp cũ), `npm run build` và đóng gói Worker (`wrangler deploy --dry-run`, 20 KiB).
 - **Môi trường:** `wrangler` 4.164.0 cài và chạy được trên máy kiểm (Durable Object SQLite, D1, R2, WebSocket đều chạy trong `wrangler dev`). Thêm `wrangler`, `@cloudflare/workers-types` vào `devDependencies`. Không cần tài khoản Cloudflare (Q3).
@@ -1587,3 +1615,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: code `0.8.1` (lớp sự kiện cục bộ) và `0.8.2` (player phát sự kiện); test xanh đơn vị 471/471, trình duyệt 481/481; 12 Tự quyết đã duyệt.
 - 18/11/2026: code `0.8.3` (gói thay đổi bài giảng); test xanh đơn vị 483/483, trình duyệt 481/481; 6 Tự quyết đã duyệt.
 - 18/11/2026: code `0.8.4` (bản chạy thử máy chủ: `server/` Worker + `LiveRoom` + D1 + R2 giả lập, `LiveSink`, màn thử `#/thu/gv`, `#/thu/hs`). Test xanh: đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484; 10 Tự quyết đã duyệt.
+- 18/11/2026: code `0.8.5` (`LiveSession` ghi `net.connect` / `net.disconnect`, phòng ghi thay khi máy không báo, gửi lại hàng đợi trước `hello`, kiểm mạng `server/test/mang.test.ts`, kiểm tải `npm run test:load`). Test: chưa chạy.

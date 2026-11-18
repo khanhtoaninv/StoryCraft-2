@@ -1,7 +1,14 @@
 // Mốc 8 đợt 4 (0.8.4): hàng đợi sự kiện gửi lên phòng (KIEN-TRUC mục 8.2 luật 2, 4).
+// Đợt 5 (0.8.5): gửi lại hàng đợi trước `hello`; `LiveSession` ghi `net.connect` / `net.disconnect`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SessionLog, type EventCtx } from './events';
-import { LiveSink, MemoryLiveQueue, reconnectDelay, type LiveSocket } from './liveSink';
+import { SessionLog, type EventCtx, type LearnEvent } from './events';
+import {
+  LiveSession,
+  LiveSink,
+  MemoryLiveQueue,
+  reconnectDelay,
+  type LiveSocket,
+} from './liveSink';
 
 /** Ổ cắm giả: ghi lại tin đã gửi; kiểm điều khiển mở / đóng / tin đến. */
 class FakeSocket implements LiveSocket {
@@ -79,7 +86,7 @@ describe('LiveSink', () => {
     expect(sink.lastAck).toBe(1);
   });
 
-  it('mất kết nối: sự kiện xếp hàng, nối lại gửi lại đúng thứ tự seq, không mất', async () => {
+  it('mất kết nối: sự kiện xếp hàng, nối lại gửi lại đúng thứ tự seq rồi mới hello, không mất', async () => {
     const { sink, log, last, sockets } = setup();
     await sink.start();
     last().onopen?.({});
@@ -99,8 +106,9 @@ describe('LiveSink', () => {
     vi.advanceTimersByTime(1000);
     expect(sockets).toHaveLength(2);
     last().onopen?.({});
-    expect(last().sent[0]).toEqual({ type: 'hello', role: 'student', lastAck: 1 });
     expect(last().events()).toEqual([2, 3]);
+    expect(last().sent.map((m) => m.type)).toEqual(['event', 'event', 'hello']);
+    expect(last().sent[2]).toEqual({ type: 'hello', role: 'student', lastAck: 1 });
   });
 
   it('nối lại sau 1, 2, 4, 8 rồi tối đa 10 giây; nối được thì đếm lại từ 1 giây', async () => {
@@ -173,5 +181,131 @@ describe('LiveSink', () => {
     s.recv({ type: 'welcome', serverTime: 1, sessionId: 'ses_1', lastSeq: 0 });
     s.recv({ type: 'answer', student: 'hs01' });
     expect(got).toEqual(['welcome', 'answer']);
+  });
+});
+
+describe('LiveSession: sự kiện mạng (SU-KIEN-HOC-TAP mục 3, KIEN-TRUC 8.2 luật 5)', () => {
+  function liveSetup(queue = new MemoryLiveQueue()) {
+    const sockets: FakeSocket[] = [];
+    const ready: boolean[] = [];
+    const got: string[] = [];
+    const live = new LiveSession({
+      url: 'ws://phong',
+      queue,
+      ctx,
+      now: () => 1000,
+      makeSocket: () => {
+        const s = new FakeSocket();
+        sockets.push(s);
+        return s;
+      },
+      onReady: (_l, resumed) => ready.push(resumed),
+      onMessage: (m) => got.push(m.type),
+    });
+    const last = () => sockets[sockets.length - 1];
+    /** Mọi sự kiện máy đã phát (theo hàng đợi + đã gửi), không lặp, theo seq. */
+    const all = () => {
+      const m = new Map<number, LearnEvent>();
+      for (const s of sockets)
+        for (const x of s.sent)
+          if (x.type === 'event') m.set((x.e as LearnEvent).seq, x.e as LearnEvent);
+      for (const e of queue.rows.values()) m.set(e.seq, e);
+      return [...m.values()].sort((a, b) => a.seq - b.seq);
+    };
+    const net = () =>
+      all()
+        .filter((e) => e.verb.startsWith('net.'))
+        .map((e) => [e.seq, e.verb, e.x]);
+    const welcome = (lastSeq = 0) =>
+      last().recv({ type: 'welcome', serverTime: 1, sessionId: 'ses_1', lastSeq });
+    return { live, queue, sockets, last, ready, got, all, net, welcome };
+  }
+
+  it('vào phòng: welcome dựng nhật ký, ghi một net.connect (again = false)', async () => {
+    const t = liveSetup();
+    await t.live.start();
+    t.last().onopen?.({});
+    expect(t.live.log).toBeNull();
+    t.welcome();
+    expect(t.ready).toEqual([false]);
+    expect(t.net()).toEqual([[1, 'net.connect', { again: false }]]);
+    expect(t.got).toEqual(['welcome']);
+  });
+
+  it('mỗi lần mất mạng đúng một net.disconnect (client) dù nối hỏng nhiều lần; nối lại một net.connect (again)', async () => {
+    const t = liveSetup();
+    await t.live.start();
+    t.last().onopen?.({});
+    t.welcome();
+    t.last().close(); // mất mạng lần 1
+    t.live.log!.emit('answer', {
+      slide: 's1',
+      obj: 'fq',
+      q: 'q1',
+      result: { resp: ['a'] },
+      attempt: 1,
+    });
+    vi.advanceTimersByTime(1000);
+    t.last().close(); // nối lại hỏng
+    vi.advanceTimersByTime(2000);
+    t.last().onopen?.({});
+    // Hàng đợi (net.disconnect lúc mất, câu trả lời lúc mất) gửi trước hello.
+    expect(t.last().sent.map((m) => m.type)).toEqual(['event', 'event', 'event', 'hello']);
+    t.welcome(3);
+    t.last().close(); // mất mạng lần 2
+    vi.advanceTimersByTime(1000);
+    t.last().onopen?.({});
+    t.welcome(5);
+    expect(t.net()).toEqual([
+      [1, 'net.connect', { again: false }],
+      [2, 'net.disconnect', { by: 'client' }],
+      [4, 'net.connect', { again: true }],
+      [5, 'net.disconnect', { by: 'client' }],
+      [6, 'net.connect', { again: true }],
+    ]);
+    expect(t.all().map((e) => e.seq)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(t.ready).toEqual([false]);
+  });
+
+  it('tải lại trang: seq đánh tiếp từ lastSeq của phòng, net.connect again = true', async () => {
+    const t = liveSetup();
+    await t.live.start();
+    t.last().onopen?.({});
+    t.welcome(7);
+    expect(t.ready).toEqual([true]);
+    expect(t.net()).toEqual([[8, 'net.connect', { again: true }]]);
+  });
+
+  it('nối được nhưng đóng trước welcome: không ghi gì', async () => {
+    const t = liveSetup();
+    await t.live.start();
+    t.last().onopen?.({});
+    t.last().close();
+    vi.advanceTimersByTime(1000);
+    t.last().onopen?.({});
+    t.welcome();
+    expect(t.net()).toEqual([[1, 'net.connect', { again: false }]]);
+  });
+
+  it('buổi kết thúc (tin ended) hoặc đóng màn: dừng, không ghi net.disconnect, không nối lại', async () => {
+    const t = liveSetup();
+    await t.live.start();
+    t.last().onopen?.({});
+    t.welcome();
+    t.last().recv({ type: 'ended' });
+    t.last().close();
+    vi.advanceTimersByTime(60_000);
+    expect(t.sockets).toHaveLength(1);
+    expect(t.net()).toEqual([[1, 'net.connect', { again: false }]]);
+    expect(t.got).toEqual(['welcome', 'ended']);
+
+    const u = liveSetup();
+    await u.live.start();
+    u.last().onopen?.({});
+    u.welcome();
+    u.live.stop();
+    vi.advanceTimersByTime(60_000);
+    expect(u.sockets).toHaveLength(1);
+    expect(u.net()).toEqual([[1, 'net.connect', { again: false }]]);
   });
 });

@@ -85,7 +85,7 @@ async function endSession(env: Env, s: SessionRow) {
     method: 'POST',
     headers: { 'x-sc-session': s.id, 'x-sc-class': s.class_id },
   });
-  const out = (await r.json()) as { r2Key: string; count: number };
+  const out = (await r.json()) as { r2Key: string; count: number; raw: number; gz: number };
   await env.DB.prepare('UPDATE sessions SET ended_at = ?, r2_events = ? WHERE id = ?')
     .bind(Date.now(), out.r2Key, s.id)
     .run();

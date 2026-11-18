@@ -2,8 +2,8 @@
 // Player thật. Sự kiện gửi lên phòng qua LiveSink; không ghi vào nhật ký cục bộ của trình soạn,
 // không lưu tên học sinh trên máy.
 import { useEffect, useState } from 'react';
-import { SessionLog } from '../core/events';
-import { IdbLiveQueue, LiveSink, type LiveStatus } from '../core/liveSink';
+import type { SessionLog } from '../core/events';
+import { IdbLiveQueue, LiveSession, type LiveStatus } from '../core/liveSink';
 import { MemoryNoteStorage, type NoteBox } from '../core/storage';
 import { Player } from '../player/Player';
 import { classRoster, join, roomUrl, type Joined, type RosterRow } from './thuApi';
@@ -172,40 +172,28 @@ function Room({ joined, name, onLeave }: { joined: Joined; name: string; onLeave
   const [ended, setEnded] = useState(false);
 
   useEffect(() => {
-    let l: SessionLog | null = null;
-    const sink: LiveSink = new LiveSink({
+    const live = new LiveSession({
       url: roomUrl(joined.sessionId, joined.token),
-      role: 'student',
       queue: new IdbLiveQueue(joined.sessionId, joined.actor),
+      ctx: {
+        actor: joined.actor,
+        role: 'student',
+        school: joined.school,
+        class: joined.classId,
+        session: joined.sessionId,
+        course: joined.course,
+        rev: joined.rev,
+      },
       onStatus: setStatus,
       onPending: setLeft,
+      // `seq` tiếp từ số lớn nhất phòng đã giữ hoặc còn trong hàng đợi (vào lại buổi không trùng).
+      onReady: (l) => setLog(l),
       onMessage: (m) => {
-        // `seq` tiếp từ số lớn nhất phòng đã giữ hoặc còn trong hàng đợi (vào lại buổi không trùng).
-        if (m.type === 'welcome' && !l) {
-          l = new SessionLog(
-            {
-              actor: joined.actor,
-              role: 'student',
-              school: joined.school,
-              class: joined.classId,
-              session: joined.sessionId,
-              course: joined.course,
-              rev: joined.rev,
-            },
-            sink,
-            Date.now,
-            Math.max(Number(m.lastSeq) || 0, sink.maxSeq),
-          );
-          setLog(l);
-        }
-        if (m.type === 'ended') {
-          setEnded(true);
-          sink.stop();
-        }
+        if (m.type === 'ended') setEnded(true);
       },
     });
-    void sink.start();
-    return () => sink.stop();
+    void live.start();
+    return () => live.stop();
   }, [joined]);
 
   if (ended)

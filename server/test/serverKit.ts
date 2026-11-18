@@ -1,9 +1,22 @@
 // Dụng cụ cho kiểm máy chủ thử: chạy `wrangler dev` thật (Worker + LiveRoom + D1 + R2 giả lập) trong
 // tiến trình con, gọi HTTP và WebSocket như máy giáo viên / học sinh.
 import { spawn } from 'node:child_process';
-import { makeEvent, type EventCtx, type EventFields, type Verb } from '../../src/core/events';
+import {
+  makeEvent,
+  type EventCtx,
+  type EventFields,
+  type SessionLog,
+  type Verb,
+} from '../../src/core/events';
+import {
+  LiveSession,
+  MemoryLiveQueue,
+  type LiveSocket,
+  type LiveStatus,
+} from '../../src/core/liveSink';
+import { THU_CLASS, THU_STUDENTS } from '../src/roster';
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export interface Server {
   base: string;
@@ -100,10 +113,13 @@ export async function api(
 /** Một máy nối vào phòng: giữ mọi tin nhận được, chờ được tin theo điều kiện. */
 export class Client {
   msgs: any[] = [];
+  /** Giờ nhận từng tin (`performance.now()`, cùng chỉ số với `msgs`): đo độ trễ. */
+  at: number[] = [];
   private wake: (() => void)[] = [];
   closed = false;
   private constructor(readonly sock: WebSocket) {
     sock.addEventListener('message', (ev) => {
+      this.at.push(performance.now());
       this.msgs.push(JSON.parse(String(ev.data)));
       for (const w of this.wake.splice(0)) w();
     });
@@ -149,6 +165,11 @@ export class Client {
   close() {
     this.sock.close();
   }
+  /** Đóng và chờ phòng xác nhận đóng (phòng đã chạy xong phần ghi nhận kết nối đóng). */
+  async closeAndWait() {
+    this.sock.close();
+    for (let i = 0; i < 200 && !this.closed; i++) await sleep(25);
+  }
 }
 
 /** Máy học sinh / giáo viên phát sự kiện theo khuôn (giờ máy có thể lệch). */
@@ -173,3 +194,137 @@ export const studentCtx = (joined: any): EventCtx => ({
   course: joined.course,
   rev: joined.rev,
 });
+
+/**
+ * Mạng giả của một máy: `cut()` cắt mọi kết nối đang mở và làm mọi lần nối sau hỏng ngay (như mất
+ * Wi-Fi), `restore()` cho nối lại. Máy vẫn dùng WebSocket thật tới `wrangler dev`.
+ */
+export class Net {
+  down = false;
+  private socks: WebSocket[] = [];
+  make = (url: string): LiveSocket => {
+    if (this.down) {
+      const dead: LiveSocket = {
+        send() {},
+        close() {},
+        onopen: null,
+        onmessage: null,
+        onclose: null,
+      };
+      setTimeout(() => dead.onclose?.({}), 0);
+      return dead;
+    }
+    const ws = new WebSocket(url);
+    this.socks.push(ws);
+    return ws as unknown as LiveSocket;
+  };
+  cut() {
+    this.down = true;
+    for (const s of this.socks.splice(0)) s.close();
+  }
+  restore() {
+    this.down = false;
+  }
+}
+
+/** Một máy học sinh dùng đúng mã của app (`LiveSession` + hàng đợi trong bộ nhớ). */
+export interface LiveKid {
+  n: number;
+  actor: string;
+  joined: any;
+  live: LiveSession;
+  net: Net;
+  queue: MemoryLiveQueue;
+  status: LiveStatus;
+  /** Số lần phòng trả `welcome` (mỗi lần nối được). */
+  welcomes: number;
+  /** Có nhật ký buổi (sau `welcome` đầu tiên). */
+  ready: Promise<SessionLog>;
+  log(): SessionLog;
+  /** Chờ trạng thái nối. */
+  until(s: LiveStatus, ms?: number): Promise<void>;
+  /** Chờ mọi sự kiện có `ack`. */
+  drained(ms?: number): Promise<void>;
+  /** Chờ tới lần nối được thứ `n` (đã có `welcome`) và mọi sự kiện có `ack`. */
+  linked(n: number, ms?: number): Promise<void>;
+}
+
+/** Học sinh thứ `n` vào lớp (mã lớp + PIN) rồi nối phòng bằng `LiveSession`. */
+export async function liveKid(
+  srv: Server,
+  n: number,
+  o: { joined?: any; queue?: MemoryLiveQueue; net?: Net } = {},
+): Promise<LiveKid> {
+  const s = THU_STUDENTS[n - 1];
+  let joined = o.joined;
+  if (!joined) {
+    const r = await api(srv, 'vao', { code: THU_CLASS.code, student: s.id, pin: s.pin });
+    if (r.status !== 200) throw new Error(`vào lớp lỗi: ${JSON.stringify(r.data)}`);
+    joined = r.data;
+  }
+  const net = o.net ?? new Net();
+  const queue = o.queue ?? new MemoryLiveQueue();
+  let resolveReady!: (l: SessionLog) => void;
+  const ready = new Promise<SessionLog>((r) => (resolveReady = r));
+  const kid: LiveKid = {
+    n,
+    actor: s.id,
+    joined,
+    net,
+    queue,
+    status: 'connecting',
+    welcomes: 0,
+    ready,
+    live: new LiveSession({
+      url: `${srv.ws}/api/thu/phong/${joined.sessionId}?token=${encodeURIComponent(joined.token)}`,
+      queue,
+      ctx: studentCtx(joined),
+      makeSocket: net.make,
+      onReady: (l) => resolveReady(l),
+      onStatus: (st) => (kid.status = st),
+      onMessage: (m) => {
+        if (m.type === 'welcome') kid.welcomes += 1;
+      },
+    }),
+    log() {
+      if (!kid.live.log) throw new Error('chưa có nhật ký buổi');
+      return kid.live.log;
+    },
+    async until(st, ms = 60_000) {
+      const end = Date.now() + ms;
+      while (kid.status !== st) {
+        if (Date.now() > end) throw new Error(`${s.id}: chờ "${st}", đang "${kid.status}"`);
+        await sleep(20);
+      }
+    },
+    linked: async () => undefined,
+    async drained(ms = 60_000) {
+      const end = Date.now() + ms;
+      while (kid.live.sink.unacked > 0) {
+        if (Date.now() > end) throw new Error(`${s.id}: còn ${kid.live.sink.unacked} chưa ack`);
+        await sleep(20);
+      }
+    },
+  };
+  kid.linked = async (n, ms = 60_000) => {
+    const end = Date.now() + ms;
+    while (kid.welcomes < n) {
+      if (Date.now() > end) throw new Error(`${s.id}: chờ lần nối thứ ${n}, mới ${kid.welcomes}`);
+      await sleep(20);
+    }
+    await kid.drained(ms);
+  };
+  await kid.live.start();
+  return kid;
+}
+
+/** Câu FreeQuiz thử: chọn rồi nộp câu `q` (2 sự kiện như Player thật với câu có nút Nộp). */
+export function answerQ(log: SessionLog, q: string, choice: string) {
+  const base = { slide: 'thu_sl', obj: 'thu_fq', q, attempt: 1 };
+  log.emit('answer', { ...base, result: { resp: [choice] } });
+  log.emit('submit', {
+    ...base,
+    result: { ok: choice === 'thu_a', score: choice === 'thu_a' ? 1 : 0, max: 1, resp: [choice] },
+    ms: 1500,
+  });
+}

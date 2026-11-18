@@ -1,7 +1,7 @@
 // Gửi sự kiện học tập lên phòng buổi dạy (docs/KIEN-TRUC.md mục 8, mốc 8 đợt 4).
 // Sự kiện chưa có `ack` nằm trong hàng đợi, giữ cả trong IndexedDB; mất kết nối thì tự nối lại
 // sau 1, 2, 4… tối đa 10 giây rồi gửi lại theo thứ tự `seq`. Không đụng DOM ngoài WebSocket / IndexedDB.
-import type { EventSink, LearnEvent } from './events';
+import { SessionLog, type EventCtx, type EventSink, type LearnEvent } from './events';
 
 /** Hàng đợi bền của các sự kiện chưa được phòng xác nhận (một buổi). */
 export interface LiveQueue {
@@ -153,6 +153,10 @@ export class LiveSink implements EventSink {
   get unacked() {
     return this.pending.size;
   }
+  /** Đã dừng hẳn (không nối lại nữa). */
+  get isStopped() {
+    return this.stopped;
+  }
   /** `seq` lớn nhất đang có trong hàng đợi (0 nếu trống). */
   get maxSeq() {
     return Math.max(0, ...this.pending.keys());
@@ -210,10 +214,11 @@ export class LiveSink implements EventSink {
       if (this.ws !== ws) return;
       this.open = true;
       this.tries = 0;
-      ws.send(JSON.stringify({ type: 'hello', role: this.o.role, lastAck: this.lastAck }));
-      // Gửi lại mọi sự kiện chưa có ack, theo đúng thứ tự seq.
+      // Gửi lại mọi sự kiện chưa có ack theo đúng thứ tự seq, rồi mới `hello`: lúc trả `welcome`
+      // phòng đã nhận đủ hàng đợi (kể cả `net.disconnect` máy tự ghi lúc mất mạng).
       for (const seq of [...this.pending.keys()].sort((a, b) => a - b))
         this.send(this.pending.get(seq)!);
+      ws.send(JSON.stringify({ type: 'hello', role: this.o.role, lastAck: this.lastAck }));
       this.setStatus('open');
     };
     ws.onmessage = (ev) => {
@@ -251,5 +256,72 @@ export class LiveSink implements EventSink {
       this.timer = null;
       this.connect();
     }, ms);
+  }
+}
+
+export interface LiveSessionOptions extends Omit<LiveSinkOptions, 'role'> {
+  /** Ngữ cảnh buổi của máy này (vai trò lấy từ đây). */
+  ctx: EventCtx;
+  /** Nhật ký buổi sẵn sàng (sau `welcome` đầu tiên). `resumed`: vào lại buổi đã có sự kiện. */
+  onReady?: (log: SessionLog, resumed: boolean) => void;
+  /** Đồng hồ của nhật ký (kiểm đơn vị thay bằng đồng hồ giả). */
+  now?: () => number;
+}
+
+/**
+ * Một máy trong buổi trực tiếp: `LiveSink` + nhật ký buổi + sự kiện mạng (SU-KIEN-HOC-TAP mục 3).
+ * - `welcome` đầu tiên dựng `SessionLog`, `seq` đánh tiếp từ số lớn nhất phòng đã giữ hoặc còn chờ.
+ * - Mỗi `welcome` (nối được) ghi đúng một `net.connect` (`again`: đã từng nối trong buổi).
+ * - Mỗi lần mất kết nối sau khi đã nối ghi đúng một `net.disconnect` (`by: "client"`), xếp hàng và gửi
+ *   khi nối lại. Máy chết hẳn (đóng tab, hết pin) thì phòng ghi thay (`by: "server"`).
+ * - Tin `ended` (buổi kết thúc): dừng hẳn, không ghi mất kết nối.
+ */
+export class LiveSession {
+  readonly sink: LiveSink;
+  log: SessionLog | null = null;
+  private linked = false;
+  private ended = false;
+  constructor(private o: LiveSessionOptions) {
+    this.sink = new LiveSink({
+      ...o,
+      role: o.ctx.role,
+      onMessage: (m) => this.onMessage(m),
+      onStatus: (s) => this.onStatus(s),
+    });
+  }
+
+  start() {
+    return this.sink.start();
+  }
+  stop() {
+    this.sink.stop();
+  }
+
+  private onMessage(m: RoomMessage) {
+    if (m.type === 'welcome') {
+      let again = true;
+      if (!this.log) {
+        const last = Math.max(Number(m.lastSeq) || 0, this.sink.maxSeq);
+        this.log = new SessionLog(this.o.ctx, this.sink, this.o.now ?? Date.now, last);
+        again = last > 0;
+        this.o.onReady?.(this.log, again);
+      }
+      this.linked = true;
+      this.log.emit('net.connect', { x: { again } });
+    }
+    if (m.type === 'ended') {
+      this.ended = true;
+      this.sink.stop();
+    }
+    this.o.onMessage?.(m);
+  }
+
+  private onStatus(s: LiveStatus) {
+    if (s === 'closed' && this.linked) {
+      this.linked = false;
+      if (!this.ended && !this.sink.isStopped)
+        this.log?.emit('net.disconnect', { x: { by: 'client' } });
+    }
+    this.o.onStatus?.(s);
   }
 }

@@ -4,21 +4,21 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.8.4`. Bản đã kiểm xanh gần nhất: `0.8.4` (đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484; typecheck sạch; 18/11/2026).
-- **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 đang làm (đợt 1–4 xong). Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
-- **Việc gần nhất:** phiên 24: code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`).
+- **Phiên bản app:** `0.8.5` (đã code, chưa chạy test). Bản đã kiểm xanh gần nhất: `0.8.4` (đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484; typecheck sạch; 18/11/2026).
+- **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 đang làm (đợt 1–4 xong, đợt 5 đã code). Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
+- **Việc gần nhất:** phiên 24: code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`); code đợt 5 (`0.8.5`, sự kiện mạng, kiểm tải), chưa chạy test.
 
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 0.7.32 (18/11/2026): người dùng báo đạt cả 6 việc, **trừ ký hiệu tắt** (mục 3 dưới). Chưa ghi chi tiết từng việc vào `LICH-SU.md`.
 2. Lỗi mở `0.7.21` mục 16 (chưa code; xem `LICH-SU.md`, mục 0.7.21).
 3. Ký hiệu tắt (0.7.35): người dùng kiểm tay đạt (18/11/2026). Xong; chi tiết `LICH-SU.md`, mục "Đợt 0.7.35".
-4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt. Đợt 1–4 (`0.8.1`–`0.8.4`) đã code, test xanh, 28 Tự quyết đã duyệt (`LICH-SU.md`, mục "Đợt 0.8.1"…"Đợt 0.8.4"; số đo: 285 byte / sự kiện, 5 sự kiện / slide, gói 198 byte). Đợt 4 là bản chạy thử máy chủ (`server/`, `npm run test:server`). Bước kế tiếp: đợt 5 (`0.8.5`, đo tải, nối lại, chi phí). Mục 10 `KIEN-TRUC.md` là số nháp, đợt 5 thay bằng số đo.
+4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt. Đợt 1–4 (`0.8.1`–`0.8.4`) đã code, test xanh, 28 Tự quyết đã duyệt (`LICH-SU.md`, mục "Đợt 0.8.1"…"Đợt 0.8.4"; số đo: 285 byte / sự kiện, 5 sự kiện / slide, gói 198 byte). Đợt 4 là bản chạy thử máy chủ (`server/`, `npm run test:server`). Đợt 5 (`0.8.5`) đã code, **chưa chạy test** (`LICH-SU.md`, mục "Đợt 0.8.5"). Bước kế tiếp: lệnh "chạy test": đơn vị, `test:server`, `test:load` ×3, trình duyệt; rồi thay mục 10 `KIEN-TRUC.md` (số nháp) bằng số đo; duyệt 5 Tự quyết; duyệt đóng mốc 8.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với bản 2.2 (mục 1, 4, 6, 8.4.1). (`package-lock.json` đã khớp phiên bản từ 0.8.4.)
 7. Mục D lộ trình: người dùng đã duyệt (18/11/2026), trừ **game, để bàn ở mốc 16** (ai nạp nội dung, màn nào, danh sách game đầu; dữ liệu game gắn vào bài và hiện ở công cụ quản lớp, chung bảng điểm với Task / Quiz theo tự quyết đã ghi). Xem `LICH-SU.md`, mục "Duyệt mục D lộ trình". Worksheet là repo riêng, bàn sau.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- Không còn mục chờ duyệt.
+- 5 Tự quyết đợt 0.8.5 (`LICH-SU.md`, mục "Đợt 0.8.5").
 
 ## Thảo luận chưa chốt
 - Panel "Cơ bản ↔ Nâng cao" (tạm chưa động vào); bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).

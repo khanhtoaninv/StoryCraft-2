@@ -1,8 +1,8 @@
 // Màn thử của giáo viên (mốc 8 đợt 4, ẩn, gỡ ở mốc 12): một chạm "Mở buổi" → mã lớp 6 số và bảng
 // câu trả lời của cả lớp, cập nhật ngay khi học sinh chọn / nộp (luật "một chạm", H6).
 import { useEffect, useState } from 'react';
-import { SessionLog } from '../core/events';
-import { IdbLiveQueue, LiveSink, type LiveStatus } from '../core/liveSink';
+import type { SessionLog } from '../core/events';
+import { IdbLiveQueue, LiveSession, type LiveSink, type LiveStatus } from '../core/liveSink';
 import {
   endSession,
   openSession,
@@ -53,46 +53,37 @@ export function ThuGv() {
 
   useEffect(() => {
     if (!s) return;
-    let log: SessionLog | null = null;
-    const sink: LiveSink = new LiveSink({
+    const live = new LiveSession({
       url: roomUrl(s.sessionId, s.token),
-      role: 'teacher',
       queue: new IdbLiveQueue(s.sessionId, s.actor),
+      ctx: {
+        actor: s.actor,
+        role: 'teacher',
+        school: s.school,
+        class: s.classId,
+        session: s.sessionId,
+        course: s.course,
+        rev: s.rev,
+      },
       onStatus: setStatus,
+      // Lần đầu vào phòng (chưa phát gì) thì mở buổi; nối lại sau tải trang thì không.
+      onReady: (log, resumed) => {
+        if (!resumed) log.open('live');
+        setRoom({ sink: live.sink, log });
+      },
       onMessage: (m) => {
-        if (m.type === 'welcome' && !log) {
-          const last = Math.max(Number(m.lastSeq) || 0, sink.maxSeq);
-          log = new SessionLog(
-            {
-              actor: s.actor,
-              role: 'teacher',
-              school: s.school,
-              class: s.classId,
-              session: s.sessionId,
-              course: s.course,
-              rev: s.rev,
-            },
-            sink,
-            Date.now,
-            last,
-          );
-          // Lần đầu vào phòng (chưa phát gì) thì mở buổi; nối lại sau tải trang thì không.
-          if (last === 0) log.open('live');
-          setRoom({ sink, log });
-        }
         if (m.type === 'roster') setRoster((m as unknown as { students: RosterRow[] }).students);
         if (m.type === 'answers')
           setAnswers((p) => merge(p, (m as unknown as { list: AnswerMsg[] }).list));
         if (m.type === 'answer') setAnswers((p) => merge(p, [m as unknown as AnswerMsg]));
         if (m.type === 'ended') {
-          sink.stop();
           save(null);
           setS(null);
         }
       },
     });
-    void sink.start();
-    return () => sink.stop();
+    void live.start();
+    return () => live.stop();
   }, [s]);
 
   const open = async () => {

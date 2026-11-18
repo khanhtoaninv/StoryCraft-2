@@ -2,20 +2,33 @@
 // - Nhận sự kiện của máy học sinh / giáo viên qua WebSocket (ngủ đông được: Hibernation API).
 // - Gán `t` theo giờ phòng (H5), ghi vào bộ nhớ bền SQLite của phòng rồi mới trả `ack` (H8).
 // - Bỏ trùng theo `actor + seq` nhưng vẫn trả `ack` (luật 8.2.1). Báo câu trả lời cho giáo viên ngay.
+// - Ghi thay `net.disconnect` cho học sinh khi máy không báo (luật 8.2.5; mốc 8 đợt 5).
 import { DurableObject } from 'cloudflare:workers';
 import { checkEvent, type LearnEvent } from '../../src/core/events';
-import { THU_COURSE } from './roster';
+import { ROOM_SEQ, THU_COURSE, THU_SCHOOL } from './roster';
 import type { Env } from './index';
 
 interface Att {
   role: 'teacher' | 'student';
   actor: string;
+  /** Đã trả `welcome` trên kết nối này (máy chỉ tự báo mất kết nối với kết nối đã `welcome`). */
+  welcomed?: boolean;
 }
 
 /** Hẹn giờ tự xóa phòng sau khi buổi kết thúc (KIEN-TRUC mục 4.4). */
 const KEEP_AFTER_END_MS = 7 * 24 * 60 * 60 * 1000;
 
 const ANSWER_VERBS = new Set(['answer', 'submit']);
+
+/**
+ * Sổ mất kết nối của một em (meta `gap:<id>`): `at` là giờ các kết nối đã `welcome` mà đóng, chưa
+ * khớp với `net.disconnect` nào của máy; `credit` là số `net.disconnect` máy báo tới trước khi phòng
+ * thấy kết nối cũ đóng (mạng chập chờn: máy nối lại trước khi phòng biết kết nối cũ đã chết).
+ */
+interface Gap {
+  at: number[];
+  credit: number;
+}
 
 export class LiveRoom extends DurableObject<Env> {
   private sql: SqlStorage;
@@ -77,13 +90,45 @@ export class LiveRoom extends DurableObject<Env> {
     } catch {
       /* đã đóng */
     }
-    if (att?.role === 'student') await this.pushRoster(ws);
+    if (att?.role !== 'student') return;
+    // Kết nối đã `welcome` mà đóng là một lần mất kết nối. Máy tự báo (`net.disconnect` gửi khi nối
+    // lại) thì khớp và bỏ; không báo thì phòng ghi thay: lúc máy vào lại (sau hàng đợi), ngay bây giờ
+    // nếu em đã vào lại trên kết nối khác, hoặc lúc kết thúc buổi.
+    if (att.welcomed && !this.meta('ended')) {
+      const g = this.gap(att.actor);
+      if (g.credit > 0) g.credit -= 1;
+      else g.at.push(Date.now());
+      this.setGap(att.actor, g);
+      const back = this.ctx.getWebSockets('student').some((w) => {
+        const a = w.deserializeAttachment() as Att;
+        return w !== ws && a.actor === att.actor && a.welcomed;
+      });
+      if (back) await this.flushGap(att.actor);
+    }
+    await this.pushRoster(ws);
+  }
+
+  private gap(actor: string): Gap {
+    const v = this.meta(`gap:${actor}`);
+    return v ? (JSON.parse(v) as Gap) : { at: [], credit: 0 };
+  }
+  private setGap(actor: string, g: Gap) {
+    if (!g.at.length && !g.credit) this.sql.exec('DELETE FROM meta WHERE k = ?', `gap:${actor}`);
+    else this.setMeta(`gap:${actor}`, JSON.stringify(g));
   }
 
   /** Vào hoặc nối lại: báo giờ phòng và `seq` lớn nhất phòng đã giữ của người này. */
   private async hello(ws: WebSocket, att: Att) {
+    // Máy gửi lại hàng đợi trước `hello`: lần mất kết nối trước mà tới giờ máy vẫn chưa báo
+    // (tải lại trang, máy chết rồi vào lại) thì phòng ghi thay.
+    ws.serializeAttachment({ ...att, welcomed: true } satisfies Att);
+    if (att.role === 'student') await this.flushGap(att.actor);
     const last = this.sql
-      .exec<{ m: number | null }>('SELECT MAX(seq) AS m FROM events WHERE actor = ?', att.actor)
+      .exec<{ m: number | null }>(
+        'SELECT MAX(seq) AS m FROM events WHERE actor = ? AND seq < ?',
+        att.actor,
+        ROOM_SEQ,
+      )
       .one().m;
     ws.send(
       JSON.stringify({
@@ -131,13 +176,24 @@ export class LiveRoom extends DurableObject<Env> {
       JSON.stringify(stored),
     );
     const fresh = cur.rowsWritten > 0;
+    if (fresh && e.verb === 'net.disconnect' && att.role === 'student') {
+      // Máy tự báo một lần mất kết nối: khớp với lần đóng cũ nhất phòng đã thấy.
+      const g = this.gap(e.actor);
+      if (g.at.length) g.at.shift();
+      else g.credit += 1;
+      this.setGap(e.actor, g);
+    }
     ws.send(JSON.stringify({ type: 'ack', seq: e.seq }));
     if (!fresh) return; // trùng: đã ghi, chỉ trả ack
     if (ANSWER_VERBS.has(e.verb)) {
       const msg = JSON.stringify({ type: 'answer', ...answerOf(stored) });
       for (const t of this.ctx.getWebSockets('teacher')) t.send(msg);
     }
-    // Bản thử ghi từng sự kiện vào D1 để kiểm; D1 lỗi thì sự kiện vẫn còn trong phòng.
+    await this.mirror(stored);
+  }
+
+  /** Bản thử ghi từng sự kiện vào D1 để kiểm; D1 lỗi thì sự kiện vẫn còn trong phòng. */
+  private async mirror(e: LearnEvent) {
     await this.env.DB.prepare(
       `INSERT OR IGNORE INTO events (session_id, actor, seq, verb, t, tc, obj, q, data)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -147,14 +203,74 @@ export class LiveRoom extends DurableObject<Env> {
         e.actor,
         e.seq,
         e.verb,
-        t,
+        e.t,
         e.tc,
         e.obj ?? null,
         e.q ?? null,
-        JSON.stringify(stored),
+        JSON.stringify(e),
       )
       .run()
       .catch(() => undefined);
+  }
+
+  /** Các lần mất kết nối máy chưa báo của một em: phòng ghi thay `net.disconnect` cho từng lần. */
+  private async flushGap(actor: string) {
+    const g = this.gap(actor);
+    if (!g.at.length) return;
+    const times = g.at;
+    this.setGap(actor, { at: [], credit: g.credit });
+    for (const at of times) await this.writeDisconnect(actor, at);
+  }
+
+  private async writeDisconnect(actor: string, at: number) {
+    // Ngữ cảnh lấy từ sự kiện gần nhất của em (cùng trường, lớp, bài); chưa có thì lấy của phòng.
+    const lastRow = this.sql
+      .exec<{ json: string }>(
+        'SELECT json FROM events WHERE actor = ? AND seq < ? ORDER BY seq DESC LIMIT 1',
+        actor,
+        ROOM_SEQ,
+      )
+      .toArray()[0];
+    const prev = lastRow ? (JSON.parse(lastRow.json) as LearnEvent) : null;
+    const seq =
+      this.sql
+        .exec<{ m: number | null }>('SELECT MAX(seq) AS m FROM events WHERE seq >= ?', ROOM_SEQ)
+        .one().m ?? ROOM_SEQ;
+    const e: LearnEvent = {
+      v: 1,
+      id: `ev_room_${seq + 1}`,
+      seq: seq + 1,
+      // Phòng là nơi phát: `tc` và `t` đều là giờ phòng thấy kết nối đóng.
+      tc: at,
+      t: at,
+      actor,
+      role: 'student',
+      school: prev?.school ?? THU_SCHOOL,
+      class: prev?.class ?? this.meta('class'),
+      session: this.meta('session') ?? '',
+      course: prev?.course ?? THU_COURSE.id,
+      rev: prev?.rev ?? THU_COURSE.rev,
+      slide: null,
+      layer: null,
+      obj: null,
+      q: null,
+      verb: 'net.disconnect',
+      result: null,
+      attempt: null,
+      ms: null,
+      x: { by: 'server' },
+    };
+    this.sql.exec(
+      'INSERT OR IGNORE INTO events (actor, seq, t, verb, obj, q, json) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      actor,
+      e.seq,
+      at,
+      e.verb,
+      null,
+      null,
+      JSON.stringify(e),
+    );
+    await this.mirror(e);
   }
 
   /** Mọi câu trả lời đã nhận, theo thứ tự nhận (giáo viên vào / nối lại thấy đủ). */
@@ -196,15 +312,27 @@ export class LiveRoom extends DurableObject<Env> {
   private async end() {
     const session = this.meta('session') ?? 'khong-ro';
     const key = `events/thu/${session}.ndjson.gz`;
+    let raw = 0;
+    let gz = 0;
     if (!this.meta('ended')) {
+      // Em mất kết nối mà tới cuối buổi chưa quay lại: phòng ghi thay `net.disconnect`.
+      const gaps = this.sql
+        .exec<{ k: string }>("SELECT k FROM meta WHERE k LIKE 'gap:%'")
+        .toArray()
+        .map((r) => r.k.slice(4));
+      for (const actor of gaps) await this.flushGap(actor);
       const rows = this.sql
         .exec<{ json: string }>('SELECT json FROM events ORDER BY t, rowid')
         .toArray();
       const text = rows.map((r) => r.json).join('\n') + (rows.length ? '\n' : '');
-      const gz = await new Response(
-        new Blob([text]).stream().pipeThrough(new CompressionStream('gzip')),
+      const body = new TextEncoder().encode(text);
+      const packed = await new Response(
+        new Blob([body]).stream().pipeThrough(new CompressionStream('gzip')),
       ).arrayBuffer();
-      await this.env.R2.put(key, gz, {
+      raw = body.byteLength;
+      gz = packed.byteLength;
+      this.setMeta('bytes', `${raw},${gz}`);
+      await this.env.R2.put(key, packed, {
         httpMetadata: { contentType: 'application/x-ndjson', contentEncoding: 'gzip' },
       });
       this.setMeta('ended', String(Date.now()));
@@ -214,8 +342,10 @@ export class LiveRoom extends DurableObject<Env> {
         w.close(1000, 'Buổi đã kết thúc.');
       }
     }
+    if (!raw) [raw, gz] = (this.meta('bytes') ?? '0,0').split(',').map(Number);
     const count = this.sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM events').one().n;
-    return { r2Key: key, count };
+    // Cỡ nhật ký thô trước / sau nén (byte): dùng để tính dung lượng R2 (KIEN-TRUC mục 10).
+    return { r2Key: key, count, raw, gz };
   }
 
   async alarm() {

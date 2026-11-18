@@ -22,3 +22,10 @@ export const THU_STUDENTS: ThuStudent[] = Array.from({ length: 30 }, (_, i) => (
 /** Sai PIN quá số lần này thì khóa (KIEN-TRUC mục 6.2, tự quyết K3). */
 export const PIN_MAX_FAIL = 5;
 export const PIN_LOCK_MS = 60_000;
+
+/**
+ * `seq` của sự kiện phòng ghi thay học sinh (`net.disconnect`, `by: "server"`) bắt đầu sau số này: dải
+ * riêng của phòng, không bao giờ trùng `seq` máy học sinh đã hoặc sẽ dùng, nên phòng ghi được bất cứ
+ * lúc nào mà không nuốt sự kiện thật của máy (bỏ trùng theo `actor + seq`).
+ */
+export const ROOM_SEQ = 1_000_000_000;

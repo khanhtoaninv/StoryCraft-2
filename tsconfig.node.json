@@ -15,6 +15,7 @@
     "e2e",
     "eslint.config.js",
     "server/test",
-    "server/vitest.config.ts"
+    "server/vitest.config.ts",
+    "server/vitest.load.config.ts"
   ]
 }

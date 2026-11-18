@@ -35,6 +35,15 @@ const joinAs = async (n: number) => {
   return r.data;
 };
 const rows = async (session: string) => (await api(srv, `kiem/su-kien?session=${session}`)).data;
+/** Chờ D1 có đủ `n` dòng (phòng ghi thay `net.disconnect` có thể chậm hơn `ack` một nhịp). */
+const rowsN = async (session: string, n: number) => {
+  for (let i = 0; i < 40; i++) {
+    const r = await rows(session);
+    if (r.length >= n) return r;
+    await new Promise((ok) => setTimeout(ok, 100));
+  }
+  return rows(session);
+};
 
 /** Một học sinh vào phòng, chọn rồi nộp câu FreeQuiz. Trả máy, bộ phát và các sự kiện đã gửi. */
 async function answerAs(n: number, choice: string, skew = 0) {
@@ -230,13 +239,16 @@ describe('#5 không trùng', () => {
     for (let i = 0; i < 3; i++) c.send({ type: 'event', e });
     expect(await c.waitAll((m) => m.type === 'ack' && m.seq === 1, 3)).toHaveLength(3);
     // Gửi lại sau khi nối lại (như mất ack): vẫn không ghi thêm.
-    c.close();
+    await c.closeAndWait();
     const c2 = await Client.open(srv, joined.sessionId, joined.token, 'student');
     const w = await c2.wait((m) => m.type === 'welcome');
     expect(w.lastSeq).toBe(1);
     c2.send({ type: 'event', e });
     await c2.wait((m) => m.type === 'ack' && m.seq === 1);
-    expect(await rows(b.sessionId)).toHaveLength(1);
+    // Máy không báo mất kết nối nên phòng ghi thay một `net.disconnect` (đợt 5); câu trả lời vẫn 1.
+    const d1 = await rowsN(b.sessionId, 2);
+    expect(d1.map((r: any) => r.verb)).toEqual(['answer', 'net.disconnect']);
+    expect(JSON.parse(d1[1].data).x).toEqual({ by: 'server' });
     await new Promise((r) => setTimeout(r, 300));
     expect(gv.msgs.filter((m) => m.type === 'answer')).toHaveLength(1);
     c2.close();
@@ -271,8 +283,8 @@ describe('#6 phòng khởi động lại (H8)', () => {
     const b = await openBuoi();
     const a1 = await answerAs(8, 'thu_a');
     const a2 = await answerAs(9, 'thu_c');
-    a1.c.close();
-    a2.c.close();
+    await a1.c.closeAndWait();
+    await a2.c.closeAndWait();
     await srv.stop();
     srv = await startServer(PORT, persist);
 
@@ -288,7 +300,12 @@ describe('#6 phòng khởi động lại (H8)', () => {
     expect((await c.wait((m) => m.type === 'welcome')).lastSeq).toBe(3);
     c.send({ type: 'event', e: a1.em.next('slide.leave', { slide: 'thu_sl', ms: 4000 }) });
     await c.wait((m) => m.type === 'ack' && m.seq === 4);
-    expect(await rows(b.sessionId)).toHaveLength(7);
+    // 6 sự kiện trước khi dựng lại + `net.disconnect` phòng ghi thay hs08 (máy không báo) + 1 mới.
+    const d1 = await rowsN(b.sessionId, 8);
+    expect(d1).toHaveLength(8);
+    expect(d1.filter((r: any) => r.verb === 'net.disconnect').map((r: any) => r.actor)).toEqual([
+      'hs08',
+    ]);
     c.close();
     gv.close();
   });
