@@ -282,7 +282,7 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 4. Mở lại ghi. Ghi `access_log` lần khôi phục.
 5. Diễn tập khôi phục trên môi trường "Thử" mỗi học kỳ.
 
-## 10. Dung lượng và chi phí (số nháp; đợt 5 thay bằng số đo)
+## 10. Dung lượng và chi phí (số nháp đã đối chiếu với số đo đợt 2, 3, 5; xem 10.5)
 
 ### 10.1 Giả định cho một trường 40 lớp
 
@@ -290,9 +290,9 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 |---|---|---|
 | Học sinh | 40 lớp × 30 = 1.200 | |
 | Buổi có máy học sinh | 2 buổi / lớp / ngày × 22 ngày = **1.760 buổi / tháng** | |
-| Sự kiện / buổi | 30 học sinh × 150 + giáo viên 100 ≈ **4.600** | Đợt 2 đo lại trên bài mẫu |
+| Sự kiện / buổi | 30 học sinh × 150 + giáo viên 100 ≈ **4.600** | Đợt 2 đo: 5 sự kiện / slide, tức 150 sự kiện ứng với bài khoảng 30 slide. Giữ nguyên |
 | Sự kiện / tháng | ≈ **8,1 triệu** | |
-| Cỡ một sự kiện | ≈ 400 byte JSON; nén còn khoảng 80–150 byte | Đợt 2 đo lại |
+| Cỡ một sự kiện | ≈ 400 byte JSON; nén còn khoảng 80–150 byte | Đo: 285 byte ở máy (đợt 2), 350 byte khi phòng lưu (có `t`); nén 16 byte trên số đo (xem 10.5). Giữ 80–150 byte làm trần |
 | Nhật ký thô / năm (R2) | 9 tháng × 8,1 triệu × 400 byte ≈ 29 GB chưa nén, **6–12 GB đã nén** | Khớp con số 12 GB / năm bạn ước |
 | Tổng hợp / năm (D1) | 1.760 × 30 × 20 câu × 9 tháng ≈ 9,5 triệu dòng × khoảng 250 byte (cả chỉ mục) ≈ **2,5 GB** | Dưới 10 GB / D1 trong 3 năm; xóa theo hạn lưu nên không vượt |
 | Tài nguyên bài giảng (R2) | khoảng 200 bài × 20 MB ≈ **4 GB** | Dùng chung theo băm |
@@ -324,7 +324,35 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 
 ### 10.4 Điều ngoài Cloudflare cần lưu ý
 - **Mạng của trường:** 30 máy cùng tải bài khoảng 10 MB đầu giờ ≈ 300 MB trong vài phút. Đây là lý do §11.1 yêu cầu **tải trước** khi dạy. Mốc 12 phải đo trên mạng trường thật.
-- Đợt 5 sẽ đo: cỡ sự kiện thật, số sự kiện / buổi thật, cỡ gói thay đổi. Lệch quá 2 lần so với bảng trên thì báo và xem lại Q1 / K1.
+- Đợt 5 đã đo cỡ sự kiện, số sự kiện / slide, cỡ gói thay đổi (10.5). Kết quả: không có số nào lệch **xấu** quá 2 lần; số nén lệch tốt hơn quá 2 lần nên đã ghi rõ ở 10.5, Q1 / K1 giữ nguyên.
+
+### 10.5 Số đo thật (mốc 8, 18/11/2026)
+
+Đo trên máy kiểm (`wrangler dev`, Miniflare). Chứng minh **thiết kế**, chưa phải số trên mạng trường: mốc 12 đo lại sau khi đưa lên Cloudflare.
+
+| Đại lượng | Số đo | Nguồn | So với bảng nháp |
+|---|---|---|---|
+| Cỡ sự kiện ở máy học sinh | 285 byte | Đợt 2 (`course-mau.json`, 15 sự kiện) | Thấp hơn 400 |
+| Cỡ sự kiện khi phòng lưu | 350 byte | Đợt 5, 330 sự kiện / buổi, 3 lần | Thấp hơn 400 (−12%) |
+| Cỡ sau nén gzip (nhật ký một buổi) | 16 byte / sự kiện (nén 21 lần) | Đợt 5, 3 lần: 16,0–16,4 | **Tốt hơn 5 lần** so với 80–150. Nhưng buổi thử toàn một loại câu, một lớp, id lặp: dữ liệu thật đa dạng hơn, nén kém hơn. Không dùng số này để giảm kế hoạch |
+| Sự kiện / slide | 5 | Đợt 2 | Khớp (150 sự kiện / học sinh ≈ 30 slide) |
+| Gói thay đổi bài giảng | 198 byte trung bình, lớn nhất 238 | Đợt 3, 67 gói | Thấp xa ngưỡng 2 KB |
+| Độ trễ câu trả lời tới giáo viên | p50 78–102 ms, p95 108–137 ms, lớn nhất 116–148 ms | Đợt 5, 30 học sinh × 5 câu cùng gửi, 3 lần | Đạt ngưỡng dưới 1 giây (trên máy, chưa có mạng thật) |
+| Nối lại sau khi mất mạng 30 giây | khoảng 5,1 giây từ lúc có mạng lại tới khi đủ dữ liệu | Đợt 5, 2 lần | Chủ yếu là chờ tới lần thử kế tiếp (sau 30 giây mất mạng, nhịp thử là 10 giây, luật 8.2.4) |
+
+**Tính lại dung lượng nhật ký thô trên R2 mỗi năm** (9 tháng × 8,1 triệu sự kiện = 73 triệu sự kiện):
+
+| Cách tính | Chưa nén | Đã nén |
+|---|---|---|
+| Bảng nháp | 29 GB | 6–12 GB |
+| Số đo (350 byte; nén 16 byte) | 25,5 GB | khoảng 1,2 GB |
+| **Dùng để lập kế hoạch** (350 byte; nén theo trần 80–150 byte) | 25,5 GB | **khoảng 6–11 GB** |
+
+Kết luận: số 12 GB / năm vẫn là **trần an toàn**. Số đo cho thấy có thể thấp hơn nhiều, nhưng chưa tin vì dữ liệu thử quá đồng đều. Tiền R2 thay đổi không đáng kể: mỗi GB-tháng $0,015, nên 12 GB tính khoảng $0,18 / tháng và 1,2 GB khoảng $0,02 / tháng. Chi phí tổng ở 10.2 vẫn khoảng $5–6 / tháng (phần lớn là gói Workers trả phí tối thiểu $5). Q1 giữ nguyên.
+
+**Lưu ý D1:** bản thử ghi từng sự kiện vào D1 (350 byte × 330 dòng / buổi) để kiểm. Bản thật chỉ ghi tổng hợp cuối buổi (8.2 luật 6), nên số dòng ghi D1 ở bảng 10.2 không đổi.
+
+**Bảng giá** ở 10.2 là bảng tra ngày 18/11/2026 (mục "Nguồn giá và giới hạn"); chưa đổi.
 
 ## 11. Tự quyết của tệp này (ghi `LICH-SU.md`, hỏi khi duyệt)
 - **K1.** Mỗi trường một D1, cộng D1 hệ thống. Lý do ở mục 2.
