@@ -4,10 +4,10 @@
 Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, **đóng phiên**. Ngoài lệnh "code", mọi việc là thảo luận và thu thập vấn đề.
 
 ### 1. Mở phiên (khi người dùng ra lệnh mở phiên)
-1. Đọc `docs/NHAT-KY.md` trước (mốc hiện tại, việc đã làm, việc dở dang, thảo luận chưa chốt, chỗ tự quyết, việc chờ duyệt).
-2. Đọc `docs/SPEC.md` (đặc tả sản phẩm) và `docs/KE-HOACH-DUNG.md` (các mốc).
+1. Đọc `docs/TRANG-THAI.md` trước (mốc hiện tại, việc dở dang, thảo luận chưa chốt, việc chờ duyệt, sinceRev). Đây là tệp duy nhất bắt buộc đọc; không đọc `docs/nhat-ky/LICH-SU.md` khi mở phiên.
+2. Đọc `docs/SPEC.md` và `docs/KE-HOACH-DUNG.md` theo mục liên quan đến việc sắp làm (tra mục lục theo `grep -n "^#" <tệp>`). Chỉ đọc toàn bộ khi bắt đầu mốc mới.
 3. Chạy `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
-4. Nếu nhật ký có mục "Đợt dùng thử theo đối tượng": đọc `docs/Y-KIEN-DUNG-THU.md`, rồi đọc doc Claude Docs gốc từ rev đã ghi (`sinceRev`) để thấy ý kiến người dùng mới nhập và phần "Kiểm tra lại các điều chỉnh đã code". Không tạo lại doc, không ghi đè dòng Ý kiến của người dùng. Báo: đã nhập tới đâu, ý kiến mới, mục chờ kiểm lại. Chỉ đồng bộ (chép vào bản chụp) khi người dùng nói "đồng bộ".
+4. Nếu `docs/TRANG-THAI.md` có mục "Đợt dùng thử theo đối tượng": so rev hiện tại của doc Claude Docs gốc với `sinceRev`. Không đổi thì bỏ qua, không đọc `docs/Y-KIEN-DUNG-THU.md`. Có đổi thì đọc `docs/Y-KIEN-DUNG-THU.md` và chỉ phần chênh lệch từ `sinceRev`, gồm ý kiến người dùng mới nhập và phần "Kiểm tra lại các điều chỉnh đã code". Không tạo lại doc, không ghi đè dòng Ý kiến của người dùng. Báo: đã nhập tới đâu, ý kiến mới, mục chờ kiểm lại. Chỉ đồng bộ (chép vào bản chụp) khi người dùng nói "đồng bộ".
 5. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
 
 ### 2. Code (chỉ khi người dùng ra lệnh)
@@ -19,15 +19,17 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 
 ### 3. Đóng phiên (khi người dùng ra lệnh đóng phiên)
 1. **Cập nhật tài liệu** để phiên mới nắm được toàn bộ: mọi nội dung đã thảo luận và đã làm trong phiên được ghi vào đúng tệp liên quan:
-   - `docs/NHAT-KY.md`: ghi đè khối "Bàn giao phiên sau" (mốc, việc đã làm, **việc dở dang** kèm bước kế tiếp, vấn đề đang thảo luận chưa chốt, việc chờ duyệt); cập nhật "Tự quyết", "Đề nghị sửa đặc tả"; thêm dòng vào "Lịch sử".
-   - Quyết định / vấn đề thuộc đặc tả: ghi vào "Đề nghị sửa đặc tả" của nhật ký (không tự sửa `SPEC.md`).
+   - `docs/TRANG-THAI.md`: ghi đè toàn bộ (mốc, phiên bản, việc đã làm gần nhất, **việc dở dang** kèm bước kế tiếp, thảo luận chưa chốt, việc chờ duyệt, sinceRev). Giữ dưới 4 KB.
+   - `docs/nhat-ky/LICH-SU.md`: thêm mục mới cho đợt đã làm (mục "Tự quyết", "Đề nghị sửa đặc tả", dòng lịch sử). Không đọc lại tệp này khi mở phiên.
+   - Mục đã duyệt xong thì chuyển khỏi `TRANG-THAI.md` (chỉ để lại tham chiếu tới mục trong `LICH-SU.md`).
+   - Quyết định / vấn đề thuộc đặc tả: ghi vào "Đề nghị sửa đặc tả" trong `LICH-SU.md` (không tự sửa `SPEC.md`).
    - Quy trình, quy ước làm việc: ghi vào `CLAUDE.md`.
 2. Commit cục bộ (thông điệp theo mục Git).
 3. **Đẩy git** lên nhánh phiên, rồi **gộp vào `main`** và đẩy `main`. Lệnh "đóng phiên" là sự cho phép đẩy và gộp; không cần hỏi lại. Gặp xung đột hoặc kiểm đỏ thì dừng và báo, không ép gộp.
 4. Báo ngắn: đã ghi gì, commit nào, đã gộp `main` chưa, việc dở dang cho phiên sau.
 
 ## Nguyên tắc làm việc
-- **Đặc tả là nguồn sự thật.** Không tự thêm tính năng ngoài đặc tả. Điều đặc tả chưa nói: chọn phương án đơn giản nhất, nhất quán với nguyên tắc ở `SPEC.md` mục 1, ghi vào `docs/NHAT-KY.md` mục "Tự quyết" (kèm lý do) và hỏi lại khi duyệt mốc.
+- **Đặc tả là nguồn sự thật.** Không tự thêm tính năng ngoài đặc tả. Điều đặc tả chưa nói: chọn phương án đơn giản nhất, nhất quán với nguyên tắc ở `SPEC.md` mục 1, ghi vào `docs/nhat-ky/LICH-SU.md` mục "Tự quyết" (kèm lý do) và hỏi lại khi duyệt mốc.
 - **Làm từng mốc.** Chỉ làm mốc người dùng chỉ định. Xong mốc thì dừng, báo kết quả và chờ duyệt; không tự sang mốc sau.
 - **Nguồn duy nhất là các tài liệu trong repo này.** Chỉ làm việc trong repo này; không gắn thêm repo khác vào phiên.
 - **Mọi thay đổi dữ liệu course đi qua hàm chỉnh sửa trung tâm** (`SPEC.md` 1.4). Không sửa thẳng dữ liệu.
@@ -38,7 +40,7 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 ## Phiên bản
 - Số phiên bản nằm ở `version` trong `package.json`, dạng `0.<mốc>.<n>`: `<mốc>` là mốc đang làm, `<n>` là số lần lệnh "code" đã chạy trong mốc đó (bắt đầu từ 1; sang mốc mới thì `<n>` về 1).
 - Mỗi lần code xong: tăng `version` đúng quy tắc trên, và **hiển thị số này trong app** (chữ nhỏ, ở thanh trên; theo `SPEC.md` mục 9 và skill `storycraft-ui`) để người dùng đối chiếu bản đang chạy.
-- Ghi số phiên bản vào dòng lịch sử của `docs/NHAT-KY.md` và dòng cuối của thông điệp commit (trước dòng `Test:`).
+- Ghi số phiên bản vào dòng lịch sử của `docs/nhat-ky/LICH-SU.md`, vào dòng "Phiên bản app" của `docs/TRANG-THAI.md` (test `src/process.test.ts` kiểm hai chỗ khớp nhau), và dòng cuối của thông điệp commit (trước dòng `Test:`).
 - Lệnh "chạy test" không đổi số phiên bản.
 
 ## Quy ước mã
@@ -50,8 +52,9 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - Dữ liệu kiểm thử dùng `docs/vi-du/course-mau.json` và course dựng trong test.
 
 ## Ghi nhận
-- Sau mỗi việc xong: cập nhật `docs/NHAT-KY.md` (ghi đè khối "Bàn giao phiên sau" ở đầu tệp, không chồng khối mới; thêm một dòng vào lịch sử).
-- Thay đổi hành vi so với đặc tả: không tự sửa `SPEC.md`; ghi vào nhật ký mục "Đề nghị sửa đặc tả" và chờ người dùng duyệt.
+- Sau mỗi việc xong: ghi đè `docs/TRANG-THAI.md` (không chồng nội dung cũ); thêm mục và một dòng lịch sử vào `docs/nhat-ky/LICH-SU.md`.
+- Thay đổi hành vi so với đặc tả: không tự sửa `SPEC.md`; ghi vào "Đề nghị sửa đặc tả" trong `LICH-SU.md` và chờ người dùng duyệt.
+- `docs/NHAT-KY.md` chỉ là mục lục, không ghi thêm nội dung vào đó.
 
 ## Git
 - Commit cục bộ khi xong việc, thông điệp ngắn, nêu mốc và nội dung. Dòng cuối thân commit: `Test: chưa chạy | đạt N/N | lỗi: <bộ>`. Commit trước khi người dùng ra lệnh chạy test thì ghi `Test: chưa chạy`.
