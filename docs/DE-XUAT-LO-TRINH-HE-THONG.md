@@ -27,7 +27,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
     - **Game gắn theo set của bài:** khi giáo viên chọn bài để dạy, các game đã có nội dung cho bài đó nằm sẵn trong set.
     - **Giáo viên tìm thêm game:** trong mục game; chỉ đưa vào buổi được game **đã có nội dung cho bài đó** hoặc game **không cần nội dung bài** (ví dụ bánh xe gọi tên, chia đội).
 16. **Worksheet:** bàn sau; chủ sản phẩm có repo riêng, sẽ bàn tích hợp sau (ngoài lộ trình này).
-17. **Bài giảng HTML từ Articulate Storyline** (chủ sản phẩm tự soạn, xuất HTML) phải trình chiếu được trong hệ thống, cùng thanh công cụ giảng bài. Đề xuất: tải lên **gói xuất bản** (zip), app lưu và phục vụ gói **cùng tên miền với app**, và **đóng vai LMS** để thu dữ liệu mà không phải sửa bài (mục "Bài Storyline" ở mốc 8, 11, 12).
+17. **Bài giảng HTML từ Articulate Storyline** (chủ sản phẩm tự soạn, xuất HTML) phải trình chiếu được trong hệ thống, cùng thanh công cụ giảng bài. Đề xuất: tải lên **gói xuất bản** (zip), app lưu và phục vụ gói **cùng tên miền với app**, và **đóng vai LMS** để thu dữ liệu mà không phải sửa bài (mục "Bài Storyline" ở mốc 8, 11, 12). **Chủ sản phẩm đồng ý các giới hạn (18/11/2026):** bài Storyline chỉ có chế độ Tự làm và Khóa màn, không có "Theo giáo viên" (cần trigger JavaScript trong bài, để sau); gói phải tải trước; link HTML ngoài cấm nhúng thì mở cửa sổ riêng.
 
 ---
 
@@ -221,5 +221,5 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 - Chỉ tiêu cụ thể của mốc 9 (số bước, thời gian dựng bài mẫu).
 - **Game:** đã chốt cách 1 (nội dung riêng của game cho từng bài). Còn mở: ai nạp nội dung game cho từng bài (người soạn bài hay đội nội dung công ty); game chạy ở màn chiếu, máy học sinh hay cả hai (theo từng game); danh sách game đầu tiên.
 - **Worksheet:** tích hợp với repo riêng của chủ sản phẩm; bàn sau, ngoài lộ trình này.
-- **Bài Storyline:** kiểu xuất bản chuẩn (xAPI hay SCORM 2004, thử trên bài thật ở mốc 8); có cần chế độ "Theo giáo viên" cho bài Storyline không (cần thêm trigger JavaScript vào bài); bản Storyline đang dùng (Storyline 360 hay bản cũ).
+- **Bài Storyline:** kiểu xuất bản chuẩn (xAPI hay SCORM 2004, thử trên bài thật ở mốc 8); chế độ "Theo giáo viên" cho bài Storyline: đã chốt để sau (A.17); bản Storyline đang dùng (Storyline 360 hay bản cũ).
 - **Tự quyết (chờ duyệt cùng đề xuất):** (1) nét vẽ lưu theo buổi và slide / Task, ẩn khi chuyển slide, hiện lại khi quay về, không vào dữ liệu course (chủ sản phẩm giao "tùy bạn"); lý do: không mất nét khi giáo viên quay lại giảng tiếp, không làm bẩn bài gốc, xem lại được cùng bản ghi. (2) Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, có sẵn ở buổi sau dạy cùng bài; lý do: tránh thêm lại mỗi buổi. (3) Nội dung game nạp bằng bảng nhập trong mục game và nhập từ Excel; lý do: cách 1 cần nạp nội dung cho từng bài, bảng / Excel là cách nhanh nhất và không phụ thuộc trình soạn bài. (4) Sáu tính năng "một chạm" (QR vào lớp, hai màn, kết quả tự hiện, Hỏi nhanh, sự cố tự xử lý, khen thưởng 1 chạm) và luật "một chạm" đưa vào đề xuất; chủ sản phẩm chưa trả lời riêng, duyệt cùng toàn bộ đề xuất.
