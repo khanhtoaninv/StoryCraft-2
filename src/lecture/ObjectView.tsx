@@ -10,6 +10,7 @@ import { FreeQuizLayer } from './card/FreeQuizLayer';
 import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
+import { autoTag, forgetAutoTag, undoAutoTag } from './richEdit';
 import { contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
 
@@ -370,6 +371,19 @@ export function ObjectView({
           contentEditable={editing || undefined}
           suppressContentEditableWarning
           onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
+          // Ký hiệu tắt [1] [T1] (a) → nhãn (SPEC §8.5, 0.7.32); Backspace ngay sau đó hoàn tác.
+          onInput={
+            editing
+              ? (e) => void autoTag(e.currentTarget, theme, e.nativeEvent as InputEvent)
+              : undefined
+          }
+          onKeyDown={
+            editing
+              ? (e) => {
+                  if (!undoAutoTag(e.currentTarget, e.nativeEvent)) forgetAutoTag(e.nativeEvent);
+                }
+              : undefined
+          }
         >
           <RichText content={content} theme={theme} />
         </span>
@@ -382,30 +396,37 @@ export function ObjectView({
       // Bản 7: có ảnh thì ảnh phủ khối; không có thì khối tô màu nền (đã ở `boxCss`).
       const src = assetSrc(course, item.src);
       if (src) style.background = undefined;
+      // Chế độ Block (SPEC §3, bản 2.1): các đối tượng con nằm trong khung Hình, phóng theo khi Hình phóng to.
+      const frameKids = childrenOf(layer, obj.id);
       body = (
-        <span className="lt-img__clip">
-          {src && <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />}
-          {(item.text || editing) && (
-            <span
-              className="lt-img__text"
-              data-img-text
-              style={textCss({ ...r, align: 'center', valign: 'middle' })}
-            >
-              {/* Chữ trên hình có định dạng trong dòng như Text; sửa tại chỗ từ quick menu "Sửa chữ".
-                  Vùng sửa là phần tử con không có kiểu riêng để màu / cỡ của hình không lẫn vào dữ liệu. */}
+        <>
+          <span className="lt-img__clip">
+            {src && <img src={src} alt="" draggable={false} style={cropCss(item.crop)} />}
+            {(item.text || editing) && (
               <span
-                key={`${editing ? 'e' : 'v'}:${index}:${item.text ?? ''}`}
-                data-text-of={editing ? obj.id : undefined}
-                data-edit={editing ? 'img.text' : undefined}
-                contentEditable={editing || undefined}
-                suppressContentEditableWarning
-                onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
+                className="lt-img__text"
+                data-img-text
+                style={textCss({ ...r, align: 'center', valign: 'middle' })}
               >
-                <RichText content={item.text ?? ''} theme={theme} />
+                {/* Chữ trên hình có định dạng trong dòng như Text; sửa tại chỗ từ quick menu "Sửa chữ".
+                  Vùng sửa là phần tử con không có kiểu riêng để màu / cỡ của hình không lẫn vào dữ liệu. */}
+                <span
+                  key={`${editing ? 'e' : 'v'}:${index}:${item.text ?? ''}`}
+                  data-text-of={editing ? obj.id : undefined}
+                  data-edit={editing ? 'img.text' : undefined}
+                  contentEditable={editing || undefined}
+                  suppressContentEditableWarning
+                  onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
+                >
+                  <RichText content={item.text ?? ''} theme={theme} />
+                </span>
               </span>
-            </span>
-          )}
-        </span>
+            )}
+          </span>
+          {frameKids.map((c) => (
+            <ObjectView key={c.id} obj={c} parent={obj} ctx={ctx} />
+          ))}
+        </>
       );
       break;
     }

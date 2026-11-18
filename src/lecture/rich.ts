@@ -1,7 +1,8 @@
 // Chữ có định dạng trong dòng (SPEC §3, Text): đậm, nghiêng, gạch chân, màu, cỡ, liên kết.
 // Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">,
 // <a href="http(s)://… | mailto:…">, <time datetime="YYYY-MM-DD"> (chip ngày của trình soạn),
-// <span data-blank="id" data-ans="đáp án khác|…"> (ô trống cho FreeQuiz kiểu Điền, phiên 19).
+// <span data-blank="id" data-ans="đáp án khác|…"> (ô trống cho FreeQuiz kiểu Điền, phiên 19),
+// <span data-tag="box|task|ans"> (nhãn ký hiệu tắt: ô số, ô "Task x", chữ trong vòng tròn; SPEC §8.5, 0.7.32).
 // Chuỗi không có thẻ nào là chữ thường (giữ nguyên dữ liệu cũ). Xuống dòng là ký tự "\n".
 export interface Run {
   text: string;
@@ -22,10 +23,12 @@ export interface Run {
   blank?: string;
   /** Các đáp án chấp nhận khác của ô trống, phân cách bằng "|". */
   ans?: string;
+  /** Nhãn ký hiệu tắt (0.7.32): `box` ô số, `task` ô "Task x", `ans` chữ trong vòng tròn; chữ của đoạn là nội dung nhãn. */
+  tag?: 'box' | 'task' | 'ans';
 }
 
 const TAG =
-  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size|open|blank|ans)|href|datetime)="[^"<>]*")*)\s*>/g;
+  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size|open|blank|ans|tag)|href|datetime)="[^"<>]*")*)\s*>/g;
 export const isRich = (s: string): boolean => /<(b|i|u|span|a|time)[\s>]/.test(s);
 
 /** Ngày hợp lệ dạng `YYYY-MM-DD`; sai trả null. */
@@ -74,11 +77,24 @@ const sameFormat = (a: Run, b: Run) =>
   (a.open ?? '') === (b.open ?? '') &&
   (a.blank ?? '') === (b.blank ?? '') &&
   (a.ans ?? '') === (b.ans ?? '') &&
+  // Hai nhãn liền nhau không gộp vào nhau.
+  !a.tag &&
+  !b.tag &&
   // Hai chip ngày liền nhau không gộp vào nhau.
   !a.date &&
   !b.date;
 const formatted = (r: Run) =>
-  !!(r.b || r.i || r.u || r.color || (r.size && r.size !== 1) || r.href || r.date || r.blank);
+  !!(
+    r.b ||
+    r.i ||
+    r.u ||
+    r.color ||
+    (r.size && r.size !== 1) ||
+    r.href ||
+    r.date ||
+    r.blank ||
+    r.tag
+  );
 
 /** Gộp các đoạn liền nhau cùng định dạng, bỏ đoạn rỗng. */
 export function normalizeRuns(runs: Run[]): Run[] {
@@ -118,6 +134,9 @@ export function parseRich(s: string): Run[] {
     } else if (tag === 'time') {
       const date = safeDate(/datetime="([^"]*)"/.exec(attrs)?.[1]);
       if (date) cur.date = date;
+    } else if (/data-tag="/.test(attrs)) {
+      const tag = /data-tag="(box|task|ans)"/.exec(attrs)?.[1];
+      if (tag) cur.tag = tag as 'box' | 'task' | 'ans';
     } else if (/data-blank="/.test(attrs)) {
       const id = /data-blank="([\w-]+)"/.exec(attrs)?.[1];
       if (id) cur.blank = id;
@@ -151,6 +170,7 @@ export function serializeRuns(input: Run[]): string {
       }
       if (r.blank)
         t = `<span data-blank="${r.blank}"${r.ans ? ` data-ans="${escAttr(r.ans)}"` : ''}>${t}</span>`;
+      if (r.tag) t = `<span data-tag="${r.tag}">${t}</span>`;
       if (r.date) t = `<time datetime="${r.date}">${t}</time>`;
       if (r.href)
         t = `<a href="${esc(r.href).replace(/"/g, '&quot;')}"${r.open ? ` data-open="${r.open}"` : ''}>${t}</a>`;

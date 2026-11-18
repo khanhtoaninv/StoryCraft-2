@@ -5,6 +5,45 @@ import { parseRich, type Run } from './rich';
 import { colorOf } from './theme';
 
 /**
+ * Kiểu của nhãn ký hiệu tắt (SPEC §8.5, 0.7.32): màu chỉ lấy từ token theme, cỡ và bo theo chữ xung quanh.
+ * `box` / `task`: ô chữ nhật bo góc màu chủ đạo; `ans`: chữ trong vòng tròn.
+ */
+export function tagStyle(kind: 'box' | 'task' | 'ans', theme: Theme): CSSProperties {
+  const primary = colorOf(theme, 'token:color.primary');
+  const onPrimary = colorOf(theme, 'token:color.onPrimary');
+  const base: CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxSizing: 'border-box',
+    fontWeight: 700,
+    fontSize: '0.8em',
+    lineHeight: 1,
+    verticalAlign: '0.1em',
+    margin: '0 0.15em',
+    whiteSpace: 'nowrap',
+  };
+  if (kind === 'ans')
+    return {
+      ...base,
+      minWidth: '1.6em',
+      height: '1.6em',
+      borderRadius: '50%',
+      border: `0.12em solid ${primary}`,
+      color: primary,
+    };
+  return {
+    ...base,
+    minWidth: '1.7em',
+    height: '1.7em',
+    padding: '0 0.5em',
+    borderRadius: '0.4em',
+    background: primary,
+    color: onPrimary,
+  };
+}
+
+/**
  * Một đoạn chữ với định dạng của nó (đậm, nghiêng, gạch chân, màu, cỡ). `text` thay chữ của đoạn
  * (khung Script vẽ từng mảnh của đoạn); `style` / `attrs` thêm vào thẻ ngoài cùng.
  */
@@ -24,6 +63,18 @@ export function runNode(
   if (r.blank)
     node = (
       <span className="lt-blank" data-blank={r.blank} data-ans={r.ans || undefined}>
+        {node}
+      </span>
+    );
+  // Nhãn ký hiệu tắt: một khối liền, không sửa chữ bên trong (xóa cả nhãn).
+  if (r.tag)
+    node = (
+      <span
+        className="lt-tag"
+        data-tag={r.tag}
+        contentEditable={false}
+        style={tagStyle(r.tag, theme)}
+      >
         {node}
       </span>
     );

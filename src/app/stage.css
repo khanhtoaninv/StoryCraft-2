@@ -20,9 +20,11 @@
   position: relative;
   flex: none;
   box-shadow: var(--ui-shadow);
-  /* Khung chọn / tay nắm thò ra ngoài khung không được làm giãn vùng cuộn (sẽ làm lệch tọa độ khi kéo). */
+  /* Khung chọn / tay nắm thò ra ngoài khung không được làm giãn vùng cuộn (sẽ làm lệch tọa độ khi kéo).
+     Lề cắt bằng đúng lề của .stage: phần thò ra nằm gọn trong lề nên không sinh thanh cuộn (0.7.32:
+     lề 40 px > lề 24 px làm thanh cuộn hiện / ẩn theo lần chọn, khung nhảy lên xuống). */
   overflow: clip;
-  overflow-clip-margin: 40px;
+  overflow-clip-margin: var(--ui-space-5);
 }
 .stage__canvas,
 .stage__overlay {

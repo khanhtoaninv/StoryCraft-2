@@ -174,7 +174,7 @@ export function Toolbar() {
             items={[
               { id: 'button', label: 'Nút' },
               { id: 'icon', label: 'Icon' },
-              { id: 'note', label: 'Icon Note' },
+              { id: 'note', label: 'Note' },
             ]}
             onPick={(id) => insertObject(id as InsertKind)}
           />
@@ -215,10 +215,12 @@ export function Toolbar() {
               { id: 'pickMany', label: 'Chọn nhiều' },
               { id: 'dragDrop', label: 'Kéo thả' },
               { id: 'textEntry', label: 'Nhập chữ' },
-              { id: 'hotspotQuiz', label: 'Quiz vùng bấm' },
+              { id: 'hotspotQuiz', label: 'Vùng bấm' },
               { id: 'freequiz', label: 'FreeQuiz' },
             ]}
-            onPick={(id) => (id === 'freequiz' ? insertFreeQuiz() : insertQuizObj(id as QuizObjType))}
+            onPick={(id) =>
+              id === 'freequiz' ? insertFreeQuiz() : insertQuizObj(id as QuizObjType)
+            }
           />
         </div>
         <div className="tb-group" aria-label="Layer">

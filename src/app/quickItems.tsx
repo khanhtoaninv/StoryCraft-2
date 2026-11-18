@@ -2,7 +2,7 @@
 // Mỗi ngữ cảnh trả danh sách nút (độ ưu tiên, cờ `multi`, việc làm, popover); menu dọc của `⋯`
 // và chuột phải dùng chung `objectMenu`. Mọi việc đi qua các lệnh ở commands.ts (qua `edit()`).
 import type { ReactNode } from 'react';
-import { childrenOf, findObj, typeName } from '../core/courseOps';
+import { childrenOf, findObj, isFrameImage, rootBlockOf, typeName } from '../core/courseOps';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import type { ImageItem, ImageRatio, Obj, ObjStyle, Layer } from '../core/types';
@@ -64,10 +64,12 @@ import {
   deleteLayer,
   duplicateLayer,
   syncTextSizes,
+  editFreeQuiz,
   insertFreeQuiz,
+  setBlockMode,
 } from './commands';
 import { revealInPanel } from './reveal';
-import { canBeAnswer, freeQuizOf } from '../lecture/card/freeQuizLogic';
+import { canBeAnswer, freeQuizOf, newFQuestion } from '../lecture/card/freeQuizLogic';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
 import {
   applyTaskTemplate,
@@ -99,7 +101,7 @@ import {
   QuickQuestion,
   QuickQuizObj,
 } from './PanelCard';
-import { ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
+import { describeTrigger, ENTER_LABEL, PRESS_LABEL } from './PanelInteract';
 import { Icon, type IconName } from '../ui/Icon';
 import { contentsOf, ownStyle, resolveStyle } from '../lecture/style';
 import { colorOf } from '../lecture/theme';
@@ -144,26 +146,32 @@ function previewItem(o: Obj, prio: number, ref: AudioRef | null): QItem[] {
 export interface Choice {
   label: string;
   pressed?: boolean;
+  /** Dòng chỉ là đường kẻ ngăn nhóm (không bấm được). */
+  sep?: boolean;
   run: () => void;
 }
 /** Danh sách lựa chọn (một cột nút); bấm xong đóng popover. */
 export function Choices({ list, close }: { list: Choice[]; close: () => void }) {
   return (
     <div className="qm-choices" role="group">
-      {list.map((c) => (
-        <button
-          key={c.label}
-          type="button"
-          className="qm-choice"
-          aria-pressed={c.pressed}
-          onClick={() => {
-            c.run();
-            close();
-          }}
-        >
-          {c.label}
-        </button>
-      ))}
+      {list.map((c, i) =>
+        c.sep ? (
+          <div key={`sep${i}`} className="qm-menu__sep" role="separator" />
+        ) : (
+          <button
+            key={`${i}:${c.label}`}
+            type="button"
+            className="qm-choice"
+            aria-pressed={c.pressed}
+            onClick={() => {
+              c.run();
+              close();
+            }}
+          >
+            {c.label}
+          </button>
+        ),
+      )}
     </div>
   );
 }
@@ -666,6 +674,16 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
   if (objs.length === 1) {
     list.push(...previewItem(o, 7, objAudio(o, at)));
     list.push(imageTriggerItem(o, items.length, 8));
+    // Chế độ Block (SPEC §3, bản 2.1): đặt thêm hình, text, icon vào trong khung của Hình.
+    list.push({
+      id: 'blockMode',
+      label: 'Chế độ Block',
+      text: 'Block',
+      title: 'Bật: kéo hình, text, icon khác vào trong khung của Hình này',
+      prio: 9,
+      pressed: isFrameImage(o),
+      run: () => void setBlockMode(o.id, !isFrameImage(o)),
+    });
   }
   return list;
 }
@@ -676,9 +694,15 @@ function imageItems(objs: Obj[], shown: Record<string, number>): QItem[] {
  */
 function imageTriggerItem(o: Obj, count: number, prio: number): QItem {
   const slide = store.slide;
-  const layers = slide.layers.filter((l) => !l.base);
+  const lesson = slide.layers.find((l) => l.kind === 'lesson');
   const on = (action: string) => hasSelfClick(slide, o.id, action);
   const multi = count > 1;
+  // Bản 2.1 (SPEC §8.4.1 mục 15): ba Quick Trigger cố định, "+ Trigger mới", gạch ngang, rồi tối đa 3
+  // trigger mới nhất của chính Hình này. Layer Task và layer khác thêm qua "+ Trigger mới" (chỉnh ở Panel).
+  const recent = slide.triggers
+    .filter((t) => t.source === o.id)
+    .slice(-3)
+    .reverse();
   return {
     id: 'trigger',
     label: 'Trigger khi bấm',
@@ -697,22 +721,30 @@ function imageTriggerItem(o: Obj, count: number, prio: number): QItem {
           ...(multi
             ? [
                 {
-                  label: 'Bấm để Hình kế tiếp',
+                  label: 'Bấm để Hình / Chữ tiếp theo',
                   pressed: on('nextImage'),
                   run: () => toggleSelfClick(o.id, 'nextImage', 'Hình kế tiếp khi bấm', 'next'),
                 },
+              ]
+            : []),
+          ...(lesson
+            ? [
                 {
-                  label: 'Bấm để trình chiếu',
-                  pressed: on('slideshow'),
-                  run: () => toggleSelfClick(o.id, 'slideshow', 'Trình chiếu khi bấm'),
+                  label: `Bấm để mở layer "${lesson.name}"`,
+                  run: () => void addClickTrigger(o.id, lesson.id),
                 },
               ]
             : []),
-          ...layers.map((l) => ({
-            label: `Bấm để mở layer "${l.name}"`,
-            run: () => void addClickTrigger(o.id, l.id),
-          })),
           { label: '+ Trigger mới (chỉnh ở Panel)', run: () => void addClickTrigger(o.id, null) },
+          ...(recent.length
+            ? [
+                { label: '', sep: true, run: () => undefined },
+                ...recent.map((t) => ({
+                  label: describeTrigger(t, slide),
+                  run: () => revealInPanel('Trigger', `[data-trigger="${t.id}"]`),
+                })),
+              ]
+            : []),
         ]}
       />
     )),
@@ -1210,6 +1242,28 @@ function blockItems(objs: Obj[]): QItem[] {
         />
       )),
     });
+  // Trong Task: mẫu bố cục cho mọi Block con (0.7.32, SPEC §6.5), cùng bộ mẫu với Block gốc.
+  const task = store.layer;
+  if (task.kind === 'task' && o.id !== rootBlockOf(task)?.id) {
+    const now = rootPresetOf(task, o.id);
+    list.push({
+      id: 'blockLayout',
+      label: 'Bố cục Block',
+      text: 'Bố cục ▾',
+      title: 'Mẫu bố cục cho Block này: 1 màn, 2 màn theo tỉ lệ, 3 hàng, lưới',
+      prio: 2,
+      pop: pop((close) => (
+        <Choices
+          close={close}
+          list={ROOT_PRESETS.map((p) => ({
+            label: p.label,
+            pressed: now === p.id,
+            run: () => void setRootLayout(task.id, p.id, o.id),
+          }))}
+        />
+      )),
+    });
+  }
   list.push({
     id: 'blockAlign',
     label: 'Căn trong Block',
@@ -1657,6 +1711,16 @@ function quizCardItems(
  * Quick menu của FreeQuiz (phiên 20): ‹ Câu x/y › chuyển câu đang soạn; [Panel] đưa phần của câu đó lên
  * đầu Panel. Cách Submit chỉ đổi ở Panel (mục Cấu hình).
  */
+/** Thêm một câu Chọn một vào FreeQuiz rồi chuyển tới câu đó (Quick menu "+ Câu mới"). */
+function addFreeQuizQuestion(id: string, n: number) {
+  const qid = newId('fq');
+  editFreeQuiz(id, 'Thêm câu', (c) => {
+    c.questions = [...c.questions, newFQuestion('pickOne', qid)];
+  });
+  showItem(id, n);
+  revealInPanel('Câu hỏi', `[data-fq="${CSS.escape(qid)}"]`, 'start');
+}
+
 function freeQuizItems(o: Obj): { kind: string; items: QItem[] } {
   const cfg = freeQuizOf(o);
   const n = cfg.questions.length;
@@ -1682,10 +1746,26 @@ function freeQuizItems(o: Obj): { kind: string; items: QItem[] } {
         id: 'freeQuizAt',
         nav: true,
         label: `Câu ${at + 1} / ${n}`,
-        text: `Câu ${at + 1}/${n}`,
-        title: 'Câu đang soạn (bấm để mở ở Panel)',
+        text: `Câu ${at + 1}/${n} ▾`,
+        title: 'Chọn câu, thêm câu mới',
         prio: 0,
-        run: toPanel,
+        // 0.7.32 (SPEC §5.3): danh sách các câu hiện có và "+ Câu mới" ở cuối.
+        pop: pop((close) => (
+          <Choices
+            close={close}
+            list={[
+              ...cfg.questions.map((x, i) => ({
+                label: `Câu ${i + 1}`,
+                pressed: i === at,
+                run: () => {
+                  showItem(o.id, i);
+                  revealInPanel('Câu hỏi', `[data-fq="${CSS.escape(x.id)}"]`, 'start');
+                },
+              })),
+              { label: '+ Câu mới', pressed: false, run: () => addFreeQuizQuestion(o.id, n) },
+            ]}
+          />
+        )),
       },
       {
         id: 'nextQ',
@@ -1697,6 +1777,14 @@ function freeQuizItems(o: Obj): { kind: string; items: QItem[] } {
         run: () => showItem(o.id, at + 1),
       },
     );
+  if (n === 0)
+    items.push({
+      id: 'freeQuizAdd',
+      label: '+ Câu mới',
+      text: '+ Câu mới',
+      prio: 0,
+      run: () => addFreeQuizQuestion(o.id, 0),
+    });
   items.push({
     id: 'freeQuizPanel',
     label: n ? `Đưa câu ${at + 1} lên đầu Panel` : 'Thêm câu ở Panel',

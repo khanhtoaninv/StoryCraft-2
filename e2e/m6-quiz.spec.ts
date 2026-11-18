@@ -526,7 +526,7 @@ test('Panel Quiz Card: thêm câu, đổi kiểu câu, sửa đáp án, đổi m
 
 test('5 loại Quiz đối tượng chèn được từ thanh công cụ', async ({ page }) => {
   await createCourse(page);
-  for (const name of ['Chọn một', 'Chọn nhiều', 'Kéo thả', 'Nhập chữ', 'Quiz vùng bấm'])
+  for (const name of ['Chọn một', 'Chọn nhiều', 'Kéo thả', 'Nhập chữ', 'Vùng bấm'])
     await pickFromSplit(page, 'Quiz', name);
   expect((await objs(page)).map((o) => o.type)).toEqual([
     'pickOne',

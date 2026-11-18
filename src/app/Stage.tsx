@@ -21,6 +21,7 @@ import {
   childrenOf,
   descendantIds,
   findObj,
+  isFrameImage,
   lessonOf,
   tasksOf,
 } from '../core/courseOps';
@@ -114,6 +115,8 @@ interface Guide {
 interface DropInfo {
   blockId: string;
   index: number;
+  /** Thả vào khung của Hình ở chế độ Block: đặt tự do (không có vạch chỉ chỗ trong dòng dàn trang). */
+  free?: boolean;
   /** Vạch chỉ chỗ thả (đơn vị logic). */
   line: Rect | null;
 }
@@ -228,7 +231,13 @@ function findDrop(
   childrenOf(layer, null).forEach(walk);
   let best: { o: Obj; depth: number } | null = null;
   for (const o of layer.objects) {
-    if (o.type !== 'block' || !visible.has(o.id) || dragged.has(o.id) || o.locked || o.hidden)
+    if (
+      (o.type !== 'block' && !isFrameImage(o)) ||
+      !visible.has(o.id) ||
+      dragged.has(o.id) ||
+      o.locked ||
+      o.hidden
+    )
       continue;
     const r = geom.get(o.id);
     if (!r || !contains(r, x, y)) continue;
@@ -236,6 +245,8 @@ function findDrop(
     if (!best || depth >= best.depth) best = { o, depth };
   }
   if (!best) return null;
+  // Hình ở chế độ Block (bản 2.1): thả vào khung thì thành con tự do của Hình, tô cả khung.
+  if (best.o.type === 'image') return { blockId: best.o.id, index: 0, free: true, line: null };
   const block = best.o;
   const br = geom.get(block.id)!;
   const kids = childrenOf(layer, block.id).filter((k) => !k.free && !dragged.has(k.id));
@@ -634,7 +645,13 @@ export function Stage() {
         if (overTrash(ev)) return void deleteSelection(true);
         const { dx, dy, drop } = last;
         const pos = new Map(objs.map((o) => [o.id, { x: rectOf(o).x + dx, y: rectOf(o).y + dy }]));
-        if (drop) return moveToBlock(ids, { blockId: drop.blockId, index: drop.index, pos });
+        if (drop)
+          return moveToBlock(ids, {
+            blockId: drop.blockId,
+            index: drop.index,
+            free: drop.free,
+            pos,
+          });
         const p = toLogical(ev.clientX, ev.clientY);
         const parentRect = sameParent ? geom.get(sameParent) : null;
         if (ghost || (parentRect && !contains(parentRect, p.x, p.y))) {

@@ -19,7 +19,7 @@ const noteOf = async (page: Page) => (await objByName(page, 'Note')).config.note
 test('F18: trang Note liền mạch: Enter ngắt đoạn, Backspace ở đầu đoạn nối lại; không còn khung riêng từng khối', async ({
   page,
 }) => {
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   await expect(editor(page).locator('.pn-doc__block')).toHaveCount(0);
   await expect(editor(page).getByRole('button', { name: '+ Đoạn' })).toHaveCount(0);
   await editor(page).getByRole('textbox', { name: 'Khối 1' }).click();
@@ -29,13 +29,11 @@ test('F18: trang Note liền mạch: Enter ngắt đoạn, Backspace ở đầu 
   // Cả trang là một vùng sửa: con trỏ nằm ở đầu khối 2 (không còn tiêu điểm riêng từng khối).
   await expect
     .poll(() =>
-      page.evaluate(
-        () => {
-          const n = window.getSelection()?.anchorNode;
-          const el = n instanceof Element ? n : n?.parentElement;
-          return (el?.closest('[data-block]') as HTMLElement | null)?.dataset.block;
-        },
-      ),
+      page.evaluate(() => {
+        const n = window.getSelection()?.anchorNode;
+        const el = n instanceof Element ? n : n?.parentElement;
+        return (el?.closest('[data-block]') as HTMLElement | null)?.dataset.block;
+      }),
     )
     .toBe('1');
   await panel(page).getByLabel('Tiêu đề Note').click();
@@ -50,7 +48,7 @@ test('F18: trang Note liền mạch: Enter ngắt đoạn, Backspace ở đầu 
 });
 
 test('F18: cuối trang là ảnh thì vẫn có chỗ gõ tiếp ngay dưới ảnh', async ({ page }) => {
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   await editor(page).getByTestId('note-add-image').setInputFiles({
     name: 'a.png',
     mimeType: 'image/png',

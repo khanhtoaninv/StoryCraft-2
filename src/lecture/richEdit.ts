@@ -2,6 +2,7 @@
 // và áp định dạng cho phần chữ đang bôi.
 import type { Theme } from '../core/types';
 import { formatDate, normalizeRuns, safeDate, safeHref, serializeRuns, type Run } from './rich';
+import { tagStyle } from './RichText';
 import { colorOf } from './theme';
 
 type Fmt = Omit<Run, 'text'>;
@@ -56,6 +57,12 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       st.textDecorationLine.includes('underline')
     )
       f.u = true;
+    // Nhãn ký hiệu tắt: một khối liền, chữ là nội dung nhãn (0.7.32).
+    const tagKind = node.dataset.tag;
+    if (tagKind === 'box' || tagKind === 'task' || tagKind === 'ans') {
+      runs.push({ ...fmt, tag: tagKind, text: node.textContent ?? '' });
+      return;
+    }
     if (node.tagName === 'TIME') {
       const date = safeDate(node.getAttribute('datetime'));
       if (date) {
@@ -207,4 +214,57 @@ export function caretSplit(
     after: contentFromDom(b, theme),
     atStart: range.collapsed && pre.toString() === '',
   };
+}
+
+// ---------- Ký hiệu tắt (SPEC §8.5, 0.7.32) ----------
+
+/** `[1]` → ô số, `[T1]` → ô "Task 1", `(a)` → chữ trong vòng tròn. */
+const TAG_RE = /\[(T?)(\d{1,3})\]$|\(([A-Za-z])\)$/;
+let lastAuto: HTMLElement | null = null;
+
+const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+/**
+ * Sau mỗi lần gõ `]` hoặc `)`: nếu ngay trước con trỏ là ký hiệu tắt thì đổi thành nhãn (một bước hoàn tác
+ * của trình duyệt; Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô). Trả true nếu đã đổi.
+ */
+export function autoTag(root: HTMLElement, theme: Theme, e: InputEvent): boolean {
+  lastAuto = null;
+  if (e.inputType !== 'insertText' || (e.data !== ']' && e.data !== ')')) return false;
+  const sel = window.getSelection();
+  const node = sel?.anchorNode;
+  if (!sel || !sel.isCollapsed || !node || node.nodeType !== Node.TEXT_NODE) return false;
+  if (!root.contains(node)) return false;
+  const el = node.parentElement;
+  if (el?.closest('[data-tag], [data-blank], time, a')) return false;
+  const before = (node.textContent ?? '').slice(0, sel.anchorOffset);
+  const m = TAG_RE.exec(before);
+  if (!m) return false;
+  const kind: 'box' | 'task' | 'ans' = m[3] ? 'ans' : m[1] ? 'task' : 'box';
+  const text = m[3] ? m[3].toLowerCase() : m[1] ? `Task ${m[2]}` : m[2];
+  const range = document.createRange();
+  range.setStart(node, sel.anchorOffset - m[0].length);
+  range.setEnd(node, sel.anchorOffset);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  const css = Object.entries(tagStyle(kind, theme))
+    .map(([k, v]) => `${kebab(k)}:${v}`)
+    .join(';');
+  const chip = `<span class="lt-tag" data-tag="${kind}" contenteditable="false" style="${css}">${text}</span>`;
+  const ok = document.execCommand('insertHTML', false, `${chip}&nbsp;`);
+  if (ok) lastAuto = root;
+  return ok;
+}
+
+/** Backspace ngay sau khi vừa đổi ký hiệu tắt thành nhãn: hoàn tác lần đổi (về chữ thô). */
+export function undoAutoTag(root: HTMLElement, e: KeyboardEvent): boolean {
+  if (e.key !== 'Backspace' || lastAuto !== root) return false;
+  lastAuto = null;
+  e.preventDefault();
+  return document.execCommand('undo');
+}
+
+/** Mọi phím khác với Backspace làm mất cơ hội hoàn tác bằng Backspace. */
+export function forgetAutoTag(e: KeyboardEvent): void {
+  if (e.key !== 'Backspace') lastAuto = null;
 }

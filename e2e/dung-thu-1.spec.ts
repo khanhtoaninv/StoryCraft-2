@@ -66,7 +66,7 @@ test('0-04, A6-01, A7-01: Audio, Video, Icon, Icon Note mới cỡ S; Video nề
   await pickFromSplit(page, 'Media', 'Audio');
   await pickFromSplit(page, 'Media', 'Video');
   await pickFromSplit(page, 'Nút', 'Icon');
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   const list = await objs(page);
   expect(list.map((o) => [o.w, o.h])).toEqual([
     [64, 64],
@@ -221,7 +221,7 @@ test('A7-02, A8-01: Icon chọn biểu tượng qua ô sổ; Icon Note không c�
   await panel(page).getByRole('option', { name: 'Biểu tượng heart' }).click();
   expect((await one(page)).config.icon).toBe('heart');
   await expect(panel(page).getByRole('listbox')).toHaveCount(0);
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   await expect(panel(page).getByTestId('icon-picker')).toHaveCount(0);
 });
 

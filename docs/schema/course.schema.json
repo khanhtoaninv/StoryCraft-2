@@ -185,7 +185,7 @@
         },
         "card": { "$ref": "#/$defs/contentCardData" },
         "quiz": { "$ref": "#/$defs/quizCardData" },
-        "config": { "type": "object", "description": "dữ liệu riêng của loại. FreeQuiz (`type: \"freequiz\"`, bản 9; bản 8 tên `freedom`): { submit: \"question\" | \"page\", retry (mặc định true), hideAnswer (mặc định true), questions: [{ id, kind: pickOne | pickMany | fill | match | order | sort, shuffle, tries, points, btn: {x, y} | null, options, correct, blanks, caseSensitive, pairs: [{left, right}], items, zones, answer }] }; tham chiếu = { obj } | { group } | { obj, blank }. Ô trống trong Text: <span data-blank=\"id\" data-ans=\"đáp án khác|…\">chữ gốc</span>" }
+        "config": { "type": "object", "description": "dữ liệu riêng của loại. Hình (`image`): `blockMode: true` = chế độ Block (bản 2.1): khung Hình nhận thêm hình, text, icon làm con tự do (`parent` = id Hình, `free: true`). FreeQuiz (`type: \"freequiz\"`, bản 9; bản 8 tên `freedom`): { submit: \"question\" | \"page\", retry (mặc định true), hideAnswer (mặc định true), questions: [{ id, kind: pickOne | pickMany | fill | match | order | sort, shuffle, tries, points, btn: {x, y} | null, options, correct, blanks, caseSensitive, pairs: [{left, right}], items, zones, answer }] }; tham chiếu = { obj } | { group } | { obj, blank }. Ô trống trong Text: <span data-blank=\"id\" data-ans=\"đáp án khác|…\">chữ gốc</span>" }
       },
       "allOf": [
         { "if": { "properties": { "type": { "const": "block" } } }, "then": { "required": ["layout"] } },

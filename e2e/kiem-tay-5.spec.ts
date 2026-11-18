@@ -288,7 +288,7 @@ test('D8: bấm phần Ảnh của Content Card: khối "Phần: Ảnh" ở đ�
 test('E2 / E7 / mục lục: màu chữ trong Note; khung nhỏ chữ nhỏ hơn; toàn màn hình có mục lục bấm nhảy', async ({
   page,
 }) => {
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   const editor = panel(page).getByTestId('note-editor');
   const colors = editor.getByRole('group', { name: 'Màu chữ' });
   await editor.getByRole('textbox', { name: 'Khối 1' }).click();

@@ -601,20 +601,21 @@ export function FreeQuizPanel({ o }: { o: Obj }) {
               onChange={(v) => editFreeQuiz(o.id, 'Cách Submit', (c) => void (c.submit = v))}
             />
           </Row>
-          <Row label="Nút làm lại">
+          {/* 0.7.32: hai ô tích cùng một hàng, như "Ẩn lúc đầu · Khóa" (SPEC §5.3). */}
+          <div className="pn-checks" data-testid="freequiz-checks">
             <CheckField
               label="Hiện nút Làm lại sau mỗi lần Submit"
+              text="Nút làm lại"
               checked={cfg.retry}
               onChange={(v) => editFreeQuiz(o.id, 'Nút làm lại', (c) => void (c.retry = v))}
             />
-          </Row>
-          <Row label="Ẩn đáp án">
             <CheckField
               label="Ẩn đáp án (không có biểu tượng bóng đèn Mở đáp án)"
+              text="Ẩn đáp án"
               checked={cfg.hideAnswer}
               onChange={(v) => editFreeQuiz(o.id, 'Ẩn đáp án', (c) => void (c.hideAnswer = v))}
             />
-          </Row>
+          </div>
         </div>
       </Section>
       <Section title="Câu hỏi">

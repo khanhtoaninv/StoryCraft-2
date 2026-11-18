@@ -113,6 +113,13 @@ export function childrenOf(layer: Layer, parentId: string | null): Obj[] {
     .map(({ o }) => o);
 }
 
+/**
+ * Hình đang ở chế độ Block (SPEC §3, bản 2.1, `config.blockMode`): khung của Hình nhận thêm hình, text,
+ * icon khác làm con tự do (`parent` = id Hình, `free: true`).
+ */
+export const isFrameImage = (o: Obj | null | undefined): boolean =>
+  !!o && o.type === 'image' && o.config?.blockMode === true;
+
 export function descendantIds(layer: Layer, id: string): string[] {
   const out: string[] = [];
   const walk = (pid: string) => {
@@ -206,7 +213,7 @@ const TYPE_NAMES: Record<ObjType, string> = {
   pickMany: 'Chọn nhiều',
   dragDrop: 'Kéo thả',
   textEntry: 'Nhập chữ',
-  hotspotQuiz: 'Quiz vùng bấm',
+  hotspotQuiz: 'Vùng bấm',
   freequiz: 'FreeQuiz',
 };
 export const typeName = (t: ObjType) => TYPE_NAMES[t];

@@ -6,11 +6,15 @@ import {
   blockDepth,
   childrenOf,
   findObj,
+  isFrameImage,
   lessonOf,
   MAX_BLOCK_DEPTH,
   RATIOS,
+  rootBlockOf,
   typeName,
 } from '../core/courseOps';
+import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
+import { setRootLayout, swapPanes } from './taskOps';
 import { autoBorder, autoRadius, shortSide } from '../core/autoStyle';
 import { draftLayer } from '../core/store';
 import { MAX_ITEMS } from '../core/types';
@@ -63,6 +67,7 @@ import {
   LessonSections,
   MoveToTask,
   RootBlockNote,
+  PresetGlyph,
   TaskSections,
 } from './PanelLesson';
 import {
@@ -101,6 +106,7 @@ import {
   taskRootId,
   setImageItem,
   setImageRatio,
+  setBlockMode,
   setImageShape,
   setLayerProps,
   setFreeInBlock,
@@ -599,6 +605,13 @@ function StyleFields({
               onChange={(v) => setImageRatio(ids, v)}
             />
           </Row>
+          <Row label="Block">
+            <Switch
+              label="Chế độ Block: đặt thêm hình, text, icon vào trong khung của Hình"
+              checked={objs.every(isFrameImage)}
+              onChange={(v) => ids.forEach((id) => void setBlockMode(id, v))}
+            />
+          </Row>
           {/* Nhiều Hình chọn cùng lúc: phần Nền vẫn chỉnh chung ở đây (một Hình thì nằm trong Nội dung). */}
           {objs.length > 1 && (
             <>
@@ -969,6 +982,9 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
   // Trục chính nằm ngang (flex ngang, hoặc lưới): icon căn vẽ theo đúng hướng.
   const mainRow = layout.mode === 'grid' || (layout.dir ?? 'row') === 'row';
   const sizeOff = textSizeMismatch(block.id);
+  // Trong Task: mẫu bố cục áp cho mọi Block con (0.7.32), không riêng Block gốc.
+  const inTask = layer.kind === 'task' && block.id !== rootBlockOf(layer)?.id;
+  const presetNow = inTask ? rootPresetOf(layer, block.id) : null;
   return (
     <>
       {sizeOff > 0 && (
@@ -983,6 +999,38 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
             Đồng bộ cỡ chữ
           </button>
         </p>
+      )}
+      {inTask && (
+        <Section title="Bố cục Block">
+          <div className="pn-presets" role="group" aria-label="Mẫu bố cục Block">
+            {ROOT_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="ui-btn ui-btn--line pn-preset"
+                data-testid="block-preset"
+                data-preset={p.id}
+                aria-pressed={presetNow === p.id}
+                title={p.label}
+                aria-label={p.label}
+                disabled={store.locked}
+                onClick={() => void setRootLayout(layer.id, p.id, block.id)}
+              >
+                <PresetGlyph id={p.id} />
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line pn-wide"
+            data-testid="block-swap"
+            disabled={store.locked || rootPanes(layer, block.id)?.length !== 2}
+            title="Đổi chỗ hai màn (chỉ khi Block có 2 màn)"
+            onClick={() => swapPanes(layer.id, block.id)}
+          >
+            ⇄ Đổi bên
+          </button>
+        </Section>
       )}
       <Section title="Bố cục">
         <Row label="Kiểu">

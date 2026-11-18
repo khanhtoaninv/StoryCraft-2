@@ -136,6 +136,83 @@ describe('mẫu bố cục của Block gốc', () => {
   });
 });
 
+describe('mẫu bố cục cho Block con bất kỳ (0.7.32, SPEC §6.5)', () => {
+  /** Task có một Block con "Cột" (trong luồng của Block gốc) chứa hai Text. */
+  function taskWithInner(): { task: Layer; inner: Obj } {
+    const task = freshTask();
+    const root = rootBlockOf(task)!;
+    const inner: Obj = {
+      id: 'o_inner',
+      type: 'block',
+      name: 'Cột',
+      x: 0,
+      y: 0,
+      w: 400,
+      h: 300,
+      rot: 0,
+      hidden: false,
+      locked: false,
+      group: null,
+      clip: false,
+      parent: root.id,
+      order: 5,
+      layout: { mode: 'flex', dir: 'column', wrap: false, gap: 20, padding: 0 },
+    } as Obj;
+    task.objects.push(inner);
+    for (const [i, n] of ['C1', 'C2'].entries())
+      task.objects.push({
+        id: `o_${n}`,
+        type: 'text',
+        name: n,
+        x: 0,
+        y: 0,
+        w: 100,
+        h: 40,
+        text: n,
+        parent: inner.id,
+        order: i,
+      } as Obj);
+    return { task, inner };
+  }
+
+  it('áp "2 màn 50/50" vào Block con: chỉ cây bên trong đổi, không mất đối tượng', () => {
+    const { task, inner } = taskWithInner();
+    const rootBefore = rootBlockOf(task)!.layout;
+    expect(rootPresetOf(task, inner.id)).toBe('one');
+    expect(rootLayoutChangesTree(task, 'two-50', inner.id)).toBe(true);
+    expect(applyRootLayout(task, 'two-50', inner.id)).toBe(true);
+    expect(rootPresetOf(task, inner.id)).toBe('two-50');
+    const panes = rootPanes(task, inner.id)!;
+    expect(panes).toHaveLength(2);
+    expect(names(flow(task, panes[0].id))).toEqual(['C1', 'C2']);
+    expect(task.objects.filter((o) => o.name === 'C1' || o.name === 'C2')).toHaveLength(2);
+    // Block gốc và các đối tượng khác của Task không đổi.
+    expect(rootBlockOf(task)!.layout).toEqual(rootBefore);
+    expect(names(flow(task, rootBlockOf(task)!.id))).toEqual(['A', 'B', 'Cột']);
+    expect(swapRootPanes(task, inner.id)).toBe(true);
+    expect(rootPresetOf(task, inner.id)).toBe('two-50');
+  });
+  it('Block con có thể lồng thêm một cấp nữa; mọi mẫu giữ dữ liệu hợp lệ', () => {
+    const { task, inner } = taskWithInner();
+    applyRootLayout(task, 'rows3', inner.id);
+    const row2 = rootPanes(task, inner.id)![1];
+    expect(applyRootLayout(task, 'grid4', row2.id)).toBe(true);
+    expect(rootPanes(task, row2.id)).toHaveLength(4);
+    expect(applyRootLayout(task, 'one', inner.id)).toBe(true);
+    expect(
+      flow(task, inner.id)
+        .filter((o) => o.type === 'text')
+        .map((o) => o.name)
+        .sort(),
+    ).toEqual(['C1', 'C2']);
+  });
+  it('id không phải Block thì không áp', () => {
+    const { task } = taskWithInner();
+    expect(applyRootLayout(task, 'two-50', 'o_A')).toBe(false);
+    expect(applyRootLayout(task, 'two-50', 'khong_co')).toBe(false);
+  });
+});
+
 describe('dời layer quanh cây bài học', () => {
   it('layer thường không chen được vào giữa bài học và các Task của nó', () => {
     const sl = course().scenes[0].slides[0];

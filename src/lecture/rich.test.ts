@@ -125,3 +125,24 @@ describe('cách mở liên kết (đợt D–L 6)', () => {
     ).toHaveLength(2);
   });
 });
+
+describe('nhãn ký hiệu tắt (0.7.32, SPEC §8.5)', () => {
+  it('ghi rồi đọc lại đủ ba kiểu; không gộp hai nhãn liền nhau', () => {
+    const s =
+      '<span data-tag="box">1</span> Pick <span data-tag="task">Task 2</span><span data-tag="ans">a</span>';
+    const runs = parseRich(s);
+    expect(runs.map((r) => [r.tag, r.text])).toEqual([
+      ['box', '1'],
+      [undefined, ' Pick '],
+      ['task', 'Task 2'],
+      ['ans', 'a'],
+    ]);
+    expect(serializeRuns(runs)).toBe(s);
+  });
+  it('kiểu nhãn lạ bị bỏ, chữ giữ lại', () => {
+    expect(parseRich('<span data-tag="xyz">a</span>')).toEqual([{ text: 'a' }]);
+  });
+  it('chữ thuần của nhãn là nội dung nhãn', () => {
+    expect(plainText('<span data-tag="box">3</span> Câu')).toBe('3 Câu');
+  });
+});

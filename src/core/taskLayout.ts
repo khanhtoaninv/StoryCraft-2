@@ -1,4 +1,4 @@
-// Mẫu bố cục của Block gốc trong Task (SPEC §6.5). Không lưu "số màn" thành trường dữ liệu: mẫu
+// Mẫu bố cục của Block trong Task (SPEC §6.5; từ 0.7.32 áp được cho bất kỳ Block nào, không chỉ Block gốc). Không lưu "số màn" thành trường dữ liệu: mẫu
 // đang áp được suy ra từ cây Block (các Block con trong luồng của Block gốc = các màn).
 import { childrenOf, descendantIds, rootBlockOf } from './courseOps';
 import { newId } from './ids';
@@ -62,19 +62,25 @@ export const rootPreset = (id: RootPreset) => ROOT_PRESETS.find((p) => p.id === 
 
 const flowKids = (layer: Layer, id: string) => childrenOf(layer, id).filter((o) => !o.free);
 
+/** Block đích của mẫu bố cục: Block có id `blockId` trong layer, không có thì Block gốc. */
+function targetBlock(layer: Layer, blockId?: string): Obj | null {
+  if (!blockId) return rootBlockOf(layer);
+  return layer.objects.find((o) => o.id === blockId && o.type === 'block') ?? null;
+}
+
 /** Các màn của Task: Block con trong luồng của Block gốc, khi có từ 2 và tất cả đều là Block. */
-export function rootPanes(layer: Layer): Obj[] | null {
-  const root = rootBlockOf(layer);
+export function rootPanes(layer: Layer, blockId?: string): Obj[] | null {
+  const root = targetBlock(layer, blockId);
   if (!root) return null;
   const kids = flowKids(layer, root.id);
   return kids.length >= 2 && kids.every((o) => o.type === 'block') ? kids : null;
 }
 
 /** Mẫu bố cục đang áp (suy từ cây Block); null = bố cục tự dựng không khớp mẫu nào. */
-export function rootPresetOf(layer: Layer): RootPreset | null {
-  const root = rootBlockOf(layer);
+export function rootPresetOf(layer: Layer, blockId?: string): RootPreset | null {
+  const root = targetBlock(layer, blockId);
   if (!root) return null;
-  const panes = rootPanes(layer);
+  const panes = rootPanes(layer, blockId);
   const lay = root.layout;
   if (!panes) return 'one';
   if (lay?.mode === 'grid') return panes.length === 4 && (lay.cols ?? 2) === 2 ? 'grid4' : null;
@@ -87,8 +93,8 @@ export function rootPresetOf(layer: Layer): RootPreset | null {
 }
 
 /** Áp mẫu có làm đổi cây Block không (thêm / bớt màn): khi có thì trình soạn hỏi trước. */
-export function rootLayoutChangesTree(layer: Layer, preset: RootPreset): boolean {
-  const now = rootPanes(layer)?.length ?? 1;
+export function rootLayoutChangesTree(layer: Layer, preset: RootPreset, blockId?: string): boolean {
+  const now = rootPanes(layer, blockId)?.length ?? 1;
   return now !== rootPreset(preset).panes;
 }
 
@@ -123,11 +129,11 @@ function newPane(name: string): Obj {
  * đối tượng tự do của Block gốc giữ chỗ; không đối tượng nào bị xóa (bớt màn thì nội dung của màn
  * thừa dồn vào màn cuối còn lại; về 1 màn thì nội dung các màn nối nhau trong Block gốc).
  */
-export function applyRootLayout(layer: Layer, preset: RootPreset): boolean {
-  const root = rootBlockOf(layer);
+export function applyRootLayout(layer: Layer, preset: RootPreset, blockId?: string): boolean {
+  const root = targetBlock(layer, blockId);
   if (!root) return false;
   const spec = rootPreset(preset);
-  const panes = rootPanes(layer);
+  const panes = rootPanes(layer, blockId);
   const keepLayout = {
     gap: root.layout?.gap ?? 20,
     padding: root.layout?.padding ?? 0,
@@ -182,8 +188,8 @@ export function applyRootLayout(layer: Layer, preset: RootPreset): boolean {
 }
 
 /** "⇄ Đổi bên": đổi chỗ hai màn (kèm bề rộng của chúng). Chỉ khi Task đang có đúng 2 màn. */
-export function swapRootPanes(layer: Layer): boolean {
-  const panes = rootPanes(layer);
+export function swapRootPanes(layer: Layer, blockId?: string): boolean {
+  const panes = rootPanes(layer, blockId);
   if (!panes || panes.length !== 2) return false;
   const [a, b] = panes;
   a.order = 1;

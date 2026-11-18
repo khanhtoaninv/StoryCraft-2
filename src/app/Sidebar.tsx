@@ -66,7 +66,15 @@ export const kindVar = (t: ObjType) => {
   const k =
     t === 'contentCard'
       ? 'card'
-      : ['quizCard', 'pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz', 'freequiz'].includes(t)
+      : [
+            'quizCard',
+            'pickOne',
+            'pickMany',
+            'dragDrop',
+            'textEntry',
+            'hotspotQuiz',
+            'freequiz',
+          ].includes(t)
         ? 'quiz'
         : t;
   return `var(--ui-kind-${k})`;
@@ -249,7 +257,9 @@ function ObjRow({
           />
         </span>
       </div>
-      {o.type === 'block' && <ObjRows layer={layer} parent={o.id} depth={depth + 1} />}
+      {(o.type === 'block' || childrenOf(layer, o.id).length > 0) && (
+        <ObjRows layer={layer} parent={o.id} depth={depth + 1} />
+      )}
     </>
   );
 }

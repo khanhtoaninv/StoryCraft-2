@@ -13,6 +13,7 @@ import {
   findObj,
   findSlide,
   insertLayerCopy,
+  isFrameImage,
   makeObject,
   MAX_BLOCK_DEPTH,
   moveLayerIn,
@@ -188,6 +189,12 @@ export function enterObject(id: string) {
     if (i > 0) store.select([path[i - 1]], { scope: target, groupScope: null });
     else store.select([], { scope: target, groupScope: null });
     return;
+  }
+  // Hình có con (chế độ Block, bản 2.1): bấm đúp vào một con thì chọn con đó.
+  if (obj.type === 'image' && childrenOf(layer, obj.id).length) {
+    const path = [id, ...ancestorIds(layer, id)];
+    const i = path.indexOf(target);
+    if (i > 0) return void store.select([path[i - 1]], { scope: target, groupScope: null });
   }
   if ((obj.type === 'text' || obj.type === 'button') && !obj.locked) {
     store.select([target], { editing: target });
@@ -1279,6 +1286,20 @@ export function insertFreeQuiz(at?: { x: number; y: number }, fromSelection = tr
   revealInPanel('Câu hỏi', '[data-testid="freequiz-questions"]');
   return obj.id;
 }
+/**
+ * Bật / tắt chế độ Block của Hình (`config.blockMode`, SPEC §3 bản 2.1). Tắt thì các con đã thêm giữ nguyên
+ * (vẫn là con, vẫn hiện); chỉ không thả thêm được con mới.
+ */
+export function setBlockMode(id: string, on: boolean) {
+  return editObj(id, on ? 'Bật chế độ Block' : 'Tắt chế độ Block', (o) => {
+    if (o.type !== 'image') return;
+    const c = { ...(o.config ?? {}) };
+    if (on) c.blockMode = true;
+    else delete c.blockMode;
+    o.config = Object.keys(c).length ? c : undefined;
+  });
+}
+
 /** Sửa `config` của một FreeQuiz. */
 export function editFreeQuiz(
   id: string,
@@ -1607,7 +1628,7 @@ export function paste() {
   // ngay sau nó; không chọn gì → về cha cũ. Bản gốc đang chọn (vừa chép xong) thì coi như không chọn.
   const picked = s.sel.length === 1 ? findObj(layer, s.sel[0]) : null;
   const target = picked && !(samePlace && !clip.cut && rootSet.has(picked.id)) ? picked : null;
-  const into = target?.type === 'block' ? target : null;
+  const into = target?.type === 'block' || isFrameImage(target) ? target : null;
   const after = target && !into ? target : null;
   const newRoots: string[] = [];
   clip.objs.forEach((src, i) => {
@@ -1618,10 +1639,17 @@ export function paste() {
     if (into) {
       // Đang chọn một Block: dán vào cuối dòng dàn trang của Block đó.
       c.parent = into.id;
-      delete c.free;
-      c.sizing ??= { w: 'fill', h: 'fixed' };
       c.rot = 0;
       c.order = 1e6 + i;
+      if (into.type === 'image') {
+        // Dán vào khung Hình (chế độ Block): con tự do, lệch dần để không chồng khít.
+        c.free = true;
+        c.x = 20 * (i + 1);
+        c.y = 20 * (i + 1);
+      } else {
+        delete c.free;
+        c.sizing ??= { w: 'fill', h: 'fixed' };
+      }
     } else if (after) {
       // Đang chọn một đối tượng: dán ngay sau nó, cùng cha.
       if (after.parent) {

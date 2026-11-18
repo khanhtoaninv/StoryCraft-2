@@ -265,7 +265,7 @@ const INSERTS: { label: string; run: () => void }[] = [
   { label: 'Audio', run: () => insertObject('audio') },
   { label: 'Video', run: () => insertObject('video') },
   { label: 'Nút', run: () => insertObject('button') },
-  { label: 'Icon Note', run: () => insertObject('note') },
+  { label: 'Note', run: () => insertObject('note') },
   { label: 'Content Card', run: () => insertCard('media-vertical') },
   { label: 'Quiz Card', run: () => insertQuiz('choice-abcd') },
 ];

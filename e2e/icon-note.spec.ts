@@ -26,7 +26,7 @@ const noteOf = async (page: Page, name = 'Note') => (await objByName(page, name)
 test('thêm Icon Note từ nhóm Nút: Icon tròn có biểu tượng ghi chú, Panel có mục Note', async ({
   page,
 }) => {
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   const o = await objByName(page, 'Note');
   expect(o).toMatchObject({ type: 'icon', w: 64, h: 64 });
   expect(o.config).toMatchObject({
@@ -43,7 +43,7 @@ test('thêm Icon Note từ nhóm Nút: Icon tròn có biểu tượng ghi chú, 
 test('soạn Note liền mạch: tiêu đề, chữ đậm, Enter ra đoạn mới, đổi kiểu, danh sách, chèn ảnh tại con trỏ, xóa có hỏi', async ({
   page,
 }) => {
-  await pickFromSplit(page, 'Nút', 'Icon Note');
+  await pickFromSplit(page, 'Nút', 'Note');
   await panel(page).getByLabel('Tiêu đề Note').fill('Lesson tip');
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await noteOf(page)).title).toBe('Lesson tip');

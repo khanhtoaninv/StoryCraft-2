@@ -272,30 +272,31 @@ export async function saveTaskTemplate(taskId: string) {
   }
 }
 
-// ---------- Bố cục Block gốc (SPEC §6.5) ----------
+// ---------- Bố cục Block (SPEC §6.5; từ 0.7.32 áp được cho bất kỳ Block nào của Task) ----------
 
-/** Áp mẫu bố cục vào Block gốc; mẫu làm đổi cây Block (thêm / bớt màn) thì hỏi trước. */
-export async function setRootLayout(taskId: string, preset: RootPreset) {
+/** Áp mẫu bố cục vào Block gốc (hoặc Block `blockId`); mẫu làm đổi cây Block (thêm / bớt màn) thì hỏi trước. */
+export async function setRootLayout(taskId: string, preset: RootPreset, blockId?: string) {
   const task = findLayer(store.slide, taskId);
-  if (!task || task.kind !== 'task' || rootPresetOf(task) === preset) return;
-  if (rootLayoutChangesTree(task, preset) && taskObjectCount(task) > 0) {
+  if (!task || task.kind !== 'task' || rootPresetOf(task, blockId) === preset) return;
+  const count = blockId ? childrenOf(task, blockId).length : taskObjectCount(task);
+  if (rootLayoutChangesTree(task, preset, blockId) && count > 0) {
     const r = await confirmDialog({
       title: `Đổi bố cục sang "${rootPreset(preset).label}"?`,
-      body: 'Cây Block của Task sẽ đổi (thêm hoặc bớt màn). Không đối tượng nào bị mất: nội dung được xếp lại vào các màn mới, đối tượng tự do giữ chỗ. Hoàn tác được bằng Ctrl Z.',
+      body: `Cây Block ${blockId ? 'bên trong Block này' : 'của Task'} sẽ đổi (thêm hoặc bớt màn). Không đối tượng nào bị mất: nội dung được xếp lại vào các màn mới, đối tượng tự do giữ chỗ. Hoàn tác được bằng Ctrl Z.`,
       confirmLabel: 'Đổi bố cục',
     });
     if (!r.ok) return;
   }
   const id = slideId();
   const ok = store.edit('Đổi bố cục Task', (d) => {
-    applyRootLayout(draftLayer(d, id, taskId), preset);
+    applyRootLayout(draftLayer(d, id, taskId), preset, blockId);
   });
-  if (ok && store.getState().layerId === taskId) store.select([], { scope: null });
+  if (ok && !blockId && store.getState().layerId === taskId) store.select([], { scope: null });
 }
-export function swapPanes(taskId: string) {
+export function swapPanes(taskId: string, blockId?: string) {
   const id = slideId();
   store.edit('Đổi bên', (d) => {
-    swapRootPanes(draftLayer(d, id, taskId));
+    swapRootPanes(draftLayer(d, id, taskId), blockId);
   });
 }
 
