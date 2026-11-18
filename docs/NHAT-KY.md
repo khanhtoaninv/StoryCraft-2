@@ -56,7 +56,12 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 
 ### Đề nghị sửa đặc tả: FreeQuiz (người dùng kiểm tay 18/11/2026; CHỜ DUYỆT, chưa sửa `SPEC.md`, chưa code)
 Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người dùng nhập; các mục dưới chép đúng ý người dùng. Người dùng đã tick đạt toàn bộ mục A–I của checklist.
-1. **Tên gọi:** đổi Freedom thành **FreeQuiz** ở mọi chỗ người dùng thấy (app, đặc tả, doc). **Tên `type` trong dữ liệu giữ `"freedom"`** (người dùng giao tự quyết 18/11/2026: "miễn sao app vận hành tốt, nhất quán, ổn định"). Lý do: không đổi `formatVersion`, không cần hàm chuyển, course đã lưu không bị ảnh hưởng; nhất quán với các loại khác vốn đã khác tên hiển thị (`hotspotQuiz` hiện là "Quiz vùng bấm"). Mã nội bộ (`freedomLogic.ts`, `PanelFreedom.tsx`, `FreedomLayer.tsx`) cũng giữ tên để tránh đổi tên tệp hàng loạt.
+1. **Tên gọi:** đổi Freedom thành **FreeQuiz đồng bộ ở mọi nơi** (người dùng chốt "đổi luôn", 18/11/2026, sau khi giao tự quyết "miễn sao app vận hành tốt, nhất quán, ổn định"). Gồm:
+   - **Dữ liệu:** `type` `"freedom"` → `"freequiz"`; tăng `formatVersion` lên 9; viết hàm chuyển 8 → 9 đổi `type` trong mọi layer (kể cả layer Task); cập nhật `course.schema.json`, `course-mau.json`, `course-thu-nghiem.json`.
+   - **Mã:** đổi tên tệp `freedomLogic.ts` → `freeQuizLogic.ts`, `PanelFreedom.tsx` → `PanelFreeQuiz.tsx`, `FreedomLayer.tsx` → `FreeQuizLayer.tsx`, `e2e/freedom.spec.ts` → `e2e/freequiz.spec.ts`, kiểm đơn vị tương ứng (không trùng tên khi bỏ đuôi và hoa thường); đổi tên hàm, kiểu, `data-testid`, class CSS (~250 chỗ ở 24 tệp mã và kiểm).
+   - **Giao diện:** mọi chữ "Freedom" hiện cho người dùng thành "FreeQuiz".
+   - **Rủi ro cần kiểm khi "chạy test":** hàm chuyển 8 → 9 phải phủ cả layer Task và đối tượng lồng; thêm kiểm riêng cho hàm chuyển; soát chuỗi chữ (`data-testid`, CSS) dễ sót; sửa các kiểm đang chờ `formatVersion` 8.
+   - Hạn: đi cùng lần "code" các việc FreeQuiz khác (tăng version, commit).
 2. **Panel:** section "Quiz Freedom" đổi thành **Cấu hình**. Panel FreeQuiz gồm hai phần: **Cấu hình** và **Câu hỏi**.
    - **Cấu hình** gồm các hàng: Submit [Theo câu | Toàn trang]; Nút làm lại [tickbox, mặc định tick]; Ẩn đáp án [tickbox, mặc định tick]. Tick "Ẩn đáp án" là ẩn đáp án và **ẩn luôn biểu tượng bóng đèn** (người dùng xác nhận 18/11/2026). Mặc định tick nên bóng đèn mặc định ẩn (hiện nay mặc định hiện).
    - **Câu hỏi:** chi tiết từng câu; được phân vùng để di chuyển nhanh bằng mục Câu hỏi ở Quick Menu FreeQuiz.
