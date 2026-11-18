@@ -7,7 +7,13 @@
 - **Việc dở dang / bước kế tiếp:** (a) kiểm `icon-note.spec.ts:43` và `dung-thu-1.spec.ts` B1-05 chập chờn (có từ trước) cần xem riêng; (b) lỗi "Nút Audio trong Task bị khối khác che": đã sửa ở `0.7.29` (xem "Đợt 0.7.29"), người dùng kiểm tay lại ở Task Tự do có 2 block nhỏ; (c) người dùng kiểm tay lại FreeQuiz `0.7.28`; (d) duyệt "Đề nghị sửa đặc tả: FreeQuiz" và "Tự quyết (0.7.28)" để áp `SPEC.md`; (e) các việc cũ: `icon-note.spec.ts:43`; duyệt "Tự quyết (0.7.25–0.7.27)" và hai đề nghị sửa đặc tả phiên 19; kiểm tay `0.7.23` / `0.7.24`; liên kết bậc 2; duyệt đóng mốc 7.
 - **Thảo luận chưa chốt:** Panel "Cơ bản ↔ Nâng cao" (người dùng: tạm chưa động vào; hai chế độ chỉ khác vài ô); bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; ảnh mẫu B2 (5 icon, đang 3); dịch vụ chế độ đọc (bậc 2). FreeQuiz chưa làm (theo thiết kế): kéo từ vào ô trống; đảo vị trí giữa các câu.
 - **Git (đóng phiên 20, lần 2, 18/11/2026):** đã đẩy nhánh `claude/eager-wozniak-brs0pt` (gồm `0.7.29` và kết quả test) và gộp vào `origin/main` (fast-forward). Phiên sau lấy `origin/main`.
+- **Phiên 21 (18/11/2026, thảo luận, chưa code):** bàn lộ trình hệ thống mới (cả trường, dạy trực tiếp, thu dữ liệu học tập, ghi lớp học, Cloudflare). Đề xuất chi tiết mốc 8–17 ở `docs/DE-XUAT-LO-TRINH-HE-THONG.md`: **CHỜ DUYỆT**; khi duyệt thì sửa `SPEC.md` lên bản 2.0 và thay mốc 8, 9 trong `KE-HOACH-DUNG.md`. Mốc 8 mới là "Nền hệ thống" (kiến trúc), làm ngay sau khi đóng mốc 7.
 - **Đợt dùng thử theo đối tượng:** không đổi (doc gốc `QU5p…` rev 5675, checklist `Fj36…` rev 2174; xem `docs/Y-KIEN-DUNG-THU.md`).
+
+## Phiên 21 (18/11/2026): lộ trình hệ thống (thảo luận; chưa code, chưa sửa `SPEC.md`)
+### Đề nghị sửa đặc tả: lộ trình hệ thống mốc 8–17 (CHỜ DUYỆT)
+Chi tiết ở `docs/DE-XUAT-LO-TRINH-HE-THONG.md` (mục A: định hướng đã chốt; B: nội dung và tiêu chí hoàn thành từng mốc; C: các mục `SPEC.md` cần sửa, lên bản 2.0; D: việc còn mở). Tóm tắt: 7 đóng mốc → 8 Nền hệ thống → 9 Chuẩn hóa thao tác → 10 Thư viện mẫu và tài nguyên → 11 Máy chủ, trường, tài khoản → 12 Lớp học trực tiếp → 13 Ghi lớp học → 14 Giao bài, báo cáo → 15 Giọng nói, AI → 16 Thư viện game → 17 Phân tích chất lượng.
+Chủ sản phẩm chốt: học sinh mỗi em một máy; dạy có mạng; cả trường, thu tương tác + ghi âm giáo viên + chụp ảnh lớp, phân tích để sau; học sinh vào bằng mã lớp; ghi âm phục vụ cả giáo viên tự cải thiện và nhà trường đánh giá, trường lo thỏa thuận; máy chủ Cloudflare; lesson plan chung, giáo viên điều chỉnh trong Take note, không có bước duyệt bài.
 
 ## Phiên 19 (17/11/2026): thiết kế Quiz Freedom (thảo luận; chưa code, chưa sửa `SPEC.md`)
 Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong cùng đợt.
@@ -1378,3 +1384,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 20, sau đóng phiên): người dùng gửi ảnh lỗi nút Audio bị che trong Task Tự do. `0.7.29`: sửa CSS nâng Audio đang phát và Block chứa nó lên trên; kiểm mới `e2e/audio-tren.spec.ts` (đỏ trước, xanh sau). Chưa chạy bộ test đầy đủ.
 - 18/11/2026 (phiên 20): chạy test `0.7.29`: đơn vị 439/439, trình duyệt 464/465 (đỏ: `icon-note.spec.ts:43`, chập chờn có từ `0.7.24`). Không đổi số phiên bản.
 - 18/11/2026 (phiên 20: đóng phiên lần 2): đẩy nhánh và gộp `origin/main` gồm `0.7.29` (sửa Audio bị che) và kết quả test (đơn vị 439/439; trình duyệt 464/465, đỏ `icon-note.spec.ts:43`). Việc dở: xem khối Bàn giao.
+- 18/11/2026 (phiên 21): thảo luận lộ trình hệ thống; viết `docs/DE-XUAT-LO-TRINH-HE-THONG.md` (mốc 8–17, chờ duyệt). Chưa code, không đổi số phiên bản.
