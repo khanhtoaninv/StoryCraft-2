@@ -1,6 +1,6 @@
 # Chuẩn sự kiện học tập · bản 1
 
-**Trạng thái:** nháp, **chờ duyệt** (18/11/2026, mốc 8 phần A).
+**Trạng thái:** bản 1, **đã duyệt** (18/11/2026, mốc 8 phần A).
 **Căn cứ:** `SPEC.md` §17, §20; `KE-HOACH-DUNG.md` mốc 8 mục "Làm" 3–4; `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 (đã duyệt).
 **Dùng ở:**
 - Player phát sự kiện (mốc 8 đợt 1–2).

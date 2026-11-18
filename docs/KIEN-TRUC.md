@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống StoryCraft · bản 1
 
-**Trạng thái:** nháp, **chờ duyệt** (18/11/2026, mốc 8 phần A). Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
+**Trạng thái:** bản 1, **đã duyệt** (18/11/2026, mốc 8 phần A). Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
 **Căn cứ:**
 - `KE-HOACH-DUNG.md` mốc 8.
 - `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 (đã duyệt; Q1–Q4 đã chốt).

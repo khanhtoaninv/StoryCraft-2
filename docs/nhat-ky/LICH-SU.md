@@ -1455,3 +1455,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: chạy test ở 0.7.34 (lệnh "chạy test"): đơn vị 449/449, trình duyệt 473/473, typecheck sạch. Không đổi mã.
 - 18/11/2026: kế hoạch mốc 8 bản 2: áp Q1 (D1 + R2 cho nhật ký thô; người dùng ước 12 GB/năm, giao tự cân nhắc), Q2 (mã lớp + PIN 4 số), Q3, Q4 (đồng ý); thêm 4 mục tiêu con M1–M4, 8 chỗ hở H1–H8, thước đo đạt / không đạt từng đợt. Chờ duyệt. Chỉ tài liệu.
 - 18/11/2026: duyệt kế hoạch mốc 8 bản 2. Viết phần A: `docs/KIEN-TRUC.md` (D1 hệ thống + mỗi trường một D1, R2, LiveRoom, CourseLock; phân quyền; hạn lưu; chi phí nháp khoảng $5–6/trường/tháng; Tự quyết K1–K8) và `docs/SU-KIEN-HOC-TAP.md` (14 hành động, có `session.start/end`; ví dụ JSON). Giá Cloudflare tra 18/11/2026. Chờ duyệt. Chỉ tài liệu.
+- 18/11/2026: duyệt phần A mốc 8 (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`, Tự quyết K1–K8). Mốc 8 chờ lệnh "code" đợt 1 (`0.8.1`). Chỉ tài liệu.
