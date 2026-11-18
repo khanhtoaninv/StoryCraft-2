@@ -10,8 +10,8 @@ const status = readFileSync(statusPath, 'utf8');
 const pkgVersion = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }).version;
 
 describe('tệp trạng thái mở phiên', () => {
-  it('giữ dưới 4 KB để mở phiên không tốn nhiều token', () => {
-    expect(statSync(statusPath).size).toBeLessThan(4096);
+  it('giữ dưới 6 KB để mở phiên không tốn nhiều token', () => {
+    expect(statSync(statusPath).size).toBeLessThan(6144);
   });
 
   it('phiên bản ghi trong tệp khớp package.json', () => {

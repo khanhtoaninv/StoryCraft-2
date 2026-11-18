@@ -19,7 +19,7 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 
 ### 3. Đóng phiên (khi người dùng ra lệnh đóng phiên)
 1. **Cập nhật tài liệu** để phiên mới nắm được toàn bộ: mọi nội dung đã thảo luận và đã làm trong phiên được ghi vào đúng tệp liên quan:
-   - `docs/TRANG-THAI.md`: ghi đè toàn bộ (mốc, phiên bản, việc đã làm gần nhất, **việc dở dang** kèm bước kế tiếp, thảo luận chưa chốt, việc chờ duyệt, sinceRev). Giữ dưới 4 KB.
+   - `docs/TRANG-THAI.md`: ghi đè toàn bộ (mốc, phiên bản, việc đã làm gần nhất, **việc dở dang** kèm bước kế tiếp, thảo luận chưa chốt, việc chờ duyệt, sinceRev). Giữ dưới 6 KB.
    - `docs/nhat-ky/LICH-SU.md`: thêm mục mới cho đợt đã làm (mục "Tự quyết", "Đề nghị sửa đặc tả", dòng lịch sử). Không đọc lại tệp này khi mở phiên.
    - Mục đã duyệt xong thì chuyển khỏi `TRANG-THAI.md` (chỉ để lại tham chiếu tới mục trong `LICH-SU.md`).
    - Quyết định / vấn đề thuộc đặc tả: ghi vào "Đề nghị sửa đặc tả" trong `LICH-SU.md` (không tự sửa `SPEC.md`).

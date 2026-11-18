@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.7.34: bổ sung `TRANG-THAI.md` (phiên 23, 18/11/2026; lệnh "code"; CHƯA CHẠY TEST)
+- `TRANG-THAI.md` liệt kê 6 việc kiểm tay của 0.7.32 kèm khung nhảy, và danh sách mục "Tự quyết" / "Đề nghị sửa đặc tả" đang chờ duyệt kèm số mục. Nới giới hạn kích thước từ 4 KB lên 6 KB (test `process.test.ts` và `CLAUDE.md`).
+- Phiên bản: `0.7.33` → `0.7.34`. Test: chưa chạy.
+
 ## Đợt 0.7.33: tách trạng thái và lịch sử (phiên 23, 18/11/2026; lệnh "code"; CHƯA CHẠY TEST)
 - Tạo `docs/TRANG-THAI.md` (tệp mở phiên, dưới 4 KB), đổi `docs/NHAT-KY.md` thành mục lục, chuyển toàn bộ lịch sử sang `docs/nhat-ky/LICH-SU.md` (git mv, nội dung giữ nguyên).
 - Sửa `CLAUDE.md`: mở phiên chỉ đọc `TRANG-THAI.md`; so rev doc đợt dùng thử với `sinceRev` trước khi đọc `Y-KIEN-DUNG-THU.md`; đóng phiên ghi đè `TRANG-THAI.md`.
