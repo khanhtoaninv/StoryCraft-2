@@ -6,7 +6,7 @@
 ## Bàn giao
 - **Phiên bản app:** `0.8.5`. Bản đã kiểm xanh gần nhất: `0.8.5` (đơn vị 500/500, máy chủ 15/15, kiểm tải xanh 3 lần, trình duyệt 484/484; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8: cả 5 đợt đã code và test xanh, chờ người dùng duyệt đóng mốc. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
-- **Việc gần nhất:** phiên 24: code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`); code + test xanh đợt 5 (`0.8.5`, sự kiện mạng, kiểm tải, số đo vào `KIEN-TRUC.md` mục 10.5).
+- **Việc gần nhất:** phiên 24 (đã đóng, 18/11/2026): code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`); code + test xanh đợt 5 (`0.8.5`, sự kiện mạng, kiểm tải, số đo vào `KIEN-TRUC.md` mục 10.5).
 
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 0.7.32 (18/11/2026): người dùng báo đạt cả 6 việc, **trừ ký hiệu tắt** (mục 3 dưới). Chưa ghi chi tiết từng việc vào `LICH-SU.md`.
@@ -31,5 +31,5 @@
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
 
 ## Git
-- Nhánh làm việc: `claude/ecstatic-maxwell-hhfsbb` (commit đợt 1–5 còn ở máy, chưa đẩy). `main` đã gộp tới 0.7.35 (đóng phiên 23).
+- Nhánh làm việc: `claude/ecstatic-maxwell-hhfsbb`. Đóng phiên 24: đã đẩy nhánh và gộp `main` (tiến thẳng) tới `0.8.5`.
 - Nhật ký cũ ghi phiên 22 đẩy nhánh `claude/peaceful-rubin-ijrqgo`; khác nhánh hiện tại, cần báo khi mở phiên.
