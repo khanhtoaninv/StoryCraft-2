@@ -60,6 +60,7 @@ Nguyên tắc cho mọi mốc:
 - **Luật "một chạm" trong giờ học:** trong buổi dạy, mỗi thao tác của giáo viên tối đa **2 lần bấm và 5 giây**, không gõ phím, không mở bảng cài đặt. Việc gì cần thiết lập (chia nhóm, chọn tài nguyên, cấu hình bảng điểm) làm **trước giờ** hoặc để hệ thống tự làm. Mỗi tính năng dùng trong giờ ghi rõ số bấm; kiểm tự động giữ con số này trong bộ hồi quy.
 
 ## Mốc 8 · Nền hệ thống (kiến trúc)
+> **Kế hoạch chi tiết đã duyệt (18/11/2026):** `docs/DE-XUAT-KE-HOACH-MOC-8.md` bản 2 (phần A tài liệu + 5 đợt `0.8.1`–`0.8.5`, thước đo đạt / không đạt từng đợt). Đã chốt: D1 + R2 cho nhật ký thô; học sinh vào bằng mã lớp + PIN 4 số; bản thử chỉ chạy trên máy; khóa bài khi đang có người sửa.
 **Mục tiêu:** chốt kiến trúc cho hệ thống nhiều trường, nhiều người dùng, có thời gian thực, và chứng minh nó chạy bằng một bản thử nhỏ. Mốc này **không** làm xong máy chủ; nó quyết các điều mà nếu để muộn thì mốc 9–10 phải làm lại.
 **Làm:**
 1. **Tài liệu kiến trúc** `docs/KIEN-TRUC.md`:

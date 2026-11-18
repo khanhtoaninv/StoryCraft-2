@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 8 · Nền hệ thống (kiến trúc)
 
-**Trạng thái:** bản 2, **chờ duyệt** (18/11/2026, phiên 23). Chưa code.
+**Trạng thái:** bản 2, **đã duyệt** (18/11/2026, phiên 23). Tệp này là kế hoạch chi tiết từng đợt, dùng khi code.
 - Bản 1 viết cùng ngày.
 - Bản 2 thêm ba thứ theo yêu cầu: đánh giá lại mục tiêu, mục tiêu riêng của từng đợt, và thước đo đạt / không đạt. Bản 2 cũng áp câu trả lời Q1–Q4.
 
@@ -121,7 +121,7 @@ Nội dung:
    - `result` { `ok`, `score`, `resp` }
    - `attempt`, `ms`
    - `seq`
-2. **13 `verb`:**
+2. **14 `verb`:**
    - `slide.enter`, `slide.leave`
    - `task.open`, `task.close`
    - `answer`, `submit`, `retry`, `reveal`
@@ -164,7 +164,7 @@ Nội dung:
 **Đo lường (đạt khi đủ cả 6):**
 | # | Thước đo | Ngưỡng đạt | Cách đo |
 |---|---|---|---|
-| 1 | Mọi ví dụ JSON của A2 qua `checkEvent`; sự kiện thiếu trường bắt buộc bị từ chối | 13/13 `verb` qua, mỗi `verb` có ≥ 1 ca từ chối | Kiểm đơn vị |
+| 1 | Mọi ví dụ JSON của A2 qua `checkEvent`; sự kiện thiếu trường bắt buộc bị từ chối | 13/14 `verb` qua, mỗi `verb` có ≥ 1 ca từ chối | Kiểm đơn vị |
 | 2 | Kho chỉ ghi thêm | Không có hàm sửa / xóa lẻ trong giao diện; chỉ có xóa theo hạn | Kiểm đơn vị (kiểm danh sách hàm) |
 | 3 | Nâng DB 2 → 3 không mất dữ liệu | Course và note trước nâng = sau nâng (so từng byte JSON) | Kiểm trình duyệt |
 | 4 | Ghi bền | Ghi 1000 sự kiện, tải lại trang, đọc đủ 1000, đúng thứ tự `seq` | Kiểm trình duyệt |
@@ -221,7 +221,7 @@ Nội dung:
   - Phòng bỏ trùng theo `actor + seq`.
 - `core/liveSink.ts`: hàng đợi sự kiện chưa có `ack`, giữ cả trong IndexedDB. Tự nối lại sau 1, 2, 4… tối đa 10 giây.
 - Màn thử ẩn (Tự quyết; gỡ ở mốc 12):
-  - `#/thu/gv`: mở buổi → hiện mã 6 số → bảng câu trả lời.
+  - `#/thu/gv`: mở buổi → hiện mã lớp 6 số (cố định theo lớp, `KIEN-TRUC.md` K5) → bảng câu trả lời.
   - `#/thu/hs`: nhập mã lớp → chọn tên → nhập PIN → làm câu bằng Player thật.
 - Danh sách lớp giả: 30 tên giả, mỗi em một PIN.
 
