@@ -132,10 +132,6 @@
   font-size: var(--ui-size-xs);
   white-space: nowrap;
 }
-.pn-mode {
-  display: flex;
-  margin-bottom: var(--ui-space-2);
-}
 /* Bộ chuyển ‹ Hình x / n › (SPEC §3). */
 .pn-stepper {
   display: flex;

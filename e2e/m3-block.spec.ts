@@ -503,8 +503,6 @@ test('7 mẫu Block chèn được từ bảng thumbnail và cho dữ liệu h�
 
 // ----- Bổ sung mốc 3: cỡ theo %, trọng số, min / max, lề từng cạnh, Mẫu của tôi -----
 
-const advanced = (page: Page) =>
-  panel(page).getByLabel('Mức thuộc tính').getByRole('radio', { name: 'Nâng cao' }).click();
 const fillField = async (page: Page, label: string, value: string) => {
   await panel(page).getByLabel(label, { exact: true }).fill(value);
   await page.keyboard.press('Enter');
@@ -544,7 +542,9 @@ test('cỡ cố định theo % của Block cha; trọng số khi lấp đầy', 
   expect((await rectOf(page, 'K1')).w).toBe(100);
 });
 
-test('rộng / cao nhỏ nhất, lớn nhất theo từng trục (Nâng cao)', async ({ page }) => {
+test('rộng / cao nhỏ nhất, lớn nhất theo từng trục (luôn hiện ở "Trong Block")', async ({
+  page,
+}) => {
   await addObjects(page, [
     block('o_b', 'Khối', 200, 200, 800, 400, 'row', {
       layout: { mode: 'flex', dir: 'row', gap: 20, padding: 20, align: 'start' },
@@ -552,8 +552,6 @@ test('rộng / cao nhỏ nhất, lớn nhất theo từng trục (Nâng cao)', a
     kid('K1', 'o_b', 0, { sizing: { w: 'fill', h: 'fixed' } }),
   ]);
   await selectInTree(page, 'K1');
-  await expect(panel(page).getByLabel('Rộng lớn nhất')).toHaveCount(0); // Cơ bản: không hiện
-  await advanced(page);
   expect((await rectOf(page, 'K1')).w).toBe(760);
   await fillField(page, 'Rộng lớn nhất', '300');
   expect((await rectOf(page, 'K1')).w).toBe(300);

@@ -15,6 +15,7 @@ import {
   objByName,
   objEl,
   objs,
+  openSection,
   pickFromSplit,
   rectOf,
   saved,
@@ -41,8 +42,8 @@ const textObj = (name: string, text: string, x = 300, y = 300, w = 600, h = 120)
   h,
 });
 const panel = (page: Page) => page.getByTestId('panel');
-const advanced = (page: Page) =>
-  panel(page).getByLabel('Mức thuộc tính').getByRole('radio', { name: 'Nâng cao' }).click();
+/** Mốc 9 (phương án Y): viền chữ, bóng chữ nằm trong mục gập "Hiệu ứng chữ" (bỏ nút Cơ bản / Nâng cao). */
+const textEffects = (page: Page) => openSection(page, 'Hiệu ứng chữ');
 const fillField = async (page: Page, label: string, value: string) => {
   await panel(page).getByLabel(label, { exact: true }).fill(value);
   await page.keyboard.press('Enter');
@@ -198,11 +199,11 @@ test('cỡ chữ trong dòng và bỏ định dạng phần đang bôi', async (
   expect((await objByName(page, 'T')).text).toBe('ab');
 });
 
-test('viền chữ và bóng chữ ở chế độ Nâng cao; Cơ bản / Nâng cao được nhớ', async ({ page }) => {
+test('viền chữ và bóng chữ ở mục gập "Hiệu ứng chữ"; mục mở / gập được nhớ', async ({ page }) => {
   await addObjects(page, [textObj('T', 'Chữ')]);
   await selectInTree(page, 'T');
-  await expect(panel(page).getByLabel('Viền chữ', { exact: true })).toHaveCount(0);
-  await advanced(page);
+  await expect(panel(page).getByLabel('Viền chữ', { exact: true })).toHaveCount(0); // mặc định đóng
+  await textEffects(page);
   await fillField(page, 'Viền chữ', '4');
   await panel(page).getByLabel('Bóng chữ').getByRole('radio', { name: 'Nhẹ' }).click();
   expect((await objByName(page, 'T')).style).toEqual({ textStroke: 4, textShadow: 'soft' });
@@ -216,7 +217,7 @@ test('viền chữ và bóng chữ ở chế độ Nâng cao; Cơ bản / Nâng 
   await expect(canvas(page)).toBeVisible();
   await selectInTree(page, 'T');
   await expect(panel(page).getByLabel('Viền chữ', { exact: true })).toHaveValue('4');
-  await panel(page).getByLabel('Mức thuộc tính').getByRole('radio', { name: 'Cơ bản' }).click();
+  await panel(page).getByRole('button', { name: 'Hiệu ứng chữ', exact: true }).click();
   await expect(panel(page).getByLabel('Viền chữ', { exact: true })).toHaveCount(0);
 });
 
@@ -225,7 +226,6 @@ test('Text nhiều nội dung: thêm, chọn cái đang hiện, sửa, xóa có 
 }) => {
   await addObjects(page, [textObj('T', 'Một')]);
   await selectInTree(page, 'T');
-  await advanced(page);
   await panel(page).getByRole('button', { name: '+ Text' }).click();
   expect((await objByName(page, 'T')).text).toEqual(['Một', 'Text 2']);
   await expect(await objEl(page, 'T')).toHaveText('Text 2'); // nội dung vừa thêm đang hiện
@@ -290,7 +290,6 @@ test('Hình: tỉ lệ cố định giữ khi đổi cỡ', async ({ page }) => 
 
 test('Hình nhiều hình: thêm, chọn hình đang hiện, xóa có hỏi; chữ trên hình', async ({ page }) => {
   await tool(page, 'Hình').click();
-  await advanced(page);
   await panel(page).getByRole('button', { name: '+ Hình' }).click();
   const items = (await objByName(page, 'Hình')).img.items;
   // Bản 7: mỗi hình chỉ là một khối ({ src?, crop?, text? }); không còn loại màu đặc / ảnh mẫu.

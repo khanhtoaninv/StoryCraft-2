@@ -61,7 +61,6 @@ import { QUIZ_OBJ_TYPES } from '../lecture/card/quiz';
 import { CARD_SOUND } from '../core/cardParts';
 import { layerKind, layerRevisit, type LayerSection } from '../core/layerKinds';
 import { sceneList, sceneOf } from '../lecture/Scene';
-import { readPref, writePref } from '../ui/prefs';
 import {
   LessonActions,
   LessonSections,
@@ -276,13 +275,11 @@ function IconPicker({
 
 function StyleFields({
   objs,
-  adv,
   part,
   lookExtra,
   fillExtra: fillMore,
 }: {
   objs: Obj[];
-  adv: boolean;
   /** Hình (bản 7): 'format' = Dạng, Tỉ lệ (mục Định dạng); 'look' = phần Nền của khối đang chọn. */
   part?: 'format' | 'look';
   /** Hàng chèn sau Màu nền (ví dụ hàng Ảnh của khối). */
@@ -561,21 +558,19 @@ function StyleFields({
           ) : (
             box
           )}
-          {adv && (
-            <>
-              {num('textStroke', 'Viền chữ', { max: 40 })}
-              {(eff('textStroke') as number | null) !== 0 &&
-                color('textStrokeColor', 'Màu viền chữ')}
-              <StyleRow objs={objs} k="textShadow" label="Bóng chữ">
-                <Segmented
-                  label="Bóng chữ"
-                  value={eff('textShadow') as string | null}
-                  options={SHADOW_OPTS}
-                  onChange={(v) => setStyle(ids, { textShadow: v })}
-                />
-              </StyleRow>
-            </>
-          )}
+          {/* Mốc 9 (phương án Y): viền chữ, bóng chữ ít dùng nên gom vào mục gập, mặc định đóng. */}
+          <Section title="Hiệu ứng chữ" defaultOpen={false}>
+            {num('textStroke', 'Viền chữ', { max: 40 })}
+            {(eff('textStroke') as number | null) !== 0 && color('textStrokeColor', 'Màu viền chữ')}
+            <StyleRow objs={objs} k="textShadow" label="Bóng chữ">
+              <Segmented
+                label="Bóng chữ"
+                value={eff('textShadow') as string | null}
+                options={SHADOW_OPTS}
+                onChange={(v) => setStyle(ids, { textShadow: v })}
+              />
+            </StyleRow>
+          </Section>
         </>
       )}
       {type === 'image' && part !== 'look' && (
@@ -637,19 +632,17 @@ function StyleFields({
         <>
           {color('color', 'Màu nét')}
           {num('strokeW', 'Độ dày', { min: 1, max: 9 })}
-          {adv && (
-            <StyleRow objs={objs} k="cap" label="Đầu nét">
-              <Segmented
-                label="Đầu nét"
-                value={eff('cap') as string | null}
-                options={[
-                  { value: 'round', label: 'Tròn' },
-                  { value: 'butt', label: 'Vuông' },
-                ]}
-                onChange={(v) => setStyle(ids, { cap: v as ObjStyle['cap'] })}
-              />
-            </StyleRow>
-          )}
+          <StyleRow objs={objs} k="cap" label="Đầu nét">
+            <Segmented
+              label="Đầu nét"
+              value={eff('cap') as string | null}
+              options={[
+                { value: 'round', label: 'Tròn' },
+                { value: 'butt', label: 'Vuông' },
+              ]}
+              onChange={(v) => setStyle(ids, { cap: v as ObjStyle['cap'] })}
+            />
+          </StyleRow>
         </>
       )}
       {type === 'backdrop' && color('fill', 'Màu')}
@@ -739,8 +732,8 @@ function StyleFields({
         </Row>
       )}
       {type === 'block' && box}
-      {(adv || type === 'backdrop') &&
-        type !== 'hotspot' &&
+      {/* Độ đậm hiện luôn (mốc 9, phương án Y); Hình có Độ đậm ở phần Nền của khối. */}
+      {type !== 'hotspot' &&
         type !== 'block' &&
         type !== 'image' &&
         num('opacity', 'Độ đậm', { step: 0.05, max: 1 })}
@@ -754,7 +747,7 @@ const SIZE_OPTS: { value: SizeMode; label: string }[] = [
   { value: 'hug', label: 'Vừa ND' },
 ];
 
-function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
+function Geometry({ objs }: { objs: Obj[] }) {
   useSyncExternalStore(geom.subscribe, geom.version);
   const ids = objs.map((o) => o.id);
   const free = objs.every(isFree);
@@ -868,18 +861,14 @@ function Geometry({ objs, adv }: { objs: Obj[]; adv: boolean }) {
                   }
                 />
               </Row>
-              {adv && (
-                <>
-                  <Row label="Rộng nhỏ / lớn">
-                    {sz('min', 'Rộng nhỏ nhất')}
-                    {sz('max', 'Rộng lớn nhất')}
-                  </Row>
-                  <Row label="Cao nhỏ / lớn">
-                    {sz('minH', 'Cao nhỏ nhất')}
-                    {sz('maxH', 'Cao lớn nhất')}
-                  </Row>
-                </>
-              )}
+              <Row label="Rộng nhỏ / lớn">
+                {sz('min', 'Rộng nhỏ nhất')}
+                {sz('max', 'Rộng lớn nhất')}
+              </Row>
+              <Row label="Cao nhỏ / lớn">
+                {sz('minH', 'Cao nhỏ nhất')}
+                {sz('maxH', 'Cao lớn nhất')}
+              </Row>
             </>
           )}
           <Row label="Tự do">
@@ -1542,7 +1531,7 @@ function Content({ o }: { o: Obj }) {
           onRemove={(i) => void removeImageItem(o.id, i)}
         />
         <h4 className="pn-subhead">Nền</h4>
-        <StyleFields objs={[o]} adv={false} part="look" lookExtra={imageRows} />
+        <StyleFields objs={[o]} part="look" lookExtra={imageRows} />
         {at > 0 && <SyncFirstButton o={o} at={at} />}
         <Row label="Chữ trên hình">
           <TextField
@@ -2063,8 +2052,6 @@ export function Panel({ width }: { width: number }) {
   const sel = useEditor((s) => s.sel);
   useEditor((s) => s.course);
   useEditor((s) => s.layerId);
-  // Cơ bản: chỉ các thuộc tính hay dùng. Nâng cao: thêm viền / bóng chữ, độ đậm, min / max, lề từng cạnh, nhiều nội dung…
-  const [adv, setAdv] = useState<boolean>(() => readPref('panel.advanced', false));
   const layer = store.layer;
   const objs = sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   const one = objs.length === 1 ? objs[0] : null;
@@ -2125,20 +2112,6 @@ export function Panel({ width }: { width: number }) {
           onClick={() => void resetToTheme(objs.map((o) => o.id))}
         />
       </div>
-      <div className="pn-mode">
-        <Segmented
-          label="Mức thuộc tính"
-          value={adv ? 'adv' : 'basic'}
-          options={[
-            { value: 'basic', label: 'Cơ bản' },
-            { value: 'adv', label: 'Nâng cao' },
-          ]}
-          onChange={(v) => {
-            setAdv(v === 'adv');
-            writePref('panel.advanced', v === 'adv');
-          }}
-        />
-      </div>
       {groupId && (
         <Row label="Tên nhóm">
           <TextField
@@ -2197,10 +2170,10 @@ export function Panel({ width }: { width: number }) {
         </Section>
       )}
       {one && one.id === taskRootId(layer) && <RootBlockNote />}
-      {!isCard && <Geometry objs={objs} adv={adv} />}
+      {!isCard && <Geometry objs={objs} />}
       {one?.type === 'block' && <BlockLayoutFields block={one} layer={layer} />}
       {one && isCard && <CardPanel o={one} />}
-      {isCard && <Geometry objs={objs} adv={adv} />}
+      {isCard && <Geometry objs={objs} />}
       {one && QUIZ_OBJ_TYPES.includes(one.type) && <QuizObjPanel o={one} />}
       {one?.type === 'freequiz' && <FreeQuizPanel o={one} />}
       {sameType && !objs.some((o) => ['contentCard', 'quizCard', 'freequiz'].includes(o.type)) && (
@@ -2208,7 +2181,7 @@ export function Panel({ width }: { width: number }) {
           title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
           defaultOpen={objs[0].type !== 'block'}
         >
-          <StyleFields objs={styled} adv={adv} />
+          <StyleFields objs={styled} />
         </Section>
       )}
       {one && <Content o={one} />}

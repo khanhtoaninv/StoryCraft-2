@@ -2,6 +2,24 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.9.2: mốc 9 đợt 2, bỏ nút Cơ bản ↔ Nâng cao theo phương án Y (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 1, 1.1 (điều kiện của chủ sản phẩm: không mất tính năng nào). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
+- **`src/app/Panel.tsx`:** bỏ cờ `adv`, ô "Mức thuộc tính" và khóa lưu `panel.advanced`. 8 trường trước chỉ hiện ở Nâng cao:
+  - **Độ đậm** hiện luôn ở mọi loại trước đây có ở Nâng cao (Text, Nút, Line, Icon, Audio, Video; Nền như cũ). Hotspot, Block, Hình giữ như cũ (Hình có Độ đậm ở phần Nền của khối).
+  - **Đầu nét** hiện luôn ở Line.
+  - **Rộng / Cao nhỏ nhất, lớn nhất** hiện luôn ở "Trong Block" (con theo luồng, kể cả card).
+  - **Viền chữ, Màu viền chữ, Bóng chữ** vào mục gập **"Hiệu ứng chữ"** (mặc định đóng, nhớ mở / gập như các mục khác) trong Định dạng của Text và Nút.
+  - Hàm ghi dữ liệu giữ nguyên (`setStyle`, `sizing`): dữ liệu course, schema, `formatVersion` không đổi. Quick menu, phím tắt không đổi.
+- **`src/app/panel.css`:** bỏ `.pn-mode`.
+- **Kiểm:**
+  - `e2e/m9-panel-y.spec.ts` (mới, 8 ca, mục 1.1): Text và Nút (Độ đậm, Hiệu ứng chữ, đọc lại dữ liệu); mục gập mặc định đóng; Line (Đầu nét, Độ đậm, quick menu còn Đầu nét); Icon / Audio / Video (Độ đậm); con trong Block (4 ô min / max); chọn nhiều Text; Hình, Nền, Hotspot, Quiz giữ hàng cũ, không còn nút; không còn khóa `panel.advanced`.
+  - `bo-sung.spec.ts`: ca viền chữ / bóng chữ đổi sang mở mục "Hiệu ứng chữ" (vẫn kiểm giá trị, CSS, nhớ sau tải lại); 2 ca bỏ bước bấm Nâng cao. `m3-block.spec.ts`: ca min / max bỏ bước bấm Nâng cao, giữ phần kiểm giá trị.
+- Số đo đợt 1 chưa chạy nên chưa sửa thêm thao tác nào.
+- **Đề nghị sửa đặc tả (chờ duyệt):**
+  1. `SPEC.md` 8.5, bảng "Một đối tượng" (dòng 726): bỏ "Cơ bản / Nâng cao" khỏi **Đầu**; bỏ "cả mức Cơ bản" ở **Nội dung**; thêm vào **Định dạng**: "Độ đậm (mọi đối tượng có độ đậm); Text, Nút có mục gập Hiệu ứng chữ (viền chữ, màu viền chữ, bóng chữ), mặc định đóng"; Line thêm "Đầu nét"; mục Trong Block thêm "rộng / cao nhỏ nhất, lớn nhất".
+  2. `SPEC.md` 8.5.1, hàng Content Card (dòng 745): bỏ "Cơ bản / Nâng cao" khỏi **Đầu**.
+- **Tự quyết (chờ duyệt cùng mốc 9):** "Hiệu ứng chữ" là mục gập con trong Định dạng (cùng thành phần `Section` của Panel), nhớ mở / gập theo trình duyệt như mọi mục. Lý do: không thêm kiểu điều khiển mới; ai đã mở thì lần sau thấy ngay.
+
 ## Đợt 0.9.1: mốc 9 đợt 1, bộ đo bước thao tác dựng bài (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` bản 3 (đã duyệt: Q1 phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`e2e/buoc.ts` (mới):** bộ đếm bước tiêm vào trang bằng `addInitScript`: bấm (pointerdown nút chính), phím tắt, lần chọn (tệp / mục danh sách thả gốc, qua `chooseFile`, `pickOption`), lần gõ (mỗi lần nhập liền vào một ô), số bấm vào điều hướng Panel. Ghi `test-results/do-buoc.jsonl`.
@@ -1654,3 +1672,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: code `0.8.6` (dọn 7 tệp prettier và 2 cảnh báo eslint; `Player.tsx` `closeQuick` thành `useCallback`). Test xanh: đơn vị 500/500, máy chủ 15/15, trình duyệt 484/484.
 - 18/11/2026: đóng phiên 25 (kiểm tay mốc 7 còn mở đạt, đồng bộ `QUICK-MENU.md`, dọn lint `0.8.6` test xanh); đẩy nhánh, gộp `main`.
 - 18/11/2026 (phiên 26): duyệt kế hoạch mốc 9 bản 3 (phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Code `0.9.1` (bộ đo bước `e2e/buoc.ts`, kiểm đo `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`). Chưa chạy test.
+- 18/11/2026 (phiên 26): code `0.9.2` (bỏ nút Cơ bản ↔ Nâng cao theo phương án Y, mục gập "Hiệu ứng chữ", kiểm `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ; 2 đề nghị sửa đặc tả 8.5 / 8.5.1). Chưa chạy test.
