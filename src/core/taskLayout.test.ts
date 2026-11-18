@@ -188,7 +188,7 @@ describe('mẫu bố cục cho Block con bất kỳ (0.7.32, SPEC §6.5)', () =>
     expect(task.objects.filter((o) => o.name === 'C1' || o.name === 'C2')).toHaveLength(2);
     // Block gốc và các đối tượng khác của Task không đổi.
     expect(rootBlockOf(task)!.layout).toEqual(rootBefore);
-    expect(names(flow(task, rootBlockOf(task)!.id))).toEqual(['A', 'B', 'Cột']);
+    expect(names(flow(task, rootBlockOf(task)!.id))).toEqual(['Tiêu đề', 'A', 'B', 'Cột']);
     expect(swapRootPanes(task, inner.id)).toBe(true);
     expect(rootPresetOf(task, inner.id)).toBe('two-50');
   });

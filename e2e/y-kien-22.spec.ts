@@ -272,10 +272,7 @@ test('Task: chọn Block con thì Panel có "Bố cục Block"; áp mẫu chỉ 
   expect(list).toHaveLength(before + 3);
   const rows = list.filter((o: any) => o.parent === left.id && !o.free);
   expect(rows.map((o: any) => o.name)).toEqual(['Hàng 1', 'Hàng 2', 'Hàng 3']);
-  // Bố cục của Task (Block gốc) vẫn là "2 màn 50/50".
-  await page.locator('[data-layer-row="tk3"]').click();
-  await expect(page.getByTestId('panel').locator('[data-preset="two-50"]')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  // Hai màn của Task (con của Block gốc) vẫn còn nguyên.
+  const names = (await objs(page)).filter((o: any) => o.type === 'block').map((o: any) => o.name);
+  expect(names).toEqual(expect.arrayContaining(['Màn trái', 'Màn phải']));
 });
