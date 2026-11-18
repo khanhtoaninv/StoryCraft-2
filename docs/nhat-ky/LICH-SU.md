@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.9.3: mốc 9 đợt 3, giới hạn bước trong hồi quy và khóa schema (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 2 (đợt 3) và mục 3. Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
+- **`e2e/so-buoc-toi-da.json` (mới):** số bước tối đa của 10 thao tác và bài mẫu chuẩn. `e2e/m9-do-buoc.spec.ts` kiểm số bước không vượt giới hạn (nằm trong bộ trình duyệt nên chạy cùng hồi quy).
+- **`docs/schema/khoa-schema.json` (mới) và `src/schemaLock.test.ts` (mới, 3 ca):** khóa `course.schema.json` bằng mã băm SHA-256 của bản JSON chuẩn hóa, khóa `formatVersion` 9 (`FORMAT_VERSION` và `const` trong schema), và nhật ký phải có ghi `formatVersion` đang khóa. Đổi schema mà chưa cập nhật khóa thì đỏ.
+- **Xác nhận mục 3 của kế hoạch:** con của Hình ở chế độ Block là con tự do (`parent` = id Hình, `free: true`), vẽ bằng `left` / `top` bên trong khung Hình (`ObjectView.placement`), tức tọa độ tương đối khung Hình. Co theo cỡ Hình chỉ là phép tính khi đổi cỡ, **không cần đổi schema**. Mốc 9 không đổi schema, giữ `formatVersion` 9.
+- Không đổi mã app.
+- **Tự quyết (chờ duyệt cùng mốc 9):**
+  1. Giới hạn bước ở `0.9.3` là **số đếm tay theo kịch bản** (chưa chạy test nên chưa có số đo thật); lần chạy test đầu đối chiếu và sửa cho bằng số đo. Thao tác 8 để 4 (có thể có hộp hỏi "Đổi bố cục").
+  2. Khóa schema băm **bản JSON chuẩn hóa**, không băm tệp thô. Lý do: máy Windows có thể đổi xuống dòng thành CRLF làm kiểm đỏ oan.
+
 ## Đợt 0.9.2: mốc 9 đợt 2, bỏ nút Cơ bản ↔ Nâng cao theo phương án Y (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, CHƯA CHẠY TEST)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 1, 1.1 (điều kiện của chủ sản phẩm: không mất tính năng nào). Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`src/app/Panel.tsx`:** bỏ cờ `adv`, ô "Mức thuộc tính" và khóa lưu `panel.advanced`. 8 trường trước chỉ hiện ở Nâng cao:
@@ -1673,3 +1683,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: đóng phiên 25 (kiểm tay mốc 7 còn mở đạt, đồng bộ `QUICK-MENU.md`, dọn lint `0.8.6` test xanh); đẩy nhánh, gộp `main`.
 - 18/11/2026 (phiên 26): duyệt kế hoạch mốc 9 bản 3 (phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). Code `0.9.1` (bộ đo bước `e2e/buoc.ts`, kiểm đo `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`). Chưa chạy test.
 - 18/11/2026 (phiên 26): code `0.9.2` (bỏ nút Cơ bản ↔ Nâng cao theo phương án Y, mục gập "Hiệu ứng chữ", kiểm `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ; 2 đề nghị sửa đặc tả 8.5 / 8.5.1). Chưa chạy test.
+- 18/11/2026 (phiên 26): code `0.9.3` (giới hạn bước `e2e/so-buoc-toi-da.json`, khóa schema `docs/schema/khoa-schema.json` + `src/schemaLock.test.ts`; xác nhận không đổi schema ở mốc 9). Đợt 4 (nghiệm thu bài mẫu 15 phút) làm tay. Chưa chạy test.

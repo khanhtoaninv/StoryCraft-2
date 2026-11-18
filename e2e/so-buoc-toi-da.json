@@ -1,0 +1,14 @@
+{
+  "_ghiChu": "Mốc 9 đợt 3 (Tự quyết T4): số bước tối đa mỗi thao tác = số đo đợt 1, không cho tăng. Bước = bấm + phím tắt + chọn (e2e/buoc.ts). Bản 0.9.3 ghi số đếm tay theo kịch bản; lần chạy test đầu sẽ đối chiếu với số đo thật và sửa cho khớp. Muốn nâng giới hạn thì phải ghi lý do vào LICH-SU.md.",
+  "slide-bai-hoc": 3,
+  "them-task": 2,
+  "text-am": 6,
+  "hinh-am": 3,
+  "quiz-card": 2,
+  "freequiz-chon": 4,
+  "gan-am": 3,
+  "bo-cuc-block": 4,
+  "nhan-doi-task": 2,
+  "trigger-mo-layer": 2,
+  "bai-mau": 10
+}

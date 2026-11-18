@@ -29,4 +29,4 @@
 
 ## Nhận xét (điền sau khi chạy)
 - Thao tác nào dài bất thường so với dự kiến thì xem xét sửa ở đợt 2.
-- Đợt 3 lấy cột "đo được" làm giới hạn tối đa (`e2e/so-buoc-toi-da.json`, Tự quyết T4).
+- Đợt 3 (`0.9.3`): giới hạn tối đa nằm ở `e2e/so-buoc-toi-da.json` (Tự quyết T4), hiện bằng cột "dự kiến"; lần chạy test đầu đối chiếu số đo thật và sửa cho khớp. Kiểm đỏ khi số bước vượt giới hạn.

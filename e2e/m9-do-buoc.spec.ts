@@ -1,7 +1,8 @@
 // Mốc 9 đợt 1 (DE-XUAT-KE-HOACH-MOC-9.md mục 2): đo số bước của 10 thao tác dựng bài hay dùng nhất
 // và bài mẫu chuẩn, theo cách nhanh nhất hiện có (Tự quyết T3). Mỗi thao tác đo 3 lần, mỗi lần trên
 // một trình duyệt sạch; 3 lần phải ra cùng số. Số đo ghi vào test-results/do-buoc.jsonl để chép vào
-// docs/DO-BUOC-MOC-9.md. Đợt 3 so số đo với giới hạn trong e2e/so-buoc-toi-da.json.
+// docs/DO-BUOC-MOC-9.md. Đợt 3: số bước không được vượt giới hạn trong e2e/so-buoc-toi-da.json.
+import { readFileSync } from 'node:fs';
 import type { Browser } from '@playwright/test';
 import { expect, test, type Page } from './fixtures';
 import {
@@ -25,6 +26,12 @@ import {
 } from './buoc';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu course đọc từ cửa kiểm không có kiểu */
+
+/** Đợt 3: giới hạn bước tối đa mỗi thao tác (hồi quy: bước không được tăng lại). */
+const MAX_STEPS = JSON.parse(readFileSync('e2e/so-buoc-toi-da.json', 'utf8')) as Record<
+  string,
+  number
+>;
 
 const VIEWPORT = { width: 1600, height: 900 };
 test.use({ viewport: VIEWPORT });
@@ -247,4 +254,7 @@ for (const op of OPS)
     expect(runs[1], `${op.id}: lần 2 khác lần 1`).toEqual(runs[0]);
     expect(runs[2], `${op.id}: lần 3 khác lần 1`).toEqual(runs[0]);
     expect(runs[0].steps).toBeGreaterThan(0);
+    // Đợt 3: không vượt giới hạn bước (e2e/so-buoc-toi-da.json).
+    expect(MAX_STEPS[op.id], `${op.id}: thiếu giới hạn bước`).toBeGreaterThan(0);
+    expect(runs[0].steps, `${op.id}: số bước vượt giới hạn`).toBeLessThanOrEqual(MAX_STEPS[op.id]);
   });
