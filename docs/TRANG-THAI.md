@@ -4,14 +4,14 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.7.35` (đã code, **chưa chạy test**: chỉ `tsc`, `eslint`, `prettier` sạch). Bản đã kiểm xanh gần nhất: `0.7.34` (đơn vị 449/449, trình duyệt 473/473; typecheck sạch; 18/11/2026).
+- **Phiên bản app:** `0.7.35`. Bản đã kiểm xanh gần nhất: `0.7.35` (đơn vị 449/449, trình duyệt 476/476; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 chưa bắt đầu. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
 - **Việc gần nhất:** duyệt đóng mốc 7; kế hoạch mốc 8 bản 2 đã duyệt; phần A (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`, Tự quyết K1–K8) đã duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 0.7.32 (18/11/2026): người dùng báo đạt cả 6 việc, **trừ ký hiệu tắt** (mục 3 dưới). Chưa ghi chi tiết từng việc vào `LICH-SU.md`.
 2. Lỗi mở `0.7.21` mục 16 (chưa code; xem `LICH-SU.md`, mục 0.7.21).
-3. **Ký hiệu tắt (0.7.35, đã code, chưa chạy test):** 3 nút chèn nhãn trên thanh Text / Nút, nhãn theo màu chữ, gõ tắt nhận cả dán / bộ gõ. Bước kế tiếp: lệnh "chạy test", rồi người dùng kiểm tay lại. Chi tiết `LICH-SU.md`, mục "Đợt 0.7.35". Kiểm tay 0.7.32 các việc còn lại: người dùng báo đều ổn.
+3. **Ký hiệu tắt (0.7.35, đã chạy test xanh):** 3 nút chèn nhãn trên thanh Text / Nút, nhãn theo màu chữ, gõ tắt nhận cả dán / bộ gõ. Bước kế tiếp: người dùng kiểm tay lại (nút chèn, đổi màu chữ, dán). Chi tiết `LICH-SU.md`, mục "Đợt 0.7.35". Kiểm tay 0.7.32 các việc còn lại: người dùng báo đều ổn.
 4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt; chờ lệnh "code" đợt 1 (`0.8.1`, lớp sự kiện cục bộ). Mục 10 `KIEN-TRUC.md` là số nháp, đợt 5 thay bằng số đo.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với bản 2.2 (mục 1, 4, 6, 8.4.1); `package-lock.json` còn 0.7.10.

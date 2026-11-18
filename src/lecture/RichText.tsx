@@ -41,11 +41,14 @@ export function tagStyle(kind: 'box' | 'task' | 'ans'): CSSProperties {
   };
 }
 
-/** `rgb(r, g, b)` do trình duyệt trả về → `#RRGGBB` (null nếu không đọc được). */
+/** Màu dạng chức năng do trình duyệt trả về (ba số đầu là đỏ, lục, lam) → `#RRGGBB` (null nếu không đọc được). */
 function cssToHex(css: string): string | null {
-  const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(css.trim());
-  if (!m) return null;
-  return `#${[m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+  const n = css.match(/\d+/g);
+  if (!n || n.length < 3) return null;
+  return `#${n
+    .slice(0, 3)
+    .map((v) => Number(v).toString(16).padStart(2, '0'))
+    .join('')}`.toUpperCase();
 }
 
 /**

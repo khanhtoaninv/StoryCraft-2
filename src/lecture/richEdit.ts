@@ -122,6 +122,7 @@ export function applyInline(cmd: InlineCommand): void {
   exec('styleWithCSS', 'false');
   if (cmd.kind === 'clear') {
     exec('removeFormat');
+    uncolorChips();
     // removeFormat có thể để sót thẻ còn mang màu / cỡ: gỡ nốt ở phần đang bôi.
     const range = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0) : null;
     document.activeElement
@@ -136,8 +137,10 @@ export function applyInline(cmd: InlineCommand): void {
   else if (cmd.kind === 'link') {
     const href = safeHref(cmd.value);
     if (href) exec('createLink', href);
-  } else if (cmd.kind === 'color') exec('foreColor', cmd.value);
-  else if (cmd.kind === 'size') {
+  } else if (cmd.kind === 'color') {
+    exec('foreColor', cmd.value);
+    colorChips(cmd.value);
+  } else if (cmd.kind === 'size') {
     exec('fontSize', { small: '2', normal: '3', large: '5' }[cmd.value]);
     // Trình duyệt đặt cỡ tuyệt đối (<font size>): đổi ngay sang cỡ tương đối so với cỡ chữ của đối tượng.
     const k = { small: 0.75, normal: 1, large: 1.5 }[cmd.value];
@@ -147,6 +150,41 @@ export function applyInline(cmd: InlineCommand): void {
       el.style.fontSize = `${k}em`;
     });
   } else exec(cmd.kind);
+}
+
+/**
+ * Trình duyệt không tô màu vào nhãn ký hiệu tắt (khối không sửa được), nên bọc từng nhãn nằm trong vùng đang
+ * bôi bằng thẻ màu như phần chữ quanh nó: nhãn đổi màu theo chữ.
+ */
+function colorChips(value: string): void {
+  const sel = window.getSelection();
+  const root = document.activeElement as HTMLElement | null;
+  if (!sel?.rangeCount || !root) return;
+  const range = sel.getRangeAt(0);
+  root.querySelectorAll<HTMLElement>('[data-tag]').forEach((chip) => {
+    if (!range.intersectsNode(chip)) return;
+    const holder = chip.parentElement;
+    if (holder?.tagName === 'FONT' && holder.childNodes.length === 1) {
+      holder.setAttribute('color', value);
+      return;
+    }
+    const font = document.createElement('font');
+    font.setAttribute('color', value);
+    chip.replaceWith(font);
+    font.append(chip);
+  });
+}
+
+/** "Bỏ định dạng": tháo thẻ màu chỉ bọc đúng một nhãn trong vùng đang bôi. */
+function uncolorChips(): void {
+  const sel = window.getSelection();
+  const root = document.activeElement as HTMLElement | null;
+  if (!sel?.rangeCount || !root) return;
+  const range = sel.getRangeAt(0);
+  root.querySelectorAll<HTMLElement>('font[color]').forEach((f) => {
+    const only = f.childNodes.length === 1 ? (f.firstChild as HTMLElement) : null;
+    if (only?.dataset?.tag && range.intersectsNode(f)) f.replaceWith(only);
+  });
 }
 
 /**

@@ -2,14 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.7.35: ký hiệu tắt, nút chèn nhãn và nhãn theo màu chữ (phiên 23, 18/11/2026; lệnh "code đi"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.7.35: ký hiệu tắt, nút chèn nhãn và nhãn theo màu chữ (phiên 23, 18/11/2026; lệnh "code đi"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 449/449, trình duyệt 476/476)
 Theo `SPEC.md` bản 2.2 §3 "Ký hiệu tắt" và §8.4.1 mục 3 (mục "Sửa đặc tả bản 2.2" bên dưới). Đã chạy `tsc -b`, `eslint`, `prettier` sạch; chưa chạy kiểm đơn vị / trình duyệt.
 - **3 nút trên thanh định dạng của Text và Nút** (`Stage.tsx` `TextBar`, tham số `tags`; `data-testid` `tag-box`, `tag-task`, `tag-ans`): `richEdit.insertTag(kind, theme)` chèn nhãn tại con trỏ bằng `execCommand('insertHTML')` (một bước hoàn tác); đang bôi đen thì chữ bôi thành nội dung nhãn; trống thì `nextTagText`: số lớn nhất + 1, "Task n" lớn nhất + 1, chữ cái kế tiếp (z rồi a).
 - **Nhãn theo màu chữ** (`RichText.tsx`): `tagStyle(kind)` không còn nhận theme và không đặt `color` (nhãn thừa hưởng màu chữ); ô số / Task `background: currentColor`; ô đáp án viền `currentColor`. `paintTag(el, theme)` đặt `-webkit-text-fill-color` của chữ trong ô bằng `inkFor(màu chữ, [paper, ink])` (≥ 4,5 : 1). Nhãn khi hiển thị là `TagChip` (tô lại sau mỗi lần vẽ); khi sửa tại chỗ `paintTags` chạy sau khi chèn và sau mỗi lệnh định dạng (đổi màu chữ).
 - **Gõ tắt nhận mọi kiểu nhập** (`richEdit.autoTag`): bỏ điều kiện "đúng một ký tự `]` / `)`"; nhận `insertText`, `insertFromPaste`, `insertFromDrop`, `insertCompositionText`, `insertReplacementText`; chữ đang ghép của bộ gõ thì chờ `compositionend` (`ObjectView` thêm `onCompositionEnd`). Chỉ đổi ký hiệu nằm ngay trước con trỏ (dán nhiều ký hiệu một lần thì chỉ ký hiệu cuối được đổi).
 - **Kiểm (chưa chạy):** `e2e/y-kien-22.spec.ts`: sửa kiểm 0.7.32 (nền ô số = màu chữ, không còn = màu chủ đạo); thêm 3 kiểm: 3 nút (số tự tăng, bôi đen, Ctrl Z), nhãn đổi theo màu chữ và chữ trong ô tương phản, `insertText` cả cụm `[3]` `[T4]` `(c)` và Backspace trả chữ thô.
 - **Tự quyết (chờ duyệt):** (1) Dán nhiều ký hiệu một lần chỉ đổi ký hiệu cuối; lý do: đơn giản, khớp "ngay trước con trỏ". (2) Chữ trong ô chọn giữa giấy và mực của theme (`paper`, `ink`), không dùng mã màu cứng. (3) Bộ gõ gán `[` `]` thành ơ, ư thì không có `]` để nhận; người dùng dùng nút. (4) Chưa nối vào Hình / Card / Quiz Card (như cũ).
-- Phiên bản: `0.7.35`. Test: chưa chạy.
+- **Kết quả chạy test (18/11/2026):** lần 1 đỏ 2 ca (đơn vị 448/449, trình duyệt 475/476). (1) `tokens.test.ts`: `RichText.tsx` còn chuỗi dạng hàm màu `rgb(...)` (trong mã đọc màu và trong chú thích): viết lại không dùng chuỗi đó. (2) Kiểm mới "nhãn đổi theo màu chữ": Chrome không tô màu vào nhãn (khối không sửa được) khi bôi màu; sửa ở `richEdit.ts`: `colorChips` bọc từng nhãn trong vùng bôi bằng thẻ màu, `uncolorChips` tháo khi "Bỏ định dạng". Lần 2 xanh: đơn vị 449/449, trình duyệt 476/476, `tsc` sạch. Hai sửa này làm sau lệnh "chạy test", chưa đổi số phiên bản (vẫn `0.7.35`).
+- Phiên bản: `0.7.35`.
 
 ## Sửa đặc tả bản 2.2 (phiên 23, 18/11/2026; lệnh "cho sửa đặc tả"; chỉ tài liệu, chưa code, chưa đổi phiên bản)
 - Áp vào `SPEC.md` (nay **bản 2.2**) cả ba nhóm: đề nghị 0.7.23 (§2.6 `slideshow`, §8.4.1 mục 16 thứ tự nút quick menu Hình / Text, §6.11 khung nổi không có ✕ riêng, §5.1 `options[].crop` và bỏ mục Trạng thái), đề nghị 0.7.24 (§6.12 vùng soạn liền mạch, "Mở trong app"), và đề nghị mới bên dưới. Thêm mục 18 vào danh sách nghiệm thu.
