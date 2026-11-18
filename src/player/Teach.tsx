@@ -1,5 +1,6 @@
 // Chế độ Dạy (SPEC §10.1): nạp course từ kho lưu trữ, chạy toàn màn hình, không có công cụ soạn.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { localCtx, SessionLog, type EventSink } from '../core/events';
 import type { CourseStorage, NoteBox } from '../core/storage';
 import type { Course } from '../core/types';
 import { validateCourse } from '../core/validate';
@@ -9,33 +10,58 @@ export function Teach({
   id,
   storage,
   notes,
+  events,
   onExit,
 }: {
   id: string;
   storage: CourseStorage;
   notes: NoteBox;
+  /** Nơi ghi sự kiện học tập (mốc 8). Không truyền thì buổi dạy không ghi sự kiện. */
+  events?: EventSink;
   onExit: () => void;
 }) {
   const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [log, setLog] = useState<SessionLog | null>(null);
 
   useEffect(() => {
     let stale = false;
     void storage.load(id).then((data) => {
       if (stale) return;
       const v = data ? validateCourse(data) : null;
+      if (v?.ok && events) {
+        // Mỗi lần mở Dạy là một buổi: `session.start` trước khi player vào slide đầu.
+        const l = new SessionLog(localCtx(v.course), events);
+        l.open('local');
+        setLog(l);
+      }
       if (v?.ok) setCourse(v.course);
       else setError(data ? 'Course bị lỗi dữ liệu.' : 'Không tìm thấy course.');
     });
     return () => {
       stale = true;
     };
-  }, [id, storage]);
+  }, [id, storage, events]);
+
+  // Kết thúc buổi khi đóng tab hoặc khi rời màn Dạy. Đóng trễ một nhịp: React (chế độ phát triển)
+  // gỡ rồi gắn lại hiệu ứng ngay, lúc đó không được kết thúc buổi.
+  const closer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!log) return;
+    if (closer.current) clearTimeout(closer.current);
+    const onHide = () => void log.close('close');
+    window.addEventListener('pagehide', onHide);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      closer.current = setTimeout(() => void log.close('user'), 0);
+    };
+  }, [log]);
 
   const exit = useCallback(() => {
+    void log?.close('user');
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     onExit();
-  }, [onExit]);
+  }, [onExit, log]);
 
   // Rời toàn màn hình (Esc) thì thoát chế độ Dạy.
   useEffect(() => {
@@ -59,6 +85,6 @@ export function Teach({
       </div>
     );
   }
-  if (!course) return <div className="loading">Đang mở course…</div>;
-  return <Player course={course} mode="teach" onExit={exit} notes={notes} />;
+  if (!course || (events && !log)) return <div className="loading">Đang mở course…</div>;
+  return <Player course={course} mode="teach" onExit={exit} notes={notes} log={log ?? undefined} />;
 }

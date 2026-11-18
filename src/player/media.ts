@@ -33,6 +33,8 @@ export class Sound {
   playing: string | null = null;
   /** Tham chiếu tệp âm đang phát ("asset:<id>" hoặc link); null khi không phát hoặc là giọng máy. */
   current: string | null = null;
+  /** Âm của lần `play` gần nhất (tệp hoặc giọng máy), cho nhật ký sự kiện học tập. */
+  ref: AudioRef | null = null;
   /** Nhật ký cho kiểm tự động. */
   log: SoundLog[] = [];
   /** Các lần phát âm bấm chung của theme (cho kiểm tự động). */
@@ -149,13 +151,14 @@ export class Sound {
   ) {
     if (source && this.playing === source) return this.stop();
     this.stop();
+    this.ref = ref;
     if (typeof ref !== 'string') {
       this.log.push({ kind: 'tts', src: ref.tts, source });
       if (typeof speechSynthesis === 'undefined') return;
       const u = new SpeechSynthesisUtterance(ref.tts);
       u.onend = () => {
-        if (this.playing === source) this.setPlaying(null);
         this.log.push({ kind: 'end', source });
+        if (this.playing === source) this.setPlaying(null);
         onEnd();
       };
       this.stopCurrent = () => speechSynthesis.cancel();
@@ -178,8 +181,8 @@ export class Sound {
       this.el = null;
       this.current = null;
       this.stopCurrent = null;
-      this.setPlaying(null);
       this.log.push({ kind: 'end', source });
+      this.setPlaying(null);
       onEnd();
     };
     this.stopCurrent = () => {

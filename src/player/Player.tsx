@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { hasCloseButton, layerKind } from '../core/layerKinds';
+import type { SessionLog } from '../core/events';
 import type { NoteBox } from '../core/storage';
 import type { Course, Layer } from '../core/types';
 import type { QuizAction } from '../lecture/card/quiz';
@@ -67,6 +68,7 @@ export function Player({
   mode,
   onExit,
   notes,
+  log,
 }: {
   course: Course;
   startSlideId?: string | null;
@@ -74,6 +76,8 @@ export function Player({
   onExit: () => void;
   /** Kho Take note và tài khoản hiện hành (SPEC §6.12). */
   notes: NoteBox;
+  /** Nhật ký sự kiện học tập của buổi dạy (mốc 8); chỉ chế độ Dạy truyền. */
+  log?: SessionLog;
 }) {
   const { rt, sound, links, events } = useMemo(() => {
     const sound = new Sound();
@@ -105,9 +109,15 @@ export function Player({
         events.push(name);
         window.dispatchEvent(new CustomEvent('storycraft:event', { detail: { name, ...detail } }));
       },
+      log,
     });
+    // Âm của đối tượng bắt đầu / thôi phát: báo bộ máy để ghi `media.play` / `media.stop`.
+    if (log)
+      sound.subscribe(() =>
+        rt.audioChanged(sound.playing, sound.ref, sound.log.at(-1)?.kind === 'end'),
+      );
     return { rt, sound, links, events };
-  }, [course, startSlideId]);
+  }, [course, startSlideId, log]);
 
   const st = useSyncExternalStore(rt.subscribe, rt.getState);
   const playing = useSyncExternalStore(sound.subscribe, sound.getPlaying);

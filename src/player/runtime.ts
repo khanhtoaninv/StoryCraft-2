@@ -4,6 +4,7 @@ import { produce } from 'immer';
 import { allSlides, layerTree } from '../core/courseOps';
 import { layerKind, layerProp, layerRevisit } from '../core/layerKinds';
 import type { Course, Layer, Obj, Slide, Trigger } from '../core/types';
+import type { EventFields, SessionLog, Verb } from '../core/events';
 import {
   quizDataOf,
   quizStep,
@@ -77,6 +78,11 @@ export interface Host {
   /** Âm phản hồi đúng / sai của quiz (CARD-QUIZ §3.4). */
   /** `ref`: âm cần phát, đã tính theme (`sfx:<tên>` hoặc tệp `asset:<id>` / link). */
   quizSound?(kind: 'ok' | 'no', objId: string, ref: string): void;
+  /**
+   * Nhật ký sự kiện học tập của buổi dạy (mốc 8, docs/SU-KIEN-HOC-TAP.md). Chỉ chế độ Dạy có;
+   * trình soạn và Xem trước không truyền nên không phát sự kiện.
+   */
+  log?: SessionLog;
 }
 
 export const EXTERNAL_EVENTS = ['answer.correct', 'answer.wrong', 'activity.complete', 'celebrate'];
@@ -302,6 +308,20 @@ function coerce(value: unknown, like: VarValue | undefined): VarValue {
   return typeof value === 'number' || typeof value === 'boolean' ? value : String(value ?? '');
 }
 
+/**
+ * Câu trả lời ghi vào sự kiện (A2 mục 2.3): id đáp án. Nối: trạng thái giữ chỉ số vế phải theo từng vế
+ * trái, đổi thành các cặp `[id trái, id phải]` đã nối.
+ */
+export function respOf(quiz: QuizData, qId: string, resp: string[]): unknown[] {
+  const q = quiz.questions.find((x) => x.id === qId);
+  if (q?.kind !== 'link') return [...resp];
+  const pairs = q.pairs ?? [];
+  return pairs.flatMap((p, i) => {
+    const r = resp[i] ? pairs[Number(resp[i])] : undefined;
+    return r ? [[p.item, r.target]] : [];
+  });
+}
+
 // ---------- Lệnh của Task (SPEC §6.10) ----------
 
 /** Một lệnh ở menu Task. Thêm lệnh mới = thêm một mục vào TASK_COMMANDS, không sửa bộ máy. */
@@ -344,6 +364,23 @@ export class Runtime {
   private started = false;
   /** Nguồn số ngẫu nhiên (xáo đáp án); kiểm tự động thay bằng hàm cố định. */
   rand: () => number = Math.random;
+  /** Theo dõi để tính `ms` và `attempt` của sự kiện học tập (chỉ dùng khi có `host.log`). */
+  private track = {
+    slideAt: 0,
+    prevSlide: null as string | null,
+    /** Task đang mở → lúc mở. */
+    tasks: new Map<string, number>(),
+    /** `obj|q` → lần thử hiện tại. */
+    attempts: new Map<string, number>(),
+    /** `obj|q` đã có trả lời trong lần thử hiện tại (làm lại mới tăng lần thử). */
+    dirty: new Set<string>(),
+    /** Đối tượng quiz → lúc hiện ra trong lần thử hiện tại. */
+    shownAt: new Map<string, number>(),
+    /** `obj|q` → lúc câu trở thành câu hiện tại (Quiz Card, câu sau câu đầu). */
+    qAt: new Map<string, number>(),
+    audio: null as { obj: string; slide: string; at: number } | null,
+    video: null as { obj: string; slide: string; at: number } | null,
+  };
 
   constructor(
     readonly course: Course,
@@ -360,6 +397,7 @@ export class Runtime {
       celebrate: 0,
       floatGen: 0,
     };
+    host.log?.onBeforeClose(() => this.finish());
   }
 
   /** Vào slide đầu (tách khỏi constructor để nơi dùng kịp đăng ký lắng nghe). */
@@ -377,8 +415,138 @@ export class Runtime {
   private update(fn: (s: RunState) => void) {
     const next = produce(this.state, fn);
     if (next === this.state) return;
+    const prevQuick = this.state.quick;
     this.state = next;
+    if (prevQuick !== next.quick) this.videoChanged(next.quick);
     this.listeners.forEach((l) => l());
+  }
+
+  // ----- Sự kiện học tập (mốc 8) -----
+  private get log(): SessionLog | null {
+    const log = this.host.log;
+    return log && !log.isClosed ? log : null;
+  }
+  private now(): number {
+    return this.log?.now() ?? 0;
+  }
+  private ev(verb: Verb, f: EventFields = {}) {
+    this.log?.emit(verb, { slide: this.state.slideId, ...f });
+  }
+  /** Layer chứa đối tượng (A2: layer Task hoặc layer phụ); layer nền thì null. */
+  private layerIdOf(objId: string): string | null {
+    const f = this.findObj(objId);
+    return f && !f.layer.base ? f.layer.id : null;
+  }
+  private attemptOf(key: string): number {
+    return this.track.attempts.get(key) ?? 1;
+  }
+  /**
+   * Quiz bắt đầu lại (làm lại, mở lại kiểu Đặt lại, vào lại slide không giữ trạng thái): câu đã có trả
+   * lời sang lần thử mới; giờ làm bài tính lại từ lúc đối tượng hiện ra.
+   */
+  private restartQuiz(objId: string, q?: string) {
+    const t = this.track;
+    const prefix = `${objId}|`;
+    for (const key of [...t.dirty])
+      if (q ? key === prefix + q : key.startsWith(prefix)) {
+        t.attempts.set(key, this.attemptOf(key) + 1);
+        t.dirty.delete(key);
+      }
+    for (const key of [...t.qAt.keys()])
+      if (q ? key === prefix + q : key.startsWith(prefix)) t.qAt.delete(key);
+    if (!q) t.shownAt.delete(objId);
+  }
+  private restartLayers(layers: Layer[]) {
+    if (!this.log) return;
+    for (const l of layers)
+      for (const o of l.objects) if (quizDataOf(o, l.objects)) this.restartQuiz(o.id);
+  }
+  /** Các layer vừa hiện: quiz trong đó bắt đầu tính giờ (nếu lần thử này chưa tính). */
+  private markShown(layers: Layer[]) {
+    if (!this.log) return;
+    const at = this.now();
+    for (const l of layers)
+      for (const o of l.objects)
+        if (quizDataOf(o, l.objects) && !this.track.shownAt.has(o.id))
+          this.track.shownAt.set(o.id, at);
+  }
+  private openTaskEv(taskId: string) {
+    if (!this.log) return;
+    this.track.tasks.set(taskId, this.now());
+    this.ev('task.open', { layer: taskId });
+  }
+  private closeTaskEv(taskId: string) {
+    const at = this.track.tasks.get(taskId);
+    if (at === undefined) return;
+    this.track.tasks.delete(taskId);
+    this.ev('task.close', { layer: taskId, ms: this.now() - at });
+  }
+  /** Rời slide hiện tại: đóng các Task đang mở rồi phát `slide.leave`. */
+  private leaveEv() {
+    if (!this.log) return;
+    for (const id of [...this.track.tasks.keys()]) this.closeTaskEv(id);
+    this.ev('slide.leave', { ms: this.now() - this.track.slideAt });
+  }
+  /**
+   * Âm của đối tượng bắt đầu / thôi phát (Player báo theo bộ phát âm). `ended` = phát hết bài.
+   * Âm không gắn đối tượng (trigger phát một tệp) không ghi.
+   */
+  audioChanged(playing: string | null, ref: AudioRef | null, ended: boolean) {
+    if (!this.log) return;
+    const t = this.track;
+    if (t.audio && t.audio.obj !== playing) {
+      const a = t.audio;
+      t.audio = null;
+      this.ev('media.stop', {
+        slide: a.slide,
+        obj: a.obj,
+        layer: this.layerIdOf(a.obj),
+        ms: this.now() - a.at,
+        x: { ended },
+      });
+    }
+    if (playing && !t.audio) {
+      t.audio = { obj: playing, slide: this.state.slideId, at: this.now() };
+      const tts = ref !== null && typeof ref !== 'string';
+      this.ev('media.play', {
+        obj: playing,
+        layer: this.layerIdOf(playing),
+        x: { kind: tts ? 'tts' : 'audio', src: tts ? 'tts' : (ref ?? '') },
+      });
+    }
+  }
+  /** Khung xem nhanh mở / đóng: Video trong đó coi như phát / dừng. */
+  private videoChanged(quick: string | null) {
+    if (!this.log) return;
+    const t = this.track;
+    if (t.video && t.video.obj !== quick) {
+      const v = t.video;
+      t.video = null;
+      this.ev('media.stop', {
+        slide: v.slide,
+        obj: v.obj,
+        layer: this.layerIdOf(v.obj),
+        ms: this.now() - v.at,
+        x: { ended: false },
+      });
+    }
+    const f = quick ? this.findObj(quick) : null;
+    const src = f ? clickVideo(f.obj) : null;
+    if (quick && src && !t.video) {
+      t.video = { obj: quick, slide: this.state.slideId, at: this.now() };
+      this.ev('media.play', {
+        obj: quick,
+        layer: this.layerIdOf(quick),
+        x: { kind: 'video', src },
+      });
+    }
+  }
+  /** Kết thúc buổi: dừng media đang ghi, đóng Task, rời slide (trước `session.end`). */
+  private finish() {
+    if (!this.started || !this.log) return;
+    this.audioChanged(null, null, false);
+    this.videoChanged(null);
+    this.leaveEv();
   }
 
   get slide(): Slide {
@@ -414,14 +582,26 @@ export class Runtime {
     const slide = this.slides.find((s) => s.id === slideId);
     if (!slide) return;
     this.host.stopAudio();
+    const keep = slide.settings?.onRevisit === 'keep' && !!this.state.runs[slideId];
     this.update((s) => {
-      const keep = slide.settings?.onRevisit === 'keep' && s.runs[slideId];
       if (!keep) s.runs[slideId] = freshRun(slide, this.rand);
       s.slideId = slideId;
       s.zoom = null;
       s.zoomShow = undefined;
       s.quick = null;
     });
+    if (this.log) {
+      if (!keep) this.restartLayers(slide.layers);
+      this.track.slideAt = this.now();
+      this.ev('slide.enter', { x: { from: this.track.prevSlide } });
+      this.track.prevSlide = slideId;
+      this.markShown(this.layers());
+      // Giữ trạng thái: Task đang hiện của bài học đang mở lại là Task đang mở.
+      for (const parent of this.run.open) {
+        const cur = this.run.cur[parent];
+        if (cur) this.openTaskEv(cur);
+      }
+    }
     this.fire('enterSlide', null, depth + 1);
   }
 
@@ -437,6 +617,7 @@ export class Runtime {
     const to = target in rel ? this.slides[rel[target]] : this.slides.find((s) => s.id === target);
     if (!to || to.id === this.state.slideId) return;
     this.fire('leaveSlide', null, depth + 1);
+    this.leaveEv();
     this.enter(to.id, depth);
   }
 
@@ -469,6 +650,8 @@ export class Runtime {
         delete run.info[l.id];
       }
     });
+    if (reopen) this.restartLayers([l]);
+    this.markShown([l]);
   }
   /**
    * Vào một Task: thay Task đang hiện (không chồng); layer cha chưa mở thì mở trước. Task cũ kéo theo
@@ -501,6 +684,12 @@ export class Runtime {
         delete run.reveal[task.id];
       }
     });
+    if (this.log) {
+      if (old) this.closeTaskEv(old);
+      if (reset) this.restartLayers(tree);
+      this.openTaskEv(task.id);
+      this.markShown([task]);
+    }
     if (old) this.fire('leaveTask', old, depth + 1);
     if (this.state.slideId === sid && this.run.cur[parent.id] === task.id)
       this.fire('enterTask', task.id, depth + 1);
@@ -526,6 +715,7 @@ export class Runtime {
       delete run.cur[id];
       closeFloats(s);
     });
+    if (old) this.closeTaskEv(old);
     if (old) this.fire('leaveTask', old, depth + 1);
   }
 
@@ -557,6 +747,7 @@ export class Runtime {
       if (on) s.runs[sid].reveal[taskId] = true;
       else delete s.runs[sid].reveal[taskId];
     });
+    this.ev('reveal', { layer: taskId, x: { on } });
   }
   /** "Làm lại": Task và layer phụ của nó về trạng thái đầu, bất kể "Khi mở lại"; tắt Hiện đáp án. */
   resetTask(taskId: string) {
@@ -567,6 +758,11 @@ export class Runtime {
       resetObjects(s.runs[sid], tree, this.rand);
       delete s.runs[sid].reveal[taskId];
     });
+    if (!this.log) return;
+    this.restartLayers(tree);
+    this.ev('retry', { layer: taskId, x: { scope: 'task' } });
+    const shown = new Set(this.layers().map((l) => l.id));
+    this.markShown(tree.filter((l) => shown.has(l.id)));
   }
   /**
    * Quiz đang phải hiện đáp án (id đối tượng → true): mọi quiz của Task đang hiện có bật Hiện đáp án,
@@ -729,6 +925,7 @@ export class Runtime {
       s.runs[sid].quiz[objId] = run;
       if (ok && quiz.feedback?.confetti) s.celebrate += 1;
     });
+    if (this.log) this.quizEv(objId, quiz, action, run, events);
     if (ok || no) {
       const ref = feedbackSound(
         quiz.feedback,
@@ -742,6 +939,64 @@ export class Runtime {
       this.fire(e.name, objId);
     }
   }
+  /** Sự kiện học tập của một bước làm bài (A2 mục 3–4). */
+  private quizEv(
+    objId: string,
+    quiz: QuizData,
+    action: QuizAction,
+    run: QuizRun,
+    events: { name: string; q?: string }[],
+  ) {
+    const t = this.track;
+    const layer = this.layerIdOf(objId);
+    const key = (q: string) => `${objId}|${q}`;
+    if (action.t === 'set') {
+      t.dirty.add(key(action.q));
+      this.ev('answer', {
+        layer,
+        obj: objId,
+        q: action.q,
+        result: { resp: respOf(quiz, action.q, run.qs[action.q]?.resp ?? action.resp) },
+        attempt: this.attemptOf(key(action.q)),
+      });
+    } else if (action.t === 'submit') {
+      for (const e of events) {
+        if (!e.q || (e.name !== 'correct' && e.name !== 'wrong')) continue;
+        const qs = run.qs[e.q];
+        const q = quiz.questions.find((x) => x.id === e.q);
+        const start = t.qAt.get(key(e.q)) ?? t.shownAt.get(objId) ?? t.slideAt;
+        t.dirty.add(key(e.q));
+        this.ev('submit', {
+          layer,
+          obj: objId,
+          q: e.q,
+          result: {
+            ok: e.name === 'correct',
+            score: qs?.score ?? 0,
+            max: typeof q?.points === 'number' ? q.points : 1,
+            resp: respOf(quiz, e.q, qs?.resp ?? []),
+          },
+          attempt: this.attemptOf(key(e.q)),
+          ms: Math.max(0, this.now() - start),
+        });
+      }
+    } else if (action.t === 'reset') {
+      this.restartQuiz(objId, action.q);
+      if (!action.q) t.shownAt.set(objId, this.now());
+      else t.qAt.set(key(action.q), this.now());
+      this.ev('retry', {
+        layer,
+        obj: objId,
+        q: action.q ?? null,
+        attempt: action.q ? this.attemptOf(key(action.q)) : null,
+        x: { scope: 'question' },
+      });
+    } else if (action.t === 'go') {
+      const q = quiz.questions[run.at];
+      if (q && !t.qAt.has(key(q.id))) t.qAt.set(key(q.id), this.now());
+    }
+  }
+
   /** Quiz vùng bấm đang chờ trả lời mà Hotspot này là một vùng đáp án. */
   private zoneQuizzes(objId: string): string[] {
     return this.slide.layers.flatMap((l) =>

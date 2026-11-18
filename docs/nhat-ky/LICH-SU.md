@@ -2,6 +2,30 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.8.2: mốc 8 đợt 2, player phát sự kiện (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 2" và `SU-KIEN-HOC-TAP.md` mục 3–4. Đã chạy `tsc -b`, `eslint`, `prettier`; chưa chạy kiểm.
+- **`src/player/runtime.ts`:** `Host.log?: SessionLog` (chỉ chế độ Dạy truyền; trình soạn và Xem trước không có nên không phát gì). Bộ máy phát:
+  - `slide.enter` (`x.from`), `slide.leave` (`ms` từ lúc vào slide), khi chuyển slide và khi kết thúc buổi.
+  - `task.open` / `task.close` (`ms`) khi đổi Task, đóng bài học, rời slide, kết thúc buổi; vào lại slide kiểu Giữ thì Task đang hiện mở lại.
+  - `answer` mỗi bước chọn / đổi câu trả lời (`quizAct` set), `submit` mỗi câu được chấm (`result` có `ok`, `score`, `max`, `resp`; `ms` theo A2 mục 4.2), `retry` (làm lại câu / cả quiz: `scope: "question"`; lệnh Task "Làm lại": `scope: "task"`), `reveal` (Hiện đáp án, `x.on`).
+  - `media.play` / `media.stop` (`ms`, `x.ended`) cho âm của đối tượng (tệp hoặc giọng máy) và Video mở ở khung xem nhanh.
+  - `respOf`: câu Nối đổi từ chỉ số sang cặp `[id trái, id phải]` (A2 mục 2.3).
+- **`src/player/Teach.tsx`:** mỗi lần mở Dạy tạo một `SessionLog` (ngữ cảnh cục bộ) ghi vào `eventSink`, phát `session.start` trước khi player vào slide đầu; thoát phát `session.end` (`reason: "user"`), đóng tab `"close"`. Đóng trễ một nhịp để chế độ phát triển của React (gỡ rồi gắn lại hiệu ứng) không kết thúc buổi.
+- **`src/player/Player.tsx`:** nhận `log`, truyền vào `Host`; theo dõi bộ phát âm để báo `rt.audioChanged`. **`media.ts`:** giữ `ref` của lần phát gần nhất; ghi `end` vào nhật ký trước khi báo thôi phát (để biết phát hết bài). **`App.tsx`:** truyền `eventSink` cho `Teach`.
+- Không thêm giao diện. Màn soạn, Xem trước không đổi.
+- **Kiểm (chưa chạy):** `src/player/events.test.ts`: #1–#2 tám loại (Quiz Card, Quiz đối tượng, FreeQuiz Chọn một / Chọn nhiều / Thứ tự / Nối, Quiz vùng bấm, Task), mỗi loại kiểm `verb` đúng thứ tự, `result.ok`, `attempt` tăng khi làm lại, `ms` (đồng hồ giả); slide, buổi, vào lại slide Đặt lại, media; không có nhật ký thì không phát; #5 `src/player`, `src/lecture` không import `src/app`; #7 in cỡ trung bình một sự kiện và số sự kiện / slide trên kịch bản `course-mau.json`. `e2e/m8-su-kien.spec.ts`: #3 kịch bản dạy cố định trên `course-mau.json` so cả chuỗi 13 sự kiện, #4 Xem trước không phát (0 sự kiện), #6 chuyển slide + trả lời có ghi chậm thêm ≤ 5 ms so với không ghi (đo 100 lần, in số). Số đo #6, #7 ghi vào đây khi chạy test.
+- **Tự quyết (chờ duyệt):**
+  1. **Lần thử chỉ tăng khi lần trước đã có trả lời** (`answer` hoặc `submit`). Làm lại / mở lại khi chưa làm gì thì giữ số cũ. Lý do: layer kiểu Đặt lại cũng đặt lại lúc mở lần đầu; không có luật này thì lần đầu đã là lần 2.
+  2. Ngoài `retry` và vào lại slide Đặt lại (A2 mục 4.1), **mở lại Task / layer kiểu Đặt lại** cũng sang lần thử mới (không phát `retry` vì giáo viên không bấm làm lại). Lý do: bài làm bị xóa như khi làm lại.
+  3. `retry` của cả quiz hoặc của Task: `q` và `attempt` để trống (mỗi câu có số lần thử riêng). `retry` một câu (FreeQuiz) có `q` và `attempt` mới.
+  4. `ms` của FreeQuiz nhiều câu tính từ lúc layer hiện ra cho mọi câu (FreeQuiz hiện mọi câu cùng lúc). Quiz Card: câu đầu từ lúc card hiện, câu sau từ lúc bấm Tiếp.
+  5. `resp` của Quiz đối tượng Chọn một / Chọn nhiều là chỉ số đáp án (`"0"`, `"1"`…) vì đáp án loại này không có id riêng.
+  6. **Video:** mở khung xem nhanh = `media.play`, đóng = `media.stop` (`ended: false`). Chưa theo dõi bấm phát / dừng trong trình phát video, và video của layer Video chưa ghi. `src` của giọng máy ghi `"tts"`.
+  7. Âm không gắn đối tượng (trigger phát một tệp bằng giá trị) không ghi, vì A2 bắt buộc `obj`.
+  8. `layer` của sự kiện quiz / media là layer chứa đối tượng; đối tượng ở layer nền thì `null`.
+- **Dữ liệu cá nhân:** thu gì: thao tác của giáo viên khi dạy trên máy (slide, Task, câu trả lời bấm thử, thời gian), không có tên, không có chữ Take note. Ai xem: chỉ người dùng máy đó. Lưu bao lâu: 90 ngày (đợt 1).
+- Phiên bản: `0.8.1` → `0.8.2`. Test: chưa chạy.
+
 ## Đợt 0.8.1: mốc 8 đợt 1, lớp sự kiện cục bộ (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, CHƯA CHẠY TEST)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 1" và `SU-KIEN-HOC-TAP.md`. Đã chạy `tsc -b`, `eslint`, `prettier`; chưa chạy kiểm đơn vị / trình duyệt.
 - **`src/core/events.ts` (mới):** kiểu `LearnEvent` (khuôn A2, `v = 1`), danh sách 14 `verb`, `checkEvent` (trả lỗi đầu tiên hoặc null; kiểm trường chung và trường bắt buộc theo `verb`), `makeEvent(ctx, seq, verb, fields, tc)` (`t = null`, máy chủ điền sau), `EventSink { emit, flush }`, `EventStore { append, list, purgeExpired }`, `BatchSink` (ghi theo lô: đủ 50 sự kiện hoặc sau 1 giây), `MemoryEventStore`, `MemoryEventSink`, `SessionLog` (giữ ngữ cảnh buổi, đánh `seq` từ 1, đồng hồ thay được, `open` phát `session.start`, `close` chạy việc đăng ký trước rồi phát `session.end`, chỉ một lần), `localCtx(course)` (ngữ cảnh cục bộ: `actor = "local"`, vai giáo viên, chưa có trường / lớp).
