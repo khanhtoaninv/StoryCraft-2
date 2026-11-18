@@ -177,6 +177,6 @@ test('nhập course bản định dạng 1: tự chuyển lên bản hiện tạ
   await expect(page.getByTestId('course-item')).toHaveCount(1);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const stored = await page.evaluate(() => (window as any).__sc.storage.load('c_demo'));
-  expect(stored.formatVersion).toBe(8);
+  expect(stored.formatVersion).toBe(9);
   expect(stored).toEqual(sampleCourse());
 });

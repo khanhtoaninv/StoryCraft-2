@@ -13,6 +13,7 @@ import {
   rectOf,
   selectInTree,
   state,
+  tool,
   toScreen,
 } from './helpers';
 
@@ -566,15 +567,23 @@ test.describe('FreeQuiz: Panel Cấu hình / Câu hỏi, Quick Menu, nút Làm l
   });
 
   test('Content Card chọn được làm đáp án, Quiz Card thì không', async ({ page }) => {
-    await addObjects(page, [
-      { name: 'CC', type: 'contentCard', x: 200, y: 200, w: 300, h: 200 },
-      { name: 'QC', type: 'quizCard', x: 600, y: 200, w: 300, h: 200 },
-    ]);
+    // Card dựng bằng thanh công cụ (dữ liệu card cần đủ cấu trúc); đổi tên để tìm trong danh sách.
+    await tool(page, 'Content Card').click();
+    await page.getByText('Ảnh trên', { exact: true }).click();
+    await tool(page, 'Quiz Card').click();
+    await page.getByText('Trắc nghiệm A B C D', { exact: true }).click();
     await addFreeQuiz(page, { submit: 'question', questions: [] });
     await selectInTree(page, 'FD');
     await panel(page).getByTestId('freequiz-add-question').selectOption('pickOne');
-    const add = panel(page).getByTestId('freequiz-add');
-    await expect(add.locator('option', { hasText: 'CC' })).toHaveCount(1);
-    await expect(add.locator('option', { hasText: 'QC' })).toHaveCount(0);
+    const labels = await panel(page)
+      .getByTestId('freequiz-add')
+      .locator('option')
+      .allTextContents();
+    const all = await objs(page);
+    const cc = all.find((o: any) => o.type === 'contentCard');
+    const qc = all.find((o: any) => o.type === 'quizCard');
+    expect(cc && qc).toBeTruthy();
+    expect(labels.some((l) => l.trim() === cc.name)).toBe(true);
+    expect(labels.some((l) => l.trim() === qc.name)).toBe(false);
   });
 });

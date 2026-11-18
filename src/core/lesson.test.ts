@@ -145,7 +145,7 @@ describe('course bản 4 (SPEC §6.3)', () => {
   it('course mẫu và course thử nghiệm ở bản 4, hợp lệ, không vi phạm bất biến', () => {
     for (const c of [course(), structuredClone(demo) as unknown as Course]) {
       expect(c.formatVersion).toBe(FORMAT_VERSION);
-      expect(FORMAT_VERSION).toBe(8);
+      expect(FORMAT_VERSION).toBe(9);
       expect(validateCourse(c)).toMatchObject({ ok: true });
       expect(invariantErrors(c)).toEqual([]);
     }
