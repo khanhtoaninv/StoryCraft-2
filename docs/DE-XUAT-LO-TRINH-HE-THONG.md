@@ -22,7 +22,10 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 12. **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng** (không thuộc dữ liệu course, không theo theme bài), nhưng **nối dữ liệu** với bài để thu và hiển thị. Hai nhóm: **Trình chiếu** (bút, vẽ, đèn soi…) và **Quản lớp** (bảng điểm, kết quả làm bài). Quản lớp bám **dữ liệu lớp** (học sinh, nhóm) và **dữ liệu buổi học** (bước của buổi, bài giảng, tài nguyên).
 13. **Tài nguyên của buổi** có hai loại: **đi kèm bài giảng** (người soạn gắn vào bài) và **giáo viên tự thêm** (lấy từ kho tài nguyên của công ty, hoặc từ bên ngoài bằng tệp / link).
 14. **Bảng điểm linh hoạt:** gộp chung điểm tự chấm và điểm cộng tay, đồng thời xem tách được theo từng hoạt động; theo cá nhân và theo nhóm.
-15. **Game** cũng nằm trong thanh công cụ giảng bài: chủ yếu là game do chủ sản phẩm tự thiết kế, đi kèm app; game bám dữ liệu lớp (học sinh, nhóm) và dữ liệu bài, điểm vào bảng điểm của buổi.
+15. **Game** là **một mục riêng, ngoài bài giảng**, mở từ thanh công cụ giảng bài; chủ yếu là game do chủ sản phẩm tự thiết kế, đi kèm app. Game bám dữ liệu lớp (học sinh, nhóm), điểm vào bảng điểm của buổi.
+    - **Đồng bộ nội dung theo cách 1** (chủ sản phẩm chốt 18/11/2026): **mỗi game có nội dung riêng cho từng bài** (từ vựng, câu hỏi… của bài đó), nạp sẵn vào game; game không đọc nội dung từ bài giảng.
+    - **Game gắn theo set của bài:** khi giáo viên chọn bài để dạy, các game đã có nội dung cho bài đó nằm sẵn trong set.
+    - **Giáo viên tìm thêm game:** trong mục game; chỉ đưa vào buổi được game **đã có nội dung cho bài đó** hoặc game **không cần nội dung bài** (ví dụ bánh xe gọi tên, chia đội).
 16. **Worksheet:** bàn sau; chủ sản phẩm có repo riêng, sẽ bàn tích hợp sau (ngoài lộ trình này).
 
 ---
@@ -48,7 +51,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
    - Hạ tầng Cloudflare: Pages (app), Workers (API), D1 hoặc Postgres qua Hyperdrive (dữ liệu quan hệ; chọn sau khi ước lượng dung lượng nhật ký sự kiện, D1 giới hạn dung lượng mỗi cơ sở dữ liệu), R2 (ảnh, âm, video, bản ghi lớp), Durable Objects (mỗi buổi dạy trực tiếp là một phòng).
    - Ba ứng dụng trên cùng mã nguồn: **trình soạn**, **màn dạy của giáo viên**, **màn học của học sinh**; dùng chung một **player** (phần chạy bài).
    - Môi trường: phát triển, thử, chạy thật; sao lưu và khôi phục.
-2. **Mô hình dữ liệu máy chủ:** Trường › Khối › Lớp; Người dùng và vai trò (quản trị trường, người soạn, giáo viên, học sinh); Bài giảng (bản gốc, `rev`, trạng thái Nháp / Hoàn thành theo §11.3); Giáo trình; **Buổi dạy** (giáo viên, lớp, bài, `rev` lúc dạy, giờ bắt đầu / kết thúc, tài nguyên của buổi, nét vẽ, điểm); **Tài nguyên** (đi kèm bài / giáo viên tự thêm; tệp hoặc link; kho công ty); Take note theo tài khoản; Đồng ý (ai đồng ý gì, khi nào); Nhật ký truy cập dữ liệu nhạy cảm.
+2. **Mô hình dữ liệu máy chủ:** Trường › Khối › Lớp; Người dùng và vai trò (quản trị trường, người soạn, giáo viên, học sinh); Bài giảng (bản gốc, `rev`, trạng thái Nháp / Hoàn thành theo §11.3); Giáo trình; **Buổi dạy** (giáo viên, lớp, bài, `rev` lúc dạy, giờ bắt đầu / kết thúc, tài nguyên của buổi, nét vẽ, điểm); **Tài nguyên** (đi kèm bài / giáo viên tự thêm; tệp hoặc link; kho công ty); **Game** và **nội dung game theo bài** (khuôn nội dung của từng game; nội dung gắn id bài); Take note theo tài khoản; Đồng ý (ai đồng ý gì, khi nào); Nhật ký truy cập dữ liệu nhạy cảm.
 3. **Chuẩn sự kiện học tập** `docs/SU-KIEN-HOC-TAP.md` (kiểu xAPI rút gọn): mỗi sự kiện gồm ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Danh sách hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu).
 4. **Player phát sự kiện theo chuẩn** ngay trong app hiện tại (ghi vào bộ nhớ cục bộ), để mọi đối tượng làm ở mốc 9–10 đã phát đúng khuôn.
 5. **Đồng bộ dữ liệu bài giảng:** thiết kế cách gửi chuỗi lệnh của hàm chỉnh sửa trung tâm (§1.4) lên máy chủ; xử lý khi hai người sửa cùng bài (mức tối thiểu: khóa bài khi đang có người sửa).
@@ -156,15 +159,17 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 5. Chọn nhà cung cấp, ước chi phí, kiểm điều kiện xử lý giọng nói trẻ em.
 **Hoàn thành khi:** chấm phát âm khớp đánh giá của giáo viên ở ít nhất 80 % trường hợp trên bộ mẫu 100 câu đọc; AI sinh bộ câu hỏi từ một bài đọc trong dưới 30 giây và người soạn chèn được bằng một lần duyệt; chi phí mỗi học sinh mỗi tháng nằm trong ngân sách chủ sản phẩm đặt.
 
-### Mốc 16 · Game trong thanh công cụ giảng bài
-**Mục tiêu:** giáo viên mở game ngay trong giờ từ thanh công cụ, game tự lấy nội dung của bài và danh sách lớp, kết quả vào bảng điểm. Game chủ yếu do chủ sản phẩm tự thiết kế, đi kèm app.
+### Mốc 16 · Mục game
+**Mục tiêu:** một mục game riêng, ngoài bài giảng, đi kèm app; game đồng bộ nội dung với bài theo cách 1 (nội dung riêng của game cho từng bài); giáo viên mở game trong giờ bằng 1 bấm từ thanh công cụ, kết quả vào bảng điểm.
 **Làm:**
-1. **Khung game (giao diện cắm):** mỗi game là một công cụ đăng ký vào thanh công cụ giảng bài (12a). Khung cấp cho game: **nội dung** (bộ từ vựng, câu hỏi… của bài), **lớp** (học sinh, nhóm), **màn** (màn chiếu, máy học sinh), **bảng điểm** và **sự kiện**. Game chỉ việc chơi; không tự quản lớp hay lưu dữ liệu.
-2. **Nguồn nội dung của game** (chờ chốt, mục D): lấy sẵn từ bài (từ vựng, câu hỏi Quiz / FreeQuiz) hoặc người soạn gắn bộ dữ liệu cho game khi soạn bài; giáo viên không nhập nội dung trong giờ.
-3. **Các game của chủ sản phẩm:** mỗi game có bản thiết kế riêng (luật, màn, điểm, thời lượng) do chủ sản phẩm duyệt, rồi mới code; mỗi game một đợt "code".
-4. Luật "một chạm": mở game bằng 1 bấm, chơi trọn dưới 5 phút (hoặc theo thiết kế được duyệt); game phát sự kiện theo chuẩn, điểm vào bảng điểm theo hoạt động.
-**Hoàn thành khi:** khung game có kiểm cho đủ 5 thứ cấp cho game; mỗi game có kiểm trình duyệt ở các màn nó dùng; mở game từ thanh công cụ trong 1 bấm; điểm game hiện đúng trong bảng điểm của buổi.
-Mốc 16 có thể bắt đầu ngay sau 12a với game chỉ dùng màn chiếu; game có máy học sinh cần 12b.
+1. **Khung game (giao diện cắm):** mỗi game là một công cụ đăng ký vào thanh công cụ giảng bài (12a). Khung cấp cho game: **nội dung của game cho bài đang dạy**, **lớp** (học sinh, nhóm), **màn** (màn chiếu, máy học sinh), **bảng điểm**, **sự kiện**. Game chỉ việc chơi; không tự quản lớp hay lưu dữ liệu.
+2. **Nội dung game theo bài (cách 1):** mỗi game khai báo **khuôn nội dung** riêng (ví dụ: danh sách từ + ảnh + âm; danh sách câu hỏi + đáp án). Nội dung cho từng bài nạp vào game, gắn với bài (id bài; giữ qua các `rev`). Cách nạp (tự quyết, mục D): **bảng nhập trong mục game** (mỗi dòng một mục) và **nhập từ Excel**, có ảnh / âm lấy từ thư viện tài nguyên.
+3. **Mục game:** danh sách game của app; xem trước; lọc theo bài có nội dung, theo kiểu chơi (màn chiếu / máy học sinh / thi nhóm), theo thời lượng.
+4. **Gắn vào buổi:** game có nội dung cho bài thì **tự vào set của bài** khi giáo viên đăng ký buổi (12b); giáo viên **tìm thêm** trong mục game (chỉ game có nội dung cho bài hoặc game không cần nội dung bài) rồi đưa vào buổi; game tự thêm gắn với giáo viên + bài như tài nguyên tự thêm.
+5. **Các game của chủ sản phẩm:** mỗi game có bản thiết kế riêng (luật, màn, khuôn nội dung, điểm, thời lượng) do chủ sản phẩm duyệt, rồi mới code; mỗi game một đợt "code".
+6. **Luật "một chạm":** mở game bằng 1 bấm, chơi trọn dưới 5 phút (hoặc theo thiết kế được duyệt); game phát sự kiện theo chuẩn, điểm vào bảng điểm theo hoạt động.
+**Hoàn thành khi:** khung game có kiểm cho đủ 5 thứ cấp cho game; nạp nội dung một bài cho một game bằng Excel đúng (kể cả báo lỗi dòng sai); chọn bài khi đăng ký buổi thì set có đúng các game có nội dung cho bài đó; tìm thêm không hiện game thiếu nội dung cho bài; mở game từ thanh công cụ trong 1 bấm; điểm game hiện đúng trong bảng điểm của buổi; mỗi game có kiểm trình duyệt ở các màn nó dùng.
+Mốc 16 có thể bắt đầu ngay sau 12a với game chỉ dùng màn chiếu; game có máy học sinh và việc gắn vào buổi cần 12b.
 
 ### Mốc 17 · Phân tích chất lượng (làm sau)
 **Mục tiêu:** dùng dữ liệu đã thu để đánh giá chất lượng lớp, giáo viên, học sinh.
@@ -195,7 +200,7 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 5. **§6.12 Take note:** lưu theo tài khoản trên máy chủ (bỏ "khi app chưa có tài khoản" sau mốc 11); ghi rõ Take note là nơi giáo viên điều chỉnh lesson plan chung cho lớp mình.
 6. **§10 Trình dạy:** thêm chế độ "Dạy trực tiếp" (Theo giáo viên / Tự làm / Khóa màn), bảng lớp, màn học sinh; §10.3 bỏ KHUNG: **thanh công cụ giảng bài** là lớp ngoài bài giảng, nhóm Trình chiếu và Quản lớp, nối dữ liệu với Buổi dạy (mốc 12); thêm luật "một chạm" trong giờ học.
 7. **§11 Lưu trữ:** lưu trên máy chủ; Kho bài, Giáo trình theo trường; tải trước bài; giữ câu trả lời khi mất mạng.
-8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp** (đăng ký buổi, tài nguyên của buổi hai loại, bảng điểm, nét vẽ), **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
+8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp** (đăng ký buổi, tài nguyên của buổi hai loại, bảng điểm, nét vẽ), **§16b Mục game** (khung game, nội dung game theo bài, gắn vào buổi), **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
 9. **§14 Hướng mở rộng:** chuyển các mục đã vào lộ trình (live quiz, theo dõi Task, Take note trên máy chủ, `@học sinh`, dịch vụ đọc ngoài, máy chủ / tài khoản / chia sẻ, công cụ giáo viên) sang mốc tương ứng; giữ phần còn lại.
 10. **§13 Tiêu chí nghiệm thu:** thêm nhóm tiêu chí cho các mục mới (lấy từ "Hoàn thành khi" của mục B).
 
@@ -205,6 +210,6 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 - Chu kỳ chụp ảnh, thời hạn lưu âm / ảnh (trường quyết; app cho đặt).
 - Nhà cung cấp giọng đọc, chấm phát âm, AI (mốc 15).
 - Chỉ tiêu cụ thể của mốc 9 (số bước, thời gian dựng bài mẫu).
-- **Game:** nội dung lấy từ đâu (sẵn trong bài / bộ dữ liệu gắn khi soạn); game chạy ở màn chiếu, máy học sinh hay cả hai; danh sách game đầu tiên.
+- **Game:** đã chốt cách 1 (nội dung riêng của game cho từng bài). Còn mở: ai nạp nội dung game cho từng bài (người soạn bài hay đội nội dung công ty); game chạy ở màn chiếu, máy học sinh hay cả hai (theo từng game); danh sách game đầu tiên.
 - **Worksheet:** tích hợp với repo riêng của chủ sản phẩm; bàn sau, ngoài lộ trình này.
-- **Tự quyết (chờ duyệt cùng đề xuất):** (1) nét vẽ lưu theo buổi và slide / Task, ẩn khi chuyển slide, hiện lại khi quay về, không vào dữ liệu course (chủ sản phẩm giao "tùy bạn"); lý do: không mất nét khi giáo viên quay lại giảng tiếp, không làm bẩn bài gốc, xem lại được cùng bản ghi. (2) Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, có sẵn ở buổi sau dạy cùng bài; lý do: tránh thêm lại mỗi buổi. (3) Sáu tính năng "một chạm" (QR vào lớp, hai màn, kết quả tự hiện, Hỏi nhanh, sự cố tự xử lý, khen thưởng 1 chạm) và luật "một chạm" đưa vào đề xuất; chủ sản phẩm chưa trả lời riêng, duyệt cùng toàn bộ đề xuất.
+- **Tự quyết (chờ duyệt cùng đề xuất):** (1) nét vẽ lưu theo buổi và slide / Task, ẩn khi chuyển slide, hiện lại khi quay về, không vào dữ liệu course (chủ sản phẩm giao "tùy bạn"); lý do: không mất nét khi giáo viên quay lại giảng tiếp, không làm bẩn bài gốc, xem lại được cùng bản ghi. (2) Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, có sẵn ở buổi sau dạy cùng bài; lý do: tránh thêm lại mỗi buổi. (3) Nội dung game nạp bằng bảng nhập trong mục game và nhập từ Excel; lý do: cách 1 cần nạp nội dung cho từng bài, bảng / Excel là cách nhanh nhất và không phụ thuộc trình soạn bài. (4) Sáu tính năng "một chạm" (QR vào lớp, hai màn, kết quả tự hiện, Hỏi nhanh, sự cố tự xử lý, khen thưởng 1 chạm) và luật "một chạm" đưa vào đề xuất; chủ sản phẩm chưa trả lời riêng, duyệt cùng toàn bộ đề xuất.
