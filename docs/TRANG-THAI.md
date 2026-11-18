@@ -6,7 +6,7 @@
 ## Bàn giao
 - **Phiên bản app:** `0.7.35`. Bản đã kiểm xanh gần nhất: `0.7.35` (đơn vị 449/449, trình duyệt 476/476; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 chưa bắt đầu. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
-- **Việc gần nhất:** duyệt đóng mốc 7; kế hoạch mốc 8 bản 2 đã duyệt; phần A (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`, Tự quyết K1–K8) đã duyệt.
+- **Việc gần nhất:** phiên 23: duyệt đóng mốc 7; kế hoạch mốc 8 và phần A đã duyệt; sửa đặc tả bản 2.2; code `0.7.35` (3 nút chèn nhãn, nhãn theo màu chữ, gõ tắt nhận dán / bộ gõ), test xanh, kiểm tay đạt.
 
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 0.7.32 (18/11/2026): người dùng báo đạt cả 6 việc, **trừ ký hiệu tắt** (mục 3 dưới). Chưa ghi chi tiết từng việc vào `LICH-SU.md`.
@@ -32,5 +32,5 @@
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
 
 ## Git
-- Nhánh làm việc: `claude/ecstatic-hopper-nhhdvp` (đã sửa từ `claude/admiring-mayer-sxtqcn` theo nhánh thật của phiên 23). `main` đã gộp tới 0.7.33.
+- Nhánh làm việc: `claude/ecstatic-hopper-nhhdvp`. `main` đã gộp tới 0.7.35 (đóng phiên 23).
 - Nhật ký cũ ghi phiên 22 đẩy nhánh `claude/peaceful-rubin-ijrqgo`; khác nhánh hiện tại, cần báo khi mở phiên.
