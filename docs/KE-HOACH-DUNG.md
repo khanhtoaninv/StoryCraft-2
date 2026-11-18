@@ -47,6 +47,7 @@ Nguyên tắc cho mọi mốc:
 **Đóng mốc 7 (thêm 18/11/2026):**
 - **Làm:** kiểm tay FreeQuiz `0.7.28` và Audio `0.7.29`; sửa hai kiểm chập chờn (`icon-note.spec.ts:43`, `dung-thu-1.spec.ts` B1-05); duyệt và áp các mục "Tự quyết" và "Đề nghị sửa đặc tả" đang chờ.
 - **Hoàn thành khi:** bộ kiểm xanh hết 3 lần chạy liên tiếp; không còn mục chờ duyệt của mốc 7; chủ sản phẩm duyệt đóng mốc.
+- **Đã duyệt đóng mốc 7 (18/11/2026):** các mục chờ của mốc 7 đã duyệt (xem `docs/nhat-ky/LICH-SU.md`, mục "Duyệt đóng mốc 7"). Đề nghị sửa đặc tả 0.7.23 và 0.7.24 đã duyệt, chưa áp `SPEC.md`.
 
 ---
 

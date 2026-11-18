@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt đóng mốc 7 (phiên 23, 18/11/2026; lệnh "duyệt mốc 7"; chỉ tài liệu, chưa code, chưa đổi phiên bản)
+- Người dùng duyệt đóng mốc 7. Duyệt các "Tự quyết" còn chờ của mốc 7 theo đề xuất trong từng mục: 0.7.10 (mục 2–10), 0.7.13 (8), đợt D–L (14), 0.7.23 (8), 0.7.24 (5), 0.7.25–0.7.27 (10), 0.7.28 (5), 0.7.32 (4).
+- "Đề nghị sửa đặc tả" 0.7.23 và 0.7.24: đã duyệt nhưng **chưa áp** `SPEC.md`; áp khi có lệnh "sửa đặc tả".
+- Chưa đóng, còn mở: 0.7.21 mục 16 (lỗi, chưa code); 6 việc kiểm tay của 0.7.32 (chưa có kết quả ghi lại).
+- Mục chờ của mốc 0.6.x (0.6.16–0.6.19, kiểm tay lần 4) không thuộc mốc 7, giữ nguyên.
+- Mốc 8 chưa bắt đầu; chờ lệnh "code".
+- Phiên bản: `0.7.34` (không đổi). Test: không chạy.
+
 ## Đợt 0.7.34: bổ sung `TRANG-THAI.md` (phiên 23, 18/11/2026; lệnh "code"; CHƯA CHẠY TEST)
 - `TRANG-THAI.md` liệt kê 6 việc kiểm tay của 0.7.32 kèm khung nhảy, và danh sách mục "Tự quyết" / "Đề nghị sửa đặc tả" đang chờ duyệt kèm số mục. Nới giới hạn kích thước từ 4 KB lên 6 KB (test `process.test.ts` và `CLAUDE.md`).
 - Phiên bản: `0.7.33` → `0.7.34`. Test: chưa chạy.
@@ -31,7 +39,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Việc 5 (bố cục mọi cấp Block):** `taskLayout.ts` các hàm nhận `blockId` tùy chọn; `taskOps.ts` `setRootLayout` / `swapPanes` nhận `blockId`; Panel Block (trong Task, trừ Block gốc) có mục "Bố cục Block"; Quick menu Block có nút `Bố cục ▾`.
 - **Việc 6 (chế độ Block của Hình):** `config.blockMode`; `courseOps.isFrameImage`; `commands.setBlockMode`; quick menu nút "Block" và Panel công tắc "Block"; `ObjectView` vẽ các con (`parent` = Hình, `free`) trong khung Hình (phóng theo khi Hình phóng to vì nằm trong DOM của Hình); `Stage.findDrop`: kéo vào Hình đang bật chế độ thì thành con tự do (tô cả khung); bấm đúp con để chọn; dán khi đang chọn Hình ở chế độ Block thì vào khung; cây thanh bên hiện con. Tắt chế độ: con giữ nguyên.
 - **Chưa làm / hạn chế:** kéo thả con trong cây thanh bên vào Hình; kích thước con không co theo khi đổi cỡ Hình (con tự do giữ `x, y` logic); chưa kiểm hồi quy các luật Task / Block với con của Hình ngoài kiểm mới.
-- **Tự quyết (chờ duyệt):** (1) mục 6 như đặc tả 2.1 (tắt giữ con; cờ chung; `formatVersion` giữ nguyên). (2) Mục 4: "Hình / Chữ tiếp theo" chỉ hiện khi Hình có ≥ 2 hình (một hình thì vô nghĩa). (3) Kiểm tra ký hiệu tắt chỉ ở Text / Nút (xem trên). (4) `.stage` không đổi lề; chỉ thu lề cắt của `.stage__sizer` (khung chọn xa hơn 24 px ngoài khung bài bị cắt).
+- **Tự quyết (duyệt 18/11/2026: đóng mốc 7):** (1) mục 6 như đặc tả 2.1 (tắt giữ con; cờ chung; `formatVersion` giữ nguyên). (2) Mục 4: "Hình / Chữ tiếp theo" chỉ hiện khi Hình có ≥ 2 hình (một hình thì vô nghĩa). (3) Kiểm tra ký hiệu tắt chỉ ở Text / Nút (xem trên). (4) `.stage` không đổi lề; chỉ thu lề cắt của `.stage__sizer` (khung chọn xa hơn 24 px ngoài khung bài bị cắt).
 
 ## Ý kiến phiên 22 (18/11/2026, doc "Ý kiến sau 0.7.31"; ĐÃ ÁP vào `SPEC.md` bản 2.1 theo lệnh "sửa đặc tả"; CHƯA CODE)
 Người dùng xác nhận: mục 1 (FreeQuiz, Audio, hover loa) và 2 (ảnh mẫu B2) đều "ổn"; duyệt lộ trình (đã áp, xem trên). Mục 5 (Block mọi cấp) và mục 6 (chế độ Block) là **hai việc riêng**.
@@ -142,7 +150,7 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 - **Sửa** (`lecture.css`): đối tượng đang chứa `.lt-actl` (Audio đang phát) và mọi Block chứa nó lên `z-index: 50` như luật có sẵn của nút loa. Người dùng đề xuất "khi nút mở thì mặc định cho nó lên trên" (làm theo).
 - **Kiểm (viết, đã chạy riêng, xanh):** `e2e/audio-tren.spec.ts` (Audio đang phát, Hình đứng sau phủ vùng bảng: điểm giữa bảng thuộc bảng). Trước khi sửa kiểm đỏ.
 
-## Tự quyết (0.7.28) (chờ duyệt)
+## Tự quyết (0.7.28) (duyệt 18/11/2026: đóng mốc 7)
 1. **Nút làm lại áp cho mọi kiểu câu** (người dùng nêu ở Chọn một; ô tích ở Cấu hình là chung). Hiện sau lần Submit đầu tiên, cả khi sai còn lượt; tắt ô thì không có nút Làm lại (kể cả khi hết lượt).
 2. **Ẩn đáp án mặc định tick** nên FreeQuiz cũ (bản 8, chưa có `hideAnswer`) cũng mất bóng đèn sau khi chuyển; muốn có thì bỏ tick. Task "Hiện đáp án" vẫn hoạt động.
 3. **Ô Điền giãn, không co:** khi gõ ngắn hơn chữ gốc, ô giữ độ rộng gốc (để các ô đều nhau); chỉ giãn khi chữ dài hơn.
@@ -172,7 +180,7 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 - **Phân loại:** khi dạy kéo vật (bắt `pointerdown` trên layer, chặn trước trình dạy) thả vào vùng; vật nằm lại chỗ thả (thuộc tính `translate`, dữ liệu course không đổi); vùng = vùng chứa tâm vật lúc thả, ngoài mọi vùng thì chưa trả lời. Làm lại thì vật về chỗ. Panel: "+ Vùng", "+ Vật kéo", ô "Vùng đúng" của từng vật (có "(không vùng nào)").
 - **Course thử nghiệm:** slide "Freedom: Ghép cặp / Sắp xếp / Phân loại". **Kiểm (viết, chưa chạy):** `freedomLogic.test.ts`, `e2e/freedom.spec.ts`.
 
-## Tự quyết (0.7.25–0.7.27) (chờ duyệt)
+## Tự quyết (0.7.25–0.7.27) (duyệt 18/11/2026: đóng mốc 7)
 1. Chấm Freedom bằng lõi Quiz có sẵn (đưa về `QuizData`), không viết bộ chấm riêng. Lý do: dùng lại lượt thử, điểm, sự kiện, "Hiện đáp án".
 2. `btn` của câu lưu **độ lệch** so với chỗ mặc định (góc dưới phải vùng đáp án), không phải tọa độ tuyệt đối: đáp án dời thì nút đi theo. Panel có nút "Nút Submit về chỗ mặc định".
 3. Freedom luôn vẽ trên các đối tượng khác của layer (`z-index` 1) để dấu đánh không bị che.
@@ -188,14 +196,14 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 - **Vùng soạn liền mạch (`DocEditor.tsx`):** `<ol class="…__page" contentEditable>` là vùng sửa duy nhất của trang; khối chữ (`[data-block]`) chỉ còn là `div` thường; media, bảng, đường kẻ, khối gập là `li contentEditable={false}`, ô bảng và khối gập vẫn có vùng sửa lồng riêng. Khối đang gõ lấy từ `selectionchange` (không còn `onFocus` từng khối); chuyển sang khối khác thì `flushDirty` ghi nốt các khối gõ dở (`readDom`). Phím của cả trang ở `onPageKeyDown` (chỉ khi đích là chính vùng sửa): Enter ngắt khối, Backspace ở đầu khối luôn chặn rồi gộp lên khối trước (khối trước là media thì không làm gì, không xóa mất media), Delete ở cuối khối gộp khối chữ sau vào. `beforeinput` (gắn bằng `addEventListener`) chặn mặc định khi vùng bôi trải qua nhiều khối: Delete / gõ đè / dán / Enter làm ở mô hình bằng `replaceAcross` / `splitAcross`, có media nằm giữa thì hỏi xác nhận; con trỏ lọt ra ngoài khối chữ thì đưa về khối chữ cuối. Con trỏ đặt lại theo số ký tự (`placeCaretAt`).
 - **Liên kết bậc 1 (`linkRead.ts`, `LinkView.tsx`):** `linkKind(href)`: `image` / `pdf` / `video` / `audio` theo đuôi tệp (mở bằng `<img>`, `<iframe …#toolbar=0>`, `<video>`, `<audio>`); `wiki` cho `*.wikipedia.org`, wikibooks, wiktionary, wikiversity, wikivoyage, wikinews (`/wiki/<bài>` hoặc `?title=`): tải `https://<host>/api/rest_v1/page/html/<bài>`, lọc bằng `cleanWikiHtml` (danh sách thẻ cho phép, bỏ điều hướng, hộp thông báo, nút sửa, tham khảo, mọi thuộc tính trừ `href` / `src` / `alt` / `colspan` / `rowspan`; liên kết mở cửa sổ mới); còn lại giữ khung nhúng `embedHref`.
 
-## Tự quyết (0.7.24) (chờ duyệt)
+## Tự quyết (0.7.24) (duyệt 18/11/2026: đóng mốc 7)
 1. Trình soạn: Backspace ở đầu khối sau một khối media / bảng **không làm gì** (trước đây cũng không gộp); Delete ở cuối khối trước media không làm gì.
 2. Vùng bôi xuyên khối có media / bảng ở giữa: hỏi xác nhận rồi xóa cả media (theo SPEC §8.8).
 3. Dán trên vùng bôi xuyên khối dùng chữ thường (`text/plain`); dán trong một khối vẫn theo mặc định của trình duyệt.
 4. Gõ bằng bộ gõ có vùng tạm (IME) trên vùng bôi xuyên khối chưa được xử lý riêng.
 5. Wikimedia: chỉ giữ chữ, bảng, ảnh; bỏ phần Tham khảo, hộp điều hướng. Lấy trực tiếp từ trình duyệt (API công khai), không qua máy chủ; lỗi mạng thì báo và còn nút "Mở cửa sổ mới". Chưa kiểm thật trên mạng (môi trường làm việc không có mạng tới Wikimedia).
 
-## Đề nghị sửa đặc tả (0.7.24) (chờ người dùng duyệt; chưa sửa `SPEC.md`)
+## Đề nghị sửa đặc tả (0.7.24) (duyệt 18/11/2026 cùng đóng mốc 7; chưa sửa `SPEC.md`, chờ lệnh "sửa đặc tả")
 - §6.12 trình soạn: cả trang là một vùng soạn liền mạch (bôi chọn, sao chép, xóa xuyên đoạn).
 - §6.12 liên kết "Mở trong app": tệp trực tiếp mở bằng thẻ riêng; bài Wikimedia hiện nội dung lõi; trang khác nhúng như cũ.
 
@@ -213,7 +221,7 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 - **Liên kết (D4.3c):** `embedHref` thêm Vimeo, Loom, Dailymotion, Spotify, SoundCloud, Figma, Canva (`/view`), Google Maps (`?q=` / `/maps/place/`), Google Forms (`viewform?embedded=true`).
 - **Số phiên bản:** `package.json` `0.7.23`.
 
-## Tự quyết (0.7.23) (chờ duyệt)
+## Tự quyết (0.7.23) (duyệt 18/11/2026: đóng mốc 7)
 1. Thanh hover nút loa vẽ trong `.lt-frame` bằng portal (không tạo lớp `.lt-top` riêng). Lý do: cùng hệ tọa độ logic, ít việc hơn. Chỉ áp cho nút loa trong đối tượng; Audio độc lập và card chưa chuyển.
 2. Trình chiếu = khung phóng to hiện có kèm thumbnail (không có chế độ tự chạy). Lý do: đặc tả chưa nêu; giữ đơn giản.
 3. Trigger của Hình là bật / tắt một trigger click không đích trên chính hình; "mở layer" thêm trigger `showLayer` (như "+ Trigger khi bấm" cũ) rồi mở Panel.
@@ -223,7 +231,7 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 7. Hộp chọn kiểu khối tự vẽ chỉ ở khung bài giảng.
 8. Vùng soạn liền mạch (10c) chưa làm: xem "Chưa làm của đợt này".
 
-## Đề nghị sửa đặc tả (0.7.23) (chờ người dùng duyệt; chưa sửa `SPEC.md`)
+## Đề nghị sửa đặc tả (0.7.23) (duyệt 18/11/2026 cùng đóng mốc 7; chưa sửa `SPEC.md`, chờ lệnh "sửa đặc tả")
 - §8.4.1 quick menu Hình: thứ tự nút (‹ Hình x/y ▾ ›, Dạng, Tỉ lệ, Màu nền, Ảnh, Text, Audio, Nghe thử, Trigger, ⋯) và các lựa chọn của Trigger. Quick menu Text: Cỡ, Lề, Màu chữ, Khít cao, Audio, Nghe thử.
 - §2.6 / §10: thêm action `slideshow` (trình chiếu hình trong khung nổi, có thumbnail).
 - §6.11 khung nổi trong Task: không có ✕ riêng; đóng bằng ✕ menu dọc, bấm vùng tối, Esc; giữ nút toàn màn hình.
@@ -283,7 +291,7 @@ Kế hoạch: `docs/KE-HOACH-DOT-D-L.md`. Đề xuất: `docs/DE-XUAT-GIAI-PHAP-
 
 **Đổi cấu trúc dữ liệu (0.7.17):** `formatVersion` 5 → 6. `quiz.feedback.sound` (bật / tắt) thay bằng `feedback.soundCorrect`, `feedback.soundWrong` (`theme` | `off` | `sfx:<tên>` | `asset:<id>`; vắng mặt = theo theme). Hàm chuyển `v5to6` (`sound: false` → cả hai `off`; `sound: true` → bỏ khóa). Schema, `course-mau.json`, `course-thu-nghiem.json` đã nâng. Thêm khóa không đổi số bản (thẻ lạ được bỏ qua): trong chuỗi nội dung có `<details>`, `<time datetime>`, `data-h`, `data-crop` của `<figure>`, `data-open` của `<a>`. Token theme mới: `quiz.soundCorrect`, `quiz.soundWrong` (không tăng `version` của theme có sẵn để khỏi hỏi "Cập nhật theme"; thiếu thì dùng mặc định của app).
 
-## Tự quyết (đợt D–L) (chờ duyệt; mục 7 đã bị thay bởi đề nghị 0.7.21 §10.2)
+## Tự quyết (đợt D–L) (duyệt 18/11/2026: đóng mốc 7; mục 7 đã bị thay bởi đề nghị 0.7.21 §10.2)
 1. **Đường kẻ giữ lại trên thanh trình soạn** (0.7.16). Danh sách người dùng nêu không có Đường kẻ; bỏ thì mất tính năng đang dùng. Đặt cuối thanh.
 2. **Block gốc chừa dải 88 ở trên** (0.7.15) bằng cách đặt hình học Block gốc = khung trừ dải (`taskRootBox`), qua đúng chỗ đồng bộ sẵn có (`syncTaskRoots`), không thêm lề lúc vẽ. Task cũ giữ nguyên cho tới khi khung bài học được đặt lại (không sửa ngầm dữ liệu).
 3. **Hai cột menu cùng cỡ nút 68** (trước đây nút số 61) để từng hàng nút thẳng nhau.
@@ -326,7 +334,7 @@ Theo `docs/KE-HOACH-DUNG-THU.md` (mã việc `0-01` … `C3-07`, 12 điểm ở 
 - **Quiz đối tượng (đợt 5):** khoảng cách mặc định 20; bảng chọn nội dung (Câu hỏi Text / Audio; Đáp án Ảnh / Video / Audio / None + Text, mặc định Ảnh + Text); nhập liệu câu hỏi + audio, mỗi đáp án chữ + tệp media + xóa; trình bày ảnh / video 4:3, audio nút M; kiểu đáp án (nền, viền, bo). Quiz cũ không có `optContent` vẫn vẽ như trước.
 - **Kiểm:** kiểm đơn vị mới `src/core/autoStyle.test.ts`, `src/core/dungThu.test.ts`, `src/app/snap.test.ts`; kiểm trình duyệt mới `e2e/dung-thu-1.spec.ts`; sửa các ca cũ đổi tên (Text n, Hình n, 7 mẫu Block, bản dữ liệu 5, âm theo nội dung, quick menu mới). **Chạy test (16/11/2026):** đơn vị 364/364; trình duyệt lần đầu 391/411 (`dung-thu-1` đạt hết). 20 ca đỏ: (a) 12 ca do nút ▲▼ mang nhãn "<ô>: tăng" nên `getByLabel('<ô>')` khớp ba phần tử → **sửa mã** `src/ui/fields.tsx`: nút chỉ ghi "Tăng" / "Giảm" (nằm trong ô số, không lặp nhãn ô); (b) 8 ca test giả định giao diện cũ → sửa test theo ý mới: Icon / Icon Note mới 64, Video mới 114 × 64 (cỡ S), tiêu đề "Audio" (A1-02), Icon chọn bằng ô sổ "Biểu tượng" (A7-02), khung phần rỗng hiện khi soạn (SPEC 1.10 §4.3: `kiem-tay-4c`, `kiem-tay-6`), Block lề 0 (`m3-block`), "+ Text" trên Hình và Nền của Text nằm trong ⋯ (`quick-menu-2`). Chạy lại toàn bộ: 411/411.
 
-## Tự quyết (0.7.13) (chờ duyệt)
+## Tự quyết (0.7.13) (duyệt 18/11/2026: đóng mốc 7)
 1. Ô số có nhãn dài (nhãn nằm đầu hàng) giữ một dải mảnh bên trái ô để kéo ngang đổi giá trị.
 2. Màu bóng: bóng nhẹ (có nhòe) pha 35 % màu chọn; bóng đặc dùng nguyên màu.
 3. Quick menu: các nút ngoài danh sách đã chốt (Sửa chữ, Nền, Căn dọc, nút riêng của loại khi chọn nhiều…) chỉ nằm trong ⋯ (cờ `more`).
@@ -360,7 +368,7 @@ Theo `SPEC.md` bản 1.9 (§6.11, §6.12, §13 mục 6c). `formatVersion` giữ 
 - **Đã chạy:** typecheck (`tsc -b`), lint (0 lỗi, 2 cảnh báo cũ), prettier, `npm run build`; chạy app bằng script chụp ảnh (không phải bộ kiểm): khi dạy, soạn tại chỗ, bảng, thanh nổi, Lesson plan khi dạy đều hiện, không lỗi console. **Chưa chạy vitest, Playwright.**
 - **Rủi ro kiểm:** (a) ca cũ có thể đỏ ở chỗ: bấm Đậm / Nghiêng / màu trong Note mà **chưa bôi chọn chữ** (nút nay ở thanh nổi); so vị trí / màu nền của nút số, nút Lesson plan / Take note (nay trong viên, nền trong suốt); nút media `note-add-video` / `note-add-audio` nay trong menu "+" (ẩn cho tới khi bấm "+"; `setInputFiles` vẫn chạy); đổi `box` bài học ra ngoài vùng an toàn; bấm đối tượng trên màn thao tác ngay sau khi bấm dòng Lesson plan / Take note (khung đang bị trình soạn phủ); hai `takenote`/`note-add-image` trùng `data-testid` giữa Panel và trình soạn tại chỗ nếu ca không khoanh vùng. (b) ca mới: thanh nổi dựa vào `selectionchange`; gắn liên kết dựa vào `execCommand('createLink')`; hoàn tác bằng vòng lặp Ctrl Z ở ca 5; `canUndo` = false sau khi mở course mẫu ở ca 8; tên vai trò `radio` "Take note" ở Panel.
 
-## Tự quyết (0.7.10) (duyệt 16/11/2026: mục 1; mục 2–10 chờ duyệt)
+## Tự quyết (0.7.10) (duyệt 16/11/2026: mục 1; mục 2–10 duyệt 18/11/2026: đóng mốc 7)
 1. **Một lệnh "code" cho cả ba đợt nên chỉ tăng một số phiên bản** (`0.7.10`), như 0.7.9.
 2. **Tên bài và tên Task ở hàng trên, bên trái** (ảnh mẫu không có tên bài; tên Task trong ảnh nằm trong nội dung): giữ để giáo viên biết đang ở bài / Task nào và giữ `task-name`.
 3. **Thứ tự menu Task:** Hiện đáp án, Làm lại, rồi Focus ở sát ✕. Menu Task và ✕ cùng một hàng (câu nhận xét bị cụt "đẩy lên cao bằng menu…" hiểu là cao bằng nút ✕).
@@ -1442,3 +1450,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 22): **chỉ tài liệu, không đổi mã (giữ `0.7.31`)**: người dùng duyệt lộ trình mốc 8–17 và các "Tự quyết" kèm theo; `SPEC.md` lên bản 2.0, `KE-HOACH-DUNG.md` thay mốc 8, 9 cũ bằng mốc 8–17; thu ý kiến dùng thử (1 lỗi, 6 việc) và tái hiện lỗi khung nhảy; chưa code.
 - 18/11/2026 (phiên 22): **chỉ tài liệu (giữ `0.7.31`)**: người dùng ra lệnh "sửa đặc tả"; `SPEC.md` lên bản 2.1 (§5.3 FreeQuiz, §3 chế độ Block của Hình, §5.2 / §8.3 đổi tên menu, §6.5 bố cục mọi cấp Block, §8.4.1 trigger nhanh của Hình, §8.5 ký hiệu tắt Text, §13 mục 17). Chưa code, chưa chạy test.
 - 18/11/2026 (phiên 22): **bản 0.7.32** (lệnh "code đi"): sửa lỗi khung nhảy khi chọn đối tượng thò ra ngoài; đổi tên menu "Note", "Vùng bấm"; FreeQuiz: Quick menu `Câu x/y ▾` + hàng ô tích; ký hiệu tắt `[1]` `[T1]` `(a)` trong Text; popover trigger nhanh của Hình; bố cục mẫu cho Block con trong Task; chế độ Block của Hình. Typecheck, lint, prettier qua; chưa chạy test.
+- 18/11/2026: duyệt đóng mốc 7 (chi tiết mục "Duyệt đóng mốc 7" đầu tệp); các mục chờ của mốc 7 đã duyệt, chưa áp SPEC 0.7.23 / 0.7.24; chưa code, không đổi phiên bản.
