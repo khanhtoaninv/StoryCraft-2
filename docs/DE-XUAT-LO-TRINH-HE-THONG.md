@@ -17,6 +17,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 7. **Máy chủ:** đám mây Cloudflare.
 8. **Lesson plan:** app có sẵn lesson plan chung (người soạn viết, như hiện nay); giáo viên điều chỉnh cho lớp mình **trong Take note**. Không có quy trình tổ chuyên môn duyệt bài.
 9. **Thứ tự:** kiến trúc hệ thống làm **ngay sau khi đóng mốc 7**, trước chuẩn hóa thao tác.
+10. **Phạm vi là bài giảng trên lớp:** công cụ để giáo viên và học sinh tương tác trực tiếp trong giờ học. **Không có bài tập về nhà**, không giao bài, không có học sinh tự học ngoài buổi dạy. Mọi dữ liệu học sinh đều sinh ra trong một buổi dạy do giáo viên mở.
 
 ---
 
@@ -99,7 +100,18 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 6. Mọi tương tác ghi thành sự kiện theo chuẩn (mốc 8), gắn buổi dạy.
 **Hoàn thành khi:** buổi 40 học sinh chạy ổn định 45 phút (kiểm tải tự động); chuyển slide của giáo viên tới máy học sinh dưới 1 giây; câu trả lời tới bảng lớp dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mỗi công cụ dạy có kiểm trình duyệt; sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm (kiểm đối chiếu).
 
-### Mốc 13 · Ghi lớp học (ghi âm, chụp ảnh)
+### Mốc 13 · Báo cáo buổi dạy
+**Mục tiêu:** sau mỗi buổi, giáo viên biết lớp đã học thế nào để điều chỉnh buổi sau; nhà trường có số liệu đúng và đủ cho phân tích (mốc 17). Báo cáo chỉ lấy từ dữ liệu trong buổi dạy (không có bài về nhà).
+**Làm:**
+1. **Báo cáo một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời của từng học sinh.
+2. **Theo học sinh:** kết quả qua các buổi trong lớp; học sinh tiến bộ / cần chú ý.
+3. **Theo bài:** cùng một bài dạy ở nhiều lớp (cùng `rev`) thì so được kết quả giữa các lớp.
+4. **Nối với Take note:** từ báo cáo, giáo viên ghi nhanh vào Take note của bài (điều chỉnh cho lần dạy sau).
+5. Xuất Excel; giáo viên chỉ thấy lớp mình, nhà trường thấy theo quyền.
+6. Cổng phụ huynh: ngoài phạm vi (chỉ chừa chỗ trong mô hình dữ liệu).
+**Hoàn thành khi:** số liệu báo cáo khớp dữ liệu sự kiện (kiểm đối chiếu trên buổi dựng sẵn); báo cáo buổi hiện ngay khi giáo viên kết thúc buổi; báo cáo một lớp 40 học sinh mở dưới 2 giây; giáo viên không xem được lớp khác (kiểm theo vai trò).
+
+### Mốc 14 · Ghi lớp học (ghi âm, chụp ảnh)
 **Mục tiêu:** ghi âm cả tiết khớp với bài, chụp ảnh lớp định kỳ; phục vụ giáo viên tự cải thiện và nhà trường đánh giá, trong khuôn đồng ý và phân quyền.
 **Làm (hai bước):**
 1. **Bước A · Ghi âm:**
@@ -116,21 +128,13 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 4. **Thời hạn lưu** do trường đặt theo loại (âm, ảnh); quá hạn tự xóa; xóa có ghi nhật ký.
 **Hoàn thành khi:** ghi 45 phút liên tục không mất đoạn, kể cả khi mất mạng 2 phút và khi tải lại trang; nhảy theo slide lệch không quá 2 giây; người không có quyền không mở được bản ghi (kiểm tự động theo vai trò); quá hạn lưu thì bản ghi bị xóa (kiểm với hạn rút ngắn); chưa có đồng ý thì không bật được ghi; ước tính và đo thực tế dung lượng / chi phí mỗi tiết.
 
-### Mốc 14 · Giao bài và báo cáo cơ bản
-**Mục tiêu:** học ngoài giờ trên lớp; giáo viên nhìn được kết quả.
-**Làm:**
-1. **Giao bài:** giáo viên giao bài / Task cho lớp hoặc nhóm học sinh, có hạn nộp, số lần làm; học sinh thấy danh sách bài được giao, làm trên máy mình.
-2. **Báo cáo** (từ nhật ký sự kiện): theo buổi dạy (tỉ lệ đúng từng câu, ai chưa làm, thời gian làm); theo học sinh (lịch sử các buổi và bài giao); theo câu (câu nhiều học sinh sai); xuất Excel.
-3. **Phụ huynh:** để mốc sau (chỉ chừa chỗ trong mô hình dữ liệu).
-**Hoàn thành khi:** số liệu báo cáo khớp với dữ liệu sự kiện (kiểm đối chiếu trên buổi dựng sẵn); học sinh nộp quá hạn bị ghi đúng; giáo viên chỉ thấy lớp mình; báo cáo một lớp 40 học sinh mở dưới 2 giây.
-
 ### Mốc 15 · Giọng nói và AI
 **Mục tiêu:** tăng chất lượng âm và giảm công soạn bằng AI.
 **Làm:**
 1. **Giọng đọc chất lượng cao** từ dịch vụ ngoài: "Tạo" giọng đọc thành tệp lưu vào thư viện (§12.1, hiện là KHUNG).
 2. **Chấm phát âm:** đối tượng / kiểu câu mới: học sinh đọc vào mic máy mình, app chấm độ đúng và chỉ ra âm sai; ghi thành sự kiện.
 3. **AI hỗ trợ soạn:** từ một đoạn văn / bài trong sách / danh sách từ → sinh câu hỏi FreeQuiz, Quiz Card, Task gợi ý; người soạn duyệt trước khi chèn.
-4. **Phiên âm bản ghi lớp** (nếu mốc 13 cho thấy có giá trị): tỉ lệ giáo viên nói / học sinh nói, câu hỏi của giáo viên.
+4. **Phiên âm bản ghi lớp** (nếu mốc 14 cho thấy có giá trị): tỉ lệ giáo viên nói / học sinh nói, câu hỏi của giáo viên.
 5. Chọn nhà cung cấp, ước chi phí, kiểm điều kiện xử lý giọng nói trẻ em.
 **Hoàn thành khi:** chấm phát âm khớp đánh giá của giáo viên ở ít nhất 80 % trường hợp trên bộ mẫu 100 câu đọc; AI sinh bộ câu hỏi từ một bài đọc trong dưới 30 giây và người soạn chèn được bằng một lần duyệt; chi phí mỗi học sinh mỗi tháng nằm trong ngân sách chủ sản phẩm đặt.
 
@@ -149,7 +153,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 
 ### Thứ tự phụ thuộc
 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17.
-Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 10 và 12. Mốc 13 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
+Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 10 và 12; 13 và 14 làm song song được sau 12. Mốc 14 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
 
 ### Đối chiếu với mốc 8, 9 cũ
 | Việc cũ | Mốc mới |
@@ -159,18 +163,19 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 | Kho bài, Giáo trình | 11 (trên máy chủ) |
 | Hoàn thiện: trợ năng, hiệu năng, lỗi, trạng thái rỗng | rải mọi mốc (nguyên tắc chung) |
 | Tài liệu người dùng ngắn | 11 và 12 (khi có người dùng thật ở trường) |
+| Bài tập về nhà, giao bài, học sinh tự học | Bỏ: ngoài phạm vi (A.10) |
 
 ---
 
 ## C. Đề nghị sửa `SPEC.md` (lên bản 2.0; chờ duyệt)
 1. **§0.1 App là gì:** thêm: hệ thống bài giảng cho trường; giáo viên dạy trực tiếp, học sinh làm bài trên máy mình qua mạng; thu dữ liệu học tập để phân tích chất lượng.
-2. **§0.2 Phạm vi:** thêm máy chủ, tài khoản, trường / lớp, lớp học trực tiếp, ghi lớp học, giao bài, báo cáo.
-3. **§0.3 Ngoài phạm vi:** bỏ "backend, tài khoản, đồng bộ nhiều máy" và "công cụ giáo viên khi dạy … ngoài phần KHUNG"; thêm: chế độ không mạng hoàn toàn, mạng nội bộ, cổng phụ huynh (để sau).
+2. **§0.2 Phạm vi:** thêm máy chủ, tài khoản, trường / lớp, lớp học trực tiếp, báo cáo buổi dạy, ghi lớp học.
+3. **§0.3 Ngoài phạm vi:** bỏ "backend, tài khoản, đồng bộ nhiều máy" và "công cụ giáo viên khi dạy … ngoài phần KHUNG"; thêm: **bài tập về nhà, giao bài, học sinh tự học ngoài buổi dạy**; chế độ không mạng hoàn toàn, mạng nội bộ; cổng phụ huynh.
 4. **§0.4 Thuật ngữ:** thêm Trường, Lớp, Buổi dạy, Màn học (học sinh), Màn dạy (giáo viên), Player, Sự kiện học tập, Bản ghi lớp, Đồng ý.
 5. **§6.12 Take note:** lưu theo tài khoản trên máy chủ (bỏ "khi app chưa có tài khoản" sau mốc 11); ghi rõ Take note là nơi giáo viên điều chỉnh lesson plan chung cho lớp mình.
 6. **§10 Trình dạy:** thêm chế độ "Dạy trực tiếp" (Theo giáo viên / Tự làm / Khóa màn), bảng lớp, màn học sinh; §10.3 bỏ KHUNG, liệt kê công cụ dạy của mốc 12.
 7. **§11 Lưu trữ:** lưu trên máy chủ; Kho bài, Giáo trình theo trường; tải trước bài; giữ câu trả lời khi mất mạng.
-8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp**, **§17 Sự kiện học tập**, **§18 Ghi lớp học**, **§19 Giao bài và báo cáo**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
+8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp**, **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
 9. **§14 Hướng mở rộng:** chuyển các mục đã vào lộ trình (live quiz, theo dõi Task, Take note trên máy chủ, `@học sinh`, dịch vụ đọc ngoài, máy chủ / tài khoản / chia sẻ, công cụ giáo viên) sang mốc tương ứng; giữ phần còn lại.
 10. **§13 Tiêu chí nghiệm thu:** thêm nhóm tiêu chí cho các mục mới (lấy từ "Hoàn thành khi" của mục B).
 

@@ -12,8 +12,8 @@
 
 ## Phiên 21 (18/11/2026): lộ trình hệ thống (thảo luận; chưa code, chưa sửa `SPEC.md`)
 ### Đề nghị sửa đặc tả: lộ trình hệ thống mốc 8–17 (CHỜ DUYỆT)
-Chi tiết ở `docs/DE-XUAT-LO-TRINH-HE-THONG.md` (mục A: định hướng đã chốt; B: nội dung và tiêu chí hoàn thành từng mốc; C: các mục `SPEC.md` cần sửa, lên bản 2.0; D: việc còn mở). Tóm tắt: 7 đóng mốc → 8 Nền hệ thống → 9 Chuẩn hóa thao tác → 10 Thư viện mẫu và tài nguyên → 11 Máy chủ, trường, tài khoản → 12 Lớp học trực tiếp → 13 Ghi lớp học → 14 Giao bài, báo cáo → 15 Giọng nói, AI → 16 Thư viện game → 17 Phân tích chất lượng.
-Chủ sản phẩm chốt: học sinh mỗi em một máy; dạy có mạng; cả trường, thu tương tác + ghi âm giáo viên + chụp ảnh lớp, phân tích để sau; học sinh vào bằng mã lớp; ghi âm phục vụ cả giáo viên tự cải thiện và nhà trường đánh giá, trường lo thỏa thuận; máy chủ Cloudflare; lesson plan chung, giáo viên điều chỉnh trong Take note, không có bước duyệt bài.
+Chi tiết ở `docs/DE-XUAT-LO-TRINH-HE-THONG.md` (mục A: định hướng đã chốt; B: nội dung và tiêu chí hoàn thành từng mốc; C: các mục `SPEC.md` cần sửa, lên bản 2.0; D: việc còn mở). Tóm tắt: 7 đóng mốc → 8 Nền hệ thống → 9 Chuẩn hóa thao tác → 10 Thư viện mẫu và tài nguyên → 11 Máy chủ, trường, tài khoản → 12 Lớp học trực tiếp → 13 Báo cáo buổi dạy → 14 Ghi lớp học → 15 Giọng nói, AI → 16 Thư viện game → 17 Phân tích chất lượng.
+Chủ sản phẩm chốt: học sinh mỗi em một máy; dạy có mạng; cả trường, thu tương tác + ghi âm giáo viên + chụp ảnh lớp, phân tích để sau; học sinh vào bằng mã lớp; ghi âm phục vụ cả giáo viên tự cải thiện và nhà trường đánh giá, trường lo thỏa thuận; máy chủ Cloudflare; lesson plan chung, giáo viên điều chỉnh trong Take note, không có bước duyệt bài. **Phạm vi chỉ là bài giảng trên lớp** (giáo viên và học sinh tương tác trực tiếp): không có bài tập về nhà, giao bài, học sinh tự học.
 
 ## Phiên 19 (17/11/2026): thiết kế Quiz Freedom (thảo luận; chưa code, chưa sửa `SPEC.md`)
 Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong cùng đợt.
@@ -1385,3 +1385,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 20): chạy test `0.7.29`: đơn vị 439/439, trình duyệt 464/465 (đỏ: `icon-note.spec.ts:43`, chập chờn có từ `0.7.24`). Không đổi số phiên bản.
 - 18/11/2026 (phiên 20: đóng phiên lần 2): đẩy nhánh và gộp `origin/main` gồm `0.7.29` (sửa Audio bị che) và kết quả test (đơn vị 439/439; trình duyệt 464/465, đỏ `icon-note.spec.ts:43`). Việc dở: xem khối Bàn giao.
 - 18/11/2026 (phiên 21): thảo luận lộ trình hệ thống; viết `docs/DE-XUAT-LO-TRINH-HE-THONG.md` (mốc 8–17, chờ duyệt). Chưa code, không đổi số phiên bản.
+- 18/11/2026 (phiên 21): sửa đề xuất lộ trình theo chủ sản phẩm: bỏ bài tập về nhà / giao bài (ngoài phạm vi); mốc 13 thành "Báo cáo buổi dạy", ghi lớp học sang mốc 14.
