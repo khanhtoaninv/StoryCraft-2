@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.8.3: mốc 8 đợt 3, gói thay đổi bài giảng (phiên 24, 18/11/2026; lệnh "code đợt 3"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.8.3: mốc 8 đợt 3, gói thay đổi bài giảng (phiên 24, 18/11/2026; lệnh "code đợt 3"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 483/483, trình duyệt 481/481)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 3" và `KIEN-TRUC.md` mục 5. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch); chưa chạy kiểm.
 - **`src/core/sync.ts` (mới):** gói `CoursePack { courseId, seq, label, patches }` (JSON Patch của immer, bật `enablePatches`); giao diện `CourseSync { push, lock, unlock }`; bản cục bộ `LocalCourseSync` (giữ gói trong bộ nhớ theo bài, đếm số gói và số byte, khóa luôn cấp); `replayPacks` (áp gói như máy chủ, gói đi qua JSON như khi gửi mạng); `canon` (so hai course không phụ thuộc thứ tự khóa); `replayCheck`.
 - **`src/core/store.ts`:** `EditorStore` nhận thêm `sync` (tùy chọn). Có `sync` thì `edit` dùng `produceWithPatches`; mỗi lần sửa thành công gửi một gói. Bước hoàn tác giữ gói xuôi / ngược; sửa gộp nối gói vào bước cũ. Hoàn tác gửi gói ngược (nhãn "Hoàn tác: …"), làm lại gửi gói xuôi ("Làm lại: …"). Lịch sử hoàn tác vẫn theo bản chụp như cũ. Mở bài xin khóa, đóng bài (hoặc mở bài khác) trả khóa. `replayRef` giữ bản lúc mở bài và bản cuối để kiểm phát lại.
@@ -11,7 +11,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 3" và `KIEN-TRUC.md` mục 5. 
 - **Kiểm (chưa chạy):**
   - `src/core/sync.test.ts`: sinh gói (seq, nhãn, không sinh khi không đổi / bị từ chối / bài Hoàn thành), hoàn tác / làm lại / sửa gộp phát lại đúng, không có `sync` thì như cũ, mở lại bài nối tiếp seq, khóa; #2 #3 chuỗi 200 thao tác ngẫu nhiên (3 hạt cố định: kéo gộp, đổi tên gộp, thêm, xóa, đổi thứ tự, đổi màu, ẩn / hiện, hoàn tác, làm lại): phát lại từng gói, mỗi bản trung gian hợp lệ schema và giống bản của trình soạn; #4 đo 500 lần `edit` có / không gói (≤ +20%, < 16 ms, in số); #5 cỡ trung bình gói kéo / gõ chữ / đổi màu ≤ 2 KB (in số).
   - #1 móc vào hồi quy trình duyệt: `e2e/fixtures.ts` (mới) mở rộng `test` của Playwright bằng một bước tự chạy sau mỗi kiểm: kiểm nào có gói thì phát lại lên bản lúc mở bài phải ra đúng bản cuối; ghi số liệu vào `test-results/dot3-phat-lai.jsonl`. Mọi `e2e/*.spec.ts` đổi dòng import sang `./fixtures` (không đổi nội dung kiểm).
-- **Tự quyết (chờ duyệt):**
+- **Tự quyết (đã duyệt 18/11/2026, 6 mục):**
   1. `seq` đếm theo bài trong một lần chạy app (bộ nhớ). Mốc 11 sẽ lấy `seq` cuối từ máy chủ khi xin khóa. Lý do: bản cục bộ không gửi đi đâu; giữ `seq` bền chưa có ích.
   2. Kết quả xin khóa chưa dùng (bản cục bộ luôn cấp). Màn "chỉ xem, <tên> đang sửa" làm ở mốc 11.
   3. Chỉ sinh gói khi có nơi nhận (`sync`); kiểm đơn vị cũ dựng `EditorStore` không có `sync` nên chạy như trước. App luôn có `sync`.
@@ -19,7 +19,12 @@ Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 3" và `KIEN-TRUC.md` mục 5. 
   5. Kiểm phát lại so course **không phụ thuộc thứ tự khóa** (immer thêm lại khóa đã xóa ở cuối đối tượng; dữ liệu như nhau).
   6. Thước đo #1 chỉ kiểm trang chính của mỗi kiểm và các gói từ lần mở bài gần nhất (kiểm tải lại trang thì tính từ lúc tải lại).
 - **Dữ liệu cá nhân:** thu gì: gói thay đổi bài giảng (nội dung bài, không có thông tin người). Ai xem: không ai; chỉ nằm trong bộ nhớ của tab. Lưu bao lâu: tới khi đóng tab.
-- Phiên bản: `0.8.2` → `0.8.3`. Test: chưa chạy.
+- **Kết quả chạy test (18/11/2026):** đơn vị 483/483 (471 cũ + 12 mới); trình duyệt 481/481 (không thêm kiểm, nhưng mọi kiểm đều chạy thêm bước phát lại); `tsc -b` sạch. Lần đầu có một ca kiểm của tôi đỏ (ca "sửa hỏng" đặt `scenes = 'x'` làm hàm kiểm Task vỡ trước bước kiểm hợp lệ; lỗi ở ca kiểm, không phải mã); đã đổi sang lỗi id trùng, rồi xanh.
+  - #1: 400 trong 481 kiểm trình duyệt có sửa bài; tổng 1264 gói phát lại; 400/400 ra đúng bản cuối.
+  - #2 #3: 3 chuỗi 200 thao tác ngẫu nhiên, mỗi gói phát lại hợp lệ schema và giống bản trình soạn.
+  - #4: một lần `edit` trên `course-mau.json`: không gói 0,151 ms, có gói 0,167 ms (+10,8%; ngưỡng ≤ +20% và < 16 ms).
+  - #5: 67 gói kéo / gõ chữ / đổi màu: cỡ trung bình **198 byte**, lớn nhất 238 byte (ngưỡng ≤ 2 KB). Dùng cho đợt 5.
+- Phiên bản: `0.8.2` → `0.8.3`. Test: đạt (xem trên).
 
 ## Đợt 0.8.2: mốc 8 đợt 2, player phát sự kiện (phiên 24, 18/11/2026; lệnh "code đợt 1 và đợt 2"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 471/471, trình duyệt 481/481)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 2" và `SU-KIEN-HOC-TAP.md` mục 3–4. Đã chạy `tsc -b`, `eslint`, `prettier`; chưa chạy kiểm.

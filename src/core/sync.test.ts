@@ -58,7 +58,13 @@ describe('gói thay đổi: sinh gói', () => {
   it('không sinh gói khi: sửa không đổi gì, bị từ chối vì không hợp lệ, bài đã Hoàn thành, không còn gì để hoàn tác', () => {
     const { store, sync, base } = opened();
     store.edit('Không đổi', () => {});
-    store.edit('Hỏng', (d) => void ((d as unknown as { scenes: unknown }).scenes = 'x'));
+    // Id trùng: sai luật dữ liệu, bị từ chối trước khi nhận.
+    expect(
+      store.edit('Hỏng', (d) => {
+        const l = baseLayer(d.scenes[0].slides[0]);
+        l.objects.push({ ...l.objects[0] });
+      }),
+    ).toBe(false);
     store.undo();
     store.redo();
     expect(sync.count).toBe(0);
