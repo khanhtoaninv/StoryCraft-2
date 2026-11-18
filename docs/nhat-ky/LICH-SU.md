@@ -1453,3 +1453,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: duyệt đóng mốc 7 (chi tiết mục "Duyệt đóng mốc 7" đầu tệp); các mục chờ của mốc 7 đã duyệt, chưa áp SPEC 0.7.23 / 0.7.24; chưa code, không đổi phiên bản.
 - 18/11/2026: viết đề xuất kế hoạch mốc 8 (`docs/DE-XUAT-KE-HOACH-MOC-8.md`: phần A tài liệu, phần B 5 đợt `0.8.1`–`0.8.5`, câu hỏi Q1–Q4); chờ duyệt. Chỉ tài liệu, phiên bản 0.7.34 không đổi.
 - 18/11/2026: chạy test ở 0.7.34 (lệnh "chạy test"): đơn vị 449/449, trình duyệt 473/473, typecheck sạch. Không đổi mã.
+- 18/11/2026: kế hoạch mốc 8 bản 2: áp Q1 (D1 + R2 cho nhật ký thô; người dùng ước 12 GB/năm, giao tự cân nhắc), Q2 (mã lớp + PIN 4 số), Q3, Q4 (đồng ý); thêm 4 mục tiêu con M1–M4, 8 chỗ hở H1–H8, thước đo đạt / không đạt từng đợt. Chờ duyệt. Chỉ tài liệu.

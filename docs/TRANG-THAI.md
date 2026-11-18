@@ -6,7 +6,7 @@
 ## Bàn giao
 - **Phiên bản app:** `0.7.34` (chỉ đổi tài liệu). Bản đã kiểm xanh gần nhất: `0.7.34` (đơn vị 449/449, trình duyệt 473/473; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 chưa bắt đầu. Lộ trình mốc 8–17 đã duyệt 18/11/2026; `SPEC.md` bản 2.1.
-- **Việc gần nhất:** duyệt đóng mốc 7; viết đề xuất kế hoạch mốc 8 `docs/DE-XUAT-KE-HOACH-MOC-8.md` (chờ duyệt).
+- **Việc gần nhất:** duyệt đóng mốc 7; đề xuất kế hoạch mốc 8 bản 2 `docs/DE-XUAT-KE-HOACH-MOC-8.md` (đã áp Q1–Q4, có thước đo đạt / không đạt từng đợt; chờ duyệt).
 
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 6 việc của đợt 0.7.32 (chưa có kết quả ghi lại; chi tiết ở `LICH-SU.md`, mục `## Đợt 0.7.32`):
@@ -18,7 +18,7 @@
    - Việc 5 bố cục mọi cấp Block; Việc 6 chế độ Block của Hình.
 2. Lỗi mở `0.7.21` mục 16 (chưa code; xem `LICH-SU.md`, mục 0.7.21).
 3. Áp đề nghị sửa đặc tả 0.7.23 và 0.7.24 vào `SPEC.md` khi có lệnh "sửa đặc tả".
-4. Mốc 8: duyệt `DE-XUAT-KE-HOACH-MOC-8.md` và trả lời Q1–Q4 (mục 3) → viết phần A (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`) → duyệt → lệnh "code" đợt 1 (`0.8.1`).
+4. Mốc 8: duyệt `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 (Q1–Q4 đã trả lời) → viết phần A (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`) → duyệt → lệnh "code" đợt 1 (`0.8.1`).
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với mục 1, 4, 6 của bản 2.1; `package-lock.json` còn 0.7.10.
 7. Còn mở ở mục D của đề xuất (chốt khi tới mốc): D1 hay Postgres, chỉ tiêu mốc 9, ai nạp nội dung game, danh sách game đầu, nhà cung cấp giọng / AI. Worksheet là repo riêng, bàn sau.
