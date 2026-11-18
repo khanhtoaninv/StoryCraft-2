@@ -2,6 +2,39 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.8.4: mốc 8 đợt 4, bản chạy thử máy chủ (phiên 24, 18/11/2026; lệnh "code đợt 4"; ĐÃ CODE, CHƯA CHẠY TEST)
+Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 4" và `KIEN-TRUC.md` mục 2, 4.4, 6.2, 8. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch; cảnh báo còn lại là của tệp cũ), `npm run build` và đóng gói Worker (`wrangler deploy --dry-run`, 20 KiB). Chưa chạy kiểm đơn vị, kiểm máy chủ, kiểm trình duyệt.
+- **Môi trường:** `wrangler` 4.164.0 cài và chạy được trên máy kiểm (Durable Object SQLite, D1, R2, WebSocket đều chạy trong `wrangler dev`). Thêm `wrangler`, `@cloudflare/workers-types` vào `devDependencies`. Không cần tài khoản Cloudflare (Q3).
+- **`server/` (mới):**
+  - `wrangler.toml`: Worker `storycraft-thu`, DO `LiveRoom` (SQLite), D1 `DB`, R2 `R2`; chỉ chạy trên máy.
+  - `src/index.ts` (Worker), mọi đường dưới `/api/thu/`: `POST buoi` (giáo viên mở buổi; buổi cũ của lớp tự kết thúc), `GET lop/<mã>` (mã lớp → 30 tên, chỉ khi lớp đang có buổi), `POST vao` (tên + PIN → mã vào phòng; sai PIN báo còn mấy lần, sai 5 lần khóa 1 phút), `GET phong/<buổi>?token=` (WebSocket, kiểm mã rồi chuyển cho `LiveRoom`), `POST buoi/<id>/ket-thuc`. Đường kiểm `kiem/su-kien`, `kiem/het-khoa` chỉ mở khi chạy với `THU_KIEM=1`.
+  - `src/liveRoom.ts`: phòng theo buổi, WebSocket ngủ đông. Tin `hello` → `welcome { serverTime, sessionId, course, rev, lastSeq }`; giáo viên nhận thêm `roster` (tên, ai đang nối) và `answers` (mọi câu trả lời đã nhận). Tin `event`: `checkEvent` + đúng người / vai / buổi của mã vào phòng; gán `t` giờ phòng (H5); ghi SQLite của phòng rồi mới `ack` (H8); trùng `actor + seq` thì không ghi, vẫn `ack`; `answer` / `submit` báo ngay cho giáo viên (`answer`); ghi thêm vào bảng `events` của D1. Kết thúc buổi: chép nhật ký thô sang R2 (`events/thu/<buổi>.ndjson.gz`), báo `ended`, đóng kết nối, hẹn xóa phòng sau 7 ngày.
+  - `src/db.ts`: lược đồ D1 tối thiểu (`classes`, `students`, `sessions`, `joins`, `events`); tự tạo bảng và nạp lớp giả ở lần chạy đầu; PIN băm SHA-256 có muối.
+  - `src/roster.ts`: lớp giả "Lớp thử 3A", mã lớp `246810`, 30 tên "Học sinh 01" … "Học sinh 30", mỗi em một PIN 4 số. `src/thuConst.ts`: hằng dùng chung với màn thử (không có tên, không có PIN).
+- **`src/core/liveSink.ts` (mới):** `LiveSink` (nơi nhận sự kiện của buổi trực tiếp): hàng đợi sự kiện chưa có `ack`, giữ cả trong IndexedDB (`IdbLiveQueue`, cơ sở dữ liệu riêng `storycraft-live`), gửi `hello` rồi gửi lại mọi sự kiện chờ theo thứ tự `seq` mỗi lần nối; mất kết nối thì nối lại sau 1, 2, 4, 8, tối đa 10 giây. `MemoryLiveQueue` cho kiểm.
+- **`src/core/events.ts`:** `SessionLog` nhận thêm `startSeq` (vào lại buổi thì `seq` đánh tiếp từ số phòng đã giữ).
+- **Màn thử ẩn `src/thu/` (mới, gỡ ở mốc 12):** `#/thu/gv`: bấm "Mở buổi" (một chạm) → mã lớp 6 số + bảng 30 học sinh (kết nối, lựa chọn, đúng / sai, "Đã nộp n/30"), "Kết thúc buổi"; tải lại trang thì vào lại đúng buổi. `#/thu/hs`: mã lớp → chọn tên → PIN → làm câu bằng **Player thật**; góc dưới hiện trạng thái kết nối và số sự kiện chờ gửi. Bài thử dựng bằng mã (`thuCourse.ts`): một câu FreeQuiz Chọn một "Con mèo kêu thế nào?" (Meo meo / Gâu gâu / Ò ó o). `main.tsx` tải màn thử bằng import động (gói riêng).
+- **Cấu hình:** `vite.config.ts` chuyển `/api` (cả WebSocket) sang `127.0.0.1:8787`; `playwright.config.ts` chạy thêm máy chủ thử (`npm run dev:server`, dữ liệu ở `.wrangler/e2e`); lệnh mới `dev:server`, `test:server`; `.wrangler/` bỏ khỏi git / lint / prettier; `server/tsconfig.json` vào `tsc -b`. `package-lock.json` cập nhật (nay khớp phiên bản app).
+- Không đổi màn soạn / dạy, dữ liệu course, schema hay `formatVersion`.
+- **Kiểm (chưa chạy):**
+  - `src/core/liveSink.test.ts`: `ack` mới gỡ khỏi hàng đợi; mất kết nối xếp hàng rồi gửi lại đúng thứ tự; nhịp nối lại 1–2–4–8–10–10 giây, nối được thì đếm lại; tải lại trang nạp lại hàng đợi và đánh `seq` tiếp; dừng hẳn không nối lại.
+  - `src/thu/thu.test.ts`: bài thử hợp lệ schema, id cố định; Player thật phát `answer` / `submit` đúng khuôn, `resp` là id đáp án; #7 lớp giả không có tên thật, sự kiện gửi đi và hàng đợi trên máy không có tên, màn thử không ghi nhật ký cục bộ của trình soạn, ranh giới `core` / `server` không import giao diện.
+  - `server/test/phong.test.ts` (`npm run test:server`; chạy `wrangler dev` thật ở cổng 8791, dữ liệu trong thư mục tạm): #4 mã lớp sai, lớp chưa có buổi, sai PIN còn 4-3-2-1 lần, lần 5 khóa 1 phút (PIN đúng cũng bị chặn, em khác không ảnh hưởng), hết khóa vào được; #1 #2 ba học sinh (giờ máy lệch 1 giờ) → giáo viên nhận đủ 3 câu đúng người, đúng lựa chọn, D1 có 9 sự kiện, `t` theo giờ máy chủ; giáo viên vào sau thấy đủ; #5 gửi 3 lần ghi 1 lần (cả sau nối lại); sự kiện mạo danh / sai khuôn bị từ chối; #6 dừng và chạy lại máy chủ giữa buổi: câu trả lời đã `ack` còn đủ, học sinh nối lại `seq` tiếp đúng; kết thúc buổi.
+  - `e2e/m8-phong.spec.ts` (4 trang): #1 giáo viên + 3 học sinh, bảng hiện đúng tên, lựa chọn, đúng / sai; #3 đếm bấm khi mở buổi (≤ 2, không gõ phím); giáo viên tải lại trang vẫn đủ bảng; mã lớp sai / PIN sai báo rõ trên màn học sinh.
+- **Tự quyết (chờ duyệt, 10 mục):**
+  1. Màn thử đặt ở `#/thu/gv`, `#/thu/hs`, thư mục `src/thu/`; gỡ khi có `/day`, `/hoc` ở mốc 12 (kế hoạch mục 10.4).
+  2. Bản thử **ghi từng sự kiện vào D1** ngay khi nhận (sau `ack`) để kiểm #2. Bản thật theo `KIEN-TRUC.md` 8.2 luật 6 (gom cuối buổi vào `session_results`); đợt 5 xem lại chi phí.
+  3. Worker **tự tạo bảng và nạp lớp giả** ở lần chạy đầu (không cần lệnh migrate riêng). Chỉ cho bản thử.
+  4. PIN băm **SHA-256 có muối** (không PBKDF2): đủ cho bản thử vì đã giới hạn 5 lần / phút; bản thật chốt ở mốc 11.
+  5. Hàng đợi sự kiện trên máy nằm ở **cơ sở dữ liệu IndexedDB riêng** `storycraft-live`, không nâng `DB_VERSION` của trình soạn.
+  6. Mở buổi mới cho lớp thì **buổi cũ còn mở tự kết thúc** (một lớp chỉ một buổi đang diễn ra).
+  7. Học sinh không phát `session.start` (A2: phát khi giáo viên mở buổi); máy giáo viên phát `session.start` / `session.end` qua cùng `LiveSink`. `net.connect` / `net.disconnect` và luật 8.2.5 (phòng ghi thay khi mất kết nối) để đợt 5.
+  8. Phòng **từ chối** sự kiện sai khuôn, sai người, sai vai hoặc sai buổi (tin `reject`), không ghi.
+  9. Đường kiểm của máy chủ (`/api/thu/kiem/*`) chỉ mở khi chạy với `THU_KIEM=1` (kiểm máy chủ bật, màn thử không bật). `kiem/het-khoa` giả "đã qua 1 phút" để kiểm hết khóa PIN mà không phải chờ.
+  10. Trình soạn vẫn nạp như cũ (import tĩnh); chỉ màn thử tách gói. Tách gói trình soạn làm ở mốc 12 cùng `/soan`, `/day`, `/hoc`, để không đổi cách nạp trang của 481 kiểm cũ.
+- **Dữ liệu cá nhân:** thu gì: 30 tên giả và PIN (băm) của lớp thử; sự kiện của buổi thử (chỉ id học sinh). Ai xem: chỉ máy kiểm (máy chủ chạy trên máy, không lên mạng). Tên chỉ ở máy chủ thử, gửi cho màn giáo viên và danh sách chọn tên; trên máy học sinh không lưu tên (hàng đợi chỉ có sự kiện). Lưu bao lâu: dữ liệu giả lập trong `.wrangler/` tới khi xóa thư mục; phòng tự xóa 7 ngày sau khi buổi kết thúc; hàng đợi trên máy tự gỡ khi có `ack`.
+- Phiên bản: `0.8.3` → `0.8.4`. Test: chưa chạy.
+
 ## Đợt 0.8.3: mốc 8 đợt 3, gói thay đổi bài giảng (phiên 24, 18/11/2026; lệnh "code đợt 3"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 483/483, trình duyệt 481/481)
 Theo `DE-XUAT-KE-HOACH-MOC-8.md` mục 5 "Đợt 3" và `KIEN-TRUC.md` mục 5. Đã chạy `tsc -b`, `eslint`, `prettier` (tệp mới / đã sửa sạch); chưa chạy kiểm.
 - **`src/core/sync.ts` (mới):** gói `CoursePack { courseId, seq, label, patches }` (JSON Patch của immer, bật `enablePatches`); giao diện `CourseSync { push, lock, unlock }`; bản cục bộ `LocalCourseSync` (giữ gói trong bộ nhớ theo bài, đếm số gói và số byte, khóa luôn cấp); `replayPacks` (áp gói như máy chủ, gói đi qua JSON như khi gửi mạng); `canon` (so hai course không phụ thuộc thứ tự khóa); `replayCheck`.
@@ -1548,3 +1581,6 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: kế hoạch mốc 8 bản 2: áp Q1 (D1 + R2 cho nhật ký thô; người dùng ước 12 GB/năm, giao tự cân nhắc), Q2 (mã lớp + PIN 4 số), Q3, Q4 (đồng ý); thêm 4 mục tiêu con M1–M4, 8 chỗ hở H1–H8, thước đo đạt / không đạt từng đợt. Chờ duyệt. Chỉ tài liệu.
 - 18/11/2026: duyệt kế hoạch mốc 8 bản 2. Viết phần A: `docs/KIEN-TRUC.md` (D1 hệ thống + mỗi trường một D1, R2, LiveRoom, CourseLock; phân quyền; hạn lưu; chi phí nháp khoảng $5–6/trường/tháng; Tự quyết K1–K8) và `docs/SU-KIEN-HOC-TAP.md` (14 hành động, có `session.start/end`; ví dụ JSON). Giá Cloudflare tra 18/11/2026. Chờ duyệt. Chỉ tài liệu.
 - 18/11/2026: duyệt phần A mốc 8 (`KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md`, Tự quyết K1–K8). Mốc 8 chờ lệnh "code" đợt 1 (`0.8.1`). Chỉ tài liệu.
+- 18/11/2026: code `0.8.1` (lớp sự kiện cục bộ) và `0.8.2` (player phát sự kiện); test xanh đơn vị 471/471, trình duyệt 481/481; 12 Tự quyết đã duyệt.
+- 18/11/2026: code `0.8.3` (gói thay đổi bài giảng); test xanh đơn vị 483/483, trình duyệt 481/481; 6 Tự quyết đã duyệt.
+- 18/11/2026: code `0.8.4` (bản chạy thử máy chủ: `server/` Worker + `LiveRoom` + D1 + R2 giả lập, `LiveSink`, màn thử `#/thu/gv`, `#/thu/hs`). Test: chưa chạy. 10 Tự quyết chờ duyệt.

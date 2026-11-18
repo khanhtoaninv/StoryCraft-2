@@ -266,7 +266,11 @@ export class SessionLog {
     private sink: EventSink,
     /** Đồng hồ (ms); kiểm tự động thay bằng đồng hồ giả. */
     readonly now: () => number = Date.now,
-  ) {}
+    /** `seq` đã dùng trước đó trong buổi (vào lại buổi trực tiếp): sự kiện mới đánh tiếp từ số này. */
+    startSeq = 0,
+  ) {
+    this.seq = startSeq;
+  }
   get isClosed() {
     return this.closed;
   }

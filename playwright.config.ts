@@ -13,10 +13,19 @@ export default defineConfig({
     baseURL: 'http://localhost:4173',
     launchOptions: { executablePath, args: ['--no-sandbox'] },
   },
-  webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    // Máy chủ thử (mốc 8 đợt 4): kiểm màn thử #/thu/gv, #/thu/hs. Dữ liệu giả lập ở .wrangler/e2e.
+    {
+      command: 'npm run dev:server -- --persist-to .wrangler/e2e',
+      url: 'http://127.0.0.1:8787/api/thu/ping',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -4,21 +4,21 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.8.3`. Bản đã kiểm xanh gần nhất: `0.8.3` (đơn vị 483/483, trình duyệt 481/481; typecheck sạch; 18/11/2026).
-- **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 chưa bắt đầu. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
-- **Việc gần nhất:** phiên 23: duyệt đóng mốc 7; kế hoạch mốc 8 và phần A đã duyệt; sửa đặc tả bản 2.2; code `0.7.35` (3 nút chèn nhãn, nhãn theo màu chữ, gõ tắt nhận dán / bộ gõ), test xanh, kiểm tay đạt.
+- **Phiên bản app:** `0.8.4` (đã code, chưa chạy test). Bản đã kiểm xanh gần nhất: `0.8.3` (đơn vị 483/483, trình duyệt 481/481; typecheck sạch; 18/11/2026).
+- **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 đang làm (đợt 1–3 xong, đợt 4 đã code). Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
+- **Việc gần nhất:** phiên 24: code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`), chưa chạy test.
 
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 0.7.32 (18/11/2026): người dùng báo đạt cả 6 việc, **trừ ký hiệu tắt** (mục 3 dưới). Chưa ghi chi tiết từng việc vào `LICH-SU.md`.
 2. Lỗi mở `0.7.21` mục 16 (chưa code; xem `LICH-SU.md`, mục 0.7.21).
 3. Ký hiệu tắt (0.7.35): người dùng kiểm tay đạt (18/11/2026). Xong; chi tiết `LICH-SU.md`, mục "Đợt 0.7.35".
-4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt. **Đợt 1 (`0.8.1`) và đợt 2 (`0.8.2`) đã code và test xanh** (`LICH-SU.md`, mục "Đợt 0.8.1", "Đợt 0.8.2"; số đo: 285 byte / sự kiện, 5 sự kiện / slide; 12 Tự quyết đã duyệt). **Đợt 3 (`0.8.3`, gói thay đổi bài giảng) đã code, test xanh, Tự quyết đã duyệt** (mục "Đợt 0.8.3"; gói trung bình 198 byte). Bước kế tiếp: đợt 4 (`0.8.4`, bản chạy thử máy chủ). Mục 10 `KIEN-TRUC.md` là số nháp, đợt 5 thay bằng số đo.
+4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt. Đợt 1–3 (`0.8.1`–`0.8.3`) đã code, test xanh, 18 Tự quyết đã duyệt (`LICH-SU.md`, mục "Đợt 0.8.1"…"Đợt 0.8.3"; số đo: 285 byte / sự kiện, 5 sự kiện / slide, gói 198 byte). **Đợt 4 (`0.8.4`, bản chạy thử máy chủ) đã code, chưa chạy test** (mục "Đợt 0.8.4"; 10 Tự quyết chờ duyệt). Bước kế tiếp: lệnh "chạy test" (đơn vị, `npm run test:server`, trình duyệt); rồi đợt 5 (`0.8.5`, đo tải, nối lại, chi phí). Mục 10 `KIEN-TRUC.md` là số nháp, đợt 5 thay bằng số đo.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
-6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với bản 2.2 (mục 1, 4, 6, 8.4.1); `package-lock.json` còn 0.7.10.
+6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với bản 2.2 (mục 1, 4, 6, 8.4.1). (`package-lock.json` đã khớp phiên bản từ 0.8.4.)
 7. Mục D lộ trình: người dùng đã duyệt (18/11/2026), trừ **game, để bàn ở mốc 16** (ai nạp nội dung, màn nào, danh sách game đầu; dữ liệu game gắn vào bài và hiện ở công cụ quản lớp, chung bảng điểm với Task / Quiz theo tự quyết đã ghi). Xem `LICH-SU.md`, mục "Duyệt mục D lộ trình". Worksheet là repo riêng, bàn sau.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- Mốc 0.6.x và kiểm tay lần 4: người dùng đã duyệt (18/11/2026). Không còn mục chờ.
+- 10 Tự quyết của đợt 0.8.4 (`LICH-SU.md`, mục "Đợt 0.8.4").
 
 ## Thảo luận chưa chốt
 - Panel "Cơ bản ↔ Nâng cao" (tạm chưa động vào); bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).
@@ -31,5 +31,5 @@
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
 
 ## Git
-- Nhánh làm việc: `claude/ecstatic-hopper-nhhdvp`. `main` đã gộp tới 0.7.35 (đóng phiên 23).
+- Nhánh làm việc: `claude/ecstatic-maxwell-hhfsbb` (commit đợt 1–4 còn ở máy, chưa đẩy). `main` đã gộp tới 0.7.35 (đóng phiên 23).
 - Nhật ký cũ ghi phiên 22 đẩy nhánh `claude/peaceful-rubin-ijrqgo`; khác nhánh hiện tại, cần báo khi mở phiên.

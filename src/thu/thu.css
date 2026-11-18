@@ -1,0 +1,111 @@
+/* Màn thử ẩn (mốc 8 đợt 4). Chỉ dùng token UI của app. */
+.thu {
+  min-height: 100vh;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: var(--ui-space-6) var(--ui-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+}
+.thu--wide {
+  max-width: 880px;
+}
+.thu-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.thu-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.thu-head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.thu-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  font-size: var(--ui-size-md);
+}
+.thu-input {
+  font: inherit;
+  font-size: 24px;
+  letter-spacing: 0.2em;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.thu-row {
+  display: flex;
+  gap: var(--ui-space-2);
+  justify-content: flex-end;
+}
+.thu-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--ui-space-2);
+  max-height: 50vh;
+  overflow: auto;
+}
+.thu-name {
+  min-height: 44px;
+}
+.thu-muted {
+  margin: 0;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+}
+.thu-error {
+  margin: 0;
+  color: var(--ui-danger);
+  font-size: var(--ui-size-md);
+}
+.thu-code {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+}
+.thu-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--ui-surface);
+  font-size: var(--ui-size-md);
+}
+.thu-table th,
+.thu-table td {
+  text-align: left;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+}
+.thu-table th {
+  color: var(--ui-textMuted);
+  font-weight: 600;
+}
+.thu-status {
+  position: fixed;
+  left: var(--ui-space-2);
+  bottom: var(--ui-space-2);
+  z-index: 50;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-textMuted);
+  font-family: var(--ui-font);
+  font-size: var(--ui-size-xs);
+  pointer-events: none;
+}

@@ -9,3 +9,5 @@ test-results/
 playwright-report/
 /s_*.png
 *.tsbuildinfo
+# máy chủ thử (wrangler / miniflare): dữ liệu giả lập
+.wrangler/

@@ -9,5 +9,12 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "eslint.config.js"]
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "e2e",
+    "eslint.config.js",
+    "server/test",
+    "server/vitest.config.ts"
+  ]
 }
