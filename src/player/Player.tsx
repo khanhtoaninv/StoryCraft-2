@@ -2,6 +2,7 @@
 // Nội dung slide dùng theme bài giảng; thanh điều khiển là khung của app nên dùng token UI.
 import {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -195,6 +196,12 @@ export function Player({
     };
   }, [rt, sound, links, events]);
 
+  const closeQuick = useCallback(() => {
+    setFullOf(null);
+    setBigNote(null);
+    rt.closeQuick();
+  }, [rt]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -246,7 +253,19 @@ export function Player({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rt, mode, onExit, quickFull, quickKey, scriptOpen, note, noteBig, anyFull, zoomFull]);
+  }, [
+    rt,
+    mode,
+    onExit,
+    quickFull,
+    quickKey,
+    scriptOpen,
+    note,
+    noteBig,
+    anyFull,
+    zoomFull,
+    closeQuick,
+  ]);
 
   const slide = rt.slide;
   const run = st.runs[st.slideId] ?? rt.run;
@@ -434,11 +453,6 @@ export function Player({
       return true;
     }
     return rt.closeTopFloat();
-  }
-  function closeQuick() {
-    setFullOf(null);
-    setBigNote(null);
-    rt.closeQuick();
   }
   const zoomObj = st.zoom ? rt.findObj(st.zoom)?.obj : null;
   const zoomItem = zoomObj ? imageItemAt(zoomObj, run.shown[zoomObj.id] ?? 0) : null;

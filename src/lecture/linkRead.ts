@@ -31,7 +31,8 @@ const EXT: Record<string, 'image' | 'pdf' | 'video' | 'audio'> = {
   flac: 'audio',
 };
 /** Các dự án Wikimedia có API HTML công khai (`/api/rest_v1/page/html/<tên bài>`). */
-const WIKI_HOST = /^([a-z-]+\.)?(m\.)?(wikipedia|wikibooks|wiktionary|wikiversity|wikivoyage|wikinews)\.org$/;
+const WIKI_HOST =
+  /^([a-z-]+\.)?(m\.)?(wikipedia|wikibooks|wiktionary|wikiversity|wikivoyage|wikinews)\.org$/;
 
 /** Phân loại liên kết để chọn cách xem lõi nội dung. */
 export function linkKind(href: string): LinkKind {

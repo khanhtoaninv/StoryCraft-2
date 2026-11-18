@@ -149,7 +149,9 @@ describe('Link nhúng', () => {
     );
     expect(embedHref('https://example.com/a')).toBe('https://example.com/a');
     // Ý kiến dùng thử 17/11/2026: thêm các dịch vụ có địa chỉ nhúng chính thức.
-    expect(embedHref('https://vimeo.com/123456789')).toBe('https://player.vimeo.com/video/123456789');
+    expect(embedHref('https://vimeo.com/123456789')).toBe(
+      'https://player.vimeo.com/video/123456789',
+    );
     expect(embedHref('https://www.loom.com/share/abc123def')).toBe(
       'https://www.loom.com/embed/abc123def',
     );
@@ -194,7 +196,9 @@ describe('Liên kết bậc 1: xem nội dung lõi (ý kiến dùng thử 17/11/
     expect(linkKind('https://x.com/s.mp3')).toMatchObject({ kind: 'audio' });
   });
   it('Wikipedia và dự án Wikimedia: lấy tên bài, bỏ bản di động', () => {
-    expect(linkKind('https://vi.wikipedia.org/wiki/H%C3%A0_N%E1%BB%99i#L%E1%BB%8Bch_s%E1%BB%AD')).toEqual({
+    expect(
+      linkKind('https://vi.wikipedia.org/wiki/H%C3%A0_N%E1%BB%99i#L%E1%BB%8Bch_s%E1%BB%AD'),
+    ).toEqual({
       kind: 'wiki',
       host: 'vi.wikipedia.org',
       title: 'Hà_Nội',
@@ -213,7 +217,10 @@ describe('Liên kết bậc 1: xem nội dung lõi (ý kiến dùng thử 17/11/
     );
   });
   it('trang khác, địa chỉ lạ: khung nhúng như cũ', () => {
-    expect(linkKind('https://example.com/a')).toEqual({ kind: 'page', src: 'https://example.com/a' });
+    expect(linkKind('https://example.com/a')).toEqual({
+      kind: 'page',
+      src: 'https://example.com/a',
+    });
     expect(linkKind('mailto:a@b.c')).toMatchObject({ kind: 'page' });
     expect(linkKind('not a url')).toMatchObject({ kind: 'page' });
   });

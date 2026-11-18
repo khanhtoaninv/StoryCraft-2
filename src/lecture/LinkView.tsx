@@ -65,7 +65,8 @@ export function embedHref(href: string): string {
   }
   if ((host === 'google.com' || host === 'maps.google.com') && u.pathname.startsWith('/maps')) {
     const q = u.searchParams.get('q') ?? u.pathname.match(/^\/maps\/place\/([^/]+)/)?.[1];
-    if (q) return `https://maps.google.com/maps?q=${encodeURIComponent(decodeURIComponent(q))}&output=embed`;
+    if (q)
+      return `https://maps.google.com/maps?q=${encodeURIComponent(decodeURIComponent(q))}&output=embed`;
   }
   return href;
 }
@@ -102,7 +103,9 @@ function WikiRead({ host, title, muted }: { host: string; title: string; muted: 
       className="lt-linkframe__read"
       data-testid="doc-link-read"
       // HTML đã lọc qua `cleanWikiHtml`: chỉ còn thẻ chữ, bảng, ảnh, liên kết có địa chỉ đầy đủ.
-      dangerouslySetInnerHTML={{ __html: `<h1>${escapeHtml(title.replace(/_/g, ' '))}</h1>${mine.html}` }}
+      dangerouslySetInnerHTML={{
+        __html: `<h1>${escapeHtml(title.replace(/_/g, ' '))}</h1>${mine.html}`,
+      }}
     />
   );
 }

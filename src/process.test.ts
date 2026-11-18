@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 const root = process.cwd();
 const statusPath = join(root, 'docs', 'TRANG-THAI.md');
 const status = readFileSync(statusPath, 'utf8');
-const pkgVersion = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }).version;
+const pkgVersion = (
+  JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
+).version;
 
 describe('tệp trạng thái mở phiên', () => {
   it('giữ dưới 6 KB để mở phiên không tốn nhiều token', () => {

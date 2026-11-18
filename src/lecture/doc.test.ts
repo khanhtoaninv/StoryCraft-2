@@ -244,7 +244,10 @@ describe('vùng soạn liền mạch: sửa xuyên khối (ý kiến dùng thử
 
   it('xóa vùng bôi từ giữa khối 1 tới giữa khối 3: gộp thành một khối loại của khối đầu', () => {
     const out = replaceAcross([...doc], 0, 3, 'Tiêu', '', ' hai');
-    expect(out).toEqual([{ t: 'h1', html: 'Tiêu hai' }, { t: 'p', html: 'Đoạn ba' }]);
+    expect(out).toEqual([
+      { t: 'h1', html: 'Tiêu hai' },
+      { t: 'p', html: 'Đoạn ba' },
+    ]);
   });
 
   it('gõ đè: chữ mới nằm giữa phần trước và phần sau (chữ thường lưu nguyên, như dữ liệu cũ)', () => {
@@ -255,7 +258,10 @@ describe('vùng soạn liền mạch: sửa xuyên khối (ý kiến dùng thử
 
   it('khối đầu là danh sách: kết quả vẫn là danh sách, tách theo dòng', () => {
     const out = replaceAcross(
-      [{ t: 'ul', items: ['a', 'b'] }, { t: 'p', html: 'c' }],
+      [
+        { t: 'ul', items: ['a', 'b'] },
+        { t: 'p', html: 'c' },
+      ],
       0,
       1,
       'a\nb',

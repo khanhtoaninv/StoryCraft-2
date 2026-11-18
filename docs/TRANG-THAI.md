@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.8.5`. Bản đã kiểm xanh gần nhất: `0.8.5` (đơn vị 500/500, máy chủ 15/15, kiểm tải xanh 3 lần, trình duyệt 484/484; typecheck sạch; 18/11/2026).
+- **Phiên bản app:** `0.8.6` (đã code, chưa chạy test; chỉ dọn lint / định dạng, không đổi hành vi). Bản đã kiểm xanh gần nhất: `0.8.5` (đơn vị 500/500, máy chủ 15/15, kiểm tải xanh 3 lần, trình duyệt 484/484; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 xong (người dùng duyệt đóng mốc 8 ngày 18/11/2026). Chưa có lệnh sang mốc 9. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
 - **Việc gần nhất:** phiên 25 (18/11/2026): ghi kiểm tay 0.7.32 và 0.7.21 mục 16 đạt, đồng bộ `QUICK-MENU.md` (chỉ tài liệu). Phiên 24 (đã đóng, 18/11/2026): code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`); code + test xanh đợt 5 (`0.8.5`, sự kiện mạng, kiểm tải, số đo vào `KIEN-TRUC.md` mục 10.5).
 

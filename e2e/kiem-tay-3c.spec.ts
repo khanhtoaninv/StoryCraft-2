@@ -17,8 +17,6 @@ import {
 test.use({ viewport: { width: 1600, height: 900 } });
 test.beforeEach(async ({ page }) => createCourse(page));
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu course đọc từ cửa kiểm không có kiểu */
-
 const panel = (page: Page) => page.getByTestId('panel');
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',

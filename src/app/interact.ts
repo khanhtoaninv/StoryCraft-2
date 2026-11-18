@@ -104,7 +104,12 @@ export function hasSelfClick(slide: Slide, objId: string, action: string): boole
 }
 
 /** Bật / tắt một trigger click tự tác động lên chính đối tượng (quick menu › Trigger). */
-export function toggleSelfClick(objId: string, action: string, label: string, value: unknown = null) {
+export function toggleSelfClick(
+  objId: string,
+  action: string,
+  label: string,
+  value: unknown = null,
+) {
   editSlide(label, (sl) => {
     const mine = (t: Trigger) =>
       t.event === 'click' && t.source === objId && t.action === action && !t.target;

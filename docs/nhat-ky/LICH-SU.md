@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.8.6: dọn cảnh báo lint và định dạng (phiên 25, 18/11/2026; lệnh "hãy xử lý" cảnh báo còn lại của mốc 8; ĐÃ CODE, CHƯA CHẠY TEST)
+Xử lý khoảng trống "lint, prettier sạch" của thước đo chung mốc 8 (7 tệp prettier cảnh báo và 2 cảnh báo eslint có từ trước mốc 8). Đã chạy `prettier --check .` (sạch), `eslint .` (0 lỗi, 0 cảnh báo), `tsc -b` (sạch); chưa chạy kiểm.
+- **Prettier:** `prettier --write` cho 7 tệp: `e2e/dot-dl-3.spec.ts`, `src/app/interact.ts`, `src/core/dongBo10.test.ts`, `src/lecture/doc.test.ts`, `src/lecture/linkRead.ts`, `src/lecture/LinkView.tsx`, `src/process.test.ts`. Chỉ đổi cách ngắt dòng, không đổi logic.
+- **`e2e/kiem-tay-3c.spec.ts`:** bỏ dòng `eslint-disable no-explicit-any` thừa (tệp không dùng `any`).
+- **`src/player/Player.tsx`:** `closeQuick` thành `useCallback([rt])` (đặt trước hiệu ứng phím) và thêm vào danh sách phụ thuộc của hiệu ứng phím. Hành vi giữ nguyên: `closeQuick` chỉ dùng hàm đặt trạng thái (ổn định) và `rt` (đã nằm trong danh sách), nên hiệu ứng không đăng ký lại thêm lần nào so với trước. Đây là chỗ duy nhất chạm mã chạy; prettier cũng ngắt lại vài dòng trong tệp này.
+- Không đổi dữ liệu course, schema hay giao diện. Tự quyết: không có.
+- Phiên bản: `0.8.5` → `0.8.6`. Test: chưa chạy.
+
 ## Ghi nhận kiểm tay mốc 7 còn mở và đồng bộ QUICK-MENU (phiên 25, 18/11/2026; chỉ tài liệu, chưa code, chưa đổi phiên bản `0.8.5`)
 - **0.7.32:** người dùng báo đã kiểm tay xong 6 việc, kết quả đạt (ký hiệu tắt đã đạt từ 0.7.35). Người dùng không gửi chi tiết từng việc nên không ghi thêm. Hai hạn chế vẫn mở: kéo thả con trong cây vào Hình; con không co theo cỡ Hình.
 - **0.7.21 mục 16** (lỗi còn mở): người dùng báo đã kiểm, kết quả đạt. Đóng mục này.
@@ -1631,3 +1639,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: code `0.8.5` (`LiveSession` ghi `net.connect` / `net.disconnect`, phòng ghi thay khi máy không báo, gửi lại hàng đợi trước `hello`, kiểm mạng `server/test/mang.test.ts`, kiểm tải `npm run test:load`). Test xanh: đơn vị 500/500, máy chủ 15/15, tải 3 lần xanh, trình duyệt 484/484; 5 Tự quyết đã duyệt; `KIEN-TRUC.md` mục 10 có số đo.
 - 18/11/2026: đóng phiên 24 (mốc 8 đợt 1–5, `0.8.1`–`0.8.5`, test xanh); đẩy nhánh `claude/ecstatic-maxwell-hhfsbb`, gộp `main`. Chờ người dùng duyệt đóng mốc 8.
 - 18/11/2026: người dùng duyệt đóng mốc 8; ghi `seq` dải riêng của phòng và thứ tự gửi lại hàng đợi trước `hello` vào `SU-KIEN-HOC-TAP.md` 2.1 / mục 3 và `KIEN-TRUC.md` 8.2.
+- 18/11/2026: code `0.8.6` (dọn 7 tệp prettier và 2 cảnh báo eslint; `Player.tsx` `closeQuick` thành `useCallback`). Test: chưa chạy.
