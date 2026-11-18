@@ -245,8 +245,8 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 1. Phòng gán `t` = giờ phòng nhận. Phòng bỏ trùng theo `actor + session + seq`, nhưng vẫn trả `ack`.
 2. Ghi bền rồi mới `ack`. Phòng khởi động lại thì đọc lại từ bộ nhớ bền, nên không mất gì đã `ack`.
 3. Dùng **WebSocket ngủ đông** (Hibernation API) để không tốn tiền thời gian chạy khi lớp im lặng.
-4. Máy giữ hàng đợi sự kiện chưa có `ack`, tự nối lại sau 1, 2, 4… tối đa 10 giây, rồi gửi lại theo thứ tự `seq`.
-5. Phòng tự ghi `net.disconnect` thay cho học sinh khi kết nối đóng mà máy không báo.
+4. Máy giữ hàng đợi sự kiện chưa có `ack`, tự nối lại sau 1, 2, 4… tối đa 10 giây, rồi gửi lại theo thứ tự `seq` **trước** khi gửi `hello` (để phòng biết máy đã tự báo mất kết nối chưa).
+5. Phòng tự ghi `net.disconnect` thay cho học sinh khi kết nối đóng mà máy không báo (lúc em vào lại hoặc lúc kết thúc buổi; `seq` dải riêng của phòng, xem `SU-KIEN-HOC-TAP.md` 2.1).
 6. Kết thúc buổi:
    - ghi `session.end`
    - chép nhật ký thô sang R2

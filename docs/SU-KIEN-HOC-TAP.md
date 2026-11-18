@@ -27,7 +27,7 @@
 |---|---|---|---|
 | `v` | số | có | Phiên bản khuôn. Bản này: `1` |
 | `id` | chuỗi | có | Id duy nhất của sự kiện (`ev_…`, theo `newId`) |
-| `seq` | số | có | Số thứ tự trên **máy phát**, tăng dần trong buổi, bắt đầu từ 1. Dùng để bỏ trùng khi gửi lại (`actor + session + seq` là duy nhất) |
+| `seq` | số | có | Số thứ tự trên **máy phát**, tăng dần trong buổi, bắt đầu từ 1. Dùng để bỏ trùng khi gửi lại (`actor + session + seq` là duy nhất). Sự kiện **phòng ghi thay** cho máy (`net.disconnect`, `x.by = "server"`) dùng dải riêng, từ 1.000.000.001 trở lên, để không trùng `seq` của máy |
 | `tc` | số | có | Giờ máy phát (ms từ 1970) |
 | `t` | số | máy chủ điền | Giờ máy chủ lúc phòng nhận. Bản cục bộ để `null`. Báo cáo sắp thứ tự theo `t`, nếu không có thì theo `tc` |
 | `actor` | chuỗi | có | Id người làm. Trước mốc 11: `"local"` |
@@ -91,7 +91,7 @@ Ghi chú:
 - **`answer` và `submit`:**
   - Câu chấm ngay khi chọn (Chọn một không có nút Nộp, Quiz vùng bấm) phát cả hai, `answer` trước rồi `submit`.
   - Câu có nút Nộp phát `answer` mỗi lần đổi lựa chọn và phát `submit` khi bấm Nộp.
-- **`net.*`** chỉ có ở buổi trực tiếp (từ đợt 4). Bản cục bộ không phát.
+- **`net.*`** chỉ có ở buổi trực tiếp (từ đợt 4). Bản cục bộ không phát. Máy ghi `net.connect` mỗi lần phòng trả `welcome` và `net.disconnect` (`by: "client"`) mỗi lần mất kết nối sau khi đã nối. Máy không báo được thì phòng ghi thay (`by: "server"`; `tc` = `t` = giờ phòng thấy kết nối đóng).
 
 ## 4. Cách tính `ms` và `attempt`
 

@@ -1624,3 +1624,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: code `0.8.4` (bản chạy thử máy chủ: `server/` Worker + `LiveRoom` + D1 + R2 giả lập, `LiveSink`, màn thử `#/thu/gv`, `#/thu/hs`). Test xanh: đơn vị 495/495, máy chủ 12/12, trình duyệt 484/484; 10 Tự quyết đã duyệt.
 - 18/11/2026: code `0.8.5` (`LiveSession` ghi `net.connect` / `net.disconnect`, phòng ghi thay khi máy không báo, gửi lại hàng đợi trước `hello`, kiểm mạng `server/test/mang.test.ts`, kiểm tải `npm run test:load`). Test xanh: đơn vị 500/500, máy chủ 15/15, tải 3 lần xanh, trình duyệt 484/484; 5 Tự quyết đã duyệt; `KIEN-TRUC.md` mục 10 có số đo.
 - 18/11/2026: đóng phiên 24 (mốc 8 đợt 1–5, `0.8.1`–`0.8.5`, test xanh); đẩy nhánh `claude/ecstatic-maxwell-hhfsbb`, gộp `main`. Chờ người dùng duyệt đóng mốc 8.
+- 18/11/2026: người dùng duyệt đóng mốc 8; ghi `seq` dải riêng của phòng và thứ tự gửi lại hàng đợi trước `hello` vào `SU-KIEN-HOC-TAP.md` 2.1 / mục 3 và `KIEN-TRUC.md` 8.2.
