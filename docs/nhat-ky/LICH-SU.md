@@ -10,6 +10,7 @@ Theo `SPEC.md` bản 2.2 §3 "Ký hiệu tắt" và §8.4.1 mục 3 (mục "Sử
 - **Kiểm (chưa chạy):** `e2e/y-kien-22.spec.ts`: sửa kiểm 0.7.32 (nền ô số = màu chữ, không còn = màu chủ đạo); thêm 3 kiểm: 3 nút (số tự tăng, bôi đen, Ctrl Z), nhãn đổi theo màu chữ và chữ trong ô tương phản, `insertText` cả cụm `[3]` `[T4]` `(c)` và Backspace trả chữ thô.
 - **Tự quyết (chờ duyệt):** (1) Dán nhiều ký hiệu một lần chỉ đổi ký hiệu cuối; lý do: đơn giản, khớp "ngay trước con trỏ". (2) Chữ trong ô chọn giữa giấy và mực của theme (`paper`, `ink`), không dùng mã màu cứng. (3) Bộ gõ gán `[` `]` thành ơ, ư thì không có `]` để nhận; người dùng dùng nút. (4) Chưa nối vào Hình / Card / Quiz Card (như cũ).
 - **Kết quả chạy test (18/11/2026):** lần 1 đỏ 2 ca (đơn vị 448/449, trình duyệt 475/476). (1) `tokens.test.ts`: `RichText.tsx` còn chuỗi dạng hàm màu `rgb(...)` (trong mã đọc màu và trong chú thích): viết lại không dùng chuỗi đó. (2) Kiểm mới "nhãn đổi theo màu chữ": Chrome không tô màu vào nhãn (khối không sửa được) khi bôi màu; sửa ở `richEdit.ts`: `colorChips` bọc từng nhãn trong vùng bôi bằng thẻ màu, `uncolorChips` tháo khi "Bỏ định dạng". Lần 2 xanh: đơn vị 449/449, trình duyệt 476/476, `tsc` sạch. Hai sửa này làm sau lệnh "chạy test", chưa đổi số phiên bản (vẫn `0.7.35`).
+- **Kiểm tay (18/11/2026):** người dùng báo "ok rồi": ký hiệu tắt 0.7.35 đạt. Các "Tự quyết" (1)–(4) của đợt này coi như được chấp nhận theo đề xuất.
 - Phiên bản: `0.7.35`.
 
 ## Sửa đặc tả bản 2.2 (phiên 23, 18/11/2026; lệnh "cho sửa đặc tả"; chỉ tài liệu, chưa code, chưa đổi phiên bản)

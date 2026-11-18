@@ -11,7 +11,7 @@
 ## Việc dở dang (bước kế tiếp)
 1. Kiểm tay 0.7.32 (18/11/2026): người dùng báo đạt cả 6 việc, **trừ ký hiệu tắt** (mục 3 dưới). Chưa ghi chi tiết từng việc vào `LICH-SU.md`.
 2. Lỗi mở `0.7.21` mục 16 (chưa code; xem `LICH-SU.md`, mục 0.7.21).
-3. **Ký hiệu tắt (0.7.35, đã chạy test xanh):** 3 nút chèn nhãn trên thanh Text / Nút, nhãn theo màu chữ, gõ tắt nhận cả dán / bộ gõ. Bước kế tiếp: người dùng kiểm tay lại (nút chèn, đổi màu chữ, dán). Chi tiết `LICH-SU.md`, mục "Đợt 0.7.35". Kiểm tay 0.7.32 các việc còn lại: người dùng báo đều ổn.
+3. Ký hiệu tắt (0.7.35): người dùng kiểm tay đạt (18/11/2026). Xong; chi tiết `LICH-SU.md`, mục "Đợt 0.7.35".
 4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt; chờ lệnh "code" đợt 1 (`0.8.1`, lớp sự kiện cục bộ). Mục 10 `KIEN-TRUC.md` là số nháp, đợt 5 thay bằng số đo.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với bản 2.2 (mục 1, 4, 6, 8.4.1); `package-lock.json` còn 0.7.10.
