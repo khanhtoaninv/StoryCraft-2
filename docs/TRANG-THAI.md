@@ -15,11 +15,10 @@
 4. Mốc 8 (kế hoạch `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 đã duyệt): phần A đã duyệt; chờ lệnh "code" đợt 1 (`0.8.1`, lớp sự kiện cục bộ). Mục 10 `KIEN-TRUC.md` là số nháp, đợt 5 thay bằng số đo.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 6. Việc nhỏ: đồng bộ `docs/QUICK-MENU.md` với bản 2.2 (mục 1, 4, 6, 8.4.1); `package-lock.json` còn 0.7.10.
-7. Còn mở ở mục D của đề xuất (chốt khi tới mốc): D1 hay Postgres, chỉ tiêu mốc 9, ai nạp nội dung game, danh sách game đầu, nhà cung cấp giọng / AI. Worksheet là repo riêng, bàn sau.
+7. Mục D lộ trình: người dùng đã duyệt (18/11/2026), trừ **game, để bàn ở mốc 16** (ai nạp nội dung, màn nào, danh sách game đầu; dữ liệu game gắn vào bài và hiện ở công cụ quản lớp). Xem `LICH-SU.md`, mục "Duyệt mục D lộ trình". Worksheet là repo riêng, bàn sau.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- Mốc 0.6.x còn chờ: 0.6.16–0.6.19 và "kiểm tay lần 4" (không thuộc mốc 7).
-- Gợi ý: phiên sau đọc từng mục khi người dùng bắt đầu duyệt, không đọc trước.
+- Mốc 0.6.x và kiểm tay lần 4: người dùng đã duyệt (18/11/2026). Không còn mục chờ.
 
 ## Thảo luận chưa chốt
 - Panel "Cơ bản ↔ Nâng cao" (tạm chưa động vào); bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).

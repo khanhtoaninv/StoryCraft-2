@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt mục D lộ trình và ghi nhận ý định về game (phiên 24, 18/11/2026; chỉ tài liệu, chưa code, chưa đổi phiên bản)
+- **Duyệt:** mục 0.6.x còn chờ (0.6.16–0.6.19) và "kiểm tay lần 4": người dùng báo đã duyệt. Mục D của `DE-XUAT-LO-TRINH-HE-THONG.md`: đồng ý toàn bộ **trừ mục game** (xem dưới): D1 + R2 không dùng Postgres (đã chốt ở Q1 kế hoạch mốc 8), học sinh vào bằng mã lớp + PIN (Q2), chu kỳ chụp ảnh và thời hạn lưu do trường đặt, nhà cung cấp giọng / AI (chốt ở mốc 15), chỉ tiêu mốc 9 (chốt ở mốc 9), worksheet (repo riêng, bàn sau), bốn "Tự quyết" (nét vẽ theo buổi và slide / Task; tài nguyên giáo viên tự thêm gắn giáo viên + bài; nội dung game nạp bằng bảng và Excel; sáu tính năng "một chạm").
+- **Game: để dành bàn ở mốc 16.** Chưa chốt: ai nạp nội dung game cho từng bài (người soạn bài hay đội nội dung công ty); game chạy ở màn chiếu, máy học sinh hay cả hai; danh sách game đầu tiên. Bốn "Tự quyết" nói trên được duyệt nhưng phần (3) về cách nạp nội dung game (bảng + Excel) vẫn nằm trong chủ đề cần xem lại khi bàn mốc 16.
+- **Ý định mới của người dùng về game (để bàn ở mốc 16):** game được thiết kế độc lập với bài giảng (khuôn nội dung riêng, luật riêng), nhưng vì thuộc cùng set với bài giảng nên **dữ liệu chơi game được ghi nhận gắn vào nội dung bài giảng** (theo id bài) và **hiển thị được trên thanh công cụ quản lớp** (12b), cạnh dữ liệu của chính bài. Đối chiếu `KE-HOACH-DUNG.md` mốc 16: đã có "kết quả vào bảng điểm" và "tự vào set của bài"; điều cần làm rõ thêm khi bàn: kết quả game nằm cùng một dòng thời gian / bảng điểm với Task, Quiz của bài hay tách mục riêng; xem theo bài, theo học sinh, theo nhóm.
+- **Đề nghị sửa đặc tả (chờ bàn ở mốc 16, chưa sửa `SPEC.md`):** §16–§20 và mốc 16 bổ sung nguyên tắc "dữ liệu game gắn với bài giảng cùng set và hiện trong công cụ quản lớp".
+- Phiên bản: `0.7.35` (không đổi). Test: không chạy.
+
 ## Đợt 0.7.35: ký hiệu tắt, nút chèn nhãn và nhãn theo màu chữ (phiên 23, 18/11/2026; lệnh "code đi"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 449/449, trình duyệt 476/476)
 Theo `SPEC.md` bản 2.2 §3 "Ký hiệu tắt" và §8.4.1 mục 3 (mục "Sửa đặc tả bản 2.2" bên dưới). Đã chạy `tsc -b`, `eslint`, `prettier` sạch; chưa chạy kiểm đơn vị / trình duyệt.
 - **3 nút trên thanh định dạng của Text và Nút** (`Stage.tsx` `TextBar`, tham số `tags`; `data-testid` `tag-box`, `tag-task`, `tag-ans`): `richEdit.insertTag(kind, theme)` chèn nhãn tại con trỏ bằng `execCommand('insertHTML')` (một bước hoàn tác); đang bôi đen thì chữ bôi thành nội dung nhãn; trống thì `nextTagText`: số lớn nhất + 1, "Task n" lớn nhất + 1, chữ cái kế tiếp (z rồi a).
