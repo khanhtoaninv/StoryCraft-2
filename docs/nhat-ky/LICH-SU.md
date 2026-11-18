@@ -1641,3 +1641,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026: đóng phiên 24 (mốc 8 đợt 1–5, `0.8.1`–`0.8.5`, test xanh); đẩy nhánh `claude/ecstatic-maxwell-hhfsbb`, gộp `main`. Chờ người dùng duyệt đóng mốc 8.
 - 18/11/2026: người dùng duyệt đóng mốc 8; ghi `seq` dải riêng của phòng và thứ tự gửi lại hàng đợi trước `hello` vào `SU-KIEN-HOC-TAP.md` 2.1 / mục 3 và `KIEN-TRUC.md` 8.2.
 - 18/11/2026: code `0.8.6` (dọn 7 tệp prettier và 2 cảnh báo eslint; `Player.tsx` `closeQuick` thành `useCallback`). Test xanh: đơn vị 500/500, máy chủ 15/15, trình duyệt 484/484.
+- 18/11/2026: đóng phiên 25 (kiểm tay mốc 7 còn mở đạt, đồng bộ `QUICK-MENU.md`, dọn lint `0.8.6` test xanh); đẩy nhánh, gộp `main`.

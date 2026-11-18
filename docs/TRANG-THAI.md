@@ -6,7 +6,7 @@
 ## Bàn giao
 - **Phiên bản app:** `0.8.6` (chỉ dọn lint / định dạng). Bản đã kiểm xanh gần nhất: `0.8.6` (đơn vị 500/500, máy chủ 15/15, trình duyệt 484/484; kiểm tải xanh 3 lần ở 0.8.5; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–7 xong (người dùng duyệt đóng mốc 7 ngày 18/11/2026). Mốc 8 xong (người dùng duyệt đóng mốc 8 ngày 18/11/2026). Chưa có lệnh sang mốc 9. Lộ trình mốc 8–17 và kế hoạch chi tiết mốc 8 đã duyệt 18/11/2026; `SPEC.md` bản 2.2 (đã áp đề nghị 0.7.23, 0.7.24 và ký hiệu tắt, 18/11/2026).
-- **Việc gần nhất:** phiên 25 (18/11/2026): ghi kiểm tay 0.7.32 và 0.7.21 mục 16 đạt, đồng bộ `QUICK-MENU.md` (chỉ tài liệu). Phiên 24 (đã đóng, 18/11/2026): code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`); code + test xanh đợt 5 (`0.8.5`, sự kiện mạng, kiểm tải, số đo vào `KIEN-TRUC.md` mục 10.5).
+- **Việc gần nhất:** phiên 25 (đã đóng, 18/11/2026): ghi kiểm tay 0.7.32 và 0.7.21 mục 16 đạt, đồng bộ `QUICK-MENU.md` (chỉ tài liệu). Phiên 24 (đã đóng, 18/11/2026): code + test xanh đợt 1–3 mốc 8 (`0.8.1`–`0.8.3`); code + test xanh đợt 4 (`0.8.4`, máy chủ thử `server/`, màn thử `#/thu/gv`, `#/thu/hs`); code + test xanh đợt 5 (`0.8.5`, sự kiện mạng, kiểm tải, số đo vào `KIEN-TRUC.md` mục 10.5).
 
 ## Việc dở dang (bước kế tiếp)
 1. (Đã xong 18/11/2026) Kiểm tay 0.7.32 và lỗi 0.7.21 mục 16: người dùng báo đạt; xem `LICH-SU.md`, mục "Ghi nhận kiểm tay mốc 7 còn mở".
@@ -31,5 +31,5 @@
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
 
 ## Git
-- Nhánh làm việc: `claude/ecstatic-maxwell-hhfsbb`. Đóng phiên 24: đã đẩy nhánh và gộp `main` (tiến thẳng) tới `0.8.5`.
+- Nhánh làm việc: `claude/ecstatic-maxwell-hhfsbb`. Đóng phiên 24 và 25: đã đẩy nhánh và gộp `main` (tiến thẳng) tới `0.8.6`.
 - Nhật ký cũ ghi phiên 22 đẩy nhánh `claude/peaceful-rubin-ijrqgo`; khác nhánh hiện tại, cần báo khi mở phiên.
