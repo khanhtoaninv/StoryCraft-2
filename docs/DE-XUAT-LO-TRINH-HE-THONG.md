@@ -18,6 +18,11 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 8. **Lesson plan:** app có sẵn lesson plan chung (người soạn viết, như hiện nay); giáo viên điều chỉnh cho lớp mình **trong Take note**. Không có quy trình tổ chuyên môn duyệt bài.
 9. **Thứ tự:** kiến trúc hệ thống làm **ngay sau khi đóng mốc 7**, trước chuẩn hóa thao tác.
 10. **Phạm vi là bài giảng trên lớp:** công cụ để giáo viên và học sinh tương tác trực tiếp trong giờ học. **Không có bài tập về nhà**, không giao bài, không có học sinh tự học ngoài buổi dạy. Mọi dữ liệu học sinh đều sinh ra trong một buổi dạy do giáo viên mở.
+11. **Nhịp học:** mọi thao tác trong giờ phải ngắn; thao tác nhiều làm giảm nhịp học và hứng thú. Chỉ nhận tính năng thiết thực, khả thi (xem luật "một chạm" ở nguyên tắc chung).
+12. **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng** (không thuộc dữ liệu course, không theo theme bài), nhưng **nối dữ liệu** với bài để thu và hiển thị. Hai nhóm: **Trình chiếu** (bút, vẽ, đèn soi…) và **Quản lớp** (bảng điểm, kết quả làm bài). Quản lớp bám **dữ liệu lớp** (học sinh, nhóm) và **dữ liệu buổi học** (bước của buổi, bài giảng, tài nguyên).
+13. **Tài nguyên của buổi** có hai loại: **đi kèm bài giảng** (người soạn gắn vào bài) và **giáo viên tự thêm** (lấy từ kho tài nguyên của công ty, hoặc từ bên ngoài bằng tệp / link).
+14. **Bảng điểm linh hoạt:** gộp chung điểm tự chấm và điểm cộng tay, đồng thời xem tách được theo từng hoạt động; theo cá nhân và theo nhóm.
+15. **Worksheet:** bàn sau; chủ sản phẩm có repo riêng, sẽ bàn tích hợp sau (ngoài lộ trình này).
 
 ---
 
@@ -29,6 +34,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 - **App vẫn chạy cục bộ** (không đăng nhập, IndexedDB) cho tới khi mốc 11 xong; giáo viên dùng thử không bị gián đoạn.
 - **Trợ năng và hiệu năng** (mốc 9 cũ) rải vào từng mốc: thành phần mới phải dùng được bằng bàn phím, tương phản AA, có nhãn cho nút chỉ có icon; không làm chậm các chỉ tiêu hiệu năng đã đạt.
 - **Dữ liệu cá nhân:** mỗi mốc có thu hoặc hiện dữ liệu học sinh / giáo viên phải ghi rõ: thu gì, ai xem được, lưu bao lâu.
+- **Luật "một chạm" trong giờ học:** trong buổi dạy, mỗi thao tác của giáo viên tối đa **2 lần bấm và 5 giây**, không gõ phím, không mở bảng cài đặt. Việc gì cần thiết lập (chia nhóm, chọn tài nguyên, cấu hình bảng điểm) làm **trước giờ** hoặc để hệ thống tự làm. Mỗi tính năng dùng trong giờ ghi rõ số bấm; kiểm tự động giữ con số này trong bộ hồi quy.
 
 ### Mốc 7 · Đóng mốc (đang dở)
 **Làm:** kiểm tay FreeQuiz `0.7.28` và Audio `0.7.29`; sửa hai kiểm chập chờn (`icon-note.spec.ts:43`, `dung-thu-1.spec.ts` B1-05); duyệt và áp các mục "Tự quyết" và "Đề nghị sửa đặc tả" đang chờ.
@@ -41,7 +47,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
    - Hạ tầng Cloudflare: Pages (app), Workers (API), D1 hoặc Postgres qua Hyperdrive (dữ liệu quan hệ; chọn sau khi ước lượng dung lượng nhật ký sự kiện, D1 giới hạn dung lượng mỗi cơ sở dữ liệu), R2 (ảnh, âm, video, bản ghi lớp), Durable Objects (mỗi buổi dạy trực tiếp là một phòng).
    - Ba ứng dụng trên cùng mã nguồn: **trình soạn**, **màn dạy của giáo viên**, **màn học của học sinh**; dùng chung một **player** (phần chạy bài).
    - Môi trường: phát triển, thử, chạy thật; sao lưu và khôi phục.
-2. **Mô hình dữ liệu máy chủ:** Trường › Khối › Lớp; Người dùng và vai trò (quản trị trường, người soạn, giáo viên, học sinh); Bài giảng (bản gốc, `rev`, trạng thái Nháp / Hoàn thành theo §11.3); Giáo trình; **Buổi dạy** (giáo viên, lớp, bài, `rev` lúc dạy, giờ bắt đầu / kết thúc); Take note theo tài khoản; Đồng ý (ai đồng ý gì, khi nào); Nhật ký truy cập dữ liệu nhạy cảm.
+2. **Mô hình dữ liệu máy chủ:** Trường › Khối › Lớp; Người dùng và vai trò (quản trị trường, người soạn, giáo viên, học sinh); Bài giảng (bản gốc, `rev`, trạng thái Nháp / Hoàn thành theo §11.3); Giáo trình; **Buổi dạy** (giáo viên, lớp, bài, `rev` lúc dạy, giờ bắt đầu / kết thúc, tài nguyên của buổi, nét vẽ, điểm); **Tài nguyên** (đi kèm bài / giáo viên tự thêm; tệp hoặc link; kho công ty); Take note theo tài khoản; Đồng ý (ai đồng ý gì, khi nào); Nhật ký truy cập dữ liệu nhạy cảm.
 3. **Chuẩn sự kiện học tập** `docs/SU-KIEN-HOC-TAP.md` (kiểu xAPI rút gọn): mỗi sự kiện gồm ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Danh sách hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu).
 4. **Player phát sự kiện theo chuẩn** ngay trong app hiện tại (ghi vào bộ nhớ cục bộ), để mọi đối tượng làm ở mốc 9–10 đã phát đúng khuôn.
 5. **Đồng bộ dữ liệu bài giảng:** thiết kế cách gửi chuỗi lệnh của hàm chỉnh sửa trung tâm (§1.4) lên máy chủ; xử lý khi hai người sửa cùng bài (mức tối thiểu: khóa bài khi đang có người sửa).
@@ -86,19 +92,30 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 7. **Đồng ý:** chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó.
 **Hoàn thành khi:** người dùng trường A không thấy dữ liệu trường B (kiểm tự động theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa bài trên máy này, mở ở máy khác thấy ngay; mất mạng khi soạn thì giữ thay đổi và gửi khi có mạng lại; course cục bộ cũ đưa lên không mất dữ liệu; sao lưu và khôi phục thử thành công.
 
-### Mốc 12 · Lớp học trực tiếp
-**Mục tiêu:** giáo viên dạy, học sinh làm bài trên máy mình, dữ liệu về ngay.
-**Làm:**
-1. **Mở buổi dạy:** giáo viên chọn lớp và bài (từ Kho bài / Giáo trình) → tạo buổi; học sinh vào buổi từ màn học; **tải trước** tài nguyên của bài lên máy học sinh trước giờ học.
-2. **Chế độ điều khiển** (giáo viên chuyển bất cứ lúc nào):
-   - **Theo giáo viên:** máy học sinh hiện đúng slide / Task giáo viên đang chiếu;
-   - **Tự làm:** giáo viên mở một Task / bài tập, học sinh làm theo tốc độ riêng;
-   - **Khóa màn:** máy học sinh tạm tối, chờ giáo viên.
-3. **Bảng lớp** (màn giáo viên, cạnh công cụ trình chiếu): ai online / mất kết nối, ai đang ở đâu, ai xong, tỉ lệ đúng từng câu theo thời gian thực; bấm một học sinh xem chi tiết.
-4. **Công cụ dạy** (§10.3, hiện là KHUNG): gọi tên ngẫu nhiên, chia nhóm, thi đấu nhóm / bảng xếp hạng, chiếu câu trả lời của một học sinh lên màn chung (ẩn tên tùy chọn), chấm nhanh / khen thưởng, bút vẽ, đèn soi.
-5. **Mạng chập chờn:** máy học sinh giữ câu trả lời và gửi lại; nối lại thì về đúng chỗ của buổi.
-6. Mọi tương tác ghi thành sự kiện theo chuẩn (mốc 8), gắn buổi dạy.
-**Hoàn thành khi:** buổi 40 học sinh chạy ổn định 45 phút (kiểm tải tự động); chuyển slide của giáo viên tới máy học sinh dưới 1 giây; câu trả lời tới bảng lớp dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mỗi công cụ dạy có kiểm trình duyệt; sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm (kiểm đối chiếu).
+### Mốc 12 · Công cụ giảng bài và lớp học trực tiếp
+**Mục tiêu:** khi lên lớp, giáo viên có một **thanh công cụ giảng bài** nằm ngoài bài giảng, nối dữ liệu với bài và với lớp; học sinh làm bài trên máy mình, dữ liệu về ngay. Mọi thao tác trong giờ theo luật "một chạm".
+Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dùng ngay với máy chiếu như hiện nay).
+
+#### 12a · Thanh công cụ giảng bài và nhóm Trình chiếu
+1. **Thanh công cụ** (§10.3, hiện là KHUNG): lớp ngoài bài giảng, thuộc giao diện app (§1.2, không dùng token theme bài); cơ chế đăng ký công cụ; nhận sự kiện từ player; ẩn / hiện bằng 1 bấm, không che nội dung chính.
+2. **Trình chiếu:** bút (màu, cỡ), bút dạ quang, tẩy / xóa hết, đèn soi, phóng to vùng, màn đen / trắng tạm.
+3. **Nét vẽ** (tự quyết, xem mục D): lưu **theo buổi và theo slide / Task**, không vào dữ liệu course; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide. Khi có ghi lớp học (mốc 14), nét vẽ xem lại được cùng dòng thời gian.
+**Hoàn thành khi:** mỗi công cụ bật bằng 1 bấm (kiểm số bấm); vẽ không làm chậm bài (≥ 50 khung hình / giây trên slide 200 đối tượng); nét vẽ không lọt vào course hay tệp xuất; chuyển đi rồi quay lại slide thấy lại nét vẽ.
+
+#### 12b · Quản lớp và lớp học trực tiếp
+1. **Đăng ký buổi dạy (trước giờ):** giáo viên chọn lớp và bài (theo Giáo trình: Unit › bài, hoặc Kho bài) → hệ thống lấy bài giảng và **tài nguyên đi kèm**; giáo viên **thêm tài nguyên** từ kho công ty hoặc từ ngoài (tệp / link). Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, buổi sau dạy bài đó thì có sẵn (tự quyết, mục D). Chia nhóm làm ở bước này, không làm trong giờ.
+2. **Vào lớp bằng QR:** giáo viên bấm "Bắt đầu" → màn chiếu hiện QR và mã lớp; học sinh quét là vào đúng buổi; bài đã **tải trước**; kiểm tự động mạng, mic.
+3. **Hai màn tách nhau:** màn chiếu chỉ hiện bài (và bảng điểm khi giáo viên bấm chiếu); máy giáo viên hiện thanh công cụ và bảng lớp. Tên học sinh trả lời sai không lên màn chung.
+4. **Chế độ điều khiển** (1 bấm để chuyển): **Theo giáo viên** (máy học sinh hiện đúng slide / Task đang chiếu); **Tự làm** (học sinh làm Task theo tốc độ riêng, trong buổi); **Khóa màn**.
+5. **Bảng lớp:** ai online / mất kết nối, ai đang ở đâu, thanh "đã trả lời 32/40", tỉ lệ đúng từng câu theo thời gian thực; bấm một học sinh xem kết quả làm bài.
+6. **Bước của buổi:** thanh tiến trình theo cấu trúc bài (slide, Task) và Lesson plan; giáo viên thấy đang ở bước nào; bấm 1 lần mở tài nguyên của bước.
+7. **Kết quả tự hiện sau mỗi câu:** hết giờ hoặc đủ người trả lời thì câu tự đóng, biểu đồ đúng / sai hiện lên màn chiếu; giáo viên bấm 1 lần để đóng sớm.
+8. **Hỏi nhanh không cần soạn:** bấm "Hỏi nhanh" → chọn A/B/C/D hoặc Đúng/Sai; giáo viên nói câu hỏi, học sinh bấm trên máy; có dữ liệu như câu soạn sẵn.
+9. **Bảng điểm linh hoạt:** gộp điểm tự chấm (Quiz, FreeQuiz, game, Hỏi nhanh) và điểm cộng tay (**khen thưởng 1 chạm** vào tên học sinh / nhóm); xem **tổng** hoặc **theo từng hoạt động**; theo cá nhân và theo nhóm; bấm 1 lần chiếu lên màn chung.
+10. **Công cụ 1 chạm khác:** gọi tên ngẫu nhiên; chiếu câu trả lời của một học sinh lên màn chung (ẩn tên tùy chọn).
+11. **Sự cố tự xử lý:** học sinh mất mạng, tải lại trang, vào muộn thì tự về đúng chỗ của buổi; máy học sinh giữ câu trả lời và gửi lại; giáo viên không phải dừng lớp.
+12. Mọi tương tác, điểm, khen thưởng ghi thành sự kiện theo chuẩn (mốc 8), gắn buổi dạy và hoạt động.
+**Hoàn thành khi:** từ lúc bấm "Bắt đầu" tới khi 40 học sinh vào buổi dưới 1 phút; buổi 40 học sinh ổn định 45 phút (kiểm tải tự động); chuyển slide tới máy học sinh và câu trả lời tới bảng lớp đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm" (kiểm số bấm); bảng điểm tổng bằng tổng theo hoạt động (kiểm đối chiếu); sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm.
 
 ### Mốc 13 · Báo cáo buổi dạy
 **Mục tiêu:** sau mỗi buổi, giáo viên biết lớp đã học thế nào để điều chỉnh buổi sau; nhà trường có số liệu đúng và đủ cho phân tích (mốc 17). Báo cáo chỉ lấy từ dữ liệu trong buổi dạy (không có bài về nhà).
@@ -143,7 +160,8 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 **Làm:**
 1. Game là **mẫu có tham số** (mốc 10) dựng trên FreeQuiz, trigger, biến, timer: ví dụ ghép thẻ, đua trả lời nhanh, bánh xe may mắn, ô chữ, lật thẻ trí nhớ, chọn đúng sai theo thời gian.
 2. Game chạy được cả **trên màn chiếu chung** và **trên máy học sinh trong buổi trực tiếp** (thi đấu nhóm, bảng xếp hạng của mốc 12).
-3. Game phát sự kiện theo chuẩn.
+3. Game phát sự kiện theo chuẩn, điểm vào bảng điểm của buổi.
+4. Chỉ nhận game **khởi động được bằng 1 bấm** và chơi trọn **dưới 5 phút**; game cần giải thích luật lâu thì không làm.
 **Hoàn thành khi:** có ít nhất 8 game; mỗi game dựng từ mẫu bằng cách điền ô thay trong dưới 5 phút; mỗi game có kiểm trình duyệt ở cả hai chế độ; kết quả game vào báo cáo.
 
 ### Mốc 17 · Phân tích chất lượng (làm sau)
@@ -153,7 +171,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 
 ### Thứ tự phụ thuộc
 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17.
-Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 10 và 12; 13 và 14 làm song song được sau 12. Mốc 14 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
+Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 10 và 12; 13 và 14 làm song song được sau 12. **12a** chỉ cần mốc 9 (không cần máy chủ), có thể làm sớm để giáo viên dùng ngay. Mốc 14 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
 
 ### Đối chiếu với mốc 8, 9 cũ
 | Việc cũ | Mốc mới |
@@ -173,9 +191,9 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 3. **§0.3 Ngoài phạm vi:** bỏ "backend, tài khoản, đồng bộ nhiều máy" và "công cụ giáo viên khi dạy … ngoài phần KHUNG"; thêm: **bài tập về nhà, giao bài, học sinh tự học ngoài buổi dạy**; chế độ không mạng hoàn toàn, mạng nội bộ; cổng phụ huynh.
 4. **§0.4 Thuật ngữ:** thêm Trường, Lớp, Buổi dạy, Màn học (học sinh), Màn dạy (giáo viên), Player, Sự kiện học tập, Bản ghi lớp, Đồng ý.
 5. **§6.12 Take note:** lưu theo tài khoản trên máy chủ (bỏ "khi app chưa có tài khoản" sau mốc 11); ghi rõ Take note là nơi giáo viên điều chỉnh lesson plan chung cho lớp mình.
-6. **§10 Trình dạy:** thêm chế độ "Dạy trực tiếp" (Theo giáo viên / Tự làm / Khóa màn), bảng lớp, màn học sinh; §10.3 bỏ KHUNG, liệt kê công cụ dạy của mốc 12.
+6. **§10 Trình dạy:** thêm chế độ "Dạy trực tiếp" (Theo giáo viên / Tự làm / Khóa màn), bảng lớp, màn học sinh; §10.3 bỏ KHUNG: **thanh công cụ giảng bài** là lớp ngoài bài giảng, nhóm Trình chiếu và Quản lớp, nối dữ liệu với Buổi dạy (mốc 12); thêm luật "một chạm" trong giờ học.
 7. **§11 Lưu trữ:** lưu trên máy chủ; Kho bài, Giáo trình theo trường; tải trước bài; giữ câu trả lời khi mất mạng.
-8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp**, **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
+8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp** (đăng ký buổi, tài nguyên của buổi hai loại, bảng điểm, nét vẽ), **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
 9. **§14 Hướng mở rộng:** chuyển các mục đã vào lộ trình (live quiz, theo dõi Task, Take note trên máy chủ, `@học sinh`, dịch vụ đọc ngoài, máy chủ / tài khoản / chia sẻ, công cụ giáo viên) sang mốc tương ứng; giữ phần còn lại.
 10. **§13 Tiêu chí nghiệm thu:** thêm nhóm tiêu chí cho các mục mới (lấy từ "Hoàn thành khi" của mục B).
 
@@ -185,3 +203,5 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 - Chu kỳ chụp ảnh, thời hạn lưu âm / ảnh (trường quyết; app cho đặt).
 - Nhà cung cấp giọng đọc, chấm phát âm, AI (mốc 15).
 - Chỉ tiêu cụ thể của mốc 9 (số bước, thời gian dựng bài mẫu).
+- **Worksheet:** tích hợp với repo riêng của chủ sản phẩm; bàn sau, ngoài lộ trình này.
+- **Tự quyết (chờ duyệt cùng đề xuất):** (1) nét vẽ lưu theo buổi và slide / Task, ẩn khi chuyển slide, hiện lại khi quay về, không vào dữ liệu course (chủ sản phẩm giao "tùy bạn"); lý do: không mất nét khi giáo viên quay lại giảng tiếp, không làm bẩn bài gốc, xem lại được cùng bản ghi. (2) Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, có sẵn ở buổi sau dạy cùng bài; lý do: tránh thêm lại mỗi buổi. (3) Sáu tính năng "một chạm" (QR vào lớp, hai màn, kết quả tự hiện, Hỏi nhanh, sự cố tự xử lý, khen thưởng 1 chạm) và luật "một chạm" đưa vào đề xuất; chủ sản phẩm chưa trả lời riêng, duyệt cùng toàn bộ đề xuất.
