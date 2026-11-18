@@ -10,13 +10,17 @@ export function onPanelReveal(f: () => void): () => void {
 }
 
 /** Mở Panel, mở mục `section`, rồi cuộn tới phần tử `selector` trong Panel (chờ Panel vẽ xong). */
-export function revealInPanel(section: string, selector: string) {
+export function revealInPanel(
+  section: string,
+  selector: string,
+  block: ScrollLogicalPosition = 'nearest',
+) {
   openers.forEach((f) => f());
   revealSection(section);
   const go = (tries: number) => {
     const el = document.querySelector<HTMLElement>(`[data-testid="panel"] ${selector}`);
     if (el) {
-      el.scrollIntoView({ block: 'nearest' });
+      el.scrollIntoView({ block });
       el.dataset.reveal = '1';
       setTimeout(() => delete el.dataset.reveal, 1200);
       return;

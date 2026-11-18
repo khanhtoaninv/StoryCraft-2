@@ -618,14 +618,14 @@ describe('quiz khi dạy (SPEC §5, mốc 6)', () => {
     expect(rt.run.vars.ok).toBe(true);
     expect(rt.handles('click', 'h1')).toBe(false); // quiz xong: vùng thôi nhận bấm
   });
-  it('Quiz Freedom: bấm đối tượng là chọn đáp án (sau trigger); bấm thành viên nhóm là chọn nhóm', () => {
+  it('FreeQuiz: bấm đối tượng là chọn đáp án (sau trigger); bấm thành viên nhóm là chọn nhóm', () => {
     const { rt } = setup((slide) => {
       slide.vars = [{ name: 'n', type: 'number', value: 0 }];
       slide.layers[0].objects.push(
         obj('a', 'text'),
         obj('m1', 'text', { group: 'g1' }),
         obj('m2', 'text', { group: 'g1' }),
-        obj('fd', 'freedom', {
+        obj('fd', 'freequiz', {
           config: {
             submit: 'question',
             questions: [

@@ -8,7 +8,7 @@ describe('course thử nghiệm đi kèm app', () => {
     const first = await addDemo(storage);
     expect(first).toBe(DEMO_ID);
     const c = await storage.load(DEMO_ID);
-    expect(c?.formatVersion).toBe(8);
+    expect(c?.formatVersion).toBe(9);
     // Đủ minh họa: nhiều scene (nền tảng, tương tác, 5 dạng Content Card, 5 dạng Quiz Card).
     expect(c!.scenes.length).toBeGreaterThanOrEqual(12);
     const slides = c!.scenes.flatMap((s) => s.slides);
@@ -34,7 +34,7 @@ describe('course thử nghiệm đi kèm app', () => {
       'dragDrop',
       'textEntry',
       'hotspotQuiz',
-      'freedom',
+      'freequiz',
     ])
       expect(types.has(t as never), t).toBe(true);
     const second = await addDemo(storage);

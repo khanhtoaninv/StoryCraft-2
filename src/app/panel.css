@@ -1070,7 +1070,7 @@
   color: var(--ui-textMuted);
 }
 
-/* ----- Quiz Freedom (phiên 19) ----- */
+/* ----- FreeQuiz (phiên 19) ----- */
 .pfd {
   display: flex;
   flex-direction: column;
@@ -1084,14 +1084,26 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
 }
+.pfd-wrap {
+  display: contents;
+}
+/* Ô kiểu câu thẳng mép trái với ô điều khiển của các hàng (cột nhãn 84px trừ lề trong của khung câu). */
 .pfd-q__head {
-  display: flex;
+  display: grid;
+  grid-template-columns: calc(84px - var(--ui-space-2) - 1px) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--ui-space-2);
 }
+.pfd-q__head > strong {
+  white-space: nowrap;
+}
 .pfd-q__head > .ui-input {
-  flex: 1 1 auto;
   min-width: 0;
+}
+.pfd-tick {
+  flex: none;
+  margin: 0;
+  accent-color: var(--ui-accent);
 }
 .pfd-hint {
   margin: 0;

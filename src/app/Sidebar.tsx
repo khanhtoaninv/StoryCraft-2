@@ -59,14 +59,14 @@ export const KIND_ICON: Record<ObjType, IconName> = {
   dragDrop: 'quiz',
   textEntry: 'quiz',
   hotspotQuiz: 'quiz',
-  freedom: 'quiz',
+  freequiz: 'quiz',
 };
 /** Token màu loại đối tượng của UI app (`--ui-kind-*`). */
 export const kindVar = (t: ObjType) => {
   const k =
     t === 'contentCard'
       ? 'card'
-      : ['quizCard', 'pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz', 'freedom'].includes(t)
+      : ['quizCard', 'pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz', 'freequiz'].includes(t)
         ? 'quiz'
         : t;
   return `var(--ui-kind-${k})`;

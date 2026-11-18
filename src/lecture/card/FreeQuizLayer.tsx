@@ -1,4 +1,4 @@
-// Quiz Freedom (phiên 19): không vẽ câu hỏi / đáp án; chỉ vẽ lớp tương tác chồng lên các đối tượng của
+// FreeQuiz (phiên 19): không vẽ câu hỏi / đáp án; chỉ vẽ lớp tương tác chồng lên các đối tượng của
 // layer mà câu trỏ tới (đánh dấu chọn / đúng / sai, nút Submit, mở đáp án, làm lại) và đổi chỗ các đáp án
 // khi đảo ngẫu nhiên. Vị trí đáp án đo trên DOM nên đúng cả với đối tượng nằm trong Block.
 import {
@@ -25,14 +25,14 @@ import {
   type QuizRun,
 } from './quiz';
 import {
-  freedomOf,
-  freedomQuiz,
+  freeQuizOf,
+  freeQuizToQuiz,
   refKey,
   shuffleRefs,
   sortRefs,
   type FQuestion,
   type FRef,
-} from './freedomLogic';
+} from './freeQuizLogic';
 import type { Obj } from '../../core/types';
 
 interface Rect {
@@ -80,6 +80,16 @@ function elementsOf(root: ParentNode, key: string, objs: Obj[]): HTMLElement[] {
   });
 }
 
+let measureCtx: CanvasRenderingContext2D | null = null;
+/** Độ rộng (px bố cục) của chữ khi vẽ bằng phông của phần tử `el`. */
+function textWidth(text: string, el: HTMLElement): number {
+  measureCtx ??= document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return 0;
+  const cs = getComputedStyle(el);
+  measureCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  return measureCtx.measureText(text).width;
+}
+
 /** Chữ phản hồi theo theme (như Quiz Card). */
 function fbText(tok: Record<string, unknown>, kind: QState['last']): string {
   if (kind === 'ok') return String(tok.okText ?? 'Great!');
@@ -88,10 +98,10 @@ function fbText(tok: Record<string, unknown>, kind: QState['last']): string {
   return '';
 }
 
-export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
+export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const objs = ctx.layer.objects;
-  const cfg = useMemo(() => freedomOf(obj), [obj]);
-  const quiz = useMemo(() => freedomQuiz(obj, objs), [obj, objs]);
+  const cfg = useMemo(() => freeQuizOf(obj), [obj]);
+  const quiz = useMemo(() => freeQuizToQuiz(obj, objs), [obj, objs]);
   const liveRun = ctx.quizRuns?.[obj.id];
   const live = !!ctx.play && ctx.vis !== undefined && !!liveRun && !!ctx.onQuiz;
   const still = useMemo(() => startQuiz(quiz, FIXED_RAND), [quiz]);
@@ -105,11 +115,13 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const u = unit(ctx.course.frame);
   const { vars, fontPx } = lookVars(theme, ctx.course.frame, DEFAULT_SCALE, undefined, 'quiz');
 
-  // ----- Đo vị trí đáp án (tọa độ logic, gốc = góc trên trái của đối tượng Freedom) -----
+  // ----- Đo vị trí đáp án (tọa độ logic, gốc = góc trên trái của đối tượng FreeQuiz) -----
   const selfRef = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Rect>>({});
   const applied = useRef(new Map<HTMLElement, string>());
   const hidden = useRef(new Set<HTMLElement>());
+  /** Ô trống đã giãn theo chữ đang gõ (phiên 20). */
+  const grown = useRef(new Set<HTMLElement>());
   const allKeys = useMemo(() => {
     const out = new Set<string>();
     for (const q of cfg.questions)
@@ -179,6 +191,30 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     const k = self.offsetWidth ? sr.width / self.offsetWidth : 1;
     // Bỏ độ dời đang áp khi đo để có chỗ gốc của đáp án (áp lại ở cuối).
     for (const [el] of applied.current) el.style.removeProperty('translate');
+    // Câu Điền khi dạy: chưa gõ thì ô giữ độ rộng gốc; gõ dài hơn thì ô trống trong Text giãn theo chữ
+    // (các chữ sau dồn theo) để ô nhập không che chữ đã gõ (phiên 20).
+    for (const el of grown.current) {
+      el.style.removeProperty('min-width');
+      el.style.removeProperty('display');
+    }
+    const grow = new Set<HTMLElement>();
+    if (live)
+      for (const f of cfg.questions) {
+        if (f.kind !== 'fill') continue;
+        const resp = run.qs[f.id]?.resp ?? [];
+        (f.blanks ?? []).forEach((r, i) => {
+          const text = resp[i] ?? '';
+          if (!text) return;
+          for (const el of elementsOf(root, refKey(r), objs)) {
+            const need = textWidth(text, el) + 0.6 * parseFloat(getComputedStyle(el).fontSize);
+            if (need <= el.offsetWidth) continue;
+            el.style.display = 'inline-block';
+            el.style.minWidth = `${Math.ceil(need)}px`;
+            grow.add(el);
+          }
+        });
+      }
+    grown.current = grow;
     const next: Record<string, Rect> = {};
     for (const key of allKeys) {
       const els = elementsOf(root, key, objs);
@@ -234,6 +270,11 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       applied.current = new Map();
       for (const el of hidden.current) delete el.dataset.fdLive;
       hidden.current = new Set();
+      for (const el of grown.current) {
+        el.style.removeProperty('min-width');
+        el.style.removeProperty('display');
+      }
+      grown.current = new Set();
     },
     [],
   );
@@ -320,7 +361,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     questionMarks(f, q, s, reveal, live).forEach((m) => marks.push({ ...m, q: f.id }));
     lines.push(...questionLines(f, q, s, reveal));
   }
-  // Khi soạn và đang chọn Freedom: viền nét đứt các đáp án, kèm số câu và dấu đúng.
+  // Khi soạn và đang chọn FreeQuiz: viền nét đứt các đáp án, kèm số câu và dấu đúng.
   const authoring: { key: string; label: string; ok: boolean }[] = [];
   if (selected)
     cfg.questions.forEach((f, qi) => {
@@ -347,6 +388,8 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     const can =
       live && list.some((q) => !run.qs[q.id]?.done && isAnswered(q, run.qs[q.id]?.resp ?? []));
     const done = states.length > 0 && states.every((s) => s.done);
+    // Đã Submit ít nhất một lần (đúng, sai còn lượt, hoặc hết lượt): hiện nút Làm lại (phiên 20).
+    const submitted = states.some((s) => s.done || s.tries > 0);
     const last = qid
       ? (states[0]?.last ?? null)
       : states.some((s) => s.last === 'no')
@@ -360,11 +403,11 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     const msg =
       !qid && done ? `${fbText(tok, last)} ${total.score}/${total.max}`.trim() : fbText(tok, last);
     return (
-      <div className="lfd-bar" data-testid={qid ? `freedom-bar-${qid}` : 'freedom-bar'}>
+      <div className="lfd-bar" data-testid={qid ? `freequiz-bar-${qid}` : 'freequiz-bar'}>
         <button
           type="button"
           className="lq-btn"
-          data-testid="freedom-submit"
+          data-testid="freequiz-submit"
           disabled={!can}
           onClick={(e) => {
             e.stopPropagation();
@@ -373,26 +416,28 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         >
           {String((tok.submitText as string) ?? 'Submit')}
         </button>
-        <button
-          type="button"
-          className="lq-btn lq-btn--line lfd-ico"
-          data-testid="freedom-peek"
-          aria-label="Mở đáp án"
-          aria-pressed={!!peek[peekKey]}
-          title="Mở đáp án"
-          disabled={!live}
-          onClick={(e) => {
-            e.stopPropagation();
-            setPeek((p) => ({ ...p, [peekKey]: !p[peekKey] }));
-          }}
-        >
-          <LectureIcon name="bulb" />
-        </button>
-        {done && (
+        {!cfg.hideAnswer && (
           <button
             type="button"
             className="lq-btn lq-btn--line lfd-ico"
-            data-testid="freedom-retry"
+            data-testid="freequiz-peek"
+            aria-label="Mở đáp án"
+            aria-pressed={!!peek[peekKey]}
+            title="Mở đáp án"
+            disabled={!live}
+            onClick={(e) => {
+              e.stopPropagation();
+              setPeek((p) => ({ ...p, [peekKey]: !p[peekKey] }));
+            }}
+          >
+            <LectureIcon name="bulb" />
+          </button>
+        )}
+        {cfg.retry && submitted && (
+          <button
+            type="button"
+            className="lq-btn lq-btn--line lfd-ico"
+            data-testid="freequiz-retry"
             aria-label="Làm lại"
             title="Làm lại"
             onClick={(e) => {
@@ -415,7 +460,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           role="status"
           aria-live="polite"
           data-kind={last ?? undefined}
-          data-testid="freedom-feedback"
+          data-testid="freequiz-feedback"
         >
           {msg}
         </span>
@@ -425,7 +470,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
 
   // Kéo nút Submit của câu khi soạn: lưu độ lệch so với chỗ mặc định (góc dưới phải vùng đáp án).
   const dragBar = (e: ReactPointerEvent, f: FQuestion) => {
-    if (ctx.play || !ctx.onFreedomBtn) return;
+    if (ctx.play || !ctx.onFreeQuizBtn) return;
     e.stopPropagation();
     e.preventDefault();
     const self = selfRef.current?.parentElement;
@@ -444,7 +489,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       const dx = (ev.clientX - sx) / k;
       const dy = (ev.clientY - sy) / k;
       if (Math.hypot(dx, dy) > 2)
-        ctx.onFreedomBtn?.(obj.id, f.id, { x: Math.round(b0.x + dx), y: Math.round(b0.y + dy) });
+        ctx.onFreeQuizBtn?.(obj.id, f.id, { x: Math.round(b0.x + dx), y: Math.round(b0.y + dy) });
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -461,10 +506,10 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       style={style}
       onKeyDown={live ? keepKeys : undefined}
     >
-      {/* Khi soạn: khung của đối tượng Freedom (Submit theo câu thì chỉ là nhãn để chọn được). */}
+      {/* Khi soạn: khung của đối tượng FreeQuiz (Submit theo câu thì chỉ là nhãn để chọn được). */}
       {!ctx.play && cfg.submit === 'question' && (
         <div className="lfd-tag" aria-hidden="true">
-          Freedom · {cfg.questions.length} câu
+          FreeQuiz · {cfg.questions.length} câu
         </div>
       )}
       {cfg.submit === 'page' && <div className="lfd-page">{bar(null)}</div>}
@@ -516,7 +561,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
               key={`m${i}`}
               className="lfd-mark"
               data-mark={mark}
-              data-testid={`freedom-mark-${mark}`}
+              data-testid={`freequiz-mark-${mark}`}
               data-key={key}
               style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
             >
@@ -554,7 +599,7 @@ export function FreedomLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
                 <input
                   key={`${f.id}:${i}`}
                   className="lfd-blank"
-                  data-testid="freedom-blank"
+                  data-testid="freequiz-blank"
                   data-mark={mark}
                   aria-label={`Ô trống ${i + 1}`}
                   value={showKey ? (want[i]?.split('/')[0] ?? '') : given}

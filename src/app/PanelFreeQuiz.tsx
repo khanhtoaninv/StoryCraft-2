@@ -1,4 +1,5 @@
-// Panel của Quiz Freedom (phiên 19): cách Submit, các câu, đáp án chọn bằng ô thả có cây nhóm.
+// Panel của FreeQuiz (phiên 19, sắp lại phiên 20): mục Cấu hình (Submit, nút làm lại, ẩn đáp án) và mục
+// Câu hỏi (các câu, đáp án chọn bằng ô thả có cây nhóm).
 import { useState, type ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import { newId } from '../core/ids';
@@ -6,7 +7,7 @@ import type { Layer, Obj } from '../core/types';
 import {
   canBeAnswer,
   F_KINDS,
-  freedomOf,
+  freeQuizOf,
   newFQuestion,
   refKey,
   refLabel,
@@ -16,11 +17,11 @@ import {
   type FRef,
   blanksOfObj,
   setBlankAnswers,
-} from '../lecture/card/freedomLogic';
-import { NumberField, Row, Section, Segmented, Switch, TextField } from '../ui/fields';
+} from '../lecture/card/freeQuizLogic';
+import { CheckField, NumberField, Row, Section, Segmented, Switch, TextField } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
-import { editFQuestion, editFreedom, editObj } from './commands';
+import { editFQuestion, editFreeQuiz, editObj } from './commands';
 import { store, useEditor } from './ctx';
 
 /** Kiểu câu đã làm được. */
@@ -98,7 +99,7 @@ export function RefPicker({
       className="ui-input"
       aria-label={label}
       value=""
-      data-testid="freedom-add"
+      data-testid="freequiz-add"
       onChange={(e) => {
         const c = list.find((x) => x.key === e.target.value);
         if (c) onPick(c.ref);
@@ -129,16 +130,18 @@ function triggerHint(refs: FRef[], layer: Layer): string[] {
   });
 }
 
-/** Một dòng đáp án: tên, ô Đúng (tùy kiểu), nút xóa. */
+/** Một dòng đáp án: (ô tích đúng ở đầu), tên, ô riêng của kiểu, nút xóa. */
 function RefLine({
   r,
   layer,
+  lead,
   children,
   onRemove,
   testId,
 }: {
   r: FRef;
   layer: Layer;
+  lead?: ReactNode;
   children?: ReactNode;
   onRemove: () => void;
   testId?: string;
@@ -146,6 +149,7 @@ function RefLine({
   const name = refLabel(r, layer.objects);
   return (
     <div className="pc-line" data-testid={testId}>
+      {lead}
       <span className="pc-part__name">{name}</span>
       {children}
       <IconButton
@@ -171,19 +175,20 @@ function PickFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
           key={refKey(r)}
           r={r}
           layer={layer}
-          testId="freedom-option"
+          testId="freequiz-option"
           onRemove={() =>
             edit('Bỏ đáp án', (x) => {
               x.options = (x.options ?? []).filter((_, j) => j !== i);
               x.correct = (x.correct ?? []).filter((j) => j !== i).map((j) => (j > i ? j - 1 : j));
             })
           }
-        >
-          <label className="pc-check">
+          lead={
             <input
+              className="pfd-tick"
               type={one ? 'radio' : 'checkbox'}
               name={`fd-${q.id}`}
               aria-label={`${refLabel(r, layer.objects)} là đáp án đúng`}
+              title="Đáp án đúng"
               checked={correct.includes(i)}
               onChange={(e) =>
                 edit('Đáp án đúng', (x) => {
@@ -196,9 +201,8 @@ function PickFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
                 })
               }
             />
-            Đúng
-          </label>
-        </RefLine>
+          }
+        />
       ))}
       <RefPicker
         label="+ Đáp án"
@@ -238,7 +242,7 @@ function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
             <RefLine
               r={r}
               layer={layer}
-              testId="freedom-blank-row"
+              testId="freequiz-blank-row"
               onRemove={() =>
                 edit('Bỏ ô trống', (x) => {
                   x.blanks = (x.blanks ?? []).filter((_, j) => j !== i);
@@ -268,7 +272,7 @@ function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
           className="ui-input"
           aria-label="+ Ô trống"
           value=""
-          data-testid="freedom-add-blank"
+          data-testid="freequiz-add-blank"
           onChange={(e) => {
             const c = free.find((x) => refKey(x.ref) === e.target.value);
             if (c) edit('Thêm ô trống', (x) => void (x.blanks = [...(x.blanks ?? []), c.ref]));
@@ -303,7 +307,7 @@ function MatchFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   return (
     <div role="group" aria-label="Các cặp">
       {pairs.map((p, i) => (
-        <div key={i} className="pc-line" data-testid="freedom-pair">
+        <div key={i} className="pc-line" data-testid="freequiz-pair">
           <span className="pc-part__name">
             {name(p.left)} ↔ {name(p.right)}
           </span>
@@ -355,7 +359,7 @@ function OrderFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
           key={refKey(r)}
           r={r}
           layer={layer}
-          testId="freedom-item"
+          testId="freequiz-item"
           onRemove={() =>
             edit('Bỏ đáp án', (x) => void (x.items = (x.items ?? []).filter((_, j) => j !== i)))
           }
@@ -400,7 +404,7 @@ function SortFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
             key={refKey(r)}
             r={r}
             layer={layer}
-            testId="freedom-zone"
+            testId="freequiz-zone"
             onRemove={() =>
               edit('Bỏ vùng', (x) => {
                 x.zones = (x.zones ?? []).filter((_, j) => j !== i);
@@ -424,7 +428,7 @@ function SortFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
             key={refKey(r)}
             r={r}
             layer={layer}
-            testId="freedom-item"
+            testId="freequiz-item"
             onRemove={() =>
               edit('Bỏ vật', (x) => {
                 x.items = (x.items ?? []).filter((_, j) => j !== i);
@@ -500,7 +504,7 @@ function QuestionBlock({ o, q, n, layer }: { o: Obj; q: FQuestion; n: number; la
     layer,
   );
   return (
-    <div className="pfd-q" data-testid="freedom-question" data-kind={q.kind}>
+    <div className="pfd-q" data-testid="freequiz-question" data-kind={q.kind} data-fq={q.id}>
       <div className="pfd-q__head">
         <strong>Câu {n}</strong>
         <select
@@ -522,7 +526,7 @@ function QuestionBlock({ o, q, n, layer }: { o: Obj; q: FQuestion; n: number; la
           label={`Xóa câu ${n}`}
           onClick={async () => {
             if (await askRemove(`câu ${n}`))
-              editFreedom(o.id, 'Xóa câu', (c) => {
+              editFreeQuiz(o.id, 'Xóa câu', (c) => {
                 c.questions = c.questions.filter((x) => x.id !== q.id);
               });
           }}
@@ -578,54 +582,73 @@ function QuestionBlock({ o, q, n, layer }: { o: Obj; q: FQuestion; n: number; la
   );
 }
 
-export function FreedomPanel({ o }: { o: Obj }) {
+export function FreeQuizPanel({ o }: { o: Obj }) {
   useEditor((s) => s.course);
   const layer = store.layer;
-  const cfg = freedomOf(o);
+  const cfg = freeQuizOf(o);
   return (
-    <Section title="Quiz Freedom">
-      <div data-testid="freedom-panel" className="pfd">
-        <Row label="Submit">
-          <Segmented
-            label="Cách Submit"
-            value={cfg.submit}
-            options={[
-              { value: 'question', label: 'Theo câu' },
-              { value: 'page', label: 'Toàn trang' },
-            ]}
-            onChange={(v) => editFreedom(o.id, 'Cách Submit', (c) => void (c.submit = v))}
-          />
-        </Row>
-        {cfg.questions.length === 0 && (
-          <p className="empty">
-            Chưa có câu. Thêm câu rồi chọn đáp án là các đối tượng trên layer (mọi loại trừ card,
-            quiz).
-          </p>
-        )}
-        {cfg.questions.map((q, i) => (
-          <QuestionBlock key={q.id} o={o} q={q} n={i + 1} layer={layer} />
-        ))}
-        <select
-          className="ui-input"
-          aria-label="Thêm câu"
-          value=""
-          data-testid="freedom-add-question"
-          onChange={(e) => {
-            const kind = e.target.value as FKind;
-            if (kind)
-              editFreedom(o.id, 'Thêm câu', (c) => {
-                c.questions = [...c.questions, newFQuestion(kind, newId('fq'))];
-              });
-          }}
-        >
-          <option value="">+ Câu</option>
-          {F_KINDS.filter((k) => KINDS_ON.includes(k.id)).map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.label}
-            </option>
+    <div data-testid="freequiz-panel" className="pfd-wrap">
+      <Section title="Cấu hình">
+        <div className="pfd" data-testid="freequiz-config">
+          <Row label="Submit">
+            <Segmented
+              label="Cách Submit"
+              value={cfg.submit}
+              options={[
+                { value: 'question', label: 'Theo câu' },
+                { value: 'page', label: 'Toàn trang' },
+              ]}
+              onChange={(v) => editFreeQuiz(o.id, 'Cách Submit', (c) => void (c.submit = v))}
+            />
+          </Row>
+          <Row label="Nút làm lại">
+            <CheckField
+              label="Hiện nút Làm lại sau mỗi lần Submit"
+              checked={cfg.retry}
+              onChange={(v) => editFreeQuiz(o.id, 'Nút làm lại', (c) => void (c.retry = v))}
+            />
+          </Row>
+          <Row label="Ẩn đáp án">
+            <CheckField
+              label="Ẩn đáp án (không có biểu tượng bóng đèn Mở đáp án)"
+              checked={cfg.hideAnswer}
+              onChange={(v) => editFreeQuiz(o.id, 'Ẩn đáp án', (c) => void (c.hideAnswer = v))}
+            />
+          </Row>
+        </div>
+      </Section>
+      <Section title="Câu hỏi">
+        <div className="pfd" data-testid="freequiz-questions">
+          {cfg.questions.length === 0 && (
+            <p className="empty">
+              Chưa có câu. Thêm câu rồi chọn đáp án là các đối tượng trên layer (mọi loại trừ quiz).
+            </p>
+          )}
+          {cfg.questions.map((q, i) => (
+            <QuestionBlock key={q.id} o={o} q={q} n={i + 1} layer={layer} />
           ))}
-        </select>
-      </div>
-    </Section>
+          <select
+            className="ui-input"
+            aria-label="Thêm câu"
+            value=""
+            data-testid="freequiz-add-question"
+            onChange={(e) => {
+              const kind = e.target.value as FKind;
+              if (kind)
+                editFreeQuiz(o.id, 'Thêm câu', (c) => {
+                  c.questions = [...c.questions, newFQuestion(kind, newId('fq'))];
+                });
+            }}
+          >
+            <option value="">+ Câu</option>
+            {F_KINDS.filter((k) => KINDS_ON.includes(k.id)).map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </Section>
+    </div>
   );
 }

@@ -64,11 +64,10 @@ import {
   deleteLayer,
   duplicateLayer,
   syncTextSizes,
-  insertFreedom,
-  editFreedom,
+  insertFreeQuiz,
 } from './commands';
 import { revealInPanel } from './reveal';
-import { canBeAnswer, freedomOf } from '../lecture/card/freedomLogic';
+import { canBeAnswer, freeQuizOf } from '../lecture/card/freeQuizLogic';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
 import {
   applyTaskTemplate,
@@ -1654,32 +1653,58 @@ function quizCardItems(
 }
 
 /** Quiz đối tượng: cả quiz, hoặc một đáp án đang chọn (part = "opt:<chỉ số>", G7). */
-/** Quick menu của Quiz Freedom: cách Submit và mở Panel để soạn câu. */
-function freedomItems(o: Obj): { kind: string; items: QItem[] } {
-  const cfg = freedomOf(o);
-  return {
-    kind: 'freedom',
-    items: [
+/**
+ * Quick menu của FreeQuiz (phiên 20): ‹ Câu x/y › chuyển câu đang soạn; [Panel] đưa phần của câu đó lên
+ * đầu Panel. Cách Submit chỉ đổi ở Panel (mục Cấu hình).
+ */
+function freeQuizItems(o: Obj): { kind: string; items: QItem[] } {
+  const cfg = freeQuizOf(o);
+  const n = cfg.questions.length;
+  const at = Math.min(n - 1, Math.max(0, store.getState().shown[o.id] ?? 0));
+  const q = cfg.questions[at];
+  const toPanel = () =>
+    q
+      ? revealInPanel('Câu hỏi', `[data-fq="${CSS.escape(q.id)}"]`, 'start')
+      : revealInPanel('Câu hỏi', '[data-testid="freequiz-add-question"]', 'start');
+  const items: QItem[] = [];
+  if (n > 0)
+    items.push(
       {
-        id: 'freedomQuestions',
-        label: `Soạn câu (${cfg.questions.length} câu) ở Panel`,
-        text: `${cfg.questions.length} câu`,
-        prio: 1,
-        run: () => revealInPanel('Quiz Freedom', '[data-testid="freedom-panel"]'),
+        id: 'prevQ',
+        nav: true,
+        label: 'Câu trước',
+        icon: 'chevronLeft',
+        prio: 0,
+        off: at <= 0,
+        run: () => showItem(o.id, at - 1),
       },
       {
-        id: 'freedomSubmit',
-        label: cfg.submit === 'page' ? 'Submit: toàn trang' : 'Submit: theo câu',
-        text: cfg.submit === 'page' ? 'Toàn trang' : 'Theo câu',
-        title: 'Đổi cách Submit (theo câu / toàn trang)',
-        prio: 2,
-        run: () =>
-          void editFreedom(o.id, 'Cách Submit', (c) => {
-            c.submit = c.submit === 'page' ? 'question' : 'page';
-          }),
+        id: 'freeQuizAt',
+        nav: true,
+        label: `Câu ${at + 1} / ${n}`,
+        text: `Câu ${at + 1}/${n}`,
+        title: 'Câu đang soạn (bấm để mở ở Panel)',
+        prio: 0,
+        run: toPanel,
       },
-    ],
-  };
+      {
+        id: 'nextQ',
+        nav: true,
+        label: 'Câu sau',
+        icon: 'chevronRight',
+        prio: 0,
+        off: at >= n - 1,
+        run: () => showItem(o.id, at + 1),
+      },
+    );
+  items.push({
+    id: 'freeQuizPanel',
+    label: n ? `Đưa câu ${at + 1} lên đầu Panel` : 'Thêm câu ở Panel',
+    text: 'Panel',
+    prio: 1,
+    run: toPanel,
+  });
+  return { kind: 'freequiz', items };
 }
 
 function quizObjItems(o: Obj, part: string | null): { kind: string; items: QItem[] } {
@@ -1944,7 +1969,7 @@ export function quickContext(): QuickCtx | null {
       };
     if (one.type === 'contentCard') ({ kind, items } = cardItems(one, s.part));
     else if (one.type === 'quizCard') ({ kind, items } = quizCardItems(one, s.part, s.shown));
-    else if (one.type === 'freedom') ({ kind, items } = freedomItems(one));
+    else if (one.type === 'freequiz') ({ kind, items } = freeQuizItems(one));
     else if (isQuizType(one.type)) ({ kind, items } = quizObjItems(one, s.part));
     else items = typeItems(one.type, [one], s.shown);
     const inBlock = inBlockItem([one]);
@@ -2011,14 +2036,14 @@ export function quickContext(): QuickCtx | null {
       prio: 5,
       run: wrapInBlock,
     },
-    // Quiz Freedom (phiên 19): các đối tượng đang chọn thành đáp án một câu Chọn một.
+    // FreeQuiz (phiên 19): các đối tượng đang chọn thành đáp án một câu Chọn một.
     {
-      id: 'freedom',
-      label: 'Freedom: tạo câu Chọn một từ các đối tượng đang chọn',
-      text: 'Freedom',
+      id: 'freequiz',
+      label: 'FreeQuiz: tạo câu Chọn một từ các đối tượng đang chọn',
+      text: 'FreeQuiz',
       prio: 6,
       off: !objs.some(canBeAnswer),
-      run: () => void insertFreedom(),
+      run: () => void insertFreeQuiz(),
     },
   ];
   if (wholeGroup) {

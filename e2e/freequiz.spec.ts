@@ -1,5 +1,5 @@
-// Phiên 19: Quiz Freedom (gắn tương tác lên đối tượng thường của layer) và hai luật kéo mới
-// (Task không bắt dính; Shift khi kéo chỉ đi ngang hoặc dọc).
+// Phiên 19: FreeQuiz (gắn tương tác lên đối tượng thường của layer) và hai luật kéo mới
+// (Task: đối tượng tự do cùng Block bắt dính với nhau, phiên 20; Shift khi kéo chỉ đi ngang hoặc dọc).
 import { expect, test, type Page } from '@playwright/test';
 import {
   addObjects,
@@ -52,9 +52,9 @@ async function dragShift(page: Page, name: string, dx: number, dy: number) {
   await page.mouse.up();
   await page.keyboard.up('Shift');
 }
-async function addFreedom(page: Page, config: Record<string, unknown>) {
+async function addFreeQuiz(page: Page, config: Record<string, unknown>) {
   await addObjects(page, [
-    { id: 'o_fd', name: 'FD', type: 'freedom', x: 1500, y: 900, w: 300, h: 70, config },
+    { id: 'o_fd', name: 'FD', type: 'freequiz', x: 1500, y: 900, w: 300, h: 70, config },
   ]);
 }
 
@@ -74,7 +74,7 @@ test.describe('kéo trên màn thao tác', () => {
     await clickObject(page, 'B', { modifiers: ['Shift'] });
     expect((await state(page)).sel).toHaveLength(2);
   });
-  test('layer Task: kéo đối tượng tự do không bắt dính, không vạch hướng dẫn', async ({ page }) => {
+  test('layer Task: đối tượng tự do cùng Block bắt dính với nhau (phiên 20)', async ({ page }) => {
     await openSample(page);
     await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk1'));
     const root = (await objs(page)).find((o: any) => !o.parent && o.type === 'block');
@@ -94,7 +94,7 @@ test.describe('kéo trên màn thao tác', () => {
       box('TB', 0, 0, { parent: 'o_big', order: 1, free: true, x: 140, y: 400 }),
     ]);
     await selectInTree(page, 'TB');
-    // Đưa mép trái TB gần mép trái TA (lệch 3 đơn vị): layer thường sẽ hít, Task thì không.
+    // Đưa mép trái TB gần mép trái TA (lệch 3 đơn vị): hít vào mép TA, có vạch hướng dẫn.
     const ta = await rectOf(page, 'TA');
     const tb = await rectOf(page, 'TB');
     const r = await toScreen(page, tb.x + tb.w / 2, tb.y + tb.h / 2);
@@ -103,28 +103,27 @@ test.describe('kéo trên màn thao tác', () => {
     await page.mouse.down();
     await page.mouse.move((r.x + to.x) / 2, r.y, { steps: 3 });
     await page.mouse.move(to.x, to.y, { steps: 6 });
-    await expect(page.getByTestId('snap-guide')).toHaveCount(0);
+    await expect(page.getByTestId('snap-guide').first()).toBeVisible();
     await page.mouse.up();
     const after = await objByName(page, 'TB');
-    // Không hít: lệch đúng 3 so với mép TA (bắt dính sẽ cho 0).
     const taNow = await objByName(page, 'TA');
-    expect(Math.abs(after.x - taNow.x - 3)).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.x - taNow.x)).toBeLessThanOrEqual(1);
   });
 });
 
-test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
+test.describe('FreeQuiz: Chọn một / Chọn nhiều', () => {
   test.beforeEach(async ({ page }) => createCourse(page));
 
-  test('Cách 2: chọn nhiều đối tượng rồi bấm Freedom ở quick menu: một câu Chọn một theo vị trí', async ({
+  test('Cách 2: chọn nhiều đối tượng rồi bấm FreeQuiz ở quick menu: một câu Chọn một theo vị trí', async ({
     page,
   }) => {
     await addObjects(page, [box('Phải', 700, 200), box('Trái', 200, 210), box('Dưới', 200, 600)]);
     for (const [i, n] of ['Phải', 'Trái', 'Dưới'].entries()) await selectInTree(page, n, i > 0);
     await qm(page)
-      .getByRole('button', { name: /Freedom/ })
+      .getByRole('button', { name: /FreeQuiz/ })
       .first()
       .click();
-    const fd = (await objs(page)).find((o: any) => o.type === 'freedom');
+    const fd = (await objs(page)).find((o: any) => o.type === 'freequiz');
     expect(fd).toBeTruthy();
     const q = fd.config.questions[0];
     expect(q.kind).toBe('pickOne');
@@ -135,7 +134,7 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
       'Phải',
       'Dưới',
     ]);
-    await expect(panel(page).getByTestId('freedom-panel')).toBeVisible();
+    await expect(panel(page).getByTestId('freequiz-panel')).toBeVisible();
   });
 
   test('Panel: thêm câu, chọn đáp án ở danh sách có cây nhóm, đặt đáp án đúng, nhắc trigger', async ({
@@ -146,10 +145,10 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
       box('M1', 600, 200, { group: 'g1', groupName: 'Cặp' }),
       box('M2', 600, 400, { group: 'g1', groupName: 'Cặp' }),
     ]);
-    await addFreedom(page, { submit: 'question', questions: [] });
+    await addFreeQuiz(page, { submit: 'question', questions: [] });
     await selectInTree(page, 'FD');
-    await panel(page).getByTestId('freedom-add-question').selectOption('pickOne');
-    const add = panel(page).getByTestId('freedom-add');
+    await panel(page).getByTestId('freequiz-add-question').selectOption('pickOne');
+    const add = panel(page).getByTestId('freequiz-add');
     // Cây: nhóm đứng trước các thành viên, chọn được cả nhóm hoặc từng thành viên.
     await expect(add.locator('option')).toContainText([
       '+ Đáp án',
@@ -160,7 +159,7 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
     ]);
     await add.selectOption({ label: 'A' });
     await add.selectOption({ index: 1 }); // nhóm
-    await expect(panel(page).getByTestId('freedom-option')).toHaveCount(2);
+    await expect(panel(page).getByTestId('freequiz-option')).toHaveCount(2);
     await panel(page).getByLabel('Nhóm Cặp là đáp án đúng').check();
     const fd = await objByName(page, 'FD');
     expect(fd.config.questions[0]).toMatchObject({
@@ -178,7 +177,7 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
       box('M2', 600, 400, { group: 'g1' }),
     ]);
     const a = await objByName(page, 'A');
-    await addFreedom(page, {
+    await addFreeQuiz(page, {
       submit: 'question',
       questions: [
         { id: 'q1', kind: 'pickOne', options: [{ obj: a.id }, { group: 'g1' }], correct: [1] },
@@ -204,7 +203,7 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
   }) => {
     await addObjects(page, [box('A', 200, 200), box('B', 500, 200), box('C', 800, 200)]);
     const [a, b, c] = await Promise.all(['A', 'B', 'C'].map((n) => objByName(page, n)));
-    await addFreedom(page, {
+    await addFreeQuiz(page, {
       submit: 'question',
       questions: [
         {
@@ -217,31 +216,31 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
       ],
     });
     await preview(page);
-    const bar = frame(page).getByTestId('freedom-bar-q1');
-    await expect(bar.getByTestId('freedom-submit')).toBeDisabled();
+    const bar = frame(page).getByTestId('freequiz-bar-q1');
+    await expect(bar.getByTestId('freequiz-submit')).toBeDisabled();
     await frame(page).locator(`[data-oid="${a.id}"]`).click();
     await frame(page).locator(`[data-oid="${b.id}"]`).click();
-    await expect(frame(page).getByTestId('freedom-mark-sel')).toHaveCount(2);
-    await bar.getByTestId('freedom-submit').click();
+    await expect(frame(page).getByTestId('freequiz-mark-sel')).toHaveCount(2);
+    await bar.getByTestId('freequiz-submit').click();
     expect(await run(page)).toMatchObject({ complete: true, passed: false });
-    await expect(frame(page).getByTestId('freedom-mark-no')).toHaveCount(1);
+    await expect(frame(page).getByTestId('freequiz-mark-no')).toHaveCount(1);
     // Hết lượt: đáp án đúng chưa chọn được đánh dấu.
-    await expect(frame(page).getByTestId('freedom-mark-key')).toHaveCount(1);
-    await bar.getByTestId('freedom-retry').click();
+    await expect(frame(page).getByTestId('freequiz-mark-key')).toHaveCount(1);
+    await bar.getByTestId('freequiz-retry').click();
     expect((await run(page)).qs.q1).toMatchObject({ done: false, resp: [] });
     await frame(page).locator(`[data-oid="${a.id}"]`).click();
     await frame(page).locator(`[data-oid="${c.id}"]`).click();
-    await bar.getByTestId('freedom-submit').click();
+    await bar.getByTestId('freequiz-submit').click();
     expect(await run(page)).toMatchObject({ complete: true, passed: true });
-    await expect(bar.getByTestId('freedom-feedback')).toHaveAttribute('data-kind', 'ok');
+    await expect(bar.getByTestId('freequiz-feedback')).toHaveAttribute('data-kind', 'ok');
   });
 
-  test('Submit toàn trang: một nút ở chỗ của Freedom, chấm mọi câu, điểm là tổng', async ({
+  test('Submit toàn trang: một nút ở chỗ của FreeQuiz, chấm mọi câu, điểm là tổng', async ({
     page,
   }) => {
     await addObjects(page, [box('A', 200, 200), box('B', 500, 200), box('C', 200, 500)]);
     const [a, b, c] = await Promise.all(['A', 'B', 'C'].map((n) => objByName(page, n)));
-    await addFreedom(page, {
+    await addFreeQuiz(page, {
       submit: 'page',
       questions: [
         { id: 'q1', kind: 'pickOne', options: [{ obj: a.id }, { obj: b.id }], correct: [0] },
@@ -251,17 +250,17 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
     await preview(page);
     await frame(page).locator(`[data-oid="${a.id}"]`).click();
     await frame(page).locator(`[data-oid="${c.id}"]`).click();
-    await frame(page).getByTestId('freedom-bar').getByTestId('freedom-submit').click();
+    await frame(page).getByTestId('freequiz-bar').getByTestId('freequiz-submit').click();
     expect(await run(page)).toMatchObject({ score: 3, max: 3, complete: true });
     await expect(
-      frame(page).getByTestId('freedom-bar').getByTestId('freedom-feedback'),
+      frame(page).getByTestId('freequiz-bar').getByTestId('freequiz-feedback'),
     ).toContainText('3/3');
   });
 
   test('đảo vị trí: đáp án đổi chỗ cho nhau trong câu', async ({ page }) => {
     await addObjects(page, [box('A', 200, 200), box('B', 600, 200), box('C', 1000, 200)]);
     const ids = await Promise.all(['A', 'B', 'C'].map(async (n) => (await objByName(page, n)).id));
-    await addFreedom(page, {
+    await addFreeQuiz(page, {
       submit: 'question',
       questions: [
         {
@@ -293,7 +292,7 @@ test.describe('Quiz Freedom: Chọn một / Chọn nhiều', () => {
   });
 });
 
-test.describe('Quiz Freedom: ô trống trong Text, kiểu Điền (0.7.26)', () => {
+test.describe('FreeQuiz: ô trống trong Text, kiểu Điền (0.7.26)', () => {
   test.beforeEach(async ({ page }) => createCourse(page));
 
   test('bôi chữ trong Text rồi bấm "[ ]": thành ô trống; bấm lại trong ô thì bỏ', async ({
@@ -328,28 +327,28 @@ test.describe('Quiz Freedom: ô trống trong Text, kiểu Điền (0.7.26)', ()
         text: 'The <span data-blank="b1">cat</span> says <span data-blank="b2">meow</span>.',
       }),
     ]);
-    await addFreedom(page, { submit: 'page', questions: [] });
+    await addFreeQuiz(page, { submit: 'page', questions: [] });
     await selectInTree(page, 'FD');
-    await panel(page).getByTestId('freedom-add-question').selectOption('fill');
-    await panel(page).getByTestId('freedom-add-blank').selectOption({ label: 'Câu › [cat]' });
-    await panel(page).getByTestId('freedom-add-blank').selectOption({ label: 'Câu › [meow]' });
-    await expect(panel(page).getByTestId('freedom-blank-row')).toHaveCount(2);
+    await panel(page).getByTestId('freequiz-add-question').selectOption('fill');
+    await panel(page).getByTestId('freequiz-add-blank').selectOption({ label: 'Câu › [cat]' });
+    await panel(page).getByTestId('freequiz-add-blank').selectOption({ label: 'Câu › [meow]' });
+    await expect(panel(page).getByTestId('freequiz-blank-row')).toHaveCount(2);
     const other = panel(page).getByLabel('Đáp án khác của ô 1 (phân cách bằng |)');
     await other.fill('kitten');
     await other.press('Enter');
     expect((await objByName(page, 'Câu')).text).toContain('data-ans="kitten"');
     await preview(page);
-    const inputs = frame(page).getByTestId('freedom-blank');
+    const inputs = frame(page).getByTestId('freequiz-blank');
     await expect(inputs).toHaveCount(2);
     await inputs.nth(0).fill('Kitten');
     await inputs.nth(1).fill('meow');
-    await frame(page).getByTestId('freedom-bar').getByTestId('freedom-submit').click();
+    await frame(page).getByTestId('freequiz-bar').getByTestId('freequiz-submit').click();
     expect(await run(page)).toMatchObject({ complete: true, passed: true });
     await expect(inputs.nth(0)).toHaveAttribute('data-mark', 'ok');
   });
 });
 
-test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => {
+test.describe('FreeQuiz: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => {
   test.beforeEach(async ({ page }) => createCourse(page));
   const el = (page: Page, id: string) => frame(page).locator(`[data-oid="${id}"]`);
 
@@ -368,7 +367,7 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
     const [l1, l2, r1, r2, o1, o2] = await Promise.all(
       ['L1', 'L2', 'R1', 'R2', 'O1', 'O2'].map(id),
     );
-    await addFreedom(page, {
+    await addFreeQuiz(page, {
       submit: 'page',
       questions: [
         {
@@ -384,7 +383,7 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
     });
     await preview(page);
     await el(page, l1).click();
-    await expect(frame(page).getByTestId('freedom-mark-pick')).toHaveCount(1);
+    await expect(frame(page).getByTestId('freequiz-mark-pick')).toHaveCount(1);
     await el(page, r1).click();
     await el(page, l2).click();
     await el(page, r2).click();
@@ -392,7 +391,7 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
     await el(page, o2).click();
     await el(page, o1).click();
     await expect(frame(page).locator('.lfd-num')).toHaveText(['1', '2']);
-    await frame(page).getByTestId('freedom-bar').getByTestId('freedom-submit').click();
+    await frame(page).getByTestId('freequiz-bar').getByTestId('freequiz-submit').click();
     expect(await run(page)).toMatchObject({ complete: true, passed: true, score: 2 });
   });
 
@@ -407,7 +406,7 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
     const [z1, z2, x] = await Promise.all(
       ['Z1', 'Z2', 'X'].map(async (n) => (await objByName(page, n)).id),
     );
-    await addFreedom(page, {
+    await addFreeQuiz(page, {
       submit: 'question',
       questions: [
         {
@@ -434,7 +433,7 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
         return Math.abs(n.x + n.width / 2 - (to.x + to.width / 2));
       })
       .toBeLessThan(4);
-    await frame(page).getByTestId('freedom-bar-s').getByTestId('freedom-submit').click();
+    await frame(page).getByTestId('freequiz-bar-s').getByTestId('freequiz-submit').click();
     expect(await run(page)).toMatchObject({ complete: true, passed: true });
     await page.keyboard.press('Escape');
     expect(await objByName(page, 'X')).toMatchObject({ x: before.x, y: before.y });
@@ -444,17 +443,138 @@ test.describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', (
     page,
   }) => {
     await addObjects(page, [box('A', 100, 100), box('B', 500, 100), box('V', 100, 500)]);
-    await addFreedom(page, { submit: 'question', questions: [] });
+    await addFreeQuiz(page, { submit: 'question', questions: [] });
     await selectInTree(page, 'FD');
-    await panel(page).getByTestId('freedom-add-question').selectOption('match');
+    await panel(page).getByTestId('freequiz-add-question').selectOption('match');
     await panel(page).getByLabel('+ Cặp: vế trái').selectOption({ label: 'A' });
     await panel(page).getByLabel('Vế phải').selectOption({ label: 'B' });
-    await expect(panel(page).getByTestId('freedom-pair')).toContainText('A ↔ B');
-    await panel(page).getByTestId('freedom-add-question').selectOption('sort');
+    await expect(panel(page).getByTestId('freequiz-pair')).toContainText('A ↔ B');
+    await panel(page).getByTestId('freequiz-add-question').selectOption('sort');
     await panel(page).getByLabel('+ Vùng').selectOption({ label: 'V' });
     await panel(page).getByLabel('+ Vật kéo').selectOption({ label: 'A' });
     await panel(page).getByLabel('Vùng đúng của A').selectOption('0');
     const q = (await objByName(page, 'FD')).config.questions[1];
     expect(q).toMatchObject({ kind: 'sort', answer: [0] });
+  });
+});
+
+test.describe('FreeQuiz: Panel Cấu hình / Câu hỏi, Quick Menu, nút Làm lại, ô Điền giãn (phiên 20)', () => {
+  test.beforeEach(async ({ page }) => createCourse(page));
+
+  test('Panel có mục Cấu hình (Submit, Nút làm lại, Ẩn đáp án tick sẵn) và Câu hỏi; ô tích đúng ở đầu dòng', async ({
+    page,
+  }) => {
+    await addObjects(page, [box('A', 200, 200), box('B', 500, 200)]);
+    const [a, b] = await Promise.all(['A', 'B'].map((n) => objByName(page, n)));
+    await addFreeQuiz(page, {
+      submit: 'question',
+      questions: [
+        { id: 'q1', kind: 'pickOne', options: [{ obj: a.id }, { obj: b.id }], correct: [] },
+      ],
+    });
+    await selectInTree(page, 'FD');
+    const cfg = panel(page).getByTestId('freequiz-config');
+    await expect(cfg).toBeVisible();
+    await expect(cfg.getByLabel('Hiện nút Làm lại sau mỗi lần Submit')).toBeChecked();
+    await expect(cfg.getByLabel(/Ẩn đáp án/)).toBeChecked();
+    await expect(panel(page).getByTestId('freequiz-questions')).toBeVisible();
+    const line = panel(page).getByTestId('freequiz-option').first();
+    await expect(line).not.toContainText('Đúng');
+    // Ô tích nằm trước tên đáp án.
+    const tick = await line.locator('input').first().boundingBox();
+    const name = await line.getByText('A', { exact: true }).boundingBox();
+    expect(tick!.x).toBeLessThan(name!.x);
+    await cfg.getByLabel(/Ẩn đáp án/).uncheck();
+    expect((await objByName(page, 'FD')).config.hideAnswer).toBe(false);
+  });
+
+  test('khi dạy: mặc định không có bóng đèn; Chọn một sai còn lượt vẫn có nút Làm lại', async ({
+    page,
+  }) => {
+    await addObjects(page, [box('A', 200, 200), box('B', 500, 200)]);
+    const [a, b] = await Promise.all(['A', 'B'].map((n) => objByName(page, n)));
+    await addFreeQuiz(page, {
+      submit: 'question',
+      questions: [
+        {
+          id: 'q1',
+          kind: 'pickOne',
+          tries: 3,
+          options: [{ obj: a.id }, { obj: b.id }],
+          correct: [0],
+        },
+      ],
+    });
+    await preview(page);
+    const bar = frame(page).getByTestId('freequiz-bar-q1');
+    await expect(bar.getByTestId('freequiz-peek')).toHaveCount(0);
+    await expect(bar.getByTestId('freequiz-retry')).toHaveCount(0);
+    await frame(page).locator(`[data-oid="${b.id}"]`).click();
+    await bar.getByTestId('freequiz-submit').click();
+    expect((await run(page)).qs.q1).toMatchObject({ done: false, tries: 1 });
+    await expect(bar.getByTestId('freequiz-retry')).toBeVisible();
+    await bar.getByTestId('freequiz-retry').click();
+    expect((await run(page)).qs.q1).toMatchObject({ done: false, tries: 0, resp: [] });
+  });
+
+  test('tắt Ẩn đáp án thì có bóng đèn; tắt Nút làm lại thì không có nút Làm lại', async ({
+    page,
+  }) => {
+    await addObjects(page, [box('A', 200, 200), box('B', 500, 200)]);
+    const [a, b] = await Promise.all(['A', 'B'].map((n) => objByName(page, n)));
+    await addFreeQuiz(page, {
+      submit: 'question',
+      retry: false,
+      hideAnswer: false,
+      questions: [
+        {
+          id: 'q1',
+          kind: 'pickOne',
+          tries: 1,
+          options: [{ obj: a.id }, { obj: b.id }],
+          correct: [0],
+        },
+      ],
+    });
+    await preview(page);
+    const bar = frame(page).getByTestId('freequiz-bar-q1');
+    await expect(bar.getByTestId('freequiz-peek')).toBeVisible();
+    await frame(page).locator(`[data-oid="${b.id}"]`).click();
+    await bar.getByTestId('freequiz-submit').click();
+    expect((await run(page)).qs.q1).toMatchObject({ done: true });
+    await expect(bar.getByTestId('freequiz-retry')).toHaveCount(0);
+  });
+
+  test('Quick Menu: ‹ Câu x/y › đổi câu; nút Panel đưa câu đó lên đầu Panel', async ({ page }) => {
+    await addObjects(page, [box('A', 200, 200), box('B', 500, 200)]);
+    const [a, b] = await Promise.all(['A', 'B'].map((n) => objByName(page, n)));
+    await addFreeQuiz(page, {
+      submit: 'question',
+      questions: [
+        { id: 'q1', kind: 'pickOne', options: [{ obj: a.id }], correct: [] },
+        { id: 'q2', kind: 'pickOne', options: [{ obj: b.id }], correct: [] },
+      ],
+    });
+    await selectInTree(page, 'FD');
+    await expect(qm(page).getByRole('button', { name: 'Câu 1 / 2' })).toBeVisible();
+    await expect(qm(page).getByRole('button', { name: /Theo câu|Toàn trang/ })).toHaveCount(0);
+    await qm(page).getByRole('button', { name: 'Câu sau' }).click();
+    await expect(qm(page).getByRole('button', { name: 'Câu 2 / 2' })).toBeVisible();
+    await qm(page).getByRole('button', { name: 'Đưa câu 2 lên đầu Panel' }).click();
+    const q2 = panel(page).locator('[data-fq="q2"]');
+    await expect(q2).toBeInViewport();
+  });
+
+  test('Content Card chọn được làm đáp án, Quiz Card thì không', async ({ page }) => {
+    await addObjects(page, [
+      { name: 'CC', type: 'contentCard', x: 200, y: 200, w: 300, h: 200 },
+      { name: 'QC', type: 'quizCard', x: 600, y: 200, w: 300, h: 200 },
+    ]);
+    await addFreeQuiz(page, { submit: 'question', questions: [] });
+    await selectInTree(page, 'FD');
+    await panel(page).getByTestId('freequiz-add-question').selectOption('pickOne');
+    const add = panel(page).getByTestId('freequiz-add');
+    await expect(add.locator('option', { hasText: 'CC' })).toHaveCount(1);
+    await expect(add.locator('option', { hasText: 'QC' })).toHaveCount(0);
   });
 });

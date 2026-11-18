@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 9,
   "id": "c_thunghiem",
   "title": "Course thử nghiệm · mốc 0–6",
   "frame": {
@@ -12202,11 +12202,11 @@
     },
     {
       "id": "sc_fd",
-      "name": "Quiz Freedom",
+      "name": "FreeQuiz",
       "slides": [
         {
           "id": "sl_fd1",
-          "name": "Freedom: Chọn một / nhiều",
+          "name": "FreeQuiz: Chọn một / nhiều",
           "settings": {
             "onRevisit": "reset",
             "transition": "none"
@@ -12239,7 +12239,7 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "text": "Quiz Freedom: Chọn một, Chọn nhiều (tự dựng câu, đáp án)"
+                  "text": "FreeQuiz: Chọn một, Chọn nhiều (tự dựng câu, đáp án)"
                 },
                 {
                   "id": "fd1_q1",
@@ -12403,8 +12403,8 @@
                 },
                 {
                   "id": "fd1",
-                  "type": "freedom",
-                  "name": "Quiz Freedom",
+                  "type": "freequiz",
+                  "name": "FreeQuiz",
                   "x": 1480,
                   "y": 900,
                   "w": 360,
@@ -12469,7 +12469,7 @@
         },
         {
           "id": "sl_fd2",
-          "name": "Freedom: Điền",
+          "name": "FreeQuiz: Điền",
           "settings": {
             "onRevisit": "reset",
             "transition": "none"
@@ -12502,7 +12502,7 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "text": "Quiz Freedom: Điền (ô trống trong Text), Submit toàn trang"
+                  "text": "FreeQuiz: Điền (ô trống trong Text), Submit toàn trang"
                 },
                 {
                   "id": "fd2_s1",
@@ -12534,8 +12534,8 @@
                 },
                 {
                   "id": "fd2",
-                  "type": "freedom",
-                  "name": "Quiz Freedom",
+                  "type": "freequiz",
+                  "name": "FreeQuiz",
                   "x": 1480,
                   "y": 900,
                   "w": 360,
@@ -12587,7 +12587,7 @@
         },
         {
           "id": "sl_fd3",
-          "name": "Freedom: Ghép cặp / Sắp xếp / Phân loại",
+          "name": "FreeQuiz: Ghép cặp / Sắp xếp / Phân loại",
           "settings": {
             "onRevisit": "reset",
             "transition": "none"
@@ -12620,7 +12620,7 @@
                   "hidden": false,
                   "locked": false,
                   "group": null,
-                  "text": "Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại"
+                  "text": "FreeQuiz: Ghép cặp, Sắp xếp, Phân loại"
                 },
                 {
                   "id": "fd3_l1",
@@ -12888,8 +12888,8 @@
                 },
                 {
                   "id": "fd3",
-                  "type": "freedom",
-                  "name": "Quiz Freedom",
+                  "type": "freequiz",
+                  "name": "FreeQuiz",
                   "x": 1480,
                   "y": 960,
                   "w": 360,

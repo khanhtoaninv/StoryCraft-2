@@ -70,7 +70,7 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       const open = node.dataset.open;
       if (href && (open === 'app' || open === 'new' || open === 'ask')) f.open = open;
     }
-    // Ô trống (Quiz Freedom kiểu Điền).
+    // Ô trống (FreeQuiz kiểu Điền).
     if (node.dataset.blank && /^[\w-]+$/.test(node.dataset.blank)) {
       f.blank = node.dataset.blank;
       f.ans = node.dataset.ans || undefined;
@@ -143,7 +143,7 @@ export function applyInline(cmd: InlineCommand): void {
 }
 
 /**
- * "Ô trống" (Quiz Freedom kiểu Điền, phiên 19): phần chữ đang bôi thành ô trống có id (chữ gốc là đáp
+ * "Ô trống" (FreeQuiz kiểu Điền, phiên 19): phần chữ đang bôi thành ô trống có id (chữ gốc là đáp
  * án đầu tiên); con trỏ / vùng bôi đang ở trong ô trống thì bỏ ô trống (giữ chữ).
  */
 function toggleBlank() {

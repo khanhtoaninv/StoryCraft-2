@@ -697,9 +697,27 @@ function rootsFromV6(data: Raw): unknown {
   );
 }
 
-/** Bản 7 → 8 (phiên 19): thêm loại Quiz Freedom (`type: "freedom"`) và ô trống trong Text; dữ liệu cũ không đổi. */
+/** Bản 7 → 8 (phiên 19): thêm loại FreeQuiz (`type: "freequiz"`) và ô trống trong Text; dữ liệu cũ không đổi. */
 function v7to8(data: Raw): Raw {
   return { ...data, formatVersion: 8 };
+}
+
+/** Đổi `type: "freedom"` thành `"freequiz"` ở mọi nơi trong dữ liệu (layer, mẫu, đối tượng lồng nhau). */
+function renameFreedom(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(renameFreedom);
+  if (v && typeof v === 'object') {
+    const out: Raw = {};
+    for (const [k, x] of Object.entries(v as Raw)) {
+      out[k] = k === 'type' && x === 'freedom' ? 'freequiz' : renameFreedom(x);
+    }
+    return out;
+  }
+  return v;
+}
+
+/** Bản 8 → 9 (phiên 20): Freedom đổi tên thành FreeQuiz (`type: "freequiz"`); phần còn lại không đổi. */
+function v8to9(data: Raw): Raw {
+  return { ...(renameFreedom(data) as Raw), formatVersion: 9 };
 }
 
 const STEPS: Record<number, (d: Raw) => Raw> = {
@@ -710,6 +728,7 @@ const STEPS: Record<number, (d: Raw) => Raw> = {
   5: v5to6,
   6: v6to7,
   7: v7to8,
+  8: v8to9,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

@@ -1,7 +1,7 @@
 // Chữ có định dạng trong dòng (SPEC §3, Text): đậm, nghiêng, gạch chân, màu, cỡ, liên kết.
 // Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">,
 // <a href="http(s)://… | mailto:…">, <time datetime="YYYY-MM-DD"> (chip ngày của trình soạn),
-// <span data-blank="id" data-ans="đáp án khác|…"> (ô trống cho Quiz Freedom kiểu Điền, phiên 19).
+// <span data-blank="id" data-ans="đáp án khác|…"> (ô trống cho FreeQuiz kiểu Điền, phiên 19).
 // Chuỗi không có thẻ nào là chữ thường (giữ nguyên dữ liệu cũ). Xuống dòng là ký tự "\n".
 export interface Run {
   text: string;
@@ -18,7 +18,7 @@ export interface Run {
   open?: 'app' | 'new' | 'ask';
   /** Chip ngày (SPEC §6.12, đợt D–L 3): ngày dạng `YYYY-MM-DD`; chữ của đoạn là ngày đã định dạng. */
   date?: string;
-  /** Ô trống (Quiz Freedom kiểu Điền): id ô; chữ của đoạn là đáp án đầu tiên. */
+  /** Ô trống (FreeQuiz kiểu Điền): id ô; chữ của đoạn là đáp án đầu tiên. */
   blank?: string;
   /** Các đáp án chấp nhận khác của ô trống, phân cách bằng "|". */
   ans?: string;

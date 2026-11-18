@@ -1007,7 +1007,7 @@
   padding: 0.3em 0.9em 0.4em;
 }
 
-/* ----- Quiz Freedom (phiên 19): lớp tương tác chồng lên đối tượng của layer, không có khung ----- */
+/* ----- FreeQuiz (phiên 19): lớp tương tác chồng lên đối tượng của layer, không có khung ----- */
 .lfd {
   position: relative;
   width: 100%;
@@ -1211,7 +1211,7 @@
   border-bottom-color: var(--lc-no);
   color: var(--lc-no);
 }
-/* Khi soạn: bấm vào nút Submit toàn trang là chọn đối tượng Freedom. */
+/* Khi soạn: bấm vào nút Submit toàn trang là chọn đối tượng FreeQuiz. */
 .lfd:not([data-live]) .lfd-page {
   pointer-events: none;
 }

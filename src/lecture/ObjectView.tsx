@@ -6,7 +6,7 @@ import { AudioBadge, AudioCtlBar, stopEvents } from './AudioBadge';
 import { CardView } from './card/CardView';
 import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
 import { QuizObjView, QuizView } from './card/QuizView';
-import { FreedomLayer } from './card/FreedomLayer';
+import { FreeQuizLayer } from './card/FreeQuizLayer';
 import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
@@ -58,10 +58,10 @@ export interface ViewCtx {
   /** Quiz phải hiện đáp án theo lệnh "Hiện đáp án" của Task (id đối tượng → true; SPEC §6.9). */
   quizReveal?: Record<string, boolean>;
   onQuiz?: (id: string, action: QuizAction) => void;
-  /** Khi soạn: các đối tượng đang chọn (Quiz Freedom đang chọn thì đánh dấu các đáp án của nó). */
+  /** Khi soạn: các đối tượng đang chọn (FreeQuiz đang chọn thì đánh dấu các đáp án của nó). */
   selection?: string[];
-  /** Khi soạn: kéo nút Submit của một câu Quiz Freedom (độ lệch so với chỗ mặc định). */
-  onFreedomBtn?: (id: string, qid: string, off: { x: number; y: number }) => void;
+  /** Khi soạn: kéo nút Submit của một câu FreeQuiz (độ lệch so với chỗ mặc định). */
+  onFreeQuizBtn?: (id: string, qid: string, off: { x: number; y: number }) => void;
   /** Khi dạy: phát âm của một phần trong card (nút nghe, mặt flashcard, câu hỏi). */
   onSound?: (id: string, key: string, ref: string | { tts: string }) => void;
 }
@@ -487,15 +487,15 @@ export function ObjectView({
         ) : null;
       break;
     }
-    case 'freedom':
-      // Quiz Freedom không có khung: chỉ lớp tương tác chồng lên các đáp án, nằm trên các đối tượng khác.
-      cls += ' lt-freedom';
+    case 'freequiz':
+      // FreeQuiz không có khung: chỉ lớp tương tác chồng lên các đáp án, nằm trên các đối tượng khác.
+      cls += ' lt-freequiz';
       style.background = undefined;
       style.border = undefined;
       style.boxShadow = undefined;
       style.overflow = 'visible';
       style.zIndex = 1;
-      body = <FreedomLayer obj={obj} ctx={ctx} />;
+      body = <FreeQuizLayer obj={obj} ctx={ctx} />;
       break;
     default:
       if (isQuizType(obj.type))

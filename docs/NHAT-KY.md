@@ -1,12 +1,12 @@
 # Nhật ký tiến độ
 
 ## Bàn giao phiên sau (ghi đè mỗi lần cập nhật)
-- **Phiên bản app:** `0.7.27`. **Đã chạy test 17/11/2026:** đơn vị 437/437; trình duyệt 458/459 (lần cuối), kiểm đỏ duy nhất `icon-note.spec.ts:43` ("soạn Note liền mạch") chập chờn cả trên bản `0.7.24` cũ (2/4 lần đỏ: kiểu Tiêu đề 2 áp lệch đoạn), không do Freedom; chưa sửa.
-- **Mốc:** 0–6 xong. Mốc 7 (đợt 7.1–7.10, `0.7.23`, `0.7.24` đã test xanh); phiên 19 thêm Quiz Freedom và luật kéo mới vào mốc 7 theo lệnh người dùng.
-- **Việc đã làm (phiên 19):** thảo luận và chốt thiết kế Quiz Freedom (mục "Phiên 19" dưới); lệnh "code lần lượt tất cả các lần": `0.7.25` (nền Freedom, `formatVersion` 8, Chọn một / nhiều, Task không bắt dính, Shift khóa phương), `0.7.26` (ô trống trong Text, kiểu Điền), `0.7.27` (Ghép cặp, Sắp xếp, Phân loại). Chi tiết ở "Đợt 0.7.25–0.7.27". Build, typecheck, lint qua cả ba lần. Chạy test sửa 3 kiểm đơn vị cứng số bản 7, 1 kiểm trình duyệt (số bản), và 2 lỗi thật: đo vị trí đáp án sai khi đang có độ dời (vật Phân loại không nhận vùng thả), các kiểm của `freedom.spec.ts` (Task, Shift, chờ chỗ đảo).
-- **Việc dở dang / bước kế tiếp:** (a) kiểm `icon-note.spec.ts:43` chập chờn (có từ trước) cần xem riêng; (b) người dùng kiểm tay Freedom trên course thử nghiệm (scene "Quiz Freedom", 3 slide) và hai luật kéo; (c) duyệt "Tự quyết (0.7.25–0.7.27)" và hai "Đề nghị sửa đặc tả" của phiên 19 (Quiz Freedom; kéo trên màn thao tác) để áp vào `SPEC.md`; (d) các việc cũ: kiểm tay `0.7.23` / `0.7.24`, quyết liên kết bậc 2, duyệt "Tự quyết (0.7.23)", "(0.7.24)" và đề nghị sửa đặc tả (0.7.23, 0.7.24), duyệt đóng mốc 7.
-- **Thảo luận chưa chốt (không đổi):** Panel "Cơ bản ↔ Nâng cao"; bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; ảnh mẫu B2 (5 icon, đang 3); dịch vụ chế độ đọc (bậc 2). Freedom chưa làm (theo thiết kế): kéo từ vào ô trống; đảo vị trí giữa các câu.
-- **Git (đóng phiên 19, 17/11/2026):** đã đẩy nhánh `claude/inspiring-bardeen-i7kae4` và gộp vào `origin/main` (fast-forward, không xung đột). `main` cục bộ vẫn lệch lịch sử với `origin/main` (không đụng tới); phiên sau lấy `origin/main`.
+- **Phiên bản app:** `0.7.28` (phiên 20, ĐÃ CODE, CHƯA CHẠY TEST). Lần test cuối (17/11/2026, bản `0.7.27`): đơn vị 437/437; trình duyệt 458/459, đỏ `icon-note.spec.ts:43` (chập chờn có từ `0.7.24`, không do Freedom).
+- **Mốc:** 0–6 xong. Mốc 7 (đợt 7.1–7.10, `0.7.23`, `0.7.24` đã test xanh); phiên 19 thêm Quiz Freedom; phiên 20 đổi tên thành FreeQuiz và sửa theo kiểm tay.
+- **Việc đã làm (phiên 20, 18/11/2026):** mở phiên; rà kiến trúc / Panel Freedom; chụp ảnh các bước; lập checklist kiểm tay (doc Claude Docs "Kiểm thử tay Quiz Freedom (v0.7.27)", `https://claude.ai/artifact/VBDJsjk9aTyS6dn9LQUWET`); người dùng kiểm tay, tick đạt A–I và ghi đề xuất; ghi "Đề nghị sửa đặc tả: FreeQuiz" (mục dưới); lệnh "làm hết các việc luôn trong đợt này" → `0.7.28` (chi tiết ở "Đợt 0.7.28").
+- **Việc dở dang / bước kế tiếp:** (a) người dùng ra lệnh "chạy test" cho `0.7.28` (đơn vị + trình duyệt; chú ý `e2e/freequiz.spec.ts` đã sửa / thêm, hàm chuyển 8 → 9); (b) **lỗi "Nút Audio trong Task bị khối khác che" chưa sửa**: không tái hiện được trên course thử nghiệm (Task "Look and say", nút Audio không bị che); cần người dùng chỉ rõ Task / slide, hoặc ảnh chụp; (c) người dùng kiểm tay lại FreeQuiz `0.7.28`; (d) duyệt "Đề nghị sửa đặc tả: FreeQuiz" và "Tự quyết (0.7.28)" để áp `SPEC.md`; (e) các việc cũ: `icon-note.spec.ts:43`; duyệt "Tự quyết (0.7.25–0.7.27)" và hai đề nghị sửa đặc tả phiên 19; kiểm tay `0.7.23` / `0.7.24`; liên kết bậc 2; duyệt đóng mốc 7.
+- **Thảo luận chưa chốt:** Panel "Cơ bản ↔ Nâng cao" (người dùng: tạm chưa động vào; hai chế độ chỉ khác vài ô); bộ kiểu nền / viền / bóng; độ dài Panel cấp Quiz Card; Take note chèn ảnh; ảnh mẫu B2 (5 icon, đang 3); dịch vụ chế độ đọc (bậc 2). FreeQuiz chưa làm (theo thiết kế): kéo từ vào ô trống; đảo vị trí giữa các câu.
+- **Git:** nhánh phiên `claude/eager-wozniak-brs0pt`, commit cục bộ, CHƯA ĐẨY (chờ "đóng phiên" / "đẩy git"). Phiên 19 đã gộp `origin/main`.
 - **Đợt dùng thử theo đối tượng:** không đổi (doc gốc `QU5p…` rev 5675, checklist `Fj36…` rev 2174; xem `docs/Y-KIEN-DUNG-THU.md`).
 
 ## Phiên 19 (17/11/2026): thiết kế Quiz Freedom (thảo luận; chưa code, chưa sửa `SPEC.md`)
@@ -75,6 +75,24 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 8. **Lỗi khác người dùng báo (chưa thuộc đặc tả FreeQuiz, chờ lệnh "code"):**
    - Hit điểm đối tượng trong khung nội dung: các đối tượng trong ô Task Tự do vẫn chưa bắt điểm với nhau được.
    - Nút Audio trong Task vẫn bị các khối khác che.
+
+## Đợt 0.7.28: FreeQuiz (phiên 20, lệnh "làm hết các việc luôn trong đợt này"; ĐÃ CODE, CHƯA CHẠY TEST)
+- **Đổi tên Freedom → FreeQuiz ở mọi nơi:** `type: "freequiz"`, `formatVersion` 9, hàm chuyển `v8to9` (`migrate.ts`: đổi mọi `type: "freedom"` trong cây dữ liệu, kể cả layer Task, mẫu, đối tượng lồng; không sửa dữ liệu đầu vào); schema, `course-mau.json`, `course-thu-nghiem.json` lên bản 9. Tệp: `freeQuizLogic.ts` (+ `.test.ts`), `FreeQuizLayer.tsx`, `PanelFreeQuiz.tsx`, `e2e/freequiz.spec.ts`; hàm / kiểu / `data-testid` / class (`freequiz-*`, `lt-freequiz`); chữ hiện "FreeQuiz".
+- **Panel** (`PanelFreeQuiz.tsx`): hai mục **Cấu hình** (Submit Theo câu / Toàn trang; Nút làm lại [ô tích, mặc định tick]; Ẩn đáp án [ô tích, mặc định tick = không có bóng đèn]) và **Câu hỏi** (các câu, "+ Câu"). Đầu câu: "Câu n" ở cột nhãn, ô kiểu câu thẳng mép trái với ô "Theo câu" (`panel.css`). Chọn một / nhiều: ô tích đúng ở đầu dòng, bỏ chữ "Đúng".
+- **Dữ liệu `config`:** thêm `retry` (vắng = true), `hideAnswer` (vắng = true); FreeQuiz mới ghi rõ cả hai.
+- **Khi dạy** (`FreeQuizLayer.tsx`): nút Làm lại hiện sau mỗi lần Submit (đã Submit ít nhất một lần, kể cả sai còn lượt) khi `retry`; bóng đèn chỉ có khi tắt Ẩn đáp án. Ô Điền: chưa gõ giữ độ rộng gốc; gõ dài hơn thì ô trống trong Text giãn theo chữ (đo bằng phông của Text), chữ sau dồn theo, ô nhập không che chữ.
+- **Quick Menu FreeQuiz:** `‹ Câu x/y ›` (đổi câu đang soạn, dùng `shown`) và nút **Panel** (đưa câu đó lên đầu Panel; chưa có câu thì tới "+ Câu"); bỏ mục "Theo câu". `revealInPanel` thêm tham số vị trí cuộn.
+- **Đáp án:** Content Card chọn được; Quiz Card và Quiz đối tượng vẫn không (`canBeAnswer`).
+- **Layer Task:** đối tượng tự do cùng Block bắt dính mép / tâm với nhau và với mép trong / tâm Block cha, có hít khoảng đều giữa chúng; không bắt vào khung, lề trang (`Stage.tsx`, `siblingLines`). Layer thường không đổi.
+- **Nút Audio trong Task bị che:** chưa sửa (không tái hiện được; xem Bàn giao).
+- **Kiểm (viết, chưa chạy):** `freeQuizLogic.test.ts` (hàm chuyển 8 → 9, `canBeAnswer`, mặc định Cấu hình), `demo.test.ts` / `dongBo10.test.ts` (số bản 9), `e2e/freequiz.spec.ts` (Task bắt dính, Panel Cấu hình / Câu hỏi, bóng đèn, nút Làm lại, Quick Menu, Content Card). Build, typecheck, lint qua; đã mở app xem nhanh Panel / Quick Menu / màn dạy.
+
+## Tự quyết (0.7.28) (chờ duyệt)
+1. **Nút làm lại áp cho mọi kiểu câu** (người dùng nêu ở Chọn một; ô tích ở Cấu hình là chung). Hiện sau lần Submit đầu tiên, cả khi sai còn lượt; tắt ô thì không có nút Làm lại (kể cả khi hết lượt).
+2. **Ẩn đáp án mặc định tick** nên FreeQuiz cũ (bản 8, chưa có `hideAnswer`) cũng mất bóng đèn sau khi chuyển; muốn có thì bỏ tick. Task "Hiện đáp án" vẫn hoạt động.
+3. **Ô Điền giãn, không co:** khi gõ ngắn hơn chữ gốc, ô giữ độ rộng gốc (để các ô đều nhau); chỉ giãn khi chữ dài hơn.
+4. **Bắt dính trong Task:** thay luật phiên 19 "Task không bắt dính" bằng "bắt dính giữa các đối tượng tự do cùng Block và Block cha" (người dùng báo "chưa bắt điểm với nhau được"); không bắt vào khung / lề trang vì Task nằm trong khung nội dung.
+5. **Quick Menu:** bấm chữ "Câu x/y" cũng đưa câu lên đầu Panel (như nút Panel). Chuyển câu ở Quick Menu chưa tô sáng đáp án của câu đó trên màn thao tác.
 
 ## Đợt 0.7.25–0.7.27: Quiz Freedom và luật kéo mới (lệnh "code lần lượt tất cả các lần", phiên 19)
 ### Lần 1 `0.7.25` (ĐÃ CODE, CHƯA CHẠY TEST)
@@ -1349,3 +1367,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 17/11/2026 (phiên 19, tiếp): `0.7.27` (lần 3): Ghép cặp, Sắp xếp, Phân loại (kéo vật vào vùng khi dạy). Build, typecheck, lint qua. Chưa chạy test.
 - 17/11/2026 (phiên 19, tiếp): chạy test `0.7.27`: đơn vị 437/437, trình duyệt 458/459 (đỏ: `icon-note.spec.ts:43`, chập chờn có từ `0.7.24`). Sửa lỗi đo đáp án Freedom và các kiểm cũ chờ số bản 7. Không đổi số phiên bản.
 - 17/11/2026 (phiên 19: đóng phiên): đẩy nhánh `claude/inspiring-bardeen-i7kae4` và gộp vào `origin/main` (fast-forward). Gồm thiết kế Quiz Freedom (`bee5e93`, `1ca8a73`) và ba lần code `0.7.25`–`0.7.27`, kèm chạy test (đơn vị 437/437; trình duyệt 458/459, đỏ `icon-note.spec.ts:43` chập chờn có từ `0.7.24`).
+- 18/11/2026 (phiên 20): mở phiên; rà FreeQuiz; checklist kiểm tay (doc Claude Docs); người dùng kiểm tay và chốt đề nghị sửa đặc tả FreeQuiz. Lệnh "làm hết các việc": `0.7.28`: đổi tên FreeQuiz (`formatVersion` 9, hàm chuyển 8 → 9), Panel Cấu hình / Câu hỏi, nút Làm lại, Ẩn đáp án, ô Điền giãn, Quick Menu `‹ Câu x/y › Panel`, Content Card làm đáp án, bắt dính trong Task. Lỗi nút Audio trong Task chưa tái hiện được. Build, typecheck, lint qua. Chưa chạy test.

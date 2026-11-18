@@ -119,7 +119,7 @@ import { store, useEditor } from './ctx';
 import { geom } from './geom';
 import { cardLevel } from './cardLevel';
 import { CardPanel, CardSubPanel, QuizObjPanel } from './PanelCard';
-import { FreedomPanel } from './PanelFreedom';
+import { FreeQuizPanel } from './PanelFreeQuiz';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
@@ -2154,8 +2154,8 @@ export function Panel({ width }: { width: number }) {
       {one && isCard && <CardPanel o={one} />}
       {isCard && <Geometry objs={objs} adv={adv} />}
       {one && QUIZ_OBJ_TYPES.includes(one.type) && <QuizObjPanel o={one} />}
-      {one?.type === 'freedom' && <FreedomPanel o={one} />}
-      {sameType && !objs.some((o) => ['contentCard', 'quizCard', 'freedom'].includes(o.type)) && (
+      {one?.type === 'freequiz' && <FreeQuizPanel o={one} />}
+      {sameType && !objs.some((o) => ['contentCard', 'quizCard', 'freequiz'].includes(o.type)) && (
         <Section
           title={objs[0].type === 'block' ? 'Kiểu' : 'Định dạng'}
           defaultOpen={objs[0].type !== 'block'}

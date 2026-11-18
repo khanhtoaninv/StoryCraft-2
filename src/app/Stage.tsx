@@ -51,7 +51,7 @@ import {
   insertImageFile,
   insertQuiz,
   insertQuizObj,
-  insertFreedom,
+  insertFreeQuiz,
   insertObject,
   insertTemplate,
   fillInBlock,
@@ -61,7 +61,7 @@ import {
   setImageItem,
   setLayout,
   setCardPath,
-  setFreedomBtn,
+  setFreeQuizBtn,
   setProps,
   setText,
   targetFor,
@@ -148,6 +148,34 @@ function snapLines(layer: Layer, exclude: Set<string>, frame: { w: number; h: nu
   for (const o of childrenOf(layer, null)) {
     if (exclude.has(o.id) || o.hidden) continue;
     const r = rectOf(o);
+    xs.push(r.x, r.x + r.w / 2, r.x + r.w);
+    ys.push(r.y, r.y + r.h / 2, r.y + r.h);
+  }
+  return { xs, ys };
+}
+/**
+ * Đường bắt dính khi kéo đối tượng tự do trong Block của layer Task (phiên 20): mép / tâm các đối tượng
+ * cùng Block và mép trong (sau lề) / tâm của Block cha. Không dùng mép, lề của khung trang.
+ */
+function siblingLines(
+  layer: Layer,
+  parentId: string,
+  exclude: Set<string>,
+  theme: Theme,
+  u: number,
+) {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const parent = findObj(layer, parentId);
+  const pr = parent ? geom.get(parent.id) : null;
+  if (parent && pr) {
+    const [pt, prt, pb, pl] = parent.layout ? paddingOf(theme, parent.layout, u) : [0, 0, 0, 0];
+    xs.push(pr.x + pl, pr.x + pr.w - prt, pr.x + pr.w / 2);
+    ys.push(pr.y + pt, pr.y + pr.h - pb, pr.y + pr.h / 2);
+  }
+  for (const k of childrenOf(layer, parentId)) {
+    if (exclude.has(k.id) || k.hidden) continue;
+    const r = rectOf(k);
     xs.push(r.x, r.x + r.w / 2, r.x + r.w);
     ys.push(r.y, r.y + r.h / 2, r.y + r.h);
   }
@@ -406,7 +434,7 @@ function TextBar({ theme, style }: { theme: Theme; style: CSSProperties }) {
         type="button"
         className="ov-textbar__btn"
         aria-label="Ô trống"
-        title="Phần đang bôi thành ô trống (Quiz Freedom kiểu Điền); bấm trong ô trống để bỏ"
+        title="Phần đang bôi thành ô trống (FreeQuiz kiểu Điền); bấm trong ô trống để bỏ"
         data-testid="text-blank"
         {...keep}
         onClick={run({ kind: 'blank' })}
@@ -528,12 +556,16 @@ export function Stage() {
     const sy = e.clientY;
     const dragged = new Set(ids.flatMap((id) => [id, ...descendantIds(lay, id)]));
     const box0 = union(objs.map(rectOf))!;
-    const lines = snapLines(lay, dragged, frame);
-    const others = childrenOf(lay, null)
-      .filter((o) => !dragged.has(o.id) && !o.hidden)
-      .map(rectOf);
     const sameParent = objs[0].parent ?? null;
     const inTask = lay.kind === 'task';
+    // Layer Task (phiên 20): đối tượng tự do trong Block bắt dính với nhau và với Block cha (không với khung trang).
+    const taskFree = inTask && !!sameParent && objs.every((o) => (o.parent ?? null) === sameParent);
+    const lines = taskFree
+      ? siblingLines(lay, sameParent!, dragged, course.theme, u)
+      : snapLines(lay, dragged, frame);
+    const others = childrenOf(lay, taskFree ? sameParent : null)
+      .filter((o) => !dragged.has(o.id) && !o.hidden)
+      .map(rectOf);
     let moved = false;
     let last: Extract<Drag, { kind: 'move' }> | null = null;
     track(
@@ -551,8 +583,8 @@ export function Stage() {
         const gaps: GapMark[] = [];
         const drop = copy ? null : findDrop(lay, p.x, p.y, dragged, course.theme, u);
         const stays = !ghost && drop?.blockId === sameParent;
-        // Layer Task: không bắt dính mép / tâm / khoảng đều (vạch kéo vào / ra Block vẫn giữ).
-        if (!inTask && !flowKids && (copy || !drop || stays)) {
+        // Layer Task: chỉ bắt dính giữa các đối tượng tự do cùng Block (phiên 20); vạch kéo vào / ra Block giữ.
+        if ((!inTask || taskFree) && !flowKids && (copy || !drop || stays)) {
           const tol = SNAP_PX / scale;
           const hx = nearest(
             [box0.x + dx, box0.x + box0.w / 2 + dx, box0.x + box0.w + dx],
@@ -572,8 +604,9 @@ export function Stage() {
             dy += hy.d;
             guides.push({ axis: 'y', at: hy.line });
           }
-          // Không bắt được mép / tâm thì thử hít khoảng cách đều (chỉ với đối tượng đặt thẳng trên layer).
-          if (!sameParent) {
+          // Không bắt được mép / tâm thì thử hít khoảng cách đều (đối tượng đặt thẳng trên layer, hoặc cùng
+          // Block trong layer Task).
+          if (!sameParent || taskFree) {
             const at = (): Rect => ({ ...box0, x: box0.x + dx, y: box0.y + dy });
             const gx = hx || axis === 'y' ? null : spacingSnap(at(), others, 'x', tol);
             if (gx) {
@@ -1313,7 +1346,7 @@ export function Stage() {
     else if (kind.startsWith('template:')) insertTemplate(kind.slice(9), at);
     else if (kind.startsWith('card:')) insertCard(kind.slice(5), at);
     else if (kind.startsWith('quiz:')) insertQuiz(kind.slice(5), at);
-    else if (kind === 'freedom') insertFreedom(at, false);
+    else if (kind === 'freequiz') insertFreeQuiz(at, false);
     else if (QUIZ_OBJ_TYPES.includes(kind)) insertQuizObj(kind as QuizObjType, at);
     else if (kind) insertObject(kind as Parameters<typeof insertObject>[0], at);
     else {
@@ -1610,7 +1643,7 @@ export function Stage() {
     badges: mediaBadges(store.slide),
     pickedBadge: sel.length === 1 && (part === 'badge' || part === CARD_SOUND) ? sel[0] : null,
     selection: sel,
-    onFreedomBtn: setFreedomBtn,
+    onFreeQuizBtn: setFreeQuizBtn,
   };
 
   return (

@@ -353,7 +353,7 @@ export function taskType(task: Layer): string {
     return !!q && isExam(q) && !!q.parts?.score;
   });
   if (scored) return 'Quiz tính điểm';
-  const quizObj = ['pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz', 'freedom'];
+  const quizObj = ['pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz', 'freequiz'];
   if (quizzes.length || task.objects.some((o) => quizObj.includes(o.type))) return 'Quiz';
   if (task.objects.some((o) => o.type === 'contentCard')) return 'Card';
   return 'Tự do';

@@ -1,7 +1,7 @@
 // Lõi Quiz (SPEC §5, CARD-QUIZ-CHI-TIET §3–4): kiểu câu, chấm, lượt thử, điểm, sự kiện.
 // Hàm thuần, không đụng DOM: trình dạy giữ trạng thái `QuizRun` và gọi `quizStep`.
 import type { Obj } from '../../core/types';
-import { freedomQuiz } from './freedomLogic';
+import { freeQuizToQuiz } from './freeQuizLogic';
 
 export type QKind =
   | 'one'
@@ -15,7 +15,7 @@ export type QKind =
   | 'dnd-sort'
   | 'dnd-words'
   | 'link'
-  /** Sắp xếp (chỉ Quiz Freedom): bấm lần lượt; câu trả lời = các id theo thứ tự bấm. */
+  /** Sắp xếp (chỉ FreeQuiz): bấm lần lượt; câu trả lời = các id theo thứ tự bấm. */
   | 'order';
 export const Q_KINDS: { id: QKind; label: string }[] = [
   { id: 'one', label: 'Chọn một' },
@@ -75,9 +75,9 @@ export interface Question {
   hint?: string;
   why?: string;
   points?: number;
-  /** Lượt thử riêng của câu (Quiz Freedom); vắng mặt = theo quiz. */
+  /** Lượt thử riêng của câu (FreeQuiz); vắng mặt = theo quiz. */
   tries?: number;
-  /** Đảo thứ tự riêng của câu (Quiz Freedom); vắng mặt = theo quiz. */
+  /** Đảo thứ tự riêng của câu (FreeQuiz); vắng mặt = theo quiz. */
   shuffle?: boolean;
 }
 export type QuizForm = 'choice' | 'match' | 'fill' | 'tf' | 'underline';
@@ -388,7 +388,7 @@ export interface QState {
   score: number;
   /** Thứ tự hiện của đáp án / thẻ / từ (id hoặc chỉ số), đã xáo nếu cần. */
   order: string[];
-  /** Ghép cặp của Quiz Freedom: vế trái đang chờ nối. */
+  /** Ghép cặp của FreeQuiz: vế trái đang chờ nối. */
   pick?: string | null;
 }
 export interface QuizRun {
@@ -406,7 +406,7 @@ export type QuizAction =
   | { t: 'hint'; q: string }
   | { t: 'go'; at: number }
   | { t: 'pick'; q: string; key: string | null }
-  /** Làm lại cả quiz, hoặc chỉ một câu (`q`, Quiz Freedom). */
+  /** Làm lại cả quiz, hoặc chỉ một câu (`q`, FreeQuiz). */
   | { t: 'reset'; q?: string };
 export interface QuizEvent {
   name: 'correct' | 'wrong' | 'complete';
@@ -437,7 +437,7 @@ function orderOf(quiz: QuizData, q: Question, rand: () => number): string[] {
     }
     case 'link':
     case 'dnd-sort':
-      // Quiz Freedom tắt đảo của câu: giữ nguyên chỗ.
+      // FreeQuiz tắt đảo của câu: giữ nguyên chỗ.
       if (q.shuffle === false)
         return idx(q.kind === 'link' ? (q.pairs?.length ?? 0) : sortItems(q).length);
       return shuffled(idx(q.kind === 'link' ? (q.pairs?.length ?? 0) : sortItems(q).length), rand);
@@ -557,17 +557,17 @@ export function quizStep(
 // ---------- Quiz đối tượng (SPEC §5.2): đưa `config` về cùng mô hình với Quiz Card ----------
 
 export const QUIZ_OBJ_TYPES = ['pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz'];
-/** Loại có chấm điểm (Quiz Card, Quiz đối tượng, Quiz Freedom). */
+/** Loại có chấm điểm (Quiz Card, Quiz đối tượng, FreeQuiz). */
 export const isQuizType = (type: string) =>
-  type === 'quizCard' || type === 'freedom' || QUIZ_OBJ_TYPES.includes(type);
+  type === 'quizCard' || type === 'freequiz' || QUIZ_OBJ_TYPES.includes(type);
 
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** Dữ liệu quiz của một đối tượng (Quiz Card hoặc Quiz đối tượng); loại khác trả null. */
 export function quizDataOf(obj: Obj, objs?: Obj[]): QuizData | null {
   if (obj.type === 'quizCard') return (obj.quiz as unknown as QuizData) ?? null;
-  // Quiz Freedom: `objs` = đối tượng cùng layer (đáp án của ô trống nằm trong Text).
-  if (obj.type === 'freedom') return freedomQuiz(obj, objs);
+  // FreeQuiz: `objs` = đối tượng cùng layer (đáp án của ô trống nằm trong Text).
+  if (obj.type === 'freequiz') return freeQuizToQuiz(obj, objs);
   if (!QUIZ_OBJ_TYPES.includes(obj.type)) return null;
   const c = obj.config ?? {};
   const base = {

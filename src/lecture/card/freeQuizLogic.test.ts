@@ -1,21 +1,22 @@
-// Quiz Freedom (phiên 19): đưa về mô hình chấm của Quiz, bấm đáp án, dọn tham chiếu, Cách 2 tạo câu.
+// FreeQuiz (phiên 19): đưa về mô hình chấm của Quiz, bấm đáp án, dọn tham chiếu, Cách 2 tạo câu.
 import { describe, expect, it } from 'vitest';
 import type { Obj } from '../../core/types';
 import { migrateCourse } from '../../core/migrate';
 import { parseRich, serializeRuns } from '../rich';
 import {
   blanksIn,
+  canBeAnswer,
   clickResp,
-  freedomOf,
-  freedomQuiz,
-  freedomUsing,
+  freeQuizOf,
+  freeQuizToQuiz,
+  freeQuizUsing,
   matchClick,
-  pruneFreedom,
+  pruneFreeQuiz,
   refsFromSelection,
   setBlankAnswers,
   sortRefs,
   type FQuestion,
-} from './freedomLogic';
+} from './freeQuizLogic';
 import { quizStep, startQuiz } from './quiz';
 
 const obj = (id: string, extra: Partial<Obj> = {}): Obj => ({
@@ -29,7 +30,7 @@ const obj = (id: string, extra: Partial<Obj> = {}): Obj => ({
   ...extra,
 });
 const fd = (questions: FQuestion[], submit: 'question' | 'page' = 'question'): Obj =>
-  obj('fd', { type: 'freedom', config: { submit, questions } as never });
+  obj('fd', { type: 'freequiz', config: { submit, questions } as never });
 const pick = (extra: Partial<FQuestion> = {}): FQuestion => ({
   id: 'q1',
   kind: 'pickOne',
@@ -40,9 +41,9 @@ const pick = (extra: Partial<FQuestion> = {}): FQuestion => ({
   ...extra,
 });
 
-describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
+describe('FreeQuiz: chấm theo mô hình Quiz', () => {
   it('Chọn một: id đáp án là khóa tham chiếu; đúng thì correct + complete', () => {
-    const quiz = freedomQuiz(fd([pick()]));
+    const quiz = freeQuizToQuiz(fd([pick()]));
     expect(quiz.questions[0]).toMatchObject({ kind: 'one', answer: ['b'], tries: 2 });
     expect(quiz.questions[0].options!.map((o) => o.id)).toEqual(['a', 'b', 'g:g1']);
     let run = startQuiz(quiz);
@@ -51,7 +52,7 @@ describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
     expect(r.events.map((e) => e.name)).toEqual(['correct', 'complete']);
   });
   it('Chọn nhiều: đúng khi chọn đủ và không thừa; lượt thử theo câu', () => {
-    const quiz = freedomQuiz(fd([pick({ kind: 'pickMany', correct: [0, 2], tries: 1 })]));
+    const quiz = freeQuizToQuiz(fd([pick({ kind: 'pickMany', correct: [0, 2], tries: 1 })]));
     let run = startQuiz(quiz);
     run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['a'] }).run;
     const r = quizStep(quiz, run, { t: 'submit', q: 'q1' });
@@ -59,7 +60,7 @@ describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
     expect(r.run.qs.q1).toMatchObject({ done: true, ok: false, last: 'fail' });
   });
   it('toàn trang: Submit không nêu câu chấm mọi câu đã trả lời; điểm = tổng', () => {
-    const quiz = freedomQuiz(fd([pick(), pick({ id: 'q2', points: 3, correct: [0] })], 'page'));
+    const quiz = freeQuizToQuiz(fd([pick(), pick({ id: 'q2', points: 3, correct: [0] })], 'page'));
     let run = startQuiz(quiz);
     run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['b'] }).run;
     run = quizStep(quiz, run, { t: 'set', q: 'q2', resp: ['a'] }).run;
@@ -67,7 +68,7 @@ describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
     expect(run).toMatchObject({ score: 4, max: 4, complete: true, passed: true });
   });
   it('làm lại một câu: chỉ câu đó về đầu', () => {
-    const quiz = freedomQuiz(fd([pick(), pick({ id: 'q2', correct: [0] })]));
+    const quiz = freeQuizToQuiz(fd([pick(), pick({ id: 'q2', correct: [0] })]));
     let run = startQuiz(quiz);
     for (const [q, a] of [
       ['q1', 'b'],
@@ -83,9 +84,9 @@ describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
   });
   it('đảo vị trí theo câu: tắt thì giữ thứ tự soạn', () => {
     const rand = () => 0;
-    const off = startQuiz(freedomQuiz(fd([pick({ shuffle: false })])), rand);
+    const off = startQuiz(freeQuizToQuiz(fd([pick({ shuffle: false })])), rand);
     expect(off.qs.q1.order).toEqual(['a', 'b', 'g:g1']);
-    const on = startQuiz(freedomQuiz(fd([pick({ shuffle: true })])), rand);
+    const on = startQuiz(freeQuizToQuiz(fd([pick({ shuffle: true })])), rand);
     expect(on.qs.q1.order).not.toEqual(['a', 'b', 'g:g1']);
   });
   it('bấm đáp án: Chọn một thay, Chọn nhiều bật / tắt', () => {
@@ -96,24 +97,24 @@ describe('Quiz Freedom: chấm theo mô hình Quiz', () => {
   });
 });
 
-describe('Quiz Freedom: soạn', () => {
+describe('FreeQuiz: soạn', () => {
   it('xóa đối tượng / bỏ nhóm: câu bỏ tham chiếu, chỉ số đáp án đúng dời theo', () => {
     const f = fd([pick({ correct: [1, 2] as never, kind: 'pickMany' })]);
     const objs = [obj('b'), obj('m1', { group: 'g1' }), f];
-    expect(pruneFreedom(f, objs)).toBe(true);
+    expect(pruneFreeQuiz(f, objs)).toBe(true);
     const q = (f.config!.questions as FQuestion[])[0];
     expect(q.options).toEqual([{ obj: 'b' }, { group: 'g1' }]);
     expect(q.correct).toEqual([0, 1]);
     // Bỏ nhóm: không còn đối tượng nào mang id nhóm.
-    expect(pruneFreedom(f, [obj('b'), obj('m1'), f])).toBe(true);
+    expect(pruneFreeQuiz(f, [obj('b'), obj('m1'), f])).toBe(true);
     expect((f.config!.questions as FQuestion[])[0].options).toEqual([{ obj: 'b' }]);
   });
-  it('biết Freedom nào dùng đối tượng sắp xóa (để hỏi xác nhận)', () => {
+  it('biết FreeQuiz nào dùng đối tượng sắp xóa (để hỏi xác nhận)', () => {
     const f = fd([pick()]);
     const objs = [obj('a'), obj('b'), obj('m1', { group: 'g1' }), obj('m2', { group: 'g1' }), f];
-    expect(freedomUsing(objs, new Set(['a'])).map((o) => o.id)).toEqual(['fd']);
-    expect(freedomUsing(objs, new Set(['m1']))).toEqual([]);
-    expect(freedomUsing(objs, new Set(['m1', 'm2'])).map((o) => o.id)).toEqual(['fd']);
+    expect(freeQuizUsing(objs, new Set(['a'])).map((o) => o.id)).toEqual(['fd']);
+    expect(freeQuizUsing(objs, new Set(['m1']))).toEqual([]);
+    expect(freeQuizUsing(objs, new Set(['m1', 'm2'])).map((o) => o.id)).toEqual(['fd']);
   });
   it('Cách 2: thứ tự theo vị trí trên → dưới, trái → phải; một nhóm là một đáp án', () => {
     const sel = [
@@ -131,13 +132,69 @@ describe('Quiz Freedom: soạn', () => {
       { obj: 'd' },
     ]);
   });
-  it('dữ liệu bản 7 lên bản 8 không đổi gì ngoài số bản', () => {
+  it('phiên 20: Content Card làm đáp án được, Quiz thì không; Cấu hình mặc định có nút Làm lại, ẩn đáp án', () => {
+    expect(canBeAnswer(obj('c', { type: 'contentCard' }))).toBe(true);
+    for (const t of [
+      'quizCard',
+      'pickOne',
+      'pickMany',
+      'dragDrop',
+      'textEntry',
+      'hotspotQuiz',
+      'freequiz',
+    ])
+      expect(canBeAnswer(obj('q', { type: t as Obj['type'] }))).toBe(false);
+    expect(freeQuizOf(obj('f', { type: 'freequiz', config: {} }))).toMatchObject({
+      retry: true,
+      hideAnswer: true,
+    });
+    expect(
+      freeQuizOf(obj('f', { type: 'freequiz', config: { retry: false, hideAnswer: false } })),
+    ).toMatchObject({ retry: false, hideAnswer: false });
+  });
+  it('dữ liệu bản 7 lên bản hiện tại không đổi gì ngoài số bản', () => {
     const v7 = { formatVersion: 7, id: 'x', scenes: [] };
-    expect(migrateCourse(v7)).toEqual({ formatVersion: 8, id: 'x', scenes: [] });
+    expect(migrateCourse(v7)).toEqual({ formatVersion: 9, id: 'x', scenes: [] });
+  });
+  it('bản 8 lên bản 9: type freedom thành freequiz ở mọi layer, kể cả Task và lồng nhau', () => {
+    const v8 = {
+      formatVersion: 8,
+      scenes: [
+        {
+          slides: [
+            {
+              layers: [
+                {
+                  kind: 'lesson',
+                  objects: [
+                    { id: 'a', type: 'freedom', config: { submit: 'page', questions: [] } },
+                  ],
+                },
+                {
+                  kind: 'task',
+                  objects: [
+                    { id: 'b', type: 'freedom' },
+                    { id: 'c', type: 'text' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const out = migrateCourse(v8) as typeof v8;
+    expect(out.formatVersion).toBe(9);
+    const objs = out.scenes[0].slides[0].layers.flatMap((l) => l.objects) as {
+      id: string;
+      type: string;
+    }[];
+    expect(objs.map((o) => o.type)).toEqual(['freequiz', 'freequiz', 'text']);
+    expect(JSON.stringify(v8)).toContain('"freedom"'); // không sửa dữ liệu đầu vào
   });
 });
 
-describe('Quiz Freedom: ô trống trong Text và kiểu Điền (0.7.26)', () => {
+describe('FreeQuiz: ô trống trong Text và kiểu Điền (0.7.26)', () => {
   const html =
     'The <span data-blank="b1" data-ans="kitten|Kitty">cat</span> says <span data-blank="b2">meow</span>.';
   it('đọc ô trống: chữ gốc là đáp án đầu, đáp án khác theo sau', () => {
@@ -164,19 +221,19 @@ describe('Quiz Freedom: ô trống trong Text và kiểu Điền (0.7.26)', () =
         ],
       },
     ]);
-    const quiz = freedomQuiz(f, [text, f]);
+    const quiz = freeQuizToQuiz(f, [text, f]);
     expect(quiz.questions[0].kind).toBe('cloze');
     let run = startQuiz(quiz);
     run = quizStep(quiz, run, { t: 'set', q: 'q1', resp: ['KITTEN', ' meow '] }).run;
     expect(quizStep(quiz, run, { t: 'submit', q: 'q1' }).events[0].name).toBe('correct');
     // Xóa ô trống khỏi Text: câu bỏ tham chiếu.
     const plain = obj('t', { text: 'The cat says <span data-blank="b2">meow</span>.' });
-    expect(pruneFreedom(f, [plain, f])).toBe(true);
+    expect(pruneFreeQuiz(f, [plain, f])).toBe(true);
     expect((f.config!.questions as FQuestion[])[0].blanks).toEqual([{ obj: 't', blank: 'b2' }]);
   });
 });
 
-describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => {
+describe('FreeQuiz: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => {
   const pairs = [
     { item: 'L1', target: 'R1' },
     { item: 'L2', target: 'R2' },
@@ -210,10 +267,10 @@ describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => 
         answer: [1, 0, 1],
       },
     ]);
-    const quiz = freedomQuiz(f);
+    const quiz = freeQuizToQuiz(f);
     let run = startQuiz(quiz);
     // Phân loại: chỉ số theo thứ tự chấm (theo vùng đúng): y (vùng 1), x, z (vùng 2).
-    expect(sortRefs(freedomOf(f).questions[2]).map((r) => r.obj)).toEqual(['y', 'x', 'z']);
+    expect(sortRefs(freeQuizOf(f).questions[2]).map((r) => r.obj)).toEqual(['y', 'x', 'z']);
     for (const [q, resp] of [
       ['m', ['0', '1']],
       ['o', ['c', 'a', 'b']],
@@ -235,7 +292,7 @@ describe('Quiz Freedom: Ghép cặp, Sắp xếp, Phân loại (0.7.27)', () => 
         answer: [0, 1],
       },
     ]);
-    pruneFreedom(f, [obj('Z2'), obj('x'), obj('y'), f]);
+    pruneFreeQuiz(f, [obj('Z2'), obj('x'), obj('y'), f]);
     expect((f.config!.questions as FQuestion[])[0]).toMatchObject({
       zones: [{ obj: 'Z2' }],
       answer: [-1, 0],

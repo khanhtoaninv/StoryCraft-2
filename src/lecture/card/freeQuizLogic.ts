@@ -1,11 +1,11 @@
-// Quiz Freedom (Quiz đối tượng thứ 6, phiên 19): không có khung, không tự vẽ câu hỏi / đáp án. Người soạn
-// dựng câu hỏi, đáp án bằng đối tượng thường; Freedom trỏ tới các đối tượng đó và chỉ gắn tương tác
+// FreeQuiz (Quiz đối tượng thứ 6, phiên 19): không có khung, không tự vẽ câu hỏi / đáp án. Người soạn
+// dựng câu hỏi, đáp án bằng đối tượng thường; FreeQuiz trỏ tới các đối tượng đó và chỉ gắn tương tác
 // (chọn, chấm, đánh dấu đúng / sai, đảo vị trí, mở đáp án). Hàm thuần, không đụng DOM.
 import type { Obj } from '../../core/types';
 import { parseRich, serializeRuns } from '../rich';
 import type { Question, QuizData } from './quiz';
 
-/** Sáu kiểu câu của Freedom (`questions[i].kind`). */
+/** Sáu kiểu câu của FreeQuiz (`questions[i].kind`). */
 export type FKind = 'pickOne' | 'pickMany' | 'fill' | 'match' | 'order' | 'sort';
 export const F_KINDS: { id: FKind; label: string }[] = [
   { id: 'pickOne', label: 'Chọn một' },
@@ -46,13 +46,17 @@ export interface FQuestion {
   zones?: FRef[];
   answer?: number[];
 }
-export interface FreedomConfig {
-  /** Submit theo câu (mỗi câu một nút) hay toàn trang (một nút ở chỗ của đối tượng Freedom). */
+export interface FreeQuizConfig {
+  /** Submit theo câu (mỗi câu một nút) hay toàn trang (một nút ở chỗ của đối tượng FreeQuiz). */
   submit: 'question' | 'page';
+  /** Hiện nút Làm lại sau mỗi lần Submit (vắng mặt = có; phiên 20). */
+  retry: boolean;
+  /** Ẩn đáp án: không có biểu tượng bóng đèn "Mở đáp án" (vắng mặt = ẩn; phiên 20). */
+  hideAnswer: boolean;
   questions: FQuestion[];
 }
 
-export const isFreedom = (o: Obj | null | undefined): boolean => o?.type === 'freedom';
+export const isFreeQuiz = (o: Obj | null | undefined): boolean => o?.type === 'freequiz';
 
 /** Khóa của tham chiếu (dùng làm id đáp án khi chấm). */
 export const refKey = (r: FRef): string =>
@@ -65,11 +69,13 @@ const isRef = (v: unknown): v is FRef =>
   typeof v === 'object' &&
   (typeof (v as FRef).obj === 'string' || typeof (v as FRef).group === 'string');
 
-/** `config` của Freedom đã chuẩn hóa (thiếu / sai thì về mặc định). */
-export function freedomOf(obj: Obj): FreedomConfig {
+/** `config` của FreeQuiz đã chuẩn hóa (thiếu / sai thì về mặc định). */
+export function freeQuizOf(obj: Obj): FreeQuizConfig {
   const c = (obj.config ?? {}) as Record<string, unknown>;
   return {
     submit: c.submit === 'page' ? 'page' : 'question',
+    retry: c.retry !== false,
+    hideAnswer: c.hideAnswer !== false,
     questions: arr<FQuestion>(c.questions).filter(
       (q) => !!q && typeof q.id === 'string' && F_KINDS.some((k) => k.id === q.kind),
     ),
@@ -159,11 +165,11 @@ export function blanksOfObj(o: Obj): Blank[] {
 }
 
 /**
- * Dữ liệu chấm của Freedom theo mô hình Quiz Card (`QuizData`): mỗi câu Freedom là một câu, id đáp án
+ * Dữ liệu chấm của FreeQuiz theo mô hình Quiz Card (`QuizData`): mỗi câu FreeQuiz là một câu, id đáp án
  * là khóa tham chiếu. `objs` = đối tượng cùng layer (để đọc đáp án của ô trống trong Text).
  */
-export function freedomQuiz(obj: Obj, objs: Obj[] = []): QuizData {
-  const cfg = freedomOf(obj);
+export function freeQuizToQuiz(obj: Obj, objs: Obj[] = []): QuizData {
+  const cfg = freeQuizOf(obj);
   const keys = (list: FRef[] | undefined) => arr<FRef>(list).filter(isRef).map(refKey);
   const questions: Question[] = cfg.questions.map((f) => {
     const base = {
@@ -230,7 +236,7 @@ export function freedomQuiz(obj: Obj, objs: Obj[] = []): QuizData {
   });
   return {
     form: 'choice',
-    preset: 'freedom',
+    preset: 'freequiz',
     questions,
     tries: 2,
     exam: false,
@@ -247,7 +253,7 @@ export const keysOfObj = (o: Obj): string[] => [o.id, ...(o.group ? [`g:${o.grou
 export function clickHits(fd: Obj, target: Obj): { q: FQuestion; key: string }[] {
   const mine = keysOfObj(target);
   const out: { q: FQuestion; key: string }[] = [];
-  for (const q of freedomOf(fd).questions) {
+  for (const q of freeQuizOf(fd).questions) {
     if (q.kind === 'fill' || q.kind === 'sort') continue;
     const refs =
       q.kind === 'match'
@@ -334,7 +340,7 @@ function keepAlive<T>(list: T[], alive: (x: T) => boolean): { list: T[]; map: nu
 }
 
 /** Bỏ tham chiếu tới đối tượng / nhóm / ô trống đã mất (xóa, bỏ nhóm). Trả về true nếu có đổi. */
-export function pruneFreedom(fd: Obj, objs: Obj[]): boolean {
+export function pruneFreeQuiz(fd: Obj, objs: Obj[]): boolean {
   const c = fd.config as Record<string, unknown> | undefined;
   if (!c || !Array.isArray(c.questions)) return false;
   let changed = false;
@@ -384,19 +390,19 @@ export function pruneFreedom(fd: Obj, objs: Obj[]): boolean {
   return changed;
 }
 
-/** Freedom trên layer có tham chiếu tới một trong các đối tượng này (để hỏi trước khi xóa). */
-export function freedomUsing(objs: Obj[], ids: Set<string>): Obj[] {
+/** FreeQuiz trên layer có tham chiếu tới một trong các đối tượng này (để hỏi trước khi xóa). */
+export function freeQuizUsing(objs: Obj[], ids: Set<string>): Obj[] {
   const gone = objs.filter((o) => !ids.has(o.id));
   return objs.filter(
     (o) =>
-      isFreedom(o) &&
+      isFreeQuiz(o) &&
       !ids.has(o.id) &&
-      freedomOf(o).questions.some((q) => refsOf(q).some((r) => !refAlive(r, gone))),
+      freeQuizOf(o).questions.some((q) => refsOf(q).some((r) => !refAlive(r, gone))),
   );
 }
 
 /**
- * Cách 2 tạo Freedom: các đối tượng đang chọn thành đáp án của một câu Chọn một (mỗi nhóm đang chọn là
+ * Cách 2 tạo FreeQuiz: các đối tượng đang chọn thành đáp án của một câu Chọn một (mỗi nhóm đang chọn là
  * một đáp án), thứ tự theo vị trí: trên → dưới, trái → phải (cùng hàng khi lệch nhau dưới nửa chiều cao).
  */
 export function refsFromSelection(sel: Obj[]): FRef[] {
@@ -422,18 +428,11 @@ export function refsFromSelection(sel: Obj[]): FRef[] {
   return items.map((i) => i.ref);
 }
 
-/** Loại đối tượng làm đáp án được: mọi loại trừ card và quiz. */
+/** Loại đối tượng làm đáp án được: mọi loại trừ quiz (Content Card được; phiên 20). */
 export const canBeAnswer = (o: Obj): boolean =>
-  ![
-    'contentCard',
-    'quizCard',
-    'pickOne',
-    'pickMany',
-    'dragDrop',
-    'textEntry',
-    'hotspotQuiz',
-    'freedom',
-  ].includes(o.type);
+  !['quizCard', 'pickOne', 'pickMany', 'dragDrop', 'textEntry', 'hotspotQuiz', 'freequiz'].includes(
+    o.type,
+  );
 
 /** Tên hiện của một tham chiếu (Panel). */
 export function refLabel(r: FRef, objs: Obj[]): string {

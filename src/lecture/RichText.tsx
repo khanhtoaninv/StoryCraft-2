@@ -20,7 +20,7 @@ export function runNode(
   if (r.u) node = <u>{node}</u>;
   if (r.i) node = <i>{node}</i>;
   if (r.b) node = <b>{node}</b>;
-  // Ô trống (Quiz Freedom kiểu Điền): giữ id và đáp án khác để sửa tại chỗ đọc lại được.
+  // Ô trống (FreeQuiz kiểu Điền): giữ id và đáp án khác để sửa tại chỗ đọc lại được.
   if (r.blank)
     node = (
       <span className="lt-blank" data-blank={r.blank} data-ans={r.ans || undefined}>
