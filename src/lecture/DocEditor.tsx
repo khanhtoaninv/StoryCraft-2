@@ -952,17 +952,19 @@ export function DocEditor({
   };
   /** Đổi kiểu của khối đang gõ (chữ đang gõ chưa lưu đi theo khối). */
   const setKind = (kind: string) => {
-    if (cur === null) return;
+    // Khối con trỏ đang đứng: đọc thẳng vùng chọn (đồng bộ); `selectionchange` và state `cur` có thể chậm.
+    const at = selBlock() ?? curRef.current ?? cur;
+    if (at === null) return;
     const b = freshBlocks();
-    const el = blockEl(cur);
-    const x = b[cur] ?? blocks[cur];
+    const el = blockEl(at);
+    const x = b[at] ?? blocks[at];
     if (!x || isAtom(x)) return;
     const typed = el ? withText(x, contentFromDom(el, theme)) : x;
     skipBlur.current = true;
     const next = [...b];
-    next[cur] = retype(typed, kind);
+    next[at] = retype(typed, kind);
     save(next);
-    setFocusAt({ i: cur, end: true });
+    setFocusAt({ i: at, end: true });
   };
   /** Chèn một đoạn chữ có định dạng (chip ngày, liên kết mới) tại con trỏ; không có con trỏ thì thêm đoạn mới. */
   const insertInline = (html: string) => {
