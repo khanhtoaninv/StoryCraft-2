@@ -2,9 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 2.2 (phiên 23, 18/11/2026; lệnh "cho sửa đặc tả"; chỉ tài liệu, chưa code, chưa đổi phiên bản)
+- Áp vào `SPEC.md` (nay **bản 2.2**) cả ba nhóm: đề nghị 0.7.23 (§2.6 `slideshow`, §8.4.1 mục 16 thứ tự nút quick menu Hình / Text, §6.11 khung nổi không có ✕ riêng, §5.1 `options[].crop` và bỏ mục Trạng thái), đề nghị 0.7.24 (§6.12 vùng soạn liền mạch, "Mở trong app"), và đề nghị mới bên dưới. Thêm mục 18 vào danh sách nghiệm thu.
+- **Đề nghị mới: ký hiệu tắt (từ kiểm tay 0.7.32, ảnh chụp người dùng gửi):** §8.4.1 mục 3 và §3 "Ký hiệu tắt": (1) thanh định dạng của Text / Nút có 3 nút chèn nhãn (ô số, Task, (a)); bấm chèn tại con trỏ, bôi đen thì chữ thành nội dung nhãn; số tự tăng (ô số 1, 2, 3…; Task n; chữ cái a, b, c…). (2) Màu nhãn theo màu chữ (nền ô số / Task = màu chữ, chữ trong ô tương phản; ô đáp án viền + chữ theo màu chữ; đổi màu chữ thì nhãn đổi theo; bỏ màu chủ đạo của theme). (3) Gõ tắt phải chạy cả khi chữ vào theo cụm (dán, bộ gõ tiếng Việt).
+- **Tái hiện lỗi (bằng trình duyệt thật):** gõ từng phím `[1]`, `[T2]`, `(b)` đổi đúng; chèn cả cụm `[1]` một lần thì không đổi vì `autoTag` chỉ nhận sự kiện nhập đúng một ký tự `]` hoặc `)`. Kiểm tự động 0.7.32 chỉ kiểm đường gõ từng phím.
+- **Chưa code.** Việc kế tiếp (lệnh "code", `0.7.35`): 3 nút trên thanh Text / Nút; nhãn theo màu chữ (`tagStyle` dùng `currentColor`, chữ tương phản tự tính); `autoTag` quét chữ trước con trỏ cho mọi kiểu nhập; sửa kiểm 0.7.32 và thêm kiểm dán / chèn cả cụm, kiểm đổi màu chữ. Tự quyết chờ duyệt: chữ trong ô số chuyển tối khi màu chữ quá nhạt (≥ 4,5 : 1); nút chỉ có ở Text và Nút.
+
 ## Duyệt đóng mốc 7 (phiên 23, 18/11/2026; lệnh "duyệt mốc 7"; chỉ tài liệu, chưa code, chưa đổi phiên bản)
 - Người dùng duyệt đóng mốc 7. Duyệt các "Tự quyết" còn chờ của mốc 7 theo đề xuất trong từng mục: 0.7.10 (mục 2–10), 0.7.13 (8), đợt D–L (14), 0.7.23 (8), 0.7.24 (5), 0.7.25–0.7.27 (10), 0.7.28 (5), 0.7.32 (4).
-- "Đề nghị sửa đặc tả" 0.7.23 và 0.7.24: đã duyệt nhưng **chưa áp** `SPEC.md`; áp khi có lệnh "sửa đặc tả".
+- "Đề nghị sửa đặc tả" 0.7.23 và 0.7.24: đã duyệt; áp vào `SPEC.md` bản 2.2 ngày 18/11/2026 (xem mục "Sửa đặc tả bản 2.2").
 - Chưa đóng, còn mở: 0.7.21 mục 16 (lỗi, chưa code); 6 việc kiểm tay của 0.7.32 (chưa có kết quả ghi lại).
 - Mục chờ của mốc 0.6.x (0.6.16–0.6.19, kiểm tay lần 4) không thuộc mốc 7, giữ nguyên.
 - Mốc 8 chưa bắt đầu; chờ lệnh "code".
@@ -203,7 +209,7 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 4. Gõ bằng bộ gõ có vùng tạm (IME) trên vùng bôi xuyên khối chưa được xử lý riêng.
 5. Wikimedia: chỉ giữ chữ, bảng, ảnh; bỏ phần Tham khảo, hộp điều hướng. Lấy trực tiếp từ trình duyệt (API công khai), không qua máy chủ; lỗi mạng thì báo và còn nút "Mở cửa sổ mới". Chưa kiểm thật trên mạng (môi trường làm việc không có mạng tới Wikimedia).
 
-## Đề nghị sửa đặc tả (0.7.24) (duyệt 18/11/2026 cùng đóng mốc 7; chưa sửa `SPEC.md`, chờ lệnh "sửa đặc tả")
+## Đề nghị sửa đặc tả (0.7.24) (duyệt 18/11/2026 cùng đóng mốc 7; ĐÃ ÁP vào `SPEC.md` bản 2.2 ngày 18/11/2026 theo lệnh "sửa đặc tả")
 - §6.12 trình soạn: cả trang là một vùng soạn liền mạch (bôi chọn, sao chép, xóa xuyên đoạn).
 - §6.12 liên kết "Mở trong app": tệp trực tiếp mở bằng thẻ riêng; bài Wikimedia hiện nội dung lõi; trang khác nhúng như cũ.
 
@@ -231,7 +237,7 @@ Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người d�
 7. Hộp chọn kiểu khối tự vẽ chỉ ở khung bài giảng.
 8. Vùng soạn liền mạch (10c) chưa làm: xem "Chưa làm của đợt này".
 
-## Đề nghị sửa đặc tả (0.7.23) (duyệt 18/11/2026 cùng đóng mốc 7; chưa sửa `SPEC.md`, chờ lệnh "sửa đặc tả")
+## Đề nghị sửa đặc tả (0.7.23) (duyệt 18/11/2026 cùng đóng mốc 7; ĐÃ ÁP vào `SPEC.md` bản 2.2 ngày 18/11/2026 theo lệnh "sửa đặc tả")
 - §8.4.1 quick menu Hình: thứ tự nút (‹ Hình x/y ▾ ›, Dạng, Tỉ lệ, Màu nền, Ảnh, Text, Audio, Nghe thử, Trigger, ⋯) và các lựa chọn của Trigger. Quick menu Text: Cỡ, Lề, Màu chữ, Khít cao, Audio, Nghe thử.
 - §2.6 / §10: thêm action `slideshow` (trình chiếu hình trong khung nổi, có thumbnail).
 - §6.11 khung nổi trong Task: không có ✕ riêng; đóng bằng ✕ menu dọc, bấm vùng tối, Esc; giữ nút toàn màn hình.

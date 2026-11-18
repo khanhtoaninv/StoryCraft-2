@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.1 (18/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.2 (18/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -210,11 +210,12 @@ Cấu trúc: **Khi [sự kiện] trên [nguồn] thì [hành động] [đích] [
 ```
 | Sự kiện | Hành động |
 |---|---|
-| bấm, bấm đúp, nhấn giữ; trả lời đúng ở, trả lời sai ở, hoàn thành (quiz / card); media kết thúc ở; biến thay đổi; vào slide, rời slide; nhấn phím; **vào Task, rời Task** | hiện layer, ẩn layer, đảo hiện / ẩn layer; đổi trạng thái; hiện / ẩn đối tượng; chuyển tới slide; phát / dừng âm; mở link; chuyển hình / chữ kế tiếp, đổi hình / chữ (đối tượng nhiều nội dung); phóng to ảnh toàn màn hình; đặt biến, cộng biến, đảo biến; phát hiệu ứng nhấn mạnh; **mở Task**; phát sự kiện ra ngoài (`answer.correct`, `answer.wrong`, `activity.complete`, `celebrate`) |
+| bấm, bấm đúp, nhấn giữ; trả lời đúng ở, trả lời sai ở, hoàn thành (quiz / card); media kết thúc ở; biến thay đổi; vào slide, rời slide; nhấn phím; **vào Task, rời Task** | hiện layer, ẩn layer, đảo hiện / ẩn layer; đổi trạng thái; hiện / ẩn đối tượng; chuyển tới slide; phát / dừng âm; mở link; chuyển hình / chữ kế tiếp, đổi hình / chữ (đối tượng nhiều nội dung); phóng to ảnh toàn màn hình; **trình chiếu hình** (`slideshow`, bản 2.2); đặt biến, cộng biến, đảo biến; phát hiệu ứng nhấn mạnh; **mở Task**; phát sự kiện ra ngoài (`answer.correct`, `answer.wrong`, `activity.complete`, `celebrate`) |
 
 - Phép so điều kiện: `== != > >= < <=`.
 - Chỗ lưu: trigger "nhấn phím" lưu tên phím ở `source`, "biến thay đổi" lưu tên biến ở `source` (trống = phím / biến bất kỳ); phím có trigger thì được ưu tiên hơn chuyển slide. Chuyển slide theo hướng: `target = null`, `value = next | prev | first | last`. Phát âm: `target` là đối tượng Audio, hoặc `value` là `asset:…`. Đích trống ở hành động trên đối tượng = chính đối tượng nguồn; "ẩn layer" để trống = layer chứa đối tượng nguồn (hoặc layer mở sau cùng).
 - "vào Task", "rời Task": `source` = id layer Task (trống = Task bất kỳ). "mở Task": `target` = id layer Task (cùng nghĩa với "hiện layer" tới Task; mục 6.11).
+- **`slideshow` (bản 2.2):** mở các hình của Hình nguồn trong khung nổi (§10.4), mỗi hình một lượt, có dải thumbnail để nhảy tới hình bất kỳ; đóng như mọi khung nổi. Nguồn là Hình có từ 2 hình trở lên.
 - Sự kiện "xem hết các hình" dùng `complete` với nguồn là Hình, phát một lần khi vừa xem đủ.
 - Panel đối tượng có mục "Tương tác" liệt kê trigger có nguồn là đối tượng đó; trigger cấp slide (vào / rời slide, biến, phím) nằm ở Panel Slide.
 
@@ -293,10 +294,14 @@ Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đ�
 - **Công thức tự động (bản 1.11):** bo = clamp(round(s × 0,12), 4, 48) và không quá s / 2; viền = clamp(round(s / 80), 2, 6); s = cạnh ngắn của đối tượng. Chỉ áp khi người soạn chưa chỉnh tay (ô đáp án Quiz: cạnh ngắn đo lúc vẽ). Khối có màu nền riêng và chưa chọn màu viền / bóng thì viền, bóng suy từ màu nền.
 - Thêm đối tượng: bấm nút trên thanh công cụ (chèn giữa khung, cỡ M), hoặc kéo nút vào vị trí trên màn thao tác. Dán ảnh / kéo tệp ảnh vào khung tạo Hình.
 - "↺ Về theme": xóa mọi chỉnh riêng của đối tượng (có xác nhận khi chọn nhiều).
-- **Ký hiệu tắt trong Text (bản 2.1):** khi sửa chữ trong Text, gõ ký hiệu rồi đóng ngoặc thì tự đổi thành nhãn nhỏ nằm trong dòng chữ (Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô):
-  - `[1]`, `[2]`… → **ô số**: ô chữ nhật bo góc, nền màu chủ đạo của theme (`color.primary`), chữ tương phản, bên trong là số; `[T1]`, `[T2]`… → cùng kiểu ô, bên trong là "Task 1", "Task 2" (dùng cho tiêu đề).
-  - `(a)`, `(b)`, `(c)`… (một chữ cái) → **ô đáp án**: chữ cái nằm trong vòng tròn (viền hoặc nền màu chủ đạo).
-  - Lưu trong chuỗi `text` bằng thẻ cố định `<span data-tag="box|task|ans">…</span>` (thẻ lạ vẫn bị bỏ qua; `formatVersion` giữ nguyên); màu, bo, cỡ chỉ lấy từ token theme (cỡ theo chữ xung quanh); nhãn đọc / chấm điểm như chữ thường. Ví dụ mẫu: ô vuông bo góc nền tối chứa "2" cạnh chữ "Pick the best answer".
+- **Ký hiệu tắt trong Text và Nút (bản 2.1, sửa ở bản 2.2):** nhãn nhỏ nằm trong dòng chữ, có hai cách tạo:
+  - **Nút trên thanh định dạng chữ** (§8.4.1 mục 3): 3 nút **ô số**, **Task**, **(a)**. Bấm thì chèn nhãn tại con trỏ; đang bôi đen chữ thì chữ đó thành nội dung nhãn. Số tự tăng: ô số lấy số kế tiếp trong đối tượng (1, 2, 3…), Task lấy "Task n" kế tiếp, ô đáp án lấy chữ cái kế tiếp (a, b, c…); nội dung nhãn sửa được. Một bước hoàn tác.
+  - **Gõ tắt:** gõ ký hiệu rồi đóng ngoặc thì tự đổi thành nhãn (Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô). Nhận cả khi chữ vào theo cụm (dán, bộ gõ tiếng Việt), không chỉ khi gõ từng phím.
+  - `[1]`, `[2]`… → **ô số**: ô chữ nhật bo góc, **nền là màu chữ**, chữ trong ô là màu tương phản với nền ô, bên trong là số; `[T1]`, `[T2]`… → cùng kiểu ô, bên trong là "Task 1", "Task 2" (dùng cho tiêu đề).
+  - `(a)`, `(b)`, `(c)`… (một chữ cái) → **ô đáp án**: chữ cái nằm trong vòng tròn, **viền và chữ cùng màu chữ**, nền trong suốt.
+  - **Màu theo chữ:** màu nhãn là màu chữ của đoạn chứa nhãn (đổi màu chữ cả đối tượng hoặc riêng đoạn thì nhãn đổi theo; không dùng màu chủ đạo của theme). Màu chữ quá nhạt thì chữ trong ô số chuyển sang màu tối để đủ tương phản (≥ 4,5 : 1); nền ô vẫn là màu chữ.
+  - Lưu trong chuỗi `text` bằng thẻ cố định `<span data-tag="box|task|ans">…</span>` (thẻ lạ vẫn bị bỏ qua; `formatVersion` giữ nguyên); không lưu màu riêng, bo / cỡ lấy từ token theme (cỡ theo chữ xung quanh); nhãn đọc / chấm điểm như chữ thường. Ví dụ mẫu: ô vuông bo góc nền tối chứa "2" cạnh chữ "Pick the best answer".
+  - Hiện áp cho Text và Nút; chữ trên Hình, Card và Quiz Card chưa có (dùng đường sửa chữ khác).
 
 ---
 
@@ -344,6 +349,7 @@ Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, m�
 | Câu hỏi | Trắc nghiệm; Đúng hay Sai |
 
 - **Phần:** Nhãn, Số câu, Tiến độ, Media (ảnh / video), Nút nghe, Câu hỏi (hoặc Lệnh chung), Hướng dẫn, Đáp án / Vật kéo và ô đích / Ô gõ, Nút Submit, Gợi ý, Giải thích, Điểm và lượt thử.
+- **Đáp án ảnh có khung cắt riêng (bản 2.2):** mỗi đáp án ảnh có `options[].crop` {x, y, zoom} như Hình (bấm đúp ảnh hoặc "Chỉnh khung" ở Panel); chưa đặt thì ảnh phủ ô. Panel Quiz Card **bỏ mục Trạng thái**.
 - **Panel theo cấp (bản 1.11):** bỏ cấp Đáp án: bấm đáp án mở cấp Câu, cuộn và tô sáng hàng. Mục Phần: Câu hỏi › Khung hình, Nút nghe; Nội dung chung › Khung hình, Nút nghe bật / tắt riêng (`parts.sharedImg`, `parts.sharedAud`).
 - **Nhiều câu trong một card:** mỗi câu chọn kiểu (Chọn một, Chọn nhiều, Đúng / Sai, Gạch chân, Viết, Điền chỗ trống, Kéo thả ghép cặp / thẻ trên đích dưới / phân loại / từ vào chỗ trống).
 - **Chấm:** điểm mỗi câu, lượt thử, ngưỡng đạt (mặc định 80 %), phản hồi đúng / sai (thanh phản hồi hoặc chỉ dòng chữ, âm, pháo giấy; chữ phản hồi lấy từ theme), luyện tập: hết lượt thì đánh dấu đáp án đúng; xáo đáp án (tắt thì giữ thứ tự soạn).
@@ -548,13 +554,13 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 **Khung nổi trong Task.** Mọi nội dung phụ mở từ đối tượng trong Task đều hiện dưới dạng **khung nổi**, không tạo layer để hiển thị:
 - **Gồm:** xem nhanh Video, phóng to ảnh, Icon Note (khung nhỏ cạnh nút rồi khung Note), Script của audio, và **layer phụ tự dựng** của Task (hộp gợi ý, từ mới, bài mẫu… do người soạn tự đặt đối tượng vào; dữ liệu vẫn là layer sở hữu, mục 6.3).
 - **Giới hạn trong khung bài học:** khung nổi và nền tối của nó chỉ phủ **khung nội dung** của layer bài học; menu trái, menu phải, tên bài và nút ✕ của bài học **vẫn sáng và bấm được**. Cỡ khung nổi mặc định bằng khung nội dung, đúng tỉ lệ của nội dung (bản 1.11, thay "tối đa 80 %"); layer phụ tạo trong Task lấy khung bài học lúc tạo. Nền tối dùng token `overlay` như §10.4.
-- **Nút ✕ bắt buộc** ở mọi khung nổi; bấm nền tối hoặc Esc cũng đóng. Esc lùi từng tầng: toàn màn hình → khung nổi (trong khung bài học) → Focus; không đóng layer bài học.
+- **Đóng khung nổi (bản 2.2):** khung nổi **không có nút ✕ riêng**; đóng bằng **✕ của menu dọc** (đầu cột phải), bấm vùng tối hoặc Esc. Giữ nút toàn màn hình. Esc lùi từng tầng: toàn màn hình → khung nổi (trong khung bài học) → Focus; không đóng layer bài học.
 - **Nút toàn màn hình** của khung nổi (Video, Note, Script, ảnh phóng to) là phóng ra **toàn bộ màn hình**, như §10.4 (nền đen đặc, phủ cả menu hai bên và nút ✕ của bài học). Ở chế độ này không đổi Task được; bấm ✕ hoặc Esc thì thu về khung nổi trong khung bài học (✕ lần nữa mới đóng). Đóng khung nổi từ toàn màn hình thì về đúng Task đang đứng.
 - **Khung nổi thuộc về Task mở ra nó.** Đổi sang Task khác (bấm menu hai bên, phím, trigger) thì khung nổi **tự đóng** (Video dừng). Khung nổi **không bao giờ tự mở lại**: quay về Task cũ thì không còn khung nổi nào, dù Task đó đặt "Giữ nguyên" hay "Đặt lại".
 - **Khi quay về Task cũ**, nội dung Task theo "Khi mở lại" (mục trên): **Đặt lại** (mặc định) thì Task về trạng thái đầu, kể cả đối tượng trong layer phụ tự dựng của Task; **Giữ nguyên** thì giữ trạng thái nội dung Task và của layer phụ (câu đã trả lời, hình đang hiện, ô điền…) nhưng khung nổi vẫn đóng, giáo viên bấm nút để mở lại.
-- **✕ của bài học** đóng luôn khung nổi đang mở và layer bài học.
+- **✕ của bài học** (menu dọc) đóng khung nổi đang mở; khi không còn khung nổi thì đóng layer bài học.
 - Khung nổi đang mở không chặn menu hai bên; chặn bấm xuống **nội dung Task** bên dưới.
-- **Layer phụ tự dựng của Task** là khung nổi: **không áp `hideOthers`** (không che bài học), **luôn có ✕** dù `closeButton` tắt, và nền tối luôn chặn bấm xuống Task dù `blockBelow` tắt.
+- **Layer phụ tự dựng của Task** là khung nổi: **không áp `hideOthers`** (không che bài học), **luôn đóng được** (✕ của menu dọc, vùng tối, Esc) dù `closeButton` tắt, và nền tối luôn chặn bấm xuống Task dù `blockBelow` tắt.
 - **Ảnh phóng to trong Task** có thêm nút toàn màn hình; bấm nền khung ảnh **không** đóng (nền dùng để kéo ảnh), đóng bằng ✕ hoặc Esc.
 - **Focus và nội dung đang hiện của menu trái** là trạng thái lúc chạy, không lưu vào course; đóng layer bài học thì bỏ, mở lại thì Focus theo "bật sẵn". Dưới Focus, tên bài, menu trái, thanh Task, nút Focus và ✕ đều bị phủ.
 - Phạm vi của luật: chỉ áp cho khung nổi mở từ đối tượng **nằm trong layer Task**. Khung nổi của layer / slide thường giữ nguyên §10.4 (giữa slide, phủ cả slide).
@@ -587,9 +593,10 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
   - Báo trạng thái lưu; trình duyệt chặn lưu thì báo rõ ghi chú sẽ mất khi tải lại.
 - **Soạn trực tiếp trên màn thao tác (bản 1.9).** Chọn dòng Lesson plan hoặc Take note ở thanh bên thì khung bài học trên màn thao tác chuyển sang **chế độ soạn tại chỗ** (Panel vẫn dùng cùng trình soạn). Esc, đổi Task hoặc chọn dòng khác thì thoát. Khi con trỏ đang trong vùng soạn, Ctrl Z chỉ hoàn tác chữ trong vùng đó. Lesson plan lưu vào course qua hàm chỉnh sửa trung tâm (mỗi lần lưu một bước hoàn tác); Take note giữ quy tắc lưu ở trên. Khi dạy: Take note soạn được, Lesson plan chỉ đọc.
 - **Trình soạn dùng chung (bản 1.9)** cho Lesson plan, Take note và Note của Icon Note, theo kiểu trình soạn của Claude Docs rút gọn:
+  - **Vùng soạn liền mạch (bản 2.2):** cả trang là **một vùng soạn**: bôi chọn, sao chép, xóa chạy xuyên các đoạn và khối. Thanh cố định cao bằng menu Task.
   - **Thanh cố định một hàng**, toàn icon, không có menu "+" (bản 1.11): kiểu chữ (H1–H3, đoạn), danh sách, ảnh, khối gập, chip ngày. **Thanh nổi** khi bôi chọn chữ: đậm, nghiêng, gạch chân, màu chữ, liên kết. Soạn tại chỗ không có nút Xong: Esc hoặc bấm ra ngoài.
   - **Khối:** tiêu đề, đoạn, danh sách (gạch đầu dòng, đánh số, **checklist**), **đường kẻ**, **bảng tối giản** (thêm bớt hàng và cột, không gộp ô), ảnh / video / audio (không áp cho Take note). Khối gập có nội dung là một vùng chữ (nhiều dòng, định dạng trong dòng). **Ảnh** chỉnh chiều cao theo % bề rộng trang (`data-h`, 10–200) và căn trong khung; bảng chèn ảnh / audio / video neo dưới nút, [Tải lên] [Link].
-  - **Liên kết** chỉ nhận `http`, `https`, `mailto`; mở trong app hoặc cửa sổ mới (`data-open`), mặc định cửa sổ mới; link YouTube / Google tự đổi sang dạng nhúng (bản 1.11).
+  - **Liên kết** chỉ nhận `http`, `https`, `mailto`; mở trong app hoặc cửa sổ mới (`data-open`), mặc định cửa sổ mới; link YouTube / Google tự đổi sang dạng nhúng (bản 1.11). **"Mở trong app" (bản 2.2):** tệp trực tiếp (ảnh, video, âm thanh, PDF) mở bằng thẻ riêng; bài Wikimedia hiện nội dung lõi của bài; trang khác nhúng như cũ.
   - **Không có** (bản này): code block, bình luận, emoji, gạch ngang, gộp ô bảng, chèn hàng / cột giữa bảng. Mở trong Note của Icon Note: khối mới cũng hiện khi học sinh xem.
   - Định dạng lưu vẫn là chuỗi với các thẻ cố định, thêm thẻ cho khối mới; thẻ lạ được bỏ qua, không làm hỏng các khối khác. `formatVersion` giữ nguyên.
   - `@học sinh` trong Take note (gọi tài khoản học sinh, ghi chú về tài liệu học sinh gửi lên) **để mốc sau** (§14); cần dữ liệu lớp và học sinh.
@@ -689,7 +696,7 @@ Thư viện card là hộp có ảnh thu nhỏ vẽ theo theme đang dùng; kéo
 Chi tiết từng ngữ cảnh và nút: `docs/QUICK-MENU.md` (mục 3–5, 11). Quy tắc:
 1. **Là gì:** thanh nút nhỏ nổi cạnh thứ đang chọn, chỉ chứa việc hay dùng của đúng ngữ cảnh; không thay Panel (mỗi nút có tương đương ở Panel hoặc phím tắt). Chỉ hiện khi soạn (không hiện khi dạy, Xem trước, course Hoàn thành); thuộc lớp UI của app (§1.2), không đổi theo theme bài giảng. Không có thanh thao tác nhanh cố định.
 2. **Khi nào hiện:** chọn đối tượng thì hiện ngay; **Text** giữ nháy đúp để sửa chữ (lúc đó hiện thanh định dạng chữ). Đối tượng **khóa**: chỉ nút "Mở khóa" và `⋯`.
-3. **Thanh định dạng chữ dùng chung:** mọi chữ đang sửa tại chỗ (Text, Nút, chữ trên Hình, phần chữ của card, đáp án Quiz) dùng cùng một thanh: B / I / U, cỡ, màu (Text thêm âm đọc). Chữ hiển thị của card và Quiz Card có định dạng trong dòng như Text, lưu cùng kiểu thẻ trong chuỗi (không đổi cấu trúc dữ liệu); chấm điểm và giọng máy đọc bỏ định dạng trước khi so / đọc. Ô "đáp án chấp nhận" (gõ chữ, điền chỗ trống) vẫn là chữ thường. Hình có nút "Sửa chữ" / "+ Thêm chữ" để sửa chữ trên hình tại chỗ (nháy đúp Hình có ảnh vẫn là chỉnh khung ảnh).
+3. **Thanh định dạng chữ dùng chung:** mọi chữ đang sửa tại chỗ (Text, Nút, chữ trên Hình, phần chữ của card, đáp án Quiz) dùng cùng một thanh: B / I / U, cỡ, màu (Text thêm âm đọc). Thanh của **Text và Nút** có thêm 3 nút chèn nhãn ký hiệu tắt (§3, "Ký hiệu tắt"). Chữ hiển thị của card và Quiz Card có định dạng trong dòng như Text, lưu cùng kiểu thẻ trong chuỗi (không đổi cấu trúc dữ liệu); chấm điểm và giọng máy đọc bỏ định dạng trước khi so / đọc. Ô "đáp án chấp nhận" (gõ chữ, điền chỗ trống) vẫn là chữ thường. Hình có nút "Sửa chữ" / "+ Thêm chữ" để sửa chữ trên hình tại chỗ (nháy đúp Hình có ảnh vẫn là chỉnh khung ảnh).
 4. **Số nút:** tối đa 6 nút hiện sẵn, còn lại vào nút `⋯` (luôn có, cuối cùng). Mỗi nút có độ ưu tiên; thanh đo chỗ có, nút ưu tiên thấp tự vào `⋯` (kể cả khi đối tượng bé hoặc khung nhỏ). Nhóm "Trong Block" (lấp đầy ngang / dọc, Tự do trong Block, vị trí, Ra khỏi Block) là **một** nút mở popover; "Ra khỏi Block" lùi một cấp (lên Block cha, ngay sau Block cũ; không có Block cha thì lên layer đúng chỗ đang hiển thị). Nền của Text và Block là một nút "Nền ▾" mở bảng màu theme (có "Không nền", "Theo theme"). Quiz Card: một nút "Chấm" mở popover (lượt thử, Submit, xáo, điểm đạt).
 5. **Popover:** nút cần chọn giá trị (màu, tỉ lệ, đổi ảnh, + Trigger…) mở **một popover** dưới nút; một lúc chỉ một popover; Esc đóng popover trước rồi mới tới menu. Không có menu lồng.
 6. **Theo loại:** Hình đổi theo loại của hình đang hiện (Ảnh: Đổi ảnh, Chỉnh khung ảnh; Màu đặc: Màu). Quiz Card nhiều câu có ngữ cảnh "câu đang hiện" (kiểu câu, thêm đáp án / cặp, đặt đáp án đúng, + Câu, Xóa câu hỏi xác nhận). Đáp án của Quiz đối tượng (Chọn một / Chọn nhiều) có ngữ cảnh riêng khi bấm vào đáp án của quiz đang chọn (Đặt là đáp án đúng, + Thêm đáp án, Xóa đáp án, ← Quiz); Hotspot là vùng của Quiz vùng bấm có "Đặt là vùng đúng". Audio, và Text / Hình / Nút có âm, có "▶ Nghe thử / ■ Dừng" (chỉ khi soạn). "+ Trigger khi bấm" chọn nhanh layer sẽ hiện, rồi Panel mở mục Trigger ở trigger vừa thêm. Đang ở một phần của card, nút của cả card vẫn có nhưng nằm trong `⋯`.
@@ -706,6 +713,7 @@ Chi tiết từng ngữ cảnh và nút: `docs/QUICK-MENU.md` (mục 3–5, 11).
     - **+ Trigger mới** (chỉnh chi tiết ở Panel; layer Task và mọi layer khác thêm qua đây).
     - Một **gạch ngang**.
     - **Tối đa 3 trigger mới nhất** của chính Hình đó (bấm để mở trigger ở Panel); không có thì bỏ vùng này và gạch ngang.
+16. **Thứ tự nút (bản 2.2).** Quick menu **Hình**: `‹ Hình x/y ▾ ›` (danh sách hình, "+ Hình"), Dạng, Tỉ lệ, Màu nền, Ảnh, Text, Audio, Nghe thử, Trigger, `⋯`. Quick menu **Text**: `‹ Text x/y ▾ ›`, Cỡ, Lề, Màu chữ, Khít cao, Audio, Nghe thử. Nút nào hết chỗ vào `⋯` theo độ ưu tiên (mục 4).
 
 ### 8.5 Panel theo ngữ cảnh
 Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hint › Card ảnh › Tiêu đề`), bấm một cấp để nhảy lên (có cả cấp **phần** của card). Đầu Panel có chấm màu loại đối tượng, tên (sửa được), nút hành động nhanh.
@@ -919,6 +927,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 15. **Ghi lớp học (mốc 14, §19, §20):** ghi 45 phút không mất đoạn; người không có quyền không mở được bản ghi; quá hạn lưu thì bị xóa; chưa có đồng ý thì không bật được ghi.
 16. **Mục game và bài Storyline (mốc 16, §16b, §16c):** theo tiêu chí "Hoàn thành khi" của mốc tương ứng.
 17. **Bản 2.1 (ý kiến 18/11/2026):** FreeQuiz có Quick menu `‹ Câu x/y ▼ ›` (danh sách câu, "+ Câu mới") và hàng ô tích ở Panel; menu hiện "Note", "Vùng bấm"; ký hiệu tắt `[1]`, `[T1]`, `(a)` tạo đúng nhãn theo theme và hoàn lại được; popover trigger của Hình chia vùng đúng; mẫu bố cục áp được cho Block con trong Task; chế độ Block của Hình (bật / tắt, con phóng theo, tắt không mất con); mỗi mục có kiểm trình duyệt.
+18. **Bản 2.2 (18/11/2026):** ba nút chèn nhãn ký hiệu tắt trên thanh Text / Nút (số tự tăng, nhãn theo màu chữ và đổi màu theo chữ, chữ quá nhạt vẫn đọc được); gõ tắt chạy cả khi chữ vào theo cụm; `slideshow` và các sửa quick menu Hình / Text, khung nổi trong Task, đáp án ảnh có khung cắt, trình soạn liền mạch có kiểm trình duyệt.
 (Mỗi mốc có tiêu chí đầy đủ ở `KE-HOACH-DUNG.md`; mục 11–16 bắt buộc kiểm tự động như mục 1–10, kèm bộ hồi quy toàn bộ.)
 
 ---
