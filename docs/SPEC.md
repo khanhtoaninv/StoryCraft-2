@@ -1,11 +1,12 @@
-# StoryCraft · Đặc tả sản phẩm · bản 1.11 (17/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.0 (18/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
 Gói tài liệu đi kèm (cùng thư mục):
 | Tệp | Nội dung |
 |---|---|
-| `KE-HOACH-DUNG.md` | Các mốc dựng app và tiêu chí nghiệm thu từng mốc (làm theo thứ tự) |
+| `KE-HOACH-DUNG.md` | Các mốc dựng app (0–17) và tiêu chí nghiệm thu từng mốc (làm theo thứ tự) |
+| `KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md` | Kiến trúc hệ thống và chuẩn sự kiện học tập (viết ở mốc 8; chưa có) |
 | `WIREFRAME.md` | Bố cục các màn hình chính (màn soạn, Panel, Menu Layer, thư viện card) |
 | `CARD-QUIZ-CHI-TIET.md` | Chi tiết từng dạng Content Card và Quiz Card: phần, mẫu, dữ liệu, hành vi chấm |
 | `theme-mac-dinh.json` | Theme mặc định đầy đủ giá trị |
@@ -22,6 +23,8 @@ Quy ước: **PHẢI** = bắt buộc; **NÊN** = khuyến nghị, dev được 
 ### 0.1 App là gì
 StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (tiếng Anh tiểu học là trường hợp dùng chính), chiếu trên màn hình lớp học. Giáo viên soạn bài như soạn slide, thêm lớp nội dung (layer) bật / tắt khi dạy, câu hỏi tương tác, và các bài học chia thành Task.
 
+**Từ bản 2.0**, StoryCraft là **hệ thống bài giảng cho cả trường**: giáo viên dạy trực tiếp trên lớp, mỗi học sinh làm bài trên máy của mình qua mạng, hệ thống thu dữ liệu học tập để giáo viên và nhà trường phân tích chất lượng. Phạm vi là **bài giảng trên lớp**: mọi dữ liệu học sinh sinh ra trong một buổi dạy do giáo viên mở. Lộ trình và tiêu chí từng mốc ở `KE-HOACH-DUNG.md`.
+
 ### 0.2 Phạm vi bản viết lại
 1. Nền tảng: course › scene › slide › layer › đối tượng; trigger, biến; Content Card; Quiz Card và Quiz đối tượng.
 2. Layer Bài học chung theo mô hình Layer › Task: Layer Bài học là kiểu layer đặc biệt, Task là layer con (thân là Block gốc).
@@ -29,9 +32,10 @@ StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (ti�
 4. Giao diện soạn: thanh bên Scene / Slide / Layer, thanh công cụ, màn thao tác, Panel theo ngữ cảnh; hệ thiết kế UI của app.
 5. Trình dạy, lưu trữ, nhập / xuất, Kho bài, Giáo trình (một phần là KHUNG).
 6. Tính năng phụ: giọng máy đọc, liên kết hai chiều màn thao tác ↔ Panel, sửa Task bằng code.
+7. **Hệ thống (bản 2.0; làm theo mốc 8–17):** máy chủ, tài khoản, trường / khối / lớp (§15); lớp học trực tiếp, mục game, bài Storyline (§16); sự kiện học tập (§17); báo cáo buổi dạy (§18); ghi lớp học (§19); dữ liệu cá nhân (§20); phân tích chất lượng (mốc 17, làm sau).
 
 ### 0.3 Ngoài phạm vi
-Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; backend, tài khoản, đồng bộ nhiều máy; công cụ giáo viên khi dạy (bút vẽ, đèn soi, chấm điểm, thi đấu) ngoài phần KHUNG; timeline.
+Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; timeline; **bài tập về nhà, giao bài, học sinh tự học ngoài buổi dạy**; chế độ không mạng hoàn toàn; mạng nội bộ; cổng phụ huynh (chỉ chừa chỗ trong mô hình dữ liệu); worksheet (bàn sau, repo riêng).
 
 ### 0.4 Thuật ngữ
 | Từ | Nghĩa |
@@ -50,6 +54,14 @@ Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viế
 | Theme | Bộ giá trị giao diện của bài giảng (mục 7). |
 | Panel | Bảng thuộc tính bên phải của trình soạn. |
 | Token | Tên một giá trị trong theme (ví dụ `color.primary`). |
+| Trường, Lớp | Đơn vị tổ chức: Trường › Khối › Lớp (§15). |
+| Buổi dạy | Một lần giáo viên dạy một bài cho một lớp; nơi sinh ra mọi dữ liệu học sinh (§16). |
+| Màn dạy | Giao diện của giáo viên khi dạy: thanh công cụ giảng bài và bảng lớp (§16). |
+| Màn học | Giao diện của học sinh trên máy mình trong buổi dạy (§16). |
+| Player | Phần chạy bài, dùng chung cho màn chiếu, màn dạy và màn học. |
+| Sự kiện học tập | Bản ghi một hành động (ai, ở đâu, làm gì, kết quả) theo chuẩn ở §17. |
+| Bản ghi lớp | Âm thanh và ảnh ghi trong một buổi dạy (§19). |
+| Đồng ý | Ghi nhận trường đã có sự đồng ý của giáo viên / phụ huynh cho một loại dữ liệu (§20). |
 
 ---
 
@@ -547,7 +559,8 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - **Lesson plan:** một mục cố định của layer bài học, **người soạn viết** (mục tiêu, tiến trình…), lưu trong `lesson.plan`; khi dạy chỉ đọc. Khi soạn, viết ở Panel hoặc **trực tiếp trên màn thao tác** (bên dưới).
 - **Take note:** ghi chú riêng của **từng giáo viên**; thuộc **nội dung của tài khoản** người dùng: mỗi giáo viên tự ghi nội dung của mình, giáo viên khác mở cùng bài không thấy. Viết **lúc nào cũng được** (phần lớn khi chuẩn bị bài): ở Panel khi soạn, trực tiếp trên màn thao tác khi soạn, và ngay trong khung khi dạy.
   - Lưu ở **kho riêng theo tài khoản** (kho `notes`), khóa = id tài khoản + id course + id layer bài học. **Không nằm trong tệp course**, không vào tệp xuất; course chia sẻ cho giáo viên khác thì mỗi người có Take note riêng.
-  - Khi app chưa có tài khoản: dùng một người dùng cục bộ duy nhất, lưu IndexedDB trên máy. Lớp lưu Take note là giao diện thay được để chuyển sang lưu theo tài khoản trên máy chủ mà không sửa phần còn lại.
+  - Trước mốc 11 (chưa có tài khoản): dùng một người dùng cục bộ duy nhất, lưu IndexedDB trên máy. **Từ mốc 11: lưu theo tài khoản trên máy chủ**; Take note cục bộ cũ đẩy lên tài khoản khi giáo viên nhập dữ liệu cũ. Lớp lưu Take note là giao diện thay được nên không sửa phần còn lại.
+  - **Take note là nơi giáo viên điều chỉnh lesson plan chung cho lớp mình** (Lesson plan là bản chung của người soạn; không có bước tổ chuyên môn duyệt).
   - Nhân bản course tạo id course mới nên Take note không đi theo bản sao.
   - Take note dùng chung trình soạn với Lesson plan nhưng **không chèn ảnh / video / audio** (không chèn tệp), và **không hoàn tác bằng Ctrl Z của app** (không phải dữ liệu course; trình duyệt vẫn hoàn tác trong lúc gõ).
   - Xóa course (vào Thùng rác) không xóa Take note của course đó; khôi phục course thì Take note còn. Nhập lại tệp course đã xuất với cùng id thì Take note cũ trên máy đó hiện lại.
@@ -779,8 +792,12 @@ Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 
 - Ảnh: phóng to toàn màn hình (khung xem: kéo, cuộn phóng, nút lớn ≥ 55 px).
 - Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm. **Âm bấm chung** (`motion.pressSound`) phát khi bấm đối tượng có kiểu bấm khác "không" (trừ đối tượng Audio); là tiếng ngắn nên không dừng âm đang phát (không tính vào quy tắc một âm tại một thời điểm).
 
-### 10.3 Công cụ giáo viên (KHUNG)
-Slide có cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu). Dev PHẢI dựng thanh công cụ dạy với cơ chế đăng ký công cụ; chưa cần làm công cụ nào.
+### 10.3 Thanh công cụ giảng bài và chế độ Dạy trực tiếp (bản 2.0; mốc 12)
+- **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng**: không thuộc dữ liệu course, không theo token theme của bài (thuộc giao diện app, §1.2), nhưng **nối dữ liệu** với bài và lớp. Hai nhóm: **Trình chiếu** (bút, dạ quang, tẩy, đèn soi, phóng to vùng, màn đen / trắng) và **Quản lớp** (bảng lớp, bảng điểm, kết quả làm bài). Dùng cơ chế đăng ký công cụ (mục game, §16b, cũng đăng ký vào đây). Ẩn / hiện bằng một bấm, không che nội dung chính. Nhóm Trình chiếu (mốc 12a) chạy được cục bộ, chưa cần máy chủ.
+- **Nét vẽ** lưu theo buổi dạy và theo slide / Task, **không vào dữ liệu course**, không vào tệp xuất; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide.
+- **Chế độ Dạy trực tiếp** (mốc 12b; chi tiết §16): **Theo giáo viên** (máy học sinh hiện đúng slide / Task đang chiếu), **Tự làm** (học sinh làm Task theo tốc độ riêng, trong buổi), **Khóa màn**.
+- **Luật "một chạm" trong giờ học:** mỗi thao tác của giáo viên trong buổi tối đa **2 lần bấm và 5 giây**, không gõ phím, không mở bảng cài đặt. Việc cần thiết lập (chia nhóm, chọn tài nguyên, cấu hình bảng điểm) làm **trước giờ** hoặc để hệ thống tự làm. Mỗi tính năng dùng trong giờ ghi rõ số bấm; kiểm tự động giữ số này trong bộ hồi quy.
+- Slide giữ cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu) như dữ liệu cũ; thanh công cụ mới không phụ thuộc cờ này.
 
 ### 10.4 Khung nổi: xem nhanh Video, Note, Script
 Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (không bị `box` cắt, không cần layer hay trigger), hiện giữa màn hình trên **nền đen** (đen 80 % khi ở chế độ khung, đen đặc khi toàn màn hình) chặn bấm xuống dưới. Có nút ✕ và phím Esc (đóng; Esc lùi một tầng: toàn màn hình → khung → đóng), nút **toàn màn hình**; bấm nền đen thì đóng. Đóng thì quay về đúng chỗ đang đứng.
@@ -795,8 +812,8 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 ## 11. Lưu trữ, nhập / xuất, Kho bài, Giáo trình
 
 ### 11.1 Lưu trữ
-- Lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu".
-- Lớp lưu trữ PHẢI là một giao diện thay được (sau này chuyển sang máy chủ không sửa phần còn lại).
+- Trước mốc 11: lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu". **Từ mốc 11: lưu trên máy chủ** (Kho bài, Giáo trình theo trường); mất mạng khi soạn thì giữ thay đổi trên máy và gửi khi có mạng lại; bài được **tải trước** khi dạy; máy học sinh giữ câu trả lời khi mất mạng rồi gửi lại.
+- Lớp lưu trữ PHẢI là một giao diện thay được (chuyển sang máy chủ không sửa phần còn lại). Dữ liệu course cục bộ cũ đưa lên tài khoản không được mất.
 - **Take note** (mục 6.12) lưu ở kho riêng `notes` theo tài khoản, không thuộc dữ liệu course và không vào tệp xuất. Kho `notes` nằm trong cùng cơ sở dữ liệu trên máy (nâng bản 1 → 2 để thêm kho này; kho course giữ nguyên).
 - Danh sách course: tạo mới (chọn tỉ lệ khung, theme), mở, nhân bản, đổi tên, xóa (hỏi).
 - **Thùng rác của course:** xóa course thì vào Thùng rác 30 ngày; khôi phục được; xóa hẳn có hỏi; quá 30 ngày tự xóa hẳn lúc mở màn danh sách. Cờ `deletedAt` nằm cạnh course trong IndexedDB, không thuộc dữ liệu course và không vào tệp xuất.
@@ -871,16 +888,66 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 8. **Trình dạy:** trigger mọi sự kiện / hành động chạy đúng; `onRevisit` đúng; một âm tại một thời điểm.
 9. **Kho bài:** Hoàn thành khóa sửa; Mở khóa; Bản mới tăng `rev`.
 10. **Trợ năng UI:** điều khiển bằng bàn phím được mọi thao tác chính; tương phản UI đạt AA; vòng tiêu điểm luôn thấy.
+11. **Nền hệ thống (mốc 8):** tiêu chí ở `KE-HOACH-DUNG.md` mốc 8 (kiến trúc, chuẩn sự kiện, bản chạy thử 30 máy, player phát đủ sự kiện).
+12. **Tài khoản và trường (mốc 11, §15):** người dùng trường A không thấy dữ liệu trường B (kiểm theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa ở máy này thấy ngay ở máy khác; mất mạng khi soạn thì không mất thay đổi.
+13. **Lớp học trực tiếp (mốc 12, §16):** 40 học sinh vào buổi dưới 1 phút; chuyển slide và câu trả lời đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm"; bảng điểm tổng bằng tổng theo hoạt động.
+14. **Báo cáo buổi dạy (mốc 13, §18):** số liệu khớp sự kiện gốc; giáo viên không xem được lớp khác.
+15. **Ghi lớp học (mốc 14, §19, §20):** ghi 45 phút không mất đoạn; người không có quyền không mở được bản ghi; quá hạn lưu thì bị xóa; chưa có đồng ý thì không bật được ghi.
+16. **Mục game và bài Storyline (mốc 16, §16b, §16c):** theo tiêu chí "Hoàn thành khi" của mốc tương ứng.
+(Mỗi mốc có tiêu chí đầy đủ ở `KE-HOACH-DUNG.md`; mục 11–16 bắt buộc kiểm tự động như mục 1–10, kèm bộ hồi quy toàn bộ.)
 
 ---
 
-## 14. Hướng mở rộng (không làm ở bản này)
+## 14. Hướng mở rộng (chưa có trong lộ trình)
 - **Task Card:** card chức năng riêng cho Task (Reading, Listening… có Panel theo phần), cùng cách làm với Content Card; làm khi kiến trúc Task đã ổn.
 - Đối tượng form thiết kế (đối tượng chung của layer bài học, đặt dưới Task).
-- Theo dõi và đánh giá Task (hoàn thành, điểm tổng hợp, biến tổng hợp cho trigger); live quiz cho Task Quiz; Trash cho Task; Take note lưu theo tài khoản trên máy chủ; tô từ vựng bấm xem nghĩa trong đoạn đọc.
-- Lệnh mới của menu Task.
-- **`@học sinh` trong Take note** (gọi tài khoản, avatar, tên học sinh trong lớp của giáo viên để ghi chú về tài liệu học sinh gửi lên); cần dữ liệu lớp, học sinh, tài liệu gửi lên. Định dạng lưu của trình soạn (§6.12) chừa chỗ thêm khối này sau.
+- Lệnh mới của menu Task; tô từ vựng bấm xem nghĩa trong đoạn đọc; Trash cho Task.
+- **`@học sinh` trong Take note** (gọi tài khoản, avatar, tên học sinh trong lớp để ghi chú về tài liệu học sinh gửi lên); cần dữ liệu lớp (có từ mốc 11) và tài liệu học sinh gửi lên (chưa thuộc phạm vi). Định dạng lưu của trình soạn (§6.12) chừa chỗ thêm khối này sau.
 - Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…) dựng trên Layer Bài học + Task Card.
-- Timeline; công cụ giáo viên khi dạy; dịch vụ đọc ngoài; máy chủ, tài khoản, chia sẻ.
+- Timeline; cổng phụ huynh; worksheet (tích hợp với repo riêng của chủ sản phẩm).
+- Đã chuyển vào lộ trình (bản 2.0): live quiz, theo dõi Task theo buổi, Take note trên máy chủ, dịch vụ đọc ngoài, máy chủ / tài khoản / chia sẻ, công cụ giáo viên khi dạy (§15–§20).
 
 ---
+
+## 15. Tài khoản và trường (mốc 11)
+- **Tổ chức:** Trường › Khối › Lớp. **Vai trò:** quản trị trường, người soạn, giáo viên, học sinh. Phân quyền theo vai trò và theo trường; người dùng trường này không thấy dữ liệu trường khác.
+- **Đăng nhập:** giáo viên / người soạn / quản trị bằng email hoặc tài khoản trường. Học sinh bằng mã lớp + ảnh đại diện + PIN 4 số (chống chọn nhầm tên), hoặc quét QR bằng webcam. Phiên đăng nhập trên máy dùng chung phải an toàn.
+- **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** học sinh (mã lớp, ảnh đại diện, PIN, QR); gán giáo viên vào lớp.
+- **Dữ liệu trên máy chủ:** bài giảng (bản gốc, `rev`, trạng thái §11.3), Kho bài, Giáo trình theo trường, tài nguyên, Take note theo tài khoản, buổi dạy, sự kiện, bản ghi. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md` (mốc 8).
+- **Bài Storyline:** loại bài riêng, xem §16c.
+- Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập.
+
+## 16. Lớp học trực tiếp (mốc 12)
+### 16.1 Đăng ký buổi dạy (trước giờ)
+Giáo viên chọn lớp và bài (theo Giáo trình hoặc Kho bài); hệ thống lấy bài giảng và **tài nguyên đi kèm**. **Tài nguyên của buổi có hai loại:** đi kèm bài (người soạn gắn) và **giáo viên tự thêm** (từ kho tài nguyên của công ty, hoặc từ ngoài bằng tệp / link). Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, buổi sau dạy cùng bài thì có sẵn. Chia nhóm làm ở bước này, không làm trong giờ.
+### 16.2 Trong giờ
+- **Vào lớp bằng QR:** bấm "Bắt đầu" → màn chiếu hiện QR và mã lớp; học sinh quét là vào đúng buổi; bài đã tải trước; kiểm mạng, mic.
+- **Hai màn tách nhau:** màn chiếu chỉ hiện bài (và bảng điểm khi giáo viên bấm chiếu); máy giáo viên hiện thanh công cụ và bảng lớp. Câu trả lời sai kèm tên không lên màn chung.
+- **Chế độ điều khiển:** Theo giáo viên / Tự làm / Khóa màn (§10.3), chuyển bằng một bấm.
+- **Bảng lớp:** ai online / mất kết nối, ai đang ở đâu, "đã trả lời x/y", tỉ lệ đúng từng câu theo thời gian thực; bấm một học sinh xem kết quả của em.
+- **Bước của buổi:** thanh tiến trình theo cấu trúc bài (slide, Task) và Lesson plan; bấm một lần mở tài nguyên của bước.
+- **Kết quả tự hiện:** hết giờ hoặc đủ người trả lời thì câu tự đóng, biểu đồ đúng / sai hiện lên màn chiếu; giáo viên bấm một lần để đóng sớm.
+- **Hỏi nhanh:** bấm "Hỏi nhanh" → chọn A/B/C/D hoặc Đúng/Sai; học sinh bấm trên máy; ghi dữ liệu như câu soạn sẵn.
+- **Bảng điểm linh hoạt:** gộp điểm tự chấm (Quiz, FreeQuiz, game, Hỏi nhanh) và điểm cộng tay (**khen thưởng một chạm** vào tên học sinh / nhóm); xem tổng hoặc theo từng hoạt động; theo cá nhân và theo nhóm; một bấm chiếu lên màn chung.
+- **Công cụ một chạm khác:** gọi tên ngẫu nhiên; chiếu câu trả lời của một học sinh lên màn chung (ẩn tên tùy chọn).
+- **Sự cố tự xử lý:** học sinh mất mạng, tải lại trang, vào muộn thì tự về đúng chỗ của buổi; máy học sinh giữ câu trả lời và gửi lại; giáo viên không phải dừng lớp.
+- Mọi tương tác, điểm, khen thưởng ghi thành sự kiện (§17) gắn buổi dạy và hoạt động.
+### 16b. Mục game
+Một mục **riêng, ngoài bài giảng**, mở từ thanh công cụ giảng bài; game do chủ sản phẩm thiết kế, đi kèm app; game bám dữ liệu lớp (học sinh, nhóm), điểm vào bảng điểm của buổi. **Nội dung theo cách 1:** mỗi game có **khuôn nội dung riêng** và nội dung riêng cho từng bài (gắn id bài, giữ qua các `rev`); game không đọc nội dung từ bài giảng. Khung game cấp cho game: nội dung của game cho bài đang dạy, lớp, màn (chiếu, máy học sinh), bảng điểm, sự kiện. Nội dung nạp bằng bảng nhập trong mục game và nhập từ Excel (ảnh, âm lấy từ thư viện tài nguyên). Game có nội dung cho bài thì tự vào set của bài khi đăng ký buổi; giáo viên tìm thêm trong mục game, chỉ đưa vào buổi được game đã có nội dung cho bài đó hoặc game không cần nội dung bài. Mỗi game có bản thiết kế riêng do chủ sản phẩm duyệt trước khi code. Mở game một bấm.
+### 16c. Bài Storyline (chỉ trình chiếu)
+Bài HTML xuất từ Articulate Storyline: tải lên tệp zip → giải nén (cục bộ ở 12a; lưu trên R2 từ mốc 11) → tự tìm tệp khởi chạy (`story.html`, `index_lms.html`, `index.html`; không thấy thì báo rõ) → chiếu trong khung của app, thanh công cụ giảng bài nằm đè lên. Không thu dữ liệu từ bài, không chạy trên máy học sinh, không đóng vai LMS. Là một loại bài trong Kho bài / Giáo trình.
+
+## 17. Sự kiện học tập (mốc 8)
+Chuẩn rút gọn kiểu xAPI, đặc tả đầy đủ ở `SU-KIEN-HOC-TAP.md`. Mỗi sự kiện gồm: ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu). Player phát sự kiện theo chuẩn ngay từ mốc 8 (ghi cục bộ trước khi có máy chủ).
+
+## 18. Báo cáo buổi dạy (mốc 13)
+Chỉ lấy từ dữ liệu trong buổi dạy. **Một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời từng học sinh. **Theo học sinh:** kết quả qua các buổi. **Theo bài:** cùng bài (cùng `rev`) ở nhiều lớp thì so được. Từ báo cáo, giáo viên ghi nhanh vào Take note của bài. Xuất Excel; giáo viên chỉ thấy lớp mình, nhà trường thấy theo quyền.
+
+## 19. Ghi lớp học (mốc 14)
+Ghi âm cả tiết bằng mic máy giáo viên (chia đoạn, tải lên dần, giữ trên máy khi mất mạng), **khớp thời gian** với sự kiện của buổi (nghe lại theo slide / Task); chụp ảnh lớp bằng webcam theo chu kỳ trường đặt. Chỉ bật được khi đã có đồng ý (§20); luôn **báo đang ghi** trên màn giáo viên và màn học sinh. Phân quyền hai mức: giáo viên nghe / xem toàn bộ bản ghi của mình; nhà trường mặc định thấy chỉ số tổng hợp, mở bản ghi theo quy trình của trường và **mọi lần mở đều ghi nhật ký** (giáo viên xem được). Thời hạn lưu do trường đặt theo loại; quá hạn tự xóa, xóa có ghi nhật ký.
+
+## 20. Dữ liệu cá nhân
+- **Mỗi mốc có thu hoặc hiện dữ liệu học sinh / giáo viên phải ghi rõ:** thu gì, ai xem được, lưu bao lâu.
+- **Đồng ý:** app có chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó. Thủ tục thỏa thuận do **trường** lo.
+- **Phân quyền hai mức** cho bản ghi (§19) và nhật ký truy cập dữ liệu nhạy cảm; mã hóa khi truyền và khi lưu.
+- **Vị trí lưu:** Cloudflare không cam kết lưu tại Việt Nam; trường cần làm hồ sơ chuyển dữ liệu ra nước ngoài theo pháp luật về bảo vệ dữ liệu cá nhân.

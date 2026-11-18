@@ -1,7 +1,6 @@
 # Đề xuất lộ trình hệ thống · mốc 8–17
 
-**Trạng thái:** CHỜ DUYỆT (phiên 21, 18/11/2026). Chưa sửa `SPEC.md`, chưa sửa `KE-HOACH-DUNG.md`, chưa code.
-Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) thay khối Mốc 8, Mốc 9 của `KE-HOACH-DUNG.md` bằng mục B; (3) ghi vào nhật ký.
+**Trạng thái:** ĐÃ DUYỆT (chủ sản phẩm, 18/11/2026, phiên 22), kể cả các mục "Tự quyết" ở D. Đã áp: `SPEC.md` bản 2.0 (mục C), `KE-HOACH-DUNG.md` (mục B thay mốc 8, 9 cũ), nhật ký. Tệp này giữ làm căn cứ.
 **Căn cứ:** thảo luận phiên 21 với chủ sản phẩm (mục A).
 
 ---
