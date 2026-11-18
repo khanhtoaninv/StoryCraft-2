@@ -27,7 +27,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
     - **Game gắn theo set của bài:** khi giáo viên chọn bài để dạy, các game đã có nội dung cho bài đó nằm sẵn trong set.
     - **Giáo viên tìm thêm game:** trong mục game; chỉ đưa vào buổi được game **đã có nội dung cho bài đó** hoặc game **không cần nội dung bài** (ví dụ bánh xe gọi tên, chia đội).
 16. **Worksheet:** bàn sau; chủ sản phẩm có repo riêng, sẽ bàn tích hợp sau (ngoài lộ trình này).
-17. **Bài giảng HTML từ Articulate Storyline** (chủ sản phẩm tự soạn, xuất HTML) phải trình chiếu được trong hệ thống, cùng thanh công cụ giảng bài. Đề xuất: tải lên **gói xuất bản** (zip), app lưu và phục vụ gói **cùng tên miền với app**, và **đóng vai LMS** để thu dữ liệu mà không phải sửa bài (mục "Bài Storyline" ở mốc 8, 11, 12). **Chủ sản phẩm đồng ý các giới hạn (18/11/2026):** bài Storyline chỉ có chế độ Tự làm và Khóa màn, không có "Theo giáo viên" (cần trigger JavaScript trong bài, để sau); gói phải tải trước; link HTML ngoài cấm nhúng thì mở cửa sổ riêng.
+17. **Bài giảng HTML từ Articulate Storyline** (chủ sản phẩm tự soạn, xuất HTML): **chỉ cần trình chiếu** (chủ sản phẩm chốt 18/11/2026). Tải lên tệp zip → hệ thống giải nén → mở được tệp trình chiếu là đạt. Không thu dữ liệu từ bài, không chạy trên máy học sinh, không đóng vai LMS. Thanh công cụ giảng bài (bút, đèn soi…) vẫn nằm đè lên trên khi chiếu.
 
 ---
 
@@ -54,7 +54,6 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
    - Môi trường: phát triển, thử, chạy thật; sao lưu và khôi phục.
 2. **Mô hình dữ liệu máy chủ:** Trường › Khối › Lớp; Người dùng và vai trò (quản trị trường, người soạn, giáo viên, học sinh); Bài giảng (bản gốc, `rev`, trạng thái Nháp / Hoàn thành theo §11.3); Giáo trình; **Buổi dạy** (giáo viên, lớp, bài, `rev` lúc dạy, giờ bắt đầu / kết thúc, tài nguyên của buổi, nét vẽ, điểm); **Tài nguyên** (đi kèm bài / giáo viên tự thêm; tệp hoặc link; kho công ty); **Game** và **nội dung game theo bài** (khuôn nội dung của từng game; nội dung gắn id bài); Take note theo tài khoản; Đồng ý (ai đồng ý gì, khi nào); Nhật ký truy cập dữ liệu nhạy cảm.
 3. **Chuẩn sự kiện học tập** `docs/SU-KIEN-HOC-TAP.md` (kiểu xAPI rút gọn): mỗi sự kiện gồm ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Danh sách hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu).
-   - **Bài Storyline:** định nghĩa cách chuyển dữ liệu chuẩn SCORM (1.2 / 2004) và xAPI mà Storyline gửi ra (điểm, hoàn thành, từng câu trả lời `cmi.interactions`, slide đã xem) sang chuẩn sự kiện của app. Chọn một kiểu xuất bản chuẩn cho mọi bài Storyline (đề xuất xAPI vì có cả lượt xem slide; SCORM 2004 làm dự phòng). Thử trên 1–2 bài Storyline thật của chủ sản phẩm ngay trong bản chạy thử của mốc này.
 4. **Player phát sự kiện theo chuẩn** ngay trong app hiện tại (ghi vào bộ nhớ cục bộ), để mọi đối tượng làm ở mốc 9–10 đã phát đúng khuôn.
 5. **Đồng bộ dữ liệu bài giảng:** thiết kế cách gửi chuỗi lệnh của hàm chỉnh sửa trung tâm (§1.4) lên máy chủ; xử lý khi hai người sửa cùng bài (mức tối thiểu: khóa bài khi đang có người sửa).
 6. **Danh tính:** đăng nhập giáo viên / người soạn / quản trị; học sinh vào bằng mã lớp + ảnh đại diện + PIN; phiên đăng nhập trên máy dùng chung.
@@ -93,7 +92,7 @@ Khi được duyệt: (1) sửa `SPEC.md` theo mục C (lên bản 2.0); (2) tha
 2. **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** cho học sinh (mã lớp, ảnh đại diện, PIN, QR); gán giáo viên vào lớp.
 3. **Đăng nhập:** giáo viên / người soạn / quản trị (email hoặc tài khoản trường); học sinh bằng mã lớp + ảnh đại diện + PIN, hoặc quét QR bằng webcam.
 4. **Bài giảng trên máy chủ:** lớp lưu trữ máy chủ thay IndexedDB (§11.1); tự lưu, báo trạng thái; Kho bài, Giáo trình (§11.3, §11.5) theo trường; bài của trường dùng chung cho mọi giáo viên được phép.
-   - **Bài Storyline:** tải lên gói xuất bản (zip) → giải nén lưu trên R2, phục vụ **cùng tên miền với app** (bắt buộc để bài tìm được giao diện LMS của app); kiểm gói có đủ tệp khởi chạy (`story.html` hoặc `index_lms.html`); là một loại bài trong Kho bài / Giáo trình, gắn tài nguyên và game như bài StoryCraft.
+   - **Bài Storyline:** tải lên tệp zip → giải nén lưu trên R2 → tự tìm tệp khởi chạy (`story.html`, `index_lms.html` hoặc `index.html`; không thấy thì báo rõ); là một loại bài trong Kho bài / Giáo trình, chọn được khi đăng ký buổi.
 5. **Take note** chuyển lên máy chủ theo tài khoản (§6.12 đã chừa lớp lưu thay được). Lesson plan chung giữ trong bài; giáo viên điều chỉnh trong Take note.
 6. **Nhập dữ liệu cũ:** giáo viên đã dùng bản cục bộ đẩy course và Take note từ máy lên tài khoản.
 7. **Đồng ý:** chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó.
@@ -107,8 +106,8 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 1. **Thanh công cụ** (§10.3, hiện là KHUNG): lớp ngoài bài giảng, thuộc giao diện app (§1.2, không dùng token theme bài); cơ chế đăng ký công cụ; nhận sự kiện từ player; ẩn / hiện bằng 1 bấm, không che nội dung chính.
 2. **Trình chiếu:** bút (màu, cỡ), bút dạ quang, tẩy / xóa hết, đèn soi, phóng to vùng, màn đen / trắng tạm.
 3. **Nét vẽ** (tự quyết, xem mục D): lưu **theo buổi và theo slide / Task**, không vào dữ liệu course; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide. Khi có ghi lớp học (mốc 14), nét vẽ xem lại được cùng dòng thời gian.
-4. **Chiếu bài Storyline / HTML:** bài mở trong khung của app, thanh công cụ nằm đè lên trên; mọi công cụ Trình chiếu dùng được. Link HTML ngoài (không phải gói tải lên) cũng chiếu được; trang cấm nhúng thì tự mở cửa sổ riêng, thanh công cụ thành nút nổi. Ở 12a (chạy cục bộ) cho chọn thư mục / tệp zip Storyline trên máy để chiếu.
-**Hoàn thành khi:** mỗi công cụ bật bằng 1 bấm (kiểm số bấm); vẽ không làm chậm bài (≥ 50 khung hình / giây trên slide 200 đối tượng); nét vẽ không lọt vào course hay tệp xuất; chuyển đi rồi quay lại slide thấy lại nét vẽ.
+4. **Chiếu bài Storyline:** mở tệp khởi chạy trong khung của app, thanh công cụ nằm đè lên trên; mọi công cụ Trình chiếu dùng được. Ở 12a (chạy cục bộ, chưa có máy chủ): chọn tệp zip trên máy → app giải nén trong trình duyệt → chiếu.
+**Hoàn thành khi:** mỗi công cụ bật bằng 1 bấm (kiểm số bấm); vẽ không làm chậm bài (≥ 50 khung hình / giây trên slide 200 đối tượng); nét vẽ không lọt vào course hay tệp xuất; chuyển đi rồi quay lại slide thấy lại nét vẽ. Tải một tệp zip Storyline thật của chủ sản phẩm → giải nén → bài chạy đủ (hình, âm, video, chuyển slide) trong khung, thanh công cụ dùng được trên bài; zip thiếu tệp khởi chạy thì báo rõ.
 
 #### 12b · Quản lớp và lớp học trực tiếp
 1. **Đăng ký buổi dạy (trước giờ):** giáo viên chọn lớp và bài (theo Giáo trình: Unit › bài, hoặc Kho bài) → hệ thống lấy bài giảng và **tài nguyên đi kèm**; giáo viên **thêm tài nguyên** từ kho công ty hoặc từ ngoài (tệp / link). Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, buổi sau dạy bài đó thì có sẵn (tự quyết, mục D). Chia nhóm làm ở bước này, không làm trong giờ.
@@ -123,11 +122,6 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 10. **Công cụ 1 chạm khác:** gọi tên ngẫu nhiên; chiếu câu trả lời của một học sinh lên màn chung (ẩn tên tùy chọn).
 11. **Sự cố tự xử lý:** học sinh mất mạng, tải lại trang, vào muộn thì tự về đúng chỗ của buổi; máy học sinh giữ câu trả lời và gửi lại; giáo viên không phải dừng lớp.
 12. Mọi tương tác, điểm, khen thưởng ghi thành sự kiện theo chuẩn (mốc 8), gắn buổi dạy và hoạt động.
-13. **Bài Storyline trong lớp học trực tiếp:**
-    - App **đóng vai LMS** cho mỗi máy học sinh: cung cấp giao diện SCORM và điểm nhận xAPI, nên bài **không cần sửa** vẫn gửi về điểm, hoàn thành, từng câu trả lời, slide đã xem → bảng lớp, bảng điểm, báo cáo.
-    - Chế độ dùng được ngay: **Tự làm** (học sinh làm bài Storyline trên máy mình) và **Khóa màn**; màn chiếu do giáo viên điều khiển.
-    - **Theo giáo viên** (máy học sinh nhảy theo slide của giáo viên) **không có sẵn** ở Storyline: cần thêm trigger JavaScript trong bài (app cung cấp mẫu trigger để chép vào Storyline). Làm sau, khi chủ sản phẩm thấy cần.
-    - Gói Storyline thường nặng (âm, video): tải trước lên máy học sinh khi đăng ký buổi.
 **Hoàn thành khi:** từ lúc bấm "Bắt đầu" tới khi 40 học sinh vào buổi dưới 1 phút; buổi 40 học sinh ổn định 45 phút (kiểm tải tự động); chuyển slide tới máy học sinh và câu trả lời tới bảng lớp đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm" (kiểm số bấm); bảng điểm tổng bằng tổng theo hoạt động (kiểm đối chiếu); sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm.
 
 ### Mốc 13 · Báo cáo buổi dạy
@@ -209,7 +203,7 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 5. **§6.12 Take note:** lưu theo tài khoản trên máy chủ (bỏ "khi app chưa có tài khoản" sau mốc 11); ghi rõ Take note là nơi giáo viên điều chỉnh lesson plan chung cho lớp mình.
 6. **§10 Trình dạy:** thêm chế độ "Dạy trực tiếp" (Theo giáo viên / Tự làm / Khóa màn), bảng lớp, màn học sinh; §10.3 bỏ KHUNG: **thanh công cụ giảng bài** là lớp ngoài bài giảng, nhóm Trình chiếu và Quản lớp, nối dữ liệu với Buổi dạy (mốc 12); thêm luật "một chạm" trong giờ học.
 7. **§11 Lưu trữ:** lưu trên máy chủ; Kho bài, Giáo trình theo trường; tải trước bài; giữ câu trả lời khi mất mạng.
-8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp** (đăng ký buổi, tài nguyên của buổi hai loại, bảng điểm, nét vẽ), **§16b Mục game** (khung game, nội dung game theo bài, gắn vào buổi), **§16c Bài Storyline / HTML** (gói tải lên, chiếu trong khung, app đóng vai LMS, chuyển SCORM / xAPI sang sự kiện), **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
+8. **Mục mới §15 Tài khoản và trường**, **§16 Lớp học trực tiếp** (đăng ký buổi, tài nguyên của buổi hai loại, bảng điểm, nét vẽ), **§16b Mục game** (khung game, nội dung game theo bài, gắn vào buổi), **§16c Bài Storyline** (tải zip, giải nén, chiếu trong khung; chỉ trình chiếu), **§17 Sự kiện học tập**, **§18 Báo cáo buổi dạy**, **§19 Ghi lớp học**, **§20 Dữ liệu cá nhân** (đồng ý, phân quyền hai mức, thời hạn lưu, nhật ký truy cập).
 9. **§14 Hướng mở rộng:** chuyển các mục đã vào lộ trình (live quiz, theo dõi Task, Take note trên máy chủ, `@học sinh`, dịch vụ đọc ngoài, máy chủ / tài khoản / chia sẻ, công cụ giáo viên) sang mốc tương ứng; giữ phần còn lại.
 10. **§13 Tiêu chí nghiệm thu:** thêm nhóm tiêu chí cho các mục mới (lấy từ "Hoàn thành khi" của mục B).
 
@@ -221,5 +215,4 @@ Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) 
 - Chỉ tiêu cụ thể của mốc 9 (số bước, thời gian dựng bài mẫu).
 - **Game:** đã chốt cách 1 (nội dung riêng của game cho từng bài). Còn mở: ai nạp nội dung game cho từng bài (người soạn bài hay đội nội dung công ty); game chạy ở màn chiếu, máy học sinh hay cả hai (theo từng game); danh sách game đầu tiên.
 - **Worksheet:** tích hợp với repo riêng của chủ sản phẩm; bàn sau, ngoài lộ trình này.
-- **Bài Storyline:** kiểu xuất bản chuẩn (xAPI hay SCORM 2004, thử trên bài thật ở mốc 8); chế độ "Theo giáo viên" cho bài Storyline: đã chốt để sau (A.17); bản Storyline đang dùng (Storyline 360 hay bản cũ).
 - **Tự quyết (chờ duyệt cùng đề xuất):** (1) nét vẽ lưu theo buổi và slide / Task, ẩn khi chuyển slide, hiện lại khi quay về, không vào dữ liệu course (chủ sản phẩm giao "tùy bạn"); lý do: không mất nét khi giáo viên quay lại giảng tiếp, không làm bẩn bài gốc, xem lại được cùng bản ghi. (2) Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, có sẵn ở buổi sau dạy cùng bài; lý do: tránh thêm lại mỗi buổi. (3) Nội dung game nạp bằng bảng nhập trong mục game và nhập từ Excel; lý do: cách 1 cần nạp nội dung cho từng bài, bảng / Excel là cách nhanh nhất và không phụ thuộc trình soạn bài. (4) Sáu tính năng "một chạm" (QR vào lớp, hai màn, kết quả tự hiện, Hỏi nhanh, sự cố tự xử lý, khen thưởng 1 chạm) và luật "một chạm" đưa vào đề xuất; chủ sản phẩm chưa trả lời riêng, duyệt cùng toàn bộ đề xuất.
