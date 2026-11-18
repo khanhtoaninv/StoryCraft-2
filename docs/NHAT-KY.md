@@ -54,6 +54,23 @@ Người dùng chốt: làm ngay, tính vào mốc 7; đủ 6 kiểu câu trong 
 - **Lần 3 `0.7.27`:** Ghép cặp, Sắp xếp, Phân loại.
 - Mỗi lần: kiểm đơn vị + `e2e/freedom.spec.ts` (viết, chưa chạy), tăng phiên bản, commit, dừng.
 
+### Đề nghị sửa đặc tả: FreeQuiz (người dùng kiểm tay 18/11/2026; CHỜ DUYỆT, chưa sửa `SPEC.md`, chưa code)
+Nguồn: doc kiểm tay "Kiểm thử tay Quiz Freedom (v0.7.27)" do người dùng nhập; các mục dưới chép đúng ý người dùng. Người dùng đã tick đạt toàn bộ mục A–I của checklist.
+1. **Tên gọi:** đổi Freedom thành **FreeQuiz** (tên hiển thị trong app và đặc tả; tên `type` trong dữ liệu chưa bàn, nếu đổi thì theo quy tắc `formatVersion` + hàm chuyển).
+2. **Panel:** section "Quiz Freedom" đổi thành **Cấu hình**. Panel FreeQuiz gồm hai phần: **Cấu hình** và **Câu hỏi**.
+   - **Cấu hình** gồm các hàng: Submit [Theo câu | Toàn trang]; Nút làm lại [tickbox, mặc định tick]; Ẩn đáp án [tickbox, mặc định tick]. Tick "Ẩn đáp án" là ẩn đáp án và **ẩn luôn biểu tượng bóng đèn** (người dùng xác nhận 18/11/2026). Mặc định tick nên bóng đèn mặc định ẩn (hiện nay mặc định hiện).
+   - **Câu hỏi:** chi tiết từng câu; được phân vùng để di chuyển nhanh bằng mục Câu hỏi ở Quick Menu FreeQuiz.
+   - Thu gọn ô chọn dạng bài sao cho mép trái ô bằng mép trái các ô "Theo câu", để mở rộng vùng text của Câu 1, Câu 2…
+   - Chọn một và Chọn nhiều: đưa ô tích chọn sang **bên trái, trước đáp án**; chỉ cần ô tích, bỏ chữ "Đúng".
+3. **Quick Menu FreeQuiz:** đổi mục "6 câu" thành kiểu **< Câu x/y >**. Danh sách nút: **< Câu x/y > [Panel]**, bỏ mục "Theo câu". Nút Panel: bấm để đưa phần câu liên quan lên trên trong Panel.
+4. **Chọn một:** mặc định **luôn có nút Làm lại** sau mỗi lần Submit.
+5. **Điền chỗ trống:** khi giảng bài (hoặc preview), ô nhập hiện cố định nên chữ nhập sai và dài bị che mất. Đề nghị ô nhập **co giãn theo chữ thực tế**; khi chưa có nội dung thì có **một độ rộng cố định** để nhìn đều và đẹp.
+6. **Đáp án:** Text câu hỏi vẫn hiện trong dropdown (đối tượng đã được người dùng đặt tên nên dễ tìm; không lọc, không giấu). **Card được chọn làm đáp án, Quiz thì không** (người dùng trả lời 18/11/2026). Đổi mục 3 của "Đề nghị sửa đặc tả: Quiz Freedom" ("trừ Content Card, Quiz Card"): bỏ Content Card khỏi danh sách loại trừ. Cách hiểu của tôi: "Card" là Content Card; "Quiz" là Quiz Card và các Quiz đối tượng (pickOne, pickMany, dragDrop, textEntry, hotspotQuiz, freedom) vẫn bị loại. Chờ người dùng xác nhận cách hiểu này.
+7. **Không đổi:** Panel "Cơ bản ↔ Nâng cao" tạm thời chưa động vào (người dùng 18/11/2026).
+8. **Lỗi khác người dùng báo (chưa thuộc đặc tả FreeQuiz, chờ lệnh "code"):**
+   - Hit điểm đối tượng trong khung nội dung: các đối tượng trong ô Task Tự do vẫn chưa bắt điểm với nhau được.
+   - Nút Audio trong Task vẫn bị các khối khác che.
+
 ## Đợt 0.7.25–0.7.27: Quiz Freedom và luật kéo mới (lệnh "code lần lượt tất cả các lần", phiên 19)
 ### Lần 1 `0.7.25` (ĐÃ CODE, CHƯA CHẠY TEST)
 - **Dữ liệu:** `type: "freedom"`, `formatVersion` 8 (`v7to8` chỉ đổi số bản), `course.schema.json` (enum + mô tả `config`), `course-mau.json` / `course-thu-nghiem.json` lên bản 8.
