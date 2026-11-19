@@ -71,9 +71,11 @@ import {
 import { revealInPanel } from './reveal';
 import { canBeAnswer, freeQuizOf, newFQuestion } from '../lecture/card/freeQuizLogic';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
+import { activeLayout, hasBlocks, TASK_LAYOUTS } from '../core/taskBlocks';
 import {
   applyTaskTemplate,
   saveTaskTemplate,
+  changeTaskLayout,
   setRootLayout,
   swapPanes,
   toggleTaskHidden,
@@ -1945,31 +1947,51 @@ function taskContext(task: Layer): QuickCtx {
   const preset = rootPresetOf(task);
   const panes = rootPanes(task);
   const hidden = !!task.task?.hidden;
+  // Task dạng có khối (mốc 10 đợt 6): "Bố cục" là bố cục theo khối; không có Đổi bên.
+  const blocks = hasBlocks(task);
   const items: QItem[] = [
-    {
-      id: 'task-layout',
-      label: 'Bố cục Block gốc',
-      text: 'Bố cục',
-      title: 'Bố cục Block gốc: 1 màn, 2 màn theo tỉ lệ, 3 hàng, lưới',
-      prio: 1,
-      pop: pop((close) => (
-        <Choices
-          close={close}
-          list={ROOT_PRESETS.map((p) => ({
-            label: p.label,
-            pressed: preset === p.id,
-            run: () => void setRootLayout(task.id, p.id),
-          }))}
-        />
-      )),
-    },
+    blocks
+      ? {
+          id: 'task-layout',
+          label: 'Bố cục',
+          text: 'Bố cục',
+          title: 'Bố cục: Ảnh trên, Ảnh trái, Ảnh phải, Không ảnh',
+          prio: 1,
+          pop: pop((close) => (
+            <Choices
+              close={close}
+              list={TASK_LAYOUTS.map((l) => ({
+                label: l.label,
+                pressed: activeLayout(task) === l.id,
+                run: () => changeTaskLayout(task.id, l.id),
+              }))}
+            />
+          )),
+        }
+      : {
+          id: 'task-layout',
+          label: 'Bố cục Block gốc',
+          text: 'Bố cục',
+          title: 'Bố cục Block gốc: 1 màn, 2 màn theo tỉ lệ, 3 hàng, lưới',
+          prio: 1,
+          pop: pop((close) => (
+            <Choices
+              close={close}
+              list={ROOT_PRESETS.map((p) => ({
+                label: p.label,
+                pressed: preset === p.id,
+                run: () => void setRootLayout(task.id, p.id),
+              }))}
+            />
+          )),
+        },
     {
       id: 'task-swap',
       label: 'Đổi bên',
       text: '⇄ Đổi bên',
       title: 'Đổi chỗ hai màn (chỉ khi Task có 2 màn)',
       prio: 2,
-      off: panes?.length !== 2,
+      off: blocks || panes?.length !== 2,
       run: () => swapPanes(task.id),
     },
     {

@@ -31,6 +31,13 @@ import {
   taskObjectCount,
   type RootPreset,
 } from '../core/taskLayout';
+import {
+  initBlocks,
+  setImgSize,
+  setTaskLayout,
+  toggleCaption,
+  type ImgSize,
+} from '../core/taskBlocks';
 import type {
   Asset,
   Box,
@@ -62,7 +69,8 @@ const editSlide = (label: string, fn: (sl: Slide, d: Course) => void, merge?: st
 
 // ---------- Mẫu Task (SPEC §6.6) ----------
 
-export type TaskTemplateId = 'free' | 'reading' | 'listening' | 'tf' | 'cloze' | 'match' | 'score';
+export type TaskTemplateId =
+  'free' | 'reading' | 'listening' | 'tf' | 'cloze' | 'match' | 'score' | 'picture';
 /** Mẫu hệ thống: chỉ ghép từ đối tượng và card đã có. */
 export const TASK_TEMPLATES: { id: TaskTemplateId; label: string; hint: string }[] = [
   { id: 'free', label: 'Tự do', hint: 'Text tiêu đề' },
@@ -72,6 +80,11 @@ export const TASK_TEMPLATES: { id: TaskTemplateId; label: string; hint: string }
   { id: 'cloze', label: 'Điền chỗ trống', hint: 'Quiz Card dạng Điền' },
   { id: 'match', label: 'Nối cặp', hint: 'Quiz Card dạng Ghép' },
   { id: 'score', label: 'Quiz tính điểm', hint: 'Quiz Card bật Điểm và lượt thử (Task Quiz)' },
+  {
+    id: 'picture',
+    label: 'Ảnh + câu hỏi',
+    hint: 'Hình, đề, Quiz Card dạng Chọn; đổi bố cục được (Ảnh trên / trái / phải)',
+  },
 ];
 
 const SYS = 'sys:';
@@ -110,6 +123,44 @@ function part(type: Obj['type'], name: string, host: Obj, order: number, extra: 
   };
 }
 
+/**
+ * Mẫu "Ảnh + câu hỏi" (mốc 10 đợt 6): tiêu đề, Hình (ảnh toàn bài), đề, Quiz Card, giải thích; mỗi phần là
+ * một khối nên đổi bố cục được (Ảnh trên / trái / phải / Không ảnh), bố cục đầu: Ảnh trái.
+ */
+function pictureTask(lesson: Layer, frame: Course['frame'], name: string): Built {
+  const task = newTask(lesson, frame, name);
+  const [root, title] = task.objects;
+  const img = part('image', 'Ảnh', root, 1, { img: { items: [] } });
+  const prompt = part('text', 'Đề', root, 2, {
+    text: 'Look at the picture and answer.',
+    sizing: { w: 'fill', h: 'hug' },
+  });
+  const quiz = part('quizCard', 'Quiz Card', root, 3, {
+    quiz: makeQuiz('choice-abcd') as unknown as Record<string, unknown>,
+  });
+  const extra = part('text', 'Giải thích', root, 4, {
+    text: 'Giải thích',
+    sizing: { w: 'fill', h: 'hug' },
+  });
+  task.objects.push(img, prompt, quiz, extra);
+  initBlocks(
+    task,
+    [
+      { obj: title.id, role: 'title' },
+      { obj: img.id, role: 'image' },
+      { obj: prompt.id, role: 'prompt' },
+      { obj: quiz.id, role: 'questions' },
+      { obj: extra.id, role: 'extra' },
+    ],
+    'left',
+  );
+  return {
+    objects: task.objects,
+    name: 'Ảnh + câu hỏi',
+    task: { blocks: task.task?.blocks, layout: task.task?.layout },
+  };
+}
+
 /** Cây Block gốc của một mẫu hệ thống: Block gốc, Text tiêu đề, rồi các card của mẫu. */
 function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame'], name: string) {
   const [root, title] = newTask(lesson, frame, name).objects;
@@ -145,7 +196,8 @@ function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame']
     }
     out.push(quiz('choice-abcd', row, 1));
   } else if (id !== 'free') {
-    const preset = {
+    const preset: Record<string, string> = {
+      picture: 'choice-abcd',
       tf: 'tf-big',
       cloze: 'fill-cloze',
       match: 'match-pairs',
@@ -160,6 +212,8 @@ interface Built {
   objects: Obj[];
   name: string;
   assets?: Record<string, Asset>;
+  /** Khối và bố cục (Task dạng có khối, mốc 10 đợt 6). */
+  task?: Pick<TaskData, 'blocks' | 'layout'>;
 }
 /** Đặt Block gốc của mẫu cá nhân phủ khung bài học, khóa, đứng đầu (SPEC §6.4 luật 6). */
 function placeMine(objs: Obj[], lesson: Layer, frame: Course['frame']): Obj[] | null {
@@ -193,6 +247,7 @@ function templateObjects(
   const id = key.slice(SYS.length) as TaskTemplateId;
   const spec = TASK_TEMPLATES.find((t) => t.id === id);
   if (!spec) return null;
+  if (id === 'picture') return pictureTask(lesson, frame, name);
   return { objects: systemObjects(id, lesson, frame, name), name: spec.label };
 }
 /**
@@ -221,6 +276,7 @@ export function taskTemplatePreview(lessonId: string, key: string): Layer | null
   if (!built) return null;
   const task = newTask(lesson, store.course.frame, built.name);
   task.objects = built.objects;
+  if (built.task) task.task = { ...task.task, ...built.task };
   return task;
 }
 
@@ -242,6 +298,7 @@ export async function addTaskFromTemplate(
   const name = `Task ${sibs.length + 1}`;
   const task = newTask(lesson, store.course.frame, name);
   task.objects = built.objects;
+  if (built.task) task.task = { ...task.task, ...built.task };
   const after = sibs.length ? sibs[sibs.length - 1] : lesson;
   const ok = editSlide('Thêm Task', (sl, d) => {
     if (built.assets) Object.assign(d.library, built.assets);
@@ -293,7 +350,14 @@ export async function applyTaskTemplate(taskId: string, key: string) {
       (t) => !(t.source && gone.has(t.source)) && !(t.target && gone.has(t.target)),
     );
     const l = sl.layers.find((x) => x.id === taskId);
-    if (l) l.objects = filled.objects;
+    if (l) {
+      l.objects = filled.objects;
+      // Khối, bố cục theo mẫu mới (mẫu không có khối thì bỏ khối cũ, T9).
+      const t = { ...(l.task ?? {}) };
+      delete t.blocks;
+      delete t.layout;
+      l.task = { ...t, ...(filled.task ?? {}) };
+    }
   });
   if (ok) store.gotoLayer(taskId);
 }
@@ -570,4 +634,26 @@ export function openInfo(lessonId: string, which: InfoTab) {
   infoTabStore.set(which);
   infoEditStore.set(lessonId);
   revealSection('Task thông tin');
+}
+
+// ---------- Khối và bố cục (mốc 10 đợt 6) ----------
+
+/** Đổi bố cục của Task có khối: một bước hoàn tác. */
+export function changeTaskLayout(layerId: string, id: string) {
+  editSlide('Đổi bố cục', (sl) => {
+    const l = sl.layers.find((x) => x.id === layerId);
+    if (l) setTaskLayout(l, id);
+  });
+}
+export function changeImgSize(layerId: string, size: ImgSize) {
+  editSlide('Cỡ ảnh', (sl) => {
+    const l = sl.layers.find((x) => x.id === layerId);
+    if (l) setImgSize(l, size);
+  });
+}
+export function toggleTaskCaption(layerId: string) {
+  editSlide('Chú thích ảnh', (sl) => {
+    const l = sl.layers.find((x) => x.id === layerId);
+    if (l) toggleCaption(l, () => makeObject('text', store.course.frame));
+  });
 }

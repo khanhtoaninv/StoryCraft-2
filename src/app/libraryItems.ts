@@ -67,10 +67,11 @@ const TASK_TAGS: Record<string, TemplateTag[]> = {
   cloze: [form('Điền chỗ trống')],
   match: [form('Nối cặp')],
   score: [form('Trắc nghiệm')],
+  picture: [form('Trắc nghiệm')],
 };
 
 let builtinCache: LibItem[] | null = null;
-/** 57 mẫu cũ trong mã, bọc thành mẫu chỉ đọc (dựng một lần). */
+/** Mẫu có sẵn trong mã (57 mẫu cũ và mẫu Task "Ảnh + câu hỏi" của mốc 10 đợt 6), bọc thành mẫu chỉ đọc. */
 function builtinItems(): LibItem[] {
   if (builtinCache) return builtinCache;
   const cardForm = new Map(CARD_FORMS.map((f) => [f.id, f.label]));

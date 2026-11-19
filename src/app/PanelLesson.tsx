@@ -12,6 +12,18 @@ import {
   typeName,
 } from '../core/courseOps';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
+import {
+  activeLayout,
+  hasBlocks,
+  type ImgSize,
+  hiddenBlocks,
+  IMG_SIZES,
+  imgSizeOf,
+  liveBlocks,
+  ROLE_LABEL,
+  TASK_LAYOUTS,
+  taskLayoutDef,
+} from '../core/taskBlocks';
 import type { Layer, Obj } from '../core/types';
 import { gapOf, paddingOf } from '../lecture/ObjectView';
 import { colorOf } from '../lecture/theme';
@@ -44,6 +56,8 @@ import {
   addTaskFromTemplate,
   addTaskSubLayer,
   applyTaskTemplate,
+  changeImgSize,
+  changeTaskLayout,
   gotoTask,
   infoTabStore,
   moveToTask,
@@ -53,6 +67,7 @@ import {
   setTask,
   swapPanes,
   taskType,
+  toggleTaskCaption,
   toggleTaskHidden,
   type InfoTab,
 } from './taskOps';
@@ -299,6 +314,8 @@ export function TaskSections({ layer }: { layer: Layer }) {
   const [free, setFree] = useState<boolean>(() => readPref('task.insertFree', false));
   const preset = rootPresetOf(layer);
   const panes = rootPanes(layer);
+  // Task dạng có khối (mốc 10 đợt 6): đổi bố cục theo khối thay cho mẫu bố cục Block gốc.
+  const blocks = hasBlocks(layer);
   const owned = ownedLayersOf(slide, layer);
   const kids = root ? childrenOf(layer, root.id) : [];
   const look = layer.task?.look ?? {};
@@ -335,36 +352,41 @@ export function TaskSections({ layer }: { layer: Layer }) {
           khung. Dạng card khác có ở thư viện card trên thanh công cụ.
         </p>
       </Section>
+      {blocks && <BlockLayoutSection layer={layer} />}
       {root && (
-        <Section title="Bố cục Block gốc">
-          <div className="pn-presets" role="group" aria-label="Mẫu bố cục">
-            {ROOT_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="ui-btn ui-btn--line pn-preset"
-                data-testid="root-preset"
-                data-preset={p.id}
-                aria-pressed={preset === p.id}
-                title={p.label}
-                aria-label={p.label}
-                disabled={locked}
-                onClick={() => void setRootLayout(layer.id, p.id)}
-              >
-                <PresetGlyph id={p.id} />
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line pn-wide"
-            data-testid="swap-panes"
-            disabled={locked || panes?.length !== 2}
-            title="Đổi chỗ hai màn (chỉ khi Task có 2 màn)"
-            onClick={() => swapPanes(layer.id)}
-          >
-            ⇄ Đổi bên
-          </button>
+        <Section title="Bố cục Block gốc" defaultOpen={!blocks}>
+          {!blocks && (
+            <div className="pn-presets" role="group" aria-label="Mẫu bố cục">
+              {ROOT_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="ui-btn ui-btn--line pn-preset"
+                  data-testid="root-preset"
+                  data-preset={p.id}
+                  aria-pressed={preset === p.id}
+                  title={p.label}
+                  aria-label={p.label}
+                  disabled={locked}
+                  onClick={() => void setRootLayout(layer.id, p.id)}
+                >
+                  <PresetGlyph id={p.id} />
+                </button>
+              ))}
+            </div>
+          )}
+          {!blocks && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line pn-wide"
+              data-testid="swap-panes"
+              disabled={locked || panes?.length !== 2}
+              title="Đổi chỗ hai màn (chỉ khi Task có 2 màn)"
+              onClick={() => swapPanes(layer.id)}
+            >
+              ⇄ Đổi bên
+            </button>
+          )}
           <Row label="Khoảng">
             <NumberField
               label="Khoảng cách giữa các phần"
@@ -381,7 +403,9 @@ export function TaskSections({ layer }: { layer: Layer }) {
               onChange={(v) => setLayout(root.id, { padding: v }, `padding:${root.id}`)}
             />
           </Row>
-          {preset === null && <p className="empty">Bố cục tự dựng (không khớp mẫu nào).</p>}
+          {preset === null && !blocks && (
+            <p className="empty">Bố cục tự dựng (không khớp mẫu nào).</p>
+          )}
         </Section>
       )}
       <Section title="Đối tượng">
@@ -663,6 +687,57 @@ function TimerSection({ layer }: { layer: Layer }) {
           <p className="empty">Khi dạy: bấm đồng hồ ở menu Task để chạy / dừng.</p>
         </>
       )}
+    </Section>
+  );
+}
+
+/**
+ * Bố cục của Task dạng có khối (mốc 10 đợt 6): đổi bố cục giữ nội dung và cách xếp của từng bố cục; khối
+ * không có chỗ thì ẩn, không xóa. Ảnh câu hỏi, ảnh đáp án chỉnh ở Quiz Card.
+ */
+function BlockLayoutSection({ layer }: { layer: Layer }) {
+  const active = activeLayout(layer);
+  const def = taskLayoutDef(active);
+  const hidden = hiddenBlocks(layer);
+  const blocks = liveBlocks(layer);
+  const hasImg = def.panes.some((p) => p.includes('image'));
+  const cap = blocks.find((b) => b.role === 'caption');
+  const locked = store.locked;
+  return (
+    <Section title="Bố cục">
+      <Row label="Bố cục">
+        <Segmented<string>
+          label="Bố cục của Task"
+          value={active}
+          options={TASK_LAYOUTS.map((l) => ({ value: l.id, label: l.label }))}
+          onChange={(v) => !locked && changeTaskLayout(layer.id, v)}
+        />
+      </Row>
+      {hasImg && (
+        <>
+          <Row label="Cỡ ảnh">
+            <Segmented<ImgSize>
+              label="Cỡ ảnh toàn bài"
+              value={imgSizeOf(layer)}
+              options={IMG_SIZES.map((x) => ({ value: x.id, label: x.label }))}
+              onChange={(v) => !locked && changeImgSize(layer.id, v)}
+            />
+          </Row>
+          <Row label="Chú thích">
+            <Switch
+              label="Chú thích ảnh"
+              checked={!!cap && !cap.obj.hidden}
+              onChange={() => !locked && toggleTaskCaption(layer.id)}
+            />
+          </Row>
+        </>
+      )}
+      <p className="empty" data-testid="hidden-blocks">
+        {hidden.length
+          ? `${hidden.length} khối đang ẩn ở bố cục này: ${hidden.map((b) => ROLE_LABEL[b.role]).join(', ')}. Đổi bố cục khác thì hiện lại.`
+          : 'Mọi khối đều đang hiện.'}
+      </p>
+      <p className="empty">Ảnh của từng câu hỏi, ảnh đáp án: chỉnh ở Quiz Card.</p>
     </Section>
   );
 }

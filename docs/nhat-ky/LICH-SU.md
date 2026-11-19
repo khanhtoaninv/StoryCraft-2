@@ -2,6 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.9: mốc 10 đợt 6, khối và bố cục khôi phục được (phiên 30, 19/11/2026; lệnh "code đợt 5 và 6"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 5.2, 5.3, 10 (đợt 6), C9, C10, T9, T11. Không đổi schema (`task.blocks`, `task.layout` đã khai ở đợt 1).
+- **Lõi (`src/core/taskBlocks.ts`, mới):** khối = `task.blocks` (vai trò: tiêu đề, ảnh toàn bài, chú thích ảnh, đề, câu hỏi, giải thích) trỏ tới đối tượng thật. 4 bố cục: Ảnh trên (1 màn), Ảnh trái (2 màn 40/60), Ảnh phải (60/40), Không ảnh. `setTaskLayout`: rời bố cục thì chụp cách xếp (màn do bố cục dựng, cha / thứ tự / ẩn / cỡ / khung của mọi đối tượng, thứ tự trong layer) vào `byLayout[id].arr`; quay lại thì dựng đúng như cũ; bố cục chưa dùng thì dựng theo mẫu. Khối không có chỗ thì ẩn, không xóa. Nội dung nằm ở đối tượng nên sửa ở bố cục nào cũng thấy ở mọi bố cục. `setImgSize` (Nhỏ / Vừa / Lớn: bề rộng màn ảnh 30 / 40 / 50 % ở bố cục hai màn; chiều cao ảnh 220 / 340 / 460 ở bố cục một màn), lưu riêng từng bố cục. `toggleCaption`: thêm Text "Chú thích" ngay sau ảnh, lần sau chỉ ẩn / hiện. Màn do bố cục dựng ghi id ở `byLayout[id].panes`, Block người soạn tự thêm không bị coi là màn.
+- **Mẫu Task "Ảnh + câu hỏi" (`taskOps.ts`):** tiêu đề, Hình, đề, Quiz Card dạng Chọn, giải thích; bố cục đầu Ảnh trái. Là Task đầu tiên có khối (20 dạng phổ thông ở đợt 7 dựng trên cùng cơ chế). Thư viện mẫu: 58 mẫu có sẵn. "Áp mẫu" thay luôn khối / bố cục theo mẫu mới.
+- **Panel Task, mục "Bố cục"** (chỉ Task có khối): chọn bố cục (một bước hoàn tác), Cỡ ảnh, Chú thích ảnh, dòng "n khối đang ẩn ở bố cục này: …"; ghi chú ảnh câu hỏi / ảnh đáp án chỉnh ở Quiz Card (ảnh 3 mức dùng lại `quiz.shared`, `questions[i].media`, `optView`). Task có khối ẩn mẫu bố cục Block gốc và "Đổi bên" (Panel và quick menu); quick menu "Bố cục" liệt kê 4 bố cục.
+- **Kiểm:** `src/core/taskBlocks.test.ts` (7 ca); `e2e/m10-bo-cuc.spec.ts` (4 ca: A → B → A y hệt + hoàn tác một bước; thiếu chỗ ẩn + sửa chữ + quay lại; cỡ ảnh riêng theo bố cục + chú thích; Task tự do không có ô bố cục). `m10-thu-vien.spec.ts`: 57 → 58 mẫu có sẵn. Chưa chạy.
+- **Tự quyết (chờ duyệt):**
+  1. Bố cục lưu bằng **ảnh chụp cách xếp** của từng bố cục (không chỉ tùy chọn) để A → B → A y hệt, kể cả id các màn.
+  2. 4 bố cục đầu tiên: Ảnh trên, Ảnh trái, Ảnh phải, Không ảnh; tùy chọn riêng mỗi bố cục ở đợt này chỉ có cỡ ảnh (cột, thứ tự câu, hiện từng câu do Quiz Card lo). Lý do: đủ cho tiêu chí đợt 6; dạng phổ thông ở đợt 7 thêm bố cục khi cần.
+  3. Khối ẩn vẫn hiện mờ trên màn soạn như mọi đối tượng ẩn; khi dạy không hiện.
+  4. Thêm mẫu Task "Ảnh + câu hỏi" ngay ở đợt 6 (trước 20 dạng của đợt 7) để có Task có khối dùng và kiểm được. Thư viện thành 58 mẫu có sẵn.
+  5. Chú thích ảnh là một Text (khối vai trò chú thích), không thêm khóa vào Hình.
+  6. Task có khối không dùng mẫu bố cục Block gốc / Đổi bên (tránh hai cách đổi bố cục chồng nhau); khoảng cách, lề của Block gốc vẫn chỉnh được.
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):** §6.5 / §6.6: Task dạng có khối, 4 bố cục, khôi phục cách xếp khi quay lại, khối thiếu chỗ thì ẩn, cỡ ảnh, chú thích ảnh; mẫu Task "Ảnh + câu hỏi".
+
 ## Đợt 0.10.8: mốc 10 đợt 5, tùy biến câu hỏi (phiên 30, 19/11/2026; lệnh "code đợt 5 và 6"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 7, 9.3, 10 (đợt 5), C12, C13. Không đổi schema (khóa đã khai ở đợt 1).
 - **Chấm có biến thể (`src/core/gradeText.ts`, mới):** `textMatches` (trùng một đáp án, kể cả `grade.accept`, sau khi bỏ phần được bỏ qua; hoặc có đủ / ít nhất n nhóm từ khóa, khớp nguyên từ); phần bỏ qua: hoa / thường (theo `caseSensitive` khi `grade.ignore.case` vắng mặt), khoảng trắng thừa (bật sẵn), dấu câu, nháy thẳng = nháy cong. Không có `grade` thì chấm như cũ. Dùng cho câu Viết, ô Điền (Quiz Card, FreeQuiz: chỉ phần bỏ qua), Text Entry (`config.grade`).
@@ -1850,3 +1865,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 30): `0.10.6` mốc 10 đợt 3: Thư viện mẫu chung (cột loại, tìm, lọc thẻ, đổi tên, gắn thẻ, kéo thả; 3 lối vào cũ mở đã lọc); đã chạy test xanh (đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522).
 - 19/11/2026 (phiên 30): `0.10.7` mốc 10 đợt 4: Thư viện tài nguyên (lưới, tải lên, đổi tên, nơi dùng, xóa tài nguyên không dùng); đã chạy test xanh (đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522).
 - 19/11/2026 (phiên 30): `0.10.8` mốc 10 đợt 5: tùy biến câu hỏi (chấm có biến thể, từ khóa, bỏ qua, gợi ý biến thể; Đúng / Sai 3 ô; ô trống chọn / sửa lỗi; sắp theo từ / ký tự; đồng hồ Task); chưa chạy test.
+- 19/11/2026 (phiên 30): `0.10.9` mốc 10 đợt 6: khối và bố cục khôi phục được (4 bố cục, cỡ ảnh, chú thích, khối ẩn không xóa; mẫu Task "Ảnh + câu hỏi"); chưa chạy test.
