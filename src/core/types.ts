@@ -96,6 +96,9 @@ export interface BlockLayout {
   wrap?: boolean;
   cols?: number;
   rows?: number | null;
+  /** Trọng số các cột / hàng của lưới (0.10.1, tay nắm chia vùng); vắng mặt = chia đều. */
+  colW?: number[];
+  rowH?: number[];
   gap?: string | number;
   padding?: string | number | number[];
   justify?: 'start' | 'center' | 'end' | 'between' | 'around';
@@ -302,7 +305,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 9;
+  formatVersion: 10;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -316,4 +319,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 9;
+export const FORMAT_VERSION = 10;

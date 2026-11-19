@@ -199,6 +199,25 @@
   background: var(--ui-accent);
   box-shadow: 0 0 0 calc(1.5px * var(--inv)) var(--ui-surface);
 }
+.ov-split {
+  background: var(--ui-accent);
+  opacity: 0.55;
+  border-radius: calc(3px * var(--inv));
+}
+.ov-split:hover {
+  opacity: 1;
+}
+.ov-split::after {
+  content: '';
+  position: absolute;
+  inset: calc(-6px * var(--inv));
+}
+.ov-split--x {
+  cursor: col-resize;
+}
+.ov-split--y {
+  cursor: row-resize;
+}
 .ov-space--x {
   cursor: ew-resize;
 }

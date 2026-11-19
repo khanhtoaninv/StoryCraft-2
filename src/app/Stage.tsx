@@ -27,6 +27,7 @@ import {
 } from '../core/courseOps';
 import { hasCloseButton } from '../core/layerKinds';
 import type { Layer, Obj, Theme } from '../core/types';
+import { dragSplit, splitInfo } from '../core/blockSplit';
 import { gapOf, imageItemAt, paddingOf } from '../lecture/ObjectView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { LessonFrame, LessonShell } from '../lecture/LessonView';
@@ -61,6 +62,7 @@ import {
   padLinked,
   setImageItem,
   setLayout,
+  setSplitWeights,
   setCardPath,
   setFreeQuizBtn,
   setProps,
@@ -475,8 +477,8 @@ function TextBar({
           <button
             type="button"
             className="ov-textbar__btn"
-            aria-label="Chèn ô số"
-            title="Chèn ô số (số kế tiếp); bôi đen chữ thì chữ đó thành nội dung ô. Gõ tắt: [1]"
+            aria-label="Ô số đặc"
+            title="Ô số đặc: bôi đen chữ thì chữ đó thành nội dung ô (không bôi: số kế tiếp)"
             data-testid="tag-box"
             {...keep}
             onClick={() => insertTag('box', theme)}
@@ -486,19 +488,19 @@ function TextBar({
           <button
             type="button"
             className="ov-textbar__btn"
-            aria-label="Chèn ô Task"
-            title="Chèn ô Task (Task kế tiếp). Gõ tắt: [T1]"
-            data-testid="tag-task"
+            aria-label="Ô số viền"
+            title="Ô số viền (nền trong suốt): bôi đen chữ thì chữ đó thành nội dung ô (không bôi: số kế tiếp)"
+            data-testid="tag-outline"
             {...keep}
-            onClick={() => insertTag('task', theme)}
+            onClick={() => insertTag('outline', theme)}
           >
-            Task
+            ◻1
           </button>
           <button
             type="button"
             className="ov-textbar__btn"
             aria-label="Chèn ô đáp án"
-            title="Chèn chữ trong vòng tròn (chữ cái kế tiếp). Gõ tắt: (a)"
+            title="Chữ trong vòng tròn: bôi đen chữ thì chữ đó thành nội dung (không bôi: chữ cái kế tiếp)"
             data-testid="tag-ans"
             {...keep}
             onClick={() => insertTag('ans', theme)}
@@ -1653,6 +1655,57 @@ export function Stage() {
     return out;
   })();
 
+  /**
+   * Tay nắm chia vùng (0.10.1): chọn Block mẹ thì có đủ các đường chia của các con (mỗi đường là cả hàng / cả cột);
+   * chọn một con thì chỉ có các đường là cạnh của con đó. Kéo đường chỉ đổi tỉ lệ hai rãnh hai bên: các con luôn phủ đầy mẹ.
+   */
+  const splits = (() => {
+    if (!single || single.locked || locked || drag) return null;
+    const t = 6 * inv;
+    const out: {
+      key: string;
+      axis: 'x' | 'y';
+      r: Rect;
+      apply: (delta: number) => void;
+    }[] = [];
+    const consider = (blk: Obj, only: string | null) => {
+      const info = splitInfo(layer, blk);
+      const br = geom.get(blk.id);
+      if (!info || !br || blk.locked) return;
+      const [pt, pr, pb, pl] = paddingOf(course.theme, blk.layout!, u);
+      const inner = { x: br.x + pl, y: br.y + pt, w: br.w - pl - pr, h: br.h - pt - pb };
+      for (const ln of info.lines) {
+        if (only && !ln.before.includes(only) && !ln.after.includes(only)) continue;
+        const a = union(ln.before.map((id) => geom.get(id)).filter((r): r is Rect => !!r));
+        const b = union(ln.after.map((id) => geom.get(id)).filter((r): r is Rect => !!r));
+        if (!a || !b) continue;
+        const x = ln.axis === 'x';
+        const at = x ? (a.x + a.w + b.x) / 2 : (a.y + a.h + b.y) / 2;
+        const weights = info.weights[ln.axis] ?? [];
+        // Cỡ px hiện tại của hai rãnh hai bên đường (các ô cùng rãnh có cùng cỡ).
+        const size = (r: Rect) => (x ? r.w : r.h);
+        const sizes: [number, number] = [
+          Math.max(...ln.before.map((id) => size(geom.get(id) ?? a))),
+          Math.max(...ln.after.map((id) => size(geom.get(id) ?? b))),
+        ];
+        const total = x ? br.w : br.h;
+        out.push({
+          key: `split-${blk.id}-${ln.axis}${ln.index}`,
+          axis: ln.axis,
+          r: x
+            ? { x: at - t / 2, y: inner.y, w: t, h: inner.h }
+            : { x: inner.x, y: at - t / 2, w: inner.w, h: t },
+          apply: (delta) =>
+            setSplitWeights(blk.id, ln.axis, dragSplit(weights, ln.index, delta, sizes, total)),
+        });
+      }
+    };
+    if (single.type === 'block') consider(single, null);
+    const par = single.parent && !single.free ? findObj(layer, single.parent) : null;
+    if (par?.type === 'block') consider(par, single.id);
+    return out.length ? out : null;
+  })();
+
   const ghostBox =
     drag?.kind === 'move' && drag.ghost
       ? union(drag.ids.map((id) => geom.get(id)).filter((r): r is Rect => !!r))
@@ -1923,6 +1976,17 @@ export function Stage() {
                 tags={editObj.type === 'text' || editObj.type === 'button'}
               />
             )}
+            {splits?.map((h) => (
+              <div
+                key={h.key}
+                className={`ov-split ov-split--${h.axis}`}
+                data-chrome
+                data-testid={`handle-${h.key}`}
+                title="Kéo để đổi tỉ lệ vùng (các vùng con luôn phủ đầy Block mẹ)"
+                style={boxStyle(h.r)}
+                onPointerDown={(e) => startSpacing(e, h.axis, h.apply)}
+              />
+            ))}
             {spacing?.map((h) => (
               <div
                 key={h.key}

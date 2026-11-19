@@ -2,7 +2,7 @@
 // Lưu thành chuỗi với vài thẻ cố định: <b>, <i>, <u>, <span data-color="…" data-size="…">,
 // <a href="http(s)://… | mailto:…">, <time datetime="YYYY-MM-DD"> (chip ngày của trình soạn),
 // <span data-blank="id" data-ans="đáp án khác|…"> (ô trống cho FreeQuiz kiểu Điền, phiên 19),
-// <span data-tag="box|task|ans"> (nhãn ký hiệu tắt: ô số, ô "Task x", chữ trong vòng tròn; SPEC §8.5, 0.7.32).
+// <span data-tag="box|outline|ans|task"> (nhãn: ô số đặc, ô số viền, chữ trong vòng tròn; `task` là dữ liệu cũ, vẽ như ô đặc).
 // Chuỗi không có thẻ nào là chữ thường (giữ nguyên dữ liệu cũ). Xuống dòng là ký tự "\n".
 export interface Run {
   text: string;
@@ -23,8 +23,8 @@ export interface Run {
   blank?: string;
   /** Các đáp án chấp nhận khác của ô trống, phân cách bằng "|". */
   ans?: string;
-  /** Nhãn ký hiệu tắt (0.7.32): `box` ô số, `task` ô "Task x", `ans` chữ trong vòng tròn; chữ của đoạn là nội dung nhãn. */
-  tag?: 'box' | 'task' | 'ans';
+  /** Nhãn: `box` ô số đặc, `outline` ô số viền, `ans` chữ trong vòng tròn, `task` (cũ) vẽ như `box`; chữ của đoạn là nội dung nhãn. */
+  tag?: 'box' | 'outline' | 'task' | 'ans';
 }
 
 const TAG =
@@ -135,8 +135,8 @@ export function parseRich(s: string): Run[] {
       const date = safeDate(/datetime="([^"]*)"/.exec(attrs)?.[1]);
       if (date) cur.date = date;
     } else if (/data-tag="/.test(attrs)) {
-      const tag = /data-tag="(box|task|ans)"/.exec(attrs)?.[1];
-      if (tag) cur.tag = tag as 'box' | 'task' | 'ans';
+      const tag = /data-tag="(box|outline|task|ans)"/.exec(attrs)?.[1];
+      if (tag) cur.tag = tag as NonNullable<Run['tag']>;
     } else if (/data-blank="/.test(attrs)) {
       const id = /data-blank="([\w-]+)"/.exec(attrs)?.[1];
       if (id) cur.blank = id;

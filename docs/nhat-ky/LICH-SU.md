@@ -2,6 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.1: mốc 10 đợt đầu thêm, nhãn trong Text và tay nắm chia vùng Block (phiên 28, 19/11/2026; lệnh "code các mục vừa thảo luận"; ĐÃ CODE, CHƯA CHẠY TEST; đã chạy `tsc`, `eslint`, `prettier` cho tệp đã sửa: sạch)
+Làm trước đợt 1 của mốc 10 (`DE-XUAT-KE-HOACH-MOC-10.md`) theo yêu cầu của chủ sản phẩm; đợt 1 cũ thành `0.10.2`.
+- **Nhãn trong Text (SPEC §8.4):** bỏ hẳn gõ tắt `[1]` `[T1]` `(a)` và hoàn tác Backspace (`autoTag`, `undoAutoTag`, `forgetAutoTag` bị xóa; `ObjectView` không còn nghe nhập). Bỏ nút Task. Thanh định dạng còn 3 nút: `①` ô số đặc (`data-tag="box"`), `◻1` ô số viền (`data-tag="outline"`, mới: nền trong suốt, viền và số theo màu chữ), `(a)` giữ. Bôi đen chữ thì chữ đó thành nội dung nhãn; không bôi thì lấy số / chữ kế tiếp. Dữ liệu cũ `data-tag="task"` vẫn đọc được, vẽ như ô đặc.
+- **Tay nắm chia vùng Block (SPEC §2.9, §6; Task và Block thường):** `src/core/blockSplit.ts` (mới). Block flex không xuống dòng (trọng số `sizing.grow` của con) và Block lưới (trọng số mới `layout.colW`, `layout.rowH`) chia được khi mọi con trong luồng lấp đầy trục chia. Đường chia là cả hàng / cả cột, kéo chỉ đổi tỉ lệ hai rãnh hai bên nên các con luôn phủ đầy mẹ, hình chữ nhật, không chồng, không hở; mỗi rãnh tối thiểu 10% cỡ mẹ. Chọn Block mẹ: đủ đường chia của các con. Chọn một con: chỉ các đường là cạnh của con đó (đường kéo cả đường, láng giềng đi theo). Nút "▦ Phủ đầy (kéo chia vùng)" ở Panel Block đưa các con của Block thường về lấp đầy mẹ, chia đều. Khoảng cách và lề của Block giữ nguyên. Đổi số cột / hàng hoặc áp mẫu bố cục thì bỏ trọng số cũ.
+- **Cấu trúc dữ liệu:** `formatVersion` 10 (hàm chuyển 9 → 10 chỉ đổi số bản; `colW` / `rowH` là khóa tùy chọn mới của `blockLayout`). Khóa schema đã cập nhật. Bản 10 chưa phát hành: các đợt sau của mốc 10 thêm trường vào cùng bản 10.
+- **Kiểm (viết, chưa chạy):** `src/core/blockSplit.test.ts` (mới), `src/lecture/rich.test.ts` (ô viền, `task` cũ), `e2e/y-kien-22.spec.ts` (bỏ ca gõ tắt, thêm ca không còn gõ tắt và ô viền); các ca đang chờ số bản 9 đổi sang 10.
+- **Tự quyết (chờ duyệt):**
+  1. Tên thẻ ô viền là `outline`.
+  2. Đường chia flex chỉ hiện khi mọi con lấp đầy trục chính; con cỡ cố định thì không có tay nắm (dùng nút Phủ đầy).
+  3. Chọn Block vừa là mẹ vừa là con thì hiện cả đường chia bên trong và đường là cạnh của nó trong mẹ.
+  4. Đã nâng `formatVersion` lên 10 ngay ở đợt này (không đợi đợt 1) để khóa schema không đỏ.
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):**
+  - §8.4: bỏ đoạn gõ tắt `[1]` `[T1]` `(a)`; bỏ nút Task và `[T1]`; ba nút nhãn là ô số đặc, ô số viền (mới), `(a)`; nhãn chỉ chèn bằng nút lên phần bôi đen; thẻ lưu `data-tag="box|outline|ans"`, `task` cũ vẫn đọc.
+  - §2.9 và §6: thêm tay nắm chia vùng (các con phủ đầy mẹ, chọn mẹ: cả hàng / cột, chọn con: đường biên của con, tối thiểu 10%), khóa `layout.colW` / `rowH`, nút Phủ đầy.
+
 ## Đợt 0.9.3: mốc 9 đợt 3, giới hạn bước trong hồi quy và khóa schema (phiên 26, 18/11/2026; lệnh "code lần lượt tất cả các đợt"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503)
 Theo `DE-XUAT-KE-HOACH-MOC-9.md` mục 2 (đợt 3) và mục 3. Đã chạy `tsc -b`, `eslint`, `prettier` (sạch).
 - **`e2e/so-buoc-toi-da.json` (mới):** số bước tối đa của 10 thao tác và bài mẫu chuẩn. `e2e/m9-do-buoc.spec.ts` kiểm số bước không vượt giới hạn (nằm trong bộ trình duyệt nên chạy cùng hồi quy).

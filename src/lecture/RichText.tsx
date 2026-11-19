@@ -8,9 +8,10 @@ import { colorOf } from './theme';
 /**
  * Kiểu của nhãn ký hiệu tắt (SPEC §3, bản 2.2): màu theo màu chữ chứ không theo theme (không đặt `color`
  * nên nhãn thừa hưởng màu chữ của đoạn chứa nó), cỡ và bo theo chữ xung quanh.
- * `box` / `task`: ô chữ nhật bo góc nền là màu chữ (chữ trong ô do `paintTag` chọn); `ans`: chữ trong vòng tròn.
+ * `box` (và `task` cũ): ô chữ nhật bo góc nền là màu chữ (chữ trong ô do `paintTag` chọn); `outline`: ô bo góc nền trong suốt,
+ * viền và số theo màu chữ; `ans`: chữ trong vòng tròn.
  */
-export function tagStyle(kind: 'box' | 'task' | 'ans'): CSSProperties {
+export function tagStyle(kind: 'box' | 'outline' | 'task' | 'ans'): CSSProperties {
   const base: CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -29,6 +30,15 @@ export function tagStyle(kind: 'box' | 'task' | 'ans'): CSSProperties {
       minWidth: '1.6em',
       height: '1.6em',
       borderRadius: '50%',
+      border: '0.12em solid currentColor',
+    };
+  if (kind === 'outline')
+    return {
+      ...base,
+      minWidth: '1.7em',
+      height: '1.7em',
+      padding: '0 0.5em',
+      borderRadius: '0.4em',
       border: '0.12em solid currentColor',
     };
   return {
@@ -69,7 +79,7 @@ function TagChip({
   theme,
   children,
 }: {
-  kind: 'box' | 'task' | 'ans';
+  kind: 'box' | 'outline' | 'task' | 'ans';
   theme: Theme;
   children: ReactNode;
 }) {

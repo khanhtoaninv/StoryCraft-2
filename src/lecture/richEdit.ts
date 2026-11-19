@@ -59,7 +59,7 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
       f.u = true;
     // Nhãn ký hiệu tắt: một khối liền, chữ là nội dung nhãn (0.7.32).
     const tagKind = node.dataset.tag;
-    if (tagKind === 'box' || tagKind === 'task' || tagKind === 'ans') {
+    if (tagKind === 'box' || tagKind === 'outline' || tagKind === 'task' || tagKind === 'ans') {
       runs.push({ ...fmt, tag: tagKind, text: node.textContent ?? '' });
       return;
     }
@@ -254,13 +254,9 @@ export function caretSplit(
   };
 }
 
-// ---------- Ký hiệu tắt (SPEC §8.5, 0.7.32) ----------
+// ---------- Nhãn (SPEC §8.4): chỉ qua nút trên thanh định dạng, không gõ tắt ----------
 
-/** `[1]` → ô số, `[T1]` → ô "Task 1", `(a)` → chữ trong vòng tròn. */
-const TAG_RE = /\[(T?)(\d{1,3})\]$|\(([A-Za-z])\)$/;
-let lastAuto: HTMLElement | null = null;
-
-type TagKind = 'box' | 'task' | 'ans';
+export type TagKind = 'box' | 'outline' | 'ans';
 const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /** HTML của một nhãn để chèn bằng `execCommand` (không có màu riêng: nhãn theo màu chữ, `paintTag` chọn chữ trong ô). */
@@ -277,55 +273,11 @@ export function paintTags(root: ParentNode | null, theme: Theme): void {
   root?.querySelectorAll<HTMLElement>('[data-tag]').forEach((el) => paintTag(el, theme));
 }
 
-const AUTO_INPUT = new Set([
-  'insertText',
-  'insertFromPaste',
-  'insertFromDrop',
-  'insertCompositionText',
-  'insertReplacementText',
-]);
-
-/**
- * Sau mỗi lần nhập kết thúc bằng `]` hoặc `)`: nếu ngay trước con trỏ là ký hiệu tắt thì đổi thành nhãn (một bước
- * hoàn tác của trình duyệt; Ctrl Z hoặc Backspace ngay sau đó trả về chữ thô). Nhận mọi kiểu nhập (gõ từng phím,
- * dán, bộ gõ); đang trong lúc ghép chữ của bộ gõ thì chờ `compositionend`. Trả true nếu đã đổi.
- */
-export function autoTag(
-  root: HTMLElement,
-  theme: Theme,
-  e: { inputType?: string; isComposing?: boolean },
-): boolean {
-  lastAuto = null;
-  if (e.isComposing || (e.inputType && !AUTO_INPUT.has(e.inputType))) return false;
-  const sel = window.getSelection();
-  const node = sel?.anchorNode;
-  if (!sel || !sel.isCollapsed || !node || node.nodeType !== Node.TEXT_NODE) return false;
-  if (!root.contains(node)) return false;
-  const el = node.parentElement;
-  if (el?.closest('[data-tag], [data-blank], time, a')) return false;
-  const before = (node.textContent ?? '').slice(0, sel.anchorOffset);
-  const m = TAG_RE.exec(before);
-  if (!m) return false;
-  const kind: TagKind = m[3] ? 'ans' : m[1] ? 'task' : 'box';
-  const text = m[3] ? m[3].toLowerCase() : m[1] ? `Task ${m[2]}` : m[2];
-  const range = document.createRange();
-  range.setStart(node, sel.anchorOffset - m[0].length);
-  range.setEnd(node, sel.anchorOffset);
-  sel.removeAllRanges();
-  sel.addRange(range);
-  const ok = document.execCommand('insertHTML', false, `${chipHtml(kind, text)}&nbsp;`);
-  if (ok) {
-    lastAuto = root;
-    paintTags(root, theme);
-  }
-  return ok;
-}
-
-/** Nội dung nhãn kế tiếp của một loại trong vùng sửa: số lớn nhất + 1, "Task n" lớn nhất + 1, chữ cái kế tiếp (z rồi a). */
+/** Nội dung nhãn kế tiếp trong vùng sửa (khi không bôi chữ): số lớn nhất + 1, hoặc chữ cái kế tiếp (z rồi a). */
 function nextTagText(root: HTMLElement, kind: TagKind): string {
-  const list = [...root.querySelectorAll<HTMLElement>(`[data-tag="${kind}"]`)].map(
-    (el) => el.textContent ?? '',
-  );
+  const sel =
+    kind === 'ans' ? '[data-tag="ans"]' : '[data-tag="box"],[data-tag="outline"],[data-tag="task"]';
+  const list = [...root.querySelectorAll<HTMLElement>(sel)].map((el) => el.textContent ?? '');
   if (kind === 'ans') {
     const last = list
       .map((t) => t.trim().toLowerCase())
@@ -335,7 +287,7 @@ function nextTagText(root: HTMLElement, kind: TagKind): string {
   }
   const nums = list.map((t) => Number(/(\d+)\s*$/.exec(t)?.[1])).filter((n) => Number.isFinite(n));
   const n = nums.length ? Math.max(...nums) + 1 : 1;
-  return kind === 'task' ? `Task ${n}` : String(n);
+  return String(n);
 }
 
 /**
@@ -349,21 +301,7 @@ export function insertTag(kind: TagKind, theme: Theme): boolean {
   if (!root.contains(sel.getRangeAt(0).commonAncestorContainer)) return false;
   const picked = sel.isCollapsed ? '' : sel.toString().replace(/\s+/g, ' ').trim();
   const text = picked || nextTagText(root, kind);
-  lastAuto = null;
   const ok = document.execCommand('insertHTML', false, `${chipHtml(kind, text)}&nbsp;`);
   if (ok) paintTags(root, theme);
   return ok;
-}
-
-/** Backspace ngay sau khi vừa đổi ký hiệu tắt thành nhãn: hoàn tác lần đổi (về chữ thô). */
-export function undoAutoTag(root: HTMLElement, e: KeyboardEvent): boolean {
-  if (e.key !== 'Backspace' || lastAuto !== root) return false;
-  lastAuto = null;
-  e.preventDefault();
-  return document.execCommand('undo');
-}
-
-/** Mọi phím khác với Backspace làm mất cơ hội hoàn tác bằng Backspace. */
-export function forgetAutoTag(e: KeyboardEvent): void {
-  if (e.key !== 'Backspace') lastAuto = null;
 }

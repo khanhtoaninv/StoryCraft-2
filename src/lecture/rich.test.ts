@@ -139,6 +139,15 @@ describe('nhãn ký hiệu tắt (0.7.32, SPEC §8.5)', () => {
     ]);
     expect(serializeRuns(runs)).toBe(s);
   });
+  it('ô số viền (outline) ghi và đọc lại; dữ liệu cũ task vẫn đọc được', () => {
+    const s = '<span data-tag="outline">2</span><span data-tag="task">Task 1</span>';
+    const runs = parseRich(s);
+    expect(runs.map((r) => [r.tag, r.text])).toEqual([
+      ['outline', '2'],
+      ['task', 'Task 1'],
+    ]);
+    expect(serializeRuns(runs)).toBe(s);
+  });
   it('kiểu nhãn lạ bị bỏ, chữ giữ lại', () => {
     expect(parseRich('<span data-tag="xyz">a</span>')).toEqual([{ text: 'a' }]);
   });

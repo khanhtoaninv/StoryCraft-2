@@ -720,6 +720,15 @@ function v8to9(data: Raw): Raw {
   return { ...(renameFreedom(data) as Raw), formatVersion: 9 };
 }
 
+/**
+ * Bản 9 → 10 (mốc 10, 0.10.1): `layout.colW` / `layout.rowH` (trọng số cột / hàng của lưới, tay nắm chia vùng) là khóa
+ * tùy chọn mới; dữ liệu bản 9 không có khóa này (chia đều) nên chỉ đổi số bản. Các đợt sau của mốc 10 thêm
+ * trường vào cùng bản 10 (bản 10 chưa phát hành).
+ */
+function v9to10(data: Raw): Raw {
+  return { ...data, formatVersion: 10 };
+}
+
 const STEPS: Record<number, (d: Raw) => Raw> = {
   1: v1to2,
   2: v2to3,
@@ -729,6 +738,7 @@ const STEPS: Record<number, (d: Raw) => Raw> = {
   6: v6to7,
   7: v7to8,
   8: v8to9,
+  9: v9to10,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

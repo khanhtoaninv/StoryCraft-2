@@ -10,7 +10,6 @@ import { FreeQuizLayer } from './card/FreeQuizLayer';
 import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
-import { autoTag, forgetAutoTag, undoAutoTag } from './richEdit';
 import { contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
 
@@ -106,6 +105,12 @@ export function gapOf(theme: Theme, layout: BlockLayout, u: number): number {
   return spaceOf(theme, layout.gap, u);
 }
 
+/** Rãnh lưới: có trọng số thì `fr` theo trọng số, không thì chia đều. */
+function tracksCss(weights: number[] | undefined, n: number): string {
+  if (!weights?.length) return `repeat(${n}, minmax(0, 1fr))`;
+  return Array.from({ length: n }, (_, i) => `minmax(0, ${weights[i] ?? 1}fr)`).join(' ');
+}
+
 function blockCss(theme: Theme, layout: BlockLayout, u: number, clip: boolean): CSSProperties {
   const [pt, pr, pb, pl] = paddingOf(theme, layout, u);
   const css: CSSProperties = {
@@ -121,9 +126,13 @@ function blockCss(theme: Theme, layout: BlockLayout, u: number, clip: boolean): 
     return {
       ...css,
       display: 'grid',
-      gridTemplateColumns: `repeat(${layout.cols ?? 2}, minmax(0, 1fr))`,
-      gridTemplateRows: layout.rows ? `repeat(${layout.rows}, minmax(0, 1fr))` : undefined,
-      gridAutoRows: layout.rows ? undefined : 'minmax(0, 1fr)',
+      gridTemplateColumns: tracksCss(layout.colW, layout.cols ?? 2),
+      gridTemplateRows: layout.rowH?.length
+        ? tracksCss(layout.rowH, layout.rowH.length)
+        : layout.rows
+          ? `repeat(${layout.rows}, minmax(0, 1fr))`
+          : undefined,
+      gridAutoRows: layout.rows || layout.rowH?.length ? undefined : 'minmax(0, 1fr)',
       justifyItems: ALIGN[j] as CSSProperties['justifyItems'],
       alignItems: ALIGN[layout.align ?? 'stretch'],
     };
@@ -371,25 +380,6 @@ export function ObjectView({
           contentEditable={editing || undefined}
           suppressContentEditableWarning
           onBlur={editing ? (e) => ctx.onTextCommit?.(obj.id, e.currentTarget) : undefined}
-          // Ký hiệu tắt [1] [T1] (a) → nhãn (SPEC §8.5, 0.7.32); Backspace ngay sau đó hoàn tác.
-          onInput={
-            editing
-              ? (e) => void autoTag(e.currentTarget, theme, e.nativeEvent as InputEvent)
-              : undefined
-          }
-          // Bộ gõ ghép chữ: chữ chỉ vào hẳn lúc kết thúc ghép, lúc đó mới đổi ký hiệu tắt.
-          onCompositionEnd={
-            editing
-              ? (e) => void autoTag(e.currentTarget, theme, { inputType: 'insertText' })
-              : undefined
-          }
-          onKeyDown={
-            editing
-              ? (e) => {
-                  if (!undoAutoTag(e.currentTarget, e.nativeEvent)) forgetAutoTag(e.nativeEvent);
-                }
-              : undefined
-          }
         >
           <RichText content={content} theme={theme} />
         </span>

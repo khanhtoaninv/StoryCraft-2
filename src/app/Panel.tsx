@@ -87,6 +87,7 @@ import {
   BLOCK_SPACING,
   BUTTON_SIZES,
   changeRatio,
+  fillBlockKids,
   gridRows,
   resetScopeToTheme,
   syncTextSizes,
@@ -1022,6 +1023,16 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
         </Section>
       )}
       <Section title="Bố cục">
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="block-fill"
+          disabled={store.locked || childrenOf(layer, block.id).filter((o) => !o.free).length < 1}
+          title="Các khối con lấp đầy Block mẹ, chia đều; sau đó kéo đường chia trên sân khấu để đổi tỉ lệ"
+          onClick={() => fillBlockKids(block.id)}
+        >
+          ▦ Phủ đầy (kéo chia vùng)
+        </button>
         <Row label="Kiểu">
           <Segmented
             label="Kiểu dàn"

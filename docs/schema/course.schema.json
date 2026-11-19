@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 9 },
+    "formatVersion": { "const": 10 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -201,6 +201,8 @@
         "wrap": { "type": "boolean" },
         "cols": { "type": "integer", "minimum": 1 },
         "rows": { "type": ["integer", "null"] },
+        "colW": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "0.10.1: trọng số các cột của lưới (vắng mặt = chia đều)" },
+        "rowH": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "0.10.1: trọng số các hàng của lưới (vắng mặt = chia đều)" },
         "gap": { "type": ["string", "number"] },
         "padding": { "type": ["string", "number", "array"] },
         "justify": { "enum": ["start", "center", "end", "between", "around"] },

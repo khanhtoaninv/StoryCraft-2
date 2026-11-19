@@ -131,47 +131,21 @@ test('FreeQuiz: Panel có hàng ô tích "Nút làm lại" và "Ẩn đáp án" 
   expect((await objs(page)).find((o: any) => o.id === 'o_fd').config.hideAnswer).toBe(false);
 });
 
-// ---------- 0.7.32: ký hiệu tắt trong Text ----------
-test('gõ [1], [T2], (a) trong Text thì thành nhãn theo theme; Backspace ngay sau đó trả về chữ thô', async ({
-  page,
-}) => {
+// ---------- 0.10.1: bỏ gõ tắt; chỉ còn nút trên thanh định dạng ----------
+test('gõ [1], [T2], (a) trong Text giữ nguyên chữ thô (không còn gõ tắt)', async ({ page }) => {
   await createCourse(page);
   await addObjects(page, [
     { id: 'o_t', name: 'T', type: 'text', text: '', x: 300, y: 300, w: 900, h: 200 },
   ]);
   const el = canvas(page).locator('[data-oid="o_t"]');
-  const text = async () => (await objs(page)).find((o: any) => o.id === 'o_t').text as string;
   await el.dblclick();
-  await page.keyboard.type('[1]');
-  await page.keyboard.type('Pick ');
-  await page.keyboard.type('[T2]');
-  await page.keyboard.type('(b)');
-  await expect(el.locator('[data-tag="box"]')).toHaveText('1');
-  await expect(el.locator('[data-tag="task"]')).toHaveText('Task 2');
-  await expect(el.locator('[data-tag="ans"]')).toHaveText('b');
-  // Bản 2.2: nền ô số = màu chữ của đoạn chứa nhãn (không phải màu chủ đạo của theme).
-  const colors = await el.locator('[data-tag="box"]').evaluate((n) => ({
-    bg: getComputedStyle(n).backgroundColor,
-    ink: getComputedStyle(n.parentElement!).color,
-  }));
-  expect(colors.bg).toBe(colors.ink);
-  await page.mouse.click(1500, 800);
-  const saved = await text();
-  expect(saved).toContain('<span data-tag="box">1</span>');
-  expect(saved).toContain('<span data-tag="task">Task 2</span>');
-  expect(saved).toContain('<span data-tag="ans">b</span>');
-  // Backspace ngay sau khi tạo nhãn: về chữ thô.
-  await el.dblclick();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.type('(c)');
-  await expect(el.locator('[data-tag="ans"]')).toHaveCount(2);
-  await page.keyboard.press('Backspace');
-  await expect(el.locator('[data-tag="ans"]')).toHaveCount(1);
-  await expect(el).toContainText('(c)');
+  await page.keyboard.type('[1] [T2] (b)');
+  await expect(el.locator('[data-tag]')).toHaveCount(0);
+  await expect(el).toContainText('[1] [T2] (b)');
 });
 
 // ---------- 0.7.35: nút chèn nhãn, nhãn theo màu chữ, gõ tắt khi chữ vào theo cụm ----------
-test('thanh Text có 3 nút chèn nhãn: số tự tăng, bôi đen thành nội dung nhãn, Ctrl Z gỡ', async ({
+test('thanh Text có 3 nút nhãn (ô đặc, ô viền, (a)): số tự tăng, bôi đen thành nội dung nhãn, Ctrl Z gỡ', async ({
   page,
 }) => {
   await createCourse(page);
@@ -184,11 +158,22 @@ test('thanh Text có 3 nút chèn nhãn: số tự tăng, bôi đen thành nội
   const bar = page.getByTestId('text-bar');
   await bar.getByTestId('tag-box').click();
   await bar.getByTestId('tag-box').click();
-  await bar.getByTestId('tag-task').click();
+  await bar.getByTestId('tag-outline').click();
   await bar.getByTestId('tag-ans').click();
   await bar.getByTestId('tag-ans').click();
   await expect(el.locator('[data-tag="box"]')).toHaveText(['1', '2']);
-  await expect(el.locator('[data-tag="task"]')).toHaveText('Task 1');
+  await expect(el.locator('[data-tag="outline"]')).toHaveText('3');
+  await expect(bar.getByTestId('tag-task')).toHaveCount(0);
+  // Ô viền: nền trong suốt, viền theo màu chữ.
+  const ol = await el.locator('[data-tag="outline"]').evaluate((n) => ({
+    bg: getComputedStyle(n).backgroundColor,
+    bw: getComputedStyle(n).borderTopWidth,
+    bc: getComputedStyle(n).borderTopColor,
+    ink: getComputedStyle(n.parentElement!).color,
+  }));
+  expect(ol.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(parseFloat(ol.bw)).toBeGreaterThan(0);
+  expect(ol.bc).toBe(ol.ink);
   await expect(el.locator('[data-tag="ans"]')).toHaveText(['a', 'b']);
   // Ctrl Z gỡ nhãn vừa chèn.
   await page.keyboard.press('Control+z');
@@ -211,7 +196,7 @@ test('nhãn theo màu chữ và đổi theo khi đổi màu chữ; chữ trong �
   ]);
   const el = canvas(page).locator('[data-oid="o_t"]');
   await el.dblclick();
-  await page.keyboard.type('[1]');
+  await page.getByTestId('text-bar').getByTestId('tag-box').click();
   const box = el.locator('[data-tag="box"]');
   const read = () =>
     box.evaluate((n) => ({
@@ -229,25 +214,6 @@ test('nhãn theo màu chữ và đổi theo khi đổi màu chữ; chữ trong �
   expect(after.ink).not.toBe(before.ink);
   expect(after.bg).toBe(after.ink);
   expect(after.on).not.toBe(after.ink);
-});
-
-test('gõ tắt chạy cả khi chữ vào một lần (dán, bộ gõ): [3] [T4] (c)', async ({ page }) => {
-  await createCourse(page);
-  await addObjects(page, [
-    { id: 'o_t', name: 'T', type: 'text', text: '', x: 300, y: 300, w: 900, h: 200 },
-  ]);
-  const el = canvas(page).locator('[data-oid="o_t"]');
-  await el.dblclick();
-  await page.keyboard.insertText('[3]');
-  await expect(el.locator('[data-tag="box"]')).toHaveText('3');
-  await page.keyboard.insertText('[T4]');
-  await expect(el.locator('[data-tag="task"]')).toHaveText('Task 4');
-  await page.keyboard.insertText('(c)');
-  await expect(el.locator('[data-tag="ans"]')).toHaveText('c');
-  // Backspace ngay sau đó trả về chữ thô.
-  await page.keyboard.press('Backspace');
-  await expect(el.locator('[data-tag="ans"]')).toHaveCount(0);
-  await expect(el).toContainText('(c)');
 });
 
 // ---------- 0.7.32: popover trigger nhanh của Hình ----------

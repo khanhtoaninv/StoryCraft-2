@@ -36,6 +36,7 @@ import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
 import { lastPaneOf } from '../core/taskLayout';
+import { applySplitWeights, fillBlock } from '../core/blockSplit';
 import { MAX_ITEMS } from '../core/types';
 import type {
   Asset,
@@ -677,6 +678,26 @@ export function setLayout(id: string, patch: Partial<BlockLayout>, merge?: strin
   );
 }
 
+/** Đặt trọng số của các rãnh sau khi kéo đường chia (gộp thành một bước hoàn tác khi kéo liên tục). */
+export function setSplitWeights(blockId: string, axis: 'x' | 'y', next: number[]) {
+  return editLayer(
+    'Chia vùng Block',
+    (l) => {
+      const b = findObj(l, blockId);
+      if (b) applySplitWeights(l, b, axis, next);
+    },
+    `split:${blockId}:${axis}`,
+  );
+}
+
+/** "Phủ đầy": các con trong luồng lấp đầy Block mẹ, chia đều (để kéo đường chia được). */
+export function fillBlockKids(blockId: string) {
+  return editLayer('Phủ đầy Block', (l) => {
+    const b = findObj(l, blockId);
+    if (b) fillBlock(l, b);
+  });
+}
+
 /** Số hàng thực của Block lưới: số hàng đã đặt, hoặc đủ để chứa các ô đang có. */
 export function gridRows(layer: Layer, block: Obj): number {
   const lay = block.layout;
@@ -749,6 +770,8 @@ export async function setGridSize(id: string, cols: number, rows: number): Promi
     if (!b?.layout) return;
     b.layout.cols = nc;
     b.layout.rows = nr;
+    delete b.layout.colW;
+    delete b.layout.rowH;
     const removed = l.objects.filter((o) => set.has(o.id));
     if (removed.length) {
       l.objects = l.objects.filter((o) => !set.has(o.id));
