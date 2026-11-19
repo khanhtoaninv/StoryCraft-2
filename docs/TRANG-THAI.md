@@ -6,11 +6,11 @@
 ## Bàn giao
 - **Phiên bản app:** `0.9.3` (mốc 9 đợt 3). Bản đã kiểm xanh gần nhất: `0.9.3` (đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503; typecheck sạch; 18/11/2026).
 - **Mốc:** 0–9 xong (mốc 8 duyệt đóng 18/11/2026; **mốc 9 duyệt đóng 19/11/2026**, chủ sản phẩm nói "mốc 9 coi như xong"; đợt 4 dựng bài mẫu 15 phút do chủ sản phẩm coi là xong, chưa có số đo ghi lại). **Mốc 10 chưa bắt đầu code**: đang chờ lệnh "code". `SPEC.md` bản 2.2.
-- **Việc gần nhất (phiên 26, 18/11/2026):** lệnh "code lần lượt tất cả các đợt": `0.9.1` bộ đo bước (`e2e/buoc.ts`, `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`); `0.9.2` bỏ nút Cơ bản ↔ Nâng cao (mục gập "Hiệu ứng chữ", `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ); `0.9.3` giới hạn bước (`e2e/so-buoc-toi-da.json`) và khóa schema (`docs/schema/khoa-schema.json`, `src/schemaLock.test.ts`). Chi tiết `LICH-SU.md`, mục "Đợt 0.9.1"…"Đợt 0.9.3".
+- **Việc gần nhất (phiên 27, 19/11/2026):** chỉ tài liệu, không code. Thảo luận Task chung qua 5 bản thử (artifact, ngoài repo); viết lại `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 2 (13 đợt + 2 đợt tay), tự quyết Q1–Q10 và T1–T15; mốc 9 duyệt đóng. Đề nghị sửa đặc tả đã ghi ở `LICH-SU.md`, mục "Đề nghị sửa đặc tả" (đầu mục, "Phiên 27").
 
 ## Việc dở dang (bước kế tiếp)
 1. **Mốc 10** (kế hoạch bản 2, `docs/DE-XUAT-KE-HOACH-MOC-10.md`): chờ lệnh "code"; đợt 1 `0.10.1` (schema 10, hàm chuyển 9 → 10, Mẫu của tôi sang IndexedDB).
-2. Đề nghị sửa đặc tả từ phiên 27 (quy ước số / icon, Task chung, thẻ, chấm có biến thể, bố cục, gợi ý mẫu, Block 7 so với 9 dạng) chưa ghi vào `LICH-SU.md`; ghi khi "đóng phiên".
+2. Chủ sản phẩm duyệt đề nghị sửa đặc tả phiên 27 (`LICH-SU.md`) trước khi áp vào `SPEC.md`; chọn danh sách Task Card; chốt Block 7 so với 9 dạng.
 3. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (làm sau được, không đổi schema; kế hoạch mốc 10 Q9 để mốc sau).
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
