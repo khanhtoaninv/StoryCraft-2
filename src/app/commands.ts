@@ -1252,7 +1252,14 @@ export async function filledCopies(tpl: Template, library: Record<string, Asset>
 }
 export async function insertTemplate(templateId: string, at?: { x: number; y: number }) {
   const tpl = allTemplates().find((t) => t.id === templateId);
-  if (!tpl?.objects?.length) return;
+  if (tpl) await insertTemplateObjects(tpl, at);
+}
+/**
+ * Chèn đối tượng của một mẫu vào layer đang mở (hỏi nội dung nếu mẫu có ô thay); dùng cho Mẫu của tôi và mẫu
+ * đối tượng có sẵn (mốc 10 đợt 7).
+ */
+export async function insertTemplateObjects(tpl: Template, at?: { x: number; y: number }) {
+  if (!tpl.objects?.length) return;
   const built = await filledCopies(tpl, cur().course.library);
   if (!built) return;
   const { course } = cur();
@@ -1261,6 +1268,20 @@ export async function insertTemplate(templateId: string, at?: { x: number; y: nu
   root.x = Math.round((at?.x ?? course.frame.w / 2) - root.w / 2);
   root.y = Math.round((at?.y ?? course.frame.h / 2) - root.h / 2);
   addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id], at, assets);
+}
+/** Chèn cây đối tượng đã dựng sẵn (mẫu có sẵn, mốc 10 đợt 7): đặt gốc giữa khung hoặc chỗ thả, một bước hoàn tác. */
+export function insertBuiltObjects(
+  name: string,
+  objects: Obj[],
+  assets?: Record<string, Asset>,
+  at?: { x: number; y: number },
+) {
+  const { course } = cur();
+  const root = objects.find((o) => !o.parent) ?? objects[0];
+  if (!root) return;
+  root.x = Math.round((at?.x ?? course.frame.w / 2) - root.w / 2);
+  root.y = Math.round((at?.y ?? course.frame.h / 2) - root.h / 2);
+  addObjects(`Chèn mẫu ${name}`, objects, [root.id], at, assets);
 }
 /** Sửa một ô thay của bản chèn mẫu (Panel "Nội dung mẫu", mốc 10 đợt 2, Q3). */
 export function editSlot(slot: TemplateSlot, value: string) {

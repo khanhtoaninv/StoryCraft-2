@@ -56,7 +56,8 @@ import { makeQuiz } from '../lecture/card/quizModel';
 import type { MenuItem } from '../ui/fields';
 import { confirmDialog, toast } from '../ui/overlay';
 import { allTemplates, filledCopies, templateCopies } from './commands';
-import { askSaveTemplate } from './slotFill';
+import { askSaveTemplate, fillTemplate } from './slotFill';
+import { buildForm, TASK_FORMS, taskForm } from './taskForms';
 import { saveMyTemplate } from './templateLib';
 import { store } from './ctx';
 import { infoEditStore } from './infoEdit';
@@ -89,7 +90,12 @@ export const TASK_TEMPLATES: { id: TaskTemplateId; label: string; hint: string }
 
 const SYS = 'sys:';
 const MINE = 'tpl:';
-/** Các mục của menu "+ Task": mẫu hệ thống rồi "Mẫu của tôi" (khóa `sys:<id>` / `tpl:<id>`). */
+/** Dạng Task phổ thông (mốc 10 đợt 7): khóa `form:<id>`. */
+export const FORM = 'form:';
+/**
+ * Các mục của menu "+ Task": mẫu hệ thống, 20 dạng phổ thông, rồi "Mẫu của tôi" (khóa `sys:<id>` /
+ * `form:<id>` / `tpl:<id>`).
+ */
 export function taskTemplateItems(): MenuItem[] {
   return [
     ...TASK_TEMPLATES.map((t) => ({
@@ -97,6 +103,12 @@ export function taskTemplateItems(): MenuItem[] {
       label: t.label,
       hint: t.hint,
       group: 'Mẫu hệ thống',
+    })),
+    ...TASK_FORMS.map((f) => ({
+      id: FORM + f.id,
+      label: `${f.n}. ${f.label}`,
+      hint: f.hint,
+      group: 'Dạng phổ thông',
     })),
     ...allTemplates('task').map((t) => ({ id: MINE + t.id, label: t.name, group: 'Mẫu của tôi' })),
   ];
@@ -212,8 +224,8 @@ interface Built {
   objects: Obj[];
   name: string;
   assets?: Record<string, Asset>;
-  /** Khối và bố cục (Task dạng có khối, mốc 10 đợt 6). */
-  task?: Pick<TaskData, 'blocks' | 'layout'>;
+  /** Khối và bố cục (Task dạng có khối, mốc 10 đợt 6); đồng hồ của dạng phổ thông (đợt 7). */
+  task?: Partial<Pick<TaskData, 'blocks' | 'layout' | 'timer'>>;
 }
 /** Đặt Block gốc của mẫu cá nhân phủ khung bài học, khóa, đứng đầu (SPEC §6.4 luật 6). */
 function placeMine(objs: Obj[], lesson: Layer, frame: Course['frame']): Obj[] | null {
@@ -244,6 +256,13 @@ function templateObjects(
     const placed = placeMine(objects, lesson, frame);
     return placed ? { objects: placed, name: tpl.name, assets } : null;
   }
+  if (key.startsWith(FORM)) {
+    const f = taskForm(key.slice(FORM.length));
+    const built = f ? buildForm(f.id, lesson, frame, name) : null;
+    if (!f || !built) return null;
+    built.objects[0].slots = built.slots;
+    return { objects: built.objects, name: f.label, task: built.task };
+  }
   const id = key.slice(SYS.length) as TaskTemplateId;
   const spec = TASK_TEMPLATES.find((t) => t.id === id);
   if (!spec) return null;
@@ -260,12 +279,36 @@ async function templateObjectsFilled(
   frame: Course['frame'],
   name: string,
 ): Promise<Built | null | undefined> {
+  if (key.startsWith(FORM)) return formFilled(key, lesson, frame, name);
   const tpl = mineTemplate(key);
   if (!tpl?.slots?.length) return templateObjects(key, lesson, frame, name);
   const built = await filledCopies(tpl, store.course.library);
   if (!built) return undefined;
   const placed = placeMine(built.objects, lesson, frame);
   return placed ? { objects: placed, name: tpl.name, assets: built.assets } : null;
+}
+
+/**
+ * Dạng phổ thông (mốc 10 đợt 7): dựng cây mới rồi hỏi nội dung ở hộp "Điền nội dung" (ô thay của dạng). Giữ id
+ * đối tượng (khối trỏ theo id); ô thay lưu ở Block gốc để Panel "Nội dung mẫu" sửa lại.
+ */
+async function formFilled(
+  key: string,
+  lesson: Layer,
+  frame: Course['frame'],
+  name: string,
+): Promise<Built | null | undefined> {
+  const built = templateObjects(key, lesson, frame, name);
+  if (!built) return null;
+  const slots = built.objects[0].slots ?? [];
+  const filled = await fillTemplate(
+    { id: key, name: built.name, kind: 'task', objects: built.objects, slots },
+    store.course.library,
+  );
+  if (!filled) return undefined;
+  const objects = filled.tpl.objects ?? built.objects;
+  const assets = Object.keys(filled.assets).length ? filled.assets : undefined;
+  return { ...built, objects, assets };
 }
 
 /** Task dựng thử từ một mẫu (không ghi vào course): để vẽ ảnh thu nhỏ ở bảng chọn mẫu. */
@@ -338,9 +381,10 @@ export async function applyTaskTemplate(taskId: string, key: string) {
   });
   if (!r.ok) return;
   // Mẫu có ô thay: hỏi nội dung sau khi người dùng đồng ý áp (mốc 10 đợt 2).
-  const filled = mineTemplate(key)?.slots?.length
-    ? await templateObjectsFilled(key, lesson, store.course.frame, task.name)
-    : built;
+  const filled =
+    mineTemplate(key)?.slots?.length || key.startsWith(FORM)
+      ? await templateObjectsFilled(key, lesson, store.course.frame, task.name)
+      : built;
   if (!filled) return;
   const gone = new Set(task.objects.map((o) => o.id));
   const ok = editSlide('Áp mẫu Task', (sl, d) => {

@@ -1287,6 +1287,16 @@
   border-style: dashed;
   border-color: var(--lc-ok);
 }
+/* Mốc 10 đợt 7: sắp theo dòng (câu thành đoạn): mỗi thẻ một dòng, thẻ xếp dọc. */
+.lfd-tiles[data-unit='line'] .lfd-tiles__row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.lfd-tiles[data-unit='line'] .lfd-tile {
+  text-align: start;
+  padding: 0.35em 0.7em;
+}
 /* Khi soạn: bấm vào nút Submit toàn trang là chọn đối tượng FreeQuiz. */
 .lfd:not([data-live]) .lfd-page {
   pointer-events: none;

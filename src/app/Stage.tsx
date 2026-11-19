@@ -2,6 +2,7 @@
 // khung cắt ảnh, sửa chữ có định dạng tại chỗ.
 // Thao tác kéo chỉ đổi trạng thái tạm; nhả chuột mới ghi dữ liệu qua store.edit (một bước hoàn tác).
 /* eslint-disable react-hooks/refs -- ref khung chỉ được đọc trong hàm xử lý sự kiện con trỏ, không đọc lúc vẽ */
+import { insertBuiltin } from './builtinTemplates';
 import {
   useCallback,
   useEffect,
@@ -1418,6 +1419,7 @@ export function Stage() {
     const kind = e.dataTransfer.getData(INSERT_MIME);
     if (kind.startsWith('block:')) insertBlockTemplate(kind.slice(6) as BlockTemplate, at);
     else if (kind.startsWith('template:')) insertTemplate(kind.slice(9), at);
+    else if (kind.startsWith('builtin:')) void insertBuiltin(kind.slice(8), at);
     else if (kind.startsWith('card:')) insertCard(kind.slice(5), at);
     else if (kind.startsWith('quiz:')) insertQuiz(kind.slice(5), at);
     else if (kind === 'freequiz') insertFreeQuiz(at, false);

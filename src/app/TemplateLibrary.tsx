@@ -9,9 +9,11 @@ import type { Course, Layer, Obj } from '../core/types';
 import { CARD_FORMS } from '../lecture/card/model';
 import { QUIZ_FORMS } from '../lecture/card/quizModel';
 import { LayerView } from '../lecture/SlideView';
+import { colorOf } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import { Lazy } from '../ui/Lazy';
 import { BlockThumb } from './BlockThumb';
+import { builtinTemplate } from './builtinTemplates';
 import { CardThumb, PresetThumb } from './CardLibrary';
 import { deleteTemplate, renameTemplate, tagTemplate, type BlockTemplate } from './commands';
 import { store, useEditor } from './ctx';
@@ -60,6 +62,37 @@ function ObjectsThumb({ course, objects }: { course: Course; objects: Obj[] }) {
   );
 }
 
+/** Ảnh thu nhỏ của mẫu slide: cả khung slide trên nền giấy của theme. */
+function SlideThumb({ course, objects }: { course: Course; objects: Obj[] }) {
+  const k = THUMB_W / course.frame.w;
+  const layer: Layer = { ...NO_LAYER, base: true, objects };
+  return (
+    <span
+      className="cl-thumb"
+      aria-hidden="true"
+      data-lecture="thumb"
+      style={{
+        width: THUMB_W,
+        height: Math.round(course.frame.h * k),
+        background: colorOf(course.theme, 'token:color.paper', 'paper'),
+      }}
+    >
+      <span
+        style={{
+          display: 'block',
+          width: course.frame.w,
+          height: course.frame.h,
+          transformOrigin: '0 0',
+          transform: `scale(${k})`,
+          pointerEvents: 'none',
+        }}
+      >
+        <LayerView layer={layer} ctx={{ course, play: true }} />
+      </span>
+    </span>
+  );
+}
+
 function Thumb({
   item,
   course,
@@ -79,6 +112,16 @@ function Thumb({
       />
     );
   if (item.key.startsWith('block:')) return <BlockThumb id={id as BlockTemplate} />;
+  if (item.key.startsWith('bt:')) {
+    const t = builtinTemplate(id);
+    if (!t) return null;
+    const { objects } = t.build(course.frame);
+    return t.kind === 'slide' ? (
+      <SlideThumb course={course} objects={objects} />
+    ) : (
+      <ObjectsThumb course={course} objects={objects} />
+    );
+  }
   if (item.kind === 'task') {
     const lesson = lessonId ? store.slide.layers.find((l) => l.id === lessonId) : null;
     const task = lessonId ? taskTemplatePreview(lessonId, item.key) : null;

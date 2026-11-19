@@ -16,6 +16,8 @@ import {
   type BlockTemplate,
 } from './commands';
 import { store } from './ctx';
+import { BUILTIN_TEMPLATES, insertBuiltin } from './builtinTemplates';
+import { TASK_FORMS } from './taskForms';
 import { addTaskFromTemplate, TASK_TEMPLATES } from './taskOps';
 
 export type LibKind =
@@ -32,7 +34,10 @@ export const LIB_KINDS: { id: LibKind; label: string }[] = [
 ];
 
 export interface LibItem {
-  /** `card:<preset>` | `quiz:<preset>` | `block:<id>` | `sys:<task>` | `tpl:<template>`. */
+  /**
+   * `card:<preset>` | `quiz:<preset>` | `block:<id>` | `sys:<task>` | `form:<dạng phổ thông>` |
+   * `bt:<mẫu có sẵn mới>` | `tpl:<template>`.
+   */
   key: string;
   kind: Exclude<LibKind, 'all'>;
   name: string;
@@ -51,6 +56,8 @@ export interface LibItem {
 
 const form = (value: string): TemplateTag => ({ group: 'form', value });
 const skill = (value: string): TemplateTag => ({ group: 'skill', value });
+const stage = (value: string): TemplateTag => ({ group: 'stage', value });
+const PRACTICE = stage('Practice');
 /** Thẻ cố định của mẫu có sẵn (T14): dạng bài theo dạng Quiz Card; Task theo kỹ năng và dạng bài. */
 const QUIZ_FORM_TAG: Record<string, string> = {
   choice: 'Trắc nghiệm',
@@ -61,17 +68,20 @@ const QUIZ_FORM_TAG: Record<string, string> = {
 };
 const TASK_TAGS: Record<string, TemplateTag[]> = {
   free: [],
-  reading: [skill('Đọc'), form('Trắc nghiệm')],
-  listening: [skill('Nghe'), form('Trắc nghiệm')],
-  tf: [form('Đúng / Sai')],
-  cloze: [form('Điền chỗ trống')],
-  match: [form('Nối cặp')],
-  score: [form('Trắc nghiệm')],
-  picture: [form('Trắc nghiệm')],
+  reading: [skill('Đọc'), form('Trắc nghiệm'), PRACTICE],
+  listening: [skill('Nghe'), form('Trắc nghiệm'), PRACTICE],
+  tf: [form('Đúng / Sai'), PRACTICE],
+  cloze: [form('Điền chỗ trống'), PRACTICE],
+  match: [form('Nối cặp'), PRACTICE],
+  score: [form('Trắc nghiệm'), stage('Wrap up')],
+  picture: [form('Trắc nghiệm'), PRACTICE],
 };
 
 let builtinCache: LibItem[] | null = null;
-/** Mẫu có sẵn trong mã (57 mẫu cũ và mẫu Task "Ảnh + câu hỏi" của mốc 10 đợt 6), bọc thành mẫu chỉ đọc. */
+/**
+ * Mẫu có sẵn trong mã, bọc thành mẫu chỉ đọc: 57 mẫu cũ, mẫu Task "Ảnh + câu hỏi" (mốc 10 đợt 6), 20 dạng Task
+ * phổ thông và 8 mẫu slide / đối tượng / FreeQuiz (đợt 7).
+ */
 function builtinItems(): LibItem[] {
   if (builtinCache) return builtinCache;
   const cardForm = new Map(CARD_FORMS.map((f) => [f.id, f.label]));
@@ -86,13 +96,33 @@ function builtinItems(): LibItem[] {
       text: t.hint,
       hint: t.hint,
     })),
+    ...TASK_FORMS.map<LibItem>((f) => ({
+      key: `form:${f.id}`,
+      kind: 'task',
+      name: f.label,
+      mine: false,
+      tags: f.tags,
+      text: `${f.hint} ${f.signature.text}`,
+      hint: `${f.n}. ${f.hint}`,
+    })),
+    ...BUILTIN_TEMPLATES.map<LibItem>((t) => ({
+      key: `bt:${t.id}`,
+      kind: t.kind,
+      name: t.name,
+      mine: false,
+      tags: t.tags,
+      text: t.hint,
+      hint: t.hint,
+      drag: t.kind === 'object' ? `builtin:${t.id}` : undefined,
+    })),
     ...CARD_PRESETS.map<LibItem>((p) => ({
       key: `card:${p.id}`,
       kind: 'contentCard',
       name: p.name,
       mine: false,
       form: p.form,
-      tags: [],
+      // Đợt 7: Content Card mang thẻ hành trình Present (giới thiệu kiến thức).
+      tags: [stage('Present')],
       text: `${cardForm.get(p.form) ?? ''} ${contentText(makeCard(p.id).text)}`,
       drag: `card:${p.id}`,
       preset: { id: p.id, size: p.size },
@@ -103,7 +133,11 @@ function builtinItems(): LibItem[] {
       name: p.name,
       mine: false,
       form: p.form,
-      tags: QUIZ_FORM_TAG[p.form] ? [form(QUIZ_FORM_TAG[p.form])] : [],
+      tags: [
+        ...(QUIZ_FORM_TAG[p.form] ? [form(QUIZ_FORM_TAG[p.form])] : []),
+        ...(p.id === 'choice-listen' ? [skill('Nghe')] : []),
+        PRACTICE,
+      ],
       text: `${quizForm.get(p.form) ?? ''} ${contentText(makeQuiz(p.id).questions)}`,
       drag: `quiz:${p.id}`,
       preset: { id: p.id, size: p.size },
@@ -157,4 +191,5 @@ export function insertItem(item: LibItem, at?: { x: number; y: number }) {
   else if (prefix === 'quiz') insertQuiz(id, at);
   else if (prefix === 'block') insertBlockTemplate(id as BlockTemplate, at);
   else if (prefix === 'tpl') void insertTemplate(id, at);
+  else if (prefix === 'bt') void insertBuiltin(id, at);
 }

@@ -9,12 +9,16 @@ import { applyRootLayout, rootPanes, type RootPreset } from './taskLayout';
 import type { BlockLayout, Layer, Obj, Sizing, TaskData } from './types';
 
 /** Vai trò của khối. */
-export type BlockRole = 'title' | 'image' | 'caption' | 'prompt' | 'questions' | 'extra';
+export type BlockRole =
+  'title' | 'image' | 'caption' | 'prompt' | 'audio' | 'passage' | 'questions' | 'extra';
 export const ROLE_LABEL: Record<BlockRole, string> = {
   title: 'Tiêu đề',
   image: 'Ảnh toàn bài',
   caption: 'Chú thích ảnh',
   prompt: 'Đề',
+  // Mốc 10 đợt 7: âm của bài nghe; bài đọc / khung từ / đoạn văn dùng chung cho mọi câu.
+  audio: 'Âm thanh',
+  passage: 'Bài đọc',
   questions: 'Câu hỏi',
   extra: 'Giải thích',
 };
@@ -27,18 +31,30 @@ export interface TaskLayoutDef {
   /** Vai trò xếp vào từng màn, theo thứ tự. Vai trò không có ở đây thì khối ẩn. */
   panes: BlockRole[][];
 }
-const TEXT: BlockRole[] = ['title', 'prompt', 'questions', 'extra'];
+const TEXT: BlockRole[] = ['title', 'prompt', 'audio', 'passage', 'questions', 'extra'];
 export const TASK_LAYOUTS: TaskLayoutDef[] = [
   {
     id: 'top',
     label: 'Ảnh trên',
     root: 'one',
-    panes: [['title', 'image', 'caption', 'prompt', 'questions', 'extra']],
+    panes: [['title', 'image', 'caption', 'prompt', 'audio', 'passage', 'questions', 'extra']],
   },
   { id: 'left', label: 'Ảnh trái', root: 'two-40', panes: [['image', 'caption'], TEXT] },
   { id: 'right', label: 'Ảnh phải', root: 'two-60', panes: [TEXT, ['image', 'caption']] },
   { id: 'text', label: 'Không ảnh', root: 'one', panes: [TEXT] },
+  // Mốc 10 đợt 7: bài đọc một bên, câu hỏi một bên (chỉ Task có khối Bài đọc).
+  {
+    id: 'read',
+    label: 'Bài đọc trái',
+    root: 'two-50',
+    panes: [['passage'], ['title', 'prompt', 'audio', 'questions', 'extra']],
+  },
 ];
+/** Bố cục dùng được cho Task: "Bài đọc trái" chỉ khi Task có khối Bài đọc. */
+export function layoutsFor(layer: Layer): TaskLayoutDef[] {
+  const roles = new Set(liveBlocks(layer).map((b) => b.role));
+  return TASK_LAYOUTS.filter((l) => l.id !== 'read' || roles.has('passage'));
+}
 export const taskLayoutDef = (id: string) =>
   TASK_LAYOUTS.find((l) => l.id === id) ?? TASK_LAYOUTS[0];
 

@@ -346,7 +346,7 @@
         "grade": { "$ref": "#/$defs/grade" },
         "labels": { "type": "array", "items": { "type": "string" }, "description": "bản 10: nhãn lựa chọn (Đúng / Sai…)" },
         "blankKind": { "enum": ["type", "choose", "fix"], "description": "bản 10: kiểu ô trống" },
-        "unit": { "enum": ["word", "char"], "description": "bản 10: sắp xếp theo từ hay ký tự" },
+        "unit": { "enum": ["word", "char", "line"], "description": "bản 10: sắp xếp theo từ, ký tự hay dòng (dòng: mốc 10 đợt 7)" },
         "highlightTarget": { "type": "string" }
       }
     },

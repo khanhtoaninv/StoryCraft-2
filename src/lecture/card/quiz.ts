@@ -87,7 +87,7 @@ export interface Question {
   /** Bản 10: kiểu chỗ trống của câu Điền: gõ (mặc định), chọn trong câu, bấm từ sai rồi gõ lại. */
   blankKind?: 'type' | 'choose' | 'fix';
   /** Bản 10 (FreeQuiz Sắp xếp): xẻ chữ của Text thành thẻ theo từ hay ký tự. */
-  unit?: 'word' | 'char';
+  unit?: 'word' | 'char' | 'line';
 }
 export type QuizForm = 'choice' | 'match' | 'fill' | 'tf' | 'underline';
 /** Kiểu nội dung của đáp án "Chọn một / Chọn nhiều". */

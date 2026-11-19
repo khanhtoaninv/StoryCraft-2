@@ -177,8 +177,18 @@ export function cloneObjects(objs: Obj[]): Obj[] {
       if (!groupMap.has(c.group)) groupMap.set(c.group, newId('g'));
       c.group = groupMap.get(c.group)!;
     }
+    // FreeQuiz trỏ tới đối tượng cùng bản sao thì trỏ sang bản sao (mốc 10 đợt 7: mẫu có FreeQuiz).
+    if (c.type === 'freequiz' && c.config) remapObjRefs(c.config, idMap);
     return c;
   });
+}
+function remapObjRefs(v: unknown, idMap: Map<string, string>) {
+  if (Array.isArray(v)) v.forEach((x) => remapObjRefs(x, idMap));
+  else if (v && typeof v === 'object') {
+    const r = v as Record<string, unknown>;
+    if (typeof r.obj === 'string' && idMap.has(r.obj)) r.obj = idMap.get(r.obj);
+    for (const x of Object.values(r)) if (x && typeof x === 'object') remapObjRefs(x, idMap);
+  }
 }
 
 export interface DeleteImpact {

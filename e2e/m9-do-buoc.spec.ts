@@ -211,6 +211,26 @@ const OPS: StepOp[] = [
     },
   },
   {
+    id: 'mau-task',
+    name: 'Mốc 10 đợt 7: thêm Task từ dạng phổ thông (chọn dạng, hộp điền, Xong)',
+    setup: async (page) => {
+      await createCourse(page);
+      await pickFromSplit(page, 'Layer mới', 'Bài học');
+    },
+    act: async (page) => {
+      await panel(page).getByTestId('panel-add-task').click();
+      await page.getByRole('menuitem', { name: '1. Trắc nghiệm một đáp án', exact: true }).click();
+      await page
+        .getByRole('alertdialog')
+        .getByRole('button', { name: 'Xong', exact: true })
+        .click();
+    },
+    check: async (page) => {
+      const [t] = await tasksOf(page);
+      expect(t.task.blocks.length).toBeGreaterThan(0);
+    },
+  },
+  {
     id: 'bai-mau',
     name: 'Bài mẫu chuẩn: 1 slide, 1 bài học, 3 Task, 1 FreeQuiz (chưa tính gõ nội dung)',
     setup: (page) => createCourse(page),

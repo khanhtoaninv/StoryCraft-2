@@ -48,8 +48,11 @@ export interface FQuestion {
   answer?: number[];
   /** Bản 10, Điền: phần bỏ qua khi chấm (`grade.ignore`). */
   grade?: Grade;
-  /** Bản 10, Sắp xếp: xẻ chữ của Text (`items[0]`) thành thẻ theo từ hay ký tự; vắng mặt = sắp đối tượng. */
-  unit?: 'word' | 'char';
+  /**
+   * Bản 10, Sắp xếp: xẻ chữ của Text (`items[0]`) thành thẻ theo từ, ký tự hay dòng (mỗi dòng một câu, mốc 10
+   * đợt 7); vắng mặt = sắp đối tượng.
+   */
+  unit?: 'word' | 'char' | 'line';
 }
 export interface FreeQuizConfig {
   /** Submit theo câu (mỗi câu một nút) hay toàn trang (một nút ở chỗ của đối tượng FreeQuiz). */
@@ -207,8 +210,31 @@ export function plainOfObj(o: Obj | undefined): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
-/** Thẻ xẻ từ chữ: theo từ (tách khoảng trắng) hoặc ký tự (bỏ khoảng trắng). */
-export function unitTokens(text: string, unit: 'word' | 'char'): string[] {
+/** Các dòng chữ của một Text (mỗi đoạn / dòng xuống một dòng), để xẻ thẻ Sắp xếp theo dòng. */
+export function linesOfObj(o: Obj | undefined): string[] {
+  if (!o || o.type !== 'text') return [];
+  const t = Array.isArray(o.text) ? o.text[0] : o.text;
+  return String(t ?? '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<(p|div|li|h[1-6])(\s[^>]*)?>/gi, '')
+    .split('\n')
+    .map((l) =>
+      parseRich(l)
+        .map((r) => r.text)
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .filter(Boolean);
+}
+/** Thẻ xẻ từ chữ: theo từ (tách khoảng trắng), ký tự (bỏ khoảng trắng) hoặc dòng. */
+export function unitTokens(text: string, unit: 'word' | 'char' | 'line'): string[] {
+  if (unit === 'line')
+    return text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
   return unit === 'char' ? Array.from(text.replace(/\s+/g, '')) : text.split(/\s+/).filter(Boolean);
 }
 /** Đặt các đáp án khác của một ô trống trong một chuỗi nội dung Text. */
@@ -289,7 +315,8 @@ export function freeQuizToQuiz(obj: Obj, objs: Obj[] = []): QuizData {
         if (f.unit) {
           // Xẻ chữ của Text thành thẻ; thẻ luôn xáo khi dạy.
           const r = arr<FRef>(f.items).find(isRef);
-          const toks = unitTokens(plainOfObj(objs.find((o) => o.id === r?.obj)), f.unit);
+          const src = objs.find((o) => o.id === r?.obj);
+          const toks = f.unit === 'line' ? linesOfObj(src) : unitTokens(plainOfObj(src), f.unit);
           const options = toks.map((text, i) => ({ id: `t${i}`, text }));
           return {
             ...base,

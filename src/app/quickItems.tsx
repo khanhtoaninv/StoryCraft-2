@@ -71,7 +71,7 @@ import {
 import { revealInPanel } from './reveal';
 import { canBeAnswer, freeQuizOf, newFQuestion } from '../lecture/card/freeQuizLogic';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
-import { activeLayout, hasBlocks, TASK_LAYOUTS } from '../core/taskBlocks';
+import { activeLayout, hasBlocks, layoutsFor } from '../core/taskBlocks';
 import {
   applyTaskTemplate,
   saveTaskTemplate,
@@ -1960,7 +1960,7 @@ function taskContext(task: Layer): QuickCtx {
           pop: pop((close) => (
             <Choices
               close={close}
-              list={TASK_LAYOUTS.map((l) => ({
+              list={layoutsFor(task).map((l) => ({
                 label: l.label,
                 pressed: activeLayout(task) === l.id,
                 run: () => changeTaskLayout(task.id, l.id),

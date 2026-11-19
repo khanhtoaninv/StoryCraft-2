@@ -2,6 +2,7 @@
 // Ô thay trỏ `obj` + `field`; `field` là đường dẫn chấm trong đối tượng, chỉ nhận các đường dẫn thuộc danh sách cố
 // định dưới đây (`fieldKind`), đường dẫn lạ bị bỏ qua. Không đụng DOM.
 import { newId } from './ids';
+import { questionsToText, textToQuestions, type QLike } from './questionText';
 import type { Obj, TemplateSlot } from './types';
 
 type Kind = TemplateSlot['kind'];
@@ -21,12 +22,20 @@ const FIELDS: [RegExp, Kind][] = [
   [/^card\.flash\.(front|back)\.audio$/, 'audio'],
   [/^card\.compare\.cols\.\d+\.title$/, 'text'],
   [/^card\.compare\.cols\.\d+\.items$/, 'answers'],
+  // Cả danh sách câu của Quiz Card bằng một ô chữ (mốc 10 đợt 7, `questionText.ts`).
+  [/^quiz\.questions$/, 'answers'],
   [/^quiz\.questions\.\d+\.prompt$/, 'text'],
   [/^quiz\.questions\.\d+\.options$/, 'answers'],
   [/^quiz\.questions\.\d+\.media\.img$/, 'image'],
   [/^quiz\.questions\.\d+\.media\.audio$/, 'audio'],
   [/^quiz\.text\.(shared|guide)$/, 'text'],
+  // Mốc 10 đợt 7: tệp của nút Audio; nội dung khung của Icon Note (bài mẫu).
+  [/^config\.src$/, 'audio'],
+  [/^config\.note\.body$/, 'text'],
 ];
+
+/** Trường "cả danh sách câu" của Quiz Card. */
+const QUESTIONS = 'quiz.questions';
 
 /** Kiểu ô của một trường, hoặc null khi trường không thuộc danh sách cố định. */
 export function fieldKind(field: string): Kind | null {
@@ -94,6 +103,7 @@ export function readSlot(objs: Obj[], slot: TemplateSlot): string {
   const v = getPath(o, field);
   if (slot.kind === 'answers') {
     if (!Array.isArray(v)) return '';
+    if (field === QUESTIONS) return questionsToText(v as QLike[]);
     return v.map((x) => (typeof x === 'string' ? htmlToPlain(x) : optText(x))).join('\n');
   }
   if (typeof v !== 'string') return '';
@@ -113,6 +123,10 @@ export function writeSlot(objs: Obj[], slot: TemplateSlot, value: string): boole
   const old = getPath(o, field);
   if (slot.kind === 'answers') {
     if (!Array.isArray(old)) return false;
+    if (field === QUESTIONS) {
+      const qs = old as QLike[];
+      return setPath(o, field, textToQuestions(value, qs, qs[0]?.kind));
+    }
     const lines = value
       .split('\n')
       .map((s) => s.trim())
@@ -151,6 +165,8 @@ function fieldLabel(field: string): string {
   if (ps[0] === 'img') return `Hình ${n(2)}`;
   if (ps[0] === 'audios') return `Âm ${n(1)}`;
   if (field.startsWith('card.text.')) return CARD_TEXT[ps[2]] ?? ps[2];
+  if (field === 'config.src') return 'Tệp âm';
+  if (field === 'config.note.body') return 'Nội dung ghi chú';
   if (field === 'card.media.img') return 'Ảnh';
   if (field === 'card.media.aud') return 'Âm';
   if (ps[1] === 'flash') {
@@ -158,6 +174,7 @@ function fieldLabel(field: string): string {
     return `${side} · ${{ text: 'chữ', img: 'ảnh', audio: 'âm' }[ps[3]] ?? ps[3]}`;
   }
   if (ps[1] === 'compare') return `Cột ${n(3)} · ${ps[4] === 'title' ? 'tiêu đề' : 'các ý'}`;
+  if (field === QUESTIONS) return 'Các câu hỏi';
   if (ps[0] === 'quiz' && ps[1] === 'text')
     return ps[2] === 'guide' ? 'Hướng dẫn' : 'Nội dung chung';
   if (ps[0] === 'quiz') {
@@ -178,7 +195,8 @@ function fieldLabel(field: string): string {
 function filledFields(o: Obj): string[] {
   const out: string[] = [];
   const walk = (v: unknown, path: string) => {
-    if (path && fieldKind(path)) {
+    // Ô "cả danh sách câu" không đề xuất khi lưu mẫu (đề xuất từng câu như trước).
+    if (path && path !== QUESTIONS && fieldKind(path)) {
       const k = fieldKind(path)!;
       const ok =
         k === 'answers'

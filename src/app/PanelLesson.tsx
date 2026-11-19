@@ -21,7 +21,7 @@ import {
   imgSizeOf,
   liveBlocks,
   ROLE_LABEL,
-  TASK_LAYOUTS,
+  layoutsFor,
   taskLayoutDef,
 } from '../core/taskBlocks';
 import type { Layer, Obj } from '../core/types';
@@ -709,7 +709,7 @@ function BlockLayoutSection({ layer }: { layer: Layer }) {
         <Segmented<string>
           label="Bố cục của Task"
           value={active}
-          options={TASK_LAYOUTS.map((l) => ({ value: l.id, label: l.label }))}
+          options={layoutsFor(layer).map((l) => ({ value: l.id, label: l.label }))}
           onChange={(v) => !locked && changeTaskLayout(layer.id, v)}
         />
       </Row>

@@ -758,7 +758,7 @@ function UnitTiles({
   const graded = s.done || s.last === 'no';
   const picked = reveal && !s.ok ? want : s.resp;
   const rest = s.order.filter((id) => !s.resp.includes(id));
-  const sep = q.unit === 'char' ? '' : ' ';
+  const sep = q.unit === 'char' ? '' : q.unit === 'line' ? '. ' : ' ';
   return (
     <div
       className="lfd-tiles"

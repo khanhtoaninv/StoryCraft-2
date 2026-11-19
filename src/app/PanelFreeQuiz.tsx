@@ -403,13 +403,14 @@ function OrderFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   const texts = layer.objects.filter((t) => t.type === 'text');
   const unitRow = (
     <Row label="Sắp">
-      <Segmented<'obj' | 'word' | 'char'>
+      <Segmented<'obj' | 'word' | 'char' | 'line'>
         label="Đơn vị sắp xếp"
         value={q.unit ?? 'obj'}
         options={[
           { value: 'obj', label: 'Đối tượng' },
           { value: 'word', label: 'Từ' },
           { value: 'char', label: 'Ký tự' },
+          { value: 'line', label: 'Dòng' },
         ]}
         onChange={(v) =>
           edit('Đơn vị sắp xếp', (x) => {
@@ -451,8 +452,9 @@ function OrderFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
           </select>
         </Row>
         <p className="pfd-hint">
-          Chữ của Text là đáp án; khi dạy app xẻ thành thẻ theo {q.unit === 'char' ? 'ký tự' : 'từ'}{' '}
-          và xáo.
+          Chữ của Text là đáp án; khi dạy app xẻ thành thẻ theo{' '}
+          {q.unit === 'char' ? 'ký tự' : q.unit === 'line' ? 'dòng (mỗi dòng một câu)' : 'từ'} và
+          xáo.
         </p>
       </div>
     );
