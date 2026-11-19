@@ -44,6 +44,7 @@ Bản mẫu là trang web mô phỏng, chưa chạy trong app, chưa thử máy 
 | C11 | Đáp ứng mọi dạng phổ thông bằng **tùy biến đối tượng / Task có sẵn, không thêm loại đối tượng mới**. |
 | C12 | Đồng hồ là **thuộc tính Task**, không phải đối tượng. |
 | C13 | **Chấm đúng tuyệt đối.** Biến thể chấp nhận do người soạn **khai báo khi tạo bài**. Không có chấm "gần đúng". |
+| C14 | Thư viện Task có **thẻ chia nhóm** để tìm nhanh; mỗi Task có **ô nhập nội dung**: ở mốc 10 bộ nhận dạng bằng luật điền ô thay và gợi ý thẻ; AI sinh nội dung và thẻ làm ở mốc 15, cắm vào cùng ô thay. |
 
 ---
 
@@ -190,11 +191,35 @@ Chấm luôn là đúng hoặc sai, không có mức lưng chừng, không tự 
 
 ---
 
-## 8. Gợi ý mẫu từ nội dung
-- Người soạn dán hoặc gõ nội dung vào ô "Tạo Task từ nội dung". App so với dấu vân tay của các dạng, đề xuất **1–3 dạng** xếp theo độ khớp, kèm ảnh thu nhỏ.
+## 8. Ô nhập nội dung và gợi ý mẫu
+
+### 8.1. Ô "Tạo Task từ nội dung"
+- Người soạn dán hoặc gõ nội dung thô vào một ô. App so với dấu vân tay của các dạng, đề xuất **1–3 dạng** xếp theo độ khớp, kèm ảnh thu nhỏ và **thẻ gợi ý** (mục 8.3).
 - Chọn một dạng thì nội dung tự điền vào ô thay; phần không khớp để trống cho người soạn điền tiếp. Một bước hoàn tác.
 - Luật nhận dạng là quy tắc cố định (A/B/C/D, `___`, `(a / b)`, hai cột, T/F…), chạy trên máy, không gửi nội dung ra ngoài.
-- AI hiểu nội dung (tự chọn dạng, sinh câu hỏi): **ngoài mốc 10**, để mốc có máy chủ, phải vào `SPEC.md` trước.
+
+### 8.2. Đầu ra là giá trị ô thay (để AI cắm vào sau)
+- Bộ nhận dạng chỉ làm một việc: **tạo ra danh sách giá trị cho các ô thay (`slots`) của một preset**. Giá trị đi qua hộp "Điền nội dung" (đợt 2) để người soạn xem và sửa trước khi chèn. Không bộ nhận dạng nào chèn thẳng vào bài.
+- Nhờ vậy mốc 15 ("AI hỗ trợ soạn", `KE-HOACH-DUNG.md`) chỉ thêm **bộ sinh** thay cho bộ nhận dạng: từ bài đọc thô sinh câu hỏi, đáp án nhiễu, giải thích, bằng chứng, thẻ. Mẫu, thư viện, hộp điền và schema giữ nguyên.
+- AI không nằm trong mốc 10. Khi làm ở mốc 15, theo tiền lệ §12.4: khóa của người dùng, hộp xác nhận nói rõ dữ liệu gửi ra ngoài, hủy được, lỗi không làm mất nội dung đã nhập; kết quả luôn qua duyệt; phải vào `SPEC.md` trước.
+
+### 8.3. Thẻ gợi ý
+- Bộ nhận dạng đề xuất thẻ theo nhóm (mục 8.4) suy từ dạng đã nhận (kỹ năng, dạng bài) và từ nội dung (cấp theo độ dài và độ khó chữ, ước lượng). Người soạn bỏ tích thẻ không cần; thẻ tự do gõ thêm.
+
+### 8.4. Thẻ chia nhóm cho thư viện
+Thư viện sẽ lớn dần, nên thẻ chia nhóm để lọc nhanh như bộ lọc mua hàng:
+
+| Nhóm thẻ | Ví dụ |
+|---|---|
+| Kỹ năng | Đọc, Nghe, Nói, Viết, Từ vựng, Ngữ pháp, Phát âm |
+| Dạng bài | Trắc nghiệm, Nối cặp, Điền chỗ trống, Sắp xếp, Phân loại… (khớp 20 dạng ở mục 6) |
+| Cấp | Tiểu học, THCS, THPT, IELTS |
+| Hành trình | Warm up, Present, Practice, Apply, Extend, Wrap up (khớp bộ icon mục 4.2) |
+| Tự do | Giáo viên gõ thêm: tên sách, unit, chủ đề |
+
+- Thẻ của mẫu có sẵn do app gán cố định. Thẻ tự do là chữ gõ kèm **gợi ý các thẻ đã có** (không phân biệt hoa thường), để khỏi sinh "Đọc", "đọc", "Reading" thành ba thẻ.
+- Ô tìm vẫn là một ô: khớp tên, thẻ và nội dung mẫu; thêm thanh lọc theo nhóm thẻ.
+- Thẻ lưu cùng mẫu (cả Mẫu của tôi), nên mốc 11 đưa lên máy chủ thì thư viện của trường tìm được như trên máy.
 
 ---
 
@@ -210,7 +235,7 @@ interface Template {
   slide?: { layers: Layer[]; triggers: Trigger[]; vars?: Slide['vars'] }; // kind = "slide"
   lesson?: { layers: Layer[] }; // kind = "lesson": Layer Bài học + các Task (kể cả Task chung)
   slots?: Slot[];           // ô thay
-  tags?: string[];
+  tags?: { group: 'skill' | 'form' | 'level' | 'stage' | 'free'; value: string }[]; // thẻ chia nhóm (mục 8.4)
   preset?: string;          // id dạng Task phổ thông (mục 6)
   signature?: Signature;    // dấu vân tay để gợi ý mẫu (mục 8)
   version?: number;         // phiên bản của mẫu có sẵn, để mốc 11 biết mẫu đã cập nhật
@@ -266,13 +291,13 @@ Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm
 |---|---|---|---|
 | 1 | `0.10.1` | **Dữ liệu:** schema 10 (mục 9), hàm chuyển 9 → 10, `khoa-schema.json`, `course-mau.json`; Mẫu của tôi sang IndexedDB kèm tài nguyên | Chuyển dữ liệu, gộp trùng, course cũ mở như trước, mẫu cá nhân dùng ở course khác đủ ảnh |
 | 2 | `0.10.2` | **Ô thay:** chèn mẫu có `slots` thì hiện hộp "Điền nội dung" (Tab đi tiếp, Enter ô cuối = Xong, "Bỏ qua" giữ nội dung mẫu); một bước hoàn tác. Lưu Mẫu của tôi: app đề xuất ô thay, người dùng bỏ tích | Chèn, điền, hoàn tác; lưu mẫu kèm ô thay rồi dùng lại |
-| 3 | `0.10.3` | **Thư viện mẫu chung:** cột loại (Tất cả, Slide, Bài học, Task, Content Card, Quiz Card, Đối tượng, Block), ô tìm, nhóm "Mẫu có sẵn" (gồm 57 mẫu cũ qua lớp bọc) / "Mẫu của tôi"; ảnh thu nhỏ theo theme; kéo thả hoặc Enter; đổi tên, thẻ, xóa (hỏi). 3 lối vào cũ mở hộp đã lọc | Tìm, lọc, kéo thả, bàn phím; lối vào cũ đúng số bước |
+| 3 | `0.10.3` | **Thư viện mẫu chung:** cột loại (Tất cả, Slide, Bài học, Task, Content Card, Quiz Card, Đối tượng, Block), ô tìm (tên, thẻ, nội dung), thanh lọc theo nhóm thẻ (kỹ năng, dạng bài, cấp, hành trình, tự do; gợi ý thẻ đã có), nhóm "Mẫu có sẵn" (gồm 57 mẫu cũ qua lớp bọc) / "Mẫu của tôi"; ảnh thu nhỏ theo theme; kéo thả hoặc Enter; đổi tên, gắn thẻ, xóa (hỏi). 3 lối vào cũ mở hộp đã lọc | Tìm, lọc theo thẻ, kéo thả, bàn phím; thẻ gõ trùng thẻ cũ (khác hoa thường) không sinh thẻ mới; lối vào cũ đúng số bước |
 | 4 | `0.10.4` | **Thư viện tài nguyên (§11.6):** Panel lưới ảnh / âm / video, tải lên, đổi tên, "Nơi dùng", xóa tài nguyên không dùng (hỏi, liệt kê), "Xóa mọi tài nguyên không dùng" (hỏi, nêu số) | Nơi dùng đúng; không xóa được tài nguyên đang dùng |
 | 5 | `0.10.5` | **Tùy biến câu hỏi (mục 7):** chấm có biến thể + từ khóa + bỏ qua + trợ giúp khai báo; nhãn lựa chọn 3 ô; kiểu ô trống chọn trong câu / sửa lỗi; sắp xếp theo ký tự; đồng hồ Task | Mỗi tùy biến: đúng / sai đúng như khai báo; dữ liệu cũ chấm như trước |
 | 6 | `0.10.6` | **Khối và bố cục (mục 5.2–5.3):** `blocks`, `layout`, ảnh 3 mức, chú thích, khối ẩn không xóa | A → B → A dữ liệu y hệt; đổi bố cục thiếu chỗ, sửa chữ, quay lại: ảnh còn, chữ đã sửa; một bước hoàn tác |
 | 7 | `0.10.7` | **20 dạng Task phổ thông** (mục 6) có ô thay, ảnh, bố cục, dấu vân tay; mẫu mới slide (3), đối tượng có khối nổi (3), FreeQuiz (2) | Mỗi dạng chèn + điền + chấm; "mau-task" ≤ 3 bước |
 | tay A | — | Giáo viên dựng 1 bài bằng dạng phổ thông, so số bước và thời gian với `DO-BUOC-MOC-9.md` | Ghi kết quả vào `LICH-SU.md` |
-| 8 | `0.10.8` | **Gợi ý mẫu từ nội dung (mục 8)** | Mỗi dấu vân tay nhận đúng dạng; dán → chèn ≤ 3 bước |
+| 8 | `0.10.8` | **Ô nhập nội dung và gợi ý mẫu (mục 8):** bộ nhận dạng ra giá trị ô thay, gợi ý thẻ | Mỗi dấu vân tay nhận đúng dạng; kết quả luôn qua hộp Điền; dán → chèn ≤ 3 bước |
 | 9 | `0.10.9` | **Task chung và ký hiệu (mục 4.1–4.2):** `shared`, 3 chế độ, giữ trạng thái khi đổi Task, A− / A+, nhảy đoạn; `mark` số / icon, bộ icon SVG, thanh phải theo hành trình; Panel của Task chung | Mỗi chế độ hiện; đổi Task không dừng âm; số không lệch khi chèn icon |
 | 10 | `0.10.10` | **Liên kết Task ↔ Task chung (mục 4.3) và §12.2:** vai trò, gán bằng chứng bằng bôi chọn, Xem bằng chứng, nghe từng câu theo Script, tô từ khóa, ghép tô mục tiêu; rà đủ 4 ý §12.2 | Bằng chứng tô đúng; kéo Task sang bài khác tự gắn theo vai trò |
 | 11 | `0.10.11` | **Mẫu Layer Bài học (mục 4.4)** và **xuất / nhập (§11.2):** Task (kèm Task chung theo vai trò, tài nguyên) thành `.task.json`; Mẫu của tôi thành `.mau.json`; nhập kiểm `formatVersion`, đổi id, gộp tài nguyên trùng | Xuất → nhập bài khác: id mới, ảnh / âm đủ, trigger chạy, liên kết vai trò còn |
@@ -309,11 +334,13 @@ Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm
 - **T11.** Bố cục không khóa khi trình chiếu; ảnh có chú thích tùy chọn (đã nêu, chủ sản phẩm chưa phản đối).
 - **T12.** Ghim cạnh tự chuyển thành khung nổi khi màn hẹp. Lý do: màn điện thoại không đủ chỗ chia đôi.
 - **T13.** Gợi ý mẫu chỉ bằng luật, chạy trên máy. Lý do: C8; không gửi nội dung ra ngoài.
+- **T14.** Thẻ chia 5 nhóm (kỹ năng, dạng bài, cấp, hành trình, tự do); thẻ mẫu có sẵn do app gán, thẻ tự do có gợi ý chống trùng. Lý do: thư viện lớn dần cần lọc nhanh.
+- **T15.** Đầu ra của bộ nhận dạng là giá trị ô thay, qua hộp Điền, không chèn thẳng. Lý do: mốc 15 cắm bộ sinh AI vào mà không đổi schema.
 
 ---
 
 ## 13. Còn cần chủ sản phẩm chốt
-- **Q1.** Danh mục mẫu cũ và mẫu mới: duyệt trong [tài liệu danh mục](https://claude.ai/artifact/TTvJcGGfYRjRsYKbdLRqVi) (cột Quyết định và 5 câu cuối tài liệu: ô thay cho 18 mẫu cũ; 8 mẫu mới, FreeQuiz 2 hay 6 kiểu; Block 7 hay 9 dạng theo `SPEC.md`; thẻ; tên mẫu Anh – Việt). Tài liệu hiện chưa có sửa đổi nào.
+- **Q1.** Danh mục mẫu cũ và mẫu mới: duyệt trong [tài liệu danh mục](https://claude.ai/artifact/TTvJcGGfYRjRsYKbdLRqVi) (cột Quyết định và 5 câu cuối tài liệu: ô thay cho 18 mẫu cũ; 8 mẫu mới, FreeQuiz 2 hay 6 kiểu; Block 7 hay 9 dạng theo `SPEC.md`; danh sách thẻ cố định của mẫu có sẵn theo 5 nhóm ở mục 8.4; tên mẫu Anh – Việt). Tài liệu hiện chưa có sửa đổi nào.
 - **Q2.** Ô thay của Mẫu của tôi theo T5? Đề xuất: đồng ý.
 - **Q3.** Sửa lại ô thay sau khi chèn: chỉ hộp thoại lúc chèn, hay thêm mục "Nội dung mẫu" trong Panel để sửa sau? Đề xuất: cả hai (đợt 2 lớn hơn).
 - **Q4.** Gộp tài nguyên trùng ở course cũ khi chuyển 9 → 10: tự gộp, báo số đã gộp? Đề xuất: tự gộp.
