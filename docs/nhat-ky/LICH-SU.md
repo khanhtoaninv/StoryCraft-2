@@ -1869,3 +1869,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 30): `0.10.8` mốc 10 đợt 5: tùy biến câu hỏi (chấm có biến thể, từ khóa, bỏ qua, gợi ý biến thể; Đúng / Sai 3 ô; ô trống chọn / sửa lỗi; sắp theo từ / ký tự; đồng hồ Task); chưa chạy test.
 - 19/11/2026 (phiên 30): `0.10.9` mốc 10 đợt 6: khối và bố cục khôi phục được (4 bố cục, cỡ ảnh, chú thích, khối ẩn không xóa; mẫu Task "Ảnh + câu hỏi"); chưa chạy test.
 - 19/11/2026 (phiên 30): chạy test `0.10.8`–`0.10.9`: xanh (đơn vị 559/559, máy chủ 15/15, trình duyệt 534/534); sửa lỗi sao chép bản nháp khi đổi bố cục.
+- 19/11/2026 (phiên 30, đóng phiên): không đổi mã, không đổi phiên bản (vẫn `0.10.9`); ghi lại trạng thái, đẩy nhánh và gộp `origin/main`; đề nghị quy trình kiểm (chạy test theo phạm vi, hồi quy đầy đủ khi đóng phiên) chờ duyệt. Local `main` lệch `origin/main`, chưa xử lý.
