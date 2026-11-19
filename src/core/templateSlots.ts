@@ -162,14 +162,14 @@ function fieldLabel(field: string): string {
     return ps[2] === 'guide' ? 'Hướng dẫn' : 'Nội dung chung';
   if (ps[0] === 'quiz') {
     const what =
-      ps[4] === 'prompt'
+      ps[3] === 'prompt'
         ? 'câu hỏi'
-        : ps[4] === 'options'
+        : ps[3] === 'options'
           ? 'đáp án'
-          : ps[5] === 'img'
+          : ps[4] === 'img'
             ? 'ảnh'
             : 'âm';
-    return `Câu ${n(3)} · ${what}`;
+    return `Câu ${n(2)} · ${what}`;
   }
   return field;
 }

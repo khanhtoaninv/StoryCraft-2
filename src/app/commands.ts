@@ -1189,11 +1189,11 @@ export async function deleteTemplate(templateId: string) {
     danger: true,
   });
   if (!r.ok) return;
-  await removeMyTemplate(templateId);
   if ((store.course.templates ?? []).some((t) => t.id === templateId))
     store.edit('Xóa mẫu', (d) => {
       d.templates = (d.templates ?? []).filter((t) => t.id !== templateId);
     });
+  await removeMyTemplate(templateId);
 }
 
 // ---------- Content Card, Quiz Card, Quiz đối tượng (SPEC §4, §5) ----------

@@ -68,6 +68,8 @@ test('mẫu cá nhân có ảnh: lưu vào kho trên máy, dùng ở course khá
   await tool(page, 'Content Card').click();
   await library(page).getByRole('tab', { name: 'Mẫu của tôi (1)' }).click();
   await library(page).locator(`[data-template="${rows[0].id}"]`).click();
+  // Mẫu có ô thay: hộp "Điền nội dung"; Bỏ qua giữ nội dung mẫu (kể cả ảnh).
+  await dialog(page).getByRole('button', { name: 'Bỏ qua', exact: true }).click();
   const c = await course(page);
   const card = (await objs(page)).find((o) => o.type === 'contentCard');
   const ref: string = card.card.media.img;
@@ -102,6 +104,7 @@ test('chèn mẫu cá nhân hai lần: ảnh trùng nội dung chỉ lưu một 
     await tool(page, 'Content Card').click();
     await library(page).getByRole('tab', { name: 'Mẫu của tôi (1)' }).click();
     await library(page).locator(`[data-template="${row.id}"]`).click();
+    await dialog(page).getByRole('button', { name: 'Bỏ qua', exact: true }).click();
   }
   const cards = (await objs(page)).filter((o) => o.type === 'contentCard');
   expect(cards.map((o) => o.card.media.img)).toEqual(['asset:a_khac', 'asset:a_khac']);

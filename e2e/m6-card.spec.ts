@@ -316,6 +316,8 @@ test('Mẫu của tôi: lưu card đã chỉnh, chèn lại từ thư viện, x�
   await tool(page, 'Content Card').click();
   await library(page).getByRole('tab', { name: 'Mẫu của tôi (1)' }).click();
   await library(page).locator(`[data-template="${tpl[0].id}"]`).click();
+  // Mẫu có ô thay (app đề xuất lúc lưu): hộp "Điền nội dung"; Bỏ qua giữ nội dung mẫu.
+  await dialog(page).getByRole('button', { name: 'Bỏ qua', exact: true }).click();
   const cards = (await objs(page)).filter((o) => o.type === 'contentCard');
   expect(cards).toHaveLength(2);
   expect(cards[1].card.text.title).toBe('Mẫu riêng');
