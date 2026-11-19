@@ -479,6 +479,7 @@ export function TaskSections({ layer }: { layer: Layer }) {
           ở chế độ bài kiểm tra). Task không tính điểm, không đánh dấu hoàn thành.
         </p>
       </Section>
+      <TimerSection layer={layer} />
       <Section title="Kiểu" defaultOpen={false}>
         <Row
           label="Nền khung"
@@ -610,5 +611,58 @@ export function MoveToTask({ layer, objs }: { layer: Layer; objs: Obj[] }) {
         ))}
       </select>
     </Row>
+  );
+}
+
+/** Đồng hồ của Task (bản 10, mốc 10 đợt 5): hiện ở menu Task khi dạy, đếm ngược. */
+function TimerSection({ layer }: { layer: Layer }) {
+  const t = layer.task?.timer;
+  const set = (next: NonNullable<Layer['task']>['timer'] | undefined, merge?: string) =>
+    setTask(layer.id, { timer: next }, merge);
+  return (
+    <Section title="Đồng hồ" defaultOpen={!!t}>
+      <Row label="Đồng hồ">
+        <Switch
+          label="Đồng hồ của Task"
+          checked={!!t}
+          onChange={(v) => set(v ? { sec: 60 } : undefined)}
+        />
+      </Row>
+      {t && (
+        <>
+          <Row label="Thời gian">
+            <NumberField
+              label="Số giây"
+              value={t.sec}
+              min={1}
+              max={3600}
+              step={5}
+              suffix="giây"
+              onChange={(n) => set({ ...t, sec: Math.max(1, Math.round(n)) }, 'timer-sec')}
+            />
+          </Row>
+          <Row label="Tự chạy">
+            <Switch
+              label="Tự chạy khi mở Task"
+              checked={!!t.auto}
+              onChange={(v) => set({ ...t, auto: v || undefined })}
+            />
+          </Row>
+          <Row label="Hết giờ">
+            <Segmented<'stop' | 'next' | 'none'>
+              label="Khi hết giờ"
+              value={t.onEnd ?? 'stop'}
+              options={[
+                { value: 'stop', label: 'Báo hết giờ' },
+                { value: 'next', label: 'Sang Task kế' },
+                { value: 'none', label: 'Không làm gì' },
+              ]}
+              onChange={(v) => set({ ...t, onEnd: v === 'stop' ? undefined : v })}
+            />
+          </Row>
+          <p className="empty">Khi dạy: bấm đồng hồ ở menu Task để chạy / dừng.</p>
+        </>
+      )}
+    </Section>
   );
 }

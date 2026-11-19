@@ -2,6 +2,28 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.8: mốc 10 đợt 5, tùy biến câu hỏi (phiên 30, 19/11/2026; lệnh "code đợt 5 và 6"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 7, 9.3, 10 (đợt 5), C12, C13. Không đổi schema (khóa đã khai ở đợt 1).
+- **Chấm có biến thể (`src/core/gradeText.ts`, mới):** `textMatches` (trùng một đáp án, kể cả `grade.accept`, sau khi bỏ phần được bỏ qua; hoặc có đủ / ít nhất n nhóm từ khóa, khớp nguyên từ); phần bỏ qua: hoa / thường (theo `caseSensitive` khi `grade.ignore.case` vắng mặt), khoảng trắng thừa (bật sẵn), dấu câu, nháy thẳng = nháy cong. Không có `grade` thì chấm như cũ. Dùng cho câu Viết, ô Điền (Quiz Card, FreeQuiz: chỉ phần bỏ qua), Text Entry (`config.grade`).
+- **Trợ giúp khai báo biến thể:** `suggestVariants` (`I'm` ↔ `I am` và các dạng rút gọn thường gặp; số 0–20 ↔ chữ). Panel hiện dạng ô tích "Gợi ý biến thể"; chỉ thêm vào danh sách đáp án khi tích.
+- **Panel "Chấm" (`src/app/PanelGrade.tsx`, mới, `AnswerCheck`):** Bỏ qua (khoảng trắng thừa, dấu câu, nháy cong); Từ khóa (mỗi dòng một nhóm, biến thể cách `|`) + Cần (Đủ tất cả / Ít nhất n); gợi ý biến thể. Ở câu Viết, ô Điền của Quiz Card, Text Entry, câu Điền của FreeQuiz. Ô "Phân biệt hoa / thường" giữ như cũ.
+- **Đúng / Sai 3 ô:** `question.labels` (3 nhãn, mặc định True / False / Not Given). `answer` chứa id dòng = Đúng, `n:<id>` = Not Given (một câu: `T` / `N`), còn lại Sai (`tfWant`). Panel: "Số ô" 2 / 3; 3 ô thì mỗi dòng chọn giá trị đúng bằng ô chọn và sửa được chữ 3 nhãn. 2 ô: như cũ (chữ nút theo quiz).
+- **Kiểu ô trống:** Quiz Card câu Điền `blankKind` = Gõ / Chọn trong câu / Sửa lỗi; chỗ trống viết `[đáp án/biến thể|từ khác|…]` (chọn: lựa chọn sai; sửa: từ sai hiện ra). Khi dạy: chọn là ô chọn (lựa chọn xếp theo chữ cái), sửa là từ sai gạch ngang, bấm thì thành ô gõ. FreeQuiz: ô trống trong Text thêm `data-kind` / `data-opts` (`rich.ts`, `richEdit.ts`, `RichText.tsx`); Panel câu Điền mỗi ô có "Kiểu ô" và "Lựa chọn sai" / "Từ sai".
+- **Sắp xếp theo từ / ký tự (FreeQuiz `order`, `unit`):** Panel "Sắp": Đối tượng / Từ / Ký tự; Từ, Ký tự thì chọn một Text, chữ của Text là đáp án. Khi dạy: chữ gốc ẩn, hiện hàng thẻ đã xáo (bấm để thêm) và hàng câu trả lời (bấm để bỏ); hai thẻ cùng chữ đổi chỗ vẫn đúng.
+- **Đồng hồ Task (`TaskData.timer`):** Panel Task mục "Đồng hồ" (bật, số giây, tự chạy khi mở Task, khi hết giờ: Báo hết giờ / Sang Task kế / Không làm gì). Khi dạy: nút đồng hồ ở menu Task (`src/lecture/TaskTimer.tsx`, `timerLogic.ts`, mới): bấm chạy / dừng, hết giờ bấm lại thì đặt lại; đổi Task thì đồng hồ mới.
+- **Kiểm:** `src/core/gradeText.test.ts` (5 ca), `src/lecture/card/quizCustom.test.ts` (9 ca), `src/lecture/timerLogic.test.ts` (2 ca); `e2e/m10-cham.spec.ts` (8 ca: Viết từ khóa + gợi ý biến thể; bỏ qua dấu câu và dữ liệu cũ; Đúng / Sai 3 ô; Điền chọn và sửa lỗi; FreeQuiz ô chọn / sửa; sắp theo ký tự; đồng hồ báo hết giờ; đồng hồ tự chạy sang Task kế). Chưa chạy.
+- **Tự quyết (chờ duyệt):**
+  1. Đúng khi trùng một đáp án **hoặc** đủ từ khóa (từ khóa là đường chấm thứ hai, không bắt buộc kèm đáp án). Lý do: dạng 4, 13, 20 cần chấp nhận câu tự do có từ khóa.
+  2. `grade.ignore.case` vắng mặt thì theo `caseSensitive` cũ; Panel giữ ô "Phân biệt hoa / thường" như cũ, mục Chấm chỉ có 3 phần bỏ qua còn lại. Lý do: không có hai ô cùng nghĩa.
+  3. Bỏ dấu câu thì nháy bị bỏ hẳn (`don't` = `dont`), dấu khác thành khoảng trắng.
+  4. Ô Điền chỉ nhận phần bỏ qua (biến thể đã có ở từng chỗ trống bằng `/`, "Đáp án khác"); từ khóa chỉ ở Viết và Text Entry.
+  5. Not Given lưu `n:<id>` trong `answer` (một câu: `N`). Lý do: không thêm khóa, dữ liệu 2 ô cũ chấm như trước.
+  6. Chỗ trống chọn / sửa viết chung một cú pháp `[đáp án|từ khác]`; `|` chỉ có nghĩa khi câu đặt kiểu chọn / sửa (dữ liệu cũ có `|` vẫn là chữ). Lựa chọn hiện xếp theo chữ cái để không lộ đáp án.
+  7. Chỗ chọn trong câu dùng ô chọn (select) của trình duyệt; sửa lỗi hiện từ sai gạch ngang. Lý do: đơn giản, dùng được bằng bàn phím.
+  8. Sắp theo từ / ký tự: bấm thẻ (chưa kéo thả; kéo thả cho `order` để mốc sau theo Q9); thẻ luôn xáo.
+  9. Đồng hồ: chạy / dừng bằng một nút ở menu Task; "Báo hết giờ" = hiện chữ "Hết giờ", không khóa bài; "Không làm gì" = dừng ở 0:00. Không có âm báo. Lý do: một chạm, không đổi bài làm.
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):** §5.1 / §5.2: chấm có biến thể (đáp án, từ khóa, phần bỏ qua, gợi ý biến thể), Đúng / Sai 3 ô, kiểu ô trống chọn / sửa lỗi, sắp xếp theo từ / ký tự; §6.10: đồng hồ Task ở menu Task.
+
 ## Đợt 0.10.7: mốc 10 đợt 4, Thư viện tài nguyên (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 10 (đợt 4), SPEC §11.6. Không đổi schema.
 - **Hộp "Thư viện tài nguyên" (`src/app/AssetLibrary.tsx`, mới):** mở từ menu course "Thư viện tài nguyên…". Lưới ảnh / âm / video (thẻ lọc Tất cả, Ảnh, Âm, Video kèm số), mỗi ô: xem trước (ảnh, khung video, biểu tượng âm; vẽ khi cuộn tới), tên, cỡ, "Dùng ở N chỗ" / "Không dùng"; nút Nơi dùng (danh sách, bấm một nơi thì tới slide, layer và chọn đối tượng), Đổi tên, Xóa (tắt khi đang dùng). Thanh trên: Tải lên… (nhiều tệp), "Xóa mọi tài nguyên không dùng (n)".
@@ -1827,3 +1849,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 30): `0.10.5` mốc 10 đợt 2: ô thay của mẫu, hộp "Điền nội dung", Panel "Nội dung mẫu"; đã chạy test xanh (đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514).
 - 19/11/2026 (phiên 30): `0.10.6` mốc 10 đợt 3: Thư viện mẫu chung (cột loại, tìm, lọc thẻ, đổi tên, gắn thẻ, kéo thả; 3 lối vào cũ mở đã lọc); đã chạy test xanh (đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522).
 - 19/11/2026 (phiên 30): `0.10.7` mốc 10 đợt 4: Thư viện tài nguyên (lưới, tải lên, đổi tên, nơi dùng, xóa tài nguyên không dùng); đã chạy test xanh (đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522).
+- 19/11/2026 (phiên 30): `0.10.8` mốc 10 đợt 5: tùy biến câu hỏi (chấm có biến thể, từ khóa, bỏ qua, gợi ý biến thể; Đúng / Sai 3 ô; ô trống chọn / sửa lỗi; sắp theo từ / ký tự; đồng hồ Task); chưa chạy test.

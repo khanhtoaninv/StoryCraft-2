@@ -5,13 +5,14 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { NoteBox } from '../core/storage';
 import { TASK_MENU_RESERVE } from '../core/courseOps';
-import type { Box, Course, Layer } from '../core/types';
+import type { Box, Course, Layer, TaskData } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
 import { lessonLayout } from './lessonLayout';
 import { DocLinkHost } from './LinkView';
 import { TakeNotePane } from './TakeNote';
+import { TaskTimer } from './TaskTimer';
 import { colorOf, fontFamily, MIN_CONTRAST, readableOn, unit } from './theme';
 
 interface LessonTokens {
@@ -156,6 +157,9 @@ export interface LessonPlay {
     name: string;
     commands: { id: string; label: string; icon?: string; active?: boolean }[];
     onCommand: (id: string) => void;
+    /** Bản 10: đồng hồ của Task và lệnh sang Task kế (khi hết giờ với `onEnd = next`). */
+    timer?: TaskData['timer'];
+    onNext?: () => void;
   } | null;
 }
 
@@ -323,6 +327,14 @@ export function LessonShell({
             gap,
           }}
         >
+          {play.bar?.timer && (
+            <TaskTimer
+              key={current ?? ''}
+              timer={play.bar.timer}
+              onNext={play.bar.onNext}
+              style={{ ...circle(), fontFamily: font }}
+            />
+          )}
           {play.bar && (
             <div className="lt-lesson__bar" data-testid="task-bar" style={{ gap }}>
               {play.bar.commands.map((c) => (

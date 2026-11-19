@@ -119,7 +119,13 @@ export function runNode(
   // Ô trống (FreeQuiz kiểu Điền): giữ id và đáp án khác để sửa tại chỗ đọc lại được.
   if (r.blank)
     node = (
-      <span className="lt-blank" data-blank={r.blank} data-ans={r.ans || undefined}>
+      <span
+        className="lt-blank"
+        data-blank={r.blank}
+        data-ans={r.ans || undefined}
+        data-kind={r.bkind}
+        data-opts={(r.bkind && r.opts) || undefined}
+      >
         {node}
       </span>
     );

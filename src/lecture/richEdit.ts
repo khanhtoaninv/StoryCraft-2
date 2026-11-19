@@ -81,6 +81,9 @@ export function contentFromDom(root: HTMLElement, theme: Theme): string {
     if (node.dataset.blank && /^[\w-]+$/.test(node.dataset.blank)) {
       f.blank = node.dataset.blank;
       f.ans = node.dataset.ans || undefined;
+      const k = node.dataset.kind;
+      f.bkind = k === 'choose' || k === 'fix' ? k : undefined;
+      f.opts = f.bkind ? node.dataset.opts || undefined : undefined;
     }
     const dataColor = node.dataset.color;
     const fontColor = node.tagName === 'FONT' ? node.getAttribute('color') : null;

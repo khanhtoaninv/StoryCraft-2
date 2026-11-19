@@ -1,6 +1,7 @@
 // FreeQuiz (Quiz đối tượng thứ 6, phiên 19): không có khung, không tự vẽ câu hỏi / đáp án. Người soạn
 // dựng câu hỏi, đáp án bằng đối tượng thường; FreeQuiz trỏ tới các đối tượng đó và chỉ gắn tương tác
 // (chọn, chấm, đánh dấu đúng / sai, đảo vị trí, mở đáp án). Hàm thuần, không đụng DOM.
+import type { Grade } from '../../core/gradeText';
 import type { Obj } from '../../core/types';
 import { parseRich, serializeRuns } from '../rich';
 import type { Question, QuizData } from './quiz';
@@ -45,6 +46,10 @@ export interface FQuestion {
   /** Phân loại: vùng đích và vùng đúng của từng vật (chỉ số trong `zones`). */
   zones?: FRef[];
   answer?: number[];
+  /** Bản 10, Điền: phần bỏ qua khi chấm (`grade.ignore`). */
+  grade?: Grade;
+  /** Bản 10, Sắp xếp: xẻ chữ của Text (`items[0]`) thành thẻ theo từ hay ký tự; vắng mặt = sắp đối tượng. */
+  unit?: 'word' | 'char';
 }
 export interface FreeQuizConfig {
   /** Submit theo câu (mỗi câu một nút) hay toàn trang (một nút ở chỗ của đối tượng FreeQuiz). */
@@ -127,6 +132,10 @@ export interface Blank {
   text: string;
   /** Mọi đáp án chấp nhận; đầu tiên là chữ gốc. */
   answers: string[];
+  /** Bản 10: kiểu ô (vắng mặt = gõ): chọn trong câu, hoặc bấm từ sai rồi gõ lại. */
+  kind?: 'choose' | 'fix';
+  /** Bản 10: chọn trong câu: các lựa chọn sai; sửa lỗi: từ sai hiện ra (mục đầu). */
+  opts?: string[];
 }
 /** Các ô trống trong một chuỗi nội dung Text (đọc bằng mô hình chữ có định dạng `rich.ts`). */
 export function blanksIn(html: string): Blank[] {
@@ -138,14 +147,69 @@ export function blanksIn(html: string): Blank[] {
       prev.text += r.text;
       continue;
     }
-    out.push({ id: r.blank, text: r.text, answers: (r.ans ?? '').split('|') });
+    out.push({
+      id: r.blank,
+      text: r.text,
+      answers: (r.ans ?? '').split('|'),
+      ...(r.bkind ? { kind: r.bkind } : {}),
+      ...(r.opts ? { opts: r.opts.split('|') } : {}),
+    });
   }
   // Đáp án đầu là chữ gốc; sau đó các đáp án khác (bỏ trống, bỏ trùng).
   return out.map((b) => {
     const text = b.text.trim();
     const extra = b.answers.map((x) => x.trim()).filter((x) => x && x !== text);
-    return { id: b.id, text, answers: [text, ...new Set(extra)] };
+    const opts = (b.opts ?? []).map((x) => x.trim()).filter(Boolean);
+    return {
+      id: b.id,
+      text,
+      answers: [text, ...new Set(extra)],
+      ...(b.kind ? { kind: b.kind } : {}),
+      ...(opts.length ? { opts } : {}),
+    };
   });
+}
+/** Lựa chọn của ô "chọn trong câu": chữ gốc và các lựa chọn sai, xếp theo chữ cái. */
+export const blankOptions = (b: Blank): string[] =>
+  [...new Set([b.text, ...(b.opts ?? [])])].sort((x, y) => x.localeCompare(y));
+/** Đặt kiểu ô trống và các lựa chọn / từ sai của một ô trống trong một chuỗi nội dung Text. */
+export function setBlankKind(
+  html: string,
+  id: string,
+  kind: 'type' | 'choose' | 'fix',
+  opts: string[],
+): string {
+  const runs = parseRich(html);
+  if (!runs.some((r) => r.blank === id)) return html;
+  const list = opts
+    .map((x) => x.replace(/\|/g, ' ').trim())
+    .filter(Boolean)
+    .join('|');
+  return serializeRuns(
+    runs.map((r) =>
+      r.blank === id
+        ? {
+            ...r,
+            bkind: kind === 'type' ? undefined : kind,
+            opts: kind === 'type' ? undefined : list || undefined,
+          }
+        : r,
+    ),
+  );
+}
+/** Chữ thô của nội dung đầu một đối tượng Text (để xẻ thẻ Sắp xếp). */
+export function plainOfObj(o: Obj | undefined): string {
+  if (!o || o.type !== 'text') return '';
+  const t = Array.isArray(o.text) ? o.text[0] : o.text;
+  return parseRich(String(t ?? ''))
+    .map((r) => r.text)
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+/** Thẻ xẻ từ chữ: theo từ (tách khoảng trắng) hoặc ký tự (bỏ khoảng trắng). */
+export function unitTokens(text: string, unit: 'word' | 'char'): string[] {
+  return unit === 'char' ? Array.from(text.replace(/\s+/g, '')) : text.split(/\s+/).filter(Boolean);
 }
 /** Đặt các đáp án khác của một ô trống trong một chuỗi nội dung Text. */
 export function setBlankAnswers(html: string, id: string, extra: string[]): string {
@@ -205,7 +269,13 @@ export function freeQuizToQuiz(obj: Obj, objs: Obj[] = []): QuizData {
               `[${(found(r)?.answers ?? ['']).map((a) => a.replace(/[[\]/]/g, ' ')).join('/')}]`,
           )
           .join(' ');
-        return { ...base, kind: 'cloze', template, caseSensitive: !!f.caseSensitive };
+        return {
+          ...base,
+          kind: 'cloze',
+          template,
+          caseSensitive: !!f.caseSensitive,
+          ...(f.grade?.ignore ? { grade: { ignore: f.grade.ignore } } : {}),
+        };
       }
       case 'match':
         return {
@@ -216,6 +286,19 @@ export function freeQuizToQuiz(obj: Obj, objs: Obj[] = []): QuizData {
             .map((p) => ({ item: refKey(p.left), target: refKey(p.right) })),
         };
       case 'order': {
+        if (f.unit) {
+          // Xẻ chữ của Text thành thẻ; thẻ luôn xáo khi dạy.
+          const r = arr<FRef>(f.items).find(isRef);
+          const toks = unitTokens(plainOfObj(objs.find((o) => o.id === r?.obj)), f.unit);
+          const options = toks.map((text, i) => ({ id: `t${i}`, text }));
+          return {
+            ...base,
+            kind: 'order',
+            unit: f.unit,
+            options,
+            answer: options.map((o) => o.id),
+          };
+        }
         const ids = keys(f.items);
         return { ...base, kind: 'order', options: ids.map((id) => ({ id })), answer: ids };
       }

@@ -34,6 +34,8 @@ import {
 } from './kit';
 import { DEFAULT_SCALE, lookVars } from './model';
 import {
+  blankChoices,
+  blankParts,
   blanksOf,
   correctResp,
   isAnswered,
@@ -45,6 +47,7 @@ import {
   sortItems,
   startQuiz,
   tfList,
+  tfValues,
   tokensOf,
   triesLimit,
   wordBank,
@@ -457,10 +460,12 @@ function MediaChoice({
 function TrueFalse({ env, quiz, q, qi, s, live, card, variant, set, reveal = true }: BodyProps) {
   const rows = tfList(q) ? q.options! : [null];
   const right = correctResp(q);
-  const labels: [string, string][] = [
-    ['T', quiz.text?.t ?? 'True'],
-    ['F', quiz.text?.f ?? 'False'],
-  ];
+  // Bản 10: nhãn riêng của câu (2 hoặc 3 ô); trống thì theo chữ chung của quiz.
+  const defaults = [quiz.text?.t ?? 'True', quiz.text?.f ?? 'False', 'Not Given'];
+  const labels: [string, string][] = tfValues(q).map((v, i) => [
+    v,
+    q.labels?.[i]?.trim() || defaults[i],
+  ]);
   return (
     <div className="lq-tf" data-view={variant.tf ?? 'list'} data-part="opts">
       {rows.map((o, i) => (
@@ -567,6 +572,7 @@ function Field({
   reveal,
   view,
   label,
+  autoFocus,
   onChange,
   onEnter,
 }: {
@@ -577,6 +583,7 @@ function Field({
   reveal: boolean;
   view: string;
   label: string;
+  autoFocus?: boolean;
   onChange: (v: string) => void;
   onEnter: () => void;
 }) {
@@ -596,6 +603,7 @@ function Field({
       data-mark={mark}
       style={{ width }}
       aria-label={label}
+      ref={autoFocus ? (el) => el?.focus() : undefined}
       value={shown}
       disabled={s.done}
       autoCapitalize="off"
@@ -633,11 +641,45 @@ function Cloze({ q, s, live, variant, set, submit, reveal = true }: BodyProps) {
   const segs = parseTemplate(q.template);
   const bank = wordBank(q);
   let b = -1;
+  const setAt = (at: number, v: string) => {
+    const next = Array.from({ length: bank.length }, (_, k) => s.resp[k] ?? '');
+    next[at] = v;
+    set(next);
+  };
   return (
     <div className="lq-cloze" data-part="opts">
       {segs.map((seg, i) => {
         if (!seg.key) return <span key={i}>{seg.text}</span>;
         const at = ++b;
+        if (q.blankKind === 'choose')
+          return (
+            <Choose
+              key={i}
+              live={live}
+              value={s.resp[at] ?? ''}
+              answer={bank[at] ?? ''}
+              choices={blankChoices(q, seg.text)}
+              s={s}
+              reveal={reveal}
+              label={`Chỗ trống ${at + 1}`}
+              onChange={(v) => setAt(at, v)}
+            />
+          );
+        if (q.blankKind === 'fix')
+          return (
+            <Fix
+              key={i}
+              live={live}
+              wrong={blankParts(q, seg.text).others[0] ?? ''}
+              s={s}
+              value={s.resp[at] ?? ''}
+              answer={bank[at] ?? ''}
+              reveal={reveal}
+              label={`Chỗ sai ${at + 1}`}
+              onChange={(v) => setAt(at, v)}
+              onEnter={submit}
+            />
+          );
         return (
           <Field
             key={i}
@@ -648,16 +690,110 @@ function Cloze({ q, s, live, variant, set, submit, reveal = true }: BodyProps) {
             reveal={reveal}
             view={variant.input === 'line' ? 'line' : 'box'}
             label={`Chỗ trống ${at + 1}`}
-            onChange={(v) => {
-              const next = Array.from({ length: bank.length }, (_, k) => s.resp[k] ?? '');
-              next[at] = v;
-              set(next);
-            }}
+            onChange={(v) => setAt(at, v)}
             onEnter={submit}
           />
         );
       })}
     </div>
+  );
+}
+
+/** Chỗ trống "chọn trong câu" (bản 10): một ô chọn giữa đáp án và các từ khác. */
+function Choose({
+  live,
+  value,
+  answer,
+  choices,
+  s,
+  reveal,
+  label,
+  onChange,
+}: {
+  live: boolean;
+  value: string;
+  answer: string;
+  choices: string[];
+  s: QState;
+  reveal: boolean;
+  label: string;
+  onChange: (v: string) => void;
+}) {
+  if (!live) return <span className="lq-choose">({choices.join(' / ')})</span>;
+  const shown = s.done && !s.ok && reveal ? answer : value;
+  const mark = s.done ? (reveal || s.ok ? 'ok' : 'no') : s.last === 'no' ? 'no' : undefined;
+  return (
+    <select
+      className="lq-input lq-choose"
+      data-mark={mark}
+      aria-label={label}
+      value={shown}
+      disabled={s.done}
+      onChange={(e) => onChange(e.target.value)}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <option value="">…</option>
+      {choices.map((c) => (
+        <option key={c} value={c}>
+          {c}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Chỗ "bấm từ sai rồi gõ lại" (bản 10): hiện từ sai; bấm thì thành ô gõ chữ sửa. */
+function Fix({
+  live,
+  wrong,
+  value,
+  answer,
+  s,
+  reveal,
+  label,
+  onChange,
+  onEnter,
+}: {
+  live: boolean;
+  wrong: string;
+  value: string;
+  answer: string;
+  s: QState;
+  reveal: boolean;
+  label: string;
+  onChange: (v: string) => void;
+  onEnter: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!live || (!open && !value && !s.done))
+    return (
+      <button
+        type="button"
+        className="lq-fix"
+        aria-label={`${label}: ${wrong}. Bấm để sửa`}
+        disabled={!live}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+      >
+        {wrong}
+      </button>
+    );
+  return (
+    <Field
+      live={live}
+      value={value}
+      answer={answer}
+      s={s}
+      reveal={reveal}
+      view="box"
+      label={label}
+      autoFocus={open && !value}
+      onChange={onChange}
+      onEnter={onEnter}
+    />
   );
 }
 

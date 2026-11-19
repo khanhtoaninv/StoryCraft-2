@@ -23,12 +23,16 @@ export interface Run {
   blank?: string;
   /** Các đáp án chấp nhận khác của ô trống, phân cách bằng "|". */
   ans?: string;
+  /** Bản 10: kiểu ô trống (`data-kind`): chọn trong câu / bấm từ sai rồi gõ lại; vắng mặt = gõ. */
+  bkind?: 'choose' | 'fix';
+  /** Bản 10: lựa chọn sai (chọn trong câu) hoặc từ sai hiện ra (sửa lỗi), phân cách "|" (`data-opts`). */
+  opts?: string;
   /** Nhãn: `box` ô số đặc, `outline` ô số viền, `ans` chữ trong vòng tròn, `task` (cũ) vẽ như `box`; chữ của đoạn là nội dung nhãn. */
   tag?: 'box' | 'outline' | 'task' | 'ans';
 }
 
 const TAG =
-  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size|open|blank|ans|tag)|href|datetime)="[^"<>]*")*)\s*>/g;
+  /<(\/?)(b|i|u|span|a|time)((?:\s+(?:data-(?:color|size|open|blank|ans|kind|opts|tag)|href|datetime)="[^"<>]*")*)\s*>/g;
 export const isRich = (s: string): boolean => /<(b|i|u|span|a|time)[\s>]/.test(s);
 
 /** Ngày hợp lệ dạng `YYYY-MM-DD`; sai trả null. */
@@ -77,6 +81,8 @@ const sameFormat = (a: Run, b: Run) =>
   (a.open ?? '') === (b.open ?? '') &&
   (a.blank ?? '') === (b.blank ?? '') &&
   (a.ans ?? '') === (b.ans ?? '') &&
+  (a.bkind ?? '') === (b.bkind ?? '') &&
+  (a.opts ?? '') === (b.opts ?? '') &&
   // Hai nhãn liền nhau không gộp vào nhau.
   !a.tag &&
   !b.tag &&
@@ -142,6 +148,10 @@ export function parseRich(s: string): Run[] {
       if (id) cur.blank = id;
       const ans = /data-ans="([^"]*)"/.exec(attrs)?.[1];
       if (id && ans) cur.ans = unesc(ans);
+      const kind = /data-kind="(choose|fix)"/.exec(attrs)?.[1];
+      if (id && kind) cur.bkind = kind as 'choose' | 'fix';
+      const opts = /data-opts="([^"]*)"/.exec(attrs)?.[1];
+      if (id && kind && opts) cur.opts = unesc(opts);
     } else {
       const color = /data-color="([^"]*)"/.exec(attrs)?.[1];
       const size = Number(/data-size="([^"]*)"/.exec(attrs)?.[1]);
@@ -169,7 +179,7 @@ export function serializeRuns(input: Run[]): string {
         t = `<span${a}>${t}</span>`;
       }
       if (r.blank)
-        t = `<span data-blank="${r.blank}"${r.ans ? ` data-ans="${escAttr(r.ans)}"` : ''}>${t}</span>`;
+        t = `<span data-blank="${r.blank}"${r.ans ? ` data-ans="${escAttr(r.ans)}"` : ''}${r.bkind ? ` data-kind="${r.bkind}"` : ''}${r.bkind && r.opts ? ` data-opts="${escAttr(r.opts)}"` : ''}>${t}</span>`;
       if (r.tag) t = `<span data-tag="${r.tag}">${t}</span>`;
       if (r.date) t = `<time datetime="${r.date}">${t}</time>`;
       if (r.href)

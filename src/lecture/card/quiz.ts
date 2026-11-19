@@ -1,5 +1,6 @@
 // Lõi Quiz (SPEC §5, CARD-QUIZ-CHI-TIET §3–4): kiểu câu, chấm, lượt thử, điểm, sự kiện.
 // Hàm thuần, không đụng DOM: trình dạy giữ trạng thái `QuizRun` và gọi `quizStep`.
+import { textMatches, type Grade } from '../../core/gradeText';
 import type { Obj } from '../../core/types';
 import { freeQuizToQuiz } from './freeQuizLogic';
 
@@ -79,6 +80,14 @@ export interface Question {
   tries?: number;
   /** Đảo thứ tự riêng của câu (FreeQuiz); vắng mặt = theo quiz. */
   shuffle?: boolean;
+  /** Bản 10: chấm có biến thể (Viết: đáp án thêm, từ khóa, bỏ qua; Điền: chỉ phần bỏ qua). */
+  grade?: Grade;
+  /** Bản 10: nhãn lựa chọn của câu Đúng / Sai, 2 hoặc 3 ô (True / False / Not Given). */
+  labels?: string[];
+  /** Bản 10: kiểu chỗ trống của câu Điền: gõ (mặc định), chọn trong câu, bấm từ sai rồi gõ lại. */
+  blankKind?: 'type' | 'choose' | 'fix';
+  /** Bản 10 (FreeQuiz Sắp xếp): xẻ chữ của Text thành thẻ theo từ hay ký tự. */
+  unit?: 'word' | 'char';
 }
 export type QuizForm = 'choice' | 'match' | 'fill' | 'tf' | 'underline';
 /** Kiểu nội dung của đáp án "Chọn một / Chọn nhiều". */
@@ -234,17 +243,53 @@ export function norm(s: string | undefined, caseSensitive?: boolean): string {
   const t = (s ?? '').trim().replace(/\s+/g, ' ');
   return caseSensitive ? t : t.toLowerCase();
 }
-const matchBlank = (given: string | undefined, blank: string, cs?: boolean) =>
-  blank.split('/').some((a) => norm(a, cs) === norm(given, cs)) && norm(given, cs) !== '';
+/**
+ * Một chỗ trống: đáp án (biến thể cách nhau "/") và từ khác sau "|" (chọn trong câu: lựa chọn sai; sửa lỗi:
+ * từ sai hiện ra). Chỉ tách "|" khi câu có `blankKind` chọn / sửa, để dữ liệu cũ chấm như trước.
+ */
+export function blankParts(q: Question, blank: string): { answers: string[]; others: string[] } {
+  const split = q.blankKind === 'choose' || q.blankKind === 'fix';
+  const [ans, ...others] = split ? blank.split('|') : [blank];
+  return {
+    answers: ans.split('/').map((a) => a.trim()),
+    others: others.map((x) => x.trim()).filter(Boolean),
+  };
+}
+/** Lựa chọn của chỗ trống "chọn trong câu": đáp án đầu và các từ khác, xếp theo chữ cái (không lộ đáp án). */
+export function blankChoices(q: Question, blank: string): string[] {
+  const { answers, others } = blankParts(q, blank);
+  return [...new Set([answers[0], ...others])].sort((a, b) => a.localeCompare(b));
+}
+/** Chữ trả lời có khớp chỗ trống không (theo phần bỏ qua của câu). */
+export const blankOk = (q: Question, given: string | undefined, blank: string) =>
+  textMatches(given, blankParts(q, blank).answers, { ignore: q.grade?.ignore }, q.caseSensitive);
+const matchBlank = (q: Question, given: string | undefined, blank: string) =>
+  blankOk(q, given, blank);
 
 /** Vật kéo của câu phân loại, theo thứ tự soạn, kèm nhóm đúng. */
 export function sortItems(q: Question): { text: string; group: number }[] {
   return (q.groups ?? []).flatMap((g, gi) => (g.items ?? []).map((text) => ({ text, group: gi })));
 }
 /** Từ trong kho của câu "kéo từ vào chỗ trống" (đáp án đầu của mỗi chỗ trống). */
-export const wordBank = (q: Question): string[] => blanksOf(q).map((b) => b.split('/')[0].trim());
+export const wordBank = (q: Question): string[] =>
+  blanksOf(q).map((b) => blankParts(q, b).answers[0]);
 /** Đúng / Sai dạng danh sách (nhiều dòng) hay một câu. */
 export const tfList = (q: Question) => (q.options?.length ?? 0) > 0;
+/** Giá trị các ô của câu Đúng / Sai: 3 nhãn thì thêm `N` (Not Given). */
+export const tfValues = (q: Question): string[] =>
+  (q.labels?.length ?? 0) >= 3 ? ['T', 'F', 'N'] : ['T', 'F'];
+/**
+ * Giá trị đúng của dòng `i` (một câu: `i` = 0). Danh sách: `answer` chứa id dòng = Đúng, `n:<id>` = Not
+ * Given; một câu: `T` / `N`. Còn lại là Sai.
+ */
+export function tfWant(q: Question, i: number): string {
+  const ans = q.answer ?? [];
+  const three = tfValues(q).length === 3;
+  if (!tfList(q)) return ans.includes('T') ? 'T' : three && ans.includes('N') ? 'N' : 'F';
+  const id = q.options![i]?.id;
+  if (ans.includes(id)) return 'T';
+  return three && ans.includes(`n:${id}`) ? 'N' : 'F';
+}
 
 /** Số ô phải trả lời (để biết đã trả lời đủ chưa). */
 function slots(q: Question): number {
@@ -296,10 +341,8 @@ export function grade(q: Question, resp: string[]): boolean {
     case 'many':
       return sameSet(resp, q.answer ?? []);
     case 'tf':
-      if (!tfList(q)) return (resp[0] === 'T') === (q.answer ?? []).includes('T') && !!resp[0];
-      return q.options!.every(
-        (o, i) => !!resp[i] && (resp[i] === 'T') === (q.answer ?? []).includes(o.id),
-      );
+      if (!tfList(q)) return !!resp[0] && resp[0] === tfWant(q, 0);
+      return q.options!.every((_, i) => !!resp[i] && resp[i] === tfWant(q, i));
     case 'underline': {
       const want = tokensOf(q)
         .map((t, i) => (t.key ? String(i) : ''))
@@ -307,13 +350,11 @@ export function grade(q: Question, resp: string[]): boolean {
       return sameSet(resp, want);
     }
     case 'write':
-      return (
-        (q.accept ?? []).some((a) => norm(a, cs) === norm(resp[0], cs)) && norm(resp[0]) !== ''
-      );
+      return textMatches(resp[0], q.accept ?? [], q.grade, cs);
     case 'cloze':
     case 'dnd-words': {
       const blanks = blanksOf(q);
-      return blanks.length > 0 && blanks.every((b, i) => matchBlank(resp[i], b, cs));
+      return blanks.length > 0 && blanks.every((b, i) => matchBlank(q, resp[i], b));
     }
     case 'dnd-pairs':
     case 'dnd-topbottom':
@@ -339,7 +380,14 @@ export function grade(q: Question, resp: string[]): boolean {
     }
     case 'order': {
       const want = q.answer ?? [];
-      return want.length > 0 && resp.length === want.length && want.every((x, i) => resp[i] === x);
+      // Thẻ xẻ từ chữ (đơn vị từ / ký tự): so chữ của thẻ, vì hai thẻ cùng chữ đổi chỗ vẫn đúng.
+      const txt = (id: string) => q.options?.find((o) => o.id === id)?.text ?? id;
+      const same = q.unit
+        ? (a: string, b: string) => txt(a) === txt(b)
+        : (a: string, b: string) => a === b;
+      return (
+        want.length > 0 && resp.length === want.length && want.every((x, i) => same(resp[i], x))
+      );
     }
   }
 }
@@ -352,8 +400,7 @@ export function correctResp(q: Question): string[] {
     case 'many':
       return [...(q.answer ?? [])];
     case 'tf':
-      if (!tfList(q)) return [(q.answer ?? []).includes('T') ? 'T' : 'F'];
-      return q.options!.map((o) => ((q.answer ?? []).includes(o.id) ? 'T' : 'F'));
+      return (tfList(q) ? q.options! : [null]).map((_, i) => tfWant(q, i));
     case 'underline':
       return tokensOf(q)
         .map((t, i) => (t.key ? String(i) : ''))
@@ -433,7 +480,8 @@ function orderOf(quiz: QuizData, q: Question, rand: () => number): string[] {
     case 'many':
     case 'order': {
       const ids = (q.options ?? []).map((o) => o.id);
-      return (q.shuffle ?? quiz.shuffle) ? shuffled(ids, rand) : ids;
+      // Thẻ xẻ từ chữ luôn xáo (không thì lộ đáp án).
+      return (q.unit ?? q.shuffle ?? quiz.shuffle) ? shuffled(ids, rand) : ids;
     }
     case 'link':
     case 'dnd-sort':
@@ -611,6 +659,7 @@ export function quizDataOf(obj: Obj, objs?: Obj[]): QuizData | null {
       kind: 'write',
       accept: arr(c.answers).map(String),
       caseSensitive: !!c.caseSensitive,
+      ...(c.grade && typeof c.grade === 'object' ? { grade: c.grade as Grade } : {}),
     };
   } else {
     q = {

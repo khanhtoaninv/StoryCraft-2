@@ -17,7 +17,9 @@ import {
   type FRef,
   blanksOfObj,
   setBlankAnswers,
+  setBlankKind,
 } from '../lecture/card/freeQuizLogic';
+import { AnswerCheck } from './PanelGrade';
 import { CheckField, NumberField, Row, Section, Segmented, Switch, TextField } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog } from '../ui/overlay';
@@ -222,6 +224,14 @@ function setAnswers(textId: string, blank: string, extra: string[]) {
   });
 }
 
+/** Đặt kiểu ô trống (bản 10) và lựa chọn sai / từ sai (sửa nội dung của Text chứa ô đó). */
+function setKind(textId: string, blank: string, kind: 'type' | 'choose' | 'fix', opts: string[]) {
+  editObj(textId, 'Kiểu ô trống', (t) => {
+    const map = (v: unknown) => setBlankKind(String(v ?? ''), blank, kind, opts);
+    t.text = Array.isArray(t.text) ? t.text.map(map) : map(t.text);
+  });
+}
+
 /** Kiểu Điền: các ô trống (trong Text của layer), đáp án khác, phân biệt hoa / thường. */
 function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
   const blanks = q.blanks ?? [];
@@ -259,6 +269,34 @@ function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
                 />
               </Row>
             )}
+            {b && t && (
+              <Row label="Kiểu ô">
+                <Segmented<'type' | 'choose' | 'fix'>
+                  label={`Kiểu ô ${i + 1}`}
+                  value={b.kind ?? 'type'}
+                  options={[
+                    { value: 'type', label: 'Gõ' },
+                    { value: 'choose', label: 'Chọn' },
+                    { value: 'fix', label: 'Sửa lỗi' },
+                  ]}
+                  onChange={(v) => setKind(t.id, b.id, v, b.opts ?? [])}
+                />
+              </Row>
+            )}
+            {b && t && b.kind && (
+              <Row label={b.kind === 'choose' ? 'Lựa chọn sai' : 'Từ sai'}>
+                <TextField
+                  label={
+                    b.kind === 'choose'
+                      ? `Lựa chọn sai của ô ${i + 1} (phân cách bằng |)`
+                      : `Từ sai hiện ra ở ô ${i + 1}`
+                  }
+                  placeholder={b.kind === 'choose' ? 'ví dụ: goed | goes' : 'ví dụ: goed'}
+                  value={(b.opts ?? []).join(' | ')}
+                  onChange={(v) => setKind(t.id, b.id, b.kind!, v.split('|'))}
+                />
+              </Row>
+            )}
           </div>
         );
       })}
@@ -293,6 +331,16 @@ function FillFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
           onChange={(v) => edit('Phân biệt hoa / thường', (x) => void (x.caseSensitive = v))}
         />
       </Row>
+      <AnswerCheck
+        grade={q.grade}
+        caseSensitive={q.caseSensitive}
+        onChange={(g) =>
+          edit('Chấm', (x) => {
+            if (g?.ignore) x.grade = { ignore: g.ignore };
+            else delete x.grade;
+          })
+        }
+      />
     </div>
   );
 }
@@ -352,8 +400,65 @@ function OrderFields({ o, q, layer }: { o: Obj; q: FQuestion; layer: Layer }) {
       [list[i], list[j]] = [list[j], list[i]];
       x.items = list;
     });
+  const texts = layer.objects.filter((t) => t.type === 'text');
+  const unitRow = (
+    <Row label="Sắp">
+      <Segmented<'obj' | 'word' | 'char'>
+        label="Đơn vị sắp xếp"
+        value={q.unit ?? 'obj'}
+        options={[
+          { value: 'obj', label: 'Đối tượng' },
+          { value: 'word', label: 'Từ' },
+          { value: 'char', label: 'Ký tự' },
+        ]}
+        onChange={(v) =>
+          edit('Đơn vị sắp xếp', (x) => {
+            if (v === 'obj') {
+              delete x.unit;
+              return;
+            }
+            // Theo từ / ký tự: một Text duy nhất; giữ Text đầu đang có nếu có.
+            const keep = (x.items ?? []).find((r) => texts.some((t) => t.id === r.obj && !r.blank));
+            x.unit = v;
+            x.items = keep ? [keep] : [];
+          })
+        }
+      />
+    </Row>
+  );
+  if (q.unit)
+    return (
+      <div role="group" aria-label="Thứ tự đúng">
+        {unitRow}
+        <Row label="Text">
+          <select
+            className="ui-input"
+            aria-label="Text chứa câu / từ đúng"
+            value={items[0]?.obj ?? ''}
+            onChange={(e) =>
+              edit(
+                'Chọn Text',
+                (x) => void (x.items = e.target.value ? [{ obj: e.target.value }] : []),
+              )
+            }
+          >
+            <option value="">Chọn Text…</option>
+            {texts.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </Row>
+        <p className="pfd-hint">
+          Chữ của Text là đáp án; khi dạy app xẻ thành thẻ theo {q.unit === 'char' ? 'ký tự' : 'từ'}{' '}
+          và xáo.
+        </p>
+      </div>
+    );
   return (
     <div role="group" aria-label="Thứ tự đúng">
+      {unitRow}
       {items.map((r, i) => (
         <RefLine
           key={refKey(r)}

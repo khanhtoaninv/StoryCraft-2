@@ -429,6 +429,22 @@
   font-size: 1em;
   margin: 0 0.2em;
 }
+/* Bản 10: chỗ trống chọn trong câu, chỗ bấm từ sai rồi gõ lại. */
+.lq-cloze select.lq-input {
+  width: auto;
+  font: inherit;
+  color: inherit;
+}
+.lq-fix {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0 0.1em;
+  text-decoration: underline dashed var(--lq-line);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
 
 /* ----- Kéo thả ----- */
 .lq-dnd {
@@ -1210,6 +1226,66 @@
 .lfd-blank[data-mark='no'] {
   border-bottom-color: var(--lc-no);
   color: var(--lc-no);
+}
+/* Bản 10: chỗ sai của ô trống: hiện từ sai, bấm để gõ lại. */
+.lfd-fix {
+  text-decoration: line-through;
+  cursor: pointer;
+}
+/* Bản 10: thẻ của câu Sắp xếp theo từ / ký tự. */
+.lfd-tiles {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  pointer-events: auto;
+}
+.lfd-tiles__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  min-height: 2.2em;
+  padding: 0.2em;
+  border-bottom: 0.08em dashed var(--lc-accent);
+}
+.lfd-tiles__row + .lfd-tiles__row {
+  border-bottom: 0;
+}
+.lfd-tiles__empty {
+  opacity: 0.5;
+}
+.lfd-tiles__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lfd-tile {
+  min-width: 2em;
+  padding: 0.2em 0.5em;
+  font: inherit;
+  color: var(--lc-ink);
+  background: var(--lc-paper);
+  border: 0.08em solid var(--lq-line);
+  border-radius: 0.3em;
+  cursor: pointer;
+}
+.lfd-tile[data-mark='sel'] {
+  border-color: var(--lc-accent);
+}
+.lfd-tile[data-mark='ok'] {
+  border-color: var(--lc-ok);
+  color: var(--lc-ok);
+}
+.lfd-tile[data-mark='no'] {
+  border-color: var(--lc-no);
+  color: var(--lc-no);
+}
+.lfd-tile[data-mark='key'] {
+  border-style: dashed;
+  border-color: var(--lc-ok);
 }
 /* Khi soạn: bấm vào nút Submit toàn trang là chọn đối tượng FreeQuiz. */
 .lfd:not([data-live]) .lfd-page {

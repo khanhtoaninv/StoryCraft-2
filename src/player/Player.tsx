@@ -527,6 +527,12 @@ export function Player({
                     active: c.active?.(rt, task),
                   })),
                   onCommand: (id) => rt.runTaskCommand(id),
+                  timer: task.task?.timer,
+                  onNext: () => {
+                    const at = menuTasks.findIndex((t) => t.id === task.id);
+                    const nx = menuTasks[at + 1];
+                    if (nx) rt.showLayer(nx.id);
+                  },
                 }
               : null,
         }}

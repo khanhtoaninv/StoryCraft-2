@@ -830,6 +830,23 @@
   cursor: pointer;
   line-height: 1.2;
 }
+/* Bản 10: đồng hồ của Task ở menu Task: icon và chữ m:ss trong một viên thuốc. */
+.lt-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.lt-timer > svg {
+  flex: 0 0 auto;
+  height: 100%;
+  width: auto;
+}
+.lt-timer__text {
+  font-size: 1.1em;
+  white-space: nowrap;
+}
 /* Hàng trên: tên bài (và tên Task khi dạy) bên trái, menu Task bên phải, cùng hàng với nút ✕. */
 .lt-lesson__head,
 .lt-lesson__taskmenu,
@@ -1663,4 +1680,8 @@ div.lt-lesson__title {
 .lt-blank[data-fd-live] {
   color: transparent;
   border-bottom-color: transparent;
+}
+/* Bản 10: Text của câu Sắp xếp theo từ / ký tự khi dạy: chữ gốc (đáp án) ẩn, thẻ vẽ đè. */
+[data-oid][data-fd-live] {
+  visibility: hidden;
 }

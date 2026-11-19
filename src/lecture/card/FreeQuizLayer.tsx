@@ -14,10 +14,10 @@ import { LectureIcon } from '../icons';
 import { unit } from '../theme';
 import { DEFAULT_SCALE, lookVars } from './model';
 import {
+  blankOk,
   blanksOf,
   correctResp,
   isAnswered,
-  norm,
   startQuiz,
   type QState,
   type Question,
@@ -25,6 +25,8 @@ import {
   type QuizRun,
 } from './quiz';
 import {
+  blankOptions,
+  blanksOfObj,
   freeQuizOf,
   freeQuizToQuiz,
   refKey,
@@ -109,6 +111,8 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const act = (a: QuizAction) => ctx.onQuiz?.(obj.id, a);
   const taskReveal = live && !!ctx.quizReveal?.[obj.id];
   const [peek, setPeek] = useState<Record<string, boolean>>({});
+  /** Chỗ sai (bản 10) đang mở ô gõ. */
+  const [fixOpen, setFixOpen] = useState<string | null>(null);
   const selected = !ctx.play && !!ctx.selection?.includes(obj.id);
   const theme = ctx.course.theme;
   const tok = (theme.tokens.quiz ?? {}) as Record<string, unknown>;
@@ -256,10 +260,14 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     // Ô trống của câu Điền khi dạy: ẩn chữ gốc (đáp án), ô nhập vẽ đè đúng chỗ.
     const hide = new Set<HTMLElement>();
     if (live)
-      for (const f of cfg.questions)
+      for (const f of cfg.questions) {
         if (f.kind === 'fill')
           for (const r of f.blanks ?? [])
             for (const el of elementsOf(root, refKey(r), objs)) hide.add(el);
+        // Sắp xếp theo từ / ký tự: ẩn chữ gốc (đáp án), thẻ vẽ đè đúng chỗ.
+        if (f.kind === 'order' && f.unit && f.items?.[0])
+          for (const el of elementsOf(root, refKey(f.items[0]), objs)) hide.add(el);
+      }
     for (const el of hidden.current) if (!hide.has(el)) delete el.dataset.fdLive;
     for (const el of hide) el.dataset.fdLive = '1';
     hidden.current = hide;
@@ -587,14 +595,78 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
               const b = at(refKey(r));
               if (!b) return null;
               const given = s.resp[i] ?? '';
-              const right = want[i]
-                ?.split('/')
-                .some(
-                  (a) =>
-                    norm(a, q.caseSensitive) === norm(given, q.caseSensitive) && norm(given) !== '',
-                );
+              const right = !!want[i] && blankOk(q, given, want[i]);
               const showKey = reveal && !right;
               const mark = showKey ? 'key' : graded && given ? (right ? 'ok' : 'no') : undefined;
+              const meta = blanksOfObj(objs.find((o) => o.id === r.obj) ?? obj).find(
+                (x) => x.id === r.blank,
+              );
+              const box = {
+                left: b.x,
+                top: b.y,
+                width: Math.max(b.w, 2 * (b.fs ?? 16)),
+                height: b.h,
+                fontSize: b.fs,
+              };
+              const setResp = (v: string) => {
+                const resp = (f.blanks ?? []).map((_, j) => s.resp[j] ?? '');
+                resp[i] = v;
+                act({ t: 'set', q: f.id, resp });
+              };
+              const keyText = want[i]?.split('/')[0] ?? '';
+              // Bản 10: ô chọn trong câu.
+              if (meta?.kind === 'choose')
+                return (
+                  <select
+                    key={`${f.id}:${i}`}
+                    className="lfd-blank"
+                    data-testid="freequiz-blank"
+                    data-mark={mark}
+                    aria-label={`Ô trống ${i + 1}`}
+                    value={showKey ? keyText : given}
+                    disabled={s.done || showKey}
+                    style={box}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onChange={(e) => setResp(e.target.value)}
+                  >
+                    <option value="">…</option>
+                    {blankOptions(meta).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                );
+              // Bản 10: chỗ sai: hiện từ sai, bấm thì thành ô gõ.
+              if (
+                meta?.kind === 'fix' &&
+                !given &&
+                !showKey &&
+                !s.done &&
+                fixOpen !== `${f.id}:${i}`
+              )
+                return (
+                  <button
+                    key={`${f.id}:${i}`}
+                    type="button"
+                    className="lfd-blank lfd-fix"
+                    data-testid="freequiz-fix"
+                    aria-label={`Chỗ sai ${i + 1}: ${meta.opts?.[0] ?? ''}. Bấm để sửa`}
+                    style={{
+                      ...box,
+                      width: Math.max(b.w, textLen(meta.opts?.[0]) * (b.fs ?? 16) * 0.6),
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFixOpen(`${f.id}:${i}`);
+                    }}
+                  >
+                    {meta.opts?.[0] ?? ''}
+                  </button>
+                );
               return (
                 <input
                   key={`${f.id}:${i}`}
@@ -602,17 +674,12 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
                   data-testid="freequiz-blank"
                   data-mark={mark}
                   aria-label={`Ô trống ${i + 1}`}
-                  value={showKey ? (want[i]?.split('/')[0] ?? '') : given}
+                  value={showKey ? keyText : given}
                   readOnly={s.done || showKey}
                   spellCheck={false}
                   autoComplete="off"
-                  style={{
-                    left: b.x,
-                    top: b.y,
-                    width: Math.max(b.w, 2 * (b.fs ?? 16)),
-                    height: b.h,
-                    fontSize: b.fs,
-                  }}
+                  ref={fixOpen === `${f.id}:${i}` && !given ? (el) => el?.focus() : undefined}
+                  style={box}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => {
@@ -620,14 +687,29 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
                     if (e.key === 'Enter' && cfg.submit === 'question')
                       act({ t: 'submit', q: f.id });
                   }}
-                  onChange={(e) => {
-                    const resp = (f.blanks ?? []).map((_, j) => s.resp[j] ?? '');
-                    resp[i] = e.target.value;
-                    act({ t: 'set', q: f.id, resp });
-                  }}
+                  onChange={(e) => setResp(e.target.value)}
                 />
               );
             });
+          })}
+        {live &&
+          cfg.questions.map((f) => {
+            if (f.kind !== 'order' || !f.unit || !f.items?.[0]) return null;
+            const q = quiz.questions.find((x) => x.id === f.id);
+            const s = run.qs[f.id];
+            const b = at(refKey(f.items[0]));
+            if (!q || !s || !b) return null;
+            const reveal = taskReveal || !!peek[f.id] || !!peek['*'] || (s.done && !s.ok);
+            return (
+              <UnitTiles
+                key={f.id}
+                q={q}
+                s={s}
+                reveal={reveal}
+                box={b}
+                onSet={(resp) => act({ t: 'set', q: f.id, resp })}
+              />
+            );
           })}
         {cfg.submit === 'question' &&
           cfg.questions.map((f) => {
@@ -648,6 +730,83 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
             );
           })}
       </div>
+    </div>
+  );
+}
+
+const textLen = (t: string | undefined) => Math.max(2, (t ?? '').length + 1);
+
+/**
+ * Thẻ của câu Sắp xếp theo từ / ký tự (bản 10): hàng trên là thẻ đã chọn theo thứ tự (bấm để bỏ), hàng
+ * dưới là thẻ còn lại đã xáo (bấm để thêm).
+ */
+function UnitTiles({
+  q,
+  s,
+  reveal,
+  box,
+  onSet,
+}: {
+  q: Question;
+  s: QState;
+  reveal: boolean;
+  box: Rect;
+  onSet: (resp: string[]) => void;
+}) {
+  const text = (id: string) => q.options?.find((o) => o.id === id)?.text ?? '';
+  const want = q.answer ?? [];
+  const graded = s.done || s.last === 'no';
+  const picked = reveal && !s.ok ? want : s.resp;
+  const rest = s.order.filter((id) => !s.resp.includes(id));
+  const sep = q.unit === 'char' ? '' : ' ';
+  return (
+    <div
+      className="lfd-tiles"
+      data-unit={q.unit}
+      data-testid="freequiz-tiles"
+      style={{ left: box.x, top: box.y, width: box.w, minHeight: box.h }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="lfd-tiles__row" role="group" aria-label="Câu trả lời">
+        {picked.length === 0 && <span className="lfd-tiles__empty">…</span>}
+        {picked.map((id, i) => {
+          const mark =
+            reveal && !s.ok ? 'key' : graded ? (text(want[i]) === text(id) ? 'ok' : 'no') : 'sel';
+          return (
+            <button
+              key={`${id}:${i}`}
+              type="button"
+              className="lfd-tile"
+              data-mark={mark}
+              disabled={s.done || (reveal && !s.ok)}
+              aria-label={`Bỏ thẻ ${text(id)}`}
+              onClick={() => onSet(s.resp.filter((x) => x !== id))}
+            >
+              {text(id)}
+            </button>
+          );
+        })}
+      </div>
+      {!s.done && (
+        <div className="lfd-tiles__row" role="group" aria-label="Thẻ">
+          {rest.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="lfd-tile"
+              data-testid="freequiz-tile"
+              aria-label={`Thẻ ${text(id)}`}
+              onClick={() => onSet([...s.resp, id])}
+            >
+              {text(id)}
+            </button>
+          ))}
+        </div>
+      )}
+      <span className="lfd-tiles__sr" aria-live="polite">
+        {s.resp.map(text).join(sep)}
+      </span>
     </div>
   );
 }

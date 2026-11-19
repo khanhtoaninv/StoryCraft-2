@@ -7,6 +7,7 @@ import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { SoundSection } from './PanelInteract';
 import { Icon } from '../ui/Icon';
 import { newId } from '../core/ids';
+import type { Grade } from '../core/gradeText';
 import type { Asset, Obj } from '../core/types';
 import {
   CARD_FORMS,
@@ -47,6 +48,8 @@ import {
   optNeedsPic,
   Q_KINDS,
   quizDataOf,
+  tfValues,
+  tfWant,
   type OptContent,
   type OptLayout,
   type OptMedia,
@@ -94,6 +97,7 @@ import { feedbackSound, sfxList, sfxOf } from '../lecture/sfx';
 import { revealPart } from './reveal';
 import { ScriptSection } from './PanelScript';
 import { confirmReplaceAudio, SpeechSection } from './PanelSpeech';
+import { AnswerCheck } from './PanelGrade';
 
 // ---------- Ô dùng chung ----------
 
@@ -1747,6 +1751,11 @@ function QuestionFields({
   const pairs = q.pairs ?? [];
   const groups = q.groups ?? [];
   const choice = q.kind === 'one' || q.kind === 'many';
+  // Bản 10: Đúng / Sai 3 ô (Not Given): mỗi dòng chọn giá trị đúng bằng ô chọn.
+  const tf3 = q.kind === 'tf' && tfValues(q).length === 3;
+  const tfLabels = tf3
+    ? [0, 1, 2].map((k) => q.labels?.[k] ?? ['True', 'False', 'Not Given'][k])
+    : [quiz.text?.t ?? 'True', quiz.text?.f ?? 'False'];
   const templated = q.kind === 'underline' || q.kind === 'cloze' || q.kind === 'dnd-words';
   const paired = q.kind === 'dnd-pairs' || q.kind === 'dnd-topbottom' || q.kind === 'link';
   // Bên chữ / ảnh: ghép cặp và thẻ trên–đích dưới (không áp cho "Gắn nhãn lên ảnh", nối dây).
@@ -1781,22 +1790,48 @@ function QuestionFields({
             <div role="group" aria-label="Đáp án">
               {options.map((op, j) => (
                 <div key={op.id} className="pc-line" data-opt-row={op.id}>
-                  <input
-                    type="checkbox"
-                    aria-label={q.kind === 'tf' ? `Dòng ${j + 1} là Đúng` : `Đáp án ${j + 1} đúng`}
-                    title={q.kind === 'tf' ? 'Đúng (True)' : 'Đáp án đúng'}
-                    checked={(q.answer ?? []).includes(op.id)}
-                    onChange={(e) =>
-                      edit((d) => {
-                        const cur = (d.answer ?? []).filter((a) => a !== op.id);
-                        d.answer = e.target.checked
-                          ? d.kind === 'one'
-                            ? [op.id]
-                            : [...cur, op.id]
-                          : cur;
-                      })
-                    }
-                  />
+                  {tf3 ? (
+                    <select
+                      className="ui-input pc-tf3"
+                      aria-label={`Dòng ${j + 1} đúng là`}
+                      value={tfWant(q, j)}
+                      onChange={(e) =>
+                        edit((d) => {
+                          const v = e.target.value;
+                          const cur = (d.answer ?? []).filter(
+                            (a) => a !== op.id && a !== `n:${op.id}`,
+                          );
+                          d.answer =
+                            v === 'T' ? [...cur, op.id] : v === 'N' ? [...cur, `n:${op.id}`] : cur;
+                        })
+                      }
+                    >
+                      {tfLabels.map((l, k) => (
+                        <option key={k} value={['T', 'F', 'N'][k]}>
+                          {l}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="checkbox"
+                      aria-label={
+                        q.kind === 'tf' ? `Dòng ${j + 1} là Đúng` : `Đáp án ${j + 1} đúng`
+                      }
+                      title={q.kind === 'tf' ? 'Đúng (True)' : 'Đáp án đúng'}
+                      checked={(q.answer ?? []).includes(op.id)}
+                      onChange={(e) =>
+                        edit((d) => {
+                          const cur = (d.answer ?? []).filter((a) => a !== op.id);
+                          d.answer = e.target.checked
+                            ? d.kind === 'one'
+                              ? [op.id]
+                              : [...cur, op.id]
+                            : cur;
+                        })
+                      }
+                    />
+                  )}
                   <TextField
                     label={`Chữ đáp án ${j + 1}`}
                     value={op.text ?? ''}
@@ -1849,6 +1884,45 @@ function QuestionFields({
               </button>
             </div>
           )}
+          {q.kind === 'tf' && (
+            <>
+              <Row label="Số ô">
+                <Segmented<'2' | '3'>
+                  label="Số ô lựa chọn"
+                  value={tf3 ? '3' : '2'}
+                  options={[
+                    { value: '2', label: '2 ô' },
+                    { value: '3', label: '3 ô (Not Given)' },
+                  ]}
+                  onChange={(v) =>
+                    edit((d) => {
+                      if (v === '3') d.labels = [...tfLabels.slice(0, 2), 'Not Given'];
+                      else {
+                        delete d.labels;
+                        d.answer = (d.answer ?? []).filter((a) => !a.startsWith('n:') && a !== 'N');
+                      }
+                    })
+                  }
+                />
+              </Row>
+              {tf3 &&
+                tfLabels.map((l, k) => (
+                  <Row key={k} label={`Nhãn ô ${k + 1}`}>
+                    <TextField
+                      label={`Nhãn ô ${k + 1}`}
+                      value={l}
+                      onChange={(v) =>
+                        edit((d) => {
+                          const next = [...tfLabels];
+                          next[k] = v;
+                          d.labels = next;
+                        }, `tf-label-${k}`)
+                      }
+                    />
+                  </Row>
+                ))}
+            </>
+          )}
           {templated && (
             <>
               <Area
@@ -1865,12 +1939,58 @@ function QuestionFields({
               </p>
             </>
           )}
+          {q.kind === 'cloze' && (
+            <>
+              <Row label="Kiểu chỗ trống">
+                <Segmented<'type' | 'choose' | 'fix'>
+                  label="Kiểu chỗ trống"
+                  value={q.blankKind ?? 'type'}
+                  options={[
+                    { value: 'type', label: 'Gõ' },
+                    { value: 'choose', label: 'Chọn trong câu' },
+                    { value: 'fix', label: 'Sửa lỗi' },
+                  ]}
+                  onChange={(v) =>
+                    edit((d) => {
+                      if (v === 'type') delete d.blankKind;
+                      else d.blankKind = v;
+                    })
+                  }
+                />
+              </Row>
+              {q.blankKind === 'choose' && (
+                <p className="empty">Lựa chọn sai đặt sau dấu |, ví dụ [went|goed|goes].</p>
+              )}
+              {q.blankKind === 'fix' && (
+                <p className="empty">Từ sai hiện ra đặt sau dấu |, ví dụ [went|goed].</p>
+              )}
+            </>
+          )}
           {q.kind === 'write' && (
             <Area
               label="Đáp án chấp nhận (mỗi dòng một đáp án)"
               value={(q.accept ?? []).join('\n')}
               rows={3}
               onCommit={(v) => setCardPath(o.id, `${base}.accept`, lines(v))}
+            />
+          )}
+          {(q.kind === 'write' || q.kind === 'cloze') && (
+            <AnswerCheck
+              grade={q.grade}
+              caseSensitive={q.caseSensitive}
+              keywords={q.kind === 'write'}
+              answers={q.kind === 'write' ? (q.accept ?? []) : undefined}
+              onAddAnswer={
+                q.kind === 'write'
+                  ? (v) => edit((d) => void (d.accept = [...(d.accept ?? []), v]))
+                  : undefined
+              }
+              onChange={(g) =>
+                edit((d) => {
+                  if (g) d.grade = g;
+                  else delete d.grade;
+                })
+              }
             />
           )}
           {(q.kind === 'write' || q.kind === 'cloze') && (
@@ -2936,6 +3056,19 @@ export function QuizObjPanel({ o }: { o: Obj }) {
               onChange={(v) => edit((d) => void (d.caseSensitive = v))}
             />
           </Row>
+          <AnswerCheck
+            grade={c.grade as Grade | undefined}
+            caseSensitive={!!c.caseSensitive}
+            keywords
+            answers={asList(c.answers)}
+            onAddAnswer={(v) => edit((d) => void (d.answers = [...asList(d.answers), v]))}
+            onChange={(g) =>
+              edit((d) => {
+                if (g) d.grade = g;
+                else delete d.grade;
+              })
+            }
+          />
         </>
       )}
       {o.type === 'hotspotQuiz' && (
