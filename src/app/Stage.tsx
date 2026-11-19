@@ -1656,7 +1656,7 @@ export function Stage() {
   })();
 
   /**
-   * Tay nắm chia vùng (0.10.1): chọn Block mẹ thì có đủ các đường chia của các con (mỗi đường là cả hàng / cả cột);
+   * Tay nắm chia vùng (0.10.1; 0.10.2 thêm cả con, cháu lồng bên trong): chọn Block thì có đủ các đường chia của các con (mỗi đường là cả hàng / cả cột);
    * chọn một con thì chỉ có các đường là cạnh của con đó. Kéo đường chỉ đổi tỉ lệ hai rãnh hai bên: các con luôn phủ đầy mẹ.
    */
   const splits = (() => {
@@ -1700,7 +1700,12 @@ export function Stage() {
         });
       }
     };
-    if (single.type === 'block') consider(single, null);
+    // 0.10.2: chọn một Block thì hiện đường chia của nó và của mọi Block con, cháu bên trong.
+    const walk = (blk: Obj) => {
+      consider(blk, null);
+      for (const k of childrenOf(layer, blk.id)) if (k.type === 'block') walk(k);
+    };
+    if (single.type === 'block') walk(single);
     const par = single.parent && !single.free ? findObj(layer, single.parent) : null;
     if (par?.type === 'block') consider(par, single.id);
     return out.length ? out : null;

@@ -126,7 +126,7 @@ function systemObjects(id: TaskTemplateId, lesson: Layer, frame: Course['frame']
         dir: 'row',
         wrap: false,
         gap: 20,
-        padding: 0,
+        padding: 5,
         justify: 'start',
         align: 'stretch',
       },

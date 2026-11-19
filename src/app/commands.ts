@@ -314,7 +314,7 @@ export const BLOCK_TEMPLATES: { id: BlockTemplate; label: string }[] = [
  * Khoảng cách và lề gốc của Block (nút "đặt lại" đưa về đây). Đợt dùng thử B1-02 / B2: mọi Block
  * (mẹ và con) lề 0, khoảng cách 20.
  */
-export const BLOCK_SPACING: { gap: number; padding: number } = { gap: 20, padding: 0 };
+export const BLOCK_SPACING: { gap: number; padding: number } = { gap: 20, padding: 5 };
 
 /** Cỡ sẵn của Nút (đợt dùng thử A9): rộng × cao theo đơn vị logic ở khung 1080; cỡ chữ theo cùng mức. */
 export const BUTTON_SIZES = {

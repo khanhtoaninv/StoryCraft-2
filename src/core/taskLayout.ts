@@ -117,7 +117,7 @@ function newPane(name: string): Obj {
       dir: 'column',
       wrap: false,
       gap: 20,
-      padding: 0,
+      padding: 5,
       justify: 'start',
       align: 'stretch',
     },
@@ -136,7 +136,7 @@ export function applyRootLayout(layer: Layer, preset: RootPreset, blockId?: stri
   const panes = rootPanes(layer, blockId);
   const keepLayout = {
     gap: root.layout?.gap ?? 20,
-    padding: root.layout?.padding ?? 0,
+    padding: root.layout?.padding ?? 5,
     justify: root.layout?.justify ?? 'start',
     align: 'stretch' as const,
   };

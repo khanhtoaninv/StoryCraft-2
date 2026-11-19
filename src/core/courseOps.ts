@@ -410,9 +410,9 @@ export function newRootBlock(box: Box, id = newId('o')): Obj {
       mode: 'flex',
       dir: 'column',
       wrap: false,
-      // Đợt dùng thử B1-02 / B2: mọi Block (kể cả Block gốc của Task mới) lề 0, khoảng cách 20.
+      // Đợt dùng thử B1-02 / B2, 0.10.2: mọi Block (kể cả Block gốc của Task mới) lề 5, khoảng cách 20.
       gap: 20,
-      padding: 0,
+      padding: 5,
       justify: 'start',
       align: 'stretch',
     },
