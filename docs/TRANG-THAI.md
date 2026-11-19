@@ -29,4 +29,4 @@
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
 
 ## Git
-- Nhánh phiên 28: `claude/focused-franklin-tu3vjl` (đã gộp vào chuỗi cũ; chưa đẩy). Nhánh phiên 26: `claude/gracious-tesla-c9kt5h` (phiên 24, 25 dùng `claude/ecstatic-maxwell-hhfsbb`, đã gộp `main` tới `0.8.6`). Phiên 26 có các commit kế hoạch mốc 9 và `0.9.1`–`0.9.3`, **chưa đẩy** (chờ lệnh "đẩy git" / "đóng phiên").
+- Nhánh phiên 28: `claude/focused-franklin-tu3vjl`, đã đẩy và gộp `main` khi đóng phiên (tới `0.10.1`, có kiểm xanh). Nhánh cũ phiên 26 `claude/gracious-tesla-c9kt5h` và phiên 24, 25 `claude/ecstatic-maxwell-hhfsbb` đã gộp.
