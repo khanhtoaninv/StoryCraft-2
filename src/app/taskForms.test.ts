@@ -46,7 +46,10 @@ describe('20 dạng Task phổ thông', () => {
       for (const l of layoutsFor(layer)) setTaskLayout(layer, l.id);
       setTaskLayout(layer, f.layout);
       // Ô thay: có Tiêu đề, Đề; ô chữ đọc ra nội dung mẫu, ghi lại y nguyên không đổi gì.
-      expect(slots.map((s) => s.label).slice(0, 2)).toEqual(['Tiêu đề', 'Đề']);
+      // (Dạng có ảnh ở bố cục đầu hỏi ảnh ngay sau Tiêu đề, nên Đề có thể đứng thứ ba.)
+      const labels = slots.map((s) => s.label);
+      expect(labels[0]).toBe('Tiêu đề');
+      expect(labels).toContain('Đề');
       for (const s of slots) {
         if (s.kind === 'image' || s.kind === 'audio') continue;
         const v = readSlot(layer.objects, s);
