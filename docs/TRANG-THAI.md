@@ -17,7 +17,7 @@
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
 - Tự quyết mốc 9 và sửa `SPEC.md` 8.5 / 8.5.1 đã duyệt 18/11/2026.
-- **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 1 (phiên 27, 18/11/2026): chờ duyệt Q1–Q5 và tự quyết T1–T6; chỉ code sau khi đóng mốc 9.
+- **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 2 (phiên 27, 19/11/2026): thêm Task chung, quy ước số / icon, 20 dạng Task phổ thông, tùy biến thay đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, gợi ý mẫu; 13 đợt + 2 đợt tay. Chờ duyệt Q1–Q10 và tự quyết T1–T13; chỉ code sau khi đóng mốc 9.
 
 ## Thảo luận chưa chốt
 - Bộ kiểu nền / viền / bóng (hoãn, thêm khóa tùy chọn sau); độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).

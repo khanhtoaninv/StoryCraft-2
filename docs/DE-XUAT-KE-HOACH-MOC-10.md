@@ -1,134 +1,325 @@
-# Đề xuất kế hoạch triển khai mốc 10 · Thư viện mẫu và tài nguyên
+# Đề xuất kế hoạch triển khai mốc 10 · Thư viện mẫu, Task phổ thông và Task chung
 
-**Trạng thái:** bản 1, **chờ duyệt** (18/11/2026, phiên 26). Chưa code. Mốc 10 chỉ bắt đầu khi mốc 9 được duyệt đóng (sau đợt 4).
+**Trạng thái:** bản 2, **chờ duyệt** (19/11/2026, phiên 27). Chưa code. Mốc 10 chỉ bắt đầu khi mốc 9 được duyệt đóng (sau đợt 4).
+**Thay bản 1 (18/11/2026):** bản 1 chỉ có thư viện mẫu và tài nguyên (8 đợt). Bản 2 thêm phần chủ sản phẩm đã chốt trong phiên 27 sau khi thử 5 bản mẫu (mục 1): Task chung, quy ước ký hiệu, 20 dạng Task phổ thông, tùy biến thay cho đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, gợi ý mẫu từ nội dung.
 
-**Căn cứ:** `KE-HOACH-DUNG.md` khối "Mốc 10"; `SPEC.md` 6.6, 8.9, 11.2, 11.4, 11.6, 12.2, 12.3; `KIEN-TRUC.md` mục 3, 4.2, 4.3; mã `core/types.ts`, `app/commands.ts`, `app/taskOps.ts`, `app/CardLibrary.tsx`, `app/BlockPicker.tsx`, `app/TaskTemplateGrid.tsx`.
+**Căn cứ:** `KE-HOACH-DUNG.md` khối "Mốc 10"; `SPEC.md` 3, 5.1–5.3, 6.3–6.13, 8.9, 11.2, 11.4, 11.6, 12.2–12.4; `KIEN-TRUC.md` 3, 4.2, 4.3; mã `core/types.ts`, `app/taskOps.ts`, `app/CardLibrary.tsx`, `app/BlockPicker.tsx`, `lecture/card/quizModel.ts`, `lecture/card/freeQuizLogic.ts`.
 **Nền hồi quy:** `0.9.3` xanh (đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503).
 
-**Mục tiêu:** lắp bài từ mẫu nhanh nhất; thay nội dung mà không phải sửa từng đối tượng.
+**Mục tiêu:**
+1. Lắp bài từ mẫu nhanh nhất; thay nội dung mà không phải sửa từng đối tượng.
+2. Dạng bài tập phổ thông: nhập nội dung, app chọn dạng Task phù hợp.
+3. Layer Bài học có **Task chung** (bài đọc, khung ngữ pháp, tranh…) mà mọi Task khai thác được.
 
 ---
 
-## 1. Hiện trạng (đã dò mã)
+## 1. Bản mẫu đã thử (ngoài repo, artifact riêng tư)
+
+| Bản | Nội dung | Rút ra |
+|---|---|---|
+| Reading B1 "Elephants" (bản 2) | Bài đọc 691 từ, đoạn A–F; nối tiêu đề, T/F/NG, tóm tắt; gán bằng chứng bằng bôi chọn; nghe từng câu; máy chiếu; A−/A+ | Ghim cạnh hợp IELTS; bằng chứng phải gán được không cần mã |
+| Grammar B1 "Present perfect" | Task chung là bảng ngữ pháp, mỗi Task gọi đúng mục | Task chung không chỉ là bài đọc |
+| Reading tiểu học "Ben's pets" | Task chung là truyện tranh 4 khung, khung nổi | Tiểu học dùng khung nổi, chữ to |
+| Unit 9 Reading "Super Snacks!" | Số 1–5 theo sách; icon Warm up, Predict, Extend, Recap | Ra quy ước số / icon (mục 4) |
+| Unit 9 Grammar 1 "any", Grammar 2 "may" | Task chung là khung ngữ pháp ghim cạnh; trò chơi bảng hai phía | Task đặc biệt cần Task Card; trò chơi hai thiết bị để mốc 16 |
+
+Bản mẫu là trang web mô phỏng, chưa chạy trong app, chưa thử máy chiếu thật, chưa có học sinh dùng.
+
+---
+
+## 2. Quyết định đã chốt trong phiên 27
+
+| # | Quyết định |
+|---|---|
+| C1 | Giữ thứ tự mốc 10 trước mốc 11. |
+| C2 | Mẫu được dựng từ đối tượng nguyên tố của app. Chèn xong là đối tượng thường: sửa nội dung, thành phần, hành vi tự do; mẫu gốc không đổi; muốn giữ bản đã sửa thì lưu "Mẫu của tôi". |
+| C3 | **Đưa Task chung vào mốc 10** (phương án B), không tách mốc. |
+| C4 | Task chung là **một Task có thuộc tính `shared`**, soạn y như Task, đứng chung danh sách Task ở thanh phải; có **3 chế độ hiện**: khung nổi, ghim cạnh, thay khung, chọn trên Panel. Có thể kèm gợi ý cho câu hỏi. |
+| C5 | Task được lấy từ thư viện Task; một số bài có liên kết giữa Task và Task chung. |
+| C6 | Ba loại Task: **Task phổ thông** (dạng chung, app chọn mẫu theo nội dung); **Task nhập nội dung / đổi thành phần** (tùy biến trên đối tượng có sẵn); **Task Card** (code riêng) chỉ cho Task rất đặc biệt, **chủ sản phẩm chọn sau**. |
+| C7 | Quy ước ký hiệu: **số 1, 2, 3…** chỉ cho Task bài tập (khớp số trong sách); **icon** cho hoạt động mở rộng / hành trình dạy. Một bộ icon **cố định cho cả app**, SVG đơn sắc đổi màu theo theme, **hiện cho cả giáo viên và học sinh**. **Mọi mục ở thanh phải** (kể cả Task chung); Plan và Note ở trái. |
+| C8 | App tự đề xuất dạng Task từ nội dung nhập vào: làm bằng **luật**, không dùng AI ở mốc 10. |
+| C9 | Dạng phổ thông có lựa chọn **ảnh** (toàn bài: bố cục ngang / dọc; ảnh câu hỏi: mỗi câu một ảnh; ảnh đáp án) và **bố cục trình bày**. |
+| C10 | **Bố cục khôi phục được:** nội dung chia thành khối có đánh dấu; đổi bố cục rồi quay lại thì nội dung và cách sắp xếp như cũ. |
+| C11 | Đáp ứng mọi dạng phổ thông bằng **tùy biến đối tượng / Task có sẵn, không thêm loại đối tượng mới**. |
+| C12 | Đồng hồ là **thuộc tính Task**, không phải đối tượng. |
+| C13 | **Chấm đúng tuyệt đối.** Biến thể chấp nhận do người soạn **khai báo khi tạo bài**. Không có chấm "gần đúng". |
+
+---
+
+## 3. Hiện trạng (đã dò mã)
 
 | Phần | Đã có | Còn thiếu |
 |---|---|---|
-| Dữ liệu mẫu | `Template { id, name, kind, objects }`, `kind` ∈ `block`, `contentCard`, `quizCard`, `task`; nằm trong `course.templates` | Ô thay, thẻ, loại slide, loại đối tượng khối nổi / FreeQuiz; mẫu không mang theo tài nguyên |
-| Mẫu có sẵn | 7 mẫu Task (mốc 7); mẫu Content Card / Quiz Card theo dạng (thư viện card); 7 mẫu Block | Chưa đủ 20 mẫu phủ 6 loại; chưa có ô thay |
-| Mẫu của tôi | Lưu Block, card, Task; ghi vào course **và** bộ nhớ cá nhân (`readPref('templates')`, bộ nhớ trình duyệt dạng khóa / giá trị) | Tài nguyên của mẫu không đi theo khi dùng ở course khác; bộ nhớ khóa / giá trị dễ đầy khi mẫu có ảnh |
-| Thư viện | 3 lối vào riêng: thư viện card, ô chọn Block, lưới mẫu Task | Một thư viện chung có tìm kiếm theo tên / loại / thẻ; kéo thả vào màn thao tác |
-| Tài nguyên (§11.6) | `course.library` + `asset:<id>` | Panel thư viện, xem nơi dùng, đổi tên, xóa không dùng, gộp tệp trùng |
-| Xuất / nhập (§11.2) | Cả course (`core/io.ts`) | Task; Mẫu của tôi |
-| Ctrl K (§8.9) | Chưa có | Toàn bộ |
-| Liên kết hai chiều (§12.2) | Bấm card → Panel nhảy đúng mục (mốc 6–7, 8.5.1) | Cần rà đủ 4 ý của §12.2 cho mọi loại đối tượng |
-| Sửa Task bằng code (§12.3) | Chưa có | Toàn bộ |
+| Dữ liệu mẫu | `Template { id, name, kind, objects }`, `kind` ∈ `block`, `contentCard`, `quizCard`, `task` | Ô thay, thẻ, loại slide / đối tượng, mẫu không mang tài nguyên, preset dạng Task |
+| Mẫu có sẵn | 57 mẫu trong mã: 7 Task (`TASK_TEMPLATES`), 7 Block (`BLOCK_TEMPLATES`), 21 Content Card (`CARD_PRESETS`), 22 Quiz Card (`QUIZ_PRESETS`) | Chưa vào một thư viện chung; chưa có mẫu slide, đối tượng có khối nổi, FreeQuiz |
+| Mẫu của tôi | Lưu Block, card, Task vào course và bộ nhớ khóa / giá trị | Tài nguyên không đi theo; bộ nhớ dễ đầy |
+| Task | Layer `task` con của Layer Bài học, Block gốc tự do (§6.5), `TaskData { showAnswer, look, hidden }` | Task chung, ký hiệu số / icon, đồng hồ, khối + bố cục |
+| Câu hỏi | Quiz Card nhiều kiểu câu, ảnh chung / ảnh câu / ảnh đáp án, bố cục đáp án; FreeQuiz 6 kiểu; Text Entry có danh sách đáp án | Từ khóa, phần "bỏ qua" tùy chỉnh, nhãn lựa chọn 3 ô, ô trống kiểu chọn trong câu / sửa lỗi, sắp xếp theo ký tự |
+| Âm | Script của Audio có thời gian từng dòng / từ (§12.4) | Dùng script để tô câu trong Task chung |
+| Tài nguyên (§11.6) | `course.library` + `asset:<id>` | Panel thư viện, nơi dùng, xóa không dùng, gộp trùng |
+| Xuất / nhập (§11.2) | Cả course | Task; Mẫu của tôi |
+| Ctrl K (§8.9), sửa Task bằng code (§12.3) | Chưa có | Toàn bộ |
+| Liên kết hai chiều (§12.2) | Bấm card → Panel nhảy đúng mục | Rà đủ 4 ý; liên kết Task ↔ Task chung khi dạy |
+
+**Mức đáp ứng 20 dạng phổ thông bằng đối tượng hiện có:** 12 đủ ngay, 5 cần mở nhỏ, 3 chưa có (mục 6). Cả 8 chỗ thiếu đều giải bằng tùy biến (mục 7).
 
 ---
 
-## 2. Cấu trúc dữ liệu (đổi schema: `formatVersion` 9 → 10)
+## 4. Task chung và quy ước ký hiệu
 
-### 2.1. Mẫu
+### 4.1. Task chung
+- **Dữ liệu:** `TaskData.shared = { mode: 'float' | 'pin' | 'replace', role?: string }`. Task có `shared` là Task chung; soạn bằng Block gốc và mọi đối tượng như Task thường, dùng được mẫu và ô thay.
+- **Vai trò** (`role`): bài đọc, bài nghe, hội thoại, tranh, ngữ pháp, từ vựng, bài mẫu. Task từ thư viện trỏ Task chung **theo vai trò**, không theo id: kéo Task "Đọc tìm chi tiết" vào bài nào thì tự gắn vào bài đọc của bài đó; bài chưa có thì báo và cho tạo Task chung trống.
+- **3 chế độ hiện** (chọn trên Panel của Task chung; giáo viên đổi nhanh khi dạy):
+  - **Khung nổi:** đè lên Task đang mở; đổi Task thì đóng. Hợp tiểu học, THCS.
+  - **Ghim cạnh:** Task co lại, Task chung nằm cạnh và giữ nguyên khi đổi Task. Màn hẹp tự chuyển thành khung nổi. Hợp IELTS, ngữ pháp.
+  - **Thay khung:** thay cả khung như Lesson plan, không rời Task đang làm (bài làm giữ nguyên).
+- **Giữ trạng thái khi đổi Task:** âm đang phát, vị trí cuộn, cỡ chữ không đặt lại.
+- **Gợi ý cho câu hỏi:** câu hỏi trong Task có thể trỏ tới một chỗ trong Task chung (mục 4.3); bấm gợi ý thì mở Task chung và tô chỗ đó.
+- **Khi dạy:** A− / A+ cỡ chữ của Task chung; nút nhảy đoạn khi bài có đoạn đánh nhãn (A, B, C…); nút Nghe (mục 4.3).
+- Một Layer có thể có nhiều Task chung (câu hỏi Q6).
+
+### 4.2. Ký hiệu số / icon
+- `TaskData.mark = { kind: 'num', n?: number } | { kind: 'icon', icon: string }`. Vắng mặt = số tự đánh (hành vi cũ).
+- Số tự đánh **chỉ đếm Task loại số**, nên chèn hoạt động icon không làm lệch số. Cho đặt số bắt đầu / số tay để khớp sách (ví dụ Task chung "Listen and read" là số 1).
+- **Bộ icon cố định cho cả app** (SVG nét, `currentColor`, màu theo theme), mỗi icon có nhãn ngắn hiện dưới nút và khi rê chuột:
+
+| Icon | Nhãn | Dùng cho |
+|---|---|---|
+| Ngọn lửa | Warm up | Khởi động |
+| Con mắt | Predict | Đoán nội dung |
+| Quyển sách | Đọc / Ngữ pháp | Task chung (khi không mang số) |
+| Bảng | Present | Giới thiệu kiến thức |
+| Biểu đồ | Apply | Vận dụng (khi bước Apply không phải Task của sách) |
+| Ngôi sao | Extend | Mở rộng |
+| Cờ đích | Wrap up | Kết thúc |
+| Vòng lặp | Recap | Ôn lại |
+
+- **Thanh phải** xếp theo hành trình bài, ví dụ: Warm up → Predict → 1 → 2 → 3 → Extend → Recap. Plan và Note giữ ở menu trái.
+- Icon hiện cho cả giáo viên và học sinh. Bộ icon thêm mục thì sửa danh sách của app, không cho người dùng tải icon riêng.
+
+### 4.3. Liên kết Task ↔ Task chung (khi dạy)
+- **Bằng chứng:** người soạn bật "Gán bằng chứng" trong Task chung, chọn câu hỏi rồi bấm hoặc bôi chọn câu trong Task chung. Lưu theo id câu / đoạn. "Hiện đáp án" và "Xem bằng chứng" mở Task chung theo chế độ đang chọn và tô đúng chỗ. Câu "Not Given" tô khung cả đoạn liên quan.
+- **Nghe từng câu:** Task chung có Audio kèm Script (§12.4) thì nút Nghe tô câu đang đọc và tự cuộn; bấm đúp một câu để nghe từ câu đó. Chưa có tệp âm thì dùng giọng máy đọc từng câu (tạm).
+- **Tô từ khóa:** người soạn đánh dấu từ khóa; nút "Tô từ khóa" làm nổi chúng (chiến lược Scan).
+- **Ghép tô mục tiêu:** câu Ghép có tùy chọn tô đoạn đích trong Task chung khi chọn (dạng 5, nối tiêu đề).
+- Gộp với rà soát §12.2 (bấm trên màn ↔ Panel) vào cùng đợt.
+
+### 4.4. Mẫu Layer Bài học
+- `Template.kind = 'lesson'`: cả Layer Bài học gồm Task chung và danh sách Task (ví dụ Reading: Bài đọc + Warm up, Từ mới, Đọc lướt, Đọc chi tiết, Thảo luận).
+- Khi chèn hiện danh sách Task có ô tích để chọn Task giữ; Task bỏ tích không chèn.
+
+---
+
+## 5. Task phổ thông: dạng, ảnh, bố cục
+
+### 5.1. Dạng = preset
+- Mỗi dạng là một **preset có tên**: cây đối tượng có sẵn + cấu hình (kiểu câu, kiểu chấm, bố cục, ảnh) + ô thay + **dấu vân tay** (`signature`: hình dạng nội dung đầu vào để app nhận ra).
+- 7 mẫu Task mốc 7 trở thành một phần của bộ dạng (giữ id cũ).
+
+### 5.2. Ảnh (3 mức) và bố cục
+| Mức | Lựa chọn |
+|---|---|
+| Ảnh toàn bài | Bố cục ngang (ảnh trên) hoặc dọc (ảnh trái / phải); cỡ nhỏ / vừa / lớn |
+| Ảnh câu hỏi | Mỗi câu một ảnh; ảnh trên câu hoặc cạnh câu; bật cho từng câu |
+| Ảnh đáp án | Mỗi đáp án là ảnh; số cột 2 / 3 / 4; có kèm chữ hay không |
+
+- Bố cục chung: câu hỏi 1 hay 2 cột; đáp án ngang hay dọc; hiện tất cả câu hay từng câu.
+- Ảnh có **chú thích tùy chọn**. Bố cục **không khóa** khi trình chiếu (tự quyết T11).
+- Quiz Card đã có gần đủ 3 mức (`quiz.shared`, `questions[i].media`, `optView`): dùng lại, không viết mới.
+
+### 5.3. Khối và bố cục khôi phục được
+- Task theo dạng có `TaskData.blocks`: danh sách **khối có id cố định** (ảnh toàn bài, đề, từng câu kèm ảnh câu, từng đáp án kèm ảnh, giải thích, gợi ý). Khối trỏ tới đối tượng thật trong cây.
+- `TaskData.layout = { active: string, byLayout: Record<string, LayoutOpts> }`: bố cục chỉ trỏ vào khối; tùy chỉnh của từng bố cục (cột, cỡ ảnh, thứ tự, bên trái / phải) lưu riêng.
+- Đổi bố cục chỉ đổi `active` rồi dàn lại cây theo `byLayout[active]`. **Khối không có chỗ ở bố cục mới thì ẩn, không xóa**; Panel báo "n khối đang ẩn ở bố cục này".
+- Sửa nội dung ở bố cục nào cũng ghi vào khối, nên mọi bố cục đều thấy.
+- Đổi bố cục là **một bước hoàn tác**, qua `edit`.
+- Task cũ và Task tự do không có `blocks`: giữ nguyên cây, không có ô đổi bố cục (tự quyết T9).
+
+---
+
+## 6. 20 dạng Task phổ thông
+
+Ký hiệu: ✓ đủ bằng đối tượng hiện có; ◐ cần tùy biến nhỏ (mục 7); ✚ cần tùy biến mới.
+
+| # | Dạng | Dấu vân tay (nội dung đầu vào) | Mức | Dựng trên |
+|---|---|---|---|---|
+| 1 | Trắc nghiệm một đáp án | Câu hỏi + A/B/C/D | ✓ | Quiz Card |
+| 2 | Chọn nhiều đáp án | Câu hỏi + nhiều dòng, nhiều đáp án đúng | ✓ | Quiz Card |
+| 3 | Đúng / Sai / Không có thông tin | Danh sách câu + T/F (NG) | ◐ nhãn 3 ô | Quiz Card |
+| 4 | Trả lời câu hỏi ngắn | Câu hỏi + đáp án mẫu | ◐ từ khóa | Quiz Card Viết / Text Entry |
+| 5 | Nối tiêu đề với đoạn | Tiêu đề i, ii… + đoạn A, B… | ◐ tô mục tiêu | Quiz Card Ghép + Task chung |
+| 6 | Hoàn thành ghi chú / bảng | Ghi chú hoặc bảng có `___` | ✓ | Block lưới + FreeQuiz Điền |
+| 7 | Điền chỗ trống gõ tay | Câu có `___` | ✓ | Quiz Card Điền |
+| 8 | Điền từ trong khung | Khung từ + đoạn có `___` | ✓ | Quiz Card kéo từ vào chỗ trống |
+| 9 | Khoanh từ đúng trong câu | Câu có `(a / b)` | ✚ ô trống kiểu chọn | Text + FreeQuiz |
+| 10 | Nối cặp | Hai cột | ✓ | Quiz Card Ghép |
+| 11 | Phân loại vào nhóm | Danh sách mục + tên nhóm | ✓ | Quiz Card / FreeQuiz `sort` |
+| 12 | Tìm và sửa lỗi | Câu sai + câu đúng | ✚ ô trống kiểu sửa lỗi | Text + FreeQuiz |
+| 13 | Viết lại / hoàn thành câu | Câu gốc → câu đích | ◐ từ khóa | Quiz Card Viết |
+| 14 | Sắp từ thành câu | Một câu đúng (app xáo từ) | ✓ | FreeQuiz `order` / Quiz Card |
+| 15 | Sắp câu thành đoạn | Các câu đánh số | ✓ | FreeQuiz `order` |
+| 16 | Sắp chữ cái thành từ | Một từ | ✚ đơn vị ký tự | FreeQuiz `order` |
+| 17 | Nghe và chọn hình / tick | Audio + hình hoặc từ | ✓ | Quiz Card nghe và chọn |
+| 18 | Nghe và chép chính tả | Audio + câu chuẩn | ✓ (chấm đúng, tắt "bỏ qua") | Audio + Text Entry |
+| 19 | Nói theo gợi ý | Tranh / gợi ý | ◐ đồng hồ Task | Hình + Text + `timer` |
+| 20 | Viết đoạn theo đề | Đề + từ gợi ý + bài mẫu | ✓ (từ khóa nếu chấm) | Text + Icon Note bài mẫu |
+
+**Ngoài bộ dạng phổ thông (Task Card, chọn sau):** ô chữ, tìm từ ẩn, thẻ bốc ngẫu nhiên, trò chơi bảng hai phía, bảng tính điểm, bình chọn.
+
+---
+
+## 7. Tùy biến thay cho đối tượng mới
+
+Mọi khóa mới đều **tùy chọn**; vắng mặt = hành vi cũ. Panel chỉ hiện tùy chọn khi đối tượng đang ở kiểu cần nó.
+
+| Tùy biến | Nằm ở | Phục vụ dạng |
+|---|---|---|
+| **Chấm có biến thể:** danh sách đáp án chấp nhận (mỗi biến thể một dòng); **từ khóa** theo nhóm biến thể (`cave \| caves`), yêu cầu "đủ tất cả" hoặc "ít nhất n"; phần **bỏ qua** do người soạn bật cho từng ô (hoa / thường và khoảng trắng thừa bật sẵn; dấu câu; nháy thẳng = nháy cong) | Text Entry, ô Điền (Quiz Card, FreeQuiz), câu Viết | 4, 7, 13, 18, 20 |
+| **Trợ giúp khai báo biến thể:** nhập đáp án thì app gợi ý biến thể phổ biến (`I'm` / `I am`, `3` / `three`) dạng ô tích; chỉ thêm khi người soạn tích | Panel các ô trên | như trên |
+| **Nhãn lựa chọn** tùy chỉnh, 2 hoặc 3 ô (True / False / Not Given) | Câu Đúng / Sai | 3 |
+| **Kiểu ô trống:** gõ (hiện có) \| chọn trong câu (a / b) \| bấm từ sai rồi gõ lại | Ô trống trong Text (`<span data-blank>`), FreeQuiz `fill` | 9, 12 |
+| **Đơn vị sắp xếp:** từ \| ký tự (app xẻ chữ thành thẻ) | FreeQuiz `order` | 14, 15, 16 |
+| **Tô mục tiêu khi chọn** (trỏ đoạn có nhãn trong Task chung) | Câu Ghép | 5 |
+| **Đồng hồ** `timer { sec, auto, onEnd }` hiện ở menu Task | `TaskData` | 19 và mọi Task |
+| **Task chung** `shared`, **ký hiệu** `mark` | `TaskData` | mục 4 |
+| **Khối + bố cục** `blocks`, `layout` | `TaskData` | mục 5.3 |
+
+Chấm luôn là đúng hoặc sai, không có mức lưng chừng, không tự chấp nhận sai chính tả.
+
+---
+
+## 8. Gợi ý mẫu từ nội dung
+- Người soạn dán hoặc gõ nội dung vào ô "Tạo Task từ nội dung". App so với dấu vân tay của các dạng, đề xuất **1–3 dạng** xếp theo độ khớp, kèm ảnh thu nhỏ.
+- Chọn một dạng thì nội dung tự điền vào ô thay; phần không khớp để trống cho người soạn điền tiếp. Một bước hoàn tác.
+- Luật nhận dạng là quy tắc cố định (A/B/C/D, `___`, `(a / b)`, hai cột, T/F…), chạy trên máy, không gửi nội dung ra ngoài.
+- AI hiểu nội dung (tự chọn dạng, sinh câu hỏi): **ngoài mốc 10**, để mốc có máy chủ, phải vào `SPEC.md` trước.
+
+---
+
+## 9. Cấu trúc dữ liệu (đổi schema một lần: `formatVersion` 9 → 10)
+
+### 9.1. Mẫu
 ```ts
 interface Template {
   id: string;
   name: string;
-  kind: 'block' | 'contentCard' | 'quizCard' | 'object' | 'task' | 'slide';
-  objects?: Obj[];          // block, card, object, task: cây đối tượng (như hiện nay)
+  kind: 'block' | 'contentCard' | 'quizCard' | 'object' | 'task' | 'slide' | 'lesson';
+  objects?: Obj[];          // block, card, object, task
   slide?: { layers: Layer[]; triggers: Trigger[]; vars?: Slide['vars'] }; // kind = "slide"
-  slots?: Slot[];           // ô thay (mục 2.2)
-  tags?: string[];          // thẻ để tìm
-  assets?: Record<string, Asset>; // tài nguyên mẫu dùng, chỉ có khi mẫu nằm ngoài course
+  lesson?: { layers: Layer[] }; // kind = "lesson": Layer Bài học + các Task (kể cả Task chung)
+  slots?: Slot[];           // ô thay
+  tags?: string[];
+  preset?: string;          // id dạng Task phổ thông (mục 6)
+  signature?: Signature;    // dấu vân tay để gợi ý mẫu (mục 8)
+  version?: number;         // phiên bản của mẫu có sẵn, để mốc 11 biết mẫu đã cập nhật
+  assets?: Record<string, Asset>; // chỉ khi mẫu nằm ngoài course
 }
-```
-- `kind = "object"` (mới): mọi mẫu một đối tượng không phải card và không phải Block bố cục: Icon Note, Hình phóng to, Video xem nhanh, FreeQuiz… Thư viện lọc "loại" theo `type` của đối tượng gốc nên không cần thêm một `kind` cho từng loại.
-- `kind = "slide"` (mới): cả slide (layer, trigger, biến). Chèn = thêm slide mới sau slide đang mở, mọi id đổi mới.
-- Giữ nguyên 4 `kind` cũ nên course cũ không phải chuyển dữ liệu mẫu. Hàm chuyển 9 → 10 chỉ đổi số bản.
-- **Mẫu có sẵn của app không nằm trong course**: là tệp dữ liệu trong mã (`src/app/mau/*.json`), nhỏ, không có tài nguyên nhúng (ảnh mẫu là ô thay để trống, hiện khung chờ).
-
-### 2.2. Ô thay
-```ts
 interface Slot {
   id: string;
-  label: string;                   // "Câu hỏi 1", "Ảnh minh họa"…
+  label: string;
   kind: 'text' | 'image' | 'audio' | 'answers';
-  target: { obj: string; field: string }; // id đối tượng trong mẫu + trường cần điền
-  hint?: string;                   // gợi ý hiện trong ô điền
+  target: { obj: string; field: string } | { role: string }; // field theo danh sách cố định; role: gắn Task chung theo vai trò
+  hint?: string;
 }
 ```
-- `field` lấy từ **danh sách cố định theo loại đối tượng** (ví dụ Text: `text`; Hình: `img`; Audio: `src`; Content Card: `title`, `body`, `img`; Quiz Card: `q:<n>`, `answers:<n>`). Không dùng đường dẫn tự do để tránh trỏ sai khi đổi cấu trúc.
-- `answers` = danh sách đáp án của một câu kèm dấu đúng; bảng điền hiện như danh sách dòng (thêm / bớt dòng, tích đúng).
-- Ô để trống thì giữ nội dung mẫu.
+- Giữ 4 `kind` cũ nên mẫu đã lưu vẫn đọc được. `object` = mọi mẫu một đối tượng không phải card / Block (lọc theo `type` gốc).
+- **Mẫu cũ không chuyển dữ liệu:** thư viện đọc 4 danh sách trong mã (`TASK_TEMPLATES`, `BLOCK_TEMPLATES`, `CARD_PRESETS`, `QUIZ_PRESETS`) qua một lớp bọc, coi là mẫu chỉ đọc; chèn bằng đúng hàm hiện dùng.
+- Mẫu mới của app là tệp dữ liệu trong mã (`src/app/mau/*.json`), không nhúng ảnh (chỗ ảnh là ô thay để trống).
 
-### 2.3. Tài nguyên dùng chung một lần (§11.6)
-- Thêm khóa băm `hash` (SHA-256 của nội dung) vào `Asset`. Nhập ảnh / âm / video, chèn mẫu hay nhập Task mà trùng `hash` thì dùng lại `library[id]` đang có.
-- Cách băm trùng với tên tệp R2 `assets/<sha256>` (`KIEN-TRUC.md` 4.3), nên mốc 11 không đổi dạng.
-- Course cũ: hàm chuyển 9 → 10 tính `hash` cho tài nguyên nhúng và gộp các bản trùng (đối tượng trỏ về một `id`).
+### 9.2. Task
+```ts
+interface TaskData {
+  showAnswer?: boolean; look?: …; hidden?: boolean;      // như cũ
+  shared?: { mode: 'float' | 'pin' | 'replace'; role?: string }; // Task chung
+  mark?: { kind: 'num'; n?: number } | { kind: 'icon'; icon: string };
+  timer?: { sec: number; auto?: boolean; onEnd?: 'stop' | 'next' | 'none' };
+  blocks?: { id: string; role: string; obj: string }[];  // khối có id cố định
+  layout?: { active: string; byLayout: Record<string, Record<string, unknown>> };
+  links?: { q: string; target: string[] }[];             // bằng chứng / gợi ý trỏ vào Task chung
+  card?: { kind: string; data: unknown };                // chừa chỗ Task Card, mốc 10 chưa có engine
+}
+```
 
-### 2.4. Nơi lưu Mẫu của tôi
-- Chuyển từ bộ nhớ khóa / giá trị sang **IndexedDB** (kho `templates`), mỗi mẫu kèm `assets` của nó. Lần đầu mở bản mới thì tự chép mẫu cũ sang.
-- Giữ hành vi hiện có: lưu mẫu thì ghi vào course **và** thư viện cá nhân; thư viện hiện mẫu của course trước, rồi mẫu cá nhân chưa có trong course.
-- Đề nghị bổ sung `KIEN-TRUC.md` 4.2 cho mốc 11: bảng `templates(id, scope, owner_id, kind, name, tags, data, updated_at)`, `scope` ∈ `teacher`, `school`, `company` (giống `assets`). Ghi vào "Đề nghị sửa đặc tả", không tự sửa.
+### 9.3. Câu hỏi
+- Khóa tùy chọn mới trong `quiz` / `config`: `grade { accept[], keywords[][] , need?, ignore { case, space, punct, quotes } }`, `labels[]` (Đúng / Sai), `blankKind` (`type` \| `choose` \| `fix`), `unit` (`word` \| `char`), `highlightTarget`.
+- Thẻ ô trống trong Text thêm thuộc tính `data-kind` (`choose` / `fix`) và `data-opts`; thẻ lạ vẫn bị bỏ qua.
+
+### 9.4. Tài nguyên và nơi lưu
+- `Asset.hash` (SHA-256 nội dung). Nhập tệp, chèn mẫu, nhập Task trùng `hash` thì dùng lại tài nguyên đang có. Trùng cách đặt tên R2 (`KIEN-TRUC.md` 4.3).
+- Mẫu của tôi chuyển sang **IndexedDB** (kho `templates`), mẫu kèm `assets`. Lần đầu mở bản mới tự chép mẫu cũ sang; chép lỗi thì mẫu cũ vẫn ở chỗ cũ.
+- Đề nghị bổ sung `KIEN-TRUC.md` 4.2 cho mốc 11: bảng `templates(id, scope, owner_id, kind, name, tags, version, data, updated_at)`, `scope` ∈ `teacher`, `school`, `company`.
+
+### 9.5. Hàm chuyển 9 → 10
+- Tính `hash` cho tài nguyên, gộp bản trùng (câu hỏi Q4).
+- Không đổi Task, đối tượng, card cũ: khóa mới đều vắng mặt = hành vi cũ.
+- Mọi khóa mới khai trong schema ở đợt 1. Đợt sau phát hiện cần khóa nữa thì theo quy tắc đổi schema (tăng bản, hàm chuyển, ghi nhật ký).
 
 ---
 
-## 3. Các đợt
+## 10. Các đợt
 
-Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm trình duyệt cho tiêu chí của đợt; lần "chạy test" chạy lại toàn bộ hồi quy.
+Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm trình duyệt cho tiêu chí của đợt; "chạy test" chạy lại toàn bộ hồi quy.
 
 | Đợt | Bản | Nội dung | Kiểm chính |
 |---|---|---|---|
-| 1 | `0.10.1` | **Dữ liệu:** schema `formatVersion` 10 (mục 2), hàm chuyển 9 → 10 (băm, gộp tài nguyên trùng), cập nhật `khoa-schema.json`, `course-mau.json`; Mẫu của tôi sang IndexedDB, mẫu kèm tài nguyên | Đơn vị: chuyển dữ liệu, gộp trùng, mẫu cá nhân dùng ở course khác đủ ảnh |
-| 2 | `0.10.2` | **Ô thay:** chèn mẫu có `slots` thì hiện hộp "Điền nội dung" (một cột ô theo thứ tự, Tab đi tiếp, Enter cuối = Xong, "Bỏ qua" = giữ nội dung mẫu); áp vào qua `edit`, cả lần chèn là **một bước hoàn tác**. Khi "Lưu vào Mẫu của tôi": app tự đề xuất ô thay từ mọi chữ / ảnh / âm / đáp án trong cây, người dùng bỏ tích ô không cần, đặt tên ô | Trình duyệt: chèn, điền, hoàn tác; lưu mẫu kèm ô thay rồi dùng lại |
-| 3 | `0.10.3` | **Thư viện mẫu chung:** một hộp "Thư viện mẫu" gồm cột loại (Tất cả, Slide, Task, Content Card, Quiz Card, Đối tượng, Block), ô tìm (tên, thẻ), hai nhóm "Mẫu có sẵn" / "Mẫu của tôi"; ảnh thu nhỏ vẽ thật theo theme của course (cách của `CardThumb`); kéo thả vào màn thao tác hoặc Enter để chèn; đổi tên, gắn thẻ, xóa (hỏi) Mẫu của tôi. Ba lối vào cũ (nút card, "+ Block", "+ Task") mở hộp này đã lọc đúng loại | Trình duyệt: tìm, lọc, kéo thả, bàn phím; mỗi lối vào cũ vẫn đúng số bước |
-| 4 | `0.10.4` | **22 mẫu có sẵn** (mục 4), có ô thay | Trình duyệt: mỗi loại chèn + điền một mẫu; số bước "mẫu Task" ≤ 3 thêm vào `so-buoc-toi-da.json` |
-| 5 | `0.10.5` | **Thư viện tài nguyên (§11.6):** Panel "Thư viện" của course: lưới ảnh / âm / video, tải lên, đổi tên, "Nơi dùng" (danh sách đối tượng; bấm thì nhảy tới), xóa tài nguyên không dùng (hỏi, liệt kê), nút "Xóa mọi tài nguyên không dùng" (hỏi, nêu số lượng) | Trình duyệt: nơi dùng đúng, xóa có hỏi, không xóa được tài nguyên đang dùng |
-| 6 | `0.10.6` | **Xuất / nhập (§11.2):** xuất Task (layer Task, đối tượng, layer phụ, trigger trong Task, tài nguyên dùng tới) thành tệp `.task.json`; nhập vào Layer Bài học bất kỳ (cuối danh sách, đổi mọi id, gộp tài nguyên trùng); xuất / nhập Mẫu của tôi (một hoặc nhiều mẫu, tệp `.mau.json`). Nhập kiểm `formatVersion` và cấu trúc, lỗi thì báo rõ, không đụng course | Trình duyệt: xuất Task → nhập bài khác: id mới, ảnh / âm hiện đủ, trigger chạy |
-| 7 | `0.10.7` | **Ô lệnh nhanh Ctrl K (§8.9):** ô nổi giữa màn; tìm **lệnh** (chèn đối tượng, căn, thêm Task, mở thư viện…), **nơi** (đối tượng, slide, Task theo tên) và **mẫu** ("Mẫu: Reading…"); mũi tên chọn, Enter làm / nhảy tới, Esc đóng. Lệnh lấy từ danh sách lệnh sẵn có của thanh công cụ và quick menu, không viết lệnh mới | Trình duyệt: mỗi nhóm kết quả; chèn mẫu bằng Ctrl K ≤ 3 bước |
-| 8 | `0.10.8` | **Liên kết hai chiều (§12.2):** rà đủ 4 ý cho mọi loại đối tượng, chỉ bổ sung chỗ thiếu (danh sách chỗ thiếu ghi ở đầu đợt). **Sửa Task bằng code (§12.3):** chế độ "Code" với thẻ Nội dung (JSON, kiểm cấu trúc + `asset:` tồn tại, báo dòng / khóa sai) và Trình bày (CSS trong khung Task, chỉ biến theme, cấm `@import`, `url()`, `position: fixed / sticky`, `!important`; dòng vi phạm bị bỏ và báo); áp dụng qua `edit` | Trình duyệt: JSON sai không áp; CSS cấm bị bỏ; hoàn tác được |
+| 1 | `0.10.1` | **Dữ liệu:** schema 10 (mục 9), hàm chuyển 9 → 10, `khoa-schema.json`, `course-mau.json`; Mẫu của tôi sang IndexedDB kèm tài nguyên | Chuyển dữ liệu, gộp trùng, course cũ mở như trước, mẫu cá nhân dùng ở course khác đủ ảnh |
+| 2 | `0.10.2` | **Ô thay:** chèn mẫu có `slots` thì hiện hộp "Điền nội dung" (Tab đi tiếp, Enter ô cuối = Xong, "Bỏ qua" giữ nội dung mẫu); một bước hoàn tác. Lưu Mẫu của tôi: app đề xuất ô thay, người dùng bỏ tích | Chèn, điền, hoàn tác; lưu mẫu kèm ô thay rồi dùng lại |
+| 3 | `0.10.3` | **Thư viện mẫu chung:** cột loại (Tất cả, Slide, Bài học, Task, Content Card, Quiz Card, Đối tượng, Block), ô tìm, nhóm "Mẫu có sẵn" (gồm 57 mẫu cũ qua lớp bọc) / "Mẫu của tôi"; ảnh thu nhỏ theo theme; kéo thả hoặc Enter; đổi tên, thẻ, xóa (hỏi). 3 lối vào cũ mở hộp đã lọc | Tìm, lọc, kéo thả, bàn phím; lối vào cũ đúng số bước |
+| 4 | `0.10.4` | **Thư viện tài nguyên (§11.6):** Panel lưới ảnh / âm / video, tải lên, đổi tên, "Nơi dùng", xóa tài nguyên không dùng (hỏi, liệt kê), "Xóa mọi tài nguyên không dùng" (hỏi, nêu số) | Nơi dùng đúng; không xóa được tài nguyên đang dùng |
+| 5 | `0.10.5` | **Tùy biến câu hỏi (mục 7):** chấm có biến thể + từ khóa + bỏ qua + trợ giúp khai báo; nhãn lựa chọn 3 ô; kiểu ô trống chọn trong câu / sửa lỗi; sắp xếp theo ký tự; đồng hồ Task | Mỗi tùy biến: đúng / sai đúng như khai báo; dữ liệu cũ chấm như trước |
+| 6 | `0.10.6` | **Khối và bố cục (mục 5.2–5.3):** `blocks`, `layout`, ảnh 3 mức, chú thích, khối ẩn không xóa | A → B → A dữ liệu y hệt; đổi bố cục thiếu chỗ, sửa chữ, quay lại: ảnh còn, chữ đã sửa; một bước hoàn tác |
+| 7 | `0.10.7` | **20 dạng Task phổ thông** (mục 6) có ô thay, ảnh, bố cục, dấu vân tay; mẫu mới slide (3), đối tượng có khối nổi (3), FreeQuiz (2) | Mỗi dạng chèn + điền + chấm; "mau-task" ≤ 3 bước |
+| tay A | — | Giáo viên dựng 1 bài bằng dạng phổ thông, so số bước và thời gian với `DO-BUOC-MOC-9.md` | Ghi kết quả vào `LICH-SU.md` |
+| 8 | `0.10.8` | **Gợi ý mẫu từ nội dung (mục 8)** | Mỗi dấu vân tay nhận đúng dạng; dán → chèn ≤ 3 bước |
+| 9 | `0.10.9` | **Task chung và ký hiệu (mục 4.1–4.2):** `shared`, 3 chế độ, giữ trạng thái khi đổi Task, A− / A+, nhảy đoạn; `mark` số / icon, bộ icon SVG, thanh phải theo hành trình; Panel của Task chung | Mỗi chế độ hiện; đổi Task không dừng âm; số không lệch khi chèn icon |
+| 10 | `0.10.10` | **Liên kết Task ↔ Task chung (mục 4.3) và §12.2:** vai trò, gán bằng chứng bằng bôi chọn, Xem bằng chứng, nghe từng câu theo Script, tô từ khóa, ghép tô mục tiêu; rà đủ 4 ý §12.2 | Bằng chứng tô đúng; kéo Task sang bài khác tự gắn theo vai trò |
+| 11 | `0.10.11` | **Mẫu Layer Bài học (mục 4.4)** và **xuất / nhập (§11.2):** Task (kèm Task chung theo vai trò, tài nguyên) thành `.task.json`; Mẫu của tôi thành `.mau.json`; nhập kiểm `formatVersion`, đổi id, gộp tài nguyên trùng | Xuất → nhập bài khác: id mới, ảnh / âm đủ, trigger chạy, liên kết vai trò còn |
+| 12 | `0.10.12` | **Ctrl K (§8.9):** lệnh, nơi, mẫu; mũi tên, Enter, Esc | Mỗi nhóm kết quả; chèn mẫu bằng Ctrl K ≤ 3 bước |
+| 13 | `0.10.13` | **Sửa Task bằng code (§12.3):** thẻ Nội dung (JSON) và Trình bày (CSS trong khung Task, chỉ biến theme; cấm `@import`, `url()`, `position: fixed / sticky`, `!important`) | JSON sai không áp; CSS cấm bị bỏ; hoàn tác được |
+| tay B | — | Giáo viên dựng lại bài mẫu chuẩn của mốc 9 và một bài Reading có Task chung **bằng mẫu**; so với số đo mốc 9. Rồi duyệt đóng mốc 10 | — |
 
-**Đợt 9 (tay):** giáo viên dựng lại bài mẫu chuẩn của mốc 9 **bằng mẫu**, so số bước và thời gian với số đo `DO-BUOC-MOC-9.md`. Rồi duyệt đóng mốc 10.
-
----
-
-## 4. 22 mẫu có sẵn (đề xuất, phủ 6 loại)
-
-| Loại | Mẫu | Ô thay chính |
-|---|---|---|
-| **Slide** (3) | Bìa bài học | Tên bài, ảnh nền |
-| | Giới thiệu từ vựng (4 thẻ) | 4 × (từ, ảnh, âm) |
-| | Tổng kết | Tiêu đề, 3 ý |
-| **Task** (7) | 7 mẫu mốc 7 (Tự do, Reading, Listening, True / False, Điền chỗ trống, Nối cặp, Quiz tính điểm) **thêm ô thay** | Theo nội dung từng mẫu |
-| **Content Card** (3) | Ảnh + đoạn văn; Từ mới (từ, nghĩa, ảnh, âm); Hai cột so sánh | Chữ, ảnh, âm |
-| **Quiz Card** (4) | Chọn 1 có ảnh; Đúng / Sai 3 câu; Điền từ; Ghép ảnh – chữ | Câu hỏi, đáp án |
-| **Đối tượng khối nổi** (3) | Icon Note; Hình phóng to; Video xem nhanh | Chữ / ảnh / video của khối nổi |
-| **FreeQuiz** (2) | Chọn đáp án trên ảnh; Sắp xếp | Ảnh, đáp án |
-
-Mẫu chỉ ghép từ đối tượng và card **đã có** (như nguyên tắc mẫu hệ thống mốc 7), không thêm dạng card mới.
+**Nếu trễ, cắt theo thứ tự:** đợt 13 → đợt 12 → dạng 9, 12, 16 của đợt 7 (cần ô trống kiểu mới) → mẫu Layer Bài học của đợt 11. Phần cắt chuyển sang mốc sau, không đổi schema lại (đã khai ở đợt 1).
 
 ---
 
-## 5. Nguyên tắc chung áp cho mốc này
-- **Một chạm trong giờ học:** mốc 10 chỉ có việc trước giờ, không thêm thao tác trong giờ.
-- **Dữ liệu cá nhân:** không thu dữ liệu học sinh. Mẫu và tài nguyên của giáo viên lưu trên máy (IndexedDB), chỉ người dùng máy đó thấy, còn tới khi họ xóa.
-- **Trợ năng:** hộp thư viện, hộp điền ô thay, Ctrl K dùng được hoàn toàn bằng bàn phím (kéo thả có thay thế là Enter); nút chỉ có icon có nhãn.
-- **Hiệu năng:** ảnh thu nhỏ vẽ khi cuộn tới (không vẽ cả 22 + Mẫu của tôi một lúc); mở thư viện không chậm hơn thư viện card hiện nay.
-- **Số bước:** thêm vào `so-buoc-toi-da.json`: "mau-task" (chèn mẫu Task tới lúc điền ô đầu) ≤ 3, "ctrl-k-mau" ≤ 3. Các số cũ không được tăng.
+## 11. Nguyên tắc chung áp cho mốc này
+- **Một chạm trong giờ học:** việc mới khi dạy chỉ có Task chung (mở, đổi chế độ, xem bằng chứng, nghe), mỗi việc một chạm.
+- **Không thêm loại đối tượng.** Thêm khóa tùy chọn và preset; Task Card để sau.
+- **Không đụng bài cũ:** course cũ mở, chạy, chấm như trước; chỉ khác là tài nguyên trùng được gộp.
+- **Dữ liệu cá nhân:** không thu dữ liệu học sinh. Mẫu, tài nguyên, bằng chứng do giáo viên soạn, lưu trong course hoặc IndexedDB trên máy.
+- **Trợ năng:** thư viện, hộp điền, Ctrl K, đổi bố cục, gán bằng chứng dùng được bằng bàn phím (kéo thả có thay thế Enter); nút chỉ có icon có nhãn.
+- **Hiệu năng:** ảnh thu nhỏ vẽ khi cuộn tới; mở thư viện không chậm hơn thư viện card hiện nay.
+- **Số bước** (`so-buoc-toi-da.json`): "mau-task" ≤ 3, "ctrl-k-mau" ≤ 3, "goi-y-mau" (dán → chèn) ≤ 3, "mo-task-chung" khi dạy = 1. Số cũ không được tăng.
 
 ---
 
-## 6. Tự quyết đề nghị (ghi `LICH-SU.md` khi duyệt)
-- **T1.** Một `kind = "object"` cho mọi mẫu một đối tượng (khối nổi, FreeQuiz…), lọc theo `type` đối tượng gốc; thêm `kind = "slide"`. Lý do: ít loại, không phải đổi schema mỗi khi có đối tượng mới.
-- **T2.** Ô thay trỏ `obj` + `field` theo danh sách cố định, không dùng đường dẫn tự do. Lý do: kiểm được bằng schema, khó trỏ sai.
-- **T3.** Mẫu có sẵn nằm trong mã, không trong course; ảnh thu nhỏ vẽ thật theo theme thay vì ảnh chụp sẵn. Lý do: "mẫu theo theme của course" và không phải lưu ảnh.
-- **T4.** Gộp tài nguyên trùng bằng SHA-256 nội dung, trùng với cách đặt tên R2. Lý do: §11.6 "chỉ lưu một lần" và mốc 11 không đổi dạng.
-- **T5.** Ô thay của Mẫu của tôi do app tự đề xuất, người dùng bỏ tích. Lý do: không bắt người dùng hiểu "ô thay" mới lưu được mẫu.
-- **T6.** Một hộp Thư viện mẫu chung; 3 lối vào cũ giữ nguyên chỗ, chỉ mở hộp đã lọc. Lý do: điều kiện "không mất tính năng" và không làm tăng số bước đã đo ở mốc 9.
+## 12. Tự quyết đề nghị (ghi `LICH-SU.md` khi duyệt)
+- **T1.** Một `kind = "object"` cho mọi mẫu một đối tượng; thêm `slide`, `lesson`. Lý do: ít loại, không phải đổi schema mỗi khi có đối tượng mới.
+- **T2.** Ô thay trỏ `obj` + `field` theo danh sách cố định, hoặc `role` cho Task chung. Lý do: kiểm được bằng schema, khó trỏ sai.
+- **T3.** Mẫu cũ giữ trong mã, vào thư viện qua lớp bọc; mẫu mới là tệp JSON trong mã; ảnh thu nhỏ vẽ theo theme. Lý do: không chuyển dữ liệu cũ, không mất tính năng.
+- **T4.** Gộp tài nguyên trùng bằng SHA-256, trùng cách đặt tên R2. Lý do: §11.6 và mốc 11 không đổi dạng.
+- **T5.** Ô thay của Mẫu của tôi do app đề xuất, người dùng bỏ tích.
+- **T6.** Một hộp Thư viện mẫu chung; 3 lối vào cũ giữ chỗ, mở hộp đã lọc. Lý do: không tăng số bước đã đo ở mốc 9.
+- **T7.** Task chung là `TaskData.shared` trên layer Task, không thêm kiểu layer. Lý do: soạn y như Task (C4), dùng lại Block gốc, mẫu, ô thay.
+- **T8.** Task trỏ Task chung theo vai trò, không theo id. Lý do: Task trong thư viện dùng lại được giữa các bài.
+- **T9.** Task cũ và Task tự do không có `blocks`, không có ô đổi bố cục; chỉ Task tạo từ dạng phổ thông có. Lý do: chuyển cây tự do sang khối dễ sai, không đụng bài cũ.
+- **T10.** Present, Predict, Warm up… là icon khi không phải bài tập của sách; bước Apply mà trùng Task của sách thì Task đó mang số. Lý do: quy ước C7.
+- **T11.** Bố cục không khóa khi trình chiếu; ảnh có chú thích tùy chọn (đã nêu, chủ sản phẩm chưa phản đối).
+- **T12.** Ghim cạnh tự chuyển thành khung nổi khi màn hẹp. Lý do: màn điện thoại không đủ chỗ chia đôi.
+- **T13.** Gợi ý mẫu chỉ bằng luật, chạy trên máy. Lý do: C8; không gửi nội dung ra ngoài.
 
 ---
 
-## 7. Còn cần chủ sản phẩm chốt
-- **Q1. Ô thay của Mẫu của tôi:** đồng ý T5 (app đề xuất, người dùng bỏ tích)? Hay mẫu người dùng **không** có ô thay ở mốc này (chỉ mẫu có sẵn có)? Đề xuất: T5.
-- **Q2. Danh sách 22 mẫu** ở mục 4: thêm / bớt / đổi mẫu nào? Đặc biệt 3 mẫu slide.
-- **Q3. Thẻ:** mẫu có sẵn có thẻ cố định (môn, kỹ năng: "từ vựng", "nghe", "đọc"…); người dùng gắn thẻ tự do khi lưu Mẫu của tôi (ô gõ, cách bằng dấu phẩy). Đồng ý?
-- **Q4. Phạm vi:** giữ §12.2 và §12.3 ở đợt 8 của mốc này, hay tách sang mốc sau để mốc 10 gọn (6 đợt + đợt tay)? Đề xuất: giữ, làm cuối; nếu đợt 1–7 kéo dài thì tách.
-- **Q5. Gộp tài nguyên trùng ở course cũ** khi chuyển 9 → 10: tự gộp không hỏi (an toàn vì nội dung giống hệt)? Đề xuất: tự gộp, ghi số đã gộp vào thông báo mở bài.
+## 13. Còn cần chủ sản phẩm chốt
+- **Q1.** Danh mục mẫu cũ và mẫu mới: duyệt trong [tài liệu danh mục](https://claude.ai/artifact/TTvJcGGfYRjRsYKbdLRqVi) (cột Quyết định và 5 câu cuối tài liệu: ô thay cho 18 mẫu cũ; 8 mẫu mới, FreeQuiz 2 hay 6 kiểu; Block 7 hay 9 dạng theo `SPEC.md`; thẻ; tên mẫu Anh – Việt). Tài liệu hiện chưa có sửa đổi nào.
+- **Q2.** Ô thay của Mẫu của tôi theo T5? Đề xuất: đồng ý.
+- **Q3.** Sửa lại ô thay sau khi chèn: chỉ hộp thoại lúc chèn, hay thêm mục "Nội dung mẫu" trong Panel để sửa sau? Đề xuất: cả hai (đợt 2 lớn hơn).
+- **Q4.** Gộp tài nguyên trùng ở course cũ khi chuyển 9 → 10: tự gộp, báo số đã gộp? Đề xuất: tự gộp.
+- **Q5.** Giữ cả 20 dạng trong mốc 10 (dạng 9, 12, 16 làm cuối đợt 7, cắt được nếu trễ)? Đề xuất: giữ.
+- **Q6.** Một Layer có nhiều Task chung không (ví dụ hội thoại + bài đọc)? Đề xuất: cho phép, tối đa 4.
+- **Q7.** "Chấp nhận câu này" ngay lúc dạy (thêm biến thể vào đáp án khi học sinh gõ đúng mà chưa khai báo)? Đề xuất: để mốc sau (cần giao diện trên màn dạy).
+- **Q8.** CSS của Task (§12.3): giữ cấm `url()`, hay cho `url(asset:…)`? Đề xuất: giữ cấm ở mốc 10.
+- **Q9.** Các sửa app đã nêu, chưa đưa vào mốc 10: con co theo cỡ Hình, kéo thả vào Hình (hạn chế 0.7.32), khung cắt ảnh thẻ Ghép, kéo thả cho `order`, hình bong bóng thoại. Đề xuất: mốc sau, ghi "Đề nghị sửa đặc tả".
+- **Q10.** Task Card: danh sách và mốc làm (chủ sản phẩm chọn sau). Mốc 10 chỉ chừa `TaskData.card`. Trò chơi bảng hai phía, hai thiết bị: mốc 16.
