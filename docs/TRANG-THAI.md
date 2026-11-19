@@ -5,18 +5,15 @@
 
 ## Bàn giao
 - **Phiên bản app:** `0.9.3` (mốc 9 đợt 3). Bản đã kiểm xanh gần nhất: `0.9.3` (đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503; typecheck sạch; 18/11/2026).
-- **Mốc:** 0–8 xong (mốc 8 duyệt đóng 18/11/2026). **Mốc 9 đang làm**: kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-9.md` bản 3 đã duyệt (phương án Y kèm điều kiện không mất tính năng; Q2–Q4 đồng ý). `SPEC.md` bản 2.2.
+- **Mốc:** 0–9 xong (mốc 8 duyệt đóng 18/11/2026; **mốc 9 duyệt đóng 19/11/2026**, chủ sản phẩm nói "mốc 9 coi như xong"; đợt 4 dựng bài mẫu 15 phút do chủ sản phẩm coi là xong, chưa có số đo ghi lại). **Mốc 10 chưa bắt đầu code**: đang chờ lệnh "code". `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 26, 18/11/2026):** lệnh "code lần lượt tất cả các đợt": `0.9.1` bộ đo bước (`e2e/buoc.ts`, `e2e/m9-do-buoc.spec.ts`, `docs/DO-BUOC-MOC-9.md`); `0.9.2` bỏ nút Cơ bản ↔ Nâng cao (mục gập "Hiệu ứng chữ", `e2e/m9-panel-y.spec.ts`, sửa 3 kiểm cũ); `0.9.3` giới hạn bước (`e2e/so-buoc-toi-da.json`) và khóa schema (`docs/schema/khoa-schema.json`, `src/schemaLock.test.ts`). Chi tiết `LICH-SU.md`, mục "Đợt 0.9.1"…"Đợt 0.9.3".
 
 ## Việc dở dang (bước kế tiếp)
-1. (Xong 18/11/2026) Chạy test `0.9.3` xanh; số đo thật đã điền `docs/DO-BUOC-MOC-9.md` (11/11 khớp số đếm tay, không thao tác nào dài bất thường).
-2. **Đợt 4 (tay):** một giáo viên chưa dùng app dựng bài mẫu chuẩn (1 slide, 1 bài học, 3 Task, 1 FreeQuiz) trong 15 phút, sau khi test xanh (Q3).
-3. Duyệt đóng mốc 9 sau đợt 4.
-   (Đã xong: duyệt tự quyết và sửa `SPEC.md` 8.5 / 8.5.1, 18/11/2026.)
-4. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (đã xác nhận làm sau được, không đổi schema).
+1. **Mốc 10** (kế hoạch bản 2, `docs/DE-XUAT-KE-HOACH-MOC-10.md`): chờ lệnh "code"; đợt 1 `0.10.1` (schema 10, hàm chuyển 9 → 10, Mẫu của tôi sang IndexedDB).
+2. Đề nghị sửa đặc tả từ phiên 27 (quy ước số / icon, Task chung, thẻ, chấm có biến thể, bố cục, gợi ý mẫu, Block 7 so với 9 dạng) chưa ghi vào `LICH-SU.md`; ghi khi "đóng phiên".
+3. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (làm sau được, không đổi schema; kế hoạch mốc 10 Q9 để mốc sau).
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- Tự quyết mốc 9 và sửa `SPEC.md` 8.5 / 8.5.1 đã duyệt 18/11/2026.
 - **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 2 (phiên 27, 19/11/2026): thêm Task chung, quy ước số / icon, 20 dạng Task phổ thông, tùy biến thay đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, gợi ý mẫu; 13 đợt + 2 đợt tay. Q1–Q10 đã tự quyết theo đề xuất (mục 13), kèm T1–T15; chủ sản phẩm kiểm lại khi mốc 10 xong. Chỉ code sau khi đóng mốc 9 và có lệnh "code".
 
 ## Thảo luận chưa chốt
