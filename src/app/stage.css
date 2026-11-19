@@ -75,6 +75,7 @@
 .ov-marquee,
 .ov-guide,
 .ov-space,
+.ov-split,
 .ov-warn {
   position: absolute;
   box-sizing: border-box;
