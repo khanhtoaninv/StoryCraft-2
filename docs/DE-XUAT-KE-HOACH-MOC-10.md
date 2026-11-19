@@ -62,7 +62,7 @@ Bản mẫu là trang web mô phỏng, chưa chạy trong app, chưa thử máy 
 | Ctrl K (§8.9), sửa Task bằng code (§12.3) | Chưa có | Toàn bộ |
 | Liên kết hai chiều (§12.2) | Bấm card → Panel nhảy đúng mục | Rà đủ 4 ý; liên kết Task ↔ Task chung khi dạy |
 
-**Mức đáp ứng 20 dạng phổ thông bằng đối tượng hiện có:** 12 đủ ngay, 5 cần mở nhỏ, 3 chưa có (mục 6). Cả 8 chỗ thiếu đều giải bằng tùy biến (mục 7).
+**Mức đáp ứng 20 dạng phổ thông bằng đối tượng hiện có:** 11 dạng dựng ngay, 9 dạng cần thêm một tùy biến nhỏ (mục 6, cột "Cần thêm"). Mọi chỗ thiếu đều giải bằng tùy biến (mục 7).
 
 ---
 
@@ -141,30 +141,30 @@ Bản mẫu là trang web mô phỏng, chưa chạy trong app, chưa thử máy 
 
 ## 6. 20 dạng Task phổ thông
 
-Ký hiệu: ✓ đủ bằng đối tượng hiện có; ◐ cần tùy biến nhỏ (mục 7); ✚ cần tùy biến mới.
+Cột "Cần thêm": "—" là dựng được ngay bằng đối tượng hiện có; còn lại là tùy biến nhỏ ở mục 7.
 
-| # | Dạng | Dấu vân tay (nội dung đầu vào) | Mức | Dựng trên |
+| # | Dạng | Dấu vân tay (nội dung đầu vào) | Dựng trên | Cần thêm |
 |---|---|---|---|---|
-| 1 | Trắc nghiệm một đáp án | Câu hỏi + A/B/C/D | ✓ | Quiz Card |
-| 2 | Chọn nhiều đáp án | Câu hỏi + nhiều dòng, nhiều đáp án đúng | ✓ | Quiz Card |
-| 3 | Đúng / Sai / Không có thông tin | Danh sách câu + T/F (NG) | ◐ nhãn 3 ô | Quiz Card |
-| 4 | Trả lời câu hỏi ngắn | Câu hỏi + đáp án mẫu | ◐ từ khóa | Quiz Card Viết / Text Entry |
-| 5 | Nối tiêu đề với đoạn | Tiêu đề i, ii… + đoạn A, B… | ◐ tô mục tiêu | Quiz Card Ghép + Task chung |
-| 6 | Hoàn thành ghi chú / bảng | Ghi chú hoặc bảng có `___` | ✓ | Block lưới + FreeQuiz Điền |
-| 7 | Điền chỗ trống gõ tay | Câu có `___` | ✓ | Quiz Card Điền |
-| 8 | Điền từ trong khung | Khung từ + đoạn có `___` | ✓ | Quiz Card kéo từ vào chỗ trống |
-| 9 | Khoanh từ đúng trong câu | Câu có `(a / b)` | ✚ ô trống kiểu chọn | Text + FreeQuiz |
-| 10 | Nối cặp | Hai cột | ✓ | Quiz Card Ghép |
-| 11 | Phân loại vào nhóm | Danh sách mục + tên nhóm | ✓ | Quiz Card / FreeQuiz `sort` |
-| 12 | Tìm và sửa lỗi | Câu sai + câu đúng | ✚ ô trống kiểu sửa lỗi | Text + FreeQuiz |
-| 13 | Viết lại / hoàn thành câu | Câu gốc → câu đích | ◐ từ khóa | Quiz Card Viết |
-| 14 | Sắp từ thành câu | Một câu đúng (app xáo từ) | ✓ | FreeQuiz `order` / Quiz Card |
-| 15 | Sắp câu thành đoạn | Các câu đánh số | ✓ | FreeQuiz `order` |
-| 16 | Sắp chữ cái thành từ | Một từ | ✚ đơn vị ký tự | FreeQuiz `order` |
-| 17 | Nghe và chọn hình / tick | Audio + hình hoặc từ | ✓ | Quiz Card nghe và chọn |
-| 18 | Nghe và chép chính tả | Audio + câu chuẩn | ✓ (chấm đúng, tắt "bỏ qua") | Audio + Text Entry |
-| 19 | Nói theo gợi ý | Tranh / gợi ý | ◐ đồng hồ Task | Hình + Text + `timer` |
-| 20 | Viết đoạn theo đề | Đề + từ gợi ý + bài mẫu | ✓ (từ khóa nếu chấm) | Text + Icon Note bài mẫu |
+| 1 | Trắc nghiệm một đáp án | Câu hỏi + A/B/C/D | Quiz Card | — |
+| 2 | Chọn nhiều đáp án | Câu hỏi + nhiều dòng, nhiều đáp án đúng | Quiz Card | — |
+| 3 | Đúng / Sai / Không có thông tin | Danh sách câu + T/F (NG) | Quiz Card | Nhãn lựa chọn 3 ô |
+| 4 | Trả lời câu hỏi ngắn | Câu hỏi + đáp án mẫu | Quiz Card Viết / Text Entry | Từ khóa, biến thể |
+| 5 | Nối tiêu đề với đoạn | Tiêu đề i, ii… + đoạn A, B… | Quiz Card Ghép + Task chung | Tô mục tiêu khi chọn |
+| 6 | Hoàn thành ghi chú / bảng | Ghi chú hoặc bảng có `___` | Block lưới + FreeQuiz Điền | — |
+| 7 | Điền chỗ trống gõ tay | Câu có `___` | Quiz Card Điền | — |
+| 8 | Điền từ trong khung | Khung từ + đoạn có `___` | Quiz Card kéo từ vào chỗ trống | — |
+| 9 | Khoanh từ đúng trong câu | Câu có `(a / b)` | Text + FreeQuiz | Ô trống kiểu chọn trong câu |
+| 10 | Nối cặp | Hai cột | Quiz Card Ghép | — |
+| 11 | Phân loại vào nhóm | Danh sách mục + tên nhóm | Quiz Card / FreeQuiz `sort` | — |
+| 12 | Tìm và sửa lỗi | Câu sai + câu đúng | Text + FreeQuiz | Ô trống kiểu sửa lỗi |
+| 13 | Viết lại / hoàn thành câu | Câu gốc → câu đích | Quiz Card Viết | Từ khóa, biến thể |
+| 14 | Sắp từ thành câu | Một câu đúng (app xáo từ) | FreeQuiz `order` / Quiz Card | — |
+| 15 | Sắp câu thành đoạn | Các câu đánh số | FreeQuiz `order` | — |
+| 16 | Sắp chữ cái thành từ | Một từ | FreeQuiz `order` | Đơn vị sắp xếp: ký tự |
+| 17 | Nghe và chọn hình / tick | Audio + hình hoặc từ | Quiz Card nghe và chọn | — |
+| 18 | Nghe và chép chính tả | Audio + câu chuẩn | Audio + Text Entry | Tắt phần "bỏ qua" (chấm đúng) |
+| 19 | Nói theo gợi ý | Tranh / gợi ý | Hình + Text | Đồng hồ Task |
+| 20 | Viết đoạn theo đề | Đề + từ gợi ý + bài mẫu | Text + Icon Note bài mẫu | — (thêm từ khóa nếu muốn chấm) |
 
 **Ngoài bộ dạng phổ thông (Task Card, chọn sau):** ô chữ, tìm từ ẩn, thẻ bốc ngẫu nhiên, trò chơi bảng hai phía, bảng tính điểm, bình chọn.
 
