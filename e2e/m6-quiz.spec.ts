@@ -427,7 +427,7 @@ test('Panel Quiz Card có mục Câu, Chấm', async ({ page }) => {
 test('thư viện Quiz Card: 5 dạng; mỗi mẫu chèn được và hợp lệ', async ({ page }) => {
   await createCourse(page);
   await tool(page, 'Quiz Card').click();
-  await expect(library(page).getByRole('tab')).toHaveText([
+  await expect(library(page).getByRole('tablist', { name: 'Dạng' }).getByRole('tab')).toHaveText([
     'Chọn đáp án',
     'Ghép và kéo thả',
     'Điền, gõ, viết',

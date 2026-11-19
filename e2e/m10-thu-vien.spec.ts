@@ -36,7 +36,7 @@ async function saveCard(page: Page, name: string) {
 }
 async function insertPreset(page: Page, preset: string) {
   await tool(page, 'Content Card').click();
-  await lib(page).locator(`[data-preset="${preset}"]`).click();
+  await lib(page).locator(`button.cl-item[data-preset="${preset}"]`).click();
   await expect(lib(page)).toHaveCount(0);
 }
 
@@ -103,7 +103,7 @@ test('Mẫu của tôi: đổi tên, gắn thẻ (trùng khác hoa thường dù
   await createCourse(page);
   await insertPreset(page, 'media-vertical');
   await saveCard(page, 'Mẫu A');
-  await insertPreset(page, 'info-number');
+  await insertPreset(page, 'media-horizontal');
   await saveCard(page, 'Mẫu B');
   const [a, b] = (await course(page)).templates;
 
@@ -167,7 +167,7 @@ test('bàn phím: ô tìm → Tab tới mẫu → Enter chèn; Task cần Layer 
   await kindTab(page, 'Task').click();
   const reading = lib(page).locator('[data-key="sys:reading"]');
   await expect(reading).toHaveAttribute('aria-disabled', 'true');
-  await reading.click();
+  await reading.click({ force: true });
   await expect(lib(page)).toBeVisible();
   await page.keyboard.press('Escape');
 
@@ -184,7 +184,7 @@ test('bàn phím: ô tìm → Tab tới mẫu → Enter chèn; Task cần Layer 
 test('kéo mẫu từ thư viện vào khung: chèn tại chỗ thả', async ({ page }) => {
   await createCourse(page);
   await tool(page, 'Quiz Card').click();
-  const src = lib(page).locator('[data-preset="choice-abcd"]');
+  const src = lib(page).locator('button.cl-item[data-preset="choice-abcd"]');
   const from = (await src.boundingBox())!;
   const box = (await canvas(page).boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);

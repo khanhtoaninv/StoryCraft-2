@@ -56,7 +56,7 @@ async function preview(page: Page) {
 test('thư viện Content Card: 5 dạng và Mẫu của tôi; chèn mẫu "Ảnh trên"', async ({ page }) => {
   await createCourse(page);
   await tool(page, 'Content Card').click();
-  await expect(library(page).getByRole('tab')).toHaveText([
+  await expect(library(page).getByRole('tablist', { name: 'Dạng' }).getByRole('tab')).toHaveText([
     'Card ảnh',
     'Card thông tin',
     'So sánh',

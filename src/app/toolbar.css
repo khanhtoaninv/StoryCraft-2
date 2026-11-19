@@ -285,7 +285,7 @@
   border-radius: 999px;
   background: var(--ui-surfaceAlt);
   color: var(--ui-textMuted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .tl-actions {
   display: flex;

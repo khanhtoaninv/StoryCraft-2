@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.10.7: mốc 10 đợt 4, Thư viện tài nguyên (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+## Đợt 0.10.7: mốc 10 đợt 4, Thư viện tài nguyên (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 10 (đợt 4), SPEC §11.6. Không đổi schema.
 - **Hộp "Thư viện tài nguyên" (`src/app/AssetLibrary.tsx`, mới):** mở từ menu course "Thư viện tài nguyên…". Lưới ảnh / âm / video (thẻ lọc Tất cả, Ảnh, Âm, Video kèm số), mỗi ô: xem trước (ảnh, khung video, biểu tượng âm; vẽ khi cuộn tới), tên, cỡ, "Dùng ở N chỗ" / "Không dùng"; nút Nơi dùng (danh sách, bấm một nơi thì tới slide, layer và chọn đối tượng), Đổi tên, Xóa (tắt khi đang dùng). Thanh trên: Tải lên… (nhiều tệp), "Xóa mọi tài nguyên không dùng (n)".
 - **Nơi dùng (`src/core/assetUsage.ts`, mới):** `assetUsage`, `unusedAssets`: tìm `asset:<id>` ở theme, thuộc tính slide, trigger, thùng rác của slide, thuộc tính layer, đối tượng (kể cả trong HTML), Mẫu của tôi trong course.
@@ -16,7 +16,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 10 (đợt 4), SPEC §11.6. Không đổ
   4. Xóa tài nguyên hoàn tác được (một bước) như mọi sửa course.
 - **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):** §11.6 ghi rõ: mở từ menu course; nơi dùng gồm cả mẫu trong course, thùng rác slide, theme; tài nguyên đang dùng không có nút xóa; "Xóa mọi tài nguyên không dùng" hỏi kèm số và danh sách.
 
-## Đợt 0.10.6: mốc 10 đợt 3, Thư viện mẫu chung (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+## Đợt 0.10.6: mốc 10 đợt 3, Thư viện mẫu chung (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 8.4, 10 (đợt 3), T3, T6, T14. Không đổi schema.
 - **Hộp "Thư viện mẫu" (`src/app/TemplateLibrary.tsx`, mới; thay `CardLibrary` và bảng chọn Block):** cột loại (Tất cả, Slide, Bài học, Task, Content Card, Quiz Card, Đối tượng, Block); ô tìm (tên, thẻ, nội dung; không phân biệt hoa thường và dấu); thanh lọc theo nhóm thẻ (kỹ năng, dạng bài, cấp, hành trình, tự do; chỉ hiện thẻ đang có ở loại đang xem; chọn nhiều thẻ = phải có đủ); hai nhóm "Mẫu có sẵn" / "Mẫu của tôi". Loại Content Card / Quiz Card giữ hàng thẻ con theo dạng và "Mẫu của tôi (n)" như thư viện cũ (khi đang tìm / lọc thì hiện cả hai nhóm). Ảnh thu nhỏ vẽ theo theme khi cuộn tới (IntersectionObserver): card / quiz vẽ thật, Block vẽ sơ đồ, Task dựng thử trong khung bài học, mẫu nhiều đối tượng vẽ thật.
 - **Chèn:** bấm hoặc Enter (ô tìm được chọn sẵn, Tab tới mẫu); kéo mẫu vào khung (hộp ẩn khi bắt đầu kéo để thả được, thả xong đóng). Mẫu Task chèn vào Layer Bài học đang mở (hoặc bài học của Task đang mở); không có thì mẫu Task mờ.
@@ -25,6 +25,7 @@ Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 8.4, 10 (đợt 3), T3, T6, T14. Không 
 - **Lối vào cũ:** nút Content Card, Quiz Card, Block (cả nút chính lẫn ▾) mở thư viện đã lọc loại; số bước không đổi (mở + chọn = 2). Nút Block vẫn kéo vào khung được (Block trống).
 - **Thẻ và tìm (`src/core/templateTags.ts`, mới):** `parseFreeTags`, `distinctTags`, `matchesQuery`, `contentText`, `hasTags`. Icon `tag` mới. Ô nhập của hộp thoại chung nhận `options` (danh sách gợi ý).
 - **Kiểm:** `src/core/templateTags.test.ts` (5 ca); `e2e/m10-thu-vien.spec.ts` (5 ca: lối vào lọc sẵn + 57 mẫu; tìm tên / nội dung / không dấu + lọc thẻ; đổi tên, gắn thẻ trùng hoa thường, lọc, xóa; bàn phím + Task cần bài học; kéo thả). Kiểm cũ đổi theo hộp mới: `card-library` → `template-library`; bảng Block (`block-picker`, `menuitem`) → mục của thư viện; `pickFromSplit(…, 'Block', …)` chọn trong thư viện. Chưa chạy.
+- **Kết quả chạy test (0.10.6 và 0.10.7):** đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522. Lỗi tìm ra và sửa: (a) cỡ chữ thẻ nhỏ 11 px trái quy tắc UI ≥ 12 px (`toolbar.css`); (b) kiểm cũ `m6-card`, `m6-quiz` đếm mọi tab trong hộp: nay chỉ đếm hàng "Dạng"; (c) kiểm mới: chọn mẫu bằng `button.cl-item[data-preset]` (ảnh thu nhỏ card cũng mang `data-preset`), mẫu cùng tab dạng, bấm mẫu Task đang mờ phải ép (`force`).
 - **Tự quyết (chờ duyệt):**
   1. Mỗi đợt của kế hoạch một số bản dù một lệnh "code" làm hai đợt (`0.10.6` đợt 3, `0.10.7` đợt 4). Lý do: một đợt một bản để đối chiếu kế hoạch.
   2. "3 lối vào cũ" = nút Content Card, Quiz Card, Block. Bảng chọn mẫu Task ("+ Task", "Áp mẫu") giữ nguyên vì "Áp mẫu" thay nội dung Task đang có, khác chèn. Lý do: không tăng số bước đã đo ở mốc 9.
@@ -1824,5 +1825,5 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 29): `0.10.3` tay kéo cho Block gốc Task đang khóa; đã chạy test xanh (đơn vị 510/510, máy chủ 15/15, trình duyệt 507/507).
 - 19/11/2026 (phiên 30): `0.10.4` mốc 10 đợt 1: dữ liệu bản 10, gộp tài nguyên trùng, Mẫu của tôi sang IndexedDB kèm tài nguyên; đã chạy test xanh (đơn vị 522/522, máy chủ 15/15, trình duyệt 511/511).
 - 19/11/2026 (phiên 30): `0.10.5` mốc 10 đợt 2: ô thay của mẫu, hộp "Điền nội dung", Panel "Nội dung mẫu"; đã chạy test xanh (đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514).
-- 19/11/2026 (phiên 30): `0.10.6` mốc 10 đợt 3: Thư viện mẫu chung (cột loại, tìm, lọc thẻ, đổi tên, gắn thẻ, kéo thả; 3 lối vào cũ mở đã lọc); chưa chạy test.
-- 19/11/2026 (phiên 30): `0.10.7` mốc 10 đợt 4: Thư viện tài nguyên (lưới, tải lên, đổi tên, nơi dùng, xóa tài nguyên không dùng); chưa chạy test.
+- 19/11/2026 (phiên 30): `0.10.6` mốc 10 đợt 3: Thư viện mẫu chung (cột loại, tìm, lọc thẻ, đổi tên, gắn thẻ, kéo thả; 3 lối vào cũ mở đã lọc); đã chạy test xanh (đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522).
+- 19/11/2026 (phiên 30): `0.10.7` mốc 10 đợt 4: Thư viện tài nguyên (lưới, tải lên, đổi tên, nơi dùng, xóa tài nguyên không dùng); đã chạy test xanh (đơn vị 535/535, máy chủ 15/15, trình duyệt 522/522).
