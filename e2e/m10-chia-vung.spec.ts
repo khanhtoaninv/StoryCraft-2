@@ -193,5 +193,5 @@ test('0.10.3: Block gốc của Task (khóa) vẫn có tay chia vùng của con 
   expect(root.locked).toBe(true);
   // Đường chia dọc giữa Content Card và Quiz Card (Block "Nội dung" bên trong).
   await expect(handles(page)).toHaveCount(1);
-  await expect(page.locator('.ov-gap').first()).toBeVisible();
+  await expect(page.getByTestId('handle-gap')).toBeVisible();
 });
