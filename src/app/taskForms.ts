@@ -190,7 +190,7 @@ export class FormBuilder {
   orderText(name: string, text: string, lines = 1) {
     const o = this.add('text', name, 'questions', {
       text,
-      h: Math.round((lines > 1 ? 150 + 110 * lines : 190) * this.u),
+      h: Math.round((lines > 1 ? 100 + 80 * lines : 190) * this.u),
       sizing: { w: 'fill', h: 'fixed' },
     });
     this.slot(name, o, 'text');
@@ -241,12 +241,13 @@ const stage = (value: string): TemplateTag => ({ group: 'stage', value });
 const PRACTICE = stage('Practice');
 
 const BEN =
-  '<p>Ben has a small dog called Max. Max is brown and white. Every morning, Ben walks Max in the park near his house. Max loves playing with a red ball.</p>';
+  'Ben has a small dog called Max. Max is brown and white. Every morning, Ben walks Max in the park near his house. Max loves playing with a red ball.';
+// Text chỉ hiểu thẻ chữ (<b>, <i>…); xuống dòng bằng \n (không dùng <p>).
 const PANDA = [
-  '<p><b>A</b> Giant pandas live in the mountains of central China. The forests there are cool and wet.</p>',
-  '<p><b>B</b> Pandas eat bamboo for about twelve hours a day. An adult panda can eat 12 kilograms of it.</p>',
-  '<p><b>C</b> A baby panda is very small. At birth, it is pink and has no fur.</p>',
-].join('');
+  '<b>A</b> Giant pandas live in the mountains of central China. The forests there are cool and wet.',
+  '<b>B</b> Pandas eat bamboo for about twelve hours a day. An adult panda can eat 12 kilograms of it.',
+  '<b>C</b> A baby panda is very small. At birth, it is pink and has no fur.',
+].join('\n');
 
 // ---------- 20 dạng (kế hoạch mục 6) ----------
 
@@ -375,7 +376,7 @@ export const TASK_FORMS: TaskForm[] = [
       b.prompt('Read about Lan. Complete the notes.');
       b.passage(
         'Bài đọc',
-        "<p>Hi! My name's Lan. I'm eleven years old and I live in Da Nang. My favourite subject is English. After school, I play badminton with my brother.</p>",
+        "Hi! My name's Lan. I'm eleven years old and I live in Da Nang. My favourite subject is English. After school, I play badminton with my brother.",
       );
       b.quiz(
         'fill-cloze',
@@ -550,7 +551,7 @@ export const TASK_FORMS: TaskForm[] = [
       b.prompt('Put the sentences in order to make a story.');
       const t = b.orderText(
         'Các câu',
-        '<p>Tom woke up late.</p><p>He ran to the bus stop.</p><p>The bus had already left.</p><p>So he walked to school.</p>',
+        'Tom woke up late.\nHe ran to the bus stop.\nThe bus had already left.\nSo he walked to school.',
         4,
       );
       b.freeQuiz([orderQ(t, 'line')]);
@@ -634,7 +635,7 @@ export const TASK_FORMS: TaskForm[] = [
       b.prompt('Look at the picture. Talk about it for one minute.');
       b.passage(
         'Gợi ý',
-        '<p>• What can you see in the picture?</p><p>• Where are the people?</p><p>• What are they doing?</p><p>• Do you like this place? Why?</p>',
+        '• What can you see in the picture?\n• Where are the people?\n• What are they doing?\n• Do you like this place? Why?',
         'Gợi ý',
         CUES,
       );
@@ -658,13 +659,13 @@ export const TASK_FORMS: TaskForm[] = [
       b.prompt('Write a short paragraph (40–50 words) about your best friend.');
       b.passage(
         'Từ gợi ý',
-        '<p><b>Useful words:</b> name, age, looks like, kind, funny, likes, together, every weekend</p>',
+        '<b>Useful words:</b> name, age, looks like, kind, funny, likes, together, every weekend',
         'Từ gợi ý',
         CUES,
       );
       b.note(
         'Bài mẫu',
-        '<p>My best friend is Nam. He is eleven years old. He is tall and has short black hair. Nam is kind and very funny. He likes reading comics and playing chess. We play together every weekend.</p>',
+        'My best friend is Nam. He is eleven years old. He is tall and has short black hair. Nam is kind and very funny. He likes reading comics and playing chess. We play together every weekend.',
       );
     },
   },

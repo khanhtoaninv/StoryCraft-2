@@ -142,7 +142,7 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
         style: { ...H2, size: 'XL' },
       });
       const list = k.obj('text', 'Mục tiêu', [x, frame.h * 0.1 + k.px(150), w, frame.h * 0.55], {
-        text: '<p>✔ learn six new words about food</p><p>✔ talk about what we like to eat</p><p>✔ read a short text about healthy snacks</p>',
+        text: '✔ learn six new words about food\n✔ talk about what we like to eat\n✔ read a short text about healthy snacks',
         style: { ...CARD, size: 'L' },
       });
       k.slot('Tiêu đề', title, 'text');
@@ -165,7 +165,7 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
         style: { ...H2, size: 'XL' },
       });
       const list = k.obj('text', 'Ý chính', [x, frame.h * 0.1 + k.px(150), w, frame.h * 0.42], {
-        text: '<p>• New words: apple, banana, carrot, milk</p><p>• I like … / I don’t like …</p>',
+        text: '• New words: apple, banana, carrot, milk\n• I like … / I don’t like …',
         style: { ...CARD, size: 'L' },
       });
       const hw = k.obj('text', 'Bài về nhà', [x, frame.h * 0.78, w, k.px(80)], {

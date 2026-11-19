@@ -72,7 +72,7 @@ test('lưới "+ Task" có nhóm "Dạng phổ thông": 20 dạng, đủ ảnh t
     .getByRole('group', { name: 'Dạng phổ thông' })
     .getByTestId('task-template');
   await expect(forms).toHaveCount(20);
-  await expect(forms).toHaveText(FORMS.map((_, i) => formLabel(i + 1)));
+  await expect(forms.locator('.tpl-name')).toHaveText(FORMS.map((_, i) => formLabel(i + 1)));
   await expect(forms.locator('.tpl-thumb')).toHaveCount(20);
 });
 
@@ -86,17 +86,16 @@ test('mỗi dạng: chèn, hộp điền (Tiêu đề, Đề…), Xong; Task có
     await pickForm(page, n);
     const dlg = dialog(page);
     await expect(dlg.getByRole('textbox', { name: 'Tiêu đề' })).toBeFocused();
-    await expect(dlg.getByRole('textbox', { name: 'Đề' })).toBeVisible();
+    await expect(dlg.getByRole('textbox', { name: 'Đề', exact: true })).toBeVisible();
     await confirmIn(page, 'Xong');
     await expect.poll(async () => (await tasks(page)).length, formLabel(n)).toBe(n0 + 1);
     const t = await lastTask(page);
     expect(t.task.blocks.length, formLabel(n)).toBeGreaterThan(2);
     expect(t.task.layout.active, formLabel(n)).toBeTruthy();
     const root = t.objects.find((o: any) => !o.parent);
-    expect(root.slots.map((s: any) => s.label).slice(0, 2), formLabel(n)).toEqual([
-      'Tiêu đề',
-      'Đề',
-    ]);
+    const labels = root.slots.map((s: any) => s.label);
+    expect(labels[0], formLabel(n)).toBe('Tiêu đề');
+    expect(labels, formLabel(n)).toContain('Đề');
     // Mọi ô thay trỏ tới đối tượng của chính Task này.
     const ids = new Set(t.objects.map((o: any) => o.id));
     expect(

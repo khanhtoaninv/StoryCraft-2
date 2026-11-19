@@ -4,15 +4,15 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.10` (mốc 10 đợt 7, **chưa chạy test**). Bản đã kiểm xanh gần nhất: `0.10.9` (đơn vị 559/559, máy chủ 15/15, trình duyệt 534/534; 19/11/2026).
+- **Phiên bản app:** `0.10.10` (mốc 10 đợt 7). Đã kiểm xanh: đơn vị 590/590, máy chủ 15/15, trình duyệt 542/542 (19/11/2026).
 - **Mốc:** 0–9 xong (mốc 9 duyệt đóng 19/11/2026). **Mốc 10 đang làm**: `0.10.1` (nhãn Text, tay chia vùng), `0.10.2`, `0.10.3` (tay kéo Block), `0.10.4`–`0.10.10` (đợt 1–7 của kế hoạch). `SPEC.md` bản 2.2.
-- **Việc gần nhất (phiên 31, 19/11/2026):** `0.10.10` đợt 7: 20 dạng Task phổ thông (`taskForms.ts`; nhóm "Dạng phổ thông" ở "+ Task"; ô "Các câu hỏi" viết bằng chữ, `questionText.ts`; bố cục "Bài đọc trái"; FreeQuiz sắp theo dòng; trình bày chung theo token theme) và 8 mẫu mới (3 slide, 3 đối tượng có khối nổi, 2 FreeQuiz). Đã commit cục bộ, chưa đẩy. Chi tiết: `LICH-SU.md` "Đợt 0.10.10". Phiên 30: `0.10.4`–`0.10.9`.
+- **Việc gần nhất (phiên 31, 19/11/2026):** `0.10.10` đợt 7: 20 dạng Task phổ thông (`taskForms.ts`; nhóm "Dạng phổ thông" ở "+ Task"; ô "Các câu hỏi" viết bằng chữ, `questionText.ts`; bố cục "Bài đọc trái"; FreeQuiz sắp theo dòng; trình bày chung theo token theme) và 8 mẫu mới (3 slide, 3 đối tượng có khối nổi, 2 FreeQuiz). Đã đẩy và gộp `main`. Chạy test tìm ra lỗi hiện thẻ `<p>` (Text không hiểu `<p>`), đã sửa. Chi tiết: `LICH-SU.md` "Đợt 0.10.10". Phiên 30: `0.10.4`–`0.10.9`.
 
 ## Việc dở dang (bước kế tiếp)
 0. **Kiểm tay `0.10.3`:** đường chia của Block lồng nhau; tay Lề, Khoảng cách của Block gốc Task; Block mới lề 5.
 1. **Kiểm tay `0.10.4`:** mẫu card có ảnh dùng ở course khác sau khi mở lại trình duyệt; course bản 9 có ảnh trùng báo đã gộp. `sync.test.ts` #4 thỉnh thoảng nhiễu thời gian.
 1a. **Kiểm tay `0.10.5`–`0.10.9`:** ô thay; Thư viện mẫu; Thư viện tài nguyên; chấm có biến thể, đồng hồ Task; đổi bố cục Task "Ảnh + câu hỏi".
-1b. **"chạy test" cho `0.10.10`** (kiểm mới: `questionText.test.ts`, `taskForms.test.ts`, `e2e/m10-dang-pho-thong.spec.ts`, "mau-task" ở `m9-do-buoc`; sửa `m10-thu-vien` 86 mẫu). Rồi kiểm tay: chèn vài dạng, điền "Các câu hỏi", xem trình bày trên máy chiếu. Đợt kế: "tay A" rồi đợt 8 (gợi ý mẫu từ nội dung) = `0.10.11`.
+1b. **Kiểm tay `0.10.10`:** chèn vài dạng, điền "Các câu hỏi", xem trình bày trên máy chiếu. Đợt kế: "tay A" rồi đợt 8 (gợi ý mẫu từ nội dung) = `0.10.11`.
 2. Chủ sản phẩm duyệt đề nghị sửa đặc tả phiên 27–30 (`LICH-SU.md`) trước khi áp vào `SPEC.md`; chọn danh sách Task Card; chốt Block 7 so với 9 dạng.
 3. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (làm sau, không đổi schema; kế hoạch mốc 10 Q9 để mốc sau).
 
@@ -35,4 +35,4 @@
 
 ## Git
 - Nhánh làm việc phiên 31: `claude/eager-einstein-apo2v8` (phiên 30: `claude/blissful-johnson-5k6cwe`, đã gộp `origin/main` tới `0.10.9`).
-- **Local `main` lệch `origin/main`:** local có 50 commit (từ mốc 7, ví dụ `6150457`) không có trên `origin/main`; `origin/main` có 50 commit khác (từ `09771a8`, mốc 10). Chưa xử lý; cần chủ sản phẩm chọn: giữ `origin/main` làm chuẩn, hay khôi phục lịch sử local.
+- `main` và `origin/main` trùng nhau (đóng phiên 31 gộp nhanh, không lệch).
