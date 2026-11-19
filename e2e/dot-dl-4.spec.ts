@@ -90,7 +90,7 @@ test('3. "Lưu vào Mẫu của tôi" từ quick menu: mẫu có trong lưới, 
   await expect(grid.getByRole('group', { name: 'Mẫu của tôi' })).toContainText('Mẫu từ vựng');
 });
 
-test('4. "+ Task" mở lưới 7 mẫu hệ thống có ảnh thu nhỏ; chọn Reading thì thêm Task; Esc đóng', async ({
+test('4. "+ Task" mở lưới 8 mẫu hệ thống có ảnh thu nhỏ; chọn Reading thì thêm Task; Esc đóng', async ({
   page,
 }) => {
   await openSample(page);
@@ -99,8 +99,8 @@ test('4. "+ Task" mở lưới 7 mẫu hệ thống có ảnh thu nhỏ; chọn 
   const grid = page.getByTestId('task-template-grid');
   await expect(grid).toBeVisible();
   const sys = grid.getByRole('group', { name: 'Mẫu hệ thống' }).getByTestId('task-template');
-  await expect(sys).toHaveCount(7);
-  await expect(sys.locator('.tpl-thumb')).toHaveCount(7);
+  await expect(sys).toHaveCount(8);
+  await expect(sys.locator('.tpl-thumb')).toHaveCount(8);
   await page.keyboard.press('Escape');
   await expect(grid).toHaveCount(0);
   expect(await tasks(page)).toHaveLength(4);

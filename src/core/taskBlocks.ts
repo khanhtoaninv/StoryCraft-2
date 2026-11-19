@@ -79,7 +79,7 @@ interface LayoutOpts {
 }
 
 type ByLayout = NonNullable<TaskData['layout']>['byLayout'];
-const clone = <T>(v: T): T => (v === undefined ? v : structuredClone(v));
+const clone = <T>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
 
 /** Khối còn trỏ tới đối tượng có thật. */
 export function liveBlocks(layer: Layer): { id: string; role: BlockRole; obj: Obj }[] {

@@ -66,7 +66,7 @@ test('Viết: từ khóa khai báo ở Panel; gợi ý biến thể chỉ thêm 
   const tip = p.getByLabel('Thêm biến thể I am in a cave');
   await expect(tip).toBeVisible();
   expect((await objByName(page, 'Quiz')).quiz.questions[0].accept).toEqual(["I'm in a cave"]);
-  await tip.check();
+  await tip.click();
   await expect
     .poll(async () => (await objByName(page, 'Quiz')).quiz.questions[0].accept)
     .toEqual(["I'm in a cave", 'I am in a cave']);
@@ -134,6 +134,7 @@ test('Đúng / Sai 3 ô: Panel bật 3 ô, chọn Not Given; khi dạy chấm th
   await expect(rows.nth(0).getByRole('radio')).toHaveText(['True', 'False', 'Not Given']);
   await rows.nth(0).locator('[data-tf="F"]').click();
   await rows.nth(1).locator('[data-tf="N"]').click();
+  await submit(page).click();
   await expect.poll(async () => (await run(page)).complete).toBe(true);
   expect(await run(page)).toMatchObject({ passed: true });
 });
@@ -303,7 +304,7 @@ test.describe('đồng hồ Task', () => {
     await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk1'));
     await openSection(page, 'Đồng hồ');
     await panel(page).getByRole('switch', { name: 'Đồng hồ của Task' }).click();
-    const sec = panel(page).getByRole('spinbutton', { name: 'Số giây' });
+    const sec = panel(page).getByRole('textbox', { name: 'Số giây' });
     await sec.fill('1');
     await sec.press('Enter');
     await expect
