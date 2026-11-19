@@ -202,8 +202,8 @@ test('D8: "Đặt lại khoảng cách và lề" đưa Block về thông số g�
   expect((await objByName(page, 'Block')).layout).toMatchObject({ gap: 64, padding: 48 });
   await expect(reset).toBeEnabled();
   await reset.click();
-  // Thông số gốc của Block (đợt dùng thử B1-02): khoảng cách 20, lề 0.
-  expect((await objByName(page, 'Block')).layout).toMatchObject({ gap: 20, padding: 0 });
+  // Thông số gốc của Block (đợt dùng thử B1-02, 0.10.2): khoảng cách 20, lề 5.
+  expect((await objByName(page, 'Block')).layout).toMatchObject({ gap: 20, padding: 5 });
   // Nút trên quick menu làm cùng việc.
   await panel(page).getByLabel('Khoảng cách', { exact: true }).fill('10');
   await page.keyboard.press('Enter');

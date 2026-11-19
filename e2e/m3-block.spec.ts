@@ -81,8 +81,8 @@ test('dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhâ
   expect(rows.map((r) => r.name)).toEqual(['Hàng']);
   await page.waitForTimeout(100);
   const one = await geomById(page, rows[0].id);
-  near(one.w, rr.w); // Block mặc định lề 0 (0.7.13)
-  near(one.h, rr.h);
+  near(one.w, rr.w - 10); // Block mặc định lề 5 (0.10.2): hàng nằm trong lề của Block gốc
+  near(one.h, rr.h - 10);
   await selectInTree(page, 'Hàng');
   expect((await state(page)).sel).toEqual([rows[0].id]);
 
@@ -94,7 +94,7 @@ test('dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhâ
   expect(await objs(page)).toHaveLength(1 + 3 * 5);
   await page.waitForTimeout(100);
   const hs = await Promise.all(rows.map((r) => geomById(page, r.id)));
-  near(hs[0].h, (rr.h - 2 * 20) / 3);
+  near(hs[0].h, (rr.h - 10 - 2 * 20) / 3);
   near(hs[1].h, hs[0].h, 1);
   near(hs[2].h, hs[0].h, 1);
   near(hs[1].y, hs[0].y + hs[0].h + 20);
@@ -104,7 +104,7 @@ test('dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhâ
     expect(kids.map((k) => k.type)).toEqual(['image', 'block']);
     const [img, content] = await Promise.all(kids.map((k) => geomById(page, k.id)));
     const row = await geomById(page, r.id);
-    near(img.x + img.w + 20 + content.w, row.x + row.w, 3); // hàng không có lề
+    near(img.x + img.w + 20 + content.w, row.x + row.w - 5, 3); // hàng có lề 5 (0.10.2)
     expect((await flow(page, kids[1].id)).map((k) => k.type)).toEqual(['text', 'text']);
   }
 
@@ -124,9 +124,9 @@ test('dựng "3 hàng, mỗi hàng ảnh + nội dung" bằng Block lồng; nhâ
   expect(four).toHaveLength(4);
   await page.waitForTimeout(100);
   const h4 = await Promise.all(four.map((r) => geomById(page, r.id)));
-  near(h4[0].h, (rr.h - 3 * 20) / 4);
+  near(h4[0].h, (rr.h - 10 - 3 * 20) / 4);
   expect(h4[0].h).toBeLessThan(hs[0].h);
-  near(h4[3].y + h4[3].h, rr.y + rr.h, 3);
+  near(h4[3].y + h4[3].h, rr.y + rr.h - 5, 3); // trừ lề dưới 5
 });
 
 test('đối tượng "tự do" giữ đúng vị trí khi Block đổi cỡ; con lấp đầy thì giãn theo', async ({

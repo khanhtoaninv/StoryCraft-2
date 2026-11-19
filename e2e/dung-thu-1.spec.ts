@@ -250,7 +250,7 @@ test('A9-01, A9-02: Nút cỡ S, M, L, XL đổi cả kích thước và cỡ ch
 
 // ---------- Nhóm B ----------
 
-test('B1-01, B1-02, B1-04: 7 dạng Block; lề 0, khoảng cách 20 ở Block mẹ và con; không có Âm thanh', async ({
+test('B1-01, B1-02, B1-04: 7 dạng Block; lề 5, khoảng cách 20 ở Block mẹ và con; không có Âm thanh', async ({
   page,
 }) => {
   await tool(page, 'Block').click();
@@ -265,7 +265,7 @@ test('B1-01, B1-02, B1-04: 7 dạng Block; lề 0, khoảng cách 20 ở Block m
   ]);
   await picker(page).getByRole('menuitem', { name: 'Ảnh – Chữ' }).click();
   for (const o of (await objs(page)).filter((x) => x.type === 'block'))
-    expect(o.layout, o.name).toMatchObject({ gap: 20, padding: 0 });
+    expect(o.layout, o.name).toMatchObject({ gap: 20, padding: 5 });
   await expect(panel(page).getByRole('button', { name: 'Âm thanh' })).toHaveCount(0);
   await expect(panel(page).getByTestId('audio-file')).toHaveCount(0);
 });

@@ -156,3 +156,26 @@ test('Block thường con cỡ cố định: không có tay nắm cho đến khi
   await page.screenshot({ path: '/tmp/shots/5-phu-day.png' });
   void canvas;
 });
+
+test('0.10.2: chọn Block mẹ thấy cả đường chia của Block con, cháu lồng bên trong', async ({
+  page,
+}) => {
+  await createCourse(page);
+  await addObjects(page, [
+    blk('r', 'Gốc', { mode: 'flex', dir: 'row' }),
+    pane('c1', 'Con1', 'r', 0, { layout: { mode: 'flex', dir: 'column', gap: 0, padding: 0 } }),
+    pane('c2', 'Con2', 'r', 1, { layout: { mode: 'flex', dir: 'column', gap: 0, padding: 0 } }),
+    pane('g1', 'Cháu1', 'c1', 0),
+    pane('g2', 'Cháu2', 'c1', 1),
+    pane('g3', 'Cháu3', 'c2', 0),
+    pane('g4', 'Cháu4', 'c2', 1),
+  ]);
+  await selectInTree(page, 'Gốc');
+  // 1 đường dọc của Gốc + 1 đường ngang trong mỗi con.
+  await expect(handles(page)).toHaveCount(3);
+  await selectInTree(page, 'Con1');
+  // Đường ngang của chính Con1 + đường dọc của mẹ.
+  await expect(handles(page)).toHaveCount(2);
+  await selectInTree(page, 'Cháu1');
+  await expect(handles(page)).toHaveCount(1);
+});
