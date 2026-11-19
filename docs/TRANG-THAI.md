@@ -5,17 +5,18 @@
 
 ## Bàn giao
 - **Phiên bản app:** `0.10.2` (mốc 10: tay chia vùng cho Block con lồng bên trong + lề mặc định Block 5; đã chạy test xanh). Bản đã kiểm xanh gần nhất: `0.10.2` (đơn vị 510/510, máy chủ 15/15, trình duyệt 506/506; typecheck sạch; 19/11/2026).
-- **Mốc:** 0–9 xong (mốc 8 duyệt đóng 18/11/2026; **mốc 9 duyệt đóng 19/11/2026**, chủ sản phẩm nói "mốc 9 coi như xong"; đợt 4 dựng bài mẫu 15 phút do chủ sản phẩm coi là xong, chưa có số đo ghi lại). **Mốc 10 đã bắt đầu**: `0.10.1` (phiên 28) làm trước đợt 1; còn lại chờ lệnh "code". `SPEC.md` bản 2.2.
-- **Việc gần nhất (phiên 28, 19/11/2026):** code `0.10.1`: bỏ gõ tắt nhãn và nút Task, thêm ô số viền; tay nắm chia vùng cho Block (Task và thường, các con luôn phủ đầy mẹ, tối thiểu 10%); `formatVersion` 10 (chuyển 9 → 10 chỉ đổi số bản). Chi tiết và đề nghị sửa đặc tả ở `LICH-SU.md`, mục "Đợt 0.10.1". Phiên 27 trước đó: kế hoạch mốc 10 bản 2, mốc 9 duyệt đóng.
+- **Mốc:** 0–9 xong (mốc 9 duyệt đóng 19/11/2026). **Mốc 10 đã bắt đầu**: `0.10.1` (nhãn Text, tay chia vùng) và `0.10.2` (phiên 29); còn lại chờ lệnh "code". `SPEC.md` bản 2.2.
+- **Việc gần nhất (phiên 29, 19/11/2026):** kiểm tay `0.10.1` bằng ảnh, thấy khối con lồng chưa có tay kéo; code `0.10.2`: chọn Block hiện đường chia của cả con, cháu; lề mặc định Block 5 (Block mới, Block gốc Task mới, mẫu Task hệ thống; course cũ giữ nguyên). Sửa 3 kiểm giả định lề 0, thêm 1 ca `m10-chia-vung`. Chi tiết, tự quyết, đề nghị sửa đặc tả: `LICH-SU.md` mục "Đợt 0.10.2".
 
 ## Việc dở dang (bước kế tiếp)
-0. **Kiểm tay `0.10.1`:** kéo đường chia trên Task và Block thường, ba nút nhãn; đã có 3 ca trình duyệt cho tay nắm chia vùng (`e2e/m10-chia-vung.spec.ts`); chưa kiểm riêng Task.
-1. **Mốc 10** (kế hoạch bản 2, `docs/DE-XUAT-KE-HOACH-MOC-10.md`): chờ lệnh "code"; đợt 1 nay là `0.10.2` (Mẫu của tôi sang IndexedDB; schema 10 đã mở từ `0.10.1`, thêm trường vào cùng bản 10).
-2. Chủ sản phẩm duyệt đề nghị sửa đặc tả phiên 27 và phiên 28 (`LICH-SU.md`) trước khi áp vào `SPEC.md`; chọn danh sách Task Card; chốt Block 7 so với 9 dạng.
+0. **Kiểm tay `0.10.2`:** chọn Block gốc của Task và Block thường lồng nhau, xem đường chia của con, cháu có rối không (tự quyết 2); kéo thử; tạo Block mới thấy lề 5; chưa kiểm riêng Task. Chưa chạy lại toàn bộ bộ trình duyệt một lượt sau khi sửa 3 kiểm (506/506 ghép từ hai lần chạy).
+1. **Mốc 10** (kế hoạch bản 2, `docs/DE-XUAT-KE-HOACH-MOC-10.md`): chờ lệnh "code"; đợt 1 nay là `0.10.3` (Mẫu của tôi sang IndexedDB; schema 10 đã mở từ `0.10.1`, thêm trường vào cùng bản 10).
+2. Chủ sản phẩm duyệt đề nghị sửa đặc tả phiên 27, 28, 29 (`LICH-SU.md`) trước khi áp vào `SPEC.md`; chọn danh sách Task Card; chốt Block 7 so với 9 dạng.
 3. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (làm sau được, không đổi schema; kế hoạch mốc 10 Q9 để mốc sau).
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 2 (phiên 27, 19/11/2026): thêm Task chung, quy ước số / icon, 20 dạng Task phổ thông, tùy biến thay đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, gợi ý mẫu; 13 đợt + 2 đợt tay. Q1–Q10 đã tự quyết theo đề xuất (mục 13), kèm T1–T15; chủ sản phẩm kiểm lại khi mốc 10 xong. Chỉ code sau khi đóng mốc 9 và có lệnh "code".
+- **Đợt 0.10.2** (phiên 29): tự quyết (Gói vào Block vẫn lề 0; chọn Block gốc hiện đường của mọi con cháu; lề 5 đặt cứng) và đề nghị sửa đặc tả §2.9 / §6.
+- **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 2 (phiên 27): Task chung, quy ước số / icon, 20 dạng Task phổ thông, tùy biến thay đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, gợi ý mẫu; 13 đợt + 2 đợt tay. Q1–Q10 đã tự quyết theo đề xuất (mục 13), kèm T1–T15; chủ sản phẩm kiểm lại khi mốc 10 xong.
 
 ## Thảo luận chưa chốt
 - Bộ kiểu nền / viền / bóng (hoãn, thêm khóa tùy chọn sau); độ dài Panel cấp Quiz Card; Take note chèn ảnh; dịch vụ chế độ đọc (bậc 2).
@@ -26,7 +27,7 @@
 - sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`)
 - Checklist: `Fj36KZwdsp5pqiPnWZwAwm` rev 2174
 - Đồng bộ gần nhất: lần 11 (17/11/2026), xem `docs/Y-KIEN-DUNG-THU.md`.
-- Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
+- Mở phiên: so rev hiện tại với sinceRev. Phiên 29: đọc doc nhưng kết quả không hiện số rev nên chưa so được. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
 
 ## Git
-- Nhánh phiên 28: `claude/focused-franklin-tu3vjl`, đã đẩy và gộp `main` khi đóng phiên (tới `0.10.1`, có kiểm xanh). Nhánh cũ phiên 26 `claude/gracious-tesla-c9kt5h` và phiên 24, 25 `claude/ecstatic-maxwell-hhfsbb` đã gộp.
+- Nhánh phiên 29: `claude/gracious-allen-mzg6j2`, đẩy và gộp `main` khi đóng phiên (tới `0.10.2`, có kiểm xanh). Nhánh phiên 28 `claude/focused-franklin-tu3vjl` đã gộp.

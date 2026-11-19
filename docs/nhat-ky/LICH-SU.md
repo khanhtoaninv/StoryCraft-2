@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.2: tay chia vùng cho Block con lồng bên trong và lề mặc định Block 5 (phiên 29, 19/11/2026; lệnh "code"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 510/510, máy chủ 15/15, trình duyệt 506/506; `tsc`, `eslint` sạch)
+Từ kiểm tay `0.10.1` của chủ sản phẩm (kèm ảnh): khối con chưa có tay kéo, chỉ Block tổng có. Nguyên nhân: `Stage.tsx` chỉ tính đường chia của Block đang chọn (và của mẹ khi chọn con), không đi xuống Block con, cháu. Đợt 1 của mốc 10 (Mẫu của tôi sang IndexedDB) nay là `0.10.3`.
+- **Tay chia vùng (SPEC §2.9, §6):** chọn một Block thì hiện đường chia của nó và của mọi Block con, cháu bên trong (`walk` đệ quy trong `src/app/Stage.tsx`). Chọn con vẫn thấy đường của chính nó và đường là cạnh của nó trong mẹ.
+- **Lề mặc định Block 5:** `BLOCK_SPACING.padding` (`commands.ts`), `newRootBlock` (`courseOps.ts`), `newPane` và `keepLayout` (`taskLayout.ts`), Block "Nội dung" của mẫu Task hệ thống (`taskOps.ts`). Course cũ giữ nguyên, không đổi `formatVersion`.
+- **Kiểm:** thêm 1 ca `e2e/m10-chia-vung.spec.ts` (chọn Gốc thấy 3 đường, Con1 thấy 2, Cháu1 thấy 1). Sửa 3 ca giả định lề 0 (`cai-thien-2` D8, `dung-thu-1` B1-02, `m3-block` "3 hàng"). Lần chạy đầu 503/506; sau khi sửa chạy lại bốn tệp liên quan đều đạt, chưa chạy lại toàn bộ bộ trình duyệt một lượt (506/506 là ghép hai lần chạy).
+- **Kiểm bằng ảnh (chưa có ca tự động):** cảnh Block lồng nhau và Task Reading, ảnh chụp ở thư mục tạm của phiên (không lưu vào repo).
+- **Tự quyết (chờ duyệt):**
+  1. Lệnh "Gói vào Block" (`commands.ts`) vẫn để lề 0 để các con không bị xô lệch khi bọc.
+  2. Chọn Block gốc của Task hiện đường chia của mọi con, cháu cùng lúc (chưa giới hạn ở con trực tiếp); chủ sản phẩm xem khi kiểm tay có rối không.
+  3. Lề 5 là số đặt cứng (đơn vị khung) thay cho token theme `space.md` ở các Block dựng mới.
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):**
+  - §2.9 / §6: chọn Block hiện tay chia vùng của cả cây Block con, cháu bên trong.
+  - §6 và mục Block: lề mặc định của Block mới và Block của mẫu Task hệ thống là 5 (trước là 0 hoặc token `space.md`).
+
 ## Đợt 0.10.1: mốc 10 đợt đầu thêm, nhãn trong Text và tay nắm chia vùng Block (phiên 28, 19/11/2026; lệnh "code các mục vừa thảo luận"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 510/510, máy chủ 15/15, trình duyệt 505/505 (chạy lại đầy đủ sau khi sửa CSS tay nắm và thêm ca chia vùng); `tsc`, `eslint`, `prettier` sạch)
 Làm trước đợt 1 của mốc 10 (`DE-XUAT-KE-HOACH-MOC-10.md`) theo yêu cầu của chủ sản phẩm; đợt 1 cũ thành `0.10.2`.
 - **Nhãn trong Text (SPEC §8.4):** bỏ hẳn gõ tắt `[1]` `[T1]` `(a)` và hoàn tác Backspace (`autoTag`, `undoAutoTag`, `forgetAutoTag` bị xóa; `ObjectView` không còn nghe nhập). Bỏ nút Task. Thanh định dạng còn 3 nút: `①` ô số đặc (`data-tag="box"`), `◻1` ô số viền (`data-tag="outline"`, mới: nền trong suốt, viền và số theo màu chữ), `(a)` giữ. Bôi đen chữ thì chữ đó thành nội dung nhãn; không bôi thì lấy số / chữ kế tiếp. Dữ liệu cũ `data-tag="task"` vẫn đọc được, vẽ như ô đặc.
@@ -1397,6 +1411,7 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 9. **Icon quick menu (ý kiến 18):** thêm trường `icon` cho nút quick menu; nút có icon chỉ hiện icon, tên đầy đủ ở chú thích và tên đọc. Đợt này gắn icon cho: Sửa chữ, Đổi ảnh, Tải âm đọc, Tải âm theo hình, Tải lên (media), Mở khóa. Nút có "▾" (Căn, Màu…) và nút khó biểu diễn giữ chữ.
 
 ## Đề nghị sửa đặc tả
+- **Phiên 29 (19/11/2026), từ `0.10.2`; chưa sửa `SPEC.md`:** §2.9 / §6 chọn Block hiện tay chia vùng của cả cây con, cháu; lề mặc định Block mới và Block của mẫu Task hệ thống là 5. Chi tiết ở mục "Đợt 0.10.2".
 - **Phiên 27 (19/11/2026), từ 5 bản thử Task chung và kế hoạch mốc 10 bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-10.md`); chủ sản phẩm kiểm lại khi mốc 10 xong; chưa sửa `SPEC.md`:**
   - **§6 Task chung:** `TaskData.shared { mode: float | pin | replace, role? }`; Task chung là Task soạn như Task, đứng chung danh sách ở thanh phải; 3 chế độ hiện chọn trên Panel; giữ âm, cuộn, cỡ chữ khi đổi Task; tối đa 4 Task chung mỗi Layer; Task thư viện trỏ Task chung theo vai trò, không theo id; ghim cạnh tự chuyển khung nổi khi màn hẹp.
   - **§6 Ký hiệu Task:** `TaskData.mark` số hoặc icon; số cho Task bài tập (khớp sách), icon cho hoạt động mở rộng; một bộ icon SVG đơn sắc cố định cho cả app, hiện cho giáo viên và học sinh; mọi mục ở thanh phải, Plan và Note ở trái; số tự đánh chỉ đếm Task loại số.
@@ -1722,3 +1737,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 18/11/2026 (phiên 26): chủ sản phẩm duyệt tự quyết mốc 9 và đồng ý sửa đặc tả 8.5 / 8.5.1; áp vào `SPEC.md` (chỉ hai mục đó). Chỉ tài liệu, không đổi phiên bản.
 - 19/11/2026 (phiên 27): chủ sản phẩm duyệt đóng mốc 9 ("mốc 9 coi như xong"; đợt 4 do chủ sản phẩm coi là xong, chưa có số đo ghi lại). Kế hoạch mốc 10 bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-10.md`): Q1–Q10 tự quyết theo đề xuất, chủ sản phẩm kiểm lại khi mốc 10 xong. Chỉ tài liệu, không đổi phiên bản.
 - 19/11/2026 (phiên 27): thảo luận Task chung qua 5 bản thử (Reading B1, Grammar B1, Reading tiểu học, Super Snacks, Grammar 1 và 2); viết lại kế hoạch mốc 10 bản 2 (Task chung, ký hiệu, 20 dạng Task phổ thông, tùy biến thay đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, thẻ chia nhóm, ô nhập nội dung); tự quyết Q1–Q10, T1–T15; mốc 9 duyệt đóng. Chỉ tài liệu, không đổi phiên bản.
+- 19/11/2026 (phiên 29): `0.10.2` tay chia vùng cho Block con lồng bên trong, lề mặc định Block 5; đã chạy test xanh (đơn vị 510/510, máy chủ 15/15, trình duyệt 506/506).
