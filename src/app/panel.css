@@ -71,6 +71,22 @@
   resize: vertical;
   line-height: 1.4;
 }
+.pn-slots {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.pn-slot {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+.pn-slot__label {
+  color: var(--ui-textMuted);
+}
+.pn-slot__file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .pn-wide {
   width: 100%;
   margin-top: var(--ui-space-1);

@@ -1,5 +1,5 @@
 // Hộp xác nhận và thông báo ngắn (toast) gọi theo kiểu lệnh: `await confirmDialog({...})`.
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import './ui.css';
 
 export interface ConfirmOptions {
@@ -22,12 +22,32 @@ export interface ConfirmOptions {
   };
   /** Nút phụ thứ ba. */
   extraLabel?: string;
+  /**
+   * Nhiều ô nhập (hộp "Điền nội dung" của mẫu): Tab đi tiếp; Enter ở ô một dòng đi sang ô sau, ở ô cuối là
+   * xác nhận; Ctrl Enter xác nhận ở mọi ô. Ô `file`: nút chọn tệp, `value` là tên đang dùng.
+   */
+  fields?: DialogField[];
+  /** Danh sách ô tích (ví dụ ô thay app đề xuất khi lưu mẫu). */
+  checks?: { label: string; checked: boolean }[];
+}
+export interface DialogField {
+  label: string;
+  value: string;
+  type?: 'text' | 'textarea' | 'file';
+  hint?: string;
+  accept?: string;
 }
 export interface ConfirmResult {
   ok: boolean;
   extra?: boolean;
   checked: boolean;
   value: string;
+  /** Giá trị của `fields` (ô tệp: chuỗi rỗng). */
+  values?: string[];
+  /** Tệp đã chọn ở ô `file` (null = giữ nguyên). */
+  files?: (File | null)[];
+  /** Trạng thái của `checks`. */
+  checks?: boolean[];
 }
 
 interface Pending extends ConfirmOptions {
@@ -70,20 +90,49 @@ export function toast(text: string, kind: Toast['kind'] = 'info') {
   );
 }
 
+function finish(p: Pending, r: ConfirmResult) {
+  pending = null;
+  emit();
+  p.resolve(r);
+}
+
 function Dialog({ p }: { p: Pending }) {
   const [checked, setChecked] = useState(false);
   const [value, setValue] = useState(p.input?.value ?? '');
+  const [values, setValues] = useState(() => (p.fields ?? []).map((f) => f.value));
+  const [files, setFiles] = useState<(File | null)[]>(() => (p.fields ?? []).map(() => null));
+  const [checks, setChecks] = useState(() => (p.checks ?? []).map((c) => c.checked));
   const okRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
-  const done = (ok: boolean, extra = false) => {
-    pending = null;
-    emit();
-    p.resolve({ ok, extra, checked: ok && checked, value });
-  };
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const done = (ok: boolean, extra = false) =>
+    finish(p, {
+      ok,
+      extra,
+      checked: ok && checked,
+      value,
+      ...(p.fields
+        ? { values: p.fields.map((f, i) => (f.type === 'file' ? '' : values[i])), files }
+        : {}),
+      ...(p.checks ? { checks } : {}),
+    });
+  const fieldEls = () => [
+    ...(fieldsRef.current?.querySelectorAll<HTMLElement>('[data-field]') ?? []),
+  ];
   useEffect(() => {
     if (inputRef.current) inputRef.current.select();
+    else if (fieldEls()[0]) fieldEls()[0].focus();
     else okRef.current?.focus();
   }, []);
+  const onFieldKey = (e: KeyboardEvent, i: number, area: boolean) => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    if (area && !e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const els = fieldEls();
+    if (e.ctrlKey || e.metaKey || i >= els.length - 1) done(true);
+    else els[i + 1].focus();
+  };
   return (
     <div
       className="ui-backdrop"
@@ -135,6 +184,72 @@ function Dialog({ p }: { p: Pending }) {
               />
             )}
           </label>
+        )}
+        {p.fields && (
+          <div className="ui-dialog__fields" ref={fieldsRef}>
+            {p.fields.map((f, i) => (
+              <label key={i} className="ui-dialog__field">
+                <span>{f.label}</span>
+                {f.type === 'textarea' ? (
+                  <textarea
+                    data-field
+                    className="ui-input ui-dialog__area"
+                    rows={4}
+                    placeholder={f.hint}
+                    value={values[i]}
+                    onKeyDown={(e) => onFieldKey(e, i, true)}
+                    onChange={(e) =>
+                      setValues(values.map((v, j) => (j === i ? e.target.value : v)))
+                    }
+                  />
+                ) : f.type === 'file' ? (
+                  <span className="ui-dialog__file">
+                    <input
+                      data-field
+                      type="file"
+                      accept={f.accept}
+                      className="ui-dialog__file-input"
+                      onKeyDown={(e) => onFieldKey(e, i, false)}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        setFiles(files.map((x, j) => (j === i ? file : x)));
+                      }}
+                    />
+                    <small>{files[i] ? files[i]!.name : f.value || 'Chưa có'}</small>
+                  </span>
+                ) : (
+                  <input
+                    data-field
+                    className="ui-input"
+                    type="text"
+                    autoComplete="off"
+                    placeholder={f.hint}
+                    value={values[i]}
+                    onKeyDown={(e) => onFieldKey(e, i, false)}
+                    onChange={(e) =>
+                      setValues(values.map((v, j) => (j === i ? e.target.value : v)))
+                    }
+                  />
+                )}
+              </label>
+            ))}
+          </div>
+        )}
+        {p.checks && p.checks.length > 0 && (
+          <div className="ui-dialog__checks" role="group" aria-label="Ô thay">
+            {p.checks.map((c, i) => (
+              <label key={i} className="ui-dialog__check">
+                <input
+                  type="checkbox"
+                  checked={checks[i]}
+                  onChange={(e) =>
+                    setChecks(checks.map((v, j) => (j === i ? e.target.checked : v)))
+                  }
+                />
+                {c.label}
+              </label>
+            ))}
+          </div>
         )}
         {p.checkbox && (
           <label className="ui-dialog__check">

@@ -239,6 +239,11 @@ export interface Obj {
   card?: Record<string, unknown>;
   quiz?: Record<string, unknown>;
   config?: Record<string, unknown>;
+  /**
+   * Ô thay của mẫu đã chèn (bản 10, mốc 10 đợt 2): chỉ ở đối tượng gốc của bản chèn, trỏ tới đối tượng của
+   * bản chèn. Panel hiện mục "Nội dung mẫu" để sửa lại.
+   */
+  slots?: TemplateSlot[];
 }
 
 export type LayerKind = 'normal' | 'audio' | 'video' | 'gallery' | 'link' | 'lesson' | 'task';

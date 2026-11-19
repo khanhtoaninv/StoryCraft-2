@@ -51,6 +51,7 @@ import type {
   Ratio,
   Slide,
   Template,
+  TemplateSlot,
   Theme,
 } from '../core/types';
 import { applyPreset, cardPreset, makeCard, setPath, type CardData } from '../lecture/card/model';
@@ -71,6 +72,8 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { readPref } from '../ui/prefs';
 import { store } from './ctx';
 import { myTemplates, removeMyTemplate, saveMyTemplate } from './templateLib';
+import { askSaveTemplate, fillTemplate } from './slotFill';
+import { remapSlots, writeSlot } from '../core/templateSlots';
 import { infoEditStore } from './infoEdit';
 import { geom, union, type Rect } from './geom';
 import { revealInPanel } from './reveal';
@@ -1080,17 +1083,12 @@ export async function saveBlockTemplate(id: string) {
   const layer = store.layer;
   const block = findObj(layer, id);
   if (!block || block.type !== 'block') return;
-  const r = await confirmDialog({
-    title: 'Lưu vào Mẫu của tôi',
-    input: { label: 'Tên mẫu', value: block.name },
-    confirmLabel: 'Lưu',
-  });
-  if (!r.ok || !r.value.trim()) return;
   const ids = new Set([id, ...descendantIds(layer, id)]);
   const objects = (structuredClone(layer.objects.filter((o) => ids.has(o.id))) as Obj[]).map(
     (o) => {
       const c = { ...o, task: null, group: null };
       delete c.groupName;
+      delete c.slots;
       if (c.id === id) {
         c.parent = null;
         delete c.order;
@@ -1100,7 +1098,15 @@ export async function saveBlockTemplate(id: string) {
       return c;
     },
   );
-  const tpl: Template = { id: newId('tp'), name: r.value.trim(), kind: 'block', objects };
+  const r = await askSaveTemplate({ title: 'Lưu vào Mẫu của tôi', name: block.name, objects });
+  if (!r) return;
+  const tpl: Template = {
+    id: newId('tp'),
+    name: r.name,
+    kind: 'block',
+    objects,
+    ...(r.slots.length ? { slots: r.slots } : {}),
+  };
   if (
     store.edit('Lưu mẫu', (d) => {
       d.templates = [...(d.templates ?? []), tpl];
@@ -1121,19 +1127,57 @@ export function allTemplates(kind?: Template['kind']): Template[] {
  * (`Template.assets`); trùng băm với tài nguyên đã có thì dùng lại (mốc 10 đợt 1, SPEC §11.6).
  */
 export function templateCopies(tpl: Template, library: Record<string, Asset>) {
-  const { add, map } = bringAssets(library, tpl.assets, tpl.objects);
-  const objects = remapRefs(cloneObjects(tpl.objects ?? []), map);
+  const src = tpl.objects ?? [];
+  const { add, map } = bringAssets(library, tpl.assets, src);
+  const objects = remapRefs(cloneObjects(src), map);
+  // Ô thay đi theo đối tượng gốc của bản chèn (Panel "Nội dung mẫu", mốc 10 đợt 2, Q3).
+  const idMap = new Map(src.map((o, i) => [o.id, objects[i].id]));
+  const slots = remapSlots(
+    (tpl.slots ?? []).filter((x) => 'obj' in x.target),
+    idMap,
+  );
+  if (slots.length) {
+    const root = objects.find((o) => !o.parent) ?? objects[0];
+    root.slots = slots;
+  }
   return { objects, assets: Object.keys(add).length ? add : undefined };
 }
-export function insertTemplate(templateId: string, at?: { x: number; y: number }) {
-  const { course } = cur();
+/**
+ * Mẫu đã điền nội dung (hộp "Điền nội dung" khi mẫu có ô thay) kèm tài nguyên mới; null khi người dùng thôi.
+ * Bản sao đối tượng và tài nguyên cần thêm vào course, để chèn trong một bước hoàn tác.
+ */
+export async function filledCopies(tpl: Template, library: Record<string, Asset>) {
+  const filled = await fillTemplate(tpl, library);
+  if (!filled) return null;
+  const { objects, assets } = templateCopies(filled.tpl, library);
+  const all = { ...filled.assets, ...(assets ?? {}) };
+  return { objects, assets: Object.keys(all).length ? all : undefined };
+}
+export async function insertTemplate(templateId: string, at?: { x: number; y: number }) {
   const tpl = allTemplates().find((t) => t.id === templateId);
   if (!tpl?.objects?.length) return;
-  const { objects: copies, assets } = templateCopies(tpl, course.library);
+  const built = await filledCopies(tpl, cur().course.library);
+  if (!built) return;
+  const { course } = cur();
+  const { objects: copies, assets } = built;
   const root = copies.find((o) => !o.parent) ?? copies[0];
   root.x = Math.round((at?.x ?? course.frame.w / 2) - root.w / 2);
   root.y = Math.round((at?.y ?? course.frame.h / 2) - root.h / 2);
   addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id], at, assets);
+}
+/** Sửa một ô thay của bản chèn mẫu (Panel "Nội dung mẫu", mốc 10 đợt 2, Q3). */
+export function editSlot(slot: TemplateSlot, value: string) {
+  return editLayer(`Sửa ${slot.label}`, (l) => {
+    writeSlot(l.objects, slot, value);
+  });
+}
+/** Gắn tệp ảnh / âm vào một ô thay của bản chèn mẫu (trùng nội dung thì dùng lại tài nguyên đang có). */
+export function attachSlotFile(slot: TemplateSlot, file: File) {
+  if (slot.kind !== 'image' && slot.kind !== 'audio') return;
+  const { slideId, layerId } = here();
+  importAsset(file, slot.kind, `Sửa ${slot.label}`, (d, ref) => {
+    writeSlot(draftLayer(d, slideId, layerId).objects, slot, ref);
+  });
 }
 export async function deleteTemplate(templateId: string) {
   const tpl = allTemplates().find((t) => t.id === templateId);
@@ -1400,18 +1444,21 @@ export function insertQuizObj(type: QuizObjType, at?: { x: number; y: number }) 
 export async function saveCardTemplate(id: string) {
   const o = findObj(store.layer, id);
   if (!o || (o.type !== 'contentCard' && o.type !== 'quizCard')) return;
-  const r = await confirmDialog({
-    title: 'Lưu vào Mẫu của tôi',
-    input: { label: 'Tên mẫu', value: o.name },
-    confirmLabel: 'Lưu',
-  });
-  if (!r.ok || !r.value.trim()) return;
   const copy = { ...(structuredClone(o) as Obj), group: null, parent: null };
   delete copy.groupName;
   delete copy.order;
   delete copy.free;
   delete copy.sizing;
-  const tpl: Template = { id: newId('tp'), name: r.value.trim(), kind: o.type, objects: [copy] };
+  delete copy.slots;
+  const r = await askSaveTemplate({ title: 'Lưu vào Mẫu của tôi', name: o.name, objects: [copy] });
+  if (!r) return;
+  const tpl: Template = {
+    id: newId('tp'),
+    name: r.name,
+    kind: o.type,
+    objects: [copy],
+    ...(r.slots.length ? { slots: r.slots } : {}),
+  };
   if (
     store.edit('Lưu mẫu', (d) => {
       d.templates = [...(d.templates ?? []), tpl];

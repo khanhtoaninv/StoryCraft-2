@@ -55,6 +55,21 @@
         }
       }
     },
+    "slot": {
+      "type": "object", "required": ["id", "label", "kind", "target"], "additionalProperties": false,
+      "description": "Ô thay của mẫu (bản 10): obj + field (đường dẫn trong đối tượng, theo danh sách cố định ở src/core/templateSlots.ts), hoặc role của Task chung",
+      "properties": {
+        "id": { "type": "string" }, "label": { "type": "string" },
+        "kind": { "enum": ["text", "image", "audio", "answers"] },
+        "target": {
+          "oneOf": [
+            { "type": "object", "required": ["obj", "field"], "additionalProperties": false, "properties": { "obj": { "type": "string" }, "field": { "type": "string" } } },
+            { "type": "object", "required": ["role"], "additionalProperties": false, "properties": { "role": { "type": "string" } } }
+          ]
+        },
+        "hint": { "type": "string" }
+      }
+    },
     "template": {
       "type": "object", "required": ["id", "name", "kind"],
       "description": "Mẫu của tôi (SPEC §11.4). Bản 10: thêm kind object / slide / lesson và các khóa của thư viện mẫu",
@@ -74,23 +89,7 @@
           "type": "object", "required": ["layers"],
           "properties": { "layers": { "type": "array", "items": { "$ref": "#/$defs/layer" } } }
         },
-        "slots": {
-          "type": "array",
-          "items": {
-            "type": "object", "required": ["id", "label", "kind", "target"], "additionalProperties": false,
-            "properties": {
-              "id": { "type": "string" }, "label": { "type": "string" },
-              "kind": { "enum": ["text", "image", "audio", "answers"] },
-              "target": {
-                "oneOf": [
-                  { "type": "object", "required": ["obj", "field"], "additionalProperties": false, "properties": { "obj": { "type": "string" }, "field": { "type": "string" } } },
-                  { "type": "object", "required": ["role"], "additionalProperties": false, "properties": { "role": { "type": "string" } } }
-                ]
-              },
-              "hint": { "type": "string" }
-            }
-          }
-        },
+        "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
         "tags": {
           "type": "array",
           "items": {
@@ -235,6 +234,7 @@
         },
         "card": { "$ref": "#/$defs/contentCardData" },
         "quiz": { "$ref": "#/$defs/quizCardData" },
+        "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" }, "description": "Ô thay của mẫu đã chèn (bản 10): chỉ ở đối tượng gốc của bản chèn, trỏ tới đối tượng của bản chèn; Panel mục \"Nội dung mẫu\"" },
         "config": { "type": "object", "description": "dữ liệu riêng của loại. Hình (`image`): `blockMode: true` = chế độ Block (bản 2.1): khung Hình nhận thêm hình, text, icon làm con tự do (`parent` = id Hình, `free: true`). FreeQuiz (`type: \"freequiz\"`, bản 9; bản 8 tên `freedom`): { submit: \"question\" | \"page\", retry (mặc định true), hideAnswer (mặc định true), questions: [{ id, kind: pickOne | pickMany | fill | match | order | sort, shuffle, tries, points, btn: {x, y} | null, options, correct, blanks, caseSensitive, pairs: [{left, right}], items, zones, answer }] }; tham chiếu = { obj } | { group } | { obj, blank }. Ô trống trong Text: <span data-blank=\"id\" data-ans=\"đáp án khác|…\">chữ gốc</span>; bản 10 thêm data-kind=\"choose|fix\" và data-opts=\"a|b|…\" (thẻ lạ bỏ qua). Câu hỏi của FreeQuiz nhận thêm grade, labels, blankKind, unit, highlightTarget như question" }
       },
       "allOf": [

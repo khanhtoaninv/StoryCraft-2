@@ -114,6 +114,19 @@
   gap: var(--ui-space-2);
   min-height: var(--ui-rowH);
 }
+.ui-dialog__fields,
+.ui-dialog__checks {
+  max-height: min(60vh, 480px);
+  overflow: auto;
+  margin-bottom: var(--ui-space-2);
+}
+.ui-dialog__file {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+.ui-dialog__file small {
+  color: var(--ui-textMuted);
+}
 .ui-dialog__actions {
   display: flex;
   justify-content: flex-end;

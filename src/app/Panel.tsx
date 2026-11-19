@@ -125,6 +125,7 @@ import { store, useEditor } from './ctx';
 import { geom } from './geom';
 import { cardLevel } from './cardLevel';
 import { CardPanel, CardSubPanel, QuizObjPanel } from './PanelCard';
+import { TemplateContentSection } from './PanelSlots';
 import { FreeQuizPanel } from './PanelFreeQuiz';
 import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
@@ -2195,6 +2196,7 @@ export function Panel({ width }: { width: number }) {
           <StyleFields objs={styled} />
         </Section>
       )}
+      {one && <TemplateContentSection o={one} layer={layer} />}
       {one && <Content o={one} />}
       {one && <QuickActions o={one} />}
       {/* Quiz Card không có trạng thái Click / Selected / Disabled riêng: bỏ mục này (ý kiến dùng thử 17/11/2026). */}

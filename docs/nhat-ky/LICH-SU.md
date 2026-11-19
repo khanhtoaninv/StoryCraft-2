@@ -2,6 +2,25 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.5: mốc 10 đợt 2, ô thay của mẫu và hộp "Điền nội dung" (phiên 30, 19/11/2026; lệnh "code đợt 2"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 10 (đợt 2), Q2, Q3, T2, T5. Vẫn `formatVersion` 10 (chưa phát hành), thêm khóa vào cùng bản.
+- **Schema bản 10 thêm:** `$defs/slot` (tách từ `template.slots`, nội dung không đổi); `object.slots` (ô thay của bản chèn mẫu, chỉ ở đối tượng gốc, trỏ id của bản chèn) để Panel sửa lại (Q3). `khoa-schema.json` cập nhật băm. Kiểu TS: `Obj.slots`.
+- **Ô thay (`src/core/templateSlots.ts`, mới):** `field` là đường dẫn chấm trong đối tượng, chỉ nhận danh sách cố định (T2): chữ của Text, ảnh của Hình, âm của đối tượng; card: tiêu đề, mô tả, dòng phụ, ví dụ, con số, danh sách, ảnh, âm, mặt trước / sau của thẻ lật, cột So sánh; Quiz Card: câu hỏi, đáp án, ảnh, âm của câu, nội dung chung, hướng dẫn. `readSlot` / `writeSlot` (HTML hiện chữ thường; ghi lại giữ thẻ đoạn, không đổi chữ thì giữ nguyên HTML gốc; ô `answers` mỗi dòng một mục), `suggestSlots`, `remapSlots`.
+- **Lưu Mẫu của tôi (Block, Content / Quiz Card, Task):** hộp lưu có tên mẫu và danh sách ô thay app đề xuất (mọi trường có nội dung, bỏ phần card đang tắt), tích sẵn, người dùng bỏ tích (T5, Q2). Mẫu lưu `slots`; đối tượng mang `slots` cũ thì bỏ khi lưu.
+- **Chèn mẫu có ô thay** (card / Block từ thư viện card, Task "Thêm Task", "Áp mẫu" của Task): hộp "Điền nội dung" (`src/app/slotFill.ts`, mới): ô đầu được chọn sẵn; Tab đi tiếp; Enter ở ô một dòng sang ô sau, ở ô cuối là Xong; Ctrl Enter xong ở mọi ô; ô ảnh / âm là nút chọn tệp (để trống giữ của mẫu; tệp trùng nội dung dùng lại tài nguyên đang có). "Bỏ qua" chèn nguyên mẫu, "Thôi" / Esc không chèn. Chèn và tài nguyên mới là **một bước hoàn tác**. "Áp mẫu" hỏi xác nhận trước rồi mới hỏi nội dung.
+- **Hộp thoại chung (`ui/overlay.tsx`):** thêm `fields` (nhiều ô nhập, ô tệp) và `checks` (danh sách ô tích); kết quả `values`, `files`, `checks`.
+- **Panel "Nội dung mẫu" (`src/app/PanelSlots.tsx`, mới; Q3):** ở đối tượng gốc của bản chèn có `slots`: mỗi ô một ô chữ (sửa xong rời ô là ghi) hoặc nút chọn ảnh / âm; mỗi lần sửa một bước hoàn tác (`editSlot`, `attachSlotFile` ở `commands.ts`).
+- **Kiểm:** `src/core/templateSlots.test.ts` (6 ca: danh sách cố định, đề xuất, đọc / ghi chữ HTML, đáp án thêm / bỏ kèm đáp án đúng, ảnh / âm và trường lạ, đổi id); `e2e/m10-o-thay.spec.ts` (3 ca: lưu mẫu bỏ tích ô thay; chèn điền bằng bàn phím + một bước hoàn tác + Tab + Bỏ qua + Thôi; Panel "Nội dung mẫu" sửa và hoàn tác). Chưa chạy.
+- **Tự quyết (chờ duyệt):**
+  1. Ô thay chỉ nhận trường trong danh sách cố định ở `templateSlots.ts`; trường ngoài danh sách bị bỏ qua khi đọc / ghi. Lý do: T2, khó trỏ sai.
+  2. Đề xuất ô thay = mọi trường có nội dung của các đối tượng trong mẫu, trừ nhãn trang trí (chip, nhãn góc, thời lượng) và phần card đang tắt. Lý do: đơn giản, người dùng bỏ tích phần thừa.
+  3. Ô chữ hiện chữ thường; sửa thì định dạng trong đoạn (đậm, nghiêng) mất, thẻ đoạn ngoài cùng giữ. Lý do: hộp điền là chữ thô; định dạng chi tiết sửa ở đối tượng.
+  4. Ô đáp án: mỗi dòng một đáp án; thêm dòng thì thêm đáp án, bớt dòng thì bỏ đáp án cuối và gỡ khỏi đáp án đúng. Lý do: giữ id đáp án cũ để đáp án đúng còn trỏ đúng.
+  5. Ô thay lưu ở đối tượng gốc của bản chèn (`Obj.slots`, khóa mới trong bản 10) để Panel sửa lại. Lý do: Q3; không có chỗ khác để nhớ đối tượng nào thuộc bản chèn.
+  6. Ô `role` (Task chung) chưa hỏi trong hộp điền; làm ở đợt Task chung. Lý do: Task chung chưa có.
+  7. "Áp mẫu" vào Task: hỏi xác nhận thay nội dung trước, rồi mới hỏi điền. Lý do: người dùng thôi ở bước đầu thì không phải điền.
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):** §11.4 thêm: mẫu có ô thay; lưu mẫu thì app đề xuất ô thay, người dùng bỏ tích; chèn mẫu có ô thay thì hỏi nội dung (Tab, Enter ô cuối = Xong, Bỏ qua, Thôi), một bước hoàn tác; Panel đối tượng gốc có mục "Nội dung mẫu".
+
 ## Đợt 0.10.4: mốc 10 đợt 1, dữ liệu bản 10 và Mẫu của tôi sang IndexedDB kèm tài nguyên (phiên 30, 19/11/2026; lệnh "code đợt 1"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 522/522, máy chủ 15/15, trình duyệt 511/511; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 9 và mục 10 (đợt 1). Vẫn `formatVersion` 10 (mở từ `0.10.1`, chưa phát hành), thêm khóa vào cùng bản.
 - **Schema bản 10 (`docs/schema/course.schema.json`, `khoa-schema.json` cập nhật băm):** `asset.hash` (SHA-256 hex); `$defs/template` (kind thêm `object`, `slide`, `lesson`; `slide`, `lesson`, `slots`, `tags`, `preset`, `signature`, `version`, `assets`); `task` thêm `shared`, `mark`, `timer`, `blocks`, `layout`, `links`, `card`; `question` thêm `grade` (`$defs/grade`: `accept`, `keywords`, `need`, `ignore`), `labels`, `blankKind`, `unit`, `highlightTarget`; mô tả `config` ghi `data-kind` / `data-opts` của ô trống. Kiểu TS tương ứng ở `core/types.ts` (`Template`, `TemplateSlot`, `TemplateTag`, `TaskData`, `Asset.hash`). Chưa có mã dùng các khóa Task / câu hỏi (các đợt sau).
@@ -1771,3 +1790,5 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 27): thảo luận Task chung qua 5 bản thử (Reading B1, Grammar B1, Reading tiểu học, Super Snacks, Grammar 1 và 2); viết lại kế hoạch mốc 10 bản 2 (Task chung, ký hiệu, 20 dạng Task phổ thông, tùy biến thay đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, thẻ chia nhóm, ô nhập nội dung); tự quyết Q1–Q10, T1–T15; mốc 9 duyệt đóng. Chỉ tài liệu, không đổi phiên bản.
 - 19/11/2026 (phiên 29): `0.10.2` tay chia vùng cho Block con lồng bên trong, lề mặc định Block 5; đã chạy test xanh (đơn vị 510/510, máy chủ 15/15, trình duyệt 506/506).
 - 19/11/2026 (phiên 29): `0.10.3` tay kéo cho Block gốc Task đang khóa; đã chạy test xanh (đơn vị 510/510, máy chủ 15/15, trình duyệt 507/507).
+- 19/11/2026 (phiên 30): `0.10.4` mốc 10 đợt 1: dữ liệu bản 10, gộp tài nguyên trùng, Mẫu của tôi sang IndexedDB kèm tài nguyên; đã chạy test xanh (đơn vị 522/522, máy chủ 15/15, trình duyệt 511/511).
+- 19/11/2026 (phiên 30): `0.10.5` mốc 10 đợt 2: ô thay của mẫu, hộp "Điền nội dung", Panel "Nội dung mẫu"; chưa chạy test.
