@@ -6,6 +6,7 @@ import {
   createCourse,
   dragScreen,
   objs,
+  openSample,
   rectOf,
   selectInTree,
 } from './helpers';
@@ -178,4 +179,19 @@ test('0.10.2: chọn Block mẹ thấy cả đường chia của Block con, chá
   await expect(handles(page)).toHaveCount(2);
   await selectInTree(page, 'Cháu1');
   await expect(handles(page)).toHaveCount(1);
+});
+
+test('0.10.3: Block gốc của Task (khóa) vẫn có tay chia vùng của con và tay lề / khoảng cách', async ({
+  page,
+}) => {
+  await openSample(page);
+  await page.locator('[data-layer-row="tk2"]').click();
+  await page.getByTestId('add-task').click();
+  await page.getByRole('menuitem', { name: 'Reading' }).click();
+  await selectInTree(page, 'Block gốc');
+  const root = (await objs(page)).find((o: any) => o.name === 'Block gốc');
+  expect(root.locked).toBe(true);
+  // Đường chia dọc giữa Content Card và Quiz Card (Block "Nội dung" bên trong).
+  await expect(handles(page)).toHaveCount(1);
+  await expect(page.locator('.ov-gap').first()).toBeVisible();
 });

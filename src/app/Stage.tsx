@@ -1561,8 +1561,10 @@ export function Stage() {
     });
   });
 
+  // 0.10.3: Block gốc của Task luôn khóa vị trí / cỡ nhưng vẫn cho kéo lề, khoảng cách và chia vùng (không đổi cỡ nó).
+  const frozen = (o: Obj) => !!o.locked && !(layer.kind === 'task' && !o.parent);
   const spacing = (() => {
-    if (!single || single.type !== 'block' || single.locked || locked || drag) return null;
+    if (!single || single.type !== 'block' || frozen(single) || locked || drag) return null;
     const br = geom.get(single.id);
     const layout = single.layout!;
     if (!br) return null;
@@ -1656,11 +1658,11 @@ export function Stage() {
   })();
 
   /**
-   * Tay nắm chia vùng (0.10.1; 0.10.2 thêm cả con, cháu lồng bên trong): chọn Block thì có đủ các đường chia của các con (mỗi đường là cả hàng / cả cột);
+   * Tay nắm chia vùng (0.10.1; 0.10.2 thêm cả con, cháu lồng bên trong; 0.10.3 cho cả Block gốc Task đang khóa): chọn Block thì có đủ các đường chia của các con (mỗi đường là cả hàng / cả cột);
    * chọn một con thì chỉ có các đường là cạnh của con đó. Kéo đường chỉ đổi tỉ lệ hai rãnh hai bên: các con luôn phủ đầy mẹ.
    */
   const splits = (() => {
-    if (!single || single.locked || locked || drag) return null;
+    if (!single || frozen(single) || locked || drag) return null;
     const t = 6 * inv;
     const out: {
       key: string;
@@ -1671,7 +1673,7 @@ export function Stage() {
     const consider = (blk: Obj, only: string | null) => {
       const info = splitInfo(layer, blk);
       const br = geom.get(blk.id);
-      if (!info || !br || blk.locked) return;
+      if (!info || !br || frozen(blk)) return;
       const [pt, pr, pb, pl] = paddingOf(course.theme, blk.layout!, u);
       const inner = { x: br.x + pl, y: br.y + pt, w: br.w - pl - pr, h: br.h - pt - pb };
       for (const ln of info.lines) {

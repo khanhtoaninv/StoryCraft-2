@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.2` (mốc 10: tay chia vùng cho Block con lồng bên trong + lề mặc định Block 5; đã chạy test xanh). Bản đã kiểm xanh gần nhất: `0.10.2` (đơn vị 510/510, máy chủ 15/15, trình duyệt 506/506; typecheck sạch; 19/11/2026).
+- **Phiên bản app:** `0.10.3` (mốc 10: tay kéo cho Block gốc Task khóa; đã code, chưa chạy test). Bản đã kiểm xanh gần nhất: `0.10.2` (đơn vị 510/510, máy chủ 15/15, trình duyệt 506/506; typecheck sạch; 19/11/2026).
 - **Mốc:** 0–9 xong (mốc 9 duyệt đóng 19/11/2026). **Mốc 10 đã bắt đầu**: `0.10.1` (nhãn Text, tay chia vùng) và `0.10.2` (phiên 29); còn lại chờ lệnh "code". `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 29, 19/11/2026):** kiểm tay `0.10.1` bằng ảnh, thấy khối con lồng chưa có tay kéo; code `0.10.2`: chọn Block hiện đường chia của cả con, cháu; lề mặc định Block 5 (Block mới, Block gốc Task mới, mẫu Task hệ thống; course cũ giữ nguyên). Sửa 3 kiểm giả định lề 0, thêm 1 ca `m10-chia-vung`. Chi tiết, tự quyết, đề nghị sửa đặc tả: `LICH-SU.md` mục "Đợt 0.10.2".
 
