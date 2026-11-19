@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 10 · Thư viện mẫu, Task phổ thông và Task chung
 
-**Trạng thái:** bản 2, **chờ duyệt** (19/11/2026, phiên 27). Chưa code. Mốc 10 chỉ bắt đầu khi mốc 9 được duyệt đóng (sau đợt 4).
+**Trạng thái:** bản 2, **đã tự quyết các câu mở (mục 13), chủ sản phẩm kiểm lại khi mốc 10 xong** (19/11/2026, phiên 27). Chưa code. Mốc 10 chỉ bắt đầu khi mốc 9 được duyệt đóng (sau đợt 4) và có lệnh "code".
 **Thay bản 1 (18/11/2026):** bản 1 chỉ có thư viện mẫu và tài nguyên (8 đợt). Bản 2 thêm phần chủ sản phẩm đã chốt trong phiên 27 sau khi thử 5 bản mẫu (mục 1): Task chung, quy ước ký hiệu, 20 dạng Task phổ thông, tùy biến thay cho đối tượng mới, bố cục khôi phục được, chấm đúng có biến thể, gợi ý mẫu từ nội dung.
 
 **Căn cứ:** `KE-HOACH-DUNG.md` khối "Mốc 10"; `SPEC.md` 3, 5.1–5.3, 6.3–6.13, 8.9, 11.2, 11.4, 11.6, 12.2–12.4; `KIEN-TRUC.md` 3, 4.2, 4.3; mã `core/types.ts`, `app/taskOps.ts`, `app/CardLibrary.tsx`, `app/BlockPicker.tsx`, `lecture/card/quizModel.ts`, `lecture/card/freeQuizLogic.ts`.
@@ -339,14 +339,21 @@ Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm
 
 ---
 
-## 13. Còn cần chủ sản phẩm chốt
-- **Q1.** Danh mục mẫu cũ và mẫu mới: duyệt trong [tài liệu danh mục](https://claude.ai/artifact/TTvJcGGfYRjRsYKbdLRqVi) (cột Quyết định và 5 câu cuối tài liệu: ô thay cho 18 mẫu cũ; 8 mẫu mới, FreeQuiz 2 hay 6 kiểu; Block 7 hay 9 dạng theo `SPEC.md`; danh sách thẻ cố định của mẫu có sẵn theo 5 nhóm ở mục 8.4; tên mẫu Anh – Việt). Tài liệu hiện chưa có sửa đổi nào.
-- **Q2.** Ô thay của Mẫu của tôi theo T5? Đề xuất: đồng ý.
-- **Q3.** Sửa lại ô thay sau khi chèn: chỉ hộp thoại lúc chèn, hay thêm mục "Nội dung mẫu" trong Panel để sửa sau? Đề xuất: cả hai (đợt 2 lớn hơn).
-- **Q4.** Gộp tài nguyên trùng ở course cũ khi chuyển 9 → 10: tự gộp, báo số đã gộp? Đề xuất: tự gộp.
-- **Q5.** Giữ cả 20 dạng trong mốc 10 (dạng 9, 12, 16 làm cuối đợt 7, cắt được nếu trễ)? Đề xuất: giữ.
-- **Q6.** Một Layer có nhiều Task chung không (ví dụ hội thoại + bài đọc)? Đề xuất: cho phép, tối đa 4.
-- **Q7.** "Chấp nhận câu này" ngay lúc dạy (thêm biến thể vào đáp án khi học sinh gõ đúng mà chưa khai báo)? Đề xuất: để mốc sau (cần giao diện trên màn dạy).
-- **Q8.** CSS của Task (§12.3): giữ cấm `url()`, hay cho `url(asset:…)`? Đề xuất: giữ cấm ở mốc 10.
-- **Q9.** Các sửa app đã nêu, chưa đưa vào mốc 10: con co theo cỡ Hình, kéo thả vào Hình (hạn chế 0.7.32), khung cắt ảnh thẻ Ghép, kéo thả cho `order`, hình bong bóng thoại. Đề xuất: mốc sau, ghi "Đề nghị sửa đặc tả".
-- **Q10.** Task Card: danh sách và mốc làm (chủ sản phẩm chọn sau). Mốc 10 chỉ chừa `TaskData.card`. Trò chơi bảng hai phía, hai thiết bị: mốc 16.
+## 13. Câu hỏi đã tự quyết (chủ sản phẩm kiểm lại khi mốc 10 xong)
+
+Chủ sản phẩm giao tự quyết các đề xuất (19/11/2026); kiểm lại lúc nghiệm thu mốc. Mỗi mục ghi quyết định và cách đổi nếu không đồng ý.
+
+| # | Quyết định đã áp dụng | Nếu không đồng ý thì |
+|---|---|---|
+| Q1 | Duyệt danh mục theo đề xuất trong [tài liệu danh mục](https://claude.ai/artifact/TTvJcGGfYRjRsYKbdLRqVi): giữ cả 57 mẫu cũ ("Giữ"); **ô thay cho 18 mẫu cũ** (7 Task, 5 Content Card, 6 Quiz Card) như tài liệu ghi; **8 mẫu mới** (3 slide, 3 đối tượng có khối nổi, 2 FreeQuiz); FreeQuiz **2 kiểu** (`pickOne`, `order`); **Block giữ 7 dạng** trong code, độ lệch với `SPEC.md` (9 dạng) ghi vào "Đề nghị sửa đặc tả", không sửa mã; thẻ cố định của mẫu có sẵn theo 5 nhóm ở mục 8.4, do app gán; **tên mẫu cũ giữ nguyên** (lẫn Anh – Việt), không đổi để khỏi lệch dữ liệu | Sửa danh mục mẫu, chỉ ảnh hưởng đợt 3 và 7 |
+| Q2 | Mẫu của tôi có ô thay theo T5: app đề xuất, người dùng bỏ tích | Bỏ khỏi đợt 2 |
+| Q3 | **Cả hai**: hộp "Điền nội dung" lúc chèn và mục "Nội dung mẫu" trong Panel của đối tượng gốc để sửa lại | Chỉ giữ hộp thoại; đợt 2 nhẹ hơn |
+| Q4 | Course cũ: **tự gộp** tài nguyên trùng khi chuyển 9 → 10, báo số đã gộp ở thông báo mở bài | Gộp chỉ khi người dùng bấm |
+| Q5 | **Giữ cả 20 dạng**; dạng 9, 12, 16 làm cuối đợt 7, cắt được nếu trễ (mục 10) | Cắt xuống 11 dạng dựng ngay |
+| Q6 | Một Layer có **tối đa 4 Task chung** (mỗi cái một vai trò) | Giới hạn 1 |
+| Q7 | "Chấp nhận câu này" lúc dạy: **để mốc sau** | — |
+| Q8 | CSS của Task: **giữ cấm `url()`** ở mốc 10 | Cho `url(asset:…)` ở bản sau |
+| Q9 | Các sửa app (con co theo Hình, kéo thả vào Hình, khung cắt ảnh thẻ Ghép, kéo thả cho `order`, bong bóng thoại): **mốc sau**, ghi "Đề nghị sửa đặc tả" | Thêm đợt riêng |
+| Q10 | Task Card: **chủ sản phẩm chọn sau**; mốc 10 chỉ chừa `TaskData.card`; trò chơi bảng hai phía, hai thiết bị: mốc 16 | — |
+
+**Quyết định kèm theo (tự quyết T1–T15, mục 12)** cũng chờ kiểm cùng lúc.
