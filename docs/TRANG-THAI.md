@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.1` (mốc 10, đợt thêm trước đợt 1: nhãn Text + tay nắm chia vùng; đã code, **chưa chạy test**). Bản đã kiểm xanh gần nhất: `0.9.3` (đơn vị 503/503, máy chủ 15/15, trình duyệt 503/503; typecheck sạch; 18/11/2026).
+- **Phiên bản app:** `0.10.1` (mốc 10, đợt thêm trước đợt 1: nhãn Text + tay nắm chia vùng; đã chạy test xanh). Bản đã kiểm xanh gần nhất: `0.10.1` (đơn vị 510/510, máy chủ 15/15, trình duyệt 500/500; typecheck sạch; 19/11/2026).
 - **Mốc:** 0–9 xong (mốc 8 duyệt đóng 18/11/2026; **mốc 9 duyệt đóng 19/11/2026**, chủ sản phẩm nói "mốc 9 coi như xong"; đợt 4 dựng bài mẫu 15 phút do chủ sản phẩm coi là xong, chưa có số đo ghi lại). **Mốc 10 đã bắt đầu**: `0.10.1` (phiên 28) làm trước đợt 1; còn lại chờ lệnh "code". `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 28, 19/11/2026):** code `0.10.1`: bỏ gõ tắt nhãn và nút Task, thêm ô số viền; tay nắm chia vùng cho Block (Task và thường, các con luôn phủ đầy mẹ, tối thiểu 10%); `formatVersion` 10 (chuyển 9 → 10 chỉ đổi số bản). Chi tiết và đề nghị sửa đặc tả ở `LICH-SU.md`, mục "Đợt 0.10.1". Phiên 27 trước đó: kế hoạch mốc 10 bản 2, mốc 9 duyệt đóng.
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test `0.10.1`** (chờ lệnh "chạy test"): đơn vị + trình duyệt; kiểm tay kéo đường chia trên Task và Block thường, ba nút nhãn.
+0. **Kiểm tay `0.10.1`:** kéo đường chia trên Task và Block thường, ba nút nhãn; chưa có ca trình duyệt cho tay nắm chia vùng (viết thêm nếu cần).
 1. **Mốc 10** (kế hoạch bản 2, `docs/DE-XUAT-KE-HOACH-MOC-10.md`): chờ lệnh "code"; đợt 1 nay là `0.10.2` (Mẫu của tôi sang IndexedDB; schema 10 đã mở từ `0.10.1`, thêm trường vào cùng bản 10).
 2. Chủ sản phẩm duyệt đề nghị sửa đặc tả phiên 27 và phiên 28 (`LICH-SU.md`) trước khi áp vào `SPEC.md`; chọn danh sách Task Card; chốt Block 7 so với 9 dạng.
 3. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình (làm sau được, không đổi schema; kế hoạch mốc 10 Q9 để mốc sau).
