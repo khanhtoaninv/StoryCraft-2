@@ -27,7 +27,7 @@ const OCEAN = JSON.parse(readFileSync('src/lecture/themes/ocean.json', 'utf8'));
 const rgb = (hex: string) =>
   `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
 const panel = (page: Page) => page.getByTestId('panel');
-const library = (page: Page) => page.getByTestId('card-library');
+const library = (page: Page) => page.getByTestId('template-library');
 const frame = (page: Page) => page.getByTestId('play-frame');
 const cardOf = async (page: Page) => (await objs(page)).find((o) => o.type === 'contentCard');
 const root = (page: Page) => canvas(page).locator('.lc').first();

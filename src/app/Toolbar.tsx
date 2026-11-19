@@ -9,18 +9,15 @@ import { IconButton } from '../ui/IconButton';
 import {
   addLayer,
   alignSelection,
-  deleteTemplate,
   distributeSelection,
-  insertBlockTemplate,
   insertObject,
   insertQuizObj,
   insertFreeQuiz,
-  insertTemplate,
   reorderSelection,
   type QuizObjType,
 } from './commands';
-import { BlockPicker } from './BlockPicker';
-import { CardLibrary } from './CardLibrary';
+import { TemplateLibrary } from './TemplateLibrary';
+import type { LibKind } from './libraryItems';
 import { store, useEditor } from './ctx';
 import { addLayerOfKind } from './interact';
 import { INSERT_MIME } from './Stage';
@@ -85,11 +82,9 @@ function Split({ icon, label, dragValue, onMain, items, onPick, disabled, hint }
 export function Toolbar() {
   const count = useEditor((s) => s.sel.length);
   const locked = useEditor((s) => s.course?.status === 'done');
-  const templates = useEditor((s) => s.course?.templates) ?? [];
-  const mine = templates.filter((t) => t.kind === 'block');
   const ins = (k: InsertKind) => () => insertObject(k);
-  const [library, setLibrary] = useState<'contentCard' | 'quizCard' | null>(null);
-  const [blocks, setBlocks] = useState(false);
+  // Thư viện mẫu chung (mốc 10 đợt 3): ba lối vào cũ (Block, Content Card, Quiz Card) mở hộp đã lọc loại.
+  const [library, setLibrary] = useState<LibKind | null>(null);
   useEditor((s) => s.slideId);
   useEditor((s) => s.course);
   const layers = store.slide.layers;
@@ -97,21 +92,20 @@ export function Toolbar() {
     <div className="toolbar" data-testid="toolbar" role="toolbar" aria-label="Thanh công cụ">
       <div className="tb-row">
         <div className="tb-group" aria-label="Thiết kế">
-          {/* Block: bấm mở bảng thumbnail các dạng Block (kéo nút vào khung = chèn Block trống). */}
+          {/* Block: bấm mở Thư viện mẫu đã lọc Block (kéo nút vào khung = chèn Block trống). */}
           <div className="tb-split">
             <button
               type="button"
               className="ui-btn tb-main"
               disabled={locked}
-              title="Chọn dạng Block (kéo nút vào khung để chèn Block trống)"
-              aria-haspopup="menu"
-              aria-expanded={blocks}
+              title="Mở Thư viện mẫu: Block (kéo nút vào khung để chèn Block trống)"
+              aria-haspopup="dialog"
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData(INSERT_MIME, 'block:empty');
                 e.dataTransfer.effectAllowed = 'copy';
               }}
-              onClick={() => setBlocks(!blocks)}
+              onClick={() => setLibrary('block')}
             >
               <Icon name="block" />
               Block
@@ -120,23 +114,12 @@ export function Toolbar() {
               type="button"
               className="ui-btn tb-more"
               aria-label="Danh sách Block"
-              aria-haspopup="menu"
-              aria-expanded={blocks}
+              aria-haspopup="dialog"
               disabled={locked}
-              onClick={() => setBlocks(!blocks)}
+              onClick={() => setLibrary('block')}
             >
               <Icon name="chevronDown" />
             </button>
-            {blocks && (
-              <BlockPicker
-                mine={mine}
-                dragMime={INSERT_MIME}
-                onPick={(id) => insertBlockTemplate(id)}
-                onPickMine={insertTemplate}
-                onDeleteMine={(id) => void deleteTemplate(id)}
-                onClose={() => setBlocks(false)}
-              />
-            )}
           </div>
           <Split
             icon="image"
@@ -192,7 +175,7 @@ export function Toolbar() {
             label="Content Card"
             dragValue="card:media-vertical"
             disabled={locked}
-            hint="Mở thư viện Content Card (dạng, mẫu, Mẫu của tôi)"
+            hint="Mở Thư viện mẫu: Content Card (dạng, mẫu, Mẫu của tôi)"
             onMain={() => setLibrary('contentCard')}
           />
           <Split
@@ -200,7 +183,7 @@ export function Toolbar() {
             label="Quiz Card"
             dragValue="quiz:choice-abcd"
             disabled={locked}
-            hint="Mở thư viện Quiz Card (dạng, mẫu, Mẫu của tôi)"
+            hint="Mở Thư viện mẫu: Quiz Card (dạng, mẫu, Mẫu của tôi)"
             onMain={() => setLibrary('quizCard')}
           />
           <Split
@@ -288,7 +271,7 @@ export function Toolbar() {
           />
         </div>
       </div>
-      {library && <CardLibrary kind={library} onClose={() => setLibrary(null)} />}
+      {library && <TemplateLibrary kind={library} onClose={() => setLibrary(null)} />}
     </div>
   );
 }

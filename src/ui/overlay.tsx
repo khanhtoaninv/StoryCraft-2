@@ -19,6 +19,8 @@ export interface ConfirmOptions {
     /** 'textarea': ô nhiều dòng (Enter xuống dòng, không xác nhận). */
     type?: 'text' | 'password' | 'textarea';
     placeholder?: string;
+    /** Gợi ý chọn nhanh (danh sách thả của ô nhập). */
+    options?: string[];
   };
   /** Nút phụ thứ ba. */
   extraLabel?: string;
@@ -179,9 +181,17 @@ function Dialog({ p }: { p: Pending }) {
                 type={p.input.type ?? 'text'}
                 placeholder={p.input.placeholder}
                 autoComplete="off"
+                list={p.input.options?.length ? 'ui-dlg-options' : undefined}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
               />
+            )}
+            {p.input.options && p.input.options.length > 0 && (
+              <datalist id="ui-dlg-options">
+                {p.input.options.map((o) => (
+                  <option key={o} value={o} />
+                ))}
+              </datalist>
             )}
           </label>
         )}

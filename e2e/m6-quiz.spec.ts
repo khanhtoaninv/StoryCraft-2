@@ -21,7 +21,7 @@ test.use({ viewport: { width: 1600, height: 900 } });
 const DEFAULT = JSON.parse(readFileSync('docs/theme-mac-dinh.json', 'utf8'));
 const OCEAN = JSON.parse(readFileSync('src/lecture/themes/ocean.json', 'utf8'));
 const panel = (page: Page) => page.getByTestId('panel');
-const library = (page: Page) => page.getByTestId('card-library');
+const library = (page: Page) => page.getByTestId('template-library');
 const frame = (page: Page) => page.getByTestId('play-frame');
 const quiz = (page: Page, id = 'qz') => frame(page).locator(`[data-oid="${id}"]`);
 const feedback = (page: Page, id = 'qz') => quiz(page, id).getByTestId('quiz-feedback');

@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => createCourse(page));
 const qm = (page: Page) => page.getByTestId('quick-menu');
 const pop = (page: Page) => page.getByTestId('quick-pop');
 const btn = (page: Page, name: string) => qm(page).getByRole('button', { name, exact: true });
-const library = (page: Page) => page.getByTestId('card-library');
+const library = (page: Page) => page.getByTestId('template-library');
 const card = (page: Page) => canvas(page).locator('.lc').first();
 const cardOf = async (page: Page) => (await objs(page)).find((o) => o.type === 'contentCard');
 

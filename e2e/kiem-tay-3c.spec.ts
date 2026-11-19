@@ -25,7 +25,10 @@ const PNG = Buffer.from(
 const png = (name = 'hinh.png') => ({ name, mimeType: 'image/png', buffer: PNG });
 async function quizCard(page: Page, preset = 'choice-abcd') {
   await tool(page, 'Quiz Card').click();
-  await page.getByTestId('card-library').locator(`button.cl-item[data-preset="${preset}"]`).click();
+  await page
+    .getByTestId('template-library')
+    .locator(`button.cl-item[data-preset="${preset}"]`)
+    .click();
   return (await objs(page))[0].name as string;
 }
 

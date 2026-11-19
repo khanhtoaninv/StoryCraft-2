@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.5` (mốc 10 đợt 2: ô thay, hộp "Điền nội dung"; đã chạy test xanh). Bản đã kiểm xanh gần nhất: `0.10.5` (đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514; typecheck sạch; 19/11/2026).
+- **Phiên bản app:** `0.10.6` (mốc 10 đợt 3: Thư viện mẫu chung; **đã code, chưa chạy test**). Bản đã kiểm xanh gần nhất: `0.10.5` (đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514; typecheck sạch; 19/11/2026).
 - **Mốc:** 0–9 xong (mốc 9 duyệt đóng 19/11/2026). **Mốc 10 đang làm**: `0.10.1` (nhãn Text, tay chia vùng), `0.10.2`, `0.10.3` (tay kéo Block), `0.10.4` (đợt 1 của kế hoạch), `0.10.5` (đợt 2). `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 30, 19/11/2026):** `0.10.4`: schema bản 10 khai đủ khóa của mốc 10 (mẫu, Task chung, chấm có biến thể, `asset.hash`); băm SHA-256 tài nguyên, gộp trùng khi chuyển 9 → 10 (báo số đã gộp), nhập tệp trùng thì dùng lại; IndexedDB bản 4 có kho `templates`, Mẫu của tôi kèm tài nguyên, chép mẫu cũ ở localStorage. `0.10.5`: lưu mẫu thì app đề xuất ô thay (bỏ tích được); chèn mẫu có ô thay hỏi nội dung (Tab, Enter ô cuối = Xong, Bỏ qua, Thôi; một bước hoàn tác); Panel "Nội dung mẫu"; schema thêm `object.slots`. Chi tiết: `LICH-SU.md` mục "Đợt 0.10.4", "Đợt 0.10.5".
 

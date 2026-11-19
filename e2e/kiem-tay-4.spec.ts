@@ -7,7 +7,7 @@ import { canvas, clickObject, createCourse, objs, tool } from './helpers';
 
 async function insertCard(page: Page) {
   await tool(page, 'Content Card').click();
-  const lib = page.getByTestId('card-library');
+  const lib = page.getByTestId('template-library');
   await lib.getByRole('tab', { name: 'Card ảnh', exact: true }).click();
   await lib.locator('button.cl-item[data-preset="media-vertical"]').click();
   await expect(lib).toHaveCount(0);

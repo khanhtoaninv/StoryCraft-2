@@ -614,7 +614,7 @@ test('Mẫu của tôi: lưu Block, chèn lại từ thanh công cụ, xóa mẫ
   expect((await course(page)).templates).toHaveLength(1);
 
   await page.getByTestId('toolbar').getByRole('button', { name: 'Danh sách Block' }).click();
-  await page.getByRole('button', { name: 'Xóa mẫu: Hàng mẫu' }).click();
+  await page.getByRole('button', { name: 'Xóa mẫu Hàng mẫu' }).click();
   await expect(dialog(page)).toContainText('Xóa mẫu "Hàng mẫu"?');
   await confirmIn(page, 'Xóa');
   tpls = (await course(page)).templates;

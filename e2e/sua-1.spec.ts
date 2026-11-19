@@ -26,7 +26,7 @@ const panel = (page: Page) => page.getByTestId('panel');
 const quick = (page: Page) => page.getByTestId('quick-menu');
 const frame = (page: Page) => page.getByTestId('play-frame');
 const pobj = (page: Page, id: string) => frame(page).locator(`[data-oid="${id}"]`);
-const picker = (page: Page) => page.getByTestId('block-picker');
+const picker = (page: Page) => page.getByTestId('template-library');
 async function preview(page: Page) {
   await page.getByTestId('preview-btn').click();
   await expect(page.getByTestId('player')).toBeVisible();
@@ -96,7 +96,7 @@ test('A2: đổi số cột / hàng của lưới thì số ô tự khớp; bớ
 }) => {
   await createCourse(page);
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Lưới', exact: true }).click();
+  await picker(page).getByRole('button', { name: 'Lưới', exact: true }).click();
   const grid = await objByName(page, 'Lưới');
   await fillField(page, 'Số cột', '4');
   expect(await flow(page, grid.id)).toHaveLength(8);
@@ -135,7 +135,7 @@ test('A3: Quiz "Chọn hình đúng" tải được hình riêng cho từng đá
   await createCourse(page);
   await tool(page, 'Quiz Card').click();
   await page
-    .getByTestId('card-library')
+    .getByTestId('template-library')
     .locator('button.cl-item[data-preset="choice-image"]')
     .click();
   // Đáp án sửa ở Panel Câu (SPEC §8.5.1); ô hình mở bảng chọn hình (0.6.14): tải ảnh nằm trong bảng.

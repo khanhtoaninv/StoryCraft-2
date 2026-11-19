@@ -123,6 +123,12 @@ const PATHS = {
   ),
   swap: <path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  tag: (
+    <>
+      <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" />
+      <circle cx="8" cy="8" r="1.5" />
+    </>
+  ),
   layerAdd: <path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5M19 17v4M17 19h4" />,
   copy: (
     <>

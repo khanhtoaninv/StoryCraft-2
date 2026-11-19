@@ -2,6 +2,24 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.6: mốc 10 đợt 3, Thư viện mẫu chung (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 8.4, 10 (đợt 3), T3, T6, T14. Không đổi schema.
+- **Hộp "Thư viện mẫu" (`src/app/TemplateLibrary.tsx`, mới; thay `CardLibrary` và bảng chọn Block):** cột loại (Tất cả, Slide, Bài học, Task, Content Card, Quiz Card, Đối tượng, Block); ô tìm (tên, thẻ, nội dung; không phân biệt hoa thường và dấu); thanh lọc theo nhóm thẻ (kỹ năng, dạng bài, cấp, hành trình, tự do; chỉ hiện thẻ đang có ở loại đang xem; chọn nhiều thẻ = phải có đủ); hai nhóm "Mẫu có sẵn" / "Mẫu của tôi". Loại Content Card / Quiz Card giữ hàng thẻ con theo dạng và "Mẫu của tôi (n)" như thư viện cũ (khi đang tìm / lọc thì hiện cả hai nhóm). Ảnh thu nhỏ vẽ theo theme khi cuộn tới (IntersectionObserver): card / quiz vẽ thật, Block vẽ sơ đồ, Task dựng thử trong khung bài học, mẫu nhiều đối tượng vẽ thật.
+- **Chèn:** bấm hoặc Enter (ô tìm được chọn sẵn, Tab tới mẫu); kéo mẫu vào khung (hộp ẩn khi bắt đầu kéo để thả được, thả xong đóng). Mẫu Task chèn vào Layer Bài học đang mở (hoặc bài học của Task đang mở); không có thì mẫu Task mờ.
+- **Lớp bọc mẫu cũ (`src/app/libraryItems.ts`, mới; T3):** 7 mẫu Task, 7 mẫu Block, các mẫu Content Card và Quiz Card trong mã (tổng 57) thành mẫu chỉ đọc, chèn bằng đúng hàm hiện dùng. Thẻ cố định: Quiz Card theo dạng (Trắc nghiệm, Nối cặp, Điền chỗ trống, Đúng / Sai, Gạch chân); Task theo kỹ năng và dạng bài.
+- **Mẫu của tôi:** Đổi tên, Gắn thẻ (thẻ tự do, gõ cách nhau dấu phẩy, gợi ý thẻ đã có; trùng thẻ đã có khác hoa thường / khoảng trắng thì dùng lại cách viết cũ), Xóa (hỏi). Đổi ở course (một bước hoàn tác) và trên máy (`updateTemplate`, `renameTemplate`, `tagTemplate` ở `commands.ts`; `updateMyTemplate` ở `templateLib.ts`). `deleteTemplate` sửa course trước rồi mới xóa trên máy.
+- **Lối vào cũ:** nút Content Card, Quiz Card, Block (cả nút chính lẫn ▾) mở thư viện đã lọc loại; số bước không đổi (mở + chọn = 2). Nút Block vẫn kéo vào khung được (Block trống).
+- **Thẻ và tìm (`src/core/templateTags.ts`, mới):** `parseFreeTags`, `distinctTags`, `matchesQuery`, `contentText`, `hasTags`. Icon `tag` mới. Ô nhập của hộp thoại chung nhận `options` (danh sách gợi ý).
+- **Kiểm:** `src/core/templateTags.test.ts` (5 ca); `e2e/m10-thu-vien.spec.ts` (5 ca: lối vào lọc sẵn + 57 mẫu; tìm tên / nội dung / không dấu + lọc thẻ; đổi tên, gắn thẻ trùng hoa thường, lọc, xóa; bàn phím + Task cần bài học; kéo thả). Kiểm cũ đổi theo hộp mới: `card-library` → `template-library`; bảng Block (`block-picker`, `menuitem`) → mục của thư viện; `pickFromSplit(…, 'Block', …)` chọn trong thư viện. Chưa chạy.
+- **Tự quyết (chờ duyệt):**
+  1. Mỗi đợt của kế hoạch một số bản dù một lệnh "code" làm hai đợt (`0.10.6` đợt 3, `0.10.7` đợt 4). Lý do: một đợt một bản để đối chiếu kế hoạch.
+  2. "3 lối vào cũ" = nút Content Card, Quiz Card, Block. Bảng chọn mẫu Task ("+ Task", "Áp mẫu") giữ nguyên vì "Áp mẫu" thay nội dung Task đang có, khác chèn. Lý do: không tăng số bước đã đo ở mốc 9.
+  3. Loại Content Card / Quiz Card giữ hàng dạng và thẻ "Mẫu của tôi (n)". Lý do: dạng là bộ lọc tự nhiên của card, không tăng bước.
+  4. Người dùng chỉ gắn thẻ nhóm "Tự do"; thẻ các nhóm khác do app gán. Lý do: T14.
+  5. Thẻ cố định cho mẫu cũ ở đợt này chỉ gồm dạng bài (Quiz Card) và kỹ năng / dạng bài (Task); thẻ đầy đủ theo danh mục Q1 gán ở đợt 7 cùng các dạng mới. Lý do: danh mục đầy đủ đi cùng dạng phổ thông.
+  6. Loại Slide, Bài học, Đối tượng chưa có mẫu (các đợt sau); hiện "Chưa có mẫu".
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):** §8.3 / §11.4: một hộp Thư viện mẫu chung (cột loại, ô tìm, lọc thẻ theo 5 nhóm, Mẫu có sẵn / Mẫu của tôi; đổi tên, gắn thẻ, xóa); nút Content Card, Quiz Card, Block mở hộp đã lọc loại.
+
 ## Đợt 0.10.5: mốc 10 đợt 2, ô thay của mẫu và hộp "Điền nội dung" (phiên 30, 19/11/2026; lệnh "code đợt 2"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 10 (đợt 2), Q2, Q3, T2, T5. Vẫn `formatVersion` 10 (chưa phát hành), thêm khóa vào cùng bản.
 - **Schema bản 10 thêm:** `$defs/slot` (tách từ `template.slots`, nội dung không đổi); `object.slots` (ô thay của bản chèn mẫu, chỉ ở đối tượng gốc, trỏ id của bản chèn) để Panel sửa lại (Q3). `khoa-schema.json` cập nhật băm. Kiểu TS: `Obj.slots`.
@@ -1792,3 +1810,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 29): `0.10.3` tay kéo cho Block gốc Task đang khóa; đã chạy test xanh (đơn vị 510/510, máy chủ 15/15, trình duyệt 507/507).
 - 19/11/2026 (phiên 30): `0.10.4` mốc 10 đợt 1: dữ liệu bản 10, gộp tài nguyên trùng, Mẫu của tôi sang IndexedDB kèm tài nguyên; đã chạy test xanh (đơn vị 522/522, máy chủ 15/15, trình duyệt 511/511).
 - 19/11/2026 (phiên 30): `0.10.5` mốc 10 đợt 2: ô thay của mẫu, hộp "Điền nội dung", Panel "Nội dung mẫu"; đã chạy test xanh (đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514).
+- 19/11/2026 (phiên 30): `0.10.6` mốc 10 đợt 3: Thư viện mẫu chung (cột loại, tìm, lọc thẻ, đổi tên, gắn thẻ, kéo thả; 3 lối vào cũ mở đã lọc); chưa chạy test.

@@ -19,7 +19,7 @@ test.use({ viewport: { width: 1600, height: 900 } });
 // Ảnh PNG 1×1 nhúng sẵn.
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-const library = (page: Page) => page.getByTestId('card-library');
+const library = (page: Page) => page.getByTestId('template-library');
 const panel = (page: Page) => page.getByTestId('panel');
 const toasts = (page: Page) => page.locator('.ui-toasts');
 const myRows = (page: Page): Promise<any[]> =>

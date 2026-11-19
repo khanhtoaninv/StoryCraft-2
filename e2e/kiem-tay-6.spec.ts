@@ -26,7 +26,7 @@ const API = 'https://api.openai.com/v1/audio/speech';
 
 async function insert(page: Page, tl: 'Quiz Card' | 'Content Card', preset: string) {
   await tool(page, tl).click();
-  const lib = page.getByTestId('card-library');
+  const lib = page.getByTestId('template-library');
   if (tl === 'Content Card') await lib.getByRole('tab', { name: 'Card ảnh', exact: true }).click();
   await lib.locator(`button.cl-item[data-preset="${preset}"]`).click();
   await expect(lib).toHaveCount(0);
@@ -107,7 +107,7 @@ test('Phần đang bật mà chưa có nội dung: khi soạn vẫn hiện khung
 
   // Thư viện: ảnh thu nhỏ của mẫu có ảnh vẫn vẽ khung mẫu.
   await tool(page, 'Content Card').click();
-  const lib = page.getByTestId('card-library');
+  const lib = page.getByTestId('template-library');
   await lib.getByRole('tab', { name: 'Card ảnh', exact: true }).click();
   await expect(lib.locator('button.cl-item[data-preset="media-vertical"] .lc-media')).toHaveCount(
     1,

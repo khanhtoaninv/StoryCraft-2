@@ -71,7 +71,8 @@ import { BLOCK_LOOK_KEYS, SYNC_KEYS, ownStyle } from '../lecture/style';
 import { confirmDialog, toast } from '../ui/overlay';
 import { readPref } from '../ui/prefs';
 import { store } from './ctx';
-import { myTemplates, removeMyTemplate, saveMyTemplate } from './templateLib';
+import { myTemplates, removeMyTemplate, saveMyTemplate, updateMyTemplate } from './templateLib';
+import { distinctTags, parseFreeTags } from '../core/templateTags';
 import { askSaveTemplate, fillTemplate } from './slotFill';
 import { remapSlots, writeSlot } from '../core/templateSlots';
 import { infoEditStore } from './infoEdit';
@@ -1178,6 +1179,61 @@ export function attachSlotFile(slot: TemplateSlot, file: File) {
   importAsset(file, slot.kind, `Sửa ${slot.label}`, (d, ref) => {
     writeSlot(draftLayer(d, slideId, layerId).objects, slot, ref);
   });
+}
+/** Đổi tên / thẻ của Mẫu của tôi: trong course (một bước hoàn tác) và trên máy (mốc 10 đợt 3). */
+export async function updateTemplate(
+  templateId: string,
+  patch: Partial<Pick<Template, 'name' | 'tags'>>,
+  label: string,
+) {
+  if ((store.course.templates ?? []).some((t) => t.id === templateId))
+    store.edit(label, (d) => {
+      d.templates = (d.templates ?? []).map((t) => (t.id === templateId ? { ...t, ...patch } : t));
+    });
+  if (!(await updateMyTemplate(templateId, patch)))
+    toast('Chưa ghi được vào Mẫu của tôi trên máy.', 'warn');
+}
+export async function renameTemplate(templateId: string) {
+  const tpl = allTemplates().find((t) => t.id === templateId);
+  if (!tpl) return;
+  const r = await confirmDialog({
+    title: 'Đổi tên mẫu',
+    input: { label: 'Tên mẫu', value: tpl.name },
+    confirmLabel: 'Đổi tên',
+  });
+  const name = r.value.trim();
+  if (!r.ok || !name || name === tpl.name) return;
+  await updateTemplate(templateId, { name }, 'Đổi tên mẫu');
+}
+/**
+ * Gắn thẻ tự do cho mẫu: gõ cách nhau dấu phẩy, gợi ý thẻ đã có; thẻ trùng thẻ đã có (khác hoa thường) dùng
+ * lại thẻ đó, không sinh thẻ mới (mục 8.4). Thẻ của các nhóm khác giữ nguyên.
+ */
+export async function tagTemplate(templateId: string) {
+  const tpl = allTemplates().find((t) => t.id === templateId);
+  if (!tpl) return;
+  const existing = distinctTags(allTemplates().map((t) => t.tags)).filter(
+    (t) => t.group === 'free',
+  );
+  const own = (tpl.tags ?? []).filter((t) => t.group === 'free');
+  const r = await confirmDialog({
+    title: `Gắn thẻ: ${tpl.name}`,
+    body: existing.length
+      ? `Thẻ đã có: ${existing.map((t) => t.value).join(', ')}.`
+      : 'Ví dụ: tên sách, unit, chủ đề.',
+    input: {
+      label: 'Thẻ (cách nhau dấu phẩy)',
+      value: own.map((t) => t.value).join(', '),
+      options: existing.map((t) => t.value),
+    },
+    confirmLabel: 'Lưu',
+  });
+  if (!r.ok) return;
+  const tags = [
+    ...(tpl.tags ?? []).filter((t) => t.group !== 'free'),
+    ...parseFreeTags(r.value, existing),
+  ];
+  await updateTemplate(templateId, { tags }, 'Gắn thẻ mẫu');
 }
 export async function deleteTemplate(templateId: string) {
   const tpl = allTemplates().find((t) => t.id === templateId);

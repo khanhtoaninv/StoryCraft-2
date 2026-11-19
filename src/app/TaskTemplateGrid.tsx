@@ -13,7 +13,15 @@ import { useTemplateLib } from './templateLib';
 const THUMB_W = 176;
 
 /** Ảnh thu nhỏ của một mẫu: Task dựng thử, cắt theo khung bài học. */
-function TemplateThumb({ course, lesson, task }: { course: Course; lesson: Layer; task: Layer }) {
+export function TemplateThumb({
+  course,
+  lesson,
+  task,
+}: {
+  course: Course;
+  lesson: Layer;
+  task: Layer;
+}) {
   const box = lesson.box ?? { x: 0, y: 0, w: course.frame.w, h: course.frame.h };
   const k = THUMB_W / box.w;
   const tokens = (course.theme.tokens.lesson ?? {}) as { frameBg?: string };

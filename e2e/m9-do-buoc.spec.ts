@@ -127,7 +127,7 @@ const OPS: StepOp[] = [
     act: async (page) => {
       await tool(page, 'Quiz Card').click();
       await page
-        .getByTestId('card-library')
+        .getByTestId('template-library')
         .locator('button.cl-item[data-preset="choice-abcd"]')
         .click();
     },

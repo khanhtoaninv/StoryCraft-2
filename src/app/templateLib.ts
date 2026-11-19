@@ -101,6 +101,24 @@ export async function saveMyTemplate(
   }
 }
 
+/** Đổi tên / thẻ của mẫu trên máy (mốc 10 đợt 3). Không có trên máy thì bỏ qua. */
+export async function updateMyTemplate(
+  id: string,
+  patch: Partial<Pick<Template, 'name' | 'tags'>>,
+): Promise<boolean> {
+  const old = cache.find((t) => t.id === id);
+  if (!old) return true;
+  const row = { ...old, ...patch };
+  cache = cache.map((t) => (t.id === id ? row : t));
+  changed();
+  try {
+    await storage?.put(row);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Gỡ mẫu khỏi Mẫu của tôi trên máy (người gọi đã hỏi xác nhận). */
 export async function removeMyTemplate(id: string): Promise<void> {
   if (!cache.some((t) => t.id === id)) return;

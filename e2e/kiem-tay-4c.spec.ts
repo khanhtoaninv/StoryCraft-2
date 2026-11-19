@@ -54,7 +54,7 @@ function wav(sec: number): string {
 
 async function insert(page: Page, tl: 'Quiz Card' | 'Content Card', preset: string) {
   await tool(page, tl).click();
-  const lib = page.getByTestId('card-library');
+  const lib = page.getByTestId('template-library');
   if (tl === 'Content Card') await lib.getByRole('tab', { name: 'Card ảnh', exact: true }).click();
   await lib.locator(`button.cl-item[data-preset="${preset}"]`).click();
   await expect(lib).toHaveCount(0);

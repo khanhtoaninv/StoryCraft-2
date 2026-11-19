@@ -215,7 +215,13 @@ export async function pickFromSplit(page: Page, group: string, item: string) {
     .getByTestId('toolbar')
     .getByRole('button', { name: `Danh sách ${group}` })
     .click();
-  await page.getByRole('menuitem', { name: item, exact: true }).click();
+  // Block mở Thư viện mẫu đã lọc Block (mốc 10 đợt 3); các nhóm khác vẫn là menu.
+  if (group === 'Block')
+    await page
+      .getByTestId('template-library')
+      .getByRole('button', { name: item.replace(/^Mẫu của tôi: /, ''), exact: true })
+      .click();
+  else await page.getByRole('menuitem', { name: item, exact: true }).click();
 }
 export const dialog = (page: Page) => page.getByRole('alertdialog');
 export async function confirmIn(page: Page, label: string) {

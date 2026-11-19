@@ -8,7 +8,7 @@ import { confirmIn, createCourse, dialog, objs, tool } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
-const library = (page: Page) => page.getByTestId('card-library');
+const library = (page: Page) => page.getByTestId('template-library');
 const panel = (page: Page) => page.getByTestId('panel');
 const cards = async (page: Page) => (await objs(page)).filter((o: any) => o.type === 'contentCard');
 const myRows = (page: Page): Promise<any[]> =>

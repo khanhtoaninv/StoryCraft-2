@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => createCourse(page));
 const panel = (page: Page) => page.getByTestId('panel');
 const quick = (page: Page) => page.getByTestId('quick-menu');
 const qbtn = (page: Page, name: string) => quick(page).getByRole('button', { name, exact: true });
-const picker = (page: Page) => page.getByTestId('block-picker');
+const picker = (page: Page) => page.getByTestId('template-library');
 const one = async (page: Page) => (await objs(page))[0];
 
 // ---------- Nhóm 0 ----------
@@ -254,7 +254,7 @@ test('B1-01, B1-02, B1-04: 7 dạng Block; lề 5, khoảng cách 20 ở Block m
   page,
 }) => {
   await tool(page, 'Block').click();
-  await expect(picker(page).locator('.bp-item')).toHaveText([
+  await expect(picker(page).locator('[data-key^="block:"]')).toHaveText([
     /Trống/,
     /1 cột/,
     /2 cột/,
@@ -263,7 +263,7 @@ test('B1-01, B1-02, B1-04: 7 dạng Block; lề 5, khoảng cách 20 ở Block m
     /Ảnh – Chữ/,
     /Danh sách/,
   ]);
-  await picker(page).getByRole('menuitem', { name: 'Ảnh – Chữ' }).click();
+  await picker(page).getByRole('button', { name: 'Ảnh – Chữ' }).click();
   for (const o of (await objs(page)).filter((x) => x.type === 'block'))
     expect(o.layout, o.name).toMatchObject({ gap: 20, padding: 5 });
   await expect(panel(page).getByRole('button', { name: 'Âm thanh' })).toHaveCount(0);

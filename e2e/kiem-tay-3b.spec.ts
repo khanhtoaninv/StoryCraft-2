@@ -33,7 +33,7 @@ const png = (name = 'hinh.png') => ({ name, mimeType: 'image/png', buffer: PNG }
 async function quizImageCard(page: Page) {
   await tool(page, 'Quiz Card').click();
   await page
-    .getByTestId('card-library')
+    .getByTestId('template-library')
     .locator('button.cl-item[data-preset="choice-image"]')
     .click();
 }
@@ -48,7 +48,7 @@ test('11: ô màu theme hiện tên kèm mã màu', async ({ page }) => {
 
 test('10: card: "Không nền" là ô gạch chéo trong bảng Nền; màu chữ có Auto', async ({ page }) => {
   await tool(page, 'Content Card').click();
-  await page.getByTestId('card-library').locator('button.cl-item').first().click();
+  await page.getByTestId('template-library').locator('button.cl-item').first().click();
   const name = (await objs(page))[0].name;
   await openSection(page, 'Kiểu');
   await panel(page).getByRole('button', { name: 'Nền', exact: true }).click();

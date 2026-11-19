@@ -23,7 +23,7 @@ const near = (a: number, b: number, tol = 2) =>
 const panel = (page: Page) => page.getByTestId('panel');
 const quick = (page: Page) => page.getByTestId('quick-menu');
 const qpop = (page: Page) => page.getByTestId('quick-pop');
-const picker = (page: Page) => page.getByTestId('block-picker');
+const picker = (page: Page) => page.getByTestId('template-library');
 const block = (
   id: string,
   name: string,
@@ -74,13 +74,13 @@ const handle = async (page: Page, id: string) => {
 test('D6: bấm nút Block mở bảng thumbnail; chọn mẫu thì chèn và bảng đóng', async ({ page }) => {
   await tool(page, 'Block').click();
   await expect(picker(page)).toBeVisible();
-  const items = picker(page).locator('.bp-item');
+  const items = picker(page).locator('[data-key^="block:"]');
   await expect(items).toHaveCount(7);
   // Mỗi mẫu có hình thu nhỏ và tên.
-  await expect(picker(page).locator('.bp-item svg.bp-thumb')).toHaveCount(7);
+  await expect(picker(page).locator('[data-key^="block:"] svg.bp-thumb')).toHaveCount(7);
   await expect(items.first()).toContainText('Trống');
   expect(await objs(page)).toHaveLength(0); // mở bảng chưa chèn gì
-  await picker(page).getByRole('menuitem', { name: '2 cột' }).click();
+  await picker(page).getByRole('button', { name: '2 cột' }).click();
   await expect(picker(page)).toHaveCount(0);
   const list = await objs(page);
   expect(list.map((o) => o.name)).toEqual(['Block', 'Cột 1', 'Cột 2']);
@@ -93,7 +93,7 @@ test('D6: bấm nút Block mở bảng thumbnail; chọn mẫu thì chèn và b�
 
 test('L6: mẫu 1 cột có Block con như 2 cột, 3 cột (đều thấy viền Block con)', async ({ page }) => {
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: '1 cột' }).click();
+  await picker(page).getByRole('button', { name: '1 cột' }).click();
   const list = await objs(page);
   expect(list.map((o) => o.type)).toEqual(['block', 'block']);
   expect(list[1]).toMatchObject({ name: 'Cột 1', parent: list[0].id });
@@ -105,7 +105,7 @@ test('L5 + D10: nhân đôi hàng tạo hàng mới bên dưới; "+ Thêm hàng
 }) => {
   await tool(page, 'Block').click();
   // Mẫu "Hàng 2 ô" đã bỏ khỏi thực đơn (đợt dùng thử B1-01): dùng mẫu Ảnh – Chữ (một hàng, 2 con).
-  await picker(page).getByRole('menuitem', { name: 'Ảnh – Chữ' }).click();
+  await picker(page).getByRole('button', { name: 'Ảnh – Chữ' }).click();
   const root = await objByName(page, 'Các hàng');
   await selectInTree(page, 'Hàng');
   await page.keyboard.press('Control+d');
@@ -143,7 +143,7 @@ test('D10: lưới "+ Thêm hàng" thêm đủ một hàng ô; Block trống th�
   page,
 }) => {
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Lưới', exact: true }).click();
+  await picker(page).getByRole('button', { name: 'Lưới', exact: true }).click();
   // Bản 0.6.9: lưới không còn "+ Thêm ô"; thêm hàng / cột tạo đủ ô trống cho cả hàng / cột.
   await panel(page).getByRole('button', { name: '+ Thêm hàng' }).click();
   const grid = await objByName(page, 'Lưới');
@@ -151,7 +151,7 @@ test('D10: lưới "+ Thêm hàng" thêm đủ một hàng ô; Block trống th�
   expect(grid.layout).toMatchObject({ cols: 2, rows: 3 });
 
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Trống' }).click();
+  await picker(page).getByRole('button', { name: 'Trống' }).click();
   const empty = (await state(page)).sel[0];
   await quick(page).getByRole('button', { name: '+ Hàng' }).click();
   const kids = await flow(page, empty);
@@ -192,7 +192,7 @@ test('D7: nhấp đúp tay nắm cạnh hoặc bấm "Lấp đầy ngang" để 
 
 test('D8: "Đặt lại khoảng cách và lề" đưa Block về thông số gốc', async ({ page }) => {
   await tool(page, 'Block').click();
-  await picker(page).getByRole('menuitem', { name: 'Trống' }).click();
+  await picker(page).getByRole('button', { name: 'Trống' }).click();
   const reset = page.getByTestId('spacing-reset');
   await expect(reset).toBeDisabled();
   await panel(page).getByLabel('Khoảng cách', { exact: true }).fill('64');

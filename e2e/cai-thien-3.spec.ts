@@ -164,7 +164,7 @@ test('D2: kéo đối tượng thả xuống thanh Trash = đưa vào Trash; ho�
 });
 
 test('D2: Content Card và Quiz Card cũng vào Trash và khôi phục được', async ({ page }) => {
-  const library = page.getByTestId('card-library');
+  const library = page.getByTestId('template-library');
   await tool(page, 'Content Card').click();
   await library.locator('button.cl-item[data-preset="media-vertical"]').click();
   await tool(page, 'Quiz Card').click();
