@@ -50,7 +50,11 @@ function wav(sec: number): string {
   b.fill(128, 44);
   return `data:audio/wav;base64,${b.toString('base64')}`;
 }
-const mp3 = (name: string) => ({ name, mimeType: 'audio/mpeg', buffer: Buffer.from('ID3-giả') });
+const mp3 = (name: string) => ({
+  name,
+  mimeType: 'audio/mpeg',
+  buffer: Buffer.from(`ID3-giả-${name}`),
+});
 
 // ----- D3: Alt + kéo = nhân đôi -----
 
