@@ -3,13 +3,14 @@
 // theme khi cuộn tới; bấm, Enter hoặc kéo vào khung để chèn; Mẫu của tôi đổi tên, gắn thẻ, xóa (hỏi).
 // Lối vào cũ (Content Card, Quiz Card, Block) mở hộp này đã lọc sẵn loại. Khung là UI của app (token --ui-*);
 // chỉ ảnh thu nhỏ dùng theme bài giảng.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TAG_GROUPS, distinctTags, hasTags, matchesQuery, tagKey } from '../core/templateTags';
 import type { Course, Layer, Obj } from '../core/types';
 import { CARD_FORMS } from '../lecture/card/model';
 import { QUIZ_FORMS } from '../lecture/card/quizModel';
 import { LayerView } from '../lecture/SlideView';
 import { IconButton } from '../ui/IconButton';
+import { Lazy } from '../ui/Lazy';
 import { BlockThumb } from './BlockThumb';
 import { CardThumb, PresetThumb } from './CardLibrary';
 import { deleteTemplate, renameTemplate, tagTemplate, type BlockTemplate } from './commands';
@@ -28,25 +29,6 @@ import { taskTemplatePreview } from './taskOps';
 import { useTemplateLib } from './templateLib';
 
 const THUMB_W = 168;
-
-/** Vẽ con khi ô cuộn tới (thư viện lớn dần không vẽ hết một lúc). */
-function Lazy({ children, height }: { children: ReactNode; height: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [seen, setSeen] = useState(typeof IntersectionObserver === 'undefined');
-  useEffect(() => {
-    if (seen || !ref.current) return;
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) setSeen(true);
-    });
-    io.observe(ref.current);
-    return () => io.disconnect();
-  }, [seen]);
-  return (
-    <span ref={ref} className="tl-lazy" style={{ minHeight: seen ? undefined : height }}>
-      {seen ? children : null}
-    </span>
-  );
-}
 
 const NO_LAYER: Layer = { id: '', name: '', base: false, kind: 'normal', objects: [] };
 /** Ảnh thu nhỏ của mẫu nhiều đối tượng (Block, đối tượng): vẽ thật, dời gốc về 0, thu lại. */
@@ -136,7 +118,8 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
   useEffect(() => {
     searchRef.current?.focus();
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      // Hộp hỏi (đổi tên, gắn thẻ, xóa) đang mở thì Esc đóng hộp hỏi, không đóng thư viện.
+      if (e.key !== 'Escape' || document.querySelector('[role="alertdialog"]')) return;
       e.stopPropagation();
       closeRef.current();
     };

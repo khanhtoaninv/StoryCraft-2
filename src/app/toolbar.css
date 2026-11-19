@@ -268,7 +268,7 @@
   margin: var(--ui-space-3) 0 0;
   font-size: var(--ui-size-md);
 }
-.tl-lazy {
+.cl-item .ui-lazy {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -298,4 +298,90 @@
 /* Đang kéo một mẫu: ẩn hộp để thả được vào khung phía dưới. */
 .tl-dragging {
   visibility: hidden;
+}
+
+/* ----- Thư viện tài nguyên (mốc 10 đợt 4) ----- */
+.al {
+  height: min(720px, calc(100vh - 48px));
+}
+.al-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-bottom: var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-border);
+}
+.al-bar .cl-tabs {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.al-bar__spacer {
+  flex: 1;
+}
+.al-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-content: start;
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-3);
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.al-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.al-item .ui-lazy {
+  display: flex;
+  justify-content: center;
+}
+.al-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-textMuted);
+}
+.al-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.al-meta {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+}
+.al-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.al-actions .ui-btn {
+  flex: 1;
+}
+.al-places {
+  margin: 0;
+  padding-left: var(--ui-space-3);
+  font-size: var(--ui-size-sm);
+}
+.al-place {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
 }

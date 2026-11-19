@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.7: mốc 10 đợt 4, Thư viện tài nguyên (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 10 (đợt 4), SPEC §11.6. Không đổi schema.
+- **Hộp "Thư viện tài nguyên" (`src/app/AssetLibrary.tsx`, mới):** mở từ menu course "Thư viện tài nguyên…". Lưới ảnh / âm / video (thẻ lọc Tất cả, Ảnh, Âm, Video kèm số), mỗi ô: xem trước (ảnh, khung video, biểu tượng âm; vẽ khi cuộn tới), tên, cỡ, "Dùng ở N chỗ" / "Không dùng"; nút Nơi dùng (danh sách, bấm một nơi thì tới slide, layer và chọn đối tượng), Đổi tên, Xóa (tắt khi đang dùng). Thanh trên: Tải lên… (nhiều tệp), "Xóa mọi tài nguyên không dùng (n)".
+- **Nơi dùng (`src/core/assetUsage.ts`, mới):** `assetUsage`, `unusedAssets`: tìm `asset:<id>` ở theme, thuộc tính slide, trigger, thùng rác của slide, thuộc tính layer, đối tượng (kể cả trong HTML), Mẫu của tôi trong course.
+- **Lệnh (`commands.ts`):** `uploadAssets` (một bước hoàn tác; trùng băm với tài nguyên đã có thì không thêm, báo số; tệp không phải ảnh / âm / video thì báo), `renameAsset`, `deleteUnusedAssets` (lọc bỏ tài nguyên đang dùng trước khi hỏi; hỏi liệt kê tên; "xóa mọi" nêu số ở tiêu đề; một bước hoàn tác).
+- `Lazy` (vẽ khi cuộn tới) tách ra `src/ui/Lazy.tsx`, dùng chung với Thư viện mẫu. Esc khi đang mở hộp hỏi chỉ đóng hộp hỏi, không đóng thư viện (cả Thư viện mẫu).
+- **Kiểm:** `src/core/assetUsage.test.ts` (2 ca); `e2e/m10-tai-nguyen.spec.ts` (3 ca: nơi dùng đúng + không xóa được tài nguyên đang dùng + bấm nơi dùng chọn đối tượng + lọc loại; xóa một (liệt kê) + hoàn tác + xóa mọi (nêu số); tải lên trùng nội dung + đổi tên). Chưa chạy.
+- **Tự quyết (chờ duyệt):**
+  1. Thư viện tài nguyên là hộp mở từ menu course, không phải mục trong Panel. Lý do: Panel theo vùng chọn; SPEC §11.6 cho "Panel / hộp".
+  2. Tài nguyên dùng trong Mẫu của tôi của course, trong thùng rác của slide, trong theme tính là "đang dùng". Lý do: xóa sẽ làm hỏng mẫu, khôi phục từ thùng rác, theme.
+  3. Tải lên trùng nội dung tài nguyên đã có thì không thêm, chỉ báo. Lý do: §11.6 "chỉ lưu một lần".
+  4. Xóa tài nguyên hoàn tác được (một bước) như mọi sửa course.
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):** §11.6 ghi rõ: mở từ menu course; nơi dùng gồm cả mẫu trong course, thùng rác slide, theme; tài nguyên đang dùng không có nút xóa; "Xóa mọi tài nguyên không dùng" hỏi kèm số và danh sách.
+
 ## Đợt 0.10.6: mốc 10 đợt 3, Thư viện mẫu chung (phiên 30, 19/11/2026; lệnh "code đợt 3 và 4"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 8.4, 10 (đợt 3), T3, T6, T14. Không đổi schema.
 - **Hộp "Thư viện mẫu" (`src/app/TemplateLibrary.tsx`, mới; thay `CardLibrary` và bảng chọn Block):** cột loại (Tất cả, Slide, Bài học, Task, Content Card, Quiz Card, Đối tượng, Block); ô tìm (tên, thẻ, nội dung; không phân biệt hoa thường và dấu); thanh lọc theo nhóm thẻ (kỹ năng, dạng bài, cấp, hành trình, tự do; chỉ hiện thẻ đang có ở loại đang xem; chọn nhiều thẻ = phải có đủ); hai nhóm "Mẫu có sẵn" / "Mẫu của tôi". Loại Content Card / Quiz Card giữ hàng thẻ con theo dạng và "Mẫu của tôi (n)" như thư viện cũ (khi đang tìm / lọc thì hiện cả hai nhóm). Ảnh thu nhỏ vẽ theo theme khi cuộn tới (IntersectionObserver): card / quiz vẽ thật, Block vẽ sơ đồ, Task dựng thử trong khung bài học, mẫu nhiều đối tượng vẽ thật.
@@ -1811,3 +1825,4 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 30): `0.10.4` mốc 10 đợt 1: dữ liệu bản 10, gộp tài nguyên trùng, Mẫu của tôi sang IndexedDB kèm tài nguyên; đã chạy test xanh (đơn vị 522/522, máy chủ 15/15, trình duyệt 511/511).
 - 19/11/2026 (phiên 30): `0.10.5` mốc 10 đợt 2: ô thay của mẫu, hộp "Điền nội dung", Panel "Nội dung mẫu"; đã chạy test xanh (đơn vị 528/528, máy chủ 15/15, trình duyệt 514/514).
 - 19/11/2026 (phiên 30): `0.10.6` mốc 10 đợt 3: Thư viện mẫu chung (cột loại, tìm, lọc thẻ, đổi tên, gắn thẻ, kéo thả; 3 lối vào cũ mở đã lọc); chưa chạy test.
+- 19/11/2026 (phiên 30): `0.10.7` mốc 10 đợt 4: Thư viện tài nguyên (lưới, tải lên, đổi tên, nơi dùng, xóa tài nguyên không dùng); chưa chạy test.

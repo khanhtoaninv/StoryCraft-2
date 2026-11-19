@@ -75,6 +75,7 @@ import { myTemplates, removeMyTemplate, saveMyTemplate, updateMyTemplate } from 
 import { distinctTags, parseFreeTags } from '../core/templateTags';
 import { askSaveTemplate, fillTemplate } from './slotFill';
 import { remapSlots, writeSlot } from '../core/templateSlots';
+import { unusedAssets } from '../core/assetUsage';
 import { infoEditStore } from './infoEdit';
 import { geom, union, type Rect } from './geom';
 import { revealInPanel } from './reveal';
@@ -1039,6 +1040,101 @@ export function importAsset(
   };
   reader.onerror = () => toast(`Không đọc được tệp "${file.name}".`, 'error');
   reader.readAsDataURL(file);
+}
+
+// ---------- Thư viện tài nguyên (SPEC §11.6, mốc 10 đợt 4) ----------
+
+const ASSET_TYPE = (mime: string): Asset['type'] | null =>
+  mime.startsWith('image/')
+    ? 'image'
+    : mime.startsWith('audio/')
+      ? 'audio'
+      : mime.startsWith('video/')
+        ? 'video'
+        : null;
+
+/** Tải tệp lên thư viện của course (một bước hoàn tác); trùng nội dung với tài nguyên đã có thì không thêm. */
+export async function uploadAssets(files: File[]) {
+  const add: Record<string, Asset> = {};
+  let same = 0;
+  let bad = 0;
+  for (const f of files) {
+    const type = ASSET_TYPE(f.type);
+    if (!type) {
+      bad += 1;
+      continue;
+    }
+    const src = await new Promise<string | null>((ok) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result));
+      r.onerror = () => ok(null);
+      r.readAsDataURL(f);
+    });
+    if (src === null) {
+      bad += 1;
+      continue;
+    }
+    const a = withHash({ name: f.name, type, src });
+    if (findSameAsset({ ...store.course.library, ...add }, a.hash!)) {
+      same += 1;
+      continue;
+    }
+    add[newId('a')] = a;
+  }
+  const n = Object.keys(add).length;
+  if (n)
+    store.edit('Tải lên tài nguyên', (d) => {
+      Object.assign(d.library, add);
+    });
+  const parts = [
+    n ? `Đã thêm ${n} tài nguyên.` : '',
+    same ? `${same} tệp trùng nội dung tài nguyên đã có, không thêm.` : '',
+    bad ? `${bad} tệp không phải ảnh / âm / video hoặc không đọc được.` : '',
+  ].filter(Boolean);
+  if (parts.length) toast(parts.join(' '), bad ? 'warn' : 'info');
+}
+
+export async function renameAsset(id: string) {
+  const a = store.course.library[id];
+  if (!a) return;
+  const r = await confirmDialog({
+    title: 'Đổi tên tài nguyên',
+    input: { label: 'Tên', value: a.name },
+    confirmLabel: 'Đổi tên',
+  });
+  const name = r.value.trim();
+  if (!r.ok || !name || name === a.name) return;
+  store.edit('Đổi tên tài nguyên', (d) => {
+    if (d.library[id]) d.library[id] = { ...d.library[id], name };
+  });
+}
+
+/**
+ * Xóa tài nguyên không còn dùng (hỏi, liệt kê tên). Tài nguyên đang dùng không bao giờ bị xóa: bị bỏ khỏi danh
+ * sách trước khi hỏi. `all` = nút "Xóa mọi tài nguyên không dùng" (hỏi, nêu số).
+ */
+export async function deleteUnusedAssets(ids: string[], all = false) {
+  const unused = new Set(unusedAssets(store.course));
+  const gone = ids.filter((id) => unused.has(id) && store.course.library[id]);
+  if (!gone.length) {
+    toast('Tài nguyên đang được dùng, không xóa được.', 'warn');
+    return;
+  }
+  const names = gone.map((id) => store.course.library[id].name);
+  const r = await confirmDialog({
+    title: all ? `Xóa ${gone.length} tài nguyên không dùng?` : `Xóa tài nguyên "${names[0]}"?`,
+    body: 'Tài nguyên không còn dùng ở đâu trong course. Hoàn tác được bằng Ctrl Z.',
+    items: names,
+    confirmLabel: 'Xóa',
+    danger: true,
+  });
+  if (!r.ok) return;
+  if (
+    store.edit(all ? 'Xóa tài nguyên không dùng' : 'Xóa tài nguyên', (d) => {
+      for (const id of gone) delete d.library[id];
+    })
+  )
+    toast(`Đã xóa ${gone.length} tài nguyên.`);
 }
 
 /** Đặt tên nhóm (lưu ở mọi thành viên của nhóm). */

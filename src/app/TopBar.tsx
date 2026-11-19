@@ -18,6 +18,7 @@ import {
   renameCourse,
   resetScopeToTheme,
 } from './commands';
+import { AssetLibrary } from './AssetLibrary';
 import { store, useEditor } from './ctx';
 import { setupSttKey } from './scriptOps';
 import { openPreview } from './interact';
@@ -41,6 +42,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const status = useEditor((s) => s.saveStatus);
   const [menu, setMenu] = useState(false);
   const [themeMenu, setThemeMenu] = useState(false);
+  const [assets, setAssets] = useState(false);
   const themeFile = useRef<HTMLInputElement>(null);
   const paletteInput = useRef<HTMLInputElement>(null);
   const paletteName = (course.theme as { palette?: string }).palette;
@@ -104,6 +106,11 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       hint: 'Khóa API để tự sinh script cho âm thanh; chỉ lưu trong trình duyệt trên máy này.',
     },
     { id: 'export', label: 'Xuất course (JSON)' },
+    {
+      id: 'assets',
+      label: 'Thư viện tài nguyên…',
+      hint: 'Ảnh, âm, video của course: tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không dùng',
+    },
     { id: 'kho', label: 'Kho bài', disabled: true, hint: 'Làm ở mốc 8' },
     { id: 'giaotrinh', label: 'Giáo trình', disabled: true, hint: 'Làm ở mốc 8' },
   ];
@@ -132,6 +139,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       setMotion(next);
       setMotionPref(next);
     } else if (id === 'stt-key') void setupSttKey();
+    else if (id === 'assets') setAssets(true);
     else if (id === 'export')
       downloadText(`${safeFilename(course.title)}.json`, exportCourseJson(store.course));
   };
@@ -270,6 +278,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         pressed={pnOpen}
         onClick={onPanel}
       />
+      {assets && <AssetLibrary onClose={() => setAssets(false)} />}
     </header>
   );
 }
