@@ -1,4 +1,5 @@
 // Chuyển dữ liệu course bản cũ lên bản định dạng hiện tại (CLAUDE.md: đổi cấu trúc thì viết hàm chuyển).
+import { dedupeLibrary } from './assetHash';
 import { FORMAT_VERSION } from './types';
 
 type Raw = Record<string, unknown>;
@@ -721,15 +722,22 @@ function v8to9(data: Raw): Raw {
 }
 
 /**
- * Bản 9 → 10 (mốc 10, 0.10.1): `layout.colW` / `layout.rowH` (trọng số cột / hàng của lưới, tay nắm chia vùng) là khóa
- * tùy chọn mới; dữ liệu bản 9 không có khóa này (chia đều) nên chỉ đổi số bản. Các đợt sau của mốc 10 thêm
- * trường vào cùng bản 10 (bản 10 chưa phát hành).
+ * Bản 9 → 10 (mốc 10): `layout.colW` / `layout.rowH` (0.10.1, tay nắm chia vùng) và các khóa tùy chọn của mốc 10
+ * (mẫu, Task chung, chấm có biến thể…; 0.10.4) đều vắng mặt ở bản 9 = hành vi cũ. Tài nguyên được ghi `hash`
+ * (SHA-256 nội dung) và tài nguyên trùng nội dung gộp về một id (`docs/DE-XUAT-KE-HOACH-MOC-10.md` mục 9.5, Q4).
  */
-function v9to10(data: Raw): Raw {
-  return { ...data, formatVersion: 10 };
+function v9to10(data: Raw, report?: MigrateReport): Raw {
+  const { data: out, merged } = dedupeLibrary(data);
+  if (report) report.mergedAssets += merged;
+  return { ...out, formatVersion: 10 };
 }
 
-const STEPS: Record<number, (d: Raw) => Raw> = {
+/** Điều hàm chuyển làm được, để báo người dùng lúc mở bài (Q4: số tài nguyên trùng đã gộp). */
+export interface MigrateReport {
+  mergedAssets: number;
+}
+
+const STEPS: Record<number, (d: Raw, report?: MigrateReport) => Raw> = {
   1: v1to2,
   2: v2to3,
   3: v3to4,
@@ -742,13 +750,13 @@ const STEPS: Record<number, (d: Raw) => Raw> = {
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */
-export function migrateCourse(data: unknown): unknown {
+export function migrateCourse(data: unknown, report?: MigrateReport): unknown {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return data;
   let cur = data as Raw;
   while (typeof cur.formatVersion === 'number' && cur.formatVersion < FORMAT_VERSION) {
     const step = STEPS[cur.formatVersion];
     if (!step) return data;
-    cur = step(cur);
+    cur = step(cur, report);
   }
   return cur;
 }

@@ -9,7 +9,8 @@ export function exportCourseJson(course: Course): string {
 }
 
 export type ImportResult =
-  { ok: true; course: Course; renamed: boolean } | { ok: false; errors: string[] };
+  | { ok: true; course: Course; renamed: boolean; mergedAssets?: number }
+  | { ok: false; errors: string[] };
 
 /**
  * Nhập course từ chuỗi JSON. Kiểm formatVersion và cấu trúc trước; lỗi thì không ghi gì.
@@ -28,7 +29,7 @@ export async function importCourseJson(
     renamed = true;
   }
   await storage.save(course);
-  return { ok: true, course, renamed };
+  return { ok: true, course, renamed, ...(v.mergedAssets ? { mergedAssets: v.mergedAssets } : {}) };
 }
 
 export function downloadText(filename: string, text: string) {

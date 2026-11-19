@@ -20,7 +20,7 @@
     "theme": { "$ref": "#/$defs/theme" },
     "library": { "type": "object", "additionalProperties": { "$ref": "#/$defs/asset" } },
     "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } },
-    "templates": { "type": "array", "items": { "type": "object", "required": ["id", "name", "kind"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "kind": { "enum": ["block", "contentCard", "quizCard", "task"] }, "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } } } } },
+    "templates": { "type": "array", "items": { "$ref": "#/$defs/template" } },
     "status": { "enum": ["draft", "done"] },
     "rev": { "type": "integer", "minimum": 1 },
     "doneAt": { "type": ["integer", "null"] },
@@ -45,6 +45,7 @@
         "name": { "type": "string" },
         "type": { "enum": ["image", "audio", "video"] },
         "src": { "type": "string" },
+        "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "bản 10: SHA-256 nội dung (hex); trùng băm thì dùng chung một tài nguyên" },
         "script": {
           "type": "object", "additionalProperties": false,
           "properties": {
@@ -52,6 +53,55 @@
             "words": { "type": "array", "items": { "type": "object", "required": ["w", "t0", "t1"], "properties": { "w": { "type": "string" }, "t0": { "type": "number" }, "t1": { "type": "number" } } } }
           }
         }
+      }
+    },
+    "template": {
+      "type": "object", "required": ["id", "name", "kind"],
+      "description": "Mẫu của tôi (SPEC §11.4). Bản 10: thêm kind object / slide / lesson và các khóa của thư viện mẫu",
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "kind": { "enum": ["block", "contentCard", "quizCard", "object", "task", "slide", "lesson"] },
+        "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } },
+        "slide": {
+          "type": "object", "required": ["layers", "triggers"],
+          "properties": {
+            "layers": { "type": "array", "items": { "$ref": "#/$defs/layer" } },
+            "triggers": { "type": "array", "items": { "$ref": "#/$defs/trigger" } },
+            "vars": { "type": "array", "items": { "$ref": "#/$defs/variable" } }
+          }
+        },
+        "lesson": {
+          "type": "object", "required": ["layers"],
+          "properties": { "layers": { "type": "array", "items": { "$ref": "#/$defs/layer" } } }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "label", "kind", "target"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" }, "label": { "type": "string" },
+              "kind": { "enum": ["text", "image", "audio", "answers"] },
+              "target": {
+                "oneOf": [
+                  { "type": "object", "required": ["obj", "field"], "additionalProperties": false, "properties": { "obj": { "type": "string" }, "field": { "type": "string" } } },
+                  { "type": "object", "required": ["role"], "additionalProperties": false, "properties": { "role": { "type": "string" } } }
+                ]
+              },
+              "hint": { "type": "string" }
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["group", "value"], "additionalProperties": false,
+            "properties": { "group": { "enum": ["skill", "form", "level", "stage", "free"] }, "value": { "type": "string" } }
+          }
+        },
+        "preset": { "type": "string" },
+        "signature": { "type": "object" },
+        "version": { "type": "integer", "minimum": 1 },
+        "assets": { "type": "object", "additionalProperties": { "$ref": "#/$defs/asset" }, "description": "chỉ khi mẫu nằm ngoài course" }
       }
     },
     "scene": {
@@ -185,7 +235,7 @@
         },
         "card": { "$ref": "#/$defs/contentCardData" },
         "quiz": { "$ref": "#/$defs/quizCardData" },
-        "config": { "type": "object", "description": "dữ liệu riêng của loại. Hình (`image`): `blockMode: true` = chế độ Block (bản 2.1): khung Hình nhận thêm hình, text, icon làm con tự do (`parent` = id Hình, `free: true`). FreeQuiz (`type: \"freequiz\"`, bản 9; bản 8 tên `freedom`): { submit: \"question\" | \"page\", retry (mặc định true), hideAnswer (mặc định true), questions: [{ id, kind: pickOne | pickMany | fill | match | order | sort, shuffle, tries, points, btn: {x, y} | null, options, correct, blanks, caseSensitive, pairs: [{left, right}], items, zones, answer }] }; tham chiếu = { obj } | { group } | { obj, blank }. Ô trống trong Text: <span data-blank=\"id\" data-ans=\"đáp án khác|…\">chữ gốc</span>" }
+        "config": { "type": "object", "description": "dữ liệu riêng của loại. Hình (`image`): `blockMode: true` = chế độ Block (bản 2.1): khung Hình nhận thêm hình, text, icon làm con tự do (`parent` = id Hình, `free: true`). FreeQuiz (`type: \"freequiz\"`, bản 9; bản 8 tên `freedom`): { submit: \"question\" | \"page\", retry (mặc định true), hideAnswer (mặc định true), questions: [{ id, kind: pickOne | pickMany | fill | match | order | sort, shuffle, tries, points, btn: {x, y} | null, options, correct, blanks, caseSensitive, pairs: [{left, right}], items, zones, answer }] }; tham chiếu = { obj } | { group } | { obj, blank }. Ô trống trong Text: <span data-blank=\"id\" data-ans=\"đáp án khác|…\">chữ gốc</span>; bản 10 thêm data-kind=\"choose|fix\" và data-opts=\"a|b|…\" (thẻ lạ bỏ qua). Câu hỏi của FreeQuiz nhận thêm grade, labels, blankKind, unit, highlightTarget như question" }
       },
       "allOf": [
         { "if": { "properties": { "type": { "const": "block" } } }, "then": { "required": ["layout"] } },
@@ -292,7 +342,25 @@
         "accept": { "type": "array", "items": { "type": "string" } },
         "caseSensitive": { "type": "boolean" },
         "hint": { "type": "string" }, "why": { "type": "string" },
-        "points": { "type": "number", "minimum": 0 }
+        "points": { "type": "number", "minimum": 0 },
+        "grade": { "$ref": "#/$defs/grade" },
+        "labels": { "type": "array", "items": { "type": "string" }, "description": "bản 10: nhãn lựa chọn (Đúng / Sai…)" },
+        "blankKind": { "enum": ["type", "choose", "fix"], "description": "bản 10: kiểu ô trống" },
+        "unit": { "enum": ["word", "char"], "description": "bản 10: sắp xếp theo từ hay ký tự" },
+        "highlightTarget": { "type": "string" }
+      }
+    },
+    "grade": {
+      "type": "object", "additionalProperties": false,
+      "description": "bản 10: chấm đúng có biến thể (cũng dùng trong config của FreeQuiz)",
+      "properties": {
+        "accept": { "type": "array", "items": { "type": "string" } },
+        "keywords": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "need": { "type": "integer", "minimum": 0 },
+        "ignore": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "case": { "type": "boolean" }, "space": { "type": "boolean" }, "punct": { "type": "boolean" }, "quotes": { "type": "boolean" } }
+        }
       }
     },
     "lesson": {
@@ -332,7 +400,39 @@
           "type": "object", "additionalProperties": false,
           "properties": { "bg": { "type": ["string", "null"] }, "border": { "type": ["string", "null"] } }
         },
-        "hidden": { "type": "boolean" }
+        "hidden": { "type": "boolean" },
+        "shared": {
+          "type": "object", "required": ["mode"], "additionalProperties": false,
+          "description": "bản 10: Task chung",
+          "properties": { "mode": { "enum": ["float", "pin", "replace"] }, "role": { "type": "string" } }
+        },
+        "mark": {
+          "oneOf": [
+            { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "const": "num" }, "n": { "type": "integer", "minimum": 0 } } },
+            { "type": "object", "required": ["kind", "icon"], "additionalProperties": false, "properties": { "kind": { "const": "icon" }, "icon": { "type": "string" } } }
+          ]
+        },
+        "timer": {
+          "type": "object", "required": ["sec"], "additionalProperties": false,
+          "properties": { "sec": { "type": "number", "minimum": 1 }, "auto": { "type": "boolean" }, "onEnd": { "enum": ["stop", "next", "none"] } }
+        },
+        "blocks": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "role", "obj"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "role": { "type": "string" }, "obj": { "type": "string" } } }
+        },
+        "layout": {
+          "type": "object", "required": ["active", "byLayout"], "additionalProperties": false,
+          "properties": { "active": { "type": "string" }, "byLayout": { "type": "object", "additionalProperties": { "type": "object" } } }
+        },
+        "links": {
+          "type": "array",
+          "items": { "type": "object", "required": ["q", "target"], "additionalProperties": false, "properties": { "q": { "type": "string" }, "target": { "type": "array", "items": { "type": "string" } } } }
+        },
+        "card": {
+          "type": "object", "required": ["kind", "data"], "additionalProperties": false,
+          "description": "chừa chỗ Task Card",
+          "properties": { "kind": { "type": "string" }, "data": {} }
+        }
       }
     },
     "trigger": {

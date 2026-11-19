@@ -1,4 +1,5 @@
 // Bộ lệnh soạn thảo. Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
+import { bringAssets, findSameAsset, remapRefs, withHash } from '../core/assetHash';
 import { syncedSizes, type TextSize } from '../core/autoStyle';
 import {
   ancestorIds,
@@ -67,8 +68,9 @@ import {
 import { unit } from '../lecture/theme';
 import { BLOCK_LOOK_KEYS, SYNC_KEYS, ownStyle } from '../lecture/style';
 import { confirmDialog, toast } from '../ui/overlay';
-import { readPref, writePref } from '../ui/prefs';
+import { readPref } from '../ui/prefs';
 import { store } from './ctx';
+import { myTemplates, removeMyTemplate, saveMyTemplate } from './templateLib';
 import { infoEditStore } from './infoEdit';
 import { geom, union, type Rect } from './geom';
 import { revealInPanel } from './reveal';
@@ -260,7 +262,13 @@ function taskFlowHost(layer: Layer, s: { sel: string[]; scope: string | null }):
   const scoped = s.scope ? findObj(layer, s.scope) : null;
   return scoped?.type === 'block' ? scoped : lastPaneOf(layer);
 }
-function addObjects(label: string, objs: Obj[], selectIds: string[], at?: unknown) {
+function addObjects(
+  label: string,
+  objs: Obj[],
+  selectIds: string[],
+  at?: unknown,
+  assets?: Record<string, Asset>,
+) {
   const { s, layer } = cur();
   const host = at ? null : taskFlowHost(layer, s);
   if (host) {
@@ -276,7 +284,9 @@ function addObjects(label: string, objs: Obj[], selectIds: string[], at?: unknow
         o.sizing = { w: 'fill', h: 'fill' };
     }
   }
-  const ok = editLayer(label, (l) => {
+  const ok = editLayer(label, (l, d) => {
+    // Tài nguyên đi kèm mẫu cá nhân (mốc 10 đợt 1): thêm vào thư viện trong cùng bước hoàn tác.
+    if (assets) Object.assign(d.library, assets);
     for (const o of objs) l.objects.push(o);
   });
   if (ok) store.select(selectIds, { scope: host?.id ?? null, groupScope: null });
@@ -506,14 +516,17 @@ export function addBlockChild(blockId: string) {
 export function insertImageFile(file: File, at?: { x: number; y: number }) {
   const reader = new FileReader();
   reader.onload = () => {
-    const assetId = newId('a');
     const { course } = cur();
+    const asset = withHash({ name: file.name, type: 'image', src: String(reader.result) });
+    // Trùng nội dung với ảnh đã có thì dùng lại (SPEC §11.6, mốc 10 đợt 1).
+    const same = findSameAsset(course.library, asset.hash!);
+    const assetId = same ?? newId('a');
     const obj = makeObject('image', course.frame, at?.x, at?.y);
     obj.name = 'Ảnh';
     obj.img = { items: [{ src: `asset:${assetId}` }] };
     const { slideId, layerId } = here();
     const ok = store.edit('Chèn ảnh', (d) => {
-      d.library[assetId] = { name: file.name, type: 'image', src: String(reader.result) };
+      if (!same) d.library[assetId] = asset;
       draftLayer(d, slideId, layerId).objects.push(obj);
     });
     if (ok) store.select([obj.id], { scope: null, groupScope: null });
@@ -1011,9 +1024,12 @@ export function importAsset(
 ) {
   const reader = new FileReader();
   reader.onload = () => {
-    const assetId = newId('a');
+    const asset = withHash({ name: file.name, type, src: String(reader.result) });
+    // Trùng nội dung với tài nguyên đã có thì dùng lại (SPEC §11.6, mốc 10 đợt 1).
+    const same = findSameAsset(store.course.library, asset.hash!);
+    const assetId = same ?? newId('a');
     store.edit(label, (d) => {
-      d.library[assetId] = { name: file.name, type, src: String(reader.result) };
+      if (!same) d.library[assetId] = asset;
       apply(d, `asset:${assetId}`);
     });
   };
@@ -1092,8 +1108,6 @@ export async function saveBlockTemplate(id: string) {
   )
     toast(`Đã lưu mẫu "${tpl.name}".`);
 }
-/** Thư viện mẫu cá nhân trên máy (SPEC §11.4): dùng lại được ở course khác. */
-export const myTemplates = (): Template[] => readPref<Template[]>('templates', []);
 /** Mẫu của tôi dùng được trong course đang mở: mẫu của course, rồi mẫu cá nhân chưa có trong course. */
 export function allTemplates(kind?: Template['kind']): Template[] {
   const inCourse = store.course.templates ?? [];
@@ -1102,18 +1116,27 @@ export function allTemplates(kind?: Template['kind']): Template[] {
     (t) => !kind || t.kind === kind,
   );
 }
+/**
+ * Bản sao đối tượng của mẫu (id mới) và tài nguyên cần thêm vào course: mẫu cá nhân mang tài nguyên theo
+ * (`Template.assets`); trùng băm với tài nguyên đã có thì dùng lại (mốc 10 đợt 1, SPEC §11.6).
+ */
+export function templateCopies(tpl: Template, library: Record<string, Asset>) {
+  const { add, map } = bringAssets(library, tpl.assets, tpl.objects);
+  const objects = remapRefs(cloneObjects(tpl.objects ?? []), map);
+  return { objects, assets: Object.keys(add).length ? add : undefined };
+}
 export function insertTemplate(templateId: string, at?: { x: number; y: number }) {
   const { course } = cur();
   const tpl = allTemplates().find((t) => t.id === templateId);
   if (!tpl?.objects?.length) return;
-  const copies = cloneObjects(tpl.objects);
+  const { objects: copies, assets } = templateCopies(tpl, course.library);
   const root = copies.find((o) => !o.parent) ?? copies[0];
   root.x = Math.round((at?.x ?? course.frame.w / 2) - root.w / 2);
   root.y = Math.round((at?.y ?? course.frame.h / 2) - root.h / 2);
-  addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id], at);
+  addObjects(`Chèn mẫu ${tpl.name}`, copies, [root.id], at, assets);
 }
 export async function deleteTemplate(templateId: string) {
-  const tpl = (store.course.templates ?? []).find((t) => t.id === templateId);
+  const tpl = allTemplates().find((t) => t.id === templateId);
   if (!tpl) return;
   const r = await confirmDialog({
     title: `Xóa mẫu "${tpl.name}"?`,
@@ -1122,10 +1145,7 @@ export async function deleteTemplate(templateId: string) {
     danger: true,
   });
   if (!r.ok) return;
-  writePref(
-    'templates',
-    myTemplates().filter((t) => t.id !== templateId),
-  );
+  await removeMyTemplate(templateId);
   if ((store.course.templates ?? []).some((t) => t.id === templateId))
     store.edit('Xóa mẫu', (d) => {
       d.templates = (d.templates ?? []).filter((t) => t.id !== templateId);
@@ -1397,8 +1417,12 @@ export async function saveCardTemplate(id: string) {
       d.templates = [...(d.templates ?? []), tpl];
     })
   ) {
-    writePref('templates', [...myTemplates(), tpl]);
-    toast(`Đã lưu mẫu "${tpl.name}".`);
+    const kept = await saveMyTemplate(tpl, store.course.library);
+    toast(
+      kept
+        ? `Đã lưu mẫu "${tpl.name}".`
+        : `Đã lưu mẫu "${tpl.name}" trong course; chưa ghi được vào Mẫu của tôi trên máy.`,
+    );
   }
 }
 

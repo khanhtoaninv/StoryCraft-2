@@ -61,8 +61,9 @@ test.describe('đợt 1 · lớp sự kiện cục bộ', () => {
       db.close();
       return { course: JSON.stringify(c), note, ...out };
     }, course.id);
-    expect(after.version).toBe(3);
-    expect(after.stores).toEqual(['courses', 'events', 'notes']);
+    // Mốc 10 đợt 1 nâng tiếp lên bản 4 (kho `templates` của Mẫu của tôi).
+    expect(after.version).toBe(4);
+    expect(after.stores).toEqual(['courses', 'events', 'notes', 'templates']);
     expect(after.course).toBe(JSON.stringify(course));
     expect(after.note).toBe('<p>Ghi chú cũ</p>');
   });

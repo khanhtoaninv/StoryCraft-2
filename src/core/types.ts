@@ -51,6 +51,8 @@ export interface Asset {
   src: string;
   /** Script của tệp âm (chỉ với `type = "audio"`), SPEC §12.4. */
   script?: AudioScript;
+  /** SHA-256 (hex) của nội dung (bản 10): trùng băm thì dùng chung một tài nguyên (SPEC §11.6, KIEN-TRUC 4.3). */
+  hash?: string;
 }
 
 export type ObjType =
@@ -153,12 +155,42 @@ export const MAX_ITEMS = 12;
 export type AudioSrc = string | { tts: string } | null;
 export type ImageRatio = 'free' | '1:1' | '4:3' | '3:4' | '16:9';
 
-/** Mẫu người dùng lưu lại ("Mẫu của tôi", SPEC §11.4). */
+/** Ô thay của mẫu (bản 10): chỗ người dùng điền nội dung khi chèn mẫu. */
+export interface TemplateSlot {
+  id: string;
+  label: string;
+  kind: 'text' | 'image' | 'audio' | 'answers';
+  /** Trường của một đối tượng trong mẫu, hoặc vai trò của Task chung. */
+  target: { obj: string; field: string } | { role: string };
+  hint?: string;
+}
+/** Thẻ chia nhóm của mẫu (bản 10). */
+export interface TemplateTag {
+  group: 'skill' | 'form' | 'level' | 'stage' | 'free';
+  value: string;
+}
+
+/**
+ * Mẫu người dùng lưu lại ("Mẫu của tôi", SPEC §11.4). Bản 10 thêm `kind` `object` / `slide` / `lesson` và các
+ * khóa tùy chọn của thư viện mẫu (`docs/DE-XUAT-KE-HOACH-MOC-10.md` mục 9.1).
+ */
 export interface Template {
   id: string;
   name: string;
-  kind: 'block' | 'contentCard' | 'quizCard' | 'task';
+  kind: 'block' | 'contentCard' | 'quizCard' | 'object' | 'task' | 'slide' | 'lesson';
   objects?: Obj[];
+  slide?: { layers: Layer[]; triggers: Trigger[]; vars?: Slide['vars'] };
+  lesson?: { layers: Layer[] };
+  slots?: TemplateSlot[];
+  tags?: TemplateTag[];
+  /** Id dạng Task phổ thông. */
+  preset?: string;
+  /** Dấu vân tay để gợi ý mẫu từ nội dung. */
+  signature?: Record<string, unknown>;
+  /** Phiên bản của mẫu có sẵn. */
+  version?: number;
+  /** Tài nguyên mẫu trỏ tới, chỉ khi mẫu nằm ngoài course (Mẫu của tôi trên máy). */
+  assets?: Record<string, Asset>;
   [k: string]: unknown;
 }
 
@@ -253,6 +285,20 @@ export interface TaskData {
   look?: { bg?: ColorRef | null; border?: ColorRef | null };
   /** Ẩn khỏi menu khi dạy. */
   hidden?: boolean;
+  /** Bản 10 (mốc 10, dùng ở các đợt sau): Task chung, nổi / ghim cạnh / thay chỗ; `role` để Task khác trỏ tới. */
+  shared?: { mode: 'float' | 'pin' | 'replace'; role?: string };
+  /** Ký hiệu ở menu Task: số hoặc icon. */
+  mark?: { kind: 'num'; n?: number } | { kind: 'icon'; icon: string };
+  /** Đồng hồ của Task. */
+  timer?: { sec: number; auto?: boolean; onEnd?: 'stop' | 'next' | 'none' };
+  /** Khối có id cố định của Task dạng phổ thông. */
+  blocks?: { id: string; role: string; obj: string }[];
+  /** Bố cục đang dùng và giá trị đã đặt của từng bố cục (khôi phục khi quay lại). */
+  layout?: { active: string; byLayout: Record<string, Record<string, unknown>> };
+  /** Bằng chứng / gợi ý của câu hỏi `q` trỏ vào Task chung. */
+  links?: { q: string; target: string[] }[];
+  /** Chừa chỗ Task Card (chưa có engine). */
+  card?: { kind: string; data: unknown };
 }
 
 export interface Layer {

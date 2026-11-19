@@ -59,6 +59,10 @@ export function App() {
         return;
       }
       store.open(v.course);
+      if (v.mergedAssets)
+        toast(
+          `Đã gộp ${v.mergedAssets} tài nguyên trùng nội dung (ảnh, âm, video giống hệt nhau).`,
+        );
     })();
     return () => {
       stale = true;

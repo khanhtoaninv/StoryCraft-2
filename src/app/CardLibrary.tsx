@@ -10,6 +10,7 @@ import { QuizView } from '../lecture/card/QuizView';
 import { unit } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import { allTemplates, deleteTemplate, insertCard, insertQuiz, insertTemplate } from './commands';
+import { useTemplateLib } from './templateLib';
 import { useEditor } from './ctx';
 
 const NO_LAYER: Layer = { id: '', name: '', base: false, kind: 'normal', objects: [] };
@@ -87,6 +88,7 @@ export function CardLibrary({
   const forms: { id: string; label: string }[] = kind === 'contentCard' ? CARD_FORMS : QUIZ_FORMS;
   const [tab, setTab] = useState<string>(forms[0].id);
   const [, bump] = useState(0);
+  useTemplateLib();
   const mine: Template[] = allTemplates(kind);
   const presets =
     tab === 'mine'

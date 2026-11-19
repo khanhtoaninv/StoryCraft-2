@@ -1,20 +1,28 @@
 import Ajv2020 from 'ajv/dist/2020';
 import schema from '../../docs/schema/course.schema.json';
 import { layerKind } from './layerKinds';
-import { migrateCourse } from './migrate';
+import { migrateCourse, type MigrateReport } from './migrate';
 import { FORMAT_VERSION, type Course, type LayerKind, type Slide } from './types';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 const check = ajv.compile(schema);
 
-export type Validation = { ok: true; course: Course } | { ok: false; errors: string[] };
+export type Validation =
+  | {
+      ok: true;
+      course: Course;
+      /** Số tài nguyên trùng đã gộp khi chuyển bản (Q4 mốc 10); 0 = không gộp. */
+      mergedAssets?: number;
+    }
+  | { ok: false; errors: string[] };
 
 /**
  * Kiểm một giá trị bất kỳ có phải course hợp lệ không (schema + luật bổ sung).
  * Dữ liệu bản định dạng cũ được chuyển lên bản hiện tại trước khi kiểm; `course` trả về là bản đã chuyển.
  */
 export function validateCourse(input: unknown): Validation {
-  const data = migrateCourse(input);
+  const report: MigrateReport = { mergedAssets: 0 };
+  const data = migrateCourse(input, report);
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     return { ok: false, errors: ['Tệp không phải là một course (cần một đối tượng JSON).'] };
   }
@@ -36,7 +44,11 @@ export function validateCourse(input: unknown): Validation {
   if (dup) return { ok: false, errors: [`id bị trùng: "${dup}".`] };
   const broken = invariantErrors(course);
   if (broken.length) return { ok: false, errors: broken.slice(0, 8) };
-  return { ok: true, course };
+  return {
+    ok: true,
+    course,
+    ...(report.mergedAssets ? { mergedAssets: report.mergedAssets } : {}),
+  };
 }
 
 /** Mọi id trong course phải duy nhất (SPEC §2). Trả về id trùng đầu tiên, nếu có. */

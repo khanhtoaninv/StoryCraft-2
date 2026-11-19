@@ -8,6 +8,7 @@ import { LayerView } from '../lecture/SlideView';
 import { colorOf } from '../lecture/theme';
 import { store, useEditor } from './ctx';
 import { taskTemplateItems, taskTemplatePreview } from './taskOps';
+import { useTemplateLib } from './templateLib';
 
 const THUMB_W = 176;
 
@@ -72,9 +73,11 @@ export function TaskTemplateGrid({
     return () => window.removeEventListener('keydown', key, true);
   }, []);
   const lesson = store.slide.layers.find((l) => l.id === lessonId) ?? null;
+  const libVersion = useTemplateLib();
   const items = useMemo(
     () => taskTemplateItems().map((it) => ({ ...it, task: taskTemplatePreview(lessonId, it.id) })),
-    [lessonId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- vẽ lại khi Mẫu của tôi nạp xong / đổi
+    [lessonId, libVersion],
   );
   const groups = [...new Set(items.map((it) => it.group ?? ''))];
   return createPortal(

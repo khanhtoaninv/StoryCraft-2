@@ -1,4 +1,4 @@
-import type { Course } from './types';
+import type { Course, Template } from './types';
 import { expiredSessions, type EventStore, type LearnEvent } from './events';
 
 export interface CourseMeta {
@@ -48,10 +48,10 @@ const toMeta = (r: Row): CourseMeta => ({
 });
 
 /**
- * Các kho của cơ sở dữ liệu trên máy: course, Take note (SPEC §6.12) và sự kiện học tập (bản 3, mốc 8).
- * Nâng bản chỉ tạo kho còn thiếu, không đụng dữ liệu cũ.
+ * Các kho của cơ sở dữ liệu trên máy: course, Take note (SPEC §6.12), sự kiện học tập (bản 3, mốc 8) và
+ * Mẫu của tôi (bản 4, mốc 10). Nâng bản chỉ tạo kho còn thiếu, không đụng dữ liệu cũ.
  */
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 const dbs = new Map<string, Promise<IDBDatabase>>();
 /** Mở cơ sở dữ liệu của app (một kết nối cho mỗi tên), tạo các kho còn thiếu. */
 function openDb(name: string): Promise<IDBDatabase> {
@@ -67,6 +67,8 @@ function openDb(name: string): Promise<IDBDatabase> {
         // Khóa tự tăng: đọc ra đúng thứ tự đã ghi.
         if (!d.objectStoreNames.contains('events'))
           d.createObjectStore('events', { autoIncrement: true });
+        if (!d.objectStoreNames.contains('templates'))
+          d.createObjectStore('templates', { keyPath: 'id' });
       };
       req.onsuccess = () => {
         // Tab khác cần nâng bản: nhả kết nối để không chặn.
@@ -302,5 +304,47 @@ export class IndexedDbEventStore implements EventStore {
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
+  }
+}
+
+/**
+ * Thư viện "Mẫu của tôi" trên máy (SPEC §11.4; mốc 10 đợt 1): mẫu dùng lại được ở mọi course, kèm tài nguyên
+ * (`Template.assets`). Giao diện thay được: mốc 11 lưu theo tài khoản trên máy chủ.
+ */
+export interface TemplateStorage {
+  /** false = chỉ giữ trong bộ nhớ: mất khi tải lại trang. */
+  readonly persistent: boolean;
+  list(): Promise<Template[]>;
+  /** Thêm hoặc thay mẫu cùng id. */
+  put(tpl: Template): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+export class IndexedDbTemplateStorage implements TemplateStorage {
+  readonly persistent = true;
+  constructor(private name = 'storycraft') {}
+  list() {
+    return runIn<Template[]>(this.name, 'templates', 'readonly', (s) => s.getAll());
+  }
+  async put(tpl: Template) {
+    await runIn(this.name, 'templates', 'readwrite', (s) => s.put(tpl));
+  }
+  async remove(id: string) {
+    await runIn(this.name, 'templates', 'readwrite', (s) => s.delete(id));
+  }
+}
+
+/** Mẫu của tôi trong bộ nhớ: dùng cho kiểm đơn vị và khi trình duyệt không có IndexedDB. */
+export class MemoryTemplateStorage implements TemplateStorage {
+  readonly persistent: boolean = false;
+  private rows = new Map<string, Template>();
+  async list() {
+    return [...this.rows.values()].map((t) => structuredClone(t));
+  }
+  async put(tpl: Template) {
+    this.rows.set(tpl.id, structuredClone(tpl));
+  }
+  async remove(id: string) {
+    this.rows.delete(id);
   }
 }

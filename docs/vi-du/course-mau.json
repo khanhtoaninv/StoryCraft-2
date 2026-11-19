@@ -143,12 +143,14 @@
     "a_cat": {
       "name": "cat.svg",
       "type": "image",
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23FFC83D'/></svg>"
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23FFC83D'/></svg>",
+      "hash": "be5c819132654bb6fbd9db956569ee7b6f89ed0088a5a6a2394bf1b66c02aee2"
     },
     "a_dog": {
       "name": "dog.svg",
       "type": "image",
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%232563EB'/></svg>"
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%232563EB'/></svg>",
+      "hash": "3baaa81e4e9e3e7fa22b23cd2b96f07a53ddb3268f086e7693d76584c54794b9"
     },
     "a_say": {
       "name": "what-is-it.wav",
@@ -167,7 +169,8 @@
             "html": "It's a <b>cat</b>."
           }
         ]
-      }
+      },
+      "hash": "a2f1929ea83b966b67786eb1790f07d85c27ffaad6d3a4444417c00df702396f"
     }
   },
   "scenes": [

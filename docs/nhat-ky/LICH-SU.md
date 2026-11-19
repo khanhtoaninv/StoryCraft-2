@@ -2,6 +2,27 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.4: mốc 10 đợt 1, dữ liệu bản 10 và Mẫu của tôi sang IndexedDB kèm tài nguyên (phiên 30, 19/11/2026; lệnh "code đợt 1"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 9 và mục 10 (đợt 1). Vẫn `formatVersion` 10 (mở từ `0.10.1`, chưa phát hành), thêm khóa vào cùng bản.
+- **Schema bản 10 (`docs/schema/course.schema.json`, `khoa-schema.json` cập nhật băm):** `asset.hash` (SHA-256 hex); `$defs/template` (kind thêm `object`, `slide`, `lesson`; `slide`, `lesson`, `slots`, `tags`, `preset`, `signature`, `version`, `assets`); `task` thêm `shared`, `mark`, `timer`, `blocks`, `layout`, `links`, `card`; `question` thêm `grade` (`$defs/grade`: `accept`, `keywords`, `need`, `ignore`), `labels`, `blankKind`, `unit`, `highlightTarget`; mô tả `config` ghi `data-kind` / `data-opts` của ô trống. Kiểu TS tương ứng ở `core/types.ts` (`Template`, `TemplateSlot`, `TemplateTag`, `TaskData`, `Asset.hash`). Chưa có mã dùng các khóa Task / câu hỏi (các đợt sau).
+- **Băm và gộp tài nguyên (`src/core/assetHash.ts`, mới):** SHA-256 tự cài, chạy đồng bộ (hàm chuyển là đồng bộ); băm byte thật của `data:` (giải base64), link thì băm chuỗi. `dedupeLibrary` ghi `hash` và gộp tài nguyên trùng về id gặp trước, trỏ lại mọi `asset:<id>` (kể cả trong HTML), giữ Script nếu bản bị gộp có. `bringAssets` đưa tài nguyên của mẫu vào course: trùng băm thì dùng lại, trùng id khác nội dung thì cấp id mới.
+- **Hàm chuyển 9 → 10 (`migrate.ts`):** gọi `dedupeLibrary`; `migrateCourse` nhận `MigrateReport`; `validateCourse` trả `mergedAssets`. Mở bài (`App.tsx`) và nhập tệp (`io.ts`, `Home.tsx`) báo "Đã gộp N tài nguyên trùng nội dung" (Q4).
+- **Nhập tệp:** `importAsset`, `insertImageFile` ghi `hash` và dùng lại tài nguyên cùng nội dung đã có; âm tạo từ chữ (`scriptOps.ts`) ghi `hash`.
+- **Mẫu của tôi trên máy:** IndexedDB `storycraft` nâng **bản 3 → 4**, thêm kho `templates` (`TemplateStorage`, `IndexedDbTemplateStorage`, `MemoryTemplateStorage` ở `storage.ts`). `src/app/templateLib.ts` (mới): nạp một lần lúc mở app vào bản đệm (đọc đồng bộ), lần đầu chép mẫu cũ ở localStorage `sc.templates` sang; chép đủ mới xóa khóa cũ, lỗi thì để nguyên và lần sau chép lại. Lưu mẫu (card / quiz, Task) ghi kèm `assets` = tài nguyên mẫu trỏ tới (có `hash`). Chèn mẫu (`insertTemplate`, thêm / áp mẫu Task) đưa tài nguyên vào thư viện course trong cùng bước hoàn tác. `deleteTemplate` tìm cả mẫu chỉ có trên máy (trước chỉ tìm trong course nên không xóa được mẫu cá nhân ở course khác). `CardLibrary`, `TaskTemplateGrid` vẽ lại khi kho nạp xong (`useTemplateLib`). Cửa kiểm `window.__sc.templates`.
+- **`docs/vi-du/course-mau.json`:** thêm `hash` cho 3 tài nguyên (đã đối chiếu với `node:crypto`).
+- **Kiểm (viết, chưa chạy):** `src/core/assetHash.test.ts` (SHA-256 khớp `node:crypto`, tham chiếu trong HTML, gộp trùng, course bản 9 trùng / không trùng, `pickAssets`, `bringAssets`), `src/app/templateLib.test.ts` (chép localStorage, chép lỗi rồi chép lại, lưu kèm tài nguyên, ghi lỗi), `e2e/m10-mau-cua-toi.spec.ts` (4 ca: mẫu có ảnh dùng ở course khác đủ ảnh và một bước hoàn tác; chèn hai lần ảnh chỉ lưu một lần; chép mẫu cũ ở localStorage; course bản 9 có ảnh trùng tự gộp, báo số, course không trùng giữ nguyên). Sửa `e2e/m8-su-kien.spec.ts` #3: bản IndexedDB 4, có kho `templates`.
+- **Tự quyết (chờ duyệt):**
+  1. SHA-256 tự cài (đồng bộ) thay cho `crypto.subtle` (bất đồng bộ) vì hàm chuyển dữ liệu chạy đồng bộ.
+  2. Băm byte đã giải mã của `data:` (khớp tên R2 `assets/<sha256>` của tệp thật), không băm chuỗi data URL.
+  3. Nhập tệp trùng nội dung với tài nguyên đã có thì dùng lại luôn, không hỏi; tên tệp mới bỏ, giữ tên cũ.
+  4. Mẫu Block vẫn chỉ lưu trong course (như trước); mẫu card / quiz / Task lưu cả trong course và trên máy (SPEC §11.4).
+  5. Course đã ở bản 10 (soạn bằng `0.10.1`–`0.10.3`) không chạy lại hàm chuyển nên chưa gộp; tài nguyên thiếu `hash` được băm khi cần (so trùng lúc nhập, chèn mẫu).
+  6. Gộp trùng giữ id gặp trước theo thứ tự trong `library`; bản bị gộp có Script mà bản giữ không có thì chép Script sang.
+  7. Ghi mẫu xuống kho lỗi thì mẫu vẫn còn trong course và báo "chưa ghi được vào Mẫu của tôi trên máy".
+- **Đề nghị sửa đặc tả (chờ duyệt, chưa sửa `SPEC.md`):**
+  - §11.4: Mẫu của tôi trên máy lưu ở IndexedDB kèm tài nguyên mẫu trỏ tới; chèn ở course khác thì tài nguyên đi theo, trùng nội dung thì dùng lại.
+  - §11.6: tài nguyên có `hash` (SHA-256 nội dung); nhập tệp, chèn mẫu trùng `hash` thì dùng lại; course cũ tự gộp khi mở, báo số đã gộp.
+
 ## Đợt 0.10.3: tay kéo cho Block gốc Task đang khóa (phiên 29, 19/11/2026; lệnh "code đi"; ĐÃ CODE, ĐÃ CHẠY TEST: XANH đơn vị 510/510, máy chủ 15/15, trình duyệt 507/507; `tsc`, `eslint`, `prettier` sạch)
 Từ kiểm tay `0.10.2` của chủ sản phẩm: Block gốc của Task không có tay kéo, chỉ hiện khi mở các Block con. Kiểm bằng ảnh: Block gốc Task luôn `locked: true` nên `Stage.tsx` bỏ qua cả tay chia vùng (`single.locked`, `blk.locked`) lẫn tay Lề, Khoảng cách. Đợt Mẫu của tôi sang IndexedDB nay là `0.10.4`.
 - **Mã (`src/app/Stage.tsx`):** hàm `frozen(o)`: Block khóa vẫn chặn tay kéo, trừ Block gốc của Task (không có cha, trên layer Task). Áp cho `spacing` (Lề, Khoảng cách), `splits` và `consider`. Chọn Block gốc Task thấy đường chia của con, cháu và hai tay Lề, Khoảng cách.

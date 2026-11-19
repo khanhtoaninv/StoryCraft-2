@@ -1,5 +1,6 @@
 // Lệnh của script tệp âm (SPEC §12.4): nhập khóa OpenAI, tự sinh script, xóa script.
 // Khóa lưu cục bộ trong trình duyệt (`sc.stt`); script lưu vào course qua hàm chỉnh sửa trung tâm.
+import { withHash } from '../core/assetHash';
 import { useSyncExternalStore } from 'react';
 import {
   dataUrlToBlob,
@@ -270,12 +271,12 @@ export async function generateSpeech(
       const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === objId);
       if (!o) return;
       const assetId = newId('a');
-      d.library[assetId] = {
+      d.library[assetId] = withHash({
         name: speechFileName(input),
         type: 'audio',
         src,
         ...(lines.length ? { script: { lines } } : {}),
-      };
+      });
       const ref = `asset:${assetId}`;
       if (target.kind === 'config') o.config = { ...(o.config ?? {}), src: ref };
       else if (target.kind === 'audios') {

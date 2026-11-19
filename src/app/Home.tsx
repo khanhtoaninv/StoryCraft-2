@@ -125,6 +125,10 @@ export function Home({
         ? `Đã nhập "${res.course.title}" thành bản sao (trùng id với course đã có).`
         : `Đã nhập "${res.course.title}".`,
     );
+    if (res.mergedAssets)
+      toast(
+        `Đã gộp ${res.mergedAssets} tài nguyên trùng nội dung (ảnh, âm, video giống hệt nhau).`,
+      );
     void refresh();
   };
 

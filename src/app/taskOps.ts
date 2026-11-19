@@ -2,7 +2,6 @@ import { revealSection } from '../ui/fields';
 // Lệnh soạn Layer Bài học và Task (SPEC §6.5–6.8). Mọi thay đổi dữ liệu gọi store.edit (§1.4).
 import {
   childrenOf,
-  cloneObjects,
   deleteImpact,
   findLayer,
   findObj,
@@ -48,8 +47,8 @@ import { isExam, type QuizData } from '../lecture/card/quiz';
 import { makeQuiz } from '../lecture/card/quizModel';
 import type { MenuItem } from '../ui/fields';
 import { confirmDialog, toast } from '../ui/overlay';
-import { writePref } from '../ui/prefs';
-import { allTemplates, myTemplates } from './commands';
+import { allTemplates, templateCopies } from './commands';
+import { saveMyTemplate } from './templateLib';
 import { store } from './ctx';
 import { infoEditStore } from './infoEdit';
 
@@ -161,12 +160,13 @@ function templateObjects(key: string, lesson: Layer, frame: Course['frame'], nam
   if (key.startsWith(MINE)) {
     const tpl = allTemplates('task').find((t) => t.id === key.slice(MINE.length));
     if (!tpl?.objects?.length) return null;
-    const objs = cloneObjects(tpl.objects);
+    // Mẫu cá nhân mang tài nguyên theo: thêm vào thư viện của course cùng bước sửa (mốc 10 đợt 1).
+    const { objects: objs, assets } = templateCopies(tpl, store.course.library);
     const root = objs.find((o) => !o.parent && o.type === 'block');
     if (!root) return null;
     Object.assign(root, { x: box.x, y: box.y, w: box.w, h: box.h, locked: true });
     // Block gốc phải là đối tượng cấp ngoài cùng đầu tiên (SPEC §6.4 luật 6).
-    return { objects: [root, ...objs.filter((o) => o !== root)], name: tpl.name };
+    return { objects: [root, ...objs.filter((o) => o !== root)], name: tpl.name, assets };
   }
   const id = key.slice(SYS.length) as TaskTemplateId;
   const spec = TASK_TEMPLATES.find((t) => t.id === id);
@@ -197,7 +197,8 @@ export function addTaskFromTemplate(lessonId: string, key = `${SYS}free`): strin
   const task = newTask(lesson, store.course.frame, name);
   task.objects = built.objects;
   const after = sibs.length ? sibs[sibs.length - 1] : lesson;
-  const ok = editSlide('Thêm Task', (sl) => {
+  const ok = editSlide('Thêm Task', (sl, d) => {
+    if ('assets' in built && built.assets) Object.assign(d.library, built.assets);
     sl.layers.splice(sl.layers.findIndex((l) => l.id === after.id) + 1, 0, task);
   });
   if (!ok) return null;
@@ -234,7 +235,8 @@ export async function applyTaskTemplate(taskId: string, key: string) {
   });
   if (!r.ok) return;
   const gone = new Set(task.objects.map((o) => o.id));
-  const ok = editSlide('Áp mẫu Task', (sl) => {
+  const ok = editSlide('Áp mẫu Task', (sl, d) => {
+    if ('assets' in built && built.assets) Object.assign(d.library, built.assets);
     for (const l of owned) removeLayerTree(sl, l.id);
     sl.triggers = sl.triggers.filter(
       (t) => !(t.source && gone.has(t.source)) && !(t.target && gone.has(t.target)),
@@ -267,8 +269,12 @@ export async function saveTaskTemplate(taskId: string) {
       d.templates = [...(d.templates ?? []), tpl];
     })
   ) {
-    writePref('templates', [...myTemplates(), tpl]);
-    toast(`Đã lưu mẫu Task "${tpl.name}".`);
+    const kept = await saveMyTemplate(tpl, store.course.library);
+    toast(
+      kept
+        ? `Đã lưu mẫu Task "${tpl.name}".`
+        : `Đã lưu mẫu Task "${tpl.name}" trong course; chưa ghi được vào Mẫu của tôi trên máy.`,
+    );
   }
 }
 
