@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.11` (mốc 10 đợt 8: gom mẫu trùng trong Thư viện, 12 dạng trình bày thông tin). Đã code, **chưa chạy test**. Lần kiểm xanh gần nhất: `0.10.10`, đơn vị 590/590, máy chủ 15/15, trình duyệt 542/542 (19/11/2026).
+- **Phiên bản app:** `0.10.11` (mốc 10 đợt 8: gom mẫu trùng trong Thư viện, 12 dạng trình bày thông tin). **Đã chạy test:** đơn vị 611/611; trình duyệt 546/546 (toàn bộ, 20/11/2026). Kiểm xanh trước đó: `0.10.10` (590/590, 542/542).
 - **Mốc:** 0–9 xong (mốc 9 duyệt đóng 19/11/2026). **Mốc 10 đang làm**: `0.10.1`–`0.10.10` (đợt 1–7), `0.10.11` (đợt 8). `SPEC.md` bản 2.2.
-- **Việc gần nhất (phiên 32, 20/11/2026):** `0.10.11`: (1) Thư viện ẩn 29 mẫu có sẵn chỉ khác cách hiện (7 Task, 14 Quiz Card, 8 Content Card), gõ đúng tên vẫn ra kèm lời chỉ tới mẫu đại diện; định nghĩa mẫu giữ nguyên; (2) nhóm "Dạng trình bày" 12 dạng (`infoForms.ts`) ở "+ Task" và Thư viện: Hội thoại, Bảng từ vựng, Bảng ngữ pháp, Sơ đồ tư duy, Dòng thời gian, Các bước, Bài đọc có chú giải, Hồ sơ nhân vật, So sánh hai bên, Bài mẫu có đánh dấu, Phát âm, Bài hát / Chant. Đã tự xem 12 mẫu ở chế độ dạy, đã chỉnh cỡ cho vừa khung. Chi tiết: `LICH-SU.md` "Đợt 0.10.11". Commit `2cc9b4e`.
+- **Việc gần nhất (phiên 32, 20/11/2026; chạy test 20/11/2026):** `0.10.11`: (1) Thư viện ẩn 29 mẫu có sẵn chỉ khác cách hiện (7 Task, 14 Quiz Card, 8 Content Card), gõ đúng tên vẫn ra kèm lời chỉ tới mẫu đại diện; định nghĩa mẫu giữ nguyên; (2) nhóm "Dạng trình bày" 12 dạng (`infoForms.ts`) ở "+ Task" và Thư viện: Hội thoại, Bảng từ vựng, Bảng ngữ pháp, Sơ đồ tư duy, Dòng thời gian, Các bước, Bài đọc có chú giải, Hồ sơ nhân vật, So sánh hai bên, Bài mẫu có đánh dấu, Phát âm, Bài hát / Chant. Đã tự xem 12 mẫu ở chế độ dạy, đã chỉnh cỡ cho vừa khung. Chi tiết: `LICH-SU.md` "Đợt 0.10.11". Commit `2cc9b4e`.
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test `0.10.11`** (chờ lệnh "chạy test"): bộ mới `src/app/infoForms.test.ts`, `e2e/m10-dang-trinh-bay.spec.ts`; đã sửa số mẫu trong `m10-thu-vien`, `m6-quiz`, `m6-card`. Chưa kiểm tay: chèn Hội thoại / Các bước trên máy chiếu, Panel "Nội dung mẫu" của dạng trình bày.
+0. **Kiểm tay `0.10.11`:** chèn Hội thoại / Các bước trên máy chiếu; Panel "Nội dung mẫu" của dạng trình bày; cỡ chữ của Bảng ngữ pháp, Dòng thời gian, Các bước (đã chỉnh, chưa kiểm trên màn lớn).
 1. **Kiểm tay `0.10.3`–`0.10.10`:** đường chia Block lồng nhau; mẫu card có ảnh ở course khác; ô thay; Thư viện mẫu / tài nguyên; đổi bố cục "Ảnh + câu hỏi"; chèn vài dạng 20 phổ thông, điền "Các câu hỏi".
 2. Chủ sản phẩm duyệt đề nghị sửa đặc tả (`LICH-SU.md`) trước khi áp vào `SPEC.md`.
 3. Lỗi chưa sửa: D7-32 (xáo đáp án làm nhảy sai chỗ), D6-03 (Panel không cập nhật cỡ ảnh sau khi kéo tay), D7-10 (đối tượng thêm vào cuối Block gốc, không vào khối). Ô nhập: D5-06, D7-15. Liên kết hai chiều với Thư viện tài nguyên. Thứ tự do chủ sản phẩm chọn.
@@ -38,4 +38,4 @@
 
 ## Git
 - Nhánh làm việc phiên 32: `claude/festive-johnson-i4w1bo` (từ `main` tới `0.10.10`).
-- Phiên 32 đóng bằng lệnh "đóng phiên": đẩy nhánh và gộp `main` (xem commit đóng phiên).
+- Phiên 32: đã chạy test (đơn vị và trình duyệt), đóng bằng lệnh "đóng phiên": đẩy nhánh, gộp và đẩy `main`.
