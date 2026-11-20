@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.10` (mốc 10 đợt 7). Đã kiểm xanh: đơn vị 590/590, máy chủ 15/15, trình duyệt 542/542 (19/11/2026).
+- **Phiên bản app:** `0.10.11` (mốc 10 đợt 8: gom mẫu, 12 dạng trình bày; đã code, chưa chạy test). Lần kiểm xanh gần nhất: `0.10.10`, đơn vị 590/590, máy chủ 15/15, trình duyệt 542/542 (19/11/2026).
 - **Mốc:** 0–9 xong (mốc 9 duyệt đóng 19/11/2026). **Mốc 10 đang làm**: `0.10.1` (nhãn Text, tay chia vùng), `0.10.2`, `0.10.3` (tay kéo Block), `0.10.4`–`0.10.10` (đợt 1–7 của kế hoạch). `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 31, 19/11/2026):** `0.10.10` đợt 7: 20 dạng Task phổ thông (`taskForms.ts`; nhóm "Dạng phổ thông" ở "+ Task"; ô "Các câu hỏi" viết bằng chữ, `questionText.ts`; bố cục "Bài đọc trái"; FreeQuiz sắp theo dòng; trình bày chung theo token theme) và 8 mẫu mới (3 slide, 3 đối tượng có khối nổi, 2 FreeQuiz). Đã đẩy và gộp `main`. Chạy test tìm ra lỗi hiện thẻ `<p>` (Text không hiểu `<p>`), đã sửa. Chi tiết: `LICH-SU.md` "Đợt 0.10.10". Phiên 30: `0.10.4`–`0.10.9`.
 

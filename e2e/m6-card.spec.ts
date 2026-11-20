@@ -65,7 +65,8 @@ test('thư viện Content Card: 5 dạng và Mẫu của tôi; chèn mẫu "Ản
     'Mẫu của tôi (0)',
   ]);
   // Ảnh thu nhỏ vẽ bằng theme của course.
-  await expect(library(page).locator('.cl-item')).toHaveCount(5);
+  // Mốc 10 đợt 8: Ảnh trái, Ảnh phủ chữ gom vào Ảnh trên (đổi kiểu ở Panel).
+  await expect(library(page).locator('.cl-item')).toHaveCount(3);
   await expect(library(page).locator('.cl-thumb .lc').first()).toHaveCSS(
     'background-color',
     rgb(DEFAULT.tokens.color.card),
@@ -78,7 +79,7 @@ test('thư viện Content Card: 5 dạng và Mẫu của tôi; chèn mẫu "Ản
 });
 
 const FORMS: [string, string, string][] = [
-  ['Card ảnh', 'media-horizontal', 'media'],
+  ['Card ảnh', 'media-video', 'media'],
   ['Card thông tin', 'info-list', 'info'],
   ['So sánh', 'compare-basic', 'compare'],
   ['Flashcard', 'flash-basic', 'flash'],

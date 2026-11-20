@@ -436,10 +436,11 @@ test('thư viện Quiz Card: 5 dạng; mỗi mẫu chèn được và hợp lệ
     'Mẫu của tôi (0)',
   ]);
   const counts: Record<string, number> = {
-    'Chọn đáp án': 9,
-    'Ghép và kéo thả': 6,
-    'Điền, gõ, viết': 4,
-    'Đúng / Sai': 2,
+    // Mốc 10 đợt 8: mẫu chỉ khác cách hiện đã gom (đổi kiểu ở Panel).
+    'Chọn đáp án': 2,
+    'Ghép và kéo thả': 3,
+    'Điền, gõ, viết': 1,
+    'Đúng / Sai': 1,
     'Gạch chân': 1,
   };
   const all: string[] = [];

@@ -114,6 +114,32 @@ export class FormBuilder {
     this.roles.push({ obj: o.id, role });
     return o;
   }
+  /**
+   * Đối tượng con trong luồng của `host` (một Block của dạng, không phải khối của bố cục). Mốc 10 đợt 8: dạng
+   * trình bày dựng hàng / ô / bong bóng từ Block lồng nhau.
+   */
+  inner(host: Obj, type: Obj['type'], name: string, extra: Partial<Obj>): Obj {
+    const n = this.task.objects.filter((o) => o.parent === host.id).length;
+    const o: Obj = {
+      id: newId('o'),
+      type,
+      name,
+      x: 0,
+      y: 0,
+      w: Math.round(300 * this.u),
+      h: Math.round(200 * this.u),
+      rot: 0,
+      hidden: false,
+      locked: false,
+      group: null,
+      parent: host.id,
+      order: n,
+      sizing: { w: 'fill', h: 'hug' },
+      ...extra,
+    };
+    this.task.objects.push(o);
+    return o;
+  }
   slot(label: string, o: Obj, field: string, kind: TemplateSlot['kind'] = 'text', hint?: string) {
     this.slots.push({
       id: `s${this.slots.length + 1}`,

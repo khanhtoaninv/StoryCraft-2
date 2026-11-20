@@ -40,7 +40,7 @@ async function insertPreset(page: Page, preset: string) {
   await expect(lib(page)).toHaveCount(0);
 }
 
-test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả có đủ 86 mẫu có sẵn (57 cũ + Ảnh + câu hỏi + 20 dạng phổ thông + 8 mẫu mới)', async ({
+test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 69 mẫu có sẵn (86 mẫu, gom 29, thêm 12 dạng trình bày)', async ({
   page,
 }) => {
   await createCourse(page);
@@ -60,8 +60,8 @@ test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả có đủ 
 
   await kindTab(page, 'Tất cả').click();
   const all = await keys(page);
-  expect(all.filter((k) => !k.startsWith('tpl:'))).toHaveLength(86);
-  for (const p of ['sys:', 'form:', 'bt:', 'card:', 'quiz:', 'block:'])
+  expect(all.filter((k) => !k.startsWith('tpl:'))).toHaveLength(69);
+  for (const p of ['sys:', 'info:', 'form:', 'bt:', 'card:', 'quiz:', 'block:'])
     expect(
       all.some((k) => k.startsWith(p)),
       p,
@@ -105,7 +105,7 @@ test('Mẫu của tôi: đổi tên, gắn thẻ (trùng khác hoa thường dù
   await createCourse(page);
   await insertPreset(page, 'media-vertical');
   await saveCard(page, 'Mẫu A');
-  await insertPreset(page, 'media-horizontal');
+  await insertPreset(page, 'media-vocab');
   await saveCard(page, 'Mẫu B');
   const [a, b] = (await course(page)).templates;
 
@@ -167,7 +167,7 @@ test('bàn phím: ô tìm → Tab tới mẫu → Enter chèn; Task cần Layer 
   // Không có Layer Bài học: mẫu Task mờ, bấm không làm gì.
   await tool(page, 'Block').click();
   await kindTab(page, 'Task').click();
-  const reading = lib(page).locator('[data-key="sys:reading"]');
+  const reading = lib(page).locator('[data-key="form:tf-ng"]');
   await expect(reading).toHaveAttribute('aria-disabled', 'true');
   await reading.click({ force: true });
   await expect(lib(page)).toBeVisible();
@@ -177,7 +177,8 @@ test('bàn phím: ô tìm → Tab tới mẫu → Enter chèn; Task cần Layer 
   await pickFromSplit(page, 'Layer mới', 'Bài học');
   await tool(page, 'Block').click();
   await kindTab(page, 'Task').click();
-  await lib(page).locator('[data-key="sys:reading"]').click();
+  await lib(page).locator('[data-key="form:tf-ng"]').click();
+  await confirmIn(page, 'Bỏ qua');
   await expect(lib(page)).toHaveCount(0);
   const layers = await page.evaluate(() => (window as any).__sc.store.slide.layers);
   expect(layers.filter((l: any) => l.kind === 'task')).toHaveLength(1);

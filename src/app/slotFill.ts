@@ -48,6 +48,29 @@ const readFile = (f: File) =>
   });
 
 /**
+ * Tệp chọn ở ô ảnh / âm thành tài nguyên (trùng nội dung với thư viện hoặc `add` thì dùng lại; tài nguyên mới
+ * ghi vào `add`). Trả về "asset:<id>", hoặc null khi không có tệp / đọc lỗi.
+ */
+export async function fileAsset(
+  f: File | null | undefined,
+  type: 'image' | 'audio',
+  library: Record<string, Asset>,
+  add: Record<string, Asset>,
+): Promise<string | null> {
+  if (!f) return null;
+  let src: string;
+  try {
+    src = await readFile(f);
+  } catch {
+    return null;
+  }
+  const a = withHash({ name: f.name, type, src });
+  const id = findSameAsset({ ...library, ...add }, a.hash!) ?? newId('a');
+  if (!library[id]) add[id] = a;
+  return `asset:${id}`;
+}
+
+/**
  * Ghi kết quả hộp điền vào `objs` (sửa thẳng; người gọi đưa bản sao hoặc bản nháp). Tệp chọn ở ô ảnh / âm
  * thành tài nguyên mới, trùng nội dung với thư viện thì dùng lại. Trả về tài nguyên cần thêm vào thư viện.
  */
@@ -62,18 +85,8 @@ export async function applyFill(
   for (let i = 0; i < slots.length; i++) {
     const s = slots[i];
     if (s.kind === 'image' || s.kind === 'audio') {
-      const f = files[i];
-      if (!f) continue;
-      let src: string;
-      try {
-        src = await readFile(f);
-      } catch {
-        continue;
-      }
-      const a = withHash({ name: f.name, type: s.kind, src });
-      const id = findSameAsset({ ...library, ...add }, a.hash!) ?? newId('a');
-      if (!library[id]) add[id] = a;
-      writeSlot(objs, s, `asset:${id}`);
+      const ref = await fileAsset(files[i], s.kind, library, add);
+      if (ref) writeSlot(objs, s, ref);
     } else writeSlot(objs, s, values[i] ?? '');
   }
   return add;

@@ -54,9 +54,10 @@ import { makeCard } from '../lecture/card/model';
 import { isExam, type QuizData } from '../lecture/card/quiz';
 import { makeQuiz } from '../lecture/card/quizModel';
 import type { MenuItem } from '../ui/fields';
-import { confirmDialog, toast } from '../ui/overlay';
+import { confirmDialog, toast, type DialogField } from '../ui/overlay';
 import { allTemplates, filledCopies, templateCopies } from './commands';
-import { askSaveTemplate, fillTemplate } from './slotFill';
+import { buildInfo, INFO, INFO_FORMS, infoForm, infoSamples } from './infoForms';
+import { askSaveTemplate, fileAsset, fillTemplate } from './slotFill';
 import { buildForm, TASK_FORMS, taskForm } from './taskForms';
 import { saveMyTemplate } from './templateLib';
 import { store } from './ctx';
@@ -93,8 +94,8 @@ const MINE = 'tpl:';
 /** Dạng Task phổ thông (mốc 10 đợt 7): khóa `form:<id>`. */
 export const FORM = 'form:';
 /**
- * Các mục của menu "+ Task": mẫu hệ thống, 20 dạng phổ thông, rồi "Mẫu của tôi" (khóa `sys:<id>` /
- * `form:<id>` / `tpl:<id>`).
+ * Các mục của menu "+ Task": mẫu hệ thống, 12 dạng trình bày (mốc 10 đợt 8), 20 dạng phổ thông, rồi "Mẫu của
+ * tôi" (khóa `sys:<id>` / `info:<id>` / `form:<id>` / `tpl:<id>`).
  */
 export function taskTemplateItems(): MenuItem[] {
   return [
@@ -103,6 +104,12 @@ export function taskTemplateItems(): MenuItem[] {
       label: t.label,
       hint: t.hint,
       group: 'Mẫu hệ thống',
+    })),
+    ...INFO_FORMS.map((f) => ({
+      id: INFO + f.id,
+      label: f.label,
+      hint: f.hint,
+      group: 'Dạng trình bày',
     })),
     ...TASK_FORMS.map((f) => ({
       id: FORM + f.id,
@@ -256,6 +263,7 @@ function templateObjects(
     const placed = placeMine(objects, lesson, frame);
     return placed ? { objects: placed, name: tpl.name, assets } : null;
   }
+  if (key.startsWith(INFO)) return infoObjects(key, lesson, frame, name);
   if (key.startsWith(FORM)) {
     const f = taskForm(key.slice(FORM.length));
     const built = f ? buildForm(f.id, lesson, frame, name) : null;
@@ -280,6 +288,7 @@ async function templateObjectsFilled(
   name: string,
 ): Promise<Built | null | undefined> {
   if (key.startsWith(FORM)) return formFilled(key, lesson, frame, name);
+  if (key.startsWith(INFO)) return infoFilled(key, lesson, frame, name);
   const tpl = mineTemplate(key);
   if (!tpl?.slots?.length) return templateObjects(key, lesson, frame, name);
   const built = await filledCopies(tpl, store.course.library);
@@ -309,6 +318,65 @@ async function formFilled(
   const objects = filled.tpl.objects ?? built.objects;
   const assets = Object.keys(filled.assets).length ? filled.assets : undefined;
   return { ...built, objects, assets };
+}
+
+/** Dạng trình bày (mốc 10 đợt 8) dựng theo nội dung `values` (vắng = nội dung mẫu). */
+function infoObjects(
+  key: string,
+  lesson: Layer,
+  frame: Course['frame'],
+  name: string,
+  values?: Record<string, string>,
+): Built | null {
+  const f = infoForm(key.slice(INFO.length));
+  const built = f ? buildInfo(f.id, lesson, frame, name, values) : null;
+  if (!f || !built) return null;
+  built.objects[0].slots = built.slots;
+  return { objects: built.objects, name: f.label, task: built.task };
+}
+
+const ACCEPT = { image: 'image/*', audio: 'audio/*' } as const;
+/**
+ * Dạng trình bày: hỏi nội dung trước (mỗi dòng một lượt lời / từ / mốc…), rồi dựng cây theo nội dung. "Bỏ qua"
+ * = nội dung mẫu. Tệp ảnh / âm thành tài nguyên của course (trùng nội dung thì dùng lại).
+ */
+async function infoFilled(
+  key: string,
+  lesson: Layer,
+  frame: Course['frame'],
+  name: string,
+): Promise<Built | null | undefined> {
+  const f = infoForm(key.slice(INFO.length));
+  if (!f) return null;
+  const fields: DialogField[] = f.fields.map((x) =>
+    x.kind === 'image' || x.kind === 'audio'
+      ? { label: x.label, value: '', type: 'file', accept: ACCEPT[x.kind], hint: x.hint }
+      : {
+          label: x.label,
+          value: x.sample,
+          type: x.kind === 'lines' ? 'textarea' : 'text',
+          hint: x.hint,
+        },
+  );
+  const r = await confirmDialog({
+    title: `Điền nội dung: ${f.label}`,
+    body: 'Ô để nguyên giữ nội dung mẫu. Sửa lại sau ngay trên khung soạn.',
+    fields,
+    confirmLabel: 'Xong',
+    extraLabel: 'Bỏ qua',
+  });
+  if (!r.ok) return undefined;
+  if (r.extra) return infoObjects(key, lesson, frame, name);
+  const values = infoSamples(f);
+  const assets: Record<string, Asset> = {};
+  for (let i = 0; i < f.fields.length; i++) {
+    const x = f.fields[i];
+    if (x.kind === 'image' || x.kind === 'audio')
+      values[x.id] = (await fileAsset(r.files?.[i], x.kind, store.course.library, assets)) ?? '';
+    else values[x.id] = r.values?.[i] ?? x.sample;
+  }
+  const built = infoObjects(key, lesson, frame, name, values);
+  return built && Object.keys(assets).length ? { ...built, assets } : built;
 }
 
 /** Task dựng thử từ một mẫu (không ghi vào course): để vẽ ảnh thu nhỏ ở bảng chọn mẫu. */

@@ -10,7 +10,15 @@ import type { BlockLayout, Layer, Obj, Sizing, TaskData } from './types';
 
 /** Vai trò của khối. */
 export type BlockRole =
-  'title' | 'image' | 'caption' | 'prompt' | 'audio' | 'passage' | 'questions' | 'extra';
+  | 'title'
+  | 'image'
+  | 'caption'
+  | 'prompt'
+  | 'audio'
+  | 'passage'
+  | 'content'
+  | 'questions'
+  | 'extra';
 export const ROLE_LABEL: Record<BlockRole, string> = {
   title: 'Tiêu đề',
   image: 'Ảnh toàn bài',
@@ -19,6 +27,8 @@ export const ROLE_LABEL: Record<BlockRole, string> = {
   // Mốc 10 đợt 7: âm của bài nghe; bài đọc / khung từ / đoạn văn dùng chung cho mọi câu.
   audio: 'Âm thanh',
   passage: 'Bài đọc',
+  // Mốc 10 đợt 8: phần trình bày của dạng trình bày thông tin (hội thoại, bảng từ, sơ đồ…).
+  content: 'Nội dung',
   questions: 'Câu hỏi',
   extra: 'Giải thích',
 };
@@ -31,13 +41,15 @@ export interface TaskLayoutDef {
   /** Vai trò xếp vào từng màn, theo thứ tự. Vai trò không có ở đây thì khối ẩn. */
   panes: BlockRole[][];
 }
-const TEXT: BlockRole[] = ['title', 'prompt', 'audio', 'passage', 'questions', 'extra'];
+const TEXT: BlockRole[] = ['title', 'prompt', 'audio', 'passage', 'content', 'questions', 'extra'];
 export const TASK_LAYOUTS: TaskLayoutDef[] = [
   {
     id: 'top',
     label: 'Ảnh trên',
     root: 'one',
-    panes: [['title', 'image', 'caption', 'prompt', 'audio', 'passage', 'questions', 'extra']],
+    panes: [
+      ['title', 'image', 'caption', 'prompt', 'audio', 'passage', 'content', 'questions', 'extra'],
+    ],
   },
   { id: 'left', label: 'Ảnh trái', root: 'two-40', panes: [['image', 'caption'], TEXT] },
   { id: 'right', label: 'Ảnh phải', root: 'two-60', panes: [TEXT, ['image', 'caption']] },
@@ -47,7 +59,7 @@ export const TASK_LAYOUTS: TaskLayoutDef[] = [
     id: 'read',
     label: 'Bài đọc trái',
     root: 'two-50',
-    panes: [['passage'], ['title', 'prompt', 'audio', 'questions', 'extra']],
+    panes: [['passage'], ['title', 'prompt', 'audio', 'content', 'questions', 'extra']],
   },
 ];
 /** Bố cục dùng được cho Task: "Bài đọc trái" chỉ khi Task có khối Bài đọc. */

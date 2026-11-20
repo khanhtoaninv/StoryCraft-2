@@ -2,7 +2,7 @@
 // Lớp bọc: 4 danh sách mẫu cũ trong mã (Task, Block, Content Card, Quiz Card) thành mẫu chỉ đọc "Mẫu có sẵn",
 // chèn bằng đúng hàm hiện dùng; cùng với "Mẫu của tôi" (course + trên máy).
 import { lessonOf } from '../core/courseOps';
-import { contentText } from '../core/templateTags';
+import { contentText, matchesQuery } from '../core/templateTags';
 import type { Template, TemplateTag } from '../core/types';
 import { CARD_FORMS, CARD_PRESETS, makeCard } from '../lecture/card/model';
 import { makeQuiz, QUIZ_FORMS, QUIZ_PRESETS } from '../lecture/card/quizModel';
@@ -17,6 +17,7 @@ import {
 } from './commands';
 import { store } from './ctx';
 import { BUILTIN_TEMPLATES, insertBuiltin } from './builtinTemplates';
+import { INFO, INFO_FORMS } from './infoForms';
 import { TASK_FORMS } from './taskForms';
 import { addTaskFromTemplate, TASK_TEMPLATES } from './taskOps';
 
@@ -36,6 +37,7 @@ export const LIB_KINDS: { id: LibKind; label: string }[] = [
 export interface LibItem {
   /**
    * `card:<preset>` | `quiz:<preset>` | `block:<id>` | `sys:<task>` | `form:<dạng phổ thông>` |
+   * `info:<dạng trình bày>` |
    * `bt:<mẫu có sẵn mới>` | `tpl:<template>`.
    */
   key: string;
@@ -52,7 +54,61 @@ export interface LibItem {
   template?: Template;
   preset?: { id: string; size: [number, number] };
   hint?: string;
+  /**
+   * Gom mẫu (mốc 10 đợt 8): mẫu chỉ khác cách hiện so với mẫu đại diện thì ẩn khỏi Thư viện; chỉ hiện khi gõ
+   * đúng tên nó vào ô tìm. Chuỗi là lời chỉ đường tới mẫu đại diện.
+   */
+  hidden?: string;
 }
+
+const PANEL = (rep: string) => `Đã gom vào mẫu "${rep}": chèn mẫu đó rồi đổi kiểu ở Panel (ô Mẫu).`;
+/**
+ * Mẫu có sẵn bị gom (kế hoạch kiểm tay mốc 10, mục "Đề xuất: gom mẫu trùng", bảng A): khóa → lời chỉ đường.
+ * Định nghĩa mẫu vẫn giữ nên course cũ không đổi, Panel vẫn chọn lại được kiểu đó.
+ */
+export const HIDDEN_ITEMS: Record<string, string> = {
+  'sys:reading': 'Dùng các dạng phổ thông 3–6 (có khối Bài đọc).',
+  'sys:listening': 'Dùng dạng phổ thông 17 hoặc 18.',
+  'sys:tf': 'Dùng dạng phổ thông 3.',
+  'sys:cloze': 'Dùng dạng phổ thông 7.',
+  'sys:match': 'Dùng dạng phổ thông 10.',
+  'sys:score': 'Chèn Quiz Card rồi bật phần "Điểm và lượt thử" ở Panel.',
+  'sys:picture': 'Dùng dạng phổ thông 1 (có khối ảnh, đổi bố cục được).',
+  ...Object.fromEntries(
+    [
+      'choice-tiles',
+      'choice-picture',
+      'choice-listen',
+      'choice-many',
+      'choice-hint',
+      'choice-multi',
+      'choice-all',
+    ].map((id) => [`quiz:${id}`, PANEL('Trắc nghiệm A B C D')]),
+  ),
+  ...Object.fromEntries(
+    ['match-topbottom', 'match-link', 'match-label'].map((id) => [
+      `quiz:${id}`,
+      PANEL('Ghép cặp hai cột'),
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['fill-cloze', 'fill-line-inline', 'fill-line-below'].map((id) => [
+      `quiz:${id}`,
+      PANEL('Gõ đáp án'),
+    ]),
+  ),
+  'quiz:tf-big': PANEL('Danh sách T / F'),
+  'card:media-horizontal': PANEL('Ảnh trên'),
+  'card:media-cover': PANEL('Ảnh trên'),
+  'card:compare-plain': PANEL('Hai cột'),
+  'card:compare-img': PANEL('Hai cột'),
+  ...Object.fromEntries(
+    ['flash-vertical', 'flash-fade', 'flash-text-img', 'flash-img-video'].map((id) => [
+      `card:${id}`,
+      PANEL('Chữ hai mặt'),
+    ]),
+  ),
+};
 
 const form = (value: string): TemplateTag => ({ group: 'form', value });
 const skill = (value: string): TemplateTag => ({ group: 'skill', value });
@@ -80,7 +136,8 @@ const TASK_TAGS: Record<string, TemplateTag[]> = {
 let builtinCache: LibItem[] | null = null;
 /**
  * Mẫu có sẵn trong mã, bọc thành mẫu chỉ đọc: 57 mẫu cũ, mẫu Task "Ảnh + câu hỏi" (mốc 10 đợt 6), 20 dạng Task
- * phổ thông và 8 mẫu slide / đối tượng / FreeQuiz (đợt 7).
+ * phổ thông và 8 mẫu slide / đối tượng / FreeQuiz (đợt 7), 12 dạng trình bày (đợt 8). 29 mẫu bị gom
+ * (`HIDDEN_ITEMS`) không hiện, trừ khi tìm đúng tên: Thư viện hiện 69 mẫu có sẵn.
  */
 function builtinItems(): LibItem[] {
   if (builtinCache) return builtinCache;
@@ -95,6 +152,16 @@ function builtinItems(): LibItem[] {
       tags: TASK_TAGS[t.id] ?? [],
       text: t.hint,
       hint: t.hint,
+    })),
+    // Mốc 10 đợt 8: 12 dạng trình bày thông tin (đặt trước 20 dạng phổ thông).
+    ...INFO_FORMS.map<LibItem>((f) => ({
+      key: INFO + f.id,
+      kind: 'task',
+      name: f.label,
+      mine: false,
+      tags: f.tags,
+      text: `${f.hint} ${f.fields.map((x) => x.sample).join(' ')}`,
+      hint: `Dạng trình bày. ${f.hint}`,
     })),
     ...TASK_FORMS.map<LibItem>((f) => ({
       key: `form:${f.id}`,
@@ -152,7 +219,15 @@ function builtinItems(): LibItem[] {
       drag: `block:${t.id}`,
     })),
   ];
+  for (const it of builtinCache) if (HIDDEN_ITEMS[it.key]) it.hidden = HIDDEN_ITEMS[it.key];
   return builtinCache;
+}
+
+/** Mẫu bị gom chỉ hiện khi ô tìm gõ đúng tên nó (bỏ dấu, không phân biệt hoa thường). */
+export function shownWhenHidden(item: LibItem, query: string): boolean {
+  if (!item.hidden) return true;
+  const q = query.trim();
+  return q !== '' && matchesQuery(q, { name: item.name });
 }
 
 /** Mẫu của tôi (course + trên máy) thành mục thư viện. */

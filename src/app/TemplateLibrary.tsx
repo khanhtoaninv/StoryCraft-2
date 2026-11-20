@@ -22,6 +22,7 @@ import {
   currentLessonId,
   insertItem,
   libraryItems,
+  shownWhenHidden,
   type LibItem,
   type LibKind,
 } from './libraryItems';
@@ -177,6 +178,8 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
   const mineCount = ofKind.filter((it) => it.mine).length;
   const shown = ofKind.filter((it) => {
     if (!matchesQuery(query, it) || !hasTags(it.tags, picked)) return false;
+    // Mẫu đã gom (đợt 8): chỉ hiện khi gõ đúng tên, kèm lời chỉ tới mẫu đại diện.
+    if (!shownWhenHidden(it, query)) return false;
     if (forms && !filtering) return sub === 'mine' ? it.mine : !it.mine && it.form === sub;
     return true;
   });
@@ -212,7 +215,7 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
         title={
           disabled
             ? 'Mở một Layer Bài học (hoặc Task của nó) để thêm Task từ mẫu'
-            : `${it.hint ?? it.name}${it.drag ? ' (bấm hoặc Enter để chèn, kéo vào khung để đặt)' : ''}`
+            : `${it.hidden ?? it.hint ?? it.name}${it.drag ? ' (bấm hoặc Enter để chèn, kéo vào khung để đặt)' : ''}`
         }
         draggable={!!it.drag}
         onDragStart={(e) => {
@@ -229,6 +232,11 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
           <Thumb item={it} course={course} lessonId={lessonId} />
         </Lazy>
         <span className="cl-item__name">{it.name}</span>
+        {it.hidden && (
+          <span className="tl-moved" data-testid="lib-moved">
+            {it.hidden}
+          </span>
+        )}
         {it.tags.length > 0 && (
           <span className="tl-tags">
             {it.tags.map((t) => (
