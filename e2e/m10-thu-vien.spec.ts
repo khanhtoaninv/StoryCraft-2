@@ -146,7 +146,9 @@ test('Mẫu của tôi: đổi tên, gắn thẻ (trùng khác hoa thường dù
   // Tìm theo thẻ.
   await filter.getByRole('button', { name: 'Unit 1', exact: true }).click();
   await search(page).fill('animals');
-  expect(await keys(page)).toEqual([`tpl:${a.id}`]);
+  // Tìm theo nội dung: mẫu của tôi có thẻ "animals"; mẫu Sơ đồ tư duy (mốc 10 đợt 8) cũng có chữ Animals.
+  expect(await keys(page)).toContain(`tpl:${a.id}`);
+  expect(await keys(page)).not.toContain(`tpl:${b.id}`);
   // Xóa có hỏi.
   await lib(page).getByRole('button', { name: 'Xóa mẫu Con vật' }).click();
   await expect(dialog(page)).toContainText('Xóa mẫu "Con vật"?');

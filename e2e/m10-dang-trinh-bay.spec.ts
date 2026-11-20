@@ -113,7 +113,7 @@ test('gom mẫu: Thư viện ẩn mẫu chỉ khác cách hiện; gõ đúng tê
   // Tab Chọn đáp án chỉ còn mẫu đại diện.
   expect((await keys(page)).sort()).toEqual(['quiz:choice-abcd', 'quiz:choice-image']);
   const search = lib(page).getByRole('searchbox', { name: 'Tìm mẫu' });
-  await search.fill('o mau 2 x 2');
+  await search.fill('o mau 2 × 2');
   const tiles = lib(page).locator('[data-key="quiz:choice-tiles"]');
   await expect(tiles).toBeVisible();
   await expect(tiles.getByTestId('lib-moved')).toContainText('Trắc nghiệm A B C D');
