@@ -36,4 +36,4 @@
 - Phiên 32: không so được (doc Claude Docs `DgSL6AHKAnaYEbFdwkznGq` là kế hoạch kiểm tay, không phải doc đợt dùng thử).
 
 ## Git
-- Nhánh làm việc: `claude/festive-johnson-i4w1bo`. `0.10.12` đã đẩy và gộp `main` (`ef9a1cb`); commit kết quả chạy test chờ "đẩy git".
+- Nhánh làm việc: `claude/festive-johnson-i4w1bo`. Phiên 34 đóng: đẩy nhánh và gộp `main` (`0.10.12`, kết quả test `b041108`, đồng bộ kế hoạch `fddbc68`).
