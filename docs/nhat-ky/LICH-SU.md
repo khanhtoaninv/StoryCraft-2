@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận sau xem tay `0.10.23` (phiên 39, 21/11/2026; CHƯA CODE; chờ lệnh "code")
+- **Header Task:** nền trùng nền Task (không khối riêng), chỉ gạch ngang 1 px phân cách; **tên Task đặt ở header**.
+- **Nút phóng Block:** cả hai Block cấp 2 (trái và phải) đều có nút (hiện luật chọn Block công cụ + Block phải). Phóng lên **toàn khung bài học** (che cả header); đóng bằng ✕ hoặc bấm nền ngoài khung bài học.
+- **Lesson plan / Take note:** bỏ chữ ở hộp nhận diện header.
+- **Rà soát ảnh trong card (đã đọc mã):** đối tượng Hình có trigger "Phóng to ảnh" (`zoomObj`); ảnh trong Content Card / Quiz Card **chưa có** trigger phóng nào. Yêu cầu: thêm trigger cho ảnh card (cả content lẫn quiz), mặc định ảnh phong cách card = bấm phóng to ảnh.
+- Đề nghị sửa đặc tả (khi code): §6.11 header (nền trùng Task, tên Task ở header, bỏ chữ Lesson plan / Take note); khung phóng Block phủ cả khung bài học; §card: trigger phóng ảnh mặc định.
+
 ## Đợt 0.10.23: sửa 11 kiểm trình duyệt đỏ sau `0.10.22` (phiên 39, 21/11/2026; lệnh "code sửa cả 11 lỗi"; ĐÃ CODE; ĐÃ CHẠY LẠI: trình duyệt 609/609, đơn vị 710/710)
 - Kết quả "chạy test" `0.10.22`: đơn vị 710/710; trình duyệt 598 đạt, 11 đỏ. Cả 11 là kiểm cũ / kiểm mới đặt giả định chưa đúng, **không sửa mã app**.
 - `dot-dl-2` ca 1: Block gốc của bài học mới nằm dưới header 96: mong đợi y 146, h 884 (trước 50 / 980).
