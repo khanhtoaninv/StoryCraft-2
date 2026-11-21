@@ -42,7 +42,7 @@
 
 **Q11. Màn nhỏ khi dạy (tablet, điện thoại): ngoài kế hoạch này**, bàn ở mốc 12 (màn học sinh).
 
-**Q12. Đặt kế hoạch:** làm thành **đợt 14–19 của mốc 10** (bản `0.10.20`–`0.10.25`), sau khi mốc 10 kiểm tay xong. Phương án khác: tách thành mốc riêng sau mốc 10. Người dùng chọn.
+**Q12. Đặt kế hoạch:** làm thành **đợt 14–19 của mốc 10** (bản `0.10.20`–`0.10.25`), sau khi mốc 10 kiểm tay xong. Phương án khác: tách thành mốc riêng sau mốc 10. **Đã chọn (21/11/2026): đợt 14–19 của mốc 10.**
 
 ## 3. Thang (token theme `type`, mặc định)
 `cỡ(vai trò, d) = max(sàn, gốc × hệ số × d^α)` (px ở khung 1080, nhân `u`).

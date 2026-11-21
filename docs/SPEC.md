@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.5 (21/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.6 (21/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -272,7 +272,7 @@ Mọi đối tượng có chung: vị trí, kích thước, xoay, ẩn lúc đ�
 
 | Đối tượng | Phần riêng |
 |---|---|
-| **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng; lưu trong chuỗi `text` bằng vài thẻ cố định `<b>`, `<i>`, `<u>`, `<span data-color data-size>`, chuỗi không thẻ là chữ thường, màu trùng màu theme lưu thành token, thẻ lạ không được hiểu); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng; căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
+| **Text** | Chữ có định dạng (đậm, nghiêng, gạch chân, màu, cỡ trong dòng; lưu trong chuỗi `text` bằng vài thẻ cố định `<b>`, `<i>`, `<u>`, `<span data-color data-size>`, chuỗi không thẻ là chữ thường, màu trùng màu theme lưu thành token, thẻ lạ không được hiểu); cỡ chữ theo bậc S / M / L / XL của theme hoặc số riêng (bản 2.6: course dùng thang mới thì chọn theo **vai trò**, §7.5); căn ngang / dọc; khung theo chữ: cố định, khít chiều cao, khít chiều rộng (nhấp đúp lề để co khít); nền khối, viền, bóng, bo góc; viền chữ, bóng chữ; **nhiều nội dung** (tối đa 12, chuyển bằng trigger "kế tiếp"); âm đọc của chữ (tệp hoặc giọng máy, mục 12.1). Chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080) bị cảnh báo. |
 | **Hình** | Một đối tượng gộp Khối, Tròn, Ảnh. **Nhiều hình** (Hình 0…n, tối đa 12) chuyển bằng trigger; Hình gộp Màu đặc và Ảnh: có ảnh thì ảnh phủ, không có ảnh thì tô màu nền (dữ liệu cũ có Ảnh mẫu vẫn vẽ được, không còn trong menu chọn); dạng chung cho mọi hình (`img.shape`: chữ nhật / tròn); tỉ lệ 1:1, 4:3, 3:4, 16:9 hoặc tự do; khung cắt ảnh (kéo, cuộn để phóng 100–250 %); chữ trên hình; viền, bóng, bo; âm theo từng hình (tự gán theo thứ tự trong `audios` của đối tượng: âm n đi với hình n; đổi hình đang hiện thì âm của hình cũ dừng). Bấm "Tròn" đặt cỡ thành hình vuông theo cạnh ngắn, giữ tâm. Lưu: `img.ratio` (tỉ lệ; đổi tỉ lệ giữ chiều rộng, tính lại chiều cao), `img.items[i]` gồm `src`, `crop`, `text` (không còn `kind`, `color`, `shape` riêng từng hình). Sự kiện riêng: "xem hết các hình". Ở Panel, danh sách Hình 0…n (và Nội dung 1…n của Text) có thêm bộ chuyển **‹ Hình x / n ›**: chuyển nhanh giữa các hình / nội dung; chuyển tới đâu thì màn thao tác hiện hình đó và mục Âm thanh của Panel hiện **âm của hình đó**. Bộ chuyển ‹ Hình x / y › cũng có trên quick menu; ô hình ở quick menu mở bảng màu kèm nút Tải ảnh lên. |
 | **Line** | Nét, độ dày, đầu tròn / vuông, góc. |
 | **Nền** | Tấm che phủ (mặc định đen 80 %) chặn bấm xuống dưới; kín khung thì không dời được. |
@@ -320,6 +320,7 @@ Content Card là **nhóm đối tượng trình bày được bằng cách dùng
 | **Sơ đồ** | Spider (tâm + nhánh), Venn (2–3 vòng), Tree (trên / dưới), Flow (các bước nối mũi tên) | Dạng sơ đồ, số nhánh / vòng / bước, **Hiện dần khi bấm** (bản 2.5: khi dạy nhánh / bước ẩn giữ chỗ, bấm card hiện thêm một; Flow hiện sẵn bước 1) |
 
 ### 4.3 Hành vi chung
+- **Chữ (bản 2.6):** chữ từng phần của card theo **vai trò cố định** của thang chữ (§7.5; bảng vai trò theo phần ở `KE-HOACH-CHUAN-HOA-CHU.md`, đợt 16); `scale` của card thành hệ số nhân trên thang, không còn thang riêng 16 × `scale`; ô màu / ảnh / mặt Flashcard theo khối chứa (chế độ 2).
 - Mỗi dạng có các **phần** (part) bật / tắt; mỗi dạng có các **mẫu** (preset) = tổ hợp phần bật + chữ mẫu. Đổi mẫu trong cùng dạng không mất nội dung.
 - Sửa chữ tại chỗ (bấm đúp phần chữ); bấm một phần → Panel của phần đó (mục 8.5).
 - Co đều: kéo góc phóng cả card (chữ, khoảng, bo theo tỉ lệ); kéo cạnh đổi bố cục khi vượt điểm gãy.
@@ -337,6 +338,7 @@ Content Card là **nhóm đối tượng trình bày được bằng cách dùng
 ## 5. Quiz Card và Quiz đối tượng
 
 ### 5.1 Quiz Card
+- **Chữ (bản 2.6):** câu hỏi, đáp án, nhãn, Submit, phản hồi theo vai trò của thang chữ (§7.5); Submit là Nút (theo khối chứa).
 Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, mẫu, theme, sửa tại chỗ), thêm phần **hỏi và chấm**. Quan hệ với layer: **chỉ** qua trigger (ví dụ trả lời đúng thì hiện layer); Quiz Card không thuộc riêng loại layer nào.
 
 | Nhóm | Mẫu (gợi ý bộ khởi đầu) |
@@ -376,6 +378,7 @@ Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, m�
 Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tượng tự đặt: **Chọn một, Chọn nhiều, Kéo thả, Nhập chữ, Vùng bấm** (tên cũ "Quiz vùng bấm"; vùng đáp án là các Hotspot) và **FreeQuiz** (mục 5.3). Cấu hình: đáp án đúng, lượt thử, điểm, số cột; Text Entry có danh sách đáp án chấp nhận và tùy chọn phân biệt hoa / thường. Phát cùng các sự kiện như Quiz Card.
 
 ### 5.3 FreeQuiz (bản 2.1; đã code ở 0.7.25–0.7.28, người dùng kiểm tay 18/11/2026)
+- **Chữ (bản 2.6):** nút Submit và nhãn theo thang chữ (§7.5), không còn cỡ cứng.
 - **Bản chất:** loại Quiz đối tượng (`type: "freequiz"`; bản 8 tên `freedom`, hàm chuyển 8 → 9, `formatVersion` 9) **không có khung, không tự vẽ câu hỏi hay đáp án**. Người soạn dựng câu hỏi và đáp án bằng đối tượng thường; FreeQuiz gắn tương tác lên chúng: chọn, chấm, đánh dấu đúng / sai, đảo ngẫu nhiên, mở đáp án. Mọi câu hiện cùng lúc trên layer. Phát `correct` / `wrong` / `complete` như Quiz Card; trong Task chỉ đúng / sai (§6.13).
 - **Đáp án trỏ tới:** đối tượng lẻ hoặc nhóm trong cùng layer; **Content Card chọn được, Quiz Card và Quiz đối tượng khác không**. Ô chọn đáp án ở Panel hiện cây nhóm. Xóa hoặc tách nhóm đối tượng đang là đáp án thì hỏi (§8.8) rồi gỡ khỏi câu.
 - **Sáu kiểu câu** (`questions[i].kind`): Chọn một (`pickOne`), Chọn nhiều (`pickMany`), Điền (`fill`; ô trống trong Text, ô nhập **co giãn theo chữ gõ**, chưa gõ thì một độ rộng cố định), Ghép cặp (`match`, bấm hai đầu, vẽ đường nối), Sắp xếp (`order`, bấm lần lượt gắn số), Phân loại (`sort`, kéo vật thả vào vùng; chỉ khi dạy). Đảo ngẫu nhiên theo câu: hoán đổi vị trí đáp án trong câu. Chưa làm: kéo từ vào ô trống; đảo vị trí giữa các câu.
@@ -475,6 +478,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Mọi thao tác đổi id (nhân đôi slide, nhân đôi scene, nhân bản course, nhập mẫu, nhập Task) PHẢI đổi lại cả `parent`, `owner` và trigger trỏ tới.
 
 ### 6.5 Thân Task: Block gốc
+- **Chữ và mật độ (bản 2.6):** chữ trong Task theo vai trò (§7.5). **Mật độ** (Thoáng 1,15 / Vừa 1 / Gọn 0,85 / Rất gọn 0,72) là giá trị **suy ra lúc vẽ**: mức lớn nhất mà không tràn (tính cả nội dung trong card), không ngắt giữa từ, đo ở trạng thái hiện hết; người soạn chọn tay được (`density`). **Báo tràn** tính cả nội dung bị cắt trong card.
 - Mỗi Task có một **Block gốc**: Block cấp ngoài cùng, **khóa vị trí**, phủ khung nội dung (`box` của layer bài học) trừ lề `shell.pad` ở 4 cạnh và dải menu Task ở trên (`taskRootBox`; Task cũ giữ nguyên tới khi khung bài học được đặt lại). Mọi đối tượng của Task là con (trực tiếp hoặc lồng) của Block gốc.
 - Đổi khung nội dung của layer bài học: Block gốc của **mọi Task con** đổi theo, trong **một bước hoàn tác**.
 - Trong Block gốc người soạn tự lồng Block (hàng, cột, lưới) và thả đối tượng; đối tượng cần đặt tùy ý thì bật **"Tự do trong Block"** (mục 2.9): đặt bằng `x, y` trong Block, chồng lên được, kéo thả trên màn thao tác.
@@ -550,6 +554,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Dev PHẢI dựng menu Task như danh sách lệnh đăng ký được (thêm lệnh mới không sửa phần lõi).
 
 ### 6.11 Khi dạy
+**Chữ khi dạy (bản 2.6):** Task chung tính mật độ theo khung đang hiện (Ghim cạnh: nửa khung); A− / A+ của khung nổi đổi mật độ của khung đó.
 **Mở layer bài học** (trigger "hiện layer" tới layer bài học): vào **Task 1** (Task không ẩn đầu tiên); chưa có Task thì hiện màn rỗng. Mỗi Task áp "Khi mở lại" của chính nó (bên dưới).
 
 **Mở Task** (bấm nút số; trigger "hiện layer" hoặc "mở Task" có đích là layer Task):
@@ -592,6 +597,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 - Đóng quay về nơi mở theo mục 2.3.
 
 ### 6.12 Task thông tin: Lesson plan và Take note
+- **Chữ (bản 2.6):** Lesson plan, Take note, Note, Script dùng thang vai trò (§7.5), bỏ thang riêng `docSizes`.
 - **Lesson plan:** một mục cố định của layer bài học, **người soạn viết** (mục tiêu, tiến trình…), lưu trong `lesson.plan`; khi dạy chỉ đọc. Khi soạn, viết ở Panel hoặc **trực tiếp trên màn thao tác** (bên dưới).
 - **Take note:** ghi chú riêng của **từng giáo viên**; thuộc **nội dung của tài khoản** người dùng: mỗi giáo viên tự ghi nội dung của mình, giáo viên khác mở cùng bài không thấy. Viết **lúc nào cũng được** (phần lớn khi chuẩn bị bài): ở Panel khi soạn, trực tiếp trên màn thao tác khi soạn, và ngay trong khung khi dạy.
   - Lưu ở **kho riêng theo tài khoản** (kho `notes`), khóa = id tài khoản + id course + id layer bài học. **Không nằm trong tệp course**, không vào tệp xuất; course chia sẻ cho giáo viên khác thì mỗi người có Take note riêng.
@@ -631,7 +637,7 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 | Nhóm | Ví dụ khóa |
 |---|---|
 | Màu theo vai trò | `color.ink`, `color.muted`, `color.paper` (nền slide), `color.card`, `color.line`, `color.primary`, `color.secondary`, `color.accent`, `color.reward`, `color.success`, `color.danger`, `color.overlay` |
-| Chữ | `font.heading`, `font.body`, `font.quiz`; `weight.heading`, `weight.body`, `weight.button`; thang cỡ `text.S/M/L/XL` (`pct` = cỡ chữ tính bằng px ở khung có cạnh ngắn 1080, co theo khung; mặc định S 33, M 50, L 87, XL 120) |
+| Chữ | `font.heading`, `font.body`, `font.quiz`; `weight.heading`, `weight.body`, `weight.button`; thang cỡ `text.S/M/L/XL` (course cũ) hoặc nhóm `type` (bản 2.6, §7.5) (`pct` = cỡ chữ tính bằng px ở khung có cạnh ngắn 1080, co theo khung; mặc định S 33, M 50, L 87, XL 120) |
 | Khoảng cách | `space.xs … space.xl` (bậc 12 / 20 / 28 ở khung 1080 làm chuẩn) |
 | Hình khối | `radius.*`, `border.*`, `shadow.*` |
 | Thành phần | `button.*`, `image.*`, `card.*` (bo, viền, bóng, đệm, khoảng), `quiz.*` (bo, chữ phản hồi đúng / sai / hết lượt; âm phản hồi `quiz.soundCorrect`, `quiz.soundWrong`), `frame.*` (khung chung của đối tượng có khung), `lesson.*` (màu và chữ của menu, nút đang chọn, nền / bo / đệm của khung nội dung, độ phủ Focus `lesson.focusDim`, họa tiết nền `lesson.decor` (vai trò màu, mặc định `muted`) và `lesson.decorOpacity`) |
@@ -641,6 +647,7 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 ### 7.3 Gắn đối tượng với theme
 - Mỗi thuộc tính giao diện của đối tượng có hai trạng thái: **theo theme** (lưu tên token hoặc không lưu gì) hoặc **chỉnh riêng** (lưu giá trị). Panel PHẢI cho thấy trạng thái này (ví dụ chấm nhỏ cạnh ô đã chỉnh riêng) và có "về theme" từng ô và cả đối tượng.
 - Giá trị suy ra (ví dụ bo góc theo cạnh ngắn, màu chữ tự đủ tương phản trên nền) tính lúc vẽ, không lưu. Viền và bóng suy từ màu nền khi khối có màu nền chỉnh riêng và chưa chọn màu viền / bóng; bóng theo kích thước (hệ số 0,5–2 theo cạnh ngắn).
+- **Chữ (bản 2.6):** vai trò, mật độ và cỡ theo khối chứa là giá trị suy ra (không lưu) trừ khi người soạn chỉnh tay; có "Về chuẩn" từng ô.
 - **Chọn màu là chỉnh riêng:** chọn bất kỳ màu nào (kể cả màu trong bảng theme) là chỉnh riêng và lưu **mã màu**; chỉ ô chưa chạm mới theo theme. Dữ liệu cũ đang là token giữ nguyên là token cho tới khi chọn lại. Đổi theme khi có chỉnh riêng thì hỏi (giữ chỉnh riêng, hoặc đưa tất cả về theme) (bản 1.11); "Về theme" có cho từng ô, đối tượng, cả slide (Panel Slide) và cả course (Menu course). Ô màu ở Panel hiện "tên · #MÃ" cho màu theme (chú thích ở bảng màu, quick menu cũng vậy) và mã cho màu riêng.
 - **Auto (card, Quiz Card):** màu chữ và màu nhấn chưa chỉnh riêng là **Auto**: giữ màu theme nếu đủ tương phản với nền (chữ ≥ 4,5 : 1, màu nhấn ≥ 3 : 1), không thì lấy màu khác của theme đạt ngưỡng; bảng màu có nút "Auto". **Nền** của card có ô "Không nền" (trắng gạch chéo đỏ) ở đầu bảng màu và phần "Ảnh nền" ở cuối bảng.
 - Thứ tự áp: theme → chỉnh riêng của Task (`look`, chỉ khung Task) → chỉnh riêng của đối tượng.
@@ -659,6 +666,19 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
   | Biển đêm | `ocean` | Lựa chọn (theme kiểm đổi theme) | Nền xanh đậm, Lexend. |
 - "Thiếu khóa thì lấy theme mặc định" và bộ màu "Mặc định" từ bản 2.4 nghĩa là Soft Mono.
 - Hiệu ứng tôn trọng `prefers-reduced-motion`, trừ khi người dùng chọn "Không giảm" ở tùy chọn **Giảm chuyển động** của app (mục 10.2).
+
+---
+
+### 7.5 Thang chữ theo vai trò (bản 2.6; mốc 10, đợt 14–19)
+Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`. Mọi chữ bài giảng suy từ **một cỡ gốc**.
+- **Token `type`:** `type.base` = cỡ gốc ở khung 1080, chọn **32 / 40 / 48 / 56**, **mặc định 32**, chọn ở cài đặt theme theo từng course (kèm gợi ý "Phòng học" theo AVIXA DISCAS: phần tử ≥ khoảng cách người xa nhất ÷ 200; chỉ gợi ý). Mỗi vai trò có hệ số, mũ α (co phi tuyến theo mật độ), sàn, độ đậm, khoảng dòng, khoảng cách chữ (bảng ở kế hoạch).
+- **Công thức:** cỡ = max(sàn, base × hệ số × mật độ^α), nhân `u` (cạnh ngắn khung / 1080).
+- **9 vai trò** (hệ số): Tiêu đề lớn / Số lớn 2,5; Tiêu đề 1 1,875; Tiêu đề 2 1,5; Tiêu đề 3 1,25; Nhấn 1; Thân 1; Lệnh 0,92; Nhãn / Nút 0,83; Phụ 0,75. Ở base 32, mật độ Vừa: Phụ 24, Nhãn 27, Lệnh 29, Thân 32, H3 40, H2 48, H1 60, Lớn 80.
+- **3 chế độ:** (1) **Theo vai trò** trên trang tài liệu (Task, Task chung, Note, Script, Lesson plan; lớp thường là tài liệu nếu có Block ≥ 2 từ hoặc ≥ 3 đối tượng chữ); (2) **Theo khối chứa** cho Nút, chữ trên Hình, mặt Flashcard, ô màu / ảnh, ô đáp án FreeQuiz, nhãn Audio / Video: bậc XS–XL lớn nhất không quá 0,45 chiều cao khối và vừa bề ngang, anh em cùng cỡ; (3) **Tự do**, không đụng.
+- **3 tầng:** thang của course → mật độ của trang (suy ra, §6.5) → chỉnh tay từng đối tượng.
+- **Course cũ** (theme chưa có `type`) giữ cách vẽ cũ cho tới khi bấm **"Chuẩn hóa chữ"** (§8.5) hoặc "Cập nhật theme"; `formatVersion` giữ nguyên. Bậc S / M / L / XL không đổi máy móc sang vai trò.
+- **Cân chiều cao chữ x** giữa font bằng `font-size-adjust` theo Inter. Ngưỡng cảnh báo chữ nhỏ giữ 24 px.
+- **Ngoài phạm vi:** cỡ chữ cho màn nhỏ khi dạy (mốc 12).
 
 ---
 
@@ -734,6 +754,7 @@ Chi tiết từng ngữ cảnh và nút: `docs/QUICK-MENU.md` (mục 3–5, 11).
 16. **Thứ tự nút (bản 2.2).** Quick menu **Hình**: `‹ Hình x/y ▾ ›` (danh sách hình, "+ Hình"), Dạng, Tỉ lệ, Màu nền, Ảnh, Text, Audio, Nghe thử, Trigger, `⋯`. Quick menu **Text**: `‹ Text x/y ▾ ›`, Cỡ, Lề, Màu chữ, Khít cao, Audio, Nghe thử. Nút nào hết chỗ vào `⋯` theo độ ưu tiên (mục 4).
 
 ### 8.5 Panel theo ngữ cảnh
+- **Chuẩn hóa chữ (bản 2.6):** nút ở Panel đối tượng / Task / bài học / Menu course: gán vai trò theo luật, đưa cỡ, đậm, dòng về thang §7.5, hỏi giữ hay bỏ chỉnh tay, một bước hoàn tác. Ô cỡ chữ chọn vai trò (thêm "Tự do").
 Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hint › Card ảnh › Tiêu đề`), bấm một cấp để nhảy lên (có cả cấp **phần** của card). Đầu Panel có chấm màu loại đối tượng, tên (sửa được), nút hành động nhanh.
 
 | Đang chọn | Panel hiện |
@@ -788,6 +809,7 @@ Tối thiểu 100 bước; thao tác liên tiếp cùng loại trên cùng ô tr
 - **Thanh Trash** nằm ngang dưới màn thao tác, chỉ hiện đối tượng đã xóa của **layer đang soạn** (đồ của layer đã mất tính cho Base layer). Ctrl X hoặc **kéo đối tượng thả xuống thanh** = đưa vào Trash (không hỏi, trừ khi có hậu quả). Bấm một mục = khôi phục; nút ✕ ở góc trên phải của mục = xóa hẳn (luôn hỏi). Task chưa vào Trash (để sau).
 
 ### 8.9 Ô lệnh nhanh (Ctrl K)
+Có lệnh **Chuẩn hóa chữ** (phạm vi theo chọn hiện tại).
 Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code): gõ vài chữ để tìm **lệnh** (chèn Text, căn giữa, thêm Task…) hoặc **nơi** (đối tượng, slide, Task theo tên); mũi tên chọn, Enter thực hiện hoặc nhảy tới. Giúp làm nhanh mà không cần nhớ vị trí nút.
 
 ---
@@ -926,6 +948,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 ## 13. Tiêu chí nghiệm thu (tóm tắt)
 
 Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu chí dưới; mỗi chương trên là nguồn chi tiết.
+0. **Chữ (bản 2.6):** sau "Chuẩn hóa chữ", 7 điều kiểm đạt: sàn theo vai trò, thứ bậc đúng, không tràn, không ngắt giữa từ, anh em cùng cỡ, tương phản ≥ 4,5 : 1, chiều cao chữ x cân giữa font.
 1. **Dữ liệu:** tạo course trắng → thêm scene, slide, layer các loại, đối tượng mọi loại, trigger, biến → xuất JSON → nhập lại → giống hệt (so sâu).
 2. **Theme:** đổi theme course → mọi đối tượng theo theme đổi giao diện; đối tượng có ô chỉnh riêng giữ ô đó; "về theme" xóa chỉnh riêng; UI app không đổi một điểm ảnh nào.
 3. **Panel theo ngữ cảnh:** với mỗi dòng của bảng 8.5 và 6.8, chọn đúng thứ đó → Panel hiện đúng các mục; Esc lùi đúng một cấp; breadcrumb đúng.

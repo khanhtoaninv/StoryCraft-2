@@ -98,7 +98,8 @@ Nguyên tắc cho mọi mốc:
 3. **Thư viện:** mẫu có sẵn của app; Mẫu của tôi (§11.4); tìm theo tên / loại / thẻ; xem trước bằng ảnh; kéo thả vào màn thao tác hoặc chèn bằng Ctrl K.
 4. **Thư viện tài nguyên** (§11.6), **xuất / nhập Task và mẫu** (§11.2), **ô lệnh nhanh Ctrl K** (§8.9), liên kết hai chiều màn thao tác ↔ Panel (§12.2), sửa Task bằng code (§12.3) — chuyển từ mốc 8 cũ.
 5. Mẫu lưu cục bộ ở mốc này; cấu trúc dữ liệu mẫu theo `KIEN-TRUC.md` để mốc 11 đưa lên máy chủ không đổi dạng.
-**Hoàn thành khi:** có ít nhất 20 mẫu có sẵn phủ đủ các loại ở mục 2; chèn một mẫu Task rồi điền ô thay mất không quá 3 bước trước khi điền; xuất một Task rồi nhập vào bài khác đúng (id mới, tài nguyên đi kèm); xóa tài nguyên không dùng có hỏi; kiểm trình duyệt cho mỗi loại mẫu.
+6. **Chuẩn hóa chữ (đợt 14–19, bản `0.10.20`–`0.10.25`, SPEC §7.5):** thang chữ theo vai trò từ một cỡ gốc (32 / 40 / 48 / 56, mặc định 32); Text, Nút, card, Quiz, FreeQuiz theo vai trò hoặc khối chứa; mật độ tự suy ra, báo tràn; nút "Chuẩn hóa chữ". Chi tiết từng đợt: `KE-HOACH-CHUAN-HOA-CHU.md`.
+**Hoàn thành khi:** có ít nhất 20 mẫu có sẵn phủ đủ các loại ở mục 2; chèn một mẫu Task rồi điền ô thay mất không quá 3 bước trước khi điền; xuất một Task rồi nhập vào bài khác đúng (id mới, tài nguyên đi kèm); xóa tài nguyên không dùng có hỏi; kiểm trình duyệt cho mỗi loại mẫu. Chuẩn hóa chữ: 7 điều kiểm ở SPEC §13 mục 0 đạt trên 40 mẫu Task, 40 lớp card, 4 cỡ màn.
 
 ## Mốc 11 · Máy chủ, trường, tài khoản
 **Mục tiêu:** đưa toàn bộ dữ liệu lên máy chủ; nhiều trường, nhiều người dùng, có phân quyền.
