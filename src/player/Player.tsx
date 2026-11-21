@@ -537,6 +537,14 @@ export function Player({
         `${id}:${key}`,
         () => undefined,
       ),
+    onSoundRange: (id: string, key: string, ref: string, t0: number, t1: number) =>
+      sound.play(
+        ref,
+        (r) => assetSrc(course, r),
+        `${id}:${key}`,
+        () => undefined,
+        [t0, t1],
+      ),
     onMedia: (id: string, ev: 'play' | 'end', el: HTMLMediaElement) => {
       if (ev === 'play') sound.claim(el, () => el.pause());
       else rt.fire('mediaEnd', id);

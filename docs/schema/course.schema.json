@@ -268,7 +268,7 @@
     "contentCardData": {
       "type": "object", "required": ["form", "preset"],
       "properties": {
-        "form": { "enum": ["media", "info", "compare", "flash", "diagram"] },
+        "form": { "enum": ["media", "info", "compare", "flash", "diagram", "read"] },
         "preset": { "type": "string" },
         "layout": { "enum": ["column", "row", "cover"] },
         "scale": { "type": "number", "minimum": 0.5, "maximum": 4 }, "textSize": { "enum": ["slide", 1, 2, 3, 4], "description": "đợt 21: cỡ chữ riêng (Theo slide / A1–A4); vắng = Theo khung" }, "zoomImage": { "type": "boolean", "description": "0.10.24: bấm ảnh để phóng khi dạy; vắng = bật" },
@@ -282,6 +282,23 @@
         "diagram": {
           "type": ["object", "null"],
           "properties": { "kind": { "enum": ["spider", "venn", "tree", "flow"] }, "nodes": {}, "dir": { "enum": ["row", "column"] }, "step": { "type": "boolean", "description": "0.10.12: khi dạy, bấm card hiện thêm từng nhánh / bước" } }
+        },
+        "read": {
+          "type": ["object", "null"],
+          "description": "0.10.27: Card Đọc: chế độ phát âm (Đoạn / Câu / Từ) và từ mới; chữ bài đọc ở text.body, âm ở media.aud",
+          "properties": {
+            "mode": { "enum": ["para", "sent", "word"] },
+            "vocab": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["id", "word"],
+                "properties": {
+                  "id": { "type": "string" }, "word": { "type": "string" }, "ipa": { "type": "string" }, "def": { "type": "string" },
+                  "img": { "type": ["string", "null"] }, "audio": { "type": ["string", "null"] }
+                }
+              }
+            }
+          }
         }
       }
     },

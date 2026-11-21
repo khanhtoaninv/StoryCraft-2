@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.26` (Quick menu phần Ảnh / Audio / Text trong card giống khối độc lập; icon ô số đặc / viền). **Đã chạy test:** đơn vị 709/710 (đỏ: `process.test.ts` quá 6 KB, đã rút `TRANG-THAI.md` xuống 5,8 KB, chạy lại 4/4); trình duyệt 614/616, 2 đỏ.
+- **Phiên bản app:** `0.10.27` (Card Đọc: Nội dung cuộn, chế độ Đoạn / Câu / Từ, Gen âm + Whisper, Từ mới; sửa 2 kiểm đỏ). **Chưa chạy test.** Lần chạy trước (`0.10.26`): đơn vị 709/710, trình duyệt 614/616.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–24 đã code (`0.10.1`–`0.10.25`); còn chạy test `0.10.25`, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
 - **Việc gần nhất (phiên 39, 21/11/2026):** `0.10.22`–`0.10.25` (header chung, cỡ chữ card, phóng Block cấp 2, phóng ảnh card / Quiz, nút Submit, header soạn cùng nền + tên Task Tiêu đề 1). Đã đẩy và gộp `main` (`baf20d2`). Chi tiết: `LICH-SU.md` "Đợt 0.10.25" … "0.10.22".
 
 ## Việc dở dang (bước kế tiếp)
-0. **2 kiểm trình duyệt đỏ (chưa sửa, chờ lệnh "code"):** (a) `m10-anh-card.spec.ts:60` ca Quiz, ảnh đầu câu `.lc-pic[data-zoomimg="img"]` không hiện khi dạy dù đã bật `parts.img` (ảnh đáp án đã qua); (b) `m10-header-co-chu.spec.ts:90` ca soạn, không thấy `lesson-header` trong canvas (có thể trình soạn chưa hiện layer bài học sau `newStyle`: sai giả định của kiểm, chưa xác minh). Kiểm mới `m10-quick-card.spec.ts` đạt (lệnh "chạy test"): sửa `card.css` (`#000`), `e2e/m10-anh-card.spec.ts` (bật phần ảnh đầu câu), kiểm mới ca soạn trong `m10-header-co-chu`. Rồi xem tay header, nút phóng, ảnh card, nút Submit.
+0. **Chạy test `0.10.27`**: kiểm mới `readModel.test.ts`, `e2e/m10-card-doc.spec.ts`; 2 kiểm đã sửa (`m10-anh-card` tách ca ảnh đầu câu sang `choice-picture`; `m10-header-co-chu` mở Task 1 trước). Rồi xem tay Card Đọc (cần khóa OpenAI để thử Gen / Tạo mốc).
 1. Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
 2. **Xem tay:** header (soạn + dạy, không lớp mờ), nút Aa, nút phóng Block cấp 2, ảnh card / Quiz, cỡ chữ card, nút Submit; Panel "Chữ" (Mật độ, Chuẩn hóa chữ); mẫu Task mới.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
@@ -17,9 +17,9 @@
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.27** (phiên 39): 7 tự quyết (đoạn = dòng; toàn khung trong card; không Esc; tô từ khi phát cả bài; đánh dấu từ chuyển chế độ Từ; một lần đồng ý; phát âm từ mới máy đọc); đề nghị sửa đặc tả §4, §10.4, §12.4.
 - **Đợt 0.10.25** (phiên 39): không tự quyết mới; header soạn dùng thanh header trong suốt.
 - **Đợt 0.10.24** (phiên 39): 5 tự quyết (Task chung chỉ tên; ảnh thẻ ghép là ảnh đáp án; đổi Task khi khung phóng mở; `:where` cho nút Quiz; ngưỡng Panel).
-- **Đợt 0.10.23** (phiên 39): 1 tự quyết (nút phóng to che nội dung khi Block nhỏ).
 - **Đợt 0.10.22** (phiên 39): 10 tự quyết mới khi code; đề nghị sửa đặc tả §3, §6.11, §6.12, §7.5, card.
 - **Đợt 0.10.21** (phiên 38): 10 tự quyết (một số bản; đo bằng bản vẽ ẩn; layer nền tính là layer thường; mẫu tự chuẩn hóa khi chèn không hỏi; trang tự do không đổi; A− / A+ = mật độ ±3 bậc; khung Link giữ px; Note không đo mật độ; Quiz Card tràn → báo tràn; điều kiểm 7 thay bằng `font-size-adjust`).
 - **Đợt 0.10.20** (phiên 38): 9 tự quyết (một số bản cho 3 đợt; không tăng `version` theme; kích hoạt course cũ bằng chọn cỡ gốc; dòng "cỡ chữ cũ" ở menu thay Panel course; `scale` 1,5 = × 1; Text chèn mới mang vai trò Thân; "Về theme" giữ vai trò; bỏ luật đồng bộ cỡ khi dùng thang mới; mặt Flashcard / ô ảnh để đợt 17).

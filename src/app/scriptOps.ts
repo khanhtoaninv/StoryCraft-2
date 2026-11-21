@@ -316,3 +316,90 @@ export async function generateSpeech(
     emit();
   }
 }
+
+/**
+ * Card Đọc (0.10.27): Gen âm cho cả bài một lần (giọng đọc nhất quán), rồi gửi chính tệp vừa tạo cho Whisper để
+ * lấy thời gian từng từ. Chữ và định dạng của bài giữ nguyên; thời gian khớp vào chữ gốc khi vẽ (`alignWords`).
+ * Whisper lỗi thì vẫn giữ âm (chưa có thời gian: đoạn / câu do máy đọc). Một bước hoàn tác.
+ */
+export async function generateReadAudio(
+  objId: string,
+  text: string,
+  voice: string,
+): Promise<boolean> {
+  const key = speechKey(objId, 'read');
+  if (running.has(key)) return false;
+  const input = text.trim();
+  if (!input) {
+    toast('Bài đọc chưa có chữ.', 'warn');
+    return false;
+  }
+  if (input.length > TTS_MAX_CHARS) {
+    toast(`Bài đọc dài ${input.length} ký tự, tối đa ${TTS_MAX_CHARS}: chưa gửi đi.`, 'error');
+    return false;
+  }
+  let cfg = readStt();
+  if (!cfg) cfg = await setupSttKey();
+  if (!cfg) return false;
+  if (!cfg.ttsConsent || !cfg.consent) {
+    const ok = await confirmDialog({
+      title: 'Gửi bài đọc tới OpenAI?',
+      body: `Chữ của bài (${input.length} ký tự) được gửi tới OpenAI để đọc thành âm (một lần cho cả bài), rồi âm vừa tạo được gửi lại để lấy thời gian từng từ. Phí tính vào khóa API của bạn.`,
+      confirmLabel: 'Đồng ý, tạo âm',
+    });
+    if (!ok.ok) return false;
+    cfg = { ...cfg, ttsConsent: true, consent: true };
+    writeStt(cfg);
+  }
+  const { slideId, layerId } = store.getState();
+  const ctrl = new AbortController();
+  running.set(key, ctrl);
+  emit();
+  try {
+    const blob = await synthesize(input, voice, cfg, ctrl.signal);
+    const src = await blobToDataUrl(blob);
+    const name = speechFileName(input);
+    let script: Awaited<ReturnType<typeof transcribe>> | null = null;
+    try {
+      script = await transcribe(blob, name, cfg, ctrl.signal);
+    } catch (e) {
+      if ((e as SttError).code === 'aborted') throw e;
+      toast(`Đã có âm nhưng chưa lấy được thời gian: ${(e as Error).message}`, 'warn');
+    }
+    let done = false;
+    store.edit('Gen âm bài đọc', (d) => {
+      const o = draftLayer(d, slideId, layerId).objects.find((x) => x.id === objId);
+      const card = o?.card as Record<string, unknown> | undefined;
+      if (!card) return;
+      const assetId = newId('a');
+      d.library[assetId] = withHash({
+        name,
+        type: 'audio',
+        src,
+        ...(script?.lines.length ? { script } : {}),
+      });
+      setPath(card, 'media.aud', `asset:${assetId}`);
+      card.parts = { ...((card.parts as Record<string, boolean>) ?? {}), aud: true };
+      done = true;
+    });
+    if (!done) {
+      toast('Card không còn trên slide này: chưa gán âm.', 'warn');
+      return false;
+    }
+    if (script?.words?.length) toast('Đã tạo âm và thời gian từng từ cho bài đọc.');
+    return true;
+  } catch (e) {
+    const err = e as SttError;
+    if (err.code === 'aborted') toast('Đã hủy tạo âm.');
+    else toast(`Không tạo được âm: ${err.message ?? String(e)}`, 'error');
+    if (err.code === 'auth') void setupSttKey();
+    return false;
+  } finally {
+    running.delete(key);
+    emit();
+  }
+}
+
+export function cancelRunning(key: string) {
+  running.get(key)?.abort();
+}

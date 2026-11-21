@@ -91,6 +91,8 @@ test('0.10.25: khi soạn header cùng nền khung, có tên Task (không lớp 
   page,
 }) => {
   await newStyle(page, { type: true });
+  // 0.10.27: khung bài học (và header) chỉ vẽ khi đang soạn layer bài học / Task: mở Task 1 trước.
+  await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk1'));
   const head = canvas(page).getByTestId('lesson-header');
   await expect(head).toBeVisible();
   await expect(canvas(page).getByTestId('task-menu-zone')).toHaveCount(0);

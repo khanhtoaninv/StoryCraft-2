@@ -710,3 +710,158 @@
   font-size: var(--ts-aux, 0.8em);
   pointer-events: none;
 }
+
+/* ---------- Card Đọc (0.10.27): Nội dung cuộn trong khung riêng; ảnh, nhãn, tiêu đề đứng yên ---------- */
+.lc[data-card='read'] > .lc-body > .lc-chip,
+.lc[data-card='read'] > .lc-body > .lc-row {
+  flex: none;
+}
+.lc-read {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 2.5em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.4em;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lc-line) transparent;
+}
+.lc-read__text {
+  display: block;
+}
+.lc-read__p {
+  margin: 0 0 0.6em;
+}
+.lc-read__p:last-child {
+  margin-bottom: 0;
+}
+.lc-read__s,
+.lc-read__p,
+.lc-read [data-w] {
+  border-radius: 0.2em;
+  transition: background-color 0.15s;
+}
+/* Đoạn: vạch nhỏ ở mép trái báo bấm được cả đoạn. */
+.lc-read[data-mode='para'] .lc-read__p {
+  padding-left: 0.5em;
+  border-left: 0.18em solid var(--lc-line);
+}
+.lc-read[data-mode='para'] .lc-read__p[data-on] {
+  border-left-color: var(--lc-accent);
+  background: color-mix(in srgb, var(--lc-reward) 32%, transparent);
+}
+/* Câu: gạch chấm mờ dưới mỗi câu để biết bấm được; câu đang đọc tô màu. */
+.lc-read[data-mode='sent'] .lc-read__s {
+  text-decoration: underline dotted var(--lc-line);
+  text-underline-offset: 0.25em;
+}
+.lc-read[data-mode='sent'][data-live] .lc-read__s:hover {
+  background: color-mix(in srgb, var(--lc-accent) 14%, transparent);
+}
+.lc-read[data-mode='sent'] .lc-read__s[data-on] {
+  background: color-mix(in srgb, var(--lc-reward) 40%, transparent);
+}
+.lc-read[data-live][data-mode='para'] .lc-read__p,
+.lc-read[data-live][data-mode='sent'] .lc-read__s,
+.lc-read[data-live] [data-v] {
+  cursor: pointer;
+}
+/* Từ mới: chữ màu nhấn, gạch chân (chế độ Từ). */
+.lc-read[data-mode='word'] [data-v] {
+  color: var(--lc-accent);
+  font-weight: var(--lc-weight-h);
+  text-decoration: underline solid var(--lc-accent);
+  text-underline-offset: 0.2em;
+}
+.lc-read[data-mode='word'] [data-v][data-open],
+.lc-read [data-w][data-on] {
+  background: color-mix(in srgb, var(--lc-accent) 18%, transparent);
+}
+/* Khi soạn: từ không khớp với thời gian của Whisper (đọc khác / thiếu) gạch sóng màu báo lỗi. */
+.lc-read [data-miss] {
+  text-decoration: underline wavy var(--lc-no);
+  text-underline-offset: 0.2em;
+}
+/* Khung nổi "Từ mới". */
+.lc-note {
+  position: absolute;
+  z-index: 5;
+  left: clamp(0.5em, calc(var(--nx, 1em) - 1em), calc(100% - 15.5em));
+  top: calc(var(--ny, 4em) + 0.5em);
+  width: 15em;
+  max-height: calc(100% - 1em);
+  overflow: auto;
+  padding: 0.7em;
+  border-radius: calc(var(--lc-radius) * 0.7);
+  background: var(--lc-fill);
+  color: var(--lc-ink);
+  border: 0.06em solid var(--lc-line);
+  box-shadow: 0 0.3em 1.2em color-mix(in srgb, var(--lc-ink) 28%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.lc-note[data-full] {
+  inset: 0.5em;
+  width: auto;
+  max-height: none;
+  font-size: 1.4em;
+}
+.lc-note__bar {
+  position: absolute;
+  right: 0.4em;
+  top: 0.4em;
+  display: flex;
+  gap: 0.2em;
+}
+.lc-note__btn {
+  all: unset;
+  cursor: pointer;
+  width: 1.3em;
+  height: 1.3em;
+  padding: 0.15em;
+  border-radius: 0.3em;
+  color: var(--lc-muted);
+  display: inline-flex;
+}
+.lc-note__btn:hover {
+  background: var(--lc-paper);
+}
+.lc-note__btn svg {
+  width: 100%;
+  height: 100%;
+}
+.lc-note__top {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+  padding-right: 2.8em;
+}
+.lc-note__img {
+  flex: none;
+  width: 4em;
+  height: 4em;
+  border-radius: 0.5em;
+}
+.lc-note[data-full] .lc-note__img {
+  width: 40%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.lc-note__row {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.lc-note__word {
+  font-family: var(--lc-font-h);
+  font-weight: var(--lc-weight-h);
+  font-size: 1.25em;
+}
+.lc-note__ipa {
+  color: var(--lc-muted);
+  margin-top: 0.15em;
+}
+.lc-note__def {
+  white-space: pre-wrap;
+}

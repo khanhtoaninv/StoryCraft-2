@@ -28,8 +28,15 @@ import { makeQuiz, QUIZ_PRESETS } from './quizModel';
 const ocean = BUILTIN_THEMES.find((t) => t.id === 'ocean')!;
 
 describe('mẫu Content Card', () => {
-  it('đủ 5 dạng, mỗi dạng có mẫu khởi đầu', () => {
-    expect(CARD_FORMS.map((f) => f.id)).toEqual(['media', 'info', 'compare', 'flash', 'diagram']);
+  it('đủ 6 dạng (0.10.27 thêm Card Đọc), mỗi dạng có mẫu khởi đầu', () => {
+    expect(CARD_FORMS.map((f) => f.id)).toEqual([
+      'media',
+      'info',
+      'compare',
+      'flash',
+      'diagram',
+      'read',
+    ]);
     for (const f of CARD_FORMS) expect(presetsOf(f.id).length).toBeGreaterThan(0);
     expect(presetsOf('media').map((p) => p.name)).toEqual([
       'Ảnh trên',

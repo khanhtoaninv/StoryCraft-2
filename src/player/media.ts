@@ -148,10 +148,13 @@ export class Sound {
     resolve: (ref: string) => string | null,
     source: string | null,
     onEnd: () => void,
+    /** Card Đọc (0.10.27): chỉ phát khoảng [t0, t1] giây của tệp (một đoạn / câu / từ). */
+    range?: [number, number],
   ) {
     if (source && this.playing === source) return this.stop();
     this.stop();
     this.ref = ref;
+    this.from = range ? range[0] : 0;
     if (typeof ref !== 'string') {
       this.log.push({ kind: 'tts', src: ref.tts, source });
       if (typeof speechSynthesis === 'undefined') return;
@@ -164,7 +167,7 @@ export class Sound {
       this.stopCurrent = () => speechSynthesis.cancel();
       this.again = () => {
         this.stop();
-        this.play(ref, resolve, source, onEnd);
+        this.play(ref, resolve, source, onEnd, range);
       };
       this.setPlaying(source);
       speechSynthesis.speak(u);
@@ -194,10 +197,32 @@ export class Sound {
       }
     };
     this.setPlaying(source);
-    void el.play().catch(() => {
-      /* trình duyệt chặn phát hoặc tệp hỏng: bỏ qua */
-    });
+    const start = () =>
+      void el.play().catch(() => {
+        /* trình duyệt chặn phát hoặc tệp hỏng: bỏ qua */
+      });
+    if (!range) return start();
+    // Phát một khoảng: tua tới đầu khoảng rồi mới phát, tới cuối khoảng thì dừng như hết tệp.
+    const [a, b] = range;
+    const go = () => {
+      el.currentTime = a;
+      start();
+    };
+    if (el.readyState >= 1) go();
+    else el.addEventListener('loadedmetadata', go, { once: true });
+    const tick = () => {
+      if (this.el !== el) return;
+      if (!el.paused && el.currentTime >= b) {
+        el.pause();
+        el.onended?.(new Event('ended'));
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
+  /** Đầu khoảng đang phát (Nghe lại về đây). */
+  private from = 0;
 
   /** Vị trí của tệp âm đang phát (giây); null khi không có hoặc là giọng máy (không tua được). */
   position = (): { t: number; d: number } | null => {
@@ -230,7 +255,7 @@ export class Sound {
     this.log.push({ kind: 'restart', source: this.playing });
     const el = this.el;
     if (el) {
-      el.currentTime = 0;
+      el.currentTime = this.from;
       void el.play().catch(() => undefined);
     } else this.again?.();
   };

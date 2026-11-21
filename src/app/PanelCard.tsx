@@ -99,6 +99,24 @@ import { feedbackSound, sfxList, sfxOf } from '../lecture/sfx';
 import { revealPart } from './reveal';
 import { ScriptSection } from './PanelScript';
 import { confirmReplaceAudio, SpeechSection } from './PanelSpeech';
+import {
+  cancelRunning,
+  generateReadAudio,
+  generateScript,
+  generateSpeech,
+  speechKey,
+  useScriptRunning,
+} from './scriptOps';
+import { TTS_DEFAULT_VOICE, TTS_MAX_CHARS, TTS_VOICES } from '../core/tts';
+import {
+  alignWords,
+  normWord,
+  READ_MODES,
+  readDoc,
+  readModeOf,
+  readPlain,
+  type ReadVocab,
+} from '../lecture/card/readModel';
 import { AnswerCheck } from './PanelGrade';
 
 // ---------- Ô dùng chung ----------
@@ -805,7 +823,7 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
   return (
     <Section title="Kiểu">
       {opt('lineH', 'Giãn dòng', 1.35, 1, 2.4, 0.05)}
-      {card?.form === 'media' &&
+      {(card?.form === 'media' || card?.form === 'read') &&
         (card.layout ?? 'column') !== 'cover' &&
         opt('mediaPct', 'Khung ảnh (%)', card.layout === 'row' ? 42 : 62, 20, 80)}
       {group === 'quiz' && opt('mediaPct', 'Khung ảnh (%)', 38, 20, 80)}
@@ -1226,19 +1244,22 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
       );
       break;
     case 'audio':
-      body = (
-        <>
-          <AssetRow
-            o={o}
-            label="Âm thanh"
-            type="audio"
-            path="media.aud"
-            value={card.media?.aud}
-            partOn="aud"
-          />
-          <p className="empty">Chưa có tệp thì máy đọc Tiêu đề.</p>
-        </>
-      );
+      body =
+        card.form === 'read' ? (
+          <ReadFields o={o} card={card} />
+        ) : (
+          <>
+            <AssetRow
+              o={o}
+              label="Âm thanh"
+              type="audio"
+              path="media.aud"
+              value={card.media?.aud}
+              partOn="aud"
+            />
+            <p className="empty">Chưa có tệp thì máy đọc Tiêu đề.</p>
+          </>
+        );
       break;
     case 'progress':
       body = (
@@ -1281,7 +1302,11 @@ function CardPartFields({ o, card, part }: { o: Obj; card: CardData; part: strin
             partOn="play"
           />
         ) : (
-          text(def.key, def.label, def.key === 'sub' || def.key === 'ex' ? 3 : 2)
+          text(
+            def.key,
+            def.label,
+            def.key === 'body' ? 8 : def.key === 'sub' || def.key === 'ex' ? 3 : 2,
+          )
         );
   }
   return <Section title="Nội dung">{body}</Section>;
@@ -1600,7 +1625,8 @@ function FormFields({ o, card, nav }: { o: Obj; card: CardData; nav?: boolean })
           />
         </Row>
       )}
-      {card.form === 'media' && (
+      {card.form === 'read' && <ReadModeRow o={o} card={card} />}
+      {(card.form === 'media' || card.form === 'read') && (
         <Row label="Tỉ lệ ảnh">
           <Pick
             label="Tỉ lệ ảnh"
@@ -1629,6 +1655,338 @@ function FormFields({ o, card, nav }: { o: Obj; card: CardData; nav?: boolean })
       {card.form === 'diagram' && card.diagram && (
         <DiagramFields o={o} d={card.diagram} nav={nav} />
       )}
+      {card.form === 'read' && nav && <ReadFields o={o} card={card} />}
+    </>
+  );
+}
+
+// ---------- Card Đọc (0.10.27) ----------
+
+/** Chế độ phát âm của bài đọc (Đoạn / Câu / Từ, loại trừ nhau). */
+function ReadModeRow({ o, card }: { o: Obj; card: CardData }) {
+  return (
+    <Row label="Chế độ">
+      <Segmented
+        label="Chế độ phát âm"
+        value={readModeOf(card.read)}
+        options={READ_MODES.map((m) => ({ value: m.id, label: m.label }))}
+        onChange={(v) => setCardPath(o.id, 'read.mode', v)}
+      />
+    </Row>
+  );
+}
+export function QuickReadMode({ o }: { o: Obj }) {
+  return (
+    <Section title="Chế độ phát âm">
+      <ReadModeRow o={o} card={o.card as unknown as CardData} />
+    </Section>
+  );
+}
+
+/** Chữ đang bôi trong trang (khi sửa Nội dung tại chỗ). */
+const selectedText = () => (window.getSelection()?.toString() ?? '').replace(/\s+/g, ' ').trim();
+
+/** Đánh dấu một từ / cụm từ của bài đọc là Từ mới (đã có thì thôi). Trả về false nếu chưa có chữ. */
+export function markVocab(o: Obj, raw: string): boolean {
+  const word = raw
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  if (!word) return false;
+  const card = o.card as unknown as CardData;
+  const list = card.read?.vocab ?? [];
+  if (list.some((v) => normWord(v.word) === normWord(word))) return true;
+  const next: ReadVocab[] = [...list, { id: newId('v'), word }];
+  setCardPath(o.id, 'read.vocab', next);
+  // Từ mới chỉ bấm được ở chế độ Từ: card đang chế độ khác thì chuyển luôn.
+  if (readModeOf(card.read) !== 'word') setCardPath(o.id, 'read.mode', 'word');
+  return true;
+}
+
+/** Âm của bài đọc: tải lên + Tạo mốc thời gian (Whisper), hoặc Gen cả bài một lần; Từ mới. */
+function ReadFields({ o, card }: { o: Obj; card: CardData }) {
+  const body = typeof card.text?.body === 'string' ? card.text.body : '';
+  const audio = card.media?.aud ?? null;
+  const aid = typeof audio === 'string' && audio.startsWith('asset:') ? audio.slice(6) : null;
+  const asset = useEditor((st) => (aid ? st.course?.library[aid] : undefined));
+  const genBusy = useScriptRunning(speechKey(o.id, 'read'));
+  const sttBusy = useScriptRunning(aid ?? '');
+  const [voice, setVoice] = useState<string>(TTS_DEFAULT_VOICE);
+  const plain = readPlain(body);
+  const doc = readDoc(body);
+  const align = alignWords(
+    doc.words.map((w) => w.norm),
+    asset?.script?.words,
+  );
+  const vocab = card.read?.vocab ?? [];
+  const [add, setAdd] = useState('');
+  return (
+    <>
+      <h4 className="pn-subhead">Âm của bài đọc</h4>
+      <Row label="Tệp">
+        <AssetName value={audio} />
+        {audio && (
+          <IconButton
+            icon="close"
+            label="Gỡ âm của bài đọc"
+            onClick={() =>
+              void askRemove('âm của bài đọc').then(
+                (ok) => ok && setCardPath(o.id, 'media.aud', null),
+              )
+            }
+          />
+        )}
+      </Row>
+      <p className="pn-note" data-testid="read-sync">
+        {!audio
+          ? 'Chưa có âm: nút loa, đoạn và câu do máy đọc.'
+          : !align
+            ? 'Âm chưa có thời gian từng từ: bấm "Tạo mốc thời gian" để đọc đúng đoạn / câu.'
+            : `Khớp thời gian: ${align.hits}/${align.total} từ.` +
+              (align.hits < align.total
+                ? ' Từ gạch sóng trên card là chỗ đọc khác chữ (đã ước lượng).'
+                : '')}
+      </p>
+      <FileButton
+        label="Tải âm lên…"
+        accept="audio/*"
+        testId="read-upload"
+        onFile={(f) =>
+          void (async () => {
+            if (!(await confirmReplaceAudio(audio, 'upload'))) return;
+            attachToPath(o, f, 'audio', 'Gắn âm bài đọc', 'media.aud', 'aud');
+          })()
+        }
+      />
+      {aid && (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="read-stt"
+          disabled={sttBusy}
+          onClick={() => void generateScript(aid)}
+        >
+          {sttBusy ? 'Đang tạo mốc…' : 'Tạo mốc thời gian (script)'}
+        </button>
+      )}
+      {asset?.script?.lines.length ? (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="read-from-script"
+          onClick={() =>
+            void (async () => {
+              if (plain.trim()) {
+                const r = await confirmDialog({
+                  title: 'Thay nội dung bằng chữ của script?',
+                  body: 'Nội dung hiện có (kể cả định dạng) sẽ bị thay; hoàn tác được bằng Ctrl Z. Sau đó tự ngắt đoạn (Enter) và định dạng chữ.',
+                  confirmLabel: 'Thay nội dung',
+                });
+                if (!r.ok) return;
+              }
+              const text = asset.script!.lines.map((l) => plainText(l.html)).join(' ');
+              setCardPath(o.id, 'text.body', text);
+            })()
+          }
+        >
+          Lấy chữ từ script vào Nội dung
+        </button>
+      ) : null}
+      <div className="pn-speech__row">
+        <select
+          className="ui-input"
+          aria-label="Giọng đọc"
+          title="Giọng đọc (Voice)"
+          value={voice}
+          onChange={(e) => setVoice(e.target.value)}
+        >
+          {TTS_VOICES.map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+        <span
+          className="pn-speech__count"
+          data-over={plain.length > TTS_MAX_CHARS ? '1' : undefined}
+        >
+          {plain.length} / {TTS_MAX_CHARS}
+        </span>
+      </div>
+      {genBusy ? (
+        <div className="pn-speech__row">
+          <span className="pn-static" role="status">
+            Đang tạo âm…
+          </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => cancelRunning(speechKey(o.id, 'read'))}
+          >
+            Hủy
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="ui-btn ui-btn--primary pn-wide"
+          data-testid="read-gen"
+          disabled={!plain.trim() || plain.length > TTS_MAX_CHARS}
+          onClick={() =>
+            void (async () => {
+              if (!(await confirmReplaceAudio(audio, 'gen'))) return;
+              await generateReadAudio(o.id, plain, voice);
+            })()
+          }
+        >
+          Gen âm từ Nội dung
+        </button>
+      )}
+      <p className="pn-note">
+        Gen đọc cả bài một lần (một giọng), rồi tự lấy thời gian từng từ; chữ và định dạng của bài
+        giữ nguyên.
+      </p>
+
+      <h4 className="pn-subhead">Từ mới ({vocab.length})</h4>
+      <div className="pn-speech__row">
+        <input
+          className="ui-input"
+          aria-label="Thêm từ mới"
+          placeholder="Từ / cụm từ trong bài…"
+          data-testid="vocab-add-input"
+          value={add}
+          onChange={(e) => setAdd(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && markVocab(o, add)) setAdd('');
+          }}
+        />
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          data-testid="vocab-add"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const sel = add.trim() || selectedText();
+            if (markVocab(o, sel)) setAdd('');
+          }}
+        >
+          Đánh dấu từ
+        </button>
+      </div>
+      <p className="pn-note">Bôi chữ trong Nội dung rồi bấm "Đánh dấu từ", hoặc gõ từ vào ô.</p>
+      {vocab.map((v, i) => (
+        <VocabFields key={v.id} o={o} v={v} i={i} list={vocab} />
+      ))}
+    </>
+  );
+}
+
+function VocabFields({ o, v, i, list }: { o: Obj; v: ReadVocab; i: number; list: ReadVocab[] }) {
+  const base = `read.vocab.${i}`;
+  const busy = useScriptRunning(speechKey(o.id, base));
+  return (
+    <div className="pn-speech" data-testid="vocab-item" data-word={v.word}>
+      <div className="pn-speech__row">
+        <h4 className="pn-subhead">{v.word}</h4>
+        <IconButton
+          icon="close"
+          label={`Bỏ từ mới "${v.word}"`}
+          onClick={() =>
+            void askRemove(`từ mới "${v.word}"`).then(
+              (ok) =>
+                ok &&
+                setCardPath(
+                  o.id,
+                  'read.vocab',
+                  list.filter((x) => x.id !== v.id),
+                ),
+            )
+          }
+        />
+      </div>
+      <Row label="Từ">
+        <TextField
+          label="Từ mới"
+          value={v.word}
+          onChange={(x) => setCardPath(o.id, `${base}.word`, x)}
+        />
+      </Row>
+      <Row label="Phiên âm">
+        <TextField
+          label="Phiên âm"
+          value={v.ipa ?? ''}
+          onChange={(x) => setCardPath(o.id, `${base}.ipa`, x)}
+        />
+      </Row>
+      <Area
+        label="Diễn giải"
+        value={v.def ?? ''}
+        rows={2}
+        onCommit={(x) => setCardPath(o.id, `${base}.def`, x)}
+      />
+      <AssetRowLite o={o} label="Ảnh" type="image" path={`${base}.img`} value={v.img} />
+      <AssetRowLite o={o} label="Phát âm" type="audio" path={`${base}.audio`} value={v.audio} />
+      <button
+        type="button"
+        className="ui-btn ui-btn--line pn-wide"
+        disabled={busy || !v.word.trim()}
+        onClick={() =>
+          void (async () => {
+            if (!(await confirmReplaceAudio(v.audio, 'gen'))) return;
+            await generateSpeech(
+              o.id,
+              v.word,
+              TTS_DEFAULT_VOICE,
+              { kind: 'card', path: `${base}.audio` },
+              base,
+            );
+          })()
+        }
+      >
+        {busy ? 'Đang tạo âm…' : 'Gen phát âm từ chữ'}
+      </button>
+    </div>
+  );
+}
+
+/** Tệp ảnh / âm của một từ mới: tên tệp, gỡ, tải lên (không kèm Tạo âm / Script như AssetRow). */
+function AssetRowLite({
+  o,
+  label,
+  type,
+  path,
+  value,
+}: {
+  o: Obj;
+  label: string;
+  type: 'image' | 'audio';
+  path: string;
+  value: string | null | undefined;
+}) {
+  return (
+    <>
+      <Row label={label}>
+        <AssetName value={value} />
+        {value && (
+          <IconButton
+            icon="close"
+            label={`Gỡ ${label.toLowerCase()}`}
+            onClick={() =>
+              void askRemove(label.toLowerCase()).then((ok) => ok && setCardPath(o.id, path, null))
+            }
+          />
+        )}
+      </Row>
+      <FileButton
+        label={`Tải ${label.toLowerCase()} lên…`}
+        accept={type === 'image' ? 'image/*' : 'audio/*'}
+        onFile={(f) =>
+          void (async () => {
+            if (type === 'audio' && !(await confirmReplaceAudio(value, 'upload'))) return;
+            attachToPath(o, f, type, `Gắn ${label.toLowerCase()}`, path);
+          })()
+        }
+      />
     </>
   );
 }

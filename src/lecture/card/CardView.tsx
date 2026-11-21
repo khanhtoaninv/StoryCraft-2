@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { LECTURE_ICONS } from '../icons';
 import './card.css';
+import { ReadCard } from './ReadView';
 import {
   hideOrder,
   Ico,
@@ -68,6 +69,7 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   else if (card.form === 'info') body = <Info env={env} card={card} show={show} />;
   else if (card.form === 'compare') body = <Compare env={env} card={card} show={show} />;
   else if (card.form === 'flash') body = <Flash env={env} card={card} />;
+  else if (card.form === 'read') body = <ReadCard env={env} card={card} show={show} />;
   else body = <Diagram env={env} card={card} show={show} />;
   return (
     <div
