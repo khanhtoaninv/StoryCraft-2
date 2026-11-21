@@ -28,6 +28,10 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Đề nghị sửa đặc tả:** §4 (Content Card): thêm dạng Card Đọc như trên; §12.4: Gen âm cho bài đọc giữ chữ gốc, thời gian lấy từ Whisper khớp theo từ; §10.4: khung nổi "Từ mới".
 - Dòng lịch sử: 0.10.27 · phiên 39 · Card Đọc (cuộn Nội dung, Đoạn / Câu / Từ, Gen + Whisper, từ mới), sửa 2 kiểm đỏ · chưa chạy test.
 
+## Kết quả chạy test `0.10.27` (phiên 39, 21/11/2026)
+- Đơn vị 717/717. Trình duyệt 621/623, **2 đỏ** (đều do kiểm, chưa sửa vì chưa có lệnh "code"): (a) `m10-thu-vien.spec.ts:43` đếm mẫu "Tất cả" mong 70, thực 73 (Card Đọc thêm 3 mẫu): cập nhật số 70 → 73 và chú thích; (b) `m10-anh-card.spec.ts:88` (ca ảnh đầu câu Quiz mới tách): mẫu `choice-picture` không có trong thư viện Quiz Card (mẫu đã gom ở mốc 10 đợt 8): chọn mẫu khác có Khung Hình (hoặc bật `parts.img` ở mẫu có sẵn và giảm ảnh đáp án).
+- Đóng phiên: **chưa gộp `main`** vì kiểm đỏ (theo CLAUDE.md); nhánh phiên đã đẩy.
+
 ## Thảo luận: chữ dài trong card cuộn được, audio + script tô chữ trong card (phiên 39, 21/11/2026; ĐÃ CHỐT; đã code ở 0.10.27)
 - **Người dùng (ảnh Card ảnh có đoạn mô tả dài):** ô chữ nội dung của card khi quá dài, vượt khung thì hiện **dạng cửa sổ**: có thanh cuộn / lăn chuột để xem tiếp. Nghiên cứu chỗ đặt **nút audio** cho đoạn chữ này và tính năng **chạy script**: khi phát thì **tô chữ đang đọc ngay trong khung card**. Nếu xung đột cấu trúc hiện tại thì cho phép làm **card mới "Card reading"**: khung ảnh, tiêu đề, nội dung, audio.
 - **Rà mã (chưa code):** (1) card hiện **tự ẩn phần ưu tiên thấp khi tràn** (`useFit` + `hideOrder` ở `CardView.tsx`) nên phần Mô tả dài có thể bị ẩn hẳn thay vì cuộn: xung đột trực tiếp với yêu cầu; (2) "Nút nghe" (`aud`) của Card ảnh hiện **đọc Tiêu đề** (giọng máy khi chưa có tệp), không gắn với đoạn Mô tả; (3) đã có hạ tầng script tô chữ (`AudioScript` có thời gian từng từ / dòng, `script.ts` `activeLine` / `activeWord`, khung Script §10.4, Task chung "Nghe" tô câu); script nhập tay không có thời gian thì không tô.

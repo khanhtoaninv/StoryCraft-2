@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.27` (Card Đọc: Nội dung cuộn, chế độ Đoạn / Câu / Từ, Gen âm + Whisper, Từ mới; sửa 2 kiểm đỏ). **Chưa chạy test.** Lần chạy trước (`0.10.26`): đơn vị 709/710, trình duyệt 614/616.
+- **Phiên bản app:** `0.10.27` (Card Đọc: Nội dung cuộn, Đoạn / Câu / Từ, Gen âm + Whisper, Từ mới; sửa 2 kiểm đỏ cũ). **Đã chạy test:** đơn vị 717/717; trình duyệt 621/623, 2 đỏ do kiểm (xem mục 0).
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–24 đã code (`0.10.1`–`0.10.25`); còn chạy test `0.10.25`, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
 - **Việc gần nhất (phiên 39, 21/11/2026):** `0.10.22`–`0.10.25` (header chung, cỡ chữ card, phóng Block cấp 2, phóng ảnh card / Quiz, nút Submit, header soạn cùng nền + tên Task Tiêu đề 1). Đã đẩy và gộp `main` (`baf20d2`). Chi tiết: `LICH-SU.md` "Đợt 0.10.25" … "0.10.22".
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test `0.10.27`**: kiểm mới `readModel.test.ts`, `e2e/m10-card-doc.spec.ts`; 2 kiểm đã sửa (`m10-anh-card` tách ca ảnh đầu câu sang `choice-picture`; `m10-header-co-chu` mở Task 1 trước). Rồi xem tay Card Đọc (cần khóa OpenAI để thử Gen / Tạo mốc).
+0. **2 kiểm trình duyệt đỏ (chờ lệnh "code"):** (a) `m10-thu-vien.spec.ts:43` mong 70 mẫu, thực 73 (Card Đọc +3): sửa số; (b) `m10-anh-card.spec.ts:88` mẫu `choice-picture` không có trong thư viện Quiz Card: chọn mẫu khác có Khung Hình. **`main` chưa gộp `0.10.27`** (main = `3fd84e3`, 0.10.26). Rồi xem tay Card Đọc (cần khóa OpenAI để thử Gen / Tạo mốc).
 1. Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
 2. **Xem tay:** header (soạn + dạy, không lớp mờ), nút Aa, nút phóng Block cấp 2, ảnh card / Quiz, cỡ chữ card, nút Submit; Panel "Chữ" (Mật độ, Chuẩn hóa chữ); mẫu Task mới.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
