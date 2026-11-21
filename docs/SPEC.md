@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.4 (21/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.5 (21/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -317,7 +317,7 @@ Content Card là **nhóm đối tượng trình bày được bằng cách dùng
 | **Card thông tin** | Biểu tượng, ngày, nhãn, con số, tiêu đề, mô tả, danh sách, nút | Kiểu đánh dấu danh sách |
 | **So sánh** | Hai hoặc nhiều cột đối chiếu | Số cột |
 | **Flashcard** | Hai mặt, bấm để lật | Mặt đang soạn, kiểu lật |
-| **Sơ đồ** | Spider (tâm + nhánh), Venn (2–3 vòng), Tree (trên / dưới), Flow (các bước nối mũi tên) | Dạng sơ đồ, số nhánh / vòng / bước |
+| **Sơ đồ** | Spider (tâm + nhánh), Venn (2–3 vòng), Tree (trên / dưới), Flow (các bước nối mũi tên) | Dạng sơ đồ, số nhánh / vòng / bước, **Hiện dần khi bấm** (bản 2.5: khi dạy nhánh / bước ẩn giữ chỗ, bấm card hiện thêm một; Flow hiện sẵn bước 1) |
 
 ### 4.3 Hành vi chung
 - Mỗi dạng có các **phần** (part) bật / tắt; mỗi dạng có các **mẫu** (preset) = tổ hợp phần bật + chữ mẫu. Đổi mẫu trong cùng dạng không mất nội dung.
@@ -344,13 +344,14 @@ Loại card riêng, cùng cơ chế với Content Card (phần bật / tắt, m�
 | Chọn đáp án | Trắc nghiệm A B C D; ô màu 2 × 2; chọn hình đúng; nghe và chọn; nhìn ảnh trả lời; chọn nhiều đáp án; câu hỏi có gợi ý; trắc nghiệm nhiều câu |
 | Ghép và kéo thả | Ghép cặp hai cột; thẻ trên, đích dưới; gắn nhãn lên ảnh; phân loại vào nhóm; kéo từ vào chỗ trống; nối dây |
 | Điền, gõ, viết | Gõ đáp án; điền từ còn thiếu; viết trên đường kẻ trong dòng; viết trên đường kẻ dưới câu |
-| Đúng / Sai | Một câu hai ô lớn; danh sách T / F |
+| Đúng / Sai | Một câu hai ô lớn; danh sách T / F; 2 ô hoặc 3 ô (Not Given), mỗi dòng có ô chọn nhãn riêng (bản 2.5) |
 | Gạch chân | Bấm từ trong câu để gạch chân |
 | Câu hỏi | Trắc nghiệm; Đúng hay Sai |
 
 - **Phần:** Nhãn, Số câu, Tiến độ, Media (ảnh / video), Nút nghe, Câu hỏi (hoặc Lệnh chung), Hướng dẫn, Đáp án / Vật kéo và ô đích / Ô gõ, Nút Submit, Gợi ý, Giải thích, Điểm và lượt thử.
 - **Đáp án ảnh có khung cắt riêng (bản 2.2):** mỗi đáp án ảnh có `options[].crop` {x, y, zoom} như Hình (bấm đúp ảnh hoặc "Chỉnh khung" ở Panel); chưa đặt thì ảnh phủ ô. Panel Quiz Card **bỏ mục Trạng thái**.
 - **Panel theo cấp (bản 1.11):** bỏ cấp Đáp án: bấm đáp án mở cấp Câu, cuộn và tô sáng hàng. Mục Phần: Câu hỏi › Khung hình, Nút nghe; Nội dung chung › Khung hình, Nút nghe bật / tắt riêng (`parts.sharedImg`, `parts.sharedAud`).
+- **Trang câu hỏi (bản 2.5, `quiz.quizPages`):** Một câu một trang / Cùng một trang / Tự ngắt khi đầy (đo khi dạy) / Ngắt tay (`question.pageBreak`). Submit chấm các câu của trang, nút Tiếp sang trang sau. Vắng mặt = theo mẫu.
 - **Nhiều câu trong một card:** mỗi câu chọn kiểu (Chọn một, Chọn nhiều, Đúng / Sai, Gạch chân, Viết, Điền chỗ trống, Kéo thả ghép cặp / thẻ trên đích dưới / phân loại / từ vào chỗ trống).
 - **Chấm:** điểm mỗi câu, lượt thử, ngưỡng đạt (mặc định 80 %), phản hồi đúng / sai (thanh phản hồi hoặc chỉ dòng chữ, âm, pháo giấy; chữ phản hồi lấy từ theme), luyện tập: hết lượt thì đánh dấu đáp án đúng; xáo đáp án (tắt thì giữ thứ tự soạn).
 - Phát sự kiện `correct`, `wrong`, `complete` cho trigger (nguồn là quiz / card; Task không tổng hợp, mục 6.9).
@@ -449,9 +450,15 @@ Quiz dựng bằng đối tượng rời, mỗi đáp án là một đối tư�
   "task": {
     "showAnswer": true,                      // bật nút Hiện đáp án ở menu Task (mục 6.9)
     "look": { "bg": null, "border": null },  // chỉnh riêng nền / viền khung khi Task này hiện; null = theo theme
-    "hidden": false } }                      // ẩn khỏi menu khi dạy
+    "hidden": false,                        // ẩn khỏi menu khi dạy
+    "shared": null,                         // bản 2.5: Task chung { mode: float | side | replace, role } (xem dưới)
+    "mark": null,                            // bản 2.5: ký hiệu số / icon
+    "links": [] } }                          // bản 2.5: liên kết tới Task chung (`@role`, `@keywords`)
 ```
 - **Khung nội dung (bản 1.11):** lề 4 cạnh `shell.pad` và khoảng hở `shell.gap`, mặc định 20; Panel Khung bài học có Lề và Khoảng hở. Hai cột menu của bài học cùng cỡ nút 68 để từng hàng thẳng nhau.
+- **Task chung (bản 2.5):** Task mang bài đọc / bài nghe / Script dùng cho nhiều Task khác. Bật bằng công tắc "Task chung" ở Panel Task (`task.shared`): chế độ **Khung nổi** (đè lên Task, nền tối), **Ghim cạnh** (Task chung nửa trái, Task co sang nửa phải; chỉ vẽ khi dạy, không đổi dữ liệu) hoặc **Thay khung** (phủ khung như Lesson plan, bài làm giữ nguyên); vai trò 7 loại; tối đa 4 Task chung mỗi bài học. Khung dọc: Ghim cạnh thành Khung nổi. Task chung không bao giờ là "Task 1" khi mở bài học, Alt ↑ / ↓ bỏ qua nó.
+- **Ký hiệu Task (bản 2.5, `task.mark`):** Số tự đánh (chỉ đếm Task mang số) / Số tay (đặt lại bộ đếm) / Icon (8 icon nét: Warm up, Predict, Đọc, Present, Apply, Extend, Wrap up, Recap). Task chung không đặt ký hiệu thì là icon sách.
+- **Liên kết Task ↔ Task chung (bản 2.5, `task.links`, không đổi schema):** mục `@role` (Task thường trỏ vai trò), `@keywords` (từ khóa của Task chung); đích `<id>` (cả đoạn) hoặc `<id>#<n>` (câu thứ n; câu hết ở . ? ! hoặc xuống dòng). Vai trò chưa có trong bài thì báo và có nút "Tạo Task chung trống". Khi đổi schema lần sau: tách khóa riêng cho vai trò và từ khóa.
 - **Thứ tự Task** = thứ tự các layer Task trong `slide.layers` (chỉ tính layer có cùng `parent`). Menu phải tự sinh theo thứ tự này; không lưu danh sách riêng.
 - `media.onRevisit` của Task mặc định **`reset`** (layer thường mặc định `keep`): giá trị mặc định do sổ đăng ký khai báo cho từng kiểu. Layer bài học **không có** `onRevisit` riêng: mỗi Task tự quyết.
 - Layer phụ dùng **trong** một Task (gợi ý, từ mới, bài mẫu…) là layer thường có `owner` = id đối tượng nằm trong Task đó (layer sở hữu, mục 2.3.3); không có `box` riêng, khi dạy hiện như **khung nổi** trong khung bài học (mục 6.11). Không có layer con cấp 2.
@@ -491,6 +498,8 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 | Quiz tính điểm | Quiz Card bật phần Điểm và lượt thử (Task Quiz, mục 6.13) |
 
 - Chọn mẫu Task bằng lưới ảnh thu nhỏ (Mẫu hệ thống, Mẫu của tôi) (bản 1.11).
+- **Dạng trình bày (bản 2.5):** nhóm 12 dạng ở "+ Task" (Dòng thời gian, Các bước dùng card Flow hiện dần; Bảng từ vựng là lưới Flashcard "Chữ – Hình", nghĩa ẩn tới khi bấm lật). Khối vai trò "Nội dung" dành cho phần trình bày.
+- **Task từ nội dung (bản 2.5):** nút "+ Task từ nội dung…" ở Panel bài học: dán nội dung thô, luật cố định nhận dạng 20 dấu vân tay, gợi ý 1–3 dạng (ảnh thu nhỏ, lý do, thẻ), chọn một dạng thì hộp "Điền nội dung" rồi chèn; chỗ trống không rõ đáp án ghi `[___]`.
 - **Lưu Task làm mẫu** ("Mẫu của tôi", `Template.kind = "task"`, `objects` = cây Block gốc): dùng lại ở "+ Task từ mẫu" và "Áp mẫu".
 - **Task Card** (card chức năng riêng cho Task: Reading, Listening… có Panel theo phần) để sau, khi kiến trúc Task đã ổn (mục 14).
 
@@ -517,13 +526,15 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 ### 6.8 Panel theo cấp
 | Cấp | Panel hiện |
 |---|---|
-| Layer bài học | Task (danh sách, + Task từ mẫu); Task thông tin (mở Lesson plan, Take note); **Khung chung** (màu menu, nút số tròn / vuông, họa tiết nền, Focus bật sẵn, độ phủ Focus); Khung nội dung (`box`); Thuộc tính (ẩn layer khác, chặn bấm, tạm dừng nền); Thao tác (xóa) |
+| Layer bài học | Task (danh sách cùng ký hiệu, + Task từ mẫu, + Task từ nội dung); Ký hiệu; Task thông tin (mở Lesson plan, Take note); **Khung chung** (màu menu, nút số tròn / vuông, họa tiết nền, Focus bật sẵn, độ phủ Focus); Khung nội dung (`box`); Thuộc tính (ẩn layer khác, chặn bấm, tạm dừng nền); Thao tác (xóa) |
 | Lesson plan | Trình soạn dùng chung (§6.12: kiểu chữ, danh sách, checklist, đường kẻ, bảng tối giản, đậm / nghiêng / gạch chân, màu chữ, nền chữ, liên kết, chèn ảnh / video / audio; ảnh chỉnh cỡ); soạn ở Panel hoặc trực tiếp trên màn thao tác |
 | Take note | Trình soạn dùng chung như Lesson plan nhưng **không chèn ảnh / video / audio**; soạn ở Panel, trực tiếp trên màn thao tác, hoặc trong khung khi dạy; dòng trạng thái lưu, ghi rõ đây là ghi chú của riêng tài khoản này, không nằm trong tệp course |
-| Task | Tên; Thêm đối tượng (các nút chèn, thêm card, tùy chọn chèn dạng tự do); Bố cục Block gốc (mẫu bố cục, đổi bên, khoảng, lề); Đối tượng (danh sách); Mẫu Task (áp mẫu, lưu làm mẫu); Layer phụ của Task (+ layer phụ kèm nút mở); Tương tác (trigger trong Task); Đáp án (nút Hiện đáp án, mục 6.9); Khi mở lại (Giữ nguyên / Đặt lại, mặc định Đặt lại); Kiểu (nền, viền khung; "về theme"); Thao tác (nhân đôi, ẩn / hiện, xóa) |
+| Task | Tên; Thêm đối tượng (các nút chèn, thêm card, tùy chọn chèn dạng tự do); Bố cục Block gốc (mẫu bố cục, đổi bên, khoảng, lề); Đối tượng (danh sách); Mẫu Task (áp mẫu, lưu làm mẫu); Layer phụ của Task (+ layer phụ kèm nút mở); Tương tác (trigger trong Task); Task chung (công tắc, chế độ, vai trò; Task chung có Từ khóa và Gán bằng chứng); Liên kết Task chung; Đáp án (nút Hiện đáp án, mục 6.9); Khi mở lại (Giữ nguyên / Đặt lại, mặc định Đặt lại); Kiểu (nền, viền khung; "về theme"); Thao tác (nhân đôi, ẩn / hiện, xóa) |
 | Block gốc | Ghi chú "khóa, phủ khung"; **Bố cục Block** (mẫu bố cục, đổi bên); nút về Panel Task |
 | Đối tượng / Block / card / Phần trong Task | Như nền tảng (mục 8.5), breadcrumb có cấp Task |
 
+- **Đồng hồ Task đã bỏ (bản 2.5):** không còn ở Panel, menu Task, dạng 19; `task.timer` của course cũ giữ nguyên, không chạy.
+- **Chèn đối tượng (bản 2.5):** đang chọn một đối tượng trong luồng Task thì đối tượng mới chèn ngay sau nó, cùng màn; không chọn gì thì vào màn có khối Thêm.
 - Không hiện ở Task: ẩn layer khác, chặn bấm, nút ✕, tạm dừng nền, khung nội dung (đọc từ sổ đăng ký).
 
 ### 6.9 Đáp án, không đánh giá Task
@@ -535,7 +546,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 ### 6.10 Menu Task
 - Hàng ngang nằm **trong** khung nội dung, góc phải trên, cách mép 20 (bản 1.11, thay "thanh dưới khung"); gắn với Task đang hiện. **Không hiện tên Task**; các lệnh nhanh không hiện trạng thái hoàn thành hay điểm. Vùng menu Task tô mờ khi soạn.
-- Mốc 7 có hai lệnh: **Hiện đáp án** (khi `showAnswer` bật) và **Làm lại** (đặt lại mọi quiz trong Task).
+- Mốc 7 có hai lệnh: **Hiện đáp án** (khi `showAnswer` bật) và **Làm lại** (đặt lại mọi quiz trong Task). Bản 2.5 thêm **Xem bằng chứng** (Task có bằng chứng gán; mở Task chung theo chế độ đang chọn và tô câu / đoạn đích; đổi Task thì bỏ tô); "Hiện đáp án" cũng mở Task chung và tô bằng chứng.
 - Dev PHẢI dựng menu Task như danh sách lệnh đăng ký được (thêm lệnh mới không sửa phần lõi).
 
 ### 6.11 Khi dạy
@@ -574,7 +585,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 **Menu và nút:**
 - Menu trái (cột dọc trái): Lesson plan, Take note; bấm thì nội dung hiện trong khung (như một Task); bấm lại hoặc bấm số Task để rời. **Mở Lesson plan / Take note không rời Task:** Task đang hiện vẫn là Task hiện hành (không phát `leaveTask`, không đặt lại), nhưng khung nổi của Task đóng và không tự mở lại; âm đang phát không dừng.
-- Menu phải (cột dọc phải): một nút số cho mỗi Task không ẩn (chỉ số, không icon); Task đang hiện được tô (không có dấu hoàn thành).
+- Menu phải (cột dọc phải): một nút cho mỗi Task không ẩn, mang số hoặc icon theo `task.mark` (bản 2.5); Task đang hiện được tô (không có dấu hoàn thành). Task chung có nút riêng: một chạm mở / đóng, Task đang hiện vẫn là Task hiện hành (không `leaveTask`); ✕ / Esc đóng Task chung trước. Thanh Task chung: đổi nhanh chế độ, A− / A+ (0,7–2 lần, giữ khi đổi Task), nhảy đoạn A–H; "Tô từ khóa"; "Nghe" tô câu đang đọc theo Script.
 - **✕** (đầu cột phải): đóng layer bài học, về layer nền; phát `leaveTask`; layer phụ của bài học đóng theo.
 - **Focus** (icon ở menu Task): mặc định tắt (hoặc bật sẵn theo Khung chung). Bật thì phủ đen (độ phủ mặc định 80 %, chỉnh được) lên mọi thứ trừ **nút số Task** và **nội dung hiện hành**; bấm vùng phủ hoặc Esc thì tắt.
 - Chuyển Task **chủ yếu bằng bấm** các menu dọc hai bên (nút số ở menu phải, Lesson plan / Take note ở menu trái). Phím **Alt + ↑ / ↓** (Task trước / sau) chỉ là **lựa chọn thêm**.
@@ -867,13 +878,13 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 - Danh sách Kho bài: tên, bản, ngày hoàn thành; Dạy, Mở, Bản mới.
 
 ### 11.4 Mẫu của tôi
-Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong course và trong thư viện cá nhân trên máy); xuất / nhập được. Mẫu Task: `kind = "task"`, `objects` = cây Block gốc của Task (mục 6.6).
+Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong course và trong thư viện cá nhân trên máy); xuất / nhập được. Mẫu Task: `kind = "task"`, `objects` = cây Block gốc của Task (mục 6.6). Thư viện cho ẩn mẫu: chỉ đổi cách hiện, định nghĩa giữ (bản 2.5). Thẻ gợi ý của "Task từ nội dung" nhớ trong phiên soạn và đi theo khi lưu vào Mẫu của tôi.
 
 ### 11.5 Giáo trình (KHUNG)
 Giáo trình › Unit › bài (tham chiếu course trong Kho bài). Tạo, đổi tên, kéo xếp, gỡ bài; Dạy từ giáo trình. Dữ liệu: `{ id, name, units: [{ id, name, lessons: [courseId] }] }`.
 
 ### 11.6 Thư viện tài nguyên
-Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không còn dùng (hỏi). Tài nguyên dùng ở nhiều chỗ chỉ lưu một lần.
+Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không còn dùng (hỏi). Tài nguyên dùng ở nhiều chỗ chỉ lưu một lần. **Bản 2.5:** xóa = đưa vào **Thùng rác 30 ngày** (khôi phục, xóa hẳn có hỏi; quá hạn tự xóa hẳn khi mở thư viện; tệp trong thùng rác không được dùng lại khi tải lên trùng); mục **Không dùng**; sắp theo Tên / Ngày tải lên (`asset.added`); xem Lưới / Hàng (nhớ theo máy); **Đổi tệp** (thay bằng tệp cùng loại, giữ id, hỏi nêu số chỗ dùng); tên tệp ở Panel bấm mở thư viện tại tệp đó; nút "Chọn từ thư viện…" ở mọi chỗ tải ảnh / âm / video (đi qua đường tải lên, trùng nội dung thì dùng lại tài nguyên).
 
 ---
 
@@ -888,6 +899,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - Bấm đối tượng / phần trên màn thao tác → Panel mở đúng mục, đưa **khối điều chỉnh của phần đó lên đầu Panel** (Quiz Card: cả khối chứa ô, gồm tiêu đề và dòng "Câu x / y"), nhấp sáng, đặt con trỏ đúng đoạn chữ.
 - **Content Card, Quiz Card:** bấm vào một phần của card trên màn soạn thì **chỉ một lần bấm** đã chọn card và Panel nhảy ngay tới mục của phần đó (không cần bấm lần hai).
 - Đặt con trỏ / chọn ô trong Panel → màn thao tác viền sáng đối tượng / phần tương ứng (tự chuyển Task, mở layer nếu cần).
+- **Bản 2.5:** rê chuột / đặt con trỏ vào dòng đối tượng ở Panel Task và câu bằng chứng ở Panel Task chung cũng viền sáng phần tương ứng trên màn thao tác (ô khác của Panel chưa có).
 - Liên kết dựa trên **id** đối tượng và id phần, không so khớp chữ.
 - Các nút điều hướng của bài (menu Task, nút ✕, ◀ ▶) vẫn bấm được khi soạn để chuyển màn.
 
@@ -901,6 +913,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Dữ liệu:** script thuộc tệp âm: `library["a_…"].script = { lines: [{ t0, t1, html }], words?: [{ w, t0, t1 }] }` (giây; `html` là văn bản có định dạng như Text). Dùng chung mọi nơi dùng tệp đó (nút loa của Hình / Text, Audio, layer Audio). Khóa tùy chọn, dữ liệu cũ vẫn hợp lệ nên `formatVersion` giữ 3 (làm ở 0.6.16).
 - **Soạn (Panel › Audio › Script):** nhập hoặc dán tay; **Tạo script** tự sinh; sửa chữ từng dòng; ngắt / gộp dòng; định dạng như trình soạn blog đơn giản (như Note, không chèn media); xóa script (hỏi). Nội dung các dòng nằm trong **một card có viền mờ**. Nút **Tạo script** đổi thành **Xóa script** khi đã có script (bấm thì hỏi rồi xóa hết, nút trở lại Tạo script). **Bỏ** nút "Gộp dòng n với dòng dưới" (biểu tượng link) cho đỡ rối; vẫn gộp bằng Backspace ở đầu dòng.
 - **Khi dạy:** nút Script mở khung (mục 10.4); tô chữ theo thời gian **tô từng từ khi có `words`, kể cả dòng có Đậm / Nghiêng / Gạch chân** (so khớp theo văn bản thuần, tô chữ giữ nguyên định dạng; dòng lệch số từ thì dùng thời gian từng từ ước lượng theo độ dài chữ trong khoảng thời gian của dòng); không có `words` thì tô cả dòng. **Script nhập tay (chưa có thời gian) chỉ để hiển thị:** khi dạy hiện nội dung bình thường, không tô gì, không chạy theo âm. Dòng đang đọc rõ hơn; dòng đã qua và chưa tới mỏng và mờ hơn (mục 10.4).
+- **Task chung (bản 2.5):** "Nghe" từng câu dùng Script của Audio: dòng Script khớp câu trong bài khi trùng ≥ 60 % số từ thì tô câu đang đọc theo thời gian và tự cuộn; không có Script thì giọng máy đọc lần lượt các câu (tạm).
 - **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**
   - App chưa có máy chủ nên người dùng nhập **địa chỉ dịch vụ và khóa API** ở "Cài đặt app"; lưu **cục bộ trong trình duyệt** (`sc.stt`), **không** nằm trong course, không xuất / nhập cùng course, không hiện lại sau khi lưu (chỉ cho thay hoặc xóa).
   - Trình duyệt gửi tệp âm trực tiếp tới dịch vụ; lần đầu có hộp xác nhận nói rõ âm thanh được gửi ra ngoài thiết bị. Chưa có khóa thì nút Tạo script hướng tới Cài đặt app; lỗi mạng / khóa sai thì báo rõ, không làm mất script đang có; hủy được khi đang xử lý.
