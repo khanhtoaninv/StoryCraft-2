@@ -233,3 +233,26 @@ So với mục 8.1: thang này gọn hơn (Tiêu đề Task 53 thay 64, thân 32
 
 ### 10.6 Nút "Chuẩn hóa chữ": phạm vi
 Đối tượng / Task / Bài học / Course. Ở mỗi phạm vi: nhận biết chế độ → (1) gán vai trò, (2) đặt cỡ theo khối + đồng cỡ anh em, (3) bỏ qua; rồi chọn mật độ để không tràn. Có chỉnh tay thì hỏi giữ / bỏ. Một bước hoàn tác.
+
+## 11. Tự đánh giá kịch bản chuẩn hóa (phiên 38)
+
+**Độ chuẩn so với Apple HIG: 6,8 / 10.** Đạt: dùng kiểu chữ có tên (9), 2 font (9), bỏ nét mảnh, thứ bậc bằng cỡ + đậm + màu (8). Chưa đạt: tỉ lệ lấy của iOS (màn cầm tay) trong khi bối cảnh chiếu gần tvOS, gốc 32 chọn tay (7); chưa có tracking theo cỡ, khoảng dòng mới xấp xỉ (6); mật độ co tuyến tính, còn Dynamic Type co phi tuyến (chữ lớn tăng ít hơn chữ nhỏ) (7); sàn 24 làm Lệnh, Thân, Phụ dồn về cùng 24 ở mức Rất gọn, phá thứ bậc (5); chưa xét tương phản của màu Lệnh, Phụ (5).
+
+**Độ bao phủ tình huống: 6,3 / 10.** Đã có 12 kịch bản chính. Còn thiếu:
+1. Cỡ riêng trong dòng của Text (`data-size`), chuẩn hóa giữ hay bỏ.
+2. Text nhiều nội dung (tối đa 12): đo vừa theo nội dung dài nhất.
+3. Chế độ khung Text (cố định / khít chiều cao / khít chiều rộng) với chế độ 1–2.
+4. Hình bật Block (con là Text trên Hình) và phóng to Hình.
+5. Task chung: mới vẽ "ghim cạnh"; chưa vẽ "khung nổi", "thay khung".
+6. Trạng thái Quiz: thanh phản hồi, bảng điểm, Xem lại, trang câu hỏi "tự ngắt khi đầy" (đo lúc dạy) cùng lúc với mật độ.
+7. Nội dung hiện dần (Flow, đối tượng ẩn lúc đầu, layer mở bằng trigger): đo mật độ khi đã hiện hết.
+8. Đổi theme: Nunito và Inter cùng px nhưng độ cao chữ khác, cần hệ số theo font.
+9. Tiếng Việt nhiều dấu: khoảng dòng tối thiểu.
+10. Khung dọc 9:16, 3:4.
+11. Mẫu của tôi, gói Task nhập từ course khác, dữ liệu cũ S/M/L/XL: hàm chuyển.
+12. Script, Lesson plan, Take note khi dạy; đồng hồ; chữ trong thanh công cụ trình chiếu.
+13. Từ dài không ngắt, chữ lẫn emoji.
+
+**Chung: khoảng 6,5 / 10.** Khung ý tưởng (3 chế độ, 3 tầng, một thang) vững; thiếu chi tiết kỹ thuật và chưa kiểm bằng mắt trên máy chiếu thật.
+
+**Việc để nâng lên ≥ 8:** chọn tỉ lệ theo tvOS (hoặc tỉ lệ giữa iOS và tvOS) và đo trên máy chiếu; mật độ co phi tuyến và sàn theo bậc (Phụ 24, Thân 26, Lệnh 25…) để không dồn bậc; tracking, khoảng dòng theo bảng Apple; hệ số theo font của theme; bổ sung kịch bản 1–13 ở trên vào bảng 10.5.
