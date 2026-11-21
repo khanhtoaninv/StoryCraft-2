@@ -67,7 +67,7 @@ test('đợt 17: trang nhiều chữ tự chọn mật độ; chọn tay ở Pan
 
 test('đợt 17: chữ dày hạ mật độ cho vừa; Rất gọn vẫn tràn thì báo tràn', async ({ page }) => {
   await createCourse(page);
-  const long = 'Một câu khá dài để lấp đầy khung chữ của trang tài liệu này. '.repeat(3);
+  const long = 'Một câu khá dài để lấp đầy khung chữ của trang tài liệu này. '.repeat(6);
   await addObjects(
     page,
     PAGE(long).map((o) => ({ ...o, sizing: { w: 'fixed', h: 'fixed' } })),

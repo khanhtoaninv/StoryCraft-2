@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.21` (mốc 10 đợt 17–19: mật độ tự động + báo tràn, chế độ 2 đủ, nút "Chuẩn hóa chữ", mẫu chuẩn hóa khi chèn, kiểm toàn diện). **Đã code, CHƯA CHẠY TEST** (`tsc -b`, `eslint`, `vite build` sạch). Bản trước `0.10.20`: đơn vị 691/691, trình duyệt 595/595.
+- **Phiên bản app:** `0.10.21` (mốc 10 đợt 17–19: mật độ tự động + báo tràn, chế độ 2 đủ, nút "Chuẩn hóa chữ", mẫu chuẩn hóa khi chèn, kiểm toàn diện). **Đã chạy test (phiên 38): đơn vị 702/702 (1 ca tốc độ `sync.test.ts` dao động, chạy lại đạt), trình duyệt 602/602, xanh** (1 ca mới `m10-chuan-hoa-chu-2` sai dữ liệu kiểm, đã sửa). Bản trước `0.10.20`: đơn vị 691/691, trình duyệt 595/595.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
 - **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
 
 ## Việc dở dang (bước kế tiếp)
-1. **Chạy test `0.10.21`** khi có lệnh. Dự đoán chỗ đỏ: kiểm cũ dùng course mới có Task / trang ≥ 3 chữ (mật độ tự động đổi cỡ vai trò và card, mẫu Task chuẩn hóa khi chèn đổi cỡ chữ S–XL sang vai trò) → sửa bằng `legacyType` hoặc chọn tay mật độ Vừa; kiểm mới `m10-chuan-hoa-chu-2` (7 ca), `box2.test.ts` (tương phản màu phụ mọi theme có thể đỏ thật).
+1. **Đã chạy test `0.10.21` xanh** (không kiểm cũ nào vỡ). Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
 2. **Xem tay `0.10.21`:** Panel layer / Task mục "Chữ" (Mật độ, Chuẩn hóa chữ); dấu "!" báo tràn; Task chung A− / A+; Menu course › Chuẩn hóa chữ cả course; Ctrl K; mẫu Task mới có vai trò.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
 4. **Xem tay `0.10.19`–`0.10.20`**, Soft Mono, kiểm tay `0.10.3`–`0.10.13`, kiểm tay B rồi duyệt đóng mốc 10.
@@ -40,5 +40,5 @@
 - Phiên 36–37: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 38: nhánh `claude/pensive-mayer-8o1oht`, commit cục bộ, **chưa đẩy** (chờ "đẩy git" / "đóng phiên").
+- Phiên 38: nhánh `claude/pensive-mayer-8o1oht`; `0.10.21` đã đẩy và gộp `main` (`09af9db`); commit ghi kết quả test chưa đẩy.
 - Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. Mọi việc (SPEC bản 2.5, `0.10.19` đợt 11–13, sửa 3 kiểm) đã đẩy và gộp `main` lúc đóng phiên.
