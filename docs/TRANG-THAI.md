@@ -38,4 +38,4 @@
 - Phiên 36: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 36: nhánh `claude/relaxed-clarke-7ox13t`. `0.10.14`, skill Soft Mono, SPEC 2.3 đã đẩy và gộp `main` (e390c1b). `0.10.15`–`0.10.17` chưa đẩy (chờ "đẩy git" / "đóng phiên").
+- Phiên 36: nhánh `claude/relaxed-clarke-7ox13t`. Mọi việc (`0.10.14`, skill Soft Mono, SPEC 2.3, `0.10.15`–`0.10.17`) đã đẩy và gộp `main` lúc đóng phiên.
