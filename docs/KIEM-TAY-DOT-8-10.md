@@ -3,6 +3,11 @@
 > Mục đích: người dùng tự kiểm những gì test tự động không thấy được (cảm giác, bố cục, âm thanh, máy chiếu). Ghi kết quả vào cột "Kết quả": Đạt / Lỗi (kèm mô tả) / Không rõ.
 > Trạng thái test tự động: đơn vị đạt; trình duyệt 568 đạt, 2 đỏ (mục C5, C6 dưới đây). Hai mục đó nên kiểm tay trước để biết lỗi ở mã hay ở test.
 
+## Kết quả kiểm tay đã đồng bộ (21/11/2026, doc Claude Docs `DHgMpUBsRiGBqKfzX3ACUX`, rev 34)
+- Đạt (người dùng tick): Chuẩn bị, A1–A15, B1–B7. Không có mục nào ghi lỗi.
+- Chưa tick (chưa kiểm): B8–B20, C1–C12, D1–D4. C5, C6 vẫn ưu tiên (Claude đã tự kiểm ảnh: không phải lỗi chức năng, đã sửa ở 0.10.14).
+- Claude tự kiểm ảnh còn 3 lỗi giao diện: thanh công cụ đè dòng cuối bài đọc (Ghim cạnh), thẻ "False" bị cắt (Ghim cạnh, đã chừa rộng ở 0.10.14 nhưng course mẫu vẫn cắt), tô từ khóa trùng màu tô bằng chứng (đã đổi gạch chân ở 0.10.14).
+
 ## 0. Chuẩn bị
 - Chạy app bản `0.10.13` (số bản hiện ở thanh trên, đối chiếu).
 - Mở course mẫu (`docs/vi-du/course-mau.json`). Tạo một Bài học (Layer Bài học) mới tên "Reading thử".

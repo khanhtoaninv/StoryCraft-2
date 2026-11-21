@@ -34,7 +34,7 @@
 - Checklist: `Fj36KZwdsp5pqiPnWZwAwm` rev 2174
 - Đồng bộ gần nhất: lần 11 (17/11/2026), xem `docs/Y-KIEN-DUNG-THU.md`.
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
-- Phiên 35: chưa so rev (chưa đọc doc gốc).
+- Phiên 35: doc gốc và checklist không đọc được từ tài khoản này. Đã đồng bộ kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Nhánh làm việc phiên 35: `claude/compassionate-shannon-j58irf`. `0.10.13` (269a145) đã đẩy và gộp `main`. Các commit sau (sửa kiểm đơn vị, kế hoạch kiểm tay, `0.10.14`) chưa đẩy (chờ "đóng phiên" / "đẩy git").
+- Nhánh làm việc phiên 35: `claude/compassionate-shannon-j58irf`. `0.10.13` (269a145) đã đẩy và gộp `main`. `0.10.14` (99bce6c) cũng đã đẩy và gộp `main`; test: đơn vị 656/656, trình duyệt 570/570.
