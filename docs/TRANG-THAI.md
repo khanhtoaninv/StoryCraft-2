@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.20` (mốc 10 đợt 14–16: chuẩn hóa chữ, nền thang, Text / Nút / chữ trên Hình theo vai trò, card / Quiz / FreeQuiz theo vai trò). **Đã code, CHƯA CHẠY TEST** (`tsc -b`, `eslint`, `prettier`, `vite build` sạch). Bản trước `0.10.19` test xanh (đơn vị 681/681, trình duyệt 591/591).
+- **Phiên bản app:** `0.10.20` (mốc 10 đợt 14–16: chuẩn hóa chữ, nền thang, Text / Nút / chữ trên Hình theo vai trò, card / Quiz / FreeQuiz theo vai trò). **Đã chạy test (phiên 38): đơn vị 691/691, trình duyệt 595/595, xanh** (sau khi sửa 2 kiểm đơn vị và 12 kiểm trình duyệt cũ). Bản trước `0.10.19`: đơn vị 681/681, trình duyệt 591/591.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–16 đã code (`0.10.1`–`0.10.20`); còn đợt 17–19 chuẩn hóa chữ (kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`, nay là `0.10.21`–`0.10.23`), kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
 - **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ (`docs/RA-SOAT-CHU.md`), kế hoạch chuẩn hóa chữ, ghi SPEC bản 2.6, code đợt 14–16 (`0.10.20`). Chi tiết: `LICH-SU.md` "Đợt 0.10.20" và "Đề nghị sửa đặc tả" phiên 38.
 
 ## Việc dở dang (bước kế tiếp)
-1. **Chạy test `0.10.20`** (lệnh "chạy test"): kiểm mới `src/core/typeScale.test.ts`, `e2e/m10-chuan-hoa-chu.spec.ts`. **Dự kiến đỏ** ở kiểm cũ đo cỡ chữ card / nút trên course tạo mới (`m4-theme`, `m6-*`, `m7-*`, `m10-*`…): course mới nay có `type` nên card thân 32 (cũ 24), nút theo khối. Sửa theo từng ca: kiểm cũ thì `delete d.theme.tokens.type` (course cũ), hoặc đổi số chờ.
+1. **Đã chạy test `0.10.20` xanh.** 12 kiểm trình duyệt cũ đỏ vì course mới có `type`: sửa bằng `legacyType(page)` (e2e/helpers.ts) giả course cũ. **Phát hiện quan trọng:** Quiz Card chữ thân 32 (cũ 24) bị `useFit` ẩn phần ảnh / nội dung chung ở khung mẫu cũ (8 ca) → đợt 17 phải xử lý (mật độ tự động, cỡ khung mặc định của card).
 2. **Xem tay `0.10.20`:** Menu course › Cỡ chữ gốc (32 / 40 / 48 / 56, Gợi ý theo phòng học); Panel Text ô Vai trò; quick menu Text; card / Quiz chữ to hơn (có thể tràn khung cũ, đợt 17 xử lý mật độ).
 3. **Code đợt 17–19** khi có lệnh: mật độ tự động + chế độ 2 đủ (mặt Flashcard, ô ảnh, anh em cùng cỡ), nút "Chuẩn hóa chữ" + viết lại mẫu, kiểm toàn diện.
 4. **Xem tay `0.10.19`**, Soft Mono, kiểm tay `0.10.3`–`0.10.13`, kiểm tay B rồi duyệt đóng mốc 10.
