@@ -134,7 +134,7 @@ describe('xuất / nhập Task (.task.json)', () => {
     expect(linkRole(q)).toBe('reading');
     const ev = q.task!.links!.find((l) => !l.q.startsWith('@'))!;
     expect(ev.q).toBe(img.id);
-    expect(ev.target).toEqual([`${sh.objects.find((o) => o.type === 'text')!.id}#1`]);
+    expect(ev.target).toEqual([`${sh.objects.find((o) => o.text === 'One. Two.')!.id}#1`]);
     const v = apply(dst, res);
     expect(v.ok ? [] : v.errors).toEqual([]);
   });

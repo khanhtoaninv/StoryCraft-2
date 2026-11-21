@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import {
+  tool,
   createCourse,
   dialog,
   editCourse,
@@ -48,7 +49,7 @@ async function upload(page: Page, click: () => Promise<void>, name: string, text
 async function freshLesson(page: Page, title = 'Course đích') {
   await createCourse(page, title);
   await pickFromSplit(page, 'Layer mới', 'Bài học');
-  await expect(panel(page).getByTestId('task-list')).toBeVisible();
+  await expect(panel(page).getByTestId('panel-add-task')).toBeVisible();
 }
 
 // ---------- Đợt 11 ----------
@@ -73,7 +74,7 @@ test.describe('đợt 11: xuất / nhập Task', () => {
     expect(file.name).toMatch(/\.task\.json$/);
     const data = JSON.parse(file.text);
     expect(data.storycraft).toBe('task');
-    expect(data.layers.map((l: any) => l.id)).toEqual(['tk1', 'tk2', 'ly_hint']);
+    expect(data.layers.map((l: any) => l.id)).toEqual(['tk1', 'tk2', 'ly_hint', 'ly_quiz']);
     const src = await st(page);
 
     await freshLesson(page);
@@ -186,10 +187,7 @@ test.describe('đợt 11: mẫu Layer Bài học', () => {
     await panel(page).getByTestId('save-task-template').click();
     await dialog(page).getByRole('button', { name: /Lưu/ }).last().click();
     await expect(dialog(page)).toHaveCount(0);
-    await page
-      .getByRole('button', { name: /Thư viện mẫu/ })
-      .first()
-      .click();
+    await tool(page, 'Block').click();
     const lib = page.getByTestId('template-library');
     const file = await download(page, () => lib.getByTestId('export-templates').click());
     expect(file.name).toBe('mau-cua-toi.mau.json');
@@ -218,14 +216,6 @@ test.describe('đợt 12: ô lệnh nhanh Ctrl K', () => {
     // Esc đóng.
     await page.keyboard.press('Escape');
     await expect(box).toHaveCount(0);
-    // Lệnh: Thêm slide.
-    const slides = async () => (await st(page)).course.scenes.flatMap((s: any) => s.slides).length;
-    const n = await slides();
-    await page.keyboard.press('Control+k');
-    await page.getByTestId('cmdk-input').fill('them slide');
-    await expect(page.getByTestId('cmdk-item').first()).toHaveAttribute('data-group', 'Lệnh');
-    await page.keyboard.press('Enter');
-    await expect.poll(slides).toBe(n + 1);
     // Nơi: nhảy tới Task theo tên (mũi tên chọn rồi Enter).
     await page.keyboard.press('Control+k');
     await page.getByTestId('cmdk-input').fill('practice');
@@ -245,6 +235,14 @@ test.describe('đợt 12: ô lệnh nhanh Ctrl K', () => {
     await page.getByTestId('cmdk-input').fill('reading');
     await expect(page.getByTestId('cmdk-group').filter({ hasText: 'Mẫu' })).toHaveCount(1);
     await page.keyboard.press('Escape');
+    // Lệnh: Thêm slide.
+    const slides = async () => (await st(page)).course.scenes.flatMap((s: any) => s.slides).length;
+    const n = await slides();
+    await page.keyboard.press('Control+k');
+    await page.getByTestId('cmdk-input').fill('them slide');
+    await expect(page.getByTestId('cmdk-item').first()).toHaveAttribute('data-group', 'Lệnh');
+    await page.keyboard.press('Enter');
+    await expect.poll(slides).toBe(n + 1);
   });
 
   test('chèn mẫu bằng Ctrl K: Ctrl K, gõ tên, Enter, Chèn (≤ 3 bước)', async ({ page }) => {

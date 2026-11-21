@@ -539,7 +539,7 @@
 }
 .ck-group {
   padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-1);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ui-textMuted);
 }
@@ -569,6 +569,6 @@
 }
 .ck-foot {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-textMuted);
 }
