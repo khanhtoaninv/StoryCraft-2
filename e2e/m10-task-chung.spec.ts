@@ -285,6 +285,8 @@ test('Panel Task chung: gán bằng chứng bằng bấm câu; Panel → màn th
   await expect
     .poll(() => page.evaluate(() => (window as any).__sc.store.getState().layerId))
     .toBe('sh');
+  // Nút "Gán bằng chứng…" tự chọn câu hỏi chưa có bằng chứng; kiểm chọn câu t3q1 (đã có 2 đích).
+  await panel(page).getByTestId('evidence-question').selectOption('o_t3q:t3q1');
   const sec = panel(page).getByTestId('evidence-text');
   await expect(sec.getByTestId('evidence-sentence')).toHaveCount(6);
   await sec.locator('[data-testid="evidence-sentence"][data-n="0"]').hover();
