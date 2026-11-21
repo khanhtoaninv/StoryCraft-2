@@ -39,4 +39,4 @@
 - Phiên 36–37: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. SPEC bản 2.4 và `0.10.18` đã đẩy, gộp `main`. Sau đó commit cục bộ chưa đẩy: SPEC bản 2.5 (`b058dea`), `0.10.19` đợt 11–13 đã đẩy và gộp `main`; còn commit sửa kiểm sau chạy test. Đẩy khi "đẩy git" / "đóng phiên".
+- Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. Mọi việc (SPEC bản 2.5, `0.10.19` đợt 11–13, sửa 3 kiểm) đã đẩy và gộp `main` lúc đóng phiên.
