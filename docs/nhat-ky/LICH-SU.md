@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đồng bộ phiên bản mốc 10 với code (phiên 34, 21/11/2026)
+Đối chiếu kế hoạch `DE-XUAT-KE-HOACH-MOC-10.md` §10 với các đợt đã code (`0.10.1`–`0.10.12`). Kế hoạch gốc đánh số đợt 1–13; code đi theo thứ tự khác và có hai đợt ngoài kế hoạch: `0.10.2`, `0.10.3` (tay chia vùng và tay kéo Block) và `0.10.11`, `0.10.12` (gom mẫu, trình bày thông tin, sửa lỗi kiểm tay). Đã ghi bảng đối chiếu vào §10 và đổi số bản của đợt 8–13 chưa code sang `0.10.13`–`0.10.18`; nội dung các đợt đó không đổi. Không đổi mã, không đổi `package.json` (`0.10.12`), không đổi schema.
+- Dòng lịch sử: đồng bộ số bản mốc 10 với code · phiên 34 · tài liệu.
+
 ## Đợt 0.10.12: mốc 10 đợt 9, sửa lỗi và làm mọi việc còn lại của kế hoạch kiểm tay mốc 10 (phiên 33, 20–21/11/2026; lệnh "code để xử lý tất cả các vấn đề chưa thực hiện"; ĐÃ CHẠY TEST: đơn vị 619/619; trình duyệt 557/557 (toàn bộ); `tsc -b`, `eslint`, `prettier` sạch)
 Theo tự đánh giá cuối phiên 32 (mục 2–4) và kế hoạch kiểm tay mốc 10 (doc `DgSL6AHKAnaYEbFdwkznGq`, mục 2, 3, 6). Vẫn `formatVersion` 10 (chỉ thêm khóa tùy chọn, như các đợt khác của mốc 10).
 - **D7-32 (`FreeQuizLayer.tsx`):** đáp án xáo nhảy sai chỗ sau khi chọn. Nguyên nhân: đối tượng khi dạy có chuyển tiếp `translate` 90 ms (`lecture.css`), lúc đo lại app gỡ độ dời nhưng phần chuyển tiếp còn chạy nên đo trúng chỗ đã dời, độ dời bị cộng hai lần. Sửa: tắt chuyển tiếp trong lúc đo và lúc áp độ dời.

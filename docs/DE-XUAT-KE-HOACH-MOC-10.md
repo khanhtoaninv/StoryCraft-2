@@ -285,6 +285,28 @@ interface TaskData {
 
 ## 10. Các đợt
 
+**Đồng bộ với code (phiên 34, 21/11/2026).** Bảng dưới là kế hoạch gốc (bản 2). Số bản và nội dung thực tế theo lịch sử code (`LICH-SU.md`, mục "Đợt 0.10.x"):
+
+| Bản thực tế | Đợt kế hoạch | Nội dung đã code | Trạng thái |
+|---|---|---|---|
+| `0.10.1` | 1 (một phần) | Nhãn Text bỏ gõ tắt, ô số viền; tay nắm chia vùng Block; `formatVersion` 10 | Đã code, đã chạy test |
+| `0.10.2` | (ngoài kế hoạch) | Tay chia vùng cho Block con lồng bên trong; lề mặc định Block 5 | Đã code, đã chạy test |
+| `0.10.3` | (ngoài kế hoạch) | Tay kéo cho Block gốc Task đang khóa | Đã code, đã chạy test |
+| `0.10.4` | 1 | Dữ liệu bản 10 đầy đủ; Mẫu của tôi sang IndexedDB kèm tài nguyên | Đã code, đã chạy test |
+| `0.10.5` | 2 | Ô thay của mẫu; hộp "Điền nội dung" | Đã code, đã chạy test |
+| `0.10.6` | 3 | Thư viện mẫu chung | Đã code, đã chạy test |
+| `0.10.7` | 4 | Thư viện tài nguyên | Đã code, đã chạy test |
+| `0.10.8` | 5 | Tùy biến câu hỏi (chấm biến thể, kiểu ô trống, sắp theo ký tự, đồng hồ Task) | Đã code, đã chạy test |
+| `0.10.9` | 6 | Khối và bố cục khôi phục được | Đã code, đã chạy test |
+| `0.10.10` | 7 | 20 dạng Task phổ thông, 8 mẫu mới | Đã code, đã chạy test |
+| `0.10.11` | (ngoài kế hoạch; thay cho đợt 8 cũ) | Gom mẫu trùng (86 → 57) và 12 dạng trình bày thông tin | Đã code, đã chạy test |
+| `0.10.12` | (ngoài kế hoạch) | Sửa lỗi kiểm tay (D7-32, D6-03, D7-10, D7-14, D5-06, D7-15, D5-05); liên kết Thư viện tài nguyên; hiện dần trên Sơ đồ; Bảng từ vựng là Flashcard; thùng rác / lọc / Đổi tệp tài nguyên; Trang câu hỏi; bỏ Đồng hồ Task | Đã code, đã chạy test (619/619; 557/557) |
+| — | 8 | Ô nhập nội dung và gợi ý mẫu | Chưa code (bản `0.10.13`) |
+| — | 9–13 | Task chung và ký hiệu; liên kết Task ↔ Task chung; mẫu Layer Bài học và xuất / nhập; Ctrl K; sửa Task bằng code | Chưa code (bản `0.10.14`–`0.10.18`) |
+| — | tay A, tay B | Kiểm tay của giáo viên | Chưa làm |
+
+Số bản của đợt 8–13 đã đổi sang số kế tiếp (bảng dưới) vì `0.10.11` và `0.10.12` đã dùng cho việc khác. Nội dung các đợt đó không đổi.
+
 Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm trình duyệt cho tiêu chí của đợt; "chạy test" chạy lại toàn bộ hồi quy.
 
 | Đợt | Bản | Nội dung | Kiểm chính |
@@ -297,12 +319,12 @@ Mỗi đợt một lệnh "code", số bản `0.10.<n>`. Mỗi đợt có kiểm
 | 6 | `0.10.6` | **Khối và bố cục (mục 5.2–5.3):** `blocks`, `layout`, ảnh 3 mức, chú thích, khối ẩn không xóa | A → B → A dữ liệu y hệt; đổi bố cục thiếu chỗ, sửa chữ, quay lại: ảnh còn, chữ đã sửa; một bước hoàn tác |
 | 7 | `0.10.7` | **20 dạng Task phổ thông** (mục 6) có ô thay, ảnh, bố cục, dấu vân tay; mẫu mới slide (3), đối tượng có khối nổi (3), FreeQuiz (2) | Mỗi dạng chèn + điền + chấm; "mau-task" ≤ 3 bước |
 | tay A | — | Giáo viên dựng 1 bài bằng dạng phổ thông, so số bước và thời gian với `DO-BUOC-MOC-9.md` | Ghi kết quả vào `LICH-SU.md` |
-| 8 | `0.10.8` | **Ô nhập nội dung và gợi ý mẫu (mục 8):** bộ nhận dạng ra giá trị ô thay, gợi ý thẻ | Mỗi dấu vân tay nhận đúng dạng; kết quả luôn qua hộp Điền; dán → chèn ≤ 3 bước |
-| 9 | `0.10.9` | **Task chung và ký hiệu (mục 4.1–4.2):** `shared`, 3 chế độ, giữ trạng thái khi đổi Task, A− / A+, nhảy đoạn; `mark` số / icon, bộ icon SVG, thanh phải theo hành trình; Panel của Task chung | Mỗi chế độ hiện; đổi Task không dừng âm; số không lệch khi chèn icon |
-| 10 | `0.10.10` | **Liên kết Task ↔ Task chung (mục 4.3) và §12.2:** vai trò, gán bằng chứng bằng bôi chọn, Xem bằng chứng, nghe từng câu theo Script, tô từ khóa, ghép tô mục tiêu; rà đủ 4 ý §12.2 | Bằng chứng tô đúng; kéo Task sang bài khác tự gắn theo vai trò |
-| 11 | `0.10.11` | **Mẫu Layer Bài học (mục 4.4)** và **xuất / nhập (§11.2):** Task (kèm Task chung theo vai trò, tài nguyên) thành `.task.json`; Mẫu của tôi thành `.mau.json`; nhập kiểm `formatVersion`, đổi id, gộp tài nguyên trùng | Xuất → nhập bài khác: id mới, ảnh / âm đủ, trigger chạy, liên kết vai trò còn |
-| 12 | `0.10.12` | **Ctrl K (§8.9):** lệnh, nơi, mẫu; mũi tên, Enter, Esc | Mỗi nhóm kết quả; chèn mẫu bằng Ctrl K ≤ 3 bước |
-| 13 | `0.10.13` | **Sửa Task bằng code (§12.3):** thẻ Nội dung (JSON) và Trình bày (CSS trong khung Task, chỉ biến theme; cấm `@import`, `url()`, `position: fixed / sticky`, `!important`) | JSON sai không áp; CSS cấm bị bỏ; hoàn tác được |
+| 8 | `0.10.13` | **Ô nhập nội dung và gợi ý mẫu (mục 8):** bộ nhận dạng ra giá trị ô thay, gợi ý thẻ | Mỗi dấu vân tay nhận đúng dạng; kết quả luôn qua hộp Điền; dán → chèn ≤ 3 bước |
+| 9 | `0.10.14` | **Task chung và ký hiệu (mục 4.1–4.2):** `shared`, 3 chế độ, giữ trạng thái khi đổi Task, A− / A+, nhảy đoạn; `mark` số / icon, bộ icon SVG, thanh phải theo hành trình; Panel của Task chung | Mỗi chế độ hiện; đổi Task không dừng âm; số không lệch khi chèn icon |
+| 10 | `0.10.15` | **Liên kết Task ↔ Task chung (mục 4.3) và §12.2:** vai trò, gán bằng chứng bằng bôi chọn, Xem bằng chứng, nghe từng câu theo Script, tô từ khóa, ghép tô mục tiêu; rà đủ 4 ý §12.2 | Bằng chứng tô đúng; kéo Task sang bài khác tự gắn theo vai trò |
+| 11 | `0.10.16` | **Mẫu Layer Bài học (mục 4.4)** và **xuất / nhập (§11.2):** Task (kèm Task chung theo vai trò, tài nguyên) thành `.task.json`; Mẫu của tôi thành `.mau.json`; nhập kiểm `formatVersion`, đổi id, gộp tài nguyên trùng | Xuất → nhập bài khác: id mới, ảnh / âm đủ, trigger chạy, liên kết vai trò còn |
+| 12 | `0.10.17` | **Ctrl K (§8.9):** lệnh, nơi, mẫu; mũi tên, Enter, Esc | Mỗi nhóm kết quả; chèn mẫu bằng Ctrl K ≤ 3 bước |
+| 13 | `0.10.18` | **Sửa Task bằng code (§12.3):** thẻ Nội dung (JSON) và Trình bày (CSS trong khung Task, chỉ biến theme; cấm `@import`, `url()`, `position: fixed / sticky`, `!important`) | JSON sai không áp; CSS cấm bị bỏ; hoàn tác được |
 | tay B | — | Giáo viên dựng lại bài mẫu chuẩn của mốc 9 và một bài Reading có Task chung **bằng mẫu**; so với số đo mốc 9. Rồi duyệt đóng mốc 10 | — |
 
 **Nếu trễ, cắt theo thứ tự:** đợt 13 → đợt 12 → dạng 9, 12, 16 của đợt 7 (cần ô trống kiểu mới) → mẫu Layer Bài học của đợt 11. Phần cắt chuyển sang mốc sau, không đổi schema lại (đã khai ở đợt 1).

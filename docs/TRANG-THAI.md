@@ -5,7 +5,7 @@
 
 ## Bàn giao
 - **Phiên bản app:** `0.10.12` (mốc 10 đợt 9: sửa lỗi và làm mọi việc còn lại của kế hoạch kiểm tay mốc 10). **Đã chạy test:** đơn vị 619/619; trình duyệt 557/557 (toàn bộ, 21/11/2026).
-- **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.11` (đợt 1–8), `0.10.12` (đợt 9). `SPEC.md` bản 2.2.
+- **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.12` đã code (đối chiếu từng bản với kế hoạch ở `DE-XUAT-KE-HOACH-MOC-10.md` §10, bảng "Đồng bộ với code"). Còn lại theo kế hoạch: ô nhập / gợi ý (`0.10.13`), Task chung (`0.10.14`–`0.10.15`), liên kết, xuất / nhập, Ctrl K, sửa bằng code (`0.10.16`–`0.10.18`). `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 33, 21/11/2026):** `0.10.12`: sửa D7-32 (đáp án xáo nhảy chỗ), D6-03 (Panel Cỡ ảnh theo cỡ thật), D7-10 (đối tượng mới chèn sau đối tượng đang chọn, thành khối Thêm), D7-14 (Ghép cặp thẳng hàng), D5-06 / D7-15 (ô gõ đều, thấp), D5-05 (Đúng / Sai 2 ô và 3 ô cùng dạng); D4-03 / D4-08 (tên tệp mở Thư viện tài nguyên, "Chọn từ thư viện"); card Sơ đồ "Hiện dần khi bấm" (Sơ đồ tư duy, Dòng thời gian, Các bước); Bảng từ vựng thành Flashcard; Thư viện tài nguyên có Không dùng, Thùng rác 30 ngày, sắp Tên / Ngày, Lưới / Hàng, Đổi tệp; Quiz Card "Trang câu hỏi"; bỏ Đồng hồ Task. Chi tiết: `LICH-SU.md` "Đợt 0.10.12".
 
 ## Việc dở dang (bước kế tiếp)
