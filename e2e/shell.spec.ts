@@ -18,13 +18,14 @@ for (const s of SIZES) {
 
     test('đủ 5 vùng, đúng kích thước (WIREFRAME §1)', async ({ page }) => {
       await createCourse(page);
+      // Soft Mono (SPEC §9.2): các vùng là khối nổi, lề ngoài và khe 8 px, khối viền 1 px.
       const top = await box(page, 'topbar');
-      expect(top.height).toBe(44);
-      expect(top.width).toBe(s.width);
+      expect(top.height).toBe(52);
+      expect(top.width).toBe(s.width - 16);
       expect((await box(page, 'sidebar')).width).toBe(240);
       expect((await box(page, 'panel')).width).toBe(320);
       const center = await box(page, 'stage');
-      expect(center.width).toBe(s.width - 240 - 320);
+      expect(center.width).toBe(s.width - 16 - 16 - 240 - 320 - 2);
       await expect(page.getByTestId('toolbar')).toBeVisible();
     });
 

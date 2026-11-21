@@ -127,7 +127,7 @@ test('đổi theme không làm đổi một điểm ảnh nào của UI app', as
   const ui = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--ui-accent').trim(),
   );
-  expect(ui).toBe('#0d9488');
+  expect(ui).toBe('#0b8ce9');
 });
 
 test('Panel cho thấy ô "chỉnh riêng"; "về theme" từng ô và cả đối tượng', async ({ page }) => {

@@ -1,24 +1,30 @@
 /*
- * Bộ token UI của app (SPEC §9.3). CHỈ dành cho lớp UI của app.
+ * Bộ token UI của app (SPEC §9.3, hệ "Soft Mono"). CHỈ dành cho lớp UI của app.
  * Không dùng chung với token theme bài giảng (SPEC §1.2). Mọi mã màu của UI nằm ở tệp này.
  * Mỗi token có giá trị sáng và tối; thang khoảng cách bậc 4 px.
  */
 :root {
-  --ui-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ui-font: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --ui-size-xs: 12px;
   --ui-size-sm: 13px;
   --ui-size-md: 14px;
+  --ui-size-lg: 16px;
   --ui-space-1: 4px;
   --ui-space-2: 8px;
   --ui-space-3: 12px;
   --ui-space-4: 16px;
   --ui-space-5: 24px;
   --ui-space-6: 32px;
-  --ui-radius-sm: 4px;
-  --ui-radius-md: 8px;
-  --ui-rowH: 28px;
-  --ui-topH: 44px;
-  --ui-dur: 160ms;
+  --ui-gap: 8px; /* khe giữa các khối nổi và lề ngoài */
+  --ui-radius-xs: 4px; /* ô tick */
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 10px; /* ô nhập */
+  --ui-radius-lg: 14px; /* khối nổi */
+  --ui-radius-pill: 999px; /* nút, badge, ô tìm, Quick menu */
+  --ui-rowH: 32px;
+  --ui-ctlH: 28px; /* nút / ô trong Panel và Quick menu */
+  --ui-topH: 52px;
+  --ui-dur: 150ms;
 }
 
 :root,
@@ -26,22 +32,29 @@
   color-scheme: light;
   --ui-bg: #f4f4f5;
   --ui-surface: #ffffff;
-  --ui-surfaceAlt: #ececef;
-  --ui-border: #d4d4d8;
+  --ui-surfaceAlt: #f0f0f2;
+  --ui-surfaceHover: #e7e7ea;
+  --ui-border: #e4e4e7;
+  --ui-borderStrong: #d4d4d8;
   --ui-text: #18181b;
-  --ui-textMuted: #52525b;
-  --ui-accent: #0d9488;
-  --ui-accentStrong: #0f766e; /* chữ / viền màu nhấn trên nền sáng (đủ tương phản AA) */
-  --ui-accentText: #ffffff; /* chữ trên nền accentStrong (nút chính) */
-  --ui-danger: #b91c1c;
+  --ui-textMuted: #6b6b74;
+  --ui-primary: #18181b;
+  --ui-onPrimary: #ffffff;
+  --ui-accent: #0b8ce9;
+  --ui-accentSoft: rgb(11 140 233 / 14%);
+  --ui-onAccent: #ffffff;
+  --ui-danger: #dc2626;
+  --ui-dangerSoft: #fef2f2;
   --ui-warning: #ea580c;
-  --ui-focus: #0f766e;
-  --ui-selection: #ccfbf1;
-  --ui-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+  --ui-focus: #0b8ce9;
+  --ui-selection: #e9e9ec;
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  --ui-shadowPop: 0 8px 24px rgb(0 0 0 / 10%), 0 1px 3px rgb(0 0 0 / 6%);
+  --ui-scrim: rgb(9 9 11 / 36%);
   /* Màu loại đối tượng (chấm đầu Panel, cây Layer); luôn kèm icon hoặc chữ */
   --ui-kind-block: #6d28d9;
-  --ui-kind-text: #1d4ed8;
-  --ui-kind-image: #be185d;
+  --ui-kind-text: #2563eb;
+  --ui-kind-image: #0891b2;
   --ui-kind-line: #4d7c0f;
   --ui-kind-backdrop: #52525b;
   --ui-kind-audio: #b45309;
@@ -49,31 +62,38 @@
   --ui-kind-icon: #0e7490;
   --ui-kind-button: #0f766e;
   --ui-kind-hotspot: #a21caf;
-  --ui-kind-card: #4338ca;
-  --ui-kind-quiz: #b91c1c;
+  --ui-kind-card: #7c3aed;
+  --ui-kind-quiz: #e11d48;
   --ui-kind-lesson: #15803d;
   --ui-hotspotFill: #2563eb; /* tấm Hotspot khi soạn (xanh, vẽ trong suốt) */
 }
 
 :root[data-ui-theme='dark'] {
   color-scheme: dark;
-  --ui-bg: #111113;
-  --ui-surface: #1b1b1f;
-  --ui-surfaceAlt: #26262b;
-  --ui-border: #3f3f46;
+  --ui-bg: #0a0a0b;
+  --ui-surface: #18181b;
+  --ui-surfaceAlt: #27272a;
+  --ui-surfaceHover: #323238;
+  --ui-border: #2e2e33;
+  --ui-borderStrong: #3f3f46;
   --ui-text: #fafafa;
   --ui-textMuted: #a1a1aa;
-  --ui-accent: #14b8a6;
-  --ui-accentStrong: #2dd4bf;
-  --ui-accentText: #042f2e;
+  --ui-primary: #fafafa;
+  --ui-onPrimary: #18181b;
+  --ui-accent: #3badff;
+  --ui-accentSoft: rgb(59 173 255 / 18%);
+  --ui-onAccent: #0a0a0b;
   --ui-danger: #f87171;
+  --ui-dangerSoft: rgb(248 113 113 / 12%);
   --ui-warning: #fb923c;
-  --ui-focus: #2dd4bf;
-  --ui-selection: #134e4a;
-  --ui-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  --ui-focus: #3badff;
+  --ui-selection: #2e2e33;
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+  --ui-shadowPop: 0 0 0 1px #2e2e33, 0 12px 32px rgb(0 0 0 / 55%);
+  --ui-scrim: rgb(0 0 0 / 60%);
   --ui-kind-block: #a78bfa;
   --ui-kind-text: #60a5fa;
-  --ui-kind-image: #f472b6;
+  --ui-kind-image: #22d3ee;
   --ui-kind-line: #a3e635;
   --ui-kind-backdrop: #a1a1aa;
   --ui-kind-audio: #fbbf24;
@@ -81,8 +101,8 @@
   --ui-kind-icon: #22d3ee;
   --ui-kind-button: #2dd4bf;
   --ui-kind-hotspot: #e879f9;
-  --ui-kind-card: #818cf8;
-  --ui-kind-quiz: #f87171;
+  --ui-kind-card: #a78bfa;
+  --ui-kind-quiz: #fb7185;
   --ui-kind-lesson: #4ade80;
   --ui-hotspotFill: #60a5fa;
 }

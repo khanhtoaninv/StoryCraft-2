@@ -1,7 +1,11 @@
+/* Soft Mono: mỗi vùng là một khối nổi (surface, viền 1 px, bo 14) trên nền bg, khe 8 px. */
 .shell {
   display: flex;
   flex-direction: column;
+  gap: var(--ui-gap);
   height: 100%;
+  padding: var(--ui-gap);
+  background: var(--ui-bg);
 }
 .topbar {
   display: flex;
@@ -9,9 +13,11 @@
   gap: var(--ui-space-2);
   height: var(--ui-topH);
   flex: none;
-  padding: 0 var(--ui-space-3);
+  padding: 0 var(--ui-space-2) 0 var(--ui-space-4);
   background: var(--ui-surface);
-  border-bottom: 1px solid var(--ui-border);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
 }
 /* Thanh trên không được tràn (SPEC §8.1): chỉ tên course co lại (cắt bằng …), các nút giữ cỡ,
    nên nút menu course (⋯) và Hoàn thành luôn nằm trong màn hình. */
@@ -31,18 +37,20 @@
 }
 .topbar__title {
   font-size: var(--ui-size-md);
-  font-weight: 600;
+  font-weight: 700;
 }
 .topbar__status {
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
   white-space: nowrap;
 }
-/* Nút menu course: có viền và nền nhạt để dễ thấy (người dùng không tìm ra nút ⋯ mờ). */
+/* Nút menu course: nút phụ (nền xám) để dễ thấy (người dùng không tìm ra nút ⋯ mờ). */
 .topbar .topbar__more {
-  border-color: var(--ui-border);
   background: var(--ui-surfaceAlt);
   color: var(--ui-text);
+}
+.topbar .topbar__more:hover:not(:disabled) {
+  background: var(--ui-surfaceHover);
 }
 .topbar .topbar__more svg {
   stroke-width: 2;
@@ -56,27 +64,31 @@
   min-height: 0;
 }
 .sidebar,
+.panel,
+.center {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
+}
+.sidebar,
 .panel {
   flex: none;
   overflow: auto;
-  background: var(--ui-surface);
   padding: var(--ui-space-2) var(--ui-space-3);
 }
-.sidebar {
-  border-right: 1px solid var(--ui-border);
-}
+/* Panel dày đặc: nút và ô cao 28 px (Soft Mono: nút trong Panel 28). */
 .panel {
-  border-left: 1px solid var(--ui-border);
+  --ui-rowH: var(--ui-ctlH);
 }
+/* Tiêu đề mục: 12 px, đậm 500, viết thường như chữ thường (không chữ hoa). */
 .region-title {
   margin: var(--ui-space-3) 0 var(--ui-space-1);
   min-height: var(--ui-rowH);
   display: flex;
   align-items: center;
   font-size: var(--ui-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--ui-textMuted);
 }
 .panel__crumb {
@@ -92,18 +104,19 @@
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
 }
+/* Vạch kéo nằm trong khe 8 px giữa hai khối; di chuột / tiêu điểm hiện một vạch nhấn 2 px. */
 .resize-handle {
   flex: none;
-  width: 4px;
-  margin: 0 -2px;
+  width: var(--ui-gap);
   z-index: 1;
   cursor: col-resize;
-  background: transparent;
-  transition: background var(--ui-dur);
+  background: linear-gradient(var(--ui-accent), var(--ui-accent)) center / 0 100% no-repeat;
+  transition: background-size var(--ui-dur);
 }
 .resize-handle:hover,
 .resize-handle:focus-visible {
-  background: var(--ui-accent);
+  outline: none;
+  background-size: 2px 100%;
 }
 .center {
   flex: 1;
@@ -115,6 +128,12 @@
   flex: none;
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+}
+/* Khối giữa: phần dưới cùng (thanh Trash) bo theo góc khối. */
+.center > :last-child {
+  border-bottom-left-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
 }
 .topbar__menu {
   position: relative;
@@ -160,7 +179,7 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--ui-text) 35%, transparent);
+  background: var(--ui-scrim);
 }
 .tpl-dialog {
   position: static;
@@ -197,6 +216,7 @@
   font: inherit;
   font-size: var(--ui-size-sm);
   cursor: pointer;
+  transition: border-color var(--ui-dur);
 }
 .tpl-item:hover,
 .tpl-item:focus-visible {

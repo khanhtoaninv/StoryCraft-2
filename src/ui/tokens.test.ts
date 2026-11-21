@@ -27,11 +27,15 @@ const REQUIRED = [
   'ui-bg',
   'ui-surface',
   'ui-surfaceAlt',
+  'ui-surfaceHover',
   'ui-border',
+  'ui-borderStrong',
   'ui-text',
   'ui-textMuted',
+  'ui-primary',
+  'ui-onPrimary',
   'ui-accent',
-  'ui-accentText',
+  'ui-onAccent',
   'ui-danger',
   'ui-warning',
   'ui-focus',
@@ -65,13 +69,24 @@ describe('bộ token UI (SPEC §9.3)', () => {
       expect(contrast(t['ui-text'], t['ui-surface'])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t['ui-textMuted'], t['ui-surface'])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t['ui-textMuted'], t['ui-bg'])).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(t['ui-accentText'], t['ui-accentStrong'])).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(t['ui-accentStrong'], t['ui-surface'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t['ui-textMuted'], t['ui-surfaceAlt'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t['ui-onPrimary'], t['ui-primary'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t['ui-primary'], t['ui-surface'])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t['ui-danger'], t['ui-surface'])).toBeGreaterThanOrEqual(4.5);
     });
     it(`${mode}: vòng tiêu điểm và màu nhấn thấy rõ (≥ 3)`, () => {
       expect(contrast(t['ui-focus'], t['ui-surface'])).toBeGreaterThanOrEqual(3);
       expect(contrast(t['ui-accent'], t['ui-surface'])).toBeGreaterThanOrEqual(3);
+      expect(contrast(t['ui-accent'], t['ui-surfaceAlt'])).toBeGreaterThanOrEqual(3);
+      expect(t['ui-focus']).toBe(t['ui-accent']);
+    });
+    it(`${mode}: Soft Mono: bo, hàng, thanh trên (SPEC §9.3)`, () => {
+      const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+      expect(root).toMatch(/--ui-radius-lg:\s*14px/);
+      expect(root).toMatch(/--ui-radius-pill:\s*999px/);
+      expect(root).toMatch(/--ui-rowH:\s*32px/);
+      expect(root).toMatch(/--ui-topH:\s*52px/);
+      expect(root).toMatch(/--ui-font:\s*'Inter Variable'/);
     });
   }
   it('sáng và tối có giá trị khác nhau', () => {

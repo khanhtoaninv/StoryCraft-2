@@ -46,10 +46,13 @@
   align-items: center;
   gap: var(--ui-space-1);
   min-height: var(--ui-rowH);
+  margin: 0 var(--ui-space-1);
   padding: 0 var(--ui-space-1) 0 var(--ui-space-2);
   font-size: var(--ui-size-sm);
   cursor: pointer;
   border-top: 2px solid transparent;
+  border-radius: 8px;
+  transition: background var(--ui-dur);
 }
 .sb-row:hover {
   background: var(--ui-surfaceAlt);
@@ -71,7 +74,7 @@
 .sb-split {
   flex: none;
   height: 6px;
-  margin: -2px 0;
+  margin: -2px var(--ui-space-3);
   position: relative;
   z-index: 2;
   cursor: row-resize;
@@ -88,10 +91,10 @@
 .sb-row[aria-selected='true'],
 .sb-row[aria-current='true'] {
   background: var(--ui-selection);
+  font-weight: 600;
 }
 .sb-row--scene {
-  background: var(--ui-surfaceAlt);
-  font-weight: 700;
+  font-weight: 600;
   cursor: default;
 }
 .sb-row--slide {

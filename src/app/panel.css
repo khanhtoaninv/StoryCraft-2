@@ -370,7 +370,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ui-accentStrong);
+  color: var(--ui-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -733,7 +733,7 @@
 }
 .pn-note-doc__text a,
 .pn-note-doc__cell a {
-  color: var(--ui-accentStrong);
+  color: var(--ui-text);
   text-decoration: underline;
 }
 .pn-note-doc__todo {
@@ -907,7 +907,7 @@
   padding: var(--ui-space-1);
 }
 .pn-preset[aria-pressed='true'] {
-  border-color: var(--ui-accentStrong);
+  border-color: var(--ui-primary);
   background: var(--ui-selection);
 }
 .pn-glyph {

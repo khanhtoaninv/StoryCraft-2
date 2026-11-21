@@ -37,7 +37,7 @@
 }
 .pl__tag {
   font-weight: 600;
-  color: var(--ui-accentStrong);
+  color: var(--ui-text);
 }
 .pl__count {
   min-width: 56px;
