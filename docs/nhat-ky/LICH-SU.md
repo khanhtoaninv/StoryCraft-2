@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận sau xem tay `0.10.24` (phiên 39, 21/11/2026; CHƯA CODE; chờ lệnh "code" cho `0.10.25`)
+- **Kết quả chạy test `0.10.24`:** trình duyệt 612 đạt, 1 đỏ (`m10-anh-card.spec.ts` dòng 60, ca Quiz Card ảnh đáp án / ảnh đầu câu, chưa xem nguyên nhân); đơn vị 1 đỏ ổn định (`tokensScan.test.ts`: `#000` dự phòng ở `card.css:265`, nút phóng ảnh đáp án) và 1 đỏ chập chờn lần đầu.
+- **Người dùng (ảnh màn soạn):** (1) màu nền header **chưa cùng màu** nền khung bài học (khi soạn thấy dải xám: dải mờ của vùng menu phủ cả header); (2) ở **cả chế độ soạn lẫn chế độ chiếu**, header phải có **tên Task đúng như khai báo ở Panel** (không số Task tự sinh), vai trò chữ của tên là **Tiêu đề 1** (hiện là Tiêu đề 3).
+- Việc cần làm (ghi nhận): header khi soạn vẽ tên Task; nền header = nền khung bài học (trong suốt) ở cả hai chế độ; tên trống thì để trống (bỏ "Task n" tự sinh); cỡ chữ tên theo vai trò h1; kèm sửa 2 kiểm đỏ ở trên.
+
 ## Đợt 0.10.24: header chỉ còn tên, nút phóng Block cấp 2 phủ khung, phóng ảnh card / Quiz, sửa nút Submit (phiên 39, 21/11/2026; lệnh "code tất cả"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint` sạch)
 - Kế hoạch: `docs/KE-HOACH-HEADER-CO-CHU-2.md` (câu trả lời của người dùng ghi trong đó).
 - **Header:** bỏ hộp `[Task x]` / icon nhận diện; chỉ còn tên Task (tên trống thì dùng "Task n" / nhãn); nền trong suốt, gạch dưới giữ. Lesson plan và Take note không có chữ ở header; thanh công cụ Take note bám lề trái. Task chung cũng chỉ còn tên.
