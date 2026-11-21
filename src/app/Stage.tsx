@@ -493,7 +493,7 @@ function TextBar({
             {...keep}
             onClick={() => insertTag('box', theme)}
           >
-            ①
+            <TagIcon solid />
           </button>
           <button
             type="button"
@@ -504,7 +504,7 @@ function TextBar({
             {...keep}
             onClick={() => insertTag('outline', theme)}
           >
-            ◻1
+            <TagIcon />
           </button>
           <button
             type="button"
@@ -520,6 +520,64 @@ function TextBar({
         </>
       )}
     </div>
+  );
+}
+
+/** Biểu tượng nút ô số (0.10.26): khối đặc / khối rỗng, chữ T ở trong. */
+function TagIcon({ solid }: { solid?: boolean }) {
+  const id = solid ? 'tagicon-solid' : 'tagicon-outline';
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      aria-hidden="true"
+      data-solid={solid ? '1' : '0'}
+    >
+      {solid && (
+        <mask id={id}>
+          <rect width="18" height="18" fill="white" />
+          <path
+            d="M5 5.5h8M9 5.5v7.5"
+            stroke="black"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </mask>
+      )}
+      {solid ? (
+        <rect
+          x="1.5"
+          y="1.5"
+          width="15"
+          height="15"
+          rx="4"
+          fill="currentColor"
+          mask={`url(#${id})`}
+        />
+      ) : (
+        <>
+          <rect
+            x="2.2"
+            y="2.2"
+            width="13.6"
+            height="13.6"
+            rx="3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M5.5 6h7M9 6v6.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </>
+      )}
+    </svg>
   );
 }
 

@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.26: Quick menu phần trong card + icon ô số (phiên 39, 21/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint` sạch)
+- **Quick menu phần trong card** (`partItems`, `src/app/quickItems.tsx`; cả Content Card và Quiz Card, chỉ hiện khi chọn được phần): phần **Ảnh / Khung Hình** có Đổi ảnh… (icon `image`), Tỉ lệ (Content Card, icon `ratio`), Chỉnh khung ảnh; phần **Nút nghe / Nút Audio** có + Audio / Đổi audio… (icon `volume`) và Nghe thử; phần **Text** có Sửa chữ (icon `text`) và **không** có cỡ chữ (−A A +A, vai trò chữ). Tắt phần và ← Card / ← Quiz giữ nguyên.
+- **Icon ô số** (`TagIcon`, `src/app/Stage.tsx`): "Ô số đặc" = khối đặc chữ T khoét; "Ô số viền" = khối rỗng chữ T. "(a)" giữ nguyên.
+- **Tự quyết:** (1) card chỉ có dữ liệu ảnh / âm / chữ, không có màu nền, hình dạng, căn, màu riêng từng phần nên Quick menu phần chỉ có nút mà dữ liệu hỗ trợ (không thêm trường mới); (2) Nghe thử của Nút nghe chỉ khi đã có tệp; không có tệp thì chưa có nút (máy đọc Tiêu đề như cũ); (3) tải ảnh / audio bật luôn phần đó (`parts[phần] = true`).
+- **Kiểm:** thêm `e2e/m10-quick-card.spec.ts` (ảnh và text trong card). Chưa viết kiểm cho nút Audio và Quiz Card.
+
 ## Thảo luận sau đóng phiên 39 (21/11/2026; CHƯA CODE; chờ lệnh "code" cho `0.10.26`)
 - **Người dùng (1):** chỉnh Quick menu của **Khung hình (ảnh)**, **nút Audio** và **Text** khi nằm **trong card** cho giống Quick menu của chính các đối tượng đó khi là khối độc lập (`imageItems`, `previewItem` / audio, `textItems` ở `src/app/quickItems.tsx`; hiện card dùng `cardItems` / `quizCardItems` / `partItems`). Riêng Text trong card: **chỉ không cho chỉnh cỡ chữ** (−A, A, +A / vai trò chữ); các mục khác giống Text độc lập.
 - **Người dùng (2), đã làm rõ bằng ảnh:** là hai nút trên thanh định dạng chữ khi sửa Text (`src/app/Stage.tsx` ~dòng 495–512): "Ô số đặc" (`tag-box`, hiện ký tự ①) và "Ô số viền" (`tag-outline`, hiện ◻1) tạo chữ **đặc nền** và **rỗng nền**. Đổi hai nút thành **icon hình khối đặc và khối rỗng, có chữ T ở trong**. Nút "(a)" (ô đáp án) giữ nguyên.

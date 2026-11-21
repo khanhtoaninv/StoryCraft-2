@@ -7,7 +7,7 @@ import { childrenOf, findObj, isFrameImage, rootBlockOf, typeName } from '../cor
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import type { ImageItem, ImageRatio, Obj, ObjStyle, Layer } from '../core/types';
-import { FORM_PARTS, type CardData } from '../lecture/card/model';
+import { FORM_PARTS, IMG_RATIOS, setPath, type CardData } from '../lecture/card/model';
 import { isQuizType, optNeedsPic, type QuizData } from '../lecture/card/quiz';
 import { newQuestion, QUIZ_PARTS, quizPreset, variantOf } from '../lecture/card/quizModel';
 import { ENTER_FX, PRESS_FX } from '../lecture/fx';
@@ -54,6 +54,7 @@ import {
   setImageItem,
   setImageRatio,
   setImageShape,
+  setCardPath,
   setLayout,
   setProps,
   setStyle,
@@ -1471,7 +1472,10 @@ function cardItems(o: Obj, part: string | null): { kind: string; items: QItem[] 
   if (part)
     return {
       kind: 'card-part',
-      items: [...partItems(o, part, def?.label ?? part, !!def), ...later(cardItems(o, null).items)],
+      items: [
+        ...partItems(o, part, def?.label ?? part, !!def, def?.kind),
+        ...later(cardItems(o, null).items),
+      ],
     };
   const items: QItem[] = [
     {
@@ -1502,16 +1506,96 @@ function cardItems(o: Obj, part: string | null): { kind: string; items: QItem[] 
 }
 
 /** Một phần của card / quiz đang chọn: sửa chữ, tắt phần, về card. */
-function partItems(o: Obj, part: string, label: string, switchable: boolean): QItem[] {
+/**
+ * Phần của card / quiz đang chọn (0.10.26): Khung hình, Nút Audio, Text trong card dùng cùng nút, biểu tượng và
+ * thứ tự như khi là khối độc lập (`imageItems`, `textItems`, `previewItem`), trừ cỡ chữ (−A A +A) của Text.
+ * Chỉ có nút mà dữ liệu card hỗ trợ (card không có màu nền / hình dạng riêng từng phần).
+ */
+function partItems(
+  o: Obj,
+  part: string,
+  label: string,
+  switchable: boolean,
+  kind?: string,
+): QItem[] {
   const textEl = () =>
     document.querySelector<HTMLElement>(
       `[data-testid="canvas"] [data-oid="${CSS.escape(o.id)}"] [data-part="${CSS.escape(part)}"] [data-edit], [data-testid="canvas"] [data-oid="${CSS.escape(o.id)}"] [data-edit][data-part="${CSS.escape(part)}"]`,
     );
   const items: QItem[] = [];
+  const quiz = o.type === 'quizCard';
+  const at = Math.max(0, store.getState().shown[o.id] ?? 0);
+  const base = quiz ? `questions.${at}.media` : 'media';
+  const imgPath = `${base}.img`;
+  const audPath = quiz ? `${base}.audio` : 'media.aud';
+  const data = (quiz ? o.quiz : o.card) as unknown as Record<string, unknown> | undefined;
+  const dig = (path: string) =>
+    path
+      .split('.')
+      .reduce<unknown>((c, k) => (c as Record<string, unknown> | undefined)?.[k], data);
+  const upload = (type: 'image' | 'audio', path: string, what: string, partKey: string) =>
+    pickFile(`${type}/*`, (f) =>
+      attachAsset(f, type, what, o.id, (d, ref) => {
+        const dd = (d.type === 'quizCard' ? d.quiz : d.card) as unknown as Record<string, unknown>;
+        setPath(dd, path, ref);
+        const c = dd as { parts?: Record<string, boolean> };
+        c.parts = { ...(c.parts ?? {}), [partKey]: true };
+      }),
+    );
+  if (kind === 'img') {
+    const src = dig(imgPath);
+    items.push({
+      id: 'changeImage',
+      icon: 'image',
+      label: src ? 'Đổi ảnh…' : 'Tải ảnh lên…',
+      prio: 1,
+      run: () => upload('image', imgPath, 'Đổi ảnh', part),
+    });
+    if (!quiz) {
+      const ratio = (o.card as unknown as CardData).ratio ?? '';
+      items.push({
+        id: 'ratio',
+        label: 'Tỉ lệ',
+        icon: 'ratio',
+        title: `Tỉ lệ hình: ${ratio || 'theo mẫu'}`,
+        prio: 1,
+        pop: pop((close) => (
+          <Choices
+            close={close}
+            list={IMG_RATIOS.map((r) => ({
+              label: r,
+              pressed: ratio === r,
+              run: () => setCardPath(o.id, 'ratio', r),
+            }))}
+          />
+        )),
+      });
+    }
+    if (src)
+      items.push({
+        id: 'crop',
+        label: 'Chỉnh khung ảnh',
+        prio: 4,
+        run: () => store.select([o.id], { cropping: o.id, part: 'img' }),
+      });
+  }
+  if (kind === 'audio') {
+    items.push({
+      id: 'imageAudio',
+      icon: 'volume',
+      label: dig(audPath) ? 'Đổi audio…' : '+ Audio',
+      title: 'Tải audio cho nút này',
+      prio: 1,
+      run: () => upload('audio', audPath, 'Đổi audio', part),
+    });
+    const ref = dig(audPath);
+    if (typeof ref === 'string' && ref) items.push(...previewItem(o, 2, ref));
+  }
   if (textEl())
     items.push({
       id: 'editPart',
       label: 'Sửa chữ',
+      icon: 'text',
       prio: 1,
       run: () => {
         const el = textEl();
@@ -1595,7 +1679,7 @@ function quizCardItems(
     return {
       kind: 'card-part',
       items: [
-        ...partItems(o, part, def?.label ?? part, !!def),
+        ...partItems(o, part, def?.label ?? part, !!def, def?.kind),
         ...later(quizCardItems(o, null, shown).items),
       ],
     };
