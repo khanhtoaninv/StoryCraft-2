@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.3 (21/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.4 (21/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -9,7 +9,7 @@ Gói tài liệu đi kèm (cùng thư mục):
 | `KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md` | Kiến trúc hệ thống và chuẩn sự kiện học tập (viết ở mốc 8; chưa có) |
 | `WIREFRAME.md` | Bố cục các màn hình chính (màn soạn, Panel, Menu Layer, thư viện card) |
 | `CARD-QUIZ-CHI-TIET.md` | Chi tiết từng dạng Content Card và Quiz Card: phần, mẫu, dữ liệu, hành vi chấm |
-| `theme-mac-dinh.json` | Theme mặc định đầy đủ giá trị |
+| `theme-mac-dinh.json` | Theme mặc định (Soft Mono, từ bản 2.4) đầy đủ giá trị |
 | `schema/course.schema.json` | JSON Schema của course |
 | `vi-du/course-mau.json` | Course mẫu hợp lệ, dùng làm dữ liệu kiểm thử |
 | `CLAUDE.md`, `README.md` | Cách làm việc với repo; cách chạy |
@@ -640,6 +640,13 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 - **Bộ màu (bản 1.11):** menu Theme có mục Bộ màu: 6 bộ có sẵn và "Tự chọn màu chủ đạo" (sinh màu phụ / nhấn bằng xoay sắc độ 150° / 40°). Bộ màu ghi đè token màu của theme course và lưu tên bộ ở `theme.palette`; "Mặc định" lấy đúng màu của theme mặc định; màu thưởng, đúng, sai giữ cố định (đạt 4,5 : 1). Đổi bộ màu hỏi như đổi theme.
 - Nhập / xuất theme dạng tệp JSON; khi nhập PHẢI kiểm hợp lệ (đủ khóa bắt buộc, kiểu giá trị, tương phản chữ / nền đạt mức tối thiểu); thiếu khóa thì lấy theme mặc định.
 - Cảnh báo chữ nhỏ khi chiếu: dưới ngưỡng (24 px ở khung 1080) thì báo khi soạn.
+- **Theme có sẵn (bản 2.4):**
+  | Theme | id | Vai trò | Nét chính |
+  |---|---|---|---|
+  | **Soft Mono** | `soft-mono` | **Mặc định** cho course mới; `theme-mac-dinh.json` | Trung tính, cùng tinh thần UI app (§9) nhưng là bộ token riêng của bài giảng (§1.2): nền xám nhạt, thẻ trắng, chữ và nút chính gần đen, một màu nhấn xanh; font **Inter**; màu thưởng / đúng / sai **làm mềm** (vẫn đạt 4,5 : 1). Bo, viền, bóng, chuyển động giữ như Ấm áp. |
+  | **Ấm áp** | `default` | Lựa chọn | Theme mặc định cũ (đến bản 2.3): nền kem, Nunito, chính xanh, màu rõ cho tiểu học. Giữ `id` cũ để course đã có không bị hỏi "Cập nhật theme". |
+  | Biển đêm | `ocean` | Lựa chọn (theme kiểm đổi theme) | Nền xanh đậm, Lexend. |
+- "Thiếu khóa thì lấy theme mặc định" và bộ màu "Mặc định" từ bản 2.4 nghĩa là Soft Mono.
 - Hiệu ứng tôn trọng `prefers-reduced-motion`, trừ khi người dùng chọn "Không giảm" ở tùy chọn **Giảm chuyển động** của app (mục 10.2).
 
 ---

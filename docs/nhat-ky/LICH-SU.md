@@ -2,6 +2,33 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Phiên 37: theme bài giảng mặc định Soft Mono, theme cũ thành "Ấm áp" (21/11/2026; thảo luận, CHƯA CODE, không đổi phiên bản `0.10.17`; ĐÃ DUYỆT, đã áp `SPEC.md` §7.4 bản 2.4)
+Người dùng chốt:
+1. Mức giống UI app: (a) bảng màu trung tính + (c) font Inter. Không đổi hình khối (bo, viền, bóng, chuyển động giữ như theme cũ).
+2. Phong cách trung tính; màu thưởng / đúng / sai làm mềm.
+3. Theme cũ thành theme lựa chọn tên **Ấm áp**.
+4. Thêm theme `soft-mono`, đặt làm mặc định cho course mới. Đồng ý sửa đặc tả.
+
+### Đề nghị sửa đặc tả (ĐÃ DUYỆT, ĐÃ ÁP bản 2.4)
+- §7.4 thêm bảng "Theme có sẵn": Soft Mono (`soft-mono`, mặc định), Ấm áp (`default`, lựa chọn), Biển đêm (`ocean`). "Thiếu khóa lấy theme mặc định" và bộ màu "Mặc định" nay là Soft Mono. Bảng tệp đầu SPEC: `theme-mac-dinh.json` là Soft Mono.
+
+### Tự quyết (chờ duyệt khi code)
+1. **Ấm áp giữ `id: "default"`, `version: 1`**, chỉ đổi `name` → "Ấm áp": course đã có (bản sao theme `default`) không bị hỏi "Cập nhật theme" và không đổi giao diện. Tên hiện ở menu Theme lấy theo theme có sẵn cùng `id` (bản sao cũ vẫn ghi "Mặc định"). Không đổi schema, không tăng `formatVersion`.
+2. **Tệp:** `docs/theme-mac-dinh.json` chứa Soft Mono (SPEC gọi tệp này là theme mặc định); Ấm áp chuyển sang `src/lecture/themes/am-ap.json`. `DEFAULT_THEME` = Soft Mono; thứ tự menu: Soft Mono, Ấm áp, Biển đêm.
+3. **Giá trị Soft Mono đề xuất** (tương phản đo theo WCAG):
+   - `paper #F4F4F5`, `card #FFFFFF`, `line #E4E4E7`, `overlay #000000`; `ink #18181B` (16,1 trên paper), `muted #52525B` (7,0).
+   - `primary #18181B` / `onPrimary #FFFFFF` (17,7); `secondary #3F3F46` / trắng (10,4); `accent #0A6FB8` / trắng (5,3; 4,8 trên paper): một màu nhấn xanh, tối hơn `ui.accent` để đạt 4,5 với chữ.
+   - Làm mềm: `reward #F2C14E` / `onReward #18181B` (10,6); `success #2F7D55` / trắng (5,0); `danger #B54848` / trắng (5,3).
+   - `font.heading/body/quiz = Inter`; `weight` heading 700, body 500, button 600, quiz 700 (Inter đậm 800 nặng hơn Nunito). Còn lại (text, space, radius, border, shadow, button, image, card, frame, quiz, lesson, motion, scene) chép từ Ấm áp.
+   - Inter đã có trong app (gói font của UI); theme bài giảng tham chiếu tên font, không dùng biến `--ui-*` (§1.2).
+4. **Bộ màu:** bộ "Mặc định" = màu Soft Mono. Màu thưởng / đúng / sai của các bộ khác giữ cố định như hiện nay (`palette.ts`). Hỏi lại: có thêm bộ màu "Ấm áp" vào danh sách 6 bộ không.
+5. **Course mẫu, mẫu dựng sẵn, test:** course mới và mẫu lấy Soft Mono; `course-mau.json` giữ theme hiện có (dữ liệu kiểm). Kiểm đổi theme (`m4-theme`) và kiểm tương phản theme chạy lại cho cả ba theme; ảnh so (`toMatchSnapshot`) có thể phải chụp lại.
+
+### Kế hoạch code (một đợt, `0.10.18`; đợt 11–13 lùi thành `0.10.19`–`0.10.21`)
+- Tạo `am-ap.json`, viết Soft Mono vào `theme-mac-dinh.json`, cập nhật `BUILTIN_THEMES`, `palette.ts` (bộ Mặc định), nơi tạo course mới; tên theme theo `id`.
+- Kiểm: `theme.test.ts` (đủ khóa, tương phản cho mọi theme có sẵn, course mới dùng `soft-mono`, course cũ `default` không bị hỏi cập nhật), e2e menu Theme có Ấm áp và đổi qua lại.
+- Lịch sử: 21/11/2026 (phiên 37): chốt theme bài giảng mặc định Soft Mono, theme cũ thành Ấm áp; áp SPEC §7.4 bản 2.4; chưa code (vẫn `0.10.17`).
+
 ## Đợt 0.10.15–0.10.17: chuyển UI app sang Soft Mono (phiên 36, 21/11/2026; lệnh "Code tất cả các đợt để thực hiện chuyển đổi ui cho app"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 658/658, trình duyệt 580/580; ĐÃ DUYỆT 6 tự quyết, đã áp `SPEC.md` §9.3 và skill)
 Theo kế hoạch đã duyệt ở mục "Phiên 36" bên dưới; 3 commit, mỗi đợt một số phiên bản.
 - **`0.10.15` token / font / khung:** `src/ui/tokens.css` theo SPEC §9.3 bản 2.3 (thêm `primary`, `onPrimary`, `surfaceHover`, `borderStrong`, `accentSoft`, `dangerSoft`, `onAccent`, `scrim`, `shadowPop`, `radius-xs/lg/pill`, `gap`, `ctlH`, `size-lg`; bỏ `accentStrong`, `accentText`; `focus` = `accent`; `rowH` 32, `topH` 52, `dur` 150 ms; màu loại text / card / quiz / image theo skill). Inter (`@fontsource-variable/inter` 5.2.8) thay Plus Jakarta (gỡ gói). Khung: `.shell` nền `bg`, lề + khe 8; thanh trên, thanh bên, khối giữa, Panel là khối nổi bo 14; vạch kéo đổi rộng nằm trong khe 8 (di chuột hiện vạch nhấn 2 px); sân khấu nền `surfaceAlt`; thanh bên hàng 32, bo 8, mục chọn nền `selection` + đậm 600; tiêu đề mục (`region-title`, Trash) viết thường, đậm 500.
