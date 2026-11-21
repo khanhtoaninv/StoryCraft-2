@@ -5,18 +5,19 @@
 
 ## Bàn giao
 - **Phiên bản app:** `0.10.25` (header nền khung + tên Task cả khi soạn, vai trò Tiêu đề 1, bỏ lớp mờ; sửa 2 kiểm đỏ). **Chưa chạy test.** Bản trước `0.10.24`: đơn vị 708/710, trình duyệt 612/613 (2 đỏ đã sửa ở `0.10.25`).
-- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
-- **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
+- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–24 đã code (`0.10.1`–`0.10.25`); còn chạy test `0.10.25`, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
+- **Việc gần nhất (phiên 39, 21/11/2026):** `0.10.22`–`0.10.25` (header chung, cỡ chữ card, phóng Block cấp 2, phóng ảnh card / Quiz, nút Submit, header soạn cùng nền + tên Task Tiêu đề 1). Đã đẩy và gộp `main` (`baf20d2`). Chi tiết: `LICH-SU.md` "Đợt 0.10.25" … "0.10.22".
 
 ## Việc dở dang (bước kế tiếp)
 0. **`0.10.25` chưa chạy test** (lệnh "chạy test"): sửa `card.css` (`#000`), `e2e/m10-anh-card.spec.ts` (bật phần ảnh đầu câu), kiểm mới ca soạn trong `m10-header-co-chu`. Rồi xem tay header, nút phóng, ảnh card, nút Submit.
-1. **Đã chạy test `0.10.21` xanh** (không kiểm cũ nào vỡ). Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
-2. **Xem tay `0.10.21`:** Panel layer / Task mục "Chữ" (Mật độ, Chuẩn hóa chữ); dấu "!" báo tràn; Task chung A− / A+; Menu course › Chuẩn hóa chữ cả course; Ctrl K; mẫu Task mới có vai trò.
+1. Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
+2. **Xem tay:** header (soạn + dạy, không lớp mờ), nút Aa, nút phóng Block cấp 2, ảnh card / Quiz, cỡ chữ card, nút Submit; Panel "Chữ" (Mật độ, Chuẩn hóa chữ); mẫu Task mới.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
 4. **Xem tay `0.10.19`–`0.10.20`**, Soft Mono, kiểm tay `0.10.3`–`0.10.13`, kiểm tay B rồi duyệt đóng mốc 10.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.25** (phiên 39): không tự quyết mới; header soạn dùng thanh header trong suốt.
 - **Đợt 0.10.24** (phiên 39): 5 tự quyết (Task chung chỉ tên; ảnh thẻ ghép là ảnh đáp án; đổi Task khi khung phóng mở; `:where` cho nút Quiz; ngưỡng Panel).
 - **Đợt 0.10.23** (phiên 39): 1 tự quyết (nút phóng to che nội dung khi Block nhỏ).
 - **Đợt 0.10.22** (phiên 39): 10 tự quyết mới khi code; đề nghị sửa đặc tả §3, §6.11, §6.12, §7.5, card.
