@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận sau đóng phiên 39 (21/11/2026; CHƯA CODE; chờ lệnh "code" cho `0.10.26`)
+- **Người dùng (1):** chỉnh Quick menu của **Khung hình (ảnh)**, **nút Audio** và **Text** khi nằm **trong card** cho giống Quick menu của chính các đối tượng đó khi là khối độc lập (`imageItems`, `previewItem` / audio, `textItems` ở `src/app/quickItems.tsx`; hiện card dùng `cardItems` / `quizCardItems` / `partItems`). Riêng Text trong card: **chỉ không cho chỉnh cỡ chữ** (−A, A, +A / vai trò chữ); các mục khác giống Text độc lập.
+- **Người dùng (2):** icon trong Quick menu khối Text: các icon "khối đặc" và "khối rỗng" (nền khung chữ có / không nền) đổi thành **hình khối đặc và hình khối rỗng có chữ T ở trong** cho trực quan.
+- Điểm cần xác nhận: xem tin trả lời cùng phiên.
+
 ## Đợt 0.10.25: header khi soạn cùng nền khung + tên Task, Tiêu đề 1, sửa 2 kiểm đỏ (phiên 39, 21/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
 - **Header khi soạn:** bỏ lớp mờ phủ header; vẽ cùng thanh header như khi dạy (nền trong suốt = nền khung, gạch dưới `line`, `pointer-events: none`) kèm tên Task hiện hành; Lesson plan / Take note đang soạn thì không có tên. Course cũ (không header) vẫn giữ vùng mờ quanh menu nổi.
 - **Tên:** đúng như khai báo ở Panel (bỏ nhánh "Task n" tự sinh vì app đã đặt tên mặc định); vai trò chữ Tiêu đề 1 (`headerFonts` dùng `h1`, course không thang chữ dùng `docSizes.h1`).
