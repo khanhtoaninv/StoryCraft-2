@@ -21,6 +21,10 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 - **Người dùng đồng ý cả 3 đề xuất:** (1) luồng Gen giữ chữ gốc + định dạng của người soạn, chỉ lấy thời gian từ Whisper ghép theo từ; (2) ba chế độ Đoạn / Câu / Từ **loại trừ nhau** (mỗi card chọn một; nút loa luôn phát cả đoạn); (3) **bỏ** ý mở "Từ mới" thành Task chung, dùng khung nổi nhỏ có nút phóng toàn màn hình (§10.4). **Còn phân vân:** khung cuộn là **toàn card** hay **chỉ phần text**; tôi đề xuất chỉ phần text (ảnh, nhãn, tiêu đề, nút audio đứng yên).
 
+- **Người dùng chốt (phiên 39):** (1) khung cuộn **chỉ phần text** (ảnh, nhãn, tiêu đề, nút loa đứng yên); (2) **tự phát đúng Đoạn / Câu theo mốc thời gian** (`t0`/`t1` từ script, nhảy tới `t0`, dừng ở `t1`; tô vàng và tự cuộn theo); (3) **nguồn mốc thời gian:** *Gen audio* = gen **cả bài một lần** (cách 2) rồi Whisper căn từng từ vào chữ gốc; *Tải lên* = Whisper Tạo script (cách 3). **Không** gen từng câu riêng rồi ghép (cách 1), để **giọng đọc nhất quán trong cả bài**.
+- **Rủi ro cần xử lý khi code (cách 2):** Whisper và chữ gốc lệch ở số / ký hiệu ("759.500"), từ bỏ sót hoặc đọc sai → khớp tuần tự theo từ đã chuẩn hóa, đánh dấu chỗ không khớp để người soạn sửa; cân nhắc bước "Chỉnh mốc" kéo ranh giới bằng tay. Ranh giới câu lấy từ `sentenceSpans` (`src/core/sharedTask.ts`), đoạn lấy theo xuống dòng.
+- **Đề nghị sửa đặc tả (khi code):** §12.4 / §10.4: Card Đọc (3 chế độ Đoạn / Câu / Từ, khung cuộn riêng phần text, khung nổi "Từ mới"); Gen audio giữ chữ gốc và lấy mốc từ Whisper ghép theo từ.
+
 ## Kết quả chạy test `0.10.26` (phiên 39, 21/11/2026)
 - Đơn vị 709/710 (đỏ duy nhất: `process.test.ts` giữ dưới 6 KB, do `TRANG-THAI.md` 6215 byte; đã rút còn 5806, chạy lại đạt). Trình duyệt 614/616, 2 đỏ: `m10-anh-card.spec.ts:60` (ảnh đầu câu Quiz không hiện khi dạy, nguyên nhân chưa rõ) và `m10-header-co-chu.spec.ts:90` (không thấy `lesson-header` trong canvas khi soạn; nghi sai giả định của kiểm). `m10-quick-card.spec.ts` đạt. Chưa sửa vì chưa có lệnh "code".
 
