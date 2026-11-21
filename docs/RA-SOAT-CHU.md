@@ -186,3 +186,50 @@ Quy tắc 10-20-30 (Guy Kawasaki): chữ ≥ 30 pt; nhiều nguồn: thân ≥ 2
 Khoảng dòng theo Apple: tiêu đề ≈ 1,2, thân ≈ 1,3 (22 / 17), chữ nhỏ ≈ 1,35. Chỉ 2 font của theme (tiêu đề, thân).
 
 So với mục 8.1: thang này gọn hơn (Tiêu đề Task 53 thay 64, thân 32 thay 36), bám tỉ lệ Apple; mục 8.2–8.6 (mật độ, nút "Chuẩn hóa chữ", chỉnh tay, dữ liệu) giữ nguyên.
+
+## 10. Kịch bản chuẩn hóa (phiên 38, bản nháp để thảo luận)
+
+Ý người dùng: không phải trang nào cũng chuẩn hóa theo vai trò. Trang chỉ có vài đối tượng (nút…) thì cỡ chữ theo **kích thước đối tượng chứa** (XS–XL) hoặc **tự do**. Cần bộ kịch bản để nhất quán trong toàn course, toàn trang.
+
+### 10.1 Mô hình tham chiếu
+- **PowerPoint / Keynote / Google Slides:** slide master có ô giữ chỗ (tiêu đề, thân) lấy kiểu từ theme; hộp chữ tự do không theo; "Autofit" co **cả ô** khi tràn.
+- **Apple:** chữ trong văn bản dùng **text style** (vai trò); chữ trong điều khiển (nút) theo **cỡ điều khiển** (mini / small / regular / large), cỡ chữ đi kèm cỡ nút.
+- **Figma:** chữ "Fixed / Auto height / Auto width"; cỡ chữ lấy từ text style của thư viện.
+
+### 10.2 Ba chế độ cỡ chữ (mỗi chữ thuộc đúng một chế độ)
+| Chế độ | Khi nào | Cỡ tính thế nào | Chuẩn hóa làm gì |
+|---|---|---|---|
+| **1. Theo vai trò** | chữ thuộc **dòng nội dung** của trang: Task, Note, phần trong card, slide dạng tài liệu | thang vai trò của course × mật độ trang | gán vai trò, đưa về thang, chọn mật độ |
+| **2. Theo khung chứa** | chữ **gắn vào một khối có cỡ riêng**: Nút, chữ trên Hình, mặt Flashcard, ô màu / ô ảnh Quiz, nhãn icon, chip | XS / S / M / L / XL = tỉ lệ theo cạnh ngắn khối, rồi **bắt về bậc gần nhất của thang course** | đặt cỡ theo khối; các khối anh em cùng loại (hàng nút, các ô đáp án) cùng một cỡ = cỡ nhỏ nhất vừa mọi khối |
+| **3. Tự do** | chữ trang trí, tiêu đề kiểu poster, một chữ lớn giữa slide | người soạn đặt | không đụng; chỉ báo nếu dưới 24 |
+
+Điểm nhất quán chung: **mọi cỡ đều rơi vào bậc của một thang duy nhất của course** (24, 28, 30, 32, 38, 41, 53, 64, 96…), kể cả chế độ 2. Ba chế độ chỉ khác ở cách chọn bậc.
+
+### 10.3 Ba tầng
+- **Course:** một thang (theme `type.*`: gốc, hệ số vai trò, bậc), 2 font, sàn 24.
+- **Trang** (slide / layer / Task / Task chung / Note): mật độ (chỉ áp chế độ 1); cùng vai trò cùng cỡ trong trang; anh em cùng loại cùng cỡ (chế độ 2).
+- **Đối tượng:** chỉnh tay (chấm "chỉnh riêng"); chuẩn hóa hỏi giữ hay bỏ.
+
+### 10.4 Nhận biết tự động
+- **Loại trang:** Task, Task chung, Note, Script, Take note = trang tài liệu. Slide / layer thường: có Block dàn trang hoặc từ 3 chữ trở lên nối thành dòng đọc = trang tài liệu; còn lại = trang tự do (chữ chưa có vai trò giữ chế độ 3, nút ở chế độ 2).
+- **Chế độ của chữ:** Text trong Block = 1; Nút, chữ trên Hình, phần "khối" của card (mặt Flashcard, ô màu, số lớn) = 2; Text tự do trên trang tự do = 3.
+- **Vai trò** (chế độ 1): Text đầu tiên ở khối tiêu đề → Tiêu đề Task; Text nghiêng / khối "Lệnh" → Lệnh; Text trong Block nội dung → Thân; phần card theo tên phần (tiêu đề → Tiêu đề 2, mô tả → Thân, nhãn → Nhãn, Submit → Nút…).
+
+### 10.5 Bảng kịch bản
+| # | Tình huống | Chế độ | Kết quả chuẩn hóa |
+|---|---|---|---|
+| K1 | Task nhiều đối tượng (Text + card + Quiz) | 1 (+2 cho nút, ô) | vai trò + một mật độ cho cả Task; card trong Task theo mật độ Task |
+| K2 | Task chung hiện khung nổi / ghim cạnh / thay khung | 1 | mật độ riêng tính theo bề rộng khung đang hiện (ghim hẹp thì co) |
+| K3 | Slide thường: tiêu đề + 1–3 nút | 3 cho tiêu đề tự do / 2 cho nút | tiêu đề giữ (hoặc gán Tiêu đề lớn nếu người soạn chọn); hàng nút cùng cỡ theo khối |
+| K4 | Nút đứng riêng | 2 | cỡ theo chiều cao nút, bắt về bậc |
+| K5 | Chữ trên Hình, Flashcard, ô màu 2 × 2 | 2 | vừa khối, các ô cùng card cùng cỡ |
+| K6 | Card đứng riêng (không trong Task) | 1 bên trong card | vai trò × hệ số cỡ card (`scale` hiện có = mật độ riêng của card) |
+| K7 | Quiz đối tượng, FreeQuiz | 1 (câu hỏi, đáp án chữ) / 2 (ô đáp án, nút) | như K1 |
+| K8 | Note, Script, Take note | 1 | vai trò; A− / A+ = mật độ của khung |
+| K9 | Nhãn trong dòng ([1], (a), Task n) | theo chữ quanh nó | không cỡ riêng (em) |
+| K10 | Chữ trang trí, WordArt | 3 | không đụng |
+| K11 | Khung Link, menu Task, nút loa | giao diện vỏ | vào thang (bỏ px cứng) |
+| K12 | Màn nhỏ khi dạy | cả trang | (để sau) mật độ cộng thêm theo màn |
+
+### 10.6 Nút "Chuẩn hóa chữ": phạm vi
+Đối tượng / Task / Bài học / Course. Ở mỗi phạm vi: nhận biết chế độ → (1) gán vai trò, (2) đặt cỡ theo khối + đồng cỡ anh em, (3) bỏ qua; rồi chọn mật độ để không tràn. Có chỉnh tay thì hỏi giữ / bỏ. Một bước hoàn tác.
