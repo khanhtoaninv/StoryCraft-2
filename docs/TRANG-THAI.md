@@ -40,5 +40,5 @@
 - Phiên 36–37: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 38: nhánh `claude/pensive-mayer-8o1oht`; `0.10.21` đã đẩy và gộp `main` (`09af9db`); commit ghi kết quả test chưa đẩy.
+- Phiên 38: nhánh `claude/pensive-mayer-8o1oht`; mọi việc (`0.10.20`, `0.10.21`, kết quả test) đã đẩy và gộp `main` lúc đóng phiên.
 - Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. Mọi việc (SPEC bản 2.5, `0.10.19` đợt 11–13, sửa 3 kiểm) đã đẩy và gộp `main` lúc đóng phiên.
