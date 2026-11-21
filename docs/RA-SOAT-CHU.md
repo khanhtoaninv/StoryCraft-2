@@ -299,3 +299,23 @@ Chạy trên 40 mẫu Task + 40 layer card + 4 màn: (1) không chữ nào dư�
 
 ### 12.5 Kiểm bằng mắt
 Bảng so sánh (artifact "Kịch bản chuẩn hóa chữ") vẽ lại theo bản thang chốt; chiếu thật 1 bài mẫu, người dùng chấm từ hàng cuối.
+
+## 13. Cỡ gốc theo khoảng cách nhìn: AVIXA DISCAS (phiên 38)
+
+Nguồn: kết quả tìm kiếm về ANSI/INFOCOMM V202.01 (DISCAS) của AVIXA; trang gốc avixa.org bị chặn mạng ở phiên này, **chưa đọc văn bản chuẩn**.
+- Mức "quyết định cơ bản" (đọc được chữ): **chiều cao phần tử ≥ người xa nhất ÷ 200**; %EH = chiều cao phần tử / chiều cao ảnh. Trang tính bên thứ ba ghi 3 % cho slide bài giảng. Người xa nhất ≤ 8 lần chiều cao ảnh khi xem thụ động. Mức phân tích (ADM): IH = độ phân giải × người xa nhất ÷ 3438.
+- **Chưa rõ** "phần tử" là chiều cao chữ thường (x) hay chữ hoa: cần đọc bản chuẩn.
+
+Tính cho lớp học (font Inter: x = 0,546 em, chữ hoa = 0,727 em):
+| Phòng | Phần tử | Thân chữ nếu là chữ hoa | nếu là chữ x |
+|---|---|---|---|
+| TV 75", hàng cuối 7 m | 40 px | 56 | 74 |
+| Máy chiếu 100", 8 m | 35 px | 48 | 64 |
+| TV 65", 5 m | 33 px | 46 | 61 |
+| Laptop 15,6", 0,6 m | 17 px | 23 | 31 |
+
+Đối chiếu: PowerPoint khuyên thân ≥ 24 pt trên slide cao 540 pt = **48 px** ở khung 1080; quy tắc 10-20-30 là 30 pt = 60 px.
+
+**Kết luận, sửa đề xuất mục 9.5:** gốc 32 (theo iOS / tvOS, vốn cho màn nhìn gần hoặc TV 2–3 người) **quá nhỏ cho lớp học chiếu**. Đề xuất **gốc 48**; tỉ lệ ~1,25 mỗi bậc (theo tvOS): Phụ 36 · Nhãn 40 · Lệnh 44 · Thân 48 · Tiêu đề 3 60 · Tiêu đề 2 72 · Tiêu đề 1 90 · Tiêu đề lớn 120 (ở mật độ Vừa). Sàn theo vai trò (24–48), co phi tuyến α 0,6–1. Thang Text cũ (S 33, M 50, L 87, XL 120) thực ra gần chuẩn trình chiếu; lỗi chính là card dùng 24.
+- Đề xuất thêm: cỡ gốc là **cài đặt của course** ("Phòng học": chọn phòng mẫu hoặc nhập màn + hàng cuối, app gợi ý gốc theo DISCAS); app báo khi chữ dưới mức đọc được ở hàng cuối.
+- Trang so sánh bản 2 (artifact "Kịch bản chuẩn hóa chữ") có bộ tính DISCAS, chọn gốc 32 / 40 / 48 / 56, và chạy thuật toán thật: chọn mật độ lớn nhất không tràn (tính cả card bên trong, không ngắt giữa từ), chọn cỡ chữ trong khối (≤ 0,45 chiều cao, vừa bề ngang), đồng cỡ anh em.
