@@ -264,7 +264,7 @@
   border-radius: 50%;
   border: 0.08em solid var(--lc-line, currentColor);
   background: var(--lc-fill);
-  color: var(--lc-ink, #000);
+  color: var(--lc-ink, currentColor);
   cursor: zoom-in;
   opacity: 0.35;
   transition: opacity 0.15s ease;

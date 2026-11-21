@@ -23,13 +23,13 @@ export const hasHeader = (lesson: Layer | null | undefined) => !!lesson?.lesson?
 /** Chiều cao header (đơn vị logic đã nhân). */
 export const headerPx = (course: Course) => LESSON_HEADER * unit(course.frame);
 
-/** Cỡ chữ của hộp nhận diện (vai trò Nhãn) và của tên (vai trò Tiêu đề 3). */
+/** Cỡ chữ của hộp nhận diện (vai trò Nhãn) và của tên (vai trò Tiêu đề 1). */
 export function headerFonts(course: Course): { tag: number; name: number } {
   const u = unit(course.frame);
   const type = typeOf(course.theme);
-  if (type) return { tag: roleSize(type, 'label') * u, name: roleSize(type, 'h3') * u };
+  if (type) return { tag: roleSize(type, 'label') * u, name: roleSize(type, 'h1') * u };
   const d = docSizes(course);
-  return { tag: d.p * 0.85, name: d.h3 };
+  return { tag: d.p * 0.85, name: d.h1 };
 }
 
 /** Kiểu của thanh header: cao cố định, gạch dưới, ba vùng xếp ngang. */
@@ -44,7 +44,7 @@ export function headerStyle(course: Course, gap: number): CSSProperties {
   };
 }
 
-/** Tên của Task trên header (vai trò Tiêu đề 3, một dòng); 0.10.24: header không còn hộp `[Task x]`. */
+/** Tên của Task trên header (vai trò Tiêu đề 1, một dòng); 0.10.24: header không còn hộp `[Task x]`. */
 export function HeaderName({ course, name }: { course: Course; name: string }) {
   const theme = course.theme;
   return (

@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.24` (header chỉ tên, phóng Block cấp 2 phủ khung, phóng ảnh card / Quiz, sửa nút Submit). **Chưa chạy test.** Bản trước `0.10.23`: đơn vị 710/710, trình duyệt 609/609.
+- **Phiên bản app:** `0.10.25` (header nền khung + tên Task cả khi soạn, vai trò Tiêu đề 1, bỏ lớp mờ; sửa 2 kiểm đỏ). **Chưa chạy test.** Bản trước `0.10.24`: đơn vị 708/710, trình duyệt 612/613 (2 đỏ đã sửa ở `0.10.25`).
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
 - **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.10.24` chưa chạy test** (lệnh "chạy test"): kiểm mới `e2e/m10-anh-card.spec.ts`, sửa `m10-header-co-chu`, `headerCoChu.test.ts`. Rồi xem tay header, nút phóng, ảnh card, nút Submit.
+0. **`0.10.25` chưa chạy test** (lệnh "chạy test"): sửa `card.css` (`#000`), `e2e/m10-anh-card.spec.ts` (bật phần ảnh đầu câu), kiểm mới ca soạn trong `m10-header-co-chu`. Rồi xem tay header, nút phóng, ảnh card, nút Submit.
 1. **Đã chạy test `0.10.21` xanh** (không kiểm cũ nào vỡ). Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
 2. **Xem tay `0.10.21`:** Panel layer / Task mục "Chữ" (Mật độ, Chuẩn hóa chữ); dấu "!" báo tràn; Task chung A− / A+; Menu course › Chuẩn hóa chữ cả course; Ctrl K; mẫu Task mới có vai trò.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.

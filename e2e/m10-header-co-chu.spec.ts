@@ -1,7 +1,7 @@
 // Mốc 10 · đợt 20–23 (0.10.22, sửa 0.10.24; docs/KE-HOACH-HEADER-CO-CHU.md, KE-HOACH-HEADER-CO-CHU-2.md): header chung của Task / Lesson plan / Take note,
 // nút cỡ chữ "Aa" (A1–A4) khi dạy, phóng to Block. Course mẫu là course cũ (không header): bật bằng dữ liệu.
 import { expect, test, type Page } from './fixtures';
-import { editCourse, openSample } from './helpers';
+import { canvas, editCourse, openSample } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc không có kiểu ở phía kiểm */
 
@@ -85,6 +85,24 @@ test('đợt 20: header cao 96, chỉ còn tên Task (không hộp [Task x]), Fo
   await expect(frame(page).getByTestId('lesson-dim')).toBeVisible();
   await frame(page).getByTestId('lesson-focus').click();
   await expect(frame(page).getByTestId('lesson-dim')).toHaveCount(0);
+});
+
+test('0.10.25: khi soạn header cùng nền khung, có tên Task (không lớp mờ), tên theo vai trò Tiêu đề 1', async ({
+  page,
+}) => {
+  await newStyle(page, { type: true });
+  const head = canvas(page).getByTestId('lesson-header');
+  await expect(head).toBeVisible();
+  await expect(canvas(page).getByTestId('task-menu-zone')).toHaveCount(0);
+  expect(await head.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  const name = head.getByTestId('lesson-head-name');
+  await expect(name).toBeVisible();
+  await expect(name).not.toHaveText(/^\s*$/);
+  const fs = await name.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const h1 = await canvas(page)
+    .locator('[data-testid="lesson-shell"]')
+    .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(fs).toBeGreaterThan(h1);
 });
 
 test('đợt 20: course cũ giữ menu Task nổi, không có header', async ({ page }) => {

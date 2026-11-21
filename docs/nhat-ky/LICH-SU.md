@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.25: header khi soạn cùng nền khung + tên Task, Tiêu đề 1, sửa 2 kiểm đỏ (phiên 39, 21/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
+- **Header khi soạn:** bỏ lớp mờ phủ header; vẽ cùng thanh header như khi dạy (nền trong suốt = nền khung, gạch dưới `line`, `pointer-events: none`) kèm tên Task hiện hành; Lesson plan / Take note đang soạn thì không có tên. Course cũ (không header) vẫn giữ vùng mờ quanh menu nổi.
+- **Tên:** đúng như khai báo ở Panel (bỏ nhánh "Task n" tự sinh vì app đã đặt tên mặc định); vai trò chữ Tiêu đề 1 (`headerFonts` dùng `h1`, course không thang chữ dùng `docSizes.h1`).
+- **Sửa kiểm đỏ:** `card.css` `.lc-pic__zoom` bỏ `#000` dự phòng (dùng `currentColor`); `m10-anh-card.spec.ts` ca Quiz bật phần ảnh đầu câu (`quiz.parts.img`, mặc định tắt ở mẫu `choice-image`: nguyên nhân dự đoán, chưa chạy).
+- **Kiểm:** thêm ca soạn vào `e2e/m10-header-co-chu.spec.ts`.
+
 ## Thảo luận sau xem tay `0.10.24` (phiên 39, 21/11/2026; CHƯA CODE; chờ lệnh "code" cho `0.10.25`)
 - **Kết quả chạy test `0.10.24`:** trình duyệt 612 đạt, 1 đỏ (`m10-anh-card.spec.ts` dòng 60, ca Quiz Card ảnh đáp án / ảnh đầu câu, chưa xem nguyên nhân); đơn vị 1 đỏ ổn định (`tokensScan.test.ts`: `#000` dự phòng ở `card.css:265`, nút phóng ảnh đáp án) và 1 đỏ chập chờn lần đầu.
 - **Người dùng (ảnh màn soạn):** (1) màu nền header **chưa cùng màu** nền khung bài học (khi soạn thấy dải xám: dải mờ của vùng menu phủ cả header); (2) ở **cả chế độ soạn lẫn chế độ chiếu**, header phải có **tên Task đúng như khai báo ở Panel** (không số Task tự sinh), vai trò chữ của tên là **Tiêu đề 1** (hiện là Tiêu đề 3).

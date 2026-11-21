@@ -271,14 +271,11 @@ export function LessonShell({
   const infoOn = (id: LessonInfo) => (play ? play.info === id : editing === id);
   // Mốc 10 đợt 9: số chỉ đếm Task loại số; Task icon và Task chung mang icon (kế hoạch mục 4.2).
   const marks = taskMarks(tasks);
-  // Tên trên header (0.10.24): chỉ còn tên Task hiện hành (không hộp `[Task x]`; tên trống thì dùng nhãn "Task n").
+  // Tên trên header (0.10.25): tên Task hiện hành đúng như khai báo ở Panel (không số tự sinh), cả khi soạn lẫn khi dạy.
   // Lesson plan và Take note không có chữ ở header.
   const curAt = tasks.findIndex((t) => t.id === current);
-  const curMark = curAt >= 0 ? marks[curAt] : null;
   const headTitle =
-    !play || play.info || !curMark || curAt < 0
-      ? ''
-      : tasks[curAt].name.trim() || (curMark.kind === 'num' ? `Task ${curMark.n}` : curMark.label);
+    curAt < 0 || (play ? play.info : editing) ? '' : tasks[curAt].name.trim();
   const menuItems = play && (
     <>
       {/* Đồng hồ Task đã bỏ khỏi menu Task (0.10.12); sau này thuộc công cụ Trình chiếu. */}
@@ -374,23 +371,17 @@ export function LessonShell({
           );
         })}
       </div>
-      {/* Khi soạn (đồng bộ 10, D2.2): menu Task nổi đè góc phải trên khung nên tô mờ vùng đó để người soạn
-          tránh đặt nội dung ở đây. */}
+      {/* Khi soạn: course có header vẽ tên Task + gạch dưới (không lớp mờ, 0.10.25); course cũ không header
+          vẫn tô mờ vùng menu nổi để người soạn tránh đặt nội dung ở đây. */}
       {!play && head && (
         <div
-          className="lt-lesson__menuzone"
-          data-testid="task-menu-zone"
-          data-head="1"
-          aria-hidden="true"
-          style={{
-            left: box.x,
-            top: box.y,
-            width: box.w,
-            height: headH,
-            borderRadius: `${radius}px ${radius}px 0 0`,
-            background: colorOf(course.theme, 'overlay'),
-          }}
-        />
+          className="lt-lesson__header"
+          data-testid="lesson-header"
+          data-edit="1"
+          style={{ left: box.x, top: box.y, width: box.w, ...headerStyle(course, gap) }}
+        >
+          {headTitle && <HeaderName course={course} name={headTitle} />}
+        </div>
       )}
       {!play && !head && (
         <div

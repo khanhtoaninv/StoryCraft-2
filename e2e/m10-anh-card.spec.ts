@@ -68,6 +68,7 @@ test('Quiz Card: ảnh đáp án có nút phóng riêng, bấm ảnh vẫn là c
     `${IMG}
      for (const sc of d.scenes) for (const sl of sc.slides) for (const l of sl.layers)
        for (const o of l.objects) if (o.type === 'quizCard') {
+         o.quiz.parts = { ...(o.quiz.parts || {}), img: true };
          const q = o.quiz.questions[0];
          q.media = { ...(q.media || {}), img: 'asset:i_a' };
          for (const op of q.options) op.img = 'asset:i_a';
