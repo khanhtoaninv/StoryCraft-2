@@ -256,3 +256,46 @@ So với mục 8.1: thang này gọn hơn (Tiêu đề Task 53 thay 64, thân 32
 **Chung: khoảng 6,5 / 10.** Khung ý tưởng (3 chế độ, 3 tầng, một thang) vững; thiếu chi tiết kỹ thuật và chưa kiểm bằng mắt trên máy chiếu thật.
 
 **Việc để nâng lên ≥ 8:** chọn tỉ lệ theo tvOS (hoặc tỉ lệ giữa iOS và tvOS) và đo trên máy chiếu; mật độ co phi tuyến và sàn theo bậc (Phụ 24, Thân 26, Lệnh 25…) để không dồn bậc; tracking, khoảng dòng theo bảng Apple; hệ số theo font của theme; bổ sung kịch bản 1–13 ở trên vào bảng 10.5.
+
+## 12. Bổ sung để nâng mọi tiêu chí lên 9 (phiên 38, đề xuất)
+
+### 12.1 Độ chuẩn
+| Tiêu chí (điểm hiện tại) | Bổ sung | Cách kiểm |
+|---|---|---|
+| Tỉ lệ thang (7) | Lấy **tvOS** (1920 × 1080, nhìn xa) làm chuẩn chính; tỉ lệ tvOS gần **1,25 mỗi bậc**. Gốc thân chữ tính từ **khoảng cách nhìn** theo chuẩn trình chiếu AVIXA DISCAS (ANSI/AVIXA V202.01): hàng cuối lớp / chiều cao màn → cỡ tối thiểu; chọn gốc 32 / 36 theo kết quả, ghi căn cứ | Bảng tính trong tài liệu; thử trên máy chiếu thật ở 2–3 phòng, đọc từ hàng cuối |
+| Co theo mật độ (7) | Như Dynamic Type: **bảng cỡ cho từng mức** (Thoáng / Vừa / Gọn / Rất gọn) chứ không nhân đều; tiêu đề co ít hơn thân (ví dụ cỡ = gốc vai trò × d^α, α tiêu đề 0,6, thân 1) | Kiểm tự động: ở mọi mức, bậc trên ≥ 1,1 × bậc dưới |
+| Cỡ tối thiểu (5) | **Sàn theo từng vai trò** (Phụ 24, Nhãn 24, Lệnh 25, Thân 26, Tiêu đề 3 30, Tiêu đề 2 33, Tiêu đề 1 40); hết mức Rất gọn vẫn không vừa thì **báo tràn**, không co thêm | Kiểm tự động: không chữ nào dưới sàn vai trò; thứ bậc đơn điệu |
+| Khoảng dòng, khoảng cách chữ (6) | Bảng khoảng dòng theo vai trò (tiêu đề 1,15–1,2; thân ≥ 1,35 vì dấu tiếng Việt); khoảng cách chữ theo cỡ: dùng công thức "Dynamic Metrics" của Inter (tracking = a + b·e^(c·cỡ), cần kiểm số), font khác dùng bảng xấp xỉ | So ảnh chụp với Keynote / Apple; chuỗi kiểm "Ở Ẩ Ỡ Ợ Ừ" không chạm dòng trên |
+| Font (9) | Thêm **cân chiều cao chữ x giữa các font** (CSS `font-size-adjust`), để Nunito / Inter / Lexend cùng cỡ thì nhìn cùng to | Đo chiều cao chữ x ở 3 theme lệch ≤ 3 % |
+| Đậm (8) | Mỗi vai trò có **bản nhấn** (như Apple Emphasized); đậm map theo độ đậm font thật có | Panel có nút "Nhấn" thay chọn số đậm |
+| Tương phản (5) | Màu Lệnh, Phụ, Nhãn đạt **≥ 4,5 : 1** trên nền thẻ và nền slide (WCAG AA), dùng cơ chế Auto màu đã có | Kiểm tự động qua mọi theme, bộ màu |
+
+### 12.2 Độ bao phủ: thêm kịch bản K13–K28 vào bảng 10.5
+| # | Tình huống | Quy tắc |
+|---|---|---|
+| K13 | Cỡ riêng trong dòng của Text (`data-size`) | Giữ dạng em (tỉ lệ so với dòng), giới hạn 0,8–1,5; chuẩn hóa hỏi "bỏ cỡ trong dòng" |
+| K14 | Text nhiều nội dung (≤ 12) | Đo theo nội dung dài nhất; mọi nội dung cùng cỡ, chuyển không nhảy cỡ |
+| K15 | Khung Text: cố định / khít cao / khít rộng | Khít cao: chế độ 1, khung theo chữ; cố định: phần dư tính vào tràn để chọn mật độ; khít rộng: không xuống dòng, coi như chế độ 2 |
+| K16 | Hình bật Block, phóng to Hình | Text con theo chế độ 2 với khung Hình; phóng to là phóng hình học, không chuẩn hóa lại |
+| K17 | Task chung "khung nổi", "thay khung" | Khung nổi: mật độ theo cỡ khung nổi; thay khung: như Task |
+| K18 | Trạng thái Quiz (phản hồi, bảng điểm, Xem lại) | Phản hồi = Nhấn, chú thích = Phụ, điểm tổng = Số lớn; Xem lại dùng cùng cỡ câu |
+| K19 | Trang câu hỏi "Tự ngắt khi đầy" | Chọn mật độ trước (theo câu dài nhất), rồi mới ngắt trang |
+| K20 | Hiện dần (Flow, ẩn lúc đầu, layer mở bằng trigger) | Đo ở trạng thái **hiện hết**, để khi dạy chữ không đổi cỡ |
+| K21 | Layer bật lên bằng trigger (popup) | Là trang riêng, mật độ riêng |
+| K22 | Đổi theme, đổi bộ màu | Cân chiều cao chữ x (12.1), tính lại mật độ; chỉnh tay giữ nguyên |
+| K23 | Khung dọc 9:16, 3:4 | Cùng thang (u theo cạnh ngắn); thêm điều kiện cột ≥ 20 ký tự thân, không đủ thì xuống mật độ |
+| K24 | Dữ liệu cũ, Mẫu của tôi, gói Task nhập | Hàm chuyển S/M/L/XL → vai trò (bảng ánh xạ); mẫu và gói nhập chuẩn hóa khi chèn (có hỏi) |
+| K25 | Lesson plan, Take note, Script, đồng hồ khi dạy | Gán vai trò; thanh công cụ trình chiếu là UI app (Soft Mono), ngoài phạm vi |
+| K26 | Từ dài, emoji, chữ số | Không ngắt giữa từ (chỉ ngắt ở khoảng trắng); từ dài nhất không vừa thì xuống bậc / mật độ; emoji 1–1,2 em; số dùng tabular cho điểm, đồng hồ |
+| K27 | Ảnh thu nhỏ, thư viện mẫu, Xem trước nhỏ | Vẽ đúng thang, không báo dưới ngưỡng |
+| K28 | Card ảnh bố cục "phủ ảnh" (chữ trên ảnh) | Chế độ 2 với vùng chữ; nền mờ để đủ tương phản |
+
+### 12.3 Nguyên tắc dữ liệu (để nhất quán với SPEC §7.3)
+- Mật độ tự động là **giá trị suy ra, tính lúc vẽ, không lưu**; chỉ lưu khi người soạn chọn tay (`task.density`).
+- Vai trò lưu ở `style.role`; cỡ chỉnh tay lưu như hiện tại (chấm "chỉnh riêng").
+
+### 12.4 Kiểm thử tự động cho mọi kịch bản
+Chạy trên 40 mẫu Task + 40 layer card + 4 màn: (1) không chữ nào dưới sàn vai trò; (2) thứ bậc đơn điệu trong trang; (3) không tràn, không cắt trong card; (4) không ngắt giữa từ; (5) anh em cùng loại cùng cỡ; (6) tương phản ≥ 4,5 : 1; (7) đổi theme thì chiều cao chữ x lệch ≤ 3 %.
+
+### 12.5 Kiểm bằng mắt
+Bảng so sánh (artifact "Kịch bản chuẩn hóa chữ") vẽ lại theo bản thang chốt; chiếu thật 1 bài mẫu, người dùng chấm từ hàng cuối.
