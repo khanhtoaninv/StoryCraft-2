@@ -1582,14 +1582,19 @@ function placed(
 export function insertCard(presetId: string, at?: { x: number; y: number }) {
   const p = cardPreset(presetId);
   if (!p) return null;
-  const obj = placed('contentCard', p.name, p.size, { card: makeCard(p.id) as never }, at);
+  const card = makeCard(p.id) as unknown as Record<string, unknown>;
+  // Đợt 21: card mới trong course có thang chữ theo Cỡ chữ "Theo slide"; course cũ giữ Theo khung.
+  if (typeOf(cur().course.theme)) card.textSize = 'slide';
+  const obj = placed('contentCard', p.name, p.size, { card: card as never }, at);
   addObjects(`Chèn Content Card ${p.name}`, [obj], [obj.id], at);
   return obj.id;
 }
 export function insertQuiz(presetId: string, at?: { x: number; y: number }) {
   const p = quizPreset(presetId);
   if (!p) return null;
-  const obj = placed('quizCard', 'Quiz Card', p.size, { quiz: makeQuiz(p.id) as never }, at);
+  const quiz = makeQuiz(p.id) as unknown as Record<string, unknown>;
+  if (typeOf(cur().course.theme)) quiz.textSize = 'slide';
+  const obj = placed('quizCard', 'Quiz Card', p.size, { quiz: quiz as never }, at);
   addObjects(`Chèn Quiz Card ${p.name}`, [obj], [obj.id], at);
   return obj.id;
 }

@@ -103,6 +103,14 @@ export function normalizeLayer(layer: Layer, opts: NormalizeOpts): number {
     }
   }
   let n = 0;
+  // Đợt 21: "Đưa tất cả về chuẩn" chuyển Content Card / Quiz Card Theo khung về Cỡ chữ "Theo slide".
+  if (opts.reset)
+    for (const o of layer.objects) {
+      const data = o.type === 'contentCard' ? o.card : o.type === 'quizCard' ? o.quiz : null;
+      if (!data || !inScope(o) || (data as { textSize?: unknown }).textSize !== undefined) continue;
+      (data as { textSize?: unknown }).textSize = 'slide';
+      n++;
+    }
   for (const [o, role] of plan) {
     const st = { ...(o.style ?? {}) };
     const before = JSON.stringify(st);
@@ -121,11 +129,16 @@ export function normalizeLayer(layer: Layer, opts: NormalizeOpts): number {
   return n;
 }
 
+/** Card Theo khung (chưa có Cỡ chữ riêng, đợt 21): tính như chỉnh cỡ tay. */
+const oldCard = (o: Obj) => {
+  const data = o.type === 'contentCard' ? o.card : o.type === 'quizCard' ? o.quiz : null;
+  return !!data && (data as { textSize?: unknown }).textSize === undefined;
+};
 /** Số Text / Nút có chỉnh cỡ tay trong phạm vi (để hỏi "Giữ chỉnh tay" / "Đưa tất cả về chuẩn"). */
 export function manualCount(layer: Layer, only?: Set<string>): number {
   return layer.objects.filter(
     (o) =>
-      hasManualSize(o) &&
+      (hasManualSize(o) || oldCard(o)) &&
       (!only || only.has(o.id) || ancestorIds(layer, o.id).some((id) => only.has(id))),
   ).length;
 }

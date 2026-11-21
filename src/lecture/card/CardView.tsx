@@ -19,6 +19,7 @@ import {
 } from './kit';
 import {
   DEFAULT_SCALE,
+  sizedScale,
   flashSlots,
   FORM_PARTS,
   lookVars,
@@ -44,7 +45,9 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const { obj, ctx } = env;
   const card = obj.card as unknown as CardData;
   const ref = useRootRef();
-  const scale = liveScale(env, card.scale ?? DEFAULT_SCALE);
+  // Đợt 21: Cỡ chữ riêng (Theo slide / A1–A4) thì kéo góc chỉ đổi khung, chữ giữ nguyên.
+  const fixed = sizedScale(card, ctx.course.theme);
+  const scale = fixed ?? liveScale(env, card.scale ?? DEFAULT_SCALE);
   const { vars, fontPx, small } = lookVars(
     ctx.course.theme,
     ctx.course.frame,
@@ -58,7 +61,7 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const order = hideOrder(FORM_PARTS[card.form] ?? [], on);
   const { hidden, over } = useFit(ref, order, `${JSON.stringify(card)}|${ctx.density ?? 1}`);
   const show = (k: string) => on(k) && !hidden.includes(k);
-  useBox2(ref, ctx.course);
+  useBox2(ref, ctx.course, fixed !== null ? fontPx * 1.25 : undefined);
   const layout = card.layout ?? 'column';
   let body: ReactNode;
   if (card.form === 'media') body = <Media env={env} card={card} show={show} />;

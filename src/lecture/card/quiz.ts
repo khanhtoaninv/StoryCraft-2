@@ -157,6 +157,8 @@ export interface QuizData {
   preset: string;
   layout?: 'column' | 'row' | 'cover';
   scale?: number;
+  /** Đợt 21: cỡ chữ riêng (Theo slide / A1–A4); vắng = Theo khung. */
+  textSize?: 'slide' | 1 | 2 | 3 | 4;
   parts?: Record<string, boolean>;
   text?: Record<string, string>;
   questions: Question[];

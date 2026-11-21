@@ -33,7 +33,7 @@ import {
   type Crop,
   useBox2,
 } from './kit';
-import { DEFAULT_SCALE, lookVars } from './model';
+import { DEFAULT_SCALE, lookVars, sizedScale } from './model';
 import {
   blankChoices,
   blankParts,
@@ -1417,7 +1417,9 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const { ctx } = env;
   const { quiz, run, live, act, setter, fbText } = useQuiz(env);
   const ref = useRootRef();
-  const scale = liveScale(env, quiz.scale ?? DEFAULT_SCALE);
+  // Đợt 21: Cỡ chữ riêng (Theo slide / A1–A4) thì kéo góc chỉ đổi khung, chữ giữ nguyên.
+  const fixed = sizedScale(quiz, ctx.course.theme);
+  const scale = fixed ?? liveScale(env, quiz.scale ?? DEFAULT_SCALE);
   const { vars, fontPx, small } = lookVars(
     ctx.course.theme,
     ctx.course.frame,
@@ -1432,7 +1434,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
     hideOrder(QUIZ_PARTS, on),
     `${JSON.stringify(quiz)}|${run.at}|${ctx.density ?? 1}`,
   );
-  useBox2(ref, ctx.course);
+  useBox2(ref, ctx.course, fixed !== null ? fontPx * 1.25 : undefined);
   const show = (k: string) => on(k) && !hidden.includes(k);
   const look = (quiz.look ?? {}) as Record<string, unknown>;
   const optAuto = useOptAuto(ref, `${JSON.stringify(quiz)}|${run.at}|${hidden.join()}`, {

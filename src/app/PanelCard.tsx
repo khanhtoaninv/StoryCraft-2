@@ -999,6 +999,50 @@ function LookSection({ o, group }: { o: Obj; group: 'card' | 'quiz' }) {
   );
 }
 
+/** Đợt 21: Cỡ chữ của Content Card / Quiz Card. "Hệ số co" chỉ hiện ở Theo khung. */
+const TEXT_SIZES: { id: string; label: string }[] = [
+  { id: 'slide', label: 'Theo slide' },
+  { id: '1', label: 'A1 (32)' },
+  { id: '2', label: 'A2 (40)' },
+  { id: '3', label: 'A3 (48)' },
+  { id: '4', label: 'A4 (56)' },
+  { id: 'frame', label: 'Theo khung' },
+];
+function TextSizeRows({
+  o,
+  data,
+}: {
+  o: Obj;
+  data: { scale?: number; textSize?: 'slide' | 1 | 2 | 3 | 4 };
+}) {
+  const v = data.textSize === undefined ? 'frame' : String(data.textSize);
+  return (
+    <>
+      <Row label="Cỡ chữ">
+        <Pick
+          label="Cỡ chữ"
+          value={v}
+          options={TEXT_SIZES}
+          onChange={(id) =>
+            editCard<Record<string, unknown>>(o.id, 'Đổi cỡ chữ card', (d) => {
+              if (id === 'frame') delete d.textSize;
+              else d.textSize = id === 'slide' ? 'slide' : Number(id);
+            })
+          }
+        />
+      </Row>
+      <p className="empty" data-testid="card-textsize-hint">
+        {v === 'frame'
+          ? 'Theo khung: kéo góc thì cả card co đều, chữ to nhỏ theo khung.'
+          : v === 'slide'
+            ? 'Theo slide: chữ thân bằng chữ thân của trang; kéo góc chỉ đổi khung.'
+            : 'Cỡ gốc riêng của card; kéo góc chỉ đổi khung.'}
+      </p>
+      {v === 'frame' && <ScaleRow o={o} scale={data.scale ?? DEFAULT_SCALE} />}
+    </>
+  );
+}
+
 function ScaleRow({ o, scale }: { o: Obj; scale: number }) {
   return (
     <Row label="Hệ số co">
@@ -1475,7 +1519,7 @@ export function CardPanel({ o }: { o: Obj }) {
       <PartSwitches o={o} defs={FORM_PARTS[card.form]} isOn={(k) => partOn(card, k)} />
       <Section title={`Riêng của ${cardPreset(card.preset)?.name ?? 'dạng'}`}>
         <FormFields o={o} card={card} nav />
-        <ScaleRow o={o} scale={card.scale ?? DEFAULT_SCALE} />
+        <TextSizeRows o={o} data={card} />
       </Section>
       <LookSection o={o} group="card" />
       <SaveTemplate o={o} />
@@ -2430,7 +2474,7 @@ function QuizPanel({ o }: { o: Obj }) {
           />
         </Row>
         <p className="empty">Chữ phản hồi đúng / sai lấy từ theme (nhóm quiz).</p>
-        <ScaleRow o={o} scale={quiz.scale ?? DEFAULT_SCALE} />
+        <TextSizeRows o={o} data={quiz} />
       </Section>
       <LookSection o={o} group="quiz" />
       <SaveTemplate o={o} />

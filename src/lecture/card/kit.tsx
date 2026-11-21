@@ -327,7 +327,7 @@ const BOX2: [string, string][] = [
   ['.lc-face__text', '.lc-face'],
   ['.lq-opt--m .lq-opt__text', '.lq-opt--m'],
 ];
-export function useBox2(ref: RefObject<HTMLElement | null>, course: Course) {
+export function useBox2(ref: RefObject<HTMLElement | null>, course: Course, cap?: number) {
   useLayoutEffect(() => {
     const root = ref.current;
     const type = typeOf(course.theme);
@@ -353,7 +353,8 @@ export function useBox2(ref: RefObject<HTMLElement | null>, course: Course) {
           (Math.min(w, h) * 0.1) / u,
         );
       });
-      const px = `${Math.min(...sizes) * u}px`;
+      // Đợt 21: card có Cỡ chữ riêng thì ô to không làm chữ vượt trần (cỡ vai trò của bậc).
+      const px = `${Math.min(Math.min(...sizes) * u, cap ?? Infinity)}px`;
       for (const el of els) if (el.style.fontSize !== px) el.style.fontSize = px;
     }
   });

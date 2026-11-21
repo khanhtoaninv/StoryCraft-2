@@ -3,7 +3,14 @@
 import type { Course, Theme } from '../../core/types';
 import { borderFor, contrastOf, inkFor, isHex, mixHex, subTone } from '../../core/autoColor';
 import { tintShadow } from '../../core/autoStyle';
-import { roleLook, TYPE_ROLES, typeOf, type TypeTokens } from '../../core/typeScale';
+import {
+  DEFAULT_BASE,
+  roleLook,
+  TYPE_BASES,
+  TYPE_ROLES,
+  typeOf,
+  type TypeTokens,
+} from '../../core/typeScale';
 import { colorOf, fontFamily, readableOn, speakerColors, unit } from '../theme';
 
 export type PartKind =
@@ -128,11 +135,14 @@ export interface DiagramData {
   /** Khi dạy: nhánh / bước ẩn, mỗi lần bấm card hiện thêm một (mốc 10 đợt 9). */
   step?: boolean;
 }
+/** Đợt 21: cỡ chữ riêng của card: Theo slide, bậc A1–A4 (1–4); vắng = Theo khung (kéo góc co đều). */
+export type CardTextSize = 'slide' | 1 | 2 | 3 | 4;
 export interface CardData {
   form: CardForm;
   preset: string;
   layout?: CardLayout;
   scale?: number;
+  textSize?: CardTextSize;
   ratio?: string;
   parts?: Record<string, boolean>;
   text?: Record<string, string | string[]>;
@@ -152,6 +162,23 @@ export const BASE_PX = 16;
 export const BREAKPOINT = 1.25;
 export const clampScale = (v: number) =>
   Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(v * 100) / 100));
+
+/**
+ * Hệ số của card có Cỡ chữ riêng (đợt 21): Theo slide = 1,5 (chữ thân card = chữ thân của layer chứa); A1–A4 =
+ * 1,5 × bậc (32 / 40 / 48 / 56) ÷ cỡ gốc theme. Theo khung (vắng) trả null: dùng `scale` như cũ.
+ */
+export function sizedScale(data: { textSize?: unknown }, theme: Theme): number | null {
+  const t = data.textSize;
+  if (t === 'slide') return DEFAULT_SCALE;
+  if (typeof t === 'number' && t >= 1 && t <= 4) {
+    const base = typeOf(theme)?.base ?? DEFAULT_BASE;
+    return clampScale((DEFAULT_SCALE * TYPE_BASES[t - 1]) / base);
+  }
+  return null;
+}
+/** Card có Cỡ chữ riêng: kéo góc chỉ đổi khung, không đổi chữ. */
+export const fixedText = (data: { textSize?: unknown } | null | undefined) =>
+  !!data && data.textSize !== undefined;
 
 // ---------- Mẫu ----------
 

@@ -186,7 +186,9 @@ export const BUILTIN_LESSONS: { id: string; name: string; hint: string }[] = [
 export function builtinLessonTemplate(id: string): Template | null {
   if (id !== 'reading') return null;
   const frame = store.course.frame;
-  const lesson = lessonOf(store.slide, store.layer) ?? newLesson(frame, 'Reading', usesTypeScale(store.course.theme));
+  const lesson =
+    lessonOf(store.slide, store.layer) ??
+    newLesson(frame, 'Reading', usesTypeScale(store.course.theme));
   const seed: Layer = { ...structuredClone(lesson), objects: [] };
   const role = { links: withRole(undefined, 'reading') };
   const spec: [string, string, Parameters<typeof buildTaskLayer>[4]][] = [

@@ -12,6 +12,43 @@ import { substVars } from './rich';
 import { RichText } from './RichText';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
+import { roleSize, typeOf } from '../core/typeScale';
+
+/** Cỡ sẵn của Icon / Audio / Video (cạnh, hoặc chiều cao Video) và hệ số theo chữ thân (đợt 21). */
+const ICON_STEPS: [number, number][] = [
+  [48, 1.5],
+  [64, 2],
+  [96, 3],
+  [128, 4],
+];
+/**
+ * Đợt 21: Icon / Audio / Video / Icon Note nằm trong Block của Task, đang ở một cỡ sẵn (XS / S / M / L), thì cỡ
+ * tính theo chữ thân của trang (S = 2 ×, M = 3 ×, L = 4 × chữ thân; sàn 48), nên đổi cùng mật độ và nút cỡ
+ * chữ. Cỡ tự chỉnh (không trùng cỡ sẵn), đối tượng tự do và course cũ giữ px.
+ */
+export function textSizedObj(
+  o: Obj,
+  parent: Obj | null,
+  ctx: Pick<ViewCtx, 'course' | 'layer' | 'density'>,
+): Obj {
+  if (!parent || o.free || ctx.layer.kind !== 'task') return o;
+  if (o.type !== 'icon' && o.type !== 'audio' && o.type !== 'video') return o;
+  const type = typeOf(ctx.course.theme);
+  if (!type) return o;
+  const u = unit(ctx.course.frame);
+  const side = o.h / u;
+  const step = ICON_STEPS.find(([n]) => Math.abs(side - n) <= 1);
+  if (!step) return o;
+  if (
+    o.type === 'video'
+      ? Math.abs(o.w / u - (step[0] * 16) / 9) > 2
+      : Math.abs(o.w / u - step[0]) > 1
+  )
+    return o;
+  const h = Math.round(Math.max(48, roleSize(type, 'body', ctx.density ?? 1) * step[1]) * u);
+  const w = o.type === 'video' ? Math.round((h * 16) / 9) : h;
+  return w === o.w && h === o.h ? o : { ...o, w, h };
+}
 
 export interface ViewCtx {
   course: Course;
@@ -317,7 +354,11 @@ export function ObjectView({
   const base = ctx.states?.[raw.id];
   const st = ctx.pressed === raw.id && base !== 'disabled' ? 'click' : base;
   const diff = st && st !== 'normal' ? (raw.states?.[st] as Obj['style'] | null | undefined) : null;
-  const obj: Obj = diff ? { ...raw, style: { ...(raw.style ?? {}), ...diff } } : raw;
+  const obj: Obj = textSizedObj(
+    diff ? { ...raw, style: { ...(raw.style ?? {}), ...diff } } : raw,
+    parent,
+    ctx,
+  );
   const index = ctx.shown?.[obj.id] ?? 0;
   const r = resolveStyle(obj, theme, course.frame, index, {
     density: ctx.density,

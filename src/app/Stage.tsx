@@ -37,7 +37,13 @@ import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import { LessonFrame, LessonShell } from '../lecture/LessonView';
 import { LayerView } from '../lecture/SlideView';
 import { mediaBadges } from '../player/runtime';
-import { BREAKPOINT, clampScale, DEFAULT_SCALE, FORM_LAYOUTS } from '../lecture/card/model';
+import {
+  BREAKPOINT,
+  clampScale,
+  DEFAULT_SCALE,
+  fixedText,
+  FORM_LAYOUTS,
+} from '../lecture/card/model';
 import type { CardData } from '../lecture/card/model';
 import type { QuizData } from '../lecture/card/quiz';
 import type { Crop } from '../lecture/card/kit';
@@ -819,7 +825,9 @@ export function Stage() {
           const key = o.type === 'quizCard' ? 'quiz' : 'card';
           const data = { ...(o[key] as Record<string, unknown>) };
           if (corner && r0.w > 0) {
-            data.scale = clampScale(Number(data.scale ?? DEFAULT_SCALE) * (last.w / r0.w));
+            // Đợt 21: card có Cỡ chữ riêng (Theo slide / A1–A4): kéo góc chỉ đổi khung.
+            if (!fixedText(data))
+              data.scale = clampScale(Number(data.scale ?? DEFAULT_SCALE) * (last.w / r0.w));
           } else if (key === 'card') {
             // Kéo cạnh qua điểm gãy: bố cục dọc ↔ ngang (dạng nào có cả hai bố cục mới đổi).
             const c = data as unknown as CardData;
