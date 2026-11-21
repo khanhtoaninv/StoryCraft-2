@@ -22,6 +22,7 @@ import {
   toScreen,
   tool,
   trash,
+  legacyType,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -37,6 +38,7 @@ const handle = async (page: Page, id: string) => {
 };
 
 test('một slide có đủ 7 loại đối tượng, mỗi loại có Panel riêng', async ({ page }) => {
+  await legacyType(page);
   await tool(page, 'Text').click();
   await tool(page, 'Hình').click();
   await tool(page, 'Nút').click();

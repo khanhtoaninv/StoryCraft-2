@@ -252,3 +252,16 @@ export async function openSection(page: Page, title: string) {
   const head = page.getByTestId('panel').getByRole('button', { name: title, exact: true });
   if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
 }
+
+/**
+ * Giả course cũ (trước bản 2.6): bỏ nhóm `type` khỏi theme để chữ vẽ theo thang cũ (S / M / L / XL, card
+ * 16 × scale). Dùng cho kiểm viết từ trước thang chữ theo vai trò (mốc 10 đợt 14–16).
+ */
+export async function legacyType(page: Page) {
+  await page.evaluate(() => {
+    const { store } = (window as any).__sc;
+    store.edit('giả course cũ', (d: any) => {
+      delete d.theme.tokens.type;
+    });
+  });
+}

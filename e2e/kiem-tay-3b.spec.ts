@@ -14,6 +14,7 @@ import {
   tool,
   cardPart,
   openSection,
+  legacyType,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -137,6 +138,7 @@ test('12: "chọn hình": ô chưa có hình là ô trống; chọn icon ở Pan
 });
 
 test('13: ảnh câu hỏi của Quiz Card chỉnh khung được như Hình', async ({ page }) => {
+  await legacyType(page);
   await quizImageCard(page);
   const name = (await objs(page))[0].name;
   await cardPart(page, 'ques');

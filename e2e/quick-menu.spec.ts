@@ -14,6 +14,7 @@ import {
   selectInTree,
   state,
   toScreen,
+  legacyType,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -335,6 +336,7 @@ test('Dán kiểu (Ctrl Alt V): nhận màu, cỡ, viền; giữ chữ, vị tr�
 test('chọn nhiều: cùng loại có nút chung của loại; khác loại chỉ nút dàn trang', async ({
   page,
 }) => {
+  await legacyType(page);
   await addObjects(page, [
     text('T1', 100, 200),
     text('T2', 100, 500),

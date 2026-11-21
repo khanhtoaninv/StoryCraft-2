@@ -18,6 +18,7 @@ import {
   tool,
   toScreen,
   themeKeep,
+  legacyType,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -222,6 +223,7 @@ test('chữ nhỏ hơn ngưỡng chiếu thì cảnh báo khi soạn', async ({ 
 
 test('hình thức lấy từ theme; chỉnh riêng từng ô và "về theme"', async ({ page }) => {
   await createCourse(page);
+  await legacyType(page);
   await insertCard(page, 'Card thông tin', 'info-icon');
   const c = DEFAULT.tokens.color;
   await expect(root(page)).toHaveCSS('background-color', rgb(c.card));
@@ -236,6 +238,7 @@ test('hình thức lấy từ theme; chỉnh riêng từng ô và "về theme"',
   expect((await cardOf(page)).card.look).toEqual({ radius: 4 });
   // Đổi theme: ô theo theme đổi, ô chỉnh riêng giữ.
   await themeKeep(page, /Theme: Biển đêm/);
+  await legacyType(page); // theme có sẵn có `type`: giả course cũ lần nữa
   await expect(root(page)).toHaveCSS('background-color', rgb(OCEAN.tokens.color.card));
   await expect(root(page)).toHaveCSS('border-top-left-radius', '4px');
   await selectInTree(page, 'Biểu tượng + chữ');

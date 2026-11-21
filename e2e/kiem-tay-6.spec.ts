@@ -14,6 +14,7 @@ import {
   selectInTree,
   tool,
   cardPart,
+  legacyType,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -93,6 +94,7 @@ test('H7: bấm Câu hỏi của Quiz Card thì cả khối "Câu và đáp án"
 test('Phần đang bật mà chưa có nội dung: khi soạn vẫn hiện khung (SPEC 1.10 §4.3): ảnh câu hỏi Quiz Card, ảnh Content Card, ảnh thu nhỏ trong thư viện', async ({
   page,
 }) => {
+  await legacyType(page);
   const quiz = await insert(page, 'Quiz Card', 'choice-abcd');
   await editQuiz(page, `q.parts = { ...(q.parts ?? {}), img: true };`);
   await expect(canvas(page).locator(`[data-oid="${quiz.id}"] .lq-media`)).toHaveCount(1);
@@ -117,6 +119,7 @@ test('Phần đang bật mà chưa có nội dung: khi soạn vẫn hiện khung
 test('H6: kéo mép dưới ảnh câu hỏi của Quiz Card để đổi chiều cao; bấm đúp tay nắm về mặc định; hoàn tác một bước', async ({
   page,
 }) => {
+  await legacyType(page);
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await addPic(page);
   await editQuiz(
@@ -147,6 +150,7 @@ test('H6: kéo mép dưới ảnh câu hỏi của Quiz Card để đổi chiề
 test('H6: kéo ảnh cao quá chỗ trống thì dừng ở mức vừa card, ảnh và tay nắm không biến mất', async ({
   page,
 }) => {
+  await legacyType(page);
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await addPic(page);
   await editQuiz(
@@ -184,6 +188,7 @@ test('H6: kéo mép dưới ảnh của Content Card đổi chiều cao khung �
 test('H6: ảnh chung của Quiz Card kéo được mép dưới (shared.imgH, % bề rộng); Panel có ô Chiều cao và Đặt lại', async ({
   page,
 }) => {
+  await legacyType(page);
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
   // Nội dung chung nằm ở Panel của phần (SPEC §8.5.1).

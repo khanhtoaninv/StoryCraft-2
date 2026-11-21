@@ -15,6 +15,7 @@ import {
   selectInTree,
   tool,
   cardPart,
+  legacyType,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -217,6 +218,7 @@ test('D4: mọi âm trong Quiz Card có mục Script ngay dưới âm đó; scri
 });
 
 test('D4: Ảnh chung chỉnh được khung cắt (Đặt lại) và độ rộng', async ({ page }) => {
+  await legacyType(page);
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();
   // Nội dung chung nằm ở Panel của phần (SPEC §8.5.1).

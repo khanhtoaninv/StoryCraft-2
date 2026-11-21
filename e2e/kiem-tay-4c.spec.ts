@@ -14,6 +14,7 @@ import {
   tool,
   cardPart,
   openSection,
+  legacyType,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -193,6 +194,7 @@ test('D3: ô đích là Ảnh: khung thả bao quanh ảnh; thả thẻ vào th�
 test('F1 / F2: Nội dung chung bật ở mục Phần; chữ, ảnh, âm; âm chung chạy như Audio theo khối', async ({
   page,
 }) => {
+  await legacyType(page);
   const card = await insert(page, 'Quiz Card', 'choice-abcd');
   await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
   await panel(page).getByRole('switch', { name: 'Phần Nội dung chung' }).click();

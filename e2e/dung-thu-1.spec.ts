@@ -11,6 +11,7 @@ import {
   selectInTree,
   state,
   tool,
+  legacyType,
 } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
@@ -162,6 +163,7 @@ test('A1-07: Viền và Bo góc có ô tích; Text mặc định không tích; t
 test('A1-09: quick menu Text = + Text, Cỡ, Căn, Màu, Co khít chữ, + Audio; Sửa chữ và Nền ở ⋯', async ({
   page,
 }) => {
+  await legacyType(page);
   await tool(page, 'Text').click();
   // Đồng bộ 10: ‹ Text x/y ▾ › luôn có; "+ Text" nằm cuối danh sách của nó.
   for (const name of ['Text 1 / 1', 'Cỡ chữ', 'Căn ngang', 'Màu chữ', 'Co khít chữ', '+ Audio'])
@@ -343,6 +345,7 @@ test('C1-03: âm của card gom vào một cấp Âm thanh trên breadcrumb', as
 test('C2-01: Quiz Card bật Nội dung chung thì có sẵn một khung hình trên màn thao tác', async ({
   page,
 }) => {
+  await legacyType(page);
   await tool(page, 'Quiz Card').click();
   await page.getByText('Trắc nghiệm A B C D', { exact: true }).click();
   await expect(canvas(page).getByTestId('quiz-shared')).toHaveCount(0);
