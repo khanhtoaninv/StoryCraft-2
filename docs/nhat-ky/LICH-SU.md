@@ -7,6 +7,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Nút phóng Block:** cả hai Block cấp 2 (trái và phải) đều có nút (hiện luật chọn Block công cụ + Block phải). Phóng lên **toàn khung bài học** (che cả header); đóng bằng ✕ hoặc bấm nền ngoài khung bài học.
 - **Lesson plan / Take note:** bỏ chữ ở hộp nhận diện header.
 - **Rà soát ảnh trong card (đã đọc mã):** đối tượng Hình có trigger "Phóng to ảnh" (`zoomObj`); ảnh trong Content Card / Quiz Card **chưa có** trigger phóng nào. Yêu cầu: thêm trigger cho ảnh card (cả content lẫn quiz), mặc định ảnh phong cách card = bấm phóng to ảnh.
+- **Người dùng trả lời:** (1) header Task chỉ còn tên, bỏ hộp "Task x"; (2) Lesson plan / Take note: nếu header có tên thì thanh công cụ bám lề trái (như icon menu Task); (3) mọi Block cấp 2 đều có nút phóng, không xét Block cấp 1 và không có nút ở Block cấp 3 trở xuống.
+- **Nút Submit của Quiz Card, soạn so với chiếu (đo từ 2 ảnh người dùng gửi):** card rộng 463 (soạn) và 600 (chiếu), tỉ lệ 1,30; nhãn "Quiz" 57 × 27 và 76 × 35 (1,33 / 1,30, khớp card); nút Submit 104 × 38 và 158 × 59 (1,52 / 1,55) nên **nút chiếu to hơn khoảng 17–20 % so với card**, chữ "Submit" chiếu còn mỏng hơn. Nghi nguyên nhân (chưa kiểm bằng chạy): `.lq-btn` cỡ `var(--ts-label, 1em)` nên khi dạy lấy cỡ vai trò Nhãn cố định, còn khi soạn thì theo cỡ card. Chờ lệnh "code" để sửa cho cùng tỉ lệ với card.
 - Đề nghị sửa đặc tả (khi code): §6.11 header (nền trùng Task, tên Task ở header, bỏ chữ Lesson plan / Take note); khung phóng Block phủ cả khung bài học; §card: trigger phóng ảnh mặc định.
 
 ## Đợt 0.10.23: sửa 11 kiểm trình duyệt đỏ sau `0.10.22` (phiên 39, 21/11/2026; lệnh "code sửa cả 11 lỗi"; ĐÃ CODE; ĐÃ CHẠY LẠI: trình duyệt 609/609, đơn vị 710/710)
