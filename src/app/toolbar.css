@@ -74,7 +74,8 @@
   min-height: var(--ui-rowH);
   padding: 0 var(--ui-space-3);
   border: 1px solid transparent;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-pill);
+  font-weight: 500;
   background: transparent;
   color: var(--ui-textMuted);
   font: inherit;
@@ -84,9 +85,9 @@
   background: var(--ui-surfaceAlt);
 }
 .cl-tab[aria-selected='true'] {
-  color: var(--ui-text);
-  border-color: var(--ui-accent);
-  background: var(--ui-selection);
+  color: var(--ui-onPrimary);
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
 }
 .cl-grid {
   display: grid;
@@ -124,7 +125,7 @@
   cursor: pointer;
 }
 .cl-item:hover {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-borderStrong);
   background: var(--ui-surfaceAlt);
 }
 .cl-item__name {
@@ -253,7 +254,7 @@
   cursor: pointer;
 }
 .tl-chip[aria-pressed='true'] {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
   background: var(--ui-selection);
 }
 .tl-scroll {
@@ -346,7 +347,7 @@
   background: var(--ui-surface);
 }
 .al-item[data-focus] {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px var(--ui-selection);
 }
 .al-item .ui-lazy {
@@ -390,7 +391,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ui-accent);
+  color: var(--ui-text);
+  text-decoration: underline;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -471,8 +473,11 @@
 }
 .ct-item:hover,
 .ct-item:focus-visible {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-borderStrong);
   background: var(--ui-surfaceAlt);
+}
+.ct-item:focus-visible {
+  border-color: var(--ui-accent);
 }
 .ct-item__text {
   display: grid;

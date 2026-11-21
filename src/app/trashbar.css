@@ -46,17 +46,18 @@
   gap: var(--ui-space-1);
   max-width: 180px;
   min-height: var(--ui-rowH);
-  padding: 0 var(--ui-space-4) 0 var(--ui-space-2);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  padding: 0 var(--ui-space-4) 0 var(--ui-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-surfaceAlt);
+  transition: border-color var(--ui-dur);
   color: var(--ui-text);
   font: inherit;
   font-size: var(--ui-size-sm);
   cursor: pointer;
 }
 .trashbar__restore:hover {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-borderStrong);
 }
 .trashbar__name {
   overflow: hidden;

@@ -669,7 +669,7 @@ textarea.ui-input {
   height: 18px;
   flex: none;
   border: 1px solid var(--ui-border);
-  border-radius: 50%;
+  border-radius: var(--ui-radius-xs);
 }
 .ui-color__chip[data-none] {
   background: repeating-linear-gradient(

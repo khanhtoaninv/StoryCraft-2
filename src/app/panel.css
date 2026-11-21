@@ -36,10 +36,18 @@
   flex: none;
   border-radius: 50%;
 }
+/* Badge dạng đối tượng (pill cao 20, nền xám). */
 .pn-kind {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
   font-size: var(--ui-size-xs);
-  font-weight: 700;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .pn-count {
   flex: 1;
@@ -53,17 +61,21 @@
   gap: var(--ui-space-1);
   margin: 0 0 var(--ui-space-2);
   padding: var(--ui-space-1) var(--ui-space-2);
+  border: 1px solid var(--ui-border);
   border-left: 3px solid var(--ui-warning);
-  background: var(--ui-surfaceAlt);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
   font-size: var(--ui-size-xs);
 }
 .pn-toggle {
   min-width: 32px;
   font-weight: 700;
 }
-.pn-toggle[aria-pressed='true'] {
-  background: var(--ui-selection);
-  border-color: var(--ui-accent);
+.pn-toggle[aria-pressed='true'],
+.pn-toggle[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: var(--ui-onPrimary);
 }
 .pn-text {
   height: auto;
@@ -176,7 +188,7 @@
 }
 .pn-item__btn[aria-pressed='true'] {
   background: var(--ui-selection);
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
   font-weight: 700;
 }
 .pn-item .ui-iconbtn {
@@ -261,7 +273,7 @@
   max-width: 100%;
 }
 .pc-preset[aria-pressed='true'] {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
   background: var(--ui-selection);
 }
 .pc-part,
@@ -1052,7 +1064,7 @@
 }
 .pc-upload--on {
   background: var(--ui-selection);
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
 }
 .pc-line {
   margin-bottom: 4px;
@@ -1115,7 +1127,7 @@
 .pfd-tick {
   flex: none;
   margin: 0;
-  accent-color: var(--ui-accent);
+  accent-color: var(--ui-primary);
 }
 .pfd-hint {
   margin: 0;
@@ -1134,7 +1146,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ui-accent);
+  color: var(--ui-text);
+  text-decoration: underline;
   font: inherit;
   font-size: var(--ui-size-sm);
   text-align: left;
@@ -1161,7 +1174,7 @@
   padding: var(--ui-space-1);
 }
 .pn-mark[aria-checked='true'] {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
   background: var(--ui-selection);
 }
 .pn-mark__ico {
@@ -1203,11 +1216,11 @@
   cursor: pointer;
 }
 .pn-evid__s:hover {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-borderStrong);
 }
 .pn-evid__s[aria-pressed='true'],
 .pn-evid__head .ui-btn[aria-pressed='true'] {
-  border-color: var(--ui-accent);
+  border-color: var(--ui-primary);
   background: var(--ui-selection);
 }
 .pn-area {

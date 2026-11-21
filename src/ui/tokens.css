@@ -43,6 +43,7 @@
   --ui-accent: #0b8ce9;
   --ui-accentSoft: rgb(11 140 233 / 14%);
   --ui-onAccent: #ffffff;
+  --ui-halo: #ffffff; /* viền sáng quanh khung chọn / tay nắm: thấy trên mọi nền bài giảng */
   --ui-danger: #dc2626;
   --ui-dangerSoft: #fef2f2;
   --ui-onDanger: #ffffff;
@@ -84,6 +85,7 @@
   --ui-accent: #3badff;
   --ui-accentSoft: rgb(59 173 255 / 18%);
   --ui-onAccent: #0a0a0b;
+  --ui-halo: #ffffff;
   --ui-danger: #f87171;
   --ui-dangerSoft: rgb(248 113 113 / 12%);
   --ui-onDanger: #18181b;

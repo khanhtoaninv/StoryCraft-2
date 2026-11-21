@@ -1,7 +1,10 @@
 .home {
   display: flex;
   flex-direction: column;
+  gap: var(--ui-gap);
   height: 100%;
+  padding: var(--ui-gap);
+  background: var(--ui-bg);
 }
 .home__main {
   flex: 1;
@@ -13,14 +16,16 @@
 }
 .home__h {
   margin: 0 0 var(--ui-space-3);
-  font-size: 16px;
+  font-size: var(--ui-size-lg);
+  font-weight: 600;
 }
 .home__new {
   margin-bottom: var(--ui-space-6);
   padding: var(--ui-space-4);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
 }
 .home__form {
   display: flex;
@@ -46,6 +51,9 @@
 .home__form .ui-input {
   height: 32px;
 }
+.home__form .ui-btn--primary {
+  padding: 0 var(--ui-space-4);
+}
 .home__list {
   list-style: none;
   margin: 0;
@@ -60,7 +68,11 @@
   padding: var(--ui-space-2) var(--ui-space-3);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-lg);
+  transition: border-color var(--ui-dur);
+}
+.home__item:hover {
+  border-color: var(--ui-borderStrong);
 }
 .home__open {
   flex: 1;

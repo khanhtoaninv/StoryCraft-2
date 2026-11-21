@@ -80,8 +80,12 @@
   position: absolute;
   box-sizing: border-box;
 }
+/* Khung chọn (Soft Mono): viền 2 px nhấn, thêm viền sáng 1 px trong và ngoài để thấy trên mọi nền. */
 .ov-sel {
-  border: calc(1.5px * var(--inv)) solid var(--ui-accent);
+  border: calc(2px * var(--inv)) solid var(--ui-accent);
+  box-shadow:
+    0 0 0 calc(1px * var(--inv)) var(--ui-halo),
+    inset 0 0 0 calc(1px * var(--inv)) var(--ui-halo);
 }
 .ov-hover {
   border: calc(1px * var(--inv)) solid var(--ui-accent);
@@ -95,12 +99,17 @@
   position: absolute;
   left: 0;
   bottom: 100%;
-  padding: 0 calc(4px * var(--inv));
+  margin-bottom: calc(4px * var(--inv));
+  padding: 0 calc(6px * var(--inv));
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-accent);
   color: var(--ui-onAccent);
   font-size: calc(12px * var(--inv));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   font-family: var(--ui-font);
+  white-space: nowrap;
 }
 .ov-scope {
   border: calc(1px * var(--inv)) dashed var(--ui-accent);
@@ -111,8 +120,9 @@
   width: calc(10px * var(--inv));
   height: calc(10px * var(--inv));
   margin: calc(-5px * var(--inv));
-  background: var(--ui-surface);
-  border: calc(1.5px * var(--inv)) solid var(--ui-accent);
+  background: var(--ui-halo);
+  border: calc(2px * var(--inv)) solid var(--ui-accent);
+  border-radius: calc(3px * var(--inv));
 }
 /* Vùng bấm rộng hơn hình vẽ (≥ 24 px). */
 .ov-handle::after,
@@ -182,14 +192,14 @@
   border: calc(1px * var(--inv)) solid var(--ui-accent);
   background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
 }
-.ov-guide {
-  background: var(--ui-warning);
-}
+/* Đường gióng: nét đứt 1 px màu nhấn. */
 .ov-guide--x {
   width: calc(1px * var(--inv));
+  border-left: calc(1px * var(--inv)) dashed var(--ui-accent);
 }
 .ov-guide--y {
   height: calc(1px * var(--inv));
+  border-top: calc(1px * var(--inv)) dashed var(--ui-accent);
 }
 .ov-space {
   background: var(--ui-warning);
@@ -203,7 +213,7 @@
 /* Tay nắm chiều cao ảnh của card (kéo mép dưới ảnh; ảnh ở bố cục ngang thì kéo mép phải). */
 .ov-imgedge {
   background: var(--ui-accent);
-  box-shadow: 0 0 0 calc(1.5px * var(--inv)) var(--ui-surface);
+  box-shadow: 0 0 0 calc(1.5px * var(--inv)) var(--ui-halo);
 }
 .ov-split {
   background: var(--ui-accent);
@@ -252,12 +262,14 @@
   padding: 2px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-pill);
+  box-shadow: var(--ui-shadowPop);
 }
 .zoombar__pct {
   min-width: 40px;
   text-align: center;
   font-size: var(--ui-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 .zoombar .ui-btn {
   padding: 0 var(--ui-space-2);
@@ -294,12 +306,14 @@
 .ov-measure,
 .ov-angle {
   position: absolute;
-  padding: 0 4px;
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-text);
-  color: var(--ui-surface);
+  padding: 0 6px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-accent);
+  color: var(--ui-onAccent);
   font-family: var(--ui-font);
   font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   white-space: nowrap;
   pointer-events: none;
@@ -330,17 +344,17 @@
   transform-origin: 0 100%;
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
-  box-shadow: var(--ui-shadow);
+  border-radius: var(--ui-radius-pill);
+  box-shadow: var(--ui-shadowPop);
   font-family: var(--ui-font);
   white-space: nowrap;
 }
 .ov-textbar__btn {
   min-width: 28px;
-  height: var(--ui-rowH);
+  height: var(--ui-ctlH);
   padding: 0 var(--ui-space-1);
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-pill);
   background: transparent;
   font-size: var(--ui-size-sm);
 }
@@ -387,11 +401,11 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
-  box-shadow: var(--ui-shadow);
+  border-radius: var(--ui-radius-pill);
+  box-shadow: var(--ui-shadowPop);
   font-family: var(--ui-font);
   white-space: nowrap;
 }
@@ -400,19 +414,20 @@
   min-height: 28px;
   padding: 0 var(--ui-space-2);
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-pill);
   background: transparent;
   color: var(--ui-text);
   font-size: var(--ui-size-xs);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color var(--ui-dur);
 }
 .qm-btn:hover:not(:disabled) {
   background: var(--ui-surfaceAlt);
 }
 .qm-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 .qm-btn[aria-pressed='true'] {
@@ -434,7 +449,7 @@
 .qm-more {
   font-weight: 700;
   border-left: 1px solid var(--ui-border);
-  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+  border-radius: 0 var(--ui-radius-pill) var(--ui-radius-pill) 0;
 }
 .qm-btn:focus-visible,
 .qm-menu__item:focus-visible,
@@ -460,10 +475,10 @@
   display: flex;
   align-items: center;
   gap: var(--ui-space-2);
-  min-height: 28px;
-  padding: 0 var(--ui-space-2);
+  min-height: 30px;
+  padding: 0 10px;
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: 8px;
   background: transparent;
   color: var(--ui-text);
   text-align: left;
@@ -475,11 +490,14 @@
   background: var(--ui-surfaceAlt);
 }
 .qm-menu__item:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 .qm-menu__item--danger {
   color: var(--ui-danger);
+}
+.qm-menu__item--danger:hover:not(:disabled) {
+  background: var(--ui-dangerSoft);
 }
 .qm-menu__check {
   width: 12px;
@@ -514,7 +532,7 @@
   min-height: 28px;
   padding: 0 var(--ui-space-2);
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: 8px;
   background: transparent;
   color: var(--ui-text);
   text-align: left;
