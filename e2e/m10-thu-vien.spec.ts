@@ -40,7 +40,7 @@ async function insertPreset(page: Page, preset: string) {
   await expect(lib(page)).toHaveCount(0);
 }
 
-test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 69 mẫu có sẵn (86 mẫu, gom 29, thêm 12 dạng trình bày)', async ({
+test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 70 mẫu có sẵn (86 mẫu, gom 29, thêm 12 dạng trình bày, 1 mẫu bài học)', async ({
   page,
 }) => {
   await createCourse(page);
@@ -60,15 +60,15 @@ test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 69 
 
   await kindTab(page, 'Tất cả').click();
   const all = await keys(page);
-  expect(all.filter((k) => !k.startsWith('tpl:'))).toHaveLength(69);
-  for (const p of ['sys:', 'info:', 'form:', 'bt:', 'card:', 'quiz:', 'block:'])
+  expect(all.filter((k) => !k.startsWith('tpl:'))).toHaveLength(70);
+  for (const p of ['sys:', 'info:', 'form:', 'bt:', 'card:', 'quiz:', 'block:', 'lt:'])
     expect(
       all.some((k) => k.startsWith(p)),
       p,
     ).toBe(true);
-  // Loại chưa có mẫu: báo rỗng, không lỗi (Slide có 3 mẫu từ đợt 7; Bài học chưa có).
+  // Bài học (đợt 11): 1 mẫu có sẵn (Reading); chưa có Mẫu của tôi thì báo rỗng, không lỗi.
   await kindTab(page, 'Bài học').click();
-  await expect(items(page)).toHaveCount(0);
+  await expect(items(page)).toHaveCount(1);
   await expect(lib(page)).toContainText('Chưa có mẫu.');
 });
 

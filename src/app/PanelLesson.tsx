@@ -77,6 +77,10 @@ import {
 import { TaskTemplateGrid } from './TaskTemplateGrid';
 import { ContentTaskDialog } from './ContentTaskDialog';
 import { MarkSection, SharedSections } from './PanelShared';
+import { pickFile } from './quickItems';
+import { exportTask, importTaskFile, saveLessonTemplate } from './transferOps';
+import { TemplateLibrary } from './TemplateLibrary';
+import { TaskCodeDialog } from './TaskCodeDialog';
 
 /** Nút mở menu chọn mẫu Task. */
 function TemplateButton({
@@ -127,6 +131,7 @@ export function LessonSections({ layer }: { layer: Layer }) {
   const marks = taskMarks(tasks);
   const tk = (theme.tokens.lesson ?? {}) as { menuBg?: string };
   const [fromContent, setFromContent] = useState(false);
+  const [lessonLib, setLessonLib] = useState(false);
   return (
     <>
       <Section title="Task">
@@ -171,6 +176,38 @@ export function LessonSections({ layer }: { layer: Layer }) {
         {fromContent && (
           <ContentTaskDialog lessonId={layer.id} onClose={() => setFromContent(false)} />
         )}
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="import-task"
+          disabled={store.locked}
+          onClick={() =>
+            pickFile('.json,application/json', (f) => void importTaskFile(layer.id, f))
+          }
+        >
+          Nhập Task từ tệp…
+        </button>
+      </Section>
+      <Section title="Mẫu bài học" defaultOpen={false}>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="insert-lesson-template"
+          disabled={store.locked}
+          onClick={() => setLessonLib(true)}
+        >
+          Thêm Task từ mẫu bài học…
+        </button>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="save-lesson-template"
+          onClick={() => void saveLessonTemplate(layer.id)}
+        >
+          Lưu bài học vào Mẫu của tôi…
+        </button>
+        <p className="empty">Mẫu bài học gồm Task chung và các Task; khi chèn chọn Task giữ lại.</p>
+        {lessonLib && <TemplateLibrary kind="lesson" onClose={() => setLessonLib(false)} />}
       </Section>
       <Section title="Task thông tin">
         <Segmented
@@ -342,6 +379,7 @@ export function TaskSections({ layer }: { layer: Layer }) {
   const look = layer.task?.look ?? {};
   const tk = (theme.tokens.lesson ?? {}) as { frameBg?: string };
   const locked = store.locked;
+  const [code, setCode] = useState(false);
   return (
     <>
       <Section title="Thêm đối tượng">
@@ -480,6 +518,30 @@ export function TaskSections({ layer }: { layer: Layer }) {
           Lưu vào Mẫu của tôi…
         </button>
         <p className="empty">Áp mẫu thay toàn bộ nội dung của Task (có hỏi trước).</p>
+      </Section>
+      <Section title="Xuất / Code" defaultOpen={false}>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="export-task"
+          onClick={() => exportTask(layer.id)}
+        >
+          Xuất Task ra tệp…
+        </button>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="task-code"
+          disabled={locked}
+          onClick={() => setCode(true)}
+        >
+          Sửa bằng code…
+        </button>
+        <p className="empty">
+          Tệp Task kèm Task chung theo vai trò, layer phụ, trigger và tài nguyên; nhập ở Panel bài
+          học.
+        </p>
+        {code && <TaskCodeDialog taskId={layer.id} onClose={() => setCode(false)} />}
       </Section>
       <Section title="Layer phụ của Task" defaultOpen={false}>
         {owned.length === 0 && <p className="empty">Chưa có layer phụ.</p>}

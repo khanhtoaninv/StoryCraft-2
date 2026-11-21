@@ -425,6 +425,25 @@ async function infoFilled(
   return built && Object.keys(assets).length ? { ...built, assets } : built;
 }
 
+/**
+ * Task dựng từ một khóa mẫu (không hỏi nội dung, không ghi vào course): dùng cho mẫu Layer Bài học có sẵn (mốc 10
+ * đợt 11). Trả kèm tài nguyên mẫu mang theo.
+ */
+export function buildTaskLayer(
+  key: string,
+  lesson: Layer,
+  frame: Course['frame'],
+  name: string,
+  extra?: Partial<TaskData>,
+): { task: Layer; assets?: Record<string, Asset> } | null {
+  const built = templateObjects(key, lesson, frame, name);
+  if (!built) return null;
+  const task = newTask(lesson, frame, name);
+  task.objects = built.objects;
+  task.task = { ...task.task, ...(built.task ?? {}), ...(extra ?? {}) };
+  return { task, assets: built.assets };
+}
+
 /** Task dựng thử từ một mẫu (không ghi vào course): để vẽ ảnh thu nhỏ ở bảng chọn mẫu. */
 export function taskTemplatePreview(lessonId: string, key: string): Layer | null {
   const lesson = findLayer(store.slide, lessonId);

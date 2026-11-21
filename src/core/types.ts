@@ -184,7 +184,8 @@ export interface Template {
   kind: 'block' | 'contentCard' | 'quizCard' | 'object' | 'task' | 'slide' | 'lesson';
   objects?: Obj[];
   slide?: { layers: Layer[]; triggers: Trigger[]; vars?: Slide['vars'] };
-  lesson?: { layers: Layer[] };
+  /** Bản 10, mốc 10 đợt 11: trigger của các Task đi theo mẫu bài học. */
+  lesson?: { layers: Layer[]; triggers?: Trigger[] };
   slots?: TemplateSlot[];
   tags?: TemplateTag[];
   /** Id dạng Task phổ thông. */
@@ -308,6 +309,8 @@ export interface TaskData {
   links?: { q: string; target: string[] }[];
   /** Chừa chỗ Task Card (chưa có engine). */
   card?: { kind: string; data: unknown };
+  /** Mốc 10 đợt 13 (SPEC §12.3): CSS riêng của Task, chỉ tác dụng trong khung Task khi Task hiện. */
+  css?: string;
 }
 
 export interface Layer {

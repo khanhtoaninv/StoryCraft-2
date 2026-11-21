@@ -491,3 +491,84 @@
 .ct-item .tl-tags {
   justify-content: flex-start;
 }
+/* Mốc 10 đợt 11: nút Nhập / Xuất Mẫu của tôi ở đầu Thư viện mẫu. */
+.tl-io {
+  display: flex;
+  gap: var(--ui-space-2);
+  margin-left: auto;
+  margin-right: var(--ui-space-2);
+}
+/* Mốc 10 đợt 13: hộp "Sửa Task bằng code". */
+.tc-code {
+  min-height: 320px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.tc-errors {
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-dangerSoft);
+  color: var(--ui-danger);
+  list-style: none;
+  max-height: 140px;
+  overflow: auto;
+}
+/* Mốc 10 đợt 12: ô lệnh nhanh Ctrl K (SPEC §8.9). */
+.ck-backdrop {
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+.ck {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.ck-input {
+  width: 100%;
+  min-height: 40px;
+  font-size: 15px;
+}
+.ck-list {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.ck-group {
+  padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-1);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ui-textMuted);
+}
+.ck-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-rowH);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+.ck-item[aria-selected='true'] {
+  background: var(--ui-surfaceHover);
+}
+.ck-item__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ck-item__hint {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--ui-textMuted);
+}
+.ck-foot {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ui-textMuted);
+}

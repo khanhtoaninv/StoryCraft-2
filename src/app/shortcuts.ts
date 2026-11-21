@@ -20,6 +20,7 @@ import {
 import { store } from './ctx';
 import { focusQuickMenu, openQuickMenu } from './QuickMenu';
 import { stepTask } from './taskOps';
+import { cmdkStore } from './cmdkLogic';
 
 function typing(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -33,6 +34,14 @@ function onKey(e: KeyboardEvent) {
   const s = store.getState();
   if (!s.course || s.preview) return; // đang xem trước: phím thuộc về trình dạy
   if (document.querySelector('.ui-backdrop')) return; // đang mở hộp thoại
+  // Ctrl K: ô lệnh nhanh (SPEC §8.9), chạy cả khi đang gõ trong ô nhập.
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (document.activeElement instanceof HTMLElement && typing(document.activeElement))
+      document.activeElement.blur();
+    cmdkStore.set(true);
+    return;
+  }
   if (typing(e.target)) {
     if (e.key === 'Escape' && (e.target as HTMLElement).isContentEditable)
       (e.target as HTMLElement).blur();

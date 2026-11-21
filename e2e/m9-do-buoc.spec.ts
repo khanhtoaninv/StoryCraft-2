@@ -254,6 +254,26 @@ const OPS: StepOp[] = [
     },
   },
   {
+    id: 'ctrlk-mau',
+    name: 'Mốc 10 đợt 12: chèn mẫu bằng Ctrl K (Ctrl K → gõ tên → Enter → Chèn)',
+    setup: async (page) => {
+      await createCourse(page);
+      await pickFromSplit(page, 'Layer mới', 'Bài học');
+    },
+    act: async (page) => {
+      await page.keyboard.press('Control+k');
+      await page.getByTestId('cmdk-input').fill('Reading');
+      await page.keyboard.press('Enter');
+      await page
+        .getByRole('alertdialog')
+        .getByRole('button', { name: 'Chèn', exact: true })
+        .click();
+    },
+    check: async (page) => {
+      await expect.poll(async () => (await tasksOf(page)).length).toBe(6);
+    },
+  },
+  {
     id: 'bai-mau',
     name: 'Bài mẫu chuẩn: 1 slide, 1 bài học, 3 Task, 1 FreeQuiz (chưa tính gõ nội dung)',
     setup: (page) => createCourse(page),

@@ -16,6 +16,7 @@ import { Stage } from './Stage';
 import { Toolbar } from './Toolbar';
 import { TopBar } from './TopBar';
 import { TrashBar } from './TrashBar';
+import { CommandBox } from './CommandBox';
 
 const SIDEBAR = { initial: 240, min: 180, max: 400 };
 const PANEL = { initial: 320, min: 240, max: 480 };
@@ -114,6 +115,7 @@ export function Editor({
           </>
         )}
       </div>
+      <CommandBox />
       {/* Xem trước (SPEC §10.1): chạy bài trong trình soạn, bắt đầu ở slide đang mở. */}
       {preview && course && (
         <Player

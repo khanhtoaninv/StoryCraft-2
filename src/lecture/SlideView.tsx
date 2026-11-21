@@ -6,6 +6,7 @@ import './lecture.css';
 import { assetSrc, ObjectView, type ViewCtx } from './ObjectView';
 import { Ambient, SceneView, sceneOf } from './Scene';
 import { colorOf } from './theme';
+import { cleanTaskCss, taskScope } from '../core/taskCss';
 
 export function LayerView({
   layer,
@@ -30,9 +31,18 @@ export function LayerView({
 }) {
   const theme = ctx.course.theme;
   const bg = layer.bg;
-  const style: CSSProperties | undefined = dim
-    ? { opacity: 0.35, pointerEvents: 'none' }
+  const own = layer.kind === 'task' ? layer.task?.css : undefined;
+  // CSS riêng của Task (mốc 10 đợt 13, SPEC §12.3): gắn tiền tố khung Task, bỏ dòng vượt luật; màu dùng biến
+  // theme `--t-<tên màu>` đặt trên khung Task.
+  const ownCss = own ? cleanTaskCss(own, taskScope(layer.id)).css : '';
+  const vars = ownCss
+    ? (Object.fromEntries(
+        Object.keys(theme.tokens.color).map((k) => [`--t-${k}`, colorOf(theme, k)]),
+      ) as CSSProperties)
     : undefined;
+  const style: CSSProperties | undefined = dim
+    ? { ...vars, opacity: 0.35, pointerEvents: 'none' }
+    : vars;
   const full: ViewCtx = { ...ctx, layer };
   const scene = sceneOf(layer, theme);
   const { w: fw, h: fh } = ctx.course.frame;
@@ -95,6 +105,7 @@ export function LayerView({
           }}
         />
       )}
+      {ownCss && <style data-testid="task-css">{ownCss}</style>}
       {children}
     </div>
   );

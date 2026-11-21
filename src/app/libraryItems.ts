@@ -20,6 +20,7 @@ import { BUILTIN_TEMPLATES, insertBuiltin } from './builtinTemplates';
 import { INFO, INFO_FORMS } from './infoForms';
 import { TASK_FORMS } from './taskForms';
 import { addTaskFromTemplate, TASK_TEMPLATES } from './taskOps';
+import { BUILTIN_LESSONS, builtinLessonTemplate, insertLessonTemplate } from './transferOps';
 
 export type LibKind =
   'all' | 'slide' | 'lesson' | 'task' | 'contentCard' | 'quizCard' | 'object' | 'block';
@@ -38,7 +39,7 @@ export interface LibItem {
   /**
    * `card:<preset>` | `quiz:<preset>` | `block:<id>` | `sys:<task>` | `form:<dạng phổ thông>` |
    * `info:<dạng trình bày>` |
-   * `bt:<mẫu có sẵn mới>` | `tpl:<template>`.
+   * `bt:<mẫu có sẵn mới>` | `lt:<mẫu bài học có sẵn>` | `tpl:<template>`.
    */
   key: string;
   kind: Exclude<LibKind, 'all'>;
@@ -136,14 +137,24 @@ const TASK_TAGS: Record<string, TemplateTag[]> = {
 let builtinCache: LibItem[] | null = null;
 /**
  * Mẫu có sẵn trong mã, bọc thành mẫu chỉ đọc: 57 mẫu cũ, mẫu Task "Ảnh + câu hỏi" (mốc 10 đợt 6), 20 dạng Task
- * phổ thông và 8 mẫu slide / đối tượng / FreeQuiz (đợt 7), 12 dạng trình bày (đợt 8). 29 mẫu bị gom
- * (`HIDDEN_ITEMS`) không hiện, trừ khi tìm đúng tên: Thư viện hiện 69 mẫu có sẵn.
+ * phổ thông và 8 mẫu slide / đối tượng / FreeQuiz (đợt 7), 12 dạng trình bày (đợt 8), 1 mẫu bài học (đợt 11). 29
+ * mẫu bị gom (`HIDDEN_ITEMS`) không hiện, trừ khi tìm đúng tên: Thư viện hiện 70 mẫu có sẵn.
  */
 function builtinItems(): LibItem[] {
   if (builtinCache) return builtinCache;
   const cardForm = new Map(CARD_FORMS.map((f) => [f.id, f.label]));
   const quizForm = new Map(QUIZ_FORMS.map((f) => [f.id, f.label]));
   builtinCache = [
+    // Mốc 10 đợt 11: mẫu Layer Bài học có sẵn (khóa `lt:<id>`).
+    ...BUILTIN_LESSONS.map<LibItem>((t) => ({
+      key: `lt:${t.id}`,
+      kind: 'lesson',
+      name: t.name,
+      mine: false,
+      tags: [skill('Đọc')],
+      text: t.hint,
+      hint: t.hint,
+    })),
     ...TASK_TEMPLATES.map<LibItem>((t) => ({
       key: `sys:${t.id}`,
       kind: 'task',
@@ -257,6 +268,12 @@ export function insertItem(item: LibItem, at?: { x: number; y: number }) {
     item.key.slice(0, item.key.indexOf(':')),
     item.key.slice(item.key.indexOf(':') + 1),
   ];
+  if (item.kind === 'lesson') {
+    const tpl =
+      prefix === 'lt' ? builtinLessonTemplate(id) : allTemplates('lesson').find((t) => t.id === id);
+    if (tpl) void insertLessonTemplate(tpl);
+    return;
+  }
   if (item.kind === 'task') {
     const lesson = currentLessonId();
     if (lesson) void addTaskFromTemplate(lesson, item.key);

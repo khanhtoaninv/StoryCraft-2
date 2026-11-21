@@ -4,19 +4,21 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.18` (mốc 10: theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn). **Đã chạy test (phiên 37): đơn vị 662/662, trình duyệt 581/581, xanh** (sau khi sửa 3 kiểm).
-- **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.14` đã code (bảng "Đồng bộ với code" ở `DE-XUAT-KE-HOACH-MOC-10.md` §10). Đã code thêm Soft Mono `0.10.15`–`0.10.17`. Còn lại: theme bài giảng Soft Mono (`0.10.18`), đợt 11 mẫu Layer Bài học và xuất / nhập (`0.10.19`), đợt 12 Ctrl K (`0.10.20`), đợt 13 sửa Task bằng code (`0.10.21`), kiểm tay A / B. `SPEC.md` bản 2.5 (đã áp đề nghị sửa của `0.10.12`, `0.10.13`; §9 Soft Mono; §7.4 theme).
-- **Việc gần nhất (phiên 37, 21/11/2026):** chốt và code theme bài giảng Soft Mono mặc định, theme cũ thành Ấm áp, thêm bộ màu Ấm áp (`0.10.18`, SPEC §7.4 bản 2.4); test xanh. Chi tiết: `LICH-SU.md` "Phiên 37".
-- **Trước đó (phiên 36, 21/11/2026):** chạy test `0.10.14` xanh; duyệt Soft Mono (SPEC §9 bản 2.3, skill `.claude/skills/storycraft-soft-mono`); code 3 đợt Soft Mono: token / Inter / khối nổi (`0.10.15`), thành phần chung (`0.10.16`), các vùng + khung chọn có viền sáng (`0.10.17`). Chi tiết: `LICH-SU.md` "Đợt 0.10.15–0.10.17". Đợt trước (`0.10.13`, phiên 35): xem `LICH-SU.md`.
+- **Phiên bản app:** `0.10.19` (mốc 10 đợt 11–13: xuất / nhập Task, mẫu Layer Bài học, Ctrl K, sửa Task bằng code). **Đã code, CHƯA CHẠY TEST** (`tsc -b`, `eslint`, `prettier`, `vite build` sạch). Bản trước `0.10.18` test xanh (đơn vị 662/662, trình duyệt 581/581).
+- **Mốc:** 0–9 xong. **Mốc 10:** mọi đợt kế hoạch đã code (`0.10.1`–`0.10.19`; đợt 11–13 gộp vào `0.10.19`). Còn: chạy test `0.10.19`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` bản 2.5.
+- **Việc gần nhất (phiên 37, 21/11/2026):** duyệt và áp đề nghị sửa đặc tả `0.10.12`, `0.10.13` (bản 2.5); code đợt 11–13 (`0.10.19`, thêm 2 khóa schema tùy chọn `task.css`, `template.lesson.triggers`, vẫn `formatVersion` 10). Chi tiết: `LICH-SU.md` "Đợt 0.10.19".
+- **Trước đó (phiên 37):** theme bài giảng Soft Mono mặc định, theme cũ thành Ấm áp (`0.10.18`, test xanh). Chi tiết: `LICH-SU.md` "Phiên 37".
 
 ## Việc dở dang (bước kế tiếp)
-1. **Theme bài giảng Soft Mono `0.10.18` (phiên 37): đã code và chạy test xanh.** Soft Mono mặc định, theme cũ thành "Ấm áp" (giữ `id: default`), thêm bộ màu Ấm áp (7 bộ). Cần xem tay course mới (Soft Mono) và đổi qua Ấm áp. Chi tiết: `LICH-SU.md` "Phiên 37". Sau đó xem tay course mới.
-2. **Xem tay Soft Mono UI app** (sáng và tối) ở các màn: trình soạn, hộp thoại, menu, Quick menu, thư viện mẫu, trang chủ, Thùng rác, player; báo chỗ lệch. Đợt 11–13 lùi thành `0.10.19`–`0.10.21`.
-3. **Kiểm tay `0.10.13`:** dán đề thật vào "+ Task từ nội dung"; dựng bài Reading có Task chung ghim cạnh, gán bằng chứng, dạy thử trên máy chiếu (A+, nhảy đoạn, Nghe có Script).
-4. **Kiểm tay `0.10.3`–`0.10.12`:** như kế hoạch kiểm tay mốc 10 (doc `DgSL6AHKAnaYEbFdwkznGq`).
-5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
+1. **Chạy test `0.10.19`** (lệnh "chạy test"): kiểm mới `taskPack`, `taskCss`, `taskCode`, `cmdkLogic`, `e2e/m10-xuat-nhap.spec.ts`, bước "ctrlk-mau"; kiểm cũ đã sửa `m10-thu-vien` (70 mẫu có sẵn).
+2. **Xem tay `0.10.19`:** xuất Task rồi nhập sang course khác; lưu / chèn mẫu bài học (ô tích), mẫu Reading; Ctrl K; hộp "Sửa bằng code" (JSON, CSS).
+3. **Xem tay Soft Mono** (UI app sáng / tối; bài giảng Soft Mono và Ấm áp); báo chỗ lệch.
+4. **Kiểm tay `0.10.3`–`0.10.13`:** như kế hoạch kiểm tay mốc 10 (doc `DgSL6AHKAnaYEbFdwkznGq`); `0.10.13`: dán đề thật, bài Reading có Task chung, dạy thử trên máy chiếu.
+5. **Kiểm tay B** rồi duyệt đóng mốc 10.
+6. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.19** (phiên 37): 12 tự quyết (một số bản cho 3 đợt; gói Task kèm Task chung theo vai trò, bỏ trigger trỏ ra ngoài; trùng vai trò dùng bản đang có; chỉ nhận `formatVersion` 10; `task.css`, biến `--t-<màu>`…). Đề nghị sửa đặc tả §8.9, §11.2, §11.4, §12.3.
 - **Đã duyệt (phiên 37, sau đóng phiên):** 5 tự quyết theme Soft Mono; đợt `0.10.12` (9 tự quyết), `0.10.13` (17 tự quyết) và đề nghị sửa đặc tả của hai đợt, đã áp `SPEC.md` bản 2.5. Bảng `DE-XUAT-KE-HOACH-MOC-10.md` đã sửa số bản đợt 11–13 (`0.10.19`–`0.10.21`).
 - **Còn chờ:** đề nghị sửa đặc tả §11.4 (ẩn mẫu), §6.6 (dạng trình bày) của `0.10.11` chưa tách duyệt (đã ghi vào bản 2.5 gọn); `0.10.2`–`0.10.11`.
 - **Đợt 0.10.2–0.10.11** (phiên 29–32): xem các mục "Đợt 0.10.x" trong `LICH-SU.md`.
@@ -38,4 +40,4 @@
 - Phiên 36–37: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. Mọi việc (SPEC bản 2.4, `0.10.18` theme Soft Mono, sửa 3 kiểm) đã đẩy và gộp `main` lúc đóng phiên.
+- Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. SPEC bản 2.4 và `0.10.18` đã đẩy, gộp `main`. Sau đó commit cục bộ chưa đẩy: SPEC bản 2.5 (`b058dea`), `0.10.19` đợt 11–13. Đẩy khi "đẩy git" / "đóng phiên".

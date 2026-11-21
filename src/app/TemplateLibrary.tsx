@@ -30,6 +30,8 @@ import { INSERT_MIME } from './Stage';
 import { TemplateThumb } from './TaskTemplateGrid';
 import { taskTemplatePreview } from './taskOps';
 import { useTemplateLib } from './templateLib';
+import { pickFile } from './quickItems';
+import { exportMyTemplates, importTemplatesFile } from './transferOps';
 
 const THUMB_W = 168;
 
@@ -288,6 +290,25 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
       >
         <div className="cl-head">
           <h2 className="ui-dialog__title">Thư viện mẫu</h2>
+          <span className="tl-io">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="import-templates"
+              onClick={() => pickFile('.json,application/json', (f) => void importTemplatesFile(f))}
+            >
+              Nhập mẫu…
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="export-templates"
+              disabled={!all.some((it) => it.mine)}
+              onClick={() => exportMyTemplates()}
+            >
+              Xuất Mẫu của tôi…
+            </button>
+          </span>
           <IconButton icon="close" label="Đóng thư viện" onClick={onClose} />
         </div>
         <div className="tl-body">

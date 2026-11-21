@@ -89,7 +89,10 @@
         },
         "lesson": {
           "type": "object", "required": ["layers"],
-          "properties": { "layers": { "type": "array", "items": { "$ref": "#/$defs/layer" } } }
+          "properties": {
+            "layers": { "type": "array", "items": { "$ref": "#/$defs/layer" } },
+            "triggers": { "type": "array", "items": { "$ref": "#/$defs/trigger" }, "description": "mốc 10 đợt 11: trigger của các Task trong mẫu bài học" }
+          }
         },
         "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
         "tags": {
@@ -436,7 +439,8 @@
           "type": "object", "required": ["kind", "data"], "additionalProperties": false,
           "description": "chừa chỗ Task Card",
           "properties": { "kind": { "type": "string" }, "data": {} }
-        }
+        },
+        "css": { "type": "string", "description": "mốc 10 đợt 13: CSS riêng của Task, chỉ tác dụng trong khung Task (SPEC §12.3)" }
       }
     },
     "trigger": {
