@@ -35,7 +35,7 @@
 - Checklist: `Fj36KZwdsp5pqiPnWZwAwm` rev 2174
 - Đồng bộ gần nhất: lần 11 (17/11/2026), xem `docs/Y-KIEN-DUNG-THU.md`.
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
-- Phiên 36: chưa so rev (chưa đọc doc gốc).
+- Phiên 36: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 36: nhánh `claude/relaxed-clarke-7ox13t`; đã đẩy và gộp `main` (gồm `0.10.14`, skill Soft Mono, SPEC 2.3).
+- Phiên 36: nhánh `claude/relaxed-clarke-7ox13t`; `0.10.14`, skill Soft Mono, SPEC 2.3 đã đẩy lên nhánh. Gộp `main` đang chờ.
