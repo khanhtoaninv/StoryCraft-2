@@ -151,7 +151,13 @@ test('Quiz Card cấp card: có mục Phần, Câu, Chấm; không còn "Câu v�
   await pick(page, QUIZ);
   const secs = await sections(page);
   const titles = secs.map((s) => s.title);
-  expect(titles.slice(0, 4)).toEqual(['Dạng và mẫu', 'Phần', 'Câu', 'Chấm']);
+  // 0.10.12: Quiz Card nhiều câu có thêm mục "Trang câu hỏi" (trước Chấm).
+  expect(titles.filter((t) => t !== 'Trang câu hỏi').slice(0, 4)).toEqual([
+    'Dạng và mẫu',
+    'Phần',
+    'Câu',
+    'Chấm',
+  ]);
   for (const t of ['Câu và đáp án', 'Chữ của card', 'Nội dung chung'])
     expect(titles).not.toContain(t);
   expect(secs.find((s) => s.title === 'Kiểu')?.open).toBe(false);

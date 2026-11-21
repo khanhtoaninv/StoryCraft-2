@@ -28,6 +28,8 @@ export function useCtx() {
 }
 
 /** Nút chọn tệp: đọc tệp vào thư viện của course rồi gắn vào đối tượng / layer qua hàm chỉnh sửa trung tâm. */
+const TYPE_VI = { image: 'ảnh', audio: 'âm', video: 'video' } as const;
+
 export function FileButton({
   label,
   accept,
@@ -82,7 +84,7 @@ export function FileButton({
         <button
           type="button"
           className={className}
-          aria-label={`Chọn từ thư viện: ${label}`}
+          aria-label={`Chọn ${TYPE_VI[types[0]]} từ thư viện`}
           title={
             has ? 'Chọn tệp có sẵn trong Thư viện tài nguyên' : 'Thư viện chưa có tệp loại này'
           }

@@ -1,7 +1,15 @@
 // Mốc 10 đợt 9 (0.10.12): sửa lỗi và làm các đề xuất còn lại của kế hoạch kiểm tay mốc 10
 // (D7-32, D6-03, D7-10, D7-14, D5-06 / D7-15, D5-05, D4-03 / D4-08, hiện dần khi bấm, đề xuất ngoài đặc tả).
 import { expect, test, type Page } from './fixtures';
-import { confirmIn, courseMenu, createCourse, editCourse, openSample } from './helpers';
+import {
+  cardPart,
+  confirmIn,
+  courseMenu,
+  createCourse,
+  editCourse,
+  openSample,
+  tool,
+} from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc không có kiểu ở phía kiểm */
 
@@ -76,7 +84,7 @@ test('D7-10: chọn Quiz Card rồi thêm Text: Text vào ngay sau nó, cùng m�
   const t = await addForm(page, '1. Trắc nghiệm một đáp án');
   const quiz = t.objects.find((o: any) => o.type === 'quizCard');
   await page.evaluate((id) => (window as any).__sc.store.select([id], { scope: null }), quiz.id);
-  await panel(page).getByRole('button', { name: 'Text', exact: true }).first().click();
+  await tool(page, 'Text').click();
   const after = (await tasks(page)).at(-1);
   const text = after.objects.find((o: any) => !t.objects.some((x: any) => x.id === o.id));
   expect(text.parent).toBe(quiz.parent);
@@ -146,7 +154,8 @@ test('D5-05: Đúng / Sai 2 ô và 3 ô cùng dạng: [chữ câu][ô chọn], n
   await openSample(page);
   const t = await addForm(page, '3. Đúng / Sai / Không có thông tin');
   const quiz = t.objects.find((o: any) => o.type === 'quizCard');
-  await page.evaluate((id) => (window as any).__sc.store.select([id], { scope: null }), quiz.id);
+  await page.evaluate((id) => (window as any).__sc.store.select([id]), quiz.id);
+  await cardPart(page, 'ques');
   const p = panel(page);
   await p.getByRole('radio', { name: '2 ô', exact: true }).click();
   await expect(p.getByRole('textbox', { name: 'Nhãn ô 1' })).toHaveValue('True');
@@ -235,10 +244,15 @@ test('D4-03: bấm tên tệp ở Panel mở Thư viện tài nguyên tại đú
 
 test('D4-08: "Chọn từ thư viện" gắn tệp có sẵn, không thêm tài nguyên mới', async ({ page }) => {
   await assetSetup(page);
-  await page.evaluate(() => (window as any).__sc.store.select(['o_meo'], { scope: null }));
+  await editCourse(
+    page,
+    `d.scenes[0].slides[0].layers[0].objects.push({ id: 'o_trong', type: 'image', name: 'Hình trống',
+       x: 400, y: 100, w: 200, h: 200, img: { items: [{}] } });`,
+  );
+  await page.evaluate(() => (window as any).__sc.store.select(['o_trong'], { scope: null }));
   const n = Object.keys(await lib0(page)).length;
   await panel(page)
-    .getByRole('button', { name: /^Chọn từ thư viện/ })
+    .getByRole('button', { name: /^Chọn ảnh từ thư viện/ })
     .first()
     .click();
   await expect(alib(page)).toContainText('Chọn tệp từ Thư viện tài nguyên');
@@ -247,7 +261,8 @@ test('D4-08: "Chọn từ thư viện" gắn tệp có sẵn, không thêm tài 
   await expect
     .poll(async () =>
       page.evaluate(
-        () => (window as any).__sc.store.layer.objects.find((o: any) => o.id === 'o_meo').img.items,
+        () =>
+          (window as any).__sc.store.layer.objects.find((o: any) => o.id === 'o_trong').img.items,
       ),
     )
     .toContainEqual(expect.objectContaining({ src: 'asset:a_thua' }));
