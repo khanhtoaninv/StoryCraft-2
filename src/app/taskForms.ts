@@ -648,7 +648,7 @@ export const TASK_FORMS: TaskForm[] = [
     id: 'speaking',
     n: 19,
     label: 'Nói theo gợi ý',
-    hint: 'Tranh + gợi ý, có đồng hồ 1 phút',
+    hint: 'Tranh + gợi ý, nói khoảng 1 phút',
     tags: [skill('Nói'), form('Nói'), stage('Apply')],
     signature: {
       shape: 'picture+cues',
@@ -665,7 +665,7 @@ export const TASK_FORMS: TaskForm[] = [
         'Gợi ý',
         CUES,
       );
-      b.setTask({ timer: { sec: 60, onEnd: 'stop' } });
+      // Đồng hồ Task đã bỏ (0.10.12): sau này thuộc công cụ Trình chiếu.
     },
   },
   {

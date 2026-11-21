@@ -48,6 +48,7 @@ import {
   optNeedsPic,
   Q_KINDS,
   quizDataOf,
+  QUIZ_PAGES,
   tfValues,
   tfWant,
   type OptContent,
@@ -59,6 +60,7 @@ import {
   type Question,
   type QuizData,
   type QuizForm,
+  type QuizPages,
 } from '../lecture/card/quiz';
 import {
   newQuestion,
@@ -91,7 +93,7 @@ import { type CardLevel } from './cardLevel';
 import { PresetThumb } from './CardLibrary';
 import { editCard, saveCardTemplate, setCardPath, setCardPreset, showItem } from './commands';
 import { store, useEditor } from './ctx';
-import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { AssetName, assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { Sound } from '../player/media';
 import { feedbackSound, sfxList, sfxOf } from '../lecture/sfx';
 import { revealPart } from './reveal';
@@ -488,7 +490,7 @@ function AssetRow({
   return (
     <>
       <Row label={label}>
-        <span className="pn-static">{assetName(value)}</span>
+        <AssetName value={value} />
         {value && (
           <IconButton
             icon="close"
@@ -1380,7 +1382,8 @@ function DiagramFields({ o, d, nav }: { o: Obj; d: DiagramData; nav?: boolean })
   const setCount = async (n: number) => {
     if (n < count && !(await askRemove(`${count - n} ô cuối của sơ đồ`))) return;
     editCard<CardData>(o.id, 'Đổi số ô sơ đồ', (card) => {
-      if (card.diagram) card.diagram = { ...diagramFrom(d.kind, diagramTexts(d), n), dir: d.dir };
+      if (card.diagram)
+        card.diagram = { ...diagramFrom(d.kind, diagramTexts(d), n), dir: d.dir, step: d.step };
     });
   };
   const unit = { spider: 'Số nhánh', venn: 'Số vòng', tree: 'Số nhánh dưới', flow: 'Số bước' }[
@@ -1408,6 +1411,13 @@ function DiagramFields({ o, d, nav }: { o: Obj; d: DiagramData; nav?: boolean })
           min={lo}
           max={hi}
           onChange={(n) => void setCount(n)}
+        />
+      </Row>
+      <Row label="Hiện dần">
+        <Switch
+          label="Hiện dần khi bấm"
+          checked={!!d.step}
+          onChange={(v) => setCardPath(o.id, 'diagram.step', v)}
         />
       </Row>
       {d.kind === 'flow' && (
@@ -1790,7 +1800,14 @@ function QuestionFields({
             <div role="group" aria-label="Đáp án">
               {options.map((op, j) => (
                 <div key={op.id} className="pc-line" data-opt-row={op.id}>
-                  {tf3 ? (
+                  {q.kind === 'tf' && (
+                    <TextField
+                      label={`Chữ đáp án ${j + 1}`}
+                      value={op.text ?? ''}
+                      onChange={(v) => setCardPath(o.id, `${base}.options.${j}.text`, v)}
+                    />
+                  )}
+                  {q.kind === 'tf' ? (
                     <select
                       className="ui-input pc-tf3"
                       aria-label={`Dòng ${j + 1} đúng là`}
@@ -1815,10 +1832,8 @@ function QuestionFields({
                   ) : (
                     <input
                       type="checkbox"
-                      aria-label={
-                        q.kind === 'tf' ? `Dòng ${j + 1} là Đúng` : `Đáp án ${j + 1} đúng`
-                      }
-                      title={q.kind === 'tf' ? 'Đúng (True)' : 'Đáp án đúng'}
+                      aria-label={`Đáp án ${j + 1} đúng`}
+                      title="Đáp án đúng"
                       checked={(q.answer ?? []).includes(op.id)}
                       onChange={(e) =>
                         edit((d) => {
@@ -1832,11 +1847,13 @@ function QuestionFields({
                       }
                     />
                   )}
-                  <TextField
-                    label={`Chữ đáp án ${j + 1}`}
-                    value={op.text ?? ''}
-                    onChange={(v) => setCardPath(o.id, `${base}.options.${j}.text`, v)}
-                  />
+                  {q.kind !== 'tf' && (
+                    <TextField
+                      label={`Chữ đáp án ${j + 1}`}
+                      value={op.text ?? ''}
+                      onChange={(v) => setCardPath(o.id, `${base}.options.${j}.text`, v)}
+                    />
+                  )}
                   {choice &&
                     (quiz.optView?.content
                       ? optNeedsPic(quiz.optView.content)
@@ -1873,10 +1890,13 @@ function QuestionFields({
                 disabled={options.length >= 8}
                 onClick={() =>
                   edit((d) => {
+                    const id = newId('op');
                     d.options = [
                       ...(d.options ?? []),
-                      { id: newId('op'), text: 'Đáp án', img: null, emoji: null },
+                      { id, text: 'Đáp án', img: null, emoji: null },
                     ];
+                    // Đúng / Sai: dòng mới mặc định là Nhãn ô 1 (D5-05).
+                    if (d.kind === 'tf') d.answer = [...(d.answer ?? []), id];
                   })
                 }
               >
@@ -1892,7 +1912,7 @@ function QuestionFields({
                   value={tf3 ? '3' : '2'}
                   options={[
                     { value: '2', label: '2 ô' },
-                    { value: '3', label: '3 ô (Not Given)' },
+                    { value: '3', label: '3 ô' },
                   ]}
                   onChange={(v) =>
                     edit((d) => {
@@ -1905,22 +1925,23 @@ function QuestionFields({
                   }
                 />
               </Row>
-              {tf3 &&
-                tfLabels.map((l, k) => (
-                  <Row key={k} label={`Nhãn ô ${k + 1}`}>
-                    <TextField
-                      label={`Nhãn ô ${k + 1}`}
-                      value={l}
-                      onChange={(v) =>
-                        edit((d) => {
-                          const next = [...tfLabels];
-                          next[k] = v;
-                          d.labels = next;
-                        }, `tf-label-${k}`)
-                      }
-                    />
-                  </Row>
-                ))}
+              {tfLabels.map((l, k) => (
+                <Row key={k} label={`Nhãn ô ${k + 1}`}>
+                  <TextField
+                    label={`Nhãn ô ${k + 1}`}
+                    value={l}
+                    onChange={(v) =>
+                      tf3
+                        ? edit((d) => {
+                            const next = [...tfLabels];
+                            next[k] = v;
+                            d.labels = next;
+                          }, `tf-label-${k}`)
+                        : setCardPath(o.id, k === 0 ? 'text.t' : 'text.f', v)
+                    }
+                  />
+                </Row>
+              ))}
             </>
           )}
           {templated && (
@@ -2346,6 +2367,7 @@ function QuizPanel({ o }: { o: Obj }) {
       </Section>
       <PartSwitches o={o} defs={QUIZ_PARTS} isOn={(k) => quizPartOn(quiz, k)} />
       <QuestionList o={o} quiz={quiz} at={at} />
+      {quiz.questions.length > 1 && <PagesFields o={o} quiz={quiz} />}
       <Section title="Chấm">
         <GradeFields o={o} quiz={quiz} />
         <Row label="Phản hồi">
@@ -2524,20 +2546,6 @@ function QuizPartFields({ o, quiz, part }: { o: Obj; quiz: QuizData; part: strin
               onChange={(v) => set('text.check', v)}
             />
           </Row>
-          {quiz.form === 'tf' && (
-            <Row label="Đúng / Sai">
-              <TextField
-                label="Chữ nút Đúng"
-                value={text.t ?? 'True'}
-                onChange={(v) => set('text.t', v)}
-              />
-              <TextField
-                label="Chữ nút Sai"
-                value={text.f ?? 'False'}
-                onChange={(v) => set('text.f', v)}
-              />
-            </Row>
-          )}
         </>
       );
       break;
@@ -2637,6 +2645,49 @@ function SharedFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
 }
 
 /** Chấm của Quiz Card: chế độ bài kiểm tra, lượt thử, ngưỡng đạt, xáo đáp án. */
+/**
+ * Trang câu hỏi (0.10.12; D5-11, D7-10 ý 1): một câu một trang / cùng một trang / tự ngắt khi đầy / ngắt tay
+ * (chọn câu bắt đầu trang mới). Áp cho mọi kiểu câu.
+ */
+function PagesFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
+  const mode: QuizPages = quiz.pages ?? (variantOf(quiz).all ? 'all' : 'one');
+  return (
+    <Section title="Trang câu hỏi">
+      <Row label="Chia trang">
+        <Pick<QuizPages>
+          label="Trang câu hỏi"
+          value={mode}
+          options={QUIZ_PAGES}
+          onChange={(v) => setCardPath(o.id, 'pages', v)}
+        />
+      </Row>
+      {mode === 'auto' && (
+        <p className="empty">Khi dạy: xếp nhiều câu một trang, đầy khung thì sang trang sau.</p>
+      )}
+      {mode === 'manual' && (
+        <div role="group" aria-label="Ngắt trang">
+          {quiz.questions.slice(1).map((q, k) => (
+            <Row key={q.id} label={`Câu ${k + 2}`}>
+              <Switch
+                label={`Câu ${k + 2} bắt đầu trang mới`}
+                checked={!!q.pageBreak}
+                onChange={(v) =>
+                  editCard<QuizData>(o.id, 'Ngắt trang', (d) => {
+                    const x = d.questions[k + 1];
+                    if (!x) return;
+                    if (v) x.pageBreak = true;
+                    else delete x.pageBreak;
+                  })
+                }
+              />
+            </Row>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function GradeFields({ o, quiz }: { o: Obj; quiz: QuizData }) {
   const set = (path: string, v: unknown) => setCardPath(o.id, path, v);
   return (

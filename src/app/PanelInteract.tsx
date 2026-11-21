@@ -35,7 +35,7 @@ import {
   updateTrigger,
   updateVar,
 } from './interact';
-import { assetName, FileButton, useCtx } from './panelKit';
+import { AssetName, assetName, FileButton, useCtx } from './panelKit';
 import { ScriptSection } from './PanelScript';
 import { SpeechSection } from './PanelSpeech';
 
@@ -1027,9 +1027,7 @@ export function LayerMediaFields({ layer }: { layer: Layer }) {
     body = (
       <>
         <Row label="Tệp">
-          <span className="pn-static" data-testid="layer-media-name">
-            {assetName(src)}
-          </span>
+          <AssetName value={src} testId="layer-media-name" />
         </Row>
         <FileButton
           label={layer.kind === 'audio' ? 'Tải âm thanh lên…' : 'Tải video lên…'}
@@ -1076,7 +1074,7 @@ export function LayerMediaFields({ layer }: { layer: Layer }) {
         <MediaSwitch layer={layer} k="loop" label="Xem vòng" />
         {items.map((ref, i) => (
           <Row key={i} label={`Ảnh ${i + 1}`}>
-            <span className="pn-static">{assetName(ref)}</span>
+            <AssetName value={ref} />
             <IconButton
               icon="close"
               label={`Gỡ ảnh ${i + 1}`}

@@ -37,6 +37,8 @@ import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
 import { lastPaneOf } from '../core/taskLayout';
+import { addExtraBlocks, blockInsertHost, hasBlocks } from '../core/taskBlocks';
+import { rootPanes } from '../core/taskLayout';
 import { applySplitWeights, fillBlock } from '../core/blockSplit';
 import { MAX_ITEMS } from '../core/types';
 import type {
@@ -75,7 +77,7 @@ import { myTemplates, removeMyTemplate, saveMyTemplate, updateMyTemplate } from 
 import { distinctTags, parseFreeTags } from '../core/templateTags';
 import { askSaveTemplate, fillTemplate } from './slotFill';
 import { remapSlots, writeSlot } from '../core/templateSlots';
-import { unusedAssets } from '../core/assetUsage';
+import { ASSET_TRASH_DAYS, assetUsage, expiredAssets, unusedAssets } from '../core/assetUsage';
 import { infoEditStore } from './infoEdit';
 import { geom, union, type Rect } from './geom';
 import { revealInPanel } from './reveal';
@@ -264,8 +266,19 @@ function taskFlowHost(layer: Layer, s: { sel: string[]; scope: string | null }):
   if (layer.kind !== 'task' || readPref('task.insertFree', false)) return null;
   const one = s.sel.length === 1 ? findObj(layer, s.sel[0]) : null;
   if (one?.type === 'block') return one;
+  // Đang chọn một đối tượng trong luồng của Task: đối tượng mới vào cùng màn, ngay sau nó (D7-10).
+  const near = flowNeighbour(layer, s);
+  if (near) return findObj(layer, near.parent!) ?? null;
   const scoped = s.scope ? findObj(layer, s.scope) : null;
-  return scoped?.type === 'block' ? scoped : lastPaneOf(layer);
+  if (scoped?.type === 'block') return scoped;
+  // Task có khối: đối tượng mới vào màn của khối "Thêm" thành một khối riêng (D7-10).
+  return blockInsertHost(layer) ?? lastPaneOf(layer);
+}
+/** Đối tượng đang chọn (một, không phải Block, nằm trong luồng của một Block) để chèn ngay sau. */
+function flowNeighbour(layer: Layer, s: { sel: string[] }): Obj | null {
+  const one = s.sel.length === 1 ? findObj(layer, s.sel[0]) : null;
+  if (!one || one.type === 'block' || !one.parent || one.free) return null;
+  return findObj(layer, one.parent)?.type === 'block' ? one : null;
 }
 function addObjects(
   label: string,
@@ -276,23 +289,42 @@ function addObjects(
 ) {
   const { s, layer } = cur();
   const host = at ? null : taskFlowHost(layer, s);
+  const near = host ? flowNeighbour(layer, s) : null;
+  // Task có khối: đối tượng gốc mới đứng trong màn của khối là một khối "Thêm" (đổi bố cục vẫn giữ, D7-10).
+  const panes = new Set([blockInsertHost(layer)?.id, ...(rootPanes(layer) ?? []).map((p) => p.id)]);
+  const asBlocks = !!host && hasBlocks(layer) && panes.has(host.id);
+  const tops: string[] = [];
   if (host) {
-    let order = Math.max(-1, ...childrenOf(layer, host.id).map((o) => o.order ?? 0));
+    let order = near
+      ? (near.order ?? 0)
+      : Math.max(-1, ...childrenOf(layer, host.id).map((o) => o.order ?? 0));
     for (const o of objs) {
       if (o.parent) continue;
       o.parent = host.id;
       o.order = ++order;
       o.x = 0;
       o.y = 0;
+      tops.push(o.id);
       if (o.type === 'text') o.sizing = { w: 'fill', h: 'hug' };
+      else if (asBlocks)
+        // Khối riêng giữ chiều cao của mình, không ép các khối có sẵn (Quiz Card) thấp lại.
+        o.sizing = { w: 'fill', h: 'fixed' };
       else if (['block', 'contentCard', 'quizCard'].includes(o.type))
         o.sizing = { w: 'fill', h: 'fill' };
     }
   }
+  const shift = near ? tops.length : 0;
+  const pivot = near?.order ?? 0;
   const ok = editLayer(label, (l, d) => {
     // Tài nguyên đi kèm mẫu cá nhân (mốc 10 đợt 1): thêm vào thư viện trong cùng bước hoàn tác.
     if (assets) Object.assign(d.library, assets);
+    // Chèn sau đối tượng đang chọn: các đối tượng đứng sau nó trong cùng màn lùi xuống.
+    if (shift && host)
+      for (const o of l.objects)
+        if (o.parent === host.id && !o.free && (o.order ?? 0) > pivot)
+          o.order = (o.order ?? 0) + shift;
     for (const o of objs) l.objects.push(o);
+    if (asBlocks) addExtraBlocks(l, tops);
   });
   if (ok) store.select(selectIds, { scope: host?.id ?? null, groupScope: null });
 }
@@ -1029,7 +1061,12 @@ export function importAsset(
 ) {
   const reader = new FileReader();
   reader.onload = () => {
-    const asset = withHash({ name: file.name, type, src: String(reader.result) });
+    const asset = withHash({
+      name: file.name,
+      type,
+      src: String(reader.result),
+      added: Date.now(),
+    });
     // Trùng nội dung với tài nguyên đã có thì dùng lại (SPEC §11.6, mốc 10 đợt 1).
     const same = findSameAsset(store.course.library, asset.hash!);
     const assetId = same ?? newId('a');
@@ -1074,7 +1111,7 @@ export async function uploadAssets(files: File[]) {
       bad += 1;
       continue;
     }
-    const a = withHash({ name: f.name, type, src });
+    const a = withHash({ name: f.name, type, src, added: Date.now() });
     if (findSameAsset({ ...store.course.library, ...add }, a.hash!)) {
       same += 1;
       continue;
@@ -1110,8 +1147,9 @@ export async function renameAsset(id: string) {
 }
 
 /**
- * Xóa tài nguyên không còn dùng (hỏi, liệt kê tên). Tài nguyên đang dùng không bao giờ bị xóa: bị bỏ khỏi danh
- * sách trước khi hỏi. `all` = nút "Xóa mọi tài nguyên không dùng" (hỏi, nêu số).
+ * Đưa tài nguyên không còn dùng vào thùng rác tài nguyên (hỏi, liệt kê tên; D4-05, D4-06). Tài nguyên đang dùng
+ * không bao giờ bị bỏ: bị loại khỏi danh sách trước khi hỏi. `all` = nút "Đưa mọi tài nguyên không dùng vào thùng
+ * rác" (hỏi, nêu số). Thùng rác giữ 30 ngày, khôi phục được; quá hạn thì xóa hẳn.
  */
 export async function deleteUnusedAssets(ids: string[], all = false) {
   const unused = new Set(unusedAssets(store.course));
@@ -1122,19 +1160,112 @@ export async function deleteUnusedAssets(ids: string[], all = false) {
   }
   const names = gone.map((id) => store.course.library[id].name);
   const r = await confirmDialog({
-    title: all ? `Xóa ${gone.length} tài nguyên không dùng?` : `Xóa tài nguyên "${names[0]}"?`,
-    body: 'Tài nguyên không còn dùng ở đâu trong course. Hoàn tác được bằng Ctrl Z.',
+    title:
+      gone.length > 1
+        ? `Đưa ${gone.length} tài nguyên không dùng vào thùng rác?`
+        : `Đưa tài nguyên "${names[0]}" vào thùng rác?`,
+    body: `Tài nguyên không còn dùng ở đâu trong course. Thùng rác giữ ${ASSET_TRASH_DAYS} ngày, khôi phục được; quá hạn thì xóa hẳn.`,
     items: names,
-    confirmLabel: 'Xóa',
+    confirmLabel: 'Đưa vào thùng rác',
+    danger: true,
+  });
+  if (!r.ok) return;
+  const now = Date.now();
+  if (
+    store.edit(all ? 'Bỏ tài nguyên không dùng' : 'Bỏ tài nguyên', (d) => {
+      for (const id of gone) if (d.library[id]) d.library[id] = { ...d.library[id], trashed: now };
+    })
+  )
+    toast(`Đã đưa ${gone.length} tài nguyên vào thùng rác.`);
+}
+
+/** Khôi phục tài nguyên từ thùng rác. */
+export function restoreAssets(ids: string[]) {
+  const ok = store.edit('Khôi phục tài nguyên', (d) => {
+    for (const id of ids)
+      if (d.library[id]?.trashed) {
+        const a = { ...d.library[id] };
+        delete a.trashed;
+        d.library[id] = a;
+      }
+  });
+  if (ok) toast(`Đã khôi phục ${ids.length} tài nguyên.`);
+}
+
+/** Xóa hẳn tài nguyên trong thùng rác (hỏi, liệt kê tên; hoàn tác được bằng Ctrl Z trong phiên). */
+export async function purgeAssets(ids: string[]) {
+  const gone = ids.filter((id) => store.course.library[id]?.trashed);
+  if (!gone.length) return;
+  const names = gone.map((id) => store.course.library[id].name);
+  const r = await confirmDialog({
+    title:
+      gone.length > 1
+        ? `Xóa hẳn ${gone.length} tài nguyên trong thùng rác?`
+        : `Xóa hẳn tài nguyên "${names[0]}"?`,
+    body: 'Xóa hẳn khỏi course. Hoàn tác được bằng Ctrl Z.',
+    items: names,
+    confirmLabel: 'Xóa hẳn',
     danger: true,
   });
   if (!r.ok) return;
   if (
-    store.edit(all ? 'Xóa tài nguyên không dùng' : 'Xóa tài nguyên', (d) => {
+    store.edit('Xóa hẳn tài nguyên', (d) => {
       for (const id of gone) delete d.library[id];
     })
   )
-    toast(`Đã xóa ${gone.length} tài nguyên.`);
+    toast(`Đã xóa hẳn ${gone.length} tài nguyên.`);
+}
+
+/** Xóa hẳn tài nguyên nằm trong thùng rác quá 30 ngày (chạy khi mở Thư viện tài nguyên). */
+export function purgeExpiredAssets(now = Date.now()) {
+  const gone = expiredAssets(store.course, now);
+  if (!gone.length) return;
+  if (
+    store.edit('Dọn thùng rác tài nguyên', (d) => {
+      for (const id of gone) delete d.library[id];
+    })
+  )
+    toast(`Đã xóa hẳn ${gone.length} tài nguyên ở thùng rác quá ${ASSET_TRASH_DAYS} ngày.`);
+}
+
+/**
+ * Đổi tệp của tài nguyên (D4-10): thay bằng tệp cùng loại, giữ id nên mọi chỗ dùng đổi theo. Hỏi, nêu số chỗ
+ * dùng. Một bước hoàn tác.
+ */
+export async function replaceAssetFile(id: string, file: File) {
+  const a = store.course.library[id];
+  if (!a) return;
+  if (ASSET_TYPE(file.type) !== a.type) {
+    toast(`Tệp "${file.name}" không cùng loại với "${a.name}".`, 'warn');
+    return;
+  }
+  const n = assetUsage(store.course).get(id)?.length ?? 0;
+  const r = await confirmDialog({
+    title: `Đổi tệp "${a.name}" thành "${file.name}"?`,
+    body: n
+      ? `Tệp đang dùng ở ${n} chỗ; mọi chỗ đó đổi theo tệp mới. Hoàn tác được bằng Ctrl Z.`
+      : 'Tệp chưa dùng ở đâu. Hoàn tác được bằng Ctrl Z.',
+    confirmLabel: 'Đổi tệp',
+  });
+  if (!r.ok) return;
+  const src = await new Promise<string | null>((ok) => {
+    const rd = new FileReader();
+    rd.onload = () => ok(String(rd.result));
+    rd.onerror = () => ok(null);
+    rd.readAsDataURL(file);
+  });
+  if (src === null) {
+    toast(`Không đọc được tệp "${file.name}".`, 'error');
+    return;
+  }
+  const next = withHash({ name: file.name, type: a.type, src, added: Date.now() });
+  if (
+    store.edit('Đổi tệp tài nguyên', (d) => {
+      // Script của tệp âm cũ không còn khớp tệp mới: bỏ.
+      if (d.library[id]) d.library[id] = next;
+    })
+  )
+    toast(`Đã đổi tệp; ${n} chỗ dùng đổi theo.`);
 }
 
 /** Đặt tên nhóm (lưu ở mọi thành viên của nhóm). */

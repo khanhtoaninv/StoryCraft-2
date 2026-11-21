@@ -106,6 +106,7 @@ describe('20 dạng Task phổ thông', () => {
       'The bus had already left.',
       'So he walked to school.',
     ]);
-    expect(layerOf('speaking').task!.timer).toEqual({ sec: 60, onEnd: 'stop' });
+    // Đồng hồ Task đã bỏ (0.10.12): dạng 19 không còn đồng hồ.
+    expect(layerOf('speaking').task!.timer).toBeUndefined();
   });
 });

@@ -124,6 +124,8 @@ export interface DiagramData {
   nodes: unknown;
   /** Hướng của flow. */
   dir?: 'row' | 'column';
+  /** Khi dạy: nhánh / bước ẩn, mỗi lần bấm card hiện thêm một (mốc 10 đợt 9). */
+  step?: boolean;
 }
 export interface CardData {
   form: CardForm;

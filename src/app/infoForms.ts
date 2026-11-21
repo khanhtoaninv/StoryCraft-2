@@ -105,15 +105,6 @@ function content(b: FormBuilder, name: string, kids: Kids, sizing: Sizing = FILL
 function text(b: FormBuilder, host: Obj, name: string, html: string, extra: Kids = {}): Obj {
   return b.inner(host, 'text', name, { text: html, sizing: { ...HUG }, ...extra });
 }
-/** Hình con chưa có ảnh (ô ảnh minh họa). */
-function picture(b: FormBuilder, host: Obj, h: number, src = ''): Obj {
-  return b.inner(host, 'image', 'Ảnh', {
-    h: Math.round(h * b.u),
-    img: { ratio: '4:3', items: [src ? { src } : {}] },
-    // Ảnh co theo chỗ còn lại của ô (chữ đứng trước), không đẩy chữ ra ngoài.
-    sizing: { w: 'fill', h: 'fill', minH: Math.round(60 * b.u) },
-  });
-}
 /** Âm giọng máy đọc chữ (bấm nút nghe ở góc Text). */
 const say = (plain: string) => ({ audios: [{ tts: plain }] });
 
@@ -133,6 +124,20 @@ function head(b: FormBuilder, v: InfoValues, prompt: string, opts: { audio?: boo
     const a = b.audio();
     if (v.audio) a.config = { ...a.config, src: v.audio };
   }
+}
+
+/** Card Flow (ngang) làm khối Nội dung, hiện dần khi bấm; ô thay cho từng bước. */
+function flowCard(b: FormBuilder, name: string, nodes: { stage: string; text: string }[]) {
+  const card = makeCard('diagram-flow') as unknown as Record<string, unknown>;
+  card.diagram = { kind: 'flow', dir: 'row', nodes, step: true };
+  card.parts = { ...(card.parts as object), title: false };
+  card.scale = 2.4;
+  const o = b.add('contentCard', name, 'content', { card });
+  nodes.forEach((_, i) => {
+    b.slot(`Bước ${i + 1} · ô`, o, `card.diagram.nodes.${i}.stage`);
+    b.slot(`Bước ${i + 1} · chữ`, o, `card.diagram.nodes.${i}.text`);
+  });
+  return o;
 }
 
 const TITLE: InfoField = { id: 'title', label: 'Tiêu đề', kind: 'text', sample: '' };
@@ -216,7 +221,7 @@ export const INFO_FORMS: InfoForm[] = [
   {
     id: 'vocab',
     label: 'Bảng từ vựng',
-    hint: 'Lưới ô: ảnh, từ, phiên âm, nghĩa; bấm nghe',
+    hint: 'Lưới thẻ: ảnh, từ; bấm lật ra phiên âm, nghĩa',
     tags: [FORM, tag('skill', 'Từ vựng'), PRESENT],
     layout: 'text',
     fields: [
@@ -249,25 +254,25 @@ export const INFO_FORMS: InfoForm[] = [
         const m = /^(.*?)\s*(\/[^/]+\/)?\s*$/.exec(left);
         const word = (m?.[1] ?? left).trim();
         const ipa = m?.[2] ?? '';
-        const cell = b.inner(grid, 'block', `Ô ${word}`, {
-          ...flex('column', 2, { padding: 8, align: 'stretch' }),
-          style: { ...PANEL },
+        // Flashcard "Chữ – Hình" có sẵn (mốc 10 đợt 9): mặt trước ảnh + từ; bấm lật ra phiên âm và nghĩa
+        // (nghĩa ẩn / hiện được khi dạy).
+        const card = makeCard('flash-text-img') as unknown as Record<string, unknown>;
+        const flash = card.flash as Record<string, Record<string, unknown>>;
+        card.flash = {
+          ...flash,
+          front: { ...flash.front, text: word },
+          back: { ...flash.back, text: [ipa, meaning].filter(Boolean).join(' · ') || word },
+        };
+        card.scale = 1.6;
+        const o = b.inner(grid, 'contentCard', `Từ ${word}`, {
+          card,
+          audios: [{ tts: word }],
           sizing: { ...FILL },
           ...stagger(i),
         });
-        picture(b, cell, 150);
-        text(b, cell, 'Từ', esc(word), {
-          style: { bold: true, align: 'center', color: tok('primary') },
-          ...say(word),
-        });
-        if (ipa)
-          text(b, cell, 'Phiên âm', esc(ipa), {
-            style: { size: 'S', align: 'center', color: tok('muted') },
-          });
-        if (meaning)
-          text(b, cell, 'Nghĩa', esc(meaning), {
-            style: { size: 'S', italic: true, align: 'center' },
-          });
+        b.slot(`Từ ${i + 1}`, o, 'card.flash.front.text');
+        b.slot(`Ảnh ${i + 1}`, o, 'card.flash.front.img', 'image');
+        b.slot(`Nghĩa ${i + 1}`, o, 'card.flash.back.text');
       });
     },
   },
@@ -357,6 +362,8 @@ export const INFO_FORMS: InfoForm[] = [
       card.diagram = {
         kind: 'spider',
         nodes: { center: v.center.trim() || 'Topic', items: lines(v.items).slice(0, 8) },
+        // Khi dạy: bấm card hiện thêm từng nhánh (mốc 10 đợt 9).
+        step: true,
       };
       card.text = { ...(card.text as object), title: v.center.trim() || 'Topic' };
       card.scale = 2.4;
@@ -382,23 +389,14 @@ export const INFO_FORMS: InfoForm[] = [
     ],
     build: (b, v) => {
       head(b, v, 'Read and look.');
-      const row = content(b, 'Dòng thời gian', flex('row', 16));
-      lines(v.items)
-        .slice(0, 8)
-        .forEach((ln, i) => {
+      // Card Flow có sẵn: mỗi mốc là một bước (thời điểm ở ô số, câu ở dưới); bấm card hiện tiếp từng mốc.
+      const nodes = lines(v.items)
+        .slice(0, 6)
+        .map((ln) => {
           const [when, what] = split2(ln, '=');
-          const cell = b.inner(row, 'block', `Mốc ${when}`, {
-            ...flex('column', 6, { padding: 8 }),
-            style: { ...PANEL, borderW: 3, borderColor: tok(MARKS[i % MARKS.length]) },
-            sizing: { ...FILL },
-            ...stagger(i),
-          });
-          text(b, cell, 'Thời điểm', `<span data-tag="box">${esc(when)}</span>`, {
-            style: { size: 'L', bold: true, align: 'center', color: tok(MARKS[i % MARKS.length]) },
-          });
-          picture(b, cell, 150);
-          text(b, cell, 'Câu', esc(what), { style: { size: 'S' }, ...say(what) });
+          return { stage: when, text: what };
         });
+      flowCard(b, 'Dòng thời gian', nodes);
     },
   },
   {
@@ -420,29 +418,17 @@ export const INFO_FORMS: InfoForm[] = [
     ],
     build: (b, v) => {
       head(b, v, 'Read and follow the steps.');
-      const row = content(b, 'Các bước', flex('row', 16));
-      const all = lines(v.items).slice(0, 8);
+      const all = lines(v.items).slice(0, 6);
       const LINK = /^(first|then|next|after that|finally|last)\b,?\s*/i;
-      all.forEach((ln, i) => {
+      // Card Flow có sẵn: từ nối ở ô bước, câu ở dưới; bấm card hiện tiếp từng bước.
+      const nodes = all.map((ln, i) => {
         const auto = i === 0 ? 'First' : i === all.length - 1 ? 'Finally' : i % 2 ? 'Then' : 'Next';
         const m = LINK.exec(ln);
         const link = m ? m[0].trim().replace(/,$/, '') : auto;
-        const rest = m ? ln.slice(m[0].length) : ln.charAt(0).toLowerCase() + ln.slice(1);
-        const cell = b.inner(row, 'block', `Bước ${i + 1}`, {
-          ...flex('column', 6, { padding: 8 }),
-          style: { ...PANEL },
-          sizing: { ...FILL },
-          ...stagger(i),
-        });
-        text(b, cell, 'Số bước', `<span data-tag="box">${i + 1}</span>`, {
-          style: { size: 'L', bold: true, align: 'center' },
-        });
-        picture(b, cell, 150);
-        text(b, cell, 'Chữ', `<b>${colored(esc(link), 'primary')}</b>, ${esc(rest)}`, {
-          style: { size: 'S' },
-          ...say(`${link}, ${rest}`),
-        });
+        const rest = m ? ln.slice(m[0].length) : ln;
+        return { stage: link, text: rest.charAt(0).toUpperCase() + rest.slice(1) };
       });
+      flowCard(b, 'Các bước', nodes);
     },
   },
   {

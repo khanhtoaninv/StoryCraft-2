@@ -2,15 +2,7 @@
 // biến thể; Đúng / Sai 3 ô; ô trống chọn trong câu / sửa lỗi (Quiz Card và FreeQuiz); sắp xếp theo ký tự;
 // đồng hồ Task. Mỗi tùy biến: đúng / sai đúng như khai báo.
 import { expect, test, type Page } from './fixtures';
-import {
-  addObjects,
-  cardPart,
-  createCourse,
-  editCourse,
-  objByName,
-  openSample,
-  openSection,
-} from './helpers';
+import { addObjects, cardPart, createCourse, editCourse, objByName, openSample } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc không có kiểu ở phía kiểm */
 
@@ -124,7 +116,7 @@ test('Đúng / Sai 3 ô: Panel bật 3 ô, chọn Not Given; khi dạy chấm th
   );
   await page.evaluate(() => (window as any).__sc.store.select(['qz']));
   await cardPart(page, 'ques');
-  await panel(page).getByRole('radio', { name: '3 ô (Not Given)' }).click();
+  await panel(page).getByRole('radio', { name: '3 ô', exact: true }).click();
   await panel(page).getByLabel('Dòng 2 đúng là').selectOption('N');
   await expect
     .poll(async () => (await objByName(page, 'Quiz')).quiz.questions[0])
@@ -299,44 +291,22 @@ test.describe('đồng hồ Task', () => {
     await expect(nums(page)).toHaveCount(4);
   }
 
-  test('Panel bật đồng hồ; khi dạy bấm chạy, hết giờ báo "Hết giờ"', async ({ page }) => {
-    await openSample(page);
-    await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk1'));
-    await openSection(page, 'Đồng hồ');
-    await panel(page).getByRole('switch', { name: 'Đồng hồ của Task' }).click();
-    const sec = panel(page).getByRole('textbox', { name: 'Số giây' });
-    await sec.fill('1');
-    await sec.press('Enter');
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (window as any).__sc.store
-              .getState()
-              .course.scenes[0].slides[0].layers.find((l: any) => l.id === 'tk1').task.timer,
-        ),
-      )
-      .toEqual({ sec: 1 });
-    await openLesson(page);
-    const timer = frame(page).getByTestId('task-timer');
-    await expect(timer).toHaveAttribute('data-state', 'stop');
-    await expect(timer).toContainText('0:01');
-    await timer.click();
-    await expect(timer).toHaveAttribute('data-state', 'end');
-    await expect(timer).toContainText('Hết giờ');
-    // Task không có đồng hồ thì không có nút.
-    await nums(page).nth(1).click();
-    await expect(frame(page).getByTestId('task-timer')).toHaveCount(0);
-  });
-
-  test('tự chạy, hết giờ sang Task kế', async ({ page }) => {
+  // 0.10.12: Đồng hồ Task đã bỏ (sau này thuộc công cụ Trình chiếu); course cũ có đồng hồ vẫn mở, dạy được.
+  test('Panel không còn mục Đồng hồ; course cũ có đồng hồ khi dạy không hiện nút đồng hồ', async ({
+    page,
+  }) => {
     await openSample(page);
     await editCourse(
       page,
       `d.scenes[0].slides[0].layers.find((l) => l.id === 'tk1').task.timer = { sec: 1, auto: true, onEnd: 'next' };`,
     );
+    await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk1'));
+    await expect(panel(page).getByRole('switch', { name: 'Đồng hồ của Task' })).toHaveCount(0);
     await openLesson(page);
     await expect(nums(page).nth(0)).toHaveAttribute('aria-current', 'true');
-    await expect(nums(page).nth(1)).toHaveAttribute('aria-current', 'true', { timeout: 4000 });
+    await expect(frame(page).getByTestId('task-timer')).toHaveCount(0);
+    await page.waitForTimeout(1500);
+    // Không tự sang Task kế.
+    await expect(nums(page).nth(0)).toHaveAttribute('aria-current', 'true');
   });
 });

@@ -22,6 +22,8 @@ const FIELDS: [RegExp, Kind][] = [
   [/^card\.flash\.(front|back)\.audio$/, 'audio'],
   [/^card\.compare\.cols\.\d+\.title$/, 'text'],
   [/^card\.compare\.cols\.\d+\.items$/, 'answers'],
+  // Mốc 10 đợt 9: ô / chữ của từng bước card Flow (Dòng thời gian, Các bước).
+  [/^card\.diagram\.nodes\.\d+\.(stage|text)$/, 'text'],
   // Cả danh sách câu của Quiz Card bằng một ô chữ (mốc 10 đợt 7, `questionText.ts`).
   [/^quiz\.questions$/, 'answers'],
   [/^quiz\.questions\.\d+\.prompt$/, 'text'],

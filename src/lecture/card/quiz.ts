@@ -63,6 +63,8 @@ export interface Question {
   id: string;
   kind: QKind;
   prompt: string;
+  /** 0.10.12: Trang câu hỏi "Ngắt tay": câu này bắt đầu trang mới. */
+  pageBreak?: boolean;
   media?: { img?: string | null; audio?: string | null; video?: string | null };
   options?: QOption[];
   answer?: string[];
@@ -117,6 +119,37 @@ export interface OptStyle {
 export const optNeedsPic = (c: OptContent | undefined) => !!c && c !== 'text';
 /** Mỗi bên của cặp kéo thả là chữ hay ảnh. */
 export type PairSide = 'text' | 'img';
+export type QuizPages = 'one' | 'all' | 'auto' | 'manual';
+export const QUIZ_PAGES: { id: QuizPages; label: string }[] = [
+  { id: 'one', label: 'Một câu một trang' },
+  { id: 'all', label: 'Cùng một trang' },
+  { id: 'auto', label: 'Tự ngắt khi đầy' },
+  { id: 'manual', label: 'Ngắt tay' },
+];
+/**
+ * Các trang câu hỏi (chỉ số câu). `auto` cần số câu mỗi trang đo được khi vẽ (`per`); chưa đo thì mọi câu
+ * một trang.
+ */
+export function quizPages(quiz: QuizData, mode: QuizPages, per = Infinity): number[][] {
+  const n = quiz.questions.length;
+  const idx = Array.from({ length: n }, (_, i) => i);
+  if (n === 0) return [];
+  if (mode === 'all') return [idx];
+  if (mode === 'one') return idx.map((i) => [i]);
+  if (mode === 'manual') {
+    const out: number[][] = [];
+    idx.forEach((i) => {
+      if (i === 0 || quiz.questions[i].pageBreak) out.push([i]);
+      else out[out.length - 1].push(i);
+    });
+    return out;
+  }
+  const k = Math.max(1, Math.min(n, Math.floor(per)));
+  const out: number[][] = [];
+  for (let i = 0; i < n; i += k) out.push(idx.slice(i, i + k));
+  return out;
+}
+
 export interface QuizData {
   form: QuizForm;
   preset: string;
@@ -136,6 +169,12 @@ export interface QuizData {
   peek?: boolean;
   passPct?: number;
   shuffle?: boolean;
+  /**
+   * 0.10.12 (D5-11, D7-10 ý 1): cách chia câu thành trang. `one` một câu một trang; `all` mọi câu cùng một
+   * trang; `auto` xếp nhiều câu, đầy khung thì sang trang; `manual` ngắt ở câu có `pageBreak`. Vắng mặt:
+   * theo mẫu (mẫu "Nhiều câu cùng lúc" = `all`, còn lại `one`).
+   */
+  pages?: QuizPages;
   /**
    * `soundCorrect` / `soundWrong` (bản 6): âm khi đúng / sai. Vắng mặt hoặc `theme` = theo theme; `off` =
    * tắt; `sfx:<tên>` = âm có sẵn (src/lecture/sfx.ts); `asset:<id>` = tệp của course. `sound` (bản ≤ 5):
@@ -449,7 +488,8 @@ export interface QuizRun {
 }
 export type QuizAction =
   | { t: 'set'; q: string; resp: string[] }
-  | { t: 'submit'; q?: string }
+  /** Submit một câu (`q`), các câu của một trang (`ids`), hoặc mọi câu đã trả lời đủ. */
+  | { t: 'submit'; q?: string; ids?: string[] }
   | { t: 'hint'; q: string }
   | { t: 'go'; at: number }
   | { t: 'pick'; q: string; key: string | null }
@@ -569,7 +609,10 @@ export function quizStep(
   } else {
     // Submit một câu, hoặc mọi câu đã trả lời đủ (mẫu "nhiều câu": hiện tất cả cùng lúc).
     const targets = quiz.questions.filter(
-      (q) => (action.q ? q.id === action.q : true) && qs[q.id] && !qs[q.id].done,
+      (q) =>
+        (action.q ? q.id === action.q : action.ids ? action.ids.includes(q.id) : true) &&
+        qs[q.id] &&
+        !qs[q.id].done,
     );
     const quizLimit = triesLimit(quiz);
     for (const q of targets) {

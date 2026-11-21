@@ -5,6 +5,7 @@ import type { Asset, Obj } from '../core/types';
 import { tonesOf } from '../core/autoColor';
 import { unit } from '../lecture/theme';
 import type { Swatch } from '../ui/fields';
+import { assetLib, typesOfAccept } from './assetLibState';
 import { importAsset } from './commands';
 import { store, useEditor } from './ctx';
 
@@ -46,6 +47,13 @@ export function FileButton({
   onMouseDown?: (e: ReactMouseEvent) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  // Nút "Chọn từ thư viện" cạnh nút tải lên (D4-08): chọn tệp có sẵn trong Thư viện tài nguyên của course.
+  const types = icon ? [] : typesOfAccept(accept);
+  const has = useEditor((st) =>
+    types.length
+      ? Object.values(st.course?.library ?? {}).some((a) => a && types.includes(a.type))
+      : false,
+  );
   return (
     <>
       <input
@@ -70,7 +78,52 @@ export function FileButton({
       >
         {icon ?? label}
       </button>
+      {types.length > 0 && (
+        <button
+          type="button"
+          className={className}
+          aria-label={`Chọn từ thư viện: ${label}`}
+          title={
+            has ? 'Chọn tệp có sẵn trong Thư viện tài nguyên' : 'Thư viện chưa có tệp loại này'
+          }
+          disabled={!has}
+          data-testid={testId ? `${testId}-lib` : undefined}
+          onMouseDown={onMouseDown}
+          onClick={() => assetLib.open({ pick: { types, onPick: onFile } })}
+        >
+          Chọn từ thư viện…
+        </button>
+      )}
     </>
+  );
+}
+
+/**
+ * Tên tệp ở Panel (D4-03): tệp trong thư viện của course thì bấm được, mở Thư viện tài nguyên tại đúng tệp đó,
+ * mở sẵn "Nơi dùng". Link ngoài / chưa có thì chỉ là chữ.
+ */
+export function AssetName({ value, testId }: { value: unknown; testId?: string }) {
+  const name = assetName(value);
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('asset:') ||
+    !store.course.library[value.slice(6)]
+  )
+    return (
+      <span className="pn-static" data-testid={testId}>
+        {name}
+      </span>
+    );
+  return (
+    <button
+      type="button"
+      className="pn-static pn-asset-link"
+      data-testid={testId}
+      title="Mở trong Thư viện tài nguyên"
+      onClick={() => assetLib.open({ focus: value.slice(6) })}
+    >
+      {name}
+    </button>
   );
 }
 /** Sửa một đối tượng của layer đang soạn kèm tài nguyên mới nhập. */

@@ -53,6 +53,10 @@ export interface Asset {
   script?: AudioScript;
   /** SHA-256 (hex) của nội dung (bản 10): trùng băm thì dùng chung một tài nguyên (SPEC §11.6, KIEN-TRUC 4.3). */
   hash?: string;
+  /** 0.10.12: lúc tải lên (ms); tệp cũ không có thì xếp cuối khi sắp theo ngày. */
+  added?: number;
+  /** 0.10.12: lúc đưa vào thùng rác tài nguyên (ms); quá 30 ngày thì xóa hẳn. */
+  trashed?: number;
 }
 
 export type ObjType =

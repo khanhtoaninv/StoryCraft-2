@@ -553,13 +553,19 @@ type Pt = { x: number; y: number; path: string; text: string; main?: boolean };
 
 function Diagram({ env, card, show }: FormProps) {
   const d = (card.diagram ?? { kind: 'spider', nodes: {} }) as DiagramData;
+  // Hiện dần khi bấm (chỉ khi dạy): số nhánh / bước đã hiện; nút chính (giữa / đỉnh) luôn hiện.
+  const stepping = !!d.step && env.live;
+  // Flow hiện sẵn bước đầu; Spider / Tree / Venn hiện sẵn nút chính.
+  const [shown, setShown] = useState(d.kind === 'flow' ? 1 : 0);
+  const hide = (i: number) => (stepping && i >= shown ? true : undefined);
+  let total: number;
   let inner: ReactNode;
   if (d.kind === 'flow') {
     const steps = (Array.isArray(d.nodes) ? d.nodes : []) as { stage: string; text: string }[];
     inner = (
       <div className="lc-flow" data-dir={d.dir ?? 'row'}>
         {steps.map((s, i) => (
-          <div key={i} className="lc-flow__item" style={idx(i)}>
+          <div key={i} className="lc-flow__item" style={idx(i)} data-step-hidden={hide(i)}>
             {i > 0 && <Ico name="arrowRight" className="lc-flow__arrow" />}
             <div className="lc-node" data-part={`node:${i}`}>
               {card.media?.[`node:${i}`] && (
@@ -578,6 +584,7 @@ function Diagram({ env, card, show }: FormProps) {
         ))}
       </div>
     );
+    total = steps.length;
   } else {
     const pts: Pt[] = [];
     const lines: ReactNode[] = [];
@@ -591,7 +598,7 @@ function Diagram({ env, card, show }: FormProps) {
         const x = 50 + 37 * Math.cos(a);
         const y = 50 + 36 * Math.sin(a);
         pts.push({ x, y, path: `diagram.nodes.items.${i}`, text });
-        lines.push(<line key={i} x1="50" y1="50" x2={x} y2={y} />);
+        lines.push(<line key={i} x1="50" y1="50" x2={x} y2={y} data-step-hidden={hide(i)} />);
       });
     } else if (d.kind === 'tree') {
       const t = (d.nodes ?? {}) as { top?: string; bottom?: string[] };
@@ -600,7 +607,7 @@ function Diagram({ env, card, show }: FormProps) {
       bottom.forEach((text, i) => {
         const x = ((i + 0.5) / bottom.length) * 100;
         pts.push({ x, y: 78, path: `diagram.nodes.bottom.${i}`, text });
-        lines.push(<path key={i} d={`M50 20V49H${x}V78`} />);
+        lines.push(<path key={i} d={`M50 20V49H${x}V78`} data-step-hidden={hide(i)} />);
       });
     } else {
       const v = (Array.isArray(d.nodes) ? d.nodes : []) as { pos: string; text: string }[];
@@ -626,6 +633,10 @@ function Diagram({ env, card, show }: FormProps) {
         if (p) pts.push({ x: p[0], y: p[1], path: `diagram.nodes.${i}.text`, text: n.text });
       });
     }
+    // Thứ tự hiện của nút (không tính nút chính).
+    const mains = pts.map((p) => !!p.main);
+    const nth = (i: number) => mains.slice(0, i).filter((m) => !m).length;
+    total = mains.filter((m) => !m).length;
     inner = (
       <div className="lc-dia" data-kind={d.kind}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -635,6 +646,7 @@ function Diagram({ env, card, show }: FormProps) {
         {pts.map((p, i) => (
           <div
             key={p.path}
+            data-step-hidden={p.main ? undefined : hide(nth(i))}
             className="lc-node"
             data-main={p.main ? '1' : undefined}
             data-plain={d.kind === 'venn' ? '1' : undefined}
@@ -650,8 +662,14 @@ function Diagram({ env, card, show }: FormProps) {
       </div>
     );
   }
+  const more = stepping && shown < total;
   return (
-    <div className="lc-body" data-fit>
+    <div
+      className="lc-body"
+      data-fit
+      data-stepping={stepping ? (more ? 'more' : 'done') : undefined}
+      onClick={more ? () => setShown((n) => n + 1) : undefined}
+    >
       {show('title') && (
         <Txt
           env={env}
@@ -662,6 +680,11 @@ function Diagram({ env, card, show }: FormProps) {
         />
       )}
       {inner}
+      {more && (
+        <span className="lc-step-hint" aria-hidden="true">
+          {shown}/{total}
+        </span>
+      )}
     </div>
   );
 }

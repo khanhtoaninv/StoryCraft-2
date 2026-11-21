@@ -19,6 +19,7 @@ import {
   resetScopeToTheme,
 } from './commands';
 import { AssetLibrary } from './AssetLibrary';
+import { assetLib, useAssetLib } from './assetLibState';
 import { store, useEditor } from './ctx';
 import { setupSttKey } from './scriptOps';
 import { openPreview } from './interact';
@@ -42,7 +43,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const status = useEditor((s) => s.saveStatus);
   const [menu, setMenu] = useState(false);
   const [themeMenu, setThemeMenu] = useState(false);
-  const [assets, setAssets] = useState(false);
+  const assets = useAssetLib();
   const themeFile = useRef<HTMLInputElement>(null);
   const paletteInput = useRef<HTMLInputElement>(null);
   const paletteName = (course.theme as { palette?: string }).palette;
@@ -139,7 +140,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       setMotion(next);
       setMotionPref(next);
     } else if (id === 'stt-key') void setupSttKey();
-    else if (id === 'assets') setAssets(true);
+    else if (id === 'assets') assetLib.open();
     else if (id === 'export')
       downloadText(`${safeFilename(course.title)}.json`, exportCourseJson(store.course));
   };
@@ -278,7 +279,14 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         pressed={pnOpen}
         onClick={onPanel}
       />
-      {assets && <AssetLibrary onClose={() => setAssets(false)} />}
+      {assets.open && (
+        <AssetLibrary
+          key={`${assets.focus ?? ''}|${assets.pick ? 'pick' : ''}`}
+          focus={assets.focus}
+          pick={assets.pick}
+          onClose={() => assetLib.close()}
+        />
+      )}
     </header>
   );
 }

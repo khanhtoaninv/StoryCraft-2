@@ -86,13 +86,22 @@ describe('12 dạng trình bày', () => {
     expect(said[0].audios).toEqual([{ tts: 'Hi!' }]);
   });
 
-  it('Bảng từ vựng: tách từ, phiên âm, nghĩa; lưới theo số từ', () => {
+  it('Bảng từ vựng: lưới Flashcard; mặt trước từ, bấm lật ra phiên âm và nghĩa', () => {
     const l = layerOf('vocab', { words: 'cat /kæt/ = con mèo\ndog = con chó\nbird' });
     const grid = block(l, 'content')!;
     expect(grid.layout).toMatchObject({ mode: 'grid', cols: 3, rows: 1 });
-    expect(named(l, 'Từ').map((o) => o.text)).toEqual(['cat', 'dog', 'bird']);
-    expect(named(l, 'Phiên âm').map((o) => o.text)).toEqual(['/kæt/']);
-    expect(named(l, 'Nghĩa').map((o) => o.text)).toEqual(['con mèo', 'con chó']);
+    const cards = kidsOf(l, grid);
+    expect(cards.map((o) => o.type)).toEqual(['contentCard', 'contentCard', 'contentCard']);
+    const faces = cards.map((o) => {
+      const f = (o.card as any).flash;
+      return [f.front.text, f.back.text];
+    });
+    expect(faces).toEqual([
+      ['cat', '/kæt/ · con mèo'],
+      ['dog', 'con chó'],
+      ['bird', 'bird'],
+    ]);
+    expect(cards[0].audios).toEqual([{ tts: 'cat' }]);
   });
 
   it('Bảng ngữ pháp: công thức tô màu từng phần; ô Lưu ý', () => {
@@ -114,10 +123,27 @@ describe('12 dạng trình bày', () => {
     ]);
   });
 
-  it('Các bước: thêm từ nối First / Then / Finally, giữ từ nối có sẵn', () => {
+  it('Các bước: card Flow hiện dần; thêm từ nối First / Then / Finally, giữ từ nối có sẵn', () => {
     const l = layerOf('steps', { items: 'Wash your hands.\nNext, cut the bread.\nEat it.' });
-    const t = named(l, 'Chữ').map((o) => String(o.text).replace(/<[^>]*>/g, ''));
-    expect(t).toEqual(['First, wash your hands.', 'Next, cut the bread.', 'Finally, eat it.']);
+    const d = (block(l, 'content')!.card as any).diagram;
+    expect(d).toMatchObject({ kind: 'flow', step: true });
+    expect(d.nodes).toEqual([
+      { stage: 'First', text: 'Wash your hands.' },
+      { stage: 'Next', text: 'Cut the bread.' },
+      { stage: 'Finally', text: 'Eat it.' },
+    ]);
+  });
+
+  it('Dòng thời gian, Sơ đồ tư duy: hiện dần khi bấm', () => {
+    const d = (
+      block(layerOf('timeline', { items: '2014 = Born.\n2020 = School.' }), 'content')!.card as any
+    ).diagram;
+    expect(d).toMatchObject({ kind: 'flow', step: true });
+    expect(d.nodes).toEqual([
+      { stage: '2014', text: 'Born.' },
+      { stage: '2020', text: 'School.' },
+    ]);
+    expect((block(layerOf('mindmap'), 'content')!.card as any).diagram.step).toBe(true);
   });
 
   it('Bài đọc có chú giải: từ khó gạch chân, nghĩa vào Icon Note', () => {

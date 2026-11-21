@@ -345,6 +345,10 @@
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
 }
+.al-item[data-focus] {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 2px var(--ui-selection);
+}
 .al-item .ui-lazy {
   display: flex;
   justify-content: center;
@@ -391,4 +395,45 @@
   text-align: left;
   cursor: pointer;
   text-decoration: underline;
+}
+/* Thư viện tài nguyên (mốc 10 đợt 9): dải sắp xếp / cách xem, chọn nhiều, xem dạng hàng. */
+.al-bar--tools {
+  padding-top: var(--ui-space-2);
+}
+.al-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+}
+.al-item {
+  position: relative;
+}
+.al-check {
+  position: absolute;
+  top: var(--ui-space-2);
+  left: var(--ui-space-2);
+  z-index: 1;
+}
+.al-grid[data-view='rows'] {
+  grid-template-columns: 1fr;
+}
+.al-grid[data-view='rows'] .al-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--ui-space-2);
+}
+.al-grid[data-view='rows'][data-many] .al-item {
+  grid-template-columns: 24px 72px minmax(0, 1fr) auto auto;
+}
+.al-grid[data-view='rows'] .al-check {
+  position: static;
+}
+.al-grid[data-view='rows'] .al-preview {
+  height: 48px;
+}
+.al-grid[data-view='rows'] .al-places {
+  grid-column: 1 / -1;
 }

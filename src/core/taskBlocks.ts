@@ -124,6 +124,27 @@ const optsOf = (layer: Layer, id: string): LayoutOpts =>
   (layer.task?.layout?.byLayout?.[id] ?? {}) as LayoutOpts;
 export const imgSizeOf = (layer: Layer): ImgSize => optsOf(layer, activeLayout(layer)).img ?? 'M';
 
+/**
+ * Mức cỡ ảnh đúng với cỡ thật đang có (D6-03): người soạn kéo tay chia vùng / kéo cỡ ảnh thì cỡ không còn
+ * khớp mức nào, trả về null (Panel không đánh dấu mức nào, ghi "đang chỉnh tay").
+ */
+export function imgSizeNow(layer: Layer): ImgSize | null {
+  const panes = rootPanes(layer);
+  const def = taskLayoutDef(activeLayout(layer));
+  const img = liveBlocks(layer).find((b) => b.role === 'image')?.obj;
+  if (panes && panes.length === 2) {
+    const i = def.panes.findIndex((p) => p.includes('image'));
+    if (i < 0) return imgSizeOf(layer);
+    const g = panes.map((p) => p.sizing?.grow ?? 1);
+    const share = (10 * g[i]) / (g[0] + g[1] || 1);
+    return IMG_SIZES.find((s) => Math.abs(IMG_GROW[s.id] - share) < 0.05)?.id ?? null;
+  }
+  if (!img) return imgSizeOf(layer);
+  if (img.sizing?.h === 'fixed' || !img.sizing)
+    return IMG_SIZES.find((s) => Math.abs(IMG_H[s.id] - img.h) < 1)?.id ?? null;
+  return null;
+}
+
 /** Khối đang ẩn ở bố cục hiện tại. */
 export const hiddenBlocks = (layer: Layer) => liveBlocks(layer).filter((b) => b.obj.hidden);
 
@@ -305,6 +326,27 @@ export function toggleCaption(layer: Layer, makeText: () => Obj): boolean {
 }
 
 /** Khối khởi đầu của Task dạng phổ thông: gắn vai trò cho đối tượng và dựng bố cục đầu. */
+/**
+ * Màn nhận đối tượng thêm vào Task có khối khi người soạn không chọn Block nào (D7-10): màn chứa vai trò
+ * "Thêm" của bố cục đang dùng (không có thì màn chứa câu hỏi), không phải cuối Block gốc.
+ */
+export function blockInsertHost(layer: Layer): Obj | null {
+  if (!hasBlocks(layer)) return null;
+  const root = rootBlockOf(layer);
+  if (!root) return null;
+  const def = taskLayoutDef(activeLayout(layer));
+  const panes = rootPanes(layer) ?? [root];
+  let i = def.panes.findIndex((p) => p.includes('extra'));
+  if (i < 0) i = def.panes.findIndex((p) => p.includes('questions'));
+  return panes[Math.max(0, Math.min(i, panes.length - 1))] ?? root;
+}
+/** Ghi đối tượng mới thành khối riêng (vai trò "Thêm") để đổi bố cục vẫn giữ chỗ (D7-10). */
+export function addExtraBlocks(layer: Layer, ids: string[]) {
+  const task = layer.task;
+  if (!task?.blocks || !ids.length) return;
+  task.blocks = [...task.blocks, ...ids.map((obj) => ({ id: newId('bk'), role: 'extra', obj }))];
+}
+
 export function initBlocks(layer: Layer, roles: { obj: string; role: BlockRole }[], first = 'top') {
   const root = rootBlockOf(layer);
   if (!root) return;

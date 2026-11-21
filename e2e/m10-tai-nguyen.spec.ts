@@ -54,25 +54,32 @@ test('nơi dùng đúng; tài nguyên đang dùng không xóa được; bấm n�
   await expect(item(page, 'a_am')).toBeVisible();
 });
 
-test('xóa một tài nguyên không dùng (hỏi, liệt kê), hoàn tác được; xóa mọi tài nguyên không dùng (nêu số)', async ({
+// Mốc 10 đợt 9 (0.10.12, D4-05 / D4-06): xóa = đưa vào thùng rác (giữ 30 ngày, khôi phục / xóa hẳn được).
+const live = async (page: Page) =>
+  Object.entries((await course(page)).library)
+    .filter(([, a]: [string, any]) => !a.trashed)
+    .map(([id]) => id)
+    .sort();
+test('bỏ một tài nguyên không dùng vào thùng rác (hỏi, liệt kê), hoàn tác được; bỏ hết tài nguyên không dùng (nêu số)', async ({
   page,
 }) => {
   await setup(page);
   await item(page, 'a_thua').getByRole('button', { name: 'Xóa tài nguyên thua.png' }).click();
-  await expect(dialog(page)).toContainText('Xóa tài nguyên "thua.png"?');
+  await expect(dialog(page)).toContainText('Đưa tài nguyên "thua.png" vào thùng rác?');
   await expect(dialog(page).getByRole('listitem')).toHaveText(['thua.png']);
-  await confirmIn(page, 'Xóa');
-  expect(await libIds(page)).toEqual(['a_am', 'a_dung']);
+  await confirmIn(page, 'Đưa vào thùng rác');
+  expect(await live(page)).toEqual(['a_am', 'a_dung']);
+  expect(await libIds(page)).toEqual(['a_am', 'a_dung', 'a_thua']);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
-  await expect.poll(() => libIds(page)).toEqual(['a_am', 'a_dung', 'a_thua']);
+  await expect.poll(() => live(page)).toEqual(['a_am', 'a_dung', 'a_thua']);
 
   await courseMenu(page, 'Thư viện tài nguyên…');
   await lib(page).getByRole('button', { name: 'Xóa mọi tài nguyên không dùng (2)' }).click();
-  await expect(dialog(page)).toContainText('Xóa 2 tài nguyên không dùng?');
+  await expect(dialog(page)).toContainText('Đưa 2 tài nguyên không dùng vào thùng rác?');
   await expect(dialog(page).getByRole('listitem')).toHaveCount(2);
-  await confirmIn(page, 'Xóa');
-  expect(await libIds(page)).toEqual(['a_dung']);
+  await confirmIn(page, 'Đưa vào thùng rác');
+  expect(await live(page)).toEqual(['a_dung']);
   await expect(
     lib(page).getByRole('button', { name: 'Xóa mọi tài nguyên không dùng (0)' }),
   ).toBeDisabled();

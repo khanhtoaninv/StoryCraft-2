@@ -127,7 +127,7 @@ import { cardLevel } from './cardLevel';
 import { CardPanel, CardSubPanel, QuizObjPanel } from './PanelCard';
 import { TemplateContentSection } from './PanelSlots';
 import { FreeQuizPanel } from './PanelFreeQuiz';
-import { assetName, attachAsset, FileButton, useCtx } from './panelKit';
+import { AssetName, assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
 import { confirmReplaceAudio, removeAudioSrc, SpeechSection } from './PanelSpeech';
@@ -1474,9 +1474,7 @@ function Content({ o }: { o: Obj }) {
         <Row label="Ảnh">
           {item.src ? (
             <>
-              <span className="pn-static" data-testid="image-name">
-                {assetName(item.src)}
-              </span>
+              <AssetName value={item.src} testId="image-name" />
               <IconButton
                 icon="close"
                 label="Bỏ ảnh"
@@ -1571,9 +1569,7 @@ function Content({ o }: { o: Obj }) {
     return (
       <Section title="Nội dung">
         <Row label="Tệp">
-          <span className="pn-static" data-testid="media-name">
-            {assetName(src)}
-          </span>
+          <AssetName value={src} testId="media-name" />
           {o.type === 'audio' && typeof src === 'string' && src && (
             <IconButton
               icon="trash"

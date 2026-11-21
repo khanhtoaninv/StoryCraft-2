@@ -47,5 +47,22 @@ export function assetUsage(course: Course): Map<string, AssetPlace[]> {
 /** Id tài nguyên không còn dùng ở đâu. */
 export function unusedAssets(course: Course): string[] {
   const used = assetUsage(course);
-  return Object.keys(course.library).filter((id) => !used.has(id));
+  return Object.keys(course.library).filter((id) => !used.has(id) && !course.library[id]?.trashed);
 }
+
+/** Số ngày tài nguyên nằm trong thùng rác trước khi bị xóa hẳn (mốc 10 đợt 9, D4-05). */
+export const ASSET_TRASH_DAYS = 30;
+const DAY = 24 * 60 * 60 * 1000;
+/** Tài nguyên trong thùng rác, mới bỏ trước. */
+export const trashedAssets = (course: Course): string[] =>
+  Object.keys(course.library)
+    .filter((id) => course.library[id]?.trashed)
+    .sort((a, b) => (course.library[b].trashed ?? 0) - (course.library[a].trashed ?? 0));
+/** Tài nguyên đã nằm trong thùng rác quá hạn (xóa hẳn). */
+export const expiredAssets = (course: Course, now = Date.now()): string[] =>
+  trashedAssets(course).filter(
+    (id) => now - (course.library[id].trashed ?? now) > ASSET_TRASH_DAYS * DAY,
+  );
+/** Số ngày còn lại trước khi tài nguyên trong thùng rác bị xóa hẳn. */
+export const daysLeft = (a: { trashed?: number }, now = Date.now()): number =>
+  Math.max(0, Math.ceil((ASSET_TRASH_DAYS * DAY - (now - (a.trashed ?? now))) / DAY));

@@ -12,7 +12,6 @@ import { CONTROL_PX, ControlButton } from './LayerMedia';
 import { lessonLayout } from './lessonLayout';
 import { DocLinkHost } from './LinkView';
 import { TakeNotePane } from './TakeNote';
-import { TaskTimer } from './TaskTimer';
 import { colorOf, fontFamily, MIN_CONTRAST, readableOn, unit } from './theme';
 
 interface LessonTokens {
@@ -327,14 +326,7 @@ export function LessonShell({
             gap,
           }}
         >
-          {play.bar?.timer && (
-            <TaskTimer
-              key={current ?? ''}
-              timer={play.bar.timer}
-              onNext={play.bar.onNext}
-              style={{ ...circle(), fontFamily: font }}
-            />
-          )}
+          {/* Đồng hồ Task đã bỏ khỏi menu Task (0.10.12); sau này thuộc công cụ Trình chiếu. */}
           {play.bar && (
             <div className="lt-lesson__bar" data-testid="task-bar" style={{ gap }}>
               {play.bar.commands.map((c) => (

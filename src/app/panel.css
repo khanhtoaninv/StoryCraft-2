@@ -1128,3 +1128,19 @@
   font-size: var(--ui-size-xs);
   font-variant-numeric: tabular-nums;
 }
+
+/* Tên tệp bấm được, mở Thư viện tài nguyên tại tệp đó (mốc 10 đợt 9, D4-03). */
+.pn-asset-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-accent);
+  font: inherit;
+  font-size: var(--ui-size-sm);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

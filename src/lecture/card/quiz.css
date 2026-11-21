@@ -397,9 +397,11 @@
 /* ----- Ô gõ ----- */
 .lq-input {
   display: inline-block;
-  min-height: 2.1em;
+  /* Cao vừa một dòng chữ (D5-06, D7-15): không đẩy các dòng ghi chú xa nhau. */
+  min-height: 1.5em;
+  line-height: 1.3;
   max-width: 100%;
-  padding: 0.25em 0.6em;
+  padding: 0.05em 0.5em;
   background: var(--lc-paper);
   border: var(--lq-border) solid var(--lq-line);
   border-radius: calc(var(--lq-radius) * 0.4);
@@ -422,11 +424,13 @@
 }
 .lq-cloze {
   font-size: 1.25em;
-  line-height: 2.2;
+  /* Khoảng cách dòng vừa ô gõ thấp (D5-06, D7-15). */
+  line-height: 1.9;
   white-space: pre-wrap;
 }
 .lq-cloze .lq-input {
   font-size: 1em;
+  line-height: 1.3;
   margin: 0 0.2em;
 }
 /* Bản 10: chỗ trống chọn trong câu, chỗ bấm từ sai rồi gõ lại. */
@@ -543,6 +547,24 @@
 }
 .lq-dnd[data-view='topbottom'] .lq-slot {
   flex: none;
+}
+/* Ghép cặp hai cột (D7-14): thẻ kéo, ô thả và chữ cùng một chiều cao hàng, thẳng hàng nhau, chữ căn giữa. */
+.lq-dnd[data-view='pairs'] > .lq-bank {
+  align-items: stretch;
+}
+.lq-dnd[data-view='pairs'] .lq-chip,
+.lq-dnd[data-view='pairs'] .lq-zones .lq-slot {
+  min-height: 2.8em;
+  box-sizing: border-box;
+}
+.lq-dnd[data-view='pairs'] .lq-zone {
+  flex: none;
+  min-height: 2.8em;
+}
+.lq-dnd[data-view='pairs'] .lq-zone__label {
+  display: flex;
+  align-items: center;
+  line-height: 1.25;
 }
 .lq-slot--inline {
   display: inline-flex;

@@ -193,8 +193,14 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     if (!self || !root) return;
     const sr = self.getBoundingClientRect();
     const k = self.offsetWidth ? sr.width / self.offsetWidth : 1;
-    // Bỏ độ dời đang áp khi đo để có chỗ gốc của đáp án (áp lại ở cuối).
-    for (const [el] of applied.current) el.style.removeProperty('translate');
+    // Bỏ độ dời đang áp khi đo để có chỗ gốc của đáp án (áp lại ở cuối). Tắt chuyển tiếp `translate` của
+    // đối tượng khi dạy (lecture.css) trong lúc đo: không thì đo trúng chỗ đang dời dở, độ dời bị cộng hai
+    // lần và đáp án nhảy sai chỗ sau khi chọn (D7-32).
+    const still = new Set<HTMLElement>(applied.current.keys());
+    for (const el of still) {
+      el.style.transition = 'none';
+      el.style.removeProperty('translate');
+    }
     // Câu Điền khi dạy: chưa gõ thì ô giữ độ rộng gốc; gõ dài hơn thì ô trống trong Text giãn theo chữ
     // (các chữ sau dồn theo) để ô nhập không che chữ đã gõ (phiên 20).
     for (const el of grown.current) {
@@ -255,8 +261,15 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       if (d.dx || d.dy)
         for (const el of elementsOf(root, key, objs)) want.set(el, `${d.dx}px ${d.dy}px`);
     for (const [el] of applied.current) if (!want.has(el)) el.style.removeProperty('translate');
-    for (const [el, v] of want) el.style.translate = v;
+    for (const [el, v] of want) {
+      el.style.transition = 'none';
+      el.style.translate = v;
+      still.add(el);
+    }
     applied.current = want;
+    // Áp xong mới trả chuyển tiếp (đọc offsetWidth để trình duyệt chốt vị trí, không chạy hiệu ứng dời).
+    if (still.size) void root.getBoundingClientRect();
+    for (const el of still) el.style.removeProperty('transition');
     // Ô trống của câu Điền khi dạy: ẩn chữ gốc (đáp án), ô nhập vẽ đè đúng chỗ.
     const hide = new Set<HTMLElement>();
     if (live)

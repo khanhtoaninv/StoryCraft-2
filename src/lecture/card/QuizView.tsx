@@ -44,6 +44,7 @@ import {
   optColsOf,
   optLayoutOf,
   quizDataOf,
+  quizPages,
   sortItems,
   startQuiz,
   tfList,
@@ -56,6 +57,7 @@ import {
   type Question,
   type QuizAction,
   type QuizData,
+  type QuizPages,
   type QuizRun,
 } from './quiz';
 import { QUIZ_PARTS, quizPartOn, variantOf, type QuizVariant } from './quizModel';
@@ -564,6 +566,9 @@ function Underline({ env, q, s, live, set, reveal = true }: BodyProps) {
 
 // ---------- Viết, điền chỗ trống ----------
 
+/** Độ rộng mặc định của ô gõ (ký tự). */
+const BLANK_CH = 8;
+
 function Field({
   live,
   value,
@@ -588,7 +593,8 @@ function Field({
   onEnter: () => void;
 }) {
   const shown = s.done && !s.ok && reveal ? answer : value;
-  const width = `${Math.max(4, Math.max(answer.length, shown.length) + 2)}ch`;
+  // Ô rộng bằng nhau lúc đầu (không lộ độ dài đáp án), giãn theo chữ gõ (D5-06, D7-15).
+  const width = `${Math.max(BLANK_CH, shown.length + 2)}ch`;
   const mark = s.done ? (reveal || s.ok ? 'ok' : 'no') : s.last === 'no' ? 'no' : undefined;
   if (!live)
     return (
@@ -1432,8 +1438,20 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   });
   const variant = variantOf(quiz);
   const n = quiz.questions.length;
-  const all = !!variant.all && n > 1;
+  // Trang câu hỏi (0.10.12): vắng mặt thì theo mẫu ("Nhiều câu cùng lúc" = cùng một trang).
+  const pageMode: QuizPages = quiz.pages ?? (variant.all ? 'all' : 'one');
+  // Tự ngắt khi đầy: số câu mỗi trang đo khi vẽ (bớt dần tới khi khung chứa vừa).
+  const [per, setPer] = useState<{ key: string; n: number }>({ key: '', n: Infinity });
+  const fitKey = `${JSON.stringify(quiz)}|${pageMode}`;
+  const perNow = per.key === fitKey ? per.n : Infinity;
+  const pages = quizPages(quiz, pageMode, perNow);
   const at = Math.min(run.at, n - 1);
+  const pageIdx = Math.max(
+    0,
+    pages.findIndex((p) => p.includes(at)),
+  );
+  const page = pages[pageIdx] ?? [at];
+  const all = page.length > 1;
   const cur = quiz.questions[at];
   const s = run.qs[cur.id];
   const hasCheck = on('check');
@@ -1462,17 +1480,30 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
     }
   }
   const text = quiz.text ?? {};
-  const list = all ? quiz.questions.map((q, i) => ({ q, i })) : [{ q: cur, i: at }];
+  const list = page.map((i) => ({ q: quiz.questions[i], i }));
+  const pageIds = list.map(({ q }) => q.id);
   const needSubmit = (q: Question) => hasCheck || !AUTO_KINDS.has(q.kind);
   const pending = list.filter(({ q }) => !run.qs[q.id].done);
   const canSubmit = pending.some(({ q }) => needSubmit(q) && isAnswered(q, run.qs[q.id].resp));
   const showSubmit = pending.some(({ q }) => needSubmit(q));
+  const pageDone = list.every(({ q }) => run.qs[q.id].done);
   const last = all
-    ? run.complete
+    ? pageDone
       ? null
       : (list.map(({ q }) => run.qs[q.id].last).find((x) => x === 'no') ?? null)
     : s.last;
-  const done = all ? run.complete : s.done;
+  const done = all ? pageDone : s.done;
+  const firstOf = (k: number) => pages[k]?.[0] ?? 0;
+  const mainRef = useRef<HTMLDivElement>(null);
+  // Tự ngắt khi đầy: trang tràn thì bớt một câu mỗi trang (đo lại sau mọi lần vẽ), tối thiểu một câu.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (pageMode !== 'auto') return;
+    const el = mainRef.current;
+    if (!el) return;
+    const over = el.scrollHeight > el.clientHeight + 2;
+    if (over && page.length > 1) setPer({ key: fitKey, n: page.length - 1 });
+  });
   const mode = quiz.feedback?.mode ?? 'bar';
 
   const block = ({ q, i }: { q: Question; i: number }) => {
@@ -1517,7 +1548,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             )}
           </div>
         )}
-        {show('guide') && (!all || i === 0) && (
+        {show('guide') && (!all || i === page[0]) && (
           <Txt
             env={env}
             path="text.guide"
@@ -1536,7 +1567,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           card
           variant={variant}
           set={setter(q, !hasCheck)}
-          submit={() => act({ t: 'submit', q: all ? undefined : q.id })}
+          submit={() => act(all ? { t: 'submit', ids: pageIds } : { t: 'submit', q: q.id })}
           reveal={reveal(q)}
         />
         {show('hint') && !!q.hint && (qs.hint || !ctx.play) && (
@@ -1590,7 +1621,13 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           )}
           {show('num') && (
             <span className="lq-num" data-part="num">
-              {text.num ?? 'Câu'} {all ? n : at + 1}/{n}
+              {text.num ?? 'Câu'}{' '}
+              {all
+                ? pages.length > 1
+                  ? `${page[0] + 1}–${page[page.length - 1] + 1}`
+                  : n
+                : at + 1}
+              /{n}
             </span>
           )}
           <span className="lq-grow" />
@@ -1682,7 +1719,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           </ol>
         </div>
       ) : (
-        <div className="lq-main" data-fit>
+        <div className="lq-main" data-fit ref={mainRef} data-pages={pageMode}>
           {list.map(block)}
         </div>
       )}
@@ -1745,12 +1782,12 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             data-part="check"
             data-testid="quiz-submit"
             disabled={!canSubmit}
-            onClick={() => act({ t: 'submit', q: all ? undefined : cur.id })}
+            onClick={() => act(all ? { t: 'submit', ids: pageIds } : { t: 'submit', q: cur.id })}
           >
             {text.check ?? 'Submit'}
           </Btn>
         )}
-        {live && exam && run.complete && !showSum && !all && at > 0 && (
+        {live && exam && run.complete && !showSum && pageIdx > 0 && (
           <button
             type="button"
             className="lq-btn lq-btn--line"
@@ -1758,26 +1795,26 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             aria-label="Câu trước"
             onClick={(e) => {
               e.stopPropagation();
-              act({ t: 'go', at: at - 1 });
+              act({ t: 'go', at: firstOf(pageIdx - 1) });
             }}
           >
             ‹
           </button>
         )}
-        {live && !all && done && at < n - 1 && !showSum && (
+        {live && done && pageIdx < pages.length - 1 && !showSum && (
           <button
             type="button"
             className="lq-btn"
             data-testid="quiz-next"
             onClick={(e) => {
               e.stopPropagation();
-              act({ t: 'go', at: at + 1 });
+              act({ t: 'go', at: firstOf(pageIdx + 1) });
             }}
           >
             {text.next ?? 'Tiếp'} ›
           </button>
         )}
-        {live && exam && run.complete && !showSum && (all || at === n - 1) && (
+        {live && exam && run.complete && !showSum && pageIdx === pages.length - 1 && (
           <button
             type="button"
             className="lq-btn"

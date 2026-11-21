@@ -46,6 +46,8 @@
         "type": { "enum": ["image", "audio", "video"] },
         "src": { "type": "string" },
         "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "bản 10: SHA-256 nội dung (hex); trùng băm thì dùng chung một tài nguyên" },
+        "added": { "type": "number", "description": "0.10.12: lúc tải lên (ms)" },
+        "trashed": { "type": "number", "description": "0.10.12: lúc đưa vào thùng rác tài nguyên (ms); quá 30 ngày thì xóa hẳn" },
         "script": {
           "type": "object", "additionalProperties": false,
           "properties": {
@@ -275,7 +277,7 @@
         "compare": { "type": ["object", "null"] },
         "diagram": {
           "type": ["object", "null"],
-          "properties": { "kind": { "enum": ["spider", "venn", "tree", "flow"] }, "nodes": {} }
+          "properties": { "kind": { "enum": ["spider", "venn", "tree", "flow"] }, "nodes": {}, "dir": { "enum": ["row", "column"] }, "step": { "type": "boolean", "description": "0.10.12: khi dạy, bấm card hiện thêm từng nhánh / bước" } }
         }
       }
     },
@@ -301,6 +303,7 @@
             "imgH": { "type": ["number", "null"], "minimum": 20, "maximum": 200 } }
         },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "pages": { "enum": ["one", "all", "auto", "manual"], "description": "0.10.12: Trang câu hỏi (một câu một trang / cùng trang / tự ngắt / ngắt tay)" },
         "shuffle": { "type": "boolean" },
         "feedback": {
           "type": "object",
@@ -347,7 +350,8 @@
         "labels": { "type": "array", "items": { "type": "string" }, "description": "bản 10: nhãn lựa chọn (Đúng / Sai…)" },
         "blankKind": { "enum": ["type", "choose", "fix"], "description": "bản 10: kiểu ô trống" },
         "unit": { "enum": ["word", "char", "line"], "description": "bản 10: sắp xếp theo từ, ký tự hay dòng (dòng: mốc 10 đợt 7)" },
-        "highlightTarget": { "type": "string" }
+        "highlightTarget": { "type": "string" },
+        "pageBreak": { "type": "boolean", "description": "0.10.12: Trang câu hỏi Ngắt tay: câu này bắt đầu trang mới" }
       }
     },
     "grade": {

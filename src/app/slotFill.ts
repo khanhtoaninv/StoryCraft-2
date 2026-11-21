@@ -64,7 +64,7 @@ export async function fileAsset(
   } catch {
     return null;
   }
-  const a = withHash({ name: f.name, type, src });
+  const a = withHash({ name: f.name, type, src, added: Date.now() });
   const id = findSameAsset({ ...library, ...add }, a.hash!) ?? newId('a');
   if (!library[id]) add[id] = a;
   return `asset:${id}`;

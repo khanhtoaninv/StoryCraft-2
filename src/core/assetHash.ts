@@ -105,7 +105,9 @@ export function assetHash(a: Asset): string {
 
 /** Id tài nguyên trong thư viện có cùng nội dung, hoặc null. */
 export function findSameAsset(library: Record<string, Asset>, hash: string): string | null {
-  for (const [id, a] of Object.entries(library)) if (a && assetHash(a) === hash) return id;
+  // Tài nguyên trong thùng rác không được dùng lại (tải lại cùng tệp thì thành tài nguyên mới).
+  for (const [id, a] of Object.entries(library))
+    if (a && !a.trashed && assetHash(a) === hash) return id;
   return null;
 }
 
@@ -170,6 +172,7 @@ export function bringAssets(
   if (!refs.length) return { add, map };
   const index = new Map<string, string>();
   for (const [id, a] of Object.entries(library)) {
+    if (a.trashed) continue;
     const h = assetHash(a);
     if (!index.has(h)) index.set(h, id);
   }

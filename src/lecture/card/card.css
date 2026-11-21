@@ -652,3 +652,22 @@
   margin: 0 auto 0.2em;
   border-radius: calc(var(--lc-radius) * 0.3);
 }
+
+/* Sơ đồ hiện dần khi bấm (mốc 10 đợt 9): nhánh / bước chưa tới thì ẩn, bấm card hiện thêm một. */
+.lc-body[data-stepping] {
+  position: relative;
+}
+.lc-body[data-stepping='more'] {
+  cursor: pointer;
+}
+.lc-body [data-step-hidden] {
+  visibility: hidden;
+}
+.lc-step-hint {
+  position: absolute;
+  right: 0.6em;
+  bottom: 0.4em;
+  color: var(--lc-muted);
+  font-size: 0.8em;
+  pointer-events: none;
+}
