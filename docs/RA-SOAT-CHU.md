@@ -89,3 +89,46 @@ Cả khung co đều theo cạnh ngắn màn (không có quy tắc riêng từng
 3. Text hiện chọn S / M / L / XL: đổi sang chọn **vai trò** (H1, H2, Thân…), hay giữ S–XL và thêm vai trò song song?
 4. Chữ co theo chỗ chứa (Task chung ghim, card nhỏ) có làm tự động không, hay chỉ báo?
 5. Màn nhỏ (tablet, điện thoại): co đều như hiện tại, hay có mức chữ tối thiểu / bố cục riêng?
+
+## 8. Đề xuất giải pháp: chuẩn hóa chữ tự động (phiên 38, chờ người dùng chốt)
+
+Yêu cầu người dùng: bấm "tự động" thì mọi font / cỡ chữ về chuẩn; sau đó chỉnh tay được.
+
+### 8.1 Thang chữ theo vai trò (token theme mới `type.*`)
+Mỗi vai trò có cỡ, đậm, khoảng dòng, font (tiêu đề / thân). Một thang dùng cho **mọi** đối tượng: Text, Nút, chữ trên Hình, Content Card, Quiz Card, Quiz đối tượng, FreeQuiz, Note, Task chung. Bỏ thang riêng 16 × 1,5 của card.
+
+| Vai trò | Dùng cho | Cỡ (khung 1080) | Đậm | Dòng |
+|---|---|---|---|---|
+| Số lớn | số liệu card, mặt Flashcard, điểm tổng | 96 | 700 | 1,1 |
+| H1 | tiêu đề Task, tiêu đề bài | 64 | 700 | 1,15 |
+| H2 | câu hỏi, tiêu đề card, tiêu đề Note | 48 | 700 | 1,2 |
+| H3 | đầu cột, tiêu đề nhỏ, tên nhóm | 42 | 600 | 1,25 |
+| Lệnh | "Choose the correct answer." | 36 | 500, nghiêng, màu phụ | 1,35 |
+| Thân | đoạn văn, đáp án, câu điền, thân Note | 36 | 400 | 1,45 |
+| Nhãn | nhãn card, "Câu 1/3", chữ A B C D, chip | 28 | 600 | 1,2 |
+| Nút | Submit, nút | 30 | 600 | 1 |
+| Phụ | gợi ý, chú thích, phản hồi nhỏ | 26 | 400 | 1,35 |
+
+Tỉ lệ giữa bậc ≈ 1,2–1,33; nhỏ nhất 26 (> ngưỡng 24). Font: 2 font của theme (tiêu đề, thân); `font.quiz` theo font thân.
+
+### 8.2 Mật độ của Task (co cả Task, không co từng chữ)
+- Mỗi Task (và Task chung khi ghim) có hệ số mật độ: Thoáng 1,15 / Vừa 1 / Gọn 0,85 / Rất gọn 0,72 (thân 26).
+- Tự động: chọn mức lớn nhất mà không tràn khung, không cắt card. Mọi chữ trong Task co cùng hệ số nên thứ bậc giữ nguyên.
+- Không đủ chỗ ở mức nhỏ nhất thì báo tràn (có tính cả nội dung trong card).
+
+### 8.3 Nút "Chuẩn hóa chữ"
+- Có ở Panel Task, Panel bài học (mọi Task), Menu course (cả course).
+- Làm: (1) gán vai trò cho chữ chưa có vai trò (đoán: Text trên cùng khối tiêu đề → H1, chữ nghiêng / khối "Lệnh" → Lệnh, chữ trong Block nội dung → Thân, phần card theo tên phần); (2) đưa cỡ, đậm, font, khoảng dòng về thang; (3) chọn mật độ.
+- Hỏi trước khi có chỉnh tay: "Giữ chỉnh tay" / "Đưa tất cả về chuẩn" (như đổi theme). Một bước hoàn tác.
+- Đối tượng mới chèn và mẫu Task mới đã mang vai trò sẵn: không cần bấm vẫn chuẩn.
+
+### 8.4 Chỉnh tay
+- Panel chữ: ô **Vai trò** (H1… Phụ) thay ô S / M / L / XL; ô cỡ số vẫn có. Sửa cỡ / đậm = chỉnh riêng (chấm nhỏ), "Về chuẩn" từng ô.
+- Card: ô "Cỡ chữ card" (hệ số, như `scale` hiện tại) nhân trên thang; phần card vẫn theo vai trò.
+
+### 8.5 Màn hình
+- Cỡ thang tính ở khung 1080, khung co đều như hiện tại. Bước sau (chưa trong đề xuất này): màn nhỏ (tablet, điện thoại) dùng mức "Thoáng" hoặc chế độ đọc.
+
+### 8.6 Dữ liệu
+- Text / Nút: khóa mới `style.role`; `S/M/L/XL` cũ đọc thành vai trò gần nhất (XL, L → H1; M → Thân; S → Phụ? cần chốt). Task: `task.density`. Theme: nhóm `type.*`, thiếu thì lấy theme mặc định. Tăng `formatVersion`, có hàm chuyển.
+- Đổi đặc tả §3, §4.3, §7.2, §6.5: chờ người dùng duyệt.
