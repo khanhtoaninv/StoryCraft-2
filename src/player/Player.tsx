@@ -177,6 +177,19 @@ export function Player({
   const zoomKey = st.zoom ? `${st.floatGen}:${st.zoom}` : null;
   const [zoomFullOf, setZoomFullOf] = useState<string | null>(null);
   const zoomFull = !!zoomBounds && !!zoomKey && zoomFullOf === zoomKey;
+  // 0.10.24: ảnh của card / Quiz Card phóng to (bấm ảnh nội dung, hoặc nút ở góc ảnh đáp án). Cùng khung xem ảnh
+  // của Hình; đổi slide / Task thì tự đóng.
+  const [imgZ, setImgZ] = useState<{
+    src: string;
+    obj: string;
+    slide: string;
+    gen: number;
+    full: boolean;
+  } | null>(null);
+  const imgView = imgZ && imgZ.slide === st.slideId && imgZ.gen === st.floatGen ? imgZ : null;
+  const imgBounds = imgView ? boundsOf(imgView.obj) : null;
+  const imgOpen = useRef(false);
+  const imgFull = useRef(false);
   // Khung Script (SPEC §10.4, §12.4): tệp âm đang mở script, đối tượng phát âm đó, slide mở khung.
   // Sang slide khác hoặc đổi / rời Task (`floatGen` đổi) thì khung tự đóng, không tự mở lại.
   const [scriptOf, setScriptOf] = useState<{
@@ -196,6 +209,7 @@ export function Player({
   const anyFull =
     (scriptOpen && !!scriptView?.full) ||
     (!!st.quick && quickFull && (!note || noteBig)) ||
+    (!!imgView && !!imgBounds && imgView.full) ||
     zoomFull;
   // Mốc 10 đợt 10: "Nghe" của Task chung: tô câu đang đọc. Có tệp âm kèm Script thì theo thời gian của Script;
   // chưa có thì giọng máy đọc từng câu (tạm).
@@ -334,6 +348,11 @@ export function Player({
       // Khung Script đang mở: Esc lùi một tầng; phím khác không chuyển slide.
       if (scriptOpen) {
         if (e.key === 'Escape') setScriptOf((v) => (v && v.full ? { ...v, full: false } : null));
+        return;
+      }
+      if (e.key === 'Escape' && imgOpen.current) {
+        if (imgFull.current) setImgZ((v) => v && { ...v, full: false });
+        else setImgZ(null);
         return;
       }
       if (e.key === 'Escape' && bzOpen.current) {
@@ -484,6 +503,8 @@ export function Player({
     badges,
     playing,
     onBadge: (id: string) => rt.badge(id),
+    onZoomImage: (src: string, obj: string) =>
+      setImgZ({ src, obj, slide: rt.getState().slideId, gen: rt.getState().floatGen, full: false }),
     audioCtl: {
       position: sound.position,
       seek: sound.seek,
@@ -565,6 +586,11 @@ export function Player({
 
   /** ✕ của menu dọc bên phải: đóng khung nổi trên cùng; không có khung nổi thì trả false. */
   function closeFloatFirst(): boolean {
+    if (imgOpen.current) {
+      if (imgFull.current) setImgZ((v) => v && { ...v, full: false });
+      else setImgZ(null);
+      return true;
+    }
     if (bzOpen.current) {
       setBz(null);
       return true;
@@ -685,6 +711,12 @@ export function Player({
   const otherFloat = !!st.quick || !!st.zoom || scriptOpen || floatIds.size > 0;
   const bzOn = bz && task && bz.gen === st.floatGen && !otherFloat ? bz : null;
   const bzIsOpen = !!bzOn;
+  const imgIsOpen = !!imgView;
+  const imgIsFull = !!imgView?.full && !!imgBounds;
+  useEffect(() => {
+    imgOpen.current = imgIsOpen;
+    imgFull.current = imgIsFull;
+  }, [imgIsOpen, imgIsFull]);
   useEffect(() => {
     bzOpen.current = bzIsOpen;
   }, [bzIsOpen]);
@@ -732,19 +764,12 @@ export function Player({
   // Khung phóng to Block (đợt 23): header của Task, Block cùng trạng thái, cùng bậc cỡ chữ và mật độ.
   const bzAt = bzOn ? zoomList.findIndex((b) => b.id === bzOn.id) : -1;
   const bzBlock = bzAt >= 0 ? zoomList[bzAt] : null;
-  const taskMark = task ? taskMarks(menuTasks)[menuTasks.findIndex((t) => t.id === task.id)] : null;
   const bzDens = task && typeTk ? densityInfo(task.id)?.d : undefined;
   const blockZoom = lesson && task && taskView && bzOn && bzBlock && (
     <BlockZoom
       key="block-zoom"
       course={taskCtx.course}
       lesson={lesson}
-      tag={
-        taskMark?.kind === 'icon'
-          ? { text: taskMark.label, icon: taskMark.icon }
-          : { text: taskMark ? `Task ${taskMark.n}` : 'Task' }
-      }
-      name={task.name}
       block={bzBlock}
       size={bzOn}
       ctx={{
@@ -992,6 +1017,17 @@ export function Player({
                 full={zoomFull}
                 onFull={(full) => setZoomFullOf(full ? zoomKey : null)}
                 thumbs={zoomThumbs}
+              />
+            )}
+            {imgView && (
+              <ZoomView
+                key={`img:${imgView.gen}:${imgView.src}`}
+                course={course}
+                src={assetSrc(course, imgView.src) ?? imgView.src}
+                onClose={() => setImgZ(null)}
+                bounds={imgBounds}
+                full={!!imgBounds && imgView.full}
+                onFull={(full) => setImgZ((v) => v && { ...v, full })}
               />
             )}
             {note && !noteBig && quickObj && (

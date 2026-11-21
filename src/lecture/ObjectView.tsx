@@ -108,6 +108,8 @@ export interface ViewCtx {
   onZoomBlock?: (id: string, el: HTMLElement) => void;
   /** Đợt 23: Block đang hiện trong khung phóng to: bản ở trang ẩn đi (giữ chỗ), chỉ một bản thấy được. */
   zoomHidden?: string | null;
+  /** 0.10.24: khi dạy, mở khung xem ảnh phóng to cho ảnh của card / Quiz Card (`obj` = id card). */
+  onZoomImage?: (src: string, obj: string) => void;
 }
 
 /** Kiểu bấm thực của đối tượng: "theme" lấy theo token chuyển động của theme. */

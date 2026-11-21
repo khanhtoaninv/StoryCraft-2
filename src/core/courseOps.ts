@@ -501,22 +501,17 @@ export function rootBlockOf(layer: Layer): Obj | null {
 }
 
 /**
- * Block có nút phóng to khi dạy (đợt 23): Block cấp 1 và cấp 2 dưới Block gốc của Task; nhánh có cả hai cấp thì
- * chỉ Block cấp 2 có nút. Block tắt "Cho phóng to" (`config.zoom === false`) thì bỏ. Theo thứ tự trên trang.
+ * Block có nút phóng to khi dạy (đợt 23, sửa 0.10.24): mọi Block cấp 2, tức Block con trực tiếp của Block gốc của
+ * Task. Block gốc (cấp 1) và Block cấp 3 trở xuống không có nút. Block tắt "Cho phóng to" (`config.zoom === false`)
+ * thì bỏ (trừ khi `all`). Theo thứ tự trên trang.
  */
 export function zoomBlocksOf(layer: Layer, all = false): Obj[] {
   if (layer.kind !== 'task') return [];
   const root = rootBlockOf(layer);
   if (!root) return [];
-  const on = (o: Obj) => all || o.config?.zoom !== false;
-  const out: Obj[] = [];
-  for (const b1 of childrenOf(layer, root.id)) {
-    if (b1.type !== 'block') continue;
-    const b2 = childrenOf(layer, b1.id).filter((o) => o.type === 'block');
-    if (b2.length) out.push(...b2.filter(on));
-    else if (on(b1)) out.push(b1);
-  }
-  return out;
+  return childrenOf(layer, root.id).filter(
+    (o) => o.type === 'block' && (all || o.config?.zoom !== false),
+  );
 }
 
 /** Layer sở hữu trực tiếp của một layer: layer có `owner` là đối tượng nằm trong layer đó. */

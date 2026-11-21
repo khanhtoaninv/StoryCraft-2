@@ -1781,19 +1781,6 @@ div.lt-lesson__title {
   margin-left: auto;
   flex: none;
 }
-.lt-head__tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  box-sizing: border-box;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.lt-head__tag > svg {
-  height: 100%;
-  width: auto;
-}
 .lt-head__name {
   min-width: 0;
   flex: 0 1 auto;
@@ -1950,10 +1937,17 @@ div.lt-lesson__title {
   align-items: center;
 }
 .lt-bzoom__nav {
-  margin-left: auto;
   display: flex;
   align-items: center;
 }
+.lt-bzoom__close {
+  margin-left: auto;
+}
+.lt-bzoom__close > svg {
+  width: 100%;
+  height: 100%;
+}
+.lt-bzoom__close,
 .lt-bzoom__nav .lt-btn {
   display: inline-flex;
   align-items: center;

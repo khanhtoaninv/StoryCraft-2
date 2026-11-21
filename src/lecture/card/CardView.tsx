@@ -135,6 +135,7 @@ function Media({ env, card, show }: FormProps) {
           src={card.media?.img}
           part="img"
           className="lc-media"
+          zoom="img"
           crop={card.look?.imgCrop as Crop | undefined}
           style={{ aspectRatio: RATIO[card.ratio ?? '16:9'] ?? RATIO['16:9'], ...idx(i++) }}
         >
@@ -442,7 +443,7 @@ function Compare({ env, card, show }: FormProps) {
               value={col.title}
             />
             {c.showImg && (!!col.img || !!env.sample) && (
-              <Pic env={env} src={col.img} part={`col:${i}`} className="lc-cmp__img" />
+              <Pic env={env} src={col.img} part={`col:${i}`} className="lc-cmp__img" zoom="img" />
             )}
             <ul className="lc-list" data-mark={mark}>
               {(col.items ?? []).map((it, j) => (

@@ -2,6 +2,23 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.24: header chỉ còn tên, nút phóng Block cấp 2 phủ khung, phóng ảnh card / Quiz, sửa nút Submit (phiên 39, 21/11/2026; lệnh "code tất cả"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint` sạch)
+- Kế hoạch: `docs/KE-HOACH-HEADER-CO-CHU-2.md` (câu trả lời của người dùng ghi trong đó).
+- **Header:** bỏ hộp `[Task x]` / icon nhận diện; chỉ còn tên Task (tên trống thì dùng "Task n" / nhãn); nền trong suốt, gạch dưới giữ. Lesson plan và Take note không có chữ ở header; thanh công cụ Take note bám lề trái. Task chung cũng chỉ còn tên.
+- **Nút phóng Block:** `zoomBlocksOf` = mọi Block cấp 2 (con của Block gốc). Khung phóng phủ toàn khung bài học (che header), hàng trên có ‹ › và ✕ riêng (`bzoom-close`); vùng tối phủ cả khung hình nên bấm ngoài khung bài học thì đóng; Esc đóng. Bỏ header riêng của khung phóng.
+- **Ảnh card / Quiz Card:** `Pic` có `zoom`: `img` (ảnh Content Card, ảnh đầu câu, ảnh chung của Quiz: bấm là phóng), `answer` (ảnh đáp án, thẻ / ô ghép: nút nhỏ ở góc, bấm ảnh vẫn chọn). Dùng khung `ZoomView` của Hình; Player có trạng thái ảnh phóng (đóng khi đổi slide / Task, Esc, ✕ của menu). Khóa `card.zoomImage` / `quiz.zoomImage` (vắng = bật; schema thêm khóa, `formatVersion` giữ 10, cập nhật `khoa-schema.json`); Panel card / Quiz: công tắc "Bấm ảnh để phóng khi dạy".
+- **Nút Submit:** đo thật (soạn 82,9 × 30,5, fs 26,56, đậm 700; chiếu 153,6 × 58, fs 32, đậm 400 ở card rộng 449 / 709). Nguyên nhân: `.lq button { font: inherit }` (độ ưu tiên cao hơn `.lq-btn`) ghi đè cỡ chữ, họ và độ đậm của nút khi dạy (nút là `<button>`; khi soạn là `<div>`). Sửa: `:where(.lq button, .lq input)`. Mọi nút Quiz dùng lớp riêng nay hiện cùng cỡ ở soạn và chiếu.
+- **Tệp kiểm:** sửa `headerCoChu.test.ts` (luật `zoomBlocksOf`), `e2e/m10-header-co-chu` (header chỉ tên, không chữ Lesson plan / Take note, nút phóng ở Block cấp 2, đóng bằng ✕ / nền); thêm `e2e/m10-anh-card.spec.ts` (ảnh card, ảnh đáp án, tắt phóng, tỉ lệ Submit).
+- **Tự quyết mới:**
+  1. Task chung: bỏ hộp nhận diện, chỉ còn tên (người dùng chưa chọn giữa hai phương án; theo cùng Task).
+  2. Ảnh trong thẻ ghép (chip / ô đích) tính là "ảnh đáp án": nút nhỏ ở góc. Ảnh phụ trong card (mặt flashcard, nút sơ đồ) và ảnh nhãn của câu gạch chú không phóng (bấm đã có việc khác).
+  3. Khi khung phóng Block mở, bấm đổi Task / menu bên ngoài khung chỉ đóng khung (vì vùng tối phủ cả khung hình); chưa kiểm "đổi Task thì đóng" bằng bấm.
+  4. Độ ưu tiên 0 cho `.lq button`: chữ các nút khác trong Quiz khi dạy có thể đổi cho khớp lúc soạn (xem tay).
+  5. Ngưỡng độ dài Panel card ở `m7-card-cap` có thể phải nới thêm vì dòng "Phóng ảnh".
+- **Rủi ro kiểm cũ:** kiểm đo cỡ nút Quiz trong chiếu; kiểm phóng Block cũ (`m10-header-co-chu`) đã sửa; số Block có nút ở course mẫu đổi (o_t1l, o_t1r).
+- **Đề nghị sửa đặc tả:** như mục "Thảo luận sau xem tay `0.10.23`" ở dưới.
+- Dòng lịch sử: 0.10.24 · phiên 39 · header chỉ tên, phóng Block cấp 2 phủ khung, phóng ảnh card / Quiz, sửa Submit · chưa chạy test.
+
 ## Thảo luận sau xem tay `0.10.23` (phiên 39, 21/11/2026; CHƯA CODE; chờ lệnh "code")
 - **Header Task:** nền trùng nền Task (không khối riêng), chỉ gạch ngang 1 px phân cách; **tên Task đặt ở header**.
 - **Nút phóng Block:** cả hai Block cấp 2 (trái và phải) đều có nút (hiện luật chọn Block công cụ + Block phải). Phóng lên **toàn khung bài học** (che cả header); đóng bằng ✕ hoặc bấm nền ngoài khung bài học.

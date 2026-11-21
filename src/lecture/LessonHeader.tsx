@@ -14,7 +14,6 @@ import { LESSON_HEADER } from '../core/courseOps';
 import { roleSize, typeOf } from '../core/typeScale';
 import type { Course, Layer } from '../core/types';
 import { docSizes } from './FloatView';
-import { LectureIcon } from './icons';
 import { colorOf, fontFamily, unit } from './theme';
 
 export { LESSON_HEADER };
@@ -23,13 +22,6 @@ export { LESSON_HEADER };
 export const hasHeader = (lesson: Layer | null | undefined) => !!lesson?.lesson?.header;
 /** Chiều cao header (đơn vị logic đã nhân). */
 export const headerPx = (course: Course) => LESSON_HEADER * unit(course.frame);
-
-interface Tk {
-  menuBg?: string;
-  menuText?: string;
-  frameRadius?: number;
-}
-const tk = (course: Course) => (course.theme.tokens.lesson ?? {}) as Tk;
 
 /** Cỡ chữ của hộp nhận diện (vai trò Nhãn) và của tên (vai trò Tiêu đề 3). */
 export function headerFonts(course: Course): { tag: number; name: number } {
@@ -52,45 +44,7 @@ export function headerStyle(course: Course, gap: number): CSSProperties {
   };
 }
 
-/** Hộp nhận diện `[Task x]`, `[Lesson plan]`, `[Take note]`: chữ tự sinh hoặc icon, hộp chữ nhật bo tròn. */
-export function HeaderTag({
-  course,
-  text,
-  icon,
-  testId = 'lesson-head-tag',
-}: {
-  course: Course;
-  text: string;
-  icon?: string;
-  testId?: string;
-}) {
-  const theme = course.theme;
-  const t = tk(course);
-  const f = headerFonts(course);
-  return (
-    <span
-      className="lt-head__tag"
-      data-testid={testId}
-      title={text}
-      style={{
-        background: colorOf(theme, t.menuBg, 'card'),
-        color: colorOf(theme, t.menuText, 'ink'),
-        boxShadow: `inset 0 0 0 1px ${colorOf(theme, 'line')}`,
-        fontFamily: fontFamily(theme.tokens.font.body),
-        fontWeight: theme.tokens.weight?.button ?? 700,
-        fontSize: f.tag,
-        borderRadius: f.tag * 0.5,
-        padding: `${f.tag * 0.3}px ${f.tag * 0.7}px`,
-        height: icon ? f.tag * 1.9 : undefined,
-      }}
-    >
-      {icon ? <LectureIcon name={icon} /> : text}
-      {icon && <span className="lt-sr">{text}</span>}
-    </span>
-  );
-}
-
-/** Tên của Task trên header (vai trò Tiêu đề 3, một dòng). */
+/** Tên của Task trên header (vai trò Tiêu đề 3, một dòng); 0.10.24: header không còn hộp `[Task x]`. */
 export function HeaderName({ course, name }: { course: Course; name: string }) {
   const theme = course.theme;
   return (
@@ -109,10 +63,6 @@ export function HeaderName({ course, name }: { course: Course; name: string }) {
     </span>
   );
 }
-
-/** Tên hiện cạnh hộp: bỏ khi trùng chữ trong hộp (tên mặc định "Task 2"), tránh "Task 2  Task 2". */
-export const headName = (tag: string, name: string) =>
-  name.trim() && name.trim().toLowerCase() !== tag.trim().toLowerCase() ? name : '';
 
 /**
  * Công cụ một hàng (đợt 20): con của `ref` vượt bề ngang được đánh dấu `data-spill` (ẩn); trả về true khi có

@@ -1,4 +1,4 @@
-// Mốc 10 · đợt 20–23 (0.10.22; docs/KE-HOACH-HEADER-CO-CHU.md): header chung của Task / Lesson plan / Take note,
+// Mốc 10 · đợt 20–23 (0.10.22, sửa 0.10.24; docs/KE-HOACH-HEADER-CO-CHU.md, KE-HOACH-HEADER-CO-CHU-2.md): header chung của Task / Lesson plan / Take note,
 // nút cỡ chữ "Aa" (A1–A4) khi dạy, phóng to Block. Course mẫu là course cũ (không header): bật bằng dữ liệu.
 import { expect, test, type Page } from './fixtures';
 import { editCourse, openSample } from './helpers';
@@ -55,7 +55,7 @@ const leftOf = (page: Page, testId: string) =>
     .getByTestId(testId)
     .evaluate((e) => e.getBoundingClientRect().left);
 
-test('đợt 20: header cao 96, hộp [Task x] + tên, Focus ở mép phải; course cũ không có header', async ({
+test('đợt 20: header cao 96, chỉ còn tên Task (không hộp [Task x]), Focus ở mép phải', async ({
   page,
 }) => {
   await newStyle(page);
@@ -66,7 +66,12 @@ test('đợt 20: header cao 96, hộp [Task x] + tên, Focus ở mép phải; co
     96,
     0,
   );
-  await expect(head.getByTestId('lesson-head-tag')).toHaveText('Task 1');
+  await expect(head.getByTestId('lesson-head-tag')).toHaveCount(0);
+  const name = head.getByTestId('lesson-head-name');
+  await expect(name).toBeVisible();
+  const n1 = await name.innerText();
+  // Header không có nền riêng: trong suốt, chỉ có gạch dưới.
+  expect(await head.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   // Focus là nút cuối của header.
   const last = await head.evaluate(
     (e) => [...e.querySelectorAll('button')].pop()?.getAttribute('data-testid') ?? '',
@@ -74,7 +79,7 @@ test('đợt 20: header cao 96, hộp [Task x] + tên, Focus ở mép phải; co
   expect(last).toBe('lesson-focus');
   // Đổi Task: số trong hộp đổi theo.
   await num(page, 'tk2').click();
-  await expect(head.getByTestId('lesson-head-tag')).toHaveText('Task 2');
+  await expect(name).not.toHaveText(n1);
   // Focus bật: header vẫn bấm được (không bị phủ).
   await frame(page).getByTestId('lesson-focus').click();
   await expect(frame(page).getByTestId('lesson-dim')).toBeVisible();
@@ -89,19 +94,21 @@ test('đợt 20: course cũ giữ menu Task nổi, không có header', async ({ 
   await expect(frame(page).getByTestId('task-menu')).toBeVisible();
 });
 
-test('đợt 20: Lesson plan và Take note dùng cùng header; Focus cùng chỗ khi đổi Task ↔ Lesson plan ↔ Take note', async ({
+test('đợt 20: Lesson plan và Take note dùng cùng header, không có chữ nhận diện; Focus cùng chỗ khi đổi Task ↔ Lesson plan ↔ Take note', async ({
   page,
 }) => {
   await newStyle(page);
   await teachLesson(page);
   const x0 = await leftOf(page, 'lesson-focus');
   await frame(page).getByTestId('lesson-plan').click();
-  await expect(frame(page).getByTestId('lesson-head-tag').first()).toHaveText('Lesson plan');
+  await expect(frame(page).getByTestId('lesson-header')).not.toContainText('Lesson plan');
+  await expect(frame(page).getByTestId('lesson-head-tag')).toHaveCount(0);
   expect(await leftOf(page, 'lesson-focus')).toBeCloseTo(x0, 0);
   await frame(page).getByTestId('lesson-note').click();
   const bar = frame(page).locator('.lt-noteed[data-head] > .lt-noteed__bar');
   await expect(bar).toBeVisible();
-  await expect(bar.getByTestId('lesson-head-tag')).toHaveText('Take note');
+  await expect(bar).not.toContainText('Take note');
+  await expect(bar.getByTestId('lesson-head-tag')).toHaveCount(0);
   expect(await leftOf(page, 'lesson-focus')).toBeCloseTo(x0, 0);
   // Một hàng: thanh soạn không xuống dòng.
   expect(await bar.evaluate((e) => getComputedStyle(e).flexWrap)).toBe('nowrap');
@@ -144,26 +151,31 @@ test('đợt 22: Task mới đo mật độ từ Gọn', async ({ page }) => {
   await expect(l).toHaveAttribute('data-density', /compact|tight/);
 });
 
-test('đợt 23: nút phóng to ở Block cấp 2 (nhánh có hai cấp) và cấp 1; khung có header không menu Task; ‹ ›; Esc đóng', async ({
+test('đợt 23: mọi Block cấp 2 có nút phóng; khung phủ cả khung bài học; ‹ ›; ✕, Esc, bấm nền ngoài đều đóng', async ({
   page,
 }) => {
   await newStyle(page);
   await teachLesson(page);
   const btns = frame(page).getByTestId('block-zoom');
   await expect(btns).toHaveCount(2);
-  await expect(
-    frame(page).locator('[data-testid="block-zoom"][data-block="o_t1tools"]'),
-  ).toHaveCount(1);
+  await expect(frame(page).locator('[data-testid="block-zoom"][data-block="o_t1l"]')).toHaveCount(
+    1,
+  );
   await expect(frame(page).locator('[data-testid="block-zoom"][data-block="o_t1r"]')).toHaveCount(
     1,
   );
-  await frame(page).locator('[data-testid="block-zoom"][data-block="o_t1tools"]').click();
+  // Block cấp 3 (o_t1tools) không có nút.
+  await expect(
+    frame(page).locator('[data-testid="block-zoom"][data-block="o_t1tools"]'),
+  ).toHaveCount(0);
+  await frame(page).locator('[data-testid="block-zoom"][data-block="o_t1l"]').click();
   const z = frame(page).getByTestId('block-zoom-frame');
-  await expect(z).toHaveAttribute('data-block', 'o_t1tools');
-  await expect(z.getByTestId('bzoom-head').getByTestId('lesson-head-tag')).toHaveText('Task 1');
-  await expect(z.getByTestId('lesson-focus')).toHaveCount(0);
+  await expect(z).toHaveAttribute('data-block', 'o_t1l');
+  // Khung phóng phủ cả khung bài học (che header): nút ✕ của khung nằm ở hàng điều khiển, không có hộp Task.
+  await expect(z.getByTestId('lesson-head-tag')).toHaveCount(0);
+  await expect(z.getByTestId('bzoom-close')).toBeVisible();
   // Bản trên trang ẩn đi, chỉ một bản thấy được.
-  await expect(frame(page).locator('.lt-slide [data-oid="o_t1tools"]').first()).toHaveCSS(
+  await expect(frame(page).locator('.lt-slide [data-oid="o_t1l"]').first()).toHaveCSS(
     'visibility',
     'hidden',
   );
@@ -171,15 +183,18 @@ test('đợt 23: nút phóng to ở Block cấp 2 (nhánh có hai cấp) và c�
   await expect(z).toHaveAttribute('data-block', 'o_t1r');
   await page.keyboard.press('Escape');
   await expect(frame(page).getByTestId('block-zoom-frame')).toHaveCount(0);
-  // ✕ của menu phải đóng khung trước, không đóng bài học.
+  // ✕ của khung phóng.
   await frame(page).locator('[data-testid="block-zoom"][data-block="o_t1r"]').click();
   await expect(frame(page).getByTestId('block-zoom-frame')).toBeVisible();
-  await frame(page).getByTestId('lesson-close').click();
+  await frame(page).getByTestId('bzoom-close').click();
   await expect(frame(page).getByTestId('block-zoom-frame')).toHaveCount(0);
   await expect(frame(page).getByTestId('lesson-shell')).toBeVisible();
-  // Đổi Task thì đóng.
+  // Bấm nền ngoài khung bài học thì đóng.
   await frame(page).locator('[data-testid="block-zoom"][data-block="o_t1r"]').click();
-  await num(page, 'tk2').click();
+  await expect(frame(page).getByTestId('block-zoom-frame')).toBeVisible();
+  await frame(page)
+    .getByTestId('bzoom-dim')
+    .click({ position: { x: 4, y: 4 } });
   await expect(frame(page).getByTestId('block-zoom-frame')).toHaveCount(0);
 });
 

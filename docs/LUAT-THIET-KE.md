@@ -39,12 +39,13 @@ Nguyên tắc chung:
 
 | Luật | Công thức | Nơi cài | Kiểm |
 |---|---|---|---|
-| Header chung | Chỉ bài học có `lesson.header` (tạo trong course có thang chữ). Cao `LESSON_HEADER` = (20 + 56 / 2) × 2 = 96 × u; gạch dưới 1 px `line`; trái hộp `[Task x]` (Nhãn) + tên (H3, ẩn khi trùng hộp); phải menu Task, Focus ở mép phải; Block gốc bắt đầu dưới header + lề bài học | `courseOps.ts` (`lessonRootBox`), `LessonHeader.tsx`, `LessonView.tsx`, `SharedView.tsx`, `TakeNote.tsx` | `headerCoChu.test.ts`, `e2e/m10-header-co-chu` |
+| Header chung | Chỉ bài học có `lesson.header` (tạo trong course có thang chữ). Cao `LESSON_HEADER` = (20 + 56 / 2) × 2 = 96 × u; gạch dưới 1 px `line`; nền trong suốt (trùng nền Task); trái chỉ còn tên Task (H3; Lesson plan / Take note không có chữ); phải menu Task, Focus ở mép phải; Block gốc bắt đầu dưới header + lề bài học | `courseOps.ts` (`lessonRootBox`), `LessonHeader.tsx`, `LessonView.tsx`, `SharedView.tsx`, `TakeNote.tsx` | `headerCoChu.test.ts`, `e2e/m10-header-co-chu` |
 | Mật độ mặc định | `type.start` = Gọn; tự động thử từ Gọn xuống Rất gọn, không tự nâng (`autoOrder`) | `typeScale.ts`, `SlideView.tsx` | `headerCoChu.test.ts` |
 | Nút "Aa" | A1–A4 = cỡ gốc 32 / 40 / 48 / 56 thay cỡ gốc theme lúc dạy (`courseAtBase`); bậc tràn mờ (đo ẩn `LevelProbe`) | `LessonHeader.tsx`, `Player.tsx` | `e2e/m10-header-co-chu` |
 | Cỡ chữ card | Theo slide = `scale` 1,5; A1–A4 = 1,5 × bậc ÷ cỡ gốc; Theo khung = `scale` (kéo góc co đều); ô theo khối chặn trần 1,25 × thân | `card/model.ts` (`sizedScale`), `kit.tsx` (`useBox2`) | `headerCoChu.test.ts` |
 | Icon trong Block Task | Cỡ sẵn XS / S / M / L = 1,5 / 2 / 3 / 4 × chữ thân, sàn 48; cỡ tự chỉnh giữ px | `ObjectView.tsx` (`textSizedObj`) | — |
-| Phóng to Block | Block cấp 1 không có Block con, hoặc cấp 2; `config.zoom = false` tắt; khung phóng đều ≤ 4 ×, căn giữa | `courseOps.ts` (`zoomBlocksOf`), `LessonView.tsx` (`BlockZoom`) | `headerCoChu.test.ts`, `e2e/m10-header-co-chu` |
+| Ảnh card / Quiz Card | Ảnh nội dung (card, ảnh đầu câu, ảnh chung của Quiz): bấm là phóng; ảnh đáp án: nút nhỏ ở góc, bấm ảnh vẫn chọn đáp án; `card.zoomImage` / `quiz.zoomImage` = false tắt | `card/kit.tsx` (`Pic`), `Player.tsx` | `e2e/m10-anh-card` |
+| Phóng to Block | Mọi Block cấp 2 (con của Block gốc); `config.zoom = false` tắt; khung phóng phủ cả khung bài học (che header), có ✕ và ‹ › riêng, bấm nền ngoài đóng; phóng đều ≤ 4 ×, căn giữa | `courseOps.ts` (`zoomBlocksOf`), `LessonView.tsx` (`BlockZoom`) | `headerCoChu.test.ts`, `e2e/m10-header-co-chu` |
 
 **Chưa làm:** ô Đúng-Sai lớn theo khối chứa, nút loa theo chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật giữa theme.
 

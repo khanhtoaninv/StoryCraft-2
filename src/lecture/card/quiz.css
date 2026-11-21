@@ -1,8 +1,10 @@
 /* Đợt dùng thử C2-02: ô đáp án và các ô con của quiz dùng biến riêng --lq-fill / --lq-border / --lq-line /
    --lq-radius (theo theme + `look.opt*`), không ăn theo nền / viền / bo của khung card. */
 /* Quiz Card và Quiz đối tượng: chỉ bố cục; màu / cỡ qua biến --lc-* của theme. */
-.lq button,
-.lq input {
+/* 0.10.24: độ ưu tiên 0 (`:where`) để lớp riêng của từng nút (`.lq-btn`, `.lq-opt`…) đặt được cỡ, họ và độ đậm chữ.
+   Trước đó `.lq button` (độ ưu tiên cao hơn) ghi đè `.lq-btn` khi dạy (nút là <button>), còn khi soạn là <div>
+   nên nút Submit lúc chiếu to hơn và mỏng hơn lúc soạn. */
+:where(.lq button, .lq input) {
   font: inherit;
   color: inherit;
 }

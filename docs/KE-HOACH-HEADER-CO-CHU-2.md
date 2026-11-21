@@ -1,5 +1,7 @@
 # Kế hoạch `0.10.24`: chỉnh header, nút phóng Block, ảnh trong card, nút Submit
 
+> Đã code (`0.10.24`, chưa chạy test); chi tiết và tự quyết ở `LICH-SU.md` "Đợt 0.10.24".
+
 Nguồn: các ý kiến của người dùng sau khi xem tay `0.10.23` (phiên 39, 21/11/2026), ghi ở `docs/nhat-ky/LICH-SU.md` mục "Thảo luận sau xem tay `0.10.23`". Chưa code; chờ lệnh "code". Một lệnh "code" = một bản `0.10.24`.
 
 Phạm vi chỉ gồm sáu việc dưới đây. Việc nào không có trong danh sách thì không làm.

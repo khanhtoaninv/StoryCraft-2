@@ -113,6 +113,7 @@ export function Pic({
   className,
   style,
   crop,
+  zoom,
   children,
 }: {
   env: CardEnv;
@@ -121,12 +122,38 @@ export function Pic({
   className?: string;
   style?: CSSProperties;
   crop?: Crop | null;
+  /**
+   * 0.10.24: ảnh phóng được khi dạy. `img`: bấm ảnh là phóng (ảnh nội dung, ảnh chung của Quiz); `answer`: ảnh
+   * đáp án, bấm ảnh vẫn là chọn đáp án, có nút nhỏ ở góc để phóng. Tắt bằng `card.zoomImage` / `quiz.zoomImage` = false.
+   */
+  zoom?: 'img' | 'answer';
   children?: ReactNode;
 }) {
   const url = srcOf(env.ctx.course, src);
   const c = crop ?? { x: 50, y: 50, zoom: 1 };
+  const on =
+    !!zoom &&
+    !!url &&
+    env.live &&
+    !!env.ctx.onZoomImage &&
+    env.obj.card?.zoomImage !== false &&
+    env.obj.quiz?.zoomImage !== false;
+  const open = () => env.ctx.onZoomImage?.(src!, env.obj.id);
   return (
-    <div className={`lc-pic${className ? ` ${className}` : ''}`} style={style} data-part={part}>
+    <div
+      className={`lc-pic${className ? ` ${className}` : ''}`}
+      style={style}
+      data-part={part}
+      data-zoomimg={on ? zoom : undefined}
+      onClick={
+        on && zoom === 'img'
+          ? (e) => {
+              e.stopPropagation();
+              open();
+            }
+          : undefined
+      }
+    >
       {url ? (
         <img
           src={url}
@@ -140,6 +167,22 @@ export function Pic({
         />
       ) : (
         <SamplePic theme={env.ctx.course.theme} />
+      )}
+      {on && zoom === 'answer' && (
+        <button
+          type="button"
+          className="lc-pic__zoom"
+          data-testid="pic-zoom"
+          aria-label="Phóng to ảnh"
+          title="Phóng to ảnh"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            open();
+          }}
+        >
+          <LectureIcon name="expand" />
+        </button>
       )}
       {children}
     </div>

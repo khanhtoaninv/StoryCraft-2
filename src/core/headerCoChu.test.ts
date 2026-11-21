@@ -1,4 +1,4 @@
-// Mốc 10 · đợt 20–23 (0.10.22; docs/KE-HOACH-HEADER-CO-CHU.md): header chung, Cỡ chữ card, mật độ mặc định Gọn,
+// Mốc 10 · đợt 20–23 (0.10.22, sửa 0.10.24; docs/KE-HOACH-HEADER-CO-CHU.md): header chung, Cỡ chữ card, mật độ mặc định Gọn,
 // Block có nút phóng to.
 import { describe, expect, it } from 'vitest';
 import { normalizeLayer } from '../app/normalizeLogic';
@@ -107,18 +107,18 @@ describe('đợt 23: Block có nút phóng to', () => {
     order,
     ...extra,
   });
-  it('cấp 1 không có Block con thì có nút; nhánh hai cấp chỉ cấp 2; config.zoom = false thì bỏ', () => {
+  it('mọi Block cấp 2 (con của Block gốc) có nút; cấp 3 trở xuống không; config.zoom = false thì bỏ', () => {
     const lesson = newLesson(frame, 'B', true);
     const task = newTask(lesson, frame);
     const root = task.objects[0].id;
     task.objects.push(
       blk('a', root, 1),
-      blk('b', root, 2),
+      blk('b', root, 2, { config: { zoom: false } }),
       blk('b1', 'b', 0),
-      blk('b2', 'b', 1, { config: { zoom: false } }),
+      blk('c', root, 3),
     );
-    expect(zoomBlocksOf(task).map((o) => o.id)).toEqual(['a', 'b1']);
-    expect(zoomBlocksOf(task, true).map((o) => o.id)).toEqual(['a', 'b1', 'b2']);
+    expect(zoomBlocksOf(task).map((o) => o.id)).toEqual(['a', 'c']);
+    expect(zoomBlocksOf(task, true).map((o) => o.id)).toEqual(['a', 'b', 'c']);
     expect(zoomBlocksOf({ ...task, kind: 'normal' })).toEqual([]);
   });
 });

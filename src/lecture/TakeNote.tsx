@@ -6,7 +6,6 @@ import type { NoteBox } from '../core/storage';
 import type { Course, Layer } from '../core/types';
 import { DocEditor } from './DocEditor';
 import { docSizes } from './FloatView';
-import { HeaderTag } from './LessonHeader';
 import { LESSON_BTN, LESSON_MENU_INSET } from './lessonLayout';
 import { CONTROL_PX } from './LayerMedia';
 import { colorOf, fontFamily, unit } from './theme';
@@ -178,7 +177,6 @@ export function TakeNotePane({
         '--ne-headr': `${(LESSON_MENU_INSET + LESSON_BTN + 12) * u}px`,
       } as CSSProperties)
     : noteEdVars(course, pad);
-  const tag = head ? <HeaderTag course={course} text="Take note" /> : undefined;
   const status = (
     <span
       className="lt-noteed__status"
@@ -194,10 +192,7 @@ export function TakeNotePane({
   if (!tn.loaded)
     return (
       <div className="lt-noteed" style={vars} data-head={head ? '1' : undefined}>
-        <div className="lt-noteed__bar">
-          {tag}
-          {status}
-        </div>
+        <div className="lt-noteed__bar">{status}</div>
       </div>
     );
   return (
@@ -213,7 +208,6 @@ export function TakeNotePane({
       testId="takenote-blocks"
       style={vars}
       barEnd={status}
-      barStart={tag}
       oneRow={head}
       head={head}
     />

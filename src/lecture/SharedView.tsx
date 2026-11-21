@@ -12,10 +12,8 @@ import { usesTypeScale } from '../core/typeScale';
 import { LectureIcon } from './icons';
 import {
   HeaderName,
-  HeaderTag,
   headerPx,
   headerStyle,
-  headName,
   SizeButton,
   useSpill,
   type SizeCtl,
@@ -326,12 +324,7 @@ export function SharedView({
             } as CSSProperties
           }
         >
-          <HeaderTag
-            course={course}
-            text={tagText}
-            icon={head.mark?.kind === 'icon' ? head.mark.icon : head.mark ? undefined : 'book'}
-          />
-          {headName(tagText, shared.name) && <HeaderName course={course} name={shared.name} />}
+          <HeaderName course={course} name={shared.name.trim() || tagText} />
           <div className="lt-shared__row" ref={rowRef} style={{ gap: L.pad }}>
             {SHARED_MODES.map((m) => (
               <button

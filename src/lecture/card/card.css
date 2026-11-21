@@ -247,6 +247,41 @@
 }
 
 /* ----- Ảnh ----- */
+.lc-pic[data-zoomimg='img'] {
+  cursor: zoom-in;
+}
+/* 0.10.24: nút phóng ở góc ảnh đáp án (mờ, rõ khi rê); bấm ảnh vẫn là chọn đáp án. */
+.lc-pic__zoom {
+  position: absolute;
+  z-index: 3;
+  top: 0.35em;
+  right: 0.35em;
+  box-sizing: border-box;
+  width: 1.9em;
+  height: 1.9em;
+  padding: 0.4em;
+  margin: 0;
+  border-radius: 50%;
+  border: 0.08em solid var(--lc-line, currentColor);
+  background: var(--lc-fill);
+  color: var(--lc-ink, #000);
+  cursor: zoom-in;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+.lc-pic__zoom > svg {
+  width: 100%;
+  height: 100%;
+}
+.lc-pic:hover > .lc-pic__zoom,
+.lc-pic__zoom:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lc-pic__zoom {
+    opacity: 0.7;
+  }
+}
 .lc-pic {
   position: relative;
   overflow: hidden;

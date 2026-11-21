@@ -193,7 +193,8 @@ function OptPic({ env, o, iconFirst }: { env: CardEnv; o: QOption; iconFirst?: b
     </span>
   ) : null;
   if (iconFirst && icon) return icon;
-  if (o.img) return <Pic env={env} src={o.img} className="lq-opt__img" crop={o.crop} />;
+  if (o.img)
+    return <Pic env={env} src={o.img} className="lq-opt__img" crop={o.crop} zoom="answer" />;
   if (icon) return icon;
   if (o.emoji) return <span className="lq-opt__emoji">{o.emoji}</span>;
   // Ô trống: hình đại diện, chờ tải ảnh / chọn icon.
@@ -438,7 +439,9 @@ function MediaChoice({
                 : undefined
             }
           >
-            {media === 'img' && <Pic env={env} src={o.img} className="lq-opt__media" />}
+            {media === 'img' && (
+              <Pic env={env} src={o.img} className="lq-opt__media" zoom="answer" />
+            )}
             {media === 'video' && <OptVideo env={env} src={o.video ?? null} live={live} />}
             {media === 'audio' && (
               <CardSound
@@ -923,7 +926,7 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
       )}
     >
       {itemPic ? (
-        <Pic env={env} src={pairs[i].itemImg} className="lq-chip__img" />
+        <Pic env={env} src={pairs[i].itemImg} className="lq-chip__img" zoom="answer" />
       ) : card && !placed ? (
         <Txt env={env} path={`questions.${qi}.pairs.${i}.item`} tag="span" value={pairs[i].item} />
       ) : (
@@ -948,7 +951,7 @@ function Pairs({ env, q, qi, s, live, card, variant, set, reveal = true }: BodyP
             disabled={s.done}
             {...dst(t)}
           >
-            <Pic env={env} src={pairs[ti].targetImg} className="lq-zone__img" />
+            <Pic env={env} src={pairs[ti].targetImg} className="lq-zone__img" zoom="answer" />
             <div className="lq-slot__drop">{item >= 0 ? chip(item, true) : null}</div>
           </Slot>
         </div>
@@ -1379,6 +1382,7 @@ function Shared({
             env={env}
             src={sh.img}
             className="lq-shared__media lq-shared__img"
+            zoom="img"
             crop={sh.crop}
             // Độ rộng < 100 %: thu hẹp bề ngang. Chiều cao đặt theo tỉ lệ với bề rộng (`imgH`, kéo mép
             // dưới ảnh); chưa đặt thì giữ như cũ (cao hơn thì card tràn và tự ẩn phần).
@@ -1527,6 +1531,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             src={q.media?.img}
             part="img"
             className="lq-media"
+            zoom="img"
             crop={(q.media as { crop?: Crop } | undefined)?.crop}
           />
         )}

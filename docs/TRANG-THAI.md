@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.23` (mốc 10 đợt 20–24 + sửa 11 kiểm đỏ: header chung, Cỡ chữ card, mật độ Gọn + nút "Aa", phóng to Block). Chạy test `0.10.22`: đơn vị 710/710, trình duyệt 598 đạt + 11 đỏ; sau sửa tệp kiểm `0.10.23`: trình duyệt 609/609.
+- **Phiên bản app:** `0.10.24` (header chỉ tên, phóng Block cấp 2 phủ khung, phóng ảnh card / Quiz, sửa nút Submit). **Chưa chạy test.** Bản trước `0.10.23`: đơn vị 710/710, trình duyệt 609/609.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
 - **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.10.23` xanh (609/609).** Xem tay header, nút Aa, phóng to Block, Cỡ chữ card.
+0. **`0.10.24` chưa chạy test** (lệnh "chạy test"): kiểm mới `e2e/m10-anh-card.spec.ts`, sửa `m10-header-co-chu`, `headerCoChu.test.ts`. Rồi xem tay header, nút phóng, ảnh card, nút Submit.
 1. **Đã chạy test `0.10.21` xanh** (không kiểm cũ nào vỡ). Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
 2. **Xem tay `0.10.21`:** Panel layer / Task mục "Chữ" (Mật độ, Chuẩn hóa chữ); dấu "!" báo tràn; Task chung A− / A+; Menu course › Chuẩn hóa chữ cả course; Ctrl K; mẫu Task mới có vai trò.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
@@ -17,6 +17,7 @@
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.24** (phiên 39): 5 tự quyết (Task chung chỉ tên; ảnh thẻ ghép là ảnh đáp án; đổi Task khi khung phóng mở; `:where` cho nút Quiz; ngưỡng Panel).
 - **Đợt 0.10.23** (phiên 39): 1 tự quyết (nút phóng to che nội dung khi Block nhỏ).
 - **Đợt 0.10.22** (phiên 39): 10 tự quyết mới khi code; đề nghị sửa đặc tả §3, §6.11, §6.12, §7.5, card.
 - **Đợt 0.10.21** (phiên 38): 10 tự quyết (một số bản; đo bằng bản vẽ ẩn; layer nền tính là layer thường; mẫu tự chuẩn hóa khi chèn không hỏi; trang tự do không đổi; A− / A+ = mật độ ±3 bậc; khung Link giữ px; Note không đo mật độ; Quiz Card tràn → báo tràn; điều kiểm 7 thay bằng `font-size-adjust`).

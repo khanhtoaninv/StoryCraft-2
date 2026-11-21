@@ -14,11 +14,9 @@ import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
 import {
   HeaderName,
-  HeaderTag,
   hasHeader,
   headerPx,
   headerStyle,
-  headName,
   SizeButton,
   type SizeCtl,
 } from './LessonHeader';
@@ -273,20 +271,14 @@ export function LessonShell({
   const infoOn = (id: LessonInfo) => (play ? play.info === id : editing === id);
   // Mốc 10 đợt 9: số chỉ đếm Task loại số; Task icon và Task chung mang icon (kế hoạch mục 4.2).
   const marks = taskMarks(tasks);
-  // Nhận diện trên header: Lesson plan / Task hiện hành (Take note tự vẽ hộp trong thanh soạn của nó).
+  // Tên trên header (0.10.24): chỉ còn tên Task hiện hành (không hộp `[Task x]`; tên trống thì dùng nhãn "Task n").
+  // Lesson plan và Take note không có chữ ở header.
   const curAt = tasks.findIndex((t) => t.id === current);
   const curMark = curAt >= 0 ? marks[curAt] : null;
-  const tag: { text: string; icon?: string; name: string } | null = !play
-    ? null
-    : play.info === 'plan'
-      ? { text: 'Lesson plan', name: '' }
-      : play.info === 'note'
-        ? null
-        : curMark && curAt >= 0
-          ? curMark.kind === 'num'
-            ? { text: `Task ${curMark.n}`, name: headName(`Task ${curMark.n}`, tasks[curAt].name) }
-            : { text: curMark.label, icon: curMark.icon, name: tasks[curAt].name }
-          : null;
+  const headTitle =
+    !play || play.info || !curMark || curAt < 0
+      ? ''
+      : tasks[curAt].name.trim() || (curMark.kind === 'num' ? `Task ${curMark.n}` : curMark.label);
   const menuItems = play && (
     <>
       {/* Đồng hồ Task đã bỏ khỏi menu Task (0.10.12); sau này thuộc công cụ Trình chiếu. */}
@@ -422,8 +414,7 @@ export function LessonShell({
           data-info={play.info ?? undefined}
           style={{ left: box.x, top: box.y, width: box.w, ...headerStyle(course, gap) }}
         >
-          {tag && !play.headOff && <HeaderTag course={course} text={tag.text} icon={tag.icon} />}
-          {tag?.name && !play.headOff && <HeaderName course={course} name={tag.name} />}
+          {headTitle && !play.headOff && <HeaderName course={course} name={headTitle} />}
           <div
             className="lt-lesson__taskmenu lt-lesson__taskmenu--head"
             role="toolbar"
@@ -681,16 +672,14 @@ export function LessonFloat({
 }
 
 /**
- * Khung phóng to Block khi dạy (đợt 23): khung nổi cỡ khung bài học, trên cùng là header của Task (hộp
- * `[Task x]` + tên, không có nút menu Task; ‹ › đi qua các Block có nút của cùng Task), dưới là Block phóng đều,
- * căn giữa. Block vẽ lại từ cùng dữ liệu và cùng trạng thái lúc dạy (bản trên trang ẩn đi). Đóng bằng ✕ của menu
- * phải, bấm vùng tối hoặc Esc.
+ * Khung phóng to Block khi dạy (đợt 23, sửa 0.10.24): khung nổi phủ **toàn khung bài học** (che cả header), Block
+ * phóng đều căn giữa; hàng điều khiển nhỏ ở trên cùng có ‹ › (đi qua các Block cấp 2 của Task) và ✕. Vùng tối trải
+ * khắp khung hình: bấm ngoài khung bài học thì đóng. Block vẽ lại từ cùng dữ liệu và cùng trạng thái lúc dạy (bản
+ * trên trang ẩn đi). Đóng bằng ✕, bấm vùng tối hoặc Esc.
  */
 export function BlockZoom({
   course,
   lesson,
-  tag,
-  name,
   block,
   size,
   ctx,
@@ -700,9 +689,6 @@ export function BlockZoom({
 }: {
   course: Course;
   lesson: Layer;
-  /** Hộp nhận diện của Task (chữ hoặc icon). */
-  tag: { text: string; icon?: string };
-  name: string;
   block: Obj;
   /** Cỡ Block đo được trên trang (đơn vị logic). */
   size: { w: number; h: number };
@@ -715,23 +701,22 @@ export function BlockZoom({
   const theme = course.theme;
   const tk = tokensOf(course);
   const u = unit(course.frame);
-  const { w, h } = course.frame;
   const { box, radius, bg } = lessonBounds(course, lesson);
   const L = lessonLayout(course.frame);
-  const headH = headerPx(course);
   const pad = Math.max((tk.framePad ?? 0) * u, 20 * u);
+  const btn = L.btn * 0.8;
+  // Hàng điều khiển trên cùng (‹ › và ✕) chiếm chiều cao một nút; Block phóng trong phần còn lại.
+  const ctlH = btn + pad;
   const area = {
     x: box.x + pad,
-    y: box.y + headH + pad,
+    y: box.y + ctlH + pad,
     w: Math.max(1, box.w - pad * 2),
-    h: Math.max(1, box.h - headH - pad * 2),
+    h: Math.max(1, box.h - ctlH - pad * 2),
   };
   const bw = Math.max(1, size.w);
   const bh = Math.max(1, size.h);
   const k = Math.min(area.w / bw, area.h / bh, 4);
-  const round = radius ? ` round ${radius}px` : '';
   const menuText = colorOf(theme, tk.menuText, 'ink');
-  const btn = L.btn * 0.8;
   const nav = (dir: 'left' | 'right', fn: (() => void) | undefined, label: string) => (
     <button
       type="button"
@@ -760,9 +745,6 @@ export function BlockZoom({
       aria-label={`Phóng to: ${block.name}`}
       data-testid="block-zoom-frame"
       data-block={block.id}
-      style={{
-        clipPath: `inset(${box.y}px ${w - box.x - box.w}px ${h - box.y - box.h}px ${box.x}px${round})`,
-      }}
     >
       <div
         className="lt-lesson__floatdim"
@@ -784,16 +766,33 @@ export function BlockZoom({
       <div
         className="lt-bzoom__head"
         data-testid="bzoom-head"
-        style={{ left: box.x, top: box.y, width: box.w, ...headerStyle(course, L.gap) }}
+        style={{ left: box.x + pad, top: box.y + pad, width: box.w - pad * 2, height: btn }}
       >
-        <HeaderTag course={course} text={tag.text} icon={tag.icon} />
-        {headName(tag.text, name) && <HeaderName course={course} name={name} />}
         {(onPrev || onNext) && (
           <span className="lt-bzoom__nav" style={{ gap: L.gap }}>
             {nav('left', onPrev, 'Block trước')}
             {nav('right', onNext, 'Block sau')}
           </span>
         )}
+        <button
+          type="button"
+          className="lt-btn lt-bzoom__close"
+          data-testid="bzoom-close"
+          aria-label="Đóng phóng to"
+          title="Đóng phóng to"
+          onClick={onClose}
+          style={{
+            width: btn,
+            height: btn,
+            padding: btn * 0.24,
+            borderRadius: '50%',
+            background: colorOf(theme, tk.menuBg, 'card'),
+            color: menuText,
+            boxShadow: `inset 0 0 0 1px ${colorOf(theme, 'line')}`,
+          }}
+        >
+          <LectureIcon name="close" />
+        </button>
       </div>
       <div
         className="lt-bzoom__body"

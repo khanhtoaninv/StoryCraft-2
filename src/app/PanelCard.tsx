@@ -1013,7 +1013,7 @@ function TextSizeRows({
   data,
 }: {
   o: Obj;
-  data: { scale?: number; textSize?: 'slide' | 1 | 2 | 3 | 4 };
+  data: { scale?: number; textSize?: 'slide' | 1 | 2 | 3 | 4; zoomImage?: boolean };
 }) {
   const v = data.textSize === undefined ? 'frame' : String(data.textSize);
   return (
@@ -1039,6 +1039,18 @@ function TextSizeRows({
             : 'Cỡ gốc riêng của card; kéo góc chỉ đổi khung.'}
       </p>
       {v === 'frame' && <ScaleRow o={o} scale={data.scale ?? DEFAULT_SCALE} />}
+      <Row label="Phóng ảnh">
+        <Switch
+          label="Bấm ảnh để phóng khi dạy"
+          checked={data.zoomImage !== false}
+          onChange={(on) =>
+            editCard<Record<string, unknown>>(o.id, 'Phóng ảnh của card', (d) => {
+              if (on) delete d.zoomImage;
+              else d.zoomImage = false;
+            })
+          }
+        />
+      </Row>
     </>
   );
 }
