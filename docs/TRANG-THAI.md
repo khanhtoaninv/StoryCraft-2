@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.13` (mốc 10, đợt kế hoạch 8, 9, 10 trong một lệnh "code"). **Chưa chạy test.** `tsc -b`, `eslint`, `prettier`, `vite build` sạch. Lần chạy test gần nhất (`0.10.12`): đơn vị 619/619; trình duyệt 557/557.
-- **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.13` đã code (bảng "Đồng bộ với code" ở `DE-XUAT-KE-HOACH-MOC-10.md` §10). Còn lại: đợt 11 mẫu Layer Bài học và xuất / nhập (`0.10.14`), đợt 12 Ctrl K (`0.10.15`), đợt 13 sửa Task bằng code (`0.10.16`), kiểm tay A / B. `SPEC.md` bản 2.2.
+- **Phiên bản app:** `0.10.14` (mốc 10: sửa lỗi giao diện Ghim cạnh và hai kiểm đỏ của `0.10.13`). **Chưa chạy test.** `tsc -b`, `eslint`, `prettier` sạch. Lần chạy test `0.10.13`: đơn vị 656/656 (sau sửa dữ liệu dựng); trình duyệt 568 đạt, 2 đỏ (nay đã sửa, chưa chạy lại).
+- **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.14` đã code (bảng "Đồng bộ với code" ở `DE-XUAT-KE-HOACH-MOC-10.md` §10). Còn lại: đợt 11 mẫu Layer Bài học và xuất / nhập (`0.10.15`), đợt 12 Ctrl K (`0.10.16`), đợt 13 sửa Task bằng code (`0.10.17`), kiểm tay A / B. `SPEC.md` bản 2.2.
 - **Việc gần nhất (phiên 35, 21/11/2026):** `0.10.13`: ô "+ Task từ nội dung…" (bộ nhận dạng 20 dấu vân tay, gợi ý 1–3 dạng, kết quả qua hộp Điền, thẻ gợi ý); Task chung (Khung nổi / Ghim cạnh / Thay khung, một chạm, giữ khi đổi Task, A− / A+, nhảy đoạn); ký hiệu số / icon (8 icon, số không lệch); liên kết Task ↔ Task chung (vai trò, gán bằng chứng, Xem bằng chứng, Tô từ khóa, Nghe từng câu, Ghép tô đoạn đích); §12.2 ý 3 viền sáng từ Panel. Chi tiết: `LICH-SU.md` "Đợt 0.10.13".
 
 ## Việc dở dang (bước kế tiếp)
-1. **Chạy test `0.10.13`** (chờ lệnh "chạy test"): kiểm mới `src/core/contentDetect.test.ts`, `src/core/sharedTask.test.ts`, `src/player/sharedRun.test.ts`, `e2e/m10-task-chung.spec.ts`, thao tác đo "goi-y-mau" trong `e2e/m9-do-buoc.spec.ts`; rồi hồi quy toàn bộ. Dự đoán chỗ dễ đỏ: luật nhận dạng (điểm, thứ tự gợi ý), CSS Highlight trong Chromium kiểm, số câu bằng chứng ở Panel.
+1. **Chạy test `0.10.14`** (chờ lệnh "chạy test"): chạy lại `e2e/m10-task-chung.spec.ts` (2 kiểm đỏ nay đã sửa) rồi toàn bộ; xem ảnh chụp Ghim cạnh (thanh không đè chữ, Task không bị cắt). Kiểm `0.10.13`: kiểm mới `src/core/contentDetect.test.ts`, `src/core/sharedTask.test.ts`, `src/player/sharedRun.test.ts`, `e2e/m10-task-chung.spec.ts`, thao tác đo "goi-y-mau" trong `e2e/m9-do-buoc.spec.ts`; rồi hồi quy toàn bộ. Dự đoán chỗ dễ đỏ: luật nhận dạng (điểm, thứ tự gợi ý), CSS Highlight trong Chromium kiểm, số câu bằng chứng ở Panel.
 2. **Kiểm tay `0.10.13`:** dán đề thật vào "+ Task từ nội dung"; dựng bài Reading có Task chung ghim cạnh, gán bằng chứng, dạy thử trên máy chiếu (A+, nhảy đoạn, Nghe có Script).
 3. **Kiểm tay `0.10.3`–`0.10.12`:** như kế hoạch kiểm tay mốc 10 (doc `DgSL6AHKAnaYEbFdwkznGq`).
 4. Chủ sản phẩm duyệt đề nghị sửa đặc tả (`LICH-SU.md`) trước khi áp vào `SPEC.md`.
@@ -37,4 +37,4 @@
 - Phiên 35: chưa so rev (chưa đọc doc gốc).
 
 ## Git
-- Nhánh làm việc phiên 35: `claude/compassionate-shannon-j58irf`. Commit cục bộ `0.10.13`, chưa đẩy, chưa gộp `main` (chờ "đóng phiên" / "đẩy git").
+- Nhánh làm việc phiên 35: `claude/compassionate-shannon-j58irf`. `0.10.13` (269a145) đã đẩy và gộp `main`. Các commit sau (sửa kiểm đơn vị, kế hoạch kiểm tay, `0.10.14`) chưa đẩy (chờ "đóng phiên" / "đẩy git").

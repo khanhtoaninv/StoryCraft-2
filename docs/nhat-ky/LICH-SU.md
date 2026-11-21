@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.14: sửa lỗi giao diện Ghim cạnh và hai kiểm trình duyệt đỏ của 0.10.13 (phiên 35, 21/11/2026; lệnh "Code đi, sửa lỗi giao diện và hai test"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+Nguồn: tự kiểm bằng ảnh chụp bản `0.10.13` (doc kiểm tay đợt 8–10, mục "Claude tự kiểm bằng ảnh chụp"). Không đổi schema.
+- **Thanh công cụ Task chung đè bài đọc (`SharedView.tsx`):** thanh đặt ở dải riêng dưới đáy khung; nội dung và vùng cắt dừng trên dải này.
+- **Ghim cạnh bóp Task (`pinBoxes`):** Task chung 40 %, Task 60 % (trước chia đôi), để Task nhiều cột / thẻ (True / False) không bị cắt. Bài đọc dài vẫn cuộn.
+- **Tô từ khóa (`lecture.css`):** gạch chân + nền nhạt màu phụ, khác nền tô bằng chứng nên chồng nhau vẫn phân biệt.
+- **Panel (`PanelShared.tsx`):** "Gán bằng chứng…" tự mở mục "Gán bằng chứng" ở Task chung; mục mở sẵn khi đã chọn câu hỏi.
+- **Hai kiểm đỏ (`e2e/m10-task-chung.spec.ts`):** kiểm "Task trỏ vai trò chưa có" nay mở mục "Liên kết Task chung" trước khi chọn vai trò (mục thu gọn sẵn là chủ ý). Kiểm gán bằng chứng không đổi: đỏ do mục thu gọn, nay mục tự mở.
+- **Tự quyết (chờ duyệt):** tỉ lệ 40 / 60 thay cho chia đôi ở Ghim cạnh (đề nghị sửa đặc tả §6.11 "chia đôi" thành "Task chung hẹp hơn Task"); mục Liên kết vẫn thu gọn sẵn khi bài chưa có Task chung.
+- **Sửa kiểm đơn vị:** `sharedRun.test.ts` thiếu `form` / `preset` của quiz (commit 5eebb82).
+
 ## Đợt 0.10.13: mốc 10 đợt kế hoạch 8, 9, 10: ô nhập nội dung và gợi ý mẫu; Task chung và ký hiệu; liên kết Task ↔ Task chung (phiên 35, 21/11/2026; lệnh "Code đợt 8,9,10"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier`, `vite build` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 4.1–4.3, 8, 10 (đợt 8, 9, 10). Không đổi schema (`formatVersion` 10): mọi khóa dùng đã khai ở bản 10 (`task.shared`, `task.mark`, `task.links`, `question.highlightTarget`).
 - **Đợt 8, ô "Tạo Task từ nội dung" (`src/core/contentDetect.ts`, `src/app/ContentTaskDialog.tsx`):** nút "+ Task từ nội dung…" ở Panel bài học, mục Task. Dán / gõ nội dung thô → luật cố định chạy trên máy nhận dạng 20 dấu vân tay (A/B/C/D kể cả đáp án cùng dòng và bảng đáp án "1A 2B", T/F/NG đầu hoặc cuối dòng, `___` và `[đáp án]`, khung từ, `(a / b)`, hai cột `a = b` / `a - b`, đoạn A, B… + tiêu đề i, ii…, "Nhóm: a, b", "= đáp án", câu sai → câu đúng, một câu / các câu đánh số / từ đơn, Write…, gạch đầu dòng + Talk; có "Listen" thì sang dạng nghe). Gợi ý 1–3 dạng theo điểm, mỗi dạng có ảnh thu nhỏ, lý do, thẻ (kỹ năng, dạng bài, hành trình của dạng + cấp ước lượng `guessLevel`). Chọn một dạng → hộp "Điền nội dung" đã điền sẵn giá trị ô thay (ô không khớp để trống; giữ Tiêu đề, Đề, ô ảnh / âm), thẻ là ô tích "Thẻ gợi ý"; Xong mới chèn (một bước hoàn tác). Bộ nhận dạng chỉ sinh giá trị ô thay (T15).

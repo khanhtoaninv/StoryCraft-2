@@ -305,6 +305,8 @@ test('Panel Task chung: gán bằng chứng bằng bấm câu; Panel → màn th
 test('Task trỏ vai trò chưa có trong bài: báo và cho tạo Task chung trống', async ({ page }) => {
   await openSample(page);
   await page.evaluate(() => (window as any).__sc.store.gotoLayer('tk3'));
+  // Mục "Liên kết Task chung" thu gọn sẵn khi bài chưa có Task chung và Task chưa có vai trò: mở ra.
+  await panel(page).getByRole('button', { name: 'Liên kết Task chung' }).click();
   await panel(page).getByTestId('link-role').selectOption('listening');
   await expect(panel(page).getByTestId('link-missing')).toBeVisible();
   await panel(page).getByTestId('link-create-shared').click();

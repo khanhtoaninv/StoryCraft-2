@@ -1737,7 +1737,11 @@ div.lt-lesson__title {
   color: var(--lt-mark-ink);
 }
 ::highlight(lt-keyword) {
-  background-color: color-mix(in srgb, var(--lt-mark) 45%, transparent);
+  /* Gạch chân màu phụ: khác hẳn nền tô bằng chứng nên hai loại tô chồng nhau vẫn phân biệt được. */
+  text-decoration: underline;
+  text-decoration-thickness: 0.14em;
+  text-decoration-color: var(--lt-reading);
+  background-color: color-mix(in srgb, var(--lt-reading) 30%, transparent);
 }
 ::highlight(lt-reading) {
   background-color: var(--lt-reading);

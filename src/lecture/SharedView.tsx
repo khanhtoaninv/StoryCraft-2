@@ -26,10 +26,12 @@ interface LessonTokens {
 
 /** Hai vùng của chế độ Ghim cạnh trong khung Block gốc: Task chung bên trái, Task bên phải. */
 export function pinBoxes(root: Box, gap: number): { shared: Box; task: Box } {
-  const w = (root.w - gap) / 2;
+  // Task chung 40 %, Task 60 %: Task có nhiều cột / thẻ cần chỗ hơn bài đọc (bài đọc cuộn được).
+  const w = (root.w - gap) * 0.4;
+  const tw = root.w - gap - w;
   return {
     shared: { ...root, w },
-    task: { ...root, x: root.x + w + gap, w },
+    task: { ...root, x: root.x + w + gap, w: tw },
   };
 }
 /** Khung của chế độ Khung nổi: thu vào 6 % mỗi cạnh của khung Block gốc. */
@@ -186,7 +188,11 @@ export function SharedView({
     fontSize: size * 0.36,
   });
   const panel = play.mode === 'replace' ? lbox : box;
-  const bar = { left: panel.x + L.pad * 2, top: panel.y + panel.h - size - L.pad * 4 };
+  // Thanh công cụ nằm ở dải riêng dưới đáy khung: nội dung (và vùng cắt) dừng trên dải này, không bị thanh đè.
+  const strip = size + L.pad * 5;
+  const content = { ...box, h: Math.max(size, box.h - strip) };
+  const clipBox = { ...panel, h: Math.max(size, panel.h - strip) };
+  const bar = { left: panel.x + L.pad * 2, top: panel.y + panel.h - size - L.pad * 3 };
   return (
     <div
       className="lt-shared"
@@ -250,10 +256,10 @@ export function SharedView({
         }}
       />
       <LayerView
-        layer={placeRoot(shared, box)}
+        layer={placeRoot(shared, content)}
         ctx={ctx}
         pass
-        clip={{ box: play.mode === 'replace' ? lbox : panel, radius }}
+        clip={{ box: clipBox, radius }}
       />
       <div
         className="lt-shared__bar"

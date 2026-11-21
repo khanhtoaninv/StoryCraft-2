@@ -22,7 +22,7 @@ import type { Layer, Obj, Slide } from '../core/types';
 import { quizDataOf } from '../lecture/card/quiz';
 import { LectureIcon } from '../lecture/icons';
 import { indexText } from '../lecture/textMarks';
-import { NumberField, Row, Section, Segmented, Switch } from '../ui/fields';
+import { NumberField, revealSection, Row, Section, Segmented, Switch } from '../ui/fields';
 import { toast } from '../ui/overlay';
 import { store } from './ctx';
 import { hintObject } from './panelHint';
@@ -301,7 +301,7 @@ function EvidenceSection({ layer }: { layer: Layer }) {
     );
   };
   return (
-    <Section title="Gán bằng chứng" defaultOpen={false}>
+    <Section title="Gán bằng chứng" defaultOpen={!!picked}>
       {qs.length === 0 ? (
         <p className="empty">Bài học chưa có câu hỏi ở Task khác để gán bằng chứng.</p>
       ) : (
@@ -450,6 +450,7 @@ function LinkSection({ layer }: { layer: Layer }) {
             onClick={() => {
               pickStore.set(qs.find((x) => !ev.some((l) => l.q === x.q))?.q ?? qs[0].q);
               store.gotoLayer(target.id);
+              revealSection('Gán bằng chứng');
             }}
           >
             Gán bằng chứng…
