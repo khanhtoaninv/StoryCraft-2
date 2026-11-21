@@ -58,8 +58,9 @@
 .lc-title {
   font-family: var(--lc-font-h);
   font-weight: var(--lc-weight-h);
-  font-size: 1.6em;
-  line-height: 1.2;
+  font-size: var(--ts-h2, 1.6em);
+  line-height: var(--tl-h2, 1.2);
+  letter-spacing: var(--tt-h2, normal);
   text-transform: var(--lc-upper);
   flex: 0 1 auto;
 }
@@ -79,12 +80,13 @@
 .lc-num {
   font-family: var(--lc-font-h);
   font-weight: var(--lc-weight-h);
-  font-size: 3.4em;
+  font-size: var(--ts-lg, 3.4em);
   line-height: 1;
   color: var(--lc-accent);
   flex: none;
 }
 .lc-chip {
+  font-size: var(--ts-label, 1em);
   align-self: flex-start;
   flex: none;
   padding: 0.15em 0.7em;
@@ -200,6 +202,7 @@
   display: flex;
 }
 .lc-btn {
+  font-size: var(--ts-label, 1em);
   align-self: flex-start;
   flex: none;
   padding: 0.45em 1.4em;
@@ -387,7 +390,7 @@
   text-align: center;
   font-family: var(--lc-font-h);
   font-weight: var(--lc-weight-h);
-  font-size: 1.2em;
+  font-size: var(--ts-h3, 1.2em);
   flex: none;
 }
 .lc-cmp[data-head='filled'] .lc-cmp__head {
@@ -501,6 +504,7 @@
   pointer-events: none;
 }
 .lc-flash__reset {
+  font-size: var(--ts-label, 1em);
   position: absolute;
   right: 0.5em;
   bottom: 0.5em;
@@ -576,7 +580,7 @@
   border-color: transparent;
   font-family: var(--lc-font-h);
   font-weight: var(--lc-weight-h);
-  font-size: 1.25em;
+  font-size: var(--ts-h3, 1.25em);
 }
 .lc-node[data-plain] {
   background: transparent;
@@ -668,6 +672,6 @@
   right: 0.6em;
   bottom: 0.4em;
   color: var(--lc-muted);
-  font-size: 0.8em;
+  font-size: var(--ts-aux, 0.8em);
   pointer-events: none;
 }

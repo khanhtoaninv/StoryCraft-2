@@ -1,6 +1,6 @@
 # Kế hoạch code: chuẩn hóa chữ bài giảng (bản 1, phiên 38, 21/11/2026)
 
-> Nguồn: `docs/RA-SOAT-CHU.md` (rà soát, mục 8–14). Đề nghị sửa đặc tả ghi ở `docs/nhat-ky/LICH-SU.md` mục "Đề nghị sửa đặc tả", phiên 38. **Chưa code.** Chỉ code khi người dùng ra lệnh, từng đợt.
+> Nguồn: `docs/RA-SOAT-CHU.md` (rà soát, mục 8–14). Đề nghị sửa đặc tả ghi ở `docs/nhat-ky/LICH-SU.md` mục "Đề nghị sửa đặc tả", phiên 38. **Đợt 14–16 đã code (`0.10.20`, phiên 38, chưa chạy test); đợt 17–19 thành `0.10.21`–`0.10.23`.**
 > Trang minh họa: artifact "Kịch bản chuẩn hóa chữ" (https://claude.ai/artifact/JegmPF4BE4PbW1RsHECiid).
 
 ## 1. Đã chốt (người dùng, phiên 38)

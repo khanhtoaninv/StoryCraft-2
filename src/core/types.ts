@@ -1,3 +1,4 @@
+import type { TextRoleKey } from './typeScale';
 // Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 9).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
@@ -116,6 +117,8 @@ export interface ObjStyle {
   fill?: ColorRef | 'none';
   color?: ColorRef;
   size?: 'S' | 'M' | 'L' | 'XL' | number;
+  /** Vai trò chữ theo thang mới (SPEC §7.5, bản 2.6): `lg | h1 | h2 | h3 | em | body | cmd | label | aux | free`. */
+  role?: TextRoleKey;
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;

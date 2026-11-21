@@ -10,6 +10,14 @@ import {
   tintShadow,
 } from '../core/autoStyle';
 import type { Course, Obj, ObjStyle, Theme } from '../core/types';
+import {
+  boxSize,
+  isHeadingRole,
+  isTypeRole,
+  roleLook,
+  typeOf,
+  type TextRoleKey,
+} from '../core/typeScale';
 import { plainText } from './rich';
 import { colorOf, contrast, fontFamily, MIN_CONTRAST, SMALL_TEXT_PX, unit } from './theme';
 
@@ -39,6 +47,8 @@ export interface Resolved {
   textShadow: string;
   /** Chữ nhỏ hơn ngưỡng chiếu. */
   small: boolean;
+  /** Khoảng cách chữ (em) theo vai trò (SPEC §7.5); vắng mặt = 0. */
+  letterSpacing?: number;
 }
 
 type Tok = Theme['tokens'];
@@ -109,6 +119,8 @@ export function themeDefaults(
     fill: 'none',
     color: 'token:color.ink',
     size: 'M',
+    // Vai trò chữ: mặc định chưa gán (SPEC §7.5); chỉ có khi người soạn / chuẩn hóa gán.
+    role: undefined as unknown as TextRoleKey,
     bold: false,
     italic: false,
     underline: false,
@@ -223,18 +235,55 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
   } as Required<ObjStyle>;
   const scale = t.text ?? {};
   const step = typeof s.size === 'string' ? (scale[s.size] ?? scale.M) : null;
-  const fontSize = typeof s.size === 'number' ? s.size : (step?.pct ?? 50) * u;
-  const heading = s.size === 'L' || s.size === 'XL';
+  let fontSize = typeof s.size === 'number' ? s.size : (step?.pct ?? 50) * u;
+  let heading = s.size === 'L' || s.size === 'XL';
   const weights = t.weight ?? {};
-  const baseWeight =
+  let baseWeight =
     obj.type === 'button'
       ? (weights.button ?? 700)
       : heading
         ? (weights.heading ?? 800)
         : (weights.body ?? 500);
+  let lineHeight = step?.line ?? 1.35;
+  let letterSpacing = 0;
+  let italic = s.italic;
+  let mutedRole = false;
+  // Thang chữ theo vai trò (SPEC §7.5, mốc 10 đợt 15). Chỉ khi theme của course có `type`; course cũ vẽ như cũ.
+  const type = typeOf(theme);
+  const role = s.role;
+  if (type && isTypeRole(role) && (obj.type === 'text' || obj.type === 'button')) {
+    // Chế độ 1: theo vai trò. Cỡ số riêng (`size` là số) vẫn là chỉnh riêng.
+    const look = roleLook(type, role);
+    if (typeof s.size !== 'number') fontSize = look.size * u;
+    heading = isHeadingRole(role);
+    baseWeight = look.weight;
+    lineHeight = look.line;
+    letterSpacing = look.track;
+    if (role === 'cmd' && own?.italic === undefined) italic = true;
+    mutedRole = role === 'cmd' || role === 'aux';
+  } else if (
+    type &&
+    role !== 'free' &&
+    typeof s.size !== 'number' &&
+    (obj.type === 'button' || obj.type === 'image')
+  ) {
+    // Chế độ 2: theo khối chứa (Nút, chữ trên Hình): bậc lớn nhất không quá 0,45 chiều cao khối và vừa
+    // bề ngang (trừ đệm). Khối tính ở đơn vị khung 1080.
+    const text =
+      obj.type === 'button'
+        ? textOf(obj, index)
+        : plainText(String((obj.img?.items?.[index] ?? obj.img?.items?.[0])?.text ?? ''));
+    const box = { w: obj.w / u, h: obj.h / u };
+    fontSize = boxSize(type, text, box, Math.min(box.w, box.h) * 0.15) * u;
+    heading = false;
+    if (obj.type === 'button') baseWeight = type.roles.label.w;
+    lineHeight = 1.2;
+  }
   const shadows = t.shadow ?? {};
   const fill = s.fill === 'none' ? null : colorOf(theme, s.fill, 'card');
   let color = colorOf(theme, s.color, 'ink');
+  // Lệnh, Phụ (SPEC §7.5): màu phụ của theme khi chưa chọn màu riêng.
+  if (own?.color === undefined && mutedRole) color = t.color.muted ?? color;
   // Giá trị suy ra (SPEC §7.3): màu chữ theo theme tự đổi cho đủ tương phản trên nền của chính đối tượng.
   const item = obj.img?.items?.[index] ?? obj.img?.items?.[0];
   const solidBg = obj.type !== 'image' || !item?.src;
@@ -254,8 +303,8 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
     fontFamily: fontFamily(heading ? t.font.heading : t.font.body),
     fontWeight: s.bold ? Math.max(baseWeight, 800) : baseWeight,
     fontSize,
-    lineHeight: step?.line ?? 1.35,
-    italic: s.italic,
+    lineHeight,
+    italic,
     underline: s.underline,
     align: s.align,
     valign: s.valign,
@@ -287,6 +336,7 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
     textStrokeColor: colorOf(theme, s.textStrokeColor, 'card'),
     textShadow: shadows[s.textShadow] ?? 'none',
     small: hasText(obj) && fontSize < SMALL_TEXT_PX * u,
+    ...(letterSpacing ? { letterSpacing } : {}),
   };
 }
 

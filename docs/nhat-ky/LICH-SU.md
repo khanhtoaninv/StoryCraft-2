@@ -2,6 +2,24 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.20: mốc 10 đợt kế hoạch 14, 15, 16: chuẩn hóa chữ: nền thang, Text / Nút / chữ trên Hình, card / Quiz / FreeQuiz theo vai trò (phiên 38, 21/11/2026; lệnh "code các đợt 14,15,16"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier`, `vite build` sạch)
+- **Đợt 14 · nền thang:** `src/core/typeScale.ts` (9 vai trò, `roleSize`, `roleLook`, `boxSize`, `boxSteps`, `discasBase`, `typeOf`); nhóm token `type` trong 3 theme có sẵn (gốc 32, bảng kế hoạch mục 3); Menu course › **Cỡ chữ gốc** 32 / 40 / 48 / 56 + "Gợi ý theo phòng học…" (DISCAS); `setTypeBase` một bước hoàn tác; đổi theme giữ cỡ gốc. Schema không đổi (`tokens` mở; `style` mở), `formatVersion` 10.
+- **Đợt 15 · Text, Nút, chữ trên Hình:** `style.role`; `resolveStyle` chế độ 1 (vai trò: cỡ, đậm, dòng, khoảng cách chữ, font tiêu đề cho lg / h1–h3; Lệnh nghiêng + màu phụ; Phụ màu phụ); chế độ 2 cho Nút và chữ trên Hình chưa có vai trò (`boxSize`, đệm 15 % cạnh ngắn). Panel Text: ô **Vai trò** thay S–XL (kèm "Tự do", hiện cỡ px); quick menu Text: "Vai trò ▾". Luật "Đồng bộ cỡ chữ trong Block" tắt khi dùng thang mới. `LUAT-THIET-KE.md` §1 viết lại.
+- **Đợt 16 · card:** `lookVars`: thân card = vai trò Thân × (`scale` / 1,5); đệm / bo co theo; biến `--ts-*`, `--tl-*`, `--tw-*`, `--tt-*` (`typeVars`); `card.css`, `quiz.css` dùng `var(--ts-…, <cỡ cũ>)`: tiêu đề → H2, số lớn / điểm tổng → Lớn, chip / nút / nhãn / A B C D / tên nhóm → Nhãn, đầu cột So sánh / nút gốc sơ đồ → H3, gợi ý Flow / giải thích / nhãn FreeQuiz → Phụ, câu hỏi → H2 (cùng trang: H3), phản hồi → Nhấn, câu điền / từ gạch / ô viết → Thân, Submit FreeQuiz → Nhãn.
+- **Tệp kiểm (chưa chạy):** `src/core/typeScale.test.ts`; `e2e/m10-chuan-hoa-chu.spec.ts` (4 ca).
+- **Tự quyết (chờ duyệt):**
+  1. Một lệnh "code" cho 3 đợt nên một số bản `0.10.20` (như `0.10.19`); đợt 17–19 thành `0.10.21`–`0.10.23`.
+  2. **Không tăng `version` theme:** tăng thì mọi course cũ (kể cả course mẫu kiểm thử) bị hỏi "Cập nhật theme" khi mở. Course cũ bật thang mới bằng chọn Cỡ chữ gốc (đợt 18 thêm "Chuẩn hóa chữ").
+  3. Dòng "Course đang dùng cỡ chữ cũ" đặt ở Menu course (nhóm Cỡ chữ gốc), không ở Panel course (chưa có Panel course riêng).
+  4. `scale` của card giữ dữ liệu cũ (1,5 = × 1), không đổi dữ liệu.
+  5. Text chèn mới (nút công cụ) trong course dùng thang mới mang vai trò Thân; Text chưa gán vai trò vẽ theo bậc cũ (chế độ 3). Tiêu đề "Task mới" và mẫu Task chưa gán (đợt 18).
+  6. "Về theme" giữ `style.role` (vai trò là nghĩa của chữ, không phải chỉnh riêng); vai trò không tính là chỉnh riêng.
+  7. Chọn vai trò (khác Tự do) xóa cỡ số riêng; nhập cỡ số sau đó là chỉnh riêng.
+  8. Chế độ 2 ước bề rộng chữ 0,56 em / ký tự (không đo DOM); đệm 15 % cạnh ngắn; anh em cùng cỡ để đợt 17.
+  9. Mặt Flashcard, ô đáp án ảnh, ô Đúng / Sai lớn, emoji giữ cỡ em cũ (chế độ 2, đợt 17). Card chữ to hơn có thể tràn khung cũ cho tới khi có mật độ tự động (đợt 17).
+- **Rủi ro test:** kiểm cũ tạo course mới rồi đo cỡ chữ card / nút sẽ lệch số (course mới có `type`).
+- Dòng lịch sử: 0.10.20 · phiên 38 · mốc 10 đợt 14–16 · thang chữ theo vai trò (cỡ gốc 32–56, DISCAS), Text / Nút / chữ trên Hình theo vai trò hoặc khối, card / Quiz / FreeQuiz theo vai trò · chưa chạy test.
+
 ## Đợt 0.10.19: mốc 10 đợt kế hoạch 11, 12, 13: mẫu Layer Bài học và xuất / nhập; Ctrl K; sửa Task bằng code (phiên 37, 21/11/2026; lệnh "code tất cả các đợt còn lại của mốc 10"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 681/681, trình duyệt 591/591; `tsc -b`, `eslint`, `prettier`, `vite build` sạch)
 Theo `DE-XUAT-KE-HOACH-MOC-10.md` mục 4.4, 10 đợt 11–13; SPEC §8.9, §11.2, §11.4, §12.3 (bản 2.5). Vẫn `formatVersion` 10: thêm 2 khóa tùy chọn vào schema (`task.css`, `template.lesson.triggers`), cập nhật băm `docs/schema/khoa-schema.json`.
 - **Đợt 11, xuất / nhập Task (`src/core/taskPack.ts`, `src/app/transferOps.ts`):** Panel Task mục "Xuất / Code" › "Xuất Task ra tệp…" tải `.task.json` (`storycraft: "task"`, `formatVersion`, layer Task + layer phụ + Task chung cùng vai trò mà Task trỏ tới, trigger có nguồn trong gói, tài nguyên kèm băm). Panel bài học mục Task › "Nhập Task từ tệp…": kiểm loại tệp, `formatVersion`, cấu trúc (chạy đúng bộ kiểm course trên một course tạm); đổi mọi id (layer, đối tượng, trigger, nhóm, và mọi chỗ trỏ tới: parent, owner, khối, liên kết `<id>#n` / `<id>:<câu>`, ô thay, FreeQuiz); gắn vào cuối bài học, đưa Block gốc về khung bài đích; gộp tài nguyên trùng nội dung. Một bước hoàn tác.

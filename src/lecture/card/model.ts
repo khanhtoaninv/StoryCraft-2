@@ -3,6 +3,7 @@
 import type { Course, Theme } from '../../core/types';
 import { borderFor, contrastOf, inkFor, isHex, mixHex, subTone } from '../../core/autoColor';
 import { tintShadow } from '../../core/autoStyle';
+import { roleLook, TYPE_ROLES, typeOf, type TypeTokens } from '../../core/typeScale';
 import { colorOf, fontFamily, readableOn, speakerColors, unit } from '../theme';
 
 export type PartKind =
@@ -709,6 +710,23 @@ export function resolveLook(
   };
 }
 
+/**
+ * Biến CSS của thang chữ trong card (SPEC §7.5, đợt 16): cỡ từng vai trò tính bằng em so với chữ thân của
+ * card (`--ts-<vai trò>`), khoảng dòng (`--tl-…`), độ đậm (`--tw-…`). CSS dùng `var(--ts-h2, <cỡ cũ>)` nên
+ * course cũ (không có biến) vẽ như trước.
+ */
+export function typeVars(type: TypeTokens, bodyPx: number): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  for (const r of TYPE_ROLES) {
+    const k = roleLook(type, r);
+    out[`--ts-${r}`] = `${Math.round((k.size / bodyPx) * 1000) / 1000}em`;
+    out[`--tl-${r}`] = k.line;
+    out[`--tw-${r}`] = k.weight;
+    if (k.track) out[`--tt-${r}`] = `${k.track}em`;
+  }
+  return out;
+}
+
 /** Biến CSS của card: phần vẽ chỉ dùng các biến này, không có mã màu cứng. */
 export function lookVars(
   theme: Theme,
@@ -718,6 +736,13 @@ export function lookVars(
   group: 'card' | 'quiz',
 ): { vars: Record<string, string | number>; fontPx: number; small: boolean; l: CardLook } {
   const u = unit(frame);
+  // Cảnh báo chữ nhỏ theo hệ số người soạn đặt (trước khi nhân thang).
+  const small = scale < 1 - 0.001;
+  // Thang chữ theo vai trò (SPEC §7.5, mốc 10 đợt 16): course có `type` thì chữ thân của card = vai trò
+  // Thân; `scale` thành hệ số nhân trên thang (1,5 = × 1). Đệm, bo, khoảng cách co theo cùng hệ số.
+  const type = typeOf(theme);
+  const body = type ? roleLook(type, 'body') : null;
+  if (body) scale = (scale * body.size) / (BASE_PX * DEFAULT_SCALE);
   const l = resolveLook(theme, look, group, scale * u);
   // "Không nền": card trong suốt, bỏ viền và bóng (chữ nằm thẳng trên nền slide).
   if (look?.noFill) {
@@ -787,8 +812,9 @@ export function lookVars(
     l,
     fontPx,
     // Cảnh báo chữ nhỏ khi hệ số co dưới 1,0 (chữ gốc dưới 16 px ở khung 1080).
-    small: scale < 1 - 0.001,
+    small,
     vars: {
+      ...(type && body ? typeVars(type, body.size) : {}),
       '--lc-fill': l.fill,
       '--lc-ink': l.ink,
       '--lc-muted': muted,
@@ -829,11 +855,11 @@ export function lookVars(
       '--lc-font-h': fontFamily(theme.tokens.font.heading),
       '--lc-font-b': fontFamily(theme.tokens.font.body),
       '--lc-font-q': fontFamily(theme.tokens.font.quiz ?? theme.tokens.font.heading),
-      '--lc-weight-h': theme.tokens.weight?.heading ?? 800,
-      '--lc-weight-b': theme.tokens.weight?.body ?? 500,
+      '--lc-weight-h': type ? type.roles.h2.w : (theme.tokens.weight?.heading ?? 800),
+      '--lc-weight-b': type ? type.roles.body.w : (theme.tokens.weight?.body ?? 500),
       '--lc-weight-q': theme.tokens.weight?.quiz ?? 800,
       '--lc-upper': l.upper ? 'uppercase' : 'none',
-      '--lc-lh': clampNum(look?.lineH, 1, 2.4, 1.35),
+      '--lc-lh': clampNum(look?.lineH, 1, 2.4, body?.line ?? 1.35),
       '--lc-media': `${clampNum(look?.mediaPct, 20, 80, 42)}%`,
       '--lc-media-col': `${clampNum(look?.mediaPct, 20, 80, 62)}%`,
       '--lc-node-k': clampNum(look?.nodeScale, 0.5, 2.5, 1),

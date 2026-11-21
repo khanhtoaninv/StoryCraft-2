@@ -1,0 +1,178 @@
+// Thang chữ theo vai trò (SPEC §7.5 bản 2.6; mốc 10 đợt 14). Hàm thuần, không phụ thuộc giao diện.
+// Mọi chữ suy từ một cỡ gốc `type.base` (px ở khung có cạnh ngắn 1080):
+//   cỡ(vai trò, d) = max(sàn, gốc × hệ số × d^α)
+// Course chưa có nhóm token `type` dùng cách vẽ cũ (bậc S / M / L / XL), xem `typeOf`.
+import type { Theme } from './types';
+
+/** Vai trò chữ (lưu ở `style.role`). `free` = tự do (chế độ 3, không theo thang). */
+export const TYPE_ROLES = ['lg', 'h1', 'h2', 'h3', 'em', 'body', 'cmd', 'label', 'aux'] as const;
+export type TypeRole = (typeof TYPE_ROLES)[number];
+export type TextRoleKey = TypeRole | 'free';
+
+export const ROLE_LABEL: Record<TextRoleKey, string> = {
+  lg: 'Tiêu đề lớn',
+  h1: 'Tiêu đề 1',
+  h2: 'Tiêu đề 2',
+  h3: 'Tiêu đề 3',
+  em: 'Nhấn',
+  body: 'Thân',
+  cmd: 'Lệnh',
+  label: 'Nhãn / Nút',
+  aux: 'Phụ',
+  free: 'Tự do',
+};
+
+export interface RoleSpec {
+  /** Hệ số so với cỡ gốc. */
+  k: number;
+  /** Mũ co theo mật độ (α < 1: tiêu đề co chậm hơn thân). */
+  a: number;
+  /** Sàn (px ở khung 1080). */
+  min: number;
+  /** Độ đậm. */
+  w: number;
+  /** Khoảng dòng. */
+  line: number;
+  /** Khoảng cách chữ (em). */
+  track: number;
+}
+export interface TypeTokens {
+  base: number;
+  roles: Record<TypeRole, RoleSpec>;
+  density: Record<Density, number>;
+}
+export type Density = 'airy' | 'normal' | 'compact' | 'tight';
+export const DENSITIES: Density[] = ['airy', 'normal', 'compact', 'tight'];
+export const DENSITY_LABEL: Record<Density, string> = {
+  airy: 'Thoáng',
+  normal: 'Vừa',
+  compact: 'Gọn',
+  tight: 'Rất gọn',
+};
+
+/** Cỡ gốc chọn được ở cài đặt theme (mặc định 32). */
+export const TYPE_BASES = [32, 40, 48, 56] as const;
+export const DEFAULT_BASE = 32;
+
+/** Thang mặc định (kế hoạch mục 3). Ba theme có sẵn chép đúng bảng này. */
+export const DEFAULT_TYPE: TypeTokens = {
+  base: DEFAULT_BASE,
+  roles: {
+    lg: { k: 2.5, a: 0.6, min: 48, w: 700, line: 1.1, track: -0.02 },
+    h1: { k: 1.875, a: 0.6, min: 40, w: 700, line: 1.15, track: -0.015 },
+    h2: { k: 1.5, a: 0.7, min: 33, w: 700, line: 1.2, track: -0.01 },
+    h3: { k: 1.25, a: 0.8, min: 30, w: 600, line: 1.25, track: 0 },
+    em: { k: 1, a: 1, min: 26, w: 600, line: 1.35, track: 0 },
+    body: { k: 1, a: 1, min: 26, w: 400, line: 1.4, track: 0 },
+    cmd: { k: 0.92, a: 1, min: 25, w: 400, line: 1.4, track: 0 },
+    label: { k: 0.83, a: 1, min: 24, w: 600, line: 1.2, track: 0 },
+    aux: { k: 0.75, a: 1, min: 24, w: 400, line: 1.35, track: 0 },
+  },
+  density: { airy: 1.15, normal: 1, compact: 0.85, tight: 0.72 },
+};
+
+export const isTypeRole = (r: unknown): r is TypeRole =>
+  typeof r === 'string' && (TYPE_ROLES as readonly string[]).includes(r);
+
+/**
+ * Thang chữ của theme, hoặc null khi course chưa dùng thang mới (theme chưa có `type`). Khóa thiếu
+ * lấy theo thang mặc định.
+ */
+export function typeOf(theme: Theme | null | undefined): TypeTokens | null {
+  const raw = theme?.tokens?.type as Partial<TypeTokens> | undefined;
+  if (!raw || typeof raw !== 'object') return null;
+  const roles = { ...DEFAULT_TYPE.roles } as Record<TypeRole, RoleSpec>;
+  for (const r of TYPE_ROLES)
+    if (raw.roles?.[r]) roles[r] = { ...DEFAULT_TYPE.roles[r], ...raw.roles[r] };
+  return {
+    base: typeof raw.base === 'number' && raw.base > 0 ? raw.base : DEFAULT_BASE,
+    roles,
+    density: { ...DEFAULT_TYPE.density, ...(raw.density ?? {}) },
+  };
+}
+export const usesTypeScale = (theme: Theme | null | undefined) => typeOf(theme) !== null;
+
+/** Hệ số mật độ: tên mức hoặc số. */
+export function densityK(type: TypeTokens, d: Density | number = 'normal'): number {
+  return typeof d === 'number' ? d : (type.density[d] ?? 1);
+}
+
+/** Cỡ chữ (px ở khung 1080) của một vai trò ở mật độ `d`. */
+export function roleSize(type: TypeTokens, role: TypeRole, d: Density | number = 'normal'): number {
+  const s = type.roles[role];
+  const raw = type.base * s.k * Math.pow(densityK(type, d), s.a);
+  return Math.round(Math.max(s.min, raw) * 100) / 100;
+}
+
+export interface RoleLook {
+  size: number;
+  weight: number;
+  line: number;
+  track: number;
+}
+export function roleLook(
+  type: TypeTokens,
+  role: TypeRole,
+  d: Density | number = 'normal',
+): RoleLook {
+  const s = type.roles[role];
+  return { size: roleSize(type, role, d), weight: s.w, line: s.line, track: s.track };
+}
+
+/** Vai trò dùng font tiêu đề của theme. */
+export const isHeadingRole = (r: TypeRole) => r === 'lg' || r === 'h1' || r === 'h2' || r === 'h3';
+
+/** Các bậc của chế độ 2 (theo khối chứa): cỡ của mọi vai trò ở mật độ Vừa, thêm 24 và 30; tăng dần. */
+export function boxSteps(type: TypeTokens): number[] {
+  const all = [24, 30, ...TYPE_ROLES.map((r) => roleSize(type, r))];
+  return [...new Set(all.map((x) => Math.round(x)))].sort((a, b) => a - b);
+}
+
+/** Bề rộng ước lượng của chữ (theo em): trung bình 0,56 em mỗi ký tự với Inter. */
+export const CHAR_EM = 0.56;
+
+/**
+ * Cỡ chữ chế độ 2 (theo khối chứa, SPEC §7.5): bậc lớn nhất không quá 0,45 chiều cao khối và dòng dài
+ * nhất vừa bề ngang (trừ đệm hai bên). `box` và kết quả cùng đơn vị (px ở khung 1080).
+ * Không bậc nào vừa thì lấy bậc nhỏ nhất.
+ */
+export function boxSize(
+  type: TypeTokens,
+  text: string,
+  box: { w: number; h: number },
+  pad = 0,
+): number {
+  const steps = boxSteps(type);
+  const longest = Math.max(1, ...text.split('\n').map((l) => l.trim().length));
+  const room = Math.max(1, box.w - 2 * pad);
+  const fit = steps.filter((s) => s <= box.h * 0.45 && longest * CHAR_EM * s <= room);
+  return fit.length ? fit[fit.length - 1] : steps[0];
+}
+
+/** Một bậc chung cho các khối anh em (cùng hàng nút, cùng card): bậc nhỏ nhất trong các bậc riêng. */
+export const siblingSize = (sizes: number[]) => (sizes.length ? Math.min(...sizes) : 0);
+
+/**
+ * Gợi ý cỡ gốc theo phòng học (AVIXA DISCAS, cách đọc cơ bản: chiều cao chữ hoa của phần tử ≥ khoảng
+ * cách người xa nhất ÷ 200). Chỉ là gợi ý. `diagIn` = đường chéo màn (inch), `farM` = hàng cuối (m),
+ * `ratio` = rộng / cao của màn. Trả về cỡ chữ thân cần (px ở khung 1080) và cỡ gốc nên chọn.
+ */
+export const CAP_EM = 0.727;
+export function discasBase(
+  diagIn: number,
+  farM: number,
+  ratio = 16 / 9,
+): { need: number; base: number } {
+  const hM = (diagIn / Math.sqrt(ratio * ratio + 1)) * 0.0254;
+  const capPx = (farM / 200 / hM) * 1080;
+  const need = Math.round(capPx / CAP_EM);
+  const base = TYPE_BASES.find((b) => b >= need) ?? TYPE_BASES[TYPE_BASES.length - 1];
+  return { need, base };
+}
+
+/** Phòng mẫu cho gợi ý "Phòng học". */
+export const ROOMS: { id: string; label: string; diag: number; far: number }[] = [
+  { id: 'tv65', label: 'TV 65″, hàng cuối 5 m', diag: 65, far: 5 },
+  { id: 'tv75', label: 'TV 75″, hàng cuối 7 m', diag: 75, far: 7 },
+  { id: 'proj100', label: 'Máy chiếu 100″, hàng cuối 8 m', diag: 100, far: 8 },
+];

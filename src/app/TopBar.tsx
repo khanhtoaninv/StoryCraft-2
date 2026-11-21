@@ -17,7 +17,10 @@ import {
   overrideCount,
   renameCourse,
   resetScopeToTheme,
+  setTypeBase,
+  suggestTypeBase,
 } from './commands';
+import { TYPE_BASES, typeOf } from '../core/typeScale';
 import { AssetLibrary } from './AssetLibrary';
 import { assetLib, useAssetLib } from './assetLibState';
 import { store, useEditor } from './ctx';
@@ -47,6 +50,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const themeFile = useRef<HTMLInputElement>(null);
   const paletteInput = useRef<HTMLInputElement>(null);
   const paletteName = (course.theme as { palette?: string }).palette;
+  const typeBase = typeOf(course.theme)?.base ?? null;
   const [motion, setMotionPref] = useState<MotionPref>(() =>
     readPref<MotionPref>('motion', 'auto'),
   );
@@ -78,6 +82,30 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       id: 'palette-custom',
       group: 'Bộ màu',
       label: `Tự chọn màu chủ đạo…${paletteName && !PALETTES.some((p) => p.name === paletteName) ? ' ✓' : ''}`,
+    },
+    // Mốc 10 đợt 14 (SPEC §7.5): cỡ chữ gốc của course; mọi chữ bài giảng suy từ cỡ này.
+    ...(typeBase === null
+      ? [
+          {
+            id: 'type-old',
+            group: 'Cỡ chữ gốc',
+            label: 'Course đang dùng cỡ chữ cũ (S / M / L / XL)',
+            disabled: true,
+            hint: 'Chọn một cỡ gốc dưới đây để dùng thang chữ theo vai trò.',
+          },
+        ]
+      : []),
+    ...TYPE_BASES.map((b) => ({
+      id: `type-base:${b}`,
+      group: 'Cỡ chữ gốc',
+      label: `Cỡ gốc ${b}${b === 32 ? ' (mặc định)' : ''}${typeBase === b ? ' ✓' : ''}`,
+      hint: 'Cỡ chữ thân ở khung 1080; tiêu đề, nhãn, chữ phụ tính theo cỡ này.',
+    })),
+    {
+      id: 'type-room',
+      group: 'Cỡ chữ gốc',
+      label: 'Gợi ý theo phòng học…',
+      hint: 'Tính cỡ gốc theo màn và hàng ghế cuối (AVIXA DISCAS); chỉ là gợi ý.',
     },
   ];
   const items: MenuItem[] = [
@@ -125,6 +153,10 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         (ok) => ok && toast(`Đã đổi sang bộ màu "${p.name}".`),
       );
     } else if (id === 'palette-custom') paletteInput.current?.click();
+    else if (id.startsWith('type-base:')) {
+      const b = Number(id.slice(10));
+      if (setTypeBase(b)) toast(`Đã đặt cỡ chữ gốc ${b}.`);
+    } else if (id === 'type-room') void suggestTypeBase();
     else if (id.startsWith('theme:')) {
       const t = BUILTIN_THEMES.find((x) => x.id === id.slice(6));
       if (t) void changeTheme(t).then((ok) => ok && themeToast(t.name));

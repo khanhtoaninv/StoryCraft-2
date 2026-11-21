@@ -239,6 +239,7 @@ function textCss(r: Resolved): CSSProperties {
     fontWeight: r.fontWeight,
     fontSize: r.fontSize,
     lineHeight: r.lineHeight,
+    letterSpacing: r.letterSpacing ? `${r.letterSpacing}em` : undefined,
     fontStyle: r.italic ? 'italic' : undefined,
     textDecoration: r.underline ? 'underline' : undefined,
     textAlign: r.align,

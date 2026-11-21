@@ -1,6 +1,7 @@
 // Bộ lệnh soạn thảo. Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
 import { bringAssets, findSameAsset, remapRefs, withHash } from '../core/assetHash';
 import { syncedSizes, type TextSize } from '../core/autoStyle';
+import { DEFAULT_TYPE, discasBase, ROOMS, typeOf } from '../core/typeScale';
 import {
   ancestorIds,
   blockDepth,
@@ -336,6 +337,9 @@ export function insertObject(
 ) {
   const { course } = cur();
   const obj = { ...makeObject(kind, course.frame, at?.x, at?.y), ...patch };
+  // Thang chữ mới (SPEC §7.5): Text chèn vào course dùng thang vai trò mang vai trò Thân.
+  if (obj.type === 'text' && typeOf(course.theme) && !obj.style?.role)
+    obj.style = { ...(obj.style ?? {}), role: 'body' };
   addObjects(`Chèn ${obj.name}`, [obj], [obj.id], at);
   return obj.id;
 }
@@ -588,6 +592,9 @@ export function setProps(ids: string[], patch: Partial<Obj>, merge?: string) {
 function blockTextSizes(blockId: string): { id: string; size: TextSize; want: TextSize }[] {
   const { layer } = cur();
   const course = store.course;
+  // Course dùng thang vai trò (SPEC §7.5, đợt 15): chữ cùng vai trò luôn cùng cỡ, không còn luật đồng bộ
+  // theo cỡ đang dùng.
+  if (typeOf(course.theme)) return [];
   const lPx =
     ((course.theme.tokens.text?.L?.pct ?? 87) * Math.min(course.frame.w, course.frame.h)) / 1080;
   const texts = descendantIds(layer, blockId)
@@ -603,7 +610,12 @@ export const textSizeMismatch = (blockId: string): number =>
 /** "Đồng bộ cỡ chữ trong Block": các Text cùng vai trò (tiêu đề / nội dung) về cùng một cỡ; một bước hoàn tác. */
 export function syncTextSizes(blockId: string) {
   const off = blockTextSizes(blockId).filter((t) => t.size !== t.want);
-  if (!off.length) return toast('Cỡ chữ trong Block đã đồng nhất.');
+  if (!off.length)
+    return toast(
+      typeOf(store.course.theme)
+        ? 'Course dùng thang chữ theo vai trò: chữ cùng vai trò luôn cùng cỡ.'
+        : 'Cỡ chữ trong Block đã đồng nhất.',
+    );
   const want = new Map(off.map((t) => [t.id, t.want]));
   const ok = editLayer('Đồng bộ cỡ chữ', (l) => {
     for (const o of l.objects) {
@@ -2889,8 +2901,54 @@ export async function changeRatio(ratio: Ratio) {
 
 export function applyTheme(theme: Theme) {
   return store.edit('Đổi theme', (d) => {
+    const base = typeOf(d.theme)?.base;
     d.theme = structuredClone(theme);
+    keepTypeBase(d.theme, base);
   });
+}
+
+/** Cỡ chữ gốc là lựa chọn của course (SPEC §7.5): đổi theme vẫn giữ cỡ gốc đã chọn. */
+function keepTypeBase(theme: Theme, base: number | undefined) {
+  const t = theme.tokens.type as { base?: number } | undefined;
+  if (base && t && typeof t === 'object') t.base = base;
+}
+
+/**
+ * Đổi cỡ chữ gốc của course (SPEC §7.5, mốc 10 đợt 14): 32 / 40 / 48 / 56. Course cũ (theme chưa có
+ * `type`) thì thêm thang mặc định, từ đó dùng thang chữ mới. Một bước hoàn tác.
+ */
+export function setTypeBase(base: number) {
+  return store.edit('Đổi cỡ chữ gốc', (d) => {
+    const cur = typeOf(d.theme) ?? DEFAULT_TYPE;
+    d.theme.tokens.type = { ...structuredClone(cur), base };
+  });
+}
+
+/** Gợi ý cỡ gốc theo phòng học (AVIXA DISCAS; chỉ gợi ý, người soạn quyết). */
+export async function suggestTypeBase() {
+  const r = await confirmDialog({
+    title: 'Gợi ý cỡ chữ gốc theo phòng học',
+    body: `Theo AVIXA DISCAS: chiều cao chữ hoa ≥ khoảng cách người xa nhất ÷ 200. Phòng mẫu: ${ROOMS.map((x) => `${x.label} → cỡ gốc ${discasBase(x.diag, x.far).base}`).join('; ')}.`,
+    fields: [
+      { label: 'Đường chéo màn (inch)', value: '75' },
+      { label: 'Hàng cuối cách màn (m)', value: '7' },
+    ],
+    confirmLabel: 'Tính',
+    cancelLabel: 'Thôi',
+  });
+  if (!r.ok) return;
+  const [diag, far] = (r.values ?? []).map((v) => Number(v.replace(',', '.')));
+  if (!(diag > 0) || !(far > 0)) return toast('Cần nhập số dương cho cả hai ô.', 'warn');
+  const { need, base } = discasBase(diag, far);
+  const more =
+    need > base ? ' Phòng này cần chữ lớn hơn mức 56: nên dùng màn lớn hơn hoặc ngồi gần hơn.' : '';
+  const ok = await confirmDialog({
+    title: `Gợi ý cỡ gốc ${base}`,
+    body: `Màn ${diag}″, hàng cuối ${far} m: chữ thân cần khoảng ${need} px (ở khung 1080).${more}`,
+    confirmLabel: `Dùng cỡ gốc ${base}`,
+    cancelLabel: 'Để sau',
+  });
+  if (ok.ok && setTypeBase(base)) toast(`Đã đặt cỡ chữ gốc ${base}.`);
 }
 
 /**
@@ -2913,7 +2971,9 @@ export async function changeTheme(theme: Theme): Promise<boolean> {
     reset = !!r.extra;
   }
   return store.edit('Đổi theme', (d) => {
+    const base = typeOf(d.theme)?.base;
     d.theme = structuredClone(theme);
+    keepTypeBase(d.theme, base);
     if (reset)
       for (const sc of d.scenes)
         for (const sl of sc.slides) for (const l of sl.layers) l.objects.forEach(clearOverride);
@@ -2967,14 +3027,16 @@ const LOOK_OVERRIDES = [
 ];
 /** Đối tượng có chỉnh riêng về kiểu (căn riêng trong Block là bố cục nên không tính). */
 function hasOverride(o: Obj): boolean {
-  if (o.style && Object.keys(o.style).some((k) => k !== 'alignSelf')) return true;
+  if (o.style && Object.keys(o.style).some((k) => k !== 'alignSelf' && k !== 'role')) return true;
   const look = ((o.card ?? o.quiz) as { look?: Record<string, unknown> } | undefined)?.look;
   return !!look && LOOK_OVERRIDES.some((k) => look[k] !== undefined);
 }
 function clearOverride(o: Obj) {
   if (o.style) {
-    const keep = o.style.alignSelf;
-    if (keep) o.style = { alignSelf: keep };
+    // Vai trò chữ (SPEC §7.5) là nghĩa của chữ, không phải chỉnh riêng: "Về theme" giữ lại.
+    const { alignSelf, role } = o.style;
+    const keep = { ...(alignSelf ? { alignSelf } : {}), ...(role ? { role } : {}) };
+    if (Object.keys(keep).length) o.style = keep;
     else delete o.style;
   }
   const data = (o.card ?? o.quiz) as { look?: Record<string, unknown> } | undefined;

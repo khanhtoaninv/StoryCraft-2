@@ -10,16 +10,30 @@ Nguyên tắc chung:
 
 ## 1. Chữ
 
+**Thang mới (SPEC §7.5, mốc 10 đợt 14–16):** áp khi theme của course có nhóm `type` (course mới, hoặc course cũ sau khi chọn Cỡ chữ gốc). Course chưa có `type` vẽ theo thang cũ (bảng dưới).
+
+| Luật | Công thức | Nơi cài | Kiểm |
+|---|---|---|---|
+| Cỡ gốc | `type.base` = 32 / 40 / 48 / 56 (mặc định 32), chọn ở Menu course › Cỡ chữ gốc; đổi theme giữ cỡ gốc | `src/core/typeScale.ts`, `commands.ts` (`setTypeBase`) | `typeScale.test.ts`, `e2e/m10-chuan-hoa-chu` |
+| Cỡ theo vai trò | cỡ = max(sàn, gốc × hệ số × mật độ^α) × u; 9 vai trò (bảng ở `KE-HOACH-CHUAN-HOA-CHU.md` mục 3) | `roleSize`, `roleLook` | `typeScale.test.ts` |
+| Text, Nút có vai trò | `style.role`; cỡ, đậm, dòng, khoảng cách chữ theo vai trò; Lệnh nghiêng + màu phụ, Phụ màu phụ; cỡ số riêng vẫn là chỉnh riêng | `style.ts` (`resolveStyle`) | `e2e/m10-chuan-hoa-chu` |
+| Theo khối chứa (chế độ 2) | Nút, chữ trên Hình chưa có vai trò: bậc lớn nhất ≤ 0,45 chiều cao khối và vừa bề ngang (ước 0,56 em / ký tự) | `boxSize` | `typeScale.test.ts` |
+| Card, Quiz, FreeQuiz | Chữ thân card = vai trò Thân × (`scale` / 1,5); phần card theo biến `--ts-<vai trò>` (em so với thân) | `card/model.ts` (`typeVars`), `card.css`, `quiz.css` | `e2e/m10-chuan-hoa-chu` |
+| Đồng bộ cỡ trong Block | Không dùng với thang mới (chữ cùng vai trò luôn cùng cỡ) | `commands.ts` | — |
+| Gợi ý phòng học | AVIXA DISCAS: chiều cao chữ hoa ≥ người xa nhất ÷ 200; chữ hoa Inter = 0,727 em | `discasBase` | `typeScale.test.ts` |
+
+**Thang cũ** (course chưa có `type`):
+
 | Luật | Công thức | Nơi cài | Kiểm |
 |---|---|---|---|
 | Thang cỡ | 4 bậc `text.S / M / L / XL` của theme (mặc định 33 / 50 / 87 / 120 ở khung 1080) | `src/lecture/style.ts` | `theme.test.ts` |
 | Vai trò | **Tiêu đề** = bậc L, XL (hoặc số px từ bậc L trở lên); **Nội dung** = còn lại | `src/core/autoStyle.ts` (`textRole`) | `autoColor.test.ts` |
 | Cùng vai trò, cùng cỡ trong một Block | Cỡ đích của mỗi vai trò = cỡ dùng nhiều nhất; bằng nhau thì lấy cỡ lớn hơn | `syncedSizes`; lệnh "Đồng bộ cỡ chữ trong Block" (menu ⋯ của Block, nút ở Panel Block khi có lệch) | `autoColor.test.ts`, `e2e/dot-dl-6` ca 1 |
 | Cảnh báo lệch cỡ | Panel Block báo số Text lệch cỡ so với chữ cùng vai trò | `src/app/Panel.tsx` | `e2e/dot-dl-6` ca 1 |
-| Chữ nhỏ khi chiếu | Dưới 24 px ở khung 1080 thì báo khi soạn | `style.ts` (`small`) | có sẵn |
-| Trình soạn (Lesson plan, Take note, Note) | Đoạn = S; Tiêu đề 3 = 1,1 S; Tiêu đề 2 = 1,25 S; Tiêu đề 1 = M | `FloatView.tsx` (`docSizes`) | `e2e/dot-dl-3` ca 7 |
+| Chữ nhỏ khi chiếu | Dưới 24 px ở khung 1080 thì báo khi soạn (cả hai thang) | `style.ts` (`small`) | có sẵn |
+| Trình soạn (Lesson plan, Take note, Note) | Đoạn = S; Tiêu đề 3 = 1,1 S; Tiêu đề 2 = 1,25 S; Tiêu đề 1 = M (đợt 18 đổi sang thang vai trò) | `FloatView.tsx` (`docSizes`) | `e2e/dot-dl-3` ca 7 |
 
-**Chưa làm:** chữ trong Content Card / Quiz Card co theo `scale` của card (em), chưa quy về vai trò chung với Text đứng ngoài card. Cần bàn riêng (đụng cấu trúc card).
+**Chưa làm (đợt 17–19):** mật độ tự động, đồng cỡ anh em ở chế độ 2, mặt Flashcard / ô ảnh / ô Đúng-Sai lớn theo khối chứa, nút "Chuẩn hóa chữ", trình soạn tài liệu theo vai trò, `font-size-adjust`.
 
 ## 2. Hình khối
 

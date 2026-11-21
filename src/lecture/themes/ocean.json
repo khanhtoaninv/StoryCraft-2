@@ -24,17 +24,136 @@
       "danger": "#FF9B9B",
       "onDanger": "#2B0B0B"
     },
-    "font": { "heading": "Lexend", "body": "Lexend", "quiz": "Lexend" },
-    "weight": { "heading": 700, "body": 400, "button": 600, "quiz": 700 },
-    "text": {
-      "S": { "pct": 30, "line": 1.4 },
-      "M": { "pct": 46, "line": 1.4 },
-      "L": { "pct": 80, "line": 1.25 },
-      "XL": { "pct": 132, "line": 1.15 }
+    "font": {
+      "heading": "Lexend",
+      "body": "Lexend",
+      "quiz": "Lexend"
     },
-    "space": { "xs": 6, "sm": 10, "md": 16, "lg": 24, "xl": 40 },
-    "radius": { "pct": 4, "max": 10, "card": 8, "pill": 12 },
-    "border": { "thin": 3, "thick": 6, "color": "line" },
+    "weight": {
+      "heading": 700,
+      "body": 400,
+      "button": 600,
+      "quiz": 700
+    },
+    "text": {
+      "S": {
+        "pct": 30,
+        "line": 1.4
+      },
+      "M": {
+        "pct": 46,
+        "line": 1.4
+      },
+      "L": {
+        "pct": 80,
+        "line": 1.25
+      },
+      "XL": {
+        "pct": 132,
+        "line": 1.15
+      }
+    },
+    "type": {
+      "base": 32,
+      "roles": {
+        "lg": {
+          "k": 2.5,
+          "a": 0.6,
+          "min": 48,
+          "w": 700,
+          "line": 1.1,
+          "track": -0.02
+        },
+        "h1": {
+          "k": 1.875,
+          "a": 0.6,
+          "min": 40,
+          "w": 700,
+          "line": 1.15,
+          "track": -0.015
+        },
+        "h2": {
+          "k": 1.5,
+          "a": 0.7,
+          "min": 33,
+          "w": 700,
+          "line": 1.2,
+          "track": -0.01
+        },
+        "h3": {
+          "k": 1.25,
+          "a": 0.8,
+          "min": 30,
+          "w": 600,
+          "line": 1.25,
+          "track": 0
+        },
+        "em": {
+          "k": 1,
+          "a": 1,
+          "min": 26,
+          "w": 600,
+          "line": 1.35,
+          "track": 0
+        },
+        "body": {
+          "k": 1,
+          "a": 1,
+          "min": 26,
+          "w": 400,
+          "line": 1.4,
+          "track": 0
+        },
+        "cmd": {
+          "k": 0.92,
+          "a": 1,
+          "min": 25,
+          "w": 400,
+          "line": 1.4,
+          "track": 0
+        },
+        "label": {
+          "k": 0.83,
+          "a": 1,
+          "min": 24,
+          "w": 600,
+          "line": 1.2,
+          "track": 0
+        },
+        "aux": {
+          "k": 0.75,
+          "a": 1,
+          "min": 24,
+          "w": 400,
+          "line": 1.35,
+          "track": 0
+        }
+      },
+      "density": {
+        "airy": 1.15,
+        "normal": 1,
+        "compact": 0.85,
+        "tight": 0.72
+      }
+    },
+    "space": {
+      "xs": 6,
+      "sm": 10,
+      "md": 16,
+      "lg": 24,
+      "xl": 40
+    },
+    "radius": {
+      "pct": 4,
+      "max": 10,
+      "card": 8,
+      "pill": 12
+    },
+    "border": {
+      "thin": 3,
+      "thick": 6,
+      "color": "line"
+    },
     "shadow": {
       "none": "none",
       "soft": "0 8px 24px rgba(0,0,0,0.45)",
@@ -47,9 +166,25 @@
       "radius": "auto",
       "border": "ink"
     },
-    "image": { "border": true, "borderPct": 1.5, "rounded": false, "shadow": true },
-    "card": { "radius": 8, "border": 3, "shadow": "soft", "pad": 24, "gap": 14, "upper": true },
-    "frame": { "radius": 8, "border": 3, "shadow": "soft" },
+    "image": {
+      "border": true,
+      "borderPct": 1.5,
+      "rounded": false,
+      "shadow": true
+    },
+    "card": {
+      "radius": 8,
+      "border": 3,
+      "shadow": "soft",
+      "pad": 24,
+      "gap": 14,
+      "upper": true
+    },
+    "frame": {
+      "radius": 8,
+      "border": 3,
+      "shadow": "soft"
+    },
     "quiz": {
       "radius": 8,
       "okText": "Correct!",
@@ -83,9 +218,24 @@
     },
     "scene": {
       "list": [
-        { "id": "deep", "name": "Biển sâu", "kind": "gradient", "colors": ["paper", "card"] },
-        { "id": "waves", "name": "Sóng", "kind": "waves", "colors": ["paper", "card", "line"] },
-        { "id": "dots", "name": "Chấm bi", "kind": "dots", "colors": ["paper", "card"] }
+        {
+          "id": "deep",
+          "name": "Biển sâu",
+          "kind": "gradient",
+          "colors": ["paper", "card"]
+        },
+        {
+          "id": "waves",
+          "name": "Sóng",
+          "kind": "waves",
+          "colors": ["paper", "card", "line"]
+        },
+        {
+          "id": "dots",
+          "name": "Chấm bi",
+          "kind": "dots",
+          "colors": ["paper", "card"]
+        }
       ]
     }
   }

@@ -146,6 +146,7 @@ import {
 } from './PanelInteract';
 import { KIND_ICON, kindVar } from './Sidebar';
 import './panel.css';
+import { isTypeRole, ROLE_LABEL, roleSize, TYPE_ROLES, typeOf } from '../core/typeScale';
 
 /** Giá trị chung của nhiều đối tượng; khác nhau thì null (Panel hiện "—"). */
 function common<T>(values: T[]): T | null {
@@ -454,30 +455,63 @@ function StyleFields({
   );
   const hasText = type === 'text' || type === 'button';
   const size = eff('size');
+  // Thang chữ mới (SPEC §7.5): course có `type` thì Text chọn vai trò thay bậc S–XL.
+  const typeScale = typeOf(theme);
   const resolved = objs.map((o) => resolveStyle(o, theme, frame, at(o)));
   return (
     <>
       {hasText && (
         <>
-          <StyleRow objs={objs} k="size" label={type === 'button' ? 'Cỡ' : 'Cỡ chữ'}>
-            <Segmented
-              label={type === 'button' ? 'Cỡ nút' : 'Cỡ chữ'}
-              value={typeof size === 'string' ? size : null}
-              options={['S', 'M', 'L', 'XL'].map((v) => ({
-                value: v,
-                label: v,
-                title:
-                  type === 'button'
-                    ? `Nút cỡ ${v}: ${BUTTON_SIZES[v as keyof typeof BUTTON_SIZES].join(' × ')}, chữ cỡ ${v}`
-                    : undefined,
-              }))}
-              onChange={(v) => {
-                if (type !== 'button') return setStyle(ids, { size: v as ObjStyle['size'] });
-                // Nút (đợt dùng thử A9): cỡ S, M, L, XL đổi cả kích thước nút và cỡ chữ.
-                setButtonSize(ids, v as keyof typeof BUTTON_SIZES);
-              }}
-            />
-          </StyleRow>
+          {typeScale && type === 'text' && (
+            <StyleRow objs={objs} k="role" label="Vai trò">
+              <select
+                className="ui-input"
+                aria-label="Vai trò chữ"
+                data-testid="text-role"
+                value={(eff('role') as string | null) ?? ''}
+                onChange={(e) =>
+                  setStyle(ids, {
+                    role: (e.target.value || undefined) as ObjStyle['role'],
+                    // Chọn vai trò = đưa cỡ về thang (SPEC §7.5): bỏ cỡ số riêng.
+                    ...(e.target.value && e.target.value !== 'free' ? { size: undefined } : {}),
+                  })
+                }
+              >
+                {!eff('role') && (
+                  <option value="">
+                    {eff('role') === null ? 'Nhiều vai trò' : 'Chưa gán (cỡ cũ)'}
+                  </option>
+                )}
+                {[...TYPE_ROLES, 'free' as const].map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_LABEL[r]}
+                    {r !== 'free' && typeScale ? ` · ${Math.round(roleSize(typeScale, r))}` : ''}
+                  </option>
+                ))}
+              </select>
+            </StyleRow>
+          )}
+          {!(typeScale && type === 'text' && isTypeRole(eff('role'))) && (
+            <StyleRow objs={objs} k="size" label={type === 'button' ? 'Cỡ' : 'Cỡ chữ'}>
+              <Segmented
+                label={type === 'button' ? 'Cỡ nút' : 'Cỡ chữ'}
+                value={typeof size === 'string' ? size : null}
+                options={['S', 'M', 'L', 'XL'].map((v) => ({
+                  value: v,
+                  label: v,
+                  title:
+                    type === 'button'
+                      ? `Nút cỡ ${v}: ${BUTTON_SIZES[v as keyof typeof BUTTON_SIZES].join(' × ')}, chữ cỡ ${v}`
+                      : undefined,
+                }))}
+                onChange={(v) => {
+                  if (type !== 'button') return setStyle(ids, { size: v as ObjStyle['size'] });
+                  // Nút (đợt dùng thử A9): cỡ S, M, L, XL đổi cả kích thước nút và cỡ chữ.
+                  setButtonSize(ids, v as keyof typeof BUTTON_SIZES);
+                }}
+              />
+            </StyleRow>
+          )}
           <Row label="Cỡ riêng">
             <NumberField
               label="Cỡ chữ riêng"

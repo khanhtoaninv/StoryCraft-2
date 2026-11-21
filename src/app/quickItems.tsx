@@ -1,6 +1,7 @@
 // Bảng đăng ký nút của quick menu theo ngữ cảnh (SPEC §8.4.1, docs/QUICK-MENU.md mục 3–5, 11).
 // Mỗi ngữ cảnh trả danh sách nút (độ ưu tiên, cờ `multi`, việc làm, popover); menu dọc của `⋯`
 // và chuột phải dùng chung `objectMenu`. Mọi việc đi qua các lệnh ở commands.ts (qua `edit()`).
+import { ROLE_LABEL, TYPE_ROLES, typeOf } from '../core/typeScale';
 import type { ReactNode } from 'react';
 import { childrenOf, findObj, isFrameImage, rootBlockOf, typeName } from '../core/courseOps';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
@@ -355,6 +356,7 @@ function textItems(objs: Obj[]): QItem[] {
   const o = objs[0];
   const sizes: ObjStyle['size'][] = ['S', 'M', 'L', 'XL'];
   const course = store.course;
+  const typeScale = typeOf(course.theme);
   const at = store.getState().shown[o.id] ?? 0;
   // Bản 7: cỡ, màu, căn của Text đang hiện (kiểu riêng từng khối).
   const st = (ownStyle(o, objs.length === 1 ? at : 0) ?? {}) as ObjStyle;
@@ -408,23 +410,42 @@ function textItems(objs: Obj[]): QItem[] {
       },
     );
   list.push(
-    {
-      id: 'size',
-      label: 'Cỡ chữ',
-      text: `Cỡ ${typeof st.size === 'string' ? st.size : 'M'} ▾`,
-      prio: 2,
-      multi: true,
-      pop: pop((close) => (
-        <Choices
-          close={close}
-          list={sizes.map((s) => ({
-            label: String(s),
-            pressed: (st.size ?? 'M') === s,
-            run: () => setStyle(ids, { size: s }),
-          }))}
-        />
-      )),
-    },
+    // Thang chữ mới (SPEC §7.5, mốc 10 đợt 15): course có `type` thì chọn vai trò thay bậc S–XL.
+    typeScale && o.type === 'text'
+      ? {
+          id: 'size',
+          label: 'Vai trò chữ',
+          text: `${st.role ? ROLE_LABEL[st.role] : `Cỡ ${typeof st.size === 'string' ? st.size : 'M'}`} ▾`,
+          prio: 2,
+          multi: true,
+          pop: pop((close) => (
+            <Choices
+              close={close}
+              list={[...TYPE_ROLES, 'free' as const].map((r) => ({
+                label: ROLE_LABEL[r],
+                pressed: st.role === r,
+                run: () => setStyle(ids, { role: r, ...(r !== 'free' ? { size: undefined } : {}) }),
+              }))}
+            />
+          )),
+        }
+      : {
+          id: 'size',
+          label: 'Cỡ chữ',
+          text: `Cỡ ${typeof st.size === 'string' ? st.size : 'M'} ▾`,
+          prio: 2,
+          multi: true,
+          pop: pop((close) => (
+            <Choices
+              close={close}
+              list={sizes.map((s) => ({
+                label: String(s),
+                pressed: (st.size ?? 'M') === s,
+                run: () => setStyle(ids, { size: s }),
+              }))}
+            />
+          )),
+        },
     {
       id: 'align',
       label: 'Căn ngang',
@@ -2248,11 +2269,12 @@ export function objectMenu(objs: Obj[]): MenuEntry[] {
     list.push({ id: 'ungroup', label: 'Bỏ nhóm', keys: 'Ctrl Shift G', run: ungroupSelection });
   if (one?.type === 'block') {
     list.push({ id: 'unwrap', label: 'Bỏ Block', run: () => unwrapBlock(one.id) });
-    list.push({
-      id: 'syncText',
-      label: 'Đồng bộ cỡ chữ trong Block',
-      run: () => syncTextSizes(one.id),
-    });
+    if (!typeOf(store.course.theme))
+      list.push({
+        id: 'syncText',
+        label: 'Đồng bộ cỡ chữ trong Block',
+        run: () => syncTextSizes(one.id),
+      });
   } else list.push({ id: 'wrap', label: 'Gói vào Block', keys: 'Ctrl Alt G', run: wrapInBlock });
   if (one) {
     list.push(
