@@ -37,6 +37,8 @@ function setup(opt: { mode?: SharedMode; ratio?: '16:9' | '9:16' } = {}) {
   sh.task = { ...sh.task, shared: { mode: opt.mode ?? 'pin', role: 'reading' } };
   const quiz = obj('qz', 'quizCard', {
     quiz: {
+      form: 'match',
+      preset: 'match-pairs',
       mode: 'practice',
       questions: [
         {
