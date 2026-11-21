@@ -192,7 +192,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       <span className="topbar__menu">
         <button
           type="button"
-          className="ui-btn topbar__theme"
+          className="ui-btn ui-btn--line topbar__theme"
           title={`Theme của course: ${course.theme.name}. Bấm để đổi, nhập hoặc xuất theme.`}
           data-testid="theme-btn"
           aria-haspopup="menu"
@@ -210,7 +210,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       </span>
       <button
         type="button"
-        className="ui-btn"
+        className="ui-btn ui-btn--soft"
         title="Chạy bài từ slide đang mở (Esc để thoát)"
         data-testid="preview-btn"
         onClick={openPreview}

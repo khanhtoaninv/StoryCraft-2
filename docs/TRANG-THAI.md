@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.15` (mốc 10: Soft Mono đợt 1: token, font Inter, khung khối nổi). **Chưa chạy test.** `0.10.14` đã chạy test (phiên 36): đơn vị 656/656, trình duyệt 570/570.
+- **Phiên bản app:** `0.10.16` (mốc 10: Soft Mono đợt 2: thành phần dùng chung). **Chưa chạy test.** `0.10.14` đã chạy test (phiên 36): đơn vị 656/656, trình duyệt 570/570.
 - **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.14` đã code (bảng "Đồng bộ với code" ở `DE-XUAT-KE-HOACH-MOC-10.md` §10). Còn lại: đợt UI Soft Mono (`0.10.15`–`0.10.17`: tokens/font/khung; thành phần chung; các vùng), rồi đợt 11 mẫu Layer Bài học và xuất / nhập (`0.10.18`), đợt 12 Ctrl K (`0.10.19`), đợt 13 sửa Task bằng code (`0.10.20`), kiểm tay A / B. `SPEC.md` bản 2.3 (§9 Soft Mono đã duyệt).
 - **Việc gần nhất (phiên 35, 21/11/2026):** `0.10.13`: ô "+ Task từ nội dung…" (bộ nhận dạng 20 dấu vân tay, gợi ý 1–3 dạng, kết quả qua hộp Điền, thẻ gợi ý); Task chung (Khung nổi / Ghim cạnh / Thay khung, một chạm, giữ khi đổi Task, A− / A+, nhảy đoạn); ký hiệu số / icon (8 icon, số không lệch); liên kết Task ↔ Task chung (vai trò, gán bằng chứng, Xem bằng chứng, Tô từ khóa, Nghe từng câu, Ghép tô đoạn đích); §12.2 ý 3 viền sáng từ Panel. Chi tiết: `LICH-SU.md` "Đợt 0.10.13".
 

@@ -276,11 +276,11 @@ function Dialog({ p }: { p: Pending }) {
           </label>
         )}
         <div className="ui-dialog__actions">
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => done(false)}>
+          <button type="button" className="ui-btn ui-btn--soft" onClick={() => done(false)}>
             {p.cancelLabel ?? 'Thôi'}
           </button>
           {p.extraLabel && (
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => done(true, true)}>
+            <button type="button" className="ui-btn ui-btn--soft" onClick={() => done(true, true)}>
               {p.extraLabel}
             </button>
           )}
