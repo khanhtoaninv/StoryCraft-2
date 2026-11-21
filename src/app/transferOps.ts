@@ -2,6 +2,7 @@
 // Phần tính toán ở src/core/taskPack.ts; tệp này hỏi người dùng, tải tệp và ghi qua store.edit (§1.4).
 import { findLayer, lessonOf, newLesson, syncTaskRoots, tasksOf } from '../core/courseOps';
 import { downloadText, safeFilename } from '../core/io';
+import { usesTypeScale } from '../core/typeScale';
 import {
   exportTaskFile,
   exportTemplatesFile,
@@ -70,7 +71,7 @@ function insertPack(
   let fresh: Layer | null = null;
   if (!lesson) {
     if (slide.layers.some((l) => l.kind === 'lesson')) return null;
-    const base = newLesson(store.course.frame);
+    const base = newLesson(store.course.frame, undefined, usesTypeScale(store.course.theme));
     fresh = lessonSeed
       ? {
           ...structuredClone(lessonSeed),
@@ -80,6 +81,8 @@ function insertPack(
           box: lessonSeed.box ?? base.box,
         }
       : base;
+    // Đợt 20: bài học mới trong course có thang chữ luôn có header (kể cả bài học dựng từ mẫu cũ).
+    if (base.lesson?.header) fresh.lesson = { title: '', ...fresh.lesson, header: true };
     lesson = fresh;
   }
   const host: Slide = fresh ? { ...slide, layers: [...slide.layers, fresh] } : slide;
@@ -183,7 +186,7 @@ export const BUILTIN_LESSONS: { id: string; name: string; hint: string }[] = [
 export function builtinLessonTemplate(id: string): Template | null {
   if (id !== 'reading') return null;
   const frame = store.course.frame;
-  const lesson = lessonOf(store.slide, store.layer) ?? newLesson(frame, 'Reading');
+  const lesson = lessonOf(store.slide, store.layer) ?? newLesson(frame, 'Reading', usesTypeScale(store.course.theme));
   const seed: Layer = { ...structuredClone(lesson), objects: [] };
   const role = { links: withRole(undefined, 'reading') };
   const spec: [string, string, Parameters<typeof buildTaskLayer>[4]][] = [

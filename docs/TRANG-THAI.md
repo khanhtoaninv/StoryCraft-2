@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.21` (mốc 10 đợt 17–19: mật độ tự động + báo tràn, chế độ 2 đủ, nút "Chuẩn hóa chữ", mẫu chuẩn hóa khi chèn, kiểm toàn diện). **Đã chạy test (phiên 38): đơn vị 702/702 (1 ca tốc độ `sync.test.ts` dao động, chạy lại đạt), trình duyệt 602/602, xanh** (1 ca mới `m10-chuan-hoa-chu-2` sai dữ liệu kiểm, đã sửa). Bản trước `0.10.20`: đơn vị 691/691, trình duyệt 595/595.
+- **Phiên bản app:** `0.10.22` (đang code đợt 20–24 header / cỡ chữ, chưa chạy test). Bản trước `0.10.21` (mốc 10 đợt 17–19: mật độ tự động + báo tràn, chế độ 2 đủ, nút "Chuẩn hóa chữ", mẫu chuẩn hóa khi chèn, kiểm toàn diện). **Đã chạy test (phiên 38): đơn vị 702/702 (1 ca tốc độ `sync.test.ts` dao động, chạy lại đạt), trình duyệt 602/602, xanh** (1 ca mới `m10-chuan-hoa-chu-2` sai dữ liệu kiểm, đã sửa). Bản trước `0.10.20`: đơn vị 691/691, trình duyệt 595/595.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
 - **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
 

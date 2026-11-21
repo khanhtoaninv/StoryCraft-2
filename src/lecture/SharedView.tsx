@@ -6,10 +6,11 @@
 //   - Thay khung: phủ kín khung như Lesson plan; Task đang mở vẫn ở dưới (bài làm giữ nguyên).
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { rootBlockOf } from '../core/courseOps';
-import { paragraphLabel, SHARED_MODES, type SharedMode } from '../core/sharedTask';
+import { paragraphLabel, SHARED_MODES, type MarkView, type SharedMode } from '../core/sharedTask';
 import type { Box, Course, Layer } from '../core/types';
 import { usesTypeScale } from '../core/typeScale';
 import { LectureIcon } from './icons';
+import { HeaderName, HeaderTag, headerPx, headerStyle, headName, useSpill } from './LessonHeader';
 import { lessonLayout } from './lessonLayout';
 import type { ViewCtx } from './ObjectView';
 import { LayerView } from './SlideView';
@@ -93,10 +94,16 @@ export function SharedView({
   box,
   ctx,
   play,
+  head,
 }: {
   course: Course;
   lesson: Layer;
   shared: Layer;
+  /**
+   * Đợt 20: course mới, thanh của Task chung là header ở đầu khung của nó. `mark` = ký hiệu trên menu số;
+   * `menuRoom` = chỗ chừa bên phải cho Focus của header bài học (chế độ Thay khung).
+   */
+  head?: { mark: MarkView | null; menuRoom: number } | null;
   /** Vùng của Block gốc theo chế độ (đã tính ở nơi gọi). */
   box: Box;
   ctx: Omit<ViewCtx, 'layer'>;
@@ -192,11 +199,30 @@ export function SharedView({
   const byDensity = usesTypeScale(theme);
   const shift = byDensity ? Math.round((play.zoom - 1) * 10) : 0;
   const panel = play.mode === 'replace' ? lbox : box;
+  const tagText =
+    head?.mark?.kind === 'num' ? `Task ${head.mark.n}` : (head?.mark?.label ?? 'Task chung');
+
   // Thanh công cụ nằm ở dải riêng dưới đáy khung: nội dung (và vùng cắt) dừng trên dải này, không bị thanh đè.
   const strip = size + L.pad * 5;
-  const content = { ...box, h: Math.max(size, box.h - strip) };
-  const clipBox = { ...panel, h: Math.max(size, panel.h - strip) };
+  const headH = head ? headerPx(course) : 0;
+  const hp = 20 * u;
+  const content = head
+    ? play.mode === 'replace'
+      ? box
+      : {
+          x: panel.x + hp,
+          y: panel.y + headH + hp,
+          w: Math.max(size, panel.w - hp * 2),
+          h: Math.max(size, panel.h - headH - hp * 2),
+        }
+    : { ...box, h: Math.max(size, box.h - strip) };
+  const clipBox = head
+    ? { ...panel, y: panel.y + headH, h: Math.max(size, panel.h - headH) }
+    : { ...panel, h: Math.max(size, panel.h - strip) };
   const bar = { left: panel.x + L.pad * 2, top: panel.y + panel.h - size - L.pad * 3 };
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const spill = useSpill(rowRef, more);
   return (
     <div
       className="lt-shared"
@@ -266,108 +292,248 @@ export function SharedView({
         clip={{ box: clipBox, radius }}
         shift={shift}
       />
-      <div
-        className="lt-shared__bar"
-        role="toolbar"
-        aria-label={`Task chung: ${shared.name}`}
-        data-testid="shared-bar"
-        style={{ ...bar, gap: L.pad, padding: L.pad, borderRadius: size, background: menuBg }}
-      >
-        {SHARED_MODES.map((m) => (
+      {head ? (
+        <div
+          className="lt-shared__head"
+          role="toolbar"
+          aria-label={`Task chung: ${shared.name}`}
+          data-testid="shared-bar"
+          data-head="1"
+          data-more={more ? '' : undefined}
+          style={
+            {
+              left: panel.x,
+              top: panel.y,
+              width: panel.w,
+              ...headerStyle(course, L.pad * 2),
+              paddingRight: 20 * u + (play.mode === 'replace' ? head.menuRoom : 0),
+              background: frameBg,
+              borderRadius: `${radius}px ${radius}px 0 0`,
+              '--lt-head-h': `${headH}px`,
+            } as CSSProperties
+          }
+        >
+          <HeaderTag
+            course={course}
+            text={tagText}
+            icon={head.mark?.kind === 'icon' ? head.mark.icon : head.mark ? undefined : 'book'}
+          />
+          {headName(tagText, shared.name) && <HeaderName course={course} name={shared.name} />}
+          <div className="lt-shared__row" ref={rowRef} style={{ gap: L.pad }}>
+            {SHARED_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className="lt-btn"
+                data-testid="shared-mode"
+                data-mode={m.id}
+                aria-label={m.label}
+                aria-pressed={play.mode === m.id}
+                title={m.label}
+                onClick={() => play.onMode(m.id)}
+                style={btn(play.mode === m.id)}
+              >
+                <LectureIcon name={m.icon} />
+              </button>
+            ))}
+            <button
+              type="button"
+              className="lt-btn"
+              data-testid="shared-zoom-out"
+              aria-label="Chữ nhỏ hơn"
+              title="A−: chữ nhỏ hơn"
+              disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
+              onClick={() => play.onZoom(-1)}
+              style={btn()}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              className="lt-btn"
+              data-testid="shared-zoom-in"
+              aria-label="Chữ lớn hơn"
+              title="A+: chữ lớn hơn"
+              disabled={byDensity ? shift >= 3 : play.zoom >= 2}
+              onClick={() => play.onZoom(1)}
+              style={btn()}
+            >
+              A+
+            </button>
+            {paras.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="lt-btn"
+                data-testid="shared-jump"
+                data-para={p}
+                aria-label={`Tới đoạn ${p}`}
+                title={`Tới đoạn ${p}`}
+                onClick={() => jump(p)}
+                style={btn()}
+              >
+                {p}
+              </button>
+            ))}
+            {hasText && (
+              <button
+                type="button"
+                className="lt-btn"
+                data-testid="shared-listen"
+                aria-label="Nghe từng câu"
+                aria-pressed={play.listening}
+                title="Nghe: tô câu đang đọc; bấm đúp một câu để nghe từ câu đó"
+                onClick={() => play.onListen(sentences())}
+                style={btn(play.listening)}
+              >
+                <LectureIcon name={play.listening ? 'stop' : 'volume'} />
+              </button>
+            )}
+            {play.keywords.length > 0 && (
+              <button
+                type="button"
+                className="lt-btn"
+                data-testid="shared-keywords"
+                aria-label="Tô từ khóa"
+                aria-pressed={play.keywordsOn}
+                title="Tô từ khóa"
+                onClick={() => play.onKeywords(!play.keywordsOn)}
+                style={btn(play.keywordsOn)}
+              >
+                <LectureIcon name="marker" />
+              </button>
+            )}
+          </div>
+          {spill && (
+            <button
+              type="button"
+              className="lt-btn"
+              data-testid="shared-more"
+              aria-label={more ? 'Thu gọn công cụ' : 'Thêm công cụ'}
+              aria-expanded={more}
+              title={more ? 'Thu gọn công cụ' : 'Thêm công cụ'}
+              onClick={() => setMore((v) => !v)}
+              style={btn(more)}
+            >
+              …
+            </button>
+          )}
           <button
-            key={m.id}
             type="button"
             className="lt-btn"
-            data-testid="shared-mode"
-            data-mode={m.id}
-            aria-label={m.label}
-            aria-pressed={play.mode === m.id}
-            title={m.label}
-            onClick={() => play.onMode(m.id)}
-            style={btn(play.mode === m.id)}
-          >
-            <LectureIcon name={m.icon} />
-          </button>
-        ))}
-        <button
-          type="button"
-          className="lt-btn"
-          data-testid="shared-zoom-out"
-          aria-label="Chữ nhỏ hơn"
-          title="A−: chữ nhỏ hơn"
-          disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
-          onClick={() => play.onZoom(-1)}
-          style={btn()}
-        >
-          A−
-        </button>
-        <button
-          type="button"
-          className="lt-btn"
-          data-testid="shared-zoom-in"
-          aria-label="Chữ lớn hơn"
-          title="A+: chữ lớn hơn"
-          disabled={byDensity ? shift >= 3 : play.zoom >= 2}
-          onClick={() => play.onZoom(1)}
-          style={btn()}
-        >
-          A+
-        </button>
-        {paras.map((p) => (
-          <button
-            key={p}
-            type="button"
-            className="lt-btn"
-            data-testid="shared-jump"
-            data-para={p}
-            aria-label={`Tới đoạn ${p}`}
-            title={`Tới đoạn ${p}`}
-            onClick={() => jump(p)}
+            data-testid="shared-close"
+            aria-label="Đóng Task chung"
+            title="Đóng Task chung"
+            onClick={play.onClose}
             style={btn()}
           >
-            {p}
+            <LectureIcon name="close" />
           </button>
-        ))}
-        {hasText && (
-          <button
-            type="button"
-            className="lt-btn"
-            data-testid="shared-listen"
-            aria-label="Nghe từng câu"
-            aria-pressed={play.listening}
-            title="Nghe: tô câu đang đọc; bấm đúp một câu để nghe từ câu đó"
-            onClick={() => play.onListen(sentences())}
-            style={btn(play.listening)}
-          >
-            <LectureIcon name={play.listening ? 'stop' : 'volume'} />
-          </button>
-        )}
-        {play.keywords.length > 0 && (
-          <button
-            type="button"
-            className="lt-btn"
-            data-testid="shared-keywords"
-            aria-label="Tô từ khóa"
-            aria-pressed={play.keywordsOn}
-            title="Tô từ khóa"
-            onClick={() => play.onKeywords(!play.keywordsOn)}
-            style={btn(play.keywordsOn)}
-          >
-            <LectureIcon name="marker" />
-          </button>
-        )}
-        <button
-          type="button"
-          className="lt-btn"
-          data-testid="shared-close"
-          aria-label="Đóng Task chung"
-          title="Đóng Task chung"
-          onClick={play.onClose}
-          style={btn()}
+        </div>
+      ) : (
+        <div
+          className="lt-shared__bar"
+          role="toolbar"
+          aria-label={`Task chung: ${shared.name}`}
+          data-testid="shared-bar"
+          style={{ ...bar, gap: L.pad, padding: L.pad, borderRadius: size, background: menuBg }}
         >
-          <LectureIcon name="close" />
-        </button>
-      </div>
+          {SHARED_MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="lt-btn"
+              data-testid="shared-mode"
+              data-mode={m.id}
+              aria-label={m.label}
+              aria-pressed={play.mode === m.id}
+              title={m.label}
+              onClick={() => play.onMode(m.id)}
+              style={btn(play.mode === m.id)}
+            >
+              <LectureIcon name={m.icon} />
+            </button>
+          ))}
+          <button
+            type="button"
+            className="lt-btn"
+            data-testid="shared-zoom-out"
+            aria-label="Chữ nhỏ hơn"
+            title="A−: chữ nhỏ hơn"
+            disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
+            onClick={() => play.onZoom(-1)}
+            style={btn()}
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            className="lt-btn"
+            data-testid="shared-zoom-in"
+            aria-label="Chữ lớn hơn"
+            title="A+: chữ lớn hơn"
+            disabled={byDensity ? shift >= 3 : play.zoom >= 2}
+            onClick={() => play.onZoom(1)}
+            style={btn()}
+          >
+            A+
+          </button>
+          {paras.map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="lt-btn"
+              data-testid="shared-jump"
+              data-para={p}
+              aria-label={`Tới đoạn ${p}`}
+              title={`Tới đoạn ${p}`}
+              onClick={() => jump(p)}
+              style={btn()}
+            >
+              {p}
+            </button>
+          ))}
+          {hasText && (
+            <button
+              type="button"
+              className="lt-btn"
+              data-testid="shared-listen"
+              aria-label="Nghe từng câu"
+              aria-pressed={play.listening}
+              title="Nghe: tô câu đang đọc; bấm đúp một câu để nghe từ câu đó"
+              onClick={() => play.onListen(sentences())}
+              style={btn(play.listening)}
+            >
+              <LectureIcon name={play.listening ? 'stop' : 'volume'} />
+            </button>
+          )}
+          {play.keywords.length > 0 && (
+            <button
+              type="button"
+              className="lt-btn"
+              data-testid="shared-keywords"
+              aria-label="Tô từ khóa"
+              aria-pressed={play.keywordsOn}
+              title="Tô từ khóa"
+              onClick={() => play.onKeywords(!play.keywordsOn)}
+              style={btn(play.keywordsOn)}
+            >
+              <LectureIcon name="marker" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="lt-btn"
+            data-testid="shared-close"
+            aria-label="Đóng Task chung"
+            title="Đóng Task chung"
+            onClick={play.onClose}
+            style={btn()}
+          >
+            <LectureIcon name="close" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

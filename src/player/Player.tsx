@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { layerTree, lessonRootBox } from '../core/courseOps';
 import { hasCloseButton, layerKind } from '../core/layerKinds';
-import { keywordsOf, matchSentence } from '../core/sharedTask';
+import { keywordsOf, matchSentence, taskMarks } from '../core/sharedTask';
 import type { SessionLog } from '../core/events';
 import type { NoteBox } from '../core/storage';
 import type { Course, Layer } from '../core/types';
@@ -34,6 +34,8 @@ import { assetIdOf } from '../lecture/script';
 import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
 import { floatBox, pinBoxes, placeRoot, SharedView } from '../lecture/SharedView';
 import { LayerView } from '../lecture/SlideView';
+import { hasHeader } from '../lecture/LessonHeader';
+import { LESSON_BTN, LESSON_MENU_INSET } from '../lecture/lessonLayout';
 import { Sound } from './media';
 import { basePaused, clickAudio, isSlot, mediaBadges, Runtime, slotChildren } from './runtime';
 import { toolsFor } from './tools';
@@ -611,6 +613,11 @@ export function Player({
   const menuTasks = lesson ? slotChildren(slide, lesson.id).filter((t) => !t.task?.hidden) : [];
   const taskNo = task ? menuTasks.findIndex((t) => t.id === task.id) + 1 : 0;
   const listenOn = !!listen && !!sharedL && listen.shared === sharedL.id;
+  // Đợt 20: course mới có header chung; Task chung lấy ký hiệu trên menu số làm hộp nhận diện.
+  const head = hasHeader(lesson);
+  const sharedAt = sharedL ? menuTasks.findIndex((t) => t.id === sharedL.id) : -1;
+  const sharedMark = sharedAt >= 0 ? taskMarks(menuTasks)[sharedAt] : null;
+  const fu = Math.min(course.frame.w, course.frame.h) / 1080;
   const shell = lesson && (
     <Fragment key="lesson-shell">
       {sharedL && sharedBox && sharedMode && !info && (
@@ -621,6 +628,9 @@ export function Player({
           shared={sharedL}
           box={sharedBox}
           ctx={ctx}
+          head={
+            head ? { mark: sharedMark, menuRoom: (LESSON_MENU_INSET + LESSON_BTN + 12) * fu } : null
+          }
           play={{
             mode: sharedMode,
             onMode: (m) => rt.setSharedMode(sharedL.id, m),
@@ -668,6 +678,7 @@ export function Player({
           focus: rt.focusOn(lesson.id),
           onFocus: (on) => rt.setFocus(lesson.id, on),
           info,
+          headOff: !!sharedL && sharedMode === 'replace' && !info,
           // Đang xem Task thông tin thì thanh Task (lệnh của Task) tạm ẩn.
           bar:
             task && !info

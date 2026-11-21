@@ -11,6 +11,7 @@ import type { Box, Course, Layer, TaskData } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
+import { HeaderName, HeaderTag, hasHeader, headerPx, headerStyle, headName } from './LessonHeader';
 import { lessonLayout } from './lessonLayout';
 import { DocLinkHost } from './LinkView';
 import { TakeNotePane } from './TakeNote';
@@ -162,6 +163,8 @@ export interface LessonPlay {
     timer?: TaskData['timer'];
     onNext?: () => void;
   } | null;
+  /** Đợt 20: header bị Task chung (Thay khung) chiếm chỗ: chỉ còn Focus ở mép phải. */
+  headOff?: boolean;
 }
 
 /** Đường cắt phủ cả khung slide, chừa một lỗ bo góc ở khung nội dung (cho lớp phủ của Focus). */
@@ -244,8 +247,11 @@ export function LessonShell({
     background: on ? activeBg : menuBg,
     color: on ? activeText : menuText,
   });
+  // Đợt 20: course mới có header chung; menu Task (Focus ở mép phải) nằm trong header, nút ✕ thẳng giữa header.
+  const head = hasHeader(lesson);
+  const headH = headerPx(course);
   // Nút ✕ và menu Task cùng mép trên: cách mép trên khung nội dung một khoảng (menu Task nằm trong khung).
-  const closeTop = box.y + L.menuInset;
+  const closeTop = head ? box.y + (headH - size) / 2 : box.y + L.menuInset;
   // Cột phải thẳng mép trên với cột trái; nút cùng cỡ để từng hàng nút thẳng nhau. Khung đặt thấp làm
   // nút ✕ chạm cột thì cột lùi xuống dưới nút ✕.
   const num = size;
@@ -255,6 +261,58 @@ export function LessonShell({
   const infoOn = (id: LessonInfo) => (play ? play.info === id : editing === id);
   // Mốc 10 đợt 9: số chỉ đếm Task loại số; Task icon và Task chung mang icon (kế hoạch mục 4.2).
   const marks = taskMarks(tasks);
+  // Nhận diện trên header: Lesson plan / Task hiện hành (Take note tự vẽ hộp trong thanh soạn của nó).
+  const curAt = tasks.findIndex((t) => t.id === current);
+  const curMark = curAt >= 0 ? marks[curAt] : null;
+  const tag: { text: string; icon?: string; name: string } | null = !play
+    ? null
+    : play.info === 'plan'
+      ? { text: 'Lesson plan', name: '' }
+      : play.info === 'note'
+        ? null
+        : curMark && curAt >= 0
+          ? curMark.kind === 'num'
+            ? { text: `Task ${curMark.n}`, name: headName(`Task ${curMark.n}`, tasks[curAt].name) }
+            : { text: curMark.label, icon: curMark.icon, name: tasks[curAt].name }
+          : null;
+  const menuItems = play && (
+    <>
+      {/* Đồng hồ Task đã bỏ khỏi menu Task (0.10.12); sau này thuộc công cụ Trình chiếu. */}
+      {play.bar && !play.headOff && (
+        <div className="lt-lesson__bar" data-testid="task-bar" style={{ gap }}>
+          {play.bar.commands.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="lt-lesson__cmd lt-btn"
+              data-testid="task-cmd"
+              data-cmd={c.id}
+              aria-label={c.label}
+              aria-pressed={c.active === undefined ? undefined : c.active}
+              title={c.label}
+              onClick={() => play.bar?.onCommand(c.id)}
+              style={circle(c.active)}
+            >
+              <LectureIcon name={c.icon ?? 'star'} />
+              <span className="lt-sr">{c.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className="lt-lesson__cmd lt-btn"
+        data-testid="lesson-focus"
+        aria-label="Focus"
+        aria-pressed={play.focus}
+        title="Focus: làm tối mọi thứ quanh nội dung"
+        onClick={() => play.onFocus(!play.focus)}
+        style={circle(play.focus)}
+      >
+        <LectureIcon name="focus" />
+      </button>
+    </>
+  );
   return (
     <div
       className="lt-lesson"
@@ -306,7 +364,23 @@ export function LessonShell({
       </div>
       {/* Khi soạn (đồng bộ 10, D2.2): menu Task nổi đè góc phải trên khung nên tô mờ vùng đó để người soạn
           tránh đặt nội dung ở đây. */}
-      {!play && (
+      {!play && head && (
+        <div
+          className="lt-lesson__menuzone"
+          data-testid="task-menu-zone"
+          data-head="1"
+          aria-hidden="true"
+          style={{
+            left: box.x,
+            top: box.y,
+            width: box.w,
+            height: headH,
+            borderRadius: `${radius}px ${radius}px 0 0`,
+            background: colorOf(course.theme, 'overlay'),
+          }}
+        />
+      )}
+      {!play && !head && (
         <div
           className="lt-lesson__menuzone"
           data-testid="task-menu-zone"
@@ -321,7 +395,27 @@ export function LessonShell({
           }}
         />
       )}
-      {play && (
+      {play && head && (
+        <div
+          className="lt-lesson__header"
+          data-testid="lesson-header"
+          data-info={play.info ?? undefined}
+          style={{ left: box.x, top: box.y, width: box.w, ...headerStyle(course, gap) }}
+        >
+          {tag && !play.headOff && <HeaderTag course={course} text={tag.text} icon={tag.icon} />}
+          {tag?.name && !play.headOff && <HeaderName course={course} name={tag.name} />}
+          <div
+            className="lt-lesson__taskmenu lt-lesson__taskmenu--head"
+            role="toolbar"
+            aria-label="Menu Task"
+            data-testid="task-menu"
+            style={{ height: size, gap }}
+          >
+            {menuItems}
+          </div>
+        </div>
+      )}
+      {play && !head && (
         <div
           className="lt-lesson__taskmenu"
           role="toolbar"
@@ -334,40 +428,7 @@ export function LessonShell({
             gap,
           }}
         >
-          {/* Đồng hồ Task đã bỏ khỏi menu Task (0.10.12); sau này thuộc công cụ Trình chiếu. */}
-          {play.bar && (
-            <div className="lt-lesson__bar" data-testid="task-bar" style={{ gap }}>
-              {play.bar.commands.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className="lt-lesson__cmd lt-btn"
-                  data-testid="task-cmd"
-                  data-cmd={c.id}
-                  aria-label={c.label}
-                  aria-pressed={c.active === undefined ? undefined : c.active}
-                  title={c.label}
-                  onClick={() => play.bar?.onCommand(c.id)}
-                  style={circle(c.active)}
-                >
-                  <LectureIcon name={c.icon ?? 'star'} />
-                  <span className="lt-sr">{c.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          <button
-            type="button"
-            className="lt-lesson__cmd lt-btn"
-            data-testid="lesson-focus"
-            aria-label="Focus"
-            aria-pressed={play.focus}
-            title="Focus: làm tối mọi thứ quanh nội dung"
-            onClick={() => play.onFocus(!play.focus)}
-            style={circle(play.focus)}
-          >
-            <LectureIcon name="focus" />
-          </button>
+          {menuItems}
         </div>
       )}
       <button
@@ -482,6 +543,9 @@ export function LessonInfoPanel({
   const { box, radius } = lessonBounds(course, lesson);
   const body = which === 'plan' ? (lesson.lesson?.plan ?? '') : '';
   const label = INFO.find((it) => it.id === which)!.label;
+  // Đợt 20: course mới có header; Lesson plan bắt đầu dưới header, Take note dùng header làm thanh soạn.
+  const head = hasHeader(lesson);
+  const pad = (tk.framePad ?? 0) * u;
   return (
     <div
       className="lt-lesson__panel"
@@ -504,15 +568,16 @@ export function LessonInfoPanel({
       {which === 'note' ? (
         // Đồng bộ 10, D4.3c: liên kết trong Take note cũng mở được (Ctrl + bấm khi đang gõ).
         <DocLinkHost theme={theme}>
-          <TakeNotePane
-            course={course}
-            lesson={lesson}
-            notes={notes}
-            pad={(tk.framePad ?? 0) * u}
-          />
+          <TakeNotePane course={course} lesson={lesson} notes={notes} pad={pad} head={head} />
         </DocLinkHost>
       ) : (
-        <div className="lt-doc" style={{ padding: (tk.framePad ?? 0) * u }}>
+        <div
+          className="lt-doc"
+          style={{
+            padding: pad,
+            paddingTop: head ? headerPx(course) + Math.max(pad, 20 * u) : pad,
+          }}
+        >
           {body.trim() ? (
             <DocLinkHost theme={theme}>
               <DocContent course={course} body={body} />
@@ -558,6 +623,7 @@ export function LessonFloat({
   const size = CONTROL_PX * u;
   const pad = theme.tokens.space.sm * u;
   const round = radius ? ` round ${radius}px` : '';
+  const reserve = hasHeader(lesson) ? headerPx(course) : TASK_MENU_RESERVE * u;
   return (
     <div
       className="lt-lesson__float"
@@ -578,7 +644,7 @@ export function LessonFloat({
       {children}
       <div
         className="lt-close"
-        style={{ left: box.x + box.w - size - pad, top: box.y + TASK_MENU_RESERVE + pad }}
+        style={{ left: box.x + box.w - size - pad, top: box.y + reserve + pad }}
       >
         <ControlButton
           theme={theme}

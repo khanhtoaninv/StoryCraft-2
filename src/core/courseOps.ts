@@ -365,18 +365,32 @@ export function taskRootBox(box: Box, frame: Course['frame'], pad = LESSON_PAD):
   if (box.w - 2 * p < p || box.h - 2 * p < p) return { ...box };
   return { x: box.x + p, y: box.y + p, w: box.w - 2 * p, h: box.h - 2 * p };
 }
-/** Khung Block gốc của Task trong bài học `lesson` (theo lề của bài học). */
+/**
+ * Chiều cao header của khung bài học (đợt 20, khung tham chiếu 1080): hai lần khoảng từ mép trên khung tới tâm
+ * menu Task (cách mép 20, nút 56), = 96. Chỉ bài học có `lesson.header` (course mới).
+ */
+export const LESSON_HEADER = (20 + 56 / 2) * 2;
+/**
+ * Khung Block gốc của Task trong bài học `lesson` (theo lề của bài học). Bài học có header: Block gốc bắt đầu
+ * dưới header, cách thêm một lề.
+ */
 export function lessonRootBox(lesson: Layer, frame: Course['frame']): Box {
-  return taskRootBox(
-    lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h },
-    frame,
-    lesson.lesson?.shell?.pad ?? LESSON_PAD,
-  );
+  const box = lesson.box ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+  const pad = lesson.lesson?.shell?.pad ?? LESSON_PAD;
+  if (!lesson.lesson?.header) return taskRootBox(box, frame, pad);
+  const hh = Math.round((LESSON_HEADER * Math.min(frame.w, frame.h)) / 1080);
+  if (box.h - hh < hh) return taskRootBox(box, frame, pad);
+  return taskRootBox({ ...box, y: box.y + hh, h: box.h - hh }, frame, pad);
 }
 
 /** Layer phụ mới theo kiểu (kiểu cấp slide): tên, `media` mặc định đọc từ sổ đăng ký kiểu layer. */
-export function newLayerOfKind(kind: LayerKind, frame: Course['frame'], n: number): Layer {
-  if (kind === 'lesson') return newLesson(frame);
+export function newLayerOfKind(
+  kind: LayerKind,
+  frame: Course['frame'],
+  n: number,
+  header = false,
+): Layer {
+  if (kind === 'lesson') return newLesson(frame, undefined, header);
   const spec = layerKind(kind);
   const layer = newLayer(false, kind === 'normal' ? `Layer ${n}` : `${spec.label} ${n}`);
   layer.kind = kind;
@@ -384,8 +398,11 @@ export function newLayerOfKind(kind: LayerKind, frame: Course['frame'], n: numbe
   return layer;
 }
 
-/** Layer Bài học mới, chưa có Task (SPEC §6.3). */
-export function newLesson(frame: Course['frame'], title = 'Bài học'): Layer {
+/**
+ * Layer Bài học mới, chưa có Task (SPEC §6.3). `header` = course có thang chữ (course mới, đợt 20): bài học có
+ * header chung cho Task, Task chung, Lesson plan, Take note.
+ */
+export function newLesson(frame: Course['frame'], title = 'Bài học', header = false): Layer {
   return {
     id: newId('ly'),
     name: 'Bài học',
@@ -397,7 +414,7 @@ export function newLesson(frame: Course['frame'], title = 'Bài học'): Layer {
     box: defaultLessonBox(frame),
     media: null,
     objects: [],
-    lesson: { title },
+    lesson: header ? { title, header: true } : { title },
   };
 }
 

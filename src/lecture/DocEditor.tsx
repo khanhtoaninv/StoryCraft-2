@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Course } from '../core/types';
+import { useSpill } from './LessonHeader';
 import {
   FIG_MAX_H,
   FIG_MIN_H,
@@ -429,6 +430,9 @@ export function DocEditor({
   testId,
   style,
   barEnd,
+  barStart,
+  oneRow,
+  head,
   addFile,
   figRow,
   confirmRemove,
@@ -452,6 +456,12 @@ export function DocEditor({
   style?: CSSProperties;
   /** Phần thêm ở cuối thanh công cụ (ví dụ trạng thái lưu). */
   barEnd?: ReactNode;
+  /** Phần thêm ở đầu thanh công cụ (đợt 20: hộp nhận diện của header). */
+  barStart?: ReactNode;
+  /** Đợt 20: công cụ một hàng, phần thừa gom vào nút "…" (bấm để hiện hết). */
+  oneRow?: boolean;
+  /** Đợt 20: thanh soạn là header chung của khung bài học (đặt `data-head` trên lớp vỏ). */
+  head?: boolean;
   /**
    * Tải một tệp ảnh / audio / video vào nơi lưu của lớp vỏ rồi chèn khối tại con trỏ. Không đưa =
    * nội dung không chèn ảnh / audio / video (Take note): ba nút media không hiện.
@@ -486,6 +496,10 @@ export function DocEditor({
   // Đồng bộ 10, D4.1d: khối Dropdown soạn trong bảng nhỏ; ngoài trang chỉ còn một dòng đã gập.
   const [foldOpen, setFoldOpen] = useState<number | null>(null);
   const [popValue, setPopValue] = useState('');
+  // Đợt 20: công cụ một hàng (header Take note): phần vượt bề ngang ẩn, "…" mở hết.
+  const rowRef = useRef<HTMLSpanElement>(null);
+  const [more, setMore] = useState(false);
+  const spill = useSpill(rowRef, more);
   const [popBad, setPopBad] = useState(false);
   const [listKind, setListKind] = useState<'ul' | 'ol'>(lastList);
   /** Thanh nổi: chỗ đặt (theo trình soạn) khi đang bôi chọn chữ; `inLink` = chữ bôi nằm trong liên kết. */
@@ -1114,174 +1128,214 @@ export function DocEditor({
     </span>
   );
 
-  return (
-    <div className={prefix} style={style} ref={rootRef} data-doc-editor>
-      <div className={`${prefix}__bar`} role="toolbar" aria-label={`Thanh soạn của ${label}`}>
-        {prefix === 'lt-noteed' ? (
-          // Trong khung bài giảng (bị thu / phóng theo khung): hộp chọn tự vẽ để danh sách cùng tỉ lệ, cùng
-          // cỡ chữ với ô đang hiện; danh sách của <select> hệ thống luôn vẽ cỡ thật, to gấp nhiều lần.
-          <KindPick
-            prefix={prefix}
-            disabled={!curBlock || isAtom(curBlock)}
-            value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
-            onPick={setKind}
-          />
-        ) : (
-          <select
-            className={`${prefix}__kind ${selectClass}`.trim()}
-            aria-label="Kiểu khối"
-            title="Kiểu chữ của khối đang gõ"
-            disabled={!curBlock || isAtom(curBlock)}
-            value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
-            onChange={(e) => setKind(e.target.value)}
-          >
-            {KINDS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        )}
-        {addFile && (
-          <span className={`${prefix}__grp`} role="group" aria-label="Chèn ảnh, audio, video">
-            {(['image', 'audio', 'video'] as const).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                className={btn}
-                aria-label={`Thêm ${MEDIA_NAME[kind].toLowerCase()}`}
-                aria-expanded={pop === kind}
-                title={`Thêm ${MEDIA_NAME[kind].toLowerCase()}: tải lên hoặc dán link`}
-                data-testid={`doc-add-${kind}`}
-                onMouseDown={keepBar}
-                onClick={(e) => openPop(kind, e.currentTarget)}
-              >
-                {DOC_ICON[kind]}
-              </button>
-            ))}
-          </span>
-        )}
-        <span className={`${prefix}__grp`} role="group" aria-label="Liên kết và bảng">
-          <button
-            type="button"
-            className={btn}
-            aria-label="Liên kết"
-            aria-expanded={pop === 'link'}
-            title="Liên kết: bôi chọn chữ rồi bấm, hoặc bấm để chèn liên kết mới"
-            data-testid="doc-add-link"
-            onMouseDown={keepBar}
-            onClick={() => {
-              const sel = window.getSelection();
-              const inPage =
-                !!sel &&
-                !sel.isCollapsed &&
-                !!sel.rangeCount &&
-                !!docRef.current?.contains(sel.getRangeAt(0).commonAncestorContainer);
-              if (inPage) {
-                setPop(null);
-                startLink();
-              } else openPop('link');
-            }}
-          >
-            {DOC_ICON.link}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            data-testid="doc-add-table"
-            aria-label="Thêm bảng"
-            title="Thêm bảng"
-            onMouseDown={keepBar}
-            onClick={() => insert.insert(newTable())}
-          >
-            {DOC_ICON.table}
-          </button>
-        </span>
-        <span
-          className={`${prefix}__grp`}
-          role="group"
-          aria-label="Danh sách, checklist, khối gập, ngày"
+  // Các nhóm công cụ của thanh soạn (đợt 20: bọc trong một hàng khi `oneRow`).
+  const tools = (
+    <>
+      {prefix === 'lt-noteed' ? (
+        // Trong khung bài giảng (bị thu / phóng theo khung): hộp chọn tự vẽ để danh sách cùng tỉ lệ, cùng
+        // cỡ chữ với ô đang hiện; danh sách của <select> hệ thống luôn vẽ cỡ thật, to gấp nhiều lần.
+        <KindPick
+          prefix={prefix}
+          disabled={!curBlock || isAtom(curBlock)}
+          value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
+          onPick={setKind}
+        />
+      ) : (
+        <select
+          className={`${prefix}__kind ${selectClass}`.trim()}
+          aria-label="Kiểu khối"
+          title="Kiểu chữ của khối đang gõ"
+          disabled={!curBlock || isAtom(curBlock)}
+          value={curBlock && KINDS.some((k) => k.value === curBlock.t) ? curBlock.t : 'p'}
+          onChange={(e) => setKind(e.target.value)}
         >
-          <button
-            type="button"
-            className={btn}
-            aria-label={listKind === 'ul' ? 'Danh sách dấu chấm' : 'Danh sách đánh số'}
-            aria-pressed={!!curBlock && isList(curBlock)}
-            title="Danh sách (bấm lần nữa để về đoạn thường)"
-            data-testid="doc-list"
-            data-list={listKind}
-            disabled={!curBlock || isAtom(curBlock)}
-            onMouseDown={keepBar}
-            onClick={() => setKind(curBlock && isList(curBlock) ? 'p' : listKind)}
-          >
-            {DOC_ICON[listKind]}
-          </button>
-          <button
-            type="button"
-            className={`${btn} ${prefix}__caret`}
-            aria-label="Chọn kiểu danh sách"
-            aria-expanded={pop === 'list'}
-            title="Chọn kiểu danh sách: dấu chấm hoặc đánh số"
-            data-testid="doc-list-kind"
-            onMouseDown={keepBar}
-            onClick={(e) => openPop('list', e.currentTarget)}
-          >
-            {DOC_ICON.caret}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            aria-label="Checklist"
-            aria-pressed={curBlock?.t === 'todo'}
-            title="Checklist (bấm lần nữa để về đoạn thường)"
-            data-testid="doc-todo"
-            disabled={!curBlock || isAtom(curBlock)}
-            onMouseDown={keepBar}
-            onClick={() => setKind(curBlock?.t === 'todo' ? 'p' : 'todo')}
-          >
-            {DOC_ICON.todo}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            aria-label="Thêm khối gập (Dropdown)"
-            title="Dropdown: khối có tiêu đề, bấm để xổ / gập nội dung"
-            data-testid="doc-add-fold"
-            onMouseDown={keepBar}
-            onClick={() => {
-              // Dropdown mới mở luôn bảng nhỏ để nhập (đồng bộ 10, D4.1d).
-              const fold: DocBlock = { t: 'fold', title: 'Tiêu đề', body: '' };
-              const at = insertAtCaret(freshBlocks(), caret.current, fold).indexOf(fold);
-              insert.insert(fold);
-              if (at >= 0) setFoldOpen(at);
-            }}
-          >
-            {DOC_ICON.fold}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            aria-label="Thêm ngày"
-            aria-expanded={pop === 'date'}
-            title="Chèn ngày"
-            data-testid="doc-add-date"
-            onMouseDown={keepBar}
-            onClick={(e) => openPop('date', e.currentTarget)}
-          >
-            {DOC_ICON.date}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            data-testid="doc-add-hr"
-            aria-label="Thêm đường kẻ"
-            title="Thêm đường kẻ"
-            onMouseDown={keepBar}
-            onClick={() => insert.insert({ t: 'hr' })}
-          >
-            {DOC_ICON.hr}
-          </button>
+          {KINDS.map((k) => (
+            <option key={k.value} value={k.value}>
+              {k.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {addFile && (
+        <span className={`${prefix}__grp`} role="group" aria-label="Chèn ảnh, audio, video">
+          {(['image', 'audio', 'video'] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className={btn}
+              aria-label={`Thêm ${MEDIA_NAME[kind].toLowerCase()}`}
+              aria-expanded={pop === kind}
+              title={`Thêm ${MEDIA_NAME[kind].toLowerCase()}: tải lên hoặc dán link`}
+              data-testid={`doc-add-${kind}`}
+              onMouseDown={keepBar}
+              onClick={(e) => openPop(kind, e.currentTarget)}
+            >
+              {DOC_ICON[kind]}
+            </button>
+          ))}
         </span>
+      )}
+      <span className={`${prefix}__grp`} role="group" aria-label="Liên kết và bảng">
+        <button
+          type="button"
+          className={btn}
+          aria-label="Liên kết"
+          aria-expanded={pop === 'link'}
+          title="Liên kết: bôi chọn chữ rồi bấm, hoặc bấm để chèn liên kết mới"
+          data-testid="doc-add-link"
+          onMouseDown={keepBar}
+          onClick={() => {
+            const sel = window.getSelection();
+            const inPage =
+              !!sel &&
+              !sel.isCollapsed &&
+              !!sel.rangeCount &&
+              !!docRef.current?.contains(sel.getRangeAt(0).commonAncestorContainer);
+            if (inPage) {
+              setPop(null);
+              startLink();
+            } else openPop('link');
+          }}
+        >
+          {DOC_ICON.link}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          data-testid="doc-add-table"
+          aria-label="Thêm bảng"
+          title="Thêm bảng"
+          onMouseDown={keepBar}
+          onClick={() => insert.insert(newTable())}
+        >
+          {DOC_ICON.table}
+        </button>
+      </span>
+      <span
+        className={`${prefix}__grp`}
+        role="group"
+        aria-label="Danh sách, checklist, khối gập, ngày"
+      >
+        <button
+          type="button"
+          className={btn}
+          aria-label={listKind === 'ul' ? 'Danh sách dấu chấm' : 'Danh sách đánh số'}
+          aria-pressed={!!curBlock && isList(curBlock)}
+          title="Danh sách (bấm lần nữa để về đoạn thường)"
+          data-testid="doc-list"
+          data-list={listKind}
+          disabled={!curBlock || isAtom(curBlock)}
+          onMouseDown={keepBar}
+          onClick={() => setKind(curBlock && isList(curBlock) ? 'p' : listKind)}
+        >
+          {DOC_ICON[listKind]}
+        </button>
+        <button
+          type="button"
+          className={`${btn} ${prefix}__caret`}
+          aria-label="Chọn kiểu danh sách"
+          aria-expanded={pop === 'list'}
+          title="Chọn kiểu danh sách: dấu chấm hoặc đánh số"
+          data-testid="doc-list-kind"
+          onMouseDown={keepBar}
+          onClick={(e) => openPop('list', e.currentTarget)}
+        >
+          {DOC_ICON.caret}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          aria-label="Checklist"
+          aria-pressed={curBlock?.t === 'todo'}
+          title="Checklist (bấm lần nữa để về đoạn thường)"
+          data-testid="doc-todo"
+          disabled={!curBlock || isAtom(curBlock)}
+          onMouseDown={keepBar}
+          onClick={() => setKind(curBlock?.t === 'todo' ? 'p' : 'todo')}
+        >
+          {DOC_ICON.todo}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          aria-label="Thêm khối gập (Dropdown)"
+          title="Dropdown: khối có tiêu đề, bấm để xổ / gập nội dung"
+          data-testid="doc-add-fold"
+          onMouseDown={keepBar}
+          onClick={() => {
+            // Dropdown mới mở luôn bảng nhỏ để nhập (đồng bộ 10, D4.1d).
+            const fold: DocBlock = { t: 'fold', title: 'Tiêu đề', body: '' };
+            const at = insertAtCaret(freshBlocks(), caret.current, fold).indexOf(fold);
+            insert.insert(fold);
+            if (at >= 0) setFoldOpen(at);
+          }}
+        >
+          {DOC_ICON.fold}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          aria-label="Thêm ngày"
+          aria-expanded={pop === 'date'}
+          title="Chèn ngày"
+          data-testid="doc-add-date"
+          onMouseDown={keepBar}
+          onClick={(e) => openPop('date', e.currentTarget)}
+        >
+          {DOC_ICON.date}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          data-testid="doc-add-hr"
+          aria-label="Thêm đường kẻ"
+          title="Thêm đường kẻ"
+          onMouseDown={keepBar}
+          onClick={() => insert.insert({ t: 'hr' })}
+        >
+          {DOC_ICON.hr}
+        </button>
+      </span>
+    </>
+  );
+
+  return (
+    <div
+      className={prefix}
+      style={style}
+      ref={rootRef}
+      data-doc-editor
+      data-head={head ? '1' : undefined}
+    >
+      <div
+        className={`${prefix}__bar`}
+        role="toolbar"
+        aria-label={`Thanh soạn của ${label}`}
+        data-onerow={oneRow ? '' : undefined}
+        data-more={oneRow && more ? '' : undefined}
+      >
+        {barStart}
+        {oneRow ? (
+          <span className={`${prefix}__strip`} ref={rowRef}>
+            {tools}
+          </span>
+        ) : (
+          tools
+        )}
+        {oneRow && spill && (
+          <button
+            type="button"
+            className={btn}
+            data-testid="doc-more"
+            aria-label={more ? 'Thu gọn công cụ' : 'Thêm công cụ'}
+            aria-expanded={more}
+            title={more ? 'Thu gọn công cụ' : 'Thêm công cụ'}
+            onMouseDown={keepBar}
+            onClick={() => setMore((v) => !v)}
+          >
+            …
+          </button>
+        )}
         {barEnd}
       </div>
       {/* Ô chọn tệp luôn có trong trang (ẩn) để chọn tệp xong vẫn chèn được khi bảng nhỏ đã đóng. */}

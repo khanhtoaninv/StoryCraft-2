@@ -377,6 +377,7 @@
       "properties": {
         "title": { "type": "string" }, "label": { "type": "string" },
         "plan": { "type": "string", "description": "Lesson plan: nội dung có định dạng như Note" },
+        "header": { "type": "boolean", "description": "đợt 20 (0.10.22): header chung của Task, Task chung, Lesson plan, Take note; chỉ course mới" },
         "shell": {
           "type": "object", "additionalProperties": false,
           "description": "khung chung; trường vắng mặt = theo theme (token lesson.*)",

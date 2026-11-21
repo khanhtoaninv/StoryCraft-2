@@ -1766,3 +1766,98 @@ div.lt-lesson__title {
 .lt-layer[data-ts] {
   font-size-adjust: 0.546;
 }
+
+/* Đợt 20 (0.10.22): header chung của khung bài học (course mới): Task, Task chung, Lesson plan, Take note.
+   Cao, đệm, gạch dưới, màu đặt bằng style từ token theme. */
+.lt-lesson__header {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.lt-lesson__taskmenu--head {
+  position: static;
+  margin-left: auto;
+  flex: none;
+}
+.lt-head__tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.lt-head__tag > svg {
+  height: 100%;
+  width: auto;
+}
+.lt-head__name {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.lt-noteed[data-head] > .lt-noteed__bar {
+  flex-wrap: nowrap;
+  height: var(--ne-bar);
+  min-height: var(--ne-bar);
+  padding: 0 var(--ne-headr) 0 var(--ne-headl);
+}
+.lt-noteed[data-head] > .lt-noteed__bar[data-more] {
+  flex-wrap: wrap;
+  height: auto;
+  padding-top: calc((var(--ne-bar) - var(--ne-ctl)) / 2);
+  padding-bottom: calc((var(--ne-bar) - var(--ne-ctl)) / 2);
+}
+.lt-noteed[data-head] .lt-noteed__status {
+  white-space: nowrap;
+}
+.lt-noteed__strip,
+.lt-shared__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.lt-noteed__strip {
+  gap: var(--ne-gap);
+}
+.lt-noteed__bar[data-more] .lt-noteed__strip,
+.lt-shared__head[data-more] .lt-shared__row {
+  flex-wrap: wrap;
+}
+.lt-noteed__strip > [data-spill],
+.lt-shared__row > [data-spill] {
+  visibility: hidden;
+}
+.lt-shared__head {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.lt-shared__head[data-more] {
+  height: auto !important;
+  min-height: var(--lt-head-h);
+}
+.lt-shared__head .lt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  cursor: pointer;
+}
+.lt-shared__head .lt-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

@@ -1,6 +1,7 @@
 // Lệnh soạn phần tương tác (mốc 5): trigger, biến, hiệu ứng, âm khi bấm, layer media.
 // Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
 import { lessonOf, newLayer, newLayerOfKind, syncTaskRoots } from '../core/courseOps';
+import { usesTypeScale } from '../core/typeScale';
 import { newId } from '../core/ids';
 import { kindRoom, layerKind } from '../core/layerKinds';
 import { draftLayer, draftSlide } from '../core/store';
@@ -314,7 +315,12 @@ export function addLayerOfKind(kind: LayerKind) {
   if (spec.parent) return;
   if (kindRoom(store.slide.layers, kind) < 1)
     return toast(`Slide này đã có layer ${spec.label} (tối đa ${spec.max}).`, 'warn');
-  const layer = newLayerOfKind(kind, store.course.frame, store.slide.layers.length);
+  const layer = newLayerOfKind(
+    kind,
+    store.course.frame,
+    store.slide.layers.length,
+    usesTypeScale(store.course.theme),
+  );
   if (
     editSlide('Thêm layer', (sl) => {
       sl.layers.push(layer);

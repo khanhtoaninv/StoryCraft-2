@@ -289,6 +289,8 @@ export interface LessonData {
   /** Lesson plan: nội dung có định dạng như Note (src/lecture/doc.ts). */
   plan?: string;
   shell?: LessonShell;
+  /** Đợt 20: bài học có header chung (course mới, ghi khi tạo bài học trong course có thang chữ). */
+  header?: boolean;
 }
 /** Dữ liệu riêng của layer Task (`kind = "task"`, SPEC §6.3). */
 export interface TaskData {
