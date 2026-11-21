@@ -24,7 +24,7 @@ Thứ tự: chạy test `0.10.14` cho xanh trước; rồi 3 lần code giao di�
 3. **`0.10.17` vùng riêng:** `panel.css` (đầu Panel có badge, chân Xóa / Về theme / Áp dụng), `toolbar.css`, `QuickMenu`, `stage.css` (khung chọn viền sáng, tay nắm, nhãn cỡ, đường gióng), `trashbar.css`, `home.css`, thư viện, `player.css`. Không đụng `lecture.css`, `card.css`, `quiz.css`.
 - **Kiểm:** sửa `tokens.test.ts` (tên token mới, tương phản `onPrimary`/`primary`, `textMuted` trên `surfaceAlt`), `e2e/m4-theme.spec.ts:130` (đang so `#0d9488`); kiểm mới `e2e/ui-soft-mono.spec.ts` (nút chính bo pill đúng màu, khe 8 giữa khối, vòng tiêu điểm khi Tab, khung chọn viền sáng, đổi theme bài giảng không đổi UI app, chữ ≥ 12 px, mỗi vùng một nút chính; sáng và tối); ảnh chụp sáng / tối so với bản mẫu. Rủi ro: kiểm đo vị trí (kéo thả, cây Layer, thanh trên) lệch do hàng 28 → 32 và khe 8.
 
-## Đợt 0.10.14: sửa lỗi giao diện Ghim cạnh và hai kiểm trình duyệt đỏ của 0.10.13 (phiên 35, 21/11/2026; lệnh "Code đi, sửa lỗi giao diện và hai test"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
+## Đợt 0.10.14: sửa lỗi giao diện Ghim cạnh và hai kiểm trình duyệt đỏ của 0.10.13 (phiên 35, 21/11/2026; lệnh "Code đi, sửa lỗi giao diện và hai test"; ĐÃ CODE; ĐÃ CHẠY TEST phiên 36: đơn vị 656/656, trình duyệt 570/570; `tsc -b`, `eslint`, `prettier` sạch)
 Nguồn: tự kiểm bằng ảnh chụp bản `0.10.13` (doc kiểm tay đợt 8–10, mục "Claude tự kiểm bằng ảnh chụp"). Không đổi schema.
 - **Thanh công cụ Task chung đè bài đọc (`SharedView.tsx`):** thanh đặt ở dải riêng dưới đáy khung; nội dung và vùng cắt dừng trên dải này.
 - **Ghim cạnh bóp Task (`pinBoxes`):** Task chung 40 %, Task 60 % (trước chia đôi), để Task nhiều cột / thẻ (True / False) không bị cắt. Bài đọc dài vẫn cuộn.
