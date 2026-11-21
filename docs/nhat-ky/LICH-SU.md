@@ -4,8 +4,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 ## Thảo luận sau đóng phiên 39 (21/11/2026; CHƯA CODE; chờ lệnh "code" cho `0.10.26`)
 - **Người dùng (1):** chỉnh Quick menu của **Khung hình (ảnh)**, **nút Audio** và **Text** khi nằm **trong card** cho giống Quick menu của chính các đối tượng đó khi là khối độc lập (`imageItems`, `previewItem` / audio, `textItems` ở `src/app/quickItems.tsx`; hiện card dùng `cardItems` / `quizCardItems` / `partItems`). Riêng Text trong card: **chỉ không cho chỉnh cỡ chữ** (−A, A, +A / vai trò chữ); các mục khác giống Text độc lập.
-- **Người dùng (2):** icon trong Quick menu khối Text: các icon "khối đặc" và "khối rỗng" (nền khung chữ có / không nền) đổi thành **hình khối đặc và hình khối rỗng có chữ T ở trong** cho trực quan.
-- Điểm cần xác nhận: xem tin trả lời cùng phiên.
+- **Người dùng (2), đã làm rõ bằng ảnh:** là hai nút trên thanh định dạng chữ khi sửa Text (`src/app/Stage.tsx` ~dòng 495–512): "Ô số đặc" (`tag-box`, hiện ký tự ①) và "Ô số viền" (`tag-outline`, hiện ◻1) tạo chữ **đặc nền** và **rỗng nền**. Đổi hai nút thành **icon hình khối đặc và khối rỗng, có chữ T ở trong**. Nút "(a)" (ô đáp án) giữ nguyên.
+- Còn chờ xác nhận: phạm vi (1) ở trên (Quiz Card và mọi phần chữ trong card, hay chỉ Content Card).
 
 ## Đợt 0.10.25: header khi soạn cùng nền khung + tên Task, Tiêu đề 1, sửa 2 kiểm đỏ (phiên 39, 21/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
 - **Header khi soạn:** bỏ lớp mờ phủ header; vẽ cùng thanh header như khi dạy (nền trong suốt = nền khung, gạch dưới `line`, `pointer-events: none`) kèm tên Task hiện hành; Lesson plan / Take note đang soạn thì không có tên. Course cũ (không header) vẫn giữ vùng mờ quanh menu nổi.
