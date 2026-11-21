@@ -74,9 +74,8 @@ Việc làm:
 3. Viết kiểm mới / sửa kiểm cũ như trên; chỉ chạy khi có lệnh "chạy test".
 4. Commit cục bộ (dòng cuối `0.10.24`, rồi `Test:`); không đẩy cho đến lệnh "đẩy git" / "đóng phiên".
 
-## Điểm cần xác nhận trước khi code
+## Đã xác nhận (người dùng, phiên 39)
 
-1. **Task chung** (`SharedView`): có đổi giống Task (bỏ hộp nhận diện, chỉ còn tên) hay chỉ đổi nền header trong suốt?
-2. **Quiz Card, ảnh đáp án:** bấm ảnh vẫn là chọn đáp án; phóng ảnh qua nút nhỏ ở góc ảnh. Đồng ý không, hay muốn cách khác?
-3. **Ảnh đầu câu hỏi của Quiz** (ảnh lớn phía trên) và ảnh của Content Card: bấm là phóng (mặc định) cho cả hai?
-4. Hai ảnh minh họa header tôi **chưa xem được** (chỉ thấy ảnh Quiz). Nếu có chi tiết ngoài mô tả bằng lời (vị trí tên, khoảng cách), gửi lại ảnh header.
+- **Ảnh đáp án Quiz:** bấm ảnh vẫn là chọn đáp án; phóng ảnh qua nút nhỏ ở góc ảnh; **nút này chỉ có ở ảnh đáp án**.
+- **Ảnh đầu câu hỏi Quiz, ảnh Content Card, ảnh trong phần nội dung chung của các Quiz:** bấm là phóng (mặc định bật).
+- Còn chờ: Task chung (đổi giống Task hay chỉ nền trong suốt); người dùng xem ảnh minh họa của tôi để xác nhận hiểu đúng header và nút phóng.
