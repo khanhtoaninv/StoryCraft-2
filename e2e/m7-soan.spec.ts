@@ -17,7 +17,7 @@ import {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động không có kiểu ở phía kiểm */
 
-test.use({ viewport: { width: 1600, height: 900 } });
+test.use({ viewport: { width: 1600, height: 1000 } });
 
 const panel = (page: Page) => page.getByTestId('panel');
 const layers = (page: Page) => page.getByTestId('sb-layers');

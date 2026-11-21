@@ -797,7 +797,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 13. **Quick menu** (§8.4.1) là thành phần UI của app: dùng token UI, vùng bấm ≥ 24 px, tiêu điểm bàn phím rõ, đóng bằng Esc.
 
 ### 9.3 Bộ token UI (tối thiểu)
-`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.surfaceHover`, `ui.border`, `ui.borderStrong`, `ui.text`, `ui.textMuted`, `ui.primary`, `ui.onPrimary`, `ui.accent`, `ui.accentSoft`, `ui.danger`, `ui.dangerSoft`, `ui.warning`, `ui.focus` (bằng `ui.accent`), `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md/lg/pill`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.shadow`, `ui.shadowPop`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token màu có giá trị sáng và tối; giá trị cụ thể ở skill `storycraft-soft-mono`.
+`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.surfaceHover`, `ui.border`, `ui.borderStrong`, `ui.text`, `ui.textMuted`, `ui.primary`, `ui.onPrimary`, `ui.accent`, `ui.accentSoft`, `ui.onAccent` (chữ trên nền nhấn), `ui.danger`, `ui.dangerSoft`, `ui.onDanger` (chữ trên nút xóa), `ui.halo` (viền sáng quanh khung chọn), `ui.scrim` (lớp mờ sau hộp thoại), `ui.warning`, `ui.focus` (bằng `ui.accent`), `ui.selection`; `ui.space.1…6`; `ui.radius.xs/sm/md/lg/pill`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH` (32), `ui.ctlH` (28: nút và ô trong Panel và Quick menu; Panel giữ hàng 28 và rộng mặc định 320), `ui.gap` (8); `ui.shadow`, `ui.shadowPop`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token màu có giá trị sáng và tối; giá trị cụ thể ở skill `storycraft-soft-mono`.
 
 ---
 

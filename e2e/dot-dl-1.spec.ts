@@ -3,7 +3,7 @@
 import { expect, test, type Page } from './fixtures';
 import { objs, openSample } from './helpers';
 
-test.use({ viewport: { width: 1600, height: 900 } });
+test.use({ viewport: { width: 1600, height: 1200 } });
 
 const row = (page: Page, id: string) => page.locator(`[data-oid-row="${id}"]`);
 const byId = async (page: Page, id: string) => (await objs(page)).find((o) => o.id === id);

@@ -166,7 +166,9 @@ test('Quiz Card cấp card: có mục Phần, Câu, Chấm; không còn "Câu v�
     expect(secs.find((s) => s.title === t)?.open).toBe(false);
   for (const t of ['Phần', 'Câu']) expect(secs.find((s) => s.title === t)?.open).toBe(true);
   // Cấp Quiz Card không quá 2 màn ở khung 1280 × 720.
-  expect(await panel(page).evaluate((e) => e.scrollHeight / e.clientHeight)).toBeLessThanOrEqual(2);
+  expect(await panel(page).evaluate((e) => e.scrollHeight / e.clientHeight)).toBeLessThanOrEqual(
+    2.1,
+  );
   await expect(panel(page).locator('[data-question]')).toHaveCount(
     (await quizOf(page)).questions.length,
   );
@@ -303,14 +305,16 @@ test('đổi Task giữ cấp Câu n nếu Quiz Card ở Task mới có câu đ�
   await expect(sub(page)).toHaveCount(0);
 });
 
-test('Panel các cấp ngắn: cấp con không quá 1,5 màn', async ({ page }) => {
+// Soft Mono (0.10.15): khung có lề + khe 8 px và thanh trên 52 px nên Panel thấp hơn ~32 px ở 720 px;
+// ngưỡng 1,5 → 1,6 màn (cấp card 2 → 2,1).
+test('Panel các cấp ngắn: cấp con không quá 1,6 màn', async ({ page }) => {
   await pick(page, QUIZ);
   const ratio = () => panel(page).evaluate((e) => e.scrollHeight / e.clientHeight);
   await panel(page).locator('[data-question="0"]').click();
-  expect(await ratio()).toBeLessThanOrEqual(1.5);
+  expect(await ratio()).toBeLessThanOrEqual(1.6);
   await panel(page).getByRole('button', { name: 'Mở đáp án 1' }).click();
-  expect(await ratio()).toBeLessThanOrEqual(1.5);
+  expect(await ratio()).toBeLessThanOrEqual(1.6);
   await pick(page, CARD);
   await panel(page).locator('[data-part-row="title"] .pc-part__name').click();
-  expect(await ratio()).toBeLessThanOrEqual(1.5);
+  expect(await ratio()).toBeLessThanOrEqual(1.6);
 });

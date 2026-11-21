@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.10.15–0.10.17: chuyển UI app sang Soft Mono (phiên 36, 21/11/2026; lệnh "Code tất cả các đợt để thực hiện chuyển đổi ui cho app"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier`, `vite build` sạch)
+## Đợt 0.10.15–0.10.17: chuyển UI app sang Soft Mono (phiên 36, 21/11/2026; lệnh "Code tất cả các đợt để thực hiện chuyển đổi ui cho app"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 658/658, trình duyệt 580/580; ĐÃ DUYỆT 6 tự quyết, đã áp `SPEC.md` §9.3 và skill)
 Theo kế hoạch đã duyệt ở mục "Phiên 36" bên dưới; 3 commit, mỗi đợt một số phiên bản.
 - **`0.10.15` token / font / khung:** `src/ui/tokens.css` theo SPEC §9.3 bản 2.3 (thêm `primary`, `onPrimary`, `surfaceHover`, `borderStrong`, `accentSoft`, `dangerSoft`, `onAccent`, `scrim`, `shadowPop`, `radius-xs/lg/pill`, `gap`, `ctlH`, `size-lg`; bỏ `accentStrong`, `accentText`; `focus` = `accent`; `rowH` 32, `topH` 52, `dur` 150 ms; màu loại text / card / quiz / image theo skill). Inter (`@fontsource-variable/inter` 5.2.8) thay Plus Jakarta (gỡ gói). Khung: `.shell` nền `bg`, lề + khe 8; thanh trên, thanh bên, khối giữa, Panel là khối nổi bo 14; vạch kéo đổi rộng nằm trong khe 8 (di chuột hiện vạch nhấn 2 px); sân khấu nền `surfaceAlt`; thanh bên hàng 32, bo 8, mục chọn nền `selection` + đậm 600; tiêu đề mục (`region-title`, Trash) viết thường, đậm 500.
 - **`0.10.16` thành phần chung (`src/ui/ui.css`):** nút pill (trong suốt / `--soft` / `--line` / `--primary` / `--danger` / `--danger-line`), nút chỉ icon tròn, nút bật nền `primary`; ô nhập / ô số / ô màu nền xám không viền, di chuột `borderStrong`, đang gõ viền nhấn + vòng 3 px `accentSoft`; ô tick / radio tự vẽ (16, bo 4, bật nền `primary`); công tắc pill 36 × 20; nhóm chọn dạng rãnh xám, mục chọn viên sáng; tiêu đề `Section` viết thường; menu bo 12 + `shadowPop`, mục 30 bo 8, mục xóa nền `dangerSoft` khi di chuột; hộp thoại bo 16, đệm 20, tiêu đề 16 đậm 600; toast pill nền `primary`; chấm chỉnh riêng 6 px. Nút Hủy / phụ của hộp thoại và "Xem trước" là nút phụ, nút Theme là nút viền.
@@ -15,7 +15,10 @@ Theo kế hoạch đã duyệt ở mục "Phiên 36" bên dưới; 3 commit, m�
 4. Thêm token `onAccent` (chữ trên nền nhấn: nhãn cỡ, số đo), `onDanger` (chữ trên nút xóa: trắng / tối ở chế độ tối vì đỏ tối nhạt), `halo` (trắng cả hai chế độ), `scrim` (lớp mờ sau hộp thoại), `ctlH`, `gap`.
 5. Nhãn cỡ vẫn nằm trên khung chọn như cũ (skill ghi "dưới"): tránh đè tay nắm dưới và thanh Quick menu.
 6. Nút Quick menu đang mở bảng (`aria-expanded`) nền `surfaceHover`; nút bật (`aria-pressed`) nền `primary`.
-### Đề nghị sửa đặc tả
+### Sửa kiểm sau lần chạy test đầu (9 đỏ → 0)
+- Hình học đổi (thanh trên 52, hàng 32, lề + khe 8): `dot-dl-1` và `m7-soan` kéo thả hàng cuối ra ngoài vùng nhìn (tăng cao cửa sổ kiểm 900 → 1000 / 1200); `m7-card-cap` ngưỡng độ dài Panel 1,5 → 1,6 màn và 2 → 2,1 (Panel thấp hơn ~32 px).
+- `kiem-tay-4`: nút ⋯ nay là nút nền xám (kiểm nền, không kiểm viền). `m4-theme`: che thêm vùng sân khấu (mép dưới khung slide ở điểm ảnh lẻ) và so ảnh bằng `toMatchSnapshot` ngưỡng 0,02 (bỏ lệch 1–3 / 255 ở mép bo góc).
+### Đề nghị sửa đặc tả (ĐÃ DUYỆT, ĐÃ ÁP)
 - §9.3 / skill: ghi thêm `onAccent`, `onDanger`, `halo`, `scrim`, `ctlH`; ghi Panel giữ hàng 28 và rộng 320; nhãn cỡ đặt trên khung chọn; ô màu Quick menu hình chữ nhật.
 - Lịch sử: `0.10.15`, `0.10.16`, `0.10.17` Soft Mono (chưa chạy test).
 

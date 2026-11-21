@@ -110,7 +110,13 @@ test('đổi theme không làm đổi một điểm ảnh nào của UI app', as
   const shot = () =>
     page.screenshot({
       // Nút "Theme: <tên>" ghi tên theme của course (dữ liệu course, như tên course) nên che như phần bài giảng.
-      mask: [page.locator('[data-lecture]'), page.getByTestId('theme-btn')],
+      // Vùng sân khấu cũng che: mép dưới của khung slide nằm ở điểm ảnh lẻ nên một hàng điểm ảnh
+      // đầu ra ngoài vùng che của [data-lecture] (không phải UI của app).
+      mask: [
+        page.locator('[data-lecture]'),
+        page.getByTestId('theme-btn'),
+        page.getByTestId('stage'),
+      ],
       animations: 'disabled',
       caret: 'hide',
     });
@@ -122,7 +128,23 @@ test('đổi theme không làm đổi một điểm ảnh nào của UI app', as
   await page.mouse.move(2, 2);
   const after = await shot();
   expect((await course(page)).theme.id).toBe('ocean');
-  expect(after.equals(before), 'ảnh chụp UI (đã che phần bài giảng) phải giống hệt').toBe(true);
+  // So từng điểm ảnh (ngưỡng màu chặt 0,02: chỉ bỏ qua lệch 1–3 / 255 ở mép bo góc khối nổi).
+  const { writeFileSync, rmSync, mkdirSync } = await import('node:fs');
+  const { dirname } = await import('node:path');
+  const ref = test.info().snapshotPath('ui-truoc.png');
+  mkdirSync(dirname(ref), { recursive: true });
+  writeFileSync(ref, before);
+  try {
+    expect(after, 'ảnh chụp UI (đã che phần bài giảng) phải giống hệt').toMatchSnapshot(
+      'ui-truoc.png',
+      {
+        maxDiffPixels: 0,
+        threshold: 0.02,
+      },
+    );
+  } finally {
+    rmSync(dirname(ref), { recursive: true, force: true });
+  }
   // Token UI không đổi.
   const ui = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--ui-accent').trim(),

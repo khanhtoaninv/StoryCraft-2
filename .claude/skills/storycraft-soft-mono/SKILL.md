@@ -38,7 +38,7 @@ Bản mẫu trực quan: `references/ban-mau.html` (artifact `https://claude.ai/
 - Bo: `radius-sm` 6 (ô tick 4, tay nắm 3), `radius-md` 10 (ô nhập), `radius-lg` 14 (khối), `radius-pill` 999 (nút, badge, ô tìm, Quick menu); menu và hộp thoại 12 / 16; mục trong danh sách / menu 8.
 - Khoảng: `space-1…6` = 4 / 8 / 12 / 16 / 24 / 32; khe giữa khối và lề ngoài 8; đệm Panel 14.
 - Chữ: **Inter** (dự phòng `system-ui`), cỡ 12 / 13 / 14 / 16, đậm 400 / 500 / 600 / 700; dòng 1,45; số trong ô và cột dùng `tabular-nums`. Không chữ dưới 12 px.
-- Hàng `rowH` 32 px. Mã màu chỉ ở `tokens.css` (có kiểm tự động).
+- Hàng `rowH` 32 px; trong Panel và Quick menu `ctlH` 28 px (Panel giữ hàng 28, rộng mặc định 320, kéo 240–480). Token thêm: `onAccent`, `onDanger`, `halo`, `scrim`, `gap`. Mã màu chỉ ở `tokens.css` (có kiểm tự động).
 
 ## Bố cục trình soạn
 - Lưới: thanh trên cao 52 px trải ngang; dưới là thanh bên 240 px, canvas co giãn, Panel 280 px. Mỗi vùng là một **khối nổi** (`surface`, viền 1 px `border`, bo 14) trên nền `bg`, khe 8 px. Rộng tối thiểu 1280 px.
@@ -63,7 +63,7 @@ Bản mẫu trực quan: `references/ban-mau.html` (artifact `https://claude.ai/
 - **Tiêu đề mục:** 12 px `textMuted` đậm 500, viết thường như chữ thường ("Scene", "Layer"); không chữ hoa.
 - **Panel:** đầu Panel = chấm loại + tên (14 đậm) + badge dạng + badge "Theo theme" / "Chỉnh riêng" sát phải. Ô hai cột cách 10. Nhóm cách nhau đường chia 1 px tràn mép. Hàng công tắc cao ≥ 28, nhãn trái, điều khiển phải. Chân Panel: Xóa (trái), Về theme (phụ), Áp dụng (chính, sát phải).
 - **Menu chuột phải:** rộng ~240, đệm 4, bo 12, `shadowPop`; mục có icon, phím tắt 12 px `textMuted` sát phải; mục xóa chữ `danger`, ngăn bằng đường chia, nhãn có "…".
-- **Quick menu:** thanh pill nổi trên đối tượng, đệm 4, `shadowPop`; nút trong suốt 28; ô màu tròn 14 trước nhãn; ngăn nhóm bằng đường 1 px; đóng bằng Esc.
+- **Quick menu:** thanh pill nổi trên đối tượng, đệm 4, `shadowPop`; nút trong suốt 28; ô màu chữ nhật 13 × 11 trước nhãn (như đồng bộ 10); ngăn nhóm bằng đường 1 px; đóng bằng Esc.
 - **Hộp thoại:** rộng ≤ 400, đệm 20, bo 16, `shadowPop`; tiêu đề 16 đậm 600 dạng câu hỏi ("Xóa layer "Thẻ từ"?"); thân 14 `textMuted` nói rõ hậu quả; nút phải: Hủy (phụ) + xác nhận. Xóa luôn qua hộp này (SPEC §8.8).
 - **Thông báo nhanh:** pill nền `primary`, chữ `onPrimary`, nút "Hoàn tác" viền theo màu chữ.
 - **Cảnh báo tại chỗ:** khung nhỏ có icon `warning`, tiêu đề 13 đậm, mô tả 12.
@@ -71,7 +71,7 @@ Bản mẫu trực quan: `references/ban-mau.html` (artifact `https://claude.ai/
 ## Thao tác trên canvas
 - Khung chọn: viền 2 px `accent`, cách đối tượng 4 px, **thêm viền sáng 1 px trong và ngoài** để thấy trên mọi nền bài giảng.
 - Tay nắm: ô 10 px nền trắng viền 2 px `accent`, bo 3, ở bốn góc (thêm cạnh khi cần).
-- Nhãn cỡ: pill `accent` chữ trắng 11 px đậm 600 `tabular-nums`, dưới khung chọn.
+- Nhãn cỡ: pill `accent` chữ `onAccent` 12 px đậm 600 `tabular-nums`, nằm **trên** khung chọn (không đè tay nắm dưới và thanh Quick menu).
 - Đường gióng: nét đứt 1 px `accent`.
 - Trên canvas không dùng màu đen / trắng của UI làm tín hiệu chọn.
 

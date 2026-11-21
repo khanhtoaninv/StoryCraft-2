@@ -29,8 +29,8 @@ for (const width of [1024, 1100, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
-    // Nút ⋯ có viền thấy rõ; mở được menu có nhóm Giảm chuyển động.
-    await expect(more).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    // Nút ⋯ có nền xám (nút phụ) thấy rõ; mở được menu có nhóm Giảm chuyển động.
+    await expect(more).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await more.click();
     await expect(page.getByRole('menuitem', { name: /Giảm chuyển động: luôn giảm/ })).toBeVisible();
   });
