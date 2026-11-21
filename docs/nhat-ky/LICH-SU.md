@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Phiên 36: hệ thiết kế Soft Mono cho UI app (21/11/2026; thảo luận + skill, CHƯA CODE, không đổi phiên bản `0.10.14`)
+Nguồn: người dùng gửi 3 ảnh mẫu (bộ thành phần đơn sắc; trình soạn sáng / tối dạng khối nổi). Tôi đề xuất phương án, dựng bản mẫu (artifact `8JefxvphTKSteaMBByXmdg`), người dùng yêu cầu lập skill.
+- **Skill mới:** `.claude/skills/storycraft-soft-mono/` (`SKILL.md` + `references/ban-mau.html`). Trạng thái chờ duyệt; `storycraft-ui` vẫn hiện hành tới khi duyệt.
+- **Tự quyết (chờ duyệt):** tên "Soft Mono"; màu nhấn xanh `#0D99FF` (không dùng `#2563EB` vì trùng màu chính theme bài giảng mặc định) chỉ cho thao tác trên canvas và tiêu điểm; khung chọn có viền sáng hai bên; ô nhập có viền khi di chuột / gõ (tương phản ở chế độ tối); khe 8, bo khối 14 (vừa màn 1280); chữ Inter.
+
+### Đề nghị sửa đặc tả: §9 Hệ thiết kế UI của app (chờ duyệt)
+- §9.2 ý 1: bo 4–8 px → bo 6 / 10 / 14, nút và badge bo tròn hẳn; bố cục khối nổi trên nền xám, khe 8 px.
+- §9.2 ý 2: bỏ teal; khung app đơn sắc, nút chính `primary` (đen ở sáng, trắng ở tối); một màu nhấn xanh `#0D99FF` / `#3BADFF` chỉ cho khung chọn, tay nắm, đường gióng, tiêu điểm, chấm chỉnh riêng.
+- §9.2 ý 3: Plus Jakarta Sans → Inter; tiêu đề mục 12 px viết thường (bỏ chữ hoa).
+- §9.2 thêm: ô nhập nền xám không viền, viền hiện khi di chuột / gõ; mục chọn trong danh sách nền xám + chữ đậm; mỗi vùng một nút chính.
+- §9.3: bỏ `ui.accentStrong`, `ui.accentText`; thêm `ui.primary`, `ui.onPrimary`, `ui.surfaceHover`, `ui.borderStrong`, `ui.accentSoft`, `ui.dangerSoft`, `ui.radius.lg`, `ui.radius.pill`, `ui.shadowPop`.
+- §9.1: thay yêu cầu `design-system/storycraft/MASTER.md` bằng skill `storycraft-soft-mono` (thư mục `design-system/` chưa từng được tạo).
+- Khi duyệt: sửa `CLAUDE.md` (dòng nhắc skill `storycraft-ui`) và xóa skill cũ.
+
 ## Đợt 0.10.14: sửa lỗi giao diện Ghim cạnh và hai kiểm trình duyệt đỏ của 0.10.13 (phiên 35, 21/11/2026; lệnh "Code đi, sửa lỗi giao diện và hai test"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
 Nguồn: tự kiểm bằng ảnh chụp bản `0.10.13` (doc kiểm tay đợt 8–10, mục "Claude tự kiểm bằng ảnh chụp"). Không đổi schema.
 - **Thanh công cụ Task chung đè bài đọc (`SharedView.tsx`):** thanh đặt ở dải riêng dưới đáy khung; nội dung và vùng cắt dừng trên dải này.

@@ -1,0 +1,515 @@
+<title>StoryCraft UI mẫu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Bố cục: khối nổi trên nền xám, khe 8 px; khung app đơn sắc, một màu nhấn xanh cho thao tác trên canvas. */
+:root{
+  --ui-bg:#F4F4F5; --ui-surface:#FFFFFF; --ui-surfaceAlt:#F0F0F2; --ui-surfaceHover:#E7E7EA;
+  --ui-border:#E4E4E7; --ui-borderStrong:#D4D4D8;
+  --ui-text:#18181B; --ui-textMuted:#71717A;
+  --ui-primary:#18181B; --ui-onPrimary:#FFFFFF;
+  --ui-accent:#0D99FF; --ui-accentSoft:rgba(13,153,255,.14); --ui-halo:#FFFFFF;
+  --ui-selection:#E9E9EC;
+  --ui-danger:#DC2626; --ui-dangerSoft:#FEF2F2; --ui-warning:#EA580C;
+  --ui-shadow:0 1px 2px rgba(24,24,27,.04);
+  --ui-shadowPop:0 8px 24px rgba(24,24,27,.12),0 1px 3px rgba(24,24,27,.08);
+  --ui-kind-text:#2563EB; --ui-kind-card:#7C3AED; --ui-kind-quiz:#E11D48; --ui-kind-image:#0891B2;
+  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-pill:999px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --rowH:32px; --gap:8px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  /* Bài giảng: theme bài giảng mặc định, không đổi theo sáng / tối của app */
+  --lec-paper:#FFF9EE; --lec-ink:#1E293B; --lec-primary:#2563EB; --lec-card:#FFFFFF; --lec-line:#E7DCC8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ui-bg:#0A0A0B; --ui-surface:#18181B; --ui-surfaceAlt:#27272A; --ui-surfaceHover:#323238;
+  --ui-border:#2E2E33; --ui-borderStrong:#3F3F46;
+  --ui-text:#FAFAFA; --ui-textMuted:#A1A1AA;
+  --ui-primary:#FAFAFA; --ui-onPrimary:#18181B;
+  --ui-accent:#3BADFF; --ui-accentSoft:rgba(59,173,255,.18); --ui-halo:#0A0A0B;
+  --ui-selection:#2E2E33;
+  --ui-danger:#F87171; --ui-dangerSoft:rgba(248,113,113,.12); --ui-warning:#FB923C;
+  --ui-shadow:none; --ui-shadowPop:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2E2E33;
+  --ui-kind-text:#60A5FA; --ui-kind-card:#A78BFA; --ui-kind-quiz:#FB7185; --ui-kind-image:#22D3EE;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ui-bg:#0A0A0B; --ui-surface:#18181B; --ui-surfaceAlt:#27272A; --ui-surfaceHover:#323238;
+  --ui-border:#2E2E33; --ui-borderStrong:#3F3F46;
+  --ui-text:#FAFAFA; --ui-textMuted:#A1A1AA;
+  --ui-primary:#FAFAFA; --ui-onPrimary:#18181B;
+  --ui-accent:#3BADFF; --ui-accentSoft:rgba(59,173,255,.18); --ui-halo:#0A0A0B;
+  --ui-selection:#2E2E33;
+  --ui-danger:#F87171; --ui-dangerSoft:rgba(248,113,113,.12); --ui-warning:#FB923C;
+  --ui-shadow:none; --ui-shadowPop:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2E2E33;
+  --ui-kind-text:#60A5FA; --ui-kind-card:#A78BFA; --ui-kind-quiz:#FB7185; --ui-kind-image:#22D3EE;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--ui-bg);color:var(--ui-text);font-family:var(--font);font-size:13px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Thanh điều khiển của trang mẫu */
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1440px;margin:0 auto 12px}
+.head h1{font-size:16px;font-weight:600;margin:0}
+.head p{margin:2px 0 0;color:var(--ui-textMuted);font-size:12px}
+.seg{display:inline-flex;background:var(--ui-surfaceAlt);border-radius:var(--r-pill);padding:3px;gap:2px}
+.seg button{border:0;background:transparent;height:28px;padding:0 12px;border-radius:var(--r-pill);cursor:pointer;color:var(--ui-textMuted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ui-surface);color:var(--ui-text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px}
+.view{max-width:1440px;margin:0 auto}
+.scroll{overflow-x:auto;border-radius:16px}
+
+/* Nút */
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:var(--r-pill);border:1px solid transparent;
+  font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn.sm{height:28px;padding:0 12px}
+.btn-primary{background:var(--ui-primary);color:var(--ui-onPrimary)}
+.btn-primary:hover,.btn-primary.is-hover{opacity:.88}
+.btn-secondary{background:var(--ui-surfaceAlt)}
+.btn-secondary:hover,.btn-secondary.is-hover{background:var(--ui-surfaceHover)}
+.btn-outline{background:var(--ui-surface);border-color:var(--ui-border)}
+.btn-outline:hover,.btn-outline.is-hover{background:var(--ui-surfaceAlt)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover,.btn-ghost.is-hover{background:var(--ui-surfaceAlt)}
+.btn-danger{background:var(--ui-surface);border-color:var(--ui-border);color:var(--ui-danger)}
+.btn-danger:hover,.btn-danger.is-hover{background:var(--ui-dangerSoft)}
+.btn-danger-solid{background:var(--ui-danger);color:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.is-focus{outline:2px solid var(--ui-accent);outline-offset:2px}
+.ibtn{width:32px;height:32px;padding:0;justify-content:center;border-radius:var(--r-pill)}
+.ibtn.active{background:var(--ui-primary);color:var(--ui-onPrimary)}
+.group{display:inline-flex;border:1px solid var(--ui-border);border-radius:var(--r-pill);background:var(--ui-surface);overflow:hidden}
+.group .btn{border:0;border-radius:0}
+.group .btn+.btn{border-left:1px solid var(--ui-border)}
+
+/* Ô nhập */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.label{font-size:12px;color:var(--ui-textMuted);font-weight:500}
+.input{height:32px;border-radius:var(--r-md);background:var(--ui-surfaceAlt);border:1px solid transparent;padding:0 12px;width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color .15s,box-shadow .15s}
+.input::placeholder,.ph{color:var(--ui-textMuted)}
+.input:hover,.input.is-hover{border-color:var(--ui-borderStrong)}
+.input:focus,.input.is-focusIn{outline:none;border-color:var(--ui-accent);box-shadow:0 0 0 3px var(--ui-accentSoft);background:var(--ui-surface)}
+.input.is-error{border-color:var(--ui-danger)}
+textarea.input{height:64px;padding:8px 12px;resize:none}
+.err{font-size:12px;color:var(--ui-danger)}
+.search{position:relative}
+.search .input{padding-right:34px;border-radius:var(--r-pill)}
+.search svg{position:absolute;right:12px;top:8px;color:var(--ui-textMuted)}
+
+/* Badge, công tắc, ô tick */
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:500;background:var(--ui-surfaceAlt)}
+.badge.solid{background:var(--ui-primary);color:var(--ui-onPrimary)}
+.badge.warn{background:transparent;border:1px solid var(--ui-warning);color:var(--ui-warning)}
+.toggle{width:36px;height:20px;border-radius:var(--r-pill);background:var(--ui-borderStrong);position:relative;border:0;cursor:pointer;flex:none;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle[aria-checked="true"]{background:var(--ui-primary)}
+.toggle[aria-checked="true"]::after{transform:translateX(16px);background:var(--ui-onPrimary)}
+.check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ui-borderStrong);display:inline-grid;place-items:center;flex:none;cursor:pointer;background:var(--ui-surface)}
+.check.on{background:var(--ui-primary);border-color:var(--ui-primary);color:var(--ui-onPrimary)}
+.check svg{width:12px;height:12px;stroke-width:2.2}
+.radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ui-borderStrong);display:inline-block;flex:none}
+.radio.on{border:5px solid var(--ui-primary)}
+
+/* Khung app */
+.app{width:1280px;height:760px;display:grid;grid-template-columns:240px 1fr 280px;grid-template-rows:52px 1fr;gap:var(--gap);padding:var(--gap);
+  background:var(--ui-bg);border-radius:16px;border:1px solid var(--ui-border)}
+.block{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:var(--r-lg);box-shadow:var(--ui-shadow);min-width:0;min-height:0}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 10px 0 16px}
+.brand{font-weight:700;font-size:14px}
+.ver{font-size:12px;color:var(--ui-textMuted)}
+.crumb{color:var(--ui-textMuted);display:flex;gap:6px;align-items:center}
+.crumb b{color:var(--ui-text);font-weight:500}
+.spacer{flex:1}
+
+.side{display:flex;flex-direction:column;padding:12px 8px}
+.side .search{margin:0 4px 12px}
+.sec{font-size:12px;color:var(--ui-textMuted);font-weight:500;padding:8px 10px 4px}
+.row{display:flex;align-items:center;gap:10px;height:var(--rowH);padding:0 10px;border-radius:8px;cursor:pointer;transition:background .15s}
+.row:hover{background:var(--ui-surfaceAlt)}
+.row.sel{background:var(--ui-selection);font-weight:600}
+.row .n{margin-left:auto;font-size:12px;color:var(--ui-textMuted);font-variant-numeric:tabular-nums;font-weight:400}
+.row.sub{padding-left:38px;color:var(--ui-textMuted)}
+.row.sub.cur{color:var(--ui-text)}
+.dot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex:none}
+.side .foot{margin-top:auto}
+
+.canvas{display:flex;flex-direction:column;overflow:hidden}
+.tools{display:flex;align-items:center;gap:4px;padding:8px;border-bottom:1px solid var(--ui-border)}
+.sep{width:1px;height:20px;background:var(--ui-border);margin:0 6px}
+.zoom{margin-left:auto}
+.stage{flex:1;display:grid;place-items:center;background:var(--ui-surfaceAlt);position:relative}
+.slide{width:720px;height:405px;background:var(--lec-paper);border-radius:6px;position:relative;box-shadow:0 2px 12px rgba(0,0,0,.08);color:var(--lec-ink);font-family:'Nunito',var(--font)}
+.slide h2{position:absolute;left:40px;top:28px;margin:0;font-size:32px;font-weight:800}
+.obj{position:absolute;border-radius:12px}
+.flash{left:40px;top:110px;width:300px;height:220px;background:var(--lec-card);border:1px solid var(--lec-line);display:grid;place-items:center;color:#5B6677;font-size:13px}
+.quiz{left:400px;top:110px;width:280px;height:220px;background:var(--lec-primary);color:#fff;padding:20px;font-size:19px;line-height:1.5}
+.quiz .opt{display:flex;align-items:center;gap:8px;margin-top:4px}
+.quiz .opt i{width:24px;height:24px;border:2px solid #fff;border-radius:50%;display:inline-block}
+/* Khung chọn: màu nhấn + viền sáng để thấy trên mọi nền bài giảng */
+.selbox{position:absolute;inset:-4px;border:2px solid var(--ui-accent);border-radius:14px;box-shadow:0 0 0 1px #fff, inset 0 0 0 1px #fff;pointer-events:none}
+.h{position:absolute;width:10px;height:10px;background:#fff;border:2px solid var(--ui-accent);border-radius:3px}
+.h.tl{left:-6px;top:-6px}.h.tr{right:-6px;top:-6px}.h.bl{left:-6px;bottom:-6px}.h.br{right:-6px;bottom:-6px}
+.sizetag{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);background:var(--ui-accent);color:#fff;font:600 11px/1 var(--font);padding:4px 8px;border-radius:var(--r-pill);font-variant-numeric:tabular-nums}
+.guide{position:absolute;left:0;right:0;top:110px;border-top:1px dashed var(--ui-accent)}
+.qmenu{position:absolute;left:40px;top:60px;display:flex;gap:2px;padding:4px;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:var(--r-pill);box-shadow:var(--ui-shadowPop);font-family:var(--font);color:var(--ui-text);font-size:13px;align-items:center}
+.qmenu .btn{height:28px}
+.qmenu .ibtn{width:28px;height:28px}
+.sw{width:14px;height:14px;border-radius:50%;background:#FFFFFF;border:1px solid var(--ui-borderStrong)}
+
+.panel{display:flex;flex-direction:column;padding:14px;gap:12px;overflow:auto}
+.ph-head{display:flex;align-items:center;gap:8px}
+.ph-head b{font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hr{height:1px;background:var(--ui-border);margin:2px -14px}
+.line{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.mod{display:inline-flex;align-items:center;gap:6px}
+.mod::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ui-accent)}
+.pfoot{display:flex;gap:8px;margin-top:auto;align-items:center}
+.pfoot .btn-primary{margin-left:auto}
+
+/* Trang thành phần */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--gap)}
+.card{padding:20px;display:flex;flex-direction:column;gap:14px}
+.card h3{margin:0;font-size:14px;font-weight:600}
+.card .note{margin:-8px 0 0;color:var(--ui-textMuted);font-size:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cap{font-size:12px;color:var(--ui-textMuted);width:72px;flex:none}
+.tok{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;font-size:12px}
+.tok i{width:24px;height:24px;border-radius:6px;border:1px solid var(--ui-border);display:block}
+.tok code{color:var(--ui-textMuted);font-variant-numeric:tabular-nums}
+
+/* Menu, hộp thoại */
+.menu{width:240px;padding:4px;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:12px;box-shadow:var(--ui-shadowPop)}
+.menu .row{height:30px;gap:10px;font-weight:400}
+.menu .row.hov{background:var(--ui-surfaceAlt)}
+.menu .kbd{margin-left:auto;font-size:12px;color:var(--ui-textMuted)}
+.menu .row.danger{color:var(--ui-danger)}
+.menu .mhr{height:1px;background:var(--ui-border);margin:4px -4px}
+.dialog{width:min(100%,400px);padding:20px;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:16px;box-shadow:var(--ui-shadowPop);display:flex;flex-direction:column;gap:12px}
+.dialog h4{margin:0;font-size:16px;font-weight:600}
+.dialog p{margin:0;font-size:14px;color:var(--ui-textMuted)}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.toast{display:inline-flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--ui-primary);color:var(--ui-onPrimary);border-radius:var(--r-pill);box-shadow:var(--ui-shadowPop)}
+.toast .btn{height:26px;padding:0 10px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.85}
+.stagebox{background:var(--ui-surfaceAlt);border-radius:12px;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-checksq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m5 3 14 7-6 2-2 6z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+</svg>
+
+<div class="head">
+  <div>
+    <h1>StoryCraft · UI app (phương án đơn sắc mềm)</h1>
+    <p>Bản mẫu để duyệt, chưa phải mã của app. Khung app đổi sáng / tối; slide bài giảng giữ theme bài giảng.</p>
+  </div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="Trang">
+      <button id="tab-soan" data-tab="soan" aria-pressed="true">Trình soạn</button>
+      <button id="tab-tp" data-tab="thanh-phan" aria-pressed="false">Thành phần</button>
+      <button id="tab-menu" data-tab="menu-hop-thoai" aria-pressed="false">Menu, hộp thoại</button>
+    </div>
+    <div class="seg" role="group" aria-label="Sáng tối">
+      <button id="th-sys" data-th="" aria-pressed="true">Hệ thống</button>
+      <button id="th-light" data-th="light" aria-pressed="false">Sáng</button>
+      <button id="th-dark" data-th="dark" aria-pressed="false">Tối</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANG 1: TRÌNH SOẠN -->
+<section class="view" data-view="soan">
+ <div class="scroll">
+  <div class="app">
+    <header class="block topbar">
+      <span class="brand">StoryCraft</span><span class="ver">v0.11.1</span>
+      <span class="crumb">Bài 3 · Reading <span>›</span> <b>Scene 1</b></span>
+      <span class="spacer"></span>
+      <button class="btn btn-outline"><svg class="i"><use href="#i-undo"/></svg>Hoàn tác</button>
+      <button class="btn btn-secondary"><svg class="i"><use href="#i-eye"/></svg>Xem thử</button>
+      <button class="btn btn-primary">Dạy<svg class="i"><use href="#i-arrow"/></svg></button>
+    </header>
+
+    <aside class="block side">
+      <div class="search"><input class="input" id="q-slide" placeholder="Tìm slide, layer…"><svg class="i"><use href="#i-search"/></svg></div>
+      <div class="sec">Scene</div>
+      <div class="row"><svg class="i"><use href="#i-file"/></svg>Warm-up<span class="n">3</span></div>
+      <div class="row sel"><svg class="i"><use href="#i-book"/></svg>Reading 1<span class="n">2</span></div>
+      <div class="row sub cur">Slide 1</div>
+      <div class="row sub">Slide 2</div>
+      <div class="row"><svg class="i"><use href="#i-help"/></svg>Quiz cuối bài<span class="n">1</span></div>
+      <div class="sec" style="margin-top:8px">Layer</div>
+      <div class="row"><svg class="i"><use href="#i-type"/></svg>Tiêu đề<span class="dot" style="background:var(--ui-kind-text)"></span></div>
+      <div class="row sel"><svg class="i"><use href="#i-card"/></svg>Thẻ từ<span class="dot" style="background:var(--ui-kind-card)"></span></div>
+      <div class="row"><svg class="i"><use href="#i-checksq"/></svg>Câu hỏi<span class="dot" style="background:var(--ui-kind-quiz)"></span></div>
+      <div class="foot"><div class="row" style="color:var(--ui-textMuted)"><svg class="i"><use href="#i-trash"/></svg>Thùng rác</div></div>
+    </aside>
+
+    <main class="block canvas">
+      <div class="tools">
+        <button class="btn ibtn active" aria-label="Chọn" title="Chọn (V)"><svg class="i"><use href="#i-pointer"/></svg></button>
+        <button class="btn btn-ghost ibtn" aria-label="Chữ" title="Chữ (T)"><svg class="i"><use href="#i-type"/></svg></button>
+        <button class="btn btn-ghost ibtn" aria-label="Ảnh" title="Ảnh"><svg class="i"><use href="#i-image"/></svg></button>
+        <button class="btn btn-ghost ibtn" aria-label="Card" title="Card"><svg class="i"><use href="#i-card"/></svg></button>
+        <span class="sep"></span>
+        <span class="group"><button class="btn"><svg class="i"><use href="#i-layers"/></svg>Sắp xếp</button><button class="btn ibtn" aria-label="Mở menu sắp xếp"><svg class="i"><use href="#i-up"/></svg></button></span>
+        <span class="zoom"><button class="btn btn-secondary sm" style="font-variant-numeric:tabular-nums">100%</button></span>
+      </div>
+      <div class="stage">
+        <div class="slide">
+          <div class="guide"></div>
+          <h2>Daily routines</h2>
+          <div class="qmenu" aria-label="Quick menu">
+            <button class="btn btn-ghost sm"><span class="sw"></span>Nền</button>
+            <button class="btn btn-ghost sm"><svg class="i"><use href="#i-palette"/></svg>Màu nhấn</button>
+            <span class="sep" style="margin:0 2px"></span>
+            <button class="btn btn-ghost ibtn" aria-label="Nhân bản" title="Nhân bản"><svg class="i"><use href="#i-copy"/></svg></button>
+            <button class="btn btn-ghost ibtn" aria-label="Thêm" title="Thêm"><svg class="i"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="obj flash">Flashcard · 6 thẻ
+            <div class="selbox"><span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span></div>
+            <span class="sizetag">300 × 220</span>
+          </div>
+          <div class="obj quiz">Which word means “thức dậy”?
+            <div style="height:14px"></div>
+            <div class="opt"><i></i>wake up</div>
+            <div class="opt"><i></i>sleep</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="block panel">
+      <div class="ph-head"><span class="dot" style="background:var(--ui-kind-card);margin:0"></span><b>Card</b><span class="badge">Flashcard</span><span class="spacer"></span><span class="badge solid">Theo theme</span></div>
+      <div class="field"><label class="label" for="p-dang">Dạng</label><div class="input" id="p-dang" tabindex="0">Lật thẻ<svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="grid2">
+        <div class="field"><label class="label" for="p-so">Số thẻ</label><input class="input" id="p-so" value="6"></div>
+        <div class="field"><label class="label mod" for="p-bo">Bo góc</label><input class="input" id="p-bo" value="20"></div>
+      </div>
+      <div class="field"><label class="label" for="p-note">Ghi chú</label><textarea class="input" id="p-note" placeholder="Ghi chú cho giáo viên…"></textarea></div>
+      <div class="hr"></div>
+      <div class="line">Xáo thẻ khi dạy<button class="toggle" role="switch" aria-checked="true" aria-label="Xáo thẻ khi dạy"></button></div>
+      <div class="line">Âm khi lật<button class="toggle" role="switch" aria-checked="false" aria-label="Âm khi lật"></button></div>
+      <div class="line">Hiện số thứ tự<span class="check on" role="checkbox" aria-checked="true" tabindex="0"><svg class="i"><use href="#i-check"/></svg></span></div>
+      <div class="hr"></div>
+      <p style="margin:0;font-size:12px;color:var(--ui-textMuted)">Chấm xanh cạnh "Bo góc": ô chỉnh riêng.</p>
+      <div class="pfoot">
+        <button class="btn btn-danger sm"><svg class="i"><use href="#i-trash"/></svg>Xóa</button>
+        <button class="btn btn-secondary sm">Về theme</button>
+        <button class="btn btn-primary sm">Áp dụng</button>
+      </div>
+    </aside>
+  </div>
+ </div>
+</section>
+
+<!-- TRANG 2: THÀNH PHẦN -->
+<section class="view" data-view="thanh-phan" hidden>
+ <div class="sheet">
+  <div class="block card">
+    <h3>Nút</h3>
+    <p class="note">Mỗi vùng một nút chính. Cao 32 px, trong Panel 28 px. Bo tròn hẳn.</p>
+    <div class="wrap"><span class="cap">Thường</span>
+      <button class="btn btn-primary">Dạy<svg class="i"><use href="#i-arrow"/></svg></button>
+      <button class="btn btn-secondary">Xem thử</button>
+      <button class="btn btn-outline">Hoàn tác</button>
+      <button class="btn btn-ghost">Hủy</button>
+      <button class="btn btn-danger"><svg class="i"><use href="#i-trash"/></svg>Xóa</button></div>
+    <div class="wrap"><span class="cap">Di chuột</span>
+      <button class="btn btn-primary is-hover">Dạy</button>
+      <button class="btn btn-secondary is-hover">Xem thử</button>
+      <button class="btn btn-outline is-hover">Hoàn tác</button>
+      <button class="btn btn-ghost is-hover">Hủy</button>
+      <button class="btn btn-danger is-hover">Xóa</button></div>
+    <div class="wrap"><span class="cap">Tiêu điểm</span>
+      <button class="btn btn-primary is-focus">Dạy</button>
+      <button class="btn btn-outline is-focus">Hoàn tác</button>
+      <span class="cap" style="width:auto">Khóa</span>
+      <button class="btn btn-primary" disabled>Dạy</button>
+      <button class="btn btn-secondary" disabled>Xem thử</button></div>
+    <div class="wrap"><span class="cap">Icon, nhóm</span>
+      <button class="btn ibtn active" aria-label="Chọn"><svg class="i"><use href="#i-pointer"/></svg></button>
+      <button class="btn btn-ghost ibtn" aria-label="Chữ"><svg class="i"><use href="#i-type"/></svg></button>
+      <button class="btn btn-secondary ibtn" aria-label="Thêm"><svg class="i"><use href="#i-plus"/></svg></button>
+      <span class="group"><button class="btn">Sắp xếp</button><button class="btn ibtn" aria-label="Mở"><svg class="i"><use href="#i-up"/></svg></button></span></div>
+  </div>
+
+  <div class="block card">
+    <h3>Ô nhập</h3>
+    <p class="note">Nền xám, không viền. Viền hiện khi di chuột; khi gõ có viền và vòng màu nhấn.</p>
+    <div class="grid2">
+      <div class="field"><span class="label">Thường</span><div class="input"><span class="ph">Tên bài</span></div></div>
+      <div class="field"><span class="label">Di chuột</span><div class="input is-hover"><span class="ph">Tên bài</span></div></div>
+      <div class="field"><span class="label">Đang gõ</span><div class="input is-focusIn">Daily routines|</div></div>
+      <div class="field"><span class="label">Lỗi</span><div class="input is-error">120</div><span class="err">Bo góc tối đa 60.</span></div>
+    </div>
+    <div class="search"><input class="input" id="q-demo" placeholder="Tìm slide, layer…"><svg class="i"><use href="#i-search"/></svg></div>
+    <div class="field"><label class="label" for="ta-demo">Ghi chú (thử gõ)</label><textarea class="input" id="ta-demo" placeholder="Ghi chú cho giáo viên…"></textarea></div>
+  </div>
+
+  <div class="block card">
+    <h3>Badge, công tắc, ô tick</h3>
+    <div class="wrap"><span class="badge solid">Theo theme</span><span class="badge">Flashcard</span><span class="badge warn">Chữ nhỏ khi chiếu</span><span class="label mod">Chỉnh riêng</span></div>
+    <div class="wrap">
+      <button class="toggle" role="switch" aria-checked="true" aria-label="Bật"></button>
+      <button class="toggle" role="switch" aria-checked="false" aria-label="Tắt"></button>
+      <span class="check on" role="checkbox" aria-checked="true" tabindex="0"><svg class="i"><use href="#i-check"/></svg></span>
+      <span class="check" role="checkbox" aria-checked="false" tabindex="0"></span>
+      <span class="radio on"></span><span class="radio"></span>
+    </div>
+    <p class="note" style="margin:0">Bấm công tắc để thử.</p>
+  </div>
+
+  <div class="block card">
+    <h3>Danh sách</h3>
+    <p class="note">Hàng 32 px. Chọn: nền xám, chữ đậm. Màu loại luôn kèm icon.</p>
+    <div>
+      <div class="sec" style="padding-left:10px">Layer</div>
+      <div class="row"><svg class="i"><use href="#i-type"/></svg>Thường<span class="dot" style="background:var(--ui-kind-text)"></span></div>
+      <div class="row" style="background:var(--ui-surfaceAlt)"><svg class="i"><use href="#i-image"/></svg>Di chuột<span class="dot" style="background:var(--ui-kind-image)"></span></div>
+      <div class="row sel"><svg class="i"><use href="#i-card"/></svg>Đang chọn<span class="dot" style="background:var(--ui-kind-card)"></span></div>
+      <div class="row" style="opacity:.45"><svg class="i"><use href="#i-checksq"/></svg>Bị khóa<span class="dot" style="background:var(--ui-kind-quiz)"></span></div>
+    </div>
+  </div>
+
+  <div class="block card">
+    <h3>Token màu</h3>
+    <p class="note">Đổi Sáng / Tối ở trên để xem bộ còn lại.</p>
+    <div style="display:grid;gap:8px">
+      <div class="tok"><i style="background:var(--ui-bg)"></i>bg · nền ngoài<code>sáng #F4F4F5 · tối #0A0A0B</code></div>
+      <div class="tok"><i style="background:var(--ui-surface)"></i>surface · khối<code>#FFFFFF · #18181B</code></div>
+      <div class="tok"><i style="background:var(--ui-surfaceAlt)"></i>surfaceAlt · ô nhập, nút phụ<code>#F0F0F2 · #27272A</code></div>
+      <div class="tok"><i style="background:var(--ui-border)"></i>border<code>#E4E4E7 · #2E2E33</code></div>
+      <div class="tok"><i style="background:var(--ui-textMuted)"></i>textMuted<code>#71717A · #A1A1AA</code></div>
+      <div class="tok"><i style="background:var(--ui-primary)"></i>primary · nút chính<code>#18181B · #FAFAFA</code></div>
+      <div class="tok"><i style="background:var(--ui-accent)"></i>accent · chọn, tiêu điểm<code>#0D99FF · #3BADFF</code></div>
+      <div class="tok"><i style="background:var(--ui-selection)"></i>selection · mục chọn<code>#E9E9EC · #2E2E33</code></div>
+      <div class="tok"><i style="background:var(--ui-danger)"></i>danger<code>#DC2626 · #F87171</code></div>
+      <div class="tok"><i style="background:var(--ui-warning)"></i>warning<code>#EA580C · #FB923C</code></div>
+    </div>
+  </div>
+
+  <div class="block card">
+    <h3>Chữ, bo góc, khoảng</h3>
+    <div style="display:grid;gap:6px">
+      <div style="font-size:16px;font-weight:600">16 · tiêu đề hộp thoại</div>
+      <div style="font-size:14px;font-weight:600">14 · tên đối tượng ở Panel</div>
+      <div style="font-size:13px">13 · chữ Panel, danh sách, nút</div>
+      <div style="font-size:12px;color:var(--ui-textMuted)">12 · nhãn ô, tiêu đề mục, badge (nhỏ nhất)</div>
+    </div>
+    <div class="wrap">
+      <span style="width:48px;height:32px;border-radius:var(--r-sm);background:var(--ui-surfaceAlt);display:grid;place-items:center;font-size:12px">6</span>
+      <span style="width:48px;height:32px;border-radius:var(--r-md);background:var(--ui-surfaceAlt);display:grid;place-items:center;font-size:12px">10</span>
+      <span style="width:48px;height:32px;border-radius:var(--r-lg);background:var(--ui-surfaceAlt);display:grid;place-items:center;font-size:12px">14</span>
+      <span style="width:64px;height:32px;border-radius:var(--r-pill);background:var(--ui-surfaceAlt);display:grid;place-items:center;font-size:12px">pill</span>
+    </div>
+    <p class="note" style="margin:0">Khoảng: 4 · 8 · 12 · 16 · 24 · 32. Khe giữa các khối 8.</p>
+  </div>
+ </div>
+</section>
+
+<!-- TRANG 3: MENU, HỘP THOẠI -->
+<section class="view" data-view="menu-hop-thoai" hidden>
+ <div class="sheet">
+  <div class="block card">
+    <h3>Menu chuột phải</h3>
+    <div class="stagebox">
+      <div class="menu" role="menu">
+        <div class="row"><svg class="i"><use href="#i-copy"/></svg>Nhân bản<span class="kbd">Ctrl D</span></div>
+        <div class="row hov"><svg class="i"><use href="#i-layers"/></svg>Đưa lên trên<span class="kbd">Ctrl ]</span></div>
+        <div class="row"><svg class="i"><use href="#i-palette"/></svg>Về theme</div>
+        <div class="mhr"></div>
+        <div class="row danger"><svg class="i"><use href="#i-trash"/></svg>Xóa…<span class="kbd">Del</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="block card">
+    <h3>Quick menu</h3>
+    <p class="note">Thanh nổi trên đối tượng đang chọn.</p>
+    <div class="stagebox">
+      <div class="qmenu" style="position:static">
+        <button class="btn btn-ghost ibtn" aria-label="Đậm"><svg class="i"><use href="#i-bold"/></svg></button>
+        <button class="btn btn-ghost sm"><span class="sw" style="background:#2563EB;border:0"></span>Màu chữ</button>
+        <button class="btn btn-secondary sm">M<svg class="i"><use href="#i-down"/></svg></button>
+        <span class="sep" style="margin:0 2px"></span>
+        <button class="btn btn-ghost ibtn" aria-label="Thêm"><svg class="i"><use href="#i-more"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="block card">
+    <h3>Hỏi xác nhận xóa</h3>
+    <div class="stagebox">
+      <div class="dialog" role="dialog" aria-labelledby="dlg-t">
+        <h4 id="dlg-t">Xóa layer "Thẻ từ"?</h4>
+        <p>Layer và 6 thẻ bên trong chuyển vào Thùng rác. Có thể khôi phục trong 30 ngày.</p>
+        <div class="acts"><button class="btn btn-secondary">Hủy</button><button class="btn btn-danger-solid">Xóa</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="block card">
+    <h3>Thông báo nhanh</h3>
+    <div class="stagebox">
+      <div class="toast">Đã chuyển "Thẻ từ" vào Thùng rác<button class="btn">Hoàn tác</button></div>
+      <div class="dialog" style="width:min(100%,320px);flex-direction:row;gap:10px;align-items:flex-start;padding:14px">
+        <svg class="i" style="color:var(--ui-warning);margin-top:2px"><use href="#i-alert"/></svg>
+        <div><b style="font-size:13px">Chữ nhỏ khi chiếu</b><p style="font-size:12px;margin-top:2px">Cỡ 18 px dưới ngưỡng 24 px ở khung 1080.</p></div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<script>
+(function(){
+  var views=document.querySelectorAll('.view'), tabs=document.querySelectorAll('[data-tab]');
+  function show(name){
+    var ok=false; views.forEach(function(v){var on=v.dataset.view===name; v.hidden=!on; if(on) ok=true;});
+    if(!ok){name='soan'; views.forEach(function(v){v.hidden=v.dataset.view!=='soan';});}
+    tabs.forEach(function(t){t.setAttribute('aria-pressed', t.dataset.tab===name?'true':'false');});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){location.hash=t.dataset.tab; show(t.dataset.tab);});});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+  show(location.hash.slice(1)||'soan');
+
+  var ths=document.querySelectorAll('[data-th]');
+  function setTh(v){
+    if(v) document.documentElement.setAttribute('data-theme',v); else document.documentElement.removeAttribute('data-theme');
+    ths.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.th===v?'true':'false');});
+    try{localStorage.setItem('sc-th',v);}catch(e){}
+  }
+  ths.forEach(function(b){b.addEventListener('click',function(){setTh(b.dataset.th);});});
+  var saved=''; try{saved=localStorage.getItem('sc-th')||'';}catch(e){} if(saved) setTh(saved);
+
+  document.querySelectorAll('.toggle').forEach(function(t){t.addEventListener('click',function(){t.setAttribute('aria-checked', t.getAttribute('aria-checked')==='true'?'false':'true');});});
+  document.querySelectorAll('.check').forEach(function(c){c.addEventListener('click',function(){var on=!c.classList.contains('on'); c.classList.toggle('on',on); c.setAttribute('aria-checked',on); c.innerHTML=on?'<svg class="i"><use href="#i-check"/></svg>':'';});});
+})();
+</script>
