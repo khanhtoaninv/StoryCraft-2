@@ -8,6 +8,9 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Tự quyết:** (1) card chỉ có dữ liệu ảnh / âm / chữ, không có màu nền, hình dạng, căn, màu riêng từng phần nên Quick menu phần chỉ có nút mà dữ liệu hỗ trợ (không thêm trường mới); (2) Nghe thử của Nút nghe chỉ khi đã có tệp; không có tệp thì chưa có nút (máy đọc Tiêu đề như cũ); (3) tải ảnh / audio bật luôn phần đó (`parts[phần] = true`).
 - **Kiểm:** thêm `e2e/m10-quick-card.spec.ts` (ảnh và text trong card). Chưa viết kiểm cho nút Audio và Quiz Card.
 
+## Kết quả chạy test `0.10.26` (phiên 39, 21/11/2026)
+- Đơn vị 709/710 (đỏ duy nhất: `process.test.ts` giữ dưới 6 KB, do `TRANG-THAI.md` 6215 byte; đã rút còn 5806, chạy lại đạt). Trình duyệt 614/616, 2 đỏ: `m10-anh-card.spec.ts:60` (ảnh đầu câu Quiz không hiện khi dạy, nguyên nhân chưa rõ) và `m10-header-co-chu.spec.ts:90` (không thấy `lesson-header` trong canvas khi soạn; nghi sai giả định của kiểm). `m10-quick-card.spec.ts` đạt. Chưa sửa vì chưa có lệnh "code".
+
 ## Thảo luận sau đóng phiên 39 (21/11/2026; CHƯA CODE; chờ lệnh "code" cho `0.10.26`)
 - **Người dùng (1):** chỉnh Quick menu của **Khung hình (ảnh)**, **nút Audio** và **Text** khi nằm **trong card** cho giống Quick menu của chính các đối tượng đó khi là khối độc lập (`imageItems`, `previewItem` / audio, `textItems` ở `src/app/quickItems.tsx`; hiện card dùng `cardItems` / `quizCardItems` / `partItems`). Riêng Text trong card: **chỉ không cho chỉnh cỡ chữ** (−A, A, +A / vai trò chữ); các mục khác giống Text độc lập.
 - **Người dùng (2), đã làm rõ bằng ảnh:** là hai nút trên thanh định dạng chữ khi sửa Text (`src/app/Stage.tsx` ~dòng 495–512): "Ô số đặc" (`tag-box`, hiện ký tự ①) và "Ô số viền" (`tag-outline`, hiện ◻1) tạo chữ **đặc nền** và **rỗng nền**. Đổi hai nút thành **icon hình khối đặc và khối rỗng, có chữ T ở trong**. Nút "(a)" (ô đáp án) giữ nguyên.
