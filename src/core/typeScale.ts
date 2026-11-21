@@ -2,7 +2,7 @@
 // Mọi chữ suy từ một cỡ gốc `type.base` (px ở khung có cạnh ngắn 1080):
 //   cỡ(vai trò, d) = max(sàn, gốc × hệ số × d^α)
 // Course chưa có nhóm token `type` dùng cách vẽ cũ (bậc S / M / L / XL), xem `typeOf`.
-import type { Theme } from './types';
+import type { Layer, Theme } from './types';
 
 /** Vai trò chữ (lưu ở `style.role`). `free` = tự do (chế độ 3, không theo thang). */
 export const TYPE_ROLES = ['lg', 'h1', 'h2', 'h3', 'em', 'body', 'cmd', 'label', 'aux'] as const;
@@ -176,3 +176,45 @@ export const ROOMS: { id: string; label: string; diag: number; far: number }[] =
   { id: 'tv75', label: 'TV 75″, hàng cuối 7 m', diag: 75, far: 7 },
   { id: 'proj100', label: 'Máy chiếu 100″, hàng cuối 8 m', diag: 100, far: 8 },
 ];
+
+// ---------- Mật độ tự động (SPEC §7.5, §6.5; mốc 10 đợt 17) ----------
+
+/** Thứ tự thử khi đo mật độ: từ thoáng nhất tới gọn nhất. */
+export const DENSITY_ORDER: Density[] = DENSITIES;
+
+/** Đối tượng chữ (tính vào luật "trang tài liệu"). */
+const TEXTY = new Set([
+  'text',
+  'contentCard',
+  'quizCard',
+  'pickOne',
+  'pickMany',
+  'dragDrop',
+  'textEntry',
+]);
+
+/**
+ * Layer được đo mật độ tự động (trang tài liệu, kế hoạch Q3): Task (cả Task chung) luôn là trang tài
+ * liệu; layer thường là trang tài liệu khi có Block chứa từ 2 chữ trở lên, hoặc có từ 3 đối tượng chữ.
+ * Layer nền, layer media không đo.
+ */
+export function isDocLayer(layer: Layer): boolean {
+  if (layer.kind === 'task') return true;
+  if (layer.kind !== 'normal') return false;
+  const objs = layer.objects;
+  if (objs.filter((o) => TEXTY.has(o.type)).length >= 3) return true;
+  return objs.some(
+    (b) =>
+      b.type === 'block' && objs.filter((o) => o.parent === b.id && TEXTY.has(o.type)).length >= 2,
+  );
+}
+
+/** Mật độ đã chọn tay của layer (lưu ở `layer.density`); không có = tự động. */
+export const ownDensity = (layer: Layer): Density | null =>
+  layer.density && DENSITIES.includes(layer.density) ? layer.density : null;
+
+/** Dời mật độ `steps` bậc (dương = thoáng hơn, A+), giữ trong 4 mức. */
+export function shiftDensity(d: Density, steps: number): Density {
+  const i = DENSITIES.indexOf(d) - Math.round(steps);
+  return DENSITIES[Math.min(DENSITIES.length - 1, Math.max(0, i))];
+}

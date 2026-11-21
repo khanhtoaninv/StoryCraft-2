@@ -130,6 +130,8 @@ import { FreeQuizPanel } from './PanelFreeQuiz';
 import { AssetName, assetName, attachAsset, FileButton, useCtx } from './panelKit';
 import { NoteSection } from './PanelNote';
 import { ScriptSection } from './PanelScript';
+import { TypeSection } from './PanelType';
+import { NormalizeButton } from './NormalizeText';
 import { confirmReplaceAudio, removeAudioSrc, SpeechSection } from './PanelSpeech';
 import {
   FxSection,
@@ -1677,6 +1679,9 @@ function Actions({ multi, layer, objs }: { multi: boolean; layer: Layer; objs: O
         />
       </Row>
       <MoveToTask layer={layer} objs={objs} />
+      {objs.some((o) => o.type === 'text' || o.type === 'button' || o.type === 'block') && (
+        <NormalizeButton scope={{ kind: 'objects', ids: objs.map((o) => o.id) }} />
+      )}
     </Section>
   );
 }
@@ -1929,6 +1934,7 @@ function SlidePanel({ layer }: { layer: Layer }) {
           </select>
         </Row>
       </Section>
+      <TypeSection layer={layer} />
     </>
   );
 }
@@ -1983,6 +1989,7 @@ function LayerPanel({ layer }: { layer: Layer }) {
       </Section>
       {has('lesson') && <LessonSections layer={layer} />}
       {has('task') && <TaskSections layer={layer} />}
+      <TypeSection layer={layer} />
       {has('bg') && (
         <Section title="Nền">
           <Row label="Màu">

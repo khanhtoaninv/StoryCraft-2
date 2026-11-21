@@ -3,14 +3,16 @@ import { describe, expect, it } from 'vitest';
 import defaultTheme from '../../docs/theme-mac-dinh.json';
 import amAp from '../lecture/themes/am-ap.json';
 import ocean from '../lecture/themes/ocean.json';
-import type { Theme } from './types';
+import type { Obj, Theme } from './types';
 import {
   boxSize,
   boxSteps,
   DEFAULT_TYPE,
   DENSITIES,
   discasBase,
+  isDocLayer,
   roleSize,
+  shiftDensity,
   TYPE_BASES,
   TYPE_ROLES,
   typeOf,
@@ -105,5 +107,35 @@ describe('gợi ý phòng học (AVIXA DISCAS)', () => {
     expect(discasBase(65, 5)).toEqual({ need: 46, base: 48 });
     expect(discasBase(55, 2.5).base).toBe(32);
     expect(discasBase(65, 12).base).toBe(56);
+  });
+});
+
+describe('mật độ tự động (đợt 17)', () => {
+  const ob = (type: string, parent: string | null = null) =>
+    ({ id: Math.random().toString(36), type, parent, x: 0, y: 0, w: 1, h: 1 }) as Obj;
+  it('trang tài liệu: Task luôn; layer thường khi Block có ≥ 2 chữ hoặc ≥ 3 đối tượng chữ', () => {
+    const base = { id: 'l', name: 'l', base: false } as const;
+    expect(isDocLayer({ ...base, kind: 'task', objects: [] })).toBe(true);
+    expect(isDocLayer({ ...base, kind: 'normal', objects: [ob('text'), ob('image')] })).toBe(false);
+    expect(
+      isDocLayer({ ...base, kind: 'normal', objects: [ob('text'), ob('text'), ob('quizCard')] }),
+    ).toBe(true);
+    const b = { ...ob('block'), id: 'b' };
+    expect(
+      isDocLayer({ ...base, kind: 'normal', objects: [b, ob('text', 'b'), ob('text', 'b')] }),
+    ).toBe(true);
+    expect(
+      isDocLayer({ ...base, kind: 'audio', objects: [ob('text'), ob('text'), ob('text')] }),
+    ).toBe(false);
+  });
+  it('A− / A+ dời mật độ một bậc, giữ trong 4 mức', () => {
+    expect(shiftDensity('normal', 1)).toBe('airy');
+    expect(shiftDensity('normal', -1)).toBe('compact');
+    expect(shiftDensity('airy', 2)).toBe('airy');
+    expect(shiftDensity('compact', -3)).toBe('tight');
+  });
+  it('vai trò theo mật độ: Rất gọn nhỏ hơn Vừa, không dưới sàn', () => {
+    expect(roleSize(DEFAULT_TYPE, 'body', 'tight')).toBe(26);
+    expect(roleSize(DEFAULT_TYPE, 'h1', 'airy')).toBeGreaterThan(60);
   });
 });

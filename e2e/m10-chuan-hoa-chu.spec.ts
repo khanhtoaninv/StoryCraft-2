@@ -82,12 +82,19 @@ function quizCard() {
     },
   };
 }
+/** Đợt 17: trang nhiều chữ tự đo mật độ; các kiểm của đợt 14–16 so theo bảng ở mật độ Vừa nên chọn tay Vừa. */
+const normalDensity = (page: Page) =>
+  editCourse(
+    page,
+    "for (const sc of d.scenes) for (const sl of sc.slides) for (const l of sl.layers) if (l.id === s.layerId) l.density = 'normal';",
+  );
 const quizRoot = (page: Page) => canvas(page).locator('[data-oid="qz"] .lq').first();
 
 test('đợt 14: course mới có cỡ gốc 32; đổi cỡ gốc ở Menu course, hoàn tác về như cũ', async ({
   page,
 }) => {
   await createCourse(page);
+  await normalDensity(page);
   expect(await typeBase(page)).toBe(32);
   await addObjects(page, TEXTS);
   await near(await objEl(page, 'T1'), 60);
@@ -103,6 +110,7 @@ test('đợt 14: course cũ (theme chưa có type) vẽ như cũ; chọn cỡ g�
   page,
 }) => {
   await createCourse(page);
+  await normalDensity(page);
   await addObjects(page, [...TEXTS, quizCard()]);
   await makeOld(page);
   expect(await typeBase(page)).toBeNull();
@@ -122,6 +130,7 @@ test('đợt 15: Text theo vai trò; Lệnh nghiêng màu phụ; Text chưa gán
   page,
 }) => {
   await createCourse(page);
+  await normalDensity(page);
   await addObjects(page, TEXTS);
   const t1 = await objEl(page, 'T1');
   await expect(t1).toHaveCSS('font-weight', '700');
@@ -146,6 +155,7 @@ test('đợt 16: Quiz Card theo vai trò: thân 32, câu hỏi Tiêu đề 2, Su
   page,
 }) => {
   await createCourse(page);
+  await normalDensity(page);
   await addObjects(page, [quizCard()]);
   await near(quizRoot(page), 32);
   const q = canvas(page).locator('[data-oid="qz"]');

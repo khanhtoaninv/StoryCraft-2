@@ -15,6 +15,7 @@ import {
   useRootRef,
   type CardEnv,
   type Crop,
+  useBox2,
 } from './kit';
 import {
   DEFAULT_SCALE,
@@ -50,12 +51,14 @@ export function CardView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
     scale,
     card.look,
     'card',
+    ctx.density,
   );
   const bgImg = srcOf(ctx.course, card.look?.bgImg as string | null | undefined);
   const on = (k: string) => partOn(card, k);
   const order = hideOrder(FORM_PARTS[card.form] ?? [], on);
-  const { hidden, over } = useFit(ref, order, JSON.stringify(card));
+  const { hidden, over } = useFit(ref, order, `${JSON.stringify(card)}|${ctx.density ?? 1}`);
   const show = (k: string) => on(k) && !hidden.includes(k);
+  useBox2(ref, ctx.course);
   const layout = card.layout ?? 'column';
   let body: ReactNode;
   if (card.form === 'media') body = <Media env={env} card={card} show={show} />;

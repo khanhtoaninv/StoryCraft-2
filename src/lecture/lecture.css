@@ -1747,3 +1747,22 @@ div.lt-lesson__title {
   background-color: var(--lt-reading);
   color: var(--lt-reading-ink);
 }
+
+/* Mật độ chữ tự động (mốc 10 đợt 17): bản vẽ ẩn để đo, chỉ có trong lúc đo. */
+.lt-layer__probe {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Trang tài liệu dùng thang mới: không ngắt giữa từ (từ dài hơn khung thì tính là tràn, hạ mật độ). */
+[data-words='whole'] .lt-text,
+[data-words='whole'] .lc-txt,
+[data-words='whole'] .lq-opt__text {
+  overflow-wrap: normal;
+}
+/* Cân chiều cao chữ x giữa font của theme (kế hoạch Q8, mốc 10 đợt 18): theo Inter (0,546); Inter không đổi,
+   Nunito / Lexend… cân theo. Chỉ course dùng thang chữ mới. */
+.lt-layer[data-ts] {
+  font-size-adjust: 0.546;
+}

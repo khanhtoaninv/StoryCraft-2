@@ -117,7 +117,14 @@ export function FreeQuizLayer({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const theme = ctx.course.theme;
   const tok = (theme.tokens.quiz ?? {}) as Record<string, unknown>;
   const u = unit(ctx.course.frame);
-  const { vars, fontPx } = lookVars(theme, ctx.course.frame, DEFAULT_SCALE, undefined, 'quiz');
+  const { vars, fontPx } = lookVars(
+    theme,
+    ctx.course.frame,
+    DEFAULT_SCALE,
+    undefined,
+    'quiz',
+    ctx.density,
+  );
 
   // ----- Đo vị trí đáp án (tọa độ logic, gốc = góc trên trái của đối tượng FreeQuiz) -----
   const selfRef = useRef<HTMLDivElement>(null);

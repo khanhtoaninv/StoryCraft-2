@@ -82,6 +82,7 @@ import { ASSET_TRASH_DAYS, assetUsage, expiredAssets, unusedAssets } from '../co
 import { infoEditStore } from './infoEdit';
 import { geom, union, type Rect } from './geom';
 import { revealInPanel } from './reveal';
+import { manualCount, normalizeLayer } from './normalizeLogic';
 
 type Trashed = Obj & { trashLayer?: string };
 
@@ -2879,6 +2880,13 @@ export function setLayerProps(layerId: string, fn: (l: Layer) => void, merge?: s
   const { slideId } = here();
   store.edit('Sửa layer', (d) => fn(draftLayer(d, slideId, layerId)), { merge });
 }
+/** Mật độ chữ chọn tay của layer (SPEC §7.5, mốc 10 đợt 17); null = về tự động. */
+export function setLayerDensity(layerId: string, d: Layer['density'] | null) {
+  setLayerProps(layerId, (l) => {
+    if (d) l.density = d;
+    else delete l.density;
+  });
+}
 export function setSlideSettings(patch: NonNullable<Course['scenes'][0]['slides'][0]['settings']>) {
   const { slideId } = here();
   store.edit('Sửa slide', (d) => {
@@ -3193,4 +3201,68 @@ export function addClickTrigger(objId: string, layerId?: string | null) {
   // Như Storyline: thêm xong thì mở chi tiết trigger (Panel › Trigger, cuộn tới trigger mới).
   if (ok) revealInPanel('Trigger', `[data-trigger="${id}"]`);
   return ok ? id : null;
+}
+
+// ---------- Chuẩn hóa chữ (SPEC §8.5, mốc 10 đợt 18) ----------
+
+/** Phạm vi của "Chuẩn hóa chữ". */
+export type NormalizeScope =
+  | { kind: 'objects'; ids: string[] }
+  | { kind: 'layer'; layerId: string }
+  | { kind: 'lesson'; lessonId: string }
+  | { kind: 'course' };
+
+/** Các layer (theo slide) thuộc phạm vi. */
+function scopeLayers(c: Course, slideId: string, scope: NormalizeScope): [string, Layer][] {
+  const out: [string, Layer][] = [];
+  for (const sc of c.scenes)
+    for (const sl of sc.slides)
+      for (const l of sl.layers) {
+        const hit =
+          scope.kind === 'course' ||
+          (sl.id === slideId &&
+            (scope.kind === 'objects'
+              ? l.id === store.getState().layerId
+              : scope.kind === 'layer'
+                ? l.id === scope.layerId
+                : l.id === scope.lessonId || l.parent === scope.lessonId));
+        if (hit) out.push([sl.id, l]);
+      }
+  return out;
+}
+
+/**
+ * "Chuẩn hóa chữ": gán vai trò theo luật (kế hoạch Q4), bỏ bậc S–XL cũ, thêm thang `type` vào theme nếu course
+ * chưa có. Có chỉnh cỡ tay thì hỏi "Giữ chỉnh tay" / "Đưa tất cả về chuẩn". Một bước hoàn tác; báo số chữ đã đổi.
+ */
+export async function normalizeText(scope: NormalizeScope): Promise<number> {
+  const { slideId } = here();
+  const only = scope.kind === 'objects' ? new Set(scope.ids) : undefined;
+  const layers = scopeLayers(store.course, slideId, scope);
+  const manual = layers.reduce((n, [, l]) => n + manualCount(l, only), 0);
+  let reset = false;
+  if (manual) {
+    const r = await confirmDialog({
+      title: 'Chuẩn hóa chữ',
+      body: `Có ${manual} chữ đang chỉnh cỡ tay. Giữ chỉnh tay: các chữ đó giữ cỡ riêng, chỉ gán vai trò cho chữ chưa có. Đưa tất cả về chuẩn: gán lại vai trò cho mọi chữ và bỏ cỡ riêng. Hoàn tác được bằng Ctrl Z.`,
+      confirmLabel: 'Giữ chỉnh tay',
+      extraLabel: 'Đưa tất cả về chuẩn',
+      cancelLabel: 'Thôi',
+    });
+    if (!r.ok && !r.extra) return 0;
+    reset = !!r.extra;
+  }
+  let n = 0;
+  const added = !typeOf(store.course.theme);
+  store.edit('Chuẩn hóa chữ', (d) => {
+    if (!typeOf(d.theme)) d.theme.tokens.type = structuredClone(DEFAULT_TYPE);
+    for (const [sid, l0] of scopeLayers(d, slideId, scope))
+      n += normalizeLayer(draftLayer(d, sid, l0.id), { reset, only });
+  });
+  toast(
+    n || added
+      ? `Đã chuẩn hóa ${n} chữ${added ? ', course dùng thang chữ mới' : ''}.`
+      : 'Chữ đã theo chuẩn, không có gì để đổi.',
+  );
+  return n;
 }

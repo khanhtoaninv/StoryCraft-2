@@ -19,6 +19,7 @@ import {
   resetScopeToTheme,
   setTypeBase,
   suggestTypeBase,
+  normalizeText,
 } from './commands';
 import { TYPE_BASES, typeOf } from '../core/typeScale';
 import { AssetLibrary } from './AssetLibrary';
@@ -107,6 +108,12 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       label: 'Gợi ý theo phòng học…',
       hint: 'Tính cỡ gốc theo màn và hàng ghế cuối (AVIXA DISCAS); chỉ là gợi ý.',
     },
+    {
+      id: 'type-normalize',
+      group: 'Cỡ chữ gốc',
+      label: 'Chuẩn hóa chữ cả course…',
+      hint: 'Gán vai trò chữ theo luật, đưa cỡ về thang; một bước hoàn tác.',
+    },
   ];
   const items: MenuItem[] = [
     ...themeItems,
@@ -157,6 +164,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       const b = Number(id.slice(10));
       if (setTypeBase(b)) toast(`Đã đặt cỡ chữ gốc ${b}.`);
     } else if (id === 'type-room') void suggestTypeBase();
+    else if (id === 'type-normalize') void normalizeText({ kind: 'course' });
     else if (id.startsWith('theme:')) {
       const t = BUILTIN_THEMES.find((x) => x.id === id.slice(6));
       if (t) void changeTheme(t).then((ok) => ok && themeToast(t.name));

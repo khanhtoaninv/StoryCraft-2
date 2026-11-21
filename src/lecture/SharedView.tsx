@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { rootBlockOf } from '../core/courseOps';
 import { paragraphLabel, SHARED_MODES, type SharedMode } from '../core/sharedTask';
 import type { Box, Course, Layer } from '../core/types';
+import { usesTypeScale } from '../core/typeScale';
 import { LectureIcon } from './icons';
 import { lessonLayout } from './lessonLayout';
 import type { ViewCtx } from './ObjectView';
@@ -187,6 +188,9 @@ export function SharedView({
     fontWeight: theme.tokens.weight?.button ?? 700,
     fontSize: size * 0.36,
   });
+  // Thang chữ mới (mốc 10 đợt 17): A− / A+ đổi mật độ của khung (mỗi lần một bậc, tối đa 3 bậc), không phóng chữ.
+  const byDensity = usesTypeScale(theme);
+  const shift = byDensity ? Math.round((play.zoom - 1) * 10) : 0;
   const panel = play.mode === 'replace' ? lbox : box;
   // Thanh công cụ nằm ở dải riêng dưới đáy khung: nội dung (và vùng cắt) dừng trên dải này, không bị thanh đè.
   const strip = size + L.pad * 5;
@@ -200,7 +204,7 @@ export function SharedView({
       data-testid="shared-view"
       data-shared={shared.id}
       data-mode={play.mode}
-      data-zoom={play.zoom !== 1 ? String(play.zoom) : undefined}
+      data-zoom={!byDensity && play.zoom !== 1 ? String(play.zoom) : undefined}
       style={
         {
           '--lt-shared-zoom': play.zoom,
@@ -260,6 +264,7 @@ export function SharedView({
         ctx={ctx}
         pass
         clip={{ box: clipBox, radius }}
+        shift={shift}
       />
       <div
         className="lt-shared__bar"
@@ -290,7 +295,7 @@ export function SharedView({
           data-testid="shared-zoom-out"
           aria-label="Chữ nhỏ hơn"
           title="A−: chữ nhỏ hơn"
-          disabled={play.zoom <= 0.7}
+          disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
           onClick={() => play.onZoom(-1)}
           style={btn()}
         >
@@ -302,7 +307,7 @@ export function SharedView({
           data-testid="shared-zoom-in"
           aria-label="Chữ lớn hơn"
           title="A+: chữ lớn hơn"
-          disabled={play.zoom >= 2}
+          disabled={byDensity ? shift >= 3 : play.zoom >= 2}
           onClick={() => play.onZoom(1)}
           style={btn()}
         >

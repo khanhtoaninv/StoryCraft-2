@@ -333,6 +333,8 @@ export interface Layer {
   lesson?: LessonData;
   /** Chỉ khi `kind = "task"`. */
   task?: TaskData;
+  /** Mật độ chữ chọn tay (SPEC §7.5, mốc 10 đợt 17); không có = tự động (suy ra lúc vẽ, không lưu). */
+  density?: 'airy' | 'normal' | 'compact' | 'tight';
 }
 
 export interface Trigger {

@@ -2,6 +2,7 @@
 // Nằm ngoài layer (không bị `box` cắt), nền tối theo token `overlay` chặn bấm xuống dưới,
 // có nút toàn màn hình và nút đóng. Màu, cỡ lấy từ theme.
 // Mở từ đối tượng trong Task thì giới hạn trong khung nội dung của bài học (`bounds`, SPEC §6.11).
+import { roleSize, typeOf } from '../core/typeScale';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Box, Course } from '../core/types';
 
@@ -183,6 +184,15 @@ export function QuickVideo({
 /** Cỡ chữ (đơn vị logic) theo khối: đoạn theo cỡ S của theme, tiêu đề lớn dần. */
 export function docSizes(course: Course) {
   const u = unit(course.frame);
+  // Thang chữ theo vai trò (SPEC §7.5, mốc 10 đợt 18): Note, Lesson plan, Take note dùng Thân / Tiêu đề 1–3.
+  const type = typeOf(course.theme);
+  if (type)
+    return {
+      p: roleSize(type, 'body') * u,
+      h3: roleSize(type, 'h3') * u,
+      h2: roleSize(type, 'h2') * u,
+      h1: roleSize(type, 'h1') * u,
+    };
   const t = (course.theme.tokens as { text?: Record<string, { pct?: number }> }).text ?? {};
   const s = (t.S?.pct ?? 33) * u;
   const m = (t.M?.pct ?? 50) * u;

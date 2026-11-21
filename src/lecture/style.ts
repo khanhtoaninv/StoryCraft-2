@@ -225,7 +225,51 @@ export function themeDefaults(
   }
 }
 
-export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], index = 0): Resolved {
+/** Thông tin thêm khi vẽ (mốc 10 đợt 17): mật độ của trang, các khối anh em của chế độ 2. */
+export interface StyleOpts {
+  /** Hệ số mật độ của trang (1 = Vừa). */
+  density?: number;
+  /** Đối tượng cùng hàng / cùng Block (Nút anh em cùng một cỡ, kế hoạch Q5). */
+  siblings?: Obj[];
+}
+
+/** Cỡ chế độ 2 (px ở khung 1080) của một Nút / chữ trên Hình; null = không theo chế độ 2. */
+export function box2Size(obj: Obj, theme: Theme, frame: Course['frame'], index = 0): number | null {
+  const type = typeOf(theme);
+  const own = ownStyle(obj, index);
+  if (!type || own?.role === 'free' || isTypeRole(own?.role) || typeof own?.size === 'number')
+    return null;
+  if (obj.type !== 'button' && obj.type !== 'image') return null;
+  const u = unit(frame);
+  const text =
+    obj.type === 'button'
+      ? textOf(obj, index)
+      : plainText(String((obj.img?.items?.[index] ?? obj.img?.items?.[0])?.text ?? ''));
+  const box = { w: obj.w / u, h: obj.h / u };
+  return boxSize(type, text, box, Math.min(box.w, box.h) * 0.15);
+}
+
+/**
+ * Nút anh em (kế hoạch Q5): Nút chế độ 2 cùng Block cha, hoặc cùng hàng (cùng cạnh trên, cùng chiều cao)
+ * khi nằm thẳng trên layer.
+ */
+export function buttonSiblings(obj: Obj, objects: Obj[]): Obj[] {
+  if (obj.type !== 'button') return [];
+  return objects.filter(
+    (o) =>
+      o.type === 'button' &&
+      (o.parent ?? null) === (obj.parent ?? null) &&
+      (obj.parent || (Math.abs(o.y - obj.y) < 2 && Math.abs(o.h - obj.h) < 2)),
+  );
+}
+
+export function resolveStyle(
+  obj: Obj,
+  theme: Theme,
+  frame: Course['frame'],
+  index = 0,
+  opts: StyleOpts = {},
+): Resolved {
   const t = theme.tokens;
   const u = unit(frame);
   const own = ownStyle(obj, index);
@@ -253,7 +297,7 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
   const role = s.role;
   if (type && isTypeRole(role) && (obj.type === 'text' || obj.type === 'button')) {
     // Chế độ 1: theo vai trò. Cỡ số riêng (`size` là số) vẫn là chỉnh riêng.
-    const look = roleLook(type, role);
+    const look = roleLook(type, role, opts.density ?? 1);
     if (typeof s.size !== 'number') fontSize = look.size * u;
     heading = isHeadingRole(role);
     baseWeight = look.weight;
@@ -261,23 +305,20 @@ export function resolveStyle(obj: Obj, theme: Theme, frame: Course['frame'], ind
     letterSpacing = look.track;
     if (role === 'cmd' && own?.italic === undefined) italic = true;
     mutedRole = role === 'cmd' || role === 'aux';
-  } else if (
-    type &&
-    role !== 'free' &&
-    typeof s.size !== 'number' &&
-    (obj.type === 'button' || obj.type === 'image')
-  ) {
+  } else {
     // Chế độ 2: theo khối chứa (Nút, chữ trên Hình): bậc lớn nhất không quá 0,45 chiều cao khối và vừa
-    // bề ngang (trừ đệm). Khối tính ở đơn vị khung 1080.
-    const text =
-      obj.type === 'button'
-        ? textOf(obj, index)
-        : plainText(String((obj.img?.items?.[index] ?? obj.img?.items?.[0])?.text ?? ''));
-    const box = { w: obj.w / u, h: obj.h / u };
-    fontSize = boxSize(type, text, box, Math.min(box.w, box.h) * 0.15) * u;
-    heading = false;
-    if (obj.type === 'button') baseWeight = type.roles.label.w;
-    lineHeight = 1.2;
+    // bề ngang (trừ đệm). Nút anh em cùng một cỡ (bậc nhỏ nhất của nhóm). Không theo mật độ.
+    const own2 = box2Size(obj, theme, frame, index);
+    if (type && own2 !== null) {
+      const sib = (opts.siblings ?? [])
+        .filter((o) => o.id !== obj.id)
+        .map((o) => box2Size(o, theme, frame))
+        .filter((x): x is number => x !== null);
+      fontSize = Math.min(own2, ...sib) * u;
+      heading = false;
+      if (obj.type === 'button') baseWeight = type.roles.label.w;
+      lineHeight = 1.2;
+    }
   }
   const shadows = t.shadow ?? {};
   const fill = s.fill === 'none' ? null : colorOf(theme, s.fill, 'card');

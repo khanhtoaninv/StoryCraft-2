@@ -17,6 +17,7 @@ import {
   selectDirect,
   ungroupSelection,
   type AlignMode,
+  normalizeText,
 } from './commands';
 import { cmdkStore, rankItems, type CmdItem } from './cmdkLogic';
 import { store } from './ctx';
@@ -78,6 +79,20 @@ export function commandItems(): CmdItem[] {
       },
       { id: 'add:slide', group: 'Lệnh', label: 'Thêm slide', run: () => addSlide() },
       { id: 'add:layer', group: 'Lệnh', label: 'Thêm layer', run: () => addLayer() },
+      {
+        id: 'normalize:layer',
+        group: 'Lệnh',
+        label: 'Chuẩn hóa chữ layer này',
+        keywords: 'chuan hoa chu vai tro co chu',
+        run: () => void normalizeText({ kind: 'layer', layerId: s.layerId }),
+      },
+      {
+        id: 'normalize:course',
+        group: 'Lệnh',
+        label: 'Chuẩn hóa chữ cả course',
+        keywords: 'chuan hoa chu vai tro co chu',
+        run: () => void normalizeText({ kind: 'course' }),
+      },
     );
     if (lesson)
       out.push({

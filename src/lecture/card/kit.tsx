@@ -18,6 +18,7 @@ import { unit } from '../theme';
 import type { ViewCtx } from '../ObjectView';
 import { autoBorder, autoRadius } from '../../core/autoStyle';
 import { clampScale } from './model';
+import { boxSize, typeOf } from '../../core/typeScale';
 
 export interface CardEnv {
   obj: Obj;
@@ -314,4 +315,46 @@ export function CardSound({
       )}
     </span>
   );
+}
+
+/**
+ * Chế độ 2 trong card (SPEC §7.5, kế hoạch Q5; mốc 10 đợt 17): chữ của mặt Flashcard và của ô đáp án dạng
+ * ô màu / ảnh / icon theo khối chứa: bậc lớn nhất của thang không quá 0,45 phần còn lại của khối (trừ ảnh,
+ * video) và vừa bề ngang; các ô anh em cùng một cỡ (bậc nhỏ nhất). Đo sau mỗi lần vẽ, đặt thẳng cỡ chữ.
+ * Course cũ (không có `type`) không đổi.
+ */
+const BOX2: [string, string][] = [
+  ['.lc-face__text', '.lc-face'],
+  ['.lq-opt--m .lq-opt__text', '.lq-opt--m'],
+];
+export function useBox2(ref: RefObject<HTMLElement | null>, course: Course) {
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const type = typeOf(course.theme);
+    if (!root || !type) return;
+    const u = unit(course.frame);
+    for (const [sel, boxSel] of BOX2) {
+      const els = [...root.querySelectorAll<HTMLElement>(sel)];
+      if (!els.length) continue;
+      const sizes = els.map((el) => {
+        const box = el.closest<HTMLElement>(boxSel) ?? el;
+        let h = box.clientHeight;
+        for (const c of Array.from(box.children) as HTMLElement[])
+          if (
+            c !== el &&
+            c.matches('img, video, [class*="__img"], [class*="__media"], [class*="__video"]')
+          )
+            h -= c.offsetHeight;
+        const w = box.clientWidth;
+        return boxSize(
+          type,
+          el.textContent ?? '',
+          { w: w / u, h: Math.max(1, h) / u },
+          (Math.min(w, h) * 0.1) / u,
+        );
+      });
+      const px = `${Math.min(...sizes) * u}px`;
+      for (const el of els) if (el.style.fontSize !== px) el.style.fontSize = px;
+    }
+  });
 }

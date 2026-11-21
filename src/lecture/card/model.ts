@@ -715,10 +715,14 @@ export function resolveLook(
  * card (`--ts-<vai trò>`), khoảng dòng (`--tl-…`), độ đậm (`--tw-…`). CSS dùng `var(--ts-h2, <cỡ cũ>)` nên
  * course cũ (không có biến) vẽ như trước.
  */
-export function typeVars(type: TypeTokens, bodyPx: number): Record<string, string | number> {
+export function typeVars(
+  type: TypeTokens,
+  bodyPx: number,
+  density = 1,
+): Record<string, string | number> {
   const out: Record<string, string | number> = {};
   for (const r of TYPE_ROLES) {
-    const k = roleLook(type, r);
+    const k = roleLook(type, r, density);
     out[`--ts-${r}`] = `${Math.round((k.size / bodyPx) * 1000) / 1000}em`;
     out[`--tl-${r}`] = k.line;
     out[`--tw-${r}`] = k.weight;
@@ -734,6 +738,8 @@ export function lookVars(
   scale: number,
   look: Record<string, unknown> | undefined,
   group: 'card' | 'quiz',
+  /** Hệ số mật độ của trang chứa card (mốc 10 đợt 17; 1 = Vừa). */
+  density = 1,
 ): { vars: Record<string, string | number>; fontPx: number; small: boolean; l: CardLook } {
   const u = unit(frame);
   // Cảnh báo chữ nhỏ theo hệ số người soạn đặt (trước khi nhân thang).
@@ -741,7 +747,7 @@ export function lookVars(
   // Thang chữ theo vai trò (SPEC §7.5, mốc 10 đợt 16): course có `type` thì chữ thân của card = vai trò
   // Thân; `scale` thành hệ số nhân trên thang (1,5 = × 1). Đệm, bo, khoảng cách co theo cùng hệ số.
   const type = typeOf(theme);
-  const body = type ? roleLook(type, 'body') : null;
+  const body = type ? roleLook(type, 'body', density) : null;
   if (body) scale = (scale * body.size) / (BASE_PX * DEFAULT_SCALE);
   const l = resolveLook(theme, look, group, scale * u);
   // "Không nền": card trong suốt, bỏ viền và bóng (chữ nằm thẳng trên nền slide).
@@ -814,7 +820,7 @@ export function lookVars(
     // Cảnh báo chữ nhỏ khi hệ số co dưới 1,0 (chữ gốc dưới 16 px ở khung 1080).
     small,
     vars: {
-      ...(type && body ? typeVars(type, body.size) : {}),
+      ...(type && body ? typeVars(type, body.size, density) : {}),
       '--lc-fill': l.fill,
       '--lc-ink': l.ink,
       '--lc-muted': muted,

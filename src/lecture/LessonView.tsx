@@ -2,6 +2,7 @@
 // thông tin), menu phải (nút số Task), nút ✕. Màu, bo, đệm chỉ lấy từ token theme `lesson.*`.
 // Khi soạn: vẽ tĩnh, bấm để chọn. Khi dạy (`play`): thêm Focus, thanh Task, Task thông tin và
 // khung nổi tự dựng của Task (SPEC §6.10, §6.11).
+import { roleSize, typeOf } from '../core/typeScale';
 import type { CSSProperties, ReactNode } from 'react';
 import type { NoteBox } from '../core/storage';
 import { TASK_MENU_RESERVE } from '../core/courseOps';
@@ -231,6 +232,7 @@ export function LessonShell({
   const activeText = colorOf(theme, tk.menuActiveText, 'onPrimary');
   const font = fontFamily(theme.tokens.font.body);
   const textPx = (pct: number) => (pct / 100) * 48 * u;
+  const numType = typeOf(theme);
   const round = (shell?.numbers ?? 'round') === 'round';
   const radius = (tk.frameRadius ?? 0) * u;
   const dim = Math.min(0.95, Math.max(0.5, shell?.focus?.dim ?? tk.focusDim ?? 0.8));
@@ -439,7 +441,10 @@ export function LessonShell({
                 fontWeight: theme.tokens.weight?.button ?? 700,
                 width: num,
                 height: num,
-                fontSize: textPx(theme.tokens.text?.M?.pct ?? 50),
+                // Thang mới (mốc 10 đợt 18): số Task là vai trò Nhãn, không quá nửa ô số.
+                fontSize: numType
+                  ? Math.min(roleSize(numType, 'label') * u, num * 0.5)
+                  : textPx(theme.tokens.text?.M?.pct ?? 50),
                 borderRadius: round ? '50%' : radius * 0.4,
                 background: on ? activeBg : 'transparent',
                 color: on ? activeText : menuText,

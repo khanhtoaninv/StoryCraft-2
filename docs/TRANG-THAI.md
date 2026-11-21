@@ -4,18 +4,19 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.20` (mốc 10 đợt 14–16: chuẩn hóa chữ, nền thang, Text / Nút / chữ trên Hình theo vai trò, card / Quiz / FreeQuiz theo vai trò). **Đã chạy test (phiên 38): đơn vị 691/691, trình duyệt 595/595, xanh** (sau khi sửa 2 kiểm đơn vị và 12 kiểm trình duyệt cũ). Bản trước `0.10.19`: đơn vị 681/681, trình duyệt 591/591.
-- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–16 đã code (`0.10.1`–`0.10.20`); còn đợt 17–19 chuẩn hóa chữ (kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`, nay là `0.10.21`–`0.10.23`), kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
-- **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ (`docs/RA-SOAT-CHU.md`), kế hoạch chuẩn hóa chữ, ghi SPEC bản 2.6, code đợt 14–16 (`0.10.20`). Chi tiết: `LICH-SU.md` "Đợt 0.10.20" và "Đề nghị sửa đặc tả" phiên 38.
+- **Phiên bản app:** `0.10.21` (mốc 10 đợt 17–19: mật độ tự động + báo tràn, chế độ 2 đủ, nút "Chuẩn hóa chữ", mẫu chuẩn hóa khi chèn, kiểm toàn diện). **Đã code, CHƯA CHẠY TEST** (`tsc -b`, `eslint`, `vite build` sạch). Bản trước `0.10.20`: đơn vị 691/691, trình duyệt 595/595.
+- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
+- **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
 
 ## Việc dở dang (bước kế tiếp)
-1. **Đã chạy test `0.10.20` xanh.** 12 kiểm trình duyệt cũ đỏ vì course mới có `type`: sửa bằng `legacyType(page)` (e2e/helpers.ts) giả course cũ. **Phát hiện quan trọng:** Quiz Card chữ thân 32 (cũ 24) bị `useFit` ẩn phần ảnh / nội dung chung ở khung mẫu cũ (8 ca) → đợt 17 phải xử lý (mật độ tự động, cỡ khung mặc định của card).
-2. **Xem tay `0.10.20`:** Menu course › Cỡ chữ gốc (32 / 40 / 48 / 56, Gợi ý theo phòng học); Panel Text ô Vai trò; quick menu Text; card / Quiz chữ to hơn (có thể tràn khung cũ, đợt 17 xử lý mật độ).
-3. **Code đợt 17–19** khi có lệnh: mật độ tự động + chế độ 2 đủ (mặt Flashcard, ô ảnh, anh em cùng cỡ), nút "Chuẩn hóa chữ" + viết lại mẫu, kiểm toàn diện.
-4. **Xem tay `0.10.19`**, Soft Mono, kiểm tay `0.10.3`–`0.10.13`, kiểm tay B rồi duyệt đóng mốc 10.
+1. **Chạy test `0.10.21`** khi có lệnh. Dự đoán chỗ đỏ: kiểm cũ dùng course mới có Task / trang ≥ 3 chữ (mật độ tự động đổi cỡ vai trò và card, mẫu Task chuẩn hóa khi chèn đổi cỡ chữ S–XL sang vai trò) → sửa bằng `legacyType` hoặc chọn tay mật độ Vừa; kiểm mới `m10-chuan-hoa-chu-2` (7 ca), `box2.test.ts` (tương phản màu phụ mọi theme có thể đỏ thật).
+2. **Xem tay `0.10.21`:** Panel layer / Task mục "Chữ" (Mật độ, Chuẩn hóa chữ); dấu "!" báo tràn; Task chung A− / A+; Menu course › Chuẩn hóa chữ cả course; Ctrl K; mẫu Task mới có vai trò.
+3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
+4. **Xem tay `0.10.19`–`0.10.20`**, Soft Mono, kiểm tay `0.10.3`–`0.10.13`, kiểm tay B rồi duyệt đóng mốc 10.
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.21** (phiên 38): 10 tự quyết (một số bản; đo bằng bản vẽ ẩn; layer nền tính là layer thường; mẫu tự chuẩn hóa khi chèn không hỏi; trang tự do không đổi; A− / A+ = mật độ ±3 bậc; khung Link giữ px; Note không đo mật độ; Quiz Card tràn → báo tràn; điều kiểm 7 thay bằng `font-size-adjust`).
 - **Đợt 0.10.20** (phiên 38): 9 tự quyết (một số bản cho 3 đợt; không tăng `version` theme; kích hoạt course cũ bằng chọn cỡ gốc; dòng "cỡ chữ cũ" ở menu thay Panel course; `scale` 1,5 = × 1; Text chèn mới mang vai trò Thân; "Về theme" giữ vai trò; bỏ luật đồng bộ cỡ khi dùng thang mới; mặt Flashcard / ô ảnh để đợt 17).
 - **Đợt 0.10.19** (phiên 37): 12 tự quyết (một số bản cho 3 đợt; gói Task kèm Task chung theo vai trò, bỏ trigger trỏ ra ngoài; trùng vai trò dùng bản đang có; chỉ nhận `formatVersion` 10; `task.css`, biến `--t-<màu>`…). Đề nghị sửa đặc tả §8.9, §11.2, §11.4, §12.3.
 - **Đã duyệt (phiên 37, sau đóng phiên):** 5 tự quyết theme Soft Mono; đợt `0.10.12` (9 tự quyết), `0.10.13` (17 tự quyết) và đề nghị sửa đặc tả của hai đợt, đã áp `SPEC.md` bản 2.5. Bảng `DE-XUAT-KE-HOACH-MOC-10.md` đã sửa số bản đợt 11–13 (`0.10.19`–`0.10.21`).

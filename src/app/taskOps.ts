@@ -73,6 +73,8 @@ import { askSaveTemplate, fileAsset, fillTemplate } from './slotFill';
 import { buildForm, TASK_FORMS, taskForm } from './taskForms';
 import { saveMyTemplate } from './templateLib';
 import { store } from './ctx';
+import { typeOf } from '../core/typeScale';
+import { normalizeLayer } from './normalizeLogic';
 import { infoEditStore } from './infoEdit';
 
 const slideId = () => store.getState().slideId;
@@ -276,7 +278,7 @@ const mineTemplate = (key: string) =>
     : null;
 
 /** Cây Block gốc dựng từ một mẫu (khóa `sys:` / `tpl:`), Block gốc khóa và phủ khung bài học. */
-function templateObjects(
+function templateObjectsRaw(
   key: string,
   lesson: Layer,
   frame: Course['frame'],
@@ -308,7 +310,7 @@ function templateObjects(
  * Như `templateObjects`, nhưng mẫu cá nhân có ô thay thì hỏi nội dung trước (hộp "Điền nội dung", mốc 10
  * đợt 2). `undefined` = người dùng thôi.
  */
-async function templateObjectsFilled(
+async function templateObjectsFilledRaw(
   key: string,
   lesson: Layer,
   frame: Course['frame'],
@@ -323,6 +325,37 @@ async function templateObjectsFilled(
   if (!built) return undefined;
   const placed = placeMine(built.objects, lesson, frame);
   return placed ? { objects: placed, name: tpl.name, assets: built.assets } : null;
+}
+
+/**
+ * Mẫu chèn vào course dùng thang chữ mới (SPEC §7.5, mốc 10 đợt 18): chuẩn hóa chữ khi chèn (gán vai trò cho
+ * Text chưa có, bỏ bậc S–XL cũ; giữ chỉnh cỡ tay). Course cũ giữ nguyên mẫu.
+ */
+function normalizeBuilt<T extends Built | null | undefined>(built: T): T {
+  if (!built || !typeOf(store.course.theme)) return built;
+  const probe = {
+    id: 'tpl',
+    name: built.name,
+    base: false,
+    kind: 'task',
+    parent: 'x',
+    objects: built.objects,
+    task: { ...(built.task ?? {}) },
+  } as Layer;
+  normalizeLayer(probe, { reset: false });
+  return built;
+}
+function templateObjects(key: string, lesson: Layer, frame: Course['frame'], name: string) {
+  return normalizeBuilt(templateObjectsRaw(key, lesson, frame, name));
+}
+async function templateObjectsFilled(
+  key: string,
+  lesson: Layer,
+  frame: Course['frame'],
+  name: string,
+  prefill?: ContentPrefill,
+): Promise<Built | null | undefined> {
+  return normalizeBuilt(await templateObjectsFilledRaw(key, lesson, frame, name, prefill));
 }
 
 /**

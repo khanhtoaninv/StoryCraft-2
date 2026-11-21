@@ -31,6 +31,7 @@ import {
   useRootRef,
   type CardEnv,
   type Crop,
+  useBox2,
 } from './kit';
 import { DEFAULT_SCALE, lookVars } from './model';
 import {
@@ -1423,13 +1424,15 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
     scale,
     quiz.look,
     'quiz',
+    ctx.density,
   );
   const on = (k: string) => quizPartOn(quiz, k);
   const { hidden, over } = useFit(
     ref,
     hideOrder(QUIZ_PARTS, on),
-    `${JSON.stringify(quiz)}|${run.at}`,
+    `${JSON.stringify(quiz)}|${run.at}|${ctx.density ?? 1}`,
   );
+  useBox2(ref, ctx.course);
   const show = (k: string) => on(k) && !hidden.includes(k);
   const look = (quiz.look ?? {}) as Record<string, unknown>;
   const optAuto = useOptAuto(ref, `${JSON.stringify(quiz)}|${run.at}|${hidden.join()}`, {
@@ -1876,6 +1879,7 @@ export function QuizObjView({ env }: { env: CardEnv }) {
     scale,
     undefined,
     'quiz',
+    ctx.density,
   );
   const q = quiz.questions[0];
   const s = run.qs[q.id];

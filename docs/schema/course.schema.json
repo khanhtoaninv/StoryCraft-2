@@ -166,7 +166,8 @@
         "media": { "type": ["object", "null"] },
         "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } },
         "lesson": { "$ref": "#/$defs/lesson" },
-        "task": { "$ref": "#/$defs/task" }
+        "task": { "$ref": "#/$defs/task" },
+        "density": { "enum": ["airy", "normal", "compact", "tight"], "description": "mật độ chữ chọn tay (mốc 10 đợt 17); không có = tự động" }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "lesson" } } }, "then": { "required": ["lesson"] } },

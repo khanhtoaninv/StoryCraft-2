@@ -33,7 +33,9 @@ Nguyên tắc chung:
 | Chữ nhỏ khi chiếu | Dưới 24 px ở khung 1080 thì báo khi soạn (cả hai thang) | `style.ts` (`small`) | có sẵn |
 | Trình soạn (Lesson plan, Take note, Note) | Đoạn = S; Tiêu đề 3 = 1,1 S; Tiêu đề 2 = 1,25 S; Tiêu đề 1 = M (đợt 18 đổi sang thang vai trò) | `FloatView.tsx` (`docSizes`) | `e2e/dot-dl-3` ca 7 |
 
-**Chưa làm (đợt 17–19):** mật độ tự động, đồng cỡ anh em ở chế độ 2, mặt Flashcard / ô ảnh / ô Đúng-Sai lớn theo khối chứa, nút "Chuẩn hóa chữ", trình soạn tài liệu theo vai trò, `font-size-adjust`.
+**Mật độ (đợt 17, `0.10.21`):** trang tài liệu (Task, Task chung, layer có Block ≥ 2 chữ hoặc ≥ 3 đối tượng chữ) tự chọn mức lớn nhất không tràn trong Thoáng 1,15 / Vừa 1 / Gọn 0,85 / Rất gọn 0,72 (đo ở bản vẽ ẩn, hiện hết; `SlideView.tsx` `useDensity`, `density.ts`); chọn tay ở Panel (`layer.density`); Rất gọn vẫn tràn thì báo tràn. Không ngắt giữa từ. Chế độ 2: Nút anh em cùng cỡ (`buttonSiblings`), mặt Flashcard / ô đáp án ảnh theo khối (`useBox2`). Chuẩn hóa: `normalizeLogic.ts` (luật Q4). `font-size-adjust: 0.546`. Kiểm: `box2.test.ts`, `normalizeLogic.test.ts`, `e2e/m10-chuan-hoa-chu-2.spec.ts`.
+
+**Chưa làm:** ô Đúng-Sai lớn theo khối chứa, nút loa theo chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật giữa theme.
 
 ## 2. Hình khối
 

@@ -10,12 +10,14 @@ import { FreeQuizLayer } from './card/FreeQuizLayer';
 import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
-import { contentAt, resolveStyle, type Resolved } from './style';
+import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
 
 export interface ViewCtx {
   course: Course;
   layer: Layer;
+  /** Hệ số mật độ chữ của trang (SPEC §7.5, mốc 10 đợt 17; 1 = Vừa). LayerView đặt cho trang tài liệu. */
+  density?: number;
   /** Đối tượng đang sửa chữ tại chỗ (chỉ khi soạn). */
   editingId?: string | null;
   onTextCommit?: (id: string, el: HTMLElement) => void;
@@ -317,7 +319,10 @@ export function ObjectView({
   const diff = st && st !== 'normal' ? (raw.states?.[st] as Obj['style'] | null | undefined) : null;
   const obj: Obj = diff ? { ...raw, style: { ...(raw.style ?? {}), ...diff } } : raw;
   const index = ctx.shown?.[obj.id] ?? 0;
-  const r = resolveStyle(obj, theme, course.frame, index);
+  const r = resolveStyle(obj, theme, course.frame, index, {
+    density: ctx.density,
+    siblings: obj.type === 'button' ? buttonSiblings(obj, layer.objects) : undefined,
+  });
   const u = unit(course.frame);
   const style: CSSProperties = { ...placement(obj, parent, ctx), ...boxCss(r) };
   // Giá trị suy ra: Disabled chưa chỉnh riêng thì mờ đi.

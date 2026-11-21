@@ -25,8 +25,10 @@ import {
   findObj,
   isFrameImage,
   lessonOf,
+  rootBlockOf,
   tasksOf,
 } from '../core/courseOps';
+import { useDensityInfo } from '../lecture/density';
 import { hasCloseButton } from '../core/layerKinds';
 import type { Layer, Obj, Theme } from '../core/types';
 import { dragSplit, splitInfo } from '../core/blockSplit';
@@ -533,6 +535,7 @@ export function Stage() {
   const frame = course.frame;
   const u = unit(frame);
   void slideId;
+  const densityOver = !!useDensityInfo(layer.id)?.over;
 
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -1548,6 +1551,11 @@ export function Stage() {
     transform: rot ? `rotate(${rot}deg)` : undefined,
   });
 
+  // Chữ tràn cả ở mật độ Rất gọn (SPEC §7.5, mốc 10 đợt 17): báo ở góc Block gốc (hoặc góc khung).
+  const textOverRoot = densityOver ? rootBlockOf(layer) : null;
+  const textOver = densityOver
+    ? ((textOverRoot && geom.get(textOverRoot.id)) ?? { x: 0, y: 0, w: frame.w, h: frame.h })
+    : null;
   // Block có con tràn ra ngoài (SPEC §2.9).
   const overflowing = layer.objects.filter((b) => {
     if (b.type !== 'block') return false;
@@ -1882,6 +1890,16 @@ export function Stage() {
             )}
             {scope && geom.get(scope) && (
               <div className="ov-scope" style={boxStyle(geom.get(scope)!)} />
+            )}
+            {textOver && (
+              <div
+                className="ov-warn"
+                data-testid="density-over"
+                title="Chữ vẫn tràn ở mật độ Rất gọn: bớt chữ, chia Task hoặc nới khung"
+                style={{ left: textOver.x + textOver.w, top: textOver.y }}
+              >
+                !
+              </div>
             )}
             {overflowing.map((b) => {
               const r = geom.get(b.id)!;

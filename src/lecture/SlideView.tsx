@@ -1,4 +1,12 @@
-import type { CSSProperties, ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { childrenOf } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
 import type { Box, Course, Layer, Slide } from '../core/types';
@@ -7,6 +15,86 @@ import { assetSrc, ObjectView, type ViewCtx } from './ObjectView';
 import { Ambient, SceneView, sceneOf } from './Scene';
 import { colorOf } from './theme';
 import { cleanTaskCss, taskScope } from '../core/taskCss';
+import {
+  DENSITIES,
+  densityK,
+  isDocLayer,
+  ownDensity,
+  shiftDensity,
+  typeOf,
+  type Density,
+} from '../core/typeScale';
+import { densityMemo, probeOverflows, reportDensity } from './density';
+
+const fontsLoaded = () =>
+  typeof document === 'undefined' || !document.fonts || document.fonts.status === 'loaded';
+
+/**
+ * Mật độ chữ của layer (SPEC §7.5, mốc 10 đợt 17). Course dùng thang mới: layer chọn tay thì dùng mức đó;
+ * trang tài liệu (Task, Task chung, layer nhiều chữ) thì đo trên một bản vẽ ẩn, mọi đối tượng hiện hết, thử
+ * từ Thoáng tới Rất gọn, lấy mức lớn nhất không tràn; Rất gọn vẫn tràn thì báo tràn. Bản vẽ ẩn chỉ có trong
+ * lúc đo (vài lần vẽ liền nhau trước khi trình duyệt vẽ ra màn), sau đó gỡ; kết quả ghi nhớ theo dữ liệu.
+ */
+function useDensity(
+  layer: Layer,
+  ctx: Omit<ViewCtx, 'layer'>,
+  shift: number,
+  ref: RefObject<HTMLDivElement | null>,
+) {
+  const course = ctx.course;
+  const type = typeOf(course.theme);
+  const own = type ? ownDensity(layer) : null;
+  const autoOn = !!type && !own && isDocLayer(layer);
+  const [fonts, setFonts] = useState(fontsLoaded);
+  useEffect(() => {
+    if (fonts || !document.fonts) return;
+    let live = true;
+    void document.fonts.ready.then(() => live && setFonts(true));
+    return () => {
+      live = false;
+    };
+  }, [fonts]);
+  const sig = autoOn
+    ? JSON.stringify([
+        fonts,
+        course.frame,
+        course.theme.tokens.type,
+        course.theme.tokens.font,
+        layer.box,
+        layer.objects,
+      ])
+    : '';
+  const memo = autoOn ? densityMemo.get(sig) : undefined;
+  const probing = autoOn && !memo;
+  const [st, setSt] = useState({ sig: '', i: 0 });
+  const pi = probing && st.sig === sig ? st.i : 0;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!probing || !el) return;
+    const over = probeOverflows(el);
+    if (over && pi < DENSITIES.length - 1) {
+      setSt({ sig, i: pi + 1 });
+      return;
+    }
+    if (densityMemo.size > 400) densityMemo.delete(densityMemo.keys().next().value!);
+    densityMemo.set(sig, { d: DENSITIES[pi], over });
+    setSt({ sig, i: -1 });
+  });
+  const base: Density = own ?? memo?.d ?? (probing ? DENSITIES[pi] : 'normal');
+  const d = shift ? shiftDensity(base, shift) : base;
+  useEffect(() => {
+    if (type && (autoOn || own))
+      reportDensity(layer.id, { d, auto: !own, over: !!memo?.over && !shift });
+  });
+  return {
+    type,
+    autoOn,
+    k: type ? densityK(type, d) : undefined,
+    d,
+    probe: probing ? { i: pi, k: densityK(type!, DENSITIES[pi]) } : null,
+    over: !!memo?.over && !shift,
+  };
+}
 
 export function LayerView({
   layer,
@@ -15,6 +103,7 @@ export function LayerView({
   pass,
   paused,
   clip,
+  shift = 0,
   children,
 }: {
   layer: Layer;
@@ -26,6 +115,8 @@ export function LayerView({
   paused?: boolean;
   /** Khi dạy: cắt đối tượng theo khung của layer cha (Task lấy khung bài học, SPEC §6.5). */
   clip?: { box: Box; radius?: number };
+  /** A− / A+ của Task chung: dời mật độ bao nhiêu bậc (dương = thoáng hơn). */
+  shift?: number;
   /** Phần thêm của layer: media theo loại, nút ✕. */
   children?: ReactNode;
 }) {
@@ -43,7 +134,9 @@ export function LayerView({
   const style: CSSProperties | undefined = dim
     ? { ...vars, opacity: 0.35, pointerEvents: 'none' }
     : vars;
-  const full: ViewCtx = { ...ctx, layer };
+  const probeRef = useRef<HTMLDivElement>(null);
+  const dens = useDensity(layer, ctx, shift, probeRef);
+  const full: ViewCtx = { ...ctx, layer, density: dens.k };
   const scene = sceneOf(layer, theme);
   const { w: fw, h: fh } = ctx.course.frame;
   // Khung nội dung riêng của layer thường: khi dạy cắt đối tượng theo khung; khi soạn chỉ vẽ viền.
@@ -60,6 +153,10 @@ export function LayerView({
       data-kind={layer.kind}
       data-pass={pass ? '1' : undefined}
       data-paused={paused ? '1' : undefined}
+      data-ts={dens.type ? '1' : undefined}
+      data-density={dens.type && dens.k !== undefined ? dens.d : undefined}
+      data-words={dens.autoOn || ownDensity(layer) ? 'whole' : undefined}
+      data-text-over={dens.over ? '1' : undefined}
       style={style}
     >
       {bg?.color && (
@@ -107,6 +204,24 @@ export function LayerView({
       )}
       {ownCss && <style data-testid="task-css">{ownCss}</style>}
       {children}
+      {dens.probe && (
+        <div
+          key={dens.probe.i}
+          ref={probeRef}
+          className="lt-layer__probe"
+          aria-hidden="true"
+          data-words="whole"
+        >
+          {childrenOf(layer, null).map((o) => (
+            <ObjectView
+              key={o.id}
+              obj={o}
+              parent={null}
+              ctx={{ course: ctx.course, layer, shown: ctx.shown, density: dens.probe!.k }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
