@@ -15,7 +15,8 @@ import {
 } from './theme';
 
 const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
-const ocean = BUILTIN_THEMES[1];
+const ocean = BUILTIN_THEMES.find((t) => t.id === 'ocean') as Theme;
+const warm = BUILTIN_THEMES.find((t) => t.id === 'default') as Theme;
 const text = (style?: Obj['style']): Obj => ({
   id: 't',
   type: 'text',
@@ -43,10 +44,10 @@ describe('theme (mốc 4)', () => {
     }
   });
   it('tham chiếu màu: token, tên vai trò, mã màu', () => {
-    expect(colorOf(DEFAULT_THEME, 'token:color.primary')).toBe('#2563EB');
-    expect(colorOf(DEFAULT_THEME, 'primary')).toBe('#2563EB');
+    expect(colorOf(DEFAULT_THEME, 'token:color.primary')).toBe('#18181B');
+    expect(colorOf(DEFAULT_THEME, 'primary')).toBe('#18181B');
     expect(colorOf(DEFAULT_THEME, '#123456')).toBe('#123456');
-    expect(colorOf(DEFAULT_THEME, undefined, 'paper')).toBe('#FFF9EE');
+    expect(colorOf(DEFAULT_THEME, undefined, 'paper')).toBe('#F4F4F5');
   });
   it('khoảng cách theo token co theo khung, số thì giữ nguyên', () => {
     expect(spaceOf(DEFAULT_THEME, 'token:space.md', 1)).toBe(20);
@@ -58,7 +59,7 @@ describe('theme (mốc 4)', () => {
     const b = resolveStyle(text(), ocean, frame);
     expect(a.color).toBe(DEFAULT_THEME.tokens.color.ink);
     expect(b.color).toBe(ocean.tokens.color.ink);
-    expect(a.fontFamily).toContain('Nunito');
+    expect(a.fontFamily).toContain('Inter');
     expect(b.fontFamily).toContain('Lexend');
     expect(a.fontSize).toBe(50);
     expect(b.fontSize).toBe(46);
@@ -203,9 +204,44 @@ describe('nhập theme (mốc 4, SPEC §7.4)', () => {
     expect(parseThemeJson('[]').ok).toBe(false);
   });
   it('phát hiện theme có sẵn có bản mới hơn', () => {
-    expect(newerBuiltin({ ...DEFAULT_THEME, version: 0 })?.id).toBe('default');
+    expect(newerBuiltin({ ...DEFAULT_THEME, version: 0 })?.id).toBe('soft-mono');
     expect(newerBuiltin(DEFAULT_THEME)).toBeNull();
     expect(newerBuiltin({ ...DEFAULT_THEME, id: 'custom', version: 0 })).toBeNull();
+  });
+});
+
+describe('theme có sẵn (SPEC §7.4 bản 2.4)', () => {
+  it('Soft Mono là mặc định, đứng đầu; Ấm áp giữ id "default" bản 1; có Biển đêm', () => {
+    expect(BUILTIN_THEMES.map((t) => t.id)).toEqual(['soft-mono', 'default', 'ocean']);
+    expect(DEFAULT_THEME).toBe(BUILTIN_THEMES[0]);
+    expect(DEFAULT_THEME.name).toBe('Soft Mono');
+    expect(warm.name).toBe('Ấm áp');
+    expect(warm.version).toBe(1);
+    // Course cũ (bản sao theme "default" bản 1) không bị hỏi "Cập nhật theme".
+    expect(newerBuiltin({ ...warm, name: 'Mặc định' })).toBeNull();
+  });
+  it('Soft Mono: font Inter; hình khối giữ như Ấm áp', () => {
+    expect(DEFAULT_THEME.tokens.font).toEqual({ heading: 'Inter', body: 'Inter', quiz: 'Inter' });
+    for (const k of ['radius', 'border', 'space', 'text', 'card', 'frame', 'motion'] as const)
+      expect(DEFAULT_THEME.tokens[k]).toEqual(warm.tokens[k]);
+  });
+  it('mọi theme có sẵn: mọi cặp chữ / nền đạt 4,5 : 1', () => {
+    const pairs = [
+      ['ink', 'paper'],
+      ['ink', 'card'],
+      ['muted', 'paper'],
+      ['muted', 'card'],
+      ['onPrimary', 'primary'],
+      ['onSecondary', 'secondary'],
+      ['onAccent', 'accent'],
+      ['onReward', 'reward'],
+      ['onSuccess', 'success'],
+      ['onDanger', 'danger'],
+    ];
+    for (const t of BUILTIN_THEMES) {
+      const c = t.tokens.color;
+      for (const [fg, bg] of pairs) expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

@@ -1,0 +1,138 @@
+{
+  "id": "default",
+  "name": "Ấm áp",
+  "version": 1,
+  "desc": "Theme mặc định cũ (đến SPEC bản 2.3): nền kem ấm, màu rõ, bo vừa, bóng nhẹ, font Nunito. Dùng cho bài giảng tiểu học chiếu lớp học. Giữ id \"default\" để course đã có không đổi. Mọi cặp chữ / nền đạt tương phản tối thiểu 4,5 : 1.",
+  "tokens": {
+    "color": {
+      "ink": "#1E293B",
+      "muted": "#5B6677",
+      "paper": "#FFF9EE",
+      "card": "#FFFFFF",
+      "line": "#E7DCC8",
+      "overlay": "#000000",
+      "primary": "#2563EB",
+      "onPrimary": "#FFFFFF",
+      "secondary": "#0B7A5F",
+      "onSecondary": "#FFFFFF",
+      "accent": "#C8431F",
+      "onAccent": "#FFFFFF",
+      "reward": "#FFC83D",
+      "onReward": "#1E293B",
+      "success": "#167A42",
+      "onSuccess": "#FFFFFF",
+      "danger": "#C73030",
+      "onDanger": "#FFFFFF"
+    },
+    "font": {
+      "heading": "Nunito",
+      "body": "Nunito",
+      "quiz": "Nunito"
+    },
+    "weight": {
+      "heading": 800,
+      "body": 500,
+      "button": 700,
+      "quiz": 800
+    },
+    "text": {
+      "S": {
+        "pct": 33,
+        "line": 1.35
+      },
+      "M": {
+        "pct": 50,
+        "line": 1.35
+      },
+      "L": {
+        "pct": 87,
+        "line": 1.25
+      },
+      "XL": {
+        "pct": 120,
+        "line": 1.2
+      }
+    },
+    "space": {
+      "xs": 8,
+      "sm": 12,
+      "md": 20,
+      "lg": 28,
+      "xl": 44
+    },
+    "radius": {
+      "pct": 12,
+      "max": 28,
+      "card": 20,
+      "pill": 999
+    },
+    "border": {
+      "thin": 2,
+      "thick": 4,
+      "color": "line"
+    },
+    "shadow": {
+      "none": "none",
+      "soft": "0 6px 18px rgba(30,41,59,0.12)",
+      "solid": "0 6px 0 rgba(30,41,59,0.22)"
+    },
+    "button": {
+      "shadow": "none",
+      "fill": "card",
+      "text": "ink",
+      "radius": "auto",
+      "border": "ink"
+    },
+    "image": {
+      "border": false,
+      "borderPct": 1.5,
+      "rounded": true,
+      "shadow": false
+    },
+    "card": {
+      "radius": 20,
+      "border": 2,
+      "shadow": "soft",
+      "pad": 20,
+      "gap": 12,
+      "upper": false
+    },
+    "frame": {
+      "radius": 16,
+      "border": 2,
+      "shadow": "soft"
+    },
+    "quiz": {
+      "radius": 20,
+      "okText": "Great!",
+      "noText": "Try again!",
+      "failText": "Đáp án đúng được đánh dấu",
+      "accent": "primary",
+      "ok": "success",
+      "no": "danger",
+      "soundCorrect": "chime",
+      "soundWrong": "buzz"
+    },
+    "lesson": {
+      "menuBg": "card",
+      "menuText": "ink",
+      "menuActiveBg": "primary",
+      "menuActiveText": "onPrimary",
+      "frameBg": "card",
+      "frameRadius": 24,
+      "framePad": 28,
+      "focusDim": 0.8,
+      "decor": "muted",
+      "decorOpacity": 0.25
+    },
+    "motion": {
+      "press": "sink",
+      "enter": "fade",
+      "emphasis": "pulse",
+      "ambient": "none"
+    },
+    "scene": {
+      "list": []
+    }
+  }
+}

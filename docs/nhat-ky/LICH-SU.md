@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Phiên 37: theme bài giảng mặc định Soft Mono, theme cũ thành "Ấm áp" (21/11/2026; thảo luận, CHƯA CODE, không đổi phiên bản `0.10.17`; ĐÃ DUYỆT, đã áp `SPEC.md` §7.4 bản 2.4)
+## Phiên 37: theme bài giảng mặc định Soft Mono, theme cũ thành "Ấm áp" (21/11/2026; ĐÃ DUYỆT, đã áp `SPEC.md` §7.4 bản 2.4; lệnh "có, giờ thì code đi"; ĐÃ CODE `0.10.18`, CHƯA CHẠY TEST)
 Người dùng chốt:
 1. Mức giống UI app: (a) bảng màu trung tính + (c) font Inter. Không đổi hình khối (bo, viền, bóng, chuyển động giữ như theme cũ).
 2. Phong cách trung tính; màu thưởng / đúng / sai làm mềm.
@@ -21,12 +21,19 @@ Người dùng chốt:
    - Làm mềm: `reward #F2C14E` / `onReward #18181B` (10,6); `success #2F7D55` / trắng (5,0); `danger #B54848` / trắng (5,3).
    - `font.heading/body/quiz = Inter`; `weight` heading 700, body 500, button 600, quiz 700 (Inter đậm 800 nặng hơn Nunito). Còn lại (text, space, radius, border, shadow, button, image, card, frame, quiz, lesson, motion, scene) chép từ Ấm áp.
    - Inter đã có trong app (gói font của UI); theme bài giảng tham chiếu tên font, không dùng biến `--ui-*` (§1.2).
-4. **Bộ màu:** bộ "Mặc định" = màu Soft Mono. Màu thưởng / đúng / sai của các bộ khác giữ cố định như hiện nay (`palette.ts`). Hỏi lại: có thêm bộ màu "Ấm áp" vào danh sách 6 bộ không.
+4. **Bộ màu:** bộ "Mặc định" = màu Soft Mono. Màu thưởng / đúng / sai của các bộ khác giữ cố định như hiện nay (`palette.ts`). Người dùng chốt: thêm bộ màu "Ấm áp" (id `warm`, thành 7 bộ), lấy đúng màu theme Ấm áp như bộ Mặc định lấy đúng màu Soft Mono.
 5. **Course mẫu, mẫu dựng sẵn, test:** course mới và mẫu lấy Soft Mono; `course-mau.json` giữ theme hiện có (dữ liệu kiểm). Kiểm đổi theme (`m4-theme`) và kiểm tương phản theme chạy lại cho cả ba theme; ảnh so (`toMatchSnapshot`) có thể phải chụp lại.
 
 ### Kế hoạch code (một đợt, `0.10.18`; đợt 11–13 lùi thành `0.10.19`–`0.10.21`)
 - Tạo `am-ap.json`, viết Soft Mono vào `theme-mac-dinh.json`, cập nhật `BUILTIN_THEMES`, `palette.ts` (bộ Mặc định), nơi tạo course mới; tên theme theo `id`.
 - Kiểm: `theme.test.ts` (đủ khóa, tương phản cho mọi theme có sẵn, course mới dùng `soft-mono`, course cũ `default` không bị hỏi cập nhật), e2e menu Theme có Ấm áp và đổi qua lại.
+### Đã code `0.10.18`
+- `docs/theme-mac-dinh.json` = Soft Mono (`soft-mono` bản 1, giá trị như trên); `src/lecture/themes/am-ap.json` = theme cũ đổi tên "Ấm áp" (`default` bản 1, chỉ đổi `name`, `desc`).
+- `theme.ts`: `DEFAULT_THEME` (Soft Mono), `WARM_THEME`; `BUILTIN_THEMES` = Soft Mono, Ấm áp, Biển đêm. Trang chủ chọn sẵn Soft Mono cho course mới.
+- `palette.ts`: bộ "Mặc định" gốc màu Soft Mono, thêm bộ "Ấm áp"; `TopBar.tsx`: hai bộ này chép đúng màu của theme.
+- Tự quyết thêm: bóng `shadow.soft` / `shadow.solid` của Soft Mono đổi sắc xanh đen sang xám kẽm (`rgba(24,24,27,…)`), cùng độ mờ và kích thước; tên theme course cũ vẫn lưu "Mặc định" (menu hiện tên theo id).
+- Kiểm (viết, chưa chạy): `theme.test.ts` (sửa giá trị mặc định; thêm thứ tự theme, Ấm áp không bị hỏi cập nhật, hình khối giống Ấm áp, tương phản mọi theme); `m4-theme` (id `soft-mono`, Inter; course mẫu so với Ấm áp; kiểm mới đổi Ấm áp và bộ màu); `cai-thien-1` ("Theme: Soft Mono").
+- Lịch sử: 21/11/2026 (phiên 37): `0.10.18` theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn, bộ màu Ấm áp; chưa chạy test.
 - Lịch sử: 21/11/2026 (phiên 37): chốt theme bài giảng mặc định Soft Mono, theme cũ thành Ấm áp; áp SPEC §7.4 bản 2.4; chưa code (vẫn `0.10.17`).
 
 ## Đợt 0.10.15–0.10.17: chuyển UI app sang Soft Mono (phiên 36, 21/11/2026; lệnh "Code tất cả các đợt để thực hiện chuyển đổi ui cho app"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 658/658, trình duyệt 580/580; ĐÃ DUYỆT 6 tự quyết, đã áp `SPEC.md` §9.3 và skill)

@@ -22,6 +22,7 @@ test.use({ viewport: { width: 1600, height: 900 } });
 
 const DEFAULT = JSON.parse(readFileSync('docs/theme-mac-dinh.json', 'utf8'));
 const OCEAN = JSON.parse(readFileSync('src/lecture/themes/ocean.json', 'utf8'));
+const WARM = JSON.parse(readFileSync('src/lecture/themes/am-ap.json', 'utf8'));
 const panel = (page: Page) => page.getByTestId('panel');
 const rgb = (hex: string) =>
   `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
@@ -61,7 +62,7 @@ test('mọi đối tượng lấy mặc định từ token theme', async ({ page
   await expect(await objEl(page, 'Nút')).toHaveCSS('color', rgb(c.ink));
   expect(
     await (await objEl(page, 'Nút')).evaluate((el) => getComputedStyle(el).fontFamily),
-  ).toContain('Nunito');
+  ).toContain('Inter');
   await expect(canvas(page).locator('.lt-layer__bg').first()).toHaveCSS(
     'background-color',
     rgb(c.paper),
@@ -96,7 +97,7 @@ test('đổi theme: mọi đối tượng đổi giao diện, ô chỉnh riêng 
   await expect(await objEl(page, 'Chỉnh riêng')).toHaveCSS('font-size', '46px');
   // Đổi theme là một bước hoàn tác.
   await page.keyboard.press('Control+z');
-  expect((await course(page)).theme.id).toBe('default');
+  expect((await course(page)).theme.id).toBe('soft-mono');
   await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(DEFAULT.tokens.color.ink));
 });
 
@@ -272,7 +273,7 @@ test('xuất theme ra JSON rồi nhập lại vào course khác', async ({ page 
   expect(JSON.parse(text)).toEqual(OCEAN);
 
   await createCourse(page, 'Đích');
-  expect((await course(page)).theme.id).toBe('default');
+  expect((await course(page)).theme.id).toBe('soft-mono');
   await page
     .getByTestId('theme-file')
     .setInputFiles({ name: 'ocean.json', mimeType: 'application/json', buffer: Buffer.from(text) });
@@ -323,7 +324,8 @@ test('theme có sẵn có bản mới: hỏi "Cập nhật theme", không tự �
   await page.reload();
   await expect(dialog(page)).toContainText('Cập nhật theme?');
   await confirmIn(page, 'Cập nhật');
-  expect((await course(page)).theme).toEqual(DEFAULT);
+  // Course mẫu dùng theme id "default" (nay là Ấm áp, SPEC §7.4 bản 2.4).
+  expect((await course(page)).theme).toEqual(WARM);
 });
 
 test('course mẫu vẽ được bằng theme (kiểm hồi quy với dữ liệu thật)', async ({ page }) => {
@@ -333,11 +335,36 @@ test('course mẫu vẽ được bằng theme (kiểm hồi quy với dữ liệ
   await expect(canvas(page).locator('[data-oid="o_title"]')).toHaveCSS('font-size', '120px');
   await expect(canvas(page).locator('[data-oid="o_start"]')).toHaveCSS(
     'background-color',
-    rgb(DEFAULT.tokens.color.primary),
+    rgb(WARM.tokens.color.primary),
   );
   await themeKeep(page, /Theme: Biển đêm/);
   await expect(canvas(page).locator('[data-oid="o_start"]')).toHaveCSS(
     'background-color',
     rgb(OCEAN.tokens.color.card),
   );
+});
+
+test('theme có sẵn (SPEC §7.4 bản 2.4): course mới dùng Soft Mono; đổi sang Ấm áp và bộ màu Ấm áp', async ({
+  page,
+}) => {
+  await setup(page);
+  expect((await course(page)).theme).toEqual(DEFAULT);
+  expect(DEFAULT.id).toBe('soft-mono');
+  expect(
+    await (await objEl(page, 'Theo theme')).evaluate((el) => getComputedStyle(el).fontFamily),
+  ).toContain('Inter');
+  await themeKeep(page, /Theme: Ấm áp/);
+  expect((await course(page)).theme.id).toBe('default');
+  await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(WARM.tokens.color.ink));
+  expect(
+    await (await objEl(page, 'Theo theme')).evaluate((el) => getComputedStyle(el).fontFamily),
+  ).toContain('Nunito');
+  // Bộ màu "Ấm áp" lấy đúng màu của theme Ấm áp; "Mặc định" lấy đúng màu Soft Mono.
+  await themeKeep(page, /Theme: Soft Mono/);
+  await courseMenu(page, /^Ấm áp/);
+  await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(WARM.tokens.color.ink));
+  expect((await course(page)).theme.tokens.color).toEqual(WARM.tokens.color);
+  expect((await course(page)).theme.tokens.font).toEqual(DEFAULT.tokens.font);
+  await courseMenu(page, /^Mặc định/);
+  expect((await course(page)).theme.tokens.color).toEqual(DEFAULT.tokens.color);
 });

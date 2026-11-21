@@ -13,11 +13,19 @@ export interface PalettePreset {
   seed: PaletteSeed;
 }
 
-/** 6 bộ màu dựng sẵn. "Mặc định" trùng màu của theme mặc định. */
+/**
+ * Bộ màu dựng sẵn. "Mặc định" trùng màu của theme mặc định (Soft Mono), "Ấm áp" trùng màu của
+ * theme Ấm áp (SPEC §7.4 bản 2.4); hai bộ này lấy đúng màu của theme, không sinh từ màu gốc.
+ */
 export const PALETTES: PalettePreset[] = [
   {
     id: 'default',
     name: 'Mặc định',
+    seed: { primary: '#18181B', secondary: '#3F3F46', accent: '#0A6FB8' },
+  },
+  {
+    id: 'warm',
+    name: 'Ấm áp',
     seed: { primary: '#2563EB', secondary: '#0B7A5F', accent: '#C8431F' },
   },
   {

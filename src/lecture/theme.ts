@@ -2,10 +2,14 @@
 import defaultTheme from '../../docs/theme-mac-dinh.json';
 import type { Course, Theme } from '../core/types';
 import { inkFor, shadowFor } from '../core/autoColor';
+import amAp from './themes/am-ap.json';
 import ocean from './themes/ocean.json';
 
+/** Theme mặc định cho course mới: Soft Mono (SPEC §7.4 bản 2.4). */
 export const DEFAULT_THEME = defaultTheme as unknown as Theme;
-export const BUILTIN_THEMES: Theme[] = [DEFAULT_THEME, ocean as unknown as Theme];
+/** Theme "Ấm áp": theme mặc định cũ, giữ id "default" để course đã có không đổi. */
+export const WARM_THEME = amAp as unknown as Theme;
+export const BUILTIN_THEMES: Theme[] = [DEFAULT_THEME, WARM_THEME, ocean as unknown as Theme];
 
 /** Ngưỡng chữ nhỏ khi chiếu: 24 px ở khung 1080 (SPEC §7.4). */
 export const SMALL_TEXT_PX = 24;

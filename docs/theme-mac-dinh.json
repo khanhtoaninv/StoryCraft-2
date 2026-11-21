@@ -1,53 +1,107 @@
 {
-  "id": "default",
-  "name": "Mặc định",
+  "id": "soft-mono",
+  "name": "Soft Mono",
   "version": 1,
-  "desc": "Nền kem ấm, màu rõ, bo vừa, bóng nhẹ. Dùng cho bài giảng tiểu học chiếu lớp học. Mọi cặp chữ / nền đạt tương phản tối thiểu 4,5 : 1.",
+  "desc": "Theme mặc định (SPEC bản 2.4): trung tính, cùng tinh thần UI app nhưng là bộ token riêng của bài giảng. Nền xám nhạt, thẻ trắng, chữ và nút chính gần đen, một màu nhấn xanh, font Inter; màu thưởng / đúng / sai làm mềm. Mọi cặp chữ / nền đạt tương phản tối thiểu 4,5 : 1.",
   "tokens": {
     "color": {
-      "ink": "#1E293B",
-      "muted": "#5B6677",
-      "paper": "#FFF9EE",
+      "ink": "#18181B",
+      "muted": "#52525B",
+      "paper": "#F4F4F5",
       "card": "#FFFFFF",
-      "line": "#E7DCC8",
+      "line": "#E4E4E7",
       "overlay": "#000000",
-      "primary": "#2563EB",
+      "primary": "#18181B",
       "onPrimary": "#FFFFFF",
-      "secondary": "#0B7A5F",
+      "secondary": "#3F3F46",
       "onSecondary": "#FFFFFF",
-      "accent": "#C8431F",
+      "accent": "#0A6FB8",
       "onAccent": "#FFFFFF",
-      "reward": "#FFC83D",
-      "onReward": "#1E293B",
-      "success": "#167A42",
+      "reward": "#F2C14E",
+      "onReward": "#18181B",
+      "success": "#2F7D55",
       "onSuccess": "#FFFFFF",
-      "danger": "#C73030",
+      "danger": "#B54848",
       "onDanger": "#FFFFFF"
     },
     "font": {
-      "heading": "Nunito",
-      "body": "Nunito",
-      "quiz": "Nunito"
+      "heading": "Inter",
+      "body": "Inter",
+      "quiz": "Inter"
     },
-    "weight": { "heading": 800, "body": 500, "button": 700, "quiz": 800 },
+    "weight": {
+      "heading": 700,
+      "body": 500,
+      "button": 600,
+      "quiz": 700
+    },
     "text": {
-      "S": { "pct": 33, "line": 1.35 },
-      "M": { "pct": 50, "line": 1.35 },
-      "L": { "pct": 87, "line": 1.25 },
-      "XL": { "pct": 120, "line": 1.2 }
+      "S": {
+        "pct": 33,
+        "line": 1.35
+      },
+      "M": {
+        "pct": 50,
+        "line": 1.35
+      },
+      "L": {
+        "pct": 87,
+        "line": 1.25
+      },
+      "XL": {
+        "pct": 120,
+        "line": 1.2
+      }
     },
-    "space": { "xs": 8, "sm": 12, "md": 20, "lg": 28, "xl": 44 },
-    "radius": { "pct": 12, "max": 28, "card": 20, "pill": 999 },
-    "border": { "thin": 2, "thick": 4, "color": "line" },
+    "space": {
+      "xs": 8,
+      "sm": 12,
+      "md": 20,
+      "lg": 28,
+      "xl": 44
+    },
+    "radius": {
+      "pct": 12,
+      "max": 28,
+      "card": 20,
+      "pill": 999
+    },
+    "border": {
+      "thin": 2,
+      "thick": 4,
+      "color": "line"
+    },
     "shadow": {
       "none": "none",
-      "soft": "0 6px 18px rgba(30,41,59,0.12)",
-      "solid": "0 6px 0 rgba(30,41,59,0.22)"
+      "soft": "0 6px 18px rgba(24,24,27,0.10)",
+      "solid": "0 6px 0 rgba(24,24,27,0.20)"
     },
-    "button": { "shadow": "none", "fill": "card", "text": "ink", "radius": "auto", "border": "ink" },
-    "image": { "border": false, "borderPct": 1.5, "rounded": true, "shadow": false },
-    "card": { "radius": 20, "border": 2, "shadow": "soft", "pad": 20, "gap": 12, "upper": false },
-    "frame": { "radius": 16, "border": 2, "shadow": "soft" },
+    "button": {
+      "shadow": "none",
+      "fill": "card",
+      "text": "ink",
+      "radius": "auto",
+      "border": "ink"
+    },
+    "image": {
+      "border": false,
+      "borderPct": 1.5,
+      "rounded": true,
+      "shadow": false
+    },
+    "card": {
+      "radius": 20,
+      "border": 2,
+      "shadow": "soft",
+      "pad": 20,
+      "gap": 12,
+      "upper": false
+    },
+    "frame": {
+      "radius": 16,
+      "border": 2,
+      "shadow": "soft"
+    },
     "quiz": {
       "radius": 20,
       "okText": "Great!",
@@ -77,6 +131,8 @@
       "emphasis": "pulse",
       "ambient": "none"
     },
-    "scene": { "list": [] }
+    "scene": {
+      "list": []
+    }
   }
 }

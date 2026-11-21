@@ -3,7 +3,7 @@ import { RATIOS } from '../core/courseOps';
 import { downloadText, exportCourseJson, safeFilename } from '../core/io';
 import type { Ratio } from '../core/types';
 import { PALETTES, paletteTokens, seedFromPrimary } from '../core/palette';
-import { BUILTIN_THEMES, DEFAULT_THEME, parseThemeJson } from '../lecture/theme';
+import { BUILTIN_THEMES, DEFAULT_THEME, parseThemeJson, WARM_THEME } from '../lecture/theme';
 import { EditableName } from '../ui/EditableName';
 import { Menu, type MenuItem } from '../ui/fields';
 import { IconButton } from '../ui/IconButton';
@@ -119,7 +119,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
     if (id.startsWith('palette:')) {
       const p = PALETTES.find((x) => x.id === id.slice(8));
       if (!p) return;
-      const colors = p.id === 'default' ? { ...DEFAULT_THEME.tokens.color } : paletteTokens(p.seed);
+      const exact = p.id === 'default' ? DEFAULT_THEME : p.id === 'warm' ? WARM_THEME : null;
+      const colors = exact ? { ...exact.tokens.color } : paletteTokens(p.seed);
       void changePalette(p.name, colors).then(
         (ok) => ok && toast(`Đã đổi sang bộ màu "${p.name}".`),
       );
