@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.2 (18/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.3 (21/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -777,29 +777,27 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 ## 9. Hệ thiết kế UI của app
 
 ### 9.1 Nguồn
-- Hướng dẫn thiết kế: skill **UI UX Pro Max** (repo `nextlevelbuilder/ui-ux-pro-max-skill`, cài từ repo gốc), kiểu **chuyên nghiệp**. Quy tắc của dự án (mục 1.1, 9.2) **thắng** khi mâu thuẫn với skill.
+- Hệ thiết kế **Soft Mono** (đơn sắc mềm), bản 2.3 (duyệt 21/11/2026). Quy tắc chi tiết, token và quy cách thành phần ở skill dự án `.claude/skills/storycraft-soft-mono/SKILL.md`; bản mẫu trực quan ở `references/ban-mau.html` của skill. Khi skill và mục này mâu thuẫn, mục này thắng.
+- Tham khảo thêm skill **UI UX Pro Max** (kiểu chuyên nghiệp); quy tắc của dự án (mục 1.1, 9.2) **thắng** khi mâu thuẫn.
 - Chỉ áp cho lớp UI của app (mục 1.2), không áp cho giao diện bài giảng.
-- Dev PHẢI viết bộ token UI và rút gọn thành `SKILL.md` riêng của dự án để dùng khi phát triển tiếp.
 
-### 9.2 Quy tắc (đã đối chiếu với UI UX Pro Max v2.15.0, 13/11/2026)
-Kết quả tra skill cho "công cụ soạn chuyên nghiệp, mật độ dày, ít chuyển động": kiểu **Minimalism & Swiss Style** (hợp "công cụ chuyên nghiệp, dashboard, SaaS"), tham khảo thêm **Adobe Spectrum** (công cụ sáng tạo: token ngữ nghĩa, điều khiển dày nhưng dễ đọc, tiêu điểm rõ). Chỗ skill khác với quy tắc dự án được ghi rõ; quy tắc dự án thắng.
-1. **Kiểu:** phẳng, nền xám trung tính, ít trang trí, không gradient, không bóng đổ nặng (chỉ bóng nhẹ cho menu / hộp nổi), bo nhỏ 4–8 px, viền mảnh 1 px.
-2. **Màu:** token ngữ nghĩa, không mã màu cứng trong thành phần (skill). **Một** màu nhấn: teal `#0D9488` (skill đề xuất), chỉ dùng cho viền, vòng chọn và thành phần không phải chữ vì chỉ đạt khoảng 3,8 : 1 với chữ; chữ và nút chính dùng `ui.accentStrong` (`#0F766E` sáng, `#2DD4BF` tối) kèm `ui.accentText` để đạt AA 4,5 : 1; màu cam `#EA580C` của skill chỉ dùng cho cảnh báo, không làm màu nhấn thứ hai. Nền và viền dùng xám trung tính (skill đề xuất nền và viền ngả teal: **không theo**, vì UI công cụ phải trung tính để không lẫn với màu bài giảng).
-3. **Chữ:** họ **Plus Jakarta Sans** cho cả tiêu đề và thân (skill đề xuất; có bộ chữ tiếng Việt). Chữ nhỏ nhất **12 px** (skill coi dưới 12 px là lỗi): chữ Panel 12–13 px, tiêu đề mục 12 px chữ hoa, chữ nội dung hộp thoại 14–16 px; dòng 1,4–1,5.
-4. **Mật độ:** dày (density 8/10 của skill: thang khoảng 8–32 px), bậc 4 px; hàng 28–32 px.
-5. **Icon:** SVG nét (bộ kiểu Lucide / Heroicons), cỡ 16 / 20, nét 1,5 px; **không dùng emoji làm icon** trong UI app (skill). Nút chỉ có icon PHẢI có nhãn ẩn (aria-label) và chú thích khi di chuột.
-6. **Trạng thái:** di chuột (chuyển 150–200 ms), chọn, khóa, lỗi, đang tải; con trỏ tay trên mọi phần bấm được; vòng tiêu điểm bàn phím luôn thấy; tương phản chữ ≥ 4,5 : 1 (WCAG AA).
-7. **Vùng bấm:** tối thiểu 24 × 24 px với chuột (WCAG 2.2), 44 × 44 px khi dùng cảm ứng (skill).
-8. **Chuyển động:** ít (motion 2/10): chỉ phản hồi trạng thái, 150–200 ms; tắt khi `prefers-reduced-motion`; không phụ thuộc sự kiện kết thúc hiệu ứng để đặt trạng thái (skill).
-9. **Sáng và tối:** cả hai, theo hệ thống, đổi được tay; mỗi token có hai giá trị; không phụ thuộc theme bài giảng.
-10. **Màn hình:** trình soạn tối thiểu rộng 1280 px; trình dạy co theo mọi màn chiếu (skill yêu cầu 375–1440 px cho web nói chung; trình soạn không nhắm điện thoại).
-11. Màu loại đối tượng (chấm đầu Panel, cây Layer) là màu của UI app; không dùng màu làm tín hiệu duy nhất (kèm icon hoặc chữ).
-12. **Quick menu** (§8.4.1) là thành phần UI của app: dùng token UI, vùng bấm ≥ 24 px, tiêu điểm bàn phím rõ, đóng bằng Esc.
-
-Khi phát triển, dev chạy skill (`search.py … --design-system --density 8 --variance 2 --motion 2`) và các tra cứu `--domain ux`, `--stack react` để tham khảo; lưu kết quả đã duyệt vào `design-system/storycraft/MASTER.md` của dự án.
+### 9.2 Quy tắc
+1. **Kiểu và bố cục:** phẳng, không gradient. Thanh trên, thanh bên, màn thao tác, Panel là các **khối nổi** (nền `ui.surface`, viền 1 px, bo 14 px) trên nền xám `ui.bg`, khe và lề ngoài 8 px. Bóng chỉ cho thành phần nổi (menu, Quick menu, hộp thoại, thông báo).
+2. **Màu:** khung app **đơn sắc** (đen, trắng, xám trung tính) để nhường màu cho bài giảng. Nút chính dùng `ui.primary` / `ui.onPrimary` (đen / trắng ở sáng, đảo lại ở tối); **mỗi vùng chỉ một nút chính**. **Một màu nhấn** xanh `ui.accent` chỉ cho thao tác: khung chọn, tay nắm, đường gióng, nhãn cỡ, vùng thả, vòng tiêu điểm, chấm "chỉnh riêng"; không dùng cho nút, chữ, nền mục chọn. Khung chọn trên màn thao tác có viền sáng hai bên để thấy trên mọi nền bài giảng. Cam `ui.warning` chỉ cho cảnh báo, đỏ `ui.danger` cho xóa / lỗi.
+3. **Hình khối:** bo 6 / 10 / 14 px (nhỏ / ô nhập / khối), menu 12, hộp thoại 16; nút, badge, ô tìm, Quick menu bo tròn hẳn (viên thuốc). Ô nhập nền xám không viền; viền hiện khi di chuột, khi gõ có viền và vòng màu nhấn. Mục đang chọn trong danh sách: nền xám `ui.selection` và chữ đậm.
+4. **Chữ:** họ **Inter** (có bộ chữ tiếng Việt). Chữ nhỏ nhất **12 px**: chữ Panel 12–13 px, tiêu đề mục 12 px màu phụ, viết thường (không chữ hoa), chữ nội dung hộp thoại 14–16 px; dòng 1,4–1,5; số trong ô / cột dùng chữ số đều.
+5. **Mật độ:** dày, bậc 4 px; hàng 32 px; nút cao 32 px (trong Panel / Quick menu 28 px).
+6. **Icon:** SVG nét (kiểu Lucide), cỡ 16 / 20, nét 1,5 px; **không dùng emoji làm icon** trong UI app. Nút chỉ có icon PHẢI có nhãn ẩn (aria-label) và chú thích khi di chuột.
+7. **Trạng thái:** di chuột (chuyển 150–200 ms), chọn, khóa, lỗi, đang tải; con trỏ tay trên mọi phần bấm được; vòng tiêu điểm bàn phím luôn thấy; tương phản chữ ≥ 4,5 : 1 (WCAG AA), màu nhấn và tiêu điểm ≥ 3 : 1.
+8. **Vùng bấm:** tối thiểu 24 × 24 px với chuột (WCAG 2.2), 44 × 44 px khi dùng cảm ứng.
+9. **Chuyển động:** ít, chỉ phản hồi trạng thái, 150–200 ms; tắt khi `prefers-reduced-motion`; không phụ thuộc sự kiện kết thúc hiệu ứng để đặt trạng thái.
+10. **Sáng và tối:** cả hai, theo hệ thống, đổi được tay, nhớ lựa chọn; mỗi token có hai giá trị; không phụ thuộc theme bài giảng (slide giữ màu theme ở cả hai chế độ).
+11. **Màn hình:** trình soạn tối thiểu rộng 1280 px; trình dạy co theo mọi màn chiếu.
+12. Màu loại đối tượng (chấm đầu Panel, cây Layer) là màu của UI app; không dùng màu làm tín hiệu duy nhất (kèm icon hoặc chữ).
+13. **Quick menu** (§8.4.1) là thành phần UI của app: dùng token UI, vùng bấm ≥ 24 px, tiêu điểm bàn phím rõ, đóng bằng Esc.
 
 ### 9.3 Bộ token UI (tối thiểu)
-`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.border`, `ui.text`, `ui.textMuted`, `ui.accent`, `ui.accentStrong`, `ui.accentText`, `ui.danger`, `ui.warning`, `ui.focus`, `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token có giá trị sáng và tối.
+`ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.surfaceHover`, `ui.border`, `ui.borderStrong`, `ui.text`, `ui.textMuted`, `ui.primary`, `ui.onPrimary`, `ui.accent`, `ui.accentSoft`, `ui.danger`, `ui.dangerSoft`, `ui.warning`, `ui.focus` (bằng `ui.accent`), `ui.selection`; `ui.space.1…6`; `ui.radius.sm/md/lg/pill`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH`; `ui.shadow`, `ui.shadowPop`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token màu có giá trị sáng và tối; giá trị cụ thể ở skill `storycraft-soft-mono`.
 
 ---
 

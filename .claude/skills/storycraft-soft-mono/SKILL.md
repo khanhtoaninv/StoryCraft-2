@@ -1,13 +1,13 @@
 ---
 name: storycraft-soft-mono
-description: Hệ thiết kế "Soft Mono" (đơn sắc mềm) cho UI app StoryCraft: khối nổi trên nền xám, nút viên thuốc, nút chính đen / trắng, một màu nhấn xanh chỉ cho thao tác trên canvas. Dùng khi viết hoặc sửa giao diện của app (thanh trên, thanh bên, canvas, Panel, menu, hộp thoại), không dùng cho giao diện bài giảng. CHỜ DUYỆT: chỉ áp vào mã sau khi chủ sản phẩm duyệt đề nghị sửa SPEC §9; trước đó `storycraft-ui` vẫn là quy tắc hiện hành.
+description: Hệ thiết kế "Soft Mono" (đơn sắc mềm) cho UI app StoryCraft: khối nổi trên nền xám, nút viên thuốc, nút chính đen / trắng, một màu nhấn xanh chỉ cho thao tác trên canvas. Dùng khi viết hoặc sửa giao diện của app (thanh trên, thanh bên, canvas, Panel, menu, hộp thoại), không dùng cho giao diện bài giảng. Đã duyệt (SPEC §9 bản 2.3), thay cho skill `storycraft-ui` cũ.
 ---
 
 # Soft Mono: UI app StoryCraft
 
 Bản mẫu trực quan: `references/ban-mau.html` (artifact `https://claude.ai/artifact/8JefxvphTKSteaMBByXmdg`). Mẫu và skill này khớp nhau; khi lệch thì skill thắng, rồi sửa mẫu.
 
-**Trạng thái:** đề xuất phiên 36 (21/11/2026), chờ duyệt (`LICH-SU.md` mục "Phiên 36: hệ thiết kế Soft Mono"). Khi duyệt: thay `storycraft-ui`, sửa SPEC §9.2 / §9.3.
+**Trạng thái:** đã duyệt 21/11/2026 (SPEC §9 bản 2.3; `LICH-SU.md` mục "Phiên 36: hệ thiết kế Soft Mono"). SPEC §9 thắng khi mâu thuẫn. Mã app chuyển dần qua 3 đợt `0.10.15`–`0.10.17`.
 
 ## Ý tưởng
 - Khung app **đơn sắc** (đen, trắng, xám trung tính): mọi màu sắc trên màn hình nhường cho bài giảng.
@@ -24,17 +24,17 @@ Bản mẫu trực quan: `references/ban-mau.html` (artifact `https://claude.ai/
 | `surfaceHover` | `#E7E7EA` | `#323238` | di chuột trên nút phụ |
 | `border` | `#E4E4E7` | `#2E2E33` | viền khối, nút viền, đường chia |
 | `borderStrong` | `#D4D4D8` | `#3F3F46` | viền ô nhập khi di chuột, ô tick trống, công tắc tắt |
-| `text` / `textMuted` | `#18181B` / `#71717A` | `#FAFAFA` / `#A1A1AA` | chữ / nhãn, số đếm, chữ gợi ý |
+| `text` / `textMuted` | `#18181B` / `#6B6B74` | `#FAFAFA` / `#A1A1AA` | chữ / nhãn, số đếm, chữ gợi ý |
 | `primary` / `onPrimary` | `#18181B` / `#FFFFFF` | `#FAFAFA` / `#18181B` | nút chính, công cụ đang dùng, công tắc bật, ô tick bật, badge đậm |
-| `accent` | `#0D99FF` | `#3BADFF` | thao tác (xem trên) |
-| `accentSoft` | `#0D99FF` 14 % | `#3BADFF` 18 % | vòng ngoài ô đang gõ |
+| `accent` (= `focus`) | `#0B8CE9` | `#3BADFF` | thao tác (xem trên) |
+| `accentSoft` | `#0B8CE9` 14 % | `#3BADFF` 18 % | vòng ngoài ô đang gõ |
 | `selection` | `#E9E9EC` | `#2E2E33` | mục đang chọn trong danh sách |
 | `danger` / `dangerSoft` | `#DC2626` / `#FEF2F2` | `#F87171` / đỏ 12 % | xóa, lỗi |
 | `warning` | `#EA580C` | `#FB923C` | cảnh báo (không làm màu nhấn) |
 | `kind-<loại>` | text `#2563EB`, card `#7C3AED`, quiz `#E11D48`, image `#0891B2` | bản sáng hơn | chấm loại đối tượng |
 | `shadowPop` | bóng nhẹ | bóng đậm + viền 1 px | chỉ menu, Quick menu, hộp thoại, thông báo |
 
-- Bỏ `accentStrong` / `accentText` (thay bằng `primary` / `onPrimary`).
+- Bỏ `accentStrong` / `accentText` (thay bằng `primary` / `onPrimary`). `accent` đạt ≥ 3 : 1 trên `surface`; `textMuted` đạt ≥ 4,5 : 1 trên `bg`, `surface`, `surfaceAlt` (kiểm ở `tokens.test.ts`).
 - Bo: `radius-sm` 6 (ô tick 4, tay nắm 3), `radius-md` 10 (ô nhập), `radius-lg` 14 (khối), `radius-pill` 999 (nút, badge, ô tìm, Quick menu); menu và hộp thoại 12 / 16; mục trong danh sách / menu 8.
 - Khoảng: `space-1…6` = 4 / 8 / 12 / 16 / 24 / 32; khe giữa khối và lề ngoài 8; đệm Panel 14.
 - Chữ: **Inter** (dự phòng `system-ui`), cỡ 12 / 13 / 14 / 16, đậm 400 / 500 / 600 / 700; dòng 1,45; số trong ô và cột dùng `tabular-nums`. Không chữ dưới 12 px.

@@ -2,12 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Phiên 36: hệ thiết kế Soft Mono cho UI app (21/11/2026; thảo luận + skill, CHƯA CODE, không đổi phiên bản `0.10.14`)
+## Phiên 36: hệ thiết kế Soft Mono cho UI app (21/11/2026; thảo luận + skill, CHƯA CODE, không đổi phiên bản `0.10.14`; ĐÃ DUYỆT, đã áp vào `SPEC.md` bản 2.3)
 Nguồn: người dùng gửi 3 ảnh mẫu (bộ thành phần đơn sắc; trình soạn sáng / tối dạng khối nổi). Tôi đề xuất phương án, dựng bản mẫu (artifact `8JefxvphTKSteaMBByXmdg`), người dùng yêu cầu lập skill.
 - **Skill mới:** `.claude/skills/storycraft-soft-mono/` (`SKILL.md` + `references/ban-mau.html`). Trạng thái chờ duyệt; `storycraft-ui` vẫn hiện hành tới khi duyệt.
 - **Tự quyết (chờ duyệt):** tên "Soft Mono"; màu nhấn xanh `#0D99FF` (không dùng `#2563EB` vì trùng màu chính theme bài giảng mặc định) chỉ cho thao tác trên canvas và tiêu điểm; khung chọn có viền sáng hai bên; ô nhập có viền khi di chuột / gõ (tương phản ở chế độ tối); khe 8, bo khối 14 (vừa màn 1280); chữ Inter.
 
-### Đề nghị sửa đặc tả: §9 Hệ thiết kế UI của app (chờ duyệt)
+### Đề nghị sửa đặc tả: §9 Hệ thiết kế UI của app (ĐÃ DUYỆT 21/11/2026, đã áp vào `SPEC.md` §9 bản 2.3; skill `storycraft-ui` đã xóa, `CLAUDE.md` trỏ sang `storycraft-soft-mono`)
 - §9.2 ý 1: bo 4–8 px → bo 6 / 10 / 14, nút và badge bo tròn hẳn; bố cục khối nổi trên nền xám, khe 8 px.
 - §9.2 ý 2: bỏ teal; khung app đơn sắc, nút chính `primary` (đen ở sáng, trắng ở tối); một màu nhấn xanh `#0D99FF` / `#3BADFF` chỉ cho khung chọn, tay nắm, đường gióng, tiêu điểm, chấm chỉnh riêng.
 - §9.2 ý 3: Plus Jakarta Sans → Inter; tiêu đề mục 12 px viết thường (bỏ chữ hoa).
@@ -15,6 +15,14 @@ Nguồn: người dùng gửi 3 ảnh mẫu (bộ thành phần đơn sắc; tr�
 - §9.3: bỏ `ui.accentStrong`, `ui.accentText`; thêm `ui.primary`, `ui.onPrimary`, `ui.surfaceHover`, `ui.borderStrong`, `ui.accentSoft`, `ui.dangerSoft`, `ui.radius.lg`, `ui.radius.pill`, `ui.shadowPop`.
 - §9.1: thay yêu cầu `design-system/storycraft/MASTER.md` bằng skill `storycraft-soft-mono` (thư mục `design-system/` chưa từng được tạo).
 - Khi duyệt: sửa `CLAUDE.md` (dòng nhắc skill `storycraft-ui`) và xóa skill cũ.
+- Chỉnh khi duyệt (theo ngưỡng của `tokens.test.ts`): `accent` sáng `#0D99FF` → `#0B8CE9` (2,99 → ~3,5 : 1 trên trắng); `textMuted` sáng `#71717A` → `#6B6B74` (4,4 → ~4,8 : 1 trên `bg`). Đã sửa skill và bản mẫu.
+
+### Kế hoạch code Soft Mono (ĐÃ DUYỆT 21/11/2026)
+Thứ tự: chạy test `0.10.14` cho xanh trước; rồi 3 lần code giao diện là `0.10.15`–`0.10.17`; đợt 11 (mẫu Layer Bài học, xuất / nhập), 12 (Ctrl K), 13 (sửa Task bằng code) lùi sang `0.10.18`–`0.10.20`.
+1. **`0.10.15` token, chữ, khung:** `tokens.css` giá trị mới; đổi tên `accentStrong` → `primary`, `accentText` → `onPrimary`; thêm `surfaceHover`, `borderStrong`, `accentSoft`, `dangerSoft`, `radius-lg`, `radius-pill`, `shadowPop`; `focus` = `accent`; `rowH` 32, thanh trên 52. Chữ Inter (`@fontsource-variable/inter`), bỏ Plus Jakarta Sans ở `main.tsx`. `app.css` khối nổi (khe 8, bo 14), tiêu đề mục viết thường; `sidebar.css` hàng 32, chọn nền xám + đậm.
+2. **`0.10.16` thành phần chung** (`ui.css`, `IconButton`, `fields.tsx`): nút chính / phụ / viền / trong suốt / xóa bo pill; công cụ đang dùng nền `primary`; ô nhập nền xám; công tắc, ô tick, phân đoạn, mục thu gọn, menu nổi, hộp thoại, thông báo, badge, chấm chỉnh riêng.
+3. **`0.10.17` vùng riêng:** `panel.css` (đầu Panel có badge, chân Xóa / Về theme / Áp dụng), `toolbar.css`, `QuickMenu`, `stage.css` (khung chọn viền sáng, tay nắm, nhãn cỡ, đường gióng), `trashbar.css`, `home.css`, thư viện, `player.css`. Không đụng `lecture.css`, `card.css`, `quiz.css`.
+- **Kiểm:** sửa `tokens.test.ts` (tên token mới, tương phản `onPrimary`/`primary`, `textMuted` trên `surfaceAlt`), `e2e/m4-theme.spec.ts:130` (đang so `#0d9488`); kiểm mới `e2e/ui-soft-mono.spec.ts` (nút chính bo pill đúng màu, khe 8 giữa khối, vòng tiêu điểm khi Tab, khung chọn viền sáng, đổi theme bài giảng không đổi UI app, chữ ≥ 12 px, mỗi vùng một nút chính; sáng và tối); ảnh chụp sáng / tối so với bản mẫu. Rủi ro: kiểm đo vị trí (kéo thả, cây Layer, thanh trên) lệch do hàng 28 → 32 và khe 8.
 
 ## Đợt 0.10.14: sửa lỗi giao diện Ghim cạnh và hai kiểm trình duyệt đỏ của 0.10.13 (phiên 35, 21/11/2026; lệnh "Code đi, sửa lỗi giao diện và hai test"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier` sạch)
 Nguồn: tự kiểm bằng ảnh chụp bản `0.10.13` (doc kiểm tay đợt 8–10, mục "Claude tự kiểm bằng ảnh chụp"). Không đổi schema.

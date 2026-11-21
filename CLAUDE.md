@@ -33,13 +33,13 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - **Làm từng mốc.** Chỉ làm mốc người dùng chỉ định. Xong mốc thì dừng, báo kết quả và chờ duyệt; không tự sang mốc sau.
 - **Nguồn duy nhất là các tài liệu trong repo này.** Chỉ làm việc trong repo này; không gắn thêm repo khác vào phiên.
 - **Mọi thay đổi dữ liệu course đi qua hàm chỉnh sửa trung tâm** (`SPEC.md` 1.4). Không sửa thẳng dữ liệu.
-- **UI của app** theo `SPEC.md` mục 9 và skill `.claude/skills/ui-ux-pro-max` (quy tắc của đặc tả thắng khi mâu thuẫn). **Giao diện bài giảng** chỉ lấy giá trị từ token theme; không mã màu / cỡ cứng trong thành phần bài giảng. Hai lớp không dùng chung token.
+- **UI của app** theo `SPEC.md` mục 9 và skill `.claude/skills/storycraft-soft-mono` (tham khảo thêm `ui-ux-pro-max`) (quy tắc của đặc tả thắng khi mâu thuẫn). **Giao diện bài giảng** chỉ lấy giá trị từ token theme; không mã màu / cỡ cứng trong thành phần bài giảng. Hai lớp không dùng chung token.
 - **Mọi thao tác xóa phải hỏi xác nhận** (quy tắc đầy đủ ở `SPEC.md` 8.8).
 - Dữ liệu course phải hợp lệ với `docs/schema/course.schema.json`; đổi cấu trúc dữ liệu thì cập nhật schema, tăng `formatVersion`, viết hàm chuyển cũ → mới, và ghi vào nhật ký.
 
 ## Phiên bản
 - Số phiên bản nằm ở `version` trong `package.json`, dạng `0.<mốc>.<n>`: `<mốc>` là mốc đang làm, `<n>` là số lần lệnh "code" đã chạy trong mốc đó (bắt đầu từ 1; sang mốc mới thì `<n>` về 1).
-- Mỗi lần code xong: tăng `version` đúng quy tắc trên, và **hiển thị số này trong app** (chữ nhỏ, ở thanh trên; theo `SPEC.md` mục 9 và skill `storycraft-ui`) để người dùng đối chiếu bản đang chạy.
+- Mỗi lần code xong: tăng `version` đúng quy tắc trên, và **hiển thị số này trong app** (chữ nhỏ, ở thanh trên; theo `SPEC.md` mục 9 và skill `storycraft-soft-mono`) để người dùng đối chiếu bản đang chạy.
 - Ghi số phiên bản vào dòng lịch sử của `docs/nhat-ky/LICH-SU.md`, vào dòng "Phiên bản app" của `docs/TRANG-THAI.md` (test `src/process.test.ts` kiểm hai chỗ khớp nhau), và dòng cuối của thông điệp commit (trước dòng `Test:`).
 - Lệnh "chạy test" không đổi số phiên bản.
 
