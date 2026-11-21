@@ -319,3 +319,9 @@ Tính cho lớp học (font Inter: x = 0,546 em, chữ hoa = 0,727 em):
 **Kết luận, sửa đề xuất mục 9.5:** gốc 32 (theo iOS / tvOS, vốn cho màn nhìn gần hoặc TV 2–3 người) **quá nhỏ cho lớp học chiếu**. Đề xuất **gốc 48**; tỉ lệ ~1,25 mỗi bậc (theo tvOS): Phụ 36 · Nhãn 40 · Lệnh 44 · Thân 48 · Tiêu đề 3 60 · Tiêu đề 2 72 · Tiêu đề 1 90 · Tiêu đề lớn 120 (ở mật độ Vừa). Sàn theo vai trò (24–48), co phi tuyến α 0,6–1. Thang Text cũ (S 33, M 50, L 87, XL 120) thực ra gần chuẩn trình chiếu; lỗi chính là card dùng 24.
 - Đề xuất thêm: cỡ gốc là **cài đặt của course** ("Phòng học": chọn phòng mẫu hoặc nhập màn + hàng cuối, app gợi ý gốc theo DISCAS); app báo khi chữ dưới mức đọc được ở hàng cuối.
 - Trang so sánh bản 2 (artifact "Kịch bản chuẩn hóa chữ") có bộ tính DISCAS, chọn gốc 32 / 40 / 48 / 56, và chạy thuật toán thật: chọn mật độ lớn nhất không tràn (tính cả card bên trong, không ngắt giữa từ), chọn cỡ chữ trong khối (≤ 0,45 chiều cao, vừa bề ngang), đồng cỡ anh em.
+
+## 14. Chốt của người dùng (phiên 38)
+- Mọi chữ chế độ 1 (vai trò) và chế độ 2 (theo khối, bắt về bậc) tính từ **một cỡ gốc**; chế độ 3 (tự do) không theo gốc.
+- Cỡ gốc là lựa chọn ở **cài đặt theme của course** (32 / 40 / 48 / 56); người dùng tự chọn cho từng course.
+- **Mặc định 32.** Ghi chú: thấp hơn mức DISCAS / PowerPoint (≈ 48) cho lớp chiếu xa; hợp màn gần, nội dung dày. Đề nghị kèm: gợi ý "Phòng học" (DISCAS) đặt cạnh ô chọn, chỉ gợi ý, không tự đổi.
+- Thang ở gốc 32, mật độ Vừa: Phụ 24 · Nhãn 27 · Lệnh 29 · Thân 32 · Tiêu đề 3 40 · Tiêu đề 2 48 · Tiêu đề 1 60 · Tiêu đề lớn 80. Sàn theo vai trò giữ như mục 12.1 (Phụ 24 … Tiêu đề 1 40).
