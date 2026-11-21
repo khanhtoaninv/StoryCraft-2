@@ -7,7 +7,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { NoteBox } from '../core/storage';
 import { TASK_MENU_RESERVE } from '../core/courseOps';
 import { markText, taskMarks } from '../core/sharedTask';
-import type { Box, Course, Layer, TaskData } from '../core/types';
+import type { Box, Course, Layer, Obj, TaskData } from '../core/types';
+import { ObjectView, type ViewCtx } from './ObjectView';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
@@ -673,6 +674,142 @@ export function LessonFloat({
           plain
           onClick={onClose}
           testId="layer-close"
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Khung phóng to Block khi dạy (đợt 23): khung nổi cỡ khung bài học, trên cùng là header của Task (hộp
+ * `[Task x]` + tên, không có nút menu Task; ‹ › đi qua các Block có nút của cùng Task), dưới là Block phóng đều,
+ * căn giữa. Block vẽ lại từ cùng dữ liệu và cùng trạng thái lúc dạy (bản trên trang ẩn đi). Đóng bằng ✕ của menu
+ * phải, bấm vùng tối hoặc Esc.
+ */
+export function BlockZoom({
+  course,
+  lesson,
+  tag,
+  name,
+  block,
+  size,
+  ctx,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  course: Course;
+  lesson: Layer;
+  /** Hộp nhận diện của Task (chữ hoặc icon). */
+  tag: { text: string; icon?: string };
+  name: string;
+  block: Obj;
+  /** Cỡ Block đo được trên trang (đơn vị logic). */
+  size: { w: number; h: number };
+  /** Ngữ cảnh vẽ của Task (cùng trạng thái, cùng bậc cỡ chữ và mật độ). */
+  ctx: ViewCtx;
+  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const theme = course.theme;
+  const tk = tokensOf(course);
+  const u = unit(course.frame);
+  const { w, h } = course.frame;
+  const { box, radius, bg } = lessonBounds(course, lesson);
+  const L = lessonLayout(course.frame);
+  const headH = headerPx(course);
+  const pad = Math.max((tk.framePad ?? 0) * u, 20 * u);
+  const area = {
+    x: box.x + pad,
+    y: box.y + headH + pad,
+    w: Math.max(1, box.w - pad * 2),
+    h: Math.max(1, box.h - headH - pad * 2),
+  };
+  const bw = Math.max(1, size.w);
+  const bh = Math.max(1, size.h);
+  const k = Math.min(area.w / bw, area.h / bh, 4);
+  const round = radius ? ` round ${radius}px` : '';
+  const menuText = colorOf(theme, tk.menuText, 'ink');
+  const btn = L.btn * 0.8;
+  const nav = (dir: 'left' | 'right', fn: (() => void) | undefined, label: string) => (
+    <button
+      type="button"
+      className="lt-btn"
+      data-testid={dir === 'left' ? 'bzoom-prev' : 'bzoom-next'}
+      aria-label={label}
+      title={label}
+      disabled={!fn}
+      onClick={fn}
+      style={{
+        width: btn,
+        height: btn,
+        padding: btn * 0.24,
+        borderRadius: '50%',
+        background: 'transparent',
+        color: menuText,
+      }}
+    >
+      <LectureIcon name={dir} />
+    </button>
+  );
+  return (
+    <div
+      className="lt-lesson__float"
+      role="dialog"
+      aria-label={`Phóng to: ${block.name}`}
+      data-testid="block-zoom-frame"
+      data-block={block.id}
+      style={{
+        clipPath: `inset(${box.y}px ${w - box.x - box.w}px ${h - box.y - box.h}px ${box.x}px${round})`,
+      }}
+    >
+      <div
+        className="lt-lesson__floatdim"
+        data-testid="bzoom-dim"
+        onClick={onClose}
+        style={{ background: colorOf(theme, 'overlay'), opacity: 0.8 }}
+      />
+      <div
+        className="lt-lesson__panel"
+        style={{
+          left: box.x,
+          top: box.y,
+          width: box.w,
+          height: box.h,
+          borderRadius: radius,
+          background: bg,
+        }}
+      />
+      <div
+        className="lt-bzoom__head"
+        data-testid="bzoom-head"
+        style={{ left: box.x, top: box.y, width: box.w, ...headerStyle(course, L.gap) }}
+      >
+        <HeaderTag course={course} text={tag.text} icon={tag.icon} />
+        {headName(tag.text, name) && <HeaderName course={course} name={name} />}
+        {(onPrev || onNext) && (
+          <span className="lt-bzoom__nav" style={{ gap: L.gap }}>
+            {nav('left', onPrev, 'Block trước')}
+            {nav('right', onNext, 'Block sau')}
+          </span>
+        )}
+      </div>
+      <div
+        className="lt-bzoom__body"
+        data-testid="bzoom-body"
+        style={{
+          left: area.x + (area.w - bw * k) / 2,
+          top: area.y + (area.h - bh * k) / 2,
+          width: bw,
+          height: bh,
+          transform: `scale(${k})`,
+        }}
+      >
+        <ObjectView
+          obj={{ ...block, x: 0, y: 0, w: bw, h: bh, free: true, rot: 0 }}
+          parent={null}
+          ctx={{ ...ctx, zoomable: undefined, zoomHidden: null }}
         />
       </div>
     </div>

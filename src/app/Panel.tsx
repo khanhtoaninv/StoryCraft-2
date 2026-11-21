@@ -11,6 +11,7 @@ import {
   MAX_BLOCK_DEPTH,
   RATIOS,
   rootBlockOf,
+  zoomBlocksOf,
   typeName,
 } from '../core/courseOps';
 import { ROOT_PRESETS, rootPanes, rootPresetOf } from '../core/taskLayout';
@@ -120,6 +121,7 @@ import {
   showItem,
   ungroupSelection,
   unwrapBlock,
+  editObj,
 } from './commands';
 import { store, useEditor } from './ctx';
 import { geom } from './geom';
@@ -1012,8 +1014,27 @@ function BlockLayoutFields({ block, layer }: { block: Obj; layer: Layer }) {
   // Trong Task: mẫu bố cục áp cho mọi Block con (0.7.32), không riêng Block gốc.
   const inTask = layer.kind === 'task' && block.id !== rootBlockOf(layer)?.id;
   const presetNow = inTask ? rootPresetOf(layer, block.id) : null;
+  // Đợt 23: Block cấp 1 / cấp 2 của Task có nút phóng to khi dạy; tắt riêng từng Block được.
+  const zoomCan = layer.kind === 'task' && zoomBlocksOf(layer, true).some((b) => b.id === block.id);
   return (
     <>
+      {zoomCan && (
+        <Row label="Phóng to">
+          <Switch
+            label="Cho phóng to khi dạy"
+            checked={block.config?.zoom !== false}
+            onChange={(v) =>
+              editObj(block.id, 'Cho phóng to Block', (o) => {
+                const c = { ...(o.config ?? {}) };
+                if (v) delete c.zoom;
+                else c.zoom = false;
+                o.config = Object.keys(c).length ? c : undefined;
+                if (!o.config) delete o.config;
+              })
+            }
+          />
+        </Row>
+      )}
       {sizeOff > 0 && (
         <p className="empty" data-testid="text-size-warn">
           {sizeOff} Text trong Block đang lệch cỡ so với chữ cùng vai trò (tiêu đề / nội dung).{' '}

@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
-import { layerTree, lessonRootBox } from '../core/courseOps';
+import { layerTree, lessonRootBox, zoomBlocksOf } from '../core/courseOps';
 import { hasCloseButton, layerKind, layerRevisit } from '../core/layerKinds';
 import { keywordsOf, matchSentence, taskMarks } from '../core/sharedTask';
 import type { SessionLog } from '../core/events';
@@ -22,6 +22,7 @@ import type { NoteData } from '../core/types';
 import { NotePeek, QuickNote, QuickVideo } from '../lecture/FloatView';
 import { LayerClose, LayerMedia } from '../lecture/LayerMedia';
 import {
+  BlockZoom,
   lessonBounds,
   LessonFloat,
   LessonFrame,
@@ -42,7 +43,8 @@ import {
   type SizeLevel,
 } from '../lecture/LessonHeader';
 import { LevelProbe } from '../lecture/SlideView';
-import { TYPE_BASES, typeOf } from '../core/typeScale';
+import { densityK, TYPE_BASES, typeOf } from '../core/typeScale';
+import { densityInfo } from '../lecture/density';
 import { LESSON_BTN, LESSON_MENU_INSET } from '../lecture/lessonLayout';
 import { Sound } from './media';
 import { basePaused, clickAudio, isSlot, mediaBadges, Runtime, slotChildren } from './runtime';
@@ -215,6 +217,9 @@ export function Player({
   const [aaOver, setAaOver] = useState<Record<string, boolean>>({});
   // Task chung giữ bậc khi đổi Task (nó mở xuyên các Task); đóng Task chung thì bỏ.
   const [sharedAa, setSharedAa] = useState<{ id: string; level: SizeLevel } | null>(null);
+  // Đợt 23: Block đang phóng to (id, lượt khung nổi lúc mở, cỡ đo trên trang). Đổi Task (lượt đổi) thì đóng.
+  const [bz, setBz] = useState<{ id: string; gen: number; w: number; h: number } | null>(null);
+  const bzOpen = useRef(false);
   const { ref: fitRef, scale } = useFit(course.frame);
   const rootRef = useRef<HTMLDivElement>(null);
   // Đưa tiêu điểm vào trình dạy để phím không rơi vào nút của trình soạn phía dưới.
@@ -329,6 +334,10 @@ export function Player({
       // Khung Script đang mở: Esc lùi một tầng; phím khác không chuyển slide.
       if (scriptOpen) {
         if (e.key === 'Escape') setScriptOf((v) => (v && v.full ? { ...v, full: false } : null));
+        return;
+      }
+      if (e.key === 'Escape' && bzOpen.current) {
+        setBz(null);
         return;
       }
       if (e.key === 'Escape') {
@@ -556,6 +565,10 @@ export function Player({
 
   /** ✕ của menu dọc bên phải: đóng khung nổi trên cùng; không có khung nổi thì trả false. */
   function closeFloatFirst(): boolean {
+    if (bzOpen.current) {
+      setBz(null);
+      return true;
+    }
     const les = rt.curLesson();
     if (les && rt.sharedOpen(les.id) && rt.sharedModeOf(rt.sharedOpen(les.id)!.id) !== 'pin') {
       rt.closeShared(les.id);
@@ -667,7 +680,44 @@ export function Player({
     setSharedAa((v) => (v && v.id === sharedId ? v : null));
   }, [sharedId]);
   const taskView = task && pin ? placeRoot(task, pin.task) : task;
-  const taskCtx = aaLevel ? { ...ctx, course: courseAtBase(course, baseOf(aaLevel)) } : ctx;
+  // Đợt 23: phóng to Block. Mỗi lúc chỉ một khung nổi: khung khác mở thì khung Block đóng (✕ của khung mới về
+  // thẳng Task); mở khung Block thì đóng khung đang mở.
+  const otherFloat = !!st.quick || !!st.zoom || scriptOpen || floatIds.size > 0;
+  const bzOn = bz && task && bz.gen === st.floatGen && !otherFloat ? bz : null;
+  const bzIsOpen = !!bzOn;
+  useEffect(() => {
+    bzOpen.current = bzIsOpen;
+  }, [bzIsOpen]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (bz && otherFloat) setBz(null);
+  }, [bz, otherFloat]);
+  const zoomList = taskView ? zoomBlocksOf(taskView) : [];
+  const zoomIds = new Set(zoomList.map((b) => b.id));
+  /** Đo cỡ Block trên trang (đơn vị logic) rồi mở khung phóng to. */
+  const openBlockZoom = (id: string, el?: HTMLElement | null) => {
+    const node =
+      el ??
+      frameRef.current?.querySelector<HTMLElement>(`.lt-slide [data-oid="${CSS.escape(id)}"]`);
+    const fr = frameRef.current?.getBoundingClientRect();
+    if (!node || !fr?.width) return;
+    const r = node.getBoundingClientRect();
+    const k = course.frame.w / fr.width;
+    closeQuick();
+    rt.closeZoom();
+    setScriptOf(null);
+    while (rt.closeTopFloat()) {
+      // Đóng hết khung nổi tự dựng của Task.
+    }
+    setBz({ id, gen: rt.getState().floatGen, w: r.width * k, h: r.height * k });
+  };
+  const aaCtx = aaLevel ? { ...ctx, course: courseAtBase(course, baseOf(aaLevel)) } : ctx;
+  const taskCtx = {
+    ...aaCtx,
+    zoomable: zoomIds,
+    onZoomBlock: openBlockZoom,
+    zoomHidden: bzOn?.id ?? null,
+  };
   const sizeCtl: SizeCtl | null =
     typeTk && task && !info
       ? {
@@ -679,6 +729,38 @@ export function Player({
         }
       : null;
   const sharedLevel = sharedAa && sharedAa.id === sharedId ? sharedAa.level : null;
+  // Khung phóng to Block (đợt 23): header của Task, Block cùng trạng thái, cùng bậc cỡ chữ và mật độ.
+  const bzAt = bzOn ? zoomList.findIndex((b) => b.id === bzOn.id) : -1;
+  const bzBlock = bzAt >= 0 ? zoomList[bzAt] : null;
+  const taskMark = task ? taskMarks(menuTasks)[menuTasks.findIndex((t) => t.id === task.id)] : null;
+  const bzDens = task && typeTk ? densityInfo(task.id)?.d : undefined;
+  const blockZoom = lesson && task && taskView && bzOn && bzBlock && (
+    <BlockZoom
+      key="block-zoom"
+      course={taskCtx.course}
+      lesson={lesson}
+      tag={
+        taskMark?.kind === 'icon'
+          ? { text: taskMark.label, icon: taskMark.icon }
+          : { text: taskMark ? `Task ${taskMark.n}` : 'Task' }
+      }
+      name={task.name}
+      block={bzBlock}
+      size={bzOn}
+      ctx={{
+        ...taskCtx,
+        layer: taskView,
+        density: bzDens && typeTk ? densityK(typeTk, bzDens) : undefined,
+      }}
+      onClose={() => setBz(null)}
+      onPrev={bzAt > 0 ? () => openBlockZoom(zoomList[bzAt - 1].id) : undefined}
+      onNext={
+        bzAt >= 0 && bzAt < zoomList.length - 1
+          ? () => openBlockZoom(zoomList[bzAt + 1].id)
+          : undefined
+      }
+    />
+  );
   const shell = lesson && (
     <Fragment key="lesson-shell">
       {sharedL && sharedBox && sharedMode && !info && (
@@ -897,7 +979,7 @@ export function Player({
                       </LessonFloat>
                     );
                 }
-                return i === shellAt ? [view, shell] : view;
+                return i === shellAt ? [view, shell, blockZoom] : view;
               })}
             </div>
             {zoomSrc && (

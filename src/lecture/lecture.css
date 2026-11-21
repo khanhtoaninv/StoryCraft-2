@@ -1909,3 +1909,59 @@ div.lt-lesson__title {
   outline: 3px solid currentColor;
   outline-offset: 2px;
 }
+
+/* Đợt 23: nút mờ phóng to Block (góc trên phải): mờ lúc thường, rõ khi rê vào Block hoặc đưa tiêu điểm. */
+.lt-zoomblk {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0.22;
+  transition: opacity 0.15s ease;
+}
+.lt-zoomblk > svg {
+  width: 100%;
+  height: 100%;
+}
+[data-zoomable]:hover > .lt-zoomblk,
+.lt-zoomblk:focus-visible {
+  opacity: 1;
+}
+/* Màn chạm không có rê chuột: lúc thường rõ hơn để thấy được. */
+@media (hover: none) {
+  .lt-zoomblk {
+    opacity: 0.55;
+  }
+}
+/* Khung phóng to Block: Block vẽ ở cỡ đo được rồi phóng đều, căn giữa. */
+.lt-bzoom__body {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.lt-bzoom__head {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+.lt-bzoom__nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+.lt-bzoom__nav .lt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+}
+.lt-bzoom__nav .lt-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

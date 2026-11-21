@@ -103,6 +103,11 @@ export interface ViewCtx {
   onFreeQuizBtn?: (id: string, qid: string, off: { x: number; y: number }) => void;
   /** Khi dạy: phát âm của một phần trong card (nút nghe, mặt flashcard, câu hỏi). */
   onSound?: (id: string, key: string, ref: string | { tts: string }) => void;
+  /** Đợt 23: Block có nút phóng to (id) và lệnh mở khung phóng to (`el` = Block đang vẽ, để đo cỡ). */
+  zoomable?: ReadonlySet<string>;
+  onZoomBlock?: (id: string, el: HTMLElement) => void;
+  /** Đợt 23: Block đang hiện trong khung phóng to: bản ở trang ẩn đi (giữ chỗ), chỉ một bản thấy được. */
+  zoomHidden?: string | null;
 }
 
 /** Kiểu bấm thực của đối tượng: "theme" lấy theo token chuyển động của theme. */
@@ -565,9 +570,47 @@ export function ObjectView({
       if (isQuizType(obj.type))
         body = <QuizObjView env={{ obj, ctx, live: !!ctx.play && ctx.vis !== undefined }} />;
   }
+  // Đợt 23: Block đang phóng to: bản trên trang giữ chỗ nhưng ẩn, không nhận bấm / tiêu điểm.
+  const zoomHole = ctx.play && ctx.zoomHidden === obj.id;
+  if (zoomHole) style.visibility = 'hidden';
+  const zoomBtn = ctx.play && obj.type === 'block' && !zoomHole && ctx.zoomable?.has(obj.id);
   return (
-    <div className={cls} style={style} {...common}>
+    <div
+      className={cls}
+      style={style}
+      {...common}
+      inert={zoomHole || undefined}
+      data-zoomable={zoomBtn ? '1' : undefined}
+    >
       {body}
+      {zoomBtn && (
+        <button
+          type="button"
+          className="lt-zoomblk"
+          data-testid="block-zoom"
+          data-block={obj.id}
+          aria-label="Phóng to Block"
+          title="Phóng to"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            const el = e.currentTarget.parentElement;
+            if (el) ctx.onZoomBlock?.(obj.id, el);
+          }}
+          style={{
+            width: 44 * u,
+            height: 44 * u,
+            top: 6 * u,
+            right: 6 * u,
+            padding: 9 * u,
+            background: colorOf(theme, 'card'),
+            color: colorOf(theme, 'ink'),
+            border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
+          }}
+        >
+          <LectureIcon name="expand" />
+        </button>
+      )}
       {obj.type === 'audio' && ctx.play && ctx.audioCtl && ctx.playing === obj.id && (
         // Đối tượng Audio đang phát: rê chuột (hoặc đưa tiêu điểm) vào thì hiện bảng điều khiển
         // như nút loa (thanh thời gian, Tạm dừng, Nghe lại, Script), mở về phía còn chỗ.
