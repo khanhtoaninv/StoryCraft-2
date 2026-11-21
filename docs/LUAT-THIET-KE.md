@@ -35,6 +35,17 @@ Nguyên tắc chung:
 
 **Mật độ (đợt 17, `0.10.21`):** trang tài liệu (Task, Task chung, layer có Block ≥ 2 chữ hoặc ≥ 3 đối tượng chữ) tự chọn mức lớn nhất không tràn trong Thoáng 1,15 / Vừa 1 / Gọn 0,85 / Rất gọn 0,72 (đo ở bản vẽ ẩn, hiện hết; `SlideView.tsx` `useDensity`, `density.ts`); chọn tay ở Panel (`layer.density`); Rất gọn vẫn tràn thì báo tràn. Không ngắt giữa từ. Chế độ 2: Nút anh em cùng cỡ (`buttonSiblings`), mặt Flashcard / ô đáp án ảnh theo khối (`useBox2`). Chuẩn hóa: `normalizeLogic.ts` (luật Q4). `font-size-adjust: 0.546`. Kiểm: `box2.test.ts`, `normalizeLogic.test.ts`, `e2e/m10-chuan-hoa-chu-2.spec.ts`.
 
+**Header, cỡ chữ khi dạy, Cỡ chữ card, phóng to Block (đợt 20–23, `0.10.22`; `KE-HOACH-HEADER-CO-CHU.md`):**
+
+| Luật | Công thức | Nơi cài | Kiểm |
+|---|---|---|---|
+| Header chung | Chỉ bài học có `lesson.header` (tạo trong course có thang chữ). Cao `LESSON_HEADER` = (20 + 56 / 2) × 2 = 96 × u; gạch dưới 1 px `line`; trái hộp `[Task x]` (Nhãn) + tên (H3, ẩn khi trùng hộp); phải menu Task, Focus ở mép phải; Block gốc bắt đầu dưới header + lề bài học | `courseOps.ts` (`lessonRootBox`), `LessonHeader.tsx`, `LessonView.tsx`, `SharedView.tsx`, `TakeNote.tsx` | `headerCoChu.test.ts`, `e2e/m10-header-co-chu` |
+| Mật độ mặc định | `type.start` = Gọn; tự động thử từ Gọn xuống Rất gọn, không tự nâng (`autoOrder`) | `typeScale.ts`, `SlideView.tsx` | `headerCoChu.test.ts` |
+| Nút "Aa" | A1–A4 = cỡ gốc 32 / 40 / 48 / 56 thay cỡ gốc theme lúc dạy (`courseAtBase`); bậc tràn mờ (đo ẩn `LevelProbe`) | `LessonHeader.tsx`, `Player.tsx` | `e2e/m10-header-co-chu` |
+| Cỡ chữ card | Theo slide = `scale` 1,5; A1–A4 = 1,5 × bậc ÷ cỡ gốc; Theo khung = `scale` (kéo góc co đều); ô theo khối chặn trần 1,25 × thân | `card/model.ts` (`sizedScale`), `kit.tsx` (`useBox2`) | `headerCoChu.test.ts` |
+| Icon trong Block Task | Cỡ sẵn XS / S / M / L = 1,5 / 2 / 3 / 4 × chữ thân, sàn 48; cỡ tự chỉnh giữ px | `ObjectView.tsx` (`textSizedObj`) | — |
+| Phóng to Block | Block cấp 1 không có Block con, hoặc cấp 2; `config.zoom = false` tắt; khung phóng đều ≤ 4 ×, căn giữa | `courseOps.ts` (`zoomBlocksOf`), `LessonView.tsx` (`BlockZoom`) | `headerCoChu.test.ts`, `e2e/m10-header-co-chu` |
+
 **Chưa làm:** ô Đúng-Sai lớn theo khối chứa, nút loa theo chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật giữa theme.
 
 ## 2. Hình khối

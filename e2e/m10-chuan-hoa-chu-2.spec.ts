@@ -41,28 +41,28 @@ async function openFile(page: Page, path: string) {
   await expect(canvas(page)).toBeVisible();
 }
 
-test('đợt 17: trang nhiều chữ tự chọn mật độ; chọn tay ở Panel lưu `density`, "Tự động" bỏ đi', async ({
+test('đợt 17 + 22: trang nhiều chữ tự chọn mật độ (từ Gọn); chọn tay ở Panel lưu `density`, "Tự động" bỏ đi', async ({
   page,
 }) => {
   await createCourse(page);
   await addObjects(page, PAGE('Ngắn.'));
   const l = await curLayer(page);
-  // Chữ ít, khung rộng: Thoáng (1,15) vừa.
-  await expect(l).toHaveAttribute('data-density', 'airy');
+  // Đợt 22: mật độ tự động bắt đầu từ Gọn (0,85), không tự nâng lên Thoáng.
+  await expect(l).toHaveAttribute('data-density', 'compact');
   const p0 = canvas(page).locator('[data-oid]').filter({ hasText: 'Ngắn.' }).first();
   await expect
     .poll(() => p0.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)))
-    .toBeCloseTo(36.8, 0);
-  await page.getByTestId('layer-density').selectOption('compact');
-  await expect(l).toHaveAttribute('data-density', 'compact');
+    .toBeCloseTo(27.2, 0);
+  await page.getByTestId('layer-density').selectOption('airy');
+  await expect(l).toHaveAttribute('data-density', 'airy');
   const d = await course(page);
   const ly = d.scenes[0].slides[0].layers.find((x: any) => x.base);
-  expect(ly.density).toBe('compact');
+  expect(ly.density).toBe('airy');
   await expect
     .poll(() => p0.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)))
-    .toBeCloseTo(27.2, 0);
+    .toBeCloseTo(36.8, 0);
   await page.getByTestId('layer-density').selectOption('');
-  await expect(l).toHaveAttribute('data-density', 'airy');
+  await expect(l).toHaveAttribute('data-density', 'compact');
 });
 
 test('đợt 17: chữ dày hạ mật độ cho vừa; Rất gọn vẫn tràn thì báo tràn', async ({ page }) => {

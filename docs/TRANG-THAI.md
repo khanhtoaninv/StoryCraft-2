@@ -4,11 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.22` (đang code đợt 20–24 header / cỡ chữ, chưa chạy test). Bản trước `0.10.21` (mốc 10 đợt 17–19: mật độ tự động + báo tràn, chế độ 2 đủ, nút "Chuẩn hóa chữ", mẫu chuẩn hóa khi chèn, kiểm toàn diện). **Đã chạy test (phiên 38): đơn vị 702/702 (1 ca tốc độ `sync.test.ts` dao động, chạy lại đạt), trình duyệt 602/602, xanh** (1 ca mới `m10-chuan-hoa-chu-2` sai dữ liệu kiểm, đã sửa). Bản trước `0.10.20`: đơn vị 691/691, trình duyệt 595/595.
+- **Phiên bản app:** `0.10.22` (mốc 10 đợt 20–24: header chung, Cỡ chữ card + icon theo chữ, mật độ Gọn + nút "Aa", phóng to Block). **Chưa chạy test.** Bản trước `0.10.21`: đơn vị 702/702, trình duyệt 602/602.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–19 đã code (`0.10.1`–`0.10.21`); còn chạy test `0.10.21`, kiểm tay A / B, duyệt đóng mốc. `SPEC.md` **bản 2.6** (§7.5 thang chữ theo vai trò).
 - **Việc gần nhất (phiên 38, 21/11/2026):** rà soát chữ, kế hoạch chuẩn hóa chữ, SPEC bản 2.6, code đợt 14–16 (`0.10.20`, test xanh) và đợt 17–19 (`0.10.21`). Chi tiết: `LICH-SU.md` "Đợt 0.10.21", "Đợt 0.10.20".
 
 ## Việc dở dang (bước kế tiếp)
+0. **`0.10.22` chưa chạy test** (lệnh "chạy test"): kiểm mới `headerCoChu.test.ts`, `e2e/m10-header-co-chu.spec.ts`; dự kiến vài ca cũ đổi do header / mật độ Gọn (xem `LICH-SU.md` "Đợt 0.10.22" mục Rủi ro). Sau đó xem tay header, nút Aa, phóng to Block, Cỡ chữ card.
 1. **Đã chạy test `0.10.21` xanh** (không kiểm cũ nào vỡ). Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
 2. **Xem tay `0.10.21`:** Panel layer / Task mục "Chữ" (Mật độ, Chuẩn hóa chữ); dấu "!" báo tràn; Task chung A− / A+; Menu course › Chuẩn hóa chữ cả course; Ctrl K; mẫu Task mới có vai trò.
 3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
@@ -16,6 +17,7 @@
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.22** (phiên 39): 10 tự quyết mới khi code; đề nghị sửa đặc tả §3, §6.11, §6.12, §7.5, card.
 - **Đợt 0.10.21** (phiên 38): 10 tự quyết (một số bản; đo bằng bản vẽ ẩn; layer nền tính là layer thường; mẫu tự chuẩn hóa khi chèn không hỏi; trang tự do không đổi; A− / A+ = mật độ ±3 bậc; khung Link giữ px; Note không đo mật độ; Quiz Card tràn → báo tràn; điều kiểm 7 thay bằng `font-size-adjust`).
 - **Đợt 0.10.20** (phiên 38): 9 tự quyết (một số bản cho 3 đợt; không tăng `version` theme; kích hoạt course cũ bằng chọn cỡ gốc; dòng "cỡ chữ cũ" ở menu thay Panel course; `scale` 1,5 = × 1; Text chèn mới mang vai trò Thân; "Về theme" giữ vai trò; bỏ luật đồng bộ cỡ khi dùng thang mới; mặt Flashcard / ô ảnh để đợt 17).
 - **Đợt 0.10.19** (phiên 37): 12 tự quyết (một số bản cho 3 đợt; gói Task kèm Task chung theo vai trò, bỏ trigger trỏ ra ngoài; trùng vai trò dùng bản đang có; chỉ nhận `formatVersion` 10; `task.css`, biến `--t-<màu>`…). Đề nghị sửa đặc tả §8.9, §11.2, §11.4, §12.3.

@@ -134,7 +134,8 @@
         "normal": 1,
         "compact": 0.85,
         "tight": 0.72
-      }
+      },
+      "start": "compact"
     },
     "space": {
       "xs": 8,
