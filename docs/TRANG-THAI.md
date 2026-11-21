@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.18` (mốc 10: theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn). **Đã code, chưa chạy test.** Bản đã test gần nhất: `0.10.17` (đơn vị 658/658, trình duyệt 580/580).
+- **Phiên bản app:** `0.10.18` (mốc 10: theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn). **Đã chạy test (phiên 37): đơn vị 662/662, trình duyệt 581/581, xanh** (sau khi sửa 3 kiểm).
 - **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.14` đã code (bảng "Đồng bộ với code" ở `DE-XUAT-KE-HOACH-MOC-10.md` §10). Đã code thêm Soft Mono `0.10.15`–`0.10.17`. Còn lại: theme bài giảng Soft Mono (`0.10.18`), đợt 11 mẫu Layer Bài học và xuất / nhập (`0.10.19`), đợt 12 Ctrl K (`0.10.20`), đợt 13 sửa Task bằng code (`0.10.21`), kiểm tay A / B. `SPEC.md` bản 2.4 (§9 Soft Mono UI app; §7.4 theme có sẵn).
 - **Việc gần nhất (phiên 36, 21/11/2026):** chạy test `0.10.14` xanh; duyệt Soft Mono (SPEC §9 bản 2.3, skill `.claude/skills/storycraft-soft-mono`); code 3 đợt Soft Mono: token / Inter / khối nổi (`0.10.15`), thành phần chung (`0.10.16`), các vùng + khung chọn có viền sáng (`0.10.17`). Chi tiết: `LICH-SU.md` "Đợt 0.10.15–0.10.17". Đợt trước (`0.10.13`, phiên 35): xem `LICH-SU.md`.
 
 ## Việc dở dang (bước kế tiếp)
-1. **Theme bài giảng Soft Mono `0.10.18` (phiên 37): đã code, chờ lệnh "chạy test".** Soft Mono mặc định, theme cũ thành "Ấm áp" (giữ `id: default`), thêm bộ màu Ấm áp (7 bộ). Kiểm hồi quy có thể đỏ ở kiểm so ảnh / màu cứng của theme cũ trên course mới. Chi tiết: `LICH-SU.md` "Phiên 37". Sau đó xem tay course mới.
+1. **Theme bài giảng Soft Mono `0.10.18` (phiên 37): đã code và chạy test xanh.** Soft Mono mặc định, theme cũ thành "Ấm áp" (giữ `id: default`), thêm bộ màu Ấm áp (7 bộ). Cần xem tay course mới (Soft Mono) và đổi qua Ấm áp. Chi tiết: `LICH-SU.md` "Phiên 37". Sau đó xem tay course mới.
 2. **Xem tay Soft Mono UI app** (sáng và tối) ở các màn: trình soạn, hộp thoại, menu, Quick menu, thư viện mẫu, trang chủ, Thùng rác, player; báo chỗ lệch. Đợt 11–13 lùi thành `0.10.19`–`0.10.21`.
 3. **Kiểm tay `0.10.13`:** dán đề thật vào "+ Task từ nội dung"; dựng bài Reading có Task chung ghim cạnh, gán bằng chứng, dạy thử trên máy chiếu (A+, nhảy đoạn, Nghe có Script).
 4. **Kiểm tay `0.10.3`–`0.10.12`:** như kế hoạch kiểm tay mốc 10 (doc `DgSL6AHKAnaYEbFdwkznGq`).

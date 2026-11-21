@@ -31,8 +31,8 @@ const text = (style?: Obj['style']): Obj => ({
 const button: Obj = { id: 'b', type: 'button', name: 'b', x: 0, y: 0, w: 300, h: 100, text: 'a' };
 
 describe('theme (mốc 4)', () => {
-  it('có hai theme có sẵn, khác hẳn nhau về màu và font', () => {
-    expect(BUILTIN_THEMES).toHaveLength(2);
+  it('có ba theme có sẵn; Soft Mono và Biển đêm khác hẳn nhau về màu và font', () => {
+    expect(BUILTIN_THEMES).toHaveLength(3);
     expect(ocean.tokens.color.paper).not.toBe(DEFAULT_THEME.tokens.color.paper);
     expect(ocean.tokens.color.primary).not.toBe(DEFAULT_THEME.tokens.color.primary);
     expect(ocean.tokens.font.body).not.toBe(DEFAULT_THEME.tokens.font.body);

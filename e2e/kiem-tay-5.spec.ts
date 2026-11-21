@@ -300,7 +300,7 @@ test('E2 / E7 / mục lục: màu chữ trong Note; khung nhỏ chữ nhỏ hơn
   await panel(page).getByLabel('Tiêu đề Note').click();
   await expect
     .poll(async () => (await objByName(page, 'Note')).config.note.body)
-    .toMatch(/<span data-color="#C73030">Đỏ<\/span>/);
+    .toMatch(/<span data-color="#B54848">Đỏ<\/span>/); // màu danger của Soft Mono
 
   const long = Array.from({ length: 30 }, (_, i) => `<p>Đoạn ${i}</p>`).join('');
   await editCourse(

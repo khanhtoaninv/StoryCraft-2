@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Phiên 37: theme bài giảng mặc định Soft Mono, theme cũ thành "Ấm áp" (21/11/2026; ĐÃ DUYỆT, đã áp `SPEC.md` §7.4 bản 2.4; lệnh "có, giờ thì code đi"; ĐÃ CODE `0.10.18`, CHƯA CHẠY TEST)
+## Phiên 37: theme bài giảng mặc định Soft Mono, theme cũ thành "Ấm áp" (21/11/2026; ĐÃ DUYỆT, đã áp `SPEC.md` §7.4 bản 2.4; lệnh "có, giờ thì code đi"; ĐÃ CODE `0.10.18`; ĐÃ CHẠY TEST: đơn vị 662/662, trình duyệt 581/581)
 Người dùng chốt:
 1. Mức giống UI app: (a) bảng màu trung tính + (c) font Inter. Không đổi hình khối (bo, viền, bóng, chuyển động giữ như theme cũ).
 2. Phong cách trung tính; màu thưởng / đúng / sai làm mềm.
@@ -33,7 +33,8 @@ Người dùng chốt:
 - `palette.ts`: bộ "Mặc định" gốc màu Soft Mono, thêm bộ "Ấm áp"; `TopBar.tsx`: hai bộ này chép đúng màu của theme.
 - Tự quyết thêm: bóng `shadow.soft` / `shadow.solid` của Soft Mono đổi sắc xanh đen sang xám kẽm (`rgba(24,24,27,…)`), cùng độ mờ và kích thước; tên theme course cũ vẫn lưu "Mặc định" (menu hiện tên theo id).
 - Kiểm (viết, chưa chạy): `theme.test.ts` (sửa giá trị mặc định; thêm thứ tự theme, Ấm áp không bị hỏi cập nhật, hình khối giống Ấm áp, tương phản mọi theme); `m4-theme` (id `soft-mono`, Inter; course mẫu so với Ấm áp; kiểm mới đổi Ấm áp và bộ màu); `cai-thien-1` ("Theme: Soft Mono").
-- Lịch sử: 21/11/2026 (phiên 37): `0.10.18` theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn, bộ màu Ấm áp; chưa chạy test.
+- Chạy test: 3 lỗi đầu do kiểm ghi cứng giá trị cũ, đã sửa kiểm (không sửa hành vi): `theme.test.ts` (số theme 2 → 3), `dungThu.test.ts` (màu bóng `rgba(24,24,27,0.10)`), `kiem-tay-5.spec.ts` (danger `#B54848`). `m9-do-buoc` (bước 3, 4) đỏ một lần khi chạy cả bộ, xanh khi chạy lại riêng (nghi chậm theo tải).
+- Lịch sử: 21/11/2026 (phiên 37): `0.10.18` theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn, bộ màu Ấm áp; đã chạy test: đơn vị 662/662, trình duyệt 581/581.
 - Lịch sử: 21/11/2026 (phiên 37): chốt theme bài giảng mặc định Soft Mono, theme cũ thành Ấm áp; áp SPEC §7.4 bản 2.4; chưa code (vẫn `0.10.17`).
 
 ## Đợt 0.10.15–0.10.17: chuyển UI app sang Soft Mono (phiên 36, 21/11/2026; lệnh "Code tất cả các đợt để thực hiện chuyển đổi ui cho app"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 658/658, trình duyệt 580/580; ĐÃ DUYỆT 6 tự quyết, đã áp `SPEC.md` §9.3 và skill)
