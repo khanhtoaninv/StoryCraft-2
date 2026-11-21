@@ -231,6 +231,29 @@ const OPS: StepOp[] = [
     },
   },
   {
+    id: 'goi-y-mau',
+    name: 'Mốc 10 đợt 8: dán nội dung → chọn dạng gợi ý → Xong (Tạo Task từ nội dung)',
+    setup: async (page) => {
+      await createCourse(page);
+      await pickFromSplit(page, 'Layer mới', 'Bài học');
+    },
+    act: async (page) => {
+      await panel(page).getByTestId('task-from-content').click();
+      await page
+        .getByTestId('content-input')
+        .fill('Which animal can fly?\nA. fish\nB. bird*\nC. cat\nD. dog');
+      await page.getByTestId('content-pick').first().click();
+      await page
+        .getByRole('alertdialog')
+        .getByRole('button', { name: 'Xong', exact: true })
+        .click();
+    },
+    check: async (page) => {
+      const [t] = await tasksOf(page);
+      expect(t.objects.some((o: any) => o.type === 'quizCard')).toBe(true);
+    },
+  },
+  {
     id: 'bai-mau',
     name: 'Bài mẫu chuẩn: 1 slide, 1 bài học, 3 Task, 1 FreeQuiz (chưa tính gõ nội dung)',
     setup: (page) => createCourse(page),

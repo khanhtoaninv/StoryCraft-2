@@ -5,6 +5,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { NoteBox } from '../core/storage';
 import { TASK_MENU_RESERVE } from '../core/courseOps';
+import { markText, taskMarks } from '../core/sharedTask';
 import type { Box, Course, Layer, TaskData } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
@@ -190,9 +191,12 @@ export function LessonShell({
   onClose,
   play,
   editing,
+  sharedOn,
 }: {
   course: Course;
   lesson: Layer;
+  /** Mốc 10 đợt 9: Task chung đang mở khi dạy (nút của nó được tô). */
+  sharedOn?: string | null;
   /** Chỉ khi dạy: Focus, Task thông tin, menu Task. */
   play?: LessonPlay;
   /** Khi soạn: Task thông tin đang soạn tại chỗ trên màn thao tác (nút của nó được tô). */
@@ -247,6 +251,8 @@ export function LessonShell({
   const numsTop = closeTop + size + gap > L.colTop ? closeTop + size + gap : L.colTop;
   const numsH = Math.max(size + pad * 2, L.colBottom - numsTop);
   const infoOn = (id: LessonInfo) => (play ? play.info === id : editing === id);
+  // Mốc 10 đợt 9: số chỉ đếm Task loại số; Task icon và Task chung mang icon (kế hoạch mục 4.2).
+  const marks = taskMarks(tasks);
   return (
     <div
       className="lt-lesson"
@@ -403,7 +409,13 @@ export function LessonShell({
         }}
       >
         {tasks.map((t, i) => {
-          const on = t.id === current && !play?.info && !editing;
+          const shared = !!t.task?.shared;
+          const on = shared
+            ? play
+              ? sharedOn === t.id
+              : t.id === current && !editing
+            : t.id === current && !play?.info && !editing;
+          const mark = marks[i];
           return (
             <button
               key={t.id}
@@ -413,9 +425,14 @@ export function LessonShell({
               data-testid="lesson-num"
               data-task={t.id}
               data-hidden-task={t.task?.hidden ? '1' : undefined}
-              aria-label={`Task ${i + 1}: ${t.name}`}
+              data-shared={shared ? '1' : undefined}
+              data-mark={mark.kind === 'num' ? String(mark.n) : mark.icon}
+              aria-label={
+                mark.kind === 'num' ? `Task ${mark.n}: ${t.name}` : `${mark.label}: ${t.name}`
+              }
               aria-current={on}
-              title={t.name}
+              aria-pressed={shared && play ? on : undefined}
+              title={mark.kind === 'num' ? t.name : `${markText(mark)} · ${t.name}`}
               onClick={() => onTask?.(t.id)}
               style={{
                 fontFamily: font,
@@ -426,9 +443,10 @@ export function LessonShell({
                 borderRadius: round ? '50%' : radius * 0.4,
                 background: on ? activeBg : 'transparent',
                 color: on ? activeText : menuText,
+                padding: mark.kind === 'icon' ? size * 0.24 : undefined,
               }}
             >
-              {i + 1}
+              {mark.kind === 'num' ? mark.n : <LectureIcon name={mark.icon} />}
             </button>
           );
         })}

@@ -437,3 +437,52 @@
 .al-grid[data-view='rows'] .al-places {
   grid-column: 1 / -1;
 }
+
+/* Ô "Tạo Task từ nội dung" (mốc 10 đợt 8). */
+.ct {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.ct-input {
+  width: 100%;
+  min-height: 160px;
+}
+.ct-list {
+  display: grid;
+  gap: var(--ui-space-2);
+  overflow: auto;
+}
+.ct-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ct-item:hover,
+.ct-item:focus-visible {
+  border-color: var(--ui-accent);
+  background: var(--ui-surfaceAlt);
+}
+.ct-item__text {
+  display: grid;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.ct-item__why {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.ct-item .tl-tags {
+  justify-content: flex-start;
+}

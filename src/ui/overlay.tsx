@@ -31,6 +31,8 @@ export interface ConfirmOptions {
   fields?: DialogField[];
   /** Danh sách ô tích (ví dụ ô thay app đề xuất khi lưu mẫu). */
   checks?: { label: string; checked: boolean }[];
+  /** Tên nhóm ô tích (mặc định "Ô thay"; mốc 10 đợt 8: "Thẻ gợi ý"). */
+  checksLabel?: string;
 }
 export interface DialogField {
   label: string;
@@ -246,7 +248,8 @@ function Dialog({ p }: { p: Pending }) {
           </div>
         )}
         {p.checks && p.checks.length > 0 && (
-          <div className="ui-dialog__checks" role="group" aria-label="Ô thay">
+          <div className="ui-dialog__checks" role="group" aria-label={p.checksLabel ?? 'Ô thay'}>
+            {p.checksLabel && <span className="ui-dialog__checks-label">{p.checksLabel}</span>}
             {p.checks.map((c, i) => (
               <label key={i} className="ui-dialog__check">
                 <input

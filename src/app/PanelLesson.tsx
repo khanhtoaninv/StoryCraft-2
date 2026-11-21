@@ -37,6 +37,9 @@ import {
   Switch,
 } from '../ui/fields';
 import { Icon } from '../ui/Icon';
+import { markText, roleLabel, taskMarks } from '../core/sharedTask';
+import { LectureIcon } from '../lecture/icons';
+import { hintObject } from './panelHint';
 import { readPref, writePref } from '../ui/prefs';
 import {
   deleteLayer,
@@ -72,6 +75,8 @@ import {
   type InfoTab,
 } from './taskOps';
 import { TaskTemplateGrid } from './TaskTemplateGrid';
+import { ContentTaskDialog } from './ContentTaskDialog';
+import { MarkSection, SharedSections } from './PanelShared';
 
 /** Nút mở menu chọn mẫu Task. */
 function TemplateButton({
@@ -119,7 +124,9 @@ export function LessonSections({ layer }: { layer: Layer }) {
   const shell = data.shell ?? {};
   const info = useSyncExternalStore(infoTabStore.subscribe, infoTabStore.get);
   const tasks = tasksOf(slide, layer.id);
+  const marks = taskMarks(tasks);
   const tk = (theme.tokens.lesson ?? {}) as { menuBg?: string };
+  const [fromContent, setFromContent] = useState(false);
   return (
     <>
       <Section title="Task">
@@ -135,10 +142,12 @@ export function LessonSections({ layer }: { layer: Layer }) {
               data-task={t.id}
               onClick={() => gotoTask(t.id)}
             >
-              <b className="pn-list__num">{i + 1}</b>
+              <b className="pn-list__num" title={markText(marks[i])}>
+                {marks[i].kind === 'num' ? marks[i].n : <LectureIcon name={marks[i].icon} />}
+              </b>
               <span className="pn-static">{t.name}</span>
               <span className="pn-list__meta">
-                {taskType(t)}
+                {t.task?.shared ? `Task chung · ${roleLabel(t.task.shared.role)}` : taskType(t)}
                 {t.task?.hidden ? ' · ẩn' : ''}
               </span>
             </button>
@@ -150,6 +159,18 @@ export function LessonSections({ layer }: { layer: Layer }) {
           lessonId={layer.id}
           onPick={(key) => void addTaskFromTemplate(layer.id, key)}
         />
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          data-testid="task-from-content"
+          disabled={store.locked}
+          onClick={() => setFromContent(true)}
+        >
+          + Task từ nội dung…
+        </button>
+        {fromContent && (
+          <ContentTaskDialog lessonId={layer.id} onClose={() => setFromContent(false)} />
+        )}
       </Section>
       <Section title="Task thông tin">
         <Segmented
@@ -416,6 +437,10 @@ export function TaskSections({ layer }: { layer: Layer }) {
               key={o.id}
               type="button"
               className="pn-list__row"
+              onMouseEnter={() => hintObject(o.id)}
+              onMouseLeave={() => hintObject(null)}
+              onFocus={() => hintObject(o.id)}
+              onBlur={() => hintObject(null)}
               onClick={() => selectDirect(o.id)}
             >
               <span style={{ color: kindVar(o.type) }}>
@@ -490,6 +515,8 @@ export function TaskSections({ layer }: { layer: Layer }) {
         events={['enterTask', 'leaveTask']}
         addLabel="+ Trigger khi vào / rời Task"
       />
+      <MarkSection layer={layer} />
+      <SharedSections layer={layer} />
       <Section title="Đáp án">
         <Row label="Nút Hiện đáp án">
           <Switch

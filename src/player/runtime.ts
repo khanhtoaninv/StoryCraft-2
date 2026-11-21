@@ -14,6 +14,15 @@ import {
   type QuizRun,
 } from '../lecture/card/quiz';
 import { clickHits, clickResp, isFreeQuiz, matchClick } from '../lecture/card/freeQuizLogic';
+import {
+  effectiveMode,
+  evidenceLinks,
+  isShared,
+  paragraphLabel,
+  sharedFor,
+  type SharedMode,
+} from '../core/sharedTask';
+import { htmlToPlain } from '../core/templateSlots';
 
 export type VarValue = number | string | boolean;
 import { hasAudios, objAudio, type AudioRef } from '../lecture/audio';
@@ -46,6 +55,18 @@ export interface SlideRun {
   focus: Record<string, boolean>;
   /** Task thông tin đang hiện trong khung của bài học (id bài học → Lesson plan / Take note). */
   info: Record<string, LessonInfo>;
+  /** Mốc 10 đợt 9: Task chung đang mở trong bài học (id bài học → id Task chung). */
+  shared: Record<string, string>;
+  /** Chế độ hiện giáo viên đổi nhanh khi dạy (id Task chung → chế độ); vắng = theo Panel. */
+  sharedMode: Record<string, SharedMode>;
+  /** Cỡ chữ A− / A+ của Task chung (id Task chung → hệ số); giữ khi đổi Task. */
+  sharedZoom: Record<string, number>;
+  /** Mốc 10 đợt 10: chỗ đang tô trong Task chung (id Task chung → các đích `<id>` / `<id>#<n>`). */
+  marks: Record<string, string[]>;
+  /** Task đang bật "Xem bằng chứng" (id Task → true). */
+  evidence: Record<string, boolean>;
+  /** Task chung đang bật "Tô từ khóa". */
+  keywords: Record<string, boolean>;
 }
 /** Task thông tin ở menu trái của bài học (SPEC §6.12). */
 export type LessonInfo = 'plan' | 'note';
@@ -75,6 +96,11 @@ export interface Host {
   emit(name: string, detail: { slideId: string; source: string | null }): void;
   /** Dừng âm nếu âm đang phát là của đối tượng này (đổi sang hình / nội dung khác). */
   stopAudioOf?(objId: string): void;
+  /**
+   * Mốc 10 đợt 9: dừng âm đang phát, trừ khi nguồn phát (id đối tượng) được giữ: âm của Task chung đang ghim
+   * không dừng khi đổi Task. Không có thì dùng `stopAudio`.
+   */
+  stopAudioUnless?(keep: (objId: string) => boolean): void;
   /** Âm phản hồi đúng / sai của quiz (CARD-QUIZ §3.4). */
   /** `ref`: âm cần phát, đã tính theme (`sfx:<tên>` hoặc tệp `asset:<id>` / link). */
   quizSound?(kind: 'ok' | 'no', objId: string, ref: string): void;
@@ -116,6 +142,12 @@ export function freshRun(slide: Slide, rand: () => number = Math.random): SlideR
     reveal: {},
     focus: {},
     info: {},
+    shared: {},
+    sharedMode: {},
+    sharedZoom: {},
+    marks: {},
+    evidence: {},
+    keywords: {},
   };
 }
 
@@ -352,6 +384,15 @@ export const TASK_COMMANDS: TaskCommand[] = [
     icon: 'replay',
     on: () => true,
     run: (rt, task) => rt.resetTask(task.id),
+  },
+  {
+    // Mốc 10 đợt 10: mở Task chung theo chế độ đang chọn và tô chỗ làm bằng chứng của các câu.
+    id: 'evidence',
+    label: 'Xem bằng chứng',
+    icon: 'evidence',
+    on: (task) => !task.task?.shared && evidenceLinks(task).length > 0,
+    active: (rt, task) => rt.evidenceOn(task.id),
+    run: (rt, task) => rt.setEvidence(task.id, !rt.evidenceOn(task.id)),
   },
 ];
 
@@ -626,12 +667,13 @@ export class Runtime {
   showLayer(id: string, depth = 0) {
     const l = this.slide.layers.find((x) => x.id === id);
     if (!l || l.base) return;
-    if (isSlot(l)) return this.openSlot(l, depth);
+    if (isSlot(l)) return isShared(l) ? this.openShared(l.id) : this.openSlot(l, depth);
     const wasOpen = this.run.open.includes(id);
     this.openStack(l);
-    // Bài học vừa mở (lần đầu hoặc mở lại): vào Task 1, bỏ qua Task ẩn. Chưa có Task thì màn rỗng.
+    // Bài học vừa mở (lần đầu hoặc mở lại): vào Task 1, bỏ qua Task ẩn và Task chung. Chưa có Task thì
+    // màn rỗng.
     if (wasOpen || this.run.cur[id]) return;
-    const first = slotChildren(this.slide, id).find((t) => !t.task?.hidden);
+    const first = slotChildren(this.slide, id).find((t) => !t.task?.hidden && !isShared(t));
     if (first) this.openSlot(first, depth);
   }
   /** Mở chồng một layer thường / bài học lên trên các layer đang mở. */
@@ -669,14 +711,21 @@ export class Runtime {
     const oldTree = old ? layerTree(slide, old).map((x) => x.id) : [];
     const tree = layerTree(slide, task.id);
     const reset = layerRevisit(task) === 'reset';
-    if (old) this.host.stopAudio();
+    // Task chung đang mở: Ghim cạnh giữ nguyên khi đổi Task (âm của nó phát tiếp); Khung nổi và Thay khung đóng.
+    const sharedId = this.run.shared[parent.id] ?? null;
+    const keepShared = !!sharedId && this.sharedModeOf(sharedId) === 'pin';
+    if (old) this.stopAudioKeeping(keepShared ? sharedId : null);
     this.update((s) => {
       const run = s.runs[sid];
       run.cur[parent.id] = task.id;
       delete run.info[parent.id];
+      if (sharedId && !keepShared) delete run.shared[parent.id];
       if (old) {
         run.open = run.open.filter((x) => !oldTree.includes(x));
         closeFloats(s);
+        // Tô bằng chứng thuộc về Task cũ.
+        delete run.evidence[old];
+        if (sharedId) delete run.marks[sharedId];
       }
       // "Khi mở lại" = Đặt lại: Task và các layer phụ của nó về trạng thái đầu.
       if (reset) {
@@ -705,12 +754,16 @@ export class Runtime {
     const old = this.run.cur[id] ?? null;
     const slots = !!old || slotChildren(slide, id).length > 0;
     const drop = slots ? layerTree(slide, id).map((x) => x.id) : [id];
-    if (old) this.host.stopAudio();
+    if (old || this.run.shared[id]) this.host.stopAudio();
     this.update((s) => {
       const run = s.runs[sid];
       run.open = run.open.filter((x) => !drop.includes(x));
       delete run.focus[id];
       delete run.info[id];
+      const sh = run.shared[id];
+      if (sh) delete run.marks[sh];
+      delete run.shared[id];
+      if (old) delete run.evidence[old];
       if (!slots) return;
       delete run.cur[id];
       closeFloats(s);
@@ -747,6 +800,8 @@ export class Runtime {
       if (on) s.runs[sid].reveal[taskId] = true;
       else delete s.runs[sid].reveal[taskId];
     });
+    // Mốc 10 đợt 10: Hiện đáp án kèm tô bằng chứng trong Task chung (khi Task có bằng chứng).
+    this.setEvidence(taskId, on);
     this.ev('reveal', { layer: taskId, x: { on } });
   }
   /** "Làm lại": Task và layer phụ của nó về trạng thái đầu, bất kể "Khi mở lại"; tắt Hiện đáp án. */
@@ -853,8 +908,125 @@ export class Runtime {
     const all = slotChildren(this.slide, task.parent);
     const at = all.findIndex((t) => t.id === task.id);
     const rest = dir > 0 ? all.slice(at + 1) : all.slice(0, at).reverse();
-    const next = rest.find((t) => !t.task?.hidden);
+    const next = rest.find((t) => !t.task?.hidden && !isShared(t));
     if (next) this.showLayer(next.id);
+  }
+
+  // ----- Task chung (mốc 10 đợt 9–10; kế hoạch mục 4.1, 4.3) -----
+  /** Dừng âm khi đổi Task, giữ âm của Task chung `keepId` (đang ghim cạnh). */
+  private stopAudioKeeping(keepId: string | null) {
+    if (!keepId || !this.host.stopAudioUnless) return this.host.stopAudio();
+    const objs = new Set(layerTree(this.slide, keepId).flatMap((l) => l.objects.map((o) => o.id)));
+    this.host.stopAudioUnless((id) => objs.has(id));
+  }
+  /** Task chung đang mở trong bài học, hoặc null. */
+  sharedOpen(lessonId: string): Layer | null {
+    const id = this.run.shared[lessonId];
+    return (id && this.slide.layers.find((l) => l.id === id && isShared(l))) || null;
+  }
+  /** Chế độ hiện thật của Task chung (đổi nhanh khi dạy, màn hẹp thì Ghim cạnh thành Khung nổi). */
+  sharedModeOf(taskId: string): SharedMode {
+    const t = this.slide.layers.find((l) => l.id === taskId);
+    const mode = this.run.sharedMode[taskId] ?? t?.task?.shared?.mode ?? 'float';
+    return effectiveMode(mode, this.course.frame);
+  }
+  /**
+   * Mở Task chung (một chạm): bài học chưa mở thì mở trước. Bấm Task chung đang mở thì đóng. Task đang hiện
+   * vẫn là Task hiện hành (không phát `leaveTask`, không đặt lại, âm không dừng); Task thông tin đang hiện thì rời.
+   */
+  openShared(taskId: string, keepOpen = false) {
+    const t = this.slide.layers.find((l) => l.id === taskId && isShared(l));
+    const lesson = t && this.slide.layers.find((l) => l.id === t.parent && !l.base);
+    if (!t || !lesson) return;
+    if (!this.run.open.includes(lesson.id)) this.showLayer(lesson.id);
+    const sid = this.state.slideId;
+    const open = this.run.shared[lesson.id] === taskId;
+    if (open && keepOpen) return;
+    this.update((s) => {
+      const run = s.runs[sid];
+      if (open) {
+        delete run.shared[lesson.id];
+        delete run.marks[taskId];
+        for (const k of Object.keys(run.evidence)) delete run.evidence[k];
+        return;
+      }
+      run.shared[lesson.id] = taskId;
+      delete run.info[lesson.id];
+    });
+    if (!open) this.markShown([t]);
+  }
+  /** Đóng Task chung đang mở của bài học; không có thì trả false. */
+  closeShared(lessonId: string): boolean {
+    const id = this.run.shared[lessonId];
+    if (!id) return false;
+    this.openShared(id);
+    return true;
+  }
+  /** Giáo viên đổi nhanh chế độ hiện của Task chung khi dạy (không lưu vào course). */
+  setSharedMode(taskId: string, mode: SharedMode) {
+    const sid = this.state.slideId;
+    this.update((s) => {
+      s.runs[sid].sharedMode[taskId] = mode;
+    });
+  }
+  sharedZoom(taskId: string): number {
+    return this.run.sharedZoom[taskId] ?? 1;
+  }
+  /** A− / A+: cỡ chữ của Task chung, 0,7–2 lần. */
+  zoomShared(taskId: string, dir: 1 | -1) {
+    const sid = this.state.slideId;
+    const z = Math.round(Math.min(2, Math.max(0.7, this.sharedZoom(taskId) + dir * 0.1)) * 10) / 10;
+    this.update((s) => {
+      s.runs[sid].sharedZoom[taskId] = z;
+    });
+  }
+  /** Chỗ đang tô trong Task chung. */
+  marksOf(sharedId: string): string[] {
+    return this.run.marks[sharedId] ?? [];
+  }
+  /** Tô một (hoặc vài) chỗ trong Task chung, mở Task chung nếu chưa mở (gợi ý / bằng chứng của câu). */
+  markShared(sharedId: string, targets: string[]) {
+    this.openShared(sharedId, true);
+    const sid = this.state.slideId;
+    this.update((s) => {
+      if (targets.length) s.runs[sid].marks[sharedId] = [...targets];
+      else delete s.runs[sid].marks[sharedId];
+    });
+  }
+  evidenceOn(taskId: string): boolean {
+    return !!this.run.evidence[taskId];
+  }
+  /**
+   * "Xem bằng chứng" của Task (cũng chạy khi bật Hiện đáp án): mở Task chung mà Task trỏ tới (theo vai trò)
+   * theo chế độ đang chọn và tô mọi đích bằng chứng; tắt thì bỏ tô.
+   */
+  setEvidence(taskId: string, on: boolean) {
+    const task = this.slide.layers.find((l) => l.id === taskId);
+    const shared = task ? sharedFor(this.slide, task) : null;
+    if (!task || !shared || this.evidenceOn(taskId) === on) return;
+    const targets = evidenceLinks(task).flatMap((l) => l.target);
+    const sid = this.state.slideId;
+    if (on) {
+      if (!targets.length) return;
+      this.markShared(shared.id, targets);
+    } else
+      this.update((s) => {
+        delete s.runs[sid].marks[shared.id];
+      });
+    this.update((s) => {
+      if (on) s.runs[sid].evidence[taskId] = true;
+      else delete s.runs[sid].evidence[taskId];
+    });
+  }
+  keywordsOn(sharedId: string): boolean {
+    return !!this.run.keywords[sharedId];
+  }
+  setKeywords(sharedId: string, on: boolean) {
+    const sid = this.state.slideId;
+    this.update((s) => {
+      if (on) s.runs[sid].keywords[sharedId] = true;
+      else delete s.runs[sid].keywords[sharedId];
+    });
   }
 
   private layerOf(objId: string | null): string | null {
@@ -926,6 +1098,7 @@ export class Runtime {
       if (ok && quiz.feedback?.confetti) s.celebrate += 1;
     });
     if (this.log) this.quizEv(objId, quiz, action, run, events);
+    if (action.t === 'set') this.highlightPairTarget(objId, quiz, cur, action.q, action.resp);
     if (ok || no) {
       const ref = feedbackSound(
         quiz.feedback,
@@ -938,6 +1111,40 @@ export class Runtime {
       if (this.state.slideId !== sid) break;
       this.fire(e.name, objId);
     }
+  }
+  /**
+   * Mốc 10 đợt 10 (dạng 5, Nối tiêu đề với đoạn): câu Ghép bật "Tô đoạn đích" thì đặt thẻ vào đoạn A, B, C… làm
+   * đoạn đó được tô trong Task chung mà Task trỏ tới (mở Task chung nếu chưa mở).
+   */
+  private highlightPairTarget(
+    objId: string,
+    quiz: QuizData,
+    before: QuizRun,
+    qId: string,
+    resp: string[],
+  ) {
+    const q = quiz.questions.find((x) => x.id === qId);
+    const pairs = q?.pairs ?? [];
+    if (!q?.highlightTarget || !pairs.length) return;
+    const old = before.qs[qId]?.resp ?? [];
+    const i = resp.findIndex((r, k) => r !== undefined && r !== '' && r !== old[k]);
+    if (i < 0 || !pairs[i]) return;
+    const LABEL = /^\s*(?:paragraph\s+|đoạn\s+)?\(?([A-H])\)?[.:]?\s*$/i;
+    const other = pairs[Number(resp[i])];
+    const m = LABEL.exec(pairs[i].item ?? '') ?? (other ? LABEL.exec(other.target ?? '') : null);
+    if (!m) return;
+    const label = m[1].toUpperCase();
+    const layer = this.findObj(objId)?.layer;
+    const task = layer ? slotHost(this.slide, layer.id) : null;
+    const shared = task ? sharedFor(this.slide, task) : null;
+    if (!shared) return;
+    for (const l of layerTree(this.slide, shared.id))
+      for (const o of l.objects) {
+        if (o.type !== 'text') continue;
+        const text = htmlToPlain(Array.isArray(o.text) ? (o.text[0] ?? '') : (o.text ?? ''));
+        if (text.split('\n').some((line) => paragraphLabel(line) === label))
+          return this.markShared(shared.id, [`${o.id}@${label}`]);
+      }
   }
   /** Sự kiện học tập của một bước làm bài (A2 mục 3–4). */
   private quizEv(

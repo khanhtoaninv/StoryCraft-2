@@ -10,7 +10,9 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
+import { layerTree, lessonRootBox } from '../core/courseOps';
 import { hasCloseButton, layerKind } from '../core/layerKinds';
+import { keywordsOf, matchSentence } from '../core/sharedTask';
 import type { SessionLog } from '../core/events';
 import type { NoteBox } from '../core/storage';
 import type { Course, Layer } from '../core/types';
@@ -30,6 +32,7 @@ import { assetSrc, imageItemAt, pressFxOf } from '../lecture/ObjectView';
 import { pressSoundOf } from '../lecture/Scene';
 import { assetIdOf } from '../lecture/script';
 import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
+import { floatBox, pinBoxes, placeRoot, SharedView } from '../lecture/SharedView';
 import { LayerView } from '../lecture/SlideView';
 import { Sound } from './media';
 import { basePaused, clickAudio, isSlot, mediaBadges, Runtime, slotChildren } from './runtime';
@@ -93,6 +96,11 @@ export function Player({
           () => source && rt.fire('mediaEnd', source),
         ),
       stopAudio: () => sound.stop(),
+      stopAudioUnless: (keep) => {
+        const src = sound.playing?.split(':')[0];
+        if (src && keep(src)) return;
+        sound.stop();
+      },
       stopAudioOf: (id) => {
         if (sound.playing === id) sound.stop();
       },
@@ -177,6 +185,14 @@ export function Player({
     (scriptOpen && !!scriptView?.full) ||
     (!!st.quick && quickFull && (!note || noteBig)) ||
     zoomFull;
+  // Mốc 10 đợt 10: "Nghe" của Task chung: tô câu đang đọc. Có tệp âm kèm Script thì theo thời gian của Script;
+  // chưa có thì giọng máy đọc từng câu (tạm).
+  const [listen, setListen] = useState<{
+    shared: string;
+    sentences: string[];
+    reading: number | null;
+    audio: { obj: string; ref: string; lines: { t0: number; t1: number; at: number }[] } | null;
+  } | null>(null);
   const press = useRef<{ at: number; hold: ReturnType<typeof setTimeout> | null; held: boolean }>({
     at: 0,
     hold: null,
@@ -195,6 +211,87 @@ export function Player({
       if (window.__scPlay?.rt === rt) delete window.__scPlay;
     };
   }, [rt, sound, links, events]);
+
+  // ----- Nghe từng câu của Task chung (mốc 10 đợt 10) -----
+  const listenGen = useRef(0);
+  const stopListen = () => {
+    listenGen.current++;
+    const cur = listen;
+    setListen(null);
+    if (!cur) return;
+    const mine = cur.audio
+      ? sound.playing === cur.audio.obj
+      : sound.playing === `shared:${cur.shared}`;
+    if (mine) sound.stop();
+  };
+  /** Nghe từ câu `from`: theo Script của Audio trong Task chung, không có thì giọng máy đọc từng câu. */
+  const startListen = (shared: Layer, sentences: string[], from: number) => {
+    const gen = ++listenGen.current;
+    const objs = layerTree(rt.slide, shared.id).flatMap((l) => l.objects);
+    let audio: NonNullable<typeof listen>['audio'] = null;
+    for (const o of objs) {
+      const ref = o.type === 'audio' && typeof o.config?.src === 'string' ? o.config.src : null;
+      const lines = ref ? course.library[assetIdOf(ref) ?? '']?.script?.lines : undefined;
+      if (ref && lines?.length) {
+        audio = {
+          obj: o.id,
+          ref,
+          lines: lines.map((l) => ({ t0: l.t0, t1: l.t1, at: matchSentence(l.html, sentences) })),
+        };
+        break;
+      }
+    }
+    if (audio) {
+      const line = audio.lines.find((l) => l.at >= from) ?? audio.lines[0];
+      if (sound.playing !== audio.obj)
+        sound.play(
+          audio.ref,
+          (r) => assetSrc(course, r),
+          audio.obj,
+          () => listenGen.current === gen && setListen(null),
+        );
+      if (from > 0 && line) sound.seekTime(line.t0);
+      setListen({ shared: shared.id, sentences, reading: from > 0 ? line.at : null, audio });
+      return;
+    }
+    const speak = (i: number) => {
+      if (listenGen.current !== gen) return;
+      if (i >= sentences.length) return setListen(null);
+      setListen({ shared: shared.id, sentences, reading: i, audio: null });
+      sound.stop();
+      sound.play(
+        { tts: sentences[i] },
+        (r) => assetSrc(course, r),
+        `shared:${shared.id}`,
+        () => speak(i + 1),
+      );
+    };
+    speak(from);
+  };
+  // Theo thời gian của tệp âm: câu đang đọc là câu khớp với dòng Script đang phát.
+  useEffect(() => {
+    if (!listen?.audio) return;
+    const lines = listen.audio.lines;
+    const id = setInterval(() => {
+      const p = sound.position();
+      if (!p) return;
+      const line = lines.find((l) => p.t >= l.t0 && p.t < l.t1);
+      const at = line && line.at >= 0 ? line.at : null;
+      setListen((v) => (v && v.reading !== at ? { ...v, reading: at } : v));
+    }, 200);
+    return () => clearInterval(id);
+  }, [listen?.audio, sound]);
+  // Task chung đóng (hoặc đổi sang Task chung khác): thôi nghe.
+  const openSharedId = (() => {
+    const les = rt.curLesson();
+    return les ? (rt.getState().runs[st.slideId]?.shared[les.id] ?? null) : null;
+  })();
+  useEffect(() => {
+    // Đồng bộ với bộ máy dạy (Task chung đóng ở nhiều nơi: ✕, Esc, đổi Task, trigger).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (listen && listen.shared !== openSharedId) stopListen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSharedId]);
 
   const closeQuick = useCallback(() => {
     setFullOf(null);
@@ -226,6 +323,8 @@ export function Player({
           else rt.closeZoom();
         } else if (rt.closeTopFloat()) {
           // Đã đóng khung nổi tự dựng trên cùng của Task.
+        } else if (rt.curLesson() && rt.closeShared(rt.curLesson()!.id)) {
+          // Đã đóng Task chung đang mở.
         } else if (rt.curLesson() && rt.focusOn(rt.curLesson()!.id)) {
           rt.setFocus(rt.curLesson()!.id, false);
         } else if (mode === 'preview') onExit();
@@ -440,6 +539,11 @@ export function Player({
 
   /** ✕ của menu dọc bên phải: đóng khung nổi trên cùng; không có khung nổi thì trả false. */
   function closeFloatFirst(): boolean {
+    const les = rt.curLesson();
+    if (les && rt.sharedOpen(les.id) && rt.sharedModeOf(rt.sharedOpen(les.id)!.id) !== 'pin') {
+      rt.closeShared(les.id);
+      return true;
+    }
     if (rt.getState().quick) {
       closeQuick();
       return true;
@@ -490,19 +594,68 @@ export function Player({
       )
     : -1;
   const info = lesson ? rt.infoOf(lesson.id) : null;
+  // Task chung đang mở (mốc 10 đợt 9) và vùng của nó theo chế độ hiện.
+  const sharedL = lesson ? rt.sharedOpen(lesson.id) : null;
+  const sharedMode = sharedL ? rt.sharedModeOf(sharedL.id) : null;
+  const rootBox = lesson ? lessonRootBox(lesson, course.frame) : null;
+  const pin =
+    rootBox && sharedMode === 'pin' ? pinBoxes(rootBox, 20 * (course.frame.h / 1080)) : null;
+  const sharedBox =
+    rootBox && sharedMode
+      ? pin
+        ? pin.shared
+        : sharedMode === 'float'
+          ? floatBox(rootBox)
+          : rootBox
+      : null;
   const menuTasks = lesson ? slotChildren(slide, lesson.id).filter((t) => !t.task?.hidden) : [];
   const taskNo = task ? menuTasks.findIndex((t) => t.id === task.id) + 1 : 0;
+  const listenOn = !!listen && !!sharedL && listen.shared === sharedL.id;
   const shell = lesson && (
     <Fragment key="lesson-shell">
+      {sharedL && sharedBox && sharedMode && !info && (
+        <SharedView
+          key={sharedL.id}
+          course={course}
+          lesson={lesson}
+          shared={sharedL}
+          box={sharedBox}
+          ctx={ctx}
+          play={{
+            mode: sharedMode,
+            onMode: (m) => rt.setSharedMode(sharedL.id, m),
+            zoom: rt.sharedZoom(sharedL.id),
+            onZoom: (d) => rt.zoomShared(sharedL.id, d),
+            onClose: () => rt.closeShared(lesson.id),
+            marks: rt.marksOf(sharedL.id),
+            keywords: keywordsOf(sharedL),
+            keywordsOn: rt.keywordsOn(sharedL.id),
+            onKeywords: (on) => rt.setKeywords(sharedL.id, on),
+            listening: listenOn,
+            reading: listenOn ? listen!.reading : null,
+            onListen: (sentences) => (listenOn ? stopListen() : startListen(sharedL, sentences, 0)),
+            onSentence: (i, sentences) => startListen(sharedL, sentences, i),
+          }}
+        />
+      )}
       {info && <LessonInfoPanel course={course} lesson={lesson} which={info} notes={notes} />}
       <LessonShell
         course={course}
         lesson={lesson}
         tasks={menuTasks}
         current={task?.id ?? null}
+        sharedOn={sharedL?.id ?? null}
         onTask={(id) => {
-          // Bấm số của Task đang hiện khi đang xem Task thông tin: chỉ rời Task thông tin.
+          const t = menuTasks.find((x) => x.id === id);
+          // Task chung: một chạm mở / đóng theo chế độ của nó (mốc 10 đợt 9).
+          if (t?.task?.shared) {
+            rt.setInfo(lesson.id, null);
+            rt.openShared(id);
+            return;
+          }
+          // Bấm số của Task đang hiện khi đang xem Task thông tin / Task chung thay khung: chỉ rời phần đó.
           rt.setInfo(lesson.id, null);
+          if (id === task?.id && sharedL && sharedMode !== 'pin') rt.closeShared(lesson.id);
           rt.showLayer(id);
         }}
         onInfo={(which) => rt.setInfo(lesson.id, info === which ? null : which)}
@@ -618,11 +771,12 @@ export function Player({
                     </LayerView>
                   );
                 } else if (isSlot(l)) {
-                  // Task: vẽ trên khung nội dung, bị cắt theo khung (SPEC §6.5).
+                  // Task: vẽ trên khung nội dung, bị cắt theo khung (SPEC §6.5). Task chung đang ghim cạnh thì
+                  // Task co sang nửa phải (mốc 10 đợt 9).
                   view = (
                     <LayerView
                       key={l.id}
-                      layer={l}
+                      layer={pin && l.id === task?.id ? placeRoot(l, pin.task) : l}
                       ctx={ctx}
                       pass
                       clip={

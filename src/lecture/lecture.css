@@ -1685,3 +1685,61 @@ div.lt-lesson__title {
 [data-oid][data-fd-live] {
   visibility: hidden;
 }
+
+/* Task chung khi dạy (mốc 10 đợt 9–10): màu tô đi qua biến do SharedView đặt từ token theme. */
+.lt-shared {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lt-shared__dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.lt-shared__panel {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+.lt-shared__bar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.lt-shared__bar .lt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+}
+.lt-shared__bar .lt-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lt-shared[data-zoom] .lt-text {
+  zoom: var(--lt-shared-zoom);
+}
+.lt-shared [data-mark='para'] {
+  outline: 4px solid var(--lt-mark);
+  outline-offset: 4px;
+}
+.lt-shared [data-mark='sentence'] {
+  outline: 2px dashed var(--lt-mark);
+  outline-offset: 4px;
+}
+::highlight(lt-evidence) {
+  background-color: var(--lt-mark);
+  color: var(--lt-mark-ink);
+}
+::highlight(lt-keyword) {
+  background-color: color-mix(in srgb, var(--lt-mark) 45%, transparent);
+}
+::highlight(lt-reading) {
+  background-color: var(--lt-reading);
+  color: var(--lt-reading-ink);
+}

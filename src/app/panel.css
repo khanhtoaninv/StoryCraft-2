@@ -1144,3 +1144,76 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Ký hiệu Task (mốc 10 đợt 9): bộ icon cố định, mỗi icon kèm nhãn ngắn. */
+.pn-marks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-2);
+}
+.pn-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: auto;
+  padding: var(--ui-space-1);
+}
+.pn-mark[aria-checked='true'] {
+  border-color: var(--ui-accent);
+  background: var(--ui-selection);
+}
+.pn-mark__ico {
+  width: 22px;
+  height: 22px;
+}
+.pn-mark__label {
+  font-size: var(--ui-size-xs);
+}
+.pn-list__num svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Gán bằng chứng (mốc 10 đợt 10): các câu của Text trong Task chung, bấm để gán / bỏ. */
+.pn-evid {
+  margin-bottom: var(--ui-space-2);
+}
+.pn-evid__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-1);
+}
+.pn-evid__list {
+  display: grid;
+  gap: 2px;
+}
+.pn-evid__s {
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.pn-evid__s:hover {
+  border-color: var(--ui-accent);
+}
+.pn-evid__s[aria-pressed='true'],
+.pn-evid__head .ui-btn[aria-pressed='true'] {
+  border-color: var(--ui-accent);
+  background: var(--ui-selection);
+}
+.pn-area {
+  width: 100%;
+  box-sizing: border-box;
+  height: auto;
+  resize: vertical;
+  font: inherit;
+}

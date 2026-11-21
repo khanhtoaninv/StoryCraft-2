@@ -62,6 +62,35 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
       <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
     </>
   ),
+  // Bộ ký hiệu của menu Task (mốc 10 đợt 9, kế hoạch mục 4.2).
+  flame: (
+    <path d="M12 21c3.900 0 6.500-2.600 6.500-6.300 0-3.300-2.300-5.600-3.700-7.900-.6 1.900-1.700 3.100-2.900 3.600.3-2.900-.7-5.600-3-7.400.2 3.100-1.600 5.100-3.200 7C4.500 11.400 5.500 13 5.500 14.700 5.500 18.400 8.100 21 12 21zM12 21c-1.700 0-2.900-1.200-2.900-2.900 0-1.600 1.300-2.700 2.200-3.900.4 1 1.100 1.600 1.900 1.900.9.400 1.700 1.100 1.700 2.200 0 1.600-1.200 2.700-2.900 2.700z" />
+  ),
+  eye: (
+    <>
+      <path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  board: <path d="M3.500 4.500h17v11h-17zM12 15.500v4M8 20h8M7 9h6M7 12h9" />,
+  chart: (
+    <path d="M4 20h16M6.500 16.500v-4M11 16.500V8M15.500 16.500v-6M20 4.500l-5 4-4-2.500-5 4.500" />
+  ),
+  flag: <path d="M5.500 21V4M5.500 4.500h11l-2 4 2 4h-11" />,
+  loop: (
+    <path d="M17 3.500l3 3-3 3M20 6.500H9a5 5 0 0 0-5 5M7 20.500l-3-3 3-3M4 17.500h11a5 5 0 0 0 5-5" />
+  ),
+  // Nút của Task chung khi dạy (mốc 10 đợt 9–10).
+  pin: <path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7.500" />,
+  float: <path d="M3.500 5.500h17v13h-17zM7.500 9h9v6h-9z" />,
+  frame: <path d="M3.500 5.500h17v13h-17zM3.500 9.500h17" />,
+  evidence: (
+    <>
+      <circle cx="10.500" cy="10.500" r="6" />
+      <path d="M15 15l5.500 5.500M8 10.500h5" />
+    </>
+  ),
+  marker: <path d="M14.500 4.500l5 5L11 18H6v-5zM4 21h16" />,
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
@@ -83,6 +112,17 @@ const CONTROL_ICONS = new Set([
   'script',
   'focus',
   'book',
+  'flame',
+  'eye',
+  'board',
+  'chart',
+  'flag',
+  'loop',
+  'pin',
+  'float',
+  'frame',
+  'evidence',
+  'marker',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

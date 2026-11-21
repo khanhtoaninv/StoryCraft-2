@@ -49,7 +49,19 @@ import type {
   Slide,
   TaskData,
   Template,
+  TemplateTag,
 } from '../core/types';
+import { writeSlot } from '../core/templateSlots';
+import {
+  MAX_SHARED,
+  roleLabel,
+  SHARED_ROLES,
+  sharedTasksOf,
+  withEvidence,
+  withKeywords,
+  withRole,
+  type SharedMode,
+} from '../core/sharedTask';
 import { makeCard } from '../lecture/card/model';
 import { isExam, type QuizData } from '../lecture/card/quiz';
 import { makeQuiz } from '../lecture/card/quizModel';
@@ -233,7 +245,22 @@ interface Built {
   assets?: Record<string, Asset>;
   /** Khối và bố cục (Task dạng có khối, mốc 10 đợt 6); đồng hồ của dạng phổ thông (đợt 7). */
   task?: Partial<Pick<TaskData, 'blocks' | 'layout' | 'timer'>>;
+  /** Thẻ gợi ý người soạn giữ lại (mốc 10 đợt 8). */
+  tags?: TemplateTag[];
 }
+
+/** Giá trị ô thay (theo nhãn ô) và thẻ gợi ý từ ô "Tạo Task từ nội dung" (mốc 10 đợt 8). */
+export interface ContentPrefill {
+  values: Record<string, string>;
+  tags: TemplateTag[];
+}
+
+/**
+ * Thẻ gợi ý của Task tạo từ nội dung (mốc 10 đợt 8). Task không có chỗ lưu thẻ trong course nên thẻ nhớ trong
+ * phiên soạn và đi theo khi "Lưu vào Mẫu của tôi".
+ */
+const taskTags = new Map<string, TemplateTag[]>();
+export const suggestedTagsOf = (taskId: string) => taskTags.get(taskId) ?? [];
 /** Đặt Block gốc của mẫu cá nhân phủ khung bài học, khóa, đứng đầu (SPEC §6.4 luật 6). */
 function placeMine(objs: Obj[], lesson: Layer, frame: Course['frame']): Obj[] | null {
   const box: Box = lessonRootBox(lesson, frame);
@@ -286,8 +313,9 @@ async function templateObjectsFilled(
   lesson: Layer,
   frame: Course['frame'],
   name: string,
+  prefill?: ContentPrefill,
 ): Promise<Built | null | undefined> {
-  if (key.startsWith(FORM)) return formFilled(key, lesson, frame, name);
+  if (key.startsWith(FORM)) return formFilled(key, lesson, frame, name, prefill);
   if (key.startsWith(INFO)) return infoFilled(key, lesson, frame, name);
   const tpl = mineTemplate(key);
   if (!tpl?.slots?.length) return templateObjects(key, lesson, frame, name);
@@ -306,18 +334,36 @@ async function formFilled(
   lesson: Layer,
   frame: Course['frame'],
   name: string,
+  prefill?: ContentPrefill,
 ): Promise<Built | null | undefined> {
   const built = templateObjects(key, lesson, frame, name);
   if (!built) return null;
   const slots = built.objects[0].slots ?? [];
+  // Mốc 10 đợt 8: giá trị ô thay do bộ nhận dạng sinh ra điền sẵn vào hộp; ô nội dung không khớp để trống
+  // (giữ Tiêu đề, Đề và ô ảnh / âm của dạng).
+  if (prefill) {
+    for (const sl of slots) {
+      if (!('obj' in sl.target) || sl.kind === 'image' || sl.kind === 'audio') continue;
+      const v = prefill.values[sl.label];
+      if (v !== undefined) writeSlot(built.objects, sl, v);
+      else if (sl.label !== 'Tiêu đề' && sl.label !== 'Đề') writeSlot(built.objects, sl, '');
+    }
+  }
   const filled = await fillTemplate(
     { id: key, name: built.name, kind: 'task', objects: built.objects, slots },
     store.course.library,
+    prefill
+      ? {
+          body: 'Nội dung đã điền từ chữ bạn dán; ô trống là phần chưa nhận ra. Bỏ tích thẻ không cần.',
+          checks: prefill.tags.map((t) => ({ label: t.value, checked: true })),
+        }
+      : undefined,
   );
   if (!filled) return undefined;
   const objects = filled.tpl.objects ?? built.objects;
   const assets = Object.keys(filled.assets).length ? filled.assets : undefined;
-  return { ...built, objects, assets };
+  const tags = prefill?.tags.filter((_, i) => filled.checks?.[i] ?? true);
+  return { ...built, objects, assets, ...(tags?.length ? { tags } : {}) };
 }
 
 /** Dạng trình bày (mốc 10 đợt 8) dựng theo nội dung `values` (vắng = nội dung mẫu). */
@@ -395,11 +441,12 @@ export function taskTemplatePreview(lessonId: string, key: string): Layer | null
 export async function addTaskFromTemplate(
   lessonId: string,
   key = `${SYS}free`,
+  prefill?: ContentPrefill,
 ): Promise<string | null> {
   const lesson0 = findLayer(store.slide, lessonId);
   if (!lesson0 || lesson0.kind !== 'lesson') return null;
   const name0 = `Task ${tasksOf(store.slide, lessonId).length + 1}`;
-  const built = await templateObjectsFilled(key, lesson0, store.course.frame, name0);
+  const built = await templateObjectsFilled(key, lesson0, store.course.frame, name0, prefill);
   if (!built) return null;
   // Đọc lại sau hộp điền (người dùng có thể đã sửa course trong lúc chờ).
   const slide = store.slide;
@@ -416,6 +463,7 @@ export async function addTaskFromTemplate(
     sl.layers.splice(sl.layers.findIndex((l) => l.id === after.id) + 1, 0, task);
   });
   if (!ok) return null;
+  if (built.tags?.length) taskTags.set(task.id, built.tags);
   store.gotoLayer(task.id);
   return task.id;
 }
@@ -491,12 +539,14 @@ export async function saveTaskTemplate(taskId: string) {
     objects,
   });
   if (!r) return;
+  const tags = suggestedTagsOf(taskId);
   const tpl: Template = {
     id: newId('tp'),
     name: r.name,
     kind: 'task',
     objects,
     ...(r.slots.length ? { slots: r.slots } : {}),
+    ...(tags.length ? { tags } : {}),
   };
   if (
     store.edit('Lưu mẫu', (d) => {
@@ -768,4 +818,108 @@ export function toggleTaskCaption(layerId: string) {
     const l = sl.layers.find((x) => x.id === layerId);
     if (l) toggleCaption(l, () => makeObject('text', store.course.frame));
   });
+}
+
+// ---------- Task chung, ký hiệu, liên kết (mốc 10 đợt 9–10; kế hoạch mục 4.1–4.3) ----------
+
+/** Đặt / bỏ một khóa của `TaskData` (vắng mặt = hành vi cũ, nên bỏ hẳn khóa thay vì ghi `undefined`). */
+export function setTaskKey<K extends keyof TaskData>(
+  layerId: string,
+  key: K,
+  value: TaskData[K] | undefined,
+  label = 'Sửa Task',
+  merge?: string,
+) {
+  return editSlide(
+    label,
+    (sl) => {
+      const l = sl.layers.find((x) => x.id === layerId);
+      if (l?.kind !== 'task') return;
+      const t: TaskData = { ...(l.task ?? {}) };
+      if (value === undefined) delete t[key];
+      else t[key] = value;
+      l.task = t;
+    },
+    merge ? `task:${layerId}:${merge}` : undefined,
+  );
+}
+
+/** Chế độ mặc định của Task chung mới: Ghim cạnh trên khung ngang, Khung nổi trên khung dọc (T12). */
+const defaultSharedMode = (): SharedMode =>
+  store.course.frame.w >= store.course.frame.h * 1.2 ? 'pin' : 'float';
+
+/** Bật / tắt Task chung; mỗi bài học tối đa 4 Task chung (Q6). */
+export function toggleShared(taskId: string, on: boolean) {
+  const t = findLayer(store.slide, taskId);
+  if (t?.kind !== 'task') return;
+  if (!on) return setTaskKey(taskId, 'shared', undefined, 'Bỏ Task chung');
+  const others = sharedTasksOf(store.slide, t.parent ?? '').filter((x) => x.id !== taskId);
+  if (others.length >= MAX_SHARED) {
+    toast(`Một bài học có tối đa ${MAX_SHARED} Task chung.`, 'warn');
+    return false;
+  }
+  const used = new Set(others.map((x) => x.task?.shared?.role));
+  const role = SHARED_ROLES.find((r) => !used.has(r.id))?.id;
+  return setTaskKey(
+    taskId,
+    'shared',
+    { mode: defaultSharedMode(), ...(role ? { role } : {}) },
+    'Đặt Task chung',
+  );
+}
+export function setSharedOpts(taskId: string, patch: { mode?: SharedMode; role?: string | null }) {
+  const t = findLayer(store.slide, taskId);
+  const cur = t?.task?.shared;
+  if (!cur) return;
+  const next: NonNullable<TaskData['shared']> = { ...cur };
+  if (patch.mode) next.mode = patch.mode;
+  if (patch.role === null) delete next.role;
+  else if (patch.role) next.role = patch.role;
+  setTaskKey(taskId, 'shared', next, 'Sửa Task chung');
+}
+
+/** Tạo Task chung trống cho vai trò `role`, đặt đầu danh sách Task của bài học (mục 4.1, T8). */
+export function addSharedTask(lessonId: string, role: string): string | null {
+  const slide = store.slide;
+  const lesson = findLayer(slide, lessonId);
+  if (!lesson || lesson.kind !== 'lesson') return null;
+  if (sharedTasksOf(slide, lessonId).length >= MAX_SHARED) {
+    toast(`Một bài học có tối đa ${MAX_SHARED} Task chung.`, 'warn');
+    return null;
+  }
+  const task = newTask(lesson, store.course.frame, roleLabel(role));
+  task.task = { ...(task.task ?? {}), shared: { mode: defaultSharedMode(), role } };
+  const first = tasksOf(slide, lessonId)[0];
+  const ok = editSlide('Thêm Task chung', (sl) => {
+    const at = sl.layers.findIndex((l) => l.id === (first ?? lesson).id);
+    sl.layers.splice(first ? at : at + 1, 0, task);
+  });
+  return ok ? task.id : null;
+}
+
+/** Ký hiệu của Task ở menu (vắng mặt = số tự đánh). */
+export function setMark(taskId: string, mark: TaskData['mark'] | undefined) {
+  setTaskKey(taskId, 'mark', mark, 'Đổi ký hiệu Task', 'mark');
+}
+
+/** Vai trò Task chung mà Task trỏ tới (T8); null = bỏ. */
+export function setLinkRole(taskId: string, role: string | null) {
+  const t = findLayer(store.slide, taskId);
+  if (t?.kind !== 'task') return;
+  const links = withRole(t.task?.links, role);
+  setTaskKey(taskId, 'links', links.length ? links : undefined, 'Liên kết Task chung');
+}
+/** Bằng chứng của câu `q` (thuộc Task `taskId`) trỏ vào Task chung; `target` rỗng = bỏ. */
+export function setEvidenceOf(taskId: string, q: string, target: string[]) {
+  const t = findLayer(store.slide, taskId);
+  if (t?.kind !== 'task') return;
+  const links = withEvidence(t.task?.links, q, target);
+  setTaskKey(taskId, 'links', links.length ? links : undefined, 'Gán bằng chứng');
+}
+/** Từ khóa của Task chung (nút "Tô từ khóa" khi dạy). */
+export function setKeywordList(sharedId: string, words: string[]) {
+  const t = findLayer(store.slide, sharedId);
+  if (t?.kind !== 'task') return;
+  const links = withKeywords(t.task?.links, words);
+  setTaskKey(sharedId, 'links', links.length ? links : undefined, 'Sửa từ khóa', 'keywords');
 }

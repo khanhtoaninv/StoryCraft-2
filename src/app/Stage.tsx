@@ -3,6 +3,7 @@
 // Thao tác kéo chỉ đổi trạng thái tạm; nhả chuột mới ghi dữ liệu qua store.edit (một bước hoàn tác).
 /* eslint-disable react-hooks/refs -- ref khung chỉ được đọc trong hàm xử lý sự kiện con trỏ, không đọc lúc vẽ */
 import { insertBuiltin } from './builtinTemplates';
+import { panelHint } from './panelHint';
 import {
   useCallback,
   useEffect,
@@ -541,6 +542,7 @@ export function Stage() {
   const scale = zoom ?? fit;
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hover, setHover] = useState<string | null>(null);
+  const hintId = useSyncExternalStore(panelHint.subscribe, panelHint.get);
   useSyncExternalStore(geom.subscribe, geom.version);
 
   // Tỉ lệ "vừa khung" theo kích thước vùng chứa.
@@ -1720,6 +1722,8 @@ export function Stage() {
       ? union(drag.ids.map((id) => geom.get(id)).filter((r): r is Rect => !!r))
       : null;
   const hoverObj = hover && !drag ? findObj(layer, hover) : null;
+  // SPEC §12.2 ý 3: dòng đang rê / chọn ở Panel trỏ tới đối tượng nào thì viền sáng đối tượng đó.
+  const hintObj = hintId && !drag ? findObj(layer, hintId) : null;
   const editObj = editing ? findObj(layer, editing) : null;
   const editRect = editObj ? geom.get(editObj.id) : null;
   // Thanh định dạng chữ dùng chung (SPEC §8.4.1 mục 3): đặt ở mép trên của đúng vùng chữ đang sửa.
@@ -1863,6 +1867,14 @@ export function Stage() {
             className="stage__overlay"
             style={{ width: frame.w, height: frame.h, transform: `scale(${scale})` }}
           >
+            {hintObj && geom.get(hintObj.id) && (
+              <div
+                className="ov-hover ov-hint"
+                data-testid="panel-hint"
+                data-hint={hintObj.id}
+                style={boxStyle(geom.get(hintObj.id)!)}
+              />
+            )}
             {hoverObj && !sel.includes(hoverObj.id) && geom.get(hoverObj.id) && (
               <div className="ov-hover" style={boxStyle(geom.get(hoverObj.id)!)}>
                 <span className="ov-tag">Block</span>

@@ -120,6 +120,11 @@
   overflow: auto;
   margin-bottom: var(--ui-space-2);
 }
+.ui-dialog__checks-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--ui-space-1);
+}
 .ui-dialog__file {
   display: grid;
   gap: var(--ui-space-1);

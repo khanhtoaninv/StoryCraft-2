@@ -88,6 +88,8 @@ export interface Question {
   labels?: string[];
   /** Bản 10: kiểu chỗ trống của câu Điền: gõ (mặc định), chọn trong câu, bấm từ sai rồi gõ lại. */
   blankKind?: 'type' | 'choose' | 'fix';
+  /** Mốc 10 đợt 10: câu Ghép tô đoạn đích (A, B, C…) trong Task chung khi chọn; "auto" = tự nhận vế mang nhãn đoạn. */
+  highlightTarget?: string;
   /** Bản 10 (FreeQuiz Sắp xếp): xẻ chữ của Text thành thẻ theo từ hay ký tự. */
   unit?: 'word' | 'char' | 'line';
 }

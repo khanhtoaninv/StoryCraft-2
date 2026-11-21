@@ -1987,6 +1987,28 @@ function QuestionFields({
               )}
             </>
           )}
+          {paired && (
+            <>
+              <Row label="Tô đoạn đích">
+                <Switch
+                  label="Tô đoạn đích trong Task chung khi chọn"
+                  checked={!!q.highlightTarget}
+                  onChange={(v) =>
+                    edit((d) => {
+                      if (v) d.highlightTarget = 'auto';
+                      else delete d.highlightTarget;
+                    })
+                  }
+                />
+              </Row>
+              {q.highlightTarget && (
+                <p className="empty">
+                  Khi dạy: đặt một thẻ vào đoạn A, B, C… thì đoạn đó được tô trong Task chung (dạng
+                  Nối tiêu đề với đoạn).
+                </p>
+              )}
+            </>
+          )}
           {q.kind === 'write' && (
             <Area
               label="Đáp án chấp nhận (mỗi dòng một đáp án)"

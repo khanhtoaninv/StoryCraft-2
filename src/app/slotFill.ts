@@ -99,21 +99,28 @@ export async function applyFill(
 export async function fillTemplate(
   tpl: Template,
   library: Record<string, Asset>,
-): Promise<{ tpl: Template; assets: Record<string, Asset> } | null> {
+  /**
+   * Mốc 10 đợt 8: hộp mở từ ô "Tạo Task từ nội dung": lời dẫn riêng và thẻ gợi ý (ô tích, người soạn bỏ tích
+   * thẻ không cần). Kết quả trả về trạng thái các ô tích ở `checks`.
+   */
+  extra?: { body?: string; checks?: { label: string; checked: boolean }[] },
+): Promise<{ tpl: Template; assets: Record<string, Asset>; checks?: boolean[] } | null> {
   const slots = (tpl.slots ?? []).filter((s) => 'obj' in s.target);
   if (!slots.length || !tpl.objects?.length) return { tpl, assets: {} };
   const r = await confirmDialog({
     title: `Điền nội dung: ${tpl.name}`,
-    body: 'Ô để nguyên giữ nội dung của mẫu. Sửa lại sau ở Panel, mục "Nội dung mẫu".',
+    body:
+      extra?.body ?? 'Ô để nguyên giữ nội dung của mẫu. Sửa lại sau ở Panel, mục "Nội dung mẫu".',
     fields: slotFields(slots, tpl.objects, tpl.assets, library),
+    ...(extra?.checks?.length ? { checks: extra.checks, checksLabel: 'Thẻ gợi ý' } : {}),
     confirmLabel: 'Xong',
     extraLabel: 'Bỏ qua',
   });
   if (!r.ok) return null;
-  if (r.extra) return { tpl, assets: {} };
+  if (r.extra) return { tpl, assets: {}, checks: r.checks };
   const objects = structuredClone(tpl.objects);
   const assets = await applyFill(objects, slots, r.values ?? [], r.files ?? [], library);
-  return { tpl: { ...tpl, objects }, assets };
+  return { tpl: { ...tpl, objects }, assets, checks: r.checks };
 }
 
 /**
