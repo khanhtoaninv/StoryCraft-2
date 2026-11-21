@@ -6,7 +6,8 @@
 ## Bàn giao
 - **Phiên bản app:** `0.10.18` (mốc 10: theme bài giảng Soft Mono mặc định, Ấm áp lựa chọn). **Đã chạy test (phiên 37): đơn vị 662/662, trình duyệt 581/581, xanh** (sau khi sửa 3 kiểm).
 - **Mốc:** 0–9 xong. **Mốc 10 đang làm**: `0.10.1`–`0.10.14` đã code (bảng "Đồng bộ với code" ở `DE-XUAT-KE-HOACH-MOC-10.md` §10). Đã code thêm Soft Mono `0.10.15`–`0.10.17`. Còn lại: theme bài giảng Soft Mono (`0.10.18`), đợt 11 mẫu Layer Bài học và xuất / nhập (`0.10.19`), đợt 12 Ctrl K (`0.10.20`), đợt 13 sửa Task bằng code (`0.10.21`), kiểm tay A / B. `SPEC.md` bản 2.4 (§9 Soft Mono UI app; §7.4 theme có sẵn).
-- **Việc gần nhất (phiên 36, 21/11/2026):** chạy test `0.10.14` xanh; duyệt Soft Mono (SPEC §9 bản 2.3, skill `.claude/skills/storycraft-soft-mono`); code 3 đợt Soft Mono: token / Inter / khối nổi (`0.10.15`), thành phần chung (`0.10.16`), các vùng + khung chọn có viền sáng (`0.10.17`). Chi tiết: `LICH-SU.md` "Đợt 0.10.15–0.10.17". Đợt trước (`0.10.13`, phiên 35): xem `LICH-SU.md`.
+- **Việc gần nhất (phiên 37, 21/11/2026):** chốt và code theme bài giảng Soft Mono mặc định, theme cũ thành Ấm áp, thêm bộ màu Ấm áp (`0.10.18`, SPEC §7.4 bản 2.4); test xanh. Chi tiết: `LICH-SU.md` "Phiên 37".
+- **Trước đó (phiên 36, 21/11/2026):** chạy test `0.10.14` xanh; duyệt Soft Mono (SPEC §9 bản 2.3, skill `.claude/skills/storycraft-soft-mono`); code 3 đợt Soft Mono: token / Inter / khối nổi (`0.10.15`), thành phần chung (`0.10.16`), các vùng + khung chọn có viền sáng (`0.10.17`). Chi tiết: `LICH-SU.md` "Đợt 0.10.15–0.10.17". Đợt trước (`0.10.13`, phiên 35): xem `LICH-SU.md`.
 
 ## Việc dở dang (bước kế tiếp)
 1. **Theme bài giảng Soft Mono `0.10.18` (phiên 37): đã code và chạy test xanh.** Soft Mono mặc định, theme cũ thành "Ấm áp" (giữ `id: default`), thêm bộ màu Ấm áp (7 bộ). Cần xem tay course mới (Soft Mono) và đổi qua Ấm áp. Chi tiết: `LICH-SU.md` "Phiên 37". Sau đó xem tay course mới.
@@ -37,7 +38,7 @@
 - Checklist: `Fj36KZwdsp5pqiPnWZwAwm` rev 2174
 - Đồng bộ gần nhất: lần 11 (17/11/2026), xem `docs/Y-KIEN-DUNG-THU.md`.
 - Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
-- Phiên 36: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
+- Phiên 36–37: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
 
 ## Git
-- Phiên 36: nhánh `claude/relaxed-clarke-7ox13t`. Mọi việc (`0.10.14`, skill Soft Mono, SPEC 2.3, `0.10.15`–`0.10.17`) đã đẩy và gộp `main` lúc đóng phiên.
+- Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. Mọi việc (SPEC bản 2.4, `0.10.18` theme Soft Mono, sửa 3 kiểm) đã đẩy và gộp `main` lúc đóng phiên.
