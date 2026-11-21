@@ -40,6 +40,8 @@ export interface TypeTokens {
   base: number;
   roles: Record<TypeRole, RoleSpec>;
   density: Record<Density, number>;
+  /** Đợt 22: mật độ mặc định của Task và trang tài liệu (mật độ tự động bắt đầu từ đây, chỉ hạ khi tràn). */
+  start: Density;
 }
 export type Density = 'airy' | 'normal' | 'compact' | 'tight';
 export const DENSITIES: Density[] = ['airy', 'normal', 'compact', 'tight'];
@@ -69,6 +71,7 @@ export const DEFAULT_TYPE: TypeTokens = {
     aux: { k: 0.75, a: 1, min: 24, w: 400, line: 1.35, track: 0 },
   },
   density: { airy: 1.15, normal: 1, compact: 0.85, tight: 0.72 },
+  start: 'compact',
 };
 
 export const isTypeRole = (r: unknown): r is TypeRole =>
@@ -88,6 +91,7 @@ export function typeOf(theme: Theme | null | undefined): TypeTokens | null {
     base: typeof raw.base === 'number' && raw.base > 0 ? raw.base : DEFAULT_BASE,
     roles,
     density: { ...DEFAULT_TYPE.density, ...(raw.density ?? {}) },
+    start: raw.start && DENSITIES.includes(raw.start) ? raw.start : DEFAULT_TYPE.start,
   };
 }
 export const usesTypeScale = (theme: Theme | null | undefined) => typeOf(theme) !== null;
@@ -181,6 +185,9 @@ export const ROOMS: { id: string; label: string; diag: number; far: number }[] =
 
 /** Thứ tự thử khi đo mật độ: từ thoáng nhất tới gọn nhất. */
 export const DENSITY_ORDER: Density[] = DENSITIES;
+/** Đợt 22: các mức mật độ tự động được thử: từ mức mặc định (Gọn) trở xuống, không tự nâng. */
+export const autoOrder = (type: TypeTokens): Density[] =>
+  DENSITIES.slice(Math.max(0, DENSITIES.indexOf(type.start)));
 
 /** Đối tượng chữ (tính vào luật "trang tài liệu"). */
 const TEXTY = new Set([

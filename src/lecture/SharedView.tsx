@@ -10,7 +10,16 @@ import { paragraphLabel, SHARED_MODES, type MarkView, type SharedMode } from '..
 import type { Box, Course, Layer } from '../core/types';
 import { usesTypeScale } from '../core/typeScale';
 import { LectureIcon } from './icons';
-import { HeaderName, HeaderTag, headerPx, headerStyle, headName, useSpill } from './LessonHeader';
+import {
+  HeaderName,
+  HeaderTag,
+  headerPx,
+  headerStyle,
+  headName,
+  SizeButton,
+  useSpill,
+  type SizeCtl,
+} from './LessonHeader';
 import { lessonLayout } from './lessonLayout';
 import type { ViewCtx } from './ObjectView';
 import { LayerView } from './SlideView';
@@ -85,6 +94,10 @@ export interface SharedPlay {
   onListen: (sentences: string[]) => void;
   /** Bấm đúp một câu: nghe từ câu đó. */
   onSentence: (i: number, sentences: string[]) => void;
+  /** Đợt 22: course có thang chữ: nút "Aa" (A1–A4) thay A− / A+. */
+  size?: SizeCtl;
+  /** Course đã đổi cỡ gốc theo bậc đang chọn (vẽ Task chung). */
+  sizedCourse?: Course;
 }
 
 export function SharedView({
@@ -197,7 +210,7 @@ export function SharedView({
   });
   // Thang chữ mới (mốc 10 đợt 17): A− / A+ đổi mật độ của khung (mỗi lần một bậc, tối đa 3 bậc), không phóng chữ.
   const byDensity = usesTypeScale(theme);
-  const shift = byDensity ? Math.round((play.zoom - 1) * 10) : 0;
+  const shift = byDensity && !play.size ? Math.round((play.zoom - 1) * 10) : 0;
   const panel = play.mode === 'replace' ? lbox : box;
   const tagText =
     head?.mark?.kind === 'num' ? `Task ${head.mark.n}` : (head?.mark?.label ?? 'Task chung');
@@ -287,7 +300,7 @@ export function SharedView({
       />
       <LayerView
         layer={placeRoot(shared, content)}
-        ctx={ctx}
+        ctx={play.sizedCourse ? { ...ctx, course: play.sizedCourse } : ctx}
         pass
         clip={{ box: clipBox, radius }}
         shift={shift}
@@ -336,30 +349,41 @@ export function SharedView({
                 <LectureIcon name={m.icon} />
               </button>
             ))}
-            <button
-              type="button"
-              className="lt-btn"
-              data-testid="shared-zoom-out"
-              aria-label="Chữ nhỏ hơn"
-              title="A−: chữ nhỏ hơn"
-              disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
-              onClick={() => play.onZoom(-1)}
-              style={btn()}
-            >
-              A−
-            </button>
-            <button
-              type="button"
-              className="lt-btn"
-              data-testid="shared-zoom-in"
-              aria-label="Chữ lớn hơn"
-              title="A+: chữ lớn hơn"
-              disabled={byDensity ? shift >= 3 : play.zoom >= 2}
-              onClick={() => play.onZoom(1)}
-              style={btn()}
-            >
-              A+
-            </button>
+            {play.size ? (
+              <SizeButton
+                course={course}
+                ctl={play.size}
+                style={(on) => ({ ...btn(on), background: on ? activeBg : 'transparent' })}
+                on={{ bg: menuBg, text: menuText, activeBg, activeText }}
+              />
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="lt-btn"
+                  data-testid="shared-zoom-out"
+                  aria-label="Chữ nhỏ hơn"
+                  title="A−: chữ nhỏ hơn"
+                  disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
+                  onClick={() => play.onZoom(-1)}
+                  style={btn()}
+                >
+                  A−
+                </button>
+                <button
+                  type="button"
+                  className="lt-btn"
+                  data-testid="shared-zoom-in"
+                  aria-label="Chữ lớn hơn"
+                  title="A+: chữ lớn hơn"
+                  disabled={byDensity ? shift >= 3 : play.zoom >= 2}
+                  onClick={() => play.onZoom(1)}
+                  style={btn()}
+                >
+                  A+
+                </button>
+              </>
+            )}
             {paras.map((p) => (
               <button
                 key={p}
@@ -454,30 +478,41 @@ export function SharedView({
               <LectureIcon name={m.icon} />
             </button>
           ))}
-          <button
-            type="button"
-            className="lt-btn"
-            data-testid="shared-zoom-out"
-            aria-label="Chữ nhỏ hơn"
-            title="A−: chữ nhỏ hơn"
-            disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
-            onClick={() => play.onZoom(-1)}
-            style={btn()}
-          >
-            A−
-          </button>
-          <button
-            type="button"
-            className="lt-btn"
-            data-testid="shared-zoom-in"
-            aria-label="Chữ lớn hơn"
-            title="A+: chữ lớn hơn"
-            disabled={byDensity ? shift >= 3 : play.zoom >= 2}
-            onClick={() => play.onZoom(1)}
-            style={btn()}
-          >
-            A+
-          </button>
+          {play.size ? (
+            <SizeButton
+              course={course}
+              ctl={play.size}
+              style={(on) => ({ ...btn(on), background: on ? activeBg : 'transparent' })}
+              on={{ bg: menuBg, text: menuText, activeBg, activeText }}
+            />
+          ) : (
+            <>
+              <button
+                type="button"
+                className="lt-btn"
+                data-testid="shared-zoom-out"
+                aria-label="Chữ nhỏ hơn"
+                title="A−: chữ nhỏ hơn"
+                disabled={byDensity ? shift <= -3 : play.zoom <= 0.7}
+                onClick={() => play.onZoom(-1)}
+                style={btn()}
+              >
+                A−
+              </button>
+              <button
+                type="button"
+                className="lt-btn"
+                data-testid="shared-zoom-in"
+                aria-label="Chữ lớn hơn"
+                title="A+: chữ lớn hơn"
+                disabled={byDensity ? shift >= 3 : play.zoom >= 2}
+                onClick={() => play.onZoom(1)}
+                style={btn()}
+              >
+                A+
+              </button>
+            </>
+          )}
           {paras.map((p) => (
             <button
               key={p}

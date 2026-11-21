@@ -11,7 +11,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { layerTree, lessonRootBox } from '../core/courseOps';
-import { hasCloseButton, layerKind } from '../core/layerKinds';
+import { hasCloseButton, layerKind, layerRevisit } from '../core/layerKinds';
 import { keywordsOf, matchSentence, taskMarks } from '../core/sharedTask';
 import type { SessionLog } from '../core/events';
 import type { NoteBox } from '../core/storage';
@@ -34,7 +34,15 @@ import { assetIdOf } from '../lecture/script';
 import { QuickScript, type ScriptAudio } from '../lecture/ScriptView';
 import { floatBox, pinBoxes, placeRoot, SharedView } from '../lecture/SharedView';
 import { LayerView } from '../lecture/SlideView';
-import { hasHeader } from '../lecture/LessonHeader';
+import {
+  courseAtBase,
+  hasHeader,
+  SIZE_LEVELS,
+  type SizeCtl,
+  type SizeLevel,
+} from '../lecture/LessonHeader';
+import { LevelProbe } from '../lecture/SlideView';
+import { TYPE_BASES, typeOf } from '../core/typeScale';
 import { LESSON_BTN, LESSON_MENU_INSET } from '../lecture/lessonLayout';
 import { Sound } from './media';
 import { basePaused, clickAudio, isSlot, mediaBadges, Runtime, slotChildren } from './runtime';
@@ -200,6 +208,13 @@ export function Player({
     hold: null,
     held: false,
   });
+  // Đợt 22: bậc cỡ chữ A1–A4 chọn khi dạy, theo id Task (không lưu vào course). Đổi Task: Task mới ở cỡ mặc
+  // định; Task "Giữ nguyên" giữ bậc khi quay lại, Task "Đặt lại" thì bỏ. Đổi slide, đóng bài học thì bỏ hết.
+  const [aaMap, setAaMap] = useState<Record<string, SizeLevel>>({});
+  const [aaProbe, setAaProbe] = useState(false);
+  const [aaOver, setAaOver] = useState<Record<string, boolean>>({});
+  // Task chung giữ bậc khi đổi Task (nó mở xuyên các Task); đóng Task chung thì bỏ.
+  const [sharedAa, setSharedAa] = useState<{ id: string; level: SizeLevel } | null>(null);
   const { ref: fitRef, scale } = useFit(course.frame);
   const rootRef = useRef<HTMLDivElement>(null);
   // Đưa tiêu điểm vào trình dạy để phím không rơi vào nút của trình soạn phía dưới.
@@ -618,6 +633,52 @@ export function Player({
   const sharedAt = sharedL ? menuTasks.findIndex((t) => t.id === sharedL.id) : -1;
   const sharedMark = sharedAt >= 0 ? taskMarks(menuTasks)[sharedAt] : null;
   const fu = Math.min(course.frame.w, course.frame.h) / 1080;
+  // Đợt 22: nút cỡ chữ "Aa" (A1–A4 = cỡ gốc 32 / 40 / 48 / 56) của Task đang hiện và của Task chung.
+  const typeTk = typeOf(course.theme);
+  const defLevel = typeTk
+    ? (((TYPE_BASES as readonly number[]).indexOf(typeTk.base) + 1 || null) as SizeLevel | null)
+    : null;
+  const baseOf = (l: SizeLevel | null) => (l ? TYPE_BASES[l - 1] : null);
+  const taskId = task?.id ?? null;
+  const aaLevel = taskId ? (aaMap[taskId] ?? null) : null;
+  const prevTask = useRef<Layer | null>(null);
+  useEffect(() => {
+    const prev = prevTask.current;
+    prevTask.current = task;
+    if (prev && prev.id !== taskId && layerRevisit(prev) !== 'keep')
+      setAaMap((m) => {
+        if (!(prev.id in m)) return m;
+        const n = { ...m };
+        delete n[prev.id];
+        return n;
+      });
+    setAaProbe(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskId]);
+  const lessonId = lesson?.id ?? null;
+  useEffect(() => {
+    // Đổi slide hoặc đóng bài học: bỏ mọi bậc đã chọn.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAaMap({});
+  }, [st.slideId, lessonId]);
+  const sharedId = sharedL?.id ?? null;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSharedAa((v) => (v && v.id === sharedId ? v : null));
+  }, [sharedId]);
+  const taskView = task && pin ? placeRoot(task, pin.task) : task;
+  const taskCtx = aaLevel ? { ...ctx, course: courseAtBase(course, baseOf(aaLevel)) } : ctx;
+  const sizeCtl: SizeCtl | null =
+    typeTk && task && !info
+      ? {
+          level: aaLevel,
+          def: defLevel,
+          over: Object.fromEntries(SIZE_LEVELS.map((l) => [l, !!aaOver[`${task.id}:${l}`]])),
+          onLevel: (l) => setAaMap((m) => ({ ...m, [task.id]: l })),
+          onOpen: setAaProbe,
+        }
+      : null;
+  const sharedLevel = sharedAa && sharedAa.id === sharedId ? sharedAa.level : null;
   const shell = lesson && (
     <Fragment key="lesson-shell">
       {sharedL && sharedBox && sharedMode && !info && (
@@ -645,6 +706,15 @@ export function Player({
             reading: listenOn ? listen!.reading : null,
             onListen: (sentences) => (listenOn ? stopListen() : startListen(sharedL, sentences, 0)),
             onSentence: (i, sentences) => startListen(sharedL, sentences, i),
+            size: typeTk
+              ? {
+                  level: sharedLevel,
+                  def: defLevel,
+                  over: {},
+                  onLevel: (l) => setSharedAa({ id: sharedL.id, level: l }),
+                }
+              : undefined,
+            sizedCourse: sharedLevel ? courseAtBase(course, baseOf(sharedLevel)) : undefined,
           }}
         />
       )}
@@ -679,6 +749,7 @@ export function Player({
           onFocus: (on) => rt.setFocus(lesson.id, on),
           info,
           headOff: !!sharedL && sharedMode === 'replace' && !info,
+          size: sizeCtl,
           // Đang xem Task thông tin thì thanh Task (lệnh của Task) tạm ẩn.
           bar:
             task && !info
@@ -787,8 +858,8 @@ export function Player({
                   view = (
                     <LayerView
                       key={l.id}
-                      layer={pin && l.id === task?.id ? placeRoot(l, pin.task) : l}
-                      ctx={ctx}
+                      layer={l.id === task?.id && taskView ? taskView : l}
+                      ctx={l.id === task?.id ? taskCtx : ctx}
                       pass
                       clip={
                         lesson && l.parent === lesson.id ? lessonBounds(course, lesson) : undefined
@@ -891,6 +962,21 @@ export function Player({
                 onClose={() => setScriptOf(null)}
               />
             )}
+            {/* Đợt 22: viên thuốc "Aa" đang mở: đo ẩn các bậc khác để mờ bậc tràn. */}
+            {aaProbe &&
+              taskView &&
+              typeTk &&
+              SIZE_LEVELS.filter((l) => l !== (aaLevel ?? defLevel)).map((l) => {
+                const k = `${taskView.id}:${l}`;
+                return (
+                  <LevelProbe
+                    key={k}
+                    layer={taskView}
+                    ctx={{ ...ctx, course: courseAtBase(course, baseOf(l)) }}
+                    onResult={(o) => setAaOver((m) => (m[k] === o ? m : { ...m, [k]: o }))}
+                  />
+                );
+              })}
             <Confetti course={course} n={st.celebrate} />
           </div>
         </div>

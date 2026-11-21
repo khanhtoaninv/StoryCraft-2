@@ -2,7 +2,14 @@
 // Take note và khung phóng to Block dùng cùng một thanh cao `LESSON_HEADER`, gạch dưới 1 px màu `line`, ba vùng
 // (trái nhận diện, giữa công cụ, phải menu). Chỉ course mới có header (`lesson.header`). Màu, bo, cỡ chỉ lấy từ
 // token theme.
-import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from 'react';
 import { LESSON_HEADER } from '../core/courseOps';
 import { roleSize, typeOf } from '../core/typeScale';
 import type { Course, Layer } from '../core/types';
@@ -137,4 +144,155 @@ export function useSpill(ref: RefObject<HTMLElement | null>, open: boolean): boo
     return () => ro.disconnect();
   });
   return spill || open;
+}
+
+// ---------- Nút cỡ chữ "Aa" khi dạy (đợt 22) ----------
+
+/** Bốn bậc A1–A4: cỡ gốc trong công thức thang chữ. */
+export const SIZE_LEVELS = [1, 2, 3, 4] as const;
+export type SizeLevel = (typeof SIZE_LEVELS)[number];
+
+const sizedMemo = new WeakMap<Course, Map<number, Course>>();
+/** Course với cỡ gốc của thang chữ đổi thành `base` (không đổi dữ liệu; cùng tham chiếu cho cùng bậc). */
+export function courseAtBase(course: Course, base: number | null): Course {
+  const type = course.theme.tokens.type as { base?: number } | undefined;
+  if (!base || !type || type.base === base) return course;
+  let m = sizedMemo.get(course);
+  if (!m) sizedMemo.set(course, (m = new Map()));
+  let c = m.get(base);
+  if (!c) {
+    c = {
+      ...course,
+      theme: { ...course.theme, tokens: { ...course.theme.tokens, type: { ...type, base } } },
+    };
+    m.set(base, c);
+  }
+  return c;
+}
+
+export interface SizeCtl {
+  /** Bậc đang dùng (null = mặc định của theme). */
+  level: SizeLevel | null;
+  /** Bậc ứng với cỡ gốc của theme (null = cỡ gốc không thuộc A1–A4). */
+  def: SizeLevel | null;
+  /** Bậc tràn ở mật độ hiện tại (mờ, không bấm được). */
+  over: Partial<Record<SizeLevel, boolean>>;
+  onLevel: (l: SizeLevel) => void;
+  /** Viên thuốc mở / đóng: nơi dùng bắt đầu đo các bậc khi mở. */
+  onOpen?: (open: boolean) => void;
+}
+
+/**
+ * Nút "Aa" và viên thuốc A1–A4 (đợt 22): rê chuột hoặc bấm đều mở; rê ra ngoài / bấm ra ngoài thì đóng; trên
+ * màn chạm chỉ có bấm. Bậc đang dùng được tô; bậc tràn mờ.
+ */
+export function SizeButton({
+  course,
+  ctl,
+  style,
+  on,
+}: {
+  course: Course;
+  ctl: SizeCtl;
+  /** Kiểu nút tròn của menu chứa nút. */
+  style: (on?: boolean) => CSSProperties;
+  /** Màu nền / chữ của viên thuốc và của bậc đang chọn. */
+  on: { bg: string; text: string; activeBg: string; activeText: string };
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const shut = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const set = (v: boolean) => {
+    if (shut.current) clearTimeout(shut.current);
+    shut.current = null;
+    setOpen(v);
+    ctl.onOpen?.(v);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && set(false);
+    window.addEventListener('pointerdown', away);
+    return () => window.removeEventListener('pointerdown', away);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  useEffect(() => () => void (shut.current && clearTimeout(shut.current)), []);
+  const cur = ctl.level ?? ctl.def;
+  const btn = style(open || (ctl.level !== null && ctl.level !== ctl.def));
+  const f = headerFonts(course);
+  const step = (btn.width as number) * 0.8;
+  return (
+    <span
+      className="lt-size"
+      ref={ref}
+      data-testid="size-ctl"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && set(true)}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'mouse' || !open) return;
+        shut.current = setTimeout(() => set(false), 250);
+      }}
+    >
+      <button
+        type="button"
+        className="lt-lesson__cmd lt-btn"
+        data-testid="size-btn"
+        data-level={cur ?? undefined}
+        aria-label="Cỡ chữ"
+        aria-expanded={open}
+        title="Cỡ chữ khi dạy: A1–A4 (đổi Task thì về mặc định)"
+        onClick={() => set(!open)}
+        style={{
+          ...btn,
+          fontFamily: fontFamily(course.theme.tokens.font.body),
+          fontWeight: course.theme.tokens.weight?.button ?? 700,
+          fontSize: f.tag,
+        }}
+      >
+        Aa
+      </button>
+      {open && (
+        <span
+          className="lt-size__pill"
+          role="group"
+          aria-label="Bậc cỡ chữ"
+          data-testid="size-pill"
+          style={{
+            gap: step * 0.15,
+            padding: step * 0.12,
+            borderRadius: step,
+            background: on.bg,
+            boxShadow: `0 0 0 1px ${colorOf(course.theme, 'line')}`,
+          }}
+        >
+          {SIZE_LEVELS.map((l) => {
+            const active = cur === l;
+            return (
+              <button
+                key={l}
+                type="button"
+                className="lt-size__step"
+                data-testid="size-step"
+                data-level={l}
+                aria-pressed={active}
+                disabled={!!ctl.over[l] && !active}
+                title={`A${l}${l === ctl.def ? ' (mặc định)' : ''}${ctl.over[l] && !active ? ': tràn khung' : ''}`}
+                onClick={() => ctl.onLevel(l)}
+                style={{
+                  width: step,
+                  height: step,
+                  borderRadius: '50%',
+                  background: active ? on.activeBg : 'transparent',
+                  color: active ? on.activeText : on.text,
+                  fontFamily: fontFamily(course.theme.tokens.font.body),
+                  fontWeight: course.theme.tokens.weight?.button ?? 700,
+                  fontSize: f.tag * 0.85,
+                }}
+              >
+                A{l}
+              </button>
+            );
+          })}
+        </span>
+      )}
+    </span>
+  );
 }

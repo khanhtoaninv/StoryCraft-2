@@ -11,7 +11,16 @@ import type { Box, Course, Layer, TaskData } from '../core/types';
 import { DocContent, docSizes } from './FloatView';
 import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
-import { HeaderName, HeaderTag, hasHeader, headerPx, headerStyle, headName } from './LessonHeader';
+import {
+  HeaderName,
+  HeaderTag,
+  hasHeader,
+  headerPx,
+  headerStyle,
+  headName,
+  SizeButton,
+  type SizeCtl,
+} from './LessonHeader';
 import { lessonLayout } from './lessonLayout';
 import { DocLinkHost } from './LinkView';
 import { TakeNotePane } from './TakeNote';
@@ -165,6 +174,8 @@ export interface LessonPlay {
   } | null;
   /** Đợt 20: header bị Task chung (Thay khung) chiếm chỗ: chỉ còn Focus ở mép phải. */
   headOff?: boolean;
+  /** Đợt 22: nút cỡ chữ "Aa" của Task đang hiện (course có thang chữ); null = không có. */
+  size?: SizeCtl | null;
 }
 
 /** Đường cắt phủ cả khung slide, chừa một lỗ bo góc ở khung nội dung (cho lớp phủ của Focus). */
@@ -298,6 +309,14 @@ export function LessonShell({
             </button>
           ))}
         </div>
+      )}
+      {play.size && !play.headOff && !play.info && (
+        <SizeButton
+          course={course}
+          ctl={play.size}
+          style={circle}
+          on={{ bg: menuBg, text: menuText, activeBg, activeText }}
+        />
       )}
       <button
         type="button"

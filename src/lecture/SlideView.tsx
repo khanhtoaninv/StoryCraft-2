@@ -16,6 +16,7 @@ import { Ambient, SceneView, sceneOf } from './Scene';
 import { colorOf } from './theme';
 import { cleanTaskCss, taskScope } from '../core/taskCss';
 import {
+  autoOrder,
   DENSITIES,
   densityK,
   isDocLayer,
@@ -66,21 +67,23 @@ function useDensity(
     : '';
   const memo = autoOn ? densityMemo.get(sig) : undefined;
   const probing = autoOn && !memo;
+  // Đợt 22: thử từ mức mặc định của theme (Gọn) trở xuống, chỉ hạ khi tràn.
+  const order = type ? autoOrder(type) : DENSITIES;
   const [st, setSt] = useState({ sig: '', i: 0 });
   const pi = probing && st.sig === sig ? st.i : 0;
   useLayoutEffect(() => {
     const el = ref.current;
     if (!probing || !el) return;
     const over = probeOverflows(el);
-    if (over && pi < DENSITIES.length - 1) {
+    if (over && pi < order.length - 1) {
       setSt({ sig, i: pi + 1 });
       return;
     }
     if (densityMemo.size > 400) densityMemo.delete(densityMemo.keys().next().value!);
-    densityMemo.set(sig, { d: DENSITIES[pi], over });
+    densityMemo.set(sig, { d: order[pi], over });
     setSt({ sig, i: -1 });
   });
-  const base: Density = own ?? memo?.d ?? (probing ? DENSITIES[pi] : 'normal');
+  const base: Density = own ?? memo?.d ?? (probing ? order[pi] : autoOn ? order[0] : 'normal');
   const d = shift ? shiftDensity(base, shift) : base;
   useEffect(() => {
     if (type && (autoOn || own))
@@ -91,7 +94,7 @@ function useDensity(
     autoOn,
     k: type ? densityK(type, d) : undefined,
     d,
-    probe: probing ? { i: pi, k: densityK(type!, DENSITIES[pi]) } : null,
+    probe: probing ? { i: pi, k: densityK(type!, order[pi]) } : null,
     over: !!memo?.over && !shift,
   };
 }
@@ -222,6 +225,66 @@ export function LayerView({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Kết quả đo "bậc cỡ chữ có tràn không" (đợt 22) theo chữ ký dữ liệu. */
+const levelMemo = new Map<string, boolean>();
+
+/**
+ * Đo ẩn một bậc cỡ chữ A1–A4 của nút "Aa" (đợt 22): vẽ layer với `ctx.course` đã đổi cỡ gốc, ở mật độ chọn tay
+ * hoặc lần lượt các mức tự động; tràn cả ở mức cuối thì báo `onResult(true)`. Không ghi mật độ của layer.
+ */
+export function LevelProbe({
+  layer,
+  ctx,
+  onResult,
+}: {
+  layer: Layer;
+  ctx: Omit<ViewCtx, 'layer'>;
+  onResult: (over: boolean) => void;
+}) {
+  const course = ctx.course;
+  const type = typeOf(course.theme);
+  const own = type ? ownDensity(layer) : null;
+  const order: Density[] = own ? [own] : type ? autoOrder(type) : [];
+  const sig = JSON.stringify([
+    fontsLoaded(),
+    course.frame,
+    course.theme.tokens.type,
+    layer.box,
+    layer.objects,
+    own,
+  ]);
+  const known = levelMemo.get(sig);
+  const [i, setI] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (known !== undefined || !el) return;
+    const over = probeOverflows(el);
+    if (over && i < order.length - 1) return setI(i + 1);
+    if (levelMemo.size > 200) levelMemo.delete(levelMemo.keys().next().value!);
+    levelMemo.set(sig, over);
+    onResult(over);
+  });
+  useEffect(() => {
+    if (known !== undefined) onResult(known);
+  }, [known, onResult]);
+  if (known !== undefined || !type || !order.length) return null;
+  return (
+    <div className="lt-layer lt-layer--levelprobe" aria-hidden="true" data-words="whole">
+      <div key={i} ref={ref} className="lt-layer__probe" data-words="whole">
+        {childrenOf(layer, null).map((o) => (
+          <ObjectView
+            key={o.id}
+            obj={o}
+            parent={null}
+            ctx={{ course, layer, shown: ctx.shown, density: densityK(type, order[i]) }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
