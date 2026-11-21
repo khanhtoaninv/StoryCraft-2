@@ -1753,6 +1753,17 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 9. **Icon quick menu (ý kiến 18):** thêm trường `icon` cho nút quick menu; nút có icon chỉ hiện icon, tên đầy đủ ở chú thích và tên đọc. Đợt này gắn icon cho: Sửa chữ, Đổi ảnh, Tải âm đọc, Tải âm theo hình, Tải lên (media), Mở khóa. Nút có "▾" (Căn, Màu…) và nút khó biểu diễn giữ chữ.
 
 ## Đề nghị sửa đặc tả
+- **Phiên 38 (21/11/2026), chuẩn hóa chữ bài giảng; người dùng đồng ý ghi; chưa sửa `SPEC.md`, chưa code.** Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`.
+  - **§1.3 / §7.2 (token mới `type`):** thang chữ theo vai trò: `type.base` (cỡ gốc 32 / 40 / 48 / 56, **mặc định 32**), mỗi vai trò có hệ số, α (co phi tuyến), sàn, đậm, khoảng dòng, khoảng cách chữ; 9 vai trò: Tiêu đề lớn / Số lớn, Tiêu đề 1, 2, 3, Nhấn, Thân, Lệnh, Nhãn / Nút, Phụ. Cài đặt theme có ô Cỡ gốc và gợi ý "Phòng học" (AVIXA DISCAS: phần tử ≥ người xa nhất ÷ 200), chỉ gợi ý.
+  - **§3 Text, Nút:** cỡ chữ chọn theo **vai trò** (`style.role`, thêm "Tự do") thay bậc S / M / L / XL khi course dùng thang mới; số px riêng vẫn là chỉnh riêng. Nút và chữ trên Hình theo **khối chứa** (bậc lớn nhất ≤ 0,45 chiều cao khối và vừa bề ngang; anh em cùng cỡ). Nhãn trong dòng giữ theo chữ quanh nó.
+  - **§4.3, §5.1, §5.3 Card, Quiz Card, Quiz đối tượng, FreeQuiz:** chữ từng phần theo vai trò cố định (bảng ở kế hoạch, đợt 16) thay thang riêng 16 × `scale`; `scale` thành hệ số nhân trên thang; ô màu / ảnh / mặt Flashcard theo khối chứa; Submit FreeQuiz là Nút.
+  - **§6.5 / §6.11 Task, Task chung, Note:** **mật độ** (Thoáng 1,15 / Vừa 1 / Gọn 0,85 / Rất gọn 0,72) là giá trị suy ra lúc vẽ: mức lớn nhất không tràn (tính cả nội dung trong card), không ngắt giữa từ, đo ở trạng thái hiện hết; chọn tay được (`density`). Task chung tính theo khung đang hiện; A− / A+ đổi mật độ khung. Báo tràn tính cả nội dung bị cắt trong card.
+  - **§6.12 Lesson plan, Take note, Note:** bỏ thang riêng (`docSizes`), dùng thang vai trò.
+  - **§7.3:** vai trò, mật độ, cỡ chế độ 2 là giá trị suy ra (không lưu), trừ khi chỉnh tay; "Về chuẩn" từng ô.
+  - **§7.4:** course cũ (theme chưa có `type`) giữ cách vẽ cũ tới khi bấm "Chuẩn hóa chữ" / "Cập nhật theme"; cân chiều cao chữ x giữa font (`font-size-adjust` theo Inter).
+  - **§8.5, §8.9 (mới):** nút **"Chuẩn hóa chữ"** ở Panel đối tượng / Task / bài học / Menu course và Ctrl K: gán vai trò theo luật, đưa cỡ / đậm / dòng về thang, hỏi giữ hay bỏ chỉnh tay, một bước hoàn tác.
+  - **§13 nghiệm thu:** 7 điều kiểm tự động (sàn, thứ bậc, tràn, ngắt từ, anh em, tương phản, chiều cao chữ x).
+  - **Ngoài phạm vi:** cỡ chữ theo màn nhỏ khi dạy (bàn ở mốc 12).
 - **Phiên 29 (19/11/2026), từ `0.10.3`; chưa sửa `SPEC.md`:** §2.9 / §6 Block gốc Task khóa vị trí và cỡ nhưng vẫn có tay chia vùng và tay Lề, Khoảng cách. Chi tiết ở mục "Đợt 0.10.3".
 - **Phiên 29 (19/11/2026), từ `0.10.2`; chưa sửa `SPEC.md`:** §2.9 / §6 chọn Block hiện tay chia vùng của cả cây con, cháu; lề mặc định Block mới và Block của mẫu Task hệ thống là 5. Chi tiết ở mục "Đợt 0.10.2".
 - **Phiên 27 (19/11/2026), từ 5 bản thử Task chung và kế hoạch mốc 10 bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-10.md`); chủ sản phẩm kiểm lại khi mốc 10 xong; chưa sửa `SPEC.md`:**
