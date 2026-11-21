@@ -1,0 +1,91 @@
+# Rà soát chữ trong bài giảng (phiên 38, 21/11/2026)
+
+> Tài liệu thảo luận, bước 1 (rà soát). Bước 2 (phân loại cấp chữ, quy chuẩn) làm sau khi người dùng duyệt bước này. Không sửa mã.
+> Bản app: `0.10.19`. Số đo là **px logic ở khung 1080** (khung 1920 × 1080, `u = 1`); màn thật nhân thêm hệ số vừa khung.
+
+## 1. Đã rà gì
+
+| Nguồn | Phạm vi |
+|---|---|
+| Mã | `style.ts` (Text, Nút), `card/model.ts` + `card.css` (Content Card), `quiz.css` + `QuizView.tsx` (Quiz Card, Quiz đối tượng, FreeQuiz), `FloatView.tsx` (Note, Script, Take note), `LessonView.tsx` (vỏ bài học), `SharedView.tsx` (Task chung), `lecture.css` (khung Link) |
+| Chụp + đo ở màn soạn | 40 Task, mỗi mẫu ở "+ Task" một Task: 8 mẫu hệ thống, 12 dạng trình bày, 20 dạng phổ thông |
+| Chụp + đo ở màn soạn | 40 layer có card độc lập (`course-thu-nghiem.json`): đủ 5 dạng Content Card, 21 mẫu Quiz Card, 5 Quiz đối tượng, FreeQuiz |
+| Chụp + đo khi dạy | 9 Task (có card + Text, Task chung ghim cạnh) × 4 màn: máy chiếu 1920 × 1080, laptop 1366 × 768, tablet 1024 × 768, điện thoại 390 × 844 |
+
+Ảnh và số đo thô (không commit): thư mục scratchpad của phiên, `audit/shots`, `shots2`, `shots3`, `*-measure.json`.
+
+## 2. Hiện có 4 hệ cỡ chữ độc lập
+
+| Hệ | Dùng cho | Công thức | Theo theme? |
+|---|---|---|---|
+| **A. Thang Text** | Text, Nút, chữ trên Hình | `text.S/M/L/XL.pct × u` = 33 / 50 / 87 / 120 | Có (`text.*`) |
+| **B. Card** | Content Card, Quiz Card, Quiz đối tượng, FreeQuiz | `16 × scale × u` (scale mặc định 1,5 = **24**), mỗi phần nhân `em` cứng trong CSS | **Không**: đổi `text.*` của theme card không đổi |
+| **C. Văn bản dài** | Note, Script, Take note, tiêu đề bài | `docSizes`: Đoạn = S 33, Tiêu đề 3 = 36,3, Tiêu đề 2 = 41,3, Tiêu đề 1 = M 50 | Có (gián tiếp từ S, M) |
+| **D. Cố định** | Khung Link (15 px, ghi chú 13 px), nút loa `16 × u`, số Task 24 | px cứng | Không (khung Link còn không co theo khung) |
+
+Đậm cũng tách: Text đậm theo **cỡ** (L / XL dùng `weight.heading`), card đậm theo **vai trò phần** (`--lc-weight-h`), FreeQuiz nút Submit `400` trong khi mọi nút khác `800`.
+
+## 3. Cỡ thực đo theo vai trò (px ở khung 1080)
+
+| Vai trò | Text / Nút | Content Card | Quiz Card | Quiz đối tượng | FreeQuiz | Note |
+|---|---|---|---|---|---|---|
+| Tiêu đề lớn | XL 120, L **87** (tiêu đề Task ở 32/40 mẫu) | số lớn 81,6; mặt Flashcard 52,8 | điểm tổng 52,8 | – | – | Tiêu đề 1: 50 |
+| Tiêu đề | M 50 (tiêu đề "Task n" mẫu Tự do, w500) | tiêu đề 38,4; đầu cột So sánh 28,8; nút gốc Sơ đồ 30 | câu hỏi **32,4** (27,6 khi nhiều câu một trang) | câu hỏi 32,4 | – | Tiêu đề 2–3: 41,3 / 36,3 |
+| Lệnh / hướng dẫn | **M 50** nghiêng (mọi dạng phổ thông, trình bày) | – | hướng dẫn 24 | – | – | – |
+| Thân chữ | M **50** (mặc định), S 33 (bảng ngữ pháp) | mô tả **24** | đáp án **24**; câu Đúng/Sai lớn 31,2; câu điền 30; từ gạch chân 31,2; ô màu / ảnh 28,8 | – | chữ do Text (A) | Đoạn 33 |
+| Nhãn, chip, số | – | nhãn 24 w800 | "Quiz", "Câu x/y", chữ A B C D, chip kéo, tên nhóm 24 | điểm 24 | nhãn "FreeQuiz" **14,4** | – |
+| Nút | Nút 50 w700 | nút 24 | Submit 24 w800; True/False lớn 38,4 | Submit 24 | Submit **19,2** w400 | – |
+| Phụ | – | gợi ý bước Flow **19,2** | phản hồi 27,6 | – | thanh điểm 19,2 | – |
+
+Ngưỡng chiếu theo SPEC là 24. Dưới ngưỡng: nhãn FreeQuiz 14,4, Submit FreeQuiz 19,2, gợi ý Flow 19,2. Thân chữ card **đúng bằng** 24: co card nhỏ đi một chút là dưới ngưỡng.
+
+## 4. Vấn đề khi phối hợp
+
+**4.1. Text cạnh card lệch gấp đôi.** Text mặc định M 50, thân chữ card 24 (tỉ lệ 2,08). Cùng Task: lệnh "Choose the correct answer." 50 > câu hỏi trong Quiz 32,4 > đáp án 24. Thứ bậc ngược: lệnh to hơn câu hỏi, đáp án nhỏ nhất màn. Gặp ở mọi Task có Text + card (Reading, Listening, 20 dạng phổ thông, tk1, tk3, tk21). Ảnh: `shots/21-…Trắc_nghiệm…png`, `shots3/projector-tk3.png` (Quiz Card 24 cạnh Quiz đối tượng 32,4 và Text "Which one is a dog?" 50).
+
+**4.2. Tiêu đề không cùng thang.** Tiêu đề Task là Text L 87 (32 mẫu) hoặc M 50 w500 (mẫu Tự do, Reading: "Task 6" trông như thân chữ); tiêu đề card 38,4; tiêu đề Note 50. Ba "tiêu đề" cạnh nhau ba cỡ.
+
+**4.3. Card không theo theme chữ.** Cỡ card cố định 16 × 1,5; đổi `text.S/M/L/XL` trong theme chỉ đổi Text, Note, không đổi card. Đổi theme làm lệch thêm tỉ lệ 4.1.
+
+**4.4. Cỡ chữ card không theo cỡ card.** Card 1000 × 800 hay 520 × 400 đều 24 (chỉ kéo góc mới đổi `scale`). Card trong Block được dãn theo ô (Block dàn trang) mà chữ đứng yên: thừa chỗ ở card to, cắt chữ ở card thấp.
+
+**4.5. Card bị cắt mà không báo tràn.** Card trong hàng thấp ẩn bớt phần: "1. Trắc nghiệm" đáp án D bị cắt khi dạy, "5. Nối tiêu đề" ẩn cặp B, C. Báo tràn chỉ xét Block, không xét nội dung bên trong card. Báo tràn ở 9/44 Task (Hội thoại, Bảng ngữ pháp, Bài mẫu có đánh dấu, Phát âm, 5, 14, 15, 20, tk1); thêm ít nhất 2 Task card bị cắt mà không báo.
+
+**4.6. Task chung ghim cạnh không co chữ.** Khung ghim hẹp nhưng chữ giữ cỡ gốc: tiêu đề L 87 bẻ giữa từ ("Nam' / s / villa / ge"), thân chữ M 50 còn 3 từ một dòng. Có A− / A+ nhưng mặc định không vừa. Ảnh `shots3/projector-shared-open.png`.
+
+**4.7. Bảng / danh sách trộn S và M.** "Bảng ngữ pháp": dòng bảng S 33, ô "Lưu ý" M 50: ghi chú to hơn nội dung chính, và tràn khung.
+
+**4.8. Đậm không nhất quán.** Nhãn card w800 cùng cỡ với thân chữ (chỉ khác đậm); Submit FreeQuiz w400 khác mọi Submit (w800); tiêu đề Task mẫu Tự do w500.
+
+**4.9. Khoảng dòng mỗi nơi một kiểu.** Text 1,35 / 1,25 / 1,2 theo cỡ; card 1,35, tiêu đề card 1,2; câu hỏi Quiz 1,25; câu điền 1,9; từ gạch chân 1,7; Note 1,45; khung Link 1,6.
+
+**4.10. Px cứng trái quy tắc token.** Khung Link 15 px / 13 px; nút loa `16 × u`; `lc-snd__ctl` `1rem`. CLAUDE.md: giao diện bài giảng không có cỡ cứng.
+
+## 5. Theo loại màn hình
+
+Cả khung co đều theo cạnh ngắn màn (không có quy tắc riêng từng màn). Cỡ thật trên màn:
+
+| Màn | Hệ số | Text M | Thân card | Submit FreeQuiz |
+|---|---|---|---|---|
+| Máy chiếu 1920 × 1080 | 0,955 | 47,7 | 22,9 | 18,3 |
+| Laptop 1366 × 768 | 0,666 | 33,3 | 16 | 12,8 |
+| Tablet 1024 × 768 | 0,533 | 26,7 | 12,8 | 10,2 |
+| Điện thoại 390 × 844 (khung 16:9) | 0,203 | 10,2 | **4,9** | **3,9** |
+
+- Tablet: thân card 12,8 px, dưới mức đọc thoải mái (≈ 16).
+- Điện thoại dọc: khung 16:9 chiếm 1/4 màn, mọi chữ card dưới 5 px, không đọc được. Hiện chưa có chế độ xem riêng cho màn dọc / nhỏ (học sinh dùng điện thoại ở màn thử `#/thu/hs` sẽ gặp).
+- Ngưỡng 24 của SPEC chỉ đúng cho máy chiếu; không có ngưỡng theo màn.
+
+## 6. Tóm tắt nguyên nhân
+
+1. Bốn hệ cỡ không chung gốc; card không đọc token chữ của theme.
+2. Cỡ gắn vào **loại đối tượng** (Text, card…), không gắn vào **vai trò chữ** (tiêu đề, lệnh, thân, nhãn, nút).
+3. Không có quy tắc co chữ theo chỗ chứa (card trong Block, Task chung ghim) và theo màn.
+
+## 7. Câu hỏi cho bước 2 (phân loại cấp chữ)
+
+1. Các cấp vai trò đề xuất để bàn: Tiêu đề bài, Tiêu đề Task (H1), Tiêu đề phần / câu hỏi (H2), Tiêu đề nhỏ (H3), Lệnh, Thân, Thân lớn (đáp án ô to), Nhãn / chip, Nút, Phụ / chú thích, Số lớn. Thêm / bớt cấp nào?
+2. Card có theo cùng thang với Text không (ví dụ thân card = Thân của Text), hay card giữ thang riêng nhưng neo vào token theme?
+3. Text hiện chọn S / M / L / XL: đổi sang chọn **vai trò** (H1, H2, Thân…), hay giữ S–XL và thêm vai trò song song?
+4. Chữ co theo chỗ chứa (Task chung ghim, card nhỏ) có làm tự động không, hay chỉ báo?
+5. Màn nhỏ (tablet, điện thoại): co đều như hiện tại, hay có mức chữ tối thiểu / bố cục riêng?
