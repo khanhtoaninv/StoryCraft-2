@@ -28,6 +28,11 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Đề nghị sửa đặc tả:** §4 (Content Card): thêm dạng Card Đọc như trên; §12.4: Gen âm cho bài đọc giữ chữ gốc, thời gian lấy từ Whisper khớp theo từ; §10.4: khung nổi "Từ mới".
 - Dòng lịch sử: 0.10.27 · phiên 39 · Card Đọc (cuộn Nội dung, Đoạn / Câu / Từ, Gen + Whisper, từ mới), sửa 2 kiểm đỏ · chưa chạy test.
 
+## Đợt 0.10.28: sửa 2 kiểm trình duyệt đỏ của 0.10.27 (phiên 39, 21/11/2026; lệnh "code"; chỉ sửa kiểm, không đổi mã app; ĐÃ CHẠY LẠI 3 tệp liên quan: đạt)
+- `m10-thu-vien.spec.ts`: số mẫu "Tất cả" 70 → 73 (Card Đọc thêm 3 mẫu).
+- `m10-anh-card.spec.ts` ca ảnh đầu câu Quiz: mẫu `choice-picture` không có trong thư viện nên dùng `choice-abcd` bật `parts.img`; thêm kích thước card đủ cao, vì Quiz Card tự ẩn Khung Hình (ưu tiên thấp) khi tràn (`data-hid="chip num img"` ở cỡ mặc định).
+- Không có tự quyết mới. Dòng lịch sử: 0.10.28 · phiên 39 · sửa 2 kiểm đỏ.
+
 ## Kết quả chạy test `0.10.27` (phiên 39, 21/11/2026)
 - Đơn vị 717/717. Trình duyệt 621/623, **2 đỏ** (đều do kiểm, chưa sửa vì chưa có lệnh "code"): (a) `m10-thu-vien.spec.ts:43` đếm mẫu "Tất cả" mong 70, thực 73 (Card Đọc thêm 3 mẫu): cập nhật số 70 → 73 và chú thích; (b) `m10-anh-card.spec.ts:88` (ca ảnh đầu câu Quiz mới tách): mẫu `choice-picture` không có trong thư viện Quiz Card (mẫu đã gom ở mốc 10 đợt 8): chọn mẫu khác có Khung Hình (hoặc bật `parts.img` ở mẫu có sẵn và giảm ảnh đáp án).
 - Đóng phiên: **chưa gộp `main`** vì kiểm đỏ (theo CLAUDE.md); nhánh phiên đã đẩy.
