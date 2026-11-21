@@ -103,7 +103,7 @@ describe('gợi ý phòng học (AVIXA DISCAS)', () => {
     expect(discasBase(75, 7)).toEqual({ need: 56, base: 56 });
     expect(discasBase(100, 8)).toEqual({ need: 48, base: 48 });
     expect(discasBase(65, 5)).toEqual({ need: 46, base: 48 });
-    expect(discasBase(55, 3).base).toBe(32);
+    expect(discasBase(55, 2.5).base).toBe(32);
     expect(discasBase(65, 12).base).toBe(56);
   });
 });

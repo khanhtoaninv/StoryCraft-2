@@ -117,11 +117,17 @@ describe('tràn và co đều', () => {
   });
   it('chữ nhỏ nhất: hệ số dưới 1,0 thì dưới ngưỡng 24 px ở khung 1080', () => {
     const frame = { ratio: '16:9' as const, w: 1920, h: 1080 };
+    // Course cũ (theme chưa có `type`): thang 16 × scale.
+    const old = structuredClone(DEFAULT_THEME);
+    delete (old.tokens as Record<string, unknown>).type;
+    expect(lookVars(old, frame, 1.5, {}, 'card')).toMatchObject({ fontPx: 24, small: false });
+    expect(lookVars(old, frame, 1, {}, 'card').small).toBe(false);
+    expect(lookVars(old, frame, 0.9, {}, 'card').small).toBe(true);
+    // Course mới (có `type`): thân = vai trò Thân (32), scale 1,5 = × 1; cảnh báo theo scale người soạn đặt.
     expect(lookVars(DEFAULT_THEME, frame, 1.5, {}, 'card')).toMatchObject({
-      fontPx: 24,
+      fontPx: 32,
       small: false,
     });
-    expect(lookVars(DEFAULT_THEME, frame, 1, {}, 'card').small).toBe(false);
     expect(lookVars(DEFAULT_THEME, frame, 0.9, {}, 'card').small).toBe(true);
   });
 });
