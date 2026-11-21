@@ -13,6 +13,9 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Rà mã (chưa code):** (1) card hiện **tự ẩn phần ưu tiên thấp khi tràn** (`useFit` + `hideOrder` ở `CardView.tsx`) nên phần Mô tả dài có thể bị ẩn hẳn thay vì cuộn: xung đột trực tiếp với yêu cầu; (2) "Nút nghe" (`aud`) của Card ảnh hiện **đọc Tiêu đề** (giọng máy khi chưa có tệp), không gắn với đoạn Mô tả; (3) đã có hạ tầng script tô chữ (`AudioScript` có thời gian từng từ / dòng, `script.ts` `activeLine` / `activeWord`, khung Script §10.4, Task chung "Nghe" tô câu); script nhập tay không có thời gian thì không tô.
 - **Đề xuất của tôi:** làm **dạng card mới "Card đọc"** (Card reading) thay vì sửa Card ảnh, để không đổi hành vi tự ẩn phần của các card đang có. Chờ người dùng chốt các điểm ở tin trả lời.
 
+- **Người dùng chốt (sau ảnh mô phỏng):** (1) làm **card mới tên "Card Đọc"** (không sửa Card ảnh); (2) **nút audio đặt phía trước tiêu đề** cho nhất quán với các audio khác; thanh hover **bỏ biểu tượng Script** (chính bài text là script); (3) text có **3 chế độ phát âm**: **Đoạn** (phát cả đoạn; có ký hiệu để nhận biết), **Câu** (bấm từng câu thì phát cả câu), **Từ** (bấm các từ được đánh dấu thì hiện khung nổi Note "Từ mới" có tùy chọn ảnh, tên từ mới, phiên âm, diễn giải, phát âm).
+- **Chờ làm rõ:** xem tin trả lời cùng phiên (nguồn audio / thời gian, chọn chế độ, từ được đánh dấu, khung "Từ mới" tạo ở đâu, cuộn khi soạn).
+
 ## Kết quả chạy test `0.10.26` (phiên 39, 21/11/2026)
 - Đơn vị 709/710 (đỏ duy nhất: `process.test.ts` giữ dưới 6 KB, do `TRANG-THAI.md` 6215 byte; đã rút còn 5806, chạy lại đạt). Trình duyệt 614/616, 2 đỏ: `m10-anh-card.spec.ts:60` (ảnh đầu câu Quiz không hiện khi dạy, nguyên nhân chưa rõ) và `m10-header-co-chu.spec.ts:90` (không thấy `lesson-header` trong canvas khi soạn; nghi sai giả định của kiểm). `m10-quick-card.spec.ts` đạt. Chưa sửa vì chưa có lệnh "code".
 
