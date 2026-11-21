@@ -177,7 +177,7 @@ test('5. Task "Đặt lại": quay về thì đối tượng trong layer phụ t
   // Đặt lại (mặc định của Task 1).
   await preview(page);
   await pobj(page, 'o_start').click();
-  await pobj(page, 'o_t1hint').click();
+  await pobj(page, 'o_t1hint').click({ position: { x: 20, y: 40 } });
   await expect(float).toBeVisible();
   await touch('o_htext');
   expect('o_htext' in (await runShown(page))).toBe(true);
@@ -195,7 +195,7 @@ test('5. Task "Đặt lại": quay về thì đối tượng trong layer phụ t
   );
   await preview(page);
   await pobj(page, 'o_start').click();
-  await pobj(page, 'o_t1hint').click();
+  await pobj(page, 'o_t1hint').click({ position: { x: 20, y: 40 } });
   await expect(float).toBeVisible();
   await touch('o_htext');
   await nums(page).nth(1).click();

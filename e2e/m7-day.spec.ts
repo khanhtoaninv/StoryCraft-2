@@ -199,7 +199,7 @@ test('3c. Layer phụ tự dựng của Task là khung nổi trong khung bài h�
   await openLesson(page);
   const float = frame(page).getByTestId('task-float');
   const open = async () => {
-    await pobj(page, 'o_t1hint').click();
+    await pobj(page, 'o_t1hint').click({ position: { x: 20, y: 40 } });
     await expect(float).toBeVisible();
   };
   await open();
@@ -292,7 +292,7 @@ test('5. Focus bật / tắt; Esc lùi đúng thứ tự; Task "Đặt lại" v�
   await expect(dim).toBeVisible();
   expect(Number(await dim.evaluate((el) => getComputedStyle(el).opacity))).toBeCloseTo(0.8, 2);
   // Nội dung hiện hành và nút số Task vẫn bấm được khi Focus bật.
-  await pobj(page, 'o_t1hint').click();
+  await pobj(page, 'o_t1hint').click({ position: { x: 20, y: 40 } });
   await expect(frame(page).getByTestId('task-float')).toBeVisible();
   // Esc: khung nổi trước, rồi Focus; không đóng bài học, không thoát Xem trước.
   await page.keyboard.press('Escape');
@@ -376,7 +376,7 @@ test('7. Lesson plan hiện trong khung (chỉ đọc), bấm lại hoặc bấm
   await openLesson(page);
   const plan = frame(page).getByTestId('lesson-plan');
   const info = frame(page).getByTestId('lesson-info');
-  await pobj(page, 'o_t1hint').click();
+  await pobj(page, 'o_t1hint').click({ position: { x: 20, y: 40 } });
   await plan.click();
   await expect(info).toBeVisible();
   await covers(info, box(page));

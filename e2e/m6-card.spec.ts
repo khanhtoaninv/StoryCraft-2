@@ -167,6 +167,7 @@ test('co đều: kéo góc đổi hệ số và giữ tỉ lệ; kéo cạnh qua
   page,
 }) => {
   await createCourse(page);
+  await legacyType(page); // card Theo khung chỉ có ở course cũ; course mới mặc định Theo slide (0.10.23)
   await insertCard(page, 'Card ảnh', 'media-vertical');
   const before = await cardOf(page);
   const font0 = await root(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -210,6 +211,7 @@ test('tràn: ẩn dần phần kém quan trọng, tiêu đề không bao giờ �
 
 test('chữ nhỏ hơn ngưỡng chiếu thì cảnh báo khi soạn', async ({ page }) => {
   await createCourse(page);
+  await legacyType(page); // card Theo khung chỉ có ở course cũ; course mới mặc định Theo slide (0.10.23)
   await insertCard(page, 'Card thông tin', 'info-icon');
   await expect(root(page)).not.toHaveAttribute('data-small-card', '1');
   // Ngưỡng cảnh báo: hệ số co dưới 1,0 (bản 0.6.9; trước là dưới 1,5).
@@ -392,6 +394,7 @@ test('khung cắt ảnh của card: bấm đúp phần ảnh rồi kéo để d�
 
 test('kéo góc: chữ co theo ngay trong lúc kéo', async ({ page }) => {
   await createCourse(page);
+  await legacyType(page); // card Theo khung chỉ có ở course cũ; course mới mặc định Theo slide (0.10.23)
   await insertCard(page, 'Card thông tin', 'info-icon');
   const font0 = await root(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   const se = (await page.getByTestId('handle-se').boundingBox())!;

@@ -32,7 +32,7 @@ async function resetBox(page: Page) {
   await panel(page).getByTestId('lesson-box-default').click();
 }
 
-test('1. Layer bài học mới: khung nội dung 140, 30, 1640 × 1020; Block gốc cách 4 cạnh khung 20', async ({
+test('1. Layer bài học mới: khung nội dung 140, 30, 1640 × 1020; Block gốc cách 4 cạnh khung 20, dưới header 96 (0.10.23)', async ({
   page,
 }) => {
   await createCourse(page, 'Bố cục mới');
@@ -42,7 +42,7 @@ test('1. Layer bài học mới: khung nội dung 140, 30, 1640 × 1020; Block g
   await page.getByTestId('add-task').click();
   await page.getByRole('menuitem', { name: 'Tự do' }).click();
   const task = (await slide(page)).layers.find((l: any) => l.kind === 'task');
-  expect(task.objects[0]).toMatchObject({ x: 160, y: 50, w: 1600, h: 980, locked: true });
+  expect(task.objects[0]).toMatchObject({ x: 160, y: 146, w: 1600, h: 884, locked: true });
 });
 
 test('2. Course cũ: khung giữ nguyên; "Đặt khung về mặc định" đổi khung và Block gốc trong một bước hoàn tác', async ({

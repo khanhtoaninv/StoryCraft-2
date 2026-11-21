@@ -70,9 +70,9 @@ test('Content Card cấp card: thứ tự mục, mục gập sẵn, không còn 
     expect(open(t)).toBe(true);
   for (const t of ['Kiểu', 'Kích thước và vị trí', 'Trạng thái', 'Hiệu ứng'])
     expect(open(t)).toBe(false);
-  // Panel cấp card ngắn: không quá 2,2 màn ở khung 1280 × 720.
+  // Panel cấp card ngắn: không quá 2,4 màn ở khung 1280 × 720.
   const ratio = await panel(page).evaluate((e) => e.scrollHeight / e.clientHeight);
-  expect(ratio).toBeLessThanOrEqual(2.2);
+  expect(ratio).toBeLessThanOrEqual(2.4); // thêm dòng Cỡ chữ (0.10.22)
 });
 
 test('mục gập sẵn của card không làm gập mục cùng tên của đối tượng khác', async ({ page }) => {

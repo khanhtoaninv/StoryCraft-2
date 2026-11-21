@@ -17,17 +17,35 @@ async function teachLesson(page: Page) {
 const num = (page: Page, task: string) =>
   frame(page).locator(`[data-testid="lesson-num"][data-task="${task}"]`);
 /** Course mẫu với bài học có header (như course mới) và thang chữ theo vai trò. */
-async function newStyle(page: Page, opts: { header?: boolean; type?: boolean } = {}) {
+async function newStyle(
+  page: Page,
+  opts: { header?: boolean; type?: boolean; light?: boolean } = {},
+) {
   await openSample(page);
   await editCourse(
     page,
-    `${opts.header === false ? '' : "d.scenes[0].slides[0].layers.find((l) => l.id === 'ly_lesson').lesson.header = true;"}
+    `${
+      opts.header === false
+        ? ''
+        : `d.scenes[0].slides[0].layers.find((l) => l.id === 'ly_lesson').lesson.header = true;
+           for (const l of d.scenes[0].slides[0].layers.filter((l) => l.kind === 'task')) {
+             const r = l.objects.find((o) => !o.parent);
+             if (r) { r.y += 96; r.h -= 96; }
+           }`
+    }
      ${
        opts.type
          ? `d.theme.tokens.type = { base: 32 };
             const t1 = d.scenes[0].slides[0].layers.find((l) => l.id === 'tk1');
             const a = t1.objects.find((o) => o.id === 'o_t1a');
             a.style = { ...(a.style || {}), role: 'body' };`
+         : ''
+     }
+     ${
+       opts.light
+         ? `const t = d.scenes[0].slides[0].layers.find((l) => l.id === 'tk1');
+            t.objects = t.objects.filter((o) => !['o_t1b', 'o_t1c'].includes(o.id));
+            for (const o of t.objects) if (o.parent === 'o_t1tools') { o.w = 96; o.h = 96; }`
          : ''
      }`,
   );
@@ -92,7 +110,7 @@ test('đợt 20: Lesson plan và Take note dùng cùng header; Focus cùng chỗ
 test('đợt 22: nút Aa: rê hoặc bấm mở viên thuốc A1–A4; chọn A3 chữ to lên; đổi Task thì về mặc định', async ({
   page,
 }) => {
-  await newStyle(page, { type: true });
+  await newStyle(page, { type: true, light: true });
   await teachLesson(page);
   const btn = frame(page).getByTestId('size-btn');
   await expect(btn).toBeVisible();
@@ -104,7 +122,10 @@ test('đợt 22: nút Aa: rê hoặc bấm mở viên thuốc A1–A4; chọn A3
   );
   const text = frame(page).locator('.lt-slide [data-oid="o_t1a"]');
   const f0 = await text.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  await frame(page).locator('[data-testid="size-step"][data-level="3"]').click();
+  // Bậc cao nhất không tràn (bậc tràn bị mờ, không bấm được).
+  const steps = frame(page).locator('[data-testid="size-step"]:not([disabled])');
+  expect(await steps.count()).toBeGreaterThan(1);
+  await steps.last().click();
   await expect
     .poll(() => text.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)))
     .toBeGreaterThan(f0);

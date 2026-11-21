@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.23: sửa 11 kiểm trình duyệt đỏ sau `0.10.22` (phiên 39, 21/11/2026; lệnh "code sửa cả 11 lỗi"; ĐÃ CODE; ĐÃ CHẠY LẠI: trình duyệt 609/609, đơn vị 710/710)
+- Kết quả "chạy test" `0.10.22`: đơn vị 710/710; trình duyệt 598 đạt, 11 đỏ. Cả 11 là kiểm cũ / kiểm mới đặt giả định chưa đúng, **không sửa mã app**.
+- `dot-dl-2` ca 1: Block gốc của bài học mới nằm dưới header 96: mong đợi y 146, h 884 (trước 50 / 980).
+- `m7-day` 3c / 5 / 7, `m7-nghiem-thu` 5: nút phóng to (góc trên phải Block `o_t1tools`) đè giữa nút `o_t1hint`, vì hàng công cụ của course mẫu tràn khỏi Block; kiểm bấm vào mép trái nút (`position`).
+- `m6-card` (3 ca: co đều, cảnh báo chữ nhỏ, kéo góc) dùng card Theo khung nên gọi `legacyType` (course mới mặc định card Theo slide).
+- `m7-card-cap`: Panel card dài hơn do dòng "Cỡ chữ": ngưỡng 2,2 → 2,4 màn.
+- `m10-header-co-chu`: dựng course mẫu có header phải dời Block gốc xuống 96 như `newTask` (khung nổi không còn dưới Focus); ca nút Aa bớt card / ảnh và thu hàng công cụ để có bậc không tràn bấm được.
+- **Tự quyết:** nút phóng to chưa tránh nội dung bị che khi Block nhỏ / hàng tràn (nút mờ 22 %, chỉ che khi nội dung đã tràn); xem tay rồi quyết có dời nút hay không.
+- Dòng lịch sử: 0.10.23 · phiên 39 · sửa 11 kiểm đỏ của 0.10.22 (chỉ tệp kiểm) .
+
 ## Đợt 0.10.22: mốc 10 đợt kế hoạch 20–24: header chung, Cỡ chữ card + icon theo chữ, mật độ Gọn + nút "Aa", phóng to Block (phiên 39, 21/11/2026; lệnh "duyệt các điểm tự quyết, code tất cả các đợt"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier`, `vite build` sạch)
 - Kế hoạch: `docs/KE-HOACH-HEADER-CO-CHU.md`. Người dùng **đã duyệt** các tự quyết ghi trong kế hoạch (đợt 20–23) trước khi code.
 - **Đợt 20 · header chung:** `lesson.header` (tùy chọn; schema thêm khóa, `formatVersion` giữ 10, cập nhật `khoa-schema.json`), ghi khi tạo bài học trong course có thang chữ (`newLesson`, `newLayerOfKind`, chèn gói / mẫu bài học). `LESSON_HEADER` = 96; `lessonRootBox` đặt Block gốc dưới header + lề. Khi dạy: `lesson-header` ba vùng (hộp `[Task x]` / icon + tên; menu Task, Focus mép phải); nút ✕ bài học thẳng giữa header; Focus không phủ header (header nằm trong khung nội dung). Khi soạn: cả dải header tô mờ. Lesson plan bắt đầu dưới header; Take note dùng header làm thanh soạn (hộp `[Take note]`, công cụ một hàng, phần thừa ẩn, nút "…" mở hết; trạng thái lưu cạnh Focus). Task chung: header ở đầu khung của nó (hộp theo ký hiệu menu số, icon sách nếu không số), công cụ giữa, ✕ phải; Thay khung thì chừa chỗ Focus và header bài học ẩn hộp / lệnh Task. Course cũ không đổi.
