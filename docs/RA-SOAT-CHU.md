@@ -132,3 +132,57 @@ Tỉ lệ giữa bậc ≈ 1,2–1,33; nhỏ nhất 26 (> ngưỡng 24). Font: 2
 ### 8.6 Dữ liệu
 - Text / Nút: khóa mới `style.role`; `S/M/L/XL` cũ đọc thành vai trò gần nhất (XL, L → H1; M → Thân; S → Phụ? cần chốt). Task: `task.density`. Theme: nhóm `type.*`, thiếu thì lấy theme mặc định. Tăng `formatVersion`, có hàm chuyển.
 - Đổi đặc tả §3, §4.3, §7.2, §6.5: chờ người dùng duyệt.
+
+## 9. Tham khảo chuẩn thiết kế (phiên 38)
+
+### 9.1 Apple HIG, Typography (developer.apple.com/design/human-interface-guidelines/typography)
+**iOS / iPadOS, cỡ mặc định "Large"** (pt cỡ / dòng; đậm thường → đậm nhấn):
+
+| Kiểu | Cỡ / dòng | Đậm | × Thân |
+|---|---|---|---|
+| Large Title | 34 / 41 | Regular → Bold | 2,00 |
+| Title 1 | 28 / 34 | Regular → Bold | 1,65 |
+| Title 2 | 22 / 28 | Regular → Bold | 1,29 |
+| Title 3 | 20 / 25 | Regular → Semibold | 1,18 |
+| Headline | 17 / 22 | Semibold | 1,00 |
+| Body | 17 / 22 | Regular → Semibold | 1,00 |
+| Callout | 16 / 21 | Regular | 0,94 |
+| Subhead | 15 / 20 | Regular | 0,88 |
+| Footnote | 13 / 18 | Regular | 0,76 |
+| Caption 1 / 2 | 12 / 16, 11 / 13 | Regular | 0,71 / 0,65 |
+
+**tvOS** (màn 1920 × 1080, xem từ xa: gần nhất với bài giảng chiếu): Title 1 76 / 96, Title 2 57 / 66, Title 3 48 / 56, Headline 38 / 46, Callout 31 / 38, **Body 29 / 36**, Caption 1 25 / 32, Caption 2 23 / 30; đậm mặc định Medium. Mặc định 29, **tối thiểu 23** (khớp ngưỡng 24 của SPEC).
+
+**Nguyên tắc Apple:** dùng kiểu chữ dựng sẵn (text style) thay cho cỡ tự đặt; ít kiểu chữ (typeface) nhất có thể; tránh Ultralight / Thin / Light, dùng Regular, Medium, Semibold, Bold; thứ bậc bằng cỡ + đậm + màu; mỗi kiểu có bản "nhấn" (đậm hơn, cùng cỡ); khoảng dòng không quá chật khi từ 3 dòng; **Dynamic Type**: người dùng đổi cỡ thì mọi kiểu đổi theo, **giữ nguyên thứ bậc**; hạn chế cắt chữ; mỗi nền tảng có cỡ mặc định và cỡ tối thiểu.
+
+### 9.2 Material Design 3 (Google)
+15 kiểu = 5 vai trò × 3 cỡ: Display 57 / 45 / 36, Headline 32 / 28 / 24, Title 22 / 16 / 14, Body 16 / 14 / 12, Label 14 / 12 / 11. Khoảng dòng ≈ 1,2–1,5 (Body Large 16 / 24). Ý chính: tách **Title** (tiêu đề thành phần như card) với **Headline** (tiêu đề trang), tách **Label** (nhãn, nút) với **Body**.
+
+### 9.3 Thang tỉ lệ (modular scale) và chữ co giãn
+`cỡ(bậc n) = gốc × tỉ lệ^n`; tỉ lệ thường dùng 1,2 (minor third), 1,25 (major third), 1,333 (perfect fourth). Utopia: thang co theo màn bằng `clamp(min, …vw, max)`, tỉ lệ nhỏ ở màn hẹp (1,2), lớn ở màn rộng (1,33).
+
+### 9.4 Chữ trình chiếu
+Quy tắc 10-20-30 (Guy Kawasaki): chữ ≥ 30 pt; nhiều nguồn: thân ≥ 24, tiêu đề 35–45; tối thiểu tuyệt đối khi chiếu 20.
+
+### 9.5 Công thức đề xuất cho StoryCraft (gộp 9.1–9.4)
+`cỡ = Gốc × Hệ số vai trò × Mật độ × u` (u = cạnh ngắn khung / 1080)
+- **Gốc** (thân chữ ở khung 1080): 32 (giữa tvOS 29 và quy tắc 30; lấy từ token theme `type.base`).
+- **Hệ số vai trò**: theo tỉ lệ iOS (thứ bậc gọn, hợp khung Task nằm trong màn).
+- **Mật độ** (như Dynamic Type): một hệ số cho cả Task, giữ thứ bậc.
+- **Sàn**: không vai trò nào dưới 24 sau khi nhân mật độ (theo tvOS 23, SPEC 24).
+
+| Vai trò StoryCraft | Kiểu Apple tương ứng | Hệ số | Cỡ (gốc 32) | Đậm |
+|---|---|---|---|---|
+| Tiêu đề lớn (tiêu đề slide, số lớn) | Large Title | 2,00 | 64 | Bold |
+| Tiêu đề 1 (tiêu đề Task) | Title 1 | 1,65 | 53 | Bold |
+| Tiêu đề 2 (câu hỏi, tiêu đề card, tiêu đề Note) | Title 2 | 1,29 | 41 | Bold |
+| Tiêu đề 3 (đầu cột, tên nhóm) | Title 3 | 1,18 | 38 | Semibold |
+| Nhấn (từ khóa, ô đáp án to) | Headline | 1,00 | 32 | Semibold |
+| Thân (đoạn, đáp án, câu điền) | Body | 1,00 | 32 | Regular |
+| Lệnh (hướng dẫn, nghiêng, màu phụ) | Callout | 0,94 | 30 | Regular |
+| Nhãn / nút (Submit, nhãn card, A B C D) | Subhead | 0,88 | 28 | Semibold |
+| Phụ (gợi ý, chú thích) | Footnote | 0,76 | 24 | Regular |
+
+Khoảng dòng theo Apple: tiêu đề ≈ 1,2, thân ≈ 1,3 (22 / 17), chữ nhỏ ≈ 1,35. Chỉ 2 font của theme (tiêu đề, thân).
+
+So với mục 8.1: thang này gọn hơn (Tiêu đề Task 53 thay 64, thân 32 thay 36), bám tỉ lệ Apple; mục 8.2–8.6 (mật độ, nút "Chuẩn hóa chữ", chỉnh tay, dữ liệu) giữ nguyên.
