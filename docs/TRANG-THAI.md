@@ -4,46 +4,33 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.26` (Quick menu phần Ảnh / Audio / Text trong card giống khối độc lập; icon ô số đặc / viền). **Chưa chạy test** (cả `0.10.25`). Bản chạy gần nhất `0.10.24`: đơn vị 708/710, trình duyệt 612/613.
-- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–24 đã code (`0.10.1`–`0.10.25`); còn chạy test `0.10.25`, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
-- **Việc gần nhất (phiên 39, 21/11/2026):** `0.10.22`–`0.10.25` (header chung, cỡ chữ card, phóng Block cấp 2, phóng ảnh card / Quiz, nút Submit, header soạn cùng nền + tên Task Tiêu đề 1). Đã đẩy và gộp `main` (`baf20d2`). Chi tiết: `LICH-SU.md` "Đợt 0.10.25" … "0.10.22".
+- **Phiên bản app:** `0.10.31` (đợt 24–28 nâng chuẩn hóa chữ). **Chưa chạy test** (từ `0.10.25`). Bản chạy gần nhất `0.10.24`: đơn vị 708/710, trình duyệt 612/613.
+- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–28 đã code (`0.10.1`–`0.10.31`); còn chạy test, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
+- **Việc gần nhất (phiên 40, 22/11/2026):** rà soát khối và thông số; viết `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md` (màu / viền / bóng / bo theo Apple, Material, Radix; đã chốt nền trong suốt, nền hiệu lực `card` / `paper`, chỉ course mới và mẫu); `DE-XUAT-NANG-CHUAN-CHU.md`; code `0.10.27`–`0.10.31` (xem `LICH-SU.md` "Đợt 0.10.27–0.10.31"). Chưa đẩy git.
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.10.25`–`0.10.26` chưa chạy test** (thêm `e2e/m10-quick-card.spec.ts`) (lệnh "chạy test"): sửa `card.css` (`#000`), `e2e/m10-anh-card.spec.ts` (bật phần ảnh đầu câu), kiểm mới ca soạn trong `m10-header-co-chu`. Rồi xem tay header, nút phóng, ảnh card, nút Submit.
-1. Kiểm `sync.test.ts` #4 đo ~0,2 ms nên đôi khi vượt 20 %: dao động, không phải lỗi.
-2. **Xem tay:** header (soạn + dạy, không lớp mờ), nút Aa, nút phóng Block cấp 2, ảnh card / Quiz, cỡ chữ card, nút Submit; Panel "Chữ" (Mật độ, Chuẩn hóa chữ); mẫu Task mới.
-3. Còn chưa làm (ghi ở `LUAT-THIET-KE.md` §1): ô Đúng-Sai lớn theo khối, nút loa chế độ 2, Note / Script đo mật độ, đo chiều cao chữ x thật.
-4. **Xem tay `0.10.19`–`0.10.20`**, Soft Mono, kiểm tay `0.10.3`–`0.10.13`, kiểm tay B rồi duyệt đóng mốc 10.
-5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình.
+0. **Chạy test** (lệnh "chạy test") cho `0.10.25`–`0.10.31`: kiểm đơn vị `typeScale.test.ts`, `dot25–27`, `box2.test.ts`; trình duyệt `m10-chuan-chu-nang-cao`, `m10-quick-card`, `m10-anh-card`, `m10-header-co-chu`. Kiểm `process.test.ts` (TRANG-THAI < 6 KB) và `schemaLock.test.ts` (đã cập nhật khóa băm `layer.scroll`).
+1. **Xem tay:** chữ Gọn / Rất gọn, "Chữ chiếu xa", cuộn khi dạy, "Tách Task tại đây", khung Link, gợi ý vai trò; header, nút Aa, phóng Block, ảnh card, nút Submit.
+2. **Kiểm máy chiếu thật** (đề xuất nâng chuẩn chữ P6.3): phiếu 10 câu, ghi vào `KIEM-THU-TAY.md`.
+3. **Chuẩn hóa thông số khối** (chưa code, chờ lệnh): 4 mức bóng hai lớp, bo đồng tâm (Apple), thang bậc bo, viền bấm được ≥ 3 : 1, lớp mờ chữ trên ảnh, lề theo bo; áp course mới, mẫu hệ thống; sau đó áp "Mẫu của tôi". Cần quyết cách xử lý mẫu tự lưu.
+4. Còn chưa làm: P9 (chế độ đọc màn nhỏ, mốc 12), danh sách lồng trong `DocBlock` (K29), K32 kiểm lại phóng to.
+5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình. `sync.test.ts` #4 dao động, không phải lỗi.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
-- **Đợt 0.10.25** (phiên 39): không tự quyết mới; header soạn dùng thanh header trong suốt.
-- **Đợt 0.10.24** (phiên 39): 5 tự quyết (Task chung chỉ tên; ảnh thẻ ghép là ảnh đáp án; đổi Task khi khung phóng mở; `:where` cho nút Quiz; ngưỡng Panel).
-- **Đợt 0.10.23** (phiên 39): 1 tự quyết (nút phóng to che nội dung khi Block nhỏ).
-- **Đợt 0.10.22** (phiên 39): 10 tự quyết mới khi code; đề nghị sửa đặc tả §3, §6.11, §6.12, §7.5, card.
-- **Đợt 0.10.21** (phiên 38): 10 tự quyết (một số bản; đo bằng bản vẽ ẩn; layer nền tính là layer thường; mẫu tự chuẩn hóa khi chèn không hỏi; trang tự do không đổi; A− / A+ = mật độ ±3 bậc; khung Link giữ px; Note không đo mật độ; Quiz Card tràn → báo tràn; điều kiểm 7 thay bằng `font-size-adjust`).
-- **Đợt 0.10.20** (phiên 38): 9 tự quyết (một số bản cho 3 đợt; không tăng `version` theme; kích hoạt course cũ bằng chọn cỡ gốc; dòng "cỡ chữ cũ" ở menu thay Panel course; `scale` 1,5 = × 1; Text chèn mới mang vai trò Thân; "Về theme" giữ vai trò; bỏ luật đồng bộ cỡ khi dùng thang mới; mặt Flashcard / ô ảnh để đợt 17).
-- **Đợt 0.10.19** (phiên 37): 12 tự quyết (một số bản cho 3 đợt; gói Task kèm Task chung theo vai trò, bỏ trigger trỏ ra ngoài; trùng vai trò dùng bản đang có; chỉ nhận `formatVersion` 10; `task.css`, biến `--t-<màu>`…). Đề nghị sửa đặc tả §8.9, §11.2, §11.4, §12.3.
-- **Đã duyệt (phiên 37, sau đóng phiên):** 5 tự quyết theme Soft Mono; đợt `0.10.12` (9 tự quyết), `0.10.13` (17 tự quyết) và đề nghị sửa đặc tả của hai đợt, đã áp `SPEC.md` bản 2.5. Bảng `DE-XUAT-KE-HOACH-MOC-10.md` đã sửa số bản đợt 11–13 (`0.10.19`–`0.10.21`).
-- **Còn chờ:** đề nghị sửa đặc tả §11.4 (ẩn mẫu), §6.6 (dạng trình bày) của `0.10.11` chưa tách duyệt (đã ghi vào bản 2.5 gọn); `0.10.2`–`0.10.11`.
-- **Đợt 0.10.2–0.10.11** (phiên 29–32): xem các mục "Đợt 0.10.x" trong `LICH-SU.md`.
+- **Đợt 0.10.27–0.10.31** (phiên 40): 8 tự quyết (khoảng bậc là hằng; `far` / `dyn` tùy chọn, theme cũ giữ `track`; Note / Script không đo mật độ; bảng hàng đầu đậm; …) và đề nghị sửa đặc tả §7.5, §6.5, §6.11, §2.3, §8.5.
+- **Đợt 0.10.2–0.10.26** (phiên 29–39): xem các mục "Đợt 0.10.x" trong `LICH-SU.md`; mới nhất `0.10.26` (Quick menu trong card, icon ô số), `0.10.25`–`0.10.22` (header, cỡ chữ card, phóng Block).
+- **Đề nghị sửa đặc tả §11.4 (ẩn mẫu), §6.6 (dạng trình bày)** của `0.10.11` chưa tách duyệt.
 - **Kế hoạch mốc 10** `docs/DE-XUAT-KE-HOACH-MOC-10.md` bản 2: Q1–Q10 tự quyết theo đề xuất; kiểm lại khi mốc 10 xong.
 - **Quy trình kiểm (phiên 30, chưa duyệt):** "chạy test" chỉ chạy kiểm của mốc hiện tại; hồi quy toàn bộ ở "đóng phiên" / "đẩy git".
 
 ## Thảo luận chưa chốt
-- Bộ kiểu nền / viền / bóng (hoãn); Take note chèn ảnh; chế độ đọc (bậc 2).
-- FreeQuiz chưa làm: kéo từ vào ô trống; đảo vị trí giữa các câu.
-- Đồng hồ: đưa vào công cụ Trình chiếu (chưa có).
-- Gợi ý từng câu (bấm gợi ý của một câu mở Task chung và tô chỗ đó): mới có tô cả Task.
-- Game: bàn ở mốc 16. Worksheet là repo riêng, bàn sau.
+- Bộ kiểu nền / viền / bóng: nay có đề xuất ở `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md`; chờ lệnh "code".
+- Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa các câu.
+- Đồng hồ vào công cụ Trình chiếu; gợi ý từng câu của Task chung; Game ở mốc 16; Worksheet là repo riêng.
 
 ## Đợt dùng thử theo đối tượng
-- sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`)
-- Checklist: `Fj36KZwdsp5pqiPnWZwAwm` rev 2174
-- Đồng bộ gần nhất: lần 11 (17/11/2026), xem `docs/Y-KIEN-DUNG-THU.md`.
-- Mở phiên: so rev hiện tại với sinceRev. Không đổi thì bỏ qua. Có đổi thì chỉ đọc phần chênh lệch. Đồng bộ chỉ khi người dùng nói "đồng bộ".
-- Phiên 36–37: chưa so rev (chưa đọc doc gốc). Kết quả kiểm tay đợt 8–10 (A1–A15, B1–B7 đạt) đã đồng bộ vào `docs/KIEM-TAY-DOT-8-10.md`.
+- sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
+- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–40 chưa so rev.
 
 ## Git
-- Phiên 38: nhánh `claude/pensive-mayer-8o1oht`; mọi việc (`0.10.20`, `0.10.21`, kết quả test) đã đẩy và gộp `main` lúc đóng phiên.
-- Phiên 37: nhánh `claude/youthful-bardeen-5jrii8`. Mọi việc (SPEC bản 2.5, `0.10.19` đợt 11–13, sửa 3 kiểm) đã đẩy và gộp `main` lúc đóng phiên.
+- Phiên 40: nhánh `claude/friendly-wozniak-25oe6n`, 10 commit cục bộ chưa đẩy (tài liệu đề xuất + `0.10.27`–`0.10.31`). Phiên 39: đã gộp `main` (`baf20d2`).

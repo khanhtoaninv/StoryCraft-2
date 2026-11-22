@@ -3,8 +3,6 @@
 import { expect, test, type Page } from './fixtures';
 import { editCourse, openSample } from './helpers';
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc không có kiểu ở phía kiểm */
-
 test.use({ viewport: { width: 1600, height: 900 } });
 
 const frame = (page: Page) => page.getByTestId('play-frame');
