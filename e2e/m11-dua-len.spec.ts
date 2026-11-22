@@ -66,6 +66,7 @@ test('đưa course (gồm Thùng rác), Take note, Mẫu lên; tải về trùng
 
   await loginPage(page, s.teacher.email);
   await page.goto('/#/dua-len');
+  await page.reload();
   const box = page.getByTestId('import-local');
   await expect(box).toBeVisible();
   await expect(page.getByTestId('import-courses').getByRole('listitem')).toHaveCount(2);
@@ -153,6 +154,7 @@ test('Đồng ý: quản trị ghi cho lớp (có access_log); giáo viên chỉ
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/lop');
+  await page.reload();
   await page.getByRole('button', { name: 'Đồng ý', exact: true }).click();
   const tp = page.getByTestId('consent-panel');
   await expect(tp.getByTestId('consent-row')).toHaveCount(2);

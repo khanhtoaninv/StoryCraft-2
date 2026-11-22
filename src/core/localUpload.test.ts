@@ -26,9 +26,9 @@ describe('so bản trên máy với bản máy chủ', () => {
     const local = course('c1');
     expect(Object.values(local.library ?? {}).some((a) => a.src.startsWith('data:'))).toBe(true);
     const server = asServer(local);
-    const reordered = JSON.parse(JSON.stringify(server, Object.keys(server).sort())) as Course;
+    const reordered = Object.fromEntries(Object.entries(server).reverse()) as unknown as Course;
     expect(sameCourse(local, server)).toBe(true);
-    expect(normalizeForCompare(local)).toBe(normalizeForCompare({ ...server, ...reordered }));
+    expect(normalizeForCompare(local)).toBe(normalizeForCompare(reordered));
   });
 
   it('khác khi mất dữ liệu (đổi chữ, mất tài nguyên, đổi nội dung ảnh)', () => {
