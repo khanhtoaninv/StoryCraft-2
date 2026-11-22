@@ -1,22 +1,50 @@
-# Bản chạy thử máy chủ (mốc 8 đợt 4). Chỉ chạy trên máy: `npm run dev:server` (Q3: không đưa lên
-# Cloudflare). D1 / R2 / Durable Object đều là bản giả lập của wrangler (miniflare).
+# Worker của StoryCraft. Chạy trên máy: `npm run dev:server` (Miniflare: D1 / R2 / Durable Object giả lập,
+# dữ liệu ở `.wrangler/`). Không cần tài khoản Cloudflare (KIEN-TRUC.md bản 2, mục 9.4).
+# Môi trường Thử / Chạy thật trên Cloudflare thêm ở mốc 11 đợt 9 (khối [env.*], không có DEV_TOOLS).
 name = "storycraft-thu"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
 send_metrics = false
 
+# Tệp di chuyển `.sql` gói thành chuỗi (server/src/migrate.ts).
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
+
+# Chỉ dùng khi chạy trên máy: đường /api/v1/dev/* (dữ liệu thử) và mã cho `npm run tao-quan-tri`.
+[vars]
+DEV_TOOLS = "1"
+BOOTSTRAP_TOKEN = "dev-local"
+
 [[durable_objects.bindings]]
 name = "LIVE_ROOM"
 class_name = "LiveRoom"
+
+# Mỗi trường một Durable Object có SQLite (K1′).
+[[durable_objects.bindings]]
+name = "SCHOOL_DB"
+class_name = "SchoolDb"
 
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["LiveRoom"]
 
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SchoolDb"]
+
+# Bản chạy thử mốc 8 (/api/thu/*).
 [[d1_databases]]
 binding = "DB"
 database_name = "storycraft-thu"
 database_id = "00000000-0000-0000-0000-000000000000"
+
+# D1 hệ thống `sys` (trường, người dùng, thành viên, phiên, lời mời, mã lớp).
+[[d1_databases]]
+binding = "SYS"
+database_name = "storycraft-sys"
+database_id = "00000000-0000-0000-0000-000000000001"
 
 [[r2_buckets]]
 binding = "R2"

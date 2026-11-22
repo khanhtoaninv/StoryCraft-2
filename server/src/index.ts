@@ -1,7 +1,11 @@
-// Worker của bản chạy thử máy chủ (mốc 8 đợt 4; docs/KIEN-TRUC.md mục 2, 6.2, 8). Chỉ chạy trên máy
-// (`wrangler dev`), không đưa lên Cloudflare (Q3). Mọi đường dẫn nằm dưới `/api/thu/`.
+// Worker của StoryCraft (docs/KIEN-TRUC.md mục 2). Hai nhóm đường dẫn:
+// - `/api/v1/*` (mốc 11): máy chủ thật: tài khoản, trường, lớp, học sinh (`v1/api.ts`).
+// - `/api/thu/*` (mốc 8 đợt 4): bản chạy thử phòng buổi dạy, giữ tới mốc 12.
+// Chạy trên máy bằng `npm run dev:server` (Miniflare), không cần tài khoản Cloudflare.
 import { ensureDb, hashPin, randomHex } from './db';
 import { LiveRoom } from './liveRoom';
+import { SchoolDb } from './schoolDb';
+import { handleV1, type V1Env } from './v1/api';
 import {
   PIN_LOCK_MS,
   PIN_MAX_FAIL,
@@ -11,9 +15,9 @@ import {
   THU_TEACHER,
 } from './roster';
 
-export { LiveRoom };
+export { LiveRoom, SchoolDb };
 
-export interface Env {
+export interface Env extends V1Env {
   DB: D1Database;
   R2: R2Bucket;
   LIVE_ROOM: DurableObjectNamespace<LiveRoom>;
@@ -253,5 +257,5 @@ async function route(req: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  fetch: (req: Request, env: Env) => route(req, env),
+  fetch: async (req: Request, env: Env) => (await handleV1(req, env)) ?? route(req, env),
 } satisfies ExportedHandler<Env>;

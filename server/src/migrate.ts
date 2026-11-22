@@ -1,0 +1,66 @@
+// Trình chạy tệp di chuyển có đánh số (KIEN-TRUC.md 9.1). Dùng chung cho D1 `sys` và kho SQLite của
+// từng trường (Durable Object `SchoolDb`, K1′). Mỗi tệp chạy một lần, ghi vào bảng `_migrations`.
+import sys0001 from '../migrations/sys/0001_init.sql';
+import sch0001 from '../migrations/sch/0001_init.sql';
+
+export interface Migration {
+  id: string;
+  sql: string;
+}
+
+export const SYS_MIGRATIONS: Migration[] = [{ id: '0001_init', sql: sys0001 }];
+export const SCHOOL_MIGRATIONS: Migration[] = [{ id: '0001_init', sql: sch0001 }];
+
+export const MIGRATIONS_TABLE =
+  'CREATE TABLE IF NOT EXISTS _migrations (id TEXT PRIMARY KEY, at INTEGER NOT NULL)';
+
+/** Tách tệp thành từng câu lệnh (bỏ chú thích `--`, cắt ở dấu `;` cuối dòng). */
+export function statements(sql: string): string[] {
+  return sql
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join('\n')
+    .split(/;\s*(?:\n|$)/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Chạy các tệp chưa chạy trên D1 (mỗi tệp một lô, có ghi `_migrations` trong cùng lô). */
+export async function migrateD1(db: D1Database, list: Migration[]): Promise<string[]> {
+  await db.prepare(MIGRATIONS_TABLE).run();
+  const done = new Set(
+    (await db.prepare('SELECT id FROM _migrations').all<{ id: string }>()).results.map((r) => r.id),
+  );
+  const ran: string[] = [];
+  for (const m of list) {
+    if (done.has(m.id)) continue;
+    await db.batch([
+      ...statements(m.sql).map((s) => db.prepare(s)),
+      db.prepare('INSERT INTO _migrations (id, at) VALUES (?, ?)').bind(m.id, Date.now()),
+    ]);
+    ran.push(m.id);
+  }
+  return ran;
+}
+
+/** Chạy các tệp chưa chạy trên kho SQLite của Durable Object (đồng bộ, trong một giao dịch mỗi tệp). */
+export function migrateSql(storage: DurableObjectStorage, list: Migration[]): string[] {
+  const sql = storage.sql;
+  sql.exec(MIGRATIONS_TABLE);
+  const done = new Set(
+    sql
+      .exec<{ id: string }>('SELECT id FROM _migrations')
+      .toArray()
+      .map((r) => r.id),
+  );
+  const ran: string[] = [];
+  for (const m of list) {
+    if (done.has(m.id)) continue;
+    storage.transactionSync(() => {
+      for (const s of statements(m.sql)) sql.exec(s);
+      sql.exec('INSERT INTO _migrations (id, at) VALUES (?, ?)', m.id, Date.now());
+    });
+    ran.push(m.id);
+  }
+  return ran;
+}

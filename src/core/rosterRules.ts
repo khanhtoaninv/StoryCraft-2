@@ -1,0 +1,92 @@
+// Luật dữ liệu danh sách lớp (mốc 11 đợt 3, 4): dùng chung cho app (báo lỗi trước khi lưu) và máy chủ
+// (kiểm lại khi ghi). Không phụ thuộc giao diện.
+
+export const NAME_MAX = 80;
+
+export interface RowError {
+  /** Số dòng trong tệp (1 = dòng đầu tiên có dữ liệu sau dòng tiêu đề), hoặc thứ tự trong danh sách. */
+  row: number;
+  message: string;
+}
+
+const norm = (s: string) => s.normalize('NFC').trim().replace(/\s+/g, ' ');
+const key = (s: string) => norm(s).toLocaleLowerCase('vi');
+
+export const cleanName = norm;
+
+/** Kiểm danh sách tên học sinh định thêm vào một lớp: trống, quá dài, trùng trong danh sách hoặc với lớp. */
+export function checkStudentNames(names: string[], existing: string[] = []): RowError[] {
+  const errors: RowError[] = [];
+  const seen = new Map<string, number>();
+  const old = new Set(existing.map(key));
+  names.forEach((raw, i) => {
+    const row = i + 1;
+    const name = norm(raw);
+    if (!name) return errors.push({ row, message: 'Thiếu họ tên.' });
+    if (name.length > NAME_MAX)
+      return errors.push({ row, message: `Họ tên dài quá ${NAME_MAX} ký tự.` });
+    const k = key(name);
+    if (old.has(k)) return errors.push({ row, message: `"${name}" đã có trong lớp.` });
+    const first = seen.get(k);
+    if (first) return errors.push({ row, message: `"${name}" trùng với dòng ${first}.` });
+    seen.set(k, row);
+  });
+  return errors;
+}
+
+export type StaffRole = 'school_admin' | 'author' | 'teacher';
+export interface StaffRow {
+  name: string;
+  email: string;
+  role: StaffRole;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const isEmail = (s: string) => EMAIL.test(s.trim());
+
+/** Chữ ở cột "Vai trò" của tệp → vai trò. Trống thì là giáo viên. */
+export function parseStaffRole(raw: string): StaffRole | null {
+  const k = key(raw ?? '');
+  if (!k || k === 'giáo viên' || k === 'gv' || k === 'teacher') return 'teacher';
+  if (k === 'người soạn' || k === 'soạn bài' || k === 'author') return 'author';
+  if (k === 'quản trị trường' || k === 'quản trị' || k === 'school_admin') return 'school_admin';
+  return null;
+}
+
+export function checkStaffRows(rows: { name: string; email: string; role: string }[]): {
+  rows: StaffRow[];
+  errors: RowError[];
+} {
+  const errors: RowError[] = [];
+  const out: StaffRow[] = [];
+  const seen = new Map<string, number>();
+  rows.forEach((r, i) => {
+    const row = i + 1;
+    const name = norm(r.name ?? '');
+    const email = (r.email ?? '').trim().toLowerCase();
+    const role = parseStaffRole(r.role ?? '');
+    if (!name) return errors.push({ row, message: 'Thiếu họ tên.' });
+    if (!isEmail(email)) return errors.push({ row, message: `Email "${email}" không hợp lệ.` });
+    if (!role) return errors.push({ row, message: `Vai trò "${r.role}" không có.` });
+    const first = seen.get(email);
+    if (first) return errors.push({ row, message: `Email trùng với dòng ${first}.` });
+    seen.set(email, row);
+    out.push({ name, email, role });
+  });
+  return { rows: errors.length ? [] : out, errors };
+}
+
+/** Link trên QR của thẻ đăng nhập: mở màn học sinh, điền sẵn lớp và tên. Không chứa PIN (Q6). */
+export function learnLink(origin: string, code: string, studentId: string): string {
+  return `${origin}/#/hoc?c=${encodeURIComponent(code)}&s=${encodeURIComponent(studentId)}`;
+}
+
+/** Đọc lại link trên QR (hoặc địa chỉ trang). Sai dạng thì trả `null`. */
+export function parseLearnLink(text: string): { code: string; student: string | null } | null {
+  const m = /#\/hoc\?(.*)$/.exec(text.trim());
+  if (!m) return null;
+  const q = new URLSearchParams(m[1]);
+  const code = q.get('c') ?? '';
+  if (!/^\d{6}$/.test(code)) return null;
+  return { code, student: q.get('s') || null };
+}

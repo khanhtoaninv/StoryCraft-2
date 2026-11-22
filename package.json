@@ -1,7 +1,7 @@
 {
   "name": "storycraft",
   "private": true,
-  "version": "0.10.32",
+  "version": "0.11.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "dev:server": "wrangler dev --config server/wrangler.toml --ip 127.0.0.1 --port 8787",
+    "seed:server": "node server/scripts/seed.mjs",
+    "tao-quan-tri": "node server/scripts/tao-quan-tri.mjs",
     "test:server": "vitest run --config server/vitest.config.ts",
     "test:load": "vitest run --config server/vitest.load.config.ts"
   },
@@ -21,14 +23,18 @@
     "@fontsource-variable/nunito": "^5.3.0",
     "ajv": "^8.20.0",
     "immer": "^11.2.10",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.20"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261118.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.6",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

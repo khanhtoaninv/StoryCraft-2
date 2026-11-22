@@ -1,0 +1,97 @@
+// Danh sách đường dẫn của API v1 (mốc 11). Chỉ là dữ liệu: Worker dùng để định tuyến và kiểm quyền,
+// kiểm cách ly trường (`server/test/m11-cach-ly.test.ts`) dùng để sinh ma trận "mọi vai trò × mọi
+// đường dẫn" (T5). Thêm đường mới ở đây thì tự vào ma trận kiểm.
+import type { Action, ExtraAction } from '../can';
+
+/**
+ * - `public`: không cần đăng nhập.
+ * - `user`: người lớn đã đăng nhập.
+ * - `sys`: quản trị hệ thống.
+ * - `school`: dữ liệu của trường `:sid`; người gọi phải thuộc trường và qua `can(action)`.
+ * - `student`: học sinh đã vào buổi (mã vào buổi ở tiêu đề `x-sc-student`).
+ * - `dev`: chỉ có khi chạy trên máy (`DEV_TOOLS=1`).
+ */
+export type Scope = 'public' | 'user' | 'sys' | 'school' | 'student' | 'dev';
+export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+
+export interface RouteDef {
+  key: string;
+  method: Method;
+  /** Đường sau `/api/v1`, tham số dạng `:ten`. */
+  path: string;
+  scope: Scope;
+  action?: Action | ExtraAction;
+  /** Quản trị hệ thống cũng được gọi (dù không thuộc trường): chỉ để mời quản trị trường. */
+  sysToo?: boolean;
+}
+
+const d = (
+  key: string,
+  method: Method,
+  path: string,
+  scope: Scope,
+  action?: Action | ExtraAction,
+  sysToo?: boolean,
+): RouteDef => ({ key, method, path, scope, action, sysToo });
+
+export const ROUTES: RouteDef[] = [
+  d('ping', 'GET', '/ping', 'public'),
+  d('bootstrap', 'POST', '/bootstrap', 'public'),
+  d('login', 'POST', '/auth/login', 'public'),
+  d('logout', 'POST', '/auth/logout', 'public'),
+  d('inviteInfo', 'GET', '/invites/:token', 'public'),
+  d('inviteAccept', 'POST', '/invites/:token/accept', 'public'),
+  d('learnClass', 'GET', '/hoc/lop/:code', 'public'),
+  d('learnJoin', 'POST', '/hoc/vao', 'public'),
+  d('learnSession', 'GET', '/hoc/phien', 'student'),
+
+  d('me', 'GET', '/me', 'user'),
+  d('password', 'POST', '/auth/password', 'user'),
+  d('schools', 'GET', '/schools', 'user'),
+  d('schoolCreate', 'POST', '/schools', 'sys', 'school.create'),
+
+  d('school', 'GET', '/schools/:sid', 'school', 'school.read'),
+  d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'school.manage', true),
+  d('invites', 'GET', '/schools/:sid/invites', 'school', 'school.manage'),
+  d('members', 'GET', '/schools/:sid/members', 'school', 'school.manage'),
+  d('memberRemove', 'DELETE', '/schools/:sid/members/:uid', 'school', 'school.manage'),
+  d('grades', 'GET', '/schools/:sid/grades', 'school', 'school.read'),
+  d('gradeCreate', 'POST', '/schools/:sid/grades', 'school', 'school.manage'),
+  d('gradeUpdate', 'PATCH', '/schools/:sid/grades/:gid', 'school', 'school.manage'),
+  d('gradeDelete', 'DELETE', '/schools/:sid/grades/:gid', 'school', 'school.manage'),
+  d('classes', 'GET', '/schools/:sid/classes', 'school', 'school.read'),
+  d('classCreate', 'POST', '/schools/:sid/classes', 'school', 'school.manage'),
+  d('classUpdate', 'PATCH', '/schools/:sid/classes/:cid', 'school', 'school.manage'),
+  d('classDelete', 'DELETE', '/schools/:sid/classes/:cid', 'school', 'school.manage'),
+  d('classTeachers', 'PUT', '/schools/:sid/classes/:cid/teachers', 'school', 'school.manage'),
+  d('students', 'GET', '/schools/:sid/classes/:cid/students', 'school', 'students.read'),
+  d('studentsAdd', 'POST', '/schools/:sid/classes/:cid/students', 'school', 'school.manage'),
+  d('classPins', 'POST', '/schools/:sid/classes/:cid/pins', 'school', 'students.pin'),
+  d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'school.manage'),
+  d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'school.manage'),
+  d('studentPin', 'POST', '/schools/:sid/students/:stid/pin', 'school', 'students.pin'),
+  d('myClasses', 'GET', '/schools/:sid/my-classes', 'school', 'school.read'),
+  d('liveGet', 'GET', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
+  d('liveOpen', 'POST', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
+  d('liveEnd', 'POST', '/schools/:sid/classes/:cid/live/end', 'school', 'session.teach'),
+
+  d('devSeed', 'POST', '/dev/seed', 'dev'),
+  d('devUser', 'GET', '/dev/user', 'dev'),
+  d('devMigrations', 'GET', '/dev/migrations', 'dev'),
+  d('devUnlock', 'POST', '/dev/unlock', 'dev'),
+];
+
+/** So một đường với mẫu; khớp thì trả tham số. */
+export function matchPath(pattern: string, path: string): Record<string, string> | null {
+  const a = pattern.split('/');
+  const b = path.split('/');
+  if (a.length !== b.length) return null;
+  const out: Record<string, string> = {};
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].startsWith(':')) {
+      if (!b[i]) return null;
+      out[a[i].slice(1)] = decodeURIComponent(b[i]);
+    } else if (a[i] !== b[i]) return null;
+  }
+  return out;
+}
