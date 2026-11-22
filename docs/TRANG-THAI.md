@@ -31,4 +31,4 @@
 - Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–41 chưa so rev (phiên 41: doc không đọc được từ tài khoản này).
 
 ## Git
-- Phiên 41: nhánh `claude/admiring-ritchie-oiic6u`; `main` đã gộp tới `3cd64fa` (0.11.8). Commit ghi test 0.11.8, commit 0.11.9 và commit ghi test 0.11.9 chưa đẩy: đẩy khi có lệnh "đẩy git" hoặc "đóng phiên".
+- Phiên 41: nhánh `claude/admiring-ritchie-oiic6u` đã đẩy và gộp vào `main` (gồm 0.11.9, test đạt, sửa đặc tả bản 2.9). Phiên sau mở từ `main`.
