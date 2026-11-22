@@ -2320,3 +2320,6 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - 19/11/2026 (phiên 30): chạy test `0.10.8`–`0.10.9`: xanh (đơn vị 559/559, máy chủ 15/15, trình duyệt 534/534); sửa lỗi sao chép bản nháp khi đổi bố cục.
 - 19/11/2026 (phiên 30, đóng phiên): không đổi mã, không đổi phiên bản (vẫn `0.10.9`); ghi lại trạng thái, đẩy nhánh và gộp `origin/main`; đề nghị quy trình kiểm (chạy test theo phạm vi, hồi quy đầy đủ khi đóng phiên) chờ duyệt. Local `main` lệch `origin/main`, chưa xử lý.
 - 19/11/2026 (phiên 31): `0.10.10` mốc 10 đợt 7: 20 dạng Task phổ thông (ô thay "Các câu hỏi" bằng chữ, bố cục "Bài đọc trái", FreeQuiz sắp theo dòng) và 8 mẫu mới (3 slide, 3 đối tượng có khối nổi, 2 FreeQuiz); đã chạy test: đơn vị 590/590, máy chủ 15/15, trình duyệt 542/542.
+
+### 0.11.5 (22/11/2026): sửa kiểm không ổn định
+- `e2e/m9-do-buoc.spec.ts`: 3 chỗ đọc `audios` một lần sau thao tác gắn âm không đồng bộ → dùng `expect.poll`. Không đổi mã app.

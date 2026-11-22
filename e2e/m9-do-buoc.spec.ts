@@ -103,7 +103,8 @@ const OPS: StepOp[] = [
       const o = (await objs(page)).at(-1);
       expect(o.type).toBe('text');
       expect(JSON.stringify(o.text)).toContain('Xin chào');
-      expect(o.audios).toHaveLength(1);
+      // Gắn âm chạy không đồng bộ: chờ thay vì đọc một lần.
+      await expect.poll(async () => (await objs(page)).at(-1).audios?.length).toBe(1);
     },
   },
   {
@@ -117,7 +118,7 @@ const OPS: StepOp[] = [
     check: async (page) => {
       const o = (await objs(page)).at(-1);
       expect(o.type).toBe('image');
-      expect(o.audios).toHaveLength(1);
+      await expect.poll(async () => (await objs(page)).at(-1).audios?.length).toBe(1);
     },
   },
   {
@@ -162,7 +163,9 @@ const OPS: StepOp[] = [
       await chooseFile(page, qm(page).locator('[data-qid="imageAudio"]'), mp3('am.mp3'));
     },
     check: async (page) =>
-      expect((await objs(page)).find((o) => o.name === 'Hình').audios).toHaveLength(1),
+      expect
+        .poll(async () => (await objs(page)).find((o) => o.name === 'Hình').audios?.length)
+        .toBe(1),
   },
   {
     id: 'bo-cuc-block',

@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.11.4` (mốc 11 đợt 1–4). **Chưa chạy test.** Lần chạy gần nhất (bản `0.10.32`, 22/11/2026): đơn vị 734/734, máy chủ 15/15, trình duyệt 626/626.
+- **Phiên bản app:** `0.11.5` (mốc 11 đợt 1–4 + sửa kiểm hẹn giờ). **Chưa chạy lại test.** Lần chạy gần nhất (bản `0.11.4`, 22/11/2026): đơn vị 745/745, máy chủ 42/42, trình duyệt 642/643 (m9-do-buoc bước 3 không ổn định, đã sửa bằng expect.poll).
 - **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–4 đã code (`0.11.1`, `0.11.4`); đợt 5–9 chưa. Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.8.
 - **Việc gần nhất (phiên 41):** API v1 + kho SQLite mỗi trường + `can()`; đăng nhập, link mời; quản trị trường, nhập Excel, in thẻ QR; học sinh vào lớp `#/hoc`, quét QR; `docs/VAN-HANH.md`. Chi tiết: `LICH-SU.md` "Đợt 0.11.1–0.11.4".
 
