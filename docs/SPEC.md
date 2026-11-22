@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.8 (22/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.9 (22/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -892,7 +892,7 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 
 ### 11.1 Lưu trữ
 - Trước mốc 11: lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu". **Từ mốc 11: lưu trên máy chủ** (lối "Dùng trên máy" vẫn còn cho tệp cũ) (Kho bài, Giáo trình theo trường); mất mạng khi soạn thì giữ thay đổi trên máy và gửi khi có mạng lại; bài được **tải trước** khi dạy; máy học sinh giữ câu trả lời khi mất mạng rồi gửi lại.
-- Lớp lưu trữ PHẢI là một giao diện thay được (chuyển sang máy chủ không sửa phần còn lại). Dữ liệu course cục bộ cũ đưa lên tài khoản không được mất.
+- Lớp lưu trữ PHẢI là một giao diện thay được (chuyển sang máy chủ không sửa phần còn lại). Dữ liệu course cục bộ cũ đưa lên tài khoản không được mất. **Đưa lên (bản 2.9):** vào trường đang chọn, giữ mã bài; **bài đã có trên máy chủ (cùng mã) thì bỏ qua, không ghi đè**; bài ở Thùng rác đưa lên rồi vào Thùng rác máy chủ; Take note, Mẫu của tôi đưa theo; dữ liệu trên máy giữ nguyên.
 - **Take note** (mục 6.12) lưu ở kho riêng `notes` theo tài khoản, không thuộc dữ liệu course và không vào tệp xuất. Kho `notes` nằm trong cùng cơ sở dữ liệu trên máy (nâng bản 1 → 2 để thêm kho này; kho course giữ nguyên).
 - Danh sách course: tạo mới (chọn tỉ lệ khung, theme), mở, nhân bản, đổi tên, xóa (hỏi).
 - **Thùng rác của course:** xóa course thì vào Thùng rác 30 ngày; khôi phục được; xóa hẳn có hỏi; quá 30 ngày tự xóa hẳn lúc mở màn danh sách. Cờ `deletedAt` nằm cạnh course trong IndexedDB, không thuộc dữ liệu course và không vào tệp xuất.
@@ -1033,6 +1033,6 @@ Ghi âm cả tiết bằng mic máy giáo viên (chia đoạn, tải lên dần,
 
 ## 20. Dữ liệu cá nhân
 - **Mỗi mốc có thu hoặc hiện dữ liệu học sinh / giáo viên phải ghi rõ:** thu gì, ai xem được, lưu bao lâu.
-- **Đồng ý:** app có chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó. Thủ tục thỏa thuận do **trường** lo.
+- **Đồng ý:** app có chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó. Thủ tục thỏa thuận do **trường** lo. **Cách ghi (bản 2.9):** ghi theo lớp (cả lớp hoặc học sinh chọn trong lớp), chủ thể là học sinh; **bằng chứng là chữ**, bắt buộc, tối đa 500 ký tự (ví dụ số phiếu, nơi lưu), chưa tải ảnh phiếu. Chỉ ghi thêm: trạng thái là lần ghi gần nhất, **rút lại = ghi "không đồng ý"**; chưa ghi lần nào = thiếu đồng ý. Thiếu đồng ý "tương tác" thì học sinh vẫn làm bài nhưng máy chủ gắn sự kiện với `anon`. Ghi âm / chụp ảnh của lớp chỉ bật được khi mọi học sinh đang học của lớp có đồng ý loại đó.
 - **Phân quyền hai mức** cho bản ghi (§19) và nhật ký truy cập dữ liệu nhạy cảm; mã hóa khi truyền và khi lưu.
 - **Vị trí lưu:** Cloudflare không cam kết lưu tại Việt Nam; trường cần làm hồ sơ chuyển dữ liệu ra nước ngoài theo pháp luật về bảo vệ dữ liệu cá nhân.

@@ -126,6 +126,7 @@
 | Bài theo `rev` | `courses/<trường>/<courseId>/<rev>.json` | Bản chụp đầy đủ. `rev` đã "Hoàn thành" thì không đổi nữa |
 | Nhật ký thô | `events/<trường>/<năm học>/<sessionId>.ndjson.gz` | Một tệp mỗi buổi, ghi khi buổi kết thúc. Chỉ ghi thêm |
 | Bản ghi lớp (mốc 14) | `rec/<trường>/<sessionId>/…` | Thiết kế ở mốc 14 |
+| Sao lưu (mốc 11 đợt 9) | `backup/<lúc>/sch/<trường>.json`, `backup/<lúc>/sys.json` | Mỗi lần sao lưu một bộ; `sys.json` bỏ bảng `auth_sessions`. Chỉ ghi thêm |
 
 **Tài nguyên trong dữ liệu course** (chỗ hở H2 của kế hoạch):
 - Đối tượng đã trỏ tài nguyên gián tiếp qua `asset:<id>` → `course.library[id]`.
@@ -206,6 +207,7 @@ Phạm vi: **T** = cả trường, **L** = lớp mình dạy, **M** = của mìn
 | Xem kết quả từng học sinh | — | T (ghi nhật ký) | — | L | — |
 | Xem báo cáo tổng hợp | Chỉ số ẩn danh nhiều trường | T | — | L | — |
 | Ghi nhận đồng ý | — | T | — | — | — |
+| Xem trạng thái đồng ý (`consent.status`) | — | T (kèm bằng chứng) | — | L (chỉ có / không) | — |
 | Mở bản ghi lớp (mốc 14) | — | T, theo quy trình trường, ghi nhật ký | — | M | — |
 | Xem nhật ký truy cập | — | T | — | Phần nói về mình | — |
 | Kho công ty, nội dung game | Có | Xem | Xem | Xem | — |
@@ -221,6 +223,8 @@ Phạm vi: **T** = cả trường, **L** = lớp mình dạy, **M** = của mìn
 
 ### 7.3 Thời hạn lưu theo loại dữ liệu
 Giá trị mặc định; trường đặt lại được (trong giới hạn pháp luật). Quá hạn thì tự xóa, và mỗi lần xóa ghi `access_log`.
+
+**Thao tác ghi `access_log` (mốc 11 đợt 8):** ghi đồng ý, in thẻ cả lớp / đặt lại PIN (coi là xuất vì lộ PIN mới), các đường xóa (tài khoản, khối, lớp, học sinh, bài, giáo trình, mẫu, Storyline), khôi phục trường. Ghi sau khi thao tác thành công; bảng `access_log` chỉ ghi thêm. "Xem kết quả từng học sinh" ghi khi có đường (mốc 13).
 
 | Loại | Thu gì | Ai xem | Lưu mặc định |
 |---|---|---|---|
@@ -287,14 +291,14 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 
 | Dữ liệu | Cách | Khôi phục được tới |
 |---|---|---|
-| D1 (`sys`, `sch_*`) | Khôi phục theo thời điểm (Time Travel) của D1; thêm bản xuất SQL hằng tuần vào R2 `backup/` | Từng phút trong cửa sổ Time Travel (30 ngày với gói trả phí; kiểm lại lúc lên chạy thật); xa hơn: theo tuần |
+| D1 (`sys`, `sch_*`) | Khôi phục theo thời điểm (Time Travel) của D1; thêm bản xuất hằng tuần vào R2 `backup/` (**JSON theo bảng** `{ format, kind, school, at, tables: { <bảng>: { columns, rows } } }`, không phải SQL: nạp lại không phải tách câu lệnh, dễ kiểm trùng khớp, dùng chung cho D1 và kho trường) | Từng phút trong cửa sổ Time Travel (30 ngày với gói trả phí; kiểm lại lúc lên chạy thật); xa hơn: theo tuần |
 | R2 tài nguyên, bài, nhật ký | Tệp không bao giờ ghi đè (đặt tên theo băm / `rev` / buổi). Hằng tuần sao sang một bucket dự phòng | Theo tuần |
 | Durable Objects | Không sao lưu riêng: dữ liệu của phòng là tạm, đã chép sang R2 + D1 khi buổi kết thúc | — |
 
 ### 9.3 Quy trình khôi phục (một trường)
 1. Báo đang khôi phục, chặn ghi cho trường đó (cờ `schools.status = "maintenance"`).
-2. Chọn thời điểm, khôi phục kho SQLite của trường (bản 2: Durable Object có khôi phục theo thời điểm riêng; **phải kiểm lại cách làm và cửa sổ thời gian ở đợt 9 mốc 11**, bản 1 viết cho Time Travel của D1). Nếu quá cửa sổ thì nạp bản xuất SQL gần nhất.
-3. Kiểm chéo: mọi `courses.r2_key` và `sessions.r2_events` trỏ tới tệp R2 có thật.
+2. Khôi phục kho SQLite của trường. **Hiện dùng bản sao lưu hằng tuần** (JSON theo bảng) cho tới khi kiểm được khôi phục theo thời điểm của Durable Object (cần tài khoản Cloudflare thật; **còn phải kiểm cách làm và cửa sổ thời gian**). Khi nạp: cấu trúc bảng giữ theo bản hiện tại; **giữ `access_log`** (giữ dòng hiện có, chỉ thêm dòng thiếu); **khớp lại `join_codes`** ở `sys` theo lớp vừa nạp (mã đã có trường khác dùng thì giữ cho trường kia).
+3. Kiểm chéo: mọi `courses.r2_key` và `sessions.r2_events` trỏ tới tệp R2 có thật; thiếu mà bucket dự phòng còn thì **lấy lại tệp từ bucket dự phòng**, không còn thì báo.
 4. Mở lại ghi. Ghi `access_log` lần khôi phục.
 5. Diễn tập khôi phục trên môi trường "Thử" mỗi học kỳ.
 

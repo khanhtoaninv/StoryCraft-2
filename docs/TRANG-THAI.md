@@ -5,7 +5,7 @@
 
 ## Bàn giao
 - **Phiên bản app:** `0.11.9` (mốc 11 đợt 1–9). Chạy test `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
-- **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–9 đã code (`0.11.1`, `0.11.4`, `0.11.6`, `0.11.8`, `0.11.9`). Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.8.
+- **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–9 đã code (`0.11.1`, `0.11.4`, `0.11.6`, `0.11.8`, `0.11.9`). Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.9.
 - **Việc gần nhất (phiên 41):** đợt 1–7 (API v1, đăng nhập, quản trị trường, học sinh, bài giảng trên máy chủ, mất mạng, R2, Kho bài, Giáo trình, Mẫu, Take note, Storyline). Đợt 8 + 9 `0.11.9`: màn "Đưa dữ liệu trên máy lên tài khoản" (`#/dua-len`), Đồng ý theo lớp (thiếu đồng ý tương tác → `actor = anon`), nhật ký truy cập; môi trường `[env.thu]` / `[env.that]`, sao lưu hằng tuần (R2 `backup/` + bucket dự phòng), khôi phục một trường (bảo trì → nạp → kiểm chéo R2), lệnh `npm run van-hanh`. Chi tiết: `LICH-SU.md` "Đợt 0.11.9", "Đợt 0.11.8", "Đợt 0.11.6", "Đợt 0.11.1–0.11.4"; vận hành `docs/VAN-HANH.md`.
 
 ## Việc dở dang (bước kế tiếp)
@@ -16,7 +16,7 @@
 4. Còn chưa làm: P9 (mốc 12), danh sách lồng `DocBlock` (K29), K32. Hạn chế 0.7.32 giữ nguyên.
 
 ## Chờ duyệt
-- **Đợt 0.11.9:** 14 tự quyết (một số phiên bản cho hai đợt, đồng ý theo lớp + một dòng nhật ký mỗi lần ghi, bằng chứng là chữ, `anon` do máy chủ quyết, quyền `consent.status`, thao tác ghi nhật ký, đưa lên không ghi đè, sao lưu JSON, khôi phục giữ nhật ký / khớp mã lớp / lấy lại tệp từ bucket dự phòng, chưa có hạn giữ bản sao lưu…) và đề nghị sửa KIEN-TRUC 4.3 / 7.1 / 7.3 / 9.2 / 9.3, SPEC §20, §11.1. Xem `LICH-SU.md`.
+- **Đợt 0.11.9:** đề nghị sửa đặc tả đã được duyệt và áp vào SPEC §20, §11.1 (bản 2.9) và KIEN-TRUC 4.3 / 7.1 / 7.3 / 9.2 / 9.3. Còn chờ duyệt: 14 tự quyết (một số phiên bản cho hai đợt, đồng ý theo lớp + một dòng nhật ký mỗi lần ghi, bằng chứng là chữ, `anon` do máy chủ quyết, quyền `consent.status`, thao tác ghi nhật ký, đưa lên không ghi đè, sao lưu JSON, khôi phục giữ nhật ký / khớp mã lớp / lấy lại tệp từ bucket dự phòng, chưa có hạn giữ bản sao lưu…) và đề nghị sửa KIEN-TRUC 4.3 / 7.1 / 7.3 / 9.2 / 9.3, SPEC §20, §11.1. Xem `LICH-SU.md`.
 - **Đợt 0.11.8:** 10 tự quyết (ai sửa Giáo trình, ai chia sẻ mẫu, Bản mới chỉ chủ bài, Storyline bảng riêng / xóa hẳn / khung cô lập / giới hạn cỡ, Take note theo bài…) và đề nghị sửa KIEN-TRUC 4.2 / 7.1, SPEC §16c, §11.3.
 - **Đợt 0.11.6:** 10 tự quyết và đề nghị sửa §11.1, §11.2. **Đợt 0.11.1–0.11.4:** 14 tự quyết và đề nghị sửa §15, §8.1 / §9. Xem `LICH-SU.md`.
 - Hỏi lại khi duyệt mốc 11: Q4–Q10 (tự quyết theo đề xuất), K1′.
