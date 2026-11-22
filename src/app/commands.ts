@@ -346,7 +346,15 @@ export function insertObject(
 }
 
 export type BlockTemplate =
-  'empty' | 'col1' | 'col2' | 'col3' | 'row2' | 'imageText' | 'grid2' | 'grid3' | 'list';
+  | 'empty'
+  | 'col1'
+  | 'col2'
+  | 'col3'
+  | 'row2'
+  | 'imageText'
+  | 'grid2'
+  | 'grid3'
+  | 'list';
 /**
  * Các dạng Block chèn được (đợt dùng thử B1-01): Trống, 1 / 2 / 3 cột, Lưới (mặc định 2 × 2, chỉnh số
  * hàng / cột trong Panel), Ảnh – Chữ, Danh sách. `row2`, `grid3` còn nhận để mẫu cũ vẫn chèn được
@@ -2934,6 +2942,14 @@ export function setTypeBase(base: number) {
   return store.edit('Đổi cỡ chữ gốc', (d) => {
     const cur = typeOf(d.theme) ?? DEFAULT_TYPE;
     d.theme.tokens.type = { ...structuredClone(cur), base };
+  });
+}
+
+/** Đợt 24: bật / tắt "Chiếu xa" (Thân, Lệnh, Phụ 500 và Nhấn 700; mặc định tắt, độ đậm 400). */
+export function setTypeFar(far: boolean) {
+  return store.edit(far ? 'Bật chữ chiếu xa' : 'Tắt chữ chiếu xa', (d) => {
+    const cur = typeOf(d.theme) ?? DEFAULT_TYPE;
+    d.theme.tokens.type = { ...structuredClone(cur), far };
   });
 }
 

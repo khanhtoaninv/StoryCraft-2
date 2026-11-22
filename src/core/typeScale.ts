@@ -42,6 +42,8 @@ export interface TypeTokens {
   density: Record<Density, number>;
   /** Đợt 22: mật độ mặc định của Task và trang tài liệu (mật độ tự động bắt đầu từ đây, chỉ hạ khi tràn). */
   start: Density;
+  /** Đợt 24: "Chiếu xa": Thân, Lệnh, Phụ lên 500 và Nhấn lên 700 (mặc định tắt, độ đậm 400). */
+  far: boolean;
 }
 export type Density = 'airy' | 'normal' | 'compact' | 'tight';
 export const DENSITIES: Density[] = ['airy', 'normal', 'compact', 'tight'];
@@ -60,18 +62,19 @@ export const DEFAULT_BASE = 32;
 export const DEFAULT_TYPE: TypeTokens = {
   base: DEFAULT_BASE,
   roles: {
-    lg: { k: 2.5, a: 0.6, min: 48, w: 700, line: 1.1, track: -0.02 },
-    h1: { k: 1.875, a: 0.6, min: 40, w: 700, line: 1.15, track: -0.015 },
-    h2: { k: 1.5, a: 0.7, min: 33, w: 700, line: 1.2, track: -0.01 },
-    h3: { k: 1.25, a: 0.8, min: 30, w: 600, line: 1.25, track: 0 },
+    lg: { k: 2.5, a: 0.6, min: 48, w: 700, line: 1.2, track: -0.02 },
+    h1: { k: 1.875, a: 0.6, min: 40, w: 700, line: 1.22, track: -0.015 },
+    h2: { k: 1.5, a: 0.7, min: 33, w: 700, line: 1.25, track: -0.01 },
+    h3: { k: 1.25, a: 0.8, min: 30, w: 600, line: 1.28, track: 0 },
     em: { k: 1, a: 1, min: 26, w: 600, line: 1.35, track: 0 },
     body: { k: 1, a: 1, min: 26, w: 400, line: 1.4, track: 0 },
     cmd: { k: 0.92, a: 1, min: 25, w: 400, line: 1.4, track: 0 },
-    label: { k: 0.83, a: 1, min: 24, w: 600, line: 1.2, track: 0 },
+    label: { k: 0.83, a: 1, min: 24, w: 600, line: 1.25, track: 0 },
     aux: { k: 0.75, a: 1, min: 24, w: 400, line: 1.35, track: 0 },
   },
   density: { airy: 1.15, normal: 1, compact: 0.85, tight: 0.72 },
   start: 'compact',
+  far: false,
 };
 
 export const isTypeRole = (r: unknown): r is TypeRole =>
@@ -92,6 +95,7 @@ export function typeOf(theme: Theme | null | undefined): TypeTokens | null {
     roles,
     density: { ...DEFAULT_TYPE.density, ...(raw.density ?? {}) },
     start: raw.start && DENSITIES.includes(raw.start) ? raw.start : DEFAULT_TYPE.start,
+    far: raw.far === true,
   };
 }
 export const usesTypeScale = (theme: Theme | null | undefined) => typeOf(theme) !== null;
@@ -101,11 +105,63 @@ export function densityK(type: TypeTokens, d: Density | number = 'normal'): numb
   return typeof d === 'number' ? d : (type.density[d] ?? 1);
 }
 
+/**
+ * Hệ số bậc tối thiểu (đợt 24, SPEC §7.5): mỗi vai trò ≥ vai trò ngay dưới × hệ số, để sàn không làm
+ * các bậc dưới dồn lại khi co mật độ (Gọn, Rất gọn). Mức Thoáng / Vừa không đổi.
+ */
+export const STEP_MIN: Partial<Record<TypeRole, number>> = {
+  label: 1.08,
+  cmd: 1.04,
+  body: 1.04,
+  em: 1.04,
+  h3: 1.15,
+  h2: 1.12,
+  h1: 1.15,
+  lg: 1.2,
+};
+/** Vai trò từ nhỏ tới lớn và vai trò ngay dưới của nó (Nhấn và Thân cùng bậc). */
+const BELOW: Partial<Record<TypeRole, TypeRole>> = {
+  label: 'aux',
+  cmd: 'label',
+  body: 'cmd',
+  em: 'cmd',
+  h3: 'body',
+  h2: 'h3',
+  h1: 'h2',
+  lg: 'h1',
+};
+const CHAIN: TypeRole[] = ['aux', 'label', 'cmd', 'body', 'em', 'h3', 'h2', 'h1', 'lg'];
+
+/** Cỡ mọi vai trò ở mật độ `d`: công thức theo vai trò, rồi nâng cho đủ khoảng bậc tối thiểu. */
+export function roleSizes(
+  type: TypeTokens,
+  d: Density | number = 'normal',
+): Record<TypeRole, number> {
+  const k = densityK(type, d);
+  const out = {} as Record<TypeRole, number>;
+  for (const r of CHAIN) {
+    const s = type.roles[r];
+    let v = Math.max(s.min, type.base * s.k * Math.pow(k, s.a));
+    const below = BELOW[r];
+    if (below) v = Math.max(v, out[below] * (STEP_MIN[r] ?? 1));
+    out[r] = v;
+  }
+  for (const r of CHAIN) out[r] = Math.round(out[r] * 100) / 100;
+  return out;
+}
+
 /** Cỡ chữ (px ở khung 1080) của một vai trò ở mật độ `d`. */
 export function roleSize(type: TypeTokens, role: TypeRole, d: Density | number = 'normal'): number {
-  const s = type.roles[role];
-  const raw = type.base * s.k * Math.pow(densityK(type, d), s.a);
-  return Math.round(Math.max(s.min, raw) * 100) / 100;
+  return roleSizes(type, d)[role];
+}
+
+/** Độ đậm của vai trò; "Chiếu xa" nâng Thân, Lệnh, Phụ thêm 100 (400 → 500) và Nhấn lên 700. */
+export function farWeight(type: TypeTokens, role: TypeRole): number {
+  const w = type.roles[role].w;
+  if (!type.far) return w;
+  if (role === 'body' || role === 'cmd' || role === 'aux') return w + 100;
+  if (role === 'em') return Math.max(w, 700);
+  return w;
 }
 
 export interface RoleLook {
@@ -120,7 +176,12 @@ export function roleLook(
   d: Density | number = 'normal',
 ): RoleLook {
   const s = type.roles[role];
-  return { size: roleSize(type, role, d), weight: s.w, line: s.line, track: s.track };
+  return {
+    size: roleSize(type, role, d),
+    weight: farWeight(type, role),
+    line: s.line,
+    track: s.track,
+  };
 }
 
 /** Vai trò dùng font tiêu đề của theme. */

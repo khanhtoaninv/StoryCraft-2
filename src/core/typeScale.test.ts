@@ -12,7 +12,10 @@ import {
   discasBase,
   isDocLayer,
   roleSize,
+  roleLook,
+  roleSizes,
   shiftDensity,
+  STEP_MIN,
   TYPE_BASES,
   TYPE_ROLES,
   typeOf,
@@ -135,7 +138,62 @@ describe('mật độ tự động (đợt 17)', () => {
     expect(shiftDensity('compact', -3)).toBe('tight');
   });
   it('vai trò theo mật độ: Rất gọn nhỏ hơn Vừa, không dưới sàn', () => {
-    expect(roleSize(DEFAULT_TYPE, 'body', 'tight')).toBe(26);
+    // Đợt 24: Thân ở Rất gọn được nâng từ 26 lên 28,04 để giữ khoảng bậc với Lệnh.
+    expect(roleSize(DEFAULT_TYPE, 'body', 'tight')).toBeCloseTo(28.04, 1);
     expect(roleSize(DEFAULT_TYPE, 'h1', 'airy')).toBeGreaterThan(60);
+  });
+});
+
+describe('đợt 24: khoảng bậc tối thiểu, khoảng dòng, chữ chiếu xa', () => {
+  const ORDER = ['aux', 'label', 'cmd', 'body', 'h3', 'h2', 'h1', 'lg'] as const;
+  it('P1: mọi gốc × mọi mật độ, mỗi bậc ≥ bậc dưới × hệ số tối thiểu', () => {
+    for (const b of TYPE_BASES)
+      for (const d of DENSITIES) {
+        const sz = roleSizes(withBase(b), d);
+        for (let i = 1; i < ORDER.length; i++)
+          expect(sz[ORDER[i]], `${b}/${d}/${ORDER[i]}`).toBeGreaterThanOrEqual(
+            sz[ORDER[i - 1]] * (STEP_MIN[ORDER[i]] ?? 1) - 0.011,
+          );
+      }
+  });
+  it('P1: Thoáng và Vừa ở gốc 32 không đổi so với bảng cũ', () => {
+    const r = (d: 'airy' | 'normal') =>
+      Object.fromEntries(TYPE_ROLES.map((k) => [k, Math.round(roleSize(DEFAULT_TYPE, k, d))]));
+    expect(r('normal')).toEqual({
+      lg: 80,
+      h1: 60,
+      h2: 48,
+      h3: 40,
+      em: 32,
+      body: 32,
+      cmd: 29,
+      label: 27,
+      aux: 24,
+    });
+    expect(r('airy').body).toBe(37);
+  });
+  it('P1: Gọn ở gốc 32, Nhãn không còn bằng Phụ', () => {
+    const sz = roleSizes(DEFAULT_TYPE, 'compact');
+    expect(sz.label).toBeGreaterThan(sz.aux);
+    expect(sz.cmd).toBeGreaterThan(sz.label);
+    expect(sz.body).toBeGreaterThan(sz.cmd);
+  });
+  it('P2: khoảng dòng tiêu đề theo bảng đề xuất', () => {
+    const l = Object.fromEntries(TYPE_ROLES.map((r) => [r, DEFAULT_TYPE.roles[r].line]));
+    expect(l).toMatchObject({ lg: 1.2, h1: 1.22, h2: 1.25, h3: 1.28, label: 1.25, body: 1.4 });
+  });
+  it('P3: mặc định độ đậm 400; bật "Chiếu xa" thì Thân / Lệnh / Phụ 500, Nhấn 700', () => {
+    expect(DEFAULT_TYPE.far).toBe(false);
+    expect(roleLook(DEFAULT_TYPE, 'body').weight).toBe(400);
+    const far = { ...DEFAULT_TYPE, far: true };
+    expect(roleLook(far, 'body').weight).toBe(500);
+    expect(roleLook(far, 'cmd').weight).toBe(500);
+    expect(roleLook(far, 'aux').weight).toBe(500);
+    expect(roleLook(far, 'em').weight).toBe(700);
+    expect(roleLook(far, 'h1').weight).toBe(DEFAULT_TYPE.roles.h1.w);
+  });
+  it('P3: `far` đọc từ theme', () => {
+    const th = { tokens: { type: { base: 32, far: true } } } as unknown as Theme;
+    expect(typeOf(th)?.far).toBe(true);
   });
 });

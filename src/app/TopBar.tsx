@@ -18,6 +18,7 @@ import {
   renameCourse,
   resetScopeToTheme,
   setTypeBase,
+  setTypeFar,
   suggestTypeBase,
   normalizeText,
 } from './commands';
@@ -52,6 +53,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const paletteInput = useRef<HTMLInputElement>(null);
   const paletteName = (course.theme as { palette?: string }).palette;
   const typeBase = typeOf(course.theme)?.base ?? null;
+  const typeFar = typeOf(course.theme)?.far ?? false;
   const [motion, setMotionPref] = useState<MotionPref>(() =>
     readPref<MotionPref>('motion', 'auto'),
   );
@@ -102,6 +104,16 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       label: `Cỡ gốc ${b}${b === 32 ? ' (mặc định)' : ''}${typeBase === b ? ' ✓' : ''}`,
       hint: 'Cỡ chữ thân ở khung 1080; tiêu đề, nhãn, chữ phụ tính theo cỡ này.',
     })),
+    ...(typeBase === null
+      ? []
+      : [
+          {
+            id: 'type-far',
+            group: 'Cỡ chữ gốc',
+            label: `Chữ chiếu xa (đậm hơn)${typeFar ? ' ✓' : ''}`,
+            hint: 'Thân, Lệnh, Phụ đậm 500 và Nhấn đậm 700, cho phòng học lớn. Mặc định tắt (400).',
+          },
+        ]),
     {
       id: 'type-room',
       group: 'Cỡ chữ gốc',
@@ -163,6 +175,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
     else if (id.startsWith('type-base:')) {
       const b = Number(id.slice(10));
       if (setTypeBase(b)) toast(`Đã đặt cỡ chữ gốc ${b}.`);
+    } else if (id === 'type-far') {
+      if (setTypeFar(!typeFar)) toast(typeFar ? 'Đã tắt chữ chiếu xa.' : 'Đã bật chữ chiếu xa.');
     } else if (id === 'type-room') void suggestTypeBase();
     else if (id === 'type-normalize') void normalizeText({ kind: 'course' });
     else if (id.startsWith('theme:')) {

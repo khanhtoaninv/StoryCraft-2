@@ -26,7 +26,8 @@ describe('chế độ 2: Nút anh em', () => {
     const at = (o: Obj, density: number) =>
       resolveStyle(o, DEFAULT_THEME, frame, 0, { density }).fontSize;
     expect(at(t, 1)).toBe(32);
-    expect(at(t, 0.85)).toBeCloseTo(27.2, 1);
+    // Đợt 24: khoảng bậc tối thiểu nâng Thân ở Gọn từ 27,2 lên 28,04 (Lệnh 26,96 × 1,04).
+    expect(at(t, 0.85)).toBeCloseTo(28.04, 1);
     expect(at(btn('x', 'Start', 360), 0.72)).toBe(48);
   });
 });
