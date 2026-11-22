@@ -41,7 +41,7 @@ import {
   SYNC_KEYS,
   themeDefaults,
 } from '../lecture/style';
-import { colorOf } from '../lecture/theme';
+import { colorOf, unit } from '../lecture/theme';
 import {
   CheckField,
   ColorField,
@@ -150,7 +150,14 @@ import {
 } from './PanelInteract';
 import { KIND_ICON, kindVar } from './Sidebar';
 import './panel.css';
-import { isTypeRole, ROLE_LABEL, roleSize, TYPE_ROLES, typeOf } from '../core/typeScale';
+import {
+  isTypeRole,
+  nearestRole,
+  ROLE_LABEL,
+  roleSize,
+  TYPE_ROLES,
+  typeOf,
+} from '../core/typeScale';
 
 /** Giá trị chung của nhiều đối tượng; khác nhau thì null (Panel hiện "—"). */
 function common<T>(values: T[]): T | null {
@@ -495,6 +502,31 @@ function StyleFields({
               </select>
             </StyleRow>
           )}
+          {typeScale &&
+            type === 'text' &&
+            objs.length === 1 &&
+            !isTypeRole(eff('role')) &&
+            eff('role') !== 'free' &&
+            (() => {
+              // Đợt 28: Text chưa có vai trò (trang tự do, chế độ 3) chỉ được gợi ý vai trò gần nhất, không tự đổi.
+              const px = resolved[0].fontSize / unit(frame);
+              const near = nearestRole(typeScale, px);
+              return (
+                <p className="empty" data-testid="role-hint">
+                  Cỡ hiện tại {Math.round(px)}: gần vai trò {ROLE_LABEL[near.role]} (
+                  {Math.round(near.size)}).{' '}
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="role-hint-apply"
+                    onClick={() => setStyle(ids, { role: near.role, size: undefined })}
+                  >
+                    Áp
+                  </button>
+                  {px < 24 ? ' Dưới ngưỡng chữ nhỏ 24: khó đọc khi chiếu.' : ''}
+                </p>
+              );
+            })()}
           {!(typeScale && type === 'text' && isTypeRole(eff('role'))) && (
             <StyleRow objs={objs} k="size" label={type === 'button' ? 'Cỡ' : 'Cỡ chữ'}>
               <Segmented

@@ -20,6 +20,7 @@
 }
 .lq-num,
 .lq-score {
+  font-variant-numeric: tabular-nums;
   font-size: var(--ts-label, 1em);
   color: var(--lc-muted);
   font-weight: var(--lc-weight-q);

@@ -210,6 +210,20 @@ export function roleLook(
   };
 }
 
+/**
+ * Vai trò gần nhất với một cỡ chữ `px` (ở khung 1080, mật độ Vừa), để gợi ý cho Text chưa có vai trò trên
+ * trang tự do (đợt 28, kịch bản K3 / K10). Cùng khoảng cách thì lấy vai trò nhỏ hơn. `dist` = độ lệch tương đối.
+ */
+export function nearestRole(
+  type: TypeTokens,
+  px: number,
+): { role: TypeRole; size: number; dist: number } {
+  const sz = roleSizes(type, 'normal');
+  let best: TypeRole = 'body';
+  for (const r of CHAIN) if (r !== 'em' && Math.abs(sz[r] - px) < Math.abs(sz[best] - px)) best = r;
+  return { role: best, size: sz[best], dist: Math.abs(sz[best] - px) / Math.max(1, px) };
+}
+
 /** Vai trò dùng font tiêu đề của theme. */
 export const isHeadingRole = (r: TypeRole) => r === 'lg' || r === 'h1' || r === 'h2' || r === 'h3';
 

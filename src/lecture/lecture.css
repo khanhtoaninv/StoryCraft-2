@@ -844,6 +844,7 @@
   width: auto;
 }
 .lt-timer__text {
+  font-variant-numeric: tabular-nums;
   font-size: 1.1em;
   white-space: nowrap;
 }
@@ -1964,4 +1965,16 @@ div.lt-lesson__title {
 .lt-obj--scroll {
   scrollbar-width: thin;
   overscroll-behavior: contain;
+}
+
+/* Đợt 28 (K29, K30): hàng đầu của bảng tài liệu là tiêu đề cột (đậm hơn); chỉ số trên / dưới nhỏ, không đẩy giãn dòng. */
+.lt-doc__table tr:first-child td {
+  font-weight: 600;
+}
+.lt-doc sub,
+.lt-doc sup,
+.lt-text sub,
+.lt-text sup {
+  font-size: 0.7em;
+  line-height: 0;
 }

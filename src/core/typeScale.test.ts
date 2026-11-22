@@ -12,6 +12,7 @@ import {
   DENSITIES,
   discasBase,
   isDocLayer,
+  nearestRole,
   roleSize,
   roleLook,
   roleSizes,
@@ -222,5 +223,20 @@ describe('đợt 27: khoảng cách chữ theo cỡ (Inter Dynamic Metrics)', ()
     expect(roleLook(old, 'h1').track).toBe(DEFAULT_TYPE.roles.h1.track);
     const th = { tokens: { type: { base: 32 } } } as unknown as Theme;
     expect(typeOf(th)?.dyn).toBe(false);
+  });
+});
+
+describe('đợt 28: gợi ý vai trò gần nhất cho Text chưa có vai trò', () => {
+  it('cỡ trùng bậc thì gợi ý đúng vai trò, độ lệch 0', () => {
+    expect(nearestRole(DEFAULT_TYPE, 60)).toMatchObject({ role: 'h1', dist: 0 });
+    expect(nearestRole(DEFAULT_TYPE, 80)).toMatchObject({ role: 'lg', dist: 0 });
+    expect(nearestRole(DEFAULT_TYPE, 24)).toMatchObject({ role: 'aux' });
+  });
+  it('cỡ lệch thì lấy bậc gần nhất; không bao giờ gợi ý "Nhấn" (cùng cỡ Thân)', () => {
+    expect(nearestRole(DEFAULT_TYPE, 44).role).toBe('h3');
+    expect(nearestRole(DEFAULT_TYPE, 33).role).toBe('body');
+    expect(nearestRole(DEFAULT_TYPE, 100).role).toBe('lg');
+    for (const px of [10, 24, 32, 50, 200])
+      expect(nearestRole(DEFAULT_TYPE, px).role).not.toBe('em');
   });
 });
