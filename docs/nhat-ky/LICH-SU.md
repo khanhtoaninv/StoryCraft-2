@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Mốc 11: kế hoạch triển khai bản 2 và `KIEN-TRUC.md` bản 2 (phiên 41, 22/11/2026; chỉ tài liệu, không code, `version` giữ `0.10.32`)
+- **Việc làm:** rà soát hiện trạng (giao diện lưu / đồng bộ đã có, thiếu đăng nhập, di chuyển có đánh số, bản lưu máy chủ, outbox, tải R2); viết `docs/DE-XUAT-KE-HOACH-MOC-11.md` (9 đợt `0.11.1`–`0.11.9`, mỗi đợt có nội dung, kết quả, thước đo đạt); viết `KIEN-TRUC.md` bản 2 (chờ duyệt). Sửa 2 kiểm trình duyệt cũ (cỡ Gọn 28,04; dòng H1 1,22); test: đơn vị 734/734, máy chủ 15/15, trình duyệt 626/626 (22/11/2026).
+- **Chủ sản phẩm chốt:** Q1 giao Claude chọn (ràng buộc: hợp cấu trúc app, clone về PC chạy được); Q2 email + mật khẩu; Q3 giao Claude chọn; "hãy tự quyết" cho Q4–Q10.
+- **Tự quyết (cần duyệt lại):** (1) K1′: mỗi trường một Durable Object SQLite thay một D1; (2) tài khoản đầu tạo bằng `npm run tao-quan-tri`, link mời hiện trên màn, chưa gửi email; (3) mốc 11 nghiệm thu trên Miniflare, Cloudflare thật tùy chọn; (4) Q4 không ảnh đại diện; Q5 đọc `.xlsx` / `.csv` ở trình duyệt; Q6 QR là link có mã lớp và id học sinh, không chứa PIN; Q7 giải nén Storyline ở trình duyệt rồi tải lên R2; Q9 khóa OpenAI giữ ở trình duyệt tới mốc 15; Q10 giữ lối "Dùng trên máy"; (5) buổi tối giản ở đợt 4, `/api/v1/` song song `/api/thu/`.
+- **Đề nghị sửa đặc tả:** §15 bỏ "ảnh đại diện" (học sinh vào bằng mã lớp + PIN, hoặc QR); §11.1 ghi chế độ "Dùng trên máy" còn tới sau mốc 11; §15 ghi link mời và tạo tài khoản đầu bằng lệnh.
+- **Chưa làm / chờ:** duyệt `KIEN-TRUC.md` bản 2; mốc 10 chưa duyệt đóng (kiểm tay, máy chiếu thật, chuẩn hóa thông số khối chưa code).
+- Dòng lịch sử: 0.10.32 · phiên 41 · mốc 11 chuẩn bị · kế hoạch bản 2, KIEN-TRUC bản 2 · test đã chạy 22/11 (xanh).
+
 ## Đợt 0.10.32: khối nút luôn có viền, bóng, màu Auto, nhún khi bấm (phiên 40, 22/11/2026; lệnh "code tất cả đi"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc` sạch)
 - **Yêu cầu:** (1) nút / audio / icon khi tạo luôn có đủ viền, bóng; (2) ô màu viền, bóng, chữ có Auto, được chọn đầu tiên mỗi lần bật, vẫn giữ "Theo theme" (cho khối không màu); (3) nút luôn nhún khi bấm, cả audio độc lập và nút trong khối.
 - **Auto** = giá trị `"auto"` trong `style.borderColor` / `shadowColor` / `color` (schema cho chuỗi tự do, không đổi). `resolveStyle` suy từ nền của khối (nền trống / trong suốt lấy `card`): viền `borderFor`, bóng `shadowFor`, chữ `inkFor` ≥ 4,5 : 1. "Theo theme" = bỏ khóa.

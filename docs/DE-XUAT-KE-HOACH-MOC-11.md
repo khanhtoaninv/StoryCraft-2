@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 11 · Máy chủ, trường, tài khoản
 
-**Trạng thái:** bản 2, **chờ duyệt** (22/11/2026, phiên 41). Chưa code. Bản 2 áp trả lời của chủ sản phẩm: **Q1 giao cho Claude chọn** (ràng buộc: thuận với cấu trúc app hiện tại và **clone về PC chạy được**), **Q2 đồng ý email + mật khẩu**, **Q3 giao cho Claude chọn**. Q4–Q10 còn chờ chốt trước đợt liên quan.
+**Trạng thái:** bản 2, **chờ duyệt** (22/11/2026, phiên 41). Chưa code. Q4–Q10 đã tự quyết theo đề xuất (chủ sản phẩm: "hãy tự quyết đi"), kiểm lại khi duyệt. Bản 2 áp trả lời của chủ sản phẩm: **Q1 giao cho Claude chọn** (ràng buộc: thuận với cấu trúc app hiện tại và **clone về PC chạy được**), **Q2 đồng ý email + mật khẩu**, **Q3 giao cho Claude chọn**. Q4–Q10 còn chờ chốt trước đợt liên quan.
 
 ## 0. Ràng buộc mới: chạy được từ bản clone trên PC
 Mọi đợt PHẢI chạy được trên máy người dùng sau `git clone`, **không cần tài khoản Cloudflare**:
@@ -79,13 +79,13 @@ Mọi đợt PHẢI chạy được trên máy người dùng sau `git clone`, *
 | Q1 | Tách dữ liệu trường (H1) | **ĐÃ CHỌN (a):** mỗi trường một **Durable Object có SQLite** (tạo theo tên, không phải khai báo trước trong `wrangler.toml`, nên thêm trường từ màn quản trị không cần triển khai lại) + D1 `sys` dùng chung. Lý do: (1) giữ nguyên tinh thần K1 (mỗi trường một cơ sở dữ liệu riêng, cách ly tự nhiên, xóa / xuất một trường dễ); (2) Durable Object đã có trong bản thử nên cấu trúc `wrangler` hiện tại không đổi; (3) chạy được trên Miniflare ở PC, không cần tài khoản; (4) cùng câu lệnh SQL và cùng tệp di chuyển như D1. Ghi vào `KIEN-TRUC.md` bản 2 là **K1′** (thay K1). Lớp `schoolDb(schoolId)` che cách lưu: nếu sau này đổi sang D1 thì không sửa chỗ khác. | Đợt 1 |
 | Q2 | Đăng nhập người lớn | **ĐÃ CHỐT:** email + mật khẩu (PBKDF2-SHA256); Google để sau | Đợt 2 |
 | Q3 | Tài khoản đầu tiên | **ĐÃ CHỌN:** lệnh `npm run tao-quan-tri -- <email>` (hỏi mật khẩu trên dòng lệnh, ghi vào D1 `sys`, chạy được trên PC và trên môi trường thật); quản trị hệ thống tạo trường rồi sinh link mời (hết hạn 7 ngày) cho quản trị trường; người này mời tiếp người soạn / giáo viên. Không có tài khoản mặc định, không có mật khẩu ghi trong mã | Đợt 2 |
-| Q4 | Ảnh đại diện học sinh (H2) | Không có (giữ Q2 mốc 8); thẻ in tên + mã lớp + PIN + QR | Đợt 3 |
-| Q5 | Nhập danh sách | Đọc `.xlsx` và `.csv` trong trình duyệt (thêm một thư viện đọc Excel); có tệp mẫu tải về; báo dòng lỗi trước khi lưu | Đợt 3 |
-| Q6 | QR trên thẻ chứa gì | Link `…/hoc#c=<mã lớp>&s=<id học sinh>`; không chứa PIN | Đợt 3 |
-| Q7 | Giải nén Storyline | Giải nén ở trình duyệt rồi tải từng tệp lên R2 (Worker không phải xử lý zip lớn) | Đợt 7 |
-| Q8 | Cloudflare thật (H8) | Người dùng tạo tài khoản và triển khai theo hướng dẫn ở đợt 9; Claude viết sẵn lệnh và kiểm trên Miniflare | Đợt 9 |
-| Q9 | Khóa OpenAI (H6) | Giữ ở trình duyệt tới mốc 15 | — |
-| Q10 | Chế độ cục bộ sau mốc 11 | Giữ lối "Dùng trên máy" (ẩn sau link nhỏ) để mở tệp `.json` cũ; dữ liệu không tự lên máy chủ | Đợt 8 |
+| Q4 | Ảnh đại diện học sinh (H2) | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Không có (giữ Q2 mốc 8); thẻ in tên + mã lớp + PIN + QR | Đợt 3 |
+| Q5 | Nhập danh sách | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Đọc `.xlsx` và `.csv` trong trình duyệt (thêm một thư viện đọc Excel); có tệp mẫu tải về; báo dòng lỗi trước khi lưu | Đợt 3 |
+| Q6 | QR trên thẻ chứa gì | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Link `…/hoc#c=<mã lớp>&s=<id học sinh>`; không chứa PIN | Đợt 3 |
+| Q7 | Giải nén Storyline | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Giải nén ở trình duyệt rồi tải từng tệp lên R2 (Worker không phải xử lý zip lớn) | Đợt 7 |
+| Q8 | Cloudflare thật (H8) | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Người dùng tạo tài khoản và triển khai theo hướng dẫn ở đợt 9; Claude viết sẵn lệnh và kiểm trên Miniflare | Đợt 9 |
+| Q9 | Khóa OpenAI (H6) | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Giữ ở trình duyệt tới mốc 15 | — |
+| Q10 | Chế độ cục bộ sau mốc 11 | **ĐÃ CHỌN theo đề xuất (chủ sản phẩm giao tự quyết):** Giữ lối "Dùng trên máy" (ẩn sau link nhỏ) để mở tệp `.json` cũ; dữ liệu không tự lên máy chủ | Đợt 8 |
 
 ## 6. Các đợt
 
@@ -233,5 +233,5 @@ Mỗi đợt một lệnh "code", phiên bản `0.11.<n>`. Thước đo chung m�
 
 ## 12. Điều kiện bắt đầu
 1. Mốc 10 được duyệt đóng (test đã xanh 22/11; còn kiểm tay, kiểm máy chiếu, các tự quyết chờ duyệt; "Chuẩn hóa thông số khối" chưa code: quyết làm nốt ở mốc 10 hay dời).
-2. Q1–Q3 đã chốt (xem mục 5). Các Q còn lại chốt trước đợt tương ứng: Q4–Q6 trước đợt 3, Q7 trước đợt 7, Q8 trước đợt 9, Q10 trước đợt 8.
+2. Q1–Q10 đã chốt (Q1–Q3 do chủ sản phẩm, Q4–Q10 tự quyết theo đề xuất, xem mục 5).
 3. Duyệt phần A (`KIEN-TRUC.md` bản 2: K1′ thay K1; bảng `templates`; bảng `auth_sessions`, `invites`; thêm mục "chạy trên PC").

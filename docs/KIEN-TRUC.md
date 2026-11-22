@@ -1,6 +1,6 @@
-# Kiến trúc hệ thống StoryCraft · bản 1
+# Kiến trúc hệ thống StoryCraft · bản 2
 
-**Trạng thái:** bản 1, **đã duyệt** (18/11/2026, mốc 8 phần A). Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
+**Trạng thái:** bản 2, **chờ duyệt** (22/11/2026, phiên 41; phần A của mốc 11). Bản 1 đã duyệt 18/11/2026 (mốc 8). Bản 2 chỉ thay: K1 → **K1′** (mục 2, 4.2), thêm bảng `templates`, `auth_sessions`, `invites` (4.1, 4.2), mục 6.3 (tạo tài khoản đầu), mục 9.4 (chạy trên PC), K9–K10 (mục 11). Phần còn lại giữ nguyên bản 1. Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
 **Căn cứ:**
 - `KE-HOACH-DUNG.md` mốc 8.
 - `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 (đã duyệt; Q1–Q4 đã chốt).
@@ -30,7 +30,7 @@
  (soạn/dạy/ │  Pages ── tệp tĩnh của app (một bản build)                │
   học)  ────┼─▶ Worker "api" ── HTTP: đăng nhập, bài, lớp, tài nguyên   │
             │     │      ├──▶ D1 "sys" (hệ thống, dùng chung)           │
-            │     │      ├──▶ D1 "sch_<trường>" (mỗi trường một)         │
+            │     │      ├──▶ DO SchoolDb (SQLite, mỗi trường)         │
             │     │      └──▶ R2 (tài nguyên, bài theo rev, nhật ký thô) │
             │     ├──▶ DO LiveRoom   (mỗi buổi dạy một phòng, WebSocket) │
             │     └──▶ DO CourseLock (mỗi bài một khóa, khi soạn)        │
@@ -42,14 +42,19 @@
 | **Pages** | Tệp tĩnh của app | Không tính phí băng thông; gần người dùng |
 | **Worker `api`** | Mọi yêu cầu HTTP; nâng lên WebSocket cho phòng | Một cửa duy nhất cho xác thực và phân quyền |
 | **D1 `sys`** | Trường, người dùng, thành viên, kho công ty, game, nội dung game | Dữ liệu dùng chung giữa các trường, nhỏ |
-| **D1 `sch_<trường>`** | Mọi dữ liệu của một trường (lớp, học sinh, bài, buổi, kết quả tổng hợp, note, đồng ý, nhật ký truy cập) | Mỗi trường một cơ sở dữ liệu nên không chạm giới hạn 10 GB / cơ sở dữ liệu. Tách quyền theo trường tự nhiên. Xóa / xuất dữ liệu một trường dễ. Tối đa 100.000 cơ sở dữ liệu là đủ |
+| **DO `SchoolDb` (SQLite, mỗi trường một)**, tên cũ "D1 `sch_<trường>`" | Mọi dữ liệu của một trường (lớp, học sinh, bài, buổi, kết quả tổng hợp, note, đồng ý, nhật ký truy cập) | Mỗi trường một cơ sở dữ liệu nên không chạm giới hạn 10 GB / cơ sở dữ liệu. Tách quyền theo trường tự nhiên. Xóa / xuất dữ liệu một trường dễ. Tối đa 100.000 cơ sở dữ liệu là đủ |
 | **R2** | Tài nguyên (ảnh, âm, video), bài theo `rev`, nhật ký sự kiện thô, bản ghi lớp (mốc 14) | Rẻ, không tính phí tải ra, tệp lớn |
 | **DO `LiveRoom`** | Một buổi dạy trực tiếp | Một nơi duy nhất giữ trạng thái buổi; WebSocket ngủ đông khi rảnh nên không tốn tiền |
 | **DO `CourseLock`** | Khóa bài khi đang có người sửa (Q4) | Khóa cần một nơi duy nhất, nhất quán |
 
-**Tự quyết K1:** dùng **một D1 cho mỗi trường** cộng một D1 hệ thống.
-- **Lý do:** bạn ước 12 GB / năm cho mọi dữ liệu. Phần tổng hợp vào D1 ước 2–3 GB / trường / năm (mục 10). Một D1 chung cho mọi trường sẽ chạm giới hạn 10 GB trong năm đầu khi có từ 4–5 trường.
-- **Đổi lại:** truy vấn chéo trường (thống kê công ty) phải gộp nhiều cơ sở dữ liệu. Việc này chỉ cần ở mốc 17.
+**Tự quyết K1′ (thay K1, bản 2):** dùng **một Durable Object có SQLite cho mỗi trường** (`SchoolDb`, khóa = id trường) cộng một D1 hệ thống `sys`. Bản 1 chọn một D1 cho mỗi trường (K1); không còn hiệu lực.
+- **Lý do:**
+  - Binding D1 phải khai báo trước trong `wrangler.toml`, nên thêm trường từ màn quản trị có thể buộc triển khai lại. Durable Object tạo theo tên lúc chạy, không phải khai báo từng trường.
+  - Vẫn giữ mục đích của K1: mỗi trường một cơ sở dữ liệu riêng (không chạm giới hạn dung lượng một cơ sở dữ liệu khi có nhiều trường, cách ly quyền tự nhiên, xuất / xóa dữ liệu một trường dễ).
+  - Durable Object đã có trong bản thử (`LiveRoom`) và chạy trên Miniflare nên **clone về PC chạy được, không cần tài khoản Cloudflare** (mục 9.4).
+  - Dùng chung câu lệnh SQL và tệp di chuyển với D1; mọi truy cập đi qua `schoolDb(schoolId)`, nên nếu sau này đổi sang D1 thì không sửa chỗ khác.
+- **Đổi lại:** truy vấn chéo trường (mốc 17) phải gọi từng Durable Object rồi gộp. Giới hạn dung lượng một Durable Object SQLite phải kiểm lại trước khi chạy thật (số nháp ở mục 10 giữ nguyên; D1 `sch_<trường>` ở các mục sau nay đọc là "kho SQLite của trường").
+- Giữ lại hậu quả của K1: khi nhiều trường lớn, kiểm lại ước 2–3 GB / trường / năm với giới hạn của kho SQLite.
 
 ## 3. Ba ứng dụng, một mã nguồn
 - **Một bản build** trên Pages, ba lối vào theo đường dẫn:
@@ -83,10 +88,12 @@
 | Người dùng (người lớn) | `users(id, email, name, auth_kind, pass_hash, created_at, status)` | PK `id`; UNIQUE `email` | Bản thân; quản trị trường của trường người đó |
 | Vai trò, thành viên | `memberships(user_id, school_id, role)`; `role` ∈ `school_admin`, `author`, `teacher`. Cờ `users.sys_admin` cho quản trị hệ thống | PK (`user_id`, `school_id`, `role`); chỉ mục `school_id` | Quản trị trường: trường mình |
 | Tài nguyên kho công ty | `company_assets(hash, name, kind, size, mime, tags, created_by, created_at)` | PK `hash` | Mọi người dùng đã đăng nhập |
+| Phiên đăng nhập | `auth_sessions(id, user_id, created_at, expires_at, shared_device)`; `id` là mã ngẫu nhiên, chỉ lưu băm | PK `id`; chỉ mục `user_id` | Hệ thống (không ai xem) |
+| Lời mời | `invites(token_hash, school_id, role, email, created_by, expires_at, used_at)`; hết hạn 7 ngày, dùng một lần | PK `token_hash` | Người mời (quản trị trường, quản trị hệ thống) |
 | Game | `games(id, name, version, content_schema, runs_on)` | PK `id` | Mọi người dùng đã đăng nhập |
 | Nội dung game theo bài | `game_contents(id, game_id, course_origin, data, updated_by, updated_at)` | PK `id`; chỉ mục (`course_origin`, `game_id`) | Mọi người dùng đã đăng nhập; sửa: quản trị hệ thống + người được giao |
 
-### 4.2 D1 `sch_<trường>` (mỗi trường)
+### 4.2 Kho SQLite của trường (DO `SchoolDb`; tên cũ D1 `sch_<trường>`)
 
 | Thực thể | Bảng (cột chính) | Khóa / chỉ mục | Ai xem |
 |---|---|---|---|
@@ -103,6 +110,7 @@
 | Kết quả tổng hợp | `session_results(session_id, student_id, obj, q, attempts, ok, score, max, ms, last_resp)` | PK (`session_id`, `student_id`, `obj`, `q`); chỉ mục `student_id` | Giáo viên của lớp; quản trị trường theo quyền |
 | Tài nguyên | `assets(hash, name, kind, size, mime, scope, owner_id, course_origin, created_at)`; `scope` ∈ `course`, `teacher`, `school` | PK (`hash`, `scope`, `owner_id`) | Theo `scope`: bài → người xem bài; giáo viên → giáo viên đó; trường → mọi thành viên |
 | Tài nguyên của buổi | `session_resources(session_id, asset_hash, url, added_by)` | chỉ mục `session_id` | Giáo viên của buổi |
+| Mẫu | `templates(id, scope, owner_id, kind, name, tags, version, data, updated_at)`; `scope` ∈ `teacher`, `school`, `company` (mẫu `company` nằm ở `sys`) | PK `id`; chỉ mục (`scope`, `owner_id`) | Theo `scope`: giáo viên → người đó; trường → mọi thành viên |
 | Take note | `notes(user_id, course_origin, data, updated_at)` | PK (`user_id`, `course_origin`) | Chỉ chủ note |
 | Đồng ý | `consents(id, subject_kind, subject_id, kind, granted, at, recorded_by, evidence)`; `kind` ∈ `interaction`, `audio`, `photo` | PK `id`; chỉ mục (`subject_kind`, `subject_id`, `kind`) | Quản trị trường; giáo viên xem trạng thái (có / không) của lớp mình |
 | Nhật ký truy cập | `access_log(id, at, user_id, action, target_kind, target_id, note)`; chỉ ghi thêm | PK `id`; chỉ mục (`target_kind`, `target_id`), `at` | Quản trị trường; người trong bản ghi xem phần nói về mình (§19) |
@@ -158,7 +166,7 @@ Chỉ làm giao diện `CourseSync` và bản cục bộ (đợt 3). Máy chủ 
 ## 6. Danh tính
 
 ### 6.1 Người lớn (quản trị, người soạn, giáo viên)
-- Đăng nhập bằng email + mật khẩu, hoặc tài khoản Google. Chốt nhà cung cấp ở mốc 11.
+- Đăng nhập bằng email + mật khẩu, hoặc tài khoản Google. Đã chốt (22/11/2026): email + mật khẩu; Google để sau.
 - Mật khẩu băm bằng PBKDF2-SHA256 (Web Crypto có sẵn trong Worker), có muối riêng.
 - Phiên là cookie `HttpOnly`, `Secure`, `SameSite=Lax`, hạn 30 ngày; đổi mật khẩu thì hủy mọi phiên.
 - **Máy dùng chung** (máy chiếu của lớp): có lựa chọn "Máy dùng chung" khi đăng nhập. Phiên hết khi đóng trình duyệt hoặc sau 8 giờ. Có nút "Đăng xuất" luôn hiện.
@@ -173,6 +181,11 @@ Chỉ làm giao diện `CourseSync` và bản cục bộ (đợt 3). Máy chủ 
 - **Vì sao đủ an toàn:**
   - Đoán PIN phải qua cả mã lớp, đúng tên và đúng giờ có buổi, với tốc độ 5 lần / phút.
   - Dữ liệu một học sinh xem được chỉ là bài của buổi đó, không có báo cáo.
+
+### 6.3 Tạo tài khoản đầu tiên (bản 2, mốc 11)
+- Không có tài khoản mặc định và không có mật khẩu trong mã.
+- Quản trị hệ thống đầu tiên tạo bằng lệnh `npm run tao-quan-tri -- <email>` (hỏi mật khẩu trên dòng lệnh, chạy được trên PC và trên môi trường thật).
+- Quản trị hệ thống tạo trường, rồi sinh link mời (`invites`) cho quản trị trường; người này mời người soạn / giáo viên. Người được mời tự đặt mật khẩu. Chưa gửi email: link hiện trên màn người mời để sao chép.
 
 ## 7. Phân quyền, bảo mật, dữ liệu cá nhân
 
@@ -277,10 +290,14 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 
 ### 9.3 Quy trình khôi phục (một trường)
 1. Báo đang khôi phục, chặn ghi cho trường đó (cờ `schools.status = "maintenance"`).
-2. Chọn thời điểm, khôi phục D1 `sch_<trường>` bằng Time Travel. Nếu quá cửa sổ thì nạp bản xuất SQL gần nhất.
+2. Chọn thời điểm, khôi phục kho SQLite của trường (bản 2: Durable Object có khôi phục theo thời điểm riêng; **phải kiểm lại cách làm và cửa sổ thời gian ở đợt 9 mốc 11**, bản 1 viết cho Time Travel của D1). Nếu quá cửa sổ thì nạp bản xuất SQL gần nhất.
 3. Kiểm chéo: mọi `courses.r2_key` và `sessions.r2_events` trỏ tới tệp R2 có thật.
 4. Mở lại ghi. Ghi `access_log` lần khôi phục.
 5. Diễn tập khôi phục trên môi trường "Thử" mỗi học kỳ.
+
+### 9.4 Chạy trên máy cá nhân (bản 2, ràng buộc mốc 11)
+- Sau `git clone`: `npm ci`, `npm run dev:server` (Miniflare: D1, R2, Durable Object lưu ở `.wrangler/`), `npm run seed:server` (2 trường thử), `npm run dev`. Không cần tài khoản Cloudflare, khóa API hay mạng ngoài.
+- Môi trường "Thử" và "Chạy thật" trên Cloudflare là bước tùy chọn thêm vào; mã không được phụ thuộc vào chúng.
 
 ## 10. Dung lượng và chi phí (số nháp đã đối chiếu với số đo đợt 2, 3, 5; xem 10.5)
 
@@ -355,7 +372,7 @@ Kết luận: số 12 GB / năm vẫn là **trần an toàn**. Số đo cho th�
 **Bảng giá** ở 10.2 là bảng tra ngày 18/11/2026 (mục "Nguồn giá và giới hạn"); chưa đổi.
 
 ## 11. Tự quyết của tệp này (ghi `LICH-SU.md`, hỏi khi duyệt)
-- **K1.** Mỗi trường một D1, cộng D1 hệ thống. Lý do ở mục 2.
+- **K1′.** Mỗi trường một Durable Object SQLite, cộng D1 hệ thống (thay K1 "mỗi trường một D1"). Lý do ở mục 2.
 - **K2.** Mất khóa khi đang mất mạng thì lưu phần của mình thành bản nháp mới, không gộp tự động. Lý do ở mục 5.2.
 - **K3.** Sai PIN 5 lần thì khóa 1 phút. Giáo viên đặt lại PIN trong 2 lần bấm.
 - **K4.** Quản trị hệ thống (công ty) không xem dữ liệu học sinh của trường, chỉ xem chỉ số ẩn danh.
@@ -363,6 +380,9 @@ Kết luận: số 12 GB / năm vẫn là **trần an toàn**. Số đo cho th�
 - **K6.** Thời hạn lưu mặc định ở bảng 7.3; trường đặt lại được.
 - **K7.** Thiếu đồng ý "tương tác" thì gửi sự kiện ẩn danh (`actor = "anon"`), bài vẫn chạy.
 - **K8.** Nội dung bài lưu ở R2 theo `rev`; D1 chỉ giữ thông tin bài và gói thay đổi chưa gộp. Lý do: bài có thể lớn, R2 rẻ và giữ được mọi `rev`.
+
+- **K9 (bản 2).** Quản trị hệ thống đầu tiên tạo bằng lệnh; người khác vào bằng link mời hết hạn 7 ngày, chưa gửi email. Lý do: chạy được trên PC không cần dịch vụ thư.
+- **K10 (bản 2).** Đăng nhập người lớn: email + mật khẩu (chủ sản phẩm chốt 22/11/2026); Google để sau.
 
 ## Nguồn giá và giới hạn (tra ngày 18/11/2026)
 - D1, giá: https://developers.cloudflare.com/d1/platform/pricing/
