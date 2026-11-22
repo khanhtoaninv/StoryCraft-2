@@ -57,7 +57,7 @@ Mọi đợt PHẢI chạy được trên máy người dùng sau `git clone`, *
 
 | # | Chỗ hở | Hậu quả nếu bỏ qua | Đề xuất |
 |---|---|---|---|
-| H1 | **K1 (mỗi trường một D1)**: theo hiểu biết hiện có, binding D1 khai báo tĩnh trong `wrangler.toml`; thêm trường mới có thể phải sửa cấu hình và triển khai lại, hoặc gọi D1 qua API REST (chậm hơn, cần khóa API). Phải kiểm lại tài liệu Cloudflare. | Tạo trường không làm được từ màn quản trị | Q1: chọn cách tách dữ liệu trường trước đợt 1 |
+| H1 | **K1 (mỗi trường một D1)**: theo hiểu biết hiện có, binding D1 khai báo tĩnh trong `wrangler.toml`; thêm trường mới có thể phải sửa cấu hình và triển khai lại, hoặc gọi D1 qua API REST (chậm hơn, cần khóa API). Chưa kiểm lại tài liệu Cloudflare. | Tạo trường không làm được từ màn quản trị | **Đã xử lý bằng Q1 (a):** Durable Object SQLite theo trường; đợt 1 mở đầu bằng kiểm tạo trường lúc chạy mà không đổi cấu hình |
 | H2 | `SPEC.md` §15 và `KE-HOACH-DUNG.md` ghi học sinh vào bằng "mã lớp + **ảnh đại diện** + PIN"; mốc 8 Q2 đã chốt **không có ảnh đại diện** | Thẻ đăng nhập và màn học sinh lệch đặc tả | Q4; ghi "Đề nghị sửa đặc tả" §15 |
 | H3 | Học sinh "chỉ vào được khi lớp đang có buổi" (KIEN-TRUC 6.2), nhưng đăng ký buổi là mốc 12 | Không có cách đo "vào lớp dưới 30 giây" | Mốc 11 dùng buổi tối giản sẵn có của bản thử (giáo viên bấm "Mở buổi" với bài bất kỳ); mốc 12 thay bằng đăng ký buổi |
 | H4 | Tài nguyên đổi từ `data:` sang `r2:<sha256>`: phải xem `course.schema.json` có chặn dạng `src` không, và tệp xuất course (§11.2 "tự đủ, kèm tài nguyên") phải nhúng lại | Xuất course từ máy chủ ra tệp thiếu ảnh | Đợt 6: xuất thì tải R2 nhúng lại `data:`; đổi schema (nếu cần) thì tăng `formatVersion` 10 → 11 kèm hàm chuyển |
