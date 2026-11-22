@@ -2,6 +2,7 @@
 // Màu, bo, khoảng lấy từ token theme; khi soạn chỉ vẽ tĩnh (không bấm được).
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { layerKind } from '../core/layerKinds';
+import { roleSize, typeOf } from '../core/typeScale';
 import type { Course, Layer, Theme } from '../core/types';
 import { LectureIcon } from './icons';
 import { assetSrc, youtubeId } from './ObjectView';
@@ -56,7 +57,9 @@ function panelCss(theme: Theme, u: number): CSSProperties {
     border: frame.border ? `${frame.border * u}px solid ${colorOf(theme, 'line')}` : undefined,
     boxShadow: shadows[frame.shadow ?? 'none'] ?? undefined,
     fontFamily: fontFamily(theme.tokens.font.body),
-    fontSize: (theme.tokens.text?.S?.pct ?? 33) * u,
+    // Đợt 26: course có thang chữ mới thì nhãn nút điều khiển theo vai trò Nhãn.
+    fontSize:
+      (typeOf(theme) ? roleSize(typeOf(theme)!, 'label') : (theme.tokens.text?.S?.pct ?? 33)) * u,
     gap: theme.tokens.space.sm * u,
     padding: theme.tokens.space.sm * u,
   };

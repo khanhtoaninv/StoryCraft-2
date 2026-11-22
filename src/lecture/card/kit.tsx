@@ -369,6 +369,8 @@ export function CardSound({
 const BOX2: [string, string][] = [
   ['.lc-face__text', '.lc-face'],
   ['.lq-opt--m .lq-opt__text', '.lq-opt--m'],
+  // Đợt 26: ô Đúng / Sai lớn theo khối chứa (trước đây 1,6 em cứng).
+  [".lq-tf[data-view='big'] .lq-tf__btn", ".lq-tf[data-view='big'] .lq-tf__btn"],
 ];
 export function useBox2(ref: RefObject<HTMLElement | null>, course: Course, cap?: number) {
   useLayoutEffect(() => {

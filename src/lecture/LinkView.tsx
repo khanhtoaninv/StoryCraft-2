@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Theme } from '../core/types';
+import { roleSize, typeOf } from '../core/typeScale';
 import { cleanWikiHtml, linkKind, wikiApiUrl, type LinkKind } from './linkRead';
 import { safeHref } from './rich';
 import { colorOf, fontFamily } from './theme';
@@ -172,6 +173,16 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
   const hostRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; href: string } | null>(null);
   const [open, setOpen] = useState<{ href: string; rect: Rect; full: boolean } | null>(null);
+  // Đợt 26: khung Link cùng thước đọc xa với chữ bài giảng. `k` = số px màn hình trên một đơn vị logic của
+  // sân khấu chứa nó (đo theo phép co `scale` của sân khấu); cỡ chữ lấy từ vai trò Nhãn / Phụ của thang.
+  const type = typeOf(theme);
+  const [k, setK] = useState(1);
+  const measureK = () => {
+    const el = hostRef.current;
+    const r = el?.getBoundingClientRect().width ?? 0;
+    const w = el?.offsetWidth ?? 0;
+    setK(w > 0 && r > 0 ? r / w : 1);
+  };
 
   const openInApp = (href: string) => {
     // Vùng phủ = khung chứa nội dung (khung bài học); lấy theo màn hình vì khung nổi vẽ ở ngoài cùng.
@@ -179,6 +190,7 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
       hostRef.current?.closest('[data-doc-link-area]') ?? hostRef.current
     )?.getBoundingClientRect();
     if (!box) return;
+    measureK();
     setMenu(null);
     setOpen({
       href,
@@ -210,14 +222,24 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
   const card = colorOf(theme, 'card');
   const line = colorOf(theme, 'line');
   const font = fontFamily(theme.tokens.font.body);
+  const kk = type ? k : 1;
+  const sizeVars = (
+    type
+      ? {
+          '--lk-k': kk,
+          '--lk-label': `${roleSize(type, 'label') * kk}px`,
+          '--lk-aux': `${roleSize(type, 'aux') * kk}px`,
+        }
+      : {}
+  ) as CSSProperties;
   const btn: CSSProperties = {
     border: `1px solid ${line}`,
-    borderRadius: 8,
+    borderRadius: 8 * kk,
     background: card,
     color: ink,
     font: 'inherit',
     fontWeight: 600,
-    padding: '6px 12px',
+    padding: `${6 * kk}px ${12 * kk}px`,
     cursor: 'pointer',
   };
   return (
@@ -237,8 +259,10 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
         // (phần lớn trang cấm nhúng); "trong app" và "hỏi" là lựa chọn người soạn đặt cho từng liên kết.
         const mode = href.startsWith('mailto:') ? 'new' : (a.dataset.open ?? 'new');
         if (mode === 'app') openInApp(href);
-        else if (mode === 'ask') setMenu({ x: e.clientX, y: e.clientY, href });
-        else openNew(href);
+        else if (mode === 'ask') {
+          measureK();
+          setMenu({ x: e.clientX, y: e.clientY, href });
+        } else openNew(href);
       }}
     >
       {children}
@@ -256,6 +280,7 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
               color: ink,
               border: `1px solid ${line}`,
               fontFamily: font,
+              ...sizeVars,
             }}
           >
             <button type="button" role="menuitem" style={btn} onClick={() => openInApp(menu.href)}>
@@ -291,6 +316,7 @@ export function DocLinkHost({ theme, children }: { theme: Theme; children: React
               color: ink,
               fontFamily: font,
               border: open.full ? undefined : `1px solid ${line}`,
+              ...sizeVars,
             }}
           >
             <div className="lt-linkframe__bar" style={{ borderBottom: `1px solid ${line}` }}>

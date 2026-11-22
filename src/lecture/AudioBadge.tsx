@@ -12,12 +12,19 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import type { Theme } from '../core/types';
+import { roleSize, typeOf } from '../core/typeScale';
 import type { AudioCtl } from './audio';
 import { LectureIcon } from './icons';
 import { colorOf, speakerColors } from './theme';
 
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 /** Chặn sự kiện trong vùng điều khiển lan ra đối tượng (bấm đối tượng làm việc của đối tượng). */
+/** Đợt 26: cỡ chữ của thanh âm (thời gian, nhãn) theo vai trò Phụ của thang; course cũ giữ 16 đơn vị. */
+function audioFont(theme: Theme | undefined, u: number): number {
+  const type = typeOf(theme);
+  return (type ? roleSize(type, 'aux') : 16) * u;
+}
+
 export const stopEvents = {
   onPointerDown: stop,
   onPointerUp: stop,
@@ -149,7 +156,13 @@ function TopCtl({
       ref={barRef}
       className="lt-top__ctl"
       data-testid="audio-ctl-host"
-      style={{ left: 0, top: 0, height: size, visibility: 'hidden', fontSize: 16 * (size / 44) }}
+      style={{
+        left: 0,
+        top: 0,
+        height: size,
+        visibility: 'hidden',
+        fontSize: 16 * (size / 44),
+      }}
       onPointerEnter={() => hold(true)}
       onPointerLeave={() => hold(false)}
       {...stopEvents}
@@ -317,7 +330,7 @@ export function AudioBadge({
       data-badge="audio"
       data-pos={pos}
       data-playing={playing ? '1' : undefined}
-      style={{ margin: 6 * u, height: size, fontSize: 16 * u }}
+      style={{ margin: 6 * u, height: size, fontSize: audioFont(theme, u) }}
       {...stopEvents}
     >
       <button
