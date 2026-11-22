@@ -2,8 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.11.7: sửa kiểm cũ `m8-su-kien` #3 (phiên 41, 22/11/2026; lệnh "Code"; ĐÃ CODE; CHƯA CHẠY LẠI)
+## Đợt 0.11.7: sửa kiểm cũ `m8-su-kien` #3 (phiên 41, 22/11/2026; lệnh "Code"; ĐÃ CODE; ĐÃ CHẠY TEST)
 - Chạy test `0.11.6`: đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652. Ca đỏ `m8-su-kien.spec.ts` #3 vì kiểm còn đòi DB bản 4; đợt 6 đã nâng lên bản 5 (kho `outbox`). Sửa kiểm: bản 5, kho `courses, events, notes, outbox, templates`. Không đổi mã ứng dụng.
+- Chạy test `0.11.7`: đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652. `m8-su-kien` #3 xanh. Đỏ một lần: `m2-editor.spec.ts:196` "Ctrl C / V / D / X chạy đúng" (dòng 203, `list[1]` lệch x, y). Chạy lại cả tệp `m2-editor` ×3: 78/78 xanh. Nghi chập chờn thời điểm khi chạy cả bộ; chưa tìm nguyên nhân.
 
 ## Đợt 0.11.6: mốc 11 đợt 5, 6, bài giảng trên máy chủ, mất mạng, tài nguyên R2 (phiên 41, 22/11/2026; lệnh "Code đợt 5,6"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier`, gói Worker (`wrangler deploy --dry-run`) sạch)
 Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 đợt 5, 6; `KIEN-TRUC.md` 4.2–4.4, 5.2. Số phiên bản: lệnh "code" thứ 6 của mốc 11 nên là `0.11.6` (kế hoạch ghi đợt 5 = `0.11.5`, đợt 6 = `0.11.6`; `0.11.5` đã dùng cho lần sửa kiểm hẹn giờ).

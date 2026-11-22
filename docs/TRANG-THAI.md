@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.11.7` (mốc 11 đợt 1–6). Chạy test `0.11.6` (22/11/2026): đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652; ca đỏ `m8-su-kien` #3 là kiểm cũ (DB bản 5, kho `outbox`), đã sửa ở `0.11.7`, **chưa chạy lại**.
+- **Phiên bản app:** `0.11.7` (mốc 11 đợt 1–6). Chạy test `0.11.6` (22/11/2026): đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652; ca đỏ `m8-su-kien` #3 là kiểm cũ, đã sửa ở `0.11.7`. Chạy test `0.11.7` (22/11/2026): đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652 (`m8-su-kien` #3 xanh; `m2-editor` "Ctrl C / V / D / X" dòng 203 đỏ một lần, chạy lại cả tệp 3 lần đều xanh 78/78: nghi chập chờn).
 - **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–6 đã code (`0.11.1`, `0.11.4`, `0.11.6`); đợt 7–9 chưa. Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.8.
 - **Việc gần nhất (phiên 41):** đợt 1–4 (API v1, đăng nhập, quản trị trường, học sinh vào lớp); đợt 5–6 `0.11.6`: bài giảng trên máy chủ (khóa sửa, chỉ xem, gói theo `seq`, bản chụp R2), hàng chờ `outbox` khi mất mạng, bản nháp K2, tài nguyên R2. Chi tiết: `LICH-SU.md` "Đợt 0.11.1–0.11.4", "Đợt 0.11.6".
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test** đợt 1–6 (lệnh "chạy test"): `npm test`, `npm run test:server` (mới: `m11-bai-giang`; `m11-cach-ly` mở rộng), `npm run test:e2e` (mới: `m11-bai-may-chu`, `m11-mat-mang`; hồi quy, gồm `m9-do-buoc` đã sửa). Rủi ro: kiểm cũ dùng IndexedDB bản 4 (nay bản 5); kiểm m11 cũ đăng nhập rồi về trang chủ (nay danh sách là của trường).
+0. Đợt 1–6 đã chạy test (`0.11.7`), xanh trừ ca `m2-editor` Ctrl C/V/D/X chập chờn (theo dõi; nếu lặp lại thì tìm nguyên nhân thời điểm).
 1. Sau khi xanh: đợt 7 `0.11.7` (Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường).
 2. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code.
 3. Còn chưa làm: P9 (mốc 12), danh sách lồng `DocBlock` (K29), K32. Hạn chế 0.7.32 giữ nguyên.
