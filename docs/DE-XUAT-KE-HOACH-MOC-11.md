@@ -1,6 +1,14 @@
 # Đề xuất kế hoạch triển khai mốc 11 · Máy chủ, trường, tài khoản
 
-**Trạng thái:** bản 1, **chờ duyệt** (22/11/2026, phiên 41). Chưa code. Các câu hỏi Q1–Q10 ở mục 5 cần chốt trước đợt liên quan.
+**Trạng thái:** bản 2, **chờ duyệt** (22/11/2026, phiên 41). Chưa code. Bản 2 áp trả lời của chủ sản phẩm: **Q1 giao cho Claude chọn** (ràng buộc: thuận với cấu trúc app hiện tại và **clone về PC chạy được**), **Q2 đồng ý email + mật khẩu**, **Q3 giao cho Claude chọn**. Q4–Q10 còn chờ chốt trước đợt liên quan.
+
+## 0. Ràng buộc mới: chạy được từ bản clone trên PC
+Mọi đợt PHẢI chạy được trên máy người dùng sau `git clone`, **không cần tài khoản Cloudflare**:
+- `npm ci`, rồi `npm run dev:server` (máy chủ giả lập Miniflare: D1 / R2 / Durable Object lưu ở `.wrangler/`), rồi `npm run dev` (app). Không bước nào cần khóa API hay mạng ngoài.
+- Có lệnh tạo dữ liệu thử một dòng (`npm run seed:server`: 2 trường, đủ 4 vai trò, vài lớp / học sinh) để dùng ngay sau khi clone.
+- Có lệnh tạo tài khoản quản trị hệ thống đầu tiên (xem Q3).
+- `README` hoặc `docs/VAN-HANH.md` ghi đúng các bước trên; kiểm trình duyệt dựng cả hai máy chủ như `playwright.config.ts` hiện nay, chạy được trên PC (Windows / macOS / Linux, không phụ thuộc đường dẫn tuyệt đối hay công cụ riêng của Linux).
+- Cloudflare thật (đợt 9) chỉ là bước **tùy chọn** thêm vào sau; nếu người dùng không triển khai thì mốc 11 vẫn nghiệm thu được trên máy.
 
 **Căn cứ:**
 - `KE-HOACH-DUNG.md`, khối "Mốc 11" (7 việc, 6 tiêu chí "Hoàn thành khi").
@@ -68,9 +76,9 @@
 
 | # | Câu hỏi | Đề xuất | Cần trước |
 |---|---|---|---|
-| Q1 | Tách dữ liệu trường (H1) | **(a)** mỗi trường một **Durable Object có SQLite** (tạo theo tên, không cần khai báo; cùng câu lệnh SQL như D1) cho dữ liệu trường + D1 `sys`; (b) giữ K1, thêm trường bằng triển khai lại; (c) một D1 chung có cột `school_id`, tách khi gần chạm giới hạn | Đợt 1 |
-| Q2 | Đăng nhập người lớn | Email + mật khẩu (PBKDF2) trước; Google để đợt sau khi có nhu cầu | Đợt 2 |
-| Q3 | Tài khoản đầu tiên | Quản trị hệ thống tạo bằng lệnh dòng lệnh (một lần); quản trị hệ thống tạo trường và mời quản trị trường bằng link mời | Đợt 2 |
+| Q1 | Tách dữ liệu trường (H1) | **ĐÃ CHỌN (a):** mỗi trường một **Durable Object có SQLite** (tạo theo tên, không phải khai báo trước trong `wrangler.toml`, nên thêm trường từ màn quản trị không cần triển khai lại) + D1 `sys` dùng chung. Lý do: (1) giữ nguyên tinh thần K1 (mỗi trường một cơ sở dữ liệu riêng, cách ly tự nhiên, xóa / xuất một trường dễ); (2) Durable Object đã có trong bản thử nên cấu trúc `wrangler` hiện tại không đổi; (3) chạy được trên Miniflare ở PC, không cần tài khoản; (4) cùng câu lệnh SQL và cùng tệp di chuyển như D1. Ghi vào `KIEN-TRUC.md` bản 2 là **K1′** (thay K1). Lớp `schoolDb(schoolId)` che cách lưu: nếu sau này đổi sang D1 thì không sửa chỗ khác. | Đợt 1 |
+| Q2 | Đăng nhập người lớn | **ĐÃ CHỐT:** email + mật khẩu (PBKDF2-SHA256); Google để sau | Đợt 2 |
+| Q3 | Tài khoản đầu tiên | **ĐÃ CHỌN:** lệnh `npm run tao-quan-tri -- <email>` (hỏi mật khẩu trên dòng lệnh, ghi vào D1 `sys`, chạy được trên PC và trên môi trường thật); quản trị hệ thống tạo trường rồi sinh link mời (hết hạn 7 ngày) cho quản trị trường; người này mời tiếp người soạn / giáo viên. Không có tài khoản mặc định, không có mật khẩu ghi trong mã | Đợt 2 |
 | Q4 | Ảnh đại diện học sinh (H2) | Không có (giữ Q2 mốc 8); thẻ in tên + mã lớp + PIN + QR | Đợt 3 |
 | Q5 | Nhập danh sách | Đọc `.xlsx` và `.csv` trong trình duyệt (thêm một thư viện đọc Excel); có tệp mẫu tải về; báo dòng lỗi trước khi lưu | Đợt 3 |
 | Q6 | QR trên thẻ chứa gì | Link `…/hoc#c=<mã lớp>&s=<id học sinh>`; không chứa PIN | Đợt 3 |
@@ -88,7 +96,8 @@ Mỗi đợt một lệnh "code", phiên bản `0.11.<n>`. Thước đo chung m�
 ### Đợt 1 · `0.11.1` · Nền máy chủ thật (M1)
 **Nội dung:**
 - Worker `api` dưới `/api/v1/*` (bản thử `/api/thu/*` giữ nguyên).
-- Tệp di chuyển có đánh số: `server/migrations/sys/0001_*.sql`, `server/migrations/sch/0001_*.sql` theo `KIEN-TRUC.md` 4.1, 4.2; trình chạy di chuyển cho mỗi kho trường (theo Q1).
+- Tệp di chuyển có đánh số: `server/migrations/sys/0001_*.sql` (D1 `sys`), `server/migrations/sch/0001_*.sql` (mỗi Durable Object trường, theo Q1) theo `KIEN-TRUC.md` 4.1, 4.2; trình chạy di chuyển tự chạy khi một trường được tạo hoặc khi Durable Object khởi động ở bản mới hơn.
+- Lệnh cho PC: `npm run seed:server` (dữ liệu thử 2 trường); kiểm "tạo trường thứ 3 lúc chạy mà không đổi `wrangler.toml`".
 - Lớp truy cập dữ liệu trường: mọi truy vấn đi qua `schoolDb(schoolId)`; không có đường nào truy vấn không qua trường.
 - Lớp kiểm quyền: một hàm `can(user, action, target)` dịch đúng bảng 7.1; mọi đường dẫn gọi nó trước khi đọc / ghi.
 - Bộ dữ liệu giả 2 trường × 5 vai trò để kiểm.
@@ -100,7 +109,7 @@ Mỗi đợt một lệnh "code", phiên bản `0.11.<n>`. Thước đo chung m�
 **Nội dung:**
 - Đăng nhập email + mật khẩu (PBKDF2-SHA256, muối riêng), đổi mật khẩu hủy mọi phiên, giới hạn số lần sai.
 - Phiên cookie `HttpOnly`, `Secure`, `SameSite=Lax`, 30 ngày; ô "Máy dùng chung": hết khi đóng trình duyệt hoặc sau 8 giờ; nút "Đăng xuất" luôn hiện ở thanh trên.
-- Tài khoản đầu tiên theo Q3; link mời (hết hạn 7 ngày) để quản trị trường, người soạn, giáo viên tự đặt mật khẩu.
+- Tài khoản đầu tiên theo Q3 (`npm run tao-quan-tri -- <email>`); link mời (hết hạn 7 ngày) để quản trị trường, người soạn, giáo viên tự đặt mật khẩu. Trên PC không gửi email thật: link mời hiện trên màn của người mời để sao chép (gửi email là việc về sau, ghi tự quyết).
 - Màn đăng nhập trong app (theo `storycraft-soft-mono`), chọn trường khi một người thuộc nhiều trường; lối "Dùng trên máy" (Q10).
 
 **Kết quả:** người lớn đăng nhập, thấy tên và vai trò ở thanh trên; chế độ cục bộ vẫn mở được.
@@ -218,8 +227,11 @@ Mỗi đợt một lệnh "code", phiên bản `0.11.<n>`. Thước đo chung m�
 - **T3.** Đưa dữ liệu lên không xóa dữ liệu trên máy. Lý do: "không được mất".
 - **T4.** Thư viện ngoài chỉ tải động ở màn dùng tới. Lý do: không làm chậm chỉ tiêu hiệu năng đã đạt.
 - **T5.** Kiểm cách ly trường chạy theo ma trận sinh từ danh sách đường dẫn. Lý do: không bỏ sót đường mới.
+- **T6.** Q1 (a): mỗi trường một Durable Object SQLite, thay K1 (mỗi trường một D1). Lý do ở Q1.
+- **T7.** Q3: tài khoản quản trị đầu tiên tạo bằng lệnh, link mời hiện trên màn (chưa gửi email). Lý do: chạy được trên PC không cần dịch vụ thư.
+- **T8.** Mốc 11 nghiệm thu trên máy (Miniflare); Cloudflare thật là bước tùy chọn ở đợt 9. Lý do: ràng buộc "clone về PC chạy được".
 
 ## 12. Điều kiện bắt đầu
 1. Mốc 10 được duyệt đóng (test đã xanh 22/11; còn kiểm tay, kiểm máy chiếu, các tự quyết chờ duyệt; "Chuẩn hóa thông số khối" chưa code: quyết làm nốt ở mốc 10 hay dời).
-2. Chốt Q1 (bắt buộc trước đợt 1), Q2–Q3 (trước đợt 2); các Q còn lại chốt trước đợt tương ứng.
-3. Duyệt phần A (`KIEN-TRUC.md` bản 2).
+2. Q1–Q3 đã chốt (xem mục 5). Các Q còn lại chốt trước đợt tương ứng: Q4–Q6 trước đợt 3, Q7 trước đợt 7, Q8 trước đợt 9, Q10 trước đợt 8.
+3. Duyệt phần A (`KIEN-TRUC.md` bản 2: K1′ thay K1; bảng `templates`; bảng `auth_sessions`, `invites`; thêm mục "chạy trên PC").
