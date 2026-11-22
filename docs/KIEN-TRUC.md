@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống StoryCraft · bản 2
 
-**Trạng thái:** bản 2, **chờ duyệt** (22/11/2026, phiên 41; phần A của mốc 11). Bản 1 đã duyệt 18/11/2026 (mốc 8). Bản 2 chỉ thay: K1 → **K1′** (mục 2, 4.2), thêm bảng `templates`, `auth_sessions`, `invites` (4.1, 4.2), mục 6.3 (tạo tài khoản đầu), mục 9.4 (chạy trên PC), K9–K10 (mục 11). Phần còn lại giữ nguyên bản 1. Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
+**Trạng thái:** bản 2, **đã duyệt** (22/11/2026, phiên 41; phần A của mốc 11). Bản 1 đã duyệt 18/11/2026 (mốc 8). Bản 2 chỉ thay: K1 → **K1′** (mục 2, 4.2), thêm bảng `templates`, `auth_sessions`, `invites` (4.1, 4.2), mục 6.3 (tạo tài khoản đầu), mục 9.4 (chạy trên PC), K9–K10 (mục 11). Phần còn lại giữ nguyên bản 1. Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
 **Căn cứ:**
 - `KE-HOACH-DUNG.md` mốc 8.
 - `DE-XUAT-KE-HOACH-MOC-8.md` bản 2 (đã duyệt; Q1–Q4 đã chốt).

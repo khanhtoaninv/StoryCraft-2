@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.7 (22/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.8 (22/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -891,7 +891,7 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 ## 11. Lưu trữ, nhập / xuất, Kho bài, Giáo trình
 
 ### 11.1 Lưu trữ
-- Trước mốc 11: lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu". **Từ mốc 11: lưu trên máy chủ** (Kho bài, Giáo trình theo trường); mất mạng khi soạn thì giữ thay đổi trên máy và gửi khi có mạng lại; bài được **tải trước** khi dạy; máy học sinh giữ câu trả lời khi mất mạng rồi gửi lại.
+- Trước mốc 11: lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu". **Từ mốc 11: lưu trên máy chủ** (lối "Dùng trên máy" vẫn còn cho tệp cũ) (Kho bài, Giáo trình theo trường); mất mạng khi soạn thì giữ thay đổi trên máy và gửi khi có mạng lại; bài được **tải trước** khi dạy; máy học sinh giữ câu trả lời khi mất mạng rồi gửi lại.
 - Lớp lưu trữ PHẢI là một giao diện thay được (chuyển sang máy chủ không sửa phần còn lại). Dữ liệu course cục bộ cũ đưa lên tài khoản không được mất.
 - **Take note** (mục 6.12) lưu ở kho riêng `notes` theo tài khoản, không thuộc dữ liệu course và không vào tệp xuất. Kho `notes` nằm trong cùng cơ sở dữ liệu trên máy (nâng bản 1 → 2 để thêm kho này; kho course giữ nguyên).
 - Danh sách course: tạo mới (chọn tỉ lệ khung, theme), mở, nhân bản, đổi tên, xóa (hỏi).
@@ -995,11 +995,12 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 
 ## 15. Tài khoản và trường (mốc 11)
 - **Tổ chức:** Trường › Khối › Lớp. **Vai trò:** quản trị trường, người soạn, giáo viên, học sinh. Phân quyền theo vai trò và theo trường; người dùng trường này không thấy dữ liệu trường khác.
-- **Đăng nhập:** giáo viên / người soạn / quản trị bằng email hoặc tài khoản trường. Học sinh bằng mã lớp + ảnh đại diện + PIN 4 số (chống chọn nhầm tên), hoặc quét QR bằng webcam. Phiên đăng nhập trên máy dùng chung phải an toàn.
-- **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** học sinh (mã lớp, ảnh đại diện, PIN, QR); gán giáo viên vào lớp.
+- **Đăng nhập:** giáo viên / người soạn / quản trị bằng email + mật khẩu (Google để sau). Tài khoản quản trị hệ thống đầu tiên tạo bằng lệnh; người khác vào bằng link mời hết hạn 7 ngày (chưa gửi email). Học sinh bằng mã lớp + chọn tên + PIN 4 số (chống chọn nhầm tên), hoặc quét QR bằng webcam; **không có ảnh đại diện**. Phiên đăng nhập trên máy dùng chung phải an toàn.
+- **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** học sinh (mã lớp, tên, PIN, QR); gán giáo viên vào lớp.
 - **Dữ liệu trên máy chủ:** bài giảng (bản gốc, `rev`, trạng thái §11.3), Kho bài, Giáo trình theo trường, tài nguyên, Take note theo tài khoản, buổi dạy, sự kiện, bản ghi. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md` (mốc 8).
 - **Bài Storyline:** loại bài riêng, xem §16c.
-- Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập.
+- Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập. Sau mốc 11 vẫn giữ lối "Dùng trên máy" (không đăng nhập, IndexedDB) để mở tệp cũ; dữ liệu không tự lên máy chủ.
+- Mốc 11 nghiệm thu trên máy chủ giả lập (clone về PC chạy được, không cần tài khoản Cloudflare); Cloudflare thật là tùy chọn.
 
 ## 16. Lớp học trực tiếp (mốc 12)
 ### 16.1 Đăng ký buổi dạy (trước giờ)

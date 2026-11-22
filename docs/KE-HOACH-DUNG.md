@@ -71,7 +71,7 @@ Nguyên tắc cho mọi mốc:
 3. **Chuẩn sự kiện học tập** `docs/SU-KIEN-HOC-TAP.md` (kiểu xAPI rút gọn): mỗi sự kiện gồm ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Danh sách hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu).
 4. **Player phát sự kiện theo chuẩn** ngay trong app hiện tại (ghi vào bộ nhớ cục bộ), để mọi đối tượng làm ở mốc 9–10 đã phát đúng khuôn.
 5. **Đồng bộ dữ liệu bài giảng:** thiết kế cách gửi chuỗi lệnh của hàm chỉnh sửa trung tâm (§1.4) lên máy chủ; xử lý khi hai người sửa cùng bài (mức tối thiểu: khóa bài khi đang có người sửa).
-6. **Danh tính:** đăng nhập giáo viên / người soạn / quản trị; học sinh vào bằng mã lớp + ảnh đại diện + PIN; phiên đăng nhập trên máy dùng chung.
+6. **Danh tính:** đăng nhập giáo viên / người soạn / quản trị; học sinh vào bằng mã lớp + chọn tên + PIN; phiên đăng nhập trên máy dùng chung.
 7. **Bảo mật và dữ liệu cá nhân:** phân quyền theo vai trò và theo trường; mã hóa khi truyền và khi lưu; thời hạn lưu từng loại dữ liệu; nhật ký ai đã xem bản ghi; vị trí lưu dữ liệu (Cloudflare không cam kết lưu tại Việt Nam: trường cần làm hồ sơ chuyển dữ liệu ra nước ngoài theo pháp luật về bảo vệ dữ liệu cá nhân).
 8. **Bản chạy thử:** một Worker + một phòng Durable Object: một giáo viên mở buổi, 3 học sinh vào bằng mã lớp, làm một câu FreeQuiz Chọn một, giáo viên thấy câu trả lời; sự kiện ghi vào cơ sở dữ liệu.
 **Hoàn thành khi:**
@@ -102,11 +102,12 @@ Nguyên tắc cho mọi mốc:
 **Hoàn thành khi:** có ít nhất 20 mẫu có sẵn phủ đủ các loại ở mục 2; chèn một mẫu Task rồi điền ô thay mất không quá 3 bước trước khi điền; xuất một Task rồi nhập vào bài khác đúng (id mới, tài nguyên đi kèm); xóa tài nguyên không dùng có hỏi; kiểm trình duyệt cho mỗi loại mẫu. Chuẩn hóa chữ: 7 điều kiểm ở SPEC §13 mục 0 đạt trên 40 mẫu Task, 40 lớp card, 4 cỡ màn.
 
 ## Mốc 11 · Máy chủ, trường, tài khoản
+> **Kế hoạch chi tiết đã duyệt (22/11/2026):** `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2 (9 đợt `0.11.1`–`0.11.9`, thước đo từng đợt) và `KIEN-TRUC.md` bản 2. Chạy được trên PC sau khi clone, không cần Cloudflare.
 **Mục tiêu:** đưa toàn bộ dữ liệu lên máy chủ; nhiều trường, nhiều người dùng, có phân quyền.
 **Làm:**
 1. Dựng Worker API, cơ sở dữ liệu, R2 theo `KIEN-TRUC.md`.
-2. **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** cho học sinh (mã lớp, ảnh đại diện, PIN, QR); gán giáo viên vào lớp.
-3. **Đăng nhập:** giáo viên / người soạn / quản trị (email hoặc tài khoản trường); học sinh bằng mã lớp + ảnh đại diện + PIN, hoặc quét QR bằng webcam.
+2. **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** cho học sinh (mã lớp, tên, PIN, QR); gán giáo viên vào lớp.
+3. **Đăng nhập:** giáo viên / người soạn / quản trị (email hoặc tài khoản trường); học sinh bằng mã lớp + chọn tên + PIN, hoặc quét QR bằng webcam.
 4. **Bài giảng trên máy chủ:** lớp lưu trữ máy chủ thay IndexedDB (§11.1); tự lưu, báo trạng thái; Kho bài, Giáo trình (§11.3, §11.5) theo trường; bài của trường dùng chung cho mọi giáo viên được phép.
    - **Bài Storyline:** tải lên tệp zip → giải nén lưu trên R2 → tự tìm tệp khởi chạy (`story.html`, `index_lms.html` hoặc `index.html`; không thấy thì báo rõ); là một loại bài trong Kho bài / Giáo trình, chọn được khi đăng ký buổi.
 5. **Take note** chuyển lên máy chủ theo tài khoản (§6.12 đã chừa lớp lưu thay được). Lesson plan chung giữ trong bài; giáo viên điều chỉnh trong Take note.

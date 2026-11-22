@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt mốc 10 và chuẩn bị mốc 11 (phiên 41, 22/11/2026; chỉ tài liệu, `version` giữ `0.10.32`)
+- Chủ sản phẩm "duyệt tất cả": **đóng mốc 10** (test xanh 22/11: 734 / 15 / 626; còn kiểm tay, máy chiếu thật và "Chuẩn hóa thông số khối" chưa code, chuyển thành việc nền, không chặn mốc 11); duyệt các tự quyết và đề nghị sửa đặc tả đang chờ của mốc 10 và mục "Mốc 11: kế hoạch triển khai bản 2".
+- Đã áp: `SPEC.md` **bản 2.8** (§15 đăng nhập email + mật khẩu, link mời, bỏ ảnh đại diện, lối "Dùng trên máy" còn sau mốc 11, nghiệm thu trên máy; §11.1 ghi chú); `KE-HOACH-DUNG.md` (bỏ ảnh đại diện, trỏ kế hoạch mốc 11); `KIEN-TRUC.md` bản 2 và `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 chuyển "đã duyệt".
+- Mốc 11 sẵn sàng: chờ lệnh "code" cho đợt `0.11.1`.
+- Dòng lịch sử: 0.10.32 · phiên 41 · duyệt mốc 10, SPEC 2.8, mốc 11 sẵn sàng · chỉ tài liệu.
+
 ## Mốc 11: kế hoạch triển khai bản 2 và `KIEN-TRUC.md` bản 2 (phiên 41, 22/11/2026; chỉ tài liệu, không code, `version` giữ `0.10.32`)
 - **Việc làm:** rà soát hiện trạng (giao diện lưu / đồng bộ đã có, thiếu đăng nhập, di chuyển có đánh số, bản lưu máy chủ, outbox, tải R2); viết `docs/DE-XUAT-KE-HOACH-MOC-11.md` (9 đợt `0.11.1`–`0.11.9`, mỗi đợt có nội dung, kết quả, thước đo đạt); viết `KIEN-TRUC.md` bản 2 (chờ duyệt). Sửa 2 kiểm trình duyệt cũ (cỡ Gọn 28,04; dòng H1 1,22); test: đơn vị 734/734, máy chủ 15/15, trình duyệt 626/626 (22/11/2026).
 - **Chủ sản phẩm chốt:** Q1 giao Claude chọn (ràng buộc: hợp cấu trúc app, clone về PC chạy được); Q2 email + mật khẩu; Q3 giao Claude chọn; "hãy tự quyết" cho Q4–Q10.
