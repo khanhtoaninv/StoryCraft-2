@@ -4,9 +4,9 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.28` (sửa 2 kiểm đỏ của `0.10.27`; Card Đọc là `0.10.27`). **Đã chạy test:** xem mục 0.
+- **Phiên bản app:** `0.10.28` (sửa 2 kiểm đỏ của `0.10.27`; Card Đọc là `0.10.27`). **Đã chạy test:** đơn vị 717/717; trình duyệt 621/623, 2 đỏ dao động (`m2-editor:196`, `m9-do-buoc` ca 7) đạt khi chạy lại riêng.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–24 đã code (`0.10.1`–`0.10.25`); còn chạy test `0.10.25`, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
-- **Việc gần nhất (phiên 39, 21/11/2026):** `0.10.22`–`0.10.25` (header chung, cỡ chữ card, phóng Block cấp 2, phóng ảnh card / Quiz, nút Submit, header soạn cùng nền + tên Task Tiêu đề 1). Đã đẩy và gộp `main` (`baf20d2`). Chi tiết: `LICH-SU.md` "Đợt 0.10.25" … "0.10.22".
+- **Việc gần nhất (phiên 39, 21/11/2026):** `0.10.22`–`0.10.28` (header, cỡ chữ card, phóng Block / ảnh, Quick menu phần card, **Card Đọc** `0.10.27`, sửa kiểm `0.10.28`). Đã đẩy và gộp `main`. Chi tiết: `LICH-SU.md` "Đợt 0.10.28" … "0.10.22".
 
 ## Việc dở dang (bước kế tiếp)
 0. **Xem tay Card Đọc** (cần khóa OpenAI để thử Gen âm / Tạo mốc), duyệt 7 tự quyết của `0.10.27`.

@@ -33,6 +33,9 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - `m10-anh-card.spec.ts` ca ảnh đầu câu Quiz: mẫu `choice-picture` không có trong thư viện nên dùng `choice-abcd` bật `parts.img`; thêm kích thước card đủ cao, vì Quiz Card tự ẩn Khung Hình (ưu tiên thấp) khi tràn (`data-hid="chip num img"` ở cỡ mặc định).
 - Không có tự quyết mới. Dòng lịch sử: 0.10.28 · phiên 39 · sửa 2 kiểm đỏ.
 
+## Kết quả chạy test `0.10.28` (phiên 39, 22/11/2026)
+- Đơn vị 717/717. Trình duyệt 621/623: 2 đỏ khác lần trước (`m2-editor.spec.ts:196` Ctrl C / V / D / X, `m9-do-buoc.spec.ts:314` ca "7. Gắn audio") **đạt khi chạy lại riêng** (15/15): dao động khi chạy song song, không liên quan Card Đọc. 2 kiểm đỏ của `0.10.27` đã đạt.
+
 ## Kết quả chạy test `0.10.27` (phiên 39, 21/11/2026)
 - Đơn vị 717/717. Trình duyệt 621/623, **2 đỏ** (đều do kiểm, chưa sửa vì chưa có lệnh "code"): (a) `m10-thu-vien.spec.ts:43` đếm mẫu "Tất cả" mong 70, thực 73 (Card Đọc thêm 3 mẫu): cập nhật số 70 → 73 và chú thích; (b) `m10-anh-card.spec.ts:88` (ca ảnh đầu câu Quiz mới tách): mẫu `choice-picture` không có trong thư viện Quiz Card (mẫu đã gom ở mốc 10 đợt 8): chọn mẫu khác có Khung Hình (hoặc bật `parts.img` ở mẫu có sẵn và giảm ảnh đáp án).
 - Đóng phiên: **chưa gộp `main`** vì kiểm đỏ (theo CLAUDE.md); nhánh phiên đã đẩy.
