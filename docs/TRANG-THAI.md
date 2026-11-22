@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.32` (đợt 29: khối nút viền / bóng, màu Auto, nhún khi bấm; chưa chạy test). Test gần nhất `0.10.31` (phiên 40): đơn vị 727/727; trình duyệt 4 tệp mốc 10 đạt 15/17, đỏ `m10-anh-card:60` (ảnh đầu câu hỏi) và `m10-header-co-chu:90` (header khi soạn), lỗi có từ trước đợt 24. Chưa chạy hồi quy trình duyệt toàn bộ.
+- **Phiên bản app:** `0.10.32` (đợt 29: khối nút viền / bóng, màu Auto, nhún khi bấm). **Đã chạy test (22/11/2026, bản gộp `main`):** đơn vị 734/734, máy chủ 15/15, trình duyệt 624/626; 2 đỏ là kiểm cũ chưa cập nhật theo đợt 24: `m10-chuan-hoa-chu-2:44` (Gọn Thân kỳ vọng 27,2, nay 28,04) và `m10-chuan-hoa-chu:129` (dòng H1 kỳ vọng 1,15, nay 1,22). Hai ca đỏ cũ `m10-anh-card:60`, `m10-header-co-chu:90` nay đạt.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–29 đã code (`0.10.1`–`0.10.32`); còn chạy test, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.7** (đã áp đề nghị của 0.10.27–0.10.32).
 - **Việc gần nhất (phiên 40, 22/11/2026):** rà soát khối và thông số; viết `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md` (màu / viền / bóng / bo theo Apple, Material, Radix; đã chốt nền trong suốt, nền hiệu lực `card` / `paper`, chỉ course mới và mẫu); `DE-XUAT-NANG-CHUAN-CHU.md`; code `0.10.27`–`0.10.31` (xem `LICH-SU.md` "Đợt 0.10.27–0.10.31"). Sau đó code `0.10.32` (Auto, viền / bóng sẵn, nhún; `LICH-SU.md` "Đợt 0.10.32").
 
 ## Việc dở dang (bước kế tiếp)
-0. **Sửa 2 ca trình duyệt đỏ** (`m10-anh-card.spec.ts:60`, `m10-header-co-chu.spec.ts:90`; chưa rõ lỗi mã hay lỗi kiểm), rồi chạy hồi quy trình duyệt toàn bộ.
+0. **Sửa 2 kiểm đỏ** (`m10-chuan-hoa-chu-2.spec.ts:44`: 27,2 → 28,04; `m10-chuan-hoa-chu.spec.ts:129`: `60 * 1.15` → `60 * 1.22`; lỗi kiểm, không phải lỗi app), rồi chạy lại.
 1. **Xem tay:** chữ Gọn / Rất gọn, "Chữ chiếu xa", cuộn khi dạy, "Tách Task tại đây", khung Link, gợi ý vai trò; header, nút Aa, phóng Block, ảnh card, nút Submit.
 2. **Kiểm máy chiếu thật** (đề xuất nâng chuẩn chữ P6.3): phiếu 10 câu, ghi vào `KIEM-THU-TAY.md`.
 3. **Chuẩn hóa thông số khối** (chưa code, chờ lệnh): 4 mức bóng hai lớp, bo đồng tâm (Apple), thang bậc bo, viền bấm được ≥ 3 : 1, lớp mờ chữ trên ảnh, lề theo bo; áp course mới, mẫu hệ thống; sau đó áp "Mẫu của tôi". Cần quyết cách xử lý mẫu tự lưu.
