@@ -128,9 +128,9 @@ Số đo nhân `autoShadowScale(s)` (0,5–2) như hiện có; màu theo §4.2. 
 | Lề trong (Q6) | Khung card / Quiz / Bài học: pad = snap(R, thang `space`), tối thiểu `space.sm`; **chỉ áp khi tạo course mới / mẫu**, token theme vẫn là giá trị gốc người soạn đổi được | Giữ bo đồng tâm dương; không đụng course cũ (theo 6.1) |
 | Chữ trên ảnh (Q8) | **Mặc định bật lớp mờ** đen 40 % dưới chữ khi chữ nằm trên ảnh; người soạn tắt được | Không đo được màu ảnh nên không bảo đảm 4,5 : 1 bằng tính toán |
 
-## 6.3 Còn mở
-- Màu mặc định của theme dùng làm nền hiệu lực ở 6.1: lấy token `color.card` hay `color.paper`? (Đề xuất `card` cho khối, `paper` cho Block gốc / trang.)
-- Mẫu "trong app" gồm cả mẫu của tôi (do người dùng lưu) hay chỉ mẫu hệ thống + dựng sẵn? (Đề xuất: chỉ hệ thống + dựng sẵn; mẫu của tôi giữ nguyên.)
+## 6.3 Chốt thêm (người dùng, phiên 40)
+- **Màu nền hiệu lực khi nền rỗng (tự quyết):** `color.card` cho khối (Text, Hình, Nút, card, ô đáp án…); `color.paper` cho Block gốc, trang và layer. Lý do: `card` là màu mặt khối của theme (đã là nền mặc định của Nút, Audio, Icon), `paper` là nền trang nên khối không nền hòa vào trang.
+- **Phạm vi mẫu:** hiện chỉ áp cho **mẫu hệ thống và mẫu dựng sẵn**. **Sau khi chức năng được cập nhật, áp cả "Mẫu của tôi"** (mẫu tự lưu): tức khi mở / chèn mẫu tự lưu thì chuẩn hóa như khối mới, kể cả mẫu đã lưu trước đó. Cách xử lý chi tiết (tự động hay hỏi, giữ chỉnh tay) để quyết khi làm đợt đó.
 
 ## 7. Nguồn
 - Apple, WWDC25 "Get to know the new design system": https://developer.apple.com/videos/play/wwdc2025/356/
