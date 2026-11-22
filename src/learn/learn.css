@@ -1,0 +1,94 @@
+/* Màn học sinh vào lớp (mốc 11 đợt 4). Lớp UI của app: chỉ dùng token UI (SPEC §1.2, §9). */
+.learn {
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--ui-space-6) var(--ui-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-bg);
+}
+.learn__h {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.learn__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
+}
+.learn__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  font-size: var(--ui-size-lg);
+}
+.learn__input {
+  font: inherit;
+  font-size: 28px;
+  letter-spacing: 0.25em;
+  text-align: center;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-borderStrong);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.learn__input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.learn__row {
+  display: flex;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.learn__names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--ui-space-2);
+}
+.learn__name {
+  font: inherit;
+  font-size: var(--ui-size-lg);
+  min-height: 48px;
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.learn__name:hover {
+  background: var(--ui-surfaceHover);
+}
+.learn__name:focus-visible {
+  outline: 2px solid var(--ui-focus);
+}
+.learn__msg {
+  margin: 0;
+  color: var(--ui-danger);
+  font-size: var(--ui-size-lg);
+}
+.learn__muted {
+  color: var(--ui-textMuted);
+}
+.learn__video {
+  width: 100%;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+}
+.learn__big {
+  font-size: 20px;
+  font-weight: 600;
+}

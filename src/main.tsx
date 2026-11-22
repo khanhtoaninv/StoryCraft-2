@@ -8,8 +8,17 @@ import './ui/base.css';
 import { App } from './app/App';
 
 const root = createRoot(document.getElementById('root')!);
-// Màn thử máy chủ (#/thu/…, mốc 8 đợt 4, gỡ ở mốc 12) tải mã riêng bằng import động.
-if (location.hash.startsWith('#/thu')) {
+// Màn học sinh (#/hoc, mốc 11 đợt 4) và màn thử máy chủ (#/thu/…, mốc 8 đợt 4, gỡ ở mốc 12) tải mã
+// riêng bằng import động: không kéo theo trình soạn (KIEN-TRUC 3).
+if (location.hash.startsWith('#/hoc')) {
+  void import('./learn/LearnApp').then(({ LearnApp }) =>
+    root.render(
+      <StrictMode>
+        <LearnApp />
+      </StrictMode>,
+    ),
+  );
+} else if (location.hash.startsWith('#/thu')) {
   void import('./thu/ThuApp').then(({ ThuApp }) =>
     root.render(
       <StrictMode>

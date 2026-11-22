@@ -1,0 +1,913 @@
+// Quản trị trường (mốc 11 đợt 3, SPEC §15): khối, lớp, tài khoản (mời / nhập từ Excel), học sinh (nhập
+// từ Excel, đặt lại PIN trong 2 lần bấm, in thẻ đăng nhập). Mọi thao tác xóa đều hỏi (SPEC §8.8).
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
+import { checkStaffRows, checkStudentNames, type RowError } from '../core/rosterRules';
+import { confirmDialog, toast } from '../ui/overlay';
+import { NeedLogin, Shell, showInviteLinks } from './AccountShell';
+import { go } from './accountRoutes';
+import { setCardJob } from './cardsState';
+import {
+  downloadCsv,
+  readTable,
+  STAFF_TEMPLATE,
+  staffRowsFrom,
+  STUDENT_TEMPLATE,
+  studentNamesFrom,
+} from './rosterImport';
+
+interface School {
+  id: string;
+  name: string;
+  roles: SchoolRole[];
+}
+interface Grade {
+  id: string;
+  name: string;
+}
+interface Klass {
+  id: string;
+  name: string;
+  gradeId: string | null;
+  joinCode: string;
+  students: number;
+  teachers: string[];
+  live: boolean;
+}
+interface Member {
+  id: string;
+  email: string;
+  name: string;
+  roles: SchoolRole[];
+  classes: string[];
+}
+interface Invite {
+  email: string;
+  name: string;
+  role: SchoolRole;
+  expiresAt: number;
+}
+export interface Student {
+  id: string;
+  name: string;
+  locked: boolean;
+}
+interface Made {
+  id: string;
+  name: string;
+  pin: string;
+}
+
+const errorsOf = (r: { extra: Record<string, unknown> }) =>
+  (r.extra.errors as RowError[] | undefined) ?? [];
+
+/** Lấy dữ liệu một đường GET, kèm hàm tải lại. */
+function useGet<T>(path: string | null) {
+  const [data, setData] = useState<T | null>(null);
+  const [err, setErr] = useState<{ status: number; message: string } | null>(null);
+  const load = useCallback(() => {
+    if (!path) return;
+    void api<T>('GET', path).then((r) => {
+      if (r.ok) {
+        setData(r.data);
+        setErr(null);
+      } else setErr({ status: r.status, message: r.message });
+    });
+  }, [path]);
+  useEffect(load, [load]);
+  return { data, err, load };
+}
+
+function Denied({ title, message }: { title: string; message?: string }) {
+  return (
+    <Shell title={title}>
+      <p className="acc-msg" data-testid="denied">
+        {message ?? 'Bạn không có quyền mở trang này.'}
+      </p>
+    </Shell>
+  );
+}
+
+export function SchoolAdmin({ sid }: { sid: string }) {
+  return <NeedLogin title="Quản trị trường">{() => <SchoolAdminIn sid={sid} />}</NeedLogin>;
+}
+
+function SchoolAdminIn({ sid }: { sid: string }) {
+  const school = useGet<School>(`/schools/${sid}`);
+  const [tab, setTab] = useState<'classes' | 'staff'>('classes');
+  if (school.err) return <Denied title="Quản trị trường" message={school.err.message} />;
+  if (!school.data) return <Shell title="Quản trị trường">Đang tải…</Shell>;
+  if (!school.data.roles.includes('school_admin')) return <Denied title={school.data.name} />;
+  return (
+    <Shell title={`Quản trị trường: ${school.data.name}`}>
+      <div className="acc-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'classes'}
+          className="acc-tab"
+          onClick={() => setTab('classes')}
+        >
+          Khối và lớp
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'staff'}
+          className="acc-tab"
+          onClick={() => setTab('staff')}
+        >
+          Tài khoản
+        </button>
+      </div>
+      {tab === 'classes' ? <ClassesTab sid={sid} /> : <StaffTab sid={sid} />}
+    </Shell>
+  );
+}
+
+function ClassesTab({ sid }: { sid: string }) {
+  const grades = useGet<Grade[]>(`/schools/${sid}/grades`);
+  const classes = useGet<Klass[]>(`/schools/${sid}/classes`);
+  const members = useGet<Member[]>(`/schools/${sid}/members`);
+  const [gradeName, setGradeName] = useState('');
+  const [className, setClassName] = useState('');
+  const [gradeId, setGradeId] = useState('');
+  const names = new Map((members.data ?? []).map((m) => [m.id, m.name]));
+  const gradeOf = new Map((grades.data ?? []).map((g) => [g.id, g.name]));
+
+  const addGrade = async (e: FormEvent) => {
+    e.preventDefault();
+    const r = await api('POST', `/schools/${sid}/grades`, { name: gradeName });
+    if (!r.ok) return toast(r.message, 'error');
+    setGradeName('');
+    grades.load();
+  };
+  const removeGrade = async (g: Grade) => {
+    const ok = await confirmDialog({
+      title: `Xóa khối "${g.name}"?`,
+      body: 'Các lớp của khối vẫn giữ, chỉ không còn thuộc khối nào.',
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    await api('DELETE', `/schools/${sid}/grades/${g.id}`);
+    grades.load();
+    classes.load();
+  };
+  const addClass = async (e: FormEvent) => {
+    e.preventDefault();
+    const r = await api<Klass>('POST', `/schools/${sid}/classes`, {
+      name: className,
+      gradeId: gradeId || null,
+    });
+    if (!r.ok) return toast(r.message, 'error');
+    setClassName('');
+    toast(`Đã tạo lớp ${r.data.name}, mã lớp ${r.data.joinCode}.`);
+    classes.load();
+  };
+  const removeClass = async (c: Klass) => {
+    const ok = await confirmDialog({
+      title: `Xóa lớp "${c.name}"?`,
+      body: 'Lớp bị xóa hẳn, không khôi phục được.',
+      items: [`${c.students} học sinh của lớp bị xóa`, `Mã lớp ${c.joinCode} không dùng được nữa`],
+      confirmLabel: 'Xóa lớp',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    const r = await api('DELETE', `/schools/${sid}/classes/${c.id}`);
+    if (!r.ok) return toast(r.message, 'error');
+    classes.load();
+  };
+  const setGrade = async (c: Klass, g: string) => {
+    await api('PATCH', `/schools/${sid}/classes/${c.id}`, { gradeId: g || null });
+    classes.load();
+  };
+
+  return (
+    <>
+      <section className="acc-card">
+        <h2 className="acc-h2">Khối</h2>
+        <div className="acc-chips">
+          {(grades.data ?? []).map((g) => (
+            <span key={g.id} className="acc-chip">
+              {g.name}
+              <button
+                type="button"
+                className="acc-chip__x"
+                aria-label={`Xóa khối ${g.name}`}
+                onClick={() => void removeGrade(g)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+        <form className="acc-inline" onSubmit={(e) => void addGrade(e)}>
+          <input
+            className="ui-input"
+            aria-label="Tên khối mới"
+            placeholder="Khối 3"
+            value={gradeName}
+            onChange={(e) => setGradeName(e.target.value)}
+            required
+          />
+          <button type="submit" className="ui-btn ui-btn--line">
+            Thêm khối
+          </button>
+        </form>
+      </section>
+      <section className="acc-card">
+        <h2 className="acc-h2">Lớp</h2>
+        <form className="acc-inline" onSubmit={(e) => void addClass(e)}>
+          <input
+            className="ui-input"
+            aria-label="Tên lớp mới"
+            placeholder="3A"
+            value={className}
+            onChange={(e) => setClassName(e.target.value)}
+            required
+          />
+          <select
+            className="ui-input"
+            aria-label="Khối của lớp mới"
+            value={gradeId}
+            onChange={(e) => setGradeId(e.target.value)}
+          >
+            <option value="">(Không thuộc khối)</option>
+            {(grades.data ?? []).map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="ui-btn ui-btn--primary">
+            Thêm lớp
+          </button>
+        </form>
+        <table className="acc-table" data-testid="classes-table">
+          <thead>
+            <tr>
+              <th>Lớp</th>
+              <th>Khối</th>
+              <th>Mã lớp</th>
+              <th>Học sinh</th>
+              <th>Giáo viên</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {(classes.data ?? []).map((c) => (
+              <tr key={c.id} data-testid="class-row">
+                <td>
+                  <a href={`#/truong/${sid}/lop/${c.id}`}>{c.name}</a>
+                </td>
+                <td>
+                  <select
+                    className="ui-input"
+                    aria-label={`Khối của lớp ${c.name}`}
+                    value={c.gradeId ?? ''}
+                    onChange={(e) => void setGrade(c, e.target.value)}
+                  >
+                    <option value="">—</option>
+                    {(grades.data ?? []).map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {gradeOf.get(g.id)}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="acc-code">{c.joinCode}</td>
+                <td>{c.students}</td>
+                <td>{c.teachers.map((t) => names.get(t) ?? '?').join(', ') || '—'}</td>
+                <td className="acc-actions">
+                  <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/lop/${c.id}`}>
+                    Học sinh
+                  </a>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--danger-line"
+                    onClick={() => void removeClass(c)}
+                  >
+                    Xóa
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
+  );
+}
+
+/** Bảng xem trước khi nhập: dòng lỗi tô đỏ, có số dòng theo tệp. */
+function Preview({
+  cols,
+  rows,
+  lines,
+  errors,
+}: {
+  cols: string[];
+  rows: string[][];
+  lines: number[];
+  errors: RowError[];
+}) {
+  const bad = new Map(errors.map((e) => [e.row, e.message]));
+  return (
+    <div className="acc-preview" data-testid="import-preview">
+      {errors.length > 0 && (
+        <p className="acc-msg" role="alert" data-testid="import-errors">
+          {errors.length} dòng lỗi, chưa lưu gì. Sửa tệp rồi chọn lại:
+        </p>
+      )}
+      <table className="acc-table">
+        <thead>
+          <tr>
+            <th>Dòng</th>
+            {cols.map((c) => (
+              <th key={c}>{c}</th>
+            ))}
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr
+              key={i}
+              className={bad.has(lines[i]) ? 'acc-bad' : undefined}
+              data-testid="preview-row"
+            >
+              <td className="acc-muted">{lines[i]}</td>
+              {r.map((c, j) => (
+                <td key={j}>{c}</td>
+              ))}
+              <td className="acc-bad__msg">{bad.get(lines[i]) ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function StaffTab({ sid }: { sid: string }) {
+  const members = useGet<Member[]>(`/schools/${sid}/members`);
+  const invites = useGet<Invite[]>(`/schools/${sid}/invites`);
+  const classes = useGet<Klass[]>(`/schools/${sid}/classes`);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<SchoolRole>('teacher');
+  const [preview, setPreview] = useState<{
+    rows: { name: string; email: string; role: string }[];
+    lines: number[];
+    errors: RowError[];
+  } | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const classNames = new Map((classes.data ?? []).map((c) => [c.id, c.name]));
+
+  const sendInvites = async (rows: { name: string; email: string; role: string }[]) => {
+    const r = await api<{ invites: { name: string; email: string; token: string }[] }>(
+      'POST',
+      `/schools/${sid}/invites`,
+      { rows },
+    );
+    if (!r.ok) {
+      toast(errorsOf(r)[0]?.message ?? r.message, 'error');
+      return false;
+    }
+    invites.load();
+    await showInviteLinks(r.data.invites);
+    return true;
+  };
+  const inviteOne = async (e: FormEvent) => {
+    e.preventDefault();
+    if (await sendInvites([{ name, email, role }])) {
+      setName('');
+      setEmail('');
+    }
+  };
+  const pick = async (f: File) => {
+    try {
+      const t = staffRowsFrom(await readTable(f));
+      if (t.missing.length)
+        return toast(`Tệp thiếu cột: ${t.missing.join(', ')} (dòng tiêu đề).`, 'error');
+      setPreview({
+        rows: t.rows,
+        lines: t.lines,
+        errors: checkStaffRows(t.rows).errors.map((x) => ({ ...x, row: t.lines[x.row - 1] })),
+      });
+    } catch (err) {
+      toast((err as Error).message || 'Không đọc được tệp.', 'error');
+    }
+  };
+  const remove = async (m: Member) => {
+    const ok = await confirmDialog({
+      title: `Gỡ ${m.name} khỏi trường?`,
+      body: 'Tài khoản vẫn còn, chỉ không còn thuộc trường này và không dạy lớp nào của trường.',
+      confirmLabel: 'Gỡ',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    const r = await api('DELETE', `/schools/${sid}/members/${m.id}`);
+    if (!r.ok) return toast(r.message, 'error');
+    members.load();
+  };
+
+  return (
+    <>
+      <section className="acc-card">
+        <h2 className="acc-h2">Người trong trường</h2>
+        <table className="acc-table" data-testid="members-table">
+          <thead>
+            <tr>
+              <th>Họ tên</th>
+              <th>Email</th>
+              <th>Vai trò</th>
+              <th>Dạy lớp</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {(members.data ?? []).map((m) => (
+              <tr key={m.id}>
+                <td>{m.name}</td>
+                <td>{m.email}</td>
+                <td>{m.roles.map((r) => ROLE_NAME[r]).join(', ')}</td>
+                <td>{m.classes.map((c) => classNames.get(c) ?? '?').join(', ') || '—'}</td>
+                <td className="acc-actions">
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--danger-line"
+                    onClick={() => void remove(m)}
+                  >
+                    Gỡ khỏi trường
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {(invites.data ?? []).length > 0 && (
+          <>
+            <h3 className="acc-h3">Đang chờ nhận lời mời</h3>
+            <ul className="acc-list" data-testid="pending-invites">
+              {invites.data!.map((i) => (
+                <li key={i.email + i.role}>
+                  {i.name} · {i.email} · {ROLE_NAME[i.role]}{' '}
+                  <span className="acc-muted">
+                    (hết hạn {new Date(i.expiresAt).toLocaleDateString('vi-VN')})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+      <section className="acc-card">
+        <h2 className="acc-h2">Mời người vào trường</h2>
+        <form className="acc-inline" onSubmit={(e) => void inviteOne(e)}>
+          <input
+            className="ui-input"
+            aria-label="Họ tên người được mời"
+            placeholder="Họ tên"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <input
+            className="ui-input"
+            type="email"
+            aria-label="Email người được mời"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <select
+            className="ui-input"
+            aria-label="Vai trò"
+            value={role}
+            onChange={(e) => setRole(e.target.value as SchoolRole)}
+          >
+            {(Object.keys(ROLE_NAME) as SchoolRole[]).map((r) => (
+              <option key={r} value={r}>
+                {ROLE_NAME[r]}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="ui-btn ui-btn--primary">
+            Tạo link mời
+          </button>
+        </form>
+        <div className="acc-inline">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => file.current?.click()}
+          >
+            Nhập danh sách giáo viên (Excel / CSV)…
+          </button>
+          <button
+            type="button"
+            className="acc-link"
+            onClick={() => downloadCsv('mau-giao-vien.csv', STAFF_TEMPLATE)}
+          >
+            Tải tệp mẫu
+          </button>
+          <input
+            ref={file}
+            type="file"
+            hidden
+            accept=".xlsx,.csv"
+            data-testid="staff-file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void pick(f);
+            }}
+          />
+        </div>
+        {preview && (
+          <>
+            <Preview
+              cols={['Họ tên', 'Email', 'Vai trò']}
+              rows={preview.rows.map((r) => [r.name, r.email, r.role || 'Giáo viên'])}
+              lines={preview.lines}
+              errors={preview.errors}
+            />
+            <div className="acc-row">
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                disabled={preview.errors.length > 0 || !preview.rows.length}
+                onClick={() => void sendInvites(preview.rows).then((ok) => ok && setPreview(null))}
+              >
+                Tạo {preview.rows.length} link mời
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                onClick={() => setPreview(null)}
+              >
+                Bỏ
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** Mở trang in thẻ cho các học sinh vừa có PIN mới. */
+function printCards(schoolName: string, className: string, joinCode: string, students: Made[]) {
+  setCardJob({ schoolName, className, joinCode, students });
+  go('#/the');
+}
+
+/** Bảng học sinh của một lớp: dùng ở trang lớp (quản trị trường) và Lớp của tôi (giáo viên). */
+export function StudentTable({
+  sid,
+  schoolName,
+  manage,
+  data,
+  reload,
+}: {
+  sid: string;
+  schoolName: string;
+  manage: boolean;
+  data: { classId: string; className: string; joinCode: string; students: Student[] };
+  reload: () => void;
+}) {
+  const [fresh, setFresh] = useState<Record<string, string>>({});
+  // Đặt lại PIN (K3): bấm "Đặt lại PIN" rồi "Đặt lại" trong hộp hỏi = 2 lần bấm; PIN mới hiện ngay.
+  const resetPin = async (s: Student) => {
+    const ok = await confirmDialog({
+      title: `Đặt lại PIN cho ${s.name}?`,
+      body: 'PIN cũ không dùng được nữa. PIN mới hiện ngay để đọc cho học sinh hoặc in thẻ.',
+      confirmLabel: 'Đặt lại',
+    });
+    if (!ok.ok) return;
+    const r = await api<Made>('POST', `/schools/${sid}/students/${s.id}/pin`);
+    if (!r.ok) return toast(r.message, 'error');
+    setFresh((f) => ({ ...f, [s.id]: r.data.pin }));
+    reload();
+  };
+  const rename = async (s: Student) => {
+    const d = await confirmDialog({
+      title: 'Đổi tên học sinh',
+      input: { label: 'Họ tên', value: s.name },
+      confirmLabel: 'Lưu',
+    });
+    if (!d.ok) return;
+    const r = await api('PATCH', `/schools/${sid}/students/${s.id}`, { name: d.value });
+    if (!r.ok) return toast(r.message, 'error');
+    reload();
+  };
+  const remove = async (s: Student) => {
+    const ok = await confirmDialog({
+      title: `Xóa học sinh ${s.name}?`,
+      body: 'Học sinh bị xóa khỏi lớp, không khôi phục được.',
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    await api('DELETE', `/schools/${sid}/students/${s.id}`);
+    reload();
+  };
+  const reprintAll = async () => {
+    const ok = await confirmDialog({
+      title: `In lại thẻ cả lớp ${data.className}?`,
+      body: 'PIN chỉ lưu dạng băm nên không đọc lại được: in lại là đặt PIN mới cho cả lớp. PIN cũ hết dùng được.',
+      confirmLabel: 'Đặt PIN mới và in',
+    });
+    if (!ok.ok) return;
+    const r = await api<{ students: Made[] }>(
+      'POST',
+      `/schools/${sid}/classes/${data.classId}/pins`,
+    );
+    if (!r.ok) return toast(r.message, 'error');
+    printCards(schoolName, data.className, data.joinCode, r.data.students);
+  };
+  const freshList = data.students
+    .filter((s) => fresh[s.id])
+    .map((s) => ({ ...s, pin: fresh[s.id] }));
+
+  return (
+    <section className="acc-card">
+      <div className="acc-row acc-row--between">
+        <h2 className="acc-h2">
+          Học sinh ({data.students.length}) · mã lớp{' '}
+          <span className="acc-code">{data.joinCode}</span>
+        </h2>
+        <span className="acc-row">
+          {freshList.length > 0 && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => printCards(schoolName, data.className, data.joinCode, freshList)}
+            >
+              In thẻ PIN mới ({freshList.length})
+            </button>
+          )}
+          {data.students.length > 0 && (
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => void reprintAll()}>
+              In lại thẻ cả lớp…
+            </button>
+          )}
+        </span>
+      </div>
+      <table className="acc-table" data-testid="students-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Họ tên</th>
+            <th>PIN</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {data.students.map((s, i) => (
+            <tr key={s.id} data-testid="student-row">
+              <td className="acc-muted">{i + 1}</td>
+              <td>{s.name}</td>
+              <td>
+                {fresh[s.id] ? (
+                  <b className="acc-code" data-testid="new-pin">
+                    {fresh[s.id]}
+                  </b>
+                ) : s.locked ? (
+                  <span className="acc-warn">Đang khóa 1 phút</span>
+                ) : (
+                  <span className="acc-muted">••••</span>
+                )}
+              </td>
+              <td className="acc-actions">
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => void resetPin(s)}
+                >
+                  Đặt lại PIN
+                </button>
+                {manage && (
+                  <>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      onClick={() => void rename(s)}
+                    >
+                      Đổi tên
+                    </button>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--danger-line"
+                      onClick={() => void remove(s)}
+                    >
+                      Xóa
+                    </button>
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function ClassPage({ sid, cid }: { sid: string; cid: string }) {
+  return <NeedLogin title="Lớp">{() => <ClassPageIn sid={sid} cid={cid} />}</NeedLogin>;
+}
+
+function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
+  const school = useGet<School>(`/schools/${sid}`);
+  const list = useGet<{
+    classId: string;
+    className: string;
+    joinCode: string;
+    students: Student[];
+  }>(`/schools/${sid}/classes/${cid}/students`);
+  const members = useGet<Member[]>(`/schools/${sid}/members`);
+  const classes = useGet<Klass[]>(`/schools/${sid}/classes`);
+  const [preview, setPreview] = useState<{
+    names: string[];
+    lines: number[];
+    errors: RowError[];
+  } | null>(null);
+  const [one, setOne] = useState('');
+  const [teachers, setTeachers] = useState<string[] | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const cls = classes.data?.find((c) => c.id === cid);
+  const chosen = teachers ?? cls?.teachers ?? [];
+
+  if (school.err || list.err)
+    return <Denied title="Lớp" message={(school.err ?? list.err)!.message} />;
+  if (!school.data || !list.data) return <Shell title="Lớp">Đang tải…</Shell>;
+  if (!school.data.roles.includes('school_admin')) return <Denied title="Lớp" />;
+  const data = list.data;
+  const existing = data.students.map((s) => s.name);
+
+  const save = async (names: string[]) => {
+    const r = await api<{ students: Made[] }>('POST', `/schools/${sid}/classes/${cid}/students`, {
+      names,
+    });
+    if (!r.ok) {
+      const errs = errorsOf(r);
+      // Máy chủ đánh số theo thứ tự trong danh sách; đổi sang số dòng của tệp.
+      if (errs.length && preview)
+        setPreview({
+          ...preview,
+          errors: errs.map((x) => ({ ...x, row: preview.lines[x.row - 1] ?? x.row })),
+        });
+      toast(errs[0]?.message ?? r.message, 'error');
+      return;
+    }
+    setPreview(null);
+    setOne('');
+    list.load();
+    classes.load();
+    const n = r.data.students.length;
+    const p = await confirmDialog({
+      title: `Đã thêm ${n} học sinh`,
+      body: 'PIN chỉ hiện một lần lúc này. In thẻ đăng nhập ngay để phát cho học sinh.',
+      confirmLabel: `In ${n} thẻ`,
+      cancelLabel: 'Để sau',
+    });
+    if (p.ok) printCards(school.data!.name, data.className, data.joinCode, r.data.students);
+  };
+  const pick = async (f: File) => {
+    try {
+      const t = studentNamesFrom(await readTable(f));
+      if (!t.names.length) return toast('Tệp không có dòng nào.', 'error');
+      setPreview({ ...t, errors: checkStudentNames(t.names, existing, t.lines) });
+    } catch (err) {
+      toast((err as Error).message || 'Không đọc được tệp.', 'error');
+    }
+  };
+  const saveTeachers = async () => {
+    const r = await api('PUT', `/schools/${sid}/classes/${cid}/teachers`, { userIds: chosen });
+    if (!r.ok) return toast(r.message, 'error');
+    toast('Đã lưu giáo viên của lớp.');
+    setTeachers(null);
+    classes.load();
+  };
+  const teacherList = (members.data ?? []).filter((m) => m.roles.includes('teacher'));
+
+  return (
+    <Shell title={`Lớp ${data.className}`}>
+      <p>
+        <a href={`#/truong/${sid}`}>← {school.data.name}</a>
+      </p>
+      <section className="acc-card">
+        <h2 className="acc-h2">Giáo viên dạy lớp</h2>
+        {teacherList.length ? (
+          <div className="acc-chips" data-testid="class-teachers">
+            {teacherList.map((m) => (
+              <label key={m.id} className="ui-check acc-check">
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(m.id)}
+                  onChange={(e) =>
+                    setTeachers(
+                      e.target.checked ? [...chosen, m.id] : chosen.filter((x) => x !== m.id),
+                    )
+                  }
+                />
+                <span>{m.name}</span>
+              </label>
+            ))}
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={teachers === null}
+              onClick={() => void saveTeachers()}
+            >
+              Lưu
+            </button>
+          </div>
+        ) : (
+          <p className="acc-muted">Trường chưa có giáo viên. Mời ở thẻ "Tài khoản".</p>
+        )}
+      </section>
+      <section className="acc-card">
+        <h2 className="acc-h2">Thêm học sinh</h2>
+        <form
+          className="acc-inline"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save([one]);
+          }}
+        >
+          <input
+            className="ui-input"
+            aria-label="Họ tên học sinh mới"
+            placeholder="Họ tên"
+            value={one}
+            onChange={(e) => setOne(e.target.value)}
+            required
+          />
+          <button type="submit" className="ui-btn ui-btn--line">
+            Thêm
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            onClick={() => file.current?.click()}
+          >
+            Nhập từ Excel / CSV…
+          </button>
+          <button
+            type="button"
+            className="acc-link"
+            onClick={() => downloadCsv('mau-hoc-sinh.csv', STUDENT_TEMPLATE)}
+          >
+            Tải tệp mẫu
+          </button>
+          <input
+            ref={file}
+            type="file"
+            hidden
+            accept=".xlsx,.csv"
+            data-testid="students-file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void pick(f);
+            }}
+          />
+        </form>
+        {preview && (
+          <>
+            <Preview
+              cols={['Họ tên']}
+              rows={preview.names.map((n) => [n])}
+              lines={preview.lines}
+              errors={preview.errors}
+            />
+            <div className="acc-row">
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                disabled={preview.errors.length > 0}
+                onClick={() => void save(preview.names)}
+                data-testid="import-save"
+              >
+                Lưu {preview.names.length} học sinh
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                onClick={() => setPreview(null)}
+              >
+                Bỏ
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+      <StudentTable sid={sid} schoolName={school.data.name} manage data={data} reload={list.load} />
+    </Shell>
+  );
+}

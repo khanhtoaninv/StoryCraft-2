@@ -90,6 +90,8 @@
 | Tài nguyên kho công ty | `company_assets(hash, name, kind, size, mime, tags, created_by, created_at)` | PK `hash` | Mọi người dùng đã đăng nhập |
 | Phiên đăng nhập | `auth_sessions(id, user_id, created_at, expires_at, shared_device)`; `id` là mã ngẫu nhiên, chỉ lưu băm | PK `id`; chỉ mục `user_id` | Hệ thống (không ai xem) |
 | Lời mời | `invites(token_hash, school_id, role, email, created_by, expires_at, used_at)`; hết hạn 7 ngày, dùng một lần | PK `token_hash` | Người mời (quản trị trường, quản trị hệ thống) |
+| Mã lớp (bản 2, mốc 11) | `join_codes(code, school_id, class_id)`: học sinh chỉ nhập mã, máy chủ tìm ra trường và lớp; giữ mã 6 số duy nhất trên mọi trường | PK `code` | Hệ thống (không ai xem) |
+| Mẫu của công ty (bản 2) | `company_templates(id, kind, name, tags, version, data, updated_at)` | PK `id` | Mọi người dùng đã đăng nhập |
 | Game | `games(id, name, version, content_schema, runs_on)` | PK `id` | Mọi người dùng đã đăng nhập |
 | Nội dung game theo bài | `game_contents(id, game_id, course_origin, data, updated_by, updated_at)` | PK `id`; chỉ mục (`course_origin`, `game_id`) | Mọi người dùng đã đăng nhập; sửa: quản trị hệ thống + người được giao |
 
@@ -99,7 +101,8 @@
 |---|---|---|---|
 | Khối | `grades(id, name, sort)` | PK `id` | Mọi thành viên trường |
 | Lớp | `classes(id, grade_id, name, school_year, join_code)`; `join_code` là mã lớp 6 số, cố định theo năm học | PK `id`; UNIQUE `join_code` | Mọi thành viên trường |
-| Học sinh | `students(id, class_id, display_name, pin_hash, pin_fail, pin_locked_until, status)` | PK `id`; chỉ mục `class_id` | Giáo viên dạy lớp đó; quản trị trường |
+| Học sinh | `students(id, class_id, display_name, pin_hash, pin_fail, pin_locked_until, status)`; `pin_hash` = `pbkdf2$<vòng>$<muối>$<băm>` | PK `id`; chỉ mục `class_id` | Giáo viên dạy lớp đó; quản trị trường |
+| Vào buổi (bản 2, mốc 11) | `joins(token_hash, session_id, student_id, at)`: mã vào buổi của học sinh, chỉ lưu băm | PK `token_hash`; chỉ mục `session_id` | Hệ thống (không ai xem) |
 | Giáo viên ↔ lớp | `class_teachers(class_id, user_id)` | PK cả hai cột | Quản trị trường; giáo viên đó |
 | Bài giảng | `courses(id, origin_id, rev, title, status, owner_id, r2_key, last_seq, updated_at, from_id)`. Nội dung JSON nằm ở R2 `courses/<id>/<rev>.json` | PK `id`; chỉ mục `origin_id`, `status` | Người soạn, giáo viên của trường. Nháp: chủ bài + người được chia sẻ |
 | Gói thay đổi | `course_packs(course_id, seq, label, patches, by, at)` | PK (`course_id`, `seq`) | Chủ bài (dùng để đồng bộ, không phải để xem) |

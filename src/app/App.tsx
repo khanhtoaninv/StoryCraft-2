@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
@@ -6,6 +6,12 @@ import { eventSink, notes, storage, store, useEditor } from './ctx';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
+import { parseAccountHash, type AccountRoute } from './accountRoutes';
+
+// Màn tài khoản / quản trị trường (mốc 11) tải riêng khi mở.
+const AccountPages = lazy(() =>
+  import('./AccountPages').then((m) => ({ default: m.AccountPages })),
+);
 import './app.css';
 
 /** Course đang mở nằm trên địa chỉ (#/c/<id>) để tải lại trang vẫn mở đúng course. */
@@ -18,6 +24,9 @@ export function App() {
   useState(initMotion);
   const [route, setRoute] = useState<string | null>(idFromHash);
   const [playId, setPlayId] = useState<string | null>(playFromHash);
+  const [account, setAccount] = useState<AccountRoute | null>(() =>
+    parseAccountHash(location.hash),
+  );
   const openId = useEditor((s) => s.course?.id ?? null);
 
   const toggleMode = () => {
@@ -31,6 +40,7 @@ export function App() {
     const onHash = () => {
       setRoute(idFromHash());
       setPlayId(playFromHash());
+      setAccount(parseAccountHash(location.hash));
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -75,7 +85,11 @@ export function App() {
 
   return (
     <>
-      {playId ? (
+      {account ? (
+        <Suspense fallback={<div className="loading">Đang tải…</div>}>
+          <AccountPages route={account} />
+        </Suspense>
+      ) : playId ? (
         <Teach
           id={decodeURIComponent(playId)}
           storage={storage}

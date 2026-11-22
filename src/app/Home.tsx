@@ -10,6 +10,7 @@ import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
+import { AccountBar } from './AccountBar';
 import { storage } from './ctx';
 import { addDemo, seedDemo } from './demo';
 import './home.css';
@@ -138,6 +139,7 @@ export function Home({
         <b className="topbar__title">StoryCraft</b>
         <Version />
         <span className="topbar__spacer" />
+        <AccountBar />
         <IconButton
           icon={mode === 'dark' ? 'sun' : 'moon'}
           label={mode === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}

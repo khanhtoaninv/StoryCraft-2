@@ -14,13 +14,20 @@ const key = (s: string) => norm(s).toLocaleLowerCase('vi');
 
 export const cleanName = norm;
 
-/** Kiểm danh sách tên học sinh định thêm vào một lớp: trống, quá dài, trùng trong danh sách hoặc với lớp. */
-export function checkStudentNames(names: string[], existing: string[] = []): RowError[] {
+/**
+ * Kiểm danh sách tên học sinh định thêm vào một lớp: trống, quá dài, trùng trong danh sách hoặc với lớp.
+ * `lines`: số dòng theo tệp của từng tên (để báo "dòng 5" đúng như trong Excel); mặc định 1, 2, 3…
+ */
+export function checkStudentNames(
+  names: string[],
+  existing: string[] = [],
+  lines?: number[],
+): RowError[] {
   const errors: RowError[] = [];
   const seen = new Map<string, number>();
   const old = new Set(existing.map(key));
   names.forEach((raw, i) => {
-    const row = i + 1;
+    const row = lines?.[i] ?? i + 1;
     const name = norm(raw);
     if (!name) return errors.push({ row, message: 'Thiếu họ tên.' });
     if (name.length > NAME_MAX)

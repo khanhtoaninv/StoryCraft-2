@@ -1,0 +1,286 @@
+/* Màn tài khoản, quản trị trường, lớp của tôi, in thẻ (mốc 11). Hệ Soft Mono: khối nổi trên nền xám,
+   chỉ dùng token UI (SPEC §9, skill storycraft-soft-mono). */
+.acc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  min-height: 100%;
+  padding: var(--ui-gap);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+}
+.acc__brand {
+  color: var(--ui-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.acc__main {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: var(--ui-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  font-size: var(--ui-size-md);
+}
+.acc__h {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.acc-h2 {
+  margin: 0;
+  font-size: var(--ui-size-lg);
+  font-weight: 600;
+}
+.acc-h3 {
+  margin: var(--ui-space-2) 0 0;
+  font-size: var(--ui-size-md);
+  font-weight: 600;
+}
+.acc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
+}
+.acc-form {
+  max-width: 440px;
+}
+.acc-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+.acc-field > span {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+}
+.acc-check {
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.acc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+}
+.acc-row--between {
+  justify-content: space-between;
+}
+.acc-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+}
+.acc-inline .ui-input {
+  min-width: 160px;
+}
+.acc-msg {
+  margin: 0;
+  color: var(--ui-danger);
+}
+.acc-warn {
+  color: var(--ui-warning);
+}
+.acc-muted {
+  color: var(--ui-textMuted);
+}
+.acc-link {
+  color: var(--ui-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.acc a {
+  color: var(--ui-text);
+}
+.acc-list {
+  margin: 0;
+  padding-left: var(--ui-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.acc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.acc-table th,
+.acc-table td {
+  padding: var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-border);
+  text-align: left;
+  vertical-align: middle;
+}
+.acc-table th {
+  color: var(--ui-textMuted);
+  font-weight: 500;
+  font-size: var(--ui-size-sm);
+}
+.acc-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.acc-actions > * + * {
+  margin-left: var(--ui-space-2);
+}
+.acc-code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.acc-tabs {
+  display: flex;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1);
+  width: fit-content;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+}
+.acc-tab {
+  font: inherit;
+  padding: var(--ui-space-1) var(--ui-space-4);
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: none;
+  color: var(--ui-textMuted);
+  cursor: pointer;
+}
+.acc-tab[aria-selected='true'] {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+}
+.acc-tab:focus-visible,
+.acc-link:focus-visible,
+.acc-chip__x:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.acc-chips {
+  display: flex;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-1) var(--ui-space-1) var(--ui-space-3);
+  background: var(--ui-surfaceAlt);
+  border-radius: var(--ui-radius-pill);
+}
+.acc-chip__x {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: none;
+  color: var(--ui-textMuted);
+  cursor: pointer;
+  font-size: var(--ui-size-lg);
+}
+.acc-chip__x:hover {
+  background: var(--ui-surfaceHover);
+}
+.acc-preview {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.acc-bad td {
+  background: var(--ui-dangerSoft);
+}
+.acc-bad__msg {
+  color: var(--ui-danger);
+}
+.acc-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+.acc-class {
+  font-size: var(--ui-size-lg);
+}
+.acc-live {
+  color: var(--ui-accent);
+  font-weight: 600;
+}
+.acc-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.acc-bar__name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-text);
+  font-size: var(--ui-size-sm);
+}
+
+/* Thẻ đăng nhập: 2 cột × 4 hàng trên A4. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--ui-space-3);
+}
+.card-login {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3);
+  background: var(--ui-surface);
+  border: 1px dashed var(--ui-borderStrong);
+  border-radius: var(--ui-radius-md);
+  break-inside: avoid;
+}
+.card-login__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.card-login__school {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.card-login__name {
+  font-size: var(--ui-size-lg);
+  font-weight: 700;
+}
+.card-qr {
+  flex: none;
+}
+
+@media print {
+  .acc {
+    padding: 0;
+    background: var(--ui-surface);
+  }
+  .acc__top,
+  .acc__h,
+  .cards-tools {
+    display: none;
+  }
+  .acc__main {
+    width: 100%;
+    padding: 0;
+  }
+  .card-login {
+    box-shadow: none;
+  }
+}

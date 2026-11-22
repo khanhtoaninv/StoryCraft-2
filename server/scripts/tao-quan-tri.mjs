@@ -19,7 +19,11 @@ if (!email) {
 /** Hỏi một dòng; `hidden` thì không hiện chữ gõ (mật khẩu). */
 function ask(question, hidden = false) {
   return new Promise((resolve) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    const rl = createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      terminal: !!process.stdin.isTTY,
+    });
     if (hidden) {
       rl._writeToOutput = (s) => {
         if (s.includes(question)) rl.output.write(s);
