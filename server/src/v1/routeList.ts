@@ -114,6 +114,16 @@ export const ROUTES: RouteDef[] = [
   d('storylineGet', 'GET', '/schools/:sid/storylines/:slid', 'school', 'school.read'),
   d('storylineDelete', 'DELETE', '/schools/:sid/storylines/:slid', 'school', 'course.author'),
   d('storylineFile', 'GET', '/sl/:sid/:slid/:tok/*file', 'token'),
+  // Đồng ý (đợt 8, §20): quản trị trường ghi; giáo viên lớp xem có / không. Nhật ký truy cập (bảng 7.1).
+  d('consents', 'GET', '/schools/:sid/classes/:cid/consents', 'school', 'consent.status'),
+  d('consentRecord', 'POST', '/schools/:sid/consents', 'school', 'consent.record'),
+  d('accessLog', 'GET', '/schools/:sid/access-log', 'school', 'accesslog.view'),
+
+  // Vận hành (đợt 9, KIEN-TRUC 9.2, 9.3): quản trị hệ thống. Không trả dữ liệu học sinh (K4).
+  d('opsBackup', 'POST', '/ops/backup', 'sys'),
+  d('opsBackups', 'GET', '/ops/backups', 'sys'),
+  d('opsRestore', 'POST', '/ops/schools/:sid/restore', 'sys'),
+  d('opsMaintenance', 'POST', '/ops/schools/:sid/maintenance', 'sys'),
 
   d('devSeed', 'POST', '/dev/seed', 'dev'),
   d('devLockAge', 'POST', '/dev/course-lock-age', 'dev'),
@@ -123,6 +133,26 @@ export const ROUTES: RouteDef[] = [
   d('devMigrations', 'GET', '/dev/migrations', 'dev'),
   d('devUnlock', 'POST', '/dev/unlock', 'dev'),
 ];
+
+/**
+ * Đường ghi nhật ký truy cập khi làm xong (đợt 8; KIEN-TRUC 7.3: xem kết quả từng học sinh, xuất, xóa).
+ * `param`: tham số đường là đối tượng bị tác động. Ghi đồng ý tự ghi nhật ký trong hàm xử lý (cần thêm
+ * loại, số học sinh). Xem kết quả từng học sinh: chưa có đường (mốc 13), thêm vào đây khi có.
+ */
+export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = {
+  // Xuất: in thẻ (PIN mới) của lớp / một học sinh.
+  classPins: { kind: 'class', param: 'cid' },
+  studentPin: { kind: 'student', param: 'stid' },
+  // Xóa.
+  memberRemove: { kind: 'user', param: 'uid' },
+  gradeDelete: { kind: 'grade', param: 'gid' },
+  classDelete: { kind: 'class', param: 'cid' },
+  studentDelete: { kind: 'student', param: 'stid' },
+  courseDelete: { kind: 'course', param: 'crid' },
+  curriculumDelete: { kind: 'curriculum', param: 'cuid' },
+  templateDelete: { kind: 'template', param: 'tid' },
+  storylineDelete: { kind: 'storyline', param: 'slid' },
+};
 
 /** So một đường với mẫu; khớp thì trả tham số. */
 export function matchPath(pattern: string, path: string): Record<string, string> | null {

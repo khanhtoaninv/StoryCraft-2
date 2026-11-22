@@ -117,15 +117,23 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
  *   xem và dạy từ giáo trình.
  * - `template.share` (đợt 7): chia sẻ mẫu cho cả trường ("mẫu của trường do người soạn chia sẻ"); quản
  *   trị trường gỡ được mẫu trường của người khác.
+ * - `consent.status` (đợt 8): xem trạng thái đồng ý của lớp: quản trị trường (kèm bằng chứng), giáo viên
+ *   dạy lớp đó (chỉ có / không, KIEN-TRUC 4.2 cột "Ai xem").
  */
 export type ExtraAction =
-  'school.read' | 'students.read' | 'students.pin' | 'curriculum.edit' | 'template.share';
+  | 'school.read'
+  | 'students.read'
+  | 'students.pin'
+  | 'curriculum.edit'
+  | 'template.share'
+  | 'consent.status';
 export const EXTRA: Record<ExtraAction, Row> = {
   'school.read': r('none', 'T', 'T', 'T', 'none'),
   'students.read': r('none', 'T', 'none', 'L', 'none'),
   'students.pin': r('none', 'T', 'none', 'L', 'none'),
   'curriculum.edit': r('none', 'T', 'T', 'none', 'none'),
   'template.share': r('none', 'T', 'M', 'none', 'none'),
+  'consent.status': r('none', 'T', 'none', 'L', 'none'),
 };
 
 export interface Principal {

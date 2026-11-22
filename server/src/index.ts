@@ -7,6 +7,7 @@ import { CourseLock } from './courseLock';
 import { LiveRoom } from './liveRoom';
 import { SchoolDb } from './schoolDb';
 import { handleV1, type V1Env } from './v1/api';
+import { runBackup } from './v1/ops';
 import {
   PIN_LOCK_MS,
   PIN_MAX_FAIL,
@@ -259,4 +260,14 @@ async function route(req: Request, env: Env): Promise<Response> {
 
 export default {
   fetch: async (req: Request, env: Env) => (await handleV1(req, env)) ?? route(req, env),
+  // Sao lưu hằng tuần (đợt 9, KIEN-TRUC 9.2): lịch ở `[env.*.triggers]` của wrangler.toml.
+  scheduled: async (_e: ScheduledController, env: Env, ctx: ExecutionContext) => {
+    ctx.waitUntil(
+      runBackup(env).then(
+        (r) =>
+          console.log(`Sao lưu ${r.stamp}: ${r.files.length} tệp, chép ${r.copied} tệp dự phòng.`),
+        (e) => console.error('Sao lưu lỗi', e),
+      ),
+    );
+  },
 } satisfies ExportedHandler<Env>;

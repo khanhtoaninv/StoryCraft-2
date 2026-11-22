@@ -7,6 +7,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { NeedLogin, Shell, showInviteLinks } from './AccountShell';
 import { go } from './accountRoutes';
 import { setCardJob } from './cardsState';
+import { ConsentPanel } from './ConsentPanel';
 import {
   downloadCsv,
   readTable,
@@ -908,6 +909,10 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
         )}
       </section>
       <StudentTable sid={sid} schoolName={school.data.name} manage data={data} reload={list.load} />
+      <section className="acc-card">
+        <h2 className="acc-h2">Đồng ý của phụ huynh</h2>
+        <ConsentPanel sid={sid} cid={cid} manage />
+      </section>
     </Shell>
   );
 }

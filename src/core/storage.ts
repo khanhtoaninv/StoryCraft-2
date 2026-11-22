@@ -228,6 +228,8 @@ export interface NoteStorage {
   load(key: NoteKey): Promise<string>;
   /** Lưu nội dung; nội dung rỗng thì xóa dòng. */
   save(key: NoteKey, body: string): Promise<void>;
+  /** Mọi ghi chú của một tài khoản (kho trên máy; dùng khi đưa dữ liệu lên tài khoản, mốc 11 đợt 8). */
+  listAll?(account: string): Promise<(NoteKey & { body: string })[]>;
 }
 
 interface NoteRow extends NoteKey {
@@ -252,6 +254,17 @@ export class IndexedDbNoteStorage implements NoteStorage {
       await runIn(this.name, 'notes', 'readwrite', (s) => s.put(row));
     } else await runIn(this.name, 'notes', 'readwrite', (s) => s.delete(id));
   }
+  async listAll(account: string) {
+    const rows = await runIn<NoteRow[]>(this.name, 'notes', 'readonly', (s) => s.getAll());
+    return rows
+      .filter((r) => r.account === account && r.body)
+      .map(({ account: a, courseId, lessonId, body }) => ({
+        account: a,
+        courseId,
+        lessonId,
+        body,
+      }));
+  }
 }
 
 /** Take note trong bộ nhớ: dùng cho kiểm đơn vị và khi trình duyệt không có IndexedDB. */
@@ -264,6 +277,12 @@ export class MemoryNoteStorage implements NoteStorage {
   async save(key: NoteKey, body: string) {
     if (body) this.rows.set(noteKey(key), body);
     else this.rows.delete(noteKey(key));
+  }
+  async listAll(account: string) {
+    return [...this.rows].flatMap(([k, body]) => {
+      const [a, courseId, lessonId] = JSON.parse(k) as string[];
+      return a === account ? [{ account: a, courseId, lessonId, body }] : [];
+    });
   }
 }
 

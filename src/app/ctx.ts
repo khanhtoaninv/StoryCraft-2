@@ -4,6 +4,7 @@ import { setAssetBase } from '../core/assetUrl';
 import { BatchSink, MemoryEventStore, type EventStore } from '../core/events';
 import { newId } from '../core/ids';
 import { markDone, nextRev, unlockDone } from '../core/courseLife';
+import { sameCourse, type LocalData } from '../core/localUpload';
 import { ServerCourses, type Opened } from '../core/serverCourses';
 import { SchoolLib, ServerNotes, ServerTemplates } from '../core/serverLib';
 import {
@@ -121,6 +122,30 @@ export async function setCourseStatus(id: string, to: 'done' | 'draft'): Promise
   if (!c) throw new Error('Không có bài này.');
   await st.save(to === 'done' ? markDone(c) : unlockDone(c));
 }
+
+/**
+ * Dữ liệu trên máy (đợt 8, màn "Đưa dữ liệu trên máy lên tài khoản"): course (cả Thùng rác), Take note của
+ * người dùng cục bộ, Mẫu của tôi trên máy. Chỉ đọc; không đổi gì trên máy.
+ */
+export async function localData(): Promise<LocalData> {
+  const metas = [
+    ...(await localStorageBox.list()).map((m) => ({ id: m.id, trashed: false })),
+    ...(await localStorageBox.listTrash()).map((m) => ({ id: m.id, trashed: true })),
+  ];
+  const courses: LocalData['courses'] = [];
+  for (const m of metas) {
+    const course = await localStorageBox.load(m.id);
+    if (course) courses.push({ course, trashed: m.trashed });
+  }
+  const notesAll = (await localNotes.listAll?.(LOCAL_ACCOUNT)) ?? [];
+  return {
+    courses,
+    notes: notesAll.map(({ courseId, lessonId, body }) => ({ courseId, lessonId, body })),
+    templates: await templateStorage.list().catch(() => []),
+  };
+}
+/** Mã máy (tab) dùng khi ghi bài lên máy chủ. */
+export const clientId = () => tabClient();
 
 /** Bản mới của bài Hoàn thành (§11.3): trả id bài mới (nháp, `rev + 1`). */
 export async function newCourseRev(id: string): Promise<string> {
@@ -323,6 +348,8 @@ declare global {
       server: () => ServerCourses | null;
       /** Đợt 7: kho Mẫu của tôi đang dùng (trên máy hoặc máy chủ của trường). */
       templateStore: () => TemplateStorage | null;
+      /** Đợt 8: dữ liệu trên máy và phép so bản trên máy với bản trên máy chủ. */
+      upload: { localData: typeof localData; sameCourse: typeof sameCourse };
     };
   }
 }
@@ -346,4 +373,5 @@ if (typeof window !== 'undefined')
     },
     server: () => server,
     templateStore: () => templateStore(),
+    upload: { localData, sameCourse },
   };

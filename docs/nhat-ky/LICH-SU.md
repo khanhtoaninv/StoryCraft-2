@@ -2,6 +2,35 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.11.9: mốc 11 đợt 8 + 9, đưa dữ liệu lên, Đồng ý, nhật ký truy cập, môi trường, sao lưu, khôi phục (phiên 41, 22/11/2026; lệnh "Code đợt 8 và 9"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint`, `prettier`, `vite build`, gói Worker (`wrangler deploy --dry-run`, cả `--env thu`, `--env that`) sạch)
+Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 đợt 8, 9; SPEC §11.1, §20; `KIEN-TRUC.md` 4.2, 7.1, 7.3, 7.4, 9. Số phiên bản: một lệnh "code" cho cả hai đợt nên một số `0.11.9` (kế hoạch ghi đợt 8 = `0.11.8`, đợt 9 = `0.11.9`).
+- **Máy chủ đợt 8:** `server/src/v1/consent.ts`: `GET classes/:cid/consents` (quyền thêm `consent.status`: quản trị trường kèm bằng chứng, giáo viên lớp chỉ có / không), `POST consents` (`consent.record`, theo lớp hoặc vài học sinh, bằng chứng bắt buộc), `GET access-log` (`accesslog.view`). `learnJoin`, `learnSession` trả `actor` (mã học sinh hoặc `anon`). Nhật ký truy cập theo bảng `LOGGED` ở `routeList.ts` (in thẻ / đặt lại PIN, các đường xóa), ghi sau khi làm xong. Luật thuần `src/core/consentRules.ts` dùng chung với app.
+- **Máy chủ đợt 9:** `server/src/v1/ops.ts`: `POST /ops/backup`, `GET /ops/backups?school=`, `POST /ops/schools/:sid/maintenance`, `POST /ops/schools/:sid/restore` (quản trị hệ thống). `SchoolDb.dump()` / `restore()`. Worker có `scheduled` (sao lưu hằng tuần). `wrangler.toml`: binding `R2_BACKUP`, khối `[env.thu]`, `[env.that]` (cron, không `DEV_TOOLS`). Trường `maintenance` thì học sinh vào lớp cũng trả 503. Lệnh `npm run van-hanh`, `deploy:thu`, `deploy:that`. `docs/VAN-HANH.md` mục 6, 7.
+- **App:** `#/dua-len` (`ImportLocal.tsx`, lõi `src/core/localUpload.ts`): chọn course (gồm Thùng rác), Take note, Mẫu của tôi; báo từng mục Đạt / Đã có / Lỗi. `ConsentPanel.tsx` ở trang lớp (quản trị trường ghi) và "Lớp của tôi" → "Đồng ý" (giáo viên xem). `#/truong/<id>/nhat-ky` (`AccessLog.tsx`). Trang Tài khoản có lối vào hai màn này. `NoteStorage.listAll` (kho trên máy). `__sc.upload` cho kiểm.
+- **Kiểm (chưa chạy):** đơn vị `consentRules.test.ts`, `localUpload.test.ts`; máy chủ `m11-dong-y.test.ts` (cổng 8807), `m11-sao-luu.test.ts` (8808; tạo → sao lưu → làm hỏng → khôi phục → trùng khớp, trường B không đổi, bảo trì trả 503, lấy lại tệp R2 từ bucket dự phòng); trình duyệt `m11-dua-len.spec.ts` (2 kiểm: đưa 3 tệp mẫu lên rồi so JSON chuẩn hóa; Đồng ý + `anon`). Ba đường đồng ý / nhật ký tự vào ma trận cách ly.
+
+### Tự quyết
+1. Một lệnh "code" cho hai đợt nên một số phiên bản `0.11.9`, một commit.
+2. Đồng ý ghi theo lớp (cả lớp hoặc học sinh chọn trong lớp); chủ thể chỉ là học sinh. Mỗi lần ghi: một dòng `consents` cho mỗi học sinh và **một** dòng `access_log` (đối tượng = lớp; ghi chú: loại, có / không, học sinh).
+3. Bằng chứng là chữ (bắt buộc, tối đa 500 ký tự, ví dụ "Phiếu số 12, lưu ở văn phòng"); chưa tải ảnh phiếu lên. Lý do: đơn giản, không thêm lưu trữ tệp nhạy cảm.
+4. `consents` chỉ ghi thêm; trạng thái = lần ghi gần nhất; "rút lại" = ghi "không đồng ý". Chưa ghi lần nào = thiếu đồng ý.
+5. Thiếu `interaction` → máy chủ trả `actor = "anon"` khi học sinh vào buổi (máy chủ quyết, máy học sinh không tự chọn). Đường sự kiện của API v1 chưa có (mốc 12) nên chưa có chỗ dùng `actor`; phòng thử mốc 8 (`/api/thu`) không đổi.
+6. Ghi âm / chụp ảnh lớp "bật được" khi mọi học sinh đang học của lớp có đồng ý loại đó (lớp trống: không). Mốc 14 dùng cờ này.
+7. Quyền thêm `consent.status`: quản trị trường (T), giáo viên dạy lớp (L); người soạn không. Lấy từ cột "Ai xem" của KIEN-TRUC 4.2.
+8. Nhật ký truy cập ghi khi thao tác thành công: ghi đồng ý, in thẻ cả lớp / đặt lại PIN (coi là "xuất" vì lộ PIN mới), các đường xóa (tài khoản, khối, lớp, học sinh, bài, giáo trình, mẫu, Storyline), khôi phục trường. "Xem kết quả từng học sinh" chưa có đường (mốc 13): thêm vào `LOGGED` khi có. Xuất course ra tệp làm ở trình duyệt nên không ghi. Giáo viên xem dòng do mình làm hoặc nói về tài khoản mình; người soạn không xem (bảng 7.1 ô "—").
+9. Đưa dữ liệu lên: vào trường đang chọn ở "Nơi lưu"; giữ mã bài; bài đã có trên máy chủ (cùng mã) thì bỏ qua, không ghi đè; mã trùng bài người khác báo lỗi; bài ở Thùng rác đưa lên rồi chuyển vào Thùng rác máy chủ. Take note của người dùng cục bộ thành note của tài khoản đang đăng nhập (ghi lại mỗi lần đưa). Mẫu vào "Mẫu của tôi"; mẫu đã có thì bỏ qua. Không xóa gì trên máy.
+10. Bản sao lưu là JSON theo bảng (`{ format, kind, school, at, tables: { <bảng>: { columns, rows } } }`), không phải SQL. Lý do: nạp lại không phải tách câu lệnh, kiểm trùng khớp dễ, dùng chung cho D1 và kho trường. `sys.json` bỏ bảng `auth_sessions`.
+11. Khôi phục dùng bản sao lưu tuần (chưa dùng khôi phục theo thời điểm của Durable Object: chưa kiểm được trên Miniflare và chưa có tài khoản thật). Khi khôi phục: `access_log` giữ dòng hiện có (chỉ ghi thêm); mã lớp ở `sys.join_codes` khớp lại theo lớp vừa nạp (mã đã có trường khác dùng thì giữ cho trường kia); tệp R2 thiếu mà bucket dự phòng còn thì chép về. Tài khoản, vai trò (`sys`) không khôi phục bằng lệnh (chỉ có tệp `sys.json`).
+12. Đường vận hành `/api/v1/ops/*` chỉ cho quản trị hệ thống, chỉ trả tên tệp và số dòng (K4). Bật bảo trì thì mọi ghi của trường trả 503, học sinh vào lớp cũng 503; đọc vẫn được.
+13. Môi trường: `[env.thu]` (Worker `storycraft-thu`), `[env.that]` (`storycraft`), mỗi bên D1 / R2 / bucket dự phòng riêng, `DEV_TOOLS = "0"`, `BOOTSTRAP_TOKEN` là bí mật. Tệp di chuyển chạy tự động (không có lệnh chạy tay). Cron 18:13 UTC thứ Bảy.
+14. Chưa có hạn giữ bản sao lưu (không tự xóa bản cũ). Hỏi lại khi duyệt.
+
+### Đề nghị sửa đặc tả
+- `KIEN-TRUC.md` 7.1: ghi quyền thêm `consent.status` (tự quyết 7). 4.3: thêm `backup/<lúc>/sch/<trường>.json`, `backup/<lúc>/sys.json`. 9.2: bản xuất dạng JSON theo bảng (tự quyết 10). 9.3: bước 2 dùng bản sao lưu tuần tới khi kiểm được khôi phục theo thời điểm của Durable Object; thêm "giữ `access_log`", "khớp `join_codes`", "lấy lại tệp R2 từ bucket dự phòng" (tự quyết 11). 7.3: ghi các thao tác ghi nhật ký (tự quyết 8).
+- SPEC §20: đồng ý ghi theo lớp, bằng chứng là chữ, rút lại = ghi "không đồng ý" (tự quyết 2–4). §11.1: đưa dữ liệu lên không ghi đè bài đã có (tự quyết 9).
+- Chưa làm (cần tài khoản / mạng): kiểm lại giá và giới hạn Cloudflare (`KIEN-TRUC.md` mục 10); một lần triển khai Thử và một lần diễn tập khôi phục trên Cloudflare thật (ghi `KIEM-THU-TAY.md`).
+- Dòng lịch sử: 0.11.9 · phiên 41 · mốc 11 đợt 8 + 9 · đưa dữ liệu lên, Đồng ý, nhật ký truy cập, môi trường, sao lưu, khôi phục · chưa chạy test.
+
 ## Đợt 0.11.8: mốc 11 đợt 7, Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường (phiên 41, 22/11/2026; lệnh "code đợt 7"; ĐÃ CODE; ĐÃ CHẠY TEST 757/757, 58/58, 660/660; `tsc -b`, `eslint`, `vite build`, gói Worker (`wrangler deploy --dry-run`) sạch)
 Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 đợt 7; SPEC §11.3–11.5, §6.12, §16c; `KIEN-TRUC.md` 4.2, 7.1. Số phiên bản: lệnh "code" thứ 8 của mốc 11 nên là `0.11.8` (kế hoạch ghi đợt 7 = `0.11.7`; `0.11.7` đã dùng cho lần sửa kiểm `m8-su-kien`).
 - **Máy chủ:** tệp di chuyển `sch/0003_kho.sql` (bảng `storylines`). Đường mới (`routeList.ts`, tự vào ma trận cách ly): `courses/:crid/status` (Hoàn thành / Mở khóa), `courses/:crid/new-rev` (Bản mới), `kho`, `curricula` (+ tạo, ghi, xóa), `templates` (+ ghi, xóa), `notes/:crid` (đọc, ghi), `blobs/check`, `blobs/:hash` (tải tệp thô, kiểm băm), `storylines` (+ đọc, xóa), `sl/:sid/:slid/:tok/*file` (tệp của bài Storyline). Bài `done`: gói và ghi cả bài trả 409 `done`; gói / ghi cả bài đổi `status` trả 422 (chỉ đổi qua nút). Bài Hoàn thành của trường mọi thành viên đọc được (`courseGet`, Kho bài). Tài nguyên nhúng của mẫu tách ra R2 như bài (`libToR2`). `matchPath` có đoạn cuối `*ten`; đường có cờ `raw` không đọc thân JSON.
@@ -2146,6 +2175,7 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 
 ## Lịch sử
 - 22/11/2026: 0.11.8, mốc 11 đợt 7 (Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường). Test: đạt 757/757, 58/58, 660/660.
+- 22/11/2026: 0.11.9, mốc 11 đợt 8 + 9 (đưa dữ liệu lên, Đồng ý, nhật ký truy cập, môi trường, sao lưu, khôi phục). Test: chưa chạy.
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
 - 12/11/2026: mốc 0 xong (khung ứng dụng, token UI, bộ kiểm, CI). Test: đơn vị 10/10, trình duyệt 12/12. Chờ duyệt.

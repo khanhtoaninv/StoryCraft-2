@@ -33,8 +33,10 @@ import {
   toResponse,
 } from './http';
 import { COURSE_DEV_H, COURSE_H } from './courses';
+import { CONSENT_H, logAccess, studentActor } from './consent';
 import { KHO_H } from './kho';
-import { matchPath, ROUTES, type RouteDef } from './routeList';
+import { OPS_H } from './ops';
+import { LOGGED, matchPath, ROUTES, type RouteDef } from './routeList';
 
 export interface V1Env {
   SYS: D1Database;
@@ -43,6 +45,8 @@ export interface V1Env {
   COURSE_LOCK: DurableObjectNamespace<CourseLock>;
   /** Bản chụp bài giảng và tài nguyên (KIEN-TRUC 4.3). */
   R2: R2Bucket;
+  /** Bucket dự phòng (đợt 9): sao lưu hằng tuần chép tệp R2 mới sang. Không có thì bỏ bước chép. */
+  R2_BACKUP?: R2Bucket;
   /** "1": mở đường `/api/v1/dev/*` (dữ liệu thử, kiểm). Chỉ đặt khi chạy trên máy. */
   DEV_TOOLS?: string;
   /** Mã cho lệnh tạo quản trị hệ thống đầu tiên (`npm run tao-quan-tri`). Không đặt thì đường tắt. */
@@ -835,6 +839,7 @@ const BASE_H: Record<string, Handler> = {
     return {
       token,
       sessionId: live.id,
+      actor: await studentActor(store, st.id),
       name: st.display_name,
       className: cls.name,
       schoolName: school.name,
@@ -865,6 +870,7 @@ const BASE_H: Record<string, Handler> = {
     return {
       sessionId: s.id,
       startedAt: s.started_at,
+      actor: await studentActor(store, st.id),
       name: st.display_name,
       className: cls.name,
       schoolName: school.name,
@@ -914,7 +920,14 @@ const BASE_H: Record<string, Handler> = {
   },
 };
 
-const H: Record<string, Handler> = { ...BASE_H, ...COURSE_H, ...COURSE_DEV_H, ...KHO_H };
+const H: Record<string, Handler> = {
+  ...BASE_H,
+  ...COURSE_H,
+  ...COURSE_DEV_H,
+  ...KHO_H,
+  ...CONSENT_H,
+  ...OPS_H,
+};
 
 async function studentOf(c: Ctx): Promise<StudentRow> {
   return need(
@@ -933,6 +946,8 @@ async function classByCode(env: V1Env, code: string) {
   )
     .bind(code)
     .first<{ school_id: string; class_id: string; name: string; status: string }>();
+  if (jc?.status === 'maintenance')
+    throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
   if (!jc || jc.status !== 'active') throw fail(404, 'code', MSG.code);
   const store = schoolDb(env.SCHOOL_DB, jc.school_id);
   const cls = await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [jc.class_id]);
@@ -1131,6 +1146,9 @@ export async function handleV1(req: Request, env: V1Env): Promise<Response | nul
       if (route.scope === 'school') await prepareSchool(c, route);
     }
     const out = await H[route.key](c);
+    const log = LOGGED[route.key];
+    if (log && c.db && (!(out instanceof Response) || out.ok))
+      await logAccess(c.db, c.user!.id, route.key, { kind: log.kind, id: c.params[log.param] });
     return out instanceof Response ? out : json(out);
   } catch (e) {
     if (e instanceof HttpError) return toResponse(e);

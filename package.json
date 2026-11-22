@@ -1,7 +1,7 @@
 {
   "name": "storycraft",
   "private": true,
-  "version": "0.11.8",
+  "version": "0.11.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,9 @@
     "seed:server": "node server/scripts/seed.mjs",
     "gen:server": "node server/scripts/gen-course-check.mjs",
     "tao-quan-tri": "node server/scripts/tao-quan-tri.mjs",
+    "van-hanh": "node server/scripts/van-hanh.mjs",
+    "deploy:thu": "wrangler deploy --config server/wrangler.toml --env thu",
+    "deploy:that": "wrangler deploy --config server/wrangler.toml --env that",
     "test:server": "vitest run --config server/vitest.config.ts",
     "test:load": "vitest run --config server/vitest.load.config.ts"
   },

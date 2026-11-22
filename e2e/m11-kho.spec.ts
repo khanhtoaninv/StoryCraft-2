@@ -42,8 +42,13 @@ test('Hoàn thành ở danh sách: bài khóa trong trình soạn, API từ ch�
   await expect(page.getByTestId('topbar')).toBeVisible();
   const id = decodeURIComponent(/#\/c\/(.+)$/.exec(page.url())![1]);
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
-  await item(page, 'Bài sẽ Hoàn thành').getByRole('button', { name: 'Hoàn thành', exact: true }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Hoàn thành', exact: true }).click();
+  await item(page, 'Bài sẽ Hoàn thành')
+    .getByRole('button', { name: 'Hoàn thành', exact: true })
+    .click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Hoàn thành', exact: true })
+    .click();
   await expect(item(page, 'Bài sẽ Hoàn thành')).toContainText('Hoàn thành');
   await expect(
     item(page, 'Bài sẽ Hoàn thành').getByRole('button', { name: 'Đổi tên' }),

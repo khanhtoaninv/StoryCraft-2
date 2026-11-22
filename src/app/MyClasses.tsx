@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, type Me } from '../core/apiClient';
 import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
+import { ConsentPanel } from './ConsentPanel';
 import { StudentTable, type Student } from './SchoolAdmin';
 
 interface MyClass {
@@ -71,6 +72,7 @@ function ClassCard({
     students: Student[];
   } | null>(null);
   const [open, setOpen] = useState(false);
+  const [consent, setConsent] = useState(false);
   const loadStudents = useCallback(
     () =>
       void api<NonNullable<typeof students>>(
@@ -120,6 +122,13 @@ function ClassCard({
           <button type="button" className="ui-btn ui-btn--line" onClick={() => setOpen(!open)}>
             {open ? 'Ẩn học sinh' : 'Học sinh'}
           </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => setConsent(!consent)}
+          >
+            {consent ? 'Ẩn đồng ý' : 'Đồng ý'}
+          </button>
         </span>
       </div>
       {c.live && (
@@ -128,6 +137,7 @@ function ClassCard({
           quét QR trên thẻ).
         </p>
       )}
+      {consent && <ConsentPanel sid={sid} cid={c.id} manage={false} />}
       {open && students && (
         <StudentTable
           sid={sid}

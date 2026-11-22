@@ -13,6 +13,8 @@ import { ClassPage, SchoolAdmin } from './SchoolAdmin';
 import { GiaoTrinh } from './GiaoTrinh';
 import { KhoBai } from './KhoBai';
 import { StorylinePlay } from './StorylinePlay';
+import { AccessLog } from './AccessLog';
+import { ImportLocal } from './ImportLocal';
 
 export function AccountPages({ route }: { route: AccountRoute }) {
   switch (route.k) {
@@ -38,6 +40,10 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <GiaoTrinh />;
     case 'storyline':
       return <StorylinePlay id={route.id} />;
+    case 'import':
+      return <ImportLocal />;
+    case 'accessLog':
+      return <AccessLog sid={route.sid} />;
   }
 }
 
@@ -253,14 +259,28 @@ function Hub() {
                       <a href="#/lop">Lớp của tôi</a>
                     </>
                   )}
+                  {(s.roles.includes('school_admin') || s.roles.includes('teacher')) && (
+                    <>
+                      {' · '}
+                      <a href={`#/truong/${s.id}/nhat-ky`}>Nhật ký truy cập</a>
+                    </>
+                  )}
                 </li>
               ))}
               {!me.schools.length && !me.user.sysAdmin && (
                 <li className="acc-muted">Tài khoản chưa thuộc trường nào.</li>
               )}
               <li>
-                <a href="#">Course trên máy này</a>{' '}
-                <span className="acc-muted">(soạn bài vẫn lưu trên máy tới đợt 5 của mốc 11)</span>
+                <a href="#">Course trên máy này</a>
+                {me.schools.length > 0 && (
+                  <>
+                    {' · '}
+                    <a href="#/dua-len" data-testid="hub-import">
+                      Đưa dữ liệu trên máy lên tài khoản
+                    </a>{' '}
+                    <span className="acc-muted">(vào trường đang chọn ở "Nơi lưu")</span>
+                  </>
+                )}
               </li>
             </ul>
           </section>

@@ -117,6 +117,11 @@ function remember(c: Ctx, id: string, seq: number, course: Course) {
   while (cache.size > 16) cache.delete(cache.keys().next().value!);
 }
 
+/** Bỏ bản nhớ của mọi bài một trường (sau khi khôi phục kho của trường, đợt 9). */
+export function forgetSchool(schoolId: string) {
+  for (const k of [...cache.keys()]) if (k.startsWith(`${schoolId}:`)) cache.delete(k);
+}
+
 async function content(c: Ctx, row: CourseRow): Promise<Course> {
   const hit = cache.get(cacheKey(c, row.id));
   if (hit && hit.seq === row.last_seq) return hit.course;

@@ -11,6 +11,17 @@ export interface Stmt {
   params?: SqlValue[];
 }
 
+/** Bản xuất các bảng (sao lưu, đợt 9): tên cột và các dòng theo đúng thứ tự cột. */
+export interface TableDump {
+  columns: string[];
+  rows: SqlValue[][];
+}
+export type Dump = Record<string, TableDump>;
+
+/** Bảng của kho (bỏ bảng nội bộ của SQLite / Cloudflare). */
+export const USER_TABLES =
+  "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' ORDER BY name";
+
 export class SchoolDb extends DurableObject {
   private ran: string[] = [];
   constructor(ctx: DurableObjectState, env: unknown) {
@@ -36,6 +47,45 @@ export class SchoolDb extends DurableObject {
   run(sql: string, params: SqlValue[] = []): number {
     return this.ctx.storage.sql.exec(sql, ...params).rowsWritten;
   }
+  /** Xuất mọi bảng (gồm `_migrations`) để sao lưu. */
+  dump(): Dump {
+    const out: Dump = {};
+    const sql = this.ctx.storage.sql;
+    for (const { name } of sql.exec<{ name: string }>(USER_TABLES).toArray()) {
+      const cur = sql.exec(`SELECT * FROM "${name}"`);
+      out[name] = { columns: cur.columnNames, rows: [...cur.raw()] as SqlValue[][] };
+    }
+    return out;
+  }
+  /**
+   * Nạp lại bản xuất (khôi phục, KIEN-TRUC 9.3) trong một giao dịch: xóa dòng của mọi bảng hiện có rồi chép
+   * dòng của bản xuất vào theo tên cột (cột có ở cả hai). Cấu trúc bảng giữ theo bản hiện tại; `_migrations`
+   * không đổi. Bảng trong `keep` (chỉ ghi thêm, như `access_log`) giữ dòng hiện có và chỉ thêm dòng còn
+   * thiếu. Lỗi giữa chừng thì không bảng nào bị đổi. Trả số dòng đã nạp theo bảng.
+   */
+  restore(dump: Dump, keep: string[] = []): Record<string, number> {
+    const sql = this.ctx.storage.sql;
+    return this.ctx.storage.transactionSync(() => {
+      const counts: Record<string, number> = {};
+      for (const { name } of sql.exec<{ name: string }>(USER_TABLES).toArray()) {
+        if (name === '_migrations') continue;
+        const have = sql.exec(`SELECT * FROM "${name}" LIMIT 0`).columnNames;
+        const add = keep.includes(name);
+        if (!add) sql.exec(`DELETE FROM "${name}"`);
+        const t = dump[name];
+        counts[name] = 0;
+        if (!t) continue;
+        const pick = t.columns
+          .map((col, i) => [col, i] as const)
+          .filter(([col]) => have.includes(col));
+        if (!pick.length) continue;
+        const ins = `INSERT ${add ? 'OR IGNORE ' : ''}INTO "${name}" (${pick.map(([col]) => `"${col}"`).join(', ')}) VALUES (${pick.map(() => '?').join(', ')})`;
+        for (const row of t.rows)
+          counts[name] += sql.exec(ins, ...pick.map(([, i]) => row[i] ?? null)).rowsWritten;
+      }
+      return counts;
+    });
+  }
   /** Nhiều câu lệnh trong một giao dịch: lỗi một câu thì không câu nào được ghi. */
   batch(list: Stmt[]): number {
     return this.ctx.storage.transactionSync(() => {
@@ -52,6 +102,8 @@ export interface SchoolStore {
   run(sql: string, params?: SqlValue[]): Promise<number>;
   batch(list: Stmt[]): Promise<number>;
   migrations(): Promise<{ applied: string[]; ranNow: string[] }>;
+  dump(): Promise<Dump>;
+  restore(dump: Dump, keep?: string[]): Promise<Record<string, number>>;
 }
 
 /** Cửa duy nhất vào dữ liệu của một trường. Đổi cách lưu (ví dụ sang D1) chỉ sửa hàm này. */
@@ -64,5 +116,7 @@ export function schoolDb(ns: DurableObjectNamespace<SchoolDb>, schoolId: string)
     run: (sql, params = []) => stub.run(sql, params),
     batch: (list) => stub.batch(list),
     migrations: () => stub.migrations(),
+    dump: () => stub.dump() as Promise<Dump>,
+    restore: (d, keep = []) => stub.restore(d, keep),
   };
 }

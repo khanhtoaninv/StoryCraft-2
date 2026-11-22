@@ -1,6 +1,7 @@
 # Worker của StoryCraft. Chạy trên máy: `npm run dev:server` (Miniflare: D1 / R2 / Durable Object giả lập,
 # dữ liệu ở `.wrangler/`). Không cần tài khoản Cloudflare (KIEN-TRUC.md bản 2, mục 9.4).
-# Môi trường Thử / Chạy thật trên Cloudflare thêm ở mốc 11 đợt 9 (khối [env.*], không có DEV_TOOLS).
+# Môi trường Thử / Chạy thật trên Cloudflare (mốc 11 đợt 9, tùy chọn): khối [env.thu], [env.that] ở cuối
+# tệp, không có DEV_TOOLS. Hướng dẫn: docs/VAN-HANH.md mục 6.
 name = "storycraft-thu"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
@@ -58,3 +59,52 @@ database_id = "00000000-0000-0000-0000-000000000001"
 [[r2_buckets]]
 binding = "R2"
 bucket_name = "storycraft-thu"
+
+# Bucket dự phòng (đợt 9): sao lưu chép tệp R2 mới sang.
+[[r2_buckets]]
+binding = "R2_BACKUP"
+bucket_name = "storycraft-thu-du-phong"
+
+# ===================== Cloudflare thật (tùy chọn, KIEN-TRUC 9.1) =====================
+# Khối [env.*] không thừa hưởng binding, biến: phải ghi lại đủ. `database_id` điền sau khi chạy
+# `wrangler d1 create` (docs/VAN-HANH.md mục 6). BOOTSTRAP_TOKEN đặt bằng `wrangler secret put`.
+# Tệp di chuyển chạy tự động lúc Worker nhận yêu cầu đầu tiên (D1 `sys`) và lúc mở kho mỗi trường.
+
+[env.thu]
+name = "storycraft-thu"
+# Sao lưu hằng tuần: 18:13 UTC thứ Bảy (01:13 sáng Chủ nhật giờ Việt Nam).
+triggers = { crons = ["13 18 * * 6"] }
+# Không có DEV_TOOLS; BOOTSTRAP_TOKEN là bí mật (`wrangler secret put BOOTSTRAP_TOKEN --env …`).
+vars = { DEV_TOOLS = "0" }
+durable_objects.bindings = [
+  { name = "LIVE_ROOM", class_name = "LiveRoom" },
+  { name = "SCHOOL_DB", class_name = "SchoolDb" },
+  { name = "COURSE_LOCK", class_name = "CourseLock" },
+]
+d1_databases = [
+  { binding = "DB", database_name = "storycraft-thu-mau8", database_id = "DIEN-SAU-KHI-TAO" },
+  { binding = "SYS", database_name = "storycraft-sys-thu", database_id = "DIEN-SAU-KHI-TAO" },
+]
+r2_buckets = [
+  { binding = "R2", bucket_name = "storycraft-thu" },
+  { binding = "R2_BACKUP", bucket_name = "storycraft-du-phong-thu" },
+]
+
+[env.that]
+name = "storycraft"
+triggers = { crons = ["13 18 * * 6"] }
+# Không có DEV_TOOLS; BOOTSTRAP_TOKEN là bí mật (`wrangler secret put BOOTSTRAP_TOKEN --env …`).
+vars = { DEV_TOOLS = "0" }
+durable_objects.bindings = [
+  { name = "LIVE_ROOM", class_name = "LiveRoom" },
+  { name = "SCHOOL_DB", class_name = "SchoolDb" },
+  { name = "COURSE_LOCK", class_name = "CourseLock" },
+]
+d1_databases = [
+  { binding = "DB", database_name = "storycraft-mau8", database_id = "DIEN-SAU-KHI-TAO" },
+  { binding = "SYS", database_name = "storycraft-sys", database_id = "DIEN-SAU-KHI-TAO" },
+]
+r2_buckets = [
+  { binding = "R2", bucket_name = "storycraft" },
+  { binding = "R2_BACKUP", bucket_name = "storycraft-du-phong" },
+]
