@@ -104,6 +104,8 @@ export interface ViewCtx {
   onFreeQuizBtn?: (id: string, qid: string, off: { x: number; y: number }) => void;
   /** Khi dạy: phát âm của một phần trong card (nút nghe, mặt flashcard, câu hỏi). */
   onSound?: (id: string, key: string, ref: string | { tts: string }) => void;
+  /** Card Đọc (0.10.27): phát khoảng [t0, t1] giây của tệp âm (một đoạn / câu). */
+  onSoundRange?: (id: string, key: string, ref: string, t0: number, t1: number) => void;
   /** Đợt 23: Block có nút phóng to (id) và lệnh mở khung phóng to (`el` = Block đang vẽ, để đo cỡ). */
   zoomable?: ReadonlySet<string>;
   onZoomBlock?: (id: string, el: HTMLElement) => void;

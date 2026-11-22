@@ -57,9 +57,7 @@ test('Content Card: tắt "Bấm ảnh để phóng" thì ảnh không phóng', 
   await expect(frame(page).locator('.lc-pic[data-zoomimg]')).toHaveCount(0);
 });
 
-test('Quiz Card: ảnh đáp án có nút phóng riêng, bấm ảnh vẫn là chọn đáp án; ảnh đầu câu hỏi bấm là phóng', async ({
-  page,
-}) => {
+test('Quiz Card: ảnh đáp án có nút phóng riêng, bấm ảnh vẫn là chọn đáp án', async ({ page }) => {
   await createCourse(page);
   await tool(page, 'Quiz Card').click();
   await library(page).locator('button.cl-item[data-preset="choice-image"]').click();
@@ -68,10 +66,7 @@ test('Quiz Card: ảnh đáp án có nút phóng riêng, bấm ảnh vẫn là c
     `${IMG}
      for (const sc of d.scenes) for (const sl of sc.slides) for (const l of sl.layers)
        for (const o of l.objects) if (o.type === 'quizCard') {
-         o.quiz.parts = { ...(o.quiz.parts || {}), img: true };
-         const q = o.quiz.questions[0];
-         q.media = { ...(q.media || {}), img: 'asset:i_a' };
-         for (const op of q.options) op.img = 'asset:i_a';
+         for (const op of o.quiz.questions[0].options) op.img = 'asset:i_a';
        }`,
   );
   await preview(page);
@@ -86,8 +81,28 @@ test('Quiz Card: ảnh đáp án có nút phóng riêng, bấm ảnh vẫn là c
   await expect(frame(page).locator('.lq-opt[aria-pressed="true"], .lq-opt[data-sel]')).toHaveCount(
     0,
   );
-  // Ảnh đầu câu hỏi: bấm là phóng.
+});
+
+// 0.10.27: ảnh đầu câu kiểm riêng ở mẫu "Chọn A B C D" (đáp án là chữ, không ảnh), bật Khung Hình, card cao đủ chỗ. Ở mẫu
+// "choice-image" bốn ảnh đáp án chiếm chỗ nên card tràn và tự ẩn Khung Hình (ưu tiên thấp), làm ca cũ đỏ.
+test('Quiz Card: ảnh đầu câu hỏi bấm là phóng', async ({ page }) => {
+  await createCourse(page);
+  await tool(page, 'Quiz Card').click();
+  await library(page).locator('button.cl-item[data-preset="choice-abcd"]').click();
+  await editCourse(
+    page,
+    `${IMG}
+     for (const sc of d.scenes) for (const sl of sc.slides) for (const l of sl.layers)
+       for (const o of l.objects) if (o.type === 'quizCard') {
+         o.quiz.parts = { ...(o.quiz.parts || {}), img: true };
+         o.x = 100; o.y = 0; o.w = 1200; o.h = 1060; // đủ chỗ cho ảnh, không tự ẩn khi tràn
+         const q = o.quiz.questions[0];
+         q.media = { ...(q.media || {}), img: 'asset:i_a' };
+       }`,
+  );
+  await preview(page);
   const stem = frame(page).locator('.lc-pic[data-zoomimg="img"]').first();
+  await expect(stem).toBeVisible();
   await stem.click();
   await expect(frame(page).getByTestId('zoom-view')).toBeVisible();
 });

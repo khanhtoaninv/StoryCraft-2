@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.6 (21/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 2.7 (22/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -142,6 +142,7 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
   "lesson": { /* chỉ khi kind = "lesson", mục 6.3 */ },
   "task": { /* chỉ khi kind = "task", mục 6.3 */ } }
 ```
+- **Cuộn khi dạy (bản 2.7):** `layer.scroll` (khóa tùy chọn, vắng = tắt): khi bật, Block cấp ngoài cùng của layer cuộn dọc khi dạy; bật ở mục Chữ của Panel ("Cho cuộn khi dạy"). Khung Link tự bật.
 - Layer nền: luôn hiện, không có `owner`, nền mặc định theo token `color.paper` của theme. Có thể chọn một **cảnh nền** của theme (mục 7.2), lưu ở `media.scene` (id cảnh); theme không có cảnh đó thì không vẽ.
 - Layer phụ: ẩn lúc vào slide; hiện / ẩn bằng trigger. `hideOthers` ẩn các layer phụ khác khi mở; `blockBelow` chặn bấm xuống layer dưới; `closeButton` có nút ✕; `pauseBase` tạm dừng layer nền (KHUNG): khi chưa có timeline, dừng hiệu ứng đang chạy (nền động, hiệu ứng vào) và video của layer nền cho tới khi layer phụ đóng.
 - **Khi mở lại (layer phụ):** `media.onRevisit` = `keep` (giữ nguyên trạng thái, mặc định) | `reset` (đặt lại về lúc mới mở); lưu ở `media` vì `props` không nhận khóa lạ. `hideOthers` mặc định **tắt**.
@@ -181,7 +182,7 @@ Toàn bộ course là **một đối tượng JSON** tự đủ (kèm thư việ
   "style": { /* chỉ phần chỉnh riêng; phần còn lại lấy từ theme, mục 7.3 */ },
   "states": { "click": null, "selected": null, "disabled": null },   // chỉnh riêng theo trạng thái
   "fx": { "press": "theme|sink|slide|clay|scale|none", "enter": "none|fade|up|down|left|right|zoom|pop|flip", "enterDelay": 0,
-          "emphasis": "theme|pulse|shake|bounce|flash|tada" },   // mặc định: press = theme với Nút, none với loại khác; enter = none; emphasis = theme
+          "emphasis": "theme|pulse|shake|bounce|flash|tada" },   // mặc định (bản 2.7): press = theme với Nút, Audio, Icon, Video, none với loại khác; enter = none; emphasis = theme
   "audios": [],             // âm của đối tượng, mỗi mục "asset:…" | { tts: "chữ đọc" } | null. Một âm: dùng chung cho mọi hình / nội dung; từ âm thứ hai: âm n đi với hình / nội dung n (null hoặc thiếu thì dùng âm 1)
   "parent": null,           // id Block chứa đối tượng (null = đặt thẳng trên layer), mục 2.9
   "order": 0,               // thứ tự trong Block cha
@@ -328,6 +329,7 @@ Content Card là **nhóm đối tượng trình bày được bằng cách dùng
 - Card hiện so le từng phần khi có hiệu ứng vào.
 - **Phần đang bật luôn hiện khung trên màn thao tác**, kể cả khi chưa có nội dung (ảnh, Nội dung chung, video, ảnh cột / mặt Flashcard): khung rỗng vẽ dạng ô trống để người soạn thấy và bấm vào (mở Panel của phần). Quiz Card: phần "Nội dung chung" bật thì mặc định có một khung hình; có chữ hoặc âm thì hiện thêm chữ và nút âm riêng. **Khi dạy (và Xem trước), phần chưa có nội dung không hiện khung.** Ảnh thu nhỏ trong thư viện card vẫn vẽ khung mẫu. *(Sửa 16/11/2026 theo ý kiến dùng thử C1.1, C2.1.)*
 - **Màu phụ và nút nghe của card (bản 1.11):** card có nền riêng khác nền thẻ của theme thì màu phụ và nút nghe tính từ nền card (`subTone`); card nền trắng mặc định giữ màu theme. Quiz Card "Không nền": nút nghe và màu phụ theo màu nền đáp án nếu đã chọn riêng; không có thì theo theme. Viền khung có ô màu (`look.lineColor`); bóng có 3 kiểu, bóng đặc có ô màu (`look.shadowColor`).
+- **Card Đọc (bản 2.7):** dạng thứ sáu của Content Card (`form: read`): chữ bài đọc ở `text.body`, âm ở `media.aud`; 3 chế độ phát Đoạn / Câu / Từ (`read.mode`), tô chữ theo mốc thời gian; Từ mới (`read.vocab`: chữ, phiên âm, nghĩa, ảnh, âm). Gen âm giữ chữ gốc, thời gian lấy từ Whisper khớp theo từ (§12.4).
 - **Card luôn là một khối:** không có lệnh tách thành đối tượng rời; mọi thay đổi nội dung và hình thức làm bằng các mục chọn trên Panel (dạng, mẫu, phần bật / tắt, điều khiển riêng, kiểu) và sửa chữ tại chỗ.
 - **Màu nhãn** (nhãn của Content Card và Quiz Card) có chế độ **Auto** như màu chữ và màu nhấn (mặc định Auto: tự chọn màu dễ đọc theo màu nền và màu nhấn), chọn màu riêng thì hết Auto, bảng màu có nút Auto để quay lại (`look.labelColor`, thiếu = Auto).
 - Người dùng lưu card đã chỉnh vào "Mẫu của tôi" (mục 11.4).
@@ -479,6 +481,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 ### 6.5 Thân Task: Block gốc
 - **Chữ và mật độ (bản 2.6):** chữ trong Task theo vai trò (§7.5). **Mật độ** (Thoáng 1,15 / Vừa 1 / Gọn 0,85 / Rất gọn 0,72) là giá trị **suy ra lúc vẽ**: mức lớn nhất mà không tràn (tính cả nội dung trong card), không ngắt giữa từ, đo ở trạng thái hiện hết; người soạn chọn tay được (`density`). **Báo tràn** tính cả nội dung bị cắt trong card.
+- **Tách Task tại đây (bản 2.7):** nút ở Panel Task: chuyển khối cuối trong luồng của màn cuối sang một Task mới ngay sau, một bước hoàn tác.
 - Mỗi Task có một **Block gốc**: Block cấp ngoài cùng, **khóa vị trí**, phủ khung nội dung (`box` của layer bài học) trừ lề `shell.pad` ở 4 cạnh và dải menu Task ở trên (`taskRootBox`; Task cũ giữ nguyên tới khi khung bài học được đặt lại). Mọi đối tượng của Task là con (trực tiếp hoặc lồng) của Block gốc.
 - Đổi khung nội dung của layer bài học: Block gốc của **mọi Task con** đổi theo, trong **một bước hoàn tác**.
 - Trong Block gốc người soạn tự lồng Block (hàng, cột, lưới) và thả đối tượng; đối tượng cần đặt tùy ý thì bật **"Tự do trong Block"** (mục 2.9): đặt bằng `x, y` trong Block, chồng lên được, kéo thả trên màn thao tác.
@@ -555,6 +558,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 
 ### 6.11 Khi dạy
 **Chữ khi dạy (bản 2.6):** Task chung tính mật độ theo khung đang hiện (Ghim cạnh: nửa khung); A− / A+ của khung nổi đổi mật độ của khung đó.
+**Cuộn khi dạy (bản 2.7):** layer có `scroll` bật thì Block cấp ngoài cùng cuộn dọc; không bật thì cắt như cũ.
 **Mở layer bài học** (trigger "hiện layer" tới layer bài học): vào **Task 1** (Task không ẩn đầu tiên); chưa có Task thì hiện màn rỗng. Mỗi Task áp "Khi mở lại" của chính nó (bên dưới).
 
 **Mở Task** (bấm nút số; trigger "hiện layer" hoặc "mở Task" có đích là layer Task):
@@ -677,6 +681,9 @@ Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`. M
 - **3 chế độ:** (1) **Theo vai trò** trên trang tài liệu (Task, Task chung, Note, Script, Lesson plan; lớp thường là tài liệu nếu có Block ≥ 2 từ hoặc ≥ 3 đối tượng chữ); (2) **Theo khối chứa** cho Nút, chữ trên Hình, mặt Flashcard, ô màu / ảnh, ô đáp án FreeQuiz, nhãn Audio / Video: bậc XS–XL lớn nhất không quá 0,45 chiều cao khối và vừa bề ngang, anh em cùng cỡ; (3) **Tự do**, không đụng.
 - **3 tầng:** thang của course → mật độ của trang (suy ra, §6.5) → chỉnh tay từng đối tượng.
 - **Course cũ** (theme chưa có `type`) giữ cách vẽ cũ cho tới khi bấm **"Chuẩn hóa chữ"** (§8.5) hoặc "Cập nhật theme"; `formatVersion` giữ nguyên. Bậc S / M / L / XL không đổi máy móc sang vai trò.
+- **Khoảng bậc tối thiểu (bản 2.7):** giữa hai vai trò liền nhau cỡ cách nhau ít nhất Phụ→Nhãn 1,08; Nhãn→Lệnh và Lệnh→Thân 1,04; Thân→H3 1,15; H3→H2 1,12; H2→H1 1,15; H1→Lớn 1,2 (hằng trong mã). Khoảng dòng: Lớn 1,2, H1 1,22, H2 1,25, H3 1,28, Nhãn 1,25.
+- **Chữ chiếu xa (bản 2.7):** token tùy chọn `type.far` (Thân / Lệnh / Phụ +100, Nhấn 700), mặc định tắt, bật ở Menu course. Token tùy chọn `type.dyn`: khoảng cách chữ theo cỡ kiểu Inter Dynamic Metrics (kẹp −0,022 … +0,01; font không phải Inter × 0,5); theme / course cũ không có thì giữ `track`.
+- **Gợi ý vai trò (bản 2.7):** Text chưa gán vai trò có nút "Áp" gợi ý vai trò gần nhất ở Panel, không tự đổi.
 - **Cân chiều cao chữ x** giữa font bằng `font-size-adjust` theo Inter. Ngưỡng cảnh báo chữ nhỏ giữ 24 px.
 - **Ngoài phạm vi:** cỡ chữ cho màn nhỏ khi dạy (mốc 12).
 
@@ -754,6 +761,7 @@ Chi tiết từng ngữ cảnh và nút: `docs/QUICK-MENU.md` (mục 3–5, 11).
 16. **Thứ tự nút (bản 2.2).** Quick menu **Hình**: `‹ Hình x/y ▾ ›` (danh sách hình, "+ Hình"), Dạng, Tỉ lệ, Màu nền, Ảnh, Text, Audio, Nghe thử, Trigger, `⋯`. Quick menu **Text**: `‹ Text x/y ▾ ›`, Cỡ, Lề, Màu chữ, Khít cao, Audio, Nghe thử. Nút nào hết chỗ vào `⋯` theo độ ưu tiên (mục 4).
 
 ### 8.5 Panel theo ngữ cảnh
+- **Màu Auto và khối nút (bản 2.7):** ô Màu viền, Màu bóng, Màu chữ của khối có nút **Auto** (giá trị `"auto"` trong `style.borderColor` / `shadowColor` / `color`; màu suy từ nền của khối, nền trống lấy `card`: viền `borderFor`, bóng `shadowFor`, chữ đạt ≥ 4,5 : 1) và nút **Theo theme** (bỏ khóa, cho khối không màu); Auto là chế độ đầu tiên khi bật viền / bóng. Nút, Audio, Icon, Video tạo mới luôn có viền và bóng (Nút: viền theo cạnh ngắn, bóng `soft`) với màu Auto, và mặc định nhún khi bấm (`fx.press = theme`); nút trong card / quiz nhún bằng CSS `:active`. Khối cũ không đổi.
 - **Chuẩn hóa chữ (bản 2.6):** nút ở Panel đối tượng / Task / bài học / Menu course: gán vai trò theo luật, đưa cỡ, đậm, dòng về thang §7.5, hỏi giữ hay bỏ chỉnh tay, một bước hoàn tác. Ô cỡ chữ chọn vai trò (thêm "Tự do").
 Panel luôn có **breadcrumb** cấp chọn ở đầu (ví dụ `Slide 3 › Hint › Card ảnh › Tiêu đề`), bấm một cấp để nhảy lên (có cả cấp **phần** của card). Đầu Panel có chấm màu loại đối tượng, tên (sửa được), nút hành động nhanh.
 
@@ -872,6 +880,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 ### 10.4 Khung nổi: xem nhanh Video, Note, Script
 Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (không bị `box` cắt, không cần layer hay trigger), hiện giữa màn hình trên **nền đen** (đen 80 % khi ở chế độ khung, đen đặc khi toàn màn hình) chặn bấm xuống dưới. Có nút ✕ và phím Esc (đóng; Esc lùi một tầng: toàn màn hình → khung → đóng), nút **toàn màn hình**; bấm nền đen thì đóng. Đóng thì quay về đúng chỗ đang đứng.
 **Trong Task:** khung nổi mở từ đối tượng nằm trong layer Task giới hạn trong khung nội dung của Layer Bài học, có nút ✕, ảnh phóng to có thêm nút toàn màn hình, và đóng khi đổi Task (mục 6.11); nơi khác giữ nguyên như dưới đây.
+- **Khung Link và menu liên kết (bản 2.7)** cỡ chữ theo thang (nhãn, chữ phụ) co theo sân khấu chứa nó; khung nổi ngoài sân khấu dùng hệ số 1. **Từ mới (Card Đọc, bản 2.7):** bấm từ mới mở khung nổi nhỏ (chữ, phiên âm, nghĩa, ảnh, âm).
 - **Video (khung xem nhanh):** khung 16:9, tự phát, có nút điều khiển. Mở thì dừng âm đang phát; đóng thì dừng video.
 - **Note, bước một: khung nhỏ cạnh nút.** Bấm Icon Note thì trước hết hiện **khung nhỏ ngay cạnh nút** (mở về phía còn chỗ), cho xem nhanh nội dung: ít nhất **một bức ảnh** (nếu khối đầu là ảnh) hoặc **một đoạn chữ ngắn** (cắt có dấu …), kèm tiêu đề; khung có nút **phóng to**; bấm ra ngoài hoặc Esc thì đóng. Bấm phóng to thì mở khung Note bên dưới (theo `config.note.view`: khung 3:4 hoặc toàn màn hình). Khung nhỏ không dừng âm đang phát.
 - **Note:** khung **tỉ lệ 3:4 (dọc)**, hiện tiêu đề và nội dung chỉ đọc (cuộn được; ảnh, video, audio trong nội dung chạy tại chỗ). Mở ở khung hay toàn màn hình theo `config.note.view`; học sinh bấm nút toàn màn hình để phóng. Thanh soạn có chọn **màu chữ**; khung nhỏ dùng chữ nhỏ hơn; ở toàn màn hình có **mục lục H1–H3** để nhảy tới đoạn.

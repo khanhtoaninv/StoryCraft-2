@@ -8,12 +8,13 @@ import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { newId } from '../core/ids';
 import type { ImageItem, ImageRatio, Obj, ObjStyle, Layer } from '../core/types';
 import { FORM_PARTS, IMG_RATIOS, setPath, type CardData } from '../lecture/card/model';
+import { READ_MODES, readModeOf } from '../lecture/card/readModel';
 import { isQuizType, optNeedsPic, type QuizData } from '../lecture/card/quiz';
 import { newQuestion, QUIZ_PARTS, quizPreset, variantOf } from '../lecture/card/quizModel';
 import { ENTER_FX, PRESS_FX } from '../lecture/fx';
 import { LECTURE_ICON_NAMES, LectureIcon } from '../lecture/icons';
 import { requestRename } from '../ui/EditableName';
-import { confirmDialog } from '../ui/overlay';
+import { confirmDialog, toast } from '../ui/overlay';
 import {
   addBlockChild,
   addClickTrigger,
@@ -97,6 +98,8 @@ import {
 } from './interact';
 import {
   hasFormFields,
+  markVocab,
+  QuickReadMode,
   QuickForm,
   QuickGrade,
   QuickParts,
@@ -1492,6 +1495,22 @@ function cardItems(o: Obj, part: string | null): { kind: string; items: QItem[] 
       kind: 'card-part',
       items: [
         ...partItems(o, part, def?.label ?? part, !!def, def?.kind),
+        // Card Đọc: bôi chữ trong Nội dung (đang sửa tại chỗ) rồi đánh dấu là Từ mới.
+        ...(card.form === 'read' && part === 'body'
+          ? [
+              {
+                id: 'markVocab',
+                label: 'Đánh dấu từ (chữ đang bôi là Từ mới)',
+                text: 'Đánh dấu từ',
+                prio: 2,
+                run: () => {
+                  const sel = (window.getSelection()?.toString() ?? '').trim();
+                  if (!markVocab(o, sel))
+                    toast('Bôi chữ trong Nội dung trước (bấm đúp để sửa).', 'warn');
+                },
+              } satisfies QItem,
+            ]
+          : []),
         ...later(cardItems(o, null).items),
       ],
     };
@@ -1505,6 +1524,15 @@ function cardItems(o: Obj, part: string | null): { kind: string; items: QItem[] 
     },
     { id: 'parts', label: 'Phần', text: 'Phần ▾', prio: 2, pop: pop(() => <QuickParts o={o} />) },
   ];
+  // Card Đọc (0.10.27): chế độ phát âm Đoạn / Câu / Từ ngay trên thanh.
+  if (card.form === 'read')
+    items.push({
+      id: 'readMode',
+      label: 'Chế độ phát âm',
+      text: `${READ_MODES.find((m) => m.id === readModeOf(card.read))?.label ?? 'Đoạn'} ▾`,
+      prio: 2,
+      pop: pop(() => <QuickReadMode o={o} />),
+    });
   if (hasFormFields(o))
     items.push({
       id: 'form',

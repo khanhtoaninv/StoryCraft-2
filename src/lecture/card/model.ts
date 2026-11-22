@@ -13,6 +13,7 @@ import {
   type TypeTokens,
 } from '../../core/typeScale';
 import { colorOf, fontFamily, readableOn, speakerColors, unit } from '../theme';
+import type { ReadData } from './readModel';
 
 export type PartKind =
   'text' | 'img' | 'badge' | 'chip' | 'list' | 'button' | 'audio' | 'progress' | 'person' | 'video';
@@ -28,7 +29,7 @@ export interface PartDef {
   under?: string;
 }
 
-export type CardForm = 'media' | 'info' | 'compare' | 'flash' | 'diagram';
+export type CardForm = 'media' | 'info' | 'compare' | 'flash' | 'diagram' | 'read';
 export type CardLayout = 'column' | 'row' | 'cover';
 export const CARD_FORMS: { id: CardForm; label: string }[] = [
   { id: 'media', label: 'Card ảnh' },
@@ -36,6 +37,7 @@ export const CARD_FORMS: { id: CardForm; label: string }[] = [
   { id: 'compare', label: 'So sánh' },
   { id: 'flash', label: 'Flashcard' },
   { id: 'diagram', label: 'Sơ đồ' },
+  { id: 'read', label: 'Card Đọc' },
 ];
 export const FORM_LAYOUTS: Record<CardForm, CardLayout[]> = {
   media: ['column', 'row', 'cover'],
@@ -43,6 +45,7 @@ export const FORM_LAYOUTS: Record<CardForm, CardLayout[]> = {
   compare: ['column'],
   flash: ['column'],
   diagram: ['column'],
+  read: ['column', 'row'],
 };
 export const LAYOUT_LABEL: Record<CardLayout, string> = {
   column: 'Dọc',
@@ -81,6 +84,14 @@ export const FORM_PARTS: Record<CardForm, PartDef[]> = {
   compare: [HEAD],
   flash: [],
   diagram: [HEAD],
+  // Card Đọc (0.10.27): phần Nội dung cuộn trong khung riêng nên không bao giờ bị ẩn khi tràn (pri 0).
+  read: [
+    { key: 'img', label: 'Ảnh', kind: 'img', pri: 4, on: true },
+    { key: 'chip', label: 'Nhãn', kind: 'chip', pri: 6, on: true },
+    { key: 'title', label: 'Tiêu đề', kind: 'text', pri: 0, on: true },
+    { key: 'aud', label: 'Nút nghe', kind: 'audio', pri: 0, on: true },
+    { key: 'body', label: 'Nội dung', kind: 'text', pri: 0, on: true },
+  ],
 };
 
 export interface FlashFace {
@@ -152,6 +163,8 @@ export interface CardData {
   flash?: FlashData | null;
   compare?: CompareData | null;
   diagram?: DiagramData | null;
+  /** Card Đọc: chế độ phát âm, từ mới. */
+  read?: ReadData | null;
 }
 
 export const MIN_SCALE = 0.5;
@@ -221,6 +234,13 @@ const INFO_TEXT = {
   sub: 'Mô tả ngắn',
   list: ['Ý thứ nhất', 'Ý thứ hai', 'Ý thứ ba'],
   btn: 'Start',
+};
+const READ_TEXT = {
+  chip: 'Reading',
+  title: 'Tiêu đề bài đọc',
+  body:
+    'Brackish-water shrimp is one of the key seafood exports. The farming area keeps growing every year.\n' +
+    'Many farms now rotate rice and shrimp. This model is friendly to the environment.',
 };
 const COMPARE: CompareData = {
   cols: [
@@ -404,6 +424,35 @@ export const CARD_PRESETS: CardPreset[] = [
     text: {},
     size: [640, 520],
     flash: { ...FLASH, kind: 'text-img-video' },
+  },
+  {
+    id: 'read-vertical',
+    form: 'read',
+    name: 'Ảnh trên',
+    layout: 'column',
+    parts: ['img', 'chip', 'title', 'aud', 'body'],
+    text: READ_TEXT,
+    ratio: '16:9',
+    size: [640, 820],
+  },
+  {
+    id: 'read-horizontal',
+    form: 'read',
+    name: 'Ảnh trái',
+    layout: 'row',
+    parts: ['img', 'chip', 'title', 'aud', 'body'],
+    text: READ_TEXT,
+    ratio: '3:4',
+    size: [1000, 600],
+  },
+  {
+    id: 'read-text',
+    form: 'read',
+    name: 'Chỉ chữ',
+    layout: 'column',
+    parts: ['chip', 'title', 'aud', 'body'],
+    text: READ_TEXT,
+    size: [640, 600],
   },
   {
     id: 'diagram-spider',

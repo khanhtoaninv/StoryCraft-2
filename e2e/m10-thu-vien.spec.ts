@@ -40,7 +40,7 @@ async function insertPreset(page: Page, preset: string) {
   await expect(lib(page)).toHaveCount(0);
 }
 
-test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 70 mẫu có sẵn (86 mẫu, gom 29, thêm 12 dạng trình bày, 1 mẫu bài học)', async ({
+test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 73 mẫu có sẵn (89 mẫu, gom 29, thêm 12 dạng trình bày, 1 mẫu bài học; 0.10.27 thêm 3 mẫu Card Đọc)', async ({
   page,
 }) => {
   await createCourse(page);
@@ -60,7 +60,7 @@ test('3 lối vào cũ mở thư viện đã lọc loại; Tất cả hiện 70 
 
   await kindTab(page, 'Tất cả').click();
   const all = await keys(page);
-  expect(all.filter((k) => !k.startsWith('tpl:'))).toHaveLength(70);
+  expect(all.filter((k) => !k.startsWith('tpl:'))).toHaveLength(73);
   for (const p of ['sys:', 'info:', 'form:', 'bt:', 'card:', 'quiz:', 'block:', 'lt:'])
     expect(
       all.some((k) => k.startsWith(p)),

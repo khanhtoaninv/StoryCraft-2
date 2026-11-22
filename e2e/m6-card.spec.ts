@@ -54,7 +54,9 @@ async function preview(page: Page) {
   await expect(page.getByTestId('player')).toBeVisible();
 }
 
-test('thư viện Content Card: 5 dạng và Mẫu của tôi; chèn mẫu "Ảnh trên"', async ({ page }) => {
+test('thư viện Content Card: 6 dạng (0.10.27 thêm Card Đọc) và Mẫu của tôi; chèn mẫu "Ảnh trên"', async ({
+  page,
+}) => {
   await createCourse(page);
   await tool(page, 'Content Card').click();
   await expect(library(page).getByRole('tablist', { name: 'Dạng' }).getByRole('tab')).toHaveText([
@@ -63,6 +65,7 @@ test('thư viện Content Card: 5 dạng và Mẫu của tôi; chèn mẫu "Ản
     'So sánh',
     'Flashcard',
     'Sơ đồ',
+    'Card Đọc',
     'Mẫu của tôi (0)',
   ]);
   // Ảnh thu nhỏ vẽ bằng theme của course.

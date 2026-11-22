@@ -1,5 +1,5 @@
 {
   "_ghiChu": "Mốc 9 đợt 3: khóa cấu trúc dữ liệu. src/schemaLock.test.ts đỏ khi course.schema.json hoặc FORMAT_VERSION đổi mà chưa cập nhật tệp này. Đổi cấu trúc: cập nhật schema, tăng formatVersion, viết hàm chuyển, ghi LICH-SU.md (có chữ \"formatVersion <số mới>\"), rồi mới sửa tệp này.",
   "formatVersion": 10,
-  "sha256": "780b8f0cf7ff0403d4e1dacfdfd680cc22d576258d667aee806caca1628f7014"
+  "sha256": "8e2ca6b92e0faa344c8704c6130fef8bc1b0c27d9c460968cb76a143474fafec"
 }
