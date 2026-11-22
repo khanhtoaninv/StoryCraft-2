@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.11.8: mốc 11 đợt 7, Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường (phiên 41, 22/11/2026; lệnh "code đợt 7"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, `eslint`, `vite build`, gói Worker (`wrangler deploy --dry-run`) sạch)
+## Đợt 0.11.8: mốc 11 đợt 7, Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường (phiên 41, 22/11/2026; lệnh "code đợt 7"; ĐÃ CODE; ĐÃ CHẠY TEST 757/757, 58/58, 660/660; `tsc -b`, `eslint`, `vite build`, gói Worker (`wrangler deploy --dry-run`) sạch)
 Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 đợt 7; SPEC §11.3–11.5, §6.12, §16c; `KIEN-TRUC.md` 4.2, 7.1. Số phiên bản: lệnh "code" thứ 8 của mốc 11 nên là `0.11.8` (kế hoạch ghi đợt 7 = `0.11.7`; `0.11.7` đã dùng cho lần sửa kiểm `m8-su-kien`).
 - **Máy chủ:** tệp di chuyển `sch/0003_kho.sql` (bảng `storylines`). Đường mới (`routeList.ts`, tự vào ma trận cách ly): `courses/:crid/status` (Hoàn thành / Mở khóa), `courses/:crid/new-rev` (Bản mới), `kho`, `curricula` (+ tạo, ghi, xóa), `templates` (+ ghi, xóa), `notes/:crid` (đọc, ghi), `blobs/check`, `blobs/:hash` (tải tệp thô, kiểm băm), `storylines` (+ đọc, xóa), `sl/:sid/:slid/:tok/*file` (tệp của bài Storyline). Bài `done`: gói và ghi cả bài trả 409 `done`; gói / ghi cả bài đổi `status` trả 422 (chỉ đổi qua nút). Bài Hoàn thành của trường mọi thành viên đọc được (`courseGet`, Kho bài). Tài nguyên nhúng của mẫu tách ra R2 như bài (`libToR2`). `matchPath` có đoạn cuối `*ten`; đường có cờ `raw` không đọc thân JSON.
 - **App:** `src/core/courseLife.ts` (Hoàn thành / Mở khóa / Bản mới, dùng chung máy chủ), `src/core/storyline.ts` (tìm tệp khởi chạy, kiểu tệp), `src/core/serverLib.ts` (`SchoolLib`, `ServerTemplates` thực thi `TemplateStorage`, `ServerNotes` thực thi `NoteStorage`). `ctx.ts`: dùng tài khoản trường thì Take note và Mẫu của tôi chuyển sang máy chủ (đổi trường / tài khoản thì nạp lại thư viện mẫu); `setCourseStatus`, `newCourseRev`. Màn mới `#/kho` (`KhoBai.tsx`), `#/giao-trinh` (`GiaoTrinh.tsx`), `#/sl/<id>` (`StorylinePlay.tsx`); giải nén zip ở trình duyệt (`storylineUpload.ts`, `fflate` tải động, thêm vào `dependencies`). Danh sách course: nút Hoàn thành / Mở khóa / Bản mới, lối vào Kho bài, Giáo trình; bài Hoàn thành tắt "Đổi tên". Menu trình soạn: "Kho bài", "Giáo trình" bật khi nơi lưu là trường. Thư viện mẫu: mẫu của trường ghi "Của trường · <tên>", chỉ chủ mẫu (hoặc quản trị trường) sửa / xóa; người soạn có nút chia sẻ / thôi chia sẻ. Bài Hoàn thành mở ra không xin khóa sửa; gói bị từ chối vì bài đã Hoàn thành lúc mất mạng thì lưu thành bản nháp mới (K2).
@@ -24,7 +24,7 @@ Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 đợt 7; SPEC §11.3–11.5, §6.
 - `KIEN-TRUC.md` 4.2: thêm bảng `storylines(id, title, entry, files, size, token, owner_id, created_at)`; 7.1: ghi hai quyền thêm `curriculum.edit`, `template.share` (tự quyết 1, 2).
 - SPEC §16c: ghi khung chiếu chạy cô lập (sandbox, đường có mã, không cookie) và giới hạn cỡ (tự quyết 6, 7); bài Storyline xóa hẳn, không vào Thùng rác (tự quyết 5).
 - SPEC §11.3: "Mở khóa" và "Bản mới" chỉ chủ bài (bảng 7.1 "M"); Kho bài hiện mọi bản đã Hoàn thành.
-- Dòng lịch sử: 0.11.8 · phiên 41 · mốc 11 đợt 7 · Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường · chưa chạy test.
+- Dòng lịch sử: 0.11.8 · phiên 41 · mốc 11 đợt 7 · Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường · đã chạy test: đơn vị 757/757, máy chủ 58/58, trình duyệt 660/660 (sửa bộ chọn kiểm `m11-kho`).
 
 ## Đợt 0.11.7: sửa kiểm cũ `m8-su-kien` #3 (phiên 41, 22/11/2026; lệnh "Code"; ĐÃ CODE; ĐÃ CHẠY TEST)
 - Chạy test `0.11.6`: đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652. Ca đỏ `m8-su-kien.spec.ts` #3 vì kiểm còn đòi DB bản 4; đợt 6 đã nâng lên bản 5 (kho `outbox`). Sửa kiểm: bản 5, kho `courses, events, notes, outbox, templates`. Không đổi mã ứng dụng.
@@ -2145,7 +2145,7 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - **Hệ quả cần ghi:** dữ liệu `config.note.body` và `script` lưu theo cùng định dạng văn bản có định dạng (thẻ cố định như Text, thêm khối media); cần chốt khóa lưu khối media trong `body` khi code (đề nghị: thẻ `<figure data-kind data-src>` với `asset:…` hoặc link).
 
 ## Lịch sử
-- 22/11/2026: 0.11.8, mốc 11 đợt 7 (Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường). Test: chưa chạy.
+- 22/11/2026: 0.11.8, mốc 11 đợt 7 (Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường). Test: đạt 757/757, 58/58, 660/660.
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.
 - 12/11/2026: đổi tên khối "Trạng thái hiện tại" thành "Bàn giao phiên sau" (giữ một tệp nhật ký, không thêm Handout).
 - 12/11/2026: mốc 0 xong (khung ứng dụng, token UI, bộ kiểm, CI). Test: đơn vị 10/10, trình duyệt 12/12. Chờ duyệt.
