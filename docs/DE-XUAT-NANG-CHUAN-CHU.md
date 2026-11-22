@@ -119,9 +119,9 @@ Không tới 9 nếu thiếu: kiểm máy chiếu thật (P6.3) và P7 (cuộn t
 6. P10 + P11 + P6.2: gợi ý trang tự do, kịch bản K29–K32, bộ ảnh chuẩn.
 7. P6.3 kiểm máy chiếu (người dùng). P9 ghi đặc tả, code ở mốc 12.
 
-## 6. Câu hỏi cần chốt
-1. P3 độ đậm: mặc định "Chiếu xa" (500), hay giữ 400 và để người soạn bật?
-2. P7: khi dạy cho cuộn tự động, hay chỉ cuộn khi người soạn đã bấm "Cho cuộn khi dạy"?
-3. P8: bỏ tự quyết 0.10.21 "khung Link giữ px"?
-4. P9: ngưỡng 16 px CSS chuyển chế độ đọc có hợp với lớp học của bạn (tablet học sinh)?
-5. Làm các đợt này trong mốc 10 (`0.10.27`…) hay tách mốc riêng?
+## 6. Đã chốt (người dùng, phiên 40)
+1. **Độ đậm mặc định giữ 400** (Thân, Lệnh, Phụ). Tùy chọn "Chiếu xa" (500 / Nhấn 700) có nhưng **tắt sẵn**, người soạn bật ở cài đặt cỡ gốc. Sửa P3 theo đó.
+2. **Cuộn khi dạy: chỉ khi người soạn bật** ("Cho cuộn khi dạy", mặc định tắt). **Ngoại lệ: khung Link trong app tự bật cuộn**. Tắt thì tràn vẫn chỉ báo khi soạn như hiện nay. Sửa P7 theo đó.
+3. **Khung Link bỏ "giữ px" (tự quyết):** đổi sang đơn vị `u` × vai trò (Nhãn / Phụ), cùng thang với chữ bài giảng. Lý do: khung Link nằm trong bài giảng nên phải cùng thước đọc xa; px cứng làm chữ không đổi theo khung 16:9 / 9:16 / base.
+4. **Ngưỡng 16 px CSS chuyển chế độ đọc: đồng ý** (P9; luật ghi đặc tả, code ở mốc 12).
+5. **Mốc (tự quyết):** làm **trong mốc 10**, đợt 24–29, bản `0.10.27`…, đúng thứ tự mục 5 (P1+P2+P3 → P7 → P8 → P4+P5 → P10+P11+P6.2 → kiểm máy chiếu). Lý do: cùng hạ tầng thang chữ đợt 14–23, tách mốc riêng phải dựng lại kiểm hồi quy.
