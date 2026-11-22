@@ -1,6 +1,6 @@
 # Đề xuất mô hình chuẩn hóa thông số khối (màu, viền, bóng, bo)
 
-> Bản 1 (phiên 40, 22/11/2026). Tài liệu thảo luận, **chưa duyệt, chưa code**. Không thay `SPEC.md`; khi duyệt thì ghi "Đề nghị sửa đặc tả" vào `LICH-SU.md`.
+> Bản 2 (phiên 40, 22/11/2026; đã ghi chốt và tự quyết ở mục 6). Tài liệu thảo luận, **chưa duyệt, chưa code**. Không thay `SPEC.md`; khi duyệt thì ghi "Đề nghị sửa đặc tả" vào `LICH-SU.md`.
 > Phạm vi: lớp **bài giảng** (khối trong slide, layer, Task, card). Không áp cho UI của app (Soft Mono, §9).
 
 ## 1. Mục tiêu
@@ -110,15 +110,27 @@ Số đo nhân `autoShadowScale(s)` (0,5–2) như hiện có; màu theo §4.2. 
 | Khung nổi (Note, Video, Script) | nền giấy | cố định | — | 3 |
 | Khung Link | (đang giữ px, tự quyết 0.10.21) | — | — | 3 |
 
-## 6. Câu hỏi cần chốt
-1. Màu nền trong suốt: lấy màu nền nơi khối nằm (đề xuất) hay coi như không có nền (không viền, không bóng)?
-2. Bo khối ngoài: giữ 12 % cạnh ngắn (4–48) và **snap vào thang bậc**, hay dùng thang bậc theo bậc cỡ khối (S / M / L) như Material?
-3. Bo con: chuyển hết sang **đồng tâm** (Apple), thay các hệ số 0,4 / 0,5 / 0,6?
-4. Bóng: đổi sang **4 mức, hai lớp** và mỗi loại khối có mức mặc định; người soạn chọn mức thay vì chuỗi CSS?
-5. Viền tương tác ≥ 3 : 1 với nền dưới (WCAG): có bắt buộc không (có thể làm viền Nút đậm hơn hiện nay)?
-6. Lề trong theo bo (§4.6): có muốn khung card / Quiz / Bài học tự co lề theo cỡ, thay token cố định 20 / 28?
-7. Course cũ: áp tự động hay chỉ khi bấm (như "Chuẩn hóa chữ")? Đề xuất gộp thành một lệnh **"Chuẩn hóa khối"** cạnh "Chuẩn hóa chữ".
-8. Chữ trên ảnh: thêm lớp mờ tự động hay để người soạn bật?
+## 6. Đã chốt và tự quyết (phiên 40, sau góp ý của người dùng)
+
+### 6.1 Người dùng đã chốt
+1. **Màu cơ sở khi nền trong suốt** (thay cho §4.1):
+   - **Nền rỗng** (không chọn màu): dùng **màu mặc định của theme** làm nền hiệu lực để tính nền phụ và chữ. Người soạn chỉnh tay màu viền được; khi đã chọn màu viền thì **màu viền trở thành màu cơ sở** để tự tính màu bóng và màu chữ (bóng cùng sắc với viền, chữ theo tương phản với viền / nền hiệu lực).
+   - **Nền có độ trong** (alpha < 1): bản chất vẫn có màu nền, **màu đó vẫn là màu cơ sở**. Màu viền, bóng suy từ màu đó (bỏ alpha); riêng phép đo tương phản chữ và viền dùng màu **đã pha** với màu nền bên dưới P.
+2. **Phạm vi áp (Q7):** chỉ **course mới và các mẫu trong app** (mẫu hệ thống, mẫu dựng sẵn). **Course cũ không đổi**, không có lệnh "Chuẩn hóa khối" cho course cũ ở đợt này. Ghi nhận: người dùng có thể bổ sung sau nếu cần.
+
+### 6.2 Tự quyết theo lý thuyết của các mô hình chuẩn (cần duyệt lại)
+| Mục | Quyết | Lý do |
+|---|---|---|
+| Bo khối ngoài (Q2) | R = 12 % cạnh ngắn, kẹp 4–48, **snap vào thang bậc** `0·4·8·12·16·20·24·32·40·48`, ≤ s/2 | Material dùng thang bậc rời để các khối gần cỡ nhau cùng bo, tránh số lẻ; giữ 12 % của app (đã người dùng duyệt 16/11) làm gốc nên khối cũ ít đổi. Không chia S/M/L vì app đã có cạnh ngắn thật |
+| Bo con (Q3) | **Đồng tâm** cho mọi khối con có cha bo: R_con = max(4, R_cha − pad_cha); **viên thuốc** cho chip / tag / Nút thấp (h < 96): R = h/2 | Apple WWDC25: bo con = bo cha − khoảng cách góc; thay các hệ số cứng 0,4 / 0,5 / 0,6 |
+| Bóng (Q4) | 4 mức (phẳng / nghỉ / nổi / phủ), hai lớp; mỗi loại khối có mức mặc định (§5); người soạn chọn mức, không gõ chuỗi CSS; bóng đặc kiểu "clay" giữ là kiểu riêng của theme | Material: độ nổi theo mức, hai lớp bóng; dễ nhất quán |
+| Viền tương tác (Q5) | **Bắt buộc ≥ 3 : 1** với nền bên dưới cho Nút, ô đáp án, ô gõ, ô chọn; viền trang trí giữ ≥ 1,6 : 1 | WCAG 1.4.11; Radix tách viền bậc 6 (trang trí) và 7–8 (tương tác) |
+| Lề trong (Q6) | Khung card / Quiz / Bài học: pad = snap(R, thang `space`), tối thiểu `space.sm`; **chỉ áp khi tạo course mới / mẫu**, token theme vẫn là giá trị gốc người soạn đổi được | Giữ bo đồng tâm dương; không đụng course cũ (theo 6.1) |
+| Chữ trên ảnh (Q8) | **Mặc định bật lớp mờ** đen 40 % dưới chữ khi chữ nằm trên ảnh; người soạn tắt được | Không đo được màu ảnh nên không bảo đảm 4,5 : 1 bằng tính toán |
+
+## 6.3 Còn mở
+- Màu mặc định của theme dùng làm nền hiệu lực ở 6.1: lấy token `color.card` hay `color.paper`? (Đề xuất `card` cho khối, `paper` cho Block gốc / trang.)
+- Mẫu "trong app" gồm cả mẫu của tôi (do người dùng lưu) hay chỉ mẫu hệ thống + dựng sẵn? (Đề xuất: chỉ hệ thống + dựng sẵn; mẫu của tôi giữ nguyên.)
 
 ## 7. Nguồn
 - Apple, WWDC25 "Get to know the new design system": https://developer.apple.com/videos/play/wwdc2025/356/
