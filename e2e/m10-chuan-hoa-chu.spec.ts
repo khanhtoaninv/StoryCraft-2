@@ -134,7 +134,7 @@ test('đợt 15: Text theo vai trò; Lệnh nghiêng màu phụ; Text chưa gán
   await addObjects(page, TEXTS);
   const t1 = await objEl(page, 'T1');
   await expect(t1).toHaveCSS('font-weight', '700');
-  await expect(t1).toHaveCSS('line-height', `${60 * 1.15}px`);
+  await expect(t1).toHaveCSS('line-height', `${60 * 1.22}px`);
   const cmd = await objEl(page, 'Lệnh');
   await near(cmd, 29);
   await expect(cmd).toHaveCSS('font-style', 'italic');

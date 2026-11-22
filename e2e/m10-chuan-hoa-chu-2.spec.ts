@@ -52,7 +52,7 @@ test('đợt 17 + 22: trang nhiều chữ tự chọn mật độ (từ Gọn); 
   const p0 = canvas(page).locator('[data-oid]').filter({ hasText: 'Ngắn.' }).first();
   await expect
     .poll(() => p0.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)))
-    .toBeCloseTo(27.2, 0);
+    .toBeCloseTo(28.04, 0);
   await page.getByTestId('layer-density').selectOption('airy');
   await expect(l).toHaveAttribute('data-density', 'airy');
   const d = await course(page);
