@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { allSlides, defaultLessonBox, lessonOf, tasksOf, typeName } from '../core/courseOps';
 import { layerKind } from '../core/layerKinds';
 import type { Layer, Obj, Slide, Trigger } from '../core/types';
-import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_FX } from '../lecture/fx';
+import { EMPHASIS_FX, ENTER_FX, playEmphasis, PRESS_DEFAULT, PRESS_FX } from '../lecture/fx';
 import { mediaBox } from '../lecture/LayerMedia';
 import { inLessonSafe } from '../lecture/lessonLayout';
 import { EXTERNAL_EVENTS, itemCount, mediaBadges } from '../player/runtime';
@@ -920,7 +920,7 @@ function fxCommon(objs: Obj[], k: string, fallback: (o: Obj) => string): string 
 export function FxSection({ objs }: { objs: Obj[] }) {
   const { theme } = useCtx();
   const ids = objs.map((o) => o.id);
-  const press = fxCommon(objs, 'press', (o) => (o.type === 'button' ? 'theme' : 'none'));
+  const press = fxCommon(objs, 'press', (o) => (PRESS_DEFAULT.has(o.type) ? 'theme' : 'none'));
   const enter = fxCommon(objs, 'enter', () => 'none');
   const emph = fxCommon(objs, 'emphasis', () => 'theme');
   const delays = objs.map((o) => Number(o.fx?.enterDelay ?? 0));

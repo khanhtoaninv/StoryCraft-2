@@ -259,6 +259,33 @@
 .lt-obj[data-press='scale'] {
   scale: 0.95;
 }
+/* Nút bên trong card / quiz (0.10.32): cùng hiệu ứng nhún khi bấm như nút độc lập (scale 0,95, 90 ms). */
+.lc-btn,
+.lc-aud,
+.lq-btn,
+.lq-opt,
+.lq-opt__play,
+.lt-badge__btn {
+  transition: scale 90ms ease-out;
+}
+.lc-btn:active,
+.lc-aud:active,
+.lq-btn:active,
+.lq-opt:active:not(:disabled),
+.lq-opt__play:active,
+.lt-badge__btn:active {
+  scale: 0.95;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .lc-btn:active,
+  :root:not([data-motion='full']) .lc-aud:active,
+  :root:not([data-motion='full']) .lq-btn:active,
+  :root:not([data-motion='full']) .lq-opt:active,
+  :root:not([data-motion='full']) .lq-opt__play:active,
+  :root:not([data-motion='full']) .lt-badge__btn:active {
+    scale: 1;
+  }
+}
 /* Hiệu ứng vào (fx.enter). */
 .lt-obj[data-enter] {
   animation: 420ms ease-out both;

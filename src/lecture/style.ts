@@ -1,6 +1,6 @@
 // Tính giá trị giao diện cuối của đối tượng: theme → chỉnh riêng của đối tượng (SPEC §7.3).
 // Giá trị suy ra (bo theo cạnh ngắn…) tính lúc vẽ, không lưu.
-import { borderFor, isHex, shadowFor } from '../core/autoColor';
+import { borderFor, inkFor, isHex, shadowFor } from '../core/autoColor';
 import {
   autoBorder,
   autoRadius,
@@ -53,6 +53,9 @@ export interface Resolved {
 
 type Tok = Theme['tokens'];
 const grp = <T>(tokens: Tok, name: string) => (tokens[name] ?? {}) as T;
+
+/** Giá trị "Auto" của màu viền / bóng / chữ: suy từ nền của chính khối (đứng chung chỗ với mã màu). */
+export const AUTO = 'auto';
 
 export const TEXT_TYPES = new Set(['text', 'button']);
 export const hasText = (o: Obj) => TEXT_TYPES.has(o.type);
@@ -341,6 +344,13 @@ export function resolveStyle(
       contrast(x, fill) > contrast(best, fill) ? x : best,
     );
   }
+  // Auto (0.10.32): màu viền / bóng / chữ suy từ nền của chính khối; nền trống hoặc trong suốt thì lấy màu
+  // thẻ của theme làm gốc.
+  const autoBase = fill && isHex(fill) ? fill : colorOf(theme, 'token:color.card', 'card');
+  if (own?.color === AUTO && isHex(autoBase)) {
+    const c = t.color;
+    color = inkFor(autoBase, [c.ink, c.card, c.paper].filter(Boolean));
+  }
   // Màu nền do người soạn chọn riêng cho khối (mã màu), không phải màu của theme.
   const ownFill = own?.fill !== undefined && fill && isHex(fill) ? fill : null;
   return {
@@ -358,19 +368,25 @@ export function resolveStyle(
     // Luật màu trong một khối (đợt D–L 6): khối có màu nền chỉnh riêng mà chưa chọn màu viền / màu bóng
     // thì viền và bóng suy từ chính màu nền (cùng sắc, đậm hơn), không lấy màu đường kẻ chung của theme.
     borderColor:
-      own?.borderColor === undefined && ownFill
-        ? borderFor(ownFill)
-        : colorOf(theme, s.borderColor, 'line'),
+      s.borderColor === AUTO && isHex(autoBase)
+        ? borderFor(autoBase)
+        : own?.borderColor === undefined && ownFill
+          ? borderFor(ownFill)
+          : colorOf(theme, s.borderColor, 'line'),
     radius: s.radius,
     // Bóng theo kích thước khối (cạnh ngắn): khối lớn bóng lớn, khối nhỏ bóng nhỏ.
     shadow: scaleShadow(
       tintShadow(
         shadows[s.shadow] ?? 'none',
-        s.shadowColor
-          ? colorOf(theme, s.shadowColor, 'ink')
-          : ownFill && s.shadow !== 'none'
-            ? shadowFor(ownFill)
-            : null,
+        s.shadowColor === AUTO
+          ? isHex(autoBase) && s.shadow !== 'none'
+            ? shadowFor(autoBase)
+            : null
+          : s.shadowColor
+            ? colorOf(theme, s.shadowColor, 'ink')
+            : ownFill && s.shadow !== 'none'
+              ? shadowFor(ownFill)
+              : null,
       ),
       autoShadowScale(shortSide(obj)),
     ),

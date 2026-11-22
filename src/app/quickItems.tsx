@@ -185,12 +185,15 @@ export function Swatches({
   onPick,
   close,
   none,
+  auto,
 }: {
   value: string | undefined;
   onPick: (ref: string | undefined) => void;
   close: () => void;
   /** Có nút "không màu" (chữ của nút, ví dụ "Không nền"). */
   none?: string;
+  /** Có nút "Auto" (màu suy từ nền của chính khối); chọn = ghi giá trị "auto". */
+  auto?: boolean;
 }) {
   const colors = Object.entries(store.course.theme.tokens.color);
   return (
@@ -221,6 +224,20 @@ export function Swatches({
           }}
         >
           {none}
+        </button>
+      )}
+      {auto && (
+        <button
+          type="button"
+          className="qm-choice"
+          aria-pressed={value === 'auto'}
+          title="Tự chọn màu theo nền của khối"
+          onClick={() => {
+            onPick('auto');
+            close();
+          }}
+        >
+          Auto
         </button>
       )}
       <button
@@ -477,7 +494,7 @@ function textItems(objs: Obj[]): QItem[] {
       prio: 4,
       multi: true,
       pop: pop((close) => (
-        <Swatches value={st.color} onPick={(c) => setStyle(ids, { color: c })} close={close} />
+        <Swatches value={st.color} auto onPick={(c) => setStyle(ids, { color: c })} close={close} />
       )),
     },
     {
@@ -836,6 +853,7 @@ const colorItem = (objs: Obj[], key: 'fill' | 'color', label: string, prio: numb
   pop: pop((close) => (
     <Swatches
       value={styleOf(objs[0])[key] as string | undefined}
+      auto={key === 'color'}
       onPick={(c) =>
         setStyle(
           objs.map((o) => o.id),

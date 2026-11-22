@@ -1,4 +1,5 @@
 // Hàm thuần đọc / dựng dữ liệu course. Không sửa course trực tiếp: mọi thay đổi đi qua store.edit.
+import { autoBorder } from './autoStyle';
 import { newId } from './ids';
 import { kindRoom, layerKind } from './layerKinds';
 import type {
@@ -7,6 +8,7 @@ import type {
   Layer,
   LayerKind,
   Obj,
+  ObjStyle,
   ObjType,
   Ratio,
   Scene,
@@ -242,6 +244,9 @@ export type InsertKind =
   | 'button'
   | 'hotspot';
 
+/** Kiểu đầu tiên của khối nút mới: màu viền và màu bóng là Auto (suy từ nền của chính khối). */
+const BTN_STYLE: ObjStyle = { borderColor: 'auto', shadowColor: 'auto' };
+
 /** Dựng đối tượng mới với cỡ mặc định của loại, tâm tại (cx, cy) (mặc định giữa khung). */
 export function makeObject(
   kind: InsertKind,
@@ -271,9 +276,15 @@ export function makeObject(
     line: { type: 'line', w: 400, h: 24, extra: { style: { strokeW: 1 } } },
     backdrop: { type: 'backdrop', w: frame.w / u, h: frame.h / u },
     // Nút Audio / Video / Icon / Icon Note mới: cỡ S (đợt dùng thử 0.3): vuông 64, Video 114 × 64.
-    audio: { type: 'audio', w: 64, h: 64, extra: { config: { src: null } } },
-    video: { type: 'video', w: 114, h: 64, extra: { config: { src: null } } },
-    icon: { type: 'icon', w: 64, h: 64, extra: { config: { icon: 'star', shape: 'circle' } } },
+    // 0.10.32: khối nút mới luôn có viền, bóng (theme / công thức), màu viền + bóng là Auto, bấm có hiệu ứng.
+    audio: { type: 'audio', w: 64, h: 64, extra: { config: { src: null }, style: BTN_STYLE } },
+    video: { type: 'video', w: 114, h: 64, extra: { config: { src: null }, style: BTN_STYLE } },
+    icon: {
+      type: 'icon',
+      w: 64,
+      h: 64,
+      extra: { config: { icon: 'star', shape: 'circle' }, style: BTN_STYLE },
+    },
     // Icon Note (nhóm Nút, SPEC §3): Icon tròn biểu tượng ghi chú, bấm mở khung Note.
     note: {
       type: 'icon',
@@ -281,6 +292,7 @@ export function makeObject(
       h: 64,
       extra: {
         name: 'Note',
+        style: BTN_STYLE,
         config: {
           icon: 'note',
           shape: 'circle',
@@ -288,7 +300,20 @@ export function makeObject(
         },
       },
     },
-    button: { type: 'button', w: 360, h: 110, extra: { text: 'Button' } },
+    button: {
+      type: 'button',
+      w: 360,
+      h: 110,
+      extra: {
+        text: 'Button',
+        style: {
+          ...BTN_STYLE,
+          color: 'auto',
+          borderW: autoBorder(Math.round(110 * u)),
+          shadow: 'soft',
+        },
+      },
+    },
     hotspot: { type: 'hotspot', w: 300, h: 200, extra: { config: { shape: 'rect' } } },
   };
   const s = spec[kind];

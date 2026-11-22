@@ -1,6 +1,8 @@
 // Hiệu ứng của đối tượng bài giảng (SPEC §2.4 fx, §10.2). Tôn trọng prefers-reduced-motion.
 import type { Theme } from '../core/types';
 
+/** Loại nút: mặc định có hiệu ứng nhún khi bấm (theo theme), đổi hoặc tắt được. */
+export const PRESS_DEFAULT: ReadonlySet<string> = new Set(['button', 'audio', 'icon', 'video']);
 export const PRESS_FX = ['theme', 'sink', 'slide', 'clay', 'scale', 'none'] as const;
 export const ENTER_FX = [
   'none',

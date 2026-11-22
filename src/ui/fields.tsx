@@ -486,6 +486,7 @@ export function ColorField({
   noneOn,
   onNone,
   auto,
+  theme,
   extra,
   compact,
 }: {
@@ -505,6 +506,8 @@ export function ColorField({
   onNone?: () => void;
   /** Có lựa chọn Auto (tự chỉnh theo màu nền); `on` = đang dùng Auto. */
   auto?: { on: boolean; onPick: () => void };
+  /** Có nút "Theo theme" (bỏ chỉnh riêng, về màu mặc định của theme); `on` = đang theo theme. */
+  theme?: { on: boolean; onPick: () => void };
   /** Phần thêm ở cuối bảng màu (ví dụ tải ảnh nền). */
   extra?: ReactNode;
 }) {
@@ -574,7 +577,10 @@ export function ColorField({
                 title={swatchLabel(s)}
                 aria-label={`Màu theme ${s.name}`}
                 aria-pressed={
-                  !isNone && !auto?.on && (value === s.ref || value === `token:color.${s.name}`)
+                  !isNone &&
+                  !auto?.on &&
+                  !theme?.on &&
+                  (value === s.ref || value === `token:color.${s.name}`)
                 }
                 style={{ background: s.color }}
                 onClick={() => {
@@ -606,6 +612,20 @@ export function ColorField({
                 }}
               >
                 Auto
+              </button>
+            )}
+            {theme && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                aria-pressed={theme.on}
+                title="Dùng màu mặc định của theme"
+                onClick={() => {
+                  theme.onPick();
+                  setOpen(false);
+                }}
+              >
+                Theo theme
               </button>
             )}
           </div>

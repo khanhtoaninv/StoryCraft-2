@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.10.32: khối nút luôn có viền, bóng, màu Auto, nhún khi bấm (phiên 40, 22/11/2026; lệnh "code tất cả đi"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc` sạch)
+- **Yêu cầu:** (1) nút / audio / icon khi tạo luôn có đủ viền, bóng; (2) ô màu viền, bóng, chữ có Auto, được chọn đầu tiên mỗi lần bật, vẫn giữ "Theo theme" (cho khối không màu); (3) nút luôn nhún khi bấm, cả audio độc lập và nút trong khối.
+- **Auto** = giá trị `"auto"` trong `style.borderColor` / `shadowColor` / `color` (schema cho chuỗi tự do, không đổi). `resolveStyle` suy từ nền của khối (nền trống / trong suốt lấy `card`): viền `borderFor`, bóng `shadowFor`, chữ `inkFor` ≥ 4,5 : 1. "Theo theme" = bỏ khóa.
+- **Tạo mới** (`makeObject`): Audio, Video, Icon, Icon Note có `borderColor` + `shadowColor` = Auto (viền mảnh, bóng nhẹ đã có từ theme); Nút có thêm viền theo công thức cạnh ngắn, bóng `soft`, chữ Auto.
+- **Panel:** ô Màu viền, Màu bóng (cùng hàng), Màu chữ có nút Auto và Theo theme; tích "Có viền" và bật bóng từ "không bóng" đặt màu về Auto. **Quick menu:** Màu chữ và Màu của nút có ô Auto.
+- **Nhún khi bấm:** `fx.press` mặc định `theme` cho Nút, Audio, Icon, Video (`PRESS_DEFAULT`, trước chỉ Nút); CSS `:active` scale 0,95 / 90 ms cho nút trong card và quiz (`.lc-btn`, `.lc-aud`, `.lq-btn`, `.lq-opt`…), tắt khi `prefers-reduced-motion`.
+- **Tự quyết:** nút trong card / quiz dùng CSS `:active` chung, không qua `fx.press`; khối cũ không đổi (mặc định tường minh chỉ ở khối mới); Quick menu chưa có ô màu viền / bóng.
+- **Kiểm:** chưa chạy; chưa viết kiểm mới.
+- Dòng lịch sử: 0.10.32 · phiên 40 · mốc 10 đợt 29 · khối nút có viền, bóng, màu Auto, nhún khi bấm · chưa chạy test.
+
 ## Đợt 0.10.27–0.10.31: nâng chuẩn hóa chữ lên trên 9 (phiên 40, 22/11/2026; lệnh "code tất cả các đợt"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc`, `eslint`, `prettier`, `vite build` sạch)
 Nguồn: `docs/DE-XUAT-NANG-CHUAN-CHU.md` (đợt 24–28) và các chốt của người dùng cùng phiên (độ đậm mặc định 400; cuộn do người soạn bật, riêng khung Link tự bật; ngưỡng 16 px; làm trong mốc 10). Cùng phiên: `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md` (mô hình màu / viền / bóng / bo, chỉ thảo luận, chưa code).
 - **0.10.27 · đợt 24 (P1, P2, P3):** `roleSizes` (`typeScale.ts`): khoảng bậc tối thiểu (Phụ→Nhãn 1,08; Nhãn→Lệnh và Lệnh→Thân 1,04; Thân→H3 1,15; H3→H2 1,12; H2→H1 1,15; H1→Lớn 1,2); Thoáng / Vừa không đổi, Gọn: Nhãn 25,9, Lệnh 27, Thân 28; Rất gọn thêm H3 32,2. Khoảng dòng: Lớn 1,2, H1 1,22, H2 1,25, H3 1,28, Nhãn 1,25 (3 theme + `DEFAULT_TYPE`). Token `type.far` ("Chiếu xa": Thân / Lệnh / Phụ +100, Nhấn 700; mặc định tắt) và mục "Chữ chiếu xa" ở Menu course.

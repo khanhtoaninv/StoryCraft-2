@@ -4,9 +4,9 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.31` (đợt 24–28 nâng chuẩn hóa chữ). Test `0.10.31` (phiên 40): đơn vị 727/727; trình duyệt 4 tệp mốc 10 đạt 15/17, đỏ `m10-anh-card:60` (ảnh đầu câu hỏi) và `m10-header-co-chu:90` (header khi soạn), lỗi có từ trước đợt 24. Chưa chạy hồi quy trình duyệt toàn bộ.
-- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–28 đã code (`0.10.1`–`0.10.31`); còn chạy test, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
-- **Việc gần nhất (phiên 40, 22/11/2026):** rà soát khối và thông số; viết `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md` (màu / viền / bóng / bo theo Apple, Material, Radix; đã chốt nền trong suốt, nền hiệu lực `card` / `paper`, chỉ course mới và mẫu); `DE-XUAT-NANG-CHUAN-CHU.md`; code `0.10.27`–`0.10.31` (xem `LICH-SU.md` "Đợt 0.10.27–0.10.31"). Chưa đẩy git.
+- **Phiên bản app:** `0.10.32` (đợt 29: khối nút viền / bóng, màu Auto, nhún khi bấm; chưa chạy test). Test gần nhất `0.10.31` (phiên 40): đơn vị 727/727; trình duyệt 4 tệp mốc 10 đạt 15/17, đỏ `m10-anh-card:60` (ảnh đầu câu hỏi) và `m10-header-co-chu:90` (header khi soạn), lỗi có từ trước đợt 24. Chưa chạy hồi quy trình duyệt toàn bộ.
+- **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–29 đã code (`0.10.1`–`0.10.32`); còn chạy test, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
+- **Việc gần nhất (phiên 40, 22/11/2026):** rà soát khối và thông số; viết `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md` (màu / viền / bóng / bo theo Apple, Material, Radix; đã chốt nền trong suốt, nền hiệu lực `card` / `paper`, chỉ course mới và mẫu); `DE-XUAT-NANG-CHUAN-CHU.md`; code `0.10.27`–`0.10.31` (xem `LICH-SU.md` "Đợt 0.10.27–0.10.31"). Sau đó code `0.10.32` (Auto, viền / bóng sẵn, nhún; `LICH-SU.md` "Đợt 0.10.32").
 
 ## Việc dở dang (bước kế tiếp)
 0. **Sửa 2 ca trình duyệt đỏ** (`m10-anh-card.spec.ts:60`, `m10-header-co-chu.spec.ts:90`; chưa rõ lỗi mã hay lỗi kiểm), rồi chạy hồi quy trình duyệt toàn bộ.
@@ -17,6 +17,7 @@
 5. Hạn chế 0.7.32: kéo thả con trong cây vào Hình chưa có; con không co theo cỡ Hình. `sync.test.ts` #4 dao động, không phải lỗi.
 
 ## Chờ duyệt (mục trong `LICH-SU.md`)
+- **Đợt 0.10.32** (phiên 40): 3 tự quyết (Auto = giá trị `"auto"`; nút trong card dùng CSS `:active`; khối cũ không đổi).
 - **Đợt 0.10.27–0.10.31** (phiên 40): 8 tự quyết (khoảng bậc là hằng; `far` / `dyn` tùy chọn, theme cũ giữ `track`; Note / Script không đo mật độ; bảng hàng đầu đậm; …) và đề nghị sửa đặc tả §7.5, §6.5, §6.11, §2.3, §8.5.
 - **Đợt 0.10.2–0.10.26** (phiên 29–39): xem các mục "Đợt 0.10.x" trong `LICH-SU.md`; mới nhất `0.10.26` (Quick menu trong card, icon ô số), `0.10.25`–`0.10.22` (header, cỡ chữ card, phóng Block).
 - **Đề nghị sửa đặc tả §11.4 (ẩn mẫu), §6.6 (dạng trình bày)** của `0.10.11` chưa tách duyệt.
@@ -33,4 +34,4 @@
 - Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–40 chưa so rev.
 
 ## Git
-- Phiên 40: nhánh `claude/friendly-wozniak-25oe6n`, đã đẩy và gộp `main` (tài liệu đề xuất + `0.10.27`–`0.10.31`).
+- Phiên 40: nhánh `claude/friendly-wozniak-25oe6n`, đã đẩy nhánh đến `0.10.31`; **chưa gộp `main`** (xung đột với phiên song song 0.10.28; chờ chọn "gộp tay"). `0.10.32` chưa đẩy.

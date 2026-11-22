@@ -37,10 +37,12 @@ import {
   contentAt,
   contentsOf,
   ownStyle,
+  AUTO,
   resolveStyle,
   SYNC_KEYS,
   themeDefaults,
 } from '../lecture/style';
+import { isHex, shadowFor } from '../core/autoColor';
 import { colorOf, unit } from '../lecture/theme';
 import {
   CheckField,
@@ -314,22 +316,46 @@ function StyleFields({
             string | number | boolean,
       ),
     );
+  /** Giá trị riêng (không tính theme) của một khóa; undefined = theo theme. */
+  const ownOf = (k: keyof ObjStyle & string) =>
+    common(objs.map((o) => ownStyle(o, at(o))?.[k] as string | undefined));
+  /**
+   * Auto / Theo theme cho màu viền, bóng, chữ (0.10.32): Auto = suy từ nền của chính khối (được chọn đầu
+   * tiên mỗi khi bật); Theo theme = bỏ chỉnh riêng. `shown` của Auto là màu đã suy.
+   */
+  const autoOf = (k: 'borderColor' | 'shadowColor' | 'color') => {
+    const own = ownOf(k);
+    const r = resolveStyle(objs[0], theme, frame, at(objs[0]));
+    const base = r.fill && isHex(r.fill) ? r.fill : colorOf(theme, 'token:color.card', 'card');
+    const shown =
+      k === 'shadowColor' ? shadowFor(base) : k === 'borderColor' ? r.borderColor : r.color;
+    return {
+      isAuto: own === AUTO,
+      shown,
+      auto: { on: own === AUTO, onPick: () => setStyle(ids, { [k]: AUTO }) },
+      theme: { on: own === undefined, onPick: () => setStyle(ids, { [k]: undefined }) },
+    };
+  };
   const color = (
     k: 'fill' | 'color' | 'borderColor' | 'textStrokeColor',
     label: string,
     allowNone = false,
     extra?: ReactNode,
+    withAuto = false,
   ) => {
     const v = eff(k) as string | null;
+    const a = withAuto && (k === 'color' || k === 'borderColor') ? autoOf(k) : null;
     return (
       <StyleRow objs={objs} k={k} label={label}>
         <ColorField
           label={label}
-          value={v}
-          shown={v && v !== 'none' ? colorOf(theme, v) : null}
+          value={a?.isAuto ? AUTO : v}
+          shown={a?.isAuto ? a.shown : v && v !== 'none' ? colorOf(theme, v) : null}
           swatches={swatches}
           allowNone={allowNone}
           extra={extra}
+          auto={a?.auto}
+          theme={a?.theme}
           onChange={(ref) => {
             // Icon chuyển sang "Không nền" (SPEC §3): biểu tượng lấy luôn màu nền đang có để vẫn nhìn rõ.
             if (k === 'fill' && ref === 'none' && type === 'icon') {
@@ -370,13 +396,16 @@ function StyleFields({
   /** Màu trong cùng hàng (ô màu gọn: chỉ có ô màu hiện tại, bấm mở bảng màu). */
   const chip = (k: 'borderColor' | 'shadowColor', label: string, fallback: string) => {
     const v = (eff(k) as string | null) || null;
+    const a = autoOf(k);
     return (
       <ColorField
         compact
         label={label}
-        value={v ?? fallback}
-        shown={colorOf(theme, v ?? fallback)}
+        value={a.isAuto ? AUTO : (v ?? fallback)}
+        shown={a.isAuto ? a.shown : colorOf(theme, v ?? fallback)}
         swatches={swatches}
+        auto={a.auto}
+        theme={a.theme}
         onChange={(ref) => setStyle(ids, { [k]: ref })}
       />
     );
@@ -398,7 +427,14 @@ function StyleFields({
           label={`Có ${label.toLowerCase()}`}
           checked={on}
           onChange={(c) =>
-            objs.forEach((o) => setStyle([o.id], { [k]: c ? auto(shortSide(o)) : 0 }))
+            objs.forEach((o) =>
+              setStyle(
+                [o.id],
+                k === 'borderW'
+                  ? { borderW: c ? auto(shortSide(o)) : 0, ...(c ? { borderColor: AUTO } : {}) }
+                  : { [k]: c ? auto(shortSide(o)) : 0 },
+              ),
+            )
           }
         />
         <NumberField
@@ -421,7 +457,15 @@ function StyleFields({
         label="Bóng"
         value={eff('shadow') as string | null}
         options={SHADOW_OPTS}
-        onChange={(v) => setStyle(ids, { shadow: v })}
+        onChange={(v) =>
+          // Bật bóng từ "không bóng": màu bóng về Auto (suy từ nền).
+          setStyle(
+            ids,
+            v !== 'none' && eff('shadow') === 'none'
+              ? { shadow: v, shadowColor: AUTO }
+              : { shadow: v },
+          )
+        }
       />
       {(eff('shadow') as string | null) !== 'none' &&
         chip('shadowColor', 'Màu bóng', 'token:color.ink')}
@@ -564,7 +608,7 @@ function StyleFields({
             </p>
           )}
           {type === 'button' && color('fill', 'Nền', true)}
-          {color('color', 'Màu chữ')}
+          {color('color', 'Màu chữ', false, undefined, true)}
           <Row label="Kiểu chữ">
             {(['bold', 'italic', 'underline'] as const).map((k) => {
               const label = { bold: 'Đậm', italic: 'Nghiêng', underline: 'Gạch chân' }[k];

@@ -1,3 +1,4 @@
+import { PRESS_DEFAULT } from './fx';
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
@@ -114,7 +115,7 @@ export interface ViewCtx {
 
 /** Kiểu bấm thực của đối tượng: "theme" lấy theo token chuyển động của theme. */
 export function pressFxOf(obj: Obj, theme: Theme): string {
-  const p = String(obj.fx?.press ?? (obj.type === 'button' ? 'theme' : 'none'));
+  const p = String(obj.fx?.press ?? (PRESS_DEFAULT.has(obj.type) ? 'theme' : 'none'));
   if (p !== 'theme') return p;
   return String((theme.tokens.motion as { press?: string } | undefined)?.press ?? 'sink');
 }
