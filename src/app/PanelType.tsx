@@ -3,8 +3,9 @@
 import { DENSITIES, DENSITY_LABEL, isDocLayer, ownDensity, typeOf } from '../core/typeScale';
 import type { Layer } from '../core/types';
 import { useDensityInfo } from '../lecture/density';
-import { setLayerDensity, type NormalizeScope } from './commands';
-import { Row, Section } from '../ui/fields';
+import { setLayerDensity, setLayerScroll, type NormalizeScope } from './commands';
+import { CheckField, Row, Section } from '../ui/fields';
+import { splitTask } from './taskOps';
 import { useCtx } from './panelKit';
 import { NormalizeButton } from './NormalizeText';
 
@@ -49,10 +50,33 @@ export function TypeSection({ layer }: { layer: Layer }) {
           </select>
         </Row>
       )}
+      {layer.kind !== 'lesson' && (
+        <Row label="Khi dạy">
+          <CheckField
+            label="Cho cuộn khi dạy"
+            text="Cho cuộn khi dạy"
+            checked={!!layer.scroll}
+            onChange={(v) => setLayerScroll(layer.id, v)}
+          />
+        </Row>
+      )}
       {info?.over && (
-        <p className="empty" data-testid="density-over-note">
-          Chữ vẫn tràn ở mật độ Rất gọn: bớt chữ, chia Task hoặc nới khung.
-        </p>
+        <>
+          <p className="empty" data-testid="density-over-note">
+            Chữ vẫn tràn ở mật độ Rất gọn: bớt chữ, chia Task, nới khung hoặc bật "Cho cuộn khi
+            dạy".
+          </p>
+          {layer.kind === 'task' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line pn-wide"
+              data-testid="split-task"
+              onClick={() => splitTask(layer.id)}
+            >
+              Tách Task tại đây
+            </button>
+          )}
+        </>
       )}
       <NormalizeButton scope={scope} />
     </Section>

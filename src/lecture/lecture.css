@@ -1959,3 +1959,9 @@ div.lt-lesson__title {
   opacity: 0.35;
   cursor: default;
 }
+
+/* Đợt 25: Block cấp ngoài cùng cuộn dọc khi dạy (layer bật "Cho cuộn khi dạy"). */
+.lt-obj--scroll {
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}

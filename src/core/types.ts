@@ -337,6 +337,8 @@ export interface Layer {
   task?: TaskData;
   /** Mật độ chữ chọn tay (SPEC §7.5, mốc 10 đợt 17); không có = tự động (suy ra lúc vẽ, không lưu). */
   density?: 'airy' | 'normal' | 'compact' | 'tight';
+  /** Đợt 25: khi dạy, Block gốc cuộn dọc thay vì cắt phần tràn (mặc định tắt; người soạn bật). */
+  scroll?: boolean;
 }
 
 export interface Trigger {

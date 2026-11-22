@@ -346,15 +346,7 @@ export function insertObject(
 }
 
 export type BlockTemplate =
-  | 'empty'
-  | 'col1'
-  | 'col2'
-  | 'col3'
-  | 'row2'
-  | 'imageText'
-  | 'grid2'
-  | 'grid3'
-  | 'list';
+  'empty' | 'col1' | 'col2' | 'col3' | 'row2' | 'imageText' | 'grid2' | 'grid3' | 'list';
 /**
  * Các dạng Block chèn được (đợt dùng thử B1-01): Trống, 1 / 2 / 3 cột, Lưới (mặc định 2 × 2, chỉnh số
  * hàng / cột trong Panel), Ảnh – Chữ, Danh sách. `row2`, `grid3` còn nhận để mẫu cũ vẫn chèn được
@@ -2898,6 +2890,13 @@ export function setLayerDensity(layerId: string, d: Layer['density'] | null) {
   setLayerProps(layerId, (l) => {
     if (d) l.density = d;
     else delete l.density;
+  });
+}
+/** Đợt 25: bật / tắt "Cho cuộn khi dạy" của layer (mặc định tắt). */
+export function setLayerScroll(layerId: string, on: boolean) {
+  setLayerProps(layerId, (l) => {
+    if (on) l.scroll = true;
+    else delete l.scroll;
   });
 }
 export function setSlideSettings(patch: NonNullable<Course['scenes'][0]['slides'][0]['settings']>) {

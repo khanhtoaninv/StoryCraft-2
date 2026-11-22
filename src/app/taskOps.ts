@@ -780,6 +780,50 @@ export function moveToTask(ids: string[], taskId: string) {
 }
 
 /**
+ * "Tách Task tại đây" (đợt 25, SPEC §7.5): Task còn tràn ở mật độ Rất gọn thì chuyển khối cuối cùng trong
+ * luồng của màn cuối sang một Task mới ngay sau Task này (cùng bài học), trong một bước hoàn tác. Task chỉ
+ * còn một khối trong luồng thì không tách.
+ */
+export function splitTask(taskId: string) {
+  const { course, slide } = { course: store.course, slide: store.slide };
+  const from = findLayer(slide, taskId);
+  if (!from || from.kind !== 'task') return;
+  const lesson = lessonOf(slide, from);
+  const pane = lastPaneOf(from);
+  if (!lesson || !pane) return;
+  const flow = childrenOf(from, pane.id)
+    .filter((o) => !o.free)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  if (flow.length < 2) return toast('Task chỉ còn một khối, chưa tách được.', 'warn');
+  const last = flow[flow.length - 1];
+  const moving = new Set(withDescendants(from, [last.id]));
+  const id = slideId();
+  const ok = store.edit('Tách Task', (d) => {
+    const src = draftLayer(d, id, taskId);
+    const sl = draftSlide(d, id);
+    const task = newTask(lesson, course.frame, `${from.name} (tiếp)`);
+    const dst = lastPaneOf(task);
+    if (!dst) return;
+    const moved = src.objects.filter((o) => moving.has(o.id));
+    src.objects = src.objects.filter((o) => !moving.has(o.id));
+    // Task mới bắt đầu bằng khối đã tách, không giữ Text tiêu đề mẫu.
+    const rootId = rootBlockOf(task)?.id;
+    task.objects = task.objects.filter((o) => o.id === rootId || o.id === dst.id);
+    let order = 0;
+    for (const o of moved) {
+      if (o.id === last.id) {
+        o.parent = dst.id;
+        o.order = order++;
+        o.free = false;
+      }
+      task.objects.push(o);
+    }
+    sl.layers.splice(sl.layers.findIndex((l) => l.id === taskId) + 1, 0, task);
+  });
+  if (ok) toast('Đã tách khối cuối sang Task mới ngay sau.');
+}
+
+/**
  * "+ Layer phụ kèm nút mở" của Task (SPEC §6.8): thêm một Nút vào Task, một layer phụ do nút đó sở
  * hữu và trigger "bấm nút thì hiện layer", trong một bước hoàn tác. Khi dạy layer phụ hiện như khung
  * nổi trong khung bài học (SPEC §6.11).

@@ -407,6 +407,12 @@ export function ObjectView({
   switch (obj.type) {
     case 'block': {
       Object.assign(style, blockCss(theme, obj.layout!, u, !!obj.clip));
+      // Đợt 25: layer bật "Cho cuộn khi dạy": Block cấp ngoài cùng cuộn dọc, không cắt chữ.
+      if (ctx.play && ctx.layer.scroll && (obj.parent ?? null) === null) {
+        style.overflowY = 'auto';
+        style.overflowX = 'hidden';
+        cls += ' lt-obj--scroll';
+      }
       // Ảnh nền của Block (đợt dùng thử B1-05): phủ kín, cắt theo bo góc.
       const bgSrc = r.fillImage ? assetSrc(course, r.fillImage) : null;
       if (bgSrc) {
