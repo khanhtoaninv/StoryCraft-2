@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
-import { eventSink, notes, storage, store, useEditor } from './ctx';
+import { eventSink, notes, openForEdit, storage, store, useEditor } from './ctx';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
@@ -55,8 +55,17 @@ export function App() {
       }
       if (store.getState().course?.id === route) return;
       await store.flush();
-      const data = await storage.load(decodeURIComponent(route));
+      // Bài trên máy chủ (mốc 11 đợt 5): xin khóa trước khi mở; người khác đang sửa thì chỉ xem.
+      const opened = await openForEdit(decodeURIComponent(route)).catch((e: Error) => {
+        toast(`Không mở được bài: ${e.message}`, 'error');
+        return undefined;
+      });
       if (stale) return;
+      if (opened === undefined) {
+        location.hash = '';
+        return;
+      }
+      const data = opened?.course ?? null;
       const v = data ? validateCourse(data) : null;
       if (!v?.ok) {
         toast(
@@ -68,7 +77,11 @@ export function App() {
         location.hash = '';
         return;
       }
-      store.open(v.course);
+      store.open(v.course, {
+        seq: opened?.seq,
+        viewOnly: opened?.viewOnly ?? null,
+        lockDone: opened?.seq !== undefined,
+      });
       if (v.mergedAssets)
         toast(
           `Đã gộp ${v.mergedAssets} tài nguyên trùng nội dung (ảnh, âm, video giống hệt nhau).`,

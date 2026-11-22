@@ -2,6 +2,7 @@
 // từng trường (Durable Object `SchoolDb`, K1′). Mỗi tệp chạy một lần, ghi vào bảng `_migrations`.
 import sys0001 from '../migrations/sys/0001_init.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
+import sch0002 from '../migrations/sch/0002_courses.sql';
 
 export interface Migration {
   id: string;
@@ -9,7 +10,10 @@ export interface Migration {
 }
 
 export const SYS_MIGRATIONS: Migration[] = [{ id: '0001_init', sql: sys0001 }];
-export const SCHOOL_MIGRATIONS: Migration[] = [{ id: '0001_init', sql: sch0001 }];
+export const SCHOOL_MIGRATIONS: Migration[] = [
+  { id: '0001_init', sql: sch0001 },
+  { id: '0002_courses', sql: sch0002 },
+];
 
 export const MIGRATIONS_TABLE =
   'CREATE TABLE IF NOT EXISTS _migrations (id TEXT PRIMARY KEY, at INTEGER NOT NULL)';

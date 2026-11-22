@@ -1,61 +1,233 @@
 import { useSyncExternalStore } from 'react';
+import type { Me } from '../core/apiClient';
+import { setAssetBase } from '../core/assetUrl';
 import { BatchSink, MemoryEventStore, type EventStore } from '../core/events';
+import { newId } from '../core/ids';
+import { ServerCourses, type Opened } from '../core/serverCourses';
 import {
   IndexedDbEventStore,
   IndexedDbNoteStorage,
+  IndexedDbOutbox,
   IndexedDbStorage,
   IndexedDbTemplateStorage,
   LOCAL_ACCOUNT,
   MemoryNoteStorage,
+  MemoryOutbox,
   MemoryStorage,
   MemoryTemplateStorage,
   type CourseStorage,
   type NoteBox,
   type NoteStorage,
+  type OutboxStore,
   type TemplateStorage,
 } from '../core/storage';
 import { EditorStore, type EditorState } from '../core/store';
-import { LocalCourseSync, replayCheck } from '../core/sync';
+import { LocalCourseSync, replayCheck, type CourseSync } from '../core/sync';
+import type { Course } from '../core/types';
+import { toast } from '../ui/overlay';
+import { accountOffline, ensureAccount, refreshMe, watchAccount } from './accountState';
 import { geom } from './geom';
 import { initTemplateLib } from './templateLib';
 
+const hasIdb = () => {
+  try {
+    return typeof indexedDB !== 'undefined';
+  } catch {
+    return false;
+  }
+};
+
 function makeStorage(): CourseStorage {
-  try {
-    if (typeof indexedDB !== 'undefined') return new IndexedDbStorage();
-  } catch {
-    /* rơi xuống bộ nhớ */
-  }
-  return new MemoryStorage();
+  return hasIdb() ? new IndexedDbStorage() : new MemoryStorage();
 }
-
 function makeNoteStorage(): NoteStorage {
-  try {
-    if (typeof indexedDB !== 'undefined') return new IndexedDbNoteStorage();
-  } catch {
-    /* rơi xuống bộ nhớ */
-  }
-  return new MemoryNoteStorage();
+  return hasIdb() ? new IndexedDbNoteStorage() : new MemoryNoteStorage();
 }
-
 function makeEventStore(): EventStore {
-  try {
-    if (typeof indexedDB !== 'undefined') return new IndexedDbEventStore();
-  } catch {
-    /* rơi xuống bộ nhớ */
-  }
-  return new MemoryEventStore();
+  return hasIdb() ? new IndexedDbEventStore() : new MemoryEventStore();
 }
-
 function makeTemplateStorage(): TemplateStorage {
-  try {
-    if (typeof indexedDB !== 'undefined') return new IndexedDbTemplateStorage();
-  } catch {
-    /* rơi xuống bộ nhớ */
-  }
-  return new MemoryTemplateStorage();
+  return hasIdb() ? new IndexedDbTemplateStorage() : new MemoryTemplateStorage();
+}
+function makeOutbox(): OutboxStore {
+  return hasIdb() ? new IndexedDbOutbox() : new MemoryOutbox();
 }
 
-export const storage: CourseStorage = makeStorage();
+// ---------- nơi lưu bài: trên máy này hoặc trường trên máy chủ (mốc 11 đợt 5) ----------
+
+/** Bài lưu trên máy (IndexedDB) như trước mốc 11; vẫn là nơi lưu khi chưa đăng nhập. */
+const localStorageBox = makeStorage();
+/** Gói thay đổi của bài cục bộ (mốc 8 đợt 3): chỉ đếm, khóa luôn được cấp. */
+export const courseSync = new LocalCourseSync();
+const outbox = makeOutbox();
+
+export type Where =
+  { kind: 'local' } | { kind: 'school'; schoolId: string; schoolName: string; offline: boolean };
+let where: Where = { kind: 'local' };
+let server: ServerCourses | null = null;
+const whereSubs = new Set<() => void>();
+const WHERE_KEY = 'sc.where';
+
+const readPrefWhere = () => {
+  try {
+    return localStorage.getItem(WHERE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+/** Mã máy (tab): giữ qua lần tải lại trang trong cùng tab, khác giữa các tab. */
+function tabClient(): string {
+  try {
+    let id = sessionStorage.getItem('sc.client');
+    if (!id) sessionStorage.setItem('sc.client', (id = newId('m')));
+    return id;
+  } catch {
+    return newId('m');
+  }
+}
+
+const cur = (): { storage: CourseStorage; sync: CourseSync } =>
+  server ?? { storage: localStorageBox, sync: courseSync };
+
+/** Kho course đang dùng (đổi theo nơi lưu; phần còn lại của app không cần biết, SPEC §11.1). */
+export const storage: CourseStorage = {
+  list: () => cur().storage.list(),
+  load: (id) => cur().storage.load(id),
+  save: (c) => cur().storage.save(c),
+  remove: (id) => cur().storage.remove(id),
+  trash: (id) => cur().storage.trash(id),
+  restore: (id) => cur().storage.restore(id),
+  listTrash: () => cur().storage.listTrash(),
+  prefetch: (c) => cur().storage.prefetch?.(c) ?? Promise.resolve(0),
+};
+const switchSync: CourseSync = {
+  push: (p, a) => cur().sync.push(p, a),
+  lock: (id) => cur().sync.lock(id),
+  unlock: (id) => cur().sync.unlock(id),
+};
+
+function choose(me: Me | null, offline = accountOffline()) {
+  const pref = readPrefWhere();
+  const school =
+    me && pref !== 'local'
+      ? (me.schools.find((s) => s.id === pref) ?? me.schools.find((s) => s.status === 'active'))
+      : undefined;
+  if (!me || !school) {
+    if (server) server.unlockAll();
+    server = null;
+    setAssetBase(null);
+    where = { kind: 'local' };
+  } else {
+    if (!server || server.school !== school.id || server.userName !== me.user.name) {
+      server?.unlockAll();
+      server = new ServerCourses(school.id, me.user.name, outbox, tabClient(), events);
+    }
+    setAssetBase(`/api/v1/schools/${encodeURIComponent(school.id)}/assets`);
+    where = { kind: 'school', schoolId: school.id, schoolName: school.name, offline };
+  }
+  whereSubs.forEach((f) => f());
+}
+
+/** Đổi nơi lưu ở danh sách course: một trường (id) hoặc "Trên máy này". */
+export function setWhere(choice: string) {
+  try {
+    localStorage.setItem(WHERE_KEY, choice);
+  } catch {
+    /* không nhớ được: vẫn đổi trong lần chạy này */
+  }
+  void ensureAccount().then((me) => choose(me));
+}
+
+/** Nơi lưu hiện tại (đọc ngay, ngoài React). */
+export const whereNow = (): Where => where;
+
+export function useWhere(): Where {
+  return useSyncExternalStore(
+    (f) => {
+      whereSubs.add(f);
+      return () => whereSubs.delete(f);
+    },
+    () => where,
+  );
+}
+
+/** Đã biết nơi lưu (đọc xong tài khoản lúc mở app). */
+export const backendReady: Promise<void> =
+  typeof window === 'undefined'
+    ? Promise.resolve()
+    : ensureAccount().then(
+        (me) => {
+          choose(me);
+          watchAccount((m) => choose(m));
+        },
+        () => choose(null),
+      );
+
+/** Mở bài để soạn: bài trên máy chủ thì xin khóa (người khác đang sửa thì chỉ xem). */
+export async function openForEdit(
+  id: string,
+): Promise<(Partial<Opened> & { course: Course }) | null> {
+  await backendReady;
+  if (server) return server.open(id);
+  const course = await localStorageBox.load(id);
+  return course ? { course } : null;
+}
+
+/** Đang chỉ xem: thử xin khóa lại; được thì mở bản mới nhất để sửa. */
+export async function retryEdit(): Promise<boolean> {
+  const id = store.getState().course?.id;
+  if (!id) return false;
+  await store.flush();
+  const o = await openForEdit(id).catch(() => null);
+  if (!o || store.getState().course?.id !== id) return false;
+  if (o.viewOnly) {
+    store.setViewOnly(o.viewOnly);
+    return false;
+  }
+  store.open(o.course, { seq: o.seq, viewOnly: null, lockDone: true });
+  return true;
+}
+
+const isOpen = (id: string) => store.getState().course?.id === id;
+const events = {
+  forked(from: string, to: string, title: string) {
+    toast(
+      `Bài đã có người khác sửa trong lúc bạn mất mạng. Phần của bạn được lưu thành bài mới "${title}".`,
+      'warn',
+    );
+    if (isOpen(from)) location.hash = `#/c/${encodeURIComponent(to)}`;
+  },
+  conflict(id: string) {
+    if (isOpen(id)) store.setViewOnly('người khác');
+  },
+  lost(id: string, holder: string) {
+    if (!isOpen(id)) return;
+    store.setViewOnly(holder);
+    toast(`${holder} đang sửa bài này. Bạn chuyển sang chỉ xem.`, 'warn');
+  },
+  regained(id: string) {
+    if (isOpen(id) && store.getState().viewOnly) void retryEdit();
+  },
+  rebased(id: string, course: Course, seq: number) {
+    if (isOpen(id)) store.replaceCourse(course, seq);
+  },
+  status(id: string, s: 'saved' | 'saving' | 'offline' | 'error') {
+    if (isOpen(id) && store.getState().saveStatus !== s) store.setSaveStatus(s);
+  },
+  error(message: string) {
+    toast(message, 'error');
+  },
+};
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => server?.unlockAll());
+  window.addEventListener('online', () => {
+    server?.retry();
+    if (accountOffline()) void refreshMe();
+  });
+}
+
 /** Mẫu của tôi trên máy (mốc 10 đợt 1): nạp lúc mở app, chép mẫu cũ ở localStorage sang. */
 export const templateStorage: TemplateStorage = makeTemplateStorage();
 export const templatesReady: Promise<void> = initTemplateLib(templateStorage).catch(() =>
@@ -68,9 +240,8 @@ export const eventSink = new BatchSink(eventStore);
 void eventStore.purgeExpired().catch(() => undefined);
 /** Kho Take note và tài khoản hiện hành (SPEC §6.12): chưa có đăng nhập thì là người dùng cục bộ. */
 export const notes: NoteBox = { storage: makeNoteStorage(), account: LOCAL_ACCOUNT };
-/** Nơi nhận gói thay đổi bài giảng (mốc 8 đợt 3; KIEN-TRUC mục 5): bản cục bộ, máy chủ ở mốc 11. */
-export const courseSync = new LocalCourseSync();
-export const store = new EditorStore(storage, courseSync);
+/** Trình soạn: gói thay đổi đi tới nơi lưu đang dùng (cục bộ, hoặc máy chủ ở mốc 11). */
+export const store = new EditorStore(storage, switchSync);
 
 export function useEditor<T>(selector: (s: EditorState) => T): T {
   return useSyncExternalStore(store.subscribe, () => selector(store.getState()));
@@ -89,6 +260,8 @@ declare global {
       sync: LocalCourseSync;
       /** Đợt 3 #1: phát lại gói của bài đang / vừa soạn ra đúng bản cuối. */
       syncCheck: () => { packs: number; ok: boolean };
+      /** Mốc 11: bài trên máy chủ của trường đang dùng (null = trên máy). */
+      server: () => ServerCourses | null;
     };
   }
 }
@@ -105,4 +278,5 @@ if (typeof window !== 'undefined')
       const ref = store.replayRef;
       return replayCheck(ref, ref ? courseSync.packs(ref.base.id) : []);
     },
+    server: () => server,
   };

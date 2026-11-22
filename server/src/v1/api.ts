@@ -9,6 +9,7 @@ import {
   type StaffRow,
 } from '../../../src/core/rosterRules';
 import { can, type Principal, type SchoolRole } from '../can';
+import type { CourseLock } from '../courseLock';
 import { migrateD1, SYS_MIGRATIONS } from '../migrate';
 import { schoolDb, type SchoolDb, type SchoolStore, type Stmt } from '../schoolDb';
 import {
@@ -31,11 +32,16 @@ import {
   str,
   toResponse,
 } from './http';
+import { COURSE_DEV_H, COURSE_H } from './courses';
 import { matchPath, ROUTES, type RouteDef } from './routeList';
 
 export interface V1Env {
   SYS: D1Database;
   SCHOOL_DB: DurableObjectNamespace<SchoolDb>;
+  /** Khóa sửa bài, mỗi bài một Durable Object (mốc 11 đợt 5). */
+  COURSE_LOCK: DurableObjectNamespace<CourseLock>;
+  /** Bản chụp bài giảng và tài nguyên (KIEN-TRUC 4.3). */
+  R2: R2Bucket;
   /** "1": mở đường `/api/v1/dev/*` (dữ liệu thử, kiểm). Chỉ đặt khi chạy trên máy. */
   DEV_TOOLS?: string;
   /** Mã cho lệnh tạo quản trị hệ thống đầu tiên (`npm run tao-quan-tri`). Không đặt thì đường tắt. */
@@ -90,7 +96,7 @@ interface LiveRow {
   ended_at: number | null;
 }
 
-interface Ctx {
+export interface Ctx {
   req: Request;
   env: V1Env;
   url: URL;
@@ -104,7 +110,7 @@ interface Ctx {
   principal: Principal | null;
 }
 type Out = Response | Record<string, unknown> | unknown[];
-type Handler = (c: Ctx) => Promise<Out>;
+export type Handler = (c: Ctx) => Promise<Out>;
 
 const now = () => Date.now();
 const MSG = {
@@ -288,7 +294,7 @@ async function createClass(
 
 // ---------- các hàm xử lý ----------
 
-const H: Record<string, Handler> = {
+const BASE_H: Record<string, Handler> = {
   ping: async () => ({ ok: true, serverTime: now() }),
 
   // Tạo quản trị hệ thống đầu tiên (Q3, KIEN-TRUC 6.3): chỉ khi Worker có BOOTSTRAP_TOKEN và mã khớp.
@@ -906,6 +912,8 @@ const H: Record<string, Handler> = {
     return { ok: true };
   },
 };
+
+const H: Record<string, Handler> = { ...BASE_H, ...COURSE_H, ...COURSE_DEV_H };
 
 async function studentOf(c: Ctx): Promise<StudentRow> {
   return need(

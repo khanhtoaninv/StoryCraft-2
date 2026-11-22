@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { newCourse, RATIOS } from '../core/courseOps';
 import { newId } from '../core/ids';
+import { inlineAssets } from '../core/assetUrl';
 import { downloadText, exportCourseJson, importCourseJson, safeFilename } from '../core/io';
 import { TRASH_DAYS, type CourseMeta } from '../core/storage';
 import type { Ratio } from '../core/types';
@@ -11,7 +12,8 @@ import { confirmDialog, toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
 import { AccountBar } from './AccountBar';
-import { storage } from './ctx';
+import { useAccount } from './accountState';
+import { backendReady, setWhere, storage, useWhere, whereNow } from './ctx';
 import { addDemo, seedDemo } from './demo';
 import './home.css';
 
@@ -33,6 +35,11 @@ export function Home({
   const [themeId, setThemeId] = useState(BUILTIN_THEMES[0].id);
   const file = useRef<HTMLInputElement>(null);
   const [trash, setTrash] = useState<(CourseMeta & { left: number })[]>([]);
+  const [listError, setListError] = useState<string | null>(null);
+  // Nơi lưu (mốc 11 đợt 5): đăng nhập thì bài của trường trên máy chủ; "Trên máy này" như trước.
+  const where = useWhere();
+  const account = useAccount();
+  const whereKey = where.kind === 'school' ? where.schoolId : 'local';
   const refresh = () => {
     void storage.listTrash().then(
       (rows) => {
@@ -48,21 +55,44 @@ export function Home({
       },
       () => setTrash([]),
     );
-    return storage.list().then(setList, () => setList([]));
+    return storage.list().then(
+      (rows) => {
+        setListError(null);
+        setList(rows);
+      },
+      (e: Error) => {
+        setListError(e.message);
+        setList([]);
+      },
+    );
   };
   useEffect(() => {
-    // Lần đầu mở app trên máy: nạp sẵn course thử nghiệm. Khi chạy kiểm tự động (trình duyệt do
-    // WebDriver điều khiển) thì bỏ qua để danh sách course bắt đầu rỗng.
-    const first = navigator.webdriver ? Promise.resolve(false) : seedDemo(storage);
-    void first.catch(() => false).then(refresh);
-  }, []);
+    // Lần đầu mở app trên máy: nạp sẵn course thử nghiệm (chỉ bài trên máy). Khi chạy kiểm tự động
+    // (trình duyệt do WebDriver điều khiển) thì bỏ qua để danh sách course bắt đầu rỗng.
+    void backendReady.then(() => {
+      const first =
+        navigator.webdriver || whereNow().kind !== 'local'
+          ? Promise.resolve(false)
+          : seedDemo(storage);
+      void first.catch(() => false).then(refresh);
+    });
+  }, [whereKey]);
 
-  const create = async () => {
-    const theme = BUILTIN_THEMES.find((t) => t.id === themeId) ?? BUILTIN_THEMES[0];
-    const course = newCourse(title.trim() || 'Course chưa đặt tên', ratio, theme);
-    await storage.save(course);
-    onOpen(course.id);
+  /** Lỗi ghi (máy chủ không trả lời…): báo, không đổi gì. */
+  const tryRun = async (fn: () => Promise<void>) => {
+    try {
+      await fn();
+    } catch (e) {
+      toast(`Không thực hiện được: ${(e as Error).message}`, 'error');
+    }
   };
+  const create = () =>
+    tryRun(async () => {
+      const theme = BUILTIN_THEMES.find((t) => t.id === themeId) ?? BUILTIN_THEMES[0];
+      const course = newCourse(title.trim() || 'Course chưa đặt tên', ratio, theme);
+      await storage.save(course);
+      onOpen(course.id);
+    });
   const duplicate = async (id: string) => {
     const src = await storage.load(id);
     if (!src) return;
@@ -105,7 +135,7 @@ export function Home({
   const purge = async (m: CourseMeta) => {
     const r = await confirmDialog({
       title: `Xóa hẳn course "${m.title}"?`,
-      body: 'Course sẽ bị xóa khỏi máy này và không khôi phục được. Hãy khôi phục rồi xuất JSON trước nếu cần giữ.',
+      body: 'Course sẽ bị xóa hẳn và không khôi phục được. Hãy khôi phục rồi xuất JSON trước nếu cần giữ.',
       confirmLabel: 'Xóa hẳn',
       danger: true,
     });
@@ -116,7 +146,11 @@ export function Home({
 
   const exportOne = async (id: string) => {
     const c = await storage.load(id);
-    if (c) downloadText(`${safeFilename(c.title)}.json`, exportCourseJson(c));
+    if (!c) return;
+    // Bài trên máy chủ: tải tài nguyên về nhúng lại để tệp tự đủ (mốc 11 đợt 6).
+    const { course: full, missing } = await inlineAssets(c);
+    downloadText(`${safeFilename(full.title)}.json`, exportCourseJson(full));
+    if (missing.length) toast(`Không tải được ${missing.length} tài nguyên.`, 'warn');
   };
   const importFile = async (f: File) => {
     const res = await importCourseJson(await f.text(), storage);
@@ -222,16 +256,47 @@ export function Home({
               data-testid="course-file"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) void importFile(f);
+                if (f) void tryRun(() => importFile(f));
                 e.target.value = '';
               }}
             />
           </div>
         </section>
         <section aria-label="Danh sách course">
-          <h2 className="home__h">Course của tôi</h2>
+          <div className="home__listhead">
+            <h2 className="home__h">Course của tôi</h2>
+            {account.status === 'in' && account.me.schools.length > 0 && (
+              <label className="home__where">
+                <span>Nơi lưu</span>
+                <select
+                  className="ui-input"
+                  aria-label="Nơi lưu"
+                  data-testid="where"
+                  value={whereKey}
+                  onChange={(e) => setWhere(e.target.value)}
+                >
+                  {account.me.schools.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                  <option value="local">Trên máy này</option>
+                </select>
+              </label>
+            )}
+          </div>
+          {where.kind === 'school' && where.offline && (
+            <p className="empty" role="status">
+              Mất mạng: chỉ mở được bài đang soạn dở trên máy này.
+            </p>
+          )}
+          {listError && (
+            <p className="empty" role="alert">
+              {listError}
+            </p>
+          )}
           {list === null && <p className="empty">Đang tải…</p>}
-          {list?.length === 0 && (
+          {list?.length === 0 && !listError && (
             <p className="empty">Chưa có course nào. Tạo course mới hoặc nhập tệp JSON.</p>
           )}
           <ul className="home__list">
@@ -241,6 +306,7 @@ export function Home({
                   <b>{m.title}</b>
                   <span>
                     {m.ratio} · bản {m.rev} · {m.status === 'done' ? 'Hoàn thành' : 'Nháp'} ·{' '}
+                    {m.ownerName ? `${m.ownerName} · ` : ''}
                     {new Date(m.updatedAt).toLocaleString('vi-VN')}
                   </span>
                 </button>
@@ -255,28 +321,28 @@ export function Home({
                 <button
                   type="button"
                   className="ui-btn ui-btn--line"
-                  onClick={() => void duplicate(m.id)}
+                  onClick={() => void tryRun(() => duplicate(m.id))}
                 >
                   Nhân bản
                 </button>
                 <button
                   type="button"
                   className="ui-btn ui-btn--line"
-                  onClick={() => void rename(m)}
+                  onClick={() => void tryRun(() => rename(m))}
                 >
                   Đổi tên
                 </button>
                 <button
                   type="button"
                   className="ui-btn ui-btn--line"
-                  onClick={() => void exportOne(m.id)}
+                  onClick={() => void tryRun(() => exportOne(m.id))}
                 >
                   Xuất
                 </button>
                 <button
                   type="button"
                   className="ui-btn ui-btn--line home__del"
-                  onClick={() => void remove(m)}
+                  onClick={() => void tryRun(() => remove(m))}
                 >
                   Xóa
                 </button>
@@ -301,14 +367,14 @@ export function Home({
                   <button
                     type="button"
                     className="ui-btn ui-btn--line"
-                    onClick={() => void restore(m)}
+                    onClick={() => void tryRun(() => restore(m))}
                   >
                     Khôi phục
                   </button>
                   <button
                     type="button"
                     className="ui-btn ui-btn--line home__del"
-                    onClick={() => void purge(m)}
+                    onClick={() => void tryRun(() => purge(m))}
                   >
                     Xóa hẳn
                   </button>

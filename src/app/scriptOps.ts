@@ -1,5 +1,6 @@
 // Lệnh của script tệp âm (SPEC §12.4): nhập khóa OpenAI, tự sinh script, xóa script.
 // Khóa lưu cục bộ trong trình duyệt (`sc.stt`); script lưu vào course qua hàm chỉnh sửa trung tâm.
+import { resolveSrc } from '../core/assetUrl';
 import { withHash } from '../core/assetHash';
 import { useSyncExternalStore } from 'react';
 import {
@@ -115,7 +116,12 @@ export async function generateScript(assetId: string): Promise<void> {
     });
     if (!again.ok) return;
   }
-  const blob = dataUrlToBlob(asset.src);
+  const blob = asset.src.startsWith('r2:')
+    ? await fetch(resolveSrc(asset.src)).then(
+        (r) => (r.ok ? r.blob() : null),
+        () => null,
+      )
+    : dataUrlToBlob(asset.src);
   if (!blob) return toast('Chỉ tạo được script cho tệp âm đã tải lên (không phải link).', 'error');
   const ctrl = new AbortController();
   running.set(assetId, ctrl);

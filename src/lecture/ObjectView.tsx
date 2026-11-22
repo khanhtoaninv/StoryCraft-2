@@ -1,4 +1,5 @@
 import { PRESS_DEFAULT } from './fx';
+import { resolveSrc } from '../core/assetUrl';
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
@@ -301,7 +302,10 @@ function textCss(r: Resolved): CSSProperties {
 
 export function assetSrc(course: Course, ref: string | undefined | null): string | null {
   if (!ref) return null;
-  if (ref.startsWith('asset:')) return course.library[ref.slice(6)]?.src ?? null;
+  if (ref.startsWith('asset:')) {
+    const src = course.library[ref.slice(6)]?.src;
+    return src ? resolveSrc(src) : null;
+  }
   return ref;
 }
 

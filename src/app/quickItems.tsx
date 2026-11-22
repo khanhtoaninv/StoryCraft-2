@@ -2190,7 +2190,7 @@ function taskContext(task: Layer): QuickCtx {
 
 export function quickContext(): QuickCtx | null {
   const s = store.getState();
-  if (!s.course || s.preview || s.course.status === 'done' || s.cropping) return null;
+  if (!s.course || s.preview || s.course.status === 'done' || s.viewOnly || s.cropping) return null;
   const layer = store.layer;
   const objs = s.sel.map((id) => findObj(layer, id)).filter((o): o is Obj => !!o);
   // Đang soạn một Task mà chưa chọn đối tượng nào: quick menu của Task (đợt D–L 4, SPEC §8.4.1).

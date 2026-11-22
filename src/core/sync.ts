@@ -24,8 +24,8 @@ export type LockResult = { ok: true } | { ok: false; holder: string };
 
 /** Nơi nhận gói thay đổi (thay được: bản cục bộ ở mốc 8, máy chủ ở mốc 11). */
 export interface CourseSync {
-  /** Gửi một gói (theo đúng thứ tự `seq`). */
-  push(pack: CoursePack): void;
+  /** Gửi một gói (theo đúng thứ tự `seq`). `after`: bản course sau gói (để giữ trên máy khi mất mạng). */
+  push(pack: CoursePack, after?: Course): void;
   /** Xin quyền sửa bài (KIEN-TRUC mục 5.2). */
   lock(courseId: string): Promise<LockResult>;
   unlock(courseId: string): Promise<void>;

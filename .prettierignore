@@ -6,3 +6,4 @@ package-lock.json
 CLAUDE.md
 README.md
 .wrangler
+server/src/gen

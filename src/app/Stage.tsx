@@ -665,7 +665,8 @@ export function Stage() {
     [scale],
   );
 
-  const locked = course.status === 'done';
+  const viewOnly = useEditor((s) => s.viewOnly);
+  const locked = course.status === 'done' || viewOnly !== null;
 
   // ----- Bắt đầu thao tác -----
   const track = (move: (ev: PointerEvent) => void, up: (ev: PointerEvent) => void) => {

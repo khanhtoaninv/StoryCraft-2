@@ -33,7 +33,11 @@ Chạy lại `npm run seed:server` không tạo trùng.
 - Sai mật khẩu hoặc PIN 5 lần: khóa 1 phút. Giáo viên đặt lại PIN thì mở khóa luôn.
 - "Máy dùng chung" khi đăng nhập: phiên hết khi đóng trình duyệt, tối đa 8 giờ. Máy riêng: 30 ngày. Đổi mật khẩu thì các máy khác bị đăng xuất.
 - Quản trị hệ thống không xem được dữ liệu học sinh của trường (K4).
-- Soạn bài vẫn lưu trên máy (IndexedDB) cho tới đợt 5 của mốc 11. Không đăng nhập vẫn dùng app như cũ ("Dùng trên máy").
+- **Bài giảng trên máy chủ (đợt 5, 6):** đã đăng nhập thì trang chủ có ô "Nơi lưu": một trường (bài lưu trên máy chủ) hoặc "Trên máy này" (IndexedDB như trước). Không đăng nhập vẫn dùng app như cũ.
+- Mở bài trên máy chủ là xin quyền sửa: người khác đang sửa thì chỉ xem, thanh trên ghi "<tên> đang sửa" và nút "Thử sửa lại". Người kia đóng bài, hoặc mất tín hiệu 2 phút, thì sửa được.
+- Mất mạng khi soạn: thanh trên ghi "Mất mạng · đã giữ trên máy"; thay đổi nằm trong IndexedDB (kho `outbox`), tải lại trang vẫn còn, có mạng thì tự gửi. Nếu trong lúc đó người khác đã sửa bài, phần của mình được lưu thành bài mới "<tên bài> (bản của <tên>)".
+- Ảnh / âm / video nhúng được máy chủ tách ra R2 (`assets/<sha256>`, trùng thì dùng chung). "Xuất" tải về nhúng lại nên tệp vẫn tự đủ.
+- Đổi `docs/schema/course.schema.json` thì chạy `npm run gen:server` (máy chủ dùng bộ kiểm schema sinh sẵn `server/src/gen/courseCheck.js`, vì Worker không cho Ajv tạo mã lúc chạy).
 - Đường `/api/v1/dev/*` (nạp dữ liệu thử, kiểm) chỉ có khi `DEV_TOOLS = "1"`, không được bật ở môi trường thật.
 
 ## 5. Kiểm

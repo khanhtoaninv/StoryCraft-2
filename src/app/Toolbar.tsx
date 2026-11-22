@@ -81,7 +81,7 @@ function Split({ icon, label, dragValue, onMain, items, onPick, disabled, hint }
 
 export function Toolbar() {
   const count = useEditor((s) => s.sel.length);
-  const locked = useEditor((s) => s.course?.status === 'done');
+  const locked = useEditor((s) => s.course?.status === 'done' || s.viewOnly !== null);
   const ins = (k: InsertKind) => () => insertObject(k);
   // Thư viện mẫu chung (mốc 10 đợt 3): ba lối vào cũ (Block, Content Card, Quiz Card) mở hộp đã lọc loại.
   const [library, setLibrary] = useState<LibKind | null>(null);

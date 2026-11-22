@@ -3,6 +3,7 @@
 // - `/api/thu/*` (mốc 8 đợt 4): bản chạy thử phòng buổi dạy, giữ tới mốc 12.
 // Chạy trên máy bằng `npm run dev:server` (Miniflare), không cần tài khoản Cloudflare.
 import { ensureDb, hashPin, randomHex } from './db';
+import { CourseLock } from './courseLock';
 import { LiveRoom } from './liveRoom';
 import { SchoolDb } from './schoolDb';
 import { handleV1, type V1Env } from './v1/api';
@@ -15,7 +16,7 @@ import {
   THU_TEACHER,
 } from './roster';
 
-export { LiveRoom, SchoolDb };
+export { CourseLock, LiveRoom, SchoolDb };
 
 export interface Env extends V1Env {
   DB: D1Database;

@@ -26,6 +26,11 @@ class_name = "LiveRoom"
 name = "SCHOOL_DB"
 class_name = "SchoolDb"
 
+# Khóa sửa bài, mỗi bài một Durable Object (mốc 11 đợt 5).
+[[durable_objects.bindings]]
+name = "COURSE_LOCK"
+class_name = "CourseLock"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["LiveRoom"]
@@ -33,6 +38,10 @@ new_sqlite_classes = ["LiveRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["SchoolDb"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["CourseLock"]
 
 # Bản chạy thử mốc 8 (/api/thu/*).
 [[d1_databases]]

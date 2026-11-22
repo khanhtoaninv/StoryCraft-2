@@ -1,5 +1,6 @@
 // Trạng thái mở Thư viện tài nguyên (mốc 10 đợt 9, D4-03 / D4-08): mở từ thanh trên, từ tên tệp ở Panel (tới
 // đúng tệp, mở sẵn "Nơi dùng") hoặc từ nút "Chọn từ thư viện" (chế độ chọn một tệp cùng loại).
+import { resolveSrc } from '../core/assetUrl';
 import { useSyncExternalStore } from 'react';
 import type { Asset } from '../core/types';
 
@@ -46,6 +47,6 @@ export function typesOfAccept(accept: string): Asset['type'][] {
 
 /** Tệp tạo lại từ tài nguyên (data URL) để đi qua đường tải lên sẵn có. */
 export async function assetFile(a: Asset): Promise<File> {
-  const blob = await (await fetch(a.src)).blob();
+  const blob = await (await fetch(resolveSrc(a.src))).blob();
   return new File([blob], a.name, { type: blob.type });
 }

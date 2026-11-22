@@ -1,4 +1,5 @@
 // Mảnh dùng chung của Content Card và Quiz Card: chữ sửa tại chỗ, ảnh, đo tràn.
+import { resolveSrc } from '../../core/assetUrl';
 import {
   useEffect,
   useLayoutEffect,
@@ -34,7 +35,10 @@ export interface CardEnv {
 
 export function srcOf(course: Course, ref: string | null | undefined): string | null {
   if (!ref) return null;
-  if (ref.startsWith('asset:')) return course.library[ref.slice(6)]?.src ?? null;
+  if (ref.startsWith('asset:')) {
+    const src = course.library[ref.slice(6)]?.src;
+    return src ? resolveSrc(src) : null;
+  }
   return ref;
 }
 

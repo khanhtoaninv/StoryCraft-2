@@ -6,7 +6,8 @@ import type { CoursePack, CourseSync, Patch } from './sync';
 import type { Course, Layer, Slide } from './types';
 import { validateCourse } from './validate';
 
-export type SaveStatus = 'idle' | 'saved' | 'saving' | 'error';
+/** `offline`: bài trên máy chủ, mất mạng: thay đổi giữ trên máy, gửi khi có mạng (mốc 11 đợt 6). */
+export type SaveStatus = 'idle' | 'saved' | 'saving' | 'error' | 'offline';
 
 export interface EditorState {
   course: Course | null;
@@ -40,6 +41,19 @@ export interface EditorState {
   /** Liên kết bốn cạnh lề của Block (id → bật / tắt); chưa đặt = bật khi bốn cạnh đang bằng nhau. */
   padLink: Record<string, boolean>;
   lastError: string | null;
+  /**
+   * Chỉ xem: tên người đang giữ khóa sửa bài (bài trên máy chủ, KIEN-TRUC 5.2; mốc 11 đợt 5). null = sửa
+   * được. Khác null thì mọi lần sửa bị từ chối như bài đã Hoàn thành.
+   */
+  viewOnly: string | null;
+}
+
+export interface OpenOptions {
+  /** `seq` của bản đang mở trên máy chủ: gói kế tiếp là `seq + 1`. */
+  seq?: number;
+  viewOnly?: string | null;
+  /** Đã xin khóa trước khi mở (bài trên máy chủ): không xin lại. */
+  lockDone?: boolean;
 }
 
 interface HistoryEntry {
@@ -81,6 +95,7 @@ const EMPTY: EditorState = {
   trashHot: false,
   padLink: {},
   lastError: null,
+  viewOnly: null,
 };
 
 /**
@@ -121,11 +136,12 @@ export class EditorStore {
     this.set(patch);
   }
 
-  open(course: Course) {
+  open(course: Course, opts: OpenOptions = {}) {
     const prev = this.state.course;
     if (prev && prev.id !== course.id) void this.sync?.unlock(prev.id);
+    if (opts.seq !== undefined) this.seqs.set(course.id, opts.seq);
     if (this.sync) {
-      void this.sync.lock(course.id);
+      if (!opts.lockDone) void this.sync.lock(course.id);
       this.replayFrom = { base: course, seq: this.seqs.get(course.id) ?? 0, last: course };
     }
     this.past = [];
@@ -138,8 +154,34 @@ export class EditorStore {
       slideId: slide.id,
       layerId: baseLayer(slide).id,
       saveStatus: 'saved',
+      viewOnly: opts.viewOnly ?? null,
     };
     this.listeners.forEach((fn) => fn());
+  }
+
+  /**
+   * Thay bản đang soạn bằng bản mới từ máy chủ đã áp lại các gói chưa gửi (lệch `seq`, KIEN-TRUC 5.2).
+   * Giữ slide / layer đang mở nếu còn; lịch sử hoàn tác bắt đầu lại.
+   */
+  replaceCourse(course: Course, seq: number) {
+    if (this.state.course?.id !== course.id) return;
+    this.seqs.set(course.id, seq);
+    this.past = [];
+    this.future = [];
+    this.lastMerge = null;
+    if (this.replayFrom?.base.id === course.id)
+      this.replayFrom = { base: course, seq, last: course };
+    this.set({ course, ...this.fixContext(course), canUndo: false, canRedo: false });
+  }
+
+  /** Trạng thái lưu do nơi đồng bộ báo (bài trên máy chủ). */
+  setSaveStatus(saveStatus: SaveStatus) {
+    if (this.state.course) this.set({ saveStatus });
+  }
+
+  /** Chuyển sang chỉ xem (`holder` = người đang giữ khóa) hoặc sửa được lại (null). */
+  setViewOnly(holder: string | null) {
+    if (this.state.course) this.set({ viewOnly: holder, editing: null });
   }
 
   async close() {
@@ -152,7 +194,7 @@ export class EditorStore {
   }
 
   get locked(): boolean {
-    return this.state.course?.status === 'done';
+    return this.state.course?.status === 'done' || this.state.viewOnly !== null;
   }
 
   /**
@@ -200,7 +242,7 @@ export class EditorStore {
     }
     this.lastMerge = opts.merge !== undefined ? { key: opts.merge, at: t } : null;
     this.future = [];
-    this.emitPack(before.id, label, fwd);
+    this.emitPack(before.id, label, fwd, after);
     this.commit(after);
     return true;
   }
@@ -210,7 +252,7 @@ export class EditorStore {
     if (!entry || !this.state.course || this.locked) return;
     this.future.push({ ...entry, course: this.state.course });
     this.lastMerge = null;
-    this.emitPack(entry.course.id, `Hoàn tác: ${entry.label}`, entry.inv);
+    this.emitPack(entry.course.id, `Hoàn tác: ${entry.label}`, entry.inv, entry.course);
     this.commit(entry.course);
   }
 
@@ -219,17 +261,17 @@ export class EditorStore {
     if (!entry || !this.state.course || this.locked) return;
     this.past.push({ ...entry, course: this.state.course });
     this.lastMerge = null;
-    this.emitPack(entry.course.id, `Làm lại: ${entry.label}`, entry.fwd);
+    this.emitPack(entry.course.id, `Làm lại: ${entry.label}`, entry.fwd, entry.course);
     this.commit(entry.course);
   }
 
   /** Gửi một gói thay đổi (KIEN-TRUC mục 5.1): mỗi bước sửa / hoàn tác / làm lại một gói. */
-  private emitPack(courseId: string, label: string, patches: Patch[]) {
+  private emitPack(courseId: string, label: string, patches: Patch[], after: Course) {
     if (!this.sync) return;
     const seq = (this.seqs.get(courseId) ?? 0) + 1;
     this.seqs.set(courseId, seq);
     const pack: CoursePack = { courseId, seq, label, patches };
-    this.sync.push(pack);
+    this.sync.push(pack, after);
   }
 
   /**
@@ -300,8 +342,10 @@ export class EditorStore {
         if (this.state.course === course) this.set({ saveStatus: 'saved' });
       })
       .catch((e) => {
-        console.error('[lưu] lỗi', e);
-        this.set({ saveStatus: 'error' });
+        // Mất mạng (bài trên máy chủ): thay đổi đã giữ trên máy, không phải lỗi.
+        const offline = (e as { offline?: boolean } | null)?.offline === true;
+        if (!offline) console.error('[lưu] lỗi', e);
+        if (this.state.course === course) this.set({ saveStatus: offline ? 'offline' : 'error' });
       });
     return this.saving;
   }

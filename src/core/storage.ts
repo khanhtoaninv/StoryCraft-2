@@ -1,5 +1,6 @@
 import type { Course, Template } from './types';
 import { expiredSessions, type EventStore, type LearnEvent } from './events';
+import type { CoursePack } from './sync';
 
 export interface CourseMeta {
   id: string;
@@ -10,6 +11,8 @@ export interface CourseMeta {
   ratio: string;
   /** Thời điểm đưa vào Thùng rác (chỉ có ở course đã xóa). */
   deletedAt?: number;
+  /** Bài trên máy chủ (mốc 11): tên người tạo bài. */
+  ownerName?: string;
 }
 /** Course đã xóa nằm trong Thùng rác chừng này ngày rồi mới bị xóa hẳn. */
 export const TRASH_DAYS = 30;
@@ -27,6 +30,8 @@ export interface CourseStorage {
   restore(id: string): Promise<void>;
   /** Course trong Thùng rác (mới xóa trước). Course quá 30 ngày bị xóa hẳn ngay lúc gọi. */
   listTrash(): Promise<CourseMeta[]>;
+  /** Tải trước tài nguyên của bài vào bộ nhớ đệm (bài trên máy chủ, chuẩn bị dạy). Trả số tệp đã tải. */
+  prefetch?(course: Course): Promise<number>;
 }
 
 interface Row {
@@ -48,10 +53,11 @@ const toMeta = (r: Row): CourseMeta => ({
 });
 
 /**
- * Các kho của cơ sở dữ liệu trên máy: course, Take note (SPEC §6.12), sự kiện học tập (bản 3, mốc 8) và
- * Mẫu của tôi (bản 4, mốc 10). Nâng bản chỉ tạo kho còn thiếu, không đụng dữ liệu cũ.
+ * Các kho của cơ sở dữ liệu trên máy: course, Take note (SPEC §6.12), sự kiện học tập (bản 3, mốc 8),
+ * Mẫu của tôi (bản 4, mốc 10) và hàng chờ gửi lên máy chủ `outbox` (bản 5, mốc 11 đợt 6). Nâng bản chỉ
+ * tạo kho còn thiếu, không đụng dữ liệu cũ.
  */
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 const dbs = new Map<string, Promise<IDBDatabase>>();
 /** Mở cơ sở dữ liệu của app (một kết nối cho mỗi tên), tạo các kho còn thiếu. */
 function openDb(name: string): Promise<IDBDatabase> {
@@ -69,6 +75,8 @@ function openDb(name: string): Promise<IDBDatabase> {
           d.createObjectStore('events', { autoIncrement: true });
         if (!d.objectStoreNames.contains('templates'))
           d.createObjectStore('templates', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('outbox'))
+          d.createObjectStore('outbox', { keyPath: 'key' });
       };
       req.onsuccess = () => {
         // Tab khác cần nâng bản: nhả kết nối để không chặn.
@@ -346,5 +354,66 @@ export class MemoryTemplateStorage implements TemplateStorage {
   }
   async remove(id: string) {
     this.rows.delete(id);
+  }
+}
+
+/**
+ * Hàng chờ gửi của một bài trên máy chủ (mốc 11 đợt 6; KIEN-TRUC 5.2 "mất mạng khi soạn"): các gói chưa
+ * gửi được và bản cuối trên máy (đã gồm mọi gói). Còn dòng này thì mở bài là mở bản trên máy; gửi hết
+ * thì xóa dòng.
+ */
+export interface OutboxRow {
+  /** `<trường>|<bài>`. */
+  key: string;
+  school: string;
+  courseId: string;
+  title: string;
+  /** Mã máy (tab) đã sinh các gói: gửi lại cũng bằng mã này. */
+  client: string;
+  /** `seq` trên máy chủ ngay trước gói đầu hàng. */
+  base: number;
+  packs: CoursePack[];
+  course: Course;
+  at: number;
+  /** Id bài mới đã chọn khi phải lưu thành bản nháp mới (K2), để gửi lại không tạo hai bài. */
+  fork?: string;
+  /** Lỗi gần nhất máy chủ báo (không phải mất mạng). */
+  error?: string;
+}
+export const outboxKey = (school: string, courseId: string) => `${school}|${courseId}`;
+
+export interface OutboxStore {
+  list(school: string): Promise<OutboxRow[]>;
+  put(row: OutboxRow): Promise<void>;
+  remove(key: string): Promise<void>;
+}
+
+export class IndexedDbOutbox implements OutboxStore {
+  constructor(private name = 'storycraft') {}
+  async list(school: string) {
+    const rows = await runIn<OutboxRow[]>(this.name, 'outbox', 'readonly', (s) => s.getAll());
+    return rows.filter((r) => r.school === school);
+  }
+  async put(row: OutboxRow) {
+    await runIn(this.name, 'outbox', 'readwrite', (s) => s.put(row));
+  }
+  async remove(key: string) {
+    await runIn(this.name, 'outbox', 'readwrite', (s) => s.delete(key));
+  }
+}
+
+/** Hàng chờ trong bộ nhớ: kiểm đơn vị, hoặc khi không có IndexedDB (mất khi tải lại trang). */
+export class MemoryOutbox implements OutboxStore {
+  readonly rows = new Map<string, OutboxRow>();
+  async list(school: string) {
+    return [...this.rows.values()]
+      .filter((r) => r.school === school)
+      .map((r) => structuredClone(r));
+  }
+  async put(row: OutboxRow) {
+    this.rows.set(row.key, structuredClone(row));
+  }
+  async remove(key: string) {
+    this.rows.delete(key);
   }
 }

@@ -2,6 +2,7 @@
 // "Nơi dùng", Đổi tệp (mọi chỗ dùng đổi theo); mục "Không dùng" (chọn từng tệp hoặc đưa hết vào thùng rác);
 // "Thùng rác" (giữ 30 ngày, khôi phục / xóa hẳn); sắp theo Tên / Ngày. Tài nguyên đang dùng không bỏ được.
 // Mở từ tên tệp ở Panel thì tới đúng tệp; mở từ "Chọn từ thư viện" thì có nút Chọn. Khung là UI của app (--ui-*).
+import { resolveSrc } from '../core/assetUrl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { assetUsage, daysLeft, type AssetPlace } from '../core/assetUsage';
 import type { Asset } from '../core/types';
@@ -41,6 +42,7 @@ const ACCEPT: Record<Asset['type'], string> = {
 
 /** Cỡ ước lượng của tài nguyên nhúng (base64 → byte). */
 function sizeOf(src: string): string {
+  if (src.startsWith('r2:')) return 'Máy chủ';
   if (!src.startsWith('data:')) return 'Link';
   const b64 = src.slice(src.indexOf(',') + 1);
   const bytes = src.includes(';base64,') ? Math.floor((b64.length * 3) / 4) : b64.length;
@@ -52,9 +54,17 @@ const dateOf = (t?: number) => (t ? new Date(t).toLocaleDateString('vi-VN') : ''
 
 function Preview({ a }: { a: Asset }) {
   if (a.type === 'image')
-    return <img className="al-preview" src={a.src} alt="" draggable={false} />;
+    return <img className="al-preview" src={resolveSrc(a.src)} alt="" draggable={false} />;
   if (a.type === 'video')
-    return <video className="al-preview" src={a.src} preload="metadata" muted aria-hidden="true" />;
+    return (
+      <video
+        className="al-preview"
+        src={resolveSrc(a.src)}
+        preload="metadata"
+        muted
+        aria-hidden="true"
+      />
+    );
   return (
     <span className="al-preview al-preview--audio">
       <Icon name="audio" />

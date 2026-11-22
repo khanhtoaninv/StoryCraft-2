@@ -35,6 +35,8 @@ export function Teach({
         l.open('local');
         setLog(l);
       }
+      // Bài trên máy chủ: tải trước mọi tài nguyên vào bộ nhớ đệm để dạy không vấp (mốc 11 đợt 6).
+      if (v?.ok) void storage.prefetch?.(v.course).catch(() => 0);
       if (v?.ok) setCourse(v.course);
       else setError(data ? 'Course bị lỗi dữ liệu.' : 'Không tìm thấy course.');
     });

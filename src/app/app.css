@@ -44,6 +44,24 @@
   font-size: var(--ui-size-xs);
   white-space: nowrap;
 }
+/* Chỉ xem (mốc 11 đợt 5): người khác đang giữ khóa sửa bài. Badge cảnh báo: viền và chữ `warning`. */
+.topbar__viewonly {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.topbar__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--ui-space-2);
+  border: 1px solid var(--ui-warning);
+  border-radius: var(--ui-radius-pill);
+  color: var(--ui-warning);
+  font-size: var(--ui-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
 /* Nút menu course: nút phụ (nền xám) để dễ thấy (người dùng không tìm ra nút ⋯ mờ). */
 .topbar .topbar__more {
   background: var(--ui-surfaceAlt);

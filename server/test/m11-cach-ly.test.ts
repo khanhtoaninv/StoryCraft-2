@@ -1,7 +1,7 @@
 // Mốc 11 đợt 1 (tiêu chí "người dùng trường A không thấy dữ liệu trường B, kiểm tự động theo từng vai
 // trò"): ma trận mọi vai trò của trường A × mọi đường dẫn dữ liệu trường (sinh từ ROUTES, T5) gọi vào
 // trường B đều bị từ chối, không lộ dữ liệu, và dữ liệu B không đổi.
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -14,11 +14,29 @@ let srv: Server;
 let data: Seed;
 let A: SeedSchool;
 let B: SeedSchool;
+/** Mỗi trường một bài (có ảnh nhúng, nên có tài nguyên R2) để ma trận chạm cả đường bài giảng (đợt 5). */
+const made: Record<string, { course: string; asset: string; title: string }> = {};
+const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
 
 beforeAll(async () => {
   srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m11-cachly-')));
   data = await seed(srv);
   [A, B] = data.schools;
+  for (const s of [A, B]) {
+    const au = await login(srv, s.users.author);
+    const id = `c_cachly_${s.id}`;
+    const title = `Bài riêng ${s.id}`;
+    const r = await au.call('PUT', `/schools/${s.id}/courses/${id}`, {
+      client: 'k1',
+      course: { ...SAMPLE, id, title },
+    });
+    expect(r.status, r.text).toBe(200);
+    const got = await au.get(`/schools/${s.id}/courses/${id}`);
+    const asset = String(
+      Object.values(got.data.course.library as Record<string, { src: string }>)[0].src,
+    ).slice(3);
+    made[s.id] = { course: id, asset, title };
+  }
 });
 afterAll(() => srv?.stop());
 
@@ -29,7 +47,9 @@ function fill(path: string, s: SeedSchool) {
     .replace(':cid', s.classId)
     .replace(':gid', s.gradeId)
     .replace(':stid', s.students[0].id)
-    .replace(':uid', s.userIds.teacher);
+    .replace(':uid', s.userIds.teacher)
+    .replace(':crid', made[s.id].course)
+    .replace(':hash', made[s.id].asset);
 }
 /** Thân yêu cầu đủ hợp lệ để nếu thiếu kiểm quyền thì yêu cầu sẽ thật sự đổi dữ liệu. */
 const BODY = {
@@ -75,6 +95,8 @@ async function snapshotB() {
     await pick(`/schools/${B.id}/classes`),
     await pick(`/schools/${B.id}/classes/${B.classId}/students`),
     (await pick(`/schools/${B.id}/members`)).replace(/"classes":\[[^\]]*\]/g, ''),
+    (await pick(`/schools/${B.id}/courses`)).replace(/"updatedAt":\d+/g, ''),
+    await pick(`/schools/${B.id}/courses/${made[B.id].course}`),
     await pick(`/schools/${B.id}/invites`),
   ];
 }
@@ -96,7 +118,13 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
   it('mọi vai trò của trường A gọi mọi đường của trường B đều bị từ chối', async () => {
     const before = await snapshotB();
     const ids = await identities();
-    const secrets = [B.name, B.classId, ...B.students.map((s) => s.name), B.users.teacher];
+    const secrets = [
+      B.name,
+      B.classId,
+      ...B.students.map((s) => s.name),
+      B.users.teacher,
+      made[B.id].title,
+    ];
     let cells = 0;
     for (const [who, c] of Object.entries(ids))
       for (const r of schoolRoutes) {

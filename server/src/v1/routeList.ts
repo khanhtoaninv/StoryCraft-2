@@ -75,7 +75,23 @@ export const ROUTES: RouteDef[] = [
   d('liveOpen', 'POST', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
   d('liveEnd', 'POST', '/schools/:sid/classes/:cid/live/end', 'school', 'session.teach'),
 
+  // Bài giảng trên máy chủ (đợt 5, 6). Giáo viên chỉ bài của mình (kiểm thêm trong hàm xử lý).
+  d('courses', 'GET', '/schools/:sid/courses', 'school', 'course.author'),
+  d('courseTrash', 'GET', '/schools/:sid/trash', 'school', 'course.author'),
+  d('courseGet', 'GET', '/schools/:sid/courses/:crid', 'school', 'course.author'),
+  d('coursePut', 'PUT', '/schools/:sid/courses/:crid', 'school', 'course.author'),
+  d('courseDelete', 'DELETE', '/schools/:sid/courses/:crid', 'school', 'course.author'),
+  d('courseTrashMove', 'POST', '/schools/:sid/courses/:crid/trash', 'school', 'course.author'),
+  d('courseRestore', 'POST', '/schools/:sid/courses/:crid/restore', 'school', 'course.author'),
+  d('coursePack', 'POST', '/schools/:sid/courses/:crid/packs', 'school', 'course.author'),
+  d('courseLock', 'POST', '/schools/:sid/courses/:crid/lock', 'school', 'course.author'),
+  d('courseUnlock', 'POST', '/schools/:sid/courses/:crid/unlock', 'school', 'course.author'),
+  d('assetGet', 'GET', '/schools/:sid/assets/:hash', 'school', 'school.read'),
+
   d('devSeed', 'POST', '/dev/seed', 'dev'),
+  d('devLockAge', 'POST', '/dev/course-lock-age', 'dev'),
+  d('devCourseRaw', 'GET', '/dev/course-raw', 'dev'),
+  d('devR2', 'GET', '/dev/r2', 'dev'),
   d('devUser', 'GET', '/dev/user', 'dev'),
   d('devMigrations', 'GET', '/dev/migrations', 'dev'),
   d('devUnlock', 'POST', '/dev/unlock', 'dev'),

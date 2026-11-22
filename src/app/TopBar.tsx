@@ -25,11 +25,18 @@ import {
 import { TYPE_BASES, typeOf } from '../core/typeScale';
 import { AssetLibrary } from './AssetLibrary';
 import { assetLib, useAssetLib } from './assetLibState';
-import { store, useEditor } from './ctx';
+import { retryEdit, store, useEditor } from './ctx';
+import { inlineAssets } from '../core/assetUrl';
 import { setupSttKey } from './scriptOps';
 import { openPreview } from './interact';
 
-const STATUS = { idle: '', saved: 'Đã lưu', saving: 'Đang lưu…', error: 'Lỗi lưu' };
+const STATUS = {
+  idle: '',
+  saved: 'Đã lưu',
+  saving: 'Đang lưu…',
+  error: 'Lỗi lưu',
+  offline: 'Mất mạng · đã giữ trên máy',
+};
 
 interface Props {
   mode: UiMode;
@@ -46,6 +53,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
   const canUndo = useEditor((s) => s.canUndo);
   const canRedo = useEditor((s) => s.canRedo);
   const status = useEditor((s) => s.saveStatus);
+  const viewOnly = useEditor((s) => s.viewOnly);
   const [menu, setMenu] = useState(false);
   const [themeMenu, setThemeMenu] = useState(false);
   const assets = useAssetLib();
@@ -196,8 +204,17 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       setMotionPref(next);
     } else if (id === 'stt-key') void setupSttKey();
     else if (id === 'assets') assetLib.open();
-    else if (id === 'export')
-      downloadText(`${safeFilename(course.title)}.json`, exportCourseJson(store.course));
+    else if (id === 'export') void exportFile();
+  };
+  /** Xuất tệp tự đủ: tài nguyên trên máy chủ được tải về nhúng lại (mốc 11 đợt 6, chỗ hở H4). */
+  const exportFile = async () => {
+    const { course: full, missing } = await inlineAssets(store.course);
+    downloadText(`${safeFilename(full.title)}.json`, exportCourseJson(full));
+    if (missing.length)
+      toast(
+        `Không tải được ${missing.length} tài nguyên: ${missing.slice(0, 3).join(', ')}.`,
+        'warn',
+      );
   };
   const importTheme = async (file: File) => {
     const res = parseThemeJson(await file.text());
@@ -226,9 +243,28 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
         value={course.title}
         onCommit={renameCourse}
       />
-      <span className="topbar__status" data-testid="save-status" data-status={status}>
-        {STATUS[status]}
-      </span>
+      {viewOnly ? (
+        <span className="topbar__viewonly" data-testid="view-only" role="status">
+          <span className="topbar__badge">Chỉ xem</span>
+          <span className="topbar__status">{viewOnly} đang sửa</span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            title="Xin quyền sửa lại (được khi người kia đã đóng bài hoặc mất tín hiệu 2 phút)"
+            onClick={() =>
+              void retryEdit().then(
+                (ok) => !ok && toast(`${store.getState().viewOnly ?? 'Người khác'} vẫn đang sửa.`),
+              )
+            }
+          >
+            Thử sửa lại
+          </button>
+        </span>
+      ) : (
+        <span className="topbar__status" data-testid="save-status" data-status={status}>
+          {STATUS[status]}
+        </span>
+      )}
       <Version />
       <span className="topbar__spacer" />
       <IconButton
