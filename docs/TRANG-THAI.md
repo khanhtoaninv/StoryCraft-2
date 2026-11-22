@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.10.31` (đợt 24–28 nâng chuẩn hóa chữ). **Chưa chạy test** (từ `0.10.25`). Bản chạy gần nhất `0.10.24`: đơn vị 708/710, trình duyệt 612/613.
+- **Phiên bản app:** `0.10.31` (đợt 24–28 nâng chuẩn hóa chữ). Test `0.10.31` (phiên 40): đơn vị 727/727; trình duyệt 4 tệp mốc 10 đạt 15/17, đỏ `m10-anh-card:60` (ảnh đầu câu hỏi) và `m10-header-co-chu:90` (header khi soạn), lỗi có từ trước đợt 24. Chưa chạy hồi quy trình duyệt toàn bộ.
 - **Mốc:** 0–9 xong. **Mốc 10:** đợt 1–28 đã code (`0.10.1`–`0.10.31`); còn chạy test, kiểm tay, duyệt đóng mốc. `SPEC.md` **bản 2.6**.
 - **Việc gần nhất (phiên 40, 22/11/2026):** rà soát khối và thông số; viết `DE-XUAT-CHUAN-HOA-THONG-SO-KHOI.md` (màu / viền / bóng / bo theo Apple, Material, Radix; đã chốt nền trong suốt, nền hiệu lực `card` / `paper`, chỉ course mới và mẫu); `DE-XUAT-NANG-CHUAN-CHU.md`; code `0.10.27`–`0.10.31` (xem `LICH-SU.md` "Đợt 0.10.27–0.10.31"). Chưa đẩy git.
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test** (lệnh "chạy test") cho `0.10.25`–`0.10.31`: kiểm đơn vị `typeScale.test.ts`, `dot25–27`, `box2.test.ts`; trình duyệt `m10-chuan-chu-nang-cao`, `m10-quick-card`, `m10-anh-card`, `m10-header-co-chu`. Kiểm `process.test.ts` (TRANG-THAI < 6 KB) và `schemaLock.test.ts` (đã cập nhật khóa băm `layer.scroll`).
+0. **Sửa 2 ca trình duyệt đỏ** (`m10-anh-card.spec.ts:60`, `m10-header-co-chu.spec.ts:90`; chưa rõ lỗi mã hay lỗi kiểm), rồi chạy hồi quy trình duyệt toàn bộ.
 1. **Xem tay:** chữ Gọn / Rất gọn, "Chữ chiếu xa", cuộn khi dạy, "Tách Task tại đây", khung Link, gợi ý vai trò; header, nút Aa, phóng Block, ảnh card, nút Submit.
 2. **Kiểm máy chiếu thật** (đề xuất nâng chuẩn chữ P6.3): phiếu 10 câu, ghi vào `KIEM-THU-TAY.md`.
 3. **Chuẩn hóa thông số khối** (chưa code, chờ lệnh): 4 mức bóng hai lớp, bo đồng tâm (Apple), thang bậc bo, viền bấm được ≥ 3 : 1, lớp mờ chữ trên ảnh, lề theo bo; áp course mới, mẫu hệ thống; sau đó áp "Mẫu của tôi". Cần quyết cách xử lý mẫu tự lưu.
@@ -33,4 +33,4 @@
 - Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–40 chưa so rev.
 
 ## Git
-- Phiên 40: nhánh `claude/friendly-wozniak-25oe6n`, 10 commit cục bộ chưa đẩy (tài liệu đề xuất + `0.10.27`–`0.10.31`). Phiên 39: đã gộp `main` (`baf20d2`).
+- Phiên 40: nhánh `claude/friendly-wozniak-25oe6n`, đã đẩy và gộp `main` (tài liệu đề xuất + `0.10.27`–`0.10.31`).
