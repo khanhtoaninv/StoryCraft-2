@@ -8,6 +8,7 @@ import {
   boxSize,
   boxSteps,
   DEFAULT_TYPE,
+  dynTrack,
   DENSITIES,
   discasBase,
   isDocLayer,
@@ -195,5 +196,31 @@ describe('đợt 24: khoảng bậc tối thiểu, khoảng dòng, chữ chiếu
   it('P3: `far` đọc từ theme', () => {
     const th = { tokens: { type: { base: 32, far: true } } } as unknown as Theme;
     expect(typeOf(th)?.far).toBe(true);
+  });
+});
+
+describe('đợt 27: khoảng cách chữ theo cỡ (Inter Dynamic Metrics)', () => {
+  it('khớp công thức: 16 px ≈ −0,011 em; từ 32 px trở lên ≈ −0,022 em', () => {
+    expect(dynTrack(16)).toBeCloseTo(-0.011, 3);
+    expect(dynTrack(32)).toBeCloseTo(-0.0216, 3);
+    expect(dynTrack(80)).toBeCloseTo(-0.0223, 3);
+  });
+  it('kẹp trong [−0,022; +0,01]; cỡ rất nhỏ không vượt +0,01', () => {
+    for (const px of [4, 8, 16, 24, 32, 56, 80, 200]) {
+      expect(dynTrack(px)).toBeGreaterThanOrEqual(-0.022);
+      expect(dynTrack(px)).toBeLessThanOrEqual(0.01);
+    }
+  });
+  it('font không phải Inter lấy một nửa', () => {
+    expect(dynTrack(48, 'Nunito')).toBeCloseTo(dynTrack(48, 'Inter') / 2, 4);
+    expect(dynTrack(48, '"Inter Variable", sans-serif')).toBeCloseTo(dynTrack(48), 4);
+  });
+  it('theme có `dyn` thì khoảng cách chữ theo cỡ; theme cũ (không `dyn`) giữ `track` của vai trò', () => {
+    expect(DEFAULT_TYPE.dyn).toBe(true);
+    expect(roleLook(DEFAULT_TYPE, 'h1').track).toBe(dynTrack(roleSize(DEFAULT_TYPE, 'h1')));
+    const old = { ...DEFAULT_TYPE, dyn: false };
+    expect(roleLook(old, 'h1').track).toBe(DEFAULT_TYPE.roles.h1.track);
+    const th = { tokens: { type: { base: 32 } } } as unknown as Theme;
+    expect(typeOf(th)?.dyn).toBe(false);
   });
 });

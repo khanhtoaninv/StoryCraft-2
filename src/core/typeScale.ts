@@ -44,6 +44,8 @@ export interface TypeTokens {
   start: Density;
   /** Đợt 24: "Chiếu xa": Thân, Lệnh, Phụ lên 500 và Nhấn lên 700 (mặc định tắt, độ đậm 400). */
   far: boolean;
+  /** Đợt 27: khoảng cách chữ tính theo cỡ (Inter Dynamic Metrics) thay cho `track` của vai trò. Theme cũ: tắt. */
+  dyn: boolean;
 }
 export type Density = 'airy' | 'normal' | 'compact' | 'tight';
 export const DENSITIES: Density[] = ['airy', 'normal', 'compact', 'tight'];
@@ -75,6 +77,7 @@ export const DEFAULT_TYPE: TypeTokens = {
   density: { airy: 1.15, normal: 1, compact: 0.85, tight: 0.72 },
   start: 'compact',
   far: false,
+  dyn: true,
 };
 
 export const isTypeRole = (r: unknown): r is TypeRole =>
@@ -96,6 +99,7 @@ export function typeOf(theme: Theme | null | undefined): TypeTokens | null {
     density: { ...DEFAULT_TYPE.density, ...(raw.density ?? {}) },
     start: raw.start && DENSITIES.includes(raw.start) ? raw.start : DEFAULT_TYPE.start,
     far: raw.far === true,
+    dyn: raw.dyn === true,
   };
 }
 export const usesTypeScale = (theme: Theme | null | undefined) => typeOf(theme) !== null;
@@ -155,6 +159,18 @@ export function roleSize(type: TypeTokens, role: TypeRole, d: Density | number =
   return roleSizes(type, d)[role];
 }
 
+/**
+ * Khoảng cách chữ (em) theo cỡ chữ `px` (đợt 27, SPEC §7.5): công thức Inter Dynamic Metrics
+ * a + b · e^(c · px), a = −0,0223, b = 0,185, c = −0,1745 (https://rsms.me/inter/dynmetrics), kẹp trong
+ * [−0,022; +0,01]. Font không phải Inter lấy một nửa (Nunito, Lexend… có nét và độ rộng khác).
+ */
+export function dynTrack(px: number, font?: string): number {
+  const v = -0.0223 + 0.185 * Math.exp(-0.1745 * px);
+  const t = Math.min(0.01, Math.max(-0.022, v));
+  const k = font && !/^\s*["']?inter/i.test(font) ? 0.5 : 1;
+  return Math.round(t * k * 10000) / 10000;
+}
+
 /** Độ đậm của vai trò; "Chiếu xa" nâng Thân, Lệnh, Phụ thêm 100 (400 → 500) và Nhấn lên 700. */
 export function farWeight(type: TypeTokens, role: TypeRole): number {
   const w = type.roles[role].w;
@@ -174,8 +190,18 @@ export function roleLook(
   type: TypeTokens,
   role: TypeRole,
   d: Density | number = 'normal',
+  font?: string,
 ): RoleLook {
   const s = type.roles[role];
+  if (type.dyn) {
+    const size = roleSize(type, role, d);
+    return {
+      size,
+      weight: farWeight(type, role),
+      line: s.line,
+      track: dynTrack(size, font),
+    };
+  }
   return {
     size: roleSize(type, role, d),
     weight: farWeight(type, role),

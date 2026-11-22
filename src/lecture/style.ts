@@ -297,7 +297,12 @@ export function resolveStyle(
   const role = s.role;
   if (type && isTypeRole(role) && (obj.type === 'text' || obj.type === 'button')) {
     // Chế độ 1: theo vai trò. Cỡ số riêng (`size` là số) vẫn là chỉnh riêng.
-    const look = roleLook(type, role, opts.density ?? 1);
+    const look = roleLook(
+      type,
+      role,
+      opts.density ?? 1,
+      isHeadingRole(role) ? theme.tokens.font.heading : theme.tokens.font.body,
+    );
     if (typeof s.size !== 'number') fontSize = look.size * u;
     heading = isHeadingRole(role);
     baseWeight = look.weight;

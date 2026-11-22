@@ -5,6 +5,7 @@ import { borderFor, contrastOf, inkFor, isHex, mixHex, subTone } from '../../cor
 import { tintShadow } from '../../core/autoStyle';
 import {
   DEFAULT_BASE,
+  isHeadingRole,
   roleLook,
   TYPE_BASES,
   TYPE_ROLES,
@@ -746,10 +747,11 @@ export function typeVars(
   type: TypeTokens,
   bodyPx: number,
   density = 1,
+  fonts?: { heading?: string; body?: string },
 ): Record<string, string | number> {
   const out: Record<string, string | number> = {};
   for (const r of TYPE_ROLES) {
-    const k = roleLook(type, r, density);
+    const k = roleLook(type, r, density, isHeadingRole(r) ? fonts?.heading : fonts?.body);
     out[`--ts-${r}`] = `${Math.round((k.size / bodyPx) * 1000) / 1000}em`;
     out[`--tl-${r}`] = k.line;
     out[`--tw-${r}`] = k.weight;
@@ -847,7 +849,7 @@ export function lookVars(
     // Cảnh báo chữ nhỏ khi hệ số co dưới 1,0 (chữ gốc dưới 16 px ở khung 1080).
     small,
     vars: {
-      ...(type && body ? typeVars(type, body.size, density) : {}),
+      ...(type && body ? typeVars(type, body.size, density, theme.tokens.font) : {}),
       '--lc-fill': l.fill,
       '--lc-ink': l.ink,
       '--lc-muted': muted,

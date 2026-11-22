@@ -6,6 +6,7 @@ import { useDensityInfo } from '../lecture/density';
 import { setLayerDensity, setLayerScroll, type NormalizeScope } from './commands';
 import { CheckField, Row, Section } from '../ui/fields';
 import { splitTask } from './taskOps';
+import { fontSizeAdjustSupported } from '../lecture/xHeight';
 import { useCtx } from './panelKit';
 import { NormalizeButton } from './NormalizeText';
 
@@ -77,6 +78,12 @@ export function TypeSection({ layer }: { layer: Layer }) {
             </button>
           )}
         </>
+      )}
+      {!fontSizeAdjustSupported() && (
+        <p className="empty" data-testid="fsa-note">
+          Trình duyệt này chưa cân chiều cao chữ giữa các font: chữ Nunito, Lexend có thể nhỏ hơn
+          Inter. Dùng Chrome, Edge hoặc Safari mới.
+        </p>
       )}
       <NormalizeButton scope={scope} />
     </Section>

@@ -135,7 +135,9 @@
         "compact": 0.85,
         "tight": 0.72
       },
-      "start": "compact"
+      "start": "compact",
+      "far": false,
+      "dyn": true
     },
     "space": {
       "xs": 6,
