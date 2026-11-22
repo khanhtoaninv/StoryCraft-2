@@ -121,3 +121,8 @@
   width: auto;
   min-width: 180px;
 }
+.home__links {
+  display: inline-flex;
+  gap: var(--ui-space-2);
+  margin-right: auto;
+}

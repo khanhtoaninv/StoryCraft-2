@@ -108,8 +108,11 @@ export async function as(email: string) {
   return {
     get: async (p: string) => ok(await c.get(`/api/v1${p}`)),
     post: async (p: string, data: unknown = {}) => ok(await c.post(`/api/v1${p}`, { data })),
-    status: async (method: 'GET' | 'POST', p: string) =>
-      (await c.fetch(`/api/v1${p}`, { method, data: method === 'POST' ? {} : undefined })).status(),
+    put: async (p: string, data: unknown = {}) => ok(await c.put(`/api/v1${p}`, { data })),
+    status: async (method: 'GET' | 'POST' | 'PUT', p: string, data: unknown = {}) =>
+      (
+        await c.fetch(`/api/v1${p}`, { method, data: method === 'GET' ? undefined : data })
+      ).status(),
     dispose: () => c.dispose(),
   };
 }

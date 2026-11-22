@@ -113,12 +113,19 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
  * - `school.read`: khối, lớp, thông tin trường: mọi thành viên trường.
  * - `students.read`: danh sách học sinh: giáo viên dạy lớp đó, quản trị trường.
  * - `students.pin`: đặt lại PIN: giáo viên dạy lớp đó, quản trị trường (K3).
+ * - `curriculum.edit` (đợt 7): tạo, sửa, xóa Giáo trình của trường: quản trị trường, người soạn. Giáo viên
+ *   xem và dạy từ giáo trình.
+ * - `template.share` (đợt 7): chia sẻ mẫu cho cả trường ("mẫu của trường do người soạn chia sẻ"); quản
+ *   trị trường gỡ được mẫu trường của người khác.
  */
-export type ExtraAction = 'school.read' | 'students.read' | 'students.pin';
+export type ExtraAction =
+  'school.read' | 'students.read' | 'students.pin' | 'curriculum.edit' | 'template.share';
 export const EXTRA: Record<ExtraAction, Row> = {
   'school.read': r('none', 'T', 'T', 'T', 'none'),
   'students.read': r('none', 'T', 'none', 'L', 'none'),
   'students.pin': r('none', 'T', 'none', 'L', 'none'),
+  'curriculum.edit': r('none', 'T', 'T', 'none', 'none'),
+  'template.share': r('none', 'T', 'M', 'none', 'none'),
 };
 
 export interface Principal {

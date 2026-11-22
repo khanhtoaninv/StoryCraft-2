@@ -3,6 +3,7 @@
 import sys0001 from '../migrations/sys/0001_init.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
+import sch0003 from '../migrations/sch/0003_kho.sql';
 
 export interface Migration {
   id: string;
@@ -13,6 +14,7 @@ export const SYS_MIGRATIONS: Migration[] = [{ id: '0001_init', sql: sys0001 }];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },
   { id: '0002_courses', sql: sch0002 },
+  { id: '0003_kho', sql: sch0003 },
 ];
 
 export const MIGRATIONS_TABLE =

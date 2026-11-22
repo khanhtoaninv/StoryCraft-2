@@ -7,7 +7,10 @@ export type AccountRoute =
   | { k: 'school'; sid: string }
   | { k: 'class'; sid: string; cid: string }
   | { k: 'teach' }
-  | { k: 'cards' };
+  | { k: 'cards' }
+  | { k: 'kho' }
+  | { k: 'curricula' }
+  | { k: 'storyline'; id: string };
 
 export function parseAccountHash(hash: string): AccountRoute | null {
   const h = hash.replace(/^#/, '');
@@ -16,8 +19,12 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/he-thong') return { k: 'sys' };
   if (h === '/lop') return { k: 'teach' };
   if (h === '/the') return { k: 'cards' };
+  if (h === '/kho') return { k: 'kho' };
+  if (h === '/giao-trinh') return { k: 'curricula' };
   let m = /^\/moi\/([\w-]+)$/.exec(h);
   if (m) return { k: 'invite', token: m[1] };
+  m = /^\/sl\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'storyline', id: m[1] };
   m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)$/.exec(h);
   if (m) return { k: 'class', sid: m[1], cid: m[2] };
   m = /^\/truong\/([\w-]+)$/.exec(h);

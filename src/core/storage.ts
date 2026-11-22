@@ -32,6 +32,13 @@ export interface CourseStorage {
   listTrash(): Promise<CourseMeta[]>;
   /** Tải trước tài nguyên của bài vào bộ nhớ đệm (bài trên máy chủ, chuẩn bị dạy). Trả số tệp đã tải. */
   prefetch?(course: Course): Promise<number>;
+  /**
+   * Hoàn thành / Mở khóa (SPEC §11.3). Không có thì app tự đọc, đổi, ghi lại cả bài (bài trên máy). Bài trên
+   * máy chủ: máy chủ đổi (bài Hoàn thành không nhận gói sửa).
+   */
+  setStatus?(id: string, to: 'done' | 'draft'): Promise<void>;
+  /** Bản mới (§11.3) từ bài Hoàn thành; trả id bài mới. Không có thì app tự tạo rồi `save`. */
+  newRev?(id: string, newId: string): Promise<string>;
 }
 
 interface Row {

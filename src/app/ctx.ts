@@ -3,7 +3,9 @@ import type { Me } from '../core/apiClient';
 import { setAssetBase } from '../core/assetUrl';
 import { BatchSink, MemoryEventStore, type EventStore } from '../core/events';
 import { newId } from '../core/ids';
+import { markDone, nextRev, unlockDone } from '../core/courseLife';
 import { ServerCourses, type Opened } from '../core/serverCourses';
+import { SchoolLib, ServerNotes, ServerTemplates } from '../core/serverLib';
 import {
   IndexedDbEventStore,
   IndexedDbNoteStorage,
@@ -27,7 +29,7 @@ import type { Course } from '../core/types';
 import { toast } from '../ui/overlay';
 import { accountOffline, ensureAccount, refreshMe, watchAccount } from './accountState';
 import { geom } from './geom';
-import { initTemplateLib } from './templateLib';
+import { initTemplateLib, templateStore } from './templateLib';
 
 const hasIdb = () => {
   try {
@@ -65,6 +67,15 @@ export type Where =
   { kind: 'local' } | { kind: 'school'; schoolId: string; schoolName: string; offline: boolean };
 let where: Where = { kind: 'local' };
 let server: ServerCourses | null = null;
+/** Kho bài, Giáo trình, bài Storyline của trường đang dùng (đợt 7); null = trên máy. */
+let lib: SchoolLib | null = null;
+export const schoolLib = (): SchoolLib | null => lib;
+/** Mẫu trên máy chủ của trường đang dùng (đợt 7): để thư viện mẫu biết mẫu nào của trường, chia sẻ. */
+let serverTpl: ServerTemplates | null = null;
+export const serverTemplates = (): ServerTemplates | null => serverTpl;
+/** Vai trò của mình ở trường đang dùng. */
+let roles: string[] = [];
+export const myRoles = (): string[] => roles;
 const whereSubs = new Set<() => void>();
 const WHERE_KEY = 'sc.where';
 
@@ -101,6 +112,26 @@ export const storage: CourseStorage = {
   listTrash: () => cur().storage.listTrash(),
   prefetch: (c) => cur().storage.prefetch?.(c) ?? Promise.resolve(0),
 };
+
+/** Hoàn thành / Mở khóa một bài ở danh sách (SPEC §11.3). Bài đang mở thì người gọi đóng trước. */
+export async function setCourseStatus(id: string, to: 'done' | 'draft'): Promise<void> {
+  const st = cur().storage;
+  if (st.setStatus) return st.setStatus(id, to);
+  const c = await st.load(id);
+  if (!c) throw new Error('Không có bài này.');
+  await st.save(to === 'done' ? markDone(c) : unlockDone(c));
+}
+
+/** Bản mới của bài Hoàn thành (§11.3): trả id bài mới (nháp, `rev + 1`). */
+export async function newCourseRev(id: string): Promise<string> {
+  const st = cur().storage;
+  const nid = newId('c');
+  if (st.newRev) return st.newRev(id, nid);
+  const c = await st.load(id);
+  if (!c) throw new Error('Không có bài này.');
+  await st.save(nextRev(c, nid));
+  return nid;
+}
 const switchSync: CourseSync = {
   push: (p, a) => cur().sync.push(p, a),
   lock: (id) => cur().sync.lock(id),
@@ -113,11 +144,17 @@ function choose(me: Me | null, offline = accountOffline()) {
     me && pref !== 'local'
       ? (me.schools.find((s) => s.id === pref) ?? me.schools.find((s) => s.status === 'active'))
       : undefined;
+  const before = server ? `${server.school}|${notes.account}` : 'local';
   if (!me || !school) {
     if (server) server.unlockAll();
     server = null;
+    lib = null;
+    serverTpl = null;
+    roles = [];
     setAssetBase(null);
     where = { kind: 'local' };
+    notes.storage = localNotes;
+    notes.account = LOCAL_ACCOUNT;
   } else {
     if (!server || server.school !== school.id || server.userName !== me.user.name) {
       server?.unlockAll();
@@ -125,6 +162,21 @@ function choose(me: Me | null, offline = accountOffline()) {
     }
     setAssetBase(`/api/v1/schools/${encodeURIComponent(school.id)}/assets`);
     where = { kind: 'school', schoolId: school.id, schoolName: school.name, offline };
+    roles = school.roles;
+    // Take note, Mẫu của tôi theo tài khoản trên máy chủ (đợt 7).
+    if (lib?.school !== school.id) lib = new SchoolLib(school.id);
+    if (notes.account !== me.user.id || !(notes.storage instanceof ServerNotes)) {
+      notes.storage = new ServerNotes(school.id);
+      notes.account = me.user.id;
+    } else if ((notes.storage as ServerNotes).school !== school.id)
+      notes.storage = new ServerNotes(school.id);
+  }
+  const after = server ? `${server.school}|${notes.account}` : 'local';
+  if (after !== before) {
+    serverTpl = server ? new ServerTemplates(server.school) : null;
+    templatesReady = initTemplateLib(serverTpl ?? templateStorage, !serverTpl).catch(() =>
+      initTemplateLib(new MemoryTemplateStorage(), false),
+    );
   }
   whereSubs.forEach((f) => f());
 }
@@ -228,9 +280,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** Mẫu của tôi trên máy (mốc 10 đợt 1): nạp lúc mở app, chép mẫu cũ ở localStorage sang. */
+/**
+ * Mẫu của tôi trên máy (mốc 10 đợt 1): nạp lúc mở app, chép mẫu cũ ở localStorage sang. Dùng tài khoản
+ * trường thì thư viện đổi sang mẫu trên máy chủ (đợt 7, `choose`).
+ */
 export const templateStorage: TemplateStorage = makeTemplateStorage();
-export const templatesReady: Promise<void> = initTemplateLib(templateStorage).catch(() =>
+export let templatesReady: Promise<void> = initTemplateLib(templateStorage).catch(() =>
   initTemplateLib(new MemoryTemplateStorage()),
 );
 /** Kho sự kiện học tập trên máy và nơi ghi theo lô (mốc 8; docs/SU-KIEN-HOC-TAP.md mục 6). */
@@ -238,8 +293,12 @@ export const eventStore: EventStore = makeEventStore();
 export const eventSink = new BatchSink(eventStore);
 // Mở app: xóa các buổi quá hạn lưu 90 ngày.
 void eventStore.purgeExpired().catch(() => undefined);
-/** Kho Take note và tài khoản hiện hành (SPEC §6.12): chưa có đăng nhập thì là người dùng cục bộ. */
-export const notes: NoteBox = { storage: makeNoteStorage(), account: LOCAL_ACCOUNT };
+/**
+ * Kho Take note và tài khoản hiện hành (SPEC §6.12): chưa đăng nhập thì là người dùng cục bộ; dùng tài khoản
+ * trường thì note theo tài khoản trên máy chủ (đợt 7, `choose`).
+ */
+const localNotes = makeNoteStorage();
+export const notes: NoteBox = { storage: localNotes, account: LOCAL_ACCOUNT };
 /** Trình soạn: gói thay đổi đi tới nơi lưu đang dùng (cục bộ, hoặc máy chủ ở mốc 11). */
 export const store = new EditorStore(storage, switchSync);
 
@@ -262,6 +321,8 @@ declare global {
       syncCheck: () => { packs: number; ok: boolean };
       /** Mốc 11: bài trên máy chủ của trường đang dùng (null = trên máy). */
       server: () => ServerCourses | null;
+      /** Đợt 7: kho Mẫu của tôi đang dùng (trên máy hoặc máy chủ của trường). */
+      templateStore: () => TemplateStorage | null;
     };
   }
 }
@@ -270,7 +331,12 @@ if (typeof window !== 'undefined')
     store,
     storage,
     notes,
-    templates: { storage: templateStorage, ready: templatesReady },
+    templates: {
+      storage: templateStorage,
+      get ready() {
+        return templatesReady;
+      },
+    },
     geom,
     events: { store: eventStore, sink: eventSink },
     sync: courseSync,
@@ -279,4 +345,5 @@ if (typeof window !== 'undefined')
       return replayCheck(ref, ref ? courseSync.packs(ref.base.id) : []);
     },
     server: () => server,
+    templateStore: () => templateStore(),
   };

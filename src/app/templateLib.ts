@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { pickAssets } from '../core/assetHash';
 import type { TemplateStorage } from '../core/storage';
 import type { Asset, Template } from '../core/types';
+import { toast } from '../ui/overlay';
 
 /** Khóa localStorage của Mẫu của tôi trước bản 0.10.4 (`readPref('templates')`). */
 export const LEGACY_KEY = 'sc.templates';
@@ -37,20 +38,24 @@ function readLegacy(): Template[] | null {
  * Nạp Mẫu của tôi từ kho; lần đầu chạy bản mới thì chép mẫu cũ ở localStorage sang. Chép xong hết mới xóa
  * khóa cũ; chép lỗi thì mẫu cũ vẫn ở chỗ cũ và lần mở sau chép lại (cùng id nên không sinh bản trùng).
  */
-export async function initTemplateLib(st: TemplateStorage): Promise<void> {
+export async function initTemplateLib(st: TemplateStorage, legacy = true): Promise<void> {
   storage = st;
   early = [];
+  cache = [];
+  changed();
   let list: Template[];
   try {
     list = await st.list();
   } catch {
     list = [];
   }
-  const legacy = readLegacy();
-  if (legacy) {
+  // Mẫu cũ ở localStorage chỉ chép vào kho trên máy (mẫu trên máy chủ đưa lên ở đợt 8).
+  const old = legacy ? readLegacy() : null;
+  if (storage !== st) return;
+  if (old) {
     const have = new Set(list.map((t) => t.id));
     let ok = true;
-    for (const t of legacy) {
+    for (const t of old) {
       if (have.has(t.id)) continue;
       try {
         await st.put(t);
@@ -67,6 +72,7 @@ export async function initTemplateLib(st: TemplateStorage): Promise<void> {
       }
     }
   }
+  if (storage !== st) return;
   const ids = new Set(list.map((t) => t.id));
   cache = [...list, ...(early ?? []).filter((t) => !ids.has(t.id))];
   early = null;
@@ -101,6 +107,9 @@ export async function saveMyTemplate(
   }
 }
 
+/** Kho mẫu đang dùng (trên máy, hoặc trên máy chủ của trường). */
+export const templateStore = (): TemplateStorage | null => storage;
+
 /** Đổi tên / thẻ của mẫu trên máy (mốc 10 đợt 3). Không có trên máy thì bỏ qua. */
 export async function updateMyTemplate(
   id: string,
@@ -115,6 +124,26 @@ export async function updateMyTemplate(
     await storage?.put(row);
     return true;
   } catch {
+    return false;
+  }
+}
+
+/**
+ * Chia sẻ / thôi chia sẻ mẫu với cả trường (mốc 11 đợt 7; chỉ khi kho là máy chủ của trường). Trả false nếu
+ * không làm được (đã báo lỗi).
+ */
+export async function shareTemplate(id: string, on: boolean): Promise<boolean> {
+  const row = cache.find((t) => t.id === id);
+  const st = storage as
+    (TemplateStorage & { put(t: Template, scope?: string): Promise<void> }) | null;
+  if (!row || !st) return false;
+  try {
+    await st.put(row, on ? 'school' : 'teacher');
+    changed();
+    toast(on ? `Đã chia sẻ "${row.name}" cho cả trường.` : `Đã thôi chia sẻ "${row.name}".`);
+    return true;
+  } catch (e) {
+    toast(`Không chia sẻ được: ${(e as Error).message}`, 'error');
     return false;
   }
 }

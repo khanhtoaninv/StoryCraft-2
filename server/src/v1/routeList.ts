@@ -10,19 +10,22 @@ import type { Action, ExtraAction } from '../can';
  * - `school`: dữ liệu của trường `:sid`; người gọi phải thuộc trường và qua `can(action)`.
  * - `student`: học sinh đã vào buổi (mã vào buổi ở tiêu đề `x-sc-student`).
  * - `dev`: chỉ có khi chạy trên máy (`DEV_TOOLS=1`).
+ * - `token`: không cần cookie; đường chứa mã ngẫu nhiên của tài nguyên (khung chiếu Storyline, đợt 7).
  */
-export type Scope = 'public' | 'user' | 'sys' | 'school' | 'student' | 'dev';
+export type Scope = 'public' | 'user' | 'sys' | 'school' | 'student' | 'dev' | 'token';
 export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 export interface RouteDef {
   key: string;
   method: Method;
-  /** Đường sau `/api/v1`, tham số dạng `:ten`. */
+  /** Đường sau `/api/v1`, tham số dạng `:ten`; đoạn cuối `*ten` lấy cả phần đường còn lại. */
   path: string;
   scope: Scope;
   action?: Action | ExtraAction;
   /** Quản trị hệ thống cũng được gọi (dù không thuộc trường): chỉ để mời quản trị trường. */
   sysToo?: boolean;
+  /** Thân yêu cầu là dữ liệu thô (tải tệp lên), không đọc thành JSON. */
+  raw?: boolean;
 }
 
 const d = (
@@ -32,7 +35,8 @@ const d = (
   scope: Scope,
   action?: Action | ExtraAction,
   sysToo?: boolean,
-): RouteDef => ({ key, method, path, scope, action, sysToo });
+  raw?: boolean,
+): RouteDef => ({ key, method, path, scope, action, sysToo, raw });
 
 export const ROUTES: RouteDef[] = [
   d('ping', 'GET', '/ping', 'public'),
@@ -87,6 +91,29 @@ export const ROUTES: RouteDef[] = [
   d('courseLock', 'POST', '/schools/:sid/courses/:crid/lock', 'school', 'course.author'),
   d('courseUnlock', 'POST', '/schools/:sid/courses/:crid/unlock', 'school', 'course.author'),
   d('assetGet', 'GET', '/schools/:sid/assets/:hash', 'school', 'school.read'),
+  // Kho bài (đợt 7, SPEC §11.3): Hoàn thành / Mở khóa / Bản mới; bài Hoàn thành của trường dùng chung.
+  d('courseStatus', 'POST', '/schools/:sid/courses/:crid/status', 'school', 'course.status'),
+  d('courseNewRev', 'POST', '/schools/:sid/courses/:crid/new-rev', 'school', 'course.status'),
+  d('kho', 'GET', '/schools/:sid/kho', 'school', 'school.read'),
+  // Giáo trình theo trường (§11.5).
+  d('curricula', 'GET', '/schools/:sid/curricula', 'school', 'school.read'),
+  d('curriculumCreate', 'POST', '/schools/:sid/curricula', 'school', 'curriculum.edit'),
+  d('curriculumPut', 'PUT', '/schools/:sid/curricula/:cuid', 'school', 'curriculum.edit'),
+  d('curriculumDelete', 'DELETE', '/schools/:sid/curricula/:cuid', 'school', 'curriculum.edit'),
+  // Mẫu: của tôi (theo tài khoản) và của trường (người soạn chia sẻ).
+  d('templates', 'GET', '/schools/:sid/templates', 'school', 'school.read'),
+  d('templatePut', 'PUT', '/schools/:sid/templates/:tid', 'school', 'school.read'),
+  d('templateDelete', 'DELETE', '/schools/:sid/templates/:tid', 'school', 'school.read'),
+  // Take note theo tài khoản: chỉ chủ note (bảng 7.1).
+  d('noteGet', 'GET', '/schools/:sid/notes/:crid', 'school', 'note.own'),
+  d('notePut', 'PUT', '/schools/:sid/notes/:crid', 'school', 'note.own'),
+  // Bài Storyline (§16c): tệp tải lên theo băm, rồi ghi danh sách tệp.
+  d('blobCheck', 'POST', '/schools/:sid/blobs/check', 'school', 'course.author'),
+  d('blobPut', 'PUT', '/schools/:sid/blobs/:hash', 'school', 'course.author', false, true),
+  d('storylineCreate', 'POST', '/schools/:sid/storylines', 'school', 'course.author'),
+  d('storylineGet', 'GET', '/schools/:sid/storylines/:slid', 'school', 'school.read'),
+  d('storylineDelete', 'DELETE', '/schools/:sid/storylines/:slid', 'school', 'course.author'),
+  d('storylineFile', 'GET', '/sl/:sid/:slid/:tok/*file', 'token'),
 
   d('devSeed', 'POST', '/dev/seed', 'dev'),
   d('devLockAge', 'POST', '/dev/course-lock-age', 'dev'),
@@ -101,9 +128,16 @@ export const ROUTES: RouteDef[] = [
 export function matchPath(pattern: string, path: string): Record<string, string> | null {
   const a = pattern.split('/');
   const b = path.split('/');
-  if (a.length !== b.length) return null;
+  const rest = a.at(-1)!.startsWith('*');
+  if (rest ? b.length < a.length : a.length !== b.length) return null;
   const out: Record<string, string> = {};
   for (let i = 0; i < a.length; i++) {
+    if (rest && i === a.length - 1) {
+      const tail = b.slice(i).map((x) => decodeURIComponent(x));
+      if (tail.some((x) => !x)) return null;
+      out[a[i].slice(1)] = tail.join('/');
+      break;
+    }
     if (a[i].startsWith(':')) {
       if (!b[i]) return null;
       out[a[i].slice(1)] = decodeURIComponent(b[i]);

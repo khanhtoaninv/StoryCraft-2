@@ -33,6 +33,7 @@ import {
   toResponse,
 } from './http';
 import { COURSE_DEV_H, COURSE_H } from './courses';
+import { KHO_H } from './kho';
 import { matchPath, ROUTES, type RouteDef } from './routeList';
 
 export interface V1Env {
@@ -913,7 +914,7 @@ const BASE_H: Record<string, Handler> = {
   },
 };
 
-const H: Record<string, Handler> = { ...BASE_H, ...COURSE_H, ...COURSE_DEV_H };
+const H: Record<string, Handler> = { ...BASE_H, ...COURSE_H, ...COURSE_DEV_H, ...KHO_H };
 
 async function studentOf(c: Ctx): Promise<StudentRow> {
   return need(
@@ -1114,7 +1115,7 @@ export async function handleV1(req: Request, env: V1Env): Promise<Response | nul
       env,
       url,
       params,
-      body: await readBody(req),
+      body: route.raw ? {} : await readBody(req),
       user: null,
       authId: null,
       shared: false,

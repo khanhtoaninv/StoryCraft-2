@@ -25,7 +25,8 @@ import {
 import { TYPE_BASES, typeOf } from '../core/typeScale';
 import { AssetLibrary } from './AssetLibrary';
 import { assetLib, useAssetLib } from './assetLibState';
-import { retryEdit, store, useEditor } from './ctx';
+import { go } from './accountRoutes';
+import { retryEdit, store, useEditor, useWhere } from './ctx';
 import { inlineAssets } from '../core/assetUrl';
 import { setupSttKey } from './scriptOps';
 import { openPreview } from './interact';
@@ -50,6 +51,7 @@ interface Props {
 
 export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel, onHome }: Props) {
   const course = useEditor((s) => s.course)!;
+  const where = useWhere();
   const canUndo = useEditor((s) => s.canUndo);
   const canRedo = useEditor((s) => s.canRedo);
   const status = useEditor((s) => s.saveStatus);
@@ -167,8 +169,25 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       label: 'Thư viện tài nguyên…',
       hint: 'Ảnh, âm, video của course: tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không dùng',
     },
-    { id: 'kho', label: 'Kho bài', disabled: true, hint: 'Làm ở mốc 8' },
-    { id: 'giaotrinh', label: 'Giáo trình', disabled: true, hint: 'Làm ở mốc 8' },
+    // Kho bài, Giáo trình của trường (mốc 11 đợt 7): chỉ có khi lưu trên máy chủ của trường.
+    {
+      id: 'kho',
+      label: 'Kho bài',
+      disabled: where.kind !== 'school',
+      hint:
+        where.kind === 'school'
+          ? 'Bài Hoàn thành của trường'
+          : 'Có ở tài khoản trường (Nơi lưu là trường)',
+    },
+    {
+      id: 'giaotrinh',
+      label: 'Giáo trình',
+      disabled: where.kind !== 'school',
+      hint:
+        where.kind === 'school'
+          ? 'Giáo trình của trường'
+          : 'Có ở tài khoản trường (Nơi lưu là trường)',
+    },
   ];
   const pick = (id: string) => {
     if (id.startsWith('palette:')) {
@@ -204,6 +223,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       setMotionPref(next);
     } else if (id === 'stt-key') void setupSttKey();
     else if (id === 'assets') assetLib.open();
+    else if (id === 'kho') go('#/kho');
+    else if (id === 'giaotrinh') go('#/giao-trinh');
     else if (id === 'export') void exportFile();
   };
   /** Xuất tệp tự đủ: tài nguyên trên máy chủ được tải về nhúng lại (mốc 11 đợt 6, chỗ hở H4). */

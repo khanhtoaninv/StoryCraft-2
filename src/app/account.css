@@ -284,3 +284,38 @@
     box-shadow: none;
   }
 }
+
+/* Giáo trình (mốc 11 đợt 7): Unit là khối con, kéo xếp được. */
+.gt-unit {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg);
+}
+.gt-unit [draggable='true'] {
+  cursor: grab;
+}
+
+/* Chiếu bài Storyline (đợt 7): khung phủ kín màn, nút thoát nổi ở góc. */
+.sl-play {
+  position: fixed;
+  inset: 0;
+  background: var(--ui-bg);
+  font-family: var(--ui-font);
+}
+.sl-play__frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.sl-play__msg {
+  padding: var(--ui-space-4);
+}
+.sl-play__exit {
+  position: absolute;
+  top: var(--ui-space-2);
+  right: var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+}

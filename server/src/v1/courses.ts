@@ -8,13 +8,14 @@
 //   tài nguyên đã đăng ký ở trường).
 import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
-import type { Course } from '../../../src/core/types';
+import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
+import type { Asset, Course } from '../../../src/core/types';
 import { validateWith } from '../../../src/core/validateRules';
 import { can } from '../can';
 import { lockOf, type Holder } from '../courseLock';
 import check from '../gen/courseCheck.js';
 import { schoolDb } from '../schoolDb';
-import { hex } from '../secret';
+import { hex, randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
 
@@ -49,6 +50,9 @@ const MSG = {
   lock: (name: string) => `${name} đang sửa bài này.`,
   seq: 'Bài trên máy chủ đã đổi. Tải lại bản mới.',
   invalid: (e: string) => `Dữ liệu bài không hợp lệ: ${e}`,
+  done: DONE_MSG,
+  status:
+    'Đổi trạng thái Nháp / Hoàn thành bằng nút "Hoàn thành" / "Mở khóa", không qua gói sửa bài.',
 };
 
 const sch = (c: Ctx) => c.school!.id;
@@ -58,12 +62,21 @@ const store = (c: Ctx) => c.db!;
 const mayAuthor = (c: Ctx, ownerId: string) =>
   can(c.principal!, 'course.author', { ownerId, read: c.req.method === 'GET' });
 
-async function rowOf(c: Ctx, opts: { deleted?: boolean } = {}): Promise<CourseRow> {
+/**
+ * Dòng bài theo `:crid`, đã kiểm quyền soạn. `shared`: bài Hoàn thành của trường thì mọi thành viên được
+ * đọc (Kho bài dùng chung, đợt 7).
+ */
+async function rowOf(
+  c: Ctx,
+  opts: { deleted?: boolean; shared?: boolean } = {},
+): Promise<CourseRow> {
   const row = await store(c).first<CourseRow>('SELECT * FROM courses WHERE id = ?', [
     c.params.crid,
   ]);
   if (!row || (row.deleted_at !== null && !opts.deleted)) throw fail(404, 'course', MSG.course);
-  if (!mayAuthor(c, row.owner_id)) throw fail(403, 'forbidden', 'Bạn không có quyền với bài này.');
+  const shared = opts.shared && row.status === 'done' && row.deleted_at === null;
+  if (!shared && !mayAuthor(c, row.owner_id))
+    throw fail(403, 'forbidden', 'Bạn không có quyền với bài này.');
   return row;
 }
 
@@ -79,7 +92,7 @@ const meta = (r: CourseRow, names: Map<string, string>) => ({
   ...(r.deleted_at !== null ? { deletedAt: r.deleted_at } : {}),
 });
 
-async function ownerNames(c: Ctx, rows: CourseRow[]) {
+export async function ownerNames(c: Ctx, rows: { owner_id: string }[]) {
   const ids = [...new Set(rows.map((r) => r.owner_id))];
   const names = new Map<string, string>();
   if (!ids.length) return names;
@@ -146,6 +159,23 @@ async function snapshotNow(c: Ctx, row: CourseRow) {
   ]);
 }
 
+/** Ghi cả bài đè lên dòng có sẵn: bản chụp mới ở `seq` kế tiếp, xóa gói cũ. Trả `seq` mới. */
+async function rewrite(c: Ctx, old: CourseRow, course: Course, client: string) {
+  const seq = old.last_seq + 1;
+  const key = await writeSnapshot(c, course.id, seq, course);
+  const [title, ratio, status, rev] = summary(course);
+  await store(c).batch([
+    {
+      sql: `UPDATE courses SET title = ?, ratio = ?, status = ?, rev = ?, last_seq = ?, snap_seq = ?,
+            r2_key = ?, updated_at = ?, edit_client = ?, streak_from = ? WHERE id = ?`,
+      params: [title, ratio, status, rev, seq, seq, key, now(), `put:${client}`, seq, course.id],
+    },
+    { sql: 'DELETE FROM course_packs WHERE course_id = ?', params: [course.id] },
+  ]);
+  remember(c, course.id, seq, course);
+  return seq;
+}
+
 // ---------- tài nguyên ----------
 
 const dataMime = (src: string) => /^data:([^;,]*)/.exec(src)?.[1] || 'application/octet-stream';
@@ -159,10 +189,23 @@ async function extractAssets(
   c: Ctx,
   course: Course,
 ): Promise<{ course: Course; map: Map<string, string> }> {
+  const { lib, map } = await libToR2(c, course.library ?? {}, {
+    scope: 'course',
+    origin: course.id,
+  });
+  return { course: map.size ? { ...course, library: lib } : course, map };
+}
+
+/** Như `extractAssets`, cho một bảng tài nguyên bất kỳ (bài, Mẫu của tôi). */
+export async function libToR2(
+  c: Ctx,
+  lib: Record<string, Asset>,
+  reg: { scope: 'course' | 'teacher' | 'school'; origin: string | null },
+): Promise<{ lib: Record<string, Asset>; map: Map<string, string> }> {
   const map = new Map<string, string>();
-  const entries = Object.entries(course.library ?? {});
-  if (!entries.some(([, a]) => a?.src?.startsWith('data:'))) return { course, map };
-  const library = { ...course.library };
+  const entries = Object.entries(lib);
+  if (!entries.some(([, a]) => a?.src?.startsWith('data:'))) return { lib, map };
+  const library = { ...lib };
   for (const [id, a] of entries) {
     if (!a?.src?.startsWith('data:')) continue;
     let ref = map.get(a.src);
@@ -176,15 +219,15 @@ async function extractAssets(
         await c.env.R2.put(key, bytes, { httpMetadata: { contentType: mime } });
       await store(c).run(
         `INSERT OR IGNORE INTO assets (hash, name, kind, size, mime, scope, owner_id, course_origin, created_at)
-         VALUES (?, ?, ?, ?, ?, 'course', ?, ?, ?)`,
-        [hash, a.name, a.type, bytes.length, mime, c.user!.id, course.id, now()],
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [hash, a.name, a.type, bytes.length, mime, reg.scope, c.user!.id, reg.origin, now()],
       );
       ref = `r2:${hash}`;
       map.set(a.src, ref);
     }
     library[id] = { ...a, src: ref, hash: hash! };
   }
-  return { course: { ...course, library }, map };
+  return { lib: library, map };
 }
 
 /** Thay mọi chuỗi trùng khóa của `map` (chuỗi `data:` đã tách ra R2) ở bất kỳ đâu trong giá trị. */
@@ -242,7 +285,7 @@ export const COURSE_H: Record<string, Handler> = {
   },
 
   async courseGet(c) {
-    const row = await rowOf(c);
+    const row = await rowOf(c, { shared: true });
     const course = await content(c, row);
     const holder = await lockStub(c, row.id).peek();
     return { course, seq: row.last_seq, holder: holderOut(holder) };
@@ -258,53 +301,34 @@ export const COURSE_H: Record<string, Handler> = {
       if (!mayAuthor(c, old.owner_id))
         throw fail(403, 'forbidden', 'Bạn không có quyền với bài này.');
       if (old.deleted_at !== null) throw fail(409, 'trash', MSG.trash);
+      if (old.status === 'done') throw fail(409, 'done', MSG.done);
+      if ((course.status ?? 'draft') !== old.status) throw fail(422, 'status', MSG.status);
       const h = await lockStub(c, old.id).peek();
       if (h && h.client !== client)
         throw fail(409, 'lock', MSG.lock(h.name), { holder: holderOut(h) });
     }
     course = (await extractAssets(c, course)).course;
-    const seq = old ? old.last_seq + 1 : 0;
+    if (old) return { ok: true, seq: await rewrite(c, old, course, client) };
+    const seq = 0;
     const key = await writeSnapshot(c, course.id, seq, course);
     const [title, ratio, status, rev] = summary(course);
-    if (old)
-      await store(c).batch([
-        {
-          sql: `UPDATE courses SET title = ?, ratio = ?, status = ?, rev = ?, last_seq = ?, snap_seq = ?,
-                r2_key = ?, updated_at = ?, edit_client = ?, streak_from = ? WHERE id = ?`,
-          params: [
-            title,
-            ratio,
-            status,
-            rev,
-            seq,
-            seq,
-            key,
-            now(),
-            `put:${client}`,
-            seq,
-            course.id,
-          ],
-        },
-        { sql: 'DELETE FROM course_packs WHERE course_id = ?', params: [course.id] },
-      ]);
-    else
-      await store(c).run(
-        `INSERT INTO courses (id, origin_id, rev, title, status, owner_id, r2_key, last_seq, updated_at,
-         from_id, snap_seq, ratio, edit_client, streak_from) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, 0)`,
-        [
-          course.id,
-          course.id,
-          rev,
-          title,
-          status,
-          c.user!.id,
-          key,
-          now(),
-          course.from ?? null,
-          ratio,
-          `put:${client}`,
-        ],
-      );
+    await store(c).run(
+      `INSERT INTO courses (id, origin_id, rev, title, status, owner_id, r2_key, last_seq, updated_at,
+       from_id, snap_seq, ratio, edit_client, streak_from) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, 0)`,
+      [
+        course.id,
+        course.id,
+        rev,
+        title,
+        status,
+        c.user!.id,
+        key,
+        now(),
+        course.from ?? null,
+        ratio,
+        `put:${client}`,
+      ],
+    );
     remember(c, course.id, seq, course);
     return { ok: true, seq };
   },
@@ -343,6 +367,7 @@ export const COURSE_H: Record<string, Handler> = {
     const patches = c.body.patches;
     if (!client || !Number.isInteger(seq) || seq < 1 || !Array.isArray(patches))
       throw fail(400, 'pack', 'Gói thay đổi thiếu dữ liệu.');
+    if (row.status === 'done') throw fail(409, 'done', MSG.done);
     // Gửi lại gói đã ghi (mất trả lời lần trước): coi như đạt, không ghi hai lần.
     const had = await store(c).first<{ client: string }>(
       'SELECT client FROM course_packs WHERE course_id = ? AND seq = ?',
@@ -369,6 +394,7 @@ export const COURSE_H: Record<string, Handler> = {
     } catch {
       throw fail(422, 'patch', 'Gói thay đổi không áp được lên bài trên máy chủ.');
     }
+    if ((next.status ?? 'draft') !== row.status) throw fail(422, 'status', MSG.status);
     const ex = await extractAssets(c, next);
     const course = checkCourse(ex.course);
     const stored = ex.map.size ? swapStrings(patches, ex.map) : patches;
@@ -425,6 +451,93 @@ export const COURSE_H: Record<string, Handler> = {
     await lockStub(c, row.id).release(str(c.body.client, 64));
     await snapshotNow(c, row);
     return { ok: true };
+  },
+
+  /**
+   * Hoàn thành / Mở khóa (SPEC §11.3, bảng 7.1 "Hoàn thành / mở khóa / bản mới": giáo viên, người soạn chỉ
+   * bài của mình). Ghi bản chụp mới như ghi cả bài. Người khác đang sửa thì từ chối.
+   */
+  async courseStatus(c) {
+    const row = await rowOf(c);
+    if (!can(c.principal!, 'course.status', { ownerId: row.owner_id }))
+      throw fail(403, 'forbidden', 'Chỉ chủ bài (hoặc quản trị trường) đổi được trạng thái bài.');
+    const to = c.body.to === 'done' ? 'done' : c.body.to === 'draft' ? 'draft' : null;
+    if (!to) throw fail(400, 'to', 'Thiếu trạng thái mới.');
+    if (row.status === to) return { ok: true, seq: row.last_seq };
+    const client = str(c.body.client, 64);
+    const h = await lockStub(c, row.id).peek();
+    if (h && h.client !== client)
+      throw fail(409, 'lock', MSG.lock(h.name), { holder: holderOut(h) });
+    const cur = await content(c, row);
+    const course = to === 'done' ? markDone(cur) : unlockDone(cur);
+    const seq = await rewrite(c, row, course, client);
+    return { ok: true, seq };
+  },
+
+  /** Bản mới (§11.3): bài mới `rev + 1`, `from` = bản trước, cùng dòng bài (`origin_id`). */
+  async courseNewRev(c) {
+    const row = await rowOf(c, { shared: true });
+    if (row.status !== 'done') throw fail(409, 'notDone', 'Chỉ tạo bản mới từ bài đã Hoàn thành.');
+    // Bảng 7.1 "Hoàn thành / mở khóa / bản mới": người soạn, giáo viên chỉ bài của mình. Bài của người khác
+    // thì dùng "Nhân bản" (bản sao về nháp của mình).
+    if (!can(c.principal!, 'course.status', { ownerId: row.owner_id }))
+      throw fail(
+        403,
+        'forbidden',
+        'Chỉ chủ bài (hoặc quản trị trường) tạo được bản mới. Dùng "Nhân bản".',
+      );
+    const want = str(c.body.id, 64);
+    const id = /^[\w-]{4,64}$/.test(want) ? want : `c_${randomHex(8)}`;
+    if (await store(c).first('SELECT id FROM courses WHERE id = ?', [id]))
+      throw fail(409, 'id', 'Mã bài mới đã có.');
+    const course = checkCourse(nextRev(await content(c, row), id));
+    const key = await writeSnapshot(c, id, 0, course);
+    const [title, ratio, status, rev] = summary(course);
+    await store(c).run(
+      `INSERT INTO courses (id, origin_id, rev, title, status, owner_id, r2_key, last_seq, updated_at,
+       from_id, snap_seq, ratio, edit_client, streak_from) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, NULL, 0)`,
+      [id, row.origin_id, rev, title, status, c.user!.id, key, now(), row.id, ratio],
+    );
+    remember(c, id, 0, course);
+    return { ok: true, id, rev };
+  },
+
+  /** Kho bài (§11.3): bài Hoàn thành của trường và bài Storyline; mọi thành viên trường xem được. */
+  async kho(c) {
+    const rows = await store(c).all<CourseRow>(
+      "SELECT * FROM courses WHERE deleted_at IS NULL AND status = 'done' ORDER BY updated_at DESC",
+    );
+    const sl = await store(c).all<{
+      id: string;
+      title: string;
+      owner_id: string;
+      created_at: number;
+      size: number;
+    }>('SELECT id, title, owner_id, created_at, size FROM storylines ORDER BY created_at DESC');
+    const names = await ownerNames(c, [...rows, ...sl.map((x) => ({ owner_id: x.owner_id }))]);
+    return [
+      ...rows.map((r) => ({
+        kind: 'course',
+        id: r.id,
+        title: r.title,
+        rev: r.rev,
+        ratio: r.ratio,
+        doneAt: r.updated_at,
+        ownerId: r.owner_id,
+        ownerName: names.get(r.owner_id) ?? '',
+        originId: r.origin_id,
+      })),
+      ...sl.map((x) => ({
+        kind: 'storyline',
+        id: x.id,
+        title: x.title,
+        rev: 1,
+        doneAt: x.created_at,
+        size: x.size,
+        ownerId: x.owner_id,
+        ownerName: names.get(x.owner_id) ?? '',
+      })),
+    ];
   },
 
   /** Đọc tài nguyên của trường (đã đăng ký trong bảng `assets`). */

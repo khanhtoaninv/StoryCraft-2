@@ -13,7 +13,15 @@ import type { UiMode } from '../ui/prefs';
 import { Version } from '../ui/Version';
 import { AccountBar } from './AccountBar';
 import { useAccount } from './accountState';
-import { backendReady, setWhere, storage, useWhere, whereNow } from './ctx';
+import {
+  backendReady,
+  newCourseRev,
+  setCourseStatus,
+  setWhere,
+  storage,
+  useWhere,
+  whereNow,
+} from './ctx';
 import { addDemo, seedDemo } from './demo';
 import './home.css';
 
@@ -126,6 +134,31 @@ export function Home({
     if (!r.ok) return;
     await storage.trash(m.id);
     void refresh();
+  };
+  /** Hoàn thành (SPEC §11.3): bài khóa, vào Kho bài (bài của trường), dạy được ngay. */
+  const finish = async (m: CourseMeta) => {
+    const r = await confirmDialog({
+      title: `Hoàn thành "${m.title}"?`,
+      body:
+        where.kind === 'school'
+          ? 'Bài bị khóa (không sửa, không hoàn tác) và vào Kho bài của trường để giáo viên dạy. Sửa tiếp thì "Mở khóa" hoặc "Bản mới".'
+          : 'Bài bị khóa (không sửa, không hoàn tác), dạy được ngay. Sửa tiếp thì "Mở khóa" hoặc "Bản mới".',
+      confirmLabel: 'Hoàn thành',
+    });
+    if (!r.ok) return;
+    await setCourseStatus(m.id, 'done');
+    toast(`"${m.title}" đã Hoàn thành.`);
+    void refresh();
+  };
+  const unlock = async (m: CourseMeta) => {
+    await setCourseStatus(m.id, 'draft');
+    toast(`"${m.title}" đã về Nháp.`);
+    void refresh();
+  };
+  const newRev = async (m: CourseMeta) => {
+    const id = await newCourseRev(m.id);
+    toast(`Đã tạo bản ${m.rev + 1} của "${m.title}" (nháp).`);
+    onOpen(id);
   };
   const restore = async (m: CourseMeta) => {
     await storage.restore(m.id);
@@ -265,6 +298,16 @@ export function Home({
         <section aria-label="Danh sách course">
           <div className="home__listhead">
             <h2 className="home__h">Course của tôi</h2>
+            {where.kind === 'school' && (
+              <span className="home__links">
+                <a className="ui-btn ui-btn--line" href="#/kho" data-testid="go-kho">
+                  Kho bài
+                </a>
+                <a className="ui-btn ui-btn--line" href="#/giao-trinh" data-testid="go-gt">
+                  Giáo trình
+                </a>
+              </span>
+            )}
             {account.status === 'in' && account.me.schools.length > 0 && (
               <label className="home__where">
                 <span>Nơi lưu</span>
@@ -318,6 +361,35 @@ export function Home({
                 >
                   Dạy
                 </button>
+                {m.status === 'done' ? (
+                  <>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      title="Về Nháp để sửa (rời Kho bài)"
+                      onClick={() => void tryRun(() => unlock(m))}
+                    >
+                      Mở khóa
+                    </button>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      title={`Tạo bản ${m.rev + 1} (nháp) từ bài này`}
+                      onClick={() => void tryRun(() => newRev(m))}
+                    >
+                      Bản mới
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    title="Khóa bài, đưa vào Kho bài"
+                    onClick={() => void tryRun(() => finish(m))}
+                  >
+                    Hoàn thành
+                  </button>
+                )}
                 <button
                   type="button"
                   className="ui-btn ui-btn--line"
@@ -328,6 +400,10 @@ export function Home({
                 <button
                   type="button"
                   className="ui-btn ui-btn--line"
+                  disabled={m.status === 'done'}
+                  title={
+                    m.status === 'done' ? 'Bài Hoàn thành bị khóa: Mở khóa để đổi tên' : undefined
+                  }
                   onClick={() => void tryRun(() => rename(m))}
                 >
                   Đổi tên

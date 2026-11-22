@@ -10,6 +10,9 @@ import { go, type AccountRoute } from './accountRoutes';
 import { MyClasses } from './MyClasses';
 import { PrintCards } from './PrintCards';
 import { ClassPage, SchoolAdmin } from './SchoolAdmin';
+import { GiaoTrinh } from './GiaoTrinh';
+import { KhoBai } from './KhoBai';
+import { StorylinePlay } from './StorylinePlay';
 
 export function AccountPages({ route }: { route: AccountRoute }) {
   switch (route.k) {
@@ -29,6 +32,12 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <MyClasses />;
     case 'cards':
       return <PrintCards />;
+    case 'kho':
+      return <KhoBai />;
+    case 'curricula':
+      return <GiaoTrinh />;
+    case 'storyline':
+      return <StorylinePlay id={route.id} />;
   }
 }
 

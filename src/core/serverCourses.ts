@@ -104,6 +104,9 @@ export class ServerCourses {
       trash: (id) => this.must('POST', `/courses/${enc(id)}/trash`, { client: this.client }),
       restore: (id) => this.must('POST', `/courses/${enc(id)}/restore`),
       prefetch: (c) => prefetchAssets(c),
+      setStatus: (id, to) =>
+        this.must('POST', `/courses/${enc(id)}/status`, { to, client: this.client }),
+      newRev: (id, newId) => this.newRev(id, newId),
     };
     this.sync = {
       push: (p, after) => this.push(p, after),
@@ -126,6 +129,14 @@ export class ServerCourses {
   private async must(method: 'POST' | 'DELETE', p: string, body?: unknown) {
     const r = await this.call(method, this.path(p), body);
     if (!r.ok) throw new Error(r.message);
+  }
+
+  private async newRev(id: string, newId: string): Promise<string> {
+    const r = await this.call<{ id: string }>('POST', this.path(`/courses/${enc(id)}/new-rev`), {
+      id: newId,
+    });
+    if (!r.ok) throw new Error(r.message);
+    return r.data.id;
   }
 
   /** Bản đang có: còn gói chưa gửi thì là bản trên máy. Không có bài thì null. */
@@ -195,6 +206,8 @@ export class ServerCourses {
     }
     const got = await this.fetchCourse(id);
     if (!got) return null;
+    // Bài Hoàn thành (Kho bài, đợt 7): khóa, không sửa nên không xin khóa sửa; trình soạn tự chặn sửa.
+    if (got.course.status === 'done') return { course: got.course, seq: got.seq, viewOnly: null };
     const lk = await this.lock(id);
     return { course: got.course, seq: got.seq, viewOnly: lk.ok ? null : lk.holder };
   }
@@ -406,7 +419,8 @@ export class ServerCourses {
         if (r.status === 0 || r.status >= 500) return this.goOffline(r.message);
         this.offline = false;
         if (r.error === 'seq' && r.extra.foreign === false && (await this.rebase(row))) continue;
-        if (['seq', 'lock', 'course', 'trash'].includes(r.error) || r.status === 404) {
+        // `done`: bài đã bị Hoàn thành trong lúc mình mất mạng: phần của mình thành bản nháp mới (K2).
+        if (['seq', 'lock', 'course', 'trash', 'done'].includes(r.error) || r.status === 404) {
           if (!(await this.fork(row))) return;
           break;
         }

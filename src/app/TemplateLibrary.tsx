@@ -16,7 +16,7 @@ import { BlockThumb } from './BlockThumb';
 import { builtinTemplate } from './builtinTemplates';
 import { CardThumb, PresetThumb } from './CardLibrary';
 import { deleteTemplate, renameTemplate, tagTemplate, type BlockTemplate } from './commands';
-import { store, useEditor } from './ctx';
+import { myRoles, serverTemplates, store, useEditor } from './ctx';
 import {
   LIB_KINDS,
   currentLessonId,
@@ -29,7 +29,7 @@ import {
 import { INSERT_MIME } from './Stage';
 import { TemplateThumb } from './TaskTemplateGrid';
 import { taskTemplatePreview } from './taskOps';
-import { useTemplateLib } from './templateLib';
+import { shareTemplate, useTemplateLib } from './templateLib';
 import { pickFile } from './quickItems';
 import { exportMyTemplates, importTemplatesFile } from './transferOps';
 
@@ -252,26 +252,50 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
     );
     if (!it.mine || !it.template) return <div key={it.key}>{btn}</div>;
     const t = it.template;
+    // Mẫu trên máy chủ (đợt 7): mẫu của trường do người khác chia sẻ thì chỉ dùng, không sửa (trừ quản trị
+    // trường); người soạn chia sẻ / thôi chia sẻ mẫu của mình.
+    const meta = serverTemplates()?.metaOf(t.id) ?? null;
+    const admin = myRoles().includes('school_admin');
+    const editable = !meta || meta.mine || (meta.scope === 'school' && admin);
+    const canShare = !!meta?.mine && (admin || myRoles().includes('author'));
     return (
       <div key={it.key} className="cl-mine">
         {btn}
-        <span className="tl-actions">
-          <IconButton
-            icon="edit"
-            label={`Đổi tên mẫu ${t.name}`}
-            onClick={() => void renameTemplate(t.id)}
-          />
-          <IconButton
-            icon="tag"
-            label={`Gắn thẻ mẫu ${t.name}`}
-            onClick={() => void tagTemplate(t.id)}
-          />
-          <IconButton
-            icon="trash"
-            label={`Xóa mẫu ${t.name}`}
-            onClick={() => void deleteTemplate(t.id)}
-          />
-        </span>
+        {meta?.scope === 'school' && (
+          <span className="tl-moved" data-testid="lib-school">
+            {meta.mine ? 'Đã chia sẻ cho trường' : `Của trường · ${meta.ownerName}`}
+          </span>
+        )}
+        {editable && (
+          <span className="tl-actions">
+            {canShare && (
+              <IconButton
+                icon={meta.scope === 'school' ? 'unlink' : 'link'}
+                label={
+                  meta.scope === 'school'
+                    ? `Thôi chia sẻ mẫu ${t.name} với trường`
+                    : `Chia sẻ mẫu ${t.name} với trường`
+                }
+                onClick={() => void shareTemplate(t.id, meta.scope !== 'school')}
+              />
+            )}
+            <IconButton
+              icon="edit"
+              label={`Đổi tên mẫu ${t.name}`}
+              onClick={() => void renameTemplate(t.id)}
+            />
+            <IconButton
+              icon="tag"
+              label={`Gắn thẻ mẫu ${t.name}`}
+              onClick={() => void tagTemplate(t.id)}
+            />
+            <IconButton
+              icon="trash"
+              label={`Xóa mẫu ${t.name}`}
+              onClick={() => void deleteTemplate(t.id)}
+            />
+          </span>
+        )}
       </div>
     );
   };
