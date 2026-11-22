@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.11.6` (mốc 11 đợt 1–6). **Chưa chạy test** cho `0.11.5`, `0.11.6`. Lần chạy gần nhất (bản `0.11.4`, 22/11/2026): đơn vị 745/745, máy chủ 42/42, trình duyệt 642/643 (m9-do-buoc bước 3 không ổn định, đã sửa ở `0.11.5`).
+- **Phiên bản app:** `0.11.7` (mốc 11 đợt 1–6). Chạy test `0.11.6` (22/11/2026): đơn vị 751/751, máy chủ 49/49, trình duyệt 651/652; ca đỏ `m8-su-kien` #3 là kiểm cũ (DB bản 5, kho `outbox`), đã sửa ở `0.11.7`, **chưa chạy lại**.
 - **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–6 đã code (`0.11.1`, `0.11.4`, `0.11.6`); đợt 7–9 chưa. Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.8.
 - **Việc gần nhất (phiên 41):** đợt 1–4 (API v1, đăng nhập, quản trị trường, học sinh vào lớp); đợt 5–6 `0.11.6`: bài giảng trên máy chủ (khóa sửa, chỉ xem, gói theo `seq`, bản chụp R2), hàng chờ `outbox` khi mất mạng, bản nháp K2, tài nguyên R2. Chi tiết: `LICH-SU.md` "Đợt 0.11.1–0.11.4", "Đợt 0.11.6".
 
