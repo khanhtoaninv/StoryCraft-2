@@ -8,6 +8,7 @@ import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
 import sch0004 from '../migrations/sch/0004_class_files.sql';
+import sch0005 from '../migrations/sch/0005_classes.sql';
 
 export interface Migration {
   id: string;
@@ -25,6 +26,7 @@ export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0002_courses', sql: sch0002 },
   { id: '0003_kho', sql: sch0003 },
   { id: '0004_class_files', sql: sch0004 },
+  { id: '0005_classes', sql: sch0005 },
 ];
 
 export const MIGRATIONS_TABLE =

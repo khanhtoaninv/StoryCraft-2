@@ -6,6 +6,9 @@ import {
   learnLink,
   parseLearnLink,
   parseStaffRole,
+  checkStudentRows,
+  normBirth,
+  studentKey,
 } from './rosterRules';
 
 describe('checkStudentNames', () => {
@@ -64,5 +67,30 @@ describe('link QR (Q6)', () => {
   it('sai dạng thì null', () => {
     expect(parseLearnLink('https://example.com')).toBeNull();
     expect(parseLearnLink('#/hoc?c=12')).toBeNull();
+  });
+});
+
+describe('hồ sơ học sinh theo trường (mốc 12 đợt 4)', () => {
+  it('ngày sinh về dd/mm/yyyy; sai thì null; trống thì rỗng', () => {
+    expect(normBirth('5/7/2017')).toBe('05/07/2017');
+    expect(normBirth('2017-07-05')).toBe('05/07/2017');
+    expect(normBirth('31/02/2017')).toBeNull();
+    expect(normBirth('hôm qua')).toBeNull();
+    expect(normBirth(' ')).toBe('');
+  });
+  it('dòng trùng họ tên + ngày sinh thì gộp, không lỗi; lớp phải đang mở; thiếu tên thì lỗi', () => {
+    const r = checkStudentRows(
+      [
+        { name: 'Ngô Bảo An', birth: '12/03/2017', parent: '', phone: '', className: 'Movers B2' },
+        { name: '', birth: '01/01/2017', parent: '', phone: '', className: '' },
+        { name: 'ngô  bảo an', birth: '12/3/2017', parent: '', phone: '', className: 'Phonics P1' },
+        { name: 'Trịnh Khôi', birth: '', parent: '', phone: '', className: 'Lớp lạ' },
+      ],
+      ['Movers B2', 'Phonics P1'],
+      [2, 3, 4, 5],
+    );
+    expect(r.errors.map((e) => e.row)).toEqual([3, 5]);
+    expect(r.merges).toEqual([{ row: 4, into: 2 }]);
+    expect(studentKey('Ngô Bảo An', '12/03/2017')).toBe(studentKey('ngô bảo an', '12/3/2017'));
   });
 });

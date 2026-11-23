@@ -2,6 +2,19 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.4: lớp và hồ sơ học sinh (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
+- `sch/0005_classes.sql`: `students` bỏ `class_id` (chép sang `student_classes`), thêm `parent_contact`, `profile`; `student_classes(student_id, class_id, from_at, to_at)`; `classes.homeroom_id` (lấy giáo viên đầu tiên của `class_teachers`), `classes.status` (`open` / `archived`); `class_curricula` (nhánh, mặc định).
+- Máy chủ: quyền L tính từ `classes.homeroom_id` mỗi yêu cầu (đổi chủ nhiệm mất quyền ngay); đường mới `classHomeroom`, `classCurricula`, `classArchive`, `schoolStudents`, `studentImport` (gộp dòng trùng họ tên + ngày sinh, kể cả với hồ sơ có sẵn; lớp không bắt buộc; lỗi một dòng không ghi gì), `studentGet` (ghi nhật ký; giáo viên chỉ thấy lớp của mình), `studentMove` (chuyển lớp giữ hồ sơ, PIN, dữ liệu buổi), `studentEnroll`; `studentsAdd` nhận thêm `studentIds` (một em nhiều lớp một PIN), trùng tên kiểm theo trường; lớp lưu trữ: mọi ghi 409, mã lớp không vào được, buổi đang mở kết thúc; xóa lớp giữ hồ sơ học sinh. Học sinh vào buổi, đồng ý, in thẻ đọc lớp qua `student_classes`. Dữ liệu thử: giáo viên `gv-*` chủ nhiệm 3A.
+- App: trang Điều hành có thẻ "Học sinh" (hồ sơ: họ tên, ngày sinh, tên gọi, phụ huynh, điện thoại, Zalo; các lớp; Chuyển lớp; Thêm vào lớp; Đặt lại PIN 2 bấm; In thẻ), "Nhập từ Excel" (cột Họ tên, Ngày sinh, Phụ huynh, Điện thoại, Lớp; xem trước, dòng trùng hỏi gộp; In thẻ), "Giáo viên"; bảng lớp có cột Chủ nhiệm, Trạng thái; lập lớp chọn chủ nhiệm. Trang lớp: chọn chủ nhiệm (hỏi, báo giáo viên cũ mất quyền), nhánh giáo trình (thêm, bỏ, mặc định), "Thêm từ hồ sơ trường", "Lưu trữ lớp…" / "Mở lại lớp".
+- Kiểm: `server/test/m12-lop-hoc-sinh.test.ts`, `e2e/m12-lop-hoc-sinh.spec.ts`, `rosterRules.test.ts` (ngày sinh, gộp dòng). Kiểm mốc 11 đổi: `e2e/m11Kit.ts` giao chủ nhiệm thay `/teachers`; `m11-quan-tri.spec.ts` thẻ "Giáo viên".
+### Tự quyết (0.12.4; hỏi lại khi duyệt)
+- `class_teachers` giữ dòng cũ (không dùng) để đợt 8 chuyển giáo viên thứ hai trở đi thành dạy thay; tới lúc đó họ mất quyền với lớp.
+- Cùng một học sinh = cùng họ tên (không phân biệt hoa thường) + cùng ngày sinh (cả hai trống cũng tính là trùng); nhập tệp thì gộp, có hỏi trước khi lưu.
+- Thêm học sinh bằng tên ở trang lớp: trùng tên với hồ sơ đã có ở trường thì báo lỗi, dùng "Thêm từ hồ sơ trường".
+- Gỡ giáo viên khỏi trường: lớp người đó chủ nhiệm về "chưa có chủ nhiệm". Xóa lớp: học sinh rời lớp, hồ sơ giữ.
+- Lưu trữ lớp mở lại được (Điều hành). Thẻ in sau khi nhập tệp chưa ghi lớp, mã lớp (thẻ theo P6 ở đợt 6).
+- Dòng lịch sử: 0.12.4 · phiên 44 · lớp và hồ sơ học sinh · chưa chạy test.
+
 ## Đợt 0.12.3: cây giáo trình chung (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
 - `sys/0004_curricula.sql`: `curricula` ở `sys` theo 12.2 (`units[].lessons[].ref` = `origin_id`, `milestones` giữa / cuối kỳ sau một unit).
 - Máy chủ: `server/src/v1/curricula.ts` thay `kho.ts` (giáo trình theo trường); đường `/curricula` (xem: mọi người lớn; sửa: Học vụ, Admin thay). Lesson là tham chiếu tới dòng bài, trả kèm bản đã duyệt mới nhất (`items[ref]`, null = thiếu bài). Lesson mới chỉ gắn được mục đã duyệt; lesson cũ mà mục bị gỡ thì giữ, báo thiếu bài. Mỗi giáo trình một mốc giữa kỳ, một mốc cuối kỳ; xóa unit thì bỏ mốc của nó.

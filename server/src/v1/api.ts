@@ -4,9 +4,13 @@
 import {
   checkStaffRows,
   checkStudentNames,
+  checkStudentRows,
   cleanName,
   isEmail,
+  normBirth,
+  studentKey,
   type StaffRow,
+  type StudentRow as StudentFileRow,
 } from '../../../src/core/rosterRules';
 import { can, type Principal, type SchoolRole } from '../can';
 import type { CourseLock } from '../courseLock';
@@ -85,16 +89,22 @@ interface ClassRow {
   name: string;
   school_year: string;
   join_code: string;
+  homeroom_id: string | null;
+  status: string;
 }
 interface StudentRow {
   id: string;
-  class_id: string;
   display_name: string;
   pin_hash: string;
   pin_fail: number;
   pin_locked_until: number;
   status: string;
+  parent_contact: string;
+  profile: string;
 }
+/** Học sinh đang học lớp `cid` (mốc 12: qua `student_classes`, dòng chưa có `to_at`). */
+const IN_CLASS =
+  'SELECT s.* FROM students s JOIN student_classes k ON k.student_id = s.id WHERE k.class_id = ? AND k.to_at IS NULL';
 interface LiveRow {
   id: string;
   class_id: string;
@@ -251,18 +261,17 @@ async function schoolNames(env: V1Env, ids: string[]): Promise<string[]> {
 }
 
 /**
- * Lớp giáo viên chủ nhiệm (L) và lớp có buổi được phân dạy thay còn hạn (B). Đợt 1–3: chủ nhiệm lấy từ
- * `class_teachers` của bản 2; đợt 4 đổi sang `classes.homeroom_id`, đợt 5 thêm dạy thay.
+ * Lớp giáo viên chủ nhiệm (L, `classes.homeroom_id`) và lớp có buổi được phân dạy thay còn hạn (B; đợt 5).
+ * Tính lại mỗi yêu cầu: đổi chủ nhiệm thì giáo viên cũ mất quyền ngay.
  */
 export async function teacherClasses(
   store: SchoolStore,
   userId: string,
 ): Promise<{ homeroom: string[]; subs: string[] }> {
-  const rows = await store.all<{ class_id: string }>(
-    'SELECT class_id FROM class_teachers WHERE user_id = ?',
-    [userId],
-  );
-  return { homeroom: rows.map((r) => r.class_id), subs: [] };
+  const rows = await store.all<{ id: string }>('SELECT id FROM classes WHERE homeroom_id = ?', [
+    userId,
+  ]);
+  return { homeroom: rows.map((r) => r.id), subs: [] };
 }
 
 /** Quyền ngoài trường (đường `user`): vai toàn hệ thống của người gọi, không có vai theo trường. */
@@ -329,12 +338,12 @@ async function createSchool(env: V1Env, name: string, id = `sch_${randomHex(6)}`
   return { id, name };
 }
 
-/** Thêm lớp: giữ mã lớp 6 số duy nhất trên mọi trường (bảng `join_codes` của `sys`). */
+/** Thêm lớp: giữ mã lớp 6 số duy nhất trên mọi trường (bảng `join_codes` của `sys`; mốc 12 đợt 6 thay bằng mã buổi). */
 async function createClass(
   env: V1Env,
   store: SchoolStore,
   schoolId: string,
-  v: { name: string; gradeId: string | null; year: string; code?: string },
+  v: { name: string; gradeId: string | null; year: string; code?: string; homeroom?: string | null },
 ) {
   const id = `cls_${randomHex(6)}`;
   let code: string;
@@ -349,10 +358,115 @@ async function createClass(
     if (i > 20) throw fail(500, 'code', 'Không tạo được mã lớp. Thử lại.');
   }
   await store.run(
-    'INSERT INTO classes (id, grade_id, name, school_year, join_code) VALUES (?, ?, ?, ?, ?)',
-    [id, v.gradeId, v.name, v.year, code],
+    "INSERT INTO classes (id, grade_id, name, school_year, join_code, homeroom_id, status) VALUES (?, ?, ?, ?, ?, ?, 'open')",
+    [id, v.gradeId, v.name, v.year, code, v.homeroom ?? null],
   );
-  return { id, name: v.name, gradeId: v.gradeId, schoolYear: v.year, joinCode: code };
+  return {
+    id,
+    name: v.name,
+    gradeId: v.gradeId,
+    schoolYear: v.year,
+    joinCode: code,
+    homeroomId: v.homeroom ?? null,
+  };
+}
+
+/** Người này là giáo viên của trường (để giao chủ nhiệm). */
+async function mustTeacher(c: Ctx, uid: string) {
+  if (!(await memberRoles(c.env, uid, c.school!.id)).includes('teacher'))
+    throw fail(400, 'teacher', 'Người này không phải giáo viên của trường.');
+}
+
+/** Ghi các nhánh giáo trình của lớp: `[{ curriculumId, isDefault }]` hoặc mã giáo trình; nhánh đầu là mặc định nếu không chọn. */
+async function setBranches(c: Ctx, classId: string, list: unknown[]) {
+  const items = list
+    .map((x) =>
+      typeof x === 'string'
+        ? { curriculumId: str(x, 64), isDefault: false }
+        : {
+            curriculumId: str((x as Record<string, unknown>)?.curriculumId, 64),
+            isDefault: (x as Record<string, unknown>)?.isDefault === true,
+          },
+    )
+    .filter((x) => x.curriculumId);
+  const ids = [...new Set(items.map((x) => x.curriculumId))];
+  if (ids.length !== items.length) throw fail(400, 'curricula', 'Một giáo trình chỉ là một nhánh.');
+  if (ids.length) {
+    const have = await c.env.SYS.prepare(
+      `SELECT id FROM curricula WHERE id IN (${ids.map(() => '?').join(',')})`,
+    )
+      .bind(...ids)
+      .all<{ id: string }>();
+    if (have.results.length !== ids.length) throw fail(400, 'curricula', 'Có giáo trình không tồn tại.');
+  }
+  const def = Math.max(
+    0,
+    items.findIndex((x) => x.isDefault),
+  );
+  await db(c).batch([
+    { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [classId] },
+    ...items.map((x, i) => ({
+      sql: 'INSERT INTO class_curricula (class_id, branch_id, curriculum_id, is_default) VALUES (?, ?, ?, ?)',
+      params: [classId, `b${i + 1}`, x.curriculumId, i === def ? 1 : 0],
+    })),
+  ]);
+}
+
+/** Cho các hồ sơ `ids` vào lớp (bỏ qua em đang học lớp đó). Trả số em mới vào. */
+async function enroll(c: Ctx, classId: string, ids: string[], at = now()) {
+  const want = [...new Set(ids.filter(Boolean))];
+  if (!want.length) return 0;
+  const have = await db(c).all<{ id: string }>(
+    `SELECT id FROM students WHERE status = 'active' AND id IN (${want.map(() => '?').join(',')})`,
+    want,
+  );
+  if (have.length !== want.length) throw fail(400, 'student', 'Có học sinh không thuộc trường.');
+  const already = new Set(
+    (
+      await db(c).all<{ student_id: string }>(
+        'SELECT student_id FROM student_classes WHERE class_id = ? AND to_at IS NULL',
+        [classId],
+      )
+    ).map((r) => r.student_id),
+  );
+  const add = want.filter((id) => !already.has(id));
+  await db(c).batch(
+    add.map((id) => ({
+      sql: 'INSERT INTO student_classes (student_id, class_id, from_at) VALUES (?, ?, ?)',
+      params: [id, classId, at],
+    })),
+  );
+  return add.length;
+}
+
+/** JSON của một cột hồ sơ (hỏng thì rỗng). */
+function jsonOf(raw: string | null | undefined): Record<string, string> {
+  try {
+    const v = JSON.parse(raw ?? '{}') as unknown;
+    return v && typeof v === 'object' ? (v as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+function readProfile(v: unknown): Record<string, string> {
+  if (!v || typeof v !== 'object') return {};
+  const o = v as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  if (o.birth !== undefined) {
+    const b = normBirth(str(o.birth, 20));
+    if (b === null) throw fail(400, 'birth', 'Ngày sinh không đúng (dd/mm/yyyy).');
+    out.birth = b;
+  }
+  if (o.nickname !== undefined) out.nickname = cleanName(str(o.nickname, 80));
+  return out;
+}
+function readContact(v: unknown): Record<string, string> {
+  if (!v || typeof v !== 'object') return {};
+  const o = v as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const k of ['name', 'phone', 'other'] as const)
+    if (o[k] !== undefined) out[k] = str(o[k], 200).trim();
+  return out;
 }
 
 // ---------- các hàm xử lý ----------
@@ -737,13 +851,13 @@ const BASE_H: Record<string, Handler> = {
     )
       .bind(c.school!.id)
       .all<{ id: string; email: string; name: string; status: string; roles: string }>();
-    const taught = await db(c).all<{ class_id: string; user_id: string }>(
-      'SELECT class_id, user_id FROM class_teachers',
+    const homeroom = await db(c).all<{ id: string; homeroom_id: string }>(
+      "SELECT id, homeroom_id FROM classes WHERE homeroom_id IS NOT NULL AND status = 'open'",
     );
     return rows.results.map((u) => ({
       ...u,
       roles: u.roles.split(',').sort(),
-      classes: taught.filter((t) => t.user_id === u.id).map((t) => t.class_id),
+      classes: homeroom.filter((t) => t.homeroom_id === u.id).map((t) => t.id),
     }));
   },
 
@@ -763,7 +877,11 @@ const BASE_H: Record<string, Handler> = {
     await c.env.SYS.prepare('DELETE FROM memberships WHERE user_id = ? AND school_id = ?')
       .bind(uid, c.school!.id)
       .run();
-    await db(c).run('DELETE FROM class_teachers WHERE user_id = ?', [uid]);
+    // Lớp người này chủ nhiệm thành "chưa có chủ nhiệm" (Điều hành giao người khác).
+    await db(c).batch([
+      { sql: 'UPDATE classes SET homeroom_id = NULL WHERE homeroom_id = ?', params: [uid] },
+      { sql: 'DELETE FROM class_teachers WHERE user_id = ?', params: [uid] },
+    ]);
     return { ok: true };
   },
 
@@ -795,14 +913,18 @@ const BASE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
+  /** Mọi lớp của trường (Điều hành, bảng 12.4 "Xem mọi lớp"). */
   classes: async (c) => {
     const rows = await db(c).all<ClassRow & { students: number }>(
-      `SELECT c.*, (SELECT count(*) FROM students s WHERE s.class_id = c.id) AS students
-       FROM classes c ORDER BY c.name`,
+      `SELECT c.*, (SELECT count(*) FROM student_classes k WHERE k.class_id = c.id AND k.to_at IS NULL)
+       AS students FROM classes c ORDER BY c.status, c.name`,
     );
-    const teachers = await db(c).all<{ class_id: string; user_id: string }>(
-      'SELECT class_id, user_id FROM class_teachers',
-    );
+    const branches = await db(c).all<{
+      class_id: string;
+      branch_id: string;
+      curriculum_id: string;
+      is_default: number;
+    }>('SELECT * FROM class_curricula ORDER BY class_id, branch_id');
     const live = await db(c).all<{ class_id: string }>(
       'SELECT class_id FROM sessions WHERE ended_at IS NULL',
     );
@@ -813,19 +935,32 @@ const BASE_H: Record<string, Handler> = {
       schoolYear: r.school_year,
       joinCode: r.join_code,
       students: r.students,
-      teachers: teachers.filter((t) => t.class_id === r.id).map((t) => t.user_id),
+      homeroomId: r.homeroom_id,
+      status: r.status,
+      // Giữ trường `teachers` (mốc 11) = [chủ nhiệm] cho màn cũ.
+      teachers: r.homeroom_id ? [r.homeroom_id] : [],
+      curricula: branches
+        .filter((b) => b.class_id === r.id)
+        .map((b) => ({ branchId: b.branch_id, curriculumId: b.curriculum_id, isDefault: b.is_default === 1 })),
       live: live.some((l) => l.class_id === r.id),
     }));
   },
 
+  /** Lập lớp: tên, khối, chủ nhiệm, các giáo trình (nhánh), học sinh có sẵn trong trường. */
   classCreate: async (c) => {
     const name = cleanName(str(c.body.name));
     if (!name) throw fail(400, 'name', 'Thiếu tên lớp.');
     const gradeId = str(c.body.gradeId) || null;
     if (gradeId && !(await db(c).first('SELECT id FROM grades WHERE id = ?', [gradeId])))
       throw fail(400, 'grade', 'Không có khối này.');
+    const homeroom = str(c.body.homeroomId, 64) || null;
+    if (homeroom) await mustTeacher(c, homeroom);
     const year = str(c.body.schoolYear, 20) || schoolYear();
-    return createClass(c.env, db(c), c.school!.id, { name, gradeId, year });
+    const made = await createClass(c.env, db(c), c.school!.id, { name, gradeId, year, homeroom });
+    if (Array.isArray(c.body.curricula)) await setBranches(c, made.id, c.body.curricula);
+    if (Array.isArray(c.body.studentIds))
+      await enroll(c, made.id, c.body.studentIds.map((v) => str(v, 64)));
+    return made;
   },
 
   classUpdate: async (c) => {
@@ -841,10 +976,12 @@ const BASE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
+  /** Xóa lớp (app hỏi xác nhận): hồ sơ học sinh giữ ở trường, chỉ bỏ quan hệ lớp. */
   classDelete: async (c) => {
     const cls = await classOf(c, c.params.cid);
     await db(c).batch([
-      { sql: 'DELETE FROM students WHERE class_id = ?', params: [cls.id] },
+      { sql: 'DELETE FROM student_classes WHERE class_id = ?', params: [cls.id] },
+      { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM class_teachers WHERE class_id = ?', params: [cls.id] },
       {
         sql: "UPDATE sessions SET ended_at = ?, end_reason = 'class-deleted' WHERE class_id = ? AND ended_at IS NULL",
@@ -856,32 +993,47 @@ const BASE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  classTeachers: async (c) => {
+  /** Đổi chủ nhiệm (đúng 1 người): giáo viên cũ mất quyền với lớp ngay (quyền tính lại mỗi yêu cầu). */
+  classHomeroom: async (c) => {
     const cls = await classOf(c, c.params.cid);
-    const ids = Array.isArray(c.body.userIds) ? c.body.userIds.map((v) => str(v)) : [];
-    for (const id of ids)
-      if (!(await memberRoles(c.env, id, c.school!.id)).includes('teacher'))
-        throw fail(400, 'teacher', 'Có người không phải giáo viên của trường.');
-    await db(c).batch([
-      { sql: 'DELETE FROM class_teachers WHERE class_id = ?', params: [cls.id] },
-      ...ids.map((id) => ({
-        sql: 'INSERT OR IGNORE INTO class_teachers (class_id, user_id) VALUES (?, ?)',
-        params: [cls.id, id],
-      })),
-    ]);
+    const uid = str(c.body.userId, 64) || null;
+    if (uid) await mustTeacher(c, uid);
+    await db(c).run('UPDATE classes SET homeroom_id = ? WHERE id = ?', [uid, cls.id]);
+    return { ok: true, homeroomId: uid };
+  },
+
+  /** Giáo trình của lớp: mỗi giáo trình một nhánh lộ trình, một nhánh mặc định. */
+  classCurricula: async (c) => {
+    const cls = await classOf(c, c.params.cid);
+    const list = Array.isArray(c.body.curricula) ? c.body.curricula : [];
+    await setBranches(c, cls.id, list);
     return { ok: true };
+  },
+
+  /** Lưu trữ lớp (chỉ xem: mọi ghi vào lớp trả 409) hoặc mở lại. */
+  classArchive: async (c) => {
+    const cls = await classOf(c, c.params.cid);
+    const archived = c.body.archived !== false;
+    await db(c).run('UPDATE classes SET status = ? WHERE id = ?', [
+      archived ? 'archived' : 'open',
+      cls.id,
+    ]);
+    if (archived)
+      await db(c).run(
+        "UPDATE sessions SET ended_at = ?, end_reason = 'class-archived' WHERE class_id = ? AND ended_at IS NULL",
+        [now(), cls.id],
+      );
+    return { ok: true, status: archived ? 'archived' : 'open' };
   },
 
   students: async (c) => {
     const cls = await classOf(c, c.params.cid);
-    const rows = await db(c).all<StudentRow>(
-      'SELECT * FROM students WHERE class_id = ? ORDER BY rowid',
-      [cls.id],
-    );
+    const rows = await db(c).all<StudentRow>(`${IN_CLASS} ORDER BY k.from_at, s.rowid`, [cls.id]);
     return {
       classId: cls.id,
       className: cls.name,
       joinCode: cls.join_code,
+      status: cls.status,
       students: rows.map((s) => ({
         id: s.id,
         name: s.display_name,
@@ -890,33 +1042,50 @@ const BASE_H: Record<string, Handler> = {
     };
   },
 
-  // Nhập danh sách học sinh (đợt 3): lỗi một dòng thì không ghi dòng nào. PIN chỉ trả một lần để in thẻ.
+  /**
+   * Thêm học sinh vào lớp: `names` (hồ sơ mới; trùng tên với hồ sơ của trường thì lỗi, dùng "Thêm từ hồ sơ
+   * trường") hoặc `studentIds` (hồ sơ có sẵn; một học sinh học nhiều lớp dùng một PIN). Lỗi một dòng thì không
+   * ghi dòng nào. PIN của hồ sơ mới chỉ trả một lần để in thẻ.
+   */
   studentsAdd: async (c) => {
     const cls = await classOf(c, c.params.cid);
+    const ids = Array.isArray(c.body.studentIds) ? c.body.studentIds.map((v) => str(v, 64)) : [];
     const names = Array.isArray(c.body.names) ? c.body.names.map((v) => str(v, 200)) : [];
-    if (!names.length) throw fail(400, 'rows', 'Danh sách trống.');
+    if (!names.length && !ids.length) throw fail(400, 'rows', 'Danh sách trống.');
     if (names.length > 200) throw fail(400, 'rows', 'Mỗi lần nhập tối đa 200 học sinh.');
     const old = await db(c).all<{ display_name: string }>(
-      'SELECT display_name FROM students WHERE class_id = ?',
-      [cls.id],
+      "SELECT display_name FROM students WHERE status = 'active'",
     );
     const errors = checkStudentNames(
       names,
       old.map((o) => o.display_name),
+    ).map((e) =>
+      /đã có trong lớp/.test(e.message)
+        ? { ...e, message: e.message.replace('đã có trong lớp', 'đã có hồ sơ ở trường') }
+        : e,
     );
     if (errors.length) throw fail(400, 'rows', 'Danh sách có dòng lỗi.', { errors });
     const made = await newPins(
       names.map((n) => ({ id: `st_${randomHex(6)}`, name: cleanName(n) })),
     );
+    const at = now();
     await db(c).batch(
-      made.map((s) => ({
-        sql: 'INSERT INTO students (id, class_id, display_name, pin_hash) VALUES (?, ?, ?, ?)',
-        params: [s.id, cls.id, s.name, s.hash],
-      })),
+      made.flatMap((s) => [
+        {
+          sql: 'INSERT INTO students (id, display_name, pin_hash) VALUES (?, ?, ?)',
+          params: [s.id, s.name, s.hash],
+        },
+        {
+          sql: 'INSERT INTO student_classes (student_id, class_id, from_at) VALUES (?, ?, ?)',
+          params: [s.id, cls.id, at],
+        },
+      ]),
     );
+    const enrolled = ids.length ? await enroll(c, cls.id, ids) : 0;
     return {
       className: cls.name,
       joinCode: cls.join_code,
+      enrolled,
       students: made.map(({ id, name, pin }) => ({ id, name, pin })),
     };
   },
@@ -925,10 +1094,7 @@ const BASE_H: Record<string, Handler> = {
   classPins: async (c) => {
     const cls = await classOf(c, c.params.cid);
     const want = Array.isArray(c.body.studentIds) ? c.body.studentIds.map((v) => str(v)) : null;
-    const rows = await db(c).all<StudentRow>(
-      'SELECT * FROM students WHERE class_id = ? ORDER BY rowid',
-      [cls.id],
-    );
+    const rows = await db(c).all<StudentRow>(`${IN_CLASS} ORDER BY k.from_at, s.rowid`, [cls.id]);
     const pick = want ? rows.filter((r) => want.includes(r.id)) : rows;
     const made = await newPins(pick.map((s) => ({ id: s.id, name: s.display_name })));
     await db(c).batch(
@@ -944,29 +1110,93 @@ const BASE_H: Record<string, Handler> = {
     };
   },
 
+  /** Hồ sơ học sinh của trường (Điều hành): mọi học sinh, kèm các lớp đang học. */
+  schoolStudents: async (c) => {
+    const rows = await db(c).all<StudentRow>(
+      "SELECT * FROM students WHERE status = 'active' ORDER BY display_name",
+    );
+    const links = await db(c).all<{ student_id: string; class_id: string }>(
+      'SELECT student_id, class_id FROM student_classes WHERE to_at IS NULL',
+    );
+    return rows.map((s) => ({
+      id: s.id,
+      name: s.display_name,
+      birth: jsonOf(s.profile).birth ?? '',
+      classes: links.filter((l) => l.student_id === s.id).map((l) => l.class_id),
+      locked: s.pin_locked_until > now(),
+    }));
+  },
+
+  /** Một hồ sơ: cơ bản, liên hệ phụ huynh, các lớp (cả lớp đã học xong). */
+  studentGet: async (c) => {
+    const st = await studentOf(c);
+    const links = await db(c).all<{ class_id: string; from_at: number; to_at: number | null }>(
+      'SELECT class_id, from_at, to_at FROM student_classes WHERE student_id = ? ORDER BY from_at',
+      [st.id],
+    );
+    const names = await db(c).all<{ id: string; name: string; status: string }>(
+      'SELECT id, name, status FROM classes',
+    );
+    const ops = c.principal!.roles.includes('ops');
+    return {
+      id: st.id,
+      name: st.display_name,
+      profile: jsonOf(st.profile),
+      // Liên hệ phụ huynh: Điều hành quản (bảng 12.4); giáo viên lớp xem để liên lạc.
+      parentContact: jsonOf(st.parent_contact),
+      locked: st.pin_locked_until > now(),
+      classes: links
+        // Giáo viên chỉ thấy các lớp mình được giao của em (không lộ lớp khác của trường).
+        .filter(
+          (l) =>
+            ops ||
+            c.principal!.homeroom.includes(l.class_id) ||
+            c.principal!.subs.includes(l.class_id),
+        )
+        .map((l) => ({
+          classId: l.class_id,
+          className: names.find((n) => n.id === l.class_id)?.name ?? '',
+          from: l.from_at,
+          to: l.to_at,
+        })),
+    };
+  },
+
   studentUpdate: async (c) => {
     const st = await studentOf(c);
-    const name = cleanName(str(c.body.name));
+    const name = c.body.name === undefined ? st.display_name : cleanName(str(c.body.name));
     const others = await db(c).all<{ display_name: string }>(
-      'SELECT display_name FROM students WHERE class_id = ? AND id != ?',
-      [st.class_id, st.id],
+      "SELECT display_name FROM students WHERE id != ? AND status = 'active'",
+      [st.id],
     );
-    const errors = checkStudentNames(
-      [name],
-      others.map((o) => o.display_name),
+    // Trùng tên kiểm theo trường; hai em trùng tên phân biệt bằng ngày sinh (nhập từ tệp).
+    const profile = { ...jsonOf(st.profile), ...readProfile(c.body.profile) };
+    if (name !== st.display_name) {
+      const errors = checkStudentNames(
+        [name],
+        others.map((o) => o.display_name),
+      );
+      if (errors.length)
+        throw fail(400, 'name', errors[0].message.replace('đã có trong lớp', 'đã có hồ sơ ở trường'));
+    }
+    const contact = { ...jsonOf(st.parent_contact), ...readContact(c.body.parentContact) };
+    await db(c).run(
+      'UPDATE students SET display_name = ?, profile = ?, parent_contact = ? WHERE id = ?',
+      [name, JSON.stringify(profile), JSON.stringify(contact), st.id],
     );
-    if (errors.length) throw fail(400, 'name', errors[0].message);
-    await db(c).run('UPDATE students SET display_name = ? WHERE id = ?', [name, st.id]);
     return { ok: true };
   },
 
   studentDelete: async (c) => {
     const st = await studentOf(c);
-    await db(c).run('DELETE FROM students WHERE id = ?', [st.id]);
+    await db(c).batch([
+      { sql: 'DELETE FROM student_classes WHERE student_id = ?', params: [st.id] },
+      { sql: 'DELETE FROM students WHERE id = ?', params: [st.id] },
+    ]);
     return { ok: true };
   },
 
-  // Đặt lại PIN (K3): giáo viên của lớp hoặc quản trị trường; mở khóa luôn nếu đang bị khóa.
+  // Đặt lại PIN (K3): giáo viên của lớp hoặc Điều hành; mở khóa luôn nếu đang bị khóa. PIN dùng chung mọi lớp.
   studentPin: async (c) => {
     const st = await studentOf(c);
     const [made] = await newPins([{ id: st.id, name: st.display_name }]);
@@ -977,10 +1207,125 @@ const BASE_H: Record<string, Handler> = {
     return { id: st.id, name: st.display_name, pin: made.pin };
   },
 
+  /**
+   * Nhập học sinh của trường từ tệp (bỏ cột lớp bắt buộc): họ tên, ngày sinh, phụ huynh, điện thoại, lớp. Dòng
+   * cùng họ tên + ngày sinh (trong tệp hoặc với hồ sơ có sẵn) gộp thành một hồ sơ nhiều lớp. Lỗi một dòng thì
+   * không ghi dòng nào. PIN của hồ sơ mới trả một lần để in thẻ.
+   */
+  studentImport: async (c) => {
+    const list = Array.isArray(c.body.rows) ? (c.body.rows as Record<string, unknown>[]) : [];
+    if (!list.length) throw fail(400, 'rows', 'Danh sách trống.');
+    if (list.length > 500) throw fail(400, 'rows', 'Mỗi lần nhập tối đa 500 dòng.');
+    const rows: StudentFileRow[] = list.map((r) => ({
+      name: str(r.name, 200),
+      birth: str(r.birth, 20),
+      parent: str(r.parent, 200),
+      phone: str(r.phone, 40),
+      className: str(r.className, 200),
+    }));
+    const lines = list.map((r, i) => Number(r.line) || i + 1);
+    const open = await db(c).all<{ id: string; name: string }>(
+      "SELECT id, name FROM classes WHERE status = 'open'",
+    );
+    const { errors } = checkStudentRows(
+      rows,
+      open.map((o) => o.name),
+      lines,
+    );
+    if (errors.length) throw fail(400, 'rows', 'Danh sách có dòng lỗi.', { errors });
+    const existing = await db(c).all<StudentRow>("SELECT * FROM students WHERE status = 'active'");
+    const byKey = new Map(
+      existing.map((s) => [studentKey(s.display_name, jsonOf(s.profile).birth ?? ''), s.id]),
+    );
+    const classByName = new Map(open.map((o) => [cleanName(o.name).toLocaleLowerCase('vi'), o.id]));
+    const fresh = new Map<string, { id: string; name: string; row: StudentFileRow }>();
+    const wants: { key: string; classId: string }[] = [];
+    let reused = 0;
+    for (const r of rows) {
+      const k = studentKey(r.name, r.birth);
+      if (!byKey.has(k) && !fresh.has(k))
+        fresh.set(k, { id: `st_${randomHex(6)}`, name: cleanName(r.name), row: r });
+      else if (byKey.has(k) && !wants.some((w) => w.key === k)) reused++;
+      const cid = r.className ? classByName.get(cleanName(r.className).toLocaleLowerCase('vi')) : null;
+      if (cid) wants.push({ key: k, classId: cid });
+    }
+    const made = await newPins([...fresh.values()].map((f) => ({ id: f.id, name: f.name })));
+    const at = now();
+    const stmts: Stmt[] = made.map((m) => {
+      const f = [...fresh.values()].find((x) => x.id === m.id)!;
+      return {
+        sql: 'INSERT INTO students (id, display_name, pin_hash, profile, parent_contact) VALUES (?, ?, ?, ?, ?)',
+        params: [
+          m.id,
+          m.name,
+          m.hash,
+          JSON.stringify({ birth: normBirth(f.row.birth) ?? '' }),
+          JSON.stringify({ name: cleanName(f.row.parent), phone: f.row.phone.trim() }),
+        ],
+      };
+    });
+    const idOf = (k: string) => byKey.get(k) ?? fresh.get(k)!.id;
+    const active = new Set(
+      (
+        await db(c).all<{ student_id: string; class_id: string }>(
+          'SELECT student_id, class_id FROM student_classes WHERE to_at IS NULL',
+        )
+      ).map((l) => `${l.student_id}|${l.class_id}`),
+    );
+    let enrolled = 0;
+    for (const w of wants) {
+      const sid = idOf(w.key);
+      if (active.has(`${sid}|${w.classId}`)) continue;
+      active.add(`${sid}|${w.classId}`);
+      enrolled++;
+      stmts.push({
+        sql: 'INSERT INTO student_classes (student_id, class_id, from_at) VALUES (?, ?, ?)',
+        params: [sid, w.classId, at],
+      });
+    }
+    await db(c).batch(stmts);
+    return {
+      created: made.map(({ id, name, pin }) => ({ id, name, pin })),
+      reused,
+      enrolled,
+    };
+  },
+
+  /** Chuyển lớp: dòng lớp cũ có `to_at`, thêm dòng lớp mới. Hồ sơ, PIN, ghi chú đi theo; dữ liệu buổi giữ. */
+  studentMove: async (c) => {
+    const st = await studentOf(c);
+    const from = await classOf(c, str(c.body.from, 64));
+    const to = await classOf(c, str(c.body.to, 64));
+    if (to.status !== 'open') throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
+    const at = now();
+    const n = await db(c).run(
+      'UPDATE student_classes SET to_at = ? WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
+      [at, st.id, from.id],
+    );
+    if (!n) throw fail(409, 'class', 'Học sinh không học lớp này.');
+    await enroll(c, to.id, [st.id], at);
+    return { ok: true };
+  },
+
+  /** Thêm một hồ sơ vào lớp (học thêm lớp); `leave` cho em rời lớp (giữ lịch sử). */
+  studentEnroll: async (c) => {
+    const st = await studentOf(c);
+    const cls = await classOf(c, str(c.body.classId, 64));
+    if (cls.status !== 'open') throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
+    if (c.body.leave === true) {
+      await db(c).run(
+        'UPDATE student_classes SET to_at = ? WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
+        [now(), st.id, cls.id],
+      );
+      return { ok: true };
+    }
+    await enroll(c, cls.id, [st.id]);
+    return { ok: true };
+  },
+
   myClasses: async (c) => {
     const rows = await db(c).all<ClassRow>(
-      `SELECT c.* FROM classes c JOIN class_teachers t ON t.class_id = c.id
-       WHERE t.user_id = ? ORDER BY c.name`,
+      "SELECT * FROM classes WHERE homeroom_id = ? AND status = 'open' ORDER BY name",
       [me(c).id],
     );
     const out = [];
@@ -1028,7 +1373,7 @@ const BASE_H: Record<string, Handler> = {
     const { store, cls, school } = await classByCode(c.env, c.params.code);
     if (!(await liveOf(store, cls.id))) throw fail(409, 'idle', MSG.idle);
     const rows = await store.all<StudentRow>(
-      "SELECT id, display_name FROM students WHERE class_id = ? AND status = 'active' ORDER BY rowid",
+      `${IN_CLASS} AND s.status = 'active' ORDER BY k.from_at, s.rowid`,
       [cls.id],
     );
     return {
@@ -1042,10 +1387,10 @@ const BASE_H: Record<string, Handler> = {
     const { store, cls, school } = await classByCode(c.env, str(c.body.code, 20));
     const live = await liveOf(store, cls.id);
     if (!live) throw fail(409, 'idle', MSG.idle);
-    const st = await store.first<StudentRow>(
-      "SELECT * FROM students WHERE id = ? AND class_id = ? AND status = 'active'",
-      [str(c.body.student), cls.id],
-    );
+    const st = await store.first<StudentRow>(`${IN_CLASS} AND s.id = ? AND s.status = 'active'`, [
+      cls.id,
+      str(c.body.student),
+    ]);
     if (!st) throw fail(404, 'student', MSG.student);
     const at = now();
     if (st.pin_locked_until > at)
@@ -1203,7 +1548,7 @@ async function classByCode(env: V1Env, code: string) {
   if (!jc || jc.status !== 'active') throw fail(404, 'code', MSG.code);
   const store = schoolDb(env.SCHOOL_DB, jc.school_id);
   const cls = await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [jc.class_id]);
-  if (!cls) throw fail(404, 'code', MSG.code);
+  if (!cls || cls.status !== 'open') throw fail(404, 'code', MSG.code);
   return { store, cls, school: { id: jc.school_id, name: jc.name } };
 }
 
@@ -1290,24 +1635,25 @@ async function seed(env: V1Env) {
         gradeId: grade.id,
         year: schoolYear(),
         code,
+        homeroom: ids.teacher,
       });
       cls = (await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [made.id]))!;
-      const stmts: Stmt[] = [
-        {
-          sql: 'INSERT OR IGNORE INTO class_teachers (class_id, user_id) VALUES (?, ?)',
-          params: [cls.id, ids.teacher],
-        },
-      ];
+      const stmts: Stmt[] = [];
       for (let i = 0; i < SEED_PINS.length; i++)
-        stmts.push({
-          sql: 'INSERT INTO students (id, class_id, display_name, pin_hash) VALUES (?, ?, ?, ?)',
-          params: [
-            `st_${k}${i + 1}`,
-            cls.id,
-            `Học sinh ${label}${i + 1}`,
-            await hashSecret(SEED_PINS[i], PIN_ITER),
-          ],
-        });
+        stmts.push(
+          {
+            sql: 'INSERT INTO students (id, display_name, pin_hash) VALUES (?, ?, ?)',
+            params: [
+              `st_${k}${i + 1}`,
+              `Học sinh ${label}${i + 1}`,
+              await hashSecret(SEED_PINS[i], PIN_ITER),
+            ],
+          },
+          {
+            sql: 'INSERT INTO student_classes (student_id, class_id, from_at) VALUES (?, ?, 0)',
+            params: [`st_${k}${i + 1}`, cls.id],
+          },
+        );
       await store.batch(stmts);
     }
     schools.push({
@@ -1364,16 +1710,36 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
     subs,
   };
   if (sysCall) return;
-  let classId = c.params.cid;
-  if (c.params.stid) {
-    const st = await store.first<{ class_id: string }>(
-      'SELECT class_id FROM students WHERE id = ?',
-      [c.params.stid],
-    );
-    if (!st) throw fail(404, 'student', 'Không có học sinh này.');
-    classId = st.class_id;
+  const write = c.req.method !== 'GET';
+  if (c.params.cid) {
+    const cls = await store.first<{ status: string }>('SELECT status FROM classes WHERE id = ?', [
+      c.params.cid,
+    ]);
+    // Lớp lưu trữ chỉ xem (trừ đường mở lại / xóa lớp của Điều hành).
+    if (cls?.status === 'archived' && write && !['classArchive', 'classDelete'].includes(route.key))
+      if (can(c.principal, route.action!, { classId: c.params.cid }))
+        throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
   }
-  if (!can(c.principal, route.action!, { classId })) throw fail(403, 'forbidden', MSG.forbidden);
+  if (c.params.stid) {
+    // Học sinh học nhiều lớp: được nếu có quyền ở ít nhất một lớp em đang học (Điều hành: cả trường).
+    const st = await store.first<{ id: string }>('SELECT id FROM students WHERE id = ?', [
+      c.params.stid,
+    ]);
+    if (!st) throw fail(404, 'student', 'Không có học sinh này.');
+    const classes = (
+      await store.all<{ class_id: string }>(
+        'SELECT class_id FROM student_classes WHERE student_id = ? AND to_at IS NULL',
+        [st.id],
+      )
+    ).map((r) => r.class_id);
+    const ok =
+      can(c.principal, route.action!, { classId: '\u0000' }) ||
+      classes.some((classId) => can(c.principal!, route.action!, { classId }));
+    if (!ok) throw fail(403, 'forbidden', MSG.forbidden);
+    return;
+  }
+  if (!can(c.principal, route.action!, { classId: c.params.cid }))
+    throw fail(403, 'forbidden', MSG.forbidden);
 }
 
 /**

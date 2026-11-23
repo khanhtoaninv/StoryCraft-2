@@ -73,10 +73,19 @@ export const ROUTES: RouteDef[] = [
   d('classCreate', 'POST', '/schools/:sid/classes', 'school', 'class.manage'),
   d('classUpdate', 'PATCH', '/schools/:sid/classes/:cid', 'school', 'class.manage'),
   d('classDelete', 'DELETE', '/schools/:sid/classes/:cid', 'school', 'class.manage'),
-  d('classTeachers', 'PUT', '/schools/:sid/classes/:cid/teachers', 'school', 'class.manage'),
+  // Mốc 12 đợt 4: chủ nhiệm (đúng 1 người), nhánh giáo trình, lưu trữ lớp.
+  d('classHomeroom', 'PUT', '/schools/:sid/classes/:cid/homeroom', 'school', 'class.manage'),
+  d('classCurricula', 'PUT', '/schools/:sid/classes/:cid/curricula', 'school', 'class.manage'),
+  d('classArchive', 'POST', '/schools/:sid/classes/:cid/archive', 'school', 'class.manage'),
   d('students', 'GET', '/schools/:sid/classes/:cid/students', 'school', 'students.read'),
   d('studentsAdd', 'POST', '/schools/:sid/classes/:cid/students', 'school', 'people.manage'),
   d('classPins', 'POST', '/schools/:sid/classes/:cid/pins', 'school', 'students.pin'),
+  // Hồ sơ học sinh theo trường (mốc 12 đợt 4): một hồ sơ, nhiều lớp (`student_classes`).
+  d('schoolStudents', 'GET', '/schools/:sid/students', 'school', 'people.manage'),
+  d('studentImport', 'POST', '/schools/:sid/students/import', 'school', 'people.manage'),
+  d('studentGet', 'GET', '/schools/:sid/students/:stid', 'school', 'students.read'),
+  d('studentMove', 'POST', '/schools/:sid/students/:stid/move', 'school', 'class.manage'),
+  d('studentEnroll', 'POST', '/schools/:sid/students/:stid/classes', 'school', 'class.manage'),
   d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'people.manage'),
   d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'people.manage'),
   d('studentPin', 'POST', '/schools/:sid/students/:stid/pin', 'school', 'students.pin'),
@@ -155,6 +164,8 @@ export const ROUTES: RouteDef[] = [
  * loại, số học sinh). Xem kết quả từng học sinh: chưa có đường (mốc 13), thêm vào đây khi có.
  */
 export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = {
+  // Xem hồ sơ một học sinh (Điều hành: cả trường, ghi nhật ký; bảng 12.4 "Xem dữ liệu học sinh").
+  studentGet: { kind: 'student', param: 'stid' },
   // Xuất: in thẻ (PIN mới) của lớp / một học sinh.
   classPins: { kind: 'class', param: 'cid' },
   studentPin: { kind: 'student', param: 'stid' },

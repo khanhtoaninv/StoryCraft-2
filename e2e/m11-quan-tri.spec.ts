@@ -101,7 +101,8 @@ test('nhập danh sách giáo viên (CSV) ra link mời; danh sách chờ nhận
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}`);
-  await page.getByRole('tab', { name: 'Tài khoản' }).click();
+  // Mốc 12 đợt 4: thẻ "Tài khoản" đổi tên thành "Giáo viên".
+  await page.getByRole('tab', { name: 'Giáo viên' }).click();
   await expect(page.getByTestId('members-table')).toContainText(s.teacher.email);
   await page.getByTestId('staff-file').setInputFiles('e2e/data/giao-vien.csv');
   await expect(page.getByTestId('preview-row')).toHaveCount(2);

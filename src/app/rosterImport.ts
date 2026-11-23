@@ -1,6 +1,8 @@
 // Đọc tệp danh sách (mốc 11 đợt 3, Q5): `.xlsx` (thư viện read-excel-file, tải khi cần) hoặc `.csv`.
 // Trả bảng chữ; tìm cột theo dòng tiêu đề ("Họ tên", "Email", "Vai trò"). Số dòng giữ theo tệp để báo lỗi.
 
+import type { StudentRow } from '../core/rosterRules';
+
 export type Table = string[][];
 
 /** Đọc CSV: bỏ BOM; dấu phân cách `,` `;` hoặc Tab (đoán theo dòng đầu); hỗ trợ ô trong ngoặc kép. */
@@ -107,6 +109,42 @@ export function staffRowsFrom(t: Table): {
   return { rows, lines, missing };
 }
 
+/**
+ * Tệp học sinh của trường (mốc 12 đợt 4): cột "Họ tên" (bắt buộc), "Ngày sinh", "Phụ huynh", "Điện thoại",
+ * "Lớp" (không bắt buộc). Cần dòng tiêu đề; thiếu cột "Họ tên" thì báo.
+ */
+export function studentRowsFrom(t: Table): {
+  rows: StudentRow[];
+  lines: number[];
+  missing: string[];
+} {
+  const h = t.findIndex((r) => !isBlank(r));
+  if (h < 0) return { rows: [], lines: [], missing: ['Họ tên'] };
+  const name = findCol(t[h], ['họ tên', 'họ và tên', 'tên học sinh', 'name']);
+  const birth = findCol(t[h], ['ngày sinh', 'sinh', 'birth']);
+  const parent = findCol(t[h], ['phụ huynh', 'cha mẹ', 'parent']);
+  const phone = findCol(t[h], ['điện thoại', 'sđt', 'số điện', 'phone']);
+  const cls = findCol(t[h], ['lớp', 'class']);
+  if (name < 0) return { rows: [], lines: [], missing: ['Họ tên'] };
+  const cell = (r: string[], i: number) => (i >= 0 ? (r[i] ?? '').trim() : '');
+  const rows: StudentRow[] = [];
+  const lines: number[] = [];
+  for (let i = h + 1; i < t.length; i++) {
+    if (isBlank(t[i])) continue;
+    rows.push({
+      name: cell(t[i], name),
+      birth: cell(t[i], birth),
+      parent: cell(t[i], parent),
+      phone: cell(t[i], phone),
+      className: cell(t[i], cls),
+    });
+    lines.push(i + 1);
+  }
+  return { rows, lines, missing: [] };
+}
+
+export const SCHOOL_STUDENT_TEMPLATE =
+  'Họ tên;Ngày sinh;Phụ huynh;Điện thoại;Lớp\nNguyễn Văn An;12/03/2017;Nguyễn Thị Hoa;0900000000;\n';
 export const STUDENT_TEMPLATE = 'Họ tên\nNguyễn Văn An\nTrần Thị Bình\n';
 export const STAFF_TEMPLATE =
   'Họ tên,Email,Vai trò\nNguyễn Thu Hà,ha@truong.edu.vn,Giáo viên\nLê Minh,minh@truong.edu.vn,Người soạn\n';

@@ -354,3 +354,7 @@
   flex: 1;
   border-top: 1px dashed var(--ui-textMuted);
 }
+/* Bảng rộng cuộn ngang trong khối (xem trước tệp nhập; mốc 12). */
+.acc-scroll {
+  overflow-x: auto;
+}

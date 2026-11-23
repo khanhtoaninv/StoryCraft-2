@@ -86,7 +86,8 @@ export const CONSENT_H: Record<string, Handler> = {
   async consents(c) {
     const cls = await classOf(c, c.params.cid);
     const rows = await c.db!.all<{ id: string; display_name: string }>(
-      "SELECT id, display_name FROM students WHERE class_id = ? AND status = 'active' ORDER BY rowid",
+      `SELECT s.id, s.display_name FROM students s JOIN student_classes k ON k.student_id = s.id
+       WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active' ORDER BY k.from_at, s.rowid`,
       [cls.id],
     );
     const ids = rows.map((r) => r.id);
@@ -135,7 +136,8 @@ export const CONSENT_H: Record<string, Handler> = {
     if (!ev.ok) throw fail(400, 'evidence', ev.message);
     const inClass = (
       await c.db!.all<{ id: string }>(
-        "SELECT id FROM students WHERE class_id = ? AND status = 'active'",
+        `SELECT s.id FROM students s JOIN student_classes k ON k.student_id = s.id
+         WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active'`,
         [cls.id],
       )
     ).map((r) => r.id);

@@ -40,7 +40,7 @@ export interface Fresh {
   students: { id: string; name: string; pin: string }[];
 }
 
-/** Một trường mới: quản trị trường, một giáo viên dạy lớp 3A, học sinh tùy chọn. Mật khẩu chung PASS. */
+/** Một trường mới: Điều hành, một giáo viên chủ nhiệm lớp 3A, học sinh tùy chọn. Mật khẩu chung PASS. */
 export async function freshSchool(students: string[] = []): Promise<Fresh> {
   await seedOnce();
   const tag = Math.random().toString(36).slice(2, 8);
@@ -73,9 +73,10 @@ export async function freshSchool(students: string[] = []): Promise<Fresh> {
     const gvMe = await ok(
       await gv.post(`/api/v1/invites/${i2.invites[0].token}/accept`, { data: { password: PASS } }),
     );
+    // Mốc 12 đợt 4: giáo viên là chủ nhiệm lớp 3A (đúng một người).
     await ok(
-      await qt.put(`/api/v1/schools/${sch.id}/classes/${cls.id}/teachers`, {
-        data: { userIds: [gvMe.user.id] },
+      await qt.put(`/api/v1/schools/${sch.id}/classes/${cls.id}/homeroom`, {
+        data: { userId: gvMe.user.id },
       }),
     );
     const made = students.length

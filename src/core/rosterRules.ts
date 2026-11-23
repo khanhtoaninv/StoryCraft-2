@@ -102,3 +102,66 @@ export function parseLearnLink(text: string): { code: string; student: string | 
   if (!/^\d{6}$/.test(code)) return null;
   return { code, student: q.get('s') || null };
 }
+
+// ---------- hồ sơ học sinh theo trường (mốc 12 đợt 4) ----------
+
+/** Một dòng tệp học sinh: họ tên, ngày sinh, phụ huynh, điện thoại, lớp (không bắt buộc). */
+export interface StudentRow {
+  name: string;
+  birth: string;
+  parent: string;
+  phone: string;
+  className: string;
+}
+
+/** Ngày sinh về dạng `dd/mm/yyyy` (nhận `d/m/yyyy`, `dd-mm-yyyy`, `yyyy-mm-dd`); trống → ''; sai → null. */
+export function normBirth(raw: string): string | null {
+  const s = (raw ?? '').trim();
+  if (!s) return '';
+  let d: number, m: number, y: number;
+  let x = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
+  if (x) [d, m, y] = [Number(x[1]), Number(x[2]), Number(x[3])];
+  else if ((x = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s)))
+    [y, m, d] = [Number(x[1]), Number(x[2]), Number(x[3])];
+  else return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  if (y < 1990 || y > 2100) return null;
+  return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+}
+
+/** Khóa nhận ra cùng một học sinh trong trường: họ tên (không phân biệt hoa thường) + ngày sinh. */
+export const studentKey = (name: string, birth: string) => `${key(name)}|${normBirth(birth) ?? ''}`;
+
+/**
+ * Kiểm tệp học sinh của trường (bỏ cột lớp bắt buộc, trùng kiểm theo trường). Dòng cùng họ tên và ngày sinh
+ * không phải lỗi: gộp thành một hồ sơ nhiều lớp (`merges`: dòng nào gộp vào dòng nào). `classNames`: tên lớp
+ * đang mở của trường (null = không kiểm, ví dụ ở app khi chưa tải danh sách lớp).
+ */
+export function checkStudentRows(
+  rows: StudentRow[],
+  classNames: string[] | null,
+  lines?: number[],
+): { errors: RowError[]; merges: { row: number; into: number }[] } {
+  const errors: RowError[] = [];
+  const merges: { row: number; into: number }[] = [];
+  const seen = new Map<string, number>();
+  const classes = classNames ? new Set(classNames.map(key)) : null;
+  rows.forEach((r, i) => {
+    const row = lines?.[i] ?? i + 1;
+    const name = norm(r.name ?? '');
+    if (!name) return errors.push({ row, message: 'Thiếu họ tên.' });
+    if (name.length > NAME_MAX)
+      return errors.push({ row, message: `Họ tên dài quá ${NAME_MAX} ký tự.` });
+    if (normBirth(r.birth) === null)
+      return errors.push({ row, message: `Ngày sinh "${r.birth}" không đúng (dd/mm/yyyy).` });
+    const cls = norm(r.className ?? '');
+    if (cls && classes && !classes.has(key(cls)))
+      return errors.push({ row, message: `Không có lớp "${cls}" đang mở.` });
+    const k = studentKey(name, r.birth);
+    const first = seen.get(k);
+    if (first !== undefined) merges.push({ row, into: first });
+    else seen.set(k, row);
+  });
+  return { errors, merges };
+}
