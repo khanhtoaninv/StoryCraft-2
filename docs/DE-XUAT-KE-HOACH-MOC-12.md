@@ -1,18 +1,18 @@
 # Đề xuất kế hoạch triển khai mốc 12 · Tổ chức và vận hành
 
-> Bản 1 (phiên 43, 23/11/2026). Chờ chủ sản phẩm duyệt. Căn cứ: `SPEC.md` bản 3.0 §11.3–11.6, §15, §16.0; `KE-HOACH-DUNG.md` mốc 12; `KIEN-TRUC.md` mục 12 (đã duyệt 24/11/2026). Chưa code.
+> Bản 2 (phiên 43, 23/11/2026): thêm bảng đối chiếu 9 việc của `KE-HOACH-DUNG.md` mốc 12 (mục 7a), tầng "Của lớp" (đợt 2), bảng khung cho mốc 13–16 (đợt 5). Chờ chủ sản phẩm duyệt (C3, C5). Căn cứ: `SPEC.md` bản 3.0 §11.3–11.6, §15, §16.0; `KE-HOACH-DUNG.md` mốc 12; `KIEN-TRUC.md` mục 12 (đã duyệt 24/11/2026). Chưa code.
 
 ## 0. Điều kiện bắt đầu (cổng sang mốc 12)
 
 | # | Điều kiện | Trạng thái | Ai làm |
 |---|---|---|---|
 | C1 | Bộ test chạy trên `0.11.10` xanh (đơn vị, máy chủ, trình duyệt) | **Xong (23/11/2026):** `0.11.11` xanh 766/766, 71/71, 662/662 | — |
-| C2 | Kiểm tay phần nền mốc 11 (`KIEM-TAY-MOC-11.md` mục A, E, G, H, I, J, L) | Chưa có kết quả nào | Người dùng (hoặc ghi rõ "bỏ qua, kiểm cùng mốc 12") |
+| C2 | Kiểm tay phần nền mốc 11 (`KIEM-TAY-MOC-11.md` mục A, E, G, H, I, J, L) | **Đã chốt (người dùng): kiểm cùng mốc 12**, ở đợt 8 (`KIEM-TAY-MOC-12.md` gồm các mục nền còn đúng) | — |
 | C3 | Duyệt / xếp lại các tự quyết mốc 11 (mục 6 dưới đây) | Chờ duyệt | Người dùng |
-| C4 | Cloudflare thật (Q8): dời, không chặn mốc 12 (theo T8 mốc 11 và SPEC §15) | Đề nghị dời | Người dùng chốt |
+| C4 | Cloudflare thật (Q8): dời, không chặn mốc 12 (theo T8 mốc 11 và SPEC §15) | **Đã chốt (người dùng giao Claude tự quyết): dời.** Mốc 12 nghiệm thu trên máy (Miniflare). Triển khai Thử, diễn tập khôi phục, kiểm giá làm khi có tài khoản; chưa chặn mốc nào trước mốc 14 | — |
 | C5 | Duyệt kế hoạch này và các bổ sung `KIEN-TRUC.md` mục 12 (mục 3) | Chờ duyệt | Người dùng |
 
-Bắt buộc trước khi code đợt 1: C1 xanh, C3, C5. C2 nên làm; nếu chưa làm được thì ghi lại rủi ro (lỗi ở phần nền phát hiện muộn).
+Bắt buộc trước khi code đợt 1: C3, C5 (C1 xong, C2 và C4 đã chốt). Rủi ro của C2: lỗi ở phần nền có thể phát hiện muộn ở đợt 8; giảm bằng hồi quy tự động mỗi đợt.
 
 ## 1. Hiện trạng: giữ, làm lại, thêm mới
 
@@ -91,6 +91,7 @@ Mỗi đợt một lệnh "code", phiên bản `0.12.<n>`. Thước đo chung: h
 - `ServerCourseStorage` đọc / ghi "Của tôi" ở `sys`; luồng **Trình duyệt → Duyệt / Đề nghị sửa (kèm ghi chú)**; Admin duyệt thay; bài `needs_fix` lớp vẫn dùng; duyệt bản sửa thì `rev` mới là bản dùng, buổi cũ giữ `rev`.
 - Màn "Của tôi" (thay danh sách course khi đăng nhập), màn "Thư viện chung" (tìm theo tên / loại), hàng chờ duyệt của Học vụ.
 - Mục ngoài app (PDF, video, audio, link, HTML) thêm được vào "Của tôi" (P5).
+- **Tầng "Của lớp"** (SPEC §11.6): tải tệp riêng cho lớp (`assets scope = class`, kho trường), gắn vào buổi của lớp; chỉ giáo viên của lớp thấy; sản phẩm học sinh để mốc 14 trở đi.
 
 **Thước đo đạt:** kiểm trình duyệt: giáo viên trường A soạn → Trình duyệt → Học vụ Đề nghị sửa → giáo viên sửa → Duyệt → giáo viên trường B thấy và mở được bài cùng tài nguyên (ảnh qua B2); bài `needs_fix` vẫn mở được bởi chủ bài; giáo viên khác không thấy "Của tôi" của người khác; Học vụ / Admin không đọc được dữ liệu học sinh (K4); Take note và Mẫu của tôi đi theo tài khoản khi đổi trường.
 
@@ -112,8 +113,9 @@ Mỗi đợt một lệnh "code", phiên bản `0.12.<n>`. Thước đo chung: h
 - Nhập lịch lớp từ Excel (cột: lớp, thứ, giờ, số phút, nhánh, hình thức, từ ngày, đến ngày).
 - Phân công dạy thay theo buổi (`substitute_id`); quyền B mở từ lúc phân công, đóng 3 ngày sau buổi dạy thay cuối (`edit_until`); chủ nhiệm sửa buổi đã dạy khi lớp còn mở.
 - Buổi lưu `mode`, `meet_link`.
+- **Khung bảng cho mốc 13–16** (chỉ tạo bảng và kiểm di chuyển, chưa có giao diện): `attendance` (đợt 6 dùng), `student_notes`, `homework_results`, `exam_scores`, `reports`, `remedial_nominations`, `remedial_results`; `sys.report_templates`, `comment_snippets`; `sessions.kind`, `is_exam`, `session_students`.
 
-**Thước đo đạt:** kiểm đơn vị + máy chủ: lớp 2 nhánh, lịch 2 buổi / tuần → 20 buổi đúng ngày, lesson đúng thứ tự mỗi nhánh; hủy buổi 3 → bài của buổi 3 dời sang buổi 4, các buổi sau dời theo, buổi `done` không đổi; dạy thay: quyền mở khi phân công, còn ở ngày +3, mất ở ngày +4 (đồng hồ giả); giáo viên không được phân không thấy buổi.
+**Thước đo đạt:** các bảng khung đủ cột theo 12.2, di chuyển chạy lần hai không đổi; kiểm đơn vị + máy chủ: lớp 2 nhánh, lịch 2 buổi / tuần → 20 buổi đúng ngày, lesson đúng thứ tự mỗi nhánh; hủy buổi 3 → bài của buổi 3 dời sang buổi 4, các buổi sau dời theo, buổi `done` không đổi; dạy thay: quyền mở khi phân công, còn ở ngày +3, mất ở ngày +4 (đồng hồ giả); giáo viên không được phân không thấy buổi.
 
 ### Đợt 6 · `0.12.6` · Học sinh vào buổi (N5)
 - `join_codes` theo buổi (mã 6 số + QR trên màn giáo viên), chỉ dùng khi `live`, hết khi `done`; bỏ mã lớp.
@@ -138,6 +140,19 @@ Mỗi đợt một lệnh "code", phiên bản `0.12.<n>`. Thước đo chung: h
 - Kiểm tay mốc 12 (`docs/KIEM-TAY-MOC-12.md`).
 
 **Thước đo đạt:** chạy `npm run seed:server` (dữ liệu mốc 11) → chuyển → mọi số dòng khớp, mở lại 3 course mẫu trùng JSON chuẩn hóa; chạy lần hai không đổi gì; khôi phục bản sao lưu trước chuyển vẫn được; đủ các tiêu chí "Hoàn thành khi" của mốc 12.
+
+### 7a. Đối chiếu 9 việc "Làm" của `KE-HOACH-DUNG.md` mốc 12
+| # | Việc trong kế hoạch tổng | Đợt |
+|---|---|---|
+| 1 | Vai trò mới, bảng quyền, một người hai vai, một tài khoản nhiều trường | 1 |
+| 2 | Thư viện chung, luồng Trình duyệt → Duyệt / Đề nghị sửa, bài lỗi vẫn dùng, bản sửa mọi lớp dùng, báo cáo cũ giữ bản | 2 |
+| 3 | Ba tầng tài nguyên (chung, Của tôi, Của lớp), tham chiếu không chép | 2 (tầng), 3 (tham chiếu trong giáo trình) |
+| 4 | Cây giáo trình do Học vụ quản, mốc giữa / cuối kỳ | 3 |
+| 5 | Điều hành: hồ sơ học sinh, Excel, thẻ, lập lớp, dạy thay, đổi chủ nhiệm, lưu trữ lớp | 4 (hồ sơ, lớp, chủ nhiệm, lưu trữ, Excel), 5 (dạy thay, lịch Excel) |
+| 6 | Lộ trình nhiều nhánh, buổi theo kế hoạch, buổi nghỉ thì dời, ba trạng thái | 5 |
+| 7 | Vào buổi bằng mã / QR, PIN chung trường, chuyển lớp mang hồ sơ | 6 (vào buổi), 4 (PIN, chuyển lớp) |
+| 8 | Màn hình Hôm nay, lịch tuần, việc tồn, lối vào | 7 |
+| 9 | Khung dữ liệu và hàm chuyển từ lớp / giáo trình / buổi hiện có | 5 (bảng khung), 8 (chuyển dữ liệu) |
 
 ## 8. Ma trận tiêu chí ↔ đợt
 | Tiêu chí "Hoàn thành khi" (`KE-HOACH-DUNG.md` mốc 12) | Đợt | Kiểm |
