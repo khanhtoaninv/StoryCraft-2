@@ -10,7 +10,7 @@
 - Quyết định mới: **không dạy khi mất mạng, bỏ tải trước buổi**; 5 vai trò (Admin, Học vụ, Điều hành, Giáo viên, Học sinh); thư viện chung; buổi theo kế hoạch tự sinh từ lộ trình; phụ đạo là sổ + phiên.
 
 ## Việc dở dang (bước kế tiếp)
-1. **Mốc 12 sẵn sàng:** cổng C1–C5 xong (24/11/2026). Việc kế tiếp: lệnh "code" cho đợt `0.12.1` (vai trò và bảng quyền bản 3.0; `docs/DE-XUAT-KE-HOACH-MOC-12.md` mục 7). Kiểm tay mốc 11 làm cùng mốc 12 (đợt 8); Cloudflare thật dời.
+1. **Mốc 12 sẵn sàng:** cổng C1–C5 xong (24/11/2026). Việc kế tiếp: lệnh "code" cho đợt `0.12.1` (vai trò và bảng quyền bản 3.0; `docs/DE-XUAT-KE-HOACH-MOC-12.md` mục 7). Kiểm tay mốc 11 làm cùng mốc 12 (đợt 8); Cloudflare thật dời. **Ảnh phác 14 màn mốc 12** (chờ ý kiến người dùng trước khi code): `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`.
 2. Đánh giá mốc 11 phần nền (phiên 43): 7,5/10; mã đủ, thiếu kiểm chứng (C1, C2) và Cloudflare thật.
 3. Cần tài khoản Cloudflare (Q8): triển khai Thử, diễn tập khôi phục (`VAN-HANH.md` 6, 7); kiểm lại giá / giới hạn (`KIEN-TRUC.md` mục 10).
 4. Mã `0.11.6` còn làm nóng bộ nhớ đệm tài nguyên khi mở màn dạy (`Teach.tsx`); đặc tả 3.0 bỏ tải trước. Đề nghị giữ, xem lại ở mốc 13.

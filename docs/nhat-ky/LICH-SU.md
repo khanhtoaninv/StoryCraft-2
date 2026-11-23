@@ -14,7 +14,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - `KIEN-TRUC.md` mục 12 bổ sung B1–B7: Take note, Mẫu của tôi lên `sys` theo tài khoản, bỏ mẫu của trường; bảng `library_assets` để đọc tài nguyên chéo trường; Storyline là `library_items.kind`; `course_packs` và `CourseLock` theo `origin_id`; bảng `class_schedules`; `sessions.status` thêm `cancelled`; ánh xạ quyền thêm mốc 11 sang bảng 12.4.
 - Người dùng chốt: C2 kiểm tay cùng mốc 12 (đợt 8); C4 Claude tự quyết: dời Cloudflare thật; C3 xem lại bảng xếp lại; C5 yêu cầu bám sát kế hoạch tổng. Kế hoạch mốc 12 lên bản 2: thêm bảng đối chiếu 9 việc (mục 7a), tầng "Của lớp", bảng khung cho mốc 13–16.
 - **Đã duyệt 24/11/2026 ("duyệt tất cả các mục, đồng ý với đề xuất"):** kế hoạch mốc 12 bản 2; bảng xếp lại tự quyết mốc 11 (mục 6); P1–P8; T1–T4; B1–B7 đã áp vào `KIEN-TRUC.md` mục 12 (12.1, 12.2, 12.6b). Cổng C1–C5 xong; mốc 12 sẵn sàng chờ lệnh "code" đợt `0.12.1`.
-- Dòng lịch sử: phiên 43 · đánh giá mốc 11, kế hoạch mốc 12 bản 2, duyệt · chỉ tài liệu.
+- Lập danh sách 14 trang mốc 12 và ảnh phác (canvas `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`, phong cách Soft Mono): Hôm nay, Lịch tuần, Của tôi, Thư viện chung, Chờ duyệt, Giáo trình, Hệ thống, Trường, Hồ sơ học sinh, Trang lớp, Lịch lớp và lộ trình (kèm hộp phân công dạy thay), Nhập từ Excel, Bắt đầu buổi, Học sinh vào buổi. Chờ ý kiến.
+- Dòng lịch sử: phiên 43 · đánh giá mốc 11, kế hoạch mốc 12 bản 2, duyệt, ảnh phác màn hình · chỉ tài liệu.
 
 ## Mô hình vận hành bản 3.0 và đặc tả bản 3.0 (phiên 42, 23/11/2026; chỉ tài liệu, không code, `version` giữ `0.11.10`; chưa chạy test)
 Nguồn: thảo luận với người dùng ngày 23/11/2026, ghi ở Claude Doc (`https://claude.ai/artifact/7efqo9X6FP86afeytmngKw`, tab "Mô hình vận hành (mới)", rev 24). Người dùng duyệt sửa đặc tả và lệnh cập nhật các tệp liên quan ("đồng ý cho sửa đặc tả", "đồng ý, cập nhật và đồng bộ tất cả").
