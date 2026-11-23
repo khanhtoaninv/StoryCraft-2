@@ -1,6 +1,6 @@
 # Đề xuất kế hoạch triển khai mốc 12 · Tổ chức và vận hành
 
-> Bản 2 (phiên 43, 23/11/2026): thêm bảng đối chiếu 9 việc của `KE-HOACH-DUNG.md` mốc 12 (mục 7a), tầng "Của lớp" (đợt 2), bảng khung cho mốc 13–16 (đợt 5). Chờ chủ sản phẩm duyệt (C3, C5). Căn cứ: `SPEC.md` bản 3.0 §11.3–11.6, §15, §16.0; `KE-HOACH-DUNG.md` mốc 12; `KIEN-TRUC.md` mục 12 (đã duyệt 24/11/2026). Chưa code.
+> Bản 2 (phiên 43, 23/11/2026): thêm bảng đối chiếu 9 việc của `KE-HOACH-DUNG.md` mốc 12 (mục 7a), tầng "Của lớp" (đợt 2), bảng khung cho mốc 13–16 (đợt 5). **Đã duyệt 24/11/2026** (C3, C5, P1–P8, T1–T4, B1–B7). Căn cứ: `SPEC.md` bản 3.0 §11.3–11.6, §15, §16.0; `KE-HOACH-DUNG.md` mốc 12; `KIEN-TRUC.md` mục 12 (đã duyệt 24/11/2026). Chưa code.
 
 ## 0. Điều kiện bắt đầu (cổng sang mốc 12)
 
@@ -8,11 +8,11 @@
 |---|---|---|---|
 | C1 | Bộ test chạy trên `0.11.10` xanh (đơn vị, máy chủ, trình duyệt) | **Xong (23/11/2026):** `0.11.11` xanh 766/766, 71/71, 662/662 | — |
 | C2 | Kiểm tay phần nền mốc 11 (`KIEM-TAY-MOC-11.md` mục A, E, G, H, I, J, L) | **Đã chốt (người dùng): kiểm cùng mốc 12**, ở đợt 8 (`KIEM-TAY-MOC-12.md` gồm các mục nền còn đúng) | — |
-| C3 | Duyệt / xếp lại các tự quyết mốc 11 (mục 6 dưới đây) | Chờ duyệt | Người dùng |
+| C3 | Duyệt / xếp lại các tự quyết mốc 11 (mục 6 dưới đây) | **Đã duyệt 24/11/2026** (bảng mục 6 giữ nguyên) | — |
 | C4 | Cloudflare thật (Q8): dời, không chặn mốc 12 (theo T8 mốc 11 và SPEC §15) | **Đã chốt (người dùng giao Claude tự quyết): dời.** Mốc 12 nghiệm thu trên máy (Miniflare). Triển khai Thử, diễn tập khôi phục, kiểm giá làm khi có tài khoản; chưa chặn mốc nào trước mốc 14 | — |
-| C5 | Duyệt kế hoạch này và các bổ sung `KIEN-TRUC.md` mục 12 (mục 3) | Chờ duyệt | Người dùng |
+| C5 | Duyệt kế hoạch này và các bổ sung `KIEN-TRUC.md` mục 12 (mục 3) | **Đã duyệt 24/11/2026** | — |
 
-Bắt buộc trước khi code đợt 1: C3, C5 (C1 xong, C2 và C4 đã chốt). Rủi ro của C2: lỗi ở phần nền có thể phát hiện muộn ở đợt 8; giảm bằng hồi quy tự động mỗi đợt.
+**Cổng đã mở (24/11/2026):** C1–C5 xong; chờ lệnh "code" cho đợt `0.12.1`. Rủi ro của C2: lỗi ở phần nền có thể phát hiện muộn ở đợt 8; giảm bằng hồi quy tự động mỗi đợt.
 
 ## 1. Hiện trạng: giữ, làm lại, thêm mới
 

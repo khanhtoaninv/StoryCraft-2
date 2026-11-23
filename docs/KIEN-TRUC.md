@@ -413,6 +413,9 @@ Bản 2 lưu bài, giáo trình, mẫu trong kho từng trường. Mô hình m�
 | "Của tôi" (bài đang soạn, chờ duyệt) | `courses` trong kho trường | D1 `sys`, theo tài khoản (đi theo giáo viên qua các trường) |
 | Giáo trình (cây giáo trình → unit → lesson) | `curricula` trong kho trường | D1 `sys`, Học vụ quản; lesson là **tham chiếu** (`origin_id`), không chép |
 | Mẫu báo cáo, câu mẫu nhận xét | chưa có | D1 `sys`, Học vụ quản |
+| Take note, "Mẫu của tôi" (B1) | kho trường, theo tài khoản | D1 `sys`, theo tài khoản (đi theo giáo viên qua các trường); bỏ mẫu của trường (`scope = school`), mẫu chung là `company_templates` do Học vụ quản |
+| Bài Storyline (B3) | `storylines` kho trường | `library_items.kind = 'storyline'`; đường chiếu cô lập `/sl/...` giữ, khóa theo mục thư viện |
+| Gói đồng bộ, khóa sửa (B4) | `course_packs`, `CourseLock` theo trường | `course_packs` ở `sys`, `CourseLock` đặt tên theo `origin_id`; gói cũ hơn bản chụp R2 gần nhất được xóa |
 | Lớp, học sinh, buổi, điểm danh, ghi chú, báo cáo, phụ đạo | kho trường | kho trường (giữ) |
 | "Của lớp" (tệp riêng lớp, sản phẩm học sinh) | `assets scope=teacher/school` | kho trường, `scope = class` |
 
@@ -424,12 +427,14 @@ Buổi trỏ tới bài bằng (`origin_id`, `rev`); duyệt bản sửa thì l�
 - `library_items(id, origin_id, kind, rev, title, status, owner_id, r2_key, review_note, reviewed_by, updated_at)`; `status` ∈ `my` (Của tôi), `pending` (chờ duyệt), `needs_fix`, `approved`. `kind` gồm bài app, PDF, video, audio, link, HTML (§10.3 mức A, B, C).
 - `curricula(id, name, data, updated_at)`; `data` = `{ units: [{ id, name, lessons: [{ ref: origin_id }] }], milestones: [{ kind: 'mid'|'final', after: unitId }] }`.
 - `report_templates(id, kind, name, data)`, `comment_snippets(id, label, text)`.
+- `library_assets(item_id, hash)` (B2): ai đọc được mục thư viện thì đọc được tài nguyên R2 của mục đó, kể cả chéo trường; tài nguyên "Của lớp" vẫn kiểm theo trường.
 - `join_codes`: đổi từ mã lớp sang **mã vào buổi** (`code, school_id, session_id`, hết hạn khi buổi kết thúc).
 
 **Kho trường:**
 - `students`: bỏ `class_id`; thêm `parent_contact`, `profile`. Thêm `student_classes(student_id, class_id, from_at, to_at)` (chuyển lớp: hồ sơ và ghi chú đi theo, dữ liệu buổi giữ nguyên). `pin_hash` giữ, dùng chung mọi lớp trong trường.
 - `classes`: thêm `homeroom_id` (đúng 1 giáo viên chủ nhiệm), `status` ∈ `open`, `archived`. Bỏ `class_teachers`. Thêm `class_curricula(class_id, branch_id, curriculum_id, is_default)` (mỗi giáo trình là một nhánh lộ trình).
-- `sessions`: thêm `kind` (`class` | `remedial`), `status` (`planned` | `live` | `done`), `scheduled_at`, `branch_ids`, `lesson_ref`, `mode` (`onsite` | `remote` | `hybrid`), `meet_link`, `substitute_id`, `edit_until` (hạn sửa 3 ngày), `is_exam`. `class_id` có thể trống với phiên phụ đạo.
+- `sessions`: thêm `kind` (`class` | `remedial`), `status` (`planned` | `live` | `done` | `cancelled`; `cancelled` giữ dòng, không tính vào lộ trình: B6), `scheduled_at`, `branch_ids`, `lesson_ref`, `mode` (`onsite` | `remote` | `hybrid`), `meet_link`, `substitute_id`, `edit_until` (hạn sửa 3 ngày), `is_exam`. `class_id` có thể trống với phiên phụ đạo.
+- `class_schedules(id, class_id, weekday, start, minutes, branch_ids, mode, from_date, to_date)` (B5): mẫu tuần lặp; lưu lịch thì sinh buổi `planned`, đổi lịch thì sinh lại buổi `planned` chưa có dữ liệu.
 - `session_students(session_id, student_id)` (phiên phụ đạo và buổi cần danh sách riêng).
 - `attendance(session_id, student_id, state, mode, by, at)`; `state` ∈ `present`, `late`, `excused`, `absent`.
 - `student_notes(id, student_id, by, at, text)`: chỉ thêm, không sửa, không xóa.
@@ -469,6 +474,9 @@ Bỏ khỏi thiết kế: tải trước tài nguyên buổi, chạy bài khi m�
 
 ### 12.6 Di chuyển từ bản 2 (mốc 12)
 Một lần, có thể chạy lại: (1) bài và giáo trình trong kho từng trường chuyển lên `sys`, bài đã Hoàn thành thành `approved`, bài nháp thành `my` của chủ bài; (2) `school_admin` thành `ops` (và `is_academic` cho tài khoản người dùng chỉ định); `author` thành `teacher`; (3) `class_teachers` thành `homeroom_id` (người đầu tiên) cộng buổi dạy thay; (4) `students.class_id` thành một dòng `student_classes`; (5) `sessions` cũ thành `status = done`, `kind = class`; (6) mã lớp cũ thôi dùng, thẻ đăng nhập in lại theo mã buổi. Dữ liệu cũ không mất; kiểm đối chiếu số dòng trước và sau.
+
+### 12.6b Ánh xạ quyền thêm của mốc 11 sang bảng 12.4 (B7)
+`consent.status` → Điều hành T (kèm bằng chứng), Giáo viên L, B (chỉ có / không); `students.read`, `students.pin` → Điều hành T, Giáo viên L, B; `curriculum.edit` → Học vụ H; `template.share` bỏ (B1).
 
 ### 12.7 Tự quyết mới (ghi `LICH-SU.md`, hỏi khi duyệt)
 - **K11.** Thư viện chung và "Của tôi" nằm ở `sys` (chéo trường), không ở kho trường; lý do: một thư viện chung và một tài khoản giáo viên dùng nhiều trường.

@@ -10,7 +10,7 @@
 - Quyết định mới: **không dạy khi mất mạng, bỏ tải trước buổi**; 5 vai trò (Admin, Học vụ, Điều hành, Giáo viên, Học sinh); thư viện chung; buổi theo kế hoạch tự sinh từ lộ trình; phụ đạo là sổ + phiên.
 
 ## Việc dở dang (bước kế tiếp)
-1. **Cổng sang mốc 12** (`docs/DE-XUAT-KE-HOACH-MOC-12.md` mục 0): C1 **xong** (test `0.11.11` xanh hết); C2 **chốt: kiểm cùng mốc 12** (đợt 8); C3 duyệt bảng xếp lại tự quyết mốc 11 (mục 6, đã đưa người dùng xem); C4 **chốt: dời Cloudflare**; C5 duyệt kế hoạch mốc 12 + bổ sung KIEN-TRUC B1–B7 (mục 3). Sau đó: lệnh "code" đợt `0.12.1`.
+1. **Mốc 12 sẵn sàng:** cổng C1–C5 xong (24/11/2026). Việc kế tiếp: lệnh "code" cho đợt `0.12.1` (vai trò và bảng quyền bản 3.0; `docs/DE-XUAT-KE-HOACH-MOC-12.md` mục 7). Kiểm tay mốc 11 làm cùng mốc 12 (đợt 8); Cloudflare thật dời.
 2. Đánh giá mốc 11 phần nền (phiên 43): 7,5/10; mã đủ, thiếu kiểm chứng (C1, C2) và Cloudflare thật.
 3. Cần tài khoản Cloudflare (Q8): triển khai Thử, diễn tập khôi phục (`VAN-HANH.md` 6, 7); kiểm lại giá / giới hạn (`KIEN-TRUC.md` mục 10).
 4. Mã `0.11.6` còn làm nóng bộ nhớ đệm tài nguyên khi mở màn dạy (`Teach.tsx`); đặc tả 3.0 bỏ tải trước. Đề nghị giữ, xem lại ở mốc 13.
@@ -18,9 +18,9 @@
 6. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code. Chưa làm: danh sách lồng `DocBlock` (K29), K32.
 
 ## Chờ duyệt
-- **Kế hoạch mốc 12 bản 2** (`DE-XUAT-KE-HOACH-MOC-12.md`): 8 đợt `0.12.1`–`0.12.8`, câu hỏi P1–P8, bổ sung KIEN-TRUC B1–B7, tự quyết T1–T4, bảng xếp lại tự quyết mốc 11 (mục 6).
+- **Kế hoạch mốc 12 bản 2, B1–B7, bảng xếp lại tự quyết mốc 11, P1–P8, T1–T4:** đã duyệt 24/11/2026 (`LICH-SU.md` "Đánh giá mốc 11 và kế hoạch mốc 12").
 - **Mô hình vận hành bản 3.0:** đã duyệt 24/11/2026 (`SPEC.md` 3.0, `KIEN-TRUC.md` mục 12, K11–K16, số mốc mới). Hết mục chờ duyệt phần này.
-- **Mốc 11:** đợt 0.11.9 (14 tự quyết), 0.11.8 (10), 0.11.6 (10), 0.11.1–0.11.4 (14) và đề nghị sửa KIEN-TRUC 4.2, 4.3, 7.1, 7.3, 9.2, 9.3. Hỏi lại khi duyệt: Q4–Q10, K1′. Xem `LICH-SU.md`.
+- **Mốc 11:** tự quyết đã xếp lại và duyệt (phần nền duyệt, phần làm lại thay bằng mốc 12); bảng ở kế hoạch mốc 12 mục 6.
 - **0.11.10:** sửa quyền `consent.status` trong `PERMS` và màn học sinh trên điện thoại (chưa chạy test).
 
 ## Thảo luận chưa chốt
