@@ -1,5 +1,7 @@
 # Đề xuất kế hoạch triển khai mốc 11 · Máy chủ, trường, tài khoản
 
+> **Bản 3.0 (23/11/2026):** mốc 11 thu hẹp thành phần nền (máy chủ, kho theo trường, đăng nhập, đồng bộ, R2, sao lưu, đồng ý). Phần vai trò, quản trị trường, Kho bài và Giáo trình theo trường (đợt 3 và 7) làm lại ở mốc 12 theo `SPEC.md` bản 3.0; xem `KE-HOACH-DUNG.md`.
+
 **Trạng thái:** bản 2, **đã duyệt** (22/11/2026, phiên 41). Chưa code; chờ lệnh "code" cho đợt `0.11.1`. Q4–Q10 đã tự quyết theo đề xuất (chủ sản phẩm: "hãy tự quyết đi"), kiểm lại khi duyệt. Bản 2 áp trả lời của chủ sản phẩm: **Q1 giao cho Claude chọn** (ràng buộc: thuận với cấu trúc app hiện tại và **clone về PC chạy được**), **Q2 đồng ý email + mật khẩu**, **Q3 giao cho Claude chọn**. Q4–Q10 còn chờ chốt trước đợt liên quan.
 
 ## 0. Ràng buộc mới: chạy được từ bản clone trên PC

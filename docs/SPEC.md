@@ -34,7 +34,7 @@ StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (ti�
 4. Giao diện soạn: thanh bên Scene / Slide / Layer, thanh công cụ, màn thao tác, Panel theo ngữ cảnh; hệ thiết kế UI của app.
 5. Trình dạy, lưu trữ, nhập / xuất, Kho bài, Giáo trình (một phần là KHUNG).
 6. Tính năng phụ: giọng máy đọc, liên kết hai chiều màn thao tác ↔ Panel, sửa Task bằng code.
-7. **Hệ thống (bản 2.0; làm theo mốc 8–17):** máy chủ, tài khoản, trường / khối / lớp (§15); lớp học trực tiếp, mục game, bài Storyline (§16); sự kiện học tập (§17); báo cáo buổi dạy (§18); ghi lớp học (§19); dữ liệu cá nhân (§20); phân tích chất lượng (mốc 17, làm sau).
+7. **Hệ thống (bản 2.0; làm theo mốc 8–20):** máy chủ, tài khoản, trường / khối / lớp (§15); lớp học trực tiếp, mục game, bài Storyline (§16); sự kiện học tập (§17); báo cáo buổi dạy (§18); ghi lớp học (§19); dữ liệu cá nhân (§20); phân tích chất lượng (mốc 20, làm sau).
 8. **Vận hành lớp học (bản 3.0):** vai trò và tổ chức (§15), thư viện chung và ba tầng tài nguyên (§11), lớp, lộ trình, buổi theo kế hoạch, màn hình Hôm nay (§16), khung trình chiếu chung cho mọi bài (§10.3), đánh giá, báo cáo, hồ sơ học sinh (§18), phụ đạo (§21).
 
 ### 0.3 Ngoài phạm vi
@@ -70,7 +70,7 @@ Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viế
 | Đồng ý | Ghi nhận trường đã có sự đồng ý của giáo viên / phụ huynh cho một loại dữ liệu (§20). |
 
 ### 0.5 Thứ tự làm từ bản 3.0
-Mốc 11 nghiệm thu phần nền (máy chủ, đăng nhập, cách ly trường, đồng bộ, lưu tệp, sao lưu). Phần vai trò và quản trị trường làm lại theo §15 bản 3.0. Các mốc sau xếp lại: **Tổ chức và vận hành** (§15, §11.3–11.6, §16.1) → **Khung trình chiếu và công cụ** (§10.3) → **Lớp trực tiếp** (§16.2) → **Đánh giá và báo cáo** (§18) → **Phụ đạo** (§21) → mục game, giọng nói và AI, ghi lớp học, phân tích. Số mốc và tiêu chí chi tiết ở `KE-HOACH-DUNG.md`.
+Mốc 11 nghiệm thu phần nền (máy chủ, đăng nhập, cách ly trường, đồng bộ, lưu tệp, sao lưu). Phần vai trò và quản trị trường làm lại theo §15 bản 3.0. Các mốc sau xếp lại: **12 Tổ chức và vận hành** (§15, §11.3–11.6, §16.0) → **13 Khung trình chiếu và công cụ** (§10.3) → **14 Lớp học trực tiếp** (§16.1–16.2) → **15 Đánh giá và báo cáo** (§18) → **16 Phụ đạo** (§21) → 17 mục game, 18 giọng nói và AI, 19 ghi lớp học, 20 phân tích. Số mốc và tiêu chí chi tiết ở `KE-HOACH-DUNG.md`.
 
 ---
 
@@ -694,7 +694,7 @@ Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`. M
 - **Chữ chiếu xa (bản 2.7):** token tùy chọn `type.far` (Thân / Lệnh / Phụ +100, Nhấn 700), mặc định tắt, bật ở Menu course. Token tùy chọn `type.dyn`: khoảng cách chữ theo cỡ kiểu Inter Dynamic Metrics (kẹp −0,022 … +0,01; font không phải Inter × 0,5); theme / course cũ không có thì giữ `track`.
 - **Gợi ý vai trò (bản 2.7):** Text chưa gán vai trò có nút "Áp" gợi ý vai trò gần nhất ở Panel, không tự đổi.
 - **Cân chiều cao chữ x** giữa font bằng `font-size-adjust` theo Inter. Ngưỡng cảnh báo chữ nhỏ giữ 24 px.
-- **Ngoài phạm vi:** cỡ chữ cho màn nhỏ khi dạy (mốc 12).
+- **Ngoài phạm vi:** cỡ chữ cho màn nhỏ khi dạy (mốc 14).
 
 ---
 
@@ -879,16 +879,16 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 - Ảnh: phóng to toàn màn hình (khung xem: kéo, cuộn phóng, nút lớn ≥ 55 px).
 - Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm. **Âm bấm chung** (`motion.pressSound`) phát khi bấm đối tượng có kiểu bấm khác "không" (trừ đối tượng Audio); là tiếng ngắn nên không dừng âm đang phát (không tính vào quy tắc một âm tại một thời điểm).
 
-### 10.3 Thanh công cụ giảng bài và chế độ Dạy trực tiếp (bản 2.0; mốc 12)
+### 10.3 Khung trình chiếu, thanh công cụ giảng bài và chế độ Dạy trực tiếp (bản 2.0; mốc 13, 14 từ bản 3.0)
 - **Khung trình chiếu chung (bản 3.0):** mọi bài, làm bằng app hay đưa từ ngoài vào, chạy trong cùng một khung; khung lo điều hướng, công cụ lớp học, điểm danh và ghi nhận buổi. Công cụ nằm trên khung, không nằm trong nội dung. Ba mức đưa nội dung ngoài vào:
   - **A. Chuyển thành trang (khuyên dùng):** PDF, ảnh (PowerPoint, Canva, Google Slides xuất PDF trước); mỗi trang thành một slide; chèn được slide hoạt động của app vào giữa. Dùng được toàn bộ công cụ, ghi tiến độ "đã dạy tới trang X".
   - **B. Nhúng tệp:** video, audio, PDF tương tác, HTML (kể cả bài Storyline §16c), lưu trong thư viện, phát trong khung. Video có mốc dừng để chèn câu hỏi.
   - **C. Nhúng link:** Google Slides, Canva, YouTube, trang web. App không điều khiển được bên trong link; trang chặn nhúng thì mở tab riêng, có cảnh báo.
   Bài đưa từ ngoài vào là một mục trong thư viện như bài làm bằng app: cùng luồng duyệt, gắn được vào lesson, ghi được vào buổi.
 - **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng**: không thuộc dữ liệu course, không theo token theme của bài (thuộc giao diện app, §1.2), nhưng **nối dữ liệu** với bài và lớp. Hai nhóm: **Trình chiếu** (bút, dạ quang, tẩy, đèn soi, phóng to vùng, màn đen / trắng, bảng trắng) và **Quản lớp** (bảng lớp, bảng điểm, kết quả làm bài, hẹn giờ, gọi tên ngẫu nhiên, chia nhóm, điểm đội và khen thưởng, âm thanh hiệu ứng). Kết quả tự ghi vào dữ liệu buổi.
-- **Một chạm vào dạy (bản 3.0):** ở màn hình Hôm nay bấm "Bắt đầu buổi" thì app mở bài theo lộ trình, hiện QR vào buổi và bật thanh công cụ cùng lúc. **Điện thoại làm điều khiển:** lật trang, xem ghi chú bài, chấm có mặt, cộng điểm đội. Dùng cơ chế đăng ký công cụ (mục game, §16b, cũng đăng ký vào đây). Ẩn / hiện bằng một bấm, không che nội dung chính. Nhóm Trình chiếu (mốc 12a) chạy được cục bộ, chưa cần máy chủ.
+- **Một chạm vào dạy (bản 3.0):** ở màn hình Hôm nay bấm "Bắt đầu buổi" thì app mở bài theo lộ trình, hiện QR vào buổi và bật thanh công cụ cùng lúc. **Điện thoại làm điều khiển:** lật trang, xem ghi chú bài, chấm có mặt, cộng điểm đội. Dùng cơ chế đăng ký công cụ (mục game, §16b, cũng đăng ký vào đây). Ẩn / hiện bằng một bấm, không che nội dung chính. Nhóm Trình chiếu (mốc 13) chạy được cục bộ, chưa cần máy chủ.
 - **Nét vẽ** lưu theo buổi dạy và theo slide / Task, **không vào dữ liệu course**, không vào tệp xuất; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide.
-- **Chế độ Dạy trực tiếp** (mốc 12b; chi tiết §16): **Theo giáo viên** (máy học sinh hiện đúng slide / Task đang chiếu), **Tự làm** (học sinh làm Task theo tốc độ riêng, trong buổi), **Khóa màn**.
+- **Chế độ Dạy trực tiếp** (mốc 14; chi tiết §16): **Theo giáo viên** (máy học sinh hiện đúng slide / Task đang chiếu), **Tự làm** (học sinh làm Task theo tốc độ riêng, trong buổi), **Khóa màn**.
 - **Luật "một chạm" trong giờ học:** mỗi thao tác của giáo viên trong buổi tối đa **2 lần bấm và 5 giây**, không gõ phím, không mở bảng cài đặt. Việc cần thiết lập (chia nhóm, chọn tài nguyên, cấu hình bảng điểm) làm **trước giờ** hoặc để hệ thống tự làm. Mỗi tính năng dùng trong giờ ghi rõ số bấm; kiểm tự động giữ số này trong bộ hồi quy.
 - Slide giữ cờ `tools` (Bút vẽ, Đèn soi, Chấm điểm, Thi đấu) như dữ liệu cũ; thanh công cụ mới không phụ thuộc cờ này.
 
@@ -1000,10 +1000,10 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 10. **Trợ năng UI:** điều khiển bằng bàn phím được mọi thao tác chính; tương phản UI đạt AA; vòng tiêu điểm luôn thấy.
 11. **Nền hệ thống (mốc 8):** tiêu chí ở `KE-HOACH-DUNG.md` mốc 8 (kiến trúc, chuẩn sự kiện, bản chạy thử 30 máy, player phát đủ sự kiện).
 12. **Tài khoản và trường (mốc 11, §15):** người dùng trường A không thấy dữ liệu trường B (kiểm theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa ở máy này thấy ngay ở máy khác; mất mạng khi soạn thì không mất thay đổi.
-13. **Lớp học trực tiếp (mốc 12, §16):** 40 học sinh vào buổi dưới 1 phút; chuyển slide và câu trả lời đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm"; bảng điểm tổng bằng tổng theo hoạt động.
-14. **Báo cáo buổi dạy (mốc 13, §18):** số liệu khớp sự kiện gốc; giáo viên không xem được lớp khác.
-15. **Ghi lớp học (mốc 14, §19, §20):** ghi 45 phút không mất đoạn; người không có quyền không mở được bản ghi; quá hạn lưu thì bị xóa; chưa có đồng ý thì không bật được ghi.
-16. **Mục game và bài Storyline (mốc 16, §16b, §16c):** theo tiêu chí "Hoàn thành khi" của mốc tương ứng.
+13. **Lớp học trực tiếp (mốc 14, §16):** 40 học sinh vào buổi dưới 1 phút; chuyển slide và câu trả lời đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm"; bảng điểm tổng bằng tổng theo hoạt động.
+14. **Đánh giá và báo cáo (mốc 15, §18):** số liệu khớp sự kiện gốc; giáo viên không xem được lớp khác.
+15. **Ghi lớp học (mốc 19, §19, §20):** ghi 45 phút không mất đoạn; người không có quyền không mở được bản ghi; quá hạn lưu thì bị xóa; chưa có đồng ý thì không bật được ghi.
+16. **Mục game và bài Storyline (mốc 17 và 13, §16b, §16c):** theo tiêu chí "Hoàn thành khi" của mốc tương ứng.
 17. **Bản 2.1 (ý kiến 18/11/2026):** FreeQuiz có Quick menu `‹ Câu x/y ▼ ›` (danh sách câu, "+ Câu mới") và hàng ô tích ở Panel; menu hiện "Note", "Vùng bấm"; ký hiệu tắt `[1]`, `[T1]`, `(a)` tạo đúng nhãn theo theme và hoàn lại được; popover trigger của Hình chia vùng đúng; mẫu bố cục áp được cho Block con trong Task; chế độ Block của Hình (bật / tắt, con phóng theo, tắt không mất con); mỗi mục có kiểm trình duyệt.
 18. **Bản 2.2 (18/11/2026):** ba nút chèn nhãn ký hiệu tắt trên thanh Text / Nút (số tự tăng, nhãn theo màu chữ và đổi màu theo chữ, chữ quá nhạt vẫn đọc được); gõ tắt chạy cả khi chữ vào theo cụm; `slideshow` và các sửa quick menu Hình / Text, khung nổi trong Task, đáp án ảnh có khung cắt, trình soạn liền mạch có kiểm trình duyệt.
 (Mỗi mốc có tiêu chí đầy đủ ở `KE-HOACH-DUNG.md`; mục 11–16 bắt buộc kiểm tự động như mục 1–10, kèm bộ hồi quy toàn bộ.)
@@ -1072,7 +1072,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 ### 16b. Mục game
 Một mục **riêng, ngoài bài giảng**, mở từ thanh công cụ giảng bài; game do chủ sản phẩm thiết kế, đi kèm app; game bám dữ liệu lớp (học sinh, nhóm), điểm vào bảng điểm của buổi. **Nội dung theo cách 1:** mỗi game có **khuôn nội dung riêng** và nội dung riêng cho từng bài (gắn id bài, giữ qua các `rev`); game không đọc nội dung từ bài giảng. Khung game cấp cho game: nội dung của game cho bài đang dạy, lớp, màn (chiếu, máy học sinh), bảng điểm, sự kiện. Nội dung nạp bằng bảng nhập trong mục game và nhập từ Excel (ảnh, âm lấy từ thư viện tài nguyên). Game có nội dung cho bài thì tự vào set của bài khi đăng ký buổi; giáo viên tìm thêm trong mục game, chỉ đưa vào buổi được game đã có nội dung cho bài đó hoặc game không cần nội dung bài. Mỗi game có bản thiết kế riêng do chủ sản phẩm duyệt trước khi code. Mở game một bấm.
 ### 16c. Bài Storyline (chỉ trình chiếu)
-Bài HTML xuất từ Articulate Storyline: tải lên tệp zip → giải nén (cục bộ ở 12a; lưu trên R2 từ mốc 11) → tự tìm tệp khởi chạy (`story.html`, `index_lms.html`, `index.html`; không thấy thì báo rõ) → chiếu trong khung của app, thanh công cụ giảng bài nằm đè lên. Không thu dữ liệu từ bài, không chạy trên máy học sinh, không đóng vai LMS. Là một loại bài trong Kho bài / Giáo trình.
+Bài HTML xuất từ Articulate Storyline: tải lên tệp zip → giải nén (cục bộ ở mốc 13; lưu trên R2 từ mốc 11) → tự tìm tệp khởi chạy (`story.html`, `index_lms.html`, `index.html`; không thấy thì báo rõ) → chiếu trong khung của app, thanh công cụ giảng bài nằm đè lên. Không thu dữ liệu từ bài, không chạy trên máy học sinh, không đóng vai LMS. Là một loại bài trong Kho bài / Giáo trình.
 
 ## 17. Sự kiện học tập (mốc 8)
 Chuẩn rút gọn kiểu xAPI, đặc tả đầy đủ ở `SU-KIEN-HOC-TAP.md`. Mỗi sự kiện gồm: ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu). Player phát sự kiện theo chuẩn ngay từ mốc 8 (ghi cục bộ trước khi có máy chủ).
@@ -1091,7 +1091,7 @@ Chuẩn rút gọn kiểu xAPI, đặc tả đầy đủ ở `SU-KIEN-HOC-TAP.md
 
 **Phần bản 2.x (giữ):** báo cáo buổi lấy từ dữ liệu trong buổi dạy. **Một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời từng học sinh. **Theo học sinh:** kết quả qua các buổi. **Theo bài:** cùng bài (cùng `rev`) ở nhiều lớp thì so được. Từ báo cáo, giáo viên ghi nhanh vào Take note của bài. Xuất Excel; giáo viên chỉ thấy lớp mình, nhà trường thấy theo quyền.
 
-## 19. Ghi lớp học (mốc 14)
+## 19. Ghi lớp học (mốc 19)
 Ghi âm cả tiết bằng mic máy giáo viên (chia đoạn, tải lên dần, giữ trên máy khi mất mạng), **khớp thời gian** với sự kiện của buổi (nghe lại theo slide / Task); chụp ảnh lớp bằng webcam theo chu kỳ trường đặt. Chỉ bật được khi đã có đồng ý (§20); luôn **báo đang ghi** trên màn giáo viên và màn học sinh. Phân quyền hai mức: giáo viên nghe / xem toàn bộ bản ghi của mình; nhà trường mặc định thấy chỉ số tổng hợp, mở bản ghi theo quy trình của trường và **mọi lần mở đều ghi nhật ký** (giáo viên xem được). Thời hạn lưu do trường đặt theo loại; quá hạn tự xóa, xóa có ghi nhật ký.
 
 ## 20. Dữ liệu cá nhân

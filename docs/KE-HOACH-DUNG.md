@@ -51,12 +51,13 @@ Nguyên tắc cho mọi mốc:
 
 ---
 
-## Nguyên tắc chung cho mốc 8–17 (bản 2.0 của đặc tả)
+## Nguyên tắc chung cho mốc 8–20 (bản 2.0 của đặc tả; mốc 12–20 xếp lại theo bản 3.0)
 - Giữ quy trình hiện có: mỗi mốc chia đợt, mỗi đợt một lệnh "code", số phiên bản `0.<mốc>.<n>` (ví dụ `0.10.3`); có kiểm trình duyệt thật cho từng tiêu chí; mốc sau chỉ bắt đầu khi mốc trước được duyệt.
 - **Hồi quy:** mọi mốc chạy lại toàn bộ bộ kiểm các mốc trước.
 - **App vẫn chạy cục bộ** (không đăng nhập, IndexedDB) cho tới khi mốc 11 xong; giáo viên dùng thử không bị gián đoạn.
 - **Trợ năng và hiệu năng** (mốc 9 cũ) rải vào từng mốc: thành phần mới phải dùng được bằng bàn phím, tương phản AA, có nhãn cho nút chỉ có icon; không làm chậm các chỉ tiêu hiệu năng đã đạt.
 - **Dữ liệu cá nhân:** mỗi mốc có thu hoặc hiện dữ liệu học sinh / giáo viên phải ghi rõ: thu gì, ai xem được, lưu bao lâu.
+- **Không dạy khi mất mạng (bản 3.0):** có mạng thì dạy, không có mạng thì thôi; không có tải trước buổi, không có chế độ ngoại tuyến cho giờ dạy. Mất kết nối ngắn thì máy học sinh giữ câu trả lời rồi gửi lại.
 - **Luật "một chạm" trong giờ học:** trong buổi dạy, mỗi thao tác của giáo viên tối đa **2 lần bấm và 5 giây**, không gõ phím, không mở bảng cài đặt. Việc gì cần thiết lập (chia nhóm, chọn tài nguyên, cấu hình bảng điểm) làm **trước giờ** hoặc để hệ thống tự làm. Mỗi tính năng dùng trong giờ ghi rõ số bấm; kiểm tự động giữ con số này trong bộ hồi quy.
 
 ## Mốc 8 · Nền hệ thống (kiến trúc)
@@ -103,6 +104,7 @@ Nguyên tắc cho mọi mốc:
 
 ## Mốc 11 · Máy chủ, trường, tài khoản
 > **Kế hoạch chi tiết đã duyệt (22/11/2026):** `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2 (9 đợt `0.11.1`–`0.11.9`, thước đo từng đợt) và `KIEN-TRUC.md` bản 2. Chạy được trên PC sau khi clone, không cần Cloudflare.
+> **Bản 3.0 (23/11/2026):** mốc 11 **thu hẹp thành phần nền**: máy chủ, kho theo trường và cách ly, đăng nhập, đồng bộ bài và mất mạng, R2, sao lưu / khôi phục, nhập dữ liệu cũ, đồng ý. Phần **vai trò, quản trị trường, Kho bài và Giáo trình theo trường** làm lại theo mô hình mới ở **mốc 12**; kiểm tay mốc 11 chỉ phần nền. Việc đã code ở đợt 3 (quản trị trường) và đợt 7 (Kho bài, Giáo trình) giữ lại làm điểm xuất phát cho mốc 12.
 **Mục tiêu:** đưa toàn bộ dữ liệu lên máy chủ; nhiều trường, nhiều người dùng, có phân quyền.
 **Làm:**
 1. Dựng Worker API, cơ sở dữ liệu, R2 theo `KIEN-TRUC.md`.
@@ -115,20 +117,40 @@ Nguyên tắc cho mọi mốc:
 7. **Đồng ý:** chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó.
 **Hoàn thành khi:** người dùng trường A không thấy dữ liệu trường B (kiểm tự động theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa bài trên máy này, mở ở máy khác thấy ngay; mất mạng khi soạn thì giữ thay đổi và gửi khi có mạng lại; course cục bộ cũ đưa lên không mất dữ liệu; sao lưu và khôi phục thử thành công.
 
-## Mốc 12 · Công cụ giảng bài và lớp học trực tiếp
-**Mục tiêu:** khi lên lớp, giáo viên có một **thanh công cụ giảng bài** nằm ngoài bài giảng, nối dữ liệu với bài và với lớp; học sinh làm bài trên máy mình, dữ liệu về ngay. Mọi thao tác trong giờ theo luật "một chạm".
-Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dùng ngay với máy chiếu như hiện nay).
+## Mốc 12 · Tổ chức và vận hành (mới ở bản 3.0)
+**Mục tiêu:** dựng nền tổ chức theo mô hình vận hành đã chốt: vai trò, thư viện chung, lớp, lộ trình, buổi theo kế hoạch, màn hình Hôm nay. Mốc 11 chỉ duyệt phần nền (máy chủ, đăng nhập, cách ly trường, đồng bộ, R2, sao lưu); phần vai trò và quản trị trường của mốc 11 được **làm lại ở mốc này**. Chi tiết: `SPEC.md` §11.3–11.6, §15, §16.0.
+**Làm:**
+1. **Vai trò mới:** Admin / Quản trường Học vụ / Quản trường Điều hành / Giáo viên / Học sinh (thay `school_admin`, `author`, `teacher`); một người giữ được hai vai Học vụ và Điều hành; một giáo viên một tài khoản dùng chung mọi trường; làm lại bảng quyền (`server/src/can.ts`, test quyền) và `KIEN-TRUC.md` mục 7.1.
+2. **Thư viện chung** cho mọi trường (Học vụ quản) và luồng soạn → Trình duyệt → Học vụ Duyệt / Đề nghị sửa (Admin duyệt thay); bài bị đề nghị sửa lớp vẫn dùng; bản sửa được duyệt thì mọi lớp dùng bản mới nhất, báo cáo cũ giữ bản đã dùng.
+3. **Ba tầng tài nguyên:** thư viện chung, "Của tôi", "Của lớp"; tài nguyên là tham chiếu (một tài nguyên ở nhiều lesson, nhiều giáo trình, không chép).
+4. **Cây giáo trình** do Học vụ quản (giáo trình → unit → lesson); đánh dấu mốc giữa kỳ, cuối kỳ.
+5. **Quản trị trường (Điều hành):** hồ sơ học sinh (cơ bản, liên hệ phụ huynh, các lớp), nhập danh sách giáo viên / học sinh / lịch lớp từ Excel, thẻ đăng nhập, lập lớp (1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình), phân công dạy thay, đổi chủ nhiệm giữa khóa (giáo viên cũ mất quyền ngay), lớp kết thúc thì lưu trữ.
+6. **Lộ trình nhiều nhánh và buổi theo kế hoạch:** mỗi giáo trình của lớp là một nhánh; Điều hành gán nhánh mặc định theo lịch; hệ thống tự khớp lesson kế tiếp cho từng buổi, buổi nghỉ thì bài sau tự dời; buổi có ba trạng thái chưa dạy → đang dạy → đã dạy.
+7. **Học sinh vào buổi bằng mã hoặc QR của buổi;** PIN gắn với học sinh, dùng chung mọi lớp trong trường; chuyển lớp thì hồ sơ, ghi chú đi theo.
+8. **Màn hình Hôm nay** (trang đầu của giáo viên) và **lịch tuần**: buổi hôm nay ở mọi trường, mọi lớp (kể cả dạy thay), việc tồn, lối vào lớp chủ nhiệm / "Của tôi" / thư viện chung.
+9. **Khung dữ liệu:** thêm bảng cho thư viện chung, lộ trình, buổi theo kế hoạch, điểm danh, ghi chú, hồ sơ học sinh; hàm chuyển dữ liệu từ lớp / giáo trình / buổi hiện có (`KIEN-TRUC.md` mục 12).
+**Hoàn thành khi:** năm vai trò đúng bảng quyền (kiểm tự động theo từng vai trò, gồm hai vai trong một người, dạy thay đóng quyền sau 3 ngày, đổi chủ nhiệm mất quyền ngay); người dùng trường A không thấy dữ liệu trường B (giữ từ mốc 11), trừ thư viện chung và giáo trình; lập lớp, lịch và 20 buổi tự sinh theo lộ trình hai nhánh đúng, buổi nghỉ thì bài sau dời đúng; bài đi hết luồng Trình duyệt → Duyệt vào thư viện chung và gắn vào giáo trình; màn hình Hôm nay hiện đúng buổi của giáo viên dạy hai trường và buổi dạy thay; dữ liệu mốc 11 đã có chuyển sang mô hình mới không mất.
 
-### 12a · Thanh công cụ giảng bài và nhóm Trình chiếu
+## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)
+> **Bản 3.0:** mốc này là nền của mọi bài (làm bằng app hay đưa từ ngoài vào) và chạy được cục bộ, chưa cần máy chủ. **Không có tải trước buổi, không dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi). Chi tiết: `SPEC.md` §10.3.
+**Mục tiêu:** một **khung trình chiếu chung** có thanh công cụ giảng bài nằm ngoài bài giảng, nối dữ liệu với bài và với lớp; mọi loại bài chạy qua cùng khung.
+**Làm:**
 1. **Thanh công cụ** (§10.3, hiện là KHUNG): lớp ngoài bài giảng, thuộc giao diện app (§1.2, không dùng token theme bài); cơ chế đăng ký công cụ; nhận sự kiện từ player; ẩn / hiện bằng 1 bấm, không che nội dung chính.
 2. **Trình chiếu:** bút (màu, cỡ), bút dạ quang, tẩy / xóa hết, đèn soi, phóng to vùng, màn đen / trắng tạm.
 3. **Nét vẽ** (tự quyết, xem mục D): lưu **theo buổi và theo slide / Task**, không vào dữ liệu course; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide. Khi có ghi lớp học (mốc 14), nét vẽ xem lại được cùng dòng thời gian.
 4. **Chiếu bài Storyline:** mở tệp khởi chạy trong khung của app, thanh công cụ nằm đè lên trên; mọi công cụ Trình chiếu dùng được. Ở 12a (chạy cục bộ, chưa có máy chủ): chọn tệp zip trên máy → app giải nén trong trình duyệt → chiếu.
-**Hoàn thành khi:** mỗi công cụ bật bằng 1 bấm (kiểm số bấm); vẽ không làm chậm bài (≥ 50 khung hình / giây trên slide 200 đối tượng); nét vẽ không lọt vào course hay tệp xuất; chuyển đi rồi quay lại slide thấy lại nét vẽ. Tải một tệp zip Storyline thật của chủ sản phẩm → giải nén → bài chạy đủ (hình, âm, video, chuyển slide) trong khung, thanh công cụ dùng được trên bài; zip thiếu tệp khởi chạy thì báo rõ.
+5. **Khung chung cho mọi bài (3 mức):** A. chuyển PDF / ảnh thành trang (mỗi trang một slide; chèn được slide hoạt động của app vào giữa; ghi tiến độ "đã dạy tới trang X"); B. nhúng tệp (video có mốc dừng chèn câu hỏi, audio, PDF tương tác, HTML); C. nhúng link (Google Slides, Canva, YouTube, trang web; trang chặn nhúng thì mở tab riêng kèm cảnh báo). Bài đưa từ ngoài là một mục trong thư viện như bài làm bằng app (cùng luồng duyệt, gắn vào lesson, ghi vào buổi).
+6. **Bộ công cụ mở rộng:** bảng trắng, hẹn giờ, gọi tên ngẫu nhiên, chia nhóm, điểm đội và khen thưởng (gamification), âm thanh hiệu ứng; kết quả tự ghi vào dữ liệu buổi.
+7. **Điện thoại làm điều khiển** (cần máy chủ, làm khi có mốc 11): lật trang, xem ghi chú bài, chấm có mặt, cộng điểm đội.
+8. **Một chạm vào dạy:** từ màn hình Hôm nay (mốc 12) bấm "Bắt đầu buổi" thì mở bài theo lộ trình, hiện QR và bật thanh công cụ cùng lúc.
+**Hoàn thành khi:** mỗi công cụ bật bằng 1 bấm (kiểm số bấm); vẽ không làm chậm bài (≥ 50 khung hình / giây trên slide 200 đối tượng); nét vẽ không lọt vào course hay tệp xuất; chuyển đi rồi quay lại slide thấy lại nét vẽ. Tải một tệp zip Storyline thật của chủ sản phẩm → giải nén → bài chạy đủ (hình, âm, video, chuyển slide) trong khung, thanh công cụ dùng được trên bài; zip thiếu tệp khởi chạy thì báo rõ.; mỗi mức nội dung ngoài (A, B, C) có ít nhất một bài thật chạy được trong khung với thanh công cụ; chuyển PDF 30 trang thành 30 slide dưới 30 giây; hẹn giờ, gọi tên ngẫu nhiên, chia nhóm, khen thưởng mỗi thao tác tối đa 2 bấm; điện thoại điều khiển lật trang dưới 1 giây.
 
-### 12b · Quản lớp và lớp học trực tiếp
-1. **Đăng ký buổi dạy (trước giờ):** giáo viên chọn lớp và bài (theo Giáo trình: Unit › bài, hoặc Kho bài) → hệ thống lấy bài giảng và **tài nguyên đi kèm**; giáo viên **thêm tài nguyên** từ kho công ty hoặc từ ngoài (tệp / link). Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, buổi sau dạy bài đó thì có sẵn (tự quyết, mục D). Chia nhóm làm ở bước này, không làm trong giờ.
-2. **Vào lớp bằng QR:** giáo viên bấm "Bắt đầu" → màn chiếu hiện QR và mã lớp; học sinh quét là vào đúng buổi; bài đã **tải trước**; kiểm tự động mạng, mic.
+## Mốc 14 · Lớp học trực tiếp (trước bản 3.0 là 12b)
+> **Bản 3.0:** buổi đã tự sinh từ lịch và lộ trình (mốc 12), không đăng ký từng buổi; không có tải trước. Chi tiết: `SPEC.md` §16.0–§16.2.
+**Mục tiêu:** khi lên lớp, học sinh làm bài trên máy mình, dữ liệu về ngay; giáo viên điều khiển bằng thanh công cụ (mốc 13). Mọi thao tác trong giờ theo luật "một chạm".
+**Làm:**
+1. **Chuẩn bị buổi (trước giờ):** buổi gần nhất hiện trước; hệ thống gợi ý bài theo lộ trình và mở sẵn tài nguyên của lesson; giáo viên **thêm tài nguyên** từ thư viện hoặc từ ngoài (tệp / link), viết ghi chú chuẩn bị, xem nhật ký các buổi gần nhất. Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, hoặc với lớp ("Của lớp"). Chia nhóm làm ở bước này, không làm trong giờ.
+2. **Vào lớp bằng QR:** giáo viên bấm "Bắt đầu" → màn chiếu hiện QR và mã lớp; học sinh quét là vào đúng buổi và **tự được điểm danh**; kiểm tự động mạng, mic.
 3. **Hai màn tách nhau:** màn chiếu chỉ hiện bài (và bảng điểm khi giáo viên bấm chiếu); máy giáo viên hiện thanh công cụ và bảng lớp. Tên học sinh trả lời sai không lên màn chung.
 4. **Chế độ điều khiển** (1 bấm để chuyển): **Theo giáo viên** (máy học sinh hiện đúng slide / Task đang chiếu); **Tự làm** (học sinh làm Task theo tốc độ riêng, trong buổi); **Khóa màn**.
 5. **Bảng lớp:** ai online / mất kết nối, ai đang ở đâu, thanh "đã trả lời 32/40", tỉ lệ đúng từng câu theo thời gian thực; bấm một học sinh xem kết quả làm bài.
@@ -139,20 +161,64 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 10. **Công cụ 1 chạm khác:** gọi tên ngẫu nhiên; chiếu câu trả lời của một học sinh lên màn chung (ẩn tên tùy chọn).
 11. **Sự cố tự xử lý:** học sinh mất mạng, tải lại trang, vào muộn thì tự về đúng chỗ của buổi; máy học sinh giữ câu trả lời và gửi lại; giáo viên không phải dừng lớp.
 12. Mọi tương tác, điểm, khen thưởng ghi thành sự kiện theo chuẩn (mốc 8), gắn buổi dạy và hoạt động.
-**Hoàn thành khi:** từ lúc bấm "Bắt đầu" tới khi 40 học sinh vào buổi dưới 1 phút; buổi 40 học sinh ổn định 45 phút (kiểm tải tự động); chuyển slide tới máy học sinh và câu trả lời tới bảng lớp đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm" (kiểm số bấm); bảng điểm tổng bằng tổng theo hoạt động (kiểm đối chiếu); sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm.
+13. **Điểm danh:** học sinh vào buổi bằng mã / QR thì tự có mặt; giáo viên sửa tay (vắng có phép, không phép, đi muộn); ghi rõ có mặt tại lớp hay từ xa.
+14. **Trạng thái buổi:** chưa dạy → đang dạy → đã dạy; chốt buổi khi xong.
+15. **Dạy thay:** giáo viên dạy thay dạy và nhập buổi được giao, xem nhật ký giảng dạy và hồ sơ học sinh của lớp; quyền mở từ lúc được phân công, đóng 3 ngày sau buổi dạy thay cuối.
+16. **Hình thức buổi:** tại lớp / từ xa / kết hợp; cùng một mã vào dù ở đâu; buổi lưu sẵn link họp (gọi video nằm ngoài app).
+**Hoàn thành khi:** từ lúc bấm "Bắt đầu" tới khi 40 học sinh vào buổi dưới 1 phút; buổi 40 học sinh ổn định 45 phút (kiểm tải tự động); chuyển slide tới máy học sinh và câu trả lời tới bảng lớp đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm" (kiểm số bấm); bảng điểm tổng bằng tổng theo hoạt động (kiểm đối chiếu); sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm.; học sinh vào bằng mã / QR được điểm danh tự động đúng (kiểm tự động); giáo viên dạy thay xem được hồ sơ lớp trong thời hạn quyền và mất quyền sau 3 ngày (kiểm theo vai trò).
 
-## Mốc 13 · Báo cáo buổi dạy
-**Mục tiêu:** sau mỗi buổi, giáo viên biết lớp đã học thế nào để điều chỉnh buổi sau; nhà trường có số liệu đúng và đủ cho phân tích (mốc 17). Báo cáo chỉ lấy từ dữ liệu trong buổi dạy (không có bài về nhà).
+## Mốc 15 · Đánh giá và báo cáo (trước bản 3.0 là mốc 13)
+**Mục tiêu:** sau mỗi buổi, giáo viên biết lớp đã học thế nào để điều chỉnh buổi sau; nhà trường có số liệu đúng và đủ cho phân tích (mốc 17). Báo cáo lấy từ dữ liệu buổi dạy, cộng kết quả bài về nhà do giáo viên ghi (app không giao, không thu bài). Chi tiết: `SPEC.md` §18.
 **Làm:**
 1. **Báo cáo một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời của từng học sinh.
 2. **Theo học sinh:** kết quả qua các buổi trong lớp; học sinh tiến bộ / cần chú ý.
 3. **Theo bài:** cùng một bài dạy ở nhiều lớp (cùng `rev`) thì so được kết quả giữa các lớp.
 4. **Nối với Take note:** từ báo cáo, giáo viên ghi nhanh vào Take note của bài (điều chỉnh cho lần dạy sau).
 5. Xuất Excel; giáo viên chỉ thấy lớp mình, nhà trường thấy theo quyền.
-6. Cổng phụ huynh: ngoài phạm vi (chỉ chừa chỗ trong mô hình dữ liệu).
-**Hoàn thành khi:** số liệu báo cáo khớp dữ liệu sự kiện (kiểm đối chiếu trên buổi dựng sẵn); báo cáo buổi hiện ngay khi giáo viên kết thúc buổi; báo cáo một lớp 40 học sinh mở dưới 2 giây; giáo viên không xem được lớp khác (kiểm theo vai trò).
+6. Cổng phụ huynh và tài khoản phụ huynh: ngoài phạm vi (phụ huynh chỉ là thông tin liên hệ trong hồ sơ học sinh).
+7. **Sổ điểm:** buổi đánh dấu "kiểm tra" có cột điểm từng em; báo cáo unit, giữa kỳ, cuối kỳ lấy điểm từ đây.
+8. **Kết quả bài về nhà:** giáo viên ghi từng em (đã làm / chưa làm, điểm hoặc nhận xét ngắn); LMS riêng tích hợp sau.
+9. **Hồ sơ học sinh, ghi chú, trang tiến bộ:** ghi chú là dòng thời gian chỉ thêm, mỗi mục gắn tên giáo viên và thời gian; trang tiến bộ từng em (chuyên cần, điểm, bài về nhà, khen thưởng, ghi chú) và trang tiến độ lớp theo lộ trình.
+10. **Báo cáo theo mẫu, tự điền:** thư viện mẫu do Học vụ quản; loại: hằng ngày, theo unit, giữa kỳ, cuối kỳ (mỗi nhánh lộ trình có báo cáo riêng), đột xuất; hệ thống nhắc theo mốc đánh dấu trong giáo trình; giữa kỳ và cuối kỳ cần Điều hành xem trước khi gửi.
+11. **Nhận xét hàng loạt và gửi phụ huynh lần lượt:** câu mẫu / thẻ nhận xét áp một lần cho nhiều em rồi sửa riêng; chế độ gửi lần lượt từng em (sao chép văn bản hoặc ảnh dán Zalo, theo số liên hệ trong hồ sơ).
+12. **Cảnh báo sớm trên màn hình Hôm nay:** vắng 2 buổi liền; chưa làm bài về nhà 3 lần; điểm kiểm tra giảm từ 20% trở lên; 4 buổi chưa có nhận xét.
+**Hoàn thành khi:** số liệu báo cáo khớp dữ liệu sự kiện (kiểm đối chiếu trên buổi dựng sẵn); báo cáo buổi hiện ngay khi giáo viên kết thúc buổi; báo cáo một lớp 40 học sinh mở dưới 2 giây; giáo viên không xem được lớp khác (kiểm theo vai trò).; sổ điểm đối chiếu đúng với báo cáo unit / kỳ; báo cáo ngày tự điền đủ (điểm danh, bài đã dạy, kết quả hoạt động) và giáo viên chốt buổi dưới 3 phút; gửi 15 em lần lượt dưới 3 phút; cảnh báo sớm đúng theo 4 ngưỡng trên dữ liệu dựng sẵn; ghi chú không sửa, không xóa được (kiểm).
 
-## Mốc 14 · Ghi lớp học (ghi âm, chụp ảnh)
+## Mốc 16 · Phụ đạo (mới ở bản 3.0)
+**Mục tiêu:** phụ đạo là phiên chạy song song với lớp gốc, dùng lại mô hình buổi, học sinh lấy từ bất kỳ lớp nào trong trường; nội dung lấy học sinh làm trung tâm. Chi tiết: `SPEC.md` §21.
+**Làm:**
+1. **Sổ phụ đạo** mỗi trường (tạo một lần), chứa danh sách đề cử, các phiên và lịch sử; Admin / Điều hành quản nhiều trường xem được nhiều sổ.
+2. **Phiên phụ đạo:** 1 giáo viên của trường, 1 giờ, 1 hình thức (tại lớp / từ xa / kết hợp), 1 mã vào, danh sách học sinh từ bất kỳ lớp nào trong trường; nhiều phiên cùng giờ với giáo viên khác nhau; dùng chung khung trình chiếu, điểm danh, báo cáo như buổi thường.
+3. **Nội dung theo học sinh:** mục tiêu (từ lúc đề cử), tài nguyên, kết quả Đạt / Chưa đạt kèm nhận xét gắn từng em; tài nguyên chung gắn phiên; mạch phụ đạo của một em từ lúc đề cử tới khi Đạt.
+4. **Luồng hằng tuần:** đề cử (ở hồ sơ học sinh hoặc từ cảnh báo sớm, kèm mục tiêu) → Điều hành lập phiên → dạy (phiên hiện trên màn hình Hôm nay) → kết quả vào hồ sơ, trang tiến bộ, báo cáo; mẫu báo cáo phụ đạo gửi phụ huynh; em Chưa đạt tự vào lại danh sách đề cử tuần sau.
+5. **Quyền:** Điều hành lập, sửa, xóa phiên và chỉ định giáo viên; giáo viên dạy phiên dạy, sửa và xem hồ sơ, nhật ký lớp gốc của các em trong phiên (quyền đóng 3 ngày sau phiên); giáo viên chủ nhiệm xem mạch và kết quả của em mình, đề cử em.
+6. **Tiện ích:** chép phiên sang tuần sau; cảnh báo trùng giờ (em hoặc giáo viên bị xếp hai phiên cùng giờ); PIN gắn với học sinh, dùng chung mọi lớp trong trường.
+**Hoàn thành khi:** lập 4 phiên mẫu của một tuần (kể cả hai phiên cùng giờ khác giáo viên, một phiên nhiều em từ 3 lớp) và dạy chạy đúng; học sinh vào bằng mã / QR của phiên với PIN chung toàn trường; kết quả Đạt / Chưa đạt vào mạch phụ đạo và hồ sơ đúng; em Chưa đạt xuất hiện lại trong danh sách đề cử tuần sau; cảnh báo trùng giờ đúng; giáo viên dạy phiên mất quyền xem hồ sơ sau 3 ngày (kiểm theo vai trò); giáo viên chủ nhiệm chỉ thấy mạch của em mình.
+
+## Mốc 17 · Mục game (trước bản 3.0 là mốc 16)
+**Mục tiêu:** một mục game riêng, ngoài bài giảng, đi kèm app; game đồng bộ nội dung với bài theo cách 1 (nội dung riêng của game cho từng bài); giáo viên mở game trong giờ bằng 1 bấm từ thanh công cụ, kết quả vào bảng điểm.
+**Làm:**
+1. **Khung game (giao diện cắm):** mỗi game là một công cụ đăng ký vào thanh công cụ giảng bài (mốc 13). Khung cấp cho game: **nội dung của game cho bài đang dạy**, **lớp** (học sinh, nhóm), **màn** (màn chiếu, máy học sinh), **bảng điểm**, **sự kiện**. Game chỉ việc chơi; không tự quản lớp hay lưu dữ liệu.
+2. **Nội dung game theo bài (cách 1):** mỗi game khai báo **khuôn nội dung** riêng (ví dụ: danh sách từ + ảnh + âm; danh sách câu hỏi + đáp án). Nội dung cho từng bài nạp vào game, gắn với bài (id bài; giữ qua các `rev`). Cách nạp (tự quyết, mục D): **bảng nhập trong mục game** (mỗi dòng một mục) và **nhập từ Excel**, có ảnh / âm lấy từ thư viện tài nguyên.
+3. **Mục game:** danh sách game của app; xem trước; lọc theo bài có nội dung, theo kiểu chơi (màn chiếu / máy học sinh / thi nhóm), theo thời lượng.
+4. **Gắn vào buổi:** game có nội dung cho bài thì **tự vào set của bài** khi buổi được chuẩn bị (mốc 14); giáo viên **tìm thêm** trong mục game (chỉ game có nội dung cho bài hoặc game không cần nội dung bài) rồi đưa vào buổi; game tự thêm gắn với giáo viên + bài như tài nguyên tự thêm.
+5. **Các game của chủ sản phẩm:** mỗi game có bản thiết kế riêng (luật, màn, khuôn nội dung, điểm, thời lượng) do chủ sản phẩm duyệt, rồi mới code; mỗi game một đợt "code".
+6. **Luật "một chạm":** mở game bằng 1 bấm, chơi trọn dưới 5 phút (hoặc theo thiết kế được duyệt); game phát sự kiện theo chuẩn, điểm vào bảng điểm theo hoạt động.
+**Hoàn thành khi:** khung game có kiểm cho đủ 5 thứ cấp cho game; nạp nội dung một bài cho một game bằng Excel đúng (kể cả báo lỗi dòng sai); chọn bài khi đăng ký buổi thì set có đúng các game có nội dung cho bài đó; tìm thêm không hiện game thiếu nội dung cho bài; mở game từ thanh công cụ trong 1 bấm; điểm game hiện đúng trong bảng điểm của buổi; mỗi game có kiểm trình duyệt ở các màn nó dùng.
+Mốc 17 có thể bắt đầu ngay sau mốc 13 với game chỉ dùng màn chiếu; game có máy học sinh và việc gắn vào buổi cần mốc 14. Điểm và khen thưởng của game dùng chung bảng điểm với khen thưởng của thanh công cụ (mốc 13, 14).
+
+## Mốc 18 · Giọng nói và AI (trước bản 3.0 là mốc 15)
+**Mục tiêu:** tăng chất lượng âm và giảm công soạn bằng AI.
+**Làm:**
+1. **Giọng đọc chất lượng cao** từ dịch vụ ngoài: "Tạo" giọng đọc thành tệp lưu vào thư viện (§12.1, hiện là KHUNG).
+2. **Chấm phát âm:** đối tượng / kiểu câu mới: học sinh đọc vào mic máy mình, app chấm độ đúng và chỉ ra âm sai; ghi thành sự kiện.
+3. **AI hỗ trợ soạn:** từ một đoạn văn / bài trong sách / danh sách từ → sinh câu hỏi FreeQuiz, Quiz Card, Task gợi ý; người soạn duyệt trước khi chèn.
+4. **Phiên âm bản ghi lớp** (nếu mốc 19 cho thấy có giá trị): tỉ lệ giáo viên nói / học sinh nói, câu hỏi của giáo viên.
+4b. **AI soạn nháp nhận xét học sinh** (bản 3.0): từ dữ liệu buổi, gợi ý nhận xét; giáo viên duyệt và sửa trước khi lưu.
+5. Chọn nhà cung cấp, ước chi phí, kiểm điều kiện xử lý giọng nói trẻ em.
+**Hoàn thành khi:** chấm phát âm khớp đánh giá của giáo viên ở ít nhất 80 % trường hợp trên bộ mẫu 100 câu đọc; AI sinh bộ câu hỏi từ một bài đọc trong dưới 30 giây và người soạn chèn được bằng một lần duyệt; chi phí mỗi học sinh mỗi tháng nằm trong ngân sách chủ sản phẩm đặt.
+
+## Mốc 19 · Ghi lớp học: ghi âm, chụp ảnh (trước bản 3.0 là mốc 14; để lùi)
 **Mục tiêu:** ghi âm cả tiết khớp với bài, chụp ảnh lớp định kỳ; phục vụ giáo viên tự cải thiện và nhà trường đánh giá, trong khuôn đồng ý và phân quyền.
 **Làm (hai bước):**
 1. **Bước A · Ghi âm:**
@@ -169,38 +235,18 @@ Chia hai phần; **12a làm được trước mốc 11** (chạy cục bộ, dù
 4. **Thời hạn lưu** do trường đặt theo loại (âm, ảnh); quá hạn tự xóa; xóa có ghi nhật ký.
 **Hoàn thành khi:** ghi 45 phút liên tục không mất đoạn, kể cả khi mất mạng 2 phút và khi tải lại trang; nhảy theo slide lệch không quá 2 giây; người không có quyền không mở được bản ghi (kiểm tự động theo vai trò); quá hạn lưu thì bản ghi bị xóa (kiểm với hạn rút ngắn); chưa có đồng ý thì không bật được ghi; ước tính và đo thực tế dung lượng / chi phí mỗi tiết.
 
-## Mốc 15 · Giọng nói và AI
-**Mục tiêu:** tăng chất lượng âm và giảm công soạn bằng AI.
-**Làm:**
-1. **Giọng đọc chất lượng cao** từ dịch vụ ngoài: "Tạo" giọng đọc thành tệp lưu vào thư viện (§12.1, hiện là KHUNG).
-2. **Chấm phát âm:** đối tượng / kiểu câu mới: học sinh đọc vào mic máy mình, app chấm độ đúng và chỉ ra âm sai; ghi thành sự kiện.
-3. **AI hỗ trợ soạn:** từ một đoạn văn / bài trong sách / danh sách từ → sinh câu hỏi FreeQuiz, Quiz Card, Task gợi ý; người soạn duyệt trước khi chèn.
-4. **Phiên âm bản ghi lớp** (nếu mốc 14 cho thấy có giá trị): tỉ lệ giáo viên nói / học sinh nói, câu hỏi của giáo viên.
-5. Chọn nhà cung cấp, ước chi phí, kiểm điều kiện xử lý giọng nói trẻ em.
-**Hoàn thành khi:** chấm phát âm khớp đánh giá của giáo viên ở ít nhất 80 % trường hợp trên bộ mẫu 100 câu đọc; AI sinh bộ câu hỏi từ một bài đọc trong dưới 30 giây và người soạn chèn được bằng một lần duyệt; chi phí mỗi học sinh mỗi tháng nằm trong ngân sách chủ sản phẩm đặt.
-
-## Mốc 16 · Mục game
-**Mục tiêu:** một mục game riêng, ngoài bài giảng, đi kèm app; game đồng bộ nội dung với bài theo cách 1 (nội dung riêng của game cho từng bài); giáo viên mở game trong giờ bằng 1 bấm từ thanh công cụ, kết quả vào bảng điểm.
-**Làm:**
-1. **Khung game (giao diện cắm):** mỗi game là một công cụ đăng ký vào thanh công cụ giảng bài (12a). Khung cấp cho game: **nội dung của game cho bài đang dạy**, **lớp** (học sinh, nhóm), **màn** (màn chiếu, máy học sinh), **bảng điểm**, **sự kiện**. Game chỉ việc chơi; không tự quản lớp hay lưu dữ liệu.
-2. **Nội dung game theo bài (cách 1):** mỗi game khai báo **khuôn nội dung** riêng (ví dụ: danh sách từ + ảnh + âm; danh sách câu hỏi + đáp án). Nội dung cho từng bài nạp vào game, gắn với bài (id bài; giữ qua các `rev`). Cách nạp (tự quyết, mục D): **bảng nhập trong mục game** (mỗi dòng một mục) và **nhập từ Excel**, có ảnh / âm lấy từ thư viện tài nguyên.
-3. **Mục game:** danh sách game của app; xem trước; lọc theo bài có nội dung, theo kiểu chơi (màn chiếu / máy học sinh / thi nhóm), theo thời lượng.
-4. **Gắn vào buổi:** game có nội dung cho bài thì **tự vào set của bài** khi giáo viên đăng ký buổi (12b); giáo viên **tìm thêm** trong mục game (chỉ game có nội dung cho bài hoặc game không cần nội dung bài) rồi đưa vào buổi; game tự thêm gắn với giáo viên + bài như tài nguyên tự thêm.
-5. **Các game của chủ sản phẩm:** mỗi game có bản thiết kế riêng (luật, màn, khuôn nội dung, điểm, thời lượng) do chủ sản phẩm duyệt, rồi mới code; mỗi game một đợt "code".
-6. **Luật "một chạm":** mở game bằng 1 bấm, chơi trọn dưới 5 phút (hoặc theo thiết kế được duyệt); game phát sự kiện theo chuẩn, điểm vào bảng điểm theo hoạt động.
-**Hoàn thành khi:** khung game có kiểm cho đủ 5 thứ cấp cho game; nạp nội dung một bài cho một game bằng Excel đúng (kể cả báo lỗi dòng sai); chọn bài khi đăng ký buổi thì set có đúng các game có nội dung cho bài đó; tìm thêm không hiện game thiếu nội dung cho bài; mở game từ thanh công cụ trong 1 bấm; điểm game hiện đúng trong bảng điểm của buổi; mỗi game có kiểm trình duyệt ở các màn nó dùng.
-Mốc 16 có thể bắt đầu ngay sau 12a với game chỉ dùng màn chiếu; game có máy học sinh và việc gắn vào buổi cần 12b.
-
-## Mốc 17 · Phân tích chất lượng (làm sau)
+## Mốc 20 · Phân tích chất lượng (làm sau; trước bản 3.0 là mốc 17)
 **Mục tiêu:** dùng dữ liệu đã thu để đánh giá chất lượng lớp, giáo viên, học sinh.
-**Làm (sẽ chi tiết khi tới mốc):** bảng chỉ số cho trường / khối / lớp / giáo viên / học sinh; xu hướng theo thời gian; cảnh báo học sinh cần hỗ trợ; liên hệ giữa cách dạy (từ bản ghi) và kết quả học (từ sự kiện); giáo viên xem chỉ số của mình trước khi nhà trường xem.
+**Làm (sẽ chi tiết khi tới mốc):** bảng chỉ số cho trường / khối / lớp / giáo viên / học sinh; xu hướng theo thời gian; (cảnh báo sớm đã làm ở mốc 15); liên hệ giữa cách dạy (từ bản ghi) và kết quả học (từ sự kiện); giáo viên xem chỉ số của mình trước khi nhà trường xem.
 **Hoàn thành khi:** chủ sản phẩm và trường duyệt bộ chỉ số; số liệu tính lại được từ nhật ký sự kiện gốc.
 
 ---
 
 ## Thứ tự phụ thuộc
-0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 (mốc 4 làm song song với mốc 3 được nếu có hai người).
-Có thể làm song song khi có thêm người: 15 (giọng đọc, AI soạn) sau 10; 16 sau 12a (game trên màn chiếu) và 12b (game có máy học sinh); 13 và 14 làm song song được sau 12. **12a** chỉ cần mốc 9 (không cần máy chủ), có thể làm sớm để giáo viên dùng ngay. Mốc 14 cần 11 (đồng ý, phân quyền) và 12 (buổi dạy).
+0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 (mốc 4 làm song song với mốc 3 được nếu có hai người).
+Từ bản 3.0: **12 (tổ chức và vận hành) là nền của 14–16**. **13 (khung trình chiếu)** chỉ cần mốc 9 cho phần chạy cục bộ nên có thể làm sớm; phần điện thoại điều khiển và "một chạm vào dạy" cần 11–12. 14 cần 11–13; 15 cần 12–14; 16 cần 12–15 (dùng lại buổi và báo cáo). 17 (game) sau 13 (game trên màn chiếu) và 14 (game có máy học sinh); 18 (giọng nói, AI) sau 10, phần AI nhận xét sau 15; 19 (ghi lớp) cần 11 (đồng ý, phân quyền) và 14 (buổi dạy), làm song song được với 15, 16; 20 (phân tích) làm sau cùng.
+
+**Bảng đổi số mốc (bản 3.0):** 12a → 13; 12b → 14; 13 → 15; 14 → 19; 15 → 18; 16 → 17; 17 → 20; mốc 12 và 16 là mốc mới.
 
 ## Khi gặp điều đặc tả chưa nói
 Chọn phương án đơn giản nhất nhất quán với §1 (nguyên tắc), ghi vào `docs/NHAT-KY.md` mục "Tự quyết" kèm lý do, và hỏi lại chủ sản phẩm ở lần duyệt mốc. Không tự thêm tính năng ngoài đặc tả.

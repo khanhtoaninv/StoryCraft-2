@@ -5,30 +5,30 @@
 
 ## Bàn giao
 - **Phiên bản app:** `0.11.10` (mốc 11 đợt 1–9 + sửa 2 lỗi tự kiểm, chưa chạy test). Test `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
-- **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–9 đã code (`0.11.1`, `0.11.4`, `0.11.6`, `0.11.8`, `0.11.9`). Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.9.
-- **Việc gần nhất (phiên 41):** đợt 1–7 (API v1, đăng nhập, quản trị trường, học sinh, bài giảng trên máy chủ, mất mạng, R2, Kho bài, Giáo trình, Mẫu, Take note, Storyline). Đợt 8 + 9 `0.11.9`: màn "Đưa dữ liệu trên máy lên tài khoản" (`#/dua-len`), Đồng ý theo lớp (thiếu đồng ý tương tác → `actor = anon`), nhật ký truy cập; môi trường `[env.thu]` / `[env.that]`, sao lưu hằng tuần (R2 `backup/` + bucket dự phòng), khôi phục một trường (bảo trì → nạp → kiểm chéo R2), lệnh `npm run van-hanh`. Chi tiết: `LICH-SU.md` "Đợt 0.11.9", "Đợt 0.11.8", "Đợt 0.11.6", "Đợt 0.11.1–0.11.4"; vận hành `docs/VAN-HANH.md`.
+- **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–9 đã code; từ bản 3.0 **chỉ duyệt phần nền** (máy chủ, đăng nhập, cách ly trường, đồng bộ, R2, sao lưu). `SPEC.md` **bản 3.0** (23/11/2026), `KIEN-TRUC.md` bản 2 + mục 12 (đề nghị bản 3.0, chờ duyệt).
+- **Việc gần nhất (phiên 42, chỉ tài liệu):** thảo luận mô hình vận hành (Claude Doc `https://claude.ai/artifact/7efqo9X6FP86afeytmngKw`, tab "Mô hình vận hành (mới)", rev 24), đối chiếu với mốc 11, rồi sửa `SPEC.md` 3.0, `KE-HOACH-DUNG.md` (mốc 11 thu hẹp; mốc 12 Tổ chức và vận hành; 13 Khung trình chiếu; 14 Lớp trực tiếp; 15 Đánh giá và báo cáo; 16 Phụ đạo; 17 Game; 18 Giọng nói và AI; 19 Ghi lớp; 20 Phân tích), `KIEN-TRUC.md` mục 12. Chi tiết: `LICH-SU.md` "Mô hình vận hành bản 3.0".
+- Quyết định mới: **không dạy khi mất mạng, bỏ tải trước buổi**; 5 vai trò (Admin, Học vụ, Điều hành, Giáo viên, Học sinh); thư viện chung; buổi theo kế hoạch tự sinh từ lộ trình; phụ đạo là sổ + phiên.
 
 ## Việc dở dang (bước kế tiếp)
-0. (Đã xong) test `0.11.9` đạt. Theo dõi ca `m2-editor` Ctrl C/V/D/X chập chờn (lần này không lỗi).
-1. Cần tài khoản Cloudflare (người dùng, Q8): một lần triển khai Thử và diễn tập khôi phục (`VAN-HANH.md` mục 6, 7; ghi `KIEM-THU-TAY.md`); kiểm lại giá / giới hạn (`KIEN-TRUC.md` mục 10) và khôi phục theo thời điểm của Durable Object.
-2. Duyệt mốc 11 (xem "Chờ duyệt"), rồi mốc 12.
-3. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code.
-4. Còn chưa làm: P9 (mốc 12), danh sách lồng `DocBlock` (K29), K32. Hạn chế 0.7.32 giữ nguyên.
+1. **Duyệt `KIEN-TRUC.md` mục 12** (K11–K16), rồi mở mốc 12: viết `docs/DE-XUAT-KE-HOACH-MOC-12.md` (chia đợt, thước đo), chưa code.
+2. **Kiểm tay mốc 11 chỉ phần nền** (`docs/KIEM-TAY-MOC-11.md`: mục A, E, G, H, I, J, L); chạy test `0.11.10` (chưa chạy).
+3. Cần tài khoản Cloudflare (Q8): triển khai Thử, diễn tập khôi phục (`VAN-HANH.md` 6, 7); kiểm lại giá / giới hạn (`KIEN-TRUC.md` mục 10).
+4. Còn mở: mẫu báo cáo chi tiết từng loại, bộ khởi đầu (một giáo trình mẫu, nhập học sinh và lịch từ Excel), dạy thử 1–2 giáo viên sau khi xong khung trình chiếu và điểm danh.
+5. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code. Chưa làm: danh sách lồng `DocBlock` (K29), K32.
 
 ## Chờ duyệt
-- **Đợt 0.11.9:** đề nghị sửa đặc tả đã được duyệt và áp vào SPEC §20, §11.1 (bản 2.9) và KIEN-TRUC 4.3 / 7.1 / 7.3 / 9.2 / 9.3. Còn chờ duyệt: 14 tự quyết (một số phiên bản cho hai đợt, đồng ý theo lớp + một dòng nhật ký mỗi lần ghi, bằng chứng là chữ, `anon` do máy chủ quyết, quyền `consent.status`, thao tác ghi nhật ký, đưa lên không ghi đè, sao lưu JSON, khôi phục giữ nhật ký / khớp mã lớp / lấy lại tệp từ bucket dự phòng, chưa có hạn giữ bản sao lưu…) và đề nghị sửa KIEN-TRUC 4.3 / 7.1 / 7.3 / 9.2 / 9.3, SPEC §20, §11.1. Xem `LICH-SU.md`.
-- **Đợt 0.11.8:** 10 tự quyết (ai sửa Giáo trình, ai chia sẻ mẫu, Bản mới chỉ chủ bài, Storyline bảng riêng / xóa hẳn / khung cô lập / giới hạn cỡ, Take note theo bài…) và đề nghị sửa KIEN-TRUC 4.2 / 7.1, SPEC §16c, §11.3.
-- **Đợt 0.11.6:** 10 tự quyết và đề nghị sửa §11.1, §11.2. **Đợt 0.11.1–0.11.4:** 14 tự quyết và đề nghị sửa §15, §8.1 / §9. Xem `LICH-SU.md`.
-- Hỏi lại khi duyệt mốc 11: Q4–Q10 (tự quyết theo đề xuất), K1′.
+- **Mô hình vận hành bản 3.0:** `KIEN-TRUC.md` mục 12 (K11–K16: thư viện chung và "Của tôi" ở `sys`; Học vụ là cờ trên `users`; mã vào là mã của buổi; `students` không gắn một lớp; ghi chú chỉ thêm, hạn sửa 3 ngày; mạch phụ đạo suy ra từ phiên) và số mốc mới. `SPEC.md` 3.0 đã được duyệt sửa.
+- **Mốc 11:** đợt 0.11.9 (14 tự quyết), 0.11.8 (10), 0.11.6 (10), 0.11.1–0.11.4 (14) và đề nghị sửa KIEN-TRUC 4.2, 4.3, 7.1, 7.3, 9.2, 9.3. Hỏi lại khi duyệt: Q4–Q10, K1′. Xem `LICH-SU.md`.
+- **0.11.10:** sửa quyền `consent.status` trong `PERMS` và màn học sinh trên điện thoại (chưa chạy test).
 
 ## Thảo luận chưa chốt
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa các câu.
-- Đồng hồ vào công cụ Trình chiếu; gợi ý từng câu của Task chung; Game ở mốc 16; Worksheet là repo riêng.
+- Đồng hồ vào công cụ Trình chiếu; gợi ý từng câu của Task chung; Game (mốc 17); Worksheet là repo riêng.
 - Hạn giữ bản sao lưu (đang giữ mãi); khôi phục cả `sys` (đang chỉ có tệp).
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–41 chưa so rev (phiên 41: doc không đọc được từ tài khoản này).
+- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–42 chưa so rev.
 
 ## Git
-- Phiên 41: nhánh `claude/admiring-ritchie-oiic6u` đã đẩy và gộp vào `main` (gồm 0.11.9, test đạt, sửa đặc tả bản 2.9). Phiên sau mở từ `main`.
+- Nhánh `claude/prepare-test-doc-milestone-11-5kka40`: các commit phiên 42 (`ee62515` mã 0.11.10, `7e1c0d3` kế hoạch kiểm tay, sửa đặc tả 3.0 và cập nhật tài liệu) **chưa đẩy**; đẩy và gộp `main` khi người dùng nói "đẩy git" hoặc "đóng phiên".

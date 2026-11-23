@@ -2,6 +2,22 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Mô hình vận hành bản 3.0 và đặc tả bản 3.0 (phiên 42, 23/11/2026; chỉ tài liệu, không code, `version` giữ `0.11.10`; chưa chạy test)
+Nguồn: thảo luận với người dùng ngày 23/11/2026, ghi ở Claude Doc (`https://claude.ai/artifact/7efqo9X6FP86afeytmngKw`, tab "Mô hình vận hành (mới)", rev 24). Người dùng duyệt sửa đặc tả và lệnh cập nhật các tệp liên quan ("đồng ý cho sửa đặc tả", "đồng ý, cập nhật và đồng bộ tất cả").
+- **Đã sửa:** `SPEC.md` bản 2.9 → **3.0** (§0, §10.3, §11.1, §11.3, §11.5, §11.6, §15, §16.0 mới, §16.1, §16.2, §18, §21 mới); `KE-HOACH-DUNG.md` (mốc 11 thu hẹp, mốc 12 và 16 mới, đổi số mốc, nguyên tắc "không dạy khi mất mạng", thứ tự phụ thuộc); `KIEN-TRUC.md` (mục 12 mới, đổi số mốc); ghi chú đầu `DE-XUAT-KE-HOACH-MOC-11.md` và `KIEM-TAY-MOC-11.md`.
+- **Đổi số mốc:** 12a → 13; 12b → 14; 13 → 15; 14 → 19; 15 → 18; 16 → 17; 17 → 20; mốc 12 (Tổ chức và vận hành) và 16 (Phụ đạo) là mốc mới. Số trong mã, bình luận và nhật ký cũ không đổi.
+- **Mốc 11:** chỉ duyệt phần nền (máy chủ, kho theo trường, cách ly, đăng nhập, đồng bộ, R2, sao lưu). Phần vai trò, quản trị trường, Kho bài / Giáo trình theo trường làm lại ở mốc 12.
+- **Đối chiếu app hiện tại (mức hợp):** mốc 11 khoảng 6/10 (nền hợp khoảng 90%, tổ chức / vai trò / buổi hợp khoảng 40%). Lệch chính: vai trò trong `server/src/can.ts` (`school_admin`, `author`) thành Học vụ / Điều hành; `courses`, `curricula` nằm trong kho từng trường nên phải lên thư viện chung; `students.class_id` và mã lớp cố định; `sessions` chỉ có buổi đã bắt đầu.
+- **Người dùng đã chốt:** 5 vai trò (Admin, Học vụ, Điều hành, Giáo viên, Học sinh); một thư viện chung; ba tầng tài nguyên; buổi là đơn vị vận hành; dạy thay có hạn 3 ngày; bài về nhà chỉ ghi kết quả; khen thưởng là gamification; báo nghỉ ngoài app; khung trình chiếu chung 3 mức; phụ đạo (sổ + phiên); **không dạy khi mất mạng, bỏ tải trước buổi**; ngưỡng cảnh báo sớm (vắng 2 buổi liền, chưa làm bài về nhà 3 lần, điểm giảm từ 20%, 4 buổi chưa có nhận xét); kiểm tay mốc 11 chỉ phần nền.
+- **Tự quyết (hỏi lại khi duyệt):**
+  - T1–T12 và Q1–Q6 của Claude Doc: người dùng đã đồng ý toàn bộ (23/11/2026).
+  - Thứ tự mốc mới và số mốc (bảng đổi số ở trên); gom cảnh báo sớm từ mốc 17 cũ về mốc 15; AI soạn nháp nhận xét vào mốc 18.
+  - `KIEN-TRUC.md` mục 12 (K11–K16): thư viện chung và "Của tôi" ở D1 `sys`; Học vụ là cờ trên `users`; mã vào là mã của buổi (đổi K5); `students` không gắn một lớp (`student_classes`, `session_students`); ghi chú chỉ thêm, hạn sửa 3 ngày; mạch phụ đạo suy ra từ phiên.
+  - Phụ đạo: mỗi trường một sổ; PIN dùng chung toàn trường; mọi phiên có thể tại lớp / từ xa / kết hợp.
+  - Chờ người dùng: **duyệt `KIEN-TRUC.md` mục 12**.
+- **Đề nghị sửa đặc tả:** đã **áp vào `SPEC.md` bản 3.0** theo duyệt của người dùng. Còn mở: mẫu báo cáo chi tiết từng loại, bộ khởi đầu (một giáo trình mẫu, nhập từ Excel), dạy thử với 1–2 giáo viên.
+- Test: chưa chạy (chỉ tài liệu; `src/process.test.ts` 4/4 đạt khi kiểm khớp tài liệu).
+
 ## Đợt 0.11.10: sửa hai lỗi tìm thấy khi tự kiểm mốc 11 (phiên 42, 23/11/2026; lệnh "code sửa cả hai lỗi"; ĐÃ CODE; CHƯA CHẠY TEST)
 Nguồn: tự kiểm bằng code và ảnh chụp (đơn vị 766/766, máy chủ 69/71, trình duyệt mốc 11 36/36) ngày 23/11/2026.
 - **Lỗi 1 (kiểm máy chủ `m11-quyen` đỏ 2 ca):** commit `6919809` thêm hàng "Xem trạng thái đồng ý (`consent.status`)" vào bảng 7.1 của `KIEN-TRUC.md` nhưng `can.ts` giữ quyền này ở `EXTRA`. Đã đưa `consent.status` vào `Action` và `PERMS` (đúng thứ tự bảng, ô `none, T, none, L, none`), bỏ khỏi `EXTRA`; `m11-quyen.test.ts` hiểu thêm hai ô chữ "T (kèm bằng chứng)", "L (chỉ có / không)". Quyền thật không đổi.
@@ -2048,6 +2064,7 @@ Hàng 2 ô khác 2 cột; công tắc Xuống dòng; khung nội dung `box`; "gi
 9. **Icon quick menu (ý kiến 18):** thêm trường `icon` cho nút quick menu; nút có icon chỉ hiện icon, tên đầy đủ ở chú thích và tên đọc. Đợt này gắn icon cho: Sửa chữ, Đổi ảnh, Tải âm đọc, Tải âm theo hình, Tải lên (media), Mở khóa. Nút có "▾" (Căn, Màu…) và nút khó biểu diễn giữ chữ.
 
 ## Đề nghị sửa đặc tả
+- **Phiên 42 (23/11/2026), mô hình vận hành; người dùng duyệt; ĐÃ GHI vào `SPEC.md` bản 3.0** (§0.1–0.5, §10.3, §11.1, §11.3, §11.5, §11.6, §15, §16.0–16.2, §18, §21): vai trò Admin / Học vụ / Điều hành / Giáo viên / Học sinh; thư viện chung và ba tầng tài nguyên; lớp, lộ trình nhiều nhánh, buổi theo kế hoạch; điểm danh tự động, dạy thay 3 ngày; khung trình chiếu chung 3 mức; sổ điểm, bài về nhà chỉ ghi kết quả, báo cáo theo mẫu, cảnh báo sớm; phụ đạo; bỏ tải trước và dạy khi mất mạng. Chi tiết ở mục "Mô hình vận hành bản 3.0" đầu tệp.
 - **Phiên 38 (21/11/2026), chuẩn hóa chữ bài giảng; người dùng duyệt; **đã ghi vào `SPEC.md` bản 2.6 (§3, 4.3, 5.1, 5.3, 6.5, 6.11, 6.12, 7.2, 7.3, 7.5 mới, 8.5, 8.9, 13)**; chưa code.** Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`.
   - **§1.3 / §7.2 (token mới `type`):** thang chữ theo vai trò: `type.base` (cỡ gốc 32 / 40 / 48 / 56, **mặc định 32**), mỗi vai trò có hệ số, α (co phi tuyến), sàn, đậm, khoảng dòng, khoảng cách chữ; 9 vai trò: Tiêu đề lớn / Số lớn, Tiêu đề 1, 2, 3, Nhấn, Thân, Lệnh, Nhãn / Nút, Phụ. Cài đặt theme có ô Cỡ gốc và gợi ý "Phòng học" (AVIXA DISCAS: phần tử ≥ người xa nhất ÷ 200), chỉ gợi ý.
   - **§3 Text, Nút:** cỡ chữ chọn theo **vai trò** (`style.role`, thêm "Tự do") thay bậc S / M / L / XL khi course dùng thang mới; số px riêng vẫn là chỉnh riêng. Nút và chữ trên Hình theo **khối chứa** (bậc lớn nhất ≤ 0,45 chiều cao khối và vừa bề ngang; anh em cùng cỡ). Nhãn trong dòng giữ theo chữ quanh nó.
@@ -2184,6 +2201,8 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - **Hệ quả cần ghi:** dữ liệu `config.note.body` và `script` lưu theo cùng định dạng văn bản có định dạng (thẻ cố định như Text, thêm khối media); cần chốt khóa lưu khối media trong `body` khi code (đề nghị: thẻ `<figure data-kind data-src>` với `asset:…` hoặc link).
 
 ## Lịch sử
+- 23/11/2026: đặc tả bản 3.0, mô hình vận hành mới; `KE-HOACH-DUNG.md`, `KIEN-TRUC.md` mục 12 cập nhật; đổi số mốc 12–20 (phiên 42; chỉ tài liệu). Test: chưa chạy.
+- 23/11/2026: 0.11.10, sửa quyền `consent.status` trong bảng quyền và màn học sinh trên điện thoại (phiên 42). Test: chưa chạy.
 - 22/11/2026: 0.11.8, mốc 11 đợt 7 (Kho bài, Giáo trình, Mẫu, Take note, Storyline theo trường). Test: đạt 757/757, 58/58, 660/660.
 - 22/11/2026: 0.11.9, mốc 11 đợt 8 + 9 (đưa dữ liệu lên, Đồng ý, nhật ký truy cập, môi trường, sao lưu, khôi phục). Test: chưa chạy.
 - 12/11/2026: đổi quy trình làm việc trong `CLAUDE.md` thành ba lệnh mở phiên / code / đóng phiên; chưa code.

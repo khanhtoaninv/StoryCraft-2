@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống StoryCraft · bản 2
 
+**Bản 3.0 (23/11/2026, đề nghị; chờ duyệt):** thêm mục 12 (mô hình dữ liệu, danh tính, phân quyền theo mô hình vận hành mới, làm ở mốc 12). Các mục 4, 6, 7.1 dưới đây vẫn là bản 2 đã duyệt và đang chạy; mục 12 ghi đè phần nào khi được duyệt. Số mốc trong tệp đã đổi theo `KE-HOACH-DUNG.md` bản 3.0.
+
 **Trạng thái:** bản 2, **đã duyệt** (22/11/2026, phiên 41; phần A của mốc 11). Bản 1 đã duyệt 18/11/2026 (mốc 8). Bản 2 chỉ thay: K1 → **K1′** (mục 2, 4.2), thêm bảng `templates`, `auth_sessions`, `invites` (4.1, 4.2), mục 6.3 (tạo tài khoản đầu), mục 9.4 (chạy trên PC), K9–K10 (mục 11). Phần còn lại giữ nguyên bản 1. Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
 **Căn cứ:**
 - `KE-HOACH-DUNG.md` mốc 8.
@@ -20,7 +22,7 @@
   - ranh giới mã nguồn
 - Không thuộc tệp này:
   - giao diện (theo `SPEC.md`)
-  - chi tiết báo cáo (mốc 13), ghi lớp (mốc 14), AI (mốc 15)
+  - chi tiết báo cáo (mốc 15), ghi lớp (mốc 19), AI (mốc 18)
 
 ## 2. Hạ tầng
 
@@ -43,7 +45,7 @@
 | **Worker `api`** | Mọi yêu cầu HTTP; nâng lên WebSocket cho phòng | Một cửa duy nhất cho xác thực và phân quyền |
 | **D1 `sys`** | Trường, người dùng, thành viên, kho công ty, game, nội dung game | Dữ liệu dùng chung giữa các trường, nhỏ |
 | **DO `SchoolDb` (SQLite, mỗi trường một)**, tên cũ "D1 `sch_<trường>`" | Mọi dữ liệu của một trường (lớp, học sinh, bài, buổi, kết quả tổng hợp, note, đồng ý, nhật ký truy cập) | Mỗi trường một cơ sở dữ liệu nên không chạm giới hạn 10 GB / cơ sở dữ liệu. Tách quyền theo trường tự nhiên. Xóa / xuất dữ liệu một trường dễ. Tối đa 100.000 cơ sở dữ liệu là đủ |
-| **R2** | Tài nguyên (ảnh, âm, video), bài theo `rev`, nhật ký sự kiện thô, bản ghi lớp (mốc 14) | Rẻ, không tính phí tải ra, tệp lớn |
+| **R2** | Tài nguyên (ảnh, âm, video), bài theo `rev`, nhật ký sự kiện thô, bản ghi lớp (mốc 19) | Rẻ, không tính phí tải ra, tệp lớn |
 | **DO `LiveRoom`** | Một buổi dạy trực tiếp | Một nơi duy nhất giữ trạng thái buổi; WebSocket ngủ đông khi rảnh nên không tốn tiền |
 | **DO `CourseLock`** | Khóa bài khi đang có người sửa (Q4) | Khóa cần một nơi duy nhất, nhất quán |
 
@@ -53,7 +55,7 @@
   - Vẫn giữ mục đích của K1: mỗi trường một cơ sở dữ liệu riêng (không chạm giới hạn dung lượng một cơ sở dữ liệu khi có nhiều trường, cách ly quyền tự nhiên, xuất / xóa dữ liệu một trường dễ).
   - Durable Object đã có trong bản thử (`LiveRoom`) và chạy trên Miniflare nên **clone về PC chạy được, không cần tài khoản Cloudflare** (mục 9.4).
   - Dùng chung câu lệnh SQL và tệp di chuyển với D1; mọi truy cập đi qua `schoolDb(schoolId)`, nên nếu sau này đổi sang D1 thì không sửa chỗ khác.
-- **Đổi lại:** truy vấn chéo trường (mốc 17) phải gọi từng Durable Object rồi gộp. Giới hạn dung lượng một Durable Object SQLite phải kiểm lại trước khi chạy thật (số nháp ở mục 10 giữ nguyên; D1 `sch_<trường>` ở các mục sau nay đọc là "kho SQLite của trường").
+- **Đổi lại:** truy vấn chéo trường (mốc 20) phải gọi từng Durable Object rồi gộp. Giới hạn dung lượng một Durable Object SQLite phải kiểm lại trước khi chạy thật (số nháp ở mục 10 giữ nguyên; D1 `sch_<trường>` ở các mục sau nay đọc là "kho SQLite của trường").
 - Giữ lại hậu quả của K1: khi nhiều trường lớn, kiểm lại ước 2–3 GB / trường / năm với giới hạn của kho SQLite.
 
 ## 3. Ba ứng dụng, một mã nguồn
@@ -72,8 +74,8 @@
 | `src/player` | Chạy bài (runtime) | `core`, `lecture` |
 | `src/ui` | Thành phần UI của app | — |
 | `src/app` | Trình soạn | Tất cả trừ `teach`, `learn` |
-| `src/teach` (mốc 12) | Màn dạy | `core`, `lecture`, `player`, `ui` |
-| `src/learn` (mốc 12) | Màn học | `core`, `lecture`, `player`, `ui` |
+| `src/teach` (mốc 13, 14) | Màn dạy | `core`, `lecture`, `player`, `ui` |
+| `src/learn` (mốc 14) | Màn học | `core`, `lecture`, `player`, `ui` |
 | `server/` (mốc 8) | Worker, Durable Object | `src/core` (kiểm khuôn, áp gói thay đổi), không import giao diện |
 
 - Kiểm ranh giới: đợt 2 thêm kiểm "`src/player`, `src/lecture` không import `src/app`". Mốc 12 mở rộng cho `teach`, `learn`.
@@ -125,7 +127,7 @@
 | Tài nguyên | `assets/<sha256>` | Đặt tên theo băm nội dung nên dùng chung khi trùng. Không đổi, không ghi đè |
 | Bài theo `rev` | `courses/<trường>/<courseId>/<rev>.json` | Bản chụp đầy đủ. `rev` đã "Hoàn thành" thì không đổi nữa |
 | Nhật ký thô | `events/<trường>/<năm học>/<sessionId>.ndjson.gz` | Một tệp mỗi buổi, ghi khi buổi kết thúc. Chỉ ghi thêm |
-| Bản ghi lớp (mốc 14) | `rec/<trường>/<sessionId>/…` | Thiết kế ở mốc 14 |
+| Bản ghi lớp (mốc 19) | `rec/<trường>/<sessionId>/…` | Thiết kế ở mốc 19 |
 | Sao lưu (mốc 11 đợt 9) | `backup/<lúc>/sch/<trường>.json`, `backup/<lúc>/sys.json` | Mỗi lần sao lưu một bộ; `sys.json` bỏ bảng `auth_sessions`. Chỉ ghi thêm |
 
 **Tài nguyên trong dữ liệu course** (chỗ hở H2 của kế hoạch):
@@ -208,7 +210,7 @@ Phạm vi: **T** = cả trường, **L** = lớp mình dạy, **M** = của mìn
 | Xem báo cáo tổng hợp | Chỉ số ẩn danh nhiều trường | T | — | L | — |
 | Ghi nhận đồng ý | — | T | — | — | — |
 | Xem trạng thái đồng ý (`consent.status`) | — | T (kèm bằng chứng) | — | L (chỉ có / không) | — |
-| Mở bản ghi lớp (mốc 14) | — | T, theo quy trình trường, ghi nhật ký | — | M | — |
+| Mở bản ghi lớp (mốc 19) | — | T, theo quy trình trường, ghi nhật ký | — | M | — |
 | Xem nhật ký truy cập | — | T | — | Phần nói về mình | — |
 | Kho công ty, nội dung game | Có | Xem | Xem | Xem | — |
 | Take note | — | — | M | M | — |
@@ -236,12 +238,12 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 | Take note | Ghi chú của giáo viên | Chỉ chủ note | Tới khi chủ note xóa, hoặc tài khoản bị xóa |
 | Đồng ý | Ai, loại gì, khi nào, ai ghi | Quản trị trường | Hết hiệu lực + 5 năm (để chứng minh khi cần) |
 | Nhật ký truy cập | Ai xem / xuất / xóa gì, khi nào | Quản trị trường; người liên quan | 5 năm |
-| Bản ghi âm, ảnh lớp (mốc 14) | Âm, ảnh | §19 | Trường đặt (mục D) |
+| Bản ghi âm, ảnh lớp (mốc 19) | Âm, ảnh | §19 | Trường đặt (mục D) |
 | Nhật ký cục bộ trên máy (trước mốc 11) | Như sự kiện thô, `actor = local` | Chỉ máy đó | 90 ngày |
 
 ### 7.4 Đồng ý
 - Thiếu đồng ý loại `interaction` cho một học sinh thì máy học sinh vẫn chạy bài, nhưng sự kiện gửi lên mang `actor = "anon"`, không gắn với học sinh.
-- Thiếu `audio` / `photo` thì không bật được ghi lớp (mốc 14).
+- Thiếu `audio` / `photo` thì không bật được ghi lớp (mốc 19).
 
 ### 7.5 Vị trí lưu
 - Cloudflare không cam kết lưu dữ liệu tại Việt Nam.
@@ -344,7 +346,7 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 **Kết luận nháp:**
 - Chi phí hạ tầng **không phải rủi ro**: khoảng $5–6 / trường / tháng ở quy mô nhỏ, giảm dần trên mỗi trường khi đông lên.
 - Phần đắt nhất về lâu dài là **D1 lưu trữ**. Giữ đúng hạn lưu (7.3) là cách giữ chi phí.
-- **Ghi lớp ở mốc 14** chưa tính ở trên. Ước tham khảo: âm 45 phút ở 24 kbps ≈ 8 MB / buổi → khoảng 14 GB / tháng / trường → R2 thêm khoảng $0,2 / tháng, tăng dần theo hạn lưu.
+- **Ghi lớp ở mốc 19** chưa tính ở trên. Ước tham khảo: âm 45 phút ở 24 kbps ≈ 8 MB / buổi → khoảng 14 GB / tháng / trường → R2 thêm khoảng $0,2 / tháng, tăng dần theo hạn lưu.
 
 ### 10.4 Điều ngoài Cloudflare cần lưu ý
 - **Mạng của trường:** 30 máy cùng tải bài khoảng 10 MB đầu giờ ≈ 300 MB trong vài phút. Đây là lý do §11.1 yêu cầu **tải trước** khi dạy. Mốc 12 phải đo trên mạng trường thật.
@@ -352,7 +354,7 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 
 ### 10.5 Số đo thật (mốc 8, 18/11/2026)
 
-Đo trên máy kiểm (`wrangler dev`, Miniflare). Chứng minh **thiết kế**, chưa phải số trên mạng trường: mốc 12 đo lại sau khi đưa lên Cloudflare.
+Đo trên máy kiểm (`wrangler dev`, Miniflare). Chứng minh **thiết kế**, chưa phải số trên mạng trường: mốc 14 đo lại sau khi đưa lên Cloudflare.
 
 | Đại lượng | Số đo | Nguồn | So với bảng nháp |
 |---|---|---|---|
@@ -398,3 +400,80 @@ Kết luận: số 12 GB / năm vẫn là **trần an toàn**. Số đo cho th�
 - Durable Objects, WebSocket: https://developers.cloudflare.com/durable-objects/best-practices/websockets/
 - R2, giá: https://developers.cloudflare.com/r2/pricing/
 - Workers, giá: https://developers.cloudflare.com/workers/platform/pricing/
+
+## 12. Bản 3.0: mô hình vận hành (đề nghị, làm ở mốc 12; chờ duyệt)
+Căn cứ: `SPEC.md` bản 3.0 §11.3–11.6, §15, §16.0, §18, §21. Mục 12 chỉ nêu **phần khác** bản 2; phần không nêu giữ nguyên (đồng bộ bài, R2, `LiveRoom`, sao lưu, đồng ý).
+
+### 12.1 Đổi vị trí lưu
+Bản 2 lưu bài, giáo trình, mẫu trong kho từng trường. Mô hình mới có **một thư viện chung cho mọi trường** và giáo viên dạy nhiều trường bằng một tài khoản, nên:
+
+| Dữ liệu | Bản 2 | Bản 3.0 |
+|---|---|---|
+| Thư viện chung (bài đã duyệt, tài nguyên chung) | `courses` trong kho trường | D1 `sys`; nội dung ở R2 `library/<origin>/<rev>.json` |
+| "Của tôi" (bài đang soạn, chờ duyệt) | `courses` trong kho trường | D1 `sys`, theo tài khoản (đi theo giáo viên qua các trường) |
+| Giáo trình (cây giáo trình → unit → lesson) | `curricula` trong kho trường | D1 `sys`, Học vụ quản; lesson là **tham chiếu** (`origin_id`), không chép |
+| Mẫu báo cáo, câu mẫu nhận xét | chưa có | D1 `sys`, Học vụ quản |
+| Lớp, học sinh, buổi, điểm danh, ghi chú, báo cáo, phụ đạo | kho trường | kho trường (giữ) |
+| "Của lớp" (tệp riêng lớp, sản phẩm học sinh) | `assets scope=teacher/school` | kho trường, `scope = class` |
+
+Buổi trỏ tới bài bằng (`origin_id`, `rev`); duyệt bản sửa thì lớp dùng `rev` mới nhất, buổi đã dạy giữ `rev` đã dùng.
+
+### 12.2 Bảng mới hoặc đổi
+**D1 `sys`:**
+- `users`: thêm cờ `is_academic` (Học vụ); giữ `sys_admin` (Admin). `memberships.role` ∈ `ops` (Điều hành), `teacher`; bỏ `school_admin`, `author`. Một người có thể có `is_academic` và `ops`.
+- `library_items(id, origin_id, kind, rev, title, status, owner_id, r2_key, review_note, reviewed_by, updated_at)`; `status` ∈ `my` (Của tôi), `pending` (chờ duyệt), `needs_fix`, `approved`. `kind` gồm bài app, PDF, video, audio, link, HTML (§10.3 mức A, B, C).
+- `curricula(id, name, data, updated_at)`; `data` = `{ units: [{ id, name, lessons: [{ ref: origin_id }] }], milestones: [{ kind: 'mid'|'final', after: unitId }] }`.
+- `report_templates(id, kind, name, data)`, `comment_snippets(id, label, text)`.
+- `join_codes`: đổi từ mã lớp sang **mã vào buổi** (`code, school_id, session_id`, hết hạn khi buổi kết thúc).
+
+**Kho trường:**
+- `students`: bỏ `class_id`; thêm `parent_contact`, `profile`. Thêm `student_classes(student_id, class_id, from_at, to_at)` (chuyển lớp: hồ sơ và ghi chú đi theo, dữ liệu buổi giữ nguyên). `pin_hash` giữ, dùng chung mọi lớp trong trường.
+- `classes`: thêm `homeroom_id` (đúng 1 giáo viên chủ nhiệm), `status` ∈ `open`, `archived`. Bỏ `class_teachers`. Thêm `class_curricula(class_id, branch_id, curriculum_id, is_default)` (mỗi giáo trình là một nhánh lộ trình).
+- `sessions`: thêm `kind` (`class` | `remedial`), `status` (`planned` | `live` | `done`), `scheduled_at`, `branch_ids`, `lesson_ref`, `mode` (`onsite` | `remote` | `hybrid`), `meet_link`, `substitute_id`, `edit_until` (hạn sửa 3 ngày), `is_exam`. `class_id` có thể trống với phiên phụ đạo.
+- `session_students(session_id, student_id)` (phiên phụ đạo và buổi cần danh sách riêng).
+- `attendance(session_id, student_id, state, mode, by, at)`; `state` ∈ `present`, `late`, `excused`, `absent`.
+- `student_notes(id, student_id, by, at, text)`: chỉ thêm, không sửa, không xóa.
+- `homework_results(session_id, student_id, state, score, note)`; `exam_scores(session_id, student_id, score, max)`.
+- `reports(id, scope, class_id, student_id, template_id, status, data, reviewed_by, created_at)`.
+- `remedial_nominations(id, student_id, goal, by, at, status)`; `remedial_results(session_id, student_id, outcome, note)`; mạch phụ đạo suy ra từ các `session_students` của phiên `remedial`.
+
+### 12.3 Danh tính học sinh
+Học sinh vào bằng **mã của buổi hoặc phiên** (6 số, kèm QR), chọn tên trong danh sách buổi, nhập PIN. Chỉ vào được khi buổi `live`. Mã hết hạn khi buổi kết thúc. Phiên phụ đạo dùng danh sách `session_students`, PIN chung toàn trường. Điểm danh ghi tự động khi vào, `mode` lấy từ hình thức buổi hoặc thiết bị.
+
+### 12.4 Bảng phân quyền bản 3.0 (thay 7.1 khi được duyệt)
+Phạm vi: **T** = cả trường (các trường được giao), **L** = lớp chủ nhiệm, **B** = buổi / phiên được phân, **M** = của mình, **H** = toàn hệ thống.
+
+| Hành động | Admin | Học vụ | Điều hành | Giáo viên | Học sinh |
+|---|---|---|---|---|---|
+| Lập trường, gán vai Học vụ / Điều hành | H | — | — | — | — |
+| Duyệt bài, quản thư viện chung, giáo trình, mẫu báo cáo | H (thay khi cần) | H | — | — | — |
+| Soạn bài, tạo nháp, trình duyệt | — | — | — | M | — |
+| Mời giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh | — | — | T | — | — |
+| Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay | — | — | T | — | — |
+| Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo | — | — | T | — | — |
+| Xem mọi lớp trong trường | — | — | T | — | — |
+| Dạy, nhập, sửa buổi | — | — | — | L, B (dạy thay: tới 3 ngày sau buổi cuối) | — |
+| Xem nhật ký giảng dạy, hồ sơ học sinh của lớp | — | — | T | L, B (hết hạn như trên) | — |
+| Ghi chú học sinh (chỉ thêm) | — | — | — | L, B | — |
+| Làm báo cáo, nhận xét, gửi phụ huynh | — | — | Xem trước báo cáo giữa / cuối kỳ | L, B | — |
+| Đề cử phụ đạo | — | — | T | L | — |
+| Xem mạch phụ đạo của em | — | — | T | L (em mình), B (em trong phiên) | — |
+| Vào buổi, làm bài | — | — | — | — | Buổi / phiên có tên mình, khi `live` |
+| Ghi nhận đồng ý; xem nhật ký truy cập; mở bản ghi lớp | — | — | T (như quản trị trường ở bản 2) | M (bản ghi của mình) | — |
+| Xem dữ liệu học sinh | — | — | T (ghi nhật ký) | L, B | — |
+
+Giữ K4: Admin và Học vụ **không** xem dữ liệu học sinh; chỉ chỉ số ẩn danh.
+
+### 12.5 Không có dạy ngoại tuyến
+Bỏ khỏi thiết kế: tải trước tài nguyên buổi, chạy bài khi mất mạng. Giữ: hàng đợi gửi lại khi **soạn** mất mạng (mục 5.2), máy học sinh giữ câu trả lời và gửi lại khi mất kết nối ngắn (mục 8.2).
+
+### 12.6 Di chuyển từ bản 2 (mốc 12)
+Một lần, có thể chạy lại: (1) bài và giáo trình trong kho từng trường chuyển lên `sys`, bài đã Hoàn thành thành `approved`, bài nháp thành `my` của chủ bài; (2) `school_admin` thành `ops` (và `is_academic` cho tài khoản người dùng chỉ định); `author` thành `teacher`; (3) `class_teachers` thành `homeroom_id` (người đầu tiên) cộng buổi dạy thay; (4) `students.class_id` thành một dòng `student_classes`; (5) `sessions` cũ thành `status = done`, `kind = class`; (6) mã lớp cũ thôi dùng, thẻ đăng nhập in lại theo mã buổi. Dữ liệu cũ không mất; kiểm đối chiếu số dòng trước và sau.
+
+### 12.7 Tự quyết mới (ghi `LICH-SU.md`, hỏi khi duyệt)
+- **K11.** Thư viện chung và "Của tôi" nằm ở `sys` (chéo trường), không ở kho trường; lý do: một thư viện chung và một tài khoản giáo viên dùng nhiều trường.
+- **K12.** Học vụ là cờ trên `users`, không phải thành viên một trường; Điều hành là thành viên theo từng trường.
+- **K13.** Mã vào là mã của buổi, không còn mã lớp cố định (đổi K5); chỉ dùng được khi buổi `live`.
+- **K14.** `students` không gắn một lớp; quan hệ lớp qua `student_classes`, phụ đạo qua `session_students`.
+- **K15.** Ghi chú học sinh là bảng chỉ thêm; hạn sửa buổi sau khi dạy thay là 3 ngày (`edit_until`).
+- **K16.** Mạch phụ đạo suy ra từ các phiên, không lưu riêng; kết quả Đạt / Chưa đạt lưu theo (phiên, học sinh).

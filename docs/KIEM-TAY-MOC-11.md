@@ -4,6 +4,8 @@
 > Trạng thái test tự động `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662. Mọi mục dưới đây chạy được trên máy sau `git clone`, **không cần Cloudflare** (trừ phần H).
 > Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` (tiêu chí từng đợt), `VAN-HANH.md`, `KIEN-TRUC.md`.
 
+> **Bản 3.0 (23/11/2026):** kiểm tay mốc 11 chỉ **phần nền**: mục A (đăng nhập), E (bài giảng trên máy chủ, mất mạng), G (đưa dữ liệu lên), H (đồng ý), I (cách ly trường), J (sao lưu), K, L. Các mục B, C, D (khối, lớp, giáo viên, học sinh, vào lớp) và F (Kho bài, Giáo trình) dùng vai trò và tổ chức cũ, sẽ **làm lại theo mô hình mới ở mốc 12**; kiểm nhanh được nhưng không tính là nghiệm thu mốc 11.
+
 ## 0. Chuẩn bị
 1. `npm ci`
 2. Cửa sổ 1: `npm run dev:server` (máy chủ `http://127.0.0.1:8787`). Muốn làm lại từ trắng: tắt máy chủ, xóa thư mục `.wrangler/state`.
