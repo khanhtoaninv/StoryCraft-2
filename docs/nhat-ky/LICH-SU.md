@@ -2,6 +2,19 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.1: vai trò và bảng quyền bản 3.0 (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
+- `server/src/can.ts` viết lại theo `KIEN-TRUC.md` 12.4: vai trò `admin`, `academic` (cờ), `ops`, `teacher`, `student`; ô H, T, T (ghi nhật ký), xem trước, L, L+B, M; `PERMS` 16 hàng chép đúng bảng 12.4; `EXTRA` theo 12.6b (B7), bỏ `template.share`. `Principal` có `admin`, `academic`, `homeroom` (L), `subs` (B).
+- `sys/0002_roles.sql`: `users.is_academic`; `school_admin` → `ops`, `author` → `teacher` (gộp dòng trùng); lời mời cũ đổi vai; `invites.extra` cho lời mời của Admin.
+- API: `/sys/people`, `PATCH /sys/users/:uid` (bật / tắt Học vụ, trường làm Điều hành; không gỡ người Điều hành cuối), `POST /sys/invites` (một link gom Học vụ + Điều hành nhiều trường; email đã có tài khoản thì gán ngay). `/me` trả `academic`. Đường trường đổi quyền theo bảng mới (`people.manage`, `class.manage`, `class.viewAll`, `course.author`…). Dữ liệu thử: Điều hành `qt-*`, giáo viên `gv-*`, giáo viên hai `soan-*`, Học vụ `hocvu@thu.local`.
+- App: vai trò "Điều hành" / "Giáo viên"; màn Hệ thống (Admin) theo ảnh phác: bảng người quản, công tắc Học vụ, sửa trường Điều hành, mời người quản; trang Tài khoản có lối Học vụ, "Điều hành trường". Giáo trình chỉ Học vụ / Admin sửa (đường máy chủ chuyển ở đợt 3).
+- Kiểm: `server/test/m12-quyen.test.ts` (thay `m11-quyen`: đọc bảng 12.4, ca hai vai, K4), `server/test/m12-vai-tro.test.ts` (tệp di chuyển trên dữ liệu mốc 11, Admin gán vai, lời mời gom vai, người Điều hành cuối). Kiểm mốc 11 đổi theo mô hình mới: `users.school_admin` → `users.ops`, `users.author` → `users.teacher2` (giáo viên thứ hai); `m11-dang-nhap.spec.ts` mời "Điều hành" thay "Người soạn"; `m11-quan-tri.spec.ts` dòng "Người soạn" trong tệp thành "Giáo viên"; `rosterRules.test.ts` tên cũ đổi theo 12.6.
+### Tự quyết (0.12.1; hỏi lại khi duyệt)
+- Hàng 15 của bảng 12.4 (ghi đồng ý; nhật ký truy cập; bản ghi lớp) tách thành ba quyền thêm `consent.record` (Điều hành), `accesslog.view` (Điều hành; giáo viên phần nói về mình), `recording.open` (Điều hành; giáo viên của mình) để giáo viên không ghi được đồng ý. Lý do: ô "M (bản ghi của mình)" chỉ nói về bản ghi.
+- Thêm `library.read` (mọi người lớn) và `note.own` (giáo viên, của mình) vào quyền thêm; Học vụ không thuộc trường nào (K12) nên không vào đường `/schools/:sid`.
+- Đợt 1–3 lớp chủ nhiệm (L) lấy tạm từ `class_teachers` bản 2; đợt 4 đổi sang `classes.homeroom_id`.
+- Lời mời của Admin có `school_id` trống và `extra` JSON; chọn trường ở hộp thoại bằng số thứ tự (đơn giản, chưa có ô chọn nhiều).
+- Dòng lịch sử: 0.12.1 · phiên 44 · vai trò và bảng quyền 3.0, màn Hệ thống · chưa chạy test.
+
 ## Đợt 0.11.11: sửa nhãn quyền "mốc 14" → "mốc 19" (phiên 43, 23/11/2026; lệnh "code sửa nhãn mốc 19 trong can.ts"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662)
 - `server/src/can.ts` dòng 101: nhãn "Mở bản ghi lớp" khớp `KIEN-TRUC.md` bảng 7.1 (bản ghi lớp là mốc 19). Sửa ca đỏ `m11-quyen` "cùng số hàng, cùng thứ tự hành động". Quyền thật không đổi.
 - Dòng lịch sử: 0.11.11 · phiên 43 · đổi nhãn quyền trong `can.ts` · đã chạy test: 766/766, 71/71, 662/662.

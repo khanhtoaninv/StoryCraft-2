@@ -58,9 +58,8 @@ const MSG = {
 const sch = (c: Ctx) => c.school!.id;
 const store = (c: Ctx) => c.db!;
 
-/** Người gọi có được soạn bài của `ownerId` không (bảng 7.1: giáo viên chỉ bài của mình). */
-const mayAuthor = (c: Ctx, ownerId: string) =>
-  can(c.principal!, 'course.author', { ownerId, read: c.req.method === 'GET' });
+/** Người gọi có được soạn bài của `ownerId` không (bảng 12.4: giáo viên chỉ bài của mình). */
+const mayAuthor = (c: Ctx, ownerId: string) => can(c.principal!, 'course.author', { ownerId });
 
 /**
  * Dòng bài theo `:crid`, đã kiểm quyền soạn. `shared`: bài Hoàn thành của trường thì mọi thành viên được
@@ -464,8 +463,8 @@ export const COURSE_H: Record<string, Handler> = {
    */
   async courseStatus(c) {
     const row = await rowOf(c);
-    if (!can(c.principal!, 'course.status', { ownerId: row.owner_id }))
-      throw fail(403, 'forbidden', 'Chỉ chủ bài (hoặc quản trị trường) đổi được trạng thái bài.');
+    if (!can(c.principal!, 'course.author', { ownerId: row.owner_id }))
+      throw fail(403, 'forbidden', 'Chỉ chủ bài đổi được trạng thái bài.');
     const to = c.body.to === 'done' ? 'done' : c.body.to === 'draft' ? 'draft' : null;
     if (!to) throw fail(400, 'to', 'Thiếu trạng thái mới.');
     if (row.status === to) return { ok: true, seq: row.last_seq };
@@ -485,12 +484,8 @@ export const COURSE_H: Record<string, Handler> = {
     if (row.status !== 'done') throw fail(409, 'notDone', 'Chỉ tạo bản mới từ bài đã Hoàn thành.');
     // Bảng 7.1 "Hoàn thành / mở khóa / bản mới": người soạn, giáo viên chỉ bài của mình. Bài của người khác
     // thì dùng "Nhân bản" (bản sao về nháp của mình).
-    if (!can(c.principal!, 'course.status', { ownerId: row.owner_id }))
-      throw fail(
-        403,
-        'forbidden',
-        'Chỉ chủ bài (hoặc quản trị trường) tạo được bản mới. Dùng "Nhân bản".',
-      );
+    if (!can(c.principal!, 'course.author', { ownerId: row.owner_id }))
+      throw fail(403, 'forbidden', 'Chỉ chủ bài tạo được bản mới. Dùng "Nhân bản".');
     const want = str(c.body.id, 64);
     const id = /^[\w-]{4,64}$/.test(want) ? want : `c_${randomHex(8)}`;
     if (await store(c).first('SELECT id FROM courses WHERE id = ?', [id]))

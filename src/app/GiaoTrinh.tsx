@@ -32,10 +32,8 @@ export function GiaoTrinh() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const schoolId = where.kind === 'school' ? where.schoolId : null;
-  const roles =
-    account.status === 'in' ? (account.me.schools.find((s) => s.id === schoolId)?.roles ?? []) : [];
-  const canEdit = roles.includes('school_admin') || roles.includes('author');
+  // Bảng 12.4: giáo trình do Học vụ quản (Admin thay khi cần); giáo viên, Điều hành chỉ xem.
+  const canEdit = account.status === 'in' && (account.me.user.academic || account.me.user.sysAdmin);
 
   useEffect(() => {
     if (!lib) return;

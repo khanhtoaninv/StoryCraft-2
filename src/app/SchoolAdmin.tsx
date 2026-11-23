@@ -90,17 +90,17 @@ function Denied({ title, message }: { title: string; message?: string }) {
 }
 
 export function SchoolAdmin({ sid }: { sid: string }) {
-  return <NeedLogin title="Quản trị trường">{() => <SchoolAdminIn sid={sid} />}</NeedLogin>;
+  return <NeedLogin title="Điều hành trường">{() => <SchoolAdminIn sid={sid} />}</NeedLogin>;
 }
 
 function SchoolAdminIn({ sid }: { sid: string }) {
   const school = useGet<School>(`/schools/${sid}`);
   const [tab, setTab] = useState<'classes' | 'staff'>('classes');
-  if (school.err) return <Denied title="Quản trị trường" message={school.err.message} />;
-  if (!school.data) return <Shell title="Quản trị trường">Đang tải…</Shell>;
-  if (!school.data.roles.includes('school_admin')) return <Denied title={school.data.name} />;
+  if (school.err) return <Denied title="Điều hành trường" message={school.err.message} />;
+  if (!school.data) return <Shell title="Điều hành trường">Đang tải…</Shell>;
+  if (!school.data.roles.includes('ops')) return <Denied title={school.data.name} />;
   return (
-    <Shell title={`Quản trị trường: ${school.data.name}`}>
+    <Shell title={`Điều hành: ${school.data.name}`}>
       <div className="acc-tabs" role="tablist">
         <button
           type="button"
@@ -746,7 +746,7 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
   if (school.err || list.err)
     return <Denied title="Lớp" message={(school.err ?? list.err)!.message} />;
   if (!school.data || !list.data) return <Shell title="Lớp">Đang tải…</Shell>;
-  if (!school.data.roles.includes('school_admin')) return <Denied title="Lớp" />;
+  if (!school.data.roles.includes('ops')) return <Denied title="Lớp" />;
   const data = list.data;
   const existing = data.students.map((s) => s.name);
 

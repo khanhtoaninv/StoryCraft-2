@@ -111,7 +111,8 @@ test('nhập danh sách giáo viên (CSV) ra link mời; danh sách chờ nhận
   expect((await box.inputValue()).match(/#\/moi\//g)).toHaveLength(2);
   await page.getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByTestId('pending-invites')).toContainText('minh.e2e@truong.vn');
-  await expect(page.getByTestId('pending-invites')).toContainText('Người soạn');
+  // Mốc 12 đợt 1: "Người soạn" trong tệp cũ thành giáo viên (12.6).
+  await expect(page.getByTestId('pending-invites')).toContainText('Giáo viên');
 });
 
 test('thêm khối, thêm lớp có mã 6 số; xóa lớp phải xác nhận', async ({ page }) => {

@@ -26,17 +26,19 @@ describe('checkStudentNames', () => {
 });
 
 describe('checkStaffRows', () => {
-  it('đọc vai trò tiếng Việt, mặc định giáo viên; email chữ thường', () => {
+  it('đọc vai trò tiếng Việt (tên cũ bản 2 đổi theo 12.6), mặc định giáo viên; email chữ thường', () => {
     const r = checkStaffRows([
       { name: 'Hà', email: 'HA@Truong.vn', role: '' },
       { name: 'Minh', email: 'm@t.vn', role: 'Người soạn' },
       { name: 'Lan', email: 'l@t.vn', role: 'Quản trị trường' },
+      { name: 'Thảo', email: 't@t.vn', role: 'Điều hành' },
     ]);
     expect(r.errors).toEqual([]);
     expect(r.rows.map((x) => [x.email, x.role])).toEqual([
       ['ha@truong.vn', 'teacher'],
-      ['m@t.vn', 'author'],
-      ['l@t.vn', 'school_admin'],
+      ['m@t.vn', 'teacher'],
+      ['l@t.vn', 'ops'],
+      ['t@t.vn', 'ops'],
     ]);
   });
   it('dòng lỗi thì không trả dòng nào', () => {

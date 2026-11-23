@@ -102,7 +102,7 @@ describe('đăng nhập, phiên', () => {
 
 describe('link mời (K9)', () => {
   it('quản trị trường mời giáo viên; nhận lời mời tạo tài khoản; link chỉ dùng một lần', async () => {
-    const qt = await login(srv, data.schools[0].users.school_admin);
+    const qt = await login(srv, data.schools[0].users.ops);
     const bad = await qt.post(`/schools/thu-a/invites`, {
       rows: [
         { name: 'Cô Hoa', email: 'hoa@thu.local', role: 'Giáo viên' },
@@ -143,7 +143,7 @@ describe('link mời (K9)', () => {
     const inv = await sys.post('/schools/thu-b/invites', {
       name: 'Giáo viên A',
       email: 'gv-a@thu.local',
-      role: 'school_admin',
+      role: 'ops',
     });
     const token = inv.data.invites[0].token;
     expect((await dev().get(`/invites/${token}`)).data.userExists).toBe(true);

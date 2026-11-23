@@ -115,9 +115,9 @@ describe('Kho bài: Hoàn thành / Mở khóa / Bản mới', () => {
   });
 
   it('chỉ chủ bài (hoặc quản trị trường) Hoàn thành / Mở khóa / Bản mới (bảng 7.1)', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const c = fresh('Bài của người soạn');
     expect((await put(au, A.id, c)).status).toBe(200);
     expect((await status(gv, A.id, c.id, 'done')).status).toBe(403);
@@ -129,7 +129,7 @@ describe('Kho bài: Hoàn thành / Mở khóa / Bản mới', () => {
   });
 
   it('Bản mới: bài mới rev + 1, from = bản trước, về nháp; bản cũ giữ nguyên trong Kho bài', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const c = fresh('Unit 1');
     expect((await put(au, A.id, c)).status).toBe(200);
     expect((await au.post(`/schools/${A.id}/courses/${c.id}/new-rev`, {})).status).toBe(409);
@@ -153,7 +153,7 @@ describe('Kho bài: Hoàn thành / Mở khóa / Bản mới', () => {
   });
 
   it('Kho bài dùng chung: giáo viên thấy và mở (chỉ đọc) bài Hoàn thành của người khác, không thấy nháp', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
     const done = fresh('Bài chung của trường');
     const draft = fresh('Nháp riêng của người soạn');
@@ -174,7 +174,7 @@ describe('Kho bài: Hoàn thành / Mở khóa / Bản mới', () => {
 
 describe('Giáo trình', () => {
   it('tạo, đổi tên, xếp Unit / bài, gỡ bài; giáo viên chỉ xem; bài phải có trong trường', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
     const c1 = fresh('GT bài 1');
     const c2 = fresh('GT bài 2');
@@ -216,7 +216,7 @@ describe('Giáo trình', () => {
         .status,
     ).toBe(403);
     // Bài không có trong trường (bài của trường B) thì từ chối.
-    const auB = await login(srv, B.users.author);
+    const auB = await login(srv, B.users.teacher2);
     const other = fresh('Bài trường B');
     expect((await put(auB, B.id, other)).status).toBe(200);
     const bad = await au.call('PUT', `/schools/${A.id}/curricula/${cu.id}`, {
@@ -238,9 +238,9 @@ describe('Mẫu của tôi / mẫu của trường', () => {
     assets: { a1: { id: 'a1', type: 'image', name: 'a.png', src: PNG } },
   });
   it('Mẫu của tôi chỉ chủ mẫu thấy; tài nguyên tách ra R2; người soạn chia sẻ cho trường', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const r = await au.call('PUT', `/schools/${A.id}/templates/t_au1`, {
       template: tpl('t_au1', 'Mẫu riêng'),
     });
@@ -300,8 +300,8 @@ describe('Mẫu của tôi / mẫu của trường', () => {
 describe('Take note theo tài khoản', () => {
   it('note của giáo viên X không đọc được bằng tài khoản Y, kể cả quản trị trường', async () => {
     const gv = await login(srv, A.users.teacher);
-    const au = await login(srv, A.users.author);
-    const qt = await login(srv, A.users.school_admin);
+    const au = await login(srv, A.users.teacher2);
+    const qt = await login(srv, A.users.ops);
     const p = `/schools/${A.id}/notes/c_note1`;
     expect(
       (await gv.call('PUT', p, { lesson: 'ly_lesson', body: 'Ghi chú bí mật của X' })).status,
@@ -323,7 +323,7 @@ describe('Take note theo tài khoản', () => {
 
 describe('bài Storyline', () => {
   it('tải zip: tệp trùng băm không tải lại; tìm story.html; đường chiếu có mã, sai mã thì 404', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
     const first = await uploadZip(au, A.id, STORY, 'Bài Storyline mẫu');
     expect(first.res.status, first.res.text).toBe(200);
@@ -377,7 +377,7 @@ describe('bài Storyline', () => {
   });
 
   it('zip thiếu tệp khởi chạy báo lỗi rõ; tệp sai băm bị từ chối; còn tệp chưa tải thì từ chối', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const noEntry = await uploadZip(au, A.id, {
       'a/khac.html': strToU8('x'),
       'a/b.js': strToU8('y'),

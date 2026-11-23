@@ -44,14 +44,14 @@ export async function api<T>(
   }
 }
 
-export type SchoolRole = 'school_admin' | 'author' | 'teacher';
+/** Vai trò theo trường (bản 3.0, KIEN-TRUC 12.2). Học vụ là cờ của tài khoản, không theo trường. */
+export type SchoolRole = 'ops' | 'teacher';
 export const ROLE_NAME: Record<SchoolRole, string> = {
-  school_admin: 'Quản trị trường',
-  author: 'Người soạn',
+  ops: 'Điều hành',
   teacher: 'Giáo viên',
 };
 
 export interface Me {
-  user: { id: string; email: string; name: string; sysAdmin: boolean };
+  user: { id: string; email: string; name: string; sysAdmin: boolean; academic: boolean };
   schools: { id: string; name: string; status: string; roles: SchoolRole[] }[];
 }

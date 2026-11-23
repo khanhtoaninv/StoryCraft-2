@@ -1,6 +1,6 @@
-// API v1 (mốc 11 đợt 1–4): tài khoản người lớn, trường / khối / lớp / học sinh, học sinh vào buổi.
+// API v1 (mốc 11 đợt 1–4, mốc 12): tài khoản người lớn, trường / khối / lớp / học sinh, học sinh vào buổi.
 // Mọi yêu cầu đi qua `handleV1`: tìm đường trong ROUTES → xác thực theo `scope` → kiểm quyền bằng
-// `can()` (KIEN-TRUC 7.1) → gọi hàm xử lý. Dữ liệu trường chỉ đọc qua `schoolDb()` (K1′).
+// `can()` (KIEN-TRUC 12.4) → gọi hàm xử lý. Dữ liệu trường chỉ đọc qua `schoolDb()` (K1′).
 import {
   checkStaffRows,
   checkStudentNames,
@@ -69,6 +69,7 @@ interface UserRow {
   pass_hash: string | null;
   status: string;
   sys_admin: number;
+  is_academic: number;
   login_fail: number;
   login_locked_until: number;
 }
@@ -189,7 +190,13 @@ async function meOf(env: V1Env, u: UserRow) {
     .bind(u.id)
     .all<{ id: string; name: string; status: string; roles: string }>();
   return {
-    user: { id: u.id, email: u.email, name: u.name, sysAdmin: u.sys_admin === 1 },
+    user: {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      sysAdmin: u.sys_admin === 1,
+      academic: u.is_academic === 1,
+    },
     schools: rows.results.map((s) => ({ ...s, roles: s.roles.split(',').sort() })),
   };
 }
@@ -216,6 +223,56 @@ async function checkPassword(env: V1Env, u: UserRow, password: string) {
 const checkNewPassword = (p: string) => {
   if (p.length < PASS_MIN) throw fail(400, 'password', `Mật khẩu cần ít nhất ${PASS_MIN} ký tự.`);
 };
+
+// ---------- lời mời của Admin, lớp của giáo viên ----------
+
+/** Phần thêm của lời mời Admin (đợt 1): bật Học vụ, Điều hành các trường. */
+function inviteExtra(raw: string | null): { academic: boolean; schools: string[] } {
+  try {
+    const v = JSON.parse(raw ?? '{}') as { academic?: unknown; schools?: unknown };
+    return {
+      academic: v.academic === true,
+      schools: Array.isArray(v.schools) ? v.schools.map((x) => str(x, 64)).filter(Boolean) : [],
+    };
+  } catch {
+    return { academic: false, schools: [] };
+  }
+}
+
+async function schoolNames(env: V1Env, ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const rows = await env.SYS.prepare(
+    `SELECT name FROM schools WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY name`,
+  )
+    .bind(...ids)
+    .all<{ name: string }>();
+  return rows.results.map((r) => r.name);
+}
+
+/**
+ * Lớp giáo viên chủ nhiệm (L) và lớp có buổi được phân dạy thay còn hạn (B). Đợt 1–3: chủ nhiệm lấy từ
+ * `class_teachers` của bản 2; đợt 4 đổi sang `classes.homeroom_id`, đợt 5 thêm dạy thay.
+ */
+export async function teacherClasses(
+  store: SchoolStore,
+  userId: string,
+): Promise<{ homeroom: string[]; subs: string[] }> {
+  const rows = await store.all<{ class_id: string }>(
+    'SELECT class_id FROM class_teachers WHERE user_id = ?',
+    [userId],
+  );
+  return { homeroom: rows.map((r) => r.class_id), subs: [] };
+}
+
+/** Quyền ngoài trường (đường `user`): vai toàn hệ thống của người gọi, không có vai theo trường. */
+export const userPrincipal = (u: UserRow): Principal => ({
+  userId: u.id,
+  admin: u.sys_admin === 1,
+  academic: u.is_academic === 1,
+  roles: [],
+  homeroom: [],
+  subs: [],
+});
 
 // ---------- tiện ích trường ----------
 
@@ -374,8 +431,8 @@ const BASE_H: Record<string, Handler> = {
 
   inviteInfo: async (c) => {
     const inv = await c.env.SYS.prepare(
-      `SELECT i.*, s.name AS school_name FROM invites i JOIN schools s ON s.id = i.school_id
-       WHERE i.token_hash = ?`,
+      `SELECT i.*, coalesce(s.name, '') AS school_name FROM invites i
+       LEFT JOIN schools s ON s.id = i.school_id WHERE i.token_hash = ?`,
     )
       .bind(await sha256(c.params.token))
       .first<{
@@ -385,14 +442,18 @@ const BASE_H: Record<string, Handler> = {
         school_name: string;
         expires_at: number;
         used_at: number | null;
+        extra: string | null;
       }>();
     if (!inv) throw fail(404, 'invite', 'Link mời không đúng.');
+    const ex = inviteExtra(inv.extra);
     const user = await c.env.SYS.prepare('SELECT id FROM users WHERE email = ?')
       .bind(inv.email)
       .first();
     return {
       schoolName: inv.school_name,
       role: inv.role,
+      academic: ex.academic,
+      schoolNames: await schoolNames(c.env, ex.schools),
       email: inv.email,
       name: inv.name,
       expired: inv.expires_at < now(),
@@ -407,11 +468,12 @@ const BASE_H: Record<string, Handler> = {
       .bind(hash)
       .first<{
         school_id: string;
-        role: SchoolRole;
+        role: string;
         email: string;
         name: string;
         expires_at: number;
         used_at: number | null;
+        extra: string | null;
       }>();
     if (!inv) throw fail(404, 'invite', 'Link mời không đúng.');
     if (inv.used_at !== null) throw fail(410, 'used', 'Link mời đã được dùng.');
@@ -434,12 +496,25 @@ const BASE_H: Record<string, Handler> = {
         .run();
       u = (await c.env.SYS.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>())!;
     }
+    // Lời mời của Admin (đợt 1): một link gom vai Học vụ và Điều hành nhiều trường.
+    const uid = u.id;
+    const ex = inviteExtra(inv.extra);
+    const grants = [
+      ...(inv.school_id ? [{ school: inv.school_id, role: inv.role }] : []),
+      ...ex.schools.map((school) => ({ school, role: 'ops' })),
+    ];
     await c.env.SYS.batch([
-      c.env.SYS.prepare(
-        'INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, ?)',
-      ).bind(u.id, inv.school_id, inv.role),
+      ...grants.map((g) =>
+        c.env.SYS.prepare(
+          'INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, ?)',
+        ).bind(uid, g.school, g.role),
+      ),
+      ...(ex.academic
+        ? [c.env.SYS.prepare('UPDATE users SET is_academic = 1 WHERE id = ?').bind(uid)]
+        : []),
       c.env.SYS.prepare('UPDATE invites SET used_at = ? WHERE token_hash = ?').bind(now(), hash),
     ]);
+    u = (await c.env.SYS.prepare('SELECT * FROM users WHERE id = ?').bind(uid).first<UserRow>())!;
     const cookie = await newSession(c, u.id, c.body.shared === true);
     return json(await meOf(c.env, u), 200, { 'set-cookie': cookie });
   },
@@ -454,6 +529,168 @@ const BASE_H: Record<string, Handler> = {
     return (await meOf(c.env, me(c))).schools;
   },
 
+  // ----- Admin (đợt 1): Học vụ toàn hệ thống, Điều hành theo trường; không xem dữ liệu học sinh (K4) -----
+
+  /** Người giữ vai quản (Học vụ, Điều hành) và lời mời quản chưa nhận. */
+  sysPeople: async (c) => {
+    const rows = await c.env.SYS.prepare(
+      `SELECT u.id, u.email, u.name, u.status, u.is_academic, u.sys_admin,
+              (SELECT group_concat(m.school_id) FROM memberships m
+               WHERE m.user_id = u.id AND m.role = 'ops') AS ops
+       FROM users u
+       WHERE u.is_academic = 1 OR u.sys_admin = 1
+          OR EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = u.id AND m.role = 'ops')
+       ORDER BY u.name`,
+    ).all<{
+      id: string;
+      email: string;
+      name: string;
+      status: string;
+      is_academic: number;
+      sys_admin: number;
+      ops: string | null;
+    }>();
+    const pending = await c.env.SYS.prepare(
+      `SELECT email, name, role, school_id, extra, expires_at FROM invites
+       WHERE used_at IS NULL AND expires_at > ? AND (role = 'ops' OR extra IS NOT NULL)
+       ORDER BY created_at DESC`,
+    )
+      .bind(now())
+      .all<{
+        email: string;
+        name: string;
+        role: string;
+        school_id: string;
+        extra: string | null;
+        expires_at: number;
+      }>();
+    return {
+      people: rows.results.map((u) => ({
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        status: u.status,
+        admin: u.sys_admin === 1,
+        academic: u.is_academic === 1,
+        opsSchools: u.ops ? u.ops.split(',').sort() : [],
+      })),
+      invites: pending.results.map((i) => {
+        const ex = inviteExtra(i.extra);
+        return {
+          email: i.email,
+          name: i.name,
+          academic: ex.academic,
+          opsSchools: [
+            ...new Set([...(i.role === 'ops' && i.school_id ? [i.school_id] : []), ...ex.schools]),
+          ],
+          expiresAt: i.expires_at,
+        };
+      }),
+    };
+  },
+
+  /** Đặt vai của một người: bật / tắt Học vụ; danh sách trường người này làm Điều hành. */
+  sysUserSet: async (c) => {
+    const uid = c.params.uid;
+    const u = await c.env.SYS.prepare('SELECT id FROM users WHERE id = ?').bind(uid).first();
+    if (!u) throw fail(404, 'user', 'Không có người dùng này.');
+    const stmts: D1PreparedStatement[] = [];
+    if (typeof c.body.academic === 'boolean')
+      stmts.push(
+        c.env.SYS.prepare('UPDATE users SET is_academic = ? WHERE id = ?').bind(
+          c.body.academic ? 1 : 0,
+          uid,
+        ),
+      );
+    if (Array.isArray(c.body.opsSchools)) {
+      const want = [...new Set(c.body.opsSchools.map((x) => str(x, 64)))];
+      const known = await schoolIdsKnown(c.env, want);
+      if (known.length !== want.length) throw fail(400, 'school', 'Có trường không tồn tại.');
+      const had = (
+        await c.env.SYS.prepare(
+          "SELECT school_id FROM memberships WHERE user_id = ? AND role = 'ops'",
+        )
+          .bind(uid)
+          .all<{ school_id: string }>()
+      ).results.map((r) => r.school_id);
+      for (const sid of had.filter((x) => !want.includes(x))) {
+        const n = await c.env.SYS.prepare(
+          "SELECT count(*) AS n FROM memberships WHERE school_id = ? AND role = 'ops'",
+        )
+          .bind(sid)
+          .first<{ n: number }>();
+        if ((n?.n ?? 0) <= 1)
+          throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Điều hành.');
+        stmts.push(
+          c.env.SYS.prepare(
+            "DELETE FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'ops'",
+          ).bind(uid, sid),
+        );
+      }
+      for (const sid of want.filter((x) => !had.includes(x)))
+        stmts.push(
+          c.env.SYS.prepare(
+            "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
+          ).bind(uid, sid),
+        );
+    }
+    if (stmts.length) await c.env.SYS.batch(stmts);
+    return { ok: true };
+  },
+
+  /**
+   * Mời người quản (Học vụ và / hoặc Điều hành các trường). Email đã có tài khoản thì gán vai ngay, không
+   * cần link. Một link cho mọi vai của lời mời.
+   */
+  sysInvite: async (c) => {
+    const email = str(c.body.email).trim().toLowerCase();
+    const name = cleanName(str(c.body.name));
+    const academic = c.body.academic === true;
+    const schools = Array.isArray(c.body.opsSchools)
+      ? [...new Set(c.body.opsSchools.map((x) => str(x, 64)).filter(Boolean))]
+      : [];
+    if (!isEmail(email)) throw fail(400, 'email', 'Email không hợp lệ.');
+    if (!academic && !schools.length)
+      throw fail(400, 'role', 'Chọn vai Học vụ hoặc ít nhất một trường làm Điều hành.');
+    if ((await schoolIdsKnown(c.env, schools)).length !== schools.length)
+      throw fail(400, 'school', 'Có trường không tồn tại.');
+    const old = await c.env.SYS.prepare('SELECT id FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string }>();
+    if (old) {
+      await c.env.SYS.batch([
+        ...schools.map((sid) =>
+          c.env.SYS.prepare(
+            "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
+          ).bind(old.id, sid),
+        ),
+        ...(academic
+          ? [c.env.SYS.prepare('UPDATE users SET is_academic = 1 WHERE id = ?').bind(old.id)]
+          : []),
+      ]);
+      return { ok: true, existing: true, invites: [] };
+    }
+    if (!name) throw fail(400, 'name', 'Thiếu họ tên.');
+    const token = randomHex(24);
+    const expiresAt = now() + INVITE_DAYS * DAY;
+    await c.env.SYS.prepare(
+      `INSERT INTO invites (token_hash, school_id, role, email, name, created_by, created_at, expires_at, extra)
+       VALUES (?, '', ?, ?, ?, ?, ?, ?, ?)`,
+    )
+      .bind(
+        await sha256(token),
+        academic ? 'academic' : 'ops',
+        email,
+        name,
+        me(c).id,
+        now(),
+        expiresAt,
+        JSON.stringify({ academic, schools }),
+      )
+      .run();
+    return { ok: true, existing: false, invites: [{ name, email, token, expiresAt }] };
+  },
+
   schoolCreate: async (c) => {
     const name = cleanName(str(c.body.name));
     if (!name) throw fail(400, 'name', 'Thiếu tên trường.');
@@ -465,7 +702,8 @@ const BASE_H: Record<string, Handler> = {
     name: c.school!.name,
     status: c.school!.status,
     roles: c.principal!.roles,
-    classes: c.principal!.classes,
+    homeroom: c.principal!.homeroom,
+    subs: c.principal!.subs,
   }),
 
   inviteCreate: async (c) => {
@@ -474,8 +712,9 @@ const BASE_H: Record<string, Handler> = {
       list.map((r) => ({ name: str(r.name), email: str(r.email), role: str(r.role) })),
     );
     if (errors.length) throw fail(400, 'rows', 'Danh sách có dòng lỗi.', { errors });
-    // Quản trị hệ thống không thuộc trường chỉ được mời quản trị trường (bảng 7.1 hàng 1).
-    if (!c.principal!.roles.includes('school_admin') && rows.some((r) => r.role !== 'school_admin'))
+    // Admin không thuộc trường chỉ được mời Điều hành (bảng 12.4 hàng 1); Điều hành mời giáo viên và
+    // Điều hành khác của trường mình.
+    if (!c.principal!.roles.includes('ops') && rows.some((r) => r.role !== 'ops'))
       throw fail(403, 'forbidden', MSG.forbidden);
     return { invites: await createInvites(c, c.school!.id, rows) };
   },
@@ -511,14 +750,14 @@ const BASE_H: Record<string, Handler> = {
     const uid = c.params.uid;
     const roles = await memberRoles(c.env, uid, c.school!.id);
     if (!roles.length) throw fail(404, 'member', 'Người này không thuộc trường.');
-    if (roles.includes('school_admin')) {
+    if (roles.includes('ops')) {
       const n = await c.env.SYS.prepare(
-        "SELECT count(*) AS n FROM memberships WHERE school_id = ? AND role = 'school_admin'",
+        "SELECT count(*) AS n FROM memberships WHERE school_id = ? AND role = 'ops'",
       )
         .bind(c.school!.id)
         .first<{ n: number }>();
       if ((n?.n ?? 0) <= 1)
-        throw fail(409, 'last-admin', 'Trường phải còn ít nhất một quản trị trường.');
+        throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Điều hành.');
     }
     await c.env.SYS.prepare('DELETE FROM memberships WHERE user_id = ? AND school_id = ?')
       .bind(uid, c.school!.id)
@@ -929,6 +1168,16 @@ const H: Record<string, Handler> = {
   ...OPS_H,
 };
 
+async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const rows = await env.SYS.prepare(
+    `SELECT id FROM schools WHERE status != 'deleted' AND id IN (${ids.map(() => '?').join(',')})`,
+  )
+    .bind(...ids)
+    .all<{ id: string }>();
+  return rows.results.map((r) => r.id);
+}
+
 async function studentOf(c: Ctx): Promise<StudentRow> {
   return need(
     await db(c).first<StudentRow>('SELECT * FROM students WHERE id = ?', [c.params.stid]),
@@ -959,28 +1208,48 @@ async function classByCode(env: V1Env, code: string) {
 
 export const SEED_PASSWORD = 'matkhau123';
 export const SEED_ADMIN = 'admin@thu.local';
+export const SEED_ACADEMIC = 'hocvu@thu.local';
 const SEED_PINS = ['1234', '2345', '3456', '4567', '5678'];
 
-async function upsertUser(env: V1Env, email: string, name: string, sys = false) {
+async function upsertUser(
+  env: V1Env,
+  email: string,
+  name: string,
+  flags: { sys?: boolean; academic?: boolean } = {},
+) {
   const old = await env.SYS.prepare('SELECT id FROM users WHERE email = ?')
     .bind(email)
     .first<{ id: string }>();
   if (old) return old.id;
   const id = `usr_${randomHex(8)}`;
   await env.SYS.prepare(
-    'INSERT INTO users (id, email, name, pass_hash, created_at, sys_admin) VALUES (?, ?, ?, ?, ?, ?)',
+    `INSERT INTO users (id, email, name, pass_hash, created_at, sys_admin, is_academic)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(id, email, name, await hashSecret(SEED_PASSWORD), now(), sys ? 1 : 0)
+    .bind(
+      id,
+      email,
+      name,
+      await hashSecret(SEED_PASSWORD),
+      now(),
+      flags.sys ? 1 : 0,
+      flags.academic ? 1 : 0,
+    )
     .run();
   return id;
 }
 
+/** Vai trò người lớn của mỗi trường thử (bản 3.0): Điều hành, giáo viên chủ nhiệm 3A, giáo viên thứ hai. */
+export type SeedRole = 'ops' | 'teacher' | 'teacher2';
+
 /**
- * Hai trường thử (A, B), mỗi trường đủ quản trị / người soạn / giáo viên, khối 3, lớp 3A có 5 học sinh
- * với PIN cố định. Chạy lại không tạo trùng. Mật khẩu chung `matkhau123`.
+ * Hai trường thử (A, B), mỗi trường có Điều hành, hai giáo viên (giáo viên thứ nhất chủ nhiệm 3A), khối 3,
+ * lớp 3A có 5 học sinh với PIN cố định; một Học vụ toàn hệ thống. Chạy lại không tạo trùng. Mật khẩu chung
+ * `matkhau123`.
  */
 async function seed(env: V1Env) {
-  await upsertUser(env, SEED_ADMIN, 'Quản trị hệ thống', true);
+  await upsertUser(env, SEED_ADMIN, 'Admin hệ thống', { sys: true });
+  await upsertUser(env, SEED_ACADEMIC, 'Học vụ', { academic: true });
   const schools = [];
   for (const [k, label, code] of [
     ['a', 'A', '311111'],
@@ -990,19 +1259,20 @@ async function seed(env: V1Env) {
     const store = schoolDb(env.SCHOOL_DB, id);
     const has = await env.SYS.prepare('SELECT id FROM schools WHERE id = ?').bind(id).first();
     if (!has) await createSchool(env, `Trường Thử ${label}`, id);
-    const users: Record<SchoolRole, string> = {
-      school_admin: `qt-${k}@thu.local`,
-      author: `soan-${k}@thu.local`,
+    const users: Record<SeedRole, string> = {
+      ops: `qt-${k}@thu.local`,
       teacher: `gv-${k}@thu.local`,
+      teacher2: `soan-${k}@thu.local`,
     };
     const ids: Record<string, string> = {};
-    for (const [role, email] of Object.entries(users) as [SchoolRole, string][]) {
-      const names = { school_admin: 'Quản trị', author: 'Người soạn', teacher: 'Giáo viên' };
-      ids[role] = await upsertUser(env, email, `${names[role]} ${label}`);
+    for (const [key, email] of Object.entries(users) as [SeedRole, string][]) {
+      const names = { ops: 'Điều hành', teacher: 'Giáo viên', teacher2: 'Giáo viên hai' };
+      const role: SchoolRole = key === 'ops' ? 'ops' : 'teacher';
+      ids[key] = await upsertUser(env, email, `${names[key]} ${label}`);
       await env.SYS.prepare(
         'INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, ?)',
       )
-        .bind(ids[role], id, role)
+        .bind(ids[key], id, role)
         .run();
     }
     let grade = await store.first<{ id: string }>("SELECT id FROM grades WHERE name = 'Khối 3'");
@@ -1052,7 +1322,7 @@ async function seed(env: V1Env) {
       })),
     });
   }
-  return { password: SEED_PASSWORD, sysAdmin: SEED_ADMIN, schools };
+  return { password: SEED_PASSWORD, sysAdmin: SEED_ADMIN, academic: SEED_ACADEMIC, schools };
 }
 
 // ---------- định tuyến ----------
@@ -1077,17 +1347,19 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
   if (school.status === 'maintenance' && c.req.method !== 'GET')
     throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
   const store = schoolDb(c.env.SCHOOL_DB, school.id);
-  const classes = roles.includes('teacher')
-    ? (
-        await store.all<{ class_id: string }>(
-          'SELECT class_id FROM class_teachers WHERE user_id = ?',
-          [u.id],
-        )
-      ).map((r) => r.class_id)
-    : [];
+  const { homeroom, subs } = roles.includes('teacher')
+    ? await teacherClasses(store, u.id)
+    : { homeroom: [], subs: [] };
   c.school = school;
   c.db = store;
-  c.principal = { userId: u.id, sysAdmin: u.sys_admin === 1, roles, classes };
+  c.principal = {
+    userId: u.id,
+    admin: u.sys_admin === 1,
+    academic: u.is_academic === 1,
+    roles,
+    homeroom,
+    subs,
+  };
   if (sysCall) return;
   let classId = c.params.cid;
   if (c.params.stid) {
@@ -1098,8 +1370,7 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
     if (!st) throw fail(404, 'student', 'Không có học sinh này.');
     classId = st.class_id;
   }
-  if (!can(c.principal, route.action!, { classId, read: c.req.method === 'GET' }))
-    throw fail(403, 'forbidden', MSG.forbidden);
+  if (!can(c.principal, route.action!, { classId })) throw fail(403, 'forbidden', MSG.forbidden);
 }
 
 /** Xử lý `/api/v1/*`. Trả `null` nếu không phải đường của v1. */

@@ -38,13 +38,13 @@ describe('trường tạo lúc chạy, tệp di chuyển', () => {
     const inv = await sys.post(`/schools/${schoolId}/invites`, {
       name: 'Cô Ba',
       email: 'co-ba@thu.local',
-      role: 'school_admin',
+      role: 'ops',
     });
     const token = inv.data.invites[0].token;
     const qt = new V1(srv.base);
     const acc = await qt.post(`/invites/${token}/accept`, { password: 'matkhau-ba-1' });
     expect(acc.status).toBe(200);
-    expect(acc.data.schools[0]).toMatchObject({ id: schoolId, roles: ['school_admin'] });
+    expect(acc.data.schools[0]).toMatchObject({ id: schoolId, roles: ['ops'] });
     const g = await qt.post(`/schools/${schoolId}/grades`, { name: 'Khối 4' });
     const c = await qt.post(`/schools/${schoolId}/classes`, { name: '4B', gradeId: g.data.id });
     expect(c.status).toBe(200);

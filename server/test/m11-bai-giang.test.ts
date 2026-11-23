@@ -55,7 +55,7 @@ const fresh = (title = 'Bài thử'): Course => ({
 
 describe('bài giảng trên máy chủ', () => {
   it('ghi cả bài: tài nguyên nhúng tách ra R2 theo băm, JSON không còn data:, cùng tệp không ghi hai lần', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const c1 = fresh();
     expect((await put(au, A.id, c1)).status).toBe(200);
     const got = await au.get(`/schools/${A.id}/courses/${c1.id}`);
@@ -80,7 +80,7 @@ describe('bài giảng trên máy chủ', () => {
   });
 
   it('gói theo seq: áp đúng, gửi lại không ghi hai lần, sai seq thì "lệch"; phát lại khớp replayPacks', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     let cur = fresh();
     expect((await put(au, A.id, cur)).status).toBe(200);
     const base = (await au.get(`/schools/${A.id}/courses/${cur.id}`)).data.course as Course;
@@ -113,8 +113,8 @@ describe('bài giảng trên máy chủ', () => {
   });
 
   it('khóa: người khác chỉ xem, thấy tên; gói của họ bị từ chối; hết 2 phút không tín hiệu thì họ được sửa; lệch "foreign"', async () => {
-    const au = await login(srv, A.users.author);
-    const qt = await login(srv, A.users.school_admin);
+    const au = await login(srv, A.users.teacher2);
+    const qt = await login(srv, A.users.ops);
     let cur = fresh();
     await put(au, A.id, cur);
     cur = (await au.get(`/schools/${A.id}/courses/${cur.id}`)).data.course;
@@ -146,7 +146,7 @@ describe('bài giảng trên máy chủ', () => {
   });
 
   it('bản chụp R2 mỗi 50 gói và khi đóng bài; xóa gói cũ; nội dung vẫn khớp; không có data:', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     let cur = fresh();
     await put(au, A.id, cur);
     const base = (await au.get(`/schools/${A.id}/courses/${cur.id}`)).data.course as Course;
@@ -188,7 +188,7 @@ describe('bài giảng trên máy chủ', () => {
   });
 
   it('gói làm bài không hợp lệ: từ chối, seq không đổi', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const cur = fresh();
     await put(au, A.id, cur);
     const [, p] = step(cur, 1, (d) => void (d.scenes = []));
@@ -198,9 +198,9 @@ describe('bài giảng trên máy chủ', () => {
   });
 
   it('quyền: giáo viên chỉ thấy và sửa bài của mình; người soạn, quản trị trường thấy cả trường', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const mine = fresh('Bài của người soạn');
     await put(au, A.id, mine);
     const own = fresh('Bài của giáo viên');
@@ -216,7 +216,7 @@ describe('bài giảng trên máy chủ', () => {
   });
 
   it('Thùng rác: xóa → khôi phục; xóa hẳn chỉ bài đã ở Thùng rác, gỡ cả bản chụp R2', async () => {
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     const c1 = fresh('Bài sẽ xóa');
     await put(au, A.id, c1);
     const url = `/schools/${A.id}/courses/${c1.id}`;

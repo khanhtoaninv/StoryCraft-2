@@ -27,7 +27,7 @@ beforeAll(async () => {
   [A, B] = data.schools;
   sys = await login(srv, data.sysAdmin);
   // Dữ liệu của trường A: một bài (có ảnh → tài nguyên R2), một giáo trình, một lần ghi đồng ý.
-  const au = await login(srv, A.users.author);
+  const au = await login(srv, A.users.teacher2);
   const put = await au.call('PUT', `/schools/${A.id}/courses/${CID}`, {
     client: 'k',
     course: { ...SAMPLE, id: CID, title: 'Bài sao lưu', status: 'draft', doneAt: null },
@@ -39,7 +39,7 @@ beforeAll(async () => {
   });
   expect(put2.status, put2.text).toBe(200);
   expect((await au.post(`/schools/${A.id}/curricula`, { name: 'Giáo trình A' })).status).toBe(200);
-  const qt = await login(srv, A.users.school_admin);
+  const qt = await login(srv, A.users.ops);
   const cs = await qt.post(`/schools/${A.id}/consents`, {
     classId: A.classId,
     kind: 'interaction',
@@ -52,7 +52,7 @@ afterAll(() => srv?.stop());
 
 /** Ảnh chụp dữ liệu một trường, đọc bằng quản trị trường đó (bỏ giờ cập nhật). */
 async function snap(s: SeedSchool, withCourse = true) {
-  const qt = await login(srv, s.users.school_admin);
+  const qt = await login(srv, s.users.ops);
   const pick = async (p: string) => (await qt.get(p)).text.replace(/"updatedAt":\d+/g, '');
   return {
     school: await pick(`/schools/${s.id}`),
@@ -72,7 +72,7 @@ describe('sao lưu, khôi phục một trường', () => {
   let key = '';
 
   it('chỉ quản trị hệ thống gọi được đường vận hành', async () => {
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     expect((await qt.post('/ops/backup')).status).toBe(403);
     expect((await qt.post(`/ops/schools/${A.id}/restore`)).status).toBe(403);
     expect((await new V1(srv.base).post('/ops/backup')).status).toBe(401);
@@ -105,11 +105,11 @@ describe('sao lưu, khôi phục một trường', () => {
     expect((await sys.post(`/ops/schools/${A.id}/maintenance`, { on: true })).data.status).toBe(
       'maintenance',
     );
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const w = await qt.post(`/schools/${A.id}/grades`, { name: 'Khối mới' });
     expect(w.status).toBe(503);
     expect(w.data.message).toMatch(/khôi phục/);
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     expect(
       (await au.call('PUT', `/schools/${A.id}/courses/c_moi`, { client: 'k', course: SAMPLE }))
         .status,
@@ -122,7 +122,7 @@ describe('sao lưu, khôi phục một trường', () => {
     });
     expect(st.status).toBe(503);
     // Trường khác vẫn ghi được.
-    const qtB = await login(srv, B.users.school_admin);
+    const qtB = await login(srv, B.users.ops);
     const gB = await qtB.post(`/schools/${B.id}/grades`, { name: 'Khối B tạm' });
     expect(gB.status).toBe(200);
     expect((await qtB.call('DELETE', `/schools/${B.id}/grades/${gB.data.id}`)).status).toBe(200);
@@ -132,8 +132,8 @@ describe('sao lưu, khôi phục một trường', () => {
   });
 
   it('làm hỏng → khôi phục → dữ liệu trùng khớp; trường B không bị chạm; có dòng access_log', async () => {
-    const qt = await login(srv, A.users.school_admin);
-    const au = await login(srv, A.users.author);
+    const qt = await login(srv, A.users.ops);
+    const au = await login(srv, A.users.teacher2);
     // Làm hỏng: xóa học sinh, đổi tên lớp, thêm học sinh lạ, sửa bài, xóa giáo trình, xóa lớp mới tạo.
     expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[1].id}`)).status).toBe(
       200,

@@ -123,11 +123,8 @@ const KINDS = ['block', 'contentCard', 'quizCard', 'object', 'task', 'slide', 'l
 /** Cỡ tối đa của một mẫu sau khi tách tài nguyên (một dòng SQLite của Durable Object tối đa 2 MB). */
 const TPL_MAX = 1_500_000;
 
-/** Được ghi / xóa mẫu này không: Mẫu của tôi chỉ chủ mẫu; mẫu trường thì chủ mẫu hoặc quản trị trường. */
-function mayEditTemplate(c: Ctx, row: TemplateRow) {
-  if (row.owner_id === me(c)) return true;
-  return row.scope === 'school' && c.principal!.roles.includes('school_admin');
-}
+/** Được ghi / xóa mẫu này không: chỉ chủ mẫu (bản 3.0 bỏ chia sẻ mẫu cho trường, B1). */
+const mayEditTemplate = (c: Ctx, row: TemplateRow) => row.owner_id === me(c);
 
 // ---------- Storyline ----------
 
@@ -257,8 +254,12 @@ export const KHO_H: Record<string, Handler> = {
         : c.body.scope === 'teacher'
           ? 'teacher'
           : (old?.scope ?? 'teacher');
-    if (scope === 'school' && old?.scope !== 'school' && !can(c.principal!, 'template.share', {}))
-      throw fail(403, 'forbidden', 'Chỉ người soạn (hoặc quản trị trường) chia sẻ mẫu cho trường.');
+    if (scope === 'school' && old?.scope !== 'school')
+      throw fail(
+        403,
+        'forbidden',
+        'Bản 3.0 không còn chia sẻ mẫu cho trường; mẫu chung do Học vụ quản.',
+      );
     if (scope === 'teacher' && old && old.scope === 'school' && old.owner_id !== me(c))
       throw fail(403, 'forbidden', 'Chỉ chủ mẫu thôi chia sẻ được mẫu này.');
     let data: Template = tpl;
@@ -402,11 +403,7 @@ export const KHO_H: Record<string, Handler> = {
   async storylineDelete(c) {
     const row = await storylineOf(c);
     if (!can(c.principal!, 'course.author', { ownerId: row.owner_id }))
-      throw fail(
-        403,
-        'forbidden',
-        'Chỉ chủ bài (hoặc người soạn, quản trị trường) xóa được bài này.',
-      );
+      throw fail(403, 'forbidden', 'Chỉ chủ bài xóa được bài này.');
     await store(c).run('DELETE FROM storylines WHERE id = ?', [row.id]);
     // Gỡ bài khỏi các giáo trình trỏ tới (tệp R2 đặt tên theo băm, có thể dùng chung nên giữ).
     for (const cu of await store(c).all<CurriculumRow>('SELECT * FROM curricula')) {

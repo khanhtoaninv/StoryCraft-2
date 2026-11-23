@@ -56,7 +56,7 @@ export async function freshSchool(students: string[] = []): Promise<Fresh> {
     );
     const i1 = await ok(
       await sys.post(`/api/v1/schools/${sch.id}/invites`, {
-        data: { name: `Quản trị ${tag}`, email: `qt-${tag}@e2e.local`, role: 'school_admin' },
+        data: { name: `Quản trị ${tag}`, email: `qt-${tag}@e2e.local`, role: 'ops' },
       }),
     );
     const qtMe = await ok(

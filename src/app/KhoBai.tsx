@@ -47,7 +47,7 @@ export function KhoBai() {
   const schoolId = where.kind === 'school' ? where.schoolId : null;
   const me = account.status === 'in' ? account.me : null;
   const roles = me?.schools.find((s) => s.id === schoolId)?.roles ?? [];
-  const canAuthor = roles.length > 0;
+  const canAuthor = roles.includes('teacher');
 
   const refresh = () => {
     if (!lib) return;
@@ -73,12 +73,8 @@ export function KhoBai() {
       toast(`Không thực hiện được: ${(e as Error).message}`, 'error');
     }
   };
-  // Bảng 7.1: Hoàn thành / mở khóa / bản mới chỉ bài của mình (quản trị trường: cả trường); xóa bài
-  // Storyline theo quyền soạn (người soạn: cả trường). Máy chủ kiểm lại.
-  const mine = (it: KhoItem) =>
-    it.ownerId === me?.user.id ||
-    roles.includes('school_admin') ||
-    (it.kind === 'storyline' && roles.includes('author'));
+  // Bảng 12.4: soạn, trình duyệt, bản mới chỉ bài của mình. Máy chủ kiểm lại.
+  const mine = (it: KhoItem) => it.ownerId === me?.user.id;
   const newRev = (it: KhoItem) =>
     run(async () => {
       const id = await newCourseRev(it.id);

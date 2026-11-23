@@ -30,7 +30,7 @@ beforeAll(async () => {
   data = await seed(srv);
   [A, B] = data.schools;
   for (const s of [A, B]) {
-    const au = await login(srv, s.users.author);
+    const au = await login(srv, s.users.teacher2);
     const id = `c_cachly_${s.id}`;
     const title = `Bài riêng ${s.id}`;
     const r = await au.call('PUT', `/schools/${s.id}/courses/${id}`, {
@@ -98,8 +98,8 @@ const schoolRoutes = ROUTES.filter((r) => r.scope === 'school');
 async function identities() {
   const ids: Record<string, V1> = {
     'quản trị hệ thống': await login(srv, data.sysAdmin),
-    'quản trị trường A': await login(srv, A.users.school_admin),
-    'người soạn A': await login(srv, A.users.author),
+    'quản trị trường A': await login(srv, A.users.ops),
+    'người soạn A': await login(srv, A.users.teacher2),
     'giáo viên A': await login(srv, A.users.teacher),
     'chưa đăng nhập': new V1(srv.base),
   };
@@ -118,7 +118,7 @@ async function identities() {
 
 /** Ảnh chụp dữ liệu trường B (đọc bằng quản trị trường B). */
 async function snapshotB() {
-  const qt = await login(srv, B.users.school_admin);
+  const qt = await login(srv, B.users.ops);
   const pick = async (p: string) => (await qt.get(p)).text;
   return [
     await pick(`/schools/${B.id}`),
@@ -143,7 +143,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
   });
 
   it('quản trị trường A đọc được mọi đường GET của trường A (đối chứng)', async () => {
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     // Trừ: buổi đang dạy (chỉ giáo viên lớp), Take note (bảng 7.1: quản trị trường không có note).
     const skip = (x: (typeof schoolRoutes)[number]) =>
       x.key === 'liveGet' || x.action === 'note.own';
@@ -207,7 +207,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
     const inv = await sys.post(`/schools/${A.id}/invites`, {
       name: 'Quản trị mới',
       email: 'qt-moi@thu.local',
-      role: 'school_admin',
+      role: 'ops',
     });
     expect(inv.status).toBe(200);
     const bad = await sys.post(`/schools/${A.id}/invites`, {

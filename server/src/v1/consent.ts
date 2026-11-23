@@ -173,7 +173,7 @@ export const CONSENT_H: Record<string, Handler> = {
     return { ok: true, count: ids.length };
   },
 
-  /** Nhật ký truy cập: quản trị trường xem cả trường; giáo viên xem phần nói về mình. */
+  /** Nhật ký truy cập: Điều hành xem cả trường; giáo viên xem phần nói về mình. */
   async accessLog(c) {
     const all = can(c.principal!, 'accesslog.view', { ownerId: '\u0000' });
     const lim = Math.min(Math.max(Number(c.url.searchParams.get('limit')) || 200, 1), 1000);

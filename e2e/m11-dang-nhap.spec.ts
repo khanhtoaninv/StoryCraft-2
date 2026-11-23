@@ -90,17 +90,18 @@ test('nhận lời mời bằng giao diện: đặt mật khẩu, vào trường
   const inv = await qt.post(`/schools/${s.sid}/invites`, {
     name: 'Cô Mai',
     email: `mai-${s.sid}@e2e.local`,
-    role: 'author',
+    role: 'ops',
   });
   await qt.dispose();
   await page.goto(`/#/moi/${inv.invites[0].token}`);
-  await expect(page.getByTestId('invite-form')).toContainText('Người soạn');
+  // Mốc 12 đợt 1: vai trò bản 3.0 (thay "Người soạn" của bản 2).
+  await expect(page.getByTestId('invite-form')).toContainText('Điều hành');
   await page.getByLabel('Họ tên').fill('Cô Mai');
   await page.getByLabel(/Đặt mật khẩu/).fill('mai-matkhau-1');
   await page.getByLabel('Nhập lại mật khẩu').fill('mai-matkhau-1');
   await page.getByRole('button', { name: 'Nhận lời mời' }).click();
   await expect(page.getByTestId('account-hub')).toContainText(s.schoolName);
-  await expect(page.getByTestId('account-hub')).toContainText('Người soạn');
+  await expect(page.getByTestId('account-hub')).toContainText('Điều hành');
   // Link đã dùng thì báo, không cho dùng lại.
   await page.goto(`/#/moi/${inv.invites[0].token}`);
   await expect(page.getByText('Link mời đã được dùng.')).toBeVisible();

@@ -56,8 +56,8 @@ export async function login(srv: Server, email: string, password = PASSWORD, sha
 export interface SeedSchool {
   id: string;
   name: string;
-  users: Record<'school_admin' | 'author' | 'teacher', string>;
-  userIds: Record<'school_admin' | 'author' | 'teacher', string>;
+  users: Record<'ops' | 'teacher' | 'teacher2', string>;
+  userIds: Record<'ops' | 'teacher' | 'teacher2', string>;
   gradeId: string;
   classId: string;
   joinCode: string;
@@ -66,6 +66,7 @@ export interface SeedSchool {
 export interface Seed {
   password: string;
   sysAdmin: string;
+  academic: string;
   schools: SeedSchool[];
 }
 

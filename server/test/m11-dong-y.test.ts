@@ -46,11 +46,11 @@ async function join1(i: number) {
 
 describe('Đồng ý', () => {
   it('chỉ quản trị trường ghi được; thiếu bằng chứng / loại sai bị từ chối', async () => {
-    for (const who of [A.users.teacher, A.users.author]) {
+    for (const who of [A.users.teacher, A.users.teacher2]) {
       const c = await login(srv, who);
       expect((await record(c, {})).status, who).toBe(403);
     }
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     expect((await record(qt, { evidence: '  ' })).status).toBe(400);
     expect((await record(qt, { kind: 'video' })).status).toBe(400);
     expect((await record(qt, { granted: 'có' })).status).toBe(400);
@@ -61,7 +61,7 @@ describe('Đồng ý', () => {
     const gv = await login(srv, A.users.teacher);
     expect((await gv.post(`/schools/${A.id}/classes/${A.classId}/live`)).status).toBe(200);
     expect(await join1(0)).toBe('anon');
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const r = await record(qt, { studentIds: [A.students[0].id] });
     expect(r.status, r.text).toBe(200);
     expect(r.data.count).toBe(1);
@@ -75,7 +75,7 @@ describe('Đồng ý', () => {
   });
 
   it('mỗi lần ghi đồng ý có đúng một dòng access_log (cả lớp hay vài học sinh)', async () => {
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const count = async () =>
       (await logRows(qt)).filter((x) => x.action === 'consent.record').length;
     const before = await count();
@@ -100,19 +100,19 @@ describe('Đồng ý', () => {
     expect(s2.last).toBeUndefined();
     expect(r.text.includes('Phiếu đồng ý')).toBe(false);
 
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const full = await qt.get(`/schools/${A.id}/classes/${A.classId}/consents`);
     const s0 = full.data.students.find((s: any) => s.id === A.students[0].id);
     expect(s0.interaction).toBe(false);
     expect(s0.last.interaction).toMatchObject({ granted: false, evidence: 'Rút lại' });
     expect(s0.last.audio.byName).toBe('Quản trị A');
 
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     expect((await au.get(`/schools/${A.id}/classes/${A.classId}/consents`)).status).toBe(403);
   });
 
   it('giáo viên không dạy lớp thì không xem được đồng ý của lớp', async () => {
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const k = await qt.post(`/schools/${A.id}/classes`, { name: '3B' });
     expect(k.status, k.text).toBe(200);
     const gv = await login(srv, A.users.teacher);
@@ -124,7 +124,7 @@ describe('Nhật ký truy cập', () => {
   it('in thẻ, đặt lại PIN, xóa học sinh đều ghi nhật ký', async () => {
     const gv = await login(srv, A.users.teacher);
     expect((await gv.post(`/schools/${A.id}/students/${A.students[3].id}/pin`)).status).toBe(200);
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     expect((await qt.post(`/schools/${A.id}/classes/${A.classId}/pins`, {})).status).toBe(200);
     expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[4].id}`)).status).toBe(
       200,
@@ -145,9 +145,9 @@ describe('Nhật ký truy cập', () => {
   });
 
   it('thao tác bị từ chối không ghi nhật ký', async () => {
-    const qt = await login(srv, A.users.school_admin);
+    const qt = await login(srv, A.users.ops);
     const before = (await logRows(qt)).length;
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     expect((await au.call('DELETE', `/schools/${A.id}/students/${A.students[0].id}`)).status).toBe(
       403,
     );
@@ -161,7 +161,7 @@ describe('Nhật ký truy cập', () => {
     expect(r.status).toBe(200);
     expect(r.data.length).toBeGreaterThan(0);
     for (const x of r.data) expect(x.userId).toBe(A.userIds.teacher);
-    const au = await login(srv, A.users.author);
+    const au = await login(srv, A.users.teacher2);
     expect((await au.get(`/schools/${A.id}/access-log`)).status).toBe(403);
   });
 });

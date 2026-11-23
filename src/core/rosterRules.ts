@@ -41,7 +41,8 @@ export function checkStudentNames(
   return errors;
 }
 
-export type StaffRole = 'school_admin' | 'author' | 'teacher';
+/** Vai trò người lớn theo trường (bản 3.0, KIEN-TRUC 12.2): Điều hành, giáo viên. */
+export type StaffRole = 'ops' | 'teacher';
 export interface StaffRow {
   name: string;
   email: string;
@@ -51,12 +52,16 @@ export interface StaffRow {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const isEmail = (s: string) => EMAIL.test(s.trim());
 
-/** Chữ ở cột "Vai trò" của tệp → vai trò. Trống thì là giáo viên. */
+/**
+ * Chữ ở cột "Vai trò" của tệp → vai trò. Trống thì là giáo viên. Tên cũ của bản 2 vẫn nhận: "người soạn"
+ * thành giáo viên, "quản trị trường" thành Điều hành (KIEN-TRUC 12.6).
+ */
 export function parseStaffRole(raw: string): StaffRole | null {
   const k = key(raw ?? '');
   if (!k || k === 'giáo viên' || k === 'gv' || k === 'teacher') return 'teacher';
-  if (k === 'người soạn' || k === 'soạn bài' || k === 'author') return 'author';
-  if (k === 'quản trị trường' || k === 'quản trị' || k === 'school_admin') return 'school_admin';
+  if (k === 'người soạn' || k === 'soạn bài' || k === 'author') return 'teacher';
+  if (k === 'điều hành' || k === 'ops' || k === 'quản trị trường' || k === 'quản trị') return 'ops';
+  if (k === 'school_admin') return 'ops';
   return null;
 }
 

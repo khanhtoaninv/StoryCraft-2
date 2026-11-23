@@ -1,75 +1,125 @@
-// Phân quyền theo vai trò và theo trường (KIEN-TRUC.md mục 7.1). Bảng PERMS chép đúng từng ô của bảng
-// 7.1; kiểm `server/test/m11-quyen.test.ts` so hai bảng. Không import mã Worker (chạy được trong Node).
+// Phân quyền bản 3.0 (KIEN-TRUC.md mục 12.4; mốc 12 đợt 1). Bảng PERMS chép đúng từng ô của bảng 12.4;
+// kiểm `server/test/m12-quyen.test.ts` so hai bảng. Không import mã Worker (chạy được trong Node).
+//
+// Năm vai trò: Admin (`users.sys_admin`), Học vụ (`users.is_academic`, toàn hệ thống), Điều hành
+// (`memberships.role = ops`, theo trường), Giáo viên (`memberships.role = teacher`), Học sinh (không đăng
+// nhập). Một người có thể giữ nhiều vai (ví dụ Học vụ + Điều hành): quyền là hợp của các vai, không hơn.
 
-export type Role = 'sys_admin' | 'school_admin' | 'author' | 'teacher' | 'student';
-export const ROLES: Role[] = ['sys_admin', 'school_admin', 'author', 'teacher', 'student'];
-/** Vai trò người lớn gán được trong một trường (bảng `memberships`). */
-export const SCHOOL_ROLES = ['school_admin', 'author', 'teacher'] as const;
+export type Role = 'admin' | 'academic' | 'ops' | 'teacher' | 'student';
+/** Thứ tự cột của bảng 12.4. */
+export const ROLES: Role[] = ['admin', 'academic', 'ops', 'teacher', 'student'];
+/** Vai trò người lớn gán theo trường (bảng `memberships`). */
+export const SCHOOL_ROLES = ['ops', 'teacher'] as const;
 export type SchoolRole = (typeof SCHOOL_ROLES)[number];
 export const ROLE_LABEL: Record<Role, string> = {
-  sys_admin: 'Quản trị hệ thống',
-  school_admin: 'Quản trị trường',
-  author: 'Người soạn',
+  admin: 'Admin',
+  academic: 'Học vụ',
+  ops: 'Điều hành',
   teacher: 'Giáo viên',
   student: 'Học sinh',
 };
 
 /**
- * Giá trị một ô: `yes` = Có; `view` = Xem; `T` = cả trường; `L` = lớp mình dạy; `M` = của mình;
- * `none` = —. Các ô có điều kiện riêng: `T_log` (cả trường, ghi nhật ký), `T_proc` (theo quy trình
- * trường, ghi nhật ký), `anon` (chỉ số ẩn danh nhiều trường), `live` (buổi của lớp mình, khi đang diễn
- * ra), `self` (phần nói về mình).
+ * Giá trị một ô. Phạm vi: `H` = toàn hệ thống; `T` = cả trường (các trường được giao); `T_log` = cả trường,
+ * ghi nhật ký; `preview` = chỉ xem trước báo cáo giữa / cuối kỳ (mốc 15); `L` = lớp chủ nhiệm; `LB` = lớp
+ * chủ nhiệm hoặc buổi / phiên được phân dạy thay (còn hạn); `M` = của mình; `self` = phần nói về mình;
+ * `live` = buổi / phiên có tên mình, khi đang dạy; `none` = —.
  */
-export type Cell =
-  'yes' | 'view' | 'T' | 'L' | 'M' | 'none' | 'T_log' | 'T_proc' | 'anon' | 'live' | 'self';
+export type Cell = 'H' | 'T' | 'T_log' | 'preview' | 'L' | 'LB' | 'M' | 'self' | 'live' | 'none';
 
 export type Action =
   | 'school.create'
-  | 'school.manage'
+  | 'library.manage'
   | 'course.author'
-  | 'course.status'
+  | 'people.manage'
+  | 'class.manage'
+  | 'remedial.manage'
+  | 'class.viewAll'
   | 'session.teach'
+  | 'class.log'
+  | 'student.note'
+  | 'report.make'
+  | 'remedial.nominate'
+  | 'remedial.view'
   | 'session.join'
-  | 'results.student'
-  | 'report.view'
-  | 'consent.record'
-  | 'consent.status'
-  | 'recording.open'
-  | 'accesslog.view'
-  | 'company.content'
-  | 'note.own';
+  | 'privacy'
+  | 'students.data';
 
 type Row = Record<Role, Cell>;
-const r = (sys: Cell, sa: Cell, au: Cell, te: Cell, st: Cell): Row => ({
-  sys_admin: sys,
-  school_admin: sa,
-  author: au,
+const r = (ad: Cell, ac: Cell, op: Cell, te: Cell, st: Cell): Row => ({
+  admin: ad,
+  academic: ac,
+  ops: op,
   teacher: te,
   student: st,
 });
 
-/** Bảng 7.1, theo đúng thứ tự hàng. `label` là chữ ở cột "Hành động" của bảng. */
+/** Bảng 12.4, theo đúng thứ tự hàng. `label` là chữ ở cột "Hành động" của bảng. */
 export const PERMS: { action: Action; label: string; cells: Row }[] = [
   {
     action: 'school.create',
-    label: 'Tạo trường, cấp quản trị trường',
-    cells: r('yes', 'none', 'none', 'none', 'none'),
+    label: 'Lập trường, gán vai Học vụ / Điều hành',
+    cells: r('H', 'none', 'none', 'none', 'none'),
   },
   {
-    action: 'school.manage',
-    label: 'Quản lý khối, lớp, học sinh, tài khoản',
-    cells: r('none', 'T', 'none', 'none', 'none'),
+    action: 'library.manage',
+    label: 'Duyệt bài, quản thư viện chung, giáo trình, mẫu báo cáo',
+    cells: r('H', 'H', 'none', 'none', 'none'),
   },
-  { action: 'course.author', label: 'Soạn bài, tạo nháp', cells: r('none', 'T', 'T', 'M', 'none') },
   {
-    action: 'course.status',
-    label: 'Hoàn thành / mở khóa / bản mới',
-    cells: r('none', 'T', 'M', 'M', 'none'),
+    action: 'course.author',
+    label: 'Soạn bài, tạo nháp, trình duyệt',
+    cells: r('none', 'none', 'none', 'M', 'none'),
+  },
+  {
+    action: 'people.manage',
+    label: 'Mời giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh',
+    cells: r('none', 'none', 'T', 'none', 'none'),
+  },
+  {
+    action: 'class.manage',
+    label: 'Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay',
+    cells: r('none', 'none', 'T', 'none', 'none'),
+  },
+  {
+    action: 'remedial.manage',
+    label: 'Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo',
+    cells: r('none', 'none', 'T', 'none', 'none'),
+  },
+  {
+    action: 'class.viewAll',
+    label: 'Xem mọi lớp trong trường',
+    cells: r('none', 'none', 'T', 'none', 'none'),
   },
   {
     action: 'session.teach',
-    label: 'Dạy (mở buổi)',
-    cells: r('none', 'none', 'none', 'L', 'none'),
+    label: 'Dạy, nhập, sửa buổi',
+    cells: r('none', 'none', 'none', 'LB', 'none'),
+  },
+  {
+    action: 'class.log',
+    label: 'Xem nhật ký giảng dạy, hồ sơ học sinh của lớp',
+    cells: r('none', 'none', 'T', 'LB', 'none'),
+  },
+  {
+    action: 'student.note',
+    label: 'Ghi chú học sinh (chỉ thêm)',
+    cells: r('none', 'none', 'none', 'LB', 'none'),
+  },
+  {
+    action: 'report.make',
+    label: 'Làm báo cáo, nhận xét, gửi phụ huynh',
+    cells: r('none', 'none', 'preview', 'LB', 'none'),
+  },
+  {
+    action: 'remedial.nominate',
+    label: 'Đề cử phụ đạo',
+    cells: r('none', 'none', 'T', 'L', 'none'),
+  },
+  {
+    action: 'remedial.view',
+    label: 'Xem mạch phụ đạo của em',
+    cells: r('none', 'none', 'T', 'LB', 'none'),
   },
   {
     action: 'session.join',
@@ -77,76 +127,69 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
     cells: r('none', 'none', 'none', 'none', 'live'),
   },
   {
-    action: 'results.student',
-    label: 'Xem kết quả từng học sinh',
-    cells: r('none', 'T_log', 'none', 'L', 'none'),
+    action: 'privacy',
+    label: 'Ghi nhận đồng ý; xem nhật ký truy cập; mở bản ghi lớp',
+    cells: r('none', 'none', 'T', 'M', 'none'),
   },
   {
-    action: 'report.view',
-    label: 'Xem báo cáo tổng hợp',
-    cells: r('anon', 'T', 'none', 'L', 'none'),
+    action: 'students.data',
+    label: 'Xem dữ liệu học sinh',
+    cells: r('none', 'none', 'T_log', 'LB', 'none'),
   },
-  {
-    action: 'consent.record',
-    label: 'Ghi nhận đồng ý',
-    cells: r('none', 'T', 'none', 'none', 'none'),
-  },
-  {
-    action: 'consent.status',
-    label: 'Xem trạng thái đồng ý (`consent.status`)',
-    cells: r('none', 'T', 'none', 'L', 'none'),
-  },
-  {
-    action: 'recording.open',
-    label: 'Mở bản ghi lớp (mốc 19)',
-    cells: r('none', 'T_proc', 'none', 'M', 'none'),
-  },
-  {
-    action: 'accesslog.view',
-    label: 'Xem nhật ký truy cập',
-    cells: r('none', 'T', 'none', 'self', 'none'),
-  },
-  {
-    action: 'company.content',
-    label: 'Kho công ty, nội dung game',
-    cells: r('yes', 'view', 'view', 'view', 'none'),
-  },
-  { action: 'note.own', label: 'Take note', cells: r('none', 'none', 'M', 'M', 'none') },
 ];
 
 /**
- * Quyền thêm, không có trong bảng 7.1 (lấy từ cột "Ai xem" của KIEN-TRUC 4.2 và K3):
- * - `school.read`: khối, lớp, thông tin trường: mọi thành viên trường.
- * - `students.read`: danh sách học sinh: giáo viên dạy lớp đó, quản trị trường.
- * - `students.pin`: đặt lại PIN: giáo viên dạy lớp đó, quản trị trường (K3).
- * - `curriculum.edit` (đợt 7): tạo, sửa, xóa Giáo trình của trường: quản trị trường, người soạn. Giáo viên
- *   xem và dạy từ giáo trình.
- * - `template.share` (đợt 7): chia sẻ mẫu cho cả trường ("mẫu của trường do người soạn chia sẻ"); quản
- *   trị trường gỡ được mẫu trường của người khác.
+ * Quyền thêm, không thành hàng riêng của bảng 12.4 (12.6b, B7, và tách hàng "Ghi nhận đồng ý; xem nhật ký
+ * truy cập; mở bản ghi lớp" thành ba quyền để giáo viên chỉ có phần "của mình"):
+ * - `school.read`: thông tin trường, khối, lớp của mình, thư viện: mọi thành viên trường.
+ * - `library.read`: Thư viện chung, giáo trình (xem): mọi người lớn đã đăng nhập (kiểm ở đường `user`).
+ * - `students.read`, `students.pin`, `consent.status`: Điều hành T, Giáo viên L, B (12.6b).
+ * - `curriculum.edit`: Học vụ H (Admin thay khi cần, theo hàng 2).
+ * - `consent.record`: Điều hành T. `accesslog.view`: Điều hành T, giáo viên phần nói về mình.
+ *   `recording.open` (mốc 19): Điều hành T, giáo viên bản ghi của mình.
+ * - `note.own`: Take note, "Mẫu của tôi" theo tài khoản (12.1, B1): giáo viên của mình.
+ * - `template.share` bỏ (B1): mẫu chung do Học vụ quản (`library.manage`).
  */
 export type ExtraAction =
-  'school.read' | 'students.read' | 'students.pin' | 'curriculum.edit' | 'template.share';
+  | 'school.read'
+  | 'library.read'
+  | 'students.read'
+  | 'students.pin'
+  | 'consent.status'
+  | 'curriculum.edit'
+  | 'consent.record'
+  | 'accesslog.view'
+  | 'recording.open'
+  | 'note.own';
 export const EXTRA: Record<ExtraAction, Row> = {
-  'school.read': r('none', 'T', 'T', 'T', 'none'),
-  'students.read': r('none', 'T', 'none', 'L', 'none'),
-  'students.pin': r('none', 'T', 'none', 'L', 'none'),
-  'curriculum.edit': r('none', 'T', 'T', 'none', 'none'),
-  'template.share': r('none', 'T', 'M', 'none', 'none'),
+  'school.read': r('none', 'none', 'T', 'T', 'none'),
+  'library.read': r('H', 'H', 'T', 'T', 'none'),
+  'students.read': r('none', 'none', 'T', 'LB', 'none'),
+  'students.pin': r('none', 'none', 'T', 'LB', 'none'),
+  'consent.status': r('none', 'none', 'T', 'LB', 'none'),
+  'curriculum.edit': r('H', 'H', 'none', 'none', 'none'),
+  'consent.record': r('none', 'none', 'T', 'none', 'none'),
+  'accesslog.view': r('none', 'none', 'T', 'self', 'none'),
+  'recording.open': r('none', 'none', 'T_log', 'M', 'none'),
+  'note.own': r('none', 'none', 'none', 'M', 'none'),
 };
 
 export interface Principal {
   userId: string;
-  sysAdmin: boolean;
+  /** Admin (`users.sys_admin`). */
+  admin: boolean;
+  /** Học vụ (`users.is_academic`). */
+  academic: boolean;
   /** Vai trò trong trường đang xét (rỗng nếu không thuộc trường). */
   roles: SchoolRole[];
-  /** Lớp người này dạy trong trường đang xét. */
-  classes: string[];
+  /** Lớp mình chủ nhiệm trong trường đang xét (L). */
+  homeroom: string[];
+  /** Lớp có buổi mình được phân dạy thay, còn hạn (B; mốc 12 đợt 5). */
+  subs: string[];
 }
 export interface Target {
   classId?: string;
   ownerId?: string;
-  /** Chỉ xem (ô `view` chỉ cho xem). */
-  read?: boolean;
 }
 
 export function cellOf(action: Action | ExtraAction, role: Role): Cell {
@@ -157,16 +200,17 @@ export function cellOf(action: Action | ExtraAction, role: Role): Cell {
 
 function grant(cell: Cell, p: Principal, t: Target): boolean {
   switch (cell) {
-    case 'yes':
+    case 'H':
     case 'T':
     case 'T_log':
-    case 'T_proc':
-    case 'anon':
+    case 'preview':
       return true;
-    case 'view':
-      return !!t.read;
     case 'L':
-      return t.classId === undefined || p.classes.includes(t.classId);
+      return t.classId === undefined || p.homeroom.includes(t.classId);
+    case 'LB':
+      return (
+        t.classId === undefined || p.homeroom.includes(t.classId) || p.subs.includes(t.classId)
+      );
     case 'M':
     case 'self':
       return t.ownerId === undefined || t.ownerId === p.userId;
@@ -175,8 +219,16 @@ function grant(cell: Cell, p: Principal, t: Target): boolean {
   }
 }
 
-/** Người lớn `p` có được làm `action` trên `t` (trong trường đang xét) không. Học sinh kiểm riêng. */
+/** Các vai của người lớn `p` (trong trường đang xét, cộng vai toàn hệ thống). */
+export function rolesOf(p: Principal): Role[] {
+  return [
+    ...(p.admin ? (['admin'] as Role[]) : []),
+    ...(p.academic ? (['academic'] as Role[]) : []),
+    ...p.roles,
+  ];
+}
+
+/** Người lớn `p` có được làm `action` trên `t` không. Học sinh kiểm riêng (mã buổi + PIN). */
 export function can(p: Principal, action: Action | ExtraAction, t: Target = {}): boolean {
-  const roles: Role[] = [...p.roles, ...(p.sysAdmin ? (['sys_admin'] as Role[]) : [])];
-  return roles.some((role) => grant(cellOf(action, role), p, t));
+  return rolesOf(p).some((role) => grant(cellOf(action, role), p, t));
 }

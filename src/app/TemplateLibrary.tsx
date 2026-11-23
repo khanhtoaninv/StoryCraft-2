@@ -16,7 +16,7 @@ import { BlockThumb } from './BlockThumb';
 import { builtinTemplate } from './builtinTemplates';
 import { CardThumb, PresetThumb } from './CardLibrary';
 import { deleteTemplate, renameTemplate, tagTemplate, type BlockTemplate } from './commands';
-import { myRoles, serverTemplates, store, useEditor } from './ctx';
+import { serverTemplates, store, useEditor } from './ctx';
 import {
   LIB_KINDS,
   currentLessonId,
@@ -252,12 +252,11 @@ export function TemplateLibrary({ kind: start, onClose }: { kind: LibKind; onClo
     );
     if (!it.mine || !it.template) return <div key={it.key}>{btn}</div>;
     const t = it.template;
-    // Mẫu trên máy chủ (đợt 7): mẫu của trường do người khác chia sẻ thì chỉ dùng, không sửa (trừ quản trị
-    // trường); người soạn chia sẻ / thôi chia sẻ mẫu của mình.
+    // Mẫu trên máy chủ: chỉ chủ mẫu sửa. Bản 3.0 bỏ chia sẻ mẫu cho trường (B1); mẫu trường cũ còn lại thì
+    // chủ mẫu thôi chia sẻ được.
     const meta = serverTemplates()?.metaOf(t.id) ?? null;
-    const admin = myRoles().includes('school_admin');
-    const editable = !meta || meta.mine || (meta.scope === 'school' && admin);
-    const canShare = !!meta?.mine && (admin || myRoles().includes('author'));
+    const editable = !meta || meta.mine;
+    const canShare = !!meta?.mine && meta.scope === 'school';
     return (
       <div key={it.key} className="cl-mine">
         {btn}

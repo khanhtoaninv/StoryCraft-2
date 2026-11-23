@@ -1,4 +1,4 @@
-// Danh sách đường dẫn của API v1 (mốc 11). Chỉ là dữ liệu: Worker dùng để định tuyến và kiểm quyền,
+// Danh sách đường dẫn của API v1 (mốc 11, mốc 12). Chỉ là dữ liệu: Worker dùng để định tuyến và kiểm quyền,
 // kiểm cách ly trường (`server/test/m11-cach-ly.test.ts`) dùng để sinh ma trận "mọi vai trò × mọi
 // đường dẫn" (T5). Thêm đường mới ở đây thì tự vào ma trận kiểm.
 import type { Action, ExtraAction } from '../can';
@@ -6,13 +6,15 @@ import type { Action, ExtraAction } from '../can';
 /**
  * - `public`: không cần đăng nhập.
  * - `user`: người lớn đã đăng nhập.
- * - `sys`: quản trị hệ thống.
+ * - `sys`: Admin (quản trị hệ thống).
+ * - `lib`: người lớn đã đăng nhập, ngoài trường (thư viện chung, "Của tôi", giáo trình; mốc 12); qua
+ *   `can(action)` với vai toàn hệ thống (Admin, Học vụ) và vai ở mọi trường của người gọi.
  * - `school`: dữ liệu của trường `:sid`; người gọi phải thuộc trường và qua `can(action)`.
  * - `student`: học sinh đã vào buổi (mã vào buổi ở tiêu đề `x-sc-student`).
  * - `dev`: chỉ có khi chạy trên máy (`DEV_TOOLS=1`).
  * - `token`: không cần cookie; đường chứa mã ngẫu nhiên của tài nguyên (khung chiếu Storyline, đợt 7).
  */
-export type Scope = 'public' | 'user' | 'sys' | 'school' | 'student' | 'dev' | 'token';
+export type Scope = 'public' | 'user' | 'sys' | 'lib' | 'school' | 'student' | 'dev' | 'token';
 export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 export interface RouteDef {
@@ -22,7 +24,7 @@ export interface RouteDef {
   path: string;
   scope: Scope;
   action?: Action | ExtraAction;
-  /** Quản trị hệ thống cũng được gọi (dù không thuộc trường): chỉ để mời quản trị trường. */
+  /** Admin cũng được gọi (dù không thuộc trường): chỉ để mời Điều hành. */
   sysToo?: boolean;
   /** Thân yêu cầu là dữ liệu thô (tải tệp lên), không đọc thành JSON. */
   raw?: boolean;
@@ -53,26 +55,30 @@ export const ROUTES: RouteDef[] = [
   d('password', 'POST', '/auth/password', 'user'),
   d('schools', 'GET', '/schools', 'user'),
   d('schoolCreate', 'POST', '/schools', 'sys', 'school.create'),
+  // Admin gán vai (mốc 12 đợt 1): Học vụ toàn hệ thống, Điều hành theo trường.
+  d('sysPeople', 'GET', '/sys/people', 'sys', 'school.create'),
+  d('sysUserSet', 'PATCH', '/sys/users/:uid', 'sys', 'school.create'),
+  d('sysInvite', 'POST', '/sys/invites', 'sys', 'school.create'),
 
   d('school', 'GET', '/schools/:sid', 'school', 'school.read'),
-  d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'school.manage', true),
-  d('invites', 'GET', '/schools/:sid/invites', 'school', 'school.manage'),
-  d('members', 'GET', '/schools/:sid/members', 'school', 'school.manage'),
-  d('memberRemove', 'DELETE', '/schools/:sid/members/:uid', 'school', 'school.manage'),
+  d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'people.manage', true),
+  d('invites', 'GET', '/schools/:sid/invites', 'school', 'people.manage'),
+  d('members', 'GET', '/schools/:sid/members', 'school', 'people.manage'),
+  d('memberRemove', 'DELETE', '/schools/:sid/members/:uid', 'school', 'people.manage'),
   d('grades', 'GET', '/schools/:sid/grades', 'school', 'school.read'),
-  d('gradeCreate', 'POST', '/schools/:sid/grades', 'school', 'school.manage'),
-  d('gradeUpdate', 'PATCH', '/schools/:sid/grades/:gid', 'school', 'school.manage'),
-  d('gradeDelete', 'DELETE', '/schools/:sid/grades/:gid', 'school', 'school.manage'),
-  d('classes', 'GET', '/schools/:sid/classes', 'school', 'school.read'),
-  d('classCreate', 'POST', '/schools/:sid/classes', 'school', 'school.manage'),
-  d('classUpdate', 'PATCH', '/schools/:sid/classes/:cid', 'school', 'school.manage'),
-  d('classDelete', 'DELETE', '/schools/:sid/classes/:cid', 'school', 'school.manage'),
-  d('classTeachers', 'PUT', '/schools/:sid/classes/:cid/teachers', 'school', 'school.manage'),
+  d('gradeCreate', 'POST', '/schools/:sid/grades', 'school', 'class.manage'),
+  d('gradeUpdate', 'PATCH', '/schools/:sid/grades/:gid', 'school', 'class.manage'),
+  d('gradeDelete', 'DELETE', '/schools/:sid/grades/:gid', 'school', 'class.manage'),
+  d('classes', 'GET', '/schools/:sid/classes', 'school', 'class.viewAll'),
+  d('classCreate', 'POST', '/schools/:sid/classes', 'school', 'class.manage'),
+  d('classUpdate', 'PATCH', '/schools/:sid/classes/:cid', 'school', 'class.manage'),
+  d('classDelete', 'DELETE', '/schools/:sid/classes/:cid', 'school', 'class.manage'),
+  d('classTeachers', 'PUT', '/schools/:sid/classes/:cid/teachers', 'school', 'class.manage'),
   d('students', 'GET', '/schools/:sid/classes/:cid/students', 'school', 'students.read'),
-  d('studentsAdd', 'POST', '/schools/:sid/classes/:cid/students', 'school', 'school.manage'),
+  d('studentsAdd', 'POST', '/schools/:sid/classes/:cid/students', 'school', 'people.manage'),
   d('classPins', 'POST', '/schools/:sid/classes/:cid/pins', 'school', 'students.pin'),
-  d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'school.manage'),
-  d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'school.manage'),
+  d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'people.manage'),
+  d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'people.manage'),
   d('studentPin', 'POST', '/schools/:sid/students/:stid/pin', 'school', 'students.pin'),
   d('myClasses', 'GET', '/schools/:sid/my-classes', 'school', 'school.read'),
   d('liveGet', 'GET', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
@@ -92,8 +98,8 @@ export const ROUTES: RouteDef[] = [
   d('courseUnlock', 'POST', '/schools/:sid/courses/:crid/unlock', 'school', 'course.author'),
   d('assetGet', 'GET', '/schools/:sid/assets/:hash', 'school', 'school.read'),
   // Kho bài (đợt 7, SPEC §11.3): Hoàn thành / Mở khóa / Bản mới; bài Hoàn thành của trường dùng chung.
-  d('courseStatus', 'POST', '/schools/:sid/courses/:crid/status', 'school', 'course.status'),
-  d('courseNewRev', 'POST', '/schools/:sid/courses/:crid/new-rev', 'school', 'course.status'),
+  d('courseStatus', 'POST', '/schools/:sid/courses/:crid/status', 'school', 'course.author'),
+  d('courseNewRev', 'POST', '/schools/:sid/courses/:crid/new-rev', 'school', 'course.author'),
   d('kho', 'GET', '/schools/:sid/kho', 'school', 'school.read'),
   // Giáo trình theo trường (§11.5).
   d('curricula', 'GET', '/schools/:sid/curricula', 'school', 'school.read'),
