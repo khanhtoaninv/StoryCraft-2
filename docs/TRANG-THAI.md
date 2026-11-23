@@ -10,14 +10,15 @@
 - Quyết định mới: **không dạy khi mất mạng, bỏ tải trước buổi**; 5 vai trò (Admin, Học vụ, Điều hành, Giáo viên, Học sinh); thư viện chung; buổi theo kế hoạch tự sinh từ lộ trình; phụ đạo là sổ + phiên.
 
 ## Việc dở dang (bước kế tiếp)
-1. **Mở mốc 12:** viết `docs/DE-XUAT-KE-HOACH-MOC-12.md` (chia đợt, thước đo), chưa code.
-2. **Kiểm tay mốc 11 chỉ phần nền** (`docs/KIEM-TAY-MOC-11.md`: mục A, E, G, H, I, J, L); chạy test `0.11.10` (chưa chạy).
+1. **Cổng sang mốc 12** (`docs/DE-XUAT-KE-HOACH-MOC-12.md` mục 0): C1 lệnh "chạy test" cho `0.11.10` (chưa chạy; phiên 43 bị chặn vì chưa có lệnh); C2 kiểm tay nền (`KIEM-TAY-MOC-11.md` A, E, G, H, I, J, L); C3 duyệt bảng xếp lại tự quyết mốc 11 (mục 6); C4 chốt dời Cloudflare; C5 duyệt kế hoạch mốc 12 + bổ sung KIEN-TRUC B1–B7 (mục 3). Sau đó: lệnh "code" đợt `0.12.1`.
+2. Đánh giá mốc 11 phần nền (phiên 43): 7,5/10; mã đủ, thiếu kiểm chứng (C1, C2) và Cloudflare thật.
 3. Cần tài khoản Cloudflare (Q8): triển khai Thử, diễn tập khôi phục (`VAN-HANH.md` 6, 7); kiểm lại giá / giới hạn (`KIEN-TRUC.md` mục 10).
 4. Mã `0.11.6` còn làm nóng bộ nhớ đệm tài nguyên khi mở màn dạy (`Teach.tsx`); đặc tả 3.0 bỏ tải trước. Đề nghị giữ, xem lại ở mốc 13.
 5. Còn mở: mẫu báo cáo chi tiết từng loại, bộ khởi đầu (một giáo trình mẫu, nhập học sinh và lịch từ Excel), dạy thử 1–2 giáo viên sau khi xong khung trình chiếu và điểm danh.
 6. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code. Chưa làm: danh sách lồng `DocBlock` (K29), K32.
 
 ## Chờ duyệt
+- **Kế hoạch mốc 12 bản 1** (`DE-XUAT-KE-HOACH-MOC-12.md`): 8 đợt `0.12.1`–`0.12.8`, câu hỏi P1–P8, bổ sung KIEN-TRUC B1–B7, tự quyết T1–T4, bảng xếp lại tự quyết mốc 11 (mục 6).
 - **Mô hình vận hành bản 3.0:** đã duyệt 24/11/2026 (`SPEC.md` 3.0, `KIEN-TRUC.md` mục 12, K11–K16, số mốc mới). Hết mục chờ duyệt phần này.
 - **Mốc 11:** đợt 0.11.9 (14 tự quyết), 0.11.8 (10), 0.11.6 (10), 0.11.1–0.11.4 (14) và đề nghị sửa KIEN-TRUC 4.2, 4.3, 7.1, 7.3, 9.2, 9.3. Hỏi lại khi duyệt: Q4–Q10, K1′. Xem `LICH-SU.md`.
 - **0.11.10:** sửa quyền `consent.status` trong `PERMS` và màn học sinh trên điện thoại (chưa chạy test).

@@ -118,6 +118,7 @@ Nguyên tắc cho mọi mốc:
 **Hoàn thành khi:** người dùng trường A không thấy dữ liệu trường B (kiểm tự động theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa bài trên máy này, mở ở máy khác thấy ngay; mất mạng khi soạn thì giữ thay đổi và gửi khi có mạng lại; course cục bộ cũ đưa lên không mất dữ liệu; sao lưu và khôi phục thử thành công.
 
 ## Mốc 12 · Tổ chức và vận hành (mới ở bản 3.0)
+> **Kế hoạch chi tiết (chờ duyệt):** `docs/DE-XUAT-KE-HOACH-MOC-12.md` bản 1 (cổng bắt đầu C1–C5, 8 đợt `0.12.1`–`0.12.8`, thước đo từng đợt).
 **Mục tiêu:** dựng nền tổ chức theo mô hình vận hành đã chốt: vai trò, thư viện chung, lớp, lộ trình, buổi theo kế hoạch, màn hình Hôm nay. Mốc 11 chỉ duyệt phần nền (máy chủ, đăng nhập, cách ly trường, đồng bộ, R2, sao lưu); phần vai trò và quản trị trường của mốc 11 được **làm lại ở mốc này**. Chi tiết: `SPEC.md` §11.3–11.6, §15, §16.0.
 **Làm:**
 1. **Vai trò mới:** Admin / Quản trường Học vụ / Quản trường Điều hành / Giáo viên / Học sinh (thay `school_admin`, `author`, `teacher`); một người giữ được hai vai Học vụ và Điều hành; một giáo viên một tài khoản dùng chung mọi trường; làm lại bảng quyền (`server/src/can.ts`, test quyền) và `KIEN-TRUC.md` mục 7.1.

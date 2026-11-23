@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đánh giá mốc 11 và kế hoạch mốc 12 bản 1 (phiên 43, 23/11/2026; chỉ tài liệu, không code, `version` giữ `0.11.10`; chưa chạy test)
+- Đánh giá mốc 11 phần nền theo kế hoạch bản 3.0: 7,5/10 (mã 8,3, kiểm chứng 5). 5/6 tiêu chí "Hoàn thành khi" đạt bằng test `0.11.9`; sao lưu / khôi phục mới đạt trên Miniflare. Chưa đủ điều kiện đóng: test `0.11.10` chưa chạy, kiểm tay chưa có kết quả, tự quyết chờ duyệt.
+- Thử chạy test theo yêu cầu "tự kiểm tra": bị chặn vì `CLAUDE.md` cần lệnh "chạy test". Không chạy.
+- Viết `docs/DE-XUAT-KE-HOACH-MOC-12.md` bản 1: cổng C1–C5, 8 đợt, P1–P8, T1–T4, bảng xếp lại tự quyết mốc 11 (duyệt phần nền, phần làm lại thay bằng mốc 12). Thêm dẫn chiếu ở `KE-HOACH-DUNG.md` mốc 12.
+### Đề nghị sửa đặc tả
+- `KIEN-TRUC.md` mục 12 bổ sung B1–B7: Take note, Mẫu của tôi lên `sys` theo tài khoản, bỏ mẫu của trường; bảng `library_assets` để đọc tài nguyên chéo trường; Storyline là `library_items.kind`; `course_packs` và `CourseLock` theo `origin_id`; bảng `class_schedules`; `sessions.status` thêm `cancelled`; ánh xạ quyền thêm mốc 11 sang bảng 12.4.
+- Dòng lịch sử: phiên 43 · đánh giá mốc 11, kế hoạch mốc 12 bản 1 · chỉ tài liệu.
+
 ## Mô hình vận hành bản 3.0 và đặc tả bản 3.0 (phiên 42, 23/11/2026; chỉ tài liệu, không code, `version` giữ `0.11.10`; chưa chạy test)
 Nguồn: thảo luận với người dùng ngày 23/11/2026, ghi ở Claude Doc (`https://claude.ai/artifact/7efqo9X6FP86afeytmngKw`, tab "Mô hình vận hành (mới)", rev 24). Người dùng duyệt sửa đặc tả và lệnh cập nhật các tệp liên quan ("đồng ý cho sửa đặc tả", "đồng ý, cập nhật và đồng bộ tất cả").
 - **Đã sửa:** `SPEC.md` bản 2.9 → **3.0** (§0, §10.3, §11.1, §11.3, §11.5, §11.6, §15, §16.0 mới, §16.1, §16.2, §18, §21 mới); `KE-HOACH-DUNG.md` (mốc 11 thu hẹp, mốc 12 và 16 mới, đổi số mốc, nguyên tắc "không dạy khi mất mạng", thứ tự phụ thuộc); `KIEN-TRUC.md` (mục 12 mới, đổi số mốc); ghi chú đầu `DE-XUAT-KE-HOACH-MOC-11.md` và `KIEM-TAY-MOC-11.md`.
