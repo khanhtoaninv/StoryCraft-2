@@ -122,7 +122,6 @@ describe('importLocal', () => {
     const tpl = new FakeTemplates();
     const seen: string[] = [];
     const out = await importLocal(
-      'sch1',
       DATA,
       { courses: ['c_a', 'c_b', 'c_had', 'c_ng', 'c_bad'], notes: true, templates: true },
       { client: 'm1', call: srv.call, templates: tpl as never, onItem: (r) => seen.push(r.id) },
@@ -151,7 +150,6 @@ describe('importLocal', () => {
     const before = JSON.stringify(DATA);
     const srv = fakeServer();
     const out = await importLocal(
-      'sch1',
       DATA,
       { courses: ['c_a'], notes: false, templates: false },
       { client: 'm1', call: srv.call, templates: new FakeTemplates() as never },

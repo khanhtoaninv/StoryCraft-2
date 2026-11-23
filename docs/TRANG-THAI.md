@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.1` (mốc 12 đợt 1: vai trò và bảng quyền 3.0; **chưa chạy test**). Test `0.11.11` (23/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662 (xanh hết). Test `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
+- **Phiên bản app:** `0.12.2` (mốc 12 đợt 1–2: vai trò, bảng quyền 3.0; thư viện chung, Của tôi, Của lớp; **chưa chạy test**). Test `0.11.11` (23/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662 (xanh hết). Test `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
 - **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–9 đã code; từ bản 3.0 **chỉ duyệt phần nền** (máy chủ, đăng nhập, cách ly trường, đồng bộ, R2, sao lưu). `SPEC.md` **bản 3.0** (23/11/2026), `KIEN-TRUC.md` bản 2 + mục 12 (bản 3.0, **đã duyệt 24/11/2026**).
 - **Việc gần nhất (phiên 42, chỉ tài liệu):** thảo luận mô hình vận hành (Claude Doc `https://claude.ai/artifact/7efqo9X6FP86afeytmngKw`, tab "Mô hình vận hành (mới)", rev 24), đối chiếu với mốc 11, rồi sửa `SPEC.md` 3.0, `KE-HOACH-DUNG.md` (mốc 11 thu hẹp; mốc 12 Tổ chức và vận hành; 13 Khung trình chiếu; 14 Lớp trực tiếp; 15 Đánh giá và báo cáo; 16 Phụ đạo; 17 Game; 18 Giọng nói và AI; 19 Ghi lớp; 20 Phân tích), `KIEN-TRUC.md` mục 12. Chi tiết: `LICH-SU.md` "Mô hình vận hành bản 3.0".
 - Quyết định mới: **không dạy khi mất mạng, bỏ tải trước buổi**; 5 vai trò (Admin, Học vụ, Điều hành, Giáo viên, Học sinh); thư viện chung; buổi theo kế hoạch tự sinh từ lộ trình; phụ đạo là sổ + phiên.

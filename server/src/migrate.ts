@@ -2,9 +2,11 @@
 // từng trường (Durable Object `SchoolDb`, K1′). Mỗi tệp chạy một lần, ghi vào bảng `_migrations`.
 import sys0001 from '../migrations/sys/0001_init.sql';
 import sys0002 from '../migrations/sys/0002_roles.sql';
+import sys0003 from '../migrations/sys/0003_library.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
+import sch0004 from '../migrations/sch/0004_class_files.sql';
 
 export interface Migration {
   id: string;
@@ -14,11 +16,13 @@ export interface Migration {
 export const SYS_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sys0001 },
   { id: '0002_roles', sql: sys0002 },
+  { id: '0003_library', sql: sys0003 },
 ];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },
   { id: '0002_courses', sql: sch0002 },
   { id: '0003_kho', sql: sch0003 },
+  { id: '0004_class_files', sql: sch0004 },
 ];
 
 export const MIGRATIONS_TABLE =

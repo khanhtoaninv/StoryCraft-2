@@ -169,24 +169,24 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       label: 'Thư viện tài nguyên…',
       hint: 'Ảnh, âm, video của course: tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không dùng',
     },
-    // Kho bài, Giáo trình của trường (mốc 11 đợt 7): chỉ có khi lưu trên máy chủ của trường.
+    // Thư viện chung, Giáo trình (mốc 12): chỉ có khi lưu ở tài khoản trên máy chủ.
     {
       id: 'kho',
-      label: 'Kho bài',
-      disabled: where.kind !== 'school',
+      label: 'Thư viện chung',
+      disabled: where.kind !== 'account',
       hint:
-        where.kind === 'school'
-          ? 'Bài Hoàn thành của trường'
-          : 'Có ở tài khoản trường (Nơi lưu là trường)',
+        where.kind === 'account'
+          ? 'Bài và tài nguyên đã duyệt, dùng cho mọi trường'
+          : 'Có khi đăng nhập (Nơi lưu là "Của tôi")',
     },
     {
       id: 'giaotrinh',
       label: 'Giáo trình',
-      disabled: where.kind !== 'school',
+      disabled: where.kind !== 'account',
       hint:
-        where.kind === 'school'
-          ? 'Giáo trình của trường'
-          : 'Có ở tài khoản trường (Nơi lưu là trường)',
+        where.kind === 'account'
+          ? 'Cây giáo trình chung'
+          : 'Có khi đăng nhập (Nơi lưu là "Của tôi")',
     },
   ];
   const pick = (id: string) => {

@@ -1,8 +1,8 @@
-// Mốc 11 đợt 1 (tiêu chí "người dùng trường A không thấy dữ liệu trường B, kiểm tự động theo từng vai
+// Mốc 11 đợt 1, mốc 12 đợt 1–2 (tiêu chí "người dùng trường A không thấy dữ liệu trường B, kiểm tự động theo từng vai
 // trò"): ma trận mọi vai trò của trường A × mọi đường dẫn dữ liệu trường (sinh từ ROUTES, T5) gọi vào
 // trường B đều bị từ chối, không lộ dữ liệu, và dữ liệu B không đổi.
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,54 +16,34 @@ let data: Seed;
 let A: SeedSchool;
 let B: SeedSchool;
 /**
- * Mỗi trường một bài (có ảnh nhúng, nên có tài nguyên R2) để ma trận chạm cả đường bài giảng (đợt 5); một
- * giáo trình, một mẫu, một bài Storyline (đợt 7).
+ * Mỗi trường một tệp "Của lớp" (có tài nguyên R2) để ma trận chạm cả đường tệp của lớp (mốc 12 đợt 2).
+ * Bài giảng, mẫu, Storyline của mốc 11 đã lên thư viện chung (`/lib`, không theo trường): cách ly ở đó là
+ * "Của tôi" theo tài khoản (`m12-thu-vien.test.ts`).
  */
-const made: Record<
-  string,
-  { course: string; asset: string; title: string; cuid: string; tid: string; slid: string }
-> = {};
-const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
+const made: Record<string, { fid: string; title: string }> = {};
 
 beforeAll(async () => {
   srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m11-cachly-')));
   data = await seed(srv);
   [A, B] = data.schools;
   for (const s of [A, B]) {
-    const au = await login(srv, s.users.teacher2);
-    const id = `c_cachly_${s.id}`;
-    const title = `Bài riêng ${s.id}`;
-    const r = await au.call('PUT', `/schools/${s.id}/courses/${id}`, {
-      client: 'k1',
-      course: { ...SAMPLE, id, title },
-    });
-    expect(r.status, r.text).toBe(200);
-    const got = await au.get(`/schools/${s.id}/courses/${id}`);
-    const asset = String(
-      Object.values(got.data.course.library as Record<string, { src: string }>)[0].src,
-    ).slice(3);
-    const cu = await au.post(`/schools/${s.id}/curricula`, { name: `Giáo trình ${s.id}` });
-    expect(cu.status, cu.text).toBe(200);
-    const tid = `t_cachly_${s.id}`;
-    const tp = await au.call('PUT', `/schools/${s.id}/templates/${tid}`, {
-      template: { id: tid, name: `Mẫu ${s.id}`, kind: 'object', objects: [] },
-      scope: 'school',
-    });
-    expect(tp.status, tp.text).toBe(200);
-    const html = new TextEncoder().encode(`<p>Storyline ${s.id}</p>`);
-    const hash = createHash('sha256').update(html).digest('hex');
-    const up = await fetch(`${srv.base}/api/v1/schools/${s.id}/blobs/${hash}`, {
+    const gv = await login(srv, s.users.teacher);
+    const bytes = new TextEncoder().encode(`Tệp lớp ${s.id}`);
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    const up = await fetch(`${srv.base}/api/v1/lib/blobs/${hash}`, {
       method: 'PUT',
-      headers: { cookie: au.cookie },
-      body: html as BodyInit,
+      headers: { cookie: gv.cookie },
+      body: bytes as BodyInit,
     });
     expect(up.status).toBe(200);
-    const sl = await au.post(`/schools/${s.id}/storylines`, {
-      title: `Storyline ${s.id}`,
-      files: [{ path: 'story.html', hash, size: html.length }],
+    const title = `Tệp riêng ${s.id}`;
+    const f = await gv.post(`/schools/${s.id}/classes/${s.classId}/files`, {
+      kind: 'pdf',
+      title,
+      file: { hash, size: bytes.length, name: 'a.pdf', mime: 'application/pdf' },
     });
-    expect(sl.status, sl.text).toBe(200);
-    made[s.id] = { course: id, asset, title, cuid: cu.data.id, tid, slid: sl.data.id };
+    expect(f.status, f.text).toBe(200);
+    made[s.id] = { fid: f.data.id, title };
   }
 });
 afterAll(() => srv?.stop());
@@ -76,11 +56,8 @@ function fill(path: string, s: SeedSchool) {
     .replace(':gid', s.gradeId)
     .replace(':stid', s.students[0].id)
     .replace(':uid', s.userIds.teacher)
-    .replace(':crid', made[s.id].course)
-    .replace(':hash', made[s.id].asset)
-    .replace(':cuid', made[s.id].cuid)
-    .replace(':tid', made[s.id].tid)
-    .replace(':slid', made[s.id].slid);
+    .replace(':cuid', 'cu_khong_co')
+    .replace(':fid', made[s.id].fid);
 }
 /** Thân yêu cầu đủ hợp lệ để nếu thiếu kiểm quyền thì yêu cầu sẽ thật sự đổi dữ liệu. */
 const BODY = {
@@ -97,9 +74,10 @@ const schoolRoutes = ROUTES.filter((r) => r.scope === 'school');
 
 async function identities() {
   const ids: Record<string, V1> = {
-    'quản trị hệ thống': await login(srv, data.sysAdmin),
-    'quản trị trường A': await login(srv, A.users.ops),
-    'người soạn A': await login(srv, A.users.teacher2),
+    Admin: await login(srv, data.sysAdmin),
+    'Học vụ': await login(srv, data.academic),
+    'Điều hành A': await login(srv, A.users.ops),
+    'giáo viên hai A': await login(srv, A.users.teacher2),
     'giáo viên A': await login(srv, A.users.teacher),
     'chưa đăng nhập': new V1(srv.base),
   };
@@ -126,13 +104,9 @@ async function snapshotB() {
     await pick(`/schools/${B.id}/classes`),
     await pick(`/schools/${B.id}/classes/${B.classId}/students`),
     (await pick(`/schools/${B.id}/members`)).replace(/"classes":\[[^\]]*\]/g, ''),
-    (await pick(`/schools/${B.id}/courses`)).replace(/"updatedAt":\d+/g, ''),
-    await pick(`/schools/${B.id}/courses/${made[B.id].course}`),
     await pick(`/schools/${B.id}/invites`),
-    (await pick(`/schools/${B.id}/kho`)).replace(/"doneAt":\d+/g, ''),
     (await pick(`/schools/${B.id}/curricula`)).replace(/"updatedAt":\d+/g, ''),
-    await pick(`/schools/${B.id}/templates`),
-    await pick(`/schools/${B.id}/storylines/${made[B.id].slid}`),
+    await pick(`/schools/${B.id}/classes/${B.classId}/files`),
   ];
 }
 
@@ -142,11 +116,10 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
     for (const r of schoolRoutes) expect(r.action, r.key).toBeTruthy();
   });
 
-  it('quản trị trường A đọc được mọi đường GET của trường A (đối chứng)', async () => {
+  it('Điều hành A đọc được mọi đường GET của trường A (đối chứng)', async () => {
     const qt = await login(srv, A.users.ops);
-    // Trừ: buổi đang dạy (chỉ giáo viên lớp), Take note (bảng 7.1: quản trị trường không có note).
-    const skip = (x: (typeof schoolRoutes)[number]) =>
-      x.key === 'liveGet' || x.action === 'note.own';
+    // Trừ: buổi đang dạy (chỉ giáo viên lớp, bảng 12.4).
+    const skip = (x: (typeof schoolRoutes)[number]) => x.key === 'liveGet';
     for (const r of schoolRoutes.filter((x) => x.method === 'GET' && !skip(x))) {
       const res = await qt.get(fill(r.path, A));
       expect(res.status, `${r.method} ${r.path}`).toBe(200);
@@ -162,9 +135,6 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
       ...B.students.map((s) => s.name),
       B.users.teacher,
       made[B.id].title,
-      `Giáo trình ${B.id}`,
-      `Mẫu ${B.id}`,
-      `Storyline ${B.id}`,
     ];
     let cells = 0;
     for (const [who, c] of Object.entries(ids))
@@ -194,7 +164,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
     expect(roster.text.includes(A.students[1].name)).toBe(false);
   });
 
-  it('quản trị hệ thống không đọc dữ liệu học sinh của trường (K4)', async () => {
+  it('Admin không đọc dữ liệu học sinh của trường (K4)', async () => {
     const sys = await login(srv, data.sysAdmin);
     for (const p of [
       `/schools/${A.id}/classes`,
@@ -202,7 +172,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
       `/schools/${A.id}/members`,
     ])
       expect((await sys.get(p)).status, p).toBe(404);
-    // Nhưng thấy danh sách trường và mời được quản trị trường.
+    // Nhưng thấy danh sách trường và mời được Điều hành.
     expect((await sys.get('/schools')).data.length).toBeGreaterThanOrEqual(2);
     const inv = await sys.post(`/schools/${A.id}/invites`, {
       name: 'Quản trị mới',

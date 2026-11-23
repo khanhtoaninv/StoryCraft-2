@@ -1,7 +1,7 @@
 // Tải bài Storyline lên trường (SPEC §16c; mốc 11 đợt 7, Q7): giải nén zip ở trình duyệt (thư viện tải động,
 // T4) → tìm tệp khởi chạy (không thấy thì báo ngay, chưa tải gì) → băm từng tệp → hỏi máy chủ tệp nào chưa
 // có → tải lần lượt → ghi danh sách tệp.
-import type { SchoolLib } from '../core/serverLib';
+import type { LibApi } from '../core/serverLib';
 import {
   cleanPath,
   findEntry,
@@ -50,7 +50,7 @@ export async function readStorylineZip(data: Uint8Array): Promise<UnzipResult> {
 
 /** Tải bài lên; `onProgress(đã xong, tổng)` theo số tệp phải tải. Trả id bài mới. */
 export async function uploadStoryline(
-  lib: SchoolLib,
+  lib: LibApi,
   title: string,
   zip: UnzipResult,
   onProgress?: (done: number, total: number) => void,

@@ -32,9 +32,10 @@ import {
   str,
   toResponse,
 } from './http';
-import { COURSE_DEV_H, COURSE_H } from './courses';
 import { CONSENT_H, logAccess, studentActor } from './consent';
 import { KHO_H } from './kho';
+import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
+import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
 import { LOGGED, matchPath, ROUTES, type RouteDef } from './routeList';
 
@@ -1161,8 +1162,10 @@ const BASE_H: Record<string, Handler> = {
 
 const H: Record<string, Handler> = {
   ...BASE_H,
-  ...COURSE_H,
-  ...COURSE_DEV_H,
+  ...LIB_COURSE_H,
+  ...LIB_FLOW_H,
+  ...LIB_ITEM_H,
+  ...LIB_DEV_H,
   ...KHO_H,
   ...CONSENT_H,
   ...OPS_H,
@@ -1373,6 +1376,22 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
   if (!can(c.principal, route.action!, { classId })) throw fail(403, 'forbidden', MSG.forbidden);
 }
 
+/**
+ * Đường ngoài trường (thư viện chung, "Của tôi"): vai toàn hệ thống của người gọi cộng mọi vai ở các trường
+ * đang dùng (một tài khoản giáo viên dùng nhiều trường, K11).
+ */
+async function prepareLib(c: Ctx, route: RouteDef) {
+  const u = me(c);
+  const rows = await c.env.SYS.prepare(
+    `SELECT DISTINCT m.role FROM memberships m JOIN schools s ON s.id = m.school_id
+     WHERE m.user_id = ? AND s.status != 'deleted'`,
+  )
+    .bind(u.id)
+    .all<{ role: SchoolRole }>();
+  c.principal = { ...userPrincipal(u), roles: rows.results.map((r) => r.role) };
+  if (!can(c.principal, route.action!)) throw fail(403, 'forbidden', MSG.forbidden);
+}
+
 /** Xử lý `/api/v1/*`. Trả `null` nếu không phải đường của v1. */
 export async function handleV1(req: Request, env: V1Env): Promise<Response | null> {
   const url = new URL(req.url);
@@ -1409,11 +1428,12 @@ export async function handleV1(req: Request, env: V1Env): Promise<Response | nul
       db: null,
       principal: null,
     };
-    if (route.scope === 'user' || route.scope === 'sys' || route.scope === 'school') {
+    if (['user', 'sys', 'lib', 'school'].includes(route.scope)) {
       await loadUser(c);
       if (!c.user) throw fail(401, 'auth', 'Chưa đăng nhập, hoặc phiên đã hết.');
       if (route.scope === 'sys' && c.user.sys_admin !== 1)
         throw fail(403, 'forbidden', MSG.forbidden);
+      if (route.scope === 'lib') await prepareLib(c, route);
       if (route.scope === 'school') await prepareSchool(c, route);
     }
     const out = await H[route.key](c);

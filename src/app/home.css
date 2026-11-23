@@ -126,3 +126,7 @@
   gap: var(--ui-space-2);
   margin-right: auto;
 }
+/* Ghi chú "Đề nghị sửa" của Học vụ ở dòng bài (mốc 12). */
+.home__open .home__note {
+  color: var(--ui-warning);
+}

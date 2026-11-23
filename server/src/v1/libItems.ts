@@ -1,0 +1,511 @@
+// Mục ngoài app, Mẫu của tôi, Take note, tầng "Của lớp" (mốc 12 đợt 2; SPEC §10.3, §11.4, §11.6, §16c;
+// KIEN-TRUC 12.1 B1, B3; P5).
+// - Mục ngoài app trong "Của tôi" (PDF, video, audio, HTML: tệp ở R2 `assets/<sha256>`; link) và bài
+//   Storyline (B3: `library_items.kind = 'storyline'`, đường chiếu cô lập có mã ngẫu nhiên). Cùng luồng
+//   Trình duyệt → Duyệt / Đề nghị sửa như bài app (`library.ts`).
+// - Mẫu của tôi, Take note theo tài khoản ở `sys` (B1), đi theo giáo viên qua các trường.
+// - "Của lớp": tệp, link riêng của một lớp ở kho trường (`class_files`); chỉ giáo viên lớp và Điều hành.
+import {
+  cleanPath,
+  findEntry,
+  mimeOf,
+  NO_ENTRY_MSG,
+  SL_MAX_FILE,
+  SL_MAX_FILES,
+  SL_MAX_TOTAL,
+  type StorylineFile,
+} from '../../../src/core/storyline';
+import type { Asset, Template } from '../../../src/core/types';
+import { hex, randomHex } from '../secret';
+import type { Ctx, Handler } from './api';
+import { fail, str } from './http';
+import {
+  editable,
+  itemMeta,
+  itemOf,
+  libToR2,
+  registerAsset,
+  sys,
+  userNames,
+  type ItemKind,
+  type ItemRow,
+} from './library';
+
+const now = () => Date.now();
+const me = (c: Ctx) => c.user!.id;
+const ID = /^[\w-]{1,64}$/;
+const HASH = /^[0-9a-f]{64}$/;
+/** Cỡ tối đa một tệp ngoài app (PDF, video…), như một tệp Storyline. */
+const FILE_MAX = SL_MAX_FILE;
+
+/** Loại tệp ngoài app → kiểu MIME chấp nhận (theo đuôi tên tệp khi trình duyệt không báo). */
+const FILE_KINDS: Record<'pdf' | 'video' | 'audio' | 'html', (mime: string) => boolean> = {
+  pdf: (m) => m === 'application/pdf',
+  video: (m) => m.startsWith('video/'),
+  audio: (m) => m.startsWith('audio/'),
+  html: (m) => m === 'text/html',
+};
+const EXT_MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  html: 'text/html',
+  htm: 'text/html',
+};
+const mimeByName = (name: string) =>
+  EXT_MIME[(/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? '').toLowerCase()] ?? '';
+
+function readTitle(v: unknown) {
+  const t = str(v, 200).trim();
+  if (!t) throw fail(400, 'title', 'Thiếu tên.');
+  return t;
+}
+function readUrl(v: unknown) {
+  const u = str(v, 2000).trim();
+  if (!/^https?:\/\/[^\s]+$/i.test(u))
+    throw fail(400, 'url', 'Link phải bắt đầu bằng http:// hoặc https://.');
+  return u;
+}
+
+/** Tệp đã tải lên R2 (băm, cỡ, tên) của mục ngoài app, kiểm loại. */
+async function readFile(c: Ctx, kind: keyof typeof FILE_KINDS, v: unknown) {
+  const o = (v ?? {}) as Record<string, unknown>;
+  const hash = str(o.hash, 64);
+  const size = Number(o.size);
+  const name = str(o.name, 200) || 'tep';
+  if (!HASH.test(hash) || !Number.isInteger(size) || size < 0 || size > FILE_MAX)
+    throw fail(400, 'file', 'Tệp không hợp lệ (tối đa 50 MB).');
+  const mime = str(o.mime, 100) || mimeByName(name);
+  if (!FILE_KINDS[kind](mime)) throw fail(400, 'file', 'Loại tệp không khớp loại mục.');
+  if (!(await c.env.R2.head(`assets/${hash}`)))
+    throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
+  return { hash, size, name, mime };
+}
+
+function readSlFiles(v: unknown): StorylineFile[] {
+  if (!Array.isArray(v) || !v.length) throw fail(400, 'files', 'Bài Storyline chưa có tệp nào.');
+  if (v.length > SL_MAX_FILES) throw fail(413, 'files', `Bài Storyline quá ${SL_MAX_FILES} tệp.`);
+  const seen = new Set<string>();
+  let total = 0;
+  const out = v.map((x: unknown) => {
+    const o = (x ?? {}) as Record<string, unknown>;
+    const path = cleanPath(str(o.path, 1000));
+    const hash = str(o.hash, 64);
+    const size = Number(o.size);
+    if (!path || !HASH.test(hash) || !Number.isInteger(size) || size < 0 || size > SL_MAX_FILE)
+      throw fail(400, 'files', 'Danh sách tệp không hợp lệ.');
+    if (seen.has(path)) throw fail(400, 'files', `Tệp "${path}" lặp lại.`);
+    seen.add(path);
+    total += size;
+    return { path, hash, size, mime: mimeOf(path) };
+  });
+  if (total > SL_MAX_TOTAL) throw fail(413, 'files', 'Bài Storyline quá lớn (tối đa 500 MB).');
+  return out;
+}
+
+/** Đường chiếu bài Storyline (không cần cookie): `/api/v1/sl/<mục>/<mã>/<tệp khởi chạy>`. */
+export const launchUrl = (r: Pick<ItemRow, 'id' | 'token' | 'entry'>) =>
+  `/api/v1/sl/${encodeURIComponent(r.id)}/${r.token}/${(r.entry ?? '')
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/')}`;
+
+/** Khung chiếu chạy ở gốc riêng (sandbox), không đọc được cookie hay dữ liệu của app. */
+const SL_CSP =
+  "sandbox allow-scripts allow-forms allow-popups allow-pointer-lock allow-modals; frame-ancestors 'self'";
+
+const fileUrl = (id: string) => `/api/v1/lib/items/${encodeURIComponent(id)}/file`;
+
+/** Mô tả một mục cho app: thêm đường mở tệp / chiếu / link. */
+function itemOut(r: ItemRow, names: Map<string, string>) {
+  return {
+    ...itemMeta(r, names),
+    size: r.size,
+    url: r.kind === 'link' ? r.url : null,
+    fileUrl: ['pdf', 'video', 'audio', 'html'].includes(r.kind) ? fileUrl(r.id) : null,
+    launchUrl: r.kind === 'storyline' ? launchUrl(r) : null,
+    entry: r.kind === 'storyline' ? r.entry : null,
+  };
+}
+
+// ---------- Mẫu của tôi ----------
+
+interface TemplateRow {
+  id: string;
+  owner_id: string;
+  kind: string;
+  name: string;
+  data: string;
+  updated_at: number;
+}
+const TPL_KINDS = ['block', 'contentCard', 'quizCard', 'object', 'task', 'slide', 'lesson'];
+/** Cỡ tối đa của một mẫu sau khi tách tài nguyên. */
+const TPL_MAX = 1_500_000;
+
+// ---------- "Của lớp" ----------
+
+interface ClassFileRow {
+  id: string;
+  class_id: string;
+  kind: string;
+  title: string;
+  url: string | null;
+  hash: string | null;
+  mime: string | null;
+  size: number;
+  by: string;
+  at: number;
+}
+const classFileOut = (r: ClassFileRow, names: Map<string, string>, sid: string) => ({
+  id: r.id,
+  kind: r.kind,
+  title: r.title,
+  url: r.kind === 'link' ? r.url : null,
+  fileUrl:
+    r.kind === 'link'
+      ? null
+      : `/api/v1/schools/${encodeURIComponent(sid)}/classes/${encodeURIComponent(r.class_id)}/files/${encodeURIComponent(r.id)}/raw`,
+  size: r.size,
+  byName: names.get(r.by) ?? '',
+  at: r.at,
+});
+async function classFileOf(c: Ctx): Promise<ClassFileRow> {
+  const row = await c.db!.first<ClassFileRow>(
+    'SELECT * FROM class_files WHERE id = ? AND class_id = ?',
+    [c.params.fid, c.params.cid],
+  );
+  if (!row) throw fail(404, 'file', 'Không có tệp này.');
+  return row;
+}
+const IMAGE = (m: string) => m.startsWith('image/');
+
+// ---------- đường dẫn ----------
+
+export const LIB_ITEM_H: Record<string, Handler> = {
+  /** Băm nào chưa có trên R2 (để không tải lại tệp trùng). */
+  async libBlobCheck(c) {
+    const list = Array.isArray(c.body.hashes) ? c.body.hashes.slice(0, SL_MAX_FILES) : [];
+    const missing: string[] = [];
+    for (const h of new Set(list.map((x) => str(x, 64))))
+      if (HASH.test(h) && !(await c.env.R2.head(`assets/${h}`))) missing.push(h);
+    return { missing };
+  },
+  /** Tải một tệp lên (thân là dữ liệu thô); kiểm băm khớp nội dung. */
+  async libBlobPut(c) {
+    const hash = c.params.hash;
+    if (!HASH.test(hash)) throw fail(400, 'hash', 'Mã băm không hợp lệ.');
+    const len = Number(c.req.headers.get('content-length') ?? 0);
+    if (len > FILE_MAX) throw fail(413, 'size', 'Tệp quá lớn (tối đa 50 MB).');
+    const bytes = new Uint8Array(await c.req.arrayBuffer());
+    if (bytes.length > FILE_MAX) throw fail(413, 'size', 'Tệp quá lớn (tối đa 50 MB).');
+    if (hex(await crypto.subtle.digest('SHA-256', bytes)) !== hash)
+      throw fail(400, 'hash', 'Nội dung tệp không khớp mã băm.');
+    const key = `assets/${hash}`;
+    if (!(await c.env.R2.head(key))) await c.env.R2.put(key, bytes);
+    return { ok: true };
+  },
+
+  /**
+   * Thêm mục ngoài app vào "Của tôi" (P5): `link` (`url`), `pdf` / `video` / `audio` / `html` (`file`: băm,
+   * cỡ, tên, kiểu), `storyline` (`files`: danh sách tệp của gói zip). Tệp tải lên trước qua `/lib/blobs`.
+   */
+  async libItemCreate(c) {
+    const kind = str(c.body.kind, 20) as ItemKind;
+    const title = readTitle(c.body.title);
+    const id = `it_${randomHex(8)}`;
+    const base: Partial<ItemRow> = { url: null, file: null, entry: null, token: null, size: 0 };
+    if (kind === 'link') base.url = readUrl(c.body.url);
+    else if (kind === 'pdf' || kind === 'video' || kind === 'audio' || kind === 'html') {
+      const f = await readFile(c, kind, c.body.file);
+      base.file = JSON.stringify(f);
+      base.size = f.size;
+      await registerAsset(c, id, f.hash, { name: f.name, kind, size: f.size, mime: f.mime });
+    } else if (kind === 'storyline') {
+      const files = readSlFiles(c.body.files);
+      const entry = findEntry(files.map((f) => f.path));
+      if (!entry) throw fail(422, 'entry', NO_ENTRY_MSG);
+      for (const h of new Set(files.map((f) => f.hash)))
+        if (!(await c.env.R2.head(`assets/${h}`)))
+          throw fail(422, 'blob', 'Còn tệp chưa tải lên xong. Thử tải lại bài.');
+      const map: Record<string, Omit<StorylineFile, 'path'>> = {};
+      for (const f of files) map[f.path] = { hash: f.hash, mime: f.mime, size: f.size };
+      base.file = JSON.stringify(map);
+      base.entry = entry;
+      base.token = randomHex(16);
+      base.size = files.reduce((n, f) => n + f.size, 0);
+    } else throw fail(400, 'kind', 'Loại mục không có.');
+    const at = now();
+    await sys(c).run(
+      `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
+       entry, token, size) VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?)`,
+      [id, id, kind, title, me(c), at, base.url!, base.file!, base.entry!, base.token!, base.size!],
+    );
+    const row = (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;
+    return itemOut(row, await userNames(c, [me(c)]));
+  },
+
+  async libItemGet(c) {
+    const row = await itemOf(c, c.params.iid);
+    return itemOut(row, await userNames(c, [row.owner_id]));
+  },
+
+  /** Sửa tên / link / tệp của mục ngoài app (chủ mục, khi còn sửa được). */
+  async libItemPatch(c) {
+    const row = await itemOf(c, c.params.iid, { own: true });
+    if (row.kind === 'course' || row.kind === 'storyline')
+      throw fail(400, 'kind', 'Bài app sửa trong trình soạn; bài Storyline tải lại thành mục mới.');
+    if (!editable(row))
+      throw fail(409, 'done', 'Mục đang chờ duyệt hoặc đã duyệt: không sửa được.');
+    const title = c.body.title === undefined ? row.title : readTitle(c.body.title);
+    let { url, file, size } = row;
+    if (row.kind === 'link' && c.body.url !== undefined) url = readUrl(c.body.url);
+    if (row.kind !== 'link' && c.body.file !== undefined) {
+      const f = await readFile(c, row.kind as keyof typeof FILE_KINDS, c.body.file);
+      file = JSON.stringify(f);
+      size = f.size;
+      await registerAsset(c, row.id, f.hash, { name: f.name, kind: row.kind, size, mime: f.mime });
+    }
+    await sys(c).run(
+      'UPDATE library_items SET title = ?, url = ?, file = ?, size = ?, updated_at = ? WHERE id = ?',
+      [title, url, file, size, now(), row.id],
+    );
+    return { ok: true };
+  },
+
+  /** Xóa mục ngoài app (chủ mục, khi còn sửa được; app hỏi xác nhận). Bài app dùng Thùng rác. */
+  async libItemDelete(c) {
+    const row = await itemOf(c, c.params.iid, { own: true });
+    if (row.kind === 'course') throw fail(400, 'kind', 'Bài app xóa vào Thùng rác.');
+    if (!editable(row))
+      throw fail(409, 'done', 'Mục đang chờ duyệt hoặc đã ở thư viện chung: không xóa được.');
+    await sys(c).batch([
+      { sql: 'DELETE FROM library_assets WHERE item_id = ?', params: [row.id] },
+      { sql: 'DELETE FROM library_items WHERE id = ?', params: [row.id] },
+    ]);
+    return { ok: true };
+  },
+
+  /** Tệp của mục ngoài app (PDF, video, audio, HTML). HTML chạy trong khung cô lập. */
+  async libItemFile(c) {
+    const row = await itemOf(c, c.params.iid);
+    const f = row.file ? (JSON.parse(row.file) as { hash?: string; mime?: string }) : null;
+    const obj = f?.hash ? await c.env.R2.get(`assets/${f.hash}`) : null;
+    if (!f?.hash || !obj || row.kind === 'storyline') throw fail(404, 'file', 'Không có tệp này.');
+    return new Response(obj.body, {
+      headers: {
+        'content-type': f.mime ?? 'application/octet-stream',
+        'x-content-type-options': 'nosniff',
+        'cache-control': 'private, max-age=3600',
+        ...(row.kind === 'html' ? { 'content-security-policy': SL_CSP } : {}),
+      },
+    });
+  },
+
+  /** Một tệp của bài Storyline (đường có mã ngẫu nhiên; khung chiếu sandbox nên không có cookie). */
+  async storylineFile(c) {
+    const row = await sys(c).first<ItemRow>(
+      "SELECT * FROM library_items WHERE id = ? AND kind = 'storyline' AND deleted_at IS NULL",
+      [c.params.slid],
+    );
+    if (!row || row.token !== c.params.tok) throw fail(404, 'file', 'Không có tệp này.');
+    const path = cleanPath(c.params.file);
+    const f = path
+      ? (JSON.parse(row.file ?? '{}') as Record<string, StorylineFile>)[path]
+      : undefined;
+    const obj = f ? await c.env.R2.get(`assets/${f.hash}`) : null;
+    if (!f || !obj) throw fail(404, 'file', 'Không có tệp này.');
+    return new Response(obj.body, {
+      headers: {
+        'content-type': f.mime,
+        'content-security-policy': SL_CSP,
+        // Khung sandbox có gốc rỗng: tệp đọc bằng XHR / fetch cần cho phép mọi gốc (đường đã có mã).
+        'access-control-allow-origin': '*',
+        'x-content-type-options': 'nosniff',
+        'cache-control': 'private, max-age=3600',
+      },
+    });
+  },
+
+  // ----- Mẫu của tôi (theo tài khoản, B1) -----
+
+  async myTemplates(c) {
+    const rows = await sys(c).all<TemplateRow>(
+      'SELECT * FROM user_templates WHERE owner_id = ? ORDER BY updated_at',
+      [me(c)],
+    );
+    return rows.map((r) => ({
+      scope: 'teacher',
+      ownerId: r.owner_id,
+      ownerName: c.user!.name,
+      mine: true,
+      template: JSON.parse(r.data) as Template,
+    }));
+  },
+  async myTemplatePut(c) {
+    const id = c.params.tid;
+    const tpl = c.body.template as Template | undefined;
+    if (!tpl || typeof tpl !== 'object' || tpl.id !== id || !ID.test(id))
+      throw fail(400, 'template', 'Mẫu không hợp lệ (thiếu mã hoặc mã không khớp).');
+    if (!TPL_KINDS.includes(String(tpl.kind)) || typeof tpl.name !== 'string')
+      throw fail(400, 'template', 'Mẫu không hợp lệ (loại hoặc tên).');
+    const old = await sys(c).first<TemplateRow>('SELECT * FROM user_templates WHERE id = ?', [id]);
+    if (old && old.owner_id !== me(c))
+      throw fail(403, 'forbidden', 'Mẫu này của người khác; bạn không sửa được.');
+    let data: Template = tpl;
+    if (tpl.assets && typeof tpl.assets === 'object') {
+      const { lib } = await libToR2(c, tpl.assets as Record<string, Asset>, `tpl:${id}`);
+      data = { ...tpl, assets: lib };
+    }
+    const text = JSON.stringify(data);
+    if (text.length > TPL_MAX) throw fail(413, 'size', 'Mẫu quá lớn để lưu lên máy chủ.');
+    await sys(c).run(
+      `INSERT INTO user_templates (id, owner_id, kind, name, tags, version, data, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, name = excluded.name, tags = excluded.tags,
+       version = excluded.version, data = excluded.data, updated_at = excluded.updated_at`,
+      [
+        id,
+        me(c),
+        String(tpl.kind),
+        tpl.name.slice(0, 200),
+        JSON.stringify(tpl.tags ?? []),
+        Number(tpl.version) || 1,
+        text,
+        now(),
+      ],
+    );
+    return { ok: true, scope: 'teacher', template: data };
+  },
+  async myTemplateDelete(c) {
+    const n = await sys(c).run('DELETE FROM user_templates WHERE id = ? AND owner_id = ?', [
+      c.params.tid,
+      me(c),
+    ]);
+    if (!n) throw fail(404, 'template', 'Không có mẫu này.');
+    return { ok: true };
+  },
+
+  // ----- Take note (theo tài khoản, B1): không có đường đọc note của người khác -----
+
+  async myNoteGet(c) {
+    const row = await sys(c).first<{ data: string }>(
+      'SELECT data FROM user_notes WHERE user_id = ? AND course_origin = ?',
+      [me(c), c.params.crid],
+    );
+    return { lessons: row ? (JSON.parse(row.data) as Record<string, string>) : {} };
+  },
+  async myNotePut(c) {
+    const lesson = str(c.body.lesson, 64);
+    if (!ID.test(lesson)) throw fail(400, 'lesson', 'Thiếu mã layer bài học.');
+    const body = str(c.body.body, 100_000);
+    const row = await sys(c).first<{ data: string }>(
+      'SELECT data FROM user_notes WHERE user_id = ? AND course_origin = ?',
+      [me(c), c.params.crid],
+    );
+    const lessons = row ? (JSON.parse(row.data) as Record<string, string>) : {};
+    if (body) lessons[lesson] = body;
+    else delete lessons[lesson];
+    if (!Object.keys(lessons).length)
+      await sys(c).run('DELETE FROM user_notes WHERE user_id = ? AND course_origin = ?', [
+        me(c),
+        c.params.crid,
+      ]);
+    else
+      await sys(c).run(
+        `INSERT INTO user_notes (user_id, course_origin, data, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(user_id, course_origin) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+        [me(c), c.params.crid, JSON.stringify(lessons), now()],
+      );
+    return { ok: true };
+  },
+
+  // ----- "Của lớp" (kho trường): giáo viên của lớp (L, B) và Điều hành -----
+
+  async classFiles(c) {
+    const rows = await c.db!.all<ClassFileRow>(
+      'SELECT * FROM class_files WHERE class_id = ? ORDER BY at DESC',
+      [c.params.cid],
+    );
+    const names = await userNames(
+      c,
+      rows.map((r) => r.by),
+    );
+    return rows.map((r) => classFileOut(r, names, c.school!.id));
+  },
+  /** Thêm tệp (ảnh, PDF, video, audio; đã tải lên `/lib/blobs`) hoặc link cho lớp. */
+  async classFileAdd(c) {
+    const cls = await c.db!.first('SELECT id FROM classes WHERE id = ?', [c.params.cid]);
+    if (!cls) throw fail(404, 'class', 'Không có lớp này.');
+    const kind = str(c.body.kind, 20);
+    const title = readTitle(c.body.title);
+    let url: string | null = null;
+    let f: { hash: string; size: number; mime: string } | null = null;
+    if (kind === 'link') url = readUrl(c.body.url);
+    else if (kind === 'image' || kind === 'pdf' || kind === 'video' || kind === 'audio') {
+      const o = (c.body.file ?? {}) as Record<string, unknown>;
+      const name = str(o.name, 200);
+      const mime = str(o.mime, 100) || mimeByName(name);
+      const ok = kind === 'image' ? IMAGE(mime) : FILE_KINDS[kind](mime);
+      if (!ok) throw fail(400, 'file', 'Loại tệp không khớp.');
+      const hash = str(o.hash, 64);
+      const size = Number(o.size);
+      if (!HASH.test(hash) || !Number.isInteger(size) || size < 0 || size > FILE_MAX)
+        throw fail(400, 'file', 'Tệp không hợp lệ (tối đa 50 MB).');
+      if (!(await c.env.R2.head(`assets/${hash}`)))
+        throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
+      f = { hash, size, mime };
+    } else throw fail(400, 'kind', 'Loại tệp không có.');
+    const row: ClassFileRow = {
+      id: `cf_${randomHex(6)}`,
+      class_id: c.params.cid,
+      kind,
+      title,
+      url,
+      hash: f?.hash ?? null,
+      mime: f?.mime ?? null,
+      size: f?.size ?? 0,
+      by: me(c),
+      at: now(),
+    };
+    await c.db!.run(
+      `INSERT INTO class_files (id, class_id, kind, title, url, hash, mime, size, by, at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        row.id,
+        row.class_id,
+        row.kind,
+        row.title,
+        row.url,
+        row.hash,
+        row.mime,
+        row.size,
+        row.by,
+        row.at,
+      ],
+    );
+    return classFileOut(row, await userNames(c, [me(c)]), c.school!.id);
+  },
+  /** Xóa tệp của lớp (app hỏi xác nhận). */
+  async classFileDelete(c) {
+    const row = await classFileOf(c);
+    await c.db!.run('DELETE FROM class_files WHERE id = ?', [row.id]);
+    return { ok: true };
+  },
+  async classFileRaw(c) {
+    const row = await classFileOf(c);
+    const obj = row.hash ? await c.env.R2.get(`assets/${row.hash}`) : null;
+    if (!obj) throw fail(404, 'file', 'Không có tệp này.');
+    return new Response(obj.body, {
+      headers: {
+        'content-type': row.mime ?? 'application/octet-stream',
+        'x-content-type-options': 'nosniff',
+        'cache-control': 'private, max-age=3600',
+      },
+    });
+  },
+};

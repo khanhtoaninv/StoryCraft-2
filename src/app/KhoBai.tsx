@@ -1,12 +1,13 @@
-// Kho bài của trường (SPEC §11.3; mốc 11 đợt 7): bài đã Hoàn thành và bài Storyline (§16c), dùng chung cho
-// mọi thành viên trường. Mỗi dòng: tên, bản, ngày hoàn thành; Dạy, Mở, Bản mới. Tải bài Storyline (zip).
+// Thư viện chung (SPEC §11.3 bản 3.0; mốc 12 đợt 2; thay "Kho bài" của trường ở mốc 11): bài app và tài
+// nguyên đã được Học vụ duyệt, dùng cho mọi trường. Tìm theo tên, lọc theo loại. Mỗi dòng: Dạy / Xem, Mở,
+// Bản mới (bài của mình). Tải bài Storyline (zip) vào "Của tôi". Học vụ / Admin gỡ được mục khỏi thư viện.
 import { useEffect, useRef, useState } from 'react';
-import type { KhoItem } from '../core/serverLib';
+import { KIND_NAME, type ItemKind, type KhoItem } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
-import { newCourseRev, schoolLib, setCourseStatus, useWhere } from './ctx';
+import { canAuthor, libApi, newCourseRev } from './ctx';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
@@ -19,39 +20,54 @@ export function teach(item: Pick<KhoItem, 'kind' | 'id'>) {
   );
 }
 
+/** Mở mục ngoài app (PDF, video, audio, HTML, link) ở thẻ mới. */
+export async function viewItem(id: string) {
+  const lib = libApi();
+  if (!lib) return;
+  try {
+    const it = await lib.item(id);
+    const href = it.url ?? it.fileUrl;
+    if (href) window.open(href, '_blank', 'noopener');
+  } catch (e) {
+    toast(`Không mở được: ${(e as Error).message}`, 'error');
+  }
+}
+
 const day = (t: number) => new Date(t).toLocaleDateString('vi-VN');
 
-/** Nơi lưu chưa phải trường: Kho bài, Giáo trình chỉ có trên máy chủ. */
+/** Chưa đăng nhập: thư viện chung, giáo trình chỉ có trên máy chủ. */
 export function NeedSchool({ title }: { title: string }) {
   const a = useAccount();
   return (
     <Shell title={title}>
       <p className="acc-msg" role="status">
         {a.status === 'in'
-          ? `${title} có ở tài khoản trường. Về danh sách course, chọn "Nơi lưu" là trường của bạn.`
-          : `${title} có ở tài khoản trường. `}
+          ? `${title} có khi dùng tài khoản. Về danh sách course, chọn "Nơi lưu" là "Của tôi".`
+          : `${title} có khi đăng nhập tài khoản. `}
         {a.status !== 'in' && <a href="#/dang-nhap">Đăng nhập</a>}
       </p>
     </Shell>
   );
 }
 
+const KINDS: ItemKind[] = ['course', 'pdf', 'video', 'audio', 'link', 'html', 'storyline'];
+
 export function KhoBai() {
-  const where = useWhere();
-  const lib = schoolLib();
+  const lib = libApi();
   const account = useAccount();
   const [items, setItems] = useState<KhoItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState<ItemKind | ''>('');
   const file = useRef<HTMLInputElement>(null);
-  const schoolId = where.kind === 'school' ? where.schoolId : null;
   const me = account.status === 'in' ? account.me : null;
-  const roles = me?.schools.find((s) => s.id === schoolId)?.roles ?? [];
-  const canAuthor = roles.includes('teacher');
+  const author = canAuthor(me);
+  const manager = !!me && (me.user.academic || me.user.sysAdmin);
 
   const refresh = () => {
     if (!lib) return;
-    void lib.kho().then(
+    void lib.library(q.trim(), kind).then(
       (r) => {
         setError(null);
         setItems(r);
@@ -62,9 +78,9 @@ export function KhoBai() {
       },
     );
   };
-  useEffect(refresh, [lib]);
+  useEffect(refresh, [lib, kind]);
 
-  if (where.kind !== 'school' || !lib) return <NeedSchool title="Kho bài" />;
+  if (!lib) return <NeedSchool title="Thư viện chung" />;
 
   const run = async (fn: () => Promise<void>) => {
     try {
@@ -73,37 +89,26 @@ export function KhoBai() {
       toast(`Không thực hiện được: ${(e as Error).message}`, 'error');
     }
   };
-  // Bảng 12.4: soạn, trình duyệt, bản mới chỉ bài của mình. Máy chủ kiểm lại.
+  // Bảng 12.4: bản mới chỉ bài của mình. Máy chủ kiểm lại.
   const mine = (it: KhoItem) => it.ownerId === me?.user.id;
   const newRev = (it: KhoItem) =>
     run(async () => {
       const id = await newCourseRev(it.id);
-      toast(`Đã tạo bản ${it.rev + 1} của "${it.title}" (nháp).`);
+      toast(`Đã tạo bản ${it.rev + 1} của "${it.title}" trong Của tôi.`);
       go(`#/c/${encodeURIComponent(id)}`);
     });
-  const unlock = (it: KhoItem) =>
+  const unpublish = (it: KhoItem) =>
     run(async () => {
       const r = await confirmDialog({
-        title: `Mở khóa "${it.title}"?`,
-        body: 'Bài về Nháp, rời Kho bài và sửa được. Giáo trình vẫn trỏ tới bài này. Muốn giữ bản đang dạy thì dùng "Bản mới".',
-        confirmLabel: 'Mở khóa',
-      });
-      if (!r.ok) return;
-      await setCourseStatus(it.id, 'draft');
-      toast(`"${it.title}" đã về Nháp.`);
-      refresh();
-    });
-  const removeSl = (it: KhoItem) =>
-    run(async () => {
-      const r = await confirmDialog({
-        title: `Xóa bài Storyline "${it.title}"?`,
-        body: 'Bài bị xóa hẳn khỏi Kho bài và gỡ khỏi mọi Giáo trình. Không khôi phục được; giữ tệp zip gốc nếu cần tải lại.',
-        confirmLabel: 'Xóa hẳn',
+        title: `Gỡ "${it.title}" khỏi thư viện chung?`,
+        body: 'Mục về "Đề nghị sửa" của người soạn kèm ghi chú. Giáo trình trỏ tới mục này sẽ báo thiếu bài cho tới khi duyệt lại.',
+        input: { label: 'Ghi chú cho người soạn', value: '' },
+        confirmLabel: 'Gỡ khỏi thư viện',
         danger: true,
       });
       if (!r.ok) return;
-      await lib.deleteStoryline(it.id);
-      toast(`Đã xóa "${it.title}".`);
+      await lib.review(it.id, 'unpublish', r.value);
+      toast(`Đã gỡ "${it.title}".`);
       refresh();
     });
   const upload = (f: File) =>
@@ -115,25 +120,23 @@ export function KhoBai() {
         const r = await uploadStoryline(lib, title, zip, (d, n) =>
           setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
         );
-        toast(`Đã thêm bài Storyline "${title}" (tệp khởi chạy ${r.entry}).`);
-        refresh();
+        toast(
+          `Đã thêm bài Storyline "${title}" vào Của tôi (tệp khởi chạy ${r.entry}). Trình duyệt để đưa vào thư viện chung.`,
+        );
       } finally {
         setBusy(null);
       }
     });
 
   return (
-    <Shell title="Kho bài">
+    <Shell title="Thư viện chung">
       <div className="acc-row acc-row--between">
-        <p className="acc-muted">
-          Bài đã Hoàn thành của {where.schoolName} (khóa, dạy được ngay) và bài Storyline. Mọi giáo
-          viên của trường dùng chung.
-        </p>
+        <p className="acc-muted">Đã duyệt, dùng cho mọi trường.</p>
         <span className="acc-actions">
           <a className="ui-btn ui-btn--line" href="#/giao-trinh">
             Giáo trình
           </a>
-          {canAuthor && (
+          {author && (
             <button
               type="button"
               className="ui-btn ui-btn--line"
@@ -158,6 +161,40 @@ export function KhoBai() {
           }}
         />
       </div>
+      <form
+        className="acc-inline"
+        onSubmit={(e) => {
+          e.preventDefault();
+          refresh();
+        }}
+      >
+        <input
+          className="ui-input"
+          type="search"
+          aria-label="Tìm theo tên"
+          placeholder="Tìm theo tên"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          data-testid="lib-search"
+        />
+        <button type="submit" className="ui-btn ui-btn--line">
+          Tìm
+        </button>
+      </form>
+      <div className="acc-chips" role="group" aria-label="Loại">
+        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
+          <button
+            key={k || 'all'}
+            type="button"
+            className="acc-tab"
+            aria-pressed={kind === k}
+            aria-selected={kind === k}
+            onClick={() => setKind(k)}
+          >
+            {k ? KIND_NAME[k] : 'Tất cả'}
+          </button>
+        ))}
+      </div>
       {busy && (
         <p className="acc-msg" role="status" data-testid="sl-busy">
           {busy}
@@ -171,8 +208,8 @@ export function KhoBai() {
       {items === null && <p className="acc-muted">Đang tải…</p>}
       {items?.length === 0 && !error && (
         <p className="acc-muted">
-          Kho bài còn trống. Ở danh sách course, bấm "Hoàn thành" ở bài đã soạn xong để đưa vào Kho
-          bài.
+          Chưa có mục nào. Ở "Của tôi", bấm "Trình duyệt" ở bài đã soạn xong; Học vụ duyệt thì bài
+          vào thư viện chung.
         </p>
       )}
       {!!items?.length && (
@@ -180,8 +217,9 @@ export function KhoBai() {
           <thead>
             <tr>
               <th>Tên</th>
+              <th>Loại</th>
               <th>Bản</th>
-              <th>Ngày hoàn thành</th>
+              <th>Ngày duyệt</th>
               <th>Người soạn</th>
               <th aria-label="Thao tác" />
             </tr>
@@ -191,25 +229,35 @@ export function KhoBai() {
               <tr key={it.id} data-testid="kho-item" data-id={it.id} data-kind={it.kind}>
                 <td>
                   <b>{it.title}</b>
-                  {it.kind === 'storyline' && <span className="acc-muted"> · Storyline</span>}
                 </td>
+                <td>{KIND_NAME[it.kind]}</td>
                 <td>{it.kind === 'course' ? it.rev : '—'}</td>
                 <td>{day(it.doneAt)}</td>
                 <td>{it.ownerName}</td>
                 <td className="acc-actions">
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--primary"
-                    onClick={() => teach(it)}
-                  >
-                    Dạy
-                  </button>
+                  {it.kind === 'course' || it.kind === 'storyline' ? (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--primary"
+                      onClick={() => teach(it)}
+                    >
+                      Dạy
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      onClick={() => void viewItem(it.id)}
+                    >
+                      Xem
+                    </button>
+                  )}
                   {it.kind === 'course' && (
                     <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
                       Mở
                     </a>
                   )}
-                  {it.kind === 'course' && mine(it) && (
+                  {it.kind === 'course' && mine(it) && author && (
                     <button
                       type="button"
                       className="ui-btn ui-btn--line"
@@ -218,22 +266,13 @@ export function KhoBai() {
                       Bản mới
                     </button>
                   )}
-                  {it.kind === 'course' && mine(it) && (
+                  {manager && (
                     <button
                       type="button"
                       className="ui-btn ui-btn--line"
-                      onClick={() => void unlock(it)}
+                      onClick={() => void unpublish(it)}
                     >
-                      Mở khóa
-                    </button>
-                  )}
-                  {it.kind === 'storyline' && mine(it) && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      onClick={() => void removeSl(it)}
-                    >
-                      Xóa
+                      Gỡ…
                     </button>
                   )}
                 </td>

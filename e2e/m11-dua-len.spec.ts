@@ -85,12 +85,11 @@ test('đưa course (gồm Thùng rác), Take note, Mẫu lên; tải về trùng
 
   // Tải về từ máy chủ, so với bản trên máy (bài ở Thùng rác: có trong Thùng rác, khôi phục rồi so).
   const api = await as(s.teacher.email);
-  const trash = (await api.get(`/schools/${s.sid}/trash`)) as any[];
+  const trash = (await api.get('/lib/trash')) as any[];
   expect(trash.map((t) => t.id)).toEqual([local.trashed.id]);
-  await api.post(`/schools/${s.sid}/courses/${local.trashed.id}/restore`);
+  await api.post(`/lib/courses/${local.trashed.id}/restore`);
   const server: Record<string, any> = {};
-  for (const id of local.ids)
-    server[id] = (await api.get(`/schools/${s.sid}/courses/${id}`)).course;
+  for (const id of local.ids) server[id] = (await api.get(`/lib/courses/${id}`)).course;
   const same = await page.evaluate(async (srv) => {
     const sc = (window as any).__sc;
     const d = await sc.upload.localData();
@@ -106,9 +105,9 @@ test('đưa course (gồm Thùng rác), Take note, Mẫu lên; tải về trùng
   for (const x of same) expect(x, x.id).toEqual({ id: x.id, r2: true, same: true });
 
   // Take note và Mẫu của tôi đủ số lượng.
-  const note = await api.get(`/schools/${s.sid}/notes/${local.noteCourse}`);
+  const note = await api.get(`/me/notes/${local.noteCourse}`);
   expect(note.lessons).toEqual({ l1: '<p>Ghi chú trên máy</p>' });
-  const tpls = (await api.get(`/schools/${s.sid}/templates`)) as any[];
+  const tpls = (await api.get('/me/templates')) as any[];
   expect(tpls.filter((t) => t.mine).map((t) => t.template.id)).toEqual(['t_tren_may']);
   await api.dispose();
 

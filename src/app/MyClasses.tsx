@@ -1,5 +1,6 @@
 // Lớp của tôi (mốc 11 đợt 4): giáo viên mở / kết thúc buổi tối giản bằng một chạm (T2, thay ở mốc 12 bằng
 // đăng ký buổi) và đặt lại PIN cho học sinh lớp mình trong 2 lần bấm (K3).
+import { ClassFiles } from './ClassFiles';
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Me } from '../core/apiClient';
 import { toast } from '../ui/overlay';
@@ -73,6 +74,7 @@ function ClassCard({
   } | null>(null);
   const [open, setOpen] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [files, setFiles] = useState(false);
   const loadStudents = useCallback(
     () =>
       void api<NonNullable<typeof students>>(
@@ -129,6 +131,9 @@ function ClassCard({
           >
             {consent ? 'Ẩn đồng ý' : 'Đồng ý'}
           </button>
+          <button type="button" className="ui-btn ui-btn--line" onClick={() => setFiles(!files)}>
+            {files ? 'Ẩn của lớp' : 'Của lớp'}
+          </button>
         </span>
       </div>
       {c.live && (
@@ -138,6 +143,7 @@ function ClassCard({
         </p>
       )}
       {consent && <ConsentPanel sid={sid} cid={c.id} manage={false} />}
+      {files && <ClassFiles sid={sid} cid={c.id} />}
       {open && students && (
         <StudentTable
           sid={sid}

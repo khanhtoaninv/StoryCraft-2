@@ -9,6 +9,7 @@ export type AccountRoute =
   | { k: 'teach' }
   | { k: 'cards' }
   | { k: 'kho' }
+  | { k: 'review' }
   | { k: 'curricula' }
   | { k: 'storyline'; id: string }
   | { k: 'import' }
@@ -22,6 +23,7 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/lop') return { k: 'teach' };
   if (h === '/the') return { k: 'cards' };
   if (h === '/kho') return { k: 'kho' };
+  if (h === '/cho-duyet') return { k: 'review' };
   if (h === '/giao-trinh') return { k: 'curricula' };
   if (h === '/dua-len') return { k: 'import' };
   let m = /^\/moi\/([\w-]+)$/.exec(h);

@@ -1,10 +1,10 @@
-// Mốc 11 đợt 7: Kho bài, Giáo trình, Mẫu, Take note, bài Storyline của một trường trên máy chủ (API v1).
+// Mốc 11 đợt 7, mốc 12 đợt 2: thư viện chung, "Của tôi", Giáo trình, Mẫu của tôi, Take note trên máy chủ (API v1).
 // `ServerTemplates` thực thi `TemplateStorage`, `ServerNotes` thực thi `NoteStorage` (SPEC §11.1: lớp lưu
 // thay được, phần còn lại của app không đổi). Không import app (KIEN-TRUC 3).
 import { api, type ApiResult } from './apiClient';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { StorylineFile } from './storyline';
-import type { Template } from './types';
+import type { Course, Template } from './types';
 
 type CallApi = typeof api;
 const enc = encodeURIComponent;
@@ -14,20 +14,66 @@ function must<T>(r: ApiResult<T>): T {
   return r.data;
 }
 
-// ---------- Kho bài, Giáo trình, Storyline ----------
+// ---------- Thư viện chung, "Của tôi", luồng duyệt (mốc 12 đợt 2) ----------
 
+export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
+export type ItemKind = 'course' | 'storyline' | 'pdf' | 'video' | 'audio' | 'link' | 'html';
+export const KIND_NAME: Record<ItemKind, string> = {
+  course: 'Bài app',
+  storyline: 'Storyline',
+  pdf: 'PDF',
+  video: 'Video',
+  audio: 'Audio',
+  link: 'Link',
+  html: 'HTML',
+};
+export const STATUS_NAME: Record<LibStatus, string> = {
+  my: 'Đang soạn',
+  pending: 'Chờ duyệt',
+  needs_fix: 'Đề nghị sửa',
+  approved: 'Đã duyệt',
+};
+
+/** Một mục của thư viện chung (đã duyệt, bản mới nhất của dòng bài). */
 export interface KhoItem {
-  kind: 'course' | 'storyline';
+  kind: ItemKind;
   id: string;
   title: string;
   rev: number;
   ratio?: string;
-  /** Ngày Hoàn thành (bài) hoặc ngày tải lên (Storyline). */
+  /** Ngày duyệt. */
   doneAt: number;
   ownerId: string;
   ownerName: string;
   originId?: string;
   size?: number;
+  url?: string | null;
+}
+
+/** Một mục của "Của tôi" (mọi trạng thái) hoặc hàng chờ duyệt. */
+export interface MyItem {
+  id: string;
+  kind: ItemKind;
+  originId: string;
+  title: string;
+  updatedAt: number;
+  libStatus: LibStatus;
+  reviewNote: string | null;
+  rev: number;
+  ratio: string;
+  ownerId: string;
+  ownerName: string;
+  submittedAt?: number | null;
+  fromRev?: number | null;
+}
+
+/** Chi tiết một mục: đường mở tệp / chiếu / link. */
+export interface ItemInfo extends MyItem {
+  size: number;
+  url: string | null;
+  fileUrl: string | null;
+  launchUrl: string | null;
+  entry: string | null;
 }
 
 export interface Unit {
@@ -42,6 +88,7 @@ export interface Curriculum {
   updatedAt: number;
 }
 
+/** Bài Storyline để chiếu (giữ tên của mốc 11). */
 export interface StorylineInfo {
   id: string;
   title: string;
@@ -52,6 +99,99 @@ export interface StorylineInfo {
   url: string;
 }
 
+export interface NewItem {
+  kind: Exclude<ItemKind, 'course' | 'storyline'>;
+  title: string;
+  url?: string;
+  file?: { hash: string; size: number; name: string; mime: string };
+}
+
+/** Thư viện chung và "Của tôi" của tài khoản (không theo trường, K11). */
+export class LibApi {
+  constructor(private call: CallApi = api) {}
+
+  async library(q = '', kind = ''): Promise<KhoItem[]> {
+    const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(kind ? { kind } : {}) }).toString();
+    return must(await this.call<KhoItem[]>('GET', `/lib/library${qs ? `?${qs}` : ''}`));
+  }
+  /** Mọi mục của mình (bài app và mục ngoài app), mọi trạng thái. */
+  async mine(): Promise<MyItem[]> {
+    return must(await this.call<MyItem[]>('GET', '/lib/mine'));
+  }
+  async queue(): Promise<MyItem[]> {
+    return must(await this.call<MyItem[]>('GET', '/lib/queue'));
+  }
+  async submit(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/submit`, {}));
+  }
+  async withdraw(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/withdraw`, {}));
+  }
+  async review(id: string, decision: 'approve' | 'fix' | 'unpublish', note = '') {
+    must(await this.call('POST', `/lib/items/${enc(id)}/review`, { decision, note }));
+  }
+  /** Nội dung một bài app đọc được (đã duyệt, hoặc đang chờ duyệt với Học vụ); không có thì null. */
+  async course(id: string): Promise<Course | null> {
+    const r = await this.call<{ course: Course }>('GET', `/lib/courses/${enc(id)}`);
+    if (r.ok) return r.data.course;
+    if (r.status === 404 || r.status === 403) return null;
+    throw new Error(r.message);
+  }
+  async item(id: string): Promise<ItemInfo> {
+    return must(await this.call<ItemInfo>('GET', `/lib/items/${enc(id)}`));
+  }
+  async createItem(v: NewItem): Promise<ItemInfo> {
+    return must(await this.call<ItemInfo>('POST', '/lib/items', v));
+  }
+  async deleteItem(id: string) {
+    must(await this.call('DELETE', `/lib/items/${enc(id)}`));
+  }
+  async storyline(id: string): Promise<StorylineInfo> {
+    const it = await this.item(id);
+    return {
+      id: it.id,
+      title: it.title,
+      entry: it.entry ?? '',
+      size: it.size,
+      ownerName: it.ownerName,
+      url: it.launchUrl ?? '',
+    };
+  }
+  /** Băm nào máy chủ chưa có. */
+  async missing(hashes: string[]): Promise<string[]> {
+    return must(await this.call<{ missing: string[] }>('POST', '/lib/blobs/check', { hashes }))
+      .missing;
+  }
+  /** Tải một tệp lên (dữ liệu thô). */
+  async putBlob(hash: string, bytes: Uint8Array): Promise<void> {
+    let r: Response;
+    try {
+      r = await fetch(`/api/v1/lib/blobs/${hash}`, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/octet-stream' },
+        body: bytes as BodyInit,
+      });
+    } catch {
+      throw new Error('Mất mạng khi tải tệp lên.');
+    }
+    if (!r.ok) {
+      const d = (await r.json().catch(() => null)) as { message?: string } | null;
+      throw new Error(d?.message ?? `Lỗi ${r.status} khi tải tệp lên.`);
+    }
+  }
+  async createStoryline(title: string, files: StorylineFile[]) {
+    return must(
+      await this.call<{ id: string; entry: string; launchUrl: string }>('POST', '/lib/items', {
+        kind: 'storyline',
+        title,
+        files: files.map(({ path, hash, size }) => ({ path, hash, size })),
+      }),
+    );
+  }
+}
+
+/** Phần theo trường: giáo trình (đợt 3 chuyển lên `sys`), tệp "Của lớp". */
 export class SchoolLib {
   constructor(
     readonly school: string,
@@ -59,9 +199,6 @@ export class SchoolLib {
   ) {}
   private p = (x: string) => `/schools/${enc(this.school)}${x}`;
 
-  async kho(): Promise<KhoItem[]> {
-    return must(await this.call<KhoItem[]>('GET', this.p('/kho')));
-  }
   async curricula(): Promise<Curriculum[]> {
     return must(await this.call<Curriculum[]>('GET', this.p('/curricula')));
   }
@@ -79,43 +216,6 @@ export class SchoolLib {
   async deleteCurriculum(id: string) {
     must(await this.call('DELETE', this.p(`/curricula/${enc(id)}`)));
   }
-  async storyline(id: string): Promise<StorylineInfo> {
-    return must(await this.call<StorylineInfo>('GET', this.p(`/storylines/${enc(id)}`)));
-  }
-  async deleteStoryline(id: string) {
-    must(await this.call('DELETE', this.p(`/storylines/${enc(id)}`)));
-  }
-  /** Băm nào máy chủ chưa có. */
-  async missing(hashes: string[]): Promise<string[]> {
-    return must(await this.call<{ missing: string[] }>('POST', this.p('/blobs/check'), { hashes }))
-      .missing;
-  }
-  /** Tải một tệp lên (dữ liệu thô). */
-  async putBlob(hash: string, bytes: Uint8Array): Promise<void> {
-    let r: Response;
-    try {
-      r = await fetch(`/api/v1${this.p(`/blobs/${hash}`)}`, {
-        method: 'PUT',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/octet-stream' },
-        body: bytes as BodyInit,
-      });
-    } catch {
-      throw new Error('Mất mạng khi tải tệp lên.');
-    }
-    if (!r.ok) {
-      const d = (await r.json().catch(() => null)) as { message?: string } | null;
-      throw new Error(d?.message ?? `Lỗi ${r.status} khi tải tệp lên.`);
-    }
-  }
-  async createStoryline(title: string, files: StorylineFile[]) {
-    return must(
-      await this.call<{ id: string; entry: string; url: string }>('POST', this.p('/storylines'), {
-        title,
-        files: files.map(({ path, hash, size }) => ({ path, hash, size })),
-      }),
-    );
-  }
 }
 
 // ---------- Mẫu ----------
@@ -127,15 +227,12 @@ export interface TemplateMeta {
   ownerName: string;
 }
 
-/** Mẫu của tôi + mẫu của trường trên máy chủ. Ghi chỉ mẫu của mình (máy chủ kiểm lại). */
+/** Mẫu của tôi trên máy chủ, theo tài khoản (mốc 12, B1: bỏ mẫu của trường). */
 export class ServerTemplates implements TemplateStorage {
   readonly persistent = true;
   private meta = new Map<string, TemplateMeta>();
-  constructor(
-    readonly school: string,
-    private call: CallApi = api,
-  ) {}
-  private p = (x: string) => `/schools/${enc(this.school)}${x}`;
+  constructor(private call: CallApi = api) {}
+  private p = (x: string) => `/me${x}`;
 
   async list(): Promise<Template[]> {
     const rows = must(
@@ -173,14 +270,11 @@ export class ServerTemplates implements TemplateStorage {
 
 // ---------- Take note ----------
 
-/** Take note theo tài khoản trên máy chủ (bảng 7.1: chỉ chủ note). `account` của khóa là id người dùng. */
+/** Take note theo tài khoản trên máy chủ (chỉ chủ note; B1: đi theo tài khoản qua các trường). */
 export class ServerNotes implements NoteStorage {
   readonly persistent = true;
-  constructor(
-    readonly school: string,
-    private call: CallApi = api,
-  ) {}
-  private p = (x: string) => `/schools/${enc(this.school)}${x}`;
+  constructor(private call: CallApi = api) {}
+  private p = (x: string) => `/me${x}`;
 
   async load(key: NoteKey): Promise<string> {
     const d = must(

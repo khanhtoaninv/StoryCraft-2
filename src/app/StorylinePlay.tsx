@@ -5,13 +5,12 @@ import { useEffect, useState } from 'react';
 import type { StorylineInfo } from '../core/serverLib';
 import { IconButton } from '../ui/IconButton';
 import { go } from './accountRoutes';
-import { schoolLib, useWhere } from './ctx';
+import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
 import './account.css';
 
 export function StorylinePlay({ id }: { id: string }) {
-  const where = useWhere();
-  const lib = schoolLib();
+  const lib = libApi();
   const [info, setInfo] = useState<StorylineInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -29,7 +28,7 @@ export function StorylinePlay({ id }: { id: string }) {
     return () => window.removeEventListener('keydown', key);
   });
 
-  if (where.kind !== 'school' || !lib) return <NeedSchool title="Bài Storyline" />;
+  if (!lib) return <NeedSchool title="Bài Storyline" />;
   return (
     <div className="sl-play" data-testid="sl-play">
       {error && (

@@ -13,6 +13,9 @@ export interface CourseMeta {
   deletedAt?: number;
   /** Bài trên máy chủ (mốc 11): tên người tạo bài. */
   ownerName?: string;
+  /** Bài trong "Của tôi" (mốc 12): trạng thái thư viện và ghi chú Đề nghị sửa của Học vụ. */
+  libStatus?: 'my' | 'pending' | 'needs_fix' | 'approved';
+  reviewNote?: string | null;
 }
 /** Course đã xóa nằm trong Thùng rác chừng này ngày rồi mới bị xóa hẳn. */
 export const TRASH_DAYS = 30;

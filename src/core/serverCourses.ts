@@ -1,4 +1,6 @@
-// Bài giảng trên máy chủ (mốc 11 đợt 5, 6; KIEN-TRUC.md 5.2). Một đối tượng cho một trường, gồm:
+// Bài giảng trên máy chủ (mốc 11 đợt 5, 6; KIEN-TRUC.md 5.2). Mốc 12 đợt 2: bài nằm ở "Của tôi" của tài
+// khoản (thư viện chung ở `sys`, đường `/lib`), không theo trường; `scope` chỉ là khóa hàng đợi trên máy.
+// Một đối tượng cho một tài khoản, gồm:
 // - `storage` (thực thi `CourseStorage`): danh sách, mở, ghi cả bài, Thùng rác: gọi API v1.
 // - `sync` (thực thi `CourseSync`): xin khóa khi mở bài, tín hiệu 30 giây; gói thay đổi xếp hàng trong
 //   `outbox` (IndexedDB) rồi gửi lần lượt theo `seq`. Mất mạng thì giữ trên máy, thử lại sau; mở lại bài là
@@ -81,6 +83,7 @@ export class ServerCourses {
   private waiters = new Map<string, { ok: () => void; no: (e: Error) => void }[]>();
 
   constructor(
+    /** Khóa hàng đợi gói trên máy (mốc 12: `lib:<tài khoản>`). */
     readonly school: string,
     readonly userName: string,
     private outbox: OutboxStore,
@@ -104,8 +107,11 @@ export class ServerCourses {
       trash: (id) => this.must('POST', `/courses/${enc(id)}/trash`, { client: this.client }),
       restore: (id) => this.must('POST', `/courses/${enc(id)}/restore`),
       prefetch: (c) => prefetchAssets(c),
+      // Bản 3.0 (§11.3): "Hoàn thành" thành Trình duyệt; "Mở khóa" thành Rút lại (khi còn chờ duyệt).
       setStatus: (id, to) =>
-        this.must('POST', `/courses/${enc(id)}/status`, { to, client: this.client }),
+        this.must('POST', `/items/${enc(id)}/${to === 'done' ? 'submit' : 'withdraw'}`, {
+          client: this.client,
+        }),
       newRev: (id, newId) => this.newRev(id, newId),
     };
     this.sync = {
@@ -115,15 +121,19 @@ export class ServerCourses {
     };
   }
 
-  private path = (p: string) => `/schools/${enc(this.school)}${p}`;
+  private path = (p: string) => `/lib${p}`;
 
   // ---------- CourseStorage ----------
 
   private async list(trash: boolean): Promise<CourseMeta[]> {
-    const r = await this.call<CourseMeta[]>('GET', this.path(trash ? '/trash' : '/courses'));
+    const r = await this.call<(CourseMeta & { kind?: string })[]>(
+      'GET',
+      this.path(trash ? '/trash' : '/mine'),
+    );
     if (!r.ok) throw r.status === 0 ? new OfflineError(r.message) : new Error(r.message);
-    // Thùng rác: máy chủ đã tự xóa bài quá hạn; số ngày còn lại tính ở màn danh sách.
-    return r.data;
+    // Thùng rác: máy chủ đã tự xóa bài quá hạn; số ngày còn lại tính ở màn danh sách. Danh sách course chỉ
+    // lấy bài app (mục ngoài app ở màn "Của tôi").
+    return r.data.filter((m) => (m.kind ?? 'course') === 'course');
   }
 
   private async must(method: 'POST' | 'DELETE', p: string, body?: unknown) {

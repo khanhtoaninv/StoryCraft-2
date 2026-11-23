@@ -13,6 +13,7 @@ import { PrintCards } from './PrintCards';
 import { ClassPage, SchoolAdmin } from './SchoolAdmin';
 import { GiaoTrinh } from './GiaoTrinh';
 import { KhoBai } from './KhoBai';
+import { ChoDuyet } from './ChoDuyet';
 import { StorylinePlay } from './StorylinePlay';
 import { AccessLog } from './AccessLog';
 import { ImportLocal } from './ImportLocal';
@@ -37,6 +38,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <PrintCards />;
     case 'kho':
       return <KhoBai />;
+    case 'review':
+      return <ChoDuyet />;
     case 'curricula':
       return <GiaoTrinh />;
     case 'storyline':
@@ -261,11 +264,17 @@ function Hub() {
               {me.user.sysAdmin && (
                 <li>
                   <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Điều hành</a>
+                  {' · '}
+                  <a href="#/cho-duyet">Chờ duyệt (duyệt thay)</a>
                 </li>
               )}
               {me.user.academic && (
                 <li data-testid="hub-academic">
                   <b>Học vụ</b> <span className="acc-muted">(toàn hệ thống)</span>
+                  {' · '}
+                  <a href="#/cho-duyet">Chờ duyệt</a>
+                  {' · '}
+                  <a href="#/kho">Thư viện chung</a>
                   {' · '}
                   <a href="#/giao-trinh">Giáo trình</a>
                 </li>

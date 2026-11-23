@@ -1,18 +1,19 @@
 // Mốc 11 đợt 5 (0.11.6): bài giảng trên máy chủ. Sửa trên máy A, máy B mở thấy bản mới (≤ 2 giây sau
 // khi A sửa); B mở khi A đang sửa thì chỉ xem, thấy tên A; A đóng bài, hoặc A mất tín hiệu 2 phút (đồng
-// hồ giả), thì B được sửa; trang chủ có ô "Nơi lưu" (trường / trên máy này).
+// hồ giả), thì B được sửa; trang chủ có ô "Nơi lưu" ("Của tôi" / trên máy này). Mốc 12 đợt 2: bài nằm ở
+// "Của tôi" của tài khoản (`/lib`), chỉ chủ bài sửa nên "máy B" là chính chủ bài trên máy khác.
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc */
 import { request, type Browser, type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { as, BASE, freshSchool, loginPage, type Fresh } from './m11Kit';
+import { as, BASE, freshSchool, loginPage } from './m11Kit';
 
 /** Một "máy": ngữ cảnh trình duyệt riêng, đã đăng nhập, đang ở trang chủ với nơi lưu là trường. */
-async function machine(browser: Browser, email: string, s: Fresh) {
+async function machine(browser: Browser, email: string) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await loginPage(page, email);
   await page.goto('/');
-  await expect(page.getByTestId('where')).toHaveValue(s.sid);
+  await expect(page.getByTestId('where')).toHaveValue('account');
   return page;
 }
 
@@ -42,24 +43,23 @@ test('sửa trên máy A, máy B mở thấy bản mới; bản trên máy chủ
   browser,
 }) => {
   const s = await freshSchool();
-  const a = await machine(browser, s.teacher.email, s);
+  const a = await machine(browser, s.teacher.email);
   const id = await createCourse(a, 'Bài trên máy chủ');
   const t0 = Date.now();
   expect(await edit(a, 'Slide sửa ở máy A')).toBe(true);
-  const admin = await as(s.admin.email);
+  const admin = await as(s.teacher.email);
   await expect
-    .poll(
-      async () =>
-        (await admin.get(`/schools/${s.sid}/courses/${id}`)).course.scenes[0].slides[0].name,
-      { timeout: 2000, intervals: [100] },
-    )
+    .poll(async () => (await admin.get(`/lib/courses/${id}`)).course.scenes[0].slides[0].name, {
+      timeout: 2000,
+      intervals: [100],
+    })
     .toBe('Slide sửa ở máy A');
   expect(Date.now() - t0).toBeLessThan(2000);
   await expect(a.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
   // A đóng bài; B (cùng người, máy khác) mở thấy đúng bản mới và sửa được.
   await a.getByRole('button', { name: 'Về danh sách course' }).click();
   await expect(a.getByTestId('course-item').first()).toContainText('Bài trên máy chủ');
-  const b = await machine(browser, s.teacher.email, s);
+  const b = await machine(browser, s.teacher.email);
   await expect(b.getByTestId('course-item')).toContainText('Bài trên máy chủ');
   await b
     .getByTestId('course-item')
@@ -78,9 +78,9 @@ test('B mở khi A đang sửa thì chỉ xem và thấy tên A; A đóng bài t
   browser,
 }) => {
   const s = await freshSchool();
-  const a = await machine(browser, s.teacher.email, s);
+  const a = await machine(browser, s.teacher.email);
   const id = await createCourse(a, 'Bài khóa');
-  const b = await machine(browser, s.admin.email, s);
+  const b = await machine(browser, s.teacher.email);
   await b.goto(`/#/c/${encodeURIComponent(id)}`);
   const banner = b.getByTestId('view-only');
   await expect(banner).toContainText('Chỉ xem');
@@ -102,9 +102,9 @@ test('B mở khi A đang sửa thì chỉ xem và thấy tên A; A đóng bài t
 
 test('A mất tín hiệu 2 phút (đồng hồ giả) thì B được sửa', async ({ browser }) => {
   const s = await freshSchool();
-  const a = await machine(browser, s.teacher.email, s);
+  const a = await machine(browser, s.teacher.email);
   const id = await createCourse(a, 'Bài mất tín hiệu');
-  const b = await machine(browser, s.admin.email, s);
+  const b = await machine(browser, s.teacher.email);
   await b.goto(`/#/c/${encodeURIComponent(id)}`);
   await expect(b.getByTestId('view-only')).toBeVisible();
   // Máy A tắt hẳn (không còn tín hiệu, không kịp nhả khóa).
@@ -116,14 +116,14 @@ test('A mất tín hiệu 2 phút (đồng hồ giả) thì B được sửa', a
   await expect(b.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
 });
 
-test('trang chủ: "Nơi lưu" đổi giữa bài của trường và bài trên máy này; chưa đăng nhập vẫn như cũ', async ({
+test('trang chủ: "Nơi lưu" đổi giữa "Của tôi" và bài trên máy này; chưa đăng nhập vẫn như cũ', async ({
   page,
 }) => {
   const s = await freshSchool();
   await loginPage(page, s.teacher.email);
   await page.goto('/');
   const where = page.getByTestId('where');
-  await expect(where).toHaveValue(s.sid);
+  await expect(where).toHaveValue('account');
   await createCourse(page, 'Bài của trường');
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
   await expect(page.getByTestId('course-item')).toHaveCount(1);
@@ -132,12 +132,12 @@ test('trang chủ: "Nơi lưu" đổi giữa bài của trường và bài trên
   await createCourse(page, 'Bài trên máy');
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
   await expect(page.getByTestId('course-item')).toContainText('Bài trên máy');
-  await where.selectOption(s.sid);
+  await where.selectOption('account');
   await expect(page.getByTestId('course-item')).toContainText('Bài của trường');
   await expect(page.getByTestId('course-item')).toHaveCount(1);
   // Bài trên máy không lên máy chủ.
   const gv = await as(s.teacher.email);
-  const list = await gv.get(`/schools/${s.sid}/courses`);
+  const list = await gv.get('/lib/mine');
   expect(list.map((m: any) => m.title)).toEqual(['Bài của trường']);
   await gv.dispose();
 });

@@ -1,5 +1,6 @@
 // Quản trị trường (mốc 11 đợt 3, SPEC §15): khối, lớp, tài khoản (mời / nhập từ Excel), học sinh (nhập
 // từ Excel, đặt lại PIN trong 2 lần bấm, in thẻ đăng nhập). Mọi thao tác xóa đều hỏi (SPEC §8.8).
+import { ClassFiles } from './ClassFiles';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
 import { checkStaffRows, checkStudentNames, type RowError } from '../core/rosterRules';
@@ -913,6 +914,7 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
         <h2 className="acc-h2">Đồng ý của phụ huynh</h2>
         <ConsentPanel sid={sid} cid={cid} manage />
       </section>
+      <ClassFiles sid={sid} cid={cid} />
     </Shell>
   );
 }

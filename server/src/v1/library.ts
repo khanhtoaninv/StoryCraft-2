@@ -1,0 +1,766 @@
+// Thư viện chung và "Của tôi" (mốc 12 đợt 2; KIEN-TRUC.md 12.1, 12.2, B1–B4; SPEC §11.3). Thay bài giảng
+// theo trường của mốc 11 (`courses.ts` cũ): mọi bài và mục nằm ở D1 `sys`, đi theo tài khoản qua các trường.
+// - Bài app: nội dung = bản chụp R2 `library/<origin>/<bài>/<seq>.json` (ở `snap_seq`) + các gói
+//   `course_packs` có `seq` lớn hơn (như KIEN-TRUC 5.2). Khóa sửa `CourseLock` đặt tên theo `origin_id` (B4).
+// - Vòng đời (§11.3 bản 3.0): `my` (Của tôi, sửa được) → Trình duyệt → `pending` (khóa) → Học vụ Duyệt →
+//   `approved` (trong thư viện chung, khóa) hoặc Đề nghị sửa (kèm ghi chú) → `needs_fix` (sửa được, lớp của
+//   chủ bài vẫn dùng) → Trình lại. Bài đã duyệt muốn sửa thì "Bản mới" (`rev + 1`, cùng `origin_id`); duyệt
+//   bản mới thì thư viện dùng bản mới, buổi cũ giữ `rev` đã dùng.
+// - Tài nguyên `data:` tách ra R2 `assets/<sha256>`, ghi `library_assets` (B2): ai đọc được mục thì đọc được
+//   tài nguyên của mục.
+// Ai đọc được mục: chủ mục; mọi người lớn khi mục `approved`; Học vụ / Admin khi mục đã trình (để duyệt).
+import { applyPatches, enablePatches, type Patch } from 'immer';
+import { assetBytes } from '../../../src/core/assetHash';
+import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
+import type { Asset, Course } from '../../../src/core/types';
+import { validateWith } from '../../../src/core/validateRules';
+import { can } from '../can';
+import { lockOf, type Holder } from '../courseLock';
+import check from '../gen/courseCheck.js';
+import { hex, randomHex } from '../secret';
+import { d1Store, type Store } from '../sysStore';
+import type { Ctx, Handler } from './api';
+import { fail, json, str } from './http';
+
+enablePatches();
+
+export const SNAP_EVERY = 50;
+export const TRASH_DAYS = 30;
+const DAY = 24 * 60 * 60_000;
+const now = () => Date.now();
+
+export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
+export const ITEM_KINDS = ['course', 'storyline', 'pdf', 'video', 'audio', 'link', 'html'] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+export interface ItemRow {
+  id: string;
+  origin_id: string;
+  kind: ItemKind;
+  rev: number;
+  title: string;
+  status: LibStatus;
+  owner_id: string;
+  r2_key: string | null;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: number | null;
+  submitted_at: number | null;
+  updated_at: number;
+  last_seq: number;
+  snap_seq: number;
+  from_id: string | null;
+  deleted_at: number | null;
+  ratio: string;
+  edit_client: string | null;
+  streak_from: number;
+  url: string | null;
+  file: string | null;
+  entry: string | null;
+  token: string | null;
+  size: number;
+}
+
+const MSG = {
+  item: 'Không có mục này.',
+  trash: 'Bài đang ở Thùng rác. Khôi phục trước khi sửa.',
+  lock: (name: string) => `${name} đang sửa bài này.`,
+  seq: 'Bài trên máy chủ đã đổi. Tải lại bản mới.',
+  invalid: (e: string) => `Dữ liệu bài không hợp lệ: ${e}`,
+  locked:
+    'Bài đang chờ duyệt hoặc đã duyệt nên bị khóa. Chờ duyệt thì "Rút lại"; đã duyệt thì tạo "Bản mới".',
+  status:
+    'Trạng thái bài đổi bằng nút "Trình duyệt" / "Rút lại" (và Học vụ duyệt), không qua gói sửa bài.',
+  owner: 'Bạn không có quyền với mục này.',
+};
+
+export const sys = (c: Ctx): Store => d1Store(c.env.SYS);
+const me = (c: Ctx) => c.user!.id;
+
+/** Học vụ hoặc Admin (duyệt bài, quản thư viện chung; bảng 12.4 hàng 2). */
+export const isManager = (c: Ctx) => can(c.principal!, 'library.manage');
+/** Mục sửa được (nội dung bài app mở khóa). */
+export const editable = (r: Pick<ItemRow, 'status'>) =>
+  r.status === 'my' || r.status === 'needs_fix';
+
+/** Người gọi đọc được mục này không (KIEN-TRUC 12.2, B2). */
+export function mayRead(c: Ctx, r: ItemRow): boolean {
+  if (r.owner_id === me(c)) return true;
+  if (r.deleted_at !== null) return false;
+  if (r.status === 'approved') return true;
+  return isManager(c) && r.status !== 'my';
+}
+/** Chủ mục và có quyền soạn (giáo viên, bảng 12.4 hàng 3). */
+const mayOwn = (c: Ctx, r: ItemRow) =>
+  r.owner_id === me(c) && can(c.principal!, 'course.author', { ownerId: r.owner_id });
+
+export async function itemOf(
+  c: Ctx,
+  id: string,
+  opts: { deleted?: boolean; own?: boolean } = {},
+): Promise<ItemRow> {
+  const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]);
+  if (!row || (row.deleted_at !== null && !opts.deleted) || !mayRead(c, row))
+    throw fail(404, 'item', MSG.item);
+  if (opts.own && !mayOwn(c, row)) throw fail(403, 'forbidden', MSG.owner);
+  return row;
+}
+const courseOf = async (c: Ctx, opts: { deleted?: boolean; own?: boolean } = {}) => {
+  const row = await itemOf(c, c.params.crid, opts);
+  if (row.kind !== 'course') throw fail(404, 'item', MSG.item);
+  return row;
+};
+
+export async function userNames(c: Ctx, ids: (string | null | undefined)[]) {
+  const list = [...new Set(ids.filter((x): x is string => !!x))];
+  const names = new Map<string, string>();
+  if (!list.length) return names;
+  const res = await c.env.SYS.prepare(
+    `SELECT id, name FROM users WHERE id IN (${list.map(() => '?').join(',')})`,
+  )
+    .bind(...list)
+    .all<{ id: string; name: string }>();
+  for (const u of res.results) names.set(u.id, u.name);
+  return names;
+}
+
+/** Dòng cho danh sách "Của tôi" (kiểu `CourseMeta` của app, thêm trạng thái thư viện). */
+export const itemMeta = (r: ItemRow, names: Map<string, string>) => ({
+  id: r.id,
+  kind: r.kind,
+  originId: r.origin_id,
+  title: r.title,
+  updatedAt: r.updated_at,
+  status: editable(r) ? 'draft' : 'done',
+  libStatus: r.status,
+  reviewNote: r.review_note,
+  rev: r.rev,
+  ratio: r.ratio,
+  ownerId: r.owner_id,
+  ownerName: names.get(r.owner_id) ?? '',
+  ...(r.deleted_at !== null ? { deletedAt: r.deleted_at } : {}),
+});
+
+// ---------- nội dung bài ----------
+
+/** Bản đang có của vài bài vừa dùng (theo `seq`: nội dung chỉ đổi khi `seq` đổi). */
+const cache = new Map<string, { seq: number; course: Course }>();
+function remember(id: string, seq: number, course: Course) {
+  cache.delete(id);
+  cache.set(id, { seq, course });
+  while (cache.size > 16) cache.delete(cache.keys().next().value!);
+}
+/** Bỏ bản nhớ (sau khi khôi phục `sys`). */
+export const forgetLibrary = () => cache.clear();
+
+export async function content(c: Ctx, row: ItemRow): Promise<Course> {
+  const hit = cache.get(row.id);
+  if (hit && hit.seq === row.last_seq) return hit.course;
+  const obj = row.r2_key ? await c.env.R2.get(row.r2_key) : null;
+  if (!obj) throw fail(500, 'snapshot', 'Không đọc được bản lưu của bài trên máy chủ.');
+  let course = (await obj.json()) as Course;
+  const packs = await sys(c).all<{ patches: string }>(
+    'SELECT patches FROM course_packs WHERE course_id = ? AND seq > ? ORDER BY seq',
+    [row.id, row.snap_seq],
+  );
+  for (const p of packs) course = applyPatches(course, JSON.parse(p.patches) as Patch[]);
+  remember(row.id, row.last_seq, course);
+  return course;
+}
+
+const snapKey = (origin: string, id: string, seq: number) => `library/${origin}/${id}/${seq}.json`;
+
+async function writeSnapshot(c: Ctx, origin: string, id: string, seq: number, course: Course) {
+  const key = snapKey(origin, id, seq);
+  await c.env.R2.put(key, JSON.stringify(course), {
+    httpMetadata: { contentType: 'application/json' },
+  });
+  return key;
+}
+
+/** Ghi bản chụp nếu còn gói sau bản chụp cũ (đóng bài hoặc đủ 50 gói), rồi xóa gói cũ. */
+async function snapshotNow(c: Ctx, row: ItemRow) {
+  if (row.last_seq <= row.snap_seq) return;
+  const course = await content(c, row);
+  const key = await writeSnapshot(c, row.origin_id, row.id, row.last_seq, course);
+  await sys(c).batch([
+    {
+      sql: 'UPDATE library_items SET snap_seq = ?, r2_key = ? WHERE id = ? AND last_seq = ?',
+      params: [row.last_seq, key, row.id, row.last_seq],
+    },
+    {
+      sql: 'DELETE FROM course_packs WHERE course_id = ? AND seq <= ?',
+      params: [row.id, row.last_seq],
+    },
+  ]);
+}
+
+/** Cột tóm tắt lấy từ nội dung bài. */
+const summary = (course: Course) =>
+  [(course.title ?? '').slice(0, 200), course.frame.ratio, course.rev ?? 1] as const;
+
+/** Ghi cả bài đè lên dòng có sẵn (và đổi trạng thái nếu có): bản chụp mới ở `seq` kế tiếp. Trả `seq`. */
+async function rewrite(c: Ctx, old: ItemRow, course: Course, client: string, status?: LibStatus) {
+  const seq = old.last_seq + 1;
+  const key = await writeSnapshot(c, old.origin_id, old.id, seq, course);
+  const [title, ratio, rev] = summary(course);
+  await sys(c).batch([
+    {
+      sql: `UPDATE library_items SET title = ?, ratio = ?, rev = ?, last_seq = ?, snap_seq = ?, r2_key = ?,
+            updated_at = ?, edit_client = ?, streak_from = ?, status = ? WHERE id = ?`,
+      params: [
+        title,
+        ratio,
+        rev,
+        seq,
+        seq,
+        key,
+        now(),
+        `put:${client}`,
+        seq,
+        status ?? old.status,
+        old.id,
+      ],
+    },
+    { sql: 'DELETE FROM course_packs WHERE course_id = ?', params: [old.id] },
+  ]);
+  remember(old.id, seq, course);
+  return seq;
+}
+
+// ---------- tài nguyên ----------
+
+const dataMime = (src: string) => /^data:([^;,]*)/.exec(src)?.[1] || 'application/octet-stream';
+
+/**
+ * Tách tài nguyên nhúng `data:` của một bảng tài nguyên ra R2 (`assets/<sha256>`, trùng băm thì không ghi
+ * lại), ghi `library_assets` cho mục `itemId` và thay `src` bằng `r2:<sha256>`. Trả bản mới và bảng chuỗi
+ * `data:` cũ → `r2:` mới (để sửa theo trong gói thay đổi).
+ */
+export async function libToR2(
+  c: Ctx,
+  lib: Record<string, Asset>,
+  itemId: string,
+): Promise<{ lib: Record<string, Asset>; map: Map<string, string> }> {
+  const map = new Map<string, string>();
+  const entries = Object.entries(lib);
+  if (!entries.some(([, a]) => a?.src?.startsWith('data:'))) return { lib, map };
+  const library = { ...lib };
+  for (const [id, a] of entries) {
+    if (!a?.src?.startsWith('data:')) continue;
+    let ref = map.get(a.src);
+    let hash = ref?.slice(3);
+    if (!ref) {
+      const bytes = assetBytes(a.src);
+      hash = hex(await crypto.subtle.digest('SHA-256', bytes));
+      const key = `assets/${hash}`;
+      const mime = dataMime(a.src);
+      if (!(await c.env.R2.head(key)))
+        await c.env.R2.put(key, bytes, { httpMetadata: { contentType: mime } });
+      await registerAsset(c, itemId, hash, {
+        name: a.name,
+        kind: a.type,
+        size: bytes.length,
+        mime,
+      });
+      ref = `r2:${hash}`;
+      map.set(a.src, ref);
+    }
+    library[id] = { ...a, src: ref, hash: hash! };
+  }
+  return { lib: library, map };
+}
+
+export async function registerAsset(
+  c: Ctx,
+  itemId: string,
+  hash: string,
+  a: { name: string; kind: string; size: number; mime: string },
+) {
+  await sys(c).run(
+    `INSERT OR IGNORE INTO library_assets (item_id, hash, name, kind, size, mime, owner_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [itemId, hash, a.name, a.kind, a.size, a.mime, me(c), now()],
+  );
+}
+
+/**
+ * Bài mới / bản mới mang theo tài nguyên `r2:` của bài khác (nhân bản, bản mới, nhập lại tệp): ghi
+ * `library_assets` cho mục mới, chỉ với băm người gọi đọc được (không mượn tài nguyên của người khác).
+ */
+async function adoptAssets(c: Ctx, itemId: string, course: Course) {
+  const hashes = [
+    ...new Set(
+      Object.values(course.library ?? {})
+        .map((a) => (a?.src?.startsWith('r2:') ? a.src.slice(3) : null))
+        .filter((h): h is string => !!h && /^[0-9a-f]{64}$/.test(h)),
+    ),
+  ];
+  for (const h of hashes) {
+    const have = await sys(c).first('SELECT 1 FROM library_assets WHERE item_id = ? AND hash = ?', [
+      itemId,
+      h,
+    ]);
+    if (have) continue;
+    const src = await readableAsset(c, h);
+    if (!src) throw fail(422, 'asset', 'Bài có tài nguyên bạn không được dùng.');
+    await registerAsset(c, itemId, h, src);
+  }
+}
+
+/** Dòng `library_assets` của băm này mà người gọi đọc được (qua mục của nó), nếu có. */
+export async function readableAsset(c: Ctx, hash: string) {
+  const rows = await sys(c).all<{
+    item_id: string;
+    name: string;
+    kind: string;
+    size: number;
+    mime: string;
+    owner_id: string;
+  }>('SELECT * FROM library_assets WHERE hash = ?', [hash]);
+  for (const r of rows) {
+    if (r.owner_id === me(c)) return r;
+    if (r.item_id.startsWith('tpl:')) continue;
+    const it = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [r.item_id]);
+    if (it && mayRead(c, it)) return r;
+  }
+  return null;
+}
+
+/** Thay mọi chuỗi trùng khóa của `map` (chuỗi `data:` đã tách ra R2) ở bất kỳ đâu trong giá trị. */
+function swapStrings<T>(v: T, map: Map<string, string>): T {
+  if (typeof v === 'string') return (map.get(v) ?? v) as T;
+  if (Array.isArray(v)) return v.map((x) => swapStrings(x, map)) as T;
+  if (v && typeof v === 'object')
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, swapStrings(x, map)]),
+    ) as T;
+  return v;
+}
+
+function checkCourse(data: unknown): Course {
+  const v = validateWith(check, data);
+  if (!v.ok) throw fail(422, 'invalid', MSG.invalid(v.errors[0] ?? ''));
+  return v.course;
+}
+
+const lockStub = (c: Ctx, row: Pick<ItemRow, 'origin_id'>) =>
+  lockOf(c.env.COURSE_LOCK, 'lib', row.origin_id);
+const holderOut = (h: Holder | null) => (h ? { name: h.name, userId: h.userId } : null);
+
+async function noOtherHolder(c: Ctx, row: ItemRow, client: string) {
+  const h = await lockStub(c, row).peek();
+  if (h && h.client !== client) throw fail(409, 'lock', MSG.lock(h.name), { holder: holderOut(h) });
+}
+
+/** Thêm một bài app mới vào "Của tôi". */
+async function insertCourse(
+  c: Ctx,
+  course: Course,
+  client: string,
+  origin: string,
+  from: string | null,
+) {
+  const { lib } = await libToR2(c, course.library ?? {}, course.id);
+  const clean = { ...course, library: lib };
+  await adoptAssets(c, course.id, clean);
+  const key = await writeSnapshot(c, origin, clean.id, 0, clean);
+  const [title, ratio, rev] = summary(clean);
+  await sys(c).run(
+    `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, r2_key, updated_at,
+     last_seq, snap_seq, from_id, ratio, edit_client, streak_from)
+     VALUES (?, ?, 'course', ?, ?, 'my', ?, ?, ?, 0, 0, ?, ?, ?, 0)`,
+    [clean.id, origin, rev, title, me(c), key, now(), from, ratio, client ? `put:${client}` : null],
+  );
+  remember(clean.id, 0, clean);
+}
+
+// ---------- đường dẫn: bài app ----------
+
+export const LIB_COURSE_H: Record<string, Handler> = {
+  /** "Của tôi": mọi mục của mình (mọi trạng thái), chưa vào Thùng rác. */
+  async libMine(c) {
+    const rows = await sys(c).all<ItemRow>(
+      'SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC',
+      [me(c)],
+    );
+    const names = await userNames(c, [me(c)]);
+    return rows.map((r) => itemMeta(r, names));
+  },
+
+  async libTrash(c) {
+    const old = now() - TRASH_DAYS * DAY;
+    const all = await sys(c).all<ItemRow>(
+      'SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC',
+      [me(c)],
+    );
+    for (const r of all.filter((r) => r.deleted_at! < old)) await purge(c, r);
+    const rows = all.filter((r) => r.deleted_at! >= old);
+    const names = await userNames(c, [me(c)]);
+    return rows.map((r) => itemMeta(r, names));
+  },
+
+  async libCourseGet(c) {
+    const row = await courseOf(c);
+    const course = await content(c, row);
+    const holder = await lockStub(c, row).peek();
+    return {
+      course,
+      seq: row.last_seq,
+      holder: holderOut(holder),
+      item: itemMeta(row, await userNames(c, [row.owner_id])),
+    };
+  },
+
+  /** Ghi cả bài (tạo mới, nhân bản, nhập tệp, đổi tên ở danh sách). Người khác đang sửa thì từ chối. */
+  async libCoursePut(c) {
+    const client = str(c.body.client, 64);
+    let course = checkCourse(c.body.course);
+    if (course.id !== c.params.crid) throw fail(400, 'id', 'Mã bài không khớp đường dẫn.');
+    const old = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [
+      course.id,
+    ]);
+    if (!old) {
+      // Bài mới luôn vào "Của tôi" ở dạng sửa được (bài nhập từ tệp đã Hoàn thành cũng về nháp).
+      if (course.status === 'done') course = unlockDone(course);
+      await insertCourse(c, course, client, course.id, course.from ?? null);
+      return { ok: true, seq: 0 };
+    }
+    if (old.kind !== 'course' || !mayOwn(c, old)) throw fail(403, 'forbidden', MSG.owner);
+    if (old.deleted_at !== null) throw fail(409, 'trash', MSG.trash);
+    if (!editable(old)) throw fail(409, 'done', MSG.locked);
+    if ((course.status ?? 'draft') !== 'draft') throw fail(422, 'status', MSG.status);
+    await noOtherHolder(c, old, client);
+    const { lib } = await libToR2(c, course.library ?? {}, old.id);
+    course = { ...course, library: lib };
+    await adoptAssets(c, old.id, course);
+    return { ok: true, seq: await rewrite(c, old, course, client) };
+  },
+
+  async libTrashMove(c) {
+    const row = await courseOf(c, { own: true });
+    if (!editable(row))
+      throw fail(409, 'done', 'Bài đang chờ duyệt hoặc đã ở thư viện chung: không xóa được.');
+    await noOtherHolder(c, row, str(c.body.client, 64));
+    await sys(c).run('UPDATE library_items SET deleted_at = ? WHERE id = ?', [now(), row.id]);
+    return { ok: true };
+  },
+
+  async libRestore(c) {
+    const row = await courseOf(c, { deleted: true, own: true });
+    await sys(c).run('UPDATE library_items SET deleted_at = NULL WHERE id = ?', [row.id]);
+    return { ok: true };
+  },
+
+  /** Xóa hẳn: chỉ bài đã ở Thùng rác (hỏi xác nhận ở app, SPEC 8.8). */
+  async libCourseDelete(c) {
+    const row = await courseOf(c, { deleted: true, own: true });
+    if (row.deleted_at === null)
+      throw fail(409, 'notTrash', 'Chỉ xóa hẳn được bài đã ở Thùng rác.');
+    await purge(c, row);
+    return { ok: true };
+  },
+
+  /** Một gói thay đổi (KIEN-TRUC 5.2). */
+  async libPack(c) {
+    const row = await courseOf(c, { own: true });
+    const client = str(c.body.client, 64);
+    const seq = Number(c.body.seq);
+    const base = Number(c.body.base);
+    const patches = c.body.patches;
+    if (!client || !Number.isInteger(seq) || seq < 1 || !Array.isArray(patches))
+      throw fail(400, 'pack', 'Gói thay đổi thiếu dữ liệu.');
+    if (!editable(row)) throw fail(409, 'done', DONE_MSG);
+    // Gửi lại gói đã ghi (mất trả lời lần trước): coi như đạt, không ghi hai lần.
+    const had = await sys(c).first<{ client: string }>(
+      'SELECT client FROM course_packs WHERE course_id = ? AND seq = ?',
+      [row.id, seq],
+    );
+    const ownStreak = row.edit_client === client;
+    if (
+      had?.client === client ||
+      (!had && seq <= row.last_seq && ownStreak && seq >= row.streak_from)
+    )
+      return { ok: true, seq: row.last_seq, dup: true };
+    if (seq !== row.last_seq + 1) {
+      const foreign =
+        !Number.isInteger(base) ||
+        !(row.last_seq === base || (ownStreak && row.streak_from <= base + 1));
+      throw fail(409, 'seq', MSG.seq, { lastSeq: row.last_seq, foreign });
+    }
+    const claim = await lockStub(c, row).claim(client, me(c), c.user!.name);
+    if (!claim.ok)
+      throw fail(409, 'lock', MSG.lock(claim.holder.name), { holder: holderOut(claim.holder) });
+    let next: Course;
+    try {
+      next = applyPatches(await content(c, row), patches as Patch[]);
+    } catch {
+      throw fail(422, 'patch', 'Gói thay đổi không áp được lên bài trên máy chủ.');
+    }
+    if ((next.status ?? 'draft') !== 'draft') throw fail(422, 'status', MSG.status);
+    const ex = await libToR2(c, next.library ?? {}, row.id);
+    const course = checkCourse(ex.map.size ? { ...next, library: ex.lib } : next);
+    await adoptAssets(c, row.id, course);
+    const stored = ex.map.size ? swapStrings(patches, ex.map) : patches;
+    const [title, ratio, rev] = summary(course);
+    await sys(c).batch([
+      {
+        sql: 'INSERT INTO course_packs (course_id, seq, label, patches, by, at, client) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        params: [row.id, seq, str(c.body.label, 200), JSON.stringify(stored), me(c), now(), client],
+      },
+      {
+        sql: `UPDATE library_items SET last_seq = ?, title = ?, ratio = ?, rev = ?, updated_at = ?,
+              edit_client = ?, streak_from = ? WHERE id = ?`,
+        params: [seq, title, ratio, rev, now(), client, ownStreak ? row.streak_from : seq, row.id],
+      },
+    ]);
+    remember(row.id, seq, course);
+    if (seq - row.snap_seq >= SNAP_EVERY)
+      await snapshotNow(c, { ...row, last_seq: seq, edit_client: client });
+    return { ok: true, seq };
+  },
+
+  /** Xin khóa / gửi tín hiệu (30 giây một lần). Chỉ chủ bài, bài còn sửa được. */
+  async libLock(c) {
+    const row = await courseOf(c, { own: true });
+    const client = str(c.body.client, 64);
+    if (!client) throw fail(400, 'client', 'Thiếu mã máy.');
+    if (!editable(row)) return { ok: false, seq: row.last_seq, holder: null, locked: true };
+    const claim = await lockStub(c, row).claim(client, me(c), c.user!.name);
+    return claim.ok
+      ? { ok: true, seq: row.last_seq }
+      : { ok: false, seq: row.last_seq, holder: holderOut(claim.holder) };
+  },
+
+  /** Nhả khóa khi đóng bài; ghi bản chụp R2 (K8). */
+  async libUnlock(c) {
+    const row = await courseOf(c, { own: true });
+    await lockStub(c, row).release(str(c.body.client, 64));
+    await snapshotNow(c, row);
+    return { ok: true };
+  },
+
+  /** Bản mới (§11.3): bài đã duyệt → bài mới `rev + 1`, `from` = bản trước, cùng `origin_id`, vào Của tôi. */
+  async libNewRev(c) {
+    const row = await courseOf(c, { own: true });
+    if (row.status !== 'approved')
+      throw fail(409, 'notDone', 'Chỉ tạo bản mới từ bài đã duyệt. Bài khác thì sửa thẳng.');
+    const want = str(c.body.id, 64);
+    const id = /^[\w-]{4,64}$/.test(want) ? want : `c_${randomHex(8)}`;
+    if (await sys(c).first('SELECT id FROM library_items WHERE id = ?', [id]))
+      throw fail(409, 'id', 'Mã bài mới đã có.');
+    const course = checkCourse(nextRev(await content(c, row), id));
+    await insertCourse(c, course, '', row.origin_id, row.id);
+    return { ok: true, id, rev: course.rev ?? row.rev + 1 };
+  },
+};
+
+async function purge(c: Ctx, row: ItemRow) {
+  const prefix = `library/${row.origin_id}/${row.id}/`;
+  for (let cursor: string | undefined; ;) {
+    const page = await c.env.R2.list({ prefix, cursor });
+    if (page.objects.length) await c.env.R2.delete(page.objects.map((o) => o.key));
+    if (!page.truncated) break;
+    cursor = page.cursor;
+  }
+  await sys(c).batch([
+    { sql: 'DELETE FROM course_packs WHERE course_id = ?', params: [row.id] },
+    { sql: 'DELETE FROM library_assets WHERE item_id = ?', params: [row.id] },
+    { sql: 'DELETE FROM library_items WHERE id = ?', params: [row.id] },
+  ]);
+  cache.delete(row.id);
+}
+
+// ---------- đường dẫn: luồng duyệt, thư viện chung ----------
+
+/** Đổi trạng thái một mục; bài app thì khóa / mở nội dung theo trạng thái mới (ghi bản chụp mới). */
+async function moveStatus(
+  c: Ctx,
+  row: ItemRow,
+  to: LibStatus,
+  extra: { note?: string | null } = {},
+) {
+  const at = now();
+  if (row.kind === 'course' && editable(row) !== editable({ status: to })) {
+    const client = str(c.body.client, 64);
+    await noOtherHolder(c, row, client);
+    const cur = await content(c, row);
+    await rewrite(
+      c,
+      row,
+      editable({ status: to }) ? unlockDone(cur) : markDone(cur, at),
+      client,
+      to,
+    );
+  }
+  const review = to === 'approved' || to === 'needs_fix';
+  await sys(c).run(
+    `UPDATE library_items SET status = ?, updated_at = ?,
+     submitted_at = CASE WHEN ? = 'pending' THEN ? ELSE submitted_at END,
+     review_note = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?`,
+    [
+      to,
+      at,
+      to,
+      at,
+      review ? (extra.note ?? null) : to === 'pending' ? null : row.review_note,
+      review ? me(c) : row.reviewed_by,
+      review ? at : row.reviewed_at,
+      row.id,
+    ],
+  );
+}
+
+export const LIB_FLOW_H: Record<string, Handler> = {
+  /** Trình duyệt (Của tôi hoặc Đề nghị sửa → chờ duyệt). */
+  async libSubmit(c) {
+    const row = await itemOf(c, c.params.iid, { own: true });
+    if (!editable(row)) throw fail(409, 'status', 'Mục đã trình hoặc đã duyệt.');
+    await moveStatus(c, row, 'pending');
+    return { ok: true, status: 'pending' };
+  },
+  /** Rút lại (chờ duyệt → Của tôi). */
+  async libWithdraw(c) {
+    const row = await itemOf(c, c.params.iid, { own: true });
+    if (row.status !== 'pending') throw fail(409, 'status', 'Chỉ rút lại được mục đang chờ duyệt.');
+    await moveStatus(c, row, 'my');
+    return { ok: true, status: 'my' };
+  },
+  /**
+   * Học vụ (Admin thay) duyệt: `approve` (chờ duyệt → thư viện chung), `fix` (chờ duyệt → Đề nghị sửa, ghi chú
+   * bắt buộc), `unpublish` (gỡ khỏi thư viện chung → Đề nghị sửa, ghi chú bắt buộc).
+   */
+  async libReview(c) {
+    const row = await itemOf(c, c.params.iid);
+    const decision = str(c.body.decision, 20);
+    const note = str(c.body.note, 2000).trim();
+    if (decision === 'approve') {
+      if (row.status !== 'pending') throw fail(409, 'status', 'Mục không ở hàng chờ duyệt.');
+      await moveStatus(c, row, 'approved', { note: note || null });
+      return { ok: true, status: 'approved' };
+    }
+    if (decision === 'fix' || decision === 'unpublish') {
+      const from = decision === 'fix' ? 'pending' : 'approved';
+      if (row.status !== from)
+        throw fail(
+          409,
+          'status',
+          decision === 'fix' ? 'Mục không ở hàng chờ duyệt.' : 'Mục chưa ở thư viện chung.',
+        );
+      if (!note) throw fail(400, 'note', 'Đề nghị sửa cần ghi chú cho người soạn.');
+      await moveStatus(c, row, 'needs_fix', { note });
+      return { ok: true, status: 'needs_fix' };
+    }
+    throw fail(400, 'decision', 'Thiếu quyết định duyệt.');
+  },
+
+  /** Hàng chờ duyệt chung (Học vụ, Admin). */
+  async libQueue(c) {
+    const rows = await sys(c).all<ItemRow>(
+      "SELECT * FROM library_items WHERE status = 'pending' AND deleted_at IS NULL ORDER BY submitted_at",
+    );
+    const names = await userNames(
+      c,
+      rows.map((r) => r.owner_id),
+    );
+    const fromRev = new Map<string, number>();
+    for (const r of rows.filter((r) => r.from_id)) {
+      const f = await sys(c).first<{ rev: number }>('SELECT rev FROM library_items WHERE id = ?', [
+        r.from_id!,
+      ]);
+      if (f) fromRev.set(r.id, f.rev);
+    }
+    return rows.map((r) => ({
+      ...itemMeta(r, names),
+      submittedAt: r.submitted_at,
+      fromRev: fromRev.get(r.id) ?? null,
+    }));
+  },
+
+  /**
+   * Thư viện chung: mục đã duyệt, mỗi dòng bài (`origin_id`) lấy bản đã duyệt mới nhất. Lọc theo `q` (tên)
+   * và `kind`. Mọi người lớn đã đăng nhập đọc được.
+   */
+  async libLibrary(c) {
+    const q = (c.url.searchParams.get('q') ?? '').trim().toLowerCase();
+    const kind = c.url.searchParams.get('kind') ?? '';
+    const rows = (
+      await sys(c).all<ItemRow>(
+        `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
+         AND i.rev = (SELECT max(j.rev) FROM library_items j WHERE j.origin_id = i.origin_id
+                      AND j.status = 'approved' AND j.deleted_at IS NULL)
+         ORDER BY i.title`,
+      )
+    ).filter((r) => (!q || r.title.toLowerCase().includes(q)) && (!kind || r.kind === kind));
+    const names = await userNames(
+      c,
+      rows.map((r) => r.owner_id),
+    );
+    return rows.map((r) => ({
+      kind: r.kind,
+      id: r.id,
+      originId: r.origin_id,
+      title: r.title,
+      rev: r.rev,
+      ratio: r.ratio,
+      doneAt: r.reviewed_at ?? r.updated_at,
+      ownerId: r.owner_id,
+      ownerName: names.get(r.owner_id) ?? '',
+      size: r.size,
+      url: r.kind === 'link' ? r.url : null,
+    }));
+  },
+
+  /** Tài nguyên R2 (B2): đọc được nếu đọc được một mục dùng tài nguyên này (hoặc mình tải lên). */
+  async libAsset(c) {
+    const hash = c.params.hash;
+    if (!/^[0-9a-f]{64}$/.test(hash)) throw fail(404, 'asset', 'Không có tài nguyên này.');
+    const row = await readableAsset(c, hash);
+    const obj = row ? await c.env.R2.get(`assets/${hash}`) : null;
+    if (!row || !obj) throw fail(404, 'asset', 'Không có tài nguyên này.');
+    return new Response(obj.body, {
+      headers: {
+        'content-type': row.mime,
+        'cache-control': 'private, max-age=31536000, immutable',
+        etag: `"${hash}"`,
+      },
+    });
+  },
+};
+
+// ---------- chỉ cho kiểm (DEV_TOOLS) ----------
+
+export const LIB_DEV_H: Record<string, Handler> = {
+  /** Lùi giờ tín hiệu của khóa (đồng hồ giả: "A mất tín hiệu 2 phút"). `course`: mã bài. */
+  async devLockAge(c) {
+    const row = await sys(c).first<ItemRow>('SELECT origin_id FROM library_items WHERE id = ?', [
+      str(c.body.course, 64),
+    ]);
+    await lockOf(c.env.COURSE_LOCK, 'lib', row?.origin_id ?? str(c.body.course, 64)).age(
+      Number(c.body.ms) || 0,
+    );
+    return { ok: true };
+  },
+  /** Dữ liệu thô của một bài: dòng `library_items`, bản chụp R2, các gói. */
+  async devCourseRaw(c) {
+    const id = c.url.searchParams.get('course') ?? '';
+    const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]);
+    if (!row) return json({ error: 'course' }, 404);
+    const snap = row.r2_key ? await (await c.env.R2.get(row.r2_key))?.text() : null;
+    const packs = await sys(c).all(
+      'SELECT seq, label, client, patches FROM course_packs WHERE course_id = ? ORDER BY seq',
+      [id],
+    );
+    return { row, snapshot: snap ?? null, packs };
+  },
+  /** Xóa một tệp R2 (kiểm khôi phục: tệp mất ở bucket chính). */
+  async devR2Delete(c) {
+    await c.env.R2.delete(str(c.body.key, 500));
+    return { ok: true };
+  },
+  /** Khóa trong R2 theo tiền tố. */
+  async devR2(c) {
+    const page = await c.env.R2.list({ prefix: c.url.searchParams.get('prefix') ?? '' });
+    return { keys: page.objects.map((o) => o.key) };
+  },
+};

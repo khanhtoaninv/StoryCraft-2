@@ -1,12 +1,13 @@
 // Mốc 11 đợt 9 (máy chủ, Miniflare): sao lưu và khôi phục một trường (KIEN-TRUC 9.2, 9.3). Tiêu chí: tạo dữ
 // liệu → sao lưu → làm hỏng → khôi phục → dữ liệu trùng khớp, trường khác không bị chạm; trong lúc
-// `maintenance` mọi ghi trả lỗi rõ.
+// `maintenance` mọi ghi trả lỗi rõ. Mốc 12 đợt 2: bài giảng đã lên thư viện chung (`sys`), nên dữ liệu có
+// tệp R2 của trường là tệp "Của lớp" (`class_files`).
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Course } from '../../src/core/types';
 import { startServer, type Server } from './serverKit';
 import { login, seed, V1, type Seed, type SeedSchool } from './v1Kit';
 
@@ -16,29 +17,37 @@ let data: Seed;
 let A: SeedSchool;
 let B: SeedSchool;
 let sys: V1;
-const SAMPLE: Course = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
-const CID = 'c_saoluu1';
-/** Bài thứ hai: xóa hẳn sau khi sao lưu (tệp R2 của bài bị xóa) để kiểm lấy lại từ bucket dự phòng. */
-const CID2 = 'c_saoluu2';
+/** Tệp "Của lớp" thứ hai: sau khi sao lưu thì xóa tệp và tệp R2 của nó, để kiểm lấy lại từ bucket dự phòng. */
+let FID2 = '';
+let HASH2 = '';
+const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
+async function classFile(c: V1, s: SeedSchool, text: string) {
+  const bytes = new TextEncoder().encode(text);
+  const hash = sha(bytes);
+  const up = await fetch(`${srv.base}/api/v1/lib/blobs/${hash}`, {
+    method: 'PUT',
+    headers: { cookie: c.cookie },
+    body: bytes as BodyInit,
+  });
+  expect(up.status).toBe(200);
+  const r = await c.post(`/schools/${s.id}/classes/${s.classId}/files`, {
+    kind: 'pdf',
+    title: text,
+    file: { hash, size: bytes.length, name: 'a.pdf', mime: 'application/pdf' },
+  });
+  expect(r.status, r.text).toBe(200);
+  return { id: r.data.id as string, hash };
+}
 
 beforeAll(async () => {
   srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m11-saoluu-')));
   data = await seed(srv);
   [A, B] = data.schools;
   sys = await login(srv, data.sysAdmin);
-  // Dữ liệu của trường A: một bài (có ảnh → tài nguyên R2), một giáo trình, một lần ghi đồng ý.
-  const au = await login(srv, A.users.teacher2);
-  const put = await au.call('PUT', `/schools/${A.id}/courses/${CID}`, {
-    client: 'k',
-    course: { ...SAMPLE, id: CID, title: 'Bài sao lưu', status: 'draft', doneAt: null },
-  });
-  expect(put.status, put.text).toBe(200);
-  const put2 = await au.call('PUT', `/schools/${A.id}/courses/${CID2}`, {
-    client: 'k',
-    course: { ...SAMPLE, id: CID2, title: 'Bài sẽ bị xóa hẳn', status: 'draft', doneAt: null },
-  });
-  expect(put2.status, put2.text).toBe(200);
-  expect((await au.post(`/schools/${A.id}/curricula`, { name: 'Giáo trình A' })).status).toBe(200);
+  // Dữ liệu của trường A: hai tệp "Của lớp" (tài nguyên R2), một lần ghi đồng ý.
+  const gv = await login(srv, A.users.teacher);
+  await classFile(gv, A, 'Phiếu ôn sao lưu');
+  ({ id: FID2, hash: HASH2 } = await classFile(gv, A, 'Tệp sẽ bị xóa hẳn'));
   const qt = await login(srv, A.users.ops);
   const cs = await qt.post(`/schools/${A.id}/consents`, {
     classId: A.classId,
@@ -51,7 +60,7 @@ beforeAll(async () => {
 afterAll(() => srv?.stop());
 
 /** Ảnh chụp dữ liệu một trường, đọc bằng quản trị trường đó (bỏ giờ cập nhật). */
-async function snap(s: SeedSchool, withCourse = true) {
+async function snap(s: SeedSchool) {
   const qt = await login(srv, s.users.ops);
   const pick = async (p: string) => (await qt.get(p)).text.replace(/"updatedAt":\d+/g, '');
   return {
@@ -59,9 +68,7 @@ async function snap(s: SeedSchool, withCourse = true) {
     grades: await pick(`/schools/${s.id}/grades`),
     classes: await pick(`/schools/${s.id}/classes`),
     students: await pick(`/schools/${s.id}/classes/${s.classId}/students`),
-    courses: await pick(`/schools/${s.id}/courses`),
-    course: withCourse ? await pick(`/schools/${s.id}/courses/${CID}`) : '',
-    curricula: await pick(`/schools/${s.id}/curricula`),
+    files: await pick(`/schools/${s.id}/classes/${s.classId}/files`),
     consents: await pick(`/schools/${s.id}/classes/${s.classId}/consents`),
   };
 }
@@ -80,7 +87,7 @@ describe('sao lưu, khôi phục một trường', () => {
 
   it('sao lưu: mỗi trường một tệp + sys; chép tệp R2 sang bucket dự phòng', async () => {
     original = await snap(A);
-    otherBefore = await snap(B, false);
+    otherBefore = await snap(B);
     const r = await sys.post('/ops/backup');
     expect(r.status, r.text).toBe(200);
     expect(r.data.files).toEqual(
@@ -109,10 +116,15 @@ describe('sao lưu, khôi phục một trường', () => {
     const w = await qt.post(`/schools/${A.id}/grades`, { name: 'Khối mới' });
     expect(w.status).toBe(503);
     expect(w.data.message).toMatch(/khôi phục/);
-    const au = await login(srv, A.users.teacher2);
+    const gv = await login(srv, A.users.teacher);
     expect(
-      (await au.call('PUT', `/schools/${A.id}/courses/c_moi`, { client: 'k', course: SAMPLE }))
-        .status,
+      (
+        await gv.post(`/schools/${A.id}/classes/${A.classId}/files`, {
+          kind: 'link',
+          title: 'x',
+          url: 'https://a.vn',
+        })
+      ).status,
     ).toBe(503);
     expect((await qt.get(`/schools/${A.id}/grades`)).status).toBe(200);
     const st = await new V1(srv.base).post('/hoc/vao', {
@@ -126,15 +138,15 @@ describe('sao lưu, khôi phục một trường', () => {
     const gB = await qtB.post(`/schools/${B.id}/grades`, { name: 'Khối B tạm' });
     expect(gB.status).toBe(200);
     expect((await qtB.call('DELETE', `/schools/${B.id}/grades/${gB.data.id}`)).status).toBe(200);
-    otherBefore = await snap(B, false);
+    otherBefore = await snap(B);
     await sys.post(`/ops/schools/${A.id}/maintenance`, { on: false });
     expect((await qt.post(`/schools/${A.id}/grades`, { name: 'Khối mới' })).status).toBe(200);
   });
 
   it('làm hỏng → khôi phục → dữ liệu trùng khớp; trường B không bị chạm; có dòng access_log', async () => {
     const qt = await login(srv, A.users.ops);
-    const au = await login(srv, A.users.teacher2);
-    // Làm hỏng: xóa học sinh, đổi tên lớp, thêm học sinh lạ, sửa bài, xóa giáo trình, xóa lớp mới tạo.
+    const gv = await login(srv, A.users.teacher);
+    // Làm hỏng: xóa học sinh, đổi tên lớp, thêm học sinh lạ, xóa tệp của lớp (cả tệp R2).
     expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[1].id}`)).status).toBe(
       200,
     );
@@ -145,34 +157,27 @@ describe('sao lưu, khôi phục một trường', () => {
       (await qt.post(`/schools/${A.id}/classes/${A.classId}/students`, { names: ['Người lạ'] }))
         .status,
     ).toBe(200);
-    const cur = (await au.get(`/schools/${A.id}/courses/${CID}`)).data.course;
     expect(
-      (
-        await au.call('PUT', `/schools/${A.id}/courses/${CID}`, {
-          client: 'k',
-          course: { ...cur, title: 'Bài bị sửa hỏng' },
-        })
-      ).status,
+      (await gv.call('DELETE', `/schools/${A.id}/classes/${A.classId}/files/${FID2}`)).status,
     ).toBe(200);
-    const cu = (await qt.get(`/schools/${A.id}/curricula`)).data[0];
-    expect((await au.call('DELETE', `/schools/${A.id}/curricula/${cu.id}`)).status).toBe(200);
-    expect((await au.post(`/schools/${A.id}/courses/${CID2}/trash`, { client: 'k' })).status).toBe(
+    expect((await new V1(srv.base).post('/dev/r2-delete', { key: `assets/${HASH2}` })).status).toBe(
       200,
     );
-    expect((await au.call('DELETE', `/schools/${A.id}/courses/${CID2}`)).status).toBe(200);
     expect(await snap(A)).not.toEqual(original);
 
     const r = await sys.post(`/ops/schools/${A.id}/restore`, { key });
     expect(r.status, r.text).toBe(200);
     expect(r.data.missing).toEqual([]);
-    // Bản chụp R2 của bài đã xóa hẳn được chép về từ bucket dự phòng.
-    expect(r.data.recovered).toEqual([`courses/${A.id}/${CID2}/0.json`]);
-    expect((await au.get(`/schools/${A.id}/courses/${CID2}`)).data.course.title).toBe(
-      'Bài sẽ bị xóa hẳn',
+    // Tệp R2 của tệp lớp đã xóa được chép về từ bucket dự phòng.
+    expect(r.data.recovered).toEqual([`assets/${HASH2}`]);
+    const raw = await fetch(
+      `${srv.base}/api/v1/schools/${A.id}/classes/${A.classId}/files/${FID2}/raw`,
+      { headers: { cookie: gv.cookie } },
     );
+    expect(await raw.text()).toBe('Tệp sẽ bị xóa hẳn');
     expect(r.text.includes(A.students[0].name)).toBe(false);
     expect(await snap(A)).toEqual(original);
-    expect(await snap(B, false)).toEqual(otherBefore);
+    expect(await snap(B)).toEqual(otherBefore);
 
     // Nhật ký: giữ dòng cũ (xóa học sinh lúc làm hỏng) và có dòng khôi phục.
     const log = (await qt.get(`/schools/${A.id}/access-log`)).data as any[];
@@ -180,7 +185,6 @@ describe('sao lưu, khôi phục một trường', () => {
     expect(log.some((x) => x.action === 'studentDelete')).toBe(true);
     // Mở lại ghi; học sinh vào lớp bằng mã cũ được.
     expect((await sys.get('/schools')).data.find((s: any) => s.id === A.id).status).toBe('active');
-    const gv = await login(srv, A.users.teacher);
     expect((await gv.post(`/schools/${A.id}/classes/${A.classId}/live`)).status).toBe(200);
     const st = await new V1(srv.base).post('/hoc/vao', {
       code: A.joinCode,

@@ -6,7 +6,7 @@ import { newId } from '../core/ids';
 import { markDone, nextRev, unlockDone } from '../core/courseLife';
 import { sameCourse, type LocalData } from '../core/localUpload';
 import { ServerCourses, type Opened } from '../core/serverCourses';
-import { SchoolLib, ServerNotes, ServerTemplates } from '../core/serverLib';
+import { LibApi, SchoolLib, ServerNotes, ServerTemplates } from '../core/serverLib';
 import {
   IndexedDbEventStore,
   IndexedDbNoteStorage,
@@ -64,17 +64,23 @@ const localStorageBox = makeStorage();
 export const courseSync = new LocalCourseSync();
 const outbox = makeOutbox();
 
-export type Where =
-  { kind: 'local' } | { kind: 'school'; schoolId: string; schoolName: string; offline: boolean };
+/**
+ * Nơi lưu course: trên máy, hoặc "Của tôi" của tài khoản trên máy chủ (mốc 12 đợt 2: thư viện chung ở
+ * `sys`, đi theo tài khoản qua các trường; chỉ giáo viên soạn bài, bảng 12.4).
+ */
+export type Where = { kind: 'local' } | { kind: 'account'; userName: string; offline: boolean };
 let where: Where = { kind: 'local' };
 let server: ServerCourses | null = null;
-/** Kho bài, Giáo trình, bài Storyline của trường đang dùng (đợt 7); null = trên máy. */
-let lib: SchoolLib | null = null;
-export const schoolLib = (): SchoolLib | null => lib;
-/** Mẫu trên máy chủ của trường đang dùng (đợt 7): để thư viện mẫu biết mẫu nào của trường, chia sẻ. */
+/** Thư viện chung, "Của tôi", hàng chờ duyệt của tài khoản; null = chưa đăng nhập. */
+let lib: LibApi | null = null;
+export const libApi = (): LibApi | null => lib;
+/** Giáo trình theo trường của mốc 11 (đợt 3 chuyển lên thư viện chung); null = không thuộc trường nào. */
+let schoolBox: SchoolLib | null = null;
+export const schoolLib = (): SchoolLib | null => schoolBox;
+/** Mẫu của tôi trên máy chủ (theo tài khoản). */
 let serverTpl: ServerTemplates | null = null;
 export const serverTemplates = (): ServerTemplates | null => serverTpl;
-/** Vai trò của mình ở trường đang dùng. */
+/** Các vai của mình ở mọi trường (gộp), cộng `academic` / `admin` nếu có. */
 let roles: string[] = [];
 export const myRoles = (): string[] => roles;
 const whereSubs = new Set<() => void>();
@@ -105,7 +111,9 @@ const cur = (): { storage: CourseStorage; sync: CourseSync } =>
 /** Kho course đang dùng (đổi theo nơi lưu; phần còn lại của app không cần biết, SPEC §11.1). */
 export const storage: CourseStorage = {
   list: () => cur().storage.list(),
-  load: (id) => cur().storage.load(id),
+  // Không có "Của tôi" trên máy chủ (Học vụ, Admin, Điều hành) mà đã đăng nhập: đọc bài của thư viện chung.
+  load: async (id) =>
+    (await cur().storage.load(id)) ?? (!server && lib ? await lib.course(id) : null),
   save: (c) => cur().storage.save(c),
   remove: (id) => cur().storage.remove(id),
   trash: (id) => cur().storage.trash(id),
@@ -163,42 +171,50 @@ const switchSync: CourseSync = {
   unlock: (id) => cur().sync.unlock(id),
 };
 
+/** Người soạn bài được (giáo viên ở ít nhất một trường): có "Của tôi" trên máy chủ. */
+export const canAuthor = (me: Me | null) =>
+  !!me && me.schools.some((s) => s.status !== 'deleted' && s.roles.includes('teacher'));
+
 function choose(me: Me | null, offline = accountOffline()) {
   const pref = readPrefWhere();
-  const school =
-    me && pref !== 'local'
-      ? (me.schools.find((s) => s.id === pref) ?? me.schools.find((s) => s.status === 'active'))
-      : undefined;
+  const account = canAuthor(me) && pref !== 'local';
   const before = server ? `${server.school}|${notes.account}` : 'local';
-  if (!me || !school) {
+  lib = me ? (lib ?? new LibApi()) : null;
+  const first = me?.schools.find((s) => s.status === 'active') ?? null;
+  if (schoolBox?.school !== first?.id) schoolBox = first ? new SchoolLib(first.id) : null;
+  roles = me
+    ? [
+        ...new Set([
+          ...me.schools.flatMap((s) => s.roles),
+          ...(me.user.academic ? ['academic'] : []),
+          ...(me.user.sysAdmin ? ['admin'] : []),
+        ]),
+      ]
+    : [];
+  if (!me || !account) {
     if (server) server.unlockAll();
     server = null;
-    lib = null;
-    serverTpl = null;
-    roles = [];
-    setAssetBase(null);
+    setAssetBase(me ? '/api/v1/lib/assets' : null);
     where = { kind: 'local' };
     notes.storage = localNotes;
     notes.account = LOCAL_ACCOUNT;
   } else {
-    if (!server || server.school !== school.id || server.userName !== me.user.name) {
+    const key = `lib:${me.user.id}`;
+    if (!server || server.school !== key || server.userName !== me.user.name) {
       server?.unlockAll();
-      server = new ServerCourses(school.id, me.user.name, outbox, tabClient(), events);
+      server = new ServerCourses(key, me.user.name, outbox, tabClient(), events);
     }
-    setAssetBase(`/api/v1/schools/${encodeURIComponent(school.id)}/assets`);
-    where = { kind: 'school', schoolId: school.id, schoolName: school.name, offline };
-    roles = school.roles;
-    // Take note, Mẫu của tôi theo tài khoản trên máy chủ (đợt 7).
-    if (lib?.school !== school.id) lib = new SchoolLib(school.id);
+    setAssetBase('/api/v1/lib/assets');
+    where = { kind: 'account', userName: me.user.name, offline };
+    // Take note, Mẫu của tôi theo tài khoản trên máy chủ (B1).
     if (notes.account !== me.user.id || !(notes.storage instanceof ServerNotes)) {
-      notes.storage = new ServerNotes(school.id);
+      notes.storage = new ServerNotes();
       notes.account = me.user.id;
-    } else if ((notes.storage as ServerNotes).school !== school.id)
-      notes.storage = new ServerNotes(school.id);
+    }
   }
   const after = server ? `${server.school}|${notes.account}` : 'local';
   if (after !== before) {
-    serverTpl = server ? new ServerTemplates(server.school) : null;
+    serverTpl = server ? new ServerTemplates() : null;
     templatesReady = initTemplateLib(serverTpl ?? templateStorage, !serverTpl).catch(() =>
       initTemplateLib(new MemoryTemplateStorage(), false),
     );
@@ -206,7 +222,7 @@ function choose(me: Me | null, offline = accountOffline()) {
   whereSubs.forEach((f) => f());
 }
 
-/** Đổi nơi lưu ở danh sách course: một trường (id) hoặc "Trên máy này". */
+/** Đổi nơi lưu ở danh sách course: `account` ("Của tôi" trên máy chủ) hoặc `local` ("Trên máy này"). */
 export function setWhere(choice: string) {
   try {
     localStorage.setItem(WHERE_KEY, choice);
@@ -247,7 +263,7 @@ export async function openForEdit(
 ): Promise<(Partial<Opened> & { course: Course }) | null> {
   await backendReady;
   if (server) return server.open(id);
-  const course = await localStorageBox.load(id);
+  const course = (await localStorageBox.load(id)) ?? (lib ? await lib.course(id) : null);
   return course ? { course } : null;
 }
 

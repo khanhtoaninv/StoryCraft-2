@@ -41,11 +41,10 @@ export interface ImportChoice {
 }
 
 /**
- * Đưa các mục đã chọn lên trường `school`. Gọi `onItem` sau mỗi mục (để báo từng dòng). Lỗi một mục không
- * dừng các mục khác.
+ * Đưa các mục đã chọn lên "Của tôi" của tài khoản (mốc 12: thư viện chung ở `sys`, không theo trường). Gọi
+ * `onItem` sau mỗi mục (để báo từng dòng). Lỗi một mục không dừng các mục khác.
  */
 export async function importLocal(
-  school: string,
   data: LocalData,
   choice: ImportChoice,
   opts: {
@@ -56,7 +55,7 @@ export async function importLocal(
   },
 ): Promise<ImportResult[]> {
   const call = opts.call ?? api;
-  const p = (x: string) => `/schools/${enc(school)}${x}`;
+  const p = (x: string) => (x.startsWith('/notes/') ? `/me${x}` : `/lib${x}`);
   const out: ImportResult[] = [];
   const done = (r: ImportResult) => {
     out.push(r);

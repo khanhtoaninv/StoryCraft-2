@@ -8,7 +8,6 @@
 import { USER_TABLES, schoolDb, type Dump, type SqlValue } from '../schoolDb';
 import type { Ctx, Handler, V1Env } from './api';
 import { logAccess } from './consent';
-import { forgetSchool } from './courses';
 import { fail, str } from './http';
 
 export const BACKUP_FORMAT = 1;
@@ -129,7 +128,8 @@ const setStatus = (env: V1Env, id: string, status: string) =>
   env.SYS.prepare('UPDATE schools SET status = ? WHERE id = ?').bind(status, id).run();
 
 /**
- * Kiểm chéo: mọi `courses.r2_key`, `sessions.r2_events` của trường trỏ tới tệp R2 có thật. Tệp thiếu mà
+ * Kiểm chéo: mọi `courses.r2_key` (bài cũ của mốc 11), `sessions.r2_events`, tệp "Của lớp" của trường trỏ
+ * tới tệp R2 có thật. Tệp thiếu mà
  * bucket dự phòng còn thì chép về (`recovered`); không còn ở đâu thì báo (`missing`).
  */
 async function crossCheck(env: V1Env, school: string) {
@@ -138,6 +138,9 @@ async function crossCheck(env: V1Env, school: string) {
     ...(await store.all<{ k: string }>('SELECT r2_key AS k FROM courses WHERE r2_key IS NOT NULL')),
     ...(await store.all<{ k: string }>(
       'SELECT r2_events AS k FROM sessions WHERE r2_events IS NOT NULL',
+    )),
+    ...(await store.all<{ k: string }>(
+      "SELECT 'assets/' || hash AS k FROM class_files WHERE hash IS NOT NULL",
     )),
   ].map((r) => r.k);
   const missing: string[] = [];
@@ -206,7 +209,6 @@ export const OPS_H: Record<string, Handler> = {
     try {
       const store = schoolDb(c.env.SCHOOL_DB, s.id);
       const counts = await store.restore(file.tables, ['access_log']);
-      forgetSchool(s.id);
       await syncJoinCodes(c.env, s.id);
       const { missing, recovered } = await crossCheck(c.env, s.id);
       await logAccess(

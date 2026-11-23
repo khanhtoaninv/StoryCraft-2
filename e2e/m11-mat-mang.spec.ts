@@ -9,14 +9,14 @@ import { readFileSync } from 'node:fs';
 import { request, type Browser, type Page } from '@playwright/test';
 import { canon } from '../src/core/sync';
 import { expect, test } from './fixtures';
-import { as, BASE, freshSchool, loginPage, type Fresh } from './m11Kit';
+import { as, BASE, freshSchool, loginPage } from './m11Kit';
 
-async function machine(browser: Browser, email: string, s: Fresh) {
+async function machine(browser: Browser, email: string) {
   const ctx = await browser.newContext({ acceptDownloads: true });
   const page = await ctx.newPage();
   await loginPage(page, email);
   await page.goto('/');
-  await expect(page.getByTestId('where')).toHaveValue(s.sid);
+  await expect(page.getByTestId('where')).toHaveValue('account');
   return page;
 }
 async function createCourse(page: Page, title: string) {
@@ -53,7 +53,7 @@ test('cắt mạng, sửa 20 lần, tải lại trang, nối mạng: máy chủ 
 }) => {
   test.setTimeout(60_000);
   const s = await freshSchool();
-  const page = await machine(browser, s.teacher.email, s);
+  const page = await machine(browser, s.teacher.email);
   const id = await createCourse(page, 'Bài mất mạng');
   await cut(page);
   const names = Array.from({ length: 20 }, (_, i) => `Sửa ${i + 1}`);
@@ -80,7 +80,7 @@ test('cắt mạng, sửa 20 lần, tải lại trang, nối mạng: máy chủ 
 
 test('mất trả lời của máy chủ: gói gửi lại không bị ghi hai lần', async ({ browser }) => {
   const s = await freshSchool();
-  const page = await machine(browser, s.teacher.email, s);
+  const page = await machine(browser, s.teacher.email);
   const id = await createCourse(page, 'Bài mất trả lời');
   let dropped = 0;
   await page.route('**/packs', async (r) => {
@@ -106,16 +106,16 @@ test('mất khóa khi mất mạng và người khác đã sửa: phần của m
 }) => {
   test.setTimeout(60_000);
   const s = await freshSchool();
-  const a = await machine(browser, s.teacher.email, s);
+  const a = await machine(browser, s.teacher.email);
   const id = await createCourse(a, 'Bài tranh chấp');
   await cut(a);
   for (const n of ['A1', 'A2', 'A3']) expect(await edit(a, n)).toBe(true);
   await expect(a.getByTestId('save-status')).toHaveAttribute('data-status', 'offline');
-  // Khóa của A hết (2 phút không tín hiệu); quản trị trường mở và sửa.
+  // Khóa của A hết (2 phút không tín hiệu); chủ bài mở và sửa ở máy khác (bản 3.0: chỉ chủ bài sửa).
   const c = await request.newContext({ baseURL: BASE });
   await c.post('/api/v1/dev/course-lock-age', { data: { school: s.sid, course: id, ms: 121_000 } });
   await c.dispose();
-  const b = await machine(browser, s.admin.email, s);
+  const b = await machine(browser, s.teacher.email);
   await b.goto(`/#/c/${encodeURIComponent(id)}`);
   await expect(b.getByTestId('topbar')).toBeVisible();
   await expect(b.getByTestId('view-only')).toHaveCount(0);
@@ -136,10 +136,10 @@ test('mất khóa khi mất mạng và người khác đã sửa: phần của m
     await a.evaluate(() => (window as any).__sc.store.getState().course.scenes[0].slides[0].name),
   ).toBe('A3');
   // Bài gốc giữ phần của B.
-  const qt = await as(s.admin.email);
-  const orig = await qt.get(`/schools/${s.sid}/courses/${id}`);
+  const qt = await as(s.teacher.email);
+  const orig = await qt.get(`/lib/courses/${id}`);
   expect(orig.course.scenes[0].slides[0].name).toBe('B sửa');
-  const titles = (await qt.get(`/schools/${s.sid}/courses`)).map((m: any) => m.title);
+  const titles = (await qt.get('/lib/mine')).map((m: any) => m.title);
   expect(titles).toEqual(expect.arrayContaining(['Bài tranh chấp', forkTitle]));
   await qt.dispose();
 });
@@ -149,15 +149,15 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
 }) => {
   test.setTimeout(60_000);
   const s = await freshSchool();
-  const page = await machine(browser, s.teacher.email, s);
+  const page = await machine(browser, s.teacher.email);
   const file = 'docs/vi-du/course-mau.json';
   for (let i = 0; i < 2; i++) {
     await page.getByTestId('course-file').setInputFiles(file);
     await expect(page.getByTestId('course-item')).toHaveCount(i + 1);
   }
   const gv = await as(s.teacher.email);
-  const list = await gv.get(`/schools/${s.sid}/courses`);
-  const got = await gv.get(`/schools/${s.sid}/courses/${list[0].id}`);
+  const list = await gv.get('/lib/mine');
+  const got = await gv.get(`/lib/courses/${list[0].id}`);
   const srcs = Object.values(got.course.library as Record<string, any>).map((a) => a.src as string);
   expect(srcs.length).toBeGreaterThan(0);
   expect(srcs.every((x) => /^r2:[0-9a-f]{64}$/.test(x))).toBe(true);
@@ -172,7 +172,7 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
   // Mở bài: ảnh đọc qua đường tài nguyên của Worker và hiện được.
   await page.getByTestId('course-item').first().locator('.home__open').click();
   await expect(page.getByTestId('topbar')).toBeVisible();
-  const img = page.locator('[data-testid="canvas"] img[src*="/api/v1/schools/"]').first();
+  const img = page.locator('[data-testid="canvas"] img[src*="/api/v1/lib/assets/"]').first();
   await expect(img).toBeVisible();
   expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(
     true,
@@ -195,7 +195,7 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
   await expect(page.getByTestId('course-item')).toHaveCount(1);
   const exported = JSON.parse(text);
   const local = await page.evaluate((cid) => (window as any).__sc.storage.load(cid), exported.id);
-  const server = (await gv.get(`/schools/${s.sid}/courses/${exported.id}`)).course;
+  const server = (await gv.get(`/lib/courses/${exported.id}`)).course;
   const strip = (c: any) => ({
     ...c,
     library: Object.fromEntries(
@@ -208,7 +208,7 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
 
 test('mở Dạy bài trên máy chủ: tải trước mọi tài nguyên của bài', async ({ browser }) => {
   const s = await freshSchool();
-  const page = await machine(browser, s.teacher.email, s);
+  const page = await machine(browser, s.teacher.email);
   await page.getByTestId('course-file').setInputFiles('docs/vi-du/course-mau.json');
   await expect(page.getByTestId('course-item')).toHaveCount(1);
   const seen = new Set<string>();

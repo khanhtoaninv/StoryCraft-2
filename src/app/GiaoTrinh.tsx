@@ -8,7 +8,7 @@ import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
-import { schoolLib, useWhere } from './ctx';
+import { libApi, schoolLib } from './ctx';
 import { NeedSchool, teach } from './KhoBai';
 
 /** Dời phần tử `from` tới vị trí `to` (chỉ số sau khi bỏ phần tử ra). */
@@ -24,8 +24,8 @@ type Drag = { kind: 'unit'; ui: number } | { kind: 'lesson'; ui: number; li: num
 const DRAG_MIME = 'application/x-sc-curriculum';
 
 export function GiaoTrinh() {
-  const where = useWhere();
   const lib = schoolLib();
+  const shared = libApi();
   const account = useAccount();
   const [list, setList] = useState<Curriculum[] | null>(null);
   const [kho, setKho] = useState<KhoItem[]>([]);
@@ -36,8 +36,8 @@ export function GiaoTrinh() {
   const canEdit = account.status === 'in' && (account.me.user.academic || account.me.user.sysAdmin);
 
   useEffect(() => {
-    if (!lib) return;
-    void Promise.all([lib.curricula(), lib.kho()]).then(
+    if (!lib || !shared) return;
+    void Promise.all([lib.curricula(), shared.library()]).then(
       ([cs, k]) => {
         setError(null);
         setList(cs);
@@ -49,9 +49,9 @@ export function GiaoTrinh() {
         setList([]);
       },
     );
-  }, [lib]);
+  }, [lib, shared]);
 
-  if (where.kind !== 'school' || !lib) return <NeedSchool title="Giáo trình" />;
+  if (!lib) return <NeedSchool title="Giáo trình" />;
 
   const cur = list?.find((c) => c.id === openId) ?? null;
   const byId = new Map(kho.map((k) => [k.id, k]));
@@ -229,8 +229,8 @@ export function GiaoTrinh() {
     <Shell title="Giáo trình">
       <div className="acc-row acc-row--between">
         <p className="acc-muted">
-          Giáo trình của {where.schoolName}: Unit › bài trong Kho bài.
-          {!canEdit && ' Bạn xem và dạy được; người soạn sửa giáo trình.'}
+          Giáo trình: Unit › bài trong thư viện chung.
+          {!canEdit && ' Bạn xem và dạy được; Học vụ sửa giáo trình.'}
         </p>
         <span className="acc-actions">
           <a className="ui-btn ui-btn--line" href="#/kho">

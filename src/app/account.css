@@ -319,3 +319,23 @@
   background: var(--ui-surface);
   box-shadow: var(--ui-shadow);
 }
+/* Hai cột co giãn (danh sách + chi tiết; mốc 12): xuống dòng khi hẹp. */
+.acc-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: flex-start;
+}
+.acc-split > :first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.acc-split > :last-child {
+  flex: 999 1 420px;
+  min-width: 0;
+}
+.acc-form textarea.ui-input {
+  height: auto;
+  min-height: 64px;
+  padding: 8px 12px;
+}

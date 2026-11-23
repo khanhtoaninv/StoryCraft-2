@@ -18,7 +18,7 @@ import type { SchoolStore } from '../schoolDb';
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
-import { ownerNames } from './courses';
+import { userNames } from './library';
 
 const now = () => Date.now();
 const MAX_STUDENTS = 200;
@@ -93,11 +93,9 @@ export const CONSENT_H: Record<string, Handler> = {
     const state = await consentState(c.db!, ids);
     const full = can(c.principal!, 'consent.record');
     const names = full
-      ? await ownerNames(
+      ? await userNames(
           c,
-          [...state.values()].flatMap((m) =>
-            Object.values(m).map((x) => ({ owner_id: x?.by ?? '' })),
-          ),
+          [...state.values()].flatMap((m) => Object.values(m).map((x) => x?.by ?? '')),
         )
       : new Map<string, string>();
     return {
@@ -193,9 +191,9 @@ export const CONSENT_H: Record<string, Handler> = {
            ORDER BY at DESC, rowid DESC LIMIT ?`,
       all ? [lim] : [me, me, lim],
     );
-    const names = await ownerNames(
+    const names = await userNames(
       c,
-      rows.map((r) => ({ owner_id: r.user_id })),
+      rows.map((r) => r.user_id),
     );
     return rows.map((r) => ({
       id: r.id,

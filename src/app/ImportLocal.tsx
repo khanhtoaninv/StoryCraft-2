@@ -38,8 +38,8 @@ export function ImportLocal() {
     );
   }, []);
 
-  if (where.kind !== 'school') return <NeedSchool title="Đưa dữ liệu trên máy lên tài khoản" />;
-  const title = `Đưa dữ liệu trên máy lên ${where.schoolName}`;
+  if (where.kind !== 'account') return <NeedSchool title="Đưa dữ liệu trên máy lên tài khoản" />;
+  const title = 'Đưa dữ liệu trên máy lên "Của tôi"';
   if (!data || !picked)
     return (
       <Shell title={title}>
@@ -61,7 +61,6 @@ export function ImportLocal() {
     const got: ImportResult[] = [];
     try {
       await importLocal(
-        where.schoolId,
         data,
         { courses: chosen, notes, templates },
         {
