@@ -15,6 +15,7 @@ Nguồn: thảo luận với người dùng ngày 23/11/2026, ghi ở Claude Doc
   - `KIEN-TRUC.md` mục 12 (K11–K16): thư viện chung và "Của tôi" ở D1 `sys`; Học vụ là cờ trên `users`; mã vào là mã của buổi (đổi K5); `students` không gắn một lớp (`student_classes`, `session_students`); ghi chú chỉ thêm, hạn sửa 3 ngày; mạch phụ đạo suy ra từ phiên.
   - Phụ đạo: mỗi trường một sổ; PIN dùng chung toàn trường; mọi phiên có thể tại lớp / từ xa / kết hợp.
   - Chờ người dùng: **duyệt `KIEN-TRUC.md` mục 12**.
+  - **Mã đang có lệch đặc tả 3.0:** `src/player/Teach.tsx` (mốc 11 đợt 6) tải tài nguyên `r2:` của bài vào bộ nhớ đệm khi mở màn dạy (`assetUrl.ts`, `storage.ts`). Đây chỉ là làm nóng bộ nhớ đệm khi có mạng, không phải chế độ dạy khi mất mạng; đề nghị giữ (giúp vào bài nhanh) và xem lại ở mốc 13. Đã sửa số mốc cũ còn sót ở `KE-HOACH-DUNG.md`, `KIEN-TRUC.md` (mục 4.3 ghi `access_log`, mục 10.4 bỏ lý do "tải trước"), `SU-KIEN-HOC-TAP.md`.
 - **Đề nghị sửa đặc tả:** đã **áp vào `SPEC.md` bản 3.0** theo duyệt của người dùng. Còn mở: mẫu báo cáo chi tiết từng loại, bộ khởi đầu (một giáo trình mẫu, nhập từ Excel), dạy thử với 1–2 giáo viên.
 - Test: chưa chạy (chỉ tài liệu; `src/process.test.ts` 4/4 đạt khi kiểm khớp tài liệu).
 

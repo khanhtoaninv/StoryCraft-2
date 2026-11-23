@@ -137,8 +137,8 @@ Nguyên tắc cho mọi mốc:
 **Làm:**
 1. **Thanh công cụ** (§10.3, hiện là KHUNG): lớp ngoài bài giảng, thuộc giao diện app (§1.2, không dùng token theme bài); cơ chế đăng ký công cụ; nhận sự kiện từ player; ẩn / hiện bằng 1 bấm, không che nội dung chính.
 2. **Trình chiếu:** bút (màu, cỡ), bút dạ quang, tẩy / xóa hết, đèn soi, phóng to vùng, màn đen / trắng tạm.
-3. **Nét vẽ** (tự quyết, xem mục D): lưu **theo buổi và theo slide / Task**, không vào dữ liệu course; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide. Khi có ghi lớp học (mốc 14), nét vẽ xem lại được cùng dòng thời gian.
-4. **Chiếu bài Storyline:** mở tệp khởi chạy trong khung của app, thanh công cụ nằm đè lên trên; mọi công cụ Trình chiếu dùng được. Ở 12a (chạy cục bộ, chưa có máy chủ): chọn tệp zip trên máy → app giải nén trong trình duyệt → chiếu.
+3. **Nét vẽ** (tự quyết, xem mục D): lưu **theo buổi và theo slide / Task**, không vào dữ liệu course; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide. Khi có ghi lớp học (mốc 19), nét vẽ xem lại được cùng dòng thời gian.
+4. **Chiếu bài Storyline:** mở tệp khởi chạy trong khung của app, thanh công cụ nằm đè lên trên; mọi công cụ Trình chiếu dùng được. Ở mốc 13 (chạy cục bộ, chưa có máy chủ): chọn tệp zip trên máy → app giải nén trong trình duyệt → chiếu.
 5. **Khung chung cho mọi bài (3 mức):** A. chuyển PDF / ảnh thành trang (mỗi trang một slide; chèn được slide hoạt động của app vào giữa; ghi tiến độ "đã dạy tới trang X"); B. nhúng tệp (video có mốc dừng chèn câu hỏi, audio, PDF tương tác, HTML); C. nhúng link (Google Slides, Canva, YouTube, trang web; trang chặn nhúng thì mở tab riêng kèm cảnh báo). Bài đưa từ ngoài là một mục trong thư viện như bài làm bằng app (cùng luồng duyệt, gắn vào lesson, ghi vào buổi).
 6. **Bộ công cụ mở rộng:** bảng trắng, hẹn giờ, gọi tên ngẫu nhiên, chia nhóm, điểm đội và khen thưởng (gamification), âm thanh hiệu ứng; kết quả tự ghi vào dữ liệu buổi.
 7. **Điện thoại làm điều khiển** (cần máy chủ, làm khi có mốc 11): lật trang, xem ghi chú bài, chấm có mặt, cộng điểm đội.
@@ -168,7 +168,7 @@ Nguyên tắc cho mọi mốc:
 **Hoàn thành khi:** từ lúc bấm "Bắt đầu" tới khi 40 học sinh vào buổi dưới 1 phút; buổi 40 học sinh ổn định 45 phút (kiểm tải tự động); chuyển slide tới máy học sinh và câu trả lời tới bảng lớp đều dưới 1 giây; mất mạng 2 phút không mất câu trả lời; mọi thao tác trong giờ đạt luật "một chạm" (kiểm số bấm); bảng điểm tổng bằng tổng theo hoạt động (kiểm đối chiếu); sau buổi, tổng hợp sự kiện khớp với những gì học sinh đã làm.; học sinh vào bằng mã / QR được điểm danh tự động đúng (kiểm tự động); giáo viên dạy thay xem được hồ sơ lớp trong thời hạn quyền và mất quyền sau 3 ngày (kiểm theo vai trò).
 
 ## Mốc 15 · Đánh giá và báo cáo (trước bản 3.0 là mốc 13)
-**Mục tiêu:** sau mỗi buổi, giáo viên biết lớp đã học thế nào để điều chỉnh buổi sau; nhà trường có số liệu đúng và đủ cho phân tích (mốc 17). Báo cáo lấy từ dữ liệu buổi dạy, cộng kết quả bài về nhà do giáo viên ghi (app không giao, không thu bài). Chi tiết: `SPEC.md` §18.
+**Mục tiêu:** sau mỗi buổi, giáo viên biết lớp đã học thế nào để điều chỉnh buổi sau; nhà trường có số liệu đúng và đủ cho phân tích (mốc 20). Báo cáo lấy từ dữ liệu buổi dạy, cộng kết quả bài về nhà do giáo viên ghi (app không giao, không thu bài). Chi tiết: `SPEC.md` §18.
 **Làm:**
 1. **Báo cáo một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời của từng học sinh.
 2. **Theo học sinh:** kết quả qua các buổi trong lớp; học sinh tiến bộ / cần chú ý.

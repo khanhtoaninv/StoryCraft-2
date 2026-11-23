@@ -13,8 +13,9 @@
 1. **Duyệt `KIEN-TRUC.md` mục 12** (K11–K16), rồi mở mốc 12: viết `docs/DE-XUAT-KE-HOACH-MOC-12.md` (chia đợt, thước đo), chưa code.
 2. **Kiểm tay mốc 11 chỉ phần nền** (`docs/KIEM-TAY-MOC-11.md`: mục A, E, G, H, I, J, L); chạy test `0.11.10` (chưa chạy).
 3. Cần tài khoản Cloudflare (Q8): triển khai Thử, diễn tập khôi phục (`VAN-HANH.md` 6, 7); kiểm lại giá / giới hạn (`KIEN-TRUC.md` mục 10).
-4. Còn mở: mẫu báo cáo chi tiết từng loại, bộ khởi đầu (một giáo trình mẫu, nhập học sinh và lịch từ Excel), dạy thử 1–2 giáo viên sau khi xong khung trình chiếu và điểm danh.
-5. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code. Chưa làm: danh sách lồng `DocBlock` (K29), K32.
+4. Mã `0.11.6` còn làm nóng bộ nhớ đệm tài nguyên khi mở màn dạy (`Teach.tsx`); đặc tả 3.0 bỏ tải trước. Đề nghị giữ, xem lại ở mốc 13.
+5. Còn mở: mẫu báo cáo chi tiết từng loại, bộ khởi đầu (một giáo trình mẫu, nhập học sinh và lịch từ Excel), dạy thử 1–2 giáo viên sau khi xong khung trình chiếu và điểm danh.
+6. Việc nền mốc 10: xem tay chữ / header / Aa / ảnh card / Submit; kiểm máy chiếu thật; "Chuẩn hóa thông số khối" chưa code. Chưa làm: danh sách lồng `DocBlock` (K29), K32.
 
 ## Chờ duyệt
 - **Mô hình vận hành bản 3.0:** `KIEN-TRUC.md` mục 12 (K11–K16: thư viện chung và "Của tôi" ở `sys`; Học vụ là cờ trên `users`; mã vào là mã của buổi; `students` không gắn một lớp; ghi chú chỉ thêm, hạn sửa 3 ngày; mạch phụ đạo suy ra từ phiên) và số mốc mới. `SPEC.md` 3.0 đã được duyệt sửa.
@@ -23,7 +24,7 @@
 
 ## Thảo luận chưa chốt
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa các câu.
-- Đồng hồ vào công cụ Trình chiếu; gợi ý từng câu của Task chung; Game (mốc 17); Worksheet là repo riêng.
+- Gợi ý từng câu của Task chung; Game (mốc 17); Worksheet là repo riêng.
 - Hạn giữ bản sao lưu (đang giữ mãi); khôi phục cả `sys` (đang chỉ có tệp).
 
 ## Đợt dùng thử theo đối tượng

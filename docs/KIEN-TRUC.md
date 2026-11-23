@@ -226,7 +226,7 @@ Phạm vi: **T** = cả trường, **L** = lớp mình dạy, **M** = của mìn
 ### 7.3 Thời hạn lưu theo loại dữ liệu
 Giá trị mặc định; trường đặt lại được (trong giới hạn pháp luật). Quá hạn thì tự xóa, và mỗi lần xóa ghi `access_log`.
 
-**Thao tác ghi `access_log` (mốc 11 đợt 8):** ghi đồng ý, in thẻ cả lớp / đặt lại PIN (coi là xuất vì lộ PIN mới), các đường xóa (tài khoản, khối, lớp, học sinh, bài, giáo trình, mẫu, Storyline), khôi phục trường. Ghi sau khi thao tác thành công; bảng `access_log` chỉ ghi thêm. "Xem kết quả từng học sinh" ghi khi có đường (mốc 13).
+**Thao tác ghi `access_log` (mốc 11 đợt 8):** ghi đồng ý, in thẻ cả lớp / đặt lại PIN (coi là xuất vì lộ PIN mới), các đường xóa (tài khoản, khối, lớp, học sinh, bài, giáo trình, mẫu, Storyline), khôi phục trường. Ghi sau khi thao tác thành công; bảng `access_log` chỉ ghi thêm. "Xem kết quả từng học sinh" ghi khi có đường (mốc 15).
 
 | Loại | Thu gì | Ai xem | Lưu mặc định |
 |---|---|---|---|
@@ -349,7 +349,7 @@ Giá trị mặc định; trường đặt lại được (trong giới hạn ph
 - **Ghi lớp ở mốc 19** chưa tính ở trên. Ước tham khảo: âm 45 phút ở 24 kbps ≈ 8 MB / buổi → khoảng 14 GB / tháng / trường → R2 thêm khoảng $0,2 / tháng, tăng dần theo hạn lưu.
 
 ### 10.4 Điều ngoài Cloudflare cần lưu ý
-- **Mạng của trường:** 30 máy cùng tải bài khoảng 10 MB đầu giờ ≈ 300 MB trong vài phút. Đây là lý do §11.1 yêu cầu **tải trước** khi dạy. Mốc 12 phải đo trên mạng trường thật.
+- **Mạng của trường:** 30 máy cùng tải bài khoảng 10 MB đầu giờ ≈ 300 MB trong vài phút. Bản 3.0 bỏ tải trước (không dạy khi mất mạng, mục 12.5), nên mốc 14 phải đo thời gian vào bài đầu giờ trên mạng trường thật.
 - Đợt 5 đã đo cỡ sự kiện, số sự kiện / slide, cỡ gói thay đổi (10.5). Kết quả: không có số nào lệch **xấu** quá 2 lần; số nén lệch tốt hơn quá 2 lần nên đã ghi rõ ở 10.5, Q1 / K1 giữ nguyên.
 
 ### 10.5 Số đo thật (mốc 8, 18/11/2026)

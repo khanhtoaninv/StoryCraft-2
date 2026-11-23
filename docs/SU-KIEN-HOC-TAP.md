@@ -5,7 +5,7 @@
 **Dùng ở:**
 - Player phát sự kiện (mốc 8 đợt 1–2).
 - Phòng buổi dạy nhận sự kiện (đợt 4–5).
-- Báo cáo (mốc 13), ghi lớp (mốc 14), phân tích (mốc 17).
+- Báo cáo (mốc 15), ghi lớp (mốc 19), phân tích (mốc 20); số mốc theo `KE-HOACH-DUNG.md` bản 3.0.
 
 ---
 
@@ -52,8 +52,8 @@
 | Nơi phát | `actor` | `role` | `school` / `class` | `session` | `t` |
 |---|---|---|---|---|---|
 | App cục bộ (mốc 8–10) | `"local"` | `"teacher"` | `null` | Id buổi cục bộ | `null` |
-| Máy giáo viên, buổi trực tiếp (mốc 12) | Id giáo viên | `"teacher"` | Có | Id buổi | Máy chủ điền |
-| Máy học sinh (mốc 12) | Id học sinh | `"student"` | Có | Id buổi | Máy chủ điền |
+| Máy giáo viên, buổi trực tiếp (mốc 14) | Id giáo viên | `"teacher"` | Có | Id buổi | Máy chủ điền |
+| Máy học sinh (mốc 14) | Id học sinh | `"student"` | Có | Id buổi | Máy chủ điền |
 
 ### 2.3 Dạng của `result.resp`
 `resp` lưu **câu trả lời**, không lưu chữ hiển thị. Nhờ vậy sửa chữ trong bài sau này không làm sai báo cáo.
