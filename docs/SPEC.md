@@ -1,11 +1,11 @@
-# StoryCraft · Đặc tả sản phẩm · bản 2.9 (22/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.0 (23/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
 Gói tài liệu đi kèm (cùng thư mục):
 | Tệp | Nội dung |
 |---|---|
-| `KE-HOACH-DUNG.md` | Các mốc dựng app (0–17) và tiêu chí nghiệm thu từng mốc (làm theo thứ tự) |
+| `KE-HOACH-DUNG.md` | Các mốc dựng app và tiêu chí nghiệm thu từng mốc (làm theo thứ tự; thứ tự mốc từ 11 xếp lại theo bản 3.0, xem §0.5) |
 | `KIEN-TRUC.md`, `SU-KIEN-HOC-TAP.md` | Kiến trúc hệ thống và chuẩn sự kiện học tập (viết ở mốc 8; chưa có) |
 | `WIREFRAME.md` | Bố cục các màn hình chính (màn soạn, Panel, Menu Layer, thư viện card) |
 | `CARD-QUIZ-CHI-TIET.md` | Chi tiết từng dạng Content Card và Quiz Card: phần, mẫu, dữ liệu, hành vi chấm |
@@ -25,6 +25,8 @@ StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (ti�
 
 **Từ bản 2.0**, StoryCraft là **hệ thống bài giảng cho cả trường**: giáo viên dạy trực tiếp trên lớp, mỗi học sinh làm bài trên máy của mình qua mạng, hệ thống thu dữ liệu học tập để giáo viên và nhà trường phân tích chất lượng. Phạm vi là **bài giảng trên lớp**: mọi dữ liệu học sinh sinh ra trong một buổi dạy do giáo viên mở. Lộ trình và tiêu chí từng mốc ở `KE-HOACH-DUNG.md`.
 
+**Từ bản 3.0**, StoryCraft là **app vận hành lớp học**: giáo viên làm trọn vòng trước, trong và sau buổi trên một app (chuẩn bị, dạy, điểm danh, ghi kết quả, báo cáo); chỉ còn bước dán báo cáo vào Zalo là ra ngoài. Nguyên tắc: **lớp là đơn vị quản lý, buổi là đơn vị vận hành**. Mọi số liệu khác (tiến độ lộ trình, chuyên cần, dòng thời gian học sinh, báo cáo lớn) suy ra từ dữ liệu buổi.
+
 ### 0.2 Phạm vi bản viết lại
 1. Nền tảng: course › scene › slide › layer › đối tượng; trigger, biến; Content Card; Quiz Card và Quiz đối tượng.
 2. Layer Bài học chung theo mô hình Layer › Task: Layer Bài học là kiểu layer đặc biệt, Task là layer con (thân là Block gốc).
@@ -33,9 +35,10 @@ StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (ti�
 5. Trình dạy, lưu trữ, nhập / xuất, Kho bài, Giáo trình (một phần là KHUNG).
 6. Tính năng phụ: giọng máy đọc, liên kết hai chiều màn thao tác ↔ Panel, sửa Task bằng code.
 7. **Hệ thống (bản 2.0; làm theo mốc 8–17):** máy chủ, tài khoản, trường / khối / lớp (§15); lớp học trực tiếp, mục game, bài Storyline (§16); sự kiện học tập (§17); báo cáo buổi dạy (§18); ghi lớp học (§19); dữ liệu cá nhân (§20); phân tích chất lượng (mốc 17, làm sau).
+8. **Vận hành lớp học (bản 3.0):** vai trò và tổ chức (§15), thư viện chung và ba tầng tài nguyên (§11), lớp, lộ trình, buổi theo kế hoạch, màn hình Hôm nay (§16), khung trình chiếu chung cho mọi bài (§10.3), đánh giá, báo cáo, hồ sơ học sinh (§18), phụ đạo (§21).
 
 ### 0.3 Ngoài phạm vi
-Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; timeline; **bài tập về nhà, giao bài, học sinh tự học ngoài buổi dạy**; chế độ không mạng hoàn toàn; mạng nội bộ; cổng phụ huynh (chỉ chừa chỗ trong mô hình dữ liệu); worksheet (bàn sau, repo riêng).
+Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; timeline; **giao bài, thu bài, chấm bài về nhà và học sinh tự học ngoài buổi** (app chỉ ghi kết quả bài về nhà, §18; LMS riêng tích hợp sau); **dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi; không có tải trước buổi, bản 3.0); mạng nội bộ; cổng phụ huynh và tài khoản phụ huynh (phụ huynh chỉ là thông tin liên hệ trong hồ sơ học sinh); báo nghỉ của giáo viên (làm ngoài app); gọi video (Zoom, Meet; buổi chỉ lưu link họp); worksheet (bàn sau, repo riêng).
 
 ### 0.4 Thuật ngữ
 | Từ | Nghĩa |
@@ -54,14 +57,20 @@ Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viế
 | Theme | Bộ giá trị giao diện của bài giảng (mục 7). |
 | Panel | Bảng thuộc tính bên phải của trình soạn. |
 | Token | Tên một giá trị trong theme (ví dụ `color.primary`). |
-| Trường, Lớp | Đơn vị tổ chức: Trường › Khối › Lớp (§15). |
-| Buổi dạy | Một lần giáo viên dạy một bài cho một lớp; nơi sinh ra mọi dữ liệu học sinh (§16). |
+| Trường, Lớp | Đơn vị tổ chức: Trường › Khối › Lớp (§15). Lớp có 1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình, lịch buổi, danh sách học sinh. |
+| Buổi dạy | Một lần dạy của một lớp theo lịch; đơn vị vận hành, đi qua chưa dạy → đang dạy → đã dạy; nơi sinh ra mọi dữ liệu học sinh (§16). |
+| Lộ trình | Chuỗi lesson của một giáo trình gắn vào lớp; mỗi giáo trình của lớp là một nhánh (§16.1). |
+| Thư viện chung | Bài giảng và tài nguyên Học vụ đã duyệt, dùng cho mọi trường (§11.3). |
+| Sổ phụ đạo, Phiên phụ đạo | Sổ của mỗi trường chứa đề cử và các phiên; phiên là một lần phụ đạo, học sinh lấy từ bất kỳ lớp nào trong trường (§21). |
 | Màn dạy | Giao diện của giáo viên khi dạy: thanh công cụ giảng bài và bảng lớp (§16). |
 | Màn học | Giao diện của học sinh trên máy mình trong buổi dạy (§16). |
 | Player | Phần chạy bài, dùng chung cho màn chiếu, màn dạy và màn học. |
 | Sự kiện học tập | Bản ghi một hành động (ai, ở đâu, làm gì, kết quả) theo chuẩn ở §17. |
 | Bản ghi lớp | Âm thanh và ảnh ghi trong một buổi dạy (§19). |
 | Đồng ý | Ghi nhận trường đã có sự đồng ý của giáo viên / phụ huynh cho một loại dữ liệu (§20). |
+
+### 0.5 Thứ tự làm từ bản 3.0
+Mốc 11 nghiệm thu phần nền (máy chủ, đăng nhập, cách ly trường, đồng bộ, lưu tệp, sao lưu). Phần vai trò và quản trị trường làm lại theo §15 bản 3.0. Các mốc sau xếp lại: **Tổ chức và vận hành** (§15, §11.3–11.6, §16.1) → **Khung trình chiếu và công cụ** (§10.3) → **Lớp trực tiếp** (§16.2) → **Đánh giá và báo cáo** (§18) → **Phụ đạo** (§21) → mục game, giọng nói và AI, ghi lớp học, phân tích. Số mốc và tiêu chí chi tiết ở `KE-HOACH-DUNG.md`.
 
 ---
 
@@ -871,7 +880,13 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 - Hiệu ứng: bấm theo theme, vào, nhấn mạnh, pháo giấy, âm bấm. **Âm bấm chung** (`motion.pressSound`) phát khi bấm đối tượng có kiểu bấm khác "không" (trừ đối tượng Audio); là tiếng ngắn nên không dừng âm đang phát (không tính vào quy tắc một âm tại một thời điểm).
 
 ### 10.3 Thanh công cụ giảng bài và chế độ Dạy trực tiếp (bản 2.0; mốc 12)
-- **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng**: không thuộc dữ liệu course, không theo token theme của bài (thuộc giao diện app, §1.2), nhưng **nối dữ liệu** với bài và lớp. Hai nhóm: **Trình chiếu** (bút, dạ quang, tẩy, đèn soi, phóng to vùng, màn đen / trắng) và **Quản lớp** (bảng lớp, bảng điểm, kết quả làm bài). Dùng cơ chế đăng ký công cụ (mục game, §16b, cũng đăng ký vào đây). Ẩn / hiện bằng một bấm, không che nội dung chính. Nhóm Trình chiếu (mốc 12a) chạy được cục bộ, chưa cần máy chủ.
+- **Khung trình chiếu chung (bản 3.0):** mọi bài, làm bằng app hay đưa từ ngoài vào, chạy trong cùng một khung; khung lo điều hướng, công cụ lớp học, điểm danh và ghi nhận buổi. Công cụ nằm trên khung, không nằm trong nội dung. Ba mức đưa nội dung ngoài vào:
+  - **A. Chuyển thành trang (khuyên dùng):** PDF, ảnh (PowerPoint, Canva, Google Slides xuất PDF trước); mỗi trang thành một slide; chèn được slide hoạt động của app vào giữa. Dùng được toàn bộ công cụ, ghi tiến độ "đã dạy tới trang X".
+  - **B. Nhúng tệp:** video, audio, PDF tương tác, HTML (kể cả bài Storyline §16c), lưu trong thư viện, phát trong khung. Video có mốc dừng để chèn câu hỏi.
+  - **C. Nhúng link:** Google Slides, Canva, YouTube, trang web. App không điều khiển được bên trong link; trang chặn nhúng thì mở tab riêng, có cảnh báo.
+  Bài đưa từ ngoài vào là một mục trong thư viện như bài làm bằng app: cùng luồng duyệt, gắn được vào lesson, ghi được vào buổi.
+- **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng**: không thuộc dữ liệu course, không theo token theme của bài (thuộc giao diện app, §1.2), nhưng **nối dữ liệu** với bài và lớp. Hai nhóm: **Trình chiếu** (bút, dạ quang, tẩy, đèn soi, phóng to vùng, màn đen / trắng, bảng trắng) và **Quản lớp** (bảng lớp, bảng điểm, kết quả làm bài, hẹn giờ, gọi tên ngẫu nhiên, chia nhóm, điểm đội và khen thưởng, âm thanh hiệu ứng). Kết quả tự ghi vào dữ liệu buổi.
+- **Một chạm vào dạy (bản 3.0):** ở màn hình Hôm nay bấm "Bắt đầu buổi" thì app mở bài theo lộ trình, hiện QR vào buổi và bật thanh công cụ cùng lúc. **Điện thoại làm điều khiển:** lật trang, xem ghi chú bài, chấm có mặt, cộng điểm đội. Dùng cơ chế đăng ký công cụ (mục game, §16b, cũng đăng ký vào đây). Ẩn / hiện bằng một bấm, không che nội dung chính. Nhóm Trình chiếu (mốc 12a) chạy được cục bộ, chưa cần máy chủ.
 - **Nét vẽ** lưu theo buổi dạy và theo slide / Task, **không vào dữ liệu course**, không vào tệp xuất; chuyển slide thì ẩn, quay lại thì hiện lại; có "Xóa hết" của slide.
 - **Chế độ Dạy trực tiếp** (mốc 12b; chi tiết §16): **Theo giáo viên** (máy học sinh hiện đúng slide / Task đang chiếu), **Tự làm** (học sinh làm Task theo tốc độ riêng, trong buổi), **Khóa màn**.
 - **Luật "một chạm" trong giờ học:** mỗi thao tác của giáo viên trong buổi tối đa **2 lần bấm và 5 giây**, không gõ phím, không mở bảng cài đặt. Việc cần thiết lập (chia nhóm, chọn tài nguyên, cấu hình bảng điểm) làm **trước giờ** hoặc để hệ thống tự làm. Mỗi tính năng dùng trong giờ ghi rõ số bấm; kiểm tự động giữ số này trong bộ hồi quy.
@@ -891,7 +906,7 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 ## 11. Lưu trữ, nhập / xuất, Kho bài, Giáo trình
 
 ### 11.1 Lưu trữ
-- Trước mốc 11: lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu". **Từ mốc 11: lưu trên máy chủ** (lối "Dùng trên máy" vẫn còn cho tệp cũ) (Kho bài, Giáo trình theo trường); mất mạng khi soạn thì giữ thay đổi trên máy và gửi khi có mạng lại; bài được **tải trước** khi dạy; máy học sinh giữ câu trả lời khi mất mạng rồi gửi lại.
+- Trước mốc 11: lưu cục bộ trên trình duyệt (IndexedDB), tự lưu sau mỗi thay đổi (có trễ ngắn), báo trạng thái "Đã lưu / Đang lưu / Lỗi lưu". **Từ mốc 11: lưu trên máy chủ** (lối "Dùng trên máy" vẫn còn cho tệp cũ) (thư viện chung và giáo trình dùng cho mọi trường, §11.3); mất mạng khi soạn thì giữ thay đổi trên máy và gửi khi có mạng lại; máy học sinh giữ câu trả lời khi mất kết nối ngắn rồi gửi lại. **Không có tải trước buổi, không dạy khi mất mạng** (bản 3.0, §0.3).
 - Lớp lưu trữ PHẢI là một giao diện thay được (chuyển sang máy chủ không sửa phần còn lại). Dữ liệu course cục bộ cũ đưa lên tài khoản không được mất. **Đưa lên (bản 2.9):** vào trường đang chọn, giữ mã bài; **bài đã có trên máy chủ (cùng mã) thì bỏ qua, không ghi đè**; bài ở Thùng rác đưa lên rồi vào Thùng rác máy chủ; Take note, Mẫu của tôi đưa theo; dữ liệu trên máy giữ nguyên.
 - **Take note** (mục 6.12) lưu ở kho riêng `notes` theo tài khoản, không thuộc dữ liệu course và không vào tệp xuất. Kho `notes` nằm trong cùng cơ sở dữ liệu trên máy (nâng bản 1 → 2 để thêm kho này; kho course giữ nguyên).
 - Danh sách course: tạo mới (chọn tỉ lệ khung, theme), mở, nhân bản, đổi tên, xóa (hỏi).
@@ -904,17 +919,30 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 - **Card:** xuất / nhập Mẫu của tôi.
 - Xuất HTML chạy độc lập để chiếu không cần app: KHUNG.
 
-### 11.3 Kho bài (KHUNG có hành vi tối thiểu)
-- Vòng đời: **Nháp** → "Hoàn thành" → bài vào Kho bài, **bị khóa** (không sửa, không hoàn tác), dạy được ngay → "Mở khóa" về nháp, hoặc "Bản mới" (tạo course mới `rev + 1`, `from` = id bản trước).
+### 11.3 Kho bài và thư viện chung
+- Vòng đời (bản 2.x, dùng khi chạy cục bộ): **Nháp** → "Hoàn thành" → bài vào Kho bài, **bị khóa** (không sửa, không hoàn tác), dạy được ngay → "Mở khóa" về nháp, hoặc "Bản mới" (tạo course mới `rev + 1`, `from` = id bản trước).
 - Danh sách Kho bài: tên, bản, ngày hoàn thành; Dạy, Mở, Bản mới.
+- **Trên máy chủ (bản 3.0): một thư viện chung cho mọi trường**, do Học vụ quản. Luồng soạn – duyệt:
+  - Giáo viên soạn bài trong **"Của tôi"** (bằng app, hoặc đưa nội dung / link từ ngoài theo §10.3); bài dùng được ngay cho lớp mình.
+  - Giáo viên bấm **Trình duyệt** → bài vào hàng chờ chung của mọi Học vụ.
+  - Học vụ **Duyệt** (bài vào thư viện chung, gắn được vào giáo trình) hoặc **Đề nghị sửa** kèm ghi chú; Admin duyệt thay khi cần. Bài bị đề nghị sửa: lớp vẫn dùng được trong lúc giáo viên sửa.
+  - Duyệt bản sửa của bài đã có: mọi lớp dùng bản mới nhất; buổi và báo cáo cũ vẫn ghi bản (`rev`) đã dùng.
 
 ### 11.4 Mẫu của tôi
 Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong course và trong thư viện cá nhân trên máy); xuất / nhập được. Mẫu Task: `kind = "task"`, `objects` = cây Block gốc của Task (mục 6.6). Thư viện cho ẩn mẫu: chỉ đổi cách hiện, định nghĩa giữ (bản 2.5). Thẻ gợi ý của "Task từ nội dung" nhớ trong phiên soạn và đi theo khi lưu vào Mẫu của tôi.
 
 ### 11.5 Giáo trình (KHUNG)
 Giáo trình › Unit › bài (tham chiếu course trong Kho bài). Tạo, đổi tên, kéo xếp, gỡ bài; Dạy từ giáo trình. Dữ liệu: `{ id, name, units: [{ id, name, lessons: [courseId] }] }`.
+**Bản 3.0:** cây giáo trình → unit → lesson do Học vụ quản, dùng cho mọi trường. Mỗi lesson chứa **tham chiếu** tới bài và tài nguyên trong thư viện chung (không chép): một tài nguyên nằm được ở nhiều lesson, nhiều giáo trình. Học vụ đánh dấu **mốc giữa kỳ và cuối kỳ** trong giáo trình để nhắc báo cáo (§18).
 
 ### 11.6 Thư viện tài nguyên
+**Ba tầng tài nguyên (bản 3.0):**
+| Tầng | Chứa gì | Ai dùng |
+|---|---|---|
+| Thư viện chung | Bài giảng và tài nguyên Học vụ đã duyệt: bài giảng, link, PDF in, PDF tương tác, video, audio | Mọi trường |
+| Của tôi | Bài và tài nguyên giáo viên đang soạn hoặc chờ duyệt | Giáo viên đó, dùng ngay cho lớp mình dạy |
+| Của lớp | Tệp tải lên riêng cho lớp, sản phẩm học sinh (Canva, Google Slides, video thuyết trình), gắn vào buổi | Giáo viên của lớp |
+
 Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không còn dùng (hỏi). Tài nguyên dùng ở nhiều chỗ chỉ lưu một lần. **Bản 2.5:** xóa = đưa vào **Thùng rác 30 ngày** (khôi phục, xóa hẳn có hỏi; quá hạn tự xóa hẳn khi mở thư viện; tệp trong thùng rác không được dùng lại khi tải lên trùng); mục **Không dùng**; sắp theo Tên / Ngày tải lên (`asset.added`); xem Lưới / Hàng (nhớ theo máy); **Đổi tệp** (thay bằng tệp cùng loại, giữ id, hỏi nêu số chỗ dùng); tên tệp ở Panel bấm mở thư viện tại tệp đó; nút "Chọn từ thư viện…" ở mọi chỗ tải ảnh / âm / video (đi qua đường tải lên, trùng nội dung thì dùng lại tài nguyên).
 
 ---
@@ -993,20 +1021,44 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 
 ---
 
-## 15. Tài khoản và trường (mốc 11)
-- **Tổ chức:** Trường › Khối › Lớp. **Vai trò:** quản trị trường, người soạn, giáo viên, học sinh. Phân quyền theo vai trò và theo trường; người dùng trường này không thấy dữ liệu trường khác.
-- **Đăng nhập:** giáo viên / người soạn / quản trị bằng email + mật khẩu (Google để sau). Tài khoản quản trị hệ thống đầu tiên tạo bằng lệnh; người khác vào bằng link mời hết hạn 7 ngày (chưa gửi email). Học sinh bằng mã lớp + chọn tên + PIN 4 số (chống chọn nhầm tên), hoặc quét QR bằng webcam; **không có ảnh đại diện**. Phiên đăng nhập trên máy dùng chung phải an toàn.
-- **Quản trị trường:** tạo khối, lớp; nhập danh sách giáo viên, học sinh từ Excel; in **thẻ đăng nhập** học sinh (mã lớp, tên, PIN, QR); gán giáo viên vào lớp.
-- **Dữ liệu trên máy chủ:** bài giảng (bản gốc, `rev`, trạng thái §11.3), Kho bài, Giáo trình theo trường, tài nguyên, Take note theo tài khoản, buổi dạy, sự kiện, bản ghi. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md` (mốc 8).
+## 15. Tài khoản, vai trò và trường (mốc 11; vai trò theo bản 3.0)
+- **Tổ chức:** Trường › Khối › Lớp. Phân quyền theo vai trò và theo trường; người dùng trường này không thấy dữ liệu trường khác (trừ thư viện chung và giáo trình, dùng cho mọi trường).
+- **Vai trò (bản 3.0, thay "quản trị trường, người soạn, giáo viên, học sinh"):**
+
+| Vai trò | Phạm vi | Việc chính |
+|---|---|---|
+| Admin | Toàn hệ thống | Lập trường; tạo tài khoản quản trường, gán vai Học vụ / Điều hành và các trường được điều hành; duyệt bài thay khi cần |
+| Quản trường · Học vụ | Toàn hệ thống | Duyệt bài hoặc đề nghị sửa; quản thư viện chung, cây giáo trình, thư viện mẫu báo cáo, câu mẫu và thẻ nhận xét |
+| Quản trường · Điều hành | Các trường Admin giao | Mời giáo viên vào trường; quản hồ sơ học sinh và liên hệ phụ huynh; lập lớp, gán giáo trình, lập lịch, phân công giáo viên chủ nhiệm và giáo viên dạy thay theo buổi; xem mọi lớp trong trường mình; quản sổ phụ đạo (§21) |
+| Giáo viên | Lớp mình chủ nhiệm và các buổi / phiên được phân | Soạn bài, quản lớp, dạy buổi, làm báo cáo, ghi chú học sinh |
+| Học sinh | Không đăng nhập | Có hồ sơ do Điều hành tạo; vào buổi bằng mã hoặc QR |
+
+  - Một người giữ được cả hai vai Học vụ và Điều hành. Tài khoản giáo viên dùng chung cho mọi trường người đó dạy.
+  - Mỗi lớp có đúng 1 giáo viên chủ nhiệm. Không có vai người soạn riêng (giáo viên soạn), không có trợ giảng. Đổi chủ nhiệm giữa khóa: Điều hành đổi, giáo viên cũ mất quyền ngay.
+- **Đăng nhập:** người lớn bằng email + mật khẩu (Google để sau). Tài khoản Admin đầu tiên tạo bằng lệnh; người khác vào bằng link mời hết hạn 7 ngày (chưa gửi email). **Học sinh** vào buổi (hoặc phiên phụ đạo) bằng **mã của buổi** hoặc QR, chọn tên, nhập PIN 4 số (chống chọn nhầm tên); **không có ảnh đại diện**. **PIN gắn với học sinh, dùng chung mọi lớp trong trường** (bản 3.0). Phiên đăng nhập trên máy dùng chung phải an toàn.
+- **Hồ sơ học sinh** thuộc trường, do Điều hành lập, sửa, xóa: thông tin cơ bản, liên hệ phụ huynh, các lớp đã và đang học, ghi chú (§18). Học sinh học ở hai trường có hai hồ sơ riêng. Chuyển lớp: hồ sơ và ghi chú đi theo học sinh, dữ liệu buổi ở lớp cũ giữ nguyên. Phụ huynh không có tài khoản.
+- **Điều hành** nhập danh sách giáo viên, học sinh, lịch lớp từ Excel; in **thẻ đăng nhập** học sinh (tên, PIN, QR).
+- **Dữ liệu trên máy chủ:** thư viện chung, giáo trình (dùng cho mọi trường); tài nguyên "Của tôi", "Của lớp"; Take note theo tài khoản; lớp, buổi, sự kiện, bản ghi theo trường. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md`.
 - **Bài Storyline:** loại bài riêng, xem §16c.
 - Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập. Sau mốc 11 vẫn giữ lối "Dùng trên máy" (không đăng nhập, IndexedDB) để mở tệp cũ; dữ liệu không tự lên máy chủ.
 - Mốc 11 nghiệm thu trên máy chủ giả lập (clone về PC chạy được, không cần tài khoản Cloudflare); Cloudflare thật là tùy chọn.
 
-## 16. Lớp học trực tiếp (mốc 12)
-### 16.1 Đăng ký buổi dạy (trước giờ)
-Giáo viên chọn lớp và bài (theo Giáo trình hoặc Kho bài); hệ thống lấy bài giảng và **tài nguyên đi kèm**. **Tài nguyên của buổi có hai loại:** đi kèm bài (người soạn gắn) và **giáo viên tự thêm** (từ kho tài nguyên của công ty, hoặc từ ngoài bằng tệp / link). Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, buổi sau dạy cùng bài thì có sẵn. Chia nhóm làm ở bước này, không làm trong giờ.
+## 16. Lớp, buổi và lớp học trực tiếp
+### 16.0 Lớp, lộ trình, buổi (bản 3.0)
+- **Lớp** do Điều hành lập trong một trường: 1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình, lịch buổi, danh sách học sinh. Lớp kết thúc thì chuyển sang lưu trữ, chỉ xem.
+- **Lộ trình nhiều nhánh:** mỗi giáo trình của lớp là một nhánh (ví dụ giáo trình chính và phonics). Khi lập lịch, Điều hành gán nhánh mặc định cho buổi; một buổi có thể gồm nhiều nhánh. Hệ thống tự khớp: buổi kế tiếp của mỗi nhánh nhận lesson kế tiếp chưa dạy của nhánh đó; buổi nghỉ thì các bài sau tự dời. Giáo viên chủ nhiệm chỉnh chỗ lệch (ôn tập, kiểm tra, bài tự do).
+- **Buổi** đi qua ba trạng thái **chưa dạy → đang dạy → đã dạy**. Mỗi buổi có hình thức **tại lớp / từ xa / kết hợp**: học sinh vào bằng cùng một mã dù ở đâu; điểm danh ghi rõ tại lớp hay từ xa; công cụ và kết quả như nhau; buổi lưu sẵn link họp (gọi video nằm ngoài app).
+  - **Trước:** buổi gần nhất hiện trước; hệ thống gợi ý bài theo lộ trình và mở sẵn tài nguyên của lesson; giáo viên thêm tài nguyên (thư viện hoặc từ ngoài), viết ghi chú chuẩn bị, xem nhật ký các buổi gần nhất.
+  - **Trong:** trình chiếu và hoạt động (§10.3, §16.2). **Điểm danh:** học sinh vào buổi bằng mã / QR thì tự có mặt; giáo viên sửa tay (vắng có phép, không phép, đi muộn).
+  - **Sau:** báo cáo buổi tự điền (điểm danh, bài đã dạy, kết quả hoạt động); giáo viên thêm nhận xét, ghi kết quả bài về nhà nếu có, rồi chốt buổi.
+- **Quyền theo buổi:** giáo viên chủ nhiệm làm mọi việc của lớp (buổi, lộ trình, thư viện lớp, báo cáo, ghi chú học sinh) và sửa buổi đã dạy bất cứ lúc nào khi lớp còn mở (ghi người sửa). **Giáo viên dạy thay** dạy, nhập, sửa buổi được giao, xem nhật ký giảng dạy và hồ sơ học sinh của lớp; quyền mở từ lúc được phân công, **đóng 3 ngày sau buổi dạy thay cuối**. Điều hành xem mọi lớp trong trường mình.
+- **Bàn giao:** không có ghi chú bàn giao riêng; buổi nào ghi buổi đó, người dạy thay đọc nhật ký các buổi gần nhất. **Báo nghỉ:** ngoài app; Điều hành đổi người dạy hoặc dời buổi trong app.
+- **Màn hình Hôm nay** là trang đầu của giáo viên: các buổi hôm nay ở mọi trường, mọi lớp (kể cả dạy thay, phiên phụ đạo), bấm vào mở bảng điều khiển buổi; việc tồn (báo cáo chưa làm, bài bị đề nghị sửa, báo cáo unit / kỳ đến hạn); cảnh báo sớm (§18); lịch tuần; lối vào lớp chủ nhiệm, "Của tôi", thư viện chung.
+
+### 16.1 Chuẩn bị buổi dạy (trước giờ)
+**Bản 3.0:** buổi tự sinh từ lịch và lộ trình (§16.0), giáo viên không phải đăng ký từng buổi; phần dưới áp cho bước chuẩn bị. Giáo viên chọn lớp và bài (theo Giáo trình hoặc Kho bài); hệ thống lấy bài giảng và **tài nguyên đi kèm**. **Tài nguyên của buổi có hai loại:** đi kèm bài (người soạn gắn) và **giáo viên tự thêm** (từ kho tài nguyên của công ty, hoặc từ ngoài bằng tệp / link). Tài nguyên giáo viên tự thêm gắn với giáo viên + bài, buổi sau dạy cùng bài thì có sẵn. Chia nhóm làm ở bước này, không làm trong giờ.
 ### 16.2 Trong giờ
-- **Vào lớp bằng QR:** bấm "Bắt đầu" → màn chiếu hiện QR và mã lớp; học sinh quét là vào đúng buổi; bài đã tải trước; kiểm mạng, mic.
+- **Vào lớp bằng QR:** bấm "Bắt đầu buổi" → màn chiếu hiện QR và mã của buổi; học sinh quét là vào đúng buổi và tự được điểm danh; kiểm mạng, mic.
 - **Hai màn tách nhau:** màn chiếu chỉ hiện bài (và bảng điểm khi giáo viên bấm chiếu); máy giáo viên hiện thanh công cụ và bảng lớp. Câu trả lời sai kèm tên không lên màn chung.
 - **Chế độ điều khiển:** Theo giáo viên / Tự làm / Khóa màn (§10.3), chuyển bằng một bấm.
 - **Bảng lớp:** ai online / mất kết nối, ai đang ở đâu, "đã trả lời x/y", tỉ lệ đúng từng câu theo thời gian thực; bấm một học sinh xem kết quả của em.
@@ -1025,8 +1077,19 @@ Bài HTML xuất từ Articulate Storyline: tải lên tệp zip → giải nén
 ## 17. Sự kiện học tập (mốc 8)
 Chuẩn rút gọn kiểu xAPI, đặc tả đầy đủ ở `SU-KIEN-HOC-TAP.md`. Mỗi sự kiện gồm: ai, vai trò, trường, lớp, buổi dạy, bài, `rev`, slide, layer / Task, đối tượng / câu, hành động, kết quả (đúng / sai, điểm, câu trả lời), số lần thử, thời gian làm, thời điểm theo đồng hồ máy chủ. Hành động: vào / rời slide, mở / đóng Task, trả lời, nộp, làm lại, mở đáp án, phát media, kết nối / mất kết nối. Nhật ký chỉ ghi thêm, không sửa, không xóa (trừ khi hết hạn lưu). Player phát sự kiện theo chuẩn ngay từ mốc 8 (ghi cục bộ trước khi có máy chủ).
 
-## 18. Báo cáo buổi dạy (mốc 13)
-Chỉ lấy từ dữ liệu trong buổi dạy. **Một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời từng học sinh. **Theo học sinh:** kết quả qua các buổi. **Theo bài:** cùng bài (cùng `rev`) ở nhiều lớp thì so được. Từ báo cáo, giáo viên ghi nhanh vào Take note của bài. Xuất Excel; giáo viên chỉ thấy lớp mình, nhà trường thấy theo quyền.
+## 18. Đánh giá, báo cáo, hồ sơ học sinh
+**Bản 3.0 (thay câu "chỉ lấy từ dữ liệu trong buổi dạy"):**
+- **Sổ điểm:** buổi đánh dấu "kiểm tra" có cột điểm từng em; báo cáo unit, giữa kỳ, cuối kỳ lấy điểm từ đây.
+- **Bài về nhà:** app chỉ ghi kết quả từng em (đã làm / chưa làm, điểm hoặc nhận xét ngắn); không giao, không thu bài. LMS riêng tích hợp sau để chuyển kết quả tự động.
+- **Khen thưởng** là hoạt động gamification trên thanh công cụ (§10.3), kết quả ghi vào dữ liệu buổi; không có tính năng quản lý riêng.
+- **Ghi chú học sinh:** giáo viên chỉ ghi ở mục Ghi chú; dòng thời gian **chỉ thêm, không sửa, không xóa**, mỗi mục tự gắn tên giáo viên và thời gian.
+- **Trang tiến bộ từng em:** chuyên cần, điểm, kết quả bài về nhà, khen thưởng, ghi chú, phụ đạo. **Trang tiến độ lớp** theo lộ trình.
+- **Báo cáo theo mẫu:** thư viện mẫu do Học vụ quản; báo cáo tự điền từ dữ liệu buổi, giáo viên xem lại và thêm nhận xét. Loại và lúc nhắc: **hằng ngày** (cuối mỗi buổi), **theo unit** (lộ trình học hết unit), **giữa kỳ** và **cuối kỳ** (theo mốc trong giáo trình; mỗi nhánh có báo cáo riêng), **đột xuất** (giáo viên tự tạo, chọn khoảng thời gian). Báo cáo giữa kỳ, cuối kỳ cần Điều hành xem trước khi gửi; báo cáo ngày không cần. Chi tiết từng mẫu chốt sau.
+- **Nhận xét hàng loạt:** câu mẫu và thẻ nhận xét do Học vụ soạn; áp một lần cho nhiều em rồi sửa riêng.
+- **Gửi phụ huynh lần lượt:** app hiện báo cáo em 1, giáo viên sao chép (văn bản hoặc ảnh) dán vào Zalo theo số liên hệ trong hồ sơ, bấm sang em kế tiếp.
+- **Cảnh báo sớm** (trên màn hình Hôm nay): vắng 2 buổi liền; chưa làm bài về nhà 3 lần; điểm kiểm tra giảm từ 20% trở lên; 4 buổi chưa có nhận xét.
+
+**Phần bản 2.x (giữ):** báo cáo buổi lấy từ dữ liệu trong buổi dạy. **Một buổi:** tỉ lệ đúng từng câu; học sinh chưa trả lời / vắng / mất kết nối; thời gian làm từng Task; câu nhiều học sinh sai; xem lại câu trả lời từng học sinh. **Theo học sinh:** kết quả qua các buổi. **Theo bài:** cùng bài (cùng `rev`) ở nhiều lớp thì so được. Từ báo cáo, giáo viên ghi nhanh vào Take note của bài. Xuất Excel; giáo viên chỉ thấy lớp mình, nhà trường thấy theo quyền.
 
 ## 19. Ghi lớp học (mốc 14)
 Ghi âm cả tiết bằng mic máy giáo viên (chia đoạn, tải lên dần, giữ trên máy khi mất mạng), **khớp thời gian** với sự kiện của buổi (nghe lại theo slide / Task); chụp ảnh lớp bằng webcam theo chu kỳ trường đặt. Chỉ bật được khi đã có đồng ý (§20); luôn **báo đang ghi** trên màn giáo viên và màn học sinh. Phân quyền hai mức: giáo viên nghe / xem toàn bộ bản ghi của mình; nhà trường mặc định thấy chỉ số tổng hợp, mở bản ghi theo quy trình của trường và **mọi lần mở đều ghi nhật ký** (giáo viên xem được). Thời hạn lưu do trường đặt theo loại; quá hạn tự xóa, xóa có ghi nhật ký.
@@ -1036,3 +1099,12 @@ Ghi âm cả tiết bằng mic máy giáo viên (chia đoạn, tải lên dần,
 - **Đồng ý:** app có chỗ ghi nhận trường đã có đồng ý của giáo viên / phụ huynh cho từng loại dữ liệu (tương tác, ghi âm, ảnh); thiếu đồng ý thì tính năng tương ứng không bật được cho lớp / người đó. Thủ tục thỏa thuận do **trường** lo. **Cách ghi (bản 2.9):** ghi theo lớp (cả lớp hoặc học sinh chọn trong lớp), chủ thể là học sinh; **bằng chứng là chữ**, bắt buộc, tối đa 500 ký tự (ví dụ số phiếu, nơi lưu), chưa tải ảnh phiếu. Chỉ ghi thêm: trạng thái là lần ghi gần nhất, **rút lại = ghi "không đồng ý"**; chưa ghi lần nào = thiếu đồng ý. Thiếu đồng ý "tương tác" thì học sinh vẫn làm bài nhưng máy chủ gắn sự kiện với `anon`. Ghi âm / chụp ảnh của lớp chỉ bật được khi mọi học sinh đang học của lớp có đồng ý loại đó.
 - **Phân quyền hai mức** cho bản ghi (§19) và nhật ký truy cập dữ liệu nhạy cảm; mã hóa khi truyền và khi lưu.
 - **Vị trí lưu:** Cloudflare không cam kết lưu tại Việt Nam; trường cần làm hồ sơ chuyển dữ liệu ra nước ngoài theo pháp luật về bảo vệ dữ liệu cá nhân.
+
+## 21. Phụ đạo (bản 3.0)
+Phụ đạo chạy song song với lớp gốc, không làm dời lộ trình lớp.
+- **Sổ phụ đạo:** mỗi trường có một sổ, tạo một lần và dùng mãi; không có học sinh cố định, không có giáo viên chủ nhiệm, không có lộ trình; chỉ chứa danh sách đề cử, các phiên và lịch sử. Admin hoặc Điều hành quản nhiều trường xem được nhiều sổ.
+- **Phiên phụ đạo:** mỗi lần phụ đạo là một phiên, gồm 1 giáo viên của trường, 1 giờ học, 1 hình thức (tại lớp / từ xa / kết hợp), 1 mã vào phiên, danh sách học sinh lấy từ bất kỳ lớp nào trong trường. Một ngày có nhiều phiên, kể cả cùng giờ với giáo viên khác nhau. Phiên một em là 1 kèm 1, nhiều em là nhóm; tổ chức giống nhau. Phiên dùng chung khung trình chiếu, công cụ, điểm danh và báo cáo như buổi thường.
+- **Học sinh là trung tâm nội dung:** mục tiêu (lấy từ lúc đề cử), tài nguyên và kết quả (Đạt / Chưa đạt kèm nhận xét) gắn **từng em**; tài nguyên chung gắn phiên khi nhóm học chung một phần. **Mạch phụ đạo** của một em: các phiên em đã học, nối từ lúc được đề cử tới khi Đạt.
+- **Luồng hằng tuần:** giáo viên bấm "Đề cử phụ đạo" ở hồ sơ học sinh hoặc từ cảnh báo sớm, kèm mục tiêu → tổ chuyên môn (ngoài app) chốt danh sách → Điều hành lập phiên (xếp học sinh, chọn giáo viên, giờ, hình thức, tài nguyên; phụ đạo gấp cũng do Điều hành) → phiên hiện trên màn hình Hôm nay của giáo viên; học sinh vào bằng mã / QR của phiên, chọn tên, nhập PIN, tự điểm danh → báo cáo phiên tự điền, giáo viên đánh giá từng em → kết quả vào hồ sơ, trang tiến bộ, báo cáo unit / kỳ; có mẫu báo cáo phụ đạo gửi phụ huynh; em Chưa đạt tự vào lại danh sách đề cử tuần sau.
+- **Quyền:** Điều hành lập, sửa, xóa phiên, chỉ định giáo viên (giáo viên chủ nhiệm không tự lập phiên). Giáo viên dạy phiên dạy và sửa phiên được giao, xem hồ sơ và nhật ký các buổi lớp gốc gần nhất của các em trong phiên; quyền đóng 3 ngày sau phiên. Giáo viên chủ nhiệm xem mạch phụ đạo và kết quả của em mình, đề cử em.
+- **Tiện ích:** chép phiên sang tuần sau; cảnh báo khi một em hoặc một giáo viên bị xếp vào hai phiên cùng giờ.
