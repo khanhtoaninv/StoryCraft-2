@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.11.11: sửa nhãn quyền "mốc 14" → "mốc 19" (phiên 43, 23/11/2026; lệnh "code sửa nhãn mốc 19 trong can.ts"; ĐÃ CODE; CHƯA CHẠY TEST)
+- `server/src/can.ts` dòng 101: nhãn "Mở bản ghi lớp" khớp `KIEN-TRUC.md` bảng 7.1 (bản ghi lớp là mốc 19). Sửa ca đỏ `m11-quyen` "cùng số hàng, cùng thứ tự hành động". Quyền thật không đổi.
+- Dòng lịch sử: 0.11.11 · phiên 43 · đổi nhãn quyền trong `can.ts` · chưa chạy test.
+
 ## Đánh giá mốc 11 và kế hoạch mốc 12 bản 1 (phiên 43, 23/11/2026; chỉ tài liệu, không code, `version` giữ `0.11.10`; chưa chạy test)
 - Đánh giá mốc 11 phần nền theo kế hoạch bản 3.0: 7,5/10 (mã 8,3, kiểm chứng 5). 5/6 tiêu chí "Hoàn thành khi" đạt bằng test `0.11.9`; sao lưu / khôi phục mới đạt trên Miniflare. Chưa đủ điều kiện đóng: test `0.11.10` chưa chạy, kiểm tay chưa có kết quả, tự quyết chờ duyệt.
 - Thử chạy test theo yêu cầu "tự kiểm tra": bị chặn vì cần lệnh "chạy test". Sau lệnh "chạy test" (23/11/2026): `tsc -b` sạch; đơn vị 766/766; máy chủ 70/71; trình duyệt 662/662. Ca đỏ: `m11-quyen.test.ts` "cùng số hàng, cùng thứ tự hành động": `can.ts` nhãn "Mở bản ghi lớp (mốc 14)" lệch `KIEN-TRUC.md` bảng 7.1 đã đổi thành "(mốc 19)" khi đồng bộ bản 3.0. Không phải lỗi hành vi; chờ lệnh "code" để sửa nhãn.

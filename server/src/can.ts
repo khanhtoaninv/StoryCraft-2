@@ -98,7 +98,7 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
   },
   {
     action: 'recording.open',
-    label: 'Mở bản ghi lớp (mốc 14)',
+    label: 'Mở bản ghi lớp (mốc 19)',
     cells: r('none', 'T_proc', 'none', 'M', 'none'),
   },
   {
