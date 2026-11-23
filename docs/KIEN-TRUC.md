@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống StoryCraft · bản 2
 
-**Bản 3.0 (23/11/2026, đề nghị; chờ duyệt):** thêm mục 12 (mô hình dữ liệu, danh tính, phân quyền theo mô hình vận hành mới, làm ở mốc 12). Các mục 4, 6, 7.1 dưới đây vẫn là bản 2 đã duyệt và đang chạy; mục 12 ghi đè phần nào khi được duyệt. Số mốc trong tệp đã đổi theo `KE-HOACH-DUNG.md` bản 3.0.
+**Bản 3.0 (23/11/2026; mục 12 đã duyệt ngày 24/11/2026, phiên 43):** thêm mục 12 (mô hình dữ liệu, danh tính, phân quyền theo mô hình vận hành mới, làm ở mốc 12). Các mục 4, 6, 7.1 dưới đây vẫn là bản 2 đã duyệt và đang chạy; mục 12 ghi đè phần nào khi làm ở mốc 12. Số mốc trong tệp đã đổi theo `KE-HOACH-DUNG.md` bản 3.0.
 
 **Trạng thái:** bản 2, **đã duyệt** (22/11/2026, phiên 41; phần A của mốc 11). Bản 1 đã duyệt 18/11/2026 (mốc 8). Bản 2 chỉ thay: K1 → **K1′** (mục 2, 4.2), thêm bảng `templates`, `auth_sessions`, `invites` (4.1, 4.2), mục 6.3 (tạo tài khoản đầu), mục 9.4 (chạy trên PC), K9–K10 (mục 11). Phần còn lại giữ nguyên bản 1. Mục 10 (dung lượng, chi phí) là **số nháp**; đợt 5 thay bằng số đo thật.
 **Căn cứ:**
@@ -401,7 +401,7 @@ Kết luận: số 12 GB / năm vẫn là **trần an toàn**. Số đo cho th�
 - R2, giá: https://developers.cloudflare.com/r2/pricing/
 - Workers, giá: https://developers.cloudflare.com/workers/platform/pricing/
 
-## 12. Bản 3.0: mô hình vận hành (đề nghị, làm ở mốc 12; chờ duyệt)
+## 12. Bản 3.0: mô hình vận hành (đã duyệt 24/11/2026; làm ở mốc 12)
 Căn cứ: `SPEC.md` bản 3.0 §11.3–11.6, §15, §16.0, §18, §21. Mục 12 chỉ nêu **phần khác** bản 2; phần không nêu giữ nguyên (đồng bộ bài, R2, `LiveRoom`, sao lưu, đồng ý).
 
 ### 12.1 Đổi vị trí lưu
