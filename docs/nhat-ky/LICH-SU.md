@@ -4,7 +4,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 ## Đánh giá mốc 11 và kế hoạch mốc 12 bản 1 (phiên 43, 23/11/2026; chỉ tài liệu, không code, `version` giữ `0.11.10`; chưa chạy test)
 - Đánh giá mốc 11 phần nền theo kế hoạch bản 3.0: 7,5/10 (mã 8,3, kiểm chứng 5). 5/6 tiêu chí "Hoàn thành khi" đạt bằng test `0.11.9`; sao lưu / khôi phục mới đạt trên Miniflare. Chưa đủ điều kiện đóng: test `0.11.10` chưa chạy, kiểm tay chưa có kết quả, tự quyết chờ duyệt.
-- Thử chạy test theo yêu cầu "tự kiểm tra": bị chặn vì `CLAUDE.md` cần lệnh "chạy test". Không chạy.
+- Thử chạy test theo yêu cầu "tự kiểm tra": bị chặn vì cần lệnh "chạy test". Sau lệnh "chạy test" (23/11/2026): `tsc -b` sạch; đơn vị 766/766; máy chủ 70/71; trình duyệt 662/662. Ca đỏ: `m11-quyen.test.ts` "cùng số hàng, cùng thứ tự hành động": `can.ts` nhãn "Mở bản ghi lớp (mốc 14)" lệch `KIEN-TRUC.md` bảng 7.1 đã đổi thành "(mốc 19)" khi đồng bộ bản 3.0. Không phải lỗi hành vi; chờ lệnh "code" để sửa nhãn.
 - Viết `docs/DE-XUAT-KE-HOACH-MOC-12.md` bản 1: cổng C1–C5, 8 đợt, P1–P8, T1–T4, bảng xếp lại tự quyết mốc 11 (duyệt phần nền, phần làm lại thay bằng mốc 12). Thêm dẫn chiếu ở `KE-HOACH-DUNG.md` mốc 12.
 ### Đề nghị sửa đặc tả
 - `KIEN-TRUC.md` mục 12 bổ sung B1–B7: Take note, Mẫu của tôi lên `sys` theo tài khoản, bỏ mẫu của trường; bảng `library_assets` để đọc tài nguyên chéo trường; Storyline là `library_items.kind`; `course_packs` và `CourseLock` theo `origin_id`; bảng `class_schedules`; `sessions.status` thêm `cancelled`; ánh xạ quyền thêm mốc 11 sang bảng 12.4.
