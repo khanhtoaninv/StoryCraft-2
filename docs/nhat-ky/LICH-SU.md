@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.3: cây giáo trình chung (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
+- `sys/0004_curricula.sql`: `curricula` ở `sys` theo 12.2 (`units[].lessons[].ref` = `origin_id`, `milestones` giữa / cuối kỳ sau một unit).
+- Máy chủ: `server/src/v1/curricula.ts` thay `kho.ts` (giáo trình theo trường); đường `/curricula` (xem: mọi người lớn; sửa: Học vụ, Admin thay). Lesson là tham chiếu tới dòng bài, trả kèm bản đã duyệt mới nhất (`items[ref]`, null = thiếu bài). Lesson mới chỉ gắn được mục đã duyệt; lesson cũ mà mục bị gỡ thì giữ, báo thiếu bài. Mỗi giáo trình một mốc giữa kỳ, một mốc cuối kỳ; xóa unit thì bỏ mốc của nó.
+- App: màn Giáo trình đọc / ghi qua thư viện chung; lesson hiện "Lesson n · tên", loại mục, "Thiếu bài"; Dạy (bài app, Storyline) hoặc Xem (mục ngoài app); chọn bài từ thư viện chung; ô "Mốc kỳ sau unit" và dòng mốc đứt nét. Bỏ `SchoolLib`.
+- Kiểm: `server/test/m12-giao-trinh.test.ts`, `e2e/m12-giao-trinh.spec.ts` (thay phần giáo trình của `m11-kho`).
+### Tự quyết (0.12.3; hỏi lại khi duyệt)
+- Mỗi lesson trỏ một mục (theo dữ liệu 12.2 `lessons: [{ ref }]`); ảnh phác có lesson nhiều mục thì làm sau nếu cần. Tên lesson lấy theo tên mục.
+- Gửi giáo trình không kèm `milestones` thì giữ mốc cũ.
+- Dòng lịch sử: 0.12.3 · phiên 44 · cây giáo trình chung · chưa chạy test.
+
 ## Đợt 0.12.2: thư viện chung, "Của tôi", "Của lớp", luồng duyệt (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
 - `sys/0003_library.sql`: `library_items` (bài app, Storyline B3, PDF / video / audio / HTML / link; `status` my / pending / needs_fix / approved; cột đồng bộ như `courses` cũ), `course_packs` lên `sys` (B4), `library_assets` (B2), `user_notes`, `user_templates` (B1). `sch/0004_class_files.sql`: "Của lớp".
 - Máy chủ: `server/src/v1/library.ts` thay `courses.ts` (bài ở "Của tôi" theo tài khoản; bản chụp R2 `library/<origin>/<bài>/<seq>.json`; `CourseLock` theo `origin_id`); luồng Trình duyệt → Duyệt / Đề nghị sửa (ghi chú bắt buộc) / Gỡ khỏi thư viện; Rút lại; Bản mới (`rev + 1`, thư viện dùng bản duyệt mới nhất, bản cũ vẫn đọc được); hàng chờ duyệt; thư viện chung tìm theo tên, lọc loại; tài nguyên đọc được khi đọc được mục. `libItems.ts`: mục ngoài app (P5), Storyline (đường chiếu `/sl/<mục>/<mã>/…`), Mẫu của tôi, Take note (`/me/...`), tệp "Của lớp" (`/schools/:sid/classes/:cid/files`, quyền `class.log`). Đường `lib` (người lớn đã đăng nhập, vai gộp mọi trường). Bỏ đường bài / Kho bài / mẫu / note / Storyline theo trường; giáo trình theo trường giữ tạm tới đợt 3 (bài phải là mục đã duyệt). Khôi phục trường kiểm chéo thêm tệp "Của lớp"; đường dev `r2-delete`.

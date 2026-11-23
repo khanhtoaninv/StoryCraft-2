@@ -76,15 +76,31 @@ export interface ItemInfo extends MyItem {
   entry: string | null;
 }
 
+/** Unit của giáo trình: lesson là mã dòng bài (`origin_id`) của thư viện chung (tham chiếu, không chép). */
 export interface Unit {
   id: string;
   name: string;
   lessons: string[];
 }
+/** Mốc giữa / cuối kỳ đặt sau một unit. */
+export interface Milestone {
+  kind: 'mid' | 'final';
+  after: string;
+}
+/** Bản đang dùng của một dòng bài (bản đã duyệt mới nhất); null = thiếu bài (đã gỡ khỏi thư viện). */
+export interface LessonItem {
+  id: string;
+  title: string;
+  kind: ItemKind;
+  rev: number;
+  ratio?: string;
+}
 export interface Curriculum {
   id: string;
   name: string;
   units: Unit[];
+  milestones: Milestone[];
+  items: Record<string, LessonItem | null>;
   updatedAt: number;
 }
 
@@ -180,6 +196,27 @@ export class LibApi {
       throw new Error(d?.message ?? `Lỗi ${r.status} khi tải tệp lên.`);
     }
   }
+  // ----- Cây giáo trình chung (đợt 3): Học vụ sửa, mọi người lớn xem -----
+  async curricula(): Promise<Curriculum[]> {
+    return must(await this.call<Curriculum[]>('GET', '/curricula'));
+  }
+  async createCurriculum(name: string): Promise<Curriculum> {
+    return must(await this.call<Curriculum>('POST', '/curricula', { name }));
+  }
+  async saveCurriculum(
+    c: Pick<Curriculum, 'id' | 'name' | 'units' | 'milestones'>,
+  ): Promise<Curriculum> {
+    return must(
+      await this.call<Curriculum>('PUT', `/curricula/${enc(c.id)}`, {
+        name: c.name,
+        units: c.units,
+        milestones: c.milestones,
+      }),
+    );
+  }
+  async deleteCurriculum(id: string) {
+    must(await this.call('DELETE', `/curricula/${enc(id)}`));
+  }
   async createStoryline(title: string, files: StorylineFile[]) {
     return must(
       await this.call<{ id: string; entry: string; launchUrl: string }>('POST', '/lib/items', {
@@ -188,33 +225,6 @@ export class LibApi {
         files: files.map(({ path, hash, size }) => ({ path, hash, size })),
       }),
     );
-  }
-}
-
-/** Phần theo trường: giáo trình (đợt 3 chuyển lên `sys`), tệp "Của lớp". */
-export class SchoolLib {
-  constructor(
-    readonly school: string,
-    private call: CallApi = api,
-  ) {}
-  private p = (x: string) => `/schools/${enc(this.school)}${x}`;
-
-  async curricula(): Promise<Curriculum[]> {
-    return must(await this.call<Curriculum[]>('GET', this.p('/curricula')));
-  }
-  async createCurriculum(name: string): Promise<Curriculum> {
-    return must(await this.call<Curriculum>('POST', this.p('/curricula'), { name }));
-  }
-  async saveCurriculum(c: Pick<Curriculum, 'id' | 'name' | 'units'>): Promise<Curriculum> {
-    return must(
-      await this.call<Curriculum>('PUT', this.p(`/curricula/${enc(c.id)}`), {
-        name: c.name,
-        units: c.units,
-      }),
-    );
-  }
-  async deleteCurriculum(id: string) {
-    must(await this.call('DELETE', this.p(`/curricula/${enc(id)}`)));
   }
 }
 

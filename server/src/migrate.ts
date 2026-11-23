@@ -3,6 +3,7 @@
 import sys0001 from '../migrations/sys/0001_init.sql';
 import sys0002 from '../migrations/sys/0002_roles.sql';
 import sys0003 from '../migrations/sys/0003_library.sql';
+import sys0004 from '../migrations/sys/0004_curricula.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
@@ -17,6 +18,7 @@ export const SYS_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sys0001 },
   { id: '0002_roles', sql: sys0002 },
   { id: '0003_library', sql: sys0003 },
+  { id: '0004_curricula', sql: sys0004 },
 ];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },

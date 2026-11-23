@@ -6,7 +6,7 @@ import { newId } from '../core/ids';
 import { markDone, nextRev, unlockDone } from '../core/courseLife';
 import { sameCourse, type LocalData } from '../core/localUpload';
 import { ServerCourses, type Opened } from '../core/serverCourses';
-import { LibApi, SchoolLib, ServerNotes, ServerTemplates } from '../core/serverLib';
+import { LibApi, ServerNotes, ServerTemplates } from '../core/serverLib';
 import {
   IndexedDbEventStore,
   IndexedDbNoteStorage,
@@ -71,12 +71,9 @@ const outbox = makeOutbox();
 export type Where = { kind: 'local' } | { kind: 'account'; userName: string; offline: boolean };
 let where: Where = { kind: 'local' };
 let server: ServerCourses | null = null;
-/** Thư viện chung, "Của tôi", hàng chờ duyệt của tài khoản; null = chưa đăng nhập. */
+/** Thư viện chung, "Của tôi", hàng chờ duyệt, giáo trình của tài khoản; null = chưa đăng nhập. */
 let lib: LibApi | null = null;
 export const libApi = (): LibApi | null => lib;
-/** Giáo trình theo trường của mốc 11 (đợt 3 chuyển lên thư viện chung); null = không thuộc trường nào. */
-let schoolBox: SchoolLib | null = null;
-export const schoolLib = (): SchoolLib | null => schoolBox;
 /** Mẫu của tôi trên máy chủ (theo tài khoản). */
 let serverTpl: ServerTemplates | null = null;
 export const serverTemplates = (): ServerTemplates | null => serverTpl;
@@ -180,8 +177,6 @@ function choose(me: Me | null, offline = accountOffline()) {
   const account = canAuthor(me) && pref !== 'local';
   const before = server ? `${server.school}|${notes.account}` : 'local';
   lib = me ? (lib ?? new LibApi()) : null;
-  const first = me?.schools.find((s) => s.status === 'active') ?? null;
-  if (schoolBox?.school !== first?.id) schoolBox = first ? new SchoolLib(first.id) : null;
   roles = me
     ? [
         ...new Set([

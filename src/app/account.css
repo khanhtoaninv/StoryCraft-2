@@ -339,3 +339,18 @@
   min-height: 64px;
   padding: 8px 12px;
 }
+/* Mốc giữa / cuối kỳ sau một unit (mốc 12 đợt 3): đường đứt hai bên chữ. */
+.gt-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-2) 0 0;
+  font-size: var(--ui-size-xs);
+  font-weight: 600;
+}
+.gt-mark::before,
+.gt-mark::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--ui-textMuted);
+}

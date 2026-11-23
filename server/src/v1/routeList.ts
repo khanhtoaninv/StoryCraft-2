@@ -118,11 +118,11 @@ export const ROUTES: RouteDef[] = [
   d('myTemplateDelete', 'DELETE', '/me/templates/:tid', 'lib', 'note.own'),
   d('myNoteGet', 'GET', '/me/notes/:crid', 'lib', 'note.own'),
   d('myNotePut', 'PUT', '/me/notes/:crid', 'lib', 'note.own'),
-  // Giáo trình theo trường của mốc 11 (đợt 3 chuyển lên `sys`).
-  d('curricula', 'GET', '/schools/:sid/curricula', 'school', 'school.read'),
-  d('curriculumCreate', 'POST', '/schools/:sid/curricula', 'school', 'curriculum.edit'),
-  d('curriculumPut', 'PUT', '/schools/:sid/curricula/:cuid', 'school', 'curriculum.edit'),
-  d('curriculumDelete', 'DELETE', '/schools/:sid/curricula/:cuid', 'school', 'curriculum.edit'),
+  // Cây giáo trình chung (đợt 3): Học vụ sửa; mọi người lớn đã đăng nhập xem.
+  d('curricula', 'GET', '/curricula', 'lib', 'library.read'),
+  d('curriculumCreate', 'POST', '/curricula', 'lib', 'curriculum.edit'),
+  d('curriculumPut', 'PUT', '/curricula/:cuid', 'lib', 'curriculum.edit'),
+  d('curriculumDelete', 'DELETE', '/curricula/:cuid', 'lib', 'curriculum.edit'),
   // "Của lớp" (SPEC §11.6): tệp, link riêng của lớp; giáo viên lớp (L, B) và Điều hành.
   d('classFiles', 'GET', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),
   d('classFileAdd', 'POST', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),
@@ -163,7 +163,6 @@ export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = 
   gradeDelete: { kind: 'grade', param: 'gid' },
   classDelete: { kind: 'class', param: 'cid' },
   studentDelete: { kind: 'student', param: 'stid' },
-  curriculumDelete: { kind: 'curriculum', param: 'cuid' },
   classFileDelete: { kind: 'classFile', param: 'fid' },
 };
 

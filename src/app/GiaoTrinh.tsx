@@ -1,15 +1,23 @@
-// Giáo trình của trường (SPEC §11.5; mốc 11 đợt 7): Giáo trình › Unit › bài (bài trong Kho bài). Tạo, đổi tên,
-// kéo xếp (hoặc nút lên / xuống), gỡ bài; Dạy từ giáo trình. Sửa: quản trị trường, người soạn; giáo viên
-// xem và dạy. Mỗi thay đổi ghi cả giáo trình lên máy chủ.
+// Cây giáo trình chung (SPEC §11.5 bản 3.0; mốc 12 đợt 3): Giáo trình › Unit › Lesson; lesson là tham chiếu
+// tới một dòng bài đã duyệt của thư viện chung (dùng bản duyệt mới nhất). Tạo, đổi tên, kéo xếp (hoặc nút
+// lên / xuống), gỡ bài (hỏi), đặt mốc giữa / cuối kỳ sau một unit; Dạy từ giáo trình. Học vụ sửa (Admin thay
+// khi cần); giáo viên, Điều hành xem. Mục bị gỡ khỏi thư viện thì lesson báo "Thiếu bài". Mỗi thay đổi ghi
+// cả giáo trình lên máy chủ.
 import { useEffect, useState, type DragEvent } from 'react';
 import { newId } from '../core/ids';
-import type { Curriculum, KhoItem, Unit } from '../core/serverLib';
+import {
+  KIND_NAME,
+  type Curriculum,
+  type KhoItem,
+  type Milestone,
+  type Unit,
+} from '../core/serverLib';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
-import { libApi, schoolLib } from './ctx';
-import { NeedSchool, teach } from './KhoBai';
+import { libApi } from './ctx';
+import { NeedSchool, teach, viewItem } from './KhoBai';
 
 /** Dời phần tử `from` tới vị trí `to` (chỉ số sau khi bỏ phần tử ra). */
 function move<T>(list: T[], from: number, to: number): T[] {
@@ -24,8 +32,7 @@ type Drag = { kind: 'unit'; ui: number } | { kind: 'lesson'; ui: number; li: num
 const DRAG_MIME = 'application/x-sc-curriculum';
 
 export function GiaoTrinh() {
-  const lib = schoolLib();
-  const shared = libApi();
+  const lib = libApi();
   const account = useAccount();
   const [list, setList] = useState<Curriculum[] | null>(null);
   const [kho, setKho] = useState<KhoItem[]>([]);
@@ -36,8 +43,8 @@ export function GiaoTrinh() {
   const canEdit = account.status === 'in' && (account.me.user.academic || account.me.user.sysAdmin);
 
   useEffect(() => {
-    if (!lib || !shared) return;
-    void Promise.all([lib.curricula(), shared.library()]).then(
+    if (!lib) return;
+    void Promise.all([lib.curricula(), lib.library()]).then(
       ([cs, k]) => {
         setError(null);
         setList(cs);
@@ -49,12 +56,13 @@ export function GiaoTrinh() {
         setList([]);
       },
     );
-  }, [lib, shared]);
+  }, [lib]);
 
   if (!lib) return <NeedSchool title="Giáo trình" />;
 
   const cur = list?.find((c) => c.id === openId) ?? null;
-  const byId = new Map(kho.map((k) => [k.id, k]));
+  /** Bản đang dùng của một lesson (theo mã dòng bài). */
+  const itemOf = (ref: string) => cur?.items[ref] ?? null;
 
   const run = async (fn: () => Promise<void>) => {
     try {
@@ -63,12 +71,19 @@ export function GiaoTrinh() {
       toast(`Không thực hiện được: ${(e as Error).message}`, 'error');
     }
   };
-  /** Ghi giáo trình đang mở (tên, các Unit); hiện ngay, lỗi thì trả lại bản cũ. */
-  const save = (next: Pick<Curriculum, 'name' | 'units'>) =>
+  /** Ghi giáo trình đang mở (tên, các Unit, mốc kỳ); hiện ngay, lỗi thì trả lại bản cũ. */
+  const save = (next: Pick<Curriculum, 'name' | 'units' | 'milestones'>) =>
     run(async () => {
       if (!cur || !list) return;
       const old = list;
-      setList(list.map((c) => (c.id === cur.id ? { ...c, ...next } : c)));
+      // Lesson mới thêm hiện ngay theo bài trong thư viện (máy chủ trả lại bản đầy đủ).
+      const items = { ...cur.items };
+      for (const ref of next.units.flatMap((u) => u.lessons))
+        if (!(ref in items)) {
+          const k = kho.find((x) => x.originId === ref);
+          items[ref] = k ? { id: k.id, title: k.title, kind: k.kind, rev: k.rev } : null;
+        }
+      setList(list.map((c) => (c.id === cur.id ? { ...c, ...next, items } : c)));
       try {
         const saved = await lib.saveCurriculum({ id: cur.id, ...next });
         setList((l) => l?.map((c) => (c.id === saved.id ? saved : c)) ?? l);
@@ -77,7 +92,24 @@ export function GiaoTrinh() {
         throw e;
       }
     });
-  const setUnits = (units: Unit[]) => cur && save({ name: cur.name, units });
+  const setUnits = (units: Unit[]) =>
+    cur &&
+    save({
+      name: cur.name,
+      units,
+      milestones: cur.milestones.filter((m) => units.some((u) => u.id === m.after)),
+    });
+  /** Đặt / bỏ mốc giữa hoặc cuối kỳ ngay sau unit `after`. */
+  const setMilestone = (after: string, kind: Milestone['kind'] | '') =>
+    cur &&
+    void save({
+      name: cur.name,
+      units: cur.units,
+      milestones: [
+        ...cur.milestones.filter((m) => m.after !== after && m.kind !== kind),
+        ...(kind ? [{ kind, after }] : []),
+      ],
+    });
 
   const create = () =>
     run(async () => {
@@ -99,14 +131,15 @@ export function GiaoTrinh() {
         input: { label: 'Tên giáo trình', value: cur.name },
         confirmLabel: 'Lưu',
       });
-      if (r.ok && r.value.trim()) await save({ name: r.value.trim(), units: cur.units });
+      if (r.ok && r.value.trim())
+        await save({ name: r.value.trim(), units: cur.units, milestones: cur.milestones });
     });
   const removeCur = () =>
     run(async () => {
       if (!cur) return;
       const r = await confirmDialog({
         title: `Xóa giáo trình "${cur.name}"?`,
-        body: 'Giáo trình bị xóa hẳn, không khôi phục được. Bài trong Kho bài giữ nguyên.',
+        body: 'Giáo trình bị xóa hẳn, không khôi phục được. Bài trong thư viện chung giữ nguyên.',
         confirmLabel: 'Xóa',
         danger: true,
       });
@@ -144,7 +177,7 @@ export function GiaoTrinh() {
       const u = cur.units[ui];
       const r = await confirmDialog({
         title: `Xóa Unit "${u.name}"?`,
-        body: `Unit và ${u.lessons.length} bài trong đó bị gỡ khỏi giáo trình. Bài trong Kho bài giữ nguyên.`,
+        body: `Unit và ${u.lessons.length} bài trong đó bị gỡ khỏi giáo trình. Bài trong thư viện chung giữ nguyên.`,
         confirmLabel: 'Xóa',
         danger: true,
       });
@@ -159,8 +192,8 @@ export function GiaoTrinh() {
       if (!cur) return;
       const id = cur.units[ui].lessons[li];
       const r = await confirmDialog({
-        title: `Gỡ "${byId.get(id)?.title ?? 'bài'}" khỏi Unit?`,
-        body: 'Chỉ gỡ khỏi giáo trình; bài vẫn ở Kho bài.',
+        title: `Gỡ "${itemOf(id)?.title ?? 'bài'}" khỏi Unit?`,
+        body: 'Chỉ gỡ khỏi giáo trình; bài vẫn ở thư viện chung.',
         confirmLabel: 'Gỡ',
         danger: true,
       });
@@ -234,7 +267,7 @@ export function GiaoTrinh() {
         </p>
         <span className="acc-actions">
           <a className="ui-btn ui-btn--line" href="#/kho">
-            Kho bài
+            Thư viện chung
           </a>
           {canEdit && (
             <button type="button" className="ui-btn ui-btn--primary" onClick={() => void create()}>
@@ -337,7 +370,7 @@ export function GiaoTrinh() {
               </div>
               <ol className="acc-list">
                 {u.lessons.map((id, li) => {
-                  const it = byId.get(id);
+                  const it = itemOf(id);
                   return (
                     <li
                       key={`${id}-${li}`}
@@ -348,10 +381,19 @@ export function GiaoTrinh() {
                       {...dropLesson(ui, li)}
                     >
                       <span>
-                        <b>{it?.title ?? 'Bài đang mở khóa hoặc đã xóa'}</b>
-                        {it && (
+                        <b>
+                          Lesson {li + 1} · {it?.title ?? 'Thiếu bài'}
+                        </b>
+                        {it ? (
                           <span className="acc-muted">
-                            {it.kind === 'storyline' ? ' · Storyline' : ` · bản ${it.rev}`}
+                            {' · '}
+                            {KIND_NAME[it.kind]}
+                            {it.kind === 'course' ? ` · bản ${it.rev}` : ''}
+                          </span>
+                        ) : (
+                          <span className="acc-warn" data-testid="gt-missing">
+                            {' '}
+                            · bài đã gỡ khỏi thư viện chung
                           </span>
                         )}
                       </span>
@@ -360,10 +402,15 @@ export function GiaoTrinh() {
                           type="button"
                           className="ui-btn ui-btn--line"
                           disabled={!it}
-                          title={it ? undefined : 'Bài không có trong Kho bài (chưa Hoàn thành)'}
-                          onClick={() => it && teach(it)}
+                          title={it ? undefined : 'Bài không còn trong thư viện chung'}
+                          onClick={() =>
+                            it &&
+                            (it.kind === 'course' || it.kind === 'storyline'
+                              ? teach(it)
+                              : void viewItem(it.id))
+                          }
                         >
-                          Dạy
+                          {it && it.kind !== 'course' && it.kind !== 'storyline' ? 'Xem' : 'Dạy'}
                         </button>
                         {canEdit && (
                           <>
@@ -400,16 +447,38 @@ export function GiaoTrinh() {
                     value=""
                     onChange={(e) => addLesson(ui, e.target.value)}
                   >
-                    <option value="">Chọn bài trong Kho bài…</option>
+                    <option value="">Chọn từ thư viện chung…</option>
                     {kho.map((k) => (
-                      <option key={k.id} value={k.id}>
-                        {k.title}
-                        {k.kind === 'storyline' ? ' (Storyline)' : ` (bản ${k.rev})`}
+                      <option key={k.id} value={k.originId ?? k.id}>
+                        {k.title} ({KIND_NAME[k.kind]}
+                        {k.kind === 'course' ? `, bản ${k.rev}` : ''})
                       </option>
                     ))}
                   </select>
                 </label>
               )}
+              {canEdit ? (
+                <label className="acc-inline">
+                  <span className="acc-muted">Mốc sau {u.name}</span>
+                  <select
+                    className="ui-input"
+                    aria-label={`Mốc kỳ sau ${u.name}`}
+                    value={cur.milestones.find((m) => m.after === u.id)?.kind ?? ''}
+                    onChange={(e) => setMilestone(u.id, e.target.value as Milestone['kind'] | '')}
+                  >
+                    <option value="">Không có mốc</option>
+                    <option value="mid">Mốc giữa kỳ</option>
+                    <option value="final">Mốc cuối kỳ</option>
+                  </select>
+                </label>
+              ) : null}
+              {cur.milestones
+                .filter((m) => m.after === u.id)
+                .map((m) => (
+                  <p key={m.kind} className="gt-mark" data-testid="gt-milestone">
+                    {m.kind === 'mid' ? 'Mốc giữa kỳ' : 'Mốc cuối kỳ'} (sau {u.name})
+                  </p>
+                ))}
             </div>
           ))}
         </section>

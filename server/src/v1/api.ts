@@ -33,7 +33,7 @@ import {
   toResponse,
 } from './http';
 import { CONSENT_H, logAccess, studentActor } from './consent';
-import { KHO_H } from './kho';
+import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
@@ -1166,7 +1166,7 @@ const H: Record<string, Handler> = {
   ...LIB_FLOW_H,
   ...LIB_ITEM_H,
   ...LIB_DEV_H,
-  ...KHO_H,
+  ...CURRICULUM_H,
   ...CONSENT_H,
   ...OPS_H,
 };

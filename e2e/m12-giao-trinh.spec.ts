@@ -1,0 +1,105 @@
+// Mốc 12 đợt 3: cây giáo trình chung (thay phần Giáo trình theo trường của `m11-kho.spec.ts`). Học vụ tạo
+// giáo trình, thêm Unit, gắn bài đã duyệt từ thư viện chung, xếp lại, gỡ bài (hỏi), đặt mốc giữa kỳ; giáo
+// viên chỉ xem và Dạy; bài bị gỡ khỏi thư viện thì lesson báo thiếu bài.
+/* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
+import { readFileSync } from 'node:fs';
+import { expect, test } from './fixtures';
+import { as, freshSchool, loginPage } from './m11Kit';
+
+const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
+const ACADEMIC = 'hocvu@thu.local';
+const uid = () => Math.random().toString(36).slice(2, 8);
+
+/** Bài của `email` đã được Học vụ duyệt vào thư viện chung (qua API). */
+async function approvedCourse(email: string, id: string, title: string) {
+  const c = await as(email);
+  await c.put(`/lib/courses/${id}`, {
+    client: 'e2e',
+    course: { ...SAMPLE, id, title, status: 'draft', doneAt: null },
+  });
+  await c.post(`/lib/items/${id}/submit`, { client: 'e2e' });
+  await c.dispose();
+  const hv = await as(ACADEMIC);
+  await hv.post(`/lib/items/${id}/review`, { decision: 'approve' });
+  await hv.dispose();
+}
+
+test('Học vụ: tạo giáo trình, thêm Unit và bài từ thư viện chung, xếp lại, gỡ bài (hỏi), mốc giữa kỳ; giáo viên chỉ xem và Dạy', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  const tag = uid();
+  const c1 = `c_gt1_${tag}`;
+  const c2 = `c_gt2_${tag}`;
+  await approvedCourse(s.teacher.email, c1, `Bài một ${tag}`);
+  await approvedCourse(s.teacher.email, c2, `Bài hai ${tag}`);
+  const name = `Tiếng Anh 3 ${tag}`;
+  await loginPage(page, ACADEMIC);
+  await page.goto('/#/giao-trinh');
+  await page.getByRole('button', { name: 'Giáo trình mới…' }).click();
+  await page.getByRole('alertdialog').getByRole('textbox').fill(name);
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo' }).click();
+  await expect(page.getByTestId('gt')).toContainText(name);
+  await page.getByRole('button', { name: 'Thêm Unit…' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Thêm' }).click();
+  await expect(page.getByTestId('gt-unit')).toHaveCount(1);
+  const unit = page.getByTestId('gt-unit').first();
+  await unit.getByLabel('Thêm bài vào Unit 1').selectOption(c1);
+  await expect(unit.getByTestId('gt-lesson')).toHaveCount(1);
+  await unit.getByLabel('Thêm bài vào Unit 1').selectOption(c2);
+  await expect(unit.getByTestId('gt-lesson')).toHaveCount(2);
+  await unit.getByRole('button', { name: `Đưa Bài hai ${tag} lên` }).click();
+  await expect(unit.getByTestId('gt-lesson').first()).toContainText(`Bài hai ${tag}`);
+  // Gỡ bài luôn hỏi; Thôi thì giữ.
+  await unit.getByRole('button', { name: `Gỡ Bài một ${tag} khỏi Unit 1` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Thôi' }).click();
+  await expect(unit.getByTestId('gt-lesson')).toHaveCount(2);
+  await unit.getByRole('button', { name: `Gỡ Bài một ${tag} khỏi Unit 1` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Gỡ' }).click();
+  await expect(unit.getByTestId('gt-lesson')).toHaveCount(1);
+  // Mốc giữa kỳ sau Unit 1.
+  await unit.getByLabel('Mốc kỳ sau Unit 1').selectOption('mid');
+  await expect(unit.getByTestId('gt-milestone')).toContainText('Mốc giữa kỳ (sau Unit 1)');
+  // Đã lưu lên máy chủ.
+  const hv = await as(ACADEMIC);
+  await expect
+    .poll(async () => {
+      const cu = ((await hv.get('/curricula')) as any[]).find((x) => x.name === name);
+      return [cu?.units[0]?.lessons, cu?.milestones];
+    })
+    .toEqual([[c2], [{ kind: 'mid', after: expect.any(String) }]]);
+  await hv.dispose();
+  // Giáo viên: thấy giáo trình, không có nút sửa, Dạy được.
+  await page.context().clearCookies();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/giao-trinh');
+  await page.getByTestId('gt-tab').filter({ hasText: name }).click();
+  await expect(page.getByTestId('gt')).toContainText(name);
+  await expect(page.getByRole('button', { name: 'Thêm Unit…' })).toHaveCount(0);
+  await expect(page.getByTestId('gt-milestone')).toContainText('Mốc giữa kỳ');
+  await page.getByTestId('gt-lesson').getByRole('button', { name: 'Dạy' }).click();
+  await expect(page.getByTestId('player')).toBeVisible();
+});
+
+test('bài bị gỡ khỏi thư viện: lesson báo thiếu bài, không lỗi', async ({ page }) => {
+  const s = await freshSchool();
+  const tag = uid();
+  const id = `c_gt3_${tag}`;
+  await approvedCourse(s.teacher.email, id, `Bài sẽ gỡ ${tag}`);
+  const name = `Movers ${tag}`;
+  const hv = await as(ACADEMIC);
+  const cu = await hv.post('/curricula', { name });
+  await hv.put(`/curricula/${cu.id}`, {
+    name,
+    units: [{ id: 'u1', name: 'Unit 1', lessons: [id] }],
+  });
+  await hv.post(`/lib/items/${id}/review`, { decision: 'unpublish', note: 'Sai ảnh' });
+  await hv.dispose();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/giao-trinh');
+  await page.getByTestId('gt-tab').filter({ hasText: name }).click();
+  const lesson = page.getByTestId('gt-lesson');
+  await expect(lesson).toContainText('Thiếu bài');
+  await expect(lesson.getByTestId('gt-missing')).toBeVisible();
+  await expect(lesson.getByRole('button', { name: 'Dạy' })).toBeDisabled();
+});
