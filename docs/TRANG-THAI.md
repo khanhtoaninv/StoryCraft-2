@@ -32,4 +32,4 @@
 - Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–42 chưa so rev.
 
 ## Git
-- Nhánh `claude/prepare-test-doc-milestone-11-5kka40`: các commit phiên 42 (`ee62515` mã 0.11.10, `7e1c0d3` kế hoạch kiểm tay, sửa đặc tả 3.0 và cập nhật tài liệu) **chưa đẩy**; đẩy và gộp `main` khi người dùng nói "đẩy git" hoặc "đóng phiên".
+- Phiên 42 đã đóng: nhánh `claude/prepare-test-doc-milestone-11-5kka40` đẩy và gộp vào `main` (gồm `0.11.10`, kế hoạch kiểm tay, đặc tả 3.0 và tài liệu đồng bộ). Phiên sau mở từ `main`.
