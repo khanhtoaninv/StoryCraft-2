@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.11.9` (mốc 11 đợt 1–9). Chạy test `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
+- **Phiên bản app:** `0.11.10` (mốc 11 đợt 1–9 + sửa 2 lỗi tự kiểm, chưa chạy test). Test `0.11.9` (22/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
 - **Mốc:** 0–10 xong. **Mốc 11:** đợt 1–9 đã code (`0.11.1`, `0.11.4`, `0.11.6`, `0.11.8`, `0.11.9`). Kế hoạch `docs/DE-XUAT-KE-HOACH-MOC-11.md` bản 2, `KIEN-TRUC.md` bản 2 (đã duyệt). `SPEC.md` bản 2.9.
 - **Việc gần nhất (phiên 41):** đợt 1–7 (API v1, đăng nhập, quản trị trường, học sinh, bài giảng trên máy chủ, mất mạng, R2, Kho bài, Giáo trình, Mẫu, Take note, Storyline). Đợt 8 + 9 `0.11.9`: màn "Đưa dữ liệu trên máy lên tài khoản" (`#/dua-len`), Đồng ý theo lớp (thiếu đồng ý tương tác → `actor = anon`), nhật ký truy cập; môi trường `[env.thu]` / `[env.that]`, sao lưu hằng tuần (R2 `backup/` + bucket dự phòng), khôi phục một trường (bảo trì → nạp → kiểm chéo R2), lệnh `npm run van-hanh`. Chi tiết: `LICH-SU.md` "Đợt 0.11.9", "Đợt 0.11.8", "Đợt 0.11.6", "Đợt 0.11.1–0.11.4"; vận hành `docs/VAN-HANH.md`.
 

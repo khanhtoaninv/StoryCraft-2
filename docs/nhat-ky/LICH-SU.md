@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.11.10: sửa hai lỗi tìm thấy khi tự kiểm mốc 11 (phiên 42, 23/11/2026; lệnh "code sửa cả hai lỗi"; ĐÃ CODE; CHƯA CHẠY TEST)
+Nguồn: tự kiểm bằng code và ảnh chụp (đơn vị 766/766, máy chủ 69/71, trình duyệt mốc 11 36/36) ngày 23/11/2026.
+- **Lỗi 1 (kiểm máy chủ `m11-quyen` đỏ 2 ca):** commit `6919809` thêm hàng "Xem trạng thái đồng ý (`consent.status`)" vào bảng 7.1 của `KIEN-TRUC.md` nhưng `can.ts` giữ quyền này ở `EXTRA`. Đã đưa `consent.status` vào `Action` và `PERMS` (đúng thứ tự bảng, ô `none, T, none, L, none`), bỏ khỏi `EXTRA`; `m11-quyen.test.ts` hiểu thêm hai ô chữ "T (kèm bằng chứng)", "L (chỉ có / không)". Quyền thật không đổi.
+- **Lỗi 2 (mục D8, màn học sinh bị cắt ở 390 px):** `base.css` đặt `min-width: 1024px` cho `body` (cửa sổ tối thiểu của trình soạn, SPEC §8.1) nên màn `#/hoc` rộng 1024 px, nội dung ở giữa bị cắt. Thêm `body:has(.learn) { min-width: 0 }` ở `src/learn/learn.css`. Trình soạn không đổi.
+- **Tự quyết:** dùng `:has()` thay vì thêm lớp bằng mã (một dòng CSS, trình duyệt hiện đại đều hỗ trợ). Hỏi lại khi duyệt mốc.
+- Dòng lịch sử: 0.11.10 · phiên 42 · sửa quyền `consent.status` trong PERMS và bố cục màn học sinh trên điện thoại · chưa chạy test.
+
 ## Đợt 0.11.9: mốc 11 đợt 8 + 9, đưa dữ liệu lên, Đồng ý, nhật ký truy cập, môi trường, sao lưu, khôi phục (phiên 41, 22/11/2026; lệnh "Code đợt 8 và 9"; ĐÃ CODE; ĐÃ CHẠY TEST (đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662); `tsc -b`, `eslint`, `prettier`, `vite build`, gói Worker (`wrangler deploy --dry-run`, cả `--env thu`, `--env that`) sạch)
 Nguồn: `DE-XUAT-KE-HOACH-MOC-11.md` bản 2 đợt 8, 9; SPEC §11.1, §20; `KIEN-TRUC.md` 4.2, 7.1, 7.3, 7.4, 9. Số phiên bản: một lệnh "code" cho cả hai đợt nên một số `0.11.9` (kế hoạch ghi đợt 8 = `0.11.8`, đợt 9 = `0.11.9`).
 - **Máy chủ đợt 8:** `server/src/v1/consent.ts`: `GET classes/:cid/consents` (quyền thêm `consent.status`: quản trị trường kèm bằng chứng, giáo viên lớp chỉ có / không), `POST consents` (`consent.record`, theo lớp hoặc vài học sinh, bằng chứng bắt buộc), `GET access-log` (`accesslog.view`). `learnJoin`, `learnSession` trả `actor` (mã học sinh hoặc `anon`). Nhật ký truy cập theo bảng `LOGGED` ở `routeList.ts` (in thẻ / đặt lại PIN, các đường xóa), ghi sau khi làm xong. Luật thuần `src/core/consentRules.ts` dùng chung với app.

@@ -1,3 +1,7 @@
+/* Màn học sinh chạy trên điện thoại: bỏ cửa sổ tối thiểu 1024 px của trình soạn (SPEC §8.1). */
+body:has(.learn) {
+  min-width: 0;
+}
 /* Màn học sinh vào lớp (mốc 11 đợt 4). Lớp UI của app: chỉ dùng token UI (SPEC §1.2, §9). */
 .learn {
   min-height: 100vh;

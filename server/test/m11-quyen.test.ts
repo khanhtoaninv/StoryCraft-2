@@ -30,6 +30,8 @@ function cellCode(text: string): Cell | string {
   if (text === 'L') return 'L';
   if (text === 'M') return 'M';
   if (text === 'T (ghi nhật ký)') return 'T_log';
+  if (text.startsWith('T (kèm bằng chứng')) return 'T';
+  if (text.startsWith('L (chỉ có')) return 'L';
   if (text.startsWith('T, theo quy trình trường')) return 'T_proc';
   if (text.startsWith('Chỉ số ẩn danh')) return 'anon';
   if (text.startsWith('Buổi của lớp mình')) return 'live';
