@@ -6,7 +6,7 @@
 
 | # | Điều kiện | Trạng thái | Ai làm |
 |---|---|---|---|
-| C1 | Bộ test chạy trên `0.11.10` xanh (đơn vị, máy chủ, trình duyệt) | **Chưa chạy.** Bản `0.11.9` xanh (766, 71, 662); khi tự kiểm, `m11-quyen` đỏ 2/71, đã sửa ở `0.11.10` | Lệnh "chạy test" |
+| C1 | Bộ test chạy trên `0.11.10` xanh (đơn vị, máy chủ, trình duyệt) | **Xong (23/11/2026):** `0.11.11` xanh 766/766, 71/71, 662/662 | — |
 | C2 | Kiểm tay phần nền mốc 11 (`KIEM-TAY-MOC-11.md` mục A, E, G, H, I, J, L) | Chưa có kết quả nào | Người dùng (hoặc ghi rõ "bỏ qua, kiểm cùng mốc 12") |
 | C3 | Duyệt / xếp lại các tự quyết mốc 11 (mục 6 dưới đây) | Chờ duyệt | Người dùng |
 | C4 | Cloudflare thật (Q8): dời, không chặn mốc 12 (theo T8 mốc 11 và SPEC §15) | Đề nghị dời | Người dùng chốt |
