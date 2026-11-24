@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.10: sửa giáo trình mới tạo bị mất khi danh sách tải chậm (phiên 46, 24/11/2026; lệnh "code" sau điều tra ca đỏ; ĐÃ CODE; ĐÃ CHẠY TEST: máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần đầu đỏ 1 ca chưa rõ tên, chạy lại đạt); `tsc -b`, eslint, prettier sạch)
+- Bối cảnh: chạy test `0.12.9` thì `m12-giao-trinh.spec.ts:27` đỏ một lần (30 s); chạy 7 tệp `m12-*` song song lặp 3 lần thì đỏ lại (dòng 42, không thấy khung `gt`).
+- Nguyên nhân: `src/app/GiaoTrinh.tsx`: lần tải danh sách ban đầu `setList(cs)` ghi đè danh sách; giáo trình vừa tạo (`create`) trong lúc đang tải mà danh sách chụp trước khi tạo về muộn thì bị mất, `cur` null nên không vẽ `gt`.
+- Sửa: lần tải ban đầu gộp vào danh sách hiện có (giữ giáo trình mới tạo chưa có trong bản tải).
+- Kiểm: `e2e/m12-giao-trinh.spec.ts` ca mới "tạo giáo trình khi danh sách còn đang tải chậm" (giữ phản hồi `GET /curricula` 2,5 s sau khi chụp): đỏ khi bỏ bản sửa, xanh khi có. Nút "Giáo trình mới…" vẫn hiện trước khi tải xong (giữ nguyên).
+- Chưa rõ: lần đỏ 30 s ở dòng 39 (không thấy nút "Giáo trình mới…") có cùng gốc không; chưa tái hiện được.
+- Dòng lịch sử: 0.12.10 · phiên 46 · sửa mất giáo trình mới khi tải chậm.
+
+## Đợt 0.12.9: sửa thanh điều khiển audio của nút loa không rê chuột vào được (phiên 46, 24/11/2026; lệnh "code"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, eslint, prettier sạch)
+- Lỗi (người dùng báo, đã dựng lại bằng trình duyệt thật): nút loa của khối Hình / Text đang phát; chuột đi từ nút sang thanh thì thanh biến mất sau 120 ms, không bấm được Tạm dừng / Nghe lại / Script / thanh thời gian. Nguyên nhân: `pointerleave` gốc của nút hẹn giờ ẩn, còn `onPointerEnter` của React trên thanh (vẽ qua portal) chạy trước đó nên không hủy được hẹn giờ.
+- `src/lecture/AudioBadge.tsx` (`TopCtl`): thanh dùng `pointerenter` / `pointerleave` gốc; `leave` của nút bỏ qua khi chuột đi vào thanh, `leave` của thanh bỏ qua khi chuột quay lại nút.
+- Kiểm: `e2e/audio-tren.spec.ts` thêm ca rê từ nút sang thanh, chờ 400 ms, bấm Tạm dừng. `e2e/m2-editor.spec.ts` "Ctrl C / V / D / X": đọc vị trí bản dán / bản nhân bằng `expect.poll` (nghi chập chờn do đọc một lần khi chạy song song; chưa xác nhận).
+- Dòng lịch sử: 0.12.9 · phiên 46 · sửa hover thanh audio nút loa; làm ổn định ca m2-editor · chưa chạy test.
+
 ## Đợt 0.12.8: chuyển dữ liệu mốc 11 và kiểm tay mốc 12 (phiên 45, 24/11/2026; lệnh "code đợt 8"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 781/781, máy chủ 110/110, trình duyệt 673/674 (ca `m2-editor` chập chờn, riêng 3/3); `tsc -b`, eslint, prettier sạch)
 - `sch/0007_m11_cleanup.sql` (tự chạy khi kho trường khởi động): giáo viên thứ hai trở đi của lớp (`class_teachers`) ghi thành người dạy thay ở buổi cũ họ đã dạy (hạn 3 ngày từ lúc kết thúc, buổi cũ đã hết hạn); buổi cũ còn mở không có mã buổi → `done`; bỏ bảng `class_teachers`; dựng lại `classes` bỏ cột `join_code`. `sys/0006_m11_convert.sql`: bỏ mã lớp ở `join_codes` (dòng không có `session_id`); bảng `m11_moves` (dòng nào đã chép, thành mã nào), `m11_convert` (báo cáo từng trường).
 - `server/src/v1/convert.ts`: lệnh chuyển chéo kho (Admin `POST /sys/convert`, `GET /sys/convert` xem báo cáo; nút "Chuyển dữ liệu…" ở màn Hệ thống; `npm run van-hanh -- chuyen`). Có trường chưa chuyển thì sao lưu trước. Bài app: nội dung đầy đủ (bản chụp cũ + gói sau đó) ghi thành bản chụp mới ở `library/…`; Hoàn thành → `approved` (P7), nháp → `my` của chủ bài; Thùng rác giữ ngày bỏ; tài nguyên `r2:` ghi `library_assets`. Storyline → mục `storyline` đã duyệt (mã chiếu giữ). Giáo trình → `sys.curricula`, lesson mã bài → `{ ref: origin }`. Mẫu (của tôi, của trường) → "Mẫu của tôi" của chủ mẫu (B1); Take note → `user_notes`. Mã trùng với `sys` (cùng bài nhập ở hai trường) thì lấy mã mới. Báo cáo số dòng trước (kho trường) / sau (đã có ở `sys`) theo bảng; chạy lại không chép lần hai.

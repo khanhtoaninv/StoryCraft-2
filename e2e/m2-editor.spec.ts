@@ -199,15 +199,19 @@ test('Ctrl C / V / D / X chạy đúng', async ({ page }) => {
   await page.keyboard.press('Control+c');
   await page.keyboard.press('Control+v');
   await expect.poll(async () => (await objs(page)).length).toBe(2);
-  let list = await objs(page);
-  expect(list[1]).toMatchObject({ x: 320, y: 320, name: 'A' });
+  // Chờ vị trí ổn định (không đọc một lần): khi cả bộ chạy song song, dán / nhân bản có thể chậm một nhịp.
+  await expect
+    .poll(async () => (await objs(page))[1], { message: 'bản dán' })
+    .toMatchObject({ x: 320, y: 320, name: 'A' });
+  const list = await objs(page);
   expect(list[1].id).not.toBe(list[0].id);
-  expect((await state(page)).sel).toEqual([list[1].id]);
+  await expect.poll(async () => (await state(page)).sel).toEqual([list[1].id]);
 
   await page.keyboard.press('Control+d');
-  list = await objs(page);
-  expect(list).toHaveLength(3);
-  expect(list[2]).toMatchObject({ x: 340, y: 340 });
+  await expect.poll(async () => (await objs(page)).length).toBe(3);
+  await expect
+    .poll(async () => (await objs(page))[2], { message: 'bản nhân' })
+    .toMatchObject({ x: 340, y: 340 });
 
   // Cắt: gốc vào Trash, không hỏi; dán lần đầu đúng vị trí cũ.
   await page.keyboard.press('Control+x');
@@ -216,7 +220,7 @@ test('Ctrl C / V / D / X chạy đúng', async ({ page }) => {
   expect(await trash(page)).toHaveLength(1);
   await page.keyboard.press('Control+v');
   await expect.poll(async () => (await objs(page)).length).toBe(3);
-  expect((await objs(page))[2]).toMatchObject({ x: 340, y: 340 });
+  await expect.poll(async () => (await objs(page))[2]).toMatchObject({ x: 340, y: 340 });
 });
 
 test('cắt rồi dán sang slide khác giữ đúng vị trí', async ({ page }) => {

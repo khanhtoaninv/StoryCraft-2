@@ -84,6 +84,29 @@ test('Học vụ: tạo giáo trình, thêm Unit và bài từ thư viện chung
   await expect(page.getByTestId('player')).toBeVisible();
 });
 
+test('tạo giáo trình khi danh sách còn đang tải chậm: giáo trình mới không bị mất', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  const name = `Chậm ${uid()}`;
+  await loginPage(page, ACADEMIC);
+  // Trả danh sách giáo trình trễ (như máy chủ chậm khi chạy song song): danh sách về sau lúc tạo xong.
+  await page.route('**/api/v1/curricula', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const res = await route.fetch(); // chụp danh sách (chưa có giáo trình mới) rồi giữ lại giao muộn
+    await new Promise((r) => setTimeout(r, 2500));
+    await route.fulfill({ response: res });
+  });
+  await page.goto('/#/giao-trinh');
+  await page.getByRole('button', { name: 'Giáo trình mới…' }).click();
+  await page.getByRole('alertdialog').getByRole('textbox').fill(name);
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo' }).click();
+  await expect(page.getByTestId('gt')).toContainText(name);
+  await page.waitForTimeout(3500); // đợi danh sách tải chậm về
+  await expect(page.getByTestId('gt')).toContainText(name);
+  void s;
+});
+
 test('bài bị gỡ khỏi thư viện: lesson báo thiếu bài, không lỗi', async ({ page }) => {
   const s = await freshSchool();
   const tag = uid();

@@ -92,7 +92,12 @@ function TopCtl({
   useEffect(() => {
     if (!anchor) return;
     const enter = () => hold(true);
-    const leave = () => hold(false);
+    // Chuột đi từ nút sang chính thanh (vẽ qua portal, nằm ngoài nút theo DOM) thì không ẩn.
+    const leave = (e: Event) => {
+      const to = (e as PointerEvent).relatedTarget as Node | null;
+      if (to && barRef.current?.contains(to)) return;
+      hold(false);
+    };
     const on = (e: Event) => setFocus((e.target as HTMLElement).matches(':focus-visible'));
     const off = () => setFocus(false);
     const host = anchor.closest<HTMLElement>('.lt-badge--btn') ?? anchor;
@@ -150,6 +155,26 @@ function TopCtl({
     ro.observe(bar);
     return () => ro.disconnect();
   }, [show, frame]);
+  // Rê chuột trên chính thanh: dùng sự kiện gốc (thứ tự `pointerleave` của nút và `pointerenter` của thanh
+  // không đổi), không dùng `onPointerEnter` của React (xử lý sớm hơn `pointerleave` gốc của nút, nên
+  // không hủy được hẹn giờ ẩn do nút đặt sau đó).
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!show || !bar) return;
+    const enter = () => hold(true);
+    const leave = (e: PointerEvent) => {
+      const to = e.relatedTarget as Node | null;
+      const host = anchor?.closest<HTMLElement>('.lt-badge--btn') ?? anchor;
+      if (to && host?.contains(to)) return;
+      hold(false);
+    };
+    bar.addEventListener('pointerenter', enter);
+    bar.addEventListener('pointerleave', leave);
+    return () => {
+      bar.removeEventListener('pointerenter', enter);
+      bar.removeEventListener('pointerleave', leave);
+    };
+  }, [show, anchor, hold]);
   if (!show || !frame) return null;
   return createPortal(
     <div
@@ -163,8 +188,6 @@ function TopCtl({
         visibility: 'hidden',
         fontSize: 16 * (size / 44),
       }}
-      onPointerEnter={() => hold(true)}
-      onPointerLeave={() => hold(false)}
       {...stopEvents}
     >
       {children}

@@ -1,4 +1,4 @@
-# Kế hoạch kiểm tay mốc 12 (bản `0.12.8`)
+# Kế hoạch kiểm tay mốc 12 (bản `0.12.10`)
 
 > Mục đích: người dùng tự kiểm những gì test tự động không thấy được (cảm giác dùng, bố cục, thao tác thật trên hai trình duyệt, in thẻ, webcam). Ghi vào cột "Kết quả": Đạt / Lỗi (kèm mô tả) / Không rõ.
 > Gồm cả **phần nền mốc 11 còn đúng** (C2 của kế hoạch mốc 12: mục A, E, G, H, I, J, L của `KIEM-TAY-MOC-11.md`), viết lại theo vai trò bản 3.0 ở mục N dưới đây.
@@ -12,7 +12,7 @@
    - Admin `admin@thu.local`; Học vụ `hocvu@thu.local`.
    - Trường Thử A: `qt-a@thu.local` (Điều hành), `gv-a@thu.local` (giáo viên, chủ nhiệm 3A), `soan-a@thu.local` (giáo viên hai). Trường B: tương tự `-b`.
    - Lớp 3A: 5 học sinh, PIN `1234`, `2345`, `3456`, `4567`, `5678`. Không còn mã lớp: học sinh vào bằng **mã buổi** khi giáo viên bắt đầu buổi.
-4. Cửa sổ 3: `npm run dev`, mở địa chỉ app. Đối chiếu số bản `0.12.8` ở thanh trên.
+4. Cửa sổ 3: `npm run dev`, mở địa chỉ app. Đối chiếu số bản `0.12.10` ở thanh trên.
 5. Chuẩn bị: hai trình duyệt (hoặc một thường + một ẩn danh); tệp Excel học sinh (cột Họ tên, Ngày sinh, Phụ huynh, Điện thoại, Lớp; thêm một dòng trùng họ tên + ngày sinh); tệp Excel lịch lớp (tải tệp mẫu ở thẻ "Nhập từ Excel"); một zip Storyline thật; một PDF; webcam; máy in hoặc "In ra PDF".
 
 ## A. Vai trò và màn Hệ thống (đợt 1)
