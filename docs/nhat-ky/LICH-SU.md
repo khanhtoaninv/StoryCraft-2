@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.10: sửa giáo trình mới tạo bị mất khi danh sách tải chậm (phiên 46, 24/11/2026; lệnh "code" sau điều tra ca đỏ; ĐÃ CODE; ĐÃ CHẠY CA MỚI; `tsc -b`, eslint, prettier sạch)
+## Đợt 0.12.10: sửa giáo trình mới tạo bị mất khi danh sách tải chậm (phiên 46, 24/11/2026; lệnh "code" sau điều tra ca đỏ; ĐÃ CODE; ĐÃ CHẠY TEST: máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần đầu đỏ 1 ca chưa rõ tên, chạy lại đạt); `tsc -b`, eslint, prettier sạch)
 - Bối cảnh: chạy test `0.12.9` thì `m12-giao-trinh.spec.ts:27` đỏ một lần (30 s); chạy 7 tệp `m12-*` song song lặp 3 lần thì đỏ lại (dòng 42, không thấy khung `gt`).
 - Nguyên nhân: `src/app/GiaoTrinh.tsx`: lần tải danh sách ban đầu `setList(cs)` ghi đè danh sách; giáo trình vừa tạo (`create`) trong lúc đang tải mà danh sách chụp trước khi tạo về muộn thì bị mất, `cur` null nên không vẽ `gt`.
 - Sửa: lần tải ban đầu gộp vào danh sách hiện có (giữ giáo trình mới tạo chưa có trong bản tải).
