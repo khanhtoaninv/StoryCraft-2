@@ -79,7 +79,7 @@ export async function openLive(c: V1, school: string, classId: string): Promise<
 }
 
 export async function seed(srv: Server): Promise<Seed> {
-  const r = await new V1(srv.base).post('/dev/seed');
+  const r = await new V1(srv.base).post('/dev/seed', { second: true });
   if (r.status !== 200) throw new Error(`Nạp dữ liệu thử lỗi: ${r.text}`);
   return r.data;
 }

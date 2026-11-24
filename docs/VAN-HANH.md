@@ -9,7 +9,7 @@ Cần Node 22 trở lên. Không cần tài khoản Cloudflare, khóa API hay m�
 2. `npm run dev:server`: máy chủ ở `http://127.0.0.1:8787`. D1 `sys`, kho SQLite của từng trường (Durable Object `SchoolDb`) và R2 chạy giả lập; dữ liệu lưu ở `.wrangler/state` (xóa thư mục này là về trắng).
 3. `npm run seed:server`: nạp dữ liệu thử, in ra màn hình:
    - quản trị hệ thống `admin@thu.local`;
-   - Trường Thử A, B: `qt-a@thu.local` (quản trị trường), `soan-a@thu.local` (người soạn), `gv-a@thu.local` (giáo viên); tương tự `-b`;
+   - Trường Thử A, B: `qt-a@thu.local` (quản trị trường), `gv-a@thu.local` (giáo viên); tương tự `-b`;
    - mật khẩu chung `matkhau123`;
    - lớp 3A, mã lớp `311111` (A) / `322222` (B), 5 học sinh, PIN `1234`, `2345`, `3456`, `4567`, `5678`.
 4. `npm run dev`: mở app, bấm "Đăng nhập". App gọi `/api`, Vite chuyển sang máy chủ ở bước 2.

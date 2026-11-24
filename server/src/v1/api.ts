@@ -1514,7 +1514,7 @@ const BASE_H: Record<string, Handler> = {
 
   // ----- chỉ trên máy (DEV_TOOLS=1) -----
 
-  devSeed: async (c) => seed(c.env),
+  devSeed: async (c) => seed(c.env, (c.body as { second?: unknown } | null)?.second === true),
 
   devUser: async (c) => {
     const u = await c.env.SYS.prepare(
@@ -1668,15 +1668,15 @@ async function upsertUser(
   return id;
 }
 
-/** Vai trò người lớn của mỗi trường thử (bản 3.0): Điều hành, giáo viên chủ nhiệm 3A, giáo viên thứ hai. */
+/** Vai trò người lớn của mỗi trường thử: Điều hành, giáo viên chủ nhiệm 3A; giáo viên thứ hai chỉ có khi kiểm tự động xin (`second`). */
 export type SeedRole = 'ops' | 'teacher' | 'teacher2';
 
 /**
- * Hai trường thử (A, B), mỗi trường có Điều hành, hai giáo viên (giáo viên thứ nhất chủ nhiệm 3A), khối 3,
- * lớp 3A có 5 học sinh với PIN cố định; một Học vụ toàn hệ thống. Chạy lại không tạo trùng. Mật khẩu chung
- * `matkhau123`.
+ * Hai trường thử (A, B), mỗi trường có Điều hành, một giáo viên (chủ nhiệm 3A), khối 3, lớp 3A có 5 học sinh
+ * với PIN cố định; một Học vụ toàn hệ thống. Giáo viên thứ hai (`soan-*`) chỉ tạo khi `second` (dùng cho kiểm
+ * tự động). Chạy lại không tạo trùng. Mật khẩu chung `matkhau123`.
  */
-async function seed(env: V1Env) {
+async function seed(env: V1Env, second = false) {
   await upsertUser(env, SEED_ADMIN, 'Admin hệ thống', { sys: true });
   await upsertUser(env, SEED_ACADEMIC, 'Học vụ', { academic: true });
   const schools = [];
@@ -1688,10 +1688,10 @@ async function seed(env: V1Env) {
     const store = schoolDb(env.SCHOOL_DB, id);
     const has = await env.SYS.prepare('SELECT id FROM schools WHERE id = ?').bind(id).first();
     if (!has) await createSchool(env, `Trường Thử ${label}`, id);
-    const users: Record<SeedRole, string> = {
+    const users: Partial<Record<SeedRole, string>> = {
       ops: `qt-${k}@thu.local`,
       teacher: `gv-${k}@thu.local`,
-      teacher2: `soan-${k}@thu.local`,
+      ...(second ? { teacher2: `soan-${k}@thu.local` } : {}),
     };
     const ids: Record<string, string> = {};
     for (const [key, email] of Object.entries(users) as [SeedRole, string][]) {

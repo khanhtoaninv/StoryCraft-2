@@ -12,7 +12,7 @@
 3. Cửa sổ 2: `npm run seed:server` (nạp dữ liệu thử, chạy lại không tạo trùng). Dữ liệu có sẵn:
    - Mật khẩu chung `matkhau123`.
    - Quản trị hệ thống `admin@thu.local`.
-   - Trường Thử A: `qt-a@thu.local` (quản trị trường), `soan-a@thu.local` (người soạn), `gv-a@thu.local` (giáo viên). Trường B: tương tự `-b`.
+   - Trường Thử A: `qt-a@thu.local` (quản trị trường), `gv-a@thu.local` (giáo viên). Trường B: tương tự `-b`.
    - Lớp 3A: mã lớp `311111` (A) / `322222` (B); 5 học sinh, PIN `1234`, `2345`, `3456`, `4567`, `5678`.
 4. Cửa sổ 3: `npm run dev`, mở địa chỉ app in ra. Đối chiếu số bản `0.11.9` ở thanh trên.
 5. Chuẩn bị:
@@ -74,7 +74,7 @@
 | D8 | Màn học sinh trên điện thoại | Chữ, nút đủ lớn, không tràn ngang | |
 
 ## E. Bài giảng trên máy chủ (đợt 5, 6)
-Hai trình duyệt đều đăng nhập `soan-a@thu.local`, ô "Nơi lưu" ở trang chủ chọn trường.
+Hai trình duyệt đều đăng nhập `gv-a@thu.local`, ô "Nơi lưu" ở trang chủ chọn trường.
 | # | Việc | Mong đợi | Kết quả |
 |---|---|---|---|
 | E1 | Trình duyệt 1 tạo bài, thêm vài khối, ghi trạng thái "Đã lưu" | Thanh trạng thái đúng: Đang lưu → Đã lưu | |

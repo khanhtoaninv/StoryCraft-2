@@ -1,4 +1,4 @@
-# Kế hoạch kiểm tay mốc 12 (bản `0.12.10`)
+# Kế hoạch kiểm tay mốc 12 (bản `0.12.11`)
 
 > Mục đích: người dùng tự kiểm những gì test tự động không thấy được (cảm giác dùng, bố cục, thao tác thật trên hai trình duyệt, in thẻ, webcam). Ghi vào cột "Kết quả": Đạt / Lỗi (kèm mô tả) / Không rõ.
 > Gồm cả **phần nền mốc 11 còn đúng** (C2 của kế hoạch mốc 12: mục A, E, G, H, I, J, L của `KIEM-TAY-MOC-11.md`), viết lại theo vai trò bản 3.0 ở mục N dưới đây.
@@ -10,9 +10,9 @@
 2. Cửa sổ 1: `npm run dev:server`. Muốn làm từ trắng: tắt máy chủ, xóa `.wrangler/state`.
 3. Cửa sổ 2: `npm run seed:server`. Dữ liệu có sẵn (mật khẩu chung `matkhau123`):
    - Admin `admin@thu.local`; Học vụ `hocvu@thu.local`.
-   - Trường Thử A: `qt-a@thu.local` (Điều hành), `gv-a@thu.local` (giáo viên, chủ nhiệm 3A), `soan-a@thu.local` (giáo viên hai). Trường B: tương tự `-b`.
+   - Trường Thử A: `qt-a@thu.local` (Điều hành), `gv-a@thu.local` (giáo viên, chủ nhiệm 3A). Trường B: tương tự `-b`.
    - Lớp 3A: 5 học sinh, PIN `1234`, `2345`, `3456`, `4567`, `5678`. Không còn mã lớp: học sinh vào bằng **mã buổi** khi giáo viên bắt đầu buổi.
-4. Cửa sổ 3: `npm run dev`, mở địa chỉ app. Đối chiếu số bản `0.12.10` ở thanh trên.
+4. Cửa sổ 3: `npm run dev`, mở địa chỉ app. Đối chiếu số bản `0.12.11` ở thanh trên.
 5. Chuẩn bị: hai trình duyệt (hoặc một thường + một ẩn danh); tệp Excel học sinh (cột Họ tên, Ngày sinh, Phụ huynh, Điện thoại, Lớp; thêm một dòng trùng họ tên + ngày sinh); tệp Excel lịch lớp (tải tệp mẫu ở thẻ "Nhập từ Excel"); một zip Storyline thật; một PDF; webcam; máy in hoặc "In ra PDF".
 
 ## A. Vai trò và màn Hệ thống (đợt 1)
@@ -48,8 +48,8 @@
 | # | Việc | Mong đợi | Kết quả |
 |---|---|---|---|
 | D1 | `qt-a` thẻ "Nhập từ Excel": tệp học sinh có dòng trùng | Xem trước, hỏi gộp; lưu xong in thẻ được | |
-| D2 | Lập lớp 4A, chọn chủ nhiệm `soan-a`, thêm hai giáo trình làm hai nhánh, chọn nhánh mặc định | Bảng lớp có cột Chủ nhiệm, Trạng thái | |
-| D3 | Đổi chủ nhiệm 4A sang `gv-a` | Hỏi trước, báo `soan-a` mất quyền; `soan-a` tải lại không còn lớp | |
+| D2 | Lập lớp 4A, chọn chủ nhiệm `gv-b` (mời `gv-b` vào trường A trước, như G1), thêm hai giáo trình làm hai nhánh, chọn nhánh mặc định | Bảng lớp có cột Chủ nhiệm, Trạng thái | |
+| D3 | Đổi chủ nhiệm 4A sang `gv-a` | Hỏi trước, báo `gv-b` mất quyền; `gv-b` tải lại không còn lớp | |
 | D4 | Chuyển một học sinh từ 3A sang 4A | Hồ sơ, PIN đi theo | |
 | D5 | In thẻ (cả lớp và một em) | QR chứa trường + mã học sinh, **không có PIN, không có mã lớp** (P6) | |
 | D6 | "Lưu trữ lớp…" rồi "Mở lại lớp" | Lớp lưu trữ chỉ xem; mở lại ghi được | |
@@ -59,7 +59,7 @@
 |---|---|---|---|
 | E1 | `qt-a` trang lớp 3A, "Lịch tuần": 2 dòng (Thứ 2, Thứ 5), mỗi dòng một nhánh | "Buổi học" hiện đủ buổi trong khoảng ngày, lesson theo từng nhánh | |
 | E2 | Nghỉ một buổi (có hỏi) | Bài của buổi đó dời sang buổi sau cùng nhánh; khôi phục thì về như cũ | |
-| E3 | Chọn `soan-a` dạy thay một buổi | `soan-a` thấy buổi đó ở Hôm nay; 3 ngày sau buổi thì mất quyền | |
+| E3 | Chọn `gv-b` dạy thay một buổi (đã mời vào trường A) | `gv-b` thấy buổi đó ở Hôm nay; 3 ngày sau buổi thì mất quyền | |
 | E4 | "Nhập lịch lớp từ Excel" (tệp mẫu, thêm một dòng sai thứ) | Lỗi theo dòng; sửa xong nhập được | |
 | E5 | `gv-a` "Lớp của tôi" → "Buổi học": đổi lesson một buổi | Đổi được; Điều hành thấy | |
 
