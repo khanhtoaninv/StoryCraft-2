@@ -10,15 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer, type Server } from './serverKit';
-import { PASSWORD, V1, login } from './v1Kit';
+import { PASSWORD, V1, login, openLive } from './v1Kit';
 
 const PORT = 8816;
 const SID = 'demo-hoasen';
 let srv: Server;
 const dev = () => new V1(srv.base);
 const run = (step: number) => dev().post('/dev/demo', { step });
-const tables = async () => (await dev().get(`/dev/school-tables?school=${SID}`)).data;
-const count = (t: any, name: string) => t[name]?.rows?.length ?? 0;
 
 beforeAll(async () => {
   srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m12-demo-')));
@@ -50,18 +48,21 @@ describe('dữ liệu demo theo tình huống', () => {
   });
 
   it('bước 2: có trường, Học vụ, Điều hành, giáo viên; chưa có lớp', async () => {
-    expect((await run(2)).status).toBe(200);
+    const r = await run(2);
+    expect(r.status, r.text).toBe(200);
+    expect(r.data.counts.classes).toBe(0);
     const qt = await login(srv, 'dieuhanh@demo.local');
     const schools = (await qt.get('/schools')).data;
     expect(schools.map((s: any) => s.id)).toEqual([SID]);
     const members = (await qt.get(`/schools/${SID}/members`)).data;
-    expect(members.filter((m: any) => m.role === 'teacher')).toHaveLength(4);
+    expect(members.filter((m: any) => m.roles.includes('teacher'))).toHaveLength(4);
     expect((await qt.get(`/schools/${SID}/classes`)).data).toEqual([]);
-    expect((await login(srv, 'hocvu@demo.local')).get).toBeTruthy();
+    await login(srv, 'hocvu@demo.local');
   });
 
   it('bước 3: 2 khối, 3 lớp, mỗi lớp 8 học sinh, chủ nhiệm đã gán', async () => {
-    expect((await run(3)).status).toBe(200);
+    const r = await run(3);
+    expect(r.status, r.text).toBe(200);
     const qt = await login(srv, 'dieuhanh@demo.local');
     const classes = (await qt.get(`/schools/${SID}/classes`)).data;
     expect(classes.map((k: any) => k.name).sort()).toEqual(['3A', '3B', '4A']);
@@ -71,23 +72,22 @@ describe('dữ liệu demo theo tình huống', () => {
     }
     expect((await qt.get(`/schools/${SID}/grades`)).data).toHaveLength(2);
     // Chưa có buổi nào (lịch đến ở bước 4).
-    expect(count(await tables(), 'sessions')).toBe(0);
+    expect(r.data.counts.sessionsPlanned).toBe(0);
   });
 
   it('bước 4: bài đã duyệt, giáo trình gán lớp, buổi theo lịch; giáo viên thấy lịch của mình', async () => {
-    expect((await run(4)).status).toBe(200);
+    const r = await run(4);
+    expect(r.status, r.text).toBe(200);
     const hv = await login(srv, 'hocvu@demo.local');
-    const lib = (await hv.get('/lib/library')).data;
-    const titles = JSON.stringify(lib);
+    const titles = JSON.stringify((await hv.get('/lib/library')).data);
     expect(titles).toContain('Starters 1: Hello!');
     expect(titles).toContain('Movers 6: Holidays');
     const queue = JSON.stringify((await hv.get('/lib/queue')).data);
     expect(queue).toContain('Phonics 1: Letter sounds');
-    const t = await tables();
-    expect(count(t, 'class_curricula')).toBe(3);
-    expect(count(t, 'class_schedules')).toBe(6);
-    expect(count(t, 'sessions')).toBeGreaterThan(30);
-    expect(t.sessions.rows.every((r: any[]) => r.includes('planned'))).toBe(true);
+    expect(r.data.counts.branches).toBe(3);
+    expect(r.data.counts.schedules).toBe(6);
+    expect(r.data.counts.sessionsPlanned).toBeGreaterThan(30);
+    expect(r.data.counts.sessionsDone).toBe(0);
     const gv = await login(srv, 'gv.lan@demo.local');
     expect((await gv.get('/me/week')).status).toBe(200);
   });
@@ -96,41 +96,29 @@ describe('dữ liệu demo theo tình huống', () => {
     const r = await run(5);
     expect(r.status, r.text).toBe(200);
     expect(r.data.classes).toHaveLength(3);
-    const t = await tables();
-    const si = t.sessions.columns.indexOf('status');
-    const status = t.sessions.rows.map((x: any[]) => x[si]);
-    expect(status.filter((s: string) => s === 'done')).toHaveLength(12);
-    expect(status).toContain('planned');
-    expect(status).not.toContain('live');
-    expect(count(t, 'attendance')).toBeGreaterThan(80);
-    expect(count(t, 'session_results')).toBeGreaterThan(200);
-    expect(count(t, 'session_points')).toBeGreaterThan(70);
+    const c = r.data.counts;
+    expect(c.sessionsDone).toBe(12);
+    expect(c.sessionsPlanned).toBeGreaterThan(20);
+    expect(c.sessionsLive).toBe(0);
+    expect(c.attendance).toBe(5 * 8 + 4 * 8 + 3 * 8);
+    expect(c.results).toBeGreaterThan(200);
+    expect(c.points).toBeGreaterThan(70);
   });
 
-  it('học sinh vào buổi bằng PIN cố định', async () => {
+  it('giáo viên mở buổi kế tiếp, nhận mã vào buổi', async () => {
     const gv = await login(srv, 'gv.lan@demo.local');
     const qt = await login(srv, 'dieuhanh@demo.local');
     const k = (await qt.get(`/schools/${SID}/classes`)).data.find((x: any) => x.name === '3A');
-    const planned = (await gv.get(`/schools/${SID}/classes/${k.id}/sessions`)).data;
-    const next = (Array.isArray(planned) ? planned : planned.sessions).find(
-      (s: any) => s.status === 'planned',
-    );
-    expect(
-      (await gv.post(`/schools/${SID}/classes/${k.id}/sessions/${next.id}/start`)).status,
-    ).toBe(200);
-    const live = (await gv.get(`/schools/${SID}/classes/${k.id}/live`)).data;
-    const code = live.joinCode ?? live.session?.joinCode ?? next.joinCode;
-    expect(code).toBeTruthy();
+    expect(await openLive(gv, SID, k.id)).toMatch(/^\d{6}$/);
   });
 
   it('nạp lại bước 3 xóa phần của bước cao; không đụng dữ liệu seed:server', async () => {
     const seed = await dev().post('/dev/seed', {});
     expect(seed.status).toBe(200);
     expect((await run(3)).status).toBe(200);
-    const t = await tables();
-    expect(count(t, 'sessions')).toBe(0);
-    expect(count(t, 'attendance')).toBe(0);
-    expect(count(t, 'class_curricula')).toBe(0);
+    const again = await run(3);
+    const c = again.data.counts;
+    expect([c.sessionsPlanned, c.sessionsDone, c.attendance, c.branches]).toEqual([0, 0, 0, 0]);
     const hv = await login(srv, 'hocvu@demo.local');
     expect(JSON.stringify((await hv.get('/lib/library')).data)).not.toContain('Starters 1');
     // Tài khoản và trường của dữ liệu thử vẫn còn.

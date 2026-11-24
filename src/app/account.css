@@ -431,7 +431,7 @@
 .acc-demo__hint {
   margin: 0;
   font-size: 12px;
-  color: var(--ui-text-2, #666);
+  color: var(--ui-text-2);
 }
 .acc-demo__list {
   margin: 0;

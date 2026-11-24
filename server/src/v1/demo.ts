@@ -441,11 +441,26 @@ export async function demoRun(env: V1Env, step: number) {
   await wipe(env);
   const run = [step1, step2, step3, step4, step5];
   for (let i = 0; i < step; i++) await run[i](env);
+  const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
+  const n = async (sql: string) => (await store.first<{ n: number }>(sql))?.n ?? 0;
+  const counts = {
+    classes: await n('SELECT count(*) AS n FROM classes'),
+    students: await n('SELECT count(*) AS n FROM students'),
+    branches: await n('SELECT count(*) AS n FROM class_curricula'),
+    schedules: await n('SELECT count(*) AS n FROM class_schedules'),
+    sessionsPlanned: await n("SELECT count(*) AS n FROM sessions WHERE status = 'planned'"),
+    sessionsDone: await n("SELECT count(*) AS n FROM sessions WHERE status = 'done'"),
+    sessionsLive: await n("SELECT count(*) AS n FROM sessions WHERE status = 'live'"),
+    attendance: await n('SELECT count(*) AS n FROM attendance'),
+    points: await n('SELECT count(*) AS n FROM session_points'),
+    results: await n('SELECT count(*) AS n FROM session_results'),
+  };
   return {
     step,
     title: DEMO_STEPS[step - 1].title,
     password: SEED_PASSWORD,
     school: step >= 2 ? { id: DEMO_SCHOOL_ID, name: DEMO_SCHOOL_NAME } : null,
+    counts,
     accounts: accountsAt(step),
     classes:
       step >= 3
