@@ -1377,7 +1377,11 @@ const BASE_H: Record<string, Handler> = {
   liveOpen: async (c) => {
     const cls = await classOf(c, c.params.cid);
     const old = await liveOf(db(c), cls.id);
-    if (old) return { live: liveOut(old), joinCode: old.join_code };
+    if (old?.join_code) return { live: liveOut(old), joinCode: old.join_code };
+    if (old) {
+      const full = await db(c).first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [old.id]);
+      if (full) await endSession(c, full);
+    }
     const whole = wholeClass(c, cls.id);
     const day = localDate(now());
     const today = (

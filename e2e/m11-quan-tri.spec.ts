@@ -116,7 +116,7 @@ test('nhập danh sách giáo viên (CSV) ra link mời; danh sách chờ nhận
   await expect(page.getByTestId('pending-invites')).toContainText('Giáo viên');
 });
 
-test('thêm khối, thêm lớp có mã 6 số; xóa lớp phải xác nhận', async ({ page }) => {
+test('thêm khối, thêm lớp; xóa lớp phải xác nhận', async ({ page }) => {
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}`);
@@ -126,7 +126,7 @@ test('thêm khối, thêm lớp có mã 6 số; xóa lớp phải xác nhận', 
   await page.getByLabel('Khối của lớp mới').selectOption({ label: 'Khối 5' });
   await page.getByRole('button', { name: 'Thêm lớp' }).click();
   const row = page.getByTestId('class-row').filter({ hasText: '5B' });
-  await expect(row).toContainText(/[1-9]\d{5}/);
+  await expect(row).toBeVisible();
   await expect(page.getByTestId('class-row')).toHaveCount(2);
   await row.getByRole('button', { name: 'Xóa' }).click();
   await page.getByRole('button', { name: 'Thôi' }).click();

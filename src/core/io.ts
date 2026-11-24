@@ -28,7 +28,15 @@ export async function importCourseJson(
     course = { ...course, id: newId('c') };
     renamed = true;
   }
-  await storage.save(course);
+  try {
+    await storage.save(course);
+  } catch (e) {
+    // Trên máy chủ, mã trùng với bài của người khác (không đọc được) bị từ chối: nhập thành bản sao mới.
+    if (renamed) throw e;
+    course = { ...course, id: newId('c') };
+    renamed = true;
+    await storage.save(course);
+  }
   return { ok: true, course, renamed, ...(v.mergedAssets ? { mergedAssets: v.mergedAssets } : {}) };
 }
 

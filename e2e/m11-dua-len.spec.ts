@@ -3,10 +3,12 @@
 // (tài nguyên so theo băm); Take note và Mẫu của tôi đủ số lượng; dữ liệu trên máy giữ nguyên; học sinh thiếu
 // đồng ý gửi sự kiện ẩn danh; mỗi lần ghi đồng ý có một dòng `access_log`.
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc */
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 
+const RUN = Date.now().toString(36);
 const FILES = [
   'docs/vi-du/course-mau.json',
   'docs/vi-du/course-mau-ban-3.json',
@@ -17,10 +19,17 @@ const FILES = [
 async function localSetup(page: Page) {
   await page.goto('/');
   for (let i = 0; i < FILES.length; i++) {
-    await page.getByTestId('course-file').setInputFiles(FILES[i]);
+    // Mã bài riêng mỗi lần chạy: máy chủ thử giữ dữ liệu giữa các lần, mã trùng của người khác bị từ chối.
+    const c = JSON.parse(readFileSync(FILES[i], 'utf8'));
+    c.id = `${c.id}_${RUN}`;
+    await page.getByTestId('course-file').setInputFiles({
+      name: `bai-${i}.json`,
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(c)),
+    });
     await expect(page.getByTestId('course-item')).toHaveCount(i + 1);
   }
-  return page.evaluate(async () => {
+  return page.evaluate(async (run) => {
     const sc = (window as any).__sc;
     const list = await sc.storage.list();
     const trashed = list.find((m: any) => /thử nghiệm/i.test(m.title)) ?? list[2];
@@ -31,7 +40,7 @@ async function localSetup(page: Page) {
       '<p>Ghi chú trên máy</p>',
     );
     await sc.templates.storage.put({
-      id: 't_tren_may',
+      id: `t_tren_may_${run}`,
       name: 'Mẫu trên máy',
       kind: 'object',
       objects: [],
@@ -42,7 +51,7 @@ async function localSetup(page: Page) {
       trashed: { id: trashed.id as string, title: trashed.title as string },
       noteCourse: keep.id as string,
     };
-  });
+  }, RUN);
 }
 
 const localCounts = (page: Page) =>
@@ -108,7 +117,7 @@ test('đưa course (gồm Thùng rác), Take note, Mẫu lên; tải về trùng
   const note = await api.get(`/me/notes/${local.noteCourse}`);
   expect(note.lessons).toEqual({ l1: '<p>Ghi chú trên máy</p>' });
   const tpls = (await api.get('/me/templates')) as any[];
-  expect(tpls.filter((t) => t.mine).map((t) => t.template.id)).toEqual(['t_tren_may']);
+  expect(tpls.filter((t) => t.mine).map((t) => t.template.id)).toEqual([`t_tren_may_${RUN}`]);
   await api.dispose();
 
   // Dữ liệu trên máy giữ nguyên.

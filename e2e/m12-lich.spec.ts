@@ -18,7 +18,7 @@ test('Điều hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
   const sch = page.getByTestId('class-schedule');
   await sch.getByRole('button', { name: 'Thêm dòng lịch' }).click();
-  await sch.getByLabel('Thứ').selectOption({ label: 'Thứ 4' });
+  await sch.getByLabel('Thứ', { exact: true }).selectOption({ label: 'Thứ 4' });
   await sch.getByLabel('Giờ').fill('17:30');
   await sch.getByLabel('Từ ngày').fill(later(1));
   await sch.getByLabel('Đến ngày').fill(later(28));

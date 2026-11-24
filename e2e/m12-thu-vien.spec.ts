@@ -103,6 +103,7 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
   await page.context().clearCookies();
   await loginPage(page, ACADEMIC);
   await page.goto('/#/cho-duyet');
+  await page.reload();
   await page.getByTestId('queue-item').filter({ hasText: title }).click();
   await page
     .getByTestId('queue-detail')
@@ -263,23 +264,24 @@ test('Mẫu của tôi lưu theo tài khoản trên máy chủ; người khác k
   const s = await freshSchool();
   const b = await freshSchool();
   await home(page, s.teacher.email);
-  await page.evaluate(async () => {
+  const tid = `t_e2e_${Date.now().toString(36)}`;
+  await page.evaluate(async (id) => {
     await (window as any).__sc.templates.ready;
     await (window as any).__sc.templateStore().put({
-      id: 't_e2e1',
+      id,
       name: 'Mẫu riêng của GV',
       kind: 'object',
       objects: [],
     });
-  });
+  }, tid);
   const gv = await as(s.teacher.email);
   expect(((await gv.get('/me/templates')) as any[]).map((x) => x.template.name)).toContain(
     'Mẫu riêng của GV',
   );
   await gv.dispose();
   const other = await as(b.teacher.email);
-  expect(
-    ((await other.get('/me/templates')) as any[]).some((x) => x.template.id === 't_e2e1'),
-  ).toBe(false);
+  expect(((await other.get('/me/templates')) as any[]).some((x) => x.template.id === tid)).toBe(
+    false,
+  );
   await other.dispose();
 });

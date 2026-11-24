@@ -70,11 +70,14 @@ test('Học vụ: tạo giáo trình, thêm Unit và bài từ thư viện chung
     .toEqual([[c2], [{ kind: 'mid', after: expect.any(String) }]]);
   await hv.dispose();
   // Giáo viên: thấy giáo trình, không có nút sửa, Dạy được.
+  await page.goto('about:blank'); // dừng mọi yêu cầu còn bay của Học vụ trước khi đổi người
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/giao-trinh');
+  await page.reload();
   await page.getByTestId('gt-tab').filter({ hasText: name }).click();
   await expect(page.getByTestId('gt')).toContainText(name);
+  await expect(page.getByText('Học vụ sửa giáo trình')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Thêm Unit…' })).toHaveCount(0);
   await expect(page.getByTestId('gt-milestone')).toContainText('Mốc giữa kỳ');
   await page.getByTestId('gt-lesson').getByRole('button', { name: 'Dạy' }).click();

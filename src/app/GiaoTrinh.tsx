@@ -3,7 +3,7 @@
 // lên / xuống), gỡ bài (hỏi), đặt mốc giữa / cuối kỳ sau một unit; Dạy từ giáo trình. Học vụ sửa (Admin thay
 // khi cần); giáo viên, Điều hành xem. Mục bị gỡ khỏi thư viện thì lesson báo "Thiếu bài". Mỗi thay đổi ghi
 // cả giáo trình lên máy chủ.
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { newId } from '../core/ids';
 import {
   KIND_NAME,
@@ -39,6 +39,8 @@ export function GiaoTrinh() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const latest = useRef(0);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
   // Bảng 12.4: giáo trình do Học vụ quản (Admin thay khi cần); giáo viên, Điều hành chỉ xem.
   const canEdit = account.status === 'in' && (account.me.user.academic || account.me.user.sysAdmin);
 
@@ -84,9 +86,16 @@ export function GiaoTrinh() {
           items[ref] = k ? { id: k.id, title: k.title, kind: k.kind, rev: k.rev } : null;
         }
       setList(list.map((c) => (c.id === cur.id ? { ...c, ...next, items } : c)));
+      // Ghi lần lượt (không đảo thứ tự); chỉ lần ghi mới nhất được cập nhật lại màn hình.
+      const mine = ++latest.current;
       try {
-        const saved = await lib.saveCurriculum({ id: cur.id, ...next });
-        setList((l) => l?.map((c) => (c.id === saved.id ? saved : c)) ?? l);
+        const task = chain.current
+          .catch(() => undefined)
+          .then(() => lib.saveCurriculum({ id: cur.id, ...next }));
+        chain.current = task;
+        const saved = await task;
+        if (mine === latest.current)
+          setList((l) => l?.map((c) => (c.id === saved.id ? saved : c)) ?? l);
       } catch (e) {
         setList(old);
         throw e;

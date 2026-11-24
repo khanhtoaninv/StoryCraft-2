@@ -221,8 +221,9 @@ describe('lịch, lộ trình, buổi nghỉ', () => {
     expect(list.find((s) => s.status === 'done').lesson.items[0].ref).toBe(st[0]);
     const live = list.filter((s) => s.status === 'planned').map((s) => s.lesson.items[0].ref);
     expect(live).toEqual(st.slice(1, 5));
-    expect((await qt.post(`${base}/${list[2].id}/cancel`, { cancelled: true })).status).toBe(409);
-    expect((await qt.post(`${base}/${list[2].id}/cancel`, { cancelled: false })).status).toBe(200);
+    const off = list.find((s) => s.status === 'cancelled').id;
+    expect((await qt.post(`${base}/${off}/cancel`, { cancelled: true })).status).toBe(409);
+    expect((await qt.post(`${base}/${off}/cancel`, { cancelled: false })).status).toBe(200);
     // Chủ nhiệm đổi lesson của buổi: ôn tập không lấy bài.
     const first = ((await gv.get(base)).data as any[]).find((s) => s.status === 'planned');
     expect((await gv.call('PATCH', `${base}/${first.id}`, { lesson: 'review' })).status).toBe(200);
