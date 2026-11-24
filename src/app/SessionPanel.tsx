@@ -18,7 +18,7 @@ import {
   Drawer,
   HW_NAME,
   HW_TONE,
-  Soon,
+  SoonList,
   Tabs,
   type AttState,
   type HwState,
@@ -156,6 +156,19 @@ export function SessionPanel({
     if (!ok.ok) return;
     if (await call('POST', `${base}/end`)) setStage('after');
   };
+  // S0: buổi đã qua giờ mà chưa bắt đầu: ghi sổ bù (chuyển thẳng sang Đã dạy, có dấu "ghi bù").
+  const [openedAt] = useState(() => Date.now());
+  const overdue =
+    s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < openedAt;
+  const late = async () => {
+    const ok = await confirmDialog({
+      title: 'Ghi sổ bù buổi này?',
+      body: 'Buổi chuyển sang "Đã dạy (ghi bù)" để ghi điểm danh, bài về nhà, điểm, ghi chú. Học sinh không vào buổi bằng mã được.',
+      confirmLabel: 'Ghi sổ buổi này',
+    });
+    if (!ok.ok) return;
+    if (await call('POST', `${base}/late`)) setStage('after');
+  };
   const cancel = async (on: boolean) => {
     if (on) {
       const ok = await confirmDialog({
@@ -240,7 +253,11 @@ export function SessionPanel({
       wide
     >
       <div className="acc-row">
-        <Badge tone={STATUS_TONE[s.status]}>{STATUS_NAME[s.status]}</Badge>
+        <Badge tone={STATUS_TONE[s.status]}>
+          {STATUS_NAME[s.status]}
+          {s.late ? ' (ghi bù)' : ''}
+        </Badge>
+        {overdue && <Badge tone="warn">Đã qua giờ, chưa ghi sổ</Badge>}
         <span className="acc-muted">
           {s.minutes} phút · {MODE_NAME[s.mode]}
           {s.isExam ? ' · có kiểm tra' : ''}
@@ -368,12 +385,21 @@ export function SessionPanel({
                 </span>
               </section>
             )}
-          <Soon title="Tài nguyên thêm và ghi chú chuẩn bị" milestone="Mốc 13" />
           {canTeach && s.status === 'planned' && (
             <div className="acc-row">
+              {overdue && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--primary"
+                  onClick={() => void late()}
+                  data-testid="panel-late"
+                >
+                  Ghi sổ buổi này
+                </button>
+              )}
               <button
                 type="button"
-                className="ui-btn ui-btn--primary"
+                className={overdue ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
                 onClick={() => void start()}
                 data-testid="panel-start"
               >
@@ -449,7 +475,23 @@ export function SessionPanel({
       )}
       {stage === 'after' && (
         <>
-          {!taught && <p className="acc-muted">Buổi chưa dạy: chưa có gì để ghi.</p>}
+          {!taught && !(canTeach && overdue) && (
+            <p className="acc-muted">Buổi chưa dạy: chưa có gì để ghi.</p>
+          )}
+          {!taught && canTeach && overdue && (
+            <section className="acc-card">
+              <p>Buổi đã qua giờ mà chưa bắt đầu. Ghi sổ bù để điểm danh, ghi bài về nhà.</p>
+              <span className="acc-row">
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--primary"
+                  onClick={() => void late()}
+                >
+                  Ghi sổ buổi này
+                </button>
+              </span>
+            </section>
+          )}
           {taught && (
             <>
               <Attendance
@@ -519,11 +561,17 @@ export function SessionPanel({
                   </p>
                 )}
               </section>
-              <Soon title="Báo cáo buổi tự điền, gửi phụ huynh" milestone="Mốc 15" />
             </>
           )}
         </>
       )}
+      <SoonList
+        items={[
+          ['Thanh công cụ trình chiếu, chiếu PDF trong khung', 'Mốc 13'],
+          ['Máy học sinh theo giáo viên, hỏi nhanh', 'Mốc 14'],
+          ['Báo cáo buổi tự điền, gửi phụ huynh', 'Mốc 15'],
+        ]}
+      />
     </Drawer>
   );
 }

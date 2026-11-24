@@ -197,6 +197,27 @@ export const CONSENT_H: Record<string, Handler> = {
       c,
       rows.map((r) => r.user_id),
     );
+    // S0: tên đối tượng (học sinh, lớp, tài khoản) để nhật ký viết bằng lời.
+    const pick = (k: string) => [
+      ...new Set(rows.filter((r) => r.target_kind === k).map((r) => r.target_id)),
+    ];
+    const label = new Map<string, string>();
+    const sts = pick('student');
+    if (sts.length)
+      for (const x of await c.db!.all<{ id: string; display_name: string }>(
+        `SELECT id, display_name FROM students WHERE id IN (${sts.map(() => '?').join(',')})`,
+        sts,
+      ))
+        label.set(`student:${x.id}`, x.display_name);
+    const cls = pick('class');
+    if (cls.length)
+      for (const x of await c.db!.all<{ id: string; name: string }>(
+        `SELECT id, name FROM classes WHERE id IN (${cls.map(() => '?').join(',')})`,
+        cls,
+      ))
+        label.set(`class:${x.id}`, x.name);
+    const users = await userNames(c, pick('user'));
+    for (const [id, n] of users) label.set(`user:${id}`, n);
     return rows.map((r) => ({
       id: r.id,
       at: r.at,
@@ -204,6 +225,7 @@ export const CONSENT_H: Record<string, Handler> = {
       userName: names.get(r.user_id) ?? (r.user_id.startsWith('usr_') ? '' : r.user_id),
       action: r.action,
       target: { kind: r.target_kind, id: r.target_id },
+      targetName: label.get(`${r.target_kind}:${r.target_id}`) ?? null,
       note: r.note ? (JSON.parse(r.note) as unknown) : null,
     }));
   },

@@ -42,6 +42,8 @@ export interface SessionView {
   substituteId: string | null;
   editUntil: number | null;
   isExam: boolean;
+  /** Buổi ghi sổ bù (S0). */
+  late?: boolean;
   lesson: {
     kind: 'auto' | 'review' | 'test' | 'free' | 'lesson';
     items: {

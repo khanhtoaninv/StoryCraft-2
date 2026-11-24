@@ -36,6 +36,7 @@ import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
 import { RECORD_H } from './records';
 import {
+  classPlan,
   endSession,
   mySub,
   SESSION_H,
@@ -1378,8 +1379,45 @@ const BASE_H: Record<string, Handler> = {
       [me(c).id],
     );
     const out = [];
-    for (const r of rows)
-      out.push({ id: r.id, name: r.name, live: liveOut(await liveOf(db(c), r.id)) });
+    const t = now();
+    for (const r of rows) {
+      // S0: thẻ lớp tóm tắt: buổi kế, tiến độ "buổi 8/20", buổi qua giờ chưa ghi sổ, số em cần chú ý.
+      const plan = await classPlan(c, db(c), r.id);
+      const counted = plan.filter((s) => s.status !== 'cancelled');
+      const done = counted.filter((s) => s.status === 'done').length;
+      const next = counted.find((s) => s.status === 'planned' && (s.scheduledAt ?? 0) >= t);
+      const stale = counted.filter(
+        (s) =>
+          s.status === 'planned' &&
+          (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < t &&
+          (s.scheduledAt ?? 0) > t - 14 * DAY,
+      ).length;
+      const recent = counted
+        .filter((s) => s.status === 'done')
+        .slice(-4)
+        .map((s) => s.id);
+      let attention = 0;
+      if (recent.length) {
+        const rowsA = await db(c).all<{ student_id: string; n: number }>(
+          `SELECT student_id, count(*) AS n FROM attendance WHERE state = 'absent'
+           AND session_id IN (${recent.map(() => '?').join(',')}) GROUP BY student_id`,
+          recent,
+        );
+        attention = rowsA.filter((x) => x.n >= 2).length;
+      }
+      out.push({
+        id: r.id,
+        name: r.name,
+        live: liveOut(await liveOf(db(c), r.id)),
+        done,
+        total: counted.length,
+        next: next
+          ? { id: next.id, at: next.scheduledAt, title: next.lesson.items[0]?.title ?? null }
+          : null,
+        stale,
+        attention,
+      });
+    }
     return out;
   },
 

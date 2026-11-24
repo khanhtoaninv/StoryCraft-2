@@ -336,7 +336,7 @@ function Hub() {
                 <li className="acc-muted">Tài khoản chưa thuộc trường nào.</li>
               )}
               <li>
-                <a href="#">Course trên máy này</a>
+                <a href="#/soan">Course trên máy này</a>
                 {me.schools.length > 0 && (
                   <>
                     {' · '}
@@ -509,6 +509,16 @@ function SysAdmin() {
     return { values: vals, ids: [...new Set(nums.map((n) => schools[n - 1].id))] };
   };
   const setAcademic = async (p: Person, on: boolean) => {
+    if (!on) {
+      // S0: gỡ vai phải hỏi lại.
+      const ok = await confirmDialog({
+        title: `Gỡ vai Học vụ của ${p.name}?`,
+        body: 'Người này mất quyền duyệt bài, sửa giáo trình, gỡ mục thư viện ngay. Gán lại được bất cứ lúc nào.',
+        confirmLabel: 'Gỡ vai Học vụ',
+        danger: true,
+      });
+      if (!ok.ok) return;
+    }
     const r = await api('PATCH', `/sys/users/${p.id}`, { academic: on });
     if (!r.ok) return toast(r.message, 'error');
     toast(on ? `${p.name} giữ vai Học vụ.` : `${p.name} thôi vai Học vụ.`);
@@ -670,63 +680,66 @@ function SysAdmin() {
                 Tạo trường
               </button>
             </form>
-            <section className="acc-card" data-testid="sys-convert">
-              <div className="acc-row">
-                <h2 className="acc-h2">Chuyển dữ liệu mốc 11</h2>
-                <span className="acc-muted">
-                  Số dòng ở kho trường → số dòng đã có ở thư viện chung, Của tôi.
-                </span>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  disabled={moving}
-                  onClick={() => void convert()}
-                >
-                  {moving ? 'Đang chuyển…' : 'Chuyển dữ liệu…'}
-                </button>
-              </div>
-              {moves.length > 0 ? (
-                <table className="acc-table">
-                  <thead>
-                    <tr>
-                      <th>Trường</th>
-                      {CONVERT_COLS.map(([k, l]) => (
-                        <th key={k}>{l}</th>
-                      ))}
-                      <th>Kết quả</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {moves.map((m) => {
-                      const ok =
-                        !m.errors.length &&
-                        Object.values(m.tables).every((t) => t.before === t.after);
-                      return (
-                        <tr key={m.school} data-testid="sys-convert-row">
-                          <td>{m.name}</td>
-                          {CONVERT_COLS.map(([k]) => (
-                            <td key={k} className="acc-nums">
-                              {m.tables[k]?.before ?? 0} → {m.tables[k]?.after ?? 0}
+            <details className="acc-card" data-testid="sys-tools">
+              <summary className="acc-h2">Công cụ</summary>
+              <section data-testid="sys-convert">
+                <div className="acc-row">
+                  <h2 className="acc-h3">Chuyển dữ liệu mốc 11 (dùng một lần)</h2>
+                  <span className="acc-muted">
+                    Số dòng ở kho trường → số dòng đã có ở thư viện chung, Của tôi.
+                  </span>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    disabled={moving}
+                    onClick={() => void convert()}
+                  >
+                    {moving ? 'Đang chuyển…' : 'Chuyển dữ liệu…'}
+                  </button>
+                </div>
+                {moves.length > 0 ? (
+                  <table className="acc-table">
+                    <thead>
+                      <tr>
+                        <th>Trường</th>
+                        {CONVERT_COLS.map(([k, l]) => (
+                          <th key={k}>{l}</th>
+                        ))}
+                        <th>Kết quả</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {moves.map((m) => {
+                        const ok =
+                          !m.errors.length &&
+                          Object.values(m.tables).every((t) => t.before === t.after);
+                        return (
+                          <tr key={m.school} data-testid="sys-convert-row">
+                            <td>{m.name}</td>
+                            {CONVERT_COLS.map(([k]) => (
+                              <td key={k} className="acc-nums">
+                                {m.tables[k]?.before ?? 0} → {m.tables[k]?.after ?? 0}
+                              </td>
+                            ))}
+                            <td title={m.errors.join('\n')}>
+                              {ok ? 'Khớp' : `Lỗi ${m.errors.length}`}
+                              {m.lessonsMissing > 0 && (
+                                <span className="acc-muted">
+                                  {' '}
+                                  · {m.lessonsMissing} lesson thiếu bài
+                                </span>
+                              )}
                             </td>
-                          ))}
-                          <td title={m.errors.join('\n')}>
-                            {ok ? 'Khớp' : `Lỗi ${m.errors.length}`}
-                            {m.lessonsMissing > 0 && (
-                              <span className="acc-muted">
-                                {' '}
-                                · {m.lessonsMissing} lesson thiếu bài
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="acc-muted">Chưa chuyển lần nào.</p>
-              )}
-            </section>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="acc-muted">Chưa chuyển lần nào.</p>
+                )}
+              </section>
+            </details>
             <section className="acc-card">
               <table className="acc-table" data-testid="sys-schools">
                 <thead>

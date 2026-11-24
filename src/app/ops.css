@@ -685,3 +685,30 @@ textarea.ops-note-input {
 .acc a.ui-btn--primary {
   color: var(--ui-onPrimary);
 }
+/* S0: thẻ lớp tóm tắt (Lớp của tôi). */
+.acc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--ui-space-3);
+}
+a.acc-sumcard {
+  gap: var(--ui-space-2);
+  color: inherit;
+  text-decoration: none;
+}
+a.acc-sumcard:hover {
+  background: var(--ui-surfaceHover);
+}
+.acc-sumcard__go {
+  align-self: flex-start;
+}
+/* S0: mục "Sắp có" gom việc của mốc sau, đóng sẵn ở cuối trang. */
+.ops-soonlist {
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  color: var(--ui-textMuted);
+}
+.ops-soonlist > summary {
+  cursor: pointer;
+}

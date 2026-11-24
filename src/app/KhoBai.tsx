@@ -7,7 +7,8 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
-import { canAuthor, libApi, newCourseRev } from './ctx';
+import { canAuthor, libApi, newCourseRev, storage } from './ctx';
+import { newId } from '../core/ids';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
@@ -95,6 +96,24 @@ export function KhoBai() {
     run(async () => {
       const id = await newCourseRev(it.id);
       toast(`Đã tạo bản ${it.rev + 1} của "${it.title}" trong Của tôi.`);
+      go(`#/c/${encodeURIComponent(id)}`);
+    });
+  // S0: người không soạn bài chỉ xem / dạy và nhân bản về Của tôi (bản sao nháp, sửa thoải mái).
+  const clone = (it: KhoItem) =>
+    run(async () => {
+      const src = await storage.load(it.id);
+      if (!src) throw new Error('Không đọc được bài.');
+      const id = newId('c');
+      await storage.save({
+        ...structuredClone(src),
+        id,
+        title: `${src.title} (bản sao)`,
+        status: 'draft',
+        doneAt: null,
+        rev: 1,
+        from: null,
+      });
+      toast(`Đã nhân bản "${it.title}" về Của tôi.`);
       go(`#/c/${encodeURIComponent(id)}`);
     });
   const unpublish = (it: KhoItem) =>
@@ -241,7 +260,7 @@ export function KhoBai() {
                       className="ui-btn ui-btn--primary"
                       onClick={() => teach(it)}
                     >
-                      Dạy
+                      {mine(it) ? 'Dạy' : 'Xem'}
                     </button>
                   ) : (
                     <button
@@ -252,10 +271,20 @@ export function KhoBai() {
                       Xem
                     </button>
                   )}
-                  {it.kind === 'course' && (
+                  {it.kind === 'course' && mine(it) && (
                     <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
                       Mở
                     </a>
+                  )}
+                  {it.kind === 'course' && !mine(it) && author && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      data-testid="kho-clone"
+                      onClick={() => void clone(it)}
+                    >
+                      Nhân bản về Của tôi
+                    </button>
                   )}
                   {it.kind === 'course' && mine(it) && author && (
                     <button

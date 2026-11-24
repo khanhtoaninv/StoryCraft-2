@@ -209,6 +209,25 @@ export function Soon({
   );
 }
 
+/**
+ * S0: mọi việc thuộc mốc sau gom về một mục "Sắp có" ở cuối trang (đóng sẵn), không hiện giữa luồng.
+ */
+export function SoonList({ items }: { items: [title: string, milestone: string][] }) {
+  return (
+    <details className="ops-soonlist" data-testid="ops-soon">
+      <summary>Sắp có ({items.length})</summary>
+      <ul className="ops-list">
+        {items.map(([t, m]) => (
+          <li key={t}>
+            <span>{t}</span>
+            <Badge>{m}</Badge>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export function Card({
   title,
   actions,

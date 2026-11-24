@@ -6,7 +6,8 @@ import { eventSink, notes, openForEdit, storage, store, useEditor } from './ctx'
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
-import { parseAccountHash, type AccountRoute } from './accountRoutes';
+import { homeOf, parseAccountHash, type AccountRoute } from './accountRoutes';
+import { useAccount } from './accountState';
 
 // Màn tài khoản / quản trị trường (mốc 11) tải riêng khi mở.
 const AccountPages = lazy(() =>
@@ -62,7 +63,7 @@ export function App() {
       });
       if (stale) return;
       if (opened === undefined) {
-        location.hash = '';
+        location.hash = '#/soan';
         return;
       }
       const data = opened?.course ?? null;
@@ -74,7 +75,7 @@ export function App() {
             : 'Không tìm thấy course.',
           'error',
         );
-        location.hash = '';
+        location.hash = '#/soan';
         return;
       }
       store.open(v.course, {
@@ -93,8 +94,15 @@ export function App() {
   }, [route]);
 
   const goHome = useCallback(() => {
-    location.hash = '';
+    location.hash = '#/soan';
   }, []);
+
+  // S0: địa chỉ gốc đưa người đã đăng nhập về trang đầu theo vai; danh sách bài (soạn) ở `#/soan`.
+  const acc = useAccount();
+  useEffect(() => {
+    const root = !location.hash || location.hash === '#' || location.hash === '#/';
+    if (root && acc.status === 'in' && !acc.offline) location.replace(homeOf(acc.me));
+  }, [acc]);
 
   return (
     <>

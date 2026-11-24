@@ -23,7 +23,7 @@ import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { teach } from './KhoBai';
 import { Qr } from './PrintCards';
-import { Badge, Soon, Stat, Stats } from './OpsKit';
+import { Badge, SoonList, Stat, Stats } from './OpsKit';
 
 export interface WeekSession extends SessionView {
   schoolId: string;
@@ -125,11 +125,6 @@ function TodayIn() {
             </ul>
           </section>
           <Backlog week={day} />
-          <Soon title="Cảnh báo sớm và báo cáo đến hạn" milestone="Mốc 15">
-            Học sinh vắng 2 buổi liền, bỏ bài về nhà, điểm giảm, lâu chưa nhận xét; báo cáo giữa /
-            cuối kỳ đến hạn (kèm nút Đề cử phụ đạo ở mốc 16). Hiện xem nhanh ở trang lớp, tab Tổng
-            quan "Học sinh cần chú ý".
-          </Soon>
         </>
       )}
       <WeekGrid
@@ -138,6 +133,12 @@ function TodayIn() {
         onPrev={() => setMonday(addDays(monday, -7))}
         onNext={() => setMonday(addDays(monday, 7))}
         onToday={() => setMonday(mondayOf(today))}
+      />
+      <SoonList
+        items={[
+          ['Cảnh báo sớm (vắng liền, bỏ bài, điểm giảm) và báo cáo đến hạn', 'Mốc 15'],
+          ['Đề cử phụ đạo', 'Mốc 16'],
+        ]}
       />
     </Shell>
   );
@@ -257,7 +258,7 @@ function Backlog({ week }: { week: Week }) {
                 {f.note ? <span className="acc-muted"> · Học vụ: "{f.note}"</span> : ''}
               </span>
             </span>
-            <a className="ui-btn ui-btn--line" href="#">
+            <a className="ui-btn ui-btn--line" href="#/soan">
               Sửa ở Của tôi
             </a>
           </li>
@@ -277,7 +278,7 @@ function Backlog({ week }: { week: Week }) {
               className="ui-btn ui-btn--line"
               href={`#/truong/${s.schoolId}/lop/${s.classId}?buoi=${s.id}`}
             >
-              Xử lý
+              {s.status === 'live' ? 'Xử lý' : 'Ghi sổ bù'}
             </a>
           </li>
         ))}

@@ -20,7 +20,7 @@ import {
   HW_TONE,
   RateBadge,
   ScoreBadge,
-  Soon,
+  SoonList,
   Spark,
   Stat,
   Stats,
@@ -158,8 +158,6 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
               { id: 'att', label: 'Chuyên cần', count: r?.att.total },
               { id: 'study', label: 'Học tập' },
               { id: 'notes', label: 'Ghi chú', count: r?.notes.length },
-              { id: 'remedial', label: 'Phụ đạo', soon: 'mốc 16' },
-              { id: 'reports', label: 'Báo cáo', soon: 'mốc 15' },
               { id: 'classes', label: 'Lớp', count: p.classes.length },
             ]}
           />
@@ -232,10 +230,6 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
                   </ul>
                 )}
               </Card>
-              <Soon title="Cảnh báo sớm" milestone="Mốc 15">
-                Tự tính cảnh báo (vắng 2 buổi liền, bỏ bài về nhà, điểm giảm, lâu chưa nhận xét) làm
-                ở mốc 15.
-              </Soon>
             </>
           )}
           {r && tab === 'att' && (
@@ -310,20 +304,9 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
                 </div>
                 {!r.sessions.some((s) => s.hw) && <Empty title="Chưa ghi bài về nhà" />}
               </Card>
-              <Soon title="Kết quả hoạt động trong bài" milestone="Mốc 15" />
             </>
           )}
           {r && tab === 'notes' && <Notes sid={sid} stid={stid} rec={r} reload={rec.load} />}
-          {tab === 'remedial' && (
-            <Soon title="Phụ đạo" milestone="Mốc 16">
-              Đề cử (mục tiêu), các phiên phụ đạo và kết quả Đạt / Chưa đạt hiện ở đây từ mốc 16.
-            </Soon>
-          )}
-          {tab === 'reports' && (
-            <Soon title="Báo cáo" milestone="Mốc 15">
-              Báo cáo buổi, giữa kỳ, cuối kỳ đã làm cho em hiện ở đây từ mốc 15.
-            </Soon>
-          )}
           {tab === 'classes' && (
             <Card title="Lớp đã và đang học" testId="student-classes">
               <ul className="ops-list">
@@ -346,6 +329,14 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
           )}
         </div>
       </div>
+      <SoonList
+        items={[
+          ['Kết quả hoạt động trong bài', 'Mốc 15'],
+          ['Cảnh báo sớm tự tính', 'Mốc 15'],
+          ['Báo cáo của em', 'Mốc 15'],
+          ['Phụ đạo', 'Mốc 16'],
+        ]}
+      />
     </Shell>
   );
 }

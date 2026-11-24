@@ -184,6 +184,8 @@ export const sessionOut = (s: SessionRow) => ({
   startedAt: s.started_at,
   endedAt: s.ended_at,
   joinCode: s.status === 'live' ? s.join_code : null,
+  /** Buổi ghi sổ bù (S0): đã qua giờ mà chưa bắt đầu, giáo viên ghi sổ sau. */
+  late: s.end_reason === 'late',
 });
 
 /** Người gọi xem / sửa cả lớp (Điều hành, chủ nhiệm), không chỉ các buổi dạy thay. */
@@ -561,6 +563,42 @@ export const SESSION_H: Record<string, Handler> = {
     if (s.status !== 'live') throw fail(409, 'status', 'Buổi không đang dạy.');
     await endSession(c, s);
     return { ok: true };
+  },
+
+  /**
+   * Ghi sổ bù (S0; SPEC 3.1): buổi `planned` đã qua giờ (giờ bắt đầu + số phút) chuyển thẳng sang `done`, ghi
+   * cố định lesson đang khớp, cờ `end_reason = 'late'`. Không cấp mã vào buổi. Sau đó ghi sổ như buổi đã dạy.
+   */
+  sessionLate: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status !== 'planned') throw fail(409, 'status', 'Chỉ ghi bù buổi chưa bắt đầu.');
+    const endAt = (s.scheduled_at ?? now()) + s.minutes * 60_000;
+    if (endAt > now()) throw fail(409, 'early', 'Buổi chưa qua giờ: bắt đầu buổi như thường.');
+    let lesson = s.lesson_ref;
+    if (!lesson && s.class_id) {
+      const p = (await classPlan(c, c.db!, s.class_id, (x) => x.id === s.id))[0];
+      lesson = JSON.stringify({
+        kind: 'lesson',
+        items: (p?.lesson.items ?? [])
+          .filter((i) => i.ref)
+          .map((i) => ({ branch: i.branch, ref: i.ref })),
+      });
+    }
+    await c.db!.run(
+      `UPDATE sessions SET status = 'done', teacher_id = ?, started_at = ?, ended_at = ?, end_reason = 'late',
+       lesson_ref = ?, edit_until = ? WHERE id = ?`,
+      [
+        c.user!.id,
+        s.scheduled_at,
+        endAt,
+        lesson,
+        s.substitute_id
+          ? editUntil({ at: s.scheduled_at, minutes: s.minutes, endedAt: now() })
+          : s.edit_until,
+        s.id,
+      ],
+    );
+    return { ok: true, status: 'done' };
   },
 
   /** Hủy buổi (nghỉ: giữ dòng, bài sau dời theo, B6) hoặc khôi phục. Chỉ buổi chưa dạy. */

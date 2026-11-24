@@ -31,7 +31,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Lớp của tôi', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
         { label: 'Học sinh', href: '#/hoc-sinh', testId: 'nav-my-students' },
         { label: 'Thư viện chung', href: '#/kho' },
-        { label: 'Của tôi (soạn bài)', href: '#' },
+        { label: 'Của tôi (soạn bài)', href: '#/soan', testId: 'nav-mine' },
       ],
     });
   const sc = opsSchoolOf(me, hash);
@@ -73,7 +73,12 @@ export function navOf(me: Me, hash: string): NavGroup[] {
   if (me.user.sysAdmin)
     out.push({
       title: 'Hệ thống',
-      items: [{ label: 'Quản trị hệ thống', href: '#/he-thong', testId: 'nav-sys' }],
+      items: [
+        { label: 'Quản trị hệ thống', href: '#/he-thong', testId: 'nav-sys' },
+        { label: 'Chờ duyệt', href: '#/cho-duyet', testId: 'nav-review' },
+        { label: 'Thư viện chung', href: '#/kho' },
+        { label: 'Giáo trình', href: '#/giao-trinh' },
+      ],
     });
   out.push({ title: 'Cá nhân', items: [{ label: 'Tài khoản', href: '#/tai-khoan' }] });
   // Một mục xuất hiện ở hai vai (Thư viện chung) chỉ giữ lần đầu.

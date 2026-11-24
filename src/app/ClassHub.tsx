@@ -20,7 +20,7 @@ import {
   Progress,
   RateBadge,
   ScoreBadge,
-  Soon,
+  SoonList,
   Stat,
   Stats,
   Tabs,
@@ -132,7 +132,6 @@ function ClassHubIn({
     ...(whole ? [{ id: 'grades', label: 'Sổ điểm' }] : []),
     { id: 'files', label: 'Tệp của lớp' },
     { id: 'consent', label: 'Đồng ý' },
-    { id: 'reports', label: 'Báo cáo', soon: 'mốc 15' },
     ...(ops ? [{ id: 'settings', label: 'Cài đặt lớp' }] : []),
   ];
   const cur = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
@@ -194,15 +193,16 @@ function ClassHubIn({
           <ConsentPanel sid={sid} cid={cid} manage={ops} />
         </Card>
       )}
-      {cur === 'reports' && (
-        <Soon title="Báo cáo của lớp" milestone="Mốc 15">
-          Báo cáo buổi, giữa kỳ, cuối kỳ theo mẫu; tự điền từ sổ lớp; gửi lần lượt từng phụ huynh
-          (sao chép / ảnh dán Zalo). Làm ở mốc 15.
-        </Soon>
-      )}
       {cur === 'settings' && ops && (
         <ClassAdmin sid={sid} cid={cid} part="settings" onChange={reload} />
       )}
+      <SoonList
+        items={[
+          ['Báo cáo của lớp (buổi, giữa kỳ, cuối kỳ), gửi phụ huynh', 'Mốc 15'],
+          ['Cảnh báo sớm tự tính', 'Mốc 15'],
+          ['Phụ đạo', 'Mốc 16'],
+        ]}
+      />
       {open && (
         <SessionPanel
           sid={sid}

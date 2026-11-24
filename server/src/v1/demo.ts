@@ -108,6 +108,8 @@ const CLASSES: { name: string; grade: number; teacher: Who; students: string[] }
   },
 ];
 
+// S0: Starters đủ bài cho cả lịch (3 tuần đã qua + 6 tuần tới, 2 buổi / tuần); Movers chỉ 6 bài để lớp 4A sắp
+// hết bài (tình huống cho Điều hành "Báo Học vụ").
 const STARTERS = [
   'Hello!',
   'My family',
@@ -115,6 +117,18 @@ const STARTERS = [
   'Colours and toys',
   'Animals',
   'Food and drinks',
+  'My body',
+  'Clothes',
+  'My house',
+  'In the park',
+  'Numbers 1-20',
+  'Days of the week',
+  'Jobs',
+  'Transport',
+  'Sports',
+  'Fruit',
+  'Pets',
+  'Review: Starters',
 ];
 const MOVERS = ['My day', 'At the zoo', 'Weather', 'Hobbies', 'Shopping', 'Holidays'];
 
@@ -296,14 +310,20 @@ async function step4(env: V1Env) {
       name: CURRICULUM_PREFIX + name,
       units: [
         { id: 'u1', name: 'Unit 1', lessons: l.slice(0, 3) },
-        { id: 'u2', name: 'Unit 2', lessons: l.slice(3) },
+        { id: 'u2', name: 'Unit 2', lessons: l.slice(3, 6) },
+        ...(l.length > 6
+          ? [
+              { id: 'u3', name: 'Unit 3', lessons: l.slice(6, 12) },
+              { id: 'u4', name: 'Unit 4', lessons: l.slice(12) },
+            ]
+          : []),
       ],
     });
     cur[key] = made.id;
   }
   const classes = (await ops.get(`${S}/classes`)) as { id: string; name: string }[];
   const from = localDate(Date.now() - 21 * DAY);
-  const to = localDate(Date.now() + 70 * DAY);
+  const to = localDate(Date.now() + 42 * DAY);
   const days: Record<string, [number, string][]> = {
     '3A': [
       [1, '07:30'],
@@ -342,7 +362,8 @@ async function step5(env: V1Env) {
   const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
   const ops = await login(env, 'ops');
   const classes = (await ops.get(`${S}/classes`)) as { id: string; name: string }[];
-  const turns: Record<string, number> = { '3A': 5, '3B': 4, '4A': 3 };
+  // S0: mọi buổi đã qua (3 tuần) đã dạy và có sổ; riêng lớp 3A để buổi gần nhất đã qua chưa ghi sổ (thử ghi bù).
+  const skipLast: Record<string, boolean> = { '3A': true };
   const teacherOf = Object.fromEntries(CLASSES.map((k) => [k.name, k.teacher])) as Record<
     string,
     Who
@@ -351,9 +372,10 @@ async function step5(env: V1Env) {
   for (const k of classes) {
     const gv = await login(env, teacherOf[k.name]);
     const past = await store.all<{ id: string; scheduled_at: number; minutes: number }>(
-      "SELECT id, scheduled_at, minutes FROM sessions WHERE class_id = ? AND status = 'planned' AND scheduled_at < ? ORDER BY scheduled_at LIMIT ?",
-      [k.id, now, turns[k.name] ?? 3],
+      "SELECT id, scheduled_at, minutes FROM sessions WHERE class_id = ? AND status = 'planned' AND scheduled_at + minutes * 60000 < ? ORDER BY scheduled_at",
+      [k.id, now],
     );
+    if (skipLast[k.name]) past.pop();
     const stu = await store.all<{ id: string }>(
       `SELECT s.id FROM students s JOIN student_classes sc ON sc.student_id = s.id
        WHERE sc.class_id = ? AND sc.to_at IS NULL AND s.status = 'active' ORDER BY s.id`,

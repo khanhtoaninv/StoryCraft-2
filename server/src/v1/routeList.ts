@@ -120,6 +120,14 @@ export const ROUTES: RouteDef[] = [
     'school',
     'session.teach',
   ),
+  // S0 (SPEC 3.1): ghi sổ bù buổi đã qua giờ mà chưa bắt đầu: `planned` → `done`, cờ ghi bù.
+  d(
+    'sessionLate',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/late',
+    'school',
+    'session.teach',
+  ),
   d(
     'sessionCancel',
     'POST',

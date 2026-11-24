@@ -196,28 +196,6 @@ function ClassesTab({ sid }: { sid: string }) {
     grades.load();
     classes.load();
   };
-  const removeClass = async (c: Klass) => {
-    const ok = await confirmDialog({
-      title: `Xóa lớp "${c.name}"?`,
-      body: 'Lớp bị xóa hẳn, không khôi phục được. Muốn giữ để xem lại thì "Lưu trữ" ở trang lớp.',
-      items: [
-        `${c.students} học sinh rời lớp (hồ sơ vẫn ở trường)`,
-        'Buổi chưa dạy và lịch của lớp bị xóa; buổi đã dạy giữ lại',
-      ],
-      confirmLabel: 'Xóa lớp',
-      danger: true,
-    });
-    if (!ok.ok) return;
-    const r = await api('DELETE', `/schools/${sid}/classes/${c.id}`);
-    if (!r.ok) return toast(r.message, 'error');
-    classes.load();
-    ov.load();
-  };
-  const setGrade = async (c: Klass, g: string) => {
-    await api('PATCH', `/schools/${sid}/classes/${c.id}`, { gradeId: g || null });
-    classes.load();
-  };
-
   return (
     <>
       <section className="acc-card">
@@ -306,21 +284,7 @@ function ClassesTab({ sid }: { sid: string }) {
               id: 'grade',
               label: 'Khối',
               sort: (c) => gradeOf.get(c.gradeId ?? '') ?? '',
-              render: (c) => (
-                <select
-                  className="ui-input"
-                  aria-label={`Khối của lớp ${c.name}`}
-                  value={c.gradeId ?? ''}
-                  onChange={(e) => void setGrade(c, e.target.value)}
-                >
-                  <option value="">—</option>
-                  {(grades.data ?? []).map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-              ),
+              render: (c) => gradeOf.get(c.gradeId ?? '') ?? '—',
             },
             {
               id: 'students',
@@ -391,13 +355,6 @@ function ClassesTab({ sid }: { sid: string }) {
                   <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/lop/${c.id}`}>
                     Mở
                   </a>
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--danger-line"
-                    onClick={() => void removeClass(c)}
-                  >
-                    Xóa
-                  </button>
                 </span>
               ),
             },
@@ -845,6 +802,7 @@ export function ClassAdmin({
   }>(`/schools/${sid}/classes/${cid}/students`);
   const members = useGet<Member[]>(`/schools/${sid}/members`);
   const classes = useGet<Klass[]>(`/schools/${sid}/classes`);
+  const grades = useGet<Grade[]>(`/schools/${sid}/grades`);
   const [preview, setPreview] = useState<{
     names: string[];
     lines: number[];
@@ -958,6 +916,30 @@ export function ClassAdmin({
     classes.load();
     onChange?.();
     list.load();
+  };
+  // S0: đổi khối, xóa lớp nằm ở Cài đặt lớp (không còn ở bảng danh sách lớp).
+  const setGrade = async (g: string) => {
+    const r = await api('PATCH', `/schools/${sid}/classes/${cid}`, { gradeId: g || null });
+    if (!r.ok) return toast(r.message, 'error');
+    classes.load();
+    onChange?.();
+  };
+  const removeClass = async () => {
+    const ok = await confirmDialog({
+      title: `Xóa lớp "${data.className}"?`,
+      body: 'Lớp bị xóa hẳn, không khôi phục được. Muốn giữ để xem lại thì "Lưu trữ lớp".',
+      items: [
+        `${data.students.length} học sinh rời lớp (hồ sơ vẫn ở trường)`,
+        'Buổi chưa dạy và lịch của lớp bị xóa; buổi đã dạy giữ lại',
+      ],
+      confirmLabel: 'Xóa lớp',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    const r = await api('DELETE', `/schools/${sid}/classes/${cid}`);
+    if (!r.ok) return toast(r.message, 'error');
+    toast(`Đã xóa lớp ${data.className}.`);
+    go(`#/truong/${sid}/lop`);
   };
   const addExisting = async (stid: string) => {
     if (!stid) return;
@@ -1184,17 +1166,45 @@ export function ClassAdmin({
         </section>
       </div>
       <ScheduleEditor sid={sid} cid={cid} disabled={archived} onSaved={() => onChange?.()} />
-      {!archived && (
-        <div className="acc-row">
+      <section className="acc-card" data-testid="class-grade">
+        <h2 className="acc-h2">Khối</h2>
+        <select
+          className="ui-input"
+          aria-label={`Khối của lớp ${data.className}`}
+          value={cls?.gradeId ?? ''}
+          disabled={archived}
+          onChange={(e) => void setGrade(e.target.value)}
+        >
+          <option value="">—</option>
+          {(grades.data ?? []).map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+      </section>
+      <section className="acc-card" data-testid="class-danger">
+        <h2 className="acc-h2">Lưu trữ hoặc xóa lớp</h2>
+        <span className="acc-row">
+          {!archived && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--danger-line"
+              onClick={() => void archive(true)}
+            >
+              Lưu trữ lớp…
+            </button>
+          )}
           <button
             type="button"
             className="ui-btn ui-btn--danger-line"
-            onClick={() => void archive(true)}
+            data-testid="class-delete"
+            onClick={() => void removeClass()}
           >
-            Lưu trữ lớp…
+            Xóa lớp…
           </button>
-        </div>
-      )}
+        </span>
+      </section>
     </>
   );
 }
