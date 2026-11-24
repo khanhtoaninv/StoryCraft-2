@@ -442,7 +442,7 @@ export function SessionList({
   );
 }
 
-function LessonPick({
+export function LessonPick({
   s,
   onPick,
 }: {

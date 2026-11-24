@@ -34,6 +34,7 @@ import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
+import { RECORD_H } from './records';
 import {
   endSession,
   mySub,
@@ -1137,13 +1138,36 @@ const BASE_H: Record<string, Handler> = {
     const links = await db(c).all<{ student_id: string; class_id: string }>(
       'SELECT student_id, class_id FROM student_classes WHERE to_at IS NULL',
     );
-    return rows.map((s) => ({
-      id: s.id,
-      name: s.display_name,
-      birth: jsonOf(s.profile).birth ?? '',
-      classes: links.filter((l) => l.student_id === s.id).map((l) => l.class_id),
-      locked: s.pin_locked_until > now(),
-    }));
+    // Số liệu nhanh cho bảng học sinh (phiên 47): chuyên cần, điểm TB (thang 10), số ghi chú.
+    const att = await db(c).all<{ student_id: string; came: number; n: number }>(
+      `SELECT student_id, SUM(CASE WHEN state IN ('present', 'late') THEN 1 ELSE 0 END) AS came,
+       COUNT(*) AS n FROM attendance GROUP BY student_id`,
+    );
+    const sc = await db(c).all<{ student_id: string; avg: number | null }>(
+      `SELECT student_id, AVG(score * 10.0 / max) AS avg FROM exam_scores
+       WHERE score IS NOT NULL AND max > 0 GROUP BY student_id`,
+    );
+    const nt = await db(c).all<{ student_id: string; n: number }>(
+      'SELECT student_id, COUNT(*) AS n FROM student_notes GROUP BY student_id',
+    );
+    return rows.map((s) => {
+      const a = att.find((x) => x.student_id === s.id);
+      const avg = sc.find((x) => x.student_id === s.id)?.avg;
+      const pc = jsonOf(s.parent_contact);
+      return {
+        id: s.id,
+        name: s.display_name,
+        birth: jsonOf(s.profile).birth ?? '',
+        classes: links.filter((l) => l.student_id === s.id).map((l) => l.class_id),
+        locked: s.pin_locked_until > now(),
+        attRate: a?.n ? Math.round((a.came / a.n) * 100) : null,
+        sessions: a?.n ?? 0,
+        avg10: typeof avg === 'number' ? Math.round(avg * 10) / 10 : null,
+        notes: nt.find((x) => x.student_id === s.id)?.n ?? 0,
+        parent: pc.name ?? '',
+        phone: pc.phone ?? '',
+      };
+    });
   },
 
   /** Một hồ sơ: cơ bản, liên hệ phụ huynh, các lớp (cả lớp đã học xong). */
@@ -1569,6 +1593,7 @@ const H: Record<string, Handler> = {
   ...OPS_H,
   ...CONVERT_H,
   ...SESSION_H,
+  ...RECORD_H,
 };
 
 async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {

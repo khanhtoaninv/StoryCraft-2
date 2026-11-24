@@ -6,12 +6,15 @@ import { api, ROLE_NAME, type Me, type SchoolRole } from '../core/apiClient';
 import { Switch } from '../ui/fields';
 import { confirmDialog, toast } from '../ui/overlay';
 import { setMe } from './accountState';
-import { NeedLogin, Shell, showInviteLinks } from './AccountShell';
+import { Denied, NeedLogin, Shell, showInviteLinks } from './AccountShell';
+import { Stat, Stats } from './OpsKit';
 import { go, homeOf, type AccountRoute } from './accountRoutes';
 import { Today } from './Today';
 import { MyClasses } from './MyClasses';
 import { PrintCards } from './PrintCards';
-import { ClassPage, SchoolAdmin } from './SchoolAdmin';
+import { SchoolAdmin } from './SchoolAdmin';
+import { ClassPage } from './ClassHub';
+import { MyStudents, StudentProfile } from './StudentProfile';
 import { GiaoTrinh } from './GiaoTrinh';
 import { KhoBai } from './KhoBai';
 import { ChoDuyet } from './ChoDuyet';
@@ -31,9 +34,20 @@ export function AccountPages({ route }: { route: AccountRoute }) {
     case 'sys':
       return <SysAdmin />;
     case 'school':
-      return <SchoolAdmin sid={route.sid} />;
+      return <SchoolAdmin key={route.sid} sid={route.sid} tab={route.tab} />;
     case 'class':
-      return <ClassPage sid={route.sid} cid={route.cid} />;
+      return (
+        <ClassPage
+          key={`${route.cid}-${route.seid ?? ''}`}
+          sid={route.sid}
+          cid={route.cid}
+          seid={route.seid}
+        />
+      );
+    case 'student':
+      return <StudentProfile key={route.stid} sid={route.sid} stid={route.stid} />;
+    case 'myStudents':
+      return <MyStudents />;
     case 'teach':
       return <MyClasses />;
     case 'today':
@@ -561,11 +575,22 @@ function SysAdmin() {
     <NeedLogin title="Hệ thống">
       {(me) =>
         !me.user.sysAdmin ? (
-          <Shell title="Hệ thống">
-            <p className="acc-msg">Bạn không có quyền mở trang này.</p>
-          </Shell>
+          <Denied title="Hệ thống" />
         ) : (
           <Shell title="Hệ thống (Admin)">
+            <Stats>
+              <Stat label="Trường" value={list?.length ?? '…'} testId="sys-stat-schools" />
+              <Stat label="Người quản" value={people?.people.length ?? '…'} />
+              <Stat
+                label="Học vụ"
+                value={people ? people.people.filter((p) => p.academic).length : '…'}
+              />
+              <Stat
+                label="Lời mời đang chờ"
+                value={people?.invites.length ?? '…'}
+                tone={people?.invites.length ? 'warn' : undefined}
+              />
+            </Stats>
             <section className="acc-card">
               <div className="acc-row">
                 <h2 className="acc-h2">Người quản</h2>

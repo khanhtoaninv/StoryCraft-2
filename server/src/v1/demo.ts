@@ -388,6 +388,17 @@ async function step5(env: V1Env) {
           ],
         });
         if (absent) return;
+        // Bài về nhà, điểm kiểm tra buổi thứ 3 (phiên 47: sổ lớp, hồ sơ học tập).
+        const hw = (i * 7 + n * 3) % 9;
+        rows.push({
+          sql: 'INSERT OR REPLACE INTO homework_results (session_id, student_id, state, score, note) VALUES (?, ?, ?, ?, ?)',
+          params: [s.id, st.id, hw === 0 ? 'missing' : hw < 3 ? 'partial' : 'done', null, null],
+        });
+        if (n === 2)
+          rows.push({
+            sql: 'INSERT OR REPLACE INTO exam_scores (session_id, student_id, score, max) VALUES (?, ?, ?, ?)',
+            params: [s.id, st.id, 4 + ((i * 13 + 5) % 7), 10],
+          });
         rows.push(
           {
             sql: 'INSERT OR IGNORE INTO session_students (session_id, student_id) VALUES (?, ?)',
@@ -418,8 +429,27 @@ async function step5(env: V1Env) {
           });
         }
       });
+      if (n === 2) await store.run('UPDATE sessions SET is_exam = 1 WHERE id = ?', [s.id]);
       await store.batch(rows);
     }
+    // Ghi chú của chủ nhiệm cho vài em (chỉ thêm, K15).
+    const by = (
+      await env.SYS.prepare('SELECT id FROM users WHERE email = ?')
+        .bind(PEOPLE[teacherOf[k.name]].email)
+        .first<{ id: string }>()
+    )?.id;
+    const texts = [
+      'Em tiến bộ rõ ở phần nghe, cần luyện thêm phát âm âm cuối.',
+      'Hay quên làm bài về nhà; đã nhắn phụ huynh.',
+      'Hăng hái phát biểu, giúp bạn trong nhóm.',
+    ];
+    if (by)
+      await store.batch(
+        stu.slice(0, 3).map((st, i) => ({
+          sql: 'INSERT INTO student_notes (id, student_id, by, at, text) VALUES (?, ?, ?, ?, ?)',
+          params: [`nt_demo_${k.name}_${i}`, st.id, by, now - (i + 1) * 2 * DAY, texts[i]],
+        })),
+      );
   }
 }
 

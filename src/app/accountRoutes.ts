@@ -4,8 +4,10 @@ export type AccountRoute =
   | { k: 'invite'; token: string }
   | { k: 'hub' }
   | { k: 'sys' }
-  | { k: 'school'; sid: string }
-  | { k: 'class'; sid: string; cid: string }
+  | { k: 'school'; sid: string; tab?: SchoolTab }
+  | { k: 'student'; sid: string; stid: string }
+  | { k: 'myStudents' }
+  | { k: 'class'; sid: string; cid: string; seid?: string }
   | { k: 'teach' }
   | { k: 'today' }
   | { k: 'cards' }
@@ -15,6 +17,18 @@ export type AccountRoute =
   | { k: 'storyline'; id: string }
   | { k: 'import' }
   | { k: 'accessLog'; sid: string };
+
+/** Mục của trang trường (Điều hành; phiên 47): mỗi mục một địa chỉ, menu bên trái trỏ tới. */
+export const SCHOOL_TABS = [
+  'lop',
+  'hoc-sinh',
+  'giao-vien',
+  'lich',
+  'giao-bai',
+  'nhap',
+  'lap-lop',
+] as const;
+export type SchoolTab = (typeof SCHOOL_TABS)[number];
 
 export function parseAccountHash(hash: string): AccountRoute | null {
   const h = hash.replace(/^#/, '');
@@ -28,14 +42,23 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/cho-duyet') return { k: 'review' };
   if (h === '/giao-trinh') return { k: 'curricula' };
   if (h === '/dua-len') return { k: 'import' };
+  if (h === '/hoc-sinh') return { k: 'myStudents' };
   let m = /^\/moi\/([\w-]+)$/.exec(h);
   if (m) return { k: 'invite', token: m[1] };
   m = /^\/sl\/([\w-]+)$/.exec(h);
   if (m) return { k: 'storyline', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
   if (m) return { k: 'accessLog', sid: m[1] };
-  m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)$/.exec(h);
-  if (m) return { k: 'class', sid: m[1], cid: m[2] };
+  m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)(?:\?buoi=([\w-]+))?$/.exec(h);
+  if (m)
+    return m[3]
+      ? { k: 'class', sid: m[1], cid: m[2], seid: m[3] }
+      : { k: 'class', sid: m[1], cid: m[2] };
+  m = /^\/truong\/([\w-]+)\/hs\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'student', sid: m[1], stid: m[2] };
+  m = /^\/truong\/([\w-]+)\/([\w-]+)$/.exec(h);
+  if (m && (SCHOOL_TABS as readonly string[]).includes(m[2]))
+    return { k: 'school', sid: m[1], tab: m[2] as SchoolTab };
   m = /^\/truong\/([\w-]+)$/.exec(h);
   if (m) return { k: 'school', sid: m[1] };
   return null;

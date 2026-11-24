@@ -134,6 +134,18 @@ export const ROUTES: RouteDef[] = [
     'school',
     'class.manage',
   ),
+  // Sổ lớp, hồ sơ học tập, tổng quan trường (phiên 47; dữ liệu mốc 14–15).
+  d('classBook', 'GET', '/schools/:sid/classes/:cid/book', 'school', 'class.log'),
+  d(
+    'sessionRecords',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/records',
+    'school',
+    'session.teach',
+  ),
+  d('studentRecord', 'GET', '/schools/:sid/students/:stid/record', 'school', 'students.data'),
+  d('studentNoteAdd', 'POST', '/schools/:sid/students/:stid/notes', 'school', 'student.note'),
+  d('schoolOverview', 'GET', '/schools/:sid/overview', 'school', 'class.viewAll'),
   d('myClasses', 'GET', '/schools/:sid/my-classes', 'school', 'school.read'),
   d('liveGet', 'GET', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
   d('liveOpen', 'POST', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
@@ -224,6 +236,7 @@ export const ROUTES: RouteDef[] = [
 export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = {
   // Xem hồ sơ một học sinh (Điều hành: cả trường, ghi nhật ký; bảng 12.4 "Xem dữ liệu học sinh").
   studentGet: { kind: 'student', param: 'stid' },
+  studentRecord: { kind: 'student', param: 'stid' },
   // Xuất: in thẻ (PIN mới) của lớp / một học sinh.
   classPins: { kind: 'class', param: 'cid' },
   studentPin: { kind: 'student', param: 'stid' },

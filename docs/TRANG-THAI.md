@@ -4,13 +4,14 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành 3.0 (vai trò, thư viện, lớp, buổi, báo cáo, phụ đạo, quyết định đã chốt): `docs/MO-HINH-VAN-HANH.md` (bản chụp Claude Doc rev 25; `SPEC.md` thắng khi lệch).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.14` (bấm tài khoản demo là đăng nhập luôn). `0.12.13`: dữ liệu demo theo tình huống. `0.12.12`: bỏ `soan-*` khỏi `seed:server`. `0.12.11` (phiên 45): sửa nhiễu bảng tạm ở tệp kiểm `m2-editor`, ổn định `m12-giao-trinh`. Test: xem dòng "Test gần nhất" bên dưới.
+- **Phiên bản app:** `0.12.15` (bộ giao diện vận hành đầy đủ, đợt A–F; **chưa chạy test**). `0.12.14`: bấm tài khoản demo là đăng nhập luôn (chưa chạy test). `0.12.13`: dữ liệu demo theo tình huống.
 - **Test gần nhất `0.12.13` (phiên 47, sau gộp `main`; `0.12.14` chưa chạy test):** đơn vị 781/781, máy chủ 118/118 (gồm 8 ca demo), trình duyệt 676/676. Trước gộp có 2 ca chập chờn (chạy riêng đạt): `m2-editor` Ctrl C/V/D/X, `m12-lop-hoc-sinh` nhập học sinh từ tệp (theo dõi).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
-- **Việc gần nhất (phiên 47):** `0.12.13` thêm **dữ liệu demo theo tình huống**: 5 bước (tổ chức mới, có trường và người, có lớp và học sinh, có bài giảng/giáo trình/lịch, đã dạy có kết quả). Nạp bằng `npm run demo -- buoc N` / `-- tong`, hoặc nút "Nạp dữ liệu Demo tổng" và danh sách chọn bước ở màn đăng nhập (chỉ khi `DEV_TOOLS=1`). Mỗi lần nạp xóa demo cũ (`@demo.local`, trường `demo-hoasen`) rồi dựng lại, không đụng `seed:server`. Mô tả: `docs/DEMO.md`. Code `server/src/v1/demo.ts`, `src/app/DemoPanel.tsx`, test `server/test/m12-demo.test.ts` (8 ca đạt). Trước đó `0.12.12`: bỏ `soan-a/b` khỏi `seed:server` (kiểm tự động vẫn có giáo viên hai nhờ `POST /dev/seed {second:true}`); doc kiểm tay Claude Docs `5XQLCVCFtF7iScswfDtRhT` dùng `gv-b` cho D2, D3, E3. Chi tiết: `LICH-SU.md` "Đợt 0.12.12", "Đợt 0.12.13".
+- **Việc gần nhất (phiên 47):** `0.12.15` code cả 6 đợt A–F của `docs/DE-XUAT-GIAO-DIEN-VAN-HANH.md` (ảnh phác `https://claude.ai/artifact/BiippwH6HgfgFtW8KTj6GC`): menu theo vai, bộ thành phần dữ liệu (`OpsKit.tsx`), hồ sơ học sinh, trang một lớp có tab, bảng điều khiển buổi trước/trong/sau (điểm danh sửa tay, bài về nhà, điểm, ghi chú), tổng quan trường, lập lớp 4 bước, lưới lớp × tuần, Hôm nay nâng cấp, Học vụ xem trước trong màn; API mới ở `server/src/v1/records.ts`. Chi tiết: `LICH-SU.md` "Đợt 0.12.15". Trước đó `0.12.13` dữ liệu demo 5 bước (`docs/DEMO.md`).
 - **Trước đó (phiên 45, "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11 (`sch/0007_m11_cleanup`, `sys/0006_m11_convert`, `server/src/v1/convert.ts`: `POST /sys/convert`, `npm run van-hanh -- chuyen`, sao lưu trước, chạy lại không chép hai lần); `docs/KIEM-TAY-MOC-12.md`. Chi tiết: `LICH-SU.md` "Đợt 0.12.8".
 
 ## Việc dở dang (bước kế tiếp)
+0. **Chạy test `0.12.14`–`0.12.15`.** Dự kiến nhiều ca `e2e` mốc 11–12 đỏ vì trang trường đổi bố cục (tab thành menu / địa chỉ, form thêm lớp thành trình 4 bước, danh sách học sinh thành bảng); sửa ca theo màn mới, viết ca trình duyệt cho màn mới, chạy `src/app/opsNav.test.ts`. Ma trận cách ly `m11-cach-ly` tự có 5 đường mới.
 1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).
@@ -20,6 +21,7 @@
 7. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử 1–2 giáo viên; việc nền mốc 10 (xem tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; "Chuẩn hóa thông số khối"; `DocBlock` lồng K29, K32).
 
 ## Chờ duyệt
+- `0.12.15`: tự quyết và đề nghị sửa `SPEC.md` §9, §15 (màu trạng thái, khung màn vận hành) ở `LICH-SU.md` "Đợt 0.12.15". Để sau: Phụ đạo (mốc 16), cảnh báo sớm / báo cáo (mốc 15), Admin chi tiết, bản điện thoại các màn khác.
 - Tự quyết `0.12.1`–`0.12.8` (hỏi khi duyệt mốc 12), gồm: Học vụ / Admin gỡ bài thì giải phóng khóa soạn còn sót của chủ bài; lesson của buổi tính khi xem, ghi cố định khi bắt đầu; mã nhánh giữ nguyên; trang đầu theo vai; Storyline mốc 11 vào thư viện chung ở dạng đã duyệt.
 - Ảnh phác 14 màn mốc 12: `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`.
 - Kế hoạch mốc 12 bản 2, B1–B7, P1–P8, T1–T4: đã duyệt 24/11/2026.

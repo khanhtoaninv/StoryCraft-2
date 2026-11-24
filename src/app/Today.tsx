@@ -23,6 +23,7 @@ import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { teach } from './KhoBai';
 import { Qr } from './PrintCards';
+import { Badge, Soon, Stat, Stats } from './OpsKit';
 
 export interface WeekSession extends SessionView {
   schoolId: string;
@@ -74,21 +75,33 @@ function TodayIn() {
   const near = day ? nearestSession(day.sessions, day.now) : null;
 
   return (
-    <Shell title="Hôm nay">
-      <p className="acc-muted" data-testid="today-date">
-        {dayText(today)}
-      </p>
-      <nav className="acc-row" aria-label="Lối vào">
-        <a className="ui-btn ui-btn--line" href="#/lop">
-          Lớp chủ nhiệm
-        </a>
-        <a className="ui-btn ui-btn--line" href="#">
-          Của tôi
-        </a>
-        <a className="ui-btn ui-btn--line" href="#/kho">
-          Thư viện chung
-        </a>
-      </nav>
+    <Shell title="Hôm nay" sub={<span data-testid="today-date">{dayText(today)}</span>}>
+      {day && (
+        <Stats>
+          <Stat label="Buổi hôm nay" value={day.sessions.length} testId="today-stat-sessions" />
+          <Stat
+            label="Đang dạy"
+            value={day.sessions.filter((s) => s.status === 'live').length}
+            tone={day.sessions.some((s) => s.status === 'live') ? 'ok' : undefined}
+          />
+          <Stat
+            label="Buổi chưa chốt"
+            value={day.pending.length}
+            tone={day.pending.length ? 'warn' : undefined}
+            sub="đã qua giờ, chưa dạy / chưa kết thúc"
+          />
+          <Stat
+            label="Bài bị đề nghị sửa"
+            value={day.needsFix.length}
+            tone={day.needsFix.length ? 'warn' : undefined}
+          />
+          <Stat
+            label="Tuần này"
+            value={week?.sessions.length ?? '…'}
+            sub="buổi ở các lớp của bạn"
+          />
+        </Stats>
+      )}
       {!day && <p className="acc-muted">Đang tải…</p>}
       {day && (
         <>
@@ -112,6 +125,11 @@ function TodayIn() {
             </ul>
           </section>
           <Backlog week={day} />
+          <Soon title="Cảnh báo sớm và báo cáo đến hạn" milestone="Mốc 15">
+            Học sinh vắng 2 buổi liền, bỏ bài về nhà, điểm giảm, lâu chưa nhận xét; báo cáo giữa /
+            cuối kỳ đến hạn (kèm nút Đề cử phụ đạo ở mốc 16). Hiện xem nhanh ở trang lớp, tab Tổng
+            quan "Học sinh cần chú ý".
+          </Soon>
         </>
       )}
       <WeekGrid
@@ -158,6 +176,13 @@ function SessionCard({
           </span>
         </div>
         <span className="acc-actions">
+          <a
+            className="ui-btn ui-btn--line"
+            href={`#/truong/${s.schoolId}/lop/${s.classId}?buoi=${s.id}`}
+            data-testid="today-panel"
+          >
+            Bảng điều khiển
+          </a>
           {first && s.status !== 'cancelled' && (
             <button
               type="button"
@@ -216,24 +241,44 @@ function SessionCard({
   );
 }
 
-/** Việc tồn: bài bị Đề nghị sửa; buổi đã qua chưa chốt (báo cáo, cảnh báo sớm thêm ở mốc 15). */
+/** Việc tồn: loại, hạn, nút xử lý. Bài bị Đề nghị sửa; buổi đã qua chưa chốt (báo cáo đến hạn ở mốc 15). */
 function Backlog({ week }: { week: Week }) {
   if (!week.needsFix.length && !week.pending.length) return null;
   return (
     <section className="acc-card" data-testid="today-backlog">
-      <h2 className="acc-h2">Việc tồn</h2>
-      <ul className="acc-list">
+      <h2 className="acc-h2">Việc tồn ({week.needsFix.length + week.pending.length})</h2>
+      <ul className="ops-list">
         {week.needsFix.map((f) => (
           <li key={f.id} data-testid="backlog-fix">
-            Bài "<b>{f.title}</b>" bị Đề nghị sửa{f.note ? `: "${f.note}"` : ''}.{' '}
-            <a href="#">Sửa ở Của tôi</a>
+            <span className="acc-row">
+              <Badge tone="warn">Bài cần sửa</Badge>
+              <span>
+                "<b>{f.title}</b>"
+                {f.note ? <span className="acc-muted"> · Học vụ: "{f.note}"</span> : ''}
+              </span>
+            </span>
+            <a className="ui-btn ui-btn--line" href="#">
+              Sửa ở Của tôi
+            </a>
           </li>
         ))}
         {week.pending.map((s) => (
           <li key={s.id} data-testid="backlog-session">
-            Buổi {whenText(s.scheduledAt)} lớp {s.className} ({s.schoolName}):{' '}
-            {s.status === 'live' ? 'chưa kết thúc' : 'đã qua giờ, chưa dạy, chưa ghi nghỉ'}.{' '}
-            <a href="#/lop">Mở lớp</a>
+            <span className="acc-row">
+              <Badge tone={s.status === 'live' ? 'bad' : 'warn'}>
+                {s.status === 'live' ? 'Chưa kết thúc' : 'Chưa chốt'}
+              </Badge>
+              <span>
+                Buổi {whenText(s.scheduledAt)} · lớp {s.className}
+                <span className="acc-muted"> · {s.schoolName}</span>
+              </span>
+            </span>
+            <a
+              className="ui-btn ui-btn--line"
+              href={`#/truong/${s.schoolId}/lop/${s.classId}?buoi=${s.id}`}
+            >
+              Xử lý
+            </a>
           </li>
         ))}
       </ul>

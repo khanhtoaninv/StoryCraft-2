@@ -48,6 +48,10 @@
   --ui-dangerSoft: #fef2f2;
   --ui-onDanger: #ffffff;
   --ui-warning: #ea580c;
+  /* Màu trạng thái của màn vận hành (phiên 47, chờ sửa SPEC §9): luôn kèm chữ, không dùng màu một mình */
+  --ui-ok: #15803d;
+  --ui-okSoft: #ecfdf3;
+  --ui-warningSoft: #fff4ec;
   --ui-focus: #0b8ce9;
   --ui-selection: #e9e9ec;
   --ui-shadow: 0 1px 2px rgb(0 0 0 / 4%);
@@ -90,6 +94,9 @@
   --ui-dangerSoft: rgb(248 113 113 / 12%);
   --ui-onDanger: #18181b;
   --ui-warning: #fb923c;
+  --ui-ok: #4ade80;
+  --ui-okSoft: rgb(74 222 128 / 12%);
+  --ui-warningSoft: rgb(251 146 60 / 12%);
   --ui-focus: #3badff;
   --ui-selection: #2e2e33;
   --ui-shadow: 0 1px 2px rgb(0 0 0 / 40%);

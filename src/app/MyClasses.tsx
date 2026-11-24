@@ -111,16 +111,19 @@ function ClassCard({
           )}
         </div>
         <span className="acc-row">
+          <a
+            className="ui-btn ui-btn--primary"
+            href={`#/truong/${sid}/lop/${c.id}`}
+            data-testid="open-class"
+          >
+            Trang lớp
+          </a>
           {c.live ? (
             <button type="button" className="ui-btn ui-btn--line" onClick={() => void live(false)}>
               Kết thúc buổi
             </button>
           ) : (
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              onClick={() => void live(true)}
-            >
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => void live(true)}>
               Mở buổi
             </button>
           )}

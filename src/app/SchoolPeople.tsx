@@ -9,7 +9,7 @@ import { setCardJob } from './cardsState';
 import { go } from './accountRoutes';
 import { downloadCsv, readTable, SCHOOL_STUDENT_TEMPLATE, studentRowsFrom } from './rosterImport';
 
-interface Klass {
+export interface Klass {
   id: string;
   name: string;
   status: string;
@@ -106,7 +106,7 @@ export function StudentsTab({ sid, schoolName }: { sid: string; schoolName: stri
   );
 }
 
-function ProfileCard({
+export function ProfileCard({
   sid,
   stid,
   schoolName,

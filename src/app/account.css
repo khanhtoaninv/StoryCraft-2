@@ -281,12 +281,16 @@
   }
   .acc__top,
   .acc__h,
+  .ops-nav,
   .cards-tools {
     display: none;
   }
   .acc__main {
     width: 100%;
     padding: 0;
+  }
+  .acc.acc--nav {
+    display: block;
   }
   .card-login {
     box-shadow: none;

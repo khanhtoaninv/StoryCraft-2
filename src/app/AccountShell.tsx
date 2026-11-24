@@ -1,28 +1,142 @@
 // Khung chung của các màn tài khoản (mốc 11): thanh trên, yêu cầu đăng nhập, hộp hiện link mời.
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import type { Me } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Version } from '../ui/Version';
 import { useAccount } from './accountState';
 import { AccountBar } from './AccountBar';
+import { go, homeOf } from './accountRoutes';
+import { activeHref, navOf, opsSchoolOf } from './opsNav';
+import './ops.css';
 import './account.css';
 
-export function Shell({ title, children }: { title: string; children: ReactNode }) {
+export function Shell({
+  title,
+  children,
+  sub,
+  crumbs,
+  actions,
+}: {
+  title: string;
+  children: ReactNode;
+  /** Dòng phụ dưới tiêu đề. */
+  sub?: ReactNode;
+  /** Đường dẫn ngược (Lớp › 3A). */
+  crumbs?: { label: string; href: string }[];
+  /** Nút ở góc phải tiêu đề. */
+  actions?: ReactNode;
+}) {
+  const a = useAccount();
+  const hash = useHash();
+  const me = a.status === 'in' ? a.me : null;
+  const groups = me ? navOf(me, hash) : [];
+  const cur = activeHref(groups, hash);
+  const opsSchools = me ? me.schools.filter((s) => s.roles.includes('ops')) : [];
+  const sc = me ? opsSchoolOf(me, hash) : null;
   return (
-    <div className="acc" data-testid="account-page">
+    <div className={me ? 'acc acc--nav' : 'acc'} data-testid="account-page">
       <header className="topbar acc__top">
-        <a className="topbar__title acc__brand" href="#" title="Về danh sách course">
+        <a className="topbar__title acc__brand" href={me ? homeOf(me) : '#'} title="Về trang đầu">
           StoryCraft
         </a>
         <Version />
         <span className="topbar__spacer" />
         <AccountBar />
       </header>
+      {me && (
+        <nav className="ops-nav" aria-label="Điều hướng" data-testid="ops-nav">
+          {opsSchools.length > 1 && sc && (
+            <select
+              className="ui-input ops-nav__school"
+              aria-label="Trường đang điều hành"
+              value={sc.id}
+              onChange={(e) => go(`#/truong/${e.target.value}`)}
+            >
+              {opsSchools.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {groups.map((g) => (
+            <div key={g.title} className="ops-nav__group">
+              <span className="ops-nav__title">
+                {g.title === 'Điều hành' && sc && opsSchools.length === 1
+                  ? `Điều hành · ${sc.name}`
+                  : g.title}
+              </span>
+              {g.items.map((i) => (
+                <a
+                  key={i.href}
+                  className="ops-nav__item"
+                  href={i.href}
+                  aria-current={i.href === cur ? 'page' : undefined}
+                  data-testid={i.testId}
+                >
+                  {i.label}
+                </a>
+              ))}
+            </div>
+          ))}
+        </nav>
+      )}
       <main className="acc__main">
-        <h1 className="acc__h">{title}</h1>
+        <div className="acc__head">
+          <div>
+            {crumbs && crumbs.length > 0 && (
+              <nav className="acc__crumbs" aria-label="Đường dẫn">
+                {crumbs.map((c) => (
+                  <span key={c.href}>
+                    <a href={c.href}>{c.label}</a> ›
+                  </span>
+                ))}
+              </nav>
+            )}
+            <h1 className="acc__h">{title}</h1>
+            {sub && <p className="acc__sub">{sub}</p>}
+          </div>
+          {actions && <div className="acc-row">{actions}</div>}
+        </div>
         {children}
       </main>
     </div>
+  );
+}
+
+/** Theo dõi địa chỉ hash (để tô mục menu đang mở). */
+function useHash(): string {
+  return useSyncExternalStore(
+    (f) => {
+      addEventListener('hashchange', f);
+      return () => removeEventListener('hashchange', f);
+    },
+    () => location.hash,
+  );
+}
+
+/** Lỗi quyền / không có trang: luôn có nút về trang đầu (quy tắc §2.4). */
+export function Denied({ title, message }: { title: string; message?: string }) {
+  const a = useAccount();
+  return (
+    <Shell title={title}>
+      <section className="acc-card">
+        <p className="acc-msg" data-testid="denied">
+          {message ?? 'Bạn không có quyền mở trang này.'}
+        </p>
+        <span className="acc-row">
+          <a
+            className="ui-btn ui-btn--primary"
+            href={a.status === 'in' ? homeOf(a.me) : '#/dang-nhap'}
+          >
+            Về trang đầu
+          </a>
+          <button type="button" className="ui-btn ui-btn--line" onClick={() => history.back()}>
+            Quay lại
+          </button>
+        </span>
+      </section>
+    </Shell>
   );
 }
 
