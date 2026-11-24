@@ -582,7 +582,15 @@ async function moveStatus(
 ) {
   const at = now();
   if (row.kind === 'course' && editable(row) !== editable({ status: to })) {
-    const client = str(c.body.client, 64);
+    let client = str(c.body.client, 64);
+    if (row.owner_id !== me(c)) {
+      // Học vụ / Admin quyết định: giải phóng khóa soạn còn sót của chủ bài rồi ghi.
+      const h = await lockStub(c, row).peek();
+      if (h) {
+        await lockStub(c, row).release(h.client);
+        client = h.client;
+      }
+    }
     await noOtherHolder(c, row, client);
     const cur = await content(c, row);
     await rewrite(

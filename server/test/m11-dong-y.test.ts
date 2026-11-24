@@ -86,7 +86,7 @@ describe('Đồng ý', () => {
     const last = (await logRows(qt)).find((x) => x.action === 'consent.record');
     expect(last.target).toEqual({ kind: 'class', id: A.classId });
     expect(last.note).toMatchObject({ kind: 'photo', granted: true });
-    expect(last.userName).toBe('Quản trị A');
+    expect(last.userName).toBe('Điều hành A');
   });
 
   it('giáo viên lớp xem có / không (không thấy bằng chứng); quản trị thấy bằng chứng; người soạn không xem', async () => {
@@ -105,7 +105,7 @@ describe('Đồng ý', () => {
     const s0 = full.data.students.find((s: any) => s.id === A.students[0].id);
     expect(s0.interaction).toBe(false);
     expect(s0.last.interaction).toMatchObject({ granted: false, evidence: 'Rút lại' });
-    expect(s0.last.audio.byName).toBe('Quản trị A');
+    expect(s0.last.audio.byName).toBe('Điều hành A');
 
     const au = await login(srv, A.users.teacher2);
     expect((await au.get(`/schools/${A.id}/classes/${A.classId}/consents`)).status).toBe(403);
@@ -162,6 +162,9 @@ describe('Nhật ký truy cập', () => {
     expect(r.data.length).toBeGreaterThan(0);
     for (const x of r.data) expect(x.userId).toBe(A.userIds.teacher);
     const au = await login(srv, A.users.teacher2);
-    expect((await au.get(`/schools/${A.id}/access-log`)).status).toBe(403);
+    // Giáo viên khác chỉ thấy phần nói về mình (không có dòng của người khác).
+    const other = await au.get(`/schools/${A.id}/access-log`);
+    expect(other.status).toBe(200);
+    for (const x of other.data) expect(x.userId).toBe(A.userIds.teacher2);
   });
 });
