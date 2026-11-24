@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.0 (23/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.1 (24/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -38,7 +38,7 @@ StoryCraft là trình soạn **bài giảng tương tác** cho giáo viên (ti�
 8. **Vận hành lớp học (bản 3.0):** vai trò và tổ chức (§15), thư viện chung và ba tầng tài nguyên (§11), lớp, lộ trình, buổi theo kế hoạch, màn hình Hôm nay (§16), khung trình chiếu chung cho mọi bài (§10.3), đánh giá, báo cáo, hồ sơ học sinh (§18), phụ đạo (§21).
 
 ### 0.3 Ngoài phạm vi
-Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; timeline; **giao bài, thu bài, chấm bài về nhà và học sinh tự học ngoài buổi** (app chỉ ghi kết quả bài về nhà, §18; LMS riêng tích hợp sau); **dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi; không có tải trước buổi, bản 3.0); mạng nội bộ; cổng phụ huynh và tài khoản phụ huynh (phụ huynh chỉ là thông tin liên hệ trong hồ sơ học sinh); báo nghỉ của giáo viên (làm ngoài app); gọi video (Zoom, Meet; buổi chỉ lưu link họp); worksheet (bàn sau, repo riêng).
+Các layer bài học chi tiết (từ vựng, ngữ pháp, đọc hiểu, viết, bài hát, thảo luận, giá trị sống…); Task Card; nội dung cụ thể của từng theme; timeline; **giao bài, thu bài, chấm bài về nhà và học sinh tự học ngoài buổi** (app chỉ ghi kết quả bài về nhà, §18, và lưu link sản phẩm học sinh theo buổi, §16.0 — không giao, không thu, không chấm; LMS riêng tích hợp sau); **dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi; không có tải trước buổi, bản 3.0); mạng nội bộ; cổng phụ huynh và tài khoản phụ huynh (phụ huynh chỉ là thông tin liên hệ trong hồ sơ học sinh); báo nghỉ của giáo viên (làm ngoài app); gọi video (Zoom, Meet; buổi chỉ lưu link họp); worksheet (bàn sau, repo riêng).
 
 ### 0.4 Thuật ngữ
 | Từ | Nghĩa |
@@ -840,7 +840,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 
 ### 9.2 Quy tắc
 1. **Kiểu và bố cục:** phẳng, không gradient. Thanh trên, thanh bên, màn thao tác, Panel là các **khối nổi** (nền `ui.surface`, viền 1 px, bo 14 px) trên nền xám `ui.bg`, khe và lề ngoài 8 px. Bóng chỉ cho thành phần nổi (menu, Quick menu, hộp thoại, thông báo).
-2. **Màu:** khung app **đơn sắc** (đen, trắng, xám trung tính) để nhường màu cho bài giảng. Nút chính dùng `ui.primary` / `ui.onPrimary` (đen / trắng ở sáng, đảo lại ở tối); **mỗi vùng chỉ một nút chính**. **Một màu nhấn** xanh `ui.accent` chỉ cho thao tác: khung chọn, tay nắm, đường gióng, nhãn cỡ, vùng thả, vòng tiêu điểm, chấm "chỉnh riêng"; không dùng cho nút, chữ, nền mục chọn. Khung chọn trên màn thao tác có viền sáng hai bên để thấy trên mọi nền bài giảng. Cam `ui.warning` chỉ cho cảnh báo, đỏ `ui.danger` cho xóa / lỗi.
+2. **Màu:** khung app **đơn sắc** (đen, trắng, xám trung tính) để nhường màu cho bài giảng. Nút chính dùng `ui.primary` / `ui.onPrimary` (đen / trắng ở sáng, đảo lại ở tối); **mỗi vùng chỉ một nút chính**. **Một màu nhấn** xanh `ui.accent` chỉ cho thao tác: khung chọn, tay nắm, đường gióng, nhãn cỡ, vùng thả, vòng tiêu điểm, chấm "chỉnh riêng"; không dùng cho nút, chữ, nền mục chọn. Khung chọn trên màn thao tác có viền sáng hai bên để thấy trên mọi nền bài giảng. Cam `ui.warning` chỉ cho cảnh báo, đỏ `ui.danger` cho xóa / lỗi. **Bản 3.1, màn vận hành** (trường, lớp, hồ sơ, bảng điều khiển buổi): thêm màu trạng thái xanh `ui.ok` (`ui.okSoft`) và `ui.warningSoft`, luôn kèm chữ, không chỉ màu. Khung màn vận hành: **menu theo vai bên trái**, đường dẫn ngược trên đầu trang, ngăn bên (drawer) cho chi tiết; bộ thành phần dữ liệu dùng chung: bảng có tìm không dấu / lọc / sắp / chọn nhiều / phân trang, thẻ số liệu, thanh tiến độ, huy hiệu trạng thái; ưu tiên màn laptop, phần điện thoại làm cho Hôm nay và Trong buổi.
 3. **Hình khối:** bo 6 / 10 / 14 px (nhỏ / ô nhập / khối), menu 12, hộp thoại 16; nút, badge, ô tìm, Quick menu bo tròn hẳn (viên thuốc). Ô nhập nền xám không viền; viền hiện khi di chuột, khi gõ có viền và vòng màu nhấn. Mục đang chọn trong danh sách: nền xám `ui.selection` và chữ đậm.
 4. **Chữ:** họ **Inter** (có bộ chữ tiếng Việt). Chữ nhỏ nhất **12 px**: chữ Panel 12–13 px, tiêu đề mục 12 px màu phụ, viết thường (không chữ hoa), chữ nội dung hộp thoại 14–16 px; dòng 1,4–1,5; số trong ô / cột dùng chữ số đều.
 5. **Mật độ:** dày, bậc 4 px; hàng 32 px; nút cao 32 px (trong Panel / Quick menu 28 px).
@@ -927,13 +927,14 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
   - Giáo viên bấm **Trình duyệt** → bài vào hàng chờ chung của mọi Học vụ.
   - Học vụ **Duyệt** (bài vào thư viện chung, gắn được vào giáo trình) hoặc **Đề nghị sửa** kèm ghi chú; Admin duyệt thay khi cần. Bài bị đề nghị sửa: lớp vẫn dùng được trong lúc giáo viên sửa.
   - Duyệt bản sửa của bài đã có: mọi lớp dùng bản mới nhất; buổi và báo cáo cũ vẫn ghi bản (`rev`) đã dùng.
+  - **Bản 3.1:** bài đã duyệt **không sửa thẳng**: người không phải tác giả chỉ "Xem" (chạy bài) và "Nhân bản về Của tôi"; tác giả sửa qua "Bản mới" rồi Trình duyệt. Mỗi bài trong thư viện có **thông tin mô tả** (khối, chủ đề, thời lượng, mô tả; Học vụ sửa được) và hiện **"đang dùng ở N lớp"** (không lộ dữ liệu học sinh, K4); gỡ bài phải hỏi lại kèm số lớp đang dùng. Giáo viên và Học vụ chọn bài qua một **bộ chọn chung** có tìm, lọc, xem trước.
 
 ### 11.4 Mẫu của tôi
 Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong course và trong thư viện cá nhân trên máy); xuất / nhập được. Mẫu Task: `kind = "task"`, `objects` = cây Block gốc của Task (mục 6.6). Thư viện cho ẩn mẫu: chỉ đổi cách hiện, định nghĩa giữ (bản 2.5). Thẻ gợi ý của "Task từ nội dung" nhớ trong phiên soạn và đi theo khi lưu vào Mẫu của tôi.
 
 ### 11.5 Giáo trình (KHUNG)
 Giáo trình › Unit › bài (tham chiếu course trong Kho bài). Tạo, đổi tên, kéo xếp, gỡ bài; Dạy từ giáo trình. Dữ liệu: `{ id, name, units: [{ id, name, lessons: [courseId] }] }`.
-**Bản 3.0:** cây giáo trình → unit → lesson do Học vụ quản, dùng cho mọi trường. Mỗi lesson chứa **tham chiếu** tới bài và tài nguyên trong thư viện chung (không chép): một tài nguyên nằm được ở nhiều lesson, nhiều giáo trình. Học vụ đánh dấu **mốc giữa kỳ và cuối kỳ** trong giáo trình để nhắc báo cáo (§18).
+**Bản 3.0:** cây giáo trình → unit → lesson do Học vụ quản, dùng cho mọi trường. Mỗi lesson chứa **tham chiếu** tới bài và tài nguyên trong thư viện chung (không chép): một tài nguyên nằm được ở nhiều lesson, nhiều giáo trình. Học vụ đánh dấu **mốc giữa kỳ và cuối kỳ** trong giáo trình để nhắc báo cáo (§18). **Bản 3.1:** mỗi lesson có **số buổi** (mặc định 1, Học vụ chỉnh); khi gán giáo trình cho lớp có lịch dài hơn tổng số buổi thì báo ngay; trang đầu Học vụ có khối **"Giáo trình đang chạy"** (số lớp dùng, lớp gần hết bài nhất), và tín hiệu "hết bài" của Điều hành tới được Học vụ.
 
 ### 11.6 Thư viện tài nguyên
 **Ba tầng tài nguyên (bản 3.0):**
@@ -1047,12 +1048,14 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 ### 16.0 Lớp, lộ trình, buổi (bản 3.0)
 - **Lớp** do Điều hành lập trong một trường: 1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình, lịch buổi, danh sách học sinh. Lớp kết thúc thì chuyển sang lưu trữ, chỉ xem.
 - **Lộ trình nhiều nhánh:** mỗi giáo trình của lớp là một nhánh (ví dụ giáo trình chính và phonics). Khi lập lịch, Điều hành gán nhánh mặc định cho buổi; một buổi có thể gồm nhiều nhánh. Hệ thống tự khớp: buổi kế tiếp của mỗi nhánh nhận lesson kế tiếp chưa dạy của nhánh đó; buổi nghỉ thì các bài sau tự dời. Giáo viên chủ nhiệm chỉnh chỗ lệch (ôn tập, kiểm tra, bài tự do).
-- **Buổi** đi qua ba trạng thái **chưa dạy → đang dạy → đã dạy**. Mỗi buổi có hình thức **tại lớp / từ xa / kết hợp**: học sinh vào bằng cùng một mã dù ở đâu; điểm danh ghi rõ tại lớp hay từ xa; công cụ và kết quả như nhau; buổi lưu sẵn link họp (gọi video nằm ngoài app).
+- **Trang lớp là "Hành trình" (bản 3.1):** dòng thời gian theo tuần, mở sẵn ở hôm nay; mỗi buổi là một thẻ gồm bài và tài nguyên, ghi chú chuẩn bị, kết quả (có mặt, bài về nhà, điểm, ghi chú) và sản phẩm học sinh; bấm thẻ mở bảng điều khiển buổi (trước, trong, sau). Chỉ một lối dạy: "Bắt đầu buổi" mở bài, mã / QR và thanh buổi cùng lúc.
+- **Sản phẩm học sinh (bản 3.1):** mỗi buổi có ô "Sản phẩm học sinh" — giáo viên dán một hoặc nhiều link (tự khớp theo tên em), hiện ở thẻ buổi và hồ sơ học sinh. App không giao bài, không thu bài, không chấm; học sinh tự gửi link qua màn vào buổi là tùy chọn, quyết sau.
+- **Buổi** đi qua ba trạng thái **chưa dạy → đang dạy → đã dạy**. **Ghi sổ bù (bản 3.1):** buổi đã qua giờ mà chưa bấm "Bắt đầu" thì giáo viên vẫn ghi điểm danh, bài về nhà, điểm và chốt thẳng sang "đã dạy" (ghi rõ là ghi bù). Mỗi buổi có hình thức **tại lớp / từ xa / kết hợp**: học sinh vào bằng cùng một mã dù ở đâu; điểm danh ghi rõ tại lớp hay từ xa; công cụ và kết quả như nhau; buổi lưu sẵn link họp (gọi video nằm ngoài app).
   - **Trước:** buổi gần nhất hiện trước; hệ thống gợi ý bài theo lộ trình và mở sẵn tài nguyên của lesson; giáo viên thêm tài nguyên (thư viện hoặc từ ngoài), viết ghi chú chuẩn bị, xem nhật ký các buổi gần nhất.
   - **Trong:** trình chiếu và hoạt động (§10.3, §16.2). **Điểm danh:** học sinh vào buổi bằng mã / QR thì tự có mặt; giáo viên sửa tay (vắng có phép, không phép, đi muộn).
   - **Sau:** báo cáo buổi tự điền (điểm danh, bài đã dạy, kết quả hoạt động); giáo viên thêm nhận xét, ghi kết quả bài về nhà nếu có, rồi chốt buổi.
 - **Quyền theo buổi:** giáo viên chủ nhiệm làm mọi việc của lớp (buổi, lộ trình, thư viện lớp, báo cáo, ghi chú học sinh) và sửa buổi đã dạy bất cứ lúc nào khi lớp còn mở (ghi người sửa). **Giáo viên dạy thay** dạy, nhập, sửa buổi được giao, xem nhật ký giảng dạy và hồ sơ học sinh của lớp; quyền mở từ lúc được phân công, **đóng 3 ngày sau buổi dạy thay cuối**. Điều hành xem mọi lớp trong trường mình.
-- **Bàn giao:** không có ghi chú bàn giao riêng; buổi nào ghi buổi đó, người dạy thay đọc nhật ký các buổi gần nhất. **Báo nghỉ:** ngoài app; Điều hành đổi người dạy hoặc dời buổi trong app.
+- **Bàn giao:** không có ghi chú bàn giao riêng; buổi nào ghi buổi đó, người dạy thay đọc nhật ký các buổi gần nhất. **Báo nghỉ:** ngoài app; Điều hành đổi người dạy hoặc dời buổi trong app. **Bản 3.1:** Điều hành xếp dạy thay **cho cả khoảng ngày** (có gợi ý người không trùng giờ), có **trang một giáo viên** (lịch, số buổi, dạy thay, buổi chưa chốt) và lịch tuần trường hiện giáo viên, đánh dấu nghỉ / dạy thay / trùng giờ; trang đầu của Điều hành có khối **"Hôm nay"** (đang dạy, quá giờ chưa bắt đầu, dạy thay) và cảnh báo có việc xử lý.
 - **Màn hình Hôm nay** là trang đầu của giáo viên: các buổi hôm nay ở mọi trường, mọi lớp (kể cả dạy thay, phiên phụ đạo), bấm vào mở bảng điều khiển buổi; việc tồn (báo cáo chưa làm, bài bị đề nghị sửa, báo cáo unit / kỳ đến hạn); cảnh báo sớm (§18); lịch tuần; lối vào lớp chủ nhiệm, "Của tôi", thư viện chung.
 
 ### 16.1 Chuẩn bị buổi dạy (trước giờ)

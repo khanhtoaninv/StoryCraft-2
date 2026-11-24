@@ -11,7 +11,7 @@
 - **Trước đó (phiên 45, "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11 (`sch/0007_m11_cleanup`, `sys/0006_m11_convert`, `server/src/v1/convert.ts`: `POST /sys/convert`, `npm run van-hanh -- chuyen`, sao lưu trước, chạy lại không chép hai lần); `docs/KIEM-TAY-MOC-12.md`. Chi tiết: `LICH-SU.md` "Đợt 0.12.8".
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test `0.12.16`** (chỉ ca mới `m12-van-hanh`, 6 ca, rồi cả bộ trình duyệt). Trước đó (đã làm, `0.12.15`): Dự kiến nhiều ca `e2e` mốc 11–12 đỏ vì trang trường đổi bố cục (tab thành menu / địa chỉ, form thêm lớp thành trình 4 bước, danh sách học sinh thành bảng); sửa ca theo màn mới, viết ca trình duyệt cho màn mới, chạy `src/app/opsNav.test.ts`. Ma trận cách ly `m11-cach-ly` tự có 5 đường mới.
+0. **Chạy test `0.12.16`** (6 ca `m12-van-hanh`, rồi cả bộ trình duyệt). Sau đó theo kế hoạch sửa UI/UX bốn vai `docs/DE-XUAT-SUA-UX-BON-VAI.md`: **lệnh "code" kế tiếp làm đợt S0** (chặn sửa thẳng bài đã duyệt, địa chỉ gốc về trang đầu theo vai, bỏ thẻ lớp cũ, ghi sổ bù, gom ô "Mốc sau", dọn nhật ký và menu Admin, giáo trình demo đủ bài); rồi S1 (Hành trình, bộ chọn, thư viện thẻ), S2, S3, S4. `SPEC.md` đã sửa lên bản 3.1.
 1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).

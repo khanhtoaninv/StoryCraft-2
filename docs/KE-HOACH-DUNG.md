@@ -118,6 +118,7 @@ Nguyên tắc cho mọi mốc:
 **Hoàn thành khi:** người dùng trường A không thấy dữ liệu trường B (kiểm tự động theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa bài trên máy này, mở ở máy khác thấy ngay; mất mạng khi soạn thì giữ thay đổi và gửi khi có mạng lại; course cục bộ cũ đưa lên không mất dữ liệu; sao lưu và khôi phục thử thành công.
 
 ## Mốc 12 · Tổ chức và vận hành (mới ở bản 3.0)
+> **Bản 3.1 (24/11/2026):** sau đánh giá giao diện bốn vai, mốc 12 thêm các đợt sửa **S0–S4** (`docs/DE-XUAT-SUA-UX-BON-VAI.md`): S1 kéo phần "Chuẩn bị buổi" (mốc 14 mục 1: thêm tài nguyên vào buổi, ghi chú chuẩn bị, bộ chọn bài) và "Một chạm vào dạy" (mốc 13 mục 8, phần nhẹ) lên trước mốc 13; mốc 13 còn thanh công cụ và khung trình chiếu; mốc 14 còn phần thời gian thực.
 > **Kế hoạch chi tiết (chờ duyệt):** `docs/DE-XUAT-KE-HOACH-MOC-12.md` bản 1 (cổng bắt đầu C1–C5, 8 đợt `0.12.1`–`0.12.8`, thước đo từng đợt).
 **Mục tiêu:** dựng nền tổ chức theo mô hình vận hành đã chốt: vai trò, thư viện chung, lớp, lộ trình, buổi theo kế hoạch, màn hình Hôm nay. Mốc 11 chỉ duyệt phần nền (máy chủ, đăng nhập, cách ly trường, đồng bộ, R2, sao lưu); phần vai trò và quản trị trường của mốc 11 được **làm lại ở mốc này**. Chi tiết: `SPEC.md` §11.3–11.6, §15, §16.0.
 **Làm:**
