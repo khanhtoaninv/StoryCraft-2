@@ -1936,7 +1936,10 @@ async function prepareLib(c: Ctx, route: RouteDef) {
     .bind(u.id)
     .all<{ role: SchoolRole }>();
   c.principal = { ...userPrincipal(u), roles: rows.results.map((r) => r.role) };
-  if (!can(c.principal, route.action!)) throw fail(403, 'forbidden', MSG.forbidden);
+  // S1c: Học vụ / Admin tải tệp, link thẳng vào thư viện chung (không qua "Của tôi").
+  const upload = ['libItemCreate', 'libBlobCheck', 'libBlobPut'].includes(route.key);
+  if (!can(c.principal, route.action!) && !(upload && can(c.principal, 'library.manage')))
+    throw fail(403, 'forbidden', MSG.forbidden);
 }
 
 /** Xử lý `/api/v1/*`. Trả `null` nếu không phải đường của v1. */

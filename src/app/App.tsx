@@ -13,18 +13,25 @@ import { useAccount } from './accountState';
 const AccountPages = lazy(() =>
   import('./AccountPages').then((m) => ({ default: m.AccountPages })),
 );
+const TeachShell = lazy(() => import('./TeachShell').then((m) => ({ default: m.TeachShell })));
 import './app.css';
 
 /** Course đang mở nằm trên địa chỉ (#/c/<id>) để tải lại trang vẫn mở đúng course. */
 const idFromHash = () => /^#\/c\/(.+)$/.exec(location.hash)?.[1] ?? null;
 /** Chế độ Dạy của một course: #/play/<id>. */
 const playFromHash = () => /^#\/play\/(.+)$/.exec(location.hash)?.[1] ?? null;
+/** Một lối dạy (S1c): #/day/<trường>/<lớp>/<buổi>. */
+const dayFromHash = () => {
+  const m = /^#\/day\/([\w-]+)\/([\w-]+)\/([\w-]+)$/.exec(location.hash);
+  return m ? { sid: m[1], cid: m[2], seid: m[3] } : null;
+};
 
 export function App() {
   const [mode, setMode] = useState<UiMode>(initMode);
   useState(initMotion);
   const [route, setRoute] = useState<string | null>(idFromHash);
   const [playId, setPlayId] = useState<string | null>(playFromHash);
+  const [day, setDay] = useState(dayFromHash);
   const [account, setAccount] = useState<AccountRoute | null>(() =>
     parseAccountHash(location.hash),
   );
@@ -41,6 +48,7 @@ export function App() {
     const onHash = () => {
       setRoute(idFromHash());
       setPlayId(playFromHash());
+      setDay(dayFromHash());
       setAccount(parseAccountHash(location.hash));
     };
     window.addEventListener('hashchange', onHash);
@@ -106,7 +114,11 @@ export function App() {
 
   return (
     <>
-      {account ? (
+      {day ? (
+        <Suspense fallback={<div className="loading">Đang tải…</div>}>
+          <TeachShell key={day.seid} sid={day.sid} cid={day.cid} seid={day.seid} />
+        </Suspense>
+      ) : account ? (
         <Suspense fallback={<div className="loading">Đang tải…</div>}>
           <AccountPages route={account} />
         </Suspense>

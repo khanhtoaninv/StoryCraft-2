@@ -40,6 +40,23 @@ const MIME: Record<string, string> = {
   htm: 'text/html',
 };
 
+/** Tải một tệp lên kho (băm, chỉ gửi khi máy chủ chưa có) rồi tạo mục. Học vụ: vào thẳng thư viện (S1c). */
+export async function uploadFileItem(
+  lib: NonNullable<ReturnType<typeof libApi>>,
+  f: File,
+  kind: NewItem['kind'],
+) {
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
+  if ((await lib.missing([hash])).length) await lib.putBlob(hash, bytes);
+  const ext = (/\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? '').toLowerCase();
+  return lib.createItem({
+    kind,
+    title: f.name.replace(/\.[^.]+$/, '') || f.name,
+    file: { hash, size: bytes.length, name: f.name, mime: f.type || MIME[ext] || '' },
+  });
+}
+
 export function MyFiles() {
   const lib = libApi();
   const [list, setList] = useState<MyItem[] | null>(null);
@@ -84,15 +101,7 @@ export function MyFiles() {
       if (!kind) throw new Error('Chỉ nhận PDF, video, audio, HTML.');
       setBusy(true);
       try {
-        const bytes = new Uint8Array(await f.arrayBuffer());
-        const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
-        if ((await lib.missing([hash])).length) await lib.putBlob(hash, bytes);
-        const ext = (/\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? '').toLowerCase();
-        await lib.createItem({
-          kind,
-          title: f.name.replace(/\.[^.]+$/, '') || f.name,
-          file: { hash, size: bytes.length, name: f.name, mime: f.type || MIME[ext] || '' },
-        });
+        await uploadFileItem(lib, f, kind);
         toast(`Đã thêm "${f.name}".`);
       } finally {
         setBusy(false);

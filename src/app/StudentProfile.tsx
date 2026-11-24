@@ -57,6 +57,18 @@ export interface StudentRecord {
   }[];
   notes: { id: string; at: number; text: string; by: string; mine: boolean }[];
   canNote: boolean;
+  /** Sản phẩm của em (S3): link theo buổi. */
+  works?: {
+    id: string;
+    sessionId: string;
+    classId: string | null;
+    className: string;
+    sessionAt: number | null;
+    url: string;
+    note: string | null;
+    self: boolean;
+    at: number;
+  }[];
 }
 interface School {
   id: string;
@@ -303,6 +315,30 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
                     ))}
                 </div>
                 {!r.sessions.some((s) => s.hw) && <Empty title="Chưa ghi bài về nhà" />}
+              </Card>
+              <Card title={`Sản phẩm (${r.works?.length ?? 0})`} testId="student-works">
+                {r.works?.length ? (
+                  <ul className="ops-list">
+                    {r.works.map((w) => (
+                      <li key={w.id} data-testid="student-work">
+                        <span className="acc-row">
+                          <span className="acc-muted">
+                            {dateText(w.sessionAt ?? w.at)} · lớp {w.className}
+                          </span>
+                          <a href={w.url} target="_blank" rel="noopener noreferrer">
+                            {w.url}
+                          </a>
+                          {w.self && <Badge>em tự gửi</Badge>}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty
+                    title="Chưa có sản phẩm"
+                    hint="Giáo viên dán link ở Sau buổi, hoặc em tự gửi khi vào buổi."
+                  />
+                )}
               </Card>
             </>
           )}

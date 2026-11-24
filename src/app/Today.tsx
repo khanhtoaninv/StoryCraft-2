@@ -23,6 +23,7 @@ import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { teach } from './KhoBai';
 import { Qr } from './PrintCards';
+import { startAndTeach } from './TeachShell';
 import { Badge, SoonList, Stat, Stats } from './OpsKit';
 
 export interface WeekSession extends SessionView {
@@ -155,7 +156,7 @@ function SessionCard({
   onChange: () => void;
 }) {
   const base = `/schools/${s.schoolId}/classes/${s.classId}/sessions/${s.id}`;
-  const act = async (what: 'start' | 'end') => {
+  const act = async (what: 'end') => {
     const r = await api('POST', `${base}/${what}`);
     if (!r.ok) return toast(r.message, 'error');
     onChange();
@@ -197,15 +198,25 @@ function SessionCard({
             <button
               type="button"
               className="ui-btn ui-btn--primary"
-              onClick={() => void act('start')}
+              data-testid="today-start"
+              onClick={() => void startAndTeach(s.schoolId, s.classId, s.id)}
             >
-              Bắt đầu
+              Bắt đầu buổi
             </button>
           )}
           {s.status === 'live' && (
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => void act('end')}>
-              Kết thúc
-            </button>
+            <>
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                onClick={() => void startAndTeach(s.schoolId, s.classId, s.id, true)}
+              >
+                Vào dạy
+              </button>
+              <button type="button" className="ui-btn ui-btn--line" onClick={() => void act('end')}>
+                Kết thúc
+              </button>
+            </>
           )}
         </span>
       </div>

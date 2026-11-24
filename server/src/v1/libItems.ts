@@ -17,6 +17,7 @@ import {
 } from '../../../src/core/storyline';
 import type { Asset, Template } from '../../../src/core/types';
 import { hex, randomHex } from '../secret';
+import { can } from '../can';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import {
@@ -240,10 +241,27 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       base.size = files.reduce((n, f) => n + f.size, 0);
     } else throw fail(400, 'kind', 'Loại mục không có.');
     const at = now();
+    // S1c: Học vụ / Admin (không soạn bài) tải lên là vào thẳng thư viện chung, đã duyệt.
+    const direct = !can(c.principal!, 'course.author');
     await sys(c).run(
       `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
-       entry, token, size) VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?)`,
-      [id, id, kind, title, me(c), at, base.url!, base.file!, base.entry!, base.token!, base.size!],
+       entry, token, size, reviewed_by, reviewed_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        id,
+        kind,
+        title,
+        direct ? 'approved' : 'my',
+        me(c),
+        at,
+        base.url!,
+        base.file!,
+        base.entry!,
+        base.token!,
+        base.size!,
+        direct ? me(c) : null,
+        direct ? at : null,
+      ],
     );
     const row = (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;
     return itemOut(row, await userNames(c, [me(c)]));

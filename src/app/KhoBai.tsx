@@ -12,6 +12,7 @@ import { newId } from '../core/ids';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import type { Picked } from './ResourcePicker';
 import { UseForSession } from './UseForSession';
+import { kindOfFile, uploadFileItem } from './MyFiles';
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: Pick<KhoItem, 'kind' | 'id'>) {
@@ -64,6 +65,7 @@ export function KhoBai() {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<ItemKind | ''>('');
   const file = useRef<HTMLInputElement>(null);
+  const direct = useRef<HTMLInputElement>(null);
   const me = account.status === 'in' ? account.me : null;
   const author = canAuthor(me);
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
@@ -164,6 +166,36 @@ export function KhoBai() {
       toast('Đã lưu thông tin mô tả.');
       refresh();
     });
+  // S1c: Học vụ tải tệp / link thẳng vào thư viện chung.
+  const publishFile = (f: File) =>
+    run(async () => {
+      const k = kindOfFile(f);
+      if (!k) throw new Error('Chỉ nhận PDF, video, audio, HTML.');
+      setBusy(`Đang tải "${f.name}"…`);
+      try {
+        await uploadFileItem(lib, f, k);
+      } finally {
+        setBusy(null);
+      }
+      toast(`Đã đưa "${f.name}" vào thư viện chung.`);
+      refresh();
+    });
+  const publishLink = () =>
+    run(async () => {
+      const d = await confirmDialog({
+        title: 'Thêm link vào thư viện chung',
+        fields: [
+          { label: 'Tên', value: '' },
+          { label: 'Link (https://…)', value: '' },
+        ],
+        confirmLabel: 'Thêm',
+      });
+      if (!d.ok) return;
+      const [title, url] = d.values ?? [];
+      await lib.createItem({ kind: 'link', title: title ?? '', url: url ?? '' });
+      toast(`Đã thêm link "${title}" vào thư viện chung.`);
+      refresh();
+    });
   const upload = (f: File) =>
     run(async () => {
       setBusy('Đang giải nén…');
@@ -189,6 +221,38 @@ export function KhoBai() {
           <a className="ui-btn ui-btn--line" href="#/giao-trinh">
             Giáo trình
           </a>
+          {manager && !author && (
+            <>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                disabled={!!busy}
+                data-testid="lib-upload"
+                onClick={() => direct.current?.click()}
+              >
+                Tải tệp lên thư viện…
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                onClick={() => void publishLink()}
+              >
+                Thêm link…
+              </button>
+              <input
+                ref={direct}
+                type="file"
+                accept=".pdf,.mp4,.webm,.mov,.mp3,.m4a,.wav,.ogg,.html,.htm"
+                hidden
+                data-testid="lib-file"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void publishFile(f);
+                  e.target.value = '';
+                }}
+              />
+            </>
+          )}
           {author && (
             <button
               type="button"

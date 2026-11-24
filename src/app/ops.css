@@ -776,3 +776,71 @@ a.acc-sumcard:hover {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* S1c: một lối dạy (màn dạy toàn màn hình + thanh buổi). */
+.teach-shell {
+  position: fixed;
+  inset: 0;
+  background: var(--ui-bg);
+  display: flex;
+  flex-direction: column;
+}
+.teach-shell__stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.teach-shell__frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--ui-surface);
+}
+.teach-shell--msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.teach-shell__code {
+  position: absolute;
+  top: var(--ui-space-2);
+  right: var(--ui-space-2);
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+  padding: var(--ui-space-2);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
+  z-index: 20;
+}
+.teach-shell__code span {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--ui-textMuted);
+}
+.teach-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border);
+  z-index: 20;
+}
+.teach-bar--min {
+  position: absolute;
+  bottom: var(--ui-space-2);
+  left: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+}
+.teach-bar__joined {
+  color: var(--ui-textMuted);
+  margin-left: auto;
+}

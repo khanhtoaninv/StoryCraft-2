@@ -27,6 +27,8 @@ import {
 import { Qr } from './PrintCards';
 import type { JourneySession } from './journeyTypes';
 import { SessionPrep } from './SessionPrep';
+import { startAndTeach } from './TeachShell';
+import { StudentWorks } from './StudentWorks';
 
 interface Row {
   studentId: string;
@@ -144,10 +146,9 @@ export function SessionPanel({
     onChange();
     return r.data;
   };
+  // S1c: một lối dạy: bắt đầu là mở thẳng màn dạy (mục đầu của buổi, mã + QR, thanh buổi).
   const start = async () => {
-    const d = await call('POST', `${base}/start`);
-    if (d?.joinCode) setCode(d.joinCode);
-    if (d) setStage('in');
+    if (await startAndTeach(sid, cid, s.id)) onChange();
   };
   const end = async () => {
     const ok = await confirmDialog({
@@ -244,7 +245,6 @@ export function SessionPanel({
       )
     : [];
   const unmarked = book ? book.rows.filter((r) => !r.att).length : 0;
-  const first = s.lesson.items.find((i) => i.itemId);
   const editable = canTeach && taught;
 
   return (
@@ -455,15 +455,13 @@ export function SessionPanel({
               </div>
               {canTeach && (
                 <span className="acc-row">
-                  {first && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--primary"
-                      onClick={() => teach({ kind: first.kind as ItemKind, id: first.itemId! })}
-                    >
-                      Vào dạy
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--primary"
+                    onClick={() => void startAndTeach(sid, cid, s.id, true)}
+                  >
+                    Vào dạy
+                  </button>
                   <button type="button" className="ui-btn ui-btn--line" onClick={() => void end()}>
                     Kết thúc buổi
                   </button>
@@ -575,6 +573,11 @@ export function SessionPanel({
                   </p>
                 )}
               </section>
+              <StudentWorks
+                base={base}
+                roster={(book?.rows ?? []).map((r) => ({ id: r.studentId, name: r.name }))}
+                editable={editable}
+              />
             </>
           )}
         </>

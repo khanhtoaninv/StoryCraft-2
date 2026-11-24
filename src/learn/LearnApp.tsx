@@ -352,12 +352,18 @@ function Scanner({
 
 /** Đã vào buổi. Hỏi máy chủ mỗi 4 giây: buổi kết thúc thì về màn nhập mã (phiên hết). */
 function InClass({ joined, onLeave }: { joined: Joined; onLeave: (msg?: string | null) => void }) {
+  const [lesson, setLesson] = useState<string | null>(null);
+  const [link, setLink] = useState('');
+  const [sent, setSent] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     const check = async () => {
-      const r = await api('GET', '/hoc/phien', undefined, { 'x-sc-student': joined.token });
+      const r = await api<{ lessonTitle?: string | null }>('GET', '/hoc/phien', undefined, {
+        'x-sc-student': joined.token,
+      });
       if (!alive) return;
-      if (!r.ok && (r.status === 410 || r.status === 401))
+      if (r.ok) setLesson(r.data.lessonTitle ?? null);
+      else if (r.status === 410 || r.status === 401)
         onLeave(r.status === 410 ? 'Buổi đã kết thúc.' : null);
     };
     void check();
@@ -367,13 +373,54 @@ function InClass({ joined, onLeave }: { joined: Joined; onLeave: (msg?: string |
       clearInterval(t);
     };
   }, [joined.token, onLeave]);
+  // S3: em tự gửi link sản phẩm (Padlet, Canva, ảnh trên Drive…) vào đúng buổi, đúng em.
+  const send = async (e: FormEvent) => {
+    e.preventDefault();
+    const r = await api(
+      'POST',
+      '/hoc/san-pham',
+      { url: link.trim() },
+      { 'x-sc-student': joined.token },
+    );
+    if (!r.ok) return setSent(r.message);
+    setSent('Đã gửi sản phẩm cho thầy cô.');
+    setLink('');
+  };
   return (
     <section className="learn__card" data-testid="learn-in">
       <p className="learn__big">Em đã vào buổi, {joined.name}.</p>
       <p className="learn__muted">
         {joined.className ? `Lớp ${joined.className} · ` : ''}
-        {joined.schoolName}. Chờ giáo viên bắt đầu bài.
+        {joined.schoolName}.
       </p>
+      <p className="learn__big" data-testid="learn-lesson">
+        {lesson ? `Đang học: ${lesson}` : 'Chờ giáo viên bắt đầu bài.'}
+      </p>
+      <form className="learn__card" onSubmit={(e) => void send(e)} data-testid="learn-work">
+        <label className="learn__label">
+          Gửi sản phẩm (dán link)
+          <input
+            className="learn__input"
+            type="url"
+            inputMode="url"
+            placeholder="https://…"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            data-testid="learn-work-url"
+            required
+          />
+        </label>
+        {sent && (
+          <p className="learn__muted" role="status" data-testid="learn-work-msg">
+            {sent}
+          </p>
+        )}
+        <div className="learn__row">
+          <button type="submit" className="ui-btn ui-btn--primary">
+            Gửi sản phẩm
+          </button>
+        </div>
+      </form>
       <div className="learn__row">
         <button type="button" className="ui-btn ui-btn--line" onClick={() => onLeave(null)}>
           Đổi người
