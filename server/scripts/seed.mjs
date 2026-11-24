@@ -22,6 +22,6 @@ console.log(`Quản trị hệ thống: ${d.sysAdmin}`);
 for (const s of d.schools) {
   console.log(`\n${s.name} (${s.id})`);
   for (const [role, email] of Object.entries(s.users)) console.log(`  ${role.padEnd(13)} ${email}`);
-  console.log(`  Lớp 3A, mã lớp ${s.joinCode}:`);
+  console.log(`  Lớp 3A (học sinh vào bằng mã buổi khi giáo viên bắt đầu buổi):`);
   for (const st of s.students) console.log(`    ${st.name.padEnd(16)} PIN ${st.pin}`);
 }

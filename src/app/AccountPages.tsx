@@ -402,6 +402,23 @@ interface Person {
   academic: boolean;
   opsSchools: string[];
 }
+/** Báo cáo chuyển dữ liệu mốc 11 của một trường (`server/src/v1/convert.ts`). */
+interface ConvertReport {
+  school: string;
+  name: string;
+  at?: number;
+  tables: Record<string, { before: number; after: number; moved: number; failed: number }>;
+  lessonsMissing: number;
+  errors: string[];
+}
+const CONVERT_COLS: [string, string][] = [
+  ['courses', 'Bài'],
+  ['storylines', 'Storyline'],
+  ['curricula', 'Giáo trình'],
+  ['templates', 'Mẫu'],
+  ['notes', 'Take note'],
+];
+
 interface PendingInvite {
   email: string;
   name: string;
@@ -418,8 +435,11 @@ function SysAdmin() {
   const [list, setList] = useState<SchoolRow[] | null>(null);
   const [people, setPeople] = useState<{ people: Person[]; invites: PendingInvite[] } | null>(null);
   const [name, setName] = useState('');
+  const [moves, setMoves] = useState<ConvertReport[]>([]);
+  const [moving, setMoving] = useState(false);
   const load = () => {
     void api<SchoolRow[]>('GET', '/schools').then((r) => setList(r.ok ? r.data : []));
+    void api<ConvertReport[]>('GET', '/sys/convert').then((r) => setMoves(r.ok ? r.data : []));
     void api<{ people: Person[]; invites: PendingInvite[] }>('GET', '/sys/people').then((r) =>
       setPeople(r.ok ? r.data : { people: [], invites: [] }),
     );
@@ -502,6 +522,29 @@ function SysAdmin() {
     if (!r.ok) return toast(r.message, 'error');
     if (r.data.existing) toast(`${email} đã có tài khoản: đã gán vai ngay.`);
     else await showInviteLinks(r.data.invites);
+    load();
+  };
+  /** Chuyển dữ liệu mốc 11 (mốc 12 đợt 8): sao lưu trước, chạy lại không chép lần hai. */
+  const convert = async () => {
+    const d = await confirmDialog({
+      title: 'Chuyển dữ liệu mốc 11?',
+      body: 'Sao lưu mọi trường trước, rồi chép bài, Storyline, giáo trình, mẫu, Take note của kho từng trường lên thư viện chung và "Của tôi". Bài Hoàn thành vào thư viện chung, bài nháp vào "Của tôi" của chủ bài. Chạy lại không chép lần hai.',
+      confirmLabel: 'Chuyển',
+    });
+    if (!d.ok) return;
+    setMoving(true);
+    const r = await api<{ ok: boolean; backup: string | null; schools: ConvertReport[] }>(
+      'POST',
+      '/sys/convert',
+    );
+    setMoving(false);
+    if (!r.ok) return toast(r.message, 'error');
+    toast(
+      r.data.ok
+        ? `Đã chuyển xong${r.data.backup ? ` (sao lưu ${r.data.backup})` : ''}: số dòng khớp.`
+        : 'Có dòng chưa chuyển được: xem bảng.',
+      r.data.ok ? 'info' : 'error',
+    );
     load();
   };
   return (
@@ -592,6 +635,63 @@ function SysAdmin() {
                 Tạo trường
               </button>
             </form>
+            <section className="acc-card" data-testid="sys-convert">
+              <div className="acc-row">
+                <h2 className="acc-h2">Chuyển dữ liệu mốc 11</h2>
+                <span className="acc-muted">
+                  Số dòng ở kho trường → số dòng đã có ở thư viện chung, Của tôi.
+                </span>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  disabled={moving}
+                  onClick={() => void convert()}
+                >
+                  {moving ? 'Đang chuyển…' : 'Chuyển dữ liệu…'}
+                </button>
+              </div>
+              {moves.length > 0 ? (
+                <table className="acc-table">
+                  <thead>
+                    <tr>
+                      <th>Trường</th>
+                      {CONVERT_COLS.map(([k, l]) => (
+                        <th key={k}>{l}</th>
+                      ))}
+                      <th>Kết quả</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {moves.map((m) => {
+                      const ok =
+                        !m.errors.length &&
+                        Object.values(m.tables).every((t) => t.before === t.after);
+                      return (
+                        <tr key={m.school} data-testid="sys-convert-row">
+                          <td>{m.name}</td>
+                          {CONVERT_COLS.map(([k]) => (
+                            <td key={k} className="acc-nums">
+                              {m.tables[k]?.before ?? 0} → {m.tables[k]?.after ?? 0}
+                            </td>
+                          ))}
+                          <td title={m.errors.join('\n')}>
+                            {ok ? 'Khớp' : `Lỗi ${m.errors.length}`}
+                            {m.lessonsMissing > 0 && (
+                              <span className="acc-muted">
+                                {' '}
+                                · {m.lessonsMissing} lesson thiếu bài
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="acc-muted">Chưa chuyển lần nào.</p>
+              )}
+            </section>
             <section className="acc-card">
               <table className="acc-table" data-testid="sys-schools">
                 <thead>

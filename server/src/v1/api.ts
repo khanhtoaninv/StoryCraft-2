@@ -33,6 +33,7 @@ import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
+import { CONVERT_H } from './convert';
 import {
   endSession,
   mySub,
@@ -89,7 +90,6 @@ interface ClassRow {
   grade_id: string | null;
   name: string;
   school_year: string;
-  join_code: string;
   homeroom_id: string | null;
   status: string;
 }
@@ -350,24 +350,20 @@ async function createSchool(env: V1Env, name: string, id = `sch_${randomHex(6)}`
   return { id, name };
 }
 
-/**
- * Thêm lớp. Mã lớp cố định thôi dùng từ mốc 12 đợt 6 (K13: học sinh vào bằng mã buổi); cột `join_code` còn
- * giữ (NOT NULL, duy nhất trong trường) tới đợt 8 dọn, không giữ chỗ ở `sys.join_codes` nữa.
- */
+/** Thêm lớp. Lớp không có mã cố định (K13: học sinh vào bằng mã buổi; cột mã lớp bỏ ở đợt 8). */
 async function createClass(
   store: SchoolStore,
   v: {
     name: string;
     gradeId: string | null;
     year: string;
-    code?: string;
     homeroom?: string | null;
   },
 ) {
   const id = `cls_${randomHex(6)}`;
   await store.run(
-    "INSERT INTO classes (id, grade_id, name, school_year, join_code, homeroom_id, status) VALUES (?, ?, ?, ?, ?, ?, 'open')",
-    [id, v.gradeId, v.name, v.year, v.code ?? `x${randomHex(6)}`, v.homeroom ?? null],
+    "INSERT INTO classes (id, grade_id, name, school_year, homeroom_id, status) VALUES (?, ?, ?, ?, ?, 'open')",
+    [id, v.gradeId, v.name, v.year, v.homeroom ?? null],
   );
   return {
     id,
@@ -902,7 +898,6 @@ const BASE_H: Record<string, Handler> = {
     // Lớp người này chủ nhiệm thành "chưa có chủ nhiệm" (Điều hành giao người khác).
     await db(c).batch([
       { sql: 'UPDATE classes SET homeroom_id = NULL WHERE homeroom_id = ?', params: [uid] },
-      { sql: 'DELETE FROM class_teachers WHERE user_id = ?', params: [uid] },
     ]);
     return { ok: true };
   },
@@ -1012,7 +1007,6 @@ const BASE_H: Record<string, Handler> = {
     await db(c).batch([
       { sql: 'DELETE FROM student_classes WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [cls.id] },
-      { sql: 'DELETE FROM class_teachers WHERE class_id = ?', params: [cls.id] },
       // Buổi chưa dạy và lịch của lớp bỏ theo lớp; buổi đã dạy giữ (dữ liệu buổi).
       {
         sql: "DELETE FROM sessions WHERE class_id = ? AND status IN ('planned', 'cancelled')",
@@ -1570,6 +1564,7 @@ const H: Record<string, Handler> = {
   ...CURRICULUM_H,
   ...CONSENT_H,
   ...OPS_H,
+  ...CONVERT_H,
   ...SESSION_H,
 };
 
@@ -1685,9 +1680,9 @@ async function seed(env: V1Env) {
   await upsertUser(env, SEED_ADMIN, 'Admin hệ thống', { sys: true });
   await upsertUser(env, SEED_ACADEMIC, 'Học vụ', { academic: true });
   const schools = [];
-  for (const [k, label, code] of [
-    ['a', 'A', '311111'],
-    ['b', 'B', '322222'],
+  for (const [k, label] of [
+    ['a', 'A'],
+    ['b', 'B'],
   ] as const) {
     const id = `thu-${k}`;
     const store = schoolDb(env.SCHOOL_DB, id);
@@ -1714,13 +1709,15 @@ async function seed(env: V1Env) {
       grade = { id: `grd_${k}3` };
       await store.run('INSERT INTO grades (id, name, sort) VALUES (?, ?, 0)', [grade.id, 'Khối 3']);
     }
-    let cls = await store.first<ClassRow>('SELECT * FROM classes WHERE join_code = ?', [code]);
+    let cls = await store.first<ClassRow>(
+      "SELECT * FROM classes WHERE name = '3A' AND grade_id = ? ORDER BY rowid LIMIT 1",
+      [grade.id],
+    );
     if (!cls) {
       const made = await createClass(store, {
         name: '3A',
         gradeId: grade.id,
         year: schoolYear(),
-        code,
         homeroom: ids.teacher,
       });
       cls = (await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [made.id]))!;

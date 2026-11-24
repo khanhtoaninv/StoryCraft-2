@@ -128,6 +128,10 @@
   font-weight: 500;
   font-size: var(--ui-size-sm);
 }
+.acc-nums {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .acc-actions {
   text-align: right;
   white-space: nowrap;

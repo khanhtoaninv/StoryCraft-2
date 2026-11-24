@@ -1,4 +1,4 @@
-// Mốc 11 đợt 1, mốc 12 đợt 1–2 (tiêu chí "người dùng trường A không thấy dữ liệu trường B, kiểm tự động theo từng vai
+// Mốc 11 đợt 1, mốc 12 đợt 1–2, 8 (tiêu chí "người dùng trường A không thấy dữ liệu trường B, trừ thư viện chung và giáo trình; kiểm tự động theo từng vai
 // trò"): ma trận mọi vai trò của trường A × mọi đường dẫn dữ liệu trường (sinh từ ROUTES, T5) gọi vào
 // trường B đều bị từ chối, không lộ dữ liệu, và dữ liệu B không đổi.
 import { createHash } from 'node:crypto';

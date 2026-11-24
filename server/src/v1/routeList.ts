@@ -192,6 +192,10 @@ export const ROUTES: RouteDef[] = [
   d('opsBackups', 'GET', '/ops/backups', 'sys'),
   d('opsRestore', 'POST', '/ops/schools/:sid/restore', 'sys'),
   d('opsMaintenance', 'POST', '/ops/schools/:sid/maintenance', 'sys'),
+  // Chuyển dữ liệu mốc 11 (mốc 12 đợt 8, KIEN-TRUC 12.6): sao lưu rồi chép bài, giáo trình, mẫu, note lên
+  // `sys`. Chạy lại không chép lần hai. Báo cáo chỉ có số dòng (K4).
+  d('sysConvert', 'POST', '/sys/convert', 'sys'),
+  d('sysConvertReport', 'GET', '/sys/convert', 'sys'),
 
   d('devSeed', 'POST', '/dev/seed', 'dev'),
   d('devLockAge', 'POST', '/dev/course-lock-age', 'dev'),
@@ -205,6 +209,8 @@ export const ROUTES: RouteDef[] = [
   d('devSchoolTables', 'GET', '/dev/school-tables', 'dev'),
   d('devAttendance', 'GET', '/dev/attendance', 'dev'),
   d('devSysTables', 'GET', '/dev/sys-tables', 'dev'),
+  d('devSchoolSql', 'POST', '/dev/school-sql', 'dev'),
+  d('devR2Put', 'POST', '/dev/r2-put', 'dev'),
 ];
 
 /**

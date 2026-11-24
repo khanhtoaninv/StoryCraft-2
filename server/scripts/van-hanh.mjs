@@ -5,6 +5,7 @@
 //   npm run van-hanh -- ds-sao-luu <trường>          các bản sao lưu của một trường (mới trước)
 //   npm run van-hanh -- khoa <trường> <bat|tat>      bật / tắt chặn ghi (bảo trì) của một trường
 //   npm run van-hanh -- khoi-phuc <trường> [tệp]     khôi phục trường từ bản sao lưu (mặc định bản mới nhất)
+//   npm run van-hanh -- chuyen                       chuyển dữ liệu mốc 11 lên thư viện chung (mốc 12 đợt 8)
 // Thêm `--url <địa chỉ>` để gọi môi trường khác (mặc định http://127.0.0.1:8787).
 import { createInterface } from 'node:readline';
 
@@ -16,7 +17,7 @@ const opt = (name, def) => {
 const base = opt('--url', 'http://127.0.0.1:8787');
 const [cmd, ...rest] = args;
 const USE =
-  'Dùng: npm run van-hanh -- <sao-luu | ds-sao-luu <trường> | khoa <trường> <bat|tat> | khoi-phuc <trường> [tệp]>';
+  'Dùng: npm run van-hanh -- <sao-luu | ds-sao-luu <trường> | khoa <trường> <bat|tat> | khoi-phuc <trường> [tệp] | chuyen>';
 if (!cmd) {
   console.error(USE);
   process.exit(1);
@@ -100,6 +101,18 @@ if (cmd === 'sao-luu') {
   console.log(`Đã khôi phục từ ${r.key}.`);
   if (r.missing.length)
     console.log(`Cảnh báo: ${r.missing.length} tệp R2 không còn: ${r.missing.join(', ')}`);
+} else if (cmd === 'chuyen') {
+  const r = await call('POST', '/sys/convert');
+  if (r.backup) console.log(`Đã sao lưu trước khi chuyển: ${r.backup}.`);
+  for (const s of r.schools) {
+    const cells = Object.entries(s.tables).map(([t, n]) => `${t} ${n.before}→${n.after}`);
+    console.log(
+      `${s.name} (${s.school}): ${cells.join(', ')}${s.lessonsMissing ? `, ${s.lessonsMissing} lesson thiếu bài` : ''}`,
+    );
+    for (const e of s.errors) console.log(`  Lỗi: ${e}`);
+  }
+  console.log(r.ok ? 'Số dòng khớp ở mọi trường.' : 'Có dòng chưa chuyển được (xem lỗi bên trên).');
+  if (!r.ok) process.exit(1);
 } else {
   console.error(USE);
   process.exit(1);
