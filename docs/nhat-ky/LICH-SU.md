@@ -17,6 +17,12 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Bảng bài / mẫu / note / Storyline / giáo trình / `assets` mốc 11 ở kho trường giữ, chỉ đọc; bỏ ở mốc sau khi đã chuyển trên máy chủ thật.
 - Dòng lịch sử: 0.12.8 · phiên 45 · chuyển dữ liệu mốc 11, kiểm tay mốc 12 · đơn vị 781/781, máy chủ 110/110, trình duyệt 673/674 (m2-editor chập chờn).
 
+## Đồng bộ mô hình vận hành vào repo (phiên 45, 24/11/2026; chỉ tài liệu, `version` giữ `0.12.8`)
+Lệnh "đồng bộ tất cả nội dung liên quan đến Mô hình vận hành mới". Doc rev 25 so với phần đã ghi ở rev 24: chỉ thêm ghi chú "đã ghi vào SPEC.md bản 3.0, KE-HOACH-DUNG.md, KIEN-TRUC.md mục 12"; không có quyết định mới.
+- **Đã làm:** thêm `docs/MO-HINH-VAN-HANH.md` (bản chụp đầy đủ tab "Mô hình vận hành (mới)": 11 mục, vai trò, tài nguyên, lớp / lộ trình / buổi, đánh giá, báo cáo, Hôm nay, khung trình chiếu, tự quyết, câu hỏi, phụ đạo, đối chiếu mốc) để phiên sau không cần mở Claude Doc; `TRANG-THAI.md` trỏ tới tệp này.
+- Tab "Tab 1" của doc là luồng tài khoản mốc 11, đã ghi từ trước; không chụp lại.
+- Dòng lịch sử: phiên 45 · bản chụp mô hình vận hành vào `docs/MO-HINH-VAN-HANH.md` · chỉ tài liệu.
+
 ## Đợt 0.12.7: màn hình Hôm nay và lịch tuần (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
 - Máy chủ: `GET /me/week?from=&days=` (đường `user`, chéo trường): buổi ở mọi trường giáo viên là thành viên, lớp chủ nhiệm (đang mở) và buổi dạy thay còn hạn, kèm lesson đã khớp, vai (chủ nhiệm / dạy thay), mã buổi khi đang dạy; việc tồn: bài bị Đề nghị sửa, buổi trước hôm nay còn `live` hoặc qua giờ chưa dạy chưa ghi nghỉ (14 ngày). `GET /schools/:sid/week` (Điều hành): lịch tuần cả trường.
 - App: màn `#/hom-nay` (`src/app/Today.tsx`): buổi gần nhất ở đầu (đang dạy, không có thì sắp tới, hết thì vừa qua), buổi hôm nay mọi trường sắp theo giờ, mỗi buổi có lesson gợi ý, "Mở bài", "Bắt đầu" / "Kết thúc" một bấm (mã buổi + QR); việc tồn; lịch tuần 7 cột (tuần trước / này / sau); lối vào Lớp chủ nhiệm, Của tôi, Thư viện chung. Trang Điều hành có thẻ "Lịch tuần". Trang đầu khi đăng nhập theo vai (`homeOf`): giáo viên → Hôm nay; Điều hành → trường; Học vụ → Chờ duyệt; Admin → Hệ thống. Trang tài khoản có lối "Hôm nay".
