@@ -157,20 +157,24 @@ async function crossCheck(env: V1Env, school: string) {
 }
 
 /**
- * Mã lớp nằm ở D1 `sys` (`join_codes`) để học sinh tìm ra trường: sau khi khôi phục kho trường thì khớp lại
- * theo bảng `classes` vừa nạp (thêm mã của lớp có lại, bỏ mã của lớp không còn). Mã đã có trường khác dùng
- * (hiếm: mã 6 số được cấp lại trong lúc chờ khôi phục) thì giữ cho trường kia.
+ * Mã vào buổi nằm ở D1 `sys` (`join_codes`) để học sinh tìm ra trường: sau khi khôi phục kho trường thì khớp
+ * lại theo các buổi đang dạy (`sessions.join_code`) vừa nạp: bỏ mọi mã cũ của trường, thêm mã của buổi `live`.
+ * Mã đã có trường khác dùng (hiếm: mã 6 số được cấp lại trong lúc chờ khôi phục) thì giữ cho trường kia.
  */
 async function syncJoinCodes(env: V1Env, school: string) {
-  const classes = await schoolDb(env.SCHOOL_DB, school).all<{ id: string; join_code: string }>(
-    'SELECT id, join_code FROM classes',
+  const live = await schoolDb(env.SCHOOL_DB, school).all<{
+    id: string;
+    class_id: string | null;
+    join_code: string;
+  }>(
+    "SELECT id, class_id, join_code FROM sessions WHERE status = 'live' AND join_code IS NOT NULL",
   );
   await env.SYS.batch([
     env.SYS.prepare('DELETE FROM join_codes WHERE school_id = ?').bind(school),
-    ...classes.map((k) =>
+    ...live.map((s) =>
       env.SYS.prepare(
-        'INSERT OR IGNORE INTO join_codes (code, school_id, class_id) VALUES (?, ?, ?)',
-      ).bind(k.join_code, school, k.id),
+        'INSERT OR IGNORE INTO join_codes (code, school_id, class_id, session_id) VALUES (?, ?, ?, ?)',
+      ).bind(s.join_code, school, s.class_id ?? '', s.id),
     ),
   ]);
 }

@@ -1,9 +1,10 @@
-// Màn học sinh vào lớp (mốc 11 đợt 4, KIEN-TRUC 6.2): mã lớp 6 số → chọn tên → PIN 4 số, hoặc quét QR
-// trên thẻ (điền sẵn lớp và tên, chỉ còn PIN). Chỉ vào được khi lớp đang có buổi; buổi kết thúc là phiên
-// hết. Máy dùng chung có nút "Đổi người". Không tải mã trình soạn (KIEN-TRUC 3).
+// Màn học sinh vào buổi (mốc 11 đợt 4, mốc 12 đợt 6; KIEN-TRUC 12.3): mã buổi 6 số (trên màn hình giáo viên,
+// hoặc quét QR của màn đó) → chọn tên hoặc quét thẻ (QR thẻ chứa trường + mã học sinh, P6) → PIN 4 số chung
+// toàn trường. Chỉ vào được khi buổi đang dạy; buổi kết thúc là phiên hết. Máy dùng chung có nút "Đổi người".
+// Không tải mã trình soạn (KIEN-TRUC 3).
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type ApiResult } from '../core/apiClient';
-import { parseLearnLink } from '../core/rosterRules';
+import { parseLearnLink, type LearnLink } from '../core/rosterRules';
 import { Version } from '../ui/Version';
 import { startScan } from './qrScan';
 import '../ui/ui.css';
@@ -12,6 +13,7 @@ import './learn.css';
 interface Roster {
   className: string;
   schoolName: string;
+  schoolId: string;
   students: { id: string; name: string }[];
 }
 interface Joined {
@@ -21,11 +23,12 @@ interface Joined {
   schoolName: string;
   sessionId: string;
 }
+type Who = { id: string; name: string };
 type Step =
   | { k: 'code' }
-  | { k: 'scan' }
+  | { k: 'scan'; for: 'code' | 'card'; code?: string; roster?: Roster }
   | { k: 'name'; code: string; roster: Roster }
-  | { k: 'pin'; code: string; roster: Roster; who: { id: string; name: string } }
+  | { k: 'pin'; code: string; roster: Roster; who: Who }
   | { k: 'in'; joined: Joined };
 
 /** Mã vào buổi giữ theo thẻ trình duyệt (đóng thẻ là hết), không lưu tên học sinh lâu dài trên máy. */
@@ -45,6 +48,13 @@ const saveJoined = (j: Joined | null) => {
     /* không lưu được thì vẫn chạy */
   }
 };
+const NOT_CARD = 'QR này không phải thẻ đăng nhập StoryCraft của trường này.';
+const CARD_READ = 'Đã đọc thẻ. Nhập mã buổi trên màn hình giáo viên.';
+/** Link của thẻ (chưa có mã buổi) trên địa chỉ trang lúc mở. */
+const cardInHash = (): LearnLink | null => {
+  const l = parseLearnLink(location.hash);
+  return l && !l.code ? l : null;
+};
 
 export function LearnApp() {
   const [step, setStep] = useState<Step>(() => {
@@ -53,10 +63,16 @@ export function LearnApp() {
   });
   const [code, setCode] = useState('');
   const [pin, setPin] = useState('');
-  const [msg, setMsg] = useState<string | null>(null);
+  /** Thẻ đã quét trước khi có mã buổi (mở link của thẻ): nhập mã buổi xong thì vào thẳng bước PIN. */
+  const [card, setCard] = useState<LearnLink | null>(cardInHash);
+  const [msg, setMsg] = useState<string | null>(() => (cardInHash() ? CARD_READ : null));
   const [busy, setBusy] = useState(false);
 
-  const applyRoster = (c: string, studentId: string | null, r: ApiResult<Roster>) => {
+  /** Học sinh của thẻ trong danh sách buổi (đúng trường). */
+  const cardWho = (r: Roster, c: LearnLink | null): Who | undefined =>
+    c?.student && c.school === r.schoolId ? r.students.find((s) => s.id === c.student) : undefined;
+
+  const applyRoster = (c: string, r: ApiResult<Roster>, pending: LearnLink | null) => {
     setBusy(false);
     if (!r.ok) {
       setStep({ k: 'code' });
@@ -64,24 +80,25 @@ export function LearnApp() {
     }
     setMsg(null);
     setCode(c);
-    const who = studentId ? r.data.students.find((s) => s.id === studentId) : undefined;
+    const who = cardWho(r.data, pending);
+    if (pending && !who) setMsg('Thẻ này không có tên trong buổi. Chọn tên của em.');
     setStep(
       who ? { k: 'pin', code: c, roster: r.data, who } : { k: 'name', code: c, roster: r.data },
     );
   };
-  const rosterOf = (c: string) => api<Roster>('GET', `/hoc/lop/${encodeURIComponent(c)}`);
-  const openClass = async (c: string, studentId: string | null = null) => {
+  const rosterOf = (c: string) => api<Roster>('GET', `/hoc/buoi/${encodeURIComponent(c)}`);
+  const openSession = async (c: string, pending = card) => {
     setBusy(true);
-    applyRoster(c, studentId, await rosterOf(c));
+    applyRoster(c, await rosterOf(c), pending);
   };
 
-  // Mở từ link trên QR (#/hoc?c=…&s=…): điền sẵn lớp và tên.
+  // Mở từ link trên QR của màn giáo viên (#/hoc?c=…): mở danh sách buổi. Link thẻ đọc ở `cardInHash`.
   useEffect(() => {
     if (step.k !== 'code') return;
     const link = parseLearnLink(location.hash);
-    if (!link) return;
+    if (!link?.code) return;
     let alive = true;
-    void rosterOf(link.code).then((r) => alive && applyRoster(link.code, link.student, r));
+    void rosterOf(link.code).then((r) => alive && applyRoster(link.code!, r, null));
     return () => {
       alive = false;
     };
@@ -91,7 +108,7 @@ export function LearnApp() {
 
   const enterCode = (e: FormEvent) => {
     e.preventDefault();
-    void openClass(code.trim());
+    void openSession(code.trim());
   };
   const enterPin = async (e: FormEvent) => {
     e.preventDefault();
@@ -106,6 +123,7 @@ export function LearnApp() {
     setPin('');
     if (!r.ok) return setMsg(r.message);
     setMsg(null);
+    setCard(null);
     saveJoined(r.data);
     history.replaceState(null, '', '#/hoc');
     setStep({ k: 'in', joined: r.data });
@@ -114,15 +132,34 @@ export function LearnApp() {
     saveJoined(null);
     setCode('');
     setPin('');
+    setCard(null);
     setMsg(message);
     history.replaceState(null, '', '#/hoc');
     setStep({ k: 'code' });
   }, []);
+  /** Đọc được một QR khi đang quét. */
+  const onScan = (link: LearnLink) => {
+    if (step.k !== 'scan') return;
+    if (step.for === 'code') {
+      if (link.code) return void openSession(link.code);
+      // Quét nhầm thẻ trước: nhớ thẻ, chờ mã buổi.
+      setCard(link);
+      setMsg(CARD_READ);
+      return setStep({ k: 'code' });
+    }
+    const who = step.roster && cardWho(step.roster, link);
+    if (!who || !step.roster || !step.code) {
+      setMsg(NOT_CARD);
+      return setStep({ k: 'name', code: step.code!, roster: step.roster! });
+    }
+    setMsg(null);
+    setStep({ k: 'pin', code: step.code, roster: step.roster, who });
+  };
 
   return (
     <main className="learn" data-testid="learn">
       <div className="learn__row" style={{ justifyContent: 'space-between' }}>
-        <h1 className="learn__h">Vào lớp</h1>
+        <h1 className="learn__h">Vào buổi học</h1>
         <Version />
       </div>
       {msg && (
@@ -133,14 +170,14 @@ export function LearnApp() {
       {step.k === 'code' && (
         <form className="learn__card" onSubmit={enterCode}>
           <label className="learn__label">
-            Mã lớp (6 số)
+            Mã buổi (6 số, trên màn hình giáo viên)
             <input
               className="learn__input"
               inputMode="numeric"
               maxLength={6}
               autoFocus
               value={code}
-              aria-label="Mã lớp"
+              aria-label="Mã buổi"
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             />
           </label>
@@ -150,10 +187,10 @@ export function LearnApp() {
               className="ui-btn ui-btn--line"
               onClick={() => {
                 setMsg(null);
-                setStep({ k: 'scan' });
+                setStep({ k: 'scan', for: 'code' });
               }}
             >
-              Quét QR trên thẻ
+              Quét QR trên màn hình giáo viên
             </button>
             <button
               type="submit"
@@ -167,20 +204,30 @@ export function LearnApp() {
       )}
       {step.k === 'scan' && (
         <Scanner
-          onLink={(c, s) => void openClass(c, s)}
-          onBad={() => setMsg('QR này không phải thẻ đăng nhập StoryCraft.')}
+          hint={
+            step.for === 'code'
+              ? 'Đưa QR trên màn hình giáo viên vào trước camera.'
+              : 'Đưa QR trên thẻ của em vào trước camera.'
+          }
+          onLink={onScan}
+          onBad={() => setMsg(NOT_CARD)}
           onCancel={(m) => {
             setMsg(m);
-            setStep({ k: 'code' });
+            setStep(
+              step.for === 'card' && step.code && step.roster
+                ? { k: 'name', code: step.code, roster: step.roster }
+                : { k: 'code' },
+            );
           }}
         />
       )}
       {step.k === 'name' && (
         <section className="learn__card">
           <p className="learn__big">
-            Lớp {step.roster.className} · {step.roster.schoolName}
+            {step.roster.className ? `Lớp ${step.roster.className} · ` : ''}
+            {step.roster.schoolName}
           </p>
-          <p>Chọn tên của em:</p>
+          <p>Chọn tên của em, hoặc quét thẻ:</p>
           <div className="learn__names" data-testid="learn-names">
             {step.roster.students.map((s) => (
               <button
@@ -197,8 +244,18 @@ export function LearnApp() {
             ))}
           </div>
           <div className="learn__row">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => {
+                setMsg(null);
+                setStep({ k: 'scan', for: 'card', code: step.code, roster: step.roster });
+              }}
+            >
+              Quét thẻ
+            </button>
             <button type="button" className="ui-btn ui-btn--line" onClick={() => leave()}>
-              Đổi mã lớp
+              Đổi mã buổi
             </button>
           </div>
         </section>
@@ -206,7 +263,8 @@ export function LearnApp() {
       {step.k === 'pin' && (
         <form className="learn__card" onSubmit={(e) => void enterPin(e)}>
           <p className="learn__big" data-testid="learn-who">
-            {step.who.name} · lớp {step.roster.className}
+            {step.who.name}
+            {step.roster.className ? ` · lớp ${step.roster.className}` : ''}
           </p>
           <label className="learn__label">
             PIN (4 số)
@@ -234,7 +292,7 @@ export function LearnApp() {
               className="ui-btn ui-btn--primary"
               disabled={busy || pin.length !== 4}
             >
-              Vào lớp
+              Vào buổi
             </button>
           </div>
         </form>
@@ -245,11 +303,13 @@ export function LearnApp() {
 }
 
 function Scanner({
+  hint,
   onLink,
   onBad,
   onCancel,
 }: {
-  onLink: (code: string, student: string | null) => void;
+  hint: string;
+  onLink: (link: LearnLink) => void;
   onBad: () => void;
   onCancel: (msg: string | null) => void;
 }) {
@@ -263,13 +323,13 @@ function Scanner({
       if (!link) return onBad();
       done = true;
       stop?.();
-      onLink(link.code, link.student);
+      onLink(link);
     })
       .then((s) => {
         if (done) s();
         else stop = s;
       })
-      .catch(() => onCancel('Không mở được camera. Nhập mã lớp bằng tay.'));
+      .catch(() => onCancel('Không mở được camera. Nhập bằng tay.'));
     return () => {
       done = true;
       stop?.();
@@ -279,11 +339,11 @@ function Scanner({
   }, []);
   return (
     <section className="learn__card" data-testid="learn-scan">
-      <p>Đưa QR trên thẻ vào trước camera.</p>
+      <p>{hint}</p>
       <video ref={video} className="learn__video" playsInline muted />
       <div className="learn__row">
         <button type="button" className="ui-btn ui-btn--line" onClick={() => onCancel(null)}>
-          Nhập mã lớp
+          Nhập bằng tay
         </button>
       </div>
     </section>
@@ -311,7 +371,8 @@ function InClass({ joined, onLeave }: { joined: Joined; onLeave: (msg?: string |
     <section className="learn__card" data-testid="learn-in">
       <p className="learn__big">Em đã vào buổi, {joined.name}.</p>
       <p className="learn__muted">
-        Lớp {joined.className} · {joined.schoolName}. Chờ giáo viên bắt đầu bài.
+        {joined.className ? `Lớp ${joined.className} · ` : ''}
+        {joined.schoolName}. Chờ giáo viên bắt đầu bài.
       </p>
       <div className="learn__row">
         <button type="button" className="ui-btn ui-btn--line" onClick={() => onLeave(null)}>

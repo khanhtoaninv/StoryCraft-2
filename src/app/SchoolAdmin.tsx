@@ -36,7 +36,6 @@ interface Klass {
   id: string;
   name: string;
   gradeId: string | null;
-  joinCode: string;
   students: number;
   teachers: string[];
   homeroomId: string | null;
@@ -204,7 +203,7 @@ function ClassesTab({ sid }: { sid: string }) {
     });
     if (!r.ok) return toast(r.message, 'error');
     setClassName('');
-    toast(`Đã tạo lớp ${r.data.name}, mã lớp ${r.data.joinCode}.`);
+    toast(`Đã tạo lớp ${r.data.name}.`);
     classes.load();
   };
   const removeClass = async (c: Klass) => {
@@ -213,7 +212,7 @@ function ClassesTab({ sid }: { sid: string }) {
       body: 'Lớp bị xóa hẳn, không khôi phục được. Muốn giữ để xem lại thì "Lưu trữ" ở trang lớp.',
       items: [
         `${c.students} học sinh rời lớp (hồ sơ vẫn ở trường)`,
-        `Mã lớp ${c.joinCode} không dùng được nữa`,
+        'Buổi chưa dạy và lịch của lớp bị xóa; buổi đã dạy giữ lại',
       ],
       confirmLabel: 'Xóa lớp',
       danger: true,
@@ -307,7 +306,6 @@ function ClassesTab({ sid }: { sid: string }) {
             <tr>
               <th>Lớp</th>
               <th>Khối</th>
-              <th>Mã lớp</th>
               <th>Học sinh</th>
               <th>Chủ nhiệm</th>
               <th>Trạng thái</th>
@@ -335,7 +333,6 @@ function ClassesTab({ sid }: { sid: string }) {
                     ))}
                   </select>
                 </td>
-                <td className="acc-code">{c.joinCode}</td>
                 <td>{c.students}</td>
                 <td>{c.homeroomId ? (names.get(c.homeroomId) ?? '?') : '—'}</td>
                 <td>{c.status === 'archived' ? 'Lưu trữ' : 'Đang mở'}</td>
@@ -620,8 +617,8 @@ function StaffTab({ sid }: { sid: string }) {
 }
 
 /** Mở trang in thẻ cho các học sinh vừa có PIN mới. */
-function printCards(schoolName: string, className: string, joinCode: string, students: Made[]) {
-  setCardJob({ schoolName, className, joinCode, students });
+function printCards(schoolId: string, schoolName: string, className: string, students: Made[]) {
+  setCardJob({ schoolId, schoolName, className, students });
   go('#/the');
 }
 
@@ -636,7 +633,7 @@ export function StudentTable({
   sid: string;
   schoolName: string;
   manage: boolean;
-  data: { classId: string; className: string; joinCode: string; students: Student[] };
+  data: { classId: string; className: string; students: Student[] };
   reload: () => void;
 }) {
   const [fresh, setFresh] = useState<Record<string, string>>({});
@@ -687,7 +684,7 @@ export function StudentTable({
       `/schools/${sid}/classes/${data.classId}/pins`,
     );
     if (!r.ok) return toast(r.message, 'error');
-    printCards(schoolName, data.className, data.joinCode, r.data.students);
+    printCards(sid, schoolName, data.className, r.data.students);
   };
   const freshList = data.students
     .filter((s) => fresh[s.id])
@@ -696,16 +693,13 @@ export function StudentTable({
   return (
     <section className="acc-card">
       <div className="acc-row acc-row--between">
-        <h2 className="acc-h2">
-          Học sinh ({data.students.length}) · mã lớp{' '}
-          <span className="acc-code">{data.joinCode}</span>
-        </h2>
+        <h2 className="acc-h2">Học sinh ({data.students.length})</h2>
         <span className="acc-row">
           {freshList.length > 0 && (
             <button
               type="button"
               className="ui-btn ui-btn--line"
-              onClick={() => printCards(schoolName, data.className, data.joinCode, freshList)}
+              onClick={() => printCards(sid, schoolName, data.className, freshList)}
             >
               In thẻ PIN mới ({freshList.length})
             </button>
@@ -786,7 +780,6 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
   const list = useGet<{
     classId: string;
     className: string;
-    joinCode: string;
     students: Student[];
   }>(`/schools/${sid}/classes/${cid}/students`);
   const members = useGet<Member[]>(`/schools/${sid}/members`);
@@ -845,7 +838,7 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
       confirmLabel: `In ${n} thẻ`,
       cancelLabel: 'Để sau',
     });
-    if (p.ok) printCards(school.data!.name, data.className, data.joinCode, r.data.students);
+    if (p.ok) printCards(sid, school.data!.name, data.className, r.data.students);
   };
   const pick = async (f: File) => {
     try {

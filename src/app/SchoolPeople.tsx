@@ -12,7 +12,6 @@ import { downloadCsv, readTable, SCHOOL_STUDENT_TEMPLATE, studentRowsFrom } from
 interface Klass {
   id: string;
   name: string;
-  joinCode: string;
   status: string;
 }
 interface SchoolStudent {
@@ -201,9 +200,9 @@ function ProfileCard({
     if (!pin) return;
     const first = classes.find((c) => active.some((a) => a.classId === c.id));
     setCardJob({
+      schoolId: sid,
       schoolName,
       className: first?.name ?? '',
-      joinCode: first?.joinCode ?? '',
       students: [{ id: cur.id, name: cur.name, pin }],
     });
     go('#/the');
@@ -344,7 +343,7 @@ export function ImportTab({ sid, schoolName }: { sid: string; schoolName: string
       cancelLabel: 'Để sau',
     });
     if (p.ok && n) {
-      setCardJob({ schoolName, className: '', joinCode: '', students: r.data.created });
+      setCardJob({ schoolId: sid, schoolName, className: '', students: r.data.created });
       go('#/the');
     }
   };

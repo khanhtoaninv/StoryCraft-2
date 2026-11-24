@@ -1,5 +1,5 @@
 // Mốc 11 đợt 3, 4 (phía máy chủ): nhập danh sách học sinh (lỗi một dòng thì không ghi gì), đặt lại PIN
-// theo quyền, học sinh vào buổi bằng mã lớp + PIN, khóa sau 5 lần sai, phiên hết khi buổi kết thúc.
+// theo quyền, học sinh vào buổi bằng mã buổi + PIN (mốc 12 đợt 6), khóa sau 5 lần sai, phiên hết khi buổi kết thúc.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -70,47 +70,44 @@ describe('danh sách học sinh', () => {
   });
 });
 
-describe('học sinh vào buổi', () => {
-  it('ngoài giờ mã lớp không mở được gì; người soạn không mở được buổi', async () => {
+describe('học sinh vào buổi (mã buổi, mốc 12 đợt 6)', () => {
+  it('mã sai không mở được gì; giáo viên không chủ nhiệm không mở được buổi', async () => {
     const B = data.schools[1];
     const anon = new V1(srv.base);
-    expect((await anon.get(`/hoc/lop/${B.joinCode}`)).status).toBe(409);
-    expect((await anon.get('/hoc/lop/999999')).status).toBe(404);
+    expect((await anon.get('/hoc/buoi/999999')).status).toBe(404);
+    expect((await anon.get('/hoc/buoi/12')).status).toBe(404);
     const soan = await login(srv, 'soan-b@thu.local');
     expect((await soan.post(`/schools/thu-b/classes/${B.classId}/live`)).status).toBe(403);
   });
 
-  it('mở buổi một chạm; vào bằng PIN; sai 5 lần thì khóa; buổi kết thúc thì phiên hết', async () => {
+  it('mở buổi một chạm; vào bằng PIN; sai 5 lần thì khóa; buổi kết thúc thì phiên hết, mã hết', async () => {
     const B = data.schools[1];
     const gv = await login(srv, 'gv-b@thu.local');
     const open = await gv.post(`/schools/thu-b/classes/${B.classId}/live`);
     expect(open.status).toBe(200);
+    const code = open.data.joinCode as string;
+    expect(code).toMatch(/^[1-9]\d{5}$/);
     const again = await gv.post(`/schools/thu-b/classes/${B.classId}/live`);
     expect(again.data.live.sessionId).toBe(open.data.live.sessionId);
+    expect(again.data.joinCode).toBe(code);
 
     const anon = new V1(srv.base);
-    const roster = await anon.get(`/hoc/lop/${B.joinCode}`);
+    const roster = await anon.get(`/hoc/buoi/${code}`);
     expect(roster.data.students.map((s: { name: string }) => s.name)).toEqual(
       B.students.map((s) => s.name),
     );
     const who = B.students[2];
     for (let i = 1; i <= 4; i++) {
-      const r = await anon.post('/hoc/vao', { code: B.joinCode, student: who.id, pin: '0000' });
+      const r = await anon.post('/hoc/vao', { code, student: who.id, pin: '0000' });
       expect(r.status).toBe(401);
       expect(r.data.left).toBe(5 - i);
     }
-    const locked = await anon.post('/hoc/vao', { code: B.joinCode, student: who.id, pin: '0000' });
+    const locked = await anon.post('/hoc/vao', { code, student: who.id, pin: '0000' });
     expect(locked.status).toBe(423);
-    expect(
-      (await anon.post('/hoc/vao', { code: B.joinCode, student: who.id, pin: who.pin })).status,
-    ).toBe(423);
+    expect((await anon.post('/hoc/vao', { code, student: who.id, pin: who.pin })).status).toBe(423);
     // Giáo viên đặt lại PIN thì mở khóa luôn.
     const reset = await gv.post(`/schools/thu-b/students/${who.id}/pin`);
-    const j = await anon.post('/hoc/vao', {
-      code: B.joinCode,
-      student: who.id,
-      pin: reset.data.pin,
-    });
+    const j = await anon.post('/hoc/vao', { code, student: who.id, pin: reset.data.pin });
     expect(j.status).toBe(200);
     const me = new V1(srv.base, { 'x-sc-student': j.data.token });
     expect((await me.get('/hoc/phien')).data).toMatchObject({ name: who.name, className: '3A' });
@@ -120,6 +117,6 @@ describe('học sinh vào buổi', () => {
 
     expect((await gv.post(`/schools/thu-b/classes/${B.classId}/live/end`)).status).toBe(200);
     expect((await me.get('/hoc/phien')).status).toBe(410);
-    expect((await anon.get(`/hoc/lop/${B.joinCode}`)).status).toBe(409);
+    expect((await anon.get(`/hoc/buoi/${code}`)).status).toBe(404);
   });
 });

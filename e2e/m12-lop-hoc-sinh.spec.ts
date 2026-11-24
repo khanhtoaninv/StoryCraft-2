@@ -82,9 +82,9 @@ test('hồ sơ học sinh: sửa liên hệ phụ huynh; đặt lại PIN 2 lầ
   const pin = (await card.getByTestId('new-pin').textContent())!.trim();
   expect(pin).toMatch(/^\d{4}$/);
   const gv = await as(s.teacher.email);
-  await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
+  const { joinCode } = await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
   const r = await page.request.post('/api/v1/hoc/vao', {
-    data: { code: s.joinCode, student: s.students[0].id, pin },
+    data: { code: joinCode, student: s.students[0].id, pin },
   });
   expect(r.status()).toBe(200);
   await gv.post(`/schools/${s.sid}/classes/${s.classId}/live/end`);

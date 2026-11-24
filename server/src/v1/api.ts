@@ -16,15 +16,7 @@ import { can, type Principal, type SchoolRole } from '../can';
 import type { CourseLock } from '../courseLock';
 import { migrateD1, SYS_MIGRATIONS } from '../migrate';
 import { schoolDb, type SchoolDb, type SchoolStore, type Stmt } from '../schoolDb';
-import {
-  hashSecret,
-  PIN_ITER,
-  randomHex,
-  randomJoinCode,
-  randomPin,
-  sha256,
-  verifySecret,
-} from '../secret';
+import { hashSecret, PIN_ITER, randomHex, randomPin, sha256, verifySecret } from '../secret';
 import {
   clearCookie,
   fail,
@@ -41,7 +33,15 @@ import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
-import { SESSION_H } from './sessions';
+import {
+  endSession,
+  mySub,
+  SESSION_H,
+  startSession,
+  wholeClass,
+  type SessionRow,
+} from './sessions';
+import { atLocal, localDate } from '../../../src/core/schedule';
 import { LOGGED, matchPath, ROUTES, type RouteDef } from './routeList';
 
 export interface V1Env {
@@ -116,6 +116,8 @@ interface LiveRow {
   substitute_id: string | null;
   scheduled_at: number | null;
   minutes: number;
+  join_code: string | null;
+  mode: string;
 }
 
 export interface Ctx {
@@ -140,9 +142,9 @@ const MSG = {
   locked: 'Sai 5 lần. Thử lại sau 1 phút.',
   noSchool: 'Không có trường này, hoặc bạn không thuộc trường này.',
   forbidden: 'Bạn không có quyền làm việc này.',
-  code: 'Mã lớp không đúng. Kiểm tra lại 6 số.',
-  idle: 'Lớp chưa vào buổi. Chờ giáo viên mở buổi.',
-  student: 'Không thấy tên này trong lớp.',
+  code: 'Mã buổi không đúng, hoặc buổi đã kết thúc. Kiểm tra lại 6 số trên màn hình giáo viên.',
+  idle: 'Buổi chưa bắt đầu. Chờ giáo viên bắt đầu buổi.',
+  student: 'Không thấy tên này trong buổi.',
   pin: (left: number) => `PIN chưa đúng. Còn ${left} lần thử.`,
   ended: 'Buổi đã kết thúc.',
 };
@@ -309,7 +311,8 @@ async function liveOf(store: SchoolStore, classId: string): Promise<LiveRow | nu
     [classId],
   );
 }
-const liveOut = (s: LiveRow | null) => (s ? { sessionId: s.id, startedAt: s.started_at } : null);
+const liveOut = (s: LiveRow | SessionRow | null) =>
+  s ? { sessionId: s.id, startedAt: s.started_at, joinCode: s.join_code } : null;
 
 async function newPins(names: { id: string; name: string }[]) {
   return Promise.all(
@@ -347,11 +350,12 @@ async function createSchool(env: V1Env, name: string, id = `sch_${randomHex(6)}`
   return { id, name };
 }
 
-/** Thêm lớp: giữ mã lớp 6 số duy nhất trên mọi trường (bảng `join_codes` của `sys`; mốc 12 đợt 6 thay bằng mã buổi). */
+/**
+ * Thêm lớp. Mã lớp cố định thôi dùng từ mốc 12 đợt 6 (K13: học sinh vào bằng mã buổi); cột `join_code` còn
+ * giữ (NOT NULL, duy nhất trong trường) tới đợt 8 dọn, không giữ chỗ ở `sys.join_codes` nữa.
+ */
 async function createClass(
-  env: V1Env,
   store: SchoolStore,
-  schoolId: string,
   v: {
     name: string;
     gradeId: string | null;
@@ -361,27 +365,15 @@ async function createClass(
   },
 ) {
   const id = `cls_${randomHex(6)}`;
-  let code: string;
-  for (let i = 0; ; i++) {
-    code = i === 0 && v.code ? v.code : randomJoinCode();
-    const r = await env.SYS.prepare(
-      'INSERT OR IGNORE INTO join_codes (code, school_id, class_id) VALUES (?, ?, ?)',
-    )
-      .bind(code, schoolId, id)
-      .run();
-    if (r.meta.changes) break;
-    if (i > 20) throw fail(500, 'code', 'Không tạo được mã lớp. Thử lại.');
-  }
   await store.run(
     "INSERT INTO classes (id, grade_id, name, school_year, join_code, homeroom_id, status) VALUES (?, ?, ?, ?, ?, ?, 'open')",
-    [id, v.gradeId, v.name, v.year, code, v.homeroom ?? null],
+    [id, v.gradeId, v.name, v.year, v.code ?? `x${randomHex(6)}`, v.homeroom ?? null],
   );
   return {
     id,
     name: v.name,
     gradeId: v.gradeId,
     schoolYear: v.year,
-    joinCode: code,
     homeroomId: v.homeroom ?? null,
   };
 }
@@ -963,7 +955,6 @@ const BASE_H: Record<string, Handler> = {
       name: r.name,
       gradeId: r.grade_id,
       schoolYear: r.school_year,
-      joinCode: r.join_code,
       students: r.students,
       homeroomId: r.homeroom_id,
       status: r.status,
@@ -990,7 +981,7 @@ const BASE_H: Record<string, Handler> = {
     const homeroom = str(c.body.homeroomId, 64) || null;
     if (homeroom) await mustTeacher(c, homeroom);
     const year = str(c.body.schoolYear, 20) || schoolYear();
-    const made = await createClass(c.env, db(c), c.school!.id, { name, gradeId, year, homeroom });
+    const made = await createClass(db(c), { name, gradeId, year, homeroom });
     if (Array.isArray(c.body.curricula)) await setBranches(c, made.id, c.body.curricula);
     if (Array.isArray(c.body.studentIds))
       await enroll(
@@ -1017,14 +1008,11 @@ const BASE_H: Record<string, Handler> = {
   /** Xóa lớp (app hỏi xác nhận): hồ sơ học sinh giữ ở trường, chỉ bỏ quan hệ lớp. */
   classDelete: async (c) => {
     const cls = await classOf(c, c.params.cid);
+    await endClassLive(c, cls.id, 'class-deleted');
     await db(c).batch([
       { sql: 'DELETE FROM student_classes WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM class_teachers WHERE class_id = ?', params: [cls.id] },
-      {
-        sql: "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = 'class-deleted' WHERE class_id = ? AND status = 'live'",
-        params: [now(), cls.id],
-      },
       // Buổi chưa dạy và lịch của lớp bỏ theo lớp; buổi đã dạy giữ (dữ liệu buổi).
       {
         sql: "DELETE FROM sessions WHERE class_id = ? AND status IN ('planned', 'cancelled')",
@@ -1033,7 +1021,6 @@ const BASE_H: Record<string, Handler> = {
       { sql: 'DELETE FROM class_schedules WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM classes WHERE id = ?', params: [cls.id] },
     ]);
-    await c.env.SYS.prepare('DELETE FROM join_codes WHERE code = ?').bind(cls.join_code).run();
     return { ok: true };
   },
 
@@ -1062,11 +1049,7 @@ const BASE_H: Record<string, Handler> = {
       archived ? 'archived' : 'open',
       cls.id,
     ]);
-    if (archived)
-      await db(c).run(
-        "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = 'class-archived' WHERE class_id = ? AND status = 'live'",
-        [now(), cls.id],
-      );
+    if (archived) await endClassLive(c, cls.id, 'class-archived');
     return { ok: true, status: archived ? 'archived' : 'open' };
   },
 
@@ -1076,7 +1059,6 @@ const BASE_H: Record<string, Handler> = {
     return {
       classId: cls.id,
       className: cls.name,
-      joinCode: cls.join_code,
       status: cls.status,
       students: rows.map((s) => ({
         id: s.id,
@@ -1128,7 +1110,6 @@ const BASE_H: Record<string, Handler> = {
     const enrolled = ids.length ? await enroll(c, cls.id, ids) : 0;
     return {
       className: cls.name,
-      joinCode: cls.join_code,
       enrolled,
       students: made.map(({ id, name, pin }) => ({ id, name, pin })),
     };
@@ -1149,7 +1130,6 @@ const BASE_H: Record<string, Handler> = {
     );
     return {
       className: cls.name,
-      joinCode: cls.join_code,
       students: made.map(({ id, name, pin }) => ({ id, name, pin })),
     };
   },
@@ -1380,12 +1360,7 @@ const BASE_H: Record<string, Handler> = {
     );
     const out = [];
     for (const r of rows)
-      out.push({
-        id: r.id,
-        name: r.name,
-        joinCode: r.join_code,
-        live: liveOut(await liveOf(db(c), r.id)),
-      });
+      out.push({ id: r.id, name: r.name, live: liveOut(await liveOf(db(c), r.id)) });
     return out;
   },
 
@@ -1394,53 +1369,71 @@ const BASE_H: Record<string, Handler> = {
     return { live: liveOut(await liveOf(db(c), cls.id)) };
   },
 
-  // Buổi tối giản (mốc 11, T2): một chạm mở; bấm lại khi đang có buổi thì trả buổi đang mở.
+  /**
+   * Mở buổi một chạm (mốc 12 đợt 6): đang có buổi thì trả buổi đó; không thì bắt đầu buổi theo kế hoạch hôm
+   * nay gần giờ nhất của lớp (người dạy thay: buổi mình được phân); lớp không có buổi hôm nay thì chủ nhiệm mở
+   * buổi ngoài lịch. Trả mã vào buổi.
+   */
   liveOpen: async (c) => {
     const cls = await classOf(c, c.params.cid);
     const old = await liveOf(db(c), cls.id);
-    if (old) return { live: liveOut(old), joinCode: cls.join_code };
-    const id = `ses_${randomHex(8)}`;
-    const at = now();
-    await db(c).run(
-      "INSERT INTO sessions (id, class_id, teacher_id, started_at, scheduled_at, status) VALUES (?, ?, ?, ?, ?, 'live')",
-      [id, cls.id, me(c).id, at, at],
-    );
-    return { live: { sessionId: id, startedAt: at }, joinCode: cls.join_code };
+    if (old) return { live: liveOut(old), joinCode: old.join_code };
+    const whole = wholeClass(c, cls.id);
+    const day = localDate(now());
+    const today = (
+      await db(c).all<SessionRow>(
+        "SELECT * FROM sessions WHERE class_id = ? AND status = 'planned' AND scheduled_at >= ? AND scheduled_at < ?",
+        [cls.id, atLocal(day, '00:00'), atLocal(day, '00:00') + DAY],
+      )
+    )
+      .filter((s) => whole || mySub(c, s))
+      .sort((a, b) => Math.abs(a.scheduled_at! - now()) - Math.abs(b.scheduled_at! - now()));
+    let s = today[0];
+    if (!s) {
+      if (!whole) throw fail(403, 'forbidden', MSG.forbidden);
+      const id = `ses_${randomHex(8)}`;
+      await db(c).run(
+        "INSERT INTO sessions (id, class_id, kind, status, scheduled_at, minutes) VALUES (?, ?, 'class', 'planned', ?, 60)",
+        [id, cls.id, now()],
+      );
+      s = (await db(c).first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [id]))!;
+    }
+    const live = await startSession(c, s);
+    return { live: liveOut(live), joinCode: live.join_code };
   },
 
   liveEnd: async (c) => {
     const cls = await classOf(c, c.params.cid);
-    await db(c).run(
-      "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = 'teacher' WHERE class_id = ? AND status = 'live'",
-      [now(), cls.id],
-    );
+    for (const s of await db(c).all<SessionRow>(
+      "SELECT * FROM sessions WHERE class_id = ? AND status = 'live'",
+      [cls.id],
+    ))
+      if (wholeClass(c, cls.id) || mySub(c, s)) await endSession(c, s);
     return { ok: true };
   },
 
   // ----- học sinh (đợt 4, KIEN-TRUC 6.2) -----
 
-  learnClass: async (c) => {
-    const { store, cls, school } = await classByCode(c.env, c.params.code);
-    if (!(await liveOf(store, cls.id))) throw fail(409, 'idle', MSG.idle);
-    const rows = await store.all<StudentRow>(
-      `${IN_CLASS} AND s.status = 'active' ORDER BY k.from_at, s.rowid`,
-      [cls.id],
-    );
+  /** Mã buổi → danh sách tên của buổi (học sinh lớp, hoặc danh sách riêng của buổi), chỉ khi buổi `live`. */
+  learnRoster: async (c) => {
+    const { store, ses, cls, school } = await sessionByCode(c.env, c.params.code);
+    const rows = await rosterOf(store, ses);
     return {
-      className: cls.name,
+      className: cls?.name ?? '',
       schoolName: school.name,
+      schoolId: school.id,
       students: rows.map((s) => ({ id: s.id, name: s.display_name })),
     };
   },
 
+  /**
+   * Vào buổi: mã buổi + tên + PIN chung trường. Sai 5 lần khóa 1 phút. Vào được thì ghi điểm danh `present`
+   * (hình thức theo buổi; buổi kết hợp lấy theo máy: `mode` gửi lên, mặc định tại lớp).
+   */
   learnJoin: async (c) => {
-    const { store, cls, school } = await classByCode(c.env, str(c.body.code, 20));
-    const live = await liveOf(store, cls.id);
-    if (!live) throw fail(409, 'idle', MSG.idle);
-    const st = await store.first<StudentRow>(`${IN_CLASS} AND s.id = ? AND s.status = 'active'`, [
-      cls.id,
-      str(c.body.student),
-    ]);
+    const { store, ses, cls, school } = await sessionByCode(c.env, str(c.body.code, 20));
+    const want = str(c.body.student);
+    const st = (await rosterOf(store, ses)).find((s) => s.id === want);
     if (!st) throw fail(404, 'student', MSG.student);
     const at = now();
     if (st.pin_locked_until > at)
@@ -1460,6 +1453,8 @@ const BASE_H: Record<string, Handler> = {
       await store.run('UPDATE students SET pin_fail = ? WHERE id = ?', [n, st.id]);
       throw fail(401, 'pin', MSG.pin(MAX_FAIL - n), { left: MAX_FAIL - n });
     }
+    const device = c.body.mode === 'remote' ? 'remote' : 'onsite';
+    const mode = ses.mode === 'hybrid' ? device : ses.mode;
     const token = `${school.id}.${randomHex(16)}`;
     await store.batch([
       {
@@ -1468,15 +1463,20 @@ const BASE_H: Record<string, Handler> = {
       },
       {
         sql: 'INSERT INTO joins (token_hash, session_id, student_id, at) VALUES (?, ?, ?, ?)',
-        params: [await sha256(token), live.id, st.id, at],
+        params: [await sha256(token), ses.id, st.id, at],
+      },
+      {
+        sql: `INSERT INTO attendance (session_id, student_id, state, mode, by, at) VALUES (?, ?, 'present', ?, 'self', ?)
+              ON CONFLICT (session_id, student_id) DO NOTHING`,
+        params: [ses.id, st.id, mode, at],
       },
     ]);
     return {
       token,
-      sessionId: live.id,
+      sessionId: ses.id,
       actor: await studentActor(store, st.id),
       name: st.display_name,
-      className: cls.name,
+      className: cls?.name ?? '',
       schoolName: school.name,
     };
   },
@@ -1500,14 +1500,16 @@ const BASE_H: Record<string, Handler> = {
     const s = await store.first<LiveRow>('SELECT * FROM sessions WHERE id = ?', [j.session_id]);
     if (!s || s.status !== 'live') throw fail(410, 'ended', MSG.ended);
     const st = await store.first<StudentRow>('SELECT * FROM students WHERE id = ?', [j.student_id]);
-    const cls = await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [s.class_id]);
-    if (!st || !cls) throw fail(410, 'ended', MSG.ended);
+    const cls = s.class_id
+      ? await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [s.class_id])
+      : null;
+    if (!st) throw fail(410, 'ended', MSG.ended);
     return {
       sessionId: s.id,
       startedAt: s.started_at,
       actor: await studentActor(store, st.id),
       name: st.display_name,
-      className: cls.name,
+      className: cls?.name ?? '',
       schoolName: school.name,
     };
   },
@@ -1586,21 +1588,50 @@ async function studentOf(c: Ctx): Promise<StudentRow> {
   );
 }
 
-async function classByCode(env: V1Env, code: string) {
+/** Mã vào buổi (K13) → trường, buổi đang dạy, lớp. Mã chỉ có khi buổi `live`; buổi kết thúc là mã hết. */
+async function sessionByCode(env: V1Env, code: string) {
   if (!/^\d{6}$/.test(code)) throw fail(404, 'code', MSG.code);
   const jc = await env.SYS.prepare(
-    `SELECT j.school_id, j.class_id, s.name, s.status FROM join_codes j
-     JOIN schools s ON s.id = j.school_id WHERE j.code = ?`,
+    `SELECT j.school_id, j.session_id, s.name, s.status FROM join_codes j
+     JOIN schools s ON s.id = j.school_id WHERE j.code = ? AND j.session_id IS NOT NULL`,
   )
     .bind(code)
-    .first<{ school_id: string; class_id: string; name: string; status: string }>();
+    .first<{ school_id: string; session_id: string; name: string; status: string }>();
   if (jc?.status === 'maintenance')
     throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
   if (!jc || jc.status !== 'active') throw fail(404, 'code', MSG.code);
   const store = schoolDb(env.SCHOOL_DB, jc.school_id);
-  const cls = await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [jc.class_id]);
-  if (!cls || cls.status !== 'open') throw fail(404, 'code', MSG.code);
-  return { store, cls, school: { id: jc.school_id, name: jc.name } };
+  const ses = await store.first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [jc.session_id]);
+  if (!ses || ses.status === 'done' || ses.status === 'cancelled')
+    throw fail(404, 'code', MSG.code);
+  if (ses.status !== 'live') throw fail(409, 'idle', MSG.idle);
+  const cls = ses.class_id
+    ? await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [ses.class_id])
+    : null;
+  if (cls && cls.status !== 'open') throw fail(404, 'code', MSG.code);
+  return { store, ses, cls, school: { id: jc.school_id, name: jc.name } };
+}
+
+/** Danh sách tên của buổi: danh sách riêng (`session_students`, phiên phụ đạo) nếu có, không thì học sinh lớp. */
+async function rosterOf(store: SchoolStore, ses: SessionRow): Promise<StudentRow[]> {
+  const own = await store.all<StudentRow>(
+    `SELECT s.* FROM students s JOIN session_students x ON x.student_id = s.id
+     WHERE x.session_id = ? AND s.status = 'active' ORDER BY s.display_name`,
+    [ses.id],
+  );
+  if (own.length || !ses.class_id) return own;
+  return store.all<StudentRow>(`${IN_CLASS} AND s.status = 'active' ORDER BY k.from_at, s.rowid`, [
+    ses.class_id,
+  ]);
+}
+
+/** Kết thúc buổi đang dạy của lớp (xóa, lưu trữ lớp). */
+async function endClassLive(c: Ctx, classId: string, reason: string) {
+  for (const s of await db(c).all<SessionRow>(
+    "SELECT * FROM sessions WHERE class_id = ? AND status = 'live'",
+    [classId],
+  ))
+    await endSession(c, s, reason);
 }
 
 // ---------- dữ liệu thử (npm run seed:server) ----------
@@ -1681,7 +1712,7 @@ async function seed(env: V1Env) {
     }
     let cls = await store.first<ClassRow>('SELECT * FROM classes WHERE join_code = ?', [code]);
     if (!cls) {
-      const made = await createClass(env, store, id, {
+      const made = await createClass(store, {
         name: '3A',
         gradeId: grade.id,
         year: schoolYear(),
@@ -1714,7 +1745,6 @@ async function seed(env: V1Env) {
       userIds: ids,
       gradeId: grade.id,
       classId: cls.id,
-      joinCode: cls.join_code,
       students: SEED_PINS.map((pin, i) => ({
         id: `st_${k}${i + 1}`,
         name: `Học sinh ${label}${i + 1}`,

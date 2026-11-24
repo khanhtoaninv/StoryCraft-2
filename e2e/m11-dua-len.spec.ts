@@ -167,11 +167,11 @@ test('Đồng ý: quản trị ghi cho lớp (có access_log); giáo viên chỉ
 
   // Vào buổi: em có đồng ý gắn tên, em thiếu đồng ý ẩn danh.
   const gv = await as(s.teacher.email);
-  await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
+  const { joinCode } = await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
   await gv.dispose();
   const actor = async (st: { id: string; pin: string }) => {
     const r = await page.request.post('/api/v1/hoc/vao', {
-      data: { code: s.joinCode, student: st.id, pin: st.pin },
+      data: { code: joinCode, student: st.id, pin: st.pin },
     });
     expect(r.ok()).toBe(true);
     return (await r.json()).actor as string;

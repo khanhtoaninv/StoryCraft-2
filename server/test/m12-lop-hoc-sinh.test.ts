@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer, type Server } from './serverKit';
-import { login, seed, V1, type Seed, type SeedSchool } from './v1Kit';
+import { login, openLive, seed, V1, type Seed, type SeedSchool } from './v1Kit';
 
 const PORT = 8811;
 let srv: Server;
@@ -104,10 +104,9 @@ describe('hồ sơ học sinh theo trường', () => {
     expect(add.status, add.text).toBe(200);
     expect(add.data).toMatchObject({ enrolled: 1, students: [] });
     const gv = await login(srv, A.users.teacher);
-    expect((await gv.post(`${S()}/classes/${A.classId}/live`)).status).toBe(200);
-    expect((await gv2.post(`${S()}/classes/${k.id}/live`)).status).toBe(200);
+    const codes = [await openLive(gv, A.id, A.classId), await openLive(gv2, A.id, k.id)];
     const anon = new V1(srv.base);
-    for (const code of [A.joinCode, k.joinCode]) {
+    for (const code of codes) {
       const j = await anon.post('/hoc/vao', { code, student: who.id, pin: who.pin });
       expect(j.status, `${code}: ${j.text}`).toBe(200);
     }
@@ -160,9 +159,9 @@ describe('hồ sơ học sinh theo trường', () => {
     const to = (await qt.post(`${S()}/classes`, { name: 'Lớp mới', homeroomId: A.userIds.teacher }))
       .data;
     const who = A.students[3];
-    expect((await gv.post(`${S()}/classes/${A.classId}/live`)).status).toBe(200);
+    const code = await openLive(gv, A.id, A.classId);
     const j = await new V1(srv.base).post('/hoc/vao', {
-      code: A.joinCode,
+      code,
       student: who.id,
       pin: who.pin,
     });
@@ -183,9 +182,9 @@ describe('hồ sơ học sinh theo trường', () => {
       [to.id, true],
     ]);
     // PIN không đổi: vào buổi lớp mới bằng PIN cũ.
-    expect((await gv.post(`${S()}/classes/${to.id}/live`)).status).toBe(200);
+    const code2 = await openLive(gv, A.id, to.id);
     const j2 = await new V1(srv.base).post('/hoc/vao', {
-      code: to.joinCode,
+      code: code2,
       student: who.id,
       pin: who.pin,
     });
@@ -195,7 +194,7 @@ describe('hồ sơ học sinh theo trường', () => {
     await qt.post(`${S()}/students/${who.id}/move`, { from: to.id, to: A.classId });
   });
 
-  it('lưu trữ lớp: mọi ghi trả 409, đọc vẫn được, mã lớp không vào được; mở lại được', async () => {
+  it('lưu trữ lớp: mọi ghi trả 409, đọc vẫn được, buổi đang dạy kết thúc (mã buổi hết); mở lại được', async () => {
     const qt = await login(srv, A.users.ops);
     const gv = await login(srv, A.users.teacher);
     const k = (
@@ -203,6 +202,7 @@ describe('hồ sơ học sinh theo trường', () => {
     ).data;
     const add = await qt.post(`${S()}/classes/${k.id}/students`, { names: ['Em lưu trữ'] });
     const st = add.data.students[0];
+    const code = await openLive(gv, A.id, k.id);
     expect((await qt.post(`${S()}/classes/${k.id}/archive`, { archived: true })).status).toBe(200);
     const writes: [V1, string, string, unknown][] = [
       [qt, 'POST', `${S()}/classes/${k.id}/students`, { names: ['Lạ'] }],
@@ -222,7 +222,7 @@ describe('hồ sơ học sinh theo trường', () => {
       expect((await c.call(m, p, b)).status, `${m} ${p}`).toBe(409);
     expect((await qt.get(`${S()}/classes/${k.id}/students`)).data.students).toHaveLength(1);
     expect((await gv.get(`${S()}/classes/${k.id}/students`)).status).toBe(200);
-    expect((await new V1(srv.base).get(`/hoc/lop/${k.joinCode}`)).status).toBe(404);
+    expect((await new V1(srv.base).get(`/hoc/buoi/${code}`)).status).toBe(404);
     // Không chuyển / thêm em vào lớp lưu trữ.
     expect(
       (await qt.post(`${S()}/students/${A.students[1].id}/classes`, { classId: k.id })).status,

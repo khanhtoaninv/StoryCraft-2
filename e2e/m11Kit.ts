@@ -34,7 +34,6 @@ export interface Fresh {
   sid: string;
   schoolName: string;
   classId: string;
-  joinCode: string;
   admin: { email: string; id: string };
   teacher: { email: string; id: string };
   students: { id: string; name: string; pin: string }[];
@@ -92,7 +91,6 @@ export async function freshSchool(students: string[] = []): Promise<Fresh> {
       sid: sch.id,
       schoolName: sch.name,
       classId: cls.id,
-      joinCode: cls.joinCode,
       admin: { email: `qt-${tag}@e2e.local`, id: qtMe.user.id },
       teacher: { email: `gv-${tag}@e2e.local`, id: gvMe.user.id },
       students: made,

@@ -60,7 +60,6 @@ export interface SeedSchool {
   userIds: Record<'ops' | 'teacher' | 'teacher2', string>;
   gradeId: string;
   classId: string;
-  joinCode: string;
   students: { id: string; name: string; pin: string }[];
 }
 export interface Seed {
@@ -68,6 +67,15 @@ export interface Seed {
   sysAdmin: string;
   academic: string;
   schools: SeedSchool[];
+}
+
+/**
+ * Mở buổi một chạm cho lớp (giáo viên `c`) rồi trả mã vào buổi (mốc 12 đợt 6, K13: mã lớp cố định thôi dùng).
+ */
+export async function openLive(c: V1, school: string, classId: string): Promise<string> {
+  const r = await c.post(`/schools/${school}/classes/${classId}/live`);
+  if (r.status !== 200) throw new Error(`Không mở được buổi: ${r.status} ${r.text}`);
+  return r.data.joinCode;
 }
 
 export async function seed(srv: Server): Promise<Seed> {

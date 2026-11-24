@@ -48,7 +48,8 @@ describe('trường tạo lúc chạy, tệp di chuyển', () => {
     const g = await qt.post(`/schools/${schoolId}/grades`, { name: 'Khối 4' });
     const c = await qt.post(`/schools/${schoolId}/classes`, { name: '4B', gradeId: g.data.id });
     expect(c.status).toBe(200);
-    expect(c.data.joinCode).toMatch(/^[1-9]\d{5}$/);
+    // Mốc 12 đợt 6: lớp không còn mã lớp cố định (học sinh vào bằng mã buổi, K13).
+    expect(c.data.joinCode).toBeUndefined();
     classId = c.data.id;
     // Trường mới cách ly với trường thử A.
     expect((await qt.get(`/schools/thu-a/classes`)).status).toBe(404);

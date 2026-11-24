@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer, type Server } from './serverKit';
-import { login, seed, V1, type Seed, type SeedSchool } from './v1Kit';
+import { login, openLive, seed, V1, type Seed, type SeedSchool } from './v1Kit';
 
 const PORT = 8808;
 let srv: Server;
@@ -109,6 +109,8 @@ describe('sao lưu, khôi phục một trường', () => {
   });
 
   it('đang bảo trì: mọi ghi trả lỗi rõ, đọc vẫn được; học sinh không vào được', async () => {
+    // Buổi đang dạy trước khi bảo trì (mã buổi có sẵn).
+    const code = await openLive(await login(srv, A.users.teacher), A.id, A.classId);
     expect((await sys.post(`/ops/schools/${A.id}/maintenance`, { on: true })).data.status).toBe(
       'maintenance',
     );
@@ -128,7 +130,7 @@ describe('sao lưu, khôi phục một trường', () => {
     ).toBe(503);
     expect((await qt.get(`/schools/${A.id}/grades`)).status).toBe(200);
     const st = await new V1(srv.base).post('/hoc/vao', {
-      code: A.joinCode,
+      code,
       student: A.students[0].id,
       pin: A.students[0].pin,
     });
@@ -183,11 +185,11 @@ describe('sao lưu, khôi phục một trường', () => {
     const log = (await qt.get(`/schools/${A.id}/access-log`)).data as any[];
     expect(log.find((x) => x.action === 'restore')?.target).toEqual({ kind: 'school', id: A.id });
     expect(log.some((x) => x.action === 'studentDelete')).toBe(true);
-    // Mở lại ghi; học sinh vào lớp bằng mã cũ được.
+    // Mở lại ghi; mở buổi mới, học sinh vào bằng mã buổi được.
     expect((await sys.get('/schools')).data.find((s: any) => s.id === A.id).status).toBe('active');
-    expect((await gv.post(`/schools/${A.id}/classes/${A.classId}/live`)).status).toBe(200);
+    const code = await openLive(gv, A.id, A.classId);
     const st = await new V1(srv.base).post('/hoc/vao', {
-      code: A.joinCode,
+      code,
       student: A.students[1].id,
       pin: A.students[1].pin,
     });

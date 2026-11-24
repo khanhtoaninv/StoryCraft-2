@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.6: học sinh vào buổi bằng mã buổi (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
+- Máy chủ: bắt đầu buổi (`planned` → `live`) cấp mã vào buổi 6 số duy nhất mọi trường (`sys.join_codes.session_id`, bản sao ở `sessions.join_code`), ghi người dạy, ghi cố định lesson đang khớp; mỗi lớp một buổi `live`. Kết thúc (`live` → `done`) xóa mã, tính lại hạn dạy thay từ giờ kết thúc. Đường mới `sessionStart`, `sessionEnd`; "Mở buổi" một chạm (`liveOpen`) bắt đầu buổi theo kế hoạch hôm nay gần giờ nhất (người dạy thay: buổi mình được phân), không có thì chủ nhiệm mở buổi ngoài lịch. Xóa / lưu trữ lớp kết thúc buổi đang dạy (mã hết).
+- Học sinh: `GET /hoc/buoi/:code` (thay `/hoc/lop/:code`): danh sách tên của buổi (danh sách riêng `session_students` nếu có, không thì học sinh lớp), chỉ khi buổi `live`; `POST /hoc/vao` nhận mã buổi; vào được thì ghi `attendance` `present` (hình thức theo buổi; buổi kết hợp theo máy, mặc định tại lớp). Khóa sai 5 lần / 1 phút giữ.
+- Bỏ mã lớp: lớp mới không giữ mã ở `sys.join_codes`; API lớp không trả `joinCode`; khôi phục trường khớp lại mã của buổi đang dạy.
+- App: "Lớp của tôi" hiện mã buổi + QR (`#/hoc?c=…`) khi đang dạy; màn học sinh "Vào buổi học": mã buổi hoặc quét QR màn giáo viên → chọn tên hoặc "Quét thẻ" → PIN; mở link thẻ trước thì nhớ em đó, nhập mã buổi xong vào thẳng bước PIN. Thẻ in theo P6: QR = trường + mã học sinh (`#/hoc?t=…&s=…`), không PIN, không mã lớp.
+- Kiểm: `server/test/m12-vao-buoi.test.ts`, `e2e/m12-vao-buoi.spec.ts`, `rosterRules.test.ts` (link QR). Kiểm cũ đổi theo mã buổi (T1): `server/test/{m11-hoc-sinh,m11-cach-ly,m11-dong-y,m11-sao-luu,m11-truong,m12-lop-hoc-sinh}.test.ts` (dùng `openLive` trả mã buổi), `e2e/{m11-hoc-sinh,m11-quet-qr,m11-quan-tri,m11-dua-len,m12-lop-hoc-sinh}.spec.ts` (nút "Vào buổi", nhãn "Mã buổi", QR thẻ mới; quét thẻ sau khi nhập mã buổi).
+### Tự quyết (0.12.6; hỏi lại khi duyệt)
+- Mã buổi có từ lúc bắt đầu tới lúc kết thúc buổi (buổi `planned` chưa có mã); mã của buổi đã kết thúc báo như mã sai.
+- `planLessons`: buổi đã bắt đầu mà không ghi lesson (buổi cũ của mốc 11) không lấy bài của lộ trình.
+- Điểm danh khi vào: `by = 'self'`; vào lại (đổi máy) giữ dòng đầu. Buổi kết hợp: máy gửi `mode`, không gửi thì tính tại lớp (mốc 14 sửa tay).
+- Cột `classes.join_code` còn (NOT NULL) tới đợt 8 dọn; giá trị mới là chuỗi ngẫu nhiên không dùng.
+- Quét thẻ chỉ nhận thẻ đúng trường của buổi và có tên trong buổi; sai thì báo, về chọn tên.
+- Dòng lịch sử: 0.12.6 · phiên 45 · vào buổi bằng mã buổi, điểm danh tự ghi, thẻ P6 · chưa chạy test.
+
 ## Đợt 0.12.5: lịch, lộ trình, buổi tự sinh, dạy thay, bảng khung (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
 - `sch/0006_sessions.sql`: dựng lại `sessions` (`class_id`, `started_at` có thể trống; thêm `kind`, `status` planned / live / done / cancelled, `scheduled_at`, `minutes`, `schedule_id`, `branch_ids`, `lesson_ref`, `mode`, `meet_link`, `substitute_id`, `edit_until`, `is_exam`, `join_code`; buổi cũ chưa kết thúc → `live`, đã kết thúc → `done`); `class_schedules` (B5); bảng khung mốc 13–16: `session_students`, `attendance`, `student_notes`, `homework_results`, `exam_scores`, `reports`, `remedial_nominations`, `remedial_results`. `sys/0005_sessions.sql`: `report_templates`, `comment_snippets`, `join_codes.session_id`.
 - Luật thuần `src/core/schedule.ts`: giờ Việt Nam (UTC+7), sinh buổi từ lịch tuần lặp, sinh lại khi đổi lịch (P3), khớp lesson theo nhánh, buổi nghỉ thì bài sau dời, hạn dạy thay 3 ngày, đọc tệp lịch.

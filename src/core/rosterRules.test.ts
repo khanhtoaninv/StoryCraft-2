@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   checkStaffRows,
   checkStudentNames,
-  learnLink,
+  cardLink,
   parseLearnLink,
+  sessionLink,
   parseStaffRole,
   checkStudentRows,
   normBirth,
@@ -56,17 +57,22 @@ describe('checkStaffRows', () => {
   });
 });
 
-describe('link QR (Q6)', () => {
-  it('đi và về; không có PIN', () => {
-    const l = learnLink('http://localhost:4173', '311111', 'st_a1');
-    expect(l).toBe('http://localhost:4173/#/hoc?c=311111&s=st_a1');
-    expect(l).not.toMatch(/pin/i);
-    expect(parseLearnLink(l)).toEqual({ code: '311111', student: 'st_a1' });
-    expect(parseLearnLink('#/hoc?c=311111')).toEqual({ code: '311111', student: null });
+describe('link QR (P6, mốc 12 đợt 6)', () => {
+  it('thẻ học sinh: trường + mã học sinh, không có PIN, không có mã lớp', () => {
+    const l = cardLink('http://localhost:4173', 'thu-a', 'st_a1');
+    expect(l).toBe('http://localhost:4173/#/hoc?t=thu-a&s=st_a1');
+    expect(l).not.toMatch(/pin|c=/i);
+    expect(parseLearnLink(l)).toEqual({ code: null, school: 'thu-a', student: 'st_a1' });
+  });
+  it('màn giáo viên: mã buổi', () => {
+    const l = sessionLink('http://localhost:4173', '482913');
+    expect(l).toBe('http://localhost:4173/#/hoc?c=482913');
+    expect(parseLearnLink(l)).toEqual({ code: '482913', school: null, student: null });
   });
   it('sai dạng thì null', () => {
     expect(parseLearnLink('https://example.com')).toBeNull();
     expect(parseLearnLink('#/hoc?c=12')).toBeNull();
+    expect(parseLearnLink('#/hoc?s=st_a1')).toBeNull();
   });
 });
 

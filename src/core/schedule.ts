@@ -226,7 +226,7 @@ export function branchesOf(s: { branchIds: string[] }, branches: Branch[]): stri
 /**
  * Khớp lesson cho mọi buổi của lớp. Buổi có lesson cố định (đã dạy, hoặc chủ nhiệm chọn bài) giữ bài đó và
  * đánh dấu bài đã dùng; buổi "theo lộ trình" lấy bài kế tiếp chưa dùng của từng nhánh, theo thứ tự giờ.
- * Buổi nghỉ, ôn tập, kiểm tra, tự do không lấy bài.
+ * Buổi nghỉ, ôn tập, kiểm tra, tự do không lấy bài; buổi đã bắt đầu dùng lesson ghi lúc bắt đầu (đợt 6).
  */
 export function planLessons(sessions: PlanSession[], branches: Branch[]): Map<string, PlanOut> {
   const used = new Map<string, Set<string>>(branches.map((b) => [b.id, new Set<string>()]));
@@ -250,6 +250,8 @@ export function planLessons(sessions: PlanSession[], branches: Branch[]): Map<st
   const out = new Map<string, PlanOut>();
   for (const s of order) {
     if (s.status === 'cancelled') out.set(s.id, { kind: 'auto', items: [] });
+    // Buổi đã bắt đầu mà không ghi lesson (buổi cũ của mốc 11): không lấy bài của lộ trình.
+    else if (!s.lessonRef && s.status !== 'planned') out.set(s.id, { kind: 'auto', items: [] });
     else if (!s.lessonRef)
       out.set(s.id, {
         kind: 'auto',

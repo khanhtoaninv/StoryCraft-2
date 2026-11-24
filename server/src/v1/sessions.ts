@@ -21,7 +21,7 @@ import {
   type SessionStatus,
 } from '../../../src/core/schedule';
 import { schoolDb, type SchoolStore, type Stmt } from '../schoolDb';
-import { randomHex } from '../secret';
+import { randomHex, randomJoinCode } from '../secret';
 import type { Ctx, Handler } from './api';
 import { approvedByOrigin } from './curricula';
 import { fail, str } from './http';
@@ -181,6 +181,7 @@ export const sessionOut = (s: SessionRow) => ({
   teacherId: s.teacher_id,
   startedAt: s.started_at,
   endedAt: s.ended_at,
+  joinCode: s.status === 'live' ? s.join_code : null,
 });
 
 /** Người gọi xem / sửa cả lớp (Điều hành, chủ nhiệm), không chỉ các buổi dạy thay. */
@@ -200,6 +201,76 @@ export async function sessionIn(c: Ctx): Promise<SessionRow> {
   if (!wholeClass(c, c.params.cid) && !mySub(c, s))
     throw fail(403, 'forbidden', 'Bạn không có quyền làm việc này.');
   return s;
+}
+
+/**
+ * Bắt đầu buổi (`planned` → `live`; mốc 12 đợt 6): cấp mã vào buổi 6 số duy nhất trên mọi trường (K13, bản
+ * chính ở `sys.join_codes`), ghi người dạy, giờ bắt đầu, và ghi cố định lesson đang khớp của buổi (buổi sau
+ * không dời được bài đã dạy). Mỗi lớp một buổi `live`.
+ */
+export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
+  if (s.status !== 'planned') throw fail(409, 'status', 'Buổi này không ở trạng thái chưa dạy.');
+  const store = c.db!;
+  if (s.class_id) {
+    const other = await store.first<{ id: string }>(
+      "SELECT id FROM sessions WHERE class_id = ? AND status = 'live' AND id != ?",
+      [s.class_id, s.id],
+    );
+    if (other) throw fail(409, 'live', 'Lớp đang có buổi khác. Kết thúc buổi đó trước.');
+  }
+  let lesson = s.lesson_ref;
+  if (!lesson && s.class_id) {
+    const p = (await classPlan(c, store, s.class_id, (x) => x.id === s.id))[0];
+    lesson = JSON.stringify({
+      kind: 'lesson',
+      items: (p?.lesson.items ?? [])
+        .filter((i) => i.ref)
+        .map((i) => ({ branch: i.branch, ref: i.ref })),
+    });
+  }
+  let code = randomJoinCode();
+  for (let i = 0; ; i++) {
+    const r = await c.env.SYS.prepare(
+      'INSERT OR IGNORE INTO join_codes (code, school_id, class_id, session_id) VALUES (?, ?, ?, ?)',
+    )
+      .bind(code, c.school!.id, s.class_id ?? '', s.id)
+      .run();
+    if (r.meta.changes) break;
+    if (i > 20) throw fail(500, 'code', 'Không tạo được mã buổi. Thử lại.');
+    code = randomJoinCode();
+  }
+  const at = now();
+  await store.run(
+    `UPDATE sessions SET status = 'live', teacher_id = ?, started_at = ?, join_code = ?, lesson_ref = ?
+     WHERE id = ?`,
+    [c.user!.id, at, code, lesson, s.id],
+  );
+  return {
+    ...s,
+    status: 'live',
+    teacher_id: c.user!.id,
+    started_at: at,
+    join_code: code,
+    lesson_ref: lesson,
+  };
+}
+
+/** Kết thúc buổi (`live` → `done`): mã vào buổi hết; hạn dạy thay tính lại từ giờ kết thúc (K15). */
+export async function endSession(c: Ctx, s: SessionRow, reason = 'teacher') {
+  if (s.status !== 'live') return;
+  const at = now();
+  await c.db!.run(
+    "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = ?, edit_until = ? WHERE id = ?",
+    [
+      at,
+      reason,
+      s.substitute_id
+        ? editUntil({ at: s.scheduled_at, minutes: s.minutes, endedAt: at })
+        : s.edit_until,
+      s.id,
+    ],
+  );
+  await c.env.SYS.prepare('DELETE FROM join_codes WHERE session_id = ?').bind(s.id).run();
 }
 
 /** Sinh lại buổi `planned` của lớp theo lịch hiện có (P3). Trả số buổi bỏ / thêm. */
@@ -476,6 +547,20 @@ export const SESSION_H: Record<string, Handler> = {
     return { ok: true };
   },
 
+  /** Bắt đầu buổi một chạm (chủ nhiệm, người dạy thay buổi đó): trả mã vào buổi. */
+  sessionStart: async (c) => {
+    const s = await startSession(c, await sessionIn(c));
+    return { session: sessionOut(s), joinCode: s.join_code };
+  },
+
+  /** Kết thúc buổi một chạm. */
+  sessionEnd: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status !== 'live') throw fail(409, 'status', 'Buổi không đang dạy.');
+    await endSession(c, s);
+    return { ok: true };
+  },
+
   /** Hủy buổi (nghỉ: giữ dòng, bài sau dời theo, B6) hoặc khôi phục. Chỉ buổi chưa dạy. */
   sessionCancel: async (c) => {
     const s = await sessionIn(c);
@@ -507,6 +592,13 @@ export const SESSION_H: Record<string, Handler> = {
     return { ok: true, substituteId: uid };
   },
 
+  /** Chỉ trên máy: điểm danh của một buổi (kiểm; giao diện ở mốc 14). */
+  devAttendance: async (c) => {
+    const store = schoolDb(c.env.SCHOOL_DB, str(c.url.searchParams.get('school'), 64));
+    return store.all('SELECT * FROM attendance WHERE session_id = ? ORDER BY at', [
+      str(c.url.searchParams.get('session'), 64),
+    ]);
+  },
   /** Chỉ trên máy: tên cột từng bảng của kho trường (kiểm bảng khung). */
   devSchoolTables: async (c) => {
     const store = schoolDb(c.env.SCHOOL_DB, str(c.url.searchParams.get('school'), 64));

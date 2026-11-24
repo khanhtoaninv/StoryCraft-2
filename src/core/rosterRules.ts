@@ -88,19 +88,35 @@ export function checkStaffRows(rows: { name: string; email: string; role: string
   return { rows: errors.length ? [] : out, errors };
 }
 
-/** Link trên QR của thẻ đăng nhập: mở màn học sinh, điền sẵn lớp và tên. Không chứa PIN (Q6). */
-export function learnLink(origin: string, code: string, studentId: string): string {
-  return `${origin}/#/hoc?c=${encodeURIComponent(code)}&s=${encodeURIComponent(studentId)}`;
+/**
+ * Link trên QR (mốc 12 đợt 6, P6). Không bao giờ chứa PIN.
+ * - Thẻ học sinh: trường + mã học sinh (`#/hoc?t=…&s=…`); dùng thay cho chọn tên sau khi có mã buổi.
+ * - Màn giáo viên: mã buổi (`#/hoc?c=…`); quét thì mở danh sách tên của buổi.
+ */
+export function cardLink(origin: string, schoolId: string, studentId: string): string {
+  return `${origin}/#/hoc?t=${encodeURIComponent(schoolId)}&s=${encodeURIComponent(studentId)}`;
+}
+export function sessionLink(origin: string, code: string): string {
+  return `${origin}/#/hoc?c=${encodeURIComponent(code)}`;
 }
 
+export interface LearnLink {
+  /** Mã buổi 6 số. */
+  code: string | null;
+  school: string | null;
+  student: string | null;
+}
 /** Đọc lại link trên QR (hoặc địa chỉ trang). Sai dạng thì trả `null`. */
-export function parseLearnLink(text: string): { code: string; student: string | null } | null {
+export function parseLearnLink(text: string): LearnLink | null {
   const m = /#\/hoc\?(.*)$/.exec(text.trim());
   if (!m) return null;
   const q = new URLSearchParams(m[1]);
-  const code = q.get('c') ?? '';
-  if (!/^\d{6}$/.test(code)) return null;
-  return { code, student: q.get('s') || null };
+  const code = q.get('c');
+  if (code !== null && !/^\d{6}$/.test(code)) return null;
+  const student = q.get('s') || null;
+  const school = q.get('t') || null;
+  if (!code && !(student && school)) return null;
+  return { code: code || null, school, student };
 }
 
 // ---------- hồ sơ học sinh theo trường (mốc 12 đợt 4) ----------

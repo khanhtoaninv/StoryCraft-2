@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.5` (mốc 12 đợt 1–5 đã code; đợt 1–4 chạy trình duyệt 663/667, đợt 5 **chưa chạy test**). Test gần nhất `0.11.11` (23/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
+- **Phiên bản app:** `0.12.6` (mốc 12 đợt 1–6 đã code; đợt 1–4 chạy trình duyệt 663/667, đợt 5–6 **chưa chạy test**). Test gần nhất `0.11.11` (23/11/2026): đơn vị 766/766, máy chủ 71/71, trình duyệt 662/662.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), đã code đợt 1–4. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12 (đã duyệt 24/11/2026).
 - **Việc gần nhất (phiên 44, lệnh "code đợt 1,2,3,4"):**
   - `0.12.1` vai trò và bảng quyền 3.0 (`can.ts` theo bảng 12.4; `sys/0002_roles`; màn Hệ thống của Admin; lời mời gom Học vụ + Điều hành).

@@ -2,7 +2,7 @@
 // dòng, không ghi gì; đặt lại PIN ≤ 2 lần bấm; trang in đủ thẻ, QR đọc ra đúng link; giáo viên không vào
 // được màn "Trường"; nhập danh sách giáo viên ra link mời; khối, lớp, xóa có hỏi.
 import jsQR from 'jsqr';
-import { learnLink } from '../src/core/rosterRules';
+import { cardLink } from '../src/core/rosterRules';
 import { expect, test, type Page } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 
@@ -36,10 +36,10 @@ test('nhập 40 học sinh từ Excel, in 40 thẻ có PIN và QR đúng link', 
   expect(list.students).toHaveLength(40);
   expect(list.students[0].name).toBe('Nguyễn Văn An');
   expect(await readQr(page, 0)).toBe(
-    learnLink(new URL(page.url()).origin, s.joinCode, list.students[0].id),
+    cardLink(new URL(page.url()).origin, s.sid, list.students[0].id),
   );
   expect(await readQr(page, 39)).toBe(
-    learnLink(new URL(page.url()).origin, s.joinCode, list.students[39].id),
+    cardLink(new URL(page.url()).origin, s.sid, list.students[39].id),
   );
 });
 
@@ -76,10 +76,10 @@ test('đặt lại PIN trong 2 lần bấm; PIN mới dùng được để vào 
   expect(pin).toMatch(/^\d{4}$/);
   expect(clicks).toBeLessThanOrEqual(2);
   const gv = await as(s.teacher.email);
-  await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
+  const { joinCode } = await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
   await gv.dispose();
   const r = await page.request.post('/api/v1/hoc/vao', {
-    data: { code: s.joinCode, student: s.students[1].id, pin },
+    data: { code: joinCode, student: s.students[1].id, pin },
   });
   expect(r.status()).toBe(200);
 });

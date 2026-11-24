@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ROUTES } from '../src/v1/routeList';
 import { startServer, type Server } from './serverKit';
-import { login, seed, V1, type Seed, type SeedSchool } from './v1Kit';
+import { login, openLive, seed, V1, type Seed, type SeedSchool } from './v1Kit';
 
 const PORT = 8801;
 let srv: Server;
@@ -84,9 +84,9 @@ async function identities() {
   };
   // Học sinh A đã vào buổi của lớp mình.
   const gv = ids['giáo viên A'];
-  expect((await gv.post(`/schools/${A.id}/classes/${A.classId}/live`)).status).toBe(200);
+  const code = await openLive(gv, A.id, A.classId);
   const j = await new V1(srv.base).post('/hoc/vao', {
-    code: A.joinCode,
+    code,
     student: A.students[0].id,
     pin: A.students[0].pin,
   });
@@ -150,17 +150,17 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
     expect(await snapshotB()).toEqual(before);
   });
 
-  it('học sinh A không vào được buổi của lớp B; mã lớp B không mở tên học sinh A', async () => {
+  it('học sinh A không vào được buổi của lớp B; mã buổi B không mở tên học sinh A', async () => {
     const gvB = await login(srv, B.users.teacher);
-    expect((await gvB.post(`/schools/${B.id}/classes/${B.classId}/live`)).status).toBe(200);
+    const codeB = await openLive(gvB, B.id, B.classId);
     const anon = new V1(srv.base);
     const cross = await anon.post('/hoc/vao', {
-      code: B.joinCode,
+      code: codeB,
       student: A.students[1].id,
       pin: A.students[1].pin,
     });
     expect(cross.status).toBe(404);
-    const roster = await anon.get(`/hoc/lop/${B.joinCode}`);
+    const roster = await anon.get(`/hoc/buoi/${codeB}`);
     expect(roster.status).toBe(200);
     expect(roster.text.includes(A.students[1].name)).toBe(false);
   });

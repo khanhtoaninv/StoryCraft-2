@@ -47,7 +47,8 @@ export const ROUTES: RouteDef[] = [
   d('logout', 'POST', '/auth/logout', 'public'),
   d('inviteInfo', 'GET', '/invites/:token', 'public'),
   d('inviteAccept', 'POST', '/invites/:token/accept', 'public'),
-  d('learnClass', 'GET', '/hoc/lop/:code', 'public'),
+  // Học sinh vào buổi bằng mã buổi (mốc 12 đợt 6, K13); mã lớp cố định thôi dùng.
+  d('learnRoster', 'GET', '/hoc/buoi/:code', 'public'),
   d('learnJoin', 'POST', '/hoc/vao', 'public'),
   d('learnSession', 'GET', '/hoc/phien', 'student'),
 
@@ -99,6 +100,20 @@ export const ROUTES: RouteDef[] = [
     'sessionPatch',
     'PATCH',
     '/schools/:sid/classes/:cid/sessions/:seid',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionStart',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/start',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionEnd',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/end',
     'school',
     'session.teach',
   ),
@@ -185,6 +200,7 @@ export const ROUTES: RouteDef[] = [
   d('devUnlock', 'POST', '/dev/unlock', 'dev'),
   d('devSessionShift', 'POST', '/dev/session-shift', 'dev'),
   d('devSchoolTables', 'GET', '/dev/school-tables', 'dev'),
+  d('devAttendance', 'GET', '/dev/attendance', 'dev'),
   d('devSysTables', 'GET', '/dev/sys-tables', 'dev'),
 ];
 

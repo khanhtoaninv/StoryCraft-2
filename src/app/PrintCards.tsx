@@ -1,18 +1,28 @@
-// In thẻ đăng nhập học sinh (mốc 11 đợt 3, SPEC §15): tên, lớp, mã lớp, PIN, QR (link mở màn học sinh
-// điền sẵn lớp và tên, không chứa PIN, Q6). Trang A4, 8 thẻ / trang; bấm "In" mở hộp in của trình duyệt.
+// In thẻ đăng nhập học sinh (mốc 11 đợt 3, mốc 12 đợt 6; SPEC §15): tên, trường, lớp, PIN, QR (trường + mã
+// học sinh, P6; không chứa PIN). Thẻ dùng mọi buổi của mọi lớp trong trường: vào buổi bằng mã buổi trên màn
+// giáo viên, rồi quét thẻ thay cho chọn tên. Trang A4, 8 thẻ / trang.
 import { useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
-import { learnLink } from '../core/rosterRules';
+import { cardLink } from '../core/rosterRules';
 import { Shell } from './AccountShell';
 import { getCardJob } from './cardsState';
 
-function Qr({ text }: { text: string }) {
+/** Mã QR (vẽ trên canvas); `data-link` giữ chữ để kiểm. */
+export function Qr({
+  text,
+  width = 132,
+  testId = 'card-qr',
+}: {
+  text: string;
+  width?: number;
+  testId?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (ref.current)
-      void QRCode.toCanvas(ref.current, text, { margin: 1, width: 132, errorCorrectionLevel: 'M' });
-  }, [text]);
-  return <canvas ref={ref} className="card-qr" data-testid="card-qr" data-link={text} />;
+      void QRCode.toCanvas(ref.current, text, { margin: 1, width, errorCorrectionLevel: 'M' });
+  }, [text, width]);
+  return <canvas ref={ref} className="card-qr" data-testid={testId} data-link={text} />;
 }
 
 export function PrintCards() {
@@ -27,7 +37,7 @@ export function PrintCards() {
       </Shell>
     );
   return (
-    <Shell title={`Thẻ đăng nhập lớp ${job.className}`}>
+    <Shell title={job.className ? `Thẻ đăng nhập lớp ${job.className}` : 'Thẻ đăng nhập'}>
       <div className="acc-row cards-tools">
         <button type="button" className="ui-btn ui-btn--primary" onClick={() => window.print()}>
           In {job.students.length} thẻ
@@ -42,10 +52,8 @@ export function PrintCards() {
             <div className="card-login__text">
               <div className="card-login__school">{job.schoolName}</div>
               <div className="card-login__name">{s.name}</div>
-              <div>Lớp {job.className}</div>
-              <div>
-                Mã lớp <b className="acc-code">{job.joinCode}</b>
-              </div>
+              {job.className && <div>Lớp {job.className}</div>}
+              <div className="acc-muted">Vào buổi: mã buổi trên màn hình giáo viên</div>
               <div>
                 PIN{' '}
                 <b className="acc-code" data-testid="card-pin">
@@ -53,7 +61,7 @@ export function PrintCards() {
                 </b>
               </div>
             </div>
-            <Qr text={learnLink(location.origin, job.joinCode, s.id)} />
+            <Qr text={cardLink(location.origin, job.schoolId, s.id)} />
           </article>
         ))}
       </div>

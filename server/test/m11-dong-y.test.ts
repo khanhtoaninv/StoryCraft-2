@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer, type Server } from './serverKit';
-import { login, seed, V1, type Seed, type SeedSchool } from './v1Kit';
+import { login, seed, V1, type Seed, type SeedSchool, openLive } from './v1Kit';
 
 const PORT = 8807;
 let srv: Server;
@@ -31,10 +31,12 @@ const record = (c: V1, body: Record<string, unknown>) =>
   });
 const logRows = async (c: V1) => (await c.get(`/schools/${A.id}/access-log`)).data as any[];
 
+/** Mã vào buổi đang mở của lớp 3A (mốc 12 đợt 6: mã buổi thay mã lớp). */
+let liveCode = '';
 /** Học sinh vào buổi; trả `actor` máy chủ gắn cho sự kiện của em. */
 async function join1(i: number) {
   const r = await new V1(srv.base).post('/hoc/vao', {
-    code: A.joinCode,
+    code: liveCode,
     student: A.students[i].id,
     pin: A.students[i].pin,
   });
@@ -59,7 +61,7 @@ describe('Đồng ý', () => {
 
   it('thiếu đồng ý tương tác thì sự kiện ẩn danh; có thì gắn học sinh; rút lại thì ẩn danh lại', async () => {
     const gv = await login(srv, A.users.teacher);
-    expect((await gv.post(`/schools/${A.id}/classes/${A.classId}/live`)).status).toBe(200);
+    liveCode = await openLive(gv, A.id, A.classId);
     expect(await join1(0)).toBe('anon');
     const qt = await login(srv, A.users.ops);
     const r = await record(qt, { studentIds: [A.students[0].id] });

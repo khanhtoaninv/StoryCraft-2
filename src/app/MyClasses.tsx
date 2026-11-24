@@ -1,9 +1,12 @@
-// Lớp của tôi (mốc 11 đợt 4): giáo viên mở / kết thúc buổi tối giản bằng một chạm (T2, thay ở mốc 12 bằng
-// đăng ký buổi) và đặt lại PIN cho học sinh lớp mình trong 2 lần bấm (K3).
+// Lớp của tôi (mốc 11 đợt 4, mốc 12 đợt 5–6): lớp chủ nhiệm; mở / kết thúc buổi một chạm (bắt đầu buổi theo
+// kế hoạch hôm nay, hoặc buổi ngoài lịch), mã buổi 6 số + QR cho học sinh vào (K13); đặt lại PIN 2 lần bấm (K3);
+// buổi học theo lộ trình.
 import { ClassFiles } from './ClassFiles';
 import { SessionList } from './ClassSchedule';
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Me } from '../core/apiClient';
+import { sessionLink } from '../core/rosterRules';
+import { Qr } from './PrintCards';
 import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
 import { ConsentPanel } from './ConsentPanel';
@@ -12,8 +15,7 @@ import { StudentTable, type Student } from './SchoolAdmin';
 interface MyClass {
   id: string;
   name: string;
-  joinCode: string;
-  live: { sessionId: string; startedAt: number } | null;
+  live: { sessionId: string; startedAt: number; joinCode: string | null } | null;
 }
 
 export function MyClasses() {
@@ -70,7 +72,6 @@ function ClassCard({
   const [students, setStudents] = useState<{
     classId: string;
     className: string;
-    joinCode: string;
     students: Student[];
   } | null>(null);
   const [open, setOpen] = useState(false);
@@ -97,13 +98,13 @@ function ClassCard({
     <div className="acc-card" data-testid="my-class">
       <div className="acc-row acc-row--between">
         <div>
-          <b className="acc-class">Lớp {c.name}</b> · mã lớp{' '}
-          <span className="acc-code" data-testid="my-class-code">
-            {c.joinCode}
-          </span>{' '}
+          <b className="acc-class">Lớp {c.name}</b>{' '}
           {c.live ? (
             <span className="acc-live" data-testid="live-badge">
-              Đang có buổi (từ {new Date(c.live.startedAt).toLocaleTimeString('vi-VN')})
+              Đang dạy (từ {new Date(c.live.startedAt).toLocaleTimeString('vi-VN')}) · mã buổi{' '}
+              <span className="acc-code" data-testid="session-code">
+                {c.live.joinCode}
+              </span>
             </span>
           ) : (
             <span className="acc-muted">Chưa mở buổi</span>
@@ -141,11 +142,18 @@ function ClassCard({
           </button>
         </span>
       </div>
-      {c.live && (
-        <p className="acc-muted">
-          Học sinh mở <b>{location.origin}/#/hoc</b>, nhập mã lớp <b>{c.joinCode}</b> và PIN (hoặc
-          quét QR trên thẻ).
-        </p>
+      {c.live?.joinCode && (
+        <div className="acc-row" data-testid="session-join">
+          <Qr
+            text={sessionLink(location.origin, c.live.joinCode)}
+            width={160}
+            testId="session-qr"
+          />
+          <p className="acc-muted">
+            Học sinh mở <b>{location.origin}/#/hoc</b>, nhập mã buổi <b>{c.live.joinCode}</b> (hoặc
+            quét QR này), chọn tên hoặc quét thẻ, rồi nhập PIN. Mã hết khi kết thúc buổi.
+          </p>
+        </div>
       )}
       {consent && <ConsentPanel sid={sid} cid={c.id} manage={false} />}
       {files && <ClassFiles sid={sid} cid={c.id} />}
