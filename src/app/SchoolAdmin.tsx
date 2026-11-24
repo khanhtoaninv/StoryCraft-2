@@ -3,6 +3,7 @@
 // bấm, in thẻ đăng nhập. Mọi thao tác xóa đều hỏi (SPEC §8.8).
 import { ClassFiles } from './ClassFiles';
 import { ScheduleEditor, ScheduleImport, SessionList } from './ClassSchedule';
+import { SchoolWeek } from './Today';
 import { libApi } from './ctx';
 import { ImportTab, StudentsTab } from './SchoolPeople';
 import type { Curriculum } from '../core/serverLib';
@@ -103,7 +104,7 @@ export function SchoolAdmin({ sid }: { sid: string }) {
 
 function SchoolAdminIn({ sid }: { sid: string }) {
   const school = useGet<School>(`/schools/${sid}`);
-  const [tab, setTab] = useState<'classes' | 'students' | 'import' | 'staff'>('classes');
+  const [tab, setTab] = useState<'classes' | 'week' | 'students' | 'import' | 'staff'>('classes');
   if (school.err) return <Denied title="Điều hành trường" message={school.err.message} />;
   if (!school.data) return <Shell title="Điều hành trường">Đang tải…</Shell>;
   if (!school.data.roles.includes('ops')) return <Denied title={school.data.name} />;
@@ -118,6 +119,15 @@ function SchoolAdminIn({ sid }: { sid: string }) {
           onClick={() => setTab('classes')}
         >
           Khối và lớp
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'week'}
+          className="acc-tab"
+          onClick={() => setTab('week')}
+        >
+          Lịch tuần
         </button>
         <button
           type="button"
@@ -149,6 +159,8 @@ function SchoolAdminIn({ sid }: { sid: string }) {
       </div>
       {tab === 'classes' ? (
         <ClassesTab sid={sid} />
+      ) : tab === 'week' ? (
+        <SchoolWeek sid={sid} />
       ) : tab === 'students' ? (
         <StudentsTab sid={sid} schoolName={school.data.name} />
       ) : tab === 'import' ? (

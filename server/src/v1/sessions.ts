@@ -6,6 +6,7 @@
 import {
   atLocal,
   checkScheduleRows,
+  localDate,
   editUntil,
   expandSchedules,
   MODES,
@@ -27,6 +28,7 @@ import { approvedByOrigin } from './curricula';
 import { fail, str } from './http';
 
 const now = () => Date.now();
+const DAY = 86_400_000;
 
 export interface SessionRow {
   id: string;
@@ -590,6 +592,103 @@ export const SESSION_H: Record<string, Handler> = {
       s.id,
     ]);
     return { ok: true, substituteId: uid };
+  },
+
+  /**
+   * Tuần của giáo viên (mốc 12 đợt 7, màn Hôm nay và lịch tuần): buổi ở mọi trường, mọi lớp mình chủ nhiệm và
+   * buổi được phân dạy thay còn hạn, từ ngày `from` (mặc định hôm nay) trong `days` ngày (1–14), sắp theo giờ.
+   * Kèm việc tồn: bài bị Đề nghị sửa, buổi đã qua chưa chốt (đang dạy từ hôm trước, hoặc qua giờ mà chưa dạy,
+   * chưa ghi nghỉ).
+   */
+  meWeek: async (c) => {
+    const uid = c.user!.id;
+    const fromQ = str(c.url.searchParams.get('from'), 10);
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(fromQ) ? fromQ : localDate(now());
+    const days = Math.min(14, Math.max(1, Number(c.url.searchParams.get('days')) || 7));
+    const lo = atLocal(from, '00:00');
+    const hi = lo + days * DAY;
+    const schools = (
+      await c.env.SYS.prepare(
+        `SELECT s.id, s.name FROM memberships m JOIN schools s ON s.id = m.school_id
+         WHERE m.user_id = ? AND m.role = 'teacher' AND s.status = 'active' ORDER BY s.name`,
+      )
+        .bind(uid)
+        .all<{ id: string; name: string }>()
+    ).results;
+    const sessions = [];
+    const pending = [];
+    const today = atLocal(localDate(now()), '00:00');
+    for (const sc of schools) {
+      const store = schoolDb(c.env.SCHOOL_DB, sc.id);
+      const classes = await store.all<{ id: string; name: string; homeroom_id: string | null }>(
+        "SELECT id, name, homeroom_id FROM classes WHERE status = 'open'",
+      );
+      const subs = await store.all<{ class_id: string }>(
+        `SELECT DISTINCT class_id FROM sessions WHERE substitute_id = ? AND status != 'cancelled'
+         AND edit_until > ? AND class_id IS NOT NULL`,
+        [uid, now()],
+      );
+      for (const k of classes) {
+        const home = k.homeroom_id === uid;
+        if (!home && !subs.some((x) => x.class_id === k.id)) continue;
+        const mine = (x: SessionRow) =>
+          home ||
+          (x.substitute_id === uid && x.status !== 'cancelled' && (x.edit_until ?? 0) > now());
+        const plan = await classPlan(c, store, k.id, (x) => {
+          if (!mine(x) || x.scheduled_at === null) return false;
+          if (x.scheduled_at >= lo && x.scheduled_at < hi) return true;
+          // Việc tồn: buổi trước hôm nay còn đang dạy, hoặc đã qua giờ mà chưa dạy, chưa ghi nghỉ.
+          return (
+            x.scheduled_at < today &&
+            (x.status === 'live' || (x.status === 'planned' && x.scheduled_at > today - 14 * DAY))
+          );
+        });
+        for (const p of plan) {
+          const row = {
+            ...p,
+            schoolId: sc.id,
+            schoolName: sc.name,
+            className: k.name,
+            role: home && p.substituteId !== uid ? 'homeroom' : 'substitute',
+          };
+          if (p.scheduledAt! >= lo && p.scheduledAt! < hi) sessions.push(row);
+          else pending.push(row);
+        }
+      }
+    }
+    sessions.sort((a, b) => a.scheduledAt! - b.scheduledAt!);
+    pending.sort((a, b) => a.scheduledAt! - b.scheduledAt!);
+    const fix = (
+      await c.env.SYS.prepare(
+        `SELECT id, title, kind, review_note FROM library_items
+         WHERE owner_id = ? AND status = 'needs_fix' AND deleted_at IS NULL ORDER BY updated_at DESC`,
+      )
+        .bind(uid)
+        .all<{ id: string; title: string; kind: string; review_note: string | null }>()
+    ).results.map((r) => ({ id: r.id, title: r.title, kind: r.kind, note: r.review_note }));
+    return { from, days, now: now(), sessions, pending, needsFix: fix };
+  },
+
+  /** Lịch tuần của cả trường (Điều hành): mọi buổi mọi lớp đang mở trong `days` ngày từ `from`. */
+  schoolWeek: async (c) => {
+    const fromQ = str(c.url.searchParams.get('from'), 10);
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(fromQ) ? fromQ : localDate(now());
+    const days = Math.min(14, Math.max(1, Number(c.url.searchParams.get('days')) || 7));
+    const lo = atLocal(from, '00:00');
+    const hi = lo + days * DAY;
+    const classes = await c.db!.all<{ id: string; name: string }>(
+      "SELECT id, name FROM classes WHERE status = 'open' ORDER BY name",
+    );
+    const out = [];
+    for (const k of classes)
+      for (const p of await classPlan(
+        c,
+        c.db!,
+        k.id,
+        (x) => x.scheduled_at !== null && x.scheduled_at >= lo && x.scheduled_at < hi,
+      ))
+        out.push({ ...p, className: k.name });
+    return { from, days, sessions: out.sort((a, b) => a.scheduledAt! - b.scheduledAt!) };
   },
 
   /** Chỉ trên máy: điểm danh của một buổi (kiểm; giao diện ở mốc 14). */

@@ -7,6 +7,7 @@ export type AccountRoute =
   | { k: 'school'; sid: string }
   | { k: 'class'; sid: string; cid: string }
   | { k: 'teach' }
+  | { k: 'today' }
   | { k: 'cards' }
   | { k: 'kho' }
   | { k: 'review' }
@@ -21,6 +22,7 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/tai-khoan') return { k: 'hub' };
   if (h === '/he-thong') return { k: 'sys' };
   if (h === '/lop') return { k: 'teach' };
+  if (h === '/hom-nay') return { k: 'today' };
   if (h === '/the') return { k: 'cards' };
   if (h === '/kho') return { k: 'kho' };
   if (h === '/cho-duyet') return { k: 'review' };
@@ -37,6 +39,23 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   m = /^\/truong\/([\w-]+)$/.exec(h);
   if (m) return { k: 'school', sid: m[1] };
   return null;
+}
+
+/**
+ * Trang đầu theo vai khi đăng nhập (mốc 12 đợt 7): giáo viên → Hôm nay; Điều hành → trường của mình (lớp,
+ * lịch); Học vụ → hàng chờ duyệt; Admin → Hệ thống; còn lại → trang tài khoản. Một người nhiều vai: theo thứ
+ * tự đó.
+ */
+export function homeOf(me: {
+  user: { sysAdmin: boolean; academic: boolean };
+  schools: { id: string; roles: string[] }[];
+}): string {
+  if (me.schools.some((s) => s.roles.includes('teacher'))) return '#/hom-nay';
+  const ops = me.schools.find((s) => s.roles.includes('ops'));
+  if (ops) return `#/truong/${ops.id}`;
+  if (me.user.academic) return '#/cho-duyet';
+  if (me.user.sysAdmin) return '#/he-thong';
+  return '#/tai-khoan';
 }
 
 export const go = (hash: string) => {

@@ -54,6 +54,8 @@ export const ROUTES: RouteDef[] = [
 
   d('me', 'GET', '/me', 'user'),
   d('password', 'POST', '/auth/password', 'user'),
+  // Hôm nay, lịch tuần của giáo viên (mốc 12 đợt 7): buổi mọi trường, chỉ lớp chủ nhiệm và buổi dạy thay.
+  d('meWeek', 'GET', '/me/week', 'user'),
   d('schools', 'GET', '/schools', 'user'),
   d('schoolCreate', 'POST', '/schools', 'sys', 'school.create'),
   // Admin gán vai (mốc 12 đợt 1): Học vụ toàn hệ thống, Điều hành theo trường.
@@ -95,6 +97,7 @@ export const ROUTES: RouteDef[] = [
   d('classSchedules', 'GET', '/schools/:sid/classes/:cid/schedules', 'school', 'class.log'),
   d('classSchedulesPut', 'PUT', '/schools/:sid/classes/:cid/schedules', 'school', 'class.manage'),
   d('scheduleImport', 'POST', '/schools/:sid/schedules/import', 'school', 'class.manage'),
+  d('schoolWeek', 'GET', '/schools/:sid/week', 'school', 'class.viewAll'),
   d('classSessions', 'GET', '/schools/:sid/classes/:cid/sessions', 'school', 'class.log'),
   d(
     'sessionPatch',

@@ -362,3 +362,54 @@
 .acc-scroll {
   overflow-x: auto;
 }
+
+/* Hôm nay, lịch tuần (mốc 12 đợt 7). */
+.today-session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) 0;
+}
+.today-session--big {
+  padding: 0;
+}
+.today-near {
+  border-color: var(--ui-borderStrong);
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.week-day {
+  min-height: 96px;
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.week-day--today {
+  border-color: var(--ui-primary);
+}
+.week-day__head {
+  margin-bottom: var(--ui-space-1);
+  color: var(--ui-textMuted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.week-item {
+  margin-bottom: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+  font-size: 12px;
+}
+.week-item--off {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+@media (max-width: 900px) {
+  .week-grid {
+    grid-template-columns: 1fr;
+  }
+}

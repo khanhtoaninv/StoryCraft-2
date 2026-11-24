@@ -1,0 +1,353 @@
+// Màn hình Hôm nay và lịch tuần của giáo viên (mốc 12 đợt 7; SPEC §15 bản 3.0, ảnh phác "Hôm nay"): trang đầu
+// khi giáo viên đăng nhập. Buổi hôm nay ở mọi trường, mọi lớp (chủ nhiệm, dạy thay), sắp theo giờ, buổi gần
+// nhất ở đầu kèm lesson gợi ý và nút Bắt đầu / Kết thúc một chạm (mã buổi + QR cho học sinh). Việc tồn: bài bị
+// Đề nghị sửa, buổi đã qua chưa chốt. Lịch tuần; lối vào lớp chủ nhiệm, "Của tôi", Thư viện chung.
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../core/apiClient';
+import type { ItemKind } from '../core/serverLib';
+import { sessionLink } from '../core/rosterRules';
+import {
+  addDays,
+  atLocal,
+  localDate,
+  localTime,
+  localWeekday,
+  mondayOf,
+  MODE_NAME,
+  nearestSession,
+  STATUS_NAME,
+  WEEKDAY_NAME,
+} from '../core/schedule';
+import { toast } from '../ui/overlay';
+import { NeedLogin, Shell } from './AccountShell';
+import { lessonText, whenText, type SessionView } from './ClassSchedule';
+import { teach } from './KhoBai';
+import { Qr } from './PrintCards';
+
+export interface WeekSession extends SessionView {
+  schoolId: string;
+  schoolName: string;
+  className: string;
+  role: 'homeroom' | 'substitute';
+  joinCode: string | null;
+}
+interface Week {
+  from: string;
+  days: number;
+  now: number;
+  sessions: WeekSession[];
+  pending: WeekSession[];
+  needsFix: { id: string; title: string; kind: string; note: string | null }[];
+}
+
+const dayText = (date: string) =>
+  `${WEEKDAY_NAME[localWeekday(atLocal(date, '12:00'))]} ${date.split('-').reverse().join('/')}`;
+
+export function Today() {
+  return <NeedLogin title="Hôm nay">{() => <TodayIn />}</NeedLogin>;
+}
+
+function TodayIn() {
+  const [today] = useState(() => localDate(Date.now()));
+  const [week, setWeek] = useState<Week | null>(null);
+  const [day, setDay] = useState<Week | null>(null);
+  const [monday, setMonday] = useState(() => mondayOf(today));
+  const loadDay = useCallback(
+    () =>
+      void api<Week>('GET', `/me/week?from=${today}&days=1`).then((r) => {
+        if (r.ok) setDay(r.data);
+        else toast(r.message, 'error');
+      }),
+    [today],
+  );
+  const loadWeek = useCallback(
+    () =>
+      void api<Week>('GET', `/me/week?from=${monday}&days=7`).then((r) => r.ok && setWeek(r.data)),
+    [monday],
+  );
+  useEffect(loadDay, [loadDay]);
+  useEffect(loadWeek, [loadWeek]);
+  const reload = () => {
+    loadDay();
+    loadWeek();
+  };
+  const near = day ? nearestSession(day.sessions, day.now) : null;
+
+  return (
+    <Shell title="Hôm nay">
+      <p className="acc-muted" data-testid="today-date">
+        {dayText(today)}
+      </p>
+      <nav className="acc-row" aria-label="Lối vào">
+        <a className="ui-btn ui-btn--line" href="#/lop">
+          Lớp chủ nhiệm
+        </a>
+        <a className="ui-btn ui-btn--line" href="#">
+          Của tôi
+        </a>
+        <a className="ui-btn ui-btn--line" href="#/kho">
+          Thư viện chung
+        </a>
+      </nav>
+      {!day && <p className="acc-muted">Đang tải…</p>}
+      {day && (
+        <>
+          {near && (
+            <section className="acc-card today-near" data-testid="today-near">
+              <h2 className="acc-h2">{near.status === 'live' ? 'Đang dạy' : 'Buổi gần nhất'}</h2>
+              <SessionCard s={near} big onChange={reload} />
+            </section>
+          )}
+          <section className="acc-card" data-testid="today-list">
+            <h2 className="acc-h2">Buổi hôm nay ({day.sessions.length})</h2>
+            {day.sessions.length === 0 && (
+              <p className="acc-muted">Hôm nay không có buổi nào ở các lớp của bạn.</p>
+            )}
+            <ul className="acc-list">
+              {day.sessions.map((s) => (
+                <li key={s.id}>
+                  <SessionCard s={s} onChange={reload} />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Backlog week={day} />
+        </>
+      )}
+      <WeekGrid
+        monday={monday}
+        week={week}
+        onPrev={() => setMonday(addDays(monday, -7))}
+        onNext={() => setMonday(addDays(monday, 7))}
+        onToday={() => setMonday(mondayOf(today))}
+      />
+    </Shell>
+  );
+}
+
+/** Một buổi: giờ, trường, lớp, lesson gợi ý, hình thức; Bắt đầu / Kết thúc một chạm; mã buổi + QR khi dạy. */
+function SessionCard({
+  s,
+  big = false,
+  onChange,
+}: {
+  s: WeekSession;
+  big?: boolean;
+  onChange: () => void;
+}) {
+  const base = `/schools/${s.schoolId}/classes/${s.classId}/sessions/${s.id}`;
+  const act = async (what: 'start' | 'end') => {
+    const r = await api('POST', `${base}/${what}`);
+    if (!r.ok) return toast(r.message, 'error');
+    onChange();
+  };
+  const first = s.lesson.items.find((i) => i.itemId);
+  return (
+    <div
+      className={big ? 'today-session today-session--big' : 'today-session'}
+      data-testid="today-session"
+      data-id={s.id}
+      data-status={s.status}
+    >
+      <div className="acc-row acc-row--between">
+        <div>
+          <b>{localTime(s.scheduledAt!)}</b> · {s.minutes} phút · <b>Lớp {s.className}</b> ·{' '}
+          {s.schoolName} {s.role === 'substitute' && <span className="acc-chip">Dạy thay</span>}{' '}
+          <span className="acc-muted">
+            {MODE_NAME[s.mode]} · {STATUS_NAME[s.status]}
+          </span>
+        </div>
+        <span className="acc-actions">
+          {first && s.status !== 'cancelled' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => teach({ kind: first.kind as ItemKind, id: first.itemId! })}
+            >
+              Mở bài
+            </button>
+          )}
+          {s.status === 'planned' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              onClick={() => void act('start')}
+            >
+              Bắt đầu
+            </button>
+          )}
+          {s.status === 'live' && (
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => void act('end')}>
+              Kết thúc
+            </button>
+          )}
+        </span>
+      </div>
+      <p className="acc-muted" data-testid="today-lesson">
+        Lesson: {lessonText(s)}
+      </p>
+      {s.meetLink && (
+        <p>
+          <a href={s.meetLink} target="_blank" rel="noopener noreferrer">
+            Link học trực tuyến
+          </a>
+        </p>
+      )}
+      {s.status === 'live' && s.joinCode && (
+        <div className="acc-row" data-testid="today-join">
+          <Qr
+            text={sessionLink(location.origin, s.joinCode)}
+            width={big ? 180 : 120}
+            testId="session-qr"
+          />
+          <p>
+            Mã buổi{' '}
+            <b className="acc-code" data-testid="session-code">
+              {s.joinCode}
+            </b>
+            <br />
+            <span className="acc-muted">
+              Học sinh mở {location.origin}/#/hoc, nhập mã hoặc quét QR.
+            </span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Việc tồn: bài bị Đề nghị sửa; buổi đã qua chưa chốt (báo cáo, cảnh báo sớm thêm ở mốc 15). */
+function Backlog({ week }: { week: Week }) {
+  if (!week.needsFix.length && !week.pending.length) return null;
+  return (
+    <section className="acc-card" data-testid="today-backlog">
+      <h2 className="acc-h2">Việc tồn</h2>
+      <ul className="acc-list">
+        {week.needsFix.map((f) => (
+          <li key={f.id} data-testid="backlog-fix">
+            Bài "<b>{f.title}</b>" bị Đề nghị sửa{f.note ? `: "${f.note}"` : ''}.{' '}
+            <a href="#">Sửa ở Của tôi</a>
+          </li>
+        ))}
+        {week.pending.map((s) => (
+          <li key={s.id} data-testid="backlog-session">
+            Buổi {whenText(s.scheduledAt)} lớp {s.className} ({s.schoolName}):{' '}
+            {s.status === 'live' ? 'chưa kết thúc' : 'đã qua giờ, chưa dạy, chưa ghi nghỉ'}.{' '}
+            <a href="#/lop">Mở lớp</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Lịch tuần của cả trường (Điều hành, mốc 12 đợt 7): mọi buổi mọi lớp đang mở. */
+export function SchoolWeek({ sid }: { sid: string }) {
+  const [monday, setMonday] = useState(() => mondayOf(localDate(Date.now())));
+  const [week, setWeek] = useState<Week | null>(null);
+  useEffect(() => {
+    void api<{ sessions: (SessionView & { className: string })[] }>(
+      'GET',
+      `/schools/${sid}/week?from=${monday}&days=7`,
+    ).then(
+      (r) =>
+        r.ok &&
+        setWeek({
+          from: monday,
+          days: 7,
+          now: Date.now(),
+          pending: [],
+          needsFix: [],
+          sessions: r.data.sessions.map((s) => ({
+            ...s,
+            schoolId: sid,
+            schoolName: '',
+            role: 'homeroom' as const,
+            joinCode: null,
+          })),
+        }),
+    );
+  }, [sid, monday]);
+  return (
+    <WeekGrid
+      monday={monday}
+      week={week}
+      onPrev={() => setMonday(addDays(monday, -7))}
+      onNext={() => setMonday(addDays(monday, 7))}
+      onToday={() => setMonday(mondayOf(localDate(Date.now())))}
+    />
+  );
+}
+
+/** Lịch tuần: 7 cột Thứ 2 → Chủ nhật, mỗi buổi một ô (giờ, lớp, trường). */
+function WeekGrid({
+  monday,
+  week,
+  onPrev,
+  onNext,
+  onToday,
+}: {
+  monday: string;
+  week: Week | null;
+  onPrev: () => void;
+  onNext: () => void;
+  onToday: () => void;
+}) {
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i));
+  const [today] = useState(() => localDate(Date.now()));
+  return (
+    <section className="acc-card" data-testid="week">
+      <div className="acc-row acc-row--between">
+        <h2 className="acc-h2">
+          Lịch tuần {monday.split('-').reverse().join('/')} –{' '}
+          {days[6].split('-').reverse().join('/')}
+        </h2>
+        <span className="acc-actions">
+          <button type="button" className="ui-btn ui-btn--line" onClick={onPrev}>
+            Tuần trước
+          </button>
+          <button type="button" className="ui-btn ui-btn--line" onClick={onToday}>
+            Tuần này
+          </button>
+          <button type="button" className="ui-btn ui-btn--line" onClick={onNext}>
+            Tuần sau
+          </button>
+        </span>
+      </div>
+      <div className="week-grid">
+        {days.map((d, i) => {
+          const list = (week?.sessions ?? []).filter((s) => localDate(s.scheduledAt!) === d);
+          return (
+            <div
+              key={d}
+              className={d === today ? 'week-day week-day--today' : 'week-day'}
+              data-testid="week-day"
+              data-date={d}
+            >
+              <div className="week-day__head">
+                {WEEKDAY_NAME[i + 1]} {d.slice(8)}/{d.slice(5, 7)}
+              </div>
+              {list.map((s) => (
+                <div
+                  key={s.id}
+                  className={s.status === 'cancelled' ? 'week-item week-item--off' : 'week-item'}
+                  data-testid="week-item"
+                  title={lessonText(s)}
+                >
+                  <b>{localTime(s.scheduledAt!)}</b> {s.className}
+                  <div className="acc-muted">
+                    {s.schoolName || MODE_NAME[s.mode]}
+                    {s.role === 'substitute' || (!s.schoolName && s.substituteId)
+                      ? ' · dạy thay'
+                      : ''}
+                    {s.status === 'cancelled' ? ' · nghỉ' : ''}
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

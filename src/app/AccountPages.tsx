@@ -7,7 +7,8 @@ import { Switch } from '../ui/fields';
 import { confirmDialog, toast } from '../ui/overlay';
 import { setMe } from './accountState';
 import { NeedLogin, Shell, showInviteLinks } from './AccountShell';
-import { go, type AccountRoute } from './accountRoutes';
+import { go, homeOf, type AccountRoute } from './accountRoutes';
+import { Today } from './Today';
 import { MyClasses } from './MyClasses';
 import { PrintCards } from './PrintCards';
 import { ClassPage, SchoolAdmin } from './SchoolAdmin';
@@ -34,6 +35,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <ClassPage sid={route.sid} cid={route.cid} />;
     case 'teach':
       return <MyClasses />;
+    case 'today':
+      return <Today />;
     case 'cards':
       return <PrintCards />;
     case 'kho':
@@ -64,7 +67,7 @@ function Login() {
     setBusy(false);
     if (!r.ok) return setMsg(r.message);
     setMe(r.data);
-    go('#/tai-khoan');
+    go(homeOf(r.data));
   };
   return (
     <Shell title="Đăng nhập">
@@ -291,6 +294,8 @@ function Hub() {
                   )}
                   {s.roles.includes('teacher') && (
                     <>
+                      {' · '}
+                      <a href="#/hom-nay">Hôm nay</a>
                       {' · '}
                       <a href="#/lop">Lớp của tôi</a>
                     </>

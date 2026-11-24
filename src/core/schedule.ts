@@ -283,6 +283,22 @@ export function parseLessonRef(raw: string | null | undefined): LessonRef | null
   return null;
 }
 
+/**
+ * Buổi gần nhất trong danh sách (đã sắp theo giờ) của màn Hôm nay (đợt 7): buổi đang dạy; không có thì buổi
+ * chưa dạy chưa hết giờ gần nhất; hết buổi sắp tới thì buổi vừa qua gần nhất. Buổi nghỉ không tính.
+ */
+export function nearestSession<
+  T extends { status: SessionStatus; scheduledAt: number | null; minutes: number },
+>(list: T[], now: number): T | null {
+  const open = list.filter((s) => s.status !== 'cancelled' && s.scheduledAt !== null);
+  return (
+    open.find((s) => s.status === 'live') ??
+    open.find((s) => s.status === 'planned' && s.scheduledAt! + s.minutes * 60_000 >= now) ??
+    [...open].reverse().find((s) => s.scheduledAt! <= now) ??
+    null
+  );
+}
+
 /** Hạn quyền dạy thay (K15): 3 ngày sau khi buổi dạy thay kết thúc. */
 export const SUB_DAYS = 3;
 export function editUntil(s: { at: number | null; minutes: number; endedAt?: number | null }) {

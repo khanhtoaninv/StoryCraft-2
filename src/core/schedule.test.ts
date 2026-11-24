@@ -9,6 +9,7 @@ import {
   localTime,
   localWeekday,
   mondayOf,
+  nearestSession,
   normDate,
   normMode,
   normTime,
@@ -269,5 +270,23 @@ describe('nhập lịch từ tệp', () => {
     ]);
     expect(bad.rows).toEqual([]);
     expect(bad.errors.map((e) => e.row)).toEqual([3, 4, 5]);
+  });
+});
+
+describe('màn Hôm nay', () => {
+  it('buổi gần nhất: đang dạy; không có thì buổi sắp tới; hết thì buổi vừa qua; bỏ buổi nghỉ', () => {
+    const s = (id: string, at: number, status: 'planned' | 'live' | 'done' | 'cancelled') => ({
+      id,
+      scheduledAt: at,
+      minutes: 60,
+      status,
+    });
+    const H = 3_600_000;
+    const list = [s('a', 8 * H, 'done'), s('b', 10 * H, 'cancelled'), s('c', 13 * H, 'planned')];
+    expect(nearestSession(list, 9 * H)!.id).toBe('c');
+    expect(nearestSession([...list, s('d', 9 * H, 'live')], 9.5 * H)!.id).toBe('d');
+    expect(nearestSession(list, 20 * H)!.id).toBe('c');
+    expect(nearestSession([s('a', 8 * H, 'done')], 20 * H)!.id).toBe('a');
+    expect(nearestSession([s('b', 10 * H, 'cancelled')], 9 * H)).toBeNull();
   });
 });

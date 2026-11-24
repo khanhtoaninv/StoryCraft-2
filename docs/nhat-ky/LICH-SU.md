@@ -2,6 +2,17 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.7: màn hình Hôm nay và lịch tuần (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
+- Máy chủ: `GET /me/week?from=&days=` (đường `user`, chéo trường): buổi ở mọi trường giáo viên là thành viên, lớp chủ nhiệm (đang mở) và buổi dạy thay còn hạn, kèm lesson đã khớp, vai (chủ nhiệm / dạy thay), mã buổi khi đang dạy; việc tồn: bài bị Đề nghị sửa, buổi trước hôm nay còn `live` hoặc qua giờ chưa dạy chưa ghi nghỉ (14 ngày). `GET /schools/:sid/week` (Điều hành): lịch tuần cả trường.
+- App: màn `#/hom-nay` (`src/app/Today.tsx`): buổi gần nhất ở đầu (đang dạy, không có thì sắp tới, hết thì vừa qua), buổi hôm nay mọi trường sắp theo giờ, mỗi buổi có lesson gợi ý, "Mở bài", "Bắt đầu" / "Kết thúc" một bấm (mã buổi + QR); việc tồn; lịch tuần 7 cột (tuần trước / này / sau); lối vào Lớp chủ nhiệm, Của tôi, Thư viện chung. Trang Điều hành có thẻ "Lịch tuần". Trang đầu khi đăng nhập theo vai (`homeOf`): giáo viên → Hôm nay; Điều hành → trường; Học vụ → Chờ duyệt; Admin → Hệ thống. Trang tài khoản có lối "Hôm nay".
+- Kiểm: `server/test/m12-hom-nay.test.ts`, `e2e/m12-hom-nay.spec.ts`, `src/app/accountRoutes.test.ts`, `schedule.test.ts` (buổi gần nhất). Kiểm cũ đổi: `e2e/m11-dang-nhap.spec.ts` (đăng nhập không còn vào trang tài khoản mà vào trang đầu của vai).
+### Tự quyết (0.12.7; hỏi lại khi duyệt)
+- Một người nhiều vai: trang đầu theo thứ tự giáo viên → Điều hành → Học vụ → Admin.
+- "Buổi đã dạy chưa chốt" ở mốc 12 = buổi trước hôm nay còn đang dạy, hoặc đã qua giờ mà chưa dạy, chưa ghi nghỉ (tìm trong 14 ngày). Báo cáo, cảnh báo sớm thêm ở mốc 15.
+- Lịch tuần mặc định tuần chứa hôm nay (Thứ 2 → Chủ nhật); máy hẹp thì xếp một cột.
+- Nhận lời mời vẫn về trang tài khoản (chỉ đăng nhập mới theo trang đầu của vai).
+- Dòng lịch sử: 0.12.7 · phiên 45 · Hôm nay, lịch tuần, trang đầu theo vai · chưa chạy test.
+
 ## Đợt 0.12.6: học sinh vào buổi bằng mã buổi (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
 - Máy chủ: bắt đầu buổi (`planned` → `live`) cấp mã vào buổi 6 số duy nhất mọi trường (`sys.join_codes.session_id`, bản sao ở `sessions.join_code`), ghi người dạy, ghi cố định lesson đang khớp; mỗi lớp một buổi `live`. Kết thúc (`live` → `done`) xóa mã, tính lại hạn dạy thay từ giờ kết thúc. Đường mới `sessionStart`, `sessionEnd`; "Mở buổi" một chạm (`liveOpen`) bắt đầu buổi theo kế hoạch hôm nay gần giờ nhất (người dạy thay: buổi mình được phân), không có thì chủ nhiệm mở buổi ngoài lịch. Xóa / lưu trữ lớp kết thúc buổi đang dạy (mã hết).
 - Học sinh: `GET /hoc/buoi/:code` (thay `/hoc/lop/:code`): danh sách tên của buổi (danh sách riêng `session_students` nếu có, không thì học sinh lớp), chỉ khi buổi `live`; `POST /hoc/vao` nhận mã buổi; vào được thì ghi `attendance` `present` (hình thức theo buổi; buổi kết hợp theo máy, mặc định tại lớp). Khóa sai 5 lần / 1 phút giữ.
@@ -44,6 +55,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Gỡ giáo viên khỏi trường: lớp người đó chủ nhiệm về "chưa có chủ nhiệm". Xóa lớp: học sinh rời lớp, hồ sơ giữ.
 - Lưu trữ lớp mở lại được (Điều hành). Thẻ in sau khi nhập tệp chưa ghi lớp, mã lớp (thẻ theo P6 ở đợt 6).
 - Dòng lịch sử: 0.12.4 · phiên 44 · lớp và hồ sơ học sinh · chưa chạy test.
+- Chạy test (phiên 44–45, lệnh "chạy test" trên `0.12.4`): đơn vị 768/768; máy chủ đỏ 4 lúc đầu (gỡ khỏi thư viện bị khóa soạn chặn → Học vụ / Admin giải phóng khóa còn sót của chủ bài; `m11-dong-y` đổi theo mô hình 3.0), hai tệp chạy lại 18/18 (chưa chạy lại cả bộ); trình duyệt 663/667, đỏ 4: `m11-mat-mang` (2 ca: tài nguyên qua Worker, tải trước tài nguyên khi Dạy), `m12-giao-trinh` (giáo viên vẫn thấy "Thêm Unit…"), `m12-thu-vien` (Đề nghị sửa → Trình lại không về hàng chờ). Chưa sửa.
 
 ## Đợt 0.12.3: cây giáo trình chung (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
 - `sys/0004_curricula.sql`: `curricula` ở `sys` theo 12.2 (`units[].lessons[].ref` = `origin_id`, `milestones` giữa / cuối kỳ sau một unit).

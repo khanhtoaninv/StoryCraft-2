@@ -12,6 +12,9 @@ test('đăng nhập bằng giao diện; thanh trên có tên và nút Đăng xu�
   await page.getByLabel('Email').fill(s.teacher.email);
   await page.getByLabel('Mật khẩu').fill(PASS);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  // Mốc 12 đợt 7: giáo viên vào thẳng màn Hôm nay; trang tài khoản vẫn mở được.
+  await expect(page).toHaveURL(/#\/hom-nay$/);
+  await page.goto('/#/tai-khoan');
   await expect(page.getByTestId('account-hub')).toContainText(s.schoolName);
   await expect(page.getByTestId('account-hub')).toContainText('Giáo viên');
   await page.goto('/');
@@ -44,7 +47,9 @@ test('máy dùng chung: cookie phiên không hạn (hết khi đóng trình duy�
     await page.getByLabel('Mật khẩu').fill(PASS);
     await page.getByLabel(/Máy dùng chung/).setChecked(shared);
     await page.getByRole('button', { name: 'Đăng nhập' }).click();
-    await expect(page.getByTestId('account-hub')).toBeVisible();
+    // Điều hành vào thẳng trang trường của mình (mốc 12 đợt 7).
+    await expect(page).toHaveURL(/#\/truong\//);
+    await expect(page.getByTestId('account-bar')).toBeVisible();
     return (await page.context().cookies()).find((c) => c.name === 'sc_sid')!;
   };
   /** "Đóng rồi mở lại trình duyệt": chỉ giữ cookie có hạn. */
