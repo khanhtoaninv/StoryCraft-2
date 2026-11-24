@@ -1,7 +1,7 @@
 {
   "name": "storycraft",
   "private": true,
-  "version": "0.12.11",
+  "version": "0.12.12",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "test:e2e": "playwright test --trace off",
     "dev:server": "wrangler dev --config server/wrangler.toml --ip 127.0.0.1 --port 8787",
     "seed:server": "node server/scripts/seed.mjs",
+    "demo": "node server/scripts/demo.mjs",
     "gen:server": "node server/scripts/gen-course-check.mjs",
     "tao-quan-tri": "node server/scripts/tao-quan-tri.mjs",
     "van-hanh": "node server/scripts/van-hanh.mjs",

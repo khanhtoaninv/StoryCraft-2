@@ -198,6 +198,9 @@ export const ROUTES: RouteDef[] = [
   d('sysConvertReport', 'GET', '/sys/convert', 'sys'),
 
   d('devSeed', 'POST', '/dev/seed', 'dev'),
+  // Dữ liệu demo theo tình huống: GET = danh sách bước; POST { step } = xóa demo cũ rồi nạp tới bước đó.
+  d('devDemoInfo', 'GET', '/dev/demo', 'dev'),
+  d('devDemoRun', 'POST', '/dev/demo', 'dev'),
   d('devLockAge', 'POST', '/dev/course-lock-age', 'dev'),
   d('devCourseRaw', 'GET', '/dev/course-raw', 'dev'),
   d('devR2', 'GET', '/dev/r2', 'dev'),

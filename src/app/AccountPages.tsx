@@ -18,6 +18,7 @@ import { ChoDuyet } from './ChoDuyet';
 import { StorylinePlay } from './StorylinePlay';
 import { AccessLog } from './AccessLog';
 import { ImportLocal } from './ImportLocal';
+import { DemoPanel } from './DemoPanel';
 
 export function AccountPages({ route }: { route: AccountRoute }) {
   switch (route.k) {
@@ -112,6 +113,12 @@ function Login() {
           </a>
         </div>
       </form>
+      <DemoPanel
+        onPick={(e, p) => {
+          setEmail(e);
+          setPassword(p);
+        }}
+      />
     </Shell>
   );
 }

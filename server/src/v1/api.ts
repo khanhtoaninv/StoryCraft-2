@@ -43,6 +43,7 @@ import {
   type SessionRow,
 } from './sessions';
 import { atLocal, localDate } from '../../../src/core/schedule';
+import { demoInfo, demoRun } from './demo';
 import { LOGGED, matchPath, ROUTES, type RouteDef } from './routeList';
 
 export interface V1Env {
@@ -339,7 +340,7 @@ async function createInvites(c: Ctx, schoolId: string, rows: StaffRow[]) {
   return out;
 }
 
-async function createSchool(env: V1Env, name: string, id = `sch_${randomHex(6)}`) {
+export async function createSchool(env: V1Env, name: string, id = `sch_${randomHex(6)}`) {
   await env.SYS.prepare(
     'INSERT INTO schools (id, name, db_name, created_at, status) VALUES (?, ?, ?, ?, ?)',
   )
@@ -1514,6 +1515,8 @@ const BASE_H: Record<string, Handler> = {
 
   // ----- chỉ trên máy (DEV_TOOLS=1) -----
 
+  devDemoInfo: async () => demoInfo(),
+  devDemoRun: async (c) => demoRun(c.env, Number(c.body.step)),
   devSeed: async (c) => seed(c.env, (c.body as { second?: unknown } | null)?.second === true),
 
   devUser: async (c) => {
@@ -1640,7 +1643,7 @@ export const SEED_ADMIN = 'admin@thu.local';
 export const SEED_ACADEMIC = 'hocvu@thu.local';
 const SEED_PINS = ['1234', '2345', '3456', '4567', '5678'];
 
-async function upsertUser(
+export async function upsertUser(
   env: V1Env,
   email: string,
   name: string,

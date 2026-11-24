@@ -417,3 +417,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Khung dữ liệu demo ở màn đăng nhập (chỉ hiện khi chạy trên máy). */
+.acc-demo {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.acc-demo__title {
+  margin: 0;
+  font-size: 15px;
+}
+.acc-demo__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ui-text-2, #666);
+}
+.acc-demo__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
