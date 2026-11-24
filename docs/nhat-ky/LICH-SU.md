@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.8: chuyển dữ liệu mốc 11 và kiểm tay mốc 12 (phiên 45, 24/11/2026; lệnh "code đợt 8"; ĐÃ CODE; CHƯA CHẠY TEST; `tsc -b`, eslint, prettier sạch)
+## Đợt 0.12.8: chuyển dữ liệu mốc 11 và kiểm tay mốc 12 (phiên 45, 24/11/2026; lệnh "code đợt 8"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 781/781, máy chủ 110/110, trình duyệt 673/674 (ca `m2-editor` chập chờn, riêng 3/3); `tsc -b`, eslint, prettier sạch)
 - `sch/0007_m11_cleanup.sql` (tự chạy khi kho trường khởi động): giáo viên thứ hai trở đi của lớp (`class_teachers`) ghi thành người dạy thay ở buổi cũ họ đã dạy (hạn 3 ngày từ lúc kết thúc, buổi cũ đã hết hạn); buổi cũ còn mở không có mã buổi → `done`; bỏ bảng `class_teachers`; dựng lại `classes` bỏ cột `join_code`. `sys/0006_m11_convert.sql`: bỏ mã lớp ở `join_codes` (dòng không có `session_id`); bảng `m11_moves` (dòng nào đã chép, thành mã nào), `m11_convert` (báo cáo từng trường).
 - `server/src/v1/convert.ts`: lệnh chuyển chéo kho (Admin `POST /sys/convert`, `GET /sys/convert` xem báo cáo; nút "Chuyển dữ liệu…" ở màn Hệ thống; `npm run van-hanh -- chuyen`). Có trường chưa chuyển thì sao lưu trước. Bài app: nội dung đầy đủ (bản chụp cũ + gói sau đó) ghi thành bản chụp mới ở `library/…`; Hoàn thành → `approved` (P7), nháp → `my` của chủ bài; Thùng rác giữ ngày bỏ; tài nguyên `r2:` ghi `library_assets`. Storyline → mục `storyline` đã duyệt (mã chiếu giữ). Giáo trình → `sys.curricula`, lesson mã bài → `{ ref: origin }`. Mẫu (của tôi, của trường) → "Mẫu của tôi" của chủ mẫu (B1); Take note → `user_notes`. Mã trùng với `sys` (cùng bài nhập ở hai trường) thì lấy mã mới. Báo cáo số dòng trước (kho trường) / sau (đã có ở `sys`) theo bảng; chạy lại không chép lần hai.
 - Bỏ mã lớp khỏi mã nguồn: `createClass` không ghi `join_code`; dữ liệu thử tìm lớp 3A theo khối + tên; gỡ giáo viên / xóa lớp không còn đụng `class_teachers`. Đường dev `school-sql`, `r2-put` (dựng dữ liệu mốc 11 cho kiểm).
@@ -15,7 +15,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Giáo trình cũ trùng tên với giáo trình đã có thì thêm "(tên trường)". Lesson trỏ tới bài không còn: giữ, báo "Thiếu bài" và đếm ở báo cáo.
 - Take note: đã có note cùng người, cùng bài ở `sys` (ghi ở bản mới) thì giữ bản ở `sys`.
 - Bảng bài / mẫu / note / Storyline / giáo trình / `assets` mốc 11 ở kho trường giữ, chỉ đọc; bỏ ở mốc sau khi đã chuyển trên máy chủ thật.
-- Dòng lịch sử: 0.12.8 · phiên 45 · chuyển dữ liệu mốc 11, kiểm tay mốc 12 · chưa chạy test.
+- Dòng lịch sử: 0.12.8 · phiên 45 · chuyển dữ liệu mốc 11, kiểm tay mốc 12 · đơn vị 781/781, máy chủ 110/110, trình duyệt 673/674 (m2-editor chập chờn).
 
 ## Đợt 0.12.7: màn hình Hôm nay và lịch tuần (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
 - Máy chủ: `GET /me/week?from=&days=` (đường `user`, chéo trường): buổi ở mọi trường giáo viên là thành viên, lớp chủ nhiệm (đang mở) và buổi dạy thay còn hạn, kèm lesson đã khớp, vai (chủ nhiệm / dạy thay), mã buổi khi đang dạy; việc tồn: bài bị Đề nghị sửa, buổi trước hôm nay còn `live` hoặc qua giờ chưa dạy chưa ghi nghỉ (14 ngày). `GET /schools/:sid/week` (Điều hành): lịch tuần cả trường.

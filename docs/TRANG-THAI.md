@@ -4,16 +4,16 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.8` (mốc 12 đợt 1–8 đã code; đợt 8 **chưa chạy test**). Test trên `0.12.7` (phiên 45): đơn vị 781/781, máy chủ 102/102, trình duyệt 672/673 (ca đỏ cuối `m12-giao-trinh` đã sửa, chạy riêng 16/16; chưa chạy lại cả bộ).
+- **Phiên bản app:** `0.12.8` (mốc 12 đợt 1–8 đã code và chạy test). Test trên `0.12.8` (phiên 45): đơn vị 781/781, máy chủ 110/110 (sửa 2 ca lỗi của test mới), trình duyệt 673/674 (ca đỏ `m2-editor` "Ctrl C / V / D / X" chập chờn, chạy riêng 3/3 đạt).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
 - **Việc gần nhất (phiên 45, lệnh "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11:
   - `sch/0007_m11_cleanup`: giáo viên thứ hai của lớp (`class_teachers`) thành người dạy thay ở buổi cũ họ đã dạy; buổi cũ còn mở (không mã buổi) kết thúc; bỏ `class_teachers`, cột `classes.join_code`. `sys/0006_m11_convert`: bỏ mã lớp ở `join_codes`; bảng `m11_moves`, `m11_convert`.
   - `server/src/v1/convert.ts`: lệnh chuyển (Admin, `POST /sys/convert`; nút "Chuyển dữ liệu…" ở màn Hệ thống; `npm run van-hanh -- chuyen`): sao lưu trước, chép bài (Hoàn thành → thư viện chung, nháp → Của tôi), Storyline, giáo trình (lesson → tham chiếu dòng bài), mẫu, Take note lên `sys`; báo cáo số dòng trước / sau; chạy lại không chép lần hai.
   - `docs/KIEM-TAY-MOC-12.md` (gồm phần nền mốc 11, C2).
-  - Đã đẩy và gộp `main` tới `1dc580c` (đợt 5–7 + sửa test). Commit `0.12.8` cục bộ, chưa đẩy.
+  - Đã đẩy và gộp `main` tới `6070975` (đợt 8 + sửa test).
 
 ## Việc dở dang (bước kế tiếp)
-1. **Chờ lệnh "chạy test"** cho `0.12.8` và hồi quy cả bộ (đơn vị, máy chủ, trình duyệt). Kiểm mới: `server/test/m12-chuyen.test.ts`, `e2e/m12-chuyen.spec.ts`. `tsc -b`, eslint, prettier đã sạch.
+1. Test `0.12.8` đã chạy (xem trên). Còn theo dõi ca chập chờn `m2-editor` Ctrl C / V / D / X khi cả bộ chạy song song.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).
 4. Bảng bài / mẫu / note / Storyline / giáo trình mốc 11 còn ở kho trường (chỉ đọc): bỏ ở mốc sau, khi đã chuyển trên máy chủ thật.
@@ -37,4 +37,4 @@
 - Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–45 chưa so rev.
 
 ## Git
-- Nhánh `claude/prepare-test-doc-milestone-11-5kka40`: `main` đã gộp tới `1dc580c`; commit `0.12.8` cục bộ, chưa đẩy; chờ lệnh "đẩy git" hoặc "đóng phiên".
+- Nhánh `claude/prepare-test-doc-milestone-11-5kka40`: `main` đã gộp tới `6070975`; đã đẩy; `main` = `6070975`.
