@@ -75,6 +75,9 @@ export function navOf(me: Me, hash: string): NavGroup[] {
       title: 'Hệ thống',
       items: [
         { label: 'Quản trị hệ thống', href: '#/he-thong', testId: 'nav-sys' },
+        { label: 'Trường', href: '#/he-thong/truong', testId: 'nav-sys-schools' },
+        { label: 'Tài khoản người dùng', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
+        { label: 'Nhật ký hệ thống', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
         { label: 'Chờ duyệt', href: '#/cho-duyet', testId: 'nav-review' },
         { label: 'Thư viện chung', href: '#/kho' },
         { label: 'Giáo trình', href: '#/giao-trinh' },

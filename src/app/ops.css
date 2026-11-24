@@ -844,3 +844,14 @@ a.acc-sumcard:hover {
   color: var(--ui-textMuted);
   margin-left: auto;
 }
+.gt-count {
+  width: 64px;
+}
+/* S2b: lịch trường, buổi trùng giờ. */
+.week-item--clash {
+  background: var(--ui-dangerSoft);
+  border: 1px solid var(--ui-danger);
+}
+.ops-cell[aria-pressed='true'] {
+  outline: 2px solid var(--ui-text);
+}

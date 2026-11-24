@@ -16,7 +16,14 @@ export type AccountRoute =
   | { k: 'curricula' }
   | { k: 'storyline'; id: string }
   | { k: 'import' }
-  | { k: 'accessLog'; sid: string };
+  | { k: 'accessLog'; sid: string }
+  | { k: 'teacher'; sid: string; uid: string }
+  | { k: 'sysTab'; tab: SysTab }
+  | { k: 'reset'; token: string };
+
+/** Mục của trang Admin (S4): mỗi mục một địa chỉ. */
+export const SYS_TABS = ['truong', 'tai-khoan', 'nhat-ky'] as const;
+export type SysTab = (typeof SYS_TABS)[number];
 
 /** Mục của trang trường (Điều hành; phiên 47): mỗi mục một địa chỉ, menu bên trái trỏ tới. */
 export const SCHOOL_TABS = [
@@ -54,6 +61,13 @@ export function parseAccountHash(hash: string): AccountRoute | null {
     return m[3]
       ? { k: 'class', sid: m[1], cid: m[2], seid: m[3] }
       : { k: 'class', sid: m[1], cid: m[2] };
+  m = /^\/truong\/([\w-]+)\/giao-vien\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'teacher', sid: m[1], uid: m[2] };
+  m = /^\/he-thong\/([\w-]+)$/.exec(h);
+  if (m && (SYS_TABS as readonly string[]).includes(m[1]))
+    return { k: 'sysTab', tab: m[1] as SysTab };
+  m = /^\/dat-lai\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'reset', token: m[1] };
   m = /^\/truong\/([\w-]+)\/hs\/([\w-]+)$/.exec(h);
   if (m) return { k: 'student', sid: m[1], stid: m[2] };
   m = /^\/truong\/([\w-]+)\/([\w-]+)$/.exec(h);

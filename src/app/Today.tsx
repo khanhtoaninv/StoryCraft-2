@@ -37,9 +37,18 @@ interface Week {
   from: string;
   days: number;
   now: number;
-  sessions: WeekSession[];
+  sessions: (WeekSession & { teacherId?: string | null })[];
   pending: WeekSession[];
   needsFix: { id: string; title: string; kind: string; note: string | null }[];
+  /** Nhắc nhở của Điều hành (S2a). */
+  notices?: {
+    id: string;
+    schoolId: string;
+    text: string;
+    at: number;
+    sessionId: string | null;
+    classId: string | null;
+  }[];
 }
 
 const dayText = (date: string) =>
@@ -125,7 +134,7 @@ function TodayIn() {
               ))}
             </ul>
           </section>
-          <Backlog week={day} />
+          <Backlog week={day} onChange={reload} />
         </>
       )}
       <WeekGrid
@@ -254,12 +263,41 @@ function SessionCard({
 }
 
 /** Việc tồn: loại, hạn, nút xử lý. Bài bị Đề nghị sửa; buổi đã qua chưa chốt (báo cáo đến hạn ở mốc 15). */
-function Backlog({ week }: { week: Week }) {
-  if (!week.needsFix.length && !week.pending.length) return null;
+function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
+  const notices = week.notices ?? [];
+  if (!week.needsFix.length && !week.pending.length && !notices.length) return null;
+  const done = async (n: (typeof notices)[number]) => {
+    const r = await api('POST', `/schools/${n.schoolId}/notices/${n.id}/done`);
+    if (!r.ok) return toast(r.message, 'error');
+    onChange();
+  };
   return (
     <section className="acc-card" data-testid="today-backlog">
-      <h2 className="acc-h2">Việc tồn ({week.needsFix.length + week.pending.length})</h2>
+      <h2 className="acc-h2">
+        Việc tồn ({week.needsFix.length + week.pending.length + notices.length})
+      </h2>
       <ul className="ops-list">
+        {notices.map((n) => (
+          <li key={n.id} data-testid="backlog-notice">
+            <span className="acc-row">
+              <Badge tone="warn">Điều hành nhắc</Badge>
+              <span>{n.text}</span>
+            </span>
+            <span className="acc-actions">
+              {n.sessionId && n.classId && (
+                <a
+                  className="ui-btn ui-btn--line"
+                  href={`#/truong/${n.schoolId}/lop/${n.classId}?buoi=${n.sessionId}`}
+                >
+                  Xử lý
+                </a>
+              )}
+              <button type="button" className="ui-btn ui-btn--line" onClick={() => void done(n)}>
+                Đã xong
+              </button>
+            </span>
+          </li>
+        ))}
         {week.needsFix.map((f) => (
           <li key={f.id} data-testid="backlog-fix">
             <span className="acc-row">
@@ -298,12 +336,23 @@ function Backlog({ week }: { week: Week }) {
   );
 }
 
-/** Lịch tuần của cả trường (Điều hành, mốc 12 đợt 7): mọi buổi mọi lớp đang mở. */
+/**
+ * Lịch tuần của cả trường (Điều hành, mốc 12 đợt 7; S2b): mọi buổi mọi lớp đang mở, ô có tên giáo viên; lọc theo
+ * giáo viên; đánh dấu nghỉ, dạy thay, trùng giờ (một người hai buổi chồng giờ).
+ */
 export function SchoolWeek({ sid }: { sid: string }) {
   const [monday, setMonday] = useState(() => mondayOf(localDate(Date.now())));
   const [week, setWeek] = useState<Week | null>(null);
+  const [teachers, setTeachers] = useState<{ id: string; name: string }[]>([]);
+  const [who, setWho] = useState('');
   useEffect(() => {
-    void api<{ sessions: (SessionView & { className: string })[] }>(
+    void api<{ id: string; name: string; roles: string[] }[]>(
+      'GET',
+      `/schools/${sid}/members`,
+    ).then((r) => r.ok && setTeachers(r.data.filter((m) => m.roles.includes('teacher'))));
+  }, [sid]);
+  useEffect(() => {
+    void api<{ sessions: (SessionView & { className: string; teacherId: string | null })[] }>(
       'GET',
       `/schools/${sid}/week?from=${monday}&days=7`,
     ).then(
@@ -325,33 +374,87 @@ export function SchoolWeek({ sid }: { sid: string }) {
         }),
     );
   }, [sid, monday]);
+  const names = new Map(teachers.map((t) => [t.id, t.name]));
+  const shown = week
+    ? { ...week, sessions: week.sessions.filter((s) => !who || s.teacherId === who) }
+    : null;
   return (
-    <WeekGrid
-      monday={monday}
-      week={week}
-      onPrev={() => setMonday(addDays(monday, -7))}
-      onNext={() => setMonday(addDays(monday, 7))}
-      onToday={() => setMonday(mondayOf(localDate(Date.now())))}
-    />
+    <>
+      <label className="acc-inline">
+        <span className="acc-muted">Giáo viên</span>
+        <select
+          className="ui-input"
+          aria-label="Lọc theo giáo viên"
+          value={who}
+          onChange={(e) => setWho(e.target.value)}
+          data-testid="week-teacher"
+        >
+          <option value="">Mọi giáo viên</option>
+          {teachers.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <WeekGrid
+        monday={monday}
+        week={shown}
+        names={names}
+        onPrev={() => setMonday(addDays(monday, -7))}
+        onNext={() => setMonday(addDays(monday, 7))}
+        onToday={() => setMonday(mondayOf(localDate(Date.now())))}
+      />
+    </>
   );
+}
+
+/** Buổi trùng giờ: cùng người dạy, hai buổi chồng thời gian (không tính buổi nghỉ). */
+export function clashIds(
+  list: {
+    id: string;
+    teacherId?: string | null;
+    scheduledAt: number | null;
+    minutes: number;
+    status: string;
+  }[],
+) {
+  const out = new Set<string>();
+  const live = list.filter(
+    (s) => s.teacherId && s.scheduledAt !== null && s.status !== 'cancelled',
+  );
+  for (const a of live)
+    for (const b of live)
+      if (
+        a.id !== b.id &&
+        a.teacherId === b.teacherId &&
+        a.scheduledAt! < b.scheduledAt! + b.minutes * 60_000 &&
+        b.scheduledAt! < a.scheduledAt! + a.minutes * 60_000
+      )
+        out.add(a.id);
+  return out;
 }
 
 /** Lịch tuần: 7 cột Thứ 2 → Chủ nhật, mỗi buổi một ô (giờ, lớp, trường). */
 function WeekGrid({
   monday,
   week,
+  names,
   onPrev,
   onNext,
   onToday,
 }: {
   monday: string;
   week: Week | null;
+  /** Tên giáo viên (lịch trường, S2b). */
+  names?: Map<string, string>;
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
 }) {
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i));
   const [today] = useState(() => localDate(Date.now()));
+  const clash = names ? clashIds(week?.sessions ?? []) : new Set<string>();
   return (
     <section className="acc-card" data-testid="week">
       <div className="acc-row acc-row--between">
@@ -387,11 +490,20 @@ function WeekGrid({
               {list.map((s) => (
                 <div
                   key={s.id}
-                  className={s.status === 'cancelled' ? 'week-item week-item--off' : 'week-item'}
+                  className={
+                    s.status === 'cancelled'
+                      ? 'week-item week-item--off'
+                      : clash.has(s.id)
+                        ? 'week-item week-item--clash'
+                        : 'week-item'
+                  }
                   data-testid="week-item"
+                  data-clash={clash.has(s.id) ? '1' : undefined}
                   title={lessonText(s)}
                 >
                   <b>{localTime(s.scheduledAt!)}</b> {s.className}
+                  {names && s.teacherId && <div>{names.get(s.teacherId) ?? ''}</div>}
+                  {clash.has(s.id) && <div className="acc-warn">trùng giờ</div>}
                   <div className="acc-muted">
                     {s.schoolName || MODE_NAME[s.mode]}
                     {s.role === 'substitute' || (!s.schoolName && s.substituteId)

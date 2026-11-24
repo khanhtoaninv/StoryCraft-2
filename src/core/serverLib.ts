@@ -92,6 +92,8 @@ export interface Unit {
   id: string;
   name: string;
   lessons: string[];
+  /** Số buổi của từng lesson, song song với `lessons` (S2b; thiếu = 1). */
+  counts?: number[];
 }
 /** Mốc giữa / cuối kỳ đặt sau một unit. */
 export interface Milestone {

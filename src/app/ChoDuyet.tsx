@@ -1,6 +1,7 @@
 // Hàng chờ duyệt chung (mốc 12 đợt 2; SPEC §11.3 bản 3.0; bảng 12.4 hàng 2): Học vụ (Admin duyệt thay) xem
 // trước mục đã trình, rồi "Duyệt vào thư viện" hoặc "Đề nghị sửa" kèm ghi chú (bắt buộc). Học vụ, Admin
 // không thấy dữ liệu học sinh của lớp đang dùng bài (K4).
+import { RunningCurricula } from './RunningCurricula';
 import { useEffect, useState } from 'react';
 import { KIND_NAME, type MyItem } from '../core/serverLib';
 import { toast } from '../ui/overlay';
@@ -79,6 +80,7 @@ function Queue() {
   };
   return (
     <Shell title="Chờ duyệt">
+      <RunningCurricula />
       {err && (
         <p className="acc-warn" role="alert">
           {err}

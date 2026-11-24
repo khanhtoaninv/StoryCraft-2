@@ -229,19 +229,27 @@ export function branchesOf(s: { branchIds: string[] }, branches: Branch[]): stri
  * Buổi nghỉ, ôn tập, kiểm tra, tự do không lấy bài; buổi đã bắt đầu dùng lesson ghi lúc bắt đầu (đợt 6).
  */
 export function planLessons(sessions: PlanSession[], branches: Branch[]): Map<string, PlanOut> {
-  const used = new Map<string, Set<string>>(branches.map((b) => [b.id, new Set<string>()]));
+  // Đếm số lần mỗi bài đã được buổi cố định dùng (S2b: lesson nhiều buổi lặp lại mã bài trong nhánh, mỗi buổi
+  // cố định trừ đi một lần xuất hiện).
+  const used = new Map<string, Map<string, number>>(branches.map((b) => [b.id, new Map()]));
   for (const s of sessions)
     if (s.status !== 'cancelled' && s.lessonRef?.kind === 'lesson')
-      for (const it of s.lessonRef.items) used.get(it.branch)?.add(it.ref);
+      for (const it of s.lessonRef.items) {
+        const m = used.get(it.branch);
+        m?.set(it.ref, (m.get(it.ref) ?? 0) + 1);
+      }
   const next = new Map(branches.map((b) => [b.id, 0]));
   const take = (bid: string): string | null => {
     const b = branches.find((x) => x.id === bid);
     if (!b) return null;
+    const m = used.get(bid)!;
     let i = next.get(bid)!;
-    while (i < b.lessons.length && used.get(bid)!.has(b.lessons[i])) i++;
+    while (i < b.lessons.length && (m.get(b.lessons[i]) ?? 0) > 0) {
+      m.set(b.lessons[i], m.get(b.lessons[i])! - 1);
+      i++;
+    }
     const ref = b.lessons[i] ?? null;
     next.set(bid, i + 1);
-    if (ref) used.get(bid)!.add(ref);
     return ref;
   };
   const order = [...sessions].sort(
@@ -374,4 +382,18 @@ export function checkScheduleRows(rows: ScheduleFileRow[], firstRow = 2) {
     out.push(v);
   });
   return { rows: errors.length ? [] : out, errors };
+}
+
+/**
+ * Danh sách bài của một nhánh theo buổi (S2b): lesson có `sessions` > 1 chiếm bấy nhiêu buổi liền nhau (cùng
+ * một bài). Vào: các unit của giáo trình (`lessons` là `{ ref, sessions? }`).
+ */
+export function expandLessons(
+  units: { lessons?: { ref: string; sessions?: number }[] }[],
+): string[] {
+  return units.flatMap((u) =>
+    (u.lessons ?? []).flatMap((l) =>
+      Array.from({ length: Math.min(10, Math.max(1, Math.floor(l.sessions ?? 1))) }, () => l.ref),
+    ),
+  );
 }

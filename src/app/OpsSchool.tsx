@@ -35,6 +35,18 @@ import {
   useGet,
 } from './OpsKit';
 import { SessionPanel, STATUS_TONE } from './SessionPanel';
+import { LessonWarnActions, SchoolToday } from './SchoolToday';
+
+/** S2a: cảnh báo gom theo loại (việc gấp trước). */
+const WARN_ORDER: Record<string, number> = {
+  stale: 0,
+  lessons: 1,
+  homeroom: 2,
+  curriculum: 3,
+  schedule: 4,
+  lonely: 5,
+  locked: 6,
+};
 
 interface Overview {
   today: string;
@@ -79,6 +91,7 @@ export function SchoolOverview({ sid }: { sid: string }) {
           sub={live.length ? `${live.length} lớp đang dạy` : undefined}
         />
       </Stats>
+      <SchoolToday sid={sid} />
       <Card
         title={`Cảnh báo vận hành (${d.warnings.length})`}
         testId="ov-warnings"
@@ -95,25 +108,32 @@ export function SchoolOverview({ sid }: { sid: string }) {
           />
         ) : (
           <ul className="ops-list">
-            {d.warnings.map((w, i) => (
-              <li key={i} data-testid="ov-warning" data-kind={w.kind}>
-                <span className="acc-row">
-                  <Badge tone={w.kind === 'lessons' || w.kind === 'stale' ? 'bad' : 'warn'}>
-                    {WARN_NAME[w.kind] ?? 'Lưu ý'}
-                  </Badge>
-                  {w.text}
-                </span>
-                {w.classId ? (
-                  <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/lop/${w.classId}`}>
-                    Mở lớp
-                  </a>
-                ) : (
-                  <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/hoc-sinh`}>
-                    Xem học sinh
-                  </a>
-                )}
-              </li>
-            ))}
+            {[...d.warnings]
+              .sort((a, b) => (WARN_ORDER[a.kind] ?? 9) - (WARN_ORDER[b.kind] ?? 9))
+              .map((w, i) => (
+                <li key={i} data-testid="ov-warning" data-kind={w.kind}>
+                  <span className="acc-row">
+                    <Badge tone={w.kind === 'lessons' || w.kind === 'stale' ? 'bad' : 'warn'}>
+                      {WARN_NAME[w.kind] ?? 'Lưu ý'}
+                    </Badge>
+                    {w.text}
+                  </span>
+                  {w.classId ? (
+                    <span className="acc-actions">
+                      {w.kind === 'lessons' && (
+                        <LessonWarnActions sid={sid} classId={w.classId} onDone={ov.load} />
+                      )}
+                      <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/lop/${w.classId}`}>
+                        Mở lớp
+                      </a>
+                    </span>
+                  ) : (
+                    <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/hoc-sinh`}>
+                      Xem học sinh
+                    </a>
+                  )}
+                </li>
+              ))}
           </ul>
         )}
       </Card>
@@ -215,6 +235,9 @@ export function LessonGrid({ sid }: { sid: string }) {
   const [monday, setMonday] = useState(() => mondayOf(localDate(Date.now())));
   const [data, setData] = useState<Record<string, SessionView[]> | null>(null);
   const [open, setOpen] = useState<{ cls: KlassLite; s: SessionView } | null>(null);
+  // S2b: chọn nhiều buổi để giao lesson / cho nghỉ một lần.
+  const [multi, setMulti] = useState(false);
+  const [sel, setSel] = useState<Map<string, string>>(new Map());
   const weeks = useMemo(() => [0, 1, 2, 3].map((i) => addDays(monday, i * 7)), [monday]);
   const open_ = (classes.data ?? []).filter((c) => c.status === 'open');
   const key = open_.map((c) => c.id).join(',');
@@ -231,6 +254,25 @@ export function LessonGrid({ sid }: { sid: string }) {
   }, [sid, monday, key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
   const teachers = (members.data ?? []).filter((m) => m.roles.includes('teacher'));
+  const bulk = async (fn: (cid: string, seid: string) => Promise<{ ok: boolean }>) => {
+    let n = 0;
+    for (const [seid, cid] of sel) if ((await fn(cid, seid)).ok) n++;
+    toast(`Đã đổi ${n}/${sel.size} buổi.`);
+    setSel(new Map());
+    load();
+  };
+  const cancelMany = async () => {
+    const ok = await confirmDialog({
+      title: `Cho nghỉ ${sel.size} buổi?`,
+      body: 'Buổi giữ trong lịch, ghi là nghỉ. Bài dời sang buổi kế tiếp, các buổi sau dời theo.',
+      confirmLabel: 'Cho nghỉ',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    await bulk((cid, seid) =>
+      api('POST', `/schools/${sid}/classes/${cid}/sessions/${seid}/cancel`, { cancelled: true }),
+    );
+  };
   const weekOf = (at: number | null) => (at === null ? '' : mondayOf(localDate(at)));
   const empty = data
     ? Object.values(data)
@@ -282,6 +324,54 @@ export function LessonGrid({ sid }: { sid: string }) {
           trình, hoặc đổi sang Ôn tập / Kiểm tra.
         </p>
       )}
+      <div className="acc-row" data-testid="grid-bulk">
+        <label className="ui-check acc-check">
+          <input
+            type="checkbox"
+            checked={multi}
+            onChange={(e) => {
+              setMulti(e.target.checked);
+              setSel(new Map());
+            }}
+          />
+          <span>Chọn nhiều buổi (chưa dạy)</span>
+        </label>
+        {multi && (
+          <>
+            <span className="acc-muted">Đã chọn {sel.size}</span>
+            {(
+              [
+                ['auto', 'Theo lộ trình'],
+                ['review', 'Ôn tập'],
+                ['test', 'Kiểm tra'],
+                ['free', 'Tự do'],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                className="ui-btn ui-btn--line"
+                disabled={!sel.size}
+                onClick={() =>
+                  void bulk((cid, seid) =>
+                    api('PATCH', `/schools/${sid}/classes/${cid}/sessions/${seid}`, { lesson: k }),
+                  )
+                }
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="ui-btn ui-btn--danger-line"
+              disabled={!sel.size}
+              onClick={() => void cancelMany()}
+            >
+              Cho nghỉ…
+            </button>
+          </>
+        )}
+      </div>
       {!data ? (
         <p className="acc-muted">Đang tải…</p>
       ) : open_.length === 0 ? (
@@ -321,7 +411,15 @@ export function LessonGrid({ sid }: { sid: string }) {
                               type="button"
                               className={`ops-cell${none ? ' ops-cell--empty' : ''}${s.status === 'cancelled' ? ' ops-cell--off' : ''}`}
                               data-testid="grid-session"
-                              onClick={() => setOpen({ cls: c, s })}
+                              aria-pressed={multi ? sel.has(s.id) : undefined}
+                              onClick={() => {
+                                if (!multi) return setOpen({ cls: c, s });
+                                if (s.status !== 'planned') return;
+                                const m = new Map(sel);
+                                if (m.has(s.id)) m.delete(s.id);
+                                else m.set(s.id, c.id);
+                                setSel(m);
+                              }}
                             >
                               <b>
                                 {WEEKDAY_NAME[localWeekday(s.scheduledAt!)]}{' '}

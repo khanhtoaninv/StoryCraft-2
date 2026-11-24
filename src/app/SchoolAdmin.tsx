@@ -495,7 +495,15 @@ function StaffTab({ sid }: { sid: string }) {
           <tbody>
             {(members.data ?? []).map((m) => (
               <tr key={m.id}>
-                <td>{m.name}</td>
+                <td>
+                  {m.roles.includes('teacher') ? (
+                    <a href={`#/truong/${sid}/giao-vien/${m.id}`} data-testid="staff-open">
+                      {m.name}
+                    </a>
+                  ) : (
+                    m.name
+                  )}
+                </td>
                 <td>{m.email}</td>
                 <td>{m.roles.map((r) => ROLE_NAME[r]).join(', ')}</td>
                 <td>{m.classes.map((c) => classNames.get(c) ?? '?').join(', ') || '—'}</td>
@@ -893,6 +901,30 @@ export function ClassAdmin({
     const r = await api('PUT', `/schools/${sid}/classes/${cid}/curricula`, { curricula: list });
     if (!r.ok) return toast(r.message, 'error');
     classes.load();
+    onChange?.();
+    await checkShort();
+  };
+  /** S2b: giáo trình ngắn hơn lịch thì báo và đề nghị (thêm buổi Ôn tập / gán giáo trình tiếp). */
+  const checkShort = async () => {
+    const j = await api<{
+      sessions: { status: string; lesson: { kind: string; items: { ref: string | null }[] } }[];
+    }>('GET', `/schools/${sid}/classes/${cid}/journey`);
+    if (!j.ok) return;
+    const empty = j.data.sessions.filter(
+      (x) =>
+        x.status === 'planned' && x.lesson.kind === 'auto' && x.lesson.items.some((i) => !i.ref),
+    ).length;
+    if (!empty) return;
+    const d = await confirmDialog({
+      title: `Giáo trình ngắn hơn lịch: ${empty} buổi chưa có bài`,
+      body: 'Gán thêm giáo trình tiếp theo (thêm nhánh ở trên), hoặc đổi các buổi chưa có bài thành Ôn tập. Học vụ cũng có thể bổ sung bài vào giáo trình.',
+      confirmLabel: `Đổi ${empty} buổi sang Ôn tập`,
+      cancelLabel: 'Để sau',
+    });
+    if (!d.ok) return;
+    const r = await api('POST', `/schools/${sid}/classes/${cid}/review-fill`, { count: empty });
+    if (!r.ok) return toast(r.message, 'error');
+    toast('Đã đổi sang Ôn tập.');
     onChange?.();
   };
   const branches = cls?.curricula ?? [];

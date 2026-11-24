@@ -8,6 +8,7 @@ import {
   checkScheduleRows,
   localDate,
   editUntil,
+  expandLessons,
   expandSchedules,
   MODES,
   parseLessonRef,
@@ -104,8 +105,10 @@ export async function branchesOfClass(
     const cu = cur.results.find((x) => x.id === r.curriculum_id);
     let lessons: string[] = [];
     try {
-      const d = JSON.parse(cu?.data ?? '{}') as { units?: { lessons?: { ref: string }[] }[] };
-      lessons = (d.units ?? []).flatMap((u) => (u.lessons ?? []).map((l) => l.ref));
+      const d = JSON.parse(cu?.data ?? '{}') as {
+        units?: { lessons?: { ref: string; sessions?: number }[] }[];
+      };
+      lessons = expandLessons(d.units ?? []);
     } catch {
       /* giáo trình hỏng: nhánh không có bài */
     }
@@ -655,9 +658,36 @@ export const SESSION_H: Record<string, Handler> = {
     ).results;
     const sessions = [];
     const pending = [];
+    const notices: {
+      id: string;
+      schoolId: string;
+      text: string;
+      at: number;
+      sessionId: string | null;
+      classId: string | null;
+    }[] = [];
     const today = atLocal(localDate(now()), '00:00');
     for (const sc of schools) {
       const store = schoolDb(c.env.SCHOOL_DB, sc.id);
+      // S2a: nhắc nhở của Điều hành gửi tới mình (chốt buổi).
+      for (const n of await store.all<{
+        id: string;
+        text: string;
+        at: number;
+        session_id: string | null;
+        class_id: string | null;
+      }>(
+        'SELECT id, text, at, session_id, class_id FROM notices WHERE to_user = ? AND done_at IS NULL ORDER BY at DESC LIMIT 20',
+        [uid],
+      ))
+        notices.push({
+          id: n.id,
+          schoolId: sc.id,
+          text: n.text,
+          at: n.at,
+          sessionId: n.session_id,
+          classId: n.class_id,
+        });
       const classes = await store.all<{ id: string; name: string; homeroom_id: string | null }>(
         "SELECT id, name, homeroom_id FROM classes WHERE status = 'open'",
       );
@@ -704,7 +734,7 @@ export const SESSION_H: Record<string, Handler> = {
         .bind(uid)
         .all<{ id: string; title: string; kind: string; review_note: string | null }>()
     ).results.map((r) => ({ id: r.id, title: r.title, kind: r.kind, note: r.review_note }));
-    return { from, days, now: now(), sessions, pending, needsFix: fix };
+    return { from, days, now: now(), sessions, pending, needsFix: fix, notices };
   },
 
   /** Lịch tuần của cả trường (Điều hành): mọi buổi mọi lớp đang mở trong `days` ngày từ `from`. */
@@ -714,8 +744,8 @@ export const SESSION_H: Record<string, Handler> = {
     const days = Math.min(14, Math.max(1, Number(c.url.searchParams.get('days')) || 7));
     const lo = atLocal(from, '00:00');
     const hi = lo + days * DAY;
-    const classes = await c.db!.all<{ id: string; name: string }>(
-      "SELECT id, name FROM classes WHERE status = 'open' ORDER BY name",
+    const classes = await c.db!.all<{ id: string; name: string; homeroom_id: string | null }>(
+      "SELECT id, name, homeroom_id FROM classes WHERE status = 'open' ORDER BY name",
     );
     const out = [];
     for (const k of classes)
@@ -725,7 +755,8 @@ export const SESSION_H: Record<string, Handler> = {
         k.id,
         (x) => x.scheduled_at !== null && x.scheduled_at >= lo && x.scheduled_at < hi,
       ))
-        out.push({ ...p, className: k.name });
+        // S2b: người dạy của buổi (dạy thay, không thì chủ nhiệm) để lịch hiện tên, lọc, báo trùng giờ.
+        out.push({ ...p, className: k.name, teacherId: p.substituteId ?? k.homeroom_id });
     return { from, days, sessions: out.sort((a, b) => a.scheduledAt! - b.scheduledAt!) };
   },
 

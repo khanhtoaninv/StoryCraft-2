@@ -36,6 +36,8 @@ import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
 import { RECORD_H } from './records';
 import { JOURNEY_H } from './journey';
+import { OPS2_H } from './dieuhanh';
+import { SYS2_H, sysLog } from './sysAdmin';
 import { okUrl } from '../../../src/core/workMatch';
 import {
   classPlan,
@@ -243,7 +245,7 @@ async function checkPassword(env: V1Env, u: UserRow, password: string) {
   throw fail(401, 'login', MSG.login, { left: MAX_FAIL - n });
 }
 
-const checkNewPassword = (p: string) => {
+export const checkNewPassword = (p: string) => {
   if (p.length < PASS_MIN) throw fail(400, 'password', `Mật khẩu cần ít nhất ${PASS_MIN} ký tự.`);
 };
 
@@ -560,6 +562,10 @@ const BASE_H: Record<string, Handler> = {
       .first<UserRow>();
     if (!u || u.status !== 'active') throw fail(401, 'login', MSG.login);
     await checkPassword(c.env, u, password);
+    // S4: lần đăng nhập cuối (Admin tìm tài khoản).
+    await c.env.SYS.prepare('UPDATE users SET last_login_at = ? WHERE id = ?')
+      .bind(now(), u.id)
+      .run();
     const cookie = await newSession(c, u.id, c.body.shared === true);
     return json(await meOf(c.env, u), 200, { 'set-cookie': cookie });
   },
@@ -797,6 +803,14 @@ const BASE_H: Record<string, Handler> = {
         );
     }
     if (stmts.length) await c.env.SYS.batch(stmts);
+    // S4: nhật ký hệ thống (cấp / gỡ vai).
+    if (typeof c.body.academic === 'boolean')
+      await sysLog(c, c.body.academic ? 'role.academic.add' : 'role.academic.remove', {
+        kind: 'user',
+        id: uid,
+      });
+    if (Array.isArray(c.body.opsSchools))
+      await sysLog(c, 'role.ops.set', { kind: 'user', id: uid }, { schools: c.body.opsSchools });
     return { ok: true };
   },
 
@@ -856,7 +870,9 @@ const BASE_H: Record<string, Handler> = {
   schoolCreate: async (c) => {
     const name = cleanName(str(c.body.name));
     if (!name) throw fail(400, 'name', 'Thiếu tên trường.');
-    return createSchool(c.env, name);
+    const made = await createSchool(c.env, name);
+    await sysLog(c, 'school.create', { kind: 'school', id: made.id }, { name });
+    return made;
   },
 
   school: async (c) => ({
@@ -1383,6 +1399,30 @@ const BASE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
+  /**
+   * S2b: chuyển nhiều em sang lớp `to` một lần: em rời lớp `from` (giữ lịch sử, hồ sơ đi theo) rồi vào lớp
+   * mới. Em không học lớp `from` thì bỏ qua.
+   */
+  studentsBulkMove: async (c) => {
+    const ids = Array.isArray(c.body.ids) ? c.body.ids.map((x) => str(x, 64)).slice(0, 200) : [];
+    if (!ids.length) throw fail(400, 'ids', 'Chưa chọn học sinh.');
+    const from = await classOf(c, str(c.body.from, 64));
+    const to = await classOf(c, str(c.body.to, 64));
+    if (to.status !== 'open') throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
+    if (to.id === from.id) throw fail(400, 'class', 'Chọn lớp khác lớp hiện tại.');
+    const at = now();
+    const moved: string[] = [];
+    for (const id of ids) {
+      const n = await db(c).run(
+        'UPDATE student_classes SET to_at = ? WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
+        [at, id, from.id],
+      );
+      if (n) moved.push(id);
+    }
+    if (moved.length) await enroll(c, to.id, moved, at);
+    return { ok: true, moved: moved.length };
+  },
+
   /** Thêm một hồ sơ vào lớp (học thêm lớp); `leave` cho em rời lớp (giữ lịch sử). */
   studentEnroll: async (c) => {
     const st = await studentOf(c);
@@ -1665,6 +1705,8 @@ const H: Record<string, Handler> = {
   ...SESSION_H,
   ...RECORD_H,
   ...JOURNEY_H,
+  ...OPS2_H,
+  ...SYS2_H,
 };
 
 async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {
@@ -1874,6 +1916,9 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
   const roles = school ? await memberRoles(c.env, u.id, school.id) : [];
   const sysCall = route.sysToo === true && u.sys_admin === 1;
   if (!school || (!roles.length && !sysCall)) throw fail(404, 'school', MSG.noSchool);
+  // S4: trường bị Admin khóa / lưu trữ: không ai trong trường vào được (Admin vẫn mời được Điều hành).
+  if ((school.status === 'locked' || school.status === 'archived') && !sysCall)
+    throw fail(423, 'school-locked', 'Trường đang bị khóa hoặc đã lưu trữ. Liên hệ Admin.');
   if (school.status === 'maintenance' && c.req.method !== 'GET')
     throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
   const store = schoolDb(c.env.SCHOOL_DB, school.id);

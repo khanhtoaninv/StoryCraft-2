@@ -3,7 +3,9 @@
 // · Báo cáo · Lớp. Điều hành sửa hồ sơ (ProfileCard); giáo viên của lớp xem và thêm ghi chú (chỉ thêm, K15).
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api, type Me } from '../core/apiClient';
-import { toast } from '../ui/overlay';
+import { confirmDialog, toast } from '../ui/overlay';
+import { downloadCsv } from './rosterImport';
+import { setCardJob } from './cardsState';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import {
@@ -515,6 +517,77 @@ export function SchoolStudentList({ sid }: { sid: string }) {
     clear();
     list.load();
   };
+  // S2b: chuyển nhiều em sang lớp khác (rời lớp hiện tại, hồ sơ đi theo); em học nhiều lớp thì bỏ qua.
+  const move = async (ids: string[], clear: () => void) => {
+    if (!target) return toast('Chọn lớp trước.', 'warn');
+    const picked = rows.filter((r) => ids.includes(r.id));
+    const one = picked.filter((r) => r.classes.length === 1 && r.classes[0] !== target);
+    const ok = await confirmDialog({
+      title: `Chuyển ${one.length} em sang lớp ${cname.get(target)}?`,
+      body: `Em rời lớp hiện tại (lịch sử, hồ sơ giữ nguyên) rồi vào lớp mới.${
+        picked.length > one.length
+          ? ` ${picked.length - one.length} em đang học nhiều lớp hoặc chưa có lớp: bỏ qua, dùng "Thêm vào lớp".`
+          : ''
+      }`,
+      confirmLabel: 'Chuyển lớp',
+    });
+    if (!ok.ok || !one.length) return;
+    const groups = new Map<string, string[]>();
+    for (const r of one) groups.set(r.classes[0], [...(groups.get(r.classes[0]) ?? []), r.id]);
+    let n = 0;
+    for (const [from, idsOf] of groups) {
+      const r = await api<{ moved: number }>('POST', `/schools/${sid}/students/move`, {
+        ids: idsOf,
+        from,
+        to: target,
+      });
+      if (r.ok) n += r.data.moved;
+      else toast(r.message, 'error');
+    }
+    toast(`Đã chuyển ${n} em sang lớp ${cname.get(target)}.`);
+    clear();
+    list.load();
+  };
+  const exportCsv = (ids: string[]) => {
+    const q = (x: string | number | null) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+      'Họ tên,Ngày sinh,Lớp,Phụ huynh,Điện thoại,Chuyên cần %,Điểm TB',
+      ...rows
+        .filter((r) => ids.includes(r.id))
+        .map((r) =>
+          [
+            r.name,
+            r.birth,
+            r.classes.map((c) => cname.get(c) ?? '').join(' '),
+            r.parent,
+            r.phone,
+            r.attRate,
+            r.avg10,
+          ]
+            .map(q)
+            .join(','),
+        ),
+    ];
+    downloadCsv('hoc-sinh.csv', lines.join('\n'));
+  };
+  const cards = async (ids: string[]) => {
+    const ok = await confirmDialog({
+      title: `In thẻ cho ${ids.length} em?`,
+      body: 'Mỗi em được PIN mới (PIN cũ hết dùng). PIN chỉ hiện trên thẻ in lúc này.',
+      confirmLabel: 'Cấp PIN mới và in',
+    });
+    if (!ok.ok) return;
+    const made: { id: string; name: string; pin: string }[] = [];
+    for (const id of ids) {
+      const r = await api<{ id: string; name: string; pin: string }>(
+        'POST',
+        `/schools/${sid}/students/${id}/pin`,
+      );
+      if (r.ok) made.push(r.data);
+    }
+    setCardJob({ schoolId: sid, schoolName: '', className: '', students: made });
+    go('#/the');
+  };
   return (
     <Card title={`Học sinh của trường (${rows.length})`}>
       <DataTable
@@ -583,8 +656,19 @@ export function SchoolStudentList({ sid }: { sid: string }) {
             >
               Thêm vào lớp
             </button>
-            <button type="button" className="ui-btn ui-btn--line" disabled title="Mốc 16">
-              Đề cử phụ đạo (mốc 16)
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="bulk-move"
+              onClick={() => void move(ids, clear)}
+            >
+              Chuyển sang lớp
+            </button>
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => void cards(ids)}>
+              In thẻ
+            </button>
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => exportCsv(ids)}>
+              Xuất Excel (CSV)
             </button>
           </>
         )}

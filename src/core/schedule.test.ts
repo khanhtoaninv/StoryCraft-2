@@ -4,6 +4,7 @@ import {
   atLocal,
   checkScheduleRows,
   editUntil,
+  expandLessons,
   expandSchedules,
   localDate,
   localTime,
@@ -288,5 +289,49 @@ describe('màn Hôm nay', () => {
     expect(nearestSession(list, 20 * H)!.id).toBe('c');
     expect(nearestSession([s('a', 8 * H, 'done')], 20 * H)!.id).toBe('a');
     expect(nearestSession([s('b', 10 * H, 'cancelled')], 9 * H)).toBeNull();
+  });
+});
+
+describe('lesson nhiều buổi (S2b phiên 47)', () => {
+  it('lộ trình hai nhánh có lesson 2 buổi: 20 buổi đúng, bài nhiều buổi liền nhau', () => {
+    const a = expandLessons([
+      { lessons: [{ ref: 'a1' }, { ref: 'a2', sessions: 2 }] },
+      { lessons: Array.from({ length: 7 }, (_, i) => ({ ref: `a${i + 3}` })) },
+    ]);
+    expect(a).toEqual(['a1', 'a2', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
+    const plan = planLessons(asPlan(expandSchedules(MON_THU)), [
+      { ...BRANCHES[0], lessons: a },
+      BRANCHES[1],
+    ]);
+    const refs = [...plan.values()].map((p) => p.items.map((i) => i.ref).join());
+    expect(refs).toHaveLength(20);
+    expect(refs.filter((_, i) => i % 2 === 0)).toEqual(a);
+  });
+
+  it('buổi đã dạy phần 1 của lesson 2 buổi: buổi sau vẫn học phần 2', () => {
+    const branches: Branch[] = [{ id: 'b1', isDefault: true, lessons: ['L1', 'L2', 'L2', 'L3'] }];
+    const plan = planLessons(
+      [
+        {
+          id: 's1',
+          at: 1,
+          status: 'done',
+          branchIds: [],
+          lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L1' }] },
+        },
+        {
+          id: 's2',
+          at: 2,
+          status: 'done',
+          branchIds: [],
+          lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L2' }] },
+        },
+        { id: 's3', at: 3, status: 'planned', branchIds: [], lessonRef: null },
+        { id: 's4', at: 4, status: 'planned', branchIds: [], lessonRef: null },
+      ],
+      branches,
+    );
+    expect(plan.get('s3')!.items[0].ref).toBe('L2');
+    expect(plan.get('s4')!.items[0].ref).toBe('L3');
   });
 });

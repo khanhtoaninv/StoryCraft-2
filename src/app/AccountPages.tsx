@@ -22,6 +22,8 @@ import { StorylinePlay } from './StorylinePlay';
 import { AccessLog } from './AccessLog';
 import { ImportLocal } from './ImportLocal';
 import { DemoPanel } from './DemoPanel';
+import { TeacherPage } from './TeacherPage';
+import { ResetPassword, SysPages } from './SysPages';
 
 export function AccountPages({ route }: { route: AccountRoute }) {
   switch (route.k) {
@@ -66,6 +68,12 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <ImportLocal />;
     case 'accessLog':
       return <AccessLog sid={route.sid} />;
+    case 'teacher':
+      return <TeacherPage key={route.uid} sid={route.sid} uid={route.uid} />;
+    case 'sysTab':
+      return <SysPages tab={route.tab} />;
+    case 'reset':
+      return <ResetPassword token={route.token} />;
   }
 }
 

@@ -104,13 +104,24 @@ export function GiaoTrinh() {
         throw e;
       }
     });
-  const setUnits = (units: Unit[]) =>
-    cur &&
-    save({
+  // S2b: số buổi của lesson theo mã bài (giữ đúng khi kéo thả, đổi thứ tự).
+  const countMap = (extra: Record<string, number> = {}) => {
+    const m: Record<string, number> = {};
+    for (const u of cur?.units ?? []) u.lessons.forEach((r, i) => (m[r] = u.counts?.[i] ?? 1));
+    return { ...m, ...extra };
+  };
+  const setUnits = (units: Unit[], extra: Record<string, number> = {}) => {
+    if (!cur) return;
+    const m = countMap(extra);
+    const withCounts = units.map((u) => ({ ...u, counts: u.lessons.map((r) => m[r] ?? 1) }));
+    return save({
       name: cur.name,
-      units,
-      milestones: cur.milestones.filter((m) => units.some((u) => u.id === m.after)),
+      units: withCounts,
+      milestones: cur.milestones.filter((x) => units.some((u) => u.id === x.after)),
     });
+  };
+  const setCount = (ref: string, n: number) =>
+    cur && void setUnits(cur.units, { [ref]: Math.min(10, Math.max(1, Math.round(n) || 1)) });
   /** Đặt / bỏ mốc giữa hoặc cuối kỳ ngay sau unit `after`. */
   const setMilestone = (after: string, kind: Milestone['kind'] | '') =>
     cur &&
@@ -424,6 +435,27 @@ export function GiaoTrinh() {
                         >
                           {it && it.kind !== 'course' && it.kind !== 'storyline' ? 'Xem' : 'Dạy'}
                         </button>
+                        {canEdit && (
+                          <label className="acc-inline" title="Số buổi dạy lesson này">
+                            <input
+                              className="ui-input gt-count"
+                              type="number"
+                              min={1}
+                              max={10}
+                              aria-label={`Số buổi của ${it?.title ?? 'bài'}`}
+                              defaultValue={u.counts?.[li] ?? 1}
+                              data-testid="gt-count"
+                              onBlur={(e) => {
+                                const n = Number(e.target.value);
+                                if (n !== (u.counts?.[li] ?? 1)) setCount(id, n);
+                              }}
+                            />
+                            <span className="acc-muted">buổi</span>
+                          </label>
+                        )}
+                        {!canEdit && (u.counts?.[li] ?? 1) > 1 && (
+                          <span className="acc-muted">{u.counts![li]} buổi</span>
+                        )}
                         {canEdit && (
                           <>
                             <IconButton

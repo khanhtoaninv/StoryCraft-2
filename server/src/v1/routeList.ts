@@ -47,6 +47,9 @@ export const ROUTES: RouteDef[] = [
   d('logout', 'POST', '/auth/logout', 'public'),
   d('inviteInfo', 'GET', '/invites/:token', 'public'),
   d('inviteAccept', 'POST', '/invites/:token/accept', 'public'),
+  // S4: đặt lại mật khẩu bằng liên kết Admin tạo.
+  d('resetInfo', 'GET', '/reset/:token', 'public'),
+  d('resetDo', 'POST', '/reset/:token', 'public'),
   // Học sinh vào buổi bằng mã buổi (mốc 12 đợt 6, K13); mã lớp cố định thôi dùng.
   d('learnRoster', 'GET', '/hoc/buoi/:code', 'public'),
   d('learnJoin', 'POST', '/hoc/vao', 'public'),
@@ -64,6 +67,14 @@ export const ROUTES: RouteDef[] = [
   d('sysPeople', 'GET', '/sys/people', 'sys', 'school.create'),
   d('sysUserSet', 'PATCH', '/sys/users/:uid', 'sys', 'school.create'),
   d('sysInvite', 'POST', '/sys/invites', 'sys', 'school.create'),
+  // Admin chi tiết (S4): trường có số đếm, tìm tài khoản, đặt lại mật khẩu, khóa, nhật ký hệ thống.
+  d('sysSchools', 'GET', '/sys/schools', 'sys', 'school.create'),
+  d('sysSchoolNew', 'POST', '/sys/schools', 'sys', 'school.create'),
+  d('sysSchoolPatch', 'PATCH', '/sys/schools/:sid', 'sys', 'school.create'),
+  d('sysUsers', 'GET', '/sys/users', 'sys', 'school.create'),
+  d('sysUserLock', 'POST', '/sys/users/:uid/lock', 'sys', 'school.create'),
+  d('sysUserReset', 'POST', '/sys/users/:uid/reset', 'sys', 'school.create'),
+  d('sysLogList', 'GET', '/sys/log', 'sys', 'school.create'),
 
   d('school', 'GET', '/schools/:sid', 'school', 'school.read'),
   d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'people.manage', true),
@@ -209,6 +220,14 @@ export const ROUTES: RouteDef[] = [
     'school',
     'session.teach',
   ),
+  // Điều hành theo người, theo ngày (S2a, S2b).
+  d('schoolToday', 'GET', '/schools/:sid/today', 'school', 'class.viewAll'),
+  d('noticeCreate', 'POST', '/schools/:sid/notices', 'school', 'class.manage'),
+  d('noticeDone', 'POST', '/schools/:sid/notices/:nid/done', 'school', 'school.read'),
+  d('teacherPage', 'GET', '/schools/:sid/teachers/:uid', 'school', 'class.viewAll'),
+  d('subRange', 'POST', '/schools/:sid/substitutions/range', 'school', 'class.manage'),
+  d('classReviewFill', 'POST', '/schools/:sid/classes/:cid/review-fill', 'school', 'class.manage'),
+  d('studentsBulkMove', 'POST', '/schools/:sid/students/move', 'school', 'class.manage'),
   // Sổ lớp, hồ sơ học tập, tổng quan trường (phiên 47; dữ liệu mốc 14–15).
   d('classBook', 'GET', '/schools/:sid/classes/:cid/book', 'school', 'class.log'),
   d(
@@ -263,6 +282,9 @@ export const ROUTES: RouteDef[] = [
   d('myNoteGet', 'GET', '/me/notes/:crid', 'lib', 'note.own'),
   d('myNotePut', 'PUT', '/me/notes/:crid', 'lib', 'note.own'),
   // Cây giáo trình chung (đợt 3): Học vụ sửa; mọi người lớn đã đăng nhập xem.
+  // S2b: giáo trình đang chạy, lời báo của Điều hành (trang đầu Học vụ).
+  d('libRunning', 'GET', '/lib/running', 'lib', 'library.manage'),
+  d('libNoticeDone', 'POST', '/lib/notices/:sid/:nid/done', 'lib', 'library.manage'),
   d('curricula', 'GET', '/curricula', 'lib', 'library.read'),
   d('curriculumCreate', 'POST', '/curricula', 'lib', 'curriculum.edit'),
   d('curriculumPut', 'PUT', '/curricula/:cuid', 'lib', 'curriculum.edit'),

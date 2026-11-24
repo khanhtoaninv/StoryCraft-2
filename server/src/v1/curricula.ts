@@ -15,6 +15,8 @@ const MAX_LESSONS = 200;
 
 interface Lesson {
   ref: string;
+  /** Số buổi của lesson (S2b; mặc định 1). */
+  sessions?: number;
 }
 interface Unit {
   id: string;
@@ -65,7 +67,12 @@ async function out(c: Ctx, rows: CurriculumRow[]) {
   return parsed.map(({ r, d }) => ({
     id: r.id,
     name: r.name,
-    units: d.units.map((u) => ({ id: u.id, name: u.name, lessons: u.lessons.map((l) => l.ref) })),
+    units: d.units.map((u) => ({
+      id: u.id,
+      name: u.name,
+      lessons: u.lessons.map((l) => l.ref),
+      counts: u.lessons.map((l) => l.sessions ?? 1),
+    })),
     milestones: d.milestones,
     items: Object.fromEntries(
       [...new Set(d.units.flatMap((u) => u.lessons.map((l) => l.ref)))].map((ref) => {
@@ -104,10 +111,18 @@ async function readData(c: Ctx, body: Record<string, unknown>, old: Data | null)
     return {
       id,
       name: readName(o.name, 'Unit'),
-      lessons: lessons.map((x) => {
+      lessons: lessons.map((x, i) => {
         const ref = typeof x === 'string' ? str(x, 64) : str((x as Lesson | null)?.ref, 64);
         if (!ID.test(ref)) throw fail(400, 'units', 'Mã bài không hợp lệ.');
-        return { ref };
+        // S2b: số buổi của lesson: `{ ref, sessions }` hoặc mảng `counts` song song với `lessons`.
+        const raw =
+          typeof x === 'object' && x !== null
+            ? Number((x as Lesson).sessions)
+            : Array.isArray(o.counts)
+              ? Number(o.counts[i])
+              : 1;
+        const n = Number.isInteger(raw) && raw >= 1 && raw <= 10 ? raw : 1;
+        return n > 1 ? { ref, sessions: n } : { ref };
       }),
     };
   });
