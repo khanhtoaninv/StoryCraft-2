@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.11: sửa ca `m2-editor` Ctrl C / V / D / X đỏ khi cả bộ chạy (phiên 45, 24/11/2026; lệnh "code sửa ca m2-editor"; ĐÃ CODE; chưa chạy cả bộ; chỉ sửa tệp kiểm)
+- Triệu chứng: ca đỏ ở lần chạy cả bộ `0.12.8` và `0.12.10`; đối tượng thứ hai sau Ctrl V là "Ảnh" ở (760, 390), không phải bản sao "A". Chạy riêng thì đạt.
+- Nguyên nhân (tái hiện được): bảng tạm của Chromium thuộc cả trình duyệt của worker. Ca `kiem-tay-4` L2 ghi một ảnh vào bảng tạm và để lại; ca `m2-editor` chạy sau trong cùng worker không cấp quyền ghi bảng tạm nên `writeText` của Ctrl C không ghi đè được dấu, `onPaste` thấy ảnh cũ và chèn thành "Ảnh". Mã app đúng (SPEC §8.6).
+- Sửa: `e2e/kiem-tay-4.spec.ts` thêm `test.afterEach` ghi chuỗi rỗng vào bảng tạm. Kiểm: `--workers=1` chạy L2 rồi ca Ctrl C / V: trước sửa đỏ, sau sửa đạt. Không đổi mã app; `version` `0.12.11`.
+- Tự quyết: dọn bảng tạm ở ca gây ra, không đổi mã app và không bắt các ca khác cấp quyền. Hỏi lại khi duyệt.
+- Dòng lịch sử: 0.12.11 · phiên 45 · sửa nhiễu bảng tạm giữa `kiem-tay-4` L2 và `m2-editor` · chưa chạy cả bộ.
+
 ## Đợt 0.12.10: sửa giáo trình mới tạo bị mất khi danh sách tải chậm (phiên 46, 24/11/2026; lệnh "code" sau điều tra ca đỏ; ĐÃ CODE; ĐÃ CHẠY TEST: máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần đầu đỏ 1 ca chưa rõ tên, chạy lại đạt); `tsc -b`, eslint, prettier sạch)
 - Bối cảnh: chạy test `0.12.9` thì `m12-giao-trinh.spec.ts:27` đỏ một lần (30 s); chạy 7 tệp `m12-*` song song lặp 3 lần thì đỏ lại (dòng 42, không thấy khung `gt`).
 - Nguyên nhân: `src/app/GiaoTrinh.tsx`: lần tải danh sách ban đầu `setList(cs)` ghi đè danh sách; giáo trình vừa tạo (`create`) trong lúc đang tải mà danh sách chụp trước khi tạo về muộn thì bị mất, `cur` null nên không vẽ `gt`.

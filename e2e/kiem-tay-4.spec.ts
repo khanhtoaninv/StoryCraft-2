@@ -13,6 +13,15 @@ async function insertCard(page: Page) {
   await expect(lib).toHaveCount(0);
 }
 
+// Bảng tạm của Chromium thuộc cả trình duyệt của worker, nên ảnh ca L2 để lại sẽ còn cho các ca sau cùng
+// worker (không cấp quyền ghi bảng tạm nên Ctrl C không ghi đè được dấu): Ctrl V ở ca đó chèn nhầm "Ảnh".
+// Dọn bảng tạm sau mỗi ca (ca nào không cấp quyền thì bỏ qua).
+test.afterEach(async ({ page }) => {
+  await page
+    .evaluate(() => navigator.clipboard.writeText('').catch(() => undefined))
+    .catch(() => undefined);
+});
+
 for (const width of [1024, 1100, 1280]) {
   test(`L1: cửa sổ ${width} px: nút menu course và Hoàn thành nằm trong màn hình, thanh trên không tràn`, async ({
     page,

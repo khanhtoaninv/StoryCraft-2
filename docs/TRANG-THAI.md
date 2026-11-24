@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành 3.0 (vai trò, thư viện, lớp, buổi, báo cáo, phụ đạo, quyết định đã chốt): `docs/MO-HINH-VAN-HANH.md` (bản chụp Claude Doc rev 25; `SPEC.md` thắng khi lệch).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.10` (`0.12.9`: sửa hover thanh audio nút loa + ổn định ca `m2-editor`; `0.12.10`: sửa mất giáo trình mới khi tải chậm). Test `0.12.10` (phiên 46): máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần chạy đầu đỏ 1 ca chưa rõ tên, chạy lại đạt). Test `0.12.9` đỏ `m12-giao-trinh` (đã sửa ở `0.12.10`). Trước đó `0.12.8` (phiên 45): đơn vị 781/781, máy chủ 110/110 (sửa 2 ca lỗi của test mới), trình duyệt 673/674 (ca đỏ `m2-editor` "Ctrl C / V / D / X" chập chờn, chạy riêng 3/3 đạt).
+- **Phiên bản app:** `0.12.11` (sửa ca `m2-editor` Ctrl C / V đỏ khi cả bộ chạy: ca `kiem-tay-4` L2 để ảnh trong bảng tạm, nay dọn sau mỗi ca; chỉ sửa tệp kiểm; chưa chạy cả bộ). Trước đó `0.12.10` (`0.12.9`: sửa hover thanh audio nút loa + ổn định ca `m2-editor`; `0.12.10`: sửa mất giáo trình mới khi tải chậm). Test `0.12.10` (phiên 46): máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần chạy đầu đỏ 1 ca chưa rõ tên, chạy lại đạt). Test `0.12.9` đỏ `m12-giao-trinh` (đã sửa ở `0.12.10`). `0.12.8`: đơn vị 781/781, máy chủ 110/110, trình duyệt 673/674 (ca `m2-editor`, đã sửa ở `0.12.11`).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
 - **Việc gần nhất (phiên 46):** `0.12.9` sửa thanh audio của nút loa (rê chuột từ nút sang thanh không còn mất thanh; `AudioBadge.tsx` dùng `pointerenter`/`pointerleave` gốc) và làm ổn định ca `m2-editor` bằng `expect.poll`; `0.12.10` sửa giáo trình mới tạo bị mất khi danh sách tải chậm (`GiaoTrinh.tsx` gộp thay vì ghi đè; ca kiểm tải chậm ở `m12-giao-trinh`). Chi tiết: `LICH-SU.md` "Đợt 0.12.9", "Đợt 0.12.10".
 - **Trước đó (phiên 45, lệnh "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11:
@@ -14,7 +14,7 @@
   - Đã đẩy và gộp `main` tới `6070975` (đợt 8 + sửa test).
 
 ## Việc dở dang (bước kế tiếp)
-1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện; ca ca chập chờn `m2-editor` Ctrl C / V / D / X khi cả bộ chạy song song.
+1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).
 4. Bảng bài / mẫu / note / Storyline / giáo trình mốc 11 còn ở kho trường (chỉ đọc): bỏ ở mốc sau, khi đã chuyển trên máy chủ thật.
