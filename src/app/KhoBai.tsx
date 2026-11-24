@@ -10,6 +10,8 @@ import { go } from './accountRoutes';
 import { canAuthor, libApi, newCourseRev, storage } from './ctx';
 import { newId } from '../core/ids';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
+import type { Picked } from './ResourcePicker';
+import { UseForSession } from './UseForSession';
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: Pick<KhoItem, 'kind' | 'id'>) {
@@ -65,6 +67,8 @@ export function KhoBai() {
   const me = account.status === 'in' ? account.me : null;
   const author = canAuthor(me);
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
+  const teacher = !!me && me.schools.some((x) => x.roles.includes('teacher'));
+  const [using, setUsing] = useState<Picked | null>(null);
 
   const refresh = () => {
     if (!lib) return;
@@ -118,9 +122,16 @@ export function KhoBai() {
     });
   const unpublish = (it: KhoItem) =>
     run(async () => {
+      // S1b: trước khi gỡ thấy mục đang dùng ở đâu.
+      const u = await lib.usage(it.id).catch(() => null);
+      const where = u
+        ? `Đang dùng ở ${u.classes.length} lớp, ${u.curricula.length} giáo trình${
+            u.curricula.length ? ` (${u.curricula.map((x) => x.name).join(', ')})` : ''
+          }.`
+        : '';
       const r = await confirmDialog({
         title: `Gỡ "${it.title}" khỏi thư viện chung?`,
-        body: 'Mục về "Đề nghị sửa" của người soạn kèm ghi chú. Giáo trình trỏ tới mục này sẽ báo thiếu bài cho tới khi duyệt lại.',
+        body: `${where} Mục về "Đề nghị sửa" của người soạn kèm ghi chú. Giáo trình trỏ tới mục này sẽ báo thiếu bài cho tới khi duyệt lại.`,
         input: { label: 'Ghi chú cho người soạn', value: '' },
         confirmLabel: 'Gỡ khỏi thư viện',
         danger: true,
@@ -128,6 +139,29 @@ export function KhoBai() {
       if (!r.ok) return;
       await lib.review(it.id, 'unpublish', r.value);
       toast(`Đã gỡ "${it.title}".`);
+      refresh();
+    });
+  const editInfo = (it: KhoItem) =>
+    run(async () => {
+      const d = await confirmDialog({
+        title: `Thông tin mô tả: ${it.title}`,
+        fields: [
+          { label: 'Khối (ví dụ Khối 4)', value: it.grade ?? '' },
+          { label: 'Chủ đề', value: it.topic ?? '' },
+          { label: 'Thời lượng (phút)', value: it.minutes ? String(it.minutes) : '' },
+          { label: 'Mô tả ngắn', value: it.description ?? '' },
+        ],
+        confirmLabel: 'Lưu',
+      });
+      if (!d.ok) return;
+      const [grade, topic, minutes, description] = d.values ?? [];
+      await lib.setInfo(it.id, {
+        grade: grade ?? '',
+        topic: topic ?? '',
+        minutes: Number(minutes) || null,
+        description: description ?? '',
+      });
+      toast('Đã lưu thông tin mô tả.');
       refresh();
     });
   const upload = (f: File) =>
@@ -232,70 +266,98 @@ export function KhoBai() {
         </p>
       )}
       {!!items?.length && (
-        <table className="acc-table" data-testid="kho-list">
-          <thead>
-            <tr>
-              <th>Tên</th>
-              <th>Loại</th>
-              <th>Bản</th>
-              <th>Ngày duyệt</th>
-              <th>Người soạn</th>
-              <th aria-label="Thao tác" />
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((it) => (
-              <tr key={it.id} data-testid="kho-item" data-id={it.id} data-kind={it.kind}>
-                <td>
-                  <b>{it.title}</b>
-                </td>
-                <td>{KIND_NAME[it.kind]}</td>
-                <td>{it.kind === 'course' ? it.rev : '—'}</td>
-                <td>{day(it.doneAt)}</td>
-                <td>{it.ownerName}</td>
-                <td className="acc-actions">
-                  {it.kind === 'course' || it.kind === 'storyline' ? (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--primary"
-                      onClick={() => teach(it)}
-                    >
-                      {mine(it) ? 'Dạy' : 'Xem'}
-                    </button>
-                  ) : (
+        <div className="acc-cards" data-testid="kho-list">
+          {items.map((it) => (
+            <article
+              key={it.id}
+              className="acc-card kho-card"
+              data-testid="kho-item"
+              data-id={it.id}
+              data-kind={it.kind}
+            >
+              <div className="kho-card__cover" aria-hidden="true">
+                <span>{KIND_NAME[it.kind]}</span>
+              </div>
+              <b className="kho-card__title">{it.title}</b>
+              <span className="acc-muted">
+                {[it.grade, it.topic, it.minutes ? `${it.minutes} phút` : null]
+                  .filter(Boolean)
+                  .join(' · ') || KIND_NAME[it.kind]}
+                {it.kind === 'course' ? ` · bản ${it.rev}` : ''}
+              </span>
+              {it.description && <p className="kho-card__desc">{it.description}</p>}
+              <span className="acc-muted">
+                {it.ownerName} · duyệt {day(it.doneAt)}
+              </span>
+              <span className="acc-actions">
+                {it.kind === 'course' || it.kind === 'storyline' ? (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--primary"
+                    onClick={() => teach(it)}
+                  >
+                    {mine(it) ? 'Dạy' : 'Xem'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => void viewItem(it.id)}
+                  >
+                    Xem
+                  </button>
+                )}
+                {teacher && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="kho-use"
+                    onClick={() =>
+                      setUsing({
+                        kind: it.kind === 'course' ? 'lesson' : 'item',
+                        ref: it.id,
+                        title: it.title,
+                        itemKind: it.kind,
+                      })
+                    }
+                  >
+                    Dùng cho buổi…
+                  </button>
+                )}
+                {it.kind === 'course' && mine(it) && (
+                  <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
+                    Mở
+                  </a>
+                )}
+                {it.kind === 'course' && !mine(it) && author && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="kho-clone"
+                    onClick={() => void clone(it)}
+                  >
+                    Nhân bản về Của tôi
+                  </button>
+                )}
+                {it.kind === 'course' && mine(it) && author && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => void newRev(it)}
+                  >
+                    Bản mới
+                  </button>
+                )}
+                {manager && (
+                  <>
                     <button
                       type="button"
                       className="ui-btn ui-btn--line"
-                      onClick={() => void viewItem(it.id)}
+                      data-testid="kho-info"
+                      onClick={() => void editInfo(it)}
                     >
-                      Xem
+                      Sửa mô tả
                     </button>
-                  )}
-                  {it.kind === 'course' && mine(it) && (
-                    <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
-                      Mở
-                    </a>
-                  )}
-                  {it.kind === 'course' && !mine(it) && author && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      data-testid="kho-clone"
-                      onClick={() => void clone(it)}
-                    >
-                      Nhân bản về Của tôi
-                    </button>
-                  )}
-                  {it.kind === 'course' && mine(it) && author && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      onClick={() => void newRev(it)}
-                    >
-                      Bản mới
-                    </button>
-                  )}
-                  {manager && (
                     <button
                       type="button"
                       className="ui-btn ui-btn--line"
@@ -303,13 +365,14 @@ export function KhoBai() {
                     >
                       Gỡ…
                     </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </>
+                )}
+              </span>
+            </article>
+          ))}
+        </div>
       )}
+      {using && me && <UseForSession me={me} item={using} onClose={() => setUsing(null)} />}
     </Shell>
   );
 }

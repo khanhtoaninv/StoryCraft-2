@@ -350,8 +350,36 @@ export const RECORD_H: Record<string, Handler> = {
     const set = new Set(ids);
     const own = <T extends { student_id: string; session_id: string }>(rows: T[], sid: string) =>
       rows.find((r) => r.student_id === stid && r.session_id === sid);
+    // S3: sản phẩm của em trên các buổi người gọi được xem.
+    const works = ids.length
+      ? await store.all<{
+          id: string;
+          session_id: string;
+          url: string;
+          note: string | null;
+          at: number;
+          by: string;
+        }>(
+          `SELECT id, session_id, url, note, at, by FROM student_works WHERE student_id = ? AND session_id IN (${inList(ids.length)}) ORDER BY at DESC`,
+          [stid, ...ids],
+        )
+      : [];
     return {
       ...statsOf(stid, att, hw, scores, set),
+      works: works.map((w) => {
+        const x = sessions.find((s) => s.id === w.session_id);
+        return {
+          id: w.id,
+          sessionId: w.session_id,
+          classId: x?.class_id ?? null,
+          className: x?.class_name ?? '',
+          sessionAt: x?.scheduled_at ?? null,
+          url: w.url,
+          note: w.note,
+          self: w.by === 'student',
+          at: w.at,
+        };
+      }),
       sessions: sessions.map((s) => {
         const a = own(att, s.id);
         const h = own(hw, s.id);

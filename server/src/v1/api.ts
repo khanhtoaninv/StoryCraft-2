@@ -35,6 +35,8 @@ import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
 import { RECORD_H } from './records';
+import { JOURNEY_H } from './journey';
+import { okUrl } from '../../../src/core/workMatch';
 import {
   classPlan,
   endSession,
@@ -491,6 +493,30 @@ function readContact(v: unknown): Record<string, string> {
 }
 
 // ---------- các hàm xử lý ----------
+
+/** Học sinh đã vào buổi (mã ở tiêu đề `x-sc-student`): trường, kho, buổi đang dạy, học sinh. */
+async function studentJoin(c: Ctx) {
+  const token = c.req.headers.get('x-sc-student') ?? '';
+  const schoolId = token.split('.')[0];
+  const bad = fail(401, 'token', 'Chưa vào buổi.');
+  const school = await c.env.SYS.prepare(
+    "SELECT * FROM schools WHERE id = ? AND status != 'deleted'",
+  )
+    .bind(schoolId)
+    .first<SchoolRow>();
+  if (!school) throw bad;
+  const store = schoolDb(c.env.SCHOOL_DB, school.id);
+  const j = await store.first<{ session_id: string; student_id: string }>(
+    'SELECT session_id, student_id FROM joins WHERE token_hash = ?',
+    [await sha256(token)],
+  );
+  if (!j) throw bad;
+  const s = await store.first<LiveRow>('SELECT * FROM sessions WHERE id = ?', [j.session_id]);
+  if (!s || s.status !== 'live') throw fail(410, 'ended', MSG.ended);
+  const st = await store.first<StudentRow>('SELECT * FROM students WHERE id = ?', [j.student_id]);
+  if (!st) throw fail(410, 'ended', MSG.ended);
+  return { school, store, s, st };
+}
 
 const BASE_H: Record<string, Handler> = {
   ping: async () => ({ ok: true, serverTime: now() }),
@@ -1543,28 +1569,16 @@ const BASE_H: Record<string, Handler> = {
   },
 
   learnSession: async (c) => {
-    const token = c.req.headers.get('x-sc-student') ?? '';
-    const schoolId = token.split('.')[0];
-    const bad = fail(401, 'token', 'Chưa vào buổi.');
-    const school = await c.env.SYS.prepare(
-      "SELECT * FROM schools WHERE id = ? AND status != 'deleted'",
-    )
-      .bind(schoolId)
-      .first<SchoolRow>();
-    if (!school) throw bad;
-    const store = schoolDb(c.env.SCHOOL_DB, school.id);
-    const j = await store.first<{ session_id: string; student_id: string }>(
-      'SELECT session_id, student_id FROM joins WHERE token_hash = ?',
-      [await sha256(token)],
-    );
-    if (!j) throw bad;
-    const s = await store.first<LiveRow>('SELECT * FROM sessions WHERE id = ?', [j.session_id]);
-    if (!s || s.status !== 'live') throw fail(410, 'ended', MSG.ended);
-    const st = await store.first<StudentRow>('SELECT * FROM students WHERE id = ?', [j.student_id]);
+    const { school, store, s, st } = await studentJoin(c);
     const cls = s.class_id
       ? await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [s.class_id])
       : null;
-    if (!st) throw fail(410, 'ended', MSG.ended);
+    // S1c: màn chờ hiện tên bài đang học (mục giáo viên đang chiếu, không thì bài đầu của buổi).
+    let lessonTitle = (s as LiveRow & { current_title?: string | null }).current_title ?? null;
+    if (!lessonTitle && s.class_id) {
+      const p = (await classPlan(c, store, s.class_id, (x) => x.id === s.id))[0];
+      lessonTitle = p?.lesson.items.find((i) => i.title)?.title ?? null;
+    }
     return {
       sessionId: s.id,
       startedAt: s.started_at,
@@ -1572,7 +1586,25 @@ const BASE_H: Record<string, Handler> = {
       name: st.display_name,
       className: cls?.name ?? '',
       schoolName: school.name,
+      lessonTitle,
     };
+  },
+
+  /** S3: học sinh tự gửi link sản phẩm (sau khi vào buổi bằng mã + PIN): vào đúng buổi, đúng em. */
+  learnWork: async (c) => {
+    const { store, s, st } = await studentJoin(c);
+    const url = str(c.body.url, 1000).trim();
+    if (!okUrl(url)) throw fail(400, 'link', 'Link phải bắt đầu bằng http:// hoặc https://');
+    const n = await store.first<{ n: number }>(
+      'SELECT count(*) AS n FROM student_works WHERE session_id = ? AND student_id = ?',
+      [s.id, st.id],
+    );
+    if ((n?.n ?? 0) >= 10) throw fail(400, 'works', 'Mỗi buổi gửi tối đa 10 link.');
+    await store.run(
+      "INSERT INTO student_works (id, session_id, student_id, url, note, by, at) VALUES (?, ?, ?, ?, ?, 'student', ?)",
+      [`sw_${randomHex(6)}`, s.id, st.id, url, str(c.body.note, 300) || null, now()],
+    );
+    return { ok: true };
   },
 
   // ----- chỉ trên máy (DEV_TOOLS=1) -----
@@ -1632,6 +1664,7 @@ const H: Record<string, Handler> = {
   ...CONVERT_H,
   ...SESSION_H,
   ...RECORD_H,
+  ...JOURNEY_H,
 };
 
 async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {

@@ -2,9 +2,8 @@
 // viên của lớp. Tab: Tổng quan (tiến độ nhánh, chuyên cần, học sinh cần chú ý, buổi kế) · Buổi học (theo
 // tuần, bấm mở bảng điều khiển buổi) · Học sinh · Sổ điểm · Tệp của lớp · Đồng ý · Báo cáo (mốc 15) · Cài đặt
 // (Điều hành: chủ nhiệm, giáo trình, lịch, lưu trữ). Giáo viên dạy thay chỉ thấy buổi mình được phân.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
-import { localDate, mondayOf, STATUS_NAME } from '../core/schedule';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { ClassFiles } from './ClassFiles';
@@ -29,7 +28,9 @@ import {
   type HwState,
 } from './OpsKit';
 import { ClassAdmin, StudentTable, type Student } from './SchoolAdmin';
-import { SessionPanel, STATUS_TONE } from './SessionPanel';
+import { SessionPanel } from './SessionPanel';
+import { ClassJourney } from './ClassJourney';
+import type { Journey } from './journeyTypes';
 import { StudentBookTable, type BookStudent } from './StudentProfile';
 
 interface School {
@@ -90,15 +91,17 @@ function ClassHubIn({
   const klass = useGet<{ id: string; status: string; homeroomId: string | null }[]>(
     ops ? `/schools/${sid}/classes` : null,
   );
-  const [tab, setTab] = useState(seid ? 'sessions' : 'overview');
-  const [sessions, setSessions] = useState<SessionView[] | null>(null);
+  const [tab, setTab] = useState('journey');
+  // S1a: Hành trình lớp thay tab "Buổi học" (mọi buổi kèm mục, ghi chú chuẩn bị, kết quả).
+  const [journey, setJourney] = useState<Journey | null>(null);
   const loadSessions = useCallback(
     () =>
-      void api<SessionView[]>('GET', `/schools/${sid}/classes/${cid}/sessions`).then((r) =>
-        setSessions(r.ok ? r.data : []),
+      void api<Journey>('GET', `/schools/${sid}/classes/${cid}/journey`).then((r) =>
+        setJourney(r.ok ? r.data : { now: Date.now(), students: 0, sessions: [] }),
       ),
     [sid, cid],
   );
+  const sessions = journey?.sessions ?? null;
   useEffect(loadSessions, [loadSessions]);
   const [openId, setOpenId] = useState<string | null>(seid ?? null);
   const reload = () => {
@@ -122,12 +125,12 @@ function ClassHubIn({
   const name = roster.data.className;
   const b = book.data;
   const tabs = [
-    ...(whole ? [{ id: 'overview', label: 'Tổng quan' }] : []),
     {
-      id: 'sessions',
-      label: 'Buổi học',
+      id: 'journey',
+      label: 'Hành trình',
       count: sessions?.filter((s) => s.status !== 'cancelled').length,
     },
+    ...(whole ? [{ id: 'overview', label: 'Tổng quan' }] : []),
     { id: 'students', label: 'Học sinh', count: roster.data.students.length },
     ...(whole ? [{ id: 'grades', label: 'Sổ điểm' }] : []),
     { id: 'files', label: 'Tệp của lớp' },
@@ -165,7 +168,7 @@ function ClassHubIn({
         />
       )}
       {cur === 'overview' && !b && <p className="acc-muted">Đang tải…</p>}
-      {cur === 'sessions' && <SessionWeeks list={sessions} onOpen={setOpenId} />}
+      {cur === 'journey' && <ClassJourney journey={journey} onOpen={setOpenId} />}
       {cur === 'students' && (
         <>
           {whole && b && (
@@ -349,90 +352,6 @@ function Overview({
 }
 
 /** Buổi học gom theo tuần, mỗi buổi một thẻ: giờ, lesson, trạng thái, hình thức. */
-function SessionWeeks({
-  list,
-  onOpen,
-}: {
-  list: SessionView[] | null;
-  onOpen: (id: string) => void;
-}) {
-  const [past, setPast] = useState(false);
-  const [today] = useState(() => localDate(Date.now()));
-  const shown = useMemo(
-    () =>
-      (list ?? []).filter(
-        (s) =>
-          past ||
-          s.status === 'live' ||
-          (s.scheduledAt !== null && localDate(s.scheduledAt) >= mondayOf(today)),
-      ),
-    [list, past, today],
-  );
-  const weeks = useMemo(() => {
-    const m = new Map<string, SessionView[]>();
-    for (const s of shown) {
-      const k = s.scheduledAt === null ? '' : mondayOf(localDate(s.scheduledAt));
-      m.set(k, [...(m.get(k) ?? []), s]);
-    }
-    return [...m.entries()];
-  }, [shown]);
-  return (
-    <Card
-      title="Buổi học"
-      testId="class-sessions"
-      actions={
-        <label className="ui-check acc-check">
-          <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
-          <span>Xem cả buổi đã qua</span>
-        </label>
-      }
-    >
-      {list === null && <p className="acc-muted">Đang tải…</p>}
-      {list && shown.length === 0 && (
-        <Empty title="Chưa có buổi" hint="Điều hành lập lịch tuần để sinh buổi." />
-      )}
-      {weeks.map(([w, ss]) => (
-        <div key={w} className="ops-week">
-          <h3 className="ops-week__title">
-            {w ? `Tuần từ ${w.split('-').reverse().join('/')}` : 'Buổi ngoài lịch'}
-            {w === mondayOf(today) ? ' (tuần này)' : ''}
-          </h3>
-          {ss.map((s) => {
-            const empty =
-              s.status === 'planned' &&
-              s.lesson.kind === 'auto' &&
-              s.lesson.items.some((i) => !i.ref);
-            return (
-              <button
-                key={s.id}
-                type="button"
-                className={`ops-session${s.status === 'live' ? ' ops-session--live' : ''}${s.status === 'cancelled' ? ' ops-session--off' : ''}`}
-                data-testid="session-row"
-                data-id={s.id}
-                data-status={s.status}
-                onClick={() => onOpen(s.id)}
-              >
-                <span className="ops-session__when">
-                  <b>{whenText(s.scheduledAt)}</b>
-                  <span className="acc-muted">{s.minutes} phút</span>
-                </span>
-                <span data-testid="session-lesson">
-                  {lessonText(s)} {empty && <Badge tone="warn">Hết bài</Badge>}{' '}
-                  {s.isExam && <Badge tone="info">Kiểm tra</Badge>}
-                </span>
-                <span className="acc-row">
-                  {s.substituteId && <Badge tone="warn">Dạy thay</Badge>}
-                  <Badge tone={STATUS_TONE[s.status]}>{STATUS_NAME[s.status]}</Badge>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ))}
-    </Card>
-  );
-}
-
 const ATT_SHORT: Record<AttState, string> = { present: 'C', late: 'M', excused: 'P', absent: 'V' };
 
 /** Sổ điểm: học sinh × buổi đã dạy (điểm danh, điểm kiểm tra), cột tổng ở cuối. */

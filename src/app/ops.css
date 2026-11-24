@@ -712,3 +712,67 @@ a.acc-sumcard:hover {
 .ops-soonlist > summary {
   cursor: pointer;
 }
+/* S1a: Hành trình lớp, thẻ buổi. */
+.ops-week--now .ops-week__title {
+  color: var(--ui-text);
+}
+.ops-jcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.ops-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+/* S1b: bộ chọn chung. */
+.ops-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--ui-space-3);
+}
+.ops-picker__list {
+  max-height: 52vh;
+  overflow: auto;
+}
+.ops-picker__preview {
+  border-left: 1px solid var(--ui-border);
+  padding-left: var(--ui-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+@media (max-width: 720px) {
+  .ops-picker {
+    grid-template-columns: 1fr;
+  }
+  .ops-picker__preview {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+/* S1b: Thư viện dạng thẻ. */
+.kho-card {
+  gap: var(--ui-space-2);
+}
+.kho-card__cover {
+  height: 88px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceHover);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--ui-space-2);
+  color: var(--ui-textMuted);
+}
+.kho-card__title {
+  font-size: 15px;
+}
+.kho-card__desc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -51,6 +51,8 @@ export const ROUTES: RouteDef[] = [
   d('learnRoster', 'GET', '/hoc/buoi/:code', 'public'),
   d('learnJoin', 'POST', '/hoc/vao', 'public'),
   d('learnSession', 'GET', '/hoc/phien', 'student'),
+  // S3: học sinh tự gửi link sản phẩm vào đúng buổi, đúng em (SPEC §16.0).
+  d('learnWork', 'POST', '/hoc/san-pham', 'student'),
 
   d('me', 'GET', '/me', 'user'),
   d('password', 'POST', '/auth/password', 'user'),
@@ -142,6 +144,71 @@ export const ROUTES: RouteDef[] = [
     'school',
     'class.manage',
   ),
+  // Hành trình lớp, mục của buổi, ghi chú chuẩn bị, thanh buổi, sản phẩm học sinh (sửa UX S1a, S1c, S3).
+  d('classJourney', 'GET', '/schools/:sid/classes/:cid/journey', 'school', 'class.log'),
+  d(
+    'sessionItemAdd',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/items',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionItemsOrder',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/items',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionItemDelete',
+    'DELETE',
+    '/schools/:sid/classes/:cid/sessions/:seid/items/:itid',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionPrepPut',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/prep',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionCurrent',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/current',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionJoined',
+    'GET',
+    '/schools/:sid/classes/:cid/sessions/:seid/joined',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionWorks',
+    'GET',
+    '/schools/:sid/classes/:cid/sessions/:seid/works',
+    'school',
+    'class.log',
+  ),
+  d(
+    'sessionWorksAdd',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/works',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionWorkDelete',
+    'DELETE',
+    '/schools/:sid/classes/:cid/sessions/:seid/works/:wid',
+    'school',
+    'session.teach',
+  ),
   // Sổ lớp, hồ sơ học tập, tổng quan trường (phiên 47; dữ liệu mốc 14–15).
   d('classBook', 'GET', '/schools/:sid/classes/:cid/book', 'school', 'class.log'),
   d(
@@ -177,6 +244,9 @@ export const ROUTES: RouteDef[] = [
   d('libReview', 'POST', '/lib/items/:iid/review', 'lib', 'library.manage'),
   d('libQueue', 'GET', '/lib/queue', 'lib', 'library.manage'),
   d('libLibrary', 'GET', '/lib/library', 'lib', 'library.read'),
+  // S1b: thông tin mô tả (Học vụ), nơi đang dùng mục (trước khi gỡ).
+  d('libItemInfo', 'PATCH', '/lib/items/:iid/info', 'lib', 'library.manage'),
+  d('libUsage', 'GET', '/lib/items/:iid/usage', 'lib', 'library.read'),
   d('libAsset', 'GET', '/lib/assets/:hash', 'lib', 'library.read'),
   d('libBlobCheck', 'POST', '/lib/blobs/check', 'lib', 'course.author'),
   d('libBlobPut', 'PUT', '/lib/blobs/:hash', 'lib', 'course.author', false, true),

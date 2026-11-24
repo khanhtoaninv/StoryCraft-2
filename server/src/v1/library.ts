@@ -19,6 +19,7 @@ import { lockOf, type Holder } from '../courseLock';
 import check from '../gen/courseCheck.js';
 import { hex, randomHex } from '../secret';
 import { d1Store, type Store } from '../sysStore';
+import { schoolDb } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
 
@@ -59,6 +60,11 @@ export interface ItemRow {
   entry: string | null;
   token: string | null;
   size: number;
+  /** Thông tin mô tả (S1b): khối, chủ đề, thời lượng (phút), mô tả. */
+  grade?: string | null;
+  topic?: string | null;
+  minutes?: number | null;
+  description?: string | null;
 }
 
 const MSG = {
@@ -692,6 +698,8 @@ export const LIB_FLOW_H: Record<string, Handler> = {
   async libLibrary(c) {
     const q = (c.url.searchParams.get('q') ?? '').trim().toLowerCase();
     const kind = c.url.searchParams.get('kind') ?? '';
+    const grade = (c.url.searchParams.get('grade') ?? '').trim();
+    const topic = (c.url.searchParams.get('topic') ?? '').trim().toLowerCase();
     const rows = (
       await sys(c).all<ItemRow>(
         `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
@@ -699,7 +707,16 @@ export const LIB_FLOW_H: Record<string, Handler> = {
                       AND j.status = 'approved' AND j.deleted_at IS NULL)
          ORDER BY i.title`,
       )
-    ).filter((r) => (!q || r.title.toLowerCase().includes(q)) && (!kind || r.kind === kind));
+    ).filter(
+      (r) =>
+        (!q ||
+          r.title.toLowerCase().includes(q) ||
+          (r.description ?? '').toLowerCase().includes(q) ||
+          (r.topic ?? '').toLowerCase().includes(q)) &&
+        (!kind || r.kind === kind) &&
+        (!grade || r.grade === grade) &&
+        (!topic || (r.topic ?? '').toLowerCase().includes(topic)),
+    );
     const names = await userNames(
       c,
       rows.map((r) => r.owner_id),
@@ -716,7 +733,77 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       ownerName: names.get(r.owner_id) ?? '',
       size: r.size,
       url: r.kind === 'link' ? r.url : null,
+      grade: r.grade ?? null,
+      topic: r.topic ?? null,
+      minutes: r.minutes ?? null,
+      description: r.description ?? null,
     }));
+  },
+
+  /** S1b: Học vụ sửa thông tin mô tả của mục thư viện (không đụng dữ liệu course). */
+  async libItemInfo(c) {
+    const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [
+      c.params.iid,
+    ]);
+    if (!row || row.deleted_at !== null) throw fail(404, 'item', MSG.item);
+    const minutes = Number(c.body.minutes);
+    await sys(c).run(
+      'UPDATE library_items SET grade = ?, topic = ?, minutes = ?, description = ? WHERE origin_id = ?',
+      [
+        str(c.body.grade, 40).trim() || null,
+        str(c.body.topic, 80).trim() || null,
+        Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
+        str(c.body.description, 1000).trim() || null,
+        row.origin_id,
+      ],
+    );
+    return { ok: true };
+  },
+
+  /**
+   * S1b: mục đang được dùng ở đâu (trước khi gỡ): số giáo trình chứa mục, số lớp (gán giáo trình đó hoặc gắn
+   * mục vào buổi) trên mọi trường. Chỉ số đếm và tên lớp / giáo trình, không có dữ liệu học sinh (K4).
+   */
+  async libUsage(c) {
+    const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [
+      c.params.iid,
+    ]);
+    if (!row) throw fail(404, 'item', MSG.item);
+    const ids = (
+      await sys(c).all<{ id: string }>('SELECT id FROM library_items WHERE origin_id = ?', [
+        row.origin_id,
+      ])
+    ).map((r) => r.id);
+    const cur = (
+      await sys(c).all<{ id: string; name: string; data: string }>(
+        'SELECT id, name, data FROM curricula',
+      )
+    ).filter(
+      (x) => ids.some((id) => x.data.includes(`"${id}"`)) || x.data.includes(`"${row.origin_id}"`),
+    );
+    const schools = await sys(c).all<{ id: string; name: string }>(
+      "SELECT id, name FROM schools WHERE status != 'deleted'",
+    );
+    const classes: { school: string; name: string }[] = [];
+    for (const sc of schools) {
+      const store = schoolDb(c.env.SCHOOL_DB, sc.id);
+      const q = (n: number) => Array.from({ length: n }, () => '?').join(',');
+      const byCur = cur.length
+        ? await store.all<{ name: string }>(
+            `SELECT DISTINCT k.name FROM class_curricula x JOIN classes k ON k.id = x.class_id
+             WHERE k.status = 'open' AND x.curriculum_id IN (${q(cur.length)})`,
+            cur.map((x) => x.id),
+          )
+        : [];
+      const byItem = await store.all<{ name: string }>(
+        `SELECT DISTINCT k.name FROM session_items i JOIN sessions s ON s.id = i.session_id
+         JOIN classes k ON k.id = s.class_id WHERE i.ref IN (${q(ids.length)})`,
+        ids,
+      );
+      for (const n of new Set([...byCur, ...byItem].map((x) => x.name)))
+        classes.push({ school: sc.name, name: n });
+    }
+    return { curricula: cur.map((x) => ({ id: x.id, name: x.name })), classes };
   },
 
   /** Tài nguyên R2 (B2): đọc được nếu đọc được một mục dùng tài nguyên này (hoặc mình tải lên). */

@@ -48,6 +48,17 @@ export interface KhoItem {
   originId?: string;
   size?: number;
   url?: string | null;
+  /** Thông tin mô tả (S1b). */
+  grade?: string | null;
+  topic?: string | null;
+  minutes?: number | null;
+  description?: string | null;
+}
+
+/** Nơi một mục thư viện đang được dùng (S1b, trước khi gỡ). */
+export interface ItemUsage {
+  curricula: { id: string; name: string }[];
+  classes: { school: string; name: string }[];
 }
 
 /** Một mục của "Của tôi" (mọi trạng thái) hoặc hàng chờ duyệt. */
@@ -126,9 +137,27 @@ export interface NewItem {
 export class LibApi {
   constructor(private call: CallApi = api) {}
 
-  async library(q = '', kind = ''): Promise<KhoItem[]> {
-    const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(kind ? { kind } : {}) }).toString();
+  async library(
+    q = '',
+    kind = '',
+    more: { grade?: string; topic?: string } = {},
+  ): Promise<KhoItem[]> {
+    const qs = new URLSearchParams({
+      ...(q ? { q } : {}),
+      ...(kind ? { kind } : {}),
+      ...(more.grade ? { grade: more.grade } : {}),
+      ...(more.topic ? { topic: more.topic } : {}),
+    }).toString();
     return must(await this.call<KhoItem[]>('GET', `/lib/library${qs ? `?${qs}` : ''}`));
+  }
+  async usage(id: string): Promise<ItemUsage> {
+    return must(await this.call<ItemUsage>('GET', `/lib/items/${enc(id)}/usage`));
+  }
+  async setInfo(
+    id: string,
+    v: { grade: string; topic: string; minutes: number | null; description: string },
+  ) {
+    must(await this.call('PATCH', `/lib/items/${enc(id)}/info`, v));
   }
   /** Mọi mục của mình (bài app và mục ngoài app), mọi trạng thái. */
   async mine(): Promise<MyItem[]> {

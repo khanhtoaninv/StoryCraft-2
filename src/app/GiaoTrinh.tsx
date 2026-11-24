@@ -4,6 +4,7 @@
 // khi cần); giáo viên, Điều hành xem. Mục bị gỡ khỏi thư viện thì lesson báo "Thiếu bài". Mỗi thay đổi ghi
 // cả giáo trình lên máy chủ.
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { ResourcePicker } from './ResourcePicker';
 import { newId } from '../core/ids';
 import {
   KIND_NAME,
@@ -39,6 +40,7 @@ export function GiaoTrinh() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [pickUnit, setPickUnit] = useState<number | null>(null);
   const latest = useRef(0);
   const chain = useRef<Promise<unknown>>(Promise.resolve());
   // Bảng 12.4: giáo trình do Học vụ quản (Admin thay khi cần); giáo viên, Điều hành chỉ xem.
@@ -450,7 +452,15 @@ export function GiaoTrinh() {
               </ol>
               {canEdit && (
                 <label className="acc-inline">
-                  <span className="acc-muted">Thêm bài</span>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="gt-pick"
+                    onClick={() => setPickUnit(ui)}
+                  >
+                    Chọn bài (tìm, xem trước)…
+                  </button>
+                  <span className="acc-muted">hoặc</span>
                   <select
                     className="ui-input"
                     aria-label={`Thêm bài vào ${u.name}`}
@@ -492,6 +502,21 @@ export function GiaoTrinh() {
             </div>
           ))}
         </section>
+      )}
+      {pickUnit !== null && cur && (
+        <ResourcePicker
+          title={`Thêm bài vào ${cur.units[pickUnit]?.name ?? 'unit'}`}
+          sources={['library']}
+          onClose={() => setPickUnit(null)}
+          onPick={(list) => {
+            const refs = list.map((p) => kho.find((k) => k.id === p.ref)?.originId ?? p.ref);
+            void setUnits(
+              cur.units.map((x, i) =>
+                i === pickUnit ? { ...x, lessons: [...x.lessons, ...refs] } : x,
+              ),
+            );
+          }}
+        />
       )}
     </Shell>
   );

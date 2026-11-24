@@ -1,0 +1,311 @@
+// Hành trình lớp, mục của buổi, ghi chú chuẩn bị, sản phẩm học sinh (sửa UX bốn vai phiên 47, đợt S1a, S1c,
+// S3; SPEC bản 3.1 §11, §16.0). Bài theo lộ trình vẫn tính từ giáo trình (`classPlan`); bảng `session_items`
+// chỉ giữ phần giáo viên thêm (bài thư viện, tài nguyên, tệp của lớp, link). Quyền: đọc theo `class.log`
+// (chủ nhiệm, Điều hành; người dạy thay chỉ buổi được phân); ghi theo `session.teach` qua `sessionIn`.
+import { okUrl } from '../../../src/core/workMatch';
+import { randomHex } from '../secret';
+import type { SchoolStore } from '../schoolDb';
+import type { Ctx, Handler } from './api';
+import { fail, str } from './http';
+import { classPlan, mySub, sessionIn, wholeClass } from './sessions';
+
+const now = () => Date.now();
+const ITEM_KINDS = ['lesson', 'item', 'file', 'link'] as const;
+type ItemKind = (typeof ITEM_KINDS)[number];
+const inList = (n: number) => Array.from({ length: n }, () => '?').join(',');
+
+export interface ItemRow {
+  id: string;
+  session_id: string;
+  kind: ItemKind;
+  ref: string;
+  title: string;
+  pos: number;
+  by: string;
+  at: number;
+}
+interface WorkRow {
+  id: string;
+  session_id: string;
+  student_id: string;
+  url: string;
+  note: string | null;
+  by: string;
+  at: number;
+}
+
+export const itemOut = (r: ItemRow) => ({
+  id: r.id,
+  kind: r.kind,
+  ref: r.ref,
+  title: r.title,
+  pos: r.pos,
+});
+
+/** Mục thêm của các buổi (theo thứ tự). */
+export async function itemsOf(store: SchoolStore, ids: string[]) {
+  if (!ids.length) return new Map<string, ItemRow[]>();
+  const rows = await store.all<ItemRow>(
+    `SELECT * FROM session_items WHERE session_id IN (${inList(ids.length)}) ORDER BY pos, at`,
+    ids,
+  );
+  const m = new Map<string, ItemRow[]>();
+  for (const r of rows) m.set(r.session_id, [...(m.get(r.session_id) ?? []), r]);
+  return m;
+}
+
+async function rosterSize(store: SchoolStore, classId: string) {
+  return (
+    (
+      await store.first<{ n: number }>(
+        `SELECT count(*) AS n FROM student_classes k JOIN students s ON s.id = k.student_id
+         WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active'`,
+        [classId],
+      )
+    )?.n ?? 0
+  );
+}
+
+/** Đọc mục cần thêm và kiểm nguồn: bài / tài nguyên thư viện đọc được, tệp của lớp, link http(s). */
+async function readItem(
+  c: Ctx,
+  classId: string,
+): Promise<{ kind: ItemKind; ref: string; title: string }> {
+  const kind = str(c.body.kind, 10) as ItemKind;
+  if (!ITEM_KINDS.includes(kind)) throw fail(400, 'kind', 'Loại mục không đúng.');
+  const ref = str(c.body.ref, 1000).trim();
+  let title = str(c.body.title, 200).trim();
+  if (kind === 'link') {
+    if (!okUrl(ref)) throw fail(400, 'link', 'Link phải bắt đầu bằng http:// hoặc https://');
+    return { kind, ref, title: title || ref };
+  }
+  if (kind === 'file') {
+    const f = await c.db!.first<{ title: string }>(
+      'SELECT title FROM class_files WHERE id = ? AND class_id = ?',
+      [ref, classId],
+    );
+    if (!f) throw fail(404, 'file', 'Không có tệp này trong lớp.');
+    return { kind, ref, title: title || f.title };
+  }
+  const it = await c.env.SYS.prepare(
+    'SELECT id, title, kind, status, owner_id FROM library_items WHERE id = ? AND deleted_at IS NULL',
+  )
+    .bind(ref)
+    .first<{ id: string; title: string; kind: string; status: string; owner_id: string }>();
+  if (!it || (it.status !== 'approved' && it.owner_id !== c.user!.id))
+    throw fail(404, 'item', 'Không có mục này trong thư viện hoặc Của tôi.');
+  title = title || it.title;
+  return { kind: it.kind === 'course' ? 'lesson' : 'item', ref: it.id, title };
+}
+
+export const JOURNEY_H: Record<string, Handler> = {
+  /**
+   * Hành trình lớp (S1a): mọi buổi của lớp theo thời gian kèm lesson theo lộ trình, mục thêm, ghi chú chuẩn bị,
+   * kết quả (có mặt x/y, bài về nhà x/y, điểm TB buổi kiểm tra, số sản phẩm). Người dạy thay: buổi được phân.
+   */
+  classJourney: async (c) => {
+    const store = c.db!;
+    const cid = c.params.cid;
+    const whole = wholeClass(c, cid);
+    const plan = await classPlan(c, store, cid, (s) => whole || mySub(c, s));
+    const ids = plan.map((s) => s.id);
+    const items = await itemsOf(store, ids);
+    const q = inList(ids.length || 1);
+    const p = ids.length ? ids : [''];
+    const prep = await store.all<{ session_id: string; text: string; at: number }>(
+      `SELECT session_id, text, at FROM session_prep WHERE session_id IN (${q})`,
+      p,
+    );
+    const att = await store.all<{ session_id: string; came: number; n: number }>(
+      `SELECT session_id, sum(state IN ('present', 'late')) AS came, count(*) AS n FROM attendance
+       WHERE session_id IN (${q}) GROUP BY session_id`,
+      p,
+    );
+    const hw = await store.all<{ session_id: string; done: number; n: number }>(
+      `SELECT session_id, sum(state = 'done') AS done, count(*) AS n FROM homework_results
+       WHERE session_id IN (${q}) GROUP BY session_id`,
+      p,
+    );
+    const sc = await store.all<{ session_id: string; avg: number | null }>(
+      `SELECT session_id, avg(score * 10.0 / max) AS avg FROM exam_scores
+       WHERE session_id IN (${q}) AND score IS NOT NULL AND max > 0 GROUP BY session_id`,
+      p,
+    );
+    const works = await store.all<{ session_id: string; n: number }>(
+      `SELECT session_id, count(*) AS n FROM student_works WHERE session_id IN (${q}) GROUP BY session_id`,
+      p,
+    );
+    const size = await rosterSize(store, cid);
+    return {
+      now: now(),
+      students: size,
+      sessions: plan.map((s) => {
+        const a = att.find((x) => x.session_id === s.id);
+        const h = hw.find((x) => x.session_id === s.id);
+        const e = sc.find((x) => x.session_id === s.id);
+        return {
+          ...s,
+          items: (items.get(s.id) ?? []).map(itemOut),
+          prep: prep.find((x) => x.session_id === s.id)?.text ?? '',
+          result:
+            s.status === 'done' || s.status === 'live'
+              ? {
+                  came: a?.came ?? 0,
+                  marked: a?.n ?? 0,
+                  students: size,
+                  hwDone: h?.done ?? 0,
+                  hwTotal: h?.n ?? 0,
+                  avg10: e?.avg != null ? Math.round(e.avg * 10) / 10 : null,
+                  works: works.find((x) => x.session_id === s.id)?.n ?? 0,
+                }
+              : null,
+        };
+      }),
+    };
+  },
+
+  /** Thêm một mục vào buổi (bài thư viện, tài nguyên, tệp của lớp, link). */
+  sessionItemAdd: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
+    const it = await readItem(c, s.class_id!);
+    const n = await c.db!.first<{ n: number; m: number | null }>(
+      'SELECT count(*) AS n, max(pos) AS m FROM session_items WHERE session_id = ?',
+      [s.id],
+    );
+    if ((n?.n ?? 0) >= 30) throw fail(400, 'items', 'Mỗi buổi tối đa 30 mục.');
+    const row: ItemRow = {
+      id: `si_${randomHex(6)}`,
+      session_id: s.id,
+      ...it,
+      pos: (n?.m ?? -1) + 1,
+      by: c.user!.id,
+      at: now(),
+    };
+    await c.db!.run(
+      'INSERT INTO session_items (id, session_id, kind, ref, title, pos, by, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [row.id, row.session_id, row.kind, row.ref, row.title, row.pos, row.by, row.at],
+    );
+    return itemOut(row);
+  },
+
+  /** Sắp lại thứ tự mục của buổi: `order` = mã mục theo thứ tự mới. */
+  sessionItemsOrder: async (c) => {
+    const s = await sessionIn(c);
+    const order = Array.isArray(c.body.order) ? c.body.order.map((x) => str(x, 64)) : [];
+    await c.db!.batch(
+      order.map((id, i) => ({
+        sql: 'UPDATE session_items SET pos = ? WHERE id = ? AND session_id = ?',
+        params: [i, id, s.id],
+      })),
+    );
+    return { ok: true };
+  },
+
+  /** Bỏ một mục khỏi buổi (giao diện hỏi xác nhận trước). */
+  sessionItemDelete: async (c) => {
+    const s = await sessionIn(c);
+    const n = await c.db!.run('DELETE FROM session_items WHERE id = ? AND session_id = ?', [
+      c.params.itid,
+      s.id,
+    ]);
+    if (!n) throw fail(404, 'item', 'Không có mục này.');
+    return { ok: true };
+  },
+
+  /** Ghi chú chuẩn bị của buổi (ghi đè; trống = xóa). */
+  sessionPrepPut: async (c) => {
+    const s = await sessionIn(c);
+    const text = str(c.body.text, 4000).trim();
+    if (!text) await c.db!.run('DELETE FROM session_prep WHERE session_id = ?', [s.id]);
+    else
+      await c.db!.run(
+        `INSERT INTO session_prep (session_id, text, by, at) VALUES (?, ?, ?, ?)
+         ON CONFLICT (session_id) DO UPDATE SET text = excluded.text, by = excluded.by, at = excluded.at`,
+        [s.id, text, c.user!.id, now()],
+      );
+    return { ok: true };
+  },
+
+  /** Mục đang chiếu (S1c, thanh buổi): màn chờ học sinh hiện tên. */
+  sessionCurrent: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status !== 'live') throw fail(409, 'status', 'Buổi không đang dạy.');
+    await c.db!.run('UPDATE sessions SET current_title = ? WHERE id = ?', [
+      str(c.body.title, 200) || null,
+      s.id,
+    ]);
+    return { ok: true };
+  },
+
+  /** Số học sinh đã vào buổi (S1c, thanh buổi). */
+  sessionJoined: async (c) => {
+    const s = await sessionIn(c);
+    const r = await c.db!.first<{ n: number }>(
+      "SELECT count(*) AS n FROM attendance WHERE session_id = ? AND by = 'self'",
+      [s.id],
+    );
+    return { joined: r?.n ?? 0, status: s.status };
+  },
+
+  /** Sản phẩm học sinh của buổi (S3): danh sách kèm tên em. */
+  sessionWorks: async (c) => {
+    const s = await sessionIn(c);
+    const rows = await c.db!.all<WorkRow & { name: string }>(
+      `SELECT w.*, s.display_name AS name FROM student_works w JOIN students s ON s.id = w.student_id
+       WHERE w.session_id = ? ORDER BY s.display_name, w.at`,
+      [s.id],
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      studentId: r.student_id,
+      name: r.name,
+      url: r.url,
+      note: r.note,
+      self: r.by === 'student',
+      at: r.at,
+    }));
+  },
+
+  /** Thêm sản phẩm (giáo viên dán, đã khớp tên): `rows: [{ studentId, url, note? }]`. Buổi đang / đã dạy. */
+  sessionWorksAdd: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status !== 'live' && s.status !== 'done')
+      throw fail(409, 'status', 'Chỉ thêm sản phẩm cho buổi đang dạy hoặc đã dạy.');
+    const list = Array.isArray(c.body.rows) ? c.body.rows.slice(0, 200) : [];
+    if (!list.length) throw fail(400, 'rows', 'Chưa có dòng nào.');
+    const roster = new Set(
+      (
+        await c.db!.all<{ student_id: string }>(
+          'SELECT student_id FROM student_classes WHERE class_id = ?',
+          [s.class_id!],
+        )
+      ).map((r) => r.student_id),
+    );
+    const at = now();
+    const stmts = list.map((v) => {
+      const o = (v ?? {}) as Record<string, unknown>;
+      const sid = str(o.studentId, 64);
+      const url = str(o.url, 1000).trim();
+      if (!roster.has(sid)) throw fail(400, 'student', 'Có dòng chưa chọn học sinh của lớp.');
+      if (!okUrl(url)) throw fail(400, 'link', 'Link phải bắt đầu bằng http:// hoặc https://');
+      return {
+        sql: 'INSERT INTO student_works (id, session_id, student_id, url, note, by, at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        params: [`sw_${randomHex(6)}`, s.id, sid, url, str(o.note, 300) || null, c.user!.id, at],
+      };
+    });
+    await c.db!.batch(stmts);
+    return { ok: true, added: stmts.length };
+  },
+
+  /** Bỏ một sản phẩm (giao diện hỏi xác nhận). */
+  sessionWorkDelete: async (c) => {
+    const s = await sessionIn(c);
+    const n = await c.db!.run('DELETE FROM student_works WHERE id = ? AND session_id = ?', [
+      c.params.wid,
+      s.id,
+    ]);
+    if (!n) throw fail(404, 'work', 'Không có sản phẩm này.');
+    return { ok: true };
+  },
+};

@@ -25,6 +25,8 @@ import {
   type Tone,
 } from './OpsKit';
 import { Qr } from './PrintCards';
+import type { JourneySession } from './journeyTypes';
+import { SessionPrep } from './SessionPrep';
 
 interface Row {
   studentId: string;
@@ -339,6 +341,18 @@ export function SessionPanel({
               </div>
             )}
           </section>
+          {s.status !== 'cancelled' && (
+            <SessionPrep
+              key={s.id}
+              sid={sid}
+              cid={cid}
+              base={base}
+              items={(s as JourneySession).items ?? []}
+              prep={(s as JourneySession).prep ?? ''}
+              editable={canTeach}
+              onChange={onChange}
+            />
+          )}
           {manage &&
             (s.status === 'planned' || s.status === 'cancelled' || s.status === 'live') && (
               <section className="acc-card">
