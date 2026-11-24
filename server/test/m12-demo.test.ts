@@ -24,10 +24,10 @@ beforeAll(async () => {
 afterAll(() => srv?.stop());
 
 describe('dữ liệu demo theo tình huống', () => {
-  it('liệt kê 5 bước', async () => {
+  it('liệt kê 6 bước (bước 6: diễn tập)', async () => {
     const r = await dev().get('/dev/demo');
     expect(r.status).toBe(200);
-    expect(r.data.steps.map((s: any) => s.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(r.data.steps.map((s: any) => s.step)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(r.data.accounts.map((a: any) => a.email)).toContain('gv.lan@demo.local');
     expect(r.data.password).toBe('matkhau123');
     expect((await run(0)).status).toBe(500);
@@ -99,12 +99,25 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(r.status, r.text).toBe(200);
     expect(r.data.classes).toHaveLength(3);
     const c = r.data.counts;
-    expect(c.sessionsDone).toBe(12);
+    // S0: mọi buổi đã qua (3 tuần) đã dạy, trừ buổi gần nhất của 3A (để thử ghi sổ bù).
+    expect(c.sessionsDone).toBeGreaterThanOrEqual(15);
     expect(c.sessionsPlanned).toBeGreaterThan(20);
     expect(c.sessionsLive).toBe(0);
-    expect(c.attendance).toBe(5 * 8 + 4 * 8 + 3 * 8);
+    expect(c.attendance).toBe(c.sessionsDone * 8);
     expect(c.results).toBeGreaterThan(200);
     expect(c.points).toBeGreaterThan(70);
+  });
+
+  it('bước 5: lớp 3A có một buổi đã qua chưa ghi sổ; ghi bù được', async () => {
+    const gv = await login(srv, 'gv.lan@demo.local');
+    const week = (await gv.get('/me/week')).data;
+    const old = week.pending.find((s: any) => s.className === '3A' && s.status === 'planned');
+    expect(old).toBeTruthy();
+    const r = await gv.post(`/schools/${SID}/classes/${old.classId}/sessions/${old.id}/late`, {});
+    expect(r.status, r.text).toBe(200);
+    const j = (await gv.get(`/schools/${SID}/classes/${old.classId}/journey`)).data;
+    const s = j.sessions.find((x: any) => x.id === old.id);
+    expect([s.status, s.late]).toEqual(['done', true]);
   });
 
   it('giáo viên mở buổi kế tiếp, nhận mã vào buổi', async () => {
@@ -126,5 +139,13 @@ describe('dữ liệu demo theo tình huống', () => {
     // Tài khoản và trường của dữ liệu thử vẫn còn.
     const gvA = await login(srv, seed.data.schools[0].users.teacher);
     expect((await gvA.get('/schools')).data.map((s: any) => s.id)).toContain('thu-a');
+  });
+
+  it('bước 6 (diễn tập): trường có người, chưa có lớp; 8 bài chờ duyệt', async () => {
+    const r = await run(6);
+    expect(r.status, r.text).toBe(200);
+    expect(r.data.counts.classes).toBe(0);
+    const hv = await login(srv, 'hocvu@demo.local');
+    expect((await hv.get('/lib/queue')).data).toHaveLength(8);
   });
 });

@@ -1,6 +1,6 @@
 # Đề xuất: kế hoạch sửa UI/UX theo bốn vai (bản 2, phiên 47, 24/11/2026)
 
-Trạng thái: **đã duyệt bản 2 (24/11/2026)**: mục tiêu và phạm vi, thêm S5 và tách đợt, học sinh tự gửi link (S3 mục 4), thứ tự S0 → S5. Bản 1 (chẩn đoán, đợt S0–S4, đề nghị sửa đặc tả) đã được duyệt hướng và đã áp vào SPEC bản 3.1. Bản 2 viết lại thành kế hoạch thực hiện chi tiết, đo bằng kịch bản trải nghiệm thay vì danh sách tính năng.
+Trạng thái: **đã code cả 9 đợt ở `0.12.17` (chưa chạy test)**; **đã duyệt bản 2 (24/11/2026)**: mục tiêu và phạm vi, thêm S5 và tách đợt, học sinh tự gửi link (S3 mục 4), thứ tự S0 → S5. Bản 1 (chẩn đoán, đợt S0–S4, đề nghị sửa đặc tả) đã được duyệt hướng và đã áp vào SPEC bản 3.1. Bản 2 viết lại thành kế hoạch thực hiện chi tiết, đo bằng kịch bản trải nghiệm thay vì danh sách tính năng.
 
 Báo cáo đánh giá gốc (bản `0.12.16`, demo bước 5): Giáo viên 4.4 · Điều hành 5.5 · Học vụ 4.8 · Admin 3.1 (đường link ở bản 1, xem lịch sử git).
 

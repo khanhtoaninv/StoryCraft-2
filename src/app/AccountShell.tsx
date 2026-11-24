@@ -7,6 +7,7 @@ import { useAccount } from './accountState';
 import { AccountBar } from './AccountBar';
 import { go, homeOf } from './accountRoutes';
 import { activeHref, navOf, opsSchoolOf } from './opsNav';
+import { RehearsalGuide } from './RehearsalGuide';
 import './ops.css';
 import './account.css';
 
@@ -98,6 +99,7 @@ export function Shell({
           </div>
           {actions && <div className="acc-row">{actions}</div>}
         </div>
+        {me && <RehearsalGuide me={me} />}
         {children}
       </main>
     </div>

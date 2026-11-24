@@ -38,7 +38,12 @@ export const DEMO_STEPS = [
   {
     step: 5,
     title: 'Đã dạy vài buổi, có kết quả',
-    note: 'Các buổi đầu đã dạy xong: điểm danh, điểm, kết quả từng học sinh. Buổi sau còn chưa dạy.',
+    note: '3 tuần đã dạy (điểm danh, bài về nhà, điểm, ghi chú); lớp 3A có 1 buổi đã qua chưa ghi sổ; lớp 4A sắp hết bài. Buổi sau còn chưa dạy.',
+  },
+  {
+    step: 6,
+    title: 'Diễn tập học kỳ thu nhỏ (trường trống)',
+    note: 'Trường Hoa Sen có người (Học vụ, Điều hành, 4 giáo viên) nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã nộp chờ duyệt. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
   },
 ];
 
@@ -475,6 +480,26 @@ async function step5(env: V1Env) {
   }
 }
 
+/** S5: diễn tập: giáo viên đã soạn và nộp bài, chờ Học vụ duyệt; mọi thứ khác người dùng tự làm. */
+async function step6(env: V1Env) {
+  const authors: [Who, string, string[]][] = [
+    ['lan', 'starters', STARTERS.slice(0, 4)],
+    ['hoa', 'movers', MOVERS.slice(0, 4)],
+  ];
+  for (const [who, key, titles] of authors) {
+    const gv = await login(env, who);
+    for (let i = 0; i < titles.length; i++) {
+      const id = `c_demo_${key}${i + 1}`;
+      await putCourse(
+        gv,
+        id,
+        `${key === 'starters' ? 'Starters' : 'Movers'} ${i + 1}: ${titles[i]}`,
+      );
+      await gv.post(`/lib/items/${id}/submit`, { client: 'demo' });
+    }
+  }
+}
+
 /** Danh sách tài khoản của trạng thái sau bước `step` (để hiện cho người dùng đăng nhập). */
 function accountsAt(step: number) {
   const roleOf: Record<Who, string> = {
@@ -493,10 +518,12 @@ function accountsAt(step: number) {
 /** Xóa demo cũ rồi nạp tới bước `step` (1 đến 5). */
 export async function demoRun(env: V1Env, step: number) {
   if (!Number.isInteger(step) || step < 1 || step > DEMO_STEPS.length)
-    throw new Error('Bước demo phải từ 1 đến 5.');
+    throw new Error(`Bước demo phải từ 1 đến ${DEMO_STEPS.length}.`);
   await wipe(env);
-  const run = [step1, step2, step3, step4, step5];
-  for (let i = 0; i < step; i++) await run[i](env);
+  // Bước 1–5 nối tiếp nhau; bước 6 (diễn tập) chỉ có người và bài chờ duyệt.
+  const run =
+    step === 6 ? [step1, step2, step6] : [step1, step2, step3, step4, step5].slice(0, step);
+  for (const f of run) await f(env);
   const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
   const n = async (sql: string) => (await store.first<{ n: number }>(sql))?.n ?? 0;
   const counts = {
@@ -519,7 +546,7 @@ export async function demoRun(env: V1Env, step: number) {
     counts,
     accounts: accountsAt(step),
     classes:
-      step >= 3
+      step >= 3 && step <= 5
         ? CLASSES.map((k) => ({
             name: k.name,
             teacher: PEOPLE[k.teacher].email,

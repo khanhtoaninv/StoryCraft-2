@@ -4,14 +4,13 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành 3.0 (vai trò, thư viện, lớp, buổi, báo cáo, phụ đạo, quyết định đã chốt): `docs/MO-HINH-VAN-HANH.md` (bản chụp Claude Doc rev 25; `SPEC.md` thắng khi lệch).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.17` (sửa UX bốn vai S0 → S5 trong một lượt "code", **chưa chạy test**). `0.12.16`: (viết ca trình duyệt cho màn vận hành mới, `e2e/m12-van-hanh.spec.ts`; **chưa chạy test**). `0.12.15`: giao diện vận hành A–F, đã test (786/786, 118/118, 675/676; 1 ca chập chờn `m11-quan-tri` xóa lớp). `0.12.14`: bấm tài khoản demo là đăng nhập luôn (chưa chạy test). `0.12.13`: dữ liệu demo theo tình huống.
+- **Phiên bản app:** `0.12.17` (sửa UX bốn vai S0 → S5 trong một lượt "code", **chưa chạy test**). `0.12.16`: ca e2e `m12-van-hanh` (chưa chạy test). `0.12.15`: giao diện vận hành A–F, đã test (786/786, 118/118, 675/676).
 - **Test gần nhất `0.12.13` (phiên 47, sau gộp `main`; `0.12.14` chưa chạy test):** đơn vị 781/781, máy chủ 118/118 (gồm 8 ca demo), trình duyệt 676/676. Trước gộp có 2 ca chập chờn (chạy riêng đạt): `m2-editor` Ctrl C/V/D/X, `m12-lop-hoc-sinh` nhập học sinh từ tệp (theo dõi).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
-- **Việc gần nhất (phiên 47):** `0.12.15` code cả 6 đợt A–F của `docs/DE-XUAT-GIAO-DIEN-VAN-HANH.md` (ảnh phác `https://claude.ai/artifact/BiippwH6HgfgFtW8KTj6GC`): menu theo vai, bộ thành phần dữ liệu (`OpsKit.tsx`), hồ sơ học sinh, trang một lớp có tab, bảng điều khiển buổi trước/trong/sau (điểm danh sửa tay, bài về nhà, điểm, ghi chú), tổng quan trường, lập lớp 4 bước, lưới lớp × tuần, Hôm nay nâng cấp, Học vụ xem trước trong màn; API mới ở `server/src/v1/records.ts`. Chi tiết: `LICH-SU.md` "Đợt 0.12.15".
-- **Trước đó (phiên 45, "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11 (`sch/0007_m11_cleanup`, `sys/0006_m11_convert`, `server/src/v1/convert.ts`: `POST /sys/convert`, `npm run van-hanh -- chuyen`, sao lưu trước, chạy lại không chép hai lần); `docs/KIEM-TAY-MOC-12.md`. Chi tiết: `LICH-SU.md` "Đợt 0.12.8".
+- **Việc gần nhất (phiên 47):** `0.12.17` code cả 9 đợt S0–S5 của `docs/DE-XUAT-SUA-UX-BON-VAI.md` (Hành trình lớp, thẻ buổi, bộ chọn chung, một lối dạy, Hôm nay của Điều hành, dạy thay theo khoảng ngày, hàng loạt, lesson nhiều buổi, sản phẩm học sinh, Admin chi tiết, demo diễn tập); bảng mới `sch/0008`, `sys/0007`. Chi tiết: `LICH-SU.md` "Đợt 0.12.17". Trước đó `0.12.15` (giao diện vận hành A–F; `LICH-SU.md` "Đợt 0.12.15").
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chạy test `0.12.16`** (6 ca `m12-van-hanh`, rồi cả bộ trình duyệt). Sau đó theo kế hoạch đã duyệt `docs/DE-XUAT-SUA-UX-BON-VAI.md` bản 2 (mục tiêu: vận hành trọn học kỳ thu nhỏ qua 5 vai): **lệnh "code" kế tiếp làm đợt S0** (`0.12.17`), rồi S1a–c, S2a–b, S3 (có học sinh tự gửi link), S4, S5 diễn tập. Mỗi đợt: chạy test, đi thử kịch bản, chấm lại điểm, duyệt. `SPEC.md` bản 3.1.
+0. **Chạy test `0.12.17`** (đơn vị, máy chủ, trình duyệt toàn bộ; gồm `0.12.16` `m12-van-hanh` và 7 tệp e2e mới của S0–S5). Ca cũ có thể đỏ do đổi luồng (Lớp của tôi, tab Hành trình, địa chỉ gốc, Thư viện thẻ, Xóa lớp vào Cài đặt): sửa ca theo luồng mới. Rồi đi tay diễn tập (demo bước 6, thẻ "Hướng dẫn diễn tập"), chấm lại 4 vai (mục tiêu GV ≥ 7.5, ĐH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0), duyệt đoạn SPEC §15 "Admin chi tiết" (`LICH-SU.md` "Đợt 0.12.17").
 1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).
@@ -21,6 +20,7 @@
 7. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử 1–2 giáo viên; việc nền mốc 10 (xem tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; "Chuẩn hóa thông số khối"; `DocBlock` lồng K29, K32).
 
 ## Chờ duyệt
+- `0.12.17`: tự quyết và đề nghị sửa `SPEC.md` §15 "Admin chi tiết", §11 (lesson nhiều buổi), §9 (Sắp có) ở `LICH-SU.md` "Đợt 0.12.17".
 - `0.12.15`: tự quyết và đề nghị sửa `SPEC.md` §9, §15 (màu trạng thái, khung màn vận hành) ở `LICH-SU.md` "Đợt 0.12.15". Để sau: Phụ đạo (mốc 16), cảnh báo sớm / báo cáo (mốc 15), Admin chi tiết, bản điện thoại các màn khác.
 - Tự quyết `0.12.1`–`0.12.8` (hỏi khi duyệt mốc 12), gồm: Học vụ / Admin gỡ bài thì giải phóng khóa soạn còn sót của chủ bài; lesson của buổi tính khi xem, ghi cố định khi bắt đầu; mã nhánh giữ nguyên; trang đầu theo vai; Storyline mốc 11 vào thư viện chung ở dạng đã duyệt.
 - Ảnh phác 14 màn mốc 12: `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`.

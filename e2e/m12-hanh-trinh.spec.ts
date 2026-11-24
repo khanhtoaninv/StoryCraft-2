@@ -1,0 +1,65 @@
+// S1a, S1b (phiên 47): Hành trình lớp và thẻ buổi; mục của buổi qua bộ chọn chung (link, tài nguyên), ghi chú
+// chuẩn bị; quyền: giáo viên không phải của lớp không thêm được mục.
+/* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
+import { expect, test } from './fixtures';
+import { as, freshSchool, loginPage } from './m11Kit';
+import { sessionsOn } from './m12Ux';
+
+test('KB1a.1 Hành trình: tab đầu, buổi đã qua có kết quả, cuộn về tuần này', async ({ page }) => {
+  const s = await freshSchool(['An', 'Bình']);
+  const list = await sessionsOn(s, [-8, -1, 2]);
+  const gv = await as(s.teacher.email);
+  const base = `/schools/${s.sid}/classes/${s.classId}/sessions/${list[0].id}`;
+  await gv.post(`${base}/late`);
+  await gv.put(`${base}/records`, {
+    attendance: s.students.map((x) => ({ studentId: x.id, state: 'present' })),
+  });
+  await gv.dispose();
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await expect(page.getByTestId('class-journey')).toBeVisible();
+  await expect(page.getByTestId('journey-week')).toHaveCount(3);
+  const done = page.locator(`[data-testid="session-row"][data-id="${list[0].id}"]`);
+  await expect(done.getByTestId('session-result')).toContainText('Có mặt 2/2');
+  await page.getByTestId('journey-only-open').check();
+  await expect(page.getByTestId('session-row')).toHaveCount(1);
+});
+
+test('KB1a.2 thẻ buổi chưa dạy: thêm link qua bộ chọn, ghi chú chuẩn bị → thẻ hiện đủ', async ({
+  page,
+}) => {
+  const s = await freshSchool(['An']);
+  const list = await sessionsOn(s, [2]);
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
+  await page.getByTestId('items-add').click();
+  await page.getByTestId('pick-src-link').click();
+  await page.getByTestId('pick-link-url').fill('https://www.youtube.com/watch?v=abc');
+  await page.getByRole('button', { name: 'Thêm link vào danh sách chọn' }).click();
+  await page.getByTestId('pick-done').click();
+  await expect(page.getByTestId('item-row')).toHaveCount(1);
+  await page.getByTestId('prep-note').fill('In 10 phiếu');
+  await page.getByTestId('prep-note').blur();
+  await page.getByRole('button', { name: 'Đóng' }).first().click();
+  const card = page.locator(`[data-testid="session-row"][data-id="${list[0].id}"]`);
+  await expect(card.getByTestId('session-items')).toContainText('youtube');
+  await expect(card).toContainText('In 10 phiếu');
+});
+
+test('quyền: giáo viên không phải của lớp không thêm được mục vào buổi', async () => {
+  const a = await freshSchool();
+  const list = await sessionsOn(a, [2]);
+  const b = await freshSchool();
+  const other = await as(b.teacher.email);
+  expect(
+    await other.status(
+      'POST',
+      `/schools/${a.sid}/classes/${a.classId}/sessions/${list[0].id}/items`,
+      {
+        kind: 'link',
+        ref: 'https://x.y',
+      },
+    ),
+  ).not.toBe(200);
+  await other.dispose();
+});

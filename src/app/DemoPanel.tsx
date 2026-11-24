@@ -4,6 +4,10 @@
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
+import { setRehearsal } from './RehearsalGuide';
+
+/** Bước "Demo tổng" (có sẵn 3 tuần đã dạy). Bước 6 là diễn tập (trường trống). */
+const TOTAL = 5;
 
 interface Step {
   step: number;
@@ -46,7 +50,12 @@ export function DemoPanel({
   const run = async (step: number) => {
     const s = steps[step - 1];
     const d = await confirmDialog({
-      title: step === steps.length ? 'Nạp dữ liệu Demo tổng?' : `Nạp demo bước ${step}?`,
+      title:
+        step === TOTAL
+          ? 'Nạp dữ liệu Demo tổng?'
+          : step === 6
+            ? 'Bắt đầu diễn tập học kỳ thu nhỏ?'
+            : `Nạp demo bước ${step}?`,
       body: `Xóa dữ liệu demo hiện có (tài khoản @demo.local, Trường Hoa Sen, bài và giáo trình demo) rồi nạp lại tới bước ${step}: ${s.title}. Dữ liệu khác không bị đụng tới.`,
       confirmLabel: 'Nạp',
     });
@@ -57,6 +66,8 @@ export function DemoPanel({
     if (!r.ok) return toast(r.message);
     setRes(r.data);
     setAccounts(r.data.accounts);
+    // S5: bước 6 (diễn tập) bật thẻ "Hướng dẫn diễn tập" ở mọi màn; bước khác tắt.
+    setRehearsal(step === 6);
     toast(`Đã nạp demo tới bước ${step}.`);
   };
   return (
@@ -70,11 +81,22 @@ export function DemoPanel({
           type="button"
           className="ui-btn ui-btn--primary"
           disabled={busy}
-          onClick={() => void run(steps.length)}
+          onClick={() => void run(TOTAL)}
           data-testid="demo-all"
         >
           Nạp dữ liệu Demo tổng
         </button>
+        {steps.length >= 6 && (
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={busy}
+            onClick={() => void run(6)}
+            data-testid="demo-rehearsal"
+          >
+            Diễn tập học kỳ thu nhỏ
+          </button>
+        )}
       </div>
       <div className="acc-row">
         <select
