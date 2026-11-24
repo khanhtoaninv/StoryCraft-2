@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.16: ca trình duyệt cho màn vận hành mới (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
+Sau khi chạy test 0.12.15 (đơn vị 786/786, máy chủ 118/118, trình duyệt 675/676), sửa 13 ca cũ theo màn mới và viết `e2e/m12-van-hanh.spec.ts` (6 ca): menu theo vai, tổng quan trường, lập lớp 4 bước, điểm danh trong ngăn buổi, hồ sơ học sinh + ghi chú chỉ thêm, lưới giao bài + học sinh của tôi. Không đổi mã app.
+- Dòng lịch sử: 0.12.16 · phiên 47 · ca trình duyệt màn vận hành (chưa chạy).
+
 ## Đợt 0.12.15: bộ giao diện vận hành đầy đủ, đợt A–F (phiên 47, 24/11/2026; lệnh "code tất cả các đợt"; ĐÃ CODE; CHƯA CHẠY TEST)
 Theo `docs/DE-XUAT-GIAO-DIEN-VAN-HANH.md` và ảnh phác 10 màn đã duyệt (`https://claude.ai/artifact/BiippwH6HgfgFtW8KTj6GC`). Người dùng "đồng ý hết" 6 điểm chốt: màu trạng thái; laptop là chính (Hôm nay, Trong buổi chạy được một cột); làm API + giao diện cho điểm danh sửa tay, ghi chú, điểm kiểm tra, bài về nhà, chuyên cần, điểm TB (chưa làm cảnh báo sớm tự tính, báo cáo mẫu, gửi phụ huynh, công cụ lớp học: hiện ô "Mốc 14–15/16" chưa bấm được); một số bản `0.12.15`, giữ trong mốc 12; giữ `data-testid` cũ chỗ dùng được; Phụ đạo, Admin chi tiết, `#/hoc`, bản điện thoại các màn khác để sau.
 - **A. Khung chung:** `Shell` có menu theo vai bên trái (`src/app/opsNav.ts`: Giảng dạy / Điều hành theo trường / Học vụ / Hệ thống / Cá nhân; tô mục đang mở; bộ chọn trường khi Điều hành nhiều trường; hẹp thì thành dải ngang), đường dẫn ngược, dòng phụ, nút góc phải; logo về trang đầu theo vai. `Denied` dùng chung có nút "Về trang đầu" và "Quay lại". Bộ thành phần `src/app/OpsKit.tsx` + `ops.css`: bảng dữ liệu (tìm không dấu, lọc, sắp cột, chọn nhiều + thanh thao tác, phân trang), huy hiệu trạng thái, ô số, thanh tiến độ, ảnh chữ cái, tab gạch chân, ngăn bên phải, trạng thái rỗng, ô "mốc sau", trường nhập có nhãn. Token mới `--ui-ok`, `--ui-okSoft`, `--ui-warningSoft` (sáng/tối).
