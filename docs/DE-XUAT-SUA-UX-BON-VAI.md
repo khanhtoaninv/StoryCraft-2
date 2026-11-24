@@ -1,6 +1,6 @@
 # Đề xuất: kế hoạch sửa UI/UX theo bốn vai (bản 2, phiên 47, 24/11/2026)
 
-Trạng thái: **chờ duyệt bản 2**. Bản 1 (chẩn đoán, đợt S0–S4, đề nghị sửa đặc tả) đã được duyệt hướng và đã áp vào SPEC bản 3.1. Bản 2 viết lại thành kế hoạch thực hiện chi tiết, đo bằng kịch bản trải nghiệm thay vì danh sách tính năng.
+Trạng thái: **đã duyệt bản 2 (24/11/2026)**: mục tiêu và phạm vi, thêm S5 và tách đợt, học sinh tự gửi link (S3 mục 4), thứ tự S0 → S5. Bản 1 (chẩn đoán, đợt S0–S4, đề nghị sửa đặc tả) đã được duyệt hướng và đã áp vào SPEC bản 3.1. Bản 2 viết lại thành kế hoạch thực hiện chi tiết, đo bằng kịch bản trải nghiệm thay vì danh sách tính năng.
 
 Báo cáo đánh giá gốc (bản `0.12.16`, demo bước 5): Giáo viên 4.4 · Điều hành 5.5 · Học vụ 4.8 · Admin 3.1 (đường link ở bản 1, xem lịch sử git).
 
@@ -175,7 +175,7 @@ Sau mỗi đợt: "chạy test" (đơn vị, máy chủ, trình duyệt toàn b�
 
 **Thao tác**
 - KB3.1 Cô Lan: buổi đã dạy → Sản phẩm học sinh → dán 5 dòng → 4 khớp, 1 sửa tay → lưu → hồ sơ em An có link.
-- KB3.2 (nếu duyệt mục 4) Học sinh: vào buổi → "Gửi sản phẩm" → dán link → giáo viên thấy ở thẻ buổi.
+- KB3.2 Học sinh: vào buổi → "Gửi sản phẩm" → dán link → giáo viên thấy ở thẻ buổi.
 
 **Kỹ thuật chính:** bảng `student_works` (buổi, học sinh, link, người thêm, lúc thêm); hàm khớp tên (đơn vị test); `SessionPanel.tsx`, `StudentProfile.tsx`, `LearnApp.tsx`.
 
@@ -215,7 +215,7 @@ Sau mỗi đợt: "chạy test" (đơn vị, máy chủ, trình duyệt toàn b�
 
 **Nghiệm thu:** e2e `m12-dien-tap.spec.ts` xanh; người dùng đi tay đủ 4 tuần; chấm lại cả 4 vai bằng cùng cách đã chấm ở phiên 47, mục tiêu GV ≥ 7.5, ĐH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0. Đạt thì trình duyệt mốc 12.
 
-## 3. Điểm cần người dùng quyết trước khi code
+## 3. Các điểm đã quyết (24/11/2026: đồng ý cả bốn điểm đầu; mục 4 duyệt khi tới S4)
 1. Mục tiêu chung ở mục 1 và phạm vi "mọi hoạt động" (đặc biệt: phần mốc 13–19 hiện ở "Sắp có").
 2. Có thêm đợt S5 (diễn tập) và tách S1, S2 thành a / b / c như trên.
 3. S3 mục 4: học sinh tự gửi link sản phẩm từ màn vào buổi.

@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch sửa UX bốn vai bản 2 (phiên 47, 24/11/2026; chỉ tài liệu, `version` giữ `0.12.16`)
+- `docs/DE-XUAT-SUA-UX-BON-VAI.md` viết lại thành kế hoạch chi tiết, đo bằng kịch bản trải nghiệm: mục tiêu chung "vận hành trọn học kỳ thu nhỏ 4 tuần qua 5 vai, không ngõ cụt"; phần mốc 13–19 gom về mục "Sắp có". Đợt: S0, S1a–c, S2a–b, S3, S4, S5 (diễn tập), bản dự kiến `0.12.17`–`0.12.25`.
+- Người dùng duyệt cả bốn điểm: mục tiêu và phạm vi; thêm S5, tách đợt; học sinh tự gửi link sản phẩm từ màn vào buổi; thứ tự S0 → S5.
+- **Đề nghị sửa đặc tả — ĐÃ ÁP:** SPEC §16.0 "Sản phẩm học sinh": học sinh tự gửi link từ màn vào buổi (thay câu "quyết sau"). Còn chờ: đoạn SPEC §15 "Admin chi tiết" trình khi tới S4.
+- Lịch sử: 24/11/2026 · phiên 47 · kế hoạch sửa UX bản 2 đã duyệt · `0.12.16`.
+
 ## Đợt đánh giá UI/UX bốn vai và sửa đặc tả bản 3.1 (phiên 47, 24/11/2026; chỉ tài liệu, không code, `version` giữ `0.12.16`)
 Đi thử bằng tài khoản demo từng vai (Giáo viên 4.4/10, Điều hành 5.5, Học vụ 4.8, Admin 3.1) rồi gom thành kế hoạch 5 đợt S0–S4 (`docs/DE-XUAT-SUA-UX-BON-VAI.md`; báo cáo: GV `https://claude.ai/artifact/93bwyCShJJaAu7Kw5oFDit`, ĐH `https://claude.ai/artifact/SYRpwq92LQygHzxe2sMeSw`, HV `https://claude.ai/artifact/QwvaTRsTQtY9VTrpF6i8HY`, Admin `https://claude.ai/artifact/MgTeLfNr84pyGyxTY53rQx`, kế hoạch `https://claude.ai/artifact/N7Mzze61aPLTEMUXs5qwyK`). Người dùng "đồng ý, gom thành kế hoạch" rồi "đồng ý cho sửa đặc tả"; đã sửa `SPEC.md` 3.0 → 3.1 và `KE-HOACH-DUNG.md` (xem "Đề nghị sửa đặc tả" bên dưới). Chưa duyệt riêng: thứ tự đợt S0–S4 và lệnh "code" cho S0.
 - Dòng lịch sử: 0.12.16 · phiên 47 · đánh giá bốn vai, kế hoạch sửa S0–S4, SPEC 3.1 · chỉ tài liệu.
