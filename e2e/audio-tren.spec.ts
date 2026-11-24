@@ -70,3 +70,42 @@ test('Audio đang phát: bảng điều khiển nằm trên khối đứng sau n
   });
   expect(topIsCtl).toBe(true);
 });
+
+test('Nút loa của khối Hình: rê chuột từ nút sang thanh thì thanh còn, bấm được Tạm dừng', async ({
+  page,
+}) => {
+  await editCourse(
+    page,
+    `d.library.a_tom = { name: 'tom.wav', type: 'audio', src: ${JSON.stringify(wav(20))} };`,
+  );
+  await addObjects(page, [
+    {
+      id: 'o_pic',
+      name: 'Hình',
+      x: 600,
+      y: 300,
+      w: 400,
+      h: 300,
+      img: { items: [{ kind: 'color', color: 'token:color.card' }] },
+      audios: ['asset:a_tom'],
+      config: { badgePos: 'tr' },
+    },
+  ]);
+  await page.getByTestId('preview-btn').click();
+  await expect(page.getByTestId('player')).toBeVisible();
+  const btn = frame(page).locator('[data-badge-btn="o_pic"]');
+  await btn.click();
+  await btn.hover();
+  const ctl = frame(page).getByTestId('audio-ctl');
+  await expect(ctl).toBeVisible();
+  const a = (await btn.boundingBox())!;
+  const b = (await ctl.boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 25 });
+  // Quá thời gian hẹn ẩn (120 ms) mà chuột vẫn nằm trên thanh: thanh phải còn.
+  await page.waitForTimeout(400);
+  await expect(ctl).toBeVisible();
+  const pause = frame(page).getByTestId('audio-pause');
+  await pause.click();
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+});
