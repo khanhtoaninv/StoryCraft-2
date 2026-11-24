@@ -203,6 +203,10 @@
 .acc-bad td {
   background: var(--ui-dangerSoft);
 }
+.acc-off td {
+  color: var(--ui-textMuted);
+  text-decoration: line-through;
+}
 .acc-bad__msg {
   color: var(--ui-danger);
 }

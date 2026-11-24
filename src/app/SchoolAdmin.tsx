@@ -2,6 +2,7 @@
 // học sinh của trường, nhập học sinh từ Excel, tài khoản (mời / nhập từ Excel), đặt lại PIN trong 2 lần
 // bấm, in thẻ đăng nhập. Mọi thao tác xóa đều hỏi (SPEC §8.8).
 import { ClassFiles } from './ClassFiles';
+import { ScheduleEditor, ScheduleImport, SessionList } from './ClassSchedule';
 import { libApi } from './ctx';
 import { ImportTab, StudentsTab } from './SchoolPeople';
 import type { Curriculum } from '../core/serverLib';
@@ -152,7 +153,10 @@ function SchoolAdminIn({ sid }: { sid: string }) {
       ) : tab === 'students' ? (
         <StudentsTab sid={sid} schoolName={school.data.name} />
       ) : tab === 'import' ? (
-        <ImportTab sid={sid} schoolName={school.data.name} />
+        <>
+          <ImportTab sid={sid} schoolName={school.data.name} />
+          <ScheduleImport sid={sid} />
+        </>
       ) : (
         <StaffTab sid={sid} />
       )}
@@ -795,6 +799,7 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
   const [one, setOne] = useState('');
   const [curricula, setCurricula] = useState<Curriculum[]>([]);
   const [pool, setPool] = useState<{ id: string; name: string; classes: string[] }[]>([]);
+  const [sessionsKey, setSessionsKey] = useState(0);
   const file = useRef<HTMLInputElement>(null);
   const cls = classes.data?.find((c) => c.id === cid);
   useEffect(() => {
@@ -1111,6 +1116,20 @@ function ClassPageIn({ sid, cid }: { sid: string; cid: string }) {
           )}
         </section>
       )}
+      <ScheduleEditor
+        sid={sid}
+        cid={cid}
+        disabled={archived}
+        onSaved={() => setSessionsKey((k) => k + 1)}
+      />
+      <SessionList
+        sid={sid}
+        cid={cid}
+        manage={!archived}
+        teach={false}
+        teachers={teacherList.map((m) => ({ id: m.id, name: m.name }))}
+        reloadKey={sessionsKey}
+      />
       <StudentTable sid={sid} schoolName={school.data.name} manage data={data} reload={list.load} />
       {!archived && (
         <div className="acc-row">

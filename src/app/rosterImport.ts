@@ -2,6 +2,7 @@
 // Trả bảng chữ; tìm cột theo dòng tiêu đề ("Họ tên", "Email", "Vai trò"). Số dòng giữ theo tệp để báo lỗi.
 
 import type { StudentRow } from '../core/rosterRules';
+import type { ScheduleFileRow } from '../core/schedule';
 
 export type Table = string[][];
 
@@ -143,6 +144,55 @@ export function studentRowsFrom(t: Table): {
   return { rows, lines, missing: [] };
 }
 
+/**
+ * Tệp lịch lớp (mốc 12 đợt 5): cột "Lớp", "Thứ", "Giờ", "Số phút", "Nhánh", "Hình thức", "Từ ngày", "Đến ngày".
+ * "Nhánh", "Hình thức" không bắt buộc. Cần dòng tiêu đề.
+ */
+export function scheduleRowsFrom(t: Table): {
+  rows: ScheduleFileRow[];
+  lines: number[];
+  missing: string[];
+} {
+  const h = t.findIndex((r) => !isBlank(r));
+  const need = ['Lớp', 'Thứ', 'Giờ', 'Số phút', 'Từ ngày', 'Đến ngày'];
+  if (h < 0) return { rows: [], lines: [], missing: need };
+  const col = {
+    className: findCol(t[h], ['lớp', 'class']),
+    // "Hình thức" cũng chứa chữ "thứ": cột thứ phải bắt đầu bằng "thứ".
+    weekday: t[h].findIndex((x) => /^(thứ|weekday)(\s|$)/.test(low(x))),
+    start: findCol(t[h], ['giờ', 'bắt đầu', 'start']),
+    minutes: findCol(t[h], ['số phút', 'phút', 'minutes']),
+    branch: findCol(t[h], ['nhánh', 'giáo trình', 'branch']),
+    mode: findCol(t[h], ['hình thức', 'mode']),
+    fromDate: findCol(t[h], ['từ ngày', 'from']),
+    toDate: findCol(t[h], ['đến ngày', 'until']),
+  };
+  const missing = need.filter(
+    (_, i) => [col.className, col.weekday, col.start, col.minutes, col.fromDate, col.toDate][i] < 0,
+  );
+  if (missing.length) return { rows: [], lines: [], missing };
+  const cell = (r: string[], i: number) => (i >= 0 ? (r[i] ?? '').trim() : '');
+  const rows: ScheduleFileRow[] = [];
+  const lines: number[] = [];
+  for (let i = h + 1; i < t.length; i++) {
+    if (isBlank(t[i])) continue;
+    rows.push({
+      className: cell(t[i], col.className),
+      weekday: cell(t[i], col.weekday),
+      start: cell(t[i], col.start),
+      minutes: cell(t[i], col.minutes),
+      branch: cell(t[i], col.branch),
+      mode: cell(t[i], col.mode),
+      fromDate: cell(t[i], col.fromDate),
+      toDate: cell(t[i], col.toDate),
+    });
+    lines.push(i + 1);
+  }
+  return { rows, lines, missing: [] };
+}
+
+export const SCHEDULE_TEMPLATE =
+  'Lớp;Thứ;Giờ;Số phút;Nhánh;Hình thức;Từ ngày;Đến ngày\n3A;2;08:00;90;;Tại lớp;01/09/2026;31/12/2026\n3A;5;08:00;90;;Trực tuyến;01/09/2026;31/12/2026\n';
 export const SCHOOL_STUDENT_TEMPLATE =
   'Họ tên;Ngày sinh;Phụ huynh;Điện thoại;Lớp\nNguyễn Văn An;12/03/2017;Nguyễn Thị Hoa;0900000000;\n';
 export const STUDENT_TEMPLATE = 'Họ tên\nNguyễn Văn An\nTrần Thị Bình\n';

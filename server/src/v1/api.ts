@@ -41,6 +41,7 @@ import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
+import { SESSION_H } from './sessions';
 import { LOGGED, matchPath, ROUTES, type RouteDef } from './routeList';
 
 export interface V1Env {
@@ -111,6 +112,10 @@ interface LiveRow {
   teacher_id: string;
   started_at: number;
   ended_at: number | null;
+  status: string;
+  substitute_id: string | null;
+  scheduled_at: number | null;
+  minutes: number;
 }
 
 export interface Ctx {
@@ -271,7 +276,11 @@ export async function teacherClasses(
   const rows = await store.all<{ id: string }>('SELECT id FROM classes WHERE homeroom_id = ?', [
     userId,
   ]);
-  return { homeroom: rows.map((r) => r.id), subs: [] };
+  const subs = await store.all<{ class_id: string }>(
+    "SELECT DISTINCT class_id FROM sessions WHERE substitute_id = ? AND status != 'cancelled' AND edit_until > ? AND class_id IS NOT NULL",
+    [userId, now()],
+  );
+  return { homeroom: rows.map((r) => r.id), subs: subs.map((r) => r.class_id) };
 }
 
 /** Quyền ngoài trường (đường `user`): vai toàn hệ thống của người gọi, không có vai theo trường. */
@@ -296,7 +305,7 @@ async function classOf(c: Ctx, cid: string): Promise<ClassRow> {
 }
 async function liveOf(store: SchoolStore, classId: string): Promise<LiveRow | null> {
   return store.first<LiveRow>(
-    'SELECT * FROM sessions WHERE class_id = ? AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1',
+    "SELECT * FROM sessions WHERE class_id = ? AND status = 'live' ORDER BY started_at DESC LIMIT 1",
     [classId],
   );
 }
@@ -343,7 +352,13 @@ async function createClass(
   env: V1Env,
   store: SchoolStore,
   schoolId: string,
-  v: { name: string; gradeId: string | null; year: string; code?: string; homeroom?: string | null },
+  v: {
+    name: string;
+    gradeId: string | null;
+    year: string;
+    code?: string;
+    homeroom?: string | null;
+  },
 ) {
   const id = `cls_${randomHex(6)}`;
   let code: string;
@@ -397,17 +412,32 @@ async function setBranches(c: Ctx, classId: string, list: unknown[]) {
     )
       .bind(...ids)
       .all<{ id: string }>();
-    if (have.results.length !== ids.length) throw fail(400, 'curricula', 'Có giáo trình không tồn tại.');
+    if (have.results.length !== ids.length)
+      throw fail(400, 'curricula', 'Có giáo trình không tồn tại.');
   }
   const def = Math.max(
     0,
     items.findIndex((x) => x.isDefault),
   );
+  // Mã nhánh giữ nguyên cho giáo trình đã có (lịch và buổi trỏ tới mã nhánh); giáo trình mới lấy mã chưa dùng.
+  const old = await db(c).all<{ branch_id: string; curriculum_id: string }>(
+    'SELECT branch_id, curriculum_id FROM class_curricula WHERE class_id = ?',
+    [classId],
+  );
+  const taken = new Set(old.map((o) => o.branch_id));
+  let n = 1;
+  const branchOf = (cid: string) => {
+    const had = old.find((o) => o.curriculum_id === cid);
+    if (had) return had.branch_id;
+    while (taken.has(`b${n}`)) n++;
+    taken.add(`b${n}`);
+    return `b${n}`;
+  };
   await db(c).batch([
     { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [classId] },
     ...items.map((x, i) => ({
       sql: 'INSERT INTO class_curricula (class_id, branch_id, curriculum_id, is_default) VALUES (?, ?, ?, ?)',
-      params: [classId, `b${i + 1}`, x.curriculumId, i === def ? 1 : 0],
+      params: [classId, branchOf(x.curriculumId), x.curriculumId, i === def ? 1 : 0],
     })),
   ]);
 }
@@ -926,7 +956,7 @@ const BASE_H: Record<string, Handler> = {
       is_default: number;
     }>('SELECT * FROM class_curricula ORDER BY class_id, branch_id');
     const live = await db(c).all<{ class_id: string }>(
-      'SELECT class_id FROM sessions WHERE ended_at IS NULL',
+      "SELECT class_id FROM sessions WHERE status = 'live'",
     );
     return rows.map((r) => ({
       id: r.id,
@@ -941,7 +971,11 @@ const BASE_H: Record<string, Handler> = {
       teachers: r.homeroom_id ? [r.homeroom_id] : [],
       curricula: branches
         .filter((b) => b.class_id === r.id)
-        .map((b) => ({ branchId: b.branch_id, curriculumId: b.curriculum_id, isDefault: b.is_default === 1 })),
+        .map((b) => ({
+          branchId: b.branch_id,
+          curriculumId: b.curriculum_id,
+          isDefault: b.is_default === 1,
+        })),
       live: live.some((l) => l.class_id === r.id),
     }));
   },
@@ -959,7 +993,11 @@ const BASE_H: Record<string, Handler> = {
     const made = await createClass(c.env, db(c), c.school!.id, { name, gradeId, year, homeroom });
     if (Array.isArray(c.body.curricula)) await setBranches(c, made.id, c.body.curricula);
     if (Array.isArray(c.body.studentIds))
-      await enroll(c, made.id, c.body.studentIds.map((v) => str(v, 64)));
+      await enroll(
+        c,
+        made.id,
+        c.body.studentIds.map((v) => str(v, 64)),
+      );
     return made;
   },
 
@@ -984,9 +1022,15 @@ const BASE_H: Record<string, Handler> = {
       { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM class_teachers WHERE class_id = ?', params: [cls.id] },
       {
-        sql: "UPDATE sessions SET ended_at = ?, end_reason = 'class-deleted' WHERE class_id = ? AND ended_at IS NULL",
+        sql: "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = 'class-deleted' WHERE class_id = ? AND status = 'live'",
         params: [now(), cls.id],
       },
+      // Buổi chưa dạy và lịch của lớp bỏ theo lớp; buổi đã dạy giữ (dữ liệu buổi).
+      {
+        sql: "DELETE FROM sessions WHERE class_id = ? AND status IN ('planned', 'cancelled')",
+        params: [cls.id],
+      },
+      { sql: 'DELETE FROM class_schedules WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM classes WHERE id = ?', params: [cls.id] },
     ]);
     await c.env.SYS.prepare('DELETE FROM join_codes WHERE code = ?').bind(cls.join_code).run();
@@ -1020,7 +1064,7 @@ const BASE_H: Record<string, Handler> = {
     ]);
     if (archived)
       await db(c).run(
-        "UPDATE sessions SET ended_at = ?, end_reason = 'class-archived' WHERE class_id = ? AND ended_at IS NULL",
+        "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = 'class-archived' WHERE class_id = ? AND status = 'live'",
         [now(), cls.id],
       );
     return { ok: true, status: archived ? 'archived' : 'open' };
@@ -1177,7 +1221,11 @@ const BASE_H: Record<string, Handler> = {
         others.map((o) => o.display_name),
       );
       if (errors.length)
-        throw fail(400, 'name', errors[0].message.replace('đã có trong lớp', 'đã có hồ sơ ở trường'));
+        throw fail(
+          400,
+          'name',
+          errors[0].message.replace('đã có trong lớp', 'đã có hồ sơ ở trường'),
+        );
     }
     const contact = { ...jsonOf(st.parent_contact), ...readContact(c.body.parentContact) };
     await db(c).run(
@@ -1246,7 +1294,9 @@ const BASE_H: Record<string, Handler> = {
       if (!byKey.has(k) && !fresh.has(k))
         fresh.set(k, { id: `st_${randomHex(6)}`, name: cleanName(r.name), row: r });
       else if (byKey.has(k) && !wants.some((w) => w.key === k)) reused++;
-      const cid = r.className ? classByName.get(cleanName(r.className).toLocaleLowerCase('vi')) : null;
+      const cid = r.className
+        ? classByName.get(cleanName(r.className).toLocaleLowerCase('vi'))
+        : null;
       if (cid) wants.push({ key: k, classId: cid });
     }
     const made = await newPins([...fresh.values()].map((f) => ({ id: f.id, name: f.name })));
@@ -1352,8 +1402,8 @@ const BASE_H: Record<string, Handler> = {
     const id = `ses_${randomHex(8)}`;
     const at = now();
     await db(c).run(
-      'INSERT INTO sessions (id, class_id, teacher_id, started_at) VALUES (?, ?, ?, ?)',
-      [id, cls.id, me(c).id, at],
+      "INSERT INTO sessions (id, class_id, teacher_id, started_at, scheduled_at, status) VALUES (?, ?, ?, ?, ?, 'live')",
+      [id, cls.id, me(c).id, at, at],
     );
     return { live: { sessionId: id, startedAt: at }, joinCode: cls.join_code };
   },
@@ -1361,7 +1411,7 @@ const BASE_H: Record<string, Handler> = {
   liveEnd: async (c) => {
     const cls = await classOf(c, c.params.cid);
     await db(c).run(
-      "UPDATE sessions SET ended_at = ?, end_reason = 'teacher' WHERE class_id = ? AND ended_at IS NULL",
+      "UPDATE sessions SET status = 'done', ended_at = ?, end_reason = 'teacher' WHERE class_id = ? AND status = 'live'",
       [now(), cls.id],
     );
     return { ok: true };
@@ -1448,7 +1498,7 @@ const BASE_H: Record<string, Handler> = {
     );
     if (!j) throw bad;
     const s = await store.first<LiveRow>('SELECT * FROM sessions WHERE id = ?', [j.session_id]);
-    if (!s || s.ended_at !== null) throw fail(410, 'ended', MSG.ended);
+    if (!s || s.status !== 'live') throw fail(410, 'ended', MSG.ended);
     const st = await store.first<StudentRow>('SELECT * FROM students WHERE id = ?', [j.student_id]);
     const cls = await store.first<ClassRow>('SELECT * FROM classes WHERE id = ?', [s.class_id]);
     if (!st || !cls) throw fail(410, 'ended', MSG.ended);
@@ -1514,6 +1564,7 @@ const H: Record<string, Handler> = {
   ...CURRICULUM_H,
   ...CONSENT_H,
   ...OPS_H,
+  ...SESSION_H,
 };
 
 async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {

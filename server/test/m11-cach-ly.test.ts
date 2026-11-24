@@ -57,6 +57,7 @@ function fill(path: string, s: SeedSchool) {
     .replace(':stid', s.students[0].id)
     .replace(':uid', s.userIds.teacher)
     .replace(':cuid', 'cu_khong_co')
+    .replace(':seid', 'ses_khong_co')
     .replace(':fid', made[s.id].fid);
 }
 /** Thân yêu cầu đủ hợp lệ để nếu thiếu kiểm quyền thì yêu cầu sẽ thật sự đổi dữ liệu. */

@@ -260,7 +260,8 @@ describe('hồ sơ học sinh theo trường', () => {
     ).toBe(400);
     await qt.call('PUT', `${S()}/classes/${k.id}/curricula`, { curricula: [c2.id] });
     cls = ((await qt.get(`${S()}/classes`)).data as any[]).find((x) => x.id === k.id);
-    expect(cls.curricula).toEqual([{ branchId: 'b1', curriculumId: c2.id, isDefault: true }]);
+    // Mã nhánh giữ nguyên khi bỏ nhánh khác (đợt 5: lịch và buổi trỏ tới mã nhánh).
+    expect(cls.curricula).toEqual([{ branchId: 'b2', curriculumId: c2.id, isDefault: true }]);
     const gv = await login(srv, A.users.teacher);
     expect(
       (await gv.call('PUT', `${S()}/classes/${k.id}/curricula`, { curricula: [] })).status,

@@ -2,6 +2,22 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.5: lịch, lộ trình, buổi tự sinh, dạy thay, bảng khung (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
+- `sch/0006_sessions.sql`: dựng lại `sessions` (`class_id`, `started_at` có thể trống; thêm `kind`, `status` planned / live / done / cancelled, `scheduled_at`, `minutes`, `schedule_id`, `branch_ids`, `lesson_ref`, `mode`, `meet_link`, `substitute_id`, `edit_until`, `is_exam`, `join_code`; buổi cũ chưa kết thúc → `live`, đã kết thúc → `done`); `class_schedules` (B5); bảng khung mốc 13–16: `session_students`, `attendance`, `student_notes`, `homework_results`, `exam_scores`, `reports`, `remedial_nominations`, `remedial_results`. `sys/0005_sessions.sql`: `report_templates`, `comment_snippets`, `join_codes.session_id`.
+- Luật thuần `src/core/schedule.ts`: giờ Việt Nam (UTC+7), sinh buổi từ lịch tuần lặp, sinh lại khi đổi lịch (P3), khớp lesson theo nhánh, buổi nghỉ thì bài sau dời, hạn dạy thay 3 ngày, đọc tệp lịch.
+- Máy chủ `server/src/v1/sessions.ts`: `classSchedules`, `classSchedulesPut` (ghi cả bộ lịch rồi sinh lại), `scheduleImport` (Excel: lớp, thứ, giờ, số phút, nhánh, hình thức, từ ngày, đến ngày), `classSessions` (kèm lesson đã khớp, tên bài), `sessionPatch` (lesson: theo lộ trình / ôn tập / kiểm tra / tự do / bài chọn; hình thức; link), `sessionCancel`, `sessionSubstitute`. Quyền B: `teacherClasses` trả lớp có buổi dạy thay còn hạn; giáo viên dạy thay chỉ thấy, sửa buổi mình được phân. Mở / kết thúc buổi tối giản ghi `status`. Đường dev: `session-shift` (đồng hồ giả), `school-tables`, `sys-tables`.
+- App `src/app/ClassSchedule.tsx`: trang lớp của Điều hành có "Lịch tuần" (thứ, giờ, số phút, nhánh, hình thức, từ ngày, đến ngày) và "Buổi học" (nghỉ có hỏi / khôi phục, chọn dạy thay); thẻ "Nhập từ Excel" có "Nhập lịch lớp từ Excel" (xem trước, lỗi theo dòng, tệp mẫu); "Lớp của tôi" có nút "Buổi học" (chủ nhiệm đổi lesson).
+- Kiểm: `src/core/schedule.test.ts`, `server/test/m12-lich.test.ts`, `e2e/m12-lich.spec.ts`. Kiểm cũ đổi: `m12-lop-hoc-sinh.test.ts` (mã nhánh giữ nguyên khi bỏ nhánh khác), `m11-cach-ly.test.ts` (tham số `:seid`).
+### Tự quyết (0.12.5; hỏi lại khi duyệt)
+- Lesson của buổi không lưu sẵn mà tính khi xem (luật thuần, cùng một kết quả ở máy chủ và app); chỉ ghi cố định khi buổi bắt đầu hoặc khi chủ nhiệm chọn tay. Lý do: nghỉ buổi, đổi lịch, đổi giáo trình thì mọi buổi sau tự dời, không phải sửa từng dòng.
+- Buổi mở tay (không theo lịch) cũng lấy lesson kế tiếp của nhánh mặc định.
+- Mã nhánh của lớp giữ nguyên khi thêm / bỏ giáo trình khác (trước đây đánh lại b1, b2…), vì lịch và buổi trỏ tới mã nhánh.
+- Thêm cột `sessions.schedule_id`, `minutes`, `join_code` (ngoài danh sách 12.2) để sinh lại buổi, tính hạn dạy thay, khớp lại mã buổi khi khôi phục.
+- "Buổi có dữ liệu" (không sinh lại) = có lesson chọn tay, dạy thay, link, danh sách riêng hoặc học sinh đã vào.
+- Nhập lịch từ Excel: lịch của các lớp có trong tệp được thay hẳn bằng lịch trong tệp; nhánh ghi bằng tên giáo trình của lớp.
+- Hủy buổi, phân công dạy thay là việc lập lịch: chỉ Điều hành. Đổi lesson, hình thức, link: chủ nhiệm và người dạy thay buổi đó. Lớp không có giờ múi khác: mọi giờ theo UTC+7.
+- Dòng lịch sử: 0.12.5 · phiên 45 · lịch, lộ trình, buổi tự sinh, dạy thay · chưa chạy test.
+
 ## Đợt 0.12.4: lớp và hồ sơ học sinh (phiên 44, 23/11/2026; lệnh "code đợt 1,2,3,4"; ĐÃ CODE; CHƯA CHẠY TEST)
 - `sch/0005_classes.sql`: `students` bỏ `class_id` (chép sang `student_classes`), thêm `parent_contact`, `profile`; `student_classes(student_id, class_id, from_at, to_at)`; `classes.homeroom_id` (lấy giáo viên đầu tiên của `class_teachers`), `classes.status` (`open` / `archived`); `class_curricula` (nhánh, mặc định).
 - Máy chủ: quyền L tính từ `classes.homeroom_id` mỗi yêu cầu (đổi chủ nhiệm mất quyền ngay); đường mới `classHomeroom`, `classCurricula`, `classArchive`, `schoolStudents`, `studentImport` (gộp dòng trùng họ tên + ngày sinh, kể cả với hồ sơ có sẵn; lớp không bắt buộc; lỗi một dòng không ghi gì), `studentGet` (ghi nhật ký; giáo viên chỉ thấy lớp của mình), `studentMove` (chuyển lớp giữ hồ sơ, PIN, dữ liệu buổi), `studentEnroll`; `studentsAdd` nhận thêm `studentIds` (một em nhiều lớp một PIN), trùng tên kiểm theo trường; lớp lưu trữ: mọi ghi 409, mã lớp không vào được, buổi đang mở kết thúc; xóa lớp giữ hồ sơ học sinh. Học sinh vào buổi, đồng ý, in thẻ đọc lớp qua `student_classes`. Dữ liệu thử: giáo viên `gv-*` chủ nhiệm 3A.

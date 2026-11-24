@@ -89,6 +89,33 @@ export const ROUTES: RouteDef[] = [
   d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'people.manage'),
   d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'people.manage'),
   d('studentPin', 'POST', '/schools/:sid/students/:stid/pin', 'school', 'students.pin'),
+  // Lịch lớp, buổi theo kế hoạch, dạy thay (mốc 12 đợt 5). Buổi nằm dưới lớp để kiểm quyền theo lớp; giáo
+  // viên dạy thay chỉ với buổi mình được phân (kiểm thêm trong `sessions.ts`).
+  d('classSchedules', 'GET', '/schools/:sid/classes/:cid/schedules', 'school', 'class.log'),
+  d('classSchedulesPut', 'PUT', '/schools/:sid/classes/:cid/schedules', 'school', 'class.manage'),
+  d('scheduleImport', 'POST', '/schools/:sid/schedules/import', 'school', 'class.manage'),
+  d('classSessions', 'GET', '/schools/:sid/classes/:cid/sessions', 'school', 'class.log'),
+  d(
+    'sessionPatch',
+    'PATCH',
+    '/schools/:sid/classes/:cid/sessions/:seid',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionCancel',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/cancel',
+    'school',
+    'class.manage',
+  ),
+  d(
+    'sessionSubstitute',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/substitute',
+    'school',
+    'class.manage',
+  ),
   d('myClasses', 'GET', '/schools/:sid/my-classes', 'school', 'school.read'),
   d('liveGet', 'GET', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
   d('liveOpen', 'POST', '/schools/:sid/classes/:cid/live', 'school', 'session.teach'),
@@ -156,6 +183,9 @@ export const ROUTES: RouteDef[] = [
   d('devUser', 'GET', '/dev/user', 'dev'),
   d('devMigrations', 'GET', '/dev/migrations', 'dev'),
   d('devUnlock', 'POST', '/dev/unlock', 'dev'),
+  d('devSessionShift', 'POST', '/dev/session-shift', 'dev'),
+  d('devSchoolTables', 'GET', '/dev/school-tables', 'dev'),
+  d('devSysTables', 'GET', '/dev/sys-tables', 'dev'),
 ];
 
 /**

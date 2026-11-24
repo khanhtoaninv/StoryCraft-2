@@ -1,0 +1,110 @@
+// Mốc 12 đợt 5: lịch lớp, buổi tự sinh, buổi nghỉ, dạy thay, nhập lịch từ Excel (SPEC §11.4 bản 3.0).
+// Điều hành lập lịch ở trang lớp → buổi theo kế hoạch hiện ngay; cho nghỉ một buổi (hỏi) → ghi "Nghỉ";
+// phân công dạy thay; chủ nhiệm thấy buổi ở "Lớp của tôi" và đổi lesson (ôn tập).
+/* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
+import { expect, test } from './fixtures';
+import { as, freshSchool, loginPage } from './m11Kit';
+
+const later = (days: number) => {
+  const d = new Date(Date.now() + 7 * 3_600_000 + days * 86_400_000);
+  return d.toISOString().slice(0, 10);
+};
+
+test('Điều hành lập lịch tuần ở trang lớp → sinh buổi; cho nghỉ một buổi (hỏi); phân công dạy thay', async ({
+  page,
+}) => {
+  const s = await freshSchool(['Hà An']);
+  await loginPage(page, s.admin.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  const sch = page.getByTestId('class-schedule');
+  await sch.getByRole('button', { name: 'Thêm dòng lịch' }).click();
+  await sch.getByLabel('Thứ').selectOption({ label: 'Thứ 4' });
+  await sch.getByLabel('Giờ').fill('17:30');
+  await sch.getByLabel('Từ ngày').fill(later(1));
+  await sch.getByLabel('Đến ngày').fill(later(28));
+  await page.getByTestId('schedule-save').click();
+  const rows = page.getByTestId('session-row');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toContainText('Thứ 4');
+  await expect(rows.first()).toContainText('17:30');
+  await expect(rows.first()).toContainText('Theo kế hoạch');
+  // Nghỉ buổi đầu: hỏi trước, ghi "Nghỉ", khôi phục được.
+  await rows.first().getByRole('button', { name: 'Nghỉ…' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('dời sang buổi kế tiếp');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Nghỉ buổi này' }).click();
+  await expect(rows.first()).toHaveAttribute('data-status', 'cancelled');
+  await expect(rows.first()).toContainText('Nghỉ');
+  await rows.first().getByRole('button', { name: 'Khôi phục' }).click();
+  await expect(rows.first()).toHaveAttribute('data-status', 'planned');
+  // Dạy thay: chọn giáo viên của trường cho buổi thứ hai.
+  await rows.nth(1).getByLabel('Dạy thay').selectOption({ index: 1 });
+  await expect(rows.nth(1).getByLabel('Dạy thay')).toHaveValue(s.teacher.id);
+  const qt = await as(s.admin.email);
+  const list = (await qt.get(`/schools/${s.sid}/classes/${s.classId}/sessions`)) as any[];
+  expect(list[1].substituteId).toBe(s.teacher.id);
+  expect(list[1].editUntil).toBeGreaterThan(list[1].scheduledAt);
+  await qt.dispose();
+});
+
+test('chủ nhiệm xem buổi ở "Lớp của tôi" và đổi lesson thành ôn tập', async ({ page }) => {
+  const s = await freshSchool();
+  const qt = await as(s.admin.email);
+  await qt.put(`/schools/${s.sid}/classes/${s.classId}/schedules`, {
+    schedules: [
+      {
+        weekday: 6,
+        start: '09:00',
+        minutes: 60,
+        branchIds: [],
+        mode: 'remote',
+        fromDate: later(1),
+        toDate: later(14),
+      },
+    ],
+  });
+  await qt.dispose();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/lop');
+  await page.getByRole('button', { name: 'Buổi học' }).click();
+  const rows = page.getByTestId('session-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Trực tuyến');
+  await expect(rows.first()).toContainText('Lớp chưa có giáo trình');
+  await rows.first().getByLabel('Lesson của buổi').selectOption({ label: 'Ôn tập' });
+  await expect(rows.first().getByTestId('session-lesson')).toContainText('Ôn tập');
+  // Giáo viên không lập lịch, không cho nghỉ buổi.
+  await expect(page.getByRole('button', { name: 'Nghỉ…' })).toHaveCount(0);
+});
+
+test('nhập lịch lớp từ Excel: xem trước, dòng lỗi chặn lưu; lưu thì lớp có buổi', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  await loginPage(page, s.admin.email);
+  await page.goto(`/#/truong/${s.sid}`);
+  await page.getByRole('tab', { name: 'Nhập từ Excel' }).click();
+  const [d1, d2] = [later(1), later(14)].map((d) => d.split('-').reverse().join('/'));
+  await page.getByTestId('schedule-file').setInputFiles({
+    name: 'lich-loi.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      `Lớp;Thứ;Giờ;Số phút;Nhánh;Hình thức;Từ ngày;Đến ngày\n3A;9;08:00;90;;;${d1};${d2}\n`,
+    ),
+  });
+  await expect(page.getByTestId('schedule-preview')).toContainText('1 dòng lỗi');
+  await expect(page.getByTestId('schedule-import-save')).toBeDisabled();
+  await page.getByTestId('schedule-file').setInputFiles({
+    name: 'lich.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      `Lớp;Thứ;Giờ;Số phút;Nhánh;Hình thức;Từ ngày;Đến ngày\n3A;2;08:00;90;;Tại lớp;${d1};${d2}\n3A;CN;08:00;90;;Kết hợp;${d1};${d2}\n`,
+    ),
+  });
+  await page.getByTestId('schedule-import-save').click();
+  await expect(page.getByText(/Đã nhập lịch 1 lớp/)).toBeVisible();
+  const qt = await as(s.admin.email);
+  const list = (await qt.get(`/schools/${s.sid}/classes/${s.classId}/sessions`)) as any[];
+  // 14 ngày liền: đúng 2 Thứ 2 và 2 Chủ nhật.
+  expect(list).toHaveLength(4);
+  await qt.dispose();
+});
