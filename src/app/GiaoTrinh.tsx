@@ -49,7 +49,8 @@ export function GiaoTrinh() {
     void Promise.all([lib.curricula(), lib.library()]).then(
       ([cs, k]) => {
         setError(null);
-        setList(cs);
+        // Giáo trình vừa tạo trong lúc đang tải (tải chậm) vẫn giữ: gộp, không ghi đè.
+        setList((l) => [...cs, ...(l ?? []).filter((c) => !cs.some((x) => x.id === c.id))]);
         setKho(k);
         setOpenId((id) => id ?? cs[0]?.id ?? null);
       },

@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.9` (sửa hover thanh audio nút loa + làm ổn định ca `m2-editor`: đã code, CHƯA chạy test). Test gần nhất trên `0.12.8` (phiên 45): đơn vị 781/781, máy chủ 110/110 (sửa 2 ca lỗi của test mới), trình duyệt 673/674 (ca đỏ `m2-editor` "Ctrl C / V / D / X" chập chờn, chạy riêng 3/3 đạt).
+- **Phiên bản app:** `0.12.10` (`0.12.9`: sửa hover thanh audio nút loa + ổn định ca `m2-editor`; `0.12.10`: sửa mất giáo trình mới khi tải chậm). Test `0.12.9`: đơn vị 781/781, máy chủ 110/110, trình duyệt 674/675 (đỏ `m12-giao-trinh`, đã sửa ở `0.12.10`). Test gần nhất trên `0.12.8` (phiên 45): đơn vị 781/781, máy chủ 110/110 (sửa 2 ca lỗi của test mới), trình duyệt 673/674 (ca đỏ `m2-editor` "Ctrl C / V / D / X" chập chờn, chạy riêng 3/3 đạt).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
 - **Việc gần nhất (phiên 45, lệnh "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11:
   - `sch/0007_m11_cleanup`: giáo viên thứ hai của lớp (`class_teachers`) thành người dạy thay ở buổi cũ họ đã dạy; buổi cũ còn mở (không mã buổi) kết thúc; bỏ `class_teachers`, cột `classes.join_code`. `sys/0006_m11_convert`: bỏ mã lớp ở `join_codes`; bảng `m11_moves`, `m11_convert`.

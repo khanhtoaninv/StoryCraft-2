@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.10: sửa giáo trình mới tạo bị mất khi danh sách tải chậm (phiên 46, 24/11/2026; lệnh "code" sau điều tra ca đỏ; ĐÃ CODE; ĐÃ CHẠY CA MỚI; `tsc -b`, eslint, prettier sạch)
+- Bối cảnh: chạy test `0.12.9` thì `m12-giao-trinh.spec.ts:27` đỏ một lần (30 s); chạy 7 tệp `m12-*` song song lặp 3 lần thì đỏ lại (dòng 42, không thấy khung `gt`).
+- Nguyên nhân: `src/app/GiaoTrinh.tsx`: lần tải danh sách ban đầu `setList(cs)` ghi đè danh sách; giáo trình vừa tạo (`create`) trong lúc đang tải mà danh sách chụp trước khi tạo về muộn thì bị mất, `cur` null nên không vẽ `gt`.
+- Sửa: lần tải ban đầu gộp vào danh sách hiện có (giữ giáo trình mới tạo chưa có trong bản tải).
+- Kiểm: `e2e/m12-giao-trinh.spec.ts` ca mới "tạo giáo trình khi danh sách còn đang tải chậm" (giữ phản hồi `GET /curricula` 2,5 s sau khi chụp): đỏ khi bỏ bản sửa, xanh khi có. Nút "Giáo trình mới…" vẫn hiện trước khi tải xong (giữ nguyên).
+- Chưa rõ: lần đỏ 30 s ở dòng 39 (không thấy nút "Giáo trình mới…") có cùng gốc không; chưa tái hiện được.
+- Dòng lịch sử: 0.12.10 · phiên 46 · sửa mất giáo trình mới khi tải chậm.
+
 ## Đợt 0.12.9: sửa thanh điều khiển audio của nút loa không rê chuột vào được (phiên 46, 24/11/2026; lệnh "code"; ĐÃ CODE, CHƯA CHẠY TEST; `tsc -b`, eslint, prettier sạch)
 - Lỗi (người dùng báo, đã dựng lại bằng trình duyệt thật): nút loa của khối Hình / Text đang phát; chuột đi từ nút sang thanh thì thanh biến mất sau 120 ms, không bấm được Tạm dừng / Nghe lại / Script / thanh thời gian. Nguyên nhân: `pointerleave` gốc của nút hẹn giờ ẩn, còn `onPointerEnter` của React trên thanh (vẽ qua portal) chạy trước đó nên không hủy được hẹn giờ.
 - `src/lecture/AudioBadge.tsx` (`TopCtl`): thanh dùng `pointerenter` / `pointerleave` gốc; `leave` của nút bỏ qua khi chuột đi vào thanh, `leave` của thanh bỏ qua khi chuột quay lại nút.
