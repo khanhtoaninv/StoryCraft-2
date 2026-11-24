@@ -1,20 +1,17 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`.
+> Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành 3.0 (vai trò, thư viện, lớp, buổi, báo cáo, phụ đạo, quyết định đã chốt): `docs/MO-HINH-VAN-HANH.md` (bản chụp Claude Doc rev 25; `SPEC.md` thắng khi lệch).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.12` (thêm dữ liệu demo theo tình huống; gồm `0.12.11` bỏ `soan-*` khỏi `seed:server`). Test `0.12.12` (phiên 47): đơn vị 781/781, máy chủ 118/118 (gồm 8 ca demo), trình duyệt 674/676 (2 ca đỏ chạy riêng đều đạt: `m2-editor` "Ctrl C / V / D / X" chập chờn cũ, `m12-lop-hoc-sinh` "nhập học sinh từ tệp" chập chờn mới, theo dõi). Ca chập chờn cũ khác: `m12-giao-trinh`.
+- **Phiên bản app:** `0.12.13` (dữ liệu demo theo tình huống). `0.12.12`: bỏ `soan-*` khỏi `seed:server`. `0.12.11` (phiên 45): sửa nhiễu bảng tạm ở tệp kiểm `m2-editor`, ổn định `m12-giao-trinh`. Test: xem dòng "Test gần nhất" bên dưới.
+- **Test gần nhất `0.12.13` (phiên 47, sau gộp `main`):** đơn vị 781/781, máy chủ 118/118 (gồm 8 ca demo), trình duyệt 676/676. Trước gộp có 2 ca chập chờn (chạy riêng đạt): `m2-editor` Ctrl C/V/D/X, `m12-lop-hoc-sinh` nhập học sinh từ tệp (theo dõi).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
-- **Việc gần nhất (phiên 47):** `0.12.12` thêm **dữ liệu demo theo tình huống**: 5 bước (tổ chức mới, có trường và người, có lớp và học sinh, có bài giảng/giáo trình/lịch, đã dạy có kết quả). Nạp bằng `npm run demo -- buoc N` / `-- tong`, hoặc nút "Nạp dữ liệu Demo tổng" và danh sách chọn bước ở màn đăng nhập (chỉ khi `DEV_TOOLS=1`). Mỗi lần nạp xóa demo cũ (`@demo.local`, trường `demo-hoasen`) rồi dựng lại, không đụng `seed:server`. Mô tả: `docs/DEMO.md`. Code `server/src/v1/demo.ts`, `src/app/DemoPanel.tsx`, test `server/test/m12-demo.test.ts` (8 ca đạt). Trước đó `0.12.11`: bỏ `soan-a/b` khỏi `seed:server` (kiểm tự động vẫn có giáo viên hai nhờ `POST /dev/seed {second:true}`); doc kiểm tay Claude Docs `5XQLCVCFtF7iScswfDtRhT` dùng `gv-b` cho D2, D3, E3. Chi tiết: `LICH-SU.md` "Đợt 0.12.11", "Đợt 0.12.12".
-- **Trước đó (phiên 45, lệnh "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11:
-  - `sch/0007_m11_cleanup`: giáo viên thứ hai của lớp (`class_teachers`) thành người dạy thay ở buổi cũ họ đã dạy; buổi cũ còn mở (không mã buổi) kết thúc; bỏ `class_teachers`, cột `classes.join_code`. `sys/0006_m11_convert`: bỏ mã lớp ở `join_codes`; bảng `m11_moves`, `m11_convert`.
-  - `server/src/v1/convert.ts`: lệnh chuyển (Admin, `POST /sys/convert`; nút "Chuyển dữ liệu…" ở màn Hệ thống; `npm run van-hanh -- chuyen`): sao lưu trước, chép bài (Hoàn thành → thư viện chung, nháp → Của tôi), Storyline, giáo trình (lesson → tham chiếu dòng bài), mẫu, Take note lên `sys`; báo cáo số dòng trước / sau; chạy lại không chép lần hai.
-  - `docs/KIEM-TAY-MOC-12.md` (gồm phần nền mốc 11, C2).
-  - Đã đẩy và gộp `main` tới `6070975` (đợt 8 + sửa test).
+- **Việc gần nhất (phiên 47):** `0.12.13` thêm **dữ liệu demo theo tình huống**: 5 bước (tổ chức mới, có trường và người, có lớp và học sinh, có bài giảng/giáo trình/lịch, đã dạy có kết quả). Nạp bằng `npm run demo -- buoc N` / `-- tong`, hoặc nút "Nạp dữ liệu Demo tổng" và danh sách chọn bước ở màn đăng nhập (chỉ khi `DEV_TOOLS=1`). Mỗi lần nạp xóa demo cũ (`@demo.local`, trường `demo-hoasen`) rồi dựng lại, không đụng `seed:server`. Mô tả: `docs/DEMO.md`. Code `server/src/v1/demo.ts`, `src/app/DemoPanel.tsx`, test `server/test/m12-demo.test.ts` (8 ca đạt). Trước đó `0.12.12`: bỏ `soan-a/b` khỏi `seed:server` (kiểm tự động vẫn có giáo viên hai nhờ `POST /dev/seed {second:true}`); doc kiểm tay Claude Docs `5XQLCVCFtF7iScswfDtRhT` dùng `gv-b` cho D2, D3, E3. Chi tiết: `LICH-SU.md` "Đợt 0.12.12", "Đợt 0.12.13".
+- **Trước đó (phiên 45, "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11 (`sch/0007_m11_cleanup`, `sys/0006_m11_convert`, `server/src/v1/convert.ts`: `POST /sys/convert`, `npm run van-hanh -- chuyen`, sao lưu trước, chạy lại không chép hai lần); `docs/KIEM-TAY-MOC-12.md`. Chi tiết: `LICH-SU.md` "Đợt 0.12.8".
 
 ## Việc dở dang (bước kế tiếp)
-1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện; ca ca chập chờn `m2-editor` Ctrl C / V / D / X khi cả bộ chạy song song.
+1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).
 4. Bảng bài / mẫu / note / Storyline / giáo trình mốc 11 còn ở kho trường (chỉ đọc): bỏ ở mốc sau, khi đã chuyển trên máy chủ thật.
@@ -38,4 +35,4 @@
 - Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–46 chưa so rev (phiên 46 đọc doc nhưng không lấy được số rev).
 
 ## Git
-- Nhánh `claude/loving-allen-0eucoa`: đã đẩy; `main` gộp tới commit đóng phiên 46 (xem `git log -1 main`). Cây sạch.
+- Nhánh `claude/prepare-test-doc-milestone-11-5kka40` và `main` cùng gộp tới commit đóng phiên 45 (xem `git log -1 main`). Cây sạch.

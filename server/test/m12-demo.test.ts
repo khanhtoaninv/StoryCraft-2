@@ -1,4 +1,4 @@
-// Mốc 12, bản 0.12.12: dữ liệu demo theo tình huống (`POST /dev/demo { step }`). Thước đo:
+// Mốc 12, bản 0.12.13: dữ liệu demo theo tình huống (`POST /dev/demo { step }`). Thước đo:
 // - bước 1 chỉ có Admin; bước 2 có trường và người, chưa có lớp; bước 3 có lớp và học sinh;
 // - bước 4 có bài đã duyệt trong thư viện, giáo trình gán lớp, buổi theo lịch; bước 5 có buổi đã dạy,
 //   điểm danh và kết quả;

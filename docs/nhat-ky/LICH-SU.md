@@ -2,19 +2,27 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.12: dữ liệu demo theo tình huống (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE; ĐÃ CHẠY TEST: đơn vị 781/781, máy chủ 118/118, trình duyệt 674/676, 2 ca đỏ chạy riêng đạt; `tsc -b`, eslint, prettier sạch)
+## Đợt 0.12.13: dữ liệu demo theo tình huống (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE; ĐÃ CHẠY TEST sau gộp `main`: đơn vị 781/781, máy chủ 118/118, trình duyệt 676/676 (trước gộp 674/676, 2 ca chập chờn chạy riêng đạt); `tsc -b`, eslint, prettier sạch)
 - Yêu cầu: bộ dữ liệu demo giả lập theo tình huống để nạp dần từng bước mà trải nghiệm, kèm nút "Nạp dữ liệu Demo tổng" (một lần có hết). Người dùng đồng ý các mặc định đề xuất.
 - `server/src/v1/demo.ts` (mới): 5 bước cộng dồn: (1) chỉ Admin; (2) Trường Tiểu học Hoa Sen (`demo-hoasen`), Học vụ, Điều hành, 4 giáo viên; (3) khối 3 và 4, lớp 3A, 3B, 4A, mỗi lớp 8 học sinh với PIN cố định `1234`..`8901`, chủ nhiệm đã gán; (4) 12 bài đã duyệt trong thư viện (Starters, Movers), 1 bài chờ duyệt, 1 bài đang soạn, 2 giáo trình gán lớp, lịch 2 buổi mỗi tuần từ 3 tuần trước đến 10 tuần sau; (5) 5, 4, 3 buổi đầu của 3A, 3B, 4A đã dạy (qua API bắt đầu / kết thúc, rồi dời giờ về đúng khung), có điểm danh, điểm, kết quả từng câu.
 - Cách nạp: mô-đun đăng nhập từng vai và gọi chính `handleV1` (nên dữ liệu hợp lệ như người dùng làm thật); riêng điểm danh, điểm, kết quả ghi thẳng vào kho trường vì chưa có API. Mỗi lần nạp xóa demo cũ trước (người dùng `@demo.local`, bài của họ, giáo trình tiền tố `[Demo] `, trường `demo-hoasen`; kho trường xóa bằng `restore({})`), không đụng dữ liệu `seed:server`. Mật khẩu chung `matkhau123`.
 - Đường mới (chỉ `DEV_TOOLS=1`): `GET /dev/demo` (danh sách bước), `POST /dev/demo {step}`. Lệnh: `npm run demo` (liệt kê), `npm run demo -- buoc N`, `npm run demo -- tong`. Giao diện: `src/app/DemoPanel.tsx` ở màn đăng nhập (nút Demo tổng, danh sách chọn bước, hộp xác nhận, danh sách tài khoản bấm để điền ô đăng nhập); ẩn khi máy chủ không mở `/dev/demo`.
 - Phụ: `api.ts` xuất `createSchool`, `upsertUser`; `server/tsconfig.json` bật `resolveJsonModule` (nhập `docs/vi-du/course-mau.json` làm khung bài demo). Test `server/test/m12-demo.test.ts` (cổng 8816, 8 ca). Lần chạy đầu đỏ 4 ca do test dùng sai `GET /dev/school-tables` (chỉ trả tên cột) và đoán sai dạng trả về: thêm `counts` vào kết quả `POST /dev/demo`; đỏ 1 ca đơn vị do mã màu cứng `#666` trong `account.css` (đã bỏ). Ca trình duyệt đỏ khi chạy cả bộ nhưng đạt khi chạy riêng: `m2-editor` Ctrl C/V/D/X (cũ), `m12-lop-hoc-sinh` nhập học sinh từ tệp (mới, theo dõi).
 - Tự quyết: đưa lịch dạy vào bước 4 (cùng giáo trình) thay vì bước 3, vì lịch cần nhánh giáo trình của lớp; giáo viên thứ 4 (Phạm Quốc Nam) không chủ nhiệm để thử dạy thay.
-- Dòng lịch sử: 0.12.12 · phiên 47 · dữ liệu demo 5 bước, nút Demo tổng.
+- Đánh lại số bản khi gộp `main`: `main` đã có `0.12.11` khác (sửa nhiễu bảng tạm), nên "bỏ `soan-*`" thành `0.12.12`, demo thành `0.12.13`.
+- Dòng lịch sử: 0.12.13 · phiên 47 · dữ liệu demo 5 bước, nút Demo tổng.
 
-## Đợt 0.12.11: bỏ tài khoản `soan-*` khỏi dữ liệu thử (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE, CHƯA CHẠY TEST)
+## Đợt 0.12.12: bỏ tài khoản `soan-*` khỏi dữ liệu thử (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE, CHƯA CHẠY TEST)
 - `seed` (`server/src/v1/api.ts`): chỉ tạo `qt-*`, `gv-*`; giáo viên hai `soan-*` chỉ tạo khi `POST /dev/seed` có `{second:true}`. `server/test/v1Kit.ts` `seed()` luôn xin `second` nên kiểm máy chủ không đổi.
 - Sửa `docs/KIEM-TAY-MOC-12.md` (D2, D3, E3 dùng `gv-b`), `KIEM-TAY-MOC-11.md`, `VAN-HANH.md`.
-- Dòng lịch sử: 0.12.11 · phiên 47 · bỏ `soan-*` khỏi seed.
+- Dòng lịch sử: 0.12.12 · phiên 47 · bỏ `soan-*` khỏi seed.
+## Đợt 0.12.11: sửa ca `m2-editor` Ctrl C / V / D / X đỏ khi cả bộ chạy (phiên 45, 24/11/2026; lệnh "code sửa ca m2-editor"; ĐÃ CODE; chưa chạy cả bộ; chỉ sửa tệp kiểm)
+- Triệu chứng: ca đỏ ở lần chạy cả bộ `0.12.8` và `0.12.10`; đối tượng thứ hai sau Ctrl V là "Ảnh" ở (760, 390), không phải bản sao "A". Chạy riêng thì đạt.
+- Nguyên nhân (tái hiện được): bảng tạm của Chromium thuộc cả trình duyệt của worker. Ca `kiem-tay-4` L2 ghi một ảnh vào bảng tạm và để lại; ca `m2-editor` chạy sau trong cùng worker không cấp quyền ghi bảng tạm nên `writeText` của Ctrl C không ghi đè được dấu, `onPaste` thấy ảnh cũ và chèn thành "Ảnh". Mã app đúng (SPEC §8.6).
+- Sửa: `e2e/kiem-tay-4.spec.ts` thêm `test.afterEach` ghi chuỗi rỗng vào bảng tạm. Kiểm: `--workers=1` chạy L2 rồi ca Ctrl C / V: trước sửa đỏ, sau sửa đạt. Không đổi mã app; `version` `0.12.11`.
+- Tự quyết: dọn bảng tạm ở ca gây ra, không đổi mã app và không bắt các ca khác cấp quyền. Hỏi lại khi duyệt.
+- **Bổ sung (chạy test sau `0.12.11`):** `m2-editor` đạt; ca `m12-giao-trinh.spec.ts:27` đỏ một lần. Nguyên nhân: Học vụ dùng chung `sys.curricula` giữa các ca nên danh sách có giáo trình của ca khác (mỗi lần chạy để lại một dòng "Chậm …", chạy lặp thì dài hàng chục dòng), trang mở nhầm giáo trình đang mở sẵn; ca dài còn quá 30 s khi chạy song song. Sửa ở tệp kiểm: `openByName` (bấm thẻ theo tên rồi chờ), `test.afterEach` xóa giáo trình do ca tạo (`as().del` thêm vào `m11Kit.ts`), `test.setTimeout(90_000)` cho ca dài. Không đổi mã app. Kiểm: `m12-*` chạy 2 lần đều 21/21; cả bộ `0.12.11`: đơn vị 781/781, máy chủ 110/110, trình duyệt 676/676.
+- Dòng lịch sử: 0.12.11 · phiên 45 · sửa nhiễu bảng tạm giữa `kiem-tay-4` L2 và `m2-editor`, ổn định `m12-giao-trinh` · đơn vị 781/781, máy chủ 110/110, trình duyệt 676/676.
 
 ## Đợt 0.12.10: sửa giáo trình mới tạo bị mất khi danh sách tải chậm (phiên 46, 24/11/2026; lệnh "code" sau điều tra ca đỏ; ĐÃ CODE; ĐÃ CHẠY TEST: máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần đầu đỏ 1 ca chưa rõ tên, chạy lại đạt); `tsc -b`, eslint, prettier sạch)
 - Bối cảnh: chạy test `0.12.9` thì `m12-giao-trinh.spec.ts:27` đỏ một lần (30 s); chạy 7 tệp `m12-*` song song lặp 3 lần thì đỏ lại (dòng 42, không thấy khung `gt`).
@@ -44,6 +52,12 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Take note: đã có note cùng người, cùng bài ở `sys` (ghi ở bản mới) thì giữ bản ở `sys`.
 - Bảng bài / mẫu / note / Storyline / giáo trình / `assets` mốc 11 ở kho trường giữ, chỉ đọc; bỏ ở mốc sau khi đã chuyển trên máy chủ thật.
 - Dòng lịch sử: 0.12.8 · phiên 45 · chuyển dữ liệu mốc 11, kiểm tay mốc 12 · đơn vị 781/781, máy chủ 110/110, trình duyệt 673/674 (m2-editor chập chờn).
+
+## Đồng bộ mô hình vận hành vào repo (phiên 45, 24/11/2026; chỉ tài liệu, `version` giữ `0.12.8`)
+Lệnh "đồng bộ tất cả nội dung liên quan đến Mô hình vận hành mới". Doc rev 25 so với phần đã ghi ở rev 24: chỉ thêm ghi chú "đã ghi vào SPEC.md bản 3.0, KE-HOACH-DUNG.md, KIEN-TRUC.md mục 12"; không có quyết định mới.
+- **Đã làm:** thêm `docs/MO-HINH-VAN-HANH.md` (bản chụp đầy đủ tab "Mô hình vận hành (mới)": 11 mục, vai trò, tài nguyên, lớp / lộ trình / buổi, đánh giá, báo cáo, Hôm nay, khung trình chiếu, tự quyết, câu hỏi, phụ đạo, đối chiếu mốc) để phiên sau không cần mở Claude Doc; `TRANG-THAI.md` trỏ tới tệp này.
+- Tab "Tab 1" của doc là luồng tài khoản mốc 11, đã ghi từ trước; không chụp lại.
+- Dòng lịch sử: phiên 45 · bản chụp mô hình vận hành vào `docs/MO-HINH-VAN-HANH.md` · chỉ tài liệu.
 
 ## Đợt 0.12.7: màn hình Hôm nay và lịch tuần (phiên 45, 24/11/2026; lệnh "code đợt 5,6,7"; ĐÃ CODE; CHƯA CHẠY TEST)
 - Máy chủ: `GET /me/week?from=&days=` (đường `user`, chéo trường): buổi ở mọi trường giáo viên là thành viên, lớp chủ nhiệm (đang mở) và buổi dạy thay còn hạn, kèm lesson đã khớp, vai (chủ nhiệm / dạy thay), mã buổi khi đang dạy; việc tồn: bài bị Đề nghị sửa, buổi trước hôm nay còn `live` hoặc qua giờ chưa dạy chưa ghi nghỉ (14 ngày). `GET /schools/:sid/week` (Điều hành): lịch tuần cả trường.

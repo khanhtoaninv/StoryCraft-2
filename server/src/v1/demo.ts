@@ -1,4 +1,4 @@
-// Dữ liệu demo theo tình huống (mốc 12, bản 0.12.12): nạp tới bước N để trải nghiệm từng giai đoạn của một
+// Dữ liệu demo theo tình huống (mốc 12, bản 0.12.13): nạp tới bước N để trải nghiệm từng giai đoạn của một
 // trường. Mỗi lần nạp xóa sạch demo cũ rồi dựng lại từ bước 1 tới bước N, nên bước nào cũng ra trạng thái
 // giống nhau. Mọi ghi dữ liệu đi qua chính API v1 (người dùng demo đăng nhập thật), trừ phần "đã dạy"
 // (điểm danh, điểm, kết quả) ghi thẳng vào kho trường vì chưa có đường API cho các bảng đó.

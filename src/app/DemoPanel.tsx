@@ -1,4 +1,4 @@
-// Khung "Dữ liệu demo" ở màn đăng nhập (mốc 12, bản 0.12.12). Chỉ hiện khi máy chủ chạy trên máy
+// Khung "Dữ liệu demo" ở màn đăng nhập (mốc 12, bản 0.12.13). Chỉ hiện khi máy chủ chạy trên máy
 // (`DEV_TOOLS=1`: đường `/dev/demo` có); bản thật thì không hiện gì. Nạp một bước hoặc cả chuỗi (Demo tổng);
 // mỗi lần nạp xóa demo cũ rồi dựng lại, nên hỏi xác nhận trước.
 import { useEffect, useState } from 'react';
