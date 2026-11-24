@@ -34,7 +34,7 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–45 chưa so rev.
+- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Đã so rev ở phiên 45 (24/11/2026): doc gốc vẫn 5675, checklist vẫn 2174, không đổi.
 
 ## Git
 - Nhánh `claude/prepare-test-doc-milestone-11-5kka40`: `main` đã gộp tới `6070975`; đã đẩy; `main` = `6070975`.
