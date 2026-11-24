@@ -6,7 +6,8 @@
 ## Bàn giao
 - **Phiên bản app:** `0.12.10` (`0.12.9`: sửa hover thanh audio nút loa + ổn định ca `m2-editor`; `0.12.10`: sửa mất giáo trình mới khi tải chậm). Test `0.12.10` (phiên 46): máy chủ 110/110, trình duyệt 676/676, đơn vị 781/781 (lần chạy đầu đỏ 1 ca chưa rõ tên, chạy lại đạt). Test `0.12.9` đỏ `m12-giao-trinh` (đã sửa ở `0.12.10`). Trước đó `0.12.8` (phiên 45): đơn vị 781/781, máy chủ 110/110 (sửa 2 ca lỗi của test mới), trình duyệt 673/674 (ca đỏ `m2-editor` "Ctrl C / V / D / X" chập chờn, chạy riêng 3/3 đạt).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
-- **Việc gần nhất (phiên 45, lệnh "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11:
+- **Việc gần nhất (phiên 46):** `0.12.9` sửa thanh audio của nút loa (rê chuột từ nút sang thanh không còn mất thanh; `AudioBadge.tsx` dùng `pointerenter`/`pointerleave` gốc) và làm ổn định ca `m2-editor` bằng `expect.poll`; `0.12.10` sửa giáo trình mới tạo bị mất khi danh sách tải chậm (`GiaoTrinh.tsx` gộp thay vì ghi đè; ca kiểm tải chậm ở `m12-giao-trinh`). Chi tiết: `LICH-SU.md` "Đợt 0.12.9", "Đợt 0.12.10".
+- **Trước đó (phiên 45, lệnh "code đợt 8"):** `0.12.8` chuyển dữ liệu mốc 11:
   - `sch/0007_m11_cleanup`: giáo viên thứ hai của lớp (`class_teachers`) thành người dạy thay ở buổi cũ họ đã dạy; buổi cũ còn mở (không mã buổi) kết thúc; bỏ `class_teachers`, cột `classes.join_code`. `sys/0006_m11_convert`: bỏ mã lớp ở `join_codes`; bảng `m11_moves`, `m11_convert`.
   - `server/src/v1/convert.ts`: lệnh chuyển (Admin, `POST /sys/convert`; nút "Chuyển dữ liệu…" ở màn Hệ thống; `npm run van-hanh -- chuyen`): sao lưu trước, chép bài (Hoàn thành → thư viện chung, nháp → Của tôi), Storyline, giáo trình (lesson → tham chiếu dòng bài), mẫu, Take note lên `sys`; báo cáo số dòng trước / sau; chạy lại không chép lần hai.
   - `docs/KIEM-TAY-MOC-12.md` (gồm phần nền mốc 11, C2).
@@ -34,7 +35,7 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–45 chưa so rev.
+- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–46 chưa so rev (phiên 46 đọc doc nhưng không lấy được số rev).
 
 ## Git
-- Nhánh `claude/prepare-test-doc-milestone-11-5kka40`: `main` đã gộp tới `6070975`; đã đẩy; `main` = `6070975`.
+- Nhánh `claude/loving-allen-0eucoa`: đã đẩy; `main` gộp tới commit đóng phiên 46 (xem `git log -1 main`). Cây sạch.
