@@ -41,7 +41,6 @@ export function UseForSession({
   }, [me]);
   useEffect(() => {
     if (!cls) return;
-    setJourney(null);
     void api<Journey>('GET', `/schools/${cls.sid}/classes/${cls.id}/journey`).then(
       (r) => r.ok && setJourney(r.data),
     );
@@ -77,9 +76,10 @@ export function UseForSession({
             className="ui-input"
             aria-label="Lớp"
             value={cls ? `${cls.sid}|${cls.id}` : ''}
-            onChange={(e) =>
-              setCls(classes.find((k) => `${k.sid}|${k.id}` === e.target.value) ?? null)
-            }
+            onChange={(e) => {
+              setJourney(null);
+              setCls(classes.find((k) => `${k.sid}|${k.id}` === e.target.value) ?? null);
+            }}
           >
             <option value="">Chọn lớp…</option>
             {classes.map((k) => (
