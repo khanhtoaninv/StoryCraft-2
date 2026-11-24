@@ -3,7 +3,7 @@
 Chạy trên máy (`npm run dev:server`, `npm run dev`). Mật khẩu chung mọi tài khoản demo: `matkhau123`. Mỗi lần nạp xóa demo cũ (tài khoản `@demo.local`, trường `demo-hoasen`, bài và giáo trình demo) rồi dựng lại tới bước chọn; dữ liệu `seed:server` không bị đụng tới.
 
 ## Cách nạp
-- Màn đăng nhập (`#/dang-nhap`): nút **Nạp dữ liệu Demo tổng** (cả 5 bước), hoặc chọn bước trong danh sách rồi **Nạp bước này**. Nạp xong bấm một tài khoản để điền ô đăng nhập.
+- Màn đăng nhập (`#/dang-nhap`): nút **Nạp dữ liệu Demo tổng** (cả 5 bước), hoặc chọn bước trong danh sách rồi **Nạp bước này**. Danh sách tài khoản demo nằm ngay dưới: bấm **Vào** ở một tài khoản là đăng nhập luôn (không cần nhập; cần đã nạp dữ liệu).
 - Dòng lệnh: `npm run demo` (liệt kê), `npm run demo -- buoc 3`, `npm run demo -- tong`.
 
 ## Các bước (cộng dồn)

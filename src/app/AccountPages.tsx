@@ -70,6 +70,14 @@ function Login() {
     setMe(r.data);
     go(homeOf(r.data));
   };
+  // Khung demo: bấm tài khoản là vào luôn, không qua ô nhập. Trả thông báo lỗi nếu không vào được.
+  const enterDemo = async (em: string, pw: string): Promise<string | null> => {
+    const r = await api<Me>('POST', '/auth/login', { email: em, password: pw, shared });
+    if (!r.ok) return r.message;
+    setMe(r.data);
+    go(homeOf(r.data));
+    return null;
+  };
   return (
     <Shell title="Đăng nhập">
       <form className="acc-card acc-form" onSubmit={(e) => void submit(e)} data-testid="login-form">
@@ -113,12 +121,7 @@ function Login() {
           </a>
         </div>
       </form>
-      <DemoPanel
-        onPick={(e, p) => {
-          setEmail(e);
-          setPassword(p);
-        }}
-      />
+      <DemoPanel onLogin={enterDemo} />
     </Shell>
   );
 }

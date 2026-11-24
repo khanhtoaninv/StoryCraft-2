@@ -28,6 +28,8 @@ describe('dữ liệu demo theo tình huống', () => {
     const r = await dev().get('/dev/demo');
     expect(r.status).toBe(200);
     expect(r.data.steps.map((s: any) => s.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(r.data.accounts.map((a: any) => a.email)).toContain('gv.lan@demo.local');
+    expect(r.data.password).toBe('matkhau123');
     expect((await run(0)).status).toBe(500);
   });
 

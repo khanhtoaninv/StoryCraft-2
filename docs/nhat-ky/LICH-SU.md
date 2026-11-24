@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.14: bấm tài khoản demo là đăng nhập luôn (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
+- Yêu cầu: ở màn đăng nhập chọn tài khoản muốn trải nghiệm là vào, không phải nhập.
+- `DemoPanel.tsx`: danh sách tài khoản demo luôn hiện (lấy từ `GET /dev/demo`, nay có thêm `accounts` và `password`), mỗi dòng có nút **Vào** gọi `/auth/login` thẳng (`onLogin` do `Login` truyền vào); lỗi (chưa nạp) hiện thông báo. Bỏ cơ chế điền ô. `account.css`: `.acc-demo__row`.
+- Tự quyết: học sinh chưa vào bằng nút (chỉ in PIN theo lớp sau khi nạp); chờ người dùng xem cách đăng nhập học sinh.
+
 ## Đợt 0.12.13: dữ liệu demo theo tình huống (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE; ĐÃ CHẠY TEST sau gộp `main`: đơn vị 781/781, máy chủ 118/118, trình duyệt 676/676 (trước gộp 674/676, 2 ca chập chờn chạy riêng đạt); `tsc -b`, eslint, prettier sạch)
 - Yêu cầu: bộ dữ liệu demo giả lập theo tình huống để nạp dần từng bước mà trải nghiệm, kèm nút "Nạp dữ liệu Demo tổng" (một lần có hết). Người dùng đồng ý các mặc định đề xuất.
 - `server/src/v1/demo.ts` (mới): 5 bước cộng dồn: (1) chỉ Admin; (2) Trường Tiểu học Hoa Sen (`demo-hoasen`), Học vụ, Điều hành, 4 giáo viên; (3) khối 3 và 4, lớp 3A, 3B, 4A, mỗi lớp 8 học sinh với PIN cố định `1234`..`8901`, chủ nhiệm đã gán; (4) 12 bài đã duyệt trong thư viện (Starters, Movers), 1 bài chờ duyệt, 1 bài đang soạn, 2 giáo trình gán lớp, lịch 2 buổi mỗi tuần từ 3 tuần trước đến 10 tuần sau; (5) 5, 4, 3 buổi đầu của 3A, 3B, 4A đã dạy (qua API bắt đầu / kết thúc, rồi dời giờ về đúng khung), có điểm danh, điểm, kết quả từng câu.

@@ -42,7 +42,11 @@ export const DEMO_STEPS = [
   },
 ];
 
-export const demoInfo = () => ({ steps: DEMO_STEPS, password: SEED_PASSWORD });
+export const demoInfo = () => ({
+  steps: DEMO_STEPS,
+  password: SEED_PASSWORD,
+  accounts: accountsAt(DEMO_STEPS.length),
+});
 
 const PEOPLE = {
   admin: { email: `admin${DEMO_DOMAIN}`, name: 'Quản trị hệ thống' },

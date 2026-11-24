@@ -438,3 +438,17 @@
   padding-left: 18px;
   font-size: 13px;
 }
+
+.acc-demo__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--ui-surfaceAlt);
+  margin-bottom: 4px;
+}
+.acc-demo__row small {
+  color: var(--ui-text-2);
+}

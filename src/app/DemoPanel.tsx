@@ -10,22 +10,36 @@ interface Step {
   title: string;
   note: string;
 }
+interface Acc {
+  role: string;
+  email: string;
+  name: string;
+}
 interface Result {
   step: number;
   title: string;
   password: string;
-  accounts: { role: string; email: string; name: string }[];
+  accounts: Acc[];
   classes: { name: string; students: { name: string; pin: string }[] }[];
 }
 
-export function DemoPanel({ onPick }: { onPick: (email: string, password: string) => void }) {
+export function DemoPanel({
+  onLogin,
+}: {
+  onLogin: (email: string, password: string) => Promise<string | null>;
+}) {
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [pick, setPick] = useState(1);
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Result | null>(null);
+  const [accounts, setAccounts] = useState<Acc[]>([]);
+  const [password, setPassword] = useState('matkhau123');
   useEffect(() => {
-    void api<{ steps: Step[] }>('GET', '/dev/demo').then((r) => {
-      if (r.ok) setSteps(r.data.steps);
+    void api<{ steps: Step[]; password: string; accounts: Acc[] }>('GET', '/dev/demo').then((r) => {
+      if (!r.ok) return;
+      setSteps(r.data.steps);
+      setPassword(r.data.password);
+      setAccounts(r.data.accounts);
     });
   }, []);
   if (!steps) return null;
@@ -42,6 +56,7 @@ export function DemoPanel({ onPick }: { onPick: (email: string, password: string
     setBusy(false);
     if (!r.ok) return toast(r.message);
     setRes(r.data);
+    setAccounts(r.data.accounts);
     toast(`Đã nạp demo tới bước ${step}.`);
   };
   return (
@@ -87,35 +102,42 @@ export function DemoPanel({ onPick }: { onPick: (email: string, password: string
       </div>
       <p className="acc-demo__hint">{steps[pick - 1].note}</p>
       {busy && <p className="acc-demo__hint">Đang nạp, chờ chút…</p>}
-      {res && (
-        <div data-testid="demo-result">
-          <p className="acc-demo__hint">
-            Đã nạp: <b>{res.title}</b>. Bấm một tài khoản để điền vào ô đăng nhập.
+      <p className="acc-demo__hint">
+        Bấm "Vào" ở một tài khoản để đăng nhập luôn (cần đã nạp dữ liệu).
+      </p>
+      <ul className="acc-demo__list" data-testid="demo-accounts">
+        {accounts.map((a) => (
+          <li key={a.email} className="acc-demo__row">
+            <span>
+              <b>{a.name}</b> · {a.role}
+              <br />
+              <small>{a.email}</small>
+            </span>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={busy}
+              onClick={() =>
+                void (async () => {
+                  setBusy(true);
+                  const m = await onLogin(a.email, password);
+                  setBusy(false);
+                  if (m) toast(m);
+                })()
+              }
+              data-testid={`demo-enter-${a.email.split('@')[0]}`}
+            >
+              Vào
+            </button>
+          </li>
+        ))}
+      </ul>
+      {res &&
+        res.classes.map((k) => (
+          <p className="acc-demo__hint" key={k.name} data-testid="demo-result">
+            Lớp {k.name}, PIN học sinh: {k.students.map((s) => `${s.name} ${s.pin}`).join('; ')}
           </p>
-          <ul className="acc-demo__list">
-            {res.accounts.map((a) => (
-              <li key={a.email}>
-                <button
-                  type="button"
-                  className="acc-link"
-                  onClick={() => onPick(a.email, res.password)}
-                >
-                  {a.email}
-                </button>
-                <span>
-                  {' '}
-                  · {a.role} · {a.name}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {res.classes.map((k) => (
-            <p className="acc-demo__hint" key={k.name}>
-              Lớp {k.name}, PIN học sinh: {k.students.map((s) => `${s.name} ${s.pin}`).join('; ')}
-            </p>
-          ))}
-        </div>
-      )}
+        ))}
     </section>
   );
 }
