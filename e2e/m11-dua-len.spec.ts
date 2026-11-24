@@ -136,6 +136,7 @@ test('Đồng ý: quản trị ghi cho lớp (có access_log); giáo viên chỉ
   const [an, binh] = s.students;
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Đồng ý' }).click();
   const panel = page.getByTestId('consent-panel');
   await expect(panel).toContainText('2 học sinh chưa có đồng ý');
   await expect(panel.getByTestId('consent-row')).toHaveCount(2);

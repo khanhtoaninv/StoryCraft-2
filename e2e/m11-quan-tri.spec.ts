@@ -22,6 +22,7 @@ test('nhập 40 học sinh từ Excel, in 40 thẻ có PIN và QR đúng link', 
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Học sinh' }).click();
   await page.getByTestId('students-file').setInputFiles('e2e/data/hoc-sinh-40.xlsx');
   await expect(page.getByTestId('preview-row')).toHaveCount(40);
   await expect(page.getByTestId('import-errors')).toHaveCount(0);
@@ -49,6 +50,7 @@ test('tệp lỗi: báo đúng dòng theo tệp, không lưu được, máy ch�
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Học sinh' }).click();
   await page.getByTestId('students-file').setInputFiles('e2e/data/hoc-sinh-loi.csv');
   await expect(page.getByTestId('import-errors')).toContainText('2 dòng lỗi');
   const rows = page.getByTestId('preview-row');
@@ -66,6 +68,7 @@ test('đặt lại PIN trong 2 lần bấm; PIN mới dùng được để vào 
   const s = await freshSchool(['Lê Thu', 'Phạm Nam']);
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Học sinh' }).click();
   let clicks = 0;
   const row = page.getByTestId('student-row').filter({ hasText: 'Phạm Nam' });
   await row.getByRole('button', { name: 'Đặt lại PIN' }).click();
@@ -89,8 +92,10 @@ test('giáo viên không vào được màn quản trị trường', async ({ pa
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}`);
   await expect(page.getByTestId('denied')).toBeVisible();
+  // Phiên 47: trang lớp dùng chung; chủ nhiệm xem được lớp của mình nhưng không có tab "Cài đặt lớp".
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
-  await expect(page.getByTestId('denied')).toBeVisible();
+  await expect(page.getByTestId('class-page')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Cài đặt lớp' })).toHaveCount(0);
   const gv = await as(s.teacher.email);
   expect(await gv.status('GET', `/schools/${s.sid}/members`)).toBe(403);
   expect(await gv.status('POST', `/schools/${s.sid}/classes`)).toBe(403);
@@ -100,9 +105,7 @@ test('giáo viên không vào được màn quản trị trường', async ({ pa
 test('nhập danh sách giáo viên (CSV) ra link mời; danh sách chờ nhận lời mời', async ({ page }) => {
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
-  await page.goto(`/#/truong/${s.sid}`);
-  // Mốc 12 đợt 4: thẻ "Tài khoản" đổi tên thành "Giáo viên".
-  await page.getByRole('tab', { name: 'Giáo viên' }).click();
+  await page.goto(`/#/truong/${s.sid}/giao-vien`);
   await expect(page.getByTestId('members-table')).toContainText(s.teacher.email);
   await page.getByTestId('staff-file').setInputFiles('e2e/data/giao-vien.csv');
   await expect(page.getByTestId('preview-row')).toHaveCount(2);
@@ -119,12 +122,14 @@ test('nhập danh sách giáo viên (CSV) ra link mời; danh sách chờ nhận
 test('thêm khối, thêm lớp; xóa lớp phải xác nhận', async ({ page }) => {
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
-  await page.goto(`/#/truong/${s.sid}`);
+  await page.goto(`/#/truong/${s.sid}/lop`);
   await page.getByLabel('Tên khối mới').fill('Khối 5');
   await page.getByRole('button', { name: 'Thêm khối' }).click();
-  await page.getByLabel('Tên lớp mới').fill('5B');
-  await page.getByLabel('Khối của lớp mới').selectOption({ label: 'Khối 5' });
-  await page.getByRole('button', { name: 'Thêm lớp' }).click();
+  // Lớp mới lập bằng trình 4 bước (có test riêng); ở đây tạo qua API rồi kiểm bảng và xóa.
+  const qt = await as(s.admin.email);
+  await qt.post(`/schools/${s.sid}/classes`, { name: '5B' });
+  await qt.dispose();
+  await page.reload();
   const row = page.getByTestId('class-row').filter({ hasText: '5B' });
   await expect(row).toBeVisible();
   await expect(page.getByTestId('class-row')).toHaveCount(2);

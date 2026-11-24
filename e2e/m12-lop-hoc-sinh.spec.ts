@@ -20,8 +20,7 @@ test('nhập học sinh của trường từ tệp: dòng trùng gộp một h�
 }) => {
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
-  await page.goto(`/#/truong/${s.sid}`);
-  await page.getByRole('tab', { name: 'Nhập từ Excel' }).click();
+  await page.goto(`/#/truong/${s.sid}/nhap`);
   // Tệp có dòng lỗi: không lưu được.
   await page.getByTestId('school-students-file').setInputFiles({
     name: 'loi.csv',
@@ -58,8 +57,7 @@ test('hồ sơ học sinh: sửa liên hệ phụ huynh; đặt lại PIN 2 lầ
 }) => {
   const s = await freshSchool(['Lê Thu']);
   await loginPage(page, s.admin.email);
-  await page.goto(`/#/truong/${s.sid}`);
-  await page.getByRole('tab', { name: 'Học sinh' }).click();
+  await page.goto(`/#/truong/${s.sid}/hoc-sinh`);
   await page.getByTestId('school-student').filter({ hasText: 'Lê Thu' }).click();
   const card = page.getByTestId('student-profile');
   await card.getByLabel('Điện thoại phụ huynh').fill('0903333333');
@@ -110,6 +108,7 @@ test('đổi chủ nhiệm ở trang lớp: giáo viên cũ mất quyền ngay; 
   await page.context().clearCookies();
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Cài đặt lớp' }).click();
   await page.getByLabel('Giáo viên chủ nhiệm').selectOption({ label: 'Cô Lan' });
   await expect(page.getByRole('alertdialog')).toContainText('mất quyền với lớp ngay');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Giao chủ nhiệm' }).click();

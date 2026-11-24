@@ -87,7 +87,7 @@ test('mỗi vai trò vào đúng trang đầu khi đăng nhập', async ({ page 
   await page.getByTestId('account-logout').click();
   await signIn(s.admin.email);
   await expect(page).toHaveURL(new RegExp(`#/truong/${s.sid}$`));
-  await expect(page.getByRole('tab', { name: 'Lịch tuần' })).toBeVisible();
+  await expect(page.getByTestId('nav-week')).toBeVisible();
   await page.getByTestId('account-logout').click();
   await signIn('hocvu@thu.local');
   await expect(page).toHaveURL(/#\/cho-duyet$/);

@@ -16,6 +16,7 @@ test('Điều hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh
   const s = await freshSchool(['Hà An']);
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Cài đặt lớp' }).click();
   const sch = page.getByTestId('class-schedule');
   await sch.getByRole('button', { name: 'Thêm dòng lịch' }).click();
   await sch.getByLabel('Thứ', { exact: true }).selectOption({ label: 'Thứ 4' });
@@ -23,22 +24,25 @@ test('Điều hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh
   await sch.getByLabel('Từ ngày').fill(later(1));
   await sch.getByLabel('Đến ngày').fill(later(28));
   await page.getByTestId('schedule-save').click();
+  // Phiên 47: buổi xem ở tab "Buổi học"; bấm một buổi mở ngăn chi tiết (cho nghỉ, dạy thay).
+  await page.getByRole('tab', { name: 'Buổi học' }).click();
   const rows = page.getByTestId('session-row');
   await expect(rows).toHaveCount(4);
-  await expect(rows.first()).toContainText('Thứ 4');
   await expect(rows.first()).toContainText('17:30');
-  await expect(rows.first()).toContainText('Theo kế hoạch');
+  await expect(rows.first()).toHaveAttribute('data-status', 'planned');
   // Nghỉ buổi đầu: hỏi trước, ghi "Nghỉ", khôi phục được.
-  await rows.first().getByRole('button', { name: 'Nghỉ…' }).click();
+  await rows.first().click();
+  await page.getByRole('button', { name: 'Cho nghỉ buổi này…' }).click();
   await expect(page.getByRole('alertdialog')).toContainText('dời sang buổi kế tiếp');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nghỉ buổi này' }).click();
   await expect(rows.first()).toHaveAttribute('data-status', 'cancelled');
-  await expect(rows.first()).toContainText('Nghỉ');
-  await rows.first().getByRole('button', { name: 'Khôi phục' }).click();
+  await page.getByRole('button', { name: 'Khôi phục buổi' }).click();
   await expect(rows.first()).toHaveAttribute('data-status', 'planned');
+  await page.keyboard.press('Escape');
   // Dạy thay: chọn giáo viên của trường cho buổi thứ hai.
-  await rows.nth(1).getByLabel('Dạy thay').selectOption({ index: 1 });
-  await expect(rows.nth(1).getByLabel('Dạy thay')).toHaveValue(s.teacher.id);
+  await rows.nth(1).click();
+  await page.getByLabel('Dạy thay').selectOption({ index: 1 });
+  await expect(page.getByLabel('Dạy thay')).toHaveValue(s.teacher.id);
   const qt = await as(s.admin.email);
   const list = (await qt.get(`/schools/${s.sid}/classes/${s.classId}/sessions`)) as any[];
   expect(list[1].substituteId).toBe(s.teacher.id);
@@ -81,8 +85,7 @@ test('nhập lịch lớp từ Excel: xem trước, dòng lỗi chặn lưu; lư
 }) => {
   const s = await freshSchool();
   await loginPage(page, s.admin.email);
-  await page.goto(`/#/truong/${s.sid}`);
-  await page.getByRole('tab', { name: 'Nhập từ Excel' }).click();
+  await page.goto(`/#/truong/${s.sid}/nhap`);
   const [d1, d2] = [later(1), later(14)].map((d) => d.split('-').reverse().join('/'));
   await page.getByTestId('schedule-file').setInputFiles({
     name: 'lich-loi.csv',
