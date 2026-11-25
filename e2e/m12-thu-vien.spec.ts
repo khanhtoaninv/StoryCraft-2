@@ -238,7 +238,7 @@ test('thêm link vào "Của tôi" bằng giao diện; Trình duyệt; Rút lạ
   await expect(row).toContainText('Đang soạn');
 });
 
-test('Take note theo tài khoản: tài khoản khác (kể cả Điều hành) không đọc được', async ({
+test('Take note theo tài khoản: tài khoản khác (kể cả Vận hành) không đọc được', async ({
   page,
 }) => {
   const s = await freshSchool();

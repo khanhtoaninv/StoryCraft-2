@@ -1,7 +1,7 @@
 // Mốc 12 đợt 3: cây giáo trình chung ở `sys` (SPEC §11.5 bản 3.0; KIEN-TRUC 12.2). Thay phần giáo trình theo
 // trường của `m11-kho.test.ts`.
 // - Một mục nằm ở 2 lesson của 2 giáo trình mà chỉ một dòng `library_items` (tham chiếu, không chép).
-// - Giáo viên, Điều hành gọi đường sửa giáo trình bị 403; chỉ gắn được bài đã duyệt.
+// - Giáo viên, Vận hành gọi đường sửa giáo trình bị 403; chỉ gắn được bài đã duyệt.
 // - Gỡ mục khỏi thư viện thì giáo trình báo lesson thiếu bài, không lỗi; duyệt bản mới thì lesson dùng bản mới.
 // - Mốc giữa / cuối kỳ sau một unit.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
@@ -42,7 +42,7 @@ async function approved(c: V1, hv: V1, title: string) {
 }
 
 describe('cây giáo trình chung', () => {
-  it('Học vụ dựng 2 giáo trình dùng chung một bài; chỉ một dòng library_items; giáo viên, Điều hành chỉ xem', async () => {
+  it('Học vụ dựng 2 giáo trình dùng chung một bài; chỉ một dòng library_items; giáo viên, Vận hành chỉ xem', async () => {
     const gv = await login(srv, A.users.teacher);
     const hv = await login(srv, data.academic);
     const qt = await login(srv, A.users.ops);
@@ -78,7 +78,7 @@ describe('cây giáo trình chung', () => {
     expect(
       ((await gv.get('/lib/mine')).data as any[]).filter((x) => x.originId === c1),
     ).toHaveLength(1);
-    // Giáo viên, Điều hành không sửa được.
+    // Giáo viên, Vận hành không sửa được.
     for (const who of [gv, qt]) {
       expect((await who.post('/curricula', { name: 'Lén' })).status).toBe(403);
       expect((await who.call('PUT', `/curricula/${s1.id}`, { name: 'x', units: [] })).status).toBe(

@@ -1,5 +1,5 @@
 // Tầng "Của lớp" (mốc 12 đợt 2; SPEC §11.6): tệp, link riêng của một lớp (ảnh bảng, phiếu ôn, link Canva…).
-// Chỉ giáo viên của lớp (chủ nhiệm, dạy thay) và Điều hành thấy. Xóa có hỏi (SPEC 8.8). Gắn vào buổi: mốc 14.
+// Chỉ giáo viên của lớp (chủ nhiệm, dạy thay) và Vận hành thấy. Xóa có hỏi (SPEC 8.8). Gắn vào buổi: mốc 14.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -124,7 +124,7 @@ export function ClassFiles({ sid, cid }: { sid: string; cid: string }) {
           />
         </span>
       </div>
-      <p className="acc-muted">Chỉ giáo viên của lớp và Điều hành thấy.</p>
+      <p className="acc-muted">Chỉ giáo viên của lớp và Vận hành thấy.</p>
       {list?.length === 0 && <p className="acc-muted">Chưa có tệp nào.</p>}
       <ul className="acc-list">
         {list?.map((it) => (

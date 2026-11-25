@@ -1,6 +1,6 @@
 // Hồ sơ học sinh và các bảng học sinh (phiên 47, đợt B; DE-XUAT-GIAO-DIEN-VAN-HANH §3.2). Hai cột: trái là
 // thông tin cơ bản, liên hệ phụ huynh, PIN; phải là tab Tổng quan · Chuyên cần · Học tập · Ghi chú · Phụ đạo
-// · Báo cáo · Lớp. Điều hành sửa hồ sơ (ProfileCard); giáo viên của lớp xem và thêm ghi chú (chỉ thêm, K15).
+// · Báo cáo · Lớp. Vận hành sửa hồ sơ (ProfileCard); giáo viên của lớp xem và thêm ghi chú (chỉ thêm, K15).
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api, type Me } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -462,7 +462,7 @@ function Notes({
           </span>
         </form>
       ) : (
-        <p className="acc-muted">Chỉ giáo viên đang dạy em thêm ghi chú. Điều hành xem.</p>
+        <p className="acc-muted">Chỉ giáo viên đang dạy em thêm ghi chú. Vận hành xem.</p>
       )}
       {rec.notes.length === 0 ? (
         <Empty title="Chưa có ghi chú" />
@@ -482,7 +482,7 @@ function Notes({
   );
 }
 
-/** Hàng của bảng học sinh của trường (Điều hành). */
+/** Hàng của bảng học sinh của trường (Vận hành). */
 interface SchoolStudentRow {
   id: string;
   name: string;

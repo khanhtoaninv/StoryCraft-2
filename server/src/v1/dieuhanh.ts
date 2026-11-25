@@ -1,6 +1,6 @@
-// Điều hành theo người và theo ngày; giáo trình có số buổi (sửa UX bốn vai phiên 47, đợt S2a, S2b; SPEC 3.1).
+// Vận hành theo người và theo ngày; giáo trình có số buổi (sửa UX bốn vai phiên 47, đợt S2a, S2b; SPEC 3.1).
 // - Hôm nay của trường: đang dạy, sắp tới, quá giờ chưa bắt đầu, dạy thay hôm nay.
-// - Nhắc nhở giữa các vai (`notices`): Điều hành nhắc giáo viên chốt buổi; báo Học vụ lớp sắp hết bài.
+// - Nhắc nhở giữa các vai (`notices`): Vận hành nhắc giáo viên chốt buổi; báo Học vụ lớp sắp hết bài.
 // - Trang một giáo viên: lịch tuần, số buổi, lớp chủ nhiệm, buổi dạy thay, buổi chưa chốt.
 // - Dạy thay theo khoảng ngày: liệt kê buổi bị ảnh hưởng, gợi ý người không trùng giờ, lưu một lần.
 // - Đổi các buổi hết bài sang Ôn tập; Học vụ: giáo trình đang chạy (số lớp dùng, lớp gần hết bài, lời báo).
@@ -31,7 +31,7 @@ async function teachersOf(c: Ctx) {
   return (
     await c.env.SYS.prepare(
       `SELECT u.id, u.name, u.email FROM memberships m JOIN users u ON u.id = m.user_id
-       WHERE m.school_id = ? AND m.role = 'teacher' ORDER BY u.name`,
+       WHERE m.school_id = ? AND m.role = 'teacher' AND m.status = 'active' ORDER BY u.name`,
     )
       .bind(c.school!.id)
       .all<{ id: string; name: string; email: string }>()
@@ -94,7 +94,7 @@ export const OPS2_H: Record<string, Handler> = {
   },
 
   /**
-   * Gửi nhắc nhở (Điều hành): `kind = 'close'` nhắc người dạy chốt buổi `sessionId` (hiện ở Hôm nay của giáo
+   * Gửi nhắc nhở (Vận hành): `kind = 'close'` nhắc người dạy chốt buổi `sessionId` (hiện ở Hôm nay của giáo
    * viên); `kind = 'academic'` báo Học vụ về lớp `classId` (hiện ở trang đầu Học vụ).
    */
   noticeCreate: async (c) => {
@@ -114,7 +114,7 @@ export const OPS2_H: Record<string, Handler> = {
       to = teacherOfSession(s, s.homeroom_id);
       if (!to) throw fail(400, 'teacher', 'Buổi chưa có người dạy.');
       classId = s.class_id;
-      text ||= `Điều hành nhắc: buổi lớp ${s.class_name} lúc ${new Date(s.scheduled_at ?? 0).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} chưa ghi sổ.`;
+      text ||= `Vận hành nhắc: buổi lớp ${s.class_name} lúc ${new Date(s.scheduled_at ?? 0).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} chưa ghi sổ.`;
     } else if (kind === 'academic') {
       const k = await store.first<{ name: string }>('SELECT name FROM classes WHERE id = ?', [
         classId,
@@ -287,7 +287,7 @@ export const OPS2_H: Record<string, Handler> = {
 
   /**
    * Giáo trình đang chạy (S2b, trang đầu Học vụ): mỗi giáo trình bao nhiêu lớp dùng, lớp còn ít bài (≤ 2 bài
-   * chưa dạy hoặc đã có buổi hết bài trong 4 buổi tới), và lời báo từ Điều hành. Chỉ tên lớp, số đếm (K4).
+   * chưa dạy hoặc đã có buổi hết bài trong 4 buổi tới), và lời báo từ Vận hành. Chỉ tên lớp, số đếm (K4).
    */
   libRunning: async (c) => {
     const cur = (
@@ -374,7 +374,7 @@ export const OPS2_H: Record<string, Handler> = {
     };
   },
 
-  /** Học vụ đánh dấu đã xử lý lời báo của Điều hành. */
+  /** Học vụ đánh dấu đã xử lý lời báo của Vận hành. */
   libNoticeDone: async (c) => {
     const sc = await c.env.SYS.prepare(
       "SELECT id FROM schools WHERE id = ? AND status != 'deleted'",

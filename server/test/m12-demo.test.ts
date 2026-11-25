@@ -49,7 +49,7 @@ describe('dữ liệu demo theo tình huống', () => {
     ).toBe(401);
   });
 
-  it('bước 2: có trường, Học vụ, Điều hành, giáo viên; chưa có lớp', async () => {
+  it('bước 2: có trường, Học vụ, Vận hành, giáo viên; chưa có lớp', async () => {
     const r = await run(2);
     expect(r.status, r.text).toBe(200);
     expect(r.data.counts.classes).toBe(0);

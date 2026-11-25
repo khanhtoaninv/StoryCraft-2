@@ -92,13 +92,13 @@ describe('can() theo phạm vi', () => {
     expect(can(teacher, 'class.manage')).toBe(false);
     expect(can(teacher, 'people.manage')).toBe(false);
   });
-  it('soạn bài: chỉ của mình (M); Điều hành, Học vụ không soạn', () => {
+  it('soạn bài: chỉ của mình (M); Vận hành, Học vụ không soạn', () => {
     expect(can(teacher, 'course.author', { ownerId: 'u1' })).toBe(true);
     expect(can(teacher, 'course.author', { ownerId: 'u2' })).toBe(false);
     expect(can(ops, 'course.author', { ownerId: 'u1' })).toBe(false);
     expect(can(academic, 'course.author', { ownerId: 'u1' })).toBe(false);
   });
-  it('Điều hành: cả trường, không dạy', () => {
+  it('Vận hành: cả trường, không dạy', () => {
     expect(can(ops, 'class.manage')).toBe(true);
     expect(can(ops, 'students.read', { classId: 'c9' })).toBe(true);
     expect(can(ops, 'session.teach', { classId: 'c1' })).toBe(false);
@@ -116,7 +116,7 @@ describe('can() theo phạm vi', () => {
     expect(can(admin, 'school.create')).toBe(true);
     expect(can(academic, 'school.create')).toBe(false);
   });
-  it('một người Học vụ + Điều hành có đủ quyền cả hai, không hơn', () => {
+  it('một người Học vụ + Vận hành có đủ quyền cả hai, không hơn', () => {
     expect(can(both, 'library.manage')).toBe(true);
     expect(can(both, 'class.manage')).toBe(true);
     expect(can(both, 'students.read', { classId: 'c9' })).toBe(true);

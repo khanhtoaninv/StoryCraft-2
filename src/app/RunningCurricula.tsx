@@ -1,5 +1,5 @@
 // Trang đầu Học vụ, khối "Giáo trình đang chạy" (S2b phiên 47): số lớp dùng từng giáo trình, lớp gần hết bài,
-// lời báo từ Điều hành (đánh dấu đã xử lý). Chỉ tên lớp và số đếm, không có dữ liệu học sinh (K4).
+// lời báo từ Vận hành (đánh dấu đã xử lý). Chỉ tên lớp và số đếm, không có dữ liệu học sinh (K4).
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { toast } from '../ui/overlay';
@@ -38,7 +38,7 @@ export function RunningCurricula() {
   const used = d.curricula.filter((c) => c.classes > 0);
   return (
     <div className="acc-split">
-      <Card title={`Lời báo từ Điều hành (${d.notices.length})`} testId="hv-notices">
+      <Card title={`Lời báo từ Vận hành (${d.notices.length})`} testId="hv-notices">
         {d.notices.length === 0 ? (
           <Empty title="Không có lời báo" />
         ) : (

@@ -47,7 +47,7 @@ export async function api<T>(
 /** Vai trò theo trường (bản 3.0, KIEN-TRUC 12.2). Học vụ là cờ của tài khoản, không theo trường. */
 export type SchoolRole = 'ops' | 'teacher';
 export const ROLE_NAME: Record<SchoolRole, string> = {
-  ops: 'Điều hành',
+  ops: 'Vận hành',
   teacher: 'Giáo viên',
 };
 

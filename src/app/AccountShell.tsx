@@ -49,7 +49,7 @@ export function Shell({
           {opsSchools.length > 1 && sc && (
             <select
               className="ui-input ops-nav__school"
-              aria-label="Trường đang điều hành"
+              aria-label="Trường đang vận hành"
               value={sc.id}
               onChange={(e) => go(`#/truong/${e.target.value}`)}
             >
@@ -63,8 +63,8 @@ export function Shell({
           {groups.map((g) => (
             <div key={g.title} className="ops-nav__group">
               <span className="ops-nav__title">
-                {g.title === 'Điều hành' && sc && opsSchools.length === 1
-                  ? `Điều hành · ${sc.name}`
+                {g.title === 'Vận hành' && sc && opsSchools.length === 1
+                  ? `Vận hành · ${sc.name}`
                   : g.title}
               </span>
               {g.items.map((i) => (

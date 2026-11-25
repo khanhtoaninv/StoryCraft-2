@@ -8,7 +8,7 @@ import { as, freshSchool, loginPage, PASS } from './m11Kit';
 const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const weekday = () => new Date(Date.now() + 7 * 3_600_000).getUTCDay() || 7;
 
-/** Một buổi hôm nay lúc `start` cho lớp của trường (Điều hành `email` lập lịch); trả buổi. */
+/** Một buổi hôm nay lúc `start` cho lớp của trường (Vận hành `email` lập lịch); trả buổi. */
 async function todayAt(email: string, sid: string, cid: string, start: string) {
   const qt = await as(email);
   await qt.put(`/schools/${sid}/classes/${cid}/schedules`, {

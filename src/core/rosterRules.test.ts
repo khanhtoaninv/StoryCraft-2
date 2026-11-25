@@ -35,7 +35,7 @@ describe('checkStaffRows', () => {
       { name: 'Hà', email: 'HA@Truong.vn', role: '' },
       { name: 'Minh', email: 'm@t.vn', role: 'Người soạn' },
       { name: 'Lan', email: 'l@t.vn', role: 'Quản trị trường' },
-      { name: 'Thảo', email: 't@t.vn', role: 'Điều hành' },
+      { name: 'Thảo', email: 't@t.vn', role: 'Vận hành' },
     ]);
     expect(r.errors).toEqual([]);
     expect(r.rows.map((x) => [x.email, x.role])).toEqual([

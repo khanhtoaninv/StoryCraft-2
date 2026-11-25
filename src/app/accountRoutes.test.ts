@@ -8,7 +8,7 @@ const me = (o: { admin?: boolean; academic?: boolean; schools?: [string, string[
 });
 
 describe('trang đầu theo vai', () => {
-  it('giáo viên → Hôm nay; Điều hành → trường; Học vụ → chờ duyệt; Admin → Hệ thống', () => {
+  it('giáo viên → Hôm nay; Vận hành → trường; Học vụ → chờ duyệt; Admin → Hệ thống', () => {
     expect(homeOf(me({ schools: [['a', ['teacher']]] }))).toBe('#/hom-nay');
     expect(
       homeOf(

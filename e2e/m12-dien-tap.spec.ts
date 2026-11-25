@@ -1,5 +1,5 @@
 // S5 (phiên 47): diễn tập học kỳ thu nhỏ rút gọn, chạy liền một mạch qua các vai trên một trường mới:
-// Học vụ duyệt bài, dựng giáo trình (1 lesson 2 buổi) → Điều hành gán giáo trình, lịch → giáo viên chuẩn bị,
+// Học vụ duyệt bài, dựng giáo trình (1 lesson 2 buổi) → Vận hành gán giáo trình, lịch → giáo viên chuẩn bị,
 // dạy một lối, ghi sổ → sự cố: buổi quên chốt (nhắc, ghi bù), dạy thay theo khoảng → cuối: Hành trình, hồ sơ.
 // Bản đầy đủ 4 tuần người dùng đi tay theo thẻ "Hướng dẫn diễn tập" (demo bước 6).
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
@@ -39,7 +39,7 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   expect(titles[0]).toBe(titles[1]);
   expect(titles[2]).not.toBe(titles[0]);
   expect(titles[3]).toBeNull();
-  // Điều hành nhắc chốt buổi hôm qua; giáo viên ghi bù.
+  // Vận hành nhắc chốt buổi hôm qua; giáo viên ghi bù.
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}`);
   await page.getByTestId('remind-close').first().click();

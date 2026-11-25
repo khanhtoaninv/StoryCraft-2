@@ -39,7 +39,7 @@ export interface Fresh {
   students: { id: string; name: string; pin: string }[];
 }
 
-/** Một trường mới: Điều hành, một giáo viên chủ nhiệm lớp 3A, học sinh tùy chọn. Mật khẩu chung PASS. */
+/** Một trường mới: Vận hành, một giáo viên chủ nhiệm lớp 3A, học sinh tùy chọn. Mật khẩu chung PASS. */
 export async function freshSchool(students: string[] = []): Promise<Fresh> {
   await seedOnce();
   const tag = Math.random().toString(36).slice(2, 8);

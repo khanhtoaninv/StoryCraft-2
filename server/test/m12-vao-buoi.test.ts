@@ -160,7 +160,7 @@ describe('mã buổi', () => {
     expect(st.status, st.text).toBe(200);
     expect(st.data.session.teacherId).toBe(A.userIds.teacher2);
     expect((await sub.post(`${base}/${list[2].id}/end`)).status).toBe(200);
-    // Điều hành không dạy buổi (bảng 12.4).
+    // Vận hành không dạy buổi (bảng 12.4).
     expect((await qt.post(`${base}/${list[4].id}/start`)).status).toBe(403);
   });
 });

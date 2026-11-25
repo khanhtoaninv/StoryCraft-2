@@ -1,4 +1,4 @@
-// Admin chi tiết (S4 phiên 47): Trường (số đếm, đổi tên, khóa, lưu trữ, tạo trường kèm mời Điều hành), Tài khoản
+// Admin chi tiết (S4 phiên 47): Trường (số đếm, đổi tên, khóa, lưu trữ, tạo trường kèm mời Vận hành), Tài khoản
 // người dùng (tìm theo email / tên, trường, vai, lần đăng nhập cuối, đặt lại mật khẩu, khóa / mở khóa), Nhật ký
 // hệ thống. Đặt lại mật khẩu bằng liên kết (màn công khai). Chỉ số đếm, không dữ liệu học sinh (K4).
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -86,11 +86,11 @@ function Schools() {
     toast(`Đã tạo trường "${r.data.school.name}".`);
     if (r.data.invite?.token)
       await showLink(
-        'Lời mời Điều hành',
+        'Lời mời Vận hành',
         `Gửi link cho ${r.data.invite.email} (hết hạn sau 7 ngày, dùng một lần).`,
         `${location.origin}/#/moi/${r.data.invite.token}`,
       );
-    else if (r.data.invite?.existing) toast(`${f.opsEmail} đã có tài khoản: đã giao Điều hành.`);
+    else if (r.data.invite?.existing) toast(`${f.opsEmail} đã có tài khoản: đã giao Vận hành.`);
     load();
   };
   const rename = async (s: SchoolRow) => {
@@ -110,7 +110,7 @@ function Schools() {
         title: status === 'locked' ? `Khóa trường "${s.name}"?` : `Lưu trữ trường "${s.name}"?`,
         body:
           status === 'locked'
-            ? 'Không ai trong trường (Điều hành, giáo viên) vào được dữ liệu trường cho tới khi mở lại. Dữ liệu giữ nguyên.'
+            ? 'Không ai trong trường (Vận hành, giáo viên) vào được dữ liệu trường cho tới khi mở lại. Dữ liệu giữ nguyên.'
             : 'Trường ẩn khỏi danh sách thường, không ai trong trường vào được. Dữ liệu giữ nguyên, mở lại được.',
         confirmLabel: status === 'locked' ? 'Khóa trường' : 'Lưu trữ',
         danger: true,
@@ -152,7 +152,7 @@ function Schools() {
                   <th>Giáo viên</th>
                   <th>Học sinh</th>
                   <th>Buổi tuần này</th>
-                  <th>Điều hành</th>
+                  <th>Vận hành</th>
                   <th>Trạng thái</th>
                   <th aria-label="Thao tác" />
                 </tr>
@@ -221,7 +221,7 @@ function Schools() {
         )}
         <p className="acc-muted">Chỉ số đếm. Admin không mở dữ liệu học sinh của trường (K4).</p>
       </Card>
-      <Card title="Tạo trường (kèm mời Điều hành)" testId="sys-school-new">
+      <Card title="Tạo trường (kèm mời Vận hành)" testId="sys-school-new">
         <form className="ops-form-grid" onSubmit={(e) => void create(e)}>
           <label className="ops-field">
             <span className="ops-field__label">Tên trường</span>
@@ -234,7 +234,7 @@ function Schools() {
             />
           </label>
           <label className="ops-field">
-            <span className="ops-field__label">Họ tên người Điều hành (tùy chọn)</span>
+            <span className="ops-field__label">Họ tên người Vận hành (tùy chọn)</span>
             <input
               className="ui-input"
               value={f.opsName}
@@ -242,7 +242,7 @@ function Schools() {
             />
           </label>
           <label className="ops-field">
-            <span className="ops-field__label">Email người Điều hành (tùy chọn)</span>
+            <span className="ops-field__label">Email người Vận hành (tùy chọn)</span>
             <input
               className="ui-input"
               type="email"
@@ -402,9 +402,9 @@ const LOG_VERB: Record<string, string> = {
   'school.active': 'mở lại trường',
   'role.academic.add': 'giao vai Học vụ cho',
   'role.academic.remove': 'gỡ vai Học vụ của',
-  'role.ops.set': 'đổi trường Điều hành của',
-  'role.ops.add': 'giao Điều hành cho',
-  'invite.ops': 'mời Điều hành cho trường',
+  'role.ops.set': 'đổi trường Vận hành của',
+  'role.ops.add': 'giao Vận hành cho',
+  'invite.ops': 'mời Vận hành cho trường',
   'user.reset': 'tạo liên kết đặt lại mật khẩu cho',
   'user.lock': 'khóa tài khoản',
   'user.unlock': 'mở khóa tài khoản',

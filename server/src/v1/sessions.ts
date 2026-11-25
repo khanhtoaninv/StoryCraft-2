@@ -1,6 +1,6 @@
 // Lịch lớp, buổi theo kế hoạch, dạy thay (mốc 12 đợt 5; SPEC §11.4 bản 3.0; KIEN-TRUC 12.2 B5, B6, 12.4).
 // Luật sinh buổi và khớp lesson ở `src/core/schedule.ts` (dùng chung với app).
-// - Điều hành (T) lập lịch, nhập lịch từ Excel, hủy / khôi phục buổi, phân công dạy thay.
+// - Vận hành (T) lập lịch, nhập lịch từ Excel, hủy / khôi phục buổi, phân công dạy thay.
 // - Chủ nhiệm (L) xem mọi buổi của lớp, chỉnh lesson (ôn tập, kiểm tra, tự do, bài chọn), hình thức, link.
 // - Giáo viên dạy thay (B) chỉ thấy và sửa buổi mình được phân, từ lúc phân công tới 3 ngày sau buổi (K15).
 import {
@@ -191,7 +191,7 @@ export const sessionOut = (s: SessionRow) => ({
   late: s.end_reason === 'late',
 });
 
-/** Người gọi xem / sửa cả lớp (Điều hành, chủ nhiệm), không chỉ các buổi dạy thay. */
+/** Người gọi xem / sửa cả lớp (Vận hành, chủ nhiệm), không chỉ các buổi dạy thay. */
 export const wholeClass = (c: Ctx, classId: string) =>
   c.principal!.roles.includes('ops') || c.principal!.homeroom.includes(classId);
 /** Buổi `s` giáo viên dạy thay (người gọi) còn quyền (từ lúc phân công tới `edit_until`). */
@@ -393,7 +393,7 @@ function readLesson(v: unknown): LessonRef | null {
 
 async function mustTeacherOf(c: Ctx, uid: string) {
   const r = await c.env.SYS.prepare(
-    "SELECT 1 FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'teacher'",
+    "SELECT 1 FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'teacher' AND status = 'active'",
   )
     .bind(uid, c.school!.id)
     .first();
@@ -401,7 +401,7 @@ async function mustTeacherOf(c: Ctx, uid: string) {
 }
 
 export const SESSION_H: Record<string, Handler> = {
-  /** Lịch của lớp và các nhánh (Điều hành, chủ nhiệm). */
+  /** Lịch của lớp và các nhánh (Vận hành, chủ nhiệm). */
   classSchedules: async (c) => {
     const rows = await c.db!.all<ScheduleRow>(
       'SELECT * FROM class_schedules WHERE class_id = ? ORDER BY weekday, start',
@@ -651,7 +651,7 @@ export const SESSION_H: Record<string, Handler> = {
     const schools = (
       await c.env.SYS.prepare(
         `SELECT s.id, s.name FROM memberships m JOIN schools s ON s.id = m.school_id
-         WHERE m.user_id = ? AND m.role = 'teacher' AND s.status = 'active' ORDER BY s.name`,
+         WHERE m.user_id = ? AND m.role = 'teacher' AND m.status = 'active' AND s.status = 'active' ORDER BY s.name`,
       )
         .bind(uid)
         .all<{ id: string; name: string }>()
@@ -669,7 +669,7 @@ export const SESSION_H: Record<string, Handler> = {
     const today = atLocal(localDate(now()), '00:00');
     for (const sc of schools) {
       const store = schoolDb(c.env.SCHOOL_DB, sc.id);
-      // S2a: nhắc nhở của Điều hành gửi tới mình (chốt buổi).
+      // S2a: nhắc nhở của Vận hành gửi tới mình (chốt buổi).
       for (const n of await store.all<{
         id: string;
         text: string;
@@ -737,7 +737,7 @@ export const SESSION_H: Record<string, Handler> = {
     return { from, days, now: now(), sessions, pending, needsFix: fix, notices };
   },
 
-  /** Lịch tuần của cả trường (Điều hành): mọi buổi mọi lớp đang mở trong `days` ngày từ `from`. */
+  /** Lịch tuần của cả trường (Vận hành): mọi buổi mọi lớp đang mở trong `days` ngày từ `from`. */
   schoolWeek: async (c) => {
     const fromQ = str(c.url.searchParams.get('from'), 10);
     const from = /^\d{4}-\d{2}-\d{2}$/.test(fromQ) ? fromQ : localDate(now());

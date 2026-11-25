@@ -14,7 +14,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Trường Điều hành đang xem: lấy từ địa chỉ `#/truong/:sid…`, không thì trường đầu tiên có vai Điều hành. */
+/** Trường Vận hành đang xem: lấy từ địa chỉ `#/truong/:sid…`, không thì trường đầu tiên có vai Vận hành. */
 export function opsSchoolOf(me: Me, hash: string): Me['schools'][number] | null {
   const ops = me.schools.filter((s) => s.roles.includes('ops'));
   const m = /^#\/truong\/([\w-]+)/.exec(hash);
@@ -38,7 +38,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
   if (sc) {
     const b = `#/truong/${sc.id}`;
     out.push({
-      title: 'Điều hành',
+      title: 'Vận hành',
       items: [
         { label: 'Tổng quan trường', href: b, testId: 'nav-school' },
         {

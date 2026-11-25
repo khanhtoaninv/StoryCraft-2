@@ -16,12 +16,12 @@ const sc = (id: string, roles: ('ops' | 'teacher')[]) => ({
 });
 
 describe('menu theo vai', () => {
-  it('giáo viên: Hôm nay, Lớp của tôi, Học sinh; không có mục Điều hành', () => {
+  it('giáo viên: Hôm nay, Lớp của tôi, Học sinh; không có mục Vận hành', () => {
     const g = navOf(me({}, [sc('s1', ['teacher'])]), '#/hom-nay');
     expect(g.map((x) => x.title)).toEqual(['Giảng dạy', 'Cá nhân']);
     expect(g[0].items.map((i) => i.href)).toContain('#/hoc-sinh');
   });
-  it('Điều hành: mục theo trường đang xem; nhiều trường thì theo địa chỉ', () => {
+  it('Vận hành: mục theo trường đang xem; nhiều trường thì theo địa chỉ', () => {
     const m = me({}, [sc('a', ['ops']), sc('b', ['ops'])]);
     expect(opsSchoolOf(m, '#/truong/b/lop')?.id).toBe('b');
     expect(opsSchoolOf(m, '#/hom-nay')?.id).toBe('a');

@@ -7,7 +7,7 @@ import { as, freshSchool, loginPage } from './m11Kit';
 const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const weekday = () => new Date(Date.now() + 7 * 3_600_000).getUTCDay() || 7;
 
-/** Lập một buổi hôm nay cho lớp (Điều hành `email`), bắt đầu buổi (giáo viên `teacher`); trả buổi. */
+/** Lập một buổi hôm nay cho lớp (Vận hành `email`), bắt đầu buổi (giáo viên `teacher`); trả buổi. */
 async function liveToday(s: { sid: string; classId: string; admin: any; teacher: any }) {
   const qt = await as(s.admin.email);
   await qt.put(`/schools/${s.sid}/classes/${s.classId}/schedules`, {
@@ -31,7 +31,7 @@ async function liveToday(s: { sid: string; classId: string; admin: any; teacher:
   return list[0];
 }
 
-test('menu theo vai: giáo viên không thấy mục Điều hành; Điều hành thấy; mục đang mở được tô', async ({
+test('menu theo vai: giáo viên không thấy mục Vận hành; Vận hành thấy; mục đang mở được tô', async ({
   page,
 }) => {
   const s = await freshSchool(['An']);
@@ -131,7 +131,7 @@ test('buổi đang dạy: giáo viên điểm danh, ghi bài về nhà và đi�
   await gv.dispose();
 });
 
-test('hồ sơ học sinh: chủ nhiệm thêm ghi chú (chỉ thêm); Điều hành xem nhưng không thêm', async ({
+test('hồ sơ học sinh: chủ nhiệm thêm ghi chú (chỉ thêm); Vận hành xem nhưng không thêm', async ({
   page,
 }) => {
   const s = await freshSchool(['Hà An']);

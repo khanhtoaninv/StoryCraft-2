@@ -1,4 +1,4 @@
-// S2a, S2b (phiên 47): Điều hành: khối Hôm nay, nhắc giáo viên chốt (hiện ở Hôm nay của giáo viên), trang giáo
+// S2a, S2b (phiên 47): Vận hành: khối Hôm nay, nhắc giáo viên chốt (hiện ở Hôm nay của giáo viên), trang giáo
 // viên, xếp dạy thay theo khoảng ngày (người dạy thay thấy buổi), lịch tuần lọc theo giáo viên, chuyển nhiều em.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
@@ -16,7 +16,7 @@ test('KB2a.1 buổi quá giờ → Nhắc giáo viên chốt → giáo viên th�
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('backlog-notice')).toContainText('Điều hành nhắc');
+  await expect(page.getByTestId('backlog-notice')).toContainText('Vận hành nhắc');
 });
 
 test('KB2a.2 trang giáo viên → Xếp dạy thay theo khoảng ngày → người dạy thay thấy buổi', async ({

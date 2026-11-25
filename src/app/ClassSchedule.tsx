@@ -1,4 +1,4 @@
-// Lịch lớp và buổi (mốc 12 đợt 5; SPEC §11.4 bản 3.0). Điều hành: lập lịch tuần lặp, nhập lịch từ Excel, nghỉ
+// Lịch lớp và buổi (mốc 12 đợt 5; SPEC §11.4 bản 3.0). Vận hành: lập lịch tuần lặp, nhập lịch từ Excel, nghỉ
 // / khôi phục buổi, phân công dạy thay. Chủ nhiệm: xem buổi kèm lesson theo lộ trình, đổi lesson (ôn tập,
 // kiểm tra, tự do), hình thức, link. Giáo viên dạy thay: chỉ buổi mình được phân.
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -87,7 +87,7 @@ const blank = (): Draft => {
   };
 };
 
-/** Lịch tuần lặp của lớp (Điều hành). Lưu thì sinh lại buổi chưa dạy. */
+/** Lịch tuần lặp của lớp (Vận hành). Lưu thì sinh lại buổi chưa dạy. */
 export function ScheduleEditor({
   sid,
   cid,
@@ -297,7 +297,7 @@ interface Teacher {
 }
 
 /**
- * Buổi của lớp. `manage` (Điều hành): nghỉ / khôi phục, dạy thay. `teach` (chủ nhiệm, dạy thay): đổi lesson
+ * Buổi của lớp. `manage` (Vận hành): nghỉ / khôi phục, dạy thay. `teach` (chủ nhiệm, dạy thay): đổi lesson
  * của buổi chưa dạy. Mặc định hiện từ hôm nay; "Xem cả buổi đã qua" hiện hết.
  */
 export function SessionList({
@@ -352,7 +352,7 @@ export function SessionList({
         </label>
       </div>
       {list?.length === 0 && (
-        <p className="acc-muted">Chưa có buổi. Điều hành lập lịch tuần để sinh buổi.</p>
+        <p className="acc-muted">Chưa có buổi. Vận hành lập lịch tuần để sinh buổi.</p>
       )}
       {!!list?.length && (
         <div className="acc-scroll">
@@ -468,7 +468,7 @@ export function LessonPick({
   );
 }
 
-/** Nhập lịch lớp từ Excel (Điều hành): xem trước, lỗi theo dòng, lưu một lần. */
+/** Nhập lịch lớp từ Excel (Vận hành): xem trước, lỗi theo dòng, lưu một lần. */
 export function ScheduleImport({ sid }: { sid: string }) {
   const [preview, setPreview] = useState<{
     rows: ScheduleFileRow[];

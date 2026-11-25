@@ -150,7 +150,7 @@ function Login() {
 
 interface InviteInfo {
   schoolName: string;
-  /** `ops` / `teacher` (lời mời của Điều hành), `academic` / `ops` (lời mời của Admin). */
+  /** `ops` / `teacher` (lời mời của Vận hành), `academic` / `ops` (lời mời của Admin). */
   role: string;
   academic: boolean;
   schoolNames: string[];
@@ -214,7 +214,7 @@ function Invite({ token }: { token: string }) {
               <b>
                 {[
                   ...(info.academic ? ['Học vụ'] : []),
-                  ...(info.schoolNames.length ? [`Điều hành ${info.schoolNames.join(', ')}`] : []),
+                  ...(info.schoolNames.length ? [`Vận hành ${info.schoolNames.join(', ')}`] : []),
                 ].join(' và ')}
               </b>
               .
@@ -298,7 +298,7 @@ function Hub() {
             <ul className="acc-list">
               {me.user.sysAdmin && (
                 <li>
-                  <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Điều hành</a>
+                  <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Vận hành</a>
                   {' · '}
                   <a href="#/cho-duyet">Chờ duyệt (duyệt thay)</a>
                 </li>
@@ -321,7 +321,7 @@ function Hub() {
                   {s.roles.includes('ops') && (
                     <>
                       {' · '}
-                      <a href={`#/truong/${s.id}`}>Điều hành trường</a>
+                      <a href={`#/truong/${s.id}`}>Vận hành trường</a>
                     </>
                   )}
                   {s.roles.includes('teacher') && (
@@ -433,6 +433,7 @@ interface Person {
   admin: boolean;
   academic: boolean;
   opsSchools: string[];
+  teacherSchools?: string[];
 }
 /** Báo cáo chuyển dữ liệu mốc 11 của một trường (`server/src/v1/convert.ts`). */
 interface ConvertReport {
@@ -461,7 +462,7 @@ interface PendingInvite {
 
 /**
  * Màn Hệ thống của Admin (mốc 12 đợt 1, bảng 12.4 hàng 1): lập trường; gán vai Học vụ (toàn hệ thống) và
- * Điều hành (theo trường). Một người giữ được cả hai vai. Admin không xem dữ liệu học sinh (K4).
+ * Vận hành (theo trường). Một người giữ được cả hai vai. Admin không xem dữ liệu học sinh (K4).
  */
 function SysAdmin() {
   const [list, setList] = useState<SchoolRow[] | null>(null);
@@ -486,7 +487,7 @@ function SysAdmin() {
     toast(`Đã tạo trường "${r.data.name}".`);
     load();
   };
-  /** Chọn trường làm Điều hành: hộp thoại có ô tick theo tên trường. */
+  /** Chọn trường làm Vận hành: hộp thoại có ô tick theo tên trường. */
   const pickSchools = async (
     title: string,
     have: string[],
@@ -495,11 +496,11 @@ function SysAdmin() {
     const schools = list ?? [];
     const d = await confirmDialog({
       title,
-      body: `Trường: ${schools.map((s, i) => `${i + 1}. ${s.name}`).join(' · ') || 'chưa có trường'}. Ghi số thứ tự các trường làm Điều hành, cách nhau bằng dấu phẩy.`,
+      body: `Trường: ${schools.map((s, i) => `${i + 1}. ${s.name}`).join(' · ') || 'chưa có trường'}. Ghi số thứ tự các trường làm Vận hành, cách nhau bằng dấu phẩy.`,
       fields: [
         ...extra,
         {
-          label: 'Điều hành các trường (số thứ tự)',
+          label: 'Vận hành các trường (số thứ tự)',
           value: have
             .map((id) => schools.findIndex((s) => s.id === id) + 1)
             .filter((n) => n > 0)
@@ -532,8 +533,15 @@ function SysAdmin() {
     toast(on ? `${p.name} giữ vai Học vụ.` : `${p.name} thôi vai Học vụ.`);
     load();
   };
+  /** Bản 3.2 D10: "Cũng là giáo viên": có thêm Hôm nay, lớp chủ nhiệm ở các trường mình Vận hành. */
+  const setTeacher = async (p: Person, on: boolean) => {
+    const r = await api('PATCH', `/sys/users/${p.id}`, { teacher: on });
+    if (!r.ok) return toast(r.message, 'error');
+    toast(on ? `${p.name} cũng là giáo viên.` : `${p.name} thôi vai giáo viên.`);
+    load();
+  };
   const editSchools = async (p: Person) => {
-    const got = await pickSchools(`Trường ${p.name} làm Điều hành`, p.opsSchools, []);
+    const got = await pickSchools(`Trường ${p.name} làm Vận hành`, p.opsSchools, []);
     if (!got) return;
     const r = await api('PATCH', `/sys/users/${p.id}`, { opsSchools: got.ids });
     if (!r.ok) return toast(r.message, 'error');
@@ -613,7 +621,7 @@ function SysAdmin() {
               <div className="acc-row">
                 <h2 className="acc-h2">Người quản</h2>
                 <span className="acc-muted">
-                  Học vụ: toàn hệ thống. Điều hành: theo trường. Một người giữ được cả hai vai.
+                  Học vụ: toàn hệ thống. Vận hành: theo trường. Một người giữ được cả hai vai.
                 </span>
                 <button
                   type="button"
@@ -628,7 +636,8 @@ function SysAdmin() {
                   <tr>
                     <th>Người</th>
                     <th>Học vụ</th>
-                    <th>Điều hành các trường</th>
+                    <th>Vận hành các trường</th>
+                    <th>Cũng là giáo viên</th>
                     <th />
                   </tr>
                 </thead>
@@ -647,6 +656,13 @@ function SysAdmin() {
                         />
                       </td>
                       <td>{p.opsSchools.map(schoolName).join(', ') || '—'}</td>
+                      <td>
+                        <Switch
+                          label={`Cũng là giáo viên: ${p.name}`}
+                          checked={(p.teacherSchools ?? []).length > 0}
+                          onChange={(v) => void setTeacher(p, v)}
+                        />
+                      </td>
                       <td className="acc-actions">
                         <button
                           type="button"
@@ -671,7 +687,7 @@ function SysAdmin() {
                 </tbody>
               </table>
               <p className="acc-muted">
-                Giáo viên do Điều hành mời vào từng trường; một tài khoản dùng được ở mọi trường.
+                Giáo viên do Vận hành mời vào từng trường; một tài khoản dùng được ở mọi trường.
                 Admin và Học vụ không xem dữ liệu học sinh (K4).
               </p>
             </section>

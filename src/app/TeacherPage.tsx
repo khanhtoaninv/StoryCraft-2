@@ -1,4 +1,4 @@
-// Trang một giáo viên (S2a phiên 47; Điều hành): lịch tuần, số buổi tuần / tháng, lớp chủ nhiệm, buổi đang dạy
+// Trang một giáo viên (S2a phiên 47; Vận hành): lịch tuần, số buổi tuần / tháng, lớp chủ nhiệm, buổi đang dạy
 // thay, buổi chưa chốt; "Xếp dạy thay" theo khoảng ngày (liệt kê buổi bị ảnh hưởng, gợi ý người không trùng
 // giờ, chọn người cho từng buổi hoặc một người cho tất cả).
 import { useCallback, useEffect, useState } from 'react';

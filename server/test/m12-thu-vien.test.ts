@@ -125,7 +125,7 @@ describe('luồng duyệt và thư viện chung', () => {
     expect(
       ((await gvB.get('/lib/library?kind=pdf')).data as any[]).some((x) => x.id === c.id),
     ).toBe(false);
-    // Điều hành đọc được thư viện chung (dạy thì không, nhưng xem được).
+    // Vận hành đọc được thư viện chung (dạy thì không, nhưng xem được).
     const qt = await login(srv, A.users.ops);
     expect((await qt.get('/lib/library')).status).toBe(200);
   });
@@ -167,7 +167,7 @@ describe('luồng duyệt và thư viện chung', () => {
     expect(pack.status).toBe(409);
     expect((await put(gv, { ...got.course, title: 'Sửa lén' })).status).toBe(409);
     expect((await gv.post(`/lib/courses/${c.id}/trash`, { client: 'k' })).status).toBe(409);
-    // Điều hành, giáo viên không duyệt được; Admin duyệt thay được.
+    // Vận hành, giáo viên không duyệt được; Admin duyệt thay được.
     for (const who of [qt, gv2]) expect((await review(who, c.id, 'approve')).status).toBe(403);
     // Rút lại → sửa được.
     expect((await gv.post(`/lib/items/${c.id}/withdraw`, { client: 'k' })).status).toBe(200);
@@ -265,7 +265,7 @@ describe('Mẫu của tôi, Take note theo tài khoản (B1)', () => {
     expect((await gv.call('DELETE', '/me/templates/t_tv1')).status).toBe(200);
   });
 
-  it('note đi theo tài khoản; tài khoản khác (kể cả Điều hành) không đọc được', async () => {
+  it('note đi theo tài khoản; tài khoản khác (kể cả Vận hành) không đọc được', async () => {
     const gv = await login(srv, A.users.teacher);
     const gv2 = await login(srv, A.users.teacher2);
     const qt = await login(srv, A.users.ops);
@@ -380,7 +380,7 @@ describe('mục ngoài app (P5), bài Storyline (B3)', () => {
 });
 
 describe('"Của lớp" (SPEC §11.6)', () => {
-  it('giáo viên lớp và Điều hành thấy; giáo viên khác, trường khác thì không; xóa được', async () => {
+  it('giáo viên lớp và Vận hành thấy; giáo viên khác, trường khác thì không; xóa được', async () => {
     const gv = await login(srv, A.users.teacher);
     const gv2 = await login(srv, A.users.teacher2);
     const qt = await login(srv, A.users.ops);

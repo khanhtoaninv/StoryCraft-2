@@ -1,4 +1,4 @@
-// Nhật ký truy cập của trường (mốc 11 đợt 8; KIEN-TRUC 4.2, 7.1; S0 phiên 47): Điều hành xem cả trường, giáo
+// Nhật ký truy cập của trường (mốc 11 đợt 8; KIEN-TRUC 4.2, 7.1; S0 phiên 47): Vận hành xem cả trường, giáo
 // viên xem phần nói về mình. Chỉ đọc (nhật ký chỉ ghi thêm). Viết bằng lời, gộp lượt trùng trong 10 phút, lọc
 // theo người / ngày / học sinh.
 import { useEffect, useMemo, useState } from 'react';

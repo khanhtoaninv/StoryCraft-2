@@ -60,7 +60,7 @@ export function ClassJourney({
       {journey && weeks.length === 0 && (
         <Empty
           title={onlyOpen ? 'Không còn buổi chưa ghi sổ' : 'Chưa có buổi'}
-          hint={onlyOpen ? undefined : 'Điều hành lập lịch tuần ở Cài đặt lớp để sinh buổi.'}
+          hint={onlyOpen ? undefined : 'Vận hành lập lịch tuần ở Cài đặt lớp để sinh buổi.'}
         />
       )}
       {weeks.map(([w, ss]) => (

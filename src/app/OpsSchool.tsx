@@ -1,4 +1,4 @@
-// Màn Điều hành (phiên 47, đợt D; DE-XUAT-GIAO-DIEN-VAN-HANH §3.3): tổng quan trường (ô số, cảnh báo vận
+// Màn Vận hành (phiên 47, đợt D; DE-XUAT-GIAO-DIEN-VAN-HANH §3.3): tổng quan trường (ô số, cảnh báo vận
 // hành, bảng lớp), lưới lớp × tuần "Lịch và giao bài" (bấm một buổi mở bảng điều khiển buổi: đổi lesson, nghỉ
 // để dời lộ trình, dạy thay), trình lập lớp 4 bước (thông tin → giáo trình → lịch → học sinh).
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -227,7 +227,7 @@ interface KlassLite {
 
 /**
  * Lưới lớp × tuần (4 tuần từ tuần đang xem): mỗi ô là các buổi của lớp trong tuần, kèm lesson; ô có buổi hết
- * bài tô cam. Bấm một buổi mở bảng điều khiển buổi (Điều hành: nghỉ để dời lộ trình, dạy thay; xem lesson).
+ * bài tô cam. Bấm một buổi mở bảng điều khiển buổi (Vận hành: nghỉ để dời lộ trình, dạy thay; xem lesson).
  */
 export function LessonGrid({ sid }: { sid: string }) {
   const classes = useGet<KlassLite[]>(`/schools/${sid}/classes`);

@@ -77,7 +77,7 @@ async function identities() {
   const ids: Record<string, V1> = {
     Admin: await login(srv, data.sysAdmin),
     'Học vụ': await login(srv, data.academic),
-    'Điều hành A': await login(srv, A.users.ops),
+    'Vận hành A': await login(srv, A.users.ops),
     'giáo viên hai A': await login(srv, A.users.teacher2),
     'giáo viên A': await login(srv, A.users.teacher),
     'chưa đăng nhập': new V1(srv.base),
@@ -117,10 +117,11 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
     for (const r of schoolRoutes) expect(r.action, r.key).toBeTruthy();
   });
 
-  it('Điều hành A đọc được mọi đường GET của trường A (đối chứng)', async () => {
+  it('Vận hành A đọc được mọi đường GET của trường A (đối chứng)', async () => {
     const qt = await login(srv, A.users.ops);
     // Trừ: buổi đang dạy (chỉ giáo viên lớp, bảng 12.4).
-    const skip = (x: (typeof schoolRoutes)[number]) => ['liveGet', 'sessionJoined', 'sessionWorks'].includes(x.key);
+    const skip = (x: (typeof schoolRoutes)[number]) =>
+      ['liveGet', 'sessionJoined', 'sessionWorks'].includes(x.key);
     for (const r of schoolRoutes.filter((x) => x.method === 'GET' && !skip(x))) {
       const res = await qt.get(fill(r.path, A));
       expect(res.status, `${r.method} ${r.path}`).toBe(200);
@@ -173,7 +174,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
       `/schools/${A.id}/members`,
     ])
       expect((await sys.get(p)).status, p).toBe(404);
-    // Nhưng thấy danh sách trường và mời được Điều hành.
+    // Nhưng thấy danh sách trường và mời được Vận hành.
     expect((await sys.get('/schools')).data.length).toBeGreaterThanOrEqual(2);
     const inv = await sys.post(`/schools/${A.id}/invites`, {
       name: 'Quản trị mới',

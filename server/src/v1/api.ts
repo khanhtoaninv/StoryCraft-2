@@ -37,6 +37,7 @@ import { CONVERT_H } from './convert';
 import { RECORD_H } from './records';
 import { JOURNEY_H } from './journey';
 import { OPS2_H } from './dieuhanh';
+import { TEACHER_H } from './teachers';
 import { SYS2_H, sysLog } from './sysAdmin';
 import { okUrl } from '../../../src/core/workMatch';
 import {
@@ -199,7 +200,7 @@ async function loadUser(c: Ctx) {
 
 async function memberRoles(env: V1Env, userId: string, schoolId: string): Promise<SchoolRole[]> {
   const rows = await env.SYS.prepare(
-    'SELECT role FROM memberships WHERE user_id = ? AND school_id = ? ORDER BY role',
+    "SELECT role FROM memberships WHERE user_id = ? AND school_id = ? AND status = 'active' ORDER BY role",
   )
     .bind(userId, schoolId)
     .all<{ role: SchoolRole }>();
@@ -210,7 +211,7 @@ async function meOf(env: V1Env, u: UserRow) {
   const rows = await env.SYS.prepare(
     `SELECT s.id, s.name, s.status, group_concat(m.role) AS roles FROM memberships m
      JOIN schools s ON s.id = m.school_id WHERE m.user_id = ? AND s.status != 'deleted'
-     GROUP BY s.id ORDER BY s.name`,
+       AND m.status = 'active' GROUP BY s.id ORDER BY s.name`,
   )
     .bind(u.id)
     .all<{ id: string; name: string; status: string; roles: string }>();
@@ -251,7 +252,7 @@ export const checkNewPassword = (p: string) => {
 
 // ---------- lời mời của Admin, lớp của giáo viên ----------
 
-/** Phần thêm của lời mời Admin (đợt 1): bật Học vụ, Điều hành các trường. */
+/** Phần thêm của lời mời Admin (đợt 1): bật Học vụ, Vận hành các trường. */
 function inviteExtra(raw: string | null): { academic: boolean; schools: string[] } {
   try {
     const v = JSON.parse(raw ?? '{}') as { academic?: unknown; schools?: unknown };
@@ -330,7 +331,7 @@ async function newPins(names: { id: string; name: string }[]) {
   );
 }
 
-async function createInvites(c: Ctx, schoolId: string, rows: StaffRow[]) {
+export async function createInvites(c: Ctx, schoolId: string, rows: StaffRow[]) {
   const out = [];
   for (const r of rows) {
     const token = randomHex(24);
@@ -664,7 +665,7 @@ const BASE_H: Record<string, Handler> = {
         .run();
       u = (await c.env.SYS.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>())!;
     }
-    // Lời mời của Admin (đợt 1): một link gom vai Học vụ và Điều hành nhiều trường.
+    // Lời mời của Admin (đợt 1): một link gom vai Học vụ và Vận hành nhiều trường.
     const uid = u.id;
     const ex = inviteExtra(inv.extra);
     const grants = [
@@ -697,14 +698,16 @@ const BASE_H: Record<string, Handler> = {
     return (await meOf(c.env, me(c))).schools;
   },
 
-  // ----- Admin (đợt 1): Học vụ toàn hệ thống, Điều hành theo trường; không xem dữ liệu học sinh (K4) -----
+  // ----- Admin (đợt 1): Học vụ toàn hệ thống, Vận hành theo trường; không xem dữ liệu học sinh (K4) -----
 
-  /** Người giữ vai quản (Học vụ, Điều hành) và lời mời quản chưa nhận. */
+  /** Người giữ vai quản (Học vụ, Vận hành) và lời mời quản chưa nhận. */
   sysPeople: async (c) => {
     const rows = await c.env.SYS.prepare(
       `SELECT u.id, u.email, u.name, u.status, u.is_academic, u.sys_admin,
               (SELECT group_concat(m.school_id) FROM memberships m
-               WHERE m.user_id = u.id AND m.role = 'ops') AS ops
+               WHERE m.user_id = u.id AND m.role = 'ops') AS ops,
+              (SELECT group_concat(m.school_id) FROM memberships m
+               WHERE m.user_id = u.id AND m.role = 'teacher' AND m.status = 'active') AS teach
        FROM users u
        WHERE u.is_academic = 1 OR u.sys_admin = 1
           OR EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = u.id AND m.role = 'ops')
@@ -717,6 +720,7 @@ const BASE_H: Record<string, Handler> = {
       is_academic: number;
       sys_admin: number;
       ops: string | null;
+      teach: string | null;
     }>();
     const pending = await c.env.SYS.prepare(
       `SELECT email, name, role, school_id, extra, expires_at FROM invites
@@ -741,6 +745,8 @@ const BASE_H: Record<string, Handler> = {
         admin: u.sys_admin === 1,
         academic: u.is_academic === 1,
         opsSchools: u.ops ? u.ops.split(',').sort() : [],
+        // Bản 3.2 D10: "Cũng là giáo viên" (dạy ở các trường mình Vận hành).
+        teacherSchools: u.teach ? u.teach.split(',').sort() : [],
       })),
       invites: pending.results.map((i) => {
         const ex = inviteExtra(i.extra);
@@ -757,7 +763,7 @@ const BASE_H: Record<string, Handler> = {
     };
   },
 
-  /** Đặt vai của một người: bật / tắt Học vụ; danh sách trường người này làm Điều hành. */
+  /** Đặt vai của một người: bật / tắt Học vụ; danh sách trường người này làm Vận hành. */
   sysUserSet: async (c) => {
     const uid = c.params.uid;
     const u = await c.env.SYS.prepare('SELECT id FROM users WHERE id = ?').bind(uid).first();
@@ -788,7 +794,7 @@ const BASE_H: Record<string, Handler> = {
           .bind(sid)
           .first<{ n: number }>();
         if ((n?.n ?? 0) <= 1)
-          throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Điều hành.');
+          throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Vận hành.');
         stmts.push(
           c.env.SYS.prepare(
             "DELETE FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'ops'",
@@ -802,7 +808,41 @@ const BASE_H: Record<string, Handler> = {
           ).bind(uid, sid),
         );
     }
+    // Bản 3.2 D10: "Cũng là giáo viên": người quản có thêm vai giáo viên ở các trường mình Vận hành (Học vụ
+    // không thuộc trường nào thì cần ít nhất một trường Vận hành). Tắt: bỏ vai giáo viên ở các trường đó.
+    if (typeof c.body.teacher === 'boolean') {
+      const ops = Array.isArray(c.body.opsSchools)
+        ? [...new Set(c.body.opsSchools.map((x) => str(x, 64)))]
+        : (
+            await c.env.SYS.prepare(
+              "SELECT school_id FROM memberships WHERE user_id = ? AND role = 'ops'",
+            )
+              .bind(uid)
+              .all<{ school_id: string }>()
+          ).results.map((r) => r.school_id);
+      if (c.body.teacher && !ops.length)
+        throw fail(
+          400,
+          'school',
+          'Giao ít nhất một trường Vận hành trước khi bật "Cũng là giáo viên".',
+        );
+      for (const sid of ops)
+        stmts.push(
+          c.body.teacher
+            ? c.env.SYS.prepare(
+                "INSERT OR REPLACE INTO memberships (user_id, school_id, role, status) VALUES (?, ?, 'teacher', 'active')",
+              ).bind(uid, sid)
+            : c.env.SYS.prepare(
+                "DELETE FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'teacher'",
+              ).bind(uid, sid),
+        );
+    }
     if (stmts.length) await c.env.SYS.batch(stmts);
+    if (typeof c.body.teacher === 'boolean')
+      await sysLog(c, c.body.teacher ? 'role.teacher.add' : 'role.teacher.remove', {
+        kind: 'user',
+        id: uid,
+      });
     // S4: nhật ký hệ thống (cấp / gỡ vai).
     if (typeof c.body.academic === 'boolean')
       await sysLog(c, c.body.academic ? 'role.academic.add' : 'role.academic.remove', {
@@ -815,7 +855,7 @@ const BASE_H: Record<string, Handler> = {
   },
 
   /**
-   * Mời người quản (Học vụ và / hoặc Điều hành các trường). Email đã có tài khoản thì gán vai ngay, không
+   * Mời người quản (Học vụ và / hoặc Vận hành các trường). Email đã có tài khoản thì gán vai ngay, không
    * cần link. Một link cho mọi vai của lời mời.
    */
   sysInvite: async (c) => {
@@ -827,7 +867,7 @@ const BASE_H: Record<string, Handler> = {
       : [];
     if (!isEmail(email)) throw fail(400, 'email', 'Email không hợp lệ.');
     if (!academic && !schools.length)
-      throw fail(400, 'role', 'Chọn vai Học vụ hoặc ít nhất một trường làm Điều hành.');
+      throw fail(400, 'role', 'Chọn vai Học vụ hoặc ít nhất một trường làm Vận hành.');
     if ((await schoolIdsKnown(c.env, schools)).length !== schools.length)
       throw fail(400, 'school', 'Có trường không tồn tại.');
     const old = await c.env.SYS.prepare('SELECT id FROM users WHERE email = ?')
@@ -890,8 +930,8 @@ const BASE_H: Record<string, Handler> = {
       list.map((r) => ({ name: str(r.name), email: str(r.email), role: str(r.role) })),
     );
     if (errors.length) throw fail(400, 'rows', 'Danh sách có dòng lỗi.', { errors });
-    // Admin không thuộc trường chỉ được mời Điều hành (bảng 12.4 hàng 1); Điều hành mời giáo viên và
-    // Điều hành khác của trường mình.
+    // Admin không thuộc trường chỉ được mời Vận hành (bảng 12.4 hàng 1); Vận hành mời giáo viên và
+    // Vận hành khác của trường mình.
     if (!c.principal!.roles.includes('ops') && rows.some((r) => r.role !== 'ops'))
       throw fail(403, 'forbidden', MSG.forbidden);
     return { invites: await createInvites(c, c.school!.id, rows) };
@@ -907,20 +947,49 @@ const BASE_H: Record<string, Handler> = {
     return rows.results;
   },
 
+  /**
+   * Người trong trường (bản 3.2 D10): vai đang dùng, vai giáo viên đã ngừng (`stopped`), lớp chủ nhiệm, lớp
+   * đang dạy thay, số buổi đã dạy (có buổi thì chỉ ngừng được, không xóa).
+   */
   members: async (c) => {
     const rows = await c.env.SYS.prepare(
-      `SELECT u.id, u.email, u.name, u.status, group_concat(m.role) AS roles FROM memberships m
-       JOIN users u ON u.id = m.user_id WHERE m.school_id = ? GROUP BY u.id ORDER BY u.name`,
+      `SELECT u.id, u.email, u.name, u.status,
+              group_concat(CASE WHEN m.status = 'active' THEN m.role END) AS roles,
+              max(CASE WHEN m.role = 'teacher' AND m.status = 'stopped' THEN 1 ELSE 0 END) AS stopped
+       FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.school_id = ? GROUP BY u.id ORDER BY u.name`,
     )
       .bind(c.school!.id)
-      .all<{ id: string; email: string; name: string; status: string; roles: string }>();
+      .all<{
+        id: string;
+        email: string;
+        name: string;
+        status: string;
+        roles: string | null;
+        stopped: number;
+      }>();
     const homeroom = await db(c).all<{ id: string; homeroom_id: string }>(
       "SELECT id, homeroom_id FROM classes WHERE homeroom_id IS NOT NULL AND status = 'open'",
     );
+    const subs = await db(c).all<{ substitute_id: string; class_id: string }>(
+      "SELECT DISTINCT substitute_id, class_id FROM sessions WHERE substitute_id IS NOT NULL AND status != 'cancelled' AND (edit_until IS NULL OR edit_until > ?)",
+      [now()],
+    );
+    const taught = await db(c).all<{ uid: string; n: number }>(
+      `SELECT uid, count(*) AS n FROM (
+         SELECT teacher_id AS uid FROM sessions WHERE status IN ('live', 'done') AND teacher_id IS NOT NULL
+         UNION ALL SELECT substitute_id FROM sessions WHERE status IN ('live', 'done') AND substitute_id IS NOT NULL
+       ) GROUP BY uid`,
+    );
     return rows.results.map((u) => ({
-      ...u,
-      roles: u.roles.split(',').sort(),
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      status: u.status,
+      roles: (u.roles ?? '').split(',').filter(Boolean).sort(),
+      stopped: u.stopped === 1,
       classes: homeroom.filter((t) => t.homeroom_id === u.id).map((t) => t.id),
+      subClasses: [...new Set(subs.filter((t) => t.substitute_id === u.id).map((t) => t.class_id))],
+      taught: taught.find((t) => t.uid === u.id)?.n ?? 0,
     }));
   },
 
@@ -935,12 +1004,12 @@ const BASE_H: Record<string, Handler> = {
         .bind(c.school!.id)
         .first<{ n: number }>();
       if ((n?.n ?? 0) <= 1)
-        throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Điều hành.');
+        throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Vận hành.');
     }
     await c.env.SYS.prepare('DELETE FROM memberships WHERE user_id = ? AND school_id = ?')
       .bind(uid, c.school!.id)
       .run();
-    // Lớp người này chủ nhiệm thành "chưa có chủ nhiệm" (Điều hành giao người khác).
+    // Lớp người này chủ nhiệm thành "chưa có chủ nhiệm" (Vận hành giao người khác).
     await db(c).batch([
       { sql: 'UPDATE classes SET homeroom_id = NULL WHERE homeroom_id = ?', params: [uid] },
     ]);
@@ -975,7 +1044,7 @@ const BASE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  /** Mọi lớp của trường (Điều hành, bảng 12.4 "Xem mọi lớp"). */
+  /** Mọi lớp của trường (Vận hành, bảng 12.4 "Xem mọi lớp"). */
   classes: async (c) => {
     const rows = await db(c).all<ClassRow & { students: number }>(
       `SELECT c.*, (SELECT count(*) FROM student_classes k WHERE k.class_id = c.id AND k.to_at IS NULL)
@@ -1173,7 +1242,7 @@ const BASE_H: Record<string, Handler> = {
     };
   },
 
-  /** Hồ sơ học sinh của trường (Điều hành): mọi học sinh, kèm các lớp đang học. */
+  /** Hồ sơ học sinh của trường (Vận hành): mọi học sinh, kèm các lớp đang học. */
   schoolStudents: async (c) => {
     const rows = await db(c).all<StudentRow>(
       "SELECT * FROM students WHERE status = 'active' ORDER BY display_name",
@@ -1228,7 +1297,7 @@ const BASE_H: Record<string, Handler> = {
       id: st.id,
       name: st.display_name,
       profile: jsonOf(st.profile),
-      // Liên hệ phụ huynh: Điều hành quản (bảng 12.4); giáo viên lớp xem để liên lạc.
+      // Liên hệ phụ huynh: Vận hành quản (bảng 12.4); giáo viên lớp xem để liên lạc.
       parentContact: jsonOf(st.parent_contact),
       locked: st.pin_locked_until > now(),
       classes: links
@@ -1286,7 +1355,7 @@ const BASE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  // Đặt lại PIN (K3): giáo viên của lớp hoặc Điều hành; mở khóa luôn nếu đang bị khóa. PIN dùng chung mọi lớp.
+  // Đặt lại PIN (K3): giáo viên của lớp hoặc Vận hành; mở khóa luôn nếu đang bị khóa. PIN dùng chung mọi lớp.
   studentPin: async (c) => {
     const st = await studentOf(c);
     const [made] = await newPins([{ id: st.id, name: st.display_name }]);
@@ -1706,6 +1775,7 @@ const H: Record<string, Handler> = {
   ...RECORD_H,
   ...JOURNEY_H,
   ...OPS2_H,
+  ...TEACHER_H,
   ...SYS2_H,
 };
 
@@ -1809,11 +1879,11 @@ export async function upsertUser(
   return id;
 }
 
-/** Vai trò người lớn của mỗi trường thử: Điều hành, giáo viên chủ nhiệm 3A; giáo viên thứ hai chỉ có khi kiểm tự động xin (`second`). */
+/** Vai trò người lớn của mỗi trường thử: Vận hành, giáo viên chủ nhiệm 3A; giáo viên thứ hai chỉ có khi kiểm tự động xin (`second`). */
 export type SeedRole = 'ops' | 'teacher' | 'teacher2';
 
 /**
- * Hai trường thử (A, B), mỗi trường có Điều hành, một giáo viên (chủ nhiệm 3A), khối 3, lớp 3A có 5 học sinh
+ * Hai trường thử (A, B), mỗi trường có Vận hành, một giáo viên (chủ nhiệm 3A), khối 3, lớp 3A có 5 học sinh
  * với PIN cố định; một Học vụ toàn hệ thống. Giáo viên thứ hai (`soan-*`) chỉ tạo khi `second` (dùng cho kiểm
  * tự động). Chạy lại không tạo trùng. Mật khẩu chung `matkhau123`.
  */
@@ -1836,7 +1906,7 @@ async function seed(env: V1Env, second = false) {
     };
     const ids: Record<string, string> = {};
     for (const [key, email] of Object.entries(users) as [SeedRole, string][]) {
-      const names = { ops: 'Điều hành', teacher: 'Giáo viên', teacher2: 'Giáo viên hai' };
+      const names = { ops: 'Vận hành', teacher: 'Giáo viên', teacher2: 'Giáo viên hai' };
       const role: SchoolRole = key === 'ops' ? 'ops' : 'teacher';
       ids[key] = await upsertUser(env, email, `${names[key]} ${label}`);
       await env.SYS.prepare(
@@ -1916,7 +1986,7 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
   const roles = school ? await memberRoles(c.env, u.id, school.id) : [];
   const sysCall = route.sysToo === true && u.sys_admin === 1;
   if (!school || (!roles.length && !sysCall)) throw fail(404, 'school', MSG.noSchool);
-  // S4: trường bị Admin khóa / lưu trữ: không ai trong trường vào được (Admin vẫn mời được Điều hành).
+  // S4: trường bị Admin khóa / lưu trữ: không ai trong trường vào được (Admin vẫn mời được Vận hành).
   if ((school.status === 'locked' || school.status === 'archived') && !sysCall)
     throw fail(423, 'school-locked', 'Trường đang bị khóa hoặc đã lưu trữ. Liên hệ Admin.');
   if (school.status === 'maintenance' && c.req.method !== 'GET')
@@ -1941,13 +2011,13 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
     const cls = await store.first<{ status: string }>('SELECT status FROM classes WHERE id = ?', [
       c.params.cid,
     ]);
-    // Lớp lưu trữ chỉ xem (trừ đường mở lại / xóa lớp của Điều hành).
+    // Lớp lưu trữ chỉ xem (trừ đường mở lại / xóa lớp của Vận hành).
     if (cls?.status === 'archived' && write && !['classArchive', 'classDelete'].includes(route.key))
       if (can(c.principal, route.action!, { classId: c.params.cid }))
         throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
   }
   if (c.params.stid) {
-    // Học sinh học nhiều lớp: được nếu có quyền ở ít nhất một lớp em đang học (Điều hành: cả trường).
+    // Học sinh học nhiều lớp: được nếu có quyền ở ít nhất một lớp em đang học (Vận hành: cả trường).
     const st = await store.first<{ id: string }>('SELECT id FROM students WHERE id = ?', [
       c.params.stid,
     ]);
@@ -1976,7 +2046,7 @@ async function prepareLib(c: Ctx, route: RouteDef) {
   const u = me(c);
   const rows = await c.env.SYS.prepare(
     `SELECT DISTINCT m.role FROM memberships m JOIN schools s ON s.id = m.school_id
-     WHERE m.user_id = ? AND s.status != 'deleted'`,
+     WHERE m.user_id = ? AND s.status != 'deleted' AND m.status = 'active'`,
   )
     .bind(u.id)
     .all<{ role: SchoolRole }>();

@@ -1,4 +1,4 @@
-// Mốc 12 đợt 4: lớp và hồ sơ học sinh (ảnh phác "Trang lớp", "Hồ sơ học sinh", "Nhập từ Excel"). Điều hành
+// Mốc 12 đợt 4: lớp và hồ sơ học sinh (ảnh phác "Trang lớp", "Hồ sơ học sinh", "Nhập từ Excel"). Vận hành
 // nhập học sinh của trường từ tệp (lớp không bắt buộc, dòng trùng gộp một hồ sơ), sửa hồ sơ, đặt lại PIN 2
 // lần bấm, đổi chủ nhiệm (giáo viên cũ mất quyền ngay), lưu trữ lớp (chỉ xem).
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */

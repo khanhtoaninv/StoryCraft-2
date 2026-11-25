@@ -58,7 +58,10 @@ Làm cả 9 đợt của `docs/DE-XUAT-SUA-UX-BON-VAI.md` bản 2 trong một l�
 - Thẻ hướng dẫn diễn tập nhớ việc đã tick bằng `localStorage` (tiện ích riêng từng máy).
 - Bước 6 của demo không nối tiếp bước 5 (trường trống để tự làm); "Demo tổng" vẫn là bước 5.
 
-### Đề nghị sửa đặc tả (chờ duyệt)
+#### Tự quyết 25/11/2026 (mô hình 3.2, người dùng để "tùy")
+- **Bỏ PIN 4 số ở lối vào Live** (§15): học sinh chọn tên trong danh sách lớp; chọn nhầm tên chỉ ảnh hưởng một câu trả lời; Live Quiz không tự điểm danh. Hỏi lại khi duyệt mốc 14.
+
+## Đề nghị sửa đặc tả (chờ duyệt)
 - **SPEC §15, thêm đoạn "Admin chi tiết"** (đã code ở S4, cần duyệt câu chữ): "Admin có bốn màn: Hệ thống (người quản: Học vụ, Điều hành), Trường (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Điều hành; đổi tên, khóa, lưu trữ, mở lại, có hỏi; tạo trường kèm mời Điều hành trong một bước), Tài khoản người dùng (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa), Nhật ký hệ thống (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản). Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại."
 - **ĐÃ ÁP 25/11/2026 (người dùng duyệt, "Duyệt spec"):** cả bốn đề nghị dưới đây đã vào `SPEC.md` (§15 "Admin chi tiết", §16.0 "Lesson nhiều buổi" và ghi sổ bù, §9.2 mục 14 "Sắp có"); số mục thật là §16.0, không phải §11.
 - SPEC §11 (lịch): lesson của giáo trình có số buổi (1–10, mặc định 1); nhánh lặp bài theo số buổi.
@@ -2469,6 +2472,18 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 - **Cập nhật kế hoạch:** Bước 4 (0.6.19) dùng dịch vụ đám mây thay vì Whisper trong trình duyệt; bỏ rủi ro mô hình nặng, thêm rủi ro: khóa API và chi phí do người dùng chịu, trình duyệt có thể bị chặn gọi chéo miền (CORS) tùy nhà cung cấp (kiểm trước khi chọn).
 - **Hệ quả cần ghi:** dữ liệu `config.note.body` và `script` lưu theo cùng định dạng văn bản có định dạng (thẻ cố định như Text, thêm khối media); cần chốt khóa lưu khối media trong `body` khi code (đề nghị: thẻ `<figure data-kind data-src>` với `asset:…` hoặc link).
 
+### Đề nghị sửa đặc tả 25/11/2026: mô hình vận hành 3.2 (người dùng duyệt, đã sửa SPEC.md)
+Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk7ekwQP) và `docs/DE-NGHI-SUA-DAC-TA-3-2.md` (15 câu hỏi đã trả lời). Người dùng cho phép sửa đặc tả ngày 25/11/2026. Đã sửa SPEC.md: §0.4, §10.3, §11.3, §11.5, §11.6, §15, §16.0–16.2, §18, §21; đổi tên vai "Điều hành" thành "Vận hành" trong SPEC.md, MO-HINH-VAN-HANH.md, KE-HOACH-DUNG.md, KIEN-TRUC.md.
+- Vai: Admin, Quản lý (Học vụ, Vận hành), Giáo viên, Học sinh (chỉ vào khi bật Live). Vận hành tạo/sửa/ngừng giáo viên, không xóa dữ liệu học sinh.
+- Giáo trình là kho riêng (Level › Unit › Lesson), mã OW-1-1-x là mã Lesson, set là con trỏ, định mức buổi riêng từng Unit (không chặn); bỏ số buổi của lesson.
+- Thư viện hai tab; ba chế độ hiển thị; Công khai qua Học vụ duyệt.
+- Tiến độ theo lesson đã dạy xong; lịch theo giai đoạn; trang lớp "Cần biết trước khi dạy".
+- Buổi: hai phần, ba nhóm nội dung (Giáo trình, Thư viện, Sản phẩm học sinh), thu/mở lesson, thêm nhanh khi đang dạy; tài nguyên tự thêm gắn theo buổi.
+- Công cụ giảng dạy hai bộ (Trình chiếu, Quản lớp 4 tab), danh sách công cụ tạm thời, chốt ở mốc 13.
+- Live tùy chọn: Trình chiếu, Live Course, Live Quiz; một mã; phòng chờ; chọn tên; giới hạn Storyline; bản thử ở mốc 14.
+- Điểm danh ba biểu tượng, bỏ có phép/không phép; xếp lớp chỉ ở mục Học sinh, một em nhiều lớp, ngày hiệu lực.
+- Chưa làm: cập nhật `KIEM-TAY-MOC-12.md`, `DEMO.md`, `DE-XUAT-*` (vẫn dùng chữ "Điều hành"); chưa code gì.
+
 ## Lịch sử
 - 23/11/2026: đặc tả bản 3.0, mô hình vận hành mới; `KE-HOACH-DUNG.md`, `KIEN-TRUC.md` mục 12 cập nhật; đổi số mốc 12–20 (phiên 42; chỉ tài liệu). Test: chưa chạy.
 - 23/11/2026: 0.11.10, sửa quyền `consent.status` trong bảng quyền và màn học sinh trên điện thoại (phiên 42). Test: chưa chạy.
@@ -2690,3 +2705,9 @@ Người dùng nói "bỏ qua đặc tả hiện tại": đổi hướng (16) t�
 
 ### 0.11.5 (22/11/2026): sửa kiểm không ổn định
 - `e2e/m9-do-buoc.spec.ts`: 3 chỗ đọc `audios` một lần sau thao tác gắn âm không đồng bộ → dùng `expect.poll`. Không đổi mã app.
+- 25/11/2026 (phiên 48): không đổi mã, không đổi phiên bản; chốt mô hình vận hành 3.2 qua bản phác 23 màn, sửa SPEC.md bản 3.2 và đổi tên vai Điều hành thành Vận hành trong tài liệu.
+- 25/11/2026 (phiên 48): sửa `KE-HOACH-DUNG.md` theo bản 3.2: gom mô hình vận hành 3.2 vào mốc 12 (xếp lớp, kho giáo trình, chế độ hiển thị, chuẩn bị buổi, Sau buổi, tiêu chí a–h); mốc 13 thêm ngăn Quản lớp bốn tab, thêm nhanh, gamification; mốc 14 thêm chế độ buổi Live, phòng chờ, bản thử Live Course. Chưa code.
+- 25/11/2026 (phiên 48): viết `docs/DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md` (8 đợt `0.12.22`–`0.12.29`, chờ duyệt, chưa code); sau đó thêm đợt 9 `0.12.30` dựng lại bộ demo 3.2, kiểm tay, nghiệm thu (đợt 8 chỉ còn chuyển dữ liệu).
+- 25/11/2026 (phiên 48): đối chiếu kế hoạch 3.2 với bản tổng hợp; kế hoạch lên bản 2 (thêm quyền Vận hành với giáo viên, ô "Cũng là giáo viên", ẩn chọn trường ở đợt 1; bỏ PIN và thẻ đăng nhập ở đợt 7; D10, D11; mục 11 bảng đối chiếu); sửa KE-HOACH-DUNG mốc 12 (bỏ thẻ đăng nhập, tiêu chí "buổi nghỉ dời bài" cũ) và SPEC §15 (bỏ in thẻ đăng nhập).
+- 25/11/2026 (phiên 48): người dùng duyệt kế hoạch 3.2 bản 2 (9 đợt, Q1–Q11, D1–D11). Ghi `KIEN-TRUC.md` 12.8; 12.3 và bảng 12.4 có chú thích bản 3.2. Chỉnh theo mã: chế độ buổi là cột mới `sessions.live_mode` (vì `sessions.mode` đã là hình thức tại lớp / từ xa), điểm danh dùng cột có sẵn `attendance.state`. Chưa code.
+- 25/11/2026 (phiên 48) `0.12.22` · bản 3.2 đợt 1 (R1, D10): chữ "Điều hành" đổi thành "Vận hành" khắp giao diện, thông báo, máy chủ, kiểm (khóa `ops`, tên tệp `dieuhanh.ts` giữ, Q1; nhập Excel nhận cả "vận hành" và "điều hành"). `sys/0008_van_hanh`: `memberships.status` (`active`, `stopped`; chỉ dòng `active` cho quyền). Đường mới `POST/PATCH /schools/:sid/teachers[/:uid]`, `POST …/teachers/:uid/stop`, `DELETE …/teachers/:uid` (409 `has-sessions` khi đã có buổi `live`/`done`, kể cả dạy thay); ngừng / xóa thì lớp chủ nhiệm thành chưa có chủ nhiệm, buổi `planned` bỏ dạy thay. Màn Giáo viên: cột Dạy thay, Trạng thái, hàng "Chờ nhận lời mời", nút Sửa / Ngừng / Mở lại / Xóa (Xóa chỉ hiện khi chưa dạy buổi nào). Admin: cột "Cũng là giáo viên" (`PATCH /sys/users/:uid { teacher }` thêm vai giáo viên ở các trường người đó Vận hành). Chọn trường đã ẩn khi chỉ một trường (có từ trước, giữ). Nhãn hàng `people.manage` ở bảng 12.4 và `can.ts` đổi thành "Tạo, sửa, ngừng, xóa giáo viên; …". Kiểm mới `server/test/m12-ban32.test.ts` (đợt 1). **Tự quyết:** "Cũng là giáo viên" áp cho các trường người đó Vận hành; Học vụ không Vận hành trường nào thì phải giao trường trước (lý do: Học vụ không thuộc trường). Test: chưa chạy.

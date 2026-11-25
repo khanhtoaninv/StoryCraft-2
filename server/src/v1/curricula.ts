@@ -1,7 +1,7 @@
 // Cây giáo trình chung (mốc 12 đợt 3; SPEC §11.5 bản 3.0; KIEN-TRUC 12.1, 12.2): Giáo trình › Unit › Lesson,
 // mỗi lesson là **tham chiếu** tới một dòng bài của thư viện chung (`origin_id`), không chép; lớp dùng bản đã
 // duyệt mới nhất. Đánh dấu mốc giữa kỳ / cuối kỳ sau một unit. Học vụ sửa (Admin thay khi cần); giáo viên,
-// Điều hành xem. Một mục có thể nằm ở nhiều lesson của nhiều giáo trình.
+// Vận hành xem. Một mục có thể nằm ở nhiều lesson của nhiều giáo trình.
 // Gỡ mục khỏi thư viện (Học vụ "Gỡ…") thì lesson trỏ tới nó báo "thiếu bài", không lỗi.
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';

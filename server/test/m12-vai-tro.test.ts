@@ -1,8 +1,8 @@
 // Mốc 12 đợt 1: vai trò bản 3.0 (KIEN-TRUC 12.2, 12.4, 12.6 bước 2).
 // - Tệp di chuyển `sys/0002_roles`: `school_admin` cũ thành `ops`, `author` cũ thành `teacher`, chạy trên
 //   dữ liệu mốc 11 (SQLite của Node, không cần máy chủ).
-// - Admin gán vai Học vụ / Điều hành; một người giữ cả hai vai; lời mời gom nhiều vai một link.
-// - Học vụ, Admin không vào được dữ liệu trường (K4); Điều hành không gọi được đường của Admin.
+// - Admin gán vai Học vụ / Vận hành; một người giữ cả hai vai; lời mời gom nhiều vai một link.
+// - Học vụ, Admin không vào được dữ liệu trường (K4); Vận hành không gọi được đường của Admin.
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,7 +22,7 @@ const statements = (sql: string) =>
     .filter(Boolean);
 
 describe('tệp di chuyển 0002_roles trên dữ liệu mốc 11', () => {
-  it('quản trị trường → Điều hành, người soạn → giáo viên, không mất dòng', () => {
+  it('quản trị trường → Vận hành, người soạn → giáo viên, không mất dòng', () => {
     const db = new DatabaseSync(':memory:');
     for (const s of statements(readFileSync('server/migrations/sys/0001_init.sql', 'utf8')))
       db.exec(s);
@@ -68,7 +68,7 @@ beforeAll(async () => {
 afterAll(() => srv?.stop());
 
 describe('vai trò bản 3.0 qua API', () => {
-  it('Điều hành của dữ liệu thử có vai ops; Học vụ là cờ của tài khoản', async () => {
+  it('Vận hành của dữ liệu thử có vai ops; Học vụ là cờ của tài khoản', async () => {
     const [A] = data.schools;
     const qt = await login(srv, A.users.ops);
     const me = await qt.get('/me');
@@ -80,7 +80,7 @@ describe('vai trò bản 3.0 qua API', () => {
     expect(m2.data.schools).toEqual([]);
   });
 
-  it('Học vụ và Admin không vào được dữ liệu trường (K4); Điều hành không gọi được đường Admin', async () => {
+  it('Học vụ và Admin không vào được dữ liệu trường (K4); Vận hành không gọi được đường Admin', async () => {
     const [A] = data.schools;
     for (const who of [data.academic, data.sysAdmin]) {
       const c = await login(srv, who);
@@ -102,7 +102,7 @@ describe('vai trò bản 3.0 qua API', () => {
     );
   });
 
-  it('Admin bật Học vụ cho Điều hành A: một người giữ hai vai', async () => {
+  it('Admin bật Học vụ cho Vận hành A: một người giữ hai vai', async () => {
     const [A, B] = data.schools;
     const sys = await login(srv, data.sysAdmin);
     const r = await sys.call('PATCH', `/sys/users/${A.userIds.ops}`, {
@@ -117,7 +117,7 @@ describe('vai trò bản 3.0 qua API', () => {
     const me = await qt.get('/me');
     expect(me.data.user.academic).toBe(true);
     expect(me.data.schools.map((s: { roles: string[] }) => s.roles)).toEqual([['ops'], ['ops']]);
-    // Vai Điều hành vẫn đủ (cả trường A, B), không thêm quyền dạy.
+    // Vai Vận hành vẫn đủ (cả trường A, B), không thêm quyền dạy.
     expect((await qt.get(`/schools/${B.id}/classes`)).status).toBe(200);
     expect((await qt.post(`/schools/${A.id}/classes/${A.classId}/live`)).status).toBe(403);
     // Trả lại như cũ.
@@ -128,14 +128,14 @@ describe('vai trò bản 3.0 qua API', () => {
     expect(back.status, back.text).toBe(200);
   });
 
-  it('không gỡ được người Điều hành cuối cùng của trường', async () => {
+  it('không gỡ được người Vận hành cuối cùng của trường', async () => {
     const [A] = data.schools;
     const sys = await login(srv, data.sysAdmin);
     const r = await sys.call('PATCH', `/sys/users/${A.userIds.ops}`, { opsSchools: [] });
     expect(r.status).toBe(409);
   });
 
-  it('lời mời của Admin: một link cho Học vụ + Điều hành hai trường', async () => {
+  it('lời mời của Admin: một link cho Học vụ + Vận hành hai trường', async () => {
     const [A, B] = data.schools;
     const sys = await login(srv, data.sysAdmin);
     const inv = await sys.post('/sys/invites', {
@@ -167,7 +167,7 @@ describe('vai trò bản 3.0 qua API', () => {
     await sys.call('PATCH', `/sys/users/${A.userIds.teacher2}`, { academic: false });
   });
 
-  it('Admin chỉ mời được Điều hành vào trường; Điều hành mời giáo viên; giáo viên không mời được', async () => {
+  it('Admin chỉ mời được Vận hành vào trường; Vận hành mời giáo viên; giáo viên không mời được', async () => {
     const [A] = data.schools;
     const sys = await login(srv, data.sysAdmin);
     const bad = await sys.post(`/schools/${A.id}/invites`, {

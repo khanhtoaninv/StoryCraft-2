@@ -25,7 +25,7 @@ export type AccountRoute =
 export const SYS_TABS = ['truong', 'tai-khoan', 'nhat-ky'] as const;
 export type SysTab = (typeof SYS_TABS)[number];
 
-/** Mục của trang trường (Điều hành; phiên 47): mỗi mục một địa chỉ, menu bên trái trỏ tới. */
+/** Mục của trang trường (Vận hành; phiên 47): mỗi mục một địa chỉ, menu bên trái trỏ tới. */
 export const SCHOOL_TABS = [
   'lop',
   'hoc-sinh',
@@ -79,7 +79,7 @@ export function parseAccountHash(hash: string): AccountRoute | null {
 }
 
 /**
- * Trang đầu theo vai khi đăng nhập (mốc 12 đợt 7): giáo viên → Hôm nay; Điều hành → trường của mình (lớp,
+ * Trang đầu theo vai khi đăng nhập (mốc 12 đợt 7): giáo viên → Hôm nay; Vận hành → trường của mình (lớp,
  * lịch); Học vụ → hàng chờ duyệt; Admin → Hệ thống; còn lại → trang tài khoản. Một người nhiều vai: theo thứ
  * tự đó.
  */

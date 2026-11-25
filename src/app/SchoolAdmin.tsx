@@ -1,4 +1,4 @@
-// Điều hành trường (mốc 11 đợt 3, mốc 12 đợt 4; SPEC §15): khối, lớp (chủ nhiệm, giáo trình, lưu trữ), hồ sơ
+// Vận hành trường (mốc 11 đợt 3, mốc 12 đợt 4; SPEC §15): khối, lớp (chủ nhiệm, giáo trình, lưu trữ), hồ sơ
 // học sinh của trường, nhập học sinh từ Excel, tài khoản (mời / nhập từ Excel), đặt lại PIN trong 2 lần
 // bấm, in thẻ đăng nhập. Mọi thao tác xóa đều hỏi (SPEC §8.8).
 import { ScheduleEditor, ScheduleImport } from './ClassSchedule';
@@ -52,6 +52,10 @@ interface Member {
   name: string;
   roles: SchoolRole[];
   classes: string[];
+  /** Bản 3.2 D10: vai giáo viên đã ngừng; lớp đang dạy thay; số buổi đã dạy (có buổi thì không xóa). */
+  stopped?: boolean;
+  subClasses?: string[];
+  taught?: number;
 }
 interface Invite {
   email: string;
@@ -92,7 +96,7 @@ function useGet<T>(path: string | null) {
 
 export function SchoolAdmin({ sid, tab }: { sid: string; tab?: SchoolTab }) {
   return (
-    <NeedLogin title="Điều hành trường">{() => <SchoolAdminIn sid={sid} tab={tab} />}</NeedLogin>
+    <NeedLogin title="Vận hành trường">{() => <SchoolAdminIn sid={sid} tab={tab} />}</NeedLogin>
   );
 }
 
@@ -107,18 +111,18 @@ const TAB_TITLE: Record<SchoolTab | 'home', string> = {
   'lap-lop': 'Lập lớp mới',
 };
 
-/** Trang trường của Điều hành: mỗi mục một địa chỉ (menu bên trái; phiên 47). */
+/** Trang trường của Vận hành: mỗi mục một địa chỉ (menu bên trái; phiên 47). */
 function SchoolAdminIn({ sid, tab }: { sid: string; tab?: SchoolTab }) {
   const school = useGet<School>(`/schools/${sid}`);
-  if (school.err) return <Denied title="Điều hành trường" message={school.err.message} />;
-  if (!school.data) return <Shell title="Điều hành trường">Đang tải…</Shell>;
+  if (school.err) return <Denied title="Vận hành trường" message={school.err.message} />;
+  if (!school.data) return <Shell title="Vận hành trường">Đang tải…</Shell>;
   if (!school.data.roles.includes('ops')) return <Denied title={school.data.name} />;
   const name = school.data.name;
   const t = tab ?? 'home';
   return (
     <Shell
       title={TAB_TITLE[t]}
-      sub={`Điều hành: ${name}`}
+      sub={`Vận hành: ${name}`}
       crumbs={t === 'lap-lop' ? [{ label: 'Lớp', href: `#/truong/${sid}/lop` }] : undefined}
       actions={
         t === 'lop' || t === 'home' ? (
@@ -431,6 +435,24 @@ function StaffTab({ sid }: { sid: string }) {
   const classNames = new Map((classes.data ?? []).map((c) => [c.id, c.name]));
 
   const sendInvites = async (rows: { name: string; email: string; role: string }[]) => {
+    // Bản 3.2 D10: thêm một giáo viên: email đã có tài khoản thì vào trường ngay, chưa có thì tạo lời mời.
+    if (rows.length === 1 && rows[0].role === 'teacher') {
+      const t = await api<{
+        existing: boolean;
+        name?: string;
+        invites: { name: string; email: string; token: string }[];
+      }>('POST', `/schools/${sid}/teachers`, rows[0]);
+      if (!t.ok) {
+        toast(t.message, 'error');
+        return false;
+      }
+      members.load();
+      invites.load();
+      if (t.data.existing)
+        toast(`${t.data.name ?? rows[0].email} đã có tài khoản: đã thêm làm giáo viên.`);
+      else await showInviteLinks(t.data.invites);
+      return true;
+    }
     const r = await api<{ invites: { name: string; email: string; token: string }[] }>(
       'POST',
       `/schools/${sid}/invites`,
@@ -465,6 +487,47 @@ function StaffTab({ sid }: { sid: string }) {
       toast((err as Error).message || 'Không đọc được tệp.', 'error');
     }
   };
+  // Bản 3.2 D10: Vận hành sửa, ngừng, xóa tài khoản giáo viên. Xóa luôn hỏi; đã có buổi dạy thì chỉ ngừng.
+  const editTeacher = async (m: Member) => {
+    const d = await confirmDialog({
+      title: `Sửa giáo viên ${m.name}`,
+      fields: [{ label: 'Họ tên', value: m.name }],
+      confirmLabel: 'Lưu',
+    });
+    if (!d.ok) return;
+    const r = await api('PATCH', `/schools/${sid}/teachers/${m.id}`, { name: d.values?.[0] ?? '' });
+    if (!r.ok) return toast(r.message, 'error');
+    toast('Đã lưu.');
+    members.load();
+  };
+  const stopTeacher = async (m: Member, stop: boolean) => {
+    if (stop) {
+      const ok = await confirmDialog({
+        title: `Ngừng giáo viên ${m.name}?`,
+        body: 'Người này không vào được lớp của trường nữa. Lớp họ chủ nhiệm thành "chưa có chủ nhiệm"; buổi chưa dạy được phân dạy thay bỏ phân công. Lịch sử dạy giữ nguyên; mở lại được.',
+        confirmLabel: 'Ngừng',
+        danger: true,
+      });
+      if (!ok.ok) return;
+    }
+    const r = await api('POST', `/schools/${sid}/teachers/${m.id}/stop`, { stopped: stop });
+    if (!r.ok) return toast(r.message, 'error');
+    toast(stop ? `${m.name} đã ngừng.` : `${m.name} dạy lại được.`);
+    members.load();
+  };
+  const deleteTeacher = async (m: Member) => {
+    const ok = await confirmDialog({
+      title: `Xóa giáo viên ${m.name}?`,
+      body: 'Người này chưa dạy buổi nào ở trường. Xóa thì bỏ vai giáo viên ở trường này; không hoàn tác được.',
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    const r = await api('DELETE', `/schools/${sid}/teachers/${m.id}`);
+    if (!r.ok) return toast(r.message, 'error');
+    toast(`Đã xóa ${m.name}.`);
+    members.load();
+  };
   const remove = async (m: Member) => {
     const ok = await confirmDialog({
       title: `Gỡ ${m.name} khỏi trường?`,
@@ -489,12 +552,14 @@ function StaffTab({ sid }: { sid: string }) {
               <th>Email</th>
               <th>Vai trò</th>
               <th>Chủ nhiệm lớp</th>
+              <th>Dạy thay</th>
+              <th>Trạng thái</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {(members.data ?? []).map((m) => (
-              <tr key={m.id}>
+              <tr key={m.id} data-testid="member-row">
                 <td>
                   {m.roles.includes('teacher') ? (
                     <a href={`#/truong/${sid}/giao-vien/${m.id}`} data-testid="staff-open">
@@ -505,17 +570,67 @@ function StaffTab({ sid }: { sid: string }) {
                   )}
                 </td>
                 <td>{m.email}</td>
-                <td>{m.roles.map((r) => ROLE_NAME[r]).join(', ')}</td>
-                <td>{m.classes.map((c) => classNames.get(c) ?? '?').join(', ') || '—'}</td>
-                <td className="acc-actions">
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--danger-line"
-                    onClick={() => void remove(m)}
-                  >
-                    Gỡ khỏi trường
-                  </button>
+                <td>
+                  {[...m.roles.map((r) => ROLE_NAME[r]), ...(m.stopped ? ['Giáo viên'] : [])].join(
+                    ', ',
+                  )}
                 </td>
+                <td>{m.classes.map((c) => classNames.get(c) ?? '?').join(', ') || '—'}</td>
+                <td>
+                  {(m.subClasses ?? []).map((c) => classNames.get(c) ?? '?').join(', ') || '—'}
+                </td>
+                <td data-testid="member-status">{m.stopped ? 'Đã ngừng' : 'Đang làm việc'}</td>
+                <td className="acc-actions">
+                  {(m.roles.includes('teacher') || m.stopped) && (
+                    <>
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        onClick={() => void editTeacher(m)}
+                      >
+                        Sửa
+                      </button>
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        data-testid="teacher-stop"
+                        onClick={() => void stopTeacher(m, !m.stopped)}
+                      >
+                        {m.stopped ? 'Mở lại' : 'Ngừng'}
+                      </button>
+                      {!m.taught && (
+                        <button
+                          type="button"
+                          className="ui-btn ui-btn--danger-line"
+                          data-testid="teacher-delete"
+                          onClick={() => void deleteTeacher(m)}
+                        >
+                          Xóa
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {m.roles.includes('ops') && !m.roles.includes('teacher') && !m.stopped && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--danger-line"
+                      onClick={() => void remove(m)}
+                    >
+                      Gỡ khỏi trường
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {(invites.data ?? []).map((i) => (
+              <tr key={`inv-${i.email}-${i.role}`} data-testid="member-invited">
+                <td>{i.name}</td>
+                <td>{i.email}</td>
+                <td>{ROLE_NAME[i.role]}</td>
+                <td>—</td>
+                <td>—</td>
+                <td>Chờ nhận lời mời</td>
+                <td />
               </tr>
             ))}
           </tbody>
@@ -788,7 +903,7 @@ export function StudentTable({
 }
 
 /**
- * Phần Điều hành của trang một lớp (phiên 47: trang lớp chung ở `ClassHub`): `settings` = chủ nhiệm, giáo
+ * Phần Vận hành của trang một lớp (phiên 47: trang lớp chung ở `ClassHub`): `settings` = chủ nhiệm, giáo
  * trình, lịch tuần, lưu trữ; `students` = thêm học sinh (hồ sơ trường, gõ tên, Excel), bảng PIN / in thẻ.
  */
 export function ClassAdmin({

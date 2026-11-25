@@ -1,5 +1,5 @@
 // Bảng điều khiển một buổi (phiên 47, đợt C; DE-XUAT-GIAO-DIEN-VAN-HANH §3.1): ba giai đoạn Trước · Trong
-// buổi · Sau buổi. Trước: lesson của buổi, đổi lesson, hình thức, mở bài; Điều hành: nghỉ, dạy thay. Trong:
+// buổi · Sau buổi. Trước: lesson của buổi, đổi lesson, hình thức, mở bài; Vận hành: nghỉ, dạy thay. Trong:
 // mã buổi + QR, điểm danh trực tiếp (học sinh vào là có mặt, sửa tay được). Sau: điểm danh, bài về nhà, điểm
 // kiểm tra từng em, ghi chú nhanh. Báo cáo buổi tự điền làm ở mốc 15.
 import { useCallback, useEffect, useState } from 'react';
@@ -100,7 +100,7 @@ export function SessionPanel({
   s: SessionView;
   /** Chủ nhiệm / người dạy thay buổi này: bắt đầu, điểm danh, ghi sổ. */
   canTeach: boolean;
-  /** Điều hành: nghỉ / khôi phục, phân công dạy thay. */
+  /** Vận hành: nghỉ / khôi phục, phân công dạy thay. */
   manage: boolean;
   teachers?: { id: string; name: string }[];
   onClose: () => void;
@@ -356,7 +356,7 @@ export function SessionPanel({
           {manage &&
             (s.status === 'planned' || s.status === 'cancelled' || s.status === 'live') && (
               <section className="acc-card">
-                <h3 className="acc-h3">Điều hành</h3>
+                <h3 className="acc-h3">Vận hành</h3>
                 {(s.status === 'planned' || s.status === 'live') && (
                   <label className="ops-field">
                     <span className="ops-field__label">Giáo viên dạy thay buổi này</span>

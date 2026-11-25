@@ -1,9 +1,9 @@
 // Phân quyền bản 3.0 (KIEN-TRUC.md mục 12.4; mốc 12 đợt 1). Bảng PERMS chép đúng từng ô của bảng 12.4;
 // kiểm `server/test/m12-quyen.test.ts` so hai bảng. Không import mã Worker (chạy được trong Node).
 //
-// Năm vai trò: Admin (`users.sys_admin`), Học vụ (`users.is_academic`, toàn hệ thống), Điều hành
+// Năm vai trò: Admin (`users.sys_admin`), Học vụ (`users.is_academic`, toàn hệ thống), Vận hành
 // (`memberships.role = ops`, theo trường), Giáo viên (`memberships.role = teacher`), Học sinh (không đăng
-// nhập). Một người có thể giữ nhiều vai (ví dụ Học vụ + Điều hành): quyền là hợp của các vai, không hơn.
+// nhập). Một người có thể giữ nhiều vai (ví dụ Học vụ + Vận hành): quyền là hợp của các vai, không hơn.
 
 export type Role = 'admin' | 'academic' | 'ops' | 'teacher' | 'student';
 /** Thứ tự cột của bảng 12.4. */
@@ -14,7 +14,7 @@ export type SchoolRole = (typeof SCHOOL_ROLES)[number];
 export const ROLE_LABEL: Record<Role, string> = {
   admin: 'Admin',
   academic: 'Học vụ',
-  ops: 'Điều hành',
+  ops: 'Vận hành',
   teacher: 'Giáo viên',
   student: 'Học sinh',
 };
@@ -58,7 +58,7 @@ const r = (ad: Cell, ac: Cell, op: Cell, te: Cell, st: Cell): Row => ({
 export const PERMS: { action: Action; label: string; cells: Row }[] = [
   {
     action: 'school.create',
-    label: 'Lập trường, gán vai Học vụ / Điều hành',
+    label: 'Lập trường, gán vai Học vụ / Vận hành',
     cells: r('H', 'none', 'none', 'none', 'none'),
   },
   {
@@ -73,7 +73,8 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
   },
   {
     action: 'people.manage',
-    label: 'Mời giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh',
+    label:
+      'Tạo, sửa, ngừng, xóa giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh (không xóa học sinh)',
     cells: r('none', 'none', 'T', 'none', 'none'),
   },
   {
@@ -143,10 +144,10 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
  * truy cập; mở bản ghi lớp" thành ba quyền để giáo viên chỉ có phần "của mình"):
  * - `school.read`: thông tin trường, khối, lớp của mình, thư viện: mọi thành viên trường.
  * - `library.read`: Thư viện chung, giáo trình (xem): mọi người lớn đã đăng nhập (kiểm ở đường `user`).
- * - `students.read`, `students.pin`, `consent.status`: Điều hành T, Giáo viên L, B (12.6b).
+ * - `students.read`, `students.pin`, `consent.status`: Vận hành T, Giáo viên L, B (12.6b).
  * - `curriculum.edit`: Học vụ H (Admin thay khi cần, theo hàng 2).
- * - `consent.record`: Điều hành T. `accesslog.view`: Điều hành T, giáo viên phần nói về mình.
- *   `recording.open` (mốc 19): Điều hành T, giáo viên bản ghi của mình.
+ * - `consent.record`: Vận hành T. `accesslog.view`: Vận hành T, giáo viên phần nói về mình.
+ *   `recording.open` (mốc 19): Vận hành T, giáo viên bản ghi của mình.
  * - `note.own`: Take note, "Mẫu của tôi" theo tài khoản (12.1, B1): giáo viên của mình.
  * - `template.share` bỏ (B1): mẫu chung do Học vụ quản (`library.manage`).
  */

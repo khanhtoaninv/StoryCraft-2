@@ -1,16 +1,16 @@
-// S4 (phiên 47): Admin chi tiết: tạo trường kèm mời Điều hành; tìm tài khoản giáo viên, đặt lại mật khẩu bằng
+// S4 (phiên 47): Admin chi tiết: tạo trường kèm mời Vận hành; tìm tài khoản giáo viên, đặt lại mật khẩu bằng
 // liên kết; nhật ký hệ thống ghi lại; Admin không đọc được hồ sơ học sinh (K4).
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 
-test('KB4.1 tạo trường kèm email Điều hành → lời mời chờ', async ({ page }) => {
+test('KB4.1 tạo trường kèm email Vận hành → lời mời chờ', async ({ page }) => {
   await freshSchool();
   const tag = Math.random().toString(36).slice(2, 8);
   await loginPage(page, 'admin@thu.local');
   await page.goto('/#/he-thong/truong');
   await page.getByTestId('new-school-name').fill(`Trường Admin ${tag}`);
-  await page.getByLabel(/Họ tên người Điều hành/).fill('Cô Điều');
+  await page.getByLabel(/Họ tên người Vận hành/).fill('Cô Điều');
   await page.getByTestId('new-school-ops').fill(`dh-${tag}@e2e.local`);
   await page.getByRole('button', { name: 'Tạo trường' }).click();
   await expect(page.getByRole('alertdialog').getByLabel('Liên kết')).toHaveValue(/#\/moi\//, {

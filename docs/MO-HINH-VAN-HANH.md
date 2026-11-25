@@ -12,16 +12,16 @@ Ký hiệu: **[Bạn]** là bạn đã chốt; **[TQ]** là tôi tự quyết, c
 
 | Vai trò | Phạm vi | Việc chính |
 |---|---|---|
-| Admin | Toàn hệ thống | Lập trường. Tạo tài khoản quản trường, gán vai trò Học vụ / Điều hành và các trường được điều hành. Duyệt bài thay khi cần. [Bạn] |
+| Admin | Toàn hệ thống | Lập trường. Tạo tài khoản quản trường, gán vai trò Học vụ / Vận hành và các trường được điều hành. Duyệt bài thay khi cần. [Bạn] |
 | Quản trường · Học vụ | Toàn hệ thống | Duyệt bài hoặc đề nghị sửa. Quản thư viện chung [Bạn]. Quản cây giáo trình và thư viện mẫu báo cáo [TQ]. |
-| Quản trường · Điều hành | Các trường được Admin giao | Mời giáo viên vào trường. Quản hồ sơ học sinh và liên hệ phụ huynh. Lập lớp, gán giáo trình, lập lịch, phân công giáo viên chủ nhiệm và giáo viên dạy thay theo buổi. [Bạn] |
+| Quản trường · Vận hành | Các trường được Admin giao | Mời giáo viên vào trường. Quản hồ sơ học sinh và liên hệ phụ huynh. Lập lớp, gán giáo trình, lập lịch, phân công giáo viên chủ nhiệm và giáo viên dạy thay theo buổi. [Bạn] |
 | Giáo viên | Lớp mình chủ nhiệm, cộng các buổi được phân dạy thay | Soạn bài, quản lớp, dạy buổi, làm báo cáo, ghi chú học sinh. [Bạn] |
-| Học sinh | Không đăng nhập | Có hồ sơ do Điều hành tạo. Vào buổi bằng mã hoặc QR. [Bạn] |
+| Học sinh | Không đăng nhập | Có hồ sơ do Vận hành tạo. Vào buổi bằng mã hoặc QR. [Bạn] |
 
-- Một người có thể giữ cả hai vai Học vụ và Điều hành. [Bạn]
+- Một người có thể giữ cả hai vai Học vụ và Vận hành. [Bạn]
 - Tài khoản giáo viên dùng chung cho mọi trường người đó dạy. [Bạn]
 - Mỗi lớp có đúng 1 giáo viên chủ nhiệm. Không có vai người soạn riêng, không có trợ giảng. [Bạn]
-- Đổi giáo viên chủ nhiệm giữa khóa: Điều hành đổi, giáo viên cũ mất quyền ngay. [Bạn]
+- Đổi giáo viên chủ nhiệm giữa khóa: Vận hành đổi, giáo viên cũ mất quyền ngay. [Bạn]
 
 ## 2. Tài nguyên
 
@@ -42,12 +42,12 @@ Ký hiệu: **[Bạn]** là bạn đã chốt; **[TQ]** là tôi tự quyết, c
 
 ## 3. Lớp, lộ trình và buổi
 
-**Lớp** do Điều hành lập trong một trường, gồm: 1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình, lịch buổi, danh sách học sinh. Giáo viên chủ nhiệm quản lớp. [Bạn]
+**Lớp** do Vận hành lập trong một trường, gồm: 1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình, lịch buổi, danh sách học sinh. Giáo viên chủ nhiệm quản lớp. [Bạn]
 
 **Lộ trình nhiều nhánh:**
 
 - Mỗi giáo trình của lớp là một nhánh lộ trình riêng, ví dụ giáo trình chính và phonics. [Bạn]
-- Khi lập lịch, Điều hành gán nhánh mặc định cho buổi (ví dụ thứ Hai học giáo trình chính, thứ Sáu phonics). Một buổi có thể gồm nhiều nhánh. [TQ]
+- Khi lập lịch, Vận hành gán nhánh mặc định cho buổi (ví dụ thứ Hai học giáo trình chính, thứ Sáu phonics). Một buổi có thể gồm nhiều nhánh. [TQ]
 - Hệ thống tự khớp: buổi kế tiếp của mỗi nhánh nhận lesson kế tiếp chưa dạy của nhánh đó. Buổi nghỉ thì các bài sau tự dời. Giáo viên chủ nhiệm chỉnh chỗ lệch (ôn tập, kiểm tra, bài tự do). [Bạn đồng ý hướng; cách dời là TQ]
 
 **Buổi** là đơn vị vận hành, đi qua ba trạng thái chưa dạy → đang dạy → đã dạy. [Bạn]
@@ -66,13 +66,13 @@ Mọi thứ khác suy ra từ dữ liệu buổi: tiến độ lộ trình, th�
 |---|---|
 | Giáo viên chủ nhiệm | Mọi buổi của lớp, lộ trình, thư viện lớp, báo cáo, ghi chú học sinh. [Bạn] |
 | Giáo viên dạy thay | Dạy, nhập và sửa buổi được giao. Xem nhật ký giảng dạy và hồ sơ học sinh của lớp. Quyền mở từ lúc được phân công, đóng **3 ngày sau buổi dạy thay cuối**. [Bạn] |
-| Điều hành | Xem mọi lớp trong trường mình; lập lớp, lịch, phân công; sửa hồ sơ học sinh. [Bạn; phần xem là TQ] |
+| Vận hành | Xem mọi lớp trong trường mình; lập lớp, lịch, phân công; sửa hồ sơ học sinh. [Bạn; phần xem là TQ] |
 
 Học sinh chuyển lớp: hồ sơ và ghi chú đi theo học sinh, dữ liệu các buổi ở lớp cũ giữ nguyên. [Bạn]
 
 **Bàn giao dạy thay**: không có ghi chú bàn giao riêng. Buổi nào ghi buổi đó; người dạy thay đọc nhật ký các buổi gần nhất. [Bạn]
 
-**Báo nghỉ**: không làm tính năng riêng. Giáo viên báo quản lý (ngoài app); Điều hành đổi người dạy hoặc dời buổi trong app. [Bạn]
+**Báo nghỉ**: không làm tính năng riêng. Giáo viên báo quản lý (ngoài app); Vận hành đổi người dạy hoặc dời buổi trong app. [Bạn]
 
 ## 4. Đánh giá và kết quả học tập
 
@@ -98,7 +98,7 @@ Nguyên tắc: có **thư viện mẫu sẵn** và **tự điền từ dữ li�
 
 ## 6. Hồ sơ học sinh và màn hình Hôm nay
 
-**Hồ sơ học sinh** thuộc trường, do Điều hành lập, sửa, xoá. Gồm thông tin cơ bản, liên hệ phụ huynh, các lớp đã và đang học. [Bạn]
+**Hồ sơ học sinh** thuộc trường, do Vận hành lập, sửa, xoá. Gồm thông tin cơ bản, liên hệ phụ huynh, các lớp đã và đang học. [Bạn]
 
 **Ghi chú**: giáo viên chỉ được ghi ở trường Ghi chú. Ghi chú là **dòng thời gian chỉ thêm, không ghi đè**; mỗi mục tự gắn tên giáo viên và thời gian. [Bạn; dạng dòng thời gian là TQ]
 
@@ -180,10 +180,10 @@ Ngưỡng cụ thể (số buổi, số lần) sẽ chốt sau.
 | T2 | Thư viện "Của lớp" | Tách riêng, gắn tài nguyên vào buổi |  |
 | T3 | Một tài nguyên ở nhiều lesson / giáo trình | Tham chiếu, không chép |  |
 | T4 | Bài được duyệt bản sửa | Mọi lớp dùng bản mới nhất; báo cáo cũ giữ bản đã dùng |  |
-| T5 | Gán nhánh lộ trình cho buổi | Điều hành gán nhánh mặc định theo lịch; một buổi có thể nhiều nhánh |  |
+| T5 | Gán nhánh lộ trình cho buổi | Vận hành gán nhánh mặc định theo lịch; một buổi có thể nhiều nhánh |  |
 | T6 | Buổi nghỉ | Các bài sau tự dời |  |
 | T7 | Điểm danh | Đã chốt (xem mục 3) |  |
-| T8 | Điều hành xem lớp | Xem mọi lớp trong trường mình |  |
+| T8 | Vận hành xem lớp | Xem mọi lớp trong trường mình |  |
 | T9 | Thời điểm nhắc báo cáo | Theo bảng mục 5; báo cáo kỳ riêng theo từng nhánh |  |
 | T10 | Gửi phụ huynh | Sao chép hoặc chia sẻ từng em để dán Zalo |  |
 | T11 | Ghi chú học sinh | Dòng thời gian chỉ thêm |  |
@@ -195,7 +195,7 @@ Ngưỡng cụ thể (số buổi, số lần) sẽ chốt sau.
 
 | # | Câu hỏi | Gợi ý của tôi | Quyết định của bạn |
 |---|---|---|---|
-| Q1 | Báo cáo có cần Điều hành xem trước khi gửi phụ huynh không? | Không với báo cáo ngày; có với giữa kỳ và cuối kỳ |  |
+| Q1 | Báo cáo có cần Vận hành xem trước khi gửi phụ huynh không? | Không với báo cáo ngày; có với giữa kỳ và cuối kỳ |  |
 | Q2 | Buổi đã dạy sửa được đến bao giờ? | Giáo viên chủ nhiệm sửa bất cứ lúc nào khi lớp còn mở, có ghi người sửa |  |
 | Q3 | Học sinh học ở hai trường | Hai hồ sơ riêng, mỗi trường một hồ sơ |  |
 | Q4 | Lớp kết thúc | Chuyển sang lưu trữ, chỉ xem |  |
@@ -216,7 +216,7 @@ Phụ đạo chạy song song với lớp gốc, không làm dời lộ trình l
 
 ### 10.1. Sổ phụ đạo
 
-- **Mỗi trường có một sổ phụ đạo riêng**, tạo một lần và dùng mãi. Admin hoặc Điều hành quản nhiều trường thì xem được nhiều sổ.
+- **Mỗi trường có một sổ phụ đạo riêng**, tạo một lần và dùng mãi. Admin hoặc Vận hành quản nhiều trường thì xem được nhiều sổ.
 - Sổ **không có học sinh cố định, không có giáo viên chủ nhiệm, không có lộ trình**. Sổ chỉ chứa danh sách đề cử, các phiên phụ đạo và lịch sử.
 
 ### 10.2. Phiên phụ đạo
@@ -257,7 +257,7 @@ Phiên 1 và 2 cùng giờ nhưng là hai phiên riêng, mỗi phiên có giáo 
 
 - **Đề cử**: trong tuần, giáo viên bấm **Đề cử phụ đạo** ở hồ sơ học sinh hoặc từ cảnh báo sớm, kèm mục tiêu. App gom vào danh sách đề cử của sổ.
 - **Họp tổ chuyên môn** (khái niệm quản lý bên ngoài, không có trong app) dùng danh sách đề cử để chốt danh sách tuần tới.
-- **Điều hành lập các phiên**: xếp học sinh vào phiên, chọn giáo viên, giờ, hình thức và tài nguyên. Phụ đạo gấp ngoài lịch tuần cũng do Điều hành quyết định.
+- **Vận hành lập các phiên**: xếp học sinh vào phiên, chọn giáo viên, giờ, hình thức và tài nguyên. Phụ đạo gấp ngoài lịch tuần cũng do Vận hành quyết định.
 - **Dạy**: phiên hiện trên màn hình Hôm nay của giáo viên. Học sinh vào bằng mã hoặc QR của phiên, chọn tên, nhập PIN; hệ thống tự điểm danh.
 - **Lưu kết quả**: báo cáo phiên tự điền; giáo viên đánh giá từng em **Đạt / Chưa đạt** và nhận xét.
 - **Khép vòng**: kết quả vào hồ sơ, trang tiến bộ, báo cáo unit / kỳ; có mẫu báo cáo phụ đạo gửi phụ huynh. Em Chưa đạt tự vào lại danh sách đề cử tuần sau.
@@ -266,11 +266,11 @@ Phiên 1 và 2 cùng giờ nhưng là hai phiên riêng, mỗi phiên có giáo 
 
 | Người | Được làm |
 |---|---|
-| Điều hành | Lập, sửa, xoá phiên; chỉ định giáo viên. Giáo viên chủ nhiệm không tự lập phiên. |
+| Vận hành | Lập, sửa, xoá phiên; chỉ định giáo viên. Giáo viên chủ nhiệm không tự lập phiên. |
 | Giáo viên dạy phiên | Dạy và sửa phiên được giao; xem hồ sơ và nhật ký các buổi lớp gốc gần nhất của các em trong phiên. Quyền đóng 3 ngày sau phiên. |
 | Giáo viên chủ nhiệm đang quản lý em | Xem mạch phụ đạo và kết quả của em; đề cử em. |
 
-- **Chép sang tuần sau**: em cần phụ đạo nhiều tuần thì Điều hành chép phiên sang tuần sau, không phải tạo lại.
+- **Chép sang tuần sau**: em cần phụ đạo nhiều tuần thì Vận hành chép phiên sang tuần sau, không phải tạo lại.
 - **Cảnh báo trùng giờ**: khi một em hoặc một giáo viên bị xếp vào hai phiên cùng giờ.
 - **PIN gắn với học sinh, dùng chung mọi lớp trong trường**, vì phiên có học sinh từ nhiều lớp.
 
@@ -291,7 +291,7 @@ Kết luận: phần nền của mốc 11 hợp khoảng 90%; phần tổ chức
 | Máy chủ, kho riêng từng trường, R2, khóa bài, đồng bộ, sao lưu | Cao | Giữ nguyên |
 | Đăng nhập người lớn, mời, phiên đăng nhập | Cao | Giữ, chỉ đổi danh sách vai trò |
 | Nhập Excel, in thẻ, QR, PIN | Cao | Giữ |
-| Vai trò | Lệch | Mã đang có sys_admin / school_admin / author / teacher / student. Mô hình mới: Admin / Học vụ / Điều hành / Giáo viên / Học sinh. Bỏ author; school_admin tách đôi. Bảng quyền làm lại |
+| Vai trò | Lệch | Mã đang có sys_admin / school_admin / author / teacher / student. Mô hình mới: Admin / Học vụ / Vận hành / Giáo viên / Học sinh. Bỏ author; school_admin tách đôi. Bảng quyền làm lại |
 | Bài giảng, Kho bài, Giáo trình | Lệch lớn | Đang lưu theo từng trường; mô hình cần một thư viện chung, lớp và buổi chỉ tham chiếu |
 | Tài nguyên | Lệch | Có tầng công ty và tầng trường; thiếu tầng riêng của giáo viên và tầng gắn lớp |
 | Học sinh | Lệch vừa | Học sinh gắn một lớp, vào bằng mã lớp; phụ đạo cần PIN toàn trường và mã vào theo phiên |

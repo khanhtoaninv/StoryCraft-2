@@ -40,7 +40,7 @@ interface Week {
   sessions: (WeekSession & { teacherId?: string | null })[];
   pending: WeekSession[];
   needsFix: { id: string; title: string; kind: string; note: string | null }[];
-  /** Nhắc nhở của Điều hành (S2a). */
+  /** Nhắc nhở của Vận hành (S2a). */
   notices?: {
     id: string;
     schoolId: string;
@@ -280,7 +280,7 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
         {notices.map((n) => (
           <li key={n.id} data-testid="backlog-notice">
             <span className="acc-row">
-              <Badge tone="warn">Điều hành nhắc</Badge>
+              <Badge tone="warn">Vận hành nhắc</Badge>
               <span>{n.text}</span>
             </span>
             <span className="acc-actions">
@@ -337,7 +337,7 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
 }
 
 /**
- * Lịch tuần của cả trường (Điều hành, mốc 12 đợt 7; S2b): mọi buổi mọi lớp đang mở, ô có tên giáo viên; lọc theo
+ * Lịch tuần của cả trường (Vận hành, mốc 12 đợt 7; S2b): mọi buổi mọi lớp đang mở, ô có tên giáo viên; lọc theo
  * giáo viên; đánh dấu nghỉ, dạy thay, trùng giờ (một người hai buổi chồng giờ).
  */
 export function SchoolWeek({ sid }: { sid: string }) {

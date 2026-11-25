@@ -1,4 +1,4 @@
-// Khối "Hôm nay" của Điều hành (S2a phiên 47): đang dạy, sắp tới, quá giờ chưa bắt đầu (kèm "Nhắc giáo viên
+// Khối "Hôm nay" của Vận hành (S2a phiên 47): đang dạy, sắp tới, quá giờ chưa bắt đầu (kèm "Nhắc giáo viên
 // chốt"), dạy thay hôm nay. Nút xử lý cho cảnh báo lớp hết bài: "Báo Học vụ", "Đổi sang Ôn tập".
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';

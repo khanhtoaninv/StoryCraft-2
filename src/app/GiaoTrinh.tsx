@@ -1,7 +1,7 @@
 // Cây giáo trình chung (SPEC §11.5 bản 3.0; mốc 12 đợt 3): Giáo trình › Unit › Lesson; lesson là tham chiếu
 // tới một dòng bài đã duyệt của thư viện chung (dùng bản duyệt mới nhất). Tạo, đổi tên, kéo xếp (hoặc nút
 // lên / xuống), gỡ bài (hỏi), đặt mốc giữa / cuối kỳ sau một unit; Dạy từ giáo trình. Học vụ sửa (Admin thay
-// khi cần); giáo viên, Điều hành xem. Mục bị gỡ khỏi thư viện thì lesson báo "Thiếu bài". Mỗi thay đổi ghi
+// khi cần); giáo viên, Vận hành xem. Mục bị gỡ khỏi thư viện thì lesson báo "Thiếu bài". Mỗi thay đổi ghi
 // cả giáo trình lên máy chủ.
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { ResourcePicker } from './ResourcePicker';
@@ -43,7 +43,7 @@ export function GiaoTrinh() {
   const [pickUnit, setPickUnit] = useState<number | null>(null);
   const latest = useRef(0);
   const chain = useRef<Promise<unknown>>(Promise.resolve());
-  // Bảng 12.4: giáo trình do Học vụ quản (Admin thay khi cần); giáo viên, Điều hành chỉ xem.
+  // Bảng 12.4: giáo trình do Học vụ quản (Admin thay khi cần); giáo viên, Vận hành chỉ xem.
   const canEdit = account.status === 'in' && (account.me.user.academic || account.me.user.sysAdmin);
 
   useEffect(() => {

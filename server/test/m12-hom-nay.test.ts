@@ -1,7 +1,7 @@
 // Mốc 12 đợt 7: màn Hôm nay và lịch tuần (SPEC §15 bản 3.0). Thước đo của đợt (phía máy chủ):
 // - giáo viên dạy 2 trường thấy đủ buổi của cả hai trong một lần gọi, kể cả buổi dạy thay;
 // - buổi dạy thay hết hạn không hiện; buổi của lớp không phải của mình không hiện;
-// - việc tồn: bài bị Đề nghị sửa, buổi đã qua chưa chốt; lịch tuần của trường cho Điều hành.
+// - việc tồn: bài bị Đề nghị sửa, buổi đã qua chưa chốt; lịch tuần của trường cho Vận hành.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -110,7 +110,7 @@ describe('Hôm nay của giáo viên dạy 2 trường', () => {
     expect(week.sessions.some((s: any) => s.id === a.ses.id)).toBe(true);
   });
 
-  it('việc tồn: bài bị Đề nghị sửa; buổi đã qua chưa dạy; Điều hành xem lịch tuần của trường', async () => {
+  it('việc tồn: bài bị Đề nghị sửa; buổi đã qua chưa dạy; Vận hành xem lịch tuần của trường', async () => {
     const gv = await login(srv, A.users.teacher);
     const hv = await login(srv, data.academic);
     const id = 'c_homnay1';
@@ -146,7 +146,7 @@ describe('Hôm nay của giáo viên dạy 2 trường', () => {
       expect.objectContaining({ id, title: 'Bài cần sửa', note: 'Thiếu ảnh' }),
     ]);
     expect(week.pending.map((s: any) => [s.className, s.status])).toEqual([['Lớp tồn', 'planned']]);
-    // Lịch tuần của trường: Điều hành thấy mọi lớp; giáo viên không gọi được.
+    // Lịch tuần của trường: Vận hành thấy mọi lớp; giáo viên không gọi được.
     const sw = await qt.get(`/schools/${A.id}/week?from=${y}&days=2`);
     expect(sw.status).toBe(200);
     expect(sw.data.sessions.some((s: any) => s.className === 'Lớp tồn')).toBe(true);

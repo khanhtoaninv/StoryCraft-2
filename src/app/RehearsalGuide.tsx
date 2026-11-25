@@ -43,7 +43,7 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'ad1',
         week: 'Tuần 0',
-        text: 'Tạo một trường kèm mời Điều hành',
+        text: 'Tạo một trường kèm mời Vận hành',
         href: '#/he-thong/truong',
       },
       {

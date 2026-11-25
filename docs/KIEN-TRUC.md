@@ -423,7 +423,7 @@ Buổi trỏ tới bài bằng (`origin_id`, `rev`); duyệt bản sửa thì l�
 
 ### 12.2 Bảng mới hoặc đổi
 **D1 `sys`:**
-- `users`: thêm cờ `is_academic` (Học vụ); giữ `sys_admin` (Admin). `memberships.role` ∈ `ops` (Điều hành), `teacher`; bỏ `school_admin`, `author`. Một người có thể có `is_academic` và `ops`.
+- `users`: thêm cờ `is_academic` (Học vụ); giữ `sys_admin` (Admin). `memberships.role` ∈ `ops` (Vận hành), `teacher`; bỏ `school_admin`, `author`. Một người có thể có `is_academic` và `ops`.
 - `library_items(id, origin_id, kind, rev, title, status, owner_id, r2_key, review_note, reviewed_by, updated_at)`; `status` ∈ `my` (Của tôi), `pending` (chờ duyệt), `needs_fix`, `approved`. `kind` gồm bài app, PDF, video, audio, link, HTML (§10.3 mức A, B, C).
 - `curricula(id, name, data, updated_at)`; `data` = `{ units: [{ id, name, lessons: [{ ref: origin_id }] }], milestones: [{ kind: 'mid'|'final', after: unitId }] }`.
 - `report_templates(id, kind, name, data)`, `comment_snippets(id, label, text)`.
@@ -443,17 +443,19 @@ Buổi trỏ tới bài bằng (`origin_id`, `rev`); duyệt bản sửa thì l�
 - `remedial_nominations(id, student_id, goal, by, at, status)`; `remedial_results(session_id, student_id, outcome, note)`; mạch phụ đạo suy ra từ các `session_students` của phiên `remedial`.
 
 ### 12.3 Danh tính học sinh
+> **Bản 3.2 thay đoạn dưới:** bỏ PIN; mã chỉ cấp cho buổi Live; xem 12.8 D8, D11.
+
 Học sinh vào bằng **mã của buổi hoặc phiên** (6 số, kèm QR), chọn tên trong danh sách buổi, nhập PIN. Chỉ vào được khi buổi `live`. Mã hết hạn khi buổi kết thúc. Phiên phụ đạo dùng danh sách `session_students`, PIN chung toàn trường. Điểm danh ghi tự động khi vào, `mode` lấy từ hình thức buổi hoặc thiết bị.
 
 ### 12.4 Bảng phân quyền bản 3.0 (thay 7.1 khi được duyệt)
 Phạm vi: **T** = cả trường (các trường được giao), **L** = lớp chủ nhiệm, **B** = buổi / phiên được phân, **M** = của mình, **H** = toàn hệ thống.
 
-| Hành động | Admin | Học vụ | Điều hành | Giáo viên | Học sinh |
+| Hành động | Admin | Học vụ | Vận hành | Giáo viên | Học sinh |
 |---|---|---|---|---|---|
-| Lập trường, gán vai Học vụ / Điều hành | H | — | — | — | — |
+| Lập trường, gán vai Học vụ / Vận hành | H | — | — | — | — |
 | Duyệt bài, quản thư viện chung, giáo trình, mẫu báo cáo | H (thay khi cần) | H | — | — | — |
 | Soạn bài, tạo nháp, trình duyệt | — | — | — | M | — |
-| Mời giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh | — | — | T | — | — |
+| Tạo, sửa, ngừng, xóa giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh (không xóa học sinh) | — | — | T | — | — |
 | Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay | — | — | T | — | — |
 | Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo | — | — | T | — | — |
 | Xem mọi lớp trong trường | — | — | T | — | — |
@@ -476,12 +478,28 @@ Bỏ khỏi thiết kế: tải trước tài nguyên buổi, chạy bài khi m�
 Một lần, có thể chạy lại: (1) bài và giáo trình trong kho từng trường chuyển lên `sys`, bài đã Hoàn thành thành `approved`, bài nháp thành `my` của chủ bài; (2) `school_admin` thành `ops` (và `is_academic` cho tài khoản người dùng chỉ định); `author` thành `teacher`; (3) `class_teachers` thành `homeroom_id` (người đầu tiên) cộng buổi dạy thay; (4) `students.class_id` thành một dòng `student_classes`; (5) `sessions` cũ thành `status = done`, `kind = class`; (6) mã lớp cũ thôi dùng, thẻ đăng nhập in lại theo mã buổi. Dữ liệu cũ không mất; kiểm đối chiếu số dòng trước và sau.
 
 ### 12.6b Ánh xạ quyền thêm của mốc 11 sang bảng 12.4 (B7)
-`consent.status` → Điều hành T (kèm bằng chứng), Giáo viên L, B (chỉ có / không); `students.read`, `students.pin` → Điều hành T, Giáo viên L, B; `curriculum.edit` → Học vụ H; `template.share` bỏ (B1).
+`consent.status` → Vận hành T (kèm bằng chứng), Giáo viên L, B (chỉ có / không); `students.read`, `students.pin` → Vận hành T, Giáo viên L, B; `curriculum.edit` → Học vụ H; `template.share` bỏ (B1).
 
 ### 12.7 Tự quyết mới (ghi `LICH-SU.md`, hỏi khi duyệt)
 - **K11.** Thư viện chung và "Của tôi" nằm ở `sys` (chéo trường), không ở kho trường; lý do: một thư viện chung và một tài khoản giáo viên dùng nhiều trường.
-- **K12.** Học vụ là cờ trên `users`, không phải thành viên một trường; Điều hành là thành viên theo từng trường.
+- **K12.** Học vụ là cờ trên `users`, không phải thành viên một trường; Vận hành là thành viên theo từng trường.
 - **K13.** Mã vào là mã của buổi, không còn mã lớp cố định (đổi K5); chỉ dùng được khi buổi `live`.
 - **K14.** `students` không gắn một lớp; quan hệ lớp qua `student_classes`, phụ đạo qua `session_students`.
 - **K15.** Ghi chú học sinh là bảng chỉ thêm; hạn sửa buổi sau khi dạy thay là 3 ngày (`edit_until`).
 - **K16.** Mạch phụ đạo suy ra từ các phiên, không lưu riêng; kết quả Đạt / Chưa đạt lưu theo (phiên, học sinh).
+
+### 12.8 Bản 3.2: phần đổi (đã duyệt 25/11/2026; làm ở mốc 12, đợt `0.12.22`–`0.12.30`)
+Căn cứ: `SPEC.md` bản 3.2, `docs/DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md` bản 2 mục 3. Phần nào ở đây trái với 12.1–12.7 thì mục này thắng. Tên cột là đề nghị; đầu mỗi đợt đọc mã và chỉnh tên cho khớp, ghi lại ở `LICH-SU.md`.
+
+- **D1. Chế độ hiển thị** (đợt 2): `library_items.visibility` ∈ `private`, `curriculum`, `public`; `library_items.pending_public` (đang chờ Học vụ). `status` chỉ còn `draft`, `approved`, `needs_fix` của luồng duyệt (bỏ `my`, `pending`). Bài `private` được Học vụ đưa vào lesson thành `curriculum`, `owner_id` giữ là giáo viên, bản trong giáo trình chỉ Học vụ sửa. Chuyển dữ liệu: `approved` nằm trong lesson thành `curriculum`, còn lại `public`; `pending` thành `private` + `pending_public`.
+- **D2. Giáo trình** (đợt 3): `curricula.data` = `{ levels: [{ id, code, name, units: [{ id, code, name, quota, lessons: [{ id, code, main, set: [{ ref, kind: 'pointer' | 'own' }] }] }] }], milestones }`; `code` lesson dạng `OW-1-1-3`, duy nhất trong giáo trình; `quota` 4–8, chỉ tham khảo; bỏ `lesson.sessions`. `kind: 'own'` trỏ tới mục thư viện ẩn của giáo trình (vẫn lưu một nơi).
+- **D3. Xếp lớp** (đợt 4): `student_classes(student_id, class_id, status, from_date, to_date, note)`, `status` ∈ `active`, `paused`, `stopped`; `class_transfers(id, student_id, from_class, to_class, effective_date, requested_by, approved_by, status)`, cần duyệt chỉ khi `requested_by` khác người duyệt; `students.status` ∈ `active`, `stopped`. **Không có đường xóa học sinh** (không có hành động `student.delete`).
+- **D4. Danh sách của buổi** (đợt 4): hàm thuần `rosterAt(classId, date)` dùng chung cho điểm danh, báo cáo, Hôm nay; không đọc `students.class_id`.
+- **D5. Lịch theo giai đoạn** (đợt 5): `class_schedules.phase` cùng `from_date`, `to_date`, `branch_ids`; đổi mẫu chỉ sinh lại buổi `planned` chưa có dữ liệu.
+- **D6. Tiến độ** (đợt 5): `session_lessons(session_id, lesson_ref, role: 'main' | 'extra' | 'reopen', done)`; lesson dạy dở = có buổi `done` với `done = false`; hàm thuần `nextLessons(classId, branch)` gợi ý; bỏ cách "buổi nghỉ thì bài dời". Buổi `done` cũ: lesson chính `done = true`.
+- **D7. Nội dung buổi** (đợt 6): `session_items.group` ∈ `curriculum`, `library`, `student`, có `pos` (thứ tự chiếu); `student_works` nhiều dòng mỗi em mỗi buổi; tài nguyên tự thêm gắn `session_id`; chỉ lưu con trỏ.
+- **D8. Chế độ buổi** (đợt 6, 7): `sessions.live_mode` ∈ `present`, `live_course`, `live_quiz` (mặc định `present`; tách khỏi `sessions.mode` là hình thức tại lớp / từ xa); `join_codes` chỉ cấp khi `live_mode ≠ present`. Buổi đang `live` lúc chuyển dữ liệu thành `live_course`.
+- **D9. Điểm danh** (đợt 7): `attendance.state` ∈ `present`, `late`, `absent`; bỏ `excused`, chuyển thành `absent` kèm `note` giữ lý do.
+- **D10. Quyền Vận hành với giáo viên** (đợt 1): `people.manage` gồm tạo, sửa, ngừng, xóa tài khoản giáo viên (xóa bị từ chối khi giáo viên đã có buổi dạy); `memberships` cho phép một người vừa `ops` / `is_academic` vừa `teacher` ("Cũng là giáo viên"). Giữ khóa `ops`, nhãn hiện "Vận hành". Tài khoản một trường không hiện chọn trường; cấu trúc nhiều trường giữ.
+- **D11. Bỏ PIN học sinh** (đợt 7): ngừng cấp, đặt lại, kiểm PIN; chuyển dữ liệu xóa giá trị `pin_hash` (cột giữ tới khi dọn bảng); bỏ in thẻ đăng nhập; học sinh không đăng nhập, chỉ vào buổi Live bằng mã buổi + chọn tên trong `rosterAt` của ngày buổi. Hành động `students.pin` (12.6b) bỏ.
+- **Di chuyển** (đợt 8): một lệnh gom từ `0.12.21` lên 3.2, chạy lại được, có cờ đã chuyển, sao lưu trước, báo cáo đối chiếu số dòng.

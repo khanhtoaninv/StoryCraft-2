@@ -24,7 +24,7 @@ export interface RouteDef {
   path: string;
   scope: Scope;
   action?: Action | ExtraAction;
-  /** Admin cũng được gọi (dù không thuộc trường): chỉ để mời Điều hành. */
+  /** Admin cũng được gọi (dù không thuộc trường): chỉ để mời Vận hành. */
   sysToo?: boolean;
   /** Thân yêu cầu là dữ liệu thô (tải tệp lên), không đọc thành JSON. */
   raw?: boolean;
@@ -63,7 +63,7 @@ export const ROUTES: RouteDef[] = [
   d('meWeek', 'GET', '/me/week', 'user'),
   d('schools', 'GET', '/schools', 'user'),
   d('schoolCreate', 'POST', '/schools', 'sys', 'school.create'),
-  // Admin gán vai (mốc 12 đợt 1): Học vụ toàn hệ thống, Điều hành theo trường.
+  // Admin gán vai (mốc 12 đợt 1): Học vụ toàn hệ thống, Vận hành theo trường.
   d('sysPeople', 'GET', '/sys/people', 'sys', 'school.create'),
   d('sysUserSet', 'PATCH', '/sys/users/:uid', 'sys', 'school.create'),
   d('sysInvite', 'POST', '/sys/invites', 'sys', 'school.create'),
@@ -81,6 +81,11 @@ export const ROUTES: RouteDef[] = [
   d('invites', 'GET', '/schools/:sid/invites', 'school', 'people.manage'),
   d('members', 'GET', '/schools/:sid/members', 'school', 'people.manage'),
   d('memberRemove', 'DELETE', '/schools/:sid/members/:uid', 'school', 'people.manage'),
+  // Bản 3.2 đợt 1 (D10): Vận hành tạo, sửa, ngừng, xóa giáo viên (xóa bị từ chối khi đã có buổi dạy).
+  d('teacherCreate', 'POST', '/schools/:sid/teachers', 'school', 'people.manage'),
+  d('teacherUpdate', 'PATCH', '/schools/:sid/teachers/:uid', 'school', 'people.manage'),
+  d('teacherStop', 'POST', '/schools/:sid/teachers/:uid/stop', 'school', 'people.manage'),
+  d('teacherDelete', 'DELETE', '/schools/:sid/teachers/:uid', 'school', 'people.manage'),
   d('grades', 'GET', '/schools/:sid/grades', 'school', 'school.read'),
   d('gradeCreate', 'POST', '/schools/:sid/grades', 'school', 'class.manage'),
   d('gradeUpdate', 'PATCH', '/schools/:sid/grades/:gid', 'school', 'class.manage'),
@@ -220,7 +225,7 @@ export const ROUTES: RouteDef[] = [
     'school',
     'session.teach',
   ),
-  // Điều hành theo người, theo ngày (S2a, S2b).
+  // Vận hành theo người, theo ngày (S2a, S2b).
   d('schoolToday', 'GET', '/schools/:sid/today', 'school', 'class.viewAll'),
   d('noticeCreate', 'POST', '/schools/:sid/notices', 'school', 'class.manage'),
   d('noticeDone', 'POST', '/schools/:sid/notices/:nid/done', 'school', 'school.read'),
@@ -282,14 +287,14 @@ export const ROUTES: RouteDef[] = [
   d('myNoteGet', 'GET', '/me/notes/:crid', 'lib', 'note.own'),
   d('myNotePut', 'PUT', '/me/notes/:crid', 'lib', 'note.own'),
   // Cây giáo trình chung (đợt 3): Học vụ sửa; mọi người lớn đã đăng nhập xem.
-  // S2b: giáo trình đang chạy, lời báo của Điều hành (trang đầu Học vụ).
+  // S2b: giáo trình đang chạy, lời báo của Vận hành (trang đầu Học vụ).
   d('libRunning', 'GET', '/lib/running', 'lib', 'library.manage'),
   d('libNoticeDone', 'POST', '/lib/notices/:sid/:nid/done', 'lib', 'library.manage'),
   d('curricula', 'GET', '/curricula', 'lib', 'library.read'),
   d('curriculumCreate', 'POST', '/curricula', 'lib', 'curriculum.edit'),
   d('curriculumPut', 'PUT', '/curricula/:cuid', 'lib', 'curriculum.edit'),
   d('curriculumDelete', 'DELETE', '/curricula/:cuid', 'lib', 'curriculum.edit'),
-  // "Của lớp" (SPEC §11.6): tệp, link riêng của lớp; giáo viên lớp (L, B) và Điều hành.
+  // "Của lớp" (SPEC §11.6): tệp, link riêng của lớp; giáo viên lớp (L, B) và Vận hành.
   d('classFiles', 'GET', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),
   d('classFileAdd', 'POST', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),
   d('classFileDelete', 'DELETE', '/schools/:sid/classes/:cid/files/:fid', 'school', 'class.log'),
@@ -334,7 +339,7 @@ export const ROUTES: RouteDef[] = [
  * loại, số học sinh). Xem kết quả từng học sinh: chưa có đường (mốc 13), thêm vào đây khi có.
  */
 export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = {
-  // Xem hồ sơ một học sinh (Điều hành: cả trường, ghi nhật ký; bảng 12.4 "Xem dữ liệu học sinh").
+  // Xem hồ sơ một học sinh (Vận hành: cả trường, ghi nhật ký; bảng 12.4 "Xem dữ liệu học sinh").
   studentGet: { kind: 'student', param: 'stid' },
   studentRecord: { kind: 'student', param: 'stid' },
   // Xuất: in thẻ (PIN mới) của lớp / một học sinh.
@@ -342,6 +347,7 @@ export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = 
   studentPin: { kind: 'student', param: 'stid' },
   // Xóa.
   memberRemove: { kind: 'user', param: 'uid' },
+  teacherDelete: { kind: 'user', param: 'uid' },
   gradeDelete: { kind: 'grade', param: 'gid' },
   classDelete: { kind: 'class', param: 'cid' },
   studentDelete: { kind: 'student', param: 'stid' },

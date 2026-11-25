@@ -23,7 +23,7 @@ export const DEMO_STEPS = [
   {
     step: 2,
     title: 'Có trường và người',
-    note: 'Trường Hoa Sen, Học vụ, Điều hành, 4 giáo viên. Chưa có lớp.',
+    note: 'Trường Hoa Sen, Học vụ, Vận hành, 4 giáo viên. Chưa có lớp.',
   },
   {
     step: 3,
@@ -43,7 +43,7 @@ export const DEMO_STEPS = [
   {
     step: 6,
     title: 'Diễn tập học kỳ thu nhỏ (trường trống)',
-    note: 'Trường Hoa Sen có người (Học vụ, Điều hành, 4 giáo viên) nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã nộp chờ duyệt. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
+    note: 'Trường Hoa Sen có người (Học vụ, Vận hành, 4 giáo viên) nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã nộp chờ duyệt. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
   },
 ];
 
@@ -114,7 +114,7 @@ const CLASSES: { name: string; grade: number; teacher: Who; students: string[] }
 ];
 
 // S0: Starters đủ bài cho cả lịch (3 tuần đã qua + 6 tuần tới, 2 buổi / tuần); Movers chỉ 6 bài để lớp 4A sắp
-// hết bài (tình huống cho Điều hành "Báo Học vụ").
+// hết bài (tình huống cho Vận hành "Báo Học vụ").
 const STARTERS = [
   'Hello!',
   'My family',
@@ -505,7 +505,7 @@ function accountsAt(step: number) {
   const roleOf: Record<Who, string> = {
     admin: 'Admin',
     academic: 'Học vụ',
-    ops: 'Điều hành',
+    ops: 'Vận hành',
     lan: 'Giáo viên (chủ nhiệm 3A)',
     minh: 'Giáo viên (chủ nhiệm 3B)',
     hoa: 'Giáo viên (chủ nhiệm 4A)',

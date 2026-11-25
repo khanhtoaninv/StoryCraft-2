@@ -146,7 +146,7 @@ export const RECORD_H: Record<string, Handler> = {
       if (!one) throw fail(404, 'session', 'Không có buổi này.');
       if (!whole && !mySub(c, one))
         throw fail(403, 'forbidden', 'Bạn không có quyền xem buổi này.');
-    } else if (!whole) throw fail(403, 'forbidden', 'Chỉ chủ nhiệm hoặc Điều hành xem sổ cả lớp.');
+    } else if (!whole) throw fail(403, 'forbidden', 'Chỉ chủ nhiệm hoặc Vận hành xem sổ cả lớp.');
     const plan = await classPlan(c, store, cid);
     const taught = plan.filter((s) => s.status === 'done' || s.status === 'live');
     const ids = taught.map((s) => s.id);
@@ -318,7 +318,7 @@ export const RECORD_H: Record<string, Handler> = {
 
   /**
    * Hồ sơ học tập của một em: chuyên cần theo buổi, bài về nhà, điểm kiểm tra, ghi chú (kèm tên người ghi).
-   * Giáo viên chỉ thấy buổi của các lớp mình chủ nhiệm / dạy thay; Điều hành thấy cả trường (ghi nhật ký).
+   * Giáo viên chỉ thấy buổi của các lớp mình chủ nhiệm / dạy thay; Vận hành thấy cả trường (ghi nhật ký).
    */
   studentRecord: async (c) => {
     const store = c.db!;
@@ -402,7 +402,7 @@ export const RECORD_H: Record<string, Handler> = {
         by: names.get(n.by) ?? '',
         mine: n.by === c.user!.id,
       })),
-      // Ghi chú: giáo viên đang dạy em (chủ nhiệm / dạy thay một lớp em đang học); Điều hành chỉ xem.
+      // Ghi chú: giáo viên đang dạy em (chủ nhiệm / dạy thay một lớp em đang học); Vận hành chỉ xem.
       canNote: (
         await store.all<{ class_id: string }>(
           'SELECT class_id FROM student_classes WHERE student_id = ? AND to_at IS NULL',
@@ -428,7 +428,7 @@ export const RECORD_H: Record<string, Handler> = {
   },
 
   /**
-   * Tổng quan trường (Điều hành): số lớp, học sinh, giáo viên, buổi tuần này; cảnh báo vận hành (lớp chưa có
+   * Tổng quan trường (Vận hành): số lớp, học sinh, giáo viên, buổi tuần này; cảnh báo vận hành (lớp chưa có
    * chủ nhiệm / giáo trình / lịch, buổi sắp tới hết bài, buổi qua giờ chưa chốt, học sinh chưa vào lớp nào,
    * học sinh bị khóa PIN); chuyên cần 4 tuần của từng lớp.
    */

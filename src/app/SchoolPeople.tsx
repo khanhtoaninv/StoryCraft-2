@@ -1,6 +1,6 @@
 // Hồ sơ học sinh theo trường và nhập học sinh từ Excel (mốc 12 đợt 4; SPEC §15 bản 3.0; ảnh phác "Hồ sơ học
 // sinh", "Nhập từ Excel"). Một học sinh một hồ sơ, học được nhiều lớp, PIN dùng chung mọi lớp của trường;
-// chuyển lớp thì hồ sơ đi theo, dữ liệu buổi ở lớp cũ giữ nguyên. Việc của Điều hành.
+// chuyển lớp thì hồ sơ đi theo, dữ liệu buổi ở lớp cũ giữ nguyên. Việc của Vận hành.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import { checkStudentRows, type RowError, type StudentRow } from '../core/rosterRules';

@@ -1,6 +1,6 @@
 // Admin chi tiết (sửa UX bốn vai phiên 47, đợt S4; đoạn SPEC §15 "Admin chi tiết" đang chờ duyệt, xem
 // docs/nhat-ky/LICH-SU.md "Đề nghị sửa đặc tả"). Admin quản trường (số đếm, đổi tên, khóa, lưu trữ, tạo trường
-// kèm mời Điều hành), tìm tài khoản bất kỳ (trường, vai, lần đăng nhập cuối), đặt lại mật khẩu bằng liên kết,
+// kèm mời Vận hành), tìm tài khoản bất kỳ (trường, vai, lần đăng nhập cuối), đặt lại mật khẩu bằng liên kết,
 // khóa / mở khóa tài khoản; nhật ký hệ thống. Chỉ số đếm, không mở dữ liệu học sinh (K4).
 import { atLocal, localDate, mondayOf } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
@@ -36,7 +36,7 @@ export async function sysLog(
 }
 
 export const SYS2_H: Record<string, Handler> = {
-  /** Trường kèm số đếm: lớp đang mở, giáo viên, học sinh, buổi tuần này, người Điều hành. */
+  /** Trường kèm số đếm: lớp đang mở, giáo viên, học sinh, buổi tuần này, người Vận hành. */
   sysSchools: async (c) => {
     const rows = (
       await c.env.SYS.prepare(
@@ -86,7 +86,7 @@ export const SYS2_H: Record<string, Handler> = {
     return out;
   },
 
-  /** Tạo trường kèm mời Điều hành trong một bước (`opsName`, `opsEmail` tùy chọn). */
+  /** Tạo trường kèm mời Vận hành trong một bước (`opsName`, `opsEmail` tùy chọn). */
   sysSchoolNew: async (c) => {
     const name = str(c.body.name).trim();
     if (!name) throw fail(400, 'name', 'Thiếu tên trường.');
@@ -94,7 +94,7 @@ export const SYS2_H: Record<string, Handler> = {
     await sysLog(c, 'school.create', { kind: 'school', id: school.id }, { name });
     const email = str(c.body.opsEmail).trim().toLowerCase();
     if (!email) return { school, invite: null };
-    // Mời Điều hành qua đường mời người quản có sẵn (cùng luật: email đã có tài khoản thì gán ngay).
+    // Mời Vận hành qua đường mời người quản có sẵn (cùng luật: email đã có tài khoản thì gán ngay).
     const r = await c.env.SYS.prepare('SELECT id FROM users WHERE email = ?')
       .bind(email)
       .first<{ id: string }>();
@@ -108,7 +108,7 @@ export const SYS2_H: Record<string, Handler> = {
       return { school, invite: { existing: true } };
     }
     const opsName = str(c.body.opsName).trim();
-    if (!opsName) throw fail(400, 'name', 'Thiếu họ tên người Điều hành.');
+    if (!opsName) throw fail(400, 'name', 'Thiếu họ tên người Vận hành.');
     const token = randomHex(24);
     const expiresAt = now() + 7 * DAY;
     await c.env.SYS.prepare(

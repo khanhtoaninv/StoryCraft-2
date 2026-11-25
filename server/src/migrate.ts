@@ -7,6 +7,7 @@ import sys0004 from '../migrations/sys/0004_curricula.sql';
 import sys0005 from '../migrations/sys/0005_sessions.sql';
 import sys0006 from '../migrations/sys/0006_m11_convert.sql';
 import sys0007 from '../migrations/sys/0007_ux_bon_vai.sql';
+import sys0008 from '../migrations/sys/0008_van_hanh.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
@@ -29,6 +30,7 @@ export const SYS_MIGRATIONS: Migration[] = [
   { id: '0005_sessions', sql: sys0005 },
   { id: '0006_m11_convert', sql: sys0006 },
   { id: '0007_ux_bon_vai', sql: sys0007 },
+  { id: '0008_van_hanh', sql: sys0008 },
 ];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },

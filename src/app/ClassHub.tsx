@@ -1,7 +1,7 @@
-// Trang một lớp (phiên 47, đợt C; DE-XUAT-GIAO-DIEN-VAN-HANH §3.1, §3.3): dùng chung cho Điều hành và giáo
+// Trang một lớp (phiên 47, đợt C; DE-XUAT-GIAO-DIEN-VAN-HANH §3.1, §3.3): dùng chung cho Vận hành và giáo
 // viên của lớp. Tab: Tổng quan (tiến độ nhánh, chuyên cần, học sinh cần chú ý, buổi kế) · Buổi học (theo
 // tuần, bấm mở bảng điều khiển buổi) · Học sinh · Sổ điểm · Tệp của lớp · Đồng ý · Báo cáo (mốc 15) · Cài đặt
-// (Điều hành: chủ nhiệm, giáo trình, lịch, lưu trữ). Giáo viên dạy thay chỉ thấy buổi mình được phân.
+// (Vận hành: chủ nhiệm, giáo trình, lịch, lưu trữ). Giáo viên dạy thay chỉ thấy buổi mình được phân.
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { Denied, NeedLogin, Shell } from './AccountShell';
@@ -114,7 +114,7 @@ function ClassHubIn({
   if (!school.data || !roster.data) return <Shell title="Lớp">Đang tải…</Shell>;
   const cls = klass.data?.find((k) => k.id === cid);
   const archived = cls?.status === 'archived';
-  // Sổ cả lớp: Điều hành, chủ nhiệm. Giáo viên dạy thay (403): chỉ buổi được phân.
+  // Sổ cả lớp: Vận hành, chủ nhiệm. Giáo viên dạy thay (403): chỉ buổi được phân.
   const whole = !book.err;
   const homeroom = !ops && whole;
   const canTeach = (s: SessionView) => !archived && (homeroom || s.substituteId === uid);
@@ -294,7 +294,7 @@ function Overview({
               </span>
             </>
           ) : (
-            <Empty title="Không còn buổi sắp tới" hint="Điều hành lập lịch tuần ở Cài đặt lớp." />
+            <Empty title="Không còn buổi sắp tới" hint="Vận hành lập lịch tuần ở Cài đặt lớp." />
           )}
         </Card>
         <Card title="Tiến độ lộ trình" testId="class-progress">

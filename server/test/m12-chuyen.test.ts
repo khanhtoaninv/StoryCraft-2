@@ -276,7 +276,7 @@ describe('lệnh chuyển dữ liệu mốc 11', () => {
     expect(r.status).toBe(200);
     expect(r.data.counts.courses).toBeGreaterThanOrEqual(3);
     expect(r.data.counts.classes).toBeGreaterThan(0);
-    // Trường vẫn chạy: Điều hành đọc được lớp sau khôi phục.
+    // Trường vẫn chạy: Vận hành đọc được lớp sau khôi phục.
     const qt = await login(srv, A.users.ops);
     expect((await qt.get(`/schools/${A.id}/classes`)).status).toBe(200);
   });

@@ -1,7 +1,7 @@
 // Hành trình lớp, mục của buổi, ghi chú chuẩn bị, sản phẩm học sinh (sửa UX bốn vai phiên 47, đợt S1a, S1c,
 // S3; SPEC bản 3.1 §11, §16.0). Bài theo lộ trình vẫn tính từ giáo trình (`classPlan`); bảng `session_items`
 // chỉ giữ phần giáo viên thêm (bài thư viện, tài nguyên, tệp của lớp, link). Quyền: đọc theo `class.log`
-// (chủ nhiệm, Điều hành; người dạy thay chỉ buổi được phân); ghi theo `session.teach` qua `sessionIn`.
+// (chủ nhiệm, Vận hành; người dạy thay chỉ buổi được phân); ghi theo `session.teach` qua `sessionIn`.
 import { okUrl } from '../../../src/core/workMatch';
 import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';

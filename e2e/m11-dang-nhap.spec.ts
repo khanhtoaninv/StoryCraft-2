@@ -47,7 +47,7 @@ test('máy dùng chung: cookie phiên không hạn (hết khi đóng trình duy�
     await page.getByLabel('Mật khẩu').fill(PASS);
     await page.getByLabel(/Máy dùng chung/).setChecked(shared);
     await page.getByRole('button', { name: 'Đăng nhập' }).click();
-    // Điều hành vào thẳng trang trường của mình (mốc 12 đợt 7).
+    // Vận hành vào thẳng trang trường của mình (mốc 12 đợt 7).
     await expect(page).toHaveURL(/#\/truong\//);
     await expect(page.getByTestId('account-bar')).toBeVisible();
     return (await page.context().cookies()).find((c) => c.name === 'sc_sid')!;
@@ -100,13 +100,13 @@ test('nhận lời mời bằng giao diện: đặt mật khẩu, vào trường
   await qt.dispose();
   await page.goto(`/#/moi/${inv.invites[0].token}`);
   // Mốc 12 đợt 1: vai trò bản 3.0 (thay "Người soạn" của bản 2).
-  await expect(page.getByTestId('invite-form')).toContainText('Điều hành');
+  await expect(page.getByTestId('invite-form')).toContainText('Vận hành');
   await page.getByLabel('Họ tên').fill('Cô Mai');
   await page.getByLabel(/Đặt mật khẩu/).fill('mai-matkhau-1');
   await page.getByLabel('Nhập lại mật khẩu').fill('mai-matkhau-1');
   await page.getByRole('button', { name: 'Nhận lời mời' }).click();
   await expect(page.getByTestId('account-hub')).toContainText(s.schoolName);
-  await expect(page.getByTestId('account-hub')).toContainText('Điều hành');
+  await expect(page.getByTestId('account-hub')).toContainText('Vận hành');
   // Link đã dùng thì báo, không cho dùng lại.
   await page.goto(`/#/moi/${inv.invites[0].token}`);
   await expect(page.getByText('Link mời đã được dùng.')).toBeVisible();

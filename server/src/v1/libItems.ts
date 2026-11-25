@@ -4,7 +4,7 @@
 //   Storyline (B3: `library_items.kind = 'storyline'`, đường chiếu cô lập có mã ngẫu nhiên). Cùng luồng
 //   Trình duyệt → Duyệt / Đề nghị sửa như bài app (`library.ts`).
 // - Mẫu của tôi, Take note theo tài khoản ở `sys` (B1), đi theo giáo viên qua các trường.
-// - "Của lớp": tệp, link riêng của một lớp ở kho trường (`class_files`); chỉ giáo viên lớp và Điều hành.
+// - "Của lớp": tệp, link riêng của một lớp ở kho trường (`class_files`); chỉ giáo viên lớp và Vận hành.
 import {
   cleanPath,
   findEntry,
@@ -442,7 +442,7 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  // ----- "Của lớp" (kho trường): giáo viên của lớp (L, B) và Điều hành -----
+  // ----- "Của lớp" (kho trường): giáo viên của lớp (L, B) và Vận hành -----
 
   async classFiles(c) {
     const rows = await c.db!.all<ClassFileRow>(
