@@ -131,7 +131,7 @@ test('thêm khối, thêm lớp; xóa lớp phải xác nhận', async ({ page }
   await qt.dispose();
   await page.reload();
   const row = page.getByTestId('class-row').filter({ hasText: '5B' });
-  await expect(row).toBeVisible();
+  await expect(row).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('class-row')).toHaveCount(2);
   // Phiên 47: xóa lớp nằm ở "Cài đặt lớp" của Trang lớp.
   await row.click();

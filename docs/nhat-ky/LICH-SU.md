@@ -6,6 +6,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Nguyên nhân chung (2 ca):** `ctx.ts` đăng ký theo dõi tài khoản sau lời hứa đọc tài khoản, nên React vẽ trước khi `libApi()` có; màn Giáo trình báo "cần tài khoản", hàng chờ duyệt kẹt "Đang tải…". Nay đăng ký ngay khi nạp mô-đun, `accountState.set` gọi người theo dõi trước khi báo vẽ lại.
 - `sysSchools` đọc trường song song theo lô 8 (như `libRunning`); ca `m12-admin` KB4.1 chờ hộp liên kết tới 20 s; KB4.2 chọn dòng theo email và chờ liên kết (một lần đỏ không tái hiện).
 - Chạy riêng `m12-admin`, `m12-giao-trinh`, `m12-thu-vien` (lặp 2 lần, 3 worker): 28/28 đạt. Chưa chạy lại cả bộ. Phiên bản `0.12.19`. Lịch sử: 25/11/2026 · phiên 47 · sửa 3 ca đỏ · `0.12.19`.
+- Chạy cả bộ `0.12.19` trước đóng phiên: đơn vị 794/794, máy chủ 120/120, e2e 700 đạt, 1 đỏ chập chờn (`m11-quan-tri`, đạt 4/4 khi chạy riêng; nới hạn chờ 15 s). Đã đóng phiên và gộp `main`.
 
 ## Đợt 0.12.18: sửa ca e2e đỏ sau "chạy test" 0.12.17 (phiên 47, 25/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY LẠI TEST)
 Kết quả chạy `0.12.17`: đơn vị 794/794 (sau sửa 2 ca), máy chủ 120/120 (sau sửa 1 ca), e2e 667 đạt, 34 đỏ. Đã sửa:
