@@ -29,9 +29,20 @@ export async function sessionsOn(s: Fresh, days: number[], start = '08:00', minu
   return list;
 }
 
-/** Giáo viên bắt đầu buổi hôm nay một bấm ở "Hôm nay" → màn dạy hiện mã buổi; trả mã buổi. */
+/** Đặt chế độ buổi (bản 3.2 D8: chỉ Live Course / Live Quiz mới có mã vào buổi). */
+export async function setLiveMode(s: Fresh, sesId: string, liveMode = 'live_course') {
+  const gv = await as(s.teacher.email);
+  await gv.patch(`/schools/${s.sid}/classes/${s.classId}/sessions/${sesId}`, { liveMode });
+  await gv.dispose();
+}
+
+/**
+ * Giáo viên bắt đầu buổi hôm nay (đã chọn Live Course) một bấm ở "Hôm nay" → màn dạy hiện mã buổi; trả mã
+ * buổi.
+ */
 export async function startTodayLive(page: import('@playwright/test').Page, s: Fresh) {
-  await sessionsOn(s, [0], '23:50');
+  const list = await sessionsOn(s, [0], '23:50');
+  await setLiveMode(s, list[0].id);
   await page.goto('/#/hom-nay');
   await page.getByTestId('today-start').first().click();
   const code = page.getByTestId('session-code');

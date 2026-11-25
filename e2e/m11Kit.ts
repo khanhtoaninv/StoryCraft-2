@@ -36,7 +36,7 @@ export interface Fresh {
   classId: string;
   admin: { email: string; id: string };
   teacher: { email: string; id: string };
-  students: { id: string; name: string; pin: string }[];
+  students: { id: string; name: string }[];
 }
 
 /** Một trường mới: Vận hành, một giáo viên chủ nhiệm lớp 3A, học sinh tùy chọn. Mật khẩu chung PASS. */
@@ -108,6 +108,7 @@ export async function as(email: string) {
     get: async (p: string) => ok(await c.get(`/api/v1${p}`)),
     post: async (p: string, data: unknown = {}) => ok(await c.post(`/api/v1${p}`, { data })),
     put: async (p: string, data: unknown = {}) => ok(await c.put(`/api/v1${p}`, { data })),
+    patch: async (p: string, data: unknown = {}) => ok(await c.patch(`/api/v1${p}`, { data })),
     del: async (p: string) => ok(await c.delete(`/api/v1${p}`)),
     status: async (method: 'GET' | 'POST' | 'PUT', p: string, data: unknown = {}) =>
       (

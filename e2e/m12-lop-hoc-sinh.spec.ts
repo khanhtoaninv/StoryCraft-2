@@ -1,6 +1,6 @@
 // Mốc 12 đợt 4: lớp và hồ sơ học sinh (ảnh phác "Trang lớp", "Hồ sơ học sinh", "Nhập từ Excel"). Vận hành
-// nhập học sinh của trường từ tệp (lớp không bắt buộc, dòng trùng gộp một hồ sơ), sửa hồ sơ, đặt lại PIN 2
-// lần bấm, đổi chủ nhiệm (giáo viên cũ mất quyền ngay), lưu trữ lớp (chỉ xem).
+// nhập học sinh của trường từ tệp (lớp không bắt buộc, dòng trùng gộp một hồ sơ), sửa hồ sơ (bản 3.2: không
+// PIN), đổi chủ nhiệm (giáo viên cũ mất quyền ngay), lưu trữ lớp (chỉ xem).
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage, PASS } from './m11Kit';
@@ -52,9 +52,7 @@ test('nhập học sinh của trường từ tệp: dòng trùng gộp một h�
   await qt.dispose();
 });
 
-test('hồ sơ học sinh: sửa liên hệ phụ huynh; đặt lại PIN 2 lần bấm, PIN mới vào được buổi', async ({
-  page,
-}) => {
+test('hồ sơ học sinh: sửa liên hệ phụ huynh; không còn PIN (bản 3.2 D11)', async ({ page }) => {
   const s = await freshSchool(['Lê Thu']);
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/hoc-sinh`);
@@ -70,23 +68,8 @@ test('hồ sơ học sinh: sửa liên hệ phụ huynh; đặt lại PIN 2 lầ
     profile: { birth: '02/09/2017' },
     parentContact: { phone: '0903333333' },
   });
-  let clicks = 0;
-  const btn = card.getByRole('button', { name: 'Đặt lại PIN' });
-  await btn.click();
-  clicks++;
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Đặt lại' }).click();
-  clicks++;
-  expect(clicks).toBeLessThanOrEqual(2);
-  const pin = (await card.getByTestId('new-pin').textContent())!.trim();
-  expect(pin).toMatch(/^\d{4}$/);
-  const gv = await as(s.teacher.email);
-  const { joinCode } = await gv.post(`/schools/${s.sid}/classes/${s.classId}/live`);
-  const r = await page.request.post('/api/v1/hoc/vao', {
-    data: { code: joinCode, student: s.students[0].id, pin },
-  });
-  expect(r.status()).toBe(200);
-  await gv.post(`/schools/${s.sid}/classes/${s.classId}/live/end`);
-  await gv.dispose();
+  await expect(card.getByRole('button', { name: 'Đặt lại PIN' })).toHaveCount(0);
+  await expect(card).not.toContainText('PIN');
   await qt.dispose();
 });
 

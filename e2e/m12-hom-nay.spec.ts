@@ -46,7 +46,13 @@ test('giáo viên dạy 2 trường: Hôm nay có buổi của cả hai (kể c�
     data: { password: PASS },
   });
   expect(acc.ok()).toBe(true);
-  await todayAt(a.admin.email, a.sid, a.classId, '23:50');
+  const sa = await todayAt(a.admin.email, a.sid, a.classId, '23:50');
+  // Bản 3.2 D8: buổi Live Course mới có mã vào buổi.
+  const gvA = await as(a.teacher.email);
+  await gvA.patch(`/schools/${a.sid}/classes/${a.classId}/sessions/${sa.id}`, {
+    liveMode: 'live_course',
+  });
+  await gvA.dispose();
   const sb = await todayAt(b.admin.email, b.sid, b.classId, '23:55');
   const qt = await as(b.admin.email);
   await qt.put(`/schools/${b.sid}/classes/${b.classId}/sessions/${sb.id}/substitute`, {

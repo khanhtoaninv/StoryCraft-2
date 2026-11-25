@@ -1,12 +1,12 @@
 // Mốc 12 đợt 6: vào buổi bằng mã buổi / QR màn giáo viên (K13, P6). Bắt đầu, kết thúc buổi mỗi việc một bấm;
-// học sinh quét QR trên màn giáo viên → chọn tên → PIN; vào xong có điểm danh; học sinh trường khác không có
+// buổi Live Course: học sinh quét QR trên màn giáo viên → chọn tên → "Vào buổi" (bản 3.2: không PIN); vào xong có điểm danh; học sinh trường khác không có
 // tên trong buổi; mã của buổi đã kết thúc không vào được.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
 import { endTeach, startTodayLive } from './m12Ux';
 
-test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên → PIN; có điểm danh; mã cũ hết', async ({
+test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên → Vào buổi; có điểm danh; mã cũ hết', async ({
   page,
   browser,
 }) => {
@@ -27,12 +27,11 @@ test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên �
   await expect(names).toContainText('Vũ Lan');
   await expect(names).not.toContainText('Người Trường Khác');
   await hs.getByRole('button', { name: 'Vũ Lan' }).click();
-  await hs.getByLabel('PIN').fill(s.students[1].pin);
   await hs.getByRole('button', { name: 'Vào buổi' }).click();
   await expect(hs.getByTestId('learn-in')).toContainText('Vũ Lan');
-  // Học sinh trường khác (đúng PIN của em) không vào được.
+  // Học sinh trường khác không vào được.
   const cross = await hs.request.post('/api/v1/hoc/vao', {
-    data: { code, student: other.students[0].id, pin: other.students[0].pin },
+    data: { code, student: other.students[0].id },
   });
   expect(cross.status()).toBe(404);
 

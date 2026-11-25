@@ -26,6 +26,10 @@ async function liveToday(s: { sid: string; classId: string; admin: any; teacher:
   const list = (await qt.get(`/schools/${s.sid}/classes/${s.classId}/sessions`)) as any[];
   await qt.dispose();
   const gv = await as(s.teacher.email);
+  // Bản 3.2 D8: chỉ buổi Live mới có mã vào buổi.
+  await gv.patch(`/schools/${s.sid}/classes/${s.classId}/sessions/${list[0].id}`, {
+    liveMode: 'live_course',
+  });
   await gv.post(`/schools/${s.sid}/classes/${s.classId}/sessions/${list[0].id}/start`);
   await gv.dispose();
   return list[0];

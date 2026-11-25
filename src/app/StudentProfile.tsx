@@ -149,16 +149,7 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
                 </dd>
                 <dt>Zalo / email</dt>
                 <dd>{p.parentContact.other || '—'}</dd>
-                <dt>PIN</dt>
-                <dd>
-                  {p.locked ? (
-                    <Badge tone="bad">Đang khóa</Badge>
-                  ) : (
-                    <Badge tone="ok">Dùng được</Badge>
-                  )}
-                </dd>
               </dl>
-              <p className="acc-muted">Đặt lại PIN ở trang lớp, thẻ "Học sinh".</p>
             </Card>
           )}
         </div>

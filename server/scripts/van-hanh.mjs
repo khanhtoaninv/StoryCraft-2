@@ -6,6 +6,7 @@
 //   npm run van-hanh -- khoa <trường> <bat|tat>      bật / tắt chặn ghi (bảo trì) của một trường
 //   npm run van-hanh -- khoi-phuc <trường> [tệp]     khôi phục trường từ bản sao lưu (mặc định bản mới nhất)
 //   npm run van-hanh -- chuyen                       chuyển dữ liệu mốc 11 lên thư viện chung (mốc 12 đợt 8)
+//   npm run van-hanh -- chuyen-32                    chuyển dữ liệu 0.12.21 lên bản 3.2 (sao lưu lần đầu, đối chiếu)
 // Thêm `--url <địa chỉ>` để gọi môi trường khác (mặc định http://127.0.0.1:8787).
 import { createInterface } from 'node:readline';
 
@@ -17,7 +18,7 @@ const opt = (name, def) => {
 const base = opt('--url', 'http://127.0.0.1:8787');
 const [cmd, ...rest] = args;
 const USE =
-  'Dùng: npm run van-hanh -- <sao-luu | ds-sao-luu <trường> | khoa <trường> <bat|tat> | khoi-phuc <trường> [tệp] | chuyen>';
+  'Dùng: npm run van-hanh -- <sao-luu | ds-sao-luu <trường> | khoa <trường> <bat|tat> | khoi-phuc <trường> [tệp] | chuyen | chuyen-32>';
 if (!cmd) {
   console.error(USE);
   process.exit(1);
@@ -112,6 +113,20 @@ if (cmd === 'sao-luu') {
     for (const e of s.errors) console.log(`  Lỗi: ${e}`);
   }
   console.log(r.ok ? 'Số dòng khớp ở mọi trường.' : 'Có dòng chưa chuyển được (xem lỗi bên trên).');
+  if (!r.ok) process.exit(1);
+} else if (cmd === 'chuyen-32') {
+  const r = await call('POST', '/sys/convert32');
+  if (r.backup) console.log(`Đã sao lưu trước khi chuyển: ${r.backup}.`);
+  else console.log('Đã chuyển từ trước: chỉ kiểm lại, không sao lưu.');
+  for (const p of r.parts) {
+    const cells = Object.entries(p.tables).map(
+      ([t, n]) =>
+        `${t} ${n.before}→${n.after}${n.added ? ` (+${n.added})` : ''}${n.fixed ? ` (sửa ${n.fixed})` : ''}`,
+    );
+    console.log(`${p.name} (${p.scope}): ${cells.join(', ')}`);
+    for (const e of p.errors) console.log(`  Lỗi: ${e}`);
+  }
+  console.log(r.ok ? 'Số dòng khớp, dữ liệu hợp lệ ở mọi phần.' : 'Có lỗi (xem bên trên).');
   if (!r.ok) process.exit(1);
 } else {
   console.error(USE);

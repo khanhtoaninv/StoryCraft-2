@@ -34,6 +34,7 @@ import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
 import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
+import { CONVERT32_H } from './convert32';
 import { RECORD_H } from './records';
 import { JOURNEY_H } from './journey';
 import { OPS2_H } from './dieuhanh';
@@ -1727,6 +1728,7 @@ const H: Record<string, Handler> = {
   ...CONSENT_H,
   ...OPS_H,
   ...CONVERT_H,
+  ...CONVERT32_H,
   ...SESSION_H,
   ...RECORD_H,
   ...JOURNEY_H,

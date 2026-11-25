@@ -1,14 +1,15 @@
-// S1c, S3 (phiên 47): một lối dạy: Hôm nay → Bắt đầu buổi → màn dạy có mã, thanh buổi; học sinh vào bằng mã +
-// PIN (số "đã vào" tăng), thấy tên bài, tự gửi link sản phẩm; Kết thúc → Sau buổi: em đã vào có mặt; giáo viên
+// S1c, S3 (phiên 47), bản 3.2: một lối dạy: Hôm nay → Bắt đầu buổi (Live Course) → màn dạy có mã, thanh
+// buổi; học sinh vào bằng mã + chọn tên (số "đã vào" tăng), thấy tên bài, tự gửi link sản phẩm; Kết thúc → Sau buổi: em đã vào có mặt; giáo viên
 // dán sản phẩm, khớp tên, hồ sơ em có link.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
-import { sessionsOn } from './m12Ux';
+import { sessionsOn, setLiveMode } from './m12Ux';
 
 test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản phẩm', async ({ page, browser }) => {
   const s = await freshSchool(['Nguyễn An', 'Trần Bình']);
-  await sessionsOn(s, [0], '23:00');
+  const today = await sessionsOn(s, [0], '23:00');
+  await setLiveMode(s, today[0].id);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
   await page.getByTestId('today-start').first().click();
@@ -17,7 +18,6 @@ test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản ph�
   const kid = await (await browser.newContext()).newPage();
   await kid.goto(`/#/hoc?c=${code}`);
   await kid.getByRole('button', { name: 'Nguyễn An' }).click();
-  await kid.getByLabel(/PIN/).fill(s.students[0].pin);
   await kid.getByRole('button', { name: /Vào/ }).last().click();
   await expect(kid.getByTestId('learn-in')).toBeVisible();
   await kid.getByTestId('learn-work-url').fill('https://padlet.com/an');

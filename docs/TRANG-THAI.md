@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành 3.0 (vai trò, thư viện, lớp, buổi, báo cáo, phụ đạo, quyết định đã chốt): `docs/MO-HINH-VAN-HANH.md` (bản chụp Claude Doc rev 25; `SPEC.md` thắng khi lệch).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.28`. **Test `0.12.21` (phiên 47):** e2e 701 đạt / 0 đỏ / 1 bỏ qua (cả bộ); đơn vị 794/794 và máy chủ 120/120 (chạy ở `0.12.20`, `0.12.21` chỉ đổi `SchoolAdmin.tsx` và ca e2e). Hạn `expect` e2e nay 10 s. Trước đó `0.12.15` đã test (786/786, 118/118, 675/676).
+- **Phiên bản app:** `0.12.29`. **Test `0.12.21` (phiên 47):** e2e 701 đạt / 0 đỏ / 1 bỏ qua (cả bộ); đơn vị 794/794 và máy chủ 120/120 (chạy ở `0.12.20`, `0.12.21` chỉ đổi `SchoolAdmin.tsx` và ca e2e). Hạn `expect` e2e nay 10 s. Trước đó `0.12.15` đã test (786/786, 118/118, 675/676).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
 - **Việc gần nhất (phiên 47):** `0.12.17` code 9 đợt S0–S5 (`docs/DE-XUAT-SUA-UX-BON-VAI.md`); `0.12.18` sửa ca e2e theo luồng mới và 3 lỗi thật (`#/hoc-sinh` bị nhầm `#/hoc`; đếm "lời mời chờ"; câu nhật ký), cộng `libRunning` đọc song song, báo tài khoản trước khi vẽ lại, ca demo bước 5 theo giờ. Chi tiết `LICH-SU.md` "Đợt 0.12.18", "Đợt 0.12.17".
 

@@ -352,6 +352,10 @@ export const ROUTES: RouteDef[] = [
   // `sys`. Chạy lại không chép lần hai. Báo cáo chỉ có số dòng (K4).
   d('sysConvert', 'POST', '/sys/convert', 'sys'),
   d('sysConvertReport', 'GET', '/sys/convert', 'sys'),
+  // Chuyển dữ liệu `0.12.21` lên bản 3.2 (mốc 12 bản 3.2 đợt 8, KIEN-TRUC 12.8): sao lưu lần đầu, giáo trình
+  // dạng 3.2, kiểm cột mới; báo cáo số dòng trước / sau (K4).
+  d('sysConvert32', 'POST', '/sys/convert32', 'sys'),
+  d('sysConvert32Report', 'GET', '/sys/convert32', 'sys'),
 
   d('devSeed', 'POST', '/dev/seed', 'dev'),
   // Dữ liệu demo theo tình huống: GET = danh sách bước; POST { step } = xóa demo cũ rồi nạp tới bước đó.
@@ -369,6 +373,7 @@ export const ROUTES: RouteDef[] = [
   d('devAttendance', 'GET', '/dev/attendance', 'dev'),
   d('devSysTables', 'GET', '/dev/sys-tables', 'dev'),
   d('devSchoolSql', 'POST', '/dev/school-sql', 'dev'),
+  d('devSysSql', 'POST', '/dev/sys-sql', 'dev'),
   d('devR2Put', 'POST', '/dev/r2-put', 'dev'),
 ];
 
