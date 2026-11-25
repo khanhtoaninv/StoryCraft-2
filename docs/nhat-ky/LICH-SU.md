@@ -6,7 +6,9 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 Kết quả chạy `0.12.17`: đơn vị 794/794 (sau sửa 2 ca), máy chủ 120/120 (sau sửa 1 ca), e2e 667 đạt, 34 đỏ. Đã sửa:
 - **Lỗi thật trong app (3):** (1) `src/main.tsx`: `#/hoc-sinh` bị nhận nhầm là màn học sinh `#/hoc` (nay khớp `#/hoc` hoặc `#/hoc?…`); (2) `server/src/v1/sysAdmin.ts`: đếm "lời mời chờ" của trường không thấy lời mời Điều hành (lưu `school_id=''`, trường nằm ở `extra`); (3) `accessLogText.ts`: câu nhật ký lặp danh từ ("xóa lớp lớp 4A").
 - **Ca kiểm theo luồng mới:** bắt đầu buổi ở "Hôm nay" (`startTodayLive`, `endTeach` ở `e2e/m12Ux.ts`); Trang lớp thay "Lớp của tôi"; xóa lớp ở Cài đặt lớp; tab "Hành trình"; hồ sơ em có tab "Ghi chú"; `#/soan` thay `/` cho "Nơi lưu"; đổi tài khoản trong một phiên phải nạp lại app (`about:blank`); hộp thoại là `alertdialog`; "Công cụ" của Admin là `<details>`; bài người khác ở Thư viện là "Xem".
-- Phiên bản `0.12.18`. Chưa chạy lại test.
+- Chạy test `0.12.18`: đơn vị 794/794; máy chủ 120/120 (sau sửa ca demo bước 5 phụ thuộc giờ: buổi qua giờ hôm nay nằm ở `sessions` không ở `pending`); e2e 698 đạt, 3 đỏ khi chạy cả bộ, đạt khi chạy riêng.
+- Sửa thêm khi chạy test: `libRunning` (Chờ duyệt của Học vụ) đọc trường song song theo lô 8, vì trước đó mở lần lượt từng trường nên chậm; `accountState.set` báo `watchers` trước `subs` để màn vẽ lần đầu thấy `libApi()` đúng (ca `m12-giao-trinh`).
+- Phiên bản `0.12.18`. Dòng lịch sử: 25/11/2026 · phiên 47 · sửa ca đỏ sau chạy test · `0.12.18`. **Chưa gộp `main`** (e2e còn 3 ca đỏ khi chạy cả bộ).
 
 ## Đợt 0.12.17: sửa UX bốn vai S0 → S5 (phiên 47, 24/11/2026; lệnh "code tất cả các đợt"; ĐÃ CODE; CHƯA CHẠY TEST)
 Làm cả 9 đợt của `docs/DE-XUAT-SUA-UX-BON-VAI.md` bản 2 trong một lượt "code", nên chỉ tăng một số phiên bản (`0.12.17`, theo quy tắc `CLAUDE.md`: số lần lệnh "code"; bảng dự kiến `0.12.17`–`0.12.25` của kế hoạch không dùng). Mỗi đợt một commit.
