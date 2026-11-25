@@ -30,6 +30,6 @@ describe('nhật ký bằng lời (S0)', () => {
       row(1),
       row(1e9, { targetName: 'Trần Bình', target: { kind: 'student', id: 'b' } }),
     ]);
-    expect(filterLog(g, { q: 'an' }, () => '').map((x) => x.targetName)).toEqual(['Nguyễn An']);
+    expect(filterLog(g, { q: 'nguyen' }, () => '').map((x) => x.targetName)).toEqual(['Nguyễn An']);
   });
 });
