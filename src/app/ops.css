@@ -899,17 +899,13 @@ a.acc-sumcard:hover {
   }
 }
 
-/* Bản 3.2 D9: điểm danh ba biểu tượng (màu theo đặc tả 3.2: Có mặt #1F6B44, Muộn #F29A1F, Vắng vòng rỗng
-   viền xám gạch chéo đỏ). */
+/* Bản 3.2 D9: điểm danh ba biểu tượng (màu ở tokens.css: Có mặt xanh lục, Muộn cam, Vắng vòng rỗng viền xám
+   gạch chéo đỏ). */
 .att-icons {
   display: inline-flex;
   gap: var(--ui-space-2);
 }
 .att-icon {
-  --att-present: #1f6b44;
-  --att-late: #f29a1f;
-  --att-absent-ring: #9ca3af;
-  --att-absent-slash: #dc2626;
   position: relative;
   width: 28px;
   height: 28px;
