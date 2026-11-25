@@ -211,7 +211,7 @@ export function ImportTab({ sid }: { sid: string; schoolName?: string }) {
       if (t.missing.length)
         return toast(`Tệp thiếu cột: ${t.missing.join(', ')} (dòng tiêu đề).`, 'error');
       if (!t.rows.length) return toast('Tệp không có dòng nào.', 'error');
-      setPreview({ file: f.name, ...t, ...checkStudentRows(t.rows, openNames, t.lines) });
+      setPreview({ file: f.name, ...t, ...checkStudentRows(t.rows, classes.data ? openNames : null, t.lines) });
     } catch (err) {
       toast((err as Error).message || 'Không đọc được tệp.', 'error');
     }

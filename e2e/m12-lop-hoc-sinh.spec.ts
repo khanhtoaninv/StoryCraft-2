@@ -42,8 +42,8 @@ test('nhập học sinh của trường từ tệp: dòng trùng gộp một h�
   await page.getByTestId('school-import-save').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Gộp và lưu' }).click();
   await expect(page.getByRole('alertdialog')).toContainText('Đã lưu 2 hồ sơ mới');
-  await page.getByRole('button', { name: 'In 2 thẻ' }).click();
-  await expect(page.getByTestId('login-card')).toHaveCount(2);
+  // Bản 3.2 D11: không còn in thẻ đăng nhập.
+  await expect(page.getByRole('button', { name: /In .*thẻ/ })).toHaveCount(0);
   const qt = await as(s.admin.email);
   const all = (await qt.get(`/schools/${s.sid}/students`)) as any[];
   expect(all.map((x) => x.name).sort()).toEqual(['Lý Gia Hân', 'Ngô Bảo An']);
@@ -57,6 +57,7 @@ test('hồ sơ học sinh: sửa liên hệ phụ huynh; không còn PIN (bản 
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/hoc-sinh`);
   await page.getByTestId('school-student').filter({ hasText: 'Lê Thu' }).click();
+  await page.getByRole('button', { name: 'Sửa hồ sơ, xem portfolio' }).click();
   const card = page.getByTestId('student-profile');
   await card.getByLabel('Điện thoại phụ huynh').fill('0903333333');
   await card.getByLabel('Ngày sinh (dd/mm/yyyy)').fill('2/9/2017');
