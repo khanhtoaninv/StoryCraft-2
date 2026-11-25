@@ -14,9 +14,11 @@ const subs = new Set<() => void>();
 const watchers = new Set<(me: Me | null) => void>();
 const set = (s: State) => {
   state = s;
-  subs.forEach((f) => f());
   const me = s.status === 'in' ? s.me : null;
+  // Người theo dõi (ctx: nơi lưu, `libApi`) chạy trước, rồi mới báo giao diện vẽ lại: màn vẽ lần đầu sau khi
+  // đăng nhập đã thấy `libApi()` đúng, không rơi vào "cần tài khoản".
   if (s.status !== 'loading') watchers.forEach((f) => f(me));
+  subs.forEach((f) => f());
 };
 
 function cached(): Me | null {

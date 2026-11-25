@@ -317,12 +317,17 @@ export const OPS2_H: Record<string, Handler> = {
       className: string;
     }[] = [];
     const t = now();
-    for (const sc of schools) {
+    // Mỗi trường là một Durable Object riêng: đọc song song theo lô để không nối đuôi chờ nhau.
+    const one = async (sc: { id: string; name: string }) => {
       const store = schoolDb(c.env.SCHOOL_DB, sc.id);
       const rows = await store.all<{ class_id: string; curriculum_id: string; name: string }>(
         `SELECT x.class_id, x.curriculum_id, k.name FROM class_curricula x JOIN classes k ON k.id = x.class_id
          WHERE k.status = 'open'`,
       );
+      const uses: {
+        cur: string;
+        u: { school: string; className: string; left: number; empty: number };
+      }[] = [];
       for (const r of rows) {
         const plan = await classPlan(c, store, r.class_id);
         const planned = plan.filter((s) => s.status === 'planned' && (s.scheduledAt ?? 0) >= t);
@@ -331,22 +336,32 @@ export const OPS2_H: Record<string, Handler> = {
         for (const s of planned.slice(0, 4))
           for (const i of s.lesson.items) if (s.lesson.kind === 'auto' && !i.ref) empty++;
         for (const s of planned) for (const i of s.lesson.items) if (i.ref) left++;
-        const list = use.get(r.curriculum_id) ?? [];
-        list.push({ school: sc.name, className: r.name, left, empty });
-        use.set(r.curriculum_id, list);
+        uses.push({ cur: r.curriculum_id, u: { school: sc.name, className: r.name, left, empty } });
       }
-      for (const n of await store.all<NoticeRow & { class_name: string | null }>(
-        `SELECT n.*, k.name AS class_name FROM notices n LEFT JOIN classes k ON k.id = n.class_id
-         WHERE n.kind = 'academic' AND n.done_at IS NULL ORDER BY n.at DESC`,
-      ))
-        notices.push({
-          id: n.id,
-          schoolId: sc.id,
-          school: sc.name,
-          text: n.text,
-          at: n.at,
-          className: n.class_name ?? '',
-        });
+      const ns = (
+        await store.all<NoticeRow & { class_name: string | null }>(
+          `SELECT n.*, k.name AS class_name FROM notices n LEFT JOIN classes k ON k.id = n.class_id
+           WHERE n.kind = 'academic' AND n.done_at IS NULL ORDER BY n.at DESC`,
+        )
+      ).map((n) => ({
+        id: n.id,
+        schoolId: sc.id,
+        school: sc.name,
+        text: n.text,
+        at: n.at,
+        className: n.class_name ?? '',
+      }));
+      return { uses, ns };
+    };
+    for (let i = 0; i < schools.length; i += 8) {
+      for (const r of await Promise.all(schools.slice(i, i + 8).map(one))) {
+        for (const x of r.uses) {
+          const list = use.get(x.cur) ?? [];
+          list.push(x.u);
+          use.set(x.cur, list);
+        }
+        notices.push(...r.ns);
+      }
     }
     return {
       curricula: cur.map((x) => ({

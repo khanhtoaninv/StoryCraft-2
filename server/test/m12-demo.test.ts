@@ -111,7 +111,10 @@ describe('dữ liệu demo theo tình huống', () => {
   it('bước 5: lớp 3A có một buổi đã qua chưa ghi sổ; ghi bù được', async () => {
     const gv = await login(srv, 'gv.lan@demo.local');
     const week = (await gv.get('/me/week')).data;
-    const old = week.pending.find((s: any) => s.className === '3A' && s.status === 'planned');
+    // Buổi qua giờ nằm ở `pending` (ngày trước) hoặc `sessions` (nếu chính là hôm nay).
+    const old = [...week.pending, ...week.sessions].find(
+      (s: any) => s.className === '3A' && s.status === 'planned',
+    );
     expect(old).toBeTruthy();
     const r = await gv.post(`/schools/${SID}/classes/${old.classId}/sessions/${old.id}/late`, {});
     expect(r.status, r.text).toBe(200);
