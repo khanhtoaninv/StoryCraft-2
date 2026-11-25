@@ -290,6 +290,11 @@ async function step3(env: V1Env) {
     // Bản 3.2 D11: học sinh không có PIN.
     await ops.post(`${S}/classes/${made.id}/students`, { names: k.students });
   }
+  // Học sinh vào lớp từ 3 tuần trước (trước buổi đã dạy đầu tiên): danh sách của buổi theo ngày buổi (D4).
+  await schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID).run(
+    'UPDATE student_classes SET from_at = ? WHERE to_at IS NULL',
+    [Date.parse(`${dateAt(-22)}T00:00:00`)],
+  );
   classId[CLUB.name] = (
     await ops.post(`${S}/classes`, { name: CLUB.name, homeroomId: idOf(CLUB.teacher) })
   ).id;

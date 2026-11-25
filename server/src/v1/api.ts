@@ -40,7 +40,7 @@ import { JOURNEY_H } from './journey';
 import { OPS2_H } from './dieuhanh';
 import { TEACHER_H } from './teachers';
 import { PROGRESS_H } from './progressApi';
-import { changeMany, ENROLL_H, moveAt } from './enroll';
+import { changeMany, dayOf, ENROLL_H, moveAt } from './enroll';
 import { activeSql } from '../../../src/core/rosterAt';
 import { SYS2_H, sysLog } from './sysAdmin';
 import { okUrl } from '../../../src/core/workMatch';
@@ -445,7 +445,8 @@ async function setBranches(c: Ctx, classId: string, list: unknown[]) {
 }
 
 /** Cho các hồ sơ `ids` vào lớp (bỏ qua em đang học lớp đó). Trả số em mới vào. */
-async function enroll(c: Ctx, classId: string, ids: string[], at = now()) {
+/** Xếp lớp có hiệu lực từ 0 giờ ngày hôm nay (cả buổi sáng nay đã có tên em trong danh sách của buổi). */
+async function enroll(c: Ctx, classId: string, ids: string[], at = dayOf(undefined).at) {
   const want = [...new Set(ids.filter(Boolean))];
   if (!want.length) return 0;
   const have = await db(c).all<{ id: string }>(

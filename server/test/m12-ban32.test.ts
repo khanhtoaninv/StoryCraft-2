@@ -55,7 +55,7 @@ describe('đợt 1 · Vận hành quản giáo viên (D10)', () => {
     expect(m.roles).not.toContain('teacher');
     // Đã ngừng thì không vào được trường A.
     const t = await login(srv, b.users.teacher);
-    expect((await t.get(`/schools/${A().id}`)).status).toBe(403);
+    expect((await t.get(`/schools/${A().id}`)).status).toBe(404); // không còn là thành viên: không lộ trường
     await ops.post(`/schools/${A().id}/teachers/${uid}/stop`, { stopped: false });
     members = (await ops.get(`/schools/${A().id}/members`)).data;
     m = members.find((x) => x.id === uid)!;
@@ -78,17 +78,21 @@ describe('đợt 1 · Vận hành quản giáo viên (D10)', () => {
   it('giáo viên và Học vụ gọi các đường quản giáo viên bị 403', async () => {
     const teacher = await login(srv, A().users.teacher2);
     const academic = await login(srv, data.academic);
-    for (const c of [teacher, academic]) {
+    // Giáo viên cùng trường: 403; Học vụ không thuộc trường: 404 (không lộ trường).
+    for (const [c, code] of [
+      [teacher, 403],
+      [academic, 404],
+    ] as const) {
       expect(
         (await c.post(`/schools/${A().id}/teachers`, { name: 'X', email: 'x@thu.local' })).status,
-      ).toBe(403);
+      ).toBe(code);
       expect(
         (await c.post(`/schools/${A().id}/teachers/${A().userIds.teacher}/stop`, { stopped: true }))
           .status,
-      ).toBe(403);
+      ).toBe(code);
       expect(
         (await call(c, 'DELETE', `/schools/${A().id}/teachers/${A().userIds.teacher}`)).status,
-      ).toBe(403);
+      ).toBe(code);
     }
   });
 
@@ -271,11 +275,8 @@ describe('đợt 3 · kho giáo trình Level › Unit › Lesson, set con trỏ 
       true,
     );
     // Một dòng thư viện cho tài nguyên ở hai set.
-    const raw = await new V1(srv.base).get(`/dev/sys-tables`);
-    if (raw.status === 200 && Array.isArray(raw.data?.library_items))
-      expect(
-        raw.data.library_items.filter((r: { origin_id: string }) => r.origin_id === shared),
-      ).toHaveLength(1);
+    const lib = (await gv.get('/lib/library')).data as { originId: string }[];
+    expect(lib.filter((r) => r.originId === shared)).toHaveLength(1);
     // Bản mới của tài nguyên được duyệt: cả hai set dùng bản mới.
     const rev2 = await gv.post(`/lib/courses/${shared}/new-rev`, { id: `${shared}_r2` });
     expect(rev2.status, rev2.text).toBe(200);

@@ -151,6 +151,8 @@ describe('Nhật ký truy cập', () => {
 
   it('giáo viên chỉ thấy phần nói về mình; người soạn không xem được', async () => {
     const gv = await login(srv, A.users.teacher);
+    // Bản 3.2: không còn đặt lại PIN; giáo viên xem hồ sơ em của lớp mình thì có một dòng.
+    expect((await gv.get(`/schools/${A.id}/students/${A.students[0].id}`)).status).toBe(200);
     const r = await gv.get(`/schools/${A.id}/access-log`);
     expect(r.status).toBe(200);
     expect(r.data.length).toBeGreaterThan(0);

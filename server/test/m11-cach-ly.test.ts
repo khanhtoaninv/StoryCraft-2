@@ -119,9 +119,15 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
 
   it('Vận hành A đọc được mọi đường GET của trường A (đối chứng)', async () => {
     const qt = await login(srv, A.users.ops);
-    // Trừ: buổi đang dạy (chỉ giáo viên lớp, bảng 12.4).
+    // Trừ: buổi đang dạy (chỉ giáo viên lớp, bảng 12.4) và đường đọc theo mã buổi (ma trận dùng mã giả: 404).
     const skip = (x: (typeof schoolRoutes)[number]) =>
-      ['liveGet', 'sessionJoined', 'sessionWorks'].includes(x.key);
+      [
+        'liveGet',
+        'sessionJoined',
+        'sessionWorks',
+        'sessionLessonsGet',
+        'sessionSummaryGet',
+      ].includes(x.key);
     for (const r of schoolRoutes.filter((x) => x.method === 'GET' && !skip(x))) {
       const res = await qt.get(fill(r.path, A));
       expect(res.status, `${r.method} ${r.path}`).toBe(200);

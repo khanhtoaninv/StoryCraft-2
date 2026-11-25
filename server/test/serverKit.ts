@@ -1,6 +1,8 @@
 // Dụng cụ cho kiểm máy chủ thử: chạy `wrangler dev` thật (Worker + LiveRoom + D1 + R2 giả lập) trong
 // tiến trình con, gọi HTTP và WebSocket như máy giáo viên / học sinh.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import {
   makeEvent,
   type EventCtx,
@@ -16,6 +18,21 @@ import {
 } from '../../src/core/liveSink';
 import { THU_CLASS, THU_STUDENTS } from '../src/roster';
 
+/**
+ * Đường tới `wrangler`: `node_modules` của thư mục chạy, không có thì tìm ở các thư mục cha (worktree nằm trong
+ * repo chính, dùng chung `node_modules`).
+ */
+function wranglerPath(): string {
+  let dir = process.cwd();
+  for (;;) {
+    const p = join(dir, 'node_modules/wrangler/bin/wrangler.js');
+    if (existsSync(p)) return p;
+    const up = dirname(dir);
+    if (up === dir) return resolve('node_modules/wrangler/bin/wrangler.js');
+    dir = up;
+  }
+}
+
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export interface Server {
@@ -30,7 +47,7 @@ export async function startServer(port: number, persist: string): Promise<Server
   const child = spawn(
     process.execPath,
     [
-      'node_modules/wrangler/bin/wrangler.js',
+      wranglerPath(),
       'dev',
       '--config',
       'server/wrangler.toml',
