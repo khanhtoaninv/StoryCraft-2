@@ -2,7 +2,13 @@
 // nguyên đã được Học vụ duyệt, dùng cho mọi trường. Tìm theo tên, lọc theo loại. Mỗi dòng: Dạy / Xem, Mở,
 // Bản mới (bài của mình). Tải bài Storyline (zip) vào "Của tôi". Học vụ / Admin gỡ được mục khỏi thư viện.
 import { useEffect, useRef, useState } from 'react';
-import { KIND_NAME, type ItemKind, type KhoItem } from '../core/serverLib';
+import {
+  KIND_NAME,
+  VISIBILITY_NAME,
+  type ItemKind,
+  type KhoItem,
+  type Visibility,
+} from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
@@ -298,6 +304,17 @@ export function KhoBai() {
           Tìm
         </button>
       </form>
+      {/* Bản 3.2: hai tab Hệ thống / Của tôi. */}
+      <div className="acc-chips" role="tablist" aria-label="Thư viện">
+        <button type="button" className="acc-tab" role="tab" aria-selected={true}>
+          Hệ thống
+        </button>
+        {author && (
+          <a className="acc-tab" role="tab" aria-selected={false} href="#/soan">
+            Của tôi
+          </a>
+        )}
+      </div>
       <div className="acc-chips" role="group" aria-label="Loại">
         {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
           <button
@@ -352,6 +369,18 @@ export function KhoBai() {
               {it.description && <p className="kho-card__desc">{it.description}</p>}
               <span className="acc-muted">
                 {it.ownerName} · duyệt {day(it.doneAt)}
+              </span>
+              <span className="acc-row">
+                {it.visibility && (
+                  <span className="acc-chip" data-testid="kho-visibility">
+                    {VISIBILITY_NAME[it.visibility]}
+                  </span>
+                )}
+                {!!it.lessons && (
+                  <span className="acc-muted" data-testid="kho-lessons">
+                    Dùng ở {it.lessons} lesson
+                  </span>
+                )}
               </span>
               <span className="acc-actions">
                 {it.kind === 'course' || it.kind === 'storyline' ? (
@@ -422,6 +451,25 @@ export function KhoBai() {
                     >
                       Sửa mô tả
                     </button>
+                    <select
+                      className="ui-input"
+                      aria-label={`Chế độ hiển thị: ${it.title}`}
+                      data-testid="kho-set-visibility"
+                      value={it.visibility ?? 'public'}
+                      onChange={(e) =>
+                        void run(async () => {
+                          await lib.setVisibility(it.id, e.target.value as Visibility);
+                          toast(`"${it.title}": ${VISIBILITY_NAME[e.target.value as Visibility]}.`);
+                          refresh();
+                        })
+                      }
+                    >
+                      {(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => (
+                        <option key={v} value={v}>
+                          {VISIBILITY_NAME[v]}
+                        </option>
+                      ))}
+                    </select>
                     <button
                       type="button"
                       className="ui-btn ui-btn--line"

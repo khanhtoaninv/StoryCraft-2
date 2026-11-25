@@ -270,6 +270,8 @@ export const ROUTES: RouteDef[] = [
   d('libLibrary', 'GET', '/lib/library', 'lib', 'library.read'),
   // S1b: thông tin mô tả (Học vụ), nơi đang dùng mục (trước khi gỡ).
   d('libItemInfo', 'PATCH', '/lib/items/:iid/info', 'lib', 'library.manage'),
+  // Bản 3.2 D1: Học vụ đổi chế độ hiển thị (Riêng tư / Theo giáo trình / Công khai).
+  d('libVisibility', 'PATCH', '/lib/items/:iid/visibility', 'lib', 'library.manage'),
   d('libUsage', 'GET', '/lib/items/:iid/usage', 'lib', 'library.read'),
   d('libAsset', 'GET', '/lib/assets/:hash', 'lib', 'library.read'),
   d('libBlobCheck', 'POST', '/lib/blobs/check', 'lib', 'course.author'),

@@ -245,7 +245,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     const direct = !can(c.principal!, 'course.author');
     await sys(c).run(
       `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
-       entry, token, size, reviewed_by, reviewed_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       entry, token, size, reviewed_by, reviewed_at, visibility)
+       VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         id,
@@ -261,6 +262,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         base.size!,
         direct ? me(c) : null,
         direct ? at : null,
+        // Bản 3.2 D1: Học vụ tải thẳng thì Công khai; giáo viên tải vào Của tôi là Riêng tư.
+        direct ? 'public' : 'private',
       ],
     );
     const row = (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;

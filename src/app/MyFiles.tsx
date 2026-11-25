@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   KIND_NAME,
   STATUS_NAME,
+  VISIBILITY_NAME,
   type ItemKind,
   type MyItem,
   type NewItem,
@@ -172,6 +173,7 @@ export function MyFiles() {
               <b>{it.title}</b>
               <span>
                 {KIND_NAME[it.kind as ItemKind]} · {STATUS_NAME[it.libStatus]} ·{' '}
+                {it.visibility ? `${VISIBILITY_NAME[it.visibility]} · ` : ''}
                 {new Date(it.updatedAt).toLocaleString('vi-VN')}
               </span>
               {it.libStatus === 'needs_fix' && it.reviewNote && (

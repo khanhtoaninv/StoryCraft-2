@@ -38,7 +38,7 @@ function Queue() {
   const [show, setShow] = useState(false);
   // Lịch sử duyệt trong phiên làm việc này (máy chủ chưa lưu lịch sử duyệt riêng).
   const [done, setDone] = useState<
-    { title: string; decision: 'approve' | 'fix'; at: number; note: string }[]
+    { title: string; decision: 'approve' | 'curriculum' | 'fix'; at: number; note: string }[]
   >([]);
   const load = () => {
     if (!lib) return;
@@ -59,7 +59,7 @@ function Queue() {
     (x) => (!kind || x.kind === kind) && (!owner || x.ownerName === owner),
   );
   const oldest = (list ?? []).reduce((m, x) => Math.min(m, x.submittedAt ?? Infinity), Infinity);
-  const decide = async (decision: 'approve' | 'fix') => {
+  const decide = async (decision: 'approve' | 'curriculum' | 'fix') => {
     if (!lib || !cur) return;
     if (decision === 'fix' && !note.trim())
       return toast('Đề nghị sửa cần ghi chú cho người soạn.', 'warn');
@@ -67,8 +67,10 @@ function Queue() {
       await lib.review(cur.id, decision, note.trim());
       toast(
         decision === 'approve'
-          ? `Đã duyệt "${cur.title}" vào thư viện chung.`
-          : `Đã gửi đề nghị sửa "${cur.title}".`,
+          ? `Đã duyệt "${cur.title}": Công khai.`
+          : decision === 'curriculum'
+            ? `Đã duyệt "${cur.title}": chỉ Theo giáo trình.`
+            : `Đã gửi đề nghị sửa "${cur.title}".`,
       );
       setDone([{ title: cur.title, decision, at: Date.now(), note: note.trim() }, ...done]);
       setNote('');
@@ -222,10 +224,18 @@ function Queue() {
                 </button>
                 <button
                   type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="review-curriculum"
+                  onClick={() => void decide('curriculum')}
+                >
+                  Duyệt chỉ Theo giáo trình
+                </button>
+                <button
+                  type="button"
                   className="ui-btn ui-btn--primary"
                   onClick={() => void decide('approve')}
                 >
-                  Duyệt vào thư viện
+                  Duyệt, hiện Công khai
                 </button>
               </div>
               <p className="acc-muted">
@@ -246,8 +256,12 @@ function Queue() {
                   {d.note && <span className="acc-muted"> · "{d.note}"</span>}
                 </span>
                 <span className="acc-row">
-                  <Badge tone={d.decision === 'approve' ? 'ok' : 'warn'}>
-                    {d.decision === 'approve' ? 'Đã duyệt' : 'Đề nghị sửa'}
+                  <Badge tone={d.decision === 'fix' ? 'warn' : 'ok'}>
+                    {d.decision === 'approve'
+                      ? 'Công khai'
+                      : d.decision === 'curriculum'
+                        ? 'Theo giáo trình'
+                        : 'Đề nghị sửa'}
                   </Badge>
                   <span className="acc-muted">{new Date(d.at).toLocaleTimeString('vi-VN')}</span>
                 </span>

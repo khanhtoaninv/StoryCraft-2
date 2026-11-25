@@ -108,7 +108,7 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
   await page.getByTestId('queue-item').filter({ hasText: title }).click();
   await page
     .getByTestId('queue-detail')
-    .getByRole('button', { name: 'Duyệt vào thư viện' })
+    .getByRole('button', { name: 'Duyệt, hiện Công khai' })
     .click();
   await expect(page.getByTestId('queue-item').filter({ hasText: title })).toHaveCount(0);
   // Giáo viên trường B: thấy trong thư viện chung, Dạy được, không có Bản mới.

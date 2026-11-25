@@ -102,6 +102,9 @@ describe('cây giáo trình chung', () => {
       client: 'k',
       course: { ...SAMPLE, id: draft, title: 'Nháp', status: 'draft', doneAt: null },
     });
+    // Bản 3.2 D1: bài Riêng tư đưa được vào lesson (thành Theo giáo trình, `m12-ban32`); bài đang chờ duyệt
+    // thì không.
+    await gv.post(`/lib/items/${draft}/submit`, { client: 'k' });
     const cu = (await hv.post('/curricula', { name: 'Movers' })).data;
     const bad = await hv.call('PUT', `/curricula/${cu.id}`, {
       name: 'Movers',

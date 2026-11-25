@@ -202,8 +202,9 @@ async function moveCourses(m: Mover, t: TableCount, errors: string[]) {
       const from = r.from_id ? (m.get('course', r.from_id) ?? null) : null;
       await m.sys.run(
         `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, r2_key, reviewed_by,
-         reviewed_at, submitted_at, updated_at, last_seq, snap_seq, from_id, deleted_at, ratio, streak_from)
-         VALUES (?, ?, 'course', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+         reviewed_at, submitted_at, updated_at, last_seq, snap_seq, from_id, deleted_at, ratio, streak_from,
+         visibility)
+         VALUES (?, ?, 'course', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
         [
           id,
           origin,
@@ -221,6 +222,7 @@ async function moveCourses(m: Mover, t: TableCount, errors: string[]) {
           from,
           r.deleted_at,
           r.ratio || '16:9',
+          done ? 'public' : 'private',
         ],
       );
       await m.record('course', r.id, id);
@@ -247,8 +249,8 @@ async function moveStorylines(m: Mover, t: TableCount, errors: string[]) {
       >;
       await m.sys.run(
         `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, reviewed_by, reviewed_at,
-         submitted_at, updated_at, file, entry, token, size)
-         VALUES (?, ?, 'storyline', 1, ?, 'approved', ?, 'm11', ?, ?, ?, ?, ?, ?, ?)`,
+         submitted_at, updated_at, file, entry, token, size, visibility)
+         VALUES (?, ?, 'storyline', 1, ?, 'approved', ?, 'm11', ?, ?, ?, ?, ?, ?, ?, 'public')`,
         [
           id,
           id,

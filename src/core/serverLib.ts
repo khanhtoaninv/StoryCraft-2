@@ -34,6 +34,14 @@ export const STATUS_NAME: Record<LibStatus, string> = {
   approved: 'Đã duyệt',
 };
 
+/** Chế độ hiển thị (bản 3.2 D1). */
+export type Visibility = 'private' | 'curriculum' | 'public';
+export const VISIBILITY_NAME: Record<Visibility, string> = {
+  private: 'Riêng tư',
+  curriculum: 'Theo giáo trình',
+  public: 'Công khai',
+};
+
 /** Một mục của thư viện chung (đã duyệt, bản mới nhất của dòng bài). */
 export interface KhoItem {
   kind: ItemKind;
@@ -53,6 +61,9 @@ export interface KhoItem {
   topic?: string | null;
   minutes?: number | null;
   description?: string | null;
+  /** Bản 3.2 D1: chế độ hiển thị; số chỗ trong giáo trình đang trỏ tới mục. */
+  visibility?: Visibility;
+  lessons?: number;
 }
 
 /** Nơi một mục thư viện đang được dùng (S1b, trước khi gỡ). */
@@ -76,6 +87,9 @@ export interface MyItem {
   ownerName: string;
   submittedAt?: number | null;
   fromRev?: number | null;
+  /** Bản 3.2 D1. */
+  visibility?: Visibility;
+  pendingPublic?: boolean;
 }
 
 /** Chi tiết một mục: đường mở tệp / chiếu / link. */
@@ -174,8 +188,12 @@ export class LibApi {
   async withdraw(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/withdraw`, {}));
   }
-  async review(id: string, decision: 'approve' | 'fix' | 'unpublish', note = '') {
+  async review(id: string, decision: 'approve' | 'curriculum' | 'fix' | 'unpublish', note = '') {
     must(await this.call('POST', `/lib/items/${enc(id)}/review`, { decision, note }));
+  }
+  /** Bản 3.2 D1: Học vụ đổi chế độ hiển thị của một dòng bài. */
+  async setVisibility(id: string, visibility: Visibility) {
+    must(await this.call('PATCH', `/lib/items/${enc(id)}/visibility`, { visibility }));
   }
   /** Nội dung một bài app đọc được (đã duyệt, hoặc đang chờ duyệt với Học vụ); không có thì null. */
   async course(id: string): Promise<Course | null> {

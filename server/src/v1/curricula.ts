@@ -6,7 +6,7 @@
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
-import { sys, type ItemRow } from './library';
+import { moveStatus, sys, type ItemRow } from './library';
 
 const now = () => Date.now();
 const ID = /^[\w-]{1,64}$/;
@@ -133,8 +133,27 @@ async function readData(c: Ctx, body: Record<string, unknown>, old: Data | null)
   if (fresh.length) {
     const ok = await approvedByOrigin(c, fresh);
     const miss = fresh.filter((r) => !ok.has(r));
-    if (miss.length)
-      throw fail(422, 'lesson', 'Chỉ gắn được bài đã duyệt trong thư viện chung.', { miss });
+    // Bản 3.2 D1: Học vụ đưa bài Riêng tư (chưa duyệt) của giáo viên vào lesson: bài thành Theo giáo trình,
+    // khóa nội dung như bài đã duyệt; chủ bài vẫn là giáo viên.
+    const none: string[] = [];
+    for (const ref of miss) {
+      const row = await sys(c).first<ItemRow>(
+        'SELECT * FROM library_items WHERE origin_id = ? AND deleted_at IS NULL ORDER BY rev DESC LIMIT 1',
+        [ref],
+      );
+      if (!row || row.status === 'pending') none.push(ref);
+      else
+        await moveStatus(c, row, 'approved', { note: row.review_note, visibility: 'curriculum' });
+    }
+    if (none.length)
+      throw fail(
+        422,
+        'lesson',
+        'Chỉ gắn được bài có trong thư viện (bài đang chờ duyệt thì duyệt trước).',
+        {
+          miss: none,
+        },
+      );
   }
   const unitIds = new Set(units.map((u) => u.id));
   const ms = Array.isArray(body.milestones) ? body.milestones : (old?.milestones ?? []);

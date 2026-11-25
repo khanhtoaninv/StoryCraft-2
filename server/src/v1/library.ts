@@ -22,6 +22,7 @@ import { d1Store, type Store } from '../sysStore';
 import { schoolDb } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
+import { reachOrigins, refCounts, VISIBILITIES, type Visibility } from './visibility';
 
 enablePatches();
 
@@ -65,6 +66,9 @@ export interface ItemRow {
   topic?: string | null;
   minutes?: number | null;
   description?: string | null;
+  /** Bản 3.2 D1: chế độ hiển thị; chủ bài đã trình duyệt công khai, chờ Học vụ. */
+  visibility: Visibility;
+  pending_public: number;
 }
 
 const MSG = {
@@ -89,12 +93,18 @@ export const isManager = (c: Ctx) => can(c.principal!, 'library.manage');
 export const editable = (r: Pick<ItemRow, 'status'>) =>
   r.status === 'my' || r.status === 'needs_fix';
 
-/** Người gọi đọc được mục này không (KIEN-TRUC 12.2, B2). */
-export function mayRead(c: Ctx, r: ItemRow): boolean {
+/**
+ * Người gọi đọc được mục này không (KIEN-TRUC 12.2, B2; bản 3.2 D1 theo chế độ hiển thị, `visibility.ts`).
+ * Học vụ / Admin đọc mục đã trình, đã duyệt hoặc không còn riêng tư.
+ */
+export async function mayRead(c: Ctx, r: ItemRow): Promise<boolean> {
   if (r.owner_id === me(c)) return true;
   if (r.deleted_at !== null) return false;
-  if (r.status === 'approved') return true;
-  return isManager(c) && r.status !== 'my';
+  if (isManager(c)) return r.status !== 'my' || r.visibility !== 'private' || !!r.pending_public;
+  if (r.status !== 'approved') return false;
+  if (r.visibility === 'public') return true;
+  if (r.visibility === 'curriculum') return (await reachOrigins(c)).has(r.origin_id);
+  return false;
 }
 /** Chủ mục và có quyền soạn (giáo viên, bảng 12.4 hàng 3). */
 const mayOwn = (c: Ctx, r: ItemRow) =>
@@ -106,7 +116,7 @@ export async function itemOf(
   opts: { deleted?: boolean; own?: boolean } = {},
 ): Promise<ItemRow> {
   const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]);
-  if (!row || (row.deleted_at !== null && !opts.deleted) || !mayRead(c, row))
+  if (!row || (row.deleted_at !== null && !opts.deleted) || !(await mayRead(c, row)))
     throw fail(404, 'item', MSG.item);
   if (opts.own && !mayOwn(c, row)) throw fail(403, 'forbidden', MSG.owner);
   return row;
@@ -144,6 +154,8 @@ export const itemMeta = (r: ItemRow, names: Map<string, string>) => ({
   ratio: r.ratio,
   ownerId: r.owner_id,
   ownerName: names.get(r.owner_id) ?? '',
+  visibility: r.visibility,
+  pendingPublic: !!r.pending_public,
   ...(r.deleted_at !== null ? { deletedAt: r.deleted_at } : {}),
 });
 
@@ -328,7 +340,7 @@ export async function readableAsset(c: Ctx, hash: string) {
     if (r.owner_id === me(c)) return r;
     if (r.item_id.startsWith('tpl:')) continue;
     const it = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [r.item_id]);
-    if (it && mayRead(c, it)) return r;
+    if (it && (await mayRead(c, it))) return r;
   }
   return null;
 }
@@ -580,11 +592,11 @@ async function purge(c: Ctx, row: ItemRow) {
 // ---------- đường dẫn: luồng duyệt, thư viện chung ----------
 
 /** Đổi trạng thái một mục; bài app thì khóa / mở nội dung theo trạng thái mới (ghi bản chụp mới). */
-async function moveStatus(
+export async function moveStatus(
   c: Ctx,
   row: ItemRow,
   to: LibStatus,
-  extra: { note?: string | null } = {},
+  extra: { note?: string | null; visibility?: Visibility } = {},
 ) {
   const at = now();
   if (row.kind === 'course' && editable(row) !== editable({ status: to })) {
@@ -623,10 +635,23 @@ async function moveStatus(
       row.id,
     ],
   );
+  // Bản 3.2 D1: trình duyệt = xin Công khai; mọi quyết định / rút lại thì hết chờ. Duyệt thì đặt chế độ.
+  await sys(c).run(
+    'UPDATE library_items SET pending_public = ?, visibility = coalesce(?, visibility) WHERE id = ?',
+    [to === 'pending' ? 1 : 0, extra.visibility ?? null, row.id],
+  );
+}
+
+/** Số chỗ (lesson, set) trỏ tới từng dòng bài, trên mọi giáo trình ("đang dùng ở", bản 3.2 D1). */
+async function lessonCounts(c: Ctx): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (const r of await sys(c).all<{ data: string }>('SELECT data FROM curricula'))
+    for (const [k, n] of refCounts(r.data)) out.set(k, (out.get(k) ?? 0) + n);
+  return out;
 }
 
 export const LIB_FLOW_H: Record<string, Handler> = {
-  /** Trình duyệt (Của tôi hoặc Đề nghị sửa → chờ duyệt). */
+  /** Trình duyệt công khai (Của tôi hoặc Đề nghị sửa → chờ Học vụ; bản 3.2: `pending_public`). */
   async libSubmit(c) {
     const row = await itemOf(c, c.params.iid, { own: true });
     if (!editable(row)) throw fail(409, 'status', 'Mục đã trình hoặc đã duyệt.');
@@ -641,17 +666,19 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     return { ok: true, status: 'my' };
   },
   /**
-   * Học vụ (Admin thay) duyệt: `approve` (chờ duyệt → thư viện chung), `fix` (chờ duyệt → Đề nghị sửa, ghi chú
-   * bắt buộc), `unpublish` (gỡ khỏi thư viện chung → Đề nghị sửa, ghi chú bắt buộc).
+   * Học vụ (Admin thay) duyệt, ba quyết định của bản 3.2 (D1): `approve` (Duyệt, hiện Công khai), `curriculum`
+   * (Duyệt chỉ Theo giáo trình), `fix` (Đề nghị sửa, ghi chú bắt buộc); thêm `unpublish` (gỡ khỏi thư viện
+   * → Đề nghị sửa, ghi chú bắt buộc). Duyệt bản mới thì mọi nơi trỏ tới dòng bài dùng bản mới nhất.
    */
   async libReview(c) {
     const row = await itemOf(c, c.params.iid);
     const decision = str(c.body.decision, 20);
     const note = str(c.body.note, 2000).trim();
-    if (decision === 'approve') {
+    if (decision === 'approve' || decision === 'curriculum') {
       if (row.status !== 'pending') throw fail(409, 'status', 'Mục không ở hàng chờ duyệt.');
-      await moveStatus(c, row, 'approved', { note: note || null });
-      return { ok: true, status: 'approved' };
+      const visibility: Visibility = decision === 'approve' ? 'public' : 'curriculum';
+      await moveStatus(c, row, 'approved', { note: note || null, visibility });
+      return { ok: true, status: 'approved', visibility };
     }
     if (decision === 'fix' || decision === 'unpublish') {
       const from = decision === 'fix' ? 'pending' : 'approved';
@@ -662,7 +689,10 @@ export const LIB_FLOW_H: Record<string, Handler> = {
           decision === 'fix' ? 'Mục không ở hàng chờ duyệt.' : 'Mục chưa ở thư viện chung.',
         );
       if (!note) throw fail(400, 'note', 'Đề nghị sửa cần ghi chú cho người soạn.');
-      await moveStatus(c, row, 'needs_fix', { note });
+      await moveStatus(c, row, 'needs_fix', {
+        note,
+        ...(decision === 'unpublish' ? { visibility: 'private' as const } : {}),
+      });
       return { ok: true, status: 'needs_fix' };
     }
     throw fail(400, 'decision', 'Thiếu quyết định duyệt.');
@@ -700,6 +730,12 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const kind = c.url.searchParams.get('kind') ?? '';
     const grade = (c.url.searchParams.get('grade') ?? '').trim();
     const topic = (c.url.searchParams.get('topic') ?? '').trim().toLowerCase();
+    const vis = c.url.searchParams.get('visibility') ?? '';
+    // Bản 3.2 D1: tab Hệ thống = bản đã duyệt mới nhất mình được thấy (Công khai; Theo giáo trình của lớp
+    // mình; Học vụ / Admin thấy cả hai).
+    const manager = isManager(c);
+    const reach = manager ? null : await reachOrigins(c);
+    const usedIn = await lessonCounts(c);
     const rows = (
       await sys(c).all<ItemRow>(
         `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
@@ -714,6 +750,9 @@ export const LIB_FLOW_H: Record<string, Handler> = {
           (r.description ?? '').toLowerCase().includes(q) ||
           (r.topic ?? '').toLowerCase().includes(q)) &&
         (!kind || r.kind === kind) &&
+        (!vis || r.visibility === vis) &&
+        r.visibility !== 'private' &&
+        (manager || r.visibility === 'public' || reach!.has(r.origin_id)) &&
         (!grade || r.grade === grade) &&
         (!topic || (r.topic ?? '').toLowerCase().includes(topic)),
     );
@@ -737,7 +776,26 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       topic: r.topic ?? null,
       minutes: r.minutes ?? null,
       description: r.description ?? null,
+      visibility: r.visibility,
+      lessons: usedIn.get(r.origin_id) ?? 0,
     }));
+  },
+
+  /**
+   * Bản 3.2 D1: Học vụ (Admin thay) đổi chế độ hiển thị của mọi bản của một dòng bài. Đưa một bài nháp vào
+   * Theo giáo trình / Công khai thì khóa nội dung như bài đã duyệt (chủ bài sửa bằng "Bản mới").
+   */
+  async libVisibility(c) {
+    const row = await itemOf(c, c.params.iid);
+    const v = str(c.body.visibility, 20) as Visibility;
+    if (!VISIBILITIES.includes(v)) throw fail(400, 'visibility', 'Chế độ hiển thị không đúng.');
+    if (v !== 'private' && row.status !== 'approved')
+      await moveStatus(c, row, 'approved', { note: row.review_note, visibility: v });
+    await sys(c).run(
+      'UPDATE library_items SET visibility = ?, pending_public = 0 WHERE origin_id = ? AND deleted_at IS NULL',
+      [v, row.origin_id],
+    );
+    return { ok: true, visibility: v };
   },
 
   /** S1b: Học vụ sửa thông tin mô tả của mục thư viện (không đụng dữ liệu course). */

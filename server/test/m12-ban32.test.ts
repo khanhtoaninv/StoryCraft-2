@@ -1,6 +1,6 @@
 // Mốc 12 bản 3.2 (KIEN-TRUC 12.8; DE-XUAT-KE-HOACH-MOC-12-BAN-3-2 mục 6): kiểm máy chủ cho các đợt
 // `0.12.22`–`0.12.29`. Mỗi `describe` một đợt; dùng dữ liệu thử `seed` (hai trường).
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -105,5 +105,111 @@ describe('đợt 1 · Vận hành quản giáo viên (D10)', () => {
       A().id,
     ]);
     await call(admin, 'PATCH', `/sys/users/${uid}`, { teacher: false });
+  });
+});
+
+const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
+let nCourse = 0;
+/** Bài của giáo viên `c` (Riêng tư, chưa trình). Trả mã bài (= mã dòng bài). */
+async function draft(c: V1, title: string) {
+  const id = `c_b32_${++nCourse}`;
+  const put = await c.call('PUT', `/lib/courses/${id}`, {
+    client: 'k',
+    course: { ...SAMPLE, id, title, status: 'draft', doneAt: null },
+  });
+  expect(put.status, put.text).toBe(200);
+  return id;
+}
+
+describe('đợt 2 · chế độ hiển thị và ba quyết định duyệt (D1)', () => {
+  it('Riêng tư → Trình duyệt → từng quyết định; người khác thấy đúng theo chế độ', async () => {
+    const gvA = await login(srv, A().users.teacher);
+    const hv = await login(srv, data.academic);
+    const B = data.schools[1];
+    const gvB = await login(srv, B.users.teacher);
+    const opsB = await login(srv, B.users.ops);
+
+    const pub = await draft(gvA, 'Bài công khai');
+    const cur = await draft(gvA, 'Bài theo giáo trình');
+    const fix = await draft(gvA, 'Bài trả sửa');
+    // Riêng tư: chỉ chủ bài; Học vụ chưa thấy khi chưa trình.
+    expect((await gvB.get(`/lib/items/${pub}`)).status).toBe(404);
+    expect((await hv.get(`/lib/items/${pub}`)).status).toBe(404);
+    for (const id of [pub, cur, fix])
+      expect((await gvA.post(`/lib/items/${id}/submit`, { client: 'k' })).status).toBe(200);
+    const mine = (await gvA.get('/lib/mine')).data as { id: string; pendingPublic: boolean }[];
+    expect(mine.find((x) => x.id === pub)!.pendingPublic).toBe(true);
+
+    expect(
+      (await hv.post(`/lib/items/${pub}/review`, { decision: 'approve' })).data.visibility,
+    ).toBe('public');
+    expect(
+      (await hv.post(`/lib/items/${cur}/review`, { decision: 'curriculum' })).data.visibility,
+    ).toBe('curriculum');
+    expect((await hv.post(`/lib/items/${fix}/review`, { decision: 'fix' })).status).toBe(400);
+    expect(
+      (await hv.post(`/lib/items/${fix}/review`, { decision: 'fix', note: 'Sửa ảnh' })).status,
+    ).toBe(200);
+
+    // Công khai: mọi giáo viên. Theo giáo trình: chưa lớp nào được gán thì giáo viên trường B không thấy.
+    expect((await gvB.get(`/lib/items/${pub}`)).status).toBe(200);
+    expect((await gvB.get(`/lib/items/${cur}`)).status).toBe(404);
+    expect((await gvB.get(`/lib/items/${fix}`)).status).toBe(404);
+    let sys = (await gvB.get('/lib/library')).data as { id: string }[];
+    expect(sys.some((x) => x.id === pub)).toBe(true);
+    expect(sys.some((x) => x.id === cur)).toBe(false);
+
+    // Học vụ đưa bài vào một giáo trình, Vận hành B gán giáo trình cho lớp B: giáo viên lớp B thấy.
+    const made = await hv.post('/curricula', { name: 'GT hiển thị' });
+    const cuid = made.data.id as string;
+    const put = await hv.call('PUT', `/curricula/${cuid}`, {
+      name: 'GT hiển thị',
+      units: [{ id: 'u1', name: 'Unit 1', lessons: [cur] }],
+    });
+    expect(put.status, put.text).toBe(200);
+    expect(
+      (
+        await opsB.call('PUT', `/schools/${B.id}/classes/${B.classId}/curricula`, {
+          curricula: [cuid],
+        })
+      ).status,
+    ).toBe(200);
+    expect((await gvB.get(`/lib/items/${cur}`)).status).toBe(200);
+    sys = (await gvB.get('/lib/library')).data;
+    const row = sys.find((x) => x.id === cur) as unknown as { visibility: string; lessons: number };
+    expect(row.visibility).toBe('curriculum');
+    expect(row.lessons).toBe(1);
+  });
+
+  it('Học vụ đưa bài Riêng tư của giáo viên vào lesson: bài thành Theo giáo trình, chủ bài giữ nguyên', async () => {
+    const gvA = await login(srv, A().users.teacher);
+    const hv = await login(srv, data.academic);
+    const id = await draft(gvA, 'Bài riêng vào lesson');
+    const made = await hv.post('/curricula', { name: 'GT riêng' });
+    const put = await hv.call('PUT', `/curricula/${made.data.id}`, {
+      name: 'GT riêng',
+      units: [{ id: 'u1', name: 'Unit 1', lessons: [id] }],
+    });
+    expect(put.status, put.text).toBe(200);
+    const it2 = await gvA.get(`/lib/items/${id}`);
+    expect(it2.data.visibility).toBe('curriculum');
+    expect(it2.data.ownerId).toBe(A().userIds.teacher);
+    expect(it2.data.libStatus).toBe('approved');
+  });
+
+  it('giáo viên không đổi được chế độ; Học vụ đổi được', async () => {
+    const gvA = await login(srv, A().users.teacher);
+    const hv = await login(srv, data.academic);
+    const id = await draft(gvA, 'Bài đổi chế độ');
+    expect(
+      (await gvA.call('PATCH', `/lib/items/${id}/visibility`, { visibility: 'public' })).status,
+    ).toBe(403);
+    await gvA.post(`/lib/items/${id}/submit`, { client: 'k' });
+    expect(
+      (await hv.call('PATCH', `/lib/items/${id}/visibility`, { visibility: 'public' })).status,
+    ).toBe(200);
+    expect(
+      (await (await login(srv, data.schools[1].users.teacher)).get(`/lib/items/${id}`)).status,
+    ).toBe(200);
   });
 });

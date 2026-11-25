@@ -7,6 +7,7 @@ import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
+import { mayRead, type ItemRow as LibRow } from './library';
 import { classPlan, mySub, sessionIn, wholeClass } from './sessions';
 
 const now = () => Date.now();
@@ -87,12 +88,14 @@ async function readItem(
     if (!f) throw fail(404, 'file', 'Không có tệp này trong lớp.');
     return { kind, ref, title: title || f.title };
   }
+  // Bản 3.2 D1: chỉ mục mình được thấy theo chế độ hiển thị (Riêng tư của mình, Theo giáo trình của lớp,
+  // Công khai).
   const it = await c.env.SYS.prepare(
-    'SELECT id, title, kind, status, owner_id FROM library_items WHERE id = ? AND deleted_at IS NULL',
+    'SELECT * FROM library_items WHERE id = ? AND deleted_at IS NULL',
   )
     .bind(ref)
-    .first<{ id: string; title: string; kind: string; status: string; owner_id: string }>();
-  if (!it || (it.status !== 'approved' && it.owner_id !== c.user!.id))
+    .first<LibRow>();
+  if (!it || !(await mayRead(c, it)))
     throw fail(404, 'item', 'Không có mục này trong thư viện hoặc Của tôi.');
   title = title || it.title;
   return { kind: it.kind === 'course' ? 'lesson' : 'item', ref: it.id, title };
