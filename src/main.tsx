@@ -10,7 +10,7 @@ import { App } from './app/App';
 const root = createRoot(document.getElementById('root')!);
 // Màn học sinh (#/hoc, mốc 11 đợt 4) và màn thử máy chủ (#/thu/…, mốc 8 đợt 4, gỡ ở mốc 12) tải mã
 // riêng bằng import động: không kéo theo trình soạn (KIEN-TRUC 3).
-if (location.hash.startsWith('#/hoc')) {
+if (/^#\/hoc(\?|$)/.test(location.hash)) {
   void import('./learn/LearnApp').then(({ LearnApp }) =>
     root.render(
       <StrictMode>

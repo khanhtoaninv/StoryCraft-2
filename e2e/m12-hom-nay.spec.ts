@@ -67,10 +67,11 @@ test('giáo viên dạy 2 trường: Hôm nay có buổi của cả hai (kể c�
     page.locator(`[data-testid="week-day"][data-date="${today()}"]`).getByTestId('week-item'),
   ).toHaveCount(2);
   // Bắt đầu buổi gần nhất: 1 bấm, hiện mã buổi + QR.
-  await page.getByTestId('today-near').getByRole('button', { name: 'Bắt đầu' }).click();
-  await expect(page.getByTestId('today-near').getByTestId('session-code')).toHaveText(/^\d{6}$/);
-  await page.getByTestId('today-near').getByRole('button', { name: 'Kết thúc' }).click();
-  await expect(page.getByTestId('today-near').getByTestId('session-code')).toHaveCount(0);
+  await page.getByTestId('today-near').getByRole('button', { name: 'Bắt đầu buổi' }).click();
+  await expect(page.getByTestId('session-code')).toHaveText(/^\d{6}$/);
+  await page.getByTestId('bar-end').click();
+  await page.getByRole('button', { name: 'Kết thúc buổi', exact: true }).click();
+  await expect(page.getByTestId('shell-code')).toHaveCount(0);
 });
 
 test('mỗi vai trò vào đúng trang đầu khi đăng nhập', async ({ page }) => {

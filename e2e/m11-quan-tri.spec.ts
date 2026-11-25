@@ -133,10 +133,13 @@ test('thêm khối, thêm lớp; xóa lớp phải xác nhận', async ({ page }
   const row = page.getByTestId('class-row').filter({ hasText: '5B' });
   await expect(row).toBeVisible();
   await expect(page.getByTestId('class-row')).toHaveCount(2);
-  await row.getByRole('button', { name: 'Xóa' }).click();
+  // Phiên 47: xóa lớp nằm ở "Cài đặt lớp" của Trang lớp.
+  await row.click();
+  await page.getByRole('tab', { name: 'Cài đặt lớp' }).click();
+  await page.getByTestId('class-delete').click();
   await page.getByRole('button', { name: 'Thôi' }).click();
-  await expect(page.getByTestId('class-row')).toHaveCount(2);
-  await row.getByRole('button', { name: 'Xóa' }).click();
-  await page.getByRole('button', { name: 'Xóa lớp' }).click();
+  await page.getByTestId('class-delete').click();
+  await page.getByRole('button', { name: 'Xóa lớp', exact: true }).click();
+  await page.goto(`/#/truong/${s.sid}/lop`);
   await expect(page.getByTestId('class-row')).toHaveCount(1);
 });

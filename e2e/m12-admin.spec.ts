@@ -13,7 +13,7 @@ test('KB4.1 tạo trường kèm email Điều hành → lời mời chờ', asy
   await page.getByLabel(/Họ tên người Điều hành/).fill('Cô Điều');
   await page.getByTestId('new-school-ops').fill(`dh-${tag}@e2e.local`);
   await page.getByRole('button', { name: 'Tạo trường' }).click();
-  await expect(page.getByRole('dialog')).toContainText('#/moi/');
+  await expect(page.getByRole('alertdialog').getByLabel('Liên kết')).toHaveValue(/#\/moi\//);
   await page.getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByTestId('sys-school').filter({ hasText: tag })).toContainText(
     '1 lời mời chờ',
@@ -32,7 +32,7 @@ test('KB4.2 tìm giáo viên → đặt lại mật khẩu → liên kết dùng
   await expect(row).toContainText(s.schoolName);
   await row.getByTestId('sys-user-reset').click();
   await page.getByRole('button', { name: 'Tạo liên kết' }).click();
-  const link = await page.getByRole('dialog').getByRole('textbox').inputValue();
+  const link = await page.getByRole('alertdialog').getByLabel('Liên kết').inputValue();
   await page.getByRole('button', { name: 'Đóng' }).click();
   await page.goto('/#/he-thong/nhat-ky');
   await expect(page.locator('[data-action="user.reset"]').first()).toBeVisible();
@@ -40,7 +40,7 @@ test('KB4.2 tìm giáo viên → đặt lại mật khẩu → liên kết dùng
   await page.goto(link.replace(/^https?:\/\/[^/]+/, ''));
   await page.getByLabel('Mật khẩu mới').fill('matkhau456');
   await page.getByRole('button', { name: 'Đặt mật khẩu' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã đặt mật khẩu mới');
+  await expect(page.getByText('Đã đặt mật khẩu mới')).toBeVisible();
   const r = await page.request.post('/api/v1/auth/login', {
     data: { email: s.teacher.email, password: 'matkhau456' },
   });

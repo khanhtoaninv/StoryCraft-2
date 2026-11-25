@@ -41,6 +41,7 @@ test('Admin chuyển dữ liệu mốc 11: báo cáo khớp, bài nháp vào C�
 
   await loginPage(page, 'admin@thu.local');
   await page.goto('/#/he-thong');
+  await page.getByTestId('sys-tools').locator('summary').click();
   const box = page.getByTestId('sys-convert');
   await box.getByRole('button', { name: 'Chuyển dữ liệu…' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Chuyển' }).click();

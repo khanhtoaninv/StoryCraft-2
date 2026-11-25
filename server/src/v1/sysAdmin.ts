@@ -72,9 +72,10 @@ export const SYS2_H: Record<string, Handler> = {
         invites:
           (
             await c.env.SYS.prepare(
-              'SELECT count(*) AS n FROM invites WHERE school_id = ? AND used_at IS NULL AND expires_at > ?',
+              `SELECT count(*) AS n FROM invites
+               WHERE (school_id = ? OR extra LIKE ?) AND used_at IS NULL AND expires_at > ?`,
             )
-              .bind(r.id, now())
+              .bind(r.id, `%"${r.id}"%`, now())
               .first<{ n: number }>()
           )?.n ?? 0,
       });

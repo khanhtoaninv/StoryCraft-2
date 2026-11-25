@@ -18,7 +18,8 @@ test('KB1a.1 Hành trình: tab đầu, buổi đã qua có kết quả, cuộn v
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
   await expect(page.getByTestId('class-journey')).toBeVisible();
-  await expect(page.getByTestId('journey-week')).toHaveCount(3);
+  // Số tuần tùy hôm nay là thứ mấy (−1 và +2 ngày có thể cùng tuần): 2 hoặc 3.
+  await expect.poll(() => page.getByTestId('journey-week').count()).toBeGreaterThanOrEqual(2);
   const done = page.locator(`[data-testid="session-row"][data-id="${list[0].id}"]`);
   await expect(done.getByTestId('session-result')).toContainText('Có mặt 2/2');
   await page.getByTestId('journey-only-open').check();

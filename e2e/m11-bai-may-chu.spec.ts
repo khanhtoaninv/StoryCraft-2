@@ -12,7 +12,7 @@ async function machine(browser: Browser, email: string) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await loginPage(page, email);
-  await page.goto('/');
+  await page.goto('/#/soan');
   await expect(page.getByTestId('where')).toHaveValue('account');
   return page;
 }
@@ -121,7 +121,7 @@ test('trang chủ: "Nơi lưu" đổi giữa "Của tôi" và bài trên máy n�
 }) => {
   const s = await freshSchool();
   await loginPage(page, s.teacher.email);
-  await page.goto('/');
+  await page.goto('/#/soan');
   const where = page.getByTestId('where');
   await expect(where).toHaveValue('account');
   await createCourse(page, 'Bài của trường');

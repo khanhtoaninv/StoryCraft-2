@@ -15,7 +15,8 @@ const ACADEMIC = 'hocvu@thu.local';
 /** Đăng nhập, về trang chủ với nơi lưu là "Của tôi". */
 async function home(page: Page, email: string) {
   await loginPage(page, email);
-  await page.goto('/');
+  await page.goto('about:blank'); // nạp lại app: đọc đúng tài khoản và danh sách mới
+  await page.goto('/#/soan');
   await expect(page.getByTestId('where')).toHaveValue('account');
 }
 
@@ -117,7 +118,8 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
   const row = page.getByTestId('kho-item').filter({ hasText: title });
   await expect(row).toBeVisible();
   await expect(row.getByRole('button', { name: 'Bản mới' })).toHaveCount(0);
-  await row.getByRole('button', { name: 'Dạy' }).click();
+  // Phiên 47: bài của người khác là "Xem" (mở trình chiếu), bài của mình là "Dạy".
+  await row.getByRole('button', { name: 'Xem' }).click();
   await expect(page.getByTestId('player')).toBeVisible();
   // Chủ bài tạo Bản mới từ thư viện chung.
   await page.context().clearCookies();
@@ -180,7 +182,7 @@ test('bài Storyline: tải zip mẫu → vào "Của tôi", Dạy mở đúng s
     buffer: STORY_ZIP,
   });
   await expect(page.getByText(/Đã thêm bài Storyline "Bai Storyline mau"/)).toBeVisible();
-  await page.goto('/');
+  await page.goto('/#/soan');
   const row = page.getByTestId('my-item').filter({ hasText: 'Bai Storyline mau' });
   await expect(row).toContainText('Storyline');
   await expect(row).toContainText('Đang soạn');

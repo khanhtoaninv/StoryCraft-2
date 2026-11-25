@@ -42,6 +42,7 @@ test('menu theo vai: giáo viên không thấy mục Điều hành; Điều hàn
   await expect(page.getByTestId('nav-school')).toHaveCount(0);
   await page.context().clearCookies();
   await loginPage(page, s.admin.email);
+  await page.goto('about:blank'); // nạp lại app để đọc tài khoản mới
   await page.goto(`/#/truong/${s.sid}/lop`);
   await expect(page.getByTestId('nav-classes')).toHaveAttribute('aria-current', 'page');
   for (const id of ['nav-students', 'nav-staff', 'nav-week', 'nav-grid', 'nav-import'])
@@ -74,8 +75,13 @@ test('lập lớp 4 bước: tên lớp, bỏ qua các bước giữa, thêm h�
   await expect
     .poll(async () => ((await qt.get(`/schools/${s.sid}/classes`)) as any[]).map((c) => c.name))
     .toContain('4B');
-  const cls = ((await qt.get(`/schools/${s.sid}/classes`)) as any[]).find((c) => c.name === '4B');
-  expect(cls.students).toBe(2);
+  await expect
+    .poll(
+      async () =>
+        (((await qt.get(`/schools/${s.sid}/classes`)) as any[]).find((c) => c.name === '4B') ?? {})
+          .students,
+    )
+    .toBe(2);
   await qt.dispose();
 });
 
@@ -132,6 +138,7 @@ test('hồ sơ học sinh: chủ nhiệm thêm ghi chú (chỉ thêm); Điều h
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/hs/${s.students[0].id}`);
   await expect(page.getByTestId('student-page')).toContainText('Hà An');
+  await page.getByRole('tab', { name: /^Ghi chú/ }).click();
   await page.getByLabel('Ghi chú mới').fill('Em tiến bộ phần phát âm.');
   await page.getByRole('button', { name: 'Thêm ghi chú' }).click();
   await expect(page.getByTestId('note-item')).toHaveCount(1);
@@ -142,7 +149,9 @@ test('hồ sơ học sinh: chủ nhiệm thêm ghi chú (chỉ thêm); Điều h
   ).toHaveCount(0);
   await page.context().clearCookies();
   await loginPage(page, s.admin.email);
+  await page.goto('about:blank'); // nạp lại app để đọc tài khoản mới
   await page.goto(`/#/truong/${s.sid}/hs/${s.students[0].id}`);
+  await page.getByRole('tab', { name: /^Ghi chú/ }).click();
   await expect(page.getByTestId('note-item')).toHaveCount(1);
   await expect(page.getByLabel('Ghi chú mới')).toHaveCount(0);
 });
@@ -156,6 +165,7 @@ test('lưới lịch và giao bài, học sinh của tôi: mở được và có
   await expect(page.getByTestId('grid-row')).toContainText('3A');
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
+  await page.goto('about:blank'); // nạp lại app để đọc tài khoản mới
   await page.goto('/#/hoc-sinh');
   await expect(page.getByTestId('my-students')).toContainText('Hà An');
 });

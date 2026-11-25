@@ -4,6 +4,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
+import { endTeach, startTodayLive } from './m12Ux';
 
 test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên → PIN; có điểm danh; mã cũ hết', async ({
   page,
@@ -12,12 +13,10 @@ test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên �
   const s = await freshSchool(['Đỗ Minh', 'Vũ Lan']);
   const other = await freshSchool(['Người Trường Khác']);
   await loginPage(page, s.teacher.email);
-  await page.goto('/#/lop');
   let clicks = 0;
-  await page.getByRole('button', { name: 'Mở buổi' }).click();
+  const code = await startTodayLive(page, s);
   clicks++;
-  await expect(page.getByTestId('session-code')).toHaveText(/^\d{6}$/);
-  const code = (await page.getByTestId('session-code').textContent())!.trim();
+  expect(code).toMatch(/^\d{6}$/);
   const link = (await page.getByTestId('session-qr').getAttribute('data-link'))!;
   expect(link).toContain(`#/hoc?c=${code}`);
 
@@ -46,10 +45,10 @@ test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên �
   ).json()) as any[];
   expect(att.map((r) => [r.student_id, r.state])).toEqual([[s.students[1].id, 'present']]);
 
-  await page.getByRole('button', { name: 'Kết thúc buổi' }).click();
+  await endTeach(page);
   clicks++;
   expect(clicks).toBeLessThanOrEqual(2);
-  await expect(page.getByTestId('live-badge')).toHaveCount(0);
+  await expect(page.getByTestId('shell-code')).toHaveCount(0);
   await expect(hs.getByTestId('learn-msg')).toHaveText('Buổi đã kết thúc.', { timeout: 10_000 });
   await hs.getByLabel('Mã buổi').fill(code);
   await hs.getByRole('button', { name: 'Tiếp' }).click();

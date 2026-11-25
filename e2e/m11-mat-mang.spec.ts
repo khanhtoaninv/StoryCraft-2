@@ -15,7 +15,7 @@ async function machine(browser: Browser, email: string) {
   const ctx = await browser.newContext({ acceptDownloads: true });
   const page = await ctx.newPage();
   await loginPage(page, email);
-  await page.goto('/');
+  await page.goto('/#/soan');
   await expect(page.getByTestId('where')).toHaveValue('account');
   return page;
 }

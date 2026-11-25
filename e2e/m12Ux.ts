@@ -28,3 +28,19 @@ export async function sessionsOn(s: Fresh, days: number[], start = '08:00', minu
   await qt.dispose();
   return list;
 }
+
+/** Giáo viên bắt đầu buổi hôm nay một bấm ở "Hôm nay" → màn dạy hiện mã buổi; trả mã buổi. */
+export async function startTodayLive(page: import('@playwright/test').Page, s: Fresh) {
+  await sessionsOn(s, [0], '23:50');
+  await page.goto('/#/hom-nay');
+  await page.getByTestId('today-start').first().click();
+  const code = page.getByTestId('session-code');
+  await code.waitFor();
+  return (await code.textContent())!.trim();
+}
+
+/** Kết thúc buổi ở màn dạy (thanh buổi → Kết thúc → xác nhận). */
+export async function endTeach(page: import('@playwright/test').Page) {
+  await page.getByTestId('bar-end').click();
+  await page.getByRole('button', { name: 'Kết thúc buổi', exact: true }).click();
+}

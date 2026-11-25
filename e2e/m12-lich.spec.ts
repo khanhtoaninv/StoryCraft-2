@@ -25,7 +25,7 @@ test('Điều hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh
   await sch.getByLabel('Đến ngày').fill(later(28));
   await page.getByTestId('schedule-save').click();
   // Phiên 47: buổi xem ở tab "Buổi học"; bấm một buổi mở ngăn chi tiết (cho nghỉ, dạy thay).
-  await page.getByRole('tab', { name: 'Buổi học' }).click();
+  await page.getByRole('tab', { name: 'Hành trình' }).click();
   const rows = page.getByTestId('session-row');
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText('17:30');
@@ -68,16 +68,16 @@ test('chủ nhiệm xem buổi ở "Lớp của tôi" và đổi lesson thành �
   });
   await qt.dispose();
   await loginPage(page, s.teacher.email);
-  await page.goto('/#/lop');
-  await page.getByRole('button', { name: 'Buổi học' }).click();
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
   const rows = page.getByTestId('session-row');
   await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText('Trực tuyến');
-  await expect(rows.first()).toContainText('Lớp chưa có giáo trình');
-  await rows.first().getByLabel('Lesson của buổi').selectOption({ label: 'Ôn tập' });
-  await expect(rows.first().getByTestId('session-lesson')).toContainText('Ôn tập');
+  await rows.first().click();
+  await expect(page.getByLabel('Hình thức')).toHaveValue('remote');
+  await expect(page.getByTestId('panel-lesson')).toContainText('Lớp chưa có giáo trình');
+  await page.getByLabel('Lesson của buổi').selectOption({ label: 'Ôn tập' });
+  await expect(page.getByTestId('panel-lesson')).toContainText('Ôn tập');
   // Giáo viên không lập lịch, không cho nghỉ buổi.
-  await expect(page.getByRole('button', { name: 'Nghỉ…' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Cho nghỉ buổi này…' })).toHaveCount(0);
 });
 
 test('nhập lịch lớp từ Excel: xem trước, dòng lỗi chặn lưu; lưu thì lớp có buổi', async ({

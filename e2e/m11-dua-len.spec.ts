@@ -162,9 +162,9 @@ test('Đồng ý: quản trị ghi cho lớp (có access_log); giáo viên chỉ
   // Giáo viên của lớp: chỉ xem có / không.
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
-  await page.goto('/#/lop');
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
   await page.reload();
-  await page.getByRole('button', { name: 'Đồng ý', exact: true }).click();
+  await page.getByRole('tab', { name: 'Đồng ý' }).click();
   const tp = page.getByTestId('consent-panel');
   await expect(tp.getByTestId('consent-row')).toHaveCount(2);
   await expect(tp.getByTestId('consent-form')).toHaveCount(0);

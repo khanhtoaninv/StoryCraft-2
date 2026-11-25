@@ -49,7 +49,7 @@ test('KB0.4 nhật ký truy cập viết bằng lời, gộp lượt trùng, l�
   await qt.dispose();
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/nhat-ky`);
-  await page.getByTestId('log-search').fill('an');
+  await page.getByTestId('log-search').fill('nguyen');
   const line = page.getByTestId('log-line').filter({ hasText: 'Nguyễn An' }).first();
   await expect(line).toContainText('xem hồ sơ em Nguyễn An');
   await expect(line).toContainText('lượt');
@@ -68,8 +68,8 @@ test('KB0.5 Admin: menu có Chờ duyệt, Trường; gỡ vai Học vụ hỏi 
     .first();
   if (await row.count()) {
     await row.getByRole('switch').click();
-    await expect(page.getByRole('dialog')).toContainText('Gỡ vai Học vụ');
-    await page.getByRole('button', { name: 'Hủy' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('Gỡ vai Học vụ');
+    await page.getByRole('button', { name: 'Thôi' }).click();
   }
   await expect(page.getByTestId('sys-tools')).toBeVisible();
 });

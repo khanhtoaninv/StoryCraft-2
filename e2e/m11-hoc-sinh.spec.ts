@@ -5,19 +5,14 @@
 import { cardLink, sessionLink } from '../src/core/rosterRules';
 import { expect, test, type Page } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
+import { endTeach, startTodayLive } from './m12Ux';
 
 const NAMES = ['Lê Thu', 'Phạm Nam', 'Trần Ánh'];
 
-/** Giáo viên mở buổi một chạm ở "Lớp của tôi"; trả mã buổi hiện trên màn. */
-async function openLive(page: Page, email: string) {
-  await loginPage(page, email);
-  await page.goto('/#/lop');
-  let clicks = 0;
-  await page.getByRole('button', { name: 'Mở buổi' }).click();
-  clicks++;
-  await expect(page.getByTestId('live-badge')).toBeVisible();
-  expect(clicks).toBe(1);
-  const code = (await page.getByTestId('session-code').textContent())!.trim();
+/** Giáo viên bắt đầu buổi một bấm ở "Hôm nay"; trả mã buổi hiện trên màn dạy. */
+async function openLive(page: Page, s: Awaited<ReturnType<typeof freshSchool>>) {
+  await loginPage(page, s.teacher.email);
+  const code = await startTodayLive(page, s);
   expect(code).toMatch(/^\d{6}$/);
   return code;
 }
@@ -27,7 +22,7 @@ test('giáo viên mở buổi 1 chạm (mã buổi + QR); học sinh vào bằng
   browser,
 }) => {
   const s = await freshSchool(NAMES);
-  const code = await openLive(page, s.teacher.email);
+  const code = await openLive(page, s);
   await expect(page.getByTestId('session-qr')).toHaveAttribute(
     'data-link',
     sessionLink(new URL(page.url()).origin, code),
@@ -48,7 +43,7 @@ test('giáo viên mở buổi 1 chạm (mã buổi + QR); học sinh vào bằng
   test.info().annotations.push({ type: 'thời gian vào buổi', description: `${ms} ms` });
 
   // Buổi kết thúc thì phiên hết: về màn nhập mã, báo rõ; mã buổi cũ hết dùng.
-  await page.getByRole('button', { name: 'Kết thúc buổi' }).click();
+  await endTeach(page);
   await expect(hs.getByTestId('learn-msg')).toHaveText('Buổi đã kết thúc.', { timeout: 10_000 });
   await hs.getByLabel('Mã buổi').fill(code);
   await hs.getByRole('button', { name: 'Tiếp' }).click();
@@ -126,8 +121,8 @@ test('giáo viên đặt lại PIN cho học sinh lớp mình ở "Lớp của t
 }) => {
   const s = await freshSchool(NAMES);
   await loginPage(page, s.teacher.email);
-  await page.goto('/#/lop');
-  await page.getByRole('button', { name: 'Học sinh', exact: true }).click();
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await page.getByRole('tab', { name: 'Học sinh' }).click();
   const row = page.getByTestId('student-row').filter({ hasText: 'Lê Thu' });
   await row.getByRole('button', { name: 'Đặt lại PIN' }).click();
   await page.getByRole('button', { name: 'Đặt lại', exact: true }).click();
