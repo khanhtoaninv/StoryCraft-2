@@ -3,7 +3,8 @@
 // - Vận hành (T) lập lịch, nhập lịch từ Excel, hủy / khôi phục buổi, phân công dạy thay.
 // - Chủ nhiệm (L) xem mọi buổi của lớp, chỉnh lesson (ôn tập, kiểm tra, tự do, bài chọn), hình thức, link.
 // - Giáo viên dạy thay (B) chỉ thấy và sửa buổi mình được phân, từ lúc phân công tới 3 ngày sau buổi (K15).
-import { allLessons, normalizeData } from '../../../src/core/curriculumData';
+import { allLessons, allUnits, normalizeData } from '../../../src/core/curriculumData';
+import { unitTally, type LessonMark, type UnitInfo } from '../../../src/core/progress';
 import {
   atLocal,
   checkScheduleRows,
@@ -64,6 +65,7 @@ interface ScheduleRow {
   mode: SessionMode;
   from_date: string;
   to_date: string;
+  phase?: number;
 }
 
 const ids = (raw: string | null | undefined): string[] => {
@@ -83,6 +85,7 @@ const specOf = (r: ScheduleRow): ScheduleSpec => ({
   mode: r.mode,
   fromDate: r.from_date,
   toDate: r.to_date,
+  phase: r.phase ?? 1,
 });
 
 /** Các nhánh lộ trình của lớp kèm danh sách lesson (theo cây giáo trình ở `sys`). */
@@ -90,7 +93,7 @@ export async function branchesOfClass(
   c: Ctx,
   store: SchoolStore,
   classId: string,
-): Promise<(Branch & { curriculumId: string; name: string })[]> {
+): Promise<(Branch & { curriculumId: string; name: string; unitOf: Map<string, UnitInfo> })[]> {
   const rows = await store.all<{ branch_id: string; curriculum_id: string; is_default: number }>(
     'SELECT branch_id, curriculum_id, is_default FROM class_curricula WHERE class_id = ? ORDER BY branch_id',
     [classId],
@@ -104,13 +107,20 @@ export async function branchesOfClass(
   return rows.map((r) => {
     const cu = cur.results.find((x) => x.id === r.curriculum_id);
     // Bản 3.2 D2: mỗi lesson một mục theo thứ tự (bỏ số buổi của lesson; tiến độ theo lesson ở đợt 5).
-    const lessons = allLessons(normalizeData(cu?.data ?? '{}', cu?.name ?? '')).map((k) => k.ref);
+    const d = normalizeData(cu?.data ?? '{}', cu?.name ?? '');
+    const lessons = allLessons(d).map((k) => k.ref);
+    const unitOf = new Map<string, UnitInfo>();
+    for (const u of allUnits(d))
+      for (const k of u.lessons)
+        if (!unitOf.has(k.ref))
+          unitOf.set(k.ref, { unitId: u.id, unitName: u.name, quota: u.quota });
     return {
       id: r.branch_id,
       isDefault: r.is_default === 1,
       lessons,
       curriculumId: r.curriculum_id,
       name: cu?.name ?? '(giáo trình đã xóa)',
+      unitOf,
     };
   });
 }
@@ -127,6 +137,9 @@ export async function classPlan(
     [classId],
   );
   const branches = await branchesOfClass(c, store, classId);
+  const marks = await marksOfClass(store, classId);
+  const bySession = new Map<string, LessonMark[]>();
+  for (const m of marks) bySession.set(m.sessionId, [...(bySession.get(m.sessionId) ?? []), m]);
   const plan = planLessons(
     rows.map((s) => ({
       id: s.id,
@@ -136,6 +149,25 @@ export async function classPlan(
       lessonRef: parseLessonRef(s.lesson_ref),
     })),
     branches,
+    // Bản 3.2 D6: buổi đã dạy chỉ trừ lesson đã tick "Đã dạy xong" (chưa ghi tiến độ thì theo lesson của buổi).
+    (x) => {
+      const m = bySession.get(x.id);
+      return m ? m.filter((k) => k.done).map((k) => ({ branch: k.branch, ref: k.ref })) : null;
+    },
+  );
+  // Đếm "Unit 1 · buổi 3/6" theo lesson chính của nhánh đầu của buổi (buổi nghỉ không tính).
+  const ordered = rows.filter((s) => s.status !== 'cancelled');
+  const tallies = new Map(
+    branches.map((b) => [
+      b.id,
+      unitTally(
+        ordered.map((s) => ({
+          id: s.id,
+          ref: plan.get(s.id)?.items.find((i) => i.branch === b.id)?.ref ?? null,
+        })),
+        b.unitOf,
+      ),
+    ]),
   );
   const shown = rows.filter(filter);
   const refs = shown.flatMap((s) => plan.get(s.id)!.items.map((i) => i.ref ?? '')).filter(Boolean);
@@ -155,11 +187,54 @@ export async function classPlan(
             itemId: it?.id ?? null,
             title: it?.title ?? null,
             kind: it?.kind ?? null,
+            unit: tallies.get(i.branch)?.get(s.id) ?? null,
+            done:
+              bySession.get(s.id)?.find((m) => m.branch === i.branch && m.ref === i.ref)?.done ??
+              null,
           };
         }),
       },
     };
   });
+}
+
+/** Dấu tiến độ (`session_lessons`) của mọi buổi đã dạy của lớp. */
+export async function marksOfClass(store: SchoolStore, classId: string): Promise<LessonMark[]> {
+  const rows = await store.all<{
+    session_id: string;
+    at: number | null;
+    branch: string;
+    ref: string;
+    role: string;
+    done: number;
+    shown: string;
+  }>(
+    `SELECT l.session_id, coalesce(s.started_at, s.scheduled_at) AS at, l.branch, l.ref, l.role, l.done,
+       l.shown FROM session_lessons l JOIN sessions s ON s.id = l.session_id
+     WHERE s.class_id = ? AND s.status IN ('live', 'done')`,
+    [classId],
+  );
+  return rows.map((r) => ({
+    sessionId: r.session_id,
+    at: r.at ?? 0,
+    branch: r.branch,
+    ref: r.ref,
+    role: (['main', 'extra', 'reopen'].includes(r.role) ? r.role : 'main') as LessonMark['role'],
+    done: r.done === 1,
+    shown: ids(r.shown),
+  }));
+}
+
+/** Ghi lesson chính của buổi vừa bắt đầu / ghi bù vào `session_lessons` (chưa xong). */
+async function markStarted(store: SchoolStore, sessionId: string, lesson: string | null) {
+  const l = parseLessonRef(lesson);
+  if (l?.kind !== 'lesson' || !l.items.length) return;
+  await store.batch(
+    l.items.map((i) => ({
+      sql: "INSERT OR IGNORE INTO session_lessons (session_id, branch, ref, role, done) VALUES (?, ?, ?, 'main', 0)",
+      params: [sessionId, i.branch, i.ref],
+    })),
+  );
 }
 
 export const sessionOut = (s: SessionRow) => ({
@@ -245,6 +320,7 @@ export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
      WHERE id = ?`,
     [c.user!.id, at, code, lesson, s.id],
   );
+  await markStarted(store, s.id, lesson);
   return {
     ...s,
     status: 'live',
@@ -288,7 +364,9 @@ export async function regenClass(store: SchoolStore, classId: string) {
     `SELECT s.id, s.scheduled_at, s.status, s.schedule_id,
        (s.lesson_ref IS NOT NULL OR s.substitute_id IS NOT NULL OR s.meet_link IS NOT NULL
         OR EXISTS (SELECT 1 FROM session_students x WHERE x.session_id = s.id)
-        OR EXISTS (SELECT 1 FROM joins j WHERE j.session_id = s.id)) AS touched
+        OR EXISTS (SELECT 1 FROM joins j WHERE j.session_id = s.id)
+        OR EXISTS (SELECT 1 FROM session_items i WHERE i.session_id = s.id)
+        OR EXISTS (SELECT 1 FROM session_prep p WHERE p.session_id = s.id)) AS touched
      FROM sessions s WHERE s.class_id = ? AND s.kind = 'class'`,
     [classId],
   );
@@ -333,6 +411,8 @@ function readSpec(v: unknown, branchIds: string[]): Omit<ScheduleSpec, 'id'> {
     mode: (MODES.includes(o.mode as SessionMode) ? o.mode : 'onsite') as SessionMode,
     fromDate: str(o.fromDate, 10),
     toDate: str(o.toDate, 10),
+    // Bản 3.2 D5: giai đoạn (mỗi giai đoạn một mẫu tuần).
+    phase: Math.max(1, Math.min(20, Math.floor(Number(o.phase) || 1))),
   };
   const e = scheduleError(s);
   if (e) throw fail(400, 'schedule', e);
@@ -349,8 +429,8 @@ async function replaceSchedules(
   await store.batch([
     { sql: 'DELETE FROM class_schedules WHERE class_id = ?', params: [classId] },
     ...list.map((s) => ({
-      sql: `INSERT INTO class_schedules (id, class_id, weekday, start, minutes, branch_ids, mode, from_date, to_date)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO class_schedules (id, class_id, weekday, start, minutes, branch_ids, mode, from_date, to_date,
+            phase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [
         `sch_${randomHex(6)}`,
         classId,
@@ -361,6 +441,7 @@ async function replaceSchedules(
         s.mode,
         s.fromDate,
         s.toDate,
+        s.phase ?? 1,
       ],
     })),
   ]);
@@ -535,6 +616,16 @@ export const SESSION_H: Record<string, Handler> = {
       sets.push('mode = ?');
       params.push(c.body.mode as string);
     }
+    // Bản 3.2 đợt 5: "Dời buổi": đổi giờ của buổi chưa dạy (giữ nội dung chuẩn bị).
+    if (c.body.scheduledAt !== undefined) {
+      if (s.status !== 'planned') throw fail(409, 'status', 'Chỉ dời buổi chưa dạy.');
+      if (!wholeClass(c, c.params.cid))
+        throw fail(403, 'forbidden', 'Bạn không có quyền làm việc này.');
+      const at = Number(c.body.scheduledAt);
+      if (!Number.isFinite(at) || at <= 0) throw fail(400, 'time', 'Giờ buổi không đúng.');
+      sets.push('scheduled_at = ?');
+      params.push(Math.floor(at));
+    }
     if (c.body.meetLink !== undefined) {
       const link = str(c.body.meetLink, 500).trim();
       if (link && !/^https:\/\//.test(link))
@@ -594,10 +685,11 @@ export const SESSION_H: Record<string, Handler> = {
         s.id,
       ],
     );
+    await markStarted(c.db!, s.id, lesson);
     return { ok: true, status: 'done' };
   },
 
-  /** Hủy buổi (nghỉ: giữ dòng, bài sau dời theo, B6) hoặc khôi phục. Chỉ buổi chưa dạy. */
+  /** Hủy buổi (nghỉ: giữ dòng; bản 3.2: bài không dời, buổi sau gợi ý lesson chưa xong) hoặc khôi phục. */
   sessionCancel: async (c) => {
     const s = await sessionIn(c);
     const cancel = c.body.cancelled !== false;

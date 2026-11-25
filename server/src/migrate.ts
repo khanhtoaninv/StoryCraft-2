@@ -18,6 +18,7 @@ import sch0006 from '../migrations/sch/0006_sessions.sql';
 import sch0007 from '../migrations/sch/0007_m11_cleanup.sql';
 import sch0008 from '../migrations/sch/0008_ux_bon_vai.sql';
 import sch0009 from '../migrations/sch/0009_xep_lop.sql';
+import sch0010 from '../migrations/sch/0010_tien_do.sql';
 
 export interface Migration {
   id: string;
@@ -45,6 +46,7 @@ export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0007_m11_cleanup', sql: sch0007 },
   { id: '0008_ux_bon_vai', sql: sch0008 },
   { id: '0009_xep_lop', sql: sch0009 },
+  { id: '0010_tien_do', sql: sch0010 },
 ];
 
 export const MIGRATIONS_TABLE =

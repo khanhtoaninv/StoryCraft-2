@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import { go } from './accountRoutes';
+import { ClassBrief } from './ClassBrief';
 import { ClassFiles } from './ClassFiles';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { ConsentPanel } from './ConsentPanel';
@@ -168,6 +169,14 @@ function ClassHubIn({
         />
       )}
       {cur === 'overview' && !b && <p className="acc-muted">Đang tải…</p>}
+      {cur === 'journey' && (
+        <ClassBrief
+          sid={sid}
+          cid={cid}
+          onOpen={setOpenId}
+          canTeach={!archived && (homeroom || ops)}
+        />
+      )}
       {cur === 'journey' && <ClassJourney journey={journey} onOpen={setOpenId} />}
       {cur === 'students' && (
         <>

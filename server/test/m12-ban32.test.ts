@@ -401,3 +401,64 @@ describe('đợt 4 · xếp lớp ở mục Học sinh (D3, D4)', () => {
     expect((await ops.call('DELETE', `/schools/${A().id}/students/${st.id}`)).status).toBe(405);
   });
 });
+
+describe('đợt 5 · tiến độ theo lesson, "Cần biết trước khi dạy" (D5, D6)', () => {
+  it('buổi dạy không tick xong: gợi ý tiếp tục lesson đó, thẻ "Còn dang dở"; tick xong thì sang lesson sau', async () => {
+    const gv = await login(srv, A().users.teacher);
+    const hv = await login(srv, data.academic);
+    const ops = await login(srv, A().users.ops);
+    const l1 = await approvedCourse(gv, hv, 'Tiến độ 1');
+    const l2 = await approvedCourse(gv, hv, 'Tiến độ 2');
+    const cu = (await hv.post('/curricula', { name: 'GT tiến độ' })).data;
+    await hv.call('PUT', `/curricula/${cu.id}`, {
+      name: 'GT tiến độ',
+      units: [{ id: 'u1', name: 'Unit 1', quota: 4, lessons: [l1, l2] }],
+    });
+    const k = (
+      await ops.post(`/schools/${A().id}/classes`, {
+        name: 'Lớp tiến độ',
+        homeroomId: A().userIds.teacher,
+        curricula: [cu.id],
+      })
+    ).data;
+    const S = `/schools/${A().id}/classes/${k.id}`;
+    await ops.call('PUT', `${S}/schedules`, {
+      schedules: [
+        {
+          weekday: 3,
+          start: '08:00',
+          minutes: 60,
+          branchIds: [],
+          mode: 'onsite',
+          fromDate: '2027-03-01',
+          toDate: '2027-03-31',
+          phase: 1,
+        },
+      ],
+    });
+    await gv.post(`${S}/live`);
+    await gv.post(`${S}/live/end`);
+    let brief = (await gv.get(`${S}/brief`)).data;
+    expect(brief.suggest[0].next[0]).toMatchObject({ ref: l1, partial: true });
+    expect(brief.suggest[0].partial.map((p: { ref: string }) => p.ref)).toEqual([l1]);
+    const sessions = (await gv.get(`${S}/sessions`)).data as {
+      id: string;
+      status: string;
+      lesson: { items: { unit: { n: number; quota: number } }[] };
+    }[];
+    const done = sessions.find((s) => s.status === 'done')!;
+    expect(sessions.find((s) => s.status === 'planned')!.lesson.items[0].unit).toMatchObject({
+      quota: 4,
+    });
+    const put = await gv.call('PUT', `${S}/sessions/${done.id}/lessons`, {
+      items: [{ branch: 'b1', ref: l1, role: 'main', done: true }],
+    });
+    expect(put.status, put.text).toBe(200);
+    brief = (await gv.get(`${S}/brief`)).data;
+    expect(brief.suggest[0].next[0]).toMatchObject({ ref: l2, partial: false });
+    expect(brief.suggest[0].partial).toEqual([]);
+    // Giáo viên khác lớp không xem được.
+    const gv2 = await login(srv, A().users.teacher2);
+    expect((await gv2.get(`${S}/brief`)).status).toBe(403);
+  });
+});

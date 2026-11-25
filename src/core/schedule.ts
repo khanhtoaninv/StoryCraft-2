@@ -57,6 +57,8 @@ export interface ScheduleSpec {
   /** `YYYY-MM-DD`. */
   fromDate: string;
   toDate: string;
+  /** Bản 3.2 D5: giai đoạn (1, 2, …); mỗi giai đoạn một mẫu tuần. */
+  phase?: number;
 }
 
 export interface Slot {
@@ -228,16 +230,27 @@ export function branchesOf(s: { branchIds: string[] }, branches: Branch[]): stri
  * đánh dấu bài đã dùng; buổi "theo lộ trình" lấy bài kế tiếp chưa dùng của từng nhánh, theo thứ tự giờ.
  * Buổi nghỉ, ôn tập, kiểm tra, tự do không lấy bài; buổi đã bắt đầu dùng lesson ghi lúc bắt đầu (đợt 6).
  */
-export function planLessons(sessions: PlanSession[], branches: Branch[]): Map<string, PlanOut> {
+export function planLessons(
+  sessions: PlanSession[],
+  branches: Branch[],
+  /**
+   * Bản 3.2 D6: lesson coi là đã xong của buổi đã dạy (`session_lessons` có tick "Đã dạy xong"). Trả `null`
+   * thì dùng lesson ghi ở buổi (dữ liệu cũ). Buổi dạy dở không trừ bài: buổi sau gợi ý lại đúng lesson.
+   */
+  doneOf?: (s: PlanSession) => { branch: string; ref: string }[] | null,
+): Map<string, PlanOut> {
   // Đếm số lần mỗi bài đã được buổi cố định dùng (S2b: lesson nhiều buổi lặp lại mã bài trong nhánh, mỗi buổi
   // cố định trừ đi một lần xuất hiện).
   const used = new Map<string, Map<string, number>>(branches.map((b) => [b.id, new Map()]));
-  for (const s of sessions)
-    if (s.status !== 'cancelled' && s.lessonRef?.kind === 'lesson')
-      for (const it of s.lessonRef.items) {
-        const m = used.get(it.branch);
-        m?.set(it.ref, (m.get(it.ref) ?? 0) + 1);
-      }
+  for (const s of sessions) {
+    if (s.status === 'cancelled') continue;
+    const fixed = s.lessonRef?.kind === 'lesson' ? s.lessonRef.items : [];
+    const list = s.status !== 'planned' ? (doneOf?.(s) ?? fixed) : fixed;
+    for (const it of list) {
+      const m = used.get(it.branch);
+      m?.set(it.ref, (m.get(it.ref) ?? 0) + 1);
+    }
+  }
   const next = new Map(branches.map((b) => [b.id, 0]));
   const take = (bid: string): string | null => {
     const b = branches.find((x) => x.id === bid);

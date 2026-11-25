@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import type { RowError } from '../core/rosterRules';
 import {
+  addDays,
+  atLocal,
   checkScheduleRows,
   LESSON_KIND_NAME,
   localDate,
@@ -53,6 +55,9 @@ export interface SessionView {
       itemId: string | null;
       title: string | null;
       kind: string | null;
+      /** Bản 3.2 đợt 5: buổi thứ mấy của Unit so với định mức; lesson đã tick xong (buổi đã dạy). */
+      unit?: { unitName: string; n: number; quota: number | null; over: boolean } | null;
+      done?: boolean | null;
     }[];
   };
 }
@@ -84,6 +89,7 @@ const blank = (): Draft => {
     mode: 'onsite',
     fromDate: today,
     toDate: `${Number(today.slice(5, 7)) >= 8 ? y + 1 : y}-05-31`,
+    phase: 1,
   };
 };
 
@@ -116,6 +122,7 @@ export function ScheduleEditor({
           mode: x.mode,
           fromDate: x.fromDate,
           toDate: x.toDate,
+          phase: x.phase ?? 1,
         })),
       );
       setBranches(r.data.branches);
@@ -138,16 +145,18 @@ export function ScheduleEditor({
   };
   return (
     <section className="acc-card" data-testid="class-schedule">
-      <h2 className="acc-h2">Lịch tuần</h2>
+      <h2 className="acc-h2">Lịch theo giai đoạn</h2>
       <p className="acc-muted">
-        Lưu lịch thì sinh buổi theo kế hoạch cho cả khoảng ngày. Đổi lịch chỉ sinh lại buổi chưa dạy
-        và chưa chỉnh tay.
+        Mỗi giai đoạn một mẫu tuần (ví dụ 1 buổi/tuần rồi 2 buổi/tuần), mỗi buổi một nhánh giáo
+        trình. Lưu lịch thì sinh buổi theo kế hoạch; đổi mẫu chỉ sinh lại buổi chưa dạy, chưa chuẩn
+        bị.
       </p>
       {rows.length > 0 && (
         <div className="acc-scroll">
           <table className="acc-table">
             <thead>
               <tr>
+                <th>Giai đoạn</th>
                 <th>Thứ</th>
                 <th>Giờ</th>
                 <th>Số phút</th>
@@ -161,6 +170,18 @@ export function ScheduleEditor({
             <tbody>
               {rows.map((r, i) => (
                 <tr key={i} data-testid="schedule-row">
+                  <td>
+                    <input
+                      className="ui-input gt-count"
+                      type="number"
+                      min={1}
+                      max={20}
+                      aria-label="Giai đoạn"
+                      value={r.phase ?? 1}
+                      disabled={disabled}
+                      onChange={(e) => set(i, { phase: Number(e.target.value) || 1 })}
+                    />
+                  </td>
                   <td>
                     <select
                       className="ui-input"
@@ -279,6 +300,26 @@ export function ScheduleEditor({
           </button>
           <button
             type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="schedule-phase"
+            onClick={() => {
+              const last = rows[rows.length - 1] ?? blank();
+              const from = rows.length ? addDays(last.toDate, 1) : last.fromDate;
+              setRows([
+                ...rows,
+                {
+                  ...last,
+                  phase: (last.phase ?? 1) + (rows.length ? 1 : 0),
+                  fromDate: from,
+                  toDate: addDays(from, 90),
+                },
+              ]);
+            }}
+          >
+            Thêm giai đoạn
+          </button>
+          <button
+            type="button"
             className="ui-btn ui-btn--primary"
             onClick={() => void save()}
             data-testid="schedule-save"
@@ -334,13 +375,30 @@ export function SessionList({
     if (on) {
       const ok = await confirmDialog({
         title: `Cho lớp nghỉ buổi ${whenText(s.scheduledAt)}?`,
-        body: 'Buổi giữ trong lịch, ghi là nghỉ. Bài của buổi này dời sang buổi kế tiếp, các buổi sau dời theo.',
+        body: 'Buổi giữ trong lịch, ghi là nghỉ. Bài không dời: buổi sau gợi ý lesson chưa xong.',
         confirmLabel: 'Nghỉ buổi này',
         danger: true,
       });
       if (!ok.ok) return;
     }
     await call('POST', `${base}/${s.id}/cancel`, { cancelled: on });
+  };
+  /** Bản 3.2 đợt 5: "Dời buổi": đổi ngày giờ của buổi chưa dạy (giữ nội dung đã chuẩn bị). */
+  const move = async (s: SessionView) => {
+    const at = s.scheduledAt ?? Date.now();
+    const d = await confirmDialog({
+      title: `Dời buổi ${whenText(s.scheduledAt)}`,
+      fields: [
+        { label: 'Ngày (yyyy-mm-dd)', value: localDate(at) },
+        { label: 'Giờ (HH:MM)', value: localTime(at) },
+      ],
+      confirmLabel: 'Dời buổi',
+    });
+    if (!d.ok) return;
+    const [date, time] = d.values ?? [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^\d{1,2}:\d{2}$/.test(time ?? ''))
+      return toast('Ngày hoặc giờ không đúng.', 'warn');
+    await call('PATCH', `${base}/${s.id}`, { scheduledAt: atLocal(date!, time!) });
   };
   return (
     <section className="acc-card" data-testid="class-sessions">
@@ -387,6 +445,28 @@ export function SessionList({
                       />
                     ) : null}{' '}
                     <span>{lessonText(s)}</span>
+                    {s.lesson.items
+                      .filter((i) => i.unit)
+                      .map((i) => (
+                        <span
+                          key={`u-${i.branch}`}
+                          className={i.unit!.over ? 'acc-warn' : 'acc-muted'}
+                          data-testid="session-unit"
+                          title={
+                            i.unit!.over ? 'Vượt định mức buổi của Unit (không chặn)' : undefined
+                          }
+                        >
+                          {' '}
+                          · {i.unit!.unitName} · buổi {i.unit!.n}
+                          {i.unit!.quota ? `/${i.unit!.quota}` : ''}
+                        </span>
+                      ))}
+                    {s.status === 'done' && s.lesson.items.some((i) => i.done === false) && (
+                      <span className="acc-warn" data-testid="session-partial">
+                        {' '}
+                        · dạy dở
+                      </span>
+                    )}
                   </td>
                   <td>{MODE_NAME[s.mode]}</td>
                   <td>{STATUS_NAME[s.status]}</td>
@@ -415,6 +495,16 @@ export function SessionList({
                     )}
                   </td>
                   <td>
+                    {manage && s.status === 'planned' && (
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        data-testid="session-move"
+                        onClick={() => void move(s)}
+                      >
+                        Dời buổi…
+                      </button>
+                    )}
                     {manage && s.status === 'planned' && (
                       <button
                         type="button"

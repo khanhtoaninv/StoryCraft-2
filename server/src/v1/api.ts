@@ -38,6 +38,7 @@ import { RECORD_H } from './records';
 import { JOURNEY_H } from './journey';
 import { OPS2_H } from './dieuhanh';
 import { TEACHER_H } from './teachers';
+import { PROGRESS_H } from './progressApi';
 import { changeMany, ENROLL_H, moveAt } from './enroll';
 import { activeSql } from '../../../src/core/rosterAt';
 import { SYS2_H, sysLog } from './sysAdmin';
@@ -1774,6 +1775,7 @@ const H: Record<string, Handler> = {
   ...JOURNEY_H,
   ...OPS2_H,
   ...TEACHER_H,
+  ...PROGRESS_H,
   ...ENROLL_H,
   ...SYS2_H,
 };

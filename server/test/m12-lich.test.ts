@@ -212,11 +212,22 @@ describe('lịch, lộ trình, buổi nghỉ', () => {
     // Buổi 1 dạy xong (mở rồi kết thúc): lesson ghi cố định.
     await gv.post(`${S()}/classes/${k.id}/live`);
     await gv.post(`${S()}/classes/${k.id}/live/end`);
+    // Bản 3.2 D6: chưa tick "Đã dạy xong lesson chính" thì lesson là dạy dở, buổi sau gợi ý lại.
+    list = (await gv.get(base)).data as any[];
+    const taught = list.find((s) => s.status === 'done');
+    expect(list.find((s) => s.status === 'planned').lesson.items[0].ref).toBe(st[0]);
+    expect(
+      (
+        await gv.call('PUT', `${base}/${taught.id}/lessons`, {
+          items: [{ branch: b1, ref: st[0], role: 'main', done: true }],
+        })
+      ).status,
+    ).toBe(200);
     const cancel = await qt.post(`${base}/${list[2].id}/cancel`, { cancelled: true });
     expect(cancel.status, cancel.text).toBe(200);
     list = (await gv.get(base)).data as any[];
     expect(list.find((s) => s.status === 'cancelled').lesson.items).toEqual([]);
-    // Buổi đã dạy (mở tay hôm nay) giữ bài đầu; buổi theo kế hoạch học tiếp, buổi nghỉ không lấy bài:
+    // Buổi đã dạy (mở tay hôm nay, đã tick xong) giữ bài đầu; buổi theo kế hoạch học tiếp, buổi nghỉ không lấy bài:
     // không nghỉ thì 4 buổi còn lại là bài 2, 3, 5, 6; có nghỉ thì 2, 3, 4, 5.
     expect(list.find((s) => s.status === 'done').lesson.items[0].ref).toBe(st[0]);
     const live = list.filter((s) => s.status === 'planned').map((s) => s.lesson.items[0].ref);
