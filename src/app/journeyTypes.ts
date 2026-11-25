@@ -7,6 +7,9 @@ export interface SessionItem {
   ref: string;
   title: string;
   pos: number;
+  /** Bản 3.2 D7: nhóm của mục; lesson chứa mục của set (nhóm Giáo trình). */
+  group?: 'curriculum' | 'library' | 'student';
+  lessonRef?: string | null;
 }
 export interface SessionResult {
   came: number;

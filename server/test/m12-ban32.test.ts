@@ -462,3 +462,106 @@ describe('đợt 5 · tiến độ theo lesson, "Cần biết trước khi dạy
     expect((await gv2.get(`${S}/brief`)).status).toBe(403);
   });
 });
+
+describe('đợt 6 · chuẩn bị buổi ba nhóm, chế độ buổi (D7, D8)', () => {
+  it('thêm mục ba nhóm, nhóm Giáo trình không nhận link; thứ tự giữ; một em hai sản phẩm; chế độ Live Quiz lưu vào buổi', async () => {
+    const gv = await login(srv, A().users.teacher);
+    const hv = await login(srv, data.academic);
+    const ops = await login(srv, A().users.ops);
+    const c1 = await approvedCourse(gv, hv, 'Chuẩn bị 1');
+    const k = (
+      await ops.post(`/schools/${A().id}/classes`, {
+        name: 'Lớp chuẩn bị',
+        homeroomId: A().userIds.teacher,
+      })
+    ).data;
+    await ops.post(`/schools/${A().id}/enroll`, {
+      studentIds: [A().students[0].id],
+      classId: k.id,
+    });
+    const S = `/schools/${A().id}/classes/${k.id}`;
+    await ops.call('PUT', `${S}/schedules`, {
+      schedules: [
+        {
+          weekday: 2,
+          start: '08:00',
+          minutes: 60,
+          branchIds: [],
+          mode: 'onsite',
+          fromDate: '2027-04-01',
+          toDate: '2027-04-30',
+          phase: 1,
+        },
+      ],
+    });
+    const ses = ((await gv.get(`${S}/sessions`)).data as { id: string; liveMode: string }[])[0];
+    expect(ses.liveMode).toBe('present');
+    const base = `${S}/sessions/${ses.id}`;
+    const a = await gv.post(`${base}/items`, {
+      kind: 'lesson',
+      ref: c1,
+      title: 'Bài thư viện',
+      group: 'library',
+    });
+    expect(a.status, a.text).toBe(200);
+    const b = await gv.post(`${base}/items`, {
+      kind: 'link',
+      ref: 'https://vi.wikipedia.org',
+      title: 'Link',
+      group: 'library',
+    });
+    expect(b.data.group).toBe('library');
+    expect(
+      (
+        await gv.post(`${base}/items`, {
+          kind: 'link',
+          ref: 'https://x.vn',
+          title: 'X',
+          group: 'curriculum',
+        })
+      ).status,
+    ).toBe(400);
+    const cu = await gv.post(`${base}/items`, {
+      kind: 'lesson',
+      ref: c1,
+      title: 'Mục set',
+      group: 'curriculum',
+      lessonRef: c1,
+    });
+    expect(cu.data).toMatchObject({ group: 'curriculum', lessonRef: c1 });
+    // Đổi thứ tự trong nhóm Thư viện: giữ sau khi tải lại.
+    await gv.call('PUT', `${base}/items`, { order: [cu.data.id, b.data.id, a.data.id] });
+    const j = (await gv.get(`${S}/journey`)).data.sessions.find(
+      (x: { id: string }) => x.id === ses.id,
+    );
+    expect(
+      j.items
+        .filter((x: { group: string }) => x.group === 'library')
+        .map((x: { id: string }) => x.id),
+    ).toEqual([b.data.id, a.data.id]);
+    // Một em hai sản phẩm (buổi chưa dạy).
+    const st = A().students[0].id;
+    for (const t of ['Tranh', 'Bài nói'])
+      expect(
+        (
+          await gv.post(`${base}/works`, {
+            rows: [{ studentId: st, url: 'https://drive.google.com/x', title: t }],
+          })
+        ).status,
+      ).toBe(200);
+    const works = (await gv.get(`${base}/works`)).data as { studentId: string; title: string }[];
+    expect(
+      works
+        .filter((w) => w.studentId === st)
+        .map((w) => w.title)
+        .sort(),
+    ).toEqual(['Bài nói', 'Tranh']);
+    // Chế độ buổi.
+    expect((await gv.call('PATCH', base, { liveMode: 'live_quiz' })).status).toBe(200);
+    expect((await gv.call('PATCH', base, { liveMode: 'xx' })).status).toBe(400);
+    const again = ((await gv.get(`${S}/sessions`)).data as { id: string; liveMode: string }[]).find(
+      (x) => x.id === ses.id,
+    )!;
+    expect(again.liveMode).toBe('live_quiz');
+  });
+});

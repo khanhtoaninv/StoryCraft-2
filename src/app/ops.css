@@ -867,3 +867,34 @@ a.acc-sumcard:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Bản 3.2 đợt 6: chuẩn bị buổi (nội dung bên trái, tiến độ / ghi chú bên phải). */
+.prep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--ui-space-3);
+  align-items: start;
+}
+.prep__main {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+.prep__side {
+  display: grid;
+  gap: var(--ui-space-2);
+  position: sticky;
+  top: 0;
+}
+.prep-grip {
+  cursor: grab;
+  color: var(--ui-textMuted);
+  user-select: none;
+}
+.prep-set {
+  padding-left: var(--ui-space-4);
+}
+@media (max-width: 860px) {
+  .prep {
+    grid-template-columns: 1fr;
+  }
+}

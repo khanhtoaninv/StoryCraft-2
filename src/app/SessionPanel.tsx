@@ -351,6 +351,7 @@ export function SessionPanel({
               prep={(s as JourneySession).prep ?? ''}
               editable={canTeach}
               onChange={onChange}
+              session={s}
             />
           )}
           {manage &&

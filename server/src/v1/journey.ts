@@ -25,6 +25,9 @@ export interface ItemRow {
   pos: number;
   by: string;
   at: number;
+  /** Bản 3.2 D7: nhóm (`curriculum`, `library`, `student`); lesson chứa mục của set. */
+  grp?: string;
+  lesson_ref?: string | null;
 }
 interface WorkRow {
   id: string;
@@ -42,6 +45,8 @@ export const itemOut = (r: ItemRow) => ({
   ref: r.ref,
   title: r.title,
   pos: r.pos,
+  group: r.grp ?? 'library',
+  lessonRef: r.lesson_ref ?? null,
 });
 
 /** Mục thêm của các buổi (theo thứ tự). */
@@ -177,7 +182,17 @@ export const JOURNEY_H: Record<string, Handler> = {
       'SELECT count(*) AS n, max(pos) AS m FROM session_items WHERE session_id = ?',
       [s.id],
     );
-    if ((n?.n ?? 0) >= 30) throw fail(400, 'items', 'Mỗi buổi tối đa 30 mục.');
+    if ((n?.n ?? 0) >= 60) throw fail(400, 'items', 'Mỗi buổi tối đa 60 mục.');
+    // Bản 3.2 D7: nhóm Giáo trình chỉ nhận mục trỏ tới thư viện (không tải lên ở nhóm này).
+    const grp = ['curriculum', 'library', 'student'].includes(str(c.body.group, 20))
+      ? str(c.body.group, 20)
+      : 'library';
+    if (grp === 'curriculum' && it.kind !== 'lesson' && it.kind !== 'item')
+      throw fail(
+        400,
+        'group',
+        'Nhóm Giáo trình chỉ chọn mục của giáo trình (không tải lên, không link).',
+      );
     const row: ItemRow = {
       id: `si_${randomHex(6)}`,
       session_id: s.id,
@@ -185,10 +200,24 @@ export const JOURNEY_H: Record<string, Handler> = {
       pos: (n?.m ?? -1) + 1,
       by: c.user!.id,
       at: now(),
+      grp,
+      lesson_ref: str(c.body.lessonRef, 64) || null,
     };
     await c.db!.run(
-      'INSERT INTO session_items (id, session_id, kind, ref, title, pos, by, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [row.id, row.session_id, row.kind, row.ref, row.title, row.pos, row.by, row.at],
+      `INSERT INTO session_items (id, session_id, kind, ref, title, pos, by, at, grp, lesson_ref)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        row.id,
+        row.session_id,
+        row.kind,
+        row.ref,
+        row.title,
+        row.pos,
+        row.by,
+        row.at,
+        row.grp!,
+        row.lesson_ref ?? null,
+      ],
     );
     return itemOut(row);
   },
@@ -268,14 +297,16 @@ export const JOURNEY_H: Record<string, Handler> = {
       note: r.note,
       self: r.by === 'student',
       at: r.at,
+      title: (r as WorkRow & { title?: string | null }).title ?? null,
+      kind: (r as WorkRow & { kind?: string }).kind ?? 'link',
     }));
   },
 
   /** Thêm sản phẩm (giáo viên dán, đã khớp tên): `rows: [{ studentId, url, note? }]`. Buổi đang / đã dạy. */
   sessionWorksAdd: async (c) => {
     const s = await sessionIn(c);
-    if (s.status !== 'live' && s.status !== 'done')
-      throw fail(409, 'status', 'Chỉ thêm sản phẩm cho buổi đang dạy hoặc đã dạy.');
+    // Bản 3.2 D7: chuẩn bị buổi (trước buổi) cũng thêm được sản phẩm để chiếu, chữa.
+    if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
     const list = Array.isArray(c.body.rows) ? c.body.rows.slice(0, 200) : [];
     if (!list.length) throw fail(400, 'rows', 'Chưa có dòng nào.');
     const roster = new Set(
@@ -294,8 +325,17 @@ export const JOURNEY_H: Record<string, Handler> = {
       if (!roster.has(sid)) throw fail(400, 'student', 'Có dòng chưa chọn học sinh của lớp.');
       if (!okUrl(url)) throw fail(400, 'link', 'Link phải bắt đầu bằng http:// hoặc https://');
       return {
-        sql: 'INSERT INTO student_works (id, session_id, student_id, url, note, by, at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        params: [`sw_${randomHex(6)}`, s.id, sid, url, str(o.note, 300) || null, c.user!.id, at],
+        sql: 'INSERT INTO student_works (id, session_id, student_id, url, note, by, at, title) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        params: [
+          `sw_${randomHex(6)}`,
+          s.id,
+          sid,
+          url,
+          str(o.note, 300) || null,
+          c.user!.id,
+          at,
+          str(o.title, 200).trim() || null,
+        ],
       };
     });
     await c.db!.batch(stmts);

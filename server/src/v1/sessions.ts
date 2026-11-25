@@ -255,6 +255,8 @@ export const sessionOut = (s: SessionRow) => ({
   startedAt: s.started_at,
   endedAt: s.ended_at,
   joinCode: s.status === 'live' ? s.join_code : null,
+  /** Bản 3.2 D8: chế độ buổi (trình chiếu / Live Course / Live Quiz). */
+  liveMode: (s as SessionRow & { live_mode?: string }).live_mode ?? 'present',
   /** Buổi ghi sổ bù (S0): đã qua giờ mà chưa bắt đầu, giáo viên ghi sổ sau. */
   late: s.end_reason === 'late',
 });
@@ -615,6 +617,15 @@ export const SESSION_H: Record<string, Handler> = {
         throw fail(400, 'mode', 'Hình thức không đúng.');
       sets.push('mode = ?');
       params.push(c.body.mode as string);
+    }
+    // Bản 3.2 D8: chế độ buổi lưu theo buổi (trình chiếu / Live Course / Live Quiz); chạy Live ở mốc 14.
+    if (c.body.liveMode !== undefined) {
+      const m = str(c.body.liveMode, 20);
+      if (!['present', 'live_course', 'live_quiz'].includes(m))
+        throw fail(400, 'liveMode', 'Chế độ buổi không đúng.');
+      if (s.status === 'done') throw fail(409, 'status', 'Buổi đã dạy.');
+      sets.push('live_mode = ?');
+      params.push(m);
     }
     // Bản 3.2 đợt 5: "Dời buổi": đổi giờ của buổi chưa dạy (giữ nội dung chuẩn bị).
     if (c.body.scheduledAt !== undefined) {
