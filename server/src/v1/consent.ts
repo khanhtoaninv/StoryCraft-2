@@ -3,6 +3,7 @@
 //   các dòng mới trong `consents` (chỉ ghi thêm: trạng thái = lần ghi gần nhất) và một dòng `access_log`.
 // - Giáo viên dạy lớp xem có / không; quản trị trường xem thêm ai ghi, khi nào, bằng chứng.
 // - `access_log` chỉ ghi thêm. Quản trị trường xem cả trường; người khác xem phần nói về mình.
+import { activeSql } from '../../../src/core/rosterAt';
 import {
   CONSENT_KINDS,
   classRecording,
@@ -87,7 +88,7 @@ export const CONSENT_H: Record<string, Handler> = {
     const cls = await classOf(c, c.params.cid);
     const rows = await c.db!.all<{ id: string; display_name: string }>(
       `SELECT s.id, s.display_name FROM students s JOIN student_classes k ON k.student_id = s.id
-       WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active' ORDER BY k.from_at, s.rowid`,
+       WHERE k.class_id = ? AND ${activeSql('k')} AND s.status = 'active' ORDER BY k.from_at, s.rowid`,
       [cls.id],
     );
     const ids = rows.map((r) => r.id);
@@ -137,7 +138,7 @@ export const CONSENT_H: Record<string, Handler> = {
     const inClass = (
       await c.db!.all<{ id: string }>(
         `SELECT s.id FROM students s JOIN student_classes k ON k.student_id = s.id
-         WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active'`,
+         WHERE k.class_id = ? AND ${activeSql('k')} AND s.status = 'active'`,
         [cls.id],
       )
     ).map((r) => r.id);

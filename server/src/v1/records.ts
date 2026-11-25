@@ -2,6 +2,7 @@
 // `0006_sessions.sql`): điểm danh sửa tay, bài về nhà, điểm kiểm tra theo buổi; ghi chú học sinh (chỉ thêm,
 // K15); số liệu chuyên cần / điểm / bài về nhà của lớp, của một em; tổng quan vận hành của trường.
 // Chưa làm (mốc 14–16): cảnh báo sớm tự tính, báo cáo theo mẫu, gửi phụ huynh, phụ đạo.
+import { activeSql } from '../../../src/core/rosterAt';
 import { atLocal, localDate, mondayOf } from '../../../src/core/schedule';
 import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';
@@ -48,11 +49,11 @@ interface NoteRow {
 const inList = (n: number) => Array.from({ length: n }, () => '?').join(',');
 
 /** Học sinh đang học lớp (tên, mã). */
-async function rosterOfClass(store: SchoolStore, classId: string) {
+async function rosterOfClass(store: SchoolStore, classId: string, t = Date.now()) {
   return store.all<{ id: string; display_name: string; pin_locked_until: number }>(
     `SELECT s.id, s.display_name, s.pin_locked_until FROM students s
      JOIN student_classes k ON k.student_id = s.id
-     WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active' ORDER BY s.display_name`,
+     WHERE k.class_id = ? AND ${activeSql('k', t)} AND s.status = 'active' ORDER BY s.display_name`,
     [classId],
   );
 }
@@ -253,7 +254,12 @@ export const RECORD_H: Record<string, Handler> = {
     if (s.status !== 'live' && s.status !== 'done')
       throw fail(409, 'status', 'Chỉ ghi sổ cho buổi đang dạy hoặc đã dạy.');
     const store = c.db!;
-    const roster = new Set((await rosterOfClass(store, s.class_id!)).map((r) => r.id));
+    // Bản 3.2 D4: danh sách theo ngày của buổi (em chuyển đến / đi có ngày hiệu lực).
+    const roster = new Set(
+      (await rosterOfClass(store, s.class_id!, s.scheduled_at ?? s.started_at ?? Date.now())).map(
+        (r) => r.id,
+      ),
+    );
     const stmts: { sql: string; params: (string | number | null)[] }[] = [];
     const who = (r: Record<string, unknown>) => {
       const id = str(r.studentId, 64);
@@ -442,7 +448,7 @@ export const RECORD_H: Record<string, Handler> = {
     const students = await n("SELECT count(*) AS n FROM students WHERE status = 'active'");
     const lonely = await n(
       `SELECT count(*) AS n FROM students s WHERE s.status = 'active' AND NOT EXISTS
-       (SELECT 1 FROM student_classes k WHERE k.student_id = s.id AND k.to_at IS NULL)`,
+       (SELECT 1 FROM student_classes k WHERE k.student_id = s.id AND ${activeSql('k')})`,
     );
     const locked = await n(
       "SELECT count(*) AS n FROM students WHERE status = 'active' AND pin_locked_until > ?",
@@ -467,7 +473,7 @@ export const RECORD_H: Record<string, Handler> = {
       const cur = await n('SELECT count(*) AS n FROM class_curricula WHERE class_id = ?', [k.id]);
       const sch = await n('SELECT count(*) AS n FROM class_schedules WHERE class_id = ?', [k.id]);
       const size = await n(
-        'SELECT count(*) AS n FROM student_classes WHERE class_id = ? AND to_at IS NULL',
+        `SELECT count(*) AS n FROM student_classes k WHERE k.class_id = ? AND ${activeSql('k')}`,
         [k.id],
       );
       const recent = plan.filter(

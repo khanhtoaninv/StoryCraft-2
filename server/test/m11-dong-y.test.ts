@@ -123,13 +123,13 @@ describe('Đồng ý', () => {
 });
 
 describe('Nhật ký truy cập', () => {
-  it('in thẻ, đặt lại PIN, xóa học sinh đều ghi nhật ký', async () => {
+  it('in thẻ, đặt lại PIN ghi nhật ký; không còn đường xóa học sinh (bản 3.2 D3)', async () => {
     const gv = await login(srv, A.users.teacher);
     expect((await gv.post(`/schools/${A.id}/students/${A.students[3].id}/pin`)).status).toBe(200);
     const qt = await login(srv, A.users.ops);
     expect((await qt.post(`/schools/${A.id}/classes/${A.classId}/pins`, {})).status).toBe(200);
     expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[4].id}`)).status).toBe(
-      200,
+      405,
     );
     const rows = await logRows(qt);
     expect(rows.find((x) => x.action === 'studentPin')?.target).toEqual({
@@ -140,20 +140,15 @@ describe('Nhật ký truy cập', () => {
       kind: 'class',
       id: A.classId,
     });
-    expect(rows.find((x) => x.action === 'studentDelete')?.target).toEqual({
-      kind: 'student',
-      id: A.students[4].id,
-    });
+    expect(rows.some((x) => x.action === 'studentDelete')).toBe(false);
   });
 
   it('thao tác bị từ chối không ghi nhật ký', async () => {
     const qt = await login(srv, A.users.ops);
     const before = (await logRows(qt)).length;
     const au = await login(srv, A.users.teacher2);
-    expect((await au.call('DELETE', `/schools/${A.id}/students/${A.students[0].id}`)).status).toBe(
-      403,
-    );
-    expect((await qt.call('DELETE', `/schools/${A.id}/students/st_khong_co`)).status).toBe(404);
+    expect((await au.call('DELETE', `/schools/${A.id}/classes/${A.classId}`)).status).toBe(403);
+    expect((await qt.call('DELETE', `/schools/${A.id}/grades/grd_khong_co`)).status).toBe(404);
     expect((await logRows(qt)).length).toBe(before);
   });
 

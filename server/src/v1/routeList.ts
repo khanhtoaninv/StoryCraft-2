@@ -108,8 +108,14 @@ export const ROUTES: RouteDef[] = [
   d('studentMove', 'POST', '/schools/:sid/students/:stid/move', 'school', 'class.manage'),
   d('studentEnroll', 'POST', '/schools/:sid/students/:stid/classes', 'school', 'class.manage'),
   d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'people.manage'),
-  d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'people.manage'),
   d('studentPin', 'POST', '/schools/:sid/students/:stid/pin', 'school', 'students.pin'),
+  // Bản 3.2 đợt 4 (D3): xếp lớp có ngày hiệu lực ở mục Học sinh; không có đường xóa học sinh.
+  d('enrollMany', 'POST', '/schools/:sid/enroll', 'school', 'class.manage'),
+  d('enrollStatus', 'POST', '/schools/:sid/enroll/status', 'school', 'class.manage'),
+  d('transferCreate', 'POST', '/schools/:sid/classes/:cid/transfers', 'school', 'students.read'),
+  d('transfers', 'GET', '/schools/:sid/transfers', 'school', 'class.viewAll'),
+  d('transferDecide', 'POST', '/schools/:sid/transfers/:tid', 'school', 'class.manage'),
+  d('studentHistory', 'GET', '/schools/:sid/students/:stid/history', 'school', 'students.read'),
   // Lịch lớp, buổi theo kế hoạch, dạy thay (mốc 12 đợt 5). Buổi nằm dưới lớp để kiểm quyền theo lớp; giáo
   // viên dạy thay chỉ với buổi mình được phân (kiểm thêm trong `sessions.ts`).
   d('classSchedules', 'GET', '/schools/:sid/classes/:cid/schedules', 'school', 'class.log'),
@@ -354,7 +360,6 @@ export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = 
   teacherDelete: { kind: 'user', param: 'uid' },
   gradeDelete: { kind: 'grade', param: 'gid' },
   classDelete: { kind: 'class', param: 'cid' },
-  studentDelete: { kind: 'student', param: 'stid' },
   classFileDelete: { kind: 'classFile', param: 'fid' },
 };
 

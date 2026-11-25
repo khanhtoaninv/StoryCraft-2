@@ -2,6 +2,7 @@
 // S3; SPEC bản 3.1 §11, §16.0). Bài theo lộ trình vẫn tính từ giáo trình (`classPlan`); bảng `session_items`
 // chỉ giữ phần giáo viên thêm (bài thư viện, tài nguyên, tệp của lớp, link). Quyền: đọc theo `class.log`
 // (chủ nhiệm, Vận hành; người dạy thay chỉ buổi được phân); ghi theo `session.teach` qua `sessionIn`.
+import { activeSql } from '../../../src/core/rosterAt';
 import { okUrl } from '../../../src/core/workMatch';
 import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';
@@ -60,7 +61,7 @@ async function rosterSize(store: SchoolStore, classId: string) {
     (
       await store.first<{ n: number }>(
         `SELECT count(*) AS n FROM student_classes k JOIN students s ON s.id = k.student_id
-         WHERE k.class_id = ? AND k.to_at IS NULL AND s.status = 'active'`,
+         WHERE k.class_id = ? AND ${activeSql('k')} AND s.status = 'active'`,
         [classId],
       )
     )?.n ?? 0

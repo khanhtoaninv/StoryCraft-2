@@ -855,3 +855,15 @@ a.acc-sumcard:hover {
 .ops-cell[aria-pressed='true'] {
   outline: 2px solid var(--ui-text);
 }
+
+/* Bản 3.2 đợt 4: bảng phụ hai bảng (Gán lớp / Chuyển lớp). */
+.enroll-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ui-space-3);
+}
+@media (max-width: 640px) {
+  .enroll-two {
+    grid-template-columns: 1fr;
+  }
+}

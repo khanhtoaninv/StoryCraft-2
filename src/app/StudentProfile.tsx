@@ -32,6 +32,7 @@ import {
   type HwState,
 } from './OpsKit';
 import { ProfileCard, type Klass } from './SchoolPeople';
+import { changeStatus, EnrollPanel, StudentDrawer, type EnrollStudent } from './StudentEnroll';
 
 interface Profile {
   id: string;
@@ -495,6 +496,10 @@ interface SchoolStudentRow {
   notes: number;
   parent: string;
   phone: string;
+  /** Bản 3.2 D3: trạng thái từng lớp lúc này, hồ sơ đã ngừng học, yêu cầu chuyển đang chờ. */
+  classStatus?: Record<string, string>;
+  status?: string;
+  pending?: { toClass: string; date: string }[];
 }
 
 /** Bảng học sinh của trường: tìm, lọc theo lớp / khối / chuyên cần, chọn nhiều để thêm vào lớp. */
@@ -502,51 +507,19 @@ export function SchoolStudentList({ sid }: { sid: string }) {
   const list = useGet<SchoolStudentRow[]>(`/schools/${sid}/students`);
   const classes = useGet<(Klass & { gradeId: string | null })[]>(`/schools/${sid}/classes`);
   const grades = useGet<{ id: string; name: string }[]>(`/schools/${sid}/grades`);
-  const [target, setTarget] = useState('');
+  // Bản 3.2 đợt 4: xếp lớp chỉ ở đây (bảng phụ hai bảng, ngày hiệu lực; không xóa học sinh).
+  const [panel, setPanel] = useState<{ ids: string[]; from?: string } | null>(null);
+  const [drawer, setDrawer] = useState<string | null>(null);
   const cname = new Map((classes.data ?? []).map((c) => [c.id, c.name]));
   const gradeOf = new Map((classes.data ?? []).map((c) => [c.id, c.gradeId]));
   const rows = list.data ?? [];
-  const enroll = async (ids: string[], clear: () => void) => {
-    if (!target) return toast('Chọn lớp trước.', 'warn');
-    let n = 0;
-    for (const id of ids) {
-      const r = await api('POST', `/schools/${sid}/students/${id}/classes`, { classId: target });
-      if (r.ok) n++;
-    }
-    toast(`Đã thêm ${n}/${ids.length} học sinh vào lớp ${cname.get(target)}.`);
-    clear();
-    list.load();
-  };
-  // S2b: chuyển nhiều em sang lớp khác (rời lớp hiện tại, hồ sơ đi theo); em học nhiều lớp thì bỏ qua.
-  const move = async (ids: string[], clear: () => void) => {
-    if (!target) return toast('Chọn lớp trước.', 'warn');
-    const picked = rows.filter((r) => ids.includes(r.id));
-    const one = picked.filter((r) => r.classes.length === 1 && r.classes[0] !== target);
-    const ok = await confirmDialog({
-      title: `Chuyển ${one.length} em sang lớp ${cname.get(target)}?`,
-      body: `Em rời lớp hiện tại (lịch sử, hồ sơ giữ nguyên) rồi vào lớp mới.${
-        picked.length > one.length
-          ? ` ${picked.length - one.length} em đang học nhiều lớp hoặc chưa có lớp: bỏ qua, dùng "Thêm vào lớp".`
-          : ''
-      }`,
-      confirmLabel: 'Chuyển lớp',
-    });
-    if (!ok.ok || !one.length) return;
-    const groups = new Map<string, string[]>();
-    for (const r of one) groups.set(r.classes[0], [...(groups.get(r.classes[0]) ?? []), r.id]);
-    let n = 0;
-    for (const [from, idsOf] of groups) {
-      const r = await api<{ moved: number }>('POST', `/schools/${sid}/students/move`, {
-        ids: idsOf,
-        from,
-        to: target,
-      });
-      if (r.ok) n += r.data.moved;
-      else toast(r.message, 'error');
-    }
-    toast(`Đã chuyển ${n} em sang lớp ${cname.get(target)}.`);
-    clear();
-    list.load();
+  const pick = (ids: string[]) => rows.filter((r) => ids.includes(r.id)) as EnrollStudent[];
+  const kl = classes.data ?? [];
+  /** Chuyển lớp: em chỉ có một lớp thì chuyển từ lớp đó; nhiều lớp thì mở ngăn chi tiết để chọn lớp. */
+  const moveOne = (r: SchoolStudentRow) => {
+    if (r.classes.length === 1) setPanel({ ids: [r.id], from: r.classes[0] });
+    else if (!r.classes.length) toast('Em chưa có lớp: dùng "Gán lớp".', 'warn');
+    else setDrawer(r.id);
   };
   const exportCsv = (ids: string[]) => {
     const q = (x: string | number | null) => `"${String(x ?? '').replace(/"/g, '""')}"`;
@@ -596,7 +569,7 @@ export function SchoolStudentList({ sid }: { sid: string }) {
         rows={rows}
         rowKey={(r) => r.id}
         search={(r) => `${r.name} ${r.parent} ${r.phone}`}
-        onRow={(r) => go(`#/truong/${sid}/hs/${r.id}`)}
+        onRow={(r) => setDrawer(r.id)}
         initialSort={{ id: 'name', dir: 1 }}
         filters={[
           {
@@ -606,9 +579,10 @@ export function SchoolStudentList({ sid }: { sid: string }) {
               ...(classes.data ?? [])
                 .filter((c) => c.status === 'open')
                 .map((c) => ({ value: c.id, label: c.name })),
-              { value: '-', label: 'Chưa xếp lớp' },
+              { value: '-', label: 'Chưa có lớp' },
             ],
-            test: (r, v) => (v === '-' ? r.classes.length === 0 : r.classes.includes(v)),
+            test: (r, v) =>
+              v === '-' ? r.classes.length === 0 && r.status !== 'stopped' : r.classes.includes(v),
           },
           {
             id: 'grade',
@@ -634,35 +608,32 @@ export function SchoolStudentList({ sid }: { sid: string }) {
         ]}
         bulk={(ids, clear) => (
           <>
-            <select
-              className="ui-input ops-table__filter"
-              aria-label="Lớp để thêm vào"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-            >
-              <option value="">Chọn lớp…</option>
-              {(classes.data ?? [])
-                .filter((c) => c.status === 'open')
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
             <button
               type="button"
               className="ui-btn ui-btn--primary"
-              onClick={() => void enroll(ids, clear)}
+              data-testid="bulk-enroll"
+              onClick={() => {
+                setPanel({ ids });
+                clear();
+              }}
             >
-              Thêm vào lớp
+              Gán lớp
             </button>
             <button
               type="button"
               className="ui-btn ui-btn--line"
-              data-testid="bulk-move"
-              onClick={() => void move(ids, clear)}
+              data-testid="bulk-pause"
+              onClick={() => void changeStatus(sid, pick(ids), kl, 'paused', list.load)}
             >
-              Chuyển sang lớp
+              Bảo lưu
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="bulk-stop"
+              onClick={() => void changeStatus(sid, pick(ids), kl, 'stopped', list.load)}
+            >
+              Ngừng học
             </button>
             <button type="button" className="ui-btn ui-btn--line" onClick={() => void cards(ids)}>
               In thẻ
@@ -682,6 +653,10 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                 className="ops-person"
                 href={`#/truong/${sid}/hs/${r.id}`}
                 data-testid="school-student"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setDrawer(r.id);
+                }}
               >
                 <Avatar name={r.name} />
                 <span>
@@ -697,11 +672,69 @@ export function SchoolStudentList({ sid }: { sid: string }) {
             label: 'Lớp',
             sort: (r) => r.classes.map((c) => cname.get(c) ?? '').join(','),
             render: (r) =>
-              r.classes.length ? (
-                r.classes.map((c) => cname.get(c) ?? '?').join(', ')
+              r.status === 'stopped' ? (
+                <Badge tone="bad">Đã ngừng học</Badge>
+              ) : r.classes.length || r.pending?.length ? (
+                <span className="acc-chips">
+                  {r.classes.map((c) => (
+                    <span key={c} className="acc-chip" data-testid="class-chip">
+                      {cname.get(c) ?? '?'}
+                      {r.classStatus?.[c] === 'paused' ? ' · bảo lưu' : ''}
+                    </span>
+                  ))}
+                  {(r.pending ?? []).map((p, i) => (
+                    <span key={`p${i}`} className="acc-chip">
+                      → {cname.get(p.toClass) ?? '?'} (chờ duyệt)
+                    </span>
+                  ))}
+                </span>
               ) : (
-                <Badge tone="warn">Chưa xếp lớp</Badge>
+                <Badge tone="warn">Chưa có lớp</Badge>
               ),
+          },
+          {
+            id: 'act',
+            label: '',
+            render: (r) => (
+              <span className="acc-actions" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="row-enroll"
+                  onClick={() => setPanel({ ids: [r.id] })}
+                >
+                  Gán lớp
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="row-move"
+                  onClick={() => moveOne(r)}
+                >
+                  Chuyển lớp
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="row-pause"
+                  onClick={() =>
+                    void changeStatus(sid, [r as EnrollStudent], kl, 'paused', list.load)
+                  }
+                >
+                  Bảo lưu
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--danger-line"
+                  data-testid="row-stop"
+                  onClick={() =>
+                    void changeStatus(sid, [r as EnrollStudent], kl, 'stopped', list.load)
+                  }
+                >
+                  Ngừng học
+                </button>
+              </span>
+            ),
           },
           {
             id: 'att',
@@ -740,6 +773,29 @@ export function SchoolStudentList({ sid }: { sid: string }) {
           },
         ]}
       />
+      {panel && (
+        <EnrollPanel
+          sid={sid}
+          students={pick(panel.ids)}
+          classes={kl}
+          from={panel.from}
+          onClose={() => setPanel(null)}
+          onDone={list.load}
+        />
+      )}
+      {drawer && rows.find((r) => r.id === drawer) && (
+        <StudentDrawer
+          sid={sid}
+          student={rows.find((r) => r.id === drawer) as EnrollStudent}
+          classes={kl}
+          onClose={() => setDrawer(null)}
+          onChanged={list.load}
+          onMove={(from) => {
+            setPanel({ ids: [drawer], from });
+            setDrawer(null);
+          }}
+        />
+      )}
     </Card>
   );
 }

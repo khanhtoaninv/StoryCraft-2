@@ -792,17 +792,6 @@ export function StudentTable({
     if (!r.ok) return toast(r.message, 'error');
     reload();
   };
-  const remove = async (s: Student) => {
-    const ok = await confirmDialog({
-      title: `Xóa học sinh ${s.name}?`,
-      body: 'Hồ sơ học sinh bị xóa khỏi trường (mọi lớp), không khôi phục được. Chỉ đổi lớp thì dùng "Chuyển lớp" ở thẻ Học sinh.',
-      confirmLabel: 'Xóa',
-      danger: true,
-    });
-    if (!ok.ok) return;
-    await api('DELETE', `/schools/${sid}/students/${s.id}`);
-    reload();
-  };
   const reprintAll = async () => {
     const ok = await confirmDialog({
       title: `In lại thẻ cả lớp ${data.className}?`,
@@ -884,13 +873,7 @@ export function StudentTable({
                     >
                       Đổi tên
                     </button>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--danger-line"
-                      onClick={() => void remove(s)}
-                    >
-                      Xóa
-                    </button>
+                    {/* Bản 3.2 D3: không xóa học sinh; ngừng học ở mục Học sinh. */}
                   </>
                 )}
               </td>
@@ -932,6 +915,8 @@ export function ClassAdmin({
     errors: RowError[];
   } | null>(null);
   const [one, setOne] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
   const [curricula, setCurricula] = useState<Curriculum[]>([]);
   const [pool, setPool] = useState<{ id: string; name: string; classes: string[] }[]>([]);
   const file = useRef<HTMLInputElement>(null);
@@ -1088,10 +1073,18 @@ export function ClassAdmin({
     toast(`Đã xóa lớp ${data.className}.`);
     go(`#/truong/${sid}/lop`);
   };
-  const addExisting = async (stid: string) => {
-    if (!stid) return;
-    const r = await api('POST', `/schools/${sid}/classes/${cid}/students`, { studentIds: [stid] });
+  // Bản 3.2 đợt 4: "+ Thêm học sinh" mở danh sách tick, ghi qua cùng đường với mục Học sinh (gán lớp từ hôm
+  // nay). Chuyển lớp, bảo lưu, ngừng học chỉ làm ở mục Học sinh.
+  const addPicked = async () => {
+    if (!picked.length) return;
+    const r = await api<{ added: number }>('POST', `/schools/${sid}/enroll`, {
+      studentIds: picked,
+      classId: cid,
+    });
     if (!r.ok) return toast(r.message, 'error');
+    toast(`Đã thêm ${r.data.added} em vào lớp.`);
+    setPicked([]);
+    setPicking(false);
     list.load();
     classes.load();
     onChange?.();
@@ -1103,24 +1096,46 @@ export function ClassAdmin({
         {!archived && (
           <section className="acc-card">
             <h2 className="acc-h2">Thêm học sinh</h2>
-            <label className="acc-inline">
-              <span className="acc-muted">Thêm từ hồ sơ trường</span>
-              <select
-                className="ui-input"
-                aria-label="Thêm từ hồ sơ trường"
-                value=""
-                onChange={(e) => void addExisting(e.target.value)}
-              >
-                <option value="">Chọn học sinh…</option>
-                {pool
-                  .filter((p) => !p.classes.includes(cid))
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              data-testid="class-add-students"
+              onClick={() => setPicking((v) => !v)}
+            >
+              + Thêm học sinh
+            </button>
+            {picking && (
+              <div className="acc-group" data-testid="class-add-list">
+                <ul className="acc-list">
+                  {pool
+                    .filter((p) => !p.classes.includes(cid))
+                    .map((p) => (
+                      <li key={p.id}>
+                        <label className="acc-inline">
+                          <input
+                            type="checkbox"
+                            checked={picked.includes(p.id)}
+                            onChange={(e) =>
+                              setPicked((x) =>
+                                e.target.checked ? [...x, p.id] : x.filter((y) => y !== p.id),
+                              )
+                            }
+                          />
+                          {p.name}
+                        </label>
+                      </li>
+                    ))}
+                </ul>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--primary"
+                  disabled={!picked.length}
+                  onClick={() => void addPicked()}
+                >
+                  Thêm {picked.length} em
+                </button>
+              </div>
+            )}
             <form
               className="acc-inline"
               onSubmit={(e) => {

@@ -63,18 +63,23 @@ test('KB2b.1 lịch tuần lọc theo giáo viên', async ({ page }) => {
   await expect(page.getByTestId('week-item')).toHaveCount(1);
 });
 
-test('KB2b.2 chọn 2 em → Chuyển sang lớp 4B → hồ sơ đi theo', async ({ page }) => {
+test('KB2b.2 (bản 3.2 đợt 4) Chuyển lớp qua bảng phụ hai bảng → hồ sơ đi theo, em mới hiện bên phải', async ({
+  page,
+}) => {
   const s = await freshSchool(['An', 'Bình', 'Chi']);
   const qt = await as(s.admin.email);
-  await qt.post(`/schools/${s.sid}/classes`, { name: '4B' });
-  await qt.dispose();
+  const b4 = await qt.post(`/schools/${s.sid}/classes`, { name: '4B' });
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/hoc-sinh`);
-  const rows = page.getByTestId('school-student-row');
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
-  await page.getByLabel('Lớp để thêm vào').selectOption({ label: '4B' });
-  await page.getByTestId('bulk-move').click();
-  await page.getByRole('button', { name: 'Chuyển lớp' }).click();
-  await expect(page.getByText(/Đã chuyển 2 em/)).toBeVisible();
+  const row = page.getByTestId('school-student-row').filter({ hasText: 'An' }).first();
+  await row.getByTestId('row-move').click();
+  const panel = page.getByTestId('enroll-panel');
+  await panel.getByTestId('enroll-target').selectOption({ label: '4B' });
+  await expect(panel.getByTestId('enroll-left')).toContainText('Chuyển đi');
+  await expect(panel.getByTestId('enroll-new')).toContainText('+ Mới từ');
+  await panel.getByTestId('enroll-save').click();
+  await expect(page.getByText(/chuyển sang 4B/)).toBeVisible();
+  const all = (await qt.get(`/schools/${s.sid}/students`)) as any[];
+  expect(all.find((x) => x.name === 'An').classes).toEqual([b4.id]);
+  await qt.dispose();
 });

@@ -38,6 +38,8 @@ import { RECORD_H } from './records';
 import { JOURNEY_H } from './journey';
 import { OPS2_H } from './dieuhanh';
 import { TEACHER_H } from './teachers';
+import { changeMany, ENROLL_H, moveAt } from './enroll';
+import { activeSql } from '../../../src/core/rosterAt';
 import { SYS2_H, sysLog } from './sysAdmin';
 import { okUrl } from '../../../src/core/workMatch';
 import {
@@ -111,9 +113,12 @@ interface StudentRow {
   parent_contact: string;
   profile: string;
 }
-/** Học sinh đang học lớp `cid` (mốc 12: qua `student_classes`, dòng chưa có `to_at`). */
-const IN_CLASS =
-  'SELECT s.* FROM students s JOIN student_classes k ON k.student_id = s.id WHERE k.class_id = ? AND k.to_at IS NULL';
+/**
+ * Học sinh đang học lớp `cid` lúc này (bản 3.2 D4: cùng điều kiện với `rosterAt`; bảo lưu, ngừng học, chuyển đi
+ * theo ngày hiệu lực thì không còn).
+ */
+const IN_CLASS = () =>
+  `SELECT s.* FROM students s JOIN student_classes k ON k.student_id = s.id WHERE k.class_id = ? AND ${activeSql('k')}`;
 interface LiveRow {
   id: string;
   class_id: string;
@@ -447,22 +452,14 @@ async function enroll(c: Ctx, classId: string, ids: string[], at = now()) {
     want,
   );
   if (have.length !== want.length) throw fail(400, 'student', 'Có học sinh không thuộc trường.');
-  const already = new Set(
-    (
-      await db(c).all<{ student_id: string }>(
-        'SELECT student_id FROM student_classes WHERE class_id = ? AND to_at IS NULL',
-        [classId],
-      )
-    ).map((r) => r.student_id),
+  // Bản 3.2 D3: dòng xếp lớp có trạng thái và ngày hiệu lực (`enroll.ts`).
+  return changeMany(
+    db(c),
+    want.map((studentId) => ({ studentId, classId })),
+    'active',
+    at,
+    null,
   );
-  const add = want.filter((id) => !already.has(id));
-  await db(c).batch(
-    add.map((id) => ({
-      sql: 'INSERT INTO student_classes (student_id, class_id, from_at) VALUES (?, ?, ?)',
-      params: [id, classId, at],
-    })),
-  );
-  return add.length;
 }
 
 /** JSON của một cột hồ sơ (hỏng thì rỗng). */
@@ -1047,7 +1044,7 @@ const BASE_H: Record<string, Handler> = {
   /** Mọi lớp của trường (Vận hành, bảng 12.4 "Xem mọi lớp"). */
   classes: async (c) => {
     const rows = await db(c).all<ClassRow & { students: number }>(
-      `SELECT c.*, (SELECT count(*) FROM student_classes k WHERE k.class_id = c.id AND k.to_at IS NULL)
+      `SELECT c.*, (SELECT count(*) FROM student_classes k WHERE k.class_id = c.id AND ${activeSql('k')})
        AS students FROM classes c ORDER BY c.status, c.name`,
     );
     const branches = await db(c).all<{
@@ -1163,7 +1160,7 @@ const BASE_H: Record<string, Handler> = {
 
   students: async (c) => {
     const cls = await classOf(c, c.params.cid);
-    const rows = await db(c).all<StudentRow>(`${IN_CLASS} ORDER BY k.from_at, s.rowid`, [cls.id]);
+    const rows = await db(c).all<StudentRow>(`${IN_CLASS()} ORDER BY k.from_at, s.rowid`, [cls.id]);
     return {
       classId: cls.id,
       className: cls.name,
@@ -1227,7 +1224,7 @@ const BASE_H: Record<string, Handler> = {
   classPins: async (c) => {
     const cls = await classOf(c, c.params.cid);
     const want = Array.isArray(c.body.studentIds) ? c.body.studentIds.map((v) => str(v)) : null;
-    const rows = await db(c).all<StudentRow>(`${IN_CLASS} ORDER BY k.from_at, s.rowid`, [cls.id]);
+    const rows = await db(c).all<StudentRow>(`${IN_CLASS()} ORDER BY k.from_at, s.rowid`, [cls.id]);
     const pick = want ? rows.filter((r) => want.includes(r.id)) : rows;
     const made = await newPins(pick.map((s) => ({ id: s.id, name: s.display_name })));
     await db(c).batch(
@@ -1244,12 +1241,18 @@ const BASE_H: Record<string, Handler> = {
 
   /** Hồ sơ học sinh của trường (Vận hành): mọi học sinh, kèm các lớp đang học. */
   schoolStudents: async (c) => {
-    const rows = await db(c).all<StudentRow>(
-      "SELECT * FROM students WHERE status = 'active' ORDER BY display_name",
+    // Bản 3.2 D3: em ngừng học vẫn có hồ sơ (không xóa); lớp kèm trạng thái lúc này (đang học / bảo lưu).
+    const rows = await db(c).all<StudentRow>('SELECT * FROM students ORDER BY display_name');
+    const t = now();
+    const links = await db(c).all<{ student_id: string; class_id: string; status: string }>(
+      `SELECT student_id, class_id, status FROM student_classes k
+       WHERE k.from_at <= ${t} AND (k.to_at IS NULL OR k.to_at > ${t}) AND k.status != 'stopped'`,
     );
-    const links = await db(c).all<{ student_id: string; class_id: string }>(
-      'SELECT student_id, class_id FROM student_classes WHERE to_at IS NULL',
-    );
+    const pendingIn = await db(c).all<{
+      student_id: string;
+      to_class: string;
+      effective_date: string;
+    }>("SELECT student_id, to_class, effective_date FROM class_transfers WHERE status = 'pending'");
     // Số liệu nhanh cho bảng học sinh (phiên 47): chuyên cần, điểm TB (thang 10), số ghi chú.
     const att = await db(c).all<{ student_id: string; came: number; n: number }>(
       `SELECT student_id, SUM(CASE WHEN state IN ('present', 'late') THEN 1 ELSE 0 END) AS came,
@@ -1271,6 +1274,13 @@ const BASE_H: Record<string, Handler> = {
         name: s.display_name,
         birth: jsonOf(s.profile).birth ?? '',
         classes: links.filter((l) => l.student_id === s.id).map((l) => l.class_id),
+        classStatus: Object.fromEntries(
+          links.filter((l) => l.student_id === s.id).map((l) => [l.class_id, l.status]),
+        ),
+        status: s.status,
+        pending: pendingIn
+          .filter((x) => x.student_id === s.id)
+          .map((x) => ({ toClass: x.to_class, date: x.effective_date })),
         locked: s.pin_locked_until > now(),
         attRate: a?.n ? Math.round((a.came / a.n) * 100) : null,
         sessions: a?.n ?? 0,
@@ -1343,15 +1353,6 @@ const BASE_H: Record<string, Handler> = {
       'UPDATE students SET display_name = ?, profile = ?, parent_contact = ? WHERE id = ?',
       [name, JSON.stringify(profile), JSON.stringify(contact), st.id],
     );
-    return { ok: true };
-  },
-
-  studentDelete: async (c) => {
-    const st = await studentOf(c);
-    await db(c).batch([
-      { sql: 'DELETE FROM student_classes WHERE student_id = ?', params: [st.id] },
-      { sql: 'DELETE FROM students WHERE id = ?', params: [st.id] },
-    ]);
     return { ok: true };
   },
 
@@ -1429,7 +1430,7 @@ const BASE_H: Record<string, Handler> = {
     const active = new Set(
       (
         await db(c).all<{ student_id: string; class_id: string }>(
-          'SELECT student_id, class_id FROM student_classes WHERE to_at IS NULL',
+          `SELECT student_id, class_id FROM student_classes k WHERE ${activeSql('k')}`,
         )
       ).map((l) => `${l.student_id}|${l.class_id}`),
     );
@@ -1458,13 +1459,12 @@ const BASE_H: Record<string, Handler> = {
     const from = await classOf(c, str(c.body.from, 64));
     const to = await classOf(c, str(c.body.to, 64));
     if (to.status !== 'open') throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
-    const at = now();
-    const n = await db(c).run(
-      'UPDATE student_classes SET to_at = ? WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
-      [at, st.id, from.id],
+    const inFrom = await db(c).first(
+      'SELECT 1 FROM student_classes WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
+      [st.id, from.id],
     );
-    if (!n) throw fail(409, 'class', 'Học sinh không học lớp này.');
-    await enroll(c, to.id, [st.id], at);
+    if (!inFrom) throw fail(409, 'class', 'Học sinh không học lớp này.');
+    await moveAt(db(c), st.id, from.id, to.id, now());
     return { ok: true };
   },
 
@@ -1482,13 +1482,14 @@ const BASE_H: Record<string, Handler> = {
     const at = now();
     const moved: string[] = [];
     for (const id of ids) {
-      const n = await db(c).run(
-        'UPDATE student_classes SET to_at = ? WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
-        [at, id, from.id],
+      const inFrom = await db(c).first(
+        'SELECT 1 FROM student_classes WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
+        [id, from.id],
       );
-      if (n) moved.push(id);
+      if (!inFrom) continue;
+      await moveAt(db(c), id, from.id, to.id, at);
+      moved.push(id);
     }
-    if (moved.length) await enroll(c, to.id, moved, at);
     return { ok: true, moved: moved.length };
   },
 
@@ -1498,10 +1499,7 @@ const BASE_H: Record<string, Handler> = {
     const cls = await classOf(c, str(c.body.classId, 64));
     if (cls.status !== 'open') throw fail(409, 'archived', 'Lớp đã lưu trữ: chỉ xem.');
     if (c.body.leave === true) {
-      await db(c).run(
-        'UPDATE student_classes SET to_at = ? WHERE student_id = ? AND class_id = ? AND to_at IS NULL',
-        [now(), st.id, cls.id],
-      );
+      await changeMany(db(c), [{ studentId: st.id, classId: cls.id }], null, now(), null);
       return { ok: true };
     }
     await enroll(c, cls.id, [st.id]);
@@ -1776,6 +1774,7 @@ const H: Record<string, Handler> = {
   ...JOURNEY_H,
   ...OPS2_H,
   ...TEACHER_H,
+  ...ENROLL_H,
   ...SYS2_H,
 };
 
@@ -1830,9 +1829,13 @@ async function rosterOf(store: SchoolStore, ses: SessionRow): Promise<StudentRow
     [ses.id],
   );
   if (own.length || !ses.class_id) return own;
-  return store.all<StudentRow>(`${IN_CLASS} AND s.status = 'active' ORDER BY k.from_at, s.rowid`, [
-    ses.class_id,
-  ]);
+  // Bản 3.2 D4: danh sách lớp theo ngày của buổi (chuyển lớp, bảo lưu có ngày hiệu lực).
+  const t = ses.scheduled_at ?? ses.started_at ?? now();
+  return store.all<StudentRow>(
+    `SELECT s.* FROM students s JOIN student_classes k ON k.student_id = s.id WHERE k.class_id = ?
+     AND ${activeSql('k', t)} ORDER BY k.from_at, s.rowid`,
+    [ses.class_id],
+  );
 }
 
 /** Kết thúc buổi đang dạy của lớp (xóa, lưu trữ lớp). */

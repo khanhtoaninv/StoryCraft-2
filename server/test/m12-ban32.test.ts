@@ -307,3 +307,97 @@ describe('đợt 3 · kho giáo trình Level › Unit › Lesson, set con trỏ 
     expect((await hv.get(`/curricula/${cu.id}/classes`)).status).toBe(200);
   });
 });
+
+describe('đợt 4 · xếp lớp ở mục Học sinh (D3, D4)', () => {
+  const day = (n: number) => {
+    const d = new Date(Date.now() + n * 86_400_000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  it('gán hai lớp; chuyển lớp hẹn ngày tương lai: hôm nay vẫn ở lớp cũ; bảo lưu một lớp; ngừng học tất cả giữ hồ sơ', async () => {
+    const ops = await login(srv, A().users.ops);
+    const k2 = (await ops.post(`/schools/${A().id}/classes`, { name: 'CLB Nói' })).data
+      .id as string;
+    const k3 = (await ops.post(`/schools/${A().id}/classes`, { name: '3B mới' })).data.id as string;
+    const [s1, s2] = A().students;
+    // Gán thêm lớp không làm mất lớp cũ.
+    const en = await ops.post(`/schools/${A().id}/enroll`, {
+      studentIds: [s1.id, s2.id],
+      classId: k2,
+    });
+    expect(en.data.added).toBe(2);
+    let all = (await ops.get(`/schools/${A().id}/students`)).data as {
+      id: string;
+      classes: string[];
+      classStatus: Record<string, string>;
+      status: string;
+    }[];
+    expect(all.find((x) => x.id === s1.id)!.classes.sort()).toEqual([A().classId, k2].sort());
+    // Chuyển s2 từ lớp gốc sang 3B mới từ ngày mai (Vận hành đăng ký: hiệu lực ngay theo ngày).
+    const tr = await ops.post(`/schools/${A().id}/classes/${A().classId}/transfers`, {
+      studentId: s2.id,
+      toClass: k3,
+      date: day(1),
+    });
+    expect(tr.data.status).toBe('approved');
+    all = (await ops.get(`/schools/${A().id}/students`)).data;
+    expect(all.find((x) => x.id === s2.id)!.classes).toContain(A().classId);
+    expect(all.find((x) => x.id === s2.id)!.classes).not.toContain(k3);
+    // Bảo lưu s1 ở CLB Nói: lớp gốc không đổi.
+    await ops.post(`/schools/${A().id}/enroll/status`, {
+      studentIds: [s1.id],
+      classId: k2,
+      status: 'paused',
+      reason: 'Ốm',
+    });
+    all = (await ops.get(`/schools/${A().id}/students`)).data;
+    expect(all.find((x) => x.id === s1.id)!.classStatus[k2]).toBe('paused');
+    expect(all.find((x) => x.id === s1.id)!.classStatus[A().classId]).toBe('active');
+    const roster = (await ops.get(`/schools/${A().id}/classes/${k2}/students`)).data.students as {
+      id: string;
+    }[];
+    expect(roster.some((x) => x.id === s1.id)).toBe(false);
+    // Lịch sử xếp lớp có dòng bảo lưu kèm lý do.
+    const hist = (await ops.get(`/schools/${A().id}/students/${s1.id}/history`)).data;
+    expect(
+      hist.rows.some(
+        (r: { status: string; note: string }) => r.status === 'paused' && r.note === 'Ốm',
+      ),
+    ).toBe(true);
+    // Ngừng học tất cả: hồ sơ còn, trạng thái "stopped".
+    await ops.post(`/schools/${A().id}/enroll/status`, {
+      studentIds: [s1.id],
+      classId: 'all',
+      status: 'stopped',
+    });
+    all = (await ops.get(`/schools/${A().id}/students`)).data;
+    expect(all.find((x) => x.id === s1.id)!.status).toBe('stopped');
+    expect(all.find((x) => x.id === s1.id)!.classes).toEqual([]);
+  });
+
+  it('giáo viên đăng ký chuyển lớp thì chờ Vận hành duyệt; không còn đường xóa học sinh', async () => {
+    const gv = await login(srv, A().users.teacher);
+    const ops = await login(srv, A().users.ops);
+    const k = (await ops.post(`/schools/${A().id}/classes`, { name: 'Lớp nhận' })).data
+      .id as string;
+    const st = A().students[2];
+    const r = await gv.post(`/schools/${A().id}/classes/${A().classId}/transfers`, {
+      studentId: st.id,
+      toClass: k,
+    });
+    expect(r.status, r.text).toBe(200);
+    expect(r.data.status).toBe('pending');
+    const pending = (await ops.get(`/schools/${A().id}/transfers`)).data as { id: string }[];
+    expect(pending.some((x) => x.id === r.data.id)).toBe(true);
+    expect(
+      (await gv.post(`/schools/${A().id}/transfers/${r.data.id}`, { approve: true })).status,
+    ).toBe(403);
+    expect(
+      (await ops.post(`/schools/${A().id}/transfers/${r.data.id}`, { approve: true })).data.status,
+    ).toBe('approved');
+    const roster = (await ops.get(`/schools/${A().id}/classes/${k}/students`)).data.students as {
+      id: string;
+    }[];
+    expect(roster.some((x) => x.id === st.id)).toBe(true);
+    expect((await ops.call('DELETE', `/schools/${A().id}/students/${st.id}`)).status).toBe(405);
+  });
+});

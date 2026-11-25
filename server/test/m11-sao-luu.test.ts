@@ -148,10 +148,17 @@ describe('sao lưu, khôi phục một trường', () => {
   it('làm hỏng → khôi phục → dữ liệu trùng khớp; trường B không bị chạm; có dòng access_log', async () => {
     const qt = await login(srv, A.users.ops);
     const gv = await login(srv, A.users.teacher);
-    // Làm hỏng: xóa học sinh, đổi tên lớp, thêm học sinh lạ, xóa tệp của lớp (cả tệp R2).
-    expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[1].id}`)).status).toBe(
-      200,
-    );
+    // Làm hỏng: cho một em ngừng học (bản 3.2: không xóa học sinh), đổi tên lớp, thêm học sinh lạ, xóa tệp của
+    // lớp (cả tệp R2).
+    expect(
+      (
+        await qt.post(`/schools/${A.id}/enroll/status`, {
+          studentIds: [A.students[1].id],
+          classId: 'all',
+          status: 'stopped',
+        })
+      ).status,
+    ).toBe(200);
     expect(
       (await qt.call('PATCH', `/schools/${A.id}/classes/${A.classId}`, { name: '3A hỏng' })).status,
     ).toBe(200);
@@ -181,10 +188,9 @@ describe('sao lưu, khôi phục một trường', () => {
     expect(await snap(A)).toEqual(original);
     expect(await snap(B)).toEqual(otherBefore);
 
-    // Nhật ký: giữ dòng cũ (xóa học sinh lúc làm hỏng) và có dòng khôi phục.
+    // Nhật ký: giữ dòng cũ và có dòng khôi phục.
     const log = (await qt.get(`/schools/${A.id}/access-log`)).data as any[];
     expect(log.find((x) => x.action === 'restore')?.target).toEqual({ kind: 'school', id: A.id });
-    expect(log.some((x) => x.action === 'studentDelete')).toBe(true);
     // Mở lại ghi; mở buổi mới, học sinh vào bằng mã buổi được.
     expect((await sys.get('/schools')).data.find((s: any) => s.id === A.id).status).toBe('active');
     const code = await openLive(gv, A.id, A.classId);

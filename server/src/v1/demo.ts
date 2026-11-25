@@ -4,6 +4,7 @@
 // (điểm danh, điểm, kết quả) ghi thẳng vào kho trường vì chưa có đường API cho các bảng đó.
 // Chỉ có khi chạy trên máy (`DEV_TOOLS=1`). Tài khoản demo đều có đuôi `@demo.local`; mật khẩu `matkhau123`.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về từ API nội bộ */
+import { activeSql } from '../../../src/core/rosterAt';
 import sample from '../../../docs/vi-du/course-mau.json';
 import { localDate } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
@@ -383,7 +384,7 @@ async function step5(env: V1Env) {
     if (skipLast[k.name]) past.pop();
     const stu = await store.all<{ id: string }>(
       `SELECT s.id FROM students s JOIN student_classes sc ON sc.student_id = s.id
-       WHERE sc.class_id = ? AND sc.to_at IS NULL AND s.status = 'active' ORDER BY s.id`,
+       WHERE sc.class_id = ? AND ${activeSql('sc')} AND s.status = 'active' ORDER BY s.id`,
       [k.id],
     );
     for (let n = 0; n < past.length; n++) {
