@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành 3.0 (vai trò, thư viện, lớp, buổi, báo cáo, phụ đạo, quyết định đã chốt): `docs/MO-HINH-VAN-HANH.md` (bản chụp Claude Doc rev 25; `SPEC.md` thắng khi lệch).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.21` (sửa 3 ca đỏ khi chạy cả bộ `0.12.20`: ô chủ nhiệm khóa tới khi lớp tải xong, hạn `expect` 10 s, ca ảnh chờ tải; **chưa chạy lại cả bộ**). `0.12.20`: (sửa 3 ca chập chờn, duyệt SPEC; chạy lặp 40 lần 4 ca: đạt 40/40; chưa chạy lại cả bộ). `0.12.19`: sửa 3 ca e2e đỏ của `0.12.18`. **Test `0.12.19` (phiên 47):** đơn vị 794/794, máy chủ 120/120, e2e 700 đạt / 1 đỏ chập chờn / 1 bỏ qua (`m11-quan-tri` "thêm khối, thêm lớp" chờ bảng lớp 5 s sau nạp lại; chạy riêng 4/4 đạt, đã nới hạn 15 s). Trước đó `0.12.15` đã test (786/786, 118/118, 675/676).
+- **Phiên bản app:** `0.12.21`. **Test `0.12.21` (phiên 47):** e2e 701 đạt / 0 đỏ / 1 bỏ qua (cả bộ); đơn vị 794/794 và máy chủ 120/120 (chạy ở `0.12.20`, `0.12.21` chỉ đổi `SchoolAdmin.tsx` và ca e2e). Hạn `expect` e2e nay 10 s. Trước đó `0.12.15` đã test (786/786, 118/118, 675/676).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** kế hoạch bản 2 (`docs/DE-XUAT-KE-HOACH-MOC-12.md`, 8 đợt), **đã code đủ 8 đợt**. `SPEC.md` bản 3.0, `KIEN-TRUC.md` mục 12.
 - **Việc gần nhất (phiên 47):** `0.12.17` code 9 đợt S0–S5 (`docs/DE-XUAT-SUA-UX-BON-VAI.md`); `0.12.18` sửa ca e2e theo luồng mới và 3 lỗi thật (`#/hoc-sinh` bị nhầm `#/hoc`; đếm "lời mời chờ"; câu nhật ký), cộng `libRunning` đọc song song, báo tài khoản trước khi vẽ lại, ca demo bước 5 theo giờ. Chi tiết `LICH-SU.md` "Đợt 0.12.18", "Đợt 0.12.17".
 
 ## Việc dở dang (bước kế tiếp)
-0. Phiên 47 đã gộp `main` ở `0.12.19`. Việc kế: đi tay diễn tập (demo bước 6, thẻ "Hướng dẫn diễn tập"), chấm lại 4 vai (GV ≥ 7.5, ĐH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0). Ca chập chờn đã tìm ra nguyên nhân và sửa (`LICH-SU.md` "Đợt 0.12.20"); theo dõi nếu còn đỏ khi chạy cả bộ.
+0. Phiên 47 đã gộp `main` ở `0.12.21`; SPEC §15, §16.0, §9.2 đã duyệt và áp. Việc kế: đi tay diễn tập (demo bước 6, thẻ "Hướng dẫn diễn tập"), chấm lại 4 vai (GV ≥ 7.5, ĐH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0). Ca chập chờn do máy chủ thử chậm khi chạy song song đã xử lý (`LICH-SU.md` "Đợt 0.12.20", "Đợt 0.12.21"); theo dõi nếu còn đỏ.
 1. Test `0.12.10` đã chạy (xem trên). Còn theo dõi ca đơn vị đỏ một lần chưa rõ tên; ca `m12-giao-trinh` lần đỏ 30 s ở dòng 39 chưa tái hiện.
 2. Người dùng kiểm tay theo `docs/KIEM-TAY-MOC-12.md`, rồi duyệt mốc 12.
 3. Tự quyết đợt 1–8 chờ duyệt khi duyệt mốc (`LICH-SU.md` các mục "Đợt 0.12.1"–"Đợt 0.12.8"), gồm T4 làm khác (lệnh chuyển chéo kho chạy theo lệnh Admin, không tự chạy).
