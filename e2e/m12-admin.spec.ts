@@ -19,6 +19,7 @@ test('KB4.1 tạo trường kèm email Điều hành → lời mời chờ', asy
   await page.getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByTestId('sys-school').filter({ hasText: tag })).toContainText(
     '1 lời mời chờ',
+    { timeout: 20_000 },
   );
 });
 

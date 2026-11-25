@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.21: sửa 3 ca đỏ khi chạy cả bộ 0.12.20 (phiên 47, 25/11/2026; ĐÃ CODE)
+- Chạy `0.12.20`: đơn vị 794/794, máy chủ 120/120, e2e 698 đạt / 3 đỏ (`m11-mat-mang` ảnh, `m12-admin` KB4.1, `m12-lop-hoc-sinh` đổi chủ nhiệm).
+- **Lỗi thật:** `SchoolAdmin.tsx` ô "Giáo viên chủ nhiệm" chọn được khi dữ liệu lớp chưa tải xong, nên hộp hỏi thiếu cảnh báo "giáo viên cũ mất quyền ngay"; nay khóa tới khi lớp tải xong.
+- **Ca kiểm:** ảnh dùng `expect.poll` chờ tải xong (trước kiểm ngay); KB4.1 chờ danh sách trường 20 s; `playwright.config.ts` đặt hạn `expect` 10 s (mặc định 5 s) vì chạy song song làm máy chủ thử chậm (chạy lặp 24 ca với 4 worker còn 3 ca đỏ do hạn 5 s: không có `where` / đếm sai).
+- Phiên bản `0.12.21`. Lịch sử: 25/11/2026 · phiên 47 · sửa ca đỏ chạy cả bộ · `0.12.21`.
+
 ## Đợt 0.12.20: duyệt SPEC và sửa các ca chập chờn (phiên 47, 25/11/2026; lệnh "Duyệt spec và tự check các ca chập chờn"; ĐÃ CODE)
 - **SPEC (người dùng duyệt):** đã áp vào `docs/SPEC.md` §15 "Admin chi tiết", §16.0 "Lesson nhiều buổi" và câu ghi sổ bù (không cấp mã vào buổi), §9.2 mục 14 "Sắp có"; tiêu đề ghi "bổ sung 25/11/2026". Số mục thật là §16.0 (đề nghị cũ ghi nhầm §11).
 - **Chạy lặp 10 lần × 4 ca, 4 worker:** tái hiện được 3 ca, nguyên nhân:

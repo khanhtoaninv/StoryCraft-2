@@ -174,9 +174,9 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
   await expect(page.getByTestId('topbar')).toBeVisible();
   const img = page.locator('[data-testid="canvas"] img[src*="/api/v1/lib/assets/"]').first();
   await expect(img).toBeVisible();
-  expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(
-    true,
-  );
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
   // Xuất: tệp tự đủ (data:), không còn r2:.
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
   const wait = page.waitForEvent('download');

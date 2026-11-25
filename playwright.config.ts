@@ -9,6 +9,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: [['list']],
+  // Bộ chạy song song làm máy chủ thử chậm: hạn chờ mỗi `expect` 10 s (mặc định 5 s) để bớt ca chập chờn.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:4173',
     launchOptions: { executablePath, args: ['--no-sandbox'] },

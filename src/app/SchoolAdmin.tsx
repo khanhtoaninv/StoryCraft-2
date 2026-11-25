@@ -1109,7 +1109,7 @@ export function ClassAdmin({
                 className="ui-input"
                 aria-label="Giáo viên chủ nhiệm"
                 value={cls?.homeroomId ?? ''}
-                disabled={archived}
+                disabled={archived || !cls}
                 onChange={(e) => void setHomeroom(e.target.value)}
               >
                 <option value="">(Chưa có chủ nhiệm)</option>
