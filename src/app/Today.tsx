@@ -22,7 +22,7 @@ import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { teach } from './KhoBai';
-import { Qr } from './PrintCards';
+import { Qr } from './QrCode';
 import { startAndTeach } from './TeachShell';
 import { Badge, SoonList, Stat, Stats } from './OpsKit';
 

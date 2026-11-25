@@ -53,7 +53,7 @@ describe('bảng 12.4 ↔ can.ts', () => {
   });
 
   it('quyền thêm theo 12.6b (B7)', () => {
-    for (const a of ['consent.status', 'students.read', 'students.pin'] as const) {
+    for (const a of ['consent.status', 'students.read'] as const) {
       expect(EXTRA[a].ops, a).toBe('T');
       expect(EXTRA[a].teacher, a).toBe('LB');
       expect(EXTRA[a].admin, a).toBe('none');
@@ -85,7 +85,9 @@ describe('can() theo phạm vi', () => {
     expect(can(teacher, 'session.teach', { classId: 'c1' })).toBe(true);
     expect(can(teacher, 'session.teach', { classId: 'c5' })).toBe(true);
     expect(can(teacher, 'session.teach', { classId: 'c2' })).toBe(false);
-    expect(can(teacher, 'students.pin', { classId: 'c2' })).toBe(false);
+    expect(can(teacher, 'students.read', { classId: 'c2' })).toBe(false);
+    // Bản 3.2 D11: không còn quyền PIN học sinh.
+    expect('students.pin' in EXTRA).toBe(false);
     // Đề cử phụ đạo chỉ L, không B.
     expect(can(teacher, 'remedial.nominate', { classId: 'c1' })).toBe(true);
     expect(can(teacher, 'remedial.nominate', { classId: 'c5' })).toBe(false);

@@ -20,6 +20,7 @@ import sch0008 from '../migrations/sch/0008_ux_bon_vai.sql';
 import sch0009 from '../migrations/sch/0009_xep_lop.sql';
 import sch0010 from '../migrations/sch/0010_tien_do.sql';
 import sch0011 from '../migrations/sch/0011_chuan_bi.sql';
+import sch0012 from '../migrations/sch/0012_diem_danh.sql';
 
 export interface Migration {
   id: string;
@@ -49,6 +50,7 @@ export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0009_xep_lop', sql: sch0009 },
   { id: '0010_tien_do', sql: sch0010 },
   { id: '0011_chuan_bi', sql: sch0011 },
+  { id: '0012_diem_danh', sql: sch0012 },
 ];
 
 export const MIGRATIONS_TABLE =

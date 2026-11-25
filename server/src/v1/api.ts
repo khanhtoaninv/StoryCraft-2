@@ -16,7 +16,7 @@ import { can, type Principal, type SchoolRole } from '../can';
 import type { CourseLock } from '../courseLock';
 import { migrateD1, SYS_MIGRATIONS } from '../migrate';
 import { schoolDb, type SchoolDb, type SchoolStore, type Stmt } from '../schoolDb';
-import { hashSecret, PIN_ITER, randomHex, randomPin, sha256, verifySecret } from '../secret';
+import { hashSecret, randomHex, sha256, verifySecret } from '../secret';
 import {
   clearCookie,
   fail,
@@ -328,13 +328,12 @@ async function liveOf(store: SchoolStore, classId: string): Promise<LiveRow | nu
 const liveOut = (s: LiveRow | SessionRow | null) =>
   s ? { sessionId: s.id, startedAt: s.started_at, joinCode: s.join_code } : null;
 
+/**
+ * Bản 3.2 D11: học sinh không có PIN (không đăng nhập; vào buổi Live bằng mã buổi + chọn tên). Hồ sơ mới ghi
+ * `pin_hash` rỗng (cột giữ tới khi dọn bảng); `pin` trả về rỗng.
+ */
 async function newPins(names: { id: string; name: string }[]) {
-  return Promise.all(
-    names.map(async (s) => {
-      const pin = randomPin();
-      return { ...s, pin, hash: await hashSecret(pin, PIN_ITER) };
-    }),
-  );
+  return names.map((s) => ({ ...s, pin: '', hash: '' }));
 }
 
 export async function createInvites(c: Ctx, schoolId: string, rows: StaffRow[]) {
@@ -1221,25 +1220,6 @@ const BASE_H: Record<string, Handler> = {
     };
   },
 
-  // In lại thẻ: PIN chỉ lưu dạng băm, nên in lại là đặt PIN mới cho các học sinh được chọn.
-  classPins: async (c) => {
-    const cls = await classOf(c, c.params.cid);
-    const want = Array.isArray(c.body.studentIds) ? c.body.studentIds.map((v) => str(v)) : null;
-    const rows = await db(c).all<StudentRow>(`${IN_CLASS()} ORDER BY k.from_at, s.rowid`, [cls.id]);
-    const pick = want ? rows.filter((r) => want.includes(r.id)) : rows;
-    const made = await newPins(pick.map((s) => ({ id: s.id, name: s.display_name })));
-    await db(c).batch(
-      made.map((s) => ({
-        sql: 'UPDATE students SET pin_hash = ?, pin_fail = 0, pin_locked_until = 0 WHERE id = ?',
-        params: [s.hash, s.id],
-      })),
-    );
-    return {
-      className: cls.name,
-      students: made.map(({ id, name, pin }) => ({ id, name, pin })),
-    };
-  },
-
   /** Hồ sơ học sinh của trường (Vận hành): mọi học sinh, kèm các lớp đang học. */
   schoolStudents: async (c) => {
     // Bản 3.2 D3: em ngừng học vẫn có hồ sơ (không xóa); lớp kèm trạng thái lúc này (đang học / bảo lưu).
@@ -1355,17 +1335,6 @@ const BASE_H: Record<string, Handler> = {
       [name, JSON.stringify(profile), JSON.stringify(contact), st.id],
     );
     return { ok: true };
-  },
-
-  // Đặt lại PIN (K3): giáo viên của lớp hoặc Vận hành; mở khóa luôn nếu đang bị khóa. PIN dùng chung mọi lớp.
-  studentPin: async (c) => {
-    const st = await studentOf(c);
-    const [made] = await newPins([{ id: st.id, name: st.display_name }]);
-    await db(c).run(
-      'UPDATE students SET pin_hash = ?, pin_fail = 0, pin_locked_until = 0 WHERE id = ?',
-      [made.hash, st.id],
-    );
-    return { id: st.id, name: st.display_name, pin: made.pin };
   },
 
   /**
@@ -1568,11 +1537,8 @@ const BASE_H: Record<string, Handler> = {
   liveOpen: async (c) => {
     const cls = await classOf(c, c.params.cid);
     const old = await liveOf(db(c), cls.id);
-    if (old?.join_code) return { live: liveOut(old), joinCode: old.join_code };
-    if (old) {
-      const full = await db(c).first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [old.id]);
-      if (full) await endSession(c, full);
-    }
+    // Bản 3.2 D8: buổi trình chiếu đang dạy không có mã: vẫn là buổi đang dạy của lớp.
+    if (old) return { live: liveOut(old), joinCode: old.join_code };
     const whole = wholeClass(c, cls.id);
     const day = localDate(now());
     const today = (
@@ -1592,6 +1558,12 @@ const BASE_H: Record<string, Handler> = {
         [id, cls.id, now()],
       );
       s = (await db(c).first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [id]))!;
+    }
+    // Bản 3.2 D8: chọn chế độ khi bắt đầu một chạm; Live Course / Live Quiz mới có mã vào buổi.
+    const lm = str(c.body.liveMode, 20);
+    if (['present', 'live_course', 'live_quiz'].includes(lm)) {
+      await db(c).run('UPDATE sessions SET live_mode = ? WHERE id = ?', [lm, s.id]);
+      s = { ...s, live_mode: lm } as SessionRow;
     }
     const live = await startSession(c, s);
     return { live: liveOut(live), joinCode: live.join_code };
@@ -1622,8 +1594,9 @@ const BASE_H: Record<string, Handler> = {
   },
 
   /**
-   * Vào buổi: mã buổi + tên + PIN chung trường. Sai 5 lần khóa 1 phút. Vào được thì ghi điểm danh `present`
-   * (hình thức theo buổi; buổi kết hợp lấy theo máy: `mode` gửi lên, mặc định tại lớp).
+   * Vào buổi Live (bản 3.2 D8, D11): mã buổi + chọn tên trong danh sách lớp của ngày buổi; không có PIN. Buổi
+   * Live Course: vào được là điểm danh `present` (hình thức theo buổi; buổi kết hợp lấy theo máy: `mode` gửi
+   * lên, mặc định tại lớp). Live Quiz (máy dùng chung) không tự tick.
    */
   learnJoin: async (c) => {
     const { store, ses, cls, school } = await sessionByCode(c.env, str(c.body.code, 20));
@@ -1631,40 +1604,24 @@ const BASE_H: Record<string, Handler> = {
     const st = (await rosterOf(store, ses)).find((s) => s.id === want);
     if (!st) throw fail(404, 'student', MSG.student);
     const at = now();
-    if (st.pin_locked_until > at)
-      throw fail(423, 'locked', MSG.locked, { until: st.pin_locked_until });
-    const pin = str(c.body.pin, 10);
-    const good = /^\d{4}$/.test(pin) && (await verifySecret(pin, st.pin_hash));
-    if (!good) {
-      const n = st.pin_fail + 1;
-      if (n >= MAX_FAIL) {
-        const until = at + LOCK_MS;
-        await store.run('UPDATE students SET pin_fail = 0, pin_locked_until = ? WHERE id = ?', [
-          until,
-          st.id,
-        ]);
-        throw fail(423, 'locked', MSG.locked, { until });
-      }
-      await store.run('UPDATE students SET pin_fail = ? WHERE id = ?', [n, st.id]);
-      throw fail(401, 'pin', MSG.pin(MAX_FAIL - n), { left: MAX_FAIL - n });
-    }
     const device = c.body.mode === 'remote' ? 'remote' : 'onsite';
     const mode = ses.mode === 'hybrid' ? device : ses.mode;
     const token = `${school.id}.${randomHex(16)}`;
+    const autoTick = (ses as SessionRow & { live_mode?: string }).live_mode !== 'live_quiz';
     await store.batch([
-      {
-        sql: 'UPDATE students SET pin_fail = 0, pin_locked_until = 0 WHERE id = ?',
-        params: [st.id],
-      },
       {
         sql: 'INSERT INTO joins (token_hash, session_id, student_id, at) VALUES (?, ?, ?, ?)',
         params: [await sha256(token), ses.id, st.id, at],
       },
-      {
-        sql: `INSERT INTO attendance (session_id, student_id, state, mode, by, at) VALUES (?, ?, 'present', ?, 'self', ?)
+      ...(autoTick
+        ? [
+            {
+              sql: `INSERT INTO attendance (session_id, student_id, state, mode, by, at) VALUES (?, ?, 'present', ?, 'self', ?)
               ON CONFLICT (session_id, student_id) DO NOTHING`,
-        params: [ses.id, st.id, mode, at],
-      },
+              params: [ses.id, st.id, mode, at],
+            },
+          ]
+        : []),
     ]);
     return {
       token,
@@ -1945,7 +1902,8 @@ async function seed(env: V1Env, second = false) {
             params: [
               `st_${k}${i + 1}`,
               `Học sinh ${label}${i + 1}`,
-              await hashSecret(SEED_PINS[i], PIN_ITER),
+              // Bản 3.2 D11: không có PIN.
+              '',
             ],
           },
           {

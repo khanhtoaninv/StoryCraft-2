@@ -305,16 +305,21 @@ export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
         .map((i) => ({ branch: i.branch, ref: i.ref })),
     });
   }
-  let code = randomJoinCode();
-  for (let i = 0; ; i++) {
-    const r = await c.env.SYS.prepare(
-      'INSERT OR IGNORE INTO join_codes (code, school_id, class_id, session_id) VALUES (?, ?, ?, ?)',
-    )
-      .bind(code, c.school!.id, s.class_id ?? '', s.id)
-      .run();
-    if (r.meta.changes) break;
-    if (i > 20) throw fail(500, 'code', 'Không tạo được mã buổi. Thử lại.');
+  // Bản 3.2 D8: chỉ buổi Live (Live Course / Live Quiz) có mã vào buổi; buổi trình chiếu không phát sinh mã.
+  const liveMode = (s as SessionRow & { live_mode?: string }).live_mode ?? 'present';
+  let code: string | null = null;
+  if (liveMode !== 'present') {
     code = randomJoinCode();
+    for (let i = 0; ; i++) {
+      const r = await c.env.SYS.prepare(
+        'INSERT OR IGNORE INTO join_codes (code, school_id, class_id, session_id) VALUES (?, ?, ?, ?)',
+      )
+        .bind(code, c.school!.id, s.class_id ?? '', s.id)
+        .run();
+      if (r.meta.changes) break;
+      if (i > 20) throw fail(500, 'code', 'Không tạo được mã buổi. Thử lại.');
+      code = randomJoinCode();
+    }
   }
   const at = now();
   await store.run(

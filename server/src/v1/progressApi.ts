@@ -67,6 +67,48 @@ export const PROGRESS_H: Record<string, Handler> = {
     return { ok: true };
   },
 
+  /**
+   * Sau buổi (bản 3.2 đợt 7): nhận xét chung của buổi; "Lưu nháp" (`close: false`) hoặc "Chốt buổi" (`close:
+   * true`, ghi `closed_at`). Buổi đang / đã dạy.
+   */
+  sessionSummary: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status !== 'live' && s.status !== 'done')
+      throw fail(409, 'status', 'Chỉ ghi nhận xét cho buổi đang dạy hoặc đã dạy.');
+    const close = c.body.close === true;
+    await c.db!.run('UPDATE sessions SET summary = ?, closed_at = ? WHERE id = ?', [
+      str(c.body.text, 4000).trim() || null,
+      close ? now() : null,
+      s.id,
+    ]);
+    return { ok: true, closed: close };
+  },
+  sessionSummaryGet: async (c) => {
+    const s = await sessionIn(c);
+    const r = await c.db!.first<{ summary: string | null; closed_at: number | null }>(
+      'SELECT summary, closed_at FROM sessions WHERE id = ?',
+      [s.id],
+    );
+    const items = await c.db!.all<{ grp: string; n: number }>(
+      'SELECT grp, count(*) AS n FROM session_items WHERE session_id = ? GROUP BY grp',
+      [s.id],
+    );
+    const works = await c.db!.first<{ n: number }>(
+      'SELECT count(*) AS n FROM student_works WHERE session_id = ?',
+      [s.id],
+    );
+    return {
+      summary: r?.summary ?? '',
+      closedAt: r?.closed_at ?? null,
+      // "Bài đã dạy" theo 3 nhóm (số mục; số bài đã chữa = số sản phẩm học sinh của buổi).
+      taught: {
+        curriculum: items.find((x) => x.grp === 'curriculum')?.n ?? 0,
+        library: items.find((x) => x.grp === 'library')?.n ?? 0,
+        student: works?.n ?? 0,
+      },
+    };
+  },
+
   /** Tiến độ một buổi (để màn chuẩn bị / sau buổi hiện ô "Đã dạy xong lesson chính"). */
   sessionLessonsGet: async (c) => {
     const s = await sessionIn(c);

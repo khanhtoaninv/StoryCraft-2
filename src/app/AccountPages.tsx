@@ -11,7 +11,6 @@ import { Stat, Stats } from './OpsKit';
 import { go, homeOf, type AccountRoute } from './accountRoutes';
 import { Today } from './Today';
 import { MyClasses } from './MyClasses';
-import { PrintCards } from './PrintCards';
 import { SchoolAdmin } from './SchoolAdmin';
 import { ClassPage } from './ClassHub';
 import { MyStudents, StudentProfile } from './StudentProfile';
@@ -55,7 +54,14 @@ export function AccountPages({ route }: { route: AccountRoute }) {
     case 'today':
       return <Today />;
     case 'cards':
-      return <PrintCards />;
+      return (
+        <Shell title="In thẻ đăng nhập">
+          <p className="acc-msg" role="status">
+            Bản 3.2: học sinh không có tài khoản, không có PIN, không in thẻ đăng nhập. Học sinh vào
+            buổi Live bằng mã buổi và chọn tên.
+          </p>
+        </Shell>
+      );
     case 'kho':
       return <KhoBai />;
     case 'review':

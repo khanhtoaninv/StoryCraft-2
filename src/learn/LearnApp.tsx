@@ -1,6 +1,6 @@
-// Màn học sinh vào buổi (mốc 11 đợt 4, mốc 12 đợt 6; KIEN-TRUC 12.3): mã buổi 6 số (trên màn hình giáo viên,
-// hoặc quét QR của màn đó) → chọn tên hoặc quét thẻ (QR thẻ chứa trường + mã học sinh, P6) → PIN 4 số chung
-// toàn trường. Chỉ vào được khi buổi đang dạy; buổi kết thúc là phiên hết. Máy dùng chung có nút "Đổi người".
+// Màn học sinh vào buổi (mốc 11 đợt 4, mốc 12 đợt 6; bản 3.2 D8, D11): mã buổi 6 số của buổi Live (trên màn
+// hình giáo viên, hoặc quét QR của màn đó) → chọn tên → xác nhận "Vào buổi". Không có PIN, không có thẻ đăng
+// nhập (link thẻ cũ vẫn đọc được để chọn sẵn tên). Chỉ vào được khi buổi đang dạy; buổi kết thúc là phiên hết. Máy dùng chung có nút "Đổi người".
 // Không tải mã trình soạn (KIEN-TRUC 3).
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type ApiResult } from '../core/apiClient';
@@ -62,7 +62,6 @@ export function LearnApp() {
     return j ? { k: 'in', joined: j } : { k: 'code' };
   });
   const [code, setCode] = useState('');
-  const [pin, setPin] = useState('');
   /** Thẻ đã quét trước khi có mã buổi (mở link của thẻ): nhập mã buổi xong thì vào thẳng bước PIN. */
   const [card, setCard] = useState<LearnLink | null>(cardInHash);
   const [msg, setMsg] = useState<string | null>(() => (cardInHash() ? CARD_READ : null));
@@ -117,10 +116,8 @@ export function LearnApp() {
     const r = await api<Joined>('POST', '/hoc/vao', {
       code: step.code,
       student: step.who.id,
-      pin,
     });
     setBusy(false);
-    setPin('');
     if (!r.ok) return setMsg(r.message);
     setMsg(null);
     setCard(null);
@@ -131,7 +128,6 @@ export function LearnApp() {
   const leave = useCallback((message: string | null = null) => {
     saveJoined(null);
     setCode('');
-    setPin('');
     setCard(null);
     setMsg(message);
     history.replaceState(null, '', '#/hoc');
@@ -227,7 +223,7 @@ export function LearnApp() {
             {step.roster.className ? `Lớp ${step.roster.className} · ` : ''}
             {step.roster.schoolName}
           </p>
-          <p>Chọn tên của em, hoặc quét thẻ:</p>
+          <p>Chọn tên của em:</p>
           <div className="learn__names" data-testid="learn-names">
             {step.roster.students.map((s) => (
               <button
@@ -244,16 +240,6 @@ export function LearnApp() {
             ))}
           </div>
           <div className="learn__row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              onClick={() => {
-                setMsg(null);
-                setStep({ k: 'scan', for: 'card', code: step.code, roster: step.roster });
-              }}
-            >
-              Quét thẻ
-            </button>
             <button type="button" className="ui-btn ui-btn--line" onClick={() => leave()}>
               Đổi mã buổi
             </button>
@@ -266,19 +252,7 @@ export function LearnApp() {
             {step.who.name}
             {step.roster.className ? ` · lớp ${step.roster.className}` : ''}
           </p>
-          <label className="learn__label">
-            PIN (4 số)
-            <input
-              className="learn__input"
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              autoFocus
-              value={pin}
-              aria-label="PIN"
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-            />
-          </label>
+          <p>Đúng là em? Bấm "Vào buổi".</p>
           <div className="learn__row">
             <button
               type="button"
@@ -287,11 +261,7 @@ export function LearnApp() {
             >
               Không phải em
             </button>
-            <button
-              type="submit"
-              className="ui-btn ui-btn--primary"
-              disabled={busy || pin.length !== 4}
-            >
+            <button type="submit" className="ui-btn ui-btn--primary" autoFocus disabled={busy}>
               Vào buổi
             </button>
           </div>

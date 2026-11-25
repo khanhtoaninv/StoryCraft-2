@@ -8,7 +8,6 @@ import { activeSql } from '../../../src/core/rosterAt';
 import sample from '../../../docs/vi-du/course-mau.json';
 import { localDate } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
-import { hashSecret, PIN_ITER } from '../secret';
 import { createSchool, handleV1, SEED_PASSWORD, upsertUser, type V1Env } from './api';
 
 const DAY = 86_400_000;
@@ -252,20 +251,14 @@ async function step3(env: V1Env) {
     .bind(`%${DEMO_DOMAIN}`)
     .all<{ id: string; email: string }>();
   const idOf = (w: Who) => users.results.find((u) => u.email === PEOPLE[w].email)!.id;
-  const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
   for (const k of CLASSES) {
     const made = await ops.post(`${S}/classes`, {
       name: k.name,
       gradeId: grades[k.grade],
       homeroomId: idOf(k.teacher),
     });
-    const r = await ops.post(`${S}/classes/${made.id}/students`, { names: k.students });
-    // PIN cố định để vào buổi bằng PIN dễ nhớ (API cấp PIN ngẫu nhiên).
-    for (let i = 0; i < r.students.length; i++)
-      await store.run('UPDATE students SET pin_hash = ? WHERE id = ?', [
-        await hashSecret(PINS[i], PIN_ITER),
-        r.students[i].id,
-      ]);
+    // Bản 3.2 D11: học sinh không có PIN.
+    await ops.post(`${S}/classes/${made.id}/students`, { names: k.students });
   }
 }
 

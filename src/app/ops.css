@@ -898,3 +898,60 @@ a.acc-sumcard:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Bản 3.2 D9: điểm danh ba biểu tượng (màu theo đặc tả 3.2: Có mặt #1F6B44, Muộn #F29A1F, Vắng vòng rỗng
+   viền xám gạch chéo đỏ). */
+.att-icons {
+  display: inline-flex;
+  gap: var(--ui-space-2);
+}
+.att-icon {
+  --att-present: #1f6b44;
+  --att-late: #f29a1f;
+  --att-absent-ring: #9ca3af;
+  --att-absent-slash: #dc2626;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.35;
+  padding: 0;
+}
+.att-icon[aria-pressed='true'] {
+  opacity: 1;
+  outline: 2px solid var(--ui-text);
+  outline-offset: 2px;
+}
+.att-icon--present {
+  background: var(--att-present);
+}
+.att-icon--late {
+  background: var(--att-late);
+}
+.att-icon--absent {
+  border-color: var(--att-absent-ring);
+}
+.att-icon--absent::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  height: 2px;
+  background: var(--att-absent-slash);
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.att-icon--small {
+  width: 14px;
+  height: 14px;
+  opacity: 1;
+  cursor: default;
+}
+.att-legend {
+  display: flex;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+}

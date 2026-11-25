@@ -361,7 +361,7 @@ function Overview({
 }
 
 /** Buổi học gom theo tuần, mỗi buổi một thẻ: giờ, lesson, trạng thái, hình thức. */
-const ATT_SHORT: Record<AttState, string> = { present: 'C', late: 'M', excused: 'P', absent: 'V' };
+const ATT_SHORT: Record<AttState, string> = { present: 'C', late: 'M', absent: 'V' };
 
 /** Sổ điểm: học sinh × buổi đã dạy (điểm danh, điểm kiểm tra), cột tổng ở cuối. */
 function GradeBook({ book, sid }: { book: ClassBook; sid: string }) {

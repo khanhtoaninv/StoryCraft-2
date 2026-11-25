@@ -3,9 +3,8 @@
 // · Báo cáo · Lớp. Vận hành sửa hồ sơ (ProfileCard); giáo viên của lớp xem và thêm ghi chú (chỉ thêm, K15).
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api, type Me } from '../core/apiClient';
-import { confirmDialog, toast } from '../ui/overlay';
+import { toast } from '../ui/overlay';
 import { downloadCsv } from './rosterImport';
-import { setCardJob } from './cardsState';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import {
@@ -43,7 +42,7 @@ interface Profile {
   classes: { classId: string; className: string; from: number; to: number | null }[];
 }
 export interface StudentRecord {
-  att: { present: number; late: number; excused: number; absent: number; total: number };
+  att: { present: number; late: number; absent: number; total: number };
   attRate: number | null;
   hwDone: number;
   hwTotal: number;
@@ -83,7 +82,7 @@ export function StudentProfile({ sid, stid }: { sid: string; stid: string }) {
   return <NeedLogin title="Hồ sơ học sinh">{() => <ProfileIn sid={sid} stid={stid} />}</NeedLogin>;
 }
 
-const ATT_SHORT: Record<AttState, string> = { present: 'C', late: 'M', excused: 'P', absent: 'V' };
+const ATT_SHORT: Record<AttState, string> = { present: 'C', late: 'M', absent: 'V' };
 
 function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
   const school = useGet<School>(`/schools/${sid}`);
@@ -250,8 +249,7 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
           {r && tab === 'att' && (
             <Card title="Chuyên cần theo buổi" testId="student-att">
               <p className="acc-muted">
-                Có mặt {r.att.present} · Muộn {r.att.late} · Có phép {r.att.excused} · Vắng{' '}
-                {r.att.absent}
+                Có mặt {r.att.present} · Muộn {r.att.late} · Vắng {r.att.absent}
               </p>
               <div className="ops-heat" aria-label="Chuyên cần từng buổi">
                 {r.sessions.map((s) => (
@@ -543,24 +541,6 @@ export function SchoolStudentList({ sid }: { sid: string }) {
     ];
     downloadCsv('hoc-sinh.csv', lines.join('\n'));
   };
-  const cards = async (ids: string[]) => {
-    const ok = await confirmDialog({
-      title: `In thẻ cho ${ids.length} em?`,
-      body: 'Mỗi em được PIN mới (PIN cũ hết dùng). PIN chỉ hiện trên thẻ in lúc này.',
-      confirmLabel: 'Cấp PIN mới và in',
-    });
-    if (!ok.ok) return;
-    const made: { id: string; name: string; pin: string }[] = [];
-    for (const id of ids) {
-      const r = await api<{ id: string; name: string; pin: string }>(
-        'POST',
-        `/schools/${sid}/students/${id}/pin`,
-      );
-      if (r.ok) made.push(r.data);
-    }
-    setCardJob({ schoolId: sid, schoolName: '', className: '', students: made });
-    go('#/the');
-  };
   return (
     <Card title={`Học sinh của trường (${rows.length})`}>
       <DataTable
@@ -596,14 +576,9 @@ export function SchoolStudentList({ sid }: { sid: string }) {
             options: [
               { value: 'att', label: 'Chuyên cần dưới 80%' },
               { value: 'score', label: 'Điểm TB dưới 5' },
-              { value: 'locked', label: 'PIN đang khóa' },
             ],
             test: (r, v) =>
-              v === 'att'
-                ? r.attRate !== null && r.attRate < 80
-                : v === 'score'
-                  ? r.avg10 !== null && r.avg10 < 5
-                  : r.locked,
+              v === 'att' ? r.attRate !== null && r.attRate < 80 : r.avg10 !== null && r.avg10 < 5,
           },
         ]}
         bulk={(ids, clear) => (
@@ -634,9 +609,6 @@ export function SchoolStudentList({ sid }: { sid: string }) {
               onClick={() => void changeStatus(sid, pick(ids), kl, 'stopped', list.load)}
             >
               Ngừng học
-            </button>
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => void cards(ids)}>
-              In thẻ
             </button>
             <button type="button" className="ui-btn ui-btn--line" onClick={() => exportCsv(ids)}>
               Xuất Excel (CSV)
@@ -764,12 +736,6 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                 {r.phone && <span className="acc-muted"> · {r.phone}</span>}
               </span>
             ),
-          },
-          {
-            id: 'pin',
-            label: 'PIN',
-            render: (r) =>
-              r.locked ? <Badge tone="bad">Khóa</Badge> : <Badge tone="ok">Được</Badge>,
           },
         ]}
       />

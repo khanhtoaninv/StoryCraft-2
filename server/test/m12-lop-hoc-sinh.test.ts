@@ -58,7 +58,8 @@ describe('hồ sơ học sinh theo trường', () => {
     });
     expect(ok.status, ok.text).toBe(200);
     expect(ok.data.created).toHaveLength(40);
-    for (const s of ok.data.created) expect(s.pin).toMatch(/^\d{4}$/);
+    // Bản 3.2 D11: không cấp PIN.
+    for (const s of ok.data.created) expect(s.pin).toBe('');
     expect(ok.data.enrolled).toBe(21);
     const all = (await qt.get(`${S()}/students`)).data as any[];
     const one = all.find((s) => s.name === 'Hồ sơ 1');
@@ -153,7 +154,7 @@ describe('hồ sơ học sinh theo trường', () => {
     ).toBe(403);
   });
 
-  it('chuyển lớp: hồ sơ, PIN đi theo; buổi đã vào ở lớp cũ giữ nguyên', async () => {
+  it('chuyển lớp: hồ sơ đi theo; buổi đã vào ở lớp cũ giữ nguyên', async () => {
     const qt = await login(srv, A.users.ops);
     const gv = await login(srv, A.users.teacher);
     const to = (await qt.post(`${S()}/classes`, { name: 'Lớp mới', homeroomId: A.userIds.teacher }))
@@ -181,7 +182,7 @@ describe('hồ sơ học sinh theo trường', () => {
       [A.classId, false],
       [to.id, true],
     ]);
-    // PIN không đổi: vào buổi lớp mới bằng PIN cũ.
+    // Vào buổi lớp mới bằng mã buổi + chọn tên (không PIN).
     const code2 = await openLive(gv, A.id, to.id);
     const j2 = await new V1(srv.base).post('/hoc/vao', {
       code: code2,
@@ -209,7 +210,6 @@ describe('hồ sơ học sinh theo trường', () => {
       [qt, 'PATCH', `${S()}/classes/${k.id}`, { name: 'Đổi' }],
       [qt, 'PUT', `${S()}/classes/${k.id}/homeroom`, { userId: A.userIds.teacher2 }],
       [qt, 'PUT', `${S()}/classes/${k.id}/curricula`, { curricula: [] }],
-      [qt, 'POST', `${S()}/classes/${k.id}/pins`, {}],
       [gv, 'POST', `${S()}/classes/${k.id}/live`, {}],
       [
         gv,
@@ -230,7 +230,7 @@ describe('hồ sơ học sinh theo trường', () => {
     expect((await qt.post(`${S()}/classes/${k.id}/archive`, { archived: false })).status).toBe(200);
     expect((await gv.post(`${S()}/classes/${k.id}/live`)).status).toBe(200);
     await gv.post(`${S()}/classes/${k.id}/live/end`);
-    expect(st.pin).toMatch(/^\d{4}$/);
+    expect(st.pin).toBe('');
   });
 
   it('nhánh giáo trình của lớp: mỗi giáo trình một nhánh, một nhánh mặc định', async () => {

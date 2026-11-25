@@ -144,7 +144,7 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
  * truy cập; mở bản ghi lớp" thành ba quyền để giáo viên chỉ có phần "của mình"):
  * - `school.read`: thông tin trường, khối, lớp của mình, thư viện: mọi thành viên trường.
  * - `library.read`: Thư viện chung, giáo trình (xem): mọi người lớn đã đăng nhập (kiểm ở đường `user`).
- * - `students.read`, `students.pin`, `consent.status`: Vận hành T, Giáo viên L, B (12.6b).
+ * - `students.read`, `consent.status`: Vận hành T, Giáo viên L, B (12.6b). `students.pin` bỏ ở bản 3.2 (D11).
  * - `curriculum.edit`: Học vụ H (Admin thay khi cần, theo hàng 2).
  * - `consent.record`: Vận hành T. `accesslog.view`: Vận hành T, giáo viên phần nói về mình.
  *   `recording.open` (mốc 19): Vận hành T, giáo viên bản ghi của mình.
@@ -155,7 +155,6 @@ export type ExtraAction =
   | 'school.read'
   | 'library.read'
   | 'students.read'
-  | 'students.pin'
   | 'consent.status'
   | 'curriculum.edit'
   | 'consent.record'
@@ -166,7 +165,6 @@ export const EXTRA: Record<ExtraAction, Row> = {
   'school.read': r('none', 'none', 'T', 'T', 'none'),
   'library.read': r('H', 'H', 'T', 'T', 'none'),
   'students.read': r('none', 'none', 'T', 'LB', 'none'),
-  'students.pin': r('none', 'none', 'T', 'LB', 'none'),
   'consent.status': r('none', 'none', 'T', 'LB', 'none'),
   'curriculum.edit': r('H', 'H', 'none', 'none', 'none'),
   'consent.record': r('none', 'none', 'T', 'none', 'none'),

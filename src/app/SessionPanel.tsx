@@ -24,8 +24,9 @@ import {
   type HwState,
   type Tone,
 } from './OpsKit';
-import { Qr } from './PrintCards';
+import { Qr } from './QrCode';
 import type { JourneySession } from './journeyTypes';
+import { SessionAfter } from './SessionAfter';
 import { SessionPrep } from './SessionPrep';
 import { startAndTeach } from './TeachShell';
 import { StudentWorks } from './StudentWorks';
@@ -48,6 +49,54 @@ export const STATUS_TONE: Record<SessionView['status'], Tone> = {
   done: 'ok',
   cancelled: 'bad',
 };
+
+/**
+ * Điểm danh ba biểu tượng (bản 3.2 D9): Có mặt (tròn xanh), Muộn (tròn cam), Vắng (vòng rỗng viền xám, gạch
+ * chéo đỏ). Bấm lại biểu tượng đang chọn là bỏ.
+ */
+function AttIcons({
+  value,
+  onPick,
+  label,
+  disabled,
+}: {
+  value: AttState | null;
+  onPick: (v: AttState | null) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <span className="att-icons" role="group" aria-label={label}>
+      {(Object.keys(ATT_NAME) as AttState[]).map((k) => (
+        <button
+          key={k}
+          type="button"
+          className={`att-icon att-icon--${k}`}
+          aria-pressed={value === k}
+          aria-label={ATT_NAME[k]}
+          title={ATT_NAME[k]}
+          disabled={disabled}
+          data-testid={`att-${k}`}
+          onClick={() => onPick(value === k ? null : k)}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Chú giải ba biểu tượng điểm danh. */
+function AttLegend() {
+  return (
+    <span className="att-legend" data-testid="att-legend">
+      {(Object.keys(ATT_NAME) as AttState[]).map((k) => (
+        <span key={k} className="acc-inline">
+          <span className={`att-icon att-icon--${k} att-icon--small`} aria-hidden="true" />
+          {ATT_NAME[k]}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** Chọn một trong vài giá trị (điểm danh, bài về nhà); bấm lại giá trị đang chọn là bỏ. */
 function Seg<K extends string>({
@@ -176,7 +225,7 @@ export function SessionPanel({
     if (on) {
       const ok = await confirmDialog({
         title: `Cho lớp nghỉ buổi ${whenText(s.scheduledAt)}?`,
-        body: 'Buổi giữ trong lịch, ghi là nghỉ. Bài của buổi này dời sang buổi kế tiếp, các buổi sau dời theo.',
+        body: 'Buổi giữ trong lịch, ghi là nghỉ. Bài không dời: buổi sau gợi ý lesson chưa xong.',
         confirmLabel: 'Nghỉ buổi này',
         danger: true,
       });
@@ -240,7 +289,7 @@ export function SessionPanel({
   };
 
   const counts = book
-    ? (['present', 'late', 'excused', 'absent'] as AttState[]).map(
+    ? (['present', 'late', 'absent'] as AttState[]).map(
         (k) => [k, book.rows.filter((r) => r.att === k).length] as const,
       )
     : [];
@@ -440,6 +489,14 @@ export function SessionPanel({
               )}
             </section>
           )}
+          {live && !code && (
+            <section className="acc-card" data-testid="panel-present">
+              <p className="acc-muted">
+                Buổi trình chiếu: không có mã vào buổi. Chọn chế độ Live Course / Live Quiz ở phần
+                chuẩn bị (trước khi bắt đầu) để học sinh vào bằng mã buổi và chọn tên.
+              </p>
+            </section>
+          )}
           {live && code && (
             <section className="acc-card" data-testid="panel-join">
               <div className="acc-row">
@@ -450,7 +507,7 @@ export function SessionPanel({
                     {code}
                   </b>
                   <span className="acc-muted">
-                    Học sinh mở {location.origin}/#/hoc, nhập mã (hoặc quét QR), chọn tên, nhập PIN.
+                    Học sinh mở {location.origin}/#/hoc, nhập mã (hoặc quét QR), chọn tên.
                   </span>
                 </div>
               </div>
@@ -507,6 +564,13 @@ export function SessionPanel({
           )}
           {taught && (
             <>
+              <SessionAfter
+                base={base}
+                editable={editable}
+                mains={s.lesson.items}
+                rows={book?.rows ?? []}
+                className={className}
+              />
               <Attendance
                 rows={book?.rows ?? null}
                 counts={counts}
@@ -636,11 +700,9 @@ function Attendance({
                   </span>
                 </td>
                 <td>
-                  <Seg
+                  <AttIcons
                     label={`Điểm danh ${r.name}`}
                     value={r.att}
-                    names={ATT_NAME}
-                    tones={ATT_TONE}
                     disabled={!editable}
                     onPick={(v) => setAtt(r, v)}
                   />
@@ -657,8 +719,10 @@ function Attendance({
           </button>
         </div>
       )}
+      <AttLegend />
       <p className="acc-muted">
-        Học sinh vào buổi bằng mã + PIN tự ghi có mặt; giáo viên sửa tay được.
+        Buổi Live Course: học sinh vào bằng mã buổi + chọn tên là tự ghi có mặt (Live Quiz không tự
+        ghi); giáo viên sửa tay được.
       </p>
     </section>
   );

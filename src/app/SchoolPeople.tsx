@@ -1,12 +1,10 @@
 // Hồ sơ học sinh theo trường và nhập học sinh từ Excel (mốc 12 đợt 4; SPEC §15 bản 3.0; ảnh phác "Hồ sơ học
-// sinh", "Nhập từ Excel"). Một học sinh một hồ sơ, học được nhiều lớp, PIN dùng chung mọi lớp của trường;
+// sinh", "Nhập từ Excel"). Một học sinh một hồ sơ, học được nhiều lớp (bản 3.2: không có PIN);
 // chuyển lớp thì hồ sơ đi theo, dữ liệu buổi ở lớp cũ giữ nguyên. Việc của Vận hành.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import { checkStudentRows, type RowError, type StudentRow } from '../core/rosterRules';
 import { confirmDialog, toast } from '../ui/overlay';
-import { setCardJob } from './cardsState';
-import { go } from './accountRoutes';
 import { downloadCsv, readTable, SCHOOL_STUDENT_TEMPLATE, studentRowsFrom } from './rosterImport';
 
 export interface Klass {
@@ -29,7 +27,6 @@ interface Profile {
   locked: boolean;
   classes: { classId: string; className: string; from: number; to: number | null }[];
 }
-type Made = { id: string; name: string; pin: string };
 
 function useList<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
@@ -109,19 +106,16 @@ export function StudentsTab({ sid, schoolName }: { sid: string; schoolName: stri
 export function ProfileCard({
   sid,
   stid,
-  schoolName,
-  classes,
   changed,
 }: {
   sid: string;
   stid: string;
-  schoolName: string;
-  classes: Klass[];
+  schoolName?: string;
+  classes?: Klass[];
   changed: () => void;
 }) {
   const [cur, setCur] = useState<Profile | null>(null);
   const [form, setForm] = useState<Record<string, string> | null>(null);
-  const [pin, setPin] = useState<string | null>(null);
   const load = () =>
     void api<Profile>('GET', `/schools/${sid}/students/${stid}`).then((r) => {
       if (!r.ok) return toast(r.message, 'error');
@@ -159,67 +153,12 @@ export function ProfileCard({
     p.load();
     changed();
   };
-  // Đặt lại PIN (K3): 2 lần bấm; PIN mới hiện ngay, dùng chung mọi lớp của trường.
-  const resetPin = async () => {
-    const ok = await confirmDialog({
-      title: `Đặt lại PIN cho ${cur.name}?`,
-      body: 'PIN cũ không dùng được nữa ở mọi lớp của trường. PIN mới hiện ngay để đọc cho học sinh hoặc in thẻ.',
-      confirmLabel: 'Đặt lại',
-    });
-    if (!ok.ok) return;
-    const r = await api<Made>('POST', `/schools/${sid}/students/${stid}/pin`);
-    if (!r.ok) return toast(r.message, 'error');
-    setPin(r.data.pin);
-  };
-  const active = cur.classes.filter((c) => c.to === null);
-  const move = async (from: string) => {
-    const others = classes.filter((c) => !active.some((a) => a.classId === c.id));
-    if (!others.length) return toast('Không còn lớp đang mở nào khác.', 'warn');
-    const d = await confirmDialog({
-      title: `Chuyển ${cur.name} sang lớp khác?`,
-      body: `Hồ sơ, PIN, ghi chú đi theo; dữ liệu buổi ở lớp cũ giữ nguyên. Lớp: ${others.map((c, i) => `${i + 1}. ${c.name}`).join(' · ')}`,
-      input: { label: 'Số thứ tự lớp mới', value: '1' },
-      confirmLabel: 'Chuyển lớp',
-    });
-    const to = d.ok ? others[Number(d.value) - 1] : null;
-    if (!to) return;
-    const r = await api('POST', `/schools/${sid}/students/${stid}/move`, { from, to: to.id });
-    if (!r.ok) return toast(r.message, 'error');
-    toast(`Đã chuyển sang ${to.name}.`);
-    p.load();
-    changed();
-  };
-  const addTo = async (classId: string) => {
-    if (!classId) return;
-    const r = await api('POST', `/schools/${sid}/students/${stid}/classes`, { classId });
-    if (!r.ok) return toast(r.message, 'error');
-    p.load();
-    changed();
-  };
-  const print = () => {
-    if (!pin) return;
-    const first = classes.find((c) => active.some((a) => a.classId === c.id));
-    setCardJob({
-      schoolId: sid,
-      schoolName,
-      className: first?.name ?? '',
-      students: [{ id: cur.id, name: cur.name, pin }],
-    });
-    go('#/the');
-  };
+  // Bản 3.2: không có PIN; xếp lớp, chuyển lớp, bảo lưu chỉ ở mục Học sinh (ngăn chi tiết).
   return (
     <section className="acc-card acc-form" data-testid="student-profile">
       <div className="acc-row acc-row--between">
         <h2 className="acc-h2">{cur.name}</h2>
         <span className="acc-actions">
-          {pin && (
-            <button type="button" className="ui-btn ui-btn--line" onClick={print}>
-              In thẻ
-            </button>
-          )}
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => void resetPin()}>
-            Đặt lại PIN
-          </button>
           <button type="button" className="ui-btn ui-btn--primary" onClick={() => void save()}>
             Lưu
           </button>
@@ -242,49 +181,12 @@ export function ProfileCard({
         {cur.classes.map((c) => (
           <li key={`${c.classId}-${c.from}`}>
             {c.className} · từ {month(c.from)}
-            {c.to !== null ? ` · đến ${month(c.to)} (đã xong)` : ''}{' '}
-            {c.to === null && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                onClick={() => void move(c.classId)}
-              >
-                Chuyển lớp…
-              </button>
-            )}
+            {c.to !== null ? ` · đến ${month(c.to)} (đã xong)` : ''}
           </li>
         ))}
       </ul>
-      <label className="acc-inline">
-        <span className="acc-muted">Thêm vào lớp</span>
-        <select
-          className="ui-input"
-          aria-label="Thêm vào lớp"
-          value=""
-          onChange={(e) => void addTo(e.target.value)}
-        >
-          <option value="">Chọn lớp…</option>
-          {classes
-            .filter((c) => !active.some((a) => a.classId === c.id))
-            .map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-        </select>
-      </label>
       <p className="acc-muted">
-        PIN{' '}
-        {pin ? (
-          <b className="acc-code" data-testid="new-pin">
-            {pin}
-          </b>
-        ) : cur.locked ? (
-          'đang khóa 1 phút'
-        ) : (
-          '••••'
-        )}{' '}
-        (dùng chung mọi lớp của trường). Chuyển lớp: hồ sơ và ghi chú đi theo, dữ liệu buổi ở lớp cũ
+        Xếp lớp, chuyển lớp, bảo lưu, ngừng học: ở mục Học sinh (bấm tên em). Dữ liệu buổi ở lớp cũ
         giữ nguyên.
       </p>
     </section>
@@ -292,7 +194,7 @@ export function ProfileCard({
 }
 
 /** Thẻ "Nhập từ Excel": học sinh của trường (lớp không bắt buộc; dòng trùng gộp thành một hồ sơ). */
-export function ImportTab({ sid, schoolName }: { sid: string; schoolName: string }) {
+export function ImportTab({ sid }: { sid: string; schoolName?: string }) {
   const classes = useList<Klass[]>(`/schools/${sid}/classes`);
   const [preview, setPreview] = useState<{
     file: string;
@@ -319,16 +221,18 @@ export function ImportTab({ sid, schoolName }: { sid: string; schoolName: string
     if (preview.merges.length) {
       const ok = await confirmDialog({
         title: `Gộp ${preview.merges.length} dòng trùng?`,
-        body: 'Dòng cùng họ tên và ngày sinh là cùng một học sinh: gộp thành một hồ sơ học nhiều lớp, dùng một PIN.',
+        body: 'Dòng cùng họ tên và ngày sinh là cùng một học sinh: gộp thành một hồ sơ học nhiều lớp, ',
         confirmLabel: 'Gộp và lưu',
       });
       if (!ok.ok) return;
     }
-    const r = await api<{ created: Made[]; reused: number; enrolled: number }>(
-      'POST',
-      `/schools/${sid}/students/import`,
-      { rows: preview.rows.map((x, i) => ({ ...x, line: preview.lines[i] })) },
-    );
+    const r = await api<{
+      created: { id: string; name: string }[];
+      reused: number;
+      enrolled: number;
+    }>('POST', `/schools/${sid}/students/import`, {
+      rows: preview.rows.map((x, i) => ({ ...x, line: preview.lines[i] })),
+    });
     if (!r.ok) {
       const errs = (r.extra.errors as RowError[] | undefined) ?? [];
       if (errs.length) setPreview({ ...preview, errors: errs });
@@ -336,16 +240,12 @@ export function ImportTab({ sid, schoolName }: { sid: string; schoolName: string
     }
     setPreview(null);
     const n = r.data.created.length;
-    const p = await confirmDialog({
+    // Bản 3.2 D11: không cấp PIN, không in thẻ đăng nhập.
+    await confirmDialog({
       title: `Đã lưu ${n} hồ sơ mới`,
-      body: `${r.data.enrolled} lượt xếp lớp${r.data.reused ? `, ${r.data.reused} hồ sơ đã có được dùng lại` : ''}. PIN 4 số chỉ hiện một lần lúc này, dùng chung mọi lớp của trường.`,
-      confirmLabel: n ? `In ${n} thẻ` : 'Đóng',
-      cancelLabel: 'Để sau',
+      body: `${r.data.enrolled} lượt xếp lớp${r.data.reused ? `, ${r.data.reused} hồ sơ đã có được dùng lại` : ''}.`,
+      confirmLabel: 'Đóng',
     });
-    if (p.ok && n) {
-      setCardJob({ schoolId: sid, schoolName, className: '', students: r.data.created });
-      go('#/the');
-    }
   };
   const bad = new Map((preview?.errors ?? []).map((e) => [e.row, e.message]));
   const merged = new Map((preview?.merges ?? []).map((m) => [m.row, m.into]));
@@ -381,8 +281,8 @@ export function ImportTab({ sid, schoolName }: { sid: string; schoolName: string
         />
       </div>
       <p className="acc-muted">
-        Cột: Họ tên, Ngày sinh, Phụ huynh, Điện thoại, Lớp (không bắt buộc). PIN 4 số tự tạo khi
-        lưu, dùng chung mọi lớp của trường.
+        Cột: Họ tên, Ngày sinh, Phụ huynh, Điện thoại, Lớp (không bắt buộc). Học sinh không có tài
+        khoản, không có PIN: vào buổi Live bằng mã buổi và chọn tên.
       </p>
       {preview && (
         <div className="acc-preview" data-testid="import-preview">

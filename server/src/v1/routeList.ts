@@ -100,7 +100,6 @@ export const ROUTES: RouteDef[] = [
   d('classArchive', 'POST', '/schools/:sid/classes/:cid/archive', 'school', 'class.manage'),
   d('students', 'GET', '/schools/:sid/classes/:cid/students', 'school', 'students.read'),
   d('studentsAdd', 'POST', '/schools/:sid/classes/:cid/students', 'school', 'people.manage'),
-  d('classPins', 'POST', '/schools/:sid/classes/:cid/pins', 'school', 'students.pin'),
   // Hồ sơ học sinh theo trường (mốc 12 đợt 4): một hồ sơ, nhiều lớp (`student_classes`).
   d('schoolStudents', 'GET', '/schools/:sid/students', 'school', 'people.manage'),
   d('studentImport', 'POST', '/schools/:sid/students/import', 'school', 'people.manage'),
@@ -108,7 +107,6 @@ export const ROUTES: RouteDef[] = [
   d('studentMove', 'POST', '/schools/:sid/students/:stid/move', 'school', 'class.manage'),
   d('studentEnroll', 'POST', '/schools/:sid/students/:stid/classes', 'school', 'class.manage'),
   d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'people.manage'),
-  d('studentPin', 'POST', '/schools/:sid/students/:stid/pin', 'school', 'students.pin'),
   // Bản 3.2 đợt 4 (D3): xếp lớp có ngày hiệu lực ở mục Học sinh; không có đường xóa học sinh.
   d('enrollMany', 'POST', '/schools/:sid/enroll', 'school', 'class.manage'),
   d('enrollStatus', 'POST', '/schools/:sid/enroll/status', 'school', 'class.manage'),
@@ -184,6 +182,21 @@ export const ROUTES: RouteDef[] = [
     'class.log',
   ),
   d('classBrief', 'GET', '/schools/:sid/classes/:cid/brief', 'school', 'class.log'),
+  // Bản 3.2 đợt 7: nhận xét chung của buổi, Lưu nháp / Chốt buổi.
+  d(
+    'sessionSummary',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/summary',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionSummaryGet',
+    'GET',
+    '/schools/:sid/classes/:cid/sessions/:seid/summary',
+    'school',
+    'class.log',
+  ),
   d(
     'sessionItemAdd',
     'POST',
@@ -368,9 +381,6 @@ export const LOGGED: Partial<Record<string, { kind: string; param: string }>> = 
   // Xem hồ sơ một học sinh (Vận hành: cả trường, ghi nhật ký; bảng 12.4 "Xem dữ liệu học sinh").
   studentGet: { kind: 'student', param: 'stid' },
   studentRecord: { kind: 'student', param: 'stid' },
-  // Xuất: in thẻ (PIN mới) của lớp / một học sinh.
-  classPins: { kind: 'class', param: 'cid' },
-  studentPin: { kind: 'student', param: 'stid' },
   // Xóa.
   memberRemove: { kind: 'user', param: 'uid' },
   teacherDelete: { kind: 'user', param: 'uid' },

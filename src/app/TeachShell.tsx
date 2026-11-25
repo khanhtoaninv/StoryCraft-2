@@ -11,7 +11,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { eventSink, libApi, notes, storage } from './ctx';
 import type { Journey, JourneySession } from './journeyTypes';
-import { Qr } from './PrintCards';
+import { Qr } from './QrCode';
 import './ops.css';
 import './account.css';
 

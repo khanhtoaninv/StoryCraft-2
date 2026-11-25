@@ -63,7 +63,15 @@ describe('mã buổi', () => {
     const { list, base } = await scheduled('Vào buổi 1');
     const gv = await login(srv, A.users.teacher);
     expect(list[0].joinCode).toBeNull();
-    // Buổi ngày mai chưa bắt đầu: không vào được bằng mã nào; bắt đầu một chạm.
+    // Bản 3.2 D8: buổi trình chiếu (mặc định) bắt đầu không có mã.
+    const pr = await gv.post(`${base}/${list[0].id}/start`);
+    expect(pr.status, pr.text).toBe(200);
+    expect(pr.data.joinCode).toBeNull();
+    await gv.post(`${base}/${list[0].id}/end`);
+    // Buổi ngày mai chế độ Live Course: bắt đầu một chạm thì có mã.
+    expect(
+      (await gv.call('PATCH', `${base}/${list[1].id}`, { liveMode: 'live_course' })).status,
+    ).toBe(200);
     const st = await gv.post(`${base}/${list[1].id}/start`);
     expect(st.status, st.text).toBe(200);
     const code = st.data.joinCode as string;
@@ -95,6 +103,7 @@ describe('mã buổi', () => {
   it('học sinh không có tên trong buổi, học sinh trường khác không vào được; vào xong có điểm danh', async () => {
     const { list, base } = await scheduled('Vào buổi 2', 'hybrid');
     const gv = await login(srv, A.users.teacher);
+    await gv.call('PATCH', `${base}/${list[0].id}`, { liveMode: 'live_course' });
     const code = (await gv.post(`${base}/${list[0].id}/start`)).data.joinCode as string;
     const anon = dev();
     // Em của 3A không học lớp này.

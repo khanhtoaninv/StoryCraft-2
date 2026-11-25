@@ -73,7 +73,8 @@ export interface Seed {
  * Mở buổi một chạm cho lớp (giáo viên `c`) rồi trả mã vào buổi (mốc 12 đợt 6, K13: mã lớp cố định thôi dùng).
  */
 export async function openLive(c: V1, school: string, classId: string): Promise<string> {
-  const r = await c.post(`/schools/${school}/classes/${classId}/live`);
+  // Bản 3.2 D8: chỉ buổi Live có mã vào buổi.
+  const r = await c.post(`/schools/${school}/classes/${classId}/live`, { liveMode: 'live_course' });
   if (r.status !== 200) throw new Error(`Không mở được buổi: ${r.status} ${r.text}`);
   return r.data.joinCode;
 }

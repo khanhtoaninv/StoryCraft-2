@@ -29,17 +29,15 @@ export function Badge({ tone = 'muted', children }: { tone?: Tone; children: Rea
   return <span className={`ops-badge ops-badge--${tone}`}>{children}</span>;
 }
 
-/** Điểm danh, bài về nhà: tên và màu theo trạng thái. */
+/** Điểm danh (bản 3.2 D9: ba trạng thái, bỏ có phép), bài về nhà: tên và màu theo trạng thái. */
 export const ATT_NAME = {
   present: 'Có mặt',
   late: 'Muộn',
-  excused: 'Có phép',
   absent: 'Vắng',
 } as const;
 export const ATT_TONE: Record<keyof typeof ATT_NAME, Tone> = {
   present: 'ok',
   late: 'warn',
-  excused: 'info',
   absent: 'bad',
 };
 export const HW_NAME = { done: 'Đã làm', partial: 'Làm một phần', missing: 'Chưa làm' } as const;

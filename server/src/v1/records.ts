@@ -13,7 +13,8 @@ import { classPlan, mySub, sessionIn, wholeClass, type SessionRow } from './sess
 const now = () => Date.now();
 const DAY = 86_400_000;
 
-export const ATT_STATES = ['present', 'late', 'excused', 'absent'] as const;
+/** Bản 3.2 D9: ba trạng thái điểm danh (bỏ có phép; lý do ghi ở `attendance.note`). */
+export const ATT_STATES = ['present', 'late', 'absent'] as const;
 export const HW_STATES = ['done', 'partial', 'missing'] as const;
 type Att = (typeof ATT_STATES)[number];
 type Hw = (typeof HW_STATES)[number];
@@ -78,10 +79,10 @@ function statsOf(
   scores: ScoreRow[],
   sessionIds: Set<string>,
 ) {
-  const a = { present: 0, late: 0, excused: 0, absent: 0 };
+  const a = { present: 0, late: 0, absent: 0 };
   for (const r of att)
     if (r.student_id === studentId && sessionIds.has(r.session_id) && r.state in a) a[r.state]++;
-  const taken = a.present + a.late + a.excused + a.absent;
+  const taken = a.present + a.late + a.absent;
   const h = hw.filter((r) => r.student_id === studentId && sessionIds.has(r.session_id));
   const s = scores.filter(
     (r) =>
@@ -278,9 +279,10 @@ export const RECORD_H: Record<string, Handler> = {
       if (!ATT_STATES.includes(r.state as Att))
         throw fail(400, 'state', 'Trạng thái điểm danh không đúng.');
       stmts.push({
-        sql: `INSERT INTO attendance (session_id, student_id, state, mode, by, at) VALUES (?, ?, ?, ?, ?, ?)
-              ON CONFLICT (session_id, student_id) DO UPDATE SET state = excluded.state, by = excluded.by`,
-        params: [s.id, id, r.state as string, s.mode, c.user!.id, now()],
+        sql: `INSERT INTO attendance (session_id, student_id, state, mode, by, at, note) VALUES (?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT (session_id, student_id) DO UPDATE SET state = excluded.state, by = excluded.by,
+              note = coalesce(excluded.note, attendance.note)`,
+        params: [s.id, id, r.state as string, s.mode, c.user!.id, now(), str(r.note, 300) || null],
       });
     }
     for (const r of readRows(c.body.homework)) {

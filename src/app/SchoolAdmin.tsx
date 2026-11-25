@@ -16,7 +16,6 @@ import { checkStaffRows, checkStudentNames, type RowError } from '../core/roster
 import { confirmDialog, toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell, showInviteLinks } from './AccountShell';
 import { go } from './accountRoutes';
-import { setCardJob } from './cardsState';
 import {
   downloadCsv,
   readTable,
@@ -747,16 +746,8 @@ function StaffTab({ sid }: { sid: string }) {
   );
 }
 
-/** Mở trang in thẻ cho các học sinh vừa có PIN mới. */
-function printCards(schoolId: string, schoolName: string, className: string, students: Made[]) {
-  setCardJob({ schoolId, schoolName, className, students });
-  go('#/the');
-}
-
-/** Bảng học sinh của một lớp: dùng ở trang lớp (quản trị trường) và Lớp của tôi (giáo viên). */
 export function StudentTable({
   sid,
-  schoolName,
   manage,
   data,
   reload,
@@ -767,20 +758,7 @@ export function StudentTable({
   data: { classId: string; className: string; students: Student[] };
   reload: () => void;
 }) {
-  const [fresh, setFresh] = useState<Record<string, string>>({});
-  // Đặt lại PIN (K3): bấm "Đặt lại PIN" rồi "Đặt lại" trong hộp hỏi = 2 lần bấm; PIN mới hiện ngay.
-  const resetPin = async (s: Student) => {
-    const ok = await confirmDialog({
-      title: `Đặt lại PIN cho ${s.name}?`,
-      body: 'PIN cũ không dùng được nữa. PIN mới hiện ngay để đọc cho học sinh hoặc in thẻ.',
-      confirmLabel: 'Đặt lại',
-    });
-    if (!ok.ok) return;
-    const r = await api<Made>('POST', `/schools/${sid}/students/${s.id}/pin`);
-    if (!r.ok) return toast(r.message, 'error');
-    setFresh((f) => ({ ...f, [s.id]: r.data.pin }));
-    reload();
-  };
+  // Bản 3.2 D11: học sinh không có PIN, không in thẻ đăng nhập; danh sách lớp chỉ xem (xếp lớp ở mục Học sinh).
   const rename = async (s: Student) => {
     const d = await confirmDialog({
       title: 'Đổi tên học sinh',
@@ -792,51 +770,16 @@ export function StudentTable({
     if (!r.ok) return toast(r.message, 'error');
     reload();
   };
-  const reprintAll = async () => {
-    const ok = await confirmDialog({
-      title: `In lại thẻ cả lớp ${data.className}?`,
-      body: 'PIN chỉ lưu dạng băm nên không đọc lại được: in lại là đặt PIN mới cho cả lớp. PIN cũ hết dùng được.',
-      confirmLabel: 'Đặt PIN mới và in',
-    });
-    if (!ok.ok) return;
-    const r = await api<{ students: Made[] }>(
-      'POST',
-      `/schools/${sid}/classes/${data.classId}/pins`,
-    );
-    if (!r.ok) return toast(r.message, 'error');
-    printCards(sid, schoolName, data.className, r.data.students);
-  };
-  const freshList = data.students
-    .filter((s) => fresh[s.id])
-    .map((s) => ({ ...s, pin: fresh[s.id] }));
-
   return (
     <section className="acc-card">
       <div className="acc-row acc-row--between">
         <h2 className="acc-h2">Học sinh ({data.students.length})</h2>
-        <span className="acc-row">
-          {freshList.length > 0 && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              onClick={() => printCards(sid, schoolName, data.className, freshList)}
-            >
-              In thẻ PIN mới ({freshList.length})
-            </button>
-          )}
-          {data.students.length > 0 && (
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => void reprintAll()}>
-              In lại thẻ cả lớp…
-            </button>
-          )}
-        </span>
       </div>
       <table className="acc-table" data-testid="students-table">
         <thead>
           <tr>
             <th>#</th>
             <th>Họ tên</th>
-            <th>PIN</th>
             <th />
           </tr>
         </thead>
@@ -845,36 +788,15 @@ export function StudentTable({
             <tr key={s.id} data-testid="student-row">
               <td className="acc-muted">{i + 1}</td>
               <td>{s.name}</td>
-              <td>
-                {fresh[s.id] ? (
-                  <b className="acc-code" data-testid="new-pin">
-                    {fresh[s.id]}
-                  </b>
-                ) : s.locked ? (
-                  <span className="acc-warn">Đang khóa 1 phút</span>
-                ) : (
-                  <span className="acc-muted">••••</span>
-                )}
-              </td>
               <td className="acc-actions">
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  onClick={() => void resetPin(s)}
-                >
-                  Đặt lại PIN
-                </button>
                 {manage && (
-                  <>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      onClick={() => void rename(s)}
-                    >
-                      Đổi tên
-                    </button>
-                    {/* Bản 3.2 D3: không xóa học sinh; ngừng học ở mục Học sinh. */}
-                  </>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => void rename(s)}
+                  >
+                    Đổi tên
+                  </button>
                 )}
               </td>
             </tr>
@@ -958,14 +880,7 @@ export function ClassAdmin({
     classes.load();
     onChange?.();
     onChange?.();
-    const n = r.data.students.length;
-    const p = await confirmDialog({
-      title: `Đã thêm ${n} học sinh`,
-      body: 'PIN chỉ hiện một lần lúc này. In thẻ đăng nhập ngay để phát cho học sinh.',
-      confirmLabel: `In ${n} thẻ`,
-      cancelLabel: 'Để sau',
-    });
-    if (p.ok) printCards(sid, school.data!.name, data.className, r.data.students);
+    toast(`Đã thêm ${r.data.students.length} học sinh.`);
   };
   const pick = async (f: File) => {
     try {

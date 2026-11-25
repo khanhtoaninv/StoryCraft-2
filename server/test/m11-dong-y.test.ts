@@ -123,24 +123,21 @@ describe('Đồng ý', () => {
 });
 
 describe('Nhật ký truy cập', () => {
-  it('in thẻ, đặt lại PIN ghi nhật ký; không còn đường xóa học sinh (bản 3.2 D3)', async () => {
+  it('xem hồ sơ học sinh ghi nhật ký; không còn đường in thẻ, đặt lại PIN (D11), xóa học sinh (D3)', async () => {
     const gv = await login(srv, A.users.teacher);
-    expect((await gv.post(`/schools/${A.id}/students/${A.students[3].id}/pin`)).status).toBe(200);
+    expect((await gv.post(`/schools/${A.id}/students/${A.students[3].id}/pin`)).status).toBe(404);
     const qt = await login(srv, A.users.ops);
-    expect((await qt.post(`/schools/${A.id}/classes/${A.classId}/pins`, {})).status).toBe(200);
+    expect((await qt.post(`/schools/${A.id}/classes/${A.classId}/pins`, {})).status).toBe(404);
+    expect((await qt.get(`/schools/${A.id}/students/${A.students[3].id}`)).status).toBe(200);
     expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[4].id}`)).status).toBe(
       405,
     );
     const rows = await logRows(qt);
-    expect(rows.find((x) => x.action === 'studentPin')?.target).toEqual({
+    expect(rows.find((x) => x.action === 'studentGet')?.target).toEqual({
       kind: 'student',
       id: A.students[3].id,
     });
-    expect(rows.find((x) => x.action === 'classPins')?.target).toEqual({
-      kind: 'class',
-      id: A.classId,
-    });
-    expect(rows.some((x) => x.action === 'studentDelete')).toBe(false);
+    expect(rows.some((x) => x.action === 'studentDelete' || x.action === 'studentPin')).toBe(false);
   });
 
   it('thao tác bị từ chối không ghi nhật ký', async () => {

@@ -18,7 +18,6 @@ import {
 } from '../core/schedule';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
-import { setCardJob } from './cardsState';
 import { lessonText, type SessionView } from './ClassSchedule';
 import { libApi } from './ctx';
 import {
@@ -216,7 +215,6 @@ const WARN_NAME: Record<string, string> = {
   lessons: 'Hết bài',
   stale: 'Chưa chốt',
   lonely: 'Chưa xếp lớp',
-  locked: 'PIN khóa',
 };
 
 interface KlassLite {
@@ -546,30 +544,12 @@ export function ClassWizard({ sid }: { sid: string }) {
         const r = await api('POST', `${base}/students`, { studentIds: [...picked] });
         if (!r.ok) warn.push(`Học sinh có sẵn: ${r.message}`);
       }
-      let pins: { id: string; name: string; pin: string }[] = [];
       if (names.length) {
-        const r = await api<{ students: { id: string; name: string; pin: string }[] }>(
-          'POST',
-          `${base}/students`,
-          { names },
-        );
+        const r = await api('POST', `${base}/students`, { names });
         if (!r.ok) warn.push(`Học sinh mới: ${r.message}`);
-        else pins = r.data.students;
       }
       if (warn.length) toast(`Đã tạo lớp ${made.data.name}, nhưng: ${warn.join(' · ')}`, 'warn');
       else toast(`Đã tạo lớp ${made.data.name}.`);
-      if (pins.length) {
-        const p = await confirmDialog({
-          title: `Đã tạo ${pins.length} hồ sơ học sinh mới`,
-          body: 'PIN chỉ hiện một lần lúc này. In thẻ đăng nhập ngay để phát cho học sinh.',
-          confirmLabel: `In ${pins.length} thẻ`,
-          cancelLabel: 'Để sau',
-        });
-        if (p.ok) {
-          setCardJob({ schoolId: sid, schoolName: '', className: made.data.name, students: pins });
-          return go('#/the');
-        }
-      }
       go(`#/truong/${sid}/lop/${cid}`);
     } finally {
       setBusy(false);
@@ -842,7 +822,7 @@ export function ClassWizard({ sid }: { sid: string }) {
           </Field>
           <Field
             label={`Học sinh mới (mỗi dòng một tên; ${names.length} em)`}
-            hint="Tạo hồ sơ mới kèm PIN; in thẻ ngay sau khi tạo. Nhập Excel ở trang lớp."
+            hint="Tạo hồ sơ mới (không có PIN, không in thẻ). Nhập Excel ở mục Học sinh."
           >
             <textarea
               className="ui-input ops-note-input"
