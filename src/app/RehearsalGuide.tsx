@@ -62,11 +62,16 @@ function tasksOf(me: Me): Task[] {
     );
   if (me.user.academic)
     out.push(
-      { id: 'hv1', week: 'Tuần 0', text: 'Duyệt các bài giáo viên đã nộp', href: '#/cho-duyet' },
+      {
+        id: 'hv1',
+        week: 'Tuần 0',
+        text: 'Duyệt các bài giáo viên đã trình: Công khai, Theo giáo trình hoặc trả sửa',
+        href: '#/cho-duyet',
+      },
       {
         id: 'hv2',
         week: 'Tuần 0',
-        text: 'Dựng giáo trình 8 lesson, đặt 1 lesson 2 buổi',
+        text: 'Dựng giáo trình: Level, Unit có định mức buổi, 8 lesson có mã, set dùng chung một tài nguyên',
         href: '#/giao-trinh',
       },
       {
@@ -85,11 +90,16 @@ function tasksOf(me: Me): Task[] {
   if (ops) {
     const b = `#/truong/${ops.id}`;
     out.push(
-      { id: 'dh1', week: 'Tuần 0', text: 'Nhập giáo viên, học sinh từ Excel', href: `${b}/nhap` },
+      {
+        id: 'dh1',
+        week: 'Tuần 0',
+        text: 'Nhập giáo viên, học sinh từ Excel; tạo, ngừng một giáo viên',
+        href: `${b}/nhap`,
+      },
       {
         id: 'dh2',
         week: 'Tuần 0',
-        text: 'Lập 2 lớp (giáo trình, lịch, học sinh), in thẻ',
+        text: 'Lập 2 lớp (giáo trình, lịch theo giai đoạn), xếp học sinh ở mục Học sinh',
         href: `${b}/lap-lop`,
       },
       {
@@ -107,7 +117,7 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'dh5',
         week: 'Tuần 3',
-        text: 'Báo Học vụ lớp sắp hết bài; chuyển 1 em sang lớp khác; đổi chủ nhiệm',
+        text: 'Báo Học vụ lớp sắp hết bài; chuyển 1 em sang lớp khác có ngày hiệu lực, bảo lưu 1 em; duyệt đề nghị chuyển lớp',
         href: `${b}/hoc-sinh`,
       },
       {
@@ -123,7 +133,7 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'gv1',
         week: 'Tuần 1',
-        text: 'Chuẩn bị buổi: thêm tài nguyên, link, ghi chú ở thẻ buổi',
+        text: 'Chuẩn bị buổi ba nhóm: Giáo trình, Thư viện, Sản phẩm học sinh; ghi chú',
         href: '#/lop',
       },
       {
@@ -135,7 +145,7 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'gv3',
         week: 'Tuần 1',
-        text: 'Kết thúc, ghi điểm danh, bài về nhà, dán sản phẩm học sinh',
+        text: 'Kết thúc: điểm danh ba biểu tượng, tick "Đã dạy xong lesson chính", Chốt buổi',
         href: '#/hom-nay',
       },
       { id: 'gv4', week: 'Tuần 2', text: 'Ghi sổ bù buổi quên chốt', href: '#/hom-nay' },

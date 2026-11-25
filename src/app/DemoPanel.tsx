@@ -1,4 +1,4 @@
-// Khung "Dữ liệu demo" ở màn đăng nhập (mốc 12, bản 0.12.13). Chỉ hiện khi máy chủ chạy trên máy
+// Khung "Dữ liệu demo" ở màn đăng nhập (mốc 12, bản 0.12.13; bản 3.2 đợt 9: học sinh không PIN). Chỉ hiện khi máy chủ chạy trên máy
 // (`DEV_TOOLS=1`: đường `/dev/demo` có); bản thật thì không hiện gì. Nạp một bước hoặc cả chuỗi (Demo tổng);
 // mỗi lần nạp xóa demo cũ rồi dựng lại, nên hỏi xác nhận trước.
 import { useEffect, useState } from 'react';
@@ -24,7 +24,8 @@ interface Result {
   title: string;
   password: string;
   accounts: Acc[];
-  classes: { name: string; students: { name: string; pin: string }[] }[];
+  invited?: { name: string; email: string }[];
+  classes: { name: string; students: { name: string }[] }[];
 }
 
 export function DemoPanel({
@@ -154,12 +155,22 @@ export function DemoPanel({
           </li>
         ))}
       </ul>
+      {res?.invited?.map((u) => (
+        <p className="acc-demo__hint" key={u.email}>
+          Chờ nhận lời mời: {u.name} ({u.email}), chưa đăng nhập được.
+        </p>
+      ))}
       {res &&
         res.classes.map((k) => (
           <p className="acc-demo__hint" key={k.name} data-testid="demo-result">
-            Lớp {k.name}, PIN học sinh: {k.students.map((s) => `${s.name} ${s.pin}`).join('; ')}
+            Lớp {k.name}: {k.students.map((s) => s.name).join(', ')}
           </p>
         ))}
+      {res && res.classes.length > 0 && (
+        <p className="acc-demo__hint">
+          Học sinh không có tài khoản, không PIN: vào buổi Live bằng mã buổi và chọn tên.
+        </p>
+      )}
     </section>
   );
 }

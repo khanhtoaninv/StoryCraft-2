@@ -1,9 +1,13 @@
-// Mốc 12, bản 0.12.13: dữ liệu demo theo tình huống (`POST /dev/demo { step }`). Thước đo:
-// - bước 1 chỉ có Admin; bước 2 có trường và người, chưa có lớp; bước 3 có lớp và học sinh;
-// - bước 4 có bài đã duyệt trong thư viện, giáo trình gán lớp, buổi theo lịch; bước 5 có buổi đã dạy,
-//   điểm danh và kết quả;
-// - nạp lại bước thấp hơn xóa sạch phần của bước cao; dữ liệu `seed:server` không bị đụng tới;
-// - mật khẩu chung `matkhau123`, học sinh vào buổi bằng PIN cố định.
+// Mốc 12, bản 0.12.13; dựng lại theo bản 3.2 ở đợt 9 (0.12.30): dữ liệu demo theo tình huống
+// (`POST /dev/demo { step }`). Thước đo:
+// - bước 1 chỉ có Admin; bước 2 có trường, Học vụ, Vận hành (`vanhanh@`), Quản lý hai vai cũng là giáo viên,
+//   4 giáo viên, 1 giáo viên chờ nhận lời mời; bước 3 có lớp, học sinh không PIN, học hai lớp, chuyển lớp hẹn
+//   ngày, chuyển lớp chờ duyệt, bảo lưu, ngừng học;
+// - bước 4: giáo trình Level › Unit › Lesson có mã, định mức, set con trỏ (một tài nguyên ở hai set), link riêng;
+//   thư viện ba chế độ, chờ Công khai, trả sửa; lịch theo giai đoạn;
+// - bước 5: buổi đã dạy, điểm danh ba trạng thái, lesson dạy dở, Live Course / Live Quiz, nhiều sản phẩm một
+//   em, mục thêm nhanh, báo cáo nháp / đã chốt;
+// - nạp lại cho cùng kết quả; nạp bước thấp hơn xóa phần của bước cao; dữ liệu `seed:server` không bị đụng.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -49,29 +53,44 @@ describe('dữ liệu demo theo tình huống', () => {
     ).toBe(401);
   });
 
-  it('bước 2: có trường, Học vụ, Vận hành, giáo viên; chưa có lớp', async () => {
+  it('bước 2: có trường, Học vụ, Vận hành, Quản lý hai vai, giáo viên, lời mời chờ; chưa có lớp', async () => {
     const r = await run(2);
     expect(r.status, r.text).toBe(200);
     expect(r.data.counts.classes).toBe(0);
-    const qt = await login(srv, 'dieuhanh@demo.local');
+    const qt = await login(srv, 'vanhanh@demo.local');
     const schools = (await qt.get('/schools')).data;
     expect(schools.map((s: any) => s.id)).toEqual([SID]);
     const members = (await qt.get(`/schools/${SID}/members`)).data;
-    expect(members.filter((m: any) => m.roles.includes('teacher'))).toHaveLength(4);
+    // 4 giáo viên + Quản lý "cũng là giáo viên".
+    expect(members.filter((m: any) => m.roles.includes('teacher'))).toHaveLength(5);
+    const boss = members.find((m: any) => m.email === 'quanly@demo.local');
+    expect(boss.roles).toEqual(expect.arrayContaining(['ops', 'teacher']));
+    const inv = (await qt.get(`/schools/${SID}/invites`)).data;
+    expect(JSON.stringify(inv)).toContain('gv.tu@demo.local');
+    expect(r.data.invited.map((u: any) => u.email)).toEqual(['gv.tu@demo.local']);
     expect((await qt.get(`/schools/${SID}/classes`)).data).toEqual([]);
     await login(srv, 'hocvu@demo.local');
   });
 
-  it('bước 3: 2 khối, 3 lớp, mỗi lớp 8 học sinh, chủ nhiệm đã gán', async () => {
+  it('bước 3: 2 khối, 3 lớp + CLB Nói; tình huống xếp lớp 3.2', async () => {
     const r = await run(3);
     expect(r.status, r.text).toBe(200);
-    const qt = await login(srv, 'dieuhanh@demo.local');
+    const qt = await login(srv, 'vanhanh@demo.local');
     const classes = (await qt.get(`/schools/${SID}/classes`)).data;
-    expect(classes.map((k: any) => k.name).sort()).toEqual(['3A', '3B', '4A']);
-    for (const k of classes) {
-      expect(k.students).toBe(8);
-      expect(k.homeroomId).toBeTruthy();
-    }
+    expect(classes.map((k: any) => k.name).sort()).toEqual(['3A', '3B', '4A', 'CLB Nói']);
+    for (const k of classes) expect(k.homeroomId).toBeTruthy();
+    const c = r.data.counts;
+    expect(c.students).toBe(24);
+    expect(c.studentsStopped).toBe(1);
+    expect(c.paused).toBe(1);
+    expect(c.twoClasses).toBeGreaterThanOrEqual(2);
+    expect(c.transfersPending).toBe(1);
+    expect(c.transfersApproved).toBe(1);
+    // Không PIN, không có đường xóa học sinh.
+    expect(JSON.stringify(r.data.classes)).not.toContain('pin');
+    const st = (await qt.get(`/schools/${SID}/students`)).data as any[];
+    expect(st.find((x) => x.name === 'Lâm Việt Hùng').status).toBe('stopped');
+    expect((await qt.call('DELETE', `/schools/${SID}/students/${st[0].id}`)).status).toBe(405);
     expect((await qt.get(`/schools/${SID}/grades`)).data).toHaveLength(2);
     // Chưa có buổi nào (lịch đến ở bước 4).
     expect(r.data.counts.sessionsPlanned).toBe(0);
@@ -86,8 +105,28 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(titles).toContain('Movers 6: Holidays');
     const queue = JSON.stringify((await hv.get('/lib/queue')).data);
     expect(queue).toContain('Phonics 1: Letter sounds');
+    expect(queue).not.toContain('Phonics 2');
+    // Ba chế độ hiển thị.
+    const lib = (await hv.get('/lib/library')).data as any[];
+    const vis = new Set(lib.map((x) => x.visibility));
+    expect(vis.has('curriculum') && vis.has('public')).toBe(true);
+    const minh = await login(srv, 'gv.minh@demo.local');
+    const mine = JSON.stringify((await minh.get('/lib/mine')).data);
+    expect(mine).toContain('Trò chơi từ vựng của thầy Minh');
+    expect(mine).toContain('needs_fix');
+    // Giáo trình Level › Unit › Lesson: mã lesson, định mức, một tài nguyên ở hai set, link riêng.
+    const cur = ((await hv.get('/curricula')).data as any[]).find((x) =>
+      x.name.includes('Starters'),
+    );
+    expect(cur.levels).toHaveLength(2);
+    expect(cur.units.map((u: any) => u.quota)).toEqual([4, 5, 6, 8]);
+    expect(cur.units[0].codes[0]).toBe('ST-1-1-1');
+    const sets = cur.units[0].sets as any[][];
+    expect(sets[0][0].ref).toBe(sets[1][0].ref);
+    expect(sets[0].some((x) => x.kind === 'own')).toBe(true);
     expect(r.data.counts.branches).toBe(3);
-    expect(r.data.counts.schedules).toBe(6);
+    expect(r.data.counts.schedules).toBe(10);
+    expect(r.data.counts.phases).toBe(5);
     expect(r.data.counts.sessionsPlanned).toBeGreaterThan(30);
     expect(r.data.counts.sessionsDone).toBe(0);
     const gv = await login(srv, 'gv.lan@demo.local');
@@ -103,7 +142,14 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(c.sessionsDone).toBeGreaterThanOrEqual(15);
     expect(c.sessionsPlanned).toBeGreaterThan(20);
     expect(c.sessionsLive).toBe(0);
-    expect(c.attendance).toBe(c.sessionsDone * 8);
+    expect(c.attendance).toBeGreaterThan(c.sessionsDone * 6);
+    expect(c.attLate).toBeGreaterThan(0);
+    expect(c.attAbsent).toBeGreaterThan(0);
+    expect([c.liveCourse, c.liveQuiz]).toEqual([1, 1]);
+    expect(c.lessonsOpen).toBe(1);
+    expect(c.works).toBe(5);
+    expect(c.items).toBeGreaterThanOrEqual(2);
+    expect(c.summariesOpen).toBe(1);
     expect(c.results).toBeGreaterThan(200);
     expect(c.points).toBeGreaterThan(70);
   });
@@ -125,9 +171,15 @@ describe('dữ liệu demo theo tình huống', () => {
 
   it('giáo viên mở buổi kế tiếp, nhận mã vào buổi', async () => {
     const gv = await login(srv, 'gv.lan@demo.local');
-    const qt = await login(srv, 'dieuhanh@demo.local');
+    const qt = await login(srv, 'vanhanh@demo.local');
     const k = (await qt.get(`/schools/${SID}/classes`)).data.find((x: any) => x.name === '3A');
     expect(await openLive(gv, SID, k.id)).toMatch(/^\d{6}$/);
+  });
+
+  it('nạp lại bước 5 hai lần cho cùng số liệu', async () => {
+    const a = (await run(5)).data.counts;
+    const b = (await run(5)).data.counts;
+    expect(b).toEqual(a);
   });
 
   it('nạp lại bước 3 xóa phần của bước cao; không đụng dữ liệu seed:server', async () => {
@@ -144,7 +196,7 @@ describe('dữ liệu demo theo tình huống', () => {
     expect((await gvA.get('/schools')).data.map((s: any) => s.id)).toContain('thu-a');
   });
 
-  it('bước 6 (diễn tập): trường có người, chưa có lớp; 8 bài chờ duyệt', async () => {
+  it('bước 6 (diễn tập): trường có người, chưa có lớp; 8 bài chờ duyệt Công khai', async () => {
     const r = await run(6);
     expect(r.status, r.text).toBe(200);
     expect(r.data.counts.classes).toBe(0);

@@ -1,10 +1,15 @@
-// Dữ liệu demo theo tình huống (mốc 12, bản 0.12.13): nạp tới bước N để trải nghiệm từng giai đoạn của một
-// trường. Mỗi lần nạp xóa sạch demo cũ rồi dựng lại từ bước 1 tới bước N, nên bước nào cũng ra trạng thái
-// giống nhau. Mọi ghi dữ liệu đi qua chính API v1 (người dùng demo đăng nhập thật), trừ phần "đã dạy"
-// (điểm danh, điểm, kết quả) ghi thẳng vào kho trường vì chưa có đường API cho các bảng đó.
+// Dữ liệu demo theo tình huống (mốc 12; dựng lại theo bản 3.2 ở đợt 9, `0.12.30`): nạp tới bước N để trải
+// nghiệm từng giai đoạn của một trường. Mỗi lần nạp xóa sạch demo cũ rồi dựng lại từ bước 1 tới bước N, nên
+// bước nào cũng ra trạng thái giống nhau. Mọi ghi dữ liệu đi qua chính API v1 (người dùng demo đăng nhập
+// thật), trừ phần "đã dạy" (điểm danh, điểm, kết quả, cờ xong lesson) ghi thẳng vào kho trường cho nhanh.
 // Chỉ có khi chạy trên máy (`DEV_TOOLS=1`). Tài khoản demo đều có đuôi `@demo.local`; mật khẩu `matkhau123`.
+// Tình huống 3.2 có sẵn (bảng đợt 9 của `DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`): nhãn Vận hành, một người hai vai
+// (Học vụ + Vận hành + giáo viên), giáo viên chờ nhận lời mời; học sinh không PIN, học hai lớp, chuyển lớp hẹn
+// ngày, chuyển lớp chờ duyệt, bảo lưu, ngừng học; giáo trình Level › Unit › Lesson có mã, định mức, set con trỏ
+// (một tài nguyên ở hai set), link riêng của giáo trình; thư viện ba chế độ, chờ Công khai, trả sửa; lịch hai
+// giai đoạn, tuần nghỉ; lesson dạy dở; điểm danh ba trạng thái; buổi Live Course / Live Quiz; nhiều sản phẩm
+// một em; mục thêm nhanh khi dạy; ghi chú chuẩn bị; báo cáo buổi nháp / đã chốt.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về từ API nội bộ */
-import { activeSql } from '../../../src/core/rosterAt';
 import sample from '../../../docs/vi-du/course-mau.json';
 import { localDate } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
@@ -16,34 +21,33 @@ export const DEMO_SCHOOL_ID = 'demo-hoasen';
 export const DEMO_SCHOOL_NAME = 'Trường Tiểu học Hoa Sen';
 /** Giáo trình demo mang tiền tố này để xóa được khi nạp lại (bảng giáo trình không có chủ). */
 const CURRICULUM_PREFIX = '[Demo] ';
-const PINS = ['1234', '2345', '3456', '4567', '5678', '6789', '7890', '8901'];
 
 export const DEMO_STEPS = [
   { step: 1, title: 'Tổ chức mới lập', note: 'Chỉ có tài khoản Admin. Chưa có trường.' },
   {
     step: 2,
     title: 'Có trường và người',
-    note: 'Trường Hoa Sen, Học vụ, Vận hành, 4 giáo viên. Chưa có lớp.',
+    note: 'Trường Hoa Sen: Học vụ, Vận hành, Quản lý (Học vụ + Vận hành, cũng là giáo viên), 4 giáo viên, 1 giáo viên chờ nhận lời mời. Chưa có lớp.',
   },
   {
     step: 3,
     title: 'Có khối, lớp và học sinh',
-    note: '2 khối, 3 lớp (3A, 3B, 4A), mỗi lớp 8 học sinh, đã gán chủ nhiệm.',
+    note: '2 khối, lớp 3A, 3B, 4A (8 em mỗi lớp, không PIN) và lớp phụ CLB Nói. Có em học hai lớp, em chuyển lớp hẹn ngày, em chờ duyệt chuyển lớp, em bảo lưu, em ngừng học.',
   },
   {
     step: 4,
     title: 'Có bài giảng, giáo trình và lịch dạy',
-    note: 'Bài đã duyệt trong thư viện, 2 giáo trình gán cho lớp, lịch 2 buổi mỗi tuần, có bài chờ duyệt.',
+    note: 'Kho giáo trình Starters (2 Level) và Movers: mã lesson, định mức Unit, set con trỏ, link riêng. Thư viện đủ ba chế độ, 1 bài chờ Công khai, 1 bài trả sửa. Lịch theo giai đoạn (3A đổi thứ, 4A có tuần nghỉ).',
   },
   {
     step: 5,
     title: 'Đã dạy vài buổi, có kết quả',
-    note: '3 tuần đã dạy (điểm danh, bài về nhà, điểm, ghi chú); lớp 3A có 1 buổi đã qua chưa ghi sổ; lớp 4A sắp hết bài. Buổi sau còn chưa dạy.',
+    note: '3 tuần đã dạy: điểm danh ba trạng thái, bài về nhà, điểm, sản phẩm học sinh, báo cáo buổi. 3A có lesson dạy dở và 1 buổi đã qua chưa ghi sổ; 4A có buổi Live Course, Live Quiz và sắp hết bài.',
   },
   {
     step: 6,
     title: 'Diễn tập học kỳ thu nhỏ (trường trống)',
-    note: 'Trường Hoa Sen có người (Học vụ, Vận hành, 4 giáo viên) nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã nộp chờ duyệt. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
+    note: 'Trường Hoa Sen có người nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã trình chờ duyệt Công khai. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
   },
 ];
 
@@ -56,13 +60,16 @@ export const demoInfo = () => ({
 const PEOPLE = {
   admin: { email: `admin${DEMO_DOMAIN}`, name: 'Quản trị hệ thống' },
   academic: { email: `hocvu${DEMO_DOMAIN}`, name: 'Hoàng Thu Hà' },
-  ops: { email: `dieuhanh${DEMO_DOMAIN}`, name: 'Vũ Đức Anh' },
+  ops: { email: `vanhanh${DEMO_DOMAIN}`, name: 'Vũ Đức Anh' },
+  boss: { email: `quanly${DEMO_DOMAIN}`, name: 'Đỗ Thị Quỳnh' },
   lan: { email: `gv.lan${DEMO_DOMAIN}`, name: 'Nguyễn Thị Lan' },
   minh: { email: `gv.minh${DEMO_DOMAIN}`, name: 'Trần Văn Minh' },
   hoa: { email: `gv.hoa${DEMO_DOMAIN}`, name: 'Lê Thị Hoa' },
   nam: { email: `gv.nam${DEMO_DOMAIN}`, name: 'Phạm Quốc Nam' },
 } as const;
 type Who = keyof typeof PEOPLE;
+/** Giáo viên được mời, chưa nhận lời (không đăng nhập được). */
+const INVITED = { email: `gv.tu${DEMO_DOMAIN}`, name: 'Hà Minh Tú' };
 
 const GRADES = ['Khối 3', 'Khối 4'];
 const CLASSES: { name: string; grade: number; teacher: Who; students: string[] }[] = [
@@ -112,9 +119,19 @@ const CLASSES: { name: string; grade: number; teacher: Who; students: string[] }
     ],
   },
 ];
+/** Lớp phụ (không thuộc khối, không giáo trình, không lịch): học sinh học thêm, cô Hoa phụ trách. */
+const CLUB = { name: 'CLB Nói', teacher: 'hoa' as Who };
+/** Tình huống xếp lớp (bước 3). */
+const CASE = {
+  twoClasses: 'Nguyễn Minh Khang', // 3A + CLB Nói
+  clubAlso: 'Tạ Hà My', // 4A + CLB Nói
+  futureMove: 'Mai Thanh Tùng', // 3B → 3A, hiệu lực sau 7 ngày (Vận hành đăng ký: duyệt ngay)
+  pendingMove: 'Trịnh Diệp Chi', // 3B → 3A, thầy Minh đăng ký, chờ Vận hành duyệt
+  paused: 'Lương Minh Quân', // bảo lưu ở 4A
+  stopped: 'Lâm Việt Hùng', // ngừng học (còn hồ sơ)
+};
 
-// S0: Starters đủ bài cho cả lịch (3 tuần đã qua + 6 tuần tới, 2 buổi / tuần); Movers chỉ 6 bài để lớp 4A sắp
-// hết bài (tình huống cho Vận hành "Báo Học vụ").
+// Starters đủ bài cho cả lịch; Movers chỉ 6 bài để lớp 4A sắp hết bài (tình huống "Báo Học vụ").
 const STARTERS = [
   'Hello!',
   'My family',
@@ -170,6 +187,7 @@ class Agent {
   get = (p: string) => this.call('GET', p);
   post = (p: string, b: unknown = {}) => this.call('POST', p, b);
   put = (p: string, b: unknown = {}) => this.call('PUT', p, b);
+  patch = (p: string, b: unknown = {}) => this.call('PATCH', p, b);
 }
 
 async function login(env: V1Env, who: Who): Promise<Agent> {
@@ -220,46 +238,102 @@ async function step1(env: V1Env) {
 
 async function step2(env: V1Env) {
   await createSchool(env, DEMO_SCHOOL_NAME, DEMO_SCHOOL_ID);
-  const roles: [Who, 'ops' | 'teacher' | null][] = [
-    ['academic', null],
-    ['ops', 'ops'],
-    ['lan', 'teacher'],
-    ['minh', 'teacher'],
-    ['hoa', 'teacher'],
-    ['nam', 'teacher'],
+  // Quản lý: Học vụ + Vận hành, bật "Cũng là giáo viên" (dòng thành viên `teacher`, KIEN-TRUC 12.8 D10).
+  const roles: [Who, ('ops' | 'teacher')[]][] = [
+    ['academic', []],
+    ['ops', ['ops']],
+    ['boss', ['ops', 'teacher']],
+    ['lan', ['teacher']],
+    ['minh', ['teacher']],
+    ['hoa', ['teacher']],
+    ['nam', ['teacher']],
   ];
-  for (const [who, role] of roles) {
+  for (const [who, list] of roles) {
     const id = await upsertUser(env, PEOPLE[who].email, PEOPLE[who].name, {
-      academic: who === 'academic',
+      academic: who === 'academic' || who === 'boss',
     });
-    if (role)
+    for (const role of list)
       await env.SYS.prepare(
         'INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, ?)',
       )
         .bind(id, DEMO_SCHOOL_ID, role)
         .run();
   }
+  // Một giáo viên Vận hành đã mời, chưa nhận lời (hàng "Chờ nhận lời mời").
+  const ops = await login(env, 'ops');
+  await ops.post(`${S}/invites`, { name: INVITED.name, email: INVITED.email, role: 'teacher' });
 }
 
 const S = `/schools/${DEMO_SCHOOL_ID}`;
+const dateAt = (days: number) => localDate(Date.now() + days * DAY);
 
-async function step3(env: V1Env) {
-  const ops = await login(env, 'ops');
-  const grades: string[] = [];
-  for (const name of GRADES) grades.push((await ops.post(`${S}/grades`, { name })).id);
+async function userIds(env: V1Env) {
   const users = await env.SYS.prepare('SELECT id, email FROM users WHERE email LIKE ?')
     .bind(`%${DEMO_DOMAIN}`)
     .all<{ id: string; email: string }>();
-  const idOf = (w: Who) => users.results.find((u) => u.email === PEOPLE[w].email)!.id;
+  return (w: Who) => users.results.find((u) => u.email === PEOPLE[w].email)!.id;
+}
+
+async function step3(env: V1Env) {
+  const ops = await login(env, 'ops');
+  const idOf = await userIds(env);
+  const grades: string[] = [];
+  for (const name of GRADES) grades.push((await ops.post(`${S}/grades`, { name })).id);
+  const classId: Record<string, string> = {};
   for (const k of CLASSES) {
     const made = await ops.post(`${S}/classes`, {
       name: k.name,
       gradeId: grades[k.grade],
       homeroomId: idOf(k.teacher),
     });
+    classId[k.name] = made.id;
     // Bản 3.2 D11: học sinh không có PIN.
     await ops.post(`${S}/classes/${made.id}/students`, { names: k.students });
   }
+  classId[CLUB.name] = (
+    await ops.post(`${S}/classes`, { name: CLUB.name, homeroomId: idOf(CLUB.teacher) })
+  ).id;
+  const students = (await ops.get(`${S}/students`)) as any[];
+  const sid = (name: string) => {
+    const list = Array.isArray(students) ? students : ((students as any).students ?? []);
+    return list.find((s: any) => s.name === name).id as string;
+  };
+  // Học hai lớp: 3A + CLB Nói, 4A + CLB Nói (gán từ 3 tuần trước).
+  await ops.post(`${S}/enroll`, {
+    studentIds: [sid(CASE.twoClasses), sid(CASE.clubAlso)],
+    classId: classId[CLUB.name],
+    date: dateAt(-21),
+  });
+  // Chuyển lớp hẹn ngày (Vận hành đăng ký: hiệu lực theo ngày, không cần duyệt).
+  await ops.post(`${S}/classes/${classId['3B']}/transfers`, {
+    studentId: sid(CASE.futureMove),
+    toClass: classId['3A'],
+    date: dateAt(7),
+    note: 'Phụ huynh xin chuyển sang buổi sáng.',
+  });
+  // Chuyển lớp chờ duyệt: chủ nhiệm 3B đăng ký, Vận hành duyệt.
+  const minh = await login(env, 'minh');
+  await minh.post(`${S}/classes/${classId['3B']}/transfers`, {
+    studentId: sid(CASE.pendingMove),
+    toClass: classId['3A'],
+    date: dateAt(3),
+    note: 'Em theo kịp nhanh, đề nghị lên lớp 3A.',
+  });
+  // Bảo lưu ở 4A (từ 1 tuần trước), ngừng học (từ 10 ngày trước; còn hồ sơ, không xóa).
+  await ops.post(`${S}/enroll/status`, {
+    studentIds: [sid(CASE.paused)],
+    classId: classId['4A'],
+    status: 'paused',
+    date: dateAt(-7),
+    reason: 'Đi cùng gia đình 2 tuần.',
+  });
+  await ops.post(`${S}/enroll/status`, {
+    studentIds: [sid(CASE.stopped)],
+    classId: 'all',
+    status: 'stopped',
+    date: dateAt(-10),
+    reason: 'Chuyển trường.',
+  });
 }
 
 async function putCourse(a: Agent, id: string, title: string) {
@@ -272,12 +346,13 @@ async function putCourse(a: Agent, id: string, title: string) {
 async function step4(env: V1Env) {
   const hv = await login(env, 'academic');
   const ops = await login(env, 'ops');
-  const authors: [Who, string, string[]][] = [
-    ['lan', 'starters', STARTERS],
-    ['hoa', 'movers', MOVERS],
+  // Bài giáo viên soạn, trình, Học vụ duyệt: Starters chỉ hiện Theo giáo trình, Movers Công khai.
+  const authors: [Who, string, string[], 'curriculum' | 'approve'][] = [
+    ['lan', 'starters', STARTERS, 'curriculum'],
+    ['hoa', 'movers', MOVERS, 'approve'],
   ];
   const lessons: Record<string, string[]> = {};
-  for (const [who, key, titles] of authors) {
+  for (const [who, key, titles, decision] of authors) {
     const gv = await login(env, who);
     lessons[key] = [];
     for (let i = 0; i < titles.length; i++) {
@@ -288,71 +363,176 @@ async function step4(env: V1Env) {
         `${key === 'starters' ? 'Starters' : 'Movers'} ${i + 1}: ${titles[i]}`,
       );
       await gv.post(`/lib/items/${id}/submit`, { client: 'demo' });
-      await hv.post(`/lib/items/${id}/review`, { decision: 'approve' });
+      await hv.post(`/lib/items/${id}/review`, { decision });
       lessons[key].push(id);
     }
   }
-  // Thầy Minh: một bài đã nộp chờ Học vụ duyệt, một bài còn đang soạn (xem hàng chờ và "Của tôi").
+  // Thầy Minh: một link Riêng tư; một bài trình chờ Công khai; một bài bị trả sửa.
   const minh = await login(env, 'minh');
+  await minh.post('/lib/items', {
+    kind: 'link',
+    title: 'Trò chơi từ vựng của thầy Minh',
+    url: 'https://wordwall.net/vi/community/animals',
+  });
   await putCourse(minh, 'c_demo_phonics1', 'Phonics 1: Letter sounds');
   await minh.post('/lib/items/c_demo_phonics1/submit', { client: 'demo' });
-  await putCourse(minh, 'c_demo_phonics2', 'Phonics 2: Short vowels (đang soạn)');
-
+  await putCourse(minh, 'c_demo_phonics2', 'Phonics 2: Short vowels');
+  await minh.post('/lib/items/c_demo_phonics2/submit', { client: 'demo' });
+  await hv.post('/lib/items/c_demo_phonics2/review', {
+    decision: 'fix',
+    note: 'Thêm phần luyện âm cuối và 2 câu hỏi nghe.',
+  });
+  // Học vụ tải thẳng: một tài nguyên Công khai dùng chung ở hai set (sửa một chỗ, nơi nào cũng đổi); một link
+  // riêng của giáo trình (Theo giáo trình).
+  const shared = await hv.post('/lib/items', {
+    kind: 'link',
+    title: 'Bài hát Hello (video)',
+    url: 'https://www.youtube.com/watch?v=tVlcKp3bWH8',
+  });
+  const own = await hv.post('/lib/items', {
+    kind: 'link',
+    title: 'Phiếu bài tập Unit 1 (Starters)',
+    url: 'https://example.com/starters-unit1.pdf',
+    visibility: 'curriculum',
+  });
+  const ptr = (ref: string) => ({ ref, kind: 'pointer' });
+  const unit = (
+    id: string,
+    name: string,
+    levelId: string,
+    quota: number,
+    refs: string[],
+    sets: Record<number, unknown[]> = {},
+  ) => ({
+    id,
+    name,
+    levelId,
+    quota,
+    lessons: refs.map((ref, i) => ({ ref, set: sets[i] ?? [] })),
+  });
+  const st = lessons.starters;
+  const mv = lessons.movers;
+  const curricula: [string, string, string, any[], any[]][] = [
+    [
+      'starters',
+      'Tiếng Anh 3 - Starters',
+      'ST',
+      [
+        { id: 'L1', name: 'Level 1' },
+        { id: 'L2', name: 'Level 2' },
+      ],
+      [
+        unit('u1', 'Unit 1: Hello', 'L1', 4, st.slice(0, 4), {
+          0: [ptr(shared.id), { ref: own.id, kind: 'own' }],
+          1: [ptr(shared.id)],
+        }),
+        unit('u2', 'Unit 2: Around me', 'L1', 5, st.slice(4, 9)),
+        unit('u3', 'Unit 3: My world', 'L2', 6, st.slice(9, 14)),
+        // Lesson đứng riêng (ôn tập cuối) không có set.
+        unit('u4', 'Unit 4: Review', 'L2', 8, st.slice(14)),
+      ],
+    ],
+    [
+      'movers',
+      'Tiếng Anh 4 - Movers',
+      'MV',
+      [{ id: 'L1', name: 'Level 1' }],
+      [
+        unit('u1', 'Unit 1: Daily life', 'L1', 4, mv.slice(0, 3), { 0: [ptr(shared.id)] }),
+        unit('u2', 'Unit 2: Out and about', 'L1', 4, mv.slice(3)),
+      ],
+    ],
+  ];
   const cur: Record<string, string> = {};
-  for (const [key, name] of [
-    ['starters', 'Tiếng Anh 3 - Starters'],
-    ['movers', 'Tiếng Anh 4 - Movers'],
-  ] as const) {
-    const made = await hv.post('/curricula', { name: CURRICULUM_PREFIX + name });
-    const l = lessons[key];
+  for (const [key, name, code, levels, units] of curricula) {
+    const made = await hv.post('/curricula', { name: CURRICULUM_PREFIX + name, code });
     await hv.put(`/curricula/${made.id}`, {
       name: CURRICULUM_PREFIX + name,
-      units: [
-        { id: 'u1', name: 'Unit 1', lessons: l.slice(0, 3) },
-        { id: 'u2', name: 'Unit 2', lessons: l.slice(3, 6) },
-        ...(l.length > 6
-          ? [
-              { id: 'u3', name: 'Unit 3', lessons: l.slice(6, 12) },
-              { id: 'u4', name: 'Unit 4', lessons: l.slice(12) },
-            ]
-          : []),
-      ],
+      code,
+      levels,
+      units,
+      milestones: [{ kind: 'mid', after: 'u2' }],
     });
     cur[key] = made.id;
   }
-  const classes = (await ops.get(`${S}/classes`)) as { id: string; name: string }[];
-  const from = localDate(Date.now() - 21 * DAY);
-  const to = localDate(Date.now() + 42 * DAY);
-  const days: Record<string, [number, string][]> = {
+  // Lịch theo giai đoạn: 3A đổi thứ từ tuần trước; 3B một giai đoạn; 4A nghỉ một tuần (tuần trước).
+  const plan: Record<
+    string,
+    { phase: number; days: [number, string][]; from: number; to: number }[]
+  > = {
     '3A': [
-      [1, '07:30'],
-      [3, '07:30'],
+      {
+        phase: 1,
+        days: [
+          [1, '07:30'],
+          [3, '07:30'],
+        ],
+        from: -21,
+        to: -8,
+      },
+      {
+        phase: 2,
+        days: [
+          [2, '07:30'],
+          [5, '07:30'],
+        ],
+        from: -7,
+        to: 42,
+      },
     ],
     '3B': [
-      [2, '09:00'],
-      [4, '09:00'],
+      {
+        phase: 1,
+        days: [
+          [2, '09:00'],
+          [4, '09:00'],
+        ],
+        from: -21,
+        to: 42,
+      },
     ],
     '4A': [
-      [1, '13:30'],
-      [4, '13:30'],
+      {
+        phase: 1,
+        days: [
+          [1, '13:30'],
+          [4, '13:30'],
+        ],
+        from: -21,
+        to: -8,
+      },
+      {
+        phase: 2,
+        days: [
+          [1, '13:30'],
+          [4, '13:30'],
+        ],
+        from: 0,
+        to: 42,
+      },
     ],
   };
+  const classes = (await ops.get(`${S}/classes`)) as { id: string; name: string }[];
   for (const k of classes) {
+    if (!plan[k.name]) continue; // CLB Nói: lớp phụ, không giáo trình, không lịch
     const key = k.name === '4A' ? 'movers' : 'starters';
     await ops.put(`${S}/classes/${k.id}/curricula`, {
       curricula: [{ curriculumId: cur[key], isDefault: true }],
     });
     const branch = (await ops.get(`${S}/classes/${k.id}/schedules`)).branches[0].id;
     await ops.put(`${S}/classes/${k.id}/schedules`, {
-      schedules: days[k.name].map(([weekday, start]) => ({
-        weekday,
-        start,
-        minutes: 45,
-        branchIds: [branch],
-        mode: 'onsite',
-        fromDate: from,
-        toDate: to,
-      })),
+      schedules: plan[k.name].flatMap((p) =>
+        p.days.map(([weekday, start]) => ({
+          phase: p.phase,
+          weekday,
+          start,
+          minutes: 45,
+          branchIds: [branch],
+          mode: 'onsite',
+          fromDate: dateAt(p.from),
+          toDate: dateAt(p.to),
+        })),
+      ),
     });
   }
 }
@@ -361,55 +541,77 @@ async function step5(env: V1Env) {
   const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
   const ops = await login(env, 'ops');
   const classes = (await ops.get(`${S}/classes`)) as { id: string; name: string }[];
-  // S0: mọi buổi đã qua (3 tuần) đã dạy và có sổ; riêng lớp 3A để buổi gần nhất đã qua chưa ghi sổ (thử ghi bù).
-  const skipLast: Record<string, boolean> = { '3A': true };
   const teacherOf = Object.fromEntries(CLASSES.map((k) => [k.name, k.teacher])) as Record<
     string,
     Who
   >;
   const now = Date.now();
+  const notes = ['Nghỉ ốm, phụ huynh báo.', 'Không phép.', 'Đi khám răng.'];
   for (const k of classes) {
+    if (!teacherOf[k.name]) continue;
     const gv = await login(env, teacherOf[k.name]);
+    const base = `${S}/classes/${k.id}/sessions`;
     const past = await store.all<{ id: string; scheduled_at: number; minutes: number }>(
       "SELECT id, scheduled_at, minutes FROM sessions WHERE class_id = ? AND status = 'planned' AND scheduled_at + minutes * 60000 < ? ORDER BY scheduled_at",
       [k.id, now],
     );
-    if (skipLast[k.name]) past.pop();
-    const stu = await store.all<{ id: string }>(
-      `SELECT s.id FROM students s JOIN student_classes sc ON sc.student_id = s.id
-       WHERE sc.class_id = ? AND ${activeSql('sc')} AND s.status = 'active' ORDER BY s.id`,
-      [k.id],
-    );
+    // Lớp 3A để buổi gần nhất đã qua chưa ghi sổ (thử ghi bù).
+    if (k.name === '3A') past.pop();
     for (let n = 0; n < past.length; n++) {
       const s = past[n];
-      await gv.post(`${S}/classes/${k.id}/sessions/${s.id}/start`);
-      await gv.post(`${S}/classes/${k.id}/sessions/${s.id}/end`);
+      const last = n === past.length - 1;
+      // 4A: buổi đầu Live Course, buổi thứ hai Live Quiz, còn lại trình chiếu (bản 3.2 D8).
+      if (k.name === '4A' && n < 2)
+        await gv.patch(`${base}/${s.id}`, { liveMode: n === 0 ? 'live_course' : 'live_quiz' });
+      await gv.post(`${base}/${s.id}/start`);
+      // 3A buổi gần nhất đã dạy: một mục thêm nhanh khi đang dạy.
+      if (k.name === '3A' && last)
+        await gv.post(`${base}/${s.id}/items`, {
+          kind: 'link',
+          ref: 'https://www.youtube.com/watch?v=0TgLtF3PMOc',
+          title: 'Thêm nhanh: bài hát chào buổi sáng',
+          group: 'library',
+        });
+      await gv.post(`${base}/${s.id}/end`);
       const end = s.scheduled_at + s.minutes * 60_000;
       await store.run('UPDATE sessions SET started_at = ?, ended_at = ? WHERE id = ?', [
         s.scheduled_at,
         end,
         s.id,
       ]);
+      // Đã dạy xong lesson chính, trừ buổi gần nhất của 3A (dạy dở: buổi sau gợi ý tiếp tục).
+      if (!(k.name === '3A' && last))
+        await store.run('UPDATE session_lessons SET done = 1 WHERE session_id = ?', [s.id]);
       const teacher = await store.first<{ teacher_id: string }>(
         'SELECT teacher_id FROM sessions WHERE id = ?',
         [s.id],
       );
+      // Danh sách của buổi theo ngày buổi (bản 3.2 D4): em bảo lưu / ngừng học sau ngày đó vẫn có tên.
+      const stu = await store.all<{ id: string }>(
+        `SELECT s.id FROM students s JOIN student_classes sc ON sc.student_id = s.id
+         WHERE sc.class_id = ? AND sc.status = 'active' AND sc.from_at <= ?
+           AND (sc.to_at IS NULL OR sc.to_at > ?) ORDER BY s.id`,
+        [k.id, s.scheduled_at, s.scheduled_at],
+      );
       const rows: { sql: string; params: (string | number | null)[] }[] = [];
       stu.forEach((st, i) => {
         const absent = (i * 3 + n * 5) % 11 === 0;
+        // 3B: đủ ba trạng thái (có mặt, muộn, vắng); lớp khác có mặt / vắng.
+        const late = !absent && k.name === '3B' && (i + n) % 5 === 1;
         rows.push({
-          sql: 'INSERT OR REPLACE INTO attendance (session_id, student_id, state, mode, by, at) VALUES (?, ?, ?, ?, ?, ?)',
+          sql: 'INSERT OR REPLACE INTO attendance (session_id, student_id, state, mode, by, at, note) VALUES (?, ?, ?, ?, ?, ?, ?)',
           params: [
             s.id,
             st.id,
-            absent ? 'absent' : 'present',
+            absent ? 'absent' : late ? 'late' : 'present',
             'onsite',
             teacher?.teacher_id ?? '',
             s.scheduled_at,
+            absent ? notes[(i + n) % notes.length] : null,
           ],
         });
         if (absent) return;
-        // Bài về nhà, điểm kiểm tra buổi thứ 3 (phiên 47: sổ lớp, hồ sơ học tập).
+        // Bài về nhà, điểm kiểm tra buổi thứ 3 (sổ lớp, hồ sơ học tập).
         const hw = (i * 7 + n * 3) % 9;
         rows.push({
           sql: 'INSERT OR REPLACE INTO homework_results (session_id, student_id, state, score, note) VALUES (?, ?, ?, ?, ?)',
@@ -452,29 +654,74 @@ async function step5(env: V1Env) {
       });
       if (n === 2) await store.run('UPDATE sessions SET is_exam = 1 WHERE id = ?', [s.id]);
       await store.batch(rows);
+      // Sản phẩm học sinh: buổi gần nhất của 3A, hai em có hai sản phẩm.
+      if (k.name === '3A' && last && stu.length >= 3)
+        await gv.post(`${base}/${s.id}/works`, {
+          rows: [
+            {
+              studentId: stu[0].id,
+              url: 'https://padlet.com/demo/khang-1',
+              title: 'Tranh gia đình',
+            },
+            {
+              studentId: stu[0].id,
+              url: 'https://padlet.com/demo/khang-2',
+              title: 'Ghi âm giới thiệu',
+            },
+            { studentId: stu[1].id, url: 'https://padlet.com/demo/han-1', title: 'Tranh gia đình' },
+            { studentId: stu[1].id, url: 'https://padlet.com/demo/han-2', title: 'Bài viết 3 câu' },
+            {
+              studentId: stu[2].id,
+              url: 'https://padlet.com/demo/chau-1',
+              title: 'Tranh gia đình',
+            },
+          ],
+        });
+      // Báo cáo buổi: đã chốt, trừ buổi gần nhất của 3A (còn nháp).
+      await gv.put(`${base}/${s.id}/summary`, {
+        text: `Lớp ${k.name} học tốt, cần ôn thêm từ vựng buổi trước.`,
+        close: !(k.name === '3A' && last),
+      });
+    }
+    // Buổi tới (chưa dạy) của 3A: ghi chú chuẩn bị và tài nguyên thêm (nhóm Thư viện).
+    if (k.name === '3A') {
+      const next = await store.first<{ id: string }>(
+        "SELECT id FROM sessions WHERE class_id = ? AND status = 'planned' AND scheduled_at > ? ORDER BY scheduled_at LIMIT 1",
+        [k.id, now],
+      );
+      if (next) {
+        await gv.put(`${base}/${next.id}/prep`, {
+          text: 'Ôn lại lesson dạy dở; chuẩn bị thẻ từ con vật; nhắc 2 em chưa nộp bài.',
+        });
+        await gv.post(`${base}/${next.id}/items`, {
+          kind: 'link',
+          ref: 'https://wordwall.net/vi/community/family',
+          title: 'Trò chơi ôn từ vựng gia đình',
+          group: 'library',
+        });
+      }
     }
     // Ghi chú của chủ nhiệm cho vài em (chỉ thêm, K15).
-    const by = (
-      await env.SYS.prepare('SELECT id FROM users WHERE email = ?')
-        .bind(PEOPLE[teacherOf[k.name]].email)
-        .first<{ id: string }>()
-    )?.id;
+    const by = (await userIds(env))(teacherOf[k.name]);
     const texts = [
       'Em tiến bộ rõ ở phần nghe, cần luyện thêm phát âm âm cuối.',
       'Hay quên làm bài về nhà; đã nhắn phụ huynh.',
       'Hăng hái phát biểu, giúp bạn trong nhóm.',
     ];
-    if (by)
-      await store.batch(
-        stu.slice(0, 3).map((st, i) => ({
-          sql: 'INSERT INTO student_notes (id, student_id, by, at, text) VALUES (?, ?, ?, ?, ?)',
-          params: [`nt_demo_${k.name}_${i}`, st.id, by, now - (i + 1) * 2 * DAY, texts[i]],
-        })),
-      );
+    const first3 = await store.all<{ id: string }>(
+      'SELECT student_id AS id FROM student_classes WHERE class_id = ? ORDER BY student_id LIMIT 3',
+      [k.id],
+    );
+    await store.batch(
+      first3.map((st, i) => ({
+        sql: 'INSERT INTO student_notes (id, student_id, by, at, text) VALUES (?, ?, ?, ?, ?)',
+        params: [`nt_demo_${k.name}_${i}`, st.id, by, now - (i + 1) * 2 * DAY, texts[i]],
+      })),
+    );
   }
 }
 
-/** S5: diễn tập: giáo viên đã soạn và nộp bài, chờ Học vụ duyệt; mọi thứ khác người dùng tự làm. */
+/** Diễn tập: giáo viên đã soạn và trình Công khai, chờ Học vụ duyệt; mọi thứ khác người dùng tự làm. */
 async function step6(env: V1Env) {
   const authors: [Who, string, string[]][] = [
     ['lan', 'starters', STARTERS.slice(0, 4)],
@@ -500,16 +747,17 @@ function accountsAt(step: number) {
     admin: 'Admin',
     academic: 'Học vụ',
     ops: 'Vận hành',
+    boss: 'Quản lý: Học vụ + Vận hành, cũng là giáo viên',
     lan: 'Giáo viên (chủ nhiệm 3A)',
     minh: 'Giáo viên (chủ nhiệm 3B)',
-    hoa: 'Giáo viên (chủ nhiệm 4A)',
+    hoa: 'Giáo viên (chủ nhiệm 4A, CLB Nói)',
     nam: 'Giáo viên (chưa chủ nhiệm, dùng thử dạy thay)',
   };
   const list: Who[] = step === 1 ? ['admin'] : (Object.keys(PEOPLE) as Who[]);
   return list.map((w) => ({ role: roleOf[w], email: PEOPLE[w].email, name: PEOPLE[w].name }));
 }
 
-/** Xóa demo cũ rồi nạp tới bước `step` (1 đến 5). */
+/** Xóa demo cũ rồi nạp tới bước `step` (1 đến 6). */
 export async function demoRun(env: V1Env, step: number) {
   if (!Number.isInteger(step) || step < 1 || step > DEMO_STEPS.length)
     throw new Error(`Bước demo phải từ 1 đến ${DEMO_STEPS.length}.`);
@@ -523,12 +771,36 @@ export async function demoRun(env: V1Env, step: number) {
   const counts = {
     classes: await n('SELECT count(*) AS n FROM classes'),
     students: await n('SELECT count(*) AS n FROM students'),
+    studentsStopped: await n("SELECT count(*) AS n FROM students WHERE status = 'stopped'"),
+    paused: await n(
+      "SELECT count(*) AS n FROM student_classes WHERE status = 'paused' AND to_at IS NULL",
+    ),
+    twoClasses: await n(
+      "SELECT count(*) AS n FROM (SELECT student_id FROM student_classes WHERE status = 'active' AND to_at IS NULL GROUP BY student_id HAVING count(*) > 1)",
+    ),
+    transfersPending: await n("SELECT count(*) AS n FROM class_transfers WHERE status = 'pending'"),
+    transfersApproved: await n(
+      "SELECT count(*) AS n FROM class_transfers WHERE status = 'approved'",
+    ),
     branches: await n('SELECT count(*) AS n FROM class_curricula'),
     schedules: await n('SELECT count(*) AS n FROM class_schedules'),
+    phases: await n('SELECT count(DISTINCT class_id || phase) AS n FROM class_schedules'),
     sessionsPlanned: await n("SELECT count(*) AS n FROM sessions WHERE status = 'planned'"),
     sessionsDone: await n("SELECT count(*) AS n FROM sessions WHERE status = 'done'"),
     sessionsLive: await n("SELECT count(*) AS n FROM sessions WHERE status = 'live'"),
+    liveCourse: await n("SELECT count(*) AS n FROM sessions WHERE live_mode = 'live_course'"),
+    liveQuiz: await n("SELECT count(*) AS n FROM sessions WHERE live_mode = 'live_quiz'"),
+    lessonsOpen: await n(
+      "SELECT count(*) AS n FROM session_lessons l JOIN sessions s ON s.id = l.session_id WHERE s.status = 'done' AND l.done = 0",
+    ),
     attendance: await n('SELECT count(*) AS n FROM attendance'),
+    attLate: await n("SELECT count(*) AS n FROM attendance WHERE state = 'late'"),
+    attAbsent: await n("SELECT count(*) AS n FROM attendance WHERE state = 'absent'"),
+    works: await n('SELECT count(*) AS n FROM student_works'),
+    items: await n('SELECT count(*) AS n FROM session_items'),
+    summariesOpen: await n(
+      "SELECT count(*) AS n FROM sessions WHERE status = 'done' AND closed_at IS NULL",
+    ),
     points: await n('SELECT count(*) AS n FROM session_points'),
     results: await n('SELECT count(*) AS n FROM session_results'),
   };
@@ -539,12 +811,13 @@ export async function demoRun(env: V1Env, step: number) {
     school: step >= 2 ? { id: DEMO_SCHOOL_ID, name: DEMO_SCHOOL_NAME } : null,
     counts,
     accounts: accountsAt(step),
+    invited: step >= 2 ? [INVITED] : [],
     classes:
       step >= 3 && step <= 5
         ? CLASSES.map((k) => ({
             name: k.name,
             teacher: PEOPLE[k.teacher].email,
-            students: k.students.map((n, i) => ({ name: n, pin: PINS[i] })),
+            students: k.students.map((name) => ({ name })),
           }))
         : [],
   };
