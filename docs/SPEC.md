@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.1 (24/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.1 (24/11/2026; bổ sung 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -852,6 +852,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 11. **Màn hình:** trình soạn tối thiểu rộng 1280 px; trình dạy co theo mọi màn chiếu.
 12. Màu loại đối tượng (chấm đầu Panel, cây Layer) là màu của UI app; không dùng màu làm tín hiệu duy nhất (kèm icon hoặc chữ).
 13. **Quick menu** (§8.4.1) là thành phần UI của app: dùng token UI, vùng bấm ≥ 24 px, tiêu điểm bàn phím rõ, đóng bằng Esc.
+14. **Mục chưa làm (bản 3.1):** việc của các mốc sau gom về một mục **"Sắp có"** đóng sẵn ở cuối trang, ghi rõ mốc; không đặt giữa luồng, không có tab hay nút giả bấm không ra gì (duyệt 25/11/2026).
 
 ### 9.3 Bộ token UI (tối thiểu)
 `ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.surfaceHover`, `ui.border`, `ui.borderStrong`, `ui.text`, `ui.textMuted`, `ui.primary`, `ui.onPrimary`, `ui.accent`, `ui.accentSoft`, `ui.onAccent` (chữ trên nền nhấn), `ui.danger`, `ui.dangerSoft`, `ui.onDanger` (chữ trên nút xóa), `ui.halo` (viền sáng quanh khung chọn), `ui.scrim` (lớp mờ sau hộp thoại), `ui.warning`, `ui.focus` (bằng `ui.accent`), `ui.selection`; `ui.space.1…6`; `ui.radius.xs/sm/md/lg/pill`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH` (32), `ui.ctlH` (28: nút và ô trong Panel và Quick menu; Panel giữ hàng 28 và rộng mặc định 320), `ui.gap` (8); `ui.shadow`, `ui.shadowPop`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token màu có giá trị sáng và tối; giá trị cụ thể ở skill `storycraft-soft-mono`.
@@ -1040,6 +1041,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 - **Hồ sơ học sinh** thuộc trường, do Điều hành lập, sửa, xóa: thông tin cơ bản, liên hệ phụ huynh, các lớp đã và đang học, ghi chú (§18). Học sinh học ở hai trường có hai hồ sơ riêng. Chuyển lớp: hồ sơ và ghi chú đi theo học sinh, dữ liệu buổi ở lớp cũ giữ nguyên. Phụ huynh không có tài khoản.
 - **Điều hành** nhập danh sách giáo viên, học sinh, lịch lớp từ Excel; in **thẻ đăng nhập** học sinh (tên, PIN, QR).
 - **Dữ liệu trên máy chủ:** thư viện chung, giáo trình (dùng cho mọi trường); tài nguyên "Của tôi", "Của lớp"; Take note theo tài khoản; lớp, buổi, sự kiện, bản ghi theo trường. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md`.
+- **Admin chi tiết (bản 3.1):** Admin có bốn màn: **Hệ thống** (người quản: Học vụ, Điều hành); **Trường** (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Điều hành; đổi tên, khóa, lưu trữ, mở lại, đều có hỏi; tạo trường kèm mời Điều hành trong một bước); **Tài khoản người dùng** (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa); **Nhật ký hệ thống** (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản). Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại (duyệt 25/11/2026).
 - **Bài Storyline:** loại bài riêng, xem §16c.
 - Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập. Sau mốc 11 vẫn giữ lối "Dùng trên máy" (không đăng nhập, IndexedDB) để mở tệp cũ; dữ liệu không tự lên máy chủ.
 - Mốc 11 nghiệm thu trên máy chủ giả lập (clone về PC chạy được, không cần tài khoản Cloudflare); Cloudflare thật là tùy chọn.
@@ -1048,9 +1050,10 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 ### 16.0 Lớp, lộ trình, buổi (bản 3.0)
 - **Lớp** do Điều hành lập trong một trường: 1 giáo viên chủ nhiệm, một hoặc nhiều giáo trình, lịch buổi, danh sách học sinh. Lớp kết thúc thì chuyển sang lưu trữ, chỉ xem.
 - **Lộ trình nhiều nhánh:** mỗi giáo trình của lớp là một nhánh (ví dụ giáo trình chính và phonics). Khi lập lịch, Điều hành gán nhánh mặc định cho buổi; một buổi có thể gồm nhiều nhánh. Hệ thống tự khớp: buổi kế tiếp của mỗi nhánh nhận lesson kế tiếp chưa dạy của nhánh đó; buổi nghỉ thì các bài sau tự dời. Giáo viên chủ nhiệm chỉnh chỗ lệch (ôn tập, kiểm tra, bài tự do).
+- **Lesson nhiều buổi (bản 3.1):** mỗi lesson của giáo trình có **số buổi** (1–10, mặc định 1); lesson 2 buổi chiếm 2 buổi liên tiếp của nhánh. Gán giáo trình ngắn hơn lịch thì hỏi đổi các buổi trống sang Ôn tập (duyệt 25/11/2026).
 - **Trang lớp là "Hành trình" (bản 3.1):** dòng thời gian theo tuần, mở sẵn ở hôm nay; mỗi buổi là một thẻ gồm bài và tài nguyên, ghi chú chuẩn bị, kết quả (có mặt, bài về nhà, điểm, ghi chú) và sản phẩm học sinh; bấm thẻ mở bảng điều khiển buổi (trước, trong, sau). Chỉ một lối dạy: "Bắt đầu buổi" mở bài, mã / QR và thanh buổi cùng lúc.
 - **Sản phẩm học sinh (bản 3.1):** mỗi buổi có ô "Sản phẩm học sinh" — giáo viên dán một hoặc nhiều link (tự khớp theo tên em), hiện ở thẻ buổi và hồ sơ học sinh. App không giao bài, không thu bài, không chấm; học sinh cũng tự gửi link được từ màn vào buổi (sau khi nhập mã + PIN), link vào đúng buổi và đúng em (duyệt 24/11/2026).
-- **Buổi** đi qua ba trạng thái **chưa dạy → đang dạy → đã dạy**. **Ghi sổ bù (bản 3.1):** buổi đã qua giờ mà chưa bấm "Bắt đầu" thì giáo viên vẫn ghi điểm danh, bài về nhà, điểm và chốt thẳng sang "đã dạy" (ghi rõ là ghi bù). Mỗi buổi có hình thức **tại lớp / từ xa / kết hợp**: học sinh vào bằng cùng một mã dù ở đâu; điểm danh ghi rõ tại lớp hay từ xa; công cụ và kết quả như nhau; buổi lưu sẵn link họp (gọi video nằm ngoài app).
+- **Buổi** đi qua ba trạng thái **chưa dạy → đang dạy → đã dạy**. **Ghi sổ bù (bản 3.1):** buổi đã qua giờ mà chưa bấm "Bắt đầu" thì giáo viên vẫn ghi điểm danh, bài về nhà, điểm và chốt thẳng sang "đã dạy" (ghi rõ là ghi bù; buổi ghi bù không cấp mã vào buổi, học sinh không vào bằng mã). Mỗi buổi có hình thức **tại lớp / từ xa / kết hợp**: học sinh vào bằng cùng một mã dù ở đâu; điểm danh ghi rõ tại lớp hay từ xa; công cụ và kết quả như nhau; buổi lưu sẵn link họp (gọi video nằm ngoài app).
   - **Trước:** buổi gần nhất hiện trước; hệ thống gợi ý bài theo lộ trình và mở sẵn tài nguyên của lesson; giáo viên thêm tài nguyên (thư viện hoặc từ ngoài), viết ghi chú chuẩn bị, xem nhật ký các buổi gần nhất.
   - **Trong:** trình chiếu và hoạt động (§10.3, §16.2). **Điểm danh:** học sinh vào buổi bằng mã / QR thì tự có mặt; giáo viên sửa tay (vắng có phép, không phép, đi muộn).
   - **Sau:** báo cáo buổi tự điền (điểm danh, bài đã dạy, kết quả hoạt động); giáo viên thêm nhận xét, ghi kết quả bài về nhà nếu có, rồi chốt buổi.

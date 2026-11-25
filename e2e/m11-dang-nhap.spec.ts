@@ -17,7 +17,7 @@ test('đăng nhập bằng giao diện; thanh trên có tên và nút Đăng xu�
   await page.goto('/#/tai-khoan');
   await expect(page.getByTestId('account-hub')).toContainText(s.schoolName);
   await expect(page.getByTestId('account-hub')).toContainText('Giáo viên');
-  await page.goto('/');
+  await page.goto('/#/soan'); // phiên 47: địa chỉ gốc đưa người đã đăng nhập về trang đầu theo vai
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('account-bar')).toContainText('Giáo viên');
   await page.getByTestId('account-logout').click();

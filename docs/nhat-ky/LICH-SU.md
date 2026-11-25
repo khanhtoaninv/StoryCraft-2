@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.20: duyệt SPEC và sửa các ca chập chờn (phiên 47, 25/11/2026; lệnh "Duyệt spec và tự check các ca chập chờn"; ĐÃ CODE)
+- **SPEC (người dùng duyệt):** đã áp vào `docs/SPEC.md` §15 "Admin chi tiết", §16.0 "Lesson nhiều buổi" và câu ghi sổ bù (không cấp mã vào buổi), §9.2 mục 14 "Sắp có"; tiêu đề ghi "bổ sung 25/11/2026". Số mục thật là §16.0 (đề nghị cũ ghi nhầm §11).
+- **Chạy lặp 10 lần × 4 ca, 4 worker:** tái hiện được 3 ca, nguyên nhân:
+  - `m12-mot-loi-day` KB3.1: **lỗi thật**: bấm "Xem trước" khi danh sách lớp chưa tải xong thì mọi dòng "chưa khớp". `StudentWorks.tsx` nay khớp lại dòng chưa chọn theo danh sách lớp mới nhất.
+  - `m11-dang-nhap`: địa chỉ gốc `/` nay đưa người đã đăng nhập về trang đầu theo vai (S0), nên ca đỏ khi chuyển hướng kịp trước lúc kiểm; ca đổi sang `#/soan`.
+  - `m11-quan-tri`: bộ lọc `hasText: '5B'` khớp thêm hàng có tên giáo viên ngẫu nhiên chứa "5b"; đổi sang `/^5B/`.
+  - `m12-admin` KB4.2: không tái hiện; đã làm chắc ở `0.12.19`.
+- Sau sửa: 40/40 đạt. Phiên bản `0.12.20`. Lịch sử: 25/11/2026 · phiên 47 · duyệt SPEC, sửa ca chập chờn · `0.12.20`.
+
 ## Đợt 0.12.19: sửa 3 ca e2e đỏ còn lại của 0.12.18 (phiên 47, 25/11/2026; lệnh "code"; ĐÃ CODE; chạy riêng 3 tệp liên quan)
 - **Nguyên nhân chung (2 ca):** `ctx.ts` đăng ký theo dõi tài khoản sau lời hứa đọc tài khoản, nên React vẽ trước khi `libApi()` có; màn Giáo trình báo "cần tài khoản", hàng chờ duyệt kẹt "Đang tải…". Nay đăng ký ngay khi nạp mô-đun, `accountState.set` gọi người theo dõi trước khi báo vẽ lại.
 - `sysSchools` đọc trường song song theo lô 8 (như `libRunning`); ca `m12-admin` KB4.1 chờ hộp liên kết tới 20 s; KB4.2 chọn dòng theo email và chờ liên kết (một lần đỏ không tái hiện).
@@ -44,6 +53,7 @@ Làm cả 9 đợt của `docs/DE-XUAT-SUA-UX-BON-VAI.md` bản 2 trong một l�
 
 ### Đề nghị sửa đặc tả (chờ duyệt)
 - **SPEC §15, thêm đoạn "Admin chi tiết"** (đã code ở S4, cần duyệt câu chữ): "Admin có bốn màn: Hệ thống (người quản: Học vụ, Điều hành), Trường (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Điều hành; đổi tên, khóa, lưu trữ, mở lại, có hỏi; tạo trường kèm mời Điều hành trong một bước), Tài khoản người dùng (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa), Nhật ký hệ thống (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản). Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại."
+- **ĐÃ ÁP 25/11/2026 (người dùng duyệt, "Duyệt spec"):** cả bốn đề nghị dưới đây đã vào `SPEC.md` (§15 "Admin chi tiết", §16.0 "Lesson nhiều buổi" và ghi sổ bù, §9.2 mục 14 "Sắp có"); số mục thật là §16.0, không phải §11.
 - SPEC §11 (lịch): lesson của giáo trình có số buổi (1–10, mặc định 1); nhánh lặp bài theo số buổi.
 - SPEC §11.4 / 3.1: ghi sổ bù đặt cờ "ghi bù" bằng `end_reason = 'late'`; buổi ghi bù không cấp mã vào buổi.
 - SPEC §9: thẻ "Sắp có" (mục đóng sẵn cuối trang) thay ô "Mốc sau" giữa luồng.

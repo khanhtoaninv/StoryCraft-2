@@ -3,7 +3,7 @@
 // đây. Không giao bài, không chấm trong app (SPEC §0.3).
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
-import { parseWorks, type WorkLine } from '../core/workMatch';
+import { matchStudent, parseWorks, type WorkLine } from '../core/workMatch';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Badge, Empty } from './OpsKit';
 
@@ -29,7 +29,11 @@ export function StudentWorks({
 }) {
   const [list, setList] = useState<Work[] | null>(null);
   const [text, setText] = useState('');
-  const [lines, setLines] = useState<WorkLine[] | null>(null);
+  const [picked, setLines] = useState<WorkLine[] | null>(null);
+  // Danh sách lớp có thể tải xong sau khi bấm "Xem trước": dòng chưa chọn được khớp lại theo danh sách mới nhất.
+  const lines = picked
+    ? picked.map((l) => (l.studentId ? l : { ...l, studentId: matchStudent(l.name, roster) }))
+    : null;
   const load = useCallback(
     () => void api<Work[]>('GET', `${base}/works`).then((r) => setList(r.ok ? r.data : [])),
     [base],
