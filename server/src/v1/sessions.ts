@@ -3,12 +3,12 @@
 // - Vận hành (T) lập lịch, nhập lịch từ Excel, hủy / khôi phục buổi, phân công dạy thay.
 // - Chủ nhiệm (L) xem mọi buổi của lớp, chỉnh lesson (ôn tập, kiểm tra, tự do, bài chọn), hình thức, link.
 // - Giáo viên dạy thay (B) chỉ thấy và sửa buổi mình được phân, từ lúc phân công tới 3 ngày sau buổi (K15).
+import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import {
   atLocal,
   checkScheduleRows,
   localDate,
   editUntil,
-  expandLessons,
   expandSchedules,
   MODES,
   parseLessonRef,
@@ -103,15 +103,8 @@ export async function branchesOfClass(
     .all<{ id: string; name: string; data: string }>();
   return rows.map((r) => {
     const cu = cur.results.find((x) => x.id === r.curriculum_id);
-    let lessons: string[] = [];
-    try {
-      const d = JSON.parse(cu?.data ?? '{}') as {
-        units?: { lessons?: { ref: string; sessions?: number }[] }[];
-      };
-      lessons = expandLessons(d.units ?? []);
-    } catch {
-      /* giáo trình hỏng: nhánh không có bài */
-    }
+    // Bản 3.2 D2: mỗi lesson một mục theo thứ tự (bỏ số buổi của lesson; tiến độ theo lesson ở đợt 5).
+    const lessons = allLessons(normalizeData(cu?.data ?? '{}', cu?.name ?? '')).map((k) => k.ref);
     return {
       id: r.branch_id,
       isDefault: r.is_default === 1,

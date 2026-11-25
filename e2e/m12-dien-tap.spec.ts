@@ -10,7 +10,7 @@ import { sessionsOn } from './m12Ux';
 test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố → xem lại', async ({ page }) => {
   test.setTimeout(120_000);
   const s = await freshSchool(['Nguyễn An', 'Trần Bình']);
-  // Học vụ (dữ liệu thử): giáo trình 2 lesson, lesson đầu 2 buổi.
+  // Học vụ (dữ liệu thử): giáo trình 2 lesson (dạng cũ có số buổi: thành định mức Unit 3).
   const hv = await as('hocvu@thu.local').catch(() => null);
   test.skip(!hv, 'dữ liệu thử chưa có tài khoản Học vụ');
   const lib = ((await hv!.get('/lib/library')) as any[]).filter((x) => x.kind === 'course');
@@ -34,11 +34,10 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   });
   await qt.dispose();
   const list = await sessionsOn(s, [-1, 1, 2, 3]);
-  // Lesson 2 buổi: buổi 1, 2 cùng bài; buổi 3 bài sau; buổi 4 hết bài.
+  // Bản 3.2 (D2): bỏ số buổi của lesson (gộp thành định mức Unit): buổi 1 bài đầu, buổi 2 bài sau, buổi 3 hết.
   const titles = list.map((x: any) => x.lesson.items[0]?.ref ?? null);
-  expect(titles[0]).toBe(titles[1]);
-  expect(titles[2]).not.toBe(titles[0]);
-  expect(titles[3]).toBeNull();
+  expect(titles[1]).not.toBe(titles[0]);
+  expect(titles[2]).toBeNull();
   // Vận hành nhắc chốt buổi hôm qua; giáo viên ghi bù.
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}`);

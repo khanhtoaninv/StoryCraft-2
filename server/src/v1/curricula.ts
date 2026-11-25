@@ -1,36 +1,29 @@
-// Cây giáo trình chung (mốc 12 đợt 3; SPEC §11.5 bản 3.0; KIEN-TRUC 12.1, 12.2): Giáo trình › Unit › Lesson,
-// mỗi lesson là **tham chiếu** tới một dòng bài của thư viện chung (`origin_id`), không chép; lớp dùng bản đã
-// duyệt mới nhất. Đánh dấu mốc giữa kỳ / cuối kỳ sau một unit. Học vụ sửa (Admin thay khi cần); giáo viên,
-// Vận hành xem. Một mục có thể nằm ở nhiều lesson của nhiều giáo trình.
-// Gỡ mục khỏi thư viện (Học vụ "Gỡ…") thì lesson trỏ tới nó báo "thiếu bài", không lỗi.
+// Kho giáo trình (mốc 12 đợt 3; bản 3.2 đợt 3: KIEN-TRUC 12.8 D2; SPEC §11.5 bản 3.2): Giáo trình › Level ›
+// Unit › Lesson (`src/core/curriculumData.ts`). Lesson có mã (duy nhất trong giáo trình), bài chính và set tài
+// nguyên là **con trỏ** tới dòng bài của thư viện (`origin_id`), không chép; lớp dùng bản đã duyệt mới nhất.
+// Unit có định mức buổi (tham khảo). Mốc giữa / cuối kỳ sau một Unit. Học vụ sửa (Admin thay khi cần); giáo
+// viên, Vận hành xem. Một mục có thể nằm ở nhiều lesson, nhiều set của nhiều giáo trình (một dòng lưu).
+// Gỡ mục khỏi thư viện (Học vụ "Gỡ…") thì lesson / set trỏ tới nó báo "thiếu bài", không lỗi.
+import {
+  allRefs,
+  allUnits,
+  duplicateCode,
+  fromApi,
+  normalizeData,
+  toApi,
+  type CData,
+} from '../../../src/core/curriculumData';
+import { schoolDb } from '../schoolDb';
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { moveStatus, sys, type ItemRow } from './library';
 
 const now = () => Date.now();
-const ID = /^[\w-]{1,64}$/;
 const MAX_UNITS = 200;
 const MAX_LESSONS = 200;
+const MAX_SET = 50;
 
-interface Lesson {
-  ref: string;
-  /** Số buổi của lesson (S2b; mặc định 1). */
-  sessions?: number;
-}
-interface Unit {
-  id: string;
-  name: string;
-  lessons: Lesson[];
-}
-interface Milestone {
-  kind: 'mid' | 'final';
-  after: string;
-}
-interface Data {
-  units: Unit[];
-  milestones: Milestone[];
-}
 interface CurriculumRow {
   id: string;
   name: string;
@@ -38,10 +31,7 @@ interface CurriculumRow {
   updated_at: number;
 }
 
-const parse = (r: CurriculumRow): Data => {
-  const d = JSON.parse(r.data) as Partial<Data>;
-  return { units: d.units ?? [], milestones: d.milestones ?? [] };
-};
+const parse = (r: CurriculumRow): CData => normalizeData(r.data, r.name);
 
 /** Bản đã duyệt mới nhất của từng dòng bài `refs` (thiếu thì không có trong bảng trả về). */
 export async function approvedByOrigin(c: Ctx, refs: string[]) {
@@ -59,27 +49,32 @@ export async function approvedByOrigin(c: Ctx, refs: string[]) {
   return out;
 }
 
-/** Giáo trình cho app: lesson là mã dòng bài; `items` cho biết bản đang dùng (null = thiếu bài). */
+/** Giáo trình cho app (dạng `toApi`); `items` cho biết bản đang dùng của mọi con trỏ (null = thiếu bài). */
 async function out(c: Ctx, rows: CurriculumRow[]) {
   const parsed = rows.map((r) => ({ r, d: parse(r) }));
-  const refs = parsed.flatMap(({ d }) => d.units.flatMap((u) => u.lessons.map((l) => l.ref)));
-  const have = await approvedByOrigin(c, refs);
+  const have = await approvedByOrigin(
+    c,
+    parsed.flatMap(({ d }) => allRefs(d)),
+  );
   return parsed.map(({ r, d }) => ({
     id: r.id,
     name: r.name,
-    units: d.units.map((u) => ({
-      id: u.id,
-      name: u.name,
-      lessons: u.lessons.map((l) => l.ref),
-      counts: u.lessons.map((l) => l.sessions ?? 1),
-    })),
-    milestones: d.milestones,
+    ...toApi(d),
     items: Object.fromEntries(
-      [...new Set(d.units.flatMap((u) => u.lessons.map((l) => l.ref)))].map((ref) => {
+      allRefs(d).map((ref) => {
         const it = have.get(ref);
         return [
           ref,
-          it ? { id: it.id, title: it.title, kind: it.kind, rev: it.rev, ratio: it.ratio } : null,
+          it
+            ? {
+                id: it.id,
+                title: it.title,
+                kind: it.kind,
+                rev: it.rev,
+                ratio: it.ratio,
+                visibility: it.visibility,
+              }
+            : null,
         ];
       }),
     ),
@@ -94,42 +89,35 @@ function readName(v: unknown, what: string) {
 }
 
 /**
- * Kiểm `units` và `milestones`. Lesson nhận mã dòng bài (chuỗi) hoặc `{ ref }`. Lesson mới thêm phải trỏ tới
- * mục đã duyệt; lesson đã có từ trước mà mục bị gỡ khỏi thư viện thì giữ (báo thiếu bài).
+ * Đọc giáo trình từ thân yêu cầu (dạng `toApi`; nhận cả dạng cũ có `sessions` / `counts`, Q4). Con trỏ mới thêm
+ * (bài chính hoặc set) phải trỏ tới mục có trong thư viện; bài Riêng tư của giáo viên thì thành Theo giáo
+ * trình (D1). Con trỏ đã có từ trước mà mục bị gỡ thì giữ (báo thiếu bài).
  */
-async function readData(c: Ctx, body: Record<string, unknown>, old: Data | null): Promise<Data> {
-  const v = body.units;
-  if (!Array.isArray(v) || v.length > MAX_UNITS)
+async function readData(
+  c: Ctx,
+  body: Record<string, unknown>,
+  name: string,
+  old: CData | null,
+): Promise<CData> {
+  if (!Array.isArray(body.units) || body.units.length > MAX_UNITS)
     throw fail(400, 'units', 'Danh sách Unit không hợp lệ.');
-  const units: Unit[] = v.map((u: unknown) => {
-    const o = (u ?? {}) as Record<string, unknown>;
-    const id = str(o.id, 64);
-    if (!ID.test(id)) throw fail(400, 'units', 'Unit thiếu mã.');
-    const lessons = o.lessons;
-    if (!Array.isArray(lessons) || lessons.length > MAX_LESSONS)
-      throw fail(400, 'units', `Unit "${str(o.name)}" có danh sách bài không hợp lệ.`);
-    return {
-      id,
-      name: readName(o.name, 'Unit'),
-      lessons: lessons.map((x, i) => {
-        const ref = typeof x === 'string' ? str(x, 64) : str((x as Lesson | null)?.ref, 64);
-        if (!ID.test(ref)) throw fail(400, 'units', 'Mã bài không hợp lệ.');
-        // S2b: số buổi của lesson: `{ ref, sessions }` hoặc mảng `counts` song song với `lessons`.
-        const raw =
-          typeof x === 'object' && x !== null
-            ? Number((x as Lesson).sessions)
-            : Array.isArray(o.counts)
-              ? Number(o.counts[i])
-              : 1;
-        const n = Number.isInteger(raw) && raw >= 1 && raw <= 10 ? raw : 1;
-        return n > 1 ? { ref, sessions: n } : { ref };
-      }),
-    };
-  });
-  const had = new Set(old?.units.flatMap((u) => u.lessons.map((l) => l.ref)) ?? []);
-  const fresh = [...new Set(units.flatMap((u) => u.lessons.map((l) => l.ref)))].filter(
-    (r) => !had.has(r),
-  );
+  for (const u of body.units as Record<string, unknown>[]) {
+    if (!/^[\w-]{1,64}$/.test(str(u?.id, 64))) throw fail(400, 'units', 'Unit thiếu mã.');
+    if (!Array.isArray(u?.lessons) || u.lessons.length > MAX_LESSONS)
+      throw fail(400, 'units', `Unit "${str(u?.name)}" có danh sách bài không hợp lệ.`);
+    for (const l of u.lessons as unknown[]) {
+      const ref = typeof l === 'string' ? l : str((l as { ref?: unknown } | null)?.ref, 64);
+      if (!/^[\w-]{1,64}$/.test(ref)) throw fail(400, 'units', 'Mã bài không hợp lệ.');
+    }
+    if (!str(u?.name, 200).trim()) throw fail(400, 'name', 'Thiếu tên Unit.');
+  }
+  const data = fromApi(body, name, old);
+  if (allUnits(data).some((u) => u.lessons.some((k) => k.set.length > MAX_SET)))
+    throw fail(400, 'set', `Mỗi set tối đa ${MAX_SET} mục.`);
+  const dup = duplicateCode(data);
+  if (dup) throw fail(400, 'code', `Mã lesson "${dup}" bị trùng trong giáo trình.`);
+  const had = new Set(old ? allRefs(old) : []);
+  const fresh = allRefs(data).filter((r) => !had.has(r));
   if (fresh.length) {
     const ok = await approvedByOrigin(c, fresh);
     const miss = fresh.filter((r) => !ok.has(r));
@@ -150,26 +138,24 @@ async function readData(c: Ctx, body: Record<string, unknown>, old: Data | null)
         422,
         'lesson',
         'Chỉ gắn được bài có trong thư viện (bài đang chờ duyệt thì duyệt trước).',
-        {
-          miss: none,
-        },
+        { miss: none },
       );
   }
-  const unitIds = new Set(units.map((u) => u.id));
-  const ms = Array.isArray(body.milestones) ? body.milestones : (old?.milestones ?? []);
-  const milestones: Milestone[] = [];
-  for (const m of ms as unknown[]) {
+  const unitIds = new Set(allUnits(data).map((u) => u.id));
+  const milestones: CData['milestones'] = [];
+  for (const m of Array.isArray(body.milestones) ? (body.milestones as unknown[]) : []) {
     const o = (m ?? {}) as Record<string, unknown>;
-    const kind = o.kind === 'mid' || o.kind === 'final' ? o.kind : null;
-    const after = str(o.after, 64);
-    if (!kind) throw fail(400, 'milestones', 'Mốc kỳ phải là giữa kỳ hoặc cuối kỳ.');
-    // Unit đã bị xóa thì bỏ mốc theo.
-    if (!unitIds.has(after)) continue;
-    if (milestones.some((x) => x.kind === kind))
-      throw fail(400, 'milestones', 'Mỗi giáo trình một mốc giữa kỳ, một mốc cuối kỳ.');
-    milestones.push({ kind, after });
+    if (o.kind !== 'mid' && o.kind !== 'final')
+      throw fail(400, 'milestones', 'Mốc kỳ phải là giữa kỳ hoặc cuối kỳ.');
   }
-  return { units, milestones };
+  for (const m of data.milestones) {
+    // Unit đã bị xóa thì bỏ mốc theo.
+    if (!unitIds.has(m.after)) continue;
+    if (milestones.some((x) => x.kind === m.kind))
+      throw fail(400, 'milestones', 'Mỗi giáo trình một mốc giữa kỳ, một mốc cuối kỳ.');
+    milestones.push(m);
+  }
+  return { ...data, milestones };
 }
 
 async function rowOf(c: Ctx): Promise<CurriculumRow> {
@@ -185,10 +171,11 @@ export const CURRICULUM_H: Record<string, Handler> = {
     return out(c, await sys(c).all<CurriculumRow>('SELECT * FROM curricula ORDER BY name'));
   },
   async curriculumCreate(c) {
+    const name = readName(c.body.name, 'giáo trình');
     const row: CurriculumRow = {
       id: `cu_${randomHex(6)}`,
-      name: readName(c.body.name, 'giáo trình'),
-      data: JSON.stringify({ units: [], milestones: [] } satisfies Data),
+      name,
+      data: JSON.stringify(normalizeData({ code: str(c.body.code, 12) }, name)),
       updated_at: now(),
     };
     await sys(c).run('INSERT INTO curricula (id, name, data, updated_at) VALUES (?, ?, ?, ?)', [
@@ -202,7 +189,7 @@ export const CURRICULUM_H: Record<string, Handler> = {
   async curriculumPut(c) {
     const old = await rowOf(c);
     const name = readName(c.body.name, 'giáo trình');
-    const data = await readData(c, c.body, parse(old));
+    const data = await readData(c, c.body, name, parse(old));
     const row = { ...old, name, data: JSON.stringify(data), updated_at: now() };
     await sys(c).run('UPDATE curricula SET name = ?, data = ?, updated_at = ? WHERE id = ?', [
       row.name,
@@ -217,5 +204,31 @@ export const CURRICULUM_H: Record<string, Handler> = {
     const row = await rowOf(c);
     await sys(c).run('DELETE FROM curricula WHERE id = ?', [row.id]);
     return { ok: true };
+  },
+  /**
+   * Lớp đang dùng giáo trình (bản 3.2 đợt 3): mọi trường, lớp đang mở có nhánh trỏ tới giáo trình, kèm số buổi
+   * đã dạy của lớp. Chỉ tên lớp và số đếm (K4: không dữ liệu học sinh).
+   */
+  async curriculumClasses(c) {
+    const row = await rowOf(c);
+    const schools = await sys(c).all<{ id: string; name: string }>(
+      "SELECT id, name FROM schools WHERE status != 'deleted' ORDER BY name",
+    );
+    const list: { school: string; classId: string; name: string; done: number }[] = [];
+    for (const sc of schools) {
+      const rows = await schoolDb(c.env.SCHOOL_DB, sc.id).all<{
+        id: string;
+        name: string;
+        done: number;
+      }>(
+        `SELECT k.id, k.name, (SELECT count(*) FROM sessions s WHERE s.class_id = k.id AND s.status = 'done')
+         AS done FROM class_curricula x JOIN classes k ON k.id = x.class_id
+         WHERE x.curriculum_id = ? AND k.status = 'open' ORDER BY k.name`,
+        [row.id],
+      );
+      for (const r of rows)
+        list.push({ school: sc.name, classId: r.id, name: r.name, done: r.done });
+    }
+    return list;
   },
 };

@@ -296,6 +296,8 @@ export const ROUTES: RouteDef[] = [
   d('curriculumCreate', 'POST', '/curricula', 'lib', 'curriculum.edit'),
   d('curriculumPut', 'PUT', '/curricula/:cuid', 'lib', 'curriculum.edit'),
   d('curriculumDelete', 'DELETE', '/curricula/:cuid', 'lib', 'curriculum.edit'),
+  // Bản 3.2 đợt 3: lớp đang dùng giáo trình (mọi trường; chỉ tên lớp, số buổi).
+  d('curriculumClasses', 'GET', '/curricula/:cuid/classes', 'lib', 'library.manage'),
   // "Của lớp" (SPEC §11.6): tệp, link riêng của lớp; giáo viên lớp (L, B) và Vận hành.
   d('classFiles', 'GET', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),
   d('classFileAdd', 'POST', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),

@@ -106,8 +106,24 @@ export interface Unit {
   id: string;
   name: string;
   lessons: string[];
-  /** Số buổi của từng lesson, song song với `lessons` (S2b; thiếu = 1). */
+  /** Bỏ ở bản 3.2 (luôn 1); giữ để đọc dữ liệu cũ. */
   counts?: number[];
+  /** Bản 3.2 D2: Level chứa Unit, định mức buổi; song song với `lessons`: mã, set con trỏ, mã lesson. */
+  levelId?: string;
+  quota?: number | null;
+  codes?: string[];
+  sets?: SetEntry[][];
+  lessonIds?: string[];
+}
+/** Một mục trong set của lesson: trỏ tới thư viện hoặc riêng của giáo trình (bản 3.2 D2). */
+export interface SetEntry {
+  ref: string;
+  kind: 'pointer' | 'own';
+}
+export interface Level {
+  id: string;
+  code: string;
+  name: string;
 }
 /** Mốc giữa / cuối kỳ đặt sau một unit. */
 export interface Milestone {
@@ -121,10 +137,14 @@ export interface LessonItem {
   kind: ItemKind;
   rev: number;
   ratio?: string;
+  visibility?: Visibility;
 }
 export interface Curriculum {
   id: string;
   name: string;
+  /** Bản 3.2 D2: tiền tố mã lesson, các Level. */
+  code?: string;
+  levels?: Level[];
   units: Unit[];
   milestones: Milestone[];
   items: Record<string, LessonItem | null>;
@@ -146,6 +166,8 @@ export interface NewItem {
   kind: Exclude<ItemKind, 'course' | 'storyline'>;
   title: string;
   url?: string;
+  /** Bản 3.2 D2: Học vụ tạo mục riêng của giáo trình. */
+  visibility?: 'curriculum';
   file?: { hash: string; size: number; name: string; mime: string };
 }
 
@@ -253,14 +275,25 @@ export class LibApi {
     return must(await this.call<Curriculum>('POST', '/curricula', { name }));
   }
   async saveCurriculum(
-    c: Pick<Curriculum, 'id' | 'name' | 'units' | 'milestones'>,
+    c: Pick<Curriculum, 'id' | 'name' | 'units' | 'milestones' | 'code' | 'levels'>,
   ): Promise<Curriculum> {
     return must(
       await this.call<Curriculum>('PUT', `/curricula/${enc(c.id)}`, {
         name: c.name,
+        code: c.code,
+        levels: c.levels,
         units: c.units,
         milestones: c.milestones,
       }),
+    );
+  }
+  /** Bản 3.2 đợt 3: lớp đang dùng giáo trình (mọi trường). */
+  async curriculumClasses(id: string) {
+    return must(
+      await this.call<{ school: string; classId: string; name: string; done: number }[]>(
+        'GET',
+        `/curricula/${enc(id)}/classes`,
+      ),
     );
   }
   async deleteCurriculum(id: string) {

@@ -263,7 +263,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         direct ? me(c) : null,
         direct ? at : null,
         // Bản 3.2 D1: Học vụ tải thẳng thì Công khai; giáo viên tải vào Của tôi là Riêng tư.
-        direct ? 'public' : 'private',
+        // Bản 3.2 D2: mục riêng của giáo trình (Học vụ tạo từ Kho giáo trình) là Theo giáo trình.
+        direct ? (c.body.visibility === 'curriculum' ? 'curriculum' : 'public') : 'private',
       ],
     );
     const row = (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;

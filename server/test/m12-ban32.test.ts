@@ -213,3 +213,97 @@ describe('đợt 2 · chế độ hiển thị và ba quyết định duyệt (D
     ).toBe(200);
   });
 });
+
+/** Bài của giáo viên `c`, đã trình và được Học vụ duyệt Công khai. */
+async function approvedCourse(c: V1, hv: V1, title: string) {
+  const id = await draft(c, title);
+  await c.post(`/lib/items/${id}/submit`, { client: 'k' });
+  await hv.post(`/lib/items/${id}/review`, { decision: 'approve' });
+  return id;
+}
+
+describe('đợt 3 · kho giáo trình Level › Unit › Lesson, set con trỏ (D2)', () => {
+  it('cây 4 tầng, mã lesson, định mức Unit; một tài nguyên ở hai set chỉ một dòng; sửa một chỗ cả hai đổi', async () => {
+    const gv = await login(srv, A().users.teacher);
+    const hv = await login(srv, data.academic);
+    const main1 = await approvedCourse(gv, hv, 'Lesson chính 1');
+    const main2 = await approvedCourse(gv, hv, 'Lesson chính 2');
+    const shared = await approvedCourse(gv, hv, 'Tài nguyên dùng chung');
+    const cu = (await hv.post('/curricula', { name: 'Oxford World' })).data;
+    expect(cu.code).toBe('OW');
+    const body = {
+      name: 'Oxford World',
+      code: 'OW',
+      levels: [
+        { id: 'L1', code: '', name: 'Level 1' },
+        { id: 'L2', code: '', name: 'Level 2' },
+      ],
+      units: [
+        {
+          id: 'u1',
+          name: 'Unit 1',
+          levelId: 'L1',
+          quota: 6,
+          lessons: [main1],
+          sets: [[{ ref: shared, kind: 'pointer' }]],
+        },
+        {
+          id: 'u2',
+          name: 'Unit 1',
+          levelId: 'L2',
+          quota: 4,
+          lessons: [main2],
+          sets: [[{ ref: shared, kind: 'pointer' }]],
+        },
+      ],
+      milestones: [],
+    };
+    const put = await hv.call('PUT', `/curricula/${cu.id}`, body);
+    expect(put.status, put.text).toBe(200);
+    expect(put.data.levels).toHaveLength(2);
+    expect(put.data.units.map((u: { codes: string[] }) => u.codes[0])).toEqual([
+      'OW-1-1-1',
+      'OW-2-1-1',
+    ]);
+    expect(put.data.units.map((u: { quota: number }) => u.quota)).toEqual([6, 4]);
+    // Không còn số buổi của lesson.
+    expect(put.data.units.every((u: { counts: number[] }) => u.counts.every((n) => n === 1))).toBe(
+      true,
+    );
+    // Một dòng thư viện cho tài nguyên ở hai set.
+    const raw = await new V1(srv.base).get(`/dev/sys-tables`);
+    if (raw.status === 200 && Array.isArray(raw.data?.library_items))
+      expect(
+        raw.data.library_items.filter((r: { origin_id: string }) => r.origin_id === shared),
+      ).toHaveLength(1);
+    // Bản mới của tài nguyên được duyệt: cả hai set dùng bản mới.
+    const rev2 = await gv.post(`/lib/courses/${shared}/new-rev`, { id: `${shared}_r2` });
+    expect(rev2.status, rev2.text).toBe(200);
+    await gv.post(`/lib/items/${shared}_r2/submit`, { client: 'k' });
+    await hv.post(`/lib/items/${shared}_r2/review`, { decision: 'approve' });
+    const now = (
+      (await gv.get('/curricula')).data as { id: string; items: Record<string, { rev: number }> }[]
+    ).find((x) => x.id === cu.id)!;
+    expect(now.items[shared].rev).toBe(2);
+  });
+
+  it('mã lesson trùng bị từ chối; giáo viên và Vận hành không sửa được giáo trình', async () => {
+    const gv = await login(srv, A().users.teacher);
+    const ops = await login(srv, A().users.ops);
+    const hv = await login(srv, data.academic);
+    const a = await approvedCourse(gv, hv, 'Trùng mã 1');
+    const b = await approvedCourse(gv, hv, 'Trùng mã 2');
+    const cu = (await hv.post('/curricula', { name: 'Trùng' })).data;
+    const bad = await hv.call('PUT', `/curricula/${cu.id}`, {
+      name: 'Trùng',
+      units: [{ id: 'u1', name: 'U1', lessons: [a, b], codes: ['T-1', 'T-1'] }],
+    });
+    expect(bad.status).toBe(400);
+    for (const c of [gv, ops])
+      expect((await c.call('PUT', `/curricula/${cu.id}`, { name: 'X', units: [] })).status).toBe(
+        403,
+      );
+    expect((await gv.get(`/curricula/${cu.id}/classes`)).status).toBe(403);
+    expect((await hv.get(`/curricula/${cu.id}/classes`)).status).toBe(200);
+  });
+});
