@@ -240,15 +240,17 @@ export function useWhere(): Where {
   );
 }
 
+// Theo dõi tài khoản ngay khi nạp mô-đun (trước khi đọc xong): `accountState.set` gọi người theo dõi trước khi
+// báo giao diện vẽ lại, nên màn vẽ lần đầu sau khi đọc tài khoản đã thấy `libApi()` / nơi lưu đúng. Trước đây
+// đăng ký sau lời hứa nên React có thể vẽ trước, màn Giáo trình / Thư viện kẹt ở "cần tài khoản".
+if (typeof window !== 'undefined') watchAccount((m) => choose(m));
+
 /** Đã biết nơi lưu (đọc xong tài khoản lúc mở app). */
 export const backendReady: Promise<void> =
   typeof window === 'undefined'
     ? Promise.resolve()
     : ensureAccount().then(
-        (me) => {
-          choose(me);
-          watchAccount((m) => choose(m));
-        },
+        (me) => choose(me),
         () => choose(null),
       );
 

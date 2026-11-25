@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.19: sửa 3 ca e2e đỏ còn lại của 0.12.18 (phiên 47, 25/11/2026; lệnh "code"; ĐÃ CODE; chạy riêng 3 tệp liên quan)
+- **Nguyên nhân chung (2 ca):** `ctx.ts` đăng ký theo dõi tài khoản sau lời hứa đọc tài khoản, nên React vẽ trước khi `libApi()` có; màn Giáo trình báo "cần tài khoản", hàng chờ duyệt kẹt "Đang tải…". Nay đăng ký ngay khi nạp mô-đun, `accountState.set` gọi người theo dõi trước khi báo vẽ lại.
+- `sysSchools` đọc trường song song theo lô 8 (như `libRunning`); ca `m12-admin` KB4.1 chờ hộp liên kết tới 20 s; KB4.2 chọn dòng theo email và chờ liên kết (một lần đỏ không tái hiện).
+- Chạy riêng `m12-admin`, `m12-giao-trinh`, `m12-thu-vien` (lặp 2 lần, 3 worker): 28/28 đạt. Chưa chạy lại cả bộ. Phiên bản `0.12.19`. Lịch sử: 25/11/2026 · phiên 47 · sửa 3 ca đỏ · `0.12.19`.
+
 ## Đợt 0.12.18: sửa ca e2e đỏ sau "chạy test" 0.12.17 (phiên 47, 25/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY LẠI TEST)
 Kết quả chạy `0.12.17`: đơn vị 794/794 (sau sửa 2 ca), máy chủ 120/120 (sau sửa 1 ca), e2e 667 đạt, 34 đỏ. Đã sửa:
 - **Lỗi thật trong app (3):** (1) `src/main.tsx`: `#/hoc-sinh` bị nhận nhầm là màn học sinh `#/hoc` (nay khớp `#/hoc` hoặc `#/hoc?…`); (2) `server/src/v1/sysAdmin.ts`: đếm "lời mời chờ" của trường không thấy lời mời Điều hành (lưu `school_id=''`, trường nằm ở `extra`); (3) `accessLogText.ts`: câu nhật ký lặp danh từ ("xóa lớp lớp 4A").

@@ -44,8 +44,8 @@ export const SYS2_H: Record<string, Handler> = {
       ).all<{ id: string; name: string; status: string; created_at: number }>()
     ).results;
     const lo = atLocal(mondayOf(localDate(now())), '00:00');
-    const out = [];
-    for (const r of rows) {
+    // Mỗi trường là một Durable Object riêng: đọc song song theo lô 8 để danh sách không chậm dần khi có nhiều trường.
+    const one = async (r: (typeof rows)[number]) => {
       const m = (
         await c.env.SYS.prepare(
           `SELECT m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.school_id = ?`,
@@ -56,7 +56,7 @@ export const SYS2_H: Record<string, Handler> = {
       const store = schoolDb(c.env.SCHOOL_DB, r.id);
       const n = async (sql: string, p: (string | number)[] = []) =>
         (await store.first<{ n: number }>(sql, p))?.n ?? 0;
-      out.push({
+      return {
         id: r.id,
         name: r.name,
         status: r.status,
@@ -78,8 +78,11 @@ export const SYS2_H: Record<string, Handler> = {
               .bind(r.id, `%"${r.id}"%`, now())
               .first<{ n: number }>()
           )?.n ?? 0,
-      });
-    }
+      };
+    };
+    const out = [];
+    for (let i = 0; i < rows.length; i += 8)
+      out.push(...(await Promise.all(rows.slice(i, i + 8).map(one))));
     return out;
   },
 
