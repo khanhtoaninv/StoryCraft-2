@@ -9,7 +9,7 @@
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
-- **Lịch dạy và Trang buổi (26/11):** đã tổng hợp ý kiến ở `docs/KE-HOACH-LICH-DAY.md`, **chờ duyệt** (4 đề xuất mục 5), chưa code.
+- **Lịch dạy và Trang buổi (26/11):** đã tổng hợp ý kiến ở `docs/KE-HOACH-LICH-DAY.md`, **đã duyệt** (cả 4 đề xuất), chưa code. Bước kế: "code" đợt A (menu, lịch, hành trình), rồi B, C (mục 7).
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
   - **`0.12.48`** (sửa lỗi sau test; chưa chứng minh hết 6 ca chậm) và **`0.12.49`** (lăn chuột): xem `LICH-SU.md`.
   - **Còn lại:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại.

@@ -1,6 +1,6 @@
 # Kế hoạch: Lịch dạy và Trang buổi (màn Giáo viên)
 
-Tổng hợp ý kiến người dùng ngày 26/11/2026. **Chờ duyệt, chưa code.** Hình minh họa (dữ liệu giả, bố cục chưa kiểm): `https://claude.ai/artifact/7SpQfVATPUcpd65QqZSpd1`. Khi hình khác tài liệu này thì tài liệu này đúng.
+Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/2026 (cả 4 đề xuất ở mục 5), chưa code.** Hình minh họa (dữ liệu giả, bố cục chưa kiểm): `https://claude.ai/artifact/7SpQfVATPUcpd65QqZSpd1`. Khi hình khác tài liệu này thì tài liệu này đúng.
 
 ## 1. Menu bên
 - "Hôm nay" đổi thành **"Lịch dạy"**.
@@ -44,14 +44,14 @@ Tổng hợp ý kiến người dùng ngày 26/11/2026. **Chờ duyệt, chưa c
 - Ô "Đã dạy xong lesson"; số liệu điểm danh tự lấy từ tab Hoạt động.
 - Chưa viết báo cáo thì hiện ở Việc tồn.
 
-## 5. Đề xuất chờ duyệt (phát hiện khi đối chiếu mã)
+## 5. Đề xuất đã duyệt (phát hiện khi đối chiếu mã)
 1. Lesson trong giáo trình hiện **chỉ có mã, bài chính, set**, chưa có mục tiêu / nội dung / hoạt động. Đề xuất: thêm ba ô vào lesson, Học vụ nhập; để trống thì chỉ hiện tên và danh sách tài nguyên.
 2. Trang **"Sau buổi"** đang có điểm danh, bài về nhà, điểm kiểm tra, nhận xét, bài đã dạy, sản phẩm, gửi phụ huynh, Chốt buổi. Đề xuất: **gộp vào tab Hoạt động và Báo cáo**; giữ đã làm / chưa làm cạnh điểm bài về nhà, giữ cột điểm kiểm tra ở buổi kiểm tra, giữ sao chép / chia sẻ ảnh từng em; "Bài đã dạy" và **Chốt buổi** ở tab Báo cáo.
 3. **Lesson plan trong bài giảng** (của người soạn course, SPEC 6.12): giữ nguyên; Lesson Plan của buổi là phần riêng.
 4. Ô Nội dung theo giáo trình **điền sẵn `@lesson` theo kế hoạch** của buổi, giáo viên đổi được.
 5. Giả định khác: Hình thức giữ ba lựa chọn (tại lớp / từ xa / kết hợp); "Buổi hôm nay", mã và QR khi đang dạy xem ở lịch và Trang buổi.
 
-## 6. Khác đặc tả (đề nghị sửa SPEC khi duyệt)
+## 6. Khác đặc tả (đề nghị sửa SPEC; chưa sửa `SPEC.md`)
 - §15, §16: "Hôm nay" thành "Lịch dạy", thêm lịch tháng, bỏ lối vào nhanh.
 - §16.1: hai phần và cột phải thành bốn tab; ghi chú chuẩn bị thành Lesson Plan; bỏ tích chọn tài nguyên trong set; Bài giảng mặc định trống.
 - §18: thêm điểm trên lớp, điểm bài về nhà thang 10, báo cáo buổi hai phần.

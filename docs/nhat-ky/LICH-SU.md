@@ -2,10 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Thảo luận: Lịch dạy và Trang buổi (phiên 50, 26/11/2026; lệnh "tổng hợp"; CHỜ DUYỆT, CHƯA CODE)
+## Thảo luận: Lịch dạy và Trang buổi (phiên 50, 26/11/2026; lệnh "tổng hợp"; ĐÃ DUYỆT, CHƯA CODE)
 
 - Người dùng góp ý màn Giáo viên qua nhiều lượt, kèm trang minh họa tạm (`https://claude.ai/artifact/7SpQfVATPUcpd65QqZSpd1`, đang để ai có link cũng xem được). Bản tổng hợp: `docs/KE-HOACH-LICH-DAY.md`.
-- Đề nghị sửa đặc tả (chờ duyệt): §15, §16 (Hôm nay thành Lịch dạy); §16.1 (bốn tab, Lesson Plan, Bài giảng trống, set hiện đủ); §18 (điểm trên lớp, điểm bài về nhà thang 10, báo cáo hai phần). Chi tiết ở mục 6 của bản tổng hợp.
+- Người dùng duyệt cả 4 đề xuất ở mục 5 (26/11/2026).
+- Đề nghị sửa đặc tả (theo bản đã duyệt, chưa sửa `SPEC.md`): §15, §16 (Hôm nay thành Lịch dạy); §16.1 (bốn tab, Lesson Plan, Bài giảng trống, set hiện đủ); §18 (điểm trên lớp, điểm bài về nhà thang 10, báo cáo hai phần). Chi tiết ở mục 6 của bản tổng hợp.
 
 ## Đợt sửa 0.12.49: lăn chuột không xuống được cuối trang (phiên 50, 26/11/2026; người dùng báo, lệnh "code"; ĐÃ CODE, CHƯA CHẠY TEST)
 
@@ -2820,3 +2821,5 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.49` · sửa lỗi lăn chuột không xuống được cuối trang ở màn vận hành và màn học sinh (`base.css` khóa cuộn trang); thêm `m12-cuon-trang.spec.ts`. Chưa chạy test.
 - 26/11/2026 · `0.12.49` · gộp `main` cục bộ theo lệnh người dùng, khi `0.12.48` và `0.12.49` chưa chạy test (lượt test `0.12.47` còn 8 ca đỏ); chưa đẩy.
 - 26/11/2026 (phiên 50) `0.12.49` · thảo luận: tổng hợp ý kiến Lịch dạy và Trang buổi (`docs/KE-HOACH-LICH-DAY.md`), chờ duyệt; không đổi mã.
+
+- 26/11/2026 (phiên 50) `0.12.49` · duyệt kế hoạch Lịch dạy và Trang buổi (cả 4 đề xuất); không đổi mã.
