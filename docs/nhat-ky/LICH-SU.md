@@ -2906,3 +2906,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · ghi trả lời về trang Thư viện, đăng bản phác riêng tư; chưa code.
 - 26/11/2026 (phiên 50) `0.12.50` · Thư viện: chốt set cha con, tag người dùng đặt; sửa bản phác; chưa code.
 - 26/11/2026 (phiên 50) `0.12.50` · lập kế hoạch Thư viện (`docs/KE-HOACH-THU-VIEN.md`), chờ duyệt; chưa code.
+- 26/11/2026 (phiên 50) `0.12.50` · người dùng duyệt kế hoạch Thư viện (cả 5 đề xuất); chưa code.

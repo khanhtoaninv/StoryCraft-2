@@ -35,7 +35,7 @@
 - Ảnh phác 14 màn mốc 12: `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`.
 
 ## Thảo luận chưa chốt
-- Thư viện (26/11): kế hoạch `docs/KE-HOACH-THU-VIEN.md` chờ duyệt (5 đề xuất ở mục 8).
+- Thư viện (26/11): `docs/KE-HOACH-THU-VIEN.md` **đã duyệt, chưa code** (đợt A–C).
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng.
 - Hạn giữ bản sao lưu (đang mãi); khôi phục cả `sys`.

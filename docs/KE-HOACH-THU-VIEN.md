@@ -1,6 +1,6 @@
 # Kế hoạch: Thư viện (chia sẻ bằng khóa, tag, set)
 
-Tổng hợp ý kiến người dùng ngày 26/11/2026. **Chờ duyệt (mục 8), chưa code.** Bản phác bấm thử được (dữ liệu giả, chưa chạy thử): `https://claude.ai/artifact/ANJQSi4yxivibeBtPxqDu3`. Khi bản phác khác tài liệu này thì tài liệu này đúng.
+Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/2026 (cả 5 đề xuất ở mục 8), chưa code.** Bản phác bấm thử được (dữ liệu giả, chưa chạy thử): `https://claude.ai/artifact/ANJQSi4yxivibeBtPxqDu3`. Khi bản phác khác tài liệu này thì tài liệu này đúng.
 
 ## 1. Bố cục trang Thư viện
 - Hàng 1: **Hệ thống | Của tôi** · ô tìm (tên hoặc tag) · **+ Tạo mới**.
@@ -58,7 +58,7 @@ Tổng hợp ý kiến người dùng ngày 26/11/2026. **Chờ duyệt (mục 8
 
 Test cũ phải sửa theo: `e2e/m12-thu-vien*`, `m12-ui-thu-vien`, `m12-ui-quan-ly`, `m12-s0`, `m12-hom-nay`, `m11-bai-may-chu`, `m11-dang-nhap`, `m11-mat-mang` và các ca khác đi qua Thư viện, "Của tôi"; `opsNav`, `accountRoutes`; bộ kiểm máy chủ phần thư viện.
 
-## 8. Đề xuất cần duyệt
+## 8. Đề xuất đã duyệt
 1. **Bài app cũng chia sẻ không cần duyệt**, như tệp / link (bản phác đang vẽ vậy).
 2. **"Đồng nghiệp" là mọi giáo viên, mọi trường** (như thư viện chung hiện nay); Học vụ khóa được mục không phù hợp.
 3. **Khóa lại không làm hỏng buổi đã thêm**; chỉ xóa mới làm buổi mất mục (có hỏi kèm số buổi).
