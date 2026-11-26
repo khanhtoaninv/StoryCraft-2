@@ -16,6 +16,7 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - Khi có lệnh: làm đúng phạm vi người dùng nêu, theo các nguyên tắc bên dưới.
 - **Sau mỗi lần code, tăng số phiên bản** theo mục "Phiên bản" bên dưới (trong cùng commit với mã).
 - **Code xong thì dừng, chưa chạy test.** Chỉ chạy bộ kiểm (đơn vị, trình duyệt, hồi quy) khi người dùng ra lệnh "chạy test". Trước đó được phép viết tệp kiểm nhưng không chạy; có thể chạy build / typecheck / lint nếu cần để mã biên dịch được, và phải nói rõ là chưa chạy test.
+- **Sau mỗi lần code, đề xuất test theo cả ba mức** (mục "Mức test") rồi chờ người dùng chọn.
 
 ### 3. Đóng phiên (khi người dùng ra lệnh đóng phiên)
 1. **Cập nhật tài liệu** để phiên mới nắm được toàn bộ: mọi nội dung đã thảo luận và đã làm trong phiên được ghi vào đúng tệp liên quan:
@@ -50,6 +51,19 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - Mỗi mốc có tiêu chí nghiệm thu ở `KE-HOACH-DUNG.md`; viết kiểm tự động chạy trình duyệt thật cho từng tiêu chí.
 - Sau khi code xong mốc: báo "đã code, chưa chạy test" và chờ lệnh "chạy test". Khi có lệnh: chạy bộ kiểm của mốc đó và bộ kiểm của các mốc trước (hồi quy). Báo kết quả thật (đạt N/N, lỗi ở đâu); không báo "xong" khi còn kiểm đỏ hoặc chưa chạy.
 - Dữ liệu kiểm thử dùng `docs/vi-du/course-mau.json` và course dựng trong test.
+
+### Mức test
+| Mức | Gồm | Dùng khi |
+|---|---|---|
+| **1. Siêu nhanh** | Đơn vị (`npm test`) và máy chủ (`npm run test:server`) | Kiểm nhanh logic, quyền, chuyển dữ liệu |
+| **2. Nhanh** | Mức 1 + các tệp test trình duyệt liên quan tới phần vừa sửa | Sau một đợt code |
+| **3. Đầy đủ** | Đơn vị, máy chủ, toàn bộ trình duyệt (mốc đang làm và hồi quy các mốc trước) | Trước khi đẩy git, khi duyệt mốc |
+
+- **Đề xuất sau khi code** nêu cho từng mức: gồm gì ở lần sửa này (mức 2 liệt kê tệp test trình duyệt), thời gian ước chừng, bắt được gì, không bắt được gì; kèm một mức nên chọn và lý do.
+- "chạy test mức N": chạy đúng mức đó. "chạy test" không nêu mức: mức 3.
+- Kết quả ghi rõ mức đã chạy, kể cả ở dòng `Test:` của commit (ví dụ `Test: đạt N/N (mức 2)`). Đạt mức 1 hoặc 2 không thay cho mức 3.
+- Phần test tự động không kiểm được (hình thức, thao tác chưa có ca) thì nói rõ để người dùng xem tay.
+- Test trình duyệt chạy trên cổng riêng (`docs/CHUP-CHAM-LAI-UI.md`), không dùng cổng 5173/8787.
 
 ## Ghi nhận
 - Sau mỗi việc xong: ghi đè `docs/TRANG-THAI.md` (không chồng nội dung cũ); thêm mục và một dòng lịch sử vào `docs/nhat-ky/LICH-SU.md`.

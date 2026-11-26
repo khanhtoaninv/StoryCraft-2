@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Quy ước: ba mức test (phiên 50, 26/11/2026; người dùng yêu cầu; không đổi mã)
+
+- Ghi vào `CLAUDE.md` mục "Mức test": 1 siêu nhanh, 2 nhanh, 3 đầy đủ; sau mỗi lần code phải đề xuất cả ba mức. Không sửa `SPEC.md` (đặc tả sản phẩm; quy ước làm việc thuộc `CLAUDE.md`).
+- Tự quyết: "chạy test" không nêu mức là mức 3 (giữ nghĩa cũ).
+
 ## Đợt 0.12.50: Lịch dạy và Trang buổi (phiên 50, 26/11/2026; lệnh "code toàn bộ các nội dung"; ĐÃ CODE, CHƯA CHẠY TEST)
 
 Làm cả 3 đợt A–C của `docs/KE-HOACH-LICH-DAY.md`.
@@ -2852,3 +2857,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 
 - 26/11/2026 (phiên 50) `0.12.49` · duyệt kế hoạch Lịch dạy và Trang buổi (cả 4 đề xuất); không đổi mã.
 - 26/11/2026 (phiên 50) `0.12.50` · Lịch dạy và Trang buổi (đợt A–C): menu, lịch tuần / tháng, Trang buổi bốn tab, Lesson Plan, điểm trên lớp và bài về nhà, báo cáo hai phần, gộp Sau buổi. Chưa chạy test.
+- 26/11/2026 (phiên 50) `0.12.50` · thêm quy ước ba mức test vào `CLAUDE.md`; không đổi mã.

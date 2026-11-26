@@ -9,7 +9,7 @@
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
-- **Lịch dạy và Trang buổi (`0.12.50`):** đã code cả 3 đợt A–C theo `docs/KE-HOACH-LICH-DAY.md`, **chưa chạy test, chưa xem trên màn thật** (test cũ đã sửa theo, chưa chạy). Di chuyển dữ liệu mới `sch/0014`. Tự quyết: `LICH-SU.md` "Đợt 0.12.50". Bước kế: "chạy test".
+- **Lịch dạy và Trang buổi (`0.12.50`):** đã code cả 3 đợt A–C theo `docs/KE-HOACH-LICH-DAY.md`, **chưa chạy test, chưa xem trên màn thật** (test cũ đã sửa theo, chưa chạy). Di chuyển dữ liệu mới `sch/0014`. Tự quyết: `LICH-SU.md` "Đợt 0.12.50". Bước kế: "chạy test" (ba mức ở `CLAUDE.md`).
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
   - **`0.12.48`** (sửa lỗi sau test; chưa chứng minh hết 6 ca chậm) và **`0.12.49`** (lăn chuột): xem `LICH-SU.md`.
   - **Còn lại:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại (màn 4, 5, 14, 15 đã đổi ở `0.12.50`).
