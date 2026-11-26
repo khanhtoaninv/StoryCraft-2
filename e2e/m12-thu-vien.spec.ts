@@ -127,11 +127,9 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
   await page.context().clearCookies();
   await home(page, a.teacher.email);
   await page.goto('/#/kho');
-  await page
-    .getByTestId('kho-item')
-    .filter({ hasText: title })
-    .getByRole('button', { name: 'Bản mới' })
-    .click();
+  const own = page.getByTestId('kho-item').filter({ hasText: title });
+  await own.getByTestId('more').click();
+  await own.getByRole('button', { name: 'Bản mới' }).click();
   await expect(page.getByTestId('topbar')).toBeVisible();
   const c = await page.evaluate(() => (window as any).__sc.store.getState().course);
   expect(c).toMatchObject({ rev: 2, from: id, status: 'draft', title });

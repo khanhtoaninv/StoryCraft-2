@@ -18,6 +18,7 @@ import { newId } from '../core/ids';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import type { Picked } from './ResourcePicker';
 import { UseForSession } from './UseForSession';
+import { MoreMenu } from './OpsKit';
 import { kindOfFile, uploadFileItem } from './MyFiles';
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
@@ -284,26 +285,6 @@ export function KhoBai() {
           }}
         />
       </div>
-      <form
-        className="acc-inline"
-        onSubmit={(e) => {
-          e.preventDefault();
-          refresh();
-        }}
-      >
-        <input
-          className="ui-input"
-          type="search"
-          aria-label="Tìm theo tên"
-          placeholder="Tìm theo tên"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          data-testid="lib-search"
-        />
-        <button type="submit" className="ui-btn ui-btn--line">
-          Tìm
-        </button>
-      </form>
       {/* Bản 3.2: hai tab Hệ thống / Của tôi. */}
       <div className="acc-chips" role="tablist" aria-label="Thư viện">
         <button type="button" className="acc-tab" role="tab" aria-selected={true}>
@@ -315,20 +296,40 @@ export function KhoBai() {
           </a>
         )}
       </div>
-      <div className="acc-chips" role="group" aria-label="Loại">
-        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
-          <button
-            key={k || 'all'}
-            type="button"
-            className="acc-tab"
-            aria-pressed={kind === k}
-            aria-selected={kind === k}
-            onClick={() => setKind(k)}
-          >
-            {k ? KIND_NAME[k] : 'Tất cả'}
-          </button>
-        ))}
-      </div>
+      <form
+        className="lib-tools"
+        onSubmit={(e) => {
+          e.preventDefault();
+          refresh();
+        }}
+      >
+        <input
+          className="ui-input lib-tools__search"
+          type="search"
+          aria-label="Tìm theo tên"
+          placeholder="Tìm theo tên"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          data-testid="lib-search"
+        />
+        <button type="submit" className="ui-btn ui-btn--line">
+          Tìm
+        </button>
+        <select
+          className="ui-input lib-tools__kind"
+          aria-label="Loại"
+          data-testid="lib-kind"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as ItemKind | '')}
+        >
+          <option value="">Loại: tất cả</option>
+          {KINDS.map((k) => (
+            <option key={k} value={k}>
+              {KIND_NAME[k]}
+            </option>
+          ))}
+        </select>
+      </form>
       {busy && (
         <p className="acc-msg" role="status" data-testid="sl-busy">
           {busy}
@@ -382,28 +383,11 @@ export function KhoBai() {
                   </span>
                 )}
               </span>
-              <span className="acc-actions">
-                {it.kind === 'course' || it.kind === 'storyline' ? (
+              <span className="kho-card__acts">
+                {teacher ? (
                   <button
                     type="button"
                     className="ui-btn ui-btn--primary"
-                    onClick={() => teach(it)}
-                  >
-                    {mine(it) ? 'Dạy' : 'Xem'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    onClick={() => void viewItem(it.id)}
-                  >
-                    Xem
-                  </button>
-                )}
-                {teacher && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
                     data-testid="kho-use"
                     onClick={() =>
                       setUsing({
@@ -416,68 +400,87 @@ export function KhoBai() {
                   >
                     Dùng cho buổi…
                   </button>
-                )}
-                {it.kind === 'course' && mine(it) && (
-                  <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
-                    Mở
-                  </a>
-                )}
-                {it.kind === 'course' && !mine(it) && author && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    data-testid="kho-clone"
-                    onClick={() => void clone(it)}
-                  >
-                    Nhân bản về Của tôi
-                  </button>
-                )}
-                {it.kind === 'course' && mine(it) && author && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    onClick={() => void newRev(it)}
-                  >
-                    Bản mới
-                  </button>
-                )}
-                {manager && (
-                  <>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      data-testid="kho-info"
-                      onClick={() => void editInfo(it)}
-                    >
-                      Sửa mô tả
-                    </button>
-                    <select
-                      className="ui-input"
-                      aria-label={`Chế độ hiển thị: ${it.title}`}
-                      data-testid="kho-set-visibility"
-                      value={it.visibility ?? 'public'}
-                      onChange={(e) =>
-                        void run(async () => {
-                          await lib.setVisibility(it.id, e.target.value as Visibility);
-                          toast(`"${it.title}": ${VISIBILITY_NAME[e.target.value as Visibility]}.`);
-                          refresh();
-                        })
-                      }
-                    >
-                      {(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => (
-                        <option key={v} value={v}>
-                          {VISIBILITY_NAME[v]}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      onClick={() => void unpublish(it)}
-                    >
-                      Gỡ…
-                    </button>
-                  </>
+                ) : null}
+                <button
+                  type="button"
+                  className={teacher ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
+                  onClick={() =>
+                    it.kind === 'course' || it.kind === 'storyline'
+                      ? teach(it)
+                      : void viewItem(it.id)
+                  }
+                >
+                  {(it.kind === 'course' || it.kind === 'storyline') && mine(it) ? 'Dạy' : 'Xem'}
+                </button>
+                {(manager || (it.kind === 'course' && (mine(it) || author))) && (
+                  <MoreMenu label={`Thao tác khác: ${it.title}`}>
+                    {it.kind === 'course' && mine(it) && (
+                      <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
+                        Mở
+                      </a>
+                    )}
+                    {it.kind === 'course' && !mine(it) && author && (
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        data-testid="kho-clone"
+                        onClick={() => void clone(it)}
+                      >
+                        Nhân bản về Của tôi
+                      </button>
+                    )}
+                    {it.kind === 'course' && mine(it) && author && (
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        onClick={() => void newRev(it)}
+                      >
+                        Bản mới
+                      </button>
+                    )}
+                    {manager && (
+                      <>
+                        <button
+                          type="button"
+                          className="ui-btn ui-btn--line"
+                          data-testid="kho-info"
+                          onClick={() => void editInfo(it)}
+                        >
+                          Sửa mô tả
+                        </button>
+                        <label className="acc-field">
+                          <span>Chế độ hiển thị</span>
+                          <select
+                            className="ui-input"
+                            aria-label={`Chế độ hiển thị: ${it.title}`}
+                            data-testid="kho-set-visibility"
+                            value={it.visibility ?? 'public'}
+                            onChange={(e) =>
+                              void run(async () => {
+                                const v = e.target.value as Visibility;
+                                await lib.setVisibility(it.id, v);
+                                toast(`"${it.title}": ${VISIBILITY_NAME[v]}.`);
+                                refresh();
+                              })
+                            }
+                          >
+                            {(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => (
+                              <option key={v} value={v}>
+                                {VISIBILITY_NAME[v]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          className="ui-btn ui-btn--danger-line"
+                          onClick={() => void unpublish(it)}
+                        >
+                          Gỡ…
+                        </button>
+                      </>
+                    )}
+                  </MoreMenu>
                 )}
               </span>
             </article>

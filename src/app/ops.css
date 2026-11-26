@@ -1001,3 +1001,97 @@ a.acc-sumcard:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Sửa UI mốc 12 đợt 3: menu "⋯", thẻ Thư viện, hàng giáo trình, bảng lịch, khung cuộn hành trình. */
+.ops-more {
+  position: relative;
+  display: inline-flex;
+}
+.ops-more__list {
+  position: absolute;
+  top: calc(100% + var(--ui-space-1));
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  width: 220px;
+  padding: var(--ui-space-2);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadowPop);
+  text-align: left;
+}
+.ops-more__list .ui-input {
+  width: 100%;
+  min-width: 0;
+}
+.kho-card {
+  min-width: 0;
+}
+.kho-card__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin-top: auto;
+}
+.lib-tools {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.lib-tools__search {
+  flex: 1;
+  min-width: 0;
+}
+.lib-tools .lib-tools__kind {
+  flex: none;
+  width: 190px;
+}
+.gt-lesson {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.gt-lesson > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gt-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+.gt-unit .acc-inline {
+  max-width: 100%;
+}
+.gt-unit select.ui-input {
+  max-width: 220px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.gt-set {
+  flex-basis: 100%;
+}
+.sched-table .ui-input {
+  width: 100%;
+  min-width: 112px;
+}
+.sched-table .gt-count,
+.sched-table input[aria-label='Số phút'] {
+  min-width: 72px;
+}
+.sched-table input[type='date'] {
+  min-width: 148px;
+}
+.sched-table th {
+  white-space: nowrap;
+}
+.journey-scroll {
+  position: relative;
+  max-height: 62vh;
+  overflow-y: auto;
+}

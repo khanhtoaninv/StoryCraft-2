@@ -153,7 +153,7 @@ export function ScheduleEditor({
       </p>
       {rows.length > 0 && (
         <div className="acc-scroll">
-          <table className="acc-table">
+          <table className="acc-table sched-table">
             <thead>
               <tr>
                 <th>Giai đoạn</th>

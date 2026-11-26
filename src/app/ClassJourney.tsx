@@ -1,5 +1,5 @@
-// Hành trình lớp (S1a phiên 47; SPEC 3.1): tab đầu của Trang lớp. Dòng thời gian theo tuần, tự cuộn về tuần
-// này; buổi đã qua hiện sẵn (cuộn lên xem); lọc "chỉ buổi chưa ghi sổ". Mỗi buổi một thẻ (SessionCard).
+// Hành trình lớp (S1a phiên 47; SPEC 3.1): tab đầu của Trang lớp. Dòng thời gian theo tuần trong khung cuộn
+// riêng, mở ra ở tuần này (trang không tự cuộn); buổi đã qua hiện sẵn (cuộn lên xem); lọc "chỉ buổi chưa ghi sổ". Mỗi buổi một thẻ (SessionCard).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { localDate, mondayOf } from '../core/schedule';
 import type { Journey } from './journeyTypes';
@@ -29,11 +29,12 @@ export function ClassJourney({
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [journey, onlyOpen, now]);
   const here = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const scrolled = useRef(false);
   useEffect(() => {
-    if (!journey || scrolled.current) return;
+    if (!journey || scrolled.current || !list.current || !here.current) return;
     scrolled.current = true;
-    here.current?.scrollIntoView?.({ block: 'start' });
+    list.current.scrollTop = here.current.offsetTop - list.current.offsetTop;
   }, [journey]);
   const openCount = (journey?.sessions ?? []).filter(
     (s) => s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < now,
@@ -63,23 +64,25 @@ export function ClassJourney({
           hint={onlyOpen ? undefined : 'Vận hành lập lịch tuần ở Cài đặt lớp để sinh buổi.'}
         />
       )}
-      {weeks.map(([w, ss]) => (
-        <div
-          key={w}
-          className={w === thisWeek ? 'ops-week ops-week--now' : 'ops-week'}
-          ref={w === anchor ? here : undefined}
-          data-testid="journey-week"
-          data-week={w}
-        >
-          <h3 className="ops-week__title">
-            {w ? `Tuần từ ${w.split('-').reverse().join('/')}` : 'Buổi ngoài lịch'}
-            {w === thisWeek ? ' (tuần này)' : w && w < thisWeek ? ' · đã qua' : ''}
-          </h3>
-          {ss.map((s) => (
-            <SessionCard key={s.id} s={s} now={now} onOpen={onOpen} />
-          ))}
-        </div>
-      ))}
+      <div className="journey-scroll" ref={list} data-testid="journey-scroll">
+        {weeks.map(([w, ss]) => (
+          <div
+            key={w}
+            className={w === thisWeek ? 'ops-week ops-week--now' : 'ops-week'}
+            ref={w === anchor ? here : undefined}
+            data-testid="journey-week"
+            data-week={w}
+          >
+            <h3 className="ops-week__title">
+              {w ? `Tuần từ ${w.split('-').reverse().join('/')}` : 'Buổi ngoài lịch'}
+              {w === thisWeek ? ' (tuần này)' : w && w < thisWeek ? ' · đã qua' : ''}
+            </h3>
+            {ss.map((s) => (
+              <SessionCard key={s.id} s={s} now={now} onOpen={onOpen} />
+            ))}
+          </div>
+        ))}
+      </div>
     </Card>
   );
 }

@@ -576,7 +576,7 @@ export function GiaoTrinh() {
                     return (
                       <li
                         key={`${id}-${li}`}
-                        className="acc-row acc-row--between"
+                        className="acc-row acc-row--between gt-lesson"
                         data-testid="gt-lesson"
                         data-id={id}
                         {...dragProps({ kind: 'lesson', ui, li })}
@@ -600,7 +600,7 @@ export function GiaoTrinh() {
                             </span>
                           )}
                         </span>
-                        <span className="acc-actions">
+                        <span className="gt-acts">
                           <button
                             type="button"
                             className="ui-btn ui-btn--line"

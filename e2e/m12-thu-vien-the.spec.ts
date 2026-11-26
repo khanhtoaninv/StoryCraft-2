@@ -16,6 +16,7 @@ test('KB0.1 bài của người khác: Xem, Nhân bản về Của tôi (không 
   const card = page.locator(`[data-testid="kho-item"][data-id="${other.id}"]`);
   await expect(card.getByRole('button', { name: 'Xem' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Mở' })).toHaveCount(0);
+  await card.getByTestId('more').click();
   await card.getByTestId('kho-clone').click();
   await expect(page).toHaveURL(/#\/c\//);
 });

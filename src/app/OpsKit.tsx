@@ -1,7 +1,7 @@
 // Bộ thành phần dữ liệu dùng chung của các màn vận hành (phiên 47, đợt A; DE-XUAT-GIAO-DIEN-VAN-HANH §2):
 // bảng có sắp xếp / tìm / lọc / chọn nhiều / phân trang, huy hiệu trạng thái (màu + chữ), ô số, thanh tiến độ,
 // tab, ngăn chi tiết bên phải, trạng thái rỗng, trường nhập có nhãn. Chỉ dùng token UI (SPEC §9).
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { localDate, localTime } from '../core/schedule';
 import './ops.css';
@@ -320,6 +320,53 @@ export function Drawer({
         <div className="ops-drawer__body">{children}</div>
       </aside>
     </div>
+  );
+}
+
+/**
+ * Menu "⋯" gom thao tác phụ để thẻ và hàng không tràn nút. Đóng khi chọn một mục, bấm ra ngoài hoặc Esc.
+ */
+export function MoreMenu({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    addEventListener('mousedown', out);
+    addEventListener('keydown', esc);
+    return () => {
+      removeEventListener('mousedown', out);
+      removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <span className="ops-more" ref={box}>
+      <button
+        type="button"
+        className="ui-btn ui-btn--line"
+        aria-label={label}
+        title={label}
+        aria-haspopup="true"
+        aria-expanded={open}
+        data-testid="more"
+        onClick={() => setOpen(!open)}
+      >
+        ⋯
+      </button>
+      {open && (
+        <div
+          className="ops-more__list"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('button,a')) setOpen(false);
+          }}
+        >
+          {children}
+        </div>
+      )}
+    </span>
   );
 }
 
