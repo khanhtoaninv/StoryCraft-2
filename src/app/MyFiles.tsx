@@ -46,6 +46,8 @@ export async function uploadFileItem(
   lib: NonNullable<ReturnType<typeof libApi>>,
   f: File,
   kind: NewItem['kind'],
+  /** Mục riêng của giáo trình (Học vụ tải từ Kho giáo trình). */
+  visibility?: NewItem['visibility'],
 ) {
   const bytes = new Uint8Array(await f.arrayBuffer());
   const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
@@ -55,6 +57,7 @@ export async function uploadFileItem(
     kind,
     title: f.name.replace(/\.[^.]+$/, '') || f.name,
     file: { hash, size: bytes.length, name: f.name, mime: f.type || MIME[ext] || '' },
+    ...(visibility ? { visibility } : {}),
   });
 }
 

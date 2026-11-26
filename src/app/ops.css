@@ -1158,3 +1158,129 @@ a.acc-sumcard:hover {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Sửa UI mốc 12 đợt 5: Kho giáo trình hai cột (cây, chi tiết), mỗi cột cuộn riêng. */
+.gt-tabs {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.gt-two {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  height: max(360px, calc(100vh - 290px));
+}
+.gt-tree,
+.gt-pane {
+  min-height: 0;
+  overflow-y: auto;
+}
+.gt-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: var(--ui-space-2);
+  border-right: 1px solid var(--ui-border);
+}
+.gt-tree .ui-input {
+  flex: none;
+  margin-bottom: var(--ui-space-2);
+}
+.gt-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gt-node-level {
+  margin-top: var(--ui-space-2);
+  font-size: var(--ui-size-xs);
+  color: var(--ui-textMuted);
+}
+.gt-node-row {
+  display: flex;
+  align-items: center;
+}
+.gt-toggle {
+  flex: none;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  color: var(--ui-textMuted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.gt-node {
+  display: flex;
+  flex: 1;
+  gap: var(--ui-space-2);
+  align-items: center;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px var(--ui-space-2);
+  font: inherit;
+  font-size: var(--ui-size-sm);
+  color: var(--ui-text);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+.gt-node:hover {
+  background: var(--ui-surfaceHover);
+}
+.gt-node[aria-current='true'] {
+  background: var(--ui-selection);
+  font-weight: 600;
+}
+.gt-node--root {
+  flex: none;
+}
+.gt-node--lesson {
+  flex: none;
+  margin-left: 32px;
+}
+.gt-node__code {
+  flex: none;
+  color: var(--ui-textMuted);
+  font-variant-numeric: tabular-nums;
+}
+.gt-node__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gt-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  align-items: stretch;
+}
+.gt-detail > .acc-link {
+  align-self: flex-start;
+}
+.gt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.gt-row__name {
+  display: flex;
+  flex: 1 1 220px;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .gt-two {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+}
