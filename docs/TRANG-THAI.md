@@ -9,13 +9,10 @@
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
+- **Lịch dạy và Trang buổi (26/11):** đã tổng hợp ý kiến ở `docs/KE-HOACH-LICH-DAY.md`, **chờ duyệt** (4 đề xuất mục 5), chưa code.
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
-  - B chung (danh sách không dấu chấm, Gán lớp, bảng Học sinh "⋯", lời mời không lặp, `demo.mjs`) · C màn 1, 2, 9 (`ChoiceCards`) · D màn 3, khung chọn chung `PickFrame` cho 6a–c · E màn 4, 5, 14, 15 · F màn 8, 10, 11c, 12, 16A.
-  - Máy chủ (chỉ đọc): `libUsage` thêm `sessions`; `learnRoster` thêm `joined`.
-  - Test mới `e2e/m12-ui-dat-8-5.spec.ts`; đã sửa `m12-ui-khong-tran` (màn 3 tự tạo giáo trình) và 3 tệp theo giao diện mới.
-  - **Đợt bù `0.12.48` (đã code):** sửa tải lại `#/thu-vien/<id>`; 2 ca test mới sai; `libUsage` bớt truy vấn (nghi gây 6 ca đỏ do chậm, chưa chứng minh). Chi tiết: `LICH-SU.md` "Đợt bù 0.12.48".
-  - **`0.12.49` (đã code):** màn vận hành, màn học sinh lăn chuột xuống được (`LICH-SU.md` "Đợt sửa 0.12.49").
-  - **Bước kế:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại.
+  - **`0.12.48`** (sửa lỗi sau test; chưa chứng minh hết 6 ca chậm) và **`0.12.49`** (lăn chuột): xem `LICH-SU.md`.
+  - **Còn lại:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại.
 - **Đã duyệt:** TB ≥ 8,5, không màn < 8; không sửa tên / email ở Admin; thẻ chọn + xác nhận (màn 2, 9); bỏ 2 ô số màn Hôm nay; Thư viện "Xem thêm" sau 24 thẻ; người dùng tự chấm màn 2, 5, 9 sau khi chạy test.
 - Cách chụp, chấm lại, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt.
 - Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts` (nội dung có trong tài liệu trên), `.wrangler/e2e-0.12.39`, `e2e-0.12.40`, `xem-0.12.39`, `chup-0.12.41` (ở worktree `mo-phien-ccceb4`).
