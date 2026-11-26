@@ -43,6 +43,8 @@ export async function setLiveMode(s: Fresh, sesId: string, liveMode = 'live_cour
 export async function startTodayLive(page: import('@playwright/test').Page, s: Fresh) {
   const list = await sessionsOn(s, [0], '23:50');
   await setLiveMode(s, list[0].id);
+  // Nạp lại app: trang có thể đang ở "Hôm nay" (đổi hash sang chính nó thì không tải lại danh sách buổi).
+  await page.goto('about:blank');
   await page.goto('/#/hom-nay');
   await page.getByTestId('today-start').first().click();
   const code = page.getByTestId('session-code');

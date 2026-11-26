@@ -850,26 +850,24 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const schools = await sys(c).all<{ id: string; name: string }>(
       "SELECT id, name FROM schools WHERE status != 'deleted'",
     );
-    const classes: { school: string; name: string }[] = [];
-    for (const sc of schools) {
-      const store = schoolDb(c.env.SCHOOL_DB, sc.id);
-      const q = (n: number) => Array.from({ length: n }, () => '?').join(',');
-      const byCur = cur.length
-        ? await store.all<{ name: string }>(
-            `SELECT DISTINCT k.name FROM class_curricula x JOIN classes k ON k.id = x.class_id
-             WHERE k.status = 'open' AND x.curriculum_id IN (${q(cur.length)})`,
-            cur.map((x) => x.id),
-          )
-        : [];
-      const byItem = await store.all<{ name: string }>(
-        `SELECT DISTINCT k.name FROM session_items i JOIN sessions s ON s.id = i.session_id
-         JOIN classes k ON k.id = s.class_id WHERE i.ref IN (${q(ids.length)})`,
-        ids,
-      );
-      for (const n of new Set([...byCur, ...byItem].map((x) => x.name)))
-        classes.push({ school: sc.name, name: n });
-    }
-    return { curricula: cur.map((x) => ({ id: x.id, name: x.name })), classes };
+    // Mỗi trường một truy vấn (gộp hai nguồn bằng UNION), các trường hỏi song song: hỏi lần lượt thì trang
+    // Chi tiết chậm theo số trường và chặn cả thao tác khác của người dùng (0.12.40).
+    const q = (n: number) => Array.from({ length: n }, () => '?').join(',');
+    const sql =
+      (cur.length
+        ? `SELECT k.name FROM class_curricula x JOIN classes k ON k.id = x.class_id
+           WHERE k.status = 'open' AND x.curriculum_id IN (${q(cur.length)}) UNION `
+        : '') +
+      `SELECT k.name FROM session_items i JOIN sessions s ON s.id = i.session_id
+       JOIN classes k ON k.id = s.class_id WHERE i.ref IN (${q(ids.length)})`;
+    const args = [...cur.map((x) => x.id), ...ids];
+    const per = await Promise.all(
+      schools.map(async (sc) => {
+        const rows = await schoolDb(c.env.SCHOOL_DB, sc.id).all<{ name: string }>(sql, args);
+        return rows.map((r) => ({ school: sc.name, name: r.name }));
+      }),
+    );
+    return { curricula: cur.map((x) => ({ id: x.id, name: x.name })), classes: per.flat() };
   },
 
   /** Tài nguyên R2 (B2): đọc được nếu đọc được một mục dùng tài nguyên này (hoặc mình tải lên). */
