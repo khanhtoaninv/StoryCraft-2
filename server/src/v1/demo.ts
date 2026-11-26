@@ -430,10 +430,9 @@ async function sampleItem(
 async function step4(env: V1Env) {
   const hv = await login(env, 'academic');
   const ops = await login(env, 'ops');
-  // Bài giáo viên soạn: Starters để riêng, Học vụ đưa vào giáo trình thì thành Theo giáo trình; Movers giáo
-  // viên tự chia sẻ.
+  // Bài giáo viên soạn và tự chia sẻ; Học vụ chấp nhận rồi đưa vào giáo trình thì thành tài nguyên Hệ thống.
   const authors: [Who, string, string[], boolean][] = [
-    ['lan', 'starters', STARTERS, false],
+    ['lan', 'starters', STARTERS, true],
     ['hoa', 'movers', MOVERS, true],
   ];
   const lessons: Record<string, string[]> = {};

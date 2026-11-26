@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState, type DragEvent, type ReactNode } from
 import { api } from '../core/apiClient';
 import type { Curriculum, ItemKind } from '../core/serverLib';
 import { Icon, type IconName } from '../ui/Icon';
+import { useAccount } from './accountState';
+import { isManagerMe } from './libActions';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import type { SessionView } from './ClassSchedule';
@@ -89,6 +91,9 @@ export function SessionContent({
   editable: boolean;
   onChange: () => void;
 }) {
+  const account = useAccount();
+  // Học vụ, Admin chọn được cả tài nguyên Hệ thống (TV-10).
+  const manager = isManagerMe(account.status === 'in' ? account.me : null);
   const [picking, setPicking] = useState(false);
   const [box, setBox] = useState(false);
   const [workFor, setWorkFor] = useState<string | null>(null);
@@ -388,7 +393,7 @@ export function SessionContent({
 
       {picking && (
         <ResourcePicker
-          sources={['library', 'mine', 'class', 'link']}
+          sources={['library', 'mine', ...(manager ? (['system'] as const) : []), 'class', 'link']}
           sid={sid}
           cid={cid}
           title="Chọn từ Thư viện"

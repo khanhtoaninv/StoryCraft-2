@@ -8,7 +8,7 @@ const me = (o: { admin?: boolean; academic?: boolean; schools?: [string, string[
 });
 
 describe('trang đầu theo vai', () => {
-  it('giáo viên → Hôm nay; Vận hành → trường; Học vụ → chờ duyệt; Admin → Hệ thống', () => {
+  it('giáo viên → Hôm nay; Vận hành → trường; Học vụ → Giáo trình đang chạy; Admin → Hệ thống', () => {
     expect(homeOf(me({ schools: [['a', ['teacher']]] }))).toBe('#/hom-nay');
     expect(
       homeOf(
@@ -22,7 +22,10 @@ describe('trang đầu theo vai', () => {
     ).toBe('#/hom-nay');
     expect(homeOf(me({ schools: [['a', ['ops']]] }))).toBe('#/truong/a');
     expect(homeOf(me({ academic: true, schools: [['a', ['ops']]] }))).toBe('#/truong/a');
-    expect(homeOf(me({ academic: true }))).toBe('#/cho-duyet');
+    expect(homeOf(me({ academic: true }))).toBe('#/giao-trinh/dang-chay');
+    expect(parseAccountHash('#/cho-duyet')).toEqual({ k: 'curricula', running: true });
+    expect(parseAccountHash('#/kiem-duyet')).toEqual({ k: 'review' });
+    expect(parseAccountHash('#/kho/he-thong')).toEqual({ k: 'kho', system: true });
     expect(homeOf(me({ admin: true }))).toBe('#/he-thong');
     expect(homeOf(me({}))).toBe('#/tai-khoan');
     expect(parseAccountHash('#/hom-nay')).toEqual({ k: 'today' });

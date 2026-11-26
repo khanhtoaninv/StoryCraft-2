@@ -33,6 +33,17 @@ describe('menu theo vai', () => {
     const all = g.flatMap((x) => x.items.map((i) => i.href));
     expect(all.filter((h) => h === '#/kho')).toHaveLength(1);
   });
+  it('cụm Thư viện theo vai (TV-5)', () => {
+    const hrefs = (m: Me) => navOf(m, '#/kho').flatMap((x) => x.items.map((i) => i.href));
+    for (const m of [me({}, [sc('s', ['teacher'])]), me({}, [sc('s', ['ops'])])]) {
+      expect(hrefs(m)).toContain('#/kho/cua-toi');
+      expect(hrefs(m)).not.toContain('#/kho/he-thong');
+      expect(hrefs(m)).not.toContain('#/kiem-duyet');
+    }
+    const many = hrefs(me({ academic: true, sysAdmin: true }, [sc('s', ['teacher', 'ops'])]));
+    for (const h of ['#/kho', '#/kho/he-thong', '#/kho/cua-toi', '#/kiem-duyet', '#/giao-trinh'])
+      expect(many.filter((x) => x === h)).toHaveLength(1);
+  });
   it('mục đang mở: khớp dài nhất thắng', () => {
     const g = navOf(me({}, [sc('a', ['ops'])]), '#/truong/a/lop');
     expect(activeHref(g, '#/truong/a/lop')).toBe('#/truong/a/lop');

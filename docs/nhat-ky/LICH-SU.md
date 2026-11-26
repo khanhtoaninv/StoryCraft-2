@@ -2967,3 +2967,30 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Đã sửa kế hoạch. Còn quy tắc ghi "Phác", "Mới" và mục 7 chờ duyệt cùng cả kế hoạch.
 
 - 26/11/2026 (phiên 50) `0.12.51` · chốt 13 điểm của kế hoạch Giáo trình và Kiểm duyệt; chưa code.
+
+## Đợt 0.12.52: Giáo trình, Thư viện, Kiểm duyệt (phiên 50, 27/11/2026; lệnh "duyệt kế hoạch, code tất cả các đợt")
+
+- Đã code đợt 0, A, B, C, D theo `docs/KE-HOACH-GIAO-TRINH-KIEM-DUYET.md` (người dùng duyệt cả kế hoạch, gồm các quy tắc "Phác", "Mới" và mục 7). Di chuyển mới `sys/0013`, `sch/0015`; giáo trình dạng cũ tự ghi lại ở lần đọc đầu.
+- Đã chạy: build kiểu (app, máy chủ), prettier, eslint tệp đã sửa. **Chưa chạy test.**
+- Viết mới `server/test/m12-kiem-duyet.test.ts`; viết lại `curriculumData.test.ts`; sửa `opsNav.test.ts`, `accountRoutes.test.ts`, 2 ca của đợt 0.
+- **Chưa sửa** ca kiểm cũ theo luật mới (dự kiến đỏ): máy chủ `m12-thu-vien`, `m12-giao-trinh`, `m12-ban32`, `m12-demo`, `m12-hom-nay`, `m12-lich`, `m12-thu-vien-set`, `m12-chuyen32`…; trình duyệt `m12-thu-vien*`, `m12-giao-trinh`, `m12-ui-*` (giáo trình, thư viện, quản lý, chuẩn bị, tràn), `m12-s0`, `m12-dien-tap`, `m12-hom-nay`. Hai ca giáo trình của đợt 0 chuyển sang sửa cùng nhóm này.
+
+### Tự quyết (chờ duyệt)
+1. Đường duyệt giữ tên cũ: `approve` (Duyệt, công khai ngay), `curriculum` (Duyệt, chưa công khai), `fix` (Trả lại); bỏ `unpublish`.
+2. Học vụ vẫn thấy ở "Chung" mục đang khóa trong set mình đặt, để mở lại (lệch TV-4).
+3. Trình, từ chối, cho phép sửa thì đổi mã đường chiếu Storyline (đường không cần đăng nhập hết dùng được).
+4. Giáo trình nhiều Level: lớp chuyển sang phần đầu tiên còn lesson chưa dạy xong.
+5. Chọn mục cha vào lesson: mục con chưa được chấp nhận bị bỏ qua, báo số.
+6. Thêm nút "Cho lớp dùng bản này" cho bản mới của bài app Hệ thống.
+7. "Đưa vào Hệ thống" chỉ cho mục của chính mình, không có chiều ngược (trừ "Cho phép tác giả sửa").
+8. Bài bị trả lại chỉ hiện trên thẻ; khối "bài cần sửa" ở Việc tồn để trống.
+9. "Chép vào Lesson Plan" nối vào cuối bản đang có.
+10. Học vụ sửa bài Hệ thống: Take note, Mẫu của tôi lưu ở máy.
+11. Buổi Ôn tập, Kiểm tra, Tự do thêm lesson không đổi thể loại; buổi đã dạy gỡ hết lesson vẫn giữ bài đã ghi.
+12. Nhóm Giáo trình của buổi chỉ nhận cả lesson; đường thêm mục lẻ chỉ còn Thư viện, Học sinh.
+13. Một lệnh "code" nên một số phiên bản cho cả hai commit mã.
+
+### Đề nghị sửa đặc tả (chờ duyệt)
+- Như mục 8 của kế hoạch.
+
+- 27/11/2026 (phiên 50) `0.12.52` · Giáo trình Unit › Lesson, buổi đi theo lesson, Trình duyệt, Kiểm duyệt, Vô hiệu, mục Hệ thống; chưa chạy test.

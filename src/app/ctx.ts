@@ -214,14 +214,18 @@ function choose(me: Me | null, offline = accountOffline()) {
     setAssetBase('/api/v1/lib/assets');
     where = { kind: 'account', userName: me.user.name, offline };
     // Take note, Mẫu của tôi theo tài khoản trên máy chủ (B1).
-    if (notes.account !== me.user.id || !(notes.storage instanceof ServerNotes)) {
+    if (!canAuthor(me)) {
+      // Học vụ, Admin sửa bài Hệ thống: Take note vẫn ở máy (không có kho note trên máy chủ).
+      notes.storage = localNotes;
+      notes.account = LOCAL_ACCOUNT;
+    } else if (notes.account !== me.user.id || !(notes.storage instanceof ServerNotes)) {
       notes.storage = new ServerNotes();
       notes.account = me.user.id;
     }
   }
   const after = server ? `${server.school}|${notes.account}` : 'local';
   if (after !== before) {
-    serverTpl = server ? new ServerTemplates() : null;
+    serverTpl = server && canAuthor(me) ? new ServerTemplates() : null;
     templatesReady = initTemplateLib(serverTpl ?? templateStorage, !serverTpl).catch(() =>
       initTemplateLib(new MemoryTemplateStorage(), false),
     );

@@ -1,6 +1,6 @@
 # Kế hoạch: Giáo trình, Thư viện và Kiểm duyệt
 
-Tổng hợp trao đổi ngày 26/11/2026. 13 điểm C1–C13 đã chốt (mục 0). **Cả kế hoạch chờ duyệt, chưa code.** So với app `0.12.51`.
+Tổng hợp trao đổi ngày 26/11/2026. 13 điểm C1–C13 đã chốt (mục 0). **Người dùng duyệt cả kế hoạch ngày 27/11/2026; đã code ở `0.12.52`, chưa chạy test.** So với app `0.12.51`.
 
 Bản phác (dữ liệu giả): [Giáo trình](https://claude.ai/artifact/HCJcRciPxk5WE7stXeSEDr), [Thư viện và Kiểm duyệt](https://claude.ai/artifact/9chZvT34UF6X8SDURA4YM8). Khi bản phác khác tài liệu này thì tài liệu này đúng.
 

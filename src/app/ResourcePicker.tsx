@@ -20,7 +20,7 @@ import { FILE_ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { Badge, Empty } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
 
-export type PickSource = 'library' | 'mine' | 'class' | 'link';
+export type PickSource = 'system' | 'library' | 'mine' | 'class' | 'link';
 export interface Picked {
   kind: 'lesson' | 'item' | 'file' | 'link';
   ref: string;
@@ -44,6 +44,7 @@ interface ClassFile {
 }
 
 const SOURCE_NAME: Record<PickSource, string> = {
+  system: 'Hệ thống',
   library: 'Chung',
   mine: 'Của tôi',
   class: 'Của lớp',
@@ -94,6 +95,7 @@ export function ResourcePicker({
   const [topic, setTopic] = useState('');
   const [lib, setLib] = useState<KhoItem[] | null>(null);
   const [mine, setMine] = useState<MyItem[] | null>(null);
+  const [shelf, setShelf] = useState<KhoItem[] | null>(null);
   const [files, setFiles] = useState<ClassFile[] | null>(null);
   const [chosen, setChosen] = useState<Row[]>([]);
   const [focus, setFocus] = useState<Row | null>(null);
@@ -104,19 +106,21 @@ export function ResourcePicker({
   useEffect(() => {
     const L = libApi();
     if (src === 'library' && L && lib === null) void L.library().then(setLib, () => setLib([]));
+    if (src === 'system' && L && shelf === null)
+      void L.library('', '', { scope: 'system' }).then(setShelf, () => setShelf([]));
     if (src === 'mine' && L && mine === null) void L.mine().then(setMine, () => setMine([]));
     if (src === 'class' && sid && cid && files === null)
       void api<ClassFile[]>('GET', `/schools/${sid}/classes/${cid}/files`).then((r) =>
         setFiles(r.ok ? r.data : []),
       );
-  }, [src, sid, cid, lib, mine, files]);
+  }, [src, sid, cid, lib, shelf, mine, files]);
 
   const fold = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const rows: Row[] = useMemo(() => {
     const okKind = (k: ItemKind) => (!kinds || kinds.includes(k)) && (!kind || k === kind);
     const hit = (t: string) => !q.trim() || fold(t).includes(fold(q.trim()));
-    if (src === 'library')
-      return (lib ?? [])
+    if (src === 'library' || src === 'system')
+      return ((src === 'system' ? shelf : lib) ?? [])
         .filter(
           (it) =>
             okKind(it.kind) &&
@@ -126,7 +130,7 @@ export function ResourcePicker({
         )
         .map((it) => ({
           key: `l:${it.id}`,
-          source: 'library' as const,
+          source: src,
           picked: toPicked(it.id, it.kind, it.title),
           sub: [
             KIND_NAME[it.kind],
@@ -168,7 +172,7 @@ export function ResourcePicker({
           },
         }));
     return [];
-  }, [src, lib, mine, files, q, kind, grade, topic, kinds]);
+  }, [src, lib, shelf, mine, files, q, kind, grade, topic, kinds]);
 
   const grades = [...new Set((lib ?? []).map((x) => x.grade).filter(Boolean))] as string[];
   const isOn = (r: Row) => chosen.some((x) => x.key === r.key);
@@ -227,6 +231,7 @@ export function ResourcePicker({
   };
   const loading =
     (src === 'library' && lib === null) ||
+    (src === 'system' && shelf === null) ||
     (src === 'mine' && mine === null) ||
     (src === 'class' && files === null);
 
