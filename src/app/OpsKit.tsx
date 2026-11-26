@@ -280,6 +280,61 @@ export function Field({
   );
 }
 
+/**
+ * Thẻ chọn có mô tả (0.12.44; màn 2 chế độ hiển thị, màn 9 quyết định duyệt): mỗi lựa chọn là một thẻ có tên
+ * và một dòng mô tả; chọn xong bấm nút xác nhận riêng. Bên trong là radio nên bàn phím và trình đọc màn dùng được.
+ */
+export function ChoiceCards<T extends string>({
+  name,
+  legend,
+  options,
+  value,
+  onChange,
+  disabled,
+  testId,
+}: {
+  name: string;
+  legend: string;
+  options: { value: T; label: string; hint: string; tone?: Tone; current?: boolean }[];
+  value: T | '';
+  onChange: (v: T) => void;
+  disabled?: boolean;
+  /** Tiền tố mã kiểm cho từng ô: `${testId}-${value}`. */
+  testId?: string;
+}) {
+  return (
+    <fieldset className="ops-choices">
+      <legend className="ui-sr">{legend}</legend>
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className="ops-choice"
+          data-checked={value === o.value || undefined}
+          data-tone={o.tone}
+          data-disabled={disabled || undefined}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            disabled={disabled}
+            onChange={() => onChange(o.value)}
+            data-testid={testId ? `${testId}-${o.value}` : undefined}
+          />
+          <span className="ops-choice__text">
+            <b>
+              {o.label}
+              {o.current && <span className="acc-muted"> · đang dùng</span>}
+            </b>
+            <span className="acc-muted">{o.hint}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 /** Ngăn chi tiết bên phải (phủ màn hẹp). Esc hoặc bấm nền để đóng. */
 export function Drawer({
   title,

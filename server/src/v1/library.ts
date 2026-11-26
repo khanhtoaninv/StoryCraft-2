@@ -861,13 +861,47 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       `SELECT k.name FROM session_items i JOIN sessions s ON s.id = i.session_id
        JOIN classes k ON k.id = s.class_id WHERE i.ref IN (${q(ids.length)})`;
     const args = [...cur.map((x) => x.id), ...ids];
+    // 0.12.44 (màn 2): các buổi đã thêm mục này (chỉ đọc; ngày, lớp, nhóm trong buổi), 20 buổi gần nhất mỗi trường.
+    const sessSql = `SELECT DISTINCT s.id, s.scheduled_at AS at, s.status, k.id AS classId, k.name AS klass, i.grp
+       FROM session_items i JOIN sessions s ON s.id = i.session_id JOIN classes k ON k.id = s.class_id
+       WHERE i.ref IN (${q(ids.length)}) ORDER BY s.scheduled_at DESC LIMIT 20`;
     const per = await Promise.all(
       schools.map(async (sc) => {
-        const rows = await schoolDb(c.env.SCHOOL_DB, sc.id).all<{ name: string }>(sql, args);
-        return rows.map((r) => ({ school: sc.name, name: r.name }));
+        const db = schoolDb(c.env.SCHOOL_DB, sc.id);
+        const [rows, sess] = await Promise.all([
+          db.all<{ name: string }>(sql, args),
+          db.all<{
+            id: string;
+            at: number | null;
+            status: string;
+            classId: string;
+            klass: string;
+            grp: string;
+          }>(sessSql, ids),
+        ]);
+        return {
+          classes: rows.map((r) => ({ school: sc.name, name: r.name })),
+          sessions: sess.map((r) => ({
+            school: sc.name,
+            schoolId: sc.id,
+            id: r.id,
+            at: r.at,
+            status: r.status,
+            classId: r.classId,
+            klass: r.klass,
+            group: r.grp,
+          })),
+        };
       }),
     );
-    return { curricula: cur.map((x) => ({ id: x.id, name: x.name })), classes: per.flat() };
+    return {
+      curricula: cur.map((x) => ({ id: x.id, name: x.name })),
+      classes: per.flatMap((x) => x.classes),
+      sessions: per
+        .flatMap((x) => x.sessions)
+        .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
+        .slice(0, 20),
+    };
   },
 
   /** Tài nguyên R2 (B2): đọc được nếu đọc được một mục dùng tài nguyên này (hoặc mình tải lên). */

@@ -21,7 +21,7 @@ import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { NeedSchool, teach } from './KhoBai';
-import { Badge, Card } from './OpsKit';
+import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
 import {
   cloneCourse,
@@ -42,6 +42,8 @@ interface Place {
   key: string;
   text: string;
   href: string;
+  /** Bài chính của lesson hay một mục trong set lesson. */
+  how: 'main' | 'set';
 }
 
 /** Mọi chỗ trong giáo trình trỏ tới dòng bài (bài chính hoặc một mục trong set). */
@@ -51,14 +53,15 @@ export function lessonPlaces(list: Curriculum[], originId: string): Place[] {
     for (const u of c.units)
       u.lessons.forEach((ref, li) => {
         const code = u.codes?.[li] || `Lesson ${li + 1}`;
-        const add = (how: string, n: number) =>
+        const add = (how: Place['how'], n: number) =>
           out.push({
             key: `${c.id}:${u.id}:${li}:${n}`,
-            text: `${c.name} › ${u.name} › ${code} · ${how}`,
+            how,
+            text: `${c.name} › ${u.name} › ${code}`,
             href: `#/giao-trinh?gt=${encodeURIComponent(c.id)}&muc=l.${encodeURIComponent(u.id)}.${li}`,
           });
-        if (ref === originId) add('bài chính', 0);
-        (u.sets?.[li] ?? []).forEach((x, i) => x.ref === originId && add('trong set', i + 1));
+        if (ref === originId) add('main', 0);
+        (u.sets?.[li] ?? []).forEach((x, i) => x.ref === originId && add('set', i + 1));
       });
   return out;
 }
@@ -74,6 +77,7 @@ export function ResourceDetail({ id }: { id: string }) {
   const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [using, setUsing] = useState<Picked | null>(null);
+  const [pickVis, setPickVis] = useState<Visibility | ''>('');
   const load = useCallback(() => {
     if (!lib) return;
     void lib.item(id).then(
@@ -138,6 +142,7 @@ export function ResourceDetail({ id }: { id: string }) {
       if (v === visibility) return;
       await lib.setVisibility(item.id, v);
       toast(`"${item.title}": ${VISIBILITY_NAME[v]}.`);
+      setPickVis('');
       load();
     });
   const remove = () =>
@@ -154,11 +159,88 @@ export function ResourceDetail({ id }: { id: string }) {
       go('#/kho');
     });
 
+  const chosen: Visibility = pickVis || visibility;
+  const sessions = usage?.sessions ?? [];
+  const use = () =>
+    setUsing({
+      kind: item.kind === 'course' ? 'lesson' : 'item',
+      ref: item.id,
+      title: item.title,
+      itemKind: item.kind,
+    });
+  const canClone = item.kind === 'course' && !mine && author;
+  const canOpen = item.kind === 'course' && mine;
+  const canRev = item.kind === 'course' && mine && author && item.libStatus === 'approved';
+  const canDelete = mine && draft && item.kind !== 'course';
+  const facts = [extra?.grade, extra?.topic, extra?.minutes ? `${extra.minutes} phút` : null]
+    .filter(Boolean)
+    .join(' · ');
+  const description = extra?.description || facts;
+
   return (
     <Shell title={item.title}>
-      <p>
-        <a href="#/kho">← Thư viện chung</a>
-      </p>
+      {/* 0.12.44: hàng đầu trang có đường dẫn, chip trạng thái và các nút (bỏ thẻ "Thao tác"). */}
+      <div className="ops-pagehead" data-testid="res-head">
+        <p className="ops-crumbs">
+          <a href="#/kho">Thư viện chung</a>
+          <span aria-hidden="true">›</span>
+          <span>{KIND_NAME[item.kind]}</span>
+          <Badge tone="info">{VISIBILITY_NAME[visibility]}</Badge>
+          {item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
+          {item.libStatus === 'needs_fix' && <Badge tone="bad">Cần sửa</Badge>}
+          {item.kind === 'course' && <Badge>bản {item.rev}</Badge>}
+        </p>
+        <span className="ops-pagehead__acts">
+          {canClone && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="kho-clone"
+              onClick={() => void guard(() => cloneCourse(item))}
+            >
+              Nhân bản về Của tôi
+            </button>
+          )}
+          {canOpen && (
+            <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(item.id)}`}>
+              {draft ? 'Sửa' : 'Mở soạn'}
+            </a>
+          )}
+          {teacher && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              data-testid="kho-use"
+              onClick={use}
+            >
+              Dùng cho buổi…
+            </button>
+          )}
+          {(canRev || canDelete) && (
+            <MoreMenu label={`Thao tác khác: ${item.title}`}>
+              {canRev && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => void guard(() => newRevision(item))}
+                >
+                  Bản mới
+                </button>
+              )}
+              {canDelete && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--danger-line"
+                  data-testid="res-delete"
+                  onClick={() => void remove()}
+                >
+                  Xóa…
+                </button>
+              )}
+            </MoreMenu>
+          )}
+        </span>
+      </div>
       <div className="res-two" data-testid="resource-detail">
         <div className="res-main">
           <section className="acc-card res-preview" data-testid="res-preview">
@@ -194,6 +276,9 @@ export function ResourceDetail({ id }: { id: string }) {
             </div>
           </section>
           <Card title="Thông tin">
+            <p className={description ? undefined : 'acc-muted'} data-testid="res-desc">
+              {description || 'Chưa có mô tả.'}
+            </p>
             <dl className="ops-kv" data-testid="res-info">
               <dt>Loại</dt>
               <dd>
@@ -210,34 +295,56 @@ export function ResourceDetail({ id }: { id: string }) {
                   <dd>{size(item.size)}</dd>
                 </>
               )}
-              {extra && (extra.grade || extra.topic || extra.minutes) && (
+              {extra?.description && facts && (
                 <>
-                  <dt>Mô tả</dt>
-                  <dd>
-                    {[extra.grade, extra.topic, extra.minutes ? `${extra.minutes} phút` : null]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </dd>
+                  <dt>Khối · chủ đề</dt>
+                  <dd>{facts}</dd>
                 </>
               )}
             </dl>
-            {extra?.description && <p>{extra.description}</p>}
           </Card>
           <Card title="Đang dùng ở" testId="res-usage">
+            <p className="acc-muted">
+              Lesson và buổi chỉ trỏ tới mục này: sửa mục thì mọi nơi thấy bản mới.
+            </p>
             <h3 className="acc-h3">Lesson của giáo trình ({places?.length ?? '…'})</h3>
-            <ul className="acc-list">
+            <ul className="ops-uses">
               {(places ?? []).map((p) => (
                 <li key={p.key} data-testid="res-lesson">
                   <a href={p.href}>{p.text}</a>
+                  <Badge tone={p.how === 'main' ? 'info' : 'muted'}>
+                    {p.how === 'main' ? 'bài chính' : 'trong set lesson'}
+                  </Badge>
                 </li>
               ))}
               {places && !places.length && <li className="acc-muted">Chưa lesson nào trỏ tới.</li>}
             </ul>
+            <h3 className="acc-h3">Buổi đã thêm ({usage ? sessions.length : '…'})</h3>
+            <ul className="ops-uses" data-testid="res-sessions">
+              {sessions.map((x) => (
+                <li key={`${x.schoolId}:${x.id}`} data-testid="res-session">
+                  <a
+                    href={`#/truong/${x.schoolId}/lop/${x.classId}?buoi=${encodeURIComponent(x.id)}`}
+                  >
+                    {x.klass} · {x.at ? day(x.at) : 'chưa xếp ngày'}
+                    <span className="acc-muted"> · {x.school}</span>
+                  </a>
+                  <Badge tone={x.group === 'curriculum' ? 'info' : 'muted'}>
+                    {x.group === 'curriculum' ? 'trong set lesson' : 'thêm vào buổi'}
+                  </Badge>
+                </li>
+              ))}
+              {usage && !sessions.length && (
+                <li className="acc-muted">Chưa buổi nào thêm mục này.</li>
+              )}
+            </ul>
             <h3 className="acc-h3">Lớp ({usage?.classes.length ?? '…'})</h3>
-            <ul className="acc-list">
+            <ul className="ops-uses">
               {(usage?.classes ?? []).map((k, i) => (
                 <li key={i}>
-                  {k.school} · {k.name}
+                  <span>
+                    {k.name} <span className="acc-muted">· {k.school}</span>
+                  </span>
                 </li>
               ))}
               {usage && !usage.classes.length && <li className="acc-muted">Chưa lớp nào dùng.</li>}
@@ -246,23 +353,35 @@ export function ResourceDetail({ id }: { id: string }) {
         </div>
         <aside className="res-side">
           <Card title="Chế độ hiển thị" testId="res-visibility">
-            <fieldset className="enroll-classes">
-              <legend className="ui-sr">Chế độ hiển thị</legend>
-              {(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => (
-                <label key={v} className="enroll-pick">
-                  <input
-                    type="radio"
-                    name="res-visibility"
-                    checked={visibility === v}
-                    disabled={!manager}
-                    onChange={() => void setVisibility(v)}
-                    data-testid={`res-vis-${v}`}
-                  />
-                  <span className="enroll-pick__name">{VISIBILITY_NAME[v]}</span>
-                  <span className="acc-muted">{VISIBILITY_HINT[v]}</span>
-                </label>
-              ))}
-            </fieldset>
+            <ChoiceCards
+              name="res-visibility"
+              legend="Chế độ hiển thị"
+              testId="res-vis"
+              disabled={!manager}
+              value={chosen}
+              onChange={setPickVis}
+              options={(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => ({
+                value: v,
+                label: VISIBILITY_NAME[v],
+                hint: VISIBILITY_HINT[v],
+                current: v === visibility,
+              }))}
+            />
+            {manager ? (
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                data-testid="res-vis-apply"
+                disabled={chosen === visibility}
+                onClick={() => void setVisibility(chosen)}
+              >
+                {chosen === visibility
+                  ? 'Đang dùng chế độ này'
+                  : `Đổi sang "${VISIBILITY_NAME[chosen]}"`}
+              </button>
+            ) : (
+              <p className="acc-muted">Chỉ Học vụ đổi chế độ; chủ bài trình duyệt để công khai.</p>
+            )}
             {item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
             {mine && !manager && draft && (
               <button
@@ -292,7 +411,7 @@ export function ResourceDetail({ id }: { id: string }) {
                 </a>
               )}
               {manager && item.libStatus === 'approved' && (
-                <>
+                <span className="acc-row">
                   <button
                     type="button"
                     className="ui-btn ui-btn--line"
@@ -316,63 +435,10 @@ export function ResourceDetail({ id }: { id: string }) {
                   >
                     Gỡ khỏi thư viện…
                   </button>
-                </>
+                </span>
               )}
             </Card>
           )}
-          <Card title="Thao tác">
-            {teacher && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--primary"
-                data-testid="kho-use"
-                onClick={() =>
-                  setUsing({
-                    kind: item.kind === 'course' ? 'lesson' : 'item',
-                    ref: item.id,
-                    title: item.title,
-                    itemKind: item.kind,
-                  })
-                }
-              >
-                Dùng cho buổi…
-              </button>
-            )}
-            {item.kind === 'course' && !mine && author && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                data-testid="kho-clone"
-                onClick={() => void guard(() => cloneCourse(item))}
-              >
-                Nhân bản về Của tôi
-              </button>
-            )}
-            {item.kind === 'course' && mine && (
-              <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(item.id)}`}>
-                {draft ? 'Sửa' : 'Mở'}
-              </a>
-            )}
-            {item.kind === 'course' && mine && author && item.libStatus === 'approved' && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                onClick={() => void guard(() => newRevision(item))}
-              >
-                Bản mới
-              </button>
-            )}
-            {mine && draft && item.kind !== 'course' && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--danger-line"
-                data-testid="res-delete"
-                onClick={() => void remove()}
-              >
-                Xóa…
-              </button>
-            )}
-          </Card>
         </aside>
       </div>
       {using && me && <UseForSession me={me} item={using} onClose={() => setUsing(null)} />}

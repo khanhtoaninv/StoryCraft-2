@@ -3,18 +3,27 @@
 // ("Đề nghị sửa" bắt buộc có ghi chú). Học vụ, Admin không thấy dữ liệu học sinh của lớp đang dùng bài (K4).
 import { RunningCurricula } from './RunningCurricula';
 import { useEffect, useState } from 'react';
-import { KIND_NAME, VISIBILITY_NAME, type MyItem } from '../core/serverLib';
+import { KIND_NAME, VISIBILITY_NAME, type ItemUsage, type MyItem } from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell } from './AccountShell';
-import { Badge, Empty, Stat, Stats, Tabs } from './OpsKit';
-import { ReviewPreview } from './ReviewPreview';
+import { Badge, ChoiceCards, Empty, Stat, Stats, Tabs, type Tone } from './OpsKit';
+import { openPreview, ReviewPreview } from './ReviewPreview';
 import { libApi } from './ctx';
 
 type Decision = 'approve' | 'curriculum' | 'fix';
-const DECISIONS: [Decision, string, string][] = [
-  ['approve', 'Duyệt, hiện Công khai', 'mọi giáo viên dùng được'],
-  ['curriculum', 'Duyệt chỉ Theo giáo trình', 'chỉ lớp được gán giáo trình chứa bài'],
-  ['fix', 'Đề nghị sửa', 'trả người soạn kèm ghi chú (bắt buộc)'],
+const DECISIONS: { value: Decision; label: string; hint: string; tone?: Tone }[] = [
+  { value: 'approve', label: 'Duyệt, hiện Công khai', hint: 'Mọi giáo viên thấy và dùng được.' },
+  {
+    value: 'curriculum',
+    label: 'Duyệt chỉ Theo giáo trình',
+    hint: 'Chỉ lớp được gán giáo trình chứa bài mới thấy.',
+  },
+  {
+    value: 'fix',
+    label: 'Đề nghị sửa',
+    hint: 'Trả người soạn kèm ghi chú (bắt buộc); bài chưa vào thư viện.',
+    tone: 'warn',
+  },
 ];
 const day = (t: number | null | undefined) => (t ? new Date(t).toLocaleDateString('vi-VN') : '');
 
@@ -64,6 +73,20 @@ function Queue() {
   };
   useEffect(load, [lib]);
   const cur = list?.find((x) => x.id === pick) ?? null;
+  // Dòng "Chủ bài · đã dùng cho N lớp" (bài sửa của bài cũ thì lớp đang dùng bản cũ).
+  const [usage, setUsage] = useState<{ id: string; u: ItemUsage | null } | null>(null);
+  useEffect(() => {
+    if (!lib || !cur) return;
+    let stale = false;
+    void lib.usage(cur.id).then(
+      (u) => !stale && setUsage({ id: cur.id, u }),
+      () => !stale && setUsage({ id: cur.id, u: null }),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [lib, cur?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ đọc lại khi đổi mục
+  const used = usage?.id === cur?.id ? usage?.u : undefined;
   const owners = [...new Set((list ?? []).map((x) => x.ownerName))];
   const kinds = [...new Set((list ?? []).map((x) => x.kind))];
   const shown = (list ?? []).filter(
@@ -199,13 +222,30 @@ function Queue() {
                 </ul>
               </div>
               {cur && (
-                <section className="acc-card acc-form" data-testid="queue-detail">
-                  <h2 className="acc-h2">
-                    {cur.title} <span className="acc-muted">· {KIND_NAME[cur.kind]}</span>
-                  </h2>
-                  <p className="acc-row">
+                <section className="acc-card acc-form review-detail" data-testid="queue-detail">
+                  <div className="ops-pagehead">
+                    <h2 className="acc-h2">
+                      {cur.title} <span className="acc-muted">· {KIND_NAME[cur.kind]}</span>
+                    </h2>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      data-testid="review-open"
+                      onClick={() => openPreview(cur)}
+                    >
+                      {cur.kind === 'course' || cur.kind === 'storyline'
+                        ? 'Mở xem thử'
+                        : 'Mở thẻ mới'}
+                    </button>
+                  </div>
+                  <p className="acc-row" data-testid="review-owner">
                     <span className="acc-muted">
-                      Người soạn: {cur.ownerName}. Bản {cur.rev}.
+                      Chủ bài {cur.ownerName} · bản {cur.rev} · trình {day(cur.submittedAt)} ·{' '}
+                      {used === undefined
+                        ? 'đang đếm lớp…'
+                        : used
+                          ? `đã dùng cho ${used.classes.length} lớp`
+                          : 'chưa rõ số lớp'}
                     </span>
                     {cur.fromRev ? (
                       <Badge tone="info">Bản sửa của bản {cur.fromRev}</Badge>
@@ -213,23 +253,18 @@ function Queue() {
                       <Badge>Bài mới</Badge>
                     )}
                   </p>
-                  <ReviewPreview key={cur.id} item={cur} />
-                  <fieldset className="enroll-classes" data-testid="review-choices">
-                    <legend className="acc-h3">Quyết định</legend>
-                    {DECISIONS.map(([k, label, hint]) => (
-                      <label key={k} className="enroll-pick">
-                        <input
-                          type="radio"
-                          name="review-decision"
-                          checked={choice === k}
-                          data-testid={`review-${k}`}
-                          onChange={() => setChoice(k)}
-                        />
-                        <span className="enroll-pick__name">{label}</span>
-                        <span className="acc-muted">{hint}</span>
-                      </label>
-                    ))}
-                  </fieldset>
+                  <ReviewPreview key={cur.id} item={cur} bare />
+                  <div data-testid="review-choices">
+                    <h3 className="acc-h3">Quyết định</h3>
+                    <ChoiceCards
+                      name="review-decision"
+                      legend="Quyết định"
+                      testId="review"
+                      value={choice ?? ''}
+                      onChange={setChoice}
+                      options={DECISIONS}
+                    />
+                  </div>
                   <label className="acc-field">
                     <span>Ghi chú cho người soạn (bắt buộc khi đề nghị sửa)</span>
                     <textarea

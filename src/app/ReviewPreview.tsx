@@ -5,7 +5,14 @@ import type { ItemInfo, MyItem } from '../core/serverLib';
 import { libApi } from './ctx';
 import { teach, viewItem } from './KhoBai';
 
-export function ReviewPreview({ item }: { item: MyItem }) {
+/** Mở xem thử toàn màn hình (bài giảng, Storyline) hoặc ở thẻ mới (mục khác). */
+export function openPreview(item: MyItem) {
+  if (item.kind === 'course' || item.kind === 'storyline') teach(item);
+  else void viewItem(item.id);
+}
+
+/** `bare`: không có hàng nút bên dưới (màn Duyệt bài đặt nút "Mở xem thử" ở hàng tiêu đề). */
+export function ReviewPreview({ item, bare }: { item: MyItem; bare?: boolean }) {
   const [info, setInfo] = useState<ItemInfo | null>(null);
   const framed = item.kind === 'course' || item.kind === 'storyline';
   useEffect(() => {
@@ -41,21 +48,23 @@ export function ReviewPreview({ item }: { item: MyItem }) {
       ) : (
         <p className="acc-muted">Mục này mở ở thẻ mới.</p>
       )}
-      <div className="acc-row">
-        {framed ? (
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => teach(item)}>
-            Xem trước toàn màn hình
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            onClick={() => void viewItem(item.id)}
-          >
-            Mở thẻ mới
-          </button>
-        )}
-      </div>
+      {!bare && (
+        <div className="acc-row">
+          {framed ? (
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => teach(item)}>
+              Xem trước toàn màn hình
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => void viewItem(item.id)}
+            >
+              Mở thẻ mới
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

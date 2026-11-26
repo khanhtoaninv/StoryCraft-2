@@ -1,0 +1,97 @@
+// Kế hoạch UI 8,5 (`docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`), các đợt C–F (0.12.44–0.12.47): mỗi ca kiểm phần
+// thay đổi chính của một màn theo bản phác.
+/* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
+import { readFileSync } from 'node:fs';
+import { expect, test } from './fixtures';
+import { as, freshSchool, loginPage } from './m11Kit';
+import { lessonInSession } from './m12UiKit';
+import { sessionsOn } from './m12Ux';
+
+const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
+test.use({ viewport: { width: 1440, height: 900 } });
+
+// ---------- Đợt C (0.12.44): màn 1, 2, 9 ----------
+
+test('C màn 1: một hàng tab, loại bài là chip, lưới 4 cột, tối đa 24 thẻ', async ({ page }) => {
+  await loginPage(page, 'hocvu@thu.local');
+  await page.goto('/#/kho');
+  const first = page.getByTestId('kho-item').first();
+  await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
+  await expect(page.locator('.lib-tabs')).toHaveCount(1);
+  await expect(page.getByTestId('lib-kind').locator('select')).toHaveCount(0);
+  await expect(page.getByTestId('lib-kind-all')).toHaveAttribute('aria-pressed', 'true');
+  test.skip(!(await first.count()), 'thư viện trống');
+  const cols = await page
+    .getByTestId('kho-list')
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(cols).toBe(4);
+  expect(await page.getByTestId('kho-item').count()).toBeLessThanOrEqual(24);
+  await page.getByTestId('lib-kind-course').click();
+  await expect(page.getByTestId('lib-kind-course')).toHaveAttribute('aria-pressed', 'true');
+  for (const k of await page.getByTestId('kho-item').evaluateAll((els) =>
+    els.map((e) => e.getAttribute('data-kind')),
+  ))
+    expect(k).toBe('course');
+});
+
+test('C màn 2: hàng đầu trang có nút, không còn thẻ "Thao tác"; "Đang dùng ở" có buổi đã thêm', async ({
+  page,
+}) => {
+  const s = await freshSchool(['An']);
+  const list = (await sessionsOn(s, [2])) as any[];
+  const id = await lessonInSession(s, list[0].id, 'Bài đang dùng');
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/thu-vien/${id}`);
+  await expect(page.getByTestId('res-head')).toBeVisible();
+  await expect(page.getByTestId('res-head').getByTestId('kho-use')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Thao tác', exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('res-session')).toHaveCount(1);
+  await expect(page.getByTestId('res-session')).toContainText('thêm vào buổi');
+  // Chủ bài không đổi chế độ: thẻ chọn tắt, có câu giải thích.
+  await expect(page.getByTestId('res-vis-public')).toBeDisabled();
+  await expect(page.getByTestId('res-vis-apply')).toHaveCount(0);
+});
+
+test('C màn 2: Học vụ chọn thẻ chế độ rồi mới xác nhận', async ({ page }) => {
+  await loginPage(page, 'hocvu@thu.local');
+  await page.goto('/#/kho');
+  const first = page.getByTestId('kho-item').first();
+  await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
+  test.skip(!(await first.count()), 'thư viện trống');
+  await first.getByTestId('kho-open').click();
+  const apply = page.getByTestId('res-vis-apply');
+  await expect(apply).toBeDisabled();
+  const other = page
+    .getByTestId('res-visibility')
+    .locator('input[type=radio]:not(:checked)')
+    .first();
+  await other.check();
+  await expect(apply).toBeEnabled();
+  await expect(apply).toContainText('Đổi sang');
+});
+
+test('C màn 9: thẻ quyết định, dòng chủ bài và số lớp, nút "Mở xem thử" ở hàng tiêu đề', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  const gv = await as(s.teacher.email);
+  const id = `c_ui_c_${Math.random().toString(36).slice(2, 8)}`;
+  await gv.put(`/lib/courses/${id}`, {
+    client: 'e2e',
+    course: { ...SAMPLE, id, title: `Chờ ${id}`, status: 'draft', doneAt: null },
+  });
+  await gv.post(`/lib/items/${id}/submit`, { client: 'e2e' });
+  await gv.dispose();
+  await loginPage(page, 'hocvu@thu.local');
+  await page.goto('/#/cho-duyet');
+  await page.getByTestId('queue-item').filter({ hasText: id }).click();
+  const detail = page.getByTestId('queue-detail');
+  await expect(detail.getByTestId('review-open')).toHaveText('Mở xem thử');
+  await expect(detail.getByTestId('review-owner')).toContainText(/đã dùng cho \d+ lớp/);
+  await expect(detail.locator('.ops-choice')).toHaveCount(3);
+  await detail.getByTestId('review-curriculum').check();
+  await expect(detail.locator('.ops-choice[data-checked]')).toContainText('Theo giáo trình');
+  // Cột chi tiết dãn: rộng hơn 600 px ở khung 1440.
+  const box = (await detail.boundingBox())!;
+  expect(box.width).toBeGreaterThan(600);
+});

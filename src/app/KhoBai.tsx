@@ -71,6 +71,7 @@ export function NeedSchool({ title }: { title: string }) {
 }
 
 const KINDS: ItemKind[] = ['course', 'pdf', 'video', 'audio', 'link', 'html', 'storyline'];
+const PAGE = 24;
 
 /** Hàng lọc theo chế độ hiển thị (Q1: giữ hai tab của đặc tả, thêm hàng lọc). */
 type VisFilter = 'all' | Visibility | 'pending';
@@ -116,6 +117,8 @@ export function KhoBai() {
   const [vis, setVis] = useState<VisFilter>('all');
   const [mineList, setMineList] = useState<MyItem[]>([]);
   const [queue, setQueue] = useState<MyItem[]>([]);
+  // Đã duyệt: hiện 24 thẻ đầu, "Xem thêm" mở thêm 24.
+  const [limit, setLimit] = useState(PAGE);
 
   const refresh = () => {
     if (!lib) return;
@@ -284,21 +287,44 @@ export function KhoBai() {
           }}
         />
       </div>
-      {/* Bản 3.2: hai tab Hệ thống / Của tôi. */}
-      <div className="acc-chips" role="tablist" aria-label="Thư viện">
-        <button type="button" className="acc-tab" role="tab" aria-selected={true}>
-          Hệ thống
-        </button>
-        {author && (
-          <a className="acc-tab" role="tab" aria-selected={false} href="#/soan">
-            Của tôi
-          </a>
-        )}
+      {/* 0.12.44: một hàng tab (Hệ thống / Của tôi rồi chế độ hiển thị), loại bài là chip. */}
+      <div className="lib-tabs">
+        <div className="acc-chips" role="tablist" aria-label="Thư viện">
+          <button type="button" className="acc-tab" role="tab" aria-selected={true}>
+            Hệ thống
+          </button>
+          {author && (
+            <a className="acc-tab" role="tab" aria-selected={false} href="#/soan">
+              Của tôi
+            </a>
+          )}
+        </div>
+        <span className="lib-tabs__sep" aria-hidden="true" />
+        <div className="acc-chips" role="group" aria-label="Chế độ hiển thị">
+          {VIS_FILTERS.map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              className="acc-tab"
+              aria-pressed={vis === v}
+              aria-selected={vis === v}
+              data-testid={`lib-vis-${v}`}
+              onClick={() => {
+                setVis(v);
+                setLimit(PAGE);
+              }}
+            >
+              {label}
+              {v === 'pending' && waiting.length > 0 ? ` (${waiting.length})` : ''}
+            </button>
+          ))}
+        </div>
       </div>
       <form
         className="lib-tools"
         onSubmit={(e) => {
           e.preventDefault();
+          setLimit(PAGE);
           refresh();
         }}
       >
@@ -314,34 +340,21 @@ export function KhoBai() {
         <button type="submit" className="ui-btn ui-btn--line">
           Tìm
         </button>
-        <select
-          className="ui-input lib-tools__kind"
-          aria-label="Loại"
-          data-testid="lib-kind"
-          value={kind}
-          onChange={(e) => setKind(e.target.value as ItemKind | '')}
-        >
-          <option value="">Loại: tất cả</option>
-          {KINDS.map((k) => (
-            <option key={k} value={k}>
-              {KIND_NAME[k]}
-            </option>
-          ))}
-        </select>
       </form>
-      <div className="acc-chips" role="group" aria-label="Chế độ hiển thị">
-        {VIS_FILTERS.map(([v, label]) => (
+      <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
+        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
           <button
-            key={v}
+            key={k || 'all'}
             type="button"
-            className="acc-tab"
-            aria-pressed={vis === v}
-            aria-selected={vis === v}
-            data-testid={`lib-vis-${v}`}
-            onClick={() => setVis(v)}
+            className="ops-filter-chip"
+            aria-pressed={kind === k}
+            data-testid={`lib-kind-${k || 'all'}`}
+            onClick={() => {
+              setKind(k);
+              setLimit(PAGE);
+            }}
           >
-            {label}
-            {v === 'pending' && waiting.length > 0 ? ` (${waiting.length})` : ''}
+            {k ? KIND_NAME[k] : 'Mọi loại'}
           </button>
         ))}
       </div>
@@ -364,8 +377,8 @@ export function KhoBai() {
         </p>
       )}
       {!!cards?.length && (
-        <div className="acc-cards" data-testid="kho-list">
-          {cards.map((it) => (
+        <div className="acc-cards kho-grid" data-testid="kho-list">
+          {cards.slice(0, limit).map((it) => (
             <article
               key={it.id}
               className="acc-card kho-card"
@@ -413,6 +426,7 @@ export function KhoBai() {
                     type="button"
                     className="ui-btn ui-btn--primary"
                     data-testid="kho-use"
+                    title="Dùng cho buổi…"
                     onClick={() =>
                       setUsing({
                         kind: it.kind === 'course' ? 'lesson' : 'item',
@@ -422,7 +436,7 @@ export function KhoBai() {
                       })
                     }
                   >
-                    Dùng cho buổi…
+                    Dùng cho buổi
                   </button>
                 )}
                 <button
@@ -486,6 +500,21 @@ export function KhoBai() {
               </span>
             </article>
           ))}
+        </div>
+      )}
+      {!!cards && cards.length > limit && (
+        <div className="acc-row lib-more">
+          <span className="acc-muted">
+            Đang hiện {limit} / {cards.length} mục
+          </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="lib-more"
+            onClick={() => setLimit(limit + PAGE)}
+          >
+            Xem thêm
+          </button>
         </div>
       )}
       {using && me && <UseForSession me={me} item={using} onClose={() => setUsing(null)} />}

@@ -1811,3 +1811,154 @@ button.brief-card:hover {
 .acc-chips .acc-chip {
   white-space: nowrap;
 }
+
+/* 0.12.44 (đợt C): Thư viện một hàng tab, chip loại bài, lưới 4 cột ở ≥ 1280, "Xem thêm". */
+.lib-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+.lib-tabs__sep {
+  width: 1px;
+  height: 24px;
+  background: var(--ui-border);
+}
+.ops-filter-chip {
+  font: inherit;
+  font-size: var(--ui-size-sm);
+  padding: 2px var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface);
+  color: var(--ui-textMuted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ops-filter-chip[aria-pressed='true'] {
+  border-color: var(--ui-primary);
+  background: var(--ui-selection);
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.ops-filter-chip:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+@media (min-width: 1280px) {
+  .kho-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.kho-card__acts .ui-btn {
+  white-space: nowrap;
+}
+.lib-more {
+  justify-content: center;
+}
+/* Thẻ chọn có mô tả (màn 2, 9). */
+.ops-choices {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ops-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  cursor: pointer;
+  min-width: 0;
+}
+.ops-choice > input {
+  margin-top: 3px;
+  flex: none;
+}
+.ops-choice[data-checked] {
+  border-color: var(--ui-primary);
+  background: var(--ui-selection);
+}
+.ops-choice[data-checked][data-tone='bad'] {
+  border-color: var(--ui-danger);
+  background: var(--ui-dangerSoft);
+}
+.ops-choice[data-checked][data-tone='warn'] {
+  border-color: var(--ui-warning);
+  background: var(--ui-warningSoft);
+}
+.ops-choice[data-disabled] {
+  cursor: default;
+}
+.ops-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ops-choice__text .acc-muted {
+  font-size: var(--ui-size-sm);
+}
+/* Hàng đầu trang (màn 2, 9): đường dẫn, chip trạng thái, nút. */
+.ops-pagehead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+.ops-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  margin: 0;
+  font-size: var(--ui-size-sm);
+  color: var(--ui-textMuted);
+  min-width: 0;
+}
+.ops-pagehead__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.ops-uses {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ops-uses > li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) 0;
+  border-bottom: 1px solid var(--ui-border);
+  min-width: 0;
+}
+.ops-uses > li:last-child {
+  border-bottom: 0;
+}
+.ops-uses > li > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Màn 9: cột chi tiết dãn hết bề ngang. */
+.acc-form.review-detail {
+  max-width: none;
+  min-width: 0;
+}
+.review-detail .ops-pagehead .acc-h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

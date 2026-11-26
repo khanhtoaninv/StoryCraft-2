@@ -70,6 +70,17 @@ export interface KhoItem {
 export interface ItemUsage {
   curricula: { id: string; name: string }[];
   classes: { school: string; name: string }[];
+  /** Buổi đã thêm mục (0.12.44), mới nhất trước; máy chủ cũ không trả. */
+  sessions?: {
+    school: string;
+    schoolId: string;
+    id: string;
+    at: number | null;
+    status: string;
+    classId: string;
+    klass: string;
+    group: string;
+  }[];
 }
 
 /** Một mục của "Của tôi" (mọi trạng thái) hoặc hàng chờ duyệt. */
