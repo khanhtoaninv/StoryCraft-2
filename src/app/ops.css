@@ -2284,3 +2284,91 @@ button.brief-card:hover {
 .att-icons .att-icon:not([aria-pressed='true']):hover {
   border-color: var(--ui-textMuted);
 }
+
+/* 0.12.47 (đợt F): Admin: chi tiết là cột phải cố định, bảng co lại; vai xuống dòng. */
+.sys-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-gap);
+  align-items: start;
+}
+.sys-two--open {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.sys-two__table {
+  min-width: 0;
+}
+.sys-table td {
+  vertical-align: top;
+}
+.sys-table .acc-chips {
+  flex-wrap: wrap;
+}
+.sys-table .ops-badge {
+  white-space: normal;
+}
+.sys-table tr[aria-selected='true'] td {
+  background: var(--ui-selection);
+}
+.sys-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sys-who .acc-link {
+  align-self: flex-start;
+  text-align: left;
+}
+.sys-side {
+  position: sticky;
+  top: var(--ui-gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.sys-side__who > * {
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .sys-two--open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sys-side {
+    position: static;
+  }
+}
+/* Màn 10: tóm tắt lịch theo giai đoạn; buổi sắp tới cùng một bố cục. */
+.sched-phases td,
+.sched-phases th {
+  font-size: var(--ui-size-sm);
+}
+.class-next-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.class-next-list > li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--ui-space-2);
+  align-items: baseline;
+  padding: var(--ui-space-1) 0;
+  border-bottom: 1px solid var(--ui-border);
+  font-size: var(--ui-size-sm);
+}
+.class-next-list > li:last-child {
+  border-bottom: 0;
+}
+.class-next-list > li > .acc-muted {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ops-wrap {
+  overflow-wrap: anywhere;
+}

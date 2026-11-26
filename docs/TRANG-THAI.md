@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.46` (phiên 50, đợt E). **Test `0.12.42`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt 722 đạt, **3 đỏ**, 4 bỏ qua: 2 ca Học vụ của `m12-ui-khong-tran` (lỗi của test, xem dưới), `m12-ui-quan-ly` Duyệt bài chập chờn (chạy lại 3/3 đạt). Muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
+- **Phiên bản app:** `0.12.47` (phiên 50, đợt F). **Test `0.12.42`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt 722 đạt, **3 đỏ**, 4 bỏ qua: 2 ca Học vụ của `m12-ui-khong-tran` (lỗi của test, xem dưới), `m12-ui-quan-ly` Duyệt bài chập chờn (chạy lại 3/3 đạt). Muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
 - **Phiên 49:** sửa UI theo bản phác, 8 đợt `0.12.32`–`0.12.39` (`docs/DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`), thêm `0.12.40`–`0.12.41` sửa ca đỏ; chấm lại 18 màn: 7,7/10 (cũ 5,6). Đổi dữ liệu: `sch/0013_nhan_xet` (`session_comments`), `sys/0011_dien_thoai` (`users.phone`).
 

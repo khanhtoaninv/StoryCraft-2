@@ -103,3 +103,53 @@ body:has(.learn) {
   color: var(--ui-onPrimary);
   background: var(--ui-primary);
 }
+
+/* 0.12.47 (màn 16A): đã có danh sách thì ô mã thu gọn một dòng; em đã vào làm mờ; nút "Vào buổi" to ở cuối
+   khung tên, dính đáy màn khi danh sách dài. */
+.learn__card--slim {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+}
+.learn__card--slim .learn__label {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-size-md);
+}
+.learn__card--slim .learn__input {
+  width: 9em;
+  font-size: 18px;
+  padding: var(--ui-space-1) var(--ui-space-2);
+}
+.learn__name[data-joined]:not([aria-pressed='true']) {
+  opacity: 0.55;
+}
+.learn__joined {
+  font-size: var(--ui-size-sm);
+  color: var(--ui-textMuted);
+}
+.learn__name[aria-pressed='true'] .learn__joined {
+  color: inherit;
+}
+.learn__confirm {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin: 0 calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-4));
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border);
+  border-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg);
+}
+.learn__confirm .learn__big {
+  margin: 0;
+}
+.learn__go {
+  flex: 1 1 auto;
+  min-height: 48px;
+  font-size: var(--ui-size-lg);
+}

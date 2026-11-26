@@ -52,7 +52,7 @@ interface SchoolRow {
 }
 
 /** Hiện link để Admin gửi tay (chưa gửi email, K9). */
-async function showLink(title: string, body: string, link: string) {
+export async function showLink(title: string, body: string, link: string) {
   const r = await confirmDialog({
     title,
     body,

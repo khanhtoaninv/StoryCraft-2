@@ -86,6 +86,12 @@ describe('mã buổi', () => {
       A.students[1].id,
     ]);
     expect(roster.data.schoolId).toBe(A.id);
+    // 0.12.47 (màn 16A): em đã vào có cờ `joined` (làm mờ, ghi "đã vào"), em chưa vào thì không.
+    expect(roster.data.students.every((x: any) => x.joined === false)).toBe(true);
+    expect((await dev().post('/hoc/vao', { code, student: A.students[0].id })).status).toBe(200);
+    const again = (await dev().get(`/hoc/buoi/${code}`)).data.students as any[];
+    expect(again.find((x) => x.id === A.students[0].id).joined).toBe(true);
+    expect(again.find((x) => x.id === A.students[1].id).joined).toBe(false);
     // Kết thúc: mã hết, buổi done không vào được nữa.
     expect((await gv.post(`${base}/${list[1].id}/end`)).status).toBe(200);
     expect((await dev().get(`/hoc/buoi/${code}`)).status).toBe(404);

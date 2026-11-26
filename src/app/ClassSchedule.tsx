@@ -165,6 +165,59 @@ export function ScheduleEditor({
         bị.
       </p>
       {rows.length > 0 && (
+        // 0.12.47: gộp theo giai đoạn: một hàng = giai đoạn, ngày, các thứ trong tuần, giờ, nhánh.
+        <table className="acc-table sched-phases" data-testid="schedule-phases">
+          <thead>
+            <tr>
+              <th>Giai đoạn</th>
+              <th>Từ ngày → đến ngày</th>
+              <th>Các thứ</th>
+              <th>Giờ</th>
+              <th>Nhánh</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...new Set(rows.map((r) => r.phase ?? 1))]
+              .sort((a, b) => a - b)
+              .map((ph) => {
+                const rs = rows.filter((r) => (r.phase ?? 1) === ph);
+                const from = rs.map((r) => r.fromDate).sort()[0];
+                const to = rs
+                  .map((r) => r.toDate)
+                  .sort()
+                  .at(-1);
+                const uniq = (xs: string[]) => [...new Set(xs)].join(', ');
+                return (
+                  <tr key={ph} data-testid="schedule-phase">
+                    <td>
+                      <b>Giai đoạn {ph}</b>
+                    </td>
+                    <td>
+                      {shortDate(from)} → {shortDate(to ?? '')}
+                    </td>
+                    <td>
+                      {[...rs]
+                        .sort((a, b) => a.weekday - b.weekday)
+                        .map((r) => WEEKDAY_NAME[r.weekday])
+                        .join(', ')}
+                    </td>
+                    <td>{uniq(rs.map((r) => `${r.start} · ${r.minutes} phút`))}</td>
+                    <td>
+                      {uniq(
+                        rs.map(
+                          (r) =>
+                            branches.find((x) => x.id === r.branchIds[0])?.name ?? 'Nhánh mặc định',
+                        ),
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      )}
+      {rows.length > 0 && <h3 className="acc-h3">Từng buổi trong tuần (bấm để sửa)</h3>}
+      {rows.length > 0 && (
         <ul className="sched-list">
           {rows.map((r, i) => {
             const open = openRows.has(i);

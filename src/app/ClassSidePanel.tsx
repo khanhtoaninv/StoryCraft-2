@@ -1,5 +1,7 @@
 // Cột phải của Cài đặt lớp (màn 10 bản phác): danh sách học sinh chỉ để xem (kèm em bảo lưu, em chờ chuyển
 // vào; "+ Thêm học sinh" mở bảng Gán lớp của mục Học sinh) và các buổi đã sinh từ lịch.
+// 0.12.47: học sinh có nhãn (bảo lưu, chờ chuyển vào / đi); buổi sắp tới cùng một bố cục (ngày giờ, lesson); hai
+// nút dẫn tới Lịch tuần của trường để dời buổi, phân công dạy thay.
 import { useState } from 'react';
 import { whenText } from './ClassSchedule';
 import type { Journey } from './journeyTypes';
@@ -54,8 +56,14 @@ export function ClassSidePanel({
               <span className="gt-row__name">
                 <Avatar name={s.name} size={24} />
                 {s.name}
-                {s.classStatus?.[cid] === 'paused' && <Badge tone="warn">Bảo lưu</Badge>}
               </span>
+              {s.classStatus?.[cid] === 'paused' ? (
+                <Badge tone="warn">Bảo lưu</Badge>
+              ) : (s.pending ?? []).length ? (
+                <Badge tone="info">Chờ chuyển đi</Badge>
+              ) : (
+                <span className="acc-muted">đang học</span>
+              )}
             </li>
           ))}
           {coming.map(({ s, date }) => (
@@ -63,10 +71,10 @@ export function ClassSidePanel({
               <span className="gt-row__name">
                 <Avatar name={s.name} size={24} />
                 {s.name}
-                <Badge tone="info">
-                  Chờ chuyển vào {date.split('-').reverse().slice(0, 2).join('/')}
-                </Badge>
               </span>
+              <Badge tone="info">
+                Chờ chuyển vào {date.split('-').reverse().slice(0, 2).join('/')}
+              </Badge>
             </li>
           ))}
           {pool.data && !here.length && !coming.length && (
@@ -76,10 +84,10 @@ export function ClassSidePanel({
         <p className="acc-muted">Chuyển lớp, bảo lưu, ngừng học làm ở mục Học sinh.</p>
       </Card>
       <Card title={`Buổi sắp tới theo lịch (${next.length})`} testId="class-side-sessions">
-        <ol className="ops-list">
+        <ol className="class-next-list">
           {shown.map((s) => (
-            <li key={s.id} className="gt-row">
-              <span className="gt-row__name">{whenText(s.scheduledAt)}</span>
+            <li key={s.id} data-testid="class-side-session">
+              <b>{whenText(s.scheduledAt)}</b>
               <span className="acc-muted">
                 {s.lesson.items
                   .map((i) => i.title)
@@ -97,6 +105,17 @@ export function ClassSidePanel({
             Xem cả {next.length} buổi
           </button>
         )}
+        {!disabled && (
+          <span className="acc-row" data-testid="class-side-tools">
+            <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/lich`}>
+              Dời buổi…
+            </a>
+            <a className="ui-btn ui-btn--line" href={`#/truong/${sid}/lich`}>
+              Phân công dạy thay…
+            </a>
+          </span>
+        )}
+        <p className="acc-muted">Dời buổi, dạy thay làm ở Lịch tuần của trường (bấm vào buổi).</p>
       </Card>
       {adding && (
         <EnrollPanel

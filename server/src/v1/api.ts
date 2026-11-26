@@ -1591,11 +1591,21 @@ const BASE_H: Record<string, Handler> = {
   learnRoster: async (c) => {
     const { store, ses, cls, school } = await sessionByCode(c.env, c.params.code);
     const rows = await rosterOf(store, ses);
+    // 0.12.47 (màn 16A): em đã vào buổi này (có lượt vào) thì làm mờ, ghi "đã vào". Vẫn bấm được (máy khác,
+    // vào lại sau khi đóng thẻ).
+    const joined = new Set(
+      (
+        await store.all<{ student_id: string }>(
+          'SELECT DISTINCT student_id FROM joins WHERE session_id = ?',
+          [ses.id],
+        )
+      ).map((r) => r.student_id),
+    );
     return {
       className: cls?.name ?? '',
       schoolName: school.name,
       schoolId: school.id,
-      students: rows.map((s) => ({ id: s.id, name: s.display_name })),
+      students: rows.map((s) => ({ id: s.id, name: s.display_name, joined: joined.has(s.id) })),
     };
   },
 

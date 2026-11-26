@@ -569,11 +569,18 @@ function StaffTab({ sid }: { sid: string }) {
                     m.name
                   )}
                 </td>
-                <td>{m.email}</td>
-                <td>
-                  {[...m.roles.map((r) => ROLE_NAME[r]), ...(m.stopped ? ['Giáo viên'] : [])].join(
-                    ', ',
-                  )}
+                <td className="ops-wrap">{m.email}</td>
+                <td data-testid="member-roles">
+                  {/* 0.12.47: mỗi vai một nhãn, xuống dòng khi hẹp (không cắt chữ). */}
+                  <span className="acc-chips">
+                    {[...m.roles.map((r) => ROLE_NAME[r]), ...(m.stopped ? ['Giáo viên'] : [])].map(
+                      (r) => (
+                        <span key={r} className="ops-badge">
+                          {r}
+                        </span>
+                      ),
+                    )}
+                  </span>
                 </td>
                 <td>{m.classes.map((c) => classNames.get(c) ?? '?').join(', ') || '—'}</td>
                 <td>

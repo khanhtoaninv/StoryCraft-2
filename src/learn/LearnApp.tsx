@@ -14,7 +14,8 @@ interface Roster {
   className: string;
   schoolName: string;
   schoolId: string;
-  students: { id: string; name: string }[];
+  /** `joined`: em đã vào buổi này (máy chủ cũ không trả). */
+  students: { id: string; name: string; joined?: boolean }[];
 }
 interface Joined {
   token: string;
@@ -164,9 +165,13 @@ export function LearnApp() {
         </p>
       )}
       {(step.k === 'code' || step.k === 'name' || step.k === 'pin') && (
-        <form className="learn__card" onSubmit={enterCode}>
+        // 0.12.47: đã mở danh sách thì ô mã thu thành một dòng gọn (đổi mã được), không chồng ba bước.
+        <form
+          className={step.k === 'code' ? 'learn__card' : 'learn__card learn__card--slim'}
+          onSubmit={enterCode}
+        >
           <label className="learn__label">
-            Mã buổi (6 số, trên màn hình giáo viên)
+            {step.k === 'code' ? 'Mã buổi (6 số, trên màn hình giáo viên)' : 'Mã buổi'}
             <input
               className="learn__input"
               inputMode="numeric"
@@ -184,23 +189,25 @@ export function LearnApp() {
               }}
             />
           </label>
-          <div className="learn__row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              onClick={() => {
-                setMsg(null);
-                setStep({ k: 'scan', for: 'code' });
-              }}
-            >
-              Quét QR trên màn hình giáo viên
-            </button>
-            {step.k === 'code' && msg && code.length === 6 && (
-              <button type="submit" className="ui-btn ui-btn--primary" disabled={busy}>
-                Thử lại
+          {step.k === 'code' && (
+            <div className="learn__row">
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                onClick={() => {
+                  setMsg(null);
+                  setStep({ k: 'scan', for: 'code' });
+                }}
+              >
+                Quét QR trên màn hình giáo viên
               </button>
-            )}
-          </div>
+              {step.k === 'code' && msg && code.length === 6 && (
+                <button type="submit" className="ui-btn ui-btn--primary" disabled={busy}>
+                  Thử lại
+                </button>
+              )}
+            </div>
+          )}
         </form>
       )}
       {step.k === 'scan' && (
@@ -236,37 +243,44 @@ export function LearnApp() {
                 type="button"
                 className="learn__name"
                 aria-pressed={step.k === 'pin' && step.who.id === s.id}
+                data-joined={s.joined || undefined}
                 onClick={() => {
                   setMsg(null);
                   setStep({ k: 'pin', code: step.code, roster: step.roster, who: s });
                 }}
               >
                 {s.name}
+                {s.joined && <span className="learn__joined"> · đã vào</span>}
               </button>
             ))}
           </div>
+          {/* Chọn tên xong: xác nhận ngay cuối khung tên (nút to, không rơi dưới mép màn). */}
+          {step.k === 'pin' && (
+            <form className="learn__confirm" onSubmit={(e) => void enterPin(e)}>
+              <p className="learn__big" data-testid="learn-who">
+                {step.who.name}
+                {step.roster.className ? ` · lớp ${step.roster.className}` : ''}
+              </p>
+              <div className="learn__row">
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => setStep({ k: 'name', code: step.code, roster: step.roster })}
+                >
+                  Không phải em
+                </button>
+                <button
+                  type="submit"
+                  className="ui-btn ui-btn--primary learn__go"
+                  autoFocus
+                  disabled={busy}
+                >
+                  Vào buổi
+                </button>
+              </div>
+            </form>
+          )}
         </section>
-      )}
-      {step.k === 'pin' && (
-        <form className="learn__card" onSubmit={(e) => void enterPin(e)}>
-          <p className="learn__big" data-testid="learn-who">
-            {step.who.name}
-            {step.roster.className ? ` · lớp ${step.roster.className}` : ''}
-          </p>
-          <p>Đúng là em? Bấm "Vào buổi".</p>
-          <div className="learn__row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              onClick={() => setStep({ k: 'name', code: step.code, roster: step.roster })}
-            >
-              Không phải em
-            </button>
-            <button type="submit" className="ui-btn ui-btn--primary" autoFocus disabled={busy}>
-              Vào buổi
-            </button>
-          </div>
-        </form>
       )}
       {step.k === 'in' && <InClass joined={step.joined} onLeave={leave} />}
     </main>

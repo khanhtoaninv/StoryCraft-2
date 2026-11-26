@@ -334,8 +334,13 @@ export function StatusPanel({
   onDone: () => void;
 }) {
   const mine = [...new Set(students.flatMap((s) => s.classes))];
-  // Nhiều lớp thì không chọn sẵn: người dùng phải tự chọn để khỏi ghi nhầm.
-  const [pick, setPick] = useState(only ?? (mine.length === 1 ? mine[0] : ''));
+  // 0.12.47: chọn sẵn khi chỉ có một lớp hợp lệ cho thao tác (Bảo lưu / Ngừng: lớp đang học; Mở lại: lớp đang
+  // bảo lưu). Nhiều lớp thì không chọn sẵn: người dùng phải tự chọn để khỏi ghi nhầm.
+  const paused = (k: string) => students.every((s) => s.classStatus?.[k] === 'paused');
+  const fit = mine.filter((k) => (to === 'active' ? paused(k) : !paused(k)));
+  const [pick, setPick] = useState(
+    only ?? (fit.length === 1 ? fit[0] : mine.length === 1 ? mine[0] : ''),
+  );
   const [date, setDate] = useState(today());
   const [back, setBack] = useState('');
   const [reason, setReason] = useState('');
@@ -421,14 +426,18 @@ export function StatusPanel({
         </label>
         {to === 'paused' && (
           <label className="acc-field">
-            <span>Ngày quay lại (để trống được)</span>
+            <span>Ngày quay lại</span>
             <input
               className="ui-input"
               type="date"
               data-testid="status-back"
+              aria-describedby="status-back-hint"
               value={back}
               onChange={(e) => setBack(e.target.value)}
             />
+            <span className="acc-muted" id="status-back-hint" data-testid="status-back-hint">
+              {back ? `Học lại từ ${dm(back)}` : 'Để trống = chưa biết ngày quay lại'}
+            </span>
           </label>
         )}
       </div>
