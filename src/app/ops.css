@@ -879,21 +879,55 @@ a.acc-sumcard:hover {
 }
 
 /* Bản 3.2 đợt 6: chuẩn bị buổi (nội dung bên trái, tiến độ / ghi chú bên phải). */
+/* 0.12.42: ngăn Chuẩn bị buổi tràn ngang. Khối con của thân ngăn (flex cột) và của lưới giữ `min-width: auto`
+   nên bề rộng tối thiểu của hàng dài (hàng lesson có set, hàng nội dung có 4 nút) đẩy lưới rộng hơn ngăn. Cột
+   phải cố định, cột trái co; mọi khối con được co về 0 và chữ dài xuống dòng. */
+.ops-drawer__body > * {
+  min-width: 0;
+}
 .prep {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
   gap: var(--ui-space-3);
   align-items: start;
+  min-width: 0;
 }
 .prep__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ui-space-3);
+  min-width: 0;
+}
+.prep__main > * {
+  min-width: 0;
 }
 .prep__side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ui-space-2);
+  min-width: 0;
   position: sticky;
   top: 0;
+}
+.prep .ops-list > li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prep .ops-list > li > .acc-actions {
+  flex: none;
+}
+/* Hàng lesson: tên lesson ở trên, set ở dưới (trước đây set nằm cạnh tên trong hàng flex không xuống dòng). */
+.prep .ops-list > li.prep-lesson {
+  flex-direction: column;
+  align-items: stretch;
+}
+.prep-set > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
 }
 .prep-grip {
   cursor: grab;
@@ -1406,6 +1440,7 @@ button.brief-card:hover {
 }
 .prep-flags {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: var(--ui-space-1);
   margin-left: var(--ui-space-2);
 }

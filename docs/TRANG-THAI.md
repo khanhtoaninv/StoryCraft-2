@@ -4,13 +4,13 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.41` (phiên 49). **Test `0.12.40`–`0.12.41`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt **716/716** + 4 bỏ qua (tính cả lượt chạy lại: lượt đầy đủ 2 luồng đạt 714; `cai-thien-3` D11 chập chờn; `m7-nghiem-thu` ca 2 sửa ở `0.12.41`, sau đó chỉ chạy lại 2 bộ này). Muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
+- **Phiên bản app:** `0.12.42` (phiên 50, đợt A, **chưa chạy test**). **Test `0.12.40`–`0.12.41`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt **716/716** + 4 bỏ qua (tính cả lượt chạy lại: lượt đầy đủ 2 luồng đạt 714; `cai-thien-3` D11 chập chờn; `m7-nghiem-thu` ca 2 sửa ở `0.12.41`, sau đó chỉ chạy lại 2 bộ này). Muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
 - **Phiên 49:** sửa UI theo bản phác, 8 đợt `0.12.32`–`0.12.39` (`docs/DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`), thêm `0.12.40`–`0.12.41` sửa ca đỏ; chấm lại 18 màn: 7,7/10 (cũ 5,6). Đổi dữ liệu: `sch/0013_nhan_xet` (`session_comments`), `sys/0011_dien_thoai` (`users.phone`).
 
 ## Việc dở dang (bước kế tiếp)
-- **Kế hoạch lên 8,5, đã duyệt 26/11, chưa code:** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md` (chỗ thiếu từng màn, 6 đợt). **Chờ lệnh "code"; bắt đầu đợt A = `0.12.42`**.
-  - A `0.12.42`: màn 9 khung xem trước báo "Không tìm thấy course"; màn 5 ngăn tràn; test tràn ngang 1280/1440 và nội dung khung xem trước.
+- **Kế hoạch lên 8,5, đã duyệt 26/11:** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md` (chỗ thiếu từng màn, 6 đợt).
+  - **A `0.12.42` đã code, chưa chạy test** (`LICH-SU.md` "Đợt A 0.12.42"): màn 9 `storage.load` chờ tài khoản, đọc qua thư viện chung; màn 5 ngăn hết tràn; test mới `e2e/m12-ui-khong-tran.spec.ts` (có thể đỏ ở màn của đợt B–F). **Bước kế tiếp:** lệnh "code" đợt B `0.12.43`, hoặc "chạy test" để xác nhận đợt A.
   - B lỗi hiển thị chung · C màn 1, 2, 9 · D 3, 6a–c · E 4, 5, 14, 15 · F 8, 10, 11a–c, 12, 16A (`0.12.43`–`0.12.47`). Sau F: chạy test, chụp và chấm lại.
 - **Đã duyệt:** TB ≥ 8,5, không màn < 8; không sửa tên / email ở Admin; thẻ chọn + xác nhận (màn 2, 9); bỏ 2 ô số màn Hôm nay; Thư viện "Xem thêm" sau 24 thẻ; người dùng tự chấm màn 2, 9 sau đợt C, màn 5 nên chấm sau E.
 - Cách chụp, chấm lại, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt.
@@ -25,6 +25,7 @@
 6. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
+- Tự quyết `0.12.42`: đọc bài qua thư viện chung cả khi có "Của tôi"; không thêm "thử lại" ở `Teach`; test tràn không bắt chữ cắt "…".
 - Tự quyết `0.12.35`–`0.12.39` (`LICH-SU.md`): tệp sản phẩm phải đăng nhập mới mở; Admin không có "Xóa tài khoản"; "Đang dùng ở" không liệt kê từng buổi (đợt C sẽ thêm).
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.22`–`0.12.30` (`ops` giữ; "Cũng là giáo viên" theo trường mình Vận hành; định mức Unit 1–20; xếp lớp hiệu lực từ 0 giờ; …).
 - `0.12.17`, `0.12.15` còn "Tự quyết"; để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.

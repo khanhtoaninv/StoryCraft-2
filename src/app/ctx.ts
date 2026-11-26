@@ -108,9 +108,16 @@ const cur = (): { storage: CourseStorage; sync: CourseSync } =>
 /** Kho course đang dùng (đổi theo nơi lưu; phần còn lại của app không cần biết, SPEC §11.1). */
 export const storage: CourseStorage = {
   list: () => cur().storage.list(),
-  // Không có "Của tôi" trên máy chủ (Học vụ, Admin, Vận hành) mà đã đăng nhập: đọc bài của thư viện chung.
-  load: async (id) =>
-    (await cur().storage.load(id)) ?? (!server && lib ? await lib.course(id) : null),
+  // Chờ đọc xong tài khoản trước (0.12.42): khung xem trước ở màn Duyệt bài mở `#/play/<id>` và đọc bài ngay
+  // khi nạp trang, lúc `lib` chưa có nên báo "Không tìm thấy course". Bài không có ở nơi lưu đang dùng (Học vụ,
+  // Admin, Vận hành; hoặc bài của giáo viên khác đang chờ duyệt): đọc qua thư viện chung.
+  load: async (id) => {
+    await backendReady.catch(() => undefined);
+    const own = await cur()
+      .storage.load(id)
+      .catch(() => null);
+    return own ?? (lib ? await lib.course(id).catch(() => null) : null);
+  },
   save: (c) => cur().storage.save(c),
   remove: (id) => cur().storage.remove(id),
   trash: (id) => cur().storage.trash(id),
