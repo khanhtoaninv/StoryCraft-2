@@ -11,7 +11,7 @@
 
 ## Việc dở dang (bước kế tiếp)
 - Không còn ca e2e / máy chủ đỏ (2 ca đơn vị đỏ do Windows).
-- **Chấm lại 18 màn (xong):** 7,7/10 (cũ 5,6); 11/18 màn ≥ 8. Chờ lệnh "code" sửa: màn 9 khung xem trước báo "Không tìm thấy course"; màn 5 tràn mép phải; lỗi nhỏ màn 2, 3, 6a, 8, 11b (chi tiết `LICH-SU.md`). `KIEM-TAY-MOC-12.md` đã sửa theo giao diện mới.
+- **Chấm lại 18 màn:** 7,7/10 (cũ 5,6). **Kế hoạch lên 8,5 (chưa duyệt):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`, 6 đợt `0.12.42`–`0.12.47` (đợt A sửa màn 9 xem trước báo "Không tìm thấy course", màn 5 tràn), 6 câu cần duyệt ở mục 4.
 - Tệp tạm e2e cổng riêng (không commit, xóa khi xong): `playwright.tam.config.ts`, `vite.tam.config.ts`, `.wrangler/e2e-0.12.39`, `.wrangler/xem-0.12.39`, `.wrangler/chup-0.12.41`. Bản cũ của tệp này ở stash `ccceb4-trang-thai-cu-truoc-sua-ui`.
 0. **Người dùng kiểm tay** theo `docs/KIEM-TAY-MOC-12.md` (mục Q là phần 3.2; demo ở `docs/DEMO.md`), rồi duyệt mốc 12. Diễn tập demo bước 6; chấm lại 4 vai (GV ≥ 7.5, VH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0).
 1. **Chưa làm của 3.2:** portfolio trong hồ sơ học sinh. (Tải tệp sản phẩm và chia sẻ ảnh đã có ở `0.12.37`, `0.12.38`.)
