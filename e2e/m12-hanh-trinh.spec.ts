@@ -26,21 +26,24 @@ test('KB1a.1 Hành trình: tab đầu, buổi đã qua có kết quả, cuộn v
   await expect(page.getByTestId('session-row')).toHaveCount(1);
 });
 
-test('KB1a.2 thẻ buổi chưa dạy: thêm link qua bộ chọn, ghi chú chuẩn bị → thẻ hiện đủ', async ({
+test('KB1a.2 thẻ buổi chưa dạy: thêm link qua bộ chọn, Lesson Plan → thẻ hiện đủ', async ({
   page,
 }) => {
   const s = await freshSchool(['An']);
   const list = await sessionsOn(s, [2]);
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
+  await page.getByRole('tab', { name: 'Bài giảng' }).click();
   await page.getByTestId('items-add').click();
   await page.getByTestId('pick-src-link').click();
   await page.getByTestId('pick-link-url').fill('https://www.youtube.com/watch?v=abc');
   await page.getByRole('button', { name: 'Thêm link vào danh sách chọn' }).click();
   await page.getByTestId('pick-done').click();
   await expect(page.getByTestId('item-row')).toHaveCount(1);
-  await page.getByTestId('prep-note').fill('In 10 phiếu');
-  await page.getByTestId('prep-note').blur();
+  await page.getByRole('tab', { name: 'Thông tin' }).click();
+  await page.getByTestId('plan-box').fill('In 10 phiếu');
+  await page.getByTestId('plan-box').blur();
+  await expect(page.getByText('Đã lưu Lesson Plan.')).toBeVisible();
   await page.getByRole('button', { name: 'Đóng' }).first().click();
   const card = page.locator(`[data-testid="session-row"][data-id="${list[0].id}"]`);
   await expect(card.getByTestId('session-items')).toContainText('youtube');

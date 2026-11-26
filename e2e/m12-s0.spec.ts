@@ -38,6 +38,7 @@ test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await expect(page.getByTestId('after-students')).toBeVisible();
   await page.getByRole('button', { name: /Đánh dấu 2 em còn lại là có mặt/ }).click();
+  await page.getByRole('tab', { name: 'Báo cáo' }).click();
   await expect(page.getByTestId('after-bar')).toContainText('ghi bù');
 });
 

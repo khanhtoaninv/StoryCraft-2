@@ -139,7 +139,7 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'gv2',
         week: 'Tuần 1',
-        text: 'Bắt đầu buổi từ Hôm nay (chọn Live Course để có mã); học sinh vào bằng mã + chọn tên',
+        text: 'Mở buổi từ Lịch dạy, bấm Bắt đầu buổi (chọn Live Course để có mã); học sinh vào bằng mã + chọn tên',
         href: '#/hom-nay',
       },
       {

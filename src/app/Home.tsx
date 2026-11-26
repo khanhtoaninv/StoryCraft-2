@@ -314,7 +314,7 @@ export function Home({
             {onServer && (
               <span className="home__links">
                 <a className="ui-btn ui-btn--line" href="#/kho" data-testid="go-kho">
-                  Thư viện chung
+                  Thư viện
                 </a>
                 <a className="ui-btn ui-btn--line" href="#/giao-trinh" data-testid="go-gt">
                   Giáo trình

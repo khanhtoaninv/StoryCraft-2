@@ -9,7 +9,7 @@ import { endTeach, startTodayLive } from './m12Ux';
 
 const NAMES = ['Lê Thu', 'Phạm Nam', 'Trần Ánh'];
 
-/** Giáo viên bắt đầu buổi một bấm ở "Hôm nay"; trả mã buổi hiện trên màn dạy. */
+/** Giáo viên bắt đầu buổi từ "Lịch dạy"; trả mã buổi hiện trên màn dạy. */
 async function openLive(page: Page, s: Awaited<ReturnType<typeof freshSchool>>) {
   await loginPage(page, s.teacher.email);
   const code = await startTodayLive(page, s);

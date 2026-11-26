@@ -44,7 +44,7 @@ interface ClassFile {
 }
 
 const SOURCE_NAME: Record<PickSource, string> = {
-  library: 'Thư viện chung',
+  library: 'Thư viện',
   mine: 'Của tôi',
   class: 'Của lớp',
   link: 'Link',

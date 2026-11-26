@@ -4,6 +4,7 @@
 //   gợi ý lesson cho buổi tới (`nextLessons`), "Sang Unit tiếp" khi hết Unit.
 import { activeSql } from '../../../src/core/rosterAt';
 import { absentStreak, lessonStates, nextLessons } from '../../../src/core/progress';
+import { plainText } from '../../../src/core/richText';
 import type { Handler } from './api';
 import { fail, str } from './http';
 import { approvedByOrigin } from './curricula';
@@ -68,27 +69,36 @@ export const PROGRESS_H: Record<string, Handler> = {
   },
 
   /**
-   * Sau buổi (bản 3.2 đợt 7): nhận xét chung của buổi; "Lưu nháp" (`close: false`) hoặc "Chốt buổi" (`close:
-   * true`, ghi `closed_at`). Buổi đang / đã dạy.
+   * Báo cáo buổi: nhận xét chung (`text`), bài tập về nhà (`homework`), Vấn đề và Kiến nghị (`issues`). Chỉ
+   * trường được gửi mới ghi. `close: true` chốt buổi, `close: false` về nháp, không gửi thì giữ nguyên. Buổi
+   * đang / đã dạy.
    */
   sessionSummary: async (c) => {
     const s = await sessionIn(c);
     if (s.status !== 'live' && s.status !== 'done')
-      throw fail(409, 'status', 'Chỉ ghi nhận xét cho buổi đang dạy hoặc đã dạy.');
-    const close = c.body.close === true;
-    await c.db!.run('UPDATE sessions SET summary = ?, closed_at = ? WHERE id = ?', [
-      str(c.body.text, 4000).trim() || null,
-      close ? now() : null,
-      s.id,
-    ]);
-    return { ok: true, closed: close };
+      throw fail(409, 'status', 'Chỉ ghi báo cáo cho buổi đang dạy hoặc đã dạy.');
+    const sets: string[] = [];
+    const params: (string | number | null)[] = [];
+    const fields = [
+      ['text', 'summary'],
+      ['homework', 'homework_text'],
+      ['issues', 'issues'],
+    ] as const;
+    for (const [key, col] of fields)
+      if (c.body[key] !== undefined) {
+        sets.push(`${col} = ?`);
+        params.push(str(c.body[key], 4000).trim() || null);
+      }
+    if (typeof c.body.close === 'boolean') {
+      sets.push('closed_at = ?');
+      params.push(c.body.close ? now() : null);
+    }
+    if (sets.length)
+      await c.db!.run(`UPDATE sessions SET ${sets.join(', ')} WHERE id = ?`, [...params, s.id]);
+    return { ok: true, closed: c.body.close === true };
   },
   sessionSummaryGet: async (c) => {
     const s = await sessionIn(c);
-    const r = await c.db!.first<{ summary: string | null; closed_at: number | null }>(
-      'SELECT summary, closed_at FROM sessions WHERE id = ?',
-      [s.id],
-    );
     const items = await c.db!.all<{ grp: string; n: number }>(
       'SELECT grp, count(*) AS n FROM session_items WHERE session_id = ? GROUP BY grp',
       [s.id],
@@ -98,8 +108,10 @@ export const PROGRESS_H: Record<string, Handler> = {
       [s.id],
     );
     return {
-      summary: r?.summary ?? '',
-      closedAt: r?.closed_at ?? null,
+      summary: s.summary ?? '',
+      homework: s.homework_text ?? '',
+      issues: s.issues ?? '',
+      closedAt: s.closed_at ?? null,
       // "Bài đã dạy" theo 3 nhóm (số mục; số bài đã chữa = số sản phẩm học sinh của buổi).
       taught: {
         curriculum: items.find((x) => x.grp === 'curriculum')?.n ?? 0,
@@ -163,12 +175,6 @@ export const PROGRESS_H: Record<string, Handler> = {
     ];
     const titles = await approvedByOrigin(c, refs);
     const title = (ref: string) => titles.get(ref)?.title ?? 'Thiếu bài';
-    const prep = sessions.length
-      ? await store.all<{ session_id: string; text: string }>(
-          `SELECT session_id, text FROM session_prep WHERE session_id IN (${sessions.map(() => '?').join(',')})`,
-          sessions.map((s) => s.id),
-        )
-      : [];
     const att = sessions.length
       ? await store.all<{ session_id: string; student_id: string; state: string }>(
           `SELECT session_id, student_id, state FROM attendance WHERE session_id IN (${sessions.map(() => '?').join(',')})`,
@@ -212,8 +218,6 @@ export const PROGRESS_H: Record<string, Handler> = {
     );
     const namesOf = (list: { student_id: string }[]) =>
       list.map((x) => allNames.get(x.student_id)).filter((x): x is string => !!x);
-    const report = (s: SessionRow) =>
-      s as SessionRow & { summary?: string | null; closed_at?: number | null };
     // Mục set đã chiếu gần nhất lúc nào (hộp "Chọn từ giáo trình").
     const shownAt: Record<string, number> = {};
     for (const m of [...marks].sort((a, b) => a.at - b.at))
@@ -251,7 +255,7 @@ export const PROGRESS_H: Record<string, Handler> = {
         lessons: marks
           .filter((m) => m.sessionId === s.id)
           .map((m) => ({ ref: m.ref, title: title(m.ref), role: m.role, done: m.done })),
-        prep: prep.find((p) => p.session_id === s.id)?.text ?? null,
+        prep: plainText(s.lesson_plan ?? '') || null,
         absent: att.filter((a) => a.session_id === s.id && a.state === 'absent').length,
         late: att.filter((a) => a.session_id === s.id && a.state === 'late').length,
         absentNames: namesOf(att.filter((a) => a.session_id === s.id && a.state === 'absent')),
@@ -261,8 +265,10 @@ export const PROGRESS_H: Record<string, Handler> = {
           total: hw.filter((h) => h.session_id === s.id).length,
           notDone: namesOf(hw.filter((h) => h.session_id === s.id && h.state !== 'done')),
         },
-        summary: report(s).summary ?? null,
-        closed: !!report(s).closed_at,
+        summary: s.summary ?? null,
+        homeworkText: s.homework_text ?? null,
+        issues: s.issues ?? null,
+        closed: !!s.closed_at,
       })),
       noWork: namesOf(noWork.map((student_id) => ({ student_id }))),
       doneRefs: [...new Set(marks.filter((m) => m.done).map((m) => m.ref))],

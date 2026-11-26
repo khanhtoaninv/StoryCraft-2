@@ -1,13 +1,9 @@
-// Màn hình Hôm nay và lịch tuần của giáo viên (mốc 12 đợt 7; SPEC §15 bản 3.0, ảnh phác "Hôm nay"): trang đầu
-// khi giáo viên đăng nhập. Buổi hôm nay ở mọi trường, mọi lớp (chủ nhiệm, dạy thay), sắp theo giờ, buổi gần
-// nhất ở đầu kèm lesson gợi ý và nút Bắt đầu / Kết thúc một chạm (mã buổi + QR cho học sinh). Việc tồn: bài bị
-// Đề nghị sửa, buổi đã qua chưa chốt. Lịch tuần; lối vào lớp chủ nhiệm, "Của tôi", Thư viện chung.
-// 0.12.46: hai cột như bản phác (trái buổi hôm nay + lịch tuần, phải việc tồn + lối vào nhanh); ngày không có buổi
-// thì hiện "Buổi tới" kèm nút Chuẩn bị; bỏ hai ô số "Buổi chưa chốt", "Tuần này" (lặp với việc tồn, lịch tuần).
+// Trang Lịch dạy của giáo viên (mốc 12 đợt 7; kế hoạch "Lịch dạy và Trang buổi"): trang đầu khi giáo viên đăng
+// nhập. Từ trên xuống: Buổi tới → Việc tồn (lời nhắc của Vận hành, bài cần sửa, báo cáo chưa viết, buổi chưa
+// chốt) → lịch tuần / tháng của mọi trường, mọi lớp (chủ nhiệm, dạy thay). Mỗi ca một thẻ cao bằng nhau, nút
+// "Chuẩn bị" (chưa dạy, chưa chuẩn bị) hoặc "Xem"; bấm mở Trang buổi.
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
-import type { ItemKind } from '../core/serverLib';
-import { sessionLink } from '../core/rosterRules';
 import {
   addDays,
   atLocal,
@@ -16,17 +12,14 @@ import {
   localWeekday,
   mondayOf,
   MODE_NAME,
-  nearestSession,
-  STATUS_NAME,
   WEEKDAY_NAME,
 } from '../core/schedule';
 import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
-import { teach } from './KhoBai';
-import { Qr } from './QrCode';
+import { Badge, SoonList } from './OpsKit';
+import { sessionHash } from './sessionLinks';
 import { startAndTeach } from './TeachShell';
-import { Badge, SoonList, Stat, Stats } from './OpsKit';
 
 export interface WeekSession extends SessionView {
   schoolId: string;
@@ -34,6 +27,8 @@ export interface WeekSession extends SessionView {
   className: string;
   role: 'homeroom' | 'substitute';
   joinCode: string | null;
+  /** Đã có Lesson Plan, nội dung, mục hoặc sản phẩm. */
+  prepared?: boolean;
 }
 interface Week {
   from: string;
@@ -41,6 +36,8 @@ interface Week {
   now: number;
   sessions: (WeekSession & { teacherId?: string | null })[];
   pending: WeekSession[];
+  /** Buổi đã dạy chưa viết báo cáo. */
+  unreported?: WeekSession[];
   needsFix: { id: string; title: string; kind: string; note: string | null }[];
   /** Nhắc nhở của Vận hành (S2a). */
   notices?: {
@@ -53,149 +50,92 @@ interface Week {
   }[];
 }
 
+const short = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
+const full = (d: string) => d.split('-').reverse().join('/');
 const dayText = (date: string) =>
-  `${WEEKDAY_NAME[localWeekday(atLocal(date, '12:00'))]} ${date.split('-').reverse().join('/')}`;
+  `${WEEKDAY_NAME[localWeekday(atLocal(date, '12:00'))]} ${full(date)}`;
+const hashOf = (s: WeekSession) => sessionHash(s.schoolId, s.classId!, s.id);
+/** Nút của ca: chưa dạy và chưa chuẩn bị thì "Chuẩn bị", còn lại "Xem". */
+const toPrepare = (s: WeekSession) => s.status === 'planned' && !s.prepared;
+const stateText = (s: WeekSession) =>
+  s.status === 'cancelled'
+    ? 'Nghỉ'
+    : s.status === 'live'
+      ? 'Đang dạy'
+      : s.status === 'done'
+        ? 'Đã dạy'
+        : s.prepared
+          ? 'Đã chuẩn bị'
+          : 'Chưa chuẩn bị';
+const stateKey = (s: WeekSession) =>
+  s.status === 'planned' ? (s.prepared ? 'ready' : 'todo') : s.status;
 
 export function Today() {
-  return <NeedLogin title="Hôm nay">{(me) => <TodayIn name={me.user.name} />}</NeedLogin>;
+  return <NeedLogin title="Lịch dạy">{() => <Schedule />}</NeedLogin>;
 }
 
-/** Lối vào nhanh của giáo viên. */
-const QUICK: [string, string, string][] = [
-  ['#/lop', 'Lớp của tôi', 'Trang lớp, buổi, học sinh'],
-  ['#/kho', 'Thư viện', 'Tìm bài, tài nguyên'],
-  ['#/giao-trinh', 'Giáo trình', 'Lesson và set của lớp'],
-  ['#/hoc-sinh', 'Học sinh của tôi', 'Chuyên cần, ghi chú'],
-];
-
-function TodayIn({ name }: { name: string }) {
+function Schedule() {
   const [today] = useState(() => localDate(Date.now()));
-  const [week, setWeek] = useState<Week | null>(null);
-  const [day, setDay] = useState<Week | null>(null);
-  const [monday, setMonday] = useState(() => mondayOf(today));
-  const loadDay = useCallback(
+  const [soon, setSoon] = useState<Week | null>(null);
+  const load = useCallback(
     () =>
-      void api<Week>('GET', `/me/week?from=${today}&days=1`).then((r) => {
-        if (r.ok) setDay(r.data);
+      void api<Week>('GET', `/me/week?from=${today}&days=14`).then((r) => {
+        if (r.ok) setSoon(r.data);
         else toast(r.message, 'error');
       }),
     [today],
   );
-  const loadWeek = useCallback(
-    () =>
-      void api<Week>('GET', `/me/week?from=${monday}&days=7`).then((r) => r.ok && setWeek(r.data)),
-    [monday],
-  );
-  useEffect(loadDay, [loadDay]);
-  useEffect(loadWeek, [loadWeek]);
-  // Hôm nay không có buổi: tìm buổi tới trong 14 ngày.
-  const [ahead, setAhead] = useState<WeekSession | null | undefined>(undefined);
-  const empty = !!day && day.sessions.length === 0;
-  useEffect(() => {
-    if (!empty) return;
-    void api<Week>('GET', `/me/week?from=${today}&days=14`).then((r) => {
-      if (!r.ok) return setAhead(null);
-      setAhead(
-        r.data.sessions
-          .filter((s) => s.status === 'planned' && (s.scheduledAt ?? 0) > r.data.now)
-          .sort((a, b) => (a.scheduledAt ?? 0) - (b.scheduledAt ?? 0))[0] ?? null,
-      );
-    });
-  }, [empty, today]);
-  const reload = () => {
-    loadDay();
-    loadWeek();
-  };
-  const near = day ? nearestSession(day.sessions, day.now) : null;
+  useEffect(load, [load]);
+  // Buổi tới: buổi đang dạy; không có thì buổi chưa dạy gần nhất chưa qua giờ.
+  const next = soon
+    ? (soon.sessions.find((s) => s.status === 'live') ??
+      soon.sessions.find(
+        (s) => s.status === 'planned' && (s.scheduledAt ?? 0) + s.minutes * 60_000 >= soon.now,
+      ) ??
+      null)
+    : undefined;
 
   return (
-    <Shell title="Hôm nay" sub={<span data-testid="today-date">{dayText(today)}</span>}>
-      <p className="today-hello" data-testid="today-hello">
-        Chào <b>{name}</b>.{' '}
-        {day &&
-          (day.sessions.length
-            ? `Hôm nay có ${day.sessions.length} buổi.`
-            : 'Hôm nay không có buổi.')}
-      </p>
-      {!day && <p className="acc-muted">Đang tải…</p>}
-      <div className="today-two" data-testid="today-two">
-        <div className="today-two__main">
-          {day && (
-            <>
-              {empty && ahead !== undefined && (
-                <section className="acc-card today-near" data-testid="today-ahead">
-                  <h2 className="acc-h2">Buổi tới</h2>
-                  {ahead ? (
-                    <div className="acc-row acc-row--between">
-                      <span>
-                        <b>{whenText(ahead.scheduledAt)}</b> · Lớp {ahead.className}
-                        <span className="acc-muted">
-                          {' '}
-                          · {ahead.schoolName} · {lessonText(ahead)}
-                        </span>
-                      </span>
-                      <a
-                        className="ui-btn ui-btn--primary"
-                        href={`#/truong/${ahead.schoolId}/lop/${ahead.classId}?buoi=${ahead.id}`}
-                        data-testid="today-ahead-prepare"
-                      >
-                        Chuẩn bị
-                      </a>
-                    </div>
-                  ) : (
-                    <p className="acc-muted">Chưa có buổi nào trong 14 ngày tới.</p>
-                  )}
-                </section>
+    <Shell title="Lịch dạy" sub={<span data-testid="today-date">{dayText(today)}</span>}>
+      <section className="acc-card today-near" data-testid="today-near">
+        <h2 className="acc-h2">{next?.status === 'live' ? 'Đang dạy' : 'Buổi tới'}</h2>
+        {next === undefined && <p className="acc-muted">Đang tải…</p>}
+        {next === null && <p className="acc-muted">Chưa có buổi nào trong 14 ngày tới.</p>}
+        {next && (
+          <div className="acc-row acc-row--between" data-testid="today-session" data-id={next.id}>
+            <span data-testid="today-lesson">
+              <b>{whenText(next.scheduledAt)}</b> · Lớp {next.className}
+              <span className="acc-muted">
+                {' '}
+                · {next.schoolName} · {lessonText(next)}
+              </span>{' '}
+              {next.role === 'substitute' && <span className="acc-chip">Dạy thay</span>}
+            </span>
+            <span className="acc-actions">
+              {next.status === 'live' && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--primary"
+                  onClick={() => void startAndTeach(next.schoolId, next.classId!, next.id, true)}
+                >
+                  Vào dạy
+                </button>
               )}
-              {near && (
-                <section className="acc-card today-near" data-testid="today-near">
-                  <h2 className="acc-h2">
-                    {near.status === 'live' ? 'Đang dạy' : 'Buổi gần nhất'}
-                  </h2>
-                  <SessionCard s={near} big onChange={reload} />
-                </section>
-              )}
-              {day.sessions.length > 0 && (
-                <section className="acc-card" data-testid="today-list">
-                  <h2 className="acc-h2">Buổi hôm nay ({day.sessions.length})</h2>
-                  <ul className="ops-uses today-sessions">
-                    {day.sessions.map((s) => (
-                      <li key={s.id}>
-                        <SessionCard s={s} onChange={reload} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              <TodayStats day={day} />
-            </>
-          )}
-          <WeekGrid
-            monday={monday}
-            week={week}
-            onPrev={() => setMonday(addDays(monday, -7))}
-            onNext={() => setMonday(addDays(monday, 7))}
-            onToday={() => setMonday(mondayOf(today))}
-          />
-        </div>
-        <aside className="today-two__side">
-          {day && <Backlog week={day} onChange={reload} />}
-          {day && !day.needsFix.length && !day.pending.length && !(day.notices ?? []).length && (
-            <section className="acc-card" data-testid="today-backlog-empty">
-              <h2 className="acc-h2">Việc tồn</h2>
-              <p className="acc-muted">Không còn việc tồn.</p>
-            </section>
-          )}
-          <nav className="today-quick" aria-label="Lối vào nhanh" data-testid="today-quick">
-            {QUICK.map(([href, label, hint]) => (
-              <a key={href} className="acc-card today-quick__item" href={href}>
-                <b>{label}</b>
-                <span className="acc-muted">{hint}</span>
+              <a
+                className={
+                  next.status === 'live' ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'
+                }
+                href={hashOf(next)}
+                data-testid="today-next-open"
+              >
+                {toPrepare(next) ? 'Chuẩn bị' : 'Xem'}
               </a>
-            ))}
-          </nav>
-        </aside>
-      </div>
+            </span>
+          </div>
+        )}
+      </section>
+      {soon && <Backlog week={soon} onChange={load} />}
+      <Calendar today={today} />
       <SoonList
         items={[
           ['Cảnh báo sớm (vắng liền, bỏ bài, điểm giảm) và báo cáo đến hạn', 'Mốc 15'],
@@ -206,141 +146,18 @@ function TodayIn({ name }: { name: string }) {
   );
 }
 
-/** Ô số liệu: chỉ hiện số khác 0 (đã bỏ "Buổi chưa chốt", "Tuần này": lặp với việc tồn và lịch tuần). */
-function TodayStats({ day }: { day: Week }) {
-  const live = day.sessions.filter((s) => s.status === 'live').length;
-  const all = [
-    { label: 'Buổi hôm nay', n: day.sessions.length, testId: 'today-stat-sessions' },
-    { label: 'Đang dạy', n: live, tone: 'ok' as const },
-  ].filter((x) => x.n > 0);
-  if (!all.length) return null;
-  return (
-    <Stats>
-      {all.map((x) => (
-        <Stat
-          key={x.label}
-          label={x.label}
-          value={x.n}
-          tone={x.tone}
-          testId={x.testId}
-        />
-      ))}
-    </Stats>
-  );
-}
-
-/** Một buổi: giờ, trường, lớp, lesson gợi ý, hình thức; Bắt đầu / Kết thúc một chạm; mã buổi + QR khi dạy. */
-function SessionCard({
-  s,
-  big = false,
-  onChange,
-}: {
-  s: WeekSession;
-  big?: boolean;
-  onChange: () => void;
-}) {
-  const base = `/schools/${s.schoolId}/classes/${s.classId}/sessions/${s.id}`;
-  const act = async (what: 'end') => {
-    const r = await api('POST', `${base}/${what}`);
-    if (!r.ok) return toast(r.message, 'error');
-    onChange();
-  };
-  const first = s.lesson.items.find((i) => i.itemId);
-  return (
-    <div
-      className={big ? 'today-session today-session--big' : 'today-session'}
-      data-testid="today-session"
-      data-id={s.id}
-      data-status={s.status}
-    >
-      <div className="acc-row acc-row--between">
-        <div>
-          <b>{localTime(s.scheduledAt!)}</b> · {s.minutes} phút · <b>Lớp {s.className}</b> ·{' '}
-          {s.schoolName} {s.role === 'substitute' && <span className="acc-chip">Dạy thay</span>}{' '}
-          <span className="acc-muted">
-            {MODE_NAME[s.mode]} · {STATUS_NAME[s.status]}
-          </span>
-        </div>
-        <span className="acc-actions">
-          <a
-            className="ui-btn ui-btn--line"
-            href={`#/truong/${s.schoolId}/lop/${s.classId}?buoi=${s.id}`}
-            data-testid="today-panel"
-          >
-            {s.status === 'planned' ? 'Chuẩn bị' : 'Bảng điều khiển'}
-          </a>
-          {first && s.status !== 'cancelled' && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              onClick={() => teach({ kind: first.kind as ItemKind, id: first.itemId! })}
-            >
-              Mở bài
-            </button>
-          )}
-          {s.status === 'planned' && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              data-testid="today-start"
-              onClick={() => void startAndTeach(s.schoolId, s.classId, s.id)}
-            >
-              Bắt đầu buổi
-            </button>
-          )}
-          {s.status === 'live' && (
-            <>
-              <button
-                type="button"
-                className="ui-btn ui-btn--primary"
-                onClick={() => void startAndTeach(s.schoolId, s.classId, s.id, true)}
-              >
-                Vào dạy
-              </button>
-              <button type="button" className="ui-btn ui-btn--line" onClick={() => void act('end')}>
-                Kết thúc
-              </button>
-            </>
-          )}
-        </span>
-      </div>
-      <p className="acc-muted" data-testid="today-lesson">
-        Lesson: {lessonText(s)}
-      </p>
-      {s.meetLink && (
-        <p>
-          <a href={s.meetLink} target="_blank" rel="noopener noreferrer">
-            Link học trực tuyến
-          </a>
-        </p>
-      )}
-      {s.status === 'live' && s.joinCode && (
-        <div className="acc-row" data-testid="today-join">
-          <Qr
-            text={sessionLink(location.origin, s.joinCode)}
-            width={big ? 180 : 120}
-            testId="session-qr"
-          />
-          <p>
-            Mã buổi{' '}
-            <b className="acc-code" data-testid="session-code">
-              {s.joinCode}
-            </b>
-            <br />
-            <span className="acc-muted">
-              Học sinh mở {location.origin}/#/hoc, nhập mã hoặc quét QR.
-            </span>
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Việc tồn: loại, hạn, nút xử lý. Bài bị Đề nghị sửa; buổi đã qua chưa chốt (báo cáo đến hạn ở mốc 15). */
+/** Việc tồn: lời nhắc, bài cần sửa, báo cáo chưa viết, buổi đã qua chưa chốt. */
 function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
   const notices = week.notices ?? [];
-  if (!week.needsFix.length && !week.pending.length && !notices.length) return null;
+  const unreported = week.unreported ?? [];
+  const count = week.needsFix.length + week.pending.length + notices.length + unreported.length;
+  if (!count)
+    return (
+      <section className="acc-card" data-testid="today-backlog-empty">
+        <h2 className="acc-h2">Việc tồn</h2>
+        <p className="acc-muted">Không còn việc tồn.</p>
+      </section>
+    );
   const done = async (n: (typeof notices)[number]) => {
     const r = await api('POST', `/schools/${n.schoolId}/notices/${n.id}/done`);
     if (!r.ok) return toast(r.message, 'error');
@@ -348,10 +165,8 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
   };
   return (
     <section className="acc-card" data-testid="today-backlog">
-      <h2 className="acc-h2">
-        Việc tồn ({week.needsFix.length + week.pending.length + notices.length})
-      </h2>
-      <ul className="ops-list">
+      <h2 className="acc-h2">Việc tồn ({count})</h2>
+      <ul className="ops-list today-backlog">
         {notices.map((n) => (
           <li key={n.id} data-testid="backlog-notice">
             <span className="acc-row">
@@ -362,7 +177,7 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
               {n.sessionId && n.classId && (
                 <a
                   className="ui-btn ui-btn--line"
-                  href={`#/truong/${n.schoolId}/lop/${n.classId}?buoi=${n.sessionId}`}
+                  href={sessionHash(n.schoolId, n.classId, n.sessionId)}
                 >
                   Xử lý
                 </a>
@@ -387,6 +202,23 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
             </a>
           </li>
         ))}
+        {unreported.map((s) => (
+          <li key={s.id} data-testid="backlog-report">
+            <span className="acc-row">
+              <Badge tone="warn">Chưa viết báo cáo</Badge>
+              <span>
+                Buổi {whenText(s.scheduledAt)} · lớp {s.className}
+                <span className="acc-muted"> · {s.schoolName}</span>
+              </span>
+            </span>
+            <a
+              className="ui-btn ui-btn--line"
+              href={sessionHash(s.schoolId, s.classId!, s.id, 'bao-cao')}
+            >
+              Viết
+            </a>
+          </li>
+        ))}
         {week.pending.map((s) => (
           <li key={s.id} data-testid="backlog-session">
             <span className="acc-row">
@@ -398,15 +230,161 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
                 <span className="acc-muted"> · {s.schoolName}</span>
               </span>
             </span>
-            <a
-              className="ui-btn ui-btn--line"
-              href={`#/truong/${s.schoolId}/lop/${s.classId}?buoi=${s.id}`}
-            >
+            <a className="ui-btn ui-btn--line" href={hashOf(s)}>
               {s.status === 'live' ? 'Xử lý' : 'Ghi sổ bù'}
             </a>
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Thứ 2 đầu lưới tháng và tên tháng chứa `month` (`YYYY-MM-01`). */
+const monthStart = (date: string) => `${date.slice(0, 7)}-01`;
+const shiftMonth = (first: string, by: number) => monthStart(addDays(first, by > 0 ? 32 : -1));
+
+/** Lịch dạy: mặc định theo tuần, chuyển được sang tháng. */
+function Calendar({ today }: { today: string }) {
+  const [view, setView] = useState<'week' | 'month'>('week');
+  const [monday, setMonday] = useState(() => mondayOf(today));
+  const [month, setMonth] = useState(() => monthStart(today));
+  const [data, setData] = useState<Week | null>(null);
+  const from = view === 'week' ? monday : mondayOf(month);
+  const count = view === 'week' ? 7 : 42;
+  useEffect(() => {
+    let stale = false;
+    void api<Week>('GET', `/me/week?from=${from}&days=${count}`).then(
+      (r) => !stale && r.ok && setData(r.data),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [from, count]);
+  const sessions = data?.from === from && data.days === count ? data.sessions : [];
+  const schools = new Set(sessions.map((s) => s.schoolId)).size;
+  const days = Array.from({ length: count }, (_, i) => addDays(from, i));
+  const on = (d: string) => sessions.filter((s) => localDate(s.scheduledAt!) === d);
+  const step = (by: -1 | 1) =>
+    view === 'week' ? setMonday(addDays(monday, by * 7)) : setMonth(shiftMonth(month, by));
+  const unit = view === 'week' ? 'Tuần' : 'Tháng';
+  return (
+    <section className="acc-card" data-testid="week">
+      <div className="acc-row acc-row--between">
+        <h2 className="acc-h2" data-testid="cal-title">
+          {view === 'week'
+            ? `Lịch tuần ${full(monday)} – ${full(addDays(monday, 6))}`
+            : `Lịch tháng ${month.slice(5, 7)}/${month.slice(0, 4)}`}
+        </h2>
+        <span className="acc-actions">
+          <span className="cal-view" role="group" aria-label="Kiểu lịch">
+            {(
+              [
+                ['week', 'Tuần'],
+                ['month', 'Tháng'],
+              ] as const
+            ).map(([v, name]) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {name}
+              </button>
+            ))}
+          </span>
+          <button type="button" className="ui-btn ui-btn--line" onClick={() => step(-1)}>
+            {unit} trước
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => {
+              setMonday(mondayOf(today));
+              setMonth(monthStart(today));
+            }}
+          >
+            {unit} này
+          </button>
+          <button type="button" className="ui-btn ui-btn--line" onClick={() => step(1)}>
+            {unit} sau
+          </button>
+        </span>
+      </div>
+      {view === 'week' ? (
+        <div className="week-grid">
+          {days.map((d, i) => (
+            <div
+              key={d}
+              className={d === today ? 'week-day week-day--today' : 'week-day'}
+              data-testid="week-day"
+              data-date={d}
+            >
+              <div className="week-day__head">
+                {WEEKDAY_NAME[i + 1]} {short(d)}
+              </div>
+              {on(d).map((s) => (
+                <article
+                  key={s.id}
+                  className="cal-card"
+                  data-testid="week-item"
+                  data-state={stateKey(s)}
+                >
+                  <b>
+                    {localTime(s.scheduledAt!)} · {s.className}
+                  </b>
+                  <span className="cal-card__lesson" title={lessonText(s)}>
+                    {lessonText(s)}
+                  </span>
+                  <span className="cal-card__sub">
+                    {schools > 1 ? s.schoolName : MODE_NAME[s.mode]}
+                    {s.role === 'substitute' ? ' · dạy thay' : ''}
+                  </span>
+                  <span className="cal-card__state">{stateText(s)}</span>
+                  <a
+                    className={toPrepare(s) ? 'ui-btn ui-btn--primary' : 'ui-btn ui-btn--line'}
+                    href={hashOf(s)}
+                    data-testid="week-open"
+                  >
+                    {toPrepare(s) ? 'Chuẩn bị' : 'Xem'}
+                  </a>
+                </article>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="cal-month" data-testid="cal-month">
+          {[1, 2, 3, 4, 5, 6, 7].map((w) => (
+            <b key={w} className="cal-month__head">
+              {WEEKDAY_NAME[w]}
+            </b>
+          ))}
+          {days.map((d) => (
+            <div
+              key={d}
+              className={[
+                'cal-cell',
+                d.slice(0, 7) !== month.slice(0, 7) ? 'cal-cell--out' : '',
+                d === today ? 'cal-cell--today' : '',
+              ].join(' ')}
+              data-testid="month-day"
+              data-date={d}
+            >
+              <span className="cal-cell__n">{Number(d.slice(8))}</span>
+              {on(d).map((s) => (
+                <a
+                  key={s.id}
+                  className="cal-chip"
+                  data-testid="month-item"
+                  data-state={stateKey(s)}
+                  href={hashOf(s)}
+                  title={`${lessonText(s)} · ${stateText(s)}`}
+                  aria-label={`${toPrepare(s) ? 'Chuẩn bị' : 'Xem'} buổi ${localTime(s.scheduledAt!)} lớp ${s.className}`}
+                >
+                  {localTime(s.scheduledAt!)} {s.className}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

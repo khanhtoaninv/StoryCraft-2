@@ -10,6 +10,8 @@ export interface SessionItem {
   /** Bản 3.2 D7: nhóm của mục; lesson chứa mục của set (nhóm Giáo trình). */
   group?: 'curriculum' | 'library' | 'student';
   lessonRef?: string | null;
+  /** Loại tài nguyên (video, audio, pdf, link…) để vẽ biểu tượng. */
+  itemKind?: string | null;
 }
 export interface SessionResult {
   came: number;

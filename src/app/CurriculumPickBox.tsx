@@ -1,12 +1,13 @@
 // Hộp "Chọn từ giáo trình" (màn 6a bản phác; 0.12.45 dùng khung chung `PickFrame`): tiêu đề nêu buổi và Unit;
 // cột trái chuyển nhóm; chọn giáo trình của lớp, tìm lesson trong danh sách có nhãn trạng thái. Mở sẵn lesson
-// gợi ý (đang dạy dở, không thì lesson đầu chưa dạy) và tick sẵn mục chưa chiếu; set mở ngay dưới lesson, mỗi
-// mục một dòng có nhãn trạng thái theo lịch sử buổi. Chân hộp đếm số mục; chọn 0 mục thì nút Thêm tắt.
+// gợi ý (đang dạy dở, không thì lesson đầu chưa dạy); set mở ngay dưới lesson, mỗi mục một dòng có nhãn trạng
+// thái theo lịch sử buổi. Thêm một lesson là thêm đủ bài chính và set (không tích chọn).
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { KIND_NAME, type Curriculum } from '../core/serverLib';
 import { Badge, dateText } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
+import type { SessionItem } from './journeyTypes';
 import type { Picked } from './ResourcePicker';
 
 export interface LessonHistory {
@@ -47,7 +48,7 @@ export function CurriculumPickBox({
   cid,
   history,
   session,
-  inSession,
+  have,
   onClose,
   onGroup,
   onAdd,
@@ -58,8 +59,8 @@ export function CurriculumPickBox({
   history: LessonHistory | null;
   /** Dòng phụ tiêu đề: buổi nào, Unit nào. */
   session?: string;
-  /** Lesson đã có trong buổi (không đếm thêm lần nữa). */
-  inSession: string[];
+  /** Mục nhóm Giáo trình đã có trong buổi (không thêm lần nữa). */
+  have: SessionItem[];
   onClose: () => void;
   onGroup: (g: PickGroup) => void;
   onAdd: (lessonRef: string, branch: string, picked: Picked[]) => Promise<void>;
@@ -71,8 +72,6 @@ export function CurriculumPickBox({
   // `null`: chưa chọn tay, dùng lesson gợi ý; `''`: đã thu hết.
   const [chosenRef, setRef] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  // `null`: tick mặc định (mục chưa chiếu của lesson đang mở).
-  const [ticked, setTick] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void api<{ branches: { id: string; curriculumId: string; name: string }[] }>(
@@ -95,30 +94,21 @@ export function CurriculumPickBox({
   );
   // Lesson gợi ý: đang dạy dở, không thì lesson đầu chưa dạy.
   const suggested =
-    lessons.find(
-      (l) => history?.taughtRefs.includes(l.ref) && !history.doneRefs.includes(l.ref),
-    ) ??
+    lessons.find((l) => history?.taughtRefs.includes(l.ref) && !history.doneRefs.includes(l.ref)) ??
     lessons.find((l) => !history?.taughtRefs.includes(l.ref)) ??
     null;
   const ref = chosenRef ?? (history ? (suggested?.ref ?? '') : '');
-  // Tick sẵn các mục chưa chiếu của set.
-  const tick =
-    ticked ??
-    (lessons.find((x) => x.ref === ref)?.set ?? [])
-      .filter((x) => setItemStatus(history, ref, x.ref).fresh)
-      .map((x) => x.ref);
-  const pickLesson = (r: string) => {
-    setRef(r);
-    setTick(null);
-  };
+  const pickLesson = (r: string) => setRef(r);
   const needle = norm(q.trim());
   const shown = lessons.filter(
     (l) => !needle || norm(`${l.code} ${l.title} ${l.unit}`).includes(needle),
   );
   const open = lessons.find((l) => l.ref === ref);
-  const picked = tick
+  // Bài chính và đủ set của lesson đang mở, trừ mục buổi đã có.
+  const picked = (open ? [open.ref, ...open.set.map((x) => x.ref)] : [])
     .map((r) => c?.items[r])
     .filter((it): it is NonNullable<typeof it> => !!it)
+    .filter((it) => !have.some((h) => h.ref === it.id && h.lessonRef === ref))
     .map(
       (it) =>
         ({
@@ -128,9 +118,7 @@ export function CurriculumPickBox({
           itemKind: it.kind,
         }) as Picked,
     );
-  // Lesson chưa có trong buổi cũng là một mục (bài chính); lesson đã có chỉ đếm mục set mới tick.
-  const lessonNew = !!open && !inSession.includes(open.ref);
-  const count = picked.length + (lessonNew ? 1 : 0);
+  const count = picked.length;
   const add = async () => {
     setBusy(true);
     await onAdd(ref, bid, picked);
@@ -149,10 +137,7 @@ export function CurriculumPickBox({
         <>
           <span>
             <span data-testid="curriculum-box-count">Đã chọn {count} mục</span>
-            <span className="acc-muted">
-              {' '}
-              · chỉ thêm con trỏ tới tài nguyên, không sao chép
-            </span>
+            <span className="acc-muted"> · chỉ thêm con trỏ tới tài nguyên, không sao chép</span>
           </span>
           <button
             type="button"
@@ -181,7 +166,6 @@ export function CurriculumPickBox({
               onClick={() => {
                 setBid(b.id);
                 setRef(null);
-                setTick(null);
               }}
             >
               {b.name}
@@ -224,25 +208,15 @@ export function CurriculumPickBox({
               {isOpen && (
                 <ul className="pickbox__setlist" data-testid="curriculum-box-items">
                   {l.set.map((x) => {
-                    const on = tick.includes(x.ref);
                     const it = c?.items[x.ref];
                     const s = setItemStatus(history, l.ref, x.ref);
                     return (
                       <li key={x.ref}>
-                        <label className="pickbox__item">
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            disabled={!it}
-                            onChange={() =>
-                              setTick(on ? tick.filter((y) => y !== x.ref) : [...tick, x.ref])
-                            }
-                          />
+                        <span className="pickbox__item">
                           <span className="pickbox__item-name">{it?.title ?? 'Thiếu bài'}</span>
                           {it && <Badge>{KIND_NAME[it.kind]}</Badge>}
                           <Badge tone={s.tone}>{s.text}</Badge>
-                          {!on && <Badge tone="info">Để buổi sau</Badge>}
-                        </label>
+                        </span>
                       </li>
                     );
                   })}

@@ -1,4 +1,5 @@
 // Địa chỉ các màn tài khoản (mốc 11). Nằm trên hash như các màn khác của app (#/c/…, #/play/…).
+import { SESSION_TABS, type SessionTab } from './sessionLinks';
 export type AccountRoute =
   | { k: 'login' }
   | { k: 'invite'; token: string }
@@ -7,8 +8,7 @@ export type AccountRoute =
   | { k: 'school'; sid: string; tab?: SchoolTab }
   | { k: 'student'; sid: string; stid: string }
   | { k: 'myStudents' }
-  | { k: 'class'; sid: string; cid: string; seid?: string }
-  | { k: 'after'; sid: string; cid: string; seid: string }
+  | { k: 'class'; sid: string; cid: string; seid?: string; tab?: SessionTab }
   | { k: 'teach' }
   | { k: 'today' }
   | { k: 'cards' }
@@ -60,13 +60,20 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'storyline', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
   if (m) return { k: 'accessLog', sid: m[1] };
+  // Địa chỉ "Sau buổi" cũ mở tab Hoạt động của Trang buổi.
   m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)\/sau-buoi\/([\w-]+)$/.exec(h);
-  if (m) return { k: 'after', sid: m[1], cid: m[2], seid: m[3] };
-  m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)(?:\?buoi=([\w-]+))?$/.exec(h);
-  if (m)
-    return m[3]
-      ? { k: 'class', sid: m[1], cid: m[2], seid: m[3] }
-      : { k: 'class', sid: m[1], cid: m[2] };
+  if (m) return { k: 'class', sid: m[1], cid: m[2], seid: m[3], tab: 'hoat-dong' };
+  m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)(?:\?buoi=([\w-]+)(?:&tab=([\w-]+))?)?$/.exec(h);
+  if (m) {
+    const tab = SESSION_TABS.find((t) => t === m![4]);
+    return {
+      k: 'class',
+      sid: m[1],
+      cid: m[2],
+      ...(m[3] ? { seid: m[3] } : {}),
+      ...(tab ? { tab } : {}),
+    };
+  }
   m = /^\/truong\/([\w-]+)\/giao-vien\/([\w-]+)$/.exec(h);
   if (m) return { k: 'teacher', sid: m[1], uid: m[2] };
   m = /^\/he-thong\/([\w-]+)$/.exec(h);

@@ -141,7 +141,7 @@ export function KhoBai() {
     if (manager) void lib.queue().then(setQueue, () => setQueue([]));
   }, [lib, author, manager]);
 
-  if (!lib) return <NeedSchool title="Thư viện chung" />;
+  if (!lib) return <NeedSchool title="Thư viện" />;
 
   const run = guard;
   // Bảng 12.4: bản mới chỉ bài của mình. Máy chủ kiểm lại.
@@ -218,7 +218,7 @@ export function KhoBai() {
     });
 
   return (
-    <Shell title="Thư viện chung">
+    <Shell title="Thư viện">
       <div className="acc-row acc-row--between">
         <p className="acc-muted">Đã duyệt, dùng cho mọi trường.</p>
         <span className="acc-actions">

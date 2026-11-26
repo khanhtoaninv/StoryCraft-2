@@ -36,17 +36,22 @@ export async function setLiveMode(s: Fresh, sesId: string, liveMode = 'live_cour
   await gv.dispose();
 }
 
+/** Lịch dạy: mở Trang buổi của "Buổi tới" rồi bấm "Bắt đầu buổi". */
+export async function startFromSchedule(page: import('@playwright/test').Page) {
+  await page.getByTestId('today-next-open').click();
+  await page.getByTestId('panel-start').click();
+}
+
 /**
- * Giáo viên bắt đầu buổi hôm nay (đã chọn Live Course) một bấm ở "Hôm nay" → màn dạy hiện mã buổi; trả mã
- * buổi.
+ * Giáo viên bắt đầu buổi hôm nay (đã chọn Live Course) từ Lịch dạy → màn dạy hiện mã buổi; trả mã buổi.
  */
 export async function startTodayLive(page: import('@playwright/test').Page, s: Fresh) {
   const list = await sessionsOn(s, [0], '23:50');
   await setLiveMode(s, list[0].id);
-  // Nạp lại app: trang có thể đang ở "Hôm nay" (đổi hash sang chính nó thì không tải lại danh sách buổi).
+  // Nạp lại app: trang có thể đang ở "Lịch dạy" (đổi hash sang chính nó thì không tải lại danh sách buổi).
   await page.goto('about:blank');
   await page.goto('/#/hom-nay');
-  await page.getByTestId('today-start').first().click();
+  await startFromSchedule(page);
   const code = page.getByTestId('session-code');
   await code.waitFor();
   return (await code.textContent())!.trim();

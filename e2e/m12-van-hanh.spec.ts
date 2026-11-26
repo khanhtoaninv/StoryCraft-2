@@ -98,7 +98,9 @@ test('buổi đang dạy: giáo viên điểm danh, ghi bài về nhà và đi�
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${se.id}`);
   const panel = page.getByTestId('session-panel');
   await expect(panel).toBeVisible();
+  await panel.getByRole('tab', { name: 'Thông tin' }).click();
   await expect(panel.getByTestId('session-code')).toHaveText(/^\d{6}$/);
+  await panel.getByRole('tab', { name: 'Hoạt động' }).click();
   // Điểm danh: An có mặt, Bình vắng; số đếm đổi theo.
   const att = panel.getByTestId('att-row');
   await att

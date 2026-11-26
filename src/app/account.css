@@ -386,9 +386,6 @@ body:has(.acc):has([aria-modal='true']) {
   gap: var(--ui-space-1);
   padding: var(--ui-space-2) 0;
 }
-.today-session--big {
-  padding: 0;
-}
 .today-near {
   border-color: var(--ui-borderStrong);
 }

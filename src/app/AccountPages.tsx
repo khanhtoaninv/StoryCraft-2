@@ -16,7 +16,6 @@ import { MyStudents, StudentProfile } from './StudentProfile';
 import { GiaoTrinh } from './GiaoTrinh';
 import { AdminPeople, type PendingInvite, type Person } from './AdminPeople';
 import { ResourceDetail } from './ResourceDetail';
-import { SessionAfterPage } from './SessionAfter';
 import { KhoBai } from './KhoBai';
 import { ChoDuyet } from './ChoDuyet';
 import { StorylinePlay } from './StorylinePlay';
@@ -41,10 +40,11 @@ export function AccountPages({ route }: { route: AccountRoute }) {
     case 'class':
       return (
         <ClassPage
-          key={`${route.cid}-${route.seid ?? ''}`}
+          key={`${route.cid}-${route.seid ?? ''}-${route.tab ?? ''}`}
           sid={route.sid}
           cid={route.cid}
           seid={route.seid}
+          tab={route.tab}
         />
       );
     case 'student':
@@ -64,8 +64,6 @@ export function AccountPages({ route }: { route: AccountRoute }) {
           </p>
         </Shell>
       );
-    case 'after':
-      return <SessionAfterPage key={route.seid} {...route} />;
     case 'kho':
       return <KhoBai />;
     case 'resource':
@@ -321,7 +319,7 @@ function Hub() {
                   {' · '}
                   <a href="#/cho-duyet">Chờ duyệt</a>
                   {' · '}
-                  <a href="#/kho">Thư viện chung</a>
+                  <a href="#/kho">Thư viện</a>
                   {' · '}
                   <a href="#/giao-trinh">Giáo trình</a>
                 </li>
@@ -339,7 +337,7 @@ function Hub() {
                   {s.roles.includes('teacher') && (
                     <>
                       {' · '}
-                      <a href="#/hom-nay">Hôm nay</a>
+                      <a href="#/hom-nay">Lịch dạy</a>
                       {' · '}
                       <a href="#/lop">Lớp của tôi</a>
                     </>

@@ -335,7 +335,7 @@ function ProfileIn({ sid, stid }: { sid: string; stid: string }) {
                 ) : (
                   <Empty
                     title="Chưa có sản phẩm"
-                    hint="Giáo viên dán link ở Sau buổi, hoặc em tự gửi khi vào buổi."
+                    hint="Giáo viên dán link ở tab Hoạt động của buổi, hoặc em tự gửi khi vào buổi."
                   />
                 )}
               </Card>

@@ -167,7 +167,7 @@ export function MyFiles() {
         </span>
       </div>
       {list?.length === 0 && (
-        <p className="empty">Chưa có tệp hay link nào. Bài Storyline tải ở Thư viện chung.</p>
+        <p className="empty">Chưa có tệp hay link nào. Bài Storyline tải ở Thư viện.</p>
       )}
       <ul className="home__list">
         {list?.map((it) => (

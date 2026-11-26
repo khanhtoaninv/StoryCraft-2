@@ -60,7 +60,7 @@ function SchoolClasses({ school }: { school: Me['schools'][number] }) {
       {list === null && <p className="acc-muted">Đang tải…</p>}
       {list?.length === 0 && (
         <p className="acc-muted">
-          Bạn chưa chủ nhiệm lớp nào. Buổi dạy thay hiện ở <a href="#/hom-nay">Hôm nay</a>.
+          Bạn chưa chủ nhiệm lớp nào. Buổi dạy thay hiện ở <a href="#/hom-nay">Lịch dạy</a>.
         </p>
       )}
       <div className="acc-cards">

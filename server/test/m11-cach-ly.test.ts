@@ -127,6 +127,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
         'sessionWorks',
         'sessionLessonsGet',
         'sessionSummaryGet',
+        'sessionPrepGet',
       ].includes(x.key);
     for (const r of schoolRoutes.filter((x) => x.method === 'GET' && !skip(x))) {
       const res = await qt.get(fill(r.path, A));

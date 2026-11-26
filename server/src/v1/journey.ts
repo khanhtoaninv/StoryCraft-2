@@ -3,6 +3,13 @@
 // chỉ giữ phần giáo viên thêm (bài thư viện, tài nguyên, tệp của lớp, link). Quyền: đọc theo `class.log`
 // (chủ nhiệm, Vận hành; người dạy thay chỉ buổi được phân); ghi theo `session.teach` qua `sessionIn`.
 import { activeSql } from '../../../src/core/rosterAt';
+import {
+  cleanHtml,
+  isEmptyRich,
+  plainText,
+  RICH_MAX,
+  textToHtml,
+} from '../../../src/core/richText';
 import { okUrl } from '../../../src/core/workMatch';
 import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';
@@ -107,6 +114,44 @@ async function readItem(
   return { kind: it.kind === 'course' ? 'lesson' : 'item', ref: it.id, title };
 }
 
+/** Loại tài nguyên của từng mục (biểu tượng ở tab Bài giảng): theo thư viện hoặc tệp của lớp. */
+async function itemKinds(c: Ctx, rows: ItemRow[]) {
+  const out = new Map<string, string>();
+  const look = async (
+    list: ItemRow[],
+    query: (ids: string[]) => Promise<{ id: string; kind: string }[]>,
+  ) => {
+    const ids = [...new Set(list.map((r) => r.ref))];
+    const found = new Map<string, string>();
+    for (let i = 0; i < ids.length; i += 90)
+      for (const x of await query(ids.slice(i, i + 90))) found.set(x.id, x.kind);
+    for (const r of list) {
+      const k = found.get(r.ref);
+      if (k) out.set(r.id, k);
+    }
+  };
+  await look(
+    rows.filter((r) => r.kind === 'item' || r.kind === 'lesson'),
+    async (ids) =>
+      (
+        await c.env.SYS.prepare(
+          `SELECT id, kind FROM library_items WHERE id IN (${inList(ids.length)})`,
+        )
+          .bind(...ids)
+          .all<{ id: string; kind: string }>()
+      ).results,
+  );
+  await look(
+    rows.filter((r) => r.kind === 'file'),
+    (ids) =>
+      c.db!.all<{ id: string; kind: string }>(
+        `SELECT id, kind FROM class_files WHERE id IN (${inList(ids.length)})`,
+        ids,
+      ),
+  );
+  return out;
+}
+
 export const JOURNEY_H: Record<string, Handler> = {
   /**
    * Hành trình lớp (S1a): mọi buổi của lớp theo thời gian kèm lesson theo lộ trình, mục thêm, ghi chú chuẩn bị,
@@ -121,10 +166,11 @@ export const JOURNEY_H: Record<string, Handler> = {
     const items = await itemsOf(store, ids);
     const q = inList(ids.length || 1);
     const p = ids.length ? ids : [''];
-    const prep = await store.all<{ session_id: string; text: string; at: number }>(
-      `SELECT session_id, text, at FROM session_prep WHERE session_id IN (${q})`,
+    const prep = await store.all<{ id: string; lesson_plan: string }>(
+      `SELECT id, lesson_plan FROM sessions WHERE id IN (${q}) AND lesson_plan IS NOT NULL`,
       p,
     );
+    const kinds = await itemKinds(c, [...items.values()].flat());
     const att = await store.all<{ session_id: string; came: number; n: number }>(
       `SELECT session_id, sum(state IN ('present', 'late')) AS came, count(*) AS n FROM attendance
        WHERE session_id IN (${q}) GROUP BY session_id`,
@@ -154,8 +200,11 @@ export const JOURNEY_H: Record<string, Handler> = {
         const e = sc.find((x) => x.session_id === s.id);
         return {
           ...s,
-          items: (items.get(s.id) ?? []).map(itemOut),
-          prep: prep.find((x) => x.session_id === s.id)?.text ?? '',
+          items: (items.get(s.id) ?? []).map((r) => ({
+            ...itemOut(r),
+            itemKind: kinds.get(r.id) ?? null,
+          })),
+          prep: plainText(prep.find((x) => x.id === s.id)?.lesson_plan ?? ''),
           result:
             s.status === 'done' || s.status === 'live'
               ? {
@@ -246,17 +295,34 @@ export const JOURNEY_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  /** Ghi chú chuẩn bị của buổi (ghi đè; trống = xóa). */
+  /** Lesson Plan và phần viết thêm của ô Nội dung. */
+  sessionPrepGet: async (c) => {
+    const s = await sessionIn(c);
+    return { html: s.lesson_plan ?? '', content: s.content_note ?? '' };
+  },
+
+  /**
+   * Ghi Lesson Plan (`html`, lọc theo danh sách thẻ cho phép; `text`: chữ thường) và phần viết thêm của ô Nội
+   * dung (`content`). Chỉ trường được gửi mới ghi; trống = xóa.
+   */
   sessionPrepPut: async (c) => {
     const s = await sessionIn(c);
-    const text = str(c.body.text, 4000).trim();
-    if (!text) await c.db!.run('DELETE FROM session_prep WHERE session_id = ?', [s.id]);
-    else
-      await c.db!.run(
-        `INSERT INTO session_prep (session_id, text, by, at) VALUES (?, ?, ?, ?)
-         ON CONFLICT (session_id) DO UPDATE SET text = excluded.text, by = excluded.by, at = excluded.at`,
-        [s.id, text, c.user!.id, now()],
-      );
+    const sets: string[] = [];
+    const params: (string | null)[] = [];
+    if (c.body.html !== undefined || c.body.text !== undefined) {
+      const raw =
+        c.body.html !== undefined ? String(c.body.html) : textToHtml(str(c.body.text, 4000));
+      if (raw.length > RICH_MAX) throw fail(400, 'plan', 'Lesson Plan quá dài.');
+      const html = cleanHtml(raw);
+      sets.push('lesson_plan = ?');
+      params.push(isEmptyRich(html) ? null : html);
+    }
+    if (c.body.content !== undefined) {
+      sets.push('content_note = ?');
+      params.push(str(c.body.content, 4000).trim() || null);
+    }
+    if (sets.length)
+      await c.db!.run(`UPDATE sessions SET ${sets.join(', ')} WHERE id = ?`, [...params, s.id]);
     return { ok: true };
   },
 

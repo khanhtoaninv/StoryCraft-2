@@ -1,6 +1,6 @@
 // Một lối dạy (S1c phiên 47; SPEC 3.1, kéo phần nhẹ của mốc 13 mục 8): "Bắt đầu buổi" mở thẳng mục đầu của buổi
 // toàn màn hình; góc có mã buổi + QR; thanh buổi nhỏ: các mục của buổi (bấm để chuyển), số học sinh đã vào,
-// "Kết thúc". Kết thúc → về ngăn buổi, giai đoạn "Sau buổi" để ghi sổ. Chiếu PDF / Storyline trong khung có
+// "Kết thúc". Kết thúc → Trang buổi, tab Hoạt động để ghi sổ. Chiếu PDF / Storyline trong khung có
 // thanh công cụ là mốc 13: ở đây PDF, video mở trong khung xem của trình duyệt.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../core/apiClient';
@@ -9,6 +9,7 @@ import type { ItemInfo } from '../core/serverLib';
 import { Teach } from '../player/Teach';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
+import { sessionHash } from './sessionLinks';
 import { eventSink, libApi, notes, storage } from './ctx';
 import type { Journey, JourneySession } from './journeyTypes';
 import { Qr } from './QrCode';
@@ -88,14 +89,14 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const end = useCallback(async () => {
     const ok = await confirmDialog({
       title: 'Kết thúc buổi?',
-      body: 'Mã buổi hết hiệu lực. Sang "Sau buổi" để ghi điểm danh, bài về nhà, sản phẩm.',
+      body: 'Mã buổi hết hiệu lực. Sang tab Hoạt động để ghi điểm danh, điểm; viết ở tab Báo cáo.',
       confirmLabel: 'Kết thúc buổi',
     });
     if (!ok.ok) return;
     const r = await api('POST', `${base}/end`);
     if (!r.ok) return toast(r.message, 'error');
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    go(`#/truong/${sid}/lop/${cid}/sau-buoi/${seid}`);
+    go(sessionHash(sid, cid, seid, 'hoat-dong'));
   }, [base, sid, cid, seid]);
 
   if (err)
@@ -218,7 +219,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   );
 }
 
-/** Bắt đầu buổi rồi mở thẳng màn dạy (một chạm từ Hôm nay / thẻ buổi). Buổi đang dạy thì chỉ mở. */
+/** Bắt đầu buổi rồi mở thẳng màn dạy (từ Lịch dạy / Trang buổi). Buổi đang dạy thì chỉ mở. */
 export async function startAndTeach(sid: string, cid: string, seid: string, live = false) {
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
   if (!live) {

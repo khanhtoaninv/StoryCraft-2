@@ -219,6 +219,13 @@ export const ROUTES: RouteDef[] = [
     'session.teach',
   ),
   d(
+    'sessionPrepGet',
+    'GET',
+    '/schools/:sid/classes/:cid/sessions/:seid/prep',
+    'school',
+    'class.log',
+  ),
+  d(
     'sessionPrepPut',
     'PUT',
     '/schools/:sid/classes/:cid/sessions/:seid/prep',

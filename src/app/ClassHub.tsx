@@ -30,6 +30,7 @@ import {
 } from './OpsKit';
 import { ClassAdmin, StudentTable, type Student } from './SchoolAdmin';
 import { SessionPanel } from './SessionPanel';
+import type { SessionTab } from './sessionLinks';
 import { ClassJourney } from './ClassJourney';
 import type { Journey } from './journeyTypes';
 import { StudentBookTable, type BookStudent } from './StudentProfile';
@@ -63,10 +64,21 @@ interface Member {
   roles: string[];
 }
 
-export function ClassPage({ sid, cid, seid }: { sid: string; cid: string; seid?: string }) {
+export function ClassPage({
+  sid,
+  cid,
+  seid,
+  tab,
+}: {
+  sid: string;
+  cid: string;
+  seid?: string;
+  /** Tab mở sẵn của Trang buổi. */
+  tab?: SessionTab;
+}) {
   return (
     <NeedLogin title="Lớp">
-      {(me) => <ClassHubIn sid={sid} cid={cid} seid={seid} uid={me.user.id} />}
+      {(me) => <ClassHubIn sid={sid} cid={cid} seid={seid} startTab={tab} uid={me.user.id} />}
     </NeedLogin>
   );
 }
@@ -75,11 +87,13 @@ function ClassHubIn({
   sid,
   cid,
   seid,
+  startTab,
   uid,
 }: {
   sid: string;
   cid: string;
   seid?: string;
+  startTab?: SessionTab;
   uid: string;
 }) {
   const school = useGet<School>(`/schools/${sid}`);
@@ -228,6 +242,7 @@ function ClassHubIn({
           cid={cid}
           className={name}
           s={open}
+          tab={open.id === seid ? startTab : undefined}
           canTeach={canTeach(open)}
           manage={ops && !archived}
           teachers={teachers}
@@ -386,7 +401,7 @@ function GradeBook({ book, sid }: { book: ClassBook; sid: string }) {
     <Card title="Sổ điểm" testId="grade-book">
       <p className="acc-muted">
         C có mặt · M muộn · P có phép · V vắng. Buổi kiểm tra hiện điểm. Sửa ở bảng điều khiển buổi,
-        mục "Sau buổi".
+        tab Hoạt động của buổi.
       </p>
       <div className="acc-scroll">
         <table className="acc-table">

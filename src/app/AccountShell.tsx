@@ -70,7 +70,7 @@ export function Shell({
               {g.items.map((i) => (
                 <a
                   key={i.href}
-                  className="ops-nav__item"
+                  className={i.sub ? 'ops-nav__item ops-nav__item--sub' : 'ops-nav__item'}
                   href={i.href}
                   aria-current={i.href === cur ? 'page' : undefined}
                   data-testid={i.testId}

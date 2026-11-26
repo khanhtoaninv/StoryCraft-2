@@ -1,6 +1,6 @@
 # Kế hoạch: Lịch dạy và Trang buổi (màn Giáo viên)
 
-Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/2026 (cả 4 đề xuất ở mục 5), chưa code.** Hình minh họa (dữ liệu giả, bố cục chưa kiểm): `https://claude.ai/artifact/7SpQfVATPUcpd65QqZSpd1`. Khi hình khác tài liệu này thì tài liệu này đúng.
+Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/2026 (cả 4 đề xuất ở mục 5); đã code cả 3 đợt ở `0.12.50`, chưa chạy test** (chỗ tự quyết: `nhat-ky/LICH-SU.md` "Đợt 0.12.50"). Hình minh họa (dữ liệu giả, bố cục chưa kiểm): `https://claude.ai/artifact/7SpQfVATPUcpd65QqZSpd1`. Khi hình khác tài liệu này thì tài liệu này đúng.
 
 ## 1. Menu bên
 - "Hôm nay" đổi thành **"Lịch dạy"**.

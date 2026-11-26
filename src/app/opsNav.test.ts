@@ -16,7 +16,7 @@ const sc = (id: string, roles: ('ops' | 'teacher')[]) => ({
 });
 
 describe('menu theo vai', () => {
-  it('giáo viên: Hôm nay, Lớp của tôi, Học sinh; không có mục Vận hành', () => {
+  it('giáo viên: Lịch dạy, Lớp của tôi, Học sinh; không có mục Vận hành', () => {
     const g = navOf(me({}, [sc('s1', ['teacher'])]), '#/hom-nay');
     expect(g.map((x) => x.title)).toEqual(['Giảng dạy', 'Cá nhân']);
     expect(g[0].items.map((i) => i.href)).toContain('#/hoc-sinh');
@@ -28,7 +28,7 @@ describe('menu theo vai', () => {
     const g = navOf(m, '#/truong/b');
     expect(g[0].items[0].href).toBe('#/truong/b');
   });
-  it('Học vụ kiêm giáo viên: "Thư viện chung" chỉ hiện một lần', () => {
+  it('Học vụ kiêm giáo viên: "Thư viện" chỉ hiện một lần', () => {
     const g = navOf(me({ academic: true }, [sc('s', ['teacher'])]), '#/kho');
     const all = g.flatMap((x) => x.items.map((i) => i.href));
     expect(all.filter((h) => h === '#/kho')).toHaveLength(1);
@@ -58,6 +58,19 @@ describe('địa chỉ mới', () => {
       seid: 'se1',
     });
     expect(parseAccountHash('#/truong/a/lop/c1')).toEqual({ k: 'class', sid: 'a', cid: 'c1' });
+    expect(parseAccountHash('#/truong/a/lop/c1?buoi=se1&tab=bao-cao')).toEqual({
+      k: 'class',
+      sid: 'a',
+      cid: 'c1',
+      seid: 'se1',
+      tab: 'bao-cao',
+    });
+    // Địa chỉ "Sau buổi" cũ mở tab Hoạt động.
+    expect(parseAccountHash('#/truong/a/lop/c1/sau-buoi/se1')).toMatchObject({
+      k: 'class',
+      seid: 'se1',
+      tab: 'hoat-dong',
+    });
     expect(parseAccountHash('#/hoc-sinh')).toEqual({ k: 'myStudents' });
     expect(parseAccountHash('#/truong/a/nhat-ky')).toEqual({ k: 'accessLog', sid: 'a' });
   });

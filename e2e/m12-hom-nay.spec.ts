@@ -4,6 +4,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage, PASS } from './m11Kit';
+import { startFromSchedule } from './m12Ux';
 
 const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const weekday = () => new Date(Date.now() + 7 * 3_600_000).getUTCDay() || 7;
@@ -29,7 +30,7 @@ async function todayAt(email: string, sid: string, cid: string, start: string) {
   return list[0];
 }
 
-test('giáo viên dạy 2 trường: Hôm nay có buổi của cả hai (kể cả dạy thay); bắt đầu 1 bấm hiện mã buổi', async ({
+test('giáo viên dạy 2 trường: Lịch dạy có buổi của cả hai (kể cả dạy thay); bắt đầu từ Trang buổi hiện mã', async ({
   page,
 }) => {
   const a = await freshSchool(['An']);
@@ -62,18 +63,20 @@ test('giáo viên dạy 2 trường: Hôm nay có buổi của cả hai (kể c�
 
   await loginPage(page, a.teacher.email);
   await page.goto('/#/hom-nay');
-  const list = page.getByTestId('today-list').getByTestId('today-session');
-  await expect(list).toHaveCount(2);
-  await expect(list.nth(0)).toContainText(a.schoolName);
-  await expect(list.nth(1)).toContainText(b.schoolName);
-  await expect(list.nth(1)).toContainText('Dạy thay');
+  // Lịch tuần có cả hai buổi hôm nay (kể cả dạy thay).
+  const cards = page
+    .locator(`[data-testid="week-day"][data-date="${today()}"]`)
+    .getByTestId('week-item');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText(a.schoolName);
+  await expect(cards.nth(1)).toContainText(b.schoolName);
+  await expect(cards.nth(1)).toContainText('dạy thay');
+  // Thẻ ca cao bằng nhau.
+  const h0 = (await cards.nth(0).boundingBox())!.height;
+  expect((await cards.nth(1).boundingBox())!.height).toBe(h0);
   await expect(page.getByTestId('today-near')).toContainText(a.schoolName);
-  // Lịch tuần có cả hai buổi hôm nay.
-  await expect(
-    page.locator(`[data-testid="week-day"][data-date="${today()}"]`).getByTestId('week-item'),
-  ).toHaveCount(2);
-  // Bắt đầu buổi gần nhất: 1 bấm, hiện mã buổi + QR.
-  await page.getByTestId('today-near').getByRole('button', { name: 'Bắt đầu buổi' }).click();
+  // Mở buổi tới rồi bắt đầu: hiện mã buổi + QR.
+  await startFromSchedule(page);
   await expect(page.getByTestId('session-code')).toHaveText(/^\d{6}$/);
   await page.getByTestId('bar-end').click();
   await page.getByRole('button', { name: 'Kết thúc buổi', exact: true }).click();

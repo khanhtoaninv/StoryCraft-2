@@ -13,6 +13,7 @@ import {
   VISIBILITY_NAME,
   type Curriculum,
   type KhoItem,
+  type LessonInfo,
   type Level,
   type Milestone,
   type SetEntry,
@@ -165,12 +166,18 @@ export function GiaoTrinh() {
       }
     });
   // Bản 3.2 D2: mã lesson, set, mã nội bộ đi theo bài chính (giữ đúng khi kéo thả, đổi thứ tự).
-  type Meta = { code?: string; set: SetEntry[]; id?: string };
+  type Meta = { code?: string; set: SetEntry[]; id?: string; info?: LessonInfo | null };
   const metaMap = (extra: Record<string, Meta> = {}) => {
     const m: Record<string, Meta> = {};
     for (const u of cur?.units ?? [])
       u.lessons.forEach(
-        (r, i) => (m[r] = { code: u.codes?.[i], set: u.sets?.[i] ?? [], id: u.lessonIds?.[i] }),
+        (r, i) =>
+          (m[r] = {
+            code: u.codes?.[i],
+            set: u.sets?.[i] ?? [],
+            id: u.lessonIds?.[i],
+            info: u.infos?.[i] ?? null,
+          }),
       );
     return { ...m, ...extra };
   };
@@ -184,6 +191,7 @@ export function GiaoTrinh() {
       codes: u.lessons.map((r) => m[r]?.code ?? ''),
       sets: u.lessons.map((r) => m[r]?.set ?? []),
       lessonIds: u.lessons.map((r) => m[r]?.id ?? ''),
+      infos: u.lessons.map((r) => m[r]?.info ?? null),
     }));
     return save({
       name: cur.name,
@@ -206,6 +214,15 @@ export function GiaoTrinh() {
     void setUnits(cur.units, {
       [cur.units[ui].lessons[li]]: { ...metaMap()[cur.units[ui].lessons[li]], set },
     });
+  const setLessonInfo = (ui: number, li: number, key: keyof LessonInfo, value: string) => {
+    if (!cur) return;
+    const ref = cur.units[ui].lessons[li];
+    const old = cur.units[ui].infos?.[li] ?? { objective: '', content: '', activities: '' };
+    if (value.trim() === old[key]) return;
+    void setUnits(cur.units, {
+      [ref]: { ...metaMap()[ref], info: { ...old, [key]: value.trim() } },
+    });
+  };
   /** "Đưa ra thư viện" một mục riêng của giáo trình: thành Công khai, set vẫn chỉ trỏ tới (một nơi lưu). */
   const publishOwn = (ui: number, li: number, ref: string) =>
     run(async () => {
@@ -480,7 +497,7 @@ export function GiaoTrinh() {
         </p>
         <span className="acc-actions">
           <a className="ui-btn ui-btn--line" href="#/kho">
-            Thư viện chung
+            Thư viện
           </a>
           {canEdit && (
             <button type="button" className="ui-btn ui-btn--primary" onClick={() => void create()}>
@@ -589,9 +606,7 @@ export function GiaoTrinh() {
                               <span>
                                 {x.name} <span className="acc-muted">· {x.school}</span>
                               </span>
-                              <Badge tone={x.done ? 'ok' : 'muted'}>
-                                {x.done} buổi đã dạy
-                              </Badge>
+                              <Badge tone={x.done ? 'ok' : 'muted'}>{x.done} buổi đã dạy</Badge>
                             </li>
                           ))}
                         </ul>
@@ -615,8 +630,7 @@ export function GiaoTrinh() {
                   >
                     <div className="acc-row acc-row--between" {...dragProps({ kind: 'unit', ui })}>
                       <h3 className="acc-h3">
-                        {u.name}{' '}
-                        <span className="acc-muted">· {u.lessons.length} lesson</span>
+                        {u.name} <span className="acc-muted">· {u.lessons.length} lesson</span>
                       </h3>
                       {!canEdit && (
                         <span className="acc-muted" data-testid="gt-quota">
@@ -855,7 +869,7 @@ export function GiaoTrinh() {
                       </h3>
                       <p className="acc-muted" data-testid="gt-lesson-hint">
                         Lesson gồm bài chính và set tài nguyên đi kèm. Set chỉ trỏ tới tài nguyên
-                        (một nơi lưu): giáo viên chọn lesson cho buổi thì tick từng mục để thêm.
+                        (một nơi lưu): giáo viên thêm lesson vào buổi thì thêm đủ cả set.
                       </p>
                       <div className="gt-row">
                         <span className="gt-row__name">
@@ -874,6 +888,36 @@ export function GiaoTrinh() {
                             </a>
                           )}
                         </span>
+                      </div>
+                      <div className="gt-info-fields" data-testid="gt-lesson-info">
+                        {(
+                          [
+                            ['objective', 'Mục tiêu'],
+                            ['content', 'Nội dung'],
+                            ['activities', 'Hoạt động'],
+                          ] as const
+                        ).map(([key, label]) => {
+                          const value = u.infos?.[li]?.[key] ?? '';
+                          if (!canEdit)
+                            return value ? (
+                              <div key={key}>
+                                <b>{label}</b>
+                                <p className="pre-line">{value}</p>
+                              </div>
+                            ) : null;
+                          return (
+                            <label key={`${ref}-${key}-${value}`} className="ops-field">
+                              <span className="ops-field__label">{label}</span>
+                              <textarea
+                                className="ui-input ops-note-input"
+                                defaultValue={value}
+                                maxLength={key === 'objective' ? 2000 : 4000}
+                                data-testid={`gt-info-${key}`}
+                                onBlur={(e) => setLessonInfo(ui, li, key, e.target.value)}
+                              />
+                            </label>
+                          );
+                        })}
                       </div>
                       <h3 className="acc-h3">Set của lesson ({set.length})</h3>
                       {!set.length && (

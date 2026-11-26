@@ -1,5 +1,6 @@
 // Hành trình lớp (S1a phiên 47; SPEC 3.1): tab đầu của Trang lớp. Dòng thời gian theo tuần trong khung cuộn
-// riêng, mở ra ở tuần này (trang không tự cuộn); buổi đã qua hiện sẵn (cuộn lên xem); lọc "chỉ buổi chưa ghi sổ". Mỗi buổi một thẻ (SessionCard).
+// riêng, mới nhất ở trên (cũ dần xuống dưới), mở ra ở tuần của buổi kế tiếp (trang không tự cuộn); cuộn xuống
+// xem buổi đã qua; lọc "chỉ buổi chưa ghi sổ". Mỗi buổi một thẻ (SessionCard).
 // 0.12.46: tiêu đề tuần dính đầu khung (không bị cắt khi cuộn), khung chừa đệm cuối; bỏ nút "Chuẩn bị buổi này"
 // lặp (đã có ở "Cần biết trước khi dạy"); buổi kế tiếp vẫn tô sáng.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -26,9 +27,10 @@ export function ClassJourney({
         s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < now;
       if (onlyOpen && !overdue && s.status !== 'live') continue;
       const k = s.scheduledAt === null ? '' : mondayOf(localDate(s.scheduledAt));
-      m.set(k, [...(m.get(k) ?? []), s]);
+      // Mới nhất ở trên: trong tuần, buổi muộn hơn đứng trước.
+      m.set(k, [s, ...(m.get(k) ?? [])]);
     }
-    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+    return [...m.entries()].sort(([a], [b]) => b.localeCompare(a));
   }, [journey, onlyOpen, now]);
   const here = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -45,8 +47,11 @@ export function ClassJourney({
   const nextId = (journey?.sessions ?? []).find(
     (s) => s.status === 'planned' && (s.scheduledAt ?? 0) + s.minutes * 60_000 >= now,
   )?.id;
-  // Mốc cuộn: tuần này, không có thì tuần gần nhất sau đó.
-  const anchor = weeks.find(([w]) => w >= thisWeek)?.[0] ?? weeks.at(-1)?.[0];
+  // Mốc cuộn: tuần có buổi kế tiếp, không có thì tuần này hoặc tuần gần nhất trước đó.
+  const anchor =
+    weeks.find(([, ss]) => ss.some((s) => s.id === nextId))?.[0] ??
+    weeks.find(([w]) => w <= thisWeek)?.[0] ??
+    weeks[0]?.[0];
   return (
     <Card
       title="Hành trình lớp"

@@ -2,7 +2,7 @@
 // buổi; mở bài từ Kho bài vẫn phủ toàn màn.
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
-import { sessionsOn, setLiveMode } from './m12Ux';
+import { sessionsOn, setLiveMode, startFromSchedule } from './m12Ux';
 import { expectOnTop, lessonInSession } from './m12UiKit';
 
 test('màn buổi đang chiếu bài: thấy mã và QR, bấm được thanh buổi, thoát toàn màn vẫn dùng được', async ({
@@ -16,7 +16,7 @@ test('màn buổi đang chiếu bài: thấy mã và QR, bấm được thanh bu
   await lessonInSession(s, list[0].id, 'Bài hai');
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await page.getByTestId('today-start').first().click();
+  await startFromSchedule(page);
   await expect(page.getByTestId('player')).toBeVisible();
 
   await expectOnTop(page.getByTestId('session-code'));

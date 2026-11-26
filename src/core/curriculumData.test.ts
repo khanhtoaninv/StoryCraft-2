@@ -107,3 +107,29 @@ describe('API ↔ dạng lưu', () => {
     expect(fromApi(api, 'Oxford World', d)).toEqual(d);
   });
 });
+
+describe('mục tiêu, nội dung, hoạt động của lesson', () => {
+  const body = {
+    units: [{ id: 'u1', name: 'Unit 1', lessons: ['a', 'b'] }],
+  };
+  it('lưu khi có, bỏ khi trống; app cũ gửi thiếu thì giữ', () => {
+    const d = fromApi(
+      {
+        units: [
+          {
+            ...body.units[0],
+            infos: [{ objective: 'Chào hỏi', content: '', activities: '' }, null],
+          },
+        ],
+      },
+      'GT',
+      null,
+    );
+    expect(toApi(d).units[0].infos).toEqual([
+      { objective: 'Chào hỏi', content: '', activities: '' },
+      null,
+    ]);
+    expect(toApi(fromApi(body, 'GT', d)).units[0].infos?.[0]?.objective).toBe('Chào hỏi');
+    expect(toApi(fromApi(body, 'GT', null)).units[0]).not.toHaveProperty('infos');
+  });
+});

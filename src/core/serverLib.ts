@@ -126,6 +126,13 @@ export interface Unit {
   codes?: string[];
   sets?: SetEntry[][];
   lessonIds?: string[];
+  /** Mục tiêu, nội dung, hoạt động từng lesson (song song với `lessons`). */
+  infos?: (LessonInfo | null)[];
+}
+export interface LessonInfo {
+  objective: string;
+  content: string;
+  activities: string;
 }
 /** Một mục trong set của lesson: trỏ tới thư viện hoặc riêng của giáo trình (bản 3.2 D2). */
 export interface SetEntry {

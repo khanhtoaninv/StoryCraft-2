@@ -172,7 +172,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
     // Thư viện chung, Giáo trình (mốc 12): chỉ có khi lưu ở tài khoản trên máy chủ.
     {
       id: 'kho',
-      label: 'Thư viện chung',
+      label: 'Thư viện',
       disabled: where.kind !== 'account',
       hint:
         where.kind === 'account'

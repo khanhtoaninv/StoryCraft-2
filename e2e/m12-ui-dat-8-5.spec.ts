@@ -137,6 +137,7 @@ test('D màn 6a–6c: một khung chung, tiêu đề nêu buổi, cột nhóm; 6
   const list = (await sessionsOn(s, [2])) as any[];
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
+  await page.getByRole('tab', { name: 'Bài giảng' }).click();
   await page.getByTestId('prep-add-curriculum').click();
   const a = page.getByTestId('curriculum-box');
   await expect(a.getByTestId('pickbox-session')).toContainText('Buổi');
@@ -187,42 +188,38 @@ test('E màn 4: buổi sắp tới hiện ngay có nút Chuẩn bị; "Còn dang
   await expect(page.getByTestId('journey-next')).toBeVisible();
 });
 
-test('E màn 5: Phần 1 có ba ô và "Xem trang lớp"; tiến độ Unit không cắt chữ', async ({ page }) => {
+test('E màn 5: tab Thông tin có "Buổi trước" một khung và "Xem trang lớp"', async ({ page }) => {
   const s = await freshSchool(['An']);
   const list = (await sessionsOn(s, [-1, 2])) as any[];
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[1].id}`);
   await expect(page.getByTestId('prep-box-last')).toBeVisible();
-  await expect(page.getByTestId('prep-box-notes')).toBeVisible();
-  await expect(page.getByTestId('prep-box-partial')).toBeVisible();
   await expect(page.getByTestId('prep-class-link')).toHaveAttribute(
     'href',
     `#/truong/${s.sid}/lop/${s.classId}`,
   );
-  const cut = await page
-    .locator('.prep-unit-list__name')
-    .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
-  expect(cut).toBe(0);
 });
 
-test('E màn 14: hai cột; không có buổi hôm nay thì hiện "Buổi tới" kèm Chuẩn bị; bỏ hai ô số', async ({
+test('E màn 14: Lịch dạy một cột: Buổi tới → Việc tồn → lịch; lịch chuyển tuần / tháng', async ({
   page,
 }) => {
   const s = await freshSchool(['An']);
   await sessionsOn(s, [3]);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('today-two')).toBeVisible();
-  const side = (await page.locator('.today-two__side').boundingBox())!;
-  const main = (await page.locator('.today-two__main').boundingBox())!;
-  expect(side.x).toBeGreaterThan(main.x + main.width - 1);
-  await expect(page.getByTestId('today-ahead-prepare')).toBeVisible();
-  // Chỉ xét ô số: lịch tuần có sẵn nút "Tuần này".
-  for (const label of ['Buổi chưa chốt', 'Tuần này'])
-    await expect(page.locator('.ops-stat', { hasText: label })).toHaveCount(0);
+  await expect(page.getByTestId('today-next-open')).toHaveText('Chuẩn bị');
+  const near = (await page.getByTestId('today-near').boundingBox())!;
+  const backlog = (await page.getByTestId('today-backlog-empty').boundingBox())!;
+  const week = (await page.getByTestId('week').boundingBox())!;
+  expect(near.y).toBeLessThan(backlog.y);
+  expect(backlog.y).toBeLessThan(week.y);
+  expect(Math.abs(week.width - near.width)).toBeLessThan(2);
+  await page.getByRole('button', { name: 'Tháng', exact: true }).click();
+  await expect(page.getByTestId('month-day')).toHaveCount(42);
+  await expect(page.getByTestId('month-item')).toHaveCount(1);
 });
 
-test('E màn 15: hai cột, tiêu đề nêu lesson, nút điểm danh chưa chọn là viền rỗng, gửi phụ huynh ở "⋯"', async ({
+test('E màn 15: tab Hoạt động có nút điểm danh viền rỗng, gửi phụ huynh ở "⋯"; Báo cáo hai phần', async ({
   page,
 }) => {
   const s = await freshSchool(['An', 'Bình']);
@@ -231,12 +228,7 @@ test('E màn 15: hai cột, tiêu đề nêu lesson, nút điểm danh chưa ch�
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
   await page.getByTestId('panel-late').click();
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
-  await expect(page.getByTestId('session-after-page')).toBeVisible();
-  const report = (await page.getByTestId('session-after').boundingBox())!;
-  const students = (await page.getByTestId('after-students').boundingBox())!;
-  expect(report.x).toBeGreaterThan(students.x + students.width - 1);
-  await expect(page.getByTestId('after-taught')).toContainText('Hoạt động');
-  await expect(page.getByTestId('after-copy-all')).toBeVisible();
+  await expect(page.getByTestId('tab-activity')).toBeVisible();
   const row = page.getByTestId('after-row').first();
   const bg = await row
     .getByRole('button', { name: 'Có mặt', exact: true })
@@ -245,6 +237,10 @@ test('E màn 15: hai cột, tiêu đề nêu lesson, nút điểm danh chưa ch�
   await expect(row.getByTestId('after-share')).toHaveCount(0);
   await row.getByTestId('more').click();
   await expect(row.getByTestId('after-share')).toBeVisible();
+  await page.getByRole('tab', { name: 'Báo cáo' }).click();
+  await expect(page.getByTestId('report-parents')).toBeVisible();
+  await expect(page.getByTestId('report-internal')).toBeVisible();
+  await expect(page.getByTestId('after-copy-all')).toBeVisible();
 });
 
 // ---------- Đợt F (0.12.47): màn 8, 10, 11a–11c, 12, 16A ----------

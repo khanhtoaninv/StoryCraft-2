@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
-import { sessionsOn, setLiveMode } from './m12Ux';
+import { sessionsOn, setLiveMode, startFromSchedule } from './m12Ux';
 
 test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản phẩm', async ({ page, browser }) => {
   const s = await freshSchool(['Nguyễn An', 'Trần Bình']);
@@ -12,7 +12,7 @@ test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản ph�
   await setLiveMode(s, today[0].id);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await page.getByTestId('today-start').first().click();
+  await startFromSchedule(page);
   await expect(page.getByTestId('teach-shell')).toBeVisible();
   const code = (await page.getByTestId('session-code').textContent())!.trim();
   const kid = await (await browser.newContext()).newPage();
@@ -26,7 +26,7 @@ test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản ph�
   await expect(page.getByTestId('bar-joined')).toContainText('Đã vào 1', { timeout: 12_000 });
   await page.getByTestId('bar-end').click();
   await page.getByRole('button', { name: 'Kết thúc buổi' }).click();
-  await expect(page.getByTestId('session-after-page')).toBeVisible();
+  await expect(page.getByTestId('tab-activity')).toBeVisible();
   await expect(page.locator('[data-testid="after-row"][data-state="present"]')).toHaveCount(1);
   await expect(page.getByTestId('work-row')).toContainText('padlet.com/an');
 });

@@ -2,6 +2,34 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.50: Lịch dạy và Trang buổi (phiên 50, 26/11/2026; lệnh "code toàn bộ các nội dung"; ĐÃ CODE, CHƯA CHẠY TEST)
+
+Làm cả 3 đợt A–C của `docs/KE-HOACH-LICH-DAY.md`.
+
+- **A:** menu "Lịch dạy", "Thư viện", "Của tôi" thụt một cấp; trang Lịch dạy một cột (Buổi tới → Việc tồn → lịch tuần / tháng), thẻ ca cao bằng nhau, nút Chuẩn bị / Xem; `/me/week` nhận tới 42 ngày, trả `prepared`, `unreported`; Hành trình lớp mới nhất ở trên.
+- **B:** Trang buổi bốn tab (ngăn rộng 980 px); Thông tin (hai danh sách thả, thể loại / giáo trình / Unit / "Buổi n/m", `@lesson`, viết thêm, Lesson Plan, "Buổi trước"); Bài giảng ba mục thu / thả, tay kéo 6 chấm, biểu tượng loại; thêm lesson là thêm đủ set; giáo trình có Mục tiêu, Nội dung, Hoạt động mỗi lesson.
+- **C:** Hoạt động (điểm trên lớp, điểm bài về nhà thang 10, nhận xét riêng); Báo cáo hai phần A / B, sao chép gửi Zalo, Lưu nháp / Chốt; gộp trang "Sau buổi" (`SessionAfter.tsx`, `SessionPrep.tsx` đã xóa).
+- Dữ liệu: `sch/0014_trang_buoi.sql` (`sessions.content_note`, `lesson_plan`, `homework_text`, `issues`; bảng `session_scores`; ghi chú chuẩn bị cũ chép sang Lesson Plan). Lesson Plan lọc HTML theo danh sách thẻ cho phép ở cả máy chủ và app (`src/core/richText.ts`). `session_prep` giữ, không ghi thêm.
+- Đã kiểm: `tsc -b`, `eslint` (0 lỗi), `vite build`, chạy thử chuỗi di chuyển trên SQLite trong bộ nhớ. **Chưa chạy bộ kiểm, chưa mở app xem màn.** Đã viết `richText.test.ts`, thêm ca `curriculumData`, `opsNav`, sửa 14 tệp e2e theo màn mới.
+
+Tự quyết (chờ duyệt):
+1. Một lệnh "code" dùng một số phiên bản cho cả ba đợt (đúng `CLAUDE.md`).
+2. "Thể loại" giữ thêm Ôn tập, Kiểm tra để không mất cột điểm kiểm tra.
+3. Chọn `@lesson` là đổi lesson chính của buổi (theo giáo trình đang chọn); buổi đang / đã dạy chỉ xem.
+4. "Buổi n/m": n là thứ tự buổi trong Unit theo lịch lớp (buổi kế tiếp = số đã dạy + 1; buổi xa hơn tính cả buổi chưa dạy đứng trước).
+5. Hành trình lớp mở ra ở tuần của buổi kế tiếp; buổi xa hơn nằm phía trên.
+6. Lịch dạy bỏ lời chào, ô số, "Mở bài", "Bắt đầu buổi" một chạm (bắt đầu ở Trang buổi); buổi đang dạy có "Vào dạy".
+7. "Đã chuẩn bị" = có Lesson Plan, phần viết thêm, mục đã thêm hoặc sản phẩm.
+8. "Chưa viết báo cáo" = buổi đã dạy trong 14 ngày, chưa chốt, trống Nhận xét chung.
+9. Ảnh, audio, video của Lesson Plan tải lên "Của lớp" (chưa chèn bằng link); dán vào ô chỉ lấy chữ.
+10. Buổi đang dạy mở sẵn tab Hoạt động, còn lại mở Thông tin (mã buổi ở Thông tin); địa chỉ "sau-buoi" cũ mở Hoạt động.
+11. Điểm trên lớp, điểm bài về nhà chưa vào hồ sơ học sinh, sổ điểm; có trong sao chép / ảnh từng em.
+12. "Sao chép gửi Zalo" chỉ gồm phần chung của lớp.
+13. Bỏ nút ↑ ↓ ở Bài giảng; bàn phím dùng mũi tên trên tay kéo. Bỏ nhãn "Chưa chiếu", "Để buổi sau"; giữ "Đã chiếu".
+14. "Buổi trước" tìm trong 3 buổi đã dạy gần nhất của lớp (mở buổi cũ hơn có thể trống).
+15. Đổi "Thư viện chung" thành "Thư viện" cả ở tiêu đề trang, nhãn, không chỉ menu.
+16. "Bài đã dạy" ở Báo cáo bỏ nhóm "Hoạt động" (kết quả quiz ở mốc 14).
+
 ## Thảo luận: Lịch dạy và Trang buổi (phiên 50, 26/11/2026; lệnh "tổng hợp"; ĐÃ DUYỆT, CHƯA CODE)
 
 - Người dùng góp ý màn Giáo viên qua nhiều lượt, kèm trang minh họa tạm (`https://claude.ai/artifact/7SpQfVATPUcpd65QqZSpd1`, đang để ai có link cũng xem được). Bản tổng hợp: `docs/KE-HOACH-LICH-DAY.md`.
@@ -2823,3 +2851,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.49` · thảo luận: tổng hợp ý kiến Lịch dạy và Trang buổi (`docs/KE-HOACH-LICH-DAY.md`), chờ duyệt; không đổi mã.
 
 - 26/11/2026 (phiên 50) `0.12.49` · duyệt kế hoạch Lịch dạy và Trang buổi (cả 4 đề xuất); không đổi mã.
+- 26/11/2026 (phiên 50) `0.12.50` · Lịch dạy và Trang buổi (đợt A–C): menu, lịch tuần / tháng, Trang buổi bốn tab, Lesson Plan, điểm trên lớp và bài về nhà, báo cáo hai phần, gộp Sau buổi. Chưa chạy test.

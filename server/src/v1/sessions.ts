@@ -54,6 +54,12 @@ export interface SessionRow {
   edit_until: number | null;
   is_exam: number;
   join_code: string | null;
+  summary?: string | null;
+  closed_at?: number | null;
+  content_note?: string | null;
+  lesson_plan?: string | null;
+  homework_text?: string | null;
+  issues?: string | null;
 }
 interface ScheduleRow {
   id: string;
@@ -370,6 +376,7 @@ export async function regenClass(store: SchoolStore, classId: string) {
   }>(
     `SELECT s.id, s.scheduled_at, s.status, s.schedule_id,
        (s.lesson_ref IS NOT NULL OR s.substitute_id IS NOT NULL OR s.meet_link IS NOT NULL
+        OR s.lesson_plan IS NOT NULL OR s.content_note IS NOT NULL
         OR EXISTS (SELECT 1 FROM session_students x WHERE x.session_id = s.id)
         OR EXISTS (SELECT 1 FROM joins j WHERE j.session_id = s.id)
         OR EXISTS (SELECT 1 FROM session_items i WHERE i.session_id = s.id)
@@ -746,7 +753,8 @@ export const SESSION_H: Record<string, Handler> = {
     const uid = c.user!.id;
     const fromQ = str(c.url.searchParams.get('from'), 10);
     const from = /^\d{4}-\d{2}-\d{2}$/.test(fromQ) ? fromQ : localDate(now());
-    const days = Math.min(14, Math.max(1, Number(c.url.searchParams.get('days')) || 7));
+    // Lịch tháng của giáo viên: tối đa 6 tuần.
+    const days = Math.min(42, Math.max(1, Number(c.url.searchParams.get('days')) || 7));
     const lo = atLocal(from, '00:00');
     const hi = lo + days * DAY;
     const schools = (
@@ -759,6 +767,7 @@ export const SESSION_H: Record<string, Handler> = {
     ).results;
     const sessions = [];
     const pending = [];
+    const unreported = [];
     const notices: {
       id: string;
       schoolId: string;
@@ -797,14 +806,33 @@ export const SESSION_H: Record<string, Handler> = {
          AND edit_until > ? AND class_id IS NOT NULL`,
         [uid, now()],
       );
+      // Buổi đã chuẩn bị: có Lesson Plan, nội dung viết thêm, mục đã thêm hoặc sản phẩm.
+      const ready = new Set(
+        (
+          await store.all<{ id: string }>(
+            `SELECT id FROM sessions WHERE lesson_plan IS NOT NULL OR content_note IS NOT NULL
+             UNION SELECT session_id FROM session_items UNION SELECT session_id FROM student_works`,
+          )
+        ).map((r) => r.id),
+      );
       for (const k of classes) {
         const home = k.homeroom_id === uid;
         if (!home && !subs.some((x) => x.class_id === k.id)) continue;
         const mine = (x: SessionRow) =>
           home ||
           (x.substitute_id === uid && x.status !== 'cancelled' && (x.edit_until ?? 0) > now());
+        // Báo cáo chưa viết: buổi đã dạy trong 14 ngày, chưa chốt và chưa có nhận xét chung.
+        const noReport = new Set<string>();
         const plan = await classPlan(c, store, k.id, (x) => {
           if (!mine(x) || x.scheduled_at === null) return false;
+          if (
+            x.status === 'done' &&
+            !x.closed_at &&
+            !x.summary &&
+            x.scheduled_at > today - 14 * DAY
+          )
+            noReport.add(x.id);
+          if (noReport.has(x.id)) return true;
           if (x.scheduled_at >= lo && x.scheduled_at < hi) return true;
           // Việc tồn: buổi trước hôm nay còn đang dạy, hoặc đã qua giờ mà chưa dạy, chưa ghi nghỉ.
           return (
@@ -819,14 +847,17 @@ export const SESSION_H: Record<string, Handler> = {
             schoolName: sc.name,
             className: k.name,
             role: home && p.substituteId !== uid ? 'homeroom' : 'substitute',
+            prepared: ready.has(p.id),
           };
+          if (noReport.has(p.id)) unreported.push(row);
           if (p.scheduledAt! >= lo && p.scheduledAt! < hi) sessions.push(row);
-          else pending.push(row);
+          else if (!noReport.has(p.id)) pending.push(row);
         }
       }
     }
     sessions.sort((a, b) => a.scheduledAt! - b.scheduledAt!);
     pending.sort((a, b) => a.scheduledAt! - b.scheduledAt!);
+    unreported.sort((a, b) => b.scheduledAt! - a.scheduledAt!);
     const fix = (
       await c.env.SYS.prepare(
         `SELECT id, title, kind, review_note FROM library_items
@@ -835,7 +866,7 @@ export const SESSION_H: Record<string, Handler> = {
         .bind(uid)
         .all<{ id: string; title: string; kind: string; review_note: string | null }>()
     ).results.map((r) => ({ id: r.id, title: r.title, kind: r.kind, note: r.review_note }));
-    return { from, days, now: now(), sessions, pending, needsFix: fix, notices };
+    return { from, days, now: now(), sessions, pending, unreported, needsFix: fix, notices };
   },
 
   /** Lịch tuần của cả trường (Vận hành): mọi buổi mọi lớp đang mở trong `days` ngày từ `from`. */

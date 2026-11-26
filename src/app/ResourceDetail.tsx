@@ -111,7 +111,7 @@ export function ResourceDetail({ id }: { id: string }) {
         ) : (
           <p className="acc-muted">Đang tải…</p>
         )}
-        <a href="#/kho">Về Thư viện chung</a>
+        <a href="#/kho">Về Thư viện</a>
       </Shell>
     );
 
@@ -182,7 +182,7 @@ export function ResourceDetail({ id }: { id: string }) {
       {/* 0.12.44: hàng đầu trang có đường dẫn, chip trạng thái và các nút (bỏ thẻ "Thao tác"). */}
       <div className="ops-pagehead" data-testid="res-head">
         <p className="ops-crumbs">
-          <a href="#/kho">Thư viện chung</a>
+          <a href="#/kho">Thư viện</a>
           <span aria-hidden="true">›</span>
           <span>{KIND_NAME[item.kind]}</span>
           <Badge tone="info">{VISIBILITY_NAME[visibility]}</Badge>

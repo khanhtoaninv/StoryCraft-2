@@ -21,6 +21,13 @@ export interface CLesson {
   /** Bài chính: mã dòng bài (`origin_id`) của thư viện. */
   ref: string;
   set: SetEntry[];
+  /** Mục tiêu, nội dung, hoạt động của lesson (Học vụ nhập; trống thì không lưu). */
+  info?: LessonInfo;
+}
+export interface LessonInfo {
+  objective: string;
+  content: string;
+  activities: string;
 }
 export interface CUnit {
   id: string;
@@ -75,6 +82,17 @@ export const lessonCode = (prefix: string, li: number, ui: number, ki: number) =
 function readQuota(v: unknown): number | null {
   const n = Number(v);
   return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null;
+}
+
+/** Ba ô của lesson; trống cả ba thì không có. */
+function readInfo(v: unknown): LessonInfo | undefined {
+  const o = obj(v);
+  const info = {
+    objective: s(o.objective, 2000).trim(),
+    content: s(o.content, 4000).trim(),
+    activities: s(o.activities, 4000).trim(),
+  };
+  return info.objective || info.content || info.activities ? info : undefined;
 }
 
 function readSet(v: unknown): SetEntry[] {
@@ -143,11 +161,13 @@ function readUnit(u: unknown, ui: number): CUnit {
         typeof x === 'string' ? (Array.isArray(o.counts) ? o.counts[i] : 1) : (lo.sessions ?? 1),
       );
       legacy += Number.isInteger(n) && n >= 1 && n <= 10 ? n : 1;
+      const info = readInfo(lo.info);
       return {
         id: s(lo.id, 64) || `k${ui + 1}_${i + 1}`,
         code: s(lo.code, 40),
         ref,
         set: readSet(lo.set),
+        ...(info ? { info } : {}),
       };
     })
     .filter((l) => ID.test(l.ref));
@@ -227,6 +247,7 @@ export function toApi(d: CData) {
       codes: u.lessons.map((k) => k.code),
       sets: u.lessons.map((k) => k.set),
       counts: u.lessons.map(() => 1),
+      ...(u.lessons.some((k) => k.info) ? { infos: u.lessons.map((k) => k.info ?? null) } : {}),
     })),
     milestones: d.milestones,
   };
@@ -248,6 +269,8 @@ export function fromApi(body: unknown, name: string, old: CData | null): CData {
   const levels: CLevel[] = (
     levelsIn.length ? levelsIn : [{ id: 'L1', code: '', name: 'Level 1' }]
   ).map((l) => ({ ...l, units: [] }));
+  // App cũ gửi thiếu `infos`: giữ ba ô của lesson theo mã bài.
+  const kept = new Map((old ? allLessons(old) : []).map((k) => [k.ref, k.info]));
   for (const [ui, u] of arr(b.units).entries()) {
     const o = obj(u);
     const unit = readUnit(
@@ -261,6 +284,9 @@ export function fromApi(body: unknown, name: string, old: CData | null): CData {
             sessions: lo.sessions ?? arr(o.counts)[i],
             code: lo.code ?? arr(o.codes)[i],
             set: lo.set ?? arr(o.sets)[i],
+            info: Array.isArray(o.infos)
+              ? o.infos[i]
+              : (lo.info ?? kept.get(typeof x === 'string' ? x : s(lo.ref, 64))),
           };
         }),
       },

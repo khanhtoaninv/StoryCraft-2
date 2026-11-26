@@ -4,15 +4,15 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.49` (phiên 50, sửa cuộn trang), **chưa chạy test**. Test gần nhất `0.12.47`: đơn vị 807/809 (2 đỏ do Windows), máy chủ 140/140 (`mang`, `phong` EPERM), trình duyệt 731 đạt, **8 đỏ**, 4 bỏ qua. Muốn dùng Chrome thật thì đặt `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.50` (phiên 50, Lịch dạy và Trang buổi), **chưa chạy test**. Test gần nhất `0.12.47`: đơn vị 807/809 (2 đỏ do Windows), máy chủ 140/140 (`mang`, `phong` EPERM), trình duyệt 731 đạt, **8 đỏ**, 4 bỏ qua. Muốn dùng Chrome thật thì đặt `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
-- **Lịch dạy và Trang buổi (26/11):** đã tổng hợp ý kiến ở `docs/KE-HOACH-LICH-DAY.md`, **đã duyệt** (cả 4 đề xuất), chưa code. Bước kế: "code" đợt A (menu, lịch, hành trình), rồi B, C (mục 7).
+- **Lịch dạy và Trang buổi (`0.12.50`):** đã code cả 3 đợt A–C theo `docs/KE-HOACH-LICH-DAY.md`, **chưa chạy test, chưa xem trên màn thật** (test cũ đã sửa theo, chưa chạy). Di chuyển dữ liệu mới `sch/0014`. Tự quyết: `LICH-SU.md` "Đợt 0.12.50". Bước kế: "chạy test".
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
   - **`0.12.48`** (sửa lỗi sau test; chưa chứng minh hết 6 ca chậm) và **`0.12.49`** (lăn chuột): xem `LICH-SU.md`.
-  - **Còn lại:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại.
+  - **Còn lại:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại (màn 4, 5, 14, 15 đã đổi ở `0.12.50`).
 - **Đã duyệt:** TB ≥ 8,5, không màn < 8; không sửa tên / email ở Admin; thẻ chọn + xác nhận (màn 2, 9); bỏ 2 ô số màn Hôm nay; Thư viện "Xem thêm" sau 24 thẻ; người dùng tự chấm màn 2, 5, 9 sau khi chạy test.
 - Cách chụp, chấm lại, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt.
 - Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts` (nội dung có trong tài liệu trên), `.wrangler/e2e-0.12.39`, `e2e-0.12.40`, `xem-0.12.39`, `chup-0.12.41` (ở worktree `mo-phien-ccceb4`).
@@ -26,6 +26,7 @@
 6. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
+- Tự quyết `0.12.50` (16 mục).
 - Tự quyết `0.12.43`–`0.12.47` (`LICH-SU.md` "Đợt B–F"): 5 số phiên bản cho một lệnh; màn 3 chưa có "lesson lớp đã dạy chưa" (cần truy vấn); 6b không có set; màn 15 chỉ "Sao chép cả lớp"; 16A giữ chữ "Vào buổi"; …
 - Tự quyết `0.12.42`: đọc bài qua thư viện chung cả khi có "Của tôi"; không thêm "thử lại" ở `Teach`; test tràn không bắt chữ cắt "…".
 - Tự quyết `0.12.35`–`0.12.39`: tệp sản phẩm phải đăng nhập mới mở; Admin không có "Xóa tài khoản".
@@ -43,6 +44,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb`: đến `0.12.49` **đã gộp `main` cục bộ** (chưa test `0.12.48`, `0.12.49`), **chưa đẩy**.
+- Phiên 50, nhánh `claude/mo-phien-5392cb`: đến `0.12.49` **đã gộp `main` cục bộ**; `0.12.50` chưa gộp; **chưa đẩy**.
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

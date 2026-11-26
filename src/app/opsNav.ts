@@ -8,6 +8,8 @@ export interface NavItem {
   /** Mục đang mở: địa chỉ hiện tại khớp `href` hoặc bắt đầu bằng một trong các tiền tố này. */
   match?: string[];
   testId?: string;
+  /** Mục con: thụt một cấp dưới mục đứng trước. */
+  sub?: boolean;
 }
 export interface NavGroup {
   title: string;
@@ -27,11 +29,11 @@ export function navOf(me: Me, hash: string): NavGroup[] {
     out.push({
       title: 'Giảng dạy',
       items: [
-        { label: 'Hôm nay', href: '#/hom-nay', testId: 'nav-today' },
+        { label: 'Lịch dạy', href: '#/hom-nay', testId: 'nav-today' },
         { label: 'Lớp của tôi', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
         { label: 'Học sinh', href: '#/hoc-sinh', testId: 'nav-my-students' },
-        { label: 'Thư viện chung', href: '#/kho' },
-        { label: 'Của tôi (soạn bài)', href: '#/soan', testId: 'nav-mine' },
+        { label: 'Thư viện', href: '#/kho' },
+        { label: 'Của tôi', href: '#/soan', testId: 'nav-mine', sub: true },
       ],
     });
   const sc = opsSchoolOf(me, hash);
@@ -66,7 +68,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
       title: 'Học vụ',
       items: [
         { label: 'Chờ duyệt', href: '#/cho-duyet', testId: 'nav-review' },
-        { label: 'Thư viện chung', href: '#/kho' },
+        { label: 'Thư viện', href: '#/kho' },
         { label: 'Giáo trình', href: '#/giao-trinh' },
       ],
     });
@@ -79,12 +81,12 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Tài khoản người dùng', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
         { label: 'Nhật ký hệ thống', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
         { label: 'Chờ duyệt', href: '#/cho-duyet', testId: 'nav-review' },
-        { label: 'Thư viện chung', href: '#/kho' },
+        { label: 'Thư viện', href: '#/kho' },
         { label: 'Giáo trình', href: '#/giao-trinh' },
       ],
     });
   out.push({ title: 'Cá nhân', items: [{ label: 'Tài khoản', href: '#/tai-khoan' }] });
-  // Một mục xuất hiện ở hai vai (Thư viện chung) chỉ giữ lần đầu.
+  // Một mục xuất hiện ở hai vai (Thư viện) chỉ giữ lần đầu.
   const seen = new Set<string>();
   for (const g of out) {
     g.items = g.items.filter((i) => !seen.has(i.href) && !!seen.add(i.href));

@@ -70,12 +70,11 @@ for (const size of SIZES) {
       await expectNoSideScroll(page, '4 Trang lớp');
 
       await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[1].id}`);
+      await expect(page.getByTestId('tab-info')).toBeVisible();
+      await expectNoSideScroll(page, '5 Trang buổi · Thông tin');
+      await page.getByRole('tab', { name: 'Bài giảng' }).click();
       await expect(page.getByTestId('panel-items')).toBeVisible();
-      await expectNoSideScroll(page, '5 Chuẩn bị buổi');
-      // Cột phải nằm trọn trong ngăn (trước 0.12.42 bị cắt khoảng 50 px).
-      const panel = (await page.locator('.ops-drawer__panel').last().boundingBox())!;
-      const side = (await page.getByTestId('prep-side').boundingBox())!;
-      expect(side.x + side.width).toBeLessThanOrEqual(panel.x + panel.width);
+      await expectNoSideScroll(page, '5 Trang buổi · Bài giảng');
 
       await page.getByTestId('prep-add-curriculum').click();
       await expect(page.getByTestId('curriculum-box')).toBeVisible();
@@ -87,20 +86,23 @@ for (const size of SIZES) {
       await expectNoSideScroll(page, '6b Chọn từ Thư viện');
       await closeDrawer(page, 'resource-picker');
 
-      await page.getByTestId('prep-work-add').first().click();
+      await page.getByTestId('prep-work-add').click();
       await expect(page.getByTestId('work-box')).toBeVisible();
       await expectNoSideScroll(page, '6c Sản phẩm học sinh');
       await closeDrawer(page, 'work-box');
 
       await page.goto('/#/hom-nay');
-      await expect(page.getByTestId('today-hello')).toBeVisible();
-      await expectNoSideScroll(page, '14 Hôm nay');
+      await expect(page.getByTestId('week')).toBeVisible();
+      await expectNoSideScroll(page, '14 Lịch dạy');
 
       await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
       await page.getByTestId('panel-late').click();
       await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
-      await expect(page.getByTestId('session-after-page')).toBeVisible();
-      await expectNoSideScroll(page, '15 Sau buổi');
+      await expect(page.getByTestId('tab-activity')).toBeVisible();
+      await expectNoSideScroll(page, '15 Hoạt động');
+      await page.getByRole('tab', { name: 'Báo cáo' }).click();
+      await expect(page.getByTestId('tab-report')).toBeVisible();
+      await expectNoSideScroll(page, '15 Báo cáo');
     });
 
     test('Học vụ: màn 2, 3, 9', async ({ page }) => {

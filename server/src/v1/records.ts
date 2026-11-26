@@ -39,6 +39,11 @@ interface ScoreRow {
   score: number | null;
   max: number | null;
 }
+interface MarkRow {
+  student_id: string;
+  class_score: number | null;
+  hw_score: number | null;
+}
 interface NoteRow {
   id: string;
   student_id: string;
@@ -167,6 +172,12 @@ export const RECORD_H: Record<string, Handler> = {
           [one.id],
         )
       : [];
+    const given = one
+      ? await store.all<MarkRow>(
+          'SELECT student_id, class_score, hw_score FROM session_scores WHERE session_id = ?',
+          [one.id],
+        )
+      : [];
     const set = new Set(taught.map((s) => s.id));
     // Tiến độ từng nhánh: số buổi đã dạy theo lộ trình / số bài của nhánh; buổi chưa dạy còn bài / hết bài.
     const planned = plan.filter((s) => s.status === 'planned');
@@ -245,6 +256,8 @@ export const RECORD_H: Record<string, Handler> = {
                 attAt: a?.at ?? null,
                 hw: h ? { state: h.state, score: h.score, note: h.note } : null,
                 score: sc ? { score: sc.score, max: sc.max } : null,
+                classScore: given.find((x) => x.student_id === r.id)?.class_score ?? null,
+                homeworkScore: given.find((x) => x.student_id === r.id)?.hw_score ?? null,
                 comment: comments.find((x) => x.student_id === r.id)?.text ?? null,
               };
             }),
@@ -326,6 +339,25 @@ export const RECORD_H: Record<string, Handler> = {
         sql: 'INSERT OR REPLACE INTO exam_scores (session_id, student_id, score, max) VALUES (?, ?, ?, ?)',
         params: [s.id, id, score, max],
       });
+    }
+    // Điểm trên lớp, điểm bài về nhà (thang 10). Chỉ ô được gửi mới đổi; `null` là xóa ô.
+    for (const r of readRows(c.body.marks)) {
+      const id = who(r);
+      for (const [key, col] of [
+        ['classScore', 'class_score'],
+        ['homeworkScore', 'hw_score'],
+      ] as const) {
+        if (r[key] === undefined) continue;
+        const v = r[key] === null || r[key] === '' ? null : Number(r[key]);
+        if (v !== null && (!Number.isFinite(v) || v < 0 || v > 10))
+          throw fail(400, 'score', 'Điểm phải từ 0 tới 10.');
+        stmts.push({
+          sql: `INSERT INTO session_scores (session_id, student_id, ${col}, by, at) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (session_id, student_id) DO UPDATE SET ${col} = excluded.${col},
+                by = excluded.by, at = excluded.at`,
+          params: [s.id, id, v, c.user!.id, now()],
+        });
+      }
     }
     // Nhận xét ngắn của từng em trong buổi (chữ trống là bỏ).
     for (const r of readRows(c.body.comments)) {

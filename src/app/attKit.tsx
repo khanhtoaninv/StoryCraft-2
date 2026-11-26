@@ -1,4 +1,4 @@
-// Ô ghi sổ dùng chung giữa ngăn buổi (đang dạy) và trang Sau buổi: ba biểu tượng điểm danh, chú giải, nút chọn
+// Ô ghi sổ dùng chung ở tab Hoạt động của Trang buổi: ba biểu tượng điểm danh, chú giải, nút chọn
 // một trong vài giá trị.
 import { ATT_NAME, type AttState, type Tone } from './OpsKit';
 

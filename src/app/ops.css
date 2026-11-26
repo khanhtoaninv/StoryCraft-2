@@ -892,23 +892,6 @@ a.acc-sumcard:hover {
   align-items: start;
   min-width: 0;
 }
-.prep__main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ui-space-3);
-  min-width: 0;
-}
-.prep__main > * {
-  min-width: 0;
-}
-.prep__side {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ui-space-2);
-  min-width: 0;
-  position: sticky;
-  top: 0;
-}
 .prep .ops-list > li > :first-child {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -920,22 +903,6 @@ a.acc-sumcard:hover {
 .prep .ops-list > li.prep-lesson {
   flex-direction: column;
   align-items: stretch;
-}
-.prep-set > li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-1) var(--ui-space-2);
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-}
-.prep-grip {
-  cursor: grab;
-  color: var(--ui-textMuted);
-  user-select: none;
-}
-.prep-set {
-  padding-left: var(--ui-space-4);
 }
 @media (max-width: 860px) {
   .prep {
@@ -1392,98 +1359,10 @@ button.brief-card:hover {
   padding: var(--ui-space-1) 0;
   background: var(--ui-bg);
 }
-.prep-modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  padding: 2px;
-  background: var(--ui-surfaceHover);
-  border-radius: var(--ui-radius-pill);
-}
-.prep-modes button {
-  height: var(--ui-ctlH);
-  font: inherit;
-  font-size: var(--ui-size-sm);
-  color: var(--ui-textMuted);
-  background: none;
-  border: 0;
-  border-radius: var(--ui-radius-pill);
-  cursor: pointer;
-}
-.prep-modes button[aria-pressed='true'] {
-  font-weight: 600;
-  color: var(--ui-onPrimary);
-  background: var(--ui-primary);
-}
-.prep-modes button:disabled {
-  cursor: default;
-}
-.prep-strip {
-  margin: 0;
-  padding: var(--ui-space-2) var(--ui-space-3);
-  background: var(--ui-warningSoft);
-  border-radius: var(--ui-radius-md);
-}
-.prep-part2 {
-  margin: 0;
-}
-.prep-plan {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-}
-.prep-set {
-  margin-left: var(--ui-space-4);
-  padding-left: var(--ui-space-3);
-  list-style: none;
-  border-left: 2px solid var(--ui-border);
-}
-.prep-flags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-1);
-  margin-left: var(--ui-space-2);
-}
 .prep-chip {
   display: inline-flex;
   gap: var(--ui-space-1);
   align-items: center;
-}
-.prep-unit-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  margin: 0;
-  padding: 0;
-  font-size: var(--ui-size-sm);
-  list-style: none;
-}
-.prep-unit-list li {
-  display: flex;
-  gap: var(--ui-space-2);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--ui-space-1) var(--ui-space-2);
-  border-radius: var(--ui-radius-sm);
-}
-.prep-unit-list li[aria-current='true'] {
-  font-weight: 600;
-  background: var(--ui-selection);
-}
-.prep-unit-list li > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.prep-live {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  padding: var(--ui-space-2) var(--ui-space-3);
-  font-size: var(--ui-size-sm);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
 }
 .pickbox,
 .work-box {
@@ -1571,11 +1450,6 @@ button.brief-card:hover {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.after-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-gap);
-}
 .after-taught {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1600,12 +1474,6 @@ button.brief-card:hover {
 }
 .after-table .ops-nowrap {
   max-width: 160px;
-}
-.after-send {
-  display: flex;
-  gap: var(--ui-space-1);
-  align-items: center;
-  white-space: nowrap;
 }
 /* Có mặt: dấu tích trong vòng xanh. */
 .att-icon--present::after {
@@ -1722,28 +1590,6 @@ button.brief-card:hover {
 .sched-form .ui-input {
   width: 100%;
   min-width: 0;
-}
-.today-hello {
-  margin: 0;
-  font-size: var(--ui-size-md);
-}
-.today-quick {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ui-gap);
-}
-.acc a.today-quick__item {
-  gap: var(--ui-space-1);
-  color: inherit;
-  text-decoration: none;
-}
-.acc a.today-quick__item:hover {
-  background: var(--ui-surfaceHover);
-}
-@media (max-width: 760px) {
-  .today-quick {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* 0.12.43 (đợt B): danh sách trong ngăn, hộp và thẻ không có dấu đầu dòng; mỗi mục một hàng có đường kẻ, tên
@@ -2132,112 +1978,8 @@ button.brief-card:hover {
   overflow-wrap: anywhere;
 }
 /* Màn 5: Phần 1 ba ô; tiến độ Unit là danh sách có chấm trạng thái, chữ xuống dòng không cắt. */
-.prep-boxes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ui-space-2);
-}
-.prep-box {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: var(--ui-space-2) var(--ui-space-3);
-  font-size: var(--ui-size-sm);
-  overflow-wrap: anywhere;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-surface);
-}
-.prep-box--warn {
-  background: var(--ui-warningSoft);
-}
-@media (max-width: 1100px) {
-  .prep-boxes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.prep-classlink {
-  align-self: flex-start;
-}
-.prep-unit-list li {
-  justify-content: flex-start;
-  align-items: flex-start;
-}
-.prep-unit-list li > span.prep-unit-list__name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.prep-unit-list__st {
-  flex: none;
-  color: var(--ui-textMuted);
-  font-size: var(--ui-size-xs);
-  white-space: nowrap;
-}
-.prep-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--ui-border);
-}
-.prep-dot[data-tone='ok'] {
-  background: var(--ui-ok);
-}
-.prep-dot[data-tone='warn'] {
-  background: var(--ui-warning);
-}
-.prep-dot[data-tone='info'] {
-  background: var(--ui-accent);
-}
 /* Màn 14: hai cột (trái buổi hôm nay + lịch tuần, phải việc tồn + lối vào nhanh). */
-.today-two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: var(--ui-gap);
-  align-items: start;
-}
-.today-two__main,
-.today-two__side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-gap);
-  min-width: 0;
-}
-.today-two__side .today-quick {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.today-sessions > li {
-  display: block;
-}
-@media (max-width: 1100px) {
-  .today-two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 /* Màn 15: hai cột (trái học sinh, phải báo cáo buổi). */
-.after-page.after-two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: start;
-}
-.after-two__main,
-.after-two__side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-gap);
-  min-width: 0;
-}
-.after-two__side {
-  order: 2;
-}
-.after-two .after-taught {
-  grid-template-columns: minmax(0, 1fr);
-}
 .after-who {
   min-width: 160px;
 }
@@ -2247,19 +1989,6 @@ button.brief-card:hover {
 .after-who .ui-input {
   width: 100%;
   min-width: 0;
-}
-.after-parents {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  align-items: flex-start;
-  padding-top: var(--ui-space-2);
-  border-top: 1px solid var(--ui-border);
-}
-@media (max-width: 1000px) {
-  .after-page.after-two {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 /* Nút điểm danh chưa chọn: viền xám rỗng (không trông như đã chọn); đã chọn mới tô màu. */
 .att-icons .att-icon:not([aria-pressed='true']) {
@@ -2371,4 +2100,342 @@ button.brief-card:hover {
 }
 .ops-wrap {
   overflow-wrap: anywhere;
+}
+
+/* Lịch dạy và Trang buổi. */
+.acc .ops-nav__item--sub {
+  margin-left: var(--ui-space-4);
+}
+.pre-line {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.today-backlog > li {
+  flex-wrap: wrap;
+}
+.cal-view {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+}
+.cal-view button {
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.cal-view button[aria-pressed='true'] {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+}
+.cal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 168px;
+  margin-bottom: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+  font-size: 12px;
+  overflow: hidden;
+}
+.cal-card > * {
+  flex: none;
+  min-width: 0;
+}
+.cal-card__lesson {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.cal-card__sub {
+  color: var(--ui-textMuted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-card__state {
+  font-weight: 600;
+}
+.cal-card .ui-btn {
+  justify-content: center;
+  margin-top: auto;
+}
+.cal-card[data-state='cancelled'] {
+  opacity: 0.6;
+}
+.cal-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+}
+.cal-month__head {
+  color: var(--ui-textMuted);
+  font-size: 12px;
+  text-align: center;
+}
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 88px;
+  padding: var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  min-width: 0;
+}
+.cal-cell--out {
+  opacity: 0.55;
+}
+.cal-cell--today {
+  border-color: var(--ui-primary);
+}
+.cal-cell__n {
+  font-size: 12px;
+}
+.acc a.cal-chip {
+  padding: 2px var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acc a.cal-chip[data-state='todo'] {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+}
+.acc a.cal-chip[data-state='cancelled'] {
+  text-decoration: line-through;
+}
+@media (max-width: 900px) {
+  .cal-card {
+    height: auto;
+  }
+}
+[data-testid='session-panel'] .ops-drawer__panel {
+  width: min(980px, 100%);
+}
+.sb-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+.sb-head__plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sb-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+.sb-tab > * {
+  min-width: 0;
+}
+.sb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: flex-end;
+}
+.sb-row > .ops-field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.sb-row--lesson > .ops-field {
+  flex-basis: 140px;
+}
+.sb-count {
+  flex: none;
+  min-height: var(--ui-rowH);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+.sb-lesson {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.sb-fold {
+  display: inline-flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+  min-height: var(--ui-rowH);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sb-tab .ops-list > li.sb-item {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.sb-grip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: var(--ui-rowH);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-textMuted);
+  cursor: grab;
+}
+.sb-kind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.sb-item__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sb-hw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  align-items: center;
+}
+.mention-list {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  margin: 0;
+  padding: var(--ui-space-1);
+  border: 1px solid var(--ui-borderStrong);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  list-style: none;
+  overflow-y: auto;
+}
+.mention-list button {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+  width: 100%;
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mention-list button:hover,
+.mention-list button:focus-visible {
+  background: var(--ui-surfaceHover);
+}
+.mention-area {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.mention-chip {
+  display: inline-flex;
+  gap: var(--ui-space-1);
+  align-items: center;
+}
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-2);
+}
+.plan-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  align-items: center;
+}
+.plan-box.ui-input {
+  display: block;
+  height: auto;
+  min-height: 160px;
+  padding: var(--ui-space-3);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.plan-box:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ui-textMuted);
+}
+.plan-box img,
+.plan-box video {
+  max-width: 100%;
+  height: auto;
+}
+.plan-box audio {
+  display: block;
+  max-width: 100%;
+}
+.plan-box ul {
+  list-style: disc;
+  padding-left: var(--ui-space-4);
+}
+.plan-box ol {
+  list-style: decimal;
+  padding-left: var(--ui-space-4);
+}
+.plan-box .mention {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 6px 0 2px;
+  border-radius: 999px;
+  background: var(--ui-surfaceAlt);
+  white-space: nowrap;
+}
+.plan-box .mention::before {
+  content: attr(data-initials);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-size: 9px;
+  font-weight: 600;
+}
+.gt-info-fields {
+  display: grid;
+  gap: var(--ui-space-2);
 }
