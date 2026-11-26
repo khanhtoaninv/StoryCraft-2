@@ -46,6 +46,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb`: A–F **đã gộp `main` cục bộ** (8 ca đỏ), **chưa đẩy**; `0.12.48`, `0.12.49` chỉ ở nhánh phiên.
+- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb`: đến `0.12.49` **đã gộp `main` cục bộ** (chưa test `0.12.48`, `0.12.49`), **chưa đẩy**.
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

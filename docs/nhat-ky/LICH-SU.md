@@ -2813,3 +2813,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 
 - 26/11/2026 (phiên 50) `0.12.48` · đợt bù: sửa tải lại `#/thu-vien/<id>` ra màn thử máy chủ; sửa 2 ca test mới sai; `libUsage` giảm còn một truy vấn cho trường không dùng mục. Chưa chạy test.
 - 26/11/2026 (phiên 50) `0.12.49` · sửa lỗi lăn chuột không xuống được cuối trang ở màn vận hành và màn học sinh (`base.css` khóa cuộn trang); thêm `m12-cuon-trang.spec.ts`. Chưa chạy test.
+- 26/11/2026 · `0.12.49` · gộp `main` cục bộ theo lệnh người dùng, khi `0.12.48` và `0.12.49` chưa chạy test (lượt test `0.12.47` còn 8 ca đỏ); chưa đẩy.
