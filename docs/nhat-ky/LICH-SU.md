@@ -22,7 +22,15 @@ Người dùng góp ý (kèm ảnh màn Thư viện của giáo viên):
 
 Nhận thấy thêm: loại "Hình ảnh" chưa có trong thư viện (cần đổi máy chủ); dấu "⋯" trên thẻ gần như không thấy (nhìn như nút trống).
 
-Đề nghị sửa đặc tả (khi duyệt): §11.6 (bỏ hàng lọc chế độ hiển thị, thêm loại Hình ảnh, "+ Tạo mới"); §11.5 (Giáo trình hiện thêm trong Thư viện để xem, Học vụ vẫn quản ở Kho giáo trình); §11.3 (gắn lesson khi duyệt, quy tắc khóa lại).
+Người dùng trả lời (26/11):
+1. Trước mắt không cần Học vụ duyệt: giáo viên tải lên để tự dùng hoặc cho đồng nghiệp dùng chung. Cần quản lý bằng tag: bấm tag trên thẻ (hoặc nơi khác) ra loạt tài nguyên cùng tag.
+2. Đồng ý. Giáo trình về bản chất là tập tài nguyên tổ chức theo tag lesson cho đơn giản; xin phương án tối ưu.
+3. Đồng ý (giữ HTML). 4. Đồng ý (làm bản phác trước).
+
+Phương án tag đề xuất (chờ duyệt): tag tự do (`#animals`) do chủ bài gõ, gợi ý tag đã có; tag lesson (`OW-1-1-1`) và tag Unit **tự suy ra từ set của giáo trình**, không gõ tay (giữ được thứ tự, bài chính, mục tiêu, "Buổi n/m"; không phải đổi dữ liệu giáo trình). Bấm tag là lọc; nhiều tag là lọc đồng thời. Khóa: bấm chia sẻ có hỏi; khóa lại khi lớp khác đang dùng thì hỏi kèm số lớp.
+Bản phác: https://claude.ai/artifact/ANJQSi4yxivibeBtPxqDu3 (riêng tư, chưa chạy thử). Tạm vẽ: Bài app cũng không cần duyệt; "đồng nghiệp" là mọi giáo viên (**cần xác nhận cả hai**).
+
+Đề nghị sửa đặc tả (khi duyệt; thêm: tag, tạm bỏ duyệt): §11.6 (bỏ hàng lọc chế độ hiển thị, thêm loại Hình ảnh, "+ Tạo mới"); §11.5 (Giáo trình hiện thêm trong Thư viện để xem, Học vụ vẫn quản ở Kho giáo trình); §11.3 (gắn lesson khi duyệt, quy tắc khóa lại).
 
 ## Test mức 2 của 0.12.50 (phiên 50, 26/11/2026; lệnh "test mức 2"; không đổi mã)
 
@@ -2887,3 +2895,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · gộp `main` cục bộ theo lệnh, khi test mức 2 chưa xong (đơn vị 811/814, máy chủ 140/140, trình duyệt đang chạy); chưa đẩy.
 - 26/11/2026 (phiên 50) `0.12.50` · test mức 2: đơn vị 811/814, máy chủ 140/140, trình duyệt 77 đạt, 10 đỏ, 4 bỏ qua; chờ lệnh "code".
 - 26/11/2026 (phiên 50) `0.12.50` · ghi góp ý trang Thư viện và đề xuất (chưa duyệt, chưa code).
+- 26/11/2026 (phiên 50) `0.12.50` · ghi trả lời về trang Thư viện, đăng bản phác riêng tư; chưa code.

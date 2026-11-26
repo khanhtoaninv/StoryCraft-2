@@ -35,7 +35,7 @@
 - Ảnh phác 14 màn mốc 12: `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`.
 
 ## Thảo luận chưa chốt
-- Trang Thư viện (26/11): chờ chốt 4 điểm; `LICH-SU.md` "Thảo luận: trang Thư viện".
+- Trang Thư viện (26/11): đã có bản phác, chờ duyệt; `LICH-SU.md` "Thảo luận: trang Thư viện".
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng.
 - Hạn giữ bản sao lưu (đang mãi); khôi phục cả `sys`.
