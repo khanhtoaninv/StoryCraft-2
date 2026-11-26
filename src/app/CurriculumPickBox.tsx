@@ -1,10 +1,12 @@
-// Hộp "Chọn từ giáo trình" (màn 6a bản phác): cột trái chuyển nhóm; chọn giáo trình của lớp, tìm lesson trong
-// danh sách có nhãn trạng thái; chọn lesson thì hiện set với ô tick và nhãn chưa chiếu / đã chiếu / để buổi
-// sau; chân hộp đếm số mục đã chọn.
+// Hộp "Chọn từ giáo trình" (màn 6a bản phác; 0.12.45 dùng khung chung `PickFrame`): tiêu đề nêu buổi và Unit;
+// cột trái chuyển nhóm; chọn giáo trình của lớp, tìm lesson trong danh sách có nhãn trạng thái. Mở sẵn lesson
+// gợi ý (đang dạy dở, không thì lesson đầu chưa dạy) và tick sẵn mục chưa chiếu; set mở ngay dưới lesson, mỗi
+// mục một dòng có nhãn trạng thái theo lịch sử buổi. Chân hộp đếm số mục; chọn 0 mục thì nút Thêm tắt.
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
-import type { Curriculum } from '../core/serverLib';
-import { Badge, dateText, Drawer } from './OpsKit';
+import { KIND_NAME, type Curriculum } from '../core/serverLib';
+import { Badge, dateText } from './OpsKit';
+import { PickFrame, type PickGroup } from './PickFrame';
 import type { Picked } from './ResourcePicker';
 
 export interface LessonHistory {
@@ -22,6 +24,20 @@ export function lessonStatus(h: LessonHistory | null, ref: string) {
   return { text: 'Chưa dạy', tone: 'muted' as const };
 }
 
+/**
+ * Trạng thái một mục của set theo lịch sử buổi: đã chiếu (có ngày), hoặc lesson đã dạy xong / đang dạy dở (mục
+ * chưa ghi chiếu nhưng lesson đã dạy: không ghi "Chưa chiếu" nữa), hoặc chưa chiếu.
+ */
+export function setItemStatus(h: LessonHistory | null, lessonRef: string, ref: string) {
+  const at = h?.shownAt[ref];
+  if (at) return { text: `Đã chiếu ${dateText(at)}`, tone: 'ok' as const, fresh: false };
+  if (h?.doneRefs.includes(lessonRef))
+    return { text: 'Lesson đã dạy', tone: 'ok' as const, fresh: false };
+  if (h?.taughtRefs.includes(lessonRef))
+    return { text: 'Lesson dạy dở', tone: 'warn' as const, fresh: true };
+  return { text: 'Chưa chiếu', tone: 'muted' as const, fresh: true };
+}
+
 const norm = (t: string) =>
   t.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
@@ -30,25 +46,33 @@ export function CurriculumPickBox({
   sid,
   cid,
   history,
+  session,
+  inSession,
   onClose,
-  onSwitchLibrary,
+  onGroup,
   onAdd,
 }: {
   cur: Curriculum[];
   sid: string;
   cid: string;
   history: LessonHistory | null;
+  /** Dòng phụ tiêu đề: buổi nào, Unit nào. */
+  session?: string;
+  /** Lesson đã có trong buổi (không đếm thêm lần nữa). */
+  inSession: string[];
   onClose: () => void;
-  onSwitchLibrary: () => void;
+  onGroup: (g: PickGroup) => void;
   onAdd: (lessonRef: string, branch: string, picked: Picked[]) => Promise<void>;
 }) {
   const [branches, setBranches] = useState<
     { id: string; curriculumId: string; name: string }[] | null
   >(null);
   const [bid, setBid] = useState('');
-  const [ref, setRef] = useState('');
+  // `null`: chưa chọn tay, dùng lesson gợi ý; `''`: đã thu hết.
+  const [chosenRef, setRef] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [tick, setTick] = useState<string[]>([]);
+  // `null`: tick mặc định (mục chưa chiếu của lesson đang mở).
+  const [ticked, setTick] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void api<{ branches: { id: string; curriculumId: string; name: string }[] }>(
@@ -69,6 +93,24 @@ export function CurriculumPickBox({
       unit: u.name,
     })),
   );
+  // Lesson gợi ý: đang dạy dở, không thì lesson đầu chưa dạy.
+  const suggested =
+    lessons.find(
+      (l) => history?.taughtRefs.includes(l.ref) && !history.doneRefs.includes(l.ref),
+    ) ??
+    lessons.find((l) => !history?.taughtRefs.includes(l.ref)) ??
+    null;
+  const ref = chosenRef ?? (history ? (suggested?.ref ?? '') : '');
+  // Tick sẵn các mục chưa chiếu của set.
+  const tick =
+    ticked ??
+    (lessons.find((x) => x.ref === ref)?.set ?? [])
+      .filter((x) => setItemStatus(history, ref, x.ref).fresh)
+      .map((x) => x.ref);
+  const pickLesson = (r: string) => {
+    setRef(r);
+    setTick(null);
+  };
   const needle = norm(q.trim());
   const shown = lessons.filter(
     (l) => !needle || norm(`${l.code} ${l.title} ${l.unit}`).includes(needle),
@@ -86,6 +128,9 @@ export function CurriculumPickBox({
           itemKind: it.kind,
         }) as Picked,
     );
+  // Lesson chưa có trong buổi cũng là một mục (bài chính); lesson đã có chỉ đếm mục set mới tick.
+  const lessonNew = !!open && !inSession.includes(open.ref);
+  const count = picked.length + (lessonNew ? 1 : 0);
   const add = async () => {
     setBusy(true);
     await onAdd(ref, bid, picked);
@@ -93,136 +138,124 @@ export function CurriculumPickBox({
     onClose();
   };
   return (
-    <Drawer title="Chọn từ giáo trình" onClose={onClose} testId="curriculum-box" wide>
-      <div className="pickbox">
-        <nav className="pickbox__groups" aria-label="Nhóm nội dung">
-          <button type="button" className="gt-node" aria-current="true">
-            Giáo trình
-          </button>
+    <PickFrame
+      title="Chọn từ giáo trình"
+      session={session}
+      group="curriculum"
+      onGroup={onGroup}
+      testId="curriculum-box"
+      onClose={onClose}
+      foot={
+        <>
+          <span>
+            <span data-testid="curriculum-box-count">Đã chọn {count} mục</span>
+            <span className="acc-muted">
+              {' '}
+              · chỉ thêm con trỏ tới tài nguyên, không sao chép
+            </span>
+          </span>
           <button
             type="button"
-            className="gt-node"
-            data-testid="pickbox-to-library"
-            onClick={onSwitchLibrary}
+            className="ui-btn ui-btn--primary"
+            disabled={!ref || busy || count === 0}
+            data-testid="curriculum-box-add"
+            onClick={() => void add()}
           >
-            Thư viện
+            Thêm {count || ''} mục vào buổi
           </button>
-        </nav>
-        <div className="pickbox__main">
-          {branches && branches.length === 0 && (
-            <p className="acc-muted">Lớp chưa được gán giáo trình. Vận hành gán ở Cài đặt lớp.</p>
-          )}
-          {(branches?.length ?? 0) > 1 && (
-            <div className="ops-tabs" role="group" aria-label="Giáo trình đã gán cho lớp">
-              {branches!.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  className="ops-tab"
-                  aria-pressed={b.id === bid}
-                  aria-selected={b.id === bid}
-                  onClick={() => {
-                    setBid(b.id);
-                    setRef('');
-                    setTick([]);
-                  }}
-                >
-                  {b.name}
-                </button>
-              ))}
-            </div>
-          )}
-          <input
-            className="ui-input"
-            type="search"
-            placeholder="Tìm lesson theo mã, tên, unit…"
-            aria-label="Tìm lesson"
-            data-testid="curriculum-box-search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <div className="pickbox__two">
-            <ul className="pickbox__lessons">
-              {shown.map((l) => {
-                const st = lessonStatus(history, l.ref);
-                return (
-                  <li key={l.ref}>
-                    <button
-                      type="button"
-                      className="gt-node"
-                      aria-current={l.ref === ref ? 'true' : undefined}
-                      data-testid="curriculum-box-lesson"
-                      title={`${l.code} · ${l.title} (${l.unit})`}
-                      onClick={() => {
-                        setRef(l.ref);
-                        setTick([]);
-                      }}
-                    >
-                      <span className="gt-node__code">{l.code}</span>
-                      <span className="gt-node__name">{l.title}</span>
-                      <Badge tone={st.tone}>{st.text}</Badge>
-                    </button>
-                  </li>
-                );
-              })}
-              {c && !shown.length && <li className="acc-muted">Không có lesson khớp.</li>}
-            </ul>
-            <div className="pickbox__set" data-testid="curriculum-box-set">
-              {!open && <p className="acc-muted">Chọn một lesson để xem tài nguyên trong set.</p>}
-              {open && (
-                <>
-                  <h3 className="acc-h3">
-                    {open.code} · {open.title}
-                  </h3>
-                  <ul className="ops-list">
-                    {open.set.map((x) => {
-                      const on = tick.includes(x.ref);
-                      const at = history?.shownAt[x.ref];
-                      return (
-                        <li key={x.ref}>
-                          <label className="enroll-pick">
-                            <input
-                              type="checkbox"
-                              checked={on}
-                              onChange={() =>
-                                setTick(on ? tick.filter((y) => y !== x.ref) : [...tick, x.ref])
-                              }
-                            />
-                            <span className="enroll-pick__name">
-                              {c?.items[x.ref]?.title ?? 'Thiếu bài'}
-                            </span>
-                            {at ? (
-                              <Badge tone="ok">Đã chiếu ở buổi {dateText(at)}</Badge>
-                            ) : (
-                              <Badge>Chưa chiếu</Badge>
-                            )}
-                            {!on && <Badge tone="info">Để buổi sau</Badge>}
-                          </label>
-                        </li>
-                      );
-                    })}
-                    {!open.set.length && (
-                      <li className="acc-muted">Lesson đứng một mình (không có set).</li>
-                    )}
-                  </ul>
-                </>
-              )}
-            </div>
-          </div>
+        </>
+      }
+    >
+      {branches && branches.length === 0 && (
+        <p className="acc-muted">Lớp chưa được gán giáo trình. Vận hành gán ở Cài đặt lớp.</p>
+      )}
+      {(branches?.length ?? 0) > 1 && (
+        <div className="ops-tabs" role="group" aria-label="Giáo trình đã gán cho lớp">
+          {branches!.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              className="ops-tab"
+              aria-pressed={b.id === bid}
+              aria-selected={b.id === bid}
+              onClick={() => {
+                setBid(b.id);
+                setRef(null);
+                setTick(null);
+              }}
+            >
+              {b.name}
+            </button>
+          ))}
         </div>
-      </div>
-      <div className="pickbox__foot">
-        <span data-testid="curriculum-box-count">Đã chọn {picked.length} mục</span>
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          disabled={!ref || busy}
-          data-testid="curriculum-box-add"
-          onClick={() => void add()}
-        >
-          Thêm vào buổi
-        </button>
-      </div>
-    </Drawer>
+      )}
+      <input
+        className="ui-input"
+        type="search"
+        placeholder="Tìm lesson theo mã, tên, unit…"
+        aria-label="Tìm lesson"
+        data-testid="curriculum-box-search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      <ul className="pickbox__lessons" data-testid="curriculum-box-set">
+        {shown.map((l) => {
+          const st = lessonStatus(history, l.ref);
+          const isOpen = l.ref === ref;
+          return (
+            <li key={l.ref} className="pickbox__lesson">
+              <button
+                type="button"
+                className="gt-node"
+                aria-current={isOpen ? 'true' : undefined}
+                aria-expanded={isOpen}
+                data-testid="curriculum-box-lesson"
+                title={`${l.code} · ${l.title} (${l.unit})`}
+                onClick={() => (isOpen ? setRef('') : pickLesson(l.ref))}
+              >
+                <span className="gt-node__code">{l.code}</span>
+                <span className="gt-node__name">{l.title}</span>
+                {suggested?.ref === l.ref && <Badge tone="info">Gợi ý</Badge>}
+                <Badge tone={st.tone}>{st.text}</Badge>
+                <span className="acc-muted pickbox__n">
+                  {l.set.length ? `set ${l.set.length}` : 'một mình'}
+                </span>
+              </button>
+              {isOpen && (
+                <ul className="pickbox__setlist" data-testid="curriculum-box-items">
+                  {l.set.map((x) => {
+                    const on = tick.includes(x.ref);
+                    const it = c?.items[x.ref];
+                    const s = setItemStatus(history, l.ref, x.ref);
+                    return (
+                      <li key={x.ref}>
+                        <label className="pickbox__item">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            disabled={!it}
+                            onChange={() =>
+                              setTick(on ? tick.filter((y) => y !== x.ref) : [...tick, x.ref])
+                            }
+                          />
+                          <span className="pickbox__item-name">{it?.title ?? 'Thiếu bài'}</span>
+                          {it && <Badge>{KIND_NAME[it.kind]}</Badge>}
+                          <Badge tone={s.tone}>{s.text}</Badge>
+                          {!on && <Badge tone="info">Để buổi sau</Badge>}
+                        </label>
+                      </li>
+                    );
+                  })}
+                  {!l.set.length && (
+                    <li className="acc-muted">Lesson đứng một mình (không có set).</li>
+                  )}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+        {c && !shown.length && <li className="acc-muted">Không có lesson khớp.</li>}
+      </ul>
+    </PickFrame>
   );
 }

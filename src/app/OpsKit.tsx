@@ -342,12 +342,15 @@ export function Drawer({
   children,
   testId,
   wide,
+  label,
 }: {
   title: ReactNode;
   onClose: () => void;
   children: ReactNode;
   testId?: string;
   wide?: boolean;
+  /** Tên cho trình đọc màn khi `title` không phải chữ thuần. */
+  label?: string;
 }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -364,7 +367,7 @@ export function Drawer({
         className={`ops-drawer__panel${wide ? ' ops-drawer__panel--wide' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === 'string' ? title : undefined}
+        aria-label={label ?? (typeof title === 'string' ? title : undefined)}
         data-testid={testId}
       >
         <header className="ops-drawer__head">

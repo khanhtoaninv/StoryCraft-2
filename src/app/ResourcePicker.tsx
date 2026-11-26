@@ -1,14 +1,24 @@
 // Bộ chọn chung (S1b phiên 47; SPEC 3.1): một thành phần cho mọi nơi cần chọn bài / tài nguyên. Nguồn:
 // Thư viện chung · Của tôi · Của lớp · Link. Tìm theo tên; lọc loại, khối, chủ đề; xem trước bên phải; chọn
 // nhiều. Dùng ở thẻ buổi (giáo viên) và giáo trình (Học vụ).
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+// 0.12.45 (màn 6b): khung chung `PickFrame` với 6a (cột nhóm trái, tiêu đề nêu buổi khi mở từ Chuẩn bị buổi);
+// mỗi hàng có dòng phụ (loại · chủ bài · chế độ), bấm hàng để xem trước; tab "Của tôi" tải tệp lên / dán link.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
-import { KIND_NAME, type ItemKind, type KhoItem, type MyItem } from '../core/serverLib';
+import {
+  KIND_NAME,
+  VISIBILITY_NAME,
+  type ItemKind,
+  type KhoItem,
+  type MyItem,
+} from '../core/serverLib';
 import { okUrl } from '../core/workMatch';
 import { toast } from '../ui/overlay';
 import { libApi } from './ctx';
 import { teach, viewItem } from './KhoBai';
-import { Badge, Drawer, Empty } from './OpsKit';
+import { kindOfFile, uploadFileItem } from './MyFiles';
+import { Badge, Empty } from './OpsKit';
+import { PickFrame, type PickGroup } from './PickFrame';
 
 export type PickSource = 'library' | 'mine' | 'class' | 'link';
 export interface Picked {
@@ -57,9 +67,15 @@ export function ResourcePicker({
   onPick,
   onClose,
   header,
+  session,
+  onGroup,
 }: {
-  /** Phần đầu hộp (chuyển sang nhóm Giáo trình). */
+  /** Phần đầu hộp (thêm trên thanh nguồn). */
   header?: ReactNode;
+  /** Buổi đang chuẩn bị (dòng phụ tiêu đề). */
+  session?: string;
+  /** Có thì hiện cột nhóm Giáo trình / Thư viện / Sản phẩm học sinh (Chuẩn bị buổi). */
+  onGroup?: (g: PickGroup) => void;
   title?: string;
   sources: PickSource[];
   /** Trường, lớp (nguồn "Của lớp"). */
@@ -83,6 +99,7 @@ export function ResourcePicker({
   const [focus, setFocus] = useState<Row | null>(null);
   const [link, setLink] = useState({ title: '', url: '' });
   const [busy, setBusy] = useState(false);
+  const upload = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const L = libApi();
@@ -111,7 +128,15 @@ export function ResourcePicker({
           key: `l:${it.id}`,
           source: 'library' as const,
           picked: toPicked(it.id, it.kind, it.title),
-          sub: [KIND_NAME[it.kind], it.grade, it.topic].filter(Boolean).join(' · '),
+          sub: [
+            KIND_NAME[it.kind],
+            it.ownerName,
+            it.visibility ? VISIBILITY_NAME[it.visibility] : null,
+            it.grade,
+            it.topic,
+          ]
+            .filter(Boolean)
+            .join(' · '),
           info: it,
           open: () =>
             it.kind === 'course' || it.kind === 'storyline' ? teach(it) : void viewItem(it.id),
@@ -123,7 +148,7 @@ export function ResourcePicker({
           key: `m:${it.id}`,
           source: 'mine' as const,
           picked: toPicked(it.id, it.kind, it.title),
-          sub: KIND_NAME[it.kind],
+          sub: [KIND_NAME[it.kind], VISIBILITY_NAME[it.visibility ?? 'private']].join(' · '),
           open: () =>
             it.kind === 'course' || it.kind === 'storyline' ? teach(it) : void viewItem(it.id),
         }));
@@ -163,6 +188,31 @@ export function ResourcePicker({
     setChosen((c) => (multi ? [...c, r] : [r]));
     setLink({ title: '', url: '' });
   };
+  /** Tải tệp vào Của tôi (Riêng tư) rồi đưa vào danh sách chọn. */
+  const uploadMine = async (f: File) => {
+    const L = libApi();
+    const k = kindOfFile(f);
+    if (!L) return;
+    if (!k) return toast('Chỉ nhận PDF, video, audio, HTML.', 'warn');
+    setBusy(true);
+    try {
+      const it = await uploadFileItem(L, f, k);
+      toast(`Đã tải "${f.name}" vào Của tôi.`);
+      const r: Row = {
+        key: `m:${it.id}`,
+        source: 'mine',
+        picked: toPicked(it.id, it.kind, it.title),
+        sub: KIND_NAME[it.kind],
+      };
+      setChosen((c) => (multi ? [...c, r] : [r]));
+      setFocus(r);
+      setMine(null);
+    } catch (e) {
+      toast(`Không tải được: ${(e as Error).message}`, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
   const done = async () => {
     if (!chosen.length) return;
     setBusy(true);
@@ -179,7 +229,33 @@ export function ResourcePicker({
     (src === 'class' && files === null);
 
   return (
-    <Drawer title={title} onClose={onClose} testId="resource-picker" wide>
+    <PickFrame
+      title={title}
+      session={session}
+      group="library"
+      onGroup={onGroup}
+      testId="resource-picker"
+      onClose={onClose}
+      foot={
+        <>
+          <span className="acc-row pick-chosen">
+            {chosen.map((c) => (
+              <Badge key={c.key}>{c.picked.title}</Badge>
+            ))}
+            {!chosen.length && <span className="acc-muted">Chưa chọn mục nào.</span>}
+          </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            disabled={!chosen.length || busy}
+            onClick={() => void done()}
+            data-testid="pick-done"
+          >
+            Thêm {chosen.length || ''} mục
+          </button>
+        </>
+      }
+    >
       {header}
       <div className="pick-bar">
         <div className="acc-chips" role="group" aria-label="Nguồn">
@@ -208,6 +284,40 @@ export function ResourcePicker({
               onChange={(e) => setQ(e.target.value)}
               data-testid="pick-search"
             />
+            {src === 'mine' && (
+              <>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="pick-upload"
+                  disabled={busy}
+                  onClick={() => upload.current?.click()}
+                >
+                  Tải lên…
+                </button>
+                {sources.includes('link') && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => setSrc('link')}
+                  >
+                    Dán link…
+                  </button>
+                )}
+                <input
+                  ref={upload}
+                  type="file"
+                  hidden
+                  accept=".pdf,.mp4,.webm,.mov,.mp3,.m4a,.wav,.ogg,.html,.htm"
+                  data-testid="pick-file"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadMine(f);
+                    e.target.value = '';
+                  }}
+                />
+              </>
+            )}
             {src !== 'class' && (
               <select
                 className="ui-input"
@@ -282,21 +392,26 @@ export function ResourcePicker({
             {!loading && rows.length === 0 && <Empty title="Không có mục nào khớp" />}
             <ul className="ops-list">
               {rows.map((r) => (
-                <li key={r.key} data-testid="pick-row" data-ref={r.picked.ref}>
-                  <label className="ui-check acc-check">
-                    <input
-                      type={multi ? 'checkbox' : 'radio'}
-                      checked={isOn(r)}
-                      onChange={() => toggle(r)}
-                      aria-label={`Chọn ${r.picked.title}`}
-                    />
-                    <span>
-                      <b>{r.picked.title}</b> <span className="acc-muted">{r.sub}</span>
-                    </span>
-                  </label>
-                  <button type="button" className="ui-btn ui-btn--line" onClick={() => setFocus(r)}>
-                    Xem trước
-                  </button>
+                <li
+                  key={r.key}
+                  data-testid="pick-row"
+                  data-ref={r.picked.ref}
+                  className="pick-row"
+                  aria-current={focus?.key === r.key ? 'true' : undefined}
+                  onClick={(e) => {
+                    if (!(e.target as HTMLElement).closest('input')) setFocus(r);
+                  }}
+                >
+                  <input
+                    type={multi ? 'checkbox' : 'radio'}
+                    checked={isOn(r)}
+                    onChange={() => toggle(r)}
+                    aria-label={`Chọn ${r.picked.title}`}
+                  />
+                  <span className="pick-row__text">
+                    <b>{r.picked.title}</b>
+                    <span className="acc-muted">{r.sub}</span>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -320,28 +435,11 @@ export function ResourcePicker({
                 )}
               </>
             ) : (
-              <p className="acc-muted">Bấm "Xem trước" ở một mục để xem thông tin.</p>
+              <p className="acc-muted">Bấm vào một hàng để xem trước.</p>
             )}
           </aside>
         </div>
       )}
-      <div className="acc-row acc-row--between">
-        <span className="acc-row">
-          {chosen.map((c) => (
-            <Badge key={c.key}>{c.picked.title}</Badge>
-          ))}
-          {!chosen.length && <span className="acc-muted">Chưa chọn mục nào.</span>}
-        </span>
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          disabled={!chosen.length || busy}
-          onClick={() => void done()}
-          data-testid="pick-done"
-        >
-          Thêm {chosen.length || ''} mục
-        </button>
-      </div>
-    </Drawer>
+    </PickFrame>
   );
 }

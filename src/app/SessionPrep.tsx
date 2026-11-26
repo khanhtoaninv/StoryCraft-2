@@ -20,6 +20,7 @@ import { IconButton } from '../ui/IconButton';
 import { CurriculumPickBox, lessonStatus, type LessonHistory } from './CurriculumPickBox';
 import { removeWork, StudentWorkBox, type PrepWork } from './StudentWorkBox';
 import { ResourcePicker, type Picked } from './ResourcePicker';
+import { sessionLabel, type PickGroup } from './PickFrame';
 
 /** Mở một mục của buổi: bài app → chạy bài; tài nguyên → xem; tệp của lớp, link → thẻ mới. */
 export function openItem(sid: string, cid: string, it: Pick<SessionItem, 'kind' | 'ref'>) {
@@ -328,6 +329,13 @@ export function SessionPrep({
     return [];
   })();
   const mode = session?.liveMode ?? 'present';
+  // 6a, 6b, 6c dùng chung khung: tiêu đề nêu buổi, cột trái chuyển nhóm.
+  const boxLabel = sessionLabel(session?.scheduledAt, unit?.unitName);
+  const toGroup = (g: PickGroup) => {
+    setPicking(g === 'library');
+    setBox(g === 'curriculum');
+    setWorkFor(g === 'student' ? '' : null);
+  };
   return (
     <div className="prep" data-testid="panel-items">
       <div className="prep__main">
@@ -593,19 +601,9 @@ export function SessionPrep({
           sources={['library', 'mine', 'class', 'link']}
           sid={sid}
           cid={cid}
-          header={
-            <button
-              type="button"
-              className="acc-link"
-              data-testid="pickbox-to-curriculum"
-              onClick={() => {
-                setPicking(false);
-                setBox(true);
-              }}
-            >
-              ← Chọn từ giáo trình
-            </button>
-          }
+          title="Chọn từ Thư viện"
+          session={boxLabel}
+          onGroup={toGroup}
           onClose={() => setPicking(false)}
           onPick={async (list) => {
             await addItems(base, list);
@@ -613,8 +611,10 @@ export function SessionPrep({
           }}
         />
       )}
-      {workFor && (
+      {workFor !== null && (
         <StudentWorkBox
+          session={boxLabel}
+          onGroup={toGroup}
           sid={sid}
           cid={cid}
           base={base}
@@ -631,11 +631,10 @@ export function SessionPrep({
           sid={sid}
           cid={cid}
           history={history}
+          session={boxLabel}
+          inSession={[...mains.map((m) => m.ref!), ...marks.map((m) => m.ref)]}
           onClose={() => setBox(false)}
-          onSwitchLibrary={() => {
-            setBox(false);
-            setPicking(true);
-          }}
+          onGroup={toGroup}
           onAdd={async (lessonRef, branch, picked) => {
             // Lesson kế tiếp (lớp nhanh) hoặc mở lại lesson cũ: ghi tiến độ, rồi thêm các mục đã tick.
             const role = marks.some((m) => m.ref === lessonRef) ? 'reopen' : 'extra';

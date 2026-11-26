@@ -95,3 +95,67 @@ test('C màn 9: thẻ quyết định, dòng chủ bài và số lớp, nút "M�
   const box = (await detail.boundingBox())!;
   expect(box.width).toBeGreaterThan(600);
 });
+
+// ---------- Đợt D (0.12.45): màn 3, 6a, 6b, 6c ----------
+
+test('D màn 3: hàng lesson một dòng có số mục; cây ghi số mục; khung lesson có đường dẫn và giải thích', async ({
+  page,
+}) => {
+  const hv = await as('hocvu@thu.local');
+  const lib = ((await hv.get('/lib/library')) as any[]).filter((x) => x.kind === 'course');
+  test.skip(lib.length < 1, 'thư viện chưa có bài');
+  const cu = await hv.post('/curricula', { name: `UI D ${Date.now()}` });
+  await hv.put(`/curricula/${cu.id}`, {
+    name: cu.name,
+    units: [{ id: 'u1', name: 'Unit 1', lessons: [lib[0].originId ?? lib[0].id], counts: [1] }],
+  });
+  await loginPage(page, 'hocvu@thu.local');
+  await page.goto(`/#/giao-trinh?gt=${cu.id}&muc=u.u1`);
+  const row = page.getByTestId('gt-lesson').first();
+  await expect(row).toContainText('1 mục');
+  const h = (await row.boundingBox())!.height;
+  expect(h).toBeLessThan(56);
+  await expect(page.getByTestId('gt-node-count').first()).toHaveText('1');
+  // Định mức chỉ hiện một lần (ô nhập cho Học vụ).
+  await expect(page.getByTestId('gt-quota')).toHaveCount(1);
+  await row.getByTestId('gt-lesson-open').click();
+  await expect(page.getByTestId('gt-crumbs')).toContainText('Unit 1');
+  await expect(page.getByTestId('gt-lesson-hint')).toBeVisible();
+  await expect(page.getByTestId('gt-lesson-users')).toBeVisible();
+  await hv.del(`/curricula/${cu.id}`);
+  await hv.dispose();
+});
+
+test('D màn 6a–6c: một khung chung, tiêu đề nêu buổi, cột nhóm; 6b bấm hàng để xem trước; 6c có "Cả lớp"', async ({
+  page,
+}) => {
+  const s = await freshSchool(['An', 'Bình']);
+  const list = (await sessionsOn(s, [2])) as any[];
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
+  await page.getByTestId('prep-add-curriculum').click();
+  const a = page.getByTestId('curriculum-box');
+  await expect(a.getByTestId('pickbox-session')).toContainText('Buổi');
+  await expect(a.getByTestId('curriculum-box-add')).toBeDisabled();
+  await a.getByTestId('pickbox-to-library').click();
+  const b = page.getByTestId('resource-picker');
+  await expect(b.getByTestId('pickbox-session')).toContainText('Buổi');
+  await expect(b.getByRole('button', { name: 'Xem trước' })).toHaveCount(0);
+  const row = b.getByTestId('pick-row').first();
+  if (await row.count()) {
+    await row.click();
+    await expect(row).toHaveAttribute('aria-current', 'true');
+    await expect(b.getByTestId('pick-preview')).toContainText(
+      (await row.locator('b').textContent())!,
+    );
+  }
+  await b.getByTestId('pick-src-mine').click();
+  await expect(b.getByTestId('pick-upload')).toBeVisible();
+  await b.getByTestId('pickbox-to-student').click();
+  const c = page.getByTestId('work-box');
+  await expect(c.getByTestId('work-box-all')).toHaveAttribute('aria-current', 'true');
+  await expect(c.getByTestId('work-box-class-row')).toHaveCount(2);
+  await expect(c.getByTestId('work-box-student').first()).toContainText('0');
+  await c.getByTestId('pickbox-to-curriculum').click();
+  await expect(page.getByTestId('curriculum-box')).toBeVisible();
+});

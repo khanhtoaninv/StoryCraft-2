@@ -1,11 +1,14 @@
 // Hộp "Sản phẩm học sinh" (màn 6c bản phác): trái là danh sách học sinh kèm số sản phẩm; phải là hai tab Dán
 // link / Tải lên, ô tên hiển thị, nút "Thêm sản phẩm" và các sản phẩm em đã có trong buổi (mở, gỡ có hỏi).
 // Tệp tải lên lưu ở "Của lớp" rồi gắn vào sản phẩm bằng đường mở của tệp (cần đăng nhập mới xem được).
+// 0.12.45: khung chung `PickFrame` (cột nhóm, tiêu đề nêu buổi); mỗi em ghi số sản phẩm; mục đầu "Cả lớp" liệt kê
+// sản phẩm của mọi em theo hàng.
 import { useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { uploadClassFile } from './classUpload';
-import { Avatar, Badge, Drawer, Tabs } from './OpsKit';
+import { Avatar, Badge, Tabs } from './OpsKit';
+import { PickFrame, type PickGroup } from './PickFrame';
 
 export interface PrepWork {
   id: string;
@@ -37,13 +40,17 @@ export function StudentWorkBox({
   start,
   onClose,
   onChanged,
+  session,
+  onGroup,
 }: {
+  session?: string;
+  onGroup?: (g: PickGroup) => void;
   sid: string;
   cid: string;
   base: string;
   roster: { id: string; name: string }[];
   works: PrepWork[];
-  /** Em được mở sẵn. */
+  /** Em được mở sẵn; `''` = "Cả lớp". */
   start: string;
   onClose: () => void;
   onChanged: () => void;
@@ -84,10 +91,41 @@ export function StudentWorkBox({
       setBusy(false);
     }
   };
+  const ALL = '';
+  const withWork = roster.filter((s) => works.some((w) => w.studentId === s.id)).length;
   return (
-    <Drawer title="Sản phẩm học sinh" onClose={onClose} testId="work-box" wide>
+    <PickFrame
+      title="Sản phẩm học sinh"
+      session={session}
+      group="student"
+      onGroup={onGroup}
+      testId="work-box"
+      onClose={onClose}
+      foot={
+        <>
+          <span className="acc-muted" data-testid="work-box-sum">
+            {works.length} sản phẩm · {withWork}/{roster.length} em đã có
+          </span>
+          <button type="button" className="ui-btn ui-btn--primary" onClick={onClose}>
+            Xong
+          </button>
+        </>
+      }
+    >
       <div className="work-box">
         <ul className="work-box__list">
+          <li>
+            <button
+              type="button"
+              className="gt-node"
+              aria-current={who === ALL ? 'true' : undefined}
+              data-testid="work-box-all"
+              onClick={() => setWho(ALL)}
+            >
+              <span className="gt-node__name">Cả lớp</span>
+              <Badge tone={works.length ? 'ok' : 'muted'}>{works.length}</Badge>
+            </button>
+          </li>
           {roster.map((s) => {
             const n = works.filter((w) => w.studentId === s.id).length;
             return (
@@ -101,12 +139,49 @@ export function StudentWorkBox({
                 >
                   <Avatar name={s.name} size={24} />
                   <span className="gt-node__name">{s.name}</span>
-                  {n > 0 && <Badge tone="ok">{n}</Badge>}
+                  <Badge tone={n ? 'ok' : 'muted'}>{n}</Badge>
                 </button>
               </li>
             );
           })}
         </ul>
+        {who === ALL ? (
+          <div className="work-box__form" data-testid="work-box-class">
+            <h3 className="acc-h2">Cả lớp</h3>
+            <ul className="ops-uses">
+              {roster.map((st) => {
+                const list = works.filter((w) => w.studentId === st.id);
+                return (
+                  <li key={st.id} data-testid="work-box-class-row">
+                    <span className="acc-row">
+                      <Avatar name={st.name} size={24} />
+                      <b>{st.name}</b>
+                      {list.map((w) => (
+                        <a
+                          key={w.id}
+                          className="acc-chip"
+                          href={w.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          {w.title || 'Sản phẩm'}
+                        </a>
+                      ))}
+                      {!list.length && <span className="acc-muted">chưa có</span>}
+                    </span>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      onClick={() => setWho(st.id)}
+                    >
+                      + Thêm
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : (
         <div className="work-box__form">
           <h3 className="acc-h2">{student?.name ?? 'Chọn học sinh'}</h3>
           <Tabs
@@ -189,7 +264,8 @@ export function StudentWorkBox({
             {!mine.length && <li className="acc-muted">Chưa có sản phẩm.</li>}
           </ul>
         </div>
+        )}
       </div>
-    </Drawer>
+    </PickFrame>
   );
 }

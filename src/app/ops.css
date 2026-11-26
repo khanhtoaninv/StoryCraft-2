@@ -1962,3 +1962,137 @@ button.brief-card:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* 0.12.45 (đợt D): Kho giáo trình. Hàng lesson một dòng cố định; cây có số mục ở lesson. */
+.gt-lessons {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gt-lesson {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto;
+  gap: var(--ui-space-2);
+  align-items: center;
+  min-height: 40px;
+  padding: var(--ui-space-1) 0;
+  border-bottom: 1px solid var(--ui-border);
+  flex-wrap: nowrap;
+}
+.gt-lesson:last-child {
+  border-bottom: 0;
+}
+.gt-lesson__code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-textMuted);
+  font-variant-numeric: tabular-nums;
+}
+.gt-lesson__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  font: inherit;
+  color: var(--ui-text);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.gt-lesson__name:hover b {
+  text-decoration: underline;
+}
+.gt-lesson__name:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.gt-lesson__count {
+  white-space: nowrap;
+  font-size: var(--ui-size-sm);
+}
+.gt-acts--row {
+  flex-wrap: nowrap;
+}
+.gt-node__count {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  text-align: center;
+}
+/* Khung chọn nội dung chung 6a, 6b, 6c. */
+.pickbox--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pickbox__session {
+  font-weight: 400;
+  color: var(--ui-textMuted);
+}
+.pickbox__lesson {
+  border-bottom: 1px solid var(--ui-border);
+}
+.pickbox__lesson:last-child {
+  border-bottom: 0;
+}
+.pickbox__lesson > .gt-node {
+  flex-wrap: nowrap;
+}
+.pickbox__n {
+  flex: none;
+  font-size: var(--ui-size-xs);
+}
+.pickbox__setlist {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--ui-space-2);
+  padding: 0 0 0 var(--ui-space-5);
+  list-style: none;
+}
+.pickbox__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 32px;
+  min-width: 0;
+  cursor: pointer;
+}
+.pickbox__item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-row {
+  justify-content: flex-start;
+  cursor: pointer;
+  border-radius: var(--ui-radius-sm);
+}
+.pick-row[aria-current='true'] {
+  background: var(--ui-selection);
+}
+.pick-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pick-row__text .acc-muted {
+  font-size: var(--ui-size-sm);
+}
+.pick-chosen {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.pickbox__main .work-box {
+  grid-template-columns: 200px minmax(0, 1fr);
+}

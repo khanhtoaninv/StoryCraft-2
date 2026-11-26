@@ -10,6 +10,7 @@ import { ResourcePicker } from './ResourcePicker';
 import { newId } from '../core/ids';
 import {
   KIND_NAME,
+  VISIBILITY_NAME,
   type Curriculum,
   type KhoItem,
   type Level,
@@ -27,6 +28,7 @@ import { NeedSchool, teach, viewItem } from './KhoBai';
 import { CurriculumTree, parseSel, selText, type GtSel } from './CurriculumTree';
 import { kindOfFile, uploadFileItem } from './MyFiles';
 import { resourceHash } from './resourceActions';
+import { Badge } from './OpsKit';
 
 /** Mục đang chọn ghi trên địa chỉ (`?gt=<giáo trình>&muc=<mục>`). */
 const fromHash = () => new URLSearchParams(location.hash.split('?')[1] ?? '');
@@ -581,10 +583,15 @@ export function GiaoTrinh() {
                       {users === null ? (
                         <p className="acc-muted">Đang tải…</p>
                       ) : users.length ? (
-                        <ul className="acc-list">
+                        <ul className="ops-uses">
                           {users.map((x, i) => (
                             <li key={i}>
-                              {x.school} · {x.name} · {x.done} buổi đã dạy
+                              <span>
+                                {x.name} <span className="acc-muted">· {x.school}</span>
+                              </span>
+                              <Badge tone={x.done ? 'ok' : 'muted'}>
+                                {x.done} buổi đã dạy
+                              </Badge>
                             </li>
                           ))}
                         </ul>
@@ -607,15 +614,22 @@ export function GiaoTrinh() {
                     {...dropUnit(ui)}
                   >
                     <div className="acc-row acc-row--between" {...dragProps({ kind: 'unit', ui })}>
-                      <h3 className="acc-h3">{u.name}</h3>
-                      <span className="acc-muted" data-testid="gt-quota">
-                        {u.quota ? `Định mức ${u.quota} buổi` : 'Chưa đặt định mức'}
-                      </span>
+                      <h3 className="acc-h3">
+                        {u.name}{' '}
+                        <span className="acc-muted">· {u.lessons.length} lesson</span>
+                      </h3>
+                      {!canEdit && (
+                        <span className="acc-muted" data-testid="gt-quota">
+                          {u.quota ? `Định mức ${u.quota} buổi` : 'Chưa đặt định mức'}
+                        </span>
+                      )}
                       {canEdit && (
                         <label
                           className="acc-inline"
+                          data-testid="gt-quota"
                           title={`Định mức buổi của Unit (${QUOTA_MIN}–${QUOTA_MAX}, tham khảo)`}
                         >
+                          <span className="acc-muted">Định mức</span>
                           <input
                             key={`${u.id}-${u.quota ?? ''}`}
                             className="ui-input gt-count"
@@ -674,32 +688,36 @@ export function GiaoTrinh() {
                         </span>
                       )}
                     </div>
-                    <ol className="acc-list">
+                    <ol className="gt-lessons">
                       {u.lessons.map((id, li) => {
                         const it = itemOf(id);
                         const n = setOf(ui, li).length;
                         return (
                           <li
                             key={`${id}-${li}`}
-                            className="acc-row acc-row--between gt-lesson"
+                            className="gt-lesson"
                             data-testid="gt-lesson"
                             data-id={id}
                             {...dragProps({ kind: 'lesson', ui, li })}
                             {...dropLesson(ui, li)}
                           >
-                            <span>
-                              <b>
-                                <span data-testid="gt-code">
-                                  {u.codes?.[li] || `Lesson ${li + 1}`}
-                                </span>{' '}
-                                · {it?.title ?? 'Thiếu bài'}
-                              </b>
+                            {/* 0.12.45: một dòng cố định: mã, tên (bấm mở chi tiết), số mục, nút gọn. */}
+                            <span className="gt-lesson__code" data-testid="gt-code">
+                              {u.codes?.[li] || `Lesson ${li + 1}`}
+                            </span>
+                            <button
+                              type="button"
+                              className="gt-lesson__name"
+                              data-testid="gt-lesson-open"
+                              title={it ? `${it.title} · ${KIND_NAME[it.kind]}` : 'Thiếu bài'}
+                              onClick={() => select({ k: 'lesson', uid: u.id, li })}
+                            >
+                              <b>{it?.title ?? 'Thiếu bài'}</b>
                               {it ? (
                                 <span className="acc-muted">
                                   {' · '}
                                   {KIND_NAME[it.kind]}
                                   {it.kind === 'course' ? ` · bản ${it.rev}` : ''}
-                                  {n ? ` · set ${n} mục` : ''}
                                 </span>
                               ) : (
                                 <span className="acc-warn" data-testid="gt-missing">
@@ -707,16 +725,9 @@ export function GiaoTrinh() {
                                   · bài đã gỡ khỏi thư viện chung
                                 </span>
                               )}
-                            </span>
-                            <span className="gt-acts">
-                              <button
-                                type="button"
-                                className="ui-btn ui-btn--line"
-                                data-testid="gt-lesson-open"
-                                onClick={() => select({ k: 'lesson', uid: u.id, li })}
-                              >
-                                Chi tiết
-                              </button>
+                            </button>
+                            <span className="gt-lesson__count acc-muted">{1 + n} mục</span>
+                            <span className="gt-acts gt-acts--row">
                               {openButton(it)}
                               {canEdit && (
                                 <>
@@ -805,21 +816,47 @@ export function GiaoTrinh() {
                   const ref = u.lessons[li];
                   const it = itemOf(ref);
                   const set = setOf(ui, li);
+                  const level = cur.levels?.find((l) => l.id === u.levelId);
                   return (
                     <div className="acc-group gt-detail" data-testid="gt-lesson-detail">
-                      <button
-                        type="button"
-                        className="acc-link"
-                        onClick={() => select({ k: 'unit', uid: u.id })}
-                      >
-                        ← {u.name}
-                      </button>
+                      <p className="ops-crumbs" data-testid="gt-crumbs">
+                        <button
+                          type="button"
+                          className="acc-link"
+                          onClick={() => select({ k: 'gt' })}
+                        >
+                          {cur.name}
+                        </button>
+                        {level && (
+                          <>
+                            <span aria-hidden="true">›</span>
+                            <span>{level.name}</span>
+                          </>
+                        )}
+                        <span aria-hidden="true">›</span>
+                        <button
+                          type="button"
+                          className="acc-link"
+                          onClick={() => select({ k: 'unit', uid: u.id })}
+                        >
+                          {u.name}
+                        </button>
+                        <span aria-hidden="true">›</span>
+                        <span>{u.codes?.[li] || `Lesson ${li + 1}`}</span>
+                      </p>
                       <h3 className="acc-h2">
                         <span data-testid="gt-detail-code">
                           {u.codes?.[li] || `Lesson ${li + 1}`}
                         </span>{' '}
-                        · {it?.title ?? 'Thiếu bài'}
+                        · {it?.title ?? 'Thiếu bài'}{' '}
+                        {it?.visibility && (
+                          <Badge tone="info">{VISIBILITY_NAME[it.visibility]}</Badge>
+                        )}
                       </h3>
+                      <p className="acc-muted" data-testid="gt-lesson-hint">
+                        Lesson gồm bài chính và set tài nguyên đi kèm. Set chỉ trỏ tới tài nguyên
+                        (một nơi lưu): giáo viên chọn lesson cho buổi thì tick từng mục để thêm.
+                      </p>
                       <div className="gt-row">
                         <span className="gt-row__name">
                           <b>Bài chính</b>
@@ -851,9 +888,10 @@ export function GiaoTrinh() {
                             <li key={`${x.ref}-${si}`} className="gt-row" data-testid="gt-set-item">
                               <span className="gt-row__name">
                                 <span title={st?.title}>{st?.title ?? 'Thiếu bài'}</span>
-                                <span className="acc-chip">
+                                {st && <Badge>{KIND_NAME[st.kind]}</Badge>}
+                                <Badge tone={x.kind === 'own' ? 'warn' : 'info'}>
                                   {x.kind === 'own' ? 'Riêng của giáo trình' : 'Trỏ tới thư viện'}
-                                </span>
+                                </Badge>
                               </span>
                               <span className="gt-acts">
                                 {openButton(st)}
@@ -916,6 +954,29 @@ export function GiaoTrinh() {
                               e.target.value = '';
                             }}
                           />
+                        </div>
+                      )}
+                      {canEdit && (
+                        <div data-testid="gt-lesson-users">
+                          <h3 className="acc-h3">Lớp đang dùng giáo trình</h3>
+                          {users === null ? (
+                            <p className="acc-muted">Đang tải…</p>
+                          ) : users.length ? (
+                            <ul className="ops-uses">
+                              {users.map((x, i) => (
+                                <li key={i}>
+                                  <span>
+                                    {x.name} <span className="acc-muted">· {x.school}</span>
+                                  </span>
+                                  <Badge tone={x.done ? 'ok' : 'muted'}>
+                                    {x.done ? `${x.done} buổi đã dạy` : 'chưa dạy buổi nào'}
+                                  </Badge>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="acc-muted">Chưa lớp nào dùng.</p>
+                          )}
                         </div>
                       )}
                     </div>

@@ -45,6 +45,8 @@ export function CurriculumTree({
       li,
       code: u.codes?.[li] || `Lesson ${li + 1}`,
       title: cur.items[ref]?.title ?? 'Thiếu bài',
+      // 0.12.45: số mục của lesson (bài chính + set) ghi ở cuối hàng.
+      count: 1 + (u.sets?.[li]?.length ?? 0),
     }));
     const unitHit = !needle || norm(u.name).includes(needle);
     const shown = unitHit
@@ -126,6 +128,9 @@ export function CurriculumTree({
                   >
                     <span className="gt-node__code">{l.code}</span>
                     <span className="gt-node__name">{l.title}</span>
+                    <span className="gt-node__count" data-testid="gt-node-count">
+                      {l.count}
+                    </span>
                   </button>
                 ))}
             </div>
