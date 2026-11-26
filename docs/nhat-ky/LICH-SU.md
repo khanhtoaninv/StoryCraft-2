@@ -7,6 +7,15 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Ghi vào `CLAUDE.md` mục "Mức test": 1 siêu nhanh, 2 nhanh, 3 đầy đủ; sau mỗi lần code phải đề xuất cả ba mức. Không sửa `SPEC.md` (đặc tả sản phẩm; quy ước làm việc thuộc `CLAUDE.md`).
 - Tự quyết: "chạy test" không nêu mức là mức 3 (giữ nghĩa cũ).
 
+## Test mức 2 của 0.12.50 (phiên 50, 26/11/2026; lệnh "test mức 2"; không đổi mã)
+
+- Đơn vị 811/814. Đỏ: `ui/tokens.test` (lỗi thật: `ops.css:2435` cỡ chữ 9 px < 12 px); `courseCheck`, `tokensScan` (do Windows như trước).
+- Máy chủ 140/140 (`mang`, `phong` EPERM khi dọn thư mục tạm, như trước).
+- Trình duyệt 24 tệp: 77 đạt, 10 đỏ, 4 bỏ qua (9,5 phút, 2 luồng). Cả 10 vẫn đỏ khi chạy lại 1 luồng.
+  - 9 ca do **một lỗi thật**: thanh tab (`.ops-tabs`, có `overflow-x: auto`) trong `.ops-drawer__body` (cột flex) bị co lại khi nội dung dài, bấm tab không được. Kiểm bằng bản sao tạm của tệp kiểm bơm `flex-shrink: 0`: 9 ca này đạt. Hướng sửa: thêm quy tắc đó vào CSS.
+  - 1 ca `m12-lich` (dạy thay) **nhiều khả năng do ca kiểm cũ**: Hành trình nay mới nhất ở trên nên `rows.nth(1)` không còn là `list[1]` của API. Chưa sửa để chứng minh.
+- Lượt chạy bản sao tạm (dùng lại dữ liệu thử đã đầy) có thêm vài ca đỏ vốn đạt ở lượt chính; không tính.
+
 ## Đợt 0.12.50: Lịch dạy và Trang buổi (phiên 50, 26/11/2026; lệnh "code toàn bộ các nội dung"; ĐÃ CODE, CHƯA CHẠY TEST)
 
 Làm cả 3 đợt A–C của `docs/KE-HOACH-LICH-DAY.md`.
@@ -2859,3 +2868,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · Lịch dạy và Trang buổi (đợt A–C): menu, lịch tuần / tháng, Trang buổi bốn tab, Lesson Plan, điểm trên lớp và bài về nhà, báo cáo hai phần, gộp Sau buổi. Chưa chạy test.
 - 26/11/2026 (phiên 50) `0.12.50` · thêm quy ước ba mức test vào `CLAUDE.md`; không đổi mã.
 - 26/11/2026 (phiên 50) `0.12.50` · gộp `main` cục bộ theo lệnh, khi test mức 2 chưa xong (đơn vị 811/814, máy chủ 140/140, trình duyệt đang chạy); chưa đẩy.
+- 26/11/2026 (phiên 50) `0.12.50` · test mức 2: đơn vị 811/814, máy chủ 140/140, trình duyệt 77 đạt, 10 đỏ, 4 bỏ qua; chờ lệnh "code".
