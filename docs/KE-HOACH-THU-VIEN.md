@@ -38,10 +38,10 @@ Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/202
 ## 5. Set (mục cha, mục con)
 - Mục cha giữ danh sách **trỏ tới** mục con, có thứ tự; không chép tệp.
 - **Một cha có nhiều con, một con chỉ có một cha.** Một cấp: mục đang là con không làm cha, mục đang là cha không làm con. Tối đa 30 mục con.
-- Chỉ chủ mục cha sửa set. **Cha và con cùng một chủ** (đề xuất, chờ người dùng xác nhận): để không ai giữ mất "chỗ cha" duy nhất của mục người khác; bỏ "Thêm vào set của tôi…" cho mục người khác. Mục con đổi được mục cha hoặc "Bỏ khỏi set".
+- Chỉ chủ mục cha sửa set. **Cha và con cùng một chủ** (đã duyệt): để không ai giữ mất "chỗ cha" duy nhất của mục người khác; bỏ "Thêm vào set của tôi…" cho mục người khác. Mục con đổi được mục cha hoặc "Bỏ khỏi set".
 - Thẻ cha: bìa xếp chồng, nhãn **Set N**. Thẻ con: "Trong set: …" (bấm mở mục cha).
 - Ngăn xem của mục cha: danh sách mục con, tay kéo 6 chấm (bàn phím dùng mũi tên), bỏ khỏi set, "+ Thêm mục con".
-- **Set do Học vụ bật công khai / khóa:** mọi mục con công khai / riêng tư theo mục cha, một lần bấm (có hỏi kèm số mục con); mục thêm vào sau cũng theo cha. (Đề xuất, chờ xác nhận: sau đó chủ set là giáo viên không tự đổi được; mục bỏ khỏi set giữ trạng thái đang có.)
+- **Set do Học vụ bật công khai / khóa:** mọi mục con công khai / riêng tư theo mục cha, một lần bấm (có hỏi kèm số mục con); mục thêm vào sau cũng theo cha. Sau đó chủ set là giáo viên không tự đổi được (đã duyệt); mục bỏ khỏi set giữ trạng thái đang có.
 - Set của giáo viên (Học vụ chưa đụng): chia sẻ mục cha mà còn mục con đang khóa thì chọn "Mở khóa cả set" hoặc "Chỉ mục cha"; người khác không thấy mục con đang khóa (ghi số mục ẩn).
 - Xóa mục cha: mục con còn nguyên. Xóa mục con: bỏ khỏi các set.
 - "Dùng cho buổi" ở mục cha: thêm cả set vào buổi (xem mục 8.4). Chọn mục cha ở bộ chọn của Trang buổi cũng thêm cả set.
