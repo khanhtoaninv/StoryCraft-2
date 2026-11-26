@@ -159,3 +159,82 @@ test('D màn 6a–6c: một khung chung, tiêu đề nêu buổi, cột nhóm; 6
   await c.getByTestId('pickbox-to-curriculum').click();
   await expect(page.getByTestId('curriculum-box')).toBeVisible();
 });
+
+// ---------- Đợt E (0.12.46): màn 4, 5, 14, 15 ----------
+
+test('E màn 4: buổi sắp tới hiện ngay có nút Chuẩn bị; "Còn dang dở" có nhãn; không lặp nút ở hành trình', async ({
+  page,
+}) => {
+  const s = await freshSchool(['An']);
+  const list = (await sessionsOn(s, [-1, 1, 2, 3, 4])) as any[];
+  const gv = await as(s.teacher.email);
+  await gv.post(`/schools/${s.sid}/classes/${s.classId}/sessions/${list[0].id}/late`, {});
+  await gv.dispose();
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  await expect(page.getByTestId('brief-upcoming-row')).toHaveCount(3);
+  await expect(page.getByTestId('brief-upcoming-prepare')).toHaveCount(3);
+  await expect(page.getByTestId('brief-partial').locator('.ops-badge').first()).toBeVisible();
+  await expect(page.getByTestId('brief-partial').locator('ul')).toHaveCSS('list-style-type', 'none');
+  await expect(page.getByTestId('journey-prepare')).toHaveCount(0);
+  await expect(page.getByTestId('journey-next')).toBeVisible();
+});
+
+test('E màn 5: Phần 1 có ba ô và "Xem trang lớp"; tiến độ Unit không cắt chữ', async ({ page }) => {
+  const s = await freshSchool(['An']);
+  const list = (await sessionsOn(s, [-1, 2])) as any[];
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[1].id}`);
+  await expect(page.getByTestId('prep-box-last')).toBeVisible();
+  await expect(page.getByTestId('prep-box-notes')).toBeVisible();
+  await expect(page.getByTestId('prep-box-partial')).toBeVisible();
+  await expect(page.getByTestId('prep-class-link')).toHaveAttribute(
+    'href',
+    `#/truong/${s.sid}/lop/${s.classId}`,
+  );
+  const cut = await page
+    .locator('.prep-unit-list__name')
+    .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+  expect(cut).toBe(0);
+});
+
+test('E màn 14: hai cột; không có buổi hôm nay thì hiện "Buổi tới" kèm Chuẩn bị; bỏ hai ô số', async ({
+  page,
+}) => {
+  const s = await freshSchool(['An']);
+  await sessionsOn(s, [3]);
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/hom-nay');
+  await expect(page.getByTestId('today-two')).toBeVisible();
+  const side = (await page.locator('.today-two__side').boundingBox())!;
+  const main = (await page.locator('.today-two__main').boundingBox())!;
+  expect(side.x).toBeGreaterThan(main.x + main.width - 1);
+  await expect(page.getByTestId('today-ahead-prepare')).toBeVisible();
+  await expect(page.getByText('Buổi chưa chốt', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Tuần này', { exact: true })).toHaveCount(0);
+});
+
+test('E màn 15: hai cột, tiêu đề nêu lesson, nút điểm danh chưa chọn là viền rỗng, gửi phụ huynh ở "⋯"', async ({
+  page,
+}) => {
+  const s = await freshSchool(['An', 'Bình']);
+  const list = (await sessionsOn(s, [-1])) as any[];
+  await loginPage(page, s.teacher.email);
+  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
+  await page.getByTestId('panel-late').click();
+  await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
+  await expect(page.getByTestId('session-after-page')).toBeVisible();
+  const report = (await page.getByTestId('session-after').boundingBox())!;
+  const students = (await page.getByTestId('after-students').boundingBox())!;
+  expect(report.x).toBeGreaterThan(students.x + students.width - 1);
+  await expect(page.getByTestId('after-taught')).toContainText('Hoạt động');
+  await expect(page.getByTestId('after-copy-all')).toBeVisible();
+  const row = page.getByTestId('after-row').first();
+  const bg = await row
+    .getByRole('button', { name: 'Có mặt', exact: true })
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgba(0, 0, 0, 0)');
+  await expect(row.getByTestId('after-share')).toHaveCount(0);
+  await row.getByTestId('more').click();
+  await expect(row.getByTestId('after-share')).toBeVisible();
+});

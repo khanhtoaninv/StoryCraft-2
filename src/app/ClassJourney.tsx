@@ -1,5 +1,7 @@
 // Hành trình lớp (S1a phiên 47; SPEC 3.1): tab đầu của Trang lớp. Dòng thời gian theo tuần trong khung cuộn
 // riêng, mở ra ở tuần này (trang không tự cuộn); buổi đã qua hiện sẵn (cuộn lên xem); lọc "chỉ buổi chưa ghi sổ". Mỗi buổi một thẻ (SessionCard).
+// 0.12.46: tiêu đề tuần dính đầu khung (không bị cắt khi cuộn), khung chừa đệm cuối; bỏ nút "Chuẩn bị buổi này"
+// lặp (đã có ở "Cần biết trước khi dạy"); buổi kế tiếp vẫn tô sáng.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { localDate, mondayOf } from '../core/schedule';
 import type { Journey } from './journeyTypes';
@@ -34,7 +36,7 @@ export function ClassJourney({
   useEffect(() => {
     if (!journey || scrolled.current || !list.current || !here.current) return;
     scrolled.current = true;
-    list.current.scrollTop = here.current.offsetTop - list.current.offsetTop;
+    list.current.scrollTop = Math.max(0, here.current.offsetTop - list.current.offsetTop - 4);
   }, [journey]);
   const openCount = (journey?.sessions ?? []).filter(
     (s) => s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < now,
@@ -84,15 +86,8 @@ export function ClassJourney({
             {ss.map((s) =>
               s.id === nextId ? (
                 <div key={s.id} className="journey-next" data-testid="journey-next">
+                  <span className="journey-next__tag">Buổi kế tiếp</span>
                   <SessionCard s={s} now={now} onOpen={onOpen} />
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    data-testid="journey-prepare"
-                    onClick={() => onOpen(s.id)}
-                  >
-                    Chuẩn bị buổi này
-                  </button>
                 </div>
               ) : (
                 <SessionCard key={s.id} s={s} now={now} onOpen={onOpen} />

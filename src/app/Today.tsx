@@ -2,6 +2,8 @@
 // khi giáo viên đăng nhập. Buổi hôm nay ở mọi trường, mọi lớp (chủ nhiệm, dạy thay), sắp theo giờ, buổi gần
 // nhất ở đầu kèm lesson gợi ý và nút Bắt đầu / Kết thúc một chạm (mã buổi + QR cho học sinh). Việc tồn: bài bị
 // Đề nghị sửa, buổi đã qua chưa chốt. Lịch tuần; lối vào lớp chủ nhiệm, "Của tôi", Thư viện chung.
+// 0.12.46: hai cột như bản phác (trái buổi hôm nay + lịch tuần, phải việc tồn + lối vào nhanh); ngày không có buổi
+// thì hiện "Buổi tới" kèm nút Chuẩn bị; bỏ hai ô số "Buổi chưa chốt", "Tuần này" (lặp với việc tồn, lịch tuần).
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import type { ItemKind } from '../core/serverLib';
@@ -86,6 +88,20 @@ function TodayIn({ name }: { name: string }) {
   );
   useEffect(loadDay, [loadDay]);
   useEffect(loadWeek, [loadWeek]);
+  // Hôm nay không có buổi: tìm buổi tới trong 14 ngày.
+  const [ahead, setAhead] = useState<WeekSession | null | undefined>(undefined);
+  const empty = !!day && day.sessions.length === 0;
+  useEffect(() => {
+    if (!empty) return;
+    void api<Week>('GET', `/me/week?from=${today}&days=14`).then((r) => {
+      if (!r.ok) return setAhead(null);
+      setAhead(
+        r.data.sessions
+          .filter((s) => s.status === 'planned' && (s.scheduledAt ?? 0) > r.data.now)
+          .sort((a, b) => (a.scheduledAt ?? 0) - (b.scheduledAt ?? 0))[0] ?? null,
+      );
+    });
+  }, [empty, today]);
   const reload = () => {
     loadDay();
     loadWeek();
@@ -102,46 +118,84 @@ function TodayIn({ name }: { name: string }) {
             : 'Hôm nay không có buổi.')}
       </p>
       {!day && <p className="acc-muted">Đang tải…</p>}
-      {day && (
-        <>
-          {near && (
-            <section className="acc-card today-near" data-testid="today-near">
-              <h2 className="acc-h2">{near.status === 'live' ? 'Đang dạy' : 'Buổi gần nhất'}</h2>
-              <SessionCard s={near} big onChange={reload} />
+      <div className="today-two" data-testid="today-two">
+        <div className="today-two__main">
+          {day && (
+            <>
+              {empty && ahead !== undefined && (
+                <section className="acc-card today-near" data-testid="today-ahead">
+                  <h2 className="acc-h2">Buổi tới</h2>
+                  {ahead ? (
+                    <div className="acc-row acc-row--between">
+                      <span>
+                        <b>{whenText(ahead.scheduledAt)}</b> · Lớp {ahead.className}
+                        <span className="acc-muted">
+                          {' '}
+                          · {ahead.schoolName} · {lessonText(ahead)}
+                        </span>
+                      </span>
+                      <a
+                        className="ui-btn ui-btn--primary"
+                        href={`#/truong/${ahead.schoolId}/lop/${ahead.classId}?buoi=${ahead.id}`}
+                        data-testid="today-ahead-prepare"
+                      >
+                        Chuẩn bị
+                      </a>
+                    </div>
+                  ) : (
+                    <p className="acc-muted">Chưa có buổi nào trong 14 ngày tới.</p>
+                  )}
+                </section>
+              )}
+              {near && (
+                <section className="acc-card today-near" data-testid="today-near">
+                  <h2 className="acc-h2">
+                    {near.status === 'live' ? 'Đang dạy' : 'Buổi gần nhất'}
+                  </h2>
+                  <SessionCard s={near} big onChange={reload} />
+                </section>
+              )}
+              {day.sessions.length > 0 && (
+                <section className="acc-card" data-testid="today-list">
+                  <h2 className="acc-h2">Buổi hôm nay ({day.sessions.length})</h2>
+                  <ul className="ops-uses today-sessions">
+                    {day.sessions.map((s) => (
+                      <li key={s.id}>
+                        <SessionCard s={s} onChange={reload} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              <TodayStats day={day} />
+            </>
+          )}
+          <WeekGrid
+            monday={monday}
+            week={week}
+            onPrev={() => setMonday(addDays(monday, -7))}
+            onNext={() => setMonday(addDays(monday, 7))}
+            onToday={() => setMonday(mondayOf(today))}
+          />
+        </div>
+        <aside className="today-two__side">
+          {day && <Backlog week={day} onChange={reload} />}
+          {day && !day.needsFix.length && !day.pending.length && !(day.notices ?? []).length && (
+            <section className="acc-card" data-testid="today-backlog-empty">
+              <h2 className="acc-h2">Việc tồn</h2>
+              <p className="acc-muted">Không còn việc tồn.</p>
             </section>
           )}
-          <section className="acc-card" data-testid="today-list">
-            <h2 className="acc-h2">Buổi hôm nay ({day.sessions.length})</h2>
-            {day.sessions.length === 0 && (
-              <p className="acc-muted">Hôm nay không có buổi nào ở các lớp của bạn.</p>
-            )}
-            <ul className="acc-list">
-              {day.sessions.map((s) => (
-                <li key={s.id}>
-                  <SessionCard s={s} onChange={reload} />
-                </li>
-              ))}
-            </ul>
-          </section>
-          <Backlog week={day} onChange={reload} />
-          <TodayStats day={day} week={week} />
-        </>
-      )}
-      <WeekGrid
-        monday={monday}
-        week={week}
-        onPrev={() => setMonday(addDays(monday, -7))}
-        onNext={() => setMonday(addDays(monday, 7))}
-        onToday={() => setMonday(mondayOf(today))}
-      />
-      <nav className="today-quick" aria-label="Lối vào nhanh" data-testid="today-quick">
-        {QUICK.map(([href, label, hint]) => (
-          <a key={href} className="acc-card today-quick__item" href={href}>
-            <b>{label}</b>
-            <span className="acc-muted">{hint}</span>
-          </a>
-        ))}
-      </nav>
+          <nav className="today-quick" aria-label="Lối vào nhanh" data-testid="today-quick">
+            {QUICK.map(([href, label, hint]) => (
+              <a key={href} className="acc-card today-quick__item" href={href}>
+                <b>{label}</b>
+                <span className="acc-muted">{hint}</span>
+              </a>
+            ))}
+          </nav>
+        </aside>
+      </div>
       <SoonList
         items={[
           ['Cảnh báo sớm (vắng liền, bỏ bài, điểm giảm) và báo cáo đến hạn', 'Mốc 15'],
@@ -152,20 +206,12 @@ function TodayIn({ name }: { name: string }) {
   );
 }
 
-/** Ô số liệu: chỉ hiện số khác 0. */
-function TodayStats({ day, week }: { day: Week; week: Week | null }) {
+/** Ô số liệu: chỉ hiện số khác 0 (đã bỏ "Buổi chưa chốt", "Tuần này": lặp với việc tồn và lịch tuần). */
+function TodayStats({ day }: { day: Week }) {
   const live = day.sessions.filter((s) => s.status === 'live').length;
   const all = [
     { label: 'Buổi hôm nay', n: day.sessions.length, testId: 'today-stat-sessions' },
     { label: 'Đang dạy', n: live, tone: 'ok' as const },
-    {
-      label: 'Buổi chưa chốt',
-      n: day.pending.length,
-      tone: 'warn' as const,
-      sub: 'đã qua giờ, chưa dạy / chưa kết thúc',
-    },
-    { label: 'Bài bị đề nghị sửa', n: day.needsFix.length, tone: 'warn' as const },
-    { label: 'Tuần này', n: week?.sessions.length ?? 0, sub: 'buổi ở các lớp của bạn' },
   ].filter((x) => x.n > 0);
   if (!all.length) return null;
   return (
@@ -176,7 +222,6 @@ function TodayStats({ day, week }: { day: Week; week: Week | null }) {
           label={x.label}
           value={x.n}
           tone={x.tone}
-          sub={x.sub}
           testId={x.testId}
         />
       ))}

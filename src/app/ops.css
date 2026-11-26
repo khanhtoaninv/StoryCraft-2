@@ -2096,3 +2096,191 @@ button.brief-card:hover {
 .pickbox__main .work-box {
   grid-template-columns: 200px minmax(0, 1fr);
 }
+
+/* 0.12.46 (đợt E): Trang lớp. Tiêu đề tuần dính đầu khung cuộn, đệm cuối khung; thẻ buổi gần nhất gọn. */
+.journey-scroll {
+  padding-bottom: var(--ui-space-4);
+  scroll-padding-top: var(--ui-space-2);
+}
+.journey-scroll .ops-week__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--ui-space-1) 0;
+  background: var(--ui-surface);
+}
+.journey-next__tag {
+  font-size: var(--ui-size-xs);
+  color: var(--ui-accent);
+}
+.brief-cards {
+  align-items: start;
+}
+.brief-card {
+  padding: var(--ui-space-2) var(--ui-space-3);
+}
+.brief-todo > li {
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-1) 0;
+}
+.brief-todo > li > :first-child {
+  flex: none;
+}
+.brief-todo > li > :nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Màn 5: Phần 1 ba ô; tiến độ Unit là danh sách có chấm trạng thái, chữ xuống dòng không cắt. */
+.prep-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.prep-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  font-size: var(--ui-size-sm);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.prep-box--warn {
+  background: var(--ui-warningSoft);
+}
+@media (max-width: 1100px) {
+  .prep-boxes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.prep-classlink {
+  align-self: flex-start;
+}
+.prep-unit-list li {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+.prep-unit-list li > span.prep-unit-list__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.prep-unit-list__st {
+  flex: none;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+}
+.prep-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ui-border);
+}
+.prep-dot[data-tone='ok'] {
+  background: var(--ui-ok);
+}
+.prep-dot[data-tone='warn'] {
+  background: var(--ui-warning);
+}
+.prep-dot[data-tone='info'] {
+  background: var(--ui-accent);
+}
+/* Màn 14: hai cột (trái buổi hôm nay + lịch tuần, phải việc tồn + lối vào nhanh). */
+.today-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--ui-gap);
+  align-items: start;
+}
+.today-two__main,
+.today-two__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  min-width: 0;
+}
+.today-two__side .today-quick {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.today-sessions > li {
+  display: block;
+}
+@media (max-width: 1100px) {
+  .today-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Màn 15: hai cột (trái học sinh, phải báo cáo buổi). */
+.after-page.after-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+}
+.after-two__main,
+.after-two__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  min-width: 0;
+}
+.after-two__side {
+  order: 2;
+}
+.after-two .after-taught {
+  grid-template-columns: minmax(0, 1fr);
+}
+.after-who {
+  min-width: 160px;
+}
+.after-who .ops-person {
+  margin-bottom: var(--ui-space-1);
+}
+.after-who .ui-input {
+  width: 100%;
+  min-width: 0;
+}
+.after-parents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  align-items: flex-start;
+  padding-top: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+}
+@media (max-width: 1000px) {
+  .after-page.after-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Nút điểm danh chưa chọn: viền xám rỗng (không trông như đã chọn); đã chọn mới tô màu. */
+.att-icons .att-icon:not([aria-pressed='true']) {
+  opacity: 1;
+  background: transparent;
+  border-color: var(--ui-border);
+}
+.att-icons .att-icon--present:not([aria-pressed='true'])::after {
+  border-color: var(--ui-textMuted);
+}
+.att-icons .att-icon--absent:not([aria-pressed='true'])::after {
+  background: var(--ui-textMuted);
+}
+.att-icons .att-icon--late:not([aria-pressed='true'])::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-textMuted);
+  border-left-color: transparent;
+}
+.att-icons .att-icon:not([aria-pressed='true']):hover {
+  border-color: var(--ui-textMuted);
+}

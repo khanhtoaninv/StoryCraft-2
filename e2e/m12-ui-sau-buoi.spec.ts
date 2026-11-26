@@ -29,6 +29,7 @@ test('điểm danh, bài về nhà, nhận xét trên cùng một hàng; chốt 
   await expect(row.getByTestId('after-comment')).toHaveValue('Phát âm tốt');
   await page.evaluate(() => Object.assign(navigator, { canShare: undefined }));
   const download = page.waitForEvent('download');
+  await row.getByTestId('more').click();
   await row.getByTestId('after-share').click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
 });

@@ -175,6 +175,13 @@ function ClassHubIn({
           cid={cid}
           onOpen={setOpenId}
           canTeach={!archived && (homeroom || ops)}
+          upcoming={(journey?.sessions ?? [])
+            .filter(
+              (s) =>
+                s.status === 'planned' &&
+                (s.scheduledAt ?? 0) + s.minutes * 60_000 >= (journey?.now ?? 0),
+            )
+            .slice(0, 4)}
         />
       )}
       {cur === 'journey' && <ClassJourney journey={journey} onOpen={setOpenId} />}

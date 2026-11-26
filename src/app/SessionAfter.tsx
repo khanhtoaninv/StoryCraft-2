@@ -2,6 +2,9 @@
 // thấy; "Bài đã dạy" theo 3 nhóm; ô "Đã dạy xong lesson chính", nhận xét chung; một bảng mỗi em một hàng (điểm
 // danh ba biểu tượng, bài về nhà, điểm nếu có kiểm tra, nhận xét ngắn, gửi phụ huynh: sao chép, chia sẻ ảnh);
 // sản phẩm học sinh.
+// 0.12.46 (màn 15): hai cột: trái điểm danh, bài về nhà, nhận xét ngắn từng em (nhận xét nằm dưới tên); phải "Bài
+// đã dạy" (giáo trình, thư viện, sản phẩm, hoạt động), nhận xét chung và gửi phụ huynh. "Sao chép / Chia sẻ ảnh"
+// của từng em vào "⋯" của hàng; nút chung "Sao chép cả lớp". Tiêu đề "Báo cáo buổi · <lesson>".
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { toast, confirmDialog } from '../ui/overlay';
@@ -258,6 +261,23 @@ function AfterBody({
     }
   };
 
+  const copyAll = async () => {
+    const out = rows.flatMap((r) => [
+      `${r.name} · lớp ${className}`,
+      ...parentLines(r).map((l) => `${l.label}: ${l.text}`),
+      '',
+    ]);
+    try {
+      await navigator.clipboard.writeText(out.join('\n').trim());
+      toast(`Đã sao chép phần của ${rows.length} em.`);
+    } catch {
+      toast('Không sao chép được trên trình duyệt này.', 'warn');
+    }
+  };
+  const lessonName = mains
+    .map((m) => m.title)
+    .filter(Boolean)
+    .join(', ');
   const unmarked = rows.filter((r) => !r.att).length;
   return (
     <Shell title={`Sau buổi · Lớp ${className}`}>
@@ -284,156 +304,181 @@ function AfterBody({
           </span>
         )}
       </div>
-      <div data-testid="session-after-page" className="after-page">
-        <Card title="Báo cáo buổi" testId="session-after">
-          <div className="after-taught" data-testid="after-taught">
-            {(
-              [
+      <div data-testid="session-after-page" className="after-page after-two">
+        <div className="after-two__side">
+          <Card
+            title={lessonName ? `Báo cáo buổi · ${lessonName}` : 'Báo cáo buổi'}
+            testId="session-after"
+          >
+            <div className="after-taught" data-testid="after-taught">
+              {(
                 [
-                  'Giáo trình',
-                  `${sum?.taught.curriculum ?? 0} mục · ${shownCount} mục set đã chiếu`,
-                  [...mains.map((m) => m.title ?? ''), ...items('curriculum')],
-                ],
-                ['Thư viện', `${sum?.taught.library ?? 0} mục`, items('library')],
-                ['Sản phẩm học sinh', `${sum?.taught.student ?? 0} bài đã chữa`, []],
-              ] as [string, string, string[]][]
-            ).map(([name, count, list]) => (
-              <section key={name} className="after-taught__group">
-                <b>{name}</b>
-                <span className="acc-muted">{count}</span>
-                {list.length > 0 && <span>{list.join(', ')}</span>}
-              </section>
-            ))}
-          </div>
-          {mains.length > 0 && (
-            <label className="ui-check acc-check">
-              <input
-                type="checkbox"
-                data-testid="after-main-done"
-                checked={done}
-                disabled={!editable}
-                onChange={(e) => void setDone(e.target.checked)}
-              />
-              <span>Đã dạy xong lesson chính ({mains.map((m) => m.title).join(', ')})</span>
-            </label>
-          )}
-          <label className="ops-field">
-            <span className="ops-field__label">Nhận xét chung của buổi</span>
-            <textarea
-              className="ui-input ops-note-input"
-              value={text}
-              disabled={!editable}
-              data-testid="after-summary"
-              onChange={(e) => setText(e.target.value)}
-            />
-          </label>
-        </Card>
-        <Card title={`Học sinh (${rows.length})`} testId="after-students">
-          <div className="acc-row acc-row--between">
-            <span className="acc-row">
-              {(Object.keys(ATT_NAME) as AttState[]).map((k) => (
-                <Badge key={k} tone={ATT_TONE[k]}>
-                  {ATT_NAME[k]} {rows.filter((r) => r.att === k).length}
-                </Badge>
+                  [
+                    'Giáo trình',
+                    `${sum?.taught.curriculum ?? 0} mục · ${shownCount} mục set đã chiếu`,
+                    [...mains.map((m) => m.title ?? ''), ...items('curriculum')],
+                  ],
+                  ['Thư viện', `${sum?.taught.library ?? 0} mục`, items('library')],
+                  ['Sản phẩm học sinh', `${sum?.taught.student ?? 0} bài đã chữa`, []],
+                  [
+                    'Hoạt động',
+                    session.result?.avg10 != null
+                      ? `điểm trung bình ${session.result.avg10}/10`
+                      : 'chưa có kết quả hoạt động (quiz có ở mốc 14)',
+                    [],
+                  ],
+                ] as [string, string, string[]][]
+              ).map(([name, count, list]) => (
+                <section key={name} className="after-taught__group">
+                  <b>{name}</b>
+                  <span className="acc-muted">{count}</span>
+                  {list.length > 0 && <span>{list.join(', ')}</span>}
+                </section>
               ))}
-              {unmarked > 0 && <Badge>Chưa điểm danh {unmarked}</Badge>}
-            </span>
-            {editable && unmarked > 0 && (
+            </div>
+            {mains.length > 0 && (
+              <label className="ui-check acc-check">
+                <input
+                  type="checkbox"
+                  data-testid="after-main-done"
+                  checked={done}
+                  disabled={!editable}
+                  onChange={(e) => void setDone(e.target.checked)}
+                />
+                <span>Đã dạy xong lesson chính ({mains.map((m) => m.title).join(', ')})</span>
+              </label>
+            )}
+            <label className="ops-field">
+              <span className="ops-field__label">Nhận xét chung của buổi</span>
+              <textarea
+                className="ui-input ops-note-input"
+                value={text}
+                disabled={!editable}
+                data-testid="after-summary"
+                onChange={(e) => setText(e.target.value)}
+              />
+            </label>
+            <div className="after-parents" data-testid="after-parents">
+              <b>Gửi phụ huynh</b>
+              <span className="acc-muted">
+                Mỗi em một đoạn: điểm danh, bài học, bài về nhà, nhận xét. Gửi riêng từng em ở "⋯"
+                của hàng.
+              </span>
               <button
                 type="button"
                 className="ui-btn ui-btn--line"
-                onClick={() => void allPresent()}
+                data-testid="after-copy-all"
+                onClick={() => void copyAll()}
               >
-                Đánh dấu {unmarked} em còn lại là có mặt
+                Sao chép cả lớp
               </button>
-            )}
-          </div>
-          <div className="acc-scroll">
-            <table className="acc-table after-table">
-              <thead>
-                <tr>
-                  <th>Học sinh</th>
-                  <th>Điểm danh</th>
-                  <th>Bài về nhà</th>
-                  {isExam && <th>Điểm /10</th>}
-                  <th>Nhận xét ngắn</th>
-                  <th>Gửi phụ huynh</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.studentId} data-testid="after-row" data-state={r.att ?? ''}>
-                    <td>
-                      <a className="ops-person" href={`#/truong/${sid}/hs/${r.studentId}`}>
-                        <Avatar name={r.name} size={24} />
-                        <span className="ops-nowrap" title={r.name}>
-                          {r.name}
-                        </span>
-                      </a>
-                    </td>
-                    <td>
-                      <AttIcons
-                        label={`Điểm danh ${r.name}`}
-                        value={r.att}
-                        disabled={!editable}
-                        onPick={(v) => setAtt(r, v)}
-                      />
-                    </td>
-                    <td data-testid="hw-row">
-                      <Seg
-                        label={`Bài về nhà của ${r.name}`}
-                        value={r.hw?.state ?? null}
-                        names={HW_NAME}
-                        tones={HW_TONE}
-                        disabled={!editable}
-                        onPick={(v) => setHw(r, v)}
-                      />
-                    </td>
-                    {isExam && (
-                      <td>
+            </div>
+          </Card>
+        </div>
+        <div className="after-two__main">
+          <Card title={`Học sinh (${rows.length})`} testId="after-students">
+            <div className="acc-row acc-row--between">
+              <span className="acc-row">
+                {(Object.keys(ATT_NAME) as AttState[]).map((k) => (
+                  <Badge key={k} tone={ATT_TONE[k]}>
+                    {ATT_NAME[k]} {rows.filter((r) => r.att === k).length}
+                  </Badge>
+                ))}
+                {unmarked > 0 && <Badge>Chưa điểm danh {unmarked}</Badge>}
+              </span>
+              {editable && unmarked > 0 && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => void allPresent()}
+                >
+                  Đánh dấu {unmarked} em còn lại là có mặt
+                </button>
+              )}
+            </div>
+            <div className="acc-scroll">
+              <table className="acc-table after-table">
+                <thead>
+                  <tr>
+                    <th>Học sinh · nhận xét ngắn</th>
+                    <th>Điểm danh</th>
+                    <th>Bài về nhà</th>
+                    {isExam && <th>Điểm /10</th>}
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.studentId} data-testid="after-row" data-state={r.att ?? ''}>
+                      <td className="after-who">
+                        <a className="ops-person" href={`#/truong/${sid}/hs/${r.studentId}`}>
+                          <Avatar name={r.name} size={24} />
+                          <span className="ops-nowrap" title={r.name}>
+                            {r.name}
+                          </span>
+                        </a>
                         <input
-                          className="ui-input ops-score"
-                          inputMode="decimal"
-                          aria-label={`Điểm của ${r.name} (thang 10)`}
-                          defaultValue={r.score?.score ?? ''}
+                          className="ui-input"
+                          aria-label={`Nhận xét ngắn cho ${r.name}`}
+                          placeholder="Nhận xét ngắn"
+                          data-testid="after-comment"
+                          maxLength={300}
+                          defaultValue={r.comment ?? ''}
                           disabled={!editable}
-                          onBlur={(e) => {
-                            if (e.target.value !== String(r.score?.score ?? ''))
-                              setScore(r, e.target.value);
-                          }}
+                          onBlur={(e) => setComment(r, e.target.value)}
                         />
                       </td>
-                    )}
-                    <td className="after-comment">
-                      <input
-                        className="ui-input"
-                        aria-label={`Nhận xét ngắn cho ${r.name}`}
-                        data-testid="after-comment"
-                        maxLength={300}
-                        defaultValue={r.comment ?? ''}
-                        disabled={!editable}
-                        onBlur={(e) => setComment(r, e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <span className="after-send">
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--line"
-                          onClick={() => void copy(r)}
-                        >
-                          Sao chép
-                        </button>
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--line"
-                          data-testid="after-share"
-                          onClick={() => void shareImage(r)}
-                        >
-                          Chia sẻ ảnh
-                        </button>
-                        {editable && (
-                          <MoreMenu label={`Thao tác khác: ${r.name}`}>
+                      <td>
+                        <AttIcons
+                          label={`Điểm danh ${r.name}`}
+                          value={r.att}
+                          disabled={!editable}
+                          onPick={(v) => setAtt(r, v)}
+                        />
+                      </td>
+                      <td data-testid="hw-row">
+                        <Seg
+                          label={`Bài về nhà của ${r.name}`}
+                          value={r.hw?.state ?? null}
+                          names={HW_NAME}
+                          tones={HW_TONE}
+                          disabled={!editable}
+                          onPick={(v) => setHw(r, v)}
+                        />
+                      </td>
+                      {isExam && (
+                        <td>
+                          <input
+                            className="ui-input ops-score"
+                            inputMode="decimal"
+                            aria-label={`Điểm của ${r.name} (thang 10)`}
+                            defaultValue={r.score?.score ?? ''}
+                            disabled={!editable}
+                            onBlur={(e) => {
+                              if (e.target.value !== String(r.score?.score ?? ''))
+                                setScore(r, e.target.value);
+                            }}
+                          />
+                        </td>
+                      )}
+                      <td>
+                        <MoreMenu label={`Gửi phụ huynh, ghi chú: ${r.name}`}>
+                          <button
+                            type="button"
+                            className="ui-btn ui-btn--line"
+                            onClick={() => void copy(r)}
+                          >
+                            Sao chép cho phụ huynh
+                          </button>
+                          <button
+                            type="button"
+                            className="ui-btn ui-btn--line"
+                            data-testid="after-share"
+                            onClick={() => void shareImage(r)}
+                          >
+                            Chia sẻ ảnh
+                          </button>
+                          {editable && (
                             <button
                               type="button"
                               className="ui-btn ui-btn--line"
@@ -441,25 +486,25 @@ function AfterBody({
                             >
                               Ghi chú vào hồ sơ
                             </button>
-                          </MoreMenu>
-                        )}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <AttLegend />
-          {!isExam && (
-            <p className="acc-muted">Buổi kiểm tra (chọn lesson "Kiểm tra") có thêm cột điểm.</p>
-          )}
-        </Card>
-        <StudentWorks
-          base={base}
-          roster={rows.map((r) => ({ id: r.studentId, name: r.name }))}
-          editable={editable}
-        />
+                          )}
+                        </MoreMenu>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <AttLegend />
+            {!isExam && (
+              <p className="acc-muted">Buổi kiểm tra (chọn lesson "Kiểm tra") có thêm cột điểm.</p>
+            )}
+          </Card>
+          <StudentWorks
+            base={base}
+            roster={rows.map((r) => ({ id: r.studentId, name: r.name }))}
+            editable={editable}
+          />
+        </div>
       </div>
       <SoonList
         items={[

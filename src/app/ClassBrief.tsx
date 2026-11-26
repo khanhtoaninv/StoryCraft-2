@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { whenText } from './ClassSchedule';
+import type { JourneySession } from './journeyTypes';
 import { Badge, Card, dateText } from './OpsKit';
 
 interface Brief {
@@ -43,11 +44,14 @@ export function ClassBrief({
   cid,
   onOpen,
   canTeach,
+  upcoming = [],
 }: {
   sid: string;
   cid: string;
   onOpen: (sessionId: string) => void;
   canTeach: boolean;
+  /** 0.12.46: các buổi sắp tới (sau buổi kế tiếp) hiện ngay dưới, mỗi buổi một nút Chuẩn bị. */
+  upcoming?: JourneySession[];
 }) {
   const [b, setB] = useState<Brief | null>(null);
   const [more, setMore] = useState(false);
@@ -110,6 +114,38 @@ export function ClassBrief({
       ) : (
         <p className="acc-muted">Chưa có buổi sắp tới.</p>
       )}
+      {b.next && upcoming.filter((s) => s.id !== b.next!.id).length > 0 && (
+        <ul className="ops-uses brief-upcoming" data-testid="brief-upcoming">
+          {upcoming
+            .filter((s) => s.id !== b.next!.id)
+            .slice(0, 3)
+            .map((s) => (
+              <li key={s.id} data-testid="brief-upcoming-row">
+                <span>
+                  {whenText(s.scheduledAt)}
+                  <span className="acc-muted">
+                    {' · '}
+                    {s.lesson.items
+                      .map((x) => x.title)
+                      .filter(Boolean)
+                      .join(' · ') || 'chưa có lesson'}
+                  </span>
+                </span>
+                {s.items.length > 0 && <Badge tone="ok">{s.items.length} mục</Badge>}
+                {canTeach && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="brief-upcoming-prepare"
+                    onClick={() => onOpen(s.id)}
+                  >
+                    Chuẩn bị
+                  </button>
+                )}
+              </li>
+            ))}
+        </ul>
+      )}
       {newUnit.map((n) => (
         <p key={n.ref} className="acc-row" data-testid="brief-new-unit">
           <Badge tone="warn">Hết Unit</Badge> Gợi ý sang Unit tiếp: {n.title}
@@ -145,13 +181,9 @@ export function ClassBrief({
                 </span>
                 <span className={r.absent ? 'acc-warn' : 'acc-muted'}>
                   Vắng: {r.absentNames.join(', ') || 'không'}
-                </span>
-                {r.late > 0 && <span className="acc-muted">Muộn: {r.lateNames.join(', ')}</span>}
-                <span className="acc-muted">
-                  Bài về nhà:{' '}
-                  {r.homework.total
-                    ? `${r.homework.done}/${r.homework.total} em đã làm`
-                    : 'chưa ghi'}
+                  {r.late > 0 ? ` · muộn: ${r.lateNames.join(', ')}` : ''}
+                  {' · '}BTVN{' '}
+                  {r.homework.total ? `${r.homework.done}/${r.homework.total}` : 'chưa ghi'}
                 </span>
                 {more && r.homework.notDone.length > 0 && (
                   <span className="acc-muted">Chưa làm đủ: {r.homework.notDone.join(', ')}</span>
@@ -165,15 +197,24 @@ export function ClassBrief({
         </ol>
         <div className="brief-card brief-card--left" data-testid="brief-partial">
           <b>Còn dang dở</b>
-          <ul className="acc-list">
+          <ul className="ops-uses brief-todo">
             {partial.map((p) => (
               <li key={p.ref}>
-                Dạy dở: {p.title} <span className="acc-muted">· {p.branchName}</span>
+                <Badge tone="warn">Dạy dở</Badge>
+                <span>
+                  {p.title} <span className="acc-muted">· {p.branchName}</span>
+                </span>
               </li>
             ))}
-            {b.noWork.length > 0 && <li>Chưa nộp sản phẩm: {b.noWork.join(', ')}</li>}
+            {b.noWork.length > 0 && (
+              <li>
+                <Badge tone="warn">Chưa nộp</Badge>
+                <span>{b.noWork.join(', ')}</span>
+              </li>
+            )}
             {unclosed.map((r) => (
               <li key={r.id}>
+                <Badge tone="bad">Chưa chốt</Badge>
                 <button type="button" className="acc-link" onClick={() => onOpen(r.id)}>
                   Báo cáo buổi {dateText(r.at)} chưa chốt
                 </button>

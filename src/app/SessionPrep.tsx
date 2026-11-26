@@ -15,7 +15,7 @@ import { libApi } from './ctx';
 import { teach, viewItem } from './KhoBai';
 import type { SessionItem } from './journeyTypes';
 import { ITEM_KIND_NAME } from './journeyTypes';
-import { Avatar, Badge } from './OpsKit';
+import { Avatar, Badge, dateText } from './OpsKit';
 import { IconButton } from '../ui/IconButton';
 import { CurriculumPickBox, lessonStatus, type LessonHistory } from './CurriculumPickBox';
 import { removeWork, StudentWorkBox, type PrepWork } from './StudentWorkBox';
@@ -102,7 +102,20 @@ export function SessionPrep({
   const [marks, setMarks] = useState<Mark[]>([]);
   const [roster, setRoster] = useState<{ id: string; name: string }[]>([]);
   const [works, setWorks] = useState<Work[]>([]);
-  const [hint, setHint] = useState<{ prep: string | null; partial: string[] } | null>(null);
+  // 0.12.46: Phần 1 có ba ô như bản phác: buổi trước, cần lưu ý, còn dang dở.
+  const [hint, setHint] = useState<{
+    prep: string | null;
+    partial: string[];
+    last: {
+      at: number | null;
+      lessons: string[];
+      absent: string[];
+      homework: string;
+      summary: string | null;
+    } | null;
+    notes: string[];
+    unclosed: number;
+  } | null>(null);
   const [history, setHistory] = useState<LessonHistory | null>(null);
   const [workFor, setWorkFor] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
@@ -121,22 +134,56 @@ export function SessionPrep({
     ).then((r) => r.ok && setRoster(r.data.students));
     void api<
       LessonHistory & {
-        recent: { prep: string | null }[];
+        recent: {
+          id: string;
+          at: number | null;
+          prep: string | null;
+          lessons: { title: string; done: boolean }[];
+          absentNames: string[];
+          homework: { done: number; total: number; notDone: string[] };
+          summary: string | null;
+          closed: boolean;
+        }[];
         suggest: { partial: { title: string }[] }[];
+        noWork: string[];
+        absentStreak: { name: string }[];
       }
     >('GET', `/schools/${sid}/classes/${cid}/brief`).then((r) => {
       if (!r.ok) return;
+      // Buổi trước = buổi gần nhất đã qua khác buổi đang chuẩn bị.
+      const last = r.data.recent.find((x) => x.id !== session?.id) ?? null;
       setHint({
-        prep: r.data.recent[0]?.prep ?? null,
+        prep: last?.prep ?? null,
         partial: r.data.suggest.flatMap((x) => x.partial.map((p) => p.title)),
+        last: last && {
+          at: last.at,
+          lessons: last.lessons.map((l) => `${l.title}${l.done ? ' (xong)' : ' (dạy dở)'}`),
+          absent: last.absentNames,
+          homework: last.homework.total
+            ? `${last.homework.done}/${last.homework.total} em làm bài về nhà`
+            : '',
+          summary: last.summary,
+        },
+        notes: [
+          ...(r.data.absentStreak.length
+            ? [`Vắng 2 buổi liên tiếp: ${r.data.absentStreak.map((x) => x.name).join(', ')}`]
+            : []),
+          ...(last?.homework.notDone.length
+            ? [`Chưa làm bài về nhà: ${last.homework.notDone.join(', ')}`]
+            : []),
+          ...(last?.prep ? [`Ghi chú buổi trước: ${last.prep}`] : []),
+        ],
+        unclosed: r.data.recent.filter((x) => !x.closed && x.id !== session?.id).length,
       });
+      if (r.data.noWork.length)
+        setHint((h) => h && { ...h, notes: [...h.notes, `Chưa nộp sản phẩm: ${r.data.noWork.join(', ')}`] });
       setHistory({
         doneRefs: r.data.doneRefs ?? [],
         taughtRefs: r.data.taughtRefs ?? [],
         shownAt: r.data.shownAt ?? {},
       });
     });
-  }, [load, sid, cid]);
+  }, [load, sid, cid, session?.id]);
 
   const group = (g: string) =>
     items.filter((x) => (x.group ?? 'library') === g).sort((a, b) => a.pos - b.pos);
@@ -364,13 +411,51 @@ export function SessionPrep({
               ))}
             </div>
           </div>
-          {hint && (hint.prep || hint.partial.length > 0) && (
-            <p className="prep-strip" data-testid="prep-reminder">
-              <b>Từ buổi trước:</b>
-              {hint.partial.length ? ` còn dang dở ${hint.partial.join(', ')}.` : ''}
-              {hint.prep ? ` Ghi chú: ${hint.prep}` : ''}
-            </p>
+          {hint && (
+            <div className="prep-boxes" data-testid="prep-reminder">
+              <div className="prep-box" data-testid="prep-box-last">
+                <b>Buổi trước</b>
+                {hint.last ? (
+                  <>
+                    <span>
+                      {dateText(hint.last.at)} · {hint.last.lessons.join(' · ') || 'không ghi lesson'}
+                    </span>
+                    <span className="acc-muted">
+                      Vắng: {hint.last.absent.join(', ') || 'không'}
+                      {hint.last.homework ? ` · ${hint.last.homework}` : ''}
+                    </span>
+                    {hint.last.summary && <span className="acc-muted">{hint.last.summary}</span>}
+                  </>
+                ) : (
+                  <span className="acc-muted">Đây là buổi đầu của lớp.</span>
+                )}
+              </div>
+              <div className="prep-box" data-testid="prep-box-notes">
+                <b>Cần lưu ý</b>
+                {hint.notes.map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
+                {!hint.notes.length && <span className="acc-muted">Không có gì cần lưu ý.</span>}
+              </div>
+              <div className="prep-box prep-box--warn" data-testid="prep-box-partial">
+                <b>Còn dang dở</b>
+                {hint.partial.map((p) => (
+                  <span key={p}>Dạy dở: {p}</span>
+                ))}
+                {hint.unclosed > 0 && <span>{hint.unclosed} báo cáo buổi chưa chốt</span>}
+                {!hint.partial.length && !hint.unclosed && (
+                  <span className="acc-muted">Không còn việc dang dở.</span>
+                )}
+              </div>
+            </div>
           )}
+          <a
+            className="acc-link prep-classlink"
+            href={`#/truong/${sid}/lop/${cid}`}
+            data-testid="prep-class-link"
+          >
+            Xem trang lớp
+          </a>
         </section>
 
         <h3 className="acc-h2 prep-part2">Phần 2 · Chọn nội dung</h3>
@@ -416,13 +501,20 @@ export function SessionPrep({
                       {l.title ?? info?.c.items[l.ref]?.title ?? 'Lesson'}
                     </b>
                     {set.length > 0 && (
+                      <span className="acc-muted" data-testid="prep-set-count">
+                        set {set.length} mục · đã chiếu{' '}
+                        {set.filter((x) => shown.includes(x.ref)).length}/{set.length}
+                      </span>
+                    )}
+                    {set.length > 0 && (
                       <button
                         type="button"
                         className="ui-btn ui-btn--line"
                         data-testid="prep-toggle"
+                        aria-expanded={isOpen}
                         onClick={() => setOpen((o) => ({ ...o, [l.ref]: !isOpen }))}
                       >
-                        {isOpen ? 'Thu gọn' : 'Mở rộng'}
+                        {isOpen ? 'Thu' : 'Mở'}
                       </button>
                     )}
                   </span>
@@ -536,8 +628,9 @@ export function SessionPrep({
       <aside className="prep__side" data-testid="prep-side">
         {unit && (
           <p className={unit.over ? 'acc-warn' : 'acc-muted'} data-testid="prep-unit">
-            {unit.unitName} · buổi {unit.n}
+            <b>Tiến độ {unit.unitName}</b> · buổi {unit.n}
             {unit.quota ? `/${unit.quota}` : ''}
+            {unit.over ? ' (vượt định mức)' : ''}
           </p>
         )}
         {unitLessons.length > 0 && (
@@ -548,11 +641,12 @@ export function SessionPrep({
                 : lessonStatus(history, l.ref);
               return (
                 <li key={l.ref} aria-current={l.here ? 'true' : undefined}>
-                  <span title={l.title}>
+                  <span className="prep-dot" data-tone={st.tone} aria-hidden="true" />
+                  <span className="prep-unit-list__name" title={l.title}>
                     {l.code ? `${l.code} · ` : ''}
                     {l.title}
                   </span>
-                  <Badge tone={st.tone}>{st.text}</Badge>
+                  <span className="prep-unit-list__st">{st.text}</span>
                 </li>
               );
             })}
