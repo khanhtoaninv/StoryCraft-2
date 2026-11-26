@@ -7,6 +7,8 @@ import { libApi } from './ctx';
 import { ImportTab } from './SchoolPeople';
 import { SchoolStudentList } from './StudentProfile';
 import { ClassWizard, LessonGrid, SchoolOverview } from './OpsSchool';
+import { ClassSidePanel } from './ClassSidePanel';
+import { TeacherDrawer } from './TeacherDrawer';
 import { Badge, DataTable, Progress, RateBadge, useGet as useGetKit } from './OpsKit';
 import type { SchoolTab } from './accountRoutes';
 import type { Curriculum } from '../core/serverLib';
@@ -486,19 +488,8 @@ function StaffTab({ sid }: { sid: string }) {
       toast((err as Error).message || 'Không đọc được tệp.', 'error');
     }
   };
-  // Bản 3.2 D10: Vận hành sửa, ngừng, xóa tài khoản giáo viên. Xóa luôn hỏi; đã có buổi dạy thì chỉ ngừng.
-  const editTeacher = async (m: Member) => {
-    const d = await confirmDialog({
-      title: `Sửa giáo viên ${m.name}`,
-      fields: [{ label: 'Họ tên', value: m.name }],
-      confirmLabel: 'Lưu',
-    });
-    if (!d.ok) return;
-    const r = await api('PATCH', `/schools/${sid}/teachers/${m.id}`, { name: d.values?.[0] ?? '' });
-    if (!r.ok) return toast(r.message, 'error');
-    toast('Đã lưu.');
-    members.load();
-  };
+  // Bản 3.2 D10: Vận hành sửa, ngừng, xóa tài khoản giáo viên (ngăn bên). Xóa luôn hỏi; đã dạy thì chỉ ngừng.
+  const [openStaff, setOpenStaff] = useState<string | null>(null);
   const stopTeacher = async (m: Member, stop: boolean) => {
     if (stop) {
       const ok = await confirmDialog({
@@ -525,6 +516,7 @@ function StaffTab({ sid }: { sid: string }) {
     const r = await api('DELETE', `/schools/${sid}/teachers/${m.id}`);
     if (!r.ok) return toast(r.message, 'error');
     toast(`Đã xóa ${m.name}.`);
+    setOpenStaff(null);
     members.load();
   };
   const remove = async (m: Member) => {
@@ -561,9 +553,18 @@ function StaffTab({ sid }: { sid: string }) {
               <tr key={m.id} data-testid="member-row">
                 <td>
                   {m.roles.includes('teacher') ? (
-                    <a href={`#/truong/${sid}/giao-vien/${m.id}`} data-testid="staff-open">
+                    <button
+                      type="button"
+                      className="acc-link"
+                      data-testid="staff-open"
+                      onClick={() => setOpenStaff(m.id)}
+                    >
                       {m.name}
-                    </a>
+                    </button>
+                  ) : m.stopped ? (
+                    <button type="button" className="acc-link" onClick={() => setOpenStaff(m.id)}>
+                      {m.name}
+                    </button>
                   ) : (
                     m.name
                   )}
@@ -580,35 +581,6 @@ function StaffTab({ sid }: { sid: string }) {
                 </td>
                 <td data-testid="member-status">{m.stopped ? 'Đã ngừng' : 'Đang làm việc'}</td>
                 <td className="acc-actions">
-                  {(m.roles.includes('teacher') || m.stopped) && (
-                    <>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        onClick={() => void editTeacher(m)}
-                      >
-                        Sửa
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        data-testid="teacher-stop"
-                        onClick={() => void stopTeacher(m, !m.stopped)}
-                      >
-                        {m.stopped ? 'Mở lại' : 'Ngừng'}
-                      </button>
-                      {!m.taught && (
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--danger-line"
-                          data-testid="teacher-delete"
-                          onClick={() => void deleteTeacher(m)}
-                        >
-                          Xóa
-                        </button>
-                      )}
-                    </>
-                  )}
                   {m.roles.includes('ops') && !m.roles.includes('teacher') && !m.stopped && (
                     <button
                       type="button"
@@ -650,6 +622,23 @@ function StaffTab({ sid }: { sid: string }) {
           </>
         )}
       </section>
+      {(members.data ?? [])
+        .filter((m) => m.id === openStaff)
+        .map((m) => (
+          <TeacherDrawer
+            key={m.id}
+            sid={sid}
+            member={m}
+            classes={classes.data ?? []}
+            onClose={() => setOpenStaff(null)}
+            onChanged={() => {
+              members.load();
+              classes.load();
+            }}
+            onStop={(stop) => void stopTeacher(m, stop)}
+            onDelete={() => void deleteTeacher(m)}
+          />
+        ))}
       <section className="acc-card">
         <h2 className="acc-h2">Mời người vào trường</h2>
         <form className="acc-inline" onSubmit={(e) => void inviteOne(e)}>
@@ -837,6 +826,7 @@ export function ClassAdmin({
     errors: RowError[];
   } | null>(null);
   const [one, setOne] = useState('');
+  const [saved, setSaved] = useState(0);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [curricula, setCurricula] = useState<Curriculum[]>([]);
@@ -1145,143 +1135,166 @@ export function ClassAdmin({
           </button>
         </p>
       )}
-      <div className="acc-split">
-        <section className="acc-card" data-testid="class-homeroom">
-          <h2 className="acc-h2">Giáo viên chủ nhiệm (đúng 1 người)</h2>
-          {teacherList.length ? (
-            <label className="acc-inline">
+      <div className="class-two" data-testid="class-two">
+        <div className="class-two__main">
+          <section className="acc-card" data-testid="class-homeroom">
+            <h2 className="acc-h2">Giáo viên chủ nhiệm (đúng 1 người)</h2>
+            {teacherList.length ? (
+              <label className="acc-inline">
+                <select
+                  className="ui-input"
+                  aria-label="Giáo viên chủ nhiệm"
+                  value={cls?.homeroomId ?? ''}
+                  disabled={archived || !cls}
+                  onChange={(e) => void setHomeroom(e.target.value)}
+                >
+                  <option value="">(Chưa có chủ nhiệm)</option>
+                  {teacherList.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p className="acc-muted">Trường chưa có giáo viên. Mời ở thẻ "Giáo viên".</p>
+            )}
+            <p className="acc-muted">
+              Đổi giữa khóa: giáo viên cũ mất quyền ngay. Dạy thay phân công theo buổi.
+            </p>
+          </section>
+          <section className="acc-card" data-testid="class-curricula">
+            <h2 className="acc-h2">Giáo trình (mỗi giáo trình là một nhánh lộ trình)</h2>
+            <ul className="acc-list">
+              {branches.map((b, i) => (
+                <li key={b.branchId} className="acc-row">
+                  <span className="acc-chip">Nhánh {i + 1}</span>
+                  <b>{curricula.find((x) => x.id === b.curriculumId)?.name ?? b.curriculumId}</b>
+                  <label className="ui-check acc-check">
+                    <input
+                      type="radio"
+                      name="branch-default"
+                      checked={b.isDefault}
+                      disabled={archived}
+                      onChange={() =>
+                        void saveBranches(
+                          branches.map((x) => ({
+                            curriculumId: x.curriculumId,
+                            isDefault: x.branchId === b.branchId,
+                          })),
+                        )
+                      }
+                    />
+                    <span>Mặc định</span>
+                  </label>
+                  {!archived && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      onClick={() =>
+                        void saveBranches(
+                          branches
+                            .filter((x) => x.branchId !== b.branchId)
+                            .map((x) => ({ curriculumId: x.curriculumId, isDefault: x.isDefault })),
+                        )
+                      }
+                    >
+                      Bỏ
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {!archived && (
               <select
                 className="ui-input"
-                aria-label="Giáo viên chủ nhiệm"
-                value={cls?.homeroomId ?? ''}
-                disabled={archived || !cls}
-                onChange={(e) => void setHomeroom(e.target.value)}
+                aria-label="Thêm giáo trình"
+                value=""
+                onChange={(e) =>
+                  e.target.value &&
+                  void saveBranches([
+                    ...branches.map((x) => ({
+                      curriculumId: x.curriculumId,
+                      isDefault: x.isDefault,
+                    })),
+                    { curriculumId: e.target.value, isDefault: !branches.length },
+                  ])
+                }
               >
-                <option value="">(Chưa có chủ nhiệm)</option>
-                {teacherList.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                <option value="">Thêm giáo trình…</option>
+                {curricula
+                  .filter((x) => !branches.some((b) => b.curriculumId === x.id))
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
               </select>
-            </label>
-          ) : (
-            <p className="acc-muted">Trường chưa có giáo viên. Mời ở thẻ "Giáo viên".</p>
-          )}
-          <p className="acc-muted">
-            Đổi giữa khóa: giáo viên cũ mất quyền ngay. Dạy thay phân công theo buổi.
-          </p>
-        </section>
-        <section className="acc-card" data-testid="class-curricula">
-          <h2 className="acc-h2">Giáo trình (mỗi giáo trình là một nhánh lộ trình)</h2>
-          <ul className="acc-list">
-            {branches.map((b, i) => (
-              <li key={b.branchId} className="acc-row">
-                <span className="acc-chip">Nhánh {i + 1}</span>
-                <b>{curricula.find((x) => x.id === b.curriculumId)?.name ?? b.curriculumId}</b>
-                <label className="ui-check acc-check">
-                  <input
-                    type="radio"
-                    name="branch-default"
-                    checked={b.isDefault}
-                    disabled={archived}
-                    onChange={() =>
-                      void saveBranches(
-                        branches.map((x) => ({
-                          curriculumId: x.curriculumId,
-                          isDefault: x.branchId === b.branchId,
-                        })),
-                      )
-                    }
-                  />
-                  <span>Mặc định</span>
-                </label>
-                {!archived && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    onClick={() =>
-                      void saveBranches(
-                        branches
-                          .filter((x) => x.branchId !== b.branchId)
-                          .map((x) => ({ curriculumId: x.curriculumId, isDefault: x.isDefault })),
-                      )
-                    }
-                  >
-                    Bỏ
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {!archived && (
+            )}
+          </section>
+          <ScheduleEditor
+            sid={sid}
+            cid={cid}
+            disabled={archived}
+            onSaved={() => {
+              setSaved((n) => n + 1);
+              onChange?.();
+            }}
+          />
+          <section className="acc-card" data-testid="class-grade">
+            <h2 className="acc-h2">Khối</h2>
             <select
               className="ui-input"
-              aria-label="Thêm giáo trình"
-              value=""
-              onChange={(e) =>
-                e.target.value &&
-                void saveBranches([
-                  ...branches.map((x) => ({
-                    curriculumId: x.curriculumId,
-                    isDefault: x.isDefault,
-                  })),
-                  { curriculumId: e.target.value, isDefault: !branches.length },
-                ])
-              }
+              aria-label={`Khối của lớp ${data.className}`}
+              value={cls?.gradeId ?? ''}
+              disabled={archived}
+              onChange={(e) => void setGrade(e.target.value)}
             >
-              <option value="">Thêm giáo trình…</option>
-              {curricula
-                .filter((x) => !branches.some((b) => b.curriculumId === x.id))
-                .map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
+              <option value="">—</option>
+              {(grades.data ?? []).map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
             </select>
-          )}
-        </section>
-      </div>
-      <ScheduleEditor sid={sid} cid={cid} disabled={archived} onSaved={() => onChange?.()} />
-      <section className="acc-card" data-testid="class-grade">
-        <h2 className="acc-h2">Khối</h2>
-        <select
-          className="ui-input"
-          aria-label={`Khối của lớp ${data.className}`}
-          value={cls?.gradeId ?? ''}
+          </section>
+          <section className="acc-card" data-testid="class-danger">
+            <h2 className="acc-h2">Lưu trữ hoặc xóa lớp</h2>
+            <span className="acc-row">
+              {!archived && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--danger-line"
+                  onClick={() => void archive(true)}
+                >
+                  Lưu trữ lớp…
+                </button>
+              )}
+              <button
+                type="button"
+                className="ui-btn ui-btn--danger-line"
+                data-testid="class-delete"
+                onClick={() => void removeClass()}
+              >
+                Xóa lớp…
+              </button>
+            </span>
+          </section>
+        </div>
+        <ClassSidePanel
+          key={saved}
+          sid={sid}
+          cid={cid}
+          className={data.className}
+          classes={classes.data ?? []}
           disabled={archived}
-          onChange={(e) => void setGrade(e.target.value)}
-        >
-          <option value="">—</option>
-          {(grades.data ?? []).map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-      </section>
-      <section className="acc-card" data-testid="class-danger">
-        <h2 className="acc-h2">Lưu trữ hoặc xóa lớp</h2>
-        <span className="acc-row">
-          {!archived && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--danger-line"
-              onClick={() => void archive(true)}
-            >
-              Lưu trữ lớp…
-            </button>
-          )}
-          <button
-            type="button"
-            className="ui-btn ui-btn--danger-line"
-            data-testid="class-delete"
-            onClick={() => void removeClass()}
-          >
-            Xóa lớp…
-          </button>
-        </span>
-      </section>
+          onChanged={() => {
+            list.load();
+            classes.load();
+            onChange?.();
+          }}
+        />
+      </div>
     </>
   );
 }

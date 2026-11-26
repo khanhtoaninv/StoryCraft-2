@@ -93,6 +93,16 @@ const blank = (): Draft => {
   };
 };
 
+const shortDate = (d: string) => d.split('-').reverse().slice(0, 2).join('/');
+/** Số ngày đúng thứ (1 = Thứ 2 … 7 = Chủ nhật) trong khoảng, tức số buổi mà dòng lịch sinh ra. */
+function countDays(from: string, to: string, weekday: number) {
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return 0;
+  const first = a + ((weekday - (new Date(a).getUTCDay() || 7) + 7) % 7) * 86_400_000;
+  return first > b ? 0 : Math.floor((b - first) / (7 * 86_400_000)) + 1;
+}
+
 /** Lịch tuần lặp của lớp (Vận hành). Lưu thì sinh lại buổi chưa dạy. */
 export function ScheduleEditor({
   sid,
@@ -107,6 +117,8 @@ export function ScheduleEditor({
 }) {
   const [rows, setRows] = useState<Draft[] | null>(null);
   const [branches, setBranches] = useState<BranchInfo[]>([]);
+  /** Dòng lịch đang mở sửa (còn lại chỉ hiện tóm tắt). */
+  const [openRows, setOpenRows] = useState<Set<number>>(() => new Set());
   const load = useCallback(() => {
     void api<{ schedules: ScheduleSpec[]; branches: BranchInfo[] }>(
       'GET',
@@ -126,6 +138,7 @@ export function ScheduleEditor({
         })),
       );
       setBranches(r.data.branches);
+      setOpenRows(new Set());
     });
   }, [sid, cid]);
   useEffect(load, [load]);
@@ -152,149 +165,173 @@ export function ScheduleEditor({
         bị.
       </p>
       {rows.length > 0 && (
-        <div className="acc-scroll">
-          <table className="acc-table sched-table">
-            <thead>
-              <tr>
-                <th>Giai đoạn</th>
-                <th>Thứ</th>
-                <th>Giờ</th>
-                <th>Số phút</th>
-                <th>Nhánh</th>
-                <th>Hình thức</th>
-                <th>Từ ngày</th>
-                <th>Đến ngày</th>
-                <th aria-label="Thao tác" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={i} data-testid="schedule-row">
-                  <td>
-                    <input
-                      className="ui-input gt-count"
-                      type="number"
-                      min={1}
-                      max={20}
-                      aria-label="Giai đoạn"
-                      value={r.phase ?? 1}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { phase: Number(e.target.value) || 1 })}
-                    />
-                  </td>
-                  <td>
-                    <select
-                      className="ui-input"
-                      aria-label="Thứ"
-                      value={r.weekday}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { weekday: Number(e.target.value) })}
-                    >
-                      {[1, 2, 3, 4, 5, 6, 7].map((w) => (
-                        <option key={w} value={w}>
-                          {WEEKDAY_NAME[w]}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      className="ui-input"
-                      type="time"
-                      aria-label="Giờ"
-                      value={r.start}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { start: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="ui-input"
-                      type="number"
-                      min={10}
-                      max={600}
-                      aria-label="Số phút"
-                      value={r.minutes}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { minutes: Number(e.target.value) })}
-                    />
-                  </td>
-                  <td>
-                    <select
-                      className="ui-input"
-                      aria-label="Nhánh"
-                      value={r.branchIds[0] ?? ''}
-                      disabled={disabled}
-                      onChange={(e) =>
-                        set(i, { branchIds: e.target.value ? [e.target.value] : [] })
-                      }
-                    >
-                      <option value="">Mặc định</option>
-                      {branches.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="ui-input"
-                      aria-label="Hình thức"
-                      value={r.mode}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { mode: e.target.value as SessionMode })}
-                    >
-                      {MODES.map((m) => (
-                        <option key={m} value={m}>
-                          {MODE_NAME[m]}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      className="ui-input"
-                      type="date"
-                      aria-label="Từ ngày"
-                      value={r.fromDate}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { fromDate: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="ui-input"
-                      type="date"
-                      aria-label="Đến ngày"
-                      value={r.toDate}
-                      disabled={disabled}
-                      onChange={(e) => set(i, { toDate: e.target.value })}
-                    />
-                  </td>
-                  <td>
+        <ul className="sched-list">
+          {rows.map((r, i) => {
+            const open = openRows.has(i);
+            const branch = branches.find((x) => x.id === r.branchIds[0])?.name;
+            const n = countDays(r.fromDate, r.toDate, r.weekday);
+            return (
+              <li key={i} className="sched-item" data-testid="schedule-row">
+                <button
+                  type="button"
+                  className="sched-sum"
+                  aria-expanded={open}
+                  data-testid="schedule-summary"
+                  onClick={() => {
+                    const next = new Set(openRows);
+                    if (open) next.delete(i);
+                    else next.add(i);
+                    setOpenRows(next);
+                  }}
+                >
+                  <b>Giai đoạn {r.phase ?? 1}</b>
+                  <span>
+                    {WEEKDAY_NAME[r.weekday]} · {r.start} · {r.minutes} phút · {MODE_NAME[r.mode]} ·{' '}
+                    {n} buổi · {branch ?? 'Nhánh mặc định'} · {shortDate(r.fromDate)} →{' '}
+                    {shortDate(r.toDate)}
+                  </span>
+                  <span className="acc-muted">{open ? 'Thu gọn' : disabled ? 'Xem' : 'Sửa'}</span>
+                </button>
+                {open && (
+                  <div className="sched-form">
+                    <label className="ops-field">
+                      <span className="ops-field__label">Giai đoạn</span>
+                      <input
+                        className="ui-input gt-count"
+                        type="number"
+                        min={1}
+                        max={20}
+                        aria-label="Giai đoạn"
+                        value={r.phase ?? 1}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { phase: Number(e.target.value) || 1 })}
+                      />
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Thứ</span>
+                      <select
+                        className="ui-input"
+                        aria-label="Thứ"
+                        value={r.weekday}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { weekday: Number(e.target.value) })}
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7].map((w) => (
+                          <option key={w} value={w}>
+                            {WEEKDAY_NAME[w]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Giờ</span>
+                      <input
+                        className="ui-input"
+                        type="time"
+                        aria-label="Giờ"
+                        value={r.start}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { start: e.target.value })}
+                      />
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Số phút</span>
+                      <input
+                        className="ui-input"
+                        type="number"
+                        min={10}
+                        max={600}
+                        aria-label="Số phút"
+                        value={r.minutes}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { minutes: Number(e.target.value) })}
+                      />
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Nhánh</span>
+                      <select
+                        className="ui-input"
+                        aria-label="Nhánh"
+                        value={r.branchIds[0] ?? ''}
+                        disabled={disabled}
+                        onChange={(e) =>
+                          set(i, { branchIds: e.target.value ? [e.target.value] : [] })
+                        }
+                      >
+                        <option value="">Mặc định</option>
+                        {branches.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Hình thức</span>
+                      <select
+                        className="ui-input"
+                        aria-label="Hình thức"
+                        value={r.mode}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { mode: e.target.value as SessionMode })}
+                      >
+                        {MODES.map((m) => (
+                          <option key={m} value={m}>
+                            {MODE_NAME[m]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Từ ngày</span>
+                      <input
+                        className="ui-input"
+                        type="date"
+                        aria-label="Từ ngày"
+                        value={r.fromDate}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { fromDate: e.target.value })}
+                      />
+                    </label>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Đến ngày</span>
+                      <input
+                        className="ui-input"
+                        type="date"
+                        aria-label="Đến ngày"
+                        value={r.toDate}
+                        disabled={disabled}
+                        onChange={(e) => set(i, { toDate: e.target.value })}
+                      />
+                    </label>
                     {!disabled && (
                       <button
                         type="button"
-                        className="ui-btn ui-btn--line"
-                        onClick={() => setRows(rows.filter((_, k) => k !== i))}
+                        className="ui-btn ui-btn--danger-line"
+                        onClick={() => {
+                          setRows(rows.filter((_, k) => k !== i));
+                          setOpenRows(new Set());
+                        }}
                       >
                         Bỏ dòng
                       </button>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
       {!disabled && (
         <div className="acc-row">
           <button
             type="button"
             className="ui-btn ui-btn--line"
-            onClick={() => setRows([...rows, rows.length ? { ...rows[rows.length - 1] } : blank()])}
+            onClick={() => {
+              setRows([...rows, rows.length ? { ...rows[rows.length - 1] } : blank()]);
+              setOpenRows(new Set([...openRows, rows.length]));
+            }}
           >
             Thêm dòng lịch
           </button>
@@ -305,6 +342,7 @@ export function ScheduleEditor({
             onClick={() => {
               const last = rows[rows.length - 1] ?? blank();
               const from = rows.length ? addDays(last.toDate, 1) : last.fromDate;
+              setOpenRows(new Set([...openRows, rows.length]));
               setRows([
                 ...rows,
                 {

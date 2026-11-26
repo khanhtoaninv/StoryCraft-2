@@ -86,6 +86,7 @@ export interface MyItem {
   ownerId: string;
   ownerName: string;
   submittedAt?: number | null;
+  reviewedAt?: number | null;
   fromRev?: number | null;
   /** Bản 3.2 D1. */
   visibility?: Visibility;
@@ -201,8 +202,11 @@ export class LibApi {
   async mine(): Promise<MyItem[]> {
     return must(await this.call<MyItem[]>('GET', '/lib/mine'));
   }
-  async queue(): Promise<MyItem[]> {
-    return must(await this.call<MyItem[]>('GET', '/lib/queue'));
+  /** Hàng chờ; `state`: các mục đã quyết định gần đây. */
+  async queue(state?: 'needs_fix' | 'approved'): Promise<MyItem[]> {
+    return must(
+      await this.call<MyItem[]>('GET', state ? `/lib/queue?state=${state}` : '/lib/queue'),
+    );
   }
   async submit(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/submit`, {}));

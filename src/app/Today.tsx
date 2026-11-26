@@ -55,10 +55,18 @@ const dayText = (date: string) =>
   `${WEEKDAY_NAME[localWeekday(atLocal(date, '12:00'))]} ${date.split('-').reverse().join('/')}`;
 
 export function Today() {
-  return <NeedLogin title="Hôm nay">{() => <TodayIn />}</NeedLogin>;
+  return <NeedLogin title="Hôm nay">{(me) => <TodayIn name={me.user.name} />}</NeedLogin>;
 }
 
-function TodayIn() {
+/** Lối vào nhanh của giáo viên. */
+const QUICK: [string, string, string][] = [
+  ['#/lop', 'Lớp của tôi', 'Trang lớp, buổi, học sinh'],
+  ['#/kho', 'Thư viện', 'Tìm bài, tài nguyên'],
+  ['#/giao-trinh', 'Giáo trình', 'Lesson và set của lớp'],
+  ['#/hoc-sinh', 'Học sinh của tôi', 'Chuyên cần, ghi chú'],
+];
+
+function TodayIn({ name }: { name: string }) {
   const [today] = useState(() => localDate(Date.now()));
   const [week, setWeek] = useState<Week | null>(null);
   const [day, setDay] = useState<Week | null>(null);
@@ -86,32 +94,13 @@ function TodayIn() {
 
   return (
     <Shell title="Hôm nay" sub={<span data-testid="today-date">{dayText(today)}</span>}>
-      {day && (
-        <Stats>
-          <Stat label="Buổi hôm nay" value={day.sessions.length} testId="today-stat-sessions" />
-          <Stat
-            label="Đang dạy"
-            value={day.sessions.filter((s) => s.status === 'live').length}
-            tone={day.sessions.some((s) => s.status === 'live') ? 'ok' : undefined}
-          />
-          <Stat
-            label="Buổi chưa chốt"
-            value={day.pending.length}
-            tone={day.pending.length ? 'warn' : undefined}
-            sub="đã qua giờ, chưa dạy / chưa kết thúc"
-          />
-          <Stat
-            label="Bài bị đề nghị sửa"
-            value={day.needsFix.length}
-            tone={day.needsFix.length ? 'warn' : undefined}
-          />
-          <Stat
-            label="Tuần này"
-            value={week?.sessions.length ?? '…'}
-            sub="buổi ở các lớp của bạn"
-          />
-        </Stats>
-      )}
+      <p className="today-hello" data-testid="today-hello">
+        Chào <b>{name}</b>.{' '}
+        {day &&
+          (day.sessions.length
+            ? `Hôm nay có ${day.sessions.length} buổi.`
+            : 'Hôm nay không có buổi.')}
+      </p>
       {!day && <p className="acc-muted">Đang tải…</p>}
       {day && (
         <>
@@ -135,6 +124,7 @@ function TodayIn() {
             </ul>
           </section>
           <Backlog week={day} onChange={reload} />
+          <TodayStats day={day} week={week} />
         </>
       )}
       <WeekGrid
@@ -144,6 +134,14 @@ function TodayIn() {
         onNext={() => setMonday(addDays(monday, 7))}
         onToday={() => setMonday(mondayOf(today))}
       />
+      <nav className="today-quick" aria-label="Lối vào nhanh" data-testid="today-quick">
+        {QUICK.map(([href, label, hint]) => (
+          <a key={href} className="acc-card today-quick__item" href={href}>
+            <b>{label}</b>
+            <span className="acc-muted">{hint}</span>
+          </a>
+        ))}
+      </nav>
       <SoonList
         items={[
           ['Cảnh báo sớm (vắng liền, bỏ bài, điểm giảm) và báo cáo đến hạn', 'Mốc 15'],
@@ -151,6 +149,38 @@ function TodayIn() {
         ]}
       />
     </Shell>
+  );
+}
+
+/** Ô số liệu: chỉ hiện số khác 0. */
+function TodayStats({ day, week }: { day: Week; week: Week | null }) {
+  const live = day.sessions.filter((s) => s.status === 'live').length;
+  const all = [
+    { label: 'Buổi hôm nay', n: day.sessions.length, testId: 'today-stat-sessions' },
+    { label: 'Đang dạy', n: live, tone: 'ok' as const },
+    {
+      label: 'Buổi chưa chốt',
+      n: day.pending.length,
+      tone: 'warn' as const,
+      sub: 'đã qua giờ, chưa dạy / chưa kết thúc',
+    },
+    { label: 'Bài bị đề nghị sửa', n: day.needsFix.length, tone: 'warn' as const },
+    { label: 'Tuần này', n: week?.sessions.length ?? 0, sub: 'buổi ở các lớp của bạn' },
+  ].filter((x) => x.n > 0);
+  if (!all.length) return null;
+  return (
+    <Stats>
+      {all.map((x) => (
+        <Stat
+          key={x.label}
+          label={x.label}
+          value={x.n}
+          tone={x.tone}
+          sub={x.sub}
+          testId={x.testId}
+        />
+      ))}
+    </Stats>
   );
 }
 
@@ -192,7 +222,7 @@ function SessionCard({
             href={`#/truong/${s.schoolId}/lop/${s.classId}?buoi=${s.id}`}
             data-testid="today-panel"
           >
-            Bảng điều khiển
+            {s.status === 'planned' ? 'Chuẩn bị' : 'Bảng điều khiển'}
           </a>
           {first && s.status !== 'cancelled' && (
             <button

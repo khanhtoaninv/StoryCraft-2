@@ -194,7 +194,8 @@ export const PROGRESS_H: Record<string, Handler> = {
     const noWork = worked.length
       ? att
           .filter(
-            (a) => a.session_id === last.id && a.state !== 'absent' && !worked.includes(a.student_id),
+            (a) =>
+              a.session_id === last.id && a.state !== 'absent' && !worked.includes(a.student_id),
           )
           .map((a) => a.student_id)
       : [];

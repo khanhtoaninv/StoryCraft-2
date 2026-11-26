@@ -62,12 +62,13 @@ test('KB0.5 Admin: menu có Chờ duyệt, Trường; gỡ vai Học vụ hỏi 
   await page.goto('/#/he-thong');
   await expect(page.getByTestId('nav-review')).toBeVisible();
   await expect(page.getByTestId('nav-sys-schools')).toBeVisible();
-  const row = page
-    .getByTestId('sys-person')
-    .filter({ has: page.getByRole('switch', { checked: true }) })
-    .first();
+  const row = page.getByTestId('sys-person').filter({ hasText: 'Học vụ' }).first();
   if (await row.count()) {
-    await row.getByRole('switch').click();
+    await row.click();
+    await page
+      .getByTestId('sys-person-drawer')
+      .getByRole('checkbox', { name: /^Học vụ/ })
+      .click();
     await expect(page.getByRole('alertdialog')).toContainText('Gỡ vai Học vụ');
     await page.getByRole('button', { name: 'Thôi' }).click();
   }

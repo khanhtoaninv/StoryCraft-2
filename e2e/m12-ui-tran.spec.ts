@@ -28,8 +28,9 @@ test('Trang lớp mở ở đầu trang; bảng lịch đọc đủ chữ, khôn
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await page.getByRole('tab', { name: 'Cài đặt lớp' }).click();
-  await expect(page.getByTestId('schedule-row').first()).toBeVisible();
+  await page.getByTestId('schedule-summary').first().click();
   await expectSelectsReadable(page, '[data-testid="class-schedule"]');
+  await expectNoOverflow(page, '[data-testid="class-schedule"]');
 });
 
 test('Giáo trình: hàng bài và set không tràn khỏi Unit', async ({ page }) => {

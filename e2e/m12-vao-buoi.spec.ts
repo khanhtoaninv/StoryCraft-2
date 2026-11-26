@@ -50,7 +50,6 @@ test('bắt đầu / kết thúc buổi 1 bấm; QR màn giáo viên → tên �
   await expect(page.getByTestId('shell-code')).toHaveCount(0);
   await expect(hs.getByTestId('learn-msg')).toHaveText('Buổi đã kết thúc.', { timeout: 10_000 });
   await hs.getByLabel('Mã buổi').fill(code);
-  await hs.getByRole('button', { name: 'Tiếp' }).click();
   await expect(hs.getByTestId('learn-msg')).toContainText('buổi đã kết thúc');
   await ctx.close();
 });

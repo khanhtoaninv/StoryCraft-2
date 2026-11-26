@@ -163,7 +163,7 @@ export function LearnApp() {
           {msg}
         </p>
       )}
-      {step.k === 'code' && (
+      {(step.k === 'code' || step.k === 'name' || step.k === 'pin') && (
         <form className="learn__card" onSubmit={enterCode}>
           <label className="learn__label">
             Mã buổi (6 số, trên màn hình giáo viên)
@@ -174,7 +174,14 @@ export function LearnApp() {
               autoFocus
               value={code}
               aria-label="Mã buổi"
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setCode(v);
+                setMsg(null);
+                // Đổi mã thì bỏ danh sách cũ; đủ 6 số thì mở danh sách ngay bên dưới.
+                if (step.k !== 'code') setStep({ k: 'code' });
+                if (v.length === 6) void openSession(v);
+              }}
             />
           </label>
           <div className="learn__row">
@@ -188,13 +195,11 @@ export function LearnApp() {
             >
               Quét QR trên màn hình giáo viên
             </button>
-            <button
-              type="submit"
-              className="ui-btn ui-btn--primary"
-              disabled={busy || code.length !== 6}
-            >
-              Tiếp
-            </button>
+            {step.k === 'code' && msg && code.length === 6 && (
+              <button type="submit" className="ui-btn ui-btn--primary" disabled={busy}>
+                Thử lại
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -217,7 +222,7 @@ export function LearnApp() {
           }}
         />
       )}
-      {step.k === 'name' && (
+      {(step.k === 'name' || step.k === 'pin') && (
         <section className="learn__card">
           <p className="learn__big">
             {step.roster.className ? `Lớp ${step.roster.className} · ` : ''}
@@ -230,6 +235,7 @@ export function LearnApp() {
                 key={s.id}
                 type="button"
                 className="learn__name"
+                aria-pressed={step.k === 'pin' && step.who.id === s.id}
                 onClick={() => {
                   setMsg(null);
                   setStep({ k: 'pin', code: step.code, roster: step.roster, who: s });
@@ -238,11 +244,6 @@ export function LearnApp() {
                 {s.name}
               </button>
             ))}
-          </div>
-          <div className="learn__row">
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => leave()}>
-              Đổi mã buổi
-            </button>
           </div>
         </section>
       )}

@@ -182,73 +182,73 @@ export function ResourcePicker({
     <Drawer title={title} onClose={onClose} testId="resource-picker" wide>
       {header}
       <div className="pick-bar">
-      <div className="acc-chips" role="group" aria-label="Nguồn">
-        {sources.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className="acc-tab"
-            aria-pressed={src === s}
-            aria-selected={src === s}
-            onClick={() => setSrc(s)}
-            data-testid={`pick-src-${s}`}
-          >
-            {SOURCE_NAME[s]}
-          </button>
-        ))}
-      </div>
-      {src !== 'link' && (
-        <div className="acc-inline">
-          <input
-            className="ui-input"
-            type="search"
-            placeholder="Tìm theo tên, chủ đề"
-            aria-label="Tìm"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            data-testid="pick-search"
-          />
-          {src !== 'class' && (
-            <select
-              className="ui-input"
-              aria-label="Loại"
-              value={kind}
-              onChange={(e) => setKind(e.target.value as ItemKind | '')}
+        <div className="acc-chips" role="group" aria-label="Nguồn">
+          {sources.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className="acc-tab"
+              aria-pressed={src === s}
+              aria-selected={src === s}
+              onClick={() => setSrc(s)}
+              data-testid={`pick-src-${s}`}
             >
-              <option value="">Mọi loại</option>
-              {(kinds ?? (Object.keys(KIND_NAME) as ItemKind[])).map((k) => (
-                <option key={k} value={k}>
-                  {KIND_NAME[k]}
-                </option>
-              ))}
-            </select>
-          )}
-          {src === 'library' && (
-            <>
+              {SOURCE_NAME[s]}
+            </button>
+          ))}
+        </div>
+        {src !== 'link' && (
+          <div className="acc-inline">
+            <input
+              className="ui-input"
+              type="search"
+              placeholder="Tìm theo tên, chủ đề"
+              aria-label="Tìm"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              data-testid="pick-search"
+            />
+            {src !== 'class' && (
               <select
                 className="ui-input"
-                aria-label="Khối"
-                value={grade}
-                onChange={(e) => setGrade(e.target.value)}
+                aria-label="Loại"
+                value={kind}
+                onChange={(e) => setKind(e.target.value as ItemKind | '')}
               >
-                <option value="">Mọi khối</option>
-                {grades.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
+                <option value="">Mọi loại</option>
+                {(kinds ?? (Object.keys(KIND_NAME) as ItemKind[])).map((k) => (
+                  <option key={k} value={k}>
+                    {KIND_NAME[k]}
                   </option>
                 ))}
               </select>
-              <input
-                className="ui-input"
-                placeholder="Chủ đề"
-                aria-label="Chủ đề"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-              />
-            </>
-          )}
-        </div>
-      )}
+            )}
+            {src === 'library' && (
+              <>
+                <select
+                  className="ui-input"
+                  aria-label="Khối"
+                  value={grade}
+                  onChange={(e) => setGrade(e.target.value)}
+                >
+                  <option value="">Mọi khối</option>
+                  {grades.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  className="ui-input"
+                  placeholder="Chủ đề"
+                  aria-label="Chủ đề"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                />
+              </>
+            )}
+          </div>
+        )}
       </div>
       {src === 'link' ? (
         <div className="ops-form-grid">

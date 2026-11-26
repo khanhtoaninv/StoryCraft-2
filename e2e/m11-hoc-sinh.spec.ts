@@ -33,7 +33,6 @@ test('giáo viên mở buổi Live 1 chạm (mã buổi + QR); học sinh vào b
   const t0 = Date.now();
   await hs.goto('/#/hoc');
   await hs.getByLabel('Mã buổi').pressSequentially(code, { delay: 150 });
-  await hs.getByRole('button', { name: 'Tiếp' }).click();
   await hs.getByRole('button', { name: 'Phạm Nam' }).click();
   await hs.getByRole('button', { name: 'Vào buổi' }).click();
   await expect(hs.getByTestId('learn-in')).toContainText('Phạm Nam');
@@ -45,7 +44,6 @@ test('giáo viên mở buổi Live 1 chạm (mã buổi + QR); học sinh vào b
   await endTeach(page);
   await expect(hs.getByTestId('learn-msg')).toHaveText('Buổi đã kết thúc.', { timeout: 10_000 });
   await hs.getByLabel('Mã buổi').fill(code);
-  await hs.getByRole('button', { name: 'Tiếp' }).click();
   await expect(hs.getByTestId('learn-msg')).toContainText(
     'Mã buổi không đúng, hoặc buổi đã kết thúc',
   );
@@ -88,7 +86,6 @@ test('buổi trình chiếu (mặc định) không có mã vào buổi', async (
 test('mã sai hoặc buổi đã kết thúc: báo rõ, không mở được gì', async ({ page }) => {
   await page.goto('/#/hoc');
   await page.getByLabel('Mã buổi').fill('000000');
-  await page.getByRole('button', { name: 'Tiếp' }).click();
   await expect(page.getByTestId('learn-msg')).toHaveText(
     'Mã buổi không đúng, hoặc buổi đã kết thúc. Kiểm tra lại 6 số trên màn hình giáo viên.',
   );

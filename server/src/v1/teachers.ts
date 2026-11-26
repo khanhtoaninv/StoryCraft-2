@@ -1,6 +1,6 @@
 // Vận hành quản tài khoản giáo viên của trường (mốc 12 bản 3.2 đợt 1; KIEN-TRUC 12.8 D10; SPEC §15).
 // - Tạo: email đã có tài khoản thì thành giáo viên ngay; chưa có thì tạo lời mời ("Chờ nhận lời mời").
-// - Sửa: họ tên. Ngừng / mở lại: dòng thành viên `teacher` đổi `status` (vai khác của người đó giữ nguyên);
+// - Sửa: họ tên, số điện thoại. Ngừng / mở lại: dòng thành viên `teacher` đổi `status` (vai khác của người đó giữ nguyên);
 //   lớp người đó chủ nhiệm thành "chưa có chủ nhiệm", buổi chưa dạy được phân dạy thay bỏ phân công.
 // - Xóa: chỉ khi chưa có buổi đã dạy (kể cả dạy thay); có buổi thì từ chối, chỉ ngừng được.
 import { cleanName, isEmail } from '../../../src/core/rosterRules';
@@ -68,7 +68,15 @@ export const TEACHER_H: Record<string, Handler> = {
     const t = await teacherRow(c, c.params.uid);
     const name = cleanName(str(c.body.name));
     if (!name) throw fail(400, 'name', 'Thiếu họ tên.');
+    // Số điện thoại: không gửi thì giữ nguyên, gửi chữ trống thì bỏ.
+    const phone = c.body.phone === undefined ? undefined : str(c.body.phone, 30).trim();
+    if (phone && !/^[0-9+ ().-]{6,30}$/.test(phone))
+      throw fail(400, 'phone', 'Số điện thoại chỉ gồm số, dấu cách và + ( ) . -');
     await c.env.SYS.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, t.id).run();
+    if (phone !== undefined)
+      await c.env.SYS.prepare('UPDATE users SET phone = ? WHERE id = ?')
+        .bind(phone || null, t.id)
+        .run();
     return { ok: true };
   },
 

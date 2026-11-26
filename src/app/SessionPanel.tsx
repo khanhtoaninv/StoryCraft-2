@@ -388,15 +388,6 @@ export function SessionPanel({
           {s.status === 'planned' && (
             <section className="acc-card">
               <p className="acc-muted">Buổi chưa bắt đầu.</p>
-              {canTeach && (
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--primary"
-                  onClick={() => void start()}
-                >
-                  Bắt đầu buổi
-                </button>
-              )}
             </section>
           )}
           {live && !code && (
@@ -461,15 +452,6 @@ export function SessionPanel({
           {!taught && canTeach && overdue && (
             <section className="acc-card">
               <p>Buổi đã qua giờ mà chưa bắt đầu. Ghi sổ bù để điểm danh, ghi bài về nhà.</p>
-              <span className="acc-row">
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--primary"
-                  onClick={() => void late()}
-                >
-                  Ghi sổ buổi này
-                </button>
-              </span>
             </section>
           )}
           {taught && (

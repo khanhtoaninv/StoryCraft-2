@@ -89,10 +89,11 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
   await page.getByTestId('queue-item').filter({ hasText: title }).click();
   const detail = page.getByTestId('queue-detail');
   await expect(detail).toContainText(title);
-  await detail.getByRole('button', { name: 'Đề nghị sửa' }).click();
+  await detail.getByTestId('review-fix').check();
   await expect(page.getByText('Đề nghị sửa cần ghi chú cho người soạn.')).toBeVisible();
+  await expect(detail.getByTestId('review-confirm')).toBeDisabled();
   await page.getByTestId('review-note').fill('Thêm phụ đề cho video');
-  await detail.getByRole('button', { name: 'Đề nghị sửa' }).click();
+  await detail.getByTestId('review-confirm').click();
   await expect(page.getByTestId('queue-item').filter({ hasText: title })).toHaveCount(0);
   // Giáo viên thấy ghi chú, Trình lại.
   await page.context().clearCookies();
@@ -108,10 +109,8 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
   await page.goto('/#/cho-duyet');
   await page.reload();
   await page.getByTestId('queue-item').filter({ hasText: title }).click();
-  await page
-    .getByTestId('queue-detail')
-    .getByRole('button', { name: 'Duyệt, hiện Công khai' })
-    .click();
+  await page.getByTestId('review-approve').check();
+  await page.getByTestId('review-confirm').click();
   await expect(page.getByTestId('queue-item').filter({ hasText: title })).toHaveCount(0);
   // Giáo viên trường B: thấy trong thư viện chung, Dạy được, không có Bản mới.
   await page.context().clearCookies();

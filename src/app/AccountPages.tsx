@@ -3,10 +3,9 @@
 // trình soạn không nặng thêm. Giao diện theo hệ Soft Mono (SPEC §9), chỉ dùng token UI.
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ROLE_NAME, type Me, type SchoolRole } from '../core/apiClient';
-import { Switch } from '../ui/fields';
 import { confirmDialog, toast } from '../ui/overlay';
 import { setMe } from './accountState';
-import { Denied, NeedLogin, Shell, showInviteLinks } from './AccountShell';
+import { Denied, NeedLogin, Shell } from './AccountShell';
 import { Stat, Stats } from './OpsKit';
 import { go, homeOf, type AccountRoute } from './accountRoutes';
 import { Today } from './Today';
@@ -15,6 +14,7 @@ import { SchoolAdmin } from './SchoolAdmin';
 import { ClassPage } from './ClassHub';
 import { MyStudents, StudentProfile } from './StudentProfile';
 import { GiaoTrinh } from './GiaoTrinh';
+import { AdminPeople, type PendingInvite, type Person } from './AdminPeople';
 import { ResourceDetail } from './ResourceDetail';
 import { SessionAfterPage } from './SessionAfter';
 import { KhoBai } from './KhoBai';
@@ -437,16 +437,6 @@ interface SchoolRow {
   name: string;
   status: string;
 }
-interface Person {
-  id: string;
-  email: string;
-  name: string;
-  status: string;
-  admin: boolean;
-  academic: boolean;
-  opsSchools: string[];
-  teacherSchools?: string[];
-}
 /** Báo cáo chuyển dữ liệu mốc 11 của một trường (`server/src/v1/convert.ts`). */
 interface ConvertReport {
   school: string;
@@ -463,14 +453,6 @@ const CONVERT_COLS: [string, string][] = [
   ['templates', 'Mẫu'],
   ['notes', 'Take note'],
 ];
-
-interface PendingInvite {
-  email: string;
-  name: string;
-  academic: boolean;
-  opsSchools: string[];
-  expiresAt: number;
-}
 
 /**
  * Màn Hệ thống của Admin (mốc 12 đợt 1, bảng 12.4 hàng 1): lập trường; gán vai Học vụ (toàn hệ thống) và
@@ -490,100 +472,12 @@ function SysAdmin() {
     );
   };
   useEffect(load, []);
-  const schoolName = (id: string) => list?.find((s) => s.id === id)?.name ?? id;
   const create = async (e: FormEvent) => {
     e.preventDefault();
     const r = await api<SchoolRow>('POST', '/schools', { name });
     if (!r.ok) return toast(r.message, 'error');
     setName('');
     toast(`Đã tạo trường "${r.data.name}".`);
-    load();
-  };
-  /** Chọn trường làm Vận hành: hộp thoại có ô tick theo tên trường. */
-  const pickSchools = async (
-    title: string,
-    have: string[],
-    extra: { label: string; value: string }[],
-  ) => {
-    const schools = list ?? [];
-    const d = await confirmDialog({
-      title,
-      body: `Trường: ${schools.map((s, i) => `${i + 1}. ${s.name}`).join(' · ') || 'chưa có trường'}. Ghi số thứ tự các trường làm Vận hành, cách nhau bằng dấu phẩy.`,
-      fields: [
-        ...extra,
-        {
-          label: 'Vận hành các trường (số thứ tự)',
-          value: have
-            .map((id) => schools.findIndex((s) => s.id === id) + 1)
-            .filter((n) => n > 0)
-            .join(', '),
-        },
-      ],
-      confirmLabel: 'Lưu',
-    });
-    if (!d.ok) return null;
-    const vals = d.values ?? [];
-    const nums = (vals.at(-1) ?? '')
-      .split(/[,\s]+/)
-      .map((x) => Number(x))
-      .filter((n) => Number.isInteger(n) && n >= 1 && n <= schools.length);
-    return { values: vals, ids: [...new Set(nums.map((n) => schools[n - 1].id))] };
-  };
-  const setAcademic = async (p: Person, on: boolean) => {
-    if (!on) {
-      // S0: gỡ vai phải hỏi lại.
-      const ok = await confirmDialog({
-        title: `Gỡ vai Học vụ của ${p.name}?`,
-        body: 'Người này mất quyền duyệt bài, sửa giáo trình, gỡ mục thư viện ngay. Gán lại được bất cứ lúc nào.',
-        confirmLabel: 'Gỡ vai Học vụ',
-        danger: true,
-      });
-      if (!ok.ok) return;
-    }
-    const r = await api('PATCH', `/sys/users/${p.id}`, { academic: on });
-    if (!r.ok) return toast(r.message, 'error');
-    toast(on ? `${p.name} giữ vai Học vụ.` : `${p.name} thôi vai Học vụ.`);
-    load();
-  };
-  /** Bản 3.2 D10: "Cũng là giáo viên": có thêm Hôm nay, lớp chủ nhiệm ở các trường mình Vận hành. */
-  const setTeacher = async (p: Person, on: boolean) => {
-    const r = await api('PATCH', `/sys/users/${p.id}`, { teacher: on });
-    if (!r.ok) return toast(r.message, 'error');
-    toast(on ? `${p.name} cũng là giáo viên.` : `${p.name} thôi vai giáo viên.`);
-    load();
-  };
-  const editSchools = async (p: Person) => {
-    const got = await pickSchools(`Trường ${p.name} làm Vận hành`, p.opsSchools, []);
-    if (!got) return;
-    const r = await api('PATCH', `/sys/users/${p.id}`, { opsSchools: got.ids });
-    if (!r.ok) return toast(r.message, 'error');
-    toast(`Đã lưu trường của ${p.name}.`);
-    load();
-  };
-  const invite = async () => {
-    const got = await pickSchools(
-      'Mời người quản',
-      [],
-      [
-        { label: 'Họ tên', value: '' },
-        { label: 'Email', value: '' },
-        { label: 'Giữ vai Học vụ? (có / không)', value: 'không' },
-      ],
-    );
-    if (!got) return;
-    const [n, email, ac] = got.values;
-    const r = await api<{
-      existing: boolean;
-      invites: { name: string; email: string; token: string }[];
-    }>('POST', '/sys/invites', {
-      name: n,
-      email,
-      academic: /^(c|có|co|yes|y)$/i.test((ac ?? '').trim()),
-      opsSchools: got.ids,
-    });
-    if (!r.ok) return toast(r.message, 'error');
-    if (r.data.existing) toast(`${email} đã có tài khoản: đã gán vai ngay.`);
-    else await showInviteLinks(r.data.invites);
     load();
   };
   /** Chuyển dữ liệu mốc 11 (mốc 12 đợt 8): sao lưu trước, chạy lại không chép lần hai. */
@@ -629,80 +523,13 @@ function SysAdmin() {
                 tone={people?.invites.length ? 'warn' : undefined}
               />
             </Stats>
-            <section className="acc-card">
-              <div className="acc-row">
-                <h2 className="acc-h2">Người quản</h2>
-                <span className="acc-muted">
-                  Học vụ: toàn hệ thống. Vận hành: theo trường. Một người giữ được cả hai vai.
-                </span>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--primary"
-                  onClick={() => void invite()}
-                >
-                  Mời người quản
-                </button>
-              </div>
-              <table className="acc-table" data-testid="sys-people">
-                <thead>
-                  <tr>
-                    <th>Người</th>
-                    <th>Học vụ</th>
-                    <th>Vận hành các trường</th>
-                    <th>Cũng là giáo viên</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {(people?.people ?? []).map((p) => (
-                    <tr key={p.id} data-testid="sys-person">
-                      <td>
-                        {p.name} <span className="acc-muted">{p.email}</span>
-                        {p.admin && <span className="acc-chip">Admin</span>}
-                      </td>
-                      <td>
-                        <Switch
-                          label={`Học vụ: ${p.name}`}
-                          checked={p.academic}
-                          onChange={(v) => void setAcademic(p, v)}
-                        />
-                      </td>
-                      <td>{p.opsSchools.map(schoolName).join(', ') || '—'}</td>
-                      <td>
-                        <Switch
-                          label={`Cũng là giáo viên: ${p.name}`}
-                          checked={(p.teacherSchools ?? []).length > 0}
-                          onChange={(v) => void setTeacher(p, v)}
-                        />
-                      </td>
-                      <td className="acc-actions">
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--line"
-                          onClick={() => void editSchools(p)}
-                        >
-                          Sửa trường
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {(people?.invites ?? []).map((i) => (
-                    <tr key={i.email} className="acc-muted">
-                      <td>
-                        {i.name} <span className="acc-muted">{i.email}</span>
-                      </td>
-                      <td>{i.academic ? 'Có' : '—'}</td>
-                      <td>{i.opsSchools.map(schoolName).join(', ') || '—'}</td>
-                      <td>Chờ nhận lời mời</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="acc-muted">
-                Giáo viên do Vận hành mời vào từng trường; một tài khoản dùng được ở mọi trường.
-                Admin và Học vụ không xem dữ liệu học sinh (K4).
-              </p>
-            </section>
+            <AdminPeople
+              people={people?.people ?? []}
+              invites={people?.invites ?? []}
+              schools={list ?? []}
+              me={me.user.id}
+              reload={load}
+            />
             <form className="acc-card acc-inline" onSubmit={(e) => void create(e)}>
               <input
                 className="ui-input"

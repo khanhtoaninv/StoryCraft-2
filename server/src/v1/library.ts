@@ -698,10 +698,17 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     throw fail(400, 'decision', 'Thiếu quyết định duyệt.');
   },
 
-  /** Hàng chờ duyệt chung (Học vụ, Admin). */
+  /**
+   * Hàng chờ duyệt chung (Học vụ, Admin). `?state=needs_fix` / `approved`: 50 mục đã quyết định gần nhất (tab
+   * "Đã đề nghị sửa", "Đã duyệt").
+   */
   async libQueue(c) {
+    const state = c.url.searchParams.get('state');
     const rows = await sys(c).all<ItemRow>(
-      "SELECT * FROM library_items WHERE status = 'pending' AND deleted_at IS NULL ORDER BY submitted_at",
+      state === 'needs_fix' || state === 'approved'
+        ? `SELECT * FROM library_items WHERE status = '${state}' AND reviewed_by IS NOT NULL
+           AND deleted_at IS NULL ORDER BY reviewed_at DESC LIMIT 50`
+        : "SELECT * FROM library_items WHERE status = 'pending' AND deleted_at IS NULL ORDER BY submitted_at",
     );
     const names = await userNames(
       c,
@@ -717,6 +724,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     return rows.map((r) => ({
       ...itemMeta(r, names),
       submittedAt: r.submitted_at,
+      reviewedAt: r.reviewed_at,
       fromRev: fromRev.get(r.id) ?? null,
     }));
   },

@@ -96,3 +96,10 @@ body:has(.learn) {
   font-size: 20px;
   font-weight: 600;
 }
+
+/* Một màn: tên đang chọn được tô. */
+.learn__name[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--ui-onPrimary);
+  background: var(--ui-primary);
+}

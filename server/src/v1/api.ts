@@ -702,7 +702,7 @@ const BASE_H: Record<string, Handler> = {
   /** Người giữ vai quản (Học vụ, Vận hành) và lời mời quản chưa nhận. */
   sysPeople: async (c) => {
     const rows = await c.env.SYS.prepare(
-      `SELECT u.id, u.email, u.name, u.status, u.is_academic, u.sys_admin,
+      `SELECT u.id, u.email, u.name, u.status, u.is_academic, u.sys_admin, u.last_login_at,
               (SELECT group_concat(m.school_id) FROM memberships m
                WHERE m.user_id = u.id AND m.role = 'ops') AS ops,
               (SELECT group_concat(m.school_id) FROM memberships m
@@ -720,6 +720,7 @@ const BASE_H: Record<string, Handler> = {
       sys_admin: number;
       ops: string | null;
       teach: string | null;
+      last_login_at: number | null;
     }>();
     const pending = await c.env.SYS.prepare(
       `SELECT email, name, role, school_id, extra, expires_at FROM invites
@@ -746,6 +747,7 @@ const BASE_H: Record<string, Handler> = {
         opsSchools: u.ops ? u.ops.split(',').sort() : [],
         // Bản 3.2 D10: "Cũng là giáo viên" (dạy ở các trường mình Vận hành).
         teacherSchools: u.teach ? u.teach.split(',').sort() : [],
+        lastLoginAt: u.last_login_at,
       })),
       invites: pending.results.map((i) => {
         const ex = inviteExtra(i.extra);
@@ -952,7 +954,7 @@ const BASE_H: Record<string, Handler> = {
    */
   members: async (c) => {
     const rows = await c.env.SYS.prepare(
-      `SELECT u.id, u.email, u.name, u.status,
+      `SELECT u.id, u.email, u.name, u.status, u.phone,
               group_concat(CASE WHEN m.status = 'active' THEN m.role END) AS roles,
               max(CASE WHEN m.role = 'teacher' AND m.status = 'stopped' THEN 1 ELSE 0 END) AS stopped
        FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.school_id = ? GROUP BY u.id ORDER BY u.name`,
@@ -965,6 +967,7 @@ const BASE_H: Record<string, Handler> = {
         status: string;
         roles: string | null;
         stopped: number;
+        phone: string | null;
       }>();
     const homeroom = await db(c).all<{ id: string; homeroom_id: string }>(
       "SELECT id, homeroom_id FROM classes WHERE homeroom_id IS NOT NULL AND status = 'open'",
@@ -983,6 +986,7 @@ const BASE_H: Record<string, Handler> = {
       id: u.id,
       email: u.email,
       name: u.name,
+      phone: u.phone ?? '',
       status: u.status,
       roles: (u.roles ?? '').split(',').filter(Boolean).sort(),
       stopped: u.stopped === 1,
