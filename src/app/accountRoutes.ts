@@ -8,6 +8,7 @@ export type AccountRoute =
   | { k: 'student'; sid: string; stid: string }
   | { k: 'myStudents' }
   | { k: 'class'; sid: string; cid: string; seid?: string }
+  | { k: 'after'; sid: string; cid: string; seid: string }
   | { k: 'teach' }
   | { k: 'today' }
   | { k: 'cards' }
@@ -59,6 +60,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'storyline', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
   if (m) return { k: 'accessLog', sid: m[1] };
+  m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)\/sau-buoi\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'after', sid: m[1], cid: m[2], seid: m[3] };
   m = /^\/truong\/([\w-]+)\/lop\/([\w-]+)(?:\?buoi=([\w-]+))?$/.exec(h);
   if (m)
     return m[3]

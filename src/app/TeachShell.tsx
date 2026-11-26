@@ -95,7 +95,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
     const r = await api('POST', `${base}/end`);
     if (!r.ok) return toast(r.message, 'error');
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    go(`#/truong/${sid}/lop/${cid}?buoi=${seid}`);
+    go(`#/truong/${sid}/lop/${cid}/sau-buoi/${seid}`);
   }, [base, sid, cid, seid]);
 
   if (err)

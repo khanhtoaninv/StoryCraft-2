@@ -161,6 +161,12 @@ export const RECORD_H: Record<string, Handler> = {
           roster.map((r) => r.id),
         )
       : [];
+    const comments = one
+      ? await store.all<{ student_id: string; text: string }>(
+          'SELECT student_id, text FROM session_comments WHERE session_id = ?',
+          [one.id],
+        )
+      : [];
     const set = new Set(taught.map((s) => s.id));
     // Tiến độ từng nhánh: số buổi đã dạy theo lộ trình / số bài của nhánh; buổi chưa dạy còn bài / hết bài.
     const planned = plan.filter((s) => s.status === 'planned');
@@ -239,6 +245,7 @@ export const RECORD_H: Record<string, Handler> = {
                 attAt: a?.at ?? null,
                 hw: h ? { state: h.state, score: h.score, note: h.note } : null,
                 score: sc ? { score: sc.score, max: sc.max } : null,
+                comment: comments.find((x) => x.student_id === r.id)?.text ?? null,
               };
             }),
           }
@@ -319,6 +326,22 @@ export const RECORD_H: Record<string, Handler> = {
         sql: 'INSERT OR REPLACE INTO exam_scores (session_id, student_id, score, max) VALUES (?, ?, ?, ?)',
         params: [s.id, id, score, max],
       });
+    }
+    // Nhận xét ngắn của từng em trong buổi (chữ trống là bỏ).
+    for (const r of readRows(c.body.comments)) {
+      const id = who(r);
+      const text = str(r.text, 300).trim();
+      stmts.push(
+        text
+          ? {
+              sql: 'INSERT OR REPLACE INTO session_comments (session_id, student_id, text, by, at) VALUES (?, ?, ?, ?, ?)',
+              params: [s.id, id, text, c.user!.id, now()],
+            }
+          : {
+              sql: 'DELETE FROM session_comments WHERE session_id = ? AND student_id = ?',
+              params: [s.id, id],
+            },
+      );
     }
     if (stmts.length) await store.batch(stmts);
     return { ok: true, changed: stmts.length };

@@ -36,9 +36,9 @@ test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa
   await page.locator('[data-testid="session-row"][data-overdue="1"]').click();
   await page.getByTestId('panel-late').click();
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
-  await expect(page.getByTestId('panel-attendance')).toBeVisible();
+  await expect(page.getByTestId('after-students')).toBeVisible();
   await page.getByRole('button', { name: /Đánh dấu 2 em còn lại là có mặt/ }).click();
-  await expect(page.getByTestId('session-panel')).toContainText('ghi bù');
+  await expect(page.getByTestId('after-bar')).toContainText('ghi bù');
 });
 
 test('KB0.4 nhật ký truy cập viết bằng lời, gộp lượt trùng, lọc theo tên em', async ({ page }) => {

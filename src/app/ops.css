@@ -1544,3 +1544,62 @@ button.brief-card:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Sửa UI mốc 12 đợt 7: trang Sau buổi (một bảng mỗi em một hàng, thanh chốt luôn thấy). */
+.after-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.after-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}
+.after-taught {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.after-taught__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.after-comment {
+  width: 100%;
+  min-width: 180px;
+}
+.after-comment .ui-input {
+  width: 100%;
+}
+.after-table .ops-nowrap {
+  max-width: 160px;
+}
+.after-send {
+  display: flex;
+  gap: var(--ui-space-1);
+  align-items: center;
+  white-space: nowrap;
+}
+/* Có mặt: dấu tích trong vòng xanh. */
+.att-icon--present::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 35%;
+  height: 60%;
+  border: solid var(--ui-surface);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -60%) rotate(45deg);
+}
+@media (max-width: 760px) {
+  .after-taught {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

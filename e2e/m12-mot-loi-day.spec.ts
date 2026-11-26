@@ -26,8 +26,8 @@ test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản ph�
   await expect(page.getByTestId('bar-joined')).toContainText('Đã vào 1', { timeout: 12_000 });
   await page.getByTestId('bar-end').click();
   await page.getByRole('button', { name: 'Kết thúc buổi' }).click();
-  await expect(page.getByTestId('session-panel')).toBeVisible();
-  await expect(page.locator('[data-testid="att-row"][data-state="present"]')).toHaveCount(1);
+  await expect(page.getByTestId('session-after-page')).toBeVisible();
+  await expect(page.locator('[data-testid="after-row"][data-state="present"]')).toHaveCount(1);
   await expect(page.getByTestId('work-row')).toContainText('padlet.com/an');
 });
 

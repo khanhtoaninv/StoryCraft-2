@@ -16,6 +16,7 @@ import { ClassPage } from './ClassHub';
 import { MyStudents, StudentProfile } from './StudentProfile';
 import { GiaoTrinh } from './GiaoTrinh';
 import { ResourceDetail } from './ResourceDetail';
+import { SessionAfterPage } from './SessionAfter';
 import { KhoBai } from './KhoBai';
 import { ChoDuyet } from './ChoDuyet';
 import { StorylinePlay } from './StorylinePlay';
@@ -63,6 +64,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
           </p>
         </Shell>
       );
+    case 'after':
+      return <SessionAfterPage key={route.seid} {...route} />;
     case 'kho':
       return <KhoBai />;
     case 'resource':

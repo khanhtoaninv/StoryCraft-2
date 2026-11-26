@@ -16,8 +16,6 @@ import {
   Avatar,
   Badge,
   Drawer,
-  HW_NAME,
-  HW_TONE,
   SoonList,
   Tabs,
   type AttState,
@@ -26,10 +24,11 @@ import {
 } from './OpsKit';
 import { Qr } from './QrCode';
 import type { JourneySession } from './journeyTypes';
-import { SessionAfter } from './SessionAfter';
+import { afterHash } from './SessionAfter';
+import { AttIcons, AttLegend } from './attKit';
+import { go } from './accountRoutes';
 import { SessionPrep } from './SessionPrep';
 import { startAndTeach } from './TeachShell';
-import { StudentWorks } from './StudentWorks';
 
 interface Row {
   studentId: string;
@@ -49,88 +48,6 @@ export const STATUS_TONE: Record<SessionView['status'], Tone> = {
   done: 'ok',
   cancelled: 'bad',
 };
-
-/**
- * Điểm danh ba biểu tượng (bản 3.2 D9): Có mặt (tròn xanh), Muộn (tròn cam), Vắng (vòng rỗng viền xám, gạch
- * chéo đỏ). Bấm lại biểu tượng đang chọn là bỏ.
- */
-function AttIcons({
-  value,
-  onPick,
-  label,
-  disabled,
-}: {
-  value: AttState | null;
-  onPick: (v: AttState | null) => void;
-  label: string;
-  disabled?: boolean;
-}) {
-  return (
-    <span className="att-icons" role="group" aria-label={label}>
-      {(Object.keys(ATT_NAME) as AttState[]).map((k) => (
-        <button
-          key={k}
-          type="button"
-          className={`att-icon att-icon--${k}`}
-          aria-pressed={value === k}
-          aria-label={ATT_NAME[k]}
-          title={ATT_NAME[k]}
-          disabled={disabled}
-          data-testid={`att-${k}`}
-          onClick={() => onPick(value === k ? null : k)}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** Chú giải ba biểu tượng điểm danh. */
-function AttLegend() {
-  return (
-    <span className="att-legend" data-testid="att-legend">
-      {(Object.keys(ATT_NAME) as AttState[]).map((k) => (
-        <span key={k} className="acc-inline">
-          <span className={`att-icon att-icon--${k} att-icon--small`} aria-hidden="true" />
-          {ATT_NAME[k]}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Chọn một trong vài giá trị (điểm danh, bài về nhà); bấm lại giá trị đang chọn là bỏ. */
-function Seg<K extends string>({
-  value,
-  names,
-  tones,
-  onPick,
-  label,
-  disabled,
-}: {
-  value: K | null;
-  names: Record<K, string>;
-  tones: Record<K, Tone>;
-  onPick: (v: K | null) => void;
-  label: string;
-  disabled?: boolean;
-}) {
-  return (
-    <span className="ops-seg" role="group" aria-label={label}>
-      {(Object.keys(names) as K[]).map((k) => (
-        <button
-          key={k}
-          type="button"
-          aria-pressed={value === k}
-          data-tone={tones[k]}
-          disabled={disabled}
-          onClick={() => onPick(value === k ? null : k)}
-        >
-          {names[k]}
-        </button>
-      ))}
-    </span>
-  );
-}
 
 export function SessionPanel({
   sid,
@@ -206,7 +123,7 @@ export function SessionPanel({
       confirmLabel: 'Kết thúc buổi',
     });
     if (!ok.ok) return;
-    if (await call('POST', `${base}/end`)) setStage('after');
+    if (await call('POST', `${base}/end`)) go(afterHash(sid, cid, s.id));
   };
   // S0: buổi đã qua giờ mà chưa bắt đầu: ghi sổ bù (chuyển thẳng sang Đã dạy, có dấu "ghi bù").
   const [openedAt] = useState(() => Date.now());
@@ -219,7 +136,7 @@ export function SessionPanel({
       confirmLabel: 'Ghi sổ buổi này',
     });
     if (!ok.ok) return;
-    if (await call('POST', `${base}/late`)) setStage('after');
+    if (await call('POST', `${base}/late`)) go(afterHash(sid, cid, s.id));
   };
   const cancel = async (on: boolean) => {
     if (on) {
@@ -248,21 +165,6 @@ export function SessionPanel({
     void record({ attendance: [{ studentId: r.studentId, state: v }] }, (x) => ({ ...x, att: v }), [
       r.studentId,
     ]);
-  const setHw = (r: Row, v: HwState | null) =>
-    void record(
-      { homework: [{ studentId: r.studentId, state: v }] },
-      (x) => ({ ...x, hw: v ? { state: v, score: null, note: null } : null }),
-      [r.studentId],
-    );
-  const setScore = (r: Row, raw: string) => {
-    const v = raw.trim() === '' ? null : Number(raw.replace(',', '.'));
-    if (v !== null && !Number.isFinite(v)) return toast('Điểm phải là số.', 'warn');
-    void record(
-      { scores: [{ studentId: r.studentId, score: v, max: 10 }] },
-      (x) => ({ ...x, score: v === null ? null : { score: v, max: 10 } }),
-      [r.studentId],
-    );
-  };
   const allPresent = () => {
     if (!book) return;
     const rows = book.rows.filter((r) => !r.att);
@@ -273,21 +175,6 @@ export function SessionPanel({
       rows.map((r) => r.studentId),
     );
   };
-  const note = async (r: Row) => {
-    const d = await confirmDialog({
-      title: `Ghi chú cho ${r.name}`,
-      body: 'Ghi chú chỉ thêm, không sửa, không xóa; hiện ở hồ sơ học sinh kèm tên bạn và giờ ghi.',
-      input: { label: 'Nội dung', value: '', type: 'textarea' },
-      confirmLabel: 'Thêm ghi chú',
-    });
-    if (!d.ok || !d.value?.trim()) return;
-    const res = await api('POST', `/schools/${sid}/students/${r.studentId}/notes`, {
-      text: d.value,
-    });
-    if (!res.ok) return toast(res.message, 'error');
-    toast('Đã thêm ghi chú.');
-  };
-
   const counts = book
     ? (['present', 'late', 'absent'] as AttState[]).map(
         (k) => [k, book.rows.filter((r) => r.att === k).length] as const,
@@ -297,49 +184,49 @@ export function SessionPanel({
   const editable = canTeach && taught;
 
   const lessonBlock = (
-          <div className="prep-plan" data-testid="panel-lesson">
-            <b>Theo kế hoạch của buổi</b>
-            {s.lesson.items.length === 0 ? (
-              <p className="acc-muted">{lessonText(s)}</p>
-            ) : (
-              <ul className="ops-list">
-                {s.lesson.items.map((i) => (
-                  <li key={i.branch}>
-                    <span>
-                      <span className="acc-muted">{i.branchName}: </span>
-                      {i.ref ? (
-                        (i.title ?? 'Thiếu bài (chưa duyệt)')
-                      ) : (
-                        <Badge tone="warn">Hết bài của nhánh</Badge>
-                      )}
-                    </span>
-                    {i.itemId && (
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        onClick={() => teach({ kind: i.kind as ItemKind, id: i.itemId! })}
-                      >
-                        Mở bài
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {s.lesson.items.some((i) => !i.ref) && (
-              <p className="acc-warn">
-                Nhánh đã hết bài: Học vụ bổ sung giáo trình, hoặc chọn Ôn tập / Kiểm tra / Tự do.
-              </p>
-            )}
-            {canTeach && s.status === 'planned' && (
-              <div className="ops-form-grid">
-                <label className="ops-field">
-                  <span className="ops-field__label">Đổi lesson</span>
-                  <LessonPick s={s} onPick={(lesson) => void call('PATCH', base, { lesson })} />
-                </label>
-              </div>
-            )}
-          </div>
+    <div className="prep-plan" data-testid="panel-lesson">
+      <b>Theo kế hoạch của buổi</b>
+      {s.lesson.items.length === 0 ? (
+        <p className="acc-muted">{lessonText(s)}</p>
+      ) : (
+        <ul className="ops-list">
+          {s.lesson.items.map((i) => (
+            <li key={i.branch}>
+              <span>
+                <span className="acc-muted">{i.branchName}: </span>
+                {i.ref ? (
+                  (i.title ?? 'Thiếu bài (chưa duyệt)')
+                ) : (
+                  <Badge tone="warn">Hết bài của nhánh</Badge>
+                )}
+              </span>
+              {i.itemId && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => teach({ kind: i.kind as ItemKind, id: i.itemId! })}
+                >
+                  Mở bài
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {s.lesson.items.some((i) => !i.ref) && (
+        <p className="acc-warn">
+          Nhánh đã hết bài: Học vụ bổ sung giáo trình, hoặc chọn Ôn tập / Kiểm tra / Tự do.
+        </p>
+      )}
+      {canTeach && s.status === 'planned' && (
+        <div className="ops-form-grid">
+          <label className="ops-field">
+            <span className="ops-field__label">Đổi lesson</span>
+            <LessonPick s={s} onPick={(lesson) => void call('PATCH', base, { lesson })} />
+          </label>
+        </div>
+      )}
+    </div>
   );
   /** Phần 1: ngày giờ, giáo viên, hình thức. */
   const prepInfo = (
@@ -357,22 +244,20 @@ export function SessionPanel({
         </dd>
       </dl>
       {canTeach && s.status === 'planned' && (
-                <label className="ops-field">
-                  <span className="ops-field__label">Hình thức</span>
-                  <select
-                    className="ui-input"
-                    value={s.mode}
-                    onChange={(e) =>
-                      void call('PATCH', base, { mode: e.target.value as SessionMode })
-                    }
-                  >
-                    {MODES.map((m) => (
-                      <option key={m} value={m}>
-                        {MODE_NAME[m]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        <label className="ops-field">
+          <span className="ops-field__label">Hình thức</span>
+          <select
+            className="ui-input"
+            value={s.mode}
+            onChange={(e) => void call('PATCH', base, { mode: e.target.value as SessionMode })}
+          >
+            {MODES.map((m) => (
+              <option key={m} value={m}>
+                {MODE_NAME[m]}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
     </>
   );
@@ -588,87 +473,21 @@ export function SessionPanel({
             </section>
           )}
           {taught && (
-            <>
-              <SessionAfter
-                base={base}
-                editable={editable}
-                mains={s.lesson.items}
-                rows={book?.rows ?? []}
-                className={className}
-              />
-              <Attendance
-                rows={book?.rows ?? null}
-                counts={counts}
-                unmarked={unmarked}
-                editable={editable}
-                setAtt={setAtt}
-                allPresent={allPresent}
-              />
-              <section className="acc-card" data-testid="panel-homework">
-                <h3 className="acc-h3">Bài về nhà{s.isExam ? ' và điểm kiểm tra' : ''}</h3>
-                <table className="acc-table">
-                  <tbody>
-                    {(book?.rows ?? []).map((r) => (
-                      <tr key={r.studentId} data-testid="hw-row">
-                        <td>
-                          <a className="ops-person" href={`#/truong/${sid}/hs/${r.studentId}`}>
-                            <Avatar name={r.name} size={24} />
-                            {r.name}
-                          </a>
-                        </td>
-                        <td>
-                          <Seg
-                            label={`Bài về nhà của ${r.name}`}
-                            value={r.hw?.state ?? null}
-                            names={HW_NAME}
-                            tones={HW_TONE}
-                            disabled={!editable}
-                            onPick={(v) => setHw(r, v)}
-                          />
-                        </td>
-                        {s.isExam && (
-                          <td>
-                            <input
-                              className="ui-input ops-score"
-                              inputMode="decimal"
-                              aria-label={`Điểm của ${r.name} (thang 10)`}
-                              placeholder="Điểm /10"
-                              defaultValue={r.score?.score ?? ''}
-                              disabled={!editable}
-                              onBlur={(e) => {
-                                if (e.target.value !== String(r.score?.score ?? ''))
-                                  setScore(r, e.target.value);
-                              }}
-                            />
-                          </td>
-                        )}
-                        <td className="acc-actions">
-                          {canTeach && (
-                            <button
-                              type="button"
-                              className="ui-btn ui-btn--line"
-                              onClick={() => void note(r)}
-                            >
-                              Ghi chú
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {!s.isExam && (
-                  <p className="acc-muted">
-                    Buổi kiểm tra (chọn lesson "Kiểm tra") có thêm cột điểm.
-                  </p>
-                )}
-              </section>
-              <StudentWorks
-                base={base}
-                roster={(book?.rows ?? []).map((r) => ({ id: r.studentId, name: r.name }))}
-                editable={editable}
-              />
-            </>
+            <section className="acc-card" data-testid="panel-after">
+              <p className="acc-muted">
+                Điểm danh, bài về nhà, nhận xét, sản phẩm và gửi phụ huynh ở trang Sau buổi.
+              </p>
+              <span className="acc-row">
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--primary"
+                  data-testid="panel-open-after"
+                  onClick={() => go(afterHash(sid, cid, s.id))}
+                >
+                  Mở trang Sau buổi
+                </button>
+              </span>
+            </section>
           )}
         </>
       )}
