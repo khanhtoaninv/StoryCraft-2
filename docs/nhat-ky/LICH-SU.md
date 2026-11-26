@@ -2960,3 +2960,10 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Xem mục 8 của kế hoạch: §11.3, §11.5, §11.6, §15, §16.0, §16.1; `KIEN-TRUC.md` 12.4, 12.8.
 
 - 26/11/2026 (phiên 50) `0.12.51` · lập kế hoạch Giáo trình, Thư viện và Kiểm duyệt, chờ duyệt; chưa code.
+
+## Chốt C1–C13 của kế hoạch Giáo trình và Kiểm duyệt (phiên 50, 26/11/2026; chỉ tài liệu)
+
+- Người dùng chốt: Vận hành gán giáo trình; tài nguyên phải được chấp nhận mới vào lesson và vào lesson thì thuộc Hệ thống; trình duyệt thì ẩn ngay, nơi đang dùng thành "Vô hiệu"; từ chối cũng Vô hiệu, không gỡ; Học vụ sửa được hoặc cho phép tác giả sửa; Vận hành được tạo và qua kiểm duyệt; mỗi Level một giáo trình.
+- Đã sửa kế hoạch. Còn quy tắc ghi "Phác", "Mới" và mục 7 chờ duyệt cùng cả kế hoạch.
+
+- 26/11/2026 (phiên 50) `0.12.51` · chốt 13 điểm của kế hoạch Giáo trình và Kiểm duyệt; chưa code.
