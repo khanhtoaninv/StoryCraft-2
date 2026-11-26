@@ -33,7 +33,7 @@ test('Vận hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh�
   // Nghỉ buổi đầu: hỏi trước, ghi "Nghỉ", khôi phục được.
   await rows.first().click();
   await page.getByRole('button', { name: 'Cho nghỉ buổi này…' }).click();
-  await expect(page.getByRole('alertdialog')).toContainText('dời sang buổi kế tiếp');
+  await expect(page.getByRole('alertdialog')).toContainText('Bài không dời');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nghỉ buổi này' }).click();
   await expect(rows.first()).toHaveAttribute('data-status', 'cancelled');
   await page.getByRole('button', { name: 'Khôi phục buổi' }).click();

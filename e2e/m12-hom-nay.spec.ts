@@ -84,6 +84,9 @@ test('mỗi vai trò vào đúng trang đầu khi đăng nhập', async ({ page 
   const s = await freshSchool();
   const signIn = async (email: string) => {
     await page.goto('/#/dang-nhap');
+    // Chờ đăng xuất xong (phiên cũ hết) rồi mới điền, tránh form bị làm mới giữa chừng.
+    await expect(page.getByRole('heading', { name: 'Đăng nhập', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('account-logout')).toHaveCount(0);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Mật khẩu').fill(PASS);
     await page.getByRole('button', { name: 'Đăng nhập' }).click();

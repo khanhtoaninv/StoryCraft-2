@@ -71,6 +71,8 @@ test('Trình duyệt ở "Của tôi": bài khóa trong trình soạn, API từ 
 test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình lại → Duyệt → giáo viên trường khác Dạy được; chủ bài Bản mới', async ({
   page,
 }) => {
+  // Màn Chờ duyệt gọi `/lib/running` đọc mọi trường: chậm khi dữ liệu e2e đã phình (nhiều trường).
+  test.slow();
   const a = await freshSchool();
   const b = await freshSchool();
   const title = `Zoo animals ${uid()}`;
@@ -139,6 +141,8 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
 test('"Của tôi" của người khác không thấy: bài chưa duyệt không có ở thư viện chung', async ({
   page,
 }) => {
+  // Màn Chờ duyệt gọi `/lib/running` đọc mọi trường: chậm khi dữ liệu e2e đã phình (nhiều trường).
+  test.slow();
   const a = await freshSchool();
   const b = await freshSchool();
   const title = `Nháp riêng ${uid()}`;

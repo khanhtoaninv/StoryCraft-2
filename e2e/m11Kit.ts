@@ -87,6 +87,16 @@ export async function freshSchool(students: string[] = []): Promise<Fresh> {
           )
         ).students
       : [];
+    // Học sinh đã học từ lâu (danh sách của buổi theo ngày buổi, bản 3.2 D4): xếp lớp từ mốc 0.
+    if (made.length)
+      await ok(
+        await qt.post('/api/v1/dev/school-sql', {
+          data: {
+            school: sch.id,
+            stmts: [{ sql: 'UPDATE student_classes SET from_at = 0 WHERE to_at IS NULL' }],
+          },
+        }),
+      );
     return {
       sid: sch.id,
       schoolName: sch.name,
