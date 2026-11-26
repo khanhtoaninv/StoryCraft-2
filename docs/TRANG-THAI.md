@@ -40,5 +40,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Việc mới nhất ở nhánh `claude/mo-phien-ccceb4` (worktree `.claude/worktrees/mo-phien-ccceb4`). `main` cục bộ mới tới `6b5c77b` (`0.12.39`): **chưa có** test, `0.12.40`–`0.12.41`, chấm lại và kế hoạch 8,5 → phiên mới làm tiếp trên nhánh này (hoặc gộp vào `main` trước). **Chưa đẩy** `main` lẫn nhánh.
+- Đóng phiên 49 (26/11/2026): nhánh `claude/mo-phien-ccceb4` đã đẩy, gộp fast-forward vào `main` và đẩy `main` (người dùng đồng ý dù còn các ca đỏ do Windows nêu ở mục Bàn giao). Phiên mới làm từ `main`.
+- Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng). Tệp tạm nói trên nằm ở worktree `mo-phien-ccceb4`.
 - Bản cũ của tệp này ở stash `ccceb4-trang-thai-cu-truoc-sua-ui`. Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
