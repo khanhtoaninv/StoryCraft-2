@@ -2908,3 +2908,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · lập kế hoạch Thư viện (`docs/KE-HOACH-THU-VIEN.md`), chờ duyệt; chưa code.
 - 26/11/2026 (phiên 50) `0.12.50` · người dùng duyệt kế hoạch Thư viện (cả 5 đề xuất); chưa code.
 - 26/11/2026 (phiên 50) `0.12.50` · Thư viện: sửa bản phác theo kế hoạch đã duyệt; chưa code.
+- 26/11/2026 (phiên 50) `0.12.50` · Thư viện, người dùng đổi quy tắc set: bỏ chip "Set", một con một cha, set do Học vụ bật thì con công khai / riêng tư theo cha; sửa bản phác và kế hoạch. Chờ xác nhận: cha và con cùng chủ; giáo viên không tự đổi set Học vụ đã đặt. Chưa code.
