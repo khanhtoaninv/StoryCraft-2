@@ -4,7 +4,7 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.47` (phiên 50, đợt F). **Test `0.12.47`:** đơn vị 807/809 (2 đỏ do Windows), máy chủ 140/140 (`mang`, `phong` EPERM), trình duyệt 731 đạt, **8 đỏ**, 4 bỏ qua. Trên dữ liệu sạch, 5 tệp có ca đỏ còn 3 đỏ (xem "Việc dở dang"). Muốn dùng Chrome thật thì đặt `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.48` (phiên 50, đợt bù), **chưa chạy test**. Test gần nhất `0.12.47`: đơn vị 807/809 (2 đỏ do Windows), máy chủ 140/140 (`mang`, `phong` EPERM), trình duyệt 731 đạt, **8 đỏ**, 4 bỏ qua. Muốn dùng Chrome thật thì đặt `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
@@ -13,8 +13,8 @@
   - B chung (danh sách không dấu chấm, Gán lớp, bảng Học sinh "⋯", lời mời không lặp, `demo.mjs`) · C màn 1, 2, 9 (`ChoiceCards`) · D màn 3, khung chọn chung `PickFrame` cho 6a–c · E màn 4, 5, 14, 15 · F màn 8, 10, 11c, 12, 16A.
   - Máy chủ (chỉ đọc): `libUsage` thêm `sessions`; `learnRoster` thêm `joined`.
   - Test mới `e2e/m12-ui-dat-8-5.spec.ts`; đã sửa `m12-ui-khong-tran` (màn 3 tự tạo giáo trình) và 3 tệp theo giao diện mới.
-  - **Cần sửa (đợt bù `0.12.48`, chờ lệnh "code"):** (1) lỗi app: `src/main.tsx` `startsWith('#/thu')` làm tải lại `#/thu-vien/<id>` ra màn thử máy chủ; (2) 2 ca test mới sai (`C màn 1` chưa nạp dữ liệu, `E màn 14` trúng nút "Tuần này"); (3) 6 ca đỏ do chậm khi dữ liệu phình: nghi `libUsage` (lần đầu 8,4 s với 139 trường, `0.12.44` thêm truy vấn), chưa chứng minh. Chi tiết: `LICH-SU.md` "Đợt B–F".
-  - Sau đó: chạy test lại, chụp 18 màn ở 1280 và 1440, chấm lại.
+  - **Đợt bù `0.12.48` (đã code):** sửa tải lại `#/thu-vien/<id>`; 2 ca test mới sai; `libUsage` bớt truy vấn (nghi gây 6 ca đỏ do chậm, chưa chứng minh). Chi tiết: `LICH-SU.md` "Đợt bù 0.12.48".
+  - **Bước kế:** "chạy test", chụp 18 màn ở 1280 và 1440, chấm lại.
 - **Đã duyệt:** TB ≥ 8,5, không màn < 8; không sửa tên / email ở Admin; thẻ chọn + xác nhận (màn 2, 9); bỏ 2 ô số màn Hôm nay; Thư viện "Xem thêm" sau 24 thẻ; người dùng tự chấm màn 2, 5, 9 sau khi chạy test.
 - Cách chụp, chấm lại, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt.
 - Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts` (nội dung có trong tài liệu trên), `.wrangler/e2e-0.12.39`, `e2e-0.12.40`, `xem-0.12.39`, `chup-0.12.41` (ở worktree `mo-phien-ccceb4`).
@@ -45,6 +45,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb` (từ `main` sau đóng phiên 49): A–F **đã gộp `main` cục bộ** (8 ca đỏ), **chưa đẩy**.
+- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb`: A–F **đã gộp `main` cục bộ** (8 ca đỏ), **chưa đẩy**; `0.12.48` chỉ ở nhánh phiên.
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

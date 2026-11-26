@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt bù 0.12.48: sửa lỗi sau chạy test 0.12.47 (phiên 50, 26/11/2026; lệnh "code đợt bù 0.12.48"; ĐÃ CODE, CHƯA CHẠY TEST)
+
+- Lỗi app: `src/main.tsx` chỉ mở màn thử máy chủ với `#/thu` và `#/thu/…`; tải lại `#/thu-vien/<id>` giờ ra Chi tiết tài nguyên.
+- Test: `m12-ui-dat-8-5` nạp dữ liệu mẫu trước mọi ca (`beforeAll`); ca màn 14 chỉ xét ô số, không bắt nút "Tuần này" của lịch tuần.
+- Chậm: `libUsage` hỏi mỗi trường một truy vấn; chỉ trường có dùng mục mới hỏi thêm danh sách buổi (`0.12.44` luôn hỏi hai). Kết quả trả về không đổi.
+- Chưa biết việc giảm truy vấn có hết 6 ca đỏ do chậm không: phải chạy test trên dữ liệu phình mới rõ.
+- Đã chạy kiểm kiểu, eslint, prettier trên các tệp sửa: sạch. Chưa chạy bộ test.
+
 ## Đợt B–F 0.12.43–0.12.47: kế hoạch UI 8,5, các màn còn lại (phiên 50, 26/11/2026; lệnh "Code tất cả các đợt còn lại"; ĐÃ CODE; ĐÃ CHẠY TEST: 8 ca trình duyệt đỏ)
 - Một lệnh "code" cho 5 đợt; mỗi đợt một commit và một số phiên bản như kế hoạch đã duyệt (`0.12.43`–`0.12.47`). Nội dung từng đợt ở dòng lịch sử cuối tệp.
 - Chỉ typecheck (`tsc -b`) và lint (0 lỗi); chưa chạy bộ kiểm nào. Ảnh chưa chụp lại, chưa chấm lại.
@@ -2794,3 +2802,5 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.47` · đợt F kế hoạch UI 8,5 (màn 8, 10, 11c, 12, 16A; 11a, 11b đã làm ở đợt B): Admin: chi tiết là cột phải cố định (bảng co lại, bỏ ngăn đè; ẩn cột "Đăng nhập cuối" khi mở), có trạng thái, "Đặt lại mật khẩu" (tạo liên kết, cùng đường `/sys/users/:id/reset`), "Khóa tài khoản… / Mở khóa", vai xuống dòng; không sửa họ tên / email. Lớp và lịch: bảng tóm tắt gộp theo giai đoạn (ngày, các thứ, giờ, nhánh) trên danh sách sửa từng buổi; buổi sắp tới cùng một bố cục (ngày giờ | lesson); nút "Dời buổi…", "Phân công dạy thay…" dẫn tới Lịch tuần; học sinh có nhãn đang học / Bảo lưu / Chờ chuyển đi / Chờ chuyển vào. Bảo lưu: chọn sẵn lớp khi chỉ có một lớp hợp lệ; ô ngày quay lại có gợi ý "Để trống = chưa biết ngày quay lại" (chọn rồi thì "Học lại từ dd/mm"). Giáo viên: vai là nhãn xuống dòng, email xuống dòng. Học sinh vào buổi: có danh sách thì ô mã thu gọn một dòng (ẩn nút quét), em đã vào làm mờ, ghi "đã vào" (máy chủ: `learnRoster` trả thêm `joined`, chỉ đọc bảng `joins`), xác nhận "Vào buổi" nằm cuối khung tên, dính đáy màn. Test thêm phần F, test máy chủ `m12-vao-buoi` (cờ `joined`). Chưa chạy test.
 - 26/11/2026 · `0.12.47` · chạy test: đơn vị 807/809, máy chủ 140/140, trình duyệt 731 đạt / 8 đỏ / 4 bỏ qua.
 - 26/11/2026 · `0.12.47` · gộp `main` cục bộ theo lệnh người dùng, khi trình duyệt còn 8 ca đỏ (đợt bù `0.12.48` chưa làm); chưa đẩy.
+
+- 26/11/2026 (phiên 50) `0.12.48` · đợt bù: sửa tải lại `#/thu-vien/<id>` ra màn thử máy chủ; sửa 2 ca test mới sai; `libUsage` giảm còn một truy vấn cho trường không dùng mục. Chưa chạy test.

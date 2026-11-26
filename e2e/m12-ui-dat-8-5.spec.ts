@@ -3,12 +3,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
-import { as, freshSchool, loginPage } from './m11Kit';
+import { as, freshSchool, loginPage, seedOnce } from './m11Kit';
 import { lessonInSession } from './m12UiKit';
 import { sessionsOn, startTodayLive } from './m12Ux';
 
 const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
 test.use({ viewport: { width: 1440, height: 900 } });
+// Nhiều ca đăng nhập tài khoản mẫu ngay: nạp dữ liệu trước để chạy được riêng trên kho trống.
+test.beforeAll(async () => {
+  await seedOnce();
+});
 
 // ---------- Đợt C (0.12.44): màn 1, 2, 9 ----------
 
@@ -213,8 +217,9 @@ test('E màn 14: hai cột; không có buổi hôm nay thì hiện "Buổi tới
   const main = (await page.locator('.today-two__main').boundingBox())!;
   expect(side.x).toBeGreaterThan(main.x + main.width - 1);
   await expect(page.getByTestId('today-ahead-prepare')).toBeVisible();
-  await expect(page.getByText('Buổi chưa chốt', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('Tuần này', { exact: true })).toHaveCount(0);
+  // Chỉ xét ô số: lịch tuần có sẵn nút "Tuần này".
+  for (const label of ['Buổi chưa chốt', 'Tuần này'])
+    await expect(page.locator('.ops-stat', { hasText: label })).toHaveCount(0);
 });
 
 test('E màn 15: hai cột, tiêu đề nêu lesson, nút điểm danh chưa chọn là viền rỗng, gửi phụ huynh ở "⋯"', async ({

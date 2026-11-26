@@ -851,7 +851,8 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       "SELECT id, name FROM schools WHERE status != 'deleted'",
     );
     // Mỗi trường một truy vấn (gộp hai nguồn bằng UNION), các trường hỏi song song: hỏi lần lượt thì trang
-    // Chi tiết chậm theo số trường và chặn cả thao tác khác của người dùng (0.12.40).
+    // Chi tiết chậm theo số trường và chặn cả thao tác khác của người dùng (0.12.40). Trường có dùng mục mới
+    // hỏi thêm danh sách buổi (0.12.48): buổi chứa mục thì lớp của buổi đã có ở truy vấn đầu.
     const q = (n: number) => Array.from({ length: n }, () => '?').join(',');
     const sql =
       (cur.length
@@ -868,17 +869,17 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const per = await Promise.all(
       schools.map(async (sc) => {
         const db = schoolDb(c.env.SCHOOL_DB, sc.id);
-        const [rows, sess] = await Promise.all([
-          db.all<{ name: string }>(sql, args),
-          db.all<{
-            id: string;
-            at: number | null;
-            status: string;
-            classId: string;
-            klass: string;
-            grp: string;
-          }>(sessSql, ids),
-        ]);
+        const rows = await db.all<{ name: string }>(sql, args);
+        const sess = rows.length
+          ? await db.all<{
+              id: string;
+              at: number | null;
+              status: string;
+              classId: string;
+              klass: string;
+              grp: string;
+            }>(sessSql, ids)
+          : [];
         return {
           classes: rows.map((r) => ({ school: sc.name, name: r.name })),
           sessions: sess.map((r) => ({

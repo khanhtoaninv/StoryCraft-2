@@ -18,7 +18,8 @@ if (/^#\/hoc(\?|$)/.test(location.hash)) {
       </StrictMode>,
     ),
   );
-} else if (location.hash.startsWith('#/thu')) {
+  // Chỉ `#/thu` và `#/thu/…`: `#/thu-vien/<id>` (Chi tiết tài nguyên) thuộc app chính (0.12.48).
+} else if (/^#\/thu(\/|\?|$)/.test(location.hash)) {
   void import('./thu/ThuApp').then(({ ThuApp }) =>
     root.render(
       <StrictMode>
