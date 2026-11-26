@@ -2,12 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt A 0.12.42: kế hoạch UI 8,5, lỗi nặng màn 5 và 9 (phiên 50, 26/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
+## Đợt A 0.12.42: kế hoạch UI 8,5, lỗi nặng màn 5 và 9 (phiên 50, 26/11/2026; lệnh "code"; ĐÃ CODE; ĐÃ CHẠY TEST: 3 ca trình duyệt đỏ)
 - **Màn 9, khung xem trước báo "Không tìm thấy course":** khung mở `#/play/<id>` là một lần nạp app mới; `Teach` gọi `storage.load` ngay khi vẽ, lúc tài khoản chưa đọc xong nên `lib` còn null và kho trên máy trả null. Sửa ở `storage.load` (`src/app/ctx.ts`): chờ `backendReady` rồi mới đọc; không có ở nơi lưu đang dùng thì đọc qua thư viện chung. Chưa chứng minh trên trình duyệt (chưa chạy test); nguyên nhân khớp mã.
 - **Màn 5, ngăn Chuẩn bị buổi tràn:** thân ngăn là flex cột, lưới hai cột và các khối con để `min-width: auto`; hàng lesson có set là hàng flex không xuống dòng (tên lesson và set nằm cạnh nhau), nên bề rộng tối thiểu đẩy lưới rộng hơn ngăn. Sửa ở `ops.css`: khối con của thân ngăn và của lưới co được về 0; cột trái `minmax(0, 1fr)`, cột phải 260 px; hàng lesson xếp dọc (tên trên, set dưới); hàng set và nhãn xuống dòng; chữ dài xuống dòng, cụm nút không co.
 - **Test mới (chưa chạy):** `e2e/m12-ui-khong-tran.spec.ts`: 18 màn ở 1280 × 820 và 1440 × 900 không có cuộn ngang (trang, mọi vùng cuộn, nút ra ngoài khung nhìn); màn 5 cột phải nằm trọn trong ngăn; khung xem trước Duyệt bài có `player`, không có chữ "Không tìm thấy" (Học vụ và Admin). Có thể đỏ ở các màn chưa tới đợt sửa (B–F); khi đó là chỗ cần sửa, không nới test.
 - **Tự quyết:** (1) `storage.load` đọc qua thư viện chung cả khi tài khoản có "Của tôi" (trước chỉ khi không có): giáo viên kiêm Học vụ mở bài của người khác trong hàng chờ cũng đọc được; lỗi khi đọc "Của tôi" coi như không có. (2) Không thêm "thử lại" trong `Teach`: đã chờ đọc tài khoản thì không cần. (3) Bộ kiểm tràn chỉ bắt vùng cuộn (`overflow-x: auto | scroll`), không bắt chữ cắt "…" có chủ ý (để các đợt sau).
 - Phiên bản `0.12.42`.
+
+**Chạy test (lệnh "chạy test", 26/11/2026):**
+- Đơn vị 807/809 (2 đỏ do Windows như trước). Máy chủ 140/140 (`mang`, `phong` EPERM khi dọn thư mục tạm).
+- Trình duyệt (cổng 4173/8887, 2 luồng): 722 đạt, 3 đỏ, 4 bỏ qua.
+- `m12-ui-khong-tran` "Học vụ: màn 2, 3, 9" (1280, 1440): test chờ khối `gt`, màn Giáo trình chưa có giáo trình nên không hiện. Lỗi của test; màn 3 có dữ liệu **chưa được kiểm tràn**. Bản tạm nhận cả trạng thái trống, chạy trên dữ liệu sạch: 2/2 đạt (màn 9 không tràn).
+- `m12-ui-quan-ly` "Duyệt bài": quá giờ khi hàng chờ còn "Đang tải…"; chạy lại 3/3 đạt (chập chờn khi dữ liệu thử phình).
 
 ## Đợt 0.12.31: máy chủ dev tự khởi động lại khi đổi phiên bản (phiên 49, 26/11/2026; lệnh "code đi"; ĐÃ CODE; CHƯA CHẠY TEST)
 - **Lỗi:** `vite.config.ts` chỉ đọc `version` lúc nạp cấu hình. Vite đang chạy vẫn phục vụ mã mới nhưng số bản trên app là số cũ, nên phải khởi động lại tay. Cổng bận thì Vite lặng lẽ đổi sang cổng kế.
@@ -2752,3 +2758,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 49) `0.12.41` · người dùng **duyệt** kế hoạch UI 8,5, đủ 6 mục (`docs/KE-HOACH-UI-MOC-12-DAT-8-5.md` mục 4; lưu ý chấm màn 5 sau đợt E). Ghi bàn giao cho phiên sau: `TRANG-THAI.md`, `docs/CHUP-CHAM-LAI-UI.md` (cách chụp, chấm, e2e cổng riêng, mã chụp). Chưa code; chưa đẩy, chưa gộp thêm vào `main`.
 - 26/11/2026 (phiên 49) `0.12.41` · **đóng phiên**: người dùng đồng ý đẩy nhánh, gộp và đẩy `main` dù còn 2 ca đơn vị đỏ và 2 tệp test máy chủ báo EPERM (do Windows; không chạy lại test). Bước kế tiếp: lệnh "code" đợt A `0.12.42`.
 - 26/11/2026 (phiên 50) `0.12.42` · đợt A kế hoạch UI 8,5: màn 9 khung xem trước đọc bài sau khi đọc xong tài khoản, qua thư viện chung (`ctx.ts`); màn 5 ngăn Chuẩn bị buổi hết tràn (`ops.css`); test mới `m12-ui-khong-tran.spec.ts` (18 màn ở 1280 và 1440, nội dung khung xem trước). Chưa chạy test.
+- 26/11/2026 · `0.12.42` · chạy test: đơn vị 807/809, máy chủ 140/140, trình duyệt 722 đạt / 3 đỏ / 4 bỏ qua.
