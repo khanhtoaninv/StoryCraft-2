@@ -30,7 +30,15 @@ Người dùng trả lời (26/11):
 Phương án tag đề xuất (chờ duyệt): tag tự do (`#animals`) do chủ bài gõ, gợi ý tag đã có; tag lesson (`OW-1-1-1`) và tag Unit **tự suy ra từ set của giáo trình**, không gõ tay (giữ được thứ tự, bài chính, mục tiêu, "Buổi n/m"; không phải đổi dữ liệu giáo trình). Bấm tag là lọc; nhiều tag là lọc đồng thời. Khóa: bấm chia sẻ có hỏi; khóa lại khi lớp khác đang dùng thì hỏi kèm số lớp.
 Bản phác: https://claude.ai/artifact/ANJQSi4yxivibeBtPxqDu3 (riêng tư, chưa chạy thử). Tạm vẽ: Bài app cũng không cần duyệt; "đồng nghiệp" là mọi giáo viên (**cần xác nhận cả hai**).
 
-Đề nghị sửa đặc tả (khi duyệt; thêm: tag, tạm bỏ duyệt): §11.6 (bỏ hàng lọc chế độ hiển thị, thêm loại Hình ảnh, "+ Tạo mới"); §11.5 (Giáo trình hiện thêm trong Thư viện để xem, Học vụ vẫn quản ở Kho giáo trình); §11.3 (gắn lesson khi duyệt, quy tắc khóa lại).
+Điều chỉnh tiếp (26/11; người dùng "Đồng ý, sửa bản phác"; chưa code):
+- Tag do người dùng đặt; ô đặt tag lúc tải nội dung lên làm sau. **Bỏ** tag lesson tự suy ra.
+- **Bỏ chip "Giáo trình" trong Thư viện**, thay bằng chip "Set". Tài nguyên nào cũng lập set được (mục cha, mục con).
+- Mục cha giữ danh sách trỏ tới mục con; một mục con nằm được trong nhiều set; một cấp; chỉ chủ mục cha sửa set. Thẻ cha: bìa xếp chồng, nhãn "Set N"; thẻ con: "Trong set: …". Kéo để xếp thứ tự.
+- "Dùng cho buổi" ở mục cha thêm cả set, bỏ tick được. Chia sẻ cha còn con khóa thì hỏi mở khóa cả set; xóa cha giữ con; xóa con hỏi kèm số set.
+- Kho giáo trình giữ nguyên (đang nuôi Lịch dạy); chọn bài chính cho lesson thì lấy set của bài làm set ban đầu; gộp hai loại set tính sau.
+- Bản phác đã sửa (cùng link, chưa chạy thử).
+
+Đề nghị sửa đặc tả (khi duyệt; thêm: tag, set cha con thay chip Giáo trình, tạm bỏ duyệt): §11.6 (bỏ hàng lọc chế độ hiển thị, thêm loại Hình ảnh, "+ Tạo mới"); §11.5 (Giáo trình hiện thêm trong Thư viện để xem, Học vụ vẫn quản ở Kho giáo trình); §11.3 (gắn lesson khi duyệt, quy tắc khóa lại).
 
 ## Test mức 2 của 0.12.50 (phiên 50, 26/11/2026; lệnh "test mức 2"; không đổi mã)
 
@@ -2896,3 +2904,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · test mức 2: đơn vị 811/814, máy chủ 140/140, trình duyệt 77 đạt, 10 đỏ, 4 bỏ qua; chờ lệnh "code".
 - 26/11/2026 (phiên 50) `0.12.50` · ghi góp ý trang Thư viện và đề xuất (chưa duyệt, chưa code).
 - 26/11/2026 (phiên 50) `0.12.50` · ghi trả lời về trang Thư viện, đăng bản phác riêng tư; chưa code.
+- 26/11/2026 (phiên 50) `0.12.50` · Thư viện: chốt set cha con, tag người dùng đặt; sửa bản phác; chưa code.
