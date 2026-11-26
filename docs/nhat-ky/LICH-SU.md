@@ -7,6 +7,23 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Ghi vào `CLAUDE.md` mục "Mức test": 1 siêu nhanh, 2 nhanh, 3 đầy đủ; sau mỗi lần code phải đề xuất cả ba mức. Không sửa `SPEC.md` (đặc tả sản phẩm; quy ước làm việc thuộc `CLAUDE.md`).
 - Tự quyết: "chạy test" không nêu mức là mức 3 (giữ nghĩa cũ).
 
+## Thảo luận: trang Thư viện (phiên 50, 26/11/2026; CHƯA DUYỆT, CHƯA CODE)
+
+Người dùng góp ý (kèm ảnh màn Thư viện của giáo viên):
+1. Chip chế độ hiển thị thành icon khóa: Công khai = khóa mở mờ; Riêng tư = khóa đóng, đậm hơn một chút. Mọi mục ở Hệ thống mặc định Công khai; chỉ tài nguyên mình tải lên / gắn link mới bấm khóa / mở. Bài app: phải Trình duyệt và được Học vụ cho công khai.
+2. Nút tải lên thành "+ Tạo mới" (Bài app, Audio, Video, Hình ảnh, PDF, Link, Storyline), tạo cho bản thân. Đầu trang: nhóm 1 "Hệ thống | Của tôi" và ô tìm ở cuối; nhóm 2 "Tất cả | Giáo trình | Bài app | Storyline | Audio | Hình ảnh | Video | PDF | Link", cuối hàng là sắp xếp (ngày, phân loại) và xem lưới / hàng. "Của tôi" hiện tài nguyên của tôi (hiện đang ra danh sách course trên máy). Giáo trình là thẻ như tài nguyên, có số "Set"; Xem mở ngăn có ô xem thử và danh sách tài nguyên đi kèm. Vào course trên máy bằng icon ☰ giữa tên tài khoản và nút Đăng xuất. Mỗi loại có vài thẻ minh họa.
+3. Hỏi: Bài app có loại tự dùng và loại trình duyệt; duyệt xong có vào kho riêng của Admin / Học vụ, hai vai này được chia sẻ hoặc đưa vào giáo trình? Xin hướng tối ưu UX.
+
+Đề xuất của Claude (chờ trả lời):
+- Một thư viện, một mục, một chủ bài; duyệt đổi quyền xem, không chuyển kho, không chép. Mọi bài bắt đầu là tự dùng; "Trình duyệt" là thao tác. Học vụ (Admin thay) cho Công khai và / hoặc gắn vào lesson ngay ở màn duyệt. Chủ bài sửa bằng "Bản mới".
+- Icon trên thẻ: khóa đóng, đồng hồ (chờ duyệt), dấu cảnh báo (cần sửa), khóa mở, sách (Theo giáo trình). Đóng lại mục đang được lớp khác dùng thì hỏi kèm số lớp; mục đang nằm trong lesson thì chỉ Học vụ gỡ.
+- Bốn điểm cần chốt: (1) tệp / link mở khóa cũng qua Học vụ duyệt; (2) thẻ Giáo trình = một lesson, "Set N" = số tài nguyên đi kèm, lọc theo giáo trình / Unit; (3) giữ chip HTML; (4) "thẻ minh họa" là dữ liệu mẫu trong app, làm bản phác trước khi code.
+- "Của tôi" thành tab thẻ trong Thư viện (bài app và tệp / link; Sửa, Nhân bản, Đổi tên, Xuất, Xóa, Thùng rác ở "⋯"); trang course cũ chỉ còn cho course trên máy.
+
+Nhận thấy thêm: loại "Hình ảnh" chưa có trong thư viện (cần đổi máy chủ); dấu "⋯" trên thẻ gần như không thấy (nhìn như nút trống).
+
+Đề nghị sửa đặc tả (khi duyệt): §11.6 (bỏ hàng lọc chế độ hiển thị, thêm loại Hình ảnh, "+ Tạo mới"); §11.5 (Giáo trình hiện thêm trong Thư viện để xem, Học vụ vẫn quản ở Kho giáo trình); §11.3 (gắn lesson khi duyệt, quy tắc khóa lại).
+
 ## Test mức 2 của 0.12.50 (phiên 50, 26/11/2026; lệnh "test mức 2"; không đổi mã)
 
 - Đơn vị 811/814. Đỏ: `ui/tokens.test` (lỗi thật: `ops.css:2435` cỡ chữ 9 px < 12 px); `courseCheck`, `tokensScan` (do Windows như trước).
@@ -2869,3 +2886,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · thêm quy ước ba mức test vào `CLAUDE.md`; không đổi mã.
 - 26/11/2026 (phiên 50) `0.12.50` · gộp `main` cục bộ theo lệnh, khi test mức 2 chưa xong (đơn vị 811/814, máy chủ 140/140, trình duyệt đang chạy); chưa đẩy.
 - 26/11/2026 (phiên 50) `0.12.50` · test mức 2: đơn vị 811/814, máy chủ 140/140, trình duyệt 77 đạt, 10 đỏ, 4 bỏ qua; chờ lệnh "code".
+- 26/11/2026 (phiên 50) `0.12.50` · ghi góp ý trang Thư viện và đề xuất (chưa duyệt, chưa code).
