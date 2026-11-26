@@ -1,40 +1,44 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kế hoạch giai đoạn 3.2: `docs/DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`; kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
+> Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.41` (phiên 49). **Test `0.12.40`–`0.12.41`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt **716/716** + 4 bỏ qua (lượt 2 luồng 714; `cai-thien-3` D11 chập chờn, đạt khi chạy riêng; `m7-nghiem-thu` ca 2 đỏ 2/4 lần, sửa ở `0.12.41`, chạy lại 4 lần đều đạt). Chạy trên Windows với Chromium của Playwright; muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** 8 đợt bản 3.0 + **9 đợt bản 3.2 (`0.12.22`–`0.12.30`) đã code đủ và chạy test**; chờ người dùng kiểm tay rồi duyệt mốc.
-- **Việc phiên 48:** mô hình 3.2 (`0.12.22`–`0.12.30`), xem `LICH-SU.md`.
-- **Việc phiên 49:** sửa UI mốc 12 theo bản phác, 8 đợt `0.12.32`–`0.12.39` (kế hoạch và Q1–Q6 đã duyệt: `docs/DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`; chi tiết `LICH-SU.md`). Đổi dữ liệu: `sch/0013_nhan_xet` (bảng `session_comments`), `sys/0011_dien_thoai` (`users.phone`).
+- **Phiên bản app:** `0.12.41` (phiên 49). **Test `0.12.40`–`0.12.41`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt **716/716** + 4 bỏ qua (tính cả lượt chạy lại: lượt đầy đủ 2 luồng đạt 714; `cai-thien-3` D11 chập chờn; `m7-nghiem-thu` ca 2 sửa ở `0.12.41`, sau đó chỉ chạy lại 2 bộ này). Muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
+- **Phiên 49:** sửa UI theo bản phác, 8 đợt `0.12.32`–`0.12.39` (`docs/DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`), thêm `0.12.40`–`0.12.41` sửa ca đỏ; chấm lại 18 màn: 7,7/10 (cũ 5,6). Đổi dữ liệu: `sch/0013_nhan_xet` (`session_comments`), `sys/0011_dien_thoai` (`users.phone`).
 
 ## Việc dở dang (bước kế tiếp)
-- Không còn ca e2e / máy chủ đỏ (2 ca đơn vị đỏ do Windows).
-- **Chấm lại 18 màn:** 7,7/10 (cũ 5,6). **Kế hoạch lên 8,5 (chưa duyệt):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`, 6 đợt `0.12.42`–`0.12.47` (đợt A sửa màn 9 xem trước báo "Không tìm thấy course", màn 5 tràn), 6 câu cần duyệt ở mục 4.
-- Tệp tạm e2e cổng riêng (không commit, xóa khi xong): `playwright.tam.config.ts`, `vite.tam.config.ts`, `.wrangler/e2e-0.12.39`, `.wrangler/xem-0.12.39`, `.wrangler/chup-0.12.41`. Bản cũ của tệp này ở stash `ccceb4-trang-thai-cu-truoc-sua-ui`.
-0. **Người dùng kiểm tay** theo `docs/KIEM-TAY-MOC-12.md` (mục Q là phần 3.2; demo ở `docs/DEMO.md`), rồi duyệt mốc 12. Diễn tập demo bước 6; chấm lại 4 vai (GV ≥ 7.5, VH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0).
-1. **Chưa làm của 3.2:** portfolio trong hồ sơ học sinh. (Tải tệp sản phẩm và chia sẻ ảnh đã có ở `0.12.37`, `0.12.38`.)
-2. **Triển khai dữ liệu thật:** trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước khi triển khai `0.12.30` (tệp di chuyển chạy khi khởi động nên sao lưu của lệnh chuyển chỉ che phần lệnh đổi), rồi `chuyen-32`; cần Cloudflare (Q8).
-3. **Môi trường kiểm:** `/lib/running` đọc mọi trường, chậm khi dữ liệu e2e phình (dùng thư mục dữ liệu mới cho lượt đầy đủ); ca `m12-*` chập chờn ở 4 luồng.
-4. Tự quyết đợt 1–8 (`0.12.1`–`0.12.8`) và đợt 3.2 (`0.12.22`–`0.12.30`) chờ duyệt khi duyệt mốc (`LICH-SU.md`).
-5. Bảng bài / mẫu / note / Storyline / giáo trình mốc 11 còn ở kho trường (chỉ đọc): bỏ ở mốc sau khi đã chuyển trên máy chủ thật. Mã `0.11.6` làm nóng bộ nhớ đệm khi mở màn dạy (`Teach.tsx`): xem ở mốc 13.
-6. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử 1–2 giáo viên; việc nền mốc 10 (xem tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` lồng K29, K32).
+- **Kế hoạch lên 8,5, đã duyệt 26/11, chưa code:** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md` (chỗ thiếu từng màn, 6 đợt). **Chờ lệnh "code"; bắt đầu đợt A = `0.12.42`**.
+  - A `0.12.42`: màn 9 khung xem trước báo "Không tìm thấy course"; màn 5 ngăn tràn; test tràn ngang 1280/1440 và nội dung khung xem trước.
+  - B lỗi hiển thị chung · C màn 1, 2, 9 · D 3, 6a–c · E 4, 5, 14, 15 · F 8, 10, 11a–c, 12, 16A (`0.12.43`–`0.12.47`). Sau F: chạy test, chụp và chấm lại.
+- **Đã duyệt:** TB ≥ 8,5, không màn < 8; không sửa tên / email ở Admin; thẻ chọn + xác nhận (màn 2, 9); bỏ 2 ô số màn Hôm nay; Thư viện "Xem thêm" sau 24 thẻ; người dùng tự chấm màn 2, 9 sau đợt C, màn 5 nên chấm sau E.
+- Cách chụp, chấm lại, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt.
+- Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts` (nội dung có trong tài liệu trên), `.wrangler/e2e-0.12.39`, `e2e-0.12.40`, `xem-0.12.39`, `chup-0.12.41`.
+
+## Việc khác còn lại
+1. **Người dùng kiểm tay** theo `docs/KIEM-TAY-MOC-12.md` (mục Q là 3.2; có mục "Lỗi đã biết"; demo `docs/DEMO.md`), rồi duyệt mốc 12. Diễn tập bước 6; chấm 4 vai (GV ≥ 7.5, VH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0).
+2. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
+3. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
+4. `/lib/running` chậm khi dữ liệu e2e phình; ca `m12-*` chập chờn ở 4 luồng.
+5. Bảng bài / mẫu / giáo trình mốc 11 ở kho trường (chỉ đọc): bỏ sau khi chuyển trên máy chủ thật. Làm nóng đệm `0.11.6` (`Teach.tsx`): xem ở mốc 13.
+6. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- Tự quyết `0.12.35`–`0.12.39` (`LICH-SU.md`): đáng chú ý là tệp sản phẩm học sinh phải đăng nhập mới mở được; Admin không có "Xóa tài khoản"; "Đang dùng ở" không liệt kê từng buổi.
-- Tự quyết `0.12.22`–`0.12.30`: khóa `ops` giữ; "Cũng là giáo viên" áp cho các trường người đó Vận hành; định mức Unit nhận 1–20; xếp lớp mặc định hiệu lực từ 0 giờ hôm nay; bước demo 6 không có đề nghị chuyển lớp; CLB Nói không giáo trình / lịch; chuyển lớp nhiều em một lúc bỏ (từng em).
-- `0.12.17`, `0.12.15` còn các mục "Tự quyết" ở `LICH-SU.md`; để sau: Phụ đạo (mốc 16), cảnh báo sớm / báo cáo (mốc 15), bản điện thoại các màn khác.
+- Tự quyết `0.12.35`–`0.12.39` (`LICH-SU.md`): tệp sản phẩm phải đăng nhập mới mở; Admin không có "Xóa tài khoản"; "Đang dùng ở" không liệt kê từng buổi (đợt C sẽ thêm).
+- Tự quyết `0.12.1`–`0.12.8`, `0.12.22`–`0.12.30` (`ops` giữ; "Cũng là giáo viên" theo trường mình Vận hành; định mức Unit 1–20; xếp lớp hiệu lực từ 0 giờ; …).
+- `0.12.17`, `0.12.15` còn "Tự quyết"; để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 - Ảnh phác 14 màn mốc 12: `https://claude.ai/artifact/8sCAmDPrQAv9ag6sB5rnUK`.
 
 ## Thảo luận chưa chốt
-- Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa các câu.
-- Gợi ý từng câu của Task chung; Game (mốc 17); Worksheet là repo riêng.
-- Hạn giữ bản sao lưu (đang giữ mãi); khôi phục cả `sys` (đang chỉ có tệp).
+- Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
+- Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng.
+- Hạn giữ bản sao lưu (đang mãi); khôi phục cả `sys`.
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `QU5p2pjJRR5U6N1PaQxXyr`, link `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Mở phiên: so rev hiện tại với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so rev.
+- Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Nhánh phiên `claude/mo-phien-ccceb4` (worktree `.claude/worktrees/mo-phien-ccceb4`): đã gộp `main` ở `0.12.31`, thêm 8 commit `0.12.32`–`0.12.39`. Đã gộp vào `main` cục bộ (fast-forward, tới commit ghi trạng thái trước commit này); **chưa đẩy** `main` lẫn nhánh.
+- Việc mới nhất ở nhánh `claude/mo-phien-ccceb4` (worktree `.claude/worktrees/mo-phien-ccceb4`). `main` cục bộ mới tới `6b5c77b` (`0.12.39`): **chưa có** test, `0.12.40`–`0.12.41`, chấm lại và kế hoạch 8,5 → phiên mới làm tiếp trên nhánh này (hoặc gộp vào `main` trước). **Chưa đẩy** `main` lẫn nhánh.
+- Bản cũ của tệp này ở stash `ccceb4-trang-thai-cu-truoc-sua-ui`. Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

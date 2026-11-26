@@ -1,6 +1,6 @@
 # Kế hoạch: đưa UI mốc 12 lên trung bình 8,5
 
-> Bản 1 (26/11/2026). **Chưa duyệt, chưa code.** Căn cứ: lần chấm lại ở `0.12.41` (7,7/10, `LICH-SU.md` phiên 49), ảnh chụp 18 màn so với bản phác "Phác tài nguyên và luồng vận hành theo vai", kế hoạch trước `DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`. Không thêm tính năng ngoài `SPEC.md`.
+> Bản 1 (26/11/2026). **Đã duyệt 26/11/2026 (6 mục ở mục 4). Chưa code:** chờ lệnh "code", bắt đầu từ đợt A. Căn cứ: lần chấm lại ở `0.12.41` (7,7/10, `LICH-SU.md` phiên 49), ảnh chụp 18 màn so với bản phác "Phác tài nguyên và luồng vận hành theo vai", kế hoạch trước `DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`. Không thêm tính năng ngoài `SPEC.md`.
 
 ## 0. Mục tiêu và cách đo
 
@@ -55,11 +55,15 @@ Sau đợt F: "chạy test" (đơn vị, máy chủ, trình duyệt toàn bộ),
 - Màn 3 "Lớp đang dùng" và 6a "đã chiếu" dùng dữ liệu đã có (tiến độ lớp, lịch sử buổi); nếu thiếu thì báo lại trước khi thêm truy vấn.
 - Màn 8 dùng đường đặt lại mật khẩu và khóa tài khoản đã có.
 
-## 4. Cần người dùng duyệt
+## 4. Quyết định đã duyệt (26/11/2026)
 
-1. **Mục tiêu:** trung bình ≥ 8,5 và không màn nào dưới 8 (không đòi mọi màn ≥ 8,5)?
-2. **Màn 8, sửa họ tên và email của người khác:** bản phác có, `SPEC.md` 15 chưa có. Đề nghị không làm trong kế hoạch này; nếu muốn thì ghi vào "Đề nghị sửa đặc tả".
-3. **Màn 2, 9 dùng thẻ chọn + nút xác nhận** thay vì đổi ngay khi bấm radio (thêm một bước bấm nhưng tránh đổi nhầm chế độ hiển thị)?
-4. **Màn 14, bỏ hai ô số** "Buổi chưa chốt" và "Tuần này" (đã có trong việc tồn và lịch tuần)?
-5. **Màn 1, "Xem thêm" sau 24 thẻ** thay vì hiện hết?
-6. Có muốn tự chấm 3 màn (2, 5, 9) sau đợt C để so điểm trước khi làm tiếp không?
+1. **Mục tiêu:** trung bình ≥ 8,5 và không màn nào dưới 8 (không đòi mọi màn ≥ 8,5).
+2. **Màn 8:** không làm sửa họ tên / email người khác (`SPEC.md` 15 chưa có).
+3. **Màn 2, 9:** chế độ hiển thị và quyết định duyệt dùng thẻ chọn + nút xác nhận.
+4. **Màn 14:** bỏ hai ô số "Buổi chưa chốt" và "Tuần này".
+5. **Màn 1:** "Xem thêm" sau 24 thẻ.
+6. **Người dùng tự chấm** màn 2, 5, 9 sau đợt C. Lưu ý: tới đợt C màn 5 mới chỉ hết tràn (đợt A); phần còn lại của màn 5 ở đợt E, nên chấm lại màn 5 sau E.
+
+## 5. Cách chụp và chấm lại
+
+Xem `docs/CHUP-CHAM-LAI-UI.md`.
