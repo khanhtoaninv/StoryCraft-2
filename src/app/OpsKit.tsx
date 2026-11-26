@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { localDate, localTime } from '../core/schedule';
+import { Icon } from '../ui/Icon';
 import './ops.css';
 
 /** Lấy dữ liệu một đường GET, kèm hàm tải lại. `path` null: chưa gọi. */
@@ -354,7 +355,7 @@ export function MoreMenu({ label, children }: { label: string; children: ReactNo
         data-testid="more"
         onClick={() => setOpen(!open)}
       >
-        ⋯
+        <Icon name="more" />
       </button>
       {open && (
         <div

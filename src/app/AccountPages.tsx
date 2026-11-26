@@ -15,6 +15,7 @@ import { SchoolAdmin } from './SchoolAdmin';
 import { ClassPage } from './ClassHub';
 import { MyStudents, StudentProfile } from './StudentProfile';
 import { GiaoTrinh } from './GiaoTrinh';
+import { ResourceDetail } from './ResourceDetail';
 import { KhoBai } from './KhoBai';
 import { ChoDuyet } from './ChoDuyet';
 import { StorylinePlay } from './StorylinePlay';
@@ -64,6 +65,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       );
     case 'kho':
       return <KhoBai />;
+    case 'resource':
+      return <ResourceDetail key={route.id} id={route.id} />;
     case 'review':
       return <ChoDuyet />;
     case 'curricula':

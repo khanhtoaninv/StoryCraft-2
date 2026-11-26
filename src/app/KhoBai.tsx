@@ -7,18 +7,27 @@ import {
   VISIBILITY_NAME,
   type ItemKind,
   type KhoItem,
+  type MyItem,
   type Visibility,
 } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
-import { canAuthor, libApi, newCourseRev, storage } from './ctx';
-import { newId } from '../core/ids';
+import { canAuthor, libApi } from './ctx';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import type { Picked } from './ResourcePicker';
 import { UseForSession } from './UseForSession';
-import { MoreMenu } from './OpsKit';
+import { Badge, MoreMenu } from './OpsKit';
+import {
+  cloneCourse,
+  editItemInfo,
+  guard,
+  KindCover,
+  newRevision,
+  resourceHash,
+  unpublishItem,
+} from './resourceActions';
 import { kindOfFile, uploadFileItem } from './MyFiles';
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
@@ -63,6 +72,32 @@ export function NeedSchool({ title }: { title: string }) {
 
 const KINDS: ItemKind[] = ['course', 'pdf', 'video', 'audio', 'link', 'html', 'storyline'];
 
+/** Hàng lọc theo chế độ hiển thị (Q1: giữ hai tab của đặc tả, thêm hàng lọc). */
+type VisFilter = 'all' | Visibility | 'pending';
+const VIS_FILTERS: [VisFilter, string][] = [
+  ['all', 'Tất cả'],
+  ['private', VISIBILITY_NAME.private],
+  ['curriculum', VISIBILITY_NAME.curriculum],
+  ['public', VISIBILITY_NAME.public],
+  ['pending', 'Chờ duyệt'],
+];
+
+/** Một thẻ: mục đã duyệt của thư viện, hoặc mục của mình / hàng chờ (chưa duyệt). */
+type CardItem = KhoItem & { waiting?: boolean; draft?: boolean };
+const asCard = (m: MyItem): CardItem => ({
+  kind: m.kind,
+  id: m.id,
+  originId: m.originId,
+  title: m.title,
+  rev: m.rev,
+  doneAt: m.updatedAt,
+  ownerId: m.ownerId,
+  ownerName: m.ownerName,
+  visibility: m.visibility ?? 'private',
+  waiting: m.libStatus === 'pending',
+  draft: m.libStatus !== 'approved',
+});
+
 export function KhoBai() {
   const lib = libApi();
   const account = useAccount();
@@ -78,6 +113,9 @@ export function KhoBai() {
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
   const teacher = !!me && me.schools.some((x) => x.roles.includes('teacher'));
   const [using, setUsing] = useState<Picked | null>(null);
+  const [vis, setVis] = useState<VisFilter>('all');
+  const [mineList, setMineList] = useState<MyItem[]>([]);
+  const [queue, setQueue] = useState<MyItem[]>([]);
 
   const refresh = () => {
     if (!lib) return;
@@ -93,86 +131,42 @@ export function KhoBai() {
     );
   };
   useEffect(refresh, [lib, kind]);
+  // Mục chưa duyệt không có ở thư viện chung: đọc thêm Của tôi (người soạn) và hàng chờ (Học vụ).
+  useEffect(() => {
+    if (!lib) return;
+    if (author) void lib.mine().then(setMineList, () => setMineList([]));
+    if (manager) void lib.queue().then(setQueue, () => setQueue([]));
+  }, [lib, author, manager]);
 
   if (!lib) return <NeedSchool title="Thư viện chung" />;
 
-  const run = async (fn: () => Promise<void>) => {
-    try {
-      await fn();
-    } catch (e) {
-      toast(`Không thực hiện được: ${(e as Error).message}`, 'error');
-    }
-  };
+  const run = guard;
   // Bảng 12.4: bản mới chỉ bài của mình. Máy chủ kiểm lại.
   const mine = (it: KhoItem) => it.ownerId === me?.user.id;
-  const newRev = (it: KhoItem) =>
-    run(async () => {
-      const id = await newCourseRev(it.id);
-      toast(`Đã tạo bản ${it.rev + 1} của "${it.title}" trong Của tôi.`);
-      go(`#/c/${encodeURIComponent(id)}`);
-    });
-  // S0: người không soạn bài chỉ xem / dạy và nhân bản về Của tôi (bản sao nháp, sửa thoải mái).
-  const clone = (it: KhoItem) =>
-    run(async () => {
-      const src = await storage.load(it.id);
-      if (!src) throw new Error('Không đọc được bài.');
-      const id = newId('c');
-      await storage.save({
-        ...structuredClone(src),
-        id,
-        title: `${src.title} (bản sao)`,
-        status: 'draft',
-        doneAt: null,
-        rev: 1,
-        from: null,
-      });
-      toast(`Đã nhân bản "${it.title}" về Của tôi.`);
-      go(`#/c/${encodeURIComponent(id)}`);
-    });
+  const newRev = (it: KhoItem) => run(() => newRevision(it));
+  const clone = (it: KhoItem) => run(() => cloneCourse(it));
   const unpublish = (it: KhoItem) =>
     run(async () => {
-      // S1b: trước khi gỡ thấy mục đang dùng ở đâu.
-      const u = await lib.usage(it.id).catch(() => null);
-      const where = u
-        ? `Đang dùng ở ${u.classes.length} lớp, ${u.curricula.length} giáo trình${
-            u.curricula.length ? ` (${u.curricula.map((x) => x.name).join(', ')})` : ''
-          }.`
-        : '';
-      const r = await confirmDialog({
-        title: `Gỡ "${it.title}" khỏi thư viện chung?`,
-        body: `${where} Mục về "Đề nghị sửa" của người soạn kèm ghi chú. Giáo trình trỏ tới mục này sẽ báo thiếu bài cho tới khi duyệt lại.`,
-        input: { label: 'Ghi chú cho người soạn', value: '' },
-        confirmLabel: 'Gỡ khỏi thư viện',
-        danger: true,
-      });
-      if (!r.ok) return;
-      await lib.review(it.id, 'unpublish', r.value);
-      toast(`Đã gỡ "${it.title}".`);
-      refresh();
+      if (await unpublishItem(lib, it)) refresh();
     });
   const editInfo = (it: KhoItem) =>
     run(async () => {
-      const d = await confirmDialog({
-        title: `Thông tin mô tả: ${it.title}`,
-        fields: [
-          { label: 'Khối (ví dụ Khối 4)', value: it.grade ?? '' },
-          { label: 'Chủ đề', value: it.topic ?? '' },
-          { label: 'Thời lượng (phút)', value: it.minutes ? String(it.minutes) : '' },
-          { label: 'Mô tả ngắn', value: it.description ?? '' },
-        ],
-        confirmLabel: 'Lưu',
-      });
-      if (!d.ok) return;
-      const [grade, topic, minutes, description] = d.values ?? [];
-      await lib.setInfo(it.id, {
-        grade: grade ?? '',
-        topic: topic ?? '',
-        minutes: Number(minutes) || null,
-        description: description ?? '',
-      });
-      toast('Đã lưu thông tin mô tả.');
-      refresh();
+      if (await editItemInfo(lib, it)) refresh();
     });
+  const waiting = manager ? queue : mineList.filter((m) => m.libStatus === 'pending');
+  const needle = q.trim().toLowerCase();
+  const fromMine = (list: MyItem[]) =>
+    list
+      .filter(
+        (m) => (!kind || m.kind === kind) && (!needle || m.title.toLowerCase().includes(needle)),
+      )
+      .map(asCard);
+  const cards: CardItem[] | null =
+    vis === 'pending'
+      ? fromMine(waiting)
+      : vis === 'private'
+        ? fromMine(mineList.filter((m) => (m.visibility ?? 'private') === 'private'))
+        : (items?.filter((it) => vis === 'all' || it.visibility === vis) ?? null);
   // S1c: Học vụ tải tệp / link thẳng vào thư viện chung.
   const publishFile = (f: File) =>
     run(async () => {
@@ -225,6 +219,11 @@ export function KhoBai() {
       <div className="acc-row acc-row--between">
         <p className="acc-muted">Đã duyệt, dùng cho mọi trường.</p>
         <span className="acc-actions">
+          {manager && queue.length > 0 && (
+            <a className="ui-btn ui-btn--line" href="#/cho-duyet" data-testid="lib-queue-count">
+              Chờ duyệt <Badge tone="warn">{queue.length}</Badge>
+            </a>
+          )}
           <a className="ui-btn ui-btn--line" href="#/giao-trinh">
             Giáo trình
           </a>
@@ -330,6 +329,22 @@ export function KhoBai() {
           ))}
         </select>
       </form>
+      <div className="acc-chips" role="group" aria-label="Chế độ hiển thị">
+        {VIS_FILTERS.map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            className="acc-tab"
+            aria-pressed={vis === v}
+            aria-selected={vis === v}
+            data-testid={`lib-vis-${v}`}
+            onClick={() => setVis(v)}
+          >
+            {label}
+            {v === 'pending' && waiting.length > 0 ? ` (${waiting.length})` : ''}
+          </button>
+        ))}
+      </div>
       {busy && (
         <p className="acc-msg" role="status" data-testid="sl-busy">
           {busy}
@@ -340,16 +355,17 @@ export function KhoBai() {
           {error}
         </p>
       )}
-      {items === null && <p className="acc-muted">Đang tải…</p>}
-      {items?.length === 0 && !error && (
+      {cards === null && <p className="acc-muted">Đang tải…</p>}
+      {cards?.length === 0 && !error && (
         <p className="acc-muted">
-          Chưa có mục nào. Ở "Của tôi", bấm "Trình duyệt" ở bài đã soạn xong; Học vụ duyệt thì bài
-          vào thư viện chung.
+          {vis === 'all'
+            ? 'Chưa có mục nào. Ở "Của tôi", bấm "Trình duyệt" ở bài đã soạn xong; Học vụ duyệt thì bài vào thư viện chung.'
+            : 'Không có mục nào khớp bộ lọc.'}
         </p>
       )}
-      {!!items?.length && (
+      {!!cards?.length && (
         <div className="acc-cards" data-testid="kho-list">
-          {items.map((it) => (
+          {cards.map((it) => (
             <article
               key={it.id}
               className="acc-card kho-card"
@@ -357,10 +373,15 @@ export function KhoBai() {
               data-id={it.id}
               data-kind={it.kind}
             >
-              <div className="kho-card__cover" aria-hidden="true">
-                <span>{KIND_NAME[it.kind]}</span>
-              </div>
-              <b className="kho-card__title">{it.title}</b>
+              <a
+                className="kho-card__open"
+                href={resourceHash(it.id)}
+                aria-label={`Chi tiết: ${it.title}`}
+                data-testid="kho-open"
+              >
+                <KindCover kind={it.kind} />
+                <b className="kho-card__title">{it.title}</b>
+              </a>
               <span className="acc-muted">
                 {[it.grade, it.topic, it.minutes ? `${it.minutes} phút` : null]
                   .filter(Boolean)
@@ -369,13 +390,16 @@ export function KhoBai() {
               </span>
               {it.description && <p className="kho-card__desc">{it.description}</p>}
               <span className="acc-muted">
-                {it.ownerName} · duyệt {day(it.doneAt)}
+                {it.ownerName} · {it.draft ? 'sửa' : 'duyệt'} {day(it.doneAt)}
               </span>
               <span className="acc-row">
                 {it.visibility && (
                   <span className="acc-chip" data-testid="kho-visibility">
                     {VISIBILITY_NAME[it.visibility]}
                   </span>
+                )}
+                {(it.waiting || queue.some((x) => x.originId === it.originId)) && (
+                  <Badge tone="warn">Chờ duyệt</Badge>
                 )}
                 {!!it.lessons && (
                   <span className="acc-muted" data-testid="kho-lessons">
@@ -384,7 +408,7 @@ export function KhoBai() {
                 )}
               </span>
               <span className="kho-card__acts">
-                {teacher ? (
+                {teacher && (
                   <button
                     type="button"
                     className="ui-btn ui-btn--primary"
@@ -400,7 +424,7 @@ export function KhoBai() {
                   >
                     Dùng cho buổi…
                   </button>
-                ) : null}
+                )}
                 <button
                   type="button"
                   className={teacher ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
@@ -412,7 +436,7 @@ export function KhoBai() {
                 >
                   {(it.kind === 'course' || it.kind === 'storyline') && mine(it) ? 'Dạy' : 'Xem'}
                 </button>
-                {(manager || (it.kind === 'course' && (mine(it) || author))) && (
+                {!it.draft && (manager || (it.kind === 'course' && (mine(it) || author))) && (
                   <MoreMenu label={`Thao tác khác: ${it.title}`}>
                     {it.kind === 'course' && mine(it) && (
                       <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(it.id)}`}>
@@ -448,29 +472,6 @@ export function KhoBai() {
                         >
                           Sửa mô tả
                         </button>
-                        <label className="acc-field">
-                          <span>Chế độ hiển thị</span>
-                          <select
-                            className="ui-input"
-                            aria-label={`Chế độ hiển thị: ${it.title}`}
-                            data-testid="kho-set-visibility"
-                            value={it.visibility ?? 'public'}
-                            onChange={(e) =>
-                              void run(async () => {
-                                const v = e.target.value as Visibility;
-                                await lib.setVisibility(it.id, v);
-                                toast(`"${it.title}": ${VISIBILITY_NAME[v]}.`);
-                                refresh();
-                              })
-                            }
-                          >
-                            {(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => (
-                              <option key={v} value={v}>
-                                {VISIBILITY_NAME[v]}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
                         <button
                           type="button"
                           className="ui-btn ui-btn--danger-line"

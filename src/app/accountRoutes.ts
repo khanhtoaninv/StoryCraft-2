@@ -12,6 +12,7 @@ export type AccountRoute =
   | { k: 'today' }
   | { k: 'cards' }
   | { k: 'kho' }
+  | { k: 'resource'; id: string }
   | { k: 'review' }
   | { k: 'curricula' }
   | { k: 'storyline'; id: string }
@@ -52,6 +53,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/hoc-sinh') return { k: 'myStudents' };
   let m = /^\/moi\/([\w-]+)$/.exec(h);
   if (m) return { k: 'invite', token: m[1] };
+  m = /^\/thu-vien\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'resource', id: m[1] };
   m = /^\/sl\/([\w-]+)$/.exec(h);
   if (m) return { k: 'storyline', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
