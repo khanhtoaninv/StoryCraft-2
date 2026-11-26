@@ -62,5 +62,5 @@ Test cũ phải sửa theo: `e2e/m12-thu-vien*`, `m12-ui-thu-vien`, `m12-ui-quan
 1. **Bài app cũng chia sẻ không cần duyệt**, như tệp / link (bản phác đang vẽ vậy).
 2. **"Đồng nghiệp" là mọi giáo viên, mọi trường** (như thư viện chung hiện nay); Học vụ khóa được mục không phù hợp.
 3. **Khóa lại không làm hỏng buổi đã thêm**; chỉ xóa mới làm buổi mất mục (có hỏi kèm số buổi).
-4. **"Dùng cho buổi" thêm đủ set, không tick chọn** (khác bản phác), khớp Trang buổi đã duyệt ở `0.12.50`; không cần mục nào thì bỏ trong buổi.
-5. **Thẻ không ghi "Dùng ở N lớp"** (khác bản phác): đếm phải hỏi mọi trường cho từng thẻ, trang sẽ chậm. Số này hiện ở ngăn xem và hộp hỏi khi khóa / xóa.
+4. **"Dùng cho buổi" thêm đủ set, không tick chọn**, khớp Trang buổi đã duyệt ở `0.12.50`; không cần mục nào thì bỏ trong buổi.
+5. **Thẻ không ghi "Dùng ở N lớp"**: đếm phải hỏi mọi trường cho từng thẻ, trang sẽ chậm. Số này hiện ở ngăn xem và hộp hỏi khi khóa / xóa.
