@@ -13,7 +13,7 @@
   - B chung (danh sách không dấu chấm, Gán lớp, bảng Học sinh "⋯", lời mời không lặp, `demo.mjs`) · C màn 1, 2, 9 (`ChoiceCards`) · D màn 3, khung chọn chung `PickFrame` cho 6a–c · E màn 4, 5, 14, 15 · F màn 8, 10, 11c, 12, 16A.
   - Máy chủ (chỉ đọc): `libUsage` thêm `sessions`; `learnRoster` thêm `joined`.
   - Test mới `e2e/m12-ui-dat-8-5.spec.ts`; đã sửa `m12-ui-khong-tran` (màn 3 tự tạo giáo trình) và 3 tệp theo giao diện mới.
-  - **Cần sửa (đợt bù `0.12.48`, chờ lệnh "code"):** (1) lỗi app: `src/main.tsx` `startsWith('#/thu')` làm tải lại `#/thu-vien/<id>` ra màn thử máy chủ; (2) 2 ca test mới sai (`C màn 1` chưa nạp dữ liệu, `E màn 14` trúng nút "Tuần này"); (3) 5 ca đỏ do chậm khi dữ liệu phình: nghi `libUsage` (lần đầu 8,4 s với 139 trường, `0.12.44` thêm truy vấn), chưa chứng minh. Chi tiết: `LICH-SU.md` "Đợt B–F".
+  - **Cần sửa (đợt bù `0.12.48`, chờ lệnh "code"):** (1) lỗi app: `src/main.tsx` `startsWith('#/thu')` làm tải lại `#/thu-vien/<id>` ra màn thử máy chủ; (2) 2 ca test mới sai (`C màn 1` chưa nạp dữ liệu, `E màn 14` trúng nút "Tuần này"); (3) 6 ca đỏ do chậm khi dữ liệu phình: nghi `libUsage` (lần đầu 8,4 s với 139 trường, `0.12.44` thêm truy vấn), chưa chứng minh. Chi tiết: `LICH-SU.md` "Đợt B–F".
   - Sau đó: chạy test lại, chụp 18 màn ở 1280 và 1440, chấm lại.
 - **Đã duyệt:** TB ≥ 8,5, không màn < 8; không sửa tên / email ở Admin; thẻ chọn + xác nhận (màn 2, 9); bỏ 2 ô số màn Hôm nay; Thư viện "Xem thêm" sau 24 thẻ; người dùng tự chấm màn 2, 5, 9 sau khi chạy test.
 - Cách chụp, chấm lại, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt.
@@ -45,6 +45,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb` (từ `main` sau đóng phiên 49): commit cục bộ đợt A–F, **chưa đẩy, chưa gộp `main`**.
+- Phiên 50 làm trên nhánh `claude/mo-phien-5392cb` (từ `main` sau đóng phiên 49): đợt A–F **đã gộp `main` cục bộ** (còn 8 ca đỏ), **chưa đẩy**.
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
