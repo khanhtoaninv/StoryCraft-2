@@ -1,6 +1,7 @@
-// "Cần biết trước khi dạy" (mốc 12 bản 3.2 đợt 5; SPEC §15 bản 3.2, bản phác màn Trang lớp): 2–3 buổi gần nhất,
-// thẻ "Còn dang dở", em vắng 2 buổi liên tiếp, gợi ý lesson buổi tới; chỉ tóm điều cần hành động, "Xem thêm"
-// mở chi tiết. Nút "Chuẩn bị buổi này" mở buổi gần nhất chưa dạy.
+// "Cần biết trước khi dạy" (mốc 12 bản 3.2 đợt 5; SPEC §15 bản 3.2, bản phác màn Trang lớp): câu nhắc hành động
+// ở đầu, 3 thẻ buổi gần nhất hiện sẵn, thẻ "Còn dang dở" (lesson dạy dở, em chưa nộp sản phẩm, báo cáo chưa
+// chốt), gợi ý lesson buổi tới. "Xem thêm" mở ghi chú chuẩn bị và nhận xét. "Chuẩn bị buổi này" mở buổi gần
+// nhất chưa dạy.
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -27,7 +28,13 @@ interface Brief {
     prep: string | null;
     absent: number;
     late: number;
+    absentNames: string[];
+    lateNames: string[];
+    homework: { done: number; total: number; notDone: string[] };
+    summary: string | null;
+    closed: boolean;
   }[];
+  noWork: string[];
   absentStreak: { id: string; name: string }[];
 }
 
@@ -53,6 +60,7 @@ export function ClassBrief({
   const partial = b.suggest.flatMap((s) =>
     s.partial.map((p) => ({ ...p, branchName: s.branchName })),
   );
+  const unclosed = b.recent.filter((r) => !r.closed);
   const newUnit = b.suggest.flatMap((s) =>
     s.next.filter((n) => n.newUnit).map((n) => ({ ...n, branch: s.branch })),
   );
@@ -73,13 +81,21 @@ export function ClassBrief({
   };
   return (
     <Card title="Cần biết trước khi dạy" testId="class-brief">
+      {b.absentStreak.length > 0 && (
+        <p className="acc-warn" data-testid="brief-absent">
+          Vắng 2 buổi liên tiếp: {b.absentStreak.map((x) => x.name).join(', ')}. Nên liên hệ phụ
+          huynh.
+        </p>
+      )}
       {b.next ? (
-        <p data-testid="brief-next">
-          Buổi tới: <b>{whenText(b.next.scheduledAt)}</b> ·{' '}
-          {b.suggest
-            .flatMap((s) => s.next)
-            .map((n) => (n.partial ? `Tiếp tục: ${n.title}` : n.title))
-            .join(' · ') || 'Hết lesson của giáo trình'}{' '}
+        <p className="brief-next" data-testid="brief-next">
+          <span>
+            Buổi tới: <b>{whenText(b.next.scheduledAt)}</b> ·{' '}
+            {b.suggest
+              .flatMap((s) => s.next)
+              .map((n) => (n.partial ? `Tiếp tục: ${n.title}` : n.title))
+              .join(' · ') || 'Hết lesson của giáo trình'}
+          </span>
           {canTeach && (
             <button
               type="button"
@@ -108,46 +124,77 @@ export function ClassBrief({
           )}
         </p>
       ))}
-      {partial.length > 0 && (
-        <div className="acc-group" data-testid="brief-partial">
+      <div className="brief-cards">
+        <ol className="brief-recent" data-testid="brief-recent">
+          {b.recent.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                className="brief-card"
+                data-testid="brief-card"
+                onClick={() => onOpen(r.id)}
+              >
+                <span className="acc-row acc-row--between">
+                  <b>{dateText(r.at)}</b>
+                  {!r.closed && <Badge tone="warn">Chưa chốt</Badge>}
+                </span>
+                <span>
+                  {r.lessons
+                    .map((l) => `${l.title}${l.done ? ' (xong)' : ' (dạy dở)'}`)
+                    .join(' · ') || 'Không ghi lesson'}
+                </span>
+                <span className={r.absent ? 'acc-warn' : 'acc-muted'}>
+                  Vắng: {r.absentNames.join(', ') || 'không'}
+                </span>
+                {r.late > 0 && <span className="acc-muted">Muộn: {r.lateNames.join(', ')}</span>}
+                <span className="acc-muted">
+                  Bài về nhà:{' '}
+                  {r.homework.total
+                    ? `${r.homework.done}/${r.homework.total} em đã làm`
+                    : 'chưa ghi'}
+                </span>
+                {more && r.homework.notDone.length > 0 && (
+                  <span className="acc-muted">Chưa làm đủ: {r.homework.notDone.join(', ')}</span>
+                )}
+                {more && r.summary && <span>Nhận xét: {r.summary}</span>}
+                {r.prep && <span className={more ? '' : 'brief-clip'}>Ghi chú: {r.prep}</span>}
+              </button>
+            </li>
+          ))}
+          {!b.recent.length && <li className="acc-muted">Lớp chưa dạy buổi nào.</li>}
+        </ol>
+        <div className="brief-card brief-card--left" data-testid="brief-partial">
           <b>Còn dang dở</b>
           <ul className="acc-list">
             {partial.map((p) => (
               <li key={p.ref}>
-                {p.title} <span className="acc-muted">· {p.branchName}</span>
+                Dạy dở: {p.title} <span className="acc-muted">· {p.branchName}</span>
               </li>
             ))}
+            {b.noWork.length > 0 && <li>Chưa nộp sản phẩm: {b.noWork.join(', ')}</li>}
+            {unclosed.map((r) => (
+              <li key={r.id}>
+                <button type="button" className="acc-link" onClick={() => onOpen(r.id)}>
+                  Báo cáo buổi {dateText(r.at)} chưa chốt
+                </button>
+              </li>
+            ))}
+            {!partial.length && !b.noWork.length && !unclosed.length && (
+              <li className="acc-muted">Không còn việc dang dở.</li>
+            )}
           </ul>
         </div>
-      )}
-      {b.absentStreak.length > 0 && (
-        <p className="acc-warn" data-testid="brief-absent">
-          Vắng 2 buổi liên tiếp: {b.absentStreak.map((x) => x.name).join(', ')}
-        </p>
-      )}
-      <button
-        type="button"
-        className="acc-link"
-        data-testid="brief-more"
-        onClick={() => setMore((v) => !v)}
-      >
-        {more ? 'Thu gọn' : 'Xem thêm'}
-      </button>
-      {more && (
-        <ol className="ops-timeline" data-testid="brief-recent">
-          {b.recent.map((r) => (
-            <li key={r.id}>
-              <span className="ops-timeline__meta">{dateText(r.at)}</span>
-              <span>
-                {r.lessons.map((l) => `${l.title}${l.done ? '' : ' (dạy dở)'}`).join(' · ') ||
-                  'Không ghi lesson'}
-                {r.absent ? ` · vắng ${r.absent}` : ''}
-                {r.late ? ` · muộn ${r.late}` : ''}
-                {r.prep ? ` · Ghi chú: ${r.prep}` : ''}
-              </span>
-            </li>
-          ))}
-        </ol>
+      </div>
+      {b.recent.length > 0 && (
+        <button
+          type="button"
+          className="acc-link"
+          data-testid="brief-more"
+          aria-expanded={more}
+          onClick={() => setMore((v) => !v)}
+        >
+          {more ? 'Thu gọn' : 'Xem thêm'}
+        </button>
       )}
     </Card>
   );

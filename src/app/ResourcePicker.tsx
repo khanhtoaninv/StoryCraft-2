@@ -1,7 +1,7 @@
 // Bộ chọn chung (S1b phiên 47; SPEC 3.1): một thành phần cho mọi nơi cần chọn bài / tài nguyên. Nguồn:
 // Thư viện chung · Của tôi · Của lớp · Link. Tìm theo tên; lọc loại, khối, chủ đề; xem trước bên phải; chọn
 // nhiều. Dùng ở thẻ buổi (giáo viên) và giáo trình (Học vụ).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { KIND_NAME, type ItemKind, type KhoItem, type MyItem } from '../core/serverLib';
 import { okUrl } from '../core/workMatch';
@@ -56,7 +56,10 @@ export function ResourcePicker({
   multi = true,
   onPick,
   onClose,
+  header,
 }: {
+  /** Phần đầu hộp (chuyển sang nhóm Giáo trình). */
+  header?: ReactNode;
   title?: string;
   sources: PickSource[];
   /** Trường, lớp (nguồn "Của lớp"). */
@@ -177,6 +180,8 @@ export function ResourcePicker({
 
   return (
     <Drawer title={title} onClose={onClose} testId="resource-picker" wide>
+      {header}
+      <div className="pick-bar">
       <div className="acc-chips" role="group" aria-label="Nguồn">
         {sources.map((s) => (
           <button
@@ -244,6 +249,7 @@ export function ResourcePicker({
           )}
         </div>
       )}
+      </div>
       {src === 'link' ? (
         <div className="ops-form-grid">
           <label className="ops-field">

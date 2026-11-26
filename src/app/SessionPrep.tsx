@@ -6,7 +6,7 @@
 // - Sản phẩm học sinh: nhiều sản phẩm mỗi em, có tên hiển thị.
 // Kéo ⋮⋮ (hoặc ↑ ↓) đổi thứ tự trong nhóm = thứ tự chiếu (mốc 13 dùng). Cột phải: tiến độ Unit, ô "Đã dạy xong
 // lesson chính", ghi chú chuẩn bị (chỉ giáo viên thấy; buổi sau và người dạy thay đọc được). Chỉ lưu con trỏ.
-import { useCallback, useEffect, useState, type DragEvent } from 'react';
+import { useCallback, useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import type { Curriculum, ItemKind } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -15,7 +15,10 @@ import { libApi } from './ctx';
 import { teach, viewItem } from './KhoBai';
 import type { SessionItem } from './journeyTypes';
 import { ITEM_KIND_NAME } from './journeyTypes';
-import { Badge } from './OpsKit';
+import { Avatar, Badge } from './OpsKit';
+import { IconButton } from '../ui/IconButton';
+import { CurriculumPickBox, lessonStatus, type LessonHistory } from './CurriculumPickBox';
+import { removeWork, StudentWorkBox, type PrepWork } from './StudentWorkBox';
 import { ResourcePicker, type Picked } from './ResourcePicker';
 
 /** Mở một mục của buổi: bài app → chạy bài; tài nguyên → xem; tệp của lớp, link → thẻ mới. */
@@ -62,12 +65,7 @@ interface Mark {
   done: boolean;
   shown: string[];
 }
-interface Work {
-  id: string;
-  studentId: string;
-  url: string;
-  title: string | null;
-}
+type Work = PrepWork;
 
 export function SessionPrep({
   sid,
@@ -78,7 +76,13 @@ export function SessionPrep({
   editable,
   onChange,
   session,
+  info,
+  lessonTools,
 }: {
+  /** Thông tin buổi ở Phần 1 (ngày giờ, giáo viên, hình thức). */
+  info?: ReactNode;
+  /** Lesson theo kế hoạch của buổi (mở bài, đổi lesson), đặt trong nhóm Giáo trình. */
+  lessonTools?: ReactNode;
   sid: string;
   cid: string;
   /** Đường API của buổi. */
@@ -87,7 +91,7 @@ export function SessionPrep({
   prep: string;
   editable: boolean;
   onChange: () => void;
-  session?: SessionView & { liveMode?: LiveMode };
+  session?: SessionView & { liveMode?: LiveMode; joinCode?: string | null };
 }) {
   const [picking, setPicking] = useState(false);
   const [box, setBox] = useState(false);
@@ -98,6 +102,8 @@ export function SessionPrep({
   const [roster, setRoster] = useState<{ id: string; name: string }[]>([]);
   const [works, setWorks] = useState<Work[]>([]);
   const [hint, setHint] = useState<{ prep: string | null; partial: string[] } | null>(null);
+  const [history, setHistory] = useState<LessonHistory | null>(null);
+  const [workFor, setWorkFor] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const load = useCallback(() => {
     void api<Mark[]>('GET', `${base}/lessons`).then((r) => r.ok && setMarks(r.data));
@@ -112,17 +118,23 @@ export function SessionPrep({
       'GET',
       `/schools/${sid}/classes/${cid}/students`,
     ).then((r) => r.ok && setRoster(r.data.students));
-    void api<{
-      recent: { prep: string | null }[];
-      suggest: { partial: { title: string }[] }[];
-    }>('GET', `/schools/${sid}/classes/${cid}/brief`).then(
-      (r) =>
-        r.ok &&
-        setHint({
-          prep: r.data.recent[0]?.prep ?? null,
-          partial: r.data.suggest.flatMap((x) => x.partial.map((p) => p.title)),
-        }),
-    );
+    void api<
+      LessonHistory & {
+        recent: { prep: string | null }[];
+        suggest: { partial: { title: string }[] }[];
+      }
+    >('GET', `/schools/${sid}/classes/${cid}/brief`).then((r) => {
+      if (!r.ok) return;
+      setHint({
+        prep: r.data.recent[0]?.prep ?? null,
+        partial: r.data.suggest.flatMap((x) => x.partial.map((p) => p.title)),
+      });
+      setHistory({
+        doneRefs: r.data.doneRefs ?? [],
+        taughtRefs: r.data.taughtRefs ?? [],
+        shownAt: r.data.shownAt ?? {},
+      });
+    });
   }, [load, sid, cid]);
 
   const group = (g: string) =>
@@ -235,24 +247,6 @@ export function SessionPrep({
     toast(`Chế độ buổi: ${LIVE_MODE_NAME[m]}.`);
     onChange();
   };
-  /** "+ Thêm" sản phẩm cho một em: tên hiển thị + link (nhiều sản phẩm mỗi em). */
-  const addWork = async (st: { id: string; name: string }) => {
-    const d = await confirmDialog({
-      title: `Sản phẩm của ${st.name}`,
-      fields: [
-        { label: 'Tên hiển thị', value: '' },
-        { label: 'Dán link (https://…)', value: '' },
-      ],
-      confirmLabel: 'Thêm',
-    });
-    if (!d.ok) return;
-    const [title, url] = d.values ?? [];
-    const r = await api('POST', `${base}/works`, {
-      rows: [{ studentId: st.id, url: (url ?? '').trim(), title }],
-    });
-    if (!r.ok) return toast(r.message, 'error');
-    load();
-  };
   const mainDone = mains.length > 0 && mains.every((m) => marks.find((x) => x.ref === m.ref)?.done);
   const dragProps = (g: string, list: SessionItem[], id: string) =>
     editable
@@ -318,37 +312,60 @@ export function SessionPrep({
     </li>
   );
   const unit = (session?.lesson.items ?? []).find((i) => i.unit)?.unit;
+  /** Unit đang học: danh sách lesson kèm trạng thái cho cột phải. */
+  const unitLessons = (() => {
+    for (const m of mains) {
+      const found = lessonInfo(m.ref!);
+      const u = found?.c.units.find((x) => x.lessons.includes(m.ref!));
+      if (found && u)
+        return u.lessons.map((ref, i) => ({
+          ref,
+          code: u.codes?.[i] ?? '',
+          title: found.c.items[ref]?.title ?? 'Thiếu bài',
+          here: mains.some((x) => x.ref === ref),
+        }));
+    }
+    return [];
+  })();
+  const mode = session?.liveMode ?? 'present';
   return (
     <div className="prep" data-testid="panel-items">
       <div className="prep__main">
         <section className="acc-card" data-testid="prep-part1">
-          <h3 className="acc-h3">Phần 1 · Buổi học</h3>
-          <label className="ops-field">
+          <h3 className="acc-h3">Phần 1 · Thông tin buổi</h3>
+          {info}
+          <div className="ops-field">
             <span className="ops-field__label">Chế độ buổi</span>
-            <select
-              className="ui-input"
+            <div
+              className="prep-modes"
+              role="group"
               aria-label="Chế độ buổi"
               data-testid="prep-live-mode"
-              value={session?.liveMode ?? 'present'}
-              disabled={!editable || session?.status === 'done'}
-              onChange={(e) => void setMode(e.target.value as LiveMode)}
             >
               {(Object.keys(LIVE_MODE_NAME) as LiveMode[]).map((m) => (
-                <option key={m} value={m}>
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={mode === m}
+                  data-mode={m}
+                  disabled={!editable || session?.status === 'done'}
+                  onClick={() => mode !== m && void setMode(m)}
+                >
                   {LIVE_MODE_NAME[m]}
-                </option>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
           {hint && (hint.prep || hint.partial.length > 0) && (
-            <p className="acc-warn" data-testid="prep-reminder">
-              Nhắc từ buổi trước:
+            <p className="prep-strip" data-testid="prep-reminder">
+              <b>Từ buổi trước:</b>
               {hint.partial.length ? ` còn dang dở ${hint.partial.join(', ')}.` : ''}
               {hint.prep ? ` Ghi chú: ${hint.prep}` : ''}
             </p>
           )}
         </section>
 
+        <h3 className="acc-h2 prep-part2">Phần 2 · Chọn nội dung</h3>
         <section className="acc-card" data-testid="prep-group-curriculum">
           <div className="acc-row acc-row--between">
             <h3 className="acc-h3">Giáo trình</h3>
@@ -363,6 +380,7 @@ export function SessionPrep({
               </button>
             )}
           </div>
+          {lessonTools}
           {mains.length === 0 && extras.length === 0 && (
             <p className="acc-muted">Buổi chưa có lesson theo giáo trình.</p>
           )}
@@ -417,9 +435,11 @@ export function SessionPrep({
                               />
                               {it?.title ?? 'Thiếu bài'}
                             </label>
-                            <span className="acc-muted">
-                              {shown.includes(x.ref) ? ' · đã chiếu' : ' · chưa chiếu'}
-                              {!on ? ' · để buổi sau' : ''}
+                            <span className="prep-flags">
+                              <Badge tone={shown.includes(x.ref) ? 'ok' : 'muted'}>
+                                {shown.includes(x.ref) ? 'Đã chiếu' : 'Chưa chiếu'}
+                              </Badge>
+                              {!on && <Badge tone="info">Để buổi sau</Badge>}
                             </span>
                           </li>
                         );
@@ -463,22 +483,30 @@ export function SessionPrep({
           <h3 className="acc-h3">Sản phẩm học sinh</h3>
           <ul className="ops-list">
             {roster.map((st) => (
-              <li key={st.id} data-testid="prep-student">
-                <span>
-                  <b>{st.name}</b>{' '}
+              <li key={st.id} className="gt-row" data-testid="prep-student">
+                <span className="gt-row__name">
+                  <Avatar name={st.name} size={28} />
+                  <b>{st.name}</b>
                   {works
                     .filter((w) => w.studentId === st.id)
                     .map((w) => (
-                      <a
-                        key={w.id}
-                        className="acc-chip"
-                        href={w.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        data-testid="prep-work"
-                      >
-                        {w.title || 'Sản phẩm'}
-                      </a>
+                      <span key={w.id} className="acc-chip prep-chip">
+                        <a
+                          href={w.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          data-testid="prep-work"
+                        >
+                          {w.title || 'Sản phẩm'}
+                        </a>
+                        {editable && (
+                          <IconButton
+                            icon="close"
+                            label={`Gỡ ${w.title || 'sản phẩm'} của ${st.name}`}
+                            onClick={() => void removeWork(base, w).then((ok) => ok && load())}
+                          />
+                        )}
+                      </span>
                     ))}
                 </span>
                 {editable && (
@@ -486,7 +514,7 @@ export function SessionPrep({
                     type="button"
                     className="ui-btn ui-btn--line"
                     data-testid="prep-work-add"
-                    onClick={() => void addWork(st)}
+                    onClick={() => setWorkFor(st.id)}
                   >
                     + Thêm
                   </button>
@@ -503,6 +531,24 @@ export function SessionPrep({
             {unit.unitName} · buổi {unit.n}
             {unit.quota ? `/${unit.quota}` : ''}
           </p>
+        )}
+        {unitLessons.length > 0 && (
+          <ol className="prep-unit-list" data-testid="prep-unit-lessons">
+            {unitLessons.map((l) => {
+              const st = l.here
+                ? { text: 'Buổi này', tone: 'info' as const }
+                : lessonStatus(history, l.ref);
+              return (
+                <li key={l.ref} aria-current={l.here ? 'true' : undefined}>
+                  <span title={l.title}>
+                    {l.code ? `${l.code} · ` : ''}
+                    {l.title}
+                  </span>
+                  <Badge tone={st.tone}>{st.text}</Badge>
+                </li>
+              );
+            })}
+          </ol>
         )}
         {mains.length > 0 && (
           <label className="ui-check acc-check">
@@ -529,6 +575,17 @@ export function SessionPrep({
           />
         </label>
         <p className="acc-muted">Chỉ giáo viên thấy; buổi sau và người dạy thay đọc được.</p>
+        <div className="prep-live" data-testid="prep-live-box">
+          <b>Live</b>
+          <span>
+            {LIVE_MODE_NAME[mode]}
+            {mode === 'present'
+              ? ': không cần mã vào buổi.'
+              : session?.joinCode
+                ? ` · mã buổi ${session.joinCode}`
+                : ': mã buổi có khi bắt đầu.'}
+          </span>
+        </div>
       </aside>
 
       {picking && (
@@ -536,6 +593,19 @@ export function SessionPrep({
           sources={['library', 'mine', 'class', 'link']}
           sid={sid}
           cid={cid}
+          header={
+            <button
+              type="button"
+              className="acc-link"
+              data-testid="pickbox-to-curriculum"
+              onClick={() => {
+                setPicking(false);
+                setBox(true);
+              }}
+            >
+              ← Chọn từ giáo trình
+            </button>
+          }
           onClose={() => setPicking(false)}
           onPick={async (list) => {
             await addItems(base, list);
@@ -543,12 +613,29 @@ export function SessionPrep({
           }}
         />
       )}
+      {workFor && (
+        <StudentWorkBox
+          sid={sid}
+          cid={cid}
+          base={base}
+          roster={roster}
+          works={works}
+          start={workFor}
+          onClose={() => setWorkFor(null)}
+          onChanged={load}
+        />
+      )}
       {box && (
-        <CurriculumBox
+        <CurriculumPickBox
           cur={cur}
           sid={sid}
           cid={cid}
+          history={history}
           onClose={() => setBox(false)}
+          onSwitchLibrary={() => {
+            setBox(false);
+            setPicking(true);
+          }}
           onAdd={async (lessonRef, branch, picked) => {
             // Lesson kế tiếp (lớp nhanh) hoặc mở lại lesson cũ: ghi tiến độ, rồi thêm các mục đã tick.
             const role = marks.some((m) => m.ref === lessonRef) ? 'reopen' : 'extra';
@@ -565,151 +652,6 @@ export function SessionPrep({
           }}
         />
       )}
-    </div>
-  );
-}
-
-/** Hộp chọn Giáo trình: giáo trình đã gán cho lớp → lesson → tick từng mục của set (không tải lên). */
-function CurriculumBox({
-  cur,
-  sid,
-  cid,
-  onClose,
-  onAdd,
-}: {
-  cur: Curriculum[];
-  sid: string;
-  cid: string;
-  onClose: () => void;
-  onAdd: (lessonRef: string, branch: string, picked: Picked[]) => Promise<void>;
-}) {
-  const [branches, setBranches] = useState<{ id: string; curriculumId: string; name: string }[]>(
-    [],
-  );
-  const [bid, setBid] = useState('');
-  const [ref, setRef] = useState('');
-  const [tick, setTick] = useState<string[]>([]);
-  useEffect(() => {
-    void api<{ branches: { id: string; curriculumId: string; name: string }[] }>(
-      'GET',
-      `/schools/${sid}/classes/${cid}/schedules`,
-    ).then((r) => {
-      if (!r.ok) return;
-      setBranches(r.data.branches);
-      setBid(r.data.branches[0]?.id ?? '');
-    });
-  }, [sid, cid]);
-  const c = cur.find((x) => x.id === branches.find((b) => b.id === bid)?.curriculumId);
-  const lessons = (c?.units ?? []).flatMap((u) =>
-    u.lessons.map((l, i) => ({
-      ref: l,
-      code: u.codes?.[i] ?? '',
-      set: u.sets?.[i] ?? [],
-      unit: u.name,
-    })),
-  );
-  const cur1 = lessons.find((l) => l.ref === ref);
-  return (
-    <div
-      className="ops-drawer"
-      role="presentation"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <aside
-        className="ops-drawer__panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Chọn từ giáo trình"
-        data-testid="curriculum-box"
-      >
-        <header className="ops-drawer__head">
-          <h2 className="acc-h2">Chọn từ giáo trình</h2>
-          <button type="button" className="ui-btn ui-btn--line" onClick={onClose}>
-            Đóng
-          </button>
-        </header>
-        <div className="ops-drawer__body">
-          <label className="ops-field">
-            <span className="ops-field__label">Giáo trình đã gán cho lớp</span>
-            <select className="ui-input" value={bid} onChange={(e) => setBid(e.target.value)}>
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="ops-field">
-            <span className="ops-field__label">Lesson</span>
-            <select
-              className="ui-input"
-              data-testid="curriculum-box-lesson"
-              value={ref}
-              onChange={(e) => {
-                setRef(e.target.value);
-                setTick([]);
-              }}
-            >
-              <option value="">Chọn lesson…</option>
-              {lessons.map((l) => (
-                <option key={l.ref} value={l.ref}>
-                  {l.code} · {c?.items[l.ref]?.title ?? 'Thiếu bài'} ({l.unit})
-                </option>
-              ))}
-            </select>
-          </label>
-          {cur1 && (
-            <ul className="acc-list">
-              {cur1.set.map((x) => (
-                <li key={x.ref}>
-                  <label className="acc-inline">
-                    <input
-                      type="checkbox"
-                      checked={tick.includes(x.ref)}
-                      onChange={(e) =>
-                        setTick((t) =>
-                          e.target.checked ? [...t, x.ref] : t.filter((y) => y !== x.ref),
-                        )
-                      }
-                    />
-                    {c?.items[x.ref]?.title ?? 'Thiếu bài'}
-                  </label>
-                  {!tick.includes(x.ref) && <span className="acc-muted"> · để buổi sau</span>}
-                </li>
-              ))}
-              {!cur1.set.length && (
-                <li className="acc-muted">Lesson đứng một mình (không có set).</li>
-              )}
-            </ul>
-          )}
-          <button
-            type="button"
-            className="ui-btn ui-btn--primary"
-            disabled={!ref}
-            data-testid="curriculum-box-add"
-            onClick={() =>
-              void onAdd(
-                ref,
-                bid,
-                tick
-                  .map((r) => c?.items[r])
-                  .filter((it): it is NonNullable<typeof it> => !!it)
-                  .map(
-                    (it) =>
-                      ({
-                        kind: it.kind === 'course' ? 'lesson' : 'item',
-                        ref: it.id,
-                        title: it.title,
-                        itemKind: it.kind,
-                      }) as Picked,
-                  ),
-              ).then(onClose)
-            }
-          >
-            Thêm vào buổi
-          </button>
-        </div>
-      </aside>
     </div>
   );
 }

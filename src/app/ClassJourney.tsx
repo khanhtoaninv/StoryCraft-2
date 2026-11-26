@@ -39,6 +39,10 @@ export function ClassJourney({
   const openCount = (journey?.sessions ?? []).filter(
     (s) => s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < now,
   ).length;
+  // Buổi kế tiếp chưa dạy: tô sáng, có nút chuẩn bị ngay tại chỗ.
+  const nextId = (journey?.sessions ?? []).find(
+    (s) => s.status === 'planned' && (s.scheduledAt ?? 0) + s.minutes * 60_000 >= now,
+  )?.id;
   // Mốc cuộn: tuần này, không có thì tuần gần nhất sau đó.
   const anchor = weeks.find(([w]) => w >= thisWeek)?.[0] ?? weeks.at(-1)?.[0];
   return (
@@ -77,9 +81,23 @@ export function ClassJourney({
               {w ? `Tuần từ ${w.split('-').reverse().join('/')}` : 'Buổi ngoài lịch'}
               {w === thisWeek ? ' (tuần này)' : w && w < thisWeek ? ' · đã qua' : ''}
             </h3>
-            {ss.map((s) => (
-              <SessionCard key={s.id} s={s} now={now} onOpen={onOpen} />
-            ))}
+            {ss.map((s) =>
+              s.id === nextId ? (
+                <div key={s.id} className="journey-next" data-testid="journey-next">
+                  <SessionCard s={s} now={now} onOpen={onOpen} />
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="journey-prepare"
+                    onClick={() => onOpen(s.id)}
+                  >
+                    Chuẩn bị buổi này
+                  </button>
+                </div>
+              ) : (
+                <SessionCard key={s.id} s={s} now={now} onOpen={onOpen} />
+              ),
+            )}
           </div>
         ))}
       </div>

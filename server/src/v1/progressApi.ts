@@ -175,6 +175,48 @@ export const PROGRESS_H: Record<string, Handler> = {
           sessions.map((s) => s.id),
         )
       : [];
+    const hw = sessions.length
+      ? await store.all<{ session_id: string; student_id: string; state: string }>(
+          `SELECT session_id, student_id, state FROM homework_results WHERE session_id IN (${sessions.map(() => '?').join(',')})`,
+          sessions.map((s) => s.id),
+        )
+      : [];
+    // Buổi gần nhất có sản phẩm học sinh: em có mặt mà chưa có sản phẩm.
+    const last = sessions[0];
+    const worked = last
+      ? (
+          await store.all<{ student_id: string }>(
+            'SELECT DISTINCT student_id FROM student_works WHERE session_id = ?',
+            [last.id],
+          )
+        ).map((w) => w.student_id)
+      : [];
+    const noWork = worked.length
+      ? att
+          .filter(
+            (a) => a.session_id === last.id && a.state !== 'absent' && !worked.includes(a.student_id),
+          )
+          .map((a) => a.student_id)
+      : [];
+    const everyone = [...new Set([...att, ...hw].map((a) => a.student_id))];
+    const allNames = new Map(
+      everyone.length
+        ? (
+            await store.all<{ id: string; display_name: string }>(
+              `SELECT id, display_name FROM students WHERE id IN (${everyone.map(() => '?').join(',')})`,
+              everyone,
+            )
+          ).map((r) => [r.id, r.display_name] as const)
+        : [],
+    );
+    const namesOf = (list: { student_id: string }[]) =>
+      list.map((x) => allNames.get(x.student_id)).filter((x): x is string => !!x);
+    const report = (s: SessionRow) =>
+      s as SessionRow & { summary?: string | null; closed_at?: number | null };
+    // Mục set đã chiếu gần nhất lúc nào (hộp "Chọn từ giáo trình").
+    const shownAt: Record<string, number> = {};
+    for (const m of [...marks].sort((a, b) => a.at - b.at))
+      for (const r of m.shown ?? []) shownAt[r] = m.at;
     const absentIds = absentStreak(
       sessions.map((s) => ({ id: s.id, at: s.started_at ?? s.scheduled_at ?? 0 })),
       att.map((a) => ({ sessionId: a.session_id, studentId: a.student_id, state: a.state })),
@@ -211,7 +253,20 @@ export const PROGRESS_H: Record<string, Handler> = {
         prep: prep.find((p) => p.session_id === s.id)?.text ?? null,
         absent: att.filter((a) => a.session_id === s.id && a.state === 'absent').length,
         late: att.filter((a) => a.session_id === s.id && a.state === 'late').length,
+        absentNames: namesOf(att.filter((a) => a.session_id === s.id && a.state === 'absent')),
+        lateNames: namesOf(att.filter((a) => a.session_id === s.id && a.state === 'late')),
+        homework: {
+          done: hw.filter((h) => h.session_id === s.id && h.state === 'done').length,
+          total: hw.filter((h) => h.session_id === s.id).length,
+          notDone: namesOf(hw.filter((h) => h.session_id === s.id && h.state !== 'done')),
+        },
+        summary: report(s).summary ?? null,
+        closed: !!report(s).closed_at,
       })),
+      noWork: namesOf(noWork.map((student_id) => ({ student_id }))),
+      doneRefs: [...new Set(marks.filter((m) => m.done).map((m) => m.ref))],
+      taughtRefs: [...new Set(marks.map((m) => m.ref))],
+      shownAt,
       absentStreak: names.map((n) => ({ id: n.id, name: n.display_name })),
     };
   },

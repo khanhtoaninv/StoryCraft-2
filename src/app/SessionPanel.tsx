@@ -296,43 +296,9 @@ export function SessionPanel({
   const unmarked = book ? book.rows.filter((r) => !r.att).length : 0;
   const editable = canTeach && taught;
 
-  return (
-    <Drawer
-      title={`Lớp ${className} · ${whenText(s.scheduledAt)}`}
-      onClose={onClose}
-      testId="session-panel"
-      wide
-    >
-      <div className="acc-row">
-        <Badge tone={STATUS_TONE[s.status]}>
-          {STATUS_NAME[s.status]}
-          {s.late ? ' (ghi bù)' : ''}
-        </Badge>
-        {overdue && <Badge tone="warn">Đã qua giờ, chưa ghi sổ</Badge>}
-        <span className="acc-muted">
-          {s.minutes} phút · {MODE_NAME[s.mode]}
-          {s.isExam ? ' · có kiểm tra' : ''}
-        </span>
-        {s.substituteId && (
-          <Badge tone="warn">
-            Dạy thay: {teachers.find((t) => t.id === s.substituteId)?.name ?? 'có'}
-          </Badge>
-        )}
-      </div>
-      <Tabs
-        label="Giai đoạn của buổi"
-        value={stage}
-        onChange={setStage}
-        items={[
-          { id: 'before', label: 'Trước buổi' },
-          { id: 'in', label: 'Trong buổi' },
-          { id: 'after', label: 'Sau buổi' },
-        ]}
-      />
-      {stage === 'before' && (
-        <>
-          <section className="acc-card" data-testid="panel-lesson">
-            <h3 className="acc-h3">Lesson của buổi</h3>
+  const lessonBlock = (
+          <div className="prep-plan" data-testid="panel-lesson">
+            <b>Theo kế hoạch của buổi</b>
             {s.lesson.items.length === 0 ? (
               <p className="acc-muted">{lessonText(s)}</p>
             ) : (
@@ -371,6 +337,26 @@ export function SessionPanel({
                   <span className="ops-field__label">Đổi lesson</span>
                   <LessonPick s={s} onPick={(lesson) => void call('PATCH', base, { lesson })} />
                 </label>
+              </div>
+            )}
+          </div>
+  );
+  /** Phần 1: ngày giờ, giáo viên, hình thức. */
+  const prepInfo = (
+    <>
+      <dl className="ops-kv">
+        <dt>Ngày giờ</dt>
+        <dd>
+          {whenText(s.scheduledAt)} · {s.minutes} phút
+        </dd>
+        <dt>Giáo viên</dt>
+        <dd>
+          {s.substituteId
+            ? `Dạy thay: ${teachers.find((t) => t.id === s.substituteId)?.name ?? 'có'}`
+            : 'Chủ nhiệm lớp'}
+        </dd>
+      </dl>
+      {canTeach && s.status === 'planned' && (
                 <label className="ops-field">
                   <span className="ops-field__label">Hình thức</span>
                   <select
@@ -387,9 +373,68 @@ export function SessionPanel({
                     ))}
                   </select>
                 </label>
-              </div>
-            )}
-          </section>
+      )}
+    </>
+  );
+
+  return (
+    <Drawer
+      title={`Lớp ${className} · ${whenText(s.scheduledAt)}`}
+      onClose={onClose}
+      testId="session-panel"
+      wide
+    >
+      <div className="acc-row">
+        <Badge tone={STATUS_TONE[s.status]}>
+          {STATUS_NAME[s.status]}
+          {s.late ? ' (ghi bù)' : ''}
+        </Badge>
+        {overdue && <Badge tone="warn">Đã qua giờ, chưa ghi sổ</Badge>}
+        <span className="acc-muted">
+          {s.minutes} phút · {MODE_NAME[s.mode]}
+          {s.isExam ? ' · có kiểm tra' : ''}
+        </span>
+        {s.substituteId && (
+          <Badge tone="warn">
+            Dạy thay: {teachers.find((t) => t.id === s.substituteId)?.name ?? 'có'}
+          </Badge>
+        )}
+      </div>
+      {canTeach && s.status === 'planned' && (
+        <div className="session-actions" data-testid="session-actions">
+          {overdue && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              onClick={() => void late()}
+              data-testid="panel-late"
+            >
+              Ghi sổ buổi này
+            </button>
+          )}
+          <button
+            type="button"
+            className={overdue ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
+            onClick={() => void start()}
+            data-testid="panel-start"
+          >
+            Bắt đầu buổi
+          </button>
+        </div>
+      )}
+      <Tabs
+        label="Giai đoạn của buổi"
+        value={stage}
+        onChange={setStage}
+        items={[
+          { id: 'before', label: 'Trước buổi' },
+          { id: 'in', label: 'Trong buổi' },
+          { id: 'after', label: 'Sau buổi' },
+        ]}
+      />
+      {stage === 'before' && (
+        <>
+          {s.status === 'cancelled' && lessonBlock}
           {s.status !== 'cancelled' && (
             <SessionPrep
               key={s.id}
@@ -401,6 +446,8 @@ export function SessionPanel({
               editable={canTeach}
               onChange={onChange}
               session={s}
+              info={prepInfo}
+              lessonTools={lessonBlock}
             />
           )}
           {manage &&
@@ -449,28 +496,6 @@ export function SessionPanel({
                 </span>
               </section>
             )}
-          {canTeach && s.status === 'planned' && (
-            <div className="acc-row">
-              {overdue && (
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--primary"
-                  onClick={() => void late()}
-                  data-testid="panel-late"
-                >
-                  Ghi sổ buổi này
-                </button>
-              )}
-              <button
-                type="button"
-                className={overdue ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
-                onClick={() => void start()}
-                data-testid="panel-start"
-              >
-                Bắt đầu buổi
-              </button>
-            </div>
-          )}
         </>
       )}
       {stage === 'in' && (

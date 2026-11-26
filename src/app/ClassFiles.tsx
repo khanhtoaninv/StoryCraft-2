@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
-import { libApi } from './ctx';
-import { kindOfFile } from './MyFiles';
+import { uploadClassFile } from './classUpload';
 
 interface ClassFile {
   id: string;
@@ -22,9 +21,6 @@ const KIND: Record<string, string> = {
   audio: 'Audio',
   link: 'Link',
 };
-
-const hexOf = (buf: ArrayBuffer) =>
-  [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 export function ClassFiles({ sid, cid }: { sid: string; cid: string }) {
   const [list, setList] = useState<ClassFile[] | null>(null);
@@ -60,20 +56,9 @@ export function ClassFiles({ sid, cid }: { sid: string; cid: string }) {
     load();
   };
   const addFile = async (f: File) => {
-    const lib = libApi();
-    const kind = f.type.startsWith('image/') ? 'image' : kindOfFile(f);
-    if (!lib || !kind || kind === 'html') return toast('Chỉ nhận ảnh, PDF, video, audio.', 'error');
     setBusy(true);
     try {
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
-      if ((await lib.missing([hash])).length) await lib.putBlob(hash, bytes);
-      const r = await api('POST', base, {
-        kind,
-        title: f.name.replace(/\.[^.]+$/, '') || f.name,
-        file: { hash, size: bytes.length, name: f.name, mime: f.type },
-      });
-      if (!r.ok) throw new Error(r.message);
+      await uploadClassFile(sid, cid, f);
       load();
     } catch (e) {
       toast(`Không tải lên được: ${(e as Error).message}`, 'error');
