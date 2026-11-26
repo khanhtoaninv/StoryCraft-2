@@ -41,5 +41,10 @@ const d = await res.json();
 console.log(`Đã nạp demo tới bước ${d.step}: ${d.title}. Mật khẩu chung: ${d.password}`);
 if (d.school) console.log(`Trường: ${d.school.name} (${d.school.id})`);
 for (const a of d.accounts) console.log(`  ${a.email.padEnd(24)} ${a.role} - ${a.name}`);
+// Học sinh không có tài khoản, không PIN: vào buổi Live bằng mã buổi + chọn tên.
 for (const k of d.classes)
-  console.log(`  Lớp ${k.name}, PIN: ${k.students.map((s) => `${s.name} ${s.pin}`).join('; ')}`);
+  console.log(
+    `  Lớp ${k.name} (${k.teacher}), ${k.students.length} học sinh: ${k.students.map((s) => s.name).join(', ')}`,
+  );
+if (d.classes.length) console.log('Học sinh vào buổi bằng mã buổi (giáo viên mở buổi Live) rồi chọn tên.');
+for (const p of d.invited ?? []) console.log(`Lời mời chờ nhận: ${p.email ?? p.name ?? ''}`);

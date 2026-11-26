@@ -72,6 +72,7 @@ test('KB2b.2 (bản 3.2 đợt 4) Chuyển lớp qua bảng phụ hai bảng →
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/hoc-sinh`);
   const row = page.getByTestId('school-student-row').filter({ hasText: 'An' }).first();
+  await row.getByTestId('more').click();
   await row.getByTestId('row-move').click();
   const panel = page.getByTestId('enroll-panel');
   await panel.getByTestId('enroll-target').selectOption({ label: '4B' });

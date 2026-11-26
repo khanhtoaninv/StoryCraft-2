@@ -35,6 +35,7 @@ test('Bảo lưu và Ngừng học: chọn lớp bằng nút, ngày bằng ô ng
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}/hoc-sinh`);
   const row = page.getByTestId('school-student-row').first();
+  await row.getByTestId('more').click();
   await row.getByTestId('row-pause').click();
   const panel = page.getByTestId('status-panel');
   await expect(panel.getByTestId('status-class')).toHaveCount(1);
@@ -44,6 +45,7 @@ test('Bảo lưu và Ngừng học: chọn lớp bằng nút, ngày bằng ô ng
   await panel.getByTestId('status-reason').fill('Về quê');
   await panel.getByTestId('status-save').click();
   await expect(row.getByTestId('class-chip')).toContainText('bảo lưu');
+  await row.getByTestId('more').click();
   await row.getByTestId('row-stop').click();
   await page.getByTestId('status-panel').getByTestId('status-save').click();
   await expect(page.getByText(/Hồ sơ và lịch sử không bị xóa/)).toBeVisible();

@@ -85,9 +85,26 @@ export function EnrollPanel({
   const inTarget = (s: EnrollStudent) => have.has(s.id) || s.classes.includes(to);
   const picked = isMove ? students : pool.filter((s) => sel.has(s.id));
   const fresh = to ? picked.filter((s) => !inTarget(s)) : [];
+  // 0.12.43: em đã ở lớp đích không hiện để chọn (trừ em đang tick sẵn: vẫn hiện kèm nhãn để biết vì sao không gán).
   const shown = pool.filter(
-    (s) => (!q.trim() || norm(s.name).includes(norm(q.trim()))) && (!noClass || !s.classes.length),
+    (s) =>
+      (!q.trim() || norm(s.name).includes(norm(q.trim()))) &&
+      (!noClass || !s.classes.length) &&
+      (!to || !inTarget(s) || sel.has(s.id)),
   );
+  const byId = new Map((all ?? students).map((s) => [s.id, s]));
+  /** Nhãn trạng thái của em trong lớp đích (bảng phải). */
+  const destTag = (id: string) => {
+    const s = byId.get(id);
+    if (!s) return null;
+    if (s.status === 'paused' || s.classStatus?.[to] === 'paused')
+      return <Badge tone="warn">Bảo lưu</Badge>;
+    if (s.pending?.length) return <Badge tone="info">Chờ chuyển</Badge>;
+    const other = s.classes.filter((c) => c !== to);
+    return other.length ? (
+      <span className="acc-muted">cũng học {other.map((c) => name(c)).join(', ')}</span>
+    ) : null;
+  };
   const name = (id: string) => classes.find((c) => c.id === id)?.name ?? '?';
   const toggle = (id: string) => {
     const n = new Set(sel);
@@ -131,7 +148,16 @@ export function EnrollPanel({
   };
   return (
     <Drawer
-      title={isMove ? `Chuyển lớp: ${students[0]?.name ?? ''}` : 'Gán lớp'}
+      title={
+        isMove
+          ? `Chuyển lớp: ${students[0]?.name ?? ''}`
+          : picked.length
+            ? `Gán lớp: ${picked
+                .slice(0, 3)
+                .map((s) => s.name)
+                .join(', ')}${picked.length > 3 ? ` và ${picked.length - 3} em` : ''}`
+            : 'Gán lớp'
+      }
       onClose={onClose}
       testId="enroll-panel"
       wide
@@ -222,7 +248,7 @@ export function EnrollPanel({
                       />
                       <span className="enroll-pick__name">{s.name}</span>
                       <span className="acc-muted">
-                        {s.classes.map(name).join(', ') || 'chưa có lớp'}
+                        {s.classes.length ? `đang học ${s.classes.map(name).join(', ')}` : 'chưa có lớp'}
                       </span>
                       {sel.has(s.id) && to && inTarget(s) && (
                         <Badge tone="warn">Đã ở lớp này</Badge>
@@ -233,16 +259,28 @@ export function EnrollPanel({
           </ul>
         </section>
         <section className="acc-group">
-          <h3 className="acc-h3">Lớp {to ? name(to) : ''}</h3>
+          <h3 className="acc-h3" data-testid="enroll-dest-head">
+            Lớp {to ? name(to) : ''}
+            {dest.data && (
+              <span className="acc-muted"> · hiện có {dest.data.students.length} em</span>
+            )}
+          </h3>
           <ul className="acc-list enroll-list" data-testid="enroll-right">
             {fresh.map((s) => (
               <li key={`new-${s.id}`} data-testid="enroll-new">
-                {s.name} <Badge tone="ok">{isMove ? `+ Mới từ ${dm(date)}` : '+ Mới'}</Badge>
+                <span className="enroll-pick__name">{s.name}</span>
+                <Badge tone="ok">{isMove ? `+ Mới từ ${dm(date)}` : '+ Mới'}</Badge>
               </li>
             ))}
             {(dest.data?.students ?? []).map((s) => (
-              <li key={s.id}>{s.name}</li>
+              <li key={s.id}>
+                <span className="enroll-pick__name">{s.name}</span>
+                {destTag(s.id)}
+              </li>
             ))}
+            {dest.data && !dest.data.students.length && !fresh.length && (
+              <li className="acc-muted">Lớp chưa có học sinh.</li>
+            )}
           </ul>
         </section>
       </div>
@@ -259,6 +297,11 @@ export function EnrollPanel({
         <button type="button" className="ui-btn ui-btn--line" onClick={onClose}>
           Hủy
         </button>
+        <span className="acc-muted" data-testid="enroll-foot">
+          {isMove
+            ? 'Em rời lớp cũ từ ngày hiệu lực; lịch sử buổi cũ giữ nguyên.'
+            : 'Gán thêm không làm mất lớp khác của em.'}
+        </span>
       </div>
     </Drawer>
   );
@@ -515,7 +558,12 @@ export function StudentDrawer({
       <ul className="acc-list" data-testid="drawer-pending">
         {pending.map((t) => (
           <li key={t.id}>
-            Chuyển {name(t.fromClass)} → {name(t.toClass)} từ {dm(t.date)}
+            <span>
+              Chuyển {name(t.fromClass)} → {name(t.toClass)} từ {dm(t.date)}
+            </span>
+            <span className="ops-push">
+              <Badge tone="warn">Chờ Vận hành duyệt</Badge>
+            </span>
           </li>
         ))}
         {!pending.length && <li className="acc-muted">Không có yêu cầu nào.</li>}

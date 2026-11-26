@@ -1745,3 +1745,69 @@ button.brief-card:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* 0.12.43 (đợt B): danh sách trong ngăn, hộp và thẻ không có dấu đầu dòng; mỗi mục một hàng có đường kẻ, tên
+   bên trái, nhãn bên phải; nhãn / chip không xuống dòng lệch. */
+.ops-drawer .acc-list,
+.ui-dialog .acc-list,
+.acc-card .acc-list {
+  padding-left: 0;
+  list-style: none;
+  gap: 0;
+}
+.ops-drawer .acc-list > li,
+.ui-dialog .acc-list > li,
+.acc-card .acc-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  padding: var(--ui-space-2) 0;
+  border-bottom: 1px solid var(--ui-border);
+  min-width: 0;
+}
+.ops-drawer .acc-list > li:last-child,
+.ui-dialog .acc-list > li:last-child,
+.acc-card .acc-list > li:last-child {
+  border-bottom: 0;
+}
+.ops-drawer .acc-list > li.acc-muted,
+.acc-card .acc-list > li.acc-muted {
+  border-bottom: 0;
+}
+.ops-badge {
+  flex: none;
+  max-width: 100%;
+}
+.enroll-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  min-width: 0;
+}
+.enroll-pick__name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.enroll-pick > .acc-muted {
+  margin-left: auto;
+  text-align: right;
+}
+.ops-push {
+  margin-left: auto;
+}
+/* Dòng phụ ở đầu ngăn (giáo viên, học sinh) xuống dòng thay vì cắt "…". */
+.ops-drawer .ops-person__text > * {
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.acc-chip--wait {
+  white-space: nowrap;
+  color: var(--ui-warning);
+  background: var(--ui-warningSoft);
+}
+.acc-chips .acc-chip {
+  white-space: nowrap;
+}

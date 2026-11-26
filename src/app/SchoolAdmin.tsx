@@ -593,17 +593,6 @@ function StaffTab({ sid }: { sid: string }) {
                 </td>
               </tr>
             ))}
-            {(invites.data ?? []).map((i) => (
-              <tr key={`inv-${i.email}-${i.role}`} data-testid="member-invited">
-                <td>{i.name}</td>
-                <td>{i.email}</td>
-                <td>{ROLE_NAME[i.role]}</td>
-                <td>—</td>
-                <td>—</td>
-                <td>Chờ nhận lời mời</td>
-                <td />
-              </tr>
-            ))}
           </tbody>
         </table>
         {(invites.data ?? []).length > 0 && (
@@ -612,9 +601,11 @@ function StaffTab({ sid }: { sid: string }) {
             <ul className="acc-list" data-testid="pending-invites">
               {invites.data!.map((i) => (
                 <li key={i.email + i.role}>
-                  {i.name} · {i.email} · {ROLE_NAME[i.role]}{' '}
-                  <span className="acc-muted">
-                    (hết hạn {new Date(i.expiresAt).toLocaleDateString('vi-VN')})
+                  <strong>{i.name}</strong>
+                  <span className="acc-muted">{i.email}</span>
+                  <span className="ops-badge">{ROLE_NAME[i.role]}</span>
+                  <span className="acc-muted ops-push">
+                    hết hạn {new Date(i.expiresAt).toLocaleDateString('vi-VN')}
                   </span>
                 </li>
               ))}

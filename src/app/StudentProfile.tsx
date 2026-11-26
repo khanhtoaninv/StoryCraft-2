@@ -19,6 +19,7 @@ import {
   Empty,
   HW_NAME,
   HW_TONE,
+  MoreMenu,
   RateBadge,
   ScoreBadge,
   SoonList,
@@ -674,8 +675,12 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                     </span>
                   ))}
                   {(r.pending ?? []).map((p, i) => (
-                    <span key={`p${i}`} className="acc-chip">
-                      → {cname.get(p.toClass) ?? '?'} (chờ duyệt)
+                    <span
+                      key={`p${i}`}
+                      className="acc-chip acc-chip--wait"
+                      title={`Chờ duyệt chuyển sang ${cname.get(p.toClass) ?? '?'}`}
+                    >
+                      → {cname.get(p.toClass) ?? '?'} · chờ
                     </span>
                   ))}
                 </span>
@@ -696,30 +701,32 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                 >
                   Gán lớp
                 </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="row-move"
-                  onClick={() => moveOne(r)}
-                >
-                  Chuyển lớp
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="row-pause"
-                  onClick={() => setStatus({ ids: [r.id], to: 'paused' })}
-                >
-                  Bảo lưu
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--danger-line"
-                  data-testid="row-stop"
-                  onClick={() => setStatus({ ids: [r.id], to: 'stopped' })}
-                >
-                  Ngừng học
-                </button>
+                <MoreMenu label={`Thao tác khác cho ${r.name}`}>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="row-move"
+                    onClick={() => moveOne(r)}
+                  >
+                    Chuyển lớp
+                  </button>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="row-pause"
+                    onClick={() => setStatus({ ids: [r.id], to: 'paused' })}
+                  >
+                    Bảo lưu
+                  </button>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--danger-line"
+                    data-testid="row-stop"
+                    onClick={() => setStatus({ ids: [r.id], to: 'stopped' })}
+                  >
+                    Ngừng học
+                  </button>
+                </MoreMenu>
               </span>
             ),
           },

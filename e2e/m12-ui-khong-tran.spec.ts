@@ -113,6 +113,21 @@ for (const size of SIZES) {
       });
       await gv.post(`/lib/items/${id}/submit`, { client: 'e2e' });
       await gv.dispose();
+      // Màn 3 phải kiểm khi có dữ liệu: tự tạo một giáo trình (Unit có lesson lấy từ thư viện chung nếu có).
+      const hv = await as('hocvu@thu.local');
+      const lib = ((await hv.get('/lib/library')) as any[]).filter((x) => x.kind === 'course');
+      const cu = await hv.post('/curricula', { name: `Tràn ${id}` });
+      await hv.put(`/curricula/${cu.id}`, {
+        name: cu.name,
+        units: [
+          {
+            id: 'u1',
+            name: 'Unit 1',
+            lessons: lib.slice(0, 2).map((x) => x.originId ?? x.id),
+            counts: lib.slice(0, 2).map(() => 1),
+          },
+        ],
+      });
       await loginPage(page, 'hocvu@thu.local');
 
       await page.goto('/#/kho');
@@ -124,14 +139,22 @@ for (const size of SIZES) {
         await expectNoSideScroll(page, '2 Chi tiết tài nguyên');
       }
 
-      await page.goto('/#/giao-trinh');
-      await expect(page.getByTestId('gt')).toBeVisible();
+      await page.goto(`/#/giao-trinh?gt=${cu.id}`);
+      await expect(page.getByTestId('gt')).toBeVisible({ timeout: 20_000 });
       await expectNoSideScroll(page, '3 Kho giáo trình');
+      const lesson = page.getByTestId('gt-node-lesson').first();
+      if (await lesson.count()) {
+        await lesson.click();
+        await expect(page.getByTestId('gt-detail-code')).toBeVisible();
+        await expectNoSideScroll(page, '3 Kho giáo trình (lesson)');
+      }
 
       await page.goto('/#/cho-duyet');
       await page.getByTestId('queue-item').filter({ hasText: id }).click();
       await expect(page.getByTestId('queue-preview').locator('iframe')).toBeVisible();
       await expectNoSideScroll(page, '9 Duyệt bài');
+      await hv.del(`/curricula/${cu.id}`);
+      await hv.dispose();
     });
 
     test('Vận hành: màn 10, 11a–11c, 12; Admin: màn 8', async ({ page }) => {
@@ -155,6 +178,7 @@ for (const size of SIZES) {
       await expect(page.getByTestId('enroll-panel')).toBeVisible();
       await expectNoSideScroll(page, '11b Gán lớp');
       await closeDrawer(page, 'enroll-panel');
+      await row.getByTestId('more').click();
       await row.getByTestId('row-pause').click();
       await expect(page.getByTestId('status-panel')).toBeVisible();
       await expectNoSideScroll(page, '11c Bảo lưu');
