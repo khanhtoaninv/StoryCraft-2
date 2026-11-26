@@ -1,7 +1,7 @@
-# Kế hoạch kiểm tay mốc 12 (bản `0.12.30`, mô hình vận hành 3.2)
+# Kế hoạch kiểm tay mốc 12 (bản `0.12.41`, mô hình vận hành 3.2)
 
 > Mục đích: người dùng tự kiểm những gì test tự động không thấy được (cảm giác dùng, bố cục, thao tác thật trên hai trình duyệt, webcam). Ghi vào cột "Kết quả": Đạt / Lỗi (kèm mô tả) / Không rõ.
-> Bản này thay bản `0.12.21`: mô hình 3.2 (`SPEC.md` bản 3.2; `KIEN-TRUC.md` 12.8 D1–D11; `DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`). Mục **Q** (đầu) là phần mới của 3.2, mỗi dòng ghi bước demo cần nạp; các mục A–P giữ mã cũ, đã sửa theo 3.2 (không PIN, không in thẻ, nhãn "Vận hành", mã vào buổi chỉ khi Live). Mục N là phần nền mốc 11 còn đúng.
+> Cập nhật cho giao diện `0.12.32`–`0.12.41` (sửa theo bản phác). Bản `0.12.30` đã thay bản `0.12.21`: mô hình 3.2 (`SPEC.md` bản 3.2; `KIEN-TRUC.md` 12.8 D1–D11; `DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`). Mục **Q** (đầu) là phần mới của 3.2, mỗi dòng ghi bước demo cần nạp; các mục A–P giữ mã cũ, đã sửa theo 3.2 (không PIN, không in thẻ, nhãn "Vận hành", mã vào buổi chỉ khi Live). Mục N là phần nền mốc 11 còn đúng.
 > Chạy được trên máy sau `git clone`, **không cần Cloudflare**. Kiểm tay **một lần** cho cả giai đoạn 3.2 (T3), sau khi bộ kiểm tự động xanh.
 
 ## 0. Chuẩn bị
@@ -11,7 +11,7 @@
    - **Dữ liệu Demo** (trường Hoa Sen, tài khoản `@demo.local`; chi tiết ở `docs/DEMO.md`): ở màn đăng nhập chọn bước rồi "Nạp bước này", hoặc "Nạp dữ liệu Demo tổng" (bước 5); dòng lệnh `npm run demo -- buoc N` / `npm run demo -- tong`. Mỗi tài khoản có nút **Vào**. Dùng cho mục Q và I–P.
    - **Dữ liệu thử nhỏ** `npm run seed:server`: Admin `admin@thu.local`; Học vụ `hocvu@thu.local`; Trường Thử A: `qt-a@thu.local` (Vận hành), `gv-a@thu.local` (giáo viên, chủ nhiệm 3A); Trường B: tương tự `-b`. Lớp 3A có 5 học sinh. Dùng cho mục A–H, N.
    - Học sinh **không có tài khoản, không PIN**: chỉ vào buổi **Live** bằng mã buổi + chọn tên.
-4. Cửa sổ 3: `npm run dev`, mở địa chỉ app. Đối chiếu số bản `0.12.30` ở thanh trên.
+4. Cửa sổ 3: `npm run dev`, mở địa chỉ app. Đối chiếu số bản `0.12.41` ở thanh trên.
 5. Chuẩn bị: hai trình duyệt (một thường + một ẩn danh); tệp Excel học sinh (cột Họ tên, Ngày sinh, Phụ huynh, Điện thoại, Lớp; thêm một dòng trùng họ tên + ngày sinh); tệp Excel lịch lớp (tải tệp mẫu ở thẻ "Nhập từ Excel"); một zip Storyline; một PDF; webcam; cửa sổ hẹp (≈ 400 px).
 6. Đổi tài khoản giữa chừng: dùng cửa sổ ẩn danh hoặc nạp lại trang.
 
@@ -20,25 +20,25 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | # | Demo | Việc | Mong đợi | Kết quả |
 |---|---|---|---|---|
 | Q1 (h) | 2 | Đăng nhập `vanhanh@`, `quanly@`, `gv.lan@`; xem menu, tiêu đề, thông báo, nhật ký | Mọi chỗ ghi **"Vận hành"**, không còn "Điều hành"; tài khoản một trường không có bộ chọn trường | |
-| Q2 | 2 | `vanhanh@`, mục Giáo viên: tạo một giáo viên; Sửa; **Ngừng** rồi **Mở lại**; xóa giáo viên chưa dạy buổi nào | Làm được; hàng "Chờ nhận lời mời" có `gv.tu@`; Xóa không hiện với giáo viên đã dạy (bước 5: cô Lan) | |
+| Q2 | 2 | `vanhanh@`, mục Giáo viên: tạo một giáo viên; bấm tên mở **ngăn bên**: sửa họ tên, số điện thoại ("Lưu thông tin"), gán / gỡ chủ nhiệm, gán dạy thay theo khoảng ngày; **Ngừng** rồi **Mở lại**; xóa giáo viên chưa dạy buổi nào | Làm được trong ngăn; "Xem lịch và buổi dạy" mở trang riêng; hàng "Chờ nhận lời mời" có `gv.tu@`; Xóa không hiện với giáo viên đã dạy (bước 5: cô Lan) | |
 | Q3 | 2 | `vanhanh@` thử mở Chờ duyệt, Giáo trình, chấm bài | Không có lối (Vận hành không chấm bài, không đụng giáo trình) | |
-| Q4 | 2 | `quanly@`: thấy cả lối Học vụ, Vận hành và Hôm nay của giáo viên; `admin@` xem cột "Cũng là giáo viên" | Một người hai vai, cũng là giáo viên; bật / tắt công tắc có hỏi | |
+| Q4 | 2 | `quanly@`: thấy cả lối Học vụ, Vận hành và Hôm nay của giáo viên; `admin@` bảng "Người quản" (vai, trạng thái, đăng nhập cuối), bấm một người mở ngăn tick vai | Một người hai vai, cũng là giáo viên; tick / bỏ tick vai có hỏi; không còn công tắc trong bảng | |
 | Q5 (a) | 4 | `gv.minh@` Của tôi: link "Trò chơi từ vựng" **Riêng tư**; bài Phonics 1 "Chờ duyệt Công khai"; Phonics 2 "Đề nghị sửa" có ghi chú | Đúng ba trạng thái | |
-| Q6 (a) | 4 | `hocvu@` Chờ duyệt: Phonics 1 có ba nút **Duyệt, hiện Công khai** / **Chỉ Theo giáo trình** / **Đề nghị sửa** (ghi chú bắt buộc) | Mỗi quyết định ra đúng chế độ; bài Theo giáo trình chỉ giáo viên lớp được gán giáo trình thấy (`gv.nam@` không thấy Starters) | |
-| Q7 | 4 | Thư viện: tab **Hệ thống / Của tôi**, nhãn chế độ trên thẻ, "Dùng ở N lesson"; Học vụ đổi chế độ ngay trên thẻ | Đúng, đổi xong giáo viên tải lại thấy theo chế độ mới | |
-| Q8 (b) | 4 | `hocvu@` Giáo trình "[Demo] Tiếng Anh 3 - Starters": Level 1, Level 2; Unit có **định mức** 4/5/6/8; mã lesson `ST-1-1-1`…; set của lesson 1 và 2 đều trỏ "Bài hát Hello (video)"; lesson 1 có link riêng "Phiếu bài tập Unit 1" | Đúng; sửa tên / link của "Bài hát Hello" ở Thư viện thì **cả hai set** (và Movers lesson 1) đổi theo | |
+| Q6 (a) | 4 | `hocvu@` Chờ duyệt: chọn Phonics 1, xem trước tự hiện; chọn một trong ba quyết định **Duyệt, hiện Công khai** / **chỉ Theo giáo trình** / **Đề nghị sửa** (ghi chú bắt buộc) rồi "Xác nhận"; xem tab Đã đề nghị sửa, Đã duyệt | Mỗi quyết định ra đúng chế độ; bài Theo giáo trình chỉ giáo viên lớp được gán giáo trình thấy (`gv.nam@` không thấy Starters). Khung xem trước: xem "Lỗi đã biết" | |
+| Q7 | 4 | Thư viện: tab **Hệ thống / Của tôi**, hàng lọc Tất cả / Riêng tư / Theo giáo trình / Công khai / Chờ duyệt, ảnh đại diện theo loại, "Dùng ở N lesson", thao tác phụ ở "⋯"; bấm thẻ mở trang **Chi tiết**; Học vụ đổi chế độ ở đó; giáo viên "Trình duyệt công khai" mục của mình | Không nút nào tràn thẻ; "Đang dùng ở" khớp số trên thẻ; đổi chế độ xong giáo viên tải lại thấy theo chế độ mới | |
+| Q8 (b) | 4 | `hocvu@` Giáo trình "[Demo] Tiếng Anh 3 - Starters": **cây bên trái** (Level › Unit › Lesson, ô tìm mã / tên), chi tiết bên phải; Unit có **định mức** 4/5/6/8; mã lesson `ST-1-1-1`…; set của lesson 1 và 2 đều trỏ "Bài hát Hello (video)"; lesson 1 có link riêng "Phiếu bài tập Unit 1" | Đúng; tìm `ST-2-2-3` lọc đúng cây; sửa tên / link của "Bài hát Hello" ở Thư viện thì **cả hai set** (và Movers lesson 1) đổi theo | |
 | Q9 | 4 | Giáo trình: thêm Level, đổi định mức (gợi ý 4–8, nhận 1–20), sửa mã lesson cho trùng một mã khác | Mã trùng bị chặn, báo rõ; "Lớp đang dùng" liệt kê 3A, 3B (Starters), 4A (Movers) | |
-| Q10 (c) | 3 | `vanhanh@`, mục **Học sinh**: em Nguyễn Minh Khang có hai lớp (3A, CLB Nói); Mai Thanh Tùng "→ 3A từ <ngày +7>"; Trịnh Diệp Chi "→ 3A (chờ duyệt)"; Lương Minh Quân "bảo lưu" ở 4A; Lâm Việt Hùng "Đã ngừng học" | Đúng; bấm tên mở ngăn chi tiết có lịch sử xếp lớp; **không có nút Xóa học sinh** | |
+| Q10 (c) | 3 | `vanhanh@`, mục **Học sinh**: em Nguyễn Minh Khang có hai lớp (3A, CLB Nói); Mai Thanh Tùng "→ 3A từ <ngày +7>"; Trịnh Diệp Chi "→ 3A (chờ duyệt)"; Lương Minh Quân "bảo lưu" ở 4A; Lâm Việt Hùng "Đã ngừng học" | Đúng; bấm tên mở ngăn chi tiết: thông tin, các lớp (nút Chuyển / Bảo lưu), yêu cầu chờ duyệt, lịch sử xếp lớp, ghi chú giáo viên (chỉ xem); **không có nút Xóa học sinh** | |
 | Q11 (c) | 3 | Duyệt đề nghị chuyển lớp của Trịnh Diệp Chi (thầy Minh đăng ký) | Duyệt / từ chối được; duyệt xong em vào 3A từ ngày đã đăng ký | |
-| Q12 (c) | 3 | Bảng phụ hai bảng: gán 2 em vào CLB Nói từ ngày mai; chuyển 1 em 3A → 3B hôm nay; bảo lưu rồi mở lại 1 em | Danh sách lớp ở Trang lớp và điểm danh buổi đổi theo **ngày hiệu lực** (buổi trước ngày đó vẫn có tên) | |
+| Q12 (c) | 3 | **Gán lớp**: tick 2 em (bên trái), gán vào CLB Nói từ ngày mai; **Chuyển lớp** 1 em 3A → 3B hôm nay; **Bảo lưu** rồi mở lại 1 em; thử **Ngừng học** tới bước xác nhận | Lớp đích không có lớp mà mọi em đang chọn đã học; em mới gắn "+ Mới"; chọn lớp bằng nút, ngày bằng ô ngày; danh sách lớp và điểm danh buổi đổi theo **ngày hiệu lực** (buổi trước ngày đó vẫn có tên) | |
 | Q13 (d) | 4 | `vanhanh@` Lịch lớp 3A: hai giai đoạn (Thứ 2, 4 rồi Thứ 3, 6); 4A có tuần nghỉ; "Thêm giai đoạn", "Dời buổi…" | Buổi đã dạy không mất khi đổi giai đoạn; mỗi buổi có "Unit · buổi n/định mức", vượt định mức đổi màu (không chặn) | |
-| Q14 (e) | 5 | `gv.lan@` Trang lớp 3A, khung **"Cần biết trước khi dạy"** | Buổi tới gợi ý **tiếp tục** lesson dạy dở (buổi gần nhất chưa tick "Đã dạy xong"); vắng 2 buổi liên tiếp; ghi chú chuẩn bị | |
+| Q14 (e) | 5 | `gv.lan@` Trang lớp 3A, khung **"Cần biết trước khi dạy"** | Thấy ngay **3 thẻ buổi gần nhất** và thẻ **"Còn dang dở"**; buổi tới gợi ý **tiếp tục** lesson dạy dở; trang mở ở đầu, không tự cuộn xuống | |
 | Q15 (e) | 5 | Tick "Đã dạy xong lesson chính" ở buổi dạy dở; cho nghỉ một buổi tới | Buổi sau gợi ý lesson kế; buổi nghỉ không lấy bài, bài không dời theo ngày | |
-| Q16 (f) | 5 | Mở **Chuẩn bị buổi** buổi tới của 3A | Ba nhóm: **Giáo trình** (lesson chính, set Thu gọn / Mở rộng, tick mục), **Thư viện** (có "Trò chơi ôn từ vựng gia đình"), **Sản phẩm học sinh** (thêm theo em); kéo ⋮⋮ đổi thứ tự; chế độ buổi Trình chiếu / Live Course / Live Quiz | |
-| Q17 (g) | 5 | Ngăn **Sau buổi** một buổi 3B | Điểm danh **ba biểu tượng** (Có mặt, Muộn, Vắng) kèm chú giải; vắng có lý do; không còn "có phép" | |
-| Q18 | 5 | Sau buổi gần nhất của 3A: "Bài đã dạy" ba nhóm, mục "Thêm nhanh: bài hát…", sản phẩm (Khang, Hân mỗi em 2), nhận xét chung **Nháp** → Lưu nháp / **Chốt buổi**; "Gửi phụ huynh" sao chép từng em | Đúng; các buổi khác đã "Đã chốt" | |
+| Q16 (f) | 5 | Mở **Chuẩn bị buổi** buổi tới của 3A | "Bắt đầu buổi" ở trên cùng; **Phần 1** thông tin (chế độ buổi là nút chia đoạn Trình chiếu / Live Course / Live Quiz), **Phần 2** ba nhóm **Giáo trình**, **Thư viện** (có "Trò chơi ôn từ vựng gia đình"), **Sản phẩm học sinh** (hộp hai cột, Dán link / Tải lên); hộp giáo trình có ô tìm, nhãn trạng thái lesson, "Đã chọn N mục" | |
+| Q17 (g) | 5 | **Trang Sau buổi** của một buổi 3B | Một bảng, mỗi em một hàng: điểm danh **ba biểu tượng** (Có mặt, Muộn, Vắng) kèm chú giải, bài về nhà, nhận xét ngắn; vắng có lý do; không còn "có phép"; Lưu nháp / Chốt buổi luôn thấy | |
+| Q18 | 5 | Sau buổi gần nhất của 3A: "Báo cáo buổi" ba nhóm, nhận xét chung **Nháp** → Lưu nháp / **Chốt buổi**; mỗi em "Sao chép" và **"Chia sẻ ảnh"** | Đúng; "Chia sẻ ảnh" ra ảnh PNG (chia sẻ hoặc tải về); các buổi khác đã "Đã chốt" | |
 | Q19 | 5 | Bắt đầu buổi ở chế độ **Trình chiếu** | Không có mã vào buổi, có dòng nhắc chọn Live | |
-| Q20 | 5 | Chọn **Live Course** ở Chuẩn bị rồi Bắt đầu; trình duyệt 2 `#/hoc`, nhập mã (hoặc quét QR màn giáo viên), chọn tên, "Vào buổi" | Vào dưới 30 giây, **không hỏi PIN**; tự ghi có mặt. Live Quiz: vào được nhưng không tự ghi có mặt | |
+| Q20 | 5 | Chọn **Live Course** ở Chuẩn bị rồi Bắt đầu; trình duyệt 2 `#/hoc`, nhập mã (hoặc quét QR màn giáo viên): lưới tên hiện ngay dưới ô mã; chọn tên, "Vào buổi" | Vào dưới 30 giây, **không hỏi PIN**; tự ghi có mặt. Live Quiz: vào được nhưng không tự ghi có mặt | |
 | Q21 | 5 | Lớp 4A: buổi Live Course, Live Quiz ở Hành trình; 4A sắp hết bài | Nhãn chế độ đúng; cảnh báo hết bài như I8 | |
 | Q22 | — | Chuyển dữ liệu lên 3.2: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu`; lên `0.12.30`; `npm run van-hanh -- chuyen-32` | Báo đã sao lưu; bảng mỗi phần "trước → sau" khớp, giáo trình cũ "sửa N"; chạy lần hai: "Đã chuyển từ trước", không đổi gì | |
 | Q23 | — | Sau Q22: giáo trình cũ thành Level 1 + định mức Unit (tổng số buổi cũ); điểm danh "có phép" thành Vắng kèm lý do; buổi đang dạy thành Live Course | Đúng; khôi phục bản sao lưu ở Q22 vẫn được (`khoi-phuc`) | |
@@ -47,7 +47,7 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | # | Việc | Mong đợi | Kết quả |
 |---|---|---|---|
 | A1 | Đăng nhập lần lượt `gv-a`, `qt-a`, `hocvu`, `admin`; bấm logo | Giáo viên → Hôm nay; Vận hành → Tổng quan trường; Học vụ → Chờ duyệt; Admin → Hệ thống. Menu trái theo vai, mục đang mở được tô | |
-| A2 | `admin`, `#/he-thong`: bật Học vụ cho `qt-a`; "Sửa trường" thêm trường B | `qt-a` giữ hai vai; đăng nhập lại thấy lối Học vụ và Vận hành cả A, B (có bộ chọn trường vì nhiều trường) | |
+| A2 | `admin`, `#/he-thong`: bấm `qt-a` trong bảng "Người quản", tick Học vụ; tick thêm Vận hành trường B | `qt-a` giữ hai vai; đăng nhập lại thấy lối Học vụ và Vận hành cả A, B (có bộ chọn trường vì nhiều trường) | |
 | A3 | "Mời người quản": một link gom Học vụ + Vận hành hai trường; mở ở cửa sổ ẩn danh | Đặt mật khẩu xong có đủ vai | |
 | A4 | Gỡ người Vận hành cuối của một trường; gỡ vai Học vụ | Gỡ Vận hành cuối bị chặn, báo rõ; gỡ Học vụ có hỏi lại | |
 | A5 | `admin`, `hocvu` mở trang lớp / hồ sơ học sinh trường A | Không xem được (K4); trang "không có quyền" có **Về trang đầu**, **Quay lại** | |
@@ -103,7 +103,7 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | # | Việc | Mong đợi | Kết quả |
 |---|---|---|---|
 | F1 | `gv-a` chọn Live Course ở Chuẩn bị, bắt đầu buổi 3A | Mã buổi 6 số + QR | |
-| F2 | Trình duyệt 2: `#/hoc`, mã buổi, chọn tên, "Vào buổi" | Vào dưới 30 giây; màn chờ "Đang học: <bài>"; Vận hành thấy em có mặt | |
+| F2 | Trình duyệt 2: `#/hoc`, nhập mã buổi (lưới tên hiện cùng màn), chọn tên, "Vào buổi" | Vào dưới 30 giây; màn chờ "Đang học: <bài>"; Vận hành thấy em có mặt | |
 | F3 | Học sinh bấm "Quét QR trên màn hình giáo viên" (webcam) | Mở đúng danh sách tên của buổi | |
 | F4 | Kết thúc buổi; học sinh nhập lại mã cũ | Báo mã sai / buổi đã kết thúc | |
 | F6 | Học sinh đã vào: ô gửi link sản phẩm | Link `http(s)` gửi được, link khác bị từ chối | |
@@ -112,9 +112,9 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | # | Việc | Mong đợi | Kết quả |
 |---|---|---|---|
 | G1 | Mời `gv-a` làm giáo viên trường B; B lập lịch lớp có `gv-a` hôm nay | Hôm nay có buổi cả A và B | |
-| G2 | **Bắt đầu buổi** từ Hôm nay | Một bấm mở thẳng mục đầu toàn màn; mã + QR ở góc chỉ khi buổi Live | |
+| G2 | **Bắt đầu buổi** từ Hôm nay | Một bấm mở thẳng mục đầu; khi buổi Live có mã + QR ở góc (thu nhỏ được); thanh buổi ở đáy bấm được; "Thoát toàn màn hình" không đóng buổi | |
 | G3 | Lịch tuần: tuần trước / này / sau; cửa sổ hẹp | Không vỡ bố cục | |
-| G4 | Dải số đầu trang và Việc tồn | Số đúng; Việc tồn có nút xử lý | |
+| G4 | Dải số đầu trang và Việc tồn | Số đúng (ô số bằng 0 thì ẩn); Việc tồn có nút xử lý; có lời chào và lối vào nhanh | |
 | G5 | Việc tồn: bài bị Đề nghị sửa, buổi qua giờ, lời nhắc chốt của Vận hành | Hiện đúng; nhắc có "Đã xong" | |
 | G6 | Buổi đã qua chưa ghi sổ của 3A (demo bước 5): "Ghi sổ bù" | Buổi thành đã dạy, cờ "ghi bù"; không cấp mã | |
 | G7 | Cuối trang vận hành | Mục "Sắp có" ghi rõ mốc (13–19) | |
@@ -135,7 +135,7 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | I1 | Trang lớp 3A | Tab **Hành trình** (đầu tiên, có "Cần biết trước khi dạy"), Tổng quan, Học sinh, Sổ điểm, Tệp của lớp, Đồng ý, Báo cáo (Sắp có), Cài đặt lớp (chỉ Vận hành) | |
 | I2 | Hành trình | Theo tuần, cuộn về tuần này; lọc "chưa ghi sổ"; thẻ buổi có có mặt, bài về nhà, điểm TB, số sản phẩm, nhãn "dạy dở" | |
 | I3 | Tổng quan | Ô số, buổi kế, tiến độ, học sinh cần chú ý | |
-| I5 | Ngăn **Sau buổi**: điểm danh ba biểu tượng, "đánh dấu còn lại có mặt", bài về nhà, điểm (thang 10) | Lưu được; Sổ điểm, hồ sơ cập nhật | |
+| I5 | **Trang Sau buổi**: điểm danh ba biểu tượng, "Đánh dấu em còn lại là có mặt", bài về nhà, nhận xét ngắn, điểm (buổi kiểm tra, thang 10) | Lưu được; Sổ điểm, hồ sơ cập nhật | |
 | I6 | Ngăn **Trong buổi** khi đang dạy | Điểm danh tự đọc lại; "Vào dạy", "Kết thúc" hoạt động | |
 | I7 | `…/lop/:cid?buoi=:seid` | Mở thẳng ngăn buổi | |
 | I8 | Lớp 4A (sắp hết bài) | Huy hiệu "Hết bài", cảnh báo ở Tổng quan trường, ô cam ở lưới | |
@@ -146,7 +146,7 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | J1 | "Bắt đầu buổi" từ Hôm nay hoặc ngăn buổi | Mở thẳng mục đầu toàn màn | |
 | J2 | Thanh buổi | Mục của buổi theo thứ tự ba nhóm; "Đã vào n" và mã + QR khi Live | |
 | J3 | Mở PDF / video / link trong buổi | Hiện trong khung xem | |
-| J4 | **Kết thúc** | Về ngăn buổi, Sau buổi | |
+| J4 | **Kết thúc** | Sang trang Sau buổi | |
 | J5 | Màn học sinh khi giáo viên đổi mục (buổi Live) | "Đang học: <bài>" đổi theo | |
 
 ## K. Vận hành theo ngày và theo người (Demo bước 5, `vanhanh@`)
@@ -174,7 +174,7 @@ Tiêu chí (a)–(h) của mốc 12 (`KE-HOACH-DUNG.md`) ghi ở cột đầu.
 | O1 | `#/he-thong/truong` | Mỗi trường: số lớp, giáo viên, học sinh, buổi tuần, người Vận hành; không dữ liệu học sinh | |
 | O2 | Tạo trường kèm mời Vận hành | Có trường và lời mời chờ | |
 | O3 | Đổi tên, khóa, lưu trữ, mở lại trường (có hỏi) | Khóa / lưu trữ: thành viên bị chặn (423), dữ liệu giữ | |
-| O4 | `#/he-thong/tai-khoan` | Tìm theo email / tên; thấy trường, vai, lần đăng nhập cuối, "Cũng là giáo viên" | |
+| O4 | `#/he-thong/tai-khoan` | Thấy trường, vai, lần đăng nhập cuối, "Cũng là giáo viên" | |
 | O5 | Liên kết đặt lại mật khẩu (`#/dat-lai/:token`) | Đặt được; dùng lại bị từ chối; hết hạn sau 3 ngày | |
 | O6 | Khóa / mở khóa tài khoản | Khóa thì không đăng nhập được | |
 | O7 | `#/he-thong/nhat-ky` | Có dòng cấp / gỡ vai, trường, đặt lại mật khẩu, khóa tài khoản | |
@@ -211,12 +211,20 @@ Mục tiêu chấm điểm: GV ≥ 7.5, VH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0.
 3. Giáo viên chuẩn bị buổi, chọn Live Course, bắt đầu; 2–3 điện thoại vào bằng QR / mã buổi + chọn tên; đo thời gian.
 4. Ghi chỗ vướng vào "Thảo luận chưa chốt".
 
+## Lỗi đã biết ở `0.12.41` (đừng ghi lại, chờ sửa)
+- Chờ duyệt (Q6, B2): khung xem trước bài giảng báo "Không tìm thấy course"; bấm "Xem trước toàn màn hình" để xem.
+- Chuẩn bị buổi (Q16): cột phải (tiến độ Unit, ghi chú chuẩn bị) bị cắt mép phải ở màn rộng 1280.
+- Gán lớp, Chuyển lớp: danh sách tên còn dấu chấm đầu dòng.
+- Chi tiết tài nguyên, Học vụ: thẻ "Thao tác" trống.
+- Giáo trình, đang chọn một Unit: các nút của hàng lesson xuống dòng không đều.
+- Hộp chọn từ giáo trình: lesson đã dạy vẫn ghi "Chưa chiếu" kèm "Để buổi sau"; "Thêm vào buổi" bấm được khi đã chọn 0 mục.
+
 ## Lỗi tìm thấy
 - Ghi mã mục (ví dụ Q14), thao tác, kết quả thấy, kết quả mong đợi, ảnh chụp càng tốt.
 
 ## Chưa có ở mốc 12 (đừng tính là lỗi)
 - Live Course / Live Quiz thật (mốc 14): ở mốc 12 chỉ có vào buổi bằng mã + chọn tên; Live Quiz không tự ghi có mặt.
 - Khung trình chiếu, công cụ dạy (mốc 13); nhận xét, báo cáo, cảnh báo sớm tự tính (mốc 15); phụ đạo (mốc 16).
-- Tải **tệp** cho sản phẩm học sinh (hiện chỉ dán link); chia sẻ ảnh gửi phụ huynh; portfolio trong hồ sơ học sinh.
+- Portfolio trong hồ sơ học sinh.
 - Gửi email thật, đăng nhập Google, Cloudflare thật.
-- Các tự quyết `0.12.1`–`0.12.30` còn chờ duyệt: ghi ở `nhat-ky/LICH-SU.md`. Gặp chỗ lệch thì ghi vào "Lỗi tìm thấy" kèm mã mục.
+- Các tự quyết `0.12.1`–`0.12.39` còn chờ duyệt: ghi ở `nhat-ky/LICH-SU.md`. Gặp chỗ lệch thì ghi vào "Lỗi tìm thấy" kèm mã mục.

@@ -4,15 +4,15 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kế hoạch giai đoạn 3.2: `docs/DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`; kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.41` (phiên 49). **Test `0.12.40`–`0.12.41`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt **716/716** + 4 bỏ qua (lượt 2 luồng 714; `cai-thien-3` D11 chập chờn, đạt khi chạy riêng; `m7-nghiem-thu` ca 2 đỏ 2/4 lần, sửa ở `0.12.41`, chạy lại 4 lần đều đạt). Chưa xem giao diện bằng mắt. Chạy trên Windows với Chromium của Playwright; muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
+- **Phiên bản app:** `0.12.41` (phiên 49). **Test `0.12.40`–`0.12.41`:** đơn vị 807/809 (2 đỏ do Windows: `courseCheck` CRLF, `tokensScan` đường dẫn `\`); máy chủ 140/140 (`mang`, `phong` báo EPERM khi dọn thư mục tạm); trình duyệt **716/716** + 4 bỏ qua (lượt 2 luồng 714; `cai-thien-3` D11 chập chờn, đạt khi chạy riêng; `m7-nghiem-thu` ca 2 đỏ 2/4 lần, sửa ở `0.12.41`, chạy lại 4 lần đều đạt). Chạy trên Windows với Chromium của Playwright; muốn dùng Chrome thật thì đặt `PW_CHROMIUM` (ca webcam cần Chromium của Playwright).
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12 (Tổ chức và vận hành):** 8 đợt bản 3.0 + **9 đợt bản 3.2 (`0.12.22`–`0.12.30`) đã code đủ và chạy test**; chờ người dùng kiểm tay rồi duyệt mốc.
 - **Việc phiên 48:** mô hình 3.2 (`0.12.22`–`0.12.30`), xem `LICH-SU.md`.
 - **Việc phiên 49:** sửa UI mốc 12 theo bản phác, 8 đợt `0.12.32`–`0.12.39` (kế hoạch và Q1–Q6 đã duyệt: `docs/DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`; chi tiết `LICH-SU.md`). Đổi dữ liệu: `sch/0013_nhan_xet` (bảng `session_comments`), `sys/0011_dien_thoai` (`users.phone`).
 
 ## Việc dở dang (bước kế tiếp)
-- Không còn ca đỏ (trừ 2 ca đơn vị do Windows).
-- **Sau test:** chụp lại 18 cặp màn và chấm lại (mục tiêu mỗi màn ≥ 8/10; điểm cũ 5,6); sửa `KIEM-TAY-MOC-12.md` theo giao diện mới.
-- Tệp tạm e2e cổng riêng (không commit, xóa khi xong): `playwright.tam.config.ts`, `vite.tam.config.ts`, `.wrangler/e2e-0.12.39`, `.wrangler/xem-0.12.39`. Bản cũ của tệp này ở stash `ccceb4-trang-thai-cu-truoc-sua-ui`.
+- Không còn ca e2e / máy chủ đỏ (2 ca đơn vị đỏ do Windows).
+- **Chấm lại 18 màn (xong):** 7,7/10 (cũ 5,6); 11/18 màn ≥ 8. Chờ lệnh "code" sửa: màn 9 khung xem trước báo "Không tìm thấy course"; màn 5 tràn mép phải; lỗi nhỏ màn 2, 3, 6a, 8, 11b (chi tiết `LICH-SU.md`). `KIEM-TAY-MOC-12.md` đã sửa theo giao diện mới.
+- Tệp tạm e2e cổng riêng (không commit, xóa khi xong): `playwright.tam.config.ts`, `vite.tam.config.ts`, `.wrangler/e2e-0.12.39`, `.wrangler/xem-0.12.39`, `.wrangler/chup-0.12.41`. Bản cũ của tệp này ở stash `ccceb4-trang-thai-cu-truoc-sua-ui`.
 0. **Người dùng kiểm tay** theo `docs/KIEM-TAY-MOC-12.md` (mục Q là phần 3.2; demo ở `docs/DEMO.md`), rồi duyệt mốc 12. Diễn tập demo bước 6; chấm lại 4 vai (GV ≥ 7.5, VH ≥ 7.5, HV ≥ 7.0, Admin ≥ 7.0).
 1. **Chưa làm của 3.2:** portfolio trong hồ sơ học sinh. (Tải tệp sản phẩm và chia sẻ ảnh đã có ở `0.12.37`, `0.12.38`.)
 2. **Triển khai dữ liệu thật:** trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước khi triển khai `0.12.30` (tệp di chuyển chạy khi khởi động nên sao lưu của lệnh chuyển chỉ che phần lệnh đổi), rồi `chuyen-32`; cần Cloudflare (Q8).
