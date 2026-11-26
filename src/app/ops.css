@@ -392,6 +392,10 @@
   overflow-y: auto;
   font-size: var(--ui-size-md);
 }
+/* Hàng tab trong ngăn không bị bóp khi nội dung dài (có `overflow-x` nên mặc định co được). */
+.ops-drawer__body > .ops-tabs {
+  flex-shrink: 0;
+}
 
 .ops-spark {
   color: var(--ui-accent);
@@ -2427,15 +2431,230 @@ button.brief-card:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--ui-primary);
   color: var(--ui-onPrimary);
-  font-size: 9px;
+  font-size: var(--ui-size-xs);
   font-weight: 600;
 }
 .gt-info-fields {
   display: grid;
   gap: var(--ui-space-2);
+}
+
+/* Thư viện: khóa, tag, set, thanh lọc, ngăn xem. */
+.lib-tabs .lib-tools__search {
+  flex: 1 1 220px;
+}
+.lib-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+.lib-bar__right {
+  display: inline-flex;
+  gap: var(--ui-space-2);
+}
+.lib-bar__right .ui-input {
+  width: auto;
+}
+.lib-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-primary);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-selection);
+}
+button.kho-card__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button.kho-card__open .kho-card__cover {
+  width: 100%;
+}
+/* Mục cha: bìa xếp chồng. */
+.kho-card__open--set .kho-card__cover {
+  width: calc(100% - 5px) !important;
+  margin-top: 5px;
+  box-shadow:
+    5px -5px 0 -1px var(--ui-surface),
+    5px -5px 0 0 var(--ui-textMuted);
+}
+.lib-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lib-card__title,
+.lib-card__parent {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.lib-card__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lib-card__parent {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.lib-tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+}
+.lib-tag {
+  min-height: 26px;
+  padding: 0 var(--ui-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceHover);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-size-xs);
+  cursor: pointer;
+}
+.lib-tag--add {
+  border: 1px dashed var(--ui-border);
+  background: var(--ui-surface);
+}
+.lib-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ui-textMuted);
+}
+.lib-lock--btn {
+  cursor: pointer;
+}
+/* Khóa đóng đậm hơn khóa mở. */
+.lib-lock[data-state='lock'] {
+  background: var(--ui-surfaceHover);
+  color: var(--ui-text);
+}
+.lib-setmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--ui-space-2);
+  border-radius: 999px;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-size: var(--ui-size-xs);
+  font-weight: 600;
+}
+.lib-tag:focus-visible,
+.lib-lock:focus-visible,
+.lib-card__title:focus-visible,
+.lib-card__parent:focus-visible,
+button.kho-card__open:focus-visible,
+.lib-grip:focus-visible,
+.lib-set__item:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.lib-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.lib-row button.kho-card__open {
+  width: 64px;
+}
+.lib-row .kho-card__cover {
+  height: 48px;
+}
+.lib-row .kho-card__cover > span {
+  display: none;
+}
+.lib-row .lib-card__text {
+  flex: 1 1 220px;
+}
+.lib-row .lib-tagrow {
+  flex: 1 1 180px;
+}
+.lib-row .kho-card__acts {
+  margin-top: 0;
+}
+.lib-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.res-media--img {
+  object-fit: contain;
+}
+.lib-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lib-set li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.lib-grip {
+  display: inline-flex;
+  padding: var(--ui-space-2) var(--ui-space-1);
+  border: 0;
+  background: none;
+  color: var(--ui-textMuted);
+  cursor: grab;
+}
+.lib-set__item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lib-set__item[aria-current='true'],
+.lib-set__item[aria-pressed='true'] {
+  border-color: var(--ui-primary);
+  background: var(--ui-selection);
+}
+.lib-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
 }

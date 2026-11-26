@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { allSlides } from '../core/courseOps';
 import {
   KIND_NAME,
+  REVIEW_ON,
   STATUS_NAME,
   VISIBILITY_NAME,
   type Curriculum,
@@ -15,16 +16,19 @@ import {
 } from '../core/serverLib';
 import type { Course } from '../core/types';
 import { SlideThumb } from '../lecture/SlideView';
-import { confirmDialog, toast } from '../ui/overlay';
+import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { NeedSchool, teach } from './KhoBai';
+import { trashEntry } from './libActions';
+import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
 import {
   cloneCourse,
+  editCourse,
   editItemInfo,
   guard,
   KindCover,
@@ -145,18 +149,10 @@ export function ResourceDetail({ id }: { id: string }) {
       setPickVis('');
       load();
     });
+  const entry = { ...item, visibility };
   const remove = () =>
     guard(async () => {
-      const r = await confirmDialog({
-        title: `Xóa "${item.title}"?`,
-        body: 'Mục bị xóa khỏi Của tôi, không khôi phục được.',
-        confirmLabel: 'Xóa',
-        danger: true,
-      });
-      if (!r.ok) return;
-      await lib.deleteItem(item.id);
-      toast('Đã xóa.');
-      go('#/kho');
+      if (await trashEntry(lib, entry)) go('#/kho/cua-toi');
     });
 
   const chosen: Visibility = pickVis || visibility;
@@ -171,7 +167,7 @@ export function ResourceDetail({ id }: { id: string }) {
   const canClone = item.kind === 'course' && !mine && author;
   const canOpen = item.kind === 'course' && mine;
   const canRev = item.kind === 'course' && mine && author && item.libStatus === 'approved';
-  const canDelete = mine && draft && item.kind !== 'course';
+  const canDelete = mine && (author || manager);
   const facts = [extra?.grade, extra?.topic, extra?.minutes ? `${extra.minutes} phút` : null]
     .filter(Boolean)
     .join(' · ');
@@ -186,8 +182,8 @@ export function ResourceDetail({ id }: { id: string }) {
           <span aria-hidden="true">›</span>
           <span>{KIND_NAME[item.kind]}</span>
           <Badge tone="info">{VISIBILITY_NAME[visibility]}</Badge>
-          {item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
-          {item.libStatus === 'needs_fix' && <Badge tone="bad">Cần sửa</Badge>}
+          {REVIEW_ON && item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
+          {REVIEW_ON && item.libStatus === 'needs_fix' && <Badge tone="bad">Cần sửa</Badge>}
           {item.kind === 'course' && <Badge>bản {item.rev}</Badge>}
         </p>
         <span className="ops-pagehead__acts">
@@ -202,9 +198,13 @@ export function ResourceDetail({ id }: { id: string }) {
             </button>
           )}
           {canOpen && (
-            <a className="ui-btn ui-btn--line" href={`#/c/${encodeURIComponent(item.id)}`}>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => void guard(() => editCourse(item.id))}
+            >
               {draft ? 'Sửa' : 'Mở soạn'}
-            </a>
+            </button>
           )}
           {teacher && (
             <button
@@ -248,6 +248,8 @@ export function ResourceDetail({ id }: { id: string }) {
               <SlideThumb course={course} slide={slide} width={560} />
             ) : item.kind === 'pdf' && item.fileUrl ? (
               <iframe className="res-frame" src={item.fileUrl} title={item.title} />
+            ) : item.kind === 'image' && item.fileUrl ? (
+              <img className="res-media res-media--img" src={item.fileUrl} alt={item.title} />
             ) : item.kind === 'video' && item.fileUrl ? (
               <video className="res-media" src={item.fileUrl} controls />
             ) : item.kind === 'audio' && item.fileUrl ? (
@@ -353,6 +355,10 @@ export function ResourceDetail({ id }: { id: string }) {
         </div>
         <aside className="res-side">
           <Card title="Chế độ hiển thị" testId="res-visibility">
+            <p className="acc-row">
+              <LockButton lib={lib} me={me} item={entry} onChanged={load} />
+              <span className="acc-muted">Icon khóa: chia sẻ hoặc khóa mục.</span>
+            </p>
             <ChoiceCards
               name="res-visibility"
               legend="Chế độ hiển thị"
@@ -380,10 +386,12 @@ export function ResourceDetail({ id }: { id: string }) {
                   : `Đổi sang "${VISIBILITY_NAME[chosen]}"`}
               </button>
             ) : (
-              <p className="acc-muted">Chỉ Học vụ đổi chế độ; chủ bài trình duyệt để công khai.</p>
+              <p className="acc-muted">
+                Chủ mục đổi bằng icon khóa; chọn chế độ là việc của Học vụ.
+              </p>
             )}
-            {item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
-            {mine && !manager && draft && (
+            {REVIEW_ON && item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
+            {REVIEW_ON && mine && !manager && draft && (
               <button
                 type="button"
                 className="ui-btn ui-btn--primary"
@@ -393,19 +401,21 @@ export function ResourceDetail({ id }: { id: string }) {
                 Trình duyệt công khai
               </button>
             )}
-            {mine && item.libStatus === 'pending' && (
+            {REVIEW_ON && mine && item.libStatus === 'pending' && (
               <button type="button" className="ui-btn ui-btn--line" onClick={() => void withdraw()}>
                 Rút lại
               </button>
             )}
           </Card>
-          {(manager || item.reviewNote) && (
+          {(manager || (REVIEW_ON && item.reviewNote)) && (
             <Card title="Học vụ" testId="res-academic">
-              <p>
-                Trạng thái duyệt: <b>{STATUS_NAME[item.libStatus]}</b>
-              </p>
-              {item.reviewNote && <p>Ghi chú lần duyệt trước: {item.reviewNote}</p>}
-              {manager && item.libStatus === 'pending' && (
+              {REVIEW_ON && (
+                <p>
+                  Trạng thái duyệt: <b>{STATUS_NAME[item.libStatus]}</b>
+                </p>
+              )}
+              {REVIEW_ON && item.reviewNote && <p>Ghi chú lần duyệt trước: {item.reviewNote}</p>}
+              {REVIEW_ON && manager && item.libStatus === 'pending' && (
                 <a className="ui-btn ui-btn--line" href="#/cho-duyet">
                   Mở màn Duyệt bài
                 </a>
@@ -424,17 +434,19 @@ export function ResourceDetail({ id }: { id: string }) {
                   >
                     Sửa mô tả
                   </button>
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--danger-line"
-                    onClick={() =>
-                      void guard(async () => {
-                        if (await unpublishItem(lib, item)) go('#/kho');
-                      })
-                    }
-                  >
-                    Gỡ khỏi thư viện…
-                  </button>
+                  {REVIEW_ON && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--danger-line"
+                      onClick={() =>
+                        void guard(async () => {
+                          if (await unpublishItem(lib, item)) go('#/kho');
+                        })
+                      }
+                    >
+                      Gỡ khỏi thư viện…
+                    </button>
+                  )}
                 </span>
               )}
             </Card>
@@ -449,5 +461,5 @@ export function ResourceDetail({ id }: { id: string }) {
 const VISIBILITY_HINT: Record<Visibility, string> = {
   private: 'chỉ chủ bài, cho lớp mình dạy',
   curriculum: 'lớp được gán giáo trình chứa bài',
-  public: 'mọi giáo viên (Học vụ duyệt)',
+  public: 'mọi giáo viên',
 };

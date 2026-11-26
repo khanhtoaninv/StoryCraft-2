@@ -116,7 +116,11 @@ export const storage: CourseStorage = {
     const own = await cur()
       .storage.load(id)
       .catch(() => null);
-    return own ?? (lib ? await lib.course(id).catch(() => null) : null);
+    return (
+      own ??
+      (lib ? await lib.course(id).catch(() => null) : null) ??
+      (server ? await localStorageBox.load(id).catch(() => null) : null)
+    );
   },
   save: (c) => cur().storage.save(c),
   remove: (id) => cur().storage.remove(id),
@@ -224,14 +228,17 @@ function choose(me: Me | null, offline = accountOffline()) {
   whereSubs.forEach((f) => f());
 }
 
-/** Đổi nơi lưu ở danh sách course: `account` ("Của tôi" trên máy chủ) hoặc `local` ("Trên máy này"). */
-export function setWhere(choice: string) {
+/**
+ * Đổi nơi lưu: `account` (Thư viện, "Của tôi" trên máy chủ) hoặc `local` (trang "Course trên máy"). Không có ô
+ * chọn: mỗi trang tự đặt nơi lưu của mình.
+ */
+export function setWhere(choice: 'account' | 'local'): Promise<void> {
   try {
     localStorage.setItem(WHERE_KEY, choice);
   } catch {
     /* không nhớ được: vẫn đổi trong lần chạy này */
   }
-  void ensureAccount().then((me) => choose(me));
+  return ensureAccount().then((me) => choose(me));
 }
 
 /** Nơi lưu hiện tại (đọc ngay, ngoài React). */
@@ -266,8 +273,21 @@ export async function openForEdit(
   id: string,
 ): Promise<(Partial<Opened> & { course: Course }) | null> {
   await backendReady;
-  if (server) return server.open(id);
-  const course = (await localStorageBox.load(id)) ?? (lib ? await lib.course(id) : null);
+  if (server) {
+    const found = await server.open(id);
+    if (found) return found;
+    // Không có trên tài khoản mà có trên máy: chuyển sang "Course trên máy".
+    if (!(await localStorageBox.load(id))) return null;
+    await setWhere('local');
+  }
+  const local = await localStorageBox.load(id);
+  if (local) return { course: local };
+  // Không có trên máy: bài của tài khoản (mở bằng địa chỉ khi đang ở "Course trên máy").
+  if (canAuthor(await ensureAccount())) {
+    await setWhere('account');
+    return (server as ServerCourses | null)?.open(id) ?? null;
+  }
+  const course = lib ? await lib.course(id) : null;
   return course ? { course } : null;
 }
 

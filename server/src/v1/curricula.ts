@@ -82,6 +82,35 @@ async function out(c: Ctx, rows: CurriculumRow[]) {
   }));
 }
 
+/**
+ * Lesson vừa chọn bài chính mà chưa có set: lấy set của bài ở thư viện (các mục con đang chia sẻ) làm set ban
+ * đầu; sau đó hai bên sửa riêng.
+ */
+async function fillSets(c: Ctx, data: CData, old: CData | null) {
+  const had = new Set(old ? allUnits(old).flatMap((u) => u.lessons.map((k) => k.ref)) : []);
+  const fresh = allUnits(data)
+    .flatMap((u) => u.lessons)
+    .filter((k) => !had.has(k.ref) && !k.set.length);
+  if (!fresh.length) return;
+  const links = await sys(c).all<{ child: string; parent: string }>(
+    'SELECT child, parent FROM library_sets ORDER BY parent, pos',
+  );
+  if (!links.length) return;
+  const approved = await approvedByOrigin(
+    c,
+    links.map((l) => l.child),
+  );
+  const shared = (ref: string) => {
+    const r = approved.get(ref);
+    return !!r && r.visibility !== 'private';
+  };
+  for (const k of fresh)
+    k.set = links
+      .filter((l) => l.parent === k.ref && shared(l.child))
+      .slice(0, MAX_SET)
+      .map((l) => ({ ref: l.child, kind: 'pointer' as const }));
+}
+
 function readName(v: unknown, what: string) {
   const name = str(v, 200).trim();
   if (!name) throw fail(400, 'name', `Thiếu tên ${what}.`);
@@ -141,6 +170,7 @@ async function readData(
         { miss: none },
       );
   }
+  await fillSets(c, data, old);
   const unitIds = new Set(allUnits(data).map((u) => u.id));
   const milestones: CData['milestones'] = [];
   for (const m of Array.isArray(body.milestones) ? (body.milestones as unknown[]) : []) {

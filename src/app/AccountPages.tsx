@@ -17,6 +17,7 @@ import { GiaoTrinh } from './GiaoTrinh';
 import { AdminPeople, type PendingInvite, type Person } from './AdminPeople';
 import { ResourceDetail } from './ResourceDetail';
 import { KhoBai } from './KhoBai';
+import { REVIEW_ON } from '../core/serverLib';
 import { ChoDuyet } from './ChoDuyet';
 import { StorylinePlay } from './StorylinePlay';
 import { AccessLog } from './AccessLog';
@@ -65,7 +66,7 @@ export function AccountPages({ route }: { route: AccountRoute }) {
         </Shell>
       );
     case 'kho':
-      return <KhoBai />;
+      return <KhoBai mine={route.mine} />;
     case 'resource':
       return <ResourceDetail key={route.id} id={route.id} />;
     case 'review':
@@ -310,14 +311,16 @@ function Hub() {
                 <li>
                   <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Vận hành</a>
                   {' · '}
-                  <a href="#/cho-duyet">Chờ duyệt (duyệt thay)</a>
+                  <a href="#/cho-duyet">
+                    {REVIEW_ON ? 'Chờ duyệt (duyệt thay)' : 'Giáo trình đang chạy'}
+                  </a>
                 </li>
               )}
               {me.user.academic && (
                 <li data-testid="hub-academic">
                   <b>Học vụ</b> <span className="acc-muted">(toàn hệ thống)</span>
                   {' · '}
-                  <a href="#/cho-duyet">Chờ duyệt</a>
+                  <a href="#/cho-duyet">{REVIEW_ON ? 'Chờ duyệt' : 'Giáo trình đang chạy'}</a>
                   {' · '}
                   <a href="#/kho">Thư viện</a>
                   {' · '}
@@ -354,14 +357,13 @@ function Hub() {
                 <li className="acc-muted">Tài khoản chưa thuộc trường nào.</li>
               )}
               <li>
-                <a href="#/soan">Course trên máy này</a>
+                <a href="#/soan">Course trên máy</a>
                 {me.schools.length > 0 && (
                   <>
                     {' · '}
                     <a href="#/dua-len" data-testid="hub-import">
                       Đưa dữ liệu trên máy lên tài khoản
                     </a>{' '}
-                    <span className="acc-muted">(vào trường đang chọn ở "Nơi lưu")</span>
                   </>
                 )}
               </li>

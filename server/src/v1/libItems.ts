@@ -31,6 +31,7 @@ import {
   type ItemKind,
   type ItemRow,
 } from './library';
+import { owns, withLinks } from './libShare';
 
 const now = () => Date.now();
 const me = (c: Ctx) => c.user!.id;
@@ -40,13 +41,21 @@ const HASH = /^[0-9a-f]{64}$/;
 const FILE_MAX = SL_MAX_FILE;
 
 /** Loại tệp ngoài app → kiểu MIME chấp nhận (theo đuôi tên tệp khi trình duyệt không báo). */
-const FILE_KINDS: Record<'pdf' | 'video' | 'audio' | 'html', (mime: string) => boolean> = {
+type FileKind = 'pdf' | 'video' | 'audio' | 'image' | 'html';
+const FILE_KINDS: Record<FileKind, (mime: string) => boolean> = {
+  // Không nhận SVG (chạy được mã khi mở thẳng).
+  image: (m) => ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(m),
   pdf: (m) => m === 'application/pdf',
   video: (m) => m.startsWith('video/'),
   audio: (m) => m.startsWith('audio/'),
   html: (m) => m === 'text/html',
 };
 const EXT_MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
   pdf: 'application/pdf',
   mp4: 'video/mp4',
   webm: 'video/webm',
@@ -128,7 +137,7 @@ function itemOut(r: ItemRow, names: Map<string, string>) {
     ...itemMeta(r, names),
     size: r.size,
     url: r.kind === 'link' ? r.url : null,
-    fileUrl: ['pdf', 'video', 'audio', 'html'].includes(r.kind) ? fileUrl(r.id) : null,
+    fileUrl: Object.hasOwn(FILE_KINDS, r.kind) ? fileUrl(r.id) : null,
     launchUrl: r.kind === 'storyline' ? launchUrl(r) : null,
     entry: r.kind === 'storyline' ? r.entry : null,
   };
@@ -212,7 +221,7 @@ export const LIB_ITEM_H: Record<string, Handler> = {
   },
 
   /**
-   * Thêm mục ngoài app vào "Của tôi" (P5): `link` (`url`), `pdf` / `video` / `audio` / `html` (`file`: băm,
+   * Thêm mục ngoài app vào "Của tôi" (P5): `link` (`url`), `pdf` / `video` / `audio` / `image` / `html` (`file`: băm,
    * cỡ, tên, kiểu), `storyline` (`files`: danh sách tệp của gói zip). Tệp tải lên trước qua `/lib/blobs`.
    */
   async libItemCreate(c) {
@@ -221,8 +230,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     const id = `it_${randomHex(8)}`;
     const base: Partial<ItemRow> = { url: null, file: null, entry: null, token: null, size: 0 };
     if (kind === 'link') base.url = readUrl(c.body.url);
-    else if (kind === 'pdf' || kind === 'video' || kind === 'audio' || kind === 'html') {
-      const f = await readFile(c, kind, c.body.file);
+    else if (Object.hasOwn(FILE_KINDS, kind)) {
+      const f = await readFile(c, kind as FileKind, c.body.file);
       base.file = JSON.stringify(f);
       base.size = f.size;
       await registerAsset(c, id, f.hash, { name: f.name, kind, size: f.size, mime: f.mime });
@@ -273,16 +282,20 @@ export const LIB_ITEM_H: Record<string, Handler> = {
 
   async libItemGet(c) {
     const row = await itemOf(c, c.params.iid);
-    return itemOut(row, await userNames(c, [row.owner_id]));
+    const out = itemOut(row, await userNames(c, [row.owner_id]));
+    return (await withLinks(c, [row], [out]))[0];
   },
 
-  /** Sửa tên / link / tệp của mục ngoài app (chủ mục, khi còn sửa được). */
+  /** Đổi tên (chủ mục, mọi lúc); đổi link / tệp (khi mục đang khóa riêng, còn sửa được). */
   async libItemPatch(c) {
-    const row = await itemOf(c, c.params.iid, { own: true });
-    if (row.kind === 'course' || row.kind === 'storyline')
-      throw fail(400, 'kind', 'Bài app sửa trong trình soạn; bài Storyline tải lại thành mục mới.');
-    if (!editable(row))
-      throw fail(409, 'done', 'Mục đang chờ duyệt hoặc đã duyệt: không sửa được.');
+    const row = await itemOf(c, c.params.iid);
+    if (!owns(c, row)) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+    if (row.kind === 'course') throw fail(400, 'kind', 'Bài app sửa trong trình soạn.');
+    const content = c.body.url !== undefined || c.body.file !== undefined;
+    if (content && row.kind === 'storyline')
+      throw fail(400, 'kind', 'Bài Storyline tải lại thành mục mới.');
+    if (content && !editable(row))
+      throw fail(409, 'done', 'Mục đang chia sẻ: khóa lại rồi sửa link / tệp.');
     const title = c.body.title === undefined ? row.title : readTitle(c.body.title);
     let { url, file, size } = row;
     if (row.kind === 'link' && c.body.url !== undefined) url = readUrl(c.body.url);
@@ -299,20 +312,7 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  /** Xóa mục ngoài app (chủ mục, khi còn sửa được; app hỏi xác nhận). Bài app dùng Thùng rác. */
-  async libItemDelete(c) {
-    const row = await itemOf(c, c.params.iid, { own: true });
-    if (row.kind === 'course') throw fail(400, 'kind', 'Bài app xóa vào Thùng rác.');
-    if (!editable(row))
-      throw fail(409, 'done', 'Mục đang chờ duyệt hoặc đã ở thư viện chung: không xóa được.');
-    await sys(c).batch([
-      { sql: 'DELETE FROM library_assets WHERE item_id = ?', params: [row.id] },
-      { sql: 'DELETE FROM library_items WHERE id = ?', params: [row.id] },
-    ]);
-    return { ok: true };
-  },
-
-  /** Tệp của mục ngoài app (PDF, video, audio, HTML). HTML chạy trong khung cô lập. */
+  /** Tệp của mục ngoài app (PDF, video, audio, ảnh, HTML). HTML chạy trong khung cô lập. */
   async libItemFile(c) {
     const row = await itemOf(c, c.params.iid);
     const f = row.file ? (JSON.parse(row.file) as { hash?: string; mime?: string }) : null;

@@ -332,8 +332,9 @@ describe('mục ngoài app (P5), bài Storyline (B3)', () => {
       kind: 'link',
       url: 'https://wordwall.net/vi/resource/1',
     });
-    // Mục đã duyệt không xóa được; mục mới xóa được.
-    expect((await gv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(409);
+    // Mục nào của mình cũng xóa được (vào Thùng rác), mục đã chia sẻ cũng vậy.
+    expect((await gv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(200);
+    expect((await gvB.get(`/lib/items/${item.data.id}`)).status).toBe(404);
     const tmp = await gv.post('/lib/items', { kind: 'link', title: 'Tạm', url: 'https://a.vn' });
     expect((await gv.call('DELETE', `/lib/items/${tmp.data.id}`)).status).toBe(200);
   });

@@ -3,7 +3,13 @@
 // ("Đề nghị sửa" bắt buộc có ghi chú). Học vụ, Admin không thấy dữ liệu học sinh của lớp đang dùng bài (K4).
 import { RunningCurricula } from './RunningCurricula';
 import { useEffect, useState } from 'react';
-import { KIND_NAME, VISIBILITY_NAME, type ItemUsage, type MyItem } from '../core/serverLib';
+import {
+  KIND_NAME,
+  REVIEW_ON,
+  VISIBILITY_NAME,
+  type ItemUsage,
+  type MyItem,
+} from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import { Badge, ChoiceCards, Empty, Stat, Stats, Tabs, type Tone } from './OpsKit';
@@ -28,16 +34,30 @@ const DECISIONS: { value: Decision; label: string; hint: string; tone?: Tone }[]
 const day = (t: number | null | undefined) => (t ? new Date(t).toLocaleDateString('vi-VN') : '');
 
 export function ChoDuyet() {
+  const title = REVIEW_ON ? 'Chờ duyệt' : 'Giáo trình đang chạy';
   return (
-    <NeedLogin title="Chờ duyệt">
+    <NeedLogin title={title}>
       {(me) =>
         me.user.academic || me.user.sysAdmin ? (
-          <Queue />
+          REVIEW_ON ? (
+            <Queue />
+          ) : (
+            <Running />
+          )
         ) : (
-          <Denied title="Chờ duyệt" message="Chỉ Học vụ (hoặc Admin) duyệt bài." />
+          <Denied title={title} message="Trang này của Học vụ (hoặc Admin)." />
         )
       }
     </NeedLogin>
+  );
+}
+
+/** Luồng duyệt tạm bỏ: trang chỉ còn "Giáo trình đang chạy". */
+function Running() {
+  return (
+    <Shell title="Giáo trình đang chạy">
+      <RunningCurricula />
+    </Shell>
   );
 }
 

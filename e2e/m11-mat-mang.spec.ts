@@ -15,13 +15,15 @@ async function machine(browser: Browser, email: string) {
   const ctx = await browser.newContext({ acceptDownloads: true });
   const page = await ctx.newPage();
   await loginPage(page, email);
-  await page.goto('/#/soan');
-  await expect(page.getByTestId('where')).toHaveValue('account');
+  await page.goto('/#/kho/cua-toi');
+  await expect(page.getByTestId('lib-create')).toBeVisible();
   return page;
 }
 async function createCourse(page: Page, title: string) {
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-course').click();
   await page.getByLabel('Tên course mới').fill(title);
-  await page.getByRole('button', { name: 'Tạo course' }).click();
+  await page.getByRole('button', { name: 'Tạo và mở trình soạn' }).click();
   await expect(page.getByTestId('topbar')).toBeVisible();
   return decodeURIComponent(/#\/c\/(.+)$/.exec(page.url())![1]);
 }
@@ -153,7 +155,7 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
   const file = 'docs/vi-du/course-mau.json';
   for (let i = 0; i < 2; i++) {
     await page.getByTestId('course-file').setInputFiles(file);
-    await expect(page.getByTestId('course-item')).toHaveCount(i + 1);
+    await expect(page.getByTestId('kho-item')).toHaveCount(i + 1);
   }
   const gv = await as(s.teacher.email);
   const list = await gv.get('/lib/mine');
@@ -170,7 +172,8 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
     expect(JSON.stringify(r).includes('data:')).toBe(false);
   }
   // Mở bài: ảnh đọc qua đường tài nguyên của Worker và hiện được.
-  await page.getByTestId('course-item').first().locator('.home__open').click();
+  await page.getByTestId('kho-item').first().getByTestId('more').click();
+  await page.getByTestId('lib-act-edit').click();
   await expect(page.getByTestId('topbar')).toBeVisible();
   const img = page.locator('[data-testid="canvas"] img[src*="/api/v1/lib/assets/"]').first();
   await expect(img).toBeVisible();
@@ -180,12 +183,13 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
   // Xuất: tệp tự đủ (data:), không còn r2:.
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
   const wait = page.waitForEvent('download');
-  await page.getByTestId('course-item').first().getByRole('button', { name: 'Xuất' }).click();
+  await page.getByTestId('kho-item').first().getByTestId('more').click();
+  await page.getByTestId('lib-act-export').click();
   const text = readFileSync((await (await wait).path())!, 'utf8');
   expect(text.includes('r2:')).toBe(false);
   expect(text.includes('data:image/svg+xml')).toBe(true);
-  // Nhập vào "Trên máy này": khớp nội dung bài trên máy chủ (tài nguyên so theo băm).
-  await page.getByTestId('where').selectOption('local');
+  // Nhập vào "Course trên máy": khớp nội dung bài trên máy chủ (tài nguyên so theo băm).
+  await page.goto('/#/soan');
   await expect(page.getByTestId('course-item')).toHaveCount(0);
   await page.getByTestId('course-file').setInputFiles({
     name: 'xuat.json',
@@ -210,13 +214,14 @@ test('mở Dạy bài trên máy chủ: tải trước mọi tài nguyên của 
   const s = await freshSchool();
   const page = await machine(browser, s.teacher.email);
   await page.getByTestId('course-file').setInputFiles('docs/vi-du/course-mau.json');
-  await expect(page.getByTestId('course-item')).toHaveCount(1);
+  await expect(page.getByTestId('kho-item')).toHaveCount(1);
   const seen = new Set<string>();
   page.on('request', (r) => {
     const m = /\/assets\/([0-9a-f]{64})/.exec(r.url());
     if (m) seen.add(m[1]);
   });
-  await page.getByTestId('course-item').getByRole('button', { name: 'Dạy' }).click();
+  await page.getByTestId('kho-item').getByTestId('more').click();
+  await page.getByTestId('lib-act-teach').click();
   const lib = Object.keys(JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8')).library);
   await expect.poll(() => seen.size).toBe(lib.length);
 });

@@ -63,6 +63,7 @@ test('C màn 2: Học vụ chọn thẻ chế độ rồi mới xác nhận', as
   await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
   test.skip(!(await first.count()), 'thư viện trống');
   await first.getByTestId('kho-open').click();
+  await page.getByTestId('lib-detail').click();
   const apply = page.getByTestId('res-vis-apply');
   await expect(apply).toBeDisabled();
   const other = page
@@ -74,7 +75,8 @@ test('C màn 2: Học vụ chọn thẻ chế độ rồi mới xác nhận', as
   await expect(apply).toContainText('Đổi sang');
 });
 
-test('C màn 9: thẻ quyết định, dòng chủ bài và số lớp, nút "Mở xem thử" ở hàng tiêu đề', async ({
+// Luồng duyệt tạm bỏ: màn Duyệt bài đang tắt.
+test.skip('C màn 9: thẻ quyết định, dòng chủ bài và số lớp, nút "Mở xem thử" ở hàng tiêu đề', async ({
   page,
 }) => {
   const s = await freshSchool();

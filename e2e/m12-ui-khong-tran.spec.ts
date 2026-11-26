@@ -137,6 +137,7 @@ for (const size of SIZES) {
       await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
       if (await first.count()) {
         await first.getByTestId('kho-open').click();
+        await page.getByTestId('lib-detail').click();
         await expect(page.getByTestId('resource-detail')).toBeVisible();
         await expectNoSideScroll(page, '2 Chi tiết tài nguyên');
       }
@@ -151,10 +152,6 @@ for (const size of SIZES) {
         await expectNoSideScroll(page, '3 Kho giáo trình (lesson)');
       }
 
-      await page.goto('/#/cho-duyet');
-      await page.getByTestId('queue-item').filter({ hasText: id }).click();
-      await expect(page.getByTestId('queue-preview').locator('iframe')).toBeVisible();
-      await expectNoSideScroll(page, '9 Duyệt bài');
       await hv.del(`/curricula/${cu.id}`);
       await hv.dispose();
     });
@@ -214,7 +211,10 @@ for (const size of SIZES) {
   });
 }
 
-test('Duyệt bài: khung xem trước chạy bài, không báo "Không tìm thấy course"', async ({ page }) => {
+// Luồng duyệt tạm bỏ: màn Duyệt bài đang tắt.
+test.skip('Duyệt bài: khung xem trước chạy bài, không báo "Không tìm thấy course"', async ({
+  page,
+}) => {
   const s = await freshSchool();
   const gv = await as(s.teacher.email);
   const id = `c_ui_p_${Math.random().toString(36).slice(2, 8)}`;

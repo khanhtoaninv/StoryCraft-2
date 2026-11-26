@@ -176,8 +176,8 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       disabled: where.kind !== 'account',
       hint:
         where.kind === 'account'
-          ? 'Bài và tài nguyên đã duyệt, dùng cho mọi trường'
-          : 'Có khi đăng nhập (Nơi lưu là "Của tôi")',
+          ? 'Bài và tài nguyên đã chia sẻ, dùng cho mọi trường'
+          : 'Có với bài của tài khoản (mở từ "Của tôi")',
     },
     {
       id: 'giaotrinh',
@@ -186,7 +186,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       hint:
         where.kind === 'account'
           ? 'Cây giáo trình chung'
-          : 'Có khi đăng nhập (Nơi lưu là "Của tôi")',
+          : 'Có với bài của tài khoản (mở từ "Của tôi")',
     },
   ];
   const pick = (id: string) => {

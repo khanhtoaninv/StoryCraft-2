@@ -12,7 +12,7 @@ export type AccountRoute =
   | { k: 'teach' }
   | { k: 'today' }
   | { k: 'cards' }
-  | { k: 'kho' }
+  | { k: 'kho'; mine?: boolean }
   | { k: 'resource'; id: string }
   | { k: 'review' }
   | { k: 'curricula' }
@@ -48,6 +48,7 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/hom-nay') return { k: 'today' };
   if (h === '/the') return { k: 'cards' };
   if (h === '/kho') return { k: 'kho' };
+  if (h === '/kho/cua-toi') return { k: 'kho', mine: true };
   if (h === '/cho-duyet') return { k: 'review' };
   if (h === '/giao-trinh' || h.startsWith('/giao-trinh?')) return { k: 'curricula' };
   if (h === '/dua-len') return { k: 'import' };

@@ -1,6 +1,6 @@
 // Mốc 11 đợt 5 (0.11.6): bài giảng trên máy chủ. Sửa trên máy A, máy B mở thấy bản mới (≤ 2 giây sau
 // khi A sửa); B mở khi A đang sửa thì chỉ xem, thấy tên A; A đóng bài, hoặc A mất tín hiệu 2 phút (đồng
-// hồ giả), thì B được sửa; trang chủ có ô "Nơi lưu" ("Của tôi" / trên máy này). Mốc 12 đợt 2: bài nằm ở
+// hồ giả), thì B được sửa; bài trên máy ở "Course trên máy" (menu ☰). Mốc 12 đợt 2: bài nằm ở
 // "Của tôi" của tài khoản (`/lib`), chỉ chủ bài sửa nên "máy B" là chính chủ bài trên máy khác.
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc */
 import { request, type Browser, type Page } from '@playwright/test';
@@ -12,15 +12,17 @@ async function machine(browser: Browser, email: string) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await loginPage(page, email);
-  await page.goto('/#/soan');
-  await expect(page.getByTestId('where')).toHaveValue('account');
+  await page.goto('/#/kho/cua-toi');
+  await expect(page.getByTestId('lib-create')).toBeVisible();
   return page;
 }
 
 /** Tạo bài bằng giao diện; trả id. */
 async function createCourse(page: Page, title: string) {
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-course').click();
   await page.getByLabel('Tên course mới').fill(title);
-  await page.getByRole('button', { name: 'Tạo course' }).click();
+  await page.getByRole('button', { name: 'Tạo và mở trình soạn' }).click();
   await expect(page.getByTestId('topbar')).toBeVisible();
   return decodeURIComponent(/#\/c\/(.+)$/.exec(page.url())![1]);
 }
@@ -58,13 +60,11 @@ test('sửa trên máy A, máy B mở thấy bản mới; bản trên máy chủ
   await expect(a.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
   // A đóng bài; B (cùng người, máy khác) mở thấy đúng bản mới và sửa được.
   await a.getByRole('button', { name: 'Về danh sách course' }).click();
-  await expect(a.getByTestId('course-item').first()).toContainText('Bài trên máy chủ');
+  await expect(a.getByTestId('kho-item').first()).toContainText('Bài trên máy chủ');
   const b = await machine(browser, s.teacher.email);
-  await expect(b.getByTestId('course-item')).toContainText('Bài trên máy chủ');
-  await b
-    .getByTestId('course-item')
-    .getByRole('button', { name: /Bài trên máy chủ/ })
-    .click();
+  await expect(b.getByTestId('kho-item')).toContainText('Bài trên máy chủ');
+  await b.getByTestId('kho-item').getByTestId('more').click();
+  await b.getByTestId('lib-act-edit').click();
   await expect(b.getByTestId('topbar')).toBeVisible();
   const name = await b.evaluate(
     () => (window as any).__sc.store.getState().course.scenes[0].slides[0].name,
@@ -93,7 +93,7 @@ test('B mở khi A đang sửa thì chỉ xem và thấy tên A; A đóng bài t
   await expect(banner).toBeVisible();
   // A đóng bài (nhả khóa).
   await a.getByRole('button', { name: 'Về danh sách course' }).click();
-  await expect(a.getByTestId('home')).toBeVisible();
+  await expect(a.getByTestId('lib-create')).toBeVisible();
   await banner.getByRole('button', { name: 'Thử sửa lại' }).click();
   await expect(b.getByTestId('view-only')).toHaveCount(0);
   expect(await edit(b, 'B sửa được')).toBe(true);
@@ -116,25 +116,25 @@ test('A mất tín hiệu 2 phút (đồng hồ giả) thì B được sửa', a
   await expect(b.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
 });
 
-test('trang chủ: "Nơi lưu" đổi giữa "Của tôi" và bài trên máy này; chưa đăng nhập vẫn như cũ', async ({
-  page,
-}) => {
+test('"Course trên máy" chỉ có bài trên máy; bài của tài khoản ở "Của tôi"', async ({ page }) => {
   const s = await freshSchool();
   await loginPage(page, s.teacher.email);
-  await page.goto('/#/soan');
-  const where = page.getByTestId('where');
-  await expect(where).toHaveValue('account');
+  await page.goto('/#/kho/cua-toi');
   await createCourse(page, 'Bài của trường');
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
-  await expect(page.getByTestId('course-item')).toHaveCount(1);
-  await where.selectOption('local');
+  await expect(page.getByTestId('kho-item')).toHaveCount(1);
+  await page.getByTestId('account-menu').click();
+  await page.getByTestId('menu-local').click();
   await expect(page.getByTestId('course-item')).toHaveCount(0);
-  await createCourse(page, 'Bài trên máy');
+  await page.getByLabel('Tên course mới').fill('Bài trên máy');
+  await page.getByRole('button', { name: 'Tạo course' }).click();
+  await expect(page.getByTestId('topbar')).toBeVisible();
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
   await expect(page.getByTestId('course-item')).toContainText('Bài trên máy');
-  await where.selectOption('account');
-  await expect(page.getByTestId('course-item')).toContainText('Bài của trường');
   await expect(page.getByTestId('course-item')).toHaveCount(1);
+  await page.goto('/#/kho/cua-toi');
+  await expect(page.getByTestId('kho-item')).toContainText('Bài của trường');
+  await expect(page.getByTestId('kho-item')).toHaveCount(1);
   // Bài trên máy không lên máy chủ.
   const gv = await as(s.teacher.email);
   const list = await gv.get('/lib/mine');

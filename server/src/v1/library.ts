@@ -8,7 +8,9 @@
 //   bản mới thì thư viện dùng bản mới, buổi cũ giữ `rev` đã dùng.
 // - Tài nguyên `data:` tách ra R2 `assets/<sha256>`, ghi `library_assets` (B2): ai đọc được mục thì đọc được
 //   tài nguyên của mục.
-// Ai đọc được mục: chủ mục; mọi người lớn khi mục `approved`; Học vụ / Admin khi mục đã trình (để duyệt).
+// Ai đọc được mục: chủ mục; mọi người lớn khi mục đã chia sẻ (`approved` + chế độ hiển thị); người dạy buổi đã
+// gắn mục; Học vụ / Admin khi mục không còn là nháp riêng tư.
+// Chia sẻ bằng khóa, tag, set, Thùng rác của mọi loại mục: `libShare.ts`. Luồng duyệt tạm bỏ (giữ mã).
 import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
@@ -22,7 +24,8 @@ import { d1Store, type Store } from '../sysStore';
 import { schoolDb } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
-import { reachOrigins, refCounts, VISIBILITIES, type Visibility } from './visibility';
+import { managerShare, trashItem, withLinks } from './libShare';
+import { reachOrigins, refCounts, taughtRefs, VISIBILITIES, type Visibility } from './visibility';
 
 enablePatches();
 
@@ -32,7 +35,16 @@ const DAY = 24 * 60 * 60_000;
 const now = () => Date.now();
 
 export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
-export const ITEM_KINDS = ['course', 'storyline', 'pdf', 'video', 'audio', 'link', 'html'] as const;
+export const ITEM_KINDS = [
+  'course',
+  'storyline',
+  'audio',
+  'image',
+  'video',
+  'pdf',
+  'link',
+  'html',
+] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
 export interface ItemRow {
@@ -69,6 +81,8 @@ export interface ItemRow {
   /** Bản 3.2 D1: chế độ hiển thị; chủ bài đã trình duyệt công khai, chờ Học vụ. */
   visibility: Visibility;
   pending_public: number;
+  /** Học vụ đã đặt khóa cho set chứa mục. */
+  ruled: number;
 }
 
 const MSG = {
@@ -97,14 +111,24 @@ export const editable = (r: Pick<ItemRow, 'status'>) =>
  * Người gọi đọc được mục này không (KIEN-TRUC 12.2, B2; bản 3.2 D1 theo chế độ hiển thị, `visibility.ts`).
  * Học vụ / Admin đọc mục đã trình, đã duyệt hoặc không còn riêng tư.
  */
-export async function mayRead(c: Ctx, r: ItemRow): Promise<boolean> {
+export async function mayRead(
+  c: Ctx,
+  r: ItemRow,
+  /** `sessions: false`: không tính quyền đọc nhờ buổi dạy (danh sách thư viện, thêm vào buổi khác). */
+  opts: { sessions?: boolean } = {},
+): Promise<boolean> {
   if (r.owner_id === me(c)) return true;
   if (r.deleted_at !== null) return false;
-  if (isManager(c)) return r.status !== 'my' || r.visibility !== 'private' || !!r.pending_public;
-  if (r.status !== 'approved') return false;
-  if (r.visibility === 'public') return true;
-  if (r.visibility === 'curriculum') return (await reachOrigins(c)).has(r.origin_id);
-  return false;
+  if (
+    isManager(c) &&
+    (r.status !== 'my' || r.visibility !== 'private' || !!r.pending_public || !!r.ruled)
+  )
+    return true;
+  if (r.status === 'approved') {
+    if (r.visibility === 'public') return true;
+    if (r.visibility === 'curriculum' && (await reachOrigins(c)).has(r.origin_id)) return true;
+  }
+  return opts.sessions !== false && (await taughtRefs(c)).has(r.id);
 }
 /** Chủ mục và có quyền soạn (giáo viên, bảng 12.4 hàng 3). */
 const mayOwn = (c: Ctx, r: ItemRow) =>
@@ -182,6 +206,8 @@ export async function content(c: Ctx, row: ItemRow): Promise<Course> {
     [row.id, row.snap_seq],
   );
   for (const p of packs) course = applyPatches(course, JSON.parse(p.patches) as Patch[]);
+  // Mục chuyển từ "chờ duyệt" về nháp (di chuyển 0012): bản chụp còn khóa thì mở.
+  if (editable(row) && course.status === 'done') course = unlockDone(course);
   remember(row.id, row.last_seq, course);
   return course;
 }
@@ -366,7 +392,7 @@ const lockStub = (c: Ctx, row: Pick<ItemRow, 'origin_id'>) =>
   lockOf(c.env.COURSE_LOCK, 'lib', row.origin_id);
 const holderOut = (h: Holder | null) => (h ? { name: h.name, userId: h.userId } : null);
 
-async function noOtherHolder(c: Ctx, row: ItemRow, client: string) {
+export async function noOtherHolder(c: Ctx, row: ItemRow, client: string) {
   const h = await lockStub(c, row).peek();
   if (h && h.client !== client) throw fail(409, 'lock', MSG.lock(h.name), { holder: holderOut(h) });
 }
@@ -403,7 +429,11 @@ export const LIB_COURSE_H: Record<string, Handler> = {
       [me(c)],
     );
     const names = await userNames(c, [me(c)]);
-    return rows.map((r) => itemMeta(r, names));
+    return withLinks(
+      c,
+      rows,
+      rows.map((r) => itemMeta(r, names)),
+    );
   },
 
   async libTrash(c) {
@@ -456,11 +486,7 @@ export const LIB_COURSE_H: Record<string, Handler> = {
   },
 
   async libTrashMove(c) {
-    const row = await courseOf(c, { own: true });
-    if (!editable(row))
-      throw fail(409, 'done', 'Bài đang chờ duyệt hoặc đã ở thư viện chung: không xóa được.');
-    await noOtherHolder(c, row, str(c.body.client, 64));
-    await sys(c).run('UPDATE library_items SET deleted_at = ? WHERE id = ?', [now(), row.id]);
+    await trashItem(c, await courseOf(c, { own: true }));
     return { ok: true };
   },
 
@@ -573,7 +599,7 @@ export const LIB_COURSE_H: Record<string, Handler> = {
   },
 };
 
-async function purge(c: Ctx, row: ItemRow) {
+export async function purge(c: Ctx, row: ItemRow) {
   const prefix = `library/${row.origin_id}/${row.id}/`;
   for (let cursor: string | undefined; ;) {
     const page = await c.env.R2.list({ prefix, cursor });
@@ -585,6 +611,14 @@ async function purge(c: Ctx, row: ItemRow) {
     { sql: 'DELETE FROM course_packs WHERE course_id = ?', params: [row.id] },
     { sql: 'DELETE FROM library_assets WHERE item_id = ?', params: [row.id] },
     { sql: 'DELETE FROM library_items WHERE id = ?', params: [row.id] },
+    // Hết bản của dòng bài thì bỏ tag và liên kết set.
+    ...[
+      'DELETE FROM library_tags WHERE origin_id = ?1',
+      'DELETE FROM library_sets WHERE (child = ?1 OR parent = ?1)',
+    ].map((sql) => ({
+      sql: `${sql} AND NOT EXISTS (SELECT 1 FROM library_items WHERE origin_id = ?1)`,
+      params: [row.origin_id],
+    })),
   ]);
   cache.delete(row.id);
 }
@@ -643,7 +677,7 @@ export async function moveStatus(
 }
 
 /** Số chỗ (lesson, set) trỏ tới từng dòng bài, trên mọi giáo trình ("đang dùng ở", bản 3.2 D1). */
-async function lessonCounts(c: Ctx): Promise<Map<string, number>> {
+export async function lessonCounts(c: Ctx): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   for (const r of await sys(c).all<{ data: string }>('SELECT data FROM curricula'))
     for (const [k, n] of refCounts(r.data)) out.set(k, (out.get(k) ?? 0) + n);
@@ -744,6 +778,16 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const manager = isManager(c);
     const reach = manager ? null : await reachOrigins(c);
     const usedIn = await lessonCounts(c);
+    const tagged = new Set(
+      q
+        ? (
+            await sys(c).all<{ origin_id: string }>(
+              'SELECT origin_id FROM library_tags WHERE instr(tag, ?) > 0',
+              [q.replace(/^#+/, '')],
+            )
+          ).map((t) => t.origin_id)
+        : [],
+    );
     const rows = (
       await sys(c).all<ItemRow>(
         `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
@@ -755,11 +799,13 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       (r) =>
         (!q ||
           r.title.toLowerCase().includes(q) ||
+          tagged.has(r.origin_id) ||
           (r.description ?? '').toLowerCase().includes(q) ||
           (r.topic ?? '').toLowerCase().includes(q)) &&
         (!kind || r.kind === kind) &&
         (!vis || r.visibility === vis) &&
-        r.visibility !== 'private' &&
+        // Học vụ thấy cả mục đã khóa trong set mình đặt (để mở lại).
+        (r.visibility !== 'private' || (manager && !!r.ruled)) &&
         (manager || r.visibility === 'public' || reach!.has(r.origin_id)) &&
         (!grade || r.grade === grade) &&
         (!topic || (r.topic ?? '').toLowerCase().includes(topic)),
@@ -768,7 +814,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       c,
       rows.map((r) => r.owner_id),
     );
-    return rows.map((r) => ({
+    const list = rows.map((r) => ({
       kind: r.kind,
       id: r.id,
       originId: r.origin_id,
@@ -787,6 +833,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       visibility: r.visibility,
       lessons: usedIn.get(r.origin_id) ?? 0,
     }));
+    return withLinks(c, rows, list);
   },
 
   /**
@@ -797,6 +844,12 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const row = await itemOf(c, c.params.iid);
     const v = str(c.body.visibility, 20) as Visibility;
     if (!VISIBILITIES.includes(v)) throw fail(400, 'visibility', 'Chế độ hiển thị không đúng.');
+    // Mục cha có mục con: mọi con theo cha.
+    const kids = await sys(c).first('SELECT 1 FROM library_sets WHERE parent = ?', [row.origin_id]);
+    if (kids && v !== 'curriculum') {
+      await managerShare(c, row, v);
+      return { ok: true, visibility: v };
+    }
     if (v !== 'private' && row.status !== 'approved')
       await moveStatus(c, row, 'approved', { note: row.review_note, visibility: v });
     await sys(c).run(
@@ -866,6 +919,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const sessSql = `SELECT DISTINCT s.id, s.scheduled_at AS at, s.status, k.id AS classId, k.name AS klass, i.grp
        FROM session_items i JOIN sessions s ON s.id = i.session_id JOIN classes k ON k.id = s.class_id
        WHERE i.ref IN (${q(ids.length)}) ORDER BY s.scheduled_at DESC LIMIT 20`;
+    const countSql = `SELECT count(DISTINCT session_id) AS n FROM session_items WHERE ref IN (${q(ids.length)})`;
     const per = await Promise.all(
       schools.map(async (sc) => {
         const db = schoolDb(c.env.SCHOOL_DB, sc.id);
@@ -880,7 +934,9 @@ export const LIB_FLOW_H: Record<string, Handler> = {
               grp: string;
             }>(sessSql, ids)
           : [];
+        const count = rows.length ? ((await db.first<{ n: number }>(countSql, ids))?.n ?? 0) : 0;
         return {
+          count,
           classes: rows.map((r) => ({ school: sc.name, name: r.name })),
           sessions: sess.map((r) => ({
             school: sc.name,
@@ -898,6 +954,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     return {
       curricula: cur.map((x) => ({ id: x.id, name: x.name })),
       classes: per.flatMap((x) => x.classes),
+      sessionCount: per.reduce((n, x) => n + x.count, 0),
       sessions: per
         .flatMap((x) => x.sessions)
         .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))

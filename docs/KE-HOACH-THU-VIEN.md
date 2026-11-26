@@ -1,6 +1,6 @@
 # Kế hoạch: Thư viện (chia sẻ bằng khóa, tag, set)
 
-Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/2026 (cả 5 đề xuất ở mục 8), chưa code.** Cùng ngày người dùng đổi quy tắc set (mục 1, 5). Bản phác bấm thử được (dữ liệu giả, chưa chạy thử): `https://claude.ai/artifact/ANJQSi4yxivibeBtPxqDu3`. Khi bản phác khác tài liệu này thì tài liệu này đúng.
+Tổng hợp ý kiến người dùng ngày 26/11/2026. **Đã duyệt 26/11/2026 (cả 5 đề xuất ở mục 8). Đã code cả 3 đợt ở `0.12.51`, chưa chạy test.** Cùng ngày người dùng đổi quy tắc set (mục 1, 5). Bản phác bấm thử được (dữ liệu giả, chưa chạy thử): `https://claude.ai/artifact/ANJQSi4yxivibeBtPxqDu3`. Khi bản phác khác tài liệu này thì tài liệu này đúng.
 
 ## 1. Bố cục trang Thư viện
 - Hàng 1: **Hệ thống | Của tôi** · ô tìm (tên hoặc tag) · **+ Tạo mới**.

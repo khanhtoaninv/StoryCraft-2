@@ -6,7 +6,7 @@ import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 import { sessionsOn } from './m12Ux';
 
-test('KB0.2 địa chỉ gốc đưa giáo viên về Hôm nay, Vận hành về trường; #/soan là danh sách bài', async ({
+test('KB0.2 địa chỉ gốc đưa giáo viên về Hôm nay, Vận hành về trường; #/soan là course trên máy', async ({
   page,
 }) => {
   const s = await freshSchool();

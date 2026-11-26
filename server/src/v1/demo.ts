@@ -6,13 +6,14 @@
 // Tình huống 3.2 có sẵn (bảng đợt 9 của `DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`): nhãn Vận hành, một người hai vai
 // (Học vụ + Vận hành + giáo viên), giáo viên chờ nhận lời mời; học sinh không PIN, học hai lớp, chuyển lớp hẹn
 // ngày, chuyển lớp chờ duyệt, bảo lưu, ngừng học; giáo trình Level › Unit › Lesson có mã, định mức, set con trỏ
-// (một tài nguyên ở hai set), link riêng của giáo trình; thư viện ba chế độ, chờ Công khai, trả sửa; lịch hai
+// (một tài nguyên ở hai set), link riêng của giáo trình; thư viện ba chế độ, tag, set cha con, mục riêng tư; lịch hai
 // giai đoạn, tuần nghỉ; lesson dạy dở; điểm danh ba trạng thái; buổi Live Course / Live Quiz; nhiều sản phẩm
 // một em; mục thêm nhanh khi dạy; ghi chú chuẩn bị; báo cáo buổi nháp / đã chốt.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về từ API nội bộ */
 import sample from '../../../docs/vi-du/course-mau.json';
 import { localDate } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
+import { hex } from '../secret';
 import { createSchool, handleV1, SEED_PASSWORD, upsertUser, type V1Env } from './api';
 
 const DAY = 86_400_000;
@@ -37,7 +38,7 @@ export const DEMO_STEPS = [
   {
     step: 4,
     title: 'Có bài giảng, giáo trình và lịch dạy',
-    note: 'Kho giáo trình Starters (2 Level) và Movers: mã lesson, định mức Unit, set con trỏ, link riêng. Thư viện đủ ba chế độ, 1 bài chờ Công khai, 1 bài trả sửa. Lịch theo giai đoạn (3A đổi thứ, 4A có tuần nghỉ).',
+    note: 'Kho giáo trình Starters (2 Level) và Movers: mã lesson, định mức Unit, set con trỏ, link riêng. Thư viện đủ ba chế độ: mục đã chia sẻ, mục riêng tư; có tag và set (ảnh, PDF, audio, HTML, link). Lịch theo giai đoạn (3A đổi thứ, 4A có tuần nghỉ).',
   },
   {
     step: 5,
@@ -47,7 +48,7 @@ export const DEMO_STEPS = [
   {
     step: 6,
     title: 'Diễn tập học kỳ thu nhỏ (trường trống)',
-    note: 'Trường Hoa Sen có người nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã trình chờ duyệt Công khai. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
+    note: 'Trường Hoa Sen có người nhưng chưa có lớp, giáo trình, lịch; 8 bài giáo viên đã chia sẻ trong thư viện. Tự làm từ đầu theo thẻ "Hướng dẫn diễn tập" trong app.',
   },
 ];
 
@@ -229,6 +230,15 @@ async function wipe(env: V1Env) {
     env.SYS.prepare('DELETE FROM curricula WHERE name LIKE ?').bind(`${CURRICULUM_PREFIX}%`),
   ]);
   // Bảng rỗng: bản xuất rỗng nạp lại là xóa mọi dòng của mọi bảng trường (cấu trúc giữ nguyên).
+  await env.SYS.batch([
+    env.SYS.prepare(
+      'DELETE FROM library_tags WHERE origin_id NOT IN (SELECT origin_id FROM library_items)',
+    ),
+    env.SYS.prepare(
+      `DELETE FROM library_sets WHERE child NOT IN (SELECT origin_id FROM library_items)
+       OR parent NOT IN (SELECT origin_id FROM library_items)`,
+    ),
+  ]);
   await schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID).restore({});
 }
 
@@ -348,16 +358,83 @@ async function putCourse(a: Agent, id: string, title: string) {
   });
 }
 
+/** Tệp mẫu nhỏ cho thư viện (mở xem được). */
+function sampleFiles() {
+  const text = (s: string) => new TextEncoder().encode(s);
+  const png = Uint8Array.from(
+    atob(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    ),
+    (c) => c.charCodeAt(0),
+  );
+  // WAV 8 kHz, một giây im lặng.
+  const wav = new Uint8Array(44 + 8000).fill(128);
+  const head = new DataView(wav.buffer);
+  wav.set(text('RIFF'), 0);
+  head.setUint32(4, 36 + 8000, true);
+  wav.set(text('WAVEfmt '), 8);
+  head.setUint32(16, 16, true);
+  head.setUint16(20, 1, true);
+  head.setUint16(22, 1, true);
+  head.setUint32(24, 8000, true);
+  head.setUint32(28, 8000, true);
+  head.setUint16(32, 1, true);
+  head.setUint16(34, 8, true);
+  wav.set(text('data'), 36);
+  head.setUint32(40, 8000, true);
+  return {
+    image: { name: 'flashcard.png', mime: 'image/png', bytes: png },
+    audio: { name: 'bai-nghe.wav', mime: 'audio/wav', bytes: wav },
+    pdf: {
+      name: 'phieu.pdf',
+      mime: 'application/pdf',
+      bytes: text(
+        '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF',
+      ),
+    },
+    html: {
+      name: 'tro-choi.html',
+      mime: 'text/html',
+      bytes: text(
+        '<!doctype html><meta charset="utf-8"><title>Trò chơi</title><h1>Trò chơi mẫu</h1>',
+      ),
+    },
+  };
+}
+
+/** Thêm một tệp mẫu thành mục thư viện của `a`, đặt tag; `share`: mở khóa. */
+async function sampleItem(
+  env: V1Env,
+  a: Agent,
+  kind: keyof ReturnType<typeof sampleFiles>,
+  title: string,
+  tags: string[],
+  share = true,
+) {
+  const f = sampleFiles()[kind];
+  const hash = hex(await crypto.subtle.digest('SHA-256', f.bytes));
+  await env.R2.put(`assets/${hash}`, f.bytes);
+  const it = await a.post('/lib/items', {
+    kind,
+    title,
+    file: { hash, size: f.bytes.length, name: f.name, mime: f.mime },
+  });
+  await a.put(`/lib/items/${it.id}/tags`, { tags });
+  if (share) await a.post(`/lib/items/${it.id}/share`, { shared: true });
+  return it as { id: string; originId: string };
+}
+
 async function step4(env: V1Env) {
   const hv = await login(env, 'academic');
   const ops = await login(env, 'ops');
-  // Bài giáo viên soạn, trình, Học vụ duyệt: Starters chỉ hiện Theo giáo trình, Movers Công khai.
-  const authors: [Who, string, string[], 'curriculum' | 'approve'][] = [
-    ['lan', 'starters', STARTERS, 'curriculum'],
-    ['hoa', 'movers', MOVERS, 'approve'],
+  // Bài giáo viên soạn: Starters để riêng, Học vụ đưa vào giáo trình thì thành Theo giáo trình; Movers giáo
+  // viên tự chia sẻ.
+  const authors: [Who, string, string[], boolean][] = [
+    ['lan', 'starters', STARTERS, false],
+    ['hoa', 'movers', MOVERS, true],
   ];
   const lessons: Record<string, string[]> = {};
-  for (const [who, key, titles, decision] of authors) {
+  for (const [who, key, titles, share] of authors) {
     const gv = await login(env, who);
     lessons[key] = [];
     for (let i = 0; i < titles.length; i++) {
@@ -367,26 +444,23 @@ async function step4(env: V1Env) {
         id,
         `${key === 'starters' ? 'Starters' : 'Movers'} ${i + 1}: ${titles[i]}`,
       );
-      await gv.post(`/lib/items/${id}/submit`, { client: 'demo' });
-      await hv.post(`/lib/items/${id}/review`, { decision });
+      if (share) await gv.post(`/lib/items/${id}/share`, { shared: true, client: 'demo' });
       lessons[key].push(id);
     }
   }
-  // Thầy Minh: một link Riêng tư; một bài trình chờ Công khai; một bài bị trả sửa.
+  // Thầy Minh: mục để riêng, một bài làm mục cha của một link.
   const minh = await login(env, 'minh');
-  await minh.post('/lib/items', {
+  const game = await minh.post('/lib/items', {
     kind: 'link',
     title: 'Trò chơi từ vựng của thầy Minh',
     url: 'https://wordwall.net/vi/community/animals',
   });
+  await minh.put(`/lib/items/${game.id}/tags`, { tags: ['animals', 'game'] });
   await putCourse(minh, 'c_demo_phonics1', 'Phonics 1: Letter sounds');
-  await minh.post('/lib/items/c_demo_phonics1/submit', { client: 'demo' });
+  await minh.put('/lib/items/c_demo_phonics1/tags', { tags: ['phonics'] });
+  await minh.put('/lib/items/c_demo_phonics1/set', { children: [game.originId] });
   await putCourse(minh, 'c_demo_phonics2', 'Phonics 2: Short vowels');
-  await minh.post('/lib/items/c_demo_phonics2/submit', { client: 'demo' });
-  await hv.post('/lib/items/c_demo_phonics2/review', {
-    decision: 'fix',
-    note: 'Thêm phần luyện âm cuối và 2 câu hỏi nghe.',
-  });
+  await minh.put('/lib/items/c_demo_phonics2/tags', { tags: ['phonics'] });
   // Học vụ tải thẳng: một tài nguyên Công khai dùng chung ở hai set (sửa một chỗ, nơi nào cũng đổi); một link
   // riêng của giáo trình (Theo giáo trình).
   const shared = await hv.post('/lib/items', {
@@ -460,6 +534,35 @@ async function step4(env: V1Env) {
     });
     cur[key] = made.id;
   }
+  // Tag và set cha con của cô Hoa (tạo sau giáo trình nên set của lesson giữ như đã dựng).
+  const hoa = await login(env, 'hoa');
+  const sheet = await sampleItem(env, hoa, 'pdf', 'Phiếu bài tập: My day', [
+    'daily routines',
+    'worksheet',
+  ]);
+  const listen = await sampleItem(env, hoa, 'audio', 'Bài nghe: My morning', [
+    'daily routines',
+    'listening',
+  ]);
+  const cards = await sampleItem(env, hoa, 'image', 'Flashcard con vật', ['animals', 'flashcard']);
+  await sampleItem(env, hoa, 'image', 'Tranh thời tiết', ['weather', 'flashcard']);
+  const wheel = await sampleItem(env, hoa, 'html', 'Vòng quay chọn học sinh', ['game', 'warm-up']);
+  const draft = await sampleItem(env, hoa, 'audio', 'Chant: Animals', ['animals'], false);
+  for (const [i, tags] of [
+    ['daily routines', 'movers'],
+    ['animals', 'movers'],
+    ['weather', 'movers'],
+  ].entries())
+    await hoa.put(`/lib/items/${mv[i]}/tags`, { tags });
+  await hoa.put(`/lib/items/${mv[0]}/set`, {
+    children: [listen.originId, sheet.originId],
+    client: 'demo',
+  });
+  await hoa.put(`/lib/items/${mv[1]}/set`, {
+    children: [cards.originId, draft.originId],
+    client: 'demo',
+  });
+  await hoa.put(`/lib/items/${wheel.id}/tags`, { tags: ['game', 'warm-up'] });
   // Lịch theo giai đoạn: 3A đổi thứ từ tuần trước; 3B một giai đoạn; 4A nghỉ một tuần (tuần trước).
   const plan: Record<
     string,
@@ -726,7 +829,7 @@ async function step5(env: V1Env) {
   }
 }
 
-/** Diễn tập: giáo viên đã soạn và trình Công khai, chờ Học vụ duyệt; mọi thứ khác người dùng tự làm. */
+/** Diễn tập: giáo viên đã soạn và chia sẻ bài; mọi thứ khác người dùng tự làm. */
 async function step6(env: V1Env) {
   const authors: [Who, string, string[]][] = [
     ['lan', 'starters', STARTERS.slice(0, 4)],
@@ -741,7 +844,7 @@ async function step6(env: V1Env) {
         id,
         `${key === 'starters' ? 'Starters' : 'Movers'} ${i + 1}: ${titles[i]}`,
       );
-      await gv.post(`/lib/items/${id}/submit`, { client: 'demo' });
+      await gv.post(`/lib/items/${id}/share`, { shared: true, client: 'demo' });
     }
   }
 }
@@ -767,7 +870,7 @@ export async function demoRun(env: V1Env, step: number) {
   if (!Number.isInteger(step) || step < 1 || step > DEMO_STEPS.length)
     throw new Error(`Bước demo phải từ 1 đến ${DEMO_STEPS.length}.`);
   await wipe(env);
-  // Bước 1–5 nối tiếp nhau; bước 6 (diễn tập) chỉ có người và bài chờ duyệt.
+  // Bước 1–5 nối tiếp nhau; bước 6 (diễn tập) chỉ có người và bài đã chia sẻ.
   const run =
     step === 6 ? [step1, step2, step6] : [step1, step2, step3, step4, step5].slice(0, step);
   for (const f of run) await f(env);

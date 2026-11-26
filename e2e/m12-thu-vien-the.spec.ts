@@ -14,10 +14,10 @@ test('KB0.1 bài của người khác: Xem, Nhân bản về Của tôi (không 
   await loginPage(page, s.teacher.email);
   await page.goto('/#/kho');
   const card = page.locator(`[data-testid="kho-item"][data-id="${other.id}"]`);
-  await expect(card.getByRole('button', { name: 'Xem' })).toBeVisible();
+  await expect(card.getByTestId('kho-view')).toBeVisible();
   await expect(card.getByRole('link', { name: 'Mở' })).toHaveCount(0);
   await card.getByTestId('more').click();
-  await card.getByTestId('kho-clone').click();
+  await page.getByTestId('lib-act-clone').click();
   await expect(page).toHaveURL(/#\/c\//);
 });
 
@@ -28,7 +28,7 @@ test('KB1b.2 Dùng cho buổi…: chọn buổi → mục hiện ở thẻ buổ
   await page.goto('/#/kho');
   const first = page.getByTestId('kho-item').first();
   test.skip(!(await first.count()), 'thư viện trống');
-  const title = (await first.locator('.kho-card__title').textContent()) ?? '';
+  const title = (await first.locator('.lib-card__title').textContent()) ?? '';
   await first.getByTestId('kho-use').click();
   await page.getByTestId('use-session').first().getByRole('button').click();
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);

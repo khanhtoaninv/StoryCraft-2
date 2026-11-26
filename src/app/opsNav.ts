@@ -1,6 +1,7 @@
 // Menu điều hướng theo vai của các màn vận hành (phiên 47, đợt A; DE-XUAT-GIAO-DIEN-VAN-HANH §2.1). Logic
 // thuần để kiểm đơn vị: vào là tài khoản và địa chỉ hiện tại, ra là các nhóm mục.
 import type { Me } from '../core/apiClient';
+import { REVIEW_ON } from '../core/serverLib';
 
 export interface NavItem {
   label: string;
@@ -23,6 +24,13 @@ export function opsSchoolOf(me: Me, hash: string): Me['schools'][number] | null 
   return ops.find((s) => s.id === m?.[1]) ?? ops[0] ?? null;
 }
 
+/** Luồng duyệt tạm bỏ: trang của Học vụ còn phần "Giáo trình đang chạy". */
+const reviewItem: NavItem = {
+  label: REVIEW_ON ? 'Chờ duyệt' : 'Giáo trình đang chạy',
+  href: '#/cho-duyet',
+  testId: 'nav-review',
+};
+
 export function navOf(me: Me, hash: string): NavGroup[] {
   const out: NavGroup[] = [];
   if (me.schools.some((s) => s.roles.includes('teacher')))
@@ -33,7 +41,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Lớp của tôi', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
         { label: 'Học sinh', href: '#/hoc-sinh', testId: 'nav-my-students' },
         { label: 'Thư viện', href: '#/kho' },
-        { label: 'Của tôi', href: '#/soan', testId: 'nav-mine', sub: true },
+        { label: 'Của tôi', href: '#/kho/cua-toi', testId: 'nav-mine', sub: true },
       ],
     });
   const sc = opsSchoolOf(me, hash);
@@ -67,7 +75,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
     out.push({
       title: 'Học vụ',
       items: [
-        { label: 'Chờ duyệt', href: '#/cho-duyet', testId: 'nav-review' },
+        reviewItem,
         { label: 'Thư viện', href: '#/kho' },
         { label: 'Giáo trình', href: '#/giao-trinh' },
       ],
@@ -80,7 +88,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Trường', href: '#/he-thong/truong', testId: 'nav-sys-schools' },
         { label: 'Tài khoản người dùng', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
         { label: 'Nhật ký hệ thống', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
-        { label: 'Chờ duyệt', href: '#/cho-duyet', testId: 'nav-review' },
+        reviewItem,
         { label: 'Thư viện', href: '#/kho' },
         { label: 'Giáo trình', href: '#/giao-trinh' },
       ],

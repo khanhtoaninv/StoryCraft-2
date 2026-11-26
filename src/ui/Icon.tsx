@@ -13,7 +13,11 @@ const PATHS = {
   redo: <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />,
   play: <path d="M7 5v14l12-7z" />,
   check: <path d="m5 12 5 5 9-10" />,
-  more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
+  // Chấm đậm hơn nét thường để "⋯" thấy rõ.
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3.5" />,
+  book: <path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 1h12v-3" />,
+  list: <path d="M4 6h16M4 12h16M4 18h16" />,
+  grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

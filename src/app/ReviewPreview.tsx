@@ -12,7 +12,13 @@ export function openPreview(item: MyItem) {
 }
 
 /** `bare`: không có hàng nút bên dưới (màn Duyệt bài đặt nút "Mở xem thử" ở hàng tiêu đề). */
-export function ReviewPreview({ item, bare }: { item: MyItem; bare?: boolean }) {
+export function ReviewPreview({
+  item,
+  bare,
+}: {
+  item: Pick<MyItem, 'id' | 'kind' | 'title'>;
+  bare?: boolean;
+}) {
   const [info, setInfo] = useState<ItemInfo | null>(null);
   const framed = item.kind === 'course' || item.kind === 'storyline';
   useEffect(() => {
@@ -39,6 +45,8 @@ export function ReviewPreview({ item, bare }: { item: MyItem; bare?: boolean }) 
         />
       ) : info?.kind === 'pdf' && info.fileUrl ? (
         <iframe className="ops-preview" title={`Xem trước ${item.title}`} src={info.fileUrl} />
+      ) : info?.kind === 'image' && info.fileUrl ? (
+        <img className="res-media res-media--img" src={info.fileUrl} alt={item.title} />
       ) : info?.kind === 'video' && info.fileUrl ? (
         <video className="res-media" src={info.fileUrl} controls />
       ) : info?.kind === 'audio' && info.fileUrl ? (

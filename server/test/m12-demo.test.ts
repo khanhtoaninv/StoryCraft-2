@@ -103,9 +103,9 @@ describe('dữ liệu demo theo tình huống', () => {
     const titles = JSON.stringify((await hv.get('/lib/library')).data);
     expect(titles).toContain('Starters 1: Hello!');
     expect(titles).toContain('Movers 6: Holidays');
-    const queue = JSON.stringify((await hv.get('/lib/queue')).data);
-    expect(queue).toContain('Phonics 1: Letter sounds');
-    expect(queue).not.toContain('Phonics 2');
+    // Mục để riêng không hiện ở thư viện; luồng duyệt tạm bỏ nên hàng chờ rỗng.
+    expect(titles).not.toContain('Phonics 1');
+    expect((await hv.get('/lib/queue')).data).toHaveLength(0);
     // Ba chế độ hiển thị.
     const lib = (await hv.get('/lib/library')).data as any[];
     const vis = new Set(lib.map((x) => x.visibility));
@@ -113,7 +113,13 @@ describe('dữ liệu demo theo tình huống', () => {
     const minh = await login(srv, 'gv.minh@demo.local');
     const mine = JSON.stringify((await minh.get('/lib/mine')).data);
     expect(mine).toContain('Trò chơi từ vựng của thầy Minh');
-    expect(mine).toContain('needs_fix');
+    expect(mine).toContain('"tags":["phonics"]');
+    // Set cha con: mục cha của cô Hoa có hai mục con.
+    const parent = lib.find((x) => x.title.startsWith('Movers 1'));
+    expect([parent.children, parent.allChildren]).toEqual([2, 2]);
+    expect(new Set(lib.map((x) => x.kind))).toEqual(
+      new Set(['course', 'audio', 'image', 'pdf', 'html', 'link']),
+    );
     // Giáo trình Level › Unit › Lesson: mã lesson, định mức, một tài nguyên ở hai set, link riêng.
     const cur = ((await hv.get('/curricula')).data as any[]).find((x) =>
       x.name.includes('Starters'),
@@ -196,11 +202,12 @@ describe('dữ liệu demo theo tình huống', () => {
     expect((await gvA.get('/schools')).data.map((s: any) => s.id)).toContain('thu-a');
   });
 
-  it('bước 6 (diễn tập): trường có người, chưa có lớp; 8 bài chờ duyệt Công khai', async () => {
+  it('bước 6 (diễn tập): trường có người, chưa có lớp; 8 bài đã chia sẻ', async () => {
     const r = await run(6);
     expect(r.status, r.text).toBe(200);
     expect(r.data.counts.classes).toBe(0);
     const hv = await login(srv, 'hocvu@demo.local');
-    expect((await hv.get('/lib/queue')).data).toHaveLength(8);
+    const lib = (await hv.get('/lib/library')).data as any[];
+    expect(lib.filter((x) => x.visibility === 'public')).toHaveLength(8);
   });
 });

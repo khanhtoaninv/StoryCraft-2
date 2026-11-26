@@ -65,8 +65,8 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'hv1',
         week: 'Tuần 0',
-        text: 'Duyệt các bài giáo viên đã trình: Công khai, Theo giáo trình hoặc trả sửa',
-        href: '#/cho-duyet',
+        text: 'Xem các mục giáo viên đã chia sẻ; khóa mục không phù hợp',
+        href: '#/kho',
       },
       {
         id: 'hv2',

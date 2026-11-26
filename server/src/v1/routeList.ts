@@ -294,8 +294,8 @@ export const ROUTES: RouteDef[] = [
 
   // Thư viện chung và "Của tôi" (mốc 12 đợt 2, KIEN-TRUC 12.1): ở `sys`, đi theo tài khoản. Chủ mục, Học vụ
   // kiểm thêm trong hàm xử lý (`library.ts`).
-  d('libMine', 'GET', '/lib/mine', 'lib', 'course.author'),
-  d('libTrash', 'GET', '/lib/trash', 'lib', 'course.author'),
+  d('libMine', 'GET', '/lib/mine', 'lib', 'library.read'),
+  d('libTrash', 'GET', '/lib/trash', 'lib', 'library.read'),
   d('libCourseGet', 'GET', '/lib/courses/:crid', 'lib', 'library.read'),
   d('libCoursePut', 'PUT', '/lib/courses/:crid', 'lib', 'course.author'),
   d('libCourseDelete', 'DELETE', '/lib/courses/:crid', 'lib', 'course.author'),
@@ -320,8 +320,19 @@ export const ROUTES: RouteDef[] = [
   d('libBlobPut', 'PUT', '/lib/blobs/:hash', 'lib', 'course.author', false, true),
   d('libItemCreate', 'POST', '/lib/items', 'lib', 'course.author'),
   d('libItemGet', 'GET', '/lib/items/:iid', 'lib', 'library.read'),
-  d('libItemPatch', 'PATCH', '/lib/items/:iid', 'lib', 'course.author'),
-  d('libItemDelete', 'DELETE', '/lib/items/:iid', 'lib', 'course.author'),
+  // Chủ mục kiểm trong hàm xử lý (giáo viên; Học vụ / Admin với mục mình tải lên).
+  d('libItemPatch', 'PATCH', '/lib/items/:iid', 'lib', 'library.read'),
+  d('libItemDelete', 'DELETE', '/lib/items/:iid', 'lib', 'library.read'),
+  d('libItemRestore', 'POST', '/lib/items/:iid/restore', 'lib', 'library.read'),
+  d('libItemPurge', 'DELETE', '/lib/items/:iid/purge', 'lib', 'library.read'),
+  d('libItemCopy', 'POST', '/lib/items/:iid/copy', 'lib', 'library.read'),
+  // Khóa (chia sẻ), tag, set cha con (`libShare.ts`).
+  d('libShare', 'POST', '/lib/items/:iid/share', 'lib', 'library.read'),
+  d('libTagList', 'GET', '/lib/tags', 'lib', 'library.read'),
+  d('libTags', 'PUT', '/lib/items/:iid/tags', 'lib', 'library.read'),
+  d('libSetGet', 'GET', '/lib/items/:iid/set', 'lib', 'library.read'),
+  d('libSetPut', 'PUT', '/lib/items/:iid/set', 'lib', 'library.read'),
+  d('libParentPut', 'PUT', '/lib/items/:iid/parent', 'lib', 'library.read'),
   d('libItemFile', 'GET', '/lib/items/:iid/file', 'lib', 'library.read'),
   d('storylineFile', 'GET', '/sl/:slid/:tok/*file', 'token'),
   // Mẫu của tôi, Take note theo tài khoản (B1).

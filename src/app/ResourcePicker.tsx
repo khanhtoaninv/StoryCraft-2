@@ -16,7 +16,7 @@ import { okUrl } from '../core/workMatch';
 import { toast } from '../ui/overlay';
 import { libApi } from './ctx';
 import { teach, viewItem } from './KhoBai';
-import { kindOfFile, uploadFileItem } from './MyFiles';
+import { FILE_ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { Badge, Empty } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
 
@@ -193,7 +193,7 @@ export function ResourcePicker({
     const L = libApi();
     const k = kindOfFile(f);
     if (!L) return;
-    if (!k) return toast('Chỉ nhận PDF, video, audio, HTML.', 'warn');
+    if (!k) return toast(FILE_MSG, 'warn');
     setBusy(true);
     try {
       const it = await uploadFileItem(L, f, k);
@@ -308,7 +308,7 @@ export function ResourcePicker({
                   ref={upload}
                   type="file"
                   hidden
-                  accept=".pdf,.mp4,.webm,.mov,.mp3,.m4a,.wav,.ogg,.html,.htm"
+                  accept={FILE_ACCEPT}
                   data-testid="pick-file"
                   onChange={(e) => {
                     const f = e.target.files?.[0];

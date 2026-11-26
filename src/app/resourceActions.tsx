@@ -4,7 +4,7 @@ import { KIND_NAME, type ItemKind, type LibApi } from '../core/serverLib';
 import { newId } from '../core/ids';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
-import { newCourseRev, storage } from './ctx';
+import { newCourseRev, setWhere, storage } from './ctx';
 
 /** Chạy một việc, lỗi thì báo bằng toast. */
 export async function guard(fn: () => Promise<unknown>) {
@@ -17,8 +17,15 @@ export async function guard(fn: () => Promise<unknown>) {
 
 export const resourceHash = (id: string) => `#/thu-vien/${encodeURIComponent(id)}`;
 
+/** Mở trình soạn một bài của tài khoản. */
+export async function editCourse(id: string) {
+  await setWhere('account');
+  go(`#/c/${encodeURIComponent(id)}`);
+}
+
 /** S0: người không phải chủ bài chỉ xem / dạy và nhân bản về Của tôi (bản sao nháp, sửa thoải mái). */
 export async function cloneCourse(it: { id: string; title: string }) {
+  await setWhere('account');
   const src = await storage.load(it.id);
   if (!src) throw new Error('Không đọc được bài.');
   const id = newId('c');
@@ -36,6 +43,7 @@ export async function cloneCourse(it: { id: string; title: string }) {
 }
 
 export async function newRevision(it: { id: string; title: string; rev: number }) {
+  await setWhere('account');
   const id = await newCourseRev(it.id);
   toast(`Đã tạo bản ${it.rev + 1} của "${it.title}" trong Của tôi.`);
   go(`#/c/${encodeURIComponent(id)}`);
@@ -102,6 +110,7 @@ const KIND_PATH: Record<ItemKind, string> = {
   pdf: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
   video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3z',
   audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9h.01',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   html: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
 };

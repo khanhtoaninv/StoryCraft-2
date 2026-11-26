@@ -2,7 +2,7 @@
 // Sản phẩm học sinh.
 import { api } from '../core/apiClient';
 import { libApi } from './ctx';
-import { kindOfFile } from './MyFiles';
+import { kindOfFile } from './libUpload';
 
 const hexOf = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -10,6 +10,7 @@ const hexOf = (buf: ArrayBuffer) =>
 /** Trả dòng tệp vừa tạo (`id`, đường mở); lỗi thì ném thông báo để nơi gọi hiện. */
 export async function uploadClassFile(sid: string, cid: string, f: File, title?: string) {
   const lib = libApi();
+  // Lớp nhận mọi loại ảnh (kể cả loại thư viện không nhận).
   const kind = f.type.startsWith('image/') ? 'image' : kindOfFile(f);
   if (!lib || !kind || kind === 'html') throw new Error('Chỉ nhận ảnh, PDF, video, audio.');
   const bytes = new Uint8Array(await f.arrayBuffer());

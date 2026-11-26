@@ -32,6 +32,7 @@ import { CONSENT_H, logAccess, studentActor } from './consent';
 import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
+import { LIB_SHARE_H } from './libShare';
 import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
 import { CONVERT32_H } from './convert32';
@@ -1738,6 +1739,7 @@ const H: Record<string, Handler> = {
   ...LIB_COURSE_H,
   ...LIB_FLOW_H,
   ...LIB_ITEM_H,
+  ...LIB_SHARE_H,
   ...LIB_DEV_H,
   ...CURRICULUM_H,
   ...CONSENT_H,

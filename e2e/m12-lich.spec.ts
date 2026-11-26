@@ -39,14 +39,15 @@ test('Vận hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh�
   await page.getByRole('button', { name: 'Khôi phục buổi' }).click();
   await expect(rows.first()).toHaveAttribute('data-status', 'planned');
   await page.keyboard.press('Escape');
-  // Dạy thay: chọn giáo viên của trường cho buổi thứ hai.
+  // Dạy thay: chọn giáo viên của trường cho hàng thứ hai (danh sách mới nhất trước, API theo ngày tăng dần).
   await rows.nth(1).click();
   await page.getByLabel('Dạy thay').selectOption({ index: 1 });
   await expect(page.getByLabel('Dạy thay')).toHaveValue(s.teacher.id);
   const qt = await as(s.admin.email);
   const list = (await qt.get(`/schools/${s.sid}/classes/${s.classId}/sessions`)) as any[];
-  expect(list[1].substituteId).toBe(s.teacher.id);
-  expect(list[1].editUntil).toBeGreaterThan(list[1].scheduledAt);
+  const sub = list.at(-2);
+  expect(sub.substituteId).toBe(s.teacher.id);
+  expect(sub.editUntil).toBeGreaterThan(sub.scheduledAt);
   await qt.dispose();
 });
 

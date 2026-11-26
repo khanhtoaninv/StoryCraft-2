@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
-import { eventSink, notes, openForEdit, storage, store, useEditor } from './ctx';
+import { eventSink, notes, openForEdit, storage, store, useEditor, whereNow } from './ctx';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
@@ -55,6 +55,11 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // Bài của tài khoản về "Của tôi" ở Thư viện; bài trên máy về "Course trên máy".
+  const goHome = useCallback(() => {
+    location.hash = whereNow().kind === 'account' ? '#/kho/cua-toi' : '#/soan';
+  }, []);
+
   useEffect(() => {
     let stale = false;
     void (async () => {
@@ -71,7 +76,7 @@ export function App() {
       });
       if (stale) return;
       if (opened === undefined) {
-        location.hash = '#/soan';
+        goHome();
         return;
       }
       const data = opened?.course ?? null;
@@ -83,7 +88,7 @@ export function App() {
             : 'Không tìm thấy course.',
           'error',
         );
-        location.hash = '#/soan';
+        goHome();
         return;
       }
       store.open(v.course, {
@@ -99,13 +104,9 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [route]);
+  }, [route, goHome]);
 
-  const goHome = useCallback(() => {
-    location.hash = '#/soan';
-  }, []);
-
-  // S0: địa chỉ gốc đưa người đã đăng nhập về trang đầu theo vai; danh sách bài (soạn) ở `#/soan`.
+  // S0: địa chỉ gốc đưa người đã đăng nhập về trang đầu theo vai; course trên máy ở `#/soan`.
   const acc = useAccount();
   useEffect(() => {
     const root = !location.hash || location.hash === '#' || location.hash === '#/';

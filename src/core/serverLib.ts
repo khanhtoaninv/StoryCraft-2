@@ -16,14 +16,23 @@ function must<T>(r: ApiResult<T>): T {
 
 // ---------- Thư viện chung, "Của tôi", luồng duyệt (mốc 12 đợt 2) ----------
 
+/**
+ * Luồng duyệt (Trình duyệt → Học vụ duyệt) tạm bỏ: chủ mục tự chia sẻ bằng khóa. Giữ mã và đường dẫn máy chủ;
+ * bật lại thì đổi thành `true`.
+ */
+export const REVIEW_ON: boolean = false;
+
 export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
-export type ItemKind = 'course' | 'storyline' | 'pdf' | 'video' | 'audio' | 'link' | 'html';
+export type ItemKind =
+  'course' | 'storyline' | 'audio' | 'image' | 'video' | 'pdf' | 'link' | 'html';
+/** Theo thứ tự chip lọc và menu "Tạo mới". */
 export const KIND_NAME: Record<ItemKind, string> = {
   course: 'Bài app',
   storyline: 'Storyline',
-  pdf: 'PDF',
-  video: 'Video',
   audio: 'Audio',
+  image: 'Hình ảnh',
+  video: 'Video',
+  pdf: 'PDF',
   link: 'Link',
   html: 'HTML',
 };
@@ -42,8 +51,40 @@ export const VISIBILITY_NAME: Record<Visibility, string> = {
   public: 'Công khai',
 };
 
-/** Một mục của thư viện chung (đã duyệt, bản mới nhất của dòng bài). */
-export interface KhoItem {
+/** Tag, set và giáo trình của một dòng bài (máy chủ gắn vào mỗi mục). */
+export interface LinkInfo {
+  tags?: string[];
+  /** Mục cha người gọi thấy. */
+  parent?: { id: string; originId: string; title: string } | null;
+  /** Đang là mục con (kể cả khi mục cha đang khóa). */
+  hasParent?: boolean;
+  /** Số mục con người gọi thấy / tổng số. */
+  children?: number;
+  allChildren?: number;
+  /** Học vụ đã đặt khóa cho set: chủ mục không tự đổi. */
+  ruled?: boolean;
+  inCurriculum?: boolean;
+}
+
+/** Một mục trong set. */
+export interface SetBrief {
+  id: string;
+  originId: string;
+  kind: ItemKind;
+  title: string;
+  ownerId: string;
+  ownerName: string;
+  visibility: Visibility;
+}
+export interface SetInfo {
+  parent: SetBrief | null;
+  children: SetBrief[];
+  /** Số mục con đang khóa nên không hiện. */
+  hidden: number;
+}
+
+/** Một mục của thư viện chung (đã chia sẻ, bản mới nhất của dòng bài). */
+export interface KhoItem extends LinkInfo {
   kind: ItemKind;
   id: string;
   title: string;
@@ -70,6 +111,8 @@ export interface KhoItem {
 export interface ItemUsage {
   curricula: { id: string; name: string }[];
   classes: { school: string; name: string }[];
+  /** Số buổi đã thêm mục. */
+  sessionCount?: number;
   /** Buổi đã thêm mục (0.12.44), mới nhất trước; máy chủ cũ không trả. */
   sessions?: {
     school: string;
@@ -84,7 +127,8 @@ export interface ItemUsage {
 }
 
 /** Một mục của "Của tôi" (mọi trạng thái) hoặc hàng chờ duyệt. */
-export interface MyItem {
+export interface MyItem extends LinkInfo {
+  deletedAt?: number;
   id: string;
   kind: ItemKind;
   originId: string;
@@ -252,8 +296,53 @@ export class LibApi {
   async createItem(v: NewItem): Promise<ItemInfo> {
     return must(await this.call<ItemInfo>('POST', '/lib/items', v));
   }
-  async deleteItem(id: string) {
-    must(await this.call('DELETE', `/lib/items/${enc(id)}`));
+  /** Vào Thùng rác (mọi loại; bài app đang soạn ở máy khác thì máy chủ từ chối). */
+  async deleteItem(id: string, client = '') {
+    must(await this.call('DELETE', `/lib/items/${enc(id)}`, { client }));
+  }
+  async restoreItem(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/restore`, {}));
+  }
+  /** Xóa hẳn một mục đã ở Thùng rác. */
+  async purgeItem(id: string) {
+    must(await this.call('DELETE', `/lib/items/${enc(id)}/purge`));
+  }
+  async trash(): Promise<MyItem[]> {
+    return must(await this.call<MyItem[]>('GET', '/lib/trash'));
+  }
+  async copyItem(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));
+  }
+  async rename(id: string, title: string) {
+    must(await this.call('PATCH', `/lib/items/${enc(id)}`, { title }));
+  }
+  /** Mở / đóng khóa. `set`: mở cả các mục con của mình. */
+  async share(id: string, shared: boolean, opts: { set?: boolean; client?: string } = {}) {
+    return must(
+      await this.call<{ changed: number; visibility: Visibility }>(
+        'POST',
+        `/lib/items/${enc(id)}/share`,
+        { shared, ...opts },
+      ),
+    );
+  }
+  async allTags(): Promise<string[]> {
+    return must(await this.call<string[]>('GET', '/lib/tags'));
+  }
+  async setTags(id: string, tags: string[]) {
+    return must(await this.call<{ tags: string[] }>('PUT', `/lib/items/${enc(id)}/tags`, { tags }))
+      .tags;
+  }
+  async setOf(id: string): Promise<SetInfo> {
+    return must(await this.call<SetInfo>('GET', `/lib/items/${enc(id)}/set`));
+  }
+  /** Ghi danh sách mục con theo thứ tự (mã dòng bài). */
+  async setChildren(id: string, children: string[], client = '') {
+    must(await this.call('PUT', `/lib/items/${enc(id)}/set`, { children, client }));
+  }
+  /** Chọn mục cha (null = bỏ khỏi set). */
+  async setParent(id: string, parent: string | null, client = '') {
+    must(await this.call('PUT', `/lib/items/${enc(id)}/parent`, { parent, client }));
   }
   async storyline(id: string): Promise<StorylineInfo> {
     const it = await this.item(id);

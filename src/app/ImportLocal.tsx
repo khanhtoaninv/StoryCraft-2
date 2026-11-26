@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { importLocal, type ImportResult, type LocalData } from '../core/localUpload';
 import { toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
-import { clientId, localData, serverTemplates, useWhere } from './ctx';
+import { clientId, localData, serverTemplates, setWhere, useWhere } from './ctx';
 import { NeedSchool } from './KhoBai';
 
 const STATE_LABEL: Record<ImportResult['state'], string> = {
@@ -27,6 +27,11 @@ export function ImportLocal() {
   const [templates, setTemplates] = useState(true);
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
+
+  // Trang này ghi lên tài khoản.
+  useEffect(() => {
+    void setWhere('account');
+  }, []);
 
   useEffect(() => {
     void localData().then(

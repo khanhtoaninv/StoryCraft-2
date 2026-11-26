@@ -16,10 +16,12 @@ import type { SchoolStore } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { mayRead, type ItemRow as LibRow } from './library';
+import { loadLinks, seen } from './libShare';
 import { classPlan, mySub, sessionIn, wholeClass } from './sessions';
 
 const now = () => Date.now();
 const ITEM_KINDS = ['lesson', 'item', 'file', 'link'] as const;
+const MAX_ITEMS = 60;
 type ItemKind = (typeof ITEM_KINDS)[number];
 const inList = (n: number) => Array.from({ length: n }, () => '?').join(',');
 
@@ -108,10 +110,54 @@ async function readItem(
   )
     .bind(ref)
     .first<LibRow>();
-  if (!it || !(await mayRead(c, it)))
+  if (!it || !(await mayRead(c, it, { sessions: false })))
     throw fail(404, 'item', 'Không có mục này trong thư viện hoặc Của tôi.');
   title = title || it.title;
   return { kind: it.kind === 'course' ? 'lesson' : 'item', ref: it.id, title };
+}
+
+/**
+ * "Dùng cho buổi" ở mục cha: thêm cả set (các mục con người gọi thấy, chưa có trong buổi), sau mục cha. Trả số
+ * mục đã thêm.
+ */
+async function addSet(c: Ctx, parent: ItemRow, count: number): Promise<number> {
+  const L = await loadLinks(c);
+  const row = await c.env.SYS.prepare('SELECT origin_id FROM library_items WHERE id = ?')
+    .bind(parent.ref)
+    .first<{ origin_id: string }>();
+  const kids = row ? (L.children.get(row.origin_id) ?? []) : [];
+  if (!kids.length) return 0;
+  const have = new Set(
+    (
+      await c.db!.all<{ ref: string }>('SELECT ref FROM session_items WHERE session_id = ?', [
+        parent.session_id,
+      ])
+    ).map((r) => r.ref),
+  );
+  const stmts = [];
+  for (const origin of kids) {
+    if (count + stmts.length >= MAX_ITEMS) break;
+    const k = await seen(c, L, origin);
+    if (!k || have.has(k.id)) continue;
+    stmts.push({
+      sql: `INSERT INTO session_items (id, session_id, kind, ref, title, pos, by, at, grp, lesson_ref)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [
+        `si_${randomHex(6)}`,
+        parent.session_id,
+        k.kind === 'course' ? 'lesson' : 'item',
+        k.id,
+        k.title,
+        parent.pos + stmts.length + 1,
+        parent.by,
+        parent.at,
+        parent.grp!,
+        parent.lesson_ref ?? null,
+      ],
+    });
+  }
+  if (stmts.length) await c.db!.batch(stmts);
+  return stmts.length;
 }
 
 /** Loại tài nguyên của từng mục (biểu tượng ở tab Bài giảng): theo thư viện hoặc tệp của lớp. */
@@ -231,7 +277,7 @@ export const JOURNEY_H: Record<string, Handler> = {
       'SELECT count(*) AS n, max(pos) AS m FROM session_items WHERE session_id = ?',
       [s.id],
     );
-    if ((n?.n ?? 0) >= 60) throw fail(400, 'items', 'Mỗi buổi tối đa 60 mục.');
+    if ((n?.n ?? 0) >= MAX_ITEMS) throw fail(400, 'items', `Mỗi buổi tối đa ${MAX_ITEMS} mục.`);
     // Bản 3.2 D7: nhóm Giáo trình chỉ nhận mục trỏ tới thư viện (không tải lên ở nhóm này).
     const grp = ['curriculum', 'library', 'student'].includes(str(c.body.group, 20))
       ? str(c.body.group, 20)
@@ -268,7 +314,11 @@ export const JOURNEY_H: Record<string, Handler> = {
         row.lesson_ref ?? null,
       ],
     );
-    return itemOut(row);
+    const added =
+      grp !== 'curriculum' && (row.kind === 'lesson' || row.kind === 'item')
+        ? await addSet(c, row, (n?.n ?? 0) + 1)
+        : 0;
+    return { ...itemOut(row), added };
   },
 
   /** Sắp lại thứ tự mục của buổi: `order` = mã mục theo thứ tự mới. */

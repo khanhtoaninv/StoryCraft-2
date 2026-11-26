@@ -35,6 +35,44 @@ export const refsOfCurriculum = (data: string): string[] => [...refCounts(data).
 
 const memo = new WeakMap<Ctx, Promise<Set<string>>>();
 
+const taught = new WeakMap<Ctx, Promise<Set<string>>>();
+
+/**
+ * Mục đã gắn vào buổi mà người gọi dạy (lớp chủ nhiệm, buổi dạy thay còn hạn): vẫn đọc được dù chủ mục đã
+ * khóa lại (kế hoạch Thư viện, mục 3).
+ */
+export function taughtRefs(c: Ctx): Promise<Set<string>> {
+  let p = taught.get(c);
+  if (!p) {
+    p = loadTaught(c);
+    taught.set(c, p);
+  }
+  return p;
+}
+
+async function loadTaught(c: Ctx): Promise<Set<string>> {
+  const uid = c.user!.id;
+  const schools = (
+    await c.env.SYS.prepare(
+      `SELECT m.school_id FROM memberships m JOIN schools s ON s.id = m.school_id
+       WHERE m.user_id = ? AND m.role = 'teacher' AND m.status = 'active' AND s.status != 'deleted'`,
+    )
+      .bind(uid)
+      .all<{ school_id: string }>()
+  ).results;
+  const out = new Set<string>();
+  for (const { school_id } of schools) {
+    const rows = await schoolDb(c.env.SCHOOL_DB, school_id).all<{ ref: string }>(
+      `SELECT DISTINCT i.ref FROM session_items i JOIN sessions s ON s.id = i.session_id
+       JOIN classes k ON k.id = s.class_id WHERE i.kind IN ('lesson', 'item') AND (k.homeroom_id = ?
+       OR (s.substitute_id = ? AND s.status != 'cancelled' AND s.edit_until > ?))`,
+      [uid, uid, Date.now()],
+    );
+    for (const r of rows) out.add(r.ref);
+  }
+  return out;
+}
+
 /** Các dòng bài người gọi thấy qua giáo trình của lớp mình (tính một lần mỗi yêu cầu). */
 export function reachOrigins(c: Ctx): Promise<Set<string>> {
   let p = memo.get(c);

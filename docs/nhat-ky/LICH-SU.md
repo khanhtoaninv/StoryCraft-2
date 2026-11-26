@@ -2910,3 +2910,35 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.50` · Thư viện: sửa bản phác theo kế hoạch đã duyệt; chưa code.
 - 26/11/2026 (phiên 50) `0.12.50` · Thư viện, người dùng đổi quy tắc set: bỏ chip "Set", một con một cha, set do Học vụ bật thì con công khai / riêng tư theo cha; sửa bản phác và kế hoạch. Chờ xác nhận: cha và con cùng chủ; giáo viên không tự đổi set Học vụ đã đặt. Chưa code.
 - 26/11/2026 (phiên 50) `0.12.50` · Thư viện: người dùng duyệt cả 2: cha và con cùng chủ; giáo viên không tự đổi set Học vụ đã đặt. Chưa code.
+
+## Đợt 0.12.51: Thư viện đợt A–C, sửa lỗi 0.12.50
+Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `docs/KE-HOACH-THU-VIEN.md`. Build, lint đạt; **chưa chạy test**, chưa xem trên màn thật.
+
+- **A:** Thư viện hai tab Hệ thống / Của tôi, tìm theo tên hoặc tag, chip loại, sắp xếp, lưới / hàng, ngăn "Xem", "+ Tạo mới", loại Hình ảnh, ☰ "Course trên máy" (`#/soan`, chỉ bài trên máy, bỏ ô "Nơi lưu"), "⋯" đậm hơn.
+- **B:** khóa thay luồng duyệt (giữ mã, cờ `REVIEW_ON`), Thùng rác cho mọi loại mục, mục đã gắn vào buổi vẫn đọc được.
+- **C:** tag, set (một cha nhiều con, cùng chủ), Học vụ đổi khóa mục cha thì con theo, "Dùng cho buổi" thêm cả set, lesson lấy set của bài làm set ban đầu, dữ liệu mẫu có tag và set (chưa có mẫu video, Storyline).
+- Máy chủ: di chuyển `sys/0012` (chờ duyệt / đề nghị sửa về Riêng tư; bảng tag, set; cột `ruled`); tệp mới `libShare.ts`.
+- Lỗi `0.12.50`: thanh tab trong ngăn không còn bị bóp; chữ 9 px thành 12 px; ca `m12-lich` đọc đúng buổi (chưa chạy nên chưa chứng minh).
+- Test: thêm `server/test/m12-thu-vien-set.test.ts`; sửa test máy chủ và trình duyệt theo hành vi mới; 3 ca trình duyệt của màn Duyệt bài chuyển sang bỏ qua.
+
+### Tự quyết (chờ duyệt)
+1. Menu "Chờ duyệt" đổi thành "Giáo trình đang chạy" (giữ địa chỉ `#/cho-duyet`): trang đó còn phần theo dõi giáo trình của Học vụ.
+2. Khóa lại bản mới nhất thì bài app về nháp, sửa thẳng; mục trong set Học vụ đặt giữ khóa nội dung (để Học vụ còn thấy và mở lại).
+3. Chủ mục khóa mục đang nằm trong giáo trình thì mục thành "Theo giáo trình" (icon quyển sách).
+4. Giáo viên không xóa được mục đang nằm trong giáo trình (nhờ Học vụ gỡ), vì lesson sẽ thiếu bài. Mục đang chờ duyệt (luồng cũ) cũng không xóa.
+5. Giáo viên bỏ mục con khỏi set Học vụ đặt được, nhưng mục đó vẫn không tự đổi khóa; Học vụ bỏ thì chủ mục đổi lại được.
+6. Đọc nhờ buổi chỉ cho chủ nhiệm và người dạy thay còn hạn (không cho Vận hành); không dùng quyền này để thêm mục vào buổi khác.
+7. "Dùng cho buổi" cả set không áp dụng khi thêm vào nhóm Giáo trình của buổi.
+8. Hình ảnh nhận PNG, JPG, GIF, WebP; không nhận SVG (chạy được mã khi mở thẳng).
+9. Bỏ ô "Nơi lưu": mở Thư viện thì lưu tài khoản, mở "Course trên máy" thì lưu trên máy; mở một bài thì app tự tìm đúng nơi.
+10. Tag lưu chữ thường.
+11. Học vụ không soạn bài vẫn có tab "Của tôi" (mục mình tải lên), tải lên là chia sẻ ngay; tag đặt được cho mọi mục.
+12. Thẻ không còn mô tả, khối, chủ đề (vẫn tìm được, xem ở "Chi tiết"); "Dạy" bài của mình nằm trong "⋯" và ô xem thử.
+
+### Đề nghị sửa đặc tả (chờ duyệt)
+- §11.1: bỏ ô "Nơi lưu"; course trên máy mở từ ☰.
+- §11.3: tạm bỏ duyệt, chủ mục tự chia sẻ bằng khóa.
+- §11.6: bố cục Thư viện, Hình ảnh, tag, set, Thùng rác cho tệp.
+- §11.5: set ban đầu của lesson lấy từ set của bài chính.
+
+- 26/11/2026 (phiên 50) `0.12.51` · Thư viện đợt A–C và sửa lỗi `0.12.50`; build, lint đạt, chưa chạy test.

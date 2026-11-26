@@ -1,7 +1,6 @@
-// Mốc 12 đợt 2 (thay `m11-kho.spec.ts`: Kho bài theo trường thành thư viện chung, "Của tôi" theo tài khoản).
-// Tiêu chí của đợt: giáo viên trường A soạn → Trình duyệt → Học vụ Đề nghị sửa (kèm ghi chú) → giáo viên
-// sửa → Duyệt → giáo viên trường B thấy và mở được bài; bài chờ duyệt khóa (cả qua API); "Của tôi" của người
-// khác không thấy; Take note, Mẫu của tôi đi theo tài khoản; bài Storyline, mục ngoài app vào "Của tôi".
+// Thư viện (mốc 12 đợt 2; docs/KE-HOACH-THU-VIEN.md): "Của tôi" ở Thư viện, "+ Tạo mới", chủ mục tự chia sẻ bằng
+// khóa, tag, set cha con, Thùng rác; "Của tôi" của người khác không thấy; Take note, Mẫu của tôi đi theo tài
+// khoản; bài Storyline, mục ngoài app vào "Của tôi".
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc */
 import { readFileSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
@@ -10,69 +9,56 @@ import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 
 const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
-const ACADEMIC = 'hocvu@thu.local';
 
-/** Đăng nhập, về trang chủ với nơi lưu là "Của tôi". */
+/** Đăng nhập, mở Thư viện ở tab "Của tôi". */
 async function home(page: Page, email: string) {
   await loginPage(page, email);
   await page.goto('about:blank'); // nạp lại app: đọc đúng tài khoản và danh sách mới
-  await page.goto('/#/soan');
-  await expect(page.getByTestId('where')).toHaveValue('account');
+  await page.goto('/#/kho/cua-toi');
+  await expect(page.getByTestId('lib-create')).toBeVisible();
 }
 
-const item = (page: Page, title: string) =>
-  page.getByTestId('course-item').filter({ hasText: title });
+const item = (page: Page, title: string) => page.getByTestId('kho-item').filter({ hasText: title });
 const uid = () => Math.random().toString(36).slice(2, 8);
+async function act(page: Page, title: string, id: string) {
+  await item(page, title).getByTestId('more').click();
+  await page.getByTestId(`lib-act-${id}`).click();
+}
+const confirm = (page: Page, name: string) =>
+  page.getByRole('alertdialog').getByRole('button', { name, exact: true }).click();
 
-test('Trình duyệt ở "Của tôi": bài khóa trong trình soạn, API từ chối sửa; Rút lại sửa lại được', async ({
+test('Tạo bài app; mở khóa thì bài khóa nội dung, đồng nghiệp thấy; khóa lại thì sửa tiếp', async ({
   page,
 }) => {
-  const s = await freshSchool();
-  await home(page, s.teacher.email);
-  const title = `Bài sẽ trình ${uid()}`;
+  const a = await freshSchool();
+  const b = await freshSchool();
+  await home(page, a.teacher.email);
+  const title = `Bài sẽ chia sẻ ${uid()}`;
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-course').click();
   await page.getByLabel('Tên course mới').fill(title);
-  await page.getByRole('button', { name: 'Tạo course' }).click();
+  await page.getByRole('button', { name: 'Tạo và mở trình soạn' }).click();
   await expect(page.getByTestId('topbar')).toBeVisible();
   const id = decodeURIComponent(/#\/c\/(.+)$/.exec(page.url())![1]);
   await page.getByRole('button', { name: 'Về danh sách course' }).click();
-  await expect(item(page, title)).toContainText('Đang soạn');
-  await item(page, title).getByRole('button', { name: 'Trình duyệt', exact: true }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Trình duyệt' }).click();
-  await expect(item(page, title)).toContainText('Chờ duyệt');
-  await expect(item(page, title).getByRole('button', { name: 'Đổi tên' })).toBeDisabled();
-  // Mở: trình soạn khóa.
-  await item(page, title)
-    .getByRole('button', { name: new RegExp(title) })
-    .click();
-  await expect(page.getByTestId('topbar')).toBeVisible();
-  expect(
-    await page.evaluate(() =>
-      (window as any).__sc.store.edit('Sửa lén', (d: any) => {
-        d.title = 'Sửa lén';
-      }),
-    ),
-  ).toBe(false);
-  const gv = await as(s.teacher.email);
-  const got = await gv.get(`/lib/courses/${id}`);
-  expect(got.course.status).toBe('done');
-  expect(
-    await gv.status('PUT', `/lib/courses/${id}`, {
-      client: 'x',
-      course: { ...got.course, title: 'Sửa lén' },
-    }),
-  ).toBe(409);
-  await page.getByRole('button', { name: 'Về danh sách course' }).click();
-  await item(page, title).getByRole('button', { name: 'Rút lại' }).click();
-  await expect(item(page, title)).toContainText('Đang soạn');
+  const lock = item(page, title).getByTestId('lib-lock');
+  await expect(lock).toHaveAttribute('data-state', 'lock');
+  await lock.click();
+  await confirm(page, 'Chia sẻ');
+  await expect(lock).toHaveAttribute('data-state', 'unlock');
+  const gv = await as(a.teacher.email);
+  expect((await gv.get(`/lib/courses/${id}`)).course.status).toBe('done');
+  const gvB = await as(b.teacher.email);
+  expect(await gvB.status('GET', `/lib/courses/${id}`)).toBe(200);
+  await lock.click();
+  await expect(lock).toHaveAttribute('data-state', 'lock');
   expect((await gv.get(`/lib/courses/${id}`)).course.status).toBe('draft');
+  expect(await gvB.status('GET', `/lib/courses/${id}`)).toBe(404);
   await gv.dispose();
+  await gvB.dispose();
 });
 
-test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình lại → Duyệt → giáo viên trường khác Dạy được; chủ bài Bản mới', async ({
-  page,
-}) => {
-  // Màn Chờ duyệt gọi `/lib/running` đọc mọi trường: chậm khi dữ liệu e2e đã phình (nhiều trường).
-  test.slow();
+test('bài chia sẻ: người khác Xem và Nhân bản; chủ bài "Bản mới"', async ({ page }) => {
   const a = await freshSchool();
   const b = await freshSchool();
   const title = `Zoo animals ${uid()}`;
@@ -82,64 +68,63 @@ test('Học vụ Đề nghị sửa (ghi chú) → giáo viên sửa, Trình l�
     client: 'e2e',
     course: { ...SAMPLE, id, title, status: 'draft', doneAt: null },
   });
-  await gv.post(`/lib/items/${id}/submit`, { client: 'e2e' });
-  // Học vụ: màn Chờ duyệt.
-  await loginPage(page, ACADEMIC);
-  await page.goto('/#/cho-duyet');
-  await page.getByTestId('queue-item').filter({ hasText: title }).click();
-  const detail = page.getByTestId('queue-detail');
-  await expect(detail).toContainText(title);
-  await detail.getByTestId('review-fix').check();
-  await expect(page.getByText('Đề nghị sửa cần ghi chú cho người soạn.')).toBeVisible();
-  await expect(detail.getByTestId('review-confirm')).toBeDisabled();
-  await page.getByTestId('review-note').fill('Thêm phụ đề cho video');
-  await detail.getByTestId('review-confirm').click();
-  await expect(page.getByTestId('queue-item').filter({ hasText: title })).toHaveCount(0);
-  // Giáo viên thấy ghi chú, Trình lại.
-  await page.context().clearCookies();
-  await home(page, a.teacher.email);
-  await expect(item(page, title)).toContainText('Đề nghị sửa');
-  await expect(item(page, title)).toContainText('Thêm phụ đề cho video');
-  await item(page, title).getByRole('button', { name: 'Trình lại' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Trình duyệt' }).click();
-  await expect(item(page, title)).toContainText('Chờ duyệt');
-  // Học vụ duyệt.
-  await page.context().clearCookies();
-  await loginPage(page, ACADEMIC);
-  await page.goto('/#/cho-duyet');
-  await page.reload();
-  await page.getByTestId('queue-item').filter({ hasText: title }).click();
-  await page.getByTestId('review-approve').check();
-  await page.getByTestId('review-confirm').click();
-  await expect(page.getByTestId('queue-item').filter({ hasText: title })).toHaveCount(0);
-  // Giáo viên trường B: thấy trong thư viện chung, Dạy được, không có Bản mới.
-  await page.context().clearCookies();
+  await gv.post(`/lib/items/${id}/share`, { shared: true, client: 'e2e' });
+  await gv.dispose();
   await home(page, b.teacher.email);
-  await page.getByTestId('go-kho').click();
-  const row = page.getByTestId('kho-item').filter({ hasText: title });
-  await expect(row).toBeVisible();
-  await expect(row.getByRole('button', { name: 'Bản mới' })).toHaveCount(0);
-  // Phiên 47: bài của người khác là "Xem" (mở trình chiếu), bài của mình là "Dạy".
-  await row.getByRole('button', { name: 'Xem' }).click();
-  await expect(page.getByTestId('player')).toBeVisible();
-  // Chủ bài tạo Bản mới từ thư viện chung.
+  await page.goto('/#/kho');
+  await page.getByTestId('lib-search').fill(title);
+  await item(page, title).getByTestId('kho-view').click();
+  await expect(page.getByTestId('lib-drawer')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await item(page, title).getByTestId('more').click();
+  await expect(page.getByTestId('lib-act-clone')).toBeVisible();
+  await expect(page.getByTestId('lib-act-rev')).toHaveCount(0);
   await page.context().clearCookies();
   await home(page, a.teacher.email);
-  await page.goto('/#/kho');
-  const own = page.getByTestId('kho-item').filter({ hasText: title });
-  await own.getByTestId('more').click();
-  await own.getByRole('button', { name: 'Bản mới' }).click();
+  await act(page, title, 'rev');
   await expect(page.getByTestId('topbar')).toBeVisible();
   const c = await page.evaluate(() => (window as any).__sc.store.getState().course);
   expect(c).toMatchObject({ rev: 2, from: id, status: 'draft', title });
-  await gv.dispose();
 });
 
-test('"Của tôi" của người khác không thấy: bài chưa duyệt không có ở thư viện chung', async ({
+test('tag và set: gắn tag, bấm tag để lọc, thêm mục con, thẻ có ký hiệu set; Thùng rác', async ({
   page,
 }) => {
-  // Màn Chờ duyệt gọi `/lib/running` đọc mọi trường: chậm khi dữ liệu e2e đã phình (nhiều trường).
-  test.slow();
+  const s = await freshSchool();
+  const parent = `Cha ${uid()}`;
+  const child = `Con ${uid()}`;
+  const gv = await as(s.teacher.email);
+  for (const title of [parent, child])
+    await gv.post('/lib/items', { kind: 'link', title, url: 'https://example.com/a' });
+  await gv.dispose();
+  await home(page, s.teacher.email);
+  await act(page, parent, 'tags');
+  const dlg = page.getByTestId('lib-tags');
+  await dlg.getByLabel('Tag mới').fill('Animals');
+  await dlg.getByRole('button', { name: 'Thêm', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Xong' }).click();
+  await item(page, parent).getByTestId('lib-tag').filter({ hasText: '#animals' }).click();
+  await expect(page.getByTestId('lib-filter')).toContainText('#animals');
+  await expect(page.getByTestId('kho-item')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Bỏ lọc', exact: true }).click();
+  await act(page, parent, 'child');
+  const pick = page.getByTestId('lib-set-picker');
+  await pick.getByTestId('lib-set-choice').filter({ hasText: child }).click();
+  await pick.getByRole('button', { name: 'Xong' }).click();
+  await expect(item(page, parent).filter({ has: page.getByTestId('lib-setmark') })).toContainText(
+    'Set 1',
+  );
+  await expect(item(page, child).getByTestId('lib-card-parent')).toContainText(parent);
+  await act(page, child, 'delete');
+  await confirm(page, 'Xóa');
+  await page.getByRole('button', { name: /Thùng rác \(1\)/ }).click();
+  await page.getByTestId('trash-item').getByRole('button', { name: 'Khôi phục' }).click();
+  await expect(item(page, child).getByTestId('lib-card-parent')).toContainText(parent);
+});
+
+test('"Của tôi" của người khác không thấy: mục đang khóa không có ở thư viện chung', async ({
+  page,
+}) => {
   const a = await freshSchool();
   const b = await freshSchool();
   const title = `Nháp riêng ${uid()}`;
@@ -171,23 +156,23 @@ const STORY_ZIP = Buffer.from(
   }),
 );
 
-test('bài Storyline: tải zip mẫu → vào "Của tôi", Dạy mở đúng story.html (script chạy trong khung riêng)', async ({
+test('bài Storyline: tải zip mẫu → vào "Của tôi", xem thử mở đúng story.html (khung riêng)', async ({
   page,
 }) => {
   const s = await freshSchool();
   await home(page, s.teacher.email);
-  await page.goto('/#/kho');
   await page.getByTestId('sl-file').setInputFiles({
     name: 'Bai Storyline mau.zip',
     mimeType: 'application/zip',
     buffer: STORY_ZIP,
   });
-  await expect(page.getByText(/Đã thêm bài Storyline "Bai Storyline mau"/)).toBeVisible();
-  await page.goto('/#/soan');
-  const row = page.getByTestId('my-item').filter({ hasText: 'Bai Storyline mau' });
-  await expect(row).toContainText('Storyline');
-  await expect(row).toContainText('Đang soạn');
-  await row.getByRole('button', { name: /Bai Storyline mau/ }).click();
+  await expect(page.getByText(/Đã thêm "Bai Storyline mau"/)).toBeVisible();
+  const card = item(page, 'Bai Storyline mau');
+  await expect(card).toHaveAttribute('data-kind', 'storyline');
+  const gv = await as(s.teacher.email);
+  const id = ((await gv.get('/lib/mine')) as any[]).find((x) => x.kind === 'storyline').id;
+  await gv.dispose();
+  await page.goto(`/#/sl/${id}`);
   const frame = page.frameLocator('[data-testid="sl-frame"]');
   await expect(frame.locator('#t')).toHaveText('Xin chào Storyline · đã chạy');
   expect(await page.getByTestId('sl-frame').getAttribute('src')).toMatch(
@@ -196,14 +181,11 @@ test('bài Storyline: tải zip mẫu → vào "Của tôi", Dạy mở đúng s
   expect(await page.getByTestId('sl-frame').getAttribute('sandbox')).not.toContain(
     'allow-same-origin',
   );
-  await page.getByRole('button', { name: 'Thoát bài Storyline' }).click();
-  await expect(page.getByTestId('my-files')).toBeVisible();
 });
 
 test('zip thiếu tệp khởi chạy báo lỗi rõ, không thêm bài', async ({ page }) => {
   const s = await freshSchool();
   await home(page, s.teacher.email);
-  await page.goto('/#/kho');
   await page.getByTestId('sl-file').setInputFiles({
     name: 'thieu.zip',
     mimeType: 'application/zip',
@@ -223,20 +205,35 @@ test('zip thiếu tệp khởi chạy báo lỗi rõ, không thêm bài', async 
   await gv.dispose();
 });
 
-test('thêm link vào "Của tôi" bằng giao diện; Trình duyệt; Rút lại', async ({ page }) => {
+test('"+ Tạo mới": thêm link, thêm ảnh; mục mới đang khóa', async ({ page }) => {
   const s = await freshSchool();
   await home(page, s.teacher.email);
-  await page.getByRole('button', { name: 'Thêm link' }).click();
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-link').click();
   const dlg = page.getByRole('alertdialog');
   await dlg.getByLabel('Tên').fill('Wordwall: Family');
   await dlg.getByLabel('Link (https://…)').fill('https://wordwall.net/vi/resource/1');
   await dlg.getByRole('button', { name: 'Thêm' }).click();
-  const row = page.getByTestId('my-item').filter({ hasText: 'Wordwall: Family' });
-  await expect(row).toContainText('Link');
-  await row.getByRole('button', { name: 'Trình duyệt' }).click();
-  await expect(row).toContainText('Chờ duyệt');
-  await row.getByRole('button', { name: 'Rút lại' }).click();
-  await expect(row).toContainText('Đang soạn');
+  const row = item(page, 'Wordwall: Family');
+  await expect(row).toHaveAttribute('data-kind', 'link');
+  await expect(row.getByTestId('lib-lock')).toHaveAttribute('data-state', 'lock');
+  await page.getByTestId('lib-file').setInputFiles({
+    name: 'the-con-vat.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await expect(item(page, 'the-con-vat')).toHaveAttribute('data-kind', 'image');
+});
+
+test('☰ cạnh tên tài khoản mở "Course trên máy"', async ({ page }) => {
+  const s = await freshSchool();
+  await home(page, s.teacher.email);
+  await page.getByTestId('account-menu').click();
+  await page.getByTestId('menu-local').click();
+  await expect(page.getByTestId('home')).toContainText('Course trên máy');
 });
 
 test('Take note theo tài khoản: tài khoản khác (kể cả Vận hành) không đọc được', async ({

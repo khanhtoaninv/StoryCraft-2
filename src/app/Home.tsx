@@ -1,9 +1,9 @@
-// Danh sách course (SPEC §11.1): tạo mới, mở, nhân bản, đổi tên, xóa (có hỏi), nhập / xuất JSON.
+// Danh sách course trên máy (SPEC §11.1): tạo mới, mở, nhân bản, đổi tên, xóa (có hỏi), nhập / xuất JSON. Bài
+// của tài khoản nằm ở Thư viện, tab "Của tôi".
 import { useEffect, useRef, useState } from 'react';
 import { newCourse, RATIOS } from '../core/courseOps';
 import { newId } from '../core/ids';
 import { inlineAssets } from '../core/assetUrl';
-import { STATUS_NAME } from '../core/serverLib';
 import { downloadText, exportCourseJson, importCourseJson, safeFilename } from '../core/io';
 import { TRASH_DAYS, type CourseMeta } from '../core/storage';
 import type { Ratio } from '../core/types';
@@ -16,7 +16,6 @@ import { AccountBar } from './AccountBar';
 import { useAccount } from './accountState';
 import {
   backendReady,
-  canAuthor,
   newCourseRev,
   setCourseStatus,
   setWhere,
@@ -25,7 +24,6 @@ import {
   whereNow,
 } from './ctx';
 import { addDemo, seedDemo } from './demo';
-import { MyFiles } from './MyFiles';
 import './home.css';
 
 export function Home({
@@ -47,12 +45,9 @@ export function Home({
   const file = useRef<HTMLInputElement>(null);
   const [trash, setTrash] = useState<(CourseMeta & { left: number })[]>([]);
   const [listError, setListError] = useState<string | null>(null);
-  // Nơi lưu (mốc 12 đợt 2): đăng nhập (giáo viên) thì "Của tôi" trên máy chủ, đi theo tài khoản qua các
-  // trường; "Trên máy này" như trước.
+  // Trang này luôn là bài trên máy.
   const where = useWhere();
   const account = useAccount();
-  const whereKey = where.kind === 'account' ? 'account' : 'local';
-  const onServer = where.kind === 'account';
   const refresh = () => {
     void storage.listTrash().then(
       (rows) => {
@@ -80,16 +75,19 @@ export function Home({
     );
   };
   useEffect(() => {
-    // Lần đầu mở app trên máy: nạp sẵn course thử nghiệm (chỉ bài trên máy). Khi chạy kiểm tự động
-    // (trình duyệt do WebDriver điều khiển) thì bỏ qua để danh sách course bắt đầu rỗng.
     void backendReady.then(() => {
+      // Mở "Course trên máy" thì nơi lưu là máy này; đổi xong hiệu ứng chạy lại.
+      if (location.hash.startsWith('#/soan') && whereNow().kind !== 'local')
+        return void setWhere('local');
+      // Lần đầu mở app trên máy: nạp sẵn course thử nghiệm. Khi chạy kiểm tự động (trình duyệt do WebDriver
+      // điều khiển) thì bỏ qua để danh sách course bắt đầu rỗng.
       const first =
         navigator.webdriver || whereNow().kind !== 'local'
           ? Promise.resolve(false)
           : seedDemo(storage);
       void first.catch(() => false).then(refresh);
     });
-  }, [whereKey]);
+  }, [where.kind]);
 
   /** Lỗi ghi (máy chủ không trả lời…): báo, không đổi gì. */
   const tryRun = async (fn: () => Promise<void>) => {
@@ -140,32 +138,21 @@ export function Home({
     await storage.trash(m.id);
     void refresh();
   };
-  /**
-   * Trên máy: Hoàn thành (SPEC §11.3) khóa bài, dạy được ngay. Tài khoản (bản 3.0): Trình duyệt, bài khóa
-   * chờ Học vụ duyệt vào thư viện chung; vẫn dạy được ở lớp mình.
-   */
+  /** Hoàn thành (SPEC §11.3) khóa bài, dạy được ngay. */
   const finish = async (m: CourseMeta) => {
-    const r = await confirmDialog(
-      onServer
-        ? {
-            title: `Trình duyệt "${m.title}"?`,
-            body: 'Bài bị khóa trong lúc chờ Học vụ duyệt; vẫn dạy được ở lớp của bạn. Muốn sửa tiếp thì "Rút lại".',
-            confirmLabel: 'Trình duyệt',
-          }
-        : {
-            title: `Hoàn thành "${m.title}"?`,
-            body: 'Bài bị khóa (không sửa, không hoàn tác), dạy được ngay. Sửa tiếp thì "Mở khóa" hoặc "Bản mới".',
-            confirmLabel: 'Hoàn thành',
-          },
-    );
+    const r = await confirmDialog({
+      title: `Hoàn thành "${m.title}"?`,
+      body: 'Bài bị khóa (không sửa, không hoàn tác), dạy được ngay. Sửa tiếp thì "Mở khóa" hoặc "Bản mới".',
+      confirmLabel: 'Hoàn thành',
+    });
     if (!r.ok) return;
     await setCourseStatus(m.id, 'done');
-    toast(onServer ? `Đã trình duyệt "${m.title}".` : `"${m.title}" đã Hoàn thành.`);
+    toast(`"${m.title}" đã Hoàn thành.`);
     void refresh();
   };
   const unlock = async (m: CourseMeta) => {
     await setCourseStatus(m.id, 'draft');
-    toast(onServer ? `Đã rút lại "${m.title}".` : `"${m.title}" đã về Nháp.`);
+    toast(`"${m.title}" đã về Nháp.`);
     void refresh();
   };
   const newRev = async (m: CourseMeta) => {
@@ -310,38 +297,17 @@ export function Home({
         </section>
         <section aria-label="Danh sách course">
           <div className="home__listhead">
-            <h2 className="home__h">{onServer ? 'Của tôi' : 'Course của tôi'}</h2>
-            {onServer && (
+            <h2 className="home__h">
+              {account.status === 'in' ? 'Course trên máy' : 'Course của tôi'}
+            </h2>
+            {account.status === 'in' && (
               <span className="home__links">
                 <a className="ui-btn ui-btn--line" href="#/kho" data-testid="go-kho">
                   Thư viện
                 </a>
-                <a className="ui-btn ui-btn--line" href="#/giao-trinh" data-testid="go-gt">
-                  Giáo trình
-                </a>
               </span>
             )}
-            {account.status === 'in' && canAuthor(account.me) && (
-              <label className="home__where">
-                <span>Nơi lưu</span>
-                <select
-                  className="ui-input"
-                  aria-label="Nơi lưu"
-                  data-testid="where"
-                  value={whereKey}
-                  onChange={(e) => setWhere(e.target.value)}
-                >
-                  <option value="account">Của tôi (tài khoản)</option>
-                  <option value="local">Trên máy này</option>
-                </select>
-              </label>
-            )}
           </div>
-          {where.kind === 'account' && where.offline && (
-            <p className="empty" role="status">
-              Mất mạng: chỉ mở được bài đang soạn dở trên máy này.
-            </p>
-          )}
           {listError && (
             <p className="empty" role="alert">
               {listError}
@@ -357,20 +323,9 @@ export function Home({
                 <button type="button" className="home__open" onClick={() => onOpen(m.id)}>
                   <b>{m.title}</b>
                   <span>
-                    {m.ratio} · bản {m.rev} ·{' '}
-                    {m.libStatus
-                      ? STATUS_NAME[m.libStatus]
-                      : m.status === 'done'
-                        ? 'Hoàn thành'
-                        : 'Nháp'}{' '}
-                    · {m.ownerName ? `${m.ownerName} · ` : ''}
+                    {m.ratio} · bản {m.rev} · {m.status === 'done' ? 'Hoàn thành' : 'Nháp'} ·{' '}
                     {new Date(m.updatedAt).toLocaleString('vi-VN')}
                   </span>
-                  {m.libStatus === 'needs_fix' && m.reviewNote && (
-                    <span className="home__note" data-testid="review-note">
-                      Học vụ: "{m.reviewNote}"
-                    </span>
-                  )}
                 </button>
                 <button
                   type="button"
@@ -380,34 +335,7 @@ export function Home({
                 >
                   Dạy
                 </button>
-                {onServer && m.libStatus === 'pending' ? (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    title="Thôi chờ duyệt, về Của tôi để sửa"
-                    onClick={() => void tryRun(() => unlock(m))}
-                  >
-                    Rút lại
-                  </button>
-                ) : onServer && m.libStatus === 'approved' ? (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    title={`Tạo bản ${m.rev + 1} từ bài này để sửa; duyệt xong thì thay bản đang ở thư viện`}
-                    onClick={() => void tryRun(() => newRev(m))}
-                  >
-                    Bản mới
-                  </button>
-                ) : onServer ? (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    title="Gửi Học vụ duyệt vào thư viện chung"
-                    onClick={() => void tryRun(() => finish(m))}
-                  >
-                    {m.libStatus === 'needs_fix' ? 'Trình lại' : 'Trình duyệt'}
-                  </button>
-                ) : m.status === 'done' ? (
+                {m.status === 'done' ? (
                   <>
                     <button
                       type="button"
@@ -472,7 +400,6 @@ export function Home({
             ))}
           </ul>
         </section>
-        {onServer && <MyFiles />}
         {trash.length > 0 && (
           <section aria-label="Thùng rác" data-testid="course-trash">
             <h2 className="home__h">Thùng rác ({trash.length})</h2>

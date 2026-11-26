@@ -51,13 +51,14 @@ export function UseForSession({
       s.status === 'live',
   );
   const use = async (seid: string) => {
-    const r = await api('POST', `/schools/${cls!.sid}/classes/${cls!.id}/sessions/${seid}/items`, {
-      kind: item.kind,
-      ref: item.ref,
-      title: item.title,
-    });
+    const r = await api<{ added?: number }>(
+      'POST',
+      `/schools/${cls!.sid}/classes/${cls!.id}/sessions/${seid}/items`,
+      { kind: item.kind, ref: item.ref, title: item.title },
+    );
     if (!r.ok) return toast(r.message, 'error');
-    toast(`Đã gắn "${item.title}" vào buổi của lớp ${cls!.name}.`);
+    const more = r.data.added ? ` cùng ${r.data.added} mục con của set` : '';
+    toast(`Đã gắn "${item.title}"${more} vào buổi của lớp ${cls!.name}.`);
     onClose();
   };
   return (

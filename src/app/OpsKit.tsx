@@ -385,7 +385,20 @@ export function Drawer({
 /**
  * Menu "⋯" gom thao tác phụ để thẻ và hàng không tràn nút. Đóng khi chọn một mục, bấm ra ngoài hoặc Esc.
  */
-export function MoreMenu({ label, children }: { label: string; children: ReactNode }) {
+export function MoreMenu({
+  label,
+  children,
+  text,
+  testId = 'more',
+  icon = 'more',
+}: {
+  label: string;
+  children: ReactNode;
+  /** Có thì là nút chữ (nút chính, ví dụ "+ Tạo mới") thay icon "⋯". */
+  text?: ReactNode;
+  testId?: string;
+  icon?: 'more' | 'menu';
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -405,15 +418,15 @@ export function MoreMenu({ label, children }: { label: string; children: ReactNo
     <span className="ops-more" ref={box}>
       <button
         type="button"
-        className="ui-btn ui-btn--line"
+        className={text ? 'ui-btn ui-btn--primary' : 'ui-btn ui-btn--line'}
         aria-label={label}
         title={label}
         aria-haspopup="true"
         aria-expanded={open}
-        data-testid="more"
+        data-testid={testId}
         onClick={() => setOpen(!open)}
       >
-        <Icon name="more" />
+        {text ?? <Icon name={icon} />}
       </button>
       {open && (
         <div

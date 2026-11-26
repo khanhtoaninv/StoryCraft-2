@@ -22,7 +22,8 @@ test('Admin: bảng có vai, trạng thái, đăng nhập cuối; bấm hàng m�
   await expect(page.getByTestId('sys-person-drawer').getByRole('checkbox').first()).toBeVisible();
 });
 
-test('Duyệt bài: xem trước tự hiện; đề nghị sửa phải có ghi chú', async ({ page }) => {
+// Luồng duyệt tạm bỏ: màn Duyệt bài đang tắt.
+test.skip('Duyệt bài: xem trước tự hiện; đề nghị sửa phải có ghi chú', async ({ page }) => {
   const s = await freshSchool();
   const gv = await as(s.teacher.email);
   const id = `c_ui_q_${Math.random().toString(36).slice(2, 8)}`;

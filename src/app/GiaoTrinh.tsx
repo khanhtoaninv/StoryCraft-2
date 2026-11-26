@@ -27,7 +27,7 @@ import { Shell } from './AccountShell';
 import { libApi } from './ctx';
 import { NeedSchool, teach, viewItem } from './KhoBai';
 import { CurriculumTree, parseSel, selText, type GtSel } from './CurriculumTree';
-import { kindOfFile, uploadFileItem } from './MyFiles';
+import { FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { resourceHash } from './resourceActions';
 import { Badge } from './OpsKit';
 
@@ -294,7 +294,7 @@ export function GiaoTrinh() {
   const uploadOwn = (ui: number, li: number, file: File) =>
     run(async () => {
       const kind = kindOfFile(file);
-      if (!kind) throw new Error('Chỉ nhận PDF, video, audio, HTML.');
+      if (!kind) throw new Error(FILE_MSG);
       toast(`Đang tải "${file.name}"…`);
       const it = await uploadFileItem(lib, file, kind, 'curriculum');
       setLessonSet(ui, li, [...setOf(ui, li), { ref: it.originId, kind: 'own' }]);
