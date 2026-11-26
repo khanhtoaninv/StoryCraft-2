@@ -1,5 +1,13 @@
 /* Màn tài khoản, quản trị trường, lớp của tôi, in thẻ (mốc 11). Hệ Soft Mono: khối nổi trên nền xám,
    chỉ dùng token UI (SPEC §9, skill storycraft-soft-mono). */
+/* `base.css` khóa cuộn cả trang cho trình soạn; màn vận hành dài theo nội dung nên mở lại (0.12.49). Đang
+   mở ngăn bên hoặc hộp thoại thì khóa để nền không trôi theo. */
+body:has(.acc) {
+  overflow: auto;
+}
+body:has(.acc):has([aria-modal='true']) {
+  overflow: hidden;
+}
 .acc {
   display: flex;
   flex-direction: column;

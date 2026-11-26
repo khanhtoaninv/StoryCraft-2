@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt sửa 0.12.49: lăn chuột không xuống được cuối trang (phiên 50, 26/11/2026; người dùng báo, lệnh "code"; ĐÃ CODE, CHƯA CHẠY TEST)
+
+- Nguyên nhân: `base.css` đặt `body { overflow: hidden }` cho trình soạn; khung `.acc` (mọi màn vận hành) và `.learn` (màn học sinh) không có vùng cuộn riêng. Có từ mốc 11. Đã tái hiện trên dữ liệu demo, cửa sổ 1280×520, ở `0.12.48` (màn vận hành; màn học sinh suy từ mã).
+- Sửa: `account.css` mở lại cuộn cho `body:has(.acc)`; `learn.css` cho `body:has(.learn)`. Trình soạn và trang đầu không đổi.
+- Tự quyết: đang mở ngăn bên hoặc hộp thoại (`aria-modal`) ở màn vận hành thì khóa cuộn trang, để nền không trôi theo.
+- Test mới `e2e/m12-cuon-trang.spec.ts` (lăn chuột thật; test cũ không bắt được vì Playwright tự cuộn bằng mã). Chưa chạy.
+- Đã chạy kiểm kiểu, eslint, định dạng: sạch.
+
 ## Đợt bù 0.12.48: sửa lỗi sau chạy test 0.12.47 (phiên 50, 26/11/2026; lệnh "code đợt bù 0.12.48"; ĐÃ CODE, CHƯA CHẠY TEST)
 
 - Lỗi app: `src/main.tsx` chỉ mở màn thử máy chủ với `#/thu` và `#/thu/…`; tải lại `#/thu-vien/<id>` giờ ra Chi tiết tài nguyên.
@@ -2804,3 +2812,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 · `0.12.47` · gộp `main` cục bộ theo lệnh người dùng, khi trình duyệt còn 8 ca đỏ (đợt bù `0.12.48` chưa làm); chưa đẩy.
 
 - 26/11/2026 (phiên 50) `0.12.48` · đợt bù: sửa tải lại `#/thu-vien/<id>` ra màn thử máy chủ; sửa 2 ca test mới sai; `libUsage` giảm còn một truy vấn cho trường không dùng mục. Chưa chạy test.
+- 26/11/2026 (phiên 50) `0.12.49` · sửa lỗi lăn chuột không xuống được cuối trang ở màn vận hành và màn học sinh (`base.css` khóa cuộn trang); thêm `m12-cuon-trang.spec.ts`. Chưa chạy test.
