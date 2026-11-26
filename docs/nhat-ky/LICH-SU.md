@@ -2858,3 +2858,4 @@ Nguồn: bản phác 23 màn (canvas https://claude.ai/artifact/MG5ubEnTPUc9AwXk
 - 26/11/2026 (phiên 50) `0.12.49` · duyệt kế hoạch Lịch dạy và Trang buổi (cả 4 đề xuất); không đổi mã.
 - 26/11/2026 (phiên 50) `0.12.50` · Lịch dạy và Trang buổi (đợt A–C): menu, lịch tuần / tháng, Trang buổi bốn tab, Lesson Plan, điểm trên lớp và bài về nhà, báo cáo hai phần, gộp Sau buổi. Chưa chạy test.
 - 26/11/2026 (phiên 50) `0.12.50` · thêm quy ước ba mức test vào `CLAUDE.md`; không đổi mã.
+- 26/11/2026 (phiên 50) `0.12.50` · gộp `main` cục bộ theo lệnh, khi test mức 2 chưa xong (đơn vị 811/814, máy chủ 140/140, trình duyệt đang chạy); chưa đẩy.
