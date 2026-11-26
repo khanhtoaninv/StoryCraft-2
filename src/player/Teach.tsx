@@ -12,6 +12,7 @@ export function Teach({
   notes,
   events,
   onExit,
+  embedded,
 }: {
   id: string;
   storage: CourseStorage;
@@ -19,6 +20,8 @@ export function Teach({
   /** Nơi ghi sự kiện học tập (mốc 8). Không truyền thì buổi dạy không ghi sự kiện. */
   events?: EventSink;
   onExit: () => void;
+  /** Nhúng trong màn buổi: nút dưới chỉ bật / tắt toàn màn hình, không kết thúc việc ghi sự kiện. */
+  embedded?: boolean;
 }) {
   const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,17 +62,25 @@ export function Teach({
     };
   }, [log]);
 
+  const [full, setFull] = useState(() => !!document.fullscreenElement);
   const exit = useCallback(() => {
+    if (embedded) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+      else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+      onExit();
+      return;
+    }
     void log?.close('user');
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     onExit();
-  }, [onExit, log]);
+  }, [onExit, log, embedded]);
 
   // Rời toàn màn hình (Esc) thì thoát chế độ Dạy.
   useEffect(() => {
     let was = !!document.fullscreenElement;
     const onChange = () => {
       const now = !!document.fullscreenElement;
+      setFull(now);
       if (was && !now) onExit();
       was = now;
     };
@@ -88,5 +99,14 @@ export function Teach({
     );
   }
   if (!course || (events && !log)) return <div className="loading">Đang mở course…</div>;
-  return <Player course={course} mode="teach" onExit={exit} notes={notes} log={log ?? undefined} />;
+  return (
+    <Player
+      course={course}
+      mode="teach"
+      onExit={exit}
+      exitLabel={embedded ? (full ? 'Thoát toàn màn hình' : 'Toàn màn hình') : undefined}
+      notes={notes}
+      log={log ?? undefined}
+    />
+  );
 }

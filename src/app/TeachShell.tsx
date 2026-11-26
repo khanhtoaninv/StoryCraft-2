@@ -45,6 +45,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const [cur, setCur] = useState(0);
   const [joined, setJoined] = useState(0);
   const [bar, setBar] = useState(true);
+  const [codeOpen, setCodeOpen] = useState(true);
   const [info, setInfo] = useState<ItemInfo | null>(null);
   useEffect(() => {
     void api<Journey>('GET', `/schools/${sid}/classes/${cid}/journey`).then((r) => {
@@ -132,6 +133,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             notes={notes}
             events={eventSink}
             onExit={() => setBar(true)}
+            embedded
           />
         )}
         {item && item.kind !== 'lesson' && viewUrl && (
@@ -140,14 +142,29 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
         {item && item.kind !== 'lesson' && !viewUrl && <div className="loading">Đang mở…</div>}
       </div>
       {code && (
-        <div className="teach-shell__code" data-testid="shell-code">
-          <Qr text={sessionLink(location.origin, code)} width={84} testId="session-qr" />
+        <div
+          className={codeOpen ? 'teach-shell__code' : 'teach-shell__code teach-shell__code--min'}
+          data-testid="shell-code"
+        >
+          {codeOpen && (
+            <Qr text={sessionLink(location.origin, code)} width={84} testId="session-qr" />
+          )}
           <span>
             Mã buổi
             <b className="acc-code" data-testid="session-code">
               {code}
             </b>
+            <small data-testid="code-joined">Đã vào {joined}</small>
           </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => setCodeOpen(!codeOpen)}
+            aria-expanded={codeOpen}
+            data-testid="code-toggle"
+          >
+            {codeOpen ? 'Thu nhỏ' : 'Hiện QR'}
+          </button>
         </div>
       )}
       <nav className={bar ? 'teach-bar' : 'teach-bar teach-bar--min'} data-testid="teach-bar">

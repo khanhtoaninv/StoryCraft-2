@@ -83,6 +83,7 @@ export function Player({
   startSlideId,
   mode,
   onExit,
+  exitLabel,
   notes,
   log,
 }: {
@@ -90,6 +91,8 @@ export function Player({
   startSlideId?: string | null;
   mode: 'preview' | 'teach';
   onExit: () => void;
+  /** Nhãn nút thoát ở thanh dưới (màn buổi nhúng trình dạy đổi nhãn theo toàn màn hình). */
+  exitLabel?: string;
   /** Kho Take note và tài khoản hiện hành (SPEC §6.12). */
   notes: NoteBox;
   /** Nhật ký sự kiện học tập của buổi dạy (mốc 8); chỉ chế độ Dạy truyền. */
@@ -1136,7 +1139,7 @@ export function Player({
           </span>
         ))}
         <button type="button" className="ui-btn" onClick={onExit}>
-          {mode === 'preview' ? 'Thoát (Esc)' : 'Thoát'}
+          {exitLabel ?? (mode === 'preview' ? 'Thoát (Esc)' : 'Thoát')}
         </button>
       </div>
     </div>
