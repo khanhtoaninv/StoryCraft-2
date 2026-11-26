@@ -219,6 +219,34 @@ export const ROUTES: RouteDef[] = [
     'session.teach',
   ),
   d(
+    'sessionLessonAdd',
+    'POST',
+    '/schools/:sid/classes/:cid/sessions/:seid/lesson-links',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionLessonRemove',
+    'DELETE',
+    '/schools/:sid/classes/:cid/sessions/:seid/lesson-links/:cuid/:lid',
+    'school',
+    'session.teach',
+  ),
+  d(
+    'sessionInfoRefs',
+    'GET',
+    '/schools/:sid/classes/:cid/sessions/:seid/info-refs',
+    'school',
+    'class.log',
+  ),
+  d(
+    'sessionInfoRefsPut',
+    'PUT',
+    '/schools/:sid/classes/:cid/sessions/:seid/info-refs',
+    'school',
+    'session.teach',
+  ),
+  d(
     'sessionPrepGet',
     'GET',
     '/schools/:sid/classes/:cid/sessions/:seid/prep',
@@ -359,6 +387,7 @@ export const ROUTES: RouteDef[] = [
   d('curriculumDelete', 'DELETE', '/curricula/:cuid', 'lib', 'curriculum.edit'),
   // Bản 3.2 đợt 3: lớp đang dùng giáo trình (mọi trường; chỉ tên lớp, số buổi).
   d('curriculumClasses', 'GET', '/curricula/:cuid/classes', 'lib', 'library.manage'),
+  d('curriculumUse', 'GET', '/curricula/:cuid/use', 'lib', 'curriculum.edit'),
   // "Của lớp" (SPEC §11.6): tệp, link riêng của lớp; giáo viên lớp (L, B) và Vận hành.
   d('classFiles', 'GET', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),
   d('classFileAdd', 'POST', '/schools/:sid/classes/:cid/files', 'school', 'class.log'),

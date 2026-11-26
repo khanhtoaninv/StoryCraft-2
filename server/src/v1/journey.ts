@@ -16,9 +16,17 @@ import type { SchoolStore } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { disabledOf, flagOf, flags } from './libFlags';
+import { lessonItems, lessonMap, linksOf, parseLessonItemId, removedOf } from './lessonLinks';
 import { isManager, mayRead, type ItemRow as LibRow } from './library';
 import { loadLinks, seen } from './libShare';
-import { classPlan, mySub, sessionIn, wholeClass } from './sessions';
+import {
+  branchesOfClass,
+  classPlan,
+  mySub,
+  sessionIn,
+  wholeClass,
+  type SessionRow,
+} from './sessions';
 
 const now = () => Date.now();
 const ITEM_KINDS = ['lesson', 'item', 'file', 'link'] as const;
@@ -209,6 +217,59 @@ export async function itemInfo(c: Ctx, rows: ItemRow[]) {
   return out;
 }
 
+const infoRefs = (s: SessionRow): { curriculumId: string; lessonId: string }[] => {
+  try {
+    const v = JSON.parse((s as SessionRow & { info_refs?: string }).info_refs ?? '[]') as unknown;
+    return Array.isArray(v) ? (v as { curriculumId: string; lessonId: string }[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * Bài của buổi đi theo lesson đã thêm ở Bài giảng (GT-18); gỡ hết thì về lesson theo kế hoạch. Buổi Ôn tập,
+ * Kiểm tra, Tự do giữ nguyên thể loại; buổi đã dạy không bị xóa bài đã ghi.
+ */
+async function followLessons(c: Ctx, s: SessionRow) {
+  const kind = s.lesson_ref ? (JSON.parse(s.lesson_ref) as { kind: string }).kind : 'auto';
+  if (kind !== 'auto' && kind !== 'lesson') return;
+  const branches = await branchesOfClass(c, c.db!, s.class_id!);
+  const items = (await linksOf(c.db!, [s.id])).flatMap((l) => {
+    const b = branches.find((x) => x.curriculumId === l.curriculum_id);
+    return b ? [{ branch: b.id, ref: l.lesson_id }] : [];
+  });
+  if (!items.length && s.status === 'done') return;
+  await c.db!.run('UPDATE sessions SET lesson_ref = ? WHERE id = ?', [
+    items.length ? JSON.stringify({ kind: 'lesson', items }) : null,
+    s.id,
+  ]);
+}
+
+/** Bỏ một tài nguyên của lesson khỏi riêng buổi này; bỏ hết thì gỡ lesson khỏi buổi. */
+async function dropLessonItem(
+  c: Ctx,
+  s: SessionRow,
+  v: { curriculumId: string; lessonId: string; origin: string },
+) {
+  const link = (await linksOf(c.db!, [s.id])).find(
+    (l) => l.curriculum_id === v.curriculumId && l.lesson_id === v.lessonId,
+  );
+  if (!link) throw fail(404, 'item', 'Không có mục này.');
+  const removed = [...new Set([...removedOf(link), v.origin])];
+  const lesson = (await lessonMap(c, [v.curriculumId])).get(`${v.curriculumId}~${v.lessonId}`);
+  const left = (lesson?.items ?? []).filter((o) => !removed.includes(o));
+  const key = [s.id, v.curriculumId, v.lessonId];
+  const where = 'session_id = ? AND curriculum_id = ? AND lesson_id = ?';
+  if (!left.length) {
+    await c.db!.run(`DELETE FROM session_lesson_links WHERE ${where}`, key);
+    await followLessons(c, s);
+  } else
+    await c.db!.run(`UPDATE session_lesson_links SET removed = ? WHERE ${where}`, [
+      JSON.stringify(removed),
+      ...key,
+    ]);
+}
+
 export const JOURNEY_H: Record<string, Handler> = {
   /**
    * Hành trình lớp (S1a): mọi buổi của lớp theo thời gian kèm lesson theo lộ trình, mục thêm, ghi chú chuẩn bị,
@@ -228,6 +289,7 @@ export const JOURNEY_H: Record<string, Handler> = {
       p,
     );
     const info = await itemInfo(c, [...items.values()].flat());
+    const fromLessons = await lessonItems(c, store, ids);
     const att = await store.all<{ session_id: string; came: number; n: number }>(
       `SELECT session_id, sum(state IN ('present', 'late')) AS came, count(*) AS n FROM attendance
        WHERE session_id IN (${q}) GROUP BY session_id`,
@@ -257,11 +319,16 @@ export const JOURNEY_H: Record<string, Handler> = {
         const e = sc.find((x) => x.session_id === s.id);
         return {
           ...s,
-          items: (items.get(s.id) ?? []).map((r) => ({
-            ...itemOut(r),
-            itemKind: info.get(r.id)?.itemKind ?? null,
-            disabled: info.get(r.id)?.disabled ?? null,
-          })),
+          // Tài nguyên theo lesson đứng trước, rồi mục cố định của buổi.
+          items: [
+            ...(fromLessons.items.get(s.id) ?? []),
+            ...(items.get(s.id) ?? []).map((r) => ({
+              ...itemOut(r),
+              itemKind: info.get(r.id)?.itemKind ?? null,
+              disabled: info.get(r.id)?.disabled ?? null,
+            })),
+          ],
+          lessons: fromLessons.heads.get(s.id) ?? [],
           prep: plainText(prep.find((x) => x.id === s.id)?.lesson_plan ?? ''),
           result:
             s.status === 'done' || s.status === 'live'
@@ -280,6 +347,88 @@ export const JOURNEY_H: Record<string, Handler> = {
     };
   },
 
+  /**
+   * Thêm lesson vào buổi (GT-11, GT-12): chỉ lesson của giáo trình gán cho lớp. Thêm là lấy toàn bộ tài nguyên;
+   * thêm lại lesson thì lấy lại mục đã bỏ.
+   */
+  sessionLessonAdd: async (c) => {
+    const s = await sessionIn(c);
+    if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
+    const cur = str(c.body.curriculumId, 64);
+    const id = str(c.body.lessonId, 64);
+    const branch = (await branchesOfClass(c, c.db!, s.class_id!)).find(
+      (b) => b.curriculumId === cur,
+    );
+    const lesson = branch?.byId.get(id);
+    if (!lesson) throw fail(404, 'lesson', 'Lesson không thuộc giáo trình của lớp.');
+    const last = await c.db!.first<{ m: number | null }>(
+      'SELECT max(pos) AS m FROM session_lesson_links WHERE session_id = ?',
+      [s.id],
+    );
+    await c.db!.run(
+      `INSERT INTO session_lesson_links (session_id, curriculum_id, lesson_id, pos, code, name)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(session_id, curriculum_id, lesson_id) DO UPDATE SET removed = '[]', gone = 0`,
+      [s.id, cur, id, (last?.m ?? -1) + 1, lesson.code, lesson.name],
+    );
+    await followLessons(c, s);
+    return { ok: true };
+  },
+
+  /** Gỡ cả một lesson khỏi buổi (giao diện hỏi xác nhận). */
+  sessionLessonRemove: async (c) => {
+    const s = await sessionIn(c);
+    const n = await c.db!.run(
+      'DELETE FROM session_lesson_links WHERE session_id = ? AND curriculum_id = ? AND lesson_id = ?',
+      [s.id, c.params.cuid, c.params.lid],
+    );
+    if (!n) throw fail(404, 'lesson', 'Buổi không có lesson này.');
+    await followLessons(c, s);
+    return { ok: true };
+  },
+
+  /** Lesson lấy bằng "@" ở tab Thông tin: chỉ lấy Thông tin, luôn là bản mới nhất, không đổi bài của buổi. */
+  sessionInfoRefs: async (c) => {
+    const s = await sessionIn(c);
+    const refs = infoRefs(s);
+    const lessons = await lessonMap(
+      c,
+      refs.map((r) => r.curriculumId),
+    );
+    return refs.map((r) => {
+      const k = lessons.get(`${r.curriculumId}~${r.lessonId}`);
+      return {
+        ...r,
+        code: k?.code ?? '',
+        name: k?.name ?? 'Lesson không còn',
+        curriculum: k?.curriculum ?? '',
+        info: k?.info ?? null,
+        gone: !k,
+      };
+    });
+  },
+
+  sessionInfoRefsPut: async (c) => {
+    const s = await sessionIn(c);
+    if (!Array.isArray(c.body.refs) || c.body.refs.length > 20)
+      throw fail(400, 'refs', 'Danh sách lesson không hợp lệ.');
+    const mine = await branchesOfClass(c, c.db!, s.class_id!);
+    const had = new Set(infoRefs(s).map((r) => `${r.curriculumId}~${r.lessonId}`));
+    const refs = (c.body.refs as unknown[]).map((x) => {
+      const o = (x ?? {}) as Record<string, unknown>;
+      const r = { curriculumId: str(o.curriculumId, 64), lessonId: str(o.lessonId, 64) };
+      const ok = mine.some((b) => b.curriculumId === r.curriculumId && b.byId.has(r.lessonId));
+      if (!ok && !had.has(`${r.curriculumId}~${r.lessonId}`))
+        throw fail(404, 'lesson', 'Lesson không thuộc giáo trình của lớp.');
+      return r;
+    });
+    await c.db!.run('UPDATE sessions SET info_refs = ? WHERE id = ?', [
+      refs.length ? JSON.stringify(refs) : null,
+      s.id,
+    ]);
+    return { ok: true };
+  },
+
   /** Thêm một mục vào buổi (bài thư viện, tài nguyên, tệp của lớp, link). */
   sessionItemAdd: async (c) => {
     const s = await sessionIn(c);
@@ -290,16 +439,8 @@ export const JOURNEY_H: Record<string, Handler> = {
       [s.id],
     );
     if ((n?.n ?? 0) >= MAX_ITEMS) throw fail(400, 'items', `Mỗi buổi tối đa ${MAX_ITEMS} mục.`);
-    // Bản 3.2 D7: nhóm Giáo trình chỉ nhận mục trỏ tới thư viện (không tải lên ở nhóm này).
-    const grp = ['curriculum', 'library', 'student'].includes(str(c.body.group, 20))
-      ? str(c.body.group, 20)
-      : 'library';
-    if (grp === 'curriculum' && it.kind !== 'lesson' && it.kind !== 'item')
-      throw fail(
-        400,
-        'group',
-        'Nhóm Giáo trình chỉ chọn mục của giáo trình (không tải lên, không link).',
-      );
+    // Nhóm Giáo trình đi theo lesson (`sessionLessonAdd`), không thêm lẻ.
+    const grp = str(c.body.group, 20) === 'student' ? 'student' : 'library';
     const row: ItemRow = {
       id: `si_${randomHex(6)}`,
       session_id: s.id,
@@ -308,7 +449,7 @@ export const JOURNEY_H: Record<string, Handler> = {
       by: c.user!.id,
       at: now(),
       grp,
-      lesson_ref: str(c.body.lessonRef, 64) || null,
+      lesson_ref: null,
     };
     await c.db!.run(
       `INSERT INTO session_items (id, session_id, kind, ref, title, pos, by, at, grp, lesson_ref)
@@ -327,9 +468,7 @@ export const JOURNEY_H: Record<string, Handler> = {
       ],
     );
     const added =
-      grp !== 'curriculum' && (row.kind === 'lesson' || row.kind === 'item')
-        ? await addSet(c, row, (n?.n ?? 0) + 1)
-        : 0;
+      row.kind === 'lesson' || row.kind === 'item' ? await addSet(c, row, (n?.n ?? 0) + 1) : 0;
     return { ...itemOut(row), added };
   },
 
@@ -349,6 +488,11 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Bỏ một mục khỏi buổi (giao diện hỏi xác nhận trước). */
   sessionItemDelete: async (c) => {
     const s = await sessionIn(c);
+    const virtual = parseLessonItemId(c.params.itid);
+    if (virtual) {
+      await dropLessonItem(c, s, virtual);
+      return { ok: true };
+    }
     const n = await c.db!.run('DELETE FROM session_items WHERE id = ? AND session_id = ?', [
       c.params.itid,
       s.id,

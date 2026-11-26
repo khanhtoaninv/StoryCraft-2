@@ -33,9 +33,14 @@ export function entriesOf(s: JourneySession): Entry[] {
       kind: (i.kind === 'course' ? 'lesson' : 'item') as Entry['kind'],
       ref: i.itemId!,
     }));
+  // Tài nguyên trên cùng của lesson đã thêm vào buổi không hiện hai lần.
+  const added = new Set(s.items.map((i) => i.ref));
   return [
-    ...path,
-    ...s.items.map((i) => ({ key: `i:${i.id}`, title: i.title, kind: i.kind, ref: i.ref })),
+    ...path.filter((p) => !added.has(p.ref)),
+    // Mục bị vô hiệu không chiếu được.
+    ...s.items
+      .filter((i) => !i.disabled)
+      .map((i) => ({ key: `i:${i.id}`, title: i.title, kind: i.kind, ref: i.ref })),
   ];
 }
 

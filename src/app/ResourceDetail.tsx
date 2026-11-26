@@ -44,28 +44,28 @@ interface Place {
   key: string;
   text: string;
   href: string;
-  /** Bài chính của lesson hay một mục trong set lesson. */
-  how: 'main' | 'set';
+  /** Tài nguyên trên cùng của lesson hay mục sau. */
+  top: boolean;
 }
 
-/** Mọi chỗ trong giáo trình trỏ tới dòng bài (bài chính hoặc một mục trong set). */
+/** Mọi lesson trỏ tới dòng bài. */
 export function lessonPlaces(list: Curriculum[], originId: string): Place[] {
-  const out: Place[] = [];
-  for (const c of list)
-    for (const u of c.units)
-      u.lessons.forEach((ref, li) => {
-        const code = u.codes?.[li] || `Lesson ${li + 1}`;
-        const add = (how: Place['how'], n: number) =>
-          out.push({
-            key: `${c.id}:${u.id}:${li}:${n}`,
-            how,
-            text: `${c.name} › ${u.name} › ${code}`,
-            href: `#/giao-trinh?gt=${encodeURIComponent(c.id)}&muc=l.${encodeURIComponent(u.id)}.${li}`,
-          });
-        if (ref === originId) add('main', 0);
-        (u.sets?.[li] ?? []).forEach((x, i) => x.ref === originId && add('set', i + 1));
-      });
-  return out;
+  return list.flatMap((c) =>
+    c.units.flatMap((u) =>
+      u.lessons.flatMap((k, li) =>
+        k.items.includes(originId)
+          ? [
+              {
+                key: `${c.id}:${k.id}`,
+                top: k.items[0] === originId,
+                text: `${c.name} › ${u.name} › ${k.code}`,
+                href: `#/giao-trinh?gt=${encodeURIComponent(c.id)}&muc=l.${encodeURIComponent(u.id)}.${li}`,
+              },
+            ]
+          : [],
+      ),
+    ),
+  );
 }
 
 export function ResourceDetail({ id }: { id: string }) {
@@ -315,8 +315,8 @@ export function ResourceDetail({ id }: { id: string }) {
               {(places ?? []).map((p) => (
                 <li key={p.key} data-testid="res-lesson">
                   <a href={p.href}>{p.text}</a>
-                  <Badge tone={p.how === 'main' ? 'info' : 'muted'}>
-                    {p.how === 'main' ? 'bài chính' : 'trong set lesson'}
+                  <Badge tone={p.top ? 'info' : 'muted'}>
+                    {p.top ? 'trên cùng' : 'trong lesson'}
                   </Badge>
                 </li>
               ))}
@@ -333,7 +333,7 @@ export function ResourceDetail({ id }: { id: string }) {
                     <span className="acc-muted"> · {x.school}</span>
                   </a>
                   <Badge tone={x.group === 'curriculum' ? 'info' : 'muted'}>
-                    {x.group === 'curriculum' ? 'trong set lesson' : 'thêm vào buổi'}
+                    {x.group === 'curriculum' ? 'theo lesson' : 'thêm vào buổi'}
                   </Badge>
                 </li>
               ))}

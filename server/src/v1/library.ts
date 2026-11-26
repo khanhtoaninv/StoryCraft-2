@@ -12,6 +12,7 @@
 // Trình duyệt, Hệ thống, Kiểm duyệt: `libReview.ts`, trạng thái ở `libFlags.ts`.
 import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
+import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
 import type { Asset, Course } from '../../../src/core/types';
 import { validateWith } from '../../../src/core/validateRules';
@@ -725,7 +726,7 @@ export async function moveStatus(
   );
 }
 
-/** Số chỗ (lesson, set) trỏ tới từng dòng bài, trên mọi giáo trình ("đang dùng ở", bản 3.2 D1). */
+/** Số lesson trỏ tới từng dòng bài, trên mọi giáo trình ("đang dùng ở"). */
 export async function lessonCounts(c: Ctx): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   for (const r of await sys(c).all<{ data: string }>('SELECT data FROM curricula'))
@@ -906,26 +907,53 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const sessSql = `SELECT DISTINCT s.id, s.scheduled_at AS at, s.status, k.id AS classId, k.name AS klass, i.grp
        FROM session_items i JOIN sessions s ON s.id = i.session_id JOIN classes k ON k.id = s.class_id
        WHERE i.ref IN (${q(ids.length)}) ORDER BY s.scheduled_at DESC LIMIT 20`;
-    const countSql = `SELECT count(DISTINCT session_id) AS n FROM session_items WHERE ref IN (${q(ids.length)})`;
+    // Lesson đang chứa mục: buổi đã thêm lesson cũng đang dùng mục (trừ buổi đã bỏ riêng mục này).
+    const lessons = cur.flatMap((x) =>
+      allLessons(normalizeData(x.data, x.name))
+        .filter((k) => k.items.includes(row.origin_id))
+        .map((k) => ({ curriculum: x.id, lesson: k.id })),
+    );
+    const linkSql = `SELECT s.id, s.scheduled_at AS at, s.status, k.id AS classId, k.name AS klass,
+       'curriculum' AS grp, l.removed, l.curriculum_id AS curriculum, l.lesson_id AS lesson
+       FROM session_lesson_links l JOIN sessions s ON s.id = l.session_id JOIN classes k ON k.id = s.class_id
+       WHERE l.gone = 0 AND l.curriculum_id IN (${q(cur.length)})`;
+    type Used = {
+      id: string;
+      at: number | null;
+      status: string;
+      classId: string;
+      klass: string;
+      grp: string;
+    };
     const per = await Promise.all(
       schools.map(async (sc) => {
         const db = schoolDb(c.env.SCHOOL_DB, sc.id);
         const rows = await db.all<{ name: string }>(sql, args);
-        const sess = rows.length
-          ? await db.all<{
-              id: string;
-              at: number | null;
-              status: string;
-              classId: string;
-              klass: string;
-              grp: string;
-            }>(sessSql, ids)
+        const fixed = rows.length ? await db.all<Used>(sessSql, ids) : [];
+        const fixedIds = rows.length
+          ? await db.all<{ id: string }>(
+              `SELECT DISTINCT session_id AS id FROM session_items WHERE ref IN (${q(ids.length)})`,
+              ids,
+            )
           : [];
-        const count = rows.length ? ((await db.first<{ n: number }>(countSql, ids))?.n ?? 0) : 0;
+        const linked = lessons.length
+          ? (
+              await db.all<Used & { removed: string; curriculum: string; lesson: string }>(
+                linkSql,
+                cur.map((x) => x.id),
+              )
+            ).filter(
+              (l) =>
+                lessons.some((x) => x.curriculum === l.curriculum && x.lesson === l.lesson) &&
+                !l.removed.includes(`"${row.origin_id}"`),
+            )
+          : [];
+        const seen = new Set(fixed.map((x) => x.id));
+        const extra = linked.filter((x) => !seen.has(x.id) && !!seen.add(x.id));
         return {
-          count,
+          count: new Set([...fixedIds, ...linked].map((x) => x.id)).size,
           classes: rows.map((r) => ({ school: sc.name, name: r.name })),
-          sessions: sess.map((r) => ({
+          sessions: [...fixed, ...extra].map((r) => ({
             school: sc.name,
             schoolId: sc.id,
             id: r.id,

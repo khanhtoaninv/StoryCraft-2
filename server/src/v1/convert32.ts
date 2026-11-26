@@ -14,6 +14,7 @@
 // Báo cáo từng phần: số dòng trước / sau mỗi bảng (không bảng nào mất dòng), số dòng đã sửa. Chỉ có số dòng,
 // mã trường (K4).
 import { normalizeData, duplicateCode } from '../../../src/core/curriculumData';
+import { upgradeCurricula } from './curricula';
 import { schoolDb, type SchoolStore } from '../schoolDb';
 import { d1Store, type Store } from '../sysStore';
 import type { Handler, V1Env } from './api';
@@ -106,17 +107,17 @@ async function convertSys(env: V1Env): Promise<Report32> {
   const errors: string[] = [];
   const before = await counts(db, SYS_TABLES);
   const fixed: Record<string, number> = {};
+  // Ghi giáo trình còn dạng cũ thành dạng hiện tại, rồi kiểm mã không trùng.
+  const old = await db.all<{ id: string; data: string }>('SELECT id, data FROM curricula');
+  await upgradeCurricula(env);
   const rows = await db.all<{ id: string; name: string; data: string }>(
     'SELECT id, name, data FROM curricula ORDER BY id',
   );
   for (const r of rows) {
-    const d = normalizeData(r.data, r.name);
-    const dup = duplicateCode(d);
-    if (dup) errors.push(`Giáo trình ${r.id}: mã lesson ${dup} bị trùng.`);
-    const text = JSON.stringify(d);
-    if (text === r.data) continue;
-    await db.run('UPDATE curricula SET data = ? WHERE id = ?', [text, r.id]);
-    fixed.curricula = (fixed.curricula ?? 0) + 1;
+    const dup = duplicateCode(normalizeData(r.data, r.name));
+    if (dup) errors.push(`Giáo trình ${r.id}: mã ${dup} bị trùng.`);
+    if (old.find((x) => x.id === r.id)?.data !== r.data)
+      fixed.curricula = (fixed.curricula ?? 0) + 1;
   }
   await check(db, SYS_CHECKS, errors);
   const after = await counts(db, SYS_TABLES);

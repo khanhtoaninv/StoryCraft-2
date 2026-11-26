@@ -4,29 +4,18 @@
 //   thay còn hạn; Vận hành: mọi lớp đang mở của trường mình), cộng Học vụ / Admin.
 // - `public`: mọi người lớn đã đăng nhập.
 // Chỉ bản đã duyệt (`status = approved`) mới hiện cho người khác chủ bài.
+import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { schoolDb } from '../schoolDb';
 import type { Ctx } from './api';
 
 export type Visibility = 'private' | 'curriculum' | 'public';
 export const VISIBILITIES: Visibility[] = ['private', 'curriculum', 'public'];
 
-/** Số lần mỗi dòng bài (`origin_id`) được trỏ tới trong dữ liệu giáo trình (`ref`, `main` ở mọi tầng). */
+/** Số lesson trỏ tới mỗi dòng bài (`origin_id`) trong dữ liệu một giáo trình (đọc được cả dạng cũ). */
 export function refCounts(data: string): Map<string, number> {
   const out = new Map<string, number>();
-  const walk = (v: unknown) => {
-    if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === 'object')
-      for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
-        if ((k === 'ref' || k === 'main') && typeof x === 'string')
-          out.set(x, (out.get(x) ?? 0) + 1);
-        else walk(x);
-      }
-  };
-  try {
-    walk(JSON.parse(data));
-  } catch {
-    /* dữ liệu hỏng: không trỏ tới mục nào */
-  }
+  for (const k of allLessons(normalizeData(data)))
+    for (const r of k.items) out.set(r, (out.get(r) ?? 0) + 1);
   return out;
 }
 
@@ -72,6 +61,50 @@ async function loadTaught(c: Ctx): Promise<Map<string, Via>> {
     );
     for (const r of rows)
       if (out.get(r.ref) !== 'lesson') out.set(r.ref, r.grp === 'curriculum' ? 'lesson' : 'own');
+    // Tài nguyên đến từ lesson của buổi (tính lúc đọc).
+    const links = await schoolDb(c.env.SCHOOL_DB, school_id).all<{
+      curriculum_id: string;
+      lesson_id: string;
+    }>(
+      `SELECT DISTINCT l.curriculum_id, l.lesson_id FROM session_lesson_links l
+       JOIN sessions s ON s.id = l.session_id JOIN classes k ON k.id = s.class_id
+       WHERE l.gone = 0 AND (k.homeroom_id = ? OR (s.substitute_id = ? AND s.status != 'cancelled'
+       AND s.edit_until > ?))`,
+      [uid, uid, Date.now()],
+    );
+    for (const id of await lessonRows(c, links)) out.set(id, 'lesson');
+  }
+  return out;
+}
+
+/** Mã mục (bản đã duyệt mới nhất) của các lesson `links`. */
+async function lessonRows(c: Ctx, links: { curriculum_id: string; lesson_id: string }[]) {
+  const ids = [...new Set(links.map((l) => l.curriculum_id))];
+  if (!ids.length) return [];
+  const rows = (
+    await c.env.SYS.prepare(
+      `SELECT id, data FROM curricula WHERE id IN (${ids.map(() => '?').join(',')})`,
+    )
+      .bind(...ids)
+      .all<{ id: string; data: string }>()
+  ).results;
+  const want = new Set(links.map((l) => `${l.curriculum_id}~${l.lesson_id}`));
+  const origins = rows.flatMap((r) =>
+    allLessons(normalizeData(r.data))
+      .filter((k) => want.has(`${r.id}~${k.id}`))
+      .flatMap((k) => k.items),
+  );
+  const out: string[] = [];
+  const list = [...new Set(origins)];
+  for (let i = 0; i < list.length; i += 90) {
+    const part = list.slice(i, i + 90);
+    const found = await c.env.SYS.prepare(
+      `SELECT id FROM library_items WHERE status = 'approved' AND deleted_at IS NULL
+       AND origin_id IN (${part.map(() => '?').join(',')})`,
+    )
+      .bind(...part)
+      .all<{ id: string }>();
+    out.push(...found.results.map((x) => x.id));
   }
   return out;
 }

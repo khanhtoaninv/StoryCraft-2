@@ -3,6 +3,7 @@
 // thay được, phần còn lại của app không đổi). Không import app (KIEN-TRUC 3).
 import { api, type ApiResult } from './apiClient';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
+import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
 import type { Course, Template } from './types';
 
@@ -175,42 +176,6 @@ export interface ItemInfo extends MyItem {
   entry: string | null;
 }
 
-/** Unit của giáo trình: lesson là mã dòng bài (`origin_id`) của thư viện chung (tham chiếu, không chép). */
-export interface Unit {
-  id: string;
-  name: string;
-  lessons: string[];
-  /** Bỏ ở bản 3.2 (luôn 1); giữ để đọc dữ liệu cũ. */
-  counts?: number[];
-  /** Bản 3.2 D2: Level chứa Unit, định mức buổi; song song với `lessons`: mã, set con trỏ, mã lesson. */
-  levelId?: string;
-  quota?: number | null;
-  codes?: string[];
-  sets?: SetEntry[][];
-  lessonIds?: string[];
-  /** Mục tiêu, nội dung, hoạt động từng lesson (song song với `lessons`). */
-  infos?: (LessonInfo | null)[];
-}
-export interface LessonInfo {
-  objective: string;
-  content: string;
-  activities: string;
-}
-/** Một mục trong set của lesson: trỏ tới thư viện hoặc riêng của giáo trình (bản 3.2 D2). */
-export interface SetEntry {
-  ref: string;
-  kind: 'pointer' | 'own';
-}
-export interface Level {
-  id: string;
-  code: string;
-  name: string;
-}
-/** Mốc giữa / cuối kỳ đặt sau một unit. */
-export interface Milestone {
-  kind: 'mid' | 'final';
-  after: string;
-}
 /** Bản đang dùng của một dòng bài (bản đã duyệt mới nhất); null = thiếu bài (đã gỡ khỏi thư viện). */
 export interface LessonItem {
   id: string;
@@ -219,16 +184,18 @@ export interface LessonItem {
   rev: number;
   ratio?: string;
   visibility?: Visibility;
+  ownerName?: string;
 }
 export interface Curriculum {
   id: string;
   name: string;
-  /** Bản 3.2 D2: tiền tố mã lesson, các Level. */
-  code?: string;
-  levels?: Level[];
-  units: Unit[];
-  milestones: Milestone[];
+  /** Mã giáo trình. */
+  code: string;
+  units: CUnit[];
+  milestones: CMilestone[];
   items: Record<string, LessonItem | null>;
+  /** Người không quản giáo trình: tên các lớp của mình đang dùng. */
+  classNames?: string[];
   updatedAt: number;
 }
 
@@ -441,17 +408,20 @@ export class LibApi {
     return must(await this.call<Curriculum>('POST', '/curricula', { name }));
   }
   async saveCurriculum(
-    c: Pick<Curriculum, 'id' | 'name' | 'units' | 'milestones' | 'code' | 'levels'>,
+    c: Pick<Curriculum, 'id' | 'name' | 'code' | 'units' | 'milestones'>,
   ): Promise<Curriculum> {
     return must(
       await this.call<Curriculum>('PUT', `/curricula/${enc(c.id)}`, {
         name: c.name,
         code: c.code,
-        levels: c.levels,
         units: c.units,
         milestones: c.milestones,
       }),
     );
+  }
+  /** Số buổi đã thêm từng lesson (theo mã nội bộ). */
+  async curriculumUse(id: string) {
+    return must(await this.call<Record<string, number>>('GET', `/curricula/${enc(id)}/use`));
   }
   /** Bản 3.2 đợt 3: lớp đang dùng giáo trình (mọi trường). */
   async curriculumClasses(id: string) {

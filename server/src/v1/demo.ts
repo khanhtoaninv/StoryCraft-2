@@ -235,6 +235,9 @@ async function wipe(env: V1Env) {
       'DELETE FROM library_tags WHERE origin_id NOT IN (SELECT origin_id FROM library_items)',
     ),
     env.SYS.prepare(
+      'DELETE FROM library_flags WHERE origin_id NOT IN (SELECT origin_id FROM library_items)',
+    ),
+    env.SYS.prepare(
       `DELETE FROM library_sets WHERE child NOT IN (SELECT origin_id FROM library_items)
        OR parent NOT IN (SELECT origin_id FROM library_items)`,
     ),
@@ -448,93 +451,7 @@ async function step4(env: V1Env) {
       lessons[key].push(id);
     }
   }
-  // Thầy Minh: mục để riêng, một bài làm mục cha của một link.
-  const minh = await login(env, 'minh');
-  const game = await minh.post('/lib/items', {
-    kind: 'link',
-    title: 'Trò chơi từ vựng của thầy Minh',
-    url: 'https://wordwall.net/vi/community/animals',
-  });
-  await minh.put(`/lib/items/${game.id}/tags`, { tags: ['animals', 'game'] });
-  await putCourse(minh, 'c_demo_phonics1', 'Phonics 1: Letter sounds');
-  await minh.put('/lib/items/c_demo_phonics1/tags', { tags: ['phonics'] });
-  await minh.put('/lib/items/c_demo_phonics1/set', { children: [game.originId] });
-  await putCourse(minh, 'c_demo_phonics2', 'Phonics 2: Short vowels');
-  await minh.put('/lib/items/c_demo_phonics2/tags', { tags: ['phonics'] });
-  // Học vụ tải thẳng: một tài nguyên Công khai dùng chung ở hai set (sửa một chỗ, nơi nào cũng đổi); một link
-  // riêng của giáo trình (Theo giáo trình).
-  const shared = await hv.post('/lib/items', {
-    kind: 'link',
-    title: 'Bài hát Hello (video)',
-    url: 'https://www.youtube.com/watch?v=tVlcKp3bWH8',
-  });
-  const own = await hv.post('/lib/items', {
-    kind: 'link',
-    title: 'Phiếu bài tập Unit 1 (Starters)',
-    url: 'https://example.com/starters-unit1.pdf',
-    visibility: 'curriculum',
-  });
-  const ptr = (ref: string) => ({ ref, kind: 'pointer' });
-  const unit = (
-    id: string,
-    name: string,
-    levelId: string,
-    quota: number,
-    refs: string[],
-    sets: Record<number, unknown[]> = {},
-  ) => ({
-    id,
-    name,
-    levelId,
-    quota,
-    lessons: refs.map((ref, i) => ({ ref, set: sets[i] ?? [] })),
-  });
-  const st = lessons.starters;
-  const mv = lessons.movers;
-  const curricula: [string, string, string, any[], any[]][] = [
-    [
-      'starters',
-      'Tiếng Anh 3 - Starters',
-      'ST',
-      [
-        { id: 'L1', name: 'Level 1' },
-        { id: 'L2', name: 'Level 2' },
-      ],
-      [
-        unit('u1', 'Unit 1: Hello', 'L1', 4, st.slice(0, 4), {
-          0: [ptr(shared.id), { ref: own.id, kind: 'own' }],
-          1: [ptr(shared.id)],
-        }),
-        unit('u2', 'Unit 2: Around me', 'L1', 5, st.slice(4, 9)),
-        unit('u3', 'Unit 3: My world', 'L2', 6, st.slice(9, 14)),
-        // Lesson đứng riêng (ôn tập cuối) không có set.
-        unit('u4', 'Unit 4: Review', 'L2', 8, st.slice(14)),
-      ],
-    ],
-    [
-      'movers',
-      'Tiếng Anh 4 - Movers',
-      'MV',
-      [{ id: 'L1', name: 'Level 1' }],
-      [
-        unit('u1', 'Unit 1: Daily life', 'L1', 4, mv.slice(0, 3), { 0: [ptr(shared.id)] }),
-        unit('u2', 'Unit 2: Out and about', 'L1', 4, mv.slice(3)),
-      ],
-    ],
-  ];
-  const cur: Record<string, string> = {};
-  for (const [key, name, code, levels, units] of curricula) {
-    const made = await hv.post('/curricula', { name: CURRICULUM_PREFIX + name, code });
-    await hv.put(`/curricula/${made.id}`, {
-      name: CURRICULUM_PREFIX + name,
-      code,
-      levels,
-      units,
-      milestones: [{ kind: 'mid', after: 'u2' }],
-    });
-    cur[key] = made.id;
-  }
-  // Tag và set cha con của cô Hoa (tạo sau giáo trình nên set của lesson giữ như đã dựng).
+  // Tag và set cha con của cô Hoa (làm trước khi mục vào giáo trình).
   const hoa = await login(env, 'hoa');
   const sheet = await sampleItem(env, hoa, 'pdf', 'Phiếu bài tập: My day', [
     'daily routines',
@@ -553,16 +470,100 @@ async function step4(env: V1Env) {
     ['animals', 'movers'],
     ['weather', 'movers'],
   ].entries())
-    await hoa.put(`/lib/items/${mv[i]}/tags`, { tags });
-  await hoa.put(`/lib/items/${mv[0]}/set`, {
+    await hoa.put(`/lib/items/${lessons.movers[i]}/tags`, { tags });
+  await hoa.put(`/lib/items/${lessons.movers[0]}/set`, {
     children: [listen.originId, sheet.originId],
     client: 'demo',
   });
-  await hoa.put(`/lib/items/${mv[1]}/set`, {
+  await hoa.put(`/lib/items/${lessons.movers[1]}/set`, {
     children: [cards.originId, draft.originId],
     client: 'demo',
   });
   await hoa.put(`/lib/items/${wheel.id}/tags`, { tags: ['game', 'warm-up'] });
+  // Học vụ lướt "Tài nguyên mới" và chấp nhận, trừ mục của thầy Minh tạo sau đó (để còn việc ở Kiểm duyệt).
+  const fresh = (await hv.get('/lib/queue')).fresh as { originId: string; mark: string }[];
+  await hv.post('/lib/review/accept', {
+    list: fresh.map((x) => ({ originId: x.originId, mark: x.mark })),
+  });
+  // Thầy Minh: mục để riêng, một bài làm mục cha của một link.
+  const minh = await login(env, 'minh');
+  const game = await minh.post('/lib/items', {
+    kind: 'link',
+    title: 'Trò chơi từ vựng của thầy Minh',
+    url: 'https://wordwall.net/vi/community/animals',
+  });
+  await minh.put(`/lib/items/${game.id}/tags`, { tags: ['animals', 'game'] });
+  await putCourse(minh, 'c_demo_phonics1', 'Phonics 1: Letter sounds');
+  await minh.put('/lib/items/c_demo_phonics1/tags', { tags: ['phonics'] });
+  await minh.put('/lib/items/c_demo_phonics1/set', { children: [game.originId] });
+  await putCourse(minh, 'c_demo_phonics2', 'Phonics 2: Short vowels');
+  await minh.put('/lib/items/c_demo_phonics2/tags', { tags: ['phonics'] });
+  // Học vụ tải: một tài nguyên Công khai dùng chung ở nhiều lesson; một link đưa vào Hệ thống (đang khóa).
+  const shared = await hv.post('/lib/items', {
+    kind: 'link',
+    title: 'Bài hát Hello (video)',
+    url: 'https://www.youtube.com/watch?v=tVlcKp3bWH8',
+  });
+  await hv.post(`/lib/items/${shared.id}/share`, { shared: true });
+  const own = await hv.post('/lib/items', {
+    kind: 'link',
+    title: 'Phiếu bài tập Unit 1 (Starters)',
+    url: 'https://example.com/starters-unit1.pdf',
+    system: true,
+  });
+  /** `[tên Unit, định mức, vị trí bài đầu, số bài, mục thêm theo bài]`. */
+  type Spec = [string, number, number, number, Record<number, string[]>?];
+  const curricula: [string, string, string, Who, string[], Spec[]][] = [
+    [
+      'starters',
+      'Tiếng Anh 3 - Starters',
+      'ST',
+      'lan',
+      STARTERS.map((t, i) => `Starters ${i + 1}: ${t}`),
+      [
+        ['Unit 1: Hello', 4, 0, 4, { 0: [shared.originId, own.originId], 1: [shared.originId] }],
+        ['Unit 2: Around me', 5, 4, 5],
+        ['Unit 3: My world', 6, 9, 5],
+        // Lesson đứng riêng (ôn tập cuối).
+        ['Unit 4: Review', 8, 14, STARTERS.length - 14],
+      ],
+    ],
+    [
+      'movers',
+      'Tiếng Anh 4 - Movers',
+      'MV',
+      'hoa',
+      MOVERS.map((t, i) => `Movers ${i + 1}: ${t}`),
+      [
+        ['Unit 1: Daily life', 4, 0, 3, { 0: [shared.originId] }],
+        ['Unit 2: Out and about', 4, 3, MOVERS.length - 3],
+      ],
+    ],
+  ];
+  const cur: Record<string, string> = {};
+  for (const [key, name, code, , titles, specs] of curricula) {
+    const made = await hv.post('/curricula', { name: CURRICULUM_PREFIX + name, code });
+    const units = specs.map(([title, quota, from, n, extra = {}], ui) => ({
+      id: `u${ui + 1}`,
+      code: `${code}-${ui + 1}`,
+      name: title,
+      quota,
+      // Mã nội bộ lesson = mã bài đầu, để dữ liệu buổi đã dạy khớp.
+      lessons: lessons[key].slice(from, from + n).map((ref, i) => ({
+        id: ref,
+        code: `${code}-${ui + 1}-${i + 1}`,
+        name: titles[from + i],
+        items: [ref, ...(extra[i] ?? [])],
+      })),
+    }));
+    await hv.put(`/curricula/${made.id}`, {
+      name: CURRICULUM_PREFIX + name,
+      code,
+      units,
+      milestones: [{ kind: 'mid', after: 'u2' }],
+    });
+    cur[key] = made.id;
+  }
   // Lịch theo giai đoạn: 3A đổi thứ từ tuần trước; 3B một giai đoạn; 4A nghỉ một tuần (tuần trước).
   const plan: Record<
     string,

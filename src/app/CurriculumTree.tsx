@@ -1,6 +1,6 @@
-// Cột trái của Kho giáo trình (màn 3 bản phác): cây Level › Unit › Lesson của giáo trình đang mở, ô tìm không
-// dấu theo mã và tên, nhãn định mức của Unit (số lesson vượt định mức thì cảnh báo kèm chữ). Chọn một mục thì
-// cột phải hiện chi tiết; mục đang chọn nằm trên địa chỉ để quay lại đúng chỗ.
+// Cột trái của trang Giáo trình: cây Unit › Lesson theo mã kèm tên, ô tìm không dấu theo mã và tên, nhãn định mức
+// của Unit (số lesson vượt định mức thì cảnh báo kèm chữ). Chọn một mục thì cột phải hiện chi tiết; mục đang chọn
+// nằm trên địa chỉ để quay lại đúng chỗ.
 import { useState } from 'react';
 import type { Curriculum } from '../core/serverLib';
 import { Badge } from './OpsKit';
@@ -33,33 +33,26 @@ export function CurriculumTree({
   const [q, setQ] = useState('');
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const needle = norm(q.trim());
-  const levels = cur.levels ?? [];
   const toggle = (id: string) => {
     const n = new Set(closed);
     if (n.has(id)) n.delete(id);
     else n.add(id);
     setClosed(n);
   };
-  const rows = cur.units.map((u, ui) => {
-    const lessons = u.lessons.map((ref, li) => ({
-      li,
-      code: u.codes?.[li] || `Lesson ${li + 1}`,
-      title: cur.items[ref]?.title ?? 'Thiếu bài',
-      // 0.12.45: số mục của lesson (bài chính + set) ghi ở cuối hàng.
-      count: 1 + (u.sets?.[li]?.length ?? 0),
-    }));
-    const unitHit = !needle || norm(u.name).includes(needle);
+  const rows = cur.units.map((u) => {
+    const lessons = u.lessons.map((k, li) => ({ li, k }));
+    const unitHit = !needle || norm(`${u.code} ${u.name}`).includes(needle);
     const shown = unitHit
       ? lessons
-      : lessons.filter((l) => norm(`${l.code} ${l.title}`).includes(needle));
-    return { u, ui, lessons: shown, hit: unitHit || shown.length > 0 };
+      : lessons.filter((l) => norm(`${l.k.code} ${l.k.name}`).includes(needle));
+    return { u, lessons: shown, hit: unitHit || shown.length > 0 };
   });
   return (
     <nav className="gt-tree" aria-label="Cây giáo trình" data-testid="gt-tree">
       <input
         className="ui-input"
         type="search"
-        placeholder="Tìm mã hoặc tên lesson…"
+        placeholder="Tìm mã hoặc tên…"
         aria-label="Tìm trong cây giáo trình"
         data-testid="gt-search"
         value={q}
@@ -76,16 +69,11 @@ export function CurriculumTree({
       </button>
       {rows
         .filter((r) => r.hit)
-        .map((r, i, all) => {
+        .map((r) => {
           const open = !!needle || !closed.has(r.u.id);
           const over = !!r.u.quota && r.u.lessons.length > r.u.quota;
           return (
             <div key={r.u.id} className="gt-branch">
-              {levels.length > 0 && (i === 0 || all[i - 1].u.levelId !== r.u.levelId) && (
-                <span className="gt-node-level">
-                  {levels.find((l) => l.id === r.u.levelId)?.name ?? 'Level'}
-                </span>
-              )}
               <span className="gt-node-row">
                 <button
                   type="button"
@@ -101,8 +89,10 @@ export function CurriculumTree({
                   className="gt-node"
                   aria-current={sel.k === 'unit' && sel.uid === r.u.id ? 'true' : undefined}
                   data-testid="gt-node-unit"
+                  title={`${r.u.code} · ${r.u.name}`}
                   onClick={() => onSelect({ k: 'unit', uid: r.u.id })}
                 >
+                  <span className="gt-node__code">{r.u.code}</span>
                   <span className="gt-node__name">{r.u.name}</span>
                   {over ? (
                     <Badge tone="warn">vượt định mức {r.u.quota}</Badge>
@@ -114,7 +104,7 @@ export function CurriculumTree({
               {open &&
                 r.lessons.map((l) => (
                   <button
-                    key={l.li}
+                    key={l.k.id}
                     type="button"
                     className="gt-node gt-node--lesson"
                     aria-current={
@@ -123,13 +113,13 @@ export function CurriculumTree({
                         : undefined
                     }
                     data-testid="gt-node-lesson"
-                    title={`${l.code} · ${l.title}`}
+                    title={`${l.k.code} · ${l.k.name}`}
                     onClick={() => onSelect({ k: 'lesson', uid: r.u.id, li: l.li })}
                   >
-                    <span className="gt-node__code">{l.code}</span>
-                    <span className="gt-node__name">{l.title}</span>
+                    <span className="gt-node__code">{l.k.code}</span>
+                    <span className="gt-node__name">{l.k.name}</span>
                     <span className="gt-node__count" data-testid="gt-node-count">
-                      {l.count}
+                      {l.k.items.length}
                     </span>
                   </button>
                 ))}

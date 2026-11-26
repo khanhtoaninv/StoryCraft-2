@@ -1,10 +1,11 @@
 // Trang buổi, tab Thông tin: hình thức và chế độ buổi (một hàng), mã vào buổi khi là chế độ Live; thể loại,
-// giáo trình, Unit, "Buổi n/m" (một hàng); nội dung (gõ `@` chọn lesson, viết thêm); Lesson Plan; "Buổi trước".
-// Không có danh sách học sinh ở tab này.
+// "Buổi n/m"; "Bài của buổi" (lesson thêm ở Bài giảng) hoặc "Theo kế hoạch"; gõ `@` lấy Thông tin của lesson (tự
+// cập nhật, "Chép vào Lesson Plan"); viết thêm; Lesson Plan; "Buổi trước". Không có danh sách học sinh.
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import { MODE_NAME, MODES, type SessionMode } from '../core/schedule';
+import type { LessonInfo } from '../core/curriculumData';
 import type { Curriculum, ItemKind } from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { whenText, type SessionView } from './ClassSchedule';
@@ -25,6 +26,37 @@ export type LiveMode = keyof typeof LIVE_MODE_NAME;
 /** Chip điền nhanh của buổi tự do. */
 const FREE_CHIPS = ['Thuyết trình', 'Vocab', 'Reading', 'Grammar', 'Writing'];
 const DEFAULT_QUOTA = 6;
+const INFO = [
+  ['objective', 'Mục tiêu'],
+  ['content', 'Nội dung'],
+  ['activities', 'Hoạt động'],
+] as const;
+interface InfoRef {
+  curriculumId: string;
+  lessonId: string;
+  code: string;
+  name: string;
+  curriculum: string;
+  info: LessonInfo | null;
+  gone: boolean;
+}
+const esc = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+function InfoText({ info }: { info: LessonInfo | null | undefined }) {
+  return (
+    <>
+      {INFO.map(
+        ([key, name]) =>
+          info?.[key] && (
+            <div key={key}>
+              <span className="acc-muted">{name}</span>
+              <p className="pre-line">{info[key]}</p>
+            </div>
+          ),
+      )}
+    </>
+  );
+}
 const KINDS = [
   ['auto', 'Giáo trình'],
   ['free', 'Tự do'],
@@ -73,8 +105,9 @@ export function SessionInfo({
   const [branches, setBranches] = useState<{ id: string; curriculumId: string; name: string }[]>(
     [],
   );
-  const [pickedBranch, setBranch] = useState('');
-  const [pickedUnit, setUnit] = useState('');
+  const [refs, setRefs] = useState<InfoRef[]>([]);
+  /** Đổi để trình soạn Lesson Plan đọc lại chữ vừa chép vào. */
+  const [planRev, setPlanRev] = useState(0);
   const [prep, setPrep] = useState<{ html: string; content: string } | null>(null);
   const [content, setContent] = useState('');
   const [at, setAt] = useState('');
@@ -86,6 +119,7 @@ export function SessionInfo({
       'GET',
       `/schools/${sid}/classes/${cid}/schedules`,
     ).then((r) => r.ok && setBranches(r.data.branches));
+    void api<InfoRef[]>('GET', `${base}/info-refs`).then((r) => r.ok && setRefs(r.data));
     void api<{ html: string; content: string }>('GET', `${base}/prep`).then((r) => {
       const v = r.ok ? r.data : { html: '', content: '' };
       setPrep(v);
@@ -99,48 +133,33 @@ export function SessionInfo({
   const writable = canTeach && s.status !== 'cancelled';
   const kind = s.lesson.kind === 'lesson' ? 'auto' : s.lesson.kind;
   const mains = s.lesson.items.filter((i) => i.ref);
-  const branch =
-    branches.find((b) => b.id === pickedBranch) ??
-    branches.find((b) => b.id === mains[0]?.branch) ??
-    branches[0];
-  const gt = cur.find((c) => c.id === branch?.curriculumId);
-  const main = s.lesson.items.find((i) => i.branch === branch?.id);
-  const unit =
-    gt?.units.find((u) => u.id === pickedUnit) ??
-    gt?.units.find((u) => u.lessons.includes(main?.ref ?? '')) ??
-    gt?.units[0];
-  /** Tên, mã, ba ô của một lesson trong các giáo trình đã gán. */
-  const lessonOf = (ref: string) => {
-    for (const c of cur)
-      for (const u of c.units) {
-        const i = u.lessons.indexOf(ref);
-        if (i >= 0)
-          return { code: u.codes?.[i] ?? '', info: u.infos?.[i] ?? null, item: c.items[ref] };
-      }
-    return null;
+  const main = s.lesson.items.find((i) => i.unit);
+  /** Lesson của giáo trình gán theo nhánh. */
+  const lessonOf = (branch: string, ref: string) => {
+    const c = cur.find((x) => x.id === branches.find((b) => b.id === branch)?.curriculumId);
+    return c?.units.flatMap((u) => u.lessons).find((k) => k.id === ref) ?? null;
   };
   const needle = foldName(at.replace(/^.*@/, '').trim());
   const asking = at.includes('@');
-  // Chưa gõ gì sau `@`: lesson của Unit đang chọn; gõ thêm: tìm trong cả giáo trình.
-  const options = (needle ? (gt?.units ?? []) : unit ? [unit] : []).flatMap((u) =>
-    u.lessons
-      .map((ref, i) => ({
-        ref,
-        code: u.codes?.[i] ?? '',
-        title: gt?.items[ref]?.title ?? 'Thiếu bài',
-      }))
-      .filter((l) => !needle || foldName(`${l.code} ${l.title}`).includes(needle)),
-  );
-  const pickLesson = async (ref: string) => {
-    if (!branch) return;
-    const items = [
-      ...mains
-        .filter((m) => m.branch !== branch.id)
-        .map((m) => ({ branch: m.branch, ref: m.ref! })),
-      { branch: branch.id, ref },
-    ];
-    setAt('');
-    await call('PATCH', base, { lesson: { items } });
+  const options = branches
+    .flatMap((b) => {
+      const c = cur.find((x) => x.id === b.curriculumId);
+      return (c?.units ?? []).flatMap((u) =>
+        u.lessons.map((k) => ({ curriculumId: c!.id, curriculum: c!.name, k })),
+      );
+    })
+    .filter(
+      (o) =>
+        !refs.some((r) => r.curriculumId === o.curriculumId && r.lessonId === o.k.id) &&
+        (!needle || foldName(`${o.k.code} ${o.k.name}`).includes(needle)),
+    );
+  const saveRefs = async (next: { curriculumId: string; lessonId: string }[]) => {
+    const r = await api('PUT', `${base}/info-refs`, {
+      refs: next.map(({ curriculumId, lessonId }) => ({ curriculumId, lessonId })),
+    });
+    if (!r.ok) return toast(r.message, 'error');
+    const got = await api<InfoRef[]>('GET', `${base}/info-refs`);
+    if (got.ok) setRefs(got.data);
   };
   const saveContent = async (text: string) => {
     if (!prep || text.trim() === prep.content.trim()) return;
@@ -152,7 +171,20 @@ export function SessionInfo({
   const savePlan = async (html: string) => {
     const r = await api('PUT', `${base}/prep`, { html });
     if (!r.ok) return toast(r.message, 'error');
+    setPrep((p) => p && { ...p, html });
     toast('Đã lưu Lesson Plan.');
+  };
+  /** Chép Thông tin vào Lesson Plan: bản đã chép giữ nguyên, sửa được (GT-17). */
+  const copyToPlan = async (r: InfoRef) => {
+    if (!prep) return;
+    const block = [
+      `<p><b>${esc(`${r.code} · ${r.name}`)}</b></p>`,
+      ...INFO.flatMap(([key, name]) =>
+        r.info?.[key] ? [`<p><b>${name}:</b> ${esc(r.info[key])}</p>`] : [],
+      ),
+    ].join('');
+    await savePlan(prep.html + block);
+    setPlanRev((n) => n + 1);
   };
 
   return (
@@ -252,66 +284,33 @@ export function SessionInfo({
               ))}
             </select>
           </label>
-          {kind === 'auto' && (
-            <>
-              <label className="ops-field">
-                <span className="ops-field__label">Giáo trình</span>
-                <select
-                  className="ui-input"
-                  value={branch?.id ?? ''}
-                  data-testid="sb-branch"
-                  onChange={(e) => {
-                    setBranch(e.target.value);
-                    setUnit('');
-                  }}
-                >
-                  {!branches.length && <option value="">Lớp chưa có giáo trình</option>}
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-field__label">Unit</span>
-                <select
-                  className="ui-input"
-                  value={unit?.id ?? ''}
-                  data-testid="sb-unit"
-                  onChange={(e) => setUnit(e.target.value)}
-                >
-                  {(gt?.units ?? []).map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {main?.unit && (
-                <span
-                  className={main.unit.over ? 'sb-count acc-warn' : 'sb-count'}
-                  data-testid="prep-unit"
-                  title={main.unit.unitName}
-                >
-                  Buổi {main.unit.n}/{main.unit.quota ?? DEFAULT_QUOTA}
-                </span>
-              )}
-            </>
+          {kind === 'auto' && main?.unit && (
+            <span
+              className={main.unit.over ? 'sb-count acc-warn' : 'sb-count'}
+              data-testid="prep-unit"
+              title={main.unit.unitName}
+            >
+              {main.unit.unitName} · Buổi {main.unit.n}/{main.unit.quota ?? DEFAULT_QUOTA}
+            </span>
           )}
         </div>
 
         {kind === 'auto' && (
           <>
             {mains.map((m) => {
-              const l = lessonOf(m.ref!);
+              const l = lessonOf(m.branch, m.ref!);
               return (
-                <article key={m.branch} className="sb-lesson" data-testid="sb-lesson">
+                <article key={`${m.branch}~${m.ref}`} className="sb-lesson" data-testid="sb-lesson">
                   <div className="acc-row acc-row--between">
-                    <b>
-                      {l?.code ? `${l.code} · ` : ''}
-                      {m.title ?? l?.item?.title ?? 'Thiếu bài (chưa duyệt)'}
-                    </b>
+                    <span>
+                      <Badge tone={s.lesson.kind === 'lesson' ? 'info' : 'muted'}>
+                        {s.lesson.kind === 'lesson' ? 'Bài của buổi' : 'Theo kế hoạch'}
+                      </Badge>{' '}
+                      <b>
+                        {l?.code ? `${l.code} · ` : ''}
+                        {m.title ?? l?.name ?? 'Lesson không còn'}
+                      </b>
+                    </span>
                     {m.itemId && (
                       <button
                         type="button"
@@ -322,21 +321,7 @@ export function SessionInfo({
                       </button>
                     )}
                   </div>
-                  {(
-                    [
-                      ['Mục tiêu', l?.info?.objective],
-                      ['Nội dung', l?.info?.content],
-                      ['Hoạt động', l?.info?.activities],
-                    ] as const
-                  ).map(
-                    ([name, text]) =>
-                      text && (
-                        <div key={name}>
-                          <span className="acc-muted">{name}</span>
-                          <p className="pre-line">{text}</p>
-                        </div>
-                      ),
-                  )}
+                  <InfoText info={l?.info} />
                 </article>
               );
             })}
@@ -348,41 +333,76 @@ export function SessionInfo({
                 </span>
               </p>
             )}
-            {planned && (
-              <label className="ops-field">
-                <span className="ops-field__label">Chọn lesson</span>
-                <input
-                  className="ui-input"
-                  value={at}
-                  placeholder="Gõ @ để chọn lesson"
-                  data-testid="lesson-at"
-                  onChange={(e) => setAt(e.target.value)}
-                />
-              </label>
-            )}
-            {planned && asking && (
-              <ul className="mention-list" data-testid="lesson-at-list">
-                {options.slice(0, 12).map((l) => (
-                  <li key={l.ref}>
-                    <button type="button" onClick={() => void pickLesson(l.ref)}>
-                      <span className="gt-node__code">{l.code}</span>
-                      {l.title}
-                    </button>
-                  </li>
-                ))}
-                {!options.length && <li className="acc-muted">Không có lesson khớp.</li>}
-              </ul>
-            )}
-            {planned && s.lesson.kind === 'lesson' && (
-              <button
-                type="button"
-                className="acc-link"
-                onClick={() => void call('PATCH', base, { lesson: 'auto' })}
-              >
-                Về lesson theo kế hoạch
-              </button>
-            )}
           </>
+        )}
+        {refs.map((r) => (
+          <article
+            key={`${r.curriculumId}~${r.lessonId}`}
+            className="sb-lesson"
+            data-testid="sb-info-ref"
+          >
+            <div className="acc-row acc-row--between">
+              <span>
+                <b>
+                  @{r.code} · {r.name}
+                </b>{' '}
+                <span className="acc-muted">{r.curriculum}</span>
+              </span>
+              {writable && (
+                <span className="acc-actions">
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="sb-info-copy"
+                    disabled={!r.info || !prep}
+                    onClick={() => void copyToPlan(r)}
+                  >
+                    Chép vào Lesson Plan
+                  </button>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => void saveRefs(refs.filter((x) => x !== r))}
+                  >
+                    Bỏ
+                  </button>
+                </span>
+              )}
+            </div>
+            <InfoText info={r.info} />
+            {!r.info && <p className="acc-muted">Lesson chưa có thông tin.</p>}
+          </article>
+        ))}
+        {writable && (
+          <label className="ops-field">
+            <span className="ops-field__label">Lấy thông tin lesson</span>
+            <input
+              className="ui-input"
+              value={at}
+              placeholder="Gõ @ rồi mã hoặc tên lesson"
+              data-testid="lesson-at"
+              onChange={(e) => setAt(e.target.value)}
+            />
+          </label>
+        )}
+        {writable && asking && (
+          <ul className="mention-list" data-testid="lesson-at-list">
+            {options.slice(0, 12).map((o) => (
+              <li key={`${o.curriculumId}~${o.k.id}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAt('');
+                    void saveRefs([...refs, { curriculumId: o.curriculumId, lessonId: o.k.id }]);
+                  }}
+                >
+                  <span className="gt-node__code">{o.k.code}</span>
+                  {o.k.name} <span className="acc-muted">{o.curriculum}</span>
+                </button>
+              </li>
+            ))}
+            {!options.length && <li className="acc-muted">Không có lesson khớp.</li>}
+          </ul>
         )}
         {kind === 'free' && writable && (
           <span className="acc-row" role="group" aria-label="Điền nhanh">
@@ -421,6 +441,7 @@ export function SessionInfo({
       <section className="acc-card">
         {prep ? (
           <PlanEditor
+            key={planRev}
             sid={sid}
             cid={cid}
             value={prep.html}

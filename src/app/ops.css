@@ -1711,6 +1711,14 @@ button.brief-card:hover {
   min-width: 0;
   padding-inline: var(--ui-space-2);
 }
+.gt-row--sub,
+.sb-tab .ops-list > li.sb-item--sub {
+  padding-inline-start: var(--ui-space-5);
+}
+.sb-item--off .sb-item__name,
+.sb-item--off .sb-kind {
+  opacity: 0.45;
+}
 .lib-status {
   margin: 0;
   overflow-wrap: anywhere;

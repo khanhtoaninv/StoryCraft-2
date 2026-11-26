@@ -1,6 +1,7 @@
 // Trang buổi, tab Bài giảng: ba mục ngang cấp Giáo trình · Thư viện · Học sinh, mỗi mục thu / thả được. Mặc
-// định trống: chỉ hiện nội dung đã thêm. Thêm lesson từ giáo trình thì thêm đủ set. Kéo tay 6 chấm (hoặc phím
-// ↑ ↓ khi đang ở tay kéo) đổi thứ tự = thứ tự chiếu. Chỉ lưu con trỏ.
+// định trống: chỉ hiện nội dung đã thêm. Thêm lesson từ giáo trình thì thêm đủ tài nguyên (đổi theo giáo trình);
+// bỏ được từng mục, không đổi thứ tự trong lesson. Nhóm Thư viện kéo tay 6 chấm (hoặc phím ↑ ↓) đổi thứ tự. Mục
+// bị vô hiệu hiện mờ, không mở được, chỉ còn nút "Bỏ". Chỉ lưu con trỏ.
 import { useCallback, useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import type { Curriculum, ItemKind } from '../core/serverLib';
@@ -10,8 +11,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import type { SessionView } from './ClassSchedule';
 import { libApi } from './ctx';
 import { CurriculumPickBox, type LessonHistory } from './CurriculumPickBox';
-import type { SessionItem } from './journeyTypes';
-import { ITEM_KIND_NAME } from './journeyTypes';
+import { DISABLED_NAME, ITEM_KIND_NAME, type LessonHead, type SessionItem } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
 import type { Person } from './MentionArea';
 import { Avatar, Badge } from './OpsKit';
@@ -28,20 +28,14 @@ export function openItem(sid: string, cid: string, it: Pick<SessionItem, 'kind' 
 }
 
 /** Thêm các mục đã chọn vào buổi (nhóm Thư viện mặc định). */
-export async function addItems(
-  base: string,
-  list: Picked[],
-  group: 'library' | 'curriculum' = 'library',
-  lessonRef?: string,
-) {
+export async function addItems(base: string, list: Picked[]) {
   let n = 0;
   for (const p of list) {
     const r = await api('POST', `${base}/items`, {
       kind: p.kind,
       ref: p.ref,
       title: p.title,
-      group,
-      lessonRef,
+      group: 'library',
     });
     if (!r.ok) toast(`${p.title}: ${r.message}`, 'error');
     else n++;
@@ -72,20 +66,13 @@ const Grip = () => (
   </svg>
 );
 
-interface Mark {
-  branch: string;
-  ref: string;
-  role: string;
-  done: boolean;
-  shown: string[];
-}
-
 export function SessionContent({
   sid,
   cid,
   base,
   s,
   items,
+  lessons,
   roster,
   editable,
   onChange,
@@ -96,6 +83,8 @@ export function SessionContent({
   base: string;
   s: SessionView;
   items: SessionItem[];
+  /** Lesson đã thêm vào buổi. */
+  lessons: LessonHead[];
   roster: Person[];
   editable: boolean;
   onChange: () => void;
@@ -104,13 +93,11 @@ export function SessionContent({
   const [box, setBox] = useState(false);
   const [workFor, setWorkFor] = useState<string | null>(null);
   const [cur, setCur] = useState<Curriculum[]>([]);
-  const [marks, setMarks] = useState<Mark[]>([]);
   const [works, setWorks] = useState<PrepWork[]>([]);
   const [history, setHistory] = useState<LessonHistory | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [closed, setClosed] = useState<PickGroup[]>([]);
   const load = useCallback(() => {
-    void api<Mark[]>('GET', `${base}/lessons`).then((r) => r.ok && setMarks(r.data));
     void api<PrepWork[]>('GET', `${base}/works`).then((r) => r.ok && setWorks(r.data));
   }, [base]);
   useEffect(() => {
@@ -124,7 +111,6 @@ export function SessionContent({
         setHistory({
           doneRefs: r.data.doneRefs ?? [],
           taughtRefs: r.data.taughtRefs ?? [],
-          shownAt: r.data.shownAt ?? {},
         }),
     );
   }, [load, sid, cid]);
@@ -133,47 +119,29 @@ export function SessionContent({
     items.filter((x) => (x.group ?? 'library') === g).sort((a, b) => a.pos - b.pos);
   const lib = group('library');
   const curItems = group('curriculum');
-  const lessonName = (ref: string) => {
-    for (const c of cur)
-      for (const u of c.units) {
-        const i = u.lessons.indexOf(ref);
-        if (i >= 0)
-          return [u.codes?.[i], c.items[ref]?.title ?? 'Thiếu bài'].filter(Boolean).join(' · ');
-      }
-    return 'Lesson';
-  };
-  const shown = new Set(marks.flatMap((m) => m.shown));
-  /** Mục đã chiếu: set ghi theo mã dòng bài, mục của buổi trỏ tới bản đang dùng. */
-  const wasShown = (it: SessionItem) =>
-    cur.some((c) => Object.entries(c.items).some(([ref, x]) => x?.id === it.ref && shown.has(ref)));
-
-  const reorder = async (g: string, ids: string[]) => {
-    // Thứ tự chung: nhóm Giáo trình, Thư viện; trong nhóm theo `ids`.
-    const order = [
-      ...(g === 'curriculum' ? ids : curItems.map((x) => x.id)),
-      ...(g === 'library' ? ids : lib.map((x) => x.id)),
-    ];
-    const r = await api('PUT', `${base}/items`, { order });
+  /** Đổi thứ tự nhóm Thư viện (lesson giữ thứ tự của giáo trình). */
+  const reorder = async (ids: string[]) => {
+    const r = await api('PUT', `${base}/items`, { order: ids });
     if (!r.ok) return toast(r.message, 'error');
     onChange();
   };
-  const move = (g: string, list: SessionItem[], id: string, d: -1 | 1) => {
-    const ids = list.map((x) => x.id);
+  const move = (id: string, d: -1 | 1) => {
+    const ids = lib.map((x) => x.id);
     const i = ids.indexOf(id);
     const j = i + d;
     if (j < 0 || j >= ids.length) return;
     [ids[i], ids[j]] = [ids[j], ids[i]];
-    void reorder(g, ids);
+    void reorder(ids);
   };
-  const dropOn = (g: string, list: SessionItem[], target: string) => {
+  const dropOn = (target: string) => {
     if (!drag || drag === target) return;
-    const from = list.findIndex((x) => x.id === drag);
-    const to = list.findIndex((x) => x.id === target);
+    const from = lib.findIndex((x) => x.id === drag);
+    const to = lib.findIndex((x) => x.id === target);
     setDrag(null);
     if (from < 0 || to < 0) return;
-    const ids = list.map((x) => x.id);
+    const ids = lib.map((x) => x.id);
     ids.splice(to, 0, ...ids.splice(from, 1));
-    void reorder(g, ids);
+    void reorder(ids);
   };
   const remove = async (it: SessionItem) => {
     const ok = await confirmDialog({
@@ -187,66 +155,91 @@ export function SessionContent({
     if (!r.ok) return toast(r.message, 'error');
     onChange();
   };
-  const row = (g: string, list: SessionItem[], it: SessionItem) => (
-    <li
-      key={it.id}
-      className="sb-item"
-      data-testid="item-row"
-      data-group={g}
-      onDragOver={(e: DragEvent) => drag && e.preventDefault()}
-      onDrop={(e: DragEvent) => {
-        e.preventDefault();
-        dropOn(g, list, it.id);
-      }}
-    >
-      {editable && (
-        <button
-          type="button"
-          className="sb-grip"
-          draggable
-          aria-label={`Kéo để đổi thứ tự ${it.title} (hoặc phím lên, xuống)`}
-          title="Kéo để đổi thứ tự"
-          onDragStart={(e) => {
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', it.id);
-            setDrag(it.id);
-          }}
-          onDragEnd={() => setDrag(null)}
-          onKeyDown={(e) => {
-            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-            e.preventDefault();
-            move(g, list, it.id, e.key === 'ArrowUp' ? -1 : 1);
-          }}
-        >
-          <Grip />
-        </button>
-      )}
-      <span
-        className="sb-kind"
-        title={ITEM_KIND_NAME[it.kind]}
-        data-testid="item-kind"
-        data-kind={it.itemKind ?? it.kind}
+  const removeLesson = async (h: LessonHead) => {
+    const ok = await confirmDialog({
+      title: `Bỏ lesson "${h.name}" khỏi buổi?`,
+      body: 'Mọi tài nguyên của lesson rời buổi này; giáo trình không đổi.',
+      confirmLabel: 'Bỏ khỏi buổi',
+      danger: true,
+    });
+    if (!ok.ok) return;
+    const r = await api('DELETE', `${base}/lesson-links/${h.curriculumId}/${h.lessonId}`);
+    if (!r.ok) return toast(r.message, 'error');
+    onChange();
+  };
+  const row = (g: string, it: SessionItem) => {
+    const movable = editable && g === 'library';
+    return (
+      <li
+        key={it.id}
+        className={['sb-item', it.disabled ? 'sb-item--off' : '', it.sub ? 'sb-item--sub' : '']
+          .filter(Boolean)
+          .join(' ')}
+        data-testid="item-row"
+        data-group={g}
+        onDragOver={(e: DragEvent) => movable && drag && e.preventDefault()}
+        onDrop={(e: DragEvent) => {
+          e.preventDefault();
+          if (movable) dropOn(it.id);
+        }}
       >
-        <Icon name={iconOf(it)} />
-      </span>
-      <span className="sb-item__name">{it.title}</span>
-      {g === 'curriculum' && wasShown(it) && <Badge tone="ok">Đã chiếu</Badge>}
-      <span className="acc-actions">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          onClick={() => openItem(sid, cid, it)}
-        >
-          Mở
-        </button>
-        {editable && (
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => void remove(it)}>
-            Bỏ
+        {movable && (
+          <button
+            type="button"
+            className="sb-grip"
+            draggable
+            aria-label={`Kéo để đổi thứ tự ${it.title} (hoặc phím lên, xuống)`}
+            title="Kéo để đổi thứ tự"
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', it.id);
+              setDrag(it.id);
+            }}
+            onDragEnd={() => setDrag(null)}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+              e.preventDefault();
+              move(it.id, e.key === 'ArrowUp' ? -1 : 1);
+            }}
+          >
+            <Grip />
           </button>
         )}
-      </span>
-    </li>
-  );
+        <span
+          className="sb-kind"
+          title={ITEM_KIND_NAME[it.kind]}
+          data-testid="item-kind"
+          data-kind={it.itemKind ?? it.kind}
+        >
+          <Icon name={iconOf(it)} />
+        </span>
+        <span className="sb-item__name">{it.title}</span>
+        {it.disabled && (
+          <span data-testid="item-disabled">
+            <Badge tone={it.disabled === 'rejected' ? 'bad' : 'warn'}>
+              {DISABLED_NAME[it.disabled]}
+            </Badge>
+          </span>
+        )}
+        <span className="acc-actions">
+          {!it.disabled && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => openItem(sid, cid, it)}
+            >
+              Mở
+            </button>
+          )}
+          {editable && (
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => void remove(it)}>
+              Bỏ
+            </button>
+          )}
+        </span>
+      </li>
+    );
+  };
   const section = (
     g: PickGroup,
     title: string,
@@ -286,8 +279,13 @@ export function SessionContent({
       </section>
     );
   };
-  // Lesson của các mục đã thêm, theo thứ tự xuất hiện.
-  const refs = [...new Set(curItems.map((x) => x.lessonRef ?? ''))];
+  /** Mục của một lesson đã thêm; lesson không còn thì là các mục cố định đã chép. */
+  const ofLesson = (h: LessonHead) =>
+    curItems.filter(
+      (x) => x.lessonRef === h.lessonId && (h.gone || x.curriculumId === h.curriculumId),
+    );
+  // Mục cố định của dữ liệu cũ (không thuộc lesson nào đang theo).
+  const loose = curItems.filter((x) => !lessons.some((h) => ofLesson(h).includes(x)));
   const withWork = roster.filter((p) => works.some((w) => w.studentId === p.id));
   const boxLabel = sessionLabel(s.scheduledAt, s.lesson.items.find((i) => i.unit)?.unit?.unitName);
   const toGroup = (g: PickGroup) => {
@@ -300,18 +298,37 @@ export function SessionContent({
       {section(
         'curriculum',
         'Giáo trình',
-        curItems.length,
+        curItems.length || lessons.length,
         'prep-group-curriculum',
         { id: 'prep-add-curriculum', run: () => setBox(true) },
-        refs.map((ref) => {
-          const list = curItems.filter((x) => (x.lessonRef ?? '') === ref);
-          return (
-            <div key={ref} data-testid="prep-lesson">
-              <b>{lessonName(ref)}</b>
-              <ul className="ops-list">{list.map((it) => row('curriculum', curItems, it))}</ul>
+        <>
+          {lessons.map((h) => (
+            <div key={`${h.curriculumId}~${h.lessonId}`} data-testid="prep-lesson">
+              <div className="acc-row acc-row--between">
+                <span>
+                  <b>
+                    {h.code} · {h.name}
+                  </b>{' '}
+                  {h.gone && <Badge tone="warn">Lesson không còn</Badge>}
+                </span>
+                {editable && !h.gone && (
+                  <button
+                    type="button"
+                    className="acc-link"
+                    data-testid="prep-lesson-remove"
+                    onClick={() => void removeLesson(h)}
+                  >
+                    Bỏ lesson
+                  </button>
+                )}
+              </div>
+              <ul className="ops-list">{ofLesson(h).map((it) => row('curriculum', it))}</ul>
             </div>
-          );
-        }),
+          ))}
+          {loose.length > 0 && (
+            <ul className="ops-list">{loose.map((it) => row('curriculum', it))}</ul>
+          )}
+        </>,
       )}
       {section(
         'library',
@@ -319,7 +336,7 @@ export function SessionContent({
         lib.length,
         'prep-group-library',
         { id: 'items-add', run: () => setPicking(true) },
-        <ul className="ops-list">{lib.map((it) => row('library', lib, it))}</ul>,
+        <ul className="ops-list">{lib.map((it) => row('library', it))}</ul>,
       )}
       {section(
         'student',
@@ -405,18 +422,13 @@ export function SessionContent({
           cid={cid}
           history={history}
           session={boxLabel}
-          have={curItems}
+          have={lessons}
           onClose={() => setBox(false)}
           onGroup={toGroup}
-          onAdd={async (lessonRef, branch, picked) => {
-            // Lesson không phải lesson chính của buổi (lớp nhanh, mở lại lesson cũ): ghi vào tiến độ.
-            const main = s.lesson.items.some((m) => m.ref === lessonRef);
-            if (!main && !marks.some((m) => m.ref === lessonRef))
-              await api('PUT', `${base}/lessons`, {
-                items: [...marks, { branch, ref: lessonRef, role: 'extra', done: false }],
-              });
-            await addItems(base, picked, 'curriculum', lessonRef);
-            load();
+          onAdd={async (curriculumId, lessonId) => {
+            const r = await api('POST', `${base}/lesson-links`, { curriculumId, lessonId });
+            if (!r.ok) return toast(r.message, 'error');
+            toast('Đã thêm lesson vào buổi.');
             onChange();
           }}
         />

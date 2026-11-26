@@ -1128,6 +1128,11 @@ const BASE_H: Record<string, Handler> = {
       { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [cls.id] },
       // Buổi chưa dạy và lịch của lớp bỏ theo lớp; buổi đã dạy giữ (dữ liệu buổi).
       {
+        sql: `DELETE FROM session_lesson_links WHERE session_id IN (SELECT id FROM sessions
+              WHERE class_id = ? AND status IN ('planned', 'cancelled'))`,
+        params: [cls.id],
+      },
+      {
         sql: "DELETE FROM sessions WHERE class_id = ? AND status IN ('planned', 'cancelled')",
         params: [cls.id],
       },

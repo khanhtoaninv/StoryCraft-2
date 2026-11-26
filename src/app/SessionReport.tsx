@@ -15,7 +15,6 @@ interface Mark {
   ref: string;
   role: string;
   done: boolean;
-  shown: string[];
 }
 type Field = 'summary' | 'homework' | 'issues';
 const BODY_KEY: Record<Field, string> = { summary: 'text', homework: 'homework', issues: 'issues' };
@@ -55,7 +54,7 @@ export function SessionReport({
   );
   useEffect(load, [load]);
   const mains = s.lesson.items.filter((m) => m.ref);
-  const done = mains.length > 0 && mains.every((m) => marks.find((x) => x.ref === m.ref)?.done);
+  const doneOf = (ref: string) => !!marks.find((x) => x.ref === ref)?.done;
   const titles = (g: string) =>
     items.filter((x) => (x.group ?? 'library') === g).map((x) => x.title);
   const lessons = mains
@@ -84,19 +83,20 @@ export function SessionReport({
     toast(close ? 'Đã chốt buổi.' : 'Đã lưu nháp.');
     onSaved({ ...report, ...draft, closedAt: close ? Date.now() : null }, true);
   };
-  const setDone = async (v: boolean) => {
+  /** "Đã dạy xong lesson" của từng lesson (GT-20); không tích là dạy dở. */
+  const setDone = async (ref: string, v: boolean) => {
     const list = [
       ...mains.map((m) => ({
         branch: m.branch,
         ref: m.ref!,
         role: 'main',
-        done: v,
-        shown: marks.find((x) => x.ref === m.ref)?.shown,
+        done: m.ref === ref ? v : doneOf(m.ref!),
       })),
-      ...marks.filter((x) => x.role !== 'main'),
+      ...marks.filter((x) => x.role !== 'main' && !mains.some((m) => m.ref === x.ref)),
     ];
+    setMarks(list);
     const r = await api('PUT', `${base}/lessons`, { items: list });
-    if (!r.ok) return toast(r.message, 'error');
+    if (!r.ok) toast(r.message, 'error');
     load();
   };
   const copy = async () => {
@@ -191,18 +191,18 @@ export function SessionReport({
             <span>{report.taught.student} sản phẩm</span>
           </section>
         </div>
-        {mains.length > 0 && (
-          <label className="ui-check acc-check">
+        {mains.map((m) => (
+          <label key={`${m.branch}~${m.ref}`} className="ui-check acc-check">
             <input
               type="checkbox"
               data-testid="after-main-done"
-              checked={done}
+              checked={doneOf(m.ref!)}
               disabled={!editable}
-              onChange={(e) => void setDone(e.target.checked)}
+              onChange={(e) => void setDone(m.ref!, e.target.checked)}
             />
-            <span>Đã dạy xong lesson ({lessons})</span>
+            <span>Đã dạy xong lesson ({m.title ?? 'Lesson không còn'})</span>
           </label>
-        )}
+        ))}
         {rows && (
           <span className="acc-row" data-testid="report-att">
             {(Object.keys(ATT_NAME) as AttState[]).map((k) => (

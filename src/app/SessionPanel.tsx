@@ -241,7 +241,7 @@ export function SessionPanel({
       </div>
       <div className="session-actions sb-head" data-testid="session-actions">
         <span className="sb-head__plan" data-testid="panel-lesson">
-          <b>Theo kế hoạch:</b> {lessonText(s)}
+          <b>{s.lesson.kind === 'lesson' ? 'Bài của buổi' : 'Theo kế hoạch'}:</b> {lessonText(s)}
           {s.lesson.items.map(
             (i) =>
               i.itemId && (
@@ -329,6 +329,7 @@ export function SessionPanel({
           base={base}
           s={s}
           items={items}
+          lessons={(s as JourneySession).lessons ?? []}
           roster={roster}
           editable={canTeach && !cancelled}
           onChange={onChange}

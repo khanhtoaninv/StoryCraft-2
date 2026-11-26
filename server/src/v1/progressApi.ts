@@ -7,7 +7,7 @@ import { absentStreak, lessonStates, nextLessons } from '../../../src/core/progr
 import { plainText } from '../../../src/core/richText';
 import type { Handler } from './api';
 import { fail, str } from './http';
-import { approvedByOrigin } from './curricula';
+import { lessonItems } from './lessonLinks';
 import { branchesOfClass, classPlan, marksOfClass, sessionIn, type SessionRow } from './sessions';
 
 const now = () => Date.now();
@@ -25,44 +25,24 @@ function readItems(v: unknown) {
       ref,
       role,
       done: o.done === true,
-      shown: Array.isArray(o.shown)
-        ? o.shown
-            .map((y) => str(y, 64))
-            .filter(Boolean)
-            .slice(0, 100)
-        : null,
     };
   });
 }
 
 export const PROGRESS_H: Record<string, Handler> = {
   /**
-   * Ghi tiến độ của buổi: thay toàn bộ danh sách lesson của buổi (chính, thêm, mở lại) kèm cờ xong và mục set đã
-   * chiếu. Buổi chưa dạy cũng ghi được (chuẩn bị: lesson thêm, ô "Đã dạy xong" tick trước).
+   * Ghi tiến độ của buổi: thay toàn bộ danh sách lesson của buổi (chính, thêm, mở lại) kèm cờ "Đã dạy xong
+   * lesson". Buổi chưa dạy cũng ghi được.
    */
   sessionLessons: async (c) => {
     const s = await sessionIn(c);
     if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
     const items = readItems(c.body.items);
-    const old = await c.db!.all<{ branch: string; ref: string; shown: string }>(
-      'SELECT branch, ref, shown FROM session_lessons WHERE session_id = ?',
-      [s.id],
-    );
     await c.db!.batch([
       { sql: 'DELETE FROM session_lessons WHERE session_id = ?', params: [s.id] },
       ...items.map((i) => ({
-        sql: 'INSERT OR REPLACE INTO session_lessons (session_id, branch, ref, role, done, shown) VALUES (?, ?, ?, ?, ?, ?)',
-        params: [
-          s.id,
-          i.branch,
-          i.ref,
-          i.role,
-          i.done ? 1 : 0,
-          JSON.stringify(
-            i.shown ??
-              JSON.parse(old.find((o) => o.branch === i.branch && o.ref === i.ref)?.shown ?? '[]'),
-          ),
-        ],
+        sql: 'INSERT OR REPLACE INTO session_lessons (session_id, branch, ref, role, done) VALUES (?, ?, ?, ?, ?)',
+        params: [s.id, i.branch, i.ref, i.role, i.done ? 1 : 0],
       })),
     ]);
     return { ok: true };
@@ -103,6 +83,7 @@ export const PROGRESS_H: Record<string, Handler> = {
       'SELECT grp, count(*) AS n FROM session_items WHERE session_id = ? GROUP BY grp',
       [s.id],
     );
+    const fromLessons = (await lessonItems(c, c.db!, [s.id])).items.get(s.id)?.length ?? 0;
     const works = await c.db!.first<{ n: number }>(
       'SELECT count(*) AS n FROM student_works WHERE session_id = ?',
       [s.id],
@@ -114,7 +95,7 @@ export const PROGRESS_H: Record<string, Handler> = {
       closedAt: s.closed_at ?? null,
       // "Bài đã dạy" theo 3 nhóm (số mục; số bài đã chữa = số sản phẩm học sinh của buổi).
       taught: {
-        curriculum: items.find((x) => x.grp === 'curriculum')?.n ?? 0,
+        curriculum: (items.find((x) => x.grp === 'curriculum')?.n ?? 0) + fromLessons,
         library: items.find((x) => x.grp === 'library')?.n ?? 0,
         student: works?.n ?? 0,
       },
@@ -124,20 +105,11 @@ export const PROGRESS_H: Record<string, Handler> = {
   /** Tiến độ một buổi (để màn chuẩn bị / sau buổi hiện ô "Đã dạy xong lesson chính"). */
   sessionLessonsGet: async (c) => {
     const s = await sessionIn(c);
-    const rows = await c.db!.all<{
-      branch: string;
-      ref: string;
-      role: string;
-      done: number;
-      shown: string;
-    }>('SELECT branch, ref, role, done, shown FROM session_lessons WHERE session_id = ?', [s.id]);
-    return rows.map((r) => ({
-      branch: r.branch,
-      ref: r.ref,
-      role: r.role,
-      done: r.done === 1,
-      shown: JSON.parse(r.shown || '[]') as string[],
-    }));
+    const rows = await c.db!.all<{ branch: string; ref: string; role: string; done: number }>(
+      'SELECT branch, ref, role, done FROM session_lessons WHERE session_id = ?',
+      [s.id],
+    );
+    return rows.map((r) => ({ branch: r.branch, ref: r.ref, role: r.role, done: r.done === 1 }));
   },
 
   /**
@@ -165,16 +137,15 @@ export const PROGRESS_H: Record<string, Handler> = {
       next: nextLessons(b.lessons, marks, b.id, b.unitOf, 1),
       partial: [...lessonStates(b.id, marks).entries()]
         .filter(([, v]) => v.partial)
-        .map(([ref, v]) => ({ ref, lastSession: v.lastSession, shown: v.shown })),
+        .map(([ref, v]) => ({ ref, lastSession: v.lastSession })),
     }));
-    const refs = [
-      ...new Set([
-        ...suggest.flatMap((x) => [...x.next.map((n) => n.ref), ...x.partial.map((p) => p.ref)]),
-        ...marks.map((m) => m.ref),
-      ]),
-    ];
-    const titles = await approvedByOrigin(c, refs);
-    const title = (ref: string) => titles.get(ref)?.title ?? 'Thiếu bài';
+    // Tên lesson theo mã nội bộ (nhánh nào có thì lấy).
+    const title = (ref: string, branch?: string) => {
+      const b = branches.find((x) => x.id === branch && x.byId.has(ref));
+      return (
+        (b ?? branches.find((x) => x.byId.has(ref)))?.byId.get(ref)?.name ?? 'Lesson không còn'
+      );
+    };
     const att = sessions.length
       ? await store.all<{ session_id: string; student_id: string; state: string }>(
           `SELECT session_id, student_id, state FROM attendance WHERE session_id IN (${sessions.map(() => '?').join(',')})`,
@@ -218,10 +189,6 @@ export const PROGRESS_H: Record<string, Handler> = {
     );
     const namesOf = (list: { student_id: string }[]) =>
       list.map((x) => allNames.get(x.student_id)).filter((x): x is string => !!x);
-    // Mục set đã chiếu gần nhất lúc nào (hộp "Chọn từ giáo trình").
-    const shownAt: Record<string, number> = {};
-    for (const m of [...marks].sort((a, b) => a.at - b.at))
-      for (const r of m.shown ?? []) shownAt[r] = m.at;
     const absentIds = absentStreak(
       sessions.map((s) => ({ id: s.id, at: s.started_at ?? s.scheduled_at ?? 0 })),
       att.map((a) => ({ sessionId: a.session_id, studentId: a.student_id, state: a.state })),
@@ -246,15 +213,20 @@ export const PROGRESS_H: Record<string, Handler> = {
       suggest: suggest.map((x) => ({
         branch: x.branch,
         branchName: x.branchName,
-        next: x.next.map((n) => ({ ...n, title: title(n.ref) })),
-        partial: x.partial.map((p) => ({ ...p, title: title(p.ref) })),
+        next: x.next.map((n) => ({ ...n, title: title(n.ref, x.branch) })),
+        partial: x.partial.map((p) => ({ ...p, title: title(p.ref, x.branch) })),
       })),
       recent: sessions.map((s) => ({
         id: s.id,
         at: s.started_at ?? s.scheduled_at,
         lessons: marks
           .filter((m) => m.sessionId === s.id)
-          .map((m) => ({ ref: m.ref, title: title(m.ref), role: m.role, done: m.done })),
+          .map((m) => ({
+            ref: m.ref,
+            title: title(m.ref, m.branch),
+            role: m.role,
+            done: m.done,
+          })),
         prep: plainText(s.lesson_plan ?? '') || null,
         absent: att.filter((a) => a.session_id === s.id && a.state === 'absent').length,
         late: att.filter((a) => a.session_id === s.id && a.state === 'late').length,
@@ -273,7 +245,6 @@ export const PROGRESS_H: Record<string, Handler> = {
       noWork: namesOf(noWork.map((student_id) => ({ student_id }))),
       doneRefs: [...new Set(marks.filter((m) => m.done).map((m) => m.ref))],
       taughtRefs: [...new Set(marks.map((m) => m.ref))],
-      shownAt,
       absentStreak: names.map((n) => ({ id: n.id, name: n.display_name })),
     };
   },

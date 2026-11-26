@@ -3,7 +3,7 @@
 // - Vận hành (T) lập lịch, nhập lịch từ Excel, hủy / khôi phục buổi, phân công dạy thay.
 // - Chủ nhiệm (L) xem mọi buổi của lớp, chỉnh lesson (ôn tập, kiểm tra, tự do, bài chọn), hình thức, link.
 // - Giáo viên dạy thay (B) chỉ thấy và sửa buổi mình được phân, từ lúc phân công tới 3 ngày sau buổi (K15).
-import { allLessons, allUnits, normalizeData } from '../../../src/core/curriculumData';
+import { allLessons, normalizeData, type CLesson } from '../../../src/core/curriculumData';
 import { unitTally, type LessonMark, type UnitInfo } from '../../../src/core/progress';
 import {
   atLocal,
@@ -26,7 +26,7 @@ import {
 import { schoolDb, type SchoolStore, type Stmt } from '../schoolDb';
 import { randomHex, randomJoinCode } from '../secret';
 import type { Ctx, Handler } from './api';
-import { approvedByOrigin } from './curricula';
+import { approvedByOrigin, readCurricula } from './curricula';
 import { fail, str } from './http';
 
 const now = () => Date.now();
@@ -99,34 +99,40 @@ export async function branchesOfClass(
   c: Ctx,
   store: SchoolStore,
   classId: string,
-): Promise<(Branch & { curriculumId: string; name: string; unitOf: Map<string, UnitInfo> })[]> {
+): Promise<
+  (Branch & {
+    curriculumId: string;
+    name: string;
+    unitOf: Map<string, UnitInfo>;
+    /** Lesson theo mã nội bộ. */
+    byId: Map<string, CLesson>;
+  })[]
+> {
   const rows = await store.all<{ branch_id: string; curriculum_id: string; is_default: number }>(
     'SELECT branch_id, curriculum_id, is_default FROM class_curricula WHERE class_id = ? ORDER BY branch_id',
     [classId],
   );
   if (!rows.length) return [];
-  const cur = await c.env.SYS.prepare(
-    `SELECT id, name, data FROM curricula WHERE id IN (${rows.map(() => '?').join(',')})`,
-  )
-    .bind(...rows.map((r) => r.curriculum_id))
-    .all<{ id: string; name: string; data: string }>();
+  const cur = await readCurricula(
+    c,
+    rows.map((r) => r.curriculum_id),
+  );
   return rows.map((r) => {
-    const cu = cur.results.find((x) => x.id === r.curriculum_id);
-    // Bản 3.2 D2: mỗi lesson một mục theo thứ tự (bỏ số buổi của lesson; tiến độ theo lesson ở đợt 5).
+    const cu = cur.find((x) => x.id === r.curriculum_id);
     const d = normalizeData(cu?.data ?? '{}', cu?.name ?? '');
-    const lessons = allLessons(d).map((k) => k.ref);
+    const all = allLessons(d);
     const unitOf = new Map<string, UnitInfo>();
-    for (const u of allUnits(d))
+    for (const u of d.units)
       for (const k of u.lessons)
-        if (!unitOf.has(k.ref))
-          unitOf.set(k.ref, { unitId: u.id, unitName: u.name, quota: u.quota });
+        unitOf.set(k.id, { unitId: u.id, unitName: u.name, quota: u.quota });
     return {
       id: r.branch_id,
       isDefault: r.is_default === 1,
-      lessons,
+      lessons: all.map((k) => k.id),
       curriculumId: r.curriculum_id,
       name: cu?.name ?? '(giáo trình đã xóa)',
       unitOf,
+      byId: new Map<string, CLesson>(all.map((k) => [k.id, k])),
     };
   });
 }
@@ -177,7 +183,13 @@ export async function classPlan(
   );
   const shown = rows.filter(filter);
   const refs = shown.flatMap((s) => plan.get(s.id)!.items.map((i) => i.ref ?? '')).filter(Boolean);
-  const have = await approvedByOrigin(c, refs);
+  const lessonOf = (branch: string, ref: string) =>
+    branches.find((b) => b.id === branch)?.byId.get(ref);
+  // Tài nguyên trên cùng của lesson (nút "Mở bài" mở mục này).
+  const heads = shown.flatMap((s) =>
+    plan.get(s.id)!.items.map((i) => (i.ref ? lessonOf(i.branch, i.ref)?.items[0] : '') ?? ''),
+  );
+  const have = await approvedByOrigin(c, refs.length ? heads.filter(Boolean) : []);
   return shown.map((s) => {
     const p = plan.get(s.id)!;
     return {
@@ -185,13 +197,15 @@ export async function classPlan(
       lesson: {
         kind: p.kind,
         items: p.items.map((i) => {
-          const it = i.ref ? have.get(i.ref) : undefined;
+          const k = i.ref ? lessonOf(i.branch, i.ref) : undefined;
+          const it = k?.items[0] ? have.get(k.items[0]) : undefined;
           return {
             branch: i.branch,
             branchName: branches.find((b) => b.id === i.branch)?.name ?? '',
             ref: i.ref,
+            code: k?.code ?? null,
             itemId: it?.id ?? null,
-            title: it?.title ?? null,
+            title: k?.name ?? null,
             kind: it?.kind ?? null,
             unit: tallies.get(i.branch)?.get(s.id) ?? null,
             done:
@@ -216,7 +230,7 @@ export async function marksOfClass(store: SchoolStore, classId: string): Promise
     shown: string;
   }>(
     `SELECT l.session_id, coalesce(s.started_at, s.scheduled_at) AS at, l.branch, l.ref, l.role, l.done,
-       l.shown FROM session_lessons l JOIN sessions s ON s.id = l.session_id
+       '[]' AS shown FROM session_lessons l JOIN sessions s ON s.id = l.session_id
      WHERE s.class_id = ? AND s.status IN ('live', 'done')`,
     [classId],
   );
@@ -380,6 +394,8 @@ export async function regenClass(store: SchoolStore, classId: string) {
         OR EXISTS (SELECT 1 FROM session_students x WHERE x.session_id = s.id)
         OR EXISTS (SELECT 1 FROM joins j WHERE j.session_id = s.id)
         OR EXISTS (SELECT 1 FROM session_items i WHERE i.session_id = s.id)
+        OR EXISTS (SELECT 1 FROM session_lesson_links l WHERE l.session_id = s.id)
+        OR s.info_refs IS NOT NULL
         OR EXISTS (SELECT 1 FROM session_prep p WHERE p.session_id = s.id)) AS touched
      FROM sessions s WHERE s.class_id = ? AND s.kind = 'class'`,
     [classId],
@@ -811,7 +827,7 @@ export const SESSION_H: Record<string, Handler> = {
         (
           await store.all<{ id: string }>(
             `SELECT id FROM sessions WHERE lesson_plan IS NOT NULL OR content_note IS NOT NULL
-             UNION SELECT session_id FROM session_items UNION SELECT session_id FROM student_works`,
+             UNION SELECT session_id FROM session_items UNION SELECT session_id FROM session_lesson_links UNION SELECT session_id FROM student_works`,
           )
         ).map((r) => r.id),
       );

@@ -1,30 +1,37 @@
-// Kho giáo trình (mốc 12 đợt 3; bản 3.2 đợt 3: KIEN-TRUC 12.8 D2; SPEC §11.5 bản 3.2): Giáo trình › Level ›
-// Unit › Lesson (`src/core/curriculumData.ts`). Lesson có mã (duy nhất trong giáo trình), bài chính và set tài
-// nguyên là **con trỏ** tới dòng bài của thư viện (`origin_id`), không chép; lớp dùng bản đã duyệt mới nhất.
-// Unit có định mức buổi (tham khảo). Mốc giữa / cuối kỳ sau một Unit. Học vụ sửa (Admin thay khi cần); giáo
-// viên, Vận hành xem. Một mục có thể nằm ở nhiều lesson, nhiều set của nhiều giáo trình (một dòng lưu).
-// Gỡ mục khỏi thư viện (Học vụ "Gỡ…") thì lesson / set trỏ tới nó báo "thiếu bài", không lỗi.
+// Kho giáo trình (kế hoạch Giáo trình và Kiểm duyệt, mục 3, 4.2): Giáo trình › Unit › Lesson
+// (`src/core/curriculumData.ts`). Tài nguyên của lesson là **con trỏ** tới dòng bài của thư viện (`origin_id`),
+// không chép; lớp dùng bản đã duyệt mới nhất. Học vụ chỉ thêm mục ở Hệ thống hoặc mục Công khai đã được chấp
+// nhận; mục của người khác thêm vào lesson thì tự thành tài nguyên Hệ thống (GT-6, GT-23, GT-24). Giáo viên chỉ
+// nhận giáo trình của lớp mình dạy (GT-9, GT-10).
 import {
+  allLessons,
   allRefs,
-  allUnits,
   duplicateCode,
-  fromApi,
+  isLegacy,
+  MAX_ITEMS_PER_LESSON,
   normalizeData,
-  toApi,
+  splitLegacy,
   type CData,
+  type CUnit,
 } from '../../../src/core/curriculumData';
+import { d1Store } from '../sysStore';
 import { schoolDb } from '../schoolDb';
 import { randomHex } from '../secret';
+import type { V1Env } from './api';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
-import { moveStatus, sys, type ItemRow } from './library';
+import { linkCounts, releaseLessons } from './lessonLinks';
+import { flags, markOf, setFlag } from './libFlags';
+import { isManager, moveStatus, sys, userNames, type ItemRow } from './library';
+import { loadLinks, rowsOf } from './libShare';
+import { managersOf } from './libReview';
 
 const now = () => Date.now();
 const MAX_UNITS = 200;
 const MAX_LESSONS = 200;
-const MAX_SET = 50;
+const ID = /^[\w-]{1,64}$/;
 
-interface CurriculumRow {
+export interface CurriculumRow {
   id: string;
   name: string;
   data: string;
@@ -49,17 +56,128 @@ export async function approvedByOrigin(c: Ctx, refs: string[]) {
   return out;
 }
 
-/** Giáo trình cho app (dạng `toApi`); `items` cho biết bản đang dùng của mọi con trỏ (null = thiếu bài). */
-async function out(c: Ctx, rows: CurriculumRow[]) {
+/**
+ * Ghi lại giáo trình còn ở dạng cũ (chạy lại cho cùng kết quả): mỗi Level thành một giáo trình, lesson lấy tên
+ * bài chính, mục riêng của giáo trình thành tài nguyên Hệ thống. Lớp đang gán giáo trình bị tách giữ phần chứa
+ * lesson kế tiếp chưa dạy xong.
+ */
+export async function upgradeCurricula(env: V1Env) {
+  const store = d1Store(env.SYS);
+  const rows = (await store.all<CurriculumRow>('SELECT * FROM curricula ORDER BY id')).filter((r) =>
+    isLegacy(r.data),
+  );
+  for (const r of rows) {
+    const own = new Set<string>();
+    const walk = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === 'object') {
+        const o = v as Record<string, unknown>;
+        if (o.kind === 'own' && typeof o.ref === 'string') own.add(o.ref);
+        Object.values(o).forEach(walk);
+      }
+    };
+    try {
+      walk(JSON.parse(r.data));
+    } catch {
+      /* dữ liệu hỏng: bỏ qua */
+    }
+    const parts = splitLegacy(r.data, r.name).map((p, i) => ({
+      ...p,
+      id: i ? `${r.id}_${i + 1}` : r.id,
+    }));
+    // Tên lesson = tên bài chính (mục đầu).
+    for (const p of parts)
+      for (const u of p.data.units)
+        for (const k of u.lessons)
+          if (!k.name) {
+            const it = k.items[0]
+              ? await store.first<{ title: string }>(
+                  'SELECT title FROM library_items WHERE origin_id = ? ORDER BY rev DESC LIMIT 1',
+                  [k.items[0]],
+                )
+              : null;
+            k.name = (it?.title ?? k.code).slice(0, 200);
+          }
+    if (parts.length > 1) await moveClasses(env, r.id, parts);
+    for (const p of parts)
+      await store.run(
+        `INSERT INTO curricula (id, name, data, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET name = excluded.name, data = excluded.data`,
+        [p.id, p.name, JSON.stringify(p.data), r.updated_at],
+      );
+    for (const origin of own)
+      await store.run(
+        `INSERT INTO library_flags (origin_id, system) VALUES (?, 1)
+         ON CONFLICT(origin_id) DO UPDATE SET system = 1`,
+        [origin],
+      );
+  }
+}
+
+/** Lớp đang gán giáo trình bị tách: chuyển sang phần đầu tiên còn lesson chưa dạy xong (hết thì phần cuối). */
+async function moveClasses(env: V1Env, old: string, parts: { id: string; data: CData }[]) {
+  const schools = await d1Store(env.SYS).all<{ id: string }>(
+    "SELECT id FROM schools WHERE status != 'deleted'",
+  );
+  for (const sc of schools) {
+    const db = schoolDb(env.SCHOOL_DB, sc.id);
+    const used = await db.all<{ class_id: string }>(
+      'SELECT class_id FROM class_curricula WHERE curriculum_id = ?',
+      [old],
+    );
+    for (const u of used) {
+      const done = new Set(
+        (
+          await db.all<{ ref: string }>(
+            `SELECT l.ref FROM session_lessons l JOIN sessions s ON s.id = l.session_id
+             WHERE s.class_id = ? AND l.done = 1`,
+            [u.class_id],
+          )
+        ).map((x) => x.ref),
+      );
+      const next =
+        parts.find((p) => allLessons(p.data).some((k) => !done.has(k.id))) ??
+        parts[parts.length - 1];
+      if (next.id !== old)
+        await db.run(
+          'UPDATE class_curricula SET curriculum_id = ? WHERE class_id = ? AND curriculum_id = ?',
+          [next.id, u.class_id, old],
+        );
+    }
+  }
+}
+
+/** Mọi giáo trình (hoặc theo mã), đã ở dạng mới. */
+export async function readCurricula(c: Ctx, ids?: string[]): Promise<CurriculumRow[]> {
+  if (ids && !ids.length) return [];
+  const read = () =>
+    sys(c).all<CurriculumRow>(
+      ids
+        ? `SELECT * FROM curricula WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY name`
+        : 'SELECT * FROM curricula ORDER BY name',
+      ids ?? [],
+    );
+  const rows = await read();
+  if (!rows.some((r) => isLegacy(r.data))) return rows;
+  await upgradeCurricula(c.env);
+  return read();
+}
+
+/** Giáo trình cho app; `items` cho biết bản đang dùng của mọi con trỏ (null = thiếu bài). */
+async function out(c: Ctx, rows: CurriculumRow[], classes?: Map<string, string[]>) {
   const parsed = rows.map((r) => ({ r, d: parse(r) }));
   const have = await approvedByOrigin(
     c,
     parsed.flatMap(({ d }) => allRefs(d)),
   );
+  const names = await userNames(
+    c,
+    [...have.values()].map((x) => x.owner_id),
+  );
   return parsed.map(({ r, d }) => ({
     id: r.id,
     name: r.name,
-    ...toApi(d),
+    ...d,
     items: Object.fromEntries(
       allRefs(d).map((ref) => {
         const it = have.get(ref);
@@ -73,42 +191,47 @@ async function out(c: Ctx, rows: CurriculumRow[]) {
                 rev: it.rev,
                 ratio: it.ratio,
                 visibility: it.visibility,
+                ownerName: names.get(it.owner_id) ?? '',
               }
             : null,
         ];
       }),
     ),
+    ...(classes ? { classNames: classes.get(r.id) ?? [] } : {}),
     updatedAt: r.updated_at,
   }));
 }
 
 /**
- * Lesson vừa chọn bài chính mà chưa có set: lấy set của bài ở thư viện (các mục con đang chia sẻ) làm set ban
- * đầu; sau đó hai bên sửa riêng.
+ * Giáo trình của các lớp người gọi dạy (chủ nhiệm, hoặc có buổi dạy thay còn hạn), kèm tên lớp. `ops`: người
+ * gọi vận hành ít nhất một trường (nhận mọi giáo trình để gán lớp).
  */
-async function fillSets(c: Ctx, data: CData, old: CData | null) {
-  const had = new Set(old ? allUnits(old).flatMap((u) => u.lessons.map((k) => k.ref)) : []);
-  const fresh = allUnits(data)
-    .flatMap((u) => u.lessons)
-    .filter((k) => !had.has(k.ref) && !k.set.length);
-  if (!fresh.length) return;
-  const links = await sys(c).all<{ child: string; parent: string }>(
-    'SELECT child, parent FROM library_sets ORDER BY parent, pos',
-  );
-  if (!links.length) return;
-  const approved = await approvedByOrigin(
-    c,
-    links.map((l) => l.child),
-  );
-  const shared = (ref: string) => {
-    const r = approved.get(ref);
-    return !!r && r.visibility !== 'private';
-  };
-  for (const k of fresh)
-    k.set = links
-      .filter((l) => l.parent === k.ref && shared(l.child))
-      .slice(0, MAX_SET)
-      .map((l) => ({ ref: l.child, kind: 'pointer' as const }));
+async function myReach(c: Ctx) {
+  const uid = c.user!.id;
+  const ms = (
+    await c.env.SYS.prepare(
+      `SELECT m.school_id, m.role FROM memberships m JOIN schools s ON s.id = m.school_id
+       WHERE m.user_id = ? AND m.status = 'active' AND s.status != 'deleted'`,
+    )
+      .bind(uid)
+      .all<{ school_id: string; role: string }>()
+  ).results;
+  const classes = new Map<string, string[]>();
+  for (const sid of new Set(ms.filter((m) => m.role === 'teacher').map((m) => m.school_id))) {
+    const rows = await schoolDb(c.env.SCHOOL_DB, sid).all<{
+      curriculum_id: string;
+      name: string;
+    }>(
+      `SELECT x.curriculum_id, k.name FROM class_curricula x JOIN classes k ON k.id = x.class_id
+       WHERE k.status = 'open' AND (k.homeroom_id = ? OR k.id IN (SELECT class_id FROM sessions
+         WHERE substitute_id = ? AND status != 'cancelled' AND (edit_until IS NULL OR edit_until > ?)))
+       ORDER BY k.name`,
+      [uid, uid, now()],
+    );
+    for (const r of rows)
+      classes.set(r.curriculum_id, [...(classes.get(r.curriculum_id) ?? []), r.name]);
+  }
+  return { classes, ops: ms.some((m) => m.role === 'ops') };
 }
 
 function readName(v: unknown, what: string) {
@@ -117,95 +240,109 @@ function readName(v: unknown, what: string) {
   return name;
 }
 
-/**
- * Đọc giáo trình từ thân yêu cầu (dạng `toApi`; nhận cả dạng cũ có `sessions` / `counts`, Q4). Con trỏ mới thêm
- * (bài chính hoặc set) phải trỏ tới mục có trong thư viện; bài Riêng tư của giáo viên thì thành Theo giáo
- * trình (D1). Con trỏ đã có từ trước mà mục bị gỡ thì giữ (báo thiếu bài).
- */
-async function readData(
-  c: Ctx,
-  body: Record<string, unknown>,
-  name: string,
-  old: CData | null,
-): Promise<CData> {
+/** Kiểm thân yêu cầu: Unit, lesson phải có mã và tên; mã không trùng. */
+function checkUnits(body: Record<string, unknown>, name: string): CData {
   if (!Array.isArray(body.units) || body.units.length > MAX_UNITS)
     throw fail(400, 'units', 'Danh sách Unit không hợp lệ.');
   for (const u of body.units as Record<string, unknown>[]) {
-    if (!/^[\w-]{1,64}$/.test(str(u?.id, 64))) throw fail(400, 'units', 'Unit thiếu mã.');
+    if (!ID.test(str(u?.id, 64))) throw fail(400, 'units', 'Unit thiếu mã nội bộ.');
     if (!Array.isArray(u?.lessons) || u.lessons.length > MAX_LESSONS)
-      throw fail(400, 'units', `Unit "${str(u?.name)}" có danh sách bài không hợp lệ.`);
-    for (const l of u.lessons as unknown[]) {
-      const ref = typeof l === 'string' ? l : str((l as { ref?: unknown } | null)?.ref, 64);
-      if (!/^[\w-]{1,64}$/.test(ref)) throw fail(400, 'units', 'Mã bài không hợp lệ.');
+      throw fail(400, 'units', `Unit "${str(u?.name)}" có danh sách lesson không hợp lệ.`);
+    if (!str(u.name, 200).trim() || !str(u.code, 40).trim())
+      throw fail(400, 'name', 'Unit cần có mã và tên.');
+    for (const l of u.lessons as Record<string, unknown>[]) {
+      if (!ID.test(str(l?.id, 64)) || !Array.isArray(l?.items))
+        throw fail(400, 'units', 'Lesson không hợp lệ.');
+      if (!str(l.name, 200).trim() || !str(l.code, 40).trim())
+        throw fail(400, 'name', 'Lesson cần có mã và tên.');
+      if (l.items.length > MAX_ITEMS_PER_LESSON)
+        throw fail(400, 'items', `Mỗi lesson tối đa ${MAX_ITEMS_PER_LESSON} tài nguyên.`);
     }
-    if (!str(u?.name, 200).trim()) throw fail(400, 'name', 'Thiếu tên Unit.');
   }
-  const data = fromApi(body, name, old);
-  if (allUnits(data).some((u) => u.lessons.some((k) => k.set.length > MAX_SET)))
-    throw fail(400, 'set', `Mỗi set tối đa ${MAX_SET} mục.`);
+  const data = normalizeData(
+    { code: body.code, units: body.units, milestones: body.milestones },
+    name,
+  );
+  const ids = allLessons(data).map((k) => k.id);
+  const sent = (body.units as { lessons: { id: string }[] }[]).flatMap((u) =>
+    u.lessons.map((l) => l.id),
+  );
+  if (sent.some((id, i) => ids[i] !== id)) throw fail(400, 'units', 'Mã nội bộ lesson bị trùng.');
   const dup = duplicateCode(data);
-  if (dup) throw fail(400, 'code', `Mã lesson "${dup}" bị trùng trong giáo trình.`);
-  const had = new Set(old ? allRefs(old) : []);
-  const fresh = allRefs(data).filter((r) => !had.has(r));
-  if (fresh.length) {
-    const ok = await approvedByOrigin(c, fresh);
-    const miss = fresh.filter((r) => !ok.has(r));
-    // Bản 3.2 D1: Học vụ đưa bài Riêng tư (chưa duyệt) của giáo viên vào lesson: bài thành Theo giáo trình,
-    // khóa nội dung như bài đã duyệt; chủ bài vẫn là giáo viên.
-    const none: string[] = [];
-    for (const ref of miss) {
-      const row = await sys(c).first<ItemRow>(
-        'SELECT * FROM library_items WHERE origin_id = ? AND deleted_at IS NULL ORDER BY rev DESC LIMIT 1',
-        [ref],
+  if (dup) throw fail(400, 'code', `Mã "${dup}" bị trùng trong giáo trình.`);
+  return data;
+}
+
+/**
+ * Mục mới thêm vào lesson: phải ở Hệ thống, hoặc đang Công khai và đã được chấp nhận. Sau đó cả set thành Hệ
+ * thống (đang công khai thì vẫn công khai), bản mới nhất chưa duyệt thì khóa thành "Theo giáo trình".
+ */
+async function takeIntoLessons(c: Ctx, origins: string[]) {
+  if (!origins.length) return;
+  const rows = await rowsOf(c, origins);
+  const all = await flags(c);
+  const managers = await managersOf(
+    c,
+    [...rows.values()].map((v) => v[0].owner_id),
+  );
+  const miss = origins.filter((o) => {
+    const latest = rows.get(o)?.[0];
+    if (!latest) return true;
+    const f = all.get(o);
+    if (f?.reject_at || f?.submit_state === 'wait') return true;
+    if (f?.system) return false;
+    const open = rows.get(o)!.some((r) => r.status === 'approved' && r.visibility === 'public');
+    return !(open && (managers.has(latest.owner_id) || f?.seen_mark === markOf(latest)));
+  });
+  if (miss.length)
+    throw fail(422, 'lesson', 'Chỉ thêm được mục ở Hệ thống, hoặc mục ở Chung đã được chấp nhận.', {
+      miss,
+    });
+  const L = await loadLinks(c);
+  const set = new Set<string>();
+  for (const o of origins) {
+    const parent = L.parent.get(o) ?? o;
+    for (const x of [o, parent, ...(L.children.get(parent) ?? [])]) set.add(x);
+  }
+  await setFlag(c, [...set], { system: 1, released: 0 });
+  for (const o of origins) {
+    const list = (await rowsOf(c, [o])).get(o)!;
+    if (!list.some((r) => r.status === 'approved'))
+      await moveStatus(c, list[0], 'approved', {
+        note: list[0].review_note,
+        visibility: 'curriculum',
+      });
+    else
+      await sys(c).run(
+        `UPDATE library_items SET visibility = 'curriculum'
+         WHERE origin_id = ? AND status = 'approved' AND visibility = 'private' AND deleted_at IS NULL`,
+        [o],
       );
-      if (!row || row.status === 'pending') none.push(ref);
-      else
-        await moveStatus(c, row, 'approved', { note: row.review_note, visibility: 'curriculum' });
-    }
-    if (none.length)
-      throw fail(
-        422,
-        'lesson',
-        'Chỉ gắn được bài có trong thư viện (bài đang chờ duyệt thì duyệt trước).',
-        { miss: none },
-      );
   }
-  await fillSets(c, data, old);
-  const unitIds = new Set(allUnits(data).map((u) => u.id));
-  const milestones: CData['milestones'] = [];
-  for (const m of Array.isArray(body.milestones) ? (body.milestones as unknown[]) : []) {
-    const o = (m ?? {}) as Record<string, unknown>;
-    if (o.kind !== 'mid' && o.kind !== 'final')
-      throw fail(400, 'milestones', 'Mốc kỳ phải là giữa kỳ hoặc cuối kỳ.');
-  }
-  for (const m of data.milestones) {
-    // Unit đã bị xóa thì bỏ mốc theo.
-    if (!unitIds.has(m.after)) continue;
-    if (milestones.some((x) => x.kind === m.kind))
-      throw fail(400, 'milestones', 'Mỗi giáo trình một mốc giữa kỳ, một mốc cuối kỳ.');
-    milestones.push(m);
-  }
-  return { ...data, milestones };
 }
 
 async function rowOf(c: Ctx): Promise<CurriculumRow> {
-  const row = await sys(c).first<CurriculumRow>('SELECT * FROM curricula WHERE id = ?', [
-    c.params.cuid,
-  ]);
+  const row = (await readCurricula(c, [c.params.cuid]))[0];
   if (!row) throw fail(404, 'curriculum', 'Không có giáo trình này.');
   return row;
 }
 
+const lessonsIn = (units: CUnit[]) => units.flatMap((u) => u.lessons);
+
 export const CURRICULUM_H: Record<string, Handler> = {
+  /** Học vụ, Admin, Vận hành: mọi giáo trình. Giáo viên: chỉ giáo trình của lớp mình, kèm tên lớp. */
   async curricula(c) {
-    return out(c, await sys(c).all<CurriculumRow>('SELECT * FROM curricula ORDER BY name'));
+    const rows = await readCurricula(c);
+    if (isManager(c)) return out(c, rows);
+    const { classes, ops } = await myReach(c);
+    return out(c, ops ? rows : rows.filter((r) => classes.has(r.id)), classes);
   },
   async curriculumCreate(c) {
     const name = readName(c.body.name, 'giáo trình');
     const row: CurriculumRow = {
       id: `cu_${randomHex(6)}`,
       name,
-      data: JSON.stringify(normalizeData({ code: str(c.body.code, 12) }, name)),
+      data: JSON.stringify(normalizeData({ code: str(c.body.code, 40), units: [] }, name)),
       updated_at: now(),
     };
     await sys(c).run('INSERT INTO curricula (id, name, data, updated_at) VALUES (?, ?, ?, ?)', [
@@ -219,8 +356,35 @@ export const CURRICULUM_H: Record<string, Handler> = {
   async curriculumPut(c) {
     const old = await rowOf(c);
     const name = readName(c.body.name, 'giáo trình');
-    const data = await readData(c, c.body, name, parse(old));
-    const row = { ...old, name, data: JSON.stringify(data), updated_at: now() };
+    const before = parse(old);
+    const data = checkUnits(c.body, name);
+    const had = new Set(allRefs(before));
+    await takeIntoLessons(
+      c,
+      allRefs(data).filter((r) => !had.has(r)),
+    );
+    const unitIds = new Set(data.units.map((u) => u.id));
+    const milestones: CData['milestones'] = [];
+    for (const m of data.milestones) {
+      // Unit đã bị xóa thì bỏ mốc theo.
+      if (!unitIds.has(m.after)) continue;
+      if (milestones.some((x) => x.kind === m.kind))
+        throw fail(400, 'milestones', 'Mỗi giáo trình một mốc giữa kỳ, một mốc cuối kỳ.');
+      milestones.push(m);
+    }
+    // Lesson bị xóa: buổi đã thêm giữ tài nguyên (chép thành mục cố định) trước khi xóa (GT-15).
+    const keep = new Set(lessonsIn(data.units).map((k) => k.id));
+    await releaseLessons(
+      c,
+      old.id,
+      lessonsIn(before.units).filter((k) => !keep.has(k.id)),
+    );
+    const row = {
+      ...old,
+      name,
+      data: JSON.stringify({ ...data, milestones }),
+      updated_at: now(),
+    };
     await sys(c).run('UPDATE curricula SET name = ?, data = ?, updated_at = ? WHERE id = ?', [
       row.name,
       row.data,
@@ -229,15 +393,21 @@ export const CURRICULUM_H: Record<string, Handler> = {
     ]);
     return (await out(c, [row]))[0];
   },
-  /** Xóa giáo trình (app hỏi xác nhận, SPEC 8.8). Mục trong thư viện không bị đụng. */
+  /** Xóa giáo trình (app hỏi xác nhận kèm số buổi). Mục trong thư viện không bị đụng; buổi giữ tài nguyên. */
   async curriculumDelete(c) {
     const row = await rowOf(c);
+    await releaseLessons(c, row.id, lessonsIn(parse(row).units));
     await sys(c).run('DELETE FROM curricula WHERE id = ?', [row.id]);
     return { ok: true };
   },
+  /** Số buổi đã thêm từng lesson (hỏi trước khi xóa). */
+  async curriculumUse(c) {
+    const row = await rowOf(c);
+    return linkCounts(c, row.id);
+  },
   /**
-   * Lớp đang dùng giáo trình (bản 3.2 đợt 3): mọi trường, lớp đang mở có nhánh trỏ tới giáo trình, kèm số buổi
-   * đã dạy của lớp. Chỉ tên lớp và số đếm (K4: không dữ liệu học sinh).
+   * Lớp đang dùng giáo trình: mọi trường, lớp đang mở có nhánh trỏ tới giáo trình, kèm số buổi đã dạy của lớp.
+   * Chỉ tên lớp và số đếm (K4: không dữ liệu học sinh).
    */
   async curriculumClasses(c) {
     const row = await rowOf(c);

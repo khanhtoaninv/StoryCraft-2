@@ -19,7 +19,7 @@ interface Brief {
   suggest: {
     branch: string;
     branchName: string;
-    next: { ref: string; title: string; partial: boolean; newUnit: boolean; shown: string[] }[];
+    next: { ref: string; title: string; partial: boolean; newUnit: boolean }[];
     partial: { ref: string; title: string; lastSession: string | null }[];
   }[];
   recent: {
