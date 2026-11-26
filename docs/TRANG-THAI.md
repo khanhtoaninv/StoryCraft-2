@@ -9,6 +9,7 @@
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
+- **Giáo trình, Thư viện, Kiểm duyệt:** `docs/KE-HOACH-GIAO-TRINH-KIEM-DUYET.md`, **chờ chốt C1–C10 và duyệt**; đợt 0, A, B, C+D. Chưa code.
 - **Thư viện (`0.12.51`):** đã code cả 3 đợt theo `docs/KE-HOACH-THU-VIEN.md` (khóa thay duyệt, tag, set, "Của tôi", "+ Tạo mới", ☰ course trên máy), **chưa xem trên màn thật**. Di chuyển dữ liệu mới `sys/0012`. Tự quyết: `LICH-SU.md` "Đợt 0.12.51". Còn: sửa ca cũ `m11-bai-giang` và ca KB1b.2 (chờ "code"); mức 3 trước khi đẩy.
 - **Lịch dạy và Trang buổi (`0.12.50`):** 2 lỗi và ca `m12-lich` đã sửa ở `0.12.51`, test đạt; chưa xem trên màn thật. Di chuyển `sch/0014`.
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
@@ -28,7 +29,7 @@
 
 ## Chờ duyệt
 - Tự quyết `0.12.51` (12 mục), `0.12.50` (16 mục).
-- Tự quyết `0.12.43`–`0.12.47` (`LICH-SU.md` "Đợt B–F"): 5 số phiên bản cho một lệnh; màn 3 chưa có "lesson lớp đã dạy chưa" (cần truy vấn); 6b không có set; màn 15 chỉ "Sao chép cả lớp"; 16A giữ chữ "Vào buổi"; …
+- Tự quyết `0.12.43`–`0.12.47` (`LICH-SU.md` "Đợt B–F").
 - Tự quyết `0.12.42`: đọc bài qua thư viện chung cả khi có "Của tôi"; không thêm "thử lại" ở `Teach`; test tràn không bắt chữ cắt "…".
 - Tự quyết `0.12.35`–`0.12.39`: tệp sản phẩm phải đăng nhập mới mở; Admin không có "Xóa tài khoản".
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.22`–`0.12.30` (`ops` giữ; "Cũng là giáo viên" theo trường mình Vận hành; định mức Unit 1–20; xếp lớp hiệu lực từ 0 giờ; …).

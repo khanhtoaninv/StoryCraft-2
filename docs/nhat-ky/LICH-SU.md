@@ -2950,3 +2950,13 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Trình duyệt 28 tệp: 120 đạt, 0 đỏ, 6 bỏ qua (8,6 phút, 2 luồng, cổng 4173/8887). Danh sách đã đề xuất cộng `m11-hoc-sinh`, `m12-mot-loi-day`, `m12-cuon-trang`, `m12-ui-sau-buoi`, `m12-ui-day`, `m12-van-hanh`.
 - Hai lỗi `0.12.50` (thanh tab, ca `m12-lich`) hết đỏ.
 - 6 ca bỏ qua: 3 của màn Duyệt bài (tắt chủ ý); `m12-thu-vien-the` KB1b.2 do ca đếm thẻ trước khi tải xong (bản sao tạm có chờ: 2/2 đạt); `m12-ui-giao-trinh` "cây bên trái…" và `m12-ui-tran` "Giáo trình: hàng bài…" **chưa được kiểm** (vẫn bỏ qua khi đã nạp dữ liệu mẫu; chưa tìm nguyên nhân).
+
+## Kế hoạch Giáo trình, Thư viện và Kiểm duyệt (phiên 50, 26/11/2026; chỉ tài liệu, không đổi mã)
+
+- Người dùng định nghĩa lại Giáo trình, đặt bố cục Thư viện chung theo trang Giáo viên, thêm Kiểm duyệt và mục Hệ thống; đã xem hai bản phác riêng tư, rồi yêu cầu lập kế hoạch code.
+- Ghi vào `docs/KE-HOACH-GIAO-TRINH-KIEM-DUYET.md`: quy tắc kèm nguồn (lời người dùng / đã đồng ý / mới nêu trong bản phác / tôi tự chọn), 10 điểm chờ chốt, thiết kế dữ liệu, đợt 0, A, B, C+D. **Chờ duyệt.**
+
+### Đề nghị sửa đặc tả (chờ duyệt)
+- Xem mục 8 của kế hoạch: §11.3, §11.5, §11.6, §15, §16.0, §16.1; `KIEN-TRUC.md` 12.4, 12.8.
+
+- 26/11/2026 (phiên 50) `0.12.51` · lập kế hoạch Giáo trình, Thư viện và Kiểm duyệt, chờ duyệt; chưa code.
