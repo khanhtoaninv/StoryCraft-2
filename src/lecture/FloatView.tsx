@@ -3,7 +3,7 @@
 // có nút toàn màn hình và nút đóng. Màu, cỡ lấy từ theme.
 // Mở từ đối tượng trong Task thì giới hạn trong khung nội dung của bài học (`bounds`, SPEC §6.11).
 import { roleSize, typeOf } from '../core/typeScale';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Box, Course } from '../core/types';
 
 /** Vùng giới hạn của khung nổi mở từ Task: khung nội dung của bài học và bo góc của nó. */
@@ -144,6 +144,12 @@ export function QuickVideo({
   const yt = youtubeId(url);
   // Đồng bộ 10, H2: khung nổi co theo tỉ lệ thật của video (đọc khi tải xong), không dải trống, không cắt hình.
   const [ratio, setRatio] = useState(16 / 9);
+  // Đóng khung thì dừng video ngay: trình duyệt chỉ tự dừng phần tử bị gỡ ở một nhịp sau (0.12.41).
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = videoRef.current;
+    return () => v?.pause();
+  }, [url]);
   return (
     <FloatFrame
       course={course}
@@ -165,6 +171,7 @@ export function QuickVideo({
         />
       ) : url ? (
         <video
+          ref={videoRef}
           src={url}
           autoPlay
           controls
