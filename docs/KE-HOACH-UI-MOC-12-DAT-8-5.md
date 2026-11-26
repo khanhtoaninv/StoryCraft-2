@@ -1,6 +1,6 @@
 # Kế hoạch: đưa UI mốc 12 lên trung bình 8,5
 
-> Bản 1 (26/11/2026). **Đã duyệt 26/11/2026 (6 mục ở mục 4). Chưa code:** chờ lệnh "code", bắt đầu từ đợt A. Căn cứ: lần chấm lại ở `0.12.41` (7,7/10, `LICH-SU.md` phiên 49), ảnh chụp 18 màn so với bản phác "Phác tài nguyên và luồng vận hành theo vai", kế hoạch trước `DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`. Không thêm tính năng ngoài `SPEC.md`.
+> Bản 1 (26/11/2026). **Đã duyệt 26/11/2026 (6 mục ở mục 4). Đã code A–F (`0.12.42`–`0.12.47`, phiên 50); A đã chạy test, B–F chưa chạy test.** Căn cứ: lần chấm lại ở `0.12.41` (7,7/10, `LICH-SU.md` phiên 49), ảnh chụp 18 màn so với bản phác "Phác tài nguyên và luồng vận hành theo vai", kế hoạch trước `DE-XUAT-SUA-UI-MOC-12-THEO-BAN-PHAC.md`. Không thêm tính năng ngoài `SPEC.md`.
 
 ## 0. Mục tiêu và cách đo
 

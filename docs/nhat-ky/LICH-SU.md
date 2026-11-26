@@ -2,6 +2,25 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt B–F 0.12.43–0.12.47: kế hoạch UI 8,5, các màn còn lại (phiên 50, 26/11/2026; lệnh "Code tất cả các đợt còn lại"; ĐÃ CODE; CHƯA CHẠY TEST)
+- Một lệnh "code" cho 5 đợt; mỗi đợt một commit và một số phiên bản như kế hoạch đã duyệt (`0.12.43`–`0.12.47`). Nội dung từng đợt ở dòng lịch sử cuối tệp.
+- Chỉ typecheck (`tsc -b`) và lint (0 lỗi); chưa chạy bộ kiểm nào. Ảnh chưa chụp lại, chưa chấm lại.
+- **Máy chủ (chỉ đọc, không đổi dữ liệu, không đổi schema):** `libUsage` trả thêm `sessions` (buổi đã thêm mục, đọc `session_items` theo từng trường, 20 buổi gần nhất); `learnRoster` trả thêm `joined` cho từng em (đọc `joins`).
+- **Test:** sửa `m12-ui-khong-tran` (màn 3 tự tạo giáo trình, xem cả khung lesson; bảng Học sinh mở "⋯" trước Bảo lưu); test mới `e2e/m12-ui-dat-8-5.spec.ts` (C, D, E, F); sửa theo giao diện mới `m12-ui-hoc-sinh`, `m12-dieu-hanh-ngay` (mở "⋯"), `m12-ui-sau-buoi` (mở "⋯"); test máy chủ `m12-vao-buoi` (cờ `joined`).
+- **Tự quyết:**
+  1. Lệnh "code" một lần nhưng tăng 5 số phiên bản (mỗi đợt một số), theo bảng đợt của kế hoạch đã duyệt, để đối chiếu được từng đợt.
+  2. Màn 1: giữ nút "Xem" cạnh "Dùng cho buổi" (thao tác chính của giáo viên); chỉ thao tác phụ vào "⋯". "Xem thêm" mở thêm 24 thẻ mỗi lần.
+  3. Màn 2: đường dẫn đầu trang là "Thư viện chung › loại" (tên mục đã ở tiêu đề trang). Học vụ mới đổi được chế độ (như cũ); chủ bài thấy thẻ chọn bị tắt kèm câu giải thích. "Buổi đã thêm" chỉ hiện 20 buổi gần nhất.
+  4. Màn 3: "Lớp đang dùng" ở khung lesson là các lớp dùng giáo trình kèm số buổi đã dạy (dữ liệu có sẵn); **chưa** có "lesson này lớp đã dạy hay chưa" vì cần truy vấn tiến độ từng lớp (kế hoạch mục 3: báo lại trước khi thêm truy vấn). Bấm tên lesson mở chi tiết (bỏ nút "Chi tiết"); nút lên / xuống / gỡ vẫn là nút biểu tượng (test và bàn phím dùng).
+  5. 6a: lesson chưa có trong buổi tính là 1 mục (bài chính), nên lesson đứng một mình vẫn thêm được; mục set chưa ghi chiếu nhưng lesson đã dạy xong thì ghi "Lesson đã dạy" (không ghi "Chưa chiếu"). 6b: bài thư viện không có set riêng (set chỉ có trong giáo trình) nên không làm "Thu / Mở set" ở 6b; tải lên ở "Của tôi" lưu Riêng tư rồi đưa vào danh sách chọn.
+  6. Màn 4: giữ khung cuộn của hành trình (trang không dài) nhưng tiêu đề tuần dính đầu khung và có đệm cuối, thay vì bỏ hẳn khung cuộn.
+  7. Màn 14: chỉ bỏ hai ô số đã duyệt; "Buổi tới" tìm trong 14 ngày.
+  8. Màn 15: một nút chung "Sao chép cả lớp" (không làm "Chia sẻ ảnh cả lớp": trình duyệt chặn tải nhiều tệp một lúc); nhóm "Hoạt động" hiện điểm trung bình nếu có, không thì ghi quiz có ở mốc 14. Nhận xét ngắn nằm dưới tên em để bảng vừa cột trái.
+  9. Màn 8: ô "Đăng nhập cuối" ẩn khỏi bảng khi mở chi tiết (đã có trong cột chi tiết) để bảng co lại không tràn.
+  10. Màn 10: giữ danh sách sửa từng buổi trong tuần (dữ liệu lịch là theo thứ), thêm bảng tóm tắt theo giai đoạn ở trên; hai nút Dời buổi / Dạy thay dẫn tới Lịch tuần của trường (nơi đã có hai thao tác này).
+  11. Màn 16A: giữ chữ "Vào buổi" (đặc tả D8, test cũ) thay cho "Vào lớp" của kế hoạch; em đã vào vẫn bấm được (máy khác, vào lại).
+- Phiên bản `0.12.43`–`0.12.47`.
+
 ## Đợt A 0.12.42: kế hoạch UI 8,5, lỗi nặng màn 5 và 9 (phiên 50, 26/11/2026; lệnh "code"; ĐÃ CODE; ĐÃ CHẠY TEST: 3 ca trình duyệt đỏ)
 - **Màn 9, khung xem trước báo "Không tìm thấy course":** khung mở `#/play/<id>` là một lần nạp app mới; `Teach` gọi `storage.load` ngay khi vẽ, lúc tài khoản chưa đọc xong nên `lib` còn null và kho trên máy trả null. Sửa ở `storage.load` (`src/app/ctx.ts`): chờ `backendReady` rồi mới đọc; không có ở nơi lưu đang dùng thì đọc qua thư viện chung. Chưa chứng minh trên trình duyệt (chưa chạy test); nguyên nhân khớp mã.
 - **Màn 5, ngăn Chuẩn bị buổi tràn:** thân ngăn là flex cột, lưới hai cột và các khối con để `min-width: auto`; hàng lesson có set là hàng flex không xuống dòng (tên lesson và set nằm cạnh nhau), nên bề rộng tối thiểu đẩy lưới rộng hơn ngăn. Sửa ở `ops.css`: khối con của thân ngăn và của lưới co được về 0; cột trái `minmax(0, 1fr)`, cột phải 260 px; hàng lesson xếp dọc (tên trên, set dưới); hàng set và nhãn xuống dòng; chữ dài xuống dòng, cụm nút không co.
