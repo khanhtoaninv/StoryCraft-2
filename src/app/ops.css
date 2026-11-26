@@ -958,3 +958,46 @@ a.acc-sumcard:hover {
   gap: var(--ui-space-3);
   flex-wrap: wrap;
 }
+
+/* Sửa UI mốc 12 đợt 2: danh sách tick trong bảng phụ, nút chọn lớp, đầu ngăn học sinh, hàng không xuống dòng. */
+.enroll-list {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.enroll-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+}
+.enroll-pick__name {
+  font-weight: 600;
+}
+.enroll-classes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.enroll-head {
+  display: flex;
+  gap: var(--ui-space-3);
+  align-items: center;
+}
+.ops-person__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ops-person__text > *,
+.ops-nowrap {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

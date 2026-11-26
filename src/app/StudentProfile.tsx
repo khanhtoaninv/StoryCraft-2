@@ -31,7 +31,13 @@ import {
   type HwState,
 } from './OpsKit';
 import { ProfileCard, type Klass } from './SchoolPeople';
-import { changeStatus, EnrollPanel, StudentDrawer, type EnrollStudent } from './StudentEnroll';
+import {
+  EnrollPanel,
+  StatusPanel,
+  StudentDrawer,
+  type EnrollStudent,
+  type StatusTo,
+} from './StudentEnroll';
 
 interface Profile {
   id: string;
@@ -499,6 +505,13 @@ export function SchoolStudentList({ sid }: { sid: string }) {
   // Bản 3.2 đợt 4: xếp lớp chỉ ở đây (bảng phụ hai bảng, ngày hiệu lực; không xóa học sinh).
   const [panel, setPanel] = useState<{ ids: string[]; from?: string } | null>(null);
   const [drawer, setDrawer] = useState<string | null>(null);
+  const [status, setStatus] = useState<{
+    ids: string[];
+    to: StatusTo;
+    only?: string;
+    /** Mở từ ngăn chi tiết: xong thì mở lại ngăn của em. */
+    back?: string;
+  } | null>(null);
   const cname = new Map((classes.data ?? []).map((c) => [c.id, c.name]));
   const gradeOf = new Map((classes.data ?? []).map((c) => [c.id, c.gradeId]));
   const rows = list.data ?? [];
@@ -536,6 +549,16 @@ export function SchoolStudentList({ sid }: { sid: string }) {
     <Card title={`Học sinh của trường (${rows.length})`}>
       <DataTable
         testId="school-students"
+        toolbar={
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="students-import"
+            onClick={() => go(`#/truong/${sid}/nhap`)}
+          >
+            Nhập từ file
+          </button>
+        }
         rowTestId="school-student-row"
         rows={rows}
         rowKey={(r) => r.id}
@@ -589,7 +612,10 @@ export function SchoolStudentList({ sid }: { sid: string }) {
               type="button"
               className="ui-btn ui-btn--line"
               data-testid="bulk-pause"
-              onClick={() => void changeStatus(sid, pick(ids), kl, 'paused', list.load)}
+              onClick={() => {
+                setStatus({ ids, to: 'paused' });
+                clear();
+              }}
             >
               Bảo lưu
             </button>
@@ -597,7 +623,10 @@ export function SchoolStudentList({ sid }: { sid: string }) {
               type="button"
               className="ui-btn ui-btn--line"
               data-testid="bulk-stop"
-              onClick={() => void changeStatus(sid, pick(ids), kl, 'stopped', list.load)}
+              onClick={() => {
+                setStatus({ ids, to: 'stopped' });
+                clear();
+              }}
             >
               Ngừng học
             </button>
@@ -622,10 +651,9 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                 }}
               >
                 <Avatar name={r.name} />
-                <span>
+                <span className="ops-person__text" title={r.name}>
                   <b>{r.name}</b>
-                  <br />
-                  <span className="acc-muted">{r.birth || '—'}</span>
+                  {r.birth && <span className="acc-muted">{r.birth}</span>}
                 </span>
               </a>
             ),
@@ -680,9 +708,7 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                   type="button"
                   className="ui-btn ui-btn--line"
                   data-testid="row-pause"
-                  onClick={() =>
-                    void changeStatus(sid, [r as EnrollStudent], kl, 'paused', list.load)
-                  }
+                  onClick={() => setStatus({ ids: [r.id], to: 'paused' })}
                 >
                   Bảo lưu
                 </button>
@@ -690,9 +716,7 @@ export function SchoolStudentList({ sid }: { sid: string }) {
                   type="button"
                   className="ui-btn ui-btn--danger-line"
                   data-testid="row-stop"
-                  onClick={() =>
-                    void changeStatus(sid, [r as EnrollStudent], kl, 'stopped', list.load)
-                  }
+                  onClick={() => setStatus({ ids: [r.id], to: 'stopped' })}
                 >
                   Ngừng học
                 </button>
@@ -722,7 +746,7 @@ export function SchoolStudentList({ sid }: { sid: string }) {
             id: 'parent',
             label: 'Phụ huynh',
             render: (r) => (
-              <span>
+              <span className="ops-nowrap" title={[r.parent, r.phone].filter(Boolean).join(' · ')}>
                 {r.parent || '—'}
                 {r.phone && <span className="acc-muted"> · {r.phone}</span>}
               </span>
@@ -734,6 +758,7 @@ export function SchoolStudentList({ sid }: { sid: string }) {
         <EnrollPanel
           sid={sid}
           students={pick(panel.ids)}
+          all={rows as EnrollStudent[]}
           classes={kl}
           from={panel.from}
           onClose={() => setPanel(null)}
@@ -746,11 +771,28 @@ export function SchoolStudentList({ sid }: { sid: string }) {
           student={rows.find((r) => r.id === drawer) as EnrollStudent}
           classes={kl}
           onClose={() => setDrawer(null)}
-          onChanged={list.load}
+          onStatus={(to, only) => {
+            setStatus({ ids: [drawer], to, only, back: drawer });
+            setDrawer(null);
+          }}
           onMove={(from) => {
             setPanel({ ids: [drawer], from });
             setDrawer(null);
           }}
+        />
+      )}
+      {status && (
+        <StatusPanel
+          sid={sid}
+          students={pick(status.ids)}
+          classes={kl}
+          to={status.to}
+          only={status.only}
+          onClose={() => {
+            setDrawer(status.back ?? null);
+            setStatus(null);
+          }}
+          onDone={list.load}
         />
       )}
     </Card>
