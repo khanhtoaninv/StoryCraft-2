@@ -12,10 +12,10 @@ export type AccountRoute =
   | { k: 'teach' }
   | { k: 'today' }
   | { k: 'cards' }
-  | { k: 'kho'; mine?: boolean }
+  | { k: 'kho'; mine?: boolean; system?: boolean }
   | { k: 'resource'; id: string }
   | { k: 'review' }
-  | { k: 'curricula' }
+  | { k: 'curricula'; running?: boolean }
   | { k: 'storyline'; id: string }
   | { k: 'import' }
   | { k: 'accessLog'; sid: string }
@@ -49,7 +49,10 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/the') return { k: 'cards' };
   if (h === '/kho') return { k: 'kho' };
   if (h === '/kho/cua-toi') return { k: 'kho', mine: true };
-  if (h === '/cho-duyet') return { k: 'review' };
+  if (h === '/kho/he-thong') return { k: 'kho', system: true };
+  if (h === '/kiem-duyet') return { k: 'review' };
+  // Địa chỉ cũ của trang Học vụ.
+  if (h === '/cho-duyet' || h === '/giao-trinh/dang-chay') return { k: 'curricula', running: true };
   if (h === '/giao-trinh' || h.startsWith('/giao-trinh?')) return { k: 'curricula' };
   if (h === '/dua-len') return { k: 'import' };
   if (h === '/hoc-sinh') return { k: 'myStudents' };
@@ -94,7 +97,7 @@ export function parseAccountHash(hash: string): AccountRoute | null {
 
 /**
  * Trang đầu theo vai khi đăng nhập (mốc 12 đợt 7): giáo viên → Hôm nay; Vận hành → trường của mình (lớp,
- * lịch); Học vụ → hàng chờ duyệt; Admin → Hệ thống; còn lại → trang tài khoản. Một người nhiều vai: theo thứ
+ * lịch); Học vụ → Giáo trình đang chạy; Admin → Hệ thống; còn lại → trang tài khoản. Một người nhiều vai: theo thứ
  * tự đó.
  */
 export function homeOf(me: {
@@ -104,7 +107,7 @@ export function homeOf(me: {
   if (me.schools.some((s) => s.roles.includes('teacher'))) return '#/hom-nay';
   const ops = me.schools.find((s) => s.roles.includes('ops'));
   if (ops) return `#/truong/${ops.id}`;
-  if (me.user.academic) return '#/cho-duyet';
+  if (me.user.academic) return '#/giao-trinh/dang-chay';
   if (me.user.sysAdmin) return '#/he-thong';
   return '#/tai-khoan';
 }

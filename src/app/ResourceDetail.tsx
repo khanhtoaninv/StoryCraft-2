@@ -5,8 +5,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { allSlides } from '../core/courseOps';
 import {
   KIND_NAME,
-  REVIEW_ON,
-  STATUS_NAME,
   VISIBILITY_NAME,
   type Curriculum,
   type ItemInfo,
@@ -21,8 +19,9 @@ import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
+import { LibStatusBadge } from './libTabs';
 import { NeedSchool, teach } from './KhoBai';
-import { trashEntry } from './libActions';
+import { submitEntry, trashEntry, withdrawEntry } from './libActions';
 import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
@@ -33,7 +32,6 @@ import {
   guard,
   KindCover,
   newRevision,
-  unpublishItem,
 } from './resourceActions';
 import { UseForSession } from './UseForSession';
 import './ops.css';
@@ -122,7 +120,10 @@ export function ResourceDetail({ id }: { id: string }) {
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
   const author = canAuthor(me);
   const teacher = !!me && me.schools.some((x) => x.roles.includes('teacher'));
-  const mine = item.ownerId === me?.user.id;
+  // Mục đã thành Hệ thống thì tác giả không còn quyền chủ; Học vụ, Admin quản.
+  const mine = !item.system && item.ownerId === me?.user.id;
+  const keeper = item.system ? manager : mine;
+  const waiting = item.submit === 'wait';
   const draft = item.libStatus === 'my' || item.libStatus === 'needs_fix';
   const visibility: Visibility = item.visibility ?? 'private';
   const playable = item.kind === 'course' || item.kind === 'storyline';
@@ -131,15 +132,11 @@ export function ResourceDetail({ id }: { id: string }) {
 
   const submit = () =>
     guard(async () => {
-      await lib.submit(item.id);
-      toast('Đã trình duyệt công khai. Trong lúc chờ, bạn vẫn dùng được cho lớp mình.');
-      load();
+      if (await submitEntry(lib, entry)) load();
     });
   const withdraw = () =>
     guard(async () => {
-      await lib.withdraw(item.id);
-      toast('Đã rút lại.');
-      load();
+      if (await withdrawEntry(lib, entry)) load();
     });
   const setVisibility = (v: Visibility) =>
     guard(async () => {
@@ -165,9 +162,14 @@ export function ResourceDetail({ id }: { id: string }) {
       itemKind: item.kind,
     });
   const canClone = item.kind === 'course' && !mine && author;
-  const canOpen = item.kind === 'course' && mine;
-  const canRev = item.kind === 'course' && mine && author && item.libStatus === 'approved';
-  const canDelete = mine && (author || manager);
+  const canOpen = item.kind === 'course' && keeper && !waiting;
+  const canRev =
+    item.kind === 'course' &&
+    keeper &&
+    (author || manager) &&
+    !waiting &&
+    item.libStatus === 'approved';
+  const canDelete = keeper && !waiting;
   const facts = [extra?.grade, extra?.topic, extra?.minutes ? `${extra.minutes} phút` : null]
     .filter(Boolean)
     .join(' · ');
@@ -182,8 +184,7 @@ export function ResourceDetail({ id }: { id: string }) {
           <span aria-hidden="true">›</span>
           <span>{KIND_NAME[item.kind]}</span>
           <Badge tone="info">{VISIBILITY_NAME[visibility]}</Badge>
-          {REVIEW_ON && item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
-          {REVIEW_ON && item.libStatus === 'needs_fix' && <Badge tone="bad">Cần sửa</Badge>}
+          {item.system && <Badge>Hệ thống</Badge>}
           {item.kind === 'course' && <Badge>bản {item.rev}</Badge>}
         </p>
         <span className="ops-pagehead__acts">
@@ -206,7 +207,7 @@ export function ResourceDetail({ id }: { id: string }) {
               {draft ? 'Sửa' : 'Mở soạn'}
             </button>
           )}
-          {teacher && (
+          {teacher && !waiting && item.rejected == null && (
             <button
               type="button"
               className="ui-btn ui-btn--primary"
@@ -390,65 +391,37 @@ export function ResourceDetail({ id }: { id: string }) {
                 Chủ mục đổi bằng icon khóa; chọn chế độ là việc của Học vụ.
               </p>
             )}
-            {REVIEW_ON && item.libStatus === 'pending' && <Badge tone="warn">Chờ duyệt</Badge>}
-            {REVIEW_ON && mine && !manager && draft && (
+            <LibStatusBadge item={item} />
+            {mine && author && !waiting && !item.hasParent && item.rejected == null && (
               <button
                 type="button"
-                className="ui-btn ui-btn--primary"
+                className="ui-btn ui-btn--line"
                 data-testid="res-submit"
                 onClick={() => void submit()}
               >
-                Trình duyệt công khai
+                Trình duyệt
               </button>
             )}
-            {REVIEW_ON && mine && item.libStatus === 'pending' && (
+            {mine && waiting && (
               <button type="button" className="ui-btn ui-btn--line" onClick={() => void withdraw()}>
                 Rút lại
               </button>
             )}
           </Card>
-          {(manager || (REVIEW_ON && item.reviewNote)) && (
+          {manager && item.libStatus === 'approved' && (
             <Card title="Học vụ" testId="res-academic">
-              {REVIEW_ON && (
-                <p>
-                  Trạng thái duyệt: <b>{STATUS_NAME[item.libStatus]}</b>
-                </p>
-              )}
-              {REVIEW_ON && item.reviewNote && <p>Ghi chú lần duyệt trước: {item.reviewNote}</p>}
-              {REVIEW_ON && manager && item.libStatus === 'pending' && (
-                <a className="ui-btn ui-btn--line" href="#/cho-duyet">
-                  Mở màn Duyệt bài
-                </a>
-              )}
-              {manager && item.libStatus === 'approved' && (
-                <span className="acc-row">
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    data-testid="kho-info"
-                    onClick={() =>
-                      void guard(async () => {
-                        if (await editItemInfo(lib, { ...item, ...extra, id: item.id })) load();
-                      })
-                    }
-                  >
-                    Sửa mô tả
-                  </button>
-                  {REVIEW_ON && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--danger-line"
-                      onClick={() =>
-                        void guard(async () => {
-                          if (await unpublishItem(lib, item)) go('#/kho');
-                        })
-                      }
-                    >
-                      Gỡ khỏi thư viện…
-                    </button>
-                  )}
-                </span>
-              )}
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="kho-info"
+                onClick={() =>
+                  void guard(async () => {
+                    if (await editItemInfo(lib, { ...item, ...extra, id: item.id })) load();
+                  })
+                }
+              >
+                Sửa mô tả
+              </button>
             </Card>
           )}
         </aside>

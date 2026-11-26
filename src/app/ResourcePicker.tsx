@@ -44,7 +44,7 @@ interface ClassFile {
 }
 
 const SOURCE_NAME: Record<PickSource, string> = {
-  library: 'Thư viện',
+  library: 'Chung',
   mine: 'Của tôi',
   class: 'Của lớp',
   link: 'Link',
@@ -143,7 +143,9 @@ export function ResourcePicker({
         }));
     if (src === 'mine')
       return (mine ?? [])
-        .filter((it) => okKind(it.kind) && hit(it.title))
+        .filter(
+          (it) => okKind(it.kind) && hit(it.title) && it.submit !== 'wait' && it.rejected == null,
+        )
         .map((it) => ({
           key: `m:${it.id}`,
           source: 'mine' as const,

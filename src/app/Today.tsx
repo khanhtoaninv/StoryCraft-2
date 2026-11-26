@@ -3,7 +3,6 @@
 // chốt) → lịch tuần / tháng của mọi trường, mọi lớp (chủ nhiệm, dạy thay). Mỗi ca một thẻ cao bằng nhau, nút
 // "Chuẩn bị" (chưa dạy, chưa chuẩn bị) hoặc "Xem"; bấm mở Trang buổi.
 import { useCallback, useEffect, useState } from 'react';
-import { REVIEW_ON } from '../core/serverLib';
 import { api } from '../core/apiClient';
 import {
   addDays,
@@ -152,7 +151,8 @@ function Backlog({ week, onChange }: { week: Week; onChange: () => void }) {
   const notices = week.notices ?? [];
   const unreported = week.unreported ?? [];
   // Luồng duyệt tạm bỏ: không còn "Bài cần sửa".
-  const needsFix = REVIEW_ON ? week.needsFix : [];
+  // Bài bị trả lại hiện ở "Của tôi" của Thư viện, chưa vào Việc tồn.
+  const needsFix: typeof week.needsFix = [];
   const count = needsFix.length + week.pending.length + notices.length + unreported.length;
   if (!count)
     return (

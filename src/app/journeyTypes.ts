@@ -12,6 +12,8 @@ export interface SessionItem {
   lessonRef?: string | null;
   /** Loại tài nguyên (video, audio, pdf, link…) để vẽ biểu tượng. */
   itemKind?: string | null;
+  /** Vô hiệu: `off` (đã vô hiệu hóa), `rejected` (bị từ chối). Không mở, không chiếu; còn nút "Bỏ". */
+  disabled?: 'off' | 'rejected' | null;
 }
 export interface SessionResult {
   came: number;
@@ -34,6 +36,8 @@ export interface Journey {
   students: number;
   sessions: JourneySession[];
 }
+
+export const DISABLED_NAME = { off: 'Đã vô hiệu hóa', rejected: 'Bị từ chối' } as const;
 
 export const ITEM_KIND_NAME: Record<SessionItem['kind'], string> = {
   lesson: 'Bài',

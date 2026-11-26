@@ -1703,6 +1703,29 @@ button.brief-card:hover {
 .kho-card__acts .ui-btn {
   white-space: nowrap;
 }
+/* Ba nút của thẻ cùng một hàng (TV-8). */
+.kho-card .kho-card__acts {
+  flex-wrap: nowrap;
+}
+.kho-card .kho-card__acts > .ui-btn {
+  min-width: 0;
+  padding-inline: var(--ui-space-2);
+}
+.lib-status {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ops-nav__count {
+  margin-inline-start: auto;
+  min-width: 20px;
+  padding: 0 var(--ui-space-1);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-size: var(--ui-size-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .lib-more {
   justify-content: center;
 }

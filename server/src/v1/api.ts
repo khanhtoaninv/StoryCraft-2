@@ -32,6 +32,7 @@ import { CONSENT_H, logAccess, studentActor } from './consent';
 import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { LIB_ITEM_H } from './libItems';
+import { LIB_REVIEW_H } from './libReview';
 import { LIB_SHARE_H } from './libShare';
 import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
@@ -1740,6 +1741,7 @@ const H: Record<string, Handler> = {
   ...LIB_FLOW_H,
   ...LIB_ITEM_H,
   ...LIB_SHARE_H,
+  ...LIB_REVIEW_H,
   ...LIB_DEV_H,
   ...CURRICULUM_H,
   ...CONSENT_H,
@@ -2020,6 +2022,18 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
     throw fail(403, 'forbidden', MSG.forbidden);
 }
 
+/** Đường soạn bài app mà Học vụ / Admin dùng được cho mục Hệ thống. */
+const SYSTEM_EDIT = [
+  'libCoursePut',
+  'libCourseDelete',
+  'libTrashMove',
+  'libRestore',
+  'libPack',
+  'libLock',
+  'libUnlock',
+  'libNewRev',
+];
+
 /**
  * Đường ngoài trường (thư viện chung, "Của tôi"): vai toàn hệ thống của người gọi cộng mọi vai ở các trường
  * đang dùng (một tài khoản giáo viên dùng nhiều trường, K11).
@@ -2033,9 +2047,16 @@ async function prepareLib(c: Ctx, route: RouteDef) {
     .bind(u.id)
     .all<{ role: SchoolRole }>();
   c.principal = { ...userPrincipal(u), roles: rows.results.map((r) => r.role) };
-  // S1c: Học vụ / Admin tải tệp, link thẳng vào thư viện chung (không qua "Của tôi").
+  // Vận hành, Học vụ / Admin cũng tạo được tệp, link (TV-6, C7). Học vụ / Admin sửa bài app Hệ thống (KD-9;
+  // hàm xử lý kiểm mục).
   const upload = ['libItemCreate', 'libBlobCheck', 'libBlobPut'].includes(route.key);
-  if (!can(c.principal, route.action!) && !(upload && can(c.principal, 'library.manage')))
+  const manage = can(c.principal, 'library.manage');
+  const ops = c.principal.roles.includes('ops');
+  if (
+    !can(c.principal, route.action!) &&
+    !(upload && (manage || ops)) &&
+    !(manage && SYSTEM_EDIT.includes(route.key))
+  )
     throw fail(403, 'forbidden', MSG.forbidden);
 }
 

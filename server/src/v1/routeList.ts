@@ -309,6 +309,14 @@ export const ROUTES: RouteDef[] = [
   d('libWithdraw', 'POST', '/lib/items/:iid/withdraw', 'lib', 'course.author'),
   d('libReview', 'POST', '/lib/items/:iid/review', 'lib', 'library.manage'),
   d('libQueue', 'GET', '/lib/queue', 'lib', 'library.manage'),
+  // Kiểm duyệt và tài nguyên Hệ thống (`libReview.ts`).
+  d('libAccept', 'POST', '/lib/review/accept', 'lib', 'library.manage'),
+  d('libReject', 'POST', '/lib/items/:iid/reject', 'lib', 'library.manage'),
+  d('libUnreject', 'DELETE', '/lib/items/:iid/reject', 'lib', 'library.manage'),
+  d('libSystemMark', 'POST', '/lib/items/:iid/system', 'lib', 'library.manage'),
+  d('libSystemCopy', 'POST', '/lib/items/:iid/system-copy', 'lib', 'library.manage'),
+  d('libRelease', 'POST', '/lib/items/:iid/release', 'lib', 'library.manage'),
+  d('libSystemApply', 'POST', '/lib/items/:iid/apply', 'lib', 'library.manage'),
   d('libLibrary', 'GET', '/lib/library', 'lib', 'library.read'),
   // S1b: thông tin mô tả (Học vụ), nơi đang dùng mục (trước khi gỡ).
   d('libItemInfo', 'PATCH', '/lib/items/:iid/info', 'lib', 'library.manage'),

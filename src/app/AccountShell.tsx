@@ -7,6 +7,7 @@ import { useAccount } from './accountState';
 import { AccountBar } from './AccountBar';
 import { go, homeOf } from './accountRoutes';
 import { activeHref, navOf, opsSchoolOf } from './opsNav';
+import { useReviewCount } from './reviewCount';
 import { RehearsalGuide } from './RehearsalGuide';
 import './ops.css';
 import './account.css';
@@ -32,6 +33,7 @@ export function Shell({
   const me = a.status === 'in' ? a.me : null;
   const groups = me ? navOf(me, hash) : [];
   const cur = activeHref(groups, hash);
+  const waiting = useReviewCount(!!me && (me.user.academic || me.user.sysAdmin), hash);
   const opsSchools = me ? me.schools.filter((s) => s.roles.includes('ops')) : [];
   const sc = me ? opsSchoolOf(me, hash) : null;
   return (
@@ -76,6 +78,11 @@ export function Shell({
                   data-testid={i.testId}
                 >
                   {i.label}
+                  {i.count === 'review' && waiting > 0 && (
+                    <span className="ops-nav__count" data-testid="nav-review-count">
+                      {waiting}
+                    </span>
+                  )}
                 </a>
               ))}
             </div>

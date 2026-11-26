@@ -49,27 +49,6 @@ export async function newRevision(it: { id: string; title: string; rev: number }
   go(`#/c/${encodeURIComponent(id)}`);
 }
 
-export async function unpublishItem(lib: LibApi, it: { id: string; title: string }) {
-  // S1b: trước khi gỡ thấy mục đang dùng ở đâu.
-  const u = await lib.usage(it.id).catch(() => null);
-  const where = u
-    ? `Đang dùng ở ${u.classes.length} lớp, ${u.curricula.length} giáo trình${
-        u.curricula.length ? ` (${u.curricula.map((x) => x.name).join(', ')})` : ''
-      }.`
-    : '';
-  const r = await confirmDialog({
-    title: `Gỡ "${it.title}" khỏi thư viện chung?`,
-    body: `${where} Mục về "Đề nghị sửa" của người soạn kèm ghi chú. Giáo trình trỏ tới mục này sẽ báo thiếu bài cho tới khi duyệt lại.`,
-    input: { label: 'Ghi chú cho người soạn', value: '' },
-    confirmLabel: 'Gỡ khỏi thư viện',
-    danger: true,
-  });
-  if (!r.ok) return false;
-  await lib.review(it.id, 'unpublish', r.value);
-  toast(`Đã gỡ "${it.title}".`);
-  return true;
-}
-
 export async function editItemInfo(
   lib: LibApi,
   it: {

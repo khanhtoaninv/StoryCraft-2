@@ -13,12 +13,11 @@ import { MyClasses } from './MyClasses';
 import { SchoolAdmin } from './SchoolAdmin';
 import { ClassPage } from './ClassHub';
 import { MyStudents, StudentProfile } from './StudentProfile';
-import { GiaoTrinh } from './GiaoTrinh';
 import { AdminPeople, type PendingInvite, type Person } from './AdminPeople';
 import { ResourceDetail } from './ResourceDetail';
 import { KhoBai } from './KhoBai';
-import { REVIEW_ON } from '../core/serverLib';
-import { ChoDuyet } from './ChoDuyet';
+import { CurriculaPage } from './CurriculaPage';
+import { KiemDuyet } from './KiemDuyet';
 import { StorylinePlay } from './StorylinePlay';
 import { AccessLog } from './AccessLog';
 import { ImportLocal } from './ImportLocal';
@@ -66,13 +65,13 @@ export function AccountPages({ route }: { route: AccountRoute }) {
         </Shell>
       );
     case 'kho':
-      return <KhoBai mine={route.mine} />;
+      return <KhoBai tab={route.system ? 'system' : route.mine ? 'mine' : 'sys'} />;
     case 'resource':
       return <ResourceDetail key={route.id} id={route.id} />;
     case 'review':
-      return <ChoDuyet />;
+      return <KiemDuyet />;
     case 'curricula':
-      return <GiaoTrinh />;
+      return <CurriculaPage running={route.running} />;
     case 'storyline':
       return <StorylinePlay id={route.id} />;
     case 'import':
@@ -311,16 +310,14 @@ function Hub() {
                 <li>
                   <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Vận hành</a>
                   {' · '}
-                  <a href="#/cho-duyet">
-                    {REVIEW_ON ? 'Chờ duyệt (duyệt thay)' : 'Giáo trình đang chạy'}
-                  </a>
+                  <a href="#/giao-trinh/dang-chay">Giáo trình đang chạy</a>
                 </li>
               )}
               {me.user.academic && (
                 <li data-testid="hub-academic">
                   <b>Học vụ</b> <span className="acc-muted">(toàn hệ thống)</span>
                   {' · '}
-                  <a href="#/cho-duyet">{REVIEW_ON ? 'Chờ duyệt' : 'Giáo trình đang chạy'}</a>
+                  <a href="#/giao-trinh/dang-chay">Giáo trình đang chạy</a>
                   {' · '}
                   <a href="#/kho">Thư viện</a>
                   {' · '}

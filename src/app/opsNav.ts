@@ -1,7 +1,6 @@
 // Menu điều hướng theo vai của các màn vận hành (phiên 47, đợt A; DE-XUAT-GIAO-DIEN-VAN-HANH §2.1). Logic
 // thuần để kiểm đơn vị: vào là tài khoản và địa chỉ hiện tại, ra là các nhóm mục.
 import type { Me } from '../core/apiClient';
-import { REVIEW_ON } from '../core/serverLib';
 
 export interface NavItem {
   label: string;
@@ -11,6 +10,8 @@ export interface NavItem {
   testId?: string;
   /** Mục con: thụt một cấp dưới mục đứng trước. */
   sub?: boolean;
+  /** Kèm số việc chờ (menu "Kiểm duyệt"). */
+  count?: 'review';
 }
 export interface NavGroup {
   title: string;
@@ -24,27 +25,55 @@ export function opsSchoolOf(me: Me, hash: string): Me['schools'][number] | null 
   return ops.find((s) => s.id === m?.[1]) ?? ops[0] ?? null;
 }
 
-/** Luồng duyệt tạm bỏ: trang của Học vụ còn phần "Giáo trình đang chạy". */
-const reviewItem: NavItem = {
-  label: REVIEW_ON ? 'Chờ duyệt' : 'Giáo trình đang chạy',
-  href: '#/cho-duyet',
-  testId: 'nav-review',
+/**
+ * Cụm "Thư viện" (kế hoạch TV-5): mọi tài khoản có "Của tôi"; Học vụ, Admin thêm "Hệ thống", "Kiểm duyệt".
+ * Người nhiều vai chỉ có một cụm, đặt ở nhóm Học vụ nếu có, không thì Giảng dạy, không thì Vận hành.
+ */
+function libraryItems(manager: boolean): NavItem[] {
+  return [
+    { label: 'Thư viện', href: '#/kho', testId: 'nav-library' },
+    ...(manager
+      ? [{ label: 'Hệ thống', href: '#/kho/he-thong', testId: 'nav-system', sub: true }]
+      : []),
+    { label: 'Của tôi', href: '#/kho/cua-toi', testId: 'nav-mine', sub: true },
+    ...(manager
+      ? [
+          {
+            label: 'Kiểm duyệt',
+            href: '#/kiem-duyet',
+            testId: 'nav-review',
+            sub: true,
+            count: 'review' as const,
+          },
+        ]
+      : []),
+  ];
+}
+
+const curriculumItem: NavItem = {
+  label: 'Giáo trình',
+  href: '#/giao-trinh',
+  match: ['#/cho-duyet'],
+  testId: 'nav-curricula',
 };
 
 export function navOf(me: Me, hash: string): NavGroup[] {
   const out: NavGroup[] = [];
-  if (me.schools.some((s) => s.roles.includes('teacher')))
+  const teacher = me.schools.some((s) => s.roles.includes('teacher'));
+  const sc = opsSchoolOf(me, hash);
+  const manager = me.user.academic || me.user.sysAdmin;
+  const lib = libraryItems(manager);
+  if (teacher)
     out.push({
       title: 'Giảng dạy',
       items: [
         { label: 'Lịch dạy', href: '#/hom-nay', testId: 'nav-today' },
         { label: 'Lớp của tôi', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
         { label: 'Học sinh', href: '#/hoc-sinh', testId: 'nav-my-students' },
-        { label: 'Thư viện', href: '#/kho' },
-        { label: 'Của tôi', href: '#/kho/cua-toi', testId: 'nav-mine', sub: true },
+        ...(manager ? [] : lib),
+        ...(manager ? [] : [curriculumItem]),
       ],
     });
-  const sc = opsSchoolOf(me, hash);
   if (sc) {
     const b = `#/truong/${sc.id}`;
     out.push({
@@ -68,18 +97,11 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Lịch và giao bài', href: `${b}/giao-bai`, testId: 'nav-grid' },
         { label: 'Nhập từ Excel', href: `${b}/nhap`, testId: 'nav-import' },
         { label: 'Nhật ký truy cập', href: `${b}/nhat-ky` },
+        ...(teacher || manager ? [] : lib),
       ],
     });
   }
-  if (me.user.academic)
-    out.push({
-      title: 'Học vụ',
-      items: [
-        reviewItem,
-        { label: 'Thư viện', href: '#/kho' },
-        { label: 'Giáo trình', href: '#/giao-trinh' },
-      ],
-    });
+  if (me.user.academic) out.push({ title: 'Học vụ', items: [...lib, curriculumItem] });
   if (me.user.sysAdmin)
     out.push({
       title: 'Hệ thống',
@@ -88,17 +110,10 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Trường', href: '#/he-thong/truong', testId: 'nav-sys-schools' },
         { label: 'Tài khoản người dùng', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
         { label: 'Nhật ký hệ thống', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
-        reviewItem,
-        { label: 'Thư viện', href: '#/kho' },
-        { label: 'Giáo trình', href: '#/giao-trinh' },
+        ...(me.user.academic ? [] : [...lib, curriculumItem]),
       ],
     });
   out.push({ title: 'Cá nhân', items: [{ label: 'Tài khoản', href: '#/tai-khoan' }] });
-  // Một mục xuất hiện ở hai vai (Thư viện) chỉ giữ lần đầu.
-  const seen = new Set<string>();
-  for (const g of out) {
-    g.items = g.items.filter((i) => !seen.has(i.href) && !!seen.add(i.href));
-  }
   return out.filter((g) => g.items.length);
 }
 

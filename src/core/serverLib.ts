@@ -16,12 +16,6 @@ function must<T>(r: ApiResult<T>): T {
 
 // ---------- Thư viện chung, "Của tôi", luồng duyệt (mốc 12 đợt 2) ----------
 
-/**
- * Luồng duyệt (Trình duyệt → Học vụ duyệt) tạm bỏ: chủ mục tự chia sẻ bằng khóa. Giữ mã và đường dẫn máy chủ;
- * bật lại thì đổi thành `true`.
- */
-export const REVIEW_ON: boolean = false;
-
 export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
 export type ItemKind =
   'course' | 'storyline' | 'audio' | 'image' | 'video' | 'pdf' | 'link' | 'html';
@@ -64,6 +58,19 @@ export interface LinkInfo {
   /** Học vụ đã đặt khóa cho set: chủ mục không tự đổi. */
   ruled?: boolean;
   inCurriculum?: boolean;
+  /** Tài nguyên Hệ thống (Học vụ, Admin quản). */
+  system?: boolean;
+  /** Trình duyệt: đang chờ, bị trả lại, đã duyệt. */
+  submit?: 'wait' | 'back' | 'approved' | null;
+  submitNote?: string | null;
+  /** Lý do từ chối (null: không bị từ chối). */
+  rejected?: string | null;
+  /** Bị từ chối và chưa sửa nội dung nên chưa mở khóa lại được. */
+  rejectedSame?: boolean;
+  /** Học vụ đưa được vào lesson. */
+  accepted?: boolean;
+  /** Dấu nội dung (gửi lại khi chấp nhận). */
+  mark?: string;
 }
 
 /** Một mục trong set. */
@@ -105,6 +112,7 @@ export interface KhoItem extends LinkInfo {
   /** Bản 3.2 D1: chế độ hiển thị; số chỗ trong giáo trình đang trỏ tới mục. */
   visibility?: Visibility;
   lessons?: number;
+  libStatus?: LibStatus;
 }
 
 /** Nơi một mục thư viện đang được dùng (S1b, trước khi gỡ). */
@@ -146,6 +154,16 @@ export interface MyItem extends LinkInfo {
   /** Bản 3.2 D1. */
   visibility?: Visibility;
   pendingPublic?: boolean;
+  size?: number;
+  url?: string | null;
+}
+
+/** Trang Kiểm duyệt: bài trình duyệt, tài nguyên mới, tài nguyên bị từ chối. */
+export interface ReviewQueue {
+  wait: number;
+  submitted: MyItem[];
+  fresh: MyItem[];
+  rejected: MyItem[];
 }
 
 /** Chi tiết một mục: đường mở tệp / chiếu / link. */
@@ -230,7 +248,8 @@ export interface NewItem {
   title: string;
   url?: string;
   /** Bản 3.2 D2: Học vụ tạo mục riêng của giáo trình. */
-  visibility?: 'curriculum';
+  /** Học vụ / Admin: đưa vào Hệ thống ngay khi tạo. */
+  system?: boolean;
   file?: { hash: string; size: number; name: string; mime: string };
 }
 
@@ -241,10 +260,11 @@ export class LibApi {
   async library(
     q = '',
     kind = '',
-    more: { grade?: string; topic?: string } = {},
+    more: { grade?: string; topic?: string; scope?: 'system' } = {},
   ): Promise<KhoItem[]> {
     const qs = new URLSearchParams({
       ...(q ? { q } : {}),
+      ...(more.scope ? { scope: more.scope } : {}),
       ...(kind ? { kind } : {}),
       ...(more.grade ? { grade: more.grade } : {}),
       ...(more.topic ? { topic: more.topic } : {}),
@@ -264,20 +284,55 @@ export class LibApi {
   async mine(): Promise<MyItem[]> {
     return must(await this.call<MyItem[]>('GET', '/lib/mine'));
   }
-  /** Hàng chờ; `state`: các mục đã quyết định gần đây. */
-  async queue(state?: 'needs_fix' | 'approved'): Promise<MyItem[]> {
-    return must(
-      await this.call<MyItem[]>('GET', state ? `/lib/queue?state=${state}` : '/lib/queue'),
-    );
+  // ----- Trình duyệt, Hệ thống, Kiểm duyệt -----
+  async reviewQueue(): Promise<ReviewQueue> {
+    return must(await this.call<ReviewQueue>('GET', '/lib/queue'));
   }
-  async submit(id: string) {
-    must(await this.call('POST', `/lib/items/${enc(id)}/submit`, {}));
+  /** Số bài trình duyệt đang chờ (menu). */
+  async reviewCount(): Promise<number> {
+    return must(await this.call<{ wait: number }>('GET', '/lib/queue?count=1')).wait;
+  }
+  async submit(id: string, client = '') {
+    must(await this.call('POST', `/lib/items/${enc(id)}/submit`, { client }));
   }
   async withdraw(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/withdraw`, {}));
   }
-  async review(id: string, decision: 'approve' | 'curriculum' | 'fix' | 'unpublish', note = '') {
+  /** `approve`: duyệt và công khai; `curriculum`: duyệt, chưa công khai; `fix`: trả lại. */
+  async review(id: string, decision: 'approve' | 'curriculum' | 'fix', note = '') {
     must(await this.call('POST', `/lib/items/${enc(id)}/review`, { decision, note }));
+  }
+  async accept(list: { originId: string; mark: string }[]) {
+    return must(await this.call<{ accepted: number }>('POST', '/lib/review/accept', { list }))
+      .accepted;
+  }
+  async reject(id: string, reason: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/reject`, { reason }));
+  }
+  async unreject(id: string) {
+    must(await this.call('DELETE', `/lib/items/${enc(id)}/reject`));
+  }
+  async markSystem(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/system`, {}));
+  }
+  async copyToSystem(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/system-copy`, {}));
+  }
+  /** Mục Hệ thống: cho lớp dùng bản đang sửa. */
+  async applyRevision(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/apply`, {}));
+  }
+  /** Cho phép tác giả sửa: mục rời Hệ thống. */
+  async release(id: string) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/release`, {}));
+  }
+  /** Storyline Hệ thống: tải gói mới thay thế. */
+  async replaceStoryline(id: string, files: StorylineFile[]) {
+    must(
+      await this.call('PATCH', `/lib/items/${enc(id)}`, {
+        files: files.map(({ path, hash, size }) => ({ path, hash, size })),
+      }),
+    );
   }
   /** Bản 3.2 D1: Học vụ đổi chế độ hiển thị của một dòng bài. */
   async setVisibility(id: string, visibility: Visibility) {

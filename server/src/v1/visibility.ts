@@ -35,13 +35,15 @@ export const refsOfCurriculum = (data: string): string[] => [...refCounts(data).
 
 const memo = new WeakMap<Ctx, Promise<Set<string>>>();
 
-const taught = new WeakMap<Ctx, Promise<Set<string>>>();
+/** Cách một mục đến được buổi: giáo viên tự thêm, hay qua lesson của giáo trình. */
+export type Via = 'own' | 'lesson';
+const taught = new WeakMap<Ctx, Promise<Map<string, Via>>>();
 
 /**
  * Mục đã gắn vào buổi mà người gọi dạy (lớp chủ nhiệm, buổi dạy thay còn hạn): vẫn đọc được dù chủ mục đã
  * khóa lại (kế hoạch Thư viện, mục 3).
  */
-export function taughtRefs(c: Ctx): Promise<Set<string>> {
+export function taughtRefs(c: Ctx): Promise<Map<string, Via>> {
   let p = taught.get(c);
   if (!p) {
     p = loadTaught(c);
@@ -50,7 +52,7 @@ export function taughtRefs(c: Ctx): Promise<Set<string>> {
   return p;
 }
 
-async function loadTaught(c: Ctx): Promise<Set<string>> {
+async function loadTaught(c: Ctx): Promise<Map<string, Via>> {
   const uid = c.user!.id;
   const schools = (
     await c.env.SYS.prepare(
@@ -60,15 +62,16 @@ async function loadTaught(c: Ctx): Promise<Set<string>> {
       .bind(uid)
       .all<{ school_id: string }>()
   ).results;
-  const out = new Set<string>();
+  const out = new Map<string, Via>();
   for (const { school_id } of schools) {
-    const rows = await schoolDb(c.env.SCHOOL_DB, school_id).all<{ ref: string }>(
-      `SELECT DISTINCT i.ref FROM session_items i JOIN sessions s ON s.id = i.session_id
+    const rows = await schoolDb(c.env.SCHOOL_DB, school_id).all<{ ref: string; grp: string }>(
+      `SELECT DISTINCT i.ref, i.grp FROM session_items i JOIN sessions s ON s.id = i.session_id
        JOIN classes k ON k.id = s.class_id WHERE i.kind IN ('lesson', 'item') AND (k.homeroom_id = ?
        OR (s.substitute_id = ? AND s.status != 'cancelled' AND s.edit_until > ?))`,
       [uid, uid, Date.now()],
     );
-    for (const r of rows) out.add(r.ref);
+    for (const r of rows)
+      if (out.get(r.ref) !== 'lesson') out.set(r.ref, r.grp === 'curriculum' ? 'lesson' : 'own');
   }
   return out;
 }

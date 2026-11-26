@@ -4,12 +4,15 @@
 //   nằm trong giáo trình thì thành `curriculum` (chỉ ẩn khỏi thư viện), sau đó chỉ Học vụ đổi.
 // - Set: một cha nhiều con, một con một cha, một cấp, cha và con cùng chủ.
 // - Học vụ đổi khóa mục cha: mọi con theo cha (`ruled = 1`), chủ set là giáo viên không tự đổi.
+import { unlockDone } from '../../../src/core/courseLife';
 import { randomHex } from '../secret';
-import { can } from '../can';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
+import { flagOf, flags, markOf, opened } from './libFlags';
 import {
+  content,
   editable,
+  insertCourse,
   isManager,
   itemMeta,
   itemOf,
@@ -17,11 +20,13 @@ import {
   mayRead,
   moveStatus,
   noOtherHolder,
+  notWaiting,
   purge,
   sys,
   userNames,
   type ItemRow,
 } from './library';
+import { managersOf } from './libReview';
 
 export const MAX_TAGS = 10;
 export const TAG_LEN = 30;
@@ -30,10 +35,11 @@ const now = () => Date.now();
 const me = (c: Ctx) => c.user!.id;
 const inList = (n: number) => Array.from({ length: n }, () => '?').join(',');
 
-/** Chủ mục (giáo viên soạn bài, hoặc Học vụ / Admin với mục mình tải lên). */
-export const owns = (c: Ctx, r: Pick<ItemRow, 'owner_id'>) =>
-  r.owner_id === me(c) &&
-  (can(c.principal!, 'course.author', { ownerId: r.owner_id }) || isManager(c));
+/** Người quản mục: mục Hệ thống thì Học vụ / Admin; mục khác thì chủ mục. */
+export async function owns(c: Ctx, r: Pick<ItemRow, 'owner_id' | 'origin_id'>) {
+  if ((await flagOf(c, r.origin_id))?.system) return isManager(c);
+  return r.owner_id === me(c);
+}
 
 export interface Links {
   /** Tag của từng dòng bài. */
@@ -91,13 +97,23 @@ export async function seen(c: Ctx, L: Links, origin: string): Promise<ItemRow | 
   return null;
 }
 
-/** Tag, mục cha, số mục con của một dòng bài (để hiện trên thẻ). */
-async function cardLinks(c: Ctx, L: Links, r: ItemRow, inCurriculum: Set<string>) {
+/** Tag, mục cha, số mục con, trạng thái kiểm duyệt của một dòng bài (để hiện trên thẻ). */
+async function cardLinks(
+  c: Ctx,
+  L: Links,
+  r: ItemRow,
+  inCurriculum: Set<string>,
+  managers: Set<string>,
+) {
   const p = L.parent.get(r.origin_id);
   const parent = p ? await seen(c, L, p) : null;
   const all = L.children.get(r.origin_id) ?? [];
   let shown = 0;
   for (const o of all) if (await seen(c, L, o)) shown++;
+  const f = (await flags(c)).get(r.origin_id);
+  // Dấu nội dung xét ở bản mới nhất của dòng bài (khớp trang Kiểm duyệt).
+  const latest = L.rows.get(r.origin_id)?.[0] ?? r;
+  const mark = markOf(latest);
   return {
     tags: L.tags.get(r.origin_id) ?? [],
     parent: parent ? { id: parent.id, originId: parent.origin_id, title: parent.title } : null,
@@ -106,16 +122,34 @@ async function cardLinks(c: Ctx, L: Links, r: ItemRow, inCurriculum: Set<string>
     allChildren: all.length,
     ruled: !!r.ruled,
     inCurriculum: inCurriculum.has(r.origin_id),
+    system: !!f?.system,
+    submit: f?.submit_state ?? null,
+    submitNote: f?.submit_note ?? null,
+    rejected: f?.reject_at ? (f.reject_reason ?? '') : null,
+    /** Bị từ chối và chưa sửa nội dung: chủ mục chưa mở khóa lại được. */
+    rejectedSame: !!f?.reject_at && f.reject_mark === mark,
+    /** Học vụ đưa được vào lesson: Hệ thống, đã chấp nhận, hoặc của người kiêm Học vụ (C9, GT-6). */
+    accepted:
+      !f?.reject_at &&
+      f?.submit_state !== 'wait' &&
+      (!!f?.system || managers.has(r.owner_id) || f?.seen_mark === mark),
+    mark,
   };
 }
 
-/** Thêm tag, set, giáo trình cho một danh sách mục đã mô tả (cùng thứ tự với `rows`). */
+/** Thêm tag, set, giáo trình, trạng thái cho một danh sách mục đã mô tả (cùng thứ tự với `rows`). */
 export async function withLinks<T>(c: Ctx, rows: ItemRow[], list: T[]) {
   const L = await loadLinks(c);
+  const missing = rows.map((r) => r.origin_id).filter((o) => !L.rows.has(o));
+  for (const [o, v] of await rowsOf(c, missing)) L.rows.set(o, v);
   const used = new Set((await lessonCounts(c)).keys());
+  const managers = await managersOf(
+    c,
+    rows.map((r) => r.owner_id),
+  );
   const out = [];
   for (let i = 0; i < rows.length; i++)
-    out.push({ ...list[i], ...(await cardLinks(c, L, rows[i], used)) });
+    out.push({ ...list[i], ...(await cardLinks(c, L, rows[i], used, managers)) });
   return out;
 }
 
@@ -139,7 +173,7 @@ export function cleanTags(v: unknown): string[] {
 }
 
 /** Đổi khóa của một dòng bài, bắt đầu từ bản `row`. `ruled`: do Học vụ đặt cho set. */
-async function applyShare(
+export async function applyShare(
   c: Ctx,
   row: ItemRow,
   shared: boolean,
@@ -164,6 +198,7 @@ async function applyShare(
   );
   if (ruled)
     await sys(c).run('UPDATE library_items SET ruled = 1 WHERE origin_id = ?', [row.origin_id]);
+  if (shared) await opened(c, row.origin_id);
 }
 
 /** Bài app đang được máy khác sửa thì dừng trước khi đổi mục nào. */
@@ -237,11 +272,57 @@ const brief = (r: ItemRow, names: Map<string, string>) => ({
   visibility: r.visibility,
 });
 
-/** Mục thuộc mình, để đổi set / Thùng rác. */
+/** Mục mình quản, để đổi set / Thùng rác. */
 async function ownItem(c: Ctx, id: string, deleted = false) {
   const row = await itemOf(c, id, { deleted });
-  if (!owns(c, row)) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+  if (!(await owns(c, row))) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
   return row;
+}
+
+/** Cha và con cùng ở Hệ thống hoặc cùng không (cả set đi theo nhau). */
+async function sameShelf(c: Ctx, a: ItemRow, b: ItemRow) {
+  const all = await flags(c);
+  if (!!all.get(a.origin_id)?.system !== !!all.get(b.origin_id)?.system)
+    throw fail(400, 'set', 'Mục Hệ thống chỉ ghép set với mục Hệ thống.');
+  await notWaiting(c, a.origin_id);
+  await notWaiting(c, b.origin_id);
+}
+
+/** Bản sao của một mục (người gọi làm chủ, khóa). Bài app chép cả nội dung. */
+export async function copyItem(c: Ctx, row: ItemRow): Promise<ItemRow> {
+  const title = `${row.title} (bản sao)`.slice(0, 200);
+  let id = `it_${randomHex(8)}`;
+  if (row.kind === 'course') {
+    id = `c_${randomHex(8)}`;
+    const src = unlockDone(await content(c, row));
+    await insertCourse(c, { ...src, id, title }, '', id, row.id);
+  } else
+    await sys(c).batch([
+      {
+        sql: `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url,
+              file, entry, token, size, visibility)
+              VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, 'private')`,
+        params: [
+          id,
+          id,
+          row.kind,
+          title,
+          me(c),
+          now(),
+          row.url,
+          row.file,
+          row.entry,
+          row.kind === 'storyline' ? randomHex(16) : null,
+          row.size,
+        ],
+      },
+      {
+        sql: `INSERT INTO library_assets (item_id, hash, name, kind, size, mime, owner_id, created_at)
+              SELECT ?, hash, name, kind, size, mime, ?, ? FROM library_assets WHERE item_id = ?`,
+        params: [id, me(c), now(), row.id],
+      },
+    ]);
+  return (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;
 }
 
 export const LIB_SHARE_H: Record<string, Handler> = {
@@ -257,7 +338,8 @@ export const LIB_SHARE_H: Record<string, Handler> = {
       ]);
       return { ok: true, changed, visibility: after!.visibility };
     }
-    if (!owns(c, row)) throw fail(403, 'forbidden', 'Chỉ chủ mục đổi khóa được.');
+    if (!(await owns(c, row))) throw fail(403, 'forbidden', 'Chỉ chủ mục đổi khóa được.');
+    await notWaiting(c, row.origin_id);
     if (row.ruled) throw fail(409, 'ruled', 'Set do Học vụ đặt: chỉ Học vụ đổi được.');
     if (row.visibility === 'curriculum')
       throw fail(409, 'curriculum', 'Mục trong giáo trình: chỉ Học vụ đổi được.');
@@ -267,6 +349,17 @@ export const LIB_SHARE_H: Record<string, Handler> = {
       for (const o of L.children.get(row.origin_id) ?? []) {
         const k = L.rows.get(o)![0];
         if (!k.ruled && k.visibility === 'private') targets.push(k);
+      }
+    if (shared)
+      for (const t of targets) {
+        const f = await flagOf(c, t.origin_id);
+        const latest = (await rowsOf(c, [t.origin_id])).get(t.origin_id)![0];
+        if (f?.reject_at && f.reject_mark === markOf(latest))
+          throw fail(
+            409,
+            'rejected',
+            `"${t.title}" bị từ chối: sửa nội dung rồi mới mở khóa lại được.`,
+          );
       }
     await checkHolders(c, targets);
     const used = await lessonCounts(c);
@@ -281,8 +374,9 @@ export const LIB_SHARE_H: Record<string, Handler> = {
   /** Đặt tag (chủ mục, Học vụ). */
   async libTags(c) {
     const row = await itemOf(c, c.params.iid);
-    if (!owns(c, row) && !isManager(c))
+    if (!(await owns(c, row)) && !isManager(c))
       throw fail(403, 'forbidden', 'Chỉ chủ mục hoặc Học vụ đặt tag.');
+    if (!isManager(c)) await notWaiting(c, row.origin_id);
     const tags = cleanTags(c.body.tags);
     await sys(c).batch([
       { sql: 'DELETE FROM library_tags WHERE origin_id = ?', params: [row.origin_id] },
@@ -345,6 +439,8 @@ export const LIB_SHARE_H: Record<string, Handler> = {
       L.rows.set(o, found.get(o)!);
       return k;
     });
+    await notWaiting(c, row.origin_id);
+    for (const k of kids) await sameShelf(c, row, k);
     await checkHolders(c, kids);
     for (const o of L.children.get(row.origin_id) ?? [])
       if (!list.includes(o)) await moveChild(c, L, L.rows.get(o)![0], null, 0);
@@ -357,6 +453,7 @@ export const LIB_SHARE_H: Record<string, Handler> = {
     const row = await ownItem(c, c.params.iid);
     const want = c.body.parent ? str(c.body.parent, 64) : null;
     const L = await loadLinks(c);
+    await notWaiting(c, row.origin_id);
     if (!want) {
       await moveChild(c, L, row, null, 0);
       return { ok: true };
@@ -364,6 +461,7 @@ export const LIB_SHARE_H: Record<string, Handler> = {
     const parent = (await rowsOf(c, [want])).get(want)?.[0];
     if (!parent) throw fail(404, 'item', 'Không có mục này.');
     checkChild(L, parent, row);
+    await sameShelf(c, parent, row);
     const siblings = L.children.get(want) ?? [];
     if (!siblings.includes(row.origin_id) && siblings.length >= MAX_CHILDREN)
       throw fail(400, 'set', `Mỗi set tối đa ${MAX_CHILDREN} mục con.`);
@@ -398,38 +496,11 @@ export const LIB_SHARE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  /** Nhân bản mục ngoài app của mình (bài app nhân bản ở trình soạn). Bản sao Riêng tư. */
+  /** Nhân bản mục ngoài app mình quản (bài app nhân bản ở trình soạn). Bản sao khóa. */
   async libItemCopy(c) {
     const row = await ownItem(c, c.params.iid);
     if (row.kind === 'course') throw fail(400, 'kind', 'Bài app nhân bản trong app.');
-    const id = `it_${randomHex(8)}`;
-    const title = `${row.title} (bản sao)`.slice(0, 200);
-    await sys(c).batch([
-      {
-        sql: `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url,
-              file, entry, token, size, visibility)
-              VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, 'private')`,
-        params: [
-          id,
-          id,
-          row.kind,
-          title,
-          me(c),
-          now(),
-          row.url,
-          row.file,
-          row.entry,
-          row.kind === 'storyline' ? randomHex(16) : null,
-          row.size,
-        ],
-      },
-      {
-        sql: `INSERT INTO library_assets (item_id, hash, name, kind, size, mime, owner_id, created_at)
-              SELECT ?, hash, name, kind, size, mime, ?, ? FROM library_assets WHERE item_id = ?`,
-        params: [id, me(c), now(), row.id],
-      },
-    ]);
-    const made = (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;
+    const made = await copyItem(c, row);
     return itemMeta(made, await userNames(c, [me(c)]));
   },
 };
@@ -439,8 +510,7 @@ export const LIB_SHARE_H: Record<string, Handler> = {
  * không xóa: lesson sẽ thiếu bài.
  */
 export async function trashItem(c: Ctx, row: ItemRow) {
-  if (row.status === 'pending')
-    throw fail(409, 'pending', 'Mục đang chờ duyệt: rút lại rồi mới xóa.');
+  await notWaiting(c, row.origin_id);
   if (!isManager(c) && (await lessonCounts(c)).has(row.origin_id)) {
     const other = (await rowsOf(c, [row.origin_id]))
       .get(row.origin_id)

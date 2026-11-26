@@ -2949,7 +2949,7 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Máy chủ 145/146 (`mang`, `phong` EPERM khi dọn thư mục tạm, như trước). Đỏ: `m11-bai-giang` "quyền (bảng 12.4)": đòi Vận hành, Học vụ bị 403 ở `/lib/mine`, nay 200 do quyền đổi thành `library.read` ("Của tôi" cho mọi người đọc thư viện). **Ca kiểm cũ:** bản sao tạm đổi sang 200 và không thấy bài người khác thì tệp đạt 7/7. Chưa sửa tệp kiểm.
 - Trình duyệt 28 tệp: 120 đạt, 0 đỏ, 6 bỏ qua (8,6 phút, 2 luồng, cổng 4173/8887). Danh sách đã đề xuất cộng `m11-hoc-sinh`, `m12-mot-loi-day`, `m12-cuon-trang`, `m12-ui-sau-buoi`, `m12-ui-day`, `m12-van-hanh`.
 - Hai lỗi `0.12.50` (thanh tab, ca `m12-lich`) hết đỏ.
-- 6 ca bỏ qua: 3 của màn Duyệt bài (tắt chủ ý); `m12-thu-vien-the` KB1b.2 do ca đếm thẻ trước khi tải xong (bản sao tạm có chờ: 2/2 đạt); `m12-ui-giao-trinh` "cây bên trái…" và `m12-ui-tran` "Giáo trình: hàng bài…" **chưa được kiểm** (vẫn bỏ qua khi đã nạp dữ liệu mẫu; chưa tìm nguyên nhân).
+- 6 ca bỏ qua: 3 của màn Duyệt bài (tắt chủ ý); `m12-thu-vien-the` KB1b.2 do ca đếm thẻ trước khi tải xong (bản sao tạm có chờ: 2/2 đạt); `m12-ui-giao-trinh` "cây bên trái…" và `m12-ui-tran` "Giáo trình: hàng bài…" **chưa được kiểm** (bỏ qua vì mới nạp `/dev/seed`, chưa nạp dữ liệu mẫu; sửa ở đợt C).
 
 ## Kế hoạch Giáo trình, Thư viện và Kiểm duyệt (phiên 50, 26/11/2026; chỉ tài liệu, không đổi mã)
 

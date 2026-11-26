@@ -15,7 +15,8 @@ import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
-import { mayRead, type ItemRow as LibRow } from './library';
+import { disabledOf, flagOf, flags } from './libFlags';
+import { isManager, mayRead, type ItemRow as LibRow } from './library';
 import { loadLinks, seen } from './libShare';
 import { classPlan, mySub, sessionIn, wholeClass } from './sessions';
 
@@ -112,6 +113,13 @@ async function readItem(
     .first<LibRow>();
   if (!it || !(await mayRead(c, it, { sessions: false })))
     throw fail(404, 'item', 'Không có mục này trong thư viện hoặc Của tôi.');
+  const off = disabledOf(await flagOf(c, it.origin_id), false);
+  if (off && !isManager(c))
+    throw fail(
+      409,
+      'disabled',
+      off === 'rejected' ? 'Mục bị từ chối nên chưa dùng được.' : 'Mục đã bị vô hiệu hóa.',
+    );
   title = title || it.title;
   return { kind: it.kind === 'course' ? 'lesson' : 'item', ref: it.id, title };
 }
@@ -160,20 +168,26 @@ async function addSet(c: Ctx, parent: ItemRow, count: number): Promise<number> {
   return stmts.length;
 }
 
-/** Loại tài nguyên của từng mục (biểu tượng ở tab Bài giảng): theo thư viện hoặc tệp của lớp. */
-async function itemKinds(c: Ctx, rows: ItemRow[]) {
-  const out = new Map<string, string>();
-  const look = async (
-    list: ItemRow[],
-    query: (ids: string[]) => Promise<{ id: string; kind: string }[]>,
-  ) => {
+/**
+ * Của từng mục: loại tài nguyên (biểu tượng ở tab Bài giảng; theo thư viện hoặc tệp của lớp) và trạng thái Vô
+ * hiệu (Học vụ / Admin vẫn mở được nên không đánh dấu).
+ */
+export async function itemInfo(c: Ctx, rows: ItemRow[]) {
+  const out = new Map<string, { itemKind: string; disabled: string | null }>();
+  const all = isManager(c) ? null : await flags(c);
+  type Found = { id: string; kind: string; origin_id?: string };
+  const look = async (list: ItemRow[], query: (ids: string[]) => Promise<Found[]>) => {
     const ids = [...new Set(list.map((r) => r.ref))];
-    const found = new Map<string, string>();
+    const found = new Map<string, Found>();
     for (let i = 0; i < ids.length; i += 90)
-      for (const x of await query(ids.slice(i, i + 90))) found.set(x.id, x.kind);
+      for (const x of await query(ids.slice(i, i + 90))) found.set(x.id, x);
     for (const r of list) {
-      const k = found.get(r.ref);
-      if (k) out.set(r.id, k);
+      const x = found.get(r.ref);
+      if (x)
+        out.set(r.id, {
+          itemKind: x.kind,
+          disabled: x.origin_id ? disabledOf(all?.get(x.origin_id), r.grp === 'curriculum') : null,
+        });
     }
   };
   await look(
@@ -181,19 +195,16 @@ async function itemKinds(c: Ctx, rows: ItemRow[]) {
     async (ids) =>
       (
         await c.env.SYS.prepare(
-          `SELECT id, kind FROM library_items WHERE id IN (${inList(ids.length)})`,
+          `SELECT id, kind, origin_id FROM library_items WHERE id IN (${inList(ids.length)})`,
         )
           .bind(...ids)
-          .all<{ id: string; kind: string }>()
+          .all<Found>()
       ).results,
   );
   await look(
     rows.filter((r) => r.kind === 'file'),
     (ids) =>
-      c.db!.all<{ id: string; kind: string }>(
-        `SELECT id, kind FROM class_files WHERE id IN (${inList(ids.length)})`,
-        ids,
-      ),
+      c.db!.all<Found>(`SELECT id, kind FROM class_files WHERE id IN (${inList(ids.length)})`, ids),
   );
   return out;
 }
@@ -216,7 +227,7 @@ export const JOURNEY_H: Record<string, Handler> = {
       `SELECT id, lesson_plan FROM sessions WHERE id IN (${q}) AND lesson_plan IS NOT NULL`,
       p,
     );
-    const kinds = await itemKinds(c, [...items.values()].flat());
+    const info = await itemInfo(c, [...items.values()].flat());
     const att = await store.all<{ session_id: string; came: number; n: number }>(
       `SELECT session_id, sum(state IN ('present', 'late')) AS came, count(*) AS n FROM attendance
        WHERE session_id IN (${q}) GROUP BY session_id`,
@@ -248,7 +259,8 @@ export const JOURNEY_H: Record<string, Handler> = {
           ...s,
           items: (items.get(s.id) ?? []).map((r) => ({
             ...itemOut(r),
-            itemKind: kinds.get(r.id) ?? null,
+            itemKind: info.get(r.id)?.itemKind ?? null,
+            disabled: info.get(r.id)?.disabled ?? null,
           })),
           prep: plainText(prep.find((x) => x.id === s.id)?.lesson_plan ?? ''),
           result:

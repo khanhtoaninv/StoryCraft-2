@@ -27,7 +27,7 @@ test('KB1b.2 Dùng cho buổi…: chọn buổi → mục hiện ở thẻ buổ
   await loginPage(page, s.teacher.email);
   await page.goto('/#/kho');
   const first = page.getByTestId('kho-item').first();
-  test.skip(!(await first.count()), 'thư viện trống');
+  await first.waitFor();
   const title = (await first.locator('.lib-card__title').textContent()) ?? '';
   await first.getByTestId('kho-use').click();
   await page.getByTestId('use-session').first().getByRole('button').click();

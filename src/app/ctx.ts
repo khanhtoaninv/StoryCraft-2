@@ -185,7 +185,8 @@ export const canAuthor = (me: Me | null) =>
 
 function choose(me: Me | null, offline = accountOffline()) {
   const pref = readPrefWhere();
-  const account = canAuthor(me) && pref !== 'local';
+  // Học vụ, Admin cũng làm việc trên bài của tài khoản (sửa bài app Hệ thống).
+  const account = (canAuthor(me) || !!me?.user.academic || !!me?.user.sysAdmin) && pref !== 'local';
   const before = server ? `${server.school}|${notes.account}` : 'local';
   lib = me ? (lib ?? new LibApi()) : null;
   roles = me

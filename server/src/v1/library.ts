@@ -8,9 +8,8 @@
 //   bản mới thì thư viện dùng bản mới, buổi cũ giữ `rev` đã dùng.
 // - Tài nguyên `data:` tách ra R2 `assets/<sha256>`, ghi `library_assets` (B2): ai đọc được mục thì đọc được
 //   tài nguyên của mục.
-// Ai đọc được mục: chủ mục; mọi người lớn khi mục đã chia sẻ (`approved` + chế độ hiển thị); người dạy buổi đã
-// gắn mục; Học vụ / Admin khi mục không còn là nháp riêng tư.
-// Chia sẻ bằng khóa, tag, set, Thùng rác của mọi loại mục: `libShare.ts`. Luồng duyệt tạm bỏ (giữ mã).
+// Ai đọc được mục: xem `mayRead`. Chia sẻ bằng khóa, tag, set, Thùng rác của mọi loại mục: `libShare.ts`.
+// Trình duyệt, Hệ thống, Kiểm duyệt: `libReview.ts`, trạng thái ở `libFlags.ts`.
 import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
@@ -24,6 +23,7 @@ import { d1Store, type Store } from '../sysStore';
 import { schoolDb } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
+import { disabledOf, flagOf, flags, markOf, opened } from './libFlags';
 import { managerShare, trashItem, withLinks } from './libShare';
 import { reachOrigins, refCounts, taughtRefs, VISIBILITIES, type Visibility } from './visibility';
 
@@ -83,6 +83,8 @@ export interface ItemRow {
   pending_public: number;
   /** Học vụ đã đặt khóa cho set chứa mục. */
   ruled: number;
+  /** Dấu nội dung (`libFlags.markOf`). */
+  content_mark?: string | null;
 }
 
 const MSG = {
@@ -96,6 +98,7 @@ const MSG = {
   status:
     'Trạng thái bài đổi bằng nút "Trình duyệt" / "Rút lại" (và Học vụ duyệt), không qua gói sửa bài.',
   owner: 'Bạn không có quyền với mục này.',
+  waiting: 'Mục đang chờ duyệt: rút lại rồi mới đổi được.',
 };
 
 export const sys = (c: Ctx): Store => d1Store(c.env.SYS);
@@ -108,8 +111,9 @@ export const editable = (r: Pick<ItemRow, 'status'>) =>
   r.status === 'my' || r.status === 'needs_fix';
 
 /**
- * Người gọi đọc được mục này không (KIEN-TRUC 12.2, B2; bản 3.2 D1 theo chế độ hiển thị, `visibility.ts`).
- * Học vụ / Admin đọc mục đã trình, đã duyệt hoặc không còn riêng tư.
+ * Người gọi đọc được mục này không. Chủ mục (trừ mục đã thành Hệ thống); Học vụ / Admin mọi mục; người lớn khi
+ * mục Công khai hoặc nằm trong giáo trình của lớp mình; người dạy buổi đã thêm mục. Mục đang chờ duyệt, bị từ
+ * chối hay Vô hiệu thì người khác không đọc được (`libFlags.ts`; tác giả vẫn xem được mục của mình).
  */
 export async function mayRead(
   c: Ctx,
@@ -117,22 +121,28 @@ export async function mayRead(
   /** `sessions: false`: không tính quyền đọc nhờ buổi dạy (danh sách thư viện, thêm vào buổi khác). */
   opts: { sessions?: boolean } = {},
 ): Promise<boolean> {
-  if (r.owner_id === me(c)) return true;
+  const f = await flagOf(c, r.origin_id);
+  if (r.owner_id === me(c) && !f?.system) return true;
   if (r.deleted_at !== null) return false;
-  if (
-    isManager(c) &&
-    (r.status !== 'my' || r.visibility !== 'private' || !!r.pending_public || !!r.ruled)
-  )
-    return true;
+  if (isManager(c)) return true;
+  if (f && (f.reject_at || f.submit_state === 'wait')) return r.owner_id === me(c);
   if (r.status === 'approved') {
     if (r.visibility === 'public') return true;
     if (r.visibility === 'curriculum' && (await reachOrigins(c)).has(r.origin_id)) return true;
   }
-  return opts.sessions !== false && (await taughtRefs(c)).has(r.id);
+  if (opts.sessions === false) return false;
+  const how = (await taughtRefs(c)).get(r.id);
+  return !!how && !disabledOf(f, how === 'lesson');
 }
-/** Chủ mục và có quyền soạn (giáo viên, bảng 12.4 hàng 3). */
-const mayOwn = (c: Ctx, r: ItemRow) =>
-  r.owner_id === me(c) && can(c.principal!, 'course.author', { ownerId: r.owner_id });
+/** Chủ mục có quyền soạn; mục Hệ thống thì chỉ Học vụ / Admin. */
+async function mayOwn(c: Ctx, r: ItemRow) {
+  if ((await flagOf(c, r.origin_id))?.system) return isManager(c);
+  return r.owner_id === me(c) && can(c.principal!, 'course.author', { ownerId: r.owner_id });
+}
+/** Mục đang chờ duyệt thì không ai sửa (C5). */
+export async function notWaiting(c: Ctx, origin: string) {
+  if ((await flagOf(c, origin))?.submit_state === 'wait') throw fail(409, 'waiting', MSG.waiting);
+}
 
 export async function itemOf(
   c: Ctx,
@@ -142,7 +152,7 @@ export async function itemOf(
   const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]);
   if (!row || (row.deleted_at !== null && !opts.deleted) || !(await mayRead(c, row)))
     throw fail(404, 'item', MSG.item);
-  if (opts.own && !mayOwn(c, row)) throw fail(403, 'forbidden', MSG.owner);
+  if (opts.own && !(await mayOwn(c, row))) throw fail(403, 'forbidden', MSG.owner);
   return row;
 }
 const courseOf = async (c: Ctx, opts: { deleted?: boolean; own?: boolean } = {}) => {
@@ -397,13 +407,20 @@ export async function noOtherHolder(c: Ctx, row: ItemRow, client: string) {
   if (h && h.client !== client) throw fail(409, 'lock', MSG.lock(h.name), { holder: holderOut(h) });
 }
 
+/** Nội dung đã đổi (không tính tên, trạng thái): dấu mới, để mục hiện lại ở "Tài nguyên mới" (KD-16). */
+const newMark = (c: Ctx, id: string) =>
+  sys(c).run('UPDATE library_items SET content_mark = ? WHERE id = ?', [`m_${randomHex(8)}`, id]);
+const bodyOf = (course: Course) => JSON.stringify({ ...course, title: '', status: undefined });
+
 /** Thêm một bài app mới vào "Của tôi". */
-async function insertCourse(
+export async function insertCourse(
   c: Ctx,
   course: Course,
   client: string,
   origin: string,
   from: string | null,
+  /** Bản mới: giữ chủ mục và dấu nội dung của bản trước. */
+  keep: { owner: string; mark: string } | null = null,
 ) {
   const { lib } = await libToR2(c, course.library ?? {}, course.id);
   const clean = { ...course, library: lib };
@@ -412,9 +429,21 @@ async function insertCourse(
   const [title, ratio, rev] = summary(clean);
   await sys(c).run(
     `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, r2_key, updated_at,
-     last_seq, snap_seq, from_id, ratio, edit_client, streak_from)
-     VALUES (?, ?, 'course', ?, ?, 'my', ?, ?, ?, 0, 0, ?, ?, ?, 0)`,
-    [clean.id, origin, rev, title, me(c), key, now(), from, ratio, client ? `put:${client}` : null],
+     last_seq, snap_seq, from_id, ratio, edit_client, streak_from, content_mark)
+     VALUES (?, ?, 'course', ?, ?, 'my', ?, ?, ?, 0, 0, ?, ?, ?, 0, ?)`,
+    [
+      clean.id,
+      origin,
+      rev,
+      title,
+      keep?.owner ?? me(c),
+      key,
+      now(),
+      from,
+      ratio,
+      client ? `put:${client}` : null,
+      keep?.mark ?? null,
+    ],
   );
   remember(clean.id, 0, clean);
 }
@@ -425,7 +454,9 @@ export const LIB_COURSE_H: Record<string, Handler> = {
   /** "Của tôi": mọi mục của mình (mọi trạng thái), chưa vào Thùng rác. */
   async libMine(c) {
     const rows = await sys(c).all<ItemRow>(
-      'SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC',
+      `SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NULL
+       AND origin_id NOT IN (SELECT origin_id FROM library_flags WHERE system = 1)
+       ORDER BY updated_at DESC`,
       [me(c)],
     );
     const names = await userNames(c, [me(c)]);
@@ -439,12 +470,17 @@ export const LIB_COURSE_H: Record<string, Handler> = {
   async libTrash(c) {
     const old = now() - TRASH_DAYS * DAY;
     const all = await sys(c).all<ItemRow>(
-      'SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC',
-      [me(c)],
+      `SELECT * FROM library_items WHERE deleted_at IS NOT NULL AND CASE
+         WHEN origin_id IN (SELECT origin_id FROM library_flags WHERE system = 1) THEN ?2
+         ELSE owner_id = ?1 END ORDER BY deleted_at DESC`,
+      [me(c), isManager(c) ? 1 : 0],
     );
     for (const r of all.filter((r) => r.deleted_at! < old)) await purge(c, r);
     const rows = all.filter((r) => r.deleted_at! >= old);
-    const names = await userNames(c, [me(c)]);
+    const names = await userNames(
+      c,
+      rows.map((r) => r.owner_id),
+    );
     return rows.map((r) => itemMeta(r, names));
   },
 
@@ -469,12 +505,14 @@ export const LIB_COURSE_H: Record<string, Handler> = {
       course.id,
     ]);
     if (!old) {
+      if (!can(c.principal!, 'course.author')) throw fail(403, 'forbidden', MSG.owner);
       // Bài mới luôn vào "Của tôi" ở dạng sửa được (bài nhập từ tệp đã Hoàn thành cũng về nháp).
       if (course.status === 'done') course = unlockDone(course);
       await insertCourse(c, course, client, course.id, course.from ?? null);
       return { ok: true, seq: 0 };
     }
-    if (old.kind !== 'course' || !mayOwn(c, old)) throw fail(403, 'forbidden', MSG.owner);
+    if (old.kind !== 'course' || !(await mayOwn(c, old))) throw fail(403, 'forbidden', MSG.owner);
+    await notWaiting(c, old.origin_id);
     if (old.deleted_at !== null) throw fail(409, 'trash', MSG.trash);
     if (!editable(old)) throw fail(409, 'done', MSG.locked);
     if ((course.status ?? 'draft') !== 'draft') throw fail(422, 'status', MSG.status);
@@ -482,7 +520,10 @@ export const LIB_COURSE_H: Record<string, Handler> = {
     const { lib } = await libToR2(c, course.library ?? {}, old.id);
     course = { ...course, library: lib };
     await adoptAssets(c, old.id, course);
-    return { ok: true, seq: await rewrite(c, old, course, client) };
+    const changed = bodyOf(course) !== bodyOf(await content(c, old));
+    const seq = await rewrite(c, old, course, client);
+    if (changed) await newMark(c, old.id);
+    return { ok: true, seq };
   },
 
   async libTrashMove(c) {
@@ -514,6 +555,7 @@ export const LIB_COURSE_H: Record<string, Handler> = {
     const patches = c.body.patches;
     if (!client || !Number.isInteger(seq) || seq < 1 || !Array.isArray(patches))
       throw fail(400, 'pack', 'Gói thay đổi thiếu dữ liệu.');
+    await notWaiting(c, row.origin_id);
     if (!editable(row)) throw fail(409, 'done', DONE_MSG);
     // Gửi lại gói đã ghi (mất trả lời lần trước): coi như đạt, không ghi hai lần.
     const had = await sys(c).first<{ client: string }>(
@@ -559,6 +601,8 @@ export const LIB_COURSE_H: Record<string, Handler> = {
       },
     ]);
     remember(row.id, seq, course);
+    if ((patches as Patch[]).some((x) => !['title', 'status'].includes(String(x.path?.[0]))))
+      await newMark(c, row.id);
     if (seq - row.snap_seq >= SNAP_EVERY)
       await snapshotNow(c, { ...row, last_seq: seq, edit_client: client });
     return { ok: true, seq };
@@ -569,7 +613,8 @@ export const LIB_COURSE_H: Record<string, Handler> = {
     const row = await courseOf(c, { own: true });
     const client = str(c.body.client, 64);
     if (!client) throw fail(400, 'client', 'Thiếu mã máy.');
-    if (!editable(row)) return { ok: false, seq: row.last_seq, holder: null, locked: true };
+    if (!editable(row) || (await flagOf(c, row.origin_id))?.submit_state === 'wait')
+      return { ok: false, seq: row.last_seq, holder: null, locked: true };
     const claim = await lockStub(c, row).claim(client, me(c), c.user!.name);
     return claim.ok
       ? { ok: true, seq: row.last_seq }
@@ -594,7 +639,10 @@ export const LIB_COURSE_H: Record<string, Handler> = {
     if (await sys(c).first('SELECT id FROM library_items WHERE id = ?', [id]))
       throw fail(409, 'id', 'Mã bài mới đã có.');
     const course = checkCourse(nextRev(await content(c, row), id));
-    await insertCourse(c, course, '', row.origin_id, row.id);
+    await insertCourse(c, course, '', row.origin_id, row.id, {
+      owner: row.owner_id,
+      mark: markOf(row),
+    });
     return { ok: true, id, rev: course.rev ?? row.rev + 1 };
   },
 };
@@ -615,6 +663,7 @@ export async function purge(c: Ctx, row: ItemRow) {
     ...[
       'DELETE FROM library_tags WHERE origin_id = ?1',
       'DELETE FROM library_sets WHERE (child = ?1 OR parent = ?1)',
+      'DELETE FROM library_flags WHERE origin_id = ?1',
     ].map((sql) => ({
       sql: `${sql} AND NOT EXISTS (SELECT 1 FROM library_items WHERE origin_id = ?1)`,
       params: [row.origin_id],
@@ -685,87 +734,10 @@ export async function lessonCounts(c: Ctx): Promise<Map<string, number>> {
 }
 
 export const LIB_FLOW_H: Record<string, Handler> = {
-  /** Trình duyệt công khai (Của tôi hoặc Đề nghị sửa → chờ Học vụ; bản 3.2: `pending_public`). */
-  async libSubmit(c) {
-    const row = await itemOf(c, c.params.iid, { own: true });
-    if (!editable(row)) throw fail(409, 'status', 'Mục đã trình hoặc đã duyệt.');
-    await moveStatus(c, row, 'pending');
-    return { ok: true, status: 'pending' };
-  },
-  /** Rút lại (chờ duyệt → Của tôi). */
-  async libWithdraw(c) {
-    const row = await itemOf(c, c.params.iid, { own: true });
-    if (row.status !== 'pending') throw fail(409, 'status', 'Chỉ rút lại được mục đang chờ duyệt.');
-    await moveStatus(c, row, 'my');
-    return { ok: true, status: 'my' };
-  },
   /**
-   * Học vụ (Admin thay) duyệt, ba quyết định của bản 3.2 (D1): `approve` (Duyệt, hiện Công khai), `curriculum`
-   * (Duyệt chỉ Theo giáo trình), `fix` (Đề nghị sửa, ghi chú bắt buộc); thêm `unpublish` (gỡ khỏi thư viện
-   * → Đề nghị sửa, ghi chú bắt buộc). Duyệt bản mới thì mọi nơi trỏ tới dòng bài dùng bản mới nhất.
-   */
-  async libReview(c) {
-    const row = await itemOf(c, c.params.iid);
-    const decision = str(c.body.decision, 20);
-    const note = str(c.body.note, 2000).trim();
-    if (decision === 'approve' || decision === 'curriculum') {
-      if (row.status !== 'pending') throw fail(409, 'status', 'Mục không ở hàng chờ duyệt.');
-      const visibility: Visibility = decision === 'approve' ? 'public' : 'curriculum';
-      await moveStatus(c, row, 'approved', { note: note || null, visibility });
-      return { ok: true, status: 'approved', visibility };
-    }
-    if (decision === 'fix' || decision === 'unpublish') {
-      const from = decision === 'fix' ? 'pending' : 'approved';
-      if (row.status !== from)
-        throw fail(
-          409,
-          'status',
-          decision === 'fix' ? 'Mục không ở hàng chờ duyệt.' : 'Mục chưa ở thư viện chung.',
-        );
-      if (!note) throw fail(400, 'note', 'Đề nghị sửa cần ghi chú cho người soạn.');
-      await moveStatus(c, row, 'needs_fix', {
-        note,
-        ...(decision === 'unpublish' ? { visibility: 'private' as const } : {}),
-      });
-      return { ok: true, status: 'needs_fix' };
-    }
-    throw fail(400, 'decision', 'Thiếu quyết định duyệt.');
-  },
-
-  /**
-   * Hàng chờ duyệt chung (Học vụ, Admin). `?state=needs_fix` / `approved`: 50 mục đã quyết định gần nhất (tab
-   * "Đã đề nghị sửa", "Đã duyệt").
-   */
-  async libQueue(c) {
-    const state = c.url.searchParams.get('state');
-    const rows = await sys(c).all<ItemRow>(
-      state === 'needs_fix' || state === 'approved'
-        ? `SELECT * FROM library_items WHERE status = '${state}' AND reviewed_by IS NOT NULL
-           AND deleted_at IS NULL ORDER BY reviewed_at DESC LIMIT 50`
-        : "SELECT * FROM library_items WHERE status = 'pending' AND deleted_at IS NULL ORDER BY submitted_at",
-    );
-    const names = await userNames(
-      c,
-      rows.map((r) => r.owner_id),
-    );
-    const fromRev = new Map<string, number>();
-    for (const r of rows.filter((r) => r.from_id)) {
-      const f = await sys(c).first<{ rev: number }>('SELECT rev FROM library_items WHERE id = ?', [
-        r.from_id!,
-      ]);
-      if (f) fromRev.set(r.id, f.rev);
-    }
-    return rows.map((r) => ({
-      ...itemMeta(r, names),
-      submittedAt: r.submitted_at,
-      reviewedAt: r.reviewed_at,
-      fromRev: fromRev.get(r.id) ?? null,
-    }));
-  },
-
-  /**
-   * Thư viện chung: mục đã duyệt, mỗi dòng bài (`origin_id`) lấy bản đã duyệt mới nhất. Lọc theo `q` (tên)
-   * và `kind`. Mọi người lớn đã đăng nhập đọc được.
+   * Tab "Chung": mục đang Công khai, mỗi dòng bài lấy bản đã duyệt mới nhất (Học vụ thấy thêm mục đã khóa trong
+   * set mình đặt, để mở lại). `?scope=system` (Học vụ, Admin): tài nguyên Hệ thống, bản mới nhất, mọi trạng thái.
+   * Lọc theo `q` (tên, tag, tác giả) và `kind`.
    */
   async libLibrary(c) {
     const q = (c.url.searchParams.get('q') ?? '').trim().toLowerCase();
@@ -773,10 +745,11 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const grade = (c.url.searchParams.get('grade') ?? '').trim();
     const topic = (c.url.searchParams.get('topic') ?? '').trim().toLowerCase();
     const vis = c.url.searchParams.get('visibility') ?? '';
-    // Bản 3.2 D1: tab Hệ thống = bản đã duyệt mới nhất mình được thấy (Công khai; Theo giáo trình của lớp
-    // mình; Học vụ / Admin thấy cả hai).
+    const system = c.url.searchParams.get('scope') === 'system';
     const manager = isManager(c);
-    const reach = manager ? null : await reachOrigins(c);
+    if (system && !manager)
+      throw fail(403, 'forbidden', 'Mục Hệ thống chỉ dành cho Học vụ và Quản trị.');
+    const all = await flags(c);
     const usedIn = await lessonCounts(c);
     const tagged = new Set(
       q
@@ -788,32 +761,44 @@ export const LIB_FLOW_H: Record<string, Handler> = {
           ).map((t) => t.origin_id)
         : [],
     );
-    const rows = (
-      await sys(c).all<ItemRow>(
-        `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
-         AND i.rev = (SELECT max(j.rev) FROM library_items j WHERE j.origin_id = i.origin_id
-                      AND j.status = 'approved' AND j.deleted_at IS NULL)
-         ORDER BY i.title`,
-      )
-    ).filter(
-      (r) =>
+    const found = await sys(c).all<ItemRow>(
+      system
+        ? `SELECT * FROM library_items i WHERE i.deleted_at IS NULL
+           AND i.origin_id IN (SELECT origin_id FROM library_flags WHERE system = 1)
+           AND i.rev = (SELECT max(j.rev) FROM library_items j WHERE j.origin_id = i.origin_id
+                        AND j.deleted_at IS NULL)
+           ORDER BY i.title`
+        : `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
+           AND i.rev = (SELECT max(j.rev) FROM library_items j WHERE j.origin_id = i.origin_id
+                        AND j.status = 'approved' AND j.deleted_at IS NULL)
+           ORDER BY i.title`,
+    );
+    const names = await userNames(
+      c,
+      found.map((r) => r.owner_id),
+    );
+    const rows = found.filter((r) => {
+      const f = all.get(r.origin_id);
+      const here =
+        system ||
+        (!f?.reject_at &&
+          f?.submit_state !== 'wait' &&
+          (r.visibility === 'public' ||
+            (manager && !!r.ruled && !f?.system && r.visibility === 'private')));
+      return (
+        here &&
         (!q ||
           r.title.toLowerCase().includes(q) ||
           tagged.has(r.origin_id) ||
+          (names.get(r.owner_id) ?? '').toLowerCase().includes(q) ||
           (r.description ?? '').toLowerCase().includes(q) ||
           (r.topic ?? '').toLowerCase().includes(q)) &&
         (!kind || r.kind === kind) &&
         (!vis || r.visibility === vis) &&
-        // Học vụ thấy cả mục đã khóa trong set mình đặt (để mở lại).
-        (r.visibility !== 'private' || (manager && !!r.ruled)) &&
-        (manager || r.visibility === 'public' || reach!.has(r.origin_id)) &&
         (!grade || r.grade === grade) &&
-        (!topic || (r.topic ?? '').toLowerCase().includes(topic)),
-    );
-    const names = await userNames(
-      c,
-      rows.map((r) => r.owner_id),
-    );
+        (!topic || (r.topic ?? '').toLowerCase().includes(topic))
+      );
+    });
     const list = rows.map((r) => ({
       kind: r.kind,
       id: r.id,
@@ -831,6 +816,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       minutes: r.minutes ?? null,
       description: r.description ?? null,
       visibility: r.visibility,
+      libStatus: r.status,
       lessons: usedIn.get(r.origin_id) ?? 0,
     }));
     return withLinks(c, rows, list);
@@ -852,6 +838,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     }
     if (v !== 'private' && row.status !== 'approved')
       await moveStatus(c, row, 'approved', { note: row.review_note, visibility: v });
+    if (v === 'public') await opened(c, row.origin_id);
     await sys(c).run(
       'UPDATE library_items SET visibility = ?, pending_public = 0 WHERE origin_id = ? AND deleted_at IS NULL',
       [v, row.origin_id],

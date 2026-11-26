@@ -19,9 +19,12 @@ export interface LibEntry extends LinkInfo {
 }
 
 export const isManagerMe = (me: Me | null) => !!me && (me.user.academic || me.user.sysAdmin);
-/** Chủ mục: giáo viên soạn bài, hoặc Học vụ / Admin với mục mình tải lên. */
-export const ownsEntry = (me: Me | null, it: { ownerId: string }) =>
-  !!me && it.ownerId === me.user.id && (canAuthor(me) || isManagerMe(me));
+export const isOpsMe = (me: Me | null) => !!me && me.schools.some((x) => x.roles.includes('ops'));
+/** Có "Của tôi": giáo viên, Vận hành, Học vụ / Admin. */
+export const hasMineMe = (me: Me | null) => canAuthor(me) || isManagerMe(me) || isOpsMe(me);
+/** Người quản mục: mục Hệ thống thì Học vụ / Admin; mục khác thì chủ mục. */
+export const ownsEntry = (me: Me | null, it: { ownerId: string; system?: boolean }) =>
+  !!me && (it.system ? isManagerMe(me) : it.ownerId === me.user.id && hasMineMe(me));
 
 export interface LockState {
   icon: 'lock' | 'unlock' | 'book';
@@ -38,7 +41,10 @@ export function lockState(me: Me | null, it: LibEntry): LockState {
   const curriculum = it.visibility === 'curriculum';
   const shared = it.visibility === 'public';
   let why: string | null = null;
-  if (!manager && it.ruled) why = 'Set do Học vụ đặt: chỉ Học vụ đổi được.';
+  if (it.submit === 'wait') why = 'Đang chờ duyệt: rút lại hoặc chờ Học vụ.';
+  else if (!manager && it.rejectedSame)
+    why = 'Mục bị từ chối: sửa nội dung rồi mới mở khóa lại được.';
+  else if (!manager && it.ruled) why = 'Set do Học vụ đặt: chỉ Học vụ đổi được.';
   else if (!manager && curriculum) why = 'Mục trong giáo trình: chỉ Học vụ đổi được.';
   else if (manager && it.ruled && it.hasParent)
     why = `Mục con theo mục cha. Đổi khóa ở "${it.parent?.title ?? 'mục cha'}".`;
@@ -50,6 +56,33 @@ export function lockState(me: Me | null, it: LibEntry): LockState {
     button,
     why,
   };
+}
+
+/** Trình duyệt: hỏi trước, nói rõ mục ẩn ngay và số buổi đang dùng bị vô hiệu (KD-3). */
+export async function submitEntry(lib: LibApi, it: LibEntry) {
+  const sessions = (await lib.usage(it.id).catch(() => null))?.sessionCount ?? 0;
+  const r = await confirmDialog({
+    title: `Trình duyệt "${it.title}"?`,
+    body: [
+      'Mục ẩn ngay: chỉ Học vụ, Quản trị dùng được đến khi có quyết định.',
+      sessions ? `${sessions} buổi đang dùng mục này sẽ bị vô hiệu hóa.` : '',
+      it.allChildren ? `Cả set (${it.allChildren} mục con) đi theo.` : '',
+      'Được duyệt thì mục rời "Của tôi" và bạn không sửa được nữa.',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    confirmLabel: 'Trình duyệt',
+  });
+  if (!r.ok) return false;
+  await lib.submit(it.id, clientId());
+  toast(`Đã gửi "${it.title}" cho Học vụ duyệt.`);
+  return true;
+}
+
+export async function withdrawEntry(lib: LibApi, it: LibEntry) {
+  await lib.withdraw(it.id);
+  toast(`Đã rút lại "${it.title}".`);
+  return true;
 }
 
 const WARN = 'Mọi giáo viên sẽ thấy và dùng được. Đừng chia sẻ tệp có ảnh hoặc tên học sinh.';

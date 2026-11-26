@@ -20,11 +20,13 @@ import { hex, randomHex } from '../secret';
 import { can } from '../can';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
+import { flagOf, setFlag } from './libFlags';
 import {
   editable,
   itemMeta,
   itemOf,
   libToR2,
+  notWaiting,
   registerAsset,
   sys,
   userNames,
@@ -116,6 +118,19 @@ function readSlFiles(v: unknown): StorylineFile[] {
   });
   if (total > SL_MAX_TOTAL) throw fail(413, 'files', 'Bài Storyline quá lớn (tối đa 500 MB).');
   return out;
+}
+
+/** Gói Storyline đã tải lên: danh sách tệp (theo đường dẫn), tệp khởi chạy, tổng cỡ. */
+async function readPack(c: Ctx, v: unknown) {
+  const files = readSlFiles(v);
+  const entry = findEntry(files.map((f) => f.path));
+  if (!entry) throw fail(422, 'entry', NO_ENTRY_MSG);
+  for (const h of new Set(files.map((f) => f.hash)))
+    if (!(await c.env.R2.head(`assets/${h}`)))
+      throw fail(422, 'blob', 'Còn tệp chưa tải lên xong. Thử tải lại bài.');
+  const map: Record<string, Omit<StorylineFile, 'path'>> = {};
+  for (const f of files) map[f.path] = { hash: f.hash, mime: f.mime, size: f.size };
+  return { file: JSON.stringify(map), entry, size: files.reduce((n, f) => n + f.size, 0) };
 }
 
 /** Đường chiếu bài Storyline (không cần cookie): `/api/v1/sl/<mục>/<mã>/<tệp khởi chạy>`. */
@@ -236,48 +251,33 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       base.size = f.size;
       await registerAsset(c, id, f.hash, { name: f.name, kind, size: f.size, mime: f.mime });
     } else if (kind === 'storyline') {
-      const files = readSlFiles(c.body.files);
-      const entry = findEntry(files.map((f) => f.path));
-      if (!entry) throw fail(422, 'entry', NO_ENTRY_MSG);
-      for (const h of new Set(files.map((f) => f.hash)))
-        if (!(await c.env.R2.head(`assets/${h}`)))
-          throw fail(422, 'blob', 'Còn tệp chưa tải lên xong. Thử tải lại bài.');
-      const map: Record<string, Omit<StorylineFile, 'path'>> = {};
-      for (const f of files) map[f.path] = { hash: f.hash, mime: f.mime, size: f.size };
-      base.file = JSON.stringify(map);
-      base.entry = entry;
-      base.token = randomHex(16);
-      base.size = files.reduce((n, f) => n + f.size, 0);
+      if (!can(c.principal!, 'course.author'))
+        throw fail(403, 'forbidden', 'Chỉ giáo viên tạo bài Storyline.');
+      Object.assign(base, await readPack(c, c.body.files), { token: randomHex(16) });
     } else throw fail(400, 'kind', 'Loại mục không có.');
-    const at = now();
-    // S1c: Học vụ / Admin (không soạn bài) tải lên là vào thẳng thư viện chung, đã duyệt.
-    const direct = !can(c.principal!, 'course.author');
+    // Mục mới của mọi vai đều khóa (C7, C8); Học vụ / Admin đánh dấu đưa vào Hệ thống ngay khi tạo (KD-7).
     await sys(c).run(
       `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
-       entry, token, size, reviewed_by, reviewed_at, visibility)
-       VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       entry, token, size, visibility)
+       VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, 'private')`,
       [
         id,
         id,
         kind,
         title,
-        direct ? 'approved' : 'my',
         me(c),
-        at,
+        now(),
         base.url!,
         base.file!,
         base.entry!,
         base.token!,
         base.size!,
-        direct ? me(c) : null,
-        direct ? at : null,
-        // Bản 3.2 D1: Học vụ tải thẳng thì Công khai; giáo viên tải vào Của tôi là Riêng tư.
-        // Bản 3.2 D2: mục riêng của giáo trình (Học vụ tạo từ Kho giáo trình) là Theo giáo trình.
-        direct ? (c.body.visibility === 'curriculum' ? 'curriculum' : 'public') : 'private',
       ],
     );
+    if (c.body.system === true && can(c.principal!, 'library.manage'))
+      await setFlag(c, [id], { system: 1 });
     const row = (await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]))!;
-    return itemOut(row, await userNames(c, [me(c)]));
+    return (await withLinks(c, [row], [itemOut(row, await userNames(c, [me(c)]))]))[0];
   },
 
   async libItemGet(c) {
@@ -286,28 +286,41 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     return (await withLinks(c, [row], [out]))[0];
   },
 
-  /** Đổi tên (chủ mục, mọi lúc); đổi link / tệp (khi mục đang khóa riêng, còn sửa được). */
+  /**
+   * Đổi tên (người quản mục, mọi lúc); đổi link / tệp khi mục đang khóa. Mục Hệ thống: Học vụ đổi nội dung bất
+   * cứ lúc nào, Storyline tải lại để thay thế (KD-9).
+   */
   async libItemPatch(c) {
     const row = await itemOf(c, c.params.iid);
-    if (!owns(c, row)) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+    if (!(await owns(c, row))) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+    await notWaiting(c, row.origin_id);
     if (row.kind === 'course') throw fail(400, 'kind', 'Bài app sửa trong trình soạn.');
-    const content = c.body.url !== undefined || c.body.file !== undefined;
-    if (content && row.kind === 'storyline')
+    const system = !!(await flagOf(c, row.origin_id))?.system;
+    const changed =
+      c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined;
+    if (row.kind === 'storyline' && changed && !system)
       throw fail(400, 'kind', 'Bài Storyline tải lại thành mục mới.');
-    if (content && !editable(row))
+    if (changed && !system && !editable(row))
       throw fail(409, 'done', 'Mục đang chia sẻ: khóa lại rồi sửa link / tệp.');
     const title = c.body.title === undefined ? row.title : readTitle(c.body.title);
-    let { url, file, size } = row;
+    let { url, file, size, entry, token } = row;
     if (row.kind === 'link' && c.body.url !== undefined) url = readUrl(c.body.url);
-    if (row.kind !== 'link' && c.body.file !== undefined) {
+    if (Object.hasOwn(FILE_KINDS, row.kind) && c.body.file !== undefined) {
       const f = await readFile(c, row.kind as keyof typeof FILE_KINDS, c.body.file);
       file = JSON.stringify(f);
       size = f.size;
       await registerAsset(c, row.id, f.hash, { name: f.name, kind: row.kind, size, mime: f.mime });
     }
+    if (row.kind === 'storyline' && c.body.files !== undefined) {
+      ({ file, entry, size } = await readPack(c, c.body.files));
+      token = randomHex(16);
+    }
+    const mark =
+      url !== row.url || file !== row.file ? `m_${randomHex(8)}` : (row.content_mark ?? null);
     await sys(c).run(
-      'UPDATE library_items SET title = ?, url = ?, file = ?, size = ?, updated_at = ? WHERE id = ?',
-      [title, url, file, size, now(), row.id],
+      `UPDATE library_items SET title = ?, url = ?, file = ?, size = ?, entry = ?, token = ?,
+       content_mark = ?, updated_at = ? WHERE id = ?`,
+      [title, url, file, size, entry, token, mark, now(), row.id],
     );
     return { ok: true };
   },

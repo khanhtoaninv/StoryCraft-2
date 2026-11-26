@@ -48,13 +48,11 @@ export function kindOfFile(f: { name: string; type: string }): FileKind | null {
 const hexOf = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Tải một tệp lên kho (băm, chỉ gửi khi máy chủ chưa có) rồi tạo mục. Học vụ: vào thẳng thư viện (S1c). */
+/** Tải một tệp lên kho (băm, chỉ gửi khi máy chủ chưa có) rồi tạo mục. Mục mới đang khóa. */
 export async function uploadFileItem(
   lib: NonNullable<ReturnType<typeof libApi>>,
   f: File,
   kind: FileKind,
-  /** Mục riêng của giáo trình (Học vụ tải từ Kho giáo trình). */
-  visibility?: NewItem['visibility'],
 ) {
   const bytes = new Uint8Array(await f.arrayBuffer());
   const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
@@ -64,6 +62,5 @@ export async function uploadFileItem(
     kind,
     title: f.name.replace(/\.[^.]+$/, '') || f.name,
     file: { hash, size: bytes.length, name: f.name, mime: f.type || MIME[ext] || '' },
-    ...(visibility ? { visibility } : {}),
   });
 }

@@ -54,6 +54,8 @@ export async function uploadStoryline(
   title: string,
   zip: UnzipResult,
   onProgress?: (done: number, total: number) => void,
+  /** Mã mục Storyline Hệ thống được thay nội dung (không tạo mục mới). */
+  replaceId?: string,
 ): Promise<{ id: string; entry: string; uploaded: number }> {
   const missing = new Set(await lib.missing([...new Set(zip.files.map((f) => f.hash))]));
   const todo = zip.files.filter((f, i, all) => {
@@ -66,6 +68,10 @@ export async function uploadStoryline(
   for (const f of todo) {
     await lib.putBlob(f.hash, f.bytes);
     onProgress?.(++done, todo.length);
+  }
+  if (replaceId) {
+    await lib.replaceStoryline(replaceId, zip.files);
+    return { id: replaceId, entry: zip.entry, uploaded: todo.length };
   }
   const r = await lib.createStoryline(title, zip.files);
   return { id: r.id, entry: r.entry, uploaded: todo.length };

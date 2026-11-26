@@ -209,7 +209,9 @@ describe('bài giảng trên máy chủ', () => {
     expect((await gv.get(`/lib/courses/${mine.id}`)).status).toBe(404);
     expect((await put(gv, A.id, { ...mine, title: 'đè' })).status).toBe(403);
     for (const c of [qt, hv]) {
-      expect((await c.get('/lib/mine')).status).toBe(403);
+      const theirs = await c.get('/lib/mine');
+      expect(theirs.status).toBe(200);
+      expect(theirs.data.map((m: any) => m.id)).not.toContain(own.id);
       expect((await put(c, A.id, fresh('Không được soạn'))).status).toBe(403);
       // Bài chưa trình: Học vụ, Vận hành cũng không đọc được.
       expect((await c.get(`/lib/courses/${own.id}`)).status).toBe(404);

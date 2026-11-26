@@ -270,7 +270,6 @@ export function GiaoTrinh() {
         kind: 'link',
         title: (title ?? '').trim() || (url ?? '').trim(),
         url: (url ?? '').trim(),
-        visibility: 'curriculum',
       });
       setLessonSet(ui, li, [...setOf(ui, li), { ref: it.originId, kind: 'own' }]);
     });
@@ -296,7 +295,7 @@ export function GiaoTrinh() {
       const kind = kindOfFile(file);
       if (!kind) throw new Error(FILE_MSG);
       toast(`Đang tải "${file.name}"…`);
-      const it = await uploadFileItem(lib, file, kind, 'curriculum');
+      const it = await uploadFileItem(lib, file, kind);
       setLessonSet(ui, li, [...setOf(ui, li), { ref: it.originId, kind: 'own' }]);
     });
   /** Đặt / bỏ mốc giữa hoặc cuối kỳ ngay sau unit `after`. */

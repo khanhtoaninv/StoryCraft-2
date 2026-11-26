@@ -1,6 +1,6 @@
-// Thư viện (SPEC §11.3, §11.6; docs/KE-HOACH-THU-VIEN.md): hai tab "Hệ thống" (mục đã chia sẻ, mọi trường) và
-// "Của tôi" (mọi mục của mình, Thùng rác). Tìm theo tên hoặc tag, lọc theo loại và tag, xem lưới / hàng. Chủ mục
-// tự chia sẻ bằng khóa; set một cha nhiều con; "+ Tạo mới" cho mọi loại.
+// Thư viện (SPEC §11.3, §11.6; kế hoạch Giáo trình và Kiểm duyệt mục 1): tab "Chung" (mục đang Công khai),
+// "Của tôi" (mọi mục của mình, Thùng rác); Học vụ, Admin thêm "Hệ thống" và "Kiểm duyệt". Cùng một bố cục cho mọi
+// tài khoản, không có quyền thì ẩn nút. Chủ mục tự chia sẻ bằng khóa; set một cha nhiều con; "+ Tạo mới".
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { importCourseJson } from '../core/io';
 import { KIND_NAME, type ItemKind, type KhoItem, type MyItem } from '../core/serverLib';
@@ -13,12 +13,16 @@ import { go } from './accountRoutes';
 import { canAuthor, libApi, setWhere, storage } from './ctx';
 import {
   exportEntry,
+  hasMineMe,
   isManagerMe,
   ownsEntry,
   renameEntry,
+  submitEntry,
   trashEntry,
+  withdrawEntry,
   type LibEntry,
 } from './libActions';
+import { LibStatusBadge, LibTabs, type LibTab } from './libTabs';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog, Tags } from './LibParts';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { MoreMenu } from './OpsKit';
@@ -94,6 +98,8 @@ export type LibCard = LibEntry & {
   at: number;
   ownerName: string;
   libStatus?: MyItem['libStatus'];
+  /** Số lesson đang trỏ tới mục (tab Chung, Hệ thống). */
+  lessons?: number;
   grade?: string | null;
   topic?: string | null;
   minutes?: number | null;
@@ -104,8 +110,8 @@ const fromKho = (x: KhoItem): LibCard => ({
   originId: x.originId ?? x.id,
   visibility: x.visibility ?? 'private',
   at: x.doneAt,
-  // Thư viện chung chỉ có bản đã khóa nội dung.
-  libStatus: 'approved',
+  // Tab Chung chỉ có bản đã khóa nội dung.
+  libStatus: x.libStatus ?? 'approved',
 });
 export const fromMine = (x: MyItem): LibCard => ({
   ...x,
@@ -113,15 +119,19 @@ export const fromMine = (x: MyItem): LibCard => ({
   at: x.updatedAt,
 });
 
-export function KhoBai({ mine = false }: { mine?: boolean }) {
+export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const lib = libApi();
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const author = canAuthor(me);
   const manager = isManagerMe(me);
   const teacher = !!me && me.schools.some((x) => x.roles.includes('teacher'));
-  const hasMine = author || manager;
-  const tab: 'sys' | 'mine' = mine && hasMine ? 'mine' : 'sys';
+  const hasMine = hasMineMe(me);
+  const tab: LibTab =
+    want === 'mine' && hasMine ? 'mine' : want === 'system' && manager ? 'system' : 'sys';
+  /** Học vụ, Admin: mục tạo mới đưa thẳng vào Hệ thống (KD-7). */
+  const [toSystem, setToSystem] = useState(tab === 'system');
+  const systemNew = manager && toSystem;
 
   const [data, setData] = useState<{ tab: string; cards: LibCard[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -149,15 +159,17 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
   const refresh = useCallback(() => setRev((n) => n + 1), []);
   // Bài mở từ Thư viện là bài của tài khoản (rời "Course trên máy" thì gói còn chờ cũng được gửi).
   useEffect(() => {
-    if (author) void setWhere('account');
-  }, [author]);
+    if (author || manager) void setWhere('account');
+  }, [author, manager]);
   useEffect(() => {
     if (!lib) return;
     let stale = false;
     const load =
       tab === 'mine'
         ? lib.mine().then((r) => r.map(fromMine))
-        : lib.library().then((r) => r.map(fromKho));
+        : lib
+            .library('', '', tab === 'system' ? { scope: 'system' } : {})
+            .then((r) => r.map(fromKho));
     void load.then(
       (cards) => {
         if (stale) return;
@@ -170,7 +182,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
         setData({ tab, cards: [] });
       },
     );
-    if (tab === 'mine')
+    if (tab !== 'sys')
       void lib.trash().then(
         (r) => !stale && setTrash(r),
         () => !stale && setTrash([]),
@@ -190,7 +202,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
         (!kind || x.kind === kind) &&
         filter.every((t) => x.tags?.includes(t)) &&
         (!needle ||
-          [x.title, x.topic ?? '', x.description ?? '', ...(x.tags ?? [])].some((s) =>
+          [x.title, x.ownerName, x.topic ?? '', x.description ?? '', ...(x.tags ?? [])].some((s) =>
             fold(s).includes(needle),
           )),
     )
@@ -233,15 +245,20 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
     });
 
   // ----- Tạo mới -----
-  /** Mục mới của giáo viên nằm ở "Của tôi", đang khóa; Học vụ (không soạn bài) tải lên là chia sẻ ngay. */
+  /** Mục mới nằm ở "Của tôi", đang khóa; Học vụ chọn đưa vào Hệ thống thì nằm ở tab Hệ thống. */
   const added = (title: string) => {
     toast(
-      author
-        ? `Đã thêm "${title}" vào Của tôi (đang khóa).`
-        : `Đã đưa "${title}" vào thư viện chung.`,
+      systemNew
+        ? `Đã thêm "${title}" vào Hệ thống (đang khóa).`
+        : `Đã thêm "${title}" vào Của tôi (đang khóa).`,
     );
-    if (author && tab !== 'mine') go('#/kho/cua-toi');
+    const to: LibTab = systemNew ? 'system' : 'mine';
+    if (tab !== to) go(to === 'system' ? '#/kho/he-thong' : '#/kho/cua-toi');
     refresh();
+  };
+  /** Mục vừa tạo (tệp, link) vào Hệ thống nếu Học vụ đã chọn. */
+  const shelve = async (id: string) => {
+    if (systemNew) await lib.markSystem(id);
   };
   const uploadFile = (f: File) =>
     void guard(async () => {
@@ -249,7 +266,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
       if (!k) throw new Error(FILE_MSG);
       setBusy(`Đang tải "${f.name}"…`);
       try {
-        await uploadFileItem(lib, f, k);
+        await shelve((await uploadFileItem(lib, f, k)).id);
       } finally {
         setBusy(null);
       }
@@ -267,7 +284,12 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
       });
       if (!d.ok) return;
       const [title, url] = d.values ?? [];
-      await lib.createItem({ kind: 'link', title: title ?? '', url: url ?? '' });
+      await lib.createItem({
+        kind: 'link',
+        title: title ?? '',
+        url: url ?? '',
+        system: systemNew,
+      });
       added(title ?? '');
     });
   const uploadZip = (f: File) =>
@@ -276,9 +298,10 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
       const title = f.name.replace(/\.zip$/i, '') || 'Bài Storyline';
       try {
         const pack = await readStorylineZip(new Uint8Array(await f.arrayBuffer()));
-        await uploadStoryline(lib, title, pack, (d, n) =>
+        const made = await uploadStoryline(lib, title, pack, (d, n) =>
           setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
         );
+        await shelve(made.id);
       } finally {
         setBusy(null);
       }
@@ -291,14 +314,46 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
       if (!res.ok) return toast(`Không nhập được "${f.name}": ${res.errors[0]}`, 'error');
       if (res.mergedAssets)
         toast(`Đã gộp ${res.mergedAssets} tài nguyên trùng nội dung (ảnh, âm, video giống hệt).`);
+      await shelve(res.course.id);
       added(res.course.title);
+    });
+
+  /** Storyline Hệ thống: tải gói mới thay vào mục cũ (KD-9). */
+  const replaceZip = (x: LibCard) =>
+    void guard(async () => {
+      const d = await confirmDialog({
+        title: `Thay nội dung "${x.title}"`,
+        fields: [{ label: 'Gói Storyline (zip)', value: '', type: 'file', accept: '.zip' }],
+        confirmLabel: 'Thay',
+      });
+      const f = d.files?.[0];
+      if (!d.ok || !f) return;
+      setBusy('Đang giải nén…');
+      try {
+        const pack = await readStorylineZip(new Uint8Array(await f.arrayBuffer()));
+        await uploadStoryline(
+          lib,
+          x.title,
+          pack,
+          (n, of) => setBusy(of ? `Đang tải lên ${n}/${of} tệp…` : 'Đang ghi…'),
+          x.id,
+        );
+      } finally {
+        setBusy(null);
+      }
+      toast(`Đã thay nội dung "${x.title}".`);
+      refresh();
     });
 
   /** Menu "⋯" của một thẻ; không có việc nào thì không hiện. */
   const menu = (x: LibCard) => {
     const own = ownsEntry(me, x);
     const course = x.kind === 'course';
-    const canTag = own || manager;
+    const waiting = x.submit === 'wait';
+    const mineOnly = !!me && x.ownerId === me.user.id && !x.system;
+    const canTag = (own || manager) && (!waiting || manager);
+    /** Sửa được bài app: chủ bài soạn bài, hoặc Học vụ với mục Hệ thống. */
+    const edits = own && !waiting && (x.system ? manager : author);
     const items: ReactNode[] = [];
     const add = (id: string, label: string, run: () => void, danger = false) =>
       items.push(
@@ -312,15 +367,53 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
           {label}
         </button>,
       );
-    if (own && course && author) {
-      if (x.libStatus ? x.libStatus === 'my' : x.visibility === 'private')
-        add('edit', 'Sửa bài', () => void guard(() => editCourse(x.id)));
+    if (edits && course) {
+      const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
+      if (draft) add('edit', 'Sửa bài', () => void guard(() => editCourse(x.id)));
       else add('rev', 'Bản mới (để sửa)', () => void guard(() => newRevision(x)));
-      add('teach', 'Dạy', () => teach(x));
+      if (x.system && draft && x.rev > 1)
+        add('apply', 'Cho lớp dùng bản này', () =>
+          act(async () => {
+            await lib.applyRevision(x.id);
+            toast(`Lớp đã dùng bản ${x.rev} của "${x.title}".`);
+          }),
+        );
+      if (author && !x.system) add('teach', 'Dạy', () => teach(x));
     }
-    if (own && !course) add('rename', 'Đổi tên', () => act(() => renameEntry(lib, x)));
+    if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null)
+      add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
+    if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));
+    if (manager && mineOnly && !x.hasParent)
+      add('system', 'Đưa vào Hệ thống', () =>
+        act(async () => {
+          await lib.markSystem(x.id);
+          toast(`"${x.title}" đã vào Hệ thống.`);
+        }),
+      );
+    if (manager && !own && !x.system)
+      add('system-copy', 'Nhân bản vào Hệ thống', () =>
+        act(async () => {
+          await lib.copyToSystem(x.id);
+          toast(`Đã nhân bản "${x.title}" vào Hệ thống.`);
+        }),
+      );
+    if (manager && x.system && x.ownerId !== me?.user.id && !x.hasParent && !x.lessons)
+      add('release', 'Cho phép tác giả sửa…', () =>
+        act(async () => {
+          const r = await confirmDialog({
+            title: `Trả "${x.title}" cho ${x.ownerName}?`,
+            body: 'Mục rời Hệ thống, về "Của tôi" của tác giả, đang khóa. Nơi đang dùng bị vô hiệu đến khi tác giả chia sẻ lại.',
+            confirmLabel: 'Trả tác giả',
+          });
+          if (!r.ok) return false;
+          await lib.release(x.id);
+        }),
+      );
+    if (own && !waiting && !course) add('rename', 'Đổi tên', () => act(() => renameEntry(lib, x)));
+    if (own && x.system && x.kind === 'storyline')
+      add('replace', 'Tải gói mới thay thế…', () => replaceZip(x));
     if (canTag) add('tags', 'Gắn tag', () => setTagging(x));
-    if (own) {
+    if (own && !waiting) {
       if (!x.hasParent) add('child', '+ Thêm mục con', () => setPicker({ mode: 'child', item: x }));
       if (x.hasParent) {
         add('parent', 'Đổi mục cha…', () => setPicker({ mode: 'parent', item: x }));
@@ -332,8 +425,8 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
       } else if (!x.allChildren)
         add('parent', 'Thêm vào set…', () => setPicker({ mode: 'parent', item: x }));
     }
-    if (own && !course) add('copy', 'Nhân bản', () => act(() => lib.copyItem(x.id)));
-    if (course && author)
+    if (own && !waiting && !course) add('copy', 'Nhân bản', () => act(() => lib.copyItem(x.id)));
+    if (course && author && !x.system)
       add(
         'clone',
         own ? 'Nhân bản' : 'Nhân bản về Của tôi',
@@ -342,10 +435,13 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
     if (own && course) add('export', 'Xuất', () => void guard(() => exportEntry(lib, x.id)));
     if (manager && x.libStatus !== 'my')
       add('info', 'Sửa mô tả', () => act(() => editItemInfo(lib, x)));
-    if (own) add('delete', 'Xóa…', () => act(() => trashEntry(lib, x)), true);
+    if (own && !waiting) add('delete', 'Xóa…', () => act(() => trashEntry(lib, x)), true);
     if (!items.length) return null;
     return <MoreMenu label={`Thao tác khác: ${x.title}`}>{items}</MoreMenu>;
   };
+
+  /** "Dùng cho buổi": người dạy, mục không bị vô hiệu. */
+  const usable = (x: LibCard) => teacher && x.submit !== 'wait' && x.rejected == null;
 
   const card = (x: LibCard) => {
     const sets = x.children ?? 0;
@@ -393,6 +489,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
             </button>
           )}
         </div>
+        <LibStatusBadge item={x} />
         <span className="acc-row">
           <LockButton lib={lib} me={me} item={x} onChanged={refresh} />
           {sets > 0 && (
@@ -402,7 +499,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
           )}
         </span>
         <span className="kho-card__acts">
-          {teacher && (
+          {usable(x) && (
             <button
               type="button"
               className="ui-btn ui-btn--primary"
@@ -415,7 +512,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
           )}
           <button
             type="button"
-            className={teacher ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
+            className={usable(x) ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
             data-testid="kho-view"
             onClick={() => openItem(x.id)}
           >
@@ -430,28 +527,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
   return (
     <Shell title="Thư viện">
       <div className="lib-tabs">
-        <div className="acc-chips" role="tablist" aria-label="Thư viện">
-          <a
-            className="acc-tab"
-            role="tab"
-            aria-selected={tab === 'sys'}
-            href="#/kho"
-            data-testid="lib-tab-system"
-          >
-            Hệ thống
-          </a>
-          {hasMine && (
-            <a
-              className="acc-tab"
-              role="tab"
-              aria-selected={tab === 'mine'}
-              href="#/kho/cua-toi"
-              data-testid="lib-tab-mine"
-            >
-              Của tôi
-            </a>
-          )}
-        </div>
+        <LibTabs me={me} tab={tab} />
         <input
           className="ui-input lib-tools__search"
           type="search"
@@ -466,6 +542,17 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
         />
         {hasMine && (
           <MoreMenu label="Tạo mới" text="+ Tạo mới" testId="lib-create">
+            {manager && (
+              <label className="acc-check">
+                <input
+                  type="checkbox"
+                  checked={toSystem}
+                  onChange={(e) => setToSystem(e.target.checked)}
+                  data-testid="lib-create-system"
+                />
+                Đưa vào Hệ thống
+              </label>
+            )}
             {/* Bài app, Storyline chỉ người soạn bài. */}
             {KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline')).map((k) => (
               <button
@@ -621,7 +708,9 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
             ? 'Không có mục nào khớp.'
             : tab === 'mine'
               ? 'Chưa có mục nào. Bấm "+ Tạo mới".'
-              : 'Chưa có mục nào được chia sẻ. Ở "Của tôi", bấm icon khóa để chia sẻ.'}
+              : tab === 'system'
+                ? 'Chưa có tài nguyên Hệ thống.'
+                : 'Chưa có mục nào được chia sẻ. Ở "Của tôi", bấm icon khóa để chia sẻ.'}
         </p>
       )}
       {!!shown?.length && (
@@ -648,7 +737,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
           </button>
         </div>
       )}
-      {tab === 'mine' && (
+      {tab !== 'sys' && (
         <section aria-label="Thùng rác" data-testid="lib-trash">
           <button
             type="button"
@@ -721,7 +810,7 @@ export function KhoBai({ mine = false }: { mine?: boolean }) {
           onTag={addTag}
           onChanged={refresh}
           onAddChild={() => setPicker({ mode: 'child', item: viewing })}
-          onUse={teacher ? () => use(viewing) : undefined}
+          onUse={usable(viewing) ? () => use(viewing) : undefined}
         />
       )}
       {picker && (
