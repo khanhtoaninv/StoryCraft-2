@@ -2,6 +2,17 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bàn giao sang phiên mới (phiên 50, 27/11/2026; lệnh "cập nhật mọi thông tin, gộp main để chuẩn bị sang phiên mới"; chỉ tài liệu, `version` giữ `0.12.58`)
+
+- Viết lại `TRANG-THAI.md`; ghi "đã áp vào SPEC 3.3" ở ba kế hoạch (Lịch dạy, Thư viện, Giáo trình và Kiểm duyệt); đánh dấu `KIEM-TAY-MOC-12.md` đã cũ so với app; `CLAUDE.md` mục Git ghi nghĩa lệnh "gộp main".
+- Gộp `main` cục bộ (fast-forward). **Không đẩy** GitHub.
+- Trước đó người dùng ra lệnh "đóng phiên" rồi ngắt khi đang hỏi cách đẩy `main` (còn ca đỏ chưa chạy lại): chưa đẩy gì.
+
+### Tự quyết (chờ duyệt)
+1. Lệnh này được hiểu là chỉ gộp cục bộ, không phải "đóng phiên" nên không đẩy.
+
+- 27/11/2026 (phiên 50) bàn giao sang phiên mới; gộp `main` cục bộ ở `0.12.58`, chưa đẩy.
+
 ## Đợt 0.12.58: ô tick mục cha ở hộp chọn của Học vụ (phiên 50, 27/11/2026; lệnh "Code sửa lỗi")
 
 - `LessonPicker`: tick mục cha thì cha và mục con được tick ngay; thứ tự của set tải sau rồi xếp lại tại chỗ. Trong lúc chờ, nút "Thêm" khóa.

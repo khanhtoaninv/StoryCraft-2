@@ -72,7 +72,7 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 
 ## Git
 - Commit cục bộ khi xong việc, thông điệp ngắn, nêu mốc và nội dung. Dòng cuối thân commit: `Test: chưa chạy | đạt N/N | lỗi: <bộ>`. Commit trước khi người dùng ra lệnh chạy test thì ghi `Test: chưa chạy`.
-- Chỉ đẩy git và gộp `main` khi người dùng ra lệnh "đóng phiên" hoặc "đẩy git". Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
+- Chỉ đẩy git khi người dùng ra lệnh "đóng phiên" hoặc "đẩy git". Gộp `main` khi có một trong hai lệnh đó, hoặc lệnh "gộp main" (chỉ gộp fast-forward vào `main` cục bộ, không đẩy). Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
 
 ## Trả lời
 Tiếng Việt, ngắn, nêu kết quả trước. Không dài dòng, không thuật ngữ thừa.

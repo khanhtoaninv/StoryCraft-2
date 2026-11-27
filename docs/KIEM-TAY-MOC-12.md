@@ -1,5 +1,7 @@
 # Kế hoạch kiểm tay mốc 12 (bản `0.12.41`, mô hình vận hành 3.2)
 
+> **Cũ so với app (27/11/2026):** viết cho `0.12.41`. Từ `0.12.50` đổi Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, hộp chọn (`SPEC.md` bản 3.3). Cập nhật tệp này trước khi kiểm tay.
+
 > Mục đích: người dùng tự kiểm những gì test tự động không thấy được (cảm giác dùng, bố cục, thao tác thật trên hai trình duyệt, webcam). Ghi vào cột "Kết quả": Đạt / Lỗi (kèm mô tả) / Không rõ.
 > Cập nhật cho giao diện `0.12.32`–`0.12.41` (sửa theo bản phác). Bản `0.12.30` đã thay bản `0.12.21`: mô hình 3.2 (`SPEC.md` bản 3.2; `KIEN-TRUC.md` 12.8 D1–D11; `DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md`). Mục **Q** (đầu) là phần mới của 3.2, mỗi dòng ghi bước demo cần nạp; các mục A–P giữ mã cũ, đã sửa theo 3.2 (không PIN, không in thẻ, nhãn "Vận hành", mã vào buổi chỉ khi Live). Mục N là phần nền mốc 11 còn đúng.
 > Chạy được trên máy sau `git clone`, **không cần Cloudflare**. Kiểm tay **một lần** cho cả giai đoạn 3.2 (T3), sau khi bộ kiểm tự động xanh.
