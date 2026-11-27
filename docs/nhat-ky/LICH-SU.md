@@ -14,6 +14,12 @@ Cách hiểu đã nêu (chờ xác nhận):
 - Chỉnh khung ảnh: đổi chiều cao khung, kéo và phóng ảnh để chọn phần hiện, có xem trước; tệp gốc giữ nguyên; lưu bằng nút "Lưu".
 - Đọc "(nhưng trong app)" là "như trong app": dùng lại cách cắt ảnh của trình soạn bài (kéo dời, cuộn phóng 100–250 %, SPEC "khung cắt").
 - Cần chốt: có script thì khung ảnh Fit ngang rất dẹt (1840 × 280), ảnh bị che nhiều.
+
+**Bổ sung (người dùng):** "Fit ngang" = ảnh rộng bằng khung script; yêu cầu rà kỹ vì khung Audio có mấy khung script.
+
+Rà `layoutAudio`, `ScriptObjView` (khung 1920): thẻ script một màn rộng 1840 (cao 514 khi có ảnh, 818 khi không); cột chữ ảo giữa thẻ đó; thẻ script hai màn 908. "Script nổi" của bài thường không dùng ở khung này. Màn hẹp dùng như một màn.
+Đề xuất: Fit ngang rộng 908 ở cả hai chế độ (và khi chỉ hiện ảnh), cao tối đa 400 khi có script. Chờ chốt 908 hay 1840.
+Lỗi của `0.12.64` thấy khi rà: cột một màn không trừ đệm thẻ nên chữ script rộng hơn hai màn 40 px (884 so 844), quiz cũng rộng hơn (908 so khoảng 857). Sửa khi code.
 - Phóng to: hiện trọn ảnh (không cắt), che toàn khung gồm cả thanh phát; âm đang phát chạy tiếp; ✕ hoặc Esc để quay lại.
 
 ## Đợt 0.12.64: chỉnh khung Audio và màn sửa (phiên 51, 27/11/2026; lệnh "ok, code toàn bộ")
