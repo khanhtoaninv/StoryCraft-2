@@ -2994,3 +2994,15 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Như mục 8 của kế hoạch.
 
 - 27/11/2026 (phiên 50) `0.12.52` · Giáo trình Unit › Lesson, buổi đi theo lesson, Trình duyệt, Kiểm duyệt, Vô hiệu, mục Hệ thống; chưa chạy test.
+
+## Test mức 1 của 0.12.52 (phiên 50, 27/11/2026; lệnh "test mức 1"; không đổi mã)
+
+- Đơn vị 812/815. Đỏ: `courseCheck`, `tokensScan` (do Windows như trước); `sync` #4 đo tốc độ, chạy riêng tệp đạt 12/12.
+- Máy chủ 129/152, 23 đỏ; `mang`, `phong` hỏng cả tệp như các lần trước. Tệp mới `m12-kiem-duyet` đạt hết.
+- 23 ca đỏ: `m12-ban32` 6, `m12-lich` 4, `m12-thu-vien` 4, `m12-giao-trinh` 3, `m11-bai-giang`, `m11-cach-ly`, `m12-chuyen`, `m12-chuyen32`, `m12-demo`, `m12-hom-nay` mỗi tệp 1. Xét theo chỗ đỏ đầu tiên: ca viết theo luật cũ (dạng giáo trình Level, Học vụ không đọc bài giáo viên, đường duyệt cũ, đường `info-refs` mới chưa vào danh sách bỏ qua), trừ một ca lộ lỗi 2 dưới đây.
+- Thử tạm (đổi thân giáo trình sang dạng mới trong `v1Kit`, đã trả lại): `m12-lich` còn 1 ca đỏ do chờ tên lesson cũ. Các bước sau chỗ đỏ đầu của những ca khác **chưa được kiểm**.
+- **Lỗi mã tìm thấy, chờ "code":**
+  1. Ghi giáo trình mà không gửi `milestones` thì mất mốc kỳ cũ (app luôn gửi nên người dùng chưa gặp).
+  2. Máy chủ cho Học vụ đổi chế độ hiển thị / khóa mục **đang chờ duyệt**; mục vẫn ẩn. Thẻ "Chế độ hiển thị" ở trang Chi tiết bấm được.
+
+- 27/11/2026 (phiên 50) `0.12.52` · test mức 1: đơn vị 812/815, máy chủ 129/152; 2 lỗi mã chờ sửa.

@@ -4,12 +4,12 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.52` (phiên 50, 27/11/2026): Giáo trình, Thư viện, Kiểm duyệt. **Chưa chạy test.** Test gần nhất là mức 2 của `0.12.51` (`LICH-SU.md`); đầy đủ gần nhất `0.12.47`: trình duyệt 731 đạt, **8 đỏ**. Chrome thật: đặt `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.52` (phiên 50, 27/11/2026): Giáo trình, Thư viện, Kiểm duyệt. Test mức 1: đơn vị 812/815 (do Windows, 1 ca đo tốc độ chạy riêng đạt), máy chủ 129/152, 23 đỏ (`LICH-SU.md` "Test mức 1 của 0.12.52"). Chưa chạy trình duyệt. Đầy đủ gần nhất `0.12.47`: trình duyệt 731 đạt, **8 đỏ**. Chrome thật: đặt `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
-- **Giáo trình, Thư viện, Kiểm duyệt (`0.12.52`):** đã code đợt 0, A–D theo `docs/KE-HOACH-GIAO-TRINH-KIEM-DUYET.md`; chưa xem trên màn thật. Di chuyển `sys/0013`, `sch/0015`. **Còn:** sửa ca cũ máy chủ và trình duyệt theo luật mới, viết ca trình duyệt mới; chạy test. Tự quyết: `LICH-SU.md` "Đợt 0.12.52".
+- **Giáo trình, Thư viện, Kiểm duyệt (`0.12.52`):** đã code đợt 0, A–D theo `docs/KE-HOACH-GIAO-TRINH-KIEM-DUYET.md`; chưa xem trên màn thật. Di chuyển `sys/0013`, `sch/0015`. **Còn:** sửa 2 lỗi mã (mất mốc kỳ khi không gửi; đổi hiển thị mục đang chờ duyệt) khi có "code"; sửa ca cũ máy chủ, trình duyệt; ca trình duyệt mới. Tự quyết: `LICH-SU.md` "Đợt 0.12.52".
 - **Thư viện (`0.12.51`):** khóa, tag, set, "+ Tạo mới"; di chuyển `sys/0012`. Chưa xem trên màn thật.
 - **Lịch dạy và Trang buổi (`0.12.50`):** 2 lỗi và ca `m12-lich` đã sửa ở `0.12.51`, test đạt; chưa xem trên màn thật. Di chuyển `sch/0014`.
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
