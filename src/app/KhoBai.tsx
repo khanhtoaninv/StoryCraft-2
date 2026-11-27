@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { importCourseJson } from '../core/io';
 import { KIND_NAME, type ItemKind, type KhoItem, type MyItem } from '../core/serverLib';
 import { TRASH_DAYS } from '../core/storage';
-import { Icon } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
@@ -22,19 +21,24 @@ import {
   withdrawEntry,
   type LibEntry,
 } from './libActions';
-import { LibStatusBadge, LibTabs, type LibTab } from './libTabs';
-import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog, Tags } from './LibParts';
+import {
+  KINDS,
+  LibBar,
+  LibCardBox,
+  libDay as day,
+  LibMore,
+  matcher,
+  PAGE,
+  sortCards,
+  useLibView,
+  type LibSort,
+} from './LibCards';
+import { LibTabs, type LibTab } from './libTabs';
+import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
-import {
-  cloneCourse,
-  editCourse,
-  editItemInfo,
-  guard,
-  KindCover,
-  newRevision,
-} from './resourceActions';
+import { cloneCourse, editCourse, editItemInfo, guard, newRevision } from './resourceActions';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
 
@@ -61,8 +65,6 @@ export async function viewItem(id: string) {
   }
 }
 
-const day = (t: number) => new Date(t).toLocaleDateString('vi-VN');
-
 /** Chưa đăng nhập: thư viện chung, giáo trình chỉ có trên máy chủ. */
 export function NeedSchool({ title }: { title: string }) {
   const a = useAccount();
@@ -75,22 +77,6 @@ export function NeedSchool({ title }: { title: string }) {
     </Shell>
   );
 }
-
-const KINDS = Object.keys(KIND_NAME) as ItemKind[];
-const PAGE = 24;
-const VIEW_KEY = 'sc.libView';
-type View = 'grid' | 'list';
-type Sort = 'new' | 'name' | 'kind';
-
-const readView = (): View => {
-  try {
-    return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid';
-  } catch {
-    return 'grid';
-  }
-};
-const fold = (x: string) =>
-  x.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
 /** Một thẻ: mục của thư viện chung hoặc của mình. */
 export type LibCard = LibEntry & {
@@ -142,8 +128,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<ItemKind | ''>('');
   const [filter, setFilter] = useState<string[]>([]);
-  const [sort, setSort] = useState<Sort>('new');
-  const [view, setView] = useState<View>(readView);
+  const [sort, setSort] = useState<LibSort>('new');
+  const [view, toggleView] = useLibView();
   // Hiện 24 thẻ đầu, "Xem thêm" mở thêm 24.
   const [limit, setLimit] = useState(PAGE);
   const [using, setUsing] = useState<Picked | null>(null);
@@ -195,23 +181,17 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   if (!lib) return <NeedSchool title="Thư viện" />;
 
   const all = data?.tab === tab ? data.cards : null;
-  const needle = fold(q.trim().replace(/^#/, ''));
-  const shown = all
-    ?.filter(
-      (x) =>
-        (!kind || x.kind === kind) &&
-        filter.every((t) => x.tags?.includes(t)) &&
-        (!needle ||
-          [x.title, x.ownerName, x.topic ?? '', x.description ?? '', ...(x.tags ?? [])].some((s) =>
-            fold(s).includes(needle),
-          )),
-    )
-    .sort((a, b) =>
-      sort === 'name'
-        ? a.title.localeCompare(b.title, 'vi')
-        : sort === 'kind'
-          ? KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || b.at - a.at
-          : b.at - a.at,
+  const match = matcher(q);
+  const shown =
+    all &&
+    sortCards(
+      all.filter(
+        (x) =>
+          (!kind || x.kind === kind) &&
+          filter.every((t) => x.tags?.includes(t)) &&
+          match([x.title, x.ownerName, x.topic ?? '', x.description ?? '', ...(x.tags ?? [])]),
+      ),
+      sort,
     );
   // Mục đang xem: trong danh sách, hoặc mục cha đọc riêng.
   const viewing = open
@@ -443,62 +423,19 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   /** "Dùng cho buổi": người dạy, mục không bị vô hiệu. */
   const usable = (x: LibCard) => teacher && x.submit !== 'wait' && x.rejected == null;
 
-  const card = (x: LibCard) => {
-    const sets = x.children ?? 0;
-    return (
-      <article
-        key={x.id}
-        className={view === 'grid' ? 'acc-card kho-card' : 'acc-card lib-row'}
-        data-testid="kho-item"
-        data-id={x.id}
-        data-kind={x.kind}
-      >
-        <button
-          type="button"
-          className={sets ? 'kho-card__open kho-card__open--set' : 'kho-card__open'}
-          aria-label={`Xem: ${x.title}`}
-          data-testid="kho-open"
-          onClick={() => openItem(x.id)}
-        >
-          <KindCover kind={x.kind} />
-        </button>
-        <div className="lib-card__text">
-          <button type="button" className="lib-card__title" onClick={() => openItem(x.id)}>
-            {x.title}
-          </button>
-          <span className="acc-muted">
-            {x.ownerName} · {day(x.at)}
-            {x.kind === 'course' && x.rev > 1 ? ` · bản ${x.rev}` : ''}
-          </span>
-          {x.parent && (
-            <button
-              type="button"
-              className="lib-card__parent"
-              data-testid="lib-card-parent"
-              onClick={() => openItem(x.parent!.id)}
-            >
-              Trong set: <u>{x.parent.title}</u>
-            </button>
-          )}
-        </div>
-        <div className="lib-tagrow">
-          <Tags tags={(x.tags ?? []).slice(0, 3)} onPick={addTag} />
-          {(x.tags?.length ?? 0) > 3 && (
-            <button type="button" className="lib-tag" onClick={() => openItem(x.id)}>
-              +{x.tags!.length - 3}
-            </button>
-          )}
-        </div>
-        <LibStatusBadge item={x} />
-        <span className="acc-row">
-          <LockButton lib={lib} me={me} item={x} onChanged={refresh} />
-          {sets > 0 && (
-            <span className="lib-setmark" data-testid="lib-setmark">
-              Set {sets}
-            </span>
-          )}
-        </span>
-        <span className="kho-card__acts">
+  const card = (x: LibCard) => (
+    <LibCardBox
+      key={x.id}
+      testId="kho-item"
+      item={x}
+      view={view}
+      meta={`${x.ownerName} · ${day(x.at)}${x.kind === 'course' && x.rev > 1 ? ` · bản ${x.rev}` : ''}`}
+      onOpen={() => openItem(x.id)}
+      onOpenParent={openItem}
+      onTag={addTag}
+      lock={<LockButton lib={lib} me={me} item={x} onChanged={refresh} />}
+      actions={
+        <>
           {usable(x) && (
             <button
               type="button"
@@ -519,10 +456,10 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
             Xem
           </button>
           {menu(x)}
-        </span>
-      </article>
-    );
-  };
+        </>
+      }
+    />
+  );
 
   return (
     <Shell title="Thư viện">
@@ -621,56 +558,17 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           }}
         />
       </div>
-      <div className="lib-bar">
-        <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
-          {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
-            <button
-              key={k || 'all'}
-              type="button"
-              className="ops-filter-chip"
-              aria-pressed={kind === k}
-              data-testid={`lib-kind-${k || 'all'}`}
-              onClick={() => {
-                setKind(k);
-                setLimit(PAGE);
-              }}
-            >
-              {k ? KIND_NAME[k] : 'Tất cả'}
-            </button>
-          ))}
-        </div>
-        <span className="lib-bar__right">
-          <select
-            className="ui-input"
-            aria-label="Sắp xếp"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as Sort)}
-            data-testid="lib-sort"
-          >
-            <option value="new">Mới nhất</option>
-            <option value="name">Tên A–Z</option>
-            <option value="kind">Theo loại</option>
-          </select>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            aria-label={view === 'grid' ? 'Xem dạng hàng' : 'Xem dạng lưới'}
-            title={view === 'grid' ? 'Xem dạng hàng' : 'Xem dạng lưới'}
-            data-testid="lib-view"
-            onClick={() => {
-              const next: View = view === 'grid' ? 'list' : 'grid';
-              setView(next);
-              try {
-                localStorage.setItem(VIEW_KEY, next);
-              } catch {
-                /* không nhớ được */
-              }
-            }}
-          >
-            <Icon name={view === 'grid' ? 'list' : 'grid'} />
-          </button>
-        </span>
-      </div>
+      <LibBar
+        kind={kind}
+        onKind={(k) => {
+          setKind(k);
+          setLimit(PAGE);
+        }}
+        sort={sort}
+        onSort={setSort}
+        view={view}
+        onView={toggleView}
+      />
       {filter.length > 0 && (
         <div className="lib-filter" data-testid="lib-filter">
           <b>Đang lọc theo tag:</b>
@@ -722,20 +620,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           {shown.slice(0, limit).map(card)}
         </div>
       )}
-      {!!shown && shown.length > limit && (
-        <div className="acc-row lib-more">
-          <span className="acc-muted">
-            Đang hiện {limit} / {shown.length} mục
-          </span>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            data-testid="lib-more"
-            onClick={() => setLimit(limit + PAGE)}
-          >
-            Xem thêm
-          </button>
-        </div>
+      {shown && (
+        <LibMore limit={limit} total={shown.length} onMore={() => setLimit(limit + PAGE)} />
       )}
       {tab !== 'sys' && (
         <section aria-label="Thùng rác" data-testid="lib-trash">

@@ -21,6 +21,8 @@ export interface ConfirmOptions {
     placeholder?: string;
     /** Gợi ý chọn nhanh (danh sách thả của ô nhập). */
     options?: string[];
+    /** Còn trống thì chưa bấm xác nhận được. */
+    required?: boolean;
   };
   /** Nút phụ thứ ba. */
   extraLabel?: string;
@@ -109,6 +111,7 @@ function Dialog({ p }: { p: Pending }) {
   const okRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const fieldsRef = useRef<HTMLDivElement>(null);
+  const blocked = !!p.input?.required && !value.trim();
   const done = (ok: boolean, extra = false) =>
     finish(p, {
       ok,
@@ -144,7 +147,7 @@ function Dialog({ p }: { p: Pending }) {
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Escape') done(false);
-        if (e.key === 'Enter' && p.input && p.input.type !== 'textarea') done(true);
+        if (e.key === 'Enter' && p.input && p.input.type !== 'textarea' && !blocked) done(true);
       }}
     >
       <div
@@ -288,6 +291,7 @@ function Dialog({ p }: { p: Pending }) {
             ref={okRef}
             type="button"
             className={`ui-btn ${p.danger ? 'ui-btn--danger' : 'ui-btn--primary'}`}
+            disabled={blocked}
             onClick={() => done(true)}
           >
             {p.confirmLabel ?? 'Đồng ý'}

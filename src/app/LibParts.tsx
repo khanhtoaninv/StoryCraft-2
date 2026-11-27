@@ -1,5 +1,5 @@
 // Phần dùng trong trang Thư viện: nút khóa, ngăn xem (kèm set), chọn mục cha / con, gắn tag, tạo bài app.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { newCourse, RATIOS } from '../core/courseOps';
 import type { Me } from '../core/apiClient';
 import {
@@ -96,6 +96,9 @@ export function LibDrawer({
   onChanged,
   onAddChild,
   onUse,
+  readOnly,
+  intro,
+  footer,
 }: {
   lib: LibApi;
   me: Me | null;
@@ -110,6 +113,12 @@ export function LibDrawer({
   onAddChild: () => void;
   /** Không có: người gọi không dạy lớp nào. */
   onUse?: () => void;
+  /** Chỉ xem (trang Kiểm duyệt): không đổi set. */
+  readOnly?: boolean;
+  /** Dòng thông tin ở đầu ngăn. */
+  intro?: ReactNode;
+  /** Nút quyết định ở chân ngăn. */
+  footer?: ReactNode;
 }) {
   const [set, setSet] = useState<SetInfo | null>(null);
   const [classes, setClasses] = useState<number | null>(null);
@@ -130,7 +139,7 @@ export function LibDrawer({
     };
   }, [lib, item.id, rev]);
 
-  const own = ownsEntry(me, item);
+  const own = !readOnly && ownsEntry(me, item);
   const kids = set?.children ?? [];
   const list: Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'ownerName' | 'visibility'>[] =
     [{ ...item, ownerName: '' }, ...kids];
@@ -151,7 +160,14 @@ export function LibDrawer({
   };
 
   return (
-    <Drawer title={item.title} onClose={onClose} testId="lib-drawer" wide>
+    <Drawer
+      title={item.title}
+      onClose={onClose}
+      testId={readOnly ? 'review-drawer' : 'lib-drawer'}
+      footer={footer}
+      wide
+    >
+      {intro}
       {!!item.tags?.length && (
         <div className="lib-tagrow">
           <Tags tags={item.tags} onPick={onTag} />

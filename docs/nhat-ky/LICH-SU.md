@@ -3031,3 +3031,25 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Máy chủ 152/152 ca đạt. `mang`, `phong` vẫn bị báo lỗi ở mức tệp: các ca bên trong chạy xong (3 và 12), bước dọn thư mục tạm sau cùng (`rmSync`) bị Windows từ chối (EPERM). Các lần trước ghi "hỏng cả tệp" cho hai tệp này.
 
 - 27/11/2026 (phiên 50) `0.12.54` · test mức 1: đơn vị 813/815, máy chủ 152/152.
+
+## Đợt 0.12.55: dựng lại trang Kiểm duyệt (phiên 50, 27/11/2026; người dùng báo giao diện sơ sài, đồng ý đề xuất, "code")
+
+- Nguyên nhân: `0.12.52` làm trang Kiểm duyệt lệch bản phác (danh sách chữ trần).
+- Kiểm duyệt dùng chung bố cục Thư viện: tiêu đề "Thư viện", tab có số chờ, ô tìm, chip loại, sắp xếp, lưới / hàng, thẻ, "Xem thêm". Phần dùng chung ở `src/app/LibCards.tsx`.
+- Ba phần chuyển qua lại: Bài trình duyệt, Tài nguyên mới, Bị từ chối. Ngăn xem (dùng chung `LibDrawer`) có nút quyết định ở chân, quyết xong sang mục kế.
+- Ô ghi chú / lý do bắt buộc: còn trống thì nút chưa bấm được (`confirmDialog` thêm `input.required`). "Chấp nhận tất cả" hỏi trước; "Bỏ từ chối" có báo; lỗi tải có "Thử lại".
+- Sửa kèm: dạng hàng của Thư viện bị vỡ (`.acc-card` đè `.lib-row`); chữ tab Thư viện bị gạch chân; số ở mục menu đang chọn chìm vào nền.
+- Đã chạy: build kiểu, prettier, eslint tệp đã sửa; xem trên màn thật bằng dữ liệu demo (cổng riêng), sáng, tối, 1280 và 390. **Chưa chạy test.**
+- Màn 390 px: Thư viện và Kiểm duyệt cùng tràn ngang (lưới thẻ rộng 992 px); chưa sửa.
+
+### Tự quyết (chờ duyệt)
+1. Ngăn xem ở "Tài nguyên mới" có thêm nút "Chấp nhận" cho từng mục.
+2. "Chấp nhận tất cả" tính mọi mục khớp bộ lọc, gồm cả mục chưa hiện sau "Xem thêm"; hộp hỏi ghi số đó.
+3. Mở trang là phần "Bài trình duyệt".
+4. Khóa trên thẻ chỉ bấm được ở "Tài nguyên mới"; hai phần kia chỉ xem.
+5. Bấm tag ở Kiểm duyệt đưa tag vào ô tìm.
+6. "Bỏ từ chối" không hỏi trước.
+7. Số cạnh tab chỉ đếm bài trình duyệt (bản phác cộng cả tài nguyên mới).
+8. Ngăn xem không thêm mô tả: mục chờ kiểm không có ô nhập mô tả.
+
+- 27/11/2026 (phiên 50) `0.12.55` · dựng lại trang Kiểm duyệt theo bố cục Thư viện; chưa chạy test.

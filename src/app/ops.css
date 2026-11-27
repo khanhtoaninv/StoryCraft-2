@@ -2613,7 +2613,7 @@ button.kho-card__open:focus-visible,
   flex-direction: column;
   gap: var(--ui-space-2);
 }
-.lib-row {
+.acc-card.lib-row {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -2688,4 +2688,31 @@ button.kho-card__open:focus-visible,
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-3);
+}
+
+/* Kiểm duyệt: số chờ trên tab và menu đang chọn, ba phần chuyển qua lại, nút quyết định ở chân ngăn. */
+.lib-tabs .acc-tab {
+  text-decoration: none;
+}
+.lib-tabs__count {
+  display: inline-block;
+  margin-inline-start: var(--ui-space-2);
+}
+.acc-tab[aria-selected='true'] .ops-nav__count,
+.acc .ops-nav__item[aria-current='page'] .ops-nav__count {
+  background: var(--ui-onPrimary);
+  color: var(--ui-primary);
+}
+.lib-parts {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.ops-drawer__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin-top: auto;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border);
 }

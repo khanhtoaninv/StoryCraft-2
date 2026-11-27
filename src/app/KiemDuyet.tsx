@@ -1,33 +1,39 @@
-// Kiểm duyệt (Học vụ, Admin; kế hoạch Giáo trình và Kiểm duyệt mục 2): "Bài trình duyệt" (Duyệt kèm ô "Công
-// khai ngay", Trả lại kèm ghi chú), "Tài nguyên mới" (mặc định đạt, chỉ Từ chối khi có vấn đề; "Chấp nhận tất cả"
-// tính đúng các mục đang hiện), "Bị từ chối". Không có dữ liệu học sinh (K4).
+// Kiểm duyệt (Học vụ, Admin; kế hoạch Giáo trình và Kiểm duyệt mục 2): tab của Thư viện, cùng bố cục (ô tìm, chip
+// loại, thẻ, ngăn xem). Ba phần: "Bài trình duyệt" (Duyệt kèm ô "Công khai ngay", Trả lại kèm ghi chú),
+// "Tài nguyên mới" (mặc định đạt, chỉ Từ chối khi có vấn đề; "Chấp nhận tất cả" tính các mục khớp bộ lọc),
+// "Bị từ chối". Không có dữ liệu học sinh (K4).
 import { useCallback, useEffect, useState } from 'react';
+import type { Me } from '../core/apiClient';
 import { KIND_NAME, type ItemKind, type MyItem, type ReviewQueue } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell } from './AccountShell';
+import { go } from './accountRoutes';
 import { libApi } from './ctx';
+import { fromMine, type LibCard } from './KhoBai';
 import { isManagerMe } from './libActions';
-import { LibTabs } from './libTabs';
-import { Drawer, Empty } from './OpsKit';
-import { guard } from './resourceActions';
+import {
+  LibBar,
+  LibCardBox,
+  libDay,
+  LibMore,
+  matcher,
+  PAGE,
+  sortCards,
+  useLibView,
+  type LibSort,
+} from './LibCards';
+import { LibDrawer, LockButton } from './LibParts';
+import { LibStatusBadge, LibTabs } from './libTabs';
+import { Empty } from './OpsKit';
+import { guard, resourceHash } from './resourceActions';
 import { reviewChanged } from './reviewCount';
-import { ReviewPreview } from './ReviewPreview';
-
-const day = (t: number | null | undefined) => (t ? new Date(t).toLocaleDateString('vi-VN') : '');
-const fold = (x: string) =>
-  x.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
 export function KiemDuyet() {
   return (
     <NeedLogin title="Kiểm duyệt">
       {(me) =>
         isManagerMe(me) ? (
-          <Shell title="Kiểm duyệt">
-            <div className="lib-tabs">
-              <LibTabs me={me} tab="review" />
-            </div>
-            <Queue />
-          </Shell>
+          <Queue me={me} />
         ) : (
           <Denied title="Kiểm duyệt" message="Trang này của Học vụ (hoặc Admin)." />
         )
@@ -36,20 +42,44 @@ export function KiemDuyet() {
   );
 }
 
-function Queue() {
+type Part = 'submitted' | 'fresh' | 'rejected';
+const PARTS: { id: Part; label: string; empty: string }[] = [
+  { id: 'submitted', label: 'Bài trình duyệt', empty: 'Không có bài chờ duyệt' },
+  { id: 'fresh', label: 'Tài nguyên mới', empty: 'Đã xem hết' },
+  { id: 'rejected', label: 'Bị từ chối', empty: 'Không có mục bị từ chối' },
+];
+/** Máy chủ nhận tối đa chừng này mục mỗi lần chấp nhận. */
+const ACCEPT_BATCH = 1000;
+
+type Card = LibCard & { mark?: string };
+const toCard = (part: Part, x: MyItem): Card => ({
+  ...fromMine(x),
+  at: (part === 'submitted' ? x.submittedAt : null) ?? x.updatedAt,
+});
+const metaOf = (part: Part, x: Card) =>
+  `${x.ownerName} · ${part === 'submitted' ? 'gửi ' : ''}${libDay(x.at)}`;
+
+function Queue({ me }: { me: Me }) {
   const lib = libApi();
   const [data, setData] = useState<ReviewQueue | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [part, setPart] = useState<Part>('submitted');
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<ItemKind | ''>('');
   const [author, setAuthor] = useState('');
-  const [view, setView] = useState<MyItem | null>(null);
+  const [sort, setSort] = useState<LibSort>('new');
+  const [view, toggleView] = useLibView();
+  const [limit, setLimit] = useState(PAGE);
+  const [open, setOpen] = useState<string | null>(null);
+  /** Đổi sau mỗi lần đọc lại (ngăn xem đọc lại set). */
+  const [rev, setRev] = useState(0);
 
   const load = useCallback(() => {
     void lib?.reviewQueue().then(
       (d) => {
         setError(null);
         setData(d);
+        setRev((n) => n + 1);
         reviewChanged();
       },
       (e: Error) => setError(e.message),
@@ -57,22 +87,44 @@ function Queue() {
   }, [lib]);
   useEffect(load, [load]);
 
-  if (!lib) return null;
-  if (error)
-    return (
-      <p className="acc-warn" role="alert">
-        {error}
-      </p>
-    );
-  if (!data) return <p className="acc-muted">Đang tải…</p>;
+  const all = (data?.[part] ?? []).map((x) => toCard(part, x));
+  const match = matcher(q);
+  const shown = sortCards(
+    all.filter(
+      (x) =>
+        (!kind || x.kind === kind) &&
+        (!author || x.ownerName === author) &&
+        match([x.title, x.ownerName, ...(x.tags ?? [])]),
+    ),
+    sort,
+  );
+  const authors = [...new Set(all.map((x) => x.ownerName))].sort((a, b) =>
+    a.localeCompare(b, 'vi'),
+  );
+  const viewing = shown.find((x) => x.id === open) ?? null;
 
-  const act = (fn: () => Promise<boolean | void>) =>
+  /** Làm một quyết định rồi đọc lại; đang xem mục đó thì sang mục kế. */
+  const decide = (id: string | null, fn: () => Promise<boolean>) =>
     void guard(async () => {
-      if ((await fn()) !== false) load();
+      let done: boolean;
+      try {
+        done = await fn();
+      } catch (e) {
+        load();
+        throw e;
+      }
+      if (!done) return;
+      if (id && id === open) {
+        const i = shown.findIndex((x) => x.id === id);
+        setOpen((shown[i + 1] ?? shown[i - 1])?.id ?? null);
+      }
+      load();
     });
 
-  const approve = (x: MyItem) =>
-    act(async () => {
+  if (!lib) return null;
+
+  const approve = (x: Card) =>
+    decide(x.id, async () => {
       const r = await confirmDialog({
         title: `Duyệt "${x.title}"?`,
         body: 'Mục thành tài nguyên Hệ thống, rời "Của tôi" của tác giả. Không công khai thì chỉ Học vụ, Quản trị thấy; chỗ giáo viên tự thêm vẫn bị vô hiệu.',
@@ -83,24 +135,22 @@ function Queue() {
       if (!r.ok) return false;
       await lib.review(x.id, r.checks?.[0] ? 'approve' : 'curriculum');
       toast(`Đã duyệt "${x.title}".`);
+      return true;
     });
-  const back = (x: MyItem) =>
-    act(async () => {
+  const back = (x: Card) =>
+    decide(x.id, async () => {
       const r = await confirmDialog({
         title: `Trả lại "${x.title}"?`,
-        input: { label: 'Ghi chú cho người soạn (bắt buộc)', value: '' },
+        input: { label: 'Ghi chú cho người soạn (bắt buộc)', value: '', required: true },
         confirmLabel: 'Trả lại',
       });
       if (!r.ok) return false;
-      if (!r.value.trim()) {
-        toast('Cần ghi chú cho người soạn.', 'warn');
-        return false;
-      }
       await lib.review(x.id, 'fix', r.value.trim());
       toast(`Đã trả lại "${x.title}".`);
+      return true;
     });
-  const reject = (x: MyItem) =>
-    act(async () => {
+  const reject = (x: Card) =>
+    decide(x.id, async () => {
       const used = (await lib.usage(x.id).catch(() => null))?.sessionCount ?? 0;
       const r = await confirmDialog({
         title: `Từ chối "${x.title}"?`,
@@ -111,199 +161,266 @@ function Queue() {
         ]
           .filter(Boolean)
           .join(' '),
-        input: { label: 'Lý do (bắt buộc)', value: '' },
+        input: { label: 'Lý do (bắt buộc)', value: '', required: true },
         confirmLabel: 'Từ chối',
         danger: true,
       });
       if (!r.ok) return false;
-      if (!r.value.trim()) {
-        toast('Cần ghi lý do.', 'warn');
-        return false;
-      }
       await lib.reject(x.id, r.value.trim());
       toast(`Đã từ chối "${x.title}".`);
+      return true;
     });
-
-  const authors = [...new Set(data.fresh.map((x) => x.ownerName))].sort((a, b) =>
-    a.localeCompare(b, 'vi'),
-  );
-  const needle = fold(q.trim().replace(/^#/, ''));
-  const shown = data.fresh.filter(
-    (x) =>
-      (!kind || x.kind === kind) &&
-      (!author || x.ownerName === author) &&
-      (!needle || [x.title, x.ownerName, ...(x.tags ?? [])].some((s) => fold(s).includes(needle))),
-  );
+  const unreject = (x: Card) =>
+    decide(x.id, async () => {
+      await lib.unreject(x.id);
+      toast(`Đã bỏ từ chối "${x.title}".`);
+      return true;
+    });
+  const acceptOne = (x: Card) =>
+    decide(x.id, async () => {
+      const n = await lib.accept([{ originId: x.originId, mark: x.mark ?? '' }]);
+      // 0: tác giả vừa đổi nội dung sau khi mở trang.
+      toast(
+        n ? `Đã chấp nhận "${x.title}".` : `"${x.title}" vừa đổi nội dung, hãy xem lại.`,
+        n ? 'info' : 'warn',
+      );
+      if (!n) load();
+      return n > 0;
+    });
   const acceptAll = () =>
-    act(async () => {
-      const n = await lib.accept(shown.map((x) => ({ originId: x.originId, mark: x.mark ?? '' })));
+    decide(null, async () => {
+      const list = shown.map((x) => ({ originId: x.originId, mark: x.mark ?? '' }));
+      const hidden = list.length - Math.min(list.length, limit);
+      const r = await confirmDialog({
+        title: `Chấp nhận ${list.length} tài nguyên?`,
+        body: [
+          'Các mục được đánh dấu đã xem, không hiện lại ở đây trừ khi tác giả đổi nội dung. Mục không chuyển sang Hệ thống.',
+          hidden ? `Gồm cả ${hidden} mục chưa hiện (bấm "Xem thêm" để xem).` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+        confirmLabel: 'Chấp nhận tất cả',
+      });
+      if (!r.ok) return false;
+      let n = 0;
+      for (let i = 0; i < list.length; i += ACCEPT_BATCH)
+        n += await lib.accept(list.slice(i, i + ACCEPT_BATCH));
       toast(`Đã chấp nhận ${n} mục.`);
+      return true;
     });
 
-  const row = (x: MyItem, extra: string, actions: React.ReactNode, note?: string | null) => (
-    <li key={x.id} data-testid="review-item" data-id={x.id}>
-      <span>
-        <b>{x.title}</b>{' '}
-        <span className="acc-muted">
-          {KIND_NAME[x.kind]} · {x.ownerName} · {extra}
-          {x.allChildren ? ` · set ${x.allChildren} mục con` : ''}
-        </span>
-        {note && <span className="acc-muted"> · {note}</span>}
-      </span>
-      <span className="acc-row">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="review-view"
-          onClick={() => setView(x)}
-        >
-          Xem
-        </button>
-        {actions}
-      </span>
-    </li>
+  /** Nút quyết định trên thẻ và ở chân ngăn xem. */
+  const button = (
+    id: string,
+    label: string,
+    run: () => void,
+    tone: 'primary' | 'line' | 'danger-line' = 'line',
+  ) => (
+    <button type="button" className={`ui-btn ui-btn--${tone}`} data-testid={id} onClick={run}>
+      {label}
+    </button>
   );
+  const viewButton = (x: Card, tone: 'primary' | 'line') =>
+    button('review-view', 'Xem', () => setOpen(x.id), tone);
+  const cardActions = (x: Card) =>
+    part === 'submitted' ? (
+      <>
+        {button('review-approve', 'Duyệt', () => approve(x), 'primary')}
+        {viewButton(x, 'line')}
+        {button('review-back', 'Trả lại', () => back(x))}
+      </>
+    ) : part === 'fresh' ? (
+      <>
+        {viewButton(x, 'primary')}
+        {button('review-reject', 'Từ chối', () => reject(x), 'danger-line')}
+      </>
+    ) : (
+      <>
+        {viewButton(x, 'primary')}
+        {button('review-unreject', 'Bỏ từ chối', () => unreject(x))}
+      </>
+    );
+  const drawerActions = (x: Card) =>
+    part === 'submitted' ? (
+      <>
+        {button('review-drawer-approve', 'Duyệt', () => approve(x), 'primary')}
+        {button('review-drawer-back', 'Trả lại', () => back(x))}
+      </>
+    ) : part === 'fresh' ? (
+      <>
+        {button('review-drawer-accept', 'Chấp nhận', () => acceptOne(x), 'primary')}
+        {button('review-drawer-reject', 'Từ chối', () => reject(x), 'danger-line')}
+      </>
+    ) : (
+      button('review-drawer-unreject', 'Bỏ từ chối', () => unreject(x), 'primary')
+    );
+
+  const reset = () => setLimit(PAGE);
+  const searchTag = (t: string) => {
+    setQ(`#${t}`);
+    setOpen(null);
+    reset();
+  };
+  /** Mục cha: đang ở phần này thì mở ngăn, không thì sang trang Chi tiết. */
+  const openParent = (id: string) => {
+    if (shown.some((x) => x.id === id)) setOpen(id);
+    else go(resourceHash(id));
+  };
+  const current = PARTS.find((p) => p.id === part)!;
 
   return (
-    <>
-      <section aria-label="Bài trình duyệt" data-testid="review-submitted">
-        <h2 className="acc-h3">Bài trình duyệt ({data.submitted.length})</h2>
-        {data.submitted.length === 0 ? (
-          <Empty title="Không có bài chờ duyệt" />
-        ) : (
-          <ul className="ops-list">
-            {data.submitted.map((x) =>
-              row(
-                x,
-                `gửi ${day(x.submittedAt)}`,
-                <>
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--primary"
-                    data-testid="review-approve"
-                    onClick={() => approve(x)}
-                  >
-                    Duyệt
-                  </button>
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    data-testid="review-back"
-                    onClick={() => back(x)}
-                  >
-                    Trả lại
-                  </button>
-                </>,
-              ),
-            )}
-          </ul>
-        )}
-      </section>
-      <section aria-label="Tài nguyên mới" data-testid="review-fresh">
-        <div className="acc-row acc-row--between">
-          <h2 className="acc-h3">Tài nguyên mới ({data.fresh.length})</h2>
-          <button
-            type="button"
-            className="ui-btn ui-btn--primary"
-            data-testid="review-accept"
-            disabled={!shown.length}
-            onClick={acceptAll}
-          >
-            Chấp nhận tất cả ({shown.length})
-          </button>
+    <Shell title="Thư viện">
+      <div className="lib-tabs">
+        <LibTabs me={me} tab="review" />
+        <input
+          className="ui-input lib-tools__search"
+          type="search"
+          aria-label="Tìm theo tên, tag, tác giả"
+          placeholder="Tìm theo tên, #tag, tác giả"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            reset();
+          }}
+          data-testid="lib-search"
+        />
+      </div>
+      <LibBar
+        kind={kind}
+        onKind={(k) => {
+          setKind(k);
+          reset();
+        }}
+        sort={sort}
+        onSort={setSort}
+        view={view}
+        onView={toggleView}
+      />
+      <div className="lib-bar">
+        <div className="acc-tabs lib-parts" role="tablist" aria-label="Phần kiểm duyệt">
+          {PARTS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="acc-tab"
+              role="tab"
+              aria-selected={part === p.id}
+              data-testid={`review-part-${p.id}`}
+              onClick={() => {
+                setPart(p.id);
+                setAuthor('');
+                setOpen(null);
+                reset();
+              }}
+            >
+              {p.label}
+              {data ? ` (${data[p.id].length})` : ''}
+            </button>
+          ))}
         </div>
+        <span className="lib-bar__right">
+          <select
+            className="ui-input"
+            aria-label="Tác giả"
+            value={author}
+            onChange={(e) => {
+              setAuthor(e.target.value);
+              reset();
+            }}
+            data-testid="review-author"
+          >
+            <option value="">Mọi tác giả</option>
+            {authors.map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+          {part === 'fresh' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              data-testid="review-accept"
+              disabled={!shown.length}
+              onClick={acceptAll}
+            >
+              Chấp nhận tất cả ({shown.length})
+            </button>
+          )}
+        </span>
+      </div>
+      {part === 'fresh' && (
         <p className="acc-muted">
           Mục mới hoặc vừa đổi nội dung của giáo viên, Vận hành. Dùng được ngay; chỉ từ chối khi có
           vấn đề.
         </p>
-        <div className="lib-bar">
-          <input
-            className="ui-input"
-            type="search"
-            aria-label="Tìm theo tên, tag, tác giả"
-            placeholder="Tìm theo tên, #tag, tác giả"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <span className="lib-bar__right">
-            <select
-              className="ui-input"
-              aria-label="Loại"
-              value={kind}
-              onChange={(e) => setKind(e.target.value as ItemKind | '')}
-              data-testid="review-kind"
-            >
-              <option value="">Mọi loại</option>
-              {(Object.keys(KIND_NAME) as ItemKind[]).map((k) => (
-                <option key={k} value={k}>
-                  {KIND_NAME[k]}
-                </option>
-              ))}
-            </select>
-            <select
-              className="ui-input"
-              aria-label="Tác giả"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              data-testid="review-author"
-            >
-              <option value="">Mọi tác giả</option>
-              {authors.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
-          </span>
+      )}
+      {error && (
+        <div className="acc-row">
+          <p className="acc-warn" role="alert">
+            {error}
+          </p>
+          {button('review-retry', 'Thử lại', load)}
         </div>
-        {shown.length === 0 ? (
-          <Empty title={data.fresh.length ? 'Không có mục nào khớp' : 'Đã xem hết'} />
-        ) : (
-          <ul className="ops-list">
-            {shown.map((x) =>
-              row(
-                x,
-                day(x.updatedAt),
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--danger-line"
-                  data-testid="review-reject"
-                  onClick={() => reject(x)}
-                >
-                  Từ chối
-                </button>,
-              ),
-            )}
-          </ul>
-        )}
-      </section>
-      {data.rejected.length > 0 && (
-        <section aria-label="Bị từ chối" data-testid="review-rejected">
-          <h2 className="acc-h3">Bị từ chối ({data.rejected.length})</h2>
-          <ul className="ops-list">
-            {data.rejected.map((x) =>
-              row(
-                x,
-                day(x.updatedAt),
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="review-unreject"
-                  onClick={() => act(() => lib.unreject(x.id))}
-                >
-                  Bỏ từ chối
-                </button>,
-                x.rejected,
-              ),
-            )}
-          </ul>
+      )}
+      {!data ? (
+        !error && <p className="acc-muted">Đang tải…</p>
+      ) : (
+        <section aria-label={current.label} data-testid={`review-${part}`}>
+          {shown.length === 0 ? (
+            <Empty title={all.length ? 'Không có mục nào khớp' : current.empty} />
+          ) : (
+            <div className={view === 'grid' ? 'acc-cards kho-grid' : 'lib-list'} data-view={view}>
+              {shown.slice(0, limit).map((x) => (
+                <LibCardBox
+                  key={x.id}
+                  testId="review-item"
+                  item={x}
+                  view={view}
+                  meta={metaOf(part, x)}
+                  onOpen={() => setOpen(x.id)}
+                  onOpenParent={openParent}
+                  onTag={searchTag}
+                  // Chỉ mục mới đổi khóa được ngay trên thẻ; hai phần kia chỉ xem.
+                  lock={
+                    <LockButton
+                      lib={lib}
+                      me={part === 'fresh' ? me : null}
+                      item={x}
+                      onChanged={load}
+                    />
+                  }
+                  actions={cardActions(x)}
+                />
+              ))}
+            </div>
+          )}
+          <LibMore limit={limit} total={shown.length} onMore={() => setLimit(limit + PAGE)} />
         </section>
       )}
-      {view && (
-        <Drawer title={view.title} onClose={() => setView(null)} testId="review-drawer" wide>
-          <div className="lib-preview">
-            <ReviewPreview key={view.id} item={view} />
-          </div>
-        </Drawer>
+      {viewing && (
+        <LibDrawer
+          key={viewing.id}
+          lib={lib}
+          me={me}
+          item={viewing}
+          rev={rev}
+          readOnly
+          onClose={() => setOpen(null)}
+          onOpen={openParent}
+          onTag={searchTag}
+          onChanged={load}
+          onAddChild={() => undefined}
+          intro={
+            <>
+              <p className="acc-muted" data-testid="review-drawer-info">
+                {KIND_NAME[viewing.kind]} · {metaOf(part, viewing)} · mục{' '}
+                {shown.indexOf(viewing) + 1} / {shown.length}
+              </p>
+              <LibStatusBadge item={viewing} />
+            </>
+          }
+          footer={drawerActions(viewing)}
+        />
       )}
-    </>
+    </Shell>
   );
 }

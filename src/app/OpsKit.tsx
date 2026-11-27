@@ -343,6 +343,7 @@ export function Drawer({
   testId,
   wide,
   label,
+  footer,
 }: {
   title: ReactNode;
   onClose: () => void;
@@ -351,6 +352,8 @@ export function Drawer({
   wide?: boolean;
   /** Tên cho trình đọc màn khi `title` không phải chữ thuần. */
   label?: string;
+  /** Hàng nút cố định ở chân ngăn (không cuộn theo nội dung). */
+  footer?: ReactNode;
 }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -377,6 +380,7 @@ export function Drawer({
           </button>
         </header>
         <div className="ops-drawer__body">{children}</div>
+        {footer && <footer className="ops-drawer__foot">{footer}</footer>}
       </aside>
     </div>
   );

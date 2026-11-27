@@ -3,12 +3,14 @@ import type { Me } from '../core/apiClient';
 import type { LinkInfo } from '../core/serverLib';
 import { hasMineMe, isManagerMe } from './libActions';
 import { Badge } from './OpsKit';
+import { useReviewCount } from './reviewCount';
 
 export type LibTab = 'system' | 'sys' | 'mine';
 
 /** Học vụ, Admin: Hệ thống · Chung · Của tôi · Kiểm duyệt; người khác: Chung · Của tôi. */
 export function LibTabs({ me, tab }: { me: Me | null; tab: LibTab | 'review' }) {
   const manager = isManagerMe(me);
+  const waiting = useReviewCount(manager, tab);
   const list = [
     manager && { id: 'system', label: 'Hệ thống', href: '#/kho/he-thong', test: 'lib-tab-shelf' },
     { id: 'sys', label: 'Chung', href: '#/kho', test: 'lib-tab-system' },
@@ -27,6 +29,11 @@ export function LibTabs({ me, tab }: { me: Me | null; tab: LibTab | 'review' }) 
           data-testid={x.test}
         >
           {x.label}
+          {x.id === 'review' && waiting > 0 && (
+            <span className="ops-nav__count lib-tabs__count" data-testid="lib-tab-count">
+              {waiting}
+            </span>
+          )}
         </a>
       ))}
     </div>

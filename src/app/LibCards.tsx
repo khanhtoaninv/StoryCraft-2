@@ -1,0 +1,224 @@
+// Phần dùng chung của các trang dạng Thư viện (Thư viện, Kiểm duyệt; kế hoạch TV-1): tìm, chip loại, sắp xếp,
+// lưới / hàng, thẻ, "Xem thêm".
+import { useState, type ReactNode } from 'react';
+import { KIND_NAME, type ItemKind } from '../core/serverLib';
+import { Icon } from '../ui/Icon';
+import type { LibEntry } from './libActions';
+import { Tags } from './LibParts';
+import { LibStatusBadge } from './libTabs';
+import { KindCover } from './resourceActions';
+
+export const KINDS = Object.keys(KIND_NAME) as ItemKind[];
+/** Số thẻ hiện đầu tiên, mỗi lần "Xem thêm" mở thêm bấy nhiêu. */
+export const PAGE = 24;
+export type LibSort = 'new' | 'name' | 'kind';
+export type LibView = 'grid' | 'list';
+
+export const libDay = (t: number) => new Date(t).toLocaleDateString('vi-VN');
+const fold = (x: string) =>
+  x.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
+/** Ô tìm: không phân biệt dấu, bỏ `#` đầu; khớp một trong các chữ của mục. */
+export function matcher(q: string) {
+  const needle = fold(q.trim().replace(/^#/, ''));
+  return (texts: string[]) => !needle || texts.some((s) => fold(s).includes(needle));
+}
+
+export function sortCards<T extends { title: string; kind: ItemKind; at: number }>(
+  list: T[],
+  sort: LibSort,
+) {
+  return [...list].sort((a, b) =>
+    sort === 'name'
+      ? a.title.localeCompare(b.title, 'vi')
+      : sort === 'kind'
+        ? KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || b.at - a.at
+        : b.at - a.at,
+  );
+}
+
+const VIEW_KEY = 'sc.libView';
+const readView = (): LibView => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+};
+/** Lưới / hàng, nhớ ở máy, chung cho các trang. */
+export function useLibView(): [LibView, () => void] {
+  const [view, setView] = useState<LibView>(readView);
+  return [
+    view,
+    () => {
+      const next: LibView = view === 'grid' ? 'list' : 'grid';
+      setView(next);
+      try {
+        localStorage.setItem(VIEW_KEY, next);
+      } catch {
+        /* không nhớ được */
+      }
+    },
+  ];
+}
+
+/** Hàng chip loại, ô sắp xếp, nút lưới / hàng. */
+export function LibBar({
+  kind,
+  onKind,
+  sort,
+  onSort,
+  view,
+  onView,
+}: {
+  kind: ItemKind | '';
+  onKind: (k: ItemKind | '') => void;
+  sort: LibSort;
+  onSort: (s: LibSort) => void;
+  view: LibView;
+  onView: () => void;
+}) {
+  const label = view === 'grid' ? 'Xem dạng hàng' : 'Xem dạng lưới';
+  return (
+    <div className="lib-bar">
+      <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
+        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
+          <button
+            key={k || 'all'}
+            type="button"
+            className="ops-filter-chip"
+            aria-pressed={kind === k}
+            data-testid={`lib-kind-${k || 'all'}`}
+            onClick={() => onKind(k)}
+          >
+            {k ? KIND_NAME[k] : 'Tất cả'}
+          </button>
+        ))}
+      </div>
+      <span className="lib-bar__right">
+        <select
+          className="ui-input"
+          aria-label="Sắp xếp"
+          value={sort}
+          onChange={(e) => onSort(e.target.value as LibSort)}
+          data-testid="lib-sort"
+        >
+          <option value="new">Mới nhất</option>
+          <option value="name">Tên A–Z</option>
+          <option value="kind">Theo loại</option>
+        </select>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          aria-label={label}
+          title={label}
+          data-testid="lib-view"
+          onClick={onView}
+        >
+          <Icon name={view === 'grid' ? 'list' : 'grid'} />
+        </button>
+      </span>
+    </div>
+  );
+}
+
+/** Một thẻ (dạng lưới) hoặc một hàng. */
+export function LibCardBox({
+  item,
+  view,
+  meta,
+  onOpen,
+  onOpenParent,
+  onTag,
+  lock,
+  actions,
+  testId,
+}: {
+  item: LibEntry;
+  view: LibView;
+  /** Dòng chữ mờ dưới tên (tác giả, ngày). */
+  meta: string;
+  onOpen: () => void;
+  onOpenParent: (id: string) => void;
+  onTag: (t: string) => void;
+  lock: ReactNode;
+  actions: ReactNode;
+  testId: string;
+}) {
+  const sets = item.children ?? 0;
+  const tags = item.tags ?? [];
+  return (
+    <article
+      className={view === 'grid' ? 'acc-card kho-card' : 'acc-card lib-row'}
+      data-testid={testId}
+      data-id={item.id}
+      data-kind={item.kind}
+    >
+      <button
+        type="button"
+        className={sets ? 'kho-card__open kho-card__open--set' : 'kho-card__open'}
+        aria-label={`Xem: ${item.title}`}
+        data-testid="kho-open"
+        onClick={onOpen}
+      >
+        <KindCover kind={item.kind} />
+      </button>
+      <div className="lib-card__text">
+        <button type="button" className="lib-card__title" onClick={onOpen}>
+          {item.title}
+        </button>
+        <span className="acc-muted">{meta}</span>
+        {item.parent && (
+          <button
+            type="button"
+            className="lib-card__parent"
+            data-testid="lib-card-parent"
+            onClick={() => onOpenParent(item.parent!.id)}
+          >
+            Trong set: <u>{item.parent.title}</u>
+          </button>
+        )}
+      </div>
+      <div className="lib-tagrow">
+        <Tags tags={tags.slice(0, 3)} onPick={onTag} />
+        {tags.length > 3 && (
+          <button type="button" className="lib-tag" onClick={onOpen}>
+            +{tags.length - 3}
+          </button>
+        )}
+      </div>
+      <LibStatusBadge item={item} />
+      <span className="acc-row">
+        {lock}
+        {sets > 0 && (
+          <span className="lib-setmark" data-testid="lib-setmark">
+            Set {sets}
+          </span>
+        )}
+      </span>
+      <span className="kho-card__acts">{actions}</span>
+    </article>
+  );
+}
+
+export function LibMore({
+  limit,
+  total,
+  onMore,
+}: {
+  limit: number;
+  total: number;
+  onMore: () => void;
+}) {
+  if (total <= limit) return null;
+  return (
+    <div className="acc-row lib-more">
+      <span className="acc-muted">
+        Đang hiện {limit} / {total} mục
+      </span>
+      <button type="button" className="ui-btn ui-btn--line" data-testid="lib-more" onClick={onMore}>
+        Xem thêm
+      </button>
+    </div>
+  );
+}
