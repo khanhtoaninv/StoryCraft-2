@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bổ sung script khi phát và khi soạn (phiên 51, 27/11/2026; thảo luận; chỉ tài liệu)
+
+- Người dùng nêu 4 ý và đồng ý cách hiểu cùng 4 đề xuất: S1–S4 ở `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
+
+### Đề nghị sửa đặc tả (chờ lệnh ghi)
+1. §10.4, §12.4, §11.7: bấm dòng phát tiếp; Enter / Backspace ở mọi chỗ soạn script; dòng đang đọc ở vị trí thứ 2; che / mở chữ trong `[ ]`.
+
+- 27/11/2026 (phiên 51) `0.12.61` · ghi bổ sung script vào kế hoạch; chưa code.
+
 ## Sửa đặc tả bản 3.4 và kế hoạch sau kiểm tay Audio (phiên 51, 27/11/2026; thảo luận, người dùng yêu cầu "chốt đặc tả và lập kế hoạch"; chỉ tài liệu)
 
 - Người dùng kiểm tay Audio, nêu 5 việc; chốt: một khóa OpenAI do Admin nhập (tạm bỏ Claude); "Dùng trên máy" không có tạo script, Tạo âm; một theme toàn hệ thống ở Cài đặt Admin, chỉ dữ liệu bài cũ giữ cỡ chữ; "Sửa" ở menu thẻ; khung Audio có header, không dòng phụ, giữ "Nghe lại từ đầu", Chậm | Vừa | Nhanh; ngăn trượt phải thành hộp giữa màn.

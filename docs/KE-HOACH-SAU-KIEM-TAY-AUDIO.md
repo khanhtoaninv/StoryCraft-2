@@ -24,6 +24,19 @@ Lập 27/11/2026 từ `0.12.61`. **Chưa code, chờ lệnh.** Đặc tả thắ
 | 4g | Thời lượng (đang "0:00 / 0:00") | Hiện ngay khi mở | §11.7 | 2 |
 | 5 | Ngăn trượt phải ra giữa màn hình, toàn app | Hộp giữa màn; gồm cột "Chi tiết" của Admin; **không đổi** Panel trình soạn và khung nổi khi dạy | §9.2 (15) | 1 |
 
+### Bổ sung: script khi phát và khi soạn (người dùng đồng ý 27/11/2026; chưa ghi vào SPEC)
+
+Áp cho **cả Audio tương tác và script trong bài soạn bằng app**.
+
+| # | Chốt | Đợt |
+|---|---|---|
+| S1 | Bấm một dòng thì phát từ dòng đó và **chạy tiếp**; đang dừng cũng phát. App đã có cho dòng có thời gian; dòng chưa canh thời gian không bấm được | 2 (kiểm lại) |
+| S2 | Khi soạn: **Enter** ngắt dòng tại con trỏ, **Backspace** ở đầu dòng gộp với dòng trên. Ngắt chia theo mốc từng từ (nếu có), gộp nối hai khoảng thời gian. Trình soạn bài đã có; màn sửa Audio bổ sung | 1 |
+| S3 | Dòng đang phát luôn ở **vị trí thứ 2** của khung script (dòng vừa đọc ở trên); dòng đầu nằm trên cùng. Dòng xuống hàng tính là một dòng; cuối bài vẫn ở vị trí 2, dưới để trống. Cuộn tay thì tạm ngừng tự cuộn như hiện nay | 2 |
+| S4 | Soạn `[chữ]` hoặc `[cụm nhiều từ]`: khi hiển thị che chữ, không hiện dấu ngoặc; ô che rộng **theo độ dài chữ**. Bài có ngoặc thì **mở lên là đang che**; nút trên menu mở / che tất cả (không có ngoặc thì mờ). **Bấm một ô** chỉ mở ô đó, không nhảy âm. Đọc tới chữ đang che thì tô ô, không lộ chữ. Ngoặc không ảnh hưởng canh thời gian, không gửi sang dịch vụ AI | 2 |
+
+Tự điền, chờ duyệt: ngoặc rỗng hoặc thiếu một nửa thì hiện như chữ thường.
+
 ## 2. Các đợt (mỗi đợt một lệnh "code", tăng phiên bản)
 
 ### Đợt 1 · Hộp giữa màn và "Sửa" (`0.12.62`; cỡ lớn)
@@ -35,7 +48,10 @@ Lập 27/11/2026 từ `0.12.61`. **Chưa code, chờ lệnh.** Đặc tả thắ
 5. Máy chủ: một lần lưu ghi cùng lúc tên, tệp, ảnh, script, quiz; tạo script chạy được trên tệp vừa chọn chưa lưu.
 6. "Khóa lại để sửa?" (kèm số lớp đang dùng) và "Chia sẻ lại?".
 
+7. Màn sửa Audio: ngắt / gộp dòng script bằng Enter / Backspace (S2).
+
 **Nghiệm thu**
+- Enter, Backspace đổi đúng dòng và thời gian; Lưu rồi mở lại còn nguyên.
 - Không còn chỗ nào trượt từ mép phải; hộp nằm giữa ở 1280 và 1440; Esc và nút đóng chạy; hộp xác nhận chồng lên đúng; không tràn ở màn thấp.
 - Mỗi loại mục do mình tạo có "Sửa" và đổi được đúng nội dung theo bảng §11.6; mục người khác không có.
 - Audio đang chia sẻ: Sửa → khóa → đổi ảnh, script, quiz → Lưu → chia sẻ lại, buổi đang dùng thấy bản mới. Chưa bấm Lưu thì dữ liệu cũ còn nguyên.
@@ -50,10 +66,13 @@ Lập 27/11/2026 từ `0.12.61`. **Chưa code, chờ lệnh.** Đặc tả thắ
 3. Thân theo bản phác: ảnh trên, script dưới; Chung màn hai cột; không hiện gì thì biểu tượng âm thanh.
 4. Hàng chân: thanh phát thấp (phát, nghe lại, thanh thời gian, thời gian), cụm Chậm | Vừa | Nhanh, chuyển trang.
 5. Đọc thời lượng khi mở.
+6. Script (`ScriptLines.tsx`, dùng chung cho khung nổi và khung Audio): vị trí dòng thứ 2 (S3), che / mở chữ trong ngoặc và nút trên menu (S4); kiểm lại bấm dòng (S1).
 
 **Nghiệm thu:** đúng ba phần; menu đủ lệnh, một hàng ở 16:9; thanh phát thấp hơn bản cũ; mở là thấy tổng thời lượng; tô chữ vẫn khớp ba tốc độ; âm không dừng, câu đã chọn còn khi đổi bố cục; mọi thành phần nằm trong khung. Người dùng so bằng mắt với bản phác.
 
-**Kiểm mức 2:** đơn vị (`audioFrame.test.ts`), `m12-audio`, `script-audio`.
+Thêm: bấm dòng thì phát từ đó; dòng đang đọc ở vị trí 2 kể cả cuối bài; bài có ngoặc mở lên đang che, mở một ô và mở tất cả đúng, không lộ chữ khi tô.
+
+**Kiểm mức 2:** đơn vị (`audioFrame.test.ts`), `m12-audio`, `script-audio`, và các tệp có khung Script của bài.
 
 ### Đợt 3 · Khóa dịch vụ do Admin nhập (`0.12.64`; cỡ lớn)
 **Làm**
