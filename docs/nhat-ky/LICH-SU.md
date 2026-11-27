@@ -14,6 +14,22 @@ Người dùng yêu cầu:
 - Hai nửa bằng nhau 908 (hiện 900 và 916), khe 24, tổng 1840.
 - Phát hiện kèm: nút ✕ thoát đè lên menu của khung; quiz có nút làm lại riêng trùng "Làm lại" ở menu.
 
+**Chốt (27/11/2026): người dùng chọn mật độ Gọn.** Bảng áp dụng (thay bảng đề xuất ở trên; px khung 1080, cỡ gốc 32):
+
+| Thành phần | Vai trò | Cỡ | Đậm · dòng |
+|---|---|---|---|
+| Tên bài, câu hỏi (cả Tất cả và Từng câu) | Tiêu đề 3 | 35 | 600 · 1,28 |
+| Script, đáp án | Thân | 28 | 400 · 1,4 |
+| Nút menu, tốc độ, A–D, Submit, số câu, điểm | Nhãn / Nút | 26 | 600 · 1,25 |
+| Đồng hồ | Phụ | 24 | 400 · 1,35 |
+
+Giữ hiệu ứng mảnh, mờ ở dòng script chưa đọc tới. Menu một hàng ở cỡ 26 mới là ước tính.
+
+Còn chờ đồng ý: hạ thanh phát và nút chuyển trang về cao 56; dời nút ✕ khỏi menu; ẩn nút làm lại trong quiz; đổi một trong hai icon trùng ("Làm lại", "Nghe lại từ đầu").
+
+### Đề nghị sửa đặc tả (chờ lệnh ghi)
+1. §11.7: chữ trong khung Audio dùng mật độ Gọn như trang tài liệu; hai nửa bằng nhau; một màn thì khung rộng đủ hai nửa, nội dung ở cột giữa rộng bằng một nửa.
+
 ## Chạy test mức 2 cho 0.12.63 (phiên 51, 27/11/2026; lệnh "chạy nền test mức 2"; kho sạch)
 
 - Đơn vị 836/836. Máy chủ: lần đầu 159 đạt, 8 chưa chạy (`m12-chuyen`: `wrangler dev` dừng khi khởi động); chạy lại tệp đó đạt 8/8.

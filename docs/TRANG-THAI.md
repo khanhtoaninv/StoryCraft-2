@@ -10,7 +10,7 @@
 - `0.12.62` (SPEC 3.4, `KE-HOACH-SAU-KIEM-TAY-AUDIO.md`, cả bốn đợt): hộp giữa màn + "Sửa" tài nguyên; khung Audio mới, che chữ `[ ]`; khóa OpenAI ở Admin (`sys/0015`, gỡ `@anthropic-ai/sdk`: nên `npm install`); theme chung ở Admin.
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chờ chốt rồi lệnh "code"**: chỉnh Audio tương tác (`LICH-SU.md` "Thảo luận: chỉnh Audio"; còn chọn mật độ chữ Gọn / Vừa); sửa màn sửa mất thay đổi khi đang lưu (`m12-audio` đỏ). Trước khi đẩy: mức 3.
+0. **Chờ chốt rồi lệnh "code"**: chỉnh Audio tương tác (`LICH-SU.md` "Thảo luận: chỉnh Audio"; đã chọn chữ Gọn); sửa màn sửa mất thay đổi khi đang lưu (`m12-audio` đỏ). Trước khi đẩy: mức 3.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
