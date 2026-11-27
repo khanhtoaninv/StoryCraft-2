@@ -503,3 +503,11 @@ Căn cứ: `SPEC.md` bản 3.2, `docs/DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md` bản 
 - **D10. Quyền Vận hành với giáo viên** (đợt 1): `people.manage` gồm tạo, sửa, ngừng, xóa tài khoản giáo viên (xóa bị từ chối khi giáo viên đã có buổi dạy); `memberships` cho phép một người vừa `ops` / `is_academic` vừa `teacher` ("Cũng là giáo viên"). Giữ khóa `ops`, nhãn hiện "Vận hành". Tài khoản một trường không hiện chọn trường; cấu trúc nhiều trường giữ.
 - **D11. Bỏ PIN học sinh** (đợt 7): ngừng cấp, đặt lại, kiểm PIN; chuyển dữ liệu xóa giá trị `pin_hash` (cột giữ tới khi dọn bảng); bỏ in thẻ đăng nhập; học sinh không đăng nhập, chỉ vào buổi Live bằng mã buổi + chọn tên trong `rosterAt` của ngày buổi. Hành động `students.pin` (12.6b) bỏ.
 - **Di chuyển** (đợt 8): một lệnh gom từ `0.12.21` lên 3.2, chạy lại được, có cờ đã chuyển, sao lưu trước, báo cáo đối chiếu số dòng.
+
+### 12.9 Bản 3.3: phần đổi (duyệt 27/11/2026; đã code `0.12.50`–`0.12.57`)
+Căn cứ: `SPEC.md` bản 3.3, `docs/KE-HOACH-LICH-DAY.md`, `KE-HOACH-THU-VIEN.md`, `KE-HOACH-GIAO-TRINH-KIEM-DUYET.md` mục 4. Phần nào trái với 12.1–12.8 thì mục này thắng.
+- **Dữ liệu:** `sys/0012` (tag, set cha con theo dòng bài), `sys/0013` (mục Hệ thống, trạng thái trình, từ chối, dấu nội dung đã chấp nhận); `sch/0014` (Trang buổi: Lesson Plan, nội dung, điểm của buổi), `sch/0015` (buổi theo lesson, `info_refs`).
+- **Giáo trình:** `curricula.data` = `{ code, units: [{ id, code, name, quota, lessons: [{ id, code, name, info, items }] }], milestones }` (thay D2); `items` là mã dòng bài. Tài nguyên của buổi tính lúc đọc từ lesson.
+- **Quyền (đổi bảng 12.4):** Học vụ đọc mọi tài nguyên giáo viên và sửa mục Hệ thống; tác giả mất quyền chủ khi mục thành Hệ thống; Vận hành tải tệp, link vào "Của tôi"; giáo viên chỉ nhận giáo trình của lớp mình (lọc ở máy chủ). Vô hiệu tính lúc đọc, chặn cả đọc tệp.
+- **Thêm mục vào buổi:** `only: true` chỉ thêm đúng mục đã chọn; không có thì mục cha kéo theo cả set.
+

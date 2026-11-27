@@ -1,7 +1,7 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
+> Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.3). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
 - **Phiên bản app:** `0.12.57` (phiên 50, 27/11/2026): hộp chọn nội dung mới, **chưa chạy test**. Test gần nhất `0.12.56` **mức 2**: đơn vị 815/815, máy chủ 152/152, trình duyệt `m12-*` 88 đạt / 6 đỏ / 3 bỏ qua, 4 tệp đỏ chạy 1 luồng đạt 20/20. Đầy đủ gần nhất `0.12.47`: 731 đạt, 8 đỏ. Chrome thật: đặt `PW_CHROMIUM`.
@@ -48,6 +48,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Phiên 50, nhánh `claude/mo-phien-5392cb`: đã gộp `main` cục bộ đến `0.12.55`; `0.12.56`, `0.12.57` chưa gộp. Chưa đẩy.
+- Phiên 50, nhánh `claude/mo-phien-5392cb`: đã gộp `main` cục bộ đến `0.12.57`; đặc tả 3.3 và phần sau chưa gộp. Chưa đẩy.
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

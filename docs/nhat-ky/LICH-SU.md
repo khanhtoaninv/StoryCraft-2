@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.3 (phiên 50, 27/11/2026; lệnh "gộp main, sửa đặc tả và sau đó chạy test 2"; chỉ tài liệu, `version` giữ `0.12.57`)
+
+- Gộp `main` cục bộ đến `0.12.57` (`b244623`, fast-forward). Chưa đẩy.
+- **ĐÃ ÁP** vào `SPEC.md` bản 3.3 mọi đề nghị đang chờ của `0.12.50`–`0.12.57` (Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn): §0.2, §0.4, §10.3, §11.1, §11.3, §11.5, §11.6, §15, §16.0, §16.1, §18, §21. `KIEN-TRUC.md` thêm 12.9. Đề nghị nào bị đợt sau thay (tạm bỏ duyệt, set ban đầu của lesson) thì ghi theo bản mới nhất.
+- Chưa đưa vào đặc tả: các mục "Tự quyết" còn chờ duyệt; đề nghị cũ trước bản 3.0 chưa từng được duyệt.
+
+- 27/11/2026 (phiên 50) đặc tả bản 3.3 theo `0.12.50`–`0.12.57`; gộp `main` cục bộ.
+
 ## Quy ước: ba mức test (phiên 50, 26/11/2026; người dùng yêu cầu; không đổi mã)
 
 - Ghi vào `CLAUDE.md` mục "Mức test": 1 siêu nhanh, 2 nhanh, 3 đầy đủ; sau mỗi lần code phải đề xuất cả ba mức. Không sửa `SPEC.md` (đặc tả sản phẩm; quy ước làm việc thuộc `CLAUDE.md`).
