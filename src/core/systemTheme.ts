@@ -5,7 +5,7 @@ import type { Course, Theme } from './types';
 
 export function renderTheme(system: Theme, own: Theme | undefined): Theme {
   const out = structuredClone(system);
-  if (own && !own.tokens.type) {
+  if (own?.tokens && !own.tokens.type) {
     delete out.tokens.type;
     if (own.tokens.text) out.tokens.text = structuredClone(own.tokens.text);
   }

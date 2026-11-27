@@ -1,6 +1,6 @@
 # Kế hoạch triển khai: sau kiểm tay Audio tương tác (SPEC bản 3.4; mốc 12)
 
-Lập 27/11/2026 từ `0.12.61`. **Chưa code, chờ lệnh.** Đặc tả thắng khi mâu thuẫn. Bản phác khung Audio: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6`.
+Lập 27/11/2026 từ `0.12.61`. **Đã code cả bốn đợt ở `0.12.62` (một lệnh), chưa chạy test.** Đặc tả thắng khi mâu thuẫn. Bản phác khung Audio: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6`.
 
 ## 1. Yêu cầu của người dùng và nơi thực hiện
 

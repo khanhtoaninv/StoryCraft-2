@@ -2,6 +2,29 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.62: sau kiểm tay Audio, cả bốn đợt của kế hoạch (phiên 51, 27/11/2026; lệnh "code tất cả các đợt")
+
+- Đợt 1: ngăn trượt phải thành hộp giữa màn (gồm chi tiết ở Người quản); "Sửa" ở menu thẻ và trang Chi tiết; màn sửa `#/thu-vien/<id>/sua`, một nút Lưu (Audio ghi tên, tệp, ảnh, script, quiz trong một lệnh); "Khóa lại để sửa?", "Chia sẻ lại?"; Enter / Backspace ở dòng script.
+- Đợt 2: khung Audio (header, menu viên tròn có icon, ảnh trên script, hàng chân, Chậm | Vừa | Nhanh, chuyển trang trong khung, thời lượng khi mở); dòng đang đọc ở vị trí 2; che / mở chữ trong `[ ]` (gồm nút ở khung Script nổi).
+- Đợt 3: `sys/0015` (`system_settings`); khóa mã hóa bằng `SETTINGS_KEY`; Cài đặt › API; `/ai/transcribe`, `/ai/speech`; xóa khóa trong trình duyệt; gỡ Claude và `@anthropic-ai/sdk`.
+- Đợt 4: Cài đặt › Theme; `GET /theme`; mọi nơi mở / xuất bài vẽ theo theme chung; bỏ chọn theme ở trình soạn và khi tạo bài; bỏ "Cập nhật theme". `formatVersion` 11 không đổi.
+- Đã chạy: `tsc -b`, eslint (0 lỗi), `npm run build`, đóng gói thử Worker (dry-run). **Chưa chạy test.** Ở đợt 1 có lỡ chạy `vitest` hai tệp (`editEntry`, `filenames`), bỏ kết quả, không tính.
+
+### Tự quyết (chờ duyệt)
+1. Một lệnh "code" nên cả bốn đợt chung `0.12.62` (kế hoạch dự kiến `0.12.62`–`0.12.65`); mỗi đợt một commit.
+2. Đã khóa để sửa mà rời màn sửa / trình soạn không Lưu thì vẫn hỏi "Chia sẻ lại?" (khỏi lặng lẽ mất chia sẻ). Chia sẻ lại từ màn sửa thì về trang Chi tiết.
+3. Hộp chọn nội dung giữ bề rộng 1080 sẵn có; hộp này và Trang buổi cao cố định 90 %.
+4. Chuyển trang của khung Audio nằm trong khung; thanh dưới của trình dạy không còn Trước / Sau cho khung.
+5. Khung Script nổi có thêm nút "Hiện chữ / Che chữ".
+6. Tạo script, Tạo âm ở trình soạn: giáo viên, Học vụ, Admin. Lời đồng ý gửi ra ngoài hỏi lại một lần (khóa nhớ mới). `SETTINGS_KEY` tối thiểu 16 ký tự.
+7. Bản sao theme của bài trên máy chủ chỉ đổi khi ghi cả bài; mọi lần mở, xuất khi đăng nhập đều áp theme chung nên không thấy khác.
+8. Bài mới ở "Dùng trên máy" là Soft Mono.
+
+### Đề nghị sửa đặc tả (chờ lệnh ghi)
+1. Bỏ nhãn "chưa làm" ở các mục bản 3.4 sau khi test đạt; §8.1 bỏ nhắc nút Theme ở thanh trên.
+
+- 27/11/2026 (phiên 51) `0.12.62` · code bốn đợt sau kiểm tay Audio; chưa chạy test.
+
 ## Duyệt và ghi đặc tả: script và các điểm tự điền (phiên 51, 27/11/2026; lệnh "Đồng ý, ghi và duyệt"; chỉ tài liệu)
 
 - Ghi S1–S4 vào SPEC §10.4, §11.7, §12.4; ghi thêm phạm vi màn sửa Audio vào §11.7.

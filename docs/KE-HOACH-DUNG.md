@@ -143,7 +143,7 @@ Nguyên tắc cho mọi mốc:
 
 **Audio tương tác hoàn thành khi:** tải một tệp âm là dạy được ngay, không có lời gọi dịch vụ nào trước khi người dùng bấm; script tự sinh và script từ chữ dán đều tô chạy theo âm; đổi tốc độ 0,8 / 1 / 1,2 giữa chừng chữ tô vẫn khớp (kiểm tự động); câu quiz nháp không hiện khi dạy; khóa dịch vụ không xuất hiện ở trình duyệt (kiểm tự động); mở lại khung thì về mặc định; course tạm hợp lệ với schema.
 
-**Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; chưa code):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
+**Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; code ở `0.12.62`, chưa test):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
 
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)
 > **Bản 3.0:** mốc này là nền của mọi bài (làm bằng app hay đưa từ ngoài vào) và chạy được cục bộ, chưa cần máy chủ. **Không có tải trước buổi, không dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi). Chi tiết: `SPEC.md` §10.3.

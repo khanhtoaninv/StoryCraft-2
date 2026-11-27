@@ -194,7 +194,8 @@ function Form({
       // Mục bị từ chối: chỉ hỏi chia sẻ lại khi nội dung đã đổi.
       if (next.rejected != null && !next.rejectedSame && next.visibility !== 'public')
         markReshare(next.id, next.title);
-      await askReshare(lib, next.id);
+      // Chia sẻ lại thì mục hết sửa được: về trang Chi tiết.
+      if (await askReshare(lib, next.id)) go(resourceHash(next.id));
     });
 
   const replace = (f: File) =>
