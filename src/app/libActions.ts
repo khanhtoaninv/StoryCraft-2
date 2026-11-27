@@ -7,6 +7,7 @@ import { TRASH_DAYS } from '../core/storage';
 import type { ItemKind, LibApi, LinkInfo, Visibility } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { canAuthor, clientId } from './ctx';
+import { themed } from './systemTheme';
 
 /** Phần chung của một mục ở thẻ, ngăn xem và trang Chi tiết. */
 export interface LibEntry extends LinkInfo {
@@ -200,7 +201,7 @@ export async function renameEntry(lib: LibApi, it: LibEntry) {
 export async function exportEntry(lib: LibApi, id: string) {
   const course = await lib.course(id);
   if (!course) throw new Error('Không đọc được bài.');
-  const { course: full, missing } = await inlineAssets(course);
+  const { course: full, missing } = await inlineAssets(await themed(course));
   downloadText(`${safeFilename(full.title)}.json`, exportCourseJson(full));
   if (missing.length) toast(`Không tải được ${missing.length} tài nguyên.`, 'warn');
 }

@@ -58,6 +58,8 @@ export const ROUTES: RouteDef[] = [
   d('learnWork', 'POST', '/hoc/san-pham', 'student'),
 
   d('me', 'GET', '/me', 'user'),
+  // Theme chung của hệ thống (SPEC §7.6): mọi tài khoản đăng nhập đọc, chỉ Admin ghi.
+  d('themeGet', 'GET', '/theme', 'user'),
   d('password', 'POST', '/auth/password', 'user'),
   // Hôm nay, lịch tuần của giáo viên (mốc 12 đợt 7): buổi mọi trường, chỉ lớp chủ nhiệm và buổi dạy thay.
   d('meWeek', 'GET', '/me/week', 'user'),
@@ -80,6 +82,7 @@ export const ROUTES: RouteDef[] = [
   d('sysApiPut', 'PUT', '/sys/settings/api', 'sys', 'school.create'),
   d('sysApiDelete', 'DELETE', '/sys/settings/api', 'sys', 'school.create'),
   d('sysApiTest', 'POST', '/sys/settings/api/test', 'sys', 'school.create'),
+  d('sysThemePut', 'PUT', '/sys/settings/theme', 'sys', 'school.create'),
 
   d('school', 'GET', '/schools/:sid', 'school', 'school.read'),
   d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'people.manage', true),

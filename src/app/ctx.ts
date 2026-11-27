@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { withSystemTheme } from '../core/systemTheme';
+import { lastSystemTheme, themed } from './systemTheme';
 import type { Me } from '../core/apiClient';
 import { setAssetBase } from '../core/assetUrl';
 import { BatchSink, MemoryEventStore, type EventStore } from '../core/events';
@@ -307,7 +309,7 @@ export async function retryEdit(): Promise<boolean> {
     store.setViewOnly(o.viewOnly);
     return false;
   }
-  store.open(o.course, { seq: o.seq, viewOnly: null, lockDone: true });
+  store.open(await themed(o.course), { seq: o.seq, viewOnly: null, lockDone: true });
   return true;
 }
 
@@ -332,7 +334,7 @@ const events = {
     if (isOpen(id) && store.getState().viewOnly) void retryEdit();
   },
   rebased(id: string, course: Course, seq: number) {
-    if (isOpen(id)) store.replaceCourse(course, seq);
+    if (isOpen(id)) store.replaceCourse(withSystemTheme(course, lastSystemTheme()), seq);
   },
   status(id: string, s: 'saved' | 'saving' | 'offline' | 'error') {
     if (isOpen(id) && store.getState().saveStatus !== s) store.setSaveStatus(s);

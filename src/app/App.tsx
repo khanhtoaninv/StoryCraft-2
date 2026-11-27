@@ -4,6 +4,7 @@ import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
 import { eventSink, libApi, notes, openForEdit, storage, store, useEditor, whereNow } from './ctx';
 import { askReshare, leftEditing } from './editEntry';
+import { themed } from './systemTheme';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
@@ -84,7 +85,9 @@ export function App() {
         goHome();
         return;
       }
-      const data = opened?.course ?? null;
+      // Vẽ theo theme chung của hệ thống; chưa tính là thay đổi của bài (SPEC §7.6).
+      const data = opened?.course ? await themed(opened.course) : null;
+      if (stale) return;
       const v = data ? validateCourse(data) : null;
       if (!v?.ok) {
         toast(

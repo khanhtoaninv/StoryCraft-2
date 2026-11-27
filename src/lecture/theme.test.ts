@@ -7,7 +7,6 @@ import {
   colorOf,
   contrast,
   DEFAULT_THEME,
-  newerBuiltin,
   parseThemeJson,
   readableOn,
   spaceOf,
@@ -203,11 +202,6 @@ describe('nhập theme (mốc 4, SPEC §7.4)', () => {
     expect(parseThemeJson('{').ok).toBe(false);
     expect(parseThemeJson('[]').ok).toBe(false);
   });
-  it('phát hiện theme có sẵn có bản mới hơn', () => {
-    expect(newerBuiltin({ ...DEFAULT_THEME, version: 0 })?.id).toBe('soft-mono');
-    expect(newerBuiltin(DEFAULT_THEME)).toBeNull();
-    expect(newerBuiltin({ ...DEFAULT_THEME, id: 'custom', version: 0 })).toBeNull();
-  });
 });
 
 describe('theme có sẵn (SPEC §7.4 bản 2.4)', () => {
@@ -217,8 +211,6 @@ describe('theme có sẵn (SPEC §7.4 bản 2.4)', () => {
     expect(DEFAULT_THEME.name).toBe('Soft Mono');
     expect(warm.name).toBe('Ấm áp');
     expect(warm.version).toBe(1);
-    // Course cũ (bản sao theme "default" bản 1) không bị hỏi "Cập nhật theme".
-    expect(newerBuiltin({ ...warm, name: 'Mặc định' })).toBeNull();
   });
   it('Soft Mono: font Inter; hình khối giữ như Ấm áp', () => {
     expect(DEFAULT_THEME.tokens.font).toEqual({ heading: 'Inter', body: 'Inter', quiz: 'Inter' });

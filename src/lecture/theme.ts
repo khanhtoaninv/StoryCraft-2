@@ -206,9 +206,3 @@ export function parseThemeJson(text: string): ThemeCheck {
     return { ok: false, errors: ['Tệp không phải JSON hợp lệ.'] };
   }
 }
-
-/** Theme có sẵn cùng id nhưng bản mới hơn bản course đang dùng (để hỏi "Cập nhật theme"). */
-export function newerBuiltin(theme: Theme): Theme | null {
-  const b = BUILTIN_THEMES.find((t) => t.id === theme.id);
-  return b && b.version > theme.version ? b : null;
-}

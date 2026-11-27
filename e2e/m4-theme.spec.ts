@@ -7,12 +7,10 @@ import {
   clickEmpty,
   confirmIn,
   course,
-  courseMenu,
   createCourse,
   dialog,
   objByName,
   objEl,
-  sampleCourse,
   selectInTree,
   tool,
   themeKeep,
@@ -26,11 +24,6 @@ const WARM = JSON.parse(readFileSync('src/lecture/themes/am-ap.json', 'utf8'));
 const panel = (page: Page) => page.getByTestId('panel');
 const rgb = (hex: string) =>
   `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
-const themeFile = (data: unknown, name = 'theme.json') => ({
-  name,
-  mimeType: 'application/json',
-  buffer: Buffer.from(JSON.stringify(data)),
-});
 const noToast = (page: Page) =>
   expect(page.locator('.ui-toast')).toHaveCount(0, { timeout: 10_000 });
 
@@ -110,20 +103,15 @@ test('đổi theme không làm đổi một điểm ảnh nào của UI app', as
   await expect(page.getByTestId('save-status')).toHaveText('Đã lưu');
   const shot = () =>
     page.screenshot({
-      // Nút "Theme: <tên>" ghi tên theme của course (dữ liệu course, như tên course) nên che như phần bài giảng.
       // Vùng sân khấu cũng che: mép dưới của khung slide nằm ở điểm ảnh lẻ nên một hàng điểm ảnh
       // đầu ra ngoài vùng che của [data-lecture] (không phải UI của app).
-      mask: [
-        page.locator('[data-lecture]'),
-        page.getByTestId('theme-btn'),
-        page.getByTestId('stage'),
-      ],
+      mask: [page.locator('[data-lecture]'), page.getByTestId('stage')],
       animations: 'disabled',
       caret: 'hide',
     });
   await page.mouse.move(2, 2);
   const before = await shot();
-  await courseMenu(page, /Theme: Biển đêm/);
+  await themeKeep(page, /Theme: Biển đêm/);
   await noToast(page);
   await expect(page.getByTestId('save-status')).toHaveText('Đã lưu');
   await page.mouse.move(2, 2);
@@ -218,69 +206,6 @@ test('chọn màu trong bảng màu theme là chỉnh riêng: đổi theme thì 
   );
 });
 
-test('nhập theme thiếu khóa: lấy theme mặc định cho khóa thiếu và báo', async ({ page }) => {
-  await setup(page);
-  const partial = structuredClone(OCEAN);
-  partial.id = 'thieu';
-  partial.name = 'Thiếu khóa';
-  delete partial.tokens.lesson;
-  delete partial.tokens.space.xl;
-  await page.getByTestId('theme-file').setInputFiles(themeFile(partial));
-  await expect(page.locator('.ui-toast--warn')).toContainText('thiếu 2 khóa');
-  await expect(page.locator('.ui-toast--warn')).toContainText('theme mặc định');
-  const t = (await course(page)).theme;
-  expect(t.id).toBe('thieu');
-  expect(t.tokens.lesson).toEqual(DEFAULT.tokens.lesson);
-  expect(t.tokens.space.xl).toBe(DEFAULT.tokens.space.xl);
-  expect(t.tokens.color).toEqual(OCEAN.tokens.color);
-  await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(OCEAN.tokens.color.ink));
-});
-
-test('nhập theme không hợp lệ (tương phản kém, sai kiểu, JSON hỏng): từ chối, theme giữ nguyên', async ({
-  page,
-}) => {
-  await setup(page);
-  const before = (await course(page)).theme;
-  const lowContrast = structuredClone(DEFAULT);
-  lowContrast.tokens.color.ink = '#EEEEEE';
-  const wrongType = structuredClone(DEFAULT);
-  wrongType.tokens.space.md = 'to';
-  for (const [data, msg] of [
-    [lowContrast, 'Tương phản'],
-    [wrongType, 'tokens.space.md'],
-  ] as const) {
-    await page.getByTestId('theme-file').setInputFiles(themeFile(data));
-    await expect(page.locator('.ui-toast--error').last()).toContainText(msg);
-  }
-  await page.getByTestId('theme-file').setInputFiles({
-    name: 'hong.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from('{ hỏng'),
-  });
-  await expect(page.locator('.ui-toast--error').last()).toContainText('Không nhập được theme');
-  expect((await course(page)).theme).toEqual(before);
-});
-
-test('xuất theme ra JSON rồi nhập lại vào course khác', async ({ page }) => {
-  await createCourse(page, 'Nguồn', { theme: 'Biển đêm' });
-  expect((await course(page)).theme).toEqual(OCEAN);
-  await page.getByRole('button', { name: 'Menu course' }).click();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('menuitem', { name: 'Xuất theme (JSON)' }).click(),
-  ]);
-  const text = readFileSync(await download.path(), 'utf8');
-  expect(JSON.parse(text)).toEqual(OCEAN);
-
-  await createCourse(page, 'Đích');
-  expect((await course(page)).theme.id).toBe('soft-mono');
-  await page
-    .getByTestId('theme-file')
-    .setInputFiles({ name: 'ocean.json', mimeType: 'application/json', buffer: Buffer.from(text) });
-  await expect(page.locator('.ui-toast').last()).toContainText('Đã đổi sang theme');
-  expect((await course(page)).theme).toEqual(OCEAN);
-});
-
 test('cảnh báo chữ nhỏ hơn ngưỡng chiếu (24 px ở khung 1080)', async ({ page }) => {
   await setup(page);
   await selectInTree(page, 'Theo theme');
@@ -305,29 +230,6 @@ test('tôn trọng prefers-reduced-motion', async ({ page }) => {
   );
 });
 
-test('theme có sẵn có bản mới: hỏi "Cập nhật theme", không tự đổi', async ({ page }) => {
-  const old = sampleCourse();
-  old.theme.version = 0;
-  old.theme.tokens.color.primary = '#111111';
-  await page.goto('/');
-  await page.getByTestId('course-file').setInputFiles({
-    name: 'cu.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(old)),
-  });
-  await page.getByTestId('course-item').first().getByRole('button').first().click();
-  await expect(dialog(page)).toContainText('Cập nhật theme?');
-  expect((await course(page)).theme.version).toBe(0);
-  await confirmIn(page, 'Để sau');
-  expect((await course(page)).theme.tokens.color.primary).toBe('#111111');
-
-  await page.reload();
-  await expect(dialog(page)).toContainText('Cập nhật theme?');
-  await confirmIn(page, 'Cập nhật');
-  // Course mẫu dùng theme id "default" (nay là Ấm áp, SPEC §7.4 bản 2.4).
-  expect((await course(page)).theme).toEqual(WARM);
-});
-
 test('course mẫu vẽ được bằng theme (kiểm hồi quy với dữ liệu thật)', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('course-file').setInputFiles('docs/vi-du/course-mau.json');
@@ -342,29 +244,4 @@ test('course mẫu vẽ được bằng theme (kiểm hồi quy với dữ liệ
     'background-color',
     rgb(OCEAN.tokens.color.card),
   );
-});
-
-test('theme có sẵn (SPEC §7.4 bản 2.4): course mới dùng Soft Mono; đổi sang Ấm áp và bộ màu Ấm áp', async ({
-  page,
-}) => {
-  await setup(page);
-  expect((await course(page)).theme).toEqual(DEFAULT);
-  expect(DEFAULT.id).toBe('soft-mono');
-  expect(
-    await (await objEl(page, 'Theo theme')).evaluate((el) => getComputedStyle(el).fontFamily),
-  ).toContain('Inter');
-  await themeKeep(page, /Theme: Ấm áp/);
-  expect((await course(page)).theme.id).toBe('default');
-  await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(WARM.tokens.color.ink));
-  expect(
-    await (await objEl(page, 'Theo theme')).evaluate((el) => getComputedStyle(el).fontFamily),
-  ).toContain('Nunito');
-  // Bộ màu "Ấm áp" lấy đúng màu của theme Ấm áp; "Mặc định" lấy đúng màu Soft Mono.
-  await themeKeep(page, /Theme: Soft Mono/);
-  await courseMenu(page, /^Ấm áp/);
-  await expect(await objEl(page, 'Theo theme')).toHaveCSS('color', rgb(WARM.tokens.color.ink));
-  expect((await course(page)).theme.tokens.color).toEqual(WARM.tokens.color);
-  expect((await course(page)).theme.tokens.font).toEqual(DEFAULT.tokens.font);
-  await courseMenu(page, /^Mặc định/);
-  expect((await course(page)).theme.tokens.color).toEqual(DEFAULT.tokens.color);
 });

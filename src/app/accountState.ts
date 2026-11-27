@@ -83,6 +83,12 @@ export function watchAccount(fn: (me: Me | null) => void): () => void {
   return () => watchers.delete(fn);
 }
 
+/** Đang đăng nhập không (chờ lần đọc tài khoản đầu tiên). */
+export async function signedIn() {
+  await ensureAccount();
+  return state.status === 'in';
+}
+
 export function useAccount(): State {
   useEffect(() => void ensureAccount(), []);
   return useSyncExternalStore(

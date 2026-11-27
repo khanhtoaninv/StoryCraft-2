@@ -2,10 +2,11 @@
 // (`#/au/<mục>`). App dựng course tạm trong bộ nhớ (không lưu) rồi chạy bằng trình dạy.
 import { useEffect, useMemo, useState } from 'react';
 import { audioCourse } from '../lecture/frame/audioFrame';
-import { schoolTheme } from '../lecture/schoolTheme';
+import { DEFAULT_THEME } from '../lecture/theme';
 import { Teach } from '../player/Teach';
 import { go } from './accountRoutes';
 import { eventSink, libApi, notes } from './ctx';
+import { systemTheme } from './systemTheme';
 import { NeedSchool } from './KhoBai';
 import './account.css';
 
@@ -48,7 +49,7 @@ export function AudioPlay({
             imageRatio,
             data: v.data,
           },
-          schoolTheme(),
+          (await systemTheme()) ?? DEFAULT_THEME,
         );
         if (!stale) setStorage({ id: v.id, load: () => Promise.resolve(course) });
       })

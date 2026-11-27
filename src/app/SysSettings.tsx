@@ -1,9 +1,10 @@
-// Cài đặt của Admin (SPEC §15): thẻ API (khóa OpenAI dùng cho cả hệ thống, §12.4). Khóa gửi lên một lần, sau khi
-// lưu chỉ hiện 4 ký tự cuối.
+// Cài đặt của Admin (SPEC §15): thẻ API (khóa OpenAI dùng cho cả hệ thống, §12.4; khóa gửi lên một lần, sau khi
+// lưu chỉ hiện 4 ký tự cuối) và thẻ Theme (§7.6).
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
-import { Badge, Card } from './OpsKit';
+import { Badge, Card, Tabs } from './OpsKit';
+import { ThemeSettings } from './ThemeSettings';
 
 interface KeyStatus {
   ready: boolean;
@@ -13,7 +14,25 @@ interface KeyStatus {
   updatedAt: number | null;
 }
 
-export function ApiSettings() {
+export function Settings() {
+  const [tab, setTab] = useState('api');
+  return (
+    <>
+      <Tabs
+        label="Cài đặt"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: 'api', label: 'API' },
+          { id: 'theme', label: 'Theme' },
+        ]}
+      />
+      {tab === 'api' ? <ApiSettings /> : <ThemeSettings />}
+    </>
+  );
+}
+
+function ApiSettings() {
   const [st, setSt] = useState<KeyStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState('');

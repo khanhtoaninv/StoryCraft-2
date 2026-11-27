@@ -7,7 +7,6 @@ import {
   clickObject,
   confirmIn,
   course,
-  courseMenu,
   createCourse,
   dialog,
   dragObjectBy,
@@ -24,6 +23,7 @@ import {
   state,
   toScreen,
   tool,
+  themeKeep,
 } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -160,7 +160,7 @@ test('định dạng chữ trong dòng: gạch chân, màu chọn là chỉnh ri
   await expect(el.locator('[data-color]')).toHaveCSS('color', rgb(theme.accent));
   await expect(el).toHaveCSS('color', rgb(theme.ink));
   await clickEmpty(page);
-  await courseMenu(page, /Theme: Biển đêm/);
+  await themeKeep(page, /Theme: Biển đêm/);
   const ocean = (await course(page)).theme.tokens.color;
   // Màu chọn trong dòng là chỉnh riêng (mã màu cố định): đổi theme không đổi màu này.
   expect(ocean.accent.toUpperCase()).not.toBe(theme.accent.toUpperCase());

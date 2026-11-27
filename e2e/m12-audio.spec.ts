@@ -1,6 +1,7 @@
-// Audio tương tác (SPEC §11.7; KE-HOACH-DUNG mốc 12): tải tệp âm là dạy được ngay; không gọi dịch vụ trước khi
-// bấm; soạn ảnh, script, quiz ở trang Chi tiết; khung dạy: menu, bố cục, tốc độ (tô chữ theo đồng hồ của tệp âm),
-// cỡ chữ; đổi bố cục khi đang phát không dừng âm; mở lại về mặc định. Dịch vụ ngoài được giả ở trình duyệt.
+// Audio tương tác (SPEC §11.7, §12.4; mốc 12): tải tệp âm là dạy được ngay; không gọi dịch vụ trước khi bấm; soạn
+// ở màn sửa, một nút Lưu; khung dạy: header, menu, bố cục, tốc độ (tô chữ theo đồng hồ của tệp âm), cỡ chữ, dòng
+// đang đọc ở vị trí thứ 2, che chữ trong ngoặc; đổi bố cục khi đang phát không dừng âm; mở lại về mặc định. Dịch
+// vụ ngoài được giả ở trình duyệt.
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__scPlay */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -48,7 +49,7 @@ async function fakeServices(page: Page) {
     const res = await route.fetch().catch(() => null);
     if (!res) return;
     const body = await res.json();
-    if (body.services) body.services = { stt: true, openai: true, claude: true };
+    if (body.services) body.services = { ready: true };
     await route.fulfill({ response: res, json: body });
   });
   await page.route(/\/lib\/items\/[^/]+\/script$/, (route) => {
@@ -56,7 +57,7 @@ async function fakeServices(page: Page) {
     return route.fulfill({ json: { script: SCRIPT } });
   });
   await page.route(/\/lib\/items\/[^/]+\/quiz-suggest$/, (route) => {
-    calls.push(`quiz:${route.request().postDataJSON().provider}`);
+    calls.push('quiz');
     return route.fulfill({
       json: {
         questions: [
@@ -78,8 +79,13 @@ async function upload(page: Page, email: string) {
     .getByTestId('lib-file')
     .setInputFiles({ name: `${name}.wav`, mimeType: 'audio/wav', buffer: wav(20) });
   await expect(page.getByTestId('audio-editor')).toBeVisible();
-  const id = /#\/thu-vien\/([\w-]+)/.exec(page.url())![1];
+  const id = /#\/thu-vien\/([\w-]+)\/sua$/.exec(page.url())![1];
   return { id, name };
+}
+/** Lưu màn sửa và chờ ghi xong. */
+async function save(page: Page) {
+  await page.getByTestId('edit-save').click();
+  await expect(page.getByTestId('edit-save')).toBeDisabled();
 }
 
 const audioState = (page: Page) =>
@@ -115,11 +121,18 @@ test('tải tệp âm là dạy được ngay: chỉ thanh phát, lệnh chưa d
   await expect(page.getByTestId('audio-line')).toHaveCount(0);
   await expect(page.getByTestId('audio-suggest')).toBeDisabled();
   expect(calls).toEqual([]);
-  await page.getByTestId('res-teach').click();
+  await page.getByTestId('edit-teach').click();
   await expect(page).toHaveURL(new RegExp(`#/au/${id}$`));
   await expect(page.getByTestId('track-bar')).toBeVisible();
   await expect(page.getByTestId('script-box')).toHaveCount(0);
   await expect(page.locator('.lq')).toHaveCount(0);
+  // Header: tên, menu, đường kẻ; thân trống có biểu tượng âm thanh; tổng thời lượng hiện ngay.
+  await expect(page.getByTestId('frame-title')).not.toBeEmpty();
+  await expect(page.getByTestId('frame-line')).toBeVisible();
+  await expect(page.getByTestId('frame-empty')).toBeVisible();
+  await expect(page.getByTestId('track-clock')).toHaveText('0:00 / 0:20');
+  await expect(page.getByTestId('track-speed-0.8')).toHaveText('Chậm');
+  await disabled(page, 'mask');
   for (const c of ['script', 'quiz', 'split', 'reveal', 'retry', 'bigger']) await disabled(page, c);
   await page.getByTestId('track-play').click();
   await expect.poll(async () => (await audioState(page))?.t ?? 0).toBeGreaterThan(0.3);
@@ -143,27 +156,27 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await page.getByTestId('audio-script-auto').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đồng ý gửi' }).click();
   await expect(page.getByTestId('audio-line')).toHaveCount(20);
-  await page.getByTestId('audio-script-save').click();
-  await expect(page.getByTestId('audio-script-save')).toBeDisabled();
 
   // Một câu nhập tay, một câu AI (nháp, có câu căn cứ); câu thiếu đáp án thì chưa lưu được.
   await page.getByTestId('audio-add-question').click();
-  await expect(page.getByTestId('audio-quiz-save')).toBeDisabled();
+  await expect(page.getByTestId('edit-save')).toBeDisabled();
   const first = page.getByTestId('audio-question').first();
   await first.getByTestId('audio-q').fill('Who?');
   for (let i = 0; i < 4; i++) await first.getByTestId('audio-opt').nth(i).fill(`Đáp án ${i}`);
-  await page.getByTestId('audio-provider').selectOption('claude');
   await page.getByTestId('audio-suggest').click();
   await expect(page.getByTestId('audio-question')).toHaveCount(2);
   const ai = page.getByTestId('audio-question').nth(1);
   await expect(ai).toContainText('Nháp');
   await expect(ai.getByTestId('audio-source')).toContainText('Line 2 here');
-  expect(calls).toEqual(['script', 'quiz:claude']);
-  await page.getByTestId('audio-quiz-save').click();
-  await expect(page.getByTestId('audio-quiz-save')).toBeDisabled();
+  expect(calls).toEqual(['script', 'quiz']);
+  // Chưa bấm Lưu thì máy chủ chưa đổi gì.
+  const api = () => page.request.get(`/api/v1/lib/items/${id}/interactive`).then((r) => r.json());
+  expect((await api()).data).toEqual({ v: 1 });
+  await save(page);
+  expect((await api()).data.quiz).toHaveLength(2);
   await expect(page.getByText('Nháp', { exact: true })).toHaveCount(0);
 
-  await page.getByTestId('res-teach').click();
+  await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('track-bar')).toBeVisible();
   // Mặc định: thanh phát và ảnh.
   await expect(page.locator('[data-oid="au_image"]')).toBeVisible();
@@ -242,7 +255,7 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await expect(page.getByTestId('play-count')).toContainText('/ 2');
 });
 
-test('đổi tệp âm hỏi trước rồi bỏ ảnh, script, quiz; gỡ ảnh, xóa script đều hỏi', async ({
+test('đổi tệp âm hỏi trước rồi bỏ ảnh, script, quiz; chỉ ghi khi Lưu; rời màn chưa lưu thì hỏi', async ({
   page,
 }) => {
   const s = await freshSchool();
@@ -255,10 +268,73 @@ test('đổi tệp âm hỏi trước rồi bỏ ảnh, script, quiz; gỡ ảnh
   await page.getByTestId('audio-image-remove').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Thôi' }).click();
   await expect(page.getByTestId('audio-image')).toBeVisible();
+  await save(page);
   const next = { name: 'moi.wav', mimeType: 'audio/wav', buffer: wav(2) };
   await page.getByTestId('audio-replace-file').setInputFiles(next);
   await expect(page.getByRole('alertdialog')).toContainText('xóa hết');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đổi tệp và xóa' }).click();
   await expect(page.getByTestId('audio-file-name')).toHaveText('moi.wav');
   await expect(page.getByTestId('audio-image')).toHaveCount(0);
+  // Rời màn khi chưa lưu: hỏi; "Thôi" thì ở lại.
+  await page.getByTestId('nav-today').click();
+  await expect(page.getByRole('alertdialog')).toContainText('chưa lưu');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Thôi' }).click();
+  await expect(page).toHaveURL(/\/sua$/);
+  await save(page);
+  await page.reload();
+  await expect(page.getByTestId('audio-file-name')).toHaveText('moi.wav');
+});
+
+test('Enter ngắt, Backspace gộp dòng; chữ trong ngoặc bị che; bấm dòng thì phát, dòng đang đọc ở vị trí 2', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const s = await freshSchool();
+  await fakeServices(page);
+  await upload(page, s.teacher.email);
+  await page.getByTestId('audio-script-auto').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Đồng ý gửi' }).click();
+  const lines = page.getByTestId('audio-line');
+  await expect(lines).toHaveCount(20);
+  await lines.nth(0).evaluate((el: HTMLInputElement) => {
+    el.focus();
+    el.setSelectionRange(5, 5);
+  });
+  await page.keyboard.press('Enter');
+  await expect(lines).toHaveCount(21);
+  await expect(lines.nth(1)).toHaveValue('0 here');
+  await page.keyboard.press('Backspace');
+  await expect(lines).toHaveCount(20);
+  await expect(lines.nth(0)).toHaveValue('Line 0 here');
+  await lines.nth(10).fill('Line [10] here');
+  await save(page);
+
+  await page.getByTestId('edit-teach').click();
+  await page.getByTestId('frame-script').click();
+  const box = page.getByTestId('script-box');
+  const mask = box.getByTestId('script-mask-box');
+  await expect(mask).toHaveCount(1);
+  await expect(mask.locator('.lt-mask__text')).toBeHidden();
+  // Bấm ô che chỉ mở ô đó, không phát.
+  await mask.click();
+  await expect(mask).toHaveCount(0);
+  expect(await audioState(page)).toBeNull();
+  await page.getByTestId('frame-mask').click();
+  await page.getByTestId('frame-mask').click();
+  await expect(mask).toHaveCount(1);
+  // Đang dừng: bấm một dòng thì phát từ đó; dòng đang đọc ở vị trí thứ 2.
+  await box.locator('[data-line="8"]').click();
+  await expect.poll(async () => (await audioState(page))?.paused).toBe(false);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const body = document.querySelector('[data-testid="script-box-body"]')!;
+        const on = body.querySelector('[data-line][data-on]')!;
+        const prev = on.previousElementSibling!;
+        const top = body.getBoundingClientRect().top;
+        const gap = prev.getBoundingClientRect().top - top;
+        return gap > -4 && gap < prev.getBoundingClientRect().height;
+      }),
+    )
+    .toBe(true);
 });

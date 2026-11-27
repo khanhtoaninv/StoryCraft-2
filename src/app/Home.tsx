@@ -7,7 +7,7 @@ import { inlineAssets } from '../core/assetUrl';
 import { downloadText, exportCourseJson, importCourseJson, safeFilename } from '../core/io';
 import { TRASH_DAYS, type CourseMeta } from '../core/storage';
 import type { Ratio } from '../core/types';
-import { BUILTIN_THEMES } from '../lecture/theme';
+import { DEFAULT_THEME } from '../lecture/theme';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
@@ -24,6 +24,7 @@ import {
   whereNow,
 } from './ctx';
 import { addDemo, seedDemo } from './demo';
+import { systemTheme, themed } from './systemTheme';
 import './home.css';
 
 export function Home({
@@ -41,7 +42,6 @@ export function Home({
   const [list, setList] = useState<CourseMeta[] | null>(null);
   const [title, setTitle] = useState('');
   const [ratio, setRatio] = useState<Ratio>('16:9');
-  const [themeId, setThemeId] = useState(BUILTIN_THEMES[0].id);
   const file = useRef<HTMLInputElement>(null);
   const [trash, setTrash] = useState<(CourseMeta & { left: number })[]>([]);
   const [listError, setListError] = useState<string | null>(null);
@@ -99,7 +99,8 @@ export function Home({
   };
   const create = () =>
     tryRun(async () => {
-      const theme = BUILTIN_THEMES.find((t) => t.id === themeId) ?? BUILTIN_THEMES[0];
+      // Đang đăng nhập: theme chung của hệ thống; "Dùng trên máy": Soft Mono (SPEC §7.6).
+      const theme = (await systemTheme()) ?? DEFAULT_THEME;
       const course = newCourse(title.trim() || 'Course chưa đặt tên', ratio, theme);
       await storage.save(course);
       onOpen(course.id);
@@ -181,7 +182,7 @@ export function Home({
     const c = await storage.load(id);
     if (!c) return;
     // Bài trên máy chủ: tải tài nguyên về nhúng lại để tệp tự đủ (mốc 11 đợt 6).
-    const { course: full, missing } = await inlineAssets(c);
+    const { course: full, missing } = await inlineAssets(await themed(c));
     downloadText(`${safeFilename(full.title)}.json`, exportCourseJson(full));
     if (missing.length) toast(`Không tải được ${missing.length} tài nguyên.`, 'warn');
   };
@@ -239,21 +240,6 @@ export function Home({
               >
                 {RATIOS.map((r) => (
                   <option key={r}>{r}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>Theme</span>
-              <select
-                className="ui-input"
-                aria-label="Theme"
-                value={themeId}
-                onChange={(e) => setThemeId(e.target.value)}
-              >
-                {BUILTIN_THEMES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
                 ))}
               </select>
             </label>

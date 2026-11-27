@@ -1,7 +1,8 @@
 // Bộ lệnh soạn thảo. Mọi thay đổi dữ liệu gọi store.edit (hàm chỉnh sửa trung tâm, SPEC §1.4).
 import { bringAssets, findSameAsset, remapRefs, withHash } from '../core/assetHash';
 import { syncedSizes, type TextSize } from '../core/autoStyle';
-import { DEFAULT_TYPE, discasBase, ROOMS, typeOf } from '../core/typeScale';
+import { DEFAULT_TYPE, typeOf } from '../core/typeScale';
+import { lastSystemTheme } from './systemTheme';
 import {
   ancestorIds,
   blockDepth,
@@ -55,7 +56,6 @@ import type {
   Slide,
   Template,
   TemplateSlot,
-  Theme,
 } from '../core/types';
 import { applyPreset, cardPreset, makeCard, setPath, type CardData } from '../lecture/card/model';
 import type { QuizData } from '../lecture/card/quiz';
@@ -2919,125 +2919,6 @@ export async function changeRatio(ratio: Ratio) {
   if (r.ok) store.edit('Đổi tỉ lệ khung', (d) => rescaleCourse(d, ratio));
 }
 
-export function applyTheme(theme: Theme) {
-  return store.edit('Đổi theme', (d) => {
-    const base = typeOf(d.theme)?.base;
-    d.theme = structuredClone(theme);
-    keepTypeBase(d.theme, base);
-  });
-}
-
-/** Cỡ chữ gốc là lựa chọn của course (SPEC §7.5): đổi theme vẫn giữ cỡ gốc đã chọn. */
-function keepTypeBase(theme: Theme, base: number | undefined) {
-  const t = theme.tokens.type as { base?: number } | undefined;
-  if (base && t && typeof t === 'object') t.base = base;
-}
-
-/**
- * Đổi cỡ chữ gốc của course (SPEC §7.5, mốc 10 đợt 14): 32 / 40 / 48 / 56. Course cũ (theme chưa có
- * `type`) thì thêm thang mặc định, từ đó dùng thang chữ mới. Một bước hoàn tác.
- */
-export function setTypeBase(base: number) {
-  return store.edit('Đổi cỡ chữ gốc', (d) => {
-    const cur = typeOf(d.theme) ?? DEFAULT_TYPE;
-    d.theme.tokens.type = { ...structuredClone(cur), base };
-  });
-}
-
-/** Đợt 24: bật / tắt "Chiếu xa" (Thân, Lệnh, Phụ 500 và Nhấn 700; mặc định tắt, độ đậm 400). */
-export function setTypeFar(far: boolean) {
-  return store.edit(far ? 'Bật chữ chiếu xa' : 'Tắt chữ chiếu xa', (d) => {
-    const cur = typeOf(d.theme) ?? DEFAULT_TYPE;
-    d.theme.tokens.type = { ...structuredClone(cur), far };
-  });
-}
-
-/** Gợi ý cỡ gốc theo phòng học (AVIXA DISCAS; chỉ gợi ý, người soạn quyết). */
-export async function suggestTypeBase() {
-  const r = await confirmDialog({
-    title: 'Gợi ý cỡ chữ gốc theo phòng học',
-    body: `Theo AVIXA DISCAS: chiều cao chữ hoa ≥ khoảng cách người xa nhất ÷ 200. Phòng mẫu: ${ROOMS.map((x) => `${x.label} → cỡ gốc ${discasBase(x.diag, x.far).base}`).join('; ')}.`,
-    fields: [
-      { label: 'Đường chéo màn (inch)', value: '75' },
-      { label: 'Hàng cuối cách màn (m)', value: '7' },
-    ],
-    confirmLabel: 'Tính',
-    cancelLabel: 'Thôi',
-  });
-  if (!r.ok) return;
-  const [diag, far] = (r.values ?? []).map((v) => Number(v.replace(',', '.')));
-  if (!(diag > 0) || !(far > 0)) return toast('Cần nhập số dương cho cả hai ô.', 'warn');
-  const { need, base } = discasBase(diag, far);
-  const more =
-    need > base ? ' Phòng này cần chữ lớn hơn mức 56: nên dùng màn lớn hơn hoặc ngồi gần hơn.' : '';
-  const ok = await confirmDialog({
-    title: `Gợi ý cỡ gốc ${base}`,
-    body: `Màn ${diag}″, hàng cuối ${far} m: chữ thân cần khoảng ${need} px (ở khung 1080).${more}`,
-    confirmLabel: `Dùng cỡ gốc ${base}`,
-    cancelLabel: 'Để sau',
-  });
-  if (ok.ok && setTypeBase(base)) toast(`Đã đặt cỡ chữ gốc ${base}.`);
-}
-
-/**
- * Đổi theme do người dùng chọn (SPEC §7.3, đợt D–L 5): course có đối tượng chỉnh riêng thì hỏi giữ
- * chỉnh riêng (mặc định) hay đưa tất cả về theme; cả hai cách đều là một bước hoàn tác. Không có chỉnh
- * riêng thì đổi thẳng. Trả về true nếu đã đổi.
- */
-export async function changeTheme(theme: Theme): Promise<boolean> {
-  const n = overrideCount('course');
-  let reset = false;
-  if (n) {
-    const r = await confirmDialog({
-      title: `Đổi sang theme "${theme.name}"?`,
-      body: `Có ${n} đối tượng đang chỉnh riêng (màu, viền, bo góc, bóng, cỡ chữ…). Giữ chỉnh riêng: các đối tượng đó không đổi theo theme mới. Đưa tất cả về theme: xóa mọi chỉnh riêng để cả course theo theme mới. Hoàn tác được bằng Ctrl Z.`,
-      confirmLabel: 'Giữ chỉnh riêng',
-      extraLabel: 'Đưa tất cả về theme',
-      cancelLabel: 'Thôi',
-    });
-    if (!r.ok && !r.extra) return false;
-    reset = !!r.extra;
-  }
-  return store.edit('Đổi theme', (d) => {
-    const base = typeOf(d.theme)?.base;
-    d.theme = structuredClone(theme);
-    keepTypeBase(d.theme, base);
-    if (reset)
-      for (const sc of d.scenes)
-        for (const sl of sc.slides) for (const l of sl.layers) l.objects.forEach(clearOverride);
-  });
-}
-
-/**
- * Đổi bộ màu chủ đạo của course (đồng bộ 10, C1 / K4): ghi đè token màu của theme course. Có đối tượng
- * chỉnh riêng thì hỏi như khi đổi theme (giữ chỉnh riêng / đưa cả course về theo bộ màu).
- */
-export async function changePalette(
-  name: string,
-  colors: Record<string, string>,
-): Promise<boolean> {
-  const n = overrideCount('course');
-  let reset = false;
-  if (n) {
-    const r = await confirmDialog({
-      title: `Đổi sang bộ màu "${name}"?`,
-      body: `Có ${n} đối tượng đang chỉnh riêng. Giữ chỉnh riêng: các đối tượng đó không đổi màu. Đưa cả course về theo bộ màu: xóa mọi chỉnh riêng để cả course theo bộ màu mới. Hoàn tác được bằng Ctrl Z.`,
-      confirmLabel: 'Giữ chỉnh riêng',
-      extraLabel: 'Đưa cả course về theo bộ màu',
-      cancelLabel: 'Thôi',
-    });
-    if (!r.ok && !r.extra) return false;
-    reset = !!r.extra;
-  }
-  return store.edit('Đổi bộ màu', (d) => {
-    d.theme.tokens.color = { ...d.theme.tokens.color, ...colors };
-    (d.theme as { palette?: string }).palette = name;
-    if (reset)
-      for (const sc of d.scenes)
-        for (const sl of sc.slides) for (const l of sl.layers) l.objects.forEach(clearOverride);
-  });
-}
-
 // ---------- Chỉnh riêng so với theme (SPEC §7.3) ----------
 
 /** Khóa `look` của card là chỉnh riêng về kiểu (không tính khung cắt ảnh, kiểu đánh dấu…). */
@@ -3275,7 +3156,9 @@ export async function normalizeText(scope: NormalizeScope): Promise<number> {
   let n = 0;
   const added = !typeOf(store.course.theme);
   store.edit('Chuẩn hóa chữ', (d) => {
-    if (!typeOf(d.theme)) d.theme.tokens.type = structuredClone(DEFAULT_TYPE);
+    // Cỡ gốc theo theme chung Admin chọn (SPEC §7.6).
+    if (!typeOf(d.theme))
+      d.theme.tokens.type = structuredClone(lastSystemTheme()?.tokens.type ?? DEFAULT_TYPE);
     for (const [sid, l0] of scopeLayers(d, slideId, scope))
       n += normalizeLayer(draftLayer(d, sid, l0.id), { reset, only });
   });

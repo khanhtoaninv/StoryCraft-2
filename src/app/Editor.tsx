@@ -1,10 +1,8 @@
 import { useEffect } from 'react';
-import { newerBuiltin } from '../lecture/theme';
-import { confirmDialog, toast } from '../ui/overlay';
+import { toast } from '../ui/overlay';
 import type { UiMode } from '../ui/prefs';
 import { ResizeHandle } from '../ui/ResizeHandle';
 import { usePersistedBool, usePersistedNumber } from '../ui/useSize';
-import { applyTheme } from './commands';
 import { notes, store, useEditor } from './ctx';
 import { closePreview } from './interact';
 import { Player } from '../player/Player';
@@ -35,7 +33,6 @@ export function Editor({
   const [sbW, setSbW] = usePersistedNumber('sidebarW', SIDEBAR.initial, SIDEBAR.min, SIDEBAR.max);
   const [pnW, setPnW] = usePersistedNumber('panelW', PANEL.initial, PANEL.min, PANEL.max);
   const error = useEditor((s) => s.lastError);
-  const courseId = useEditor((s) => s.course?.id);
   const preview = useEditor((s) => s.preview);
   const course = useEditor((s) => s.course);
   const slideId = useEditor((s) => s.slideId);
@@ -59,18 +56,6 @@ export function Editor({
       document.removeEventListener('visibilitychange', flush);
     };
   }, []);
-  // Theme có sẵn có bản mới: hỏi, không tự đổi (SPEC §7.4).
-  useEffect(() => {
-    const newer = courseId ? newerBuiltin(store.course.theme) : null;
-    if (!newer) return;
-    void confirmDialog({
-      title: 'Cập nhật theme?',
-      body: `Theme "${newer.name}" có bản ${newer.version} (course đang dùng bản ${store.course.theme.version}).`,
-      confirmLabel: 'Cập nhật',
-      cancelLabel: 'Để sau',
-    }).then((r) => r.ok && applyTheme(newer));
-  }, [courseId]);
-
   return (
     <div className="shell">
       <TopBar

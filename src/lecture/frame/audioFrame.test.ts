@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { validateCourse } from '../../core/validate';
 import { migrateCourse } from '../../core/migrate';
 import type { Layer } from '../../core/types';
-import { schoolTheme } from '../schoolTheme';
+import { DEFAULT_THEME } from '../theme';
 import { AUDIO_FRAME, AUDIO_IDS, audioCourse, INITIAL, type AudioState } from './audioFrame';
 
 const full = () =>
@@ -24,10 +24,10 @@ const full = () =>
         ],
       },
     },
-    schoolTheme(),
+    DEFAULT_THEME,
   );
 const bare = () =>
-  audioCourse({ id: 'it_b', title: 'Chỉ âm', audioUrl: '/a.mp3', data: { v: 1 } }, schoolTheme());
+  audioCourse({ id: 'it_b', title: 'Chỉ âm', audioUrl: '/a.mp3', data: { v: 1 } }, DEFAULT_THEME);
 const base = (c: ReturnType<typeof full>) => c.scenes[0].slides[0].layers[0];
 const ids = (l: Layer) => l.objects.map((o) => o.id).sort();
 const view = (l: Layer, s: AudioState, narrow = false) => AUDIO_FRAME.layer(full(), l, s, narrow);
@@ -105,7 +105,7 @@ describe('course tạm của Audio', () => {
           audioUrl: '/a.mp3',
           data: { v: 1, script: { lines: [{ t0: 0, t1: 1, html: 'a [cat]' }] } },
         },
-        schoolTheme(),
+        DEFAULT_THEME,
       ),
     );
     let s = AUDIO_FRAME.openMask(INITIAL, '0:0');

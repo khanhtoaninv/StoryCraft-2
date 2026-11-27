@@ -5,7 +5,6 @@ import {
   addObjects,
   clickObject,
   confirmIn,
-  course,
   createCourse,
   dialog,
   objEl,
@@ -29,21 +28,6 @@ test('L1: xóa course ở màn danh sách luôn hỏi; "Thôi" thì course còn 
   await item.getByRole('button', { name: 'Xóa', exact: true }).click();
   await confirmIn(page, 'Xóa');
   await expect(item).toHaveCount(0);
-});
-
-test('L7: nút Theme ở thanh trên đổi theme của course; Ctrl Z quay về theme cũ', async ({
-  page,
-}) => {
-  await createCourse(page);
-  const btn = page.getByTestId('theme-btn');
-  await expect(btn).toContainText('Theme: Soft Mono');
-  await btn.click();
-  await page.getByRole('menuitem', { name: /Theme: Biển đêm/ }).click();
-  expect((await course(page)).theme.id).toBe('ocean');
-  await expect(btn).toContainText('Theme: Biển đêm');
-  await page.keyboard.press('Control+z');
-  expect((await course(page)).theme.id).not.toBe('ocean');
-  await expect(btn).toContainText('Theme: Soft Mono');
 });
 
 test('L4: nút Đậm / Nghiêng / Gạch chân hiện trạng thái của chữ đang bôi', async ({ page }) => {

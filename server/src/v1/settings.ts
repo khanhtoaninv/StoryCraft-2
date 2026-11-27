@@ -1,5 +1,6 @@
-// Cài đặt của hệ thống (SPEC §15): khóa dịch vụ OpenAI (§12.4). Khóa mã hóa bằng bí mật máy chủ `SETTINGS_KEY`
+// Cài đặt của hệ thống (SPEC §15): theme chung (§7.6) và khóa dịch vụ OpenAI (§12.4). Khóa mã hóa bằng bí mật máy chủ `SETTINGS_KEY`
 // trước khi ghi; sau khi lưu chỉ trả 4 ký tự cuối. Khóa không gửi xuống trình duyệt, không vào nhật ký.
+import { checkTheme } from '../../../src/lecture/theme';
 import { openSecret, sealSecret } from '../secret';
 import type { Ctx, Handler, V1Env } from './api';
 import { checkKey } from './aiService';
@@ -7,6 +8,8 @@ import { fail, str } from './http';
 import { sysLog } from './sysAdmin';
 
 const OPENAI = 'openai.key';
+const THEME = 'theme';
+const THEME_MAX = 200_000;
 const SECRET_MIN = 16;
 
 interface Stored {
@@ -58,6 +61,23 @@ async function status(c: Ctx) {
 const TARGET = { kind: 'setting', id: 'OpenAI' };
 
 export const SETTINGS_H: Record<string, Handler> = {
+  /** Theme chung; null khi Admin chưa chọn (app dùng Soft Mono). */
+  async themeGet(c) {
+    return { theme: (await readSetting<unknown>(c.env, THEME))?.value ?? null };
+  },
+
+  async sysThemePut(c) {
+    const input = c.body.theme as { palette?: unknown } | undefined;
+    if (JSON.stringify(input ?? null).length > THEME_MAX) throw fail(413, 'size', 'Theme quá lớn.');
+    const checked = checkTheme(input);
+    if (!checked.ok) throw fail(422, 'theme', `Theme không hợp lệ: ${checked.errors[0]}`);
+    const palette = str(input?.palette, 80);
+    const theme = { ...checked.theme, ...(palette ? { palette } : {}) };
+    await writeSetting(c, THEME, theme);
+    await sysLog(c, 'settings.theme.save', { kind: 'setting', id: theme.name });
+    return { theme };
+  },
+
   sysApiGet: (c) => status(c),
 
   async sysApiPut(c) {

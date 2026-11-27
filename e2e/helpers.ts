@@ -24,9 +24,27 @@ export async function createCourse(
   await page.goto(opts.at ?? '/');
   await page.getByLabel('Tên course mới').fill(title);
   if (opts.ratio) await page.getByLabel('Tỉ lệ khung').selectOption(opts.ratio);
-  if (opts.theme) await page.getByLabel('Theme').selectOption({ label: opts.theme });
   await page.getByRole('button', { name: 'Tạo course' }).click();
   await expect(page.getByTestId('canvas')).toBeVisible();
+  if (opts.theme) await setCourseTheme(page, opts.theme);
+}
+
+const THEME_FILES: Record<string, string> = {
+  'Soft Mono': 'docs/theme-mac-dinh.json',
+  'Ấm áp': 'src/lecture/themes/am-ap.json',
+  'Biển đêm': 'src/lecture/themes/ocean.json',
+};
+/**
+ * Đổi theme của bài đang mở qua hàm chỉnh sửa trung tâm (trình soạn không còn menu Theme, SPEC §7.6): dựng
+ * trạng thái cho kiểm vẽ theo token.
+ */
+export async function setCourseTheme(page: Page, name: string) {
+  const theme = JSON.parse(readFileSync(THEME_FILES[name], 'utf8'));
+  await page.evaluate((t) => {
+    (window as any).__sc.store.edit('Đổi theme', (d: any) => {
+      d.theme = t;
+    });
+  }, theme);
 }
 
 /**
@@ -241,12 +259,11 @@ export async function confirmIn(page: Page, label: string) {
   await dialog(page).getByRole('button', { name: label, exact: true }).click();
   await expect(dialog(page)).toHaveCount(0);
 }
-/** Đổi theme qua menu course; có đối tượng chỉnh riêng thì app hỏi, chọn "Giữ chỉnh riêng". */
+/** Đổi theme của bài; tên theme nằm trong biểu thức (ví dụ /Theme: Biển đêm/). */
 export async function themeKeep(page: Page, name: RegExp) {
-  await courseMenu(page, name);
-  const d = dialog(page);
-  await d.waitFor({ timeout: 1500 }).catch(() => undefined);
-  if (await d.count()) await d.getByRole('button', { name: 'Giữ chỉnh riêng' }).click();
+  const found = Object.keys(THEME_FILES).find((k) => name.source.includes(k));
+  if (!found) throw new Error(`Không có theme ${name}`);
+  await setCourseTheme(page, found);
 }
 export async function courseMenu(page: Page, item: string | RegExp) {
   await page.getByRole('button', { name: 'Menu course' }).click();

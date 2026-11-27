@@ -10,7 +10,8 @@ import {
   type SetInfo,
 } from '../core/serverLib';
 import type { Ratio } from '../core/types';
-import { BUILTIN_THEMES } from '../lecture/theme';
+import { DEFAULT_THEME } from '../lecture/theme';
+import { systemTheme } from './systemTheme';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
@@ -502,18 +503,17 @@ export function TagDialog({
   );
 }
 
-/** "+ Tạo mới" → Bài app: tên, tỉ lệ, theme rồi mở trình soạn (bài vào "Của tôi", đang khóa). */
+/** "+ Tạo mới" → Bài app: tên, tỉ lệ rồi mở trình soạn (bài vào "Của tôi", đang khóa). */
 export function NewCourseDrawer({ onClose }: { onClose: () => void }) {
   const [title, setTitle] = useState('');
   const [ratio, setRatio] = useState<Ratio>('16:9');
-  const [themeId, setThemeId] = useState(BUILTIN_THEMES[0].id);
   const [busy, setBusy] = useState(false);
   const create = () =>
     guard(async () => {
       setBusy(true);
       try {
         await setWhere('account');
-        const theme = BUILTIN_THEMES.find((t) => t.id === themeId) ?? BUILTIN_THEMES[0];
+        const theme = (await systemTheme()) ?? DEFAULT_THEME;
         const course = newCourse(title.trim() || 'Course chưa đặt tên', ratio, theme);
         await storage.save(course);
         go(`#/c/${encodeURIComponent(course.id)}`);
@@ -550,21 +550,6 @@ export function NewCourseDrawer({ onClose }: { onClose: () => void }) {
           >
             {RATIOS.map((r) => (
               <option key={r}>{r}</option>
-            ))}
-          </select>
-        </label>
-        <label className="ops-field">
-          <span className="ops-field__label">Theme</span>
-          <select
-            className="ui-input"
-            aria-label="Theme"
-            value={themeId}
-            onChange={(e) => setThemeId(e.target.value)}
-          >
-            {BUILTIN_THEMES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
             ))}
           </select>
         </label>

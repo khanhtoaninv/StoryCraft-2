@@ -1,4 +1,5 @@
 // Chế độ Dạy (SPEC §10.1): nạp course từ kho lưu trữ, chạy toàn màn hình, không có công cụ soạn.
+import { themed } from '../app/systemTheme';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { localCtx, SessionLog, type EventSink } from '../core/events';
 import type { CourseStorage, NoteBox } from '../core/storage';
@@ -34,7 +35,9 @@ export function Teach({
 
   useEffect(() => {
     let stale = false;
-    void storage.load(id).then((data) => {
+    void storage.load(id).then(async (loaded) => {
+      // Vẽ theo theme chung của hệ thống (SPEC §7.6).
+      const data = loaded ? await themed(loaded as Course) : loaded;
       if (stale) return;
       const v = data ? validateCourse(data) : null;
       if (v?.ok && events) {

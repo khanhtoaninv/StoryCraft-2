@@ -2,7 +2,7 @@
 // đọc từng khúc, tạo script và gợi ý câu hỏi qua dịch vụ GIẢ (không gọi dịch vụ thật), khóa không lộ.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { createHash } from 'node:crypto';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { createServer, type Server as Http } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -294,6 +294,21 @@ describe('khóa dịch vụ do Admin nhập', () => {
     expect((await gv.post('/ai/speech', { text: 'Hi', voice: 'x' })).status).toBe(400);
     const ops = await login(srv, A.users.ops);
     expect((await send(ops)).status).toBe(403);
+  });
+});
+
+describe('theme chung của hệ thống', () => {
+  it('mọi tài khoản đọc, chỉ Admin ghi; theme sai bị từ chối; ghi nhật ký', async () => {
+    const admin = await login(srv, data.sysAdmin);
+    const gv = await login(srv, A.users.teacher);
+    expect((await gv.get('/theme')).data).toEqual({ theme: null });
+    const theme = JSON.parse(readFileSync('docs/theme-mac-dinh.json', 'utf8'));
+    const put = (c: V1, t: unknown) => c.call('PUT', '/sys/settings/theme', { theme: t });
+    expect((await put(gv, theme)).status).toBe(403);
+    expect((await put(admin, { tokens: { color: { ink: 'x' } } })).status).toBe(422);
+    expect((await put(admin, { ...theme, name: 'Tết', palette: 'Đỏ' })).status).toBe(200);
+    expect((await gv.get('/theme')).data.theme).toMatchObject({ name: 'Tết', palette: 'Đỏ' });
+    expect((await admin.get('/sys/log')).text).toContain('settings.theme.save');
   });
 });
 
