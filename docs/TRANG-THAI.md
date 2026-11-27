@@ -4,13 +4,13 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.4** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.63` (phiên 51, 27/11/2026). **Chưa chạy test** (typecheck, lint, build đạt). Mức 3 ở `0.12.62`: chưa đạt (đơn vị 835/836, máy chủ 167/167, trình duyệt 717 đạt / 34 lỗi / 3 bỏ qua). Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.63` (phiên 51, 27/11/2026). Mức 2 (kho sạch): **lỗi 1 ca** (đơn vị 836/836, máy chủ 167/167, trình duyệt 102 đạt / 1 lỗi / 3 bỏ qua; tính cả chạy lại). Mức 3 ở `0.12.62`: chưa đạt (đơn vị 835/836, máy chủ 167/167, trình duyệt 717 đạt / 34 lỗi / 3 bỏ qua). Chrome thật: `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.62`; chờ sửa lỗi test, kiểm tay, duyệt mốc.
 
 - `0.12.62` (SPEC 3.4, `KE-HOACH-SAU-KIEM-TAY-AUDIO.md`, cả bốn đợt): hộp giữa màn + "Sửa" tài nguyên; khung Audio mới, che chữ `[ ]`; khóa OpenAI ở Admin (`sys/0015`, gỡ `@anthropic-ai/sdk`: nên `npm install`); theme chung ở Admin.
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chờ lệnh chạy test** `0.12.63` (nên mức 2, kho sạch): đã sửa 2 lỗi mã, ca cũ; 28 ca đỏ nghi do "Đang dùng ở" chậm khi kho thử nhiều trường (`LICH-SU.md` "Đợt 0.12.63").
+0. **Chờ chốt rồi lệnh "code"**: chỉnh Audio tương tác (`LICH-SU.md` "Thảo luận: chỉnh Audio"; còn chọn mật độ chữ Gọn / Vừa); sửa màn sửa mất thay đổi khi đang lưu (`m12-audio` đỏ). Trước khi đẩy: mức 3.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
@@ -35,6 +35,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 
 ## Thảo luận chưa chốt
+- **Audio sau kiểm tay (0.12.63):** phân mục màn sửa, cỡ chữ, bề rộng khung, hàng nút.
 - **Tài nguyên tương tác:** Audio đã code (`0.12.60`); còn mở: khung cho Video / Ảnh / PDF (SPEC §11.7), Audio từ chữ, bài từ Text.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.

@@ -2,6 +2,26 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: chỉnh Audio tương tác sau kiểm tay (phiên 51, 27/11/2026; chưa chốt, chưa code)
+
+Người dùng yêu cầu:
+1. Màn sửa: đường gạch ngang phân mục Tệp âm / Ảnh / Script / Quiz; thu gọn khoảng trống.
+2. Chuẩn hóa cỡ chữ khi trình chiếu theo thang chữ (SPEC §7.5), lấy khung một nửa (chế độ 2 màn) làm chuẩn, tính cho trường hợp đủ Script và Quiz.
+3. Một màn cũng rộng bằng mép ngoài của 2 màn; Script / Quiz đặt trong cột vô hình giữa khung, rộng bằng một nửa. Viên Chậm | Vừa | Nhanh cao bằng viên ở menu. "Hiện đáp án" thành icon bóng đèn, "Làm lại" chỉ còn icon.
+
+Đề xuất đã nêu (chờ người dùng chọn):
+- Cỡ chữ (px khung 1080): hiện tên 40, nút menu 20, nút tốc độ và đồng hồ 24, script 32, câu hỏi 40 / 48, đáp án 32, nhãn 26,6. Đề xuất mật độ Gọn (khuyên): tên 35, câu hỏi 35, script và đáp án 28, A–D / câu / điểm / Submit 26, menu và hàng chân 24; phương án Vừa: 40, 40, 32, 26,6, 24.
+- Hai nửa bằng nhau 908 (hiện 900 và 916), khe 24, tổng 1840.
+- Phát hiện kèm: nút ✕ thoát đè lên menu của khung; quiz có nút làm lại riêng trùng "Làm lại" ở menu.
+
+## Chạy test mức 2 cho 0.12.63 (phiên 51, 27/11/2026; lệnh "chạy nền test mức 2"; kho sạch)
+
+- Đơn vị 836/836. Máy chủ: lần đầu 159 đạt, 8 chưa chạy (`m12-chuyen`: `wrangler dev` dừng khi khởi động); chạy lại tệp đó đạt 8/8.
+- Trình duyệt (106 ca): lần đầu 100 đạt, 3 lỗi, 3 bỏ qua. Chạy lại: 2 ca `m12-ui-khong-tran` (quá 30 giây) đạt; 1 ca còn đỏ. **Chưa đạt.**
+- `m12-audio` "đổi tệp âm hỏi trước…": màn sửa cho thao tác khi đang lưu; lưu xong đọc lại thì bản nháp bị dựng lại, mất tệp vừa chọn. Ca bấm tiếp ngay vì nút "Lưu" đã mờ lúc đang lưu. Cần sửa cả app (khóa màn khi đang lưu) và ca (chờ lưu xong). Chưa sửa.
+- 28 ca đỏ chưa phân loại ở `0.12.62`: các tệp đó chạy trên kho sạch không còn đỏ ngoài các ca nêu trên; khớp với đoán do "Đang dùng ở" chậm khi nhiều trường.
+- 27/11/2026 (phiên 51) `0.12.63` · test mức 2: lỗi 1 ca trình duyệt.
+
 ## Đợt 0.12.63: sửa lỗi sau test mức 3 (phiên 51, 27/11/2026; lệnh "Code sửa các lỗi")
 
 - Rời màn sửa khi chưa lưu mà không hỏi: hai bộ nghe địa chỉ chạy theo thứ tự đăng ký nên màn sửa bị gỡ trước khi chặn. Nay `App` gọi `blockLeave` (`leaveGuard.ts`) trước khi đổi màn.
