@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Chạy test mức 3 cho 0.12.62 (phiên 51, 27/11/2026)
+
+- Đơn vị 835/836; máy chủ 167/167; trình duyệt 717 đạt, 34 lỗi, 3 bỏ qua (29,5 phút, kho sạch). **Chưa đạt.** Chưa sửa mã.
+- Đơn vị: `events.test.ts` H1, `src/player/Teach.tsx` import từ `src/app` (đợt 4). Lỗi mã.
+- `m12-audio` "rời màn chưa lưu thì hỏi": đổi tệp, chưa Lưu, bấm "Lịch dạy" thì đi luôn, không hỏi (`useLeaveGuard` không chặn). Lỗi mã.
+- `dot-dl-5` (3), `m10-chuan-hoa-chu` (2): ca cũ tìm nút Theme / "Cỡ gốc" ở trình soạn đã bỏ theo đợt 4. Cần sửa ca.
+- Chưa phân loại (28): `m12-audio` (1), `m12-thu-vien` (4), `m12-ui-thu-vien` (2), `m12-ui-dat-8-5` (5), `m12-ui-khong-tran` (4), `m12-ui-hoc-sinh` (3), `m12-van-hanh` (3), `m12-cuon-trang`, `m12-hom-nay`, `m12-ui-giao-trinh`, `m12-ui-sau-buoi`, `m12-ui-tran`, `m5-player` (mỗi tệp 1).
+- Người dùng nhập khóa OpenAI ở Cài đặt › API trên máy: đã chạy được. Góp ý: thông báo lỗi nên tách "khóa sai" (401) và "thiếu quyền" (403).
+- 27/11/2026 (phiên 51) `0.12.62` · test mức 3: chưa đạt.
+
 ## Đợt 0.12.62: sau kiểm tay Audio, cả bốn đợt của kế hoạch (phiên 51, 27/11/2026; lệnh "code tất cả các đợt")
 
 - Đợt 1: ngăn trượt phải thành hộp giữa màn (gồm chi tiết ở Người quản); "Sửa" ở menu thẻ và trang Chi tiết; màn sửa `#/thu-vien/<id>/sua`, một nút Lưu (Audio ghi tên, tệp, ảnh, script, quiz trong một lệnh); "Khóa lại để sửa?", "Chia sẻ lại?"; Enter / Backspace ở dòng script.
