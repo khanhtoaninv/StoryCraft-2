@@ -2128,6 +2128,15 @@ div.lt-lesson__title {
 [data-oid='au_quiz'] :is(.lq-opt__key, .lq-score, .lq-btn) {
   font-weight: var(--tw-label, 600);
 }
+/* Ô A–D: tròn ở câu "Chọn một", vuông ở câu "Chọn nhiều"; đã chọn thì tô đặc. */
+[data-oid='au_quiz'] .lq-opts[role='group'] .lq-opt__key {
+  border-radius: 0.3em;
+}
+[data-oid='au_quiz'] .lq-opt[data-sel] .lq-opt__key {
+  border-color: var(--lc-accent);
+  background: var(--lc-accent);
+  color: var(--lc-on-accent);
+}
 /* Chữ che trong script: ô rộng đúng bằng chữ, chữ bên trong không vẽ. */
 .lt-mask {
   border-radius: 0.3em;

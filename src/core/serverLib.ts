@@ -2,7 +2,7 @@
 // `ServerTemplates` thực thi `TemplateStorage`, `ServerNotes` thực thi `NoteStorage` (SPEC §11.1: lớp lưu
 // thay được, phần còn lại của app không đổi). Không import app (KIEN-TRUC 3).
 import { api, type ApiResult } from './apiClient';
-import type { AudioInteractive, AudioQuestion, SuggestLevel } from './audioKit';
+import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from './audioKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
@@ -389,6 +389,7 @@ export class LibApi {
       script: AudioScript;
       count: number;
       level: SuggestLevel;
+      type: QuestionType;
       avoid: string[];
     },
     signal?: AbortSignal,

@@ -2944,6 +2944,9 @@ button.kho-card__open:focus-visible,
 .aud-grow {
   flex: 1;
 }
+.aud-quiz .aud-qtype {
+  width: auto;
+}
 .aud-suggest {
   flex-wrap: wrap;
 }

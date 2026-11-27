@@ -1,7 +1,12 @@
 // Khung tương tác Audio (SPEC §11.7): từ dữ liệu của một mục Audio dựng course tạm trong bộ nhớ (không lưu,
 // không mở trình soạn) chạy bằng trình dạy. Course chứa sẵn mọi thành phần; bố cục chỉ đổi vị trí, ẩn / hiện
 // trên bản vẽ của layer nên âm đang phát và câu đã chọn giữ nguyên.
-import { readInteractive, type AudioInteractive, type AudioQuestion } from '../../core/audioKit';
+import {
+  readInteractive,
+  typeOf,
+  type AudioInteractive,
+  type AudioQuestion,
+} from '../../core/audioKit';
 import { newCourse } from '../../core/courseOps';
 import { hasMarks } from '../../core/scriptMask';
 import type { Course, Layer, Obj, Theme } from '../../core/types';
@@ -46,11 +51,11 @@ const quizData = (questions: AudioQuestion[]): QuizData => ({
   text: {},
   questions: questions.map((q) => ({
     id: q.id,
-    kind: 'one',
+    kind: typeOf(q),
     prompt: q.q,
     media: { img: null, audio: null, video: null },
     options: q.options.map((text, i) => ({ id: `${q.id}_${i}`, text })),
-    answer: [`${q.id}_${q.answer}`],
+    answer: [q.answer].flat().map((k) => `${q.id}_${k}`),
     points: 1,
   })),
   textSize: 'slide',
@@ -195,7 +200,7 @@ const GAP = 24;
 export const HALF_W = (AREA.w - GAP) / 2;
 /** Chiều cao ảnh khi đứng trên script. */
 const PIC_H = 280;
-/** Fit ngang: ảnh rộng bằng một nửa khung (bằng khung script ở Chung màn); có script thì cao tối đa chừng này. */
+/** Fit ngang: ảnh rộng bằng một nửa khung (bằng khung script ở Chung màn), cao tối đa chừng này ở mọi bố cục. */
 export const WIDE_H = 400;
 
 /** Ảnh nằm gọn giữa vùng `r`, giữ tỉ lệ. */
@@ -205,9 +210,9 @@ function contain(r: Rect, ratio: number): Rect {
   return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h };
 }
 
-/** Fit ngang: rộng `HALF_W`, giữa vùng `r`; cao theo tỉ lệ, quá `max` thì cắt (khung cắt của ảnh). */
-function fitWidth(r: Rect, ratio: number, max: number): Rect {
-  return { x: r.x + (r.w - HALF_W) / 2, y: r.y, w: HALF_W, h: Math.min(HALF_W / ratio, max) };
+/** Fit ngang: rộng `HALF_W`, giữa vùng `r`; cao theo tỉ lệ, quá `WIDE_H` thì cắt (khung cắt của ảnh). */
+function fitWidth(r: Rect, ratio: number): Rect {
+  return { x: r.x + (r.w - HALF_W) / 2, y: r.y, w: HALF_W, h: Math.min(HALF_W / ratio, WIDE_H) };
 }
 
 /**
@@ -236,13 +241,13 @@ export function layoutAudio(
   /** Ảnh ở trên, script chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa. */
   const listen = (r: Rect) => {
     if (f.image && f.script) {
-      const pic = wide ? fitWidth(r, ratio, WIDE_H) : contain({ ...r, h: PIC_H }, ratio);
+      const pic = wide ? fitWidth(r, ratio) : contain({ ...r, h: PIC_H }, ratio);
       // Normal: chỗ của ảnh luôn cao `PIC_H`; Fit ngang: script bắt đầu ngay dưới ảnh.
       const taken = (wide ? Math.round(pic.h) : PIC_H) + 24;
       at.set(AUDIO_IDS.image, pic);
       at.set(AUDIO_IDS.script, { ...r, y: r.y + taken, h: r.h - taken });
     } else if (f.image) {
-      const pic = wide ? fitWidth(r, ratio, r.h) : contain(r, ratio);
+      const pic = wide ? fitWidth(r, ratio) : contain(r, ratio);
       at.set(AUDIO_IDS.image, { ...pic, y: r.y + (r.h - pic.h) / 2 });
     } else if (f.script) at.set(AUDIO_IDS.script, r);
   };

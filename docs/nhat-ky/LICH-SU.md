@@ -2,7 +2,26 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Thảo luận: khung ảnh Fit ngang và dạng câu Quiz của Audio (phiên 51, 27/11/2026; chưa chốt, chưa code)
+## Đợt 0.12.67: khung ảnh Fit ngang một cỡ, câu "Chọn một" / "Chọn nhiều" (phiên 51, 27/11/2026; lệnh "code đi")
+
+- Chốt khung ảnh: người dùng trả lời "B, nhưng chỉ phóng cho cân đối, lấy khung 2 màn làm chuẩn (không phóng ra hết màn hình)". Hiểu là Fit ngang **908 × 400 ở mọi bố cục**, kể cả màn chỉ có ảnh (trước cao tới 818 nên cắt khác màn Sửa).
+- Quiz Audio: thêm "Dạng câu" cạnh Số câu, Độ khó (dạng AI viết) và ô chọn dạng ở từng câu. "Chọn một": ô tròn, một đáp án đúng. "Chọn nhiều": ô vuông, đúng khi chọn đủ và không thừa (cách chấm sẵn có của Quiz Card). Khi dạy, vòng quanh chữ A–D thành ô tròn / vuông, đã chọn thì tô đặc.
+- Dữ liệu: `answer` của câu là số (chọn một) hoặc mảng (chọn nhiều); dữ liệu cũ giữ nguyên, không đụng course. Máy chủ nhận thêm `type` ở gợi ý câu hỏi (không gửi = chọn một).
+- Đã chạy: `npm run build`, `tsc` máy chủ, eslint (0 lỗi), thao tác và xem hình trên máy chủ thử (ảnh đo 908 × 400 ở màn chỉ ảnh và Chung màn; lưu, dạy, hiện đáp án câu chọn nhiều). **Chưa gọi dịch vụ gợi ý thật. Chưa chạy test** (thêm / sửa ca ở `audioKit.test.ts`, `audioFrame.test.ts`, chưa chạy).
+
+### Tự quyết (chờ duyệt)
+1. "Dạng câu" ở trên chỉ áp cho câu AI tạo; "+ Thêm câu" ra câu chọn một, đổi ở ô của câu. "Tạo lại" giữ dạng của câu đó.
+2. Câu chọn nhiều soạn tay cho đánh dấu từ 1 đáp án; câu AI chỉ nhận loại 2–3 đáp án đúng.
+3. Đổi chọn nhiều về chọn một thì giữ đáp án đúng đầu tiên.
+4. Ô vuông / tròn và tô đặc chỉ ở khung Audio; Quiz Card trên slide không đổi.
+5. Không tăng phiên bản dữ liệu tương tác. Lưu ý khi lùi app: bản trước `0.12.67` đọc mục có câu chọn nhiều sẽ coi như mục chưa có ảnh, script, quiz (đừng bấm "Lưu" ở bản cũ).
+
+### Đề nghị sửa đặc tả (chờ lệnh ghi)
+- §11.7: khung Fit ngang 908, cao tối đa 400 ở mọi bố cục; quiz có hai dạng câu "Chọn một" / "Chọn nhiều" (thay "một đáp án đúng").
+
+- 27/11/2026 (phiên 51) `0.12.67` · khung ảnh Audio một cỡ, quiz chọn một / chọn nhiều; chưa chạy test.
+
+## Thảo luận: khung ảnh Fit ngang và dạng câu Quiz của Audio (phiên 51, 27/11/2026; đã code ở `0.12.67`)
 
 1. Khung ảnh. Người dùng: cài đặt Fit ngang thì khi dạy cũng phải Fit ngang, Normal cũng vậy. Đã xem mục "Hello Puppy" (ảnh vuông 1254, `wide`, phóng 159 %, có script): màn sửa xem trước khung 908 × 400, còn màn dạy khi chưa bật Script vẽ khung 908 × 818 nên cắt khác hẳn. Do thiết kế `0.12.65` (cao tối đa 400 chỉ khi có script đang hiện). Hướng: một tỉ lệ khung 908 : 400 ở mọi nơi; khi chỉ có ảnh thì (A) giữ 908 × 400 ở giữa, hoặc (B, đề nghị) phóng đều tới đủ bề ngang 1840 × 811.
 2. Quiz. Thêm "Dạng câu": Chọn một (ô tròn) / Chọn nhiều (ô vuông) cạnh Số câu, Độ khó. Hiểu: áp cho câu AI tạo, đổi được từng câu ở màn sửa, thể hiện cả ở màn sửa lẫn khi dạy. Đề nghị: ô tròn / vuông thay vòng tròn quanh chữ A–D (giữ chữ); AI tạo 2–3 đáp án đúng; chấm theo "Chọn nhiều" sẵn có của Quiz Card. Cần sửa §11.7 (đang ghi một đáp án đúng).

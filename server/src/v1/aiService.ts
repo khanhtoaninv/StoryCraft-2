@@ -1,7 +1,7 @@
 // Mọi lời gọi dịch vụ OpenAI đi từ máy chủ bằng khóa Admin nhập (SPEC §12.4, §11.7): tạo script (Whisper),
 // Tạo âm, gợi ý câu hỏi. Lỗi đổi thành thông báo tiếng Việt, không kèm khóa. Địa chỉ dịch vụ và tên mô hình là
 // cấu hình máy chủ.
-import { SUGGEST_SCHEMA, type suggestPrompt } from '../../../src/core/audioKit';
+import type { suggestPrompt } from '../../../src/core/audioKit';
 import {
   parseTranscription,
   STT_MAX_BYTES,
@@ -84,7 +84,7 @@ export async function askQuiz(c: Ctx, p: ReturnType<typeof suggestPrompt>): Prom
       ],
       response_format: {
         type: 'json_schema',
-        json_schema: { name: 'quiz', strict: true, schema: SUGGEST_SCHEMA },
+        json_schema: { name: 'quiz', strict: true, schema: p.schema },
       },
     }),
   });

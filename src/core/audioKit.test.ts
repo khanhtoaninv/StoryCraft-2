@@ -122,6 +122,25 @@ describe('câu hỏi gợi ý', () => {
     expect(out[1].line).toBeUndefined();
     expect(filterSuggestions(null, { lines: 1, count: 3, newId: () => 'x' })).toEqual([]);
   });
+  it('câu "Chọn nhiều": đáp án là mảng; gợi ý chỉ nhận đúng dạng đã chọn', () => {
+    const read = (answer: unknown) => checkInteractive({ v: 1, quiz: [q('a', { answer })] });
+    const many = read([2, 0, 2]);
+    expect(many.ok && many.value.quiz?.[0].answer).toEqual([0, 2]);
+    for (const x of [[], [4], [0, 'b']]) expect(read(x).ok).toBe(false);
+    const opts = ['1', '2', '3', '4'];
+    const raw = {
+      questions: [1, [1], [0, 1, 2, 3], [0, 2]].map((answer, i) => ({
+        question: `${i}?`,
+        options: opts,
+        answer,
+        line: 0,
+      })),
+    };
+    const base = { lines: 1, count: 5, newId: () => 'x' };
+    expect(filterSuggestions(raw, { ...base, type: 'many' }).map((x) => x.q)).toEqual(['3?']);
+    expect(filterSuggestions(raw, base).map((x) => x.q)).toEqual(['0?']);
+    expect(suggestPrompt(['Hello'], 3, 'easy', [], 'many').system).toContain('2 or 3 are correct');
+  });
   it('lời nhắc yêu cầu cùng ngôn ngữ với script và tránh câu đã có', () => {
     const p = suggestPrompt(['Hello'], 3, 'hard', ['Cũ?']);
     expect(p.system).toContain('same language as the script');

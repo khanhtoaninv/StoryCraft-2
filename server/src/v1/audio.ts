@@ -7,6 +7,7 @@ import {
   readInteractive,
   SUGGEST_COUNTS,
   suggestPrompt,
+  type QuestionType,
   type SuggestLevel,
 } from '../../../src/core/audioKit';
 import { stripMarks } from '../../../src/core/scriptMask';
@@ -156,6 +157,8 @@ export const AUDIO_H: Record<string, Handler> = {
     const level = str(c.body.level, 10) as SuggestLevel;
     if (!['easy', 'medium', 'hard'].includes(level))
       throw fail(400, 'level', 'Độ khó không hợp lệ.');
+    const type = (str(c.body.type, 10) || 'one') as QuestionType;
+    if (!['one', 'many'].includes(type)) throw fail(400, 'type', 'Dạng câu không hợp lệ.');
     const avoid = Array.isArray(c.body.avoid)
       ? c.body.avoid
           .slice(0, 60)
@@ -166,11 +169,12 @@ export const AUDIO_H: Record<string, Handler> = {
     const lines = script.value.lines.map((l) => stripMarks(l.html.replace(/<[^>]*>/g, '')));
     if (lines.join(' ').length > 60_000)
       throw fail(413, 'size', 'Script quá dài để gợi ý câu hỏi.');
-    const prompt = suggestPrompt(lines, count, level, avoid);
+    const prompt = suggestPrompt(lines, count, level, avoid, type);
     const raw = await askQuiz(c, prompt);
     const questions = filterSuggestions(raw, {
       lines: lines.length,
       count,
+      type,
       newId: () => `q_${randomHex(6)}`,
     });
     if (!questions.length)

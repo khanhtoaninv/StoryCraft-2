@@ -5,8 +5,6 @@ import { CENTER_CROP, CROP_ZOOM_MAX, type AudioImage, type ImageCrop } from '../
 import { HALF_W, WIDE_H } from '../lecture/frame/audioFrame';
 import { cropCss } from '../lecture/ObjectView';
 
-/** Cao tối đa của khung Fit ngang khi không có script (trọn thân khung). */
-const FULL_H = 818;
 /** Bước dời tâm bằng phím mũi tên (%). */
 const KEY_STEP = 2;
 const percent = (v: number) => Math.round(Math.min(100, Math.max(0, v)) * 100) / 100;
@@ -15,14 +13,11 @@ const zoomIn = (v: number) => Math.round(Math.min(CROP_ZOOM_MAX, Math.max(1, v))
 export function AudioPicture({
   image,
   url,
-  hasScript,
   disabled,
   onChange,
 }: {
   image: AudioImage;
   url: string;
-  /** Có script thì khung Fit ngang thấp hơn. */
-  hasScript: boolean;
   disabled?: boolean;
   onChange: (p: Pick<AudioImage, 'fit' | 'crop'>) => void;
 }) {
@@ -32,7 +27,7 @@ export function AudioPicture({
   const [size, setSize] = useState<{ url: string; w: number; h: number } | null>(null);
   const natural = size?.url === url ? size : null;
   const ratio = natural ? natural.w / natural.h : 4 / 3;
-  const frameH = Math.min(HALF_W / ratio, hasScript ? WIDE_H : FULL_H);
+  const frameH = Math.min(HALF_W / ratio, WIDE_H);
   const set = (p: Partial<ImageCrop>) => onChange({ fit: 'wide', crop: { ...crop, ...p } });
 
   // Cuộn chuột trên khung đang chọn thì phóng (nghe trực tiếp để chặn được cuộn trang).

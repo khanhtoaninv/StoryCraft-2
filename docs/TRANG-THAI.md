@@ -4,13 +4,13 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.5** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.66` (phiên 51, 27/11/2026): **chưa chạy test** (tsc, lint đạt). **Mức 3** ở `0.12.65`: đơn vị 838/838, máy chủ 167/167, trình duyệt 721 đạt / 26 đỏ / 3 bỏ qua; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.67` (phiên 51, 27/11/2026): `0.12.66`, `0.12.67` **chưa chạy test** (tsc, lint đạt). **Mức 3** ở `0.12.65`: đơn vị 838/838, máy chủ 167/167, trình duyệt 721 đạt / 26 đỏ / 3 bỏ qua; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.62`; chờ sửa lỗi test, kiểm tay, duyệt mốc.
 
 - `0.12.62` (SPEC 3.4, `KE-HOACH-SAU-KIEM-TAY-AUDIO.md`, cả bốn đợt): hộp giữa màn + "Sửa" tài nguyên; khung Audio mới, che chữ `[ ]`; khóa OpenAI ở Admin (`sys/0015`, gỡ `@anthropic-ai/sdk`: nên `npm install`); theme chung ở Admin.
 
 ## Việc dở dang (bước kế tiếp)
-0. Người dùng xem tay `0.12.64`, `0.12.65` (khung Audio, kéo tâm / phóng to ảnh, màn sửa; chưa có ca máy) và xác nhận nút ✕ trên header (nghi của trình duyệt). `0.12.66` ("Đang dùng ở" nhanh hơn, `sys/0016`): chờ lệnh test (nên mức 2).
+0. Chờ lệnh test `0.12.66` ("Đang dùng ở", `sys/0016`) và `0.12.67` (ảnh Fit ngang, quiz chọn nhiều). Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
@@ -26,7 +26,7 @@
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- `0.12.66`: 3 tự quyết, đề nghị sửa `KIEN-TRUC.md`.
+- `0.12.67`: 5 tự quyết, đề nghị sửa §11.7. `0.12.66`: 3 tự quyết, đề nghị sửa `KIEN-TRUC.md`.
 - `0.12.65`: 3 tự quyết, đề nghị sửa §11.7. `0.12.64`: 2 tự quyết.
 - `0.12.63`: 1 tự quyết.
 - Tự quyết `0.12.62` (8) và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.62").
@@ -51,6 +51,6 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 51: đã gộp tới `0.12.65` vào `main` cục bộ (lệnh "gộp main" lần hai; kết quả test mức 3 và `0.12.66` chưa gộp). Chưa đẩy.
+- Phiên 51: đã gộp tới `0.12.65` vào `main` cục bộ (lệnh "gộp main" lần hai; test mức 3, `0.12.66`, `0.12.67` chưa gộp). Chưa đẩy.
 - Nhánh `claude/mo-phien-5392cb` (phiên 50) **đã gộp `main` cục bộ** tới `0.12.58` kèm bàn giao. **Chưa đẩy** GitHub (`origin/main` còn ở `7d2247a`).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

@@ -10,6 +10,7 @@ import {
   type SetStateAction,
 } from 'react';
 import {
+  asType,
   emptyInteractive,
   imageFraming,
   LEVEL_NAME,
@@ -17,9 +18,12 @@ import {
   OPTION_COUNT,
   questionError,
   SUGGEST_COUNTS,
+  TYPE_NAME,
+  typeOf,
   type AudioImage,
   type AudioInteractive,
   type AudioQuestion,
+  type QuestionType,
   type SuggestLevel,
 } from '../core/audioKit';
 import { newId } from '../core/ids';
@@ -105,6 +109,16 @@ async function consent(user: string) {
   return true;
 }
 
+/** Bật / tắt một đáp án đúng của câu "Chọn nhiều". */
+const toggle = (marks: number[], k: number) =>
+  marks.includes(k) ? marks.filter((a) => a !== k) : [...marks, k].sort((a, b) => a - b);
+
+const typeOptions = (Object.keys(TYPE_NAME) as QuestionType[]).map((k) => (
+  <option key={k} value={k}>
+    {TYPE_NAME[k]}
+  </option>
+));
+
 const ask = async (title: string, body: string, confirmLabel = 'Xóa') =>
   (await confirmDialog({ title, body, confirmLabel, danger: true })).ok;
 
@@ -128,6 +142,7 @@ export function AudioEditor({
   const [busy, setBusy] = useState<'image' | 'script' | 'quiz' | 'file' | null>(null);
   const [count, setCount] = useState<number>(5);
   const [level, setLevel] = useState<SuggestLevel>('medium');
+  const [type, setType] = useState<QuestionType>('one');
   /** Lệnh gọi dịch vụ đang chạy; "Hủy" làm kết quả về sau bị bỏ. */
   const running = useRef<AbortController | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -296,6 +311,8 @@ export function AudioEditor({
             script,
             count: replace ? 1 : count,
             level,
+            // "Tạo lại" giữ dạng của câu đang thay.
+            type: replace ? typeOf(replace) : type,
             avoid: quiz.map((q) => q.q).filter(Boolean),
           },
           signal,
@@ -352,7 +369,6 @@ export function AudioEditor({
         <AudioPicture
           image={draft.image}
           url={draft.imageUrl}
-          hasScript={!!script}
           disabled={!idle}
           onChange={(p) => setDraft((d) => (d.image ? { ...d, image: { ...d.image, ...p } } : d))}
         />
@@ -527,6 +543,17 @@ export function AudioEditor({
             ))}
           </select>
         </label>
+        <label>
+          Dạng câu{' '}
+          <select
+            className="ui-input"
+            value={type}
+            data-testid="audio-type"
+            onChange={(e) => setType(e.target.value as QuestionType)}
+          >
+            {typeOptions}
+          </select>
+        </label>
         <button
           type="button"
           className="ui-btn ui-btn--line"
@@ -560,6 +587,17 @@ export function AudioEditor({
                 <b>Câu {i + 1}</b>
                 {q.draft && <Badge tone="info">Nháp</Badge>}
                 <span className="aud-grow" />
+                <select
+                  className="ui-input aud-qtype"
+                  aria-label={`Dạng của câu ${i + 1}`}
+                  value={typeOf(q)}
+                  data-testid="audio-q-type"
+                  onChange={(e) =>
+                    change(q.id, { answer: asType(q.answer, e.target.value as QuestionType) })
+                  }
+                >
+                  {typeOptions}
+                </select>
                 {script && ready && q.draft && (
                   <button
                     type="button"
@@ -588,11 +626,19 @@ export function AudioEditor({
               {q.options.map((o, k) => (
                 <label key={k} className="aud-option">
                   <input
-                    type="radio"
+                    type={Array.isArray(q.answer) ? 'checkbox' : 'radio'}
                     name={`answer-${q.id}`}
-                    aria-label={`Đáp án đúng của câu ${i + 1} là ${'ABCD'[k]}`}
-                    checked={q.answer === k}
-                    onChange={() => change(q.id, { answer: k })}
+                    aria-label={
+                      Array.isArray(q.answer)
+                        ? `Câu ${i + 1}: ${'ABCD'[k]} là đáp án đúng`
+                        : `Đáp án đúng của câu ${i + 1} là ${'ABCD'[k]}`
+                    }
+                    checked={[q.answer].flat().includes(k)}
+                    onChange={() =>
+                      change(q.id, {
+                        answer: Array.isArray(q.answer) ? toggle(q.answer, k) : k,
+                      })
+                    }
                   />
                   <span>{'ABCD'[k]}</span>
                   <input

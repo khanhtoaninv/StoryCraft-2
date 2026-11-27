@@ -88,7 +88,7 @@ describe('course tạm của Audio', () => {
       expect(o.y + o.h).toBeLessThanOrEqual(1080);
     }
   });
-  it('Fit ngang: ảnh rộng bằng nửa khung, cao tối đa 400 khi có script, mang tâm đã chọn', () => {
+  it('Fit ngang: ảnh rộng bằng nửa khung, cao tối đa 400 ở mọi bố cục, mang tâm đã chọn', () => {
     const crop = { x: 20, y: 30, zoom: 1.5 };
     const course = audioCourse(
       {
@@ -115,7 +115,7 @@ describe('course tạm của Audio', () => {
     expect(validateCourse(course).ok).toBe(true);
     const layer = base(course);
     const alone = AUDIO_FRAME.layer(course, layer, INITIAL, false);
-    expect(box(alone, AUDIO_IDS.image)).toMatchObject({ x: 506, w: 908, h: 568 });
+    expect(box(alone, AUDIO_IDS.image)).toMatchObject({ x: 506, w: 908, h: 400 });
     const l = AUDIO_FRAME.layer(course, layer, run(layer, INITIAL, 'script'), false);
     expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 506, y: 142, w: 908, h: 400 });
     expect(box(l, AUDIO_IDS.script)).toMatchObject({ y: 566, w: 1840 });
