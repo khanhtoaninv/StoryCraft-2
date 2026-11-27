@@ -37,7 +37,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 
 ## Thảo luận chưa chốt
-- **Tài nguyên tương tác:** Audio đã code (`0.12.60`); **Video:** đã vào SPEC 3.6 §11.7 (bản phác riêng tư `LtMBk2Z6koqcfUwFcV4Yab`); bước kế: kế hoạch triển khai → code; còn mở: Ảnh / PDF (§11.7), Audio từ chữ, bài từ Text.
+- **Tài nguyên tương tác:** Audio đã code (`0.12.60`); **Video:** đã vào SPEC 3.6 §11.7 (bản phác riêng tư `LtMBk2Z6koqcfUwFcV4Yab`); kế hoạch `KE-HOACH-VIDEO-TUONG-TAC.md` **chờ duyệt** (2 điểm chốt ở mục 6) → code; còn mở: Ảnh / PDF (§11.7), Audio từ chữ, bài từ Text.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 

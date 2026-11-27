@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch Video tương tác (phiên 52, 27/11/2026; người dùng: "Soạn kế hoạch"; chờ duyệt, chưa code)
+
+- `docs/KE-HOACH-VIDEO-TUONG-TAC.md`: bảy đợt (0 thử khung → 6 nghiệm thu); tự quyết ở mục 5, hai điểm cần chốt ở mục 6.
+- Thử tách tiếng (tệp tạm, ngoài repo): Chrome 158, Edge 158 giải mã được MP4, WebM ngắn ở 16 kHz; chưa thử Firefox, Safari, MOV, tệp dài.
+
+- 27/11/2026 (phiên 52) · lập kế hoạch triển khai Video tương tác; chưa code.
+
 ## Sửa đặc tả: cỡ khung Video (phiên 52, 27/11/2026; người dùng: "Duyệt, cập nhật SPEC"; chưa code)
 
 - Người dùng thấy bản phác để khung Video + Script của Quiz trên video khác Quiz riêng, yêu cầu làm giống Quiz riêng. Bản phác bản 5 đã sửa và được duyệt (`LtMBk2Z6koqcfUwFcV4Yab`).
