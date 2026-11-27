@@ -98,8 +98,15 @@ export function audioCourse(src: AudioSource, theme: Theme): Course {
   if (src.imageUrl)
     objects.push(
       box(AUDIO_IDS.image, 'image', 'Ảnh', {
-        img: { items: [{ src: 'asset:au_picture' }] },
-        config: { ratio: src.imageRatio && src.imageRatio > 0 ? src.imageRatio : 4 / 3 },
+        img: {
+          items: [
+            { src: 'asset:au_picture', ...(data.image?.crop ? { crop: data.image.crop } : {}) },
+          ],
+        },
+        config: {
+          ratio: src.imageRatio && src.imageRatio > 0 ? src.imageRatio : 4 / 3,
+          ...(data.image?.fit ? { wide: true } : {}),
+        },
       }),
     );
   if (data.script) {
@@ -188,12 +195,19 @@ const GAP = 24;
 export const HALF_W = (AREA.w - GAP) / 2;
 /** Chiều cao ảnh khi đứng trên script. */
 const PIC_H = 280;
+/** Fit ngang: ảnh rộng bằng một nửa khung (bằng khung script ở Chung màn); có script thì cao tối đa chừng này. */
+export const WIDE_H = 400;
 
 /** Ảnh nằm gọn giữa vùng `r`, giữ tỉ lệ. */
 function contain(r: Rect, ratio: number): Rect {
   const w = Math.min(r.w, r.h * ratio);
   const h = w / ratio;
   return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h };
+}
+
+/** Fit ngang: rộng `HALF_W`, giữa vùng `r`; cao theo tỉ lệ, quá `max` thì cắt (khung cắt của ảnh). */
+function fitWidth(r: Rect, ratio: number, max: number): Rect {
+  return { x: r.x + (r.w - HALF_W) / 2, y: r.y, w: HALF_W, h: Math.min(HALF_W / ratio, max) };
 }
 
 /**
@@ -217,14 +231,20 @@ export function layoutAudio(
     h: BAR_H,
   });
   const ratio = Number(find(objs, AUDIO_IDS.image)?.config?.ratio) || 4 / 3;
+  const wide = !!find(objs, AUDIO_IDS.image)?.config?.wide;
   const quizPage = f.quiz && (!f.listen || (!f.split && f.page === 1));
-  /** Ảnh (thu nhỏ) ở trên, script chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa. */
+  /** Ảnh ở trên, script chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa. */
   const listen = (r: Rect) => {
     if (f.image && f.script) {
-      at.set(AUDIO_IDS.image, contain({ ...r, h: PIC_H }, ratio));
-      at.set(AUDIO_IDS.script, { ...r, y: r.y + PIC_H + 24, h: r.h - PIC_H - 24 });
-    } else if (f.image) at.set(AUDIO_IDS.image, contain(r, ratio));
-    else if (f.script) at.set(AUDIO_IDS.script, r);
+      const pic = wide ? fitWidth(r, ratio, WIDE_H) : contain({ ...r, h: PIC_H }, ratio);
+      // Normal: chỗ của ảnh luôn cao `PIC_H`; Fit ngang: script bắt đầu ngay dưới ảnh.
+      const taken = (wide ? Math.round(pic.h) : PIC_H) + 24;
+      at.set(AUDIO_IDS.image, pic);
+      at.set(AUDIO_IDS.script, { ...r, y: r.y + taken, h: r.h - taken });
+    } else if (f.image) {
+      const pic = wide ? fitWidth(r, ratio, r.h) : contain(r, ratio);
+      at.set(AUDIO_IDS.image, { ...pic, y: r.y + (r.h - pic.h) / 2 });
+    } else if (f.script) at.set(AUDIO_IDS.script, r);
   };
   if (f.split) {
     listen({ ...AREA, w: HALF_W });
@@ -410,5 +430,10 @@ export const AUDIO_FRAME: FrameKind<AudioState> = {
   mask: (s) => ({ all: s.mask, opened: s.opened }),
   openMask: (s, key) => ({ ...s, opened: [...s.opened, key] }),
   zoom: (s) => s.zoom / 100,
+  picture: (layer) => {
+    const o = find(layer.objects, AUDIO_IDS.image);
+    const src = o?.img?.items?.[0]?.src;
+    return o && src ? { id: o.id, src, x: o.x, y: o.y, w: o.w, h: o.h } : null;
+  },
   reveal: (s) => (s.reveal && s.quiz ? [AUDIO_IDS.quiz] : []),
 };

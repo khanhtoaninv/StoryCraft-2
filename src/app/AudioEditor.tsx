@@ -11,6 +11,7 @@ import {
 } from 'react';
 import {
   emptyInteractive,
+  imageFraming,
   LEVEL_NAME,
   MAX_QUESTIONS,
   OPTION_COUNT,
@@ -29,6 +30,7 @@ import { mergeLines, splitLine } from '../lecture/script';
 import { confirmDialog, toast } from '../ui/overlay';
 import { IconButton } from '../ui/IconButton';
 import { useAccount } from './accountState';
+import { AudioPicture } from './AudioPicture';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Badge, Card } from './OpsKit';
 import { guard } from './resourceActions';
@@ -59,7 +61,11 @@ export const audioDraft = (v: AudioView): AudioDraft => ({
 /** Phần tương tác sẽ ghi (bỏ cờ nháp, bỏ phần trống). */
 export function draftData(d: AudioDraft): AudioInteractive {
   const out = emptyInteractive();
-  if (d.image) out.image = d.image;
+  if (d.image) {
+    const { hash, name, mime, size, fit, crop } = d.image;
+    // Chuẩn hóa như máy chủ: đổi qua Fit ngang rồi về Normal không tính là đã sửa.
+    out.image = { hash, name, mime, size, ...imageFraming(fit, crop) };
+  }
   if (d.script?.lines.some((l) => l.html.trim())) out.script = d.script;
   if (d.quiz.length)
     out.quiz = d.quiz.map((q) => {
@@ -171,7 +177,9 @@ export function AudioEditor({
       setBusy('image');
       try {
         const image = await uploadBlob(lib, f);
-        patch({ image, imageUrl: URL.createObjectURL(f) });
+        const imageUrl = URL.createObjectURL(f);
+        // Đổi ảnh: giữ kiểu khung đang chọn, tâm và độ phóng về mặc định.
+        setDraft((d) => ({ ...d, image: { ...image, fit: d.image?.fit }, imageUrl }));
       } finally {
         setBusy(null);
       }
@@ -340,12 +348,13 @@ export function AudioEditor({
       </p>
 
       <h3 className="acc-h3">Ảnh</h3>
-      {draft.imageUrl && (
-        <img
-          className="aud-image"
-          src={draft.imageUrl}
-          alt="Ảnh của bài nghe"
-          data-testid="audio-image"
+      {draft.image && draft.imageUrl && (
+        <AudioPicture
+          image={draft.image}
+          url={draft.imageUrl}
+          hasScript={!!script}
+          disabled={!idle}
+          onChange={(p) => setDraft((d) => (d.image ? { ...d, image: { ...d.image, ...p } } : d))}
         />
       )}
       <p className="acc-row">

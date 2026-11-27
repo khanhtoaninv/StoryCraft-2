@@ -54,6 +54,27 @@ describe('dữ liệu phần tương tác', () => {
   });
 });
 
+describe('khung ảnh', () => {
+  const image = { hash: 'a'.repeat(64), name: 'a.png', mime: 'image/png', size: 3 };
+  const read = (over: Record<string, unknown>) => {
+    const r = checkInteractive({ v: 1, image: { ...image, ...over } });
+    return r.ok ? r.value.image : null;
+  };
+  it('Normal không ghi gì; Fit ngang giữ tâm và độ phóng trong giới hạn', () => {
+    expect(read({ crop: { x: 1, y: 2, zoom: 2 } })).toEqual(image);
+    expect(read({ fit: 'la' })).toEqual(image);
+    expect(read({ fit: 'wide', crop: { x: -5, y: 120, zoom: 9 } })).toEqual({
+      ...image,
+      fit: 'wide',
+      crop: { x: 0, y: 100, zoom: 2.5 },
+    });
+    expect(read({ fit: 'wide', crop: { x: 50, y: 50, zoom: 1 } })).toEqual({
+      ...image,
+      fit: 'wide',
+    });
+  });
+});
+
 describe('canh chữ dán theo âm', () => {
   const heard: ScriptWord[] = ['hello', 'i', 'am', 'tom', 'i', 'like', 'cats'].map((w, i) => ({
     w,

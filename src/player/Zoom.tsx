@@ -16,6 +16,7 @@ export function ZoomView({
   full,
   onFull,
   thumbs,
+  cover,
 }: {
   course: Course;
   src: string;
@@ -29,6 +30,8 @@ export function ZoomView({
   bounds?: FloatBounds | null;
   full?: boolean;
   onFull?: (full: boolean) => void;
+  /** Khung tương tác (SPEC §11.7): nền đặc, che hẳn header và thanh phát. */
+  cover?: boolean;
 }) {
   const theme = course.theme;
   const u = unit(course.frame);
@@ -71,7 +74,7 @@ export function ZoomView({
       data-full={bounds && full ? '1' : undefined}
       data-bounded={bounds ? '1' : undefined}
       style={{
-        background: colorOf(theme, 'overlay'),
+        background: colorOf(theme, cover ? 'card' : 'overlay'),
         ...(lim && {
           inset: 'auto',
           left: lim.x,

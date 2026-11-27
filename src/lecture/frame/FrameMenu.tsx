@@ -7,7 +7,7 @@ import { colorOf, fontFamily, unit } from '../theme';
 import { AUDIO_DENSITY, BAR_H, BAR_Y, HEAD_LINE, PAGER_W } from './audioFrame';
 import { longPress } from './holdTip';
 import { Tip } from './tip';
-import type { FrameCommand } from './types';
+import type { FrameCommand, FramePicture } from './types';
 
 export function FrameMenu({
   course,
@@ -16,6 +16,8 @@ export function FrameMenu({
   empty,
   pages,
   onStep,
+  picture,
+  onPicture,
 }: {
   course: Course;
   commands: FrameCommand[];
@@ -24,6 +26,9 @@ export function FrameMenu({
   empty: boolean;
   pages: { at: number; count: number };
   onStep: (dir: 'prev' | 'next') => void;
+  /** Ảnh đang thấy: bấm vào để phóng to che cả khung. */
+  picture: FramePicture | null;
+  onPicture: (p: FramePicture) => void;
 }) {
   const theme = course.theme;
   const u = unit(course.frame);
@@ -140,6 +145,22 @@ export function FrameMenu({
           background: line,
         }}
       />
+      {picture && (
+        <button
+          type="button"
+          className="lt-framepic"
+          aria-label="Phóng to ảnh"
+          data-testid="frame-picture"
+          onClick={() => onPicture(picture)}
+          style={{
+            left: picture.x,
+            top: picture.y,
+            width: picture.w,
+            height: picture.h,
+            borderRadius: (theme.tokens.radius.card ?? 0) * u,
+          }}
+        />
+      )}
       {empty && (
         <div className="lt-frameempty" data-testid="frame-empty">
           <span style={{ width: 240 * u, height: 240 * u, color: colorOf(theme, 'ink') }}>

@@ -2,7 +2,24 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Thảo luận: khung ảnh của Audio (phiên 51, 27/11/2026; chưa chốt, chưa code)
+## Đợt 0.12.65: khung ảnh của Audio (phiên 51, 27/11/2026; lệnh "code cả 4 mục")
+
+- Màn Sửa, mục Ảnh: chọn **Normal** / **Fit ngang**; ở Fit ngang có khung xem trước đúng tỉ lệ trình chiếu, kéo dời tâm, phóng 100–250 %, "Đặt lại" (`AudioPicture.tsx`). Dữ liệu ghi thêm `image.fit`, `image.crop` ở phần tương tác của mục (không đụng course, không đổi `formatVersion`).
+- Trình chiếu: Fit ngang rộng 908, cao tối đa 400 khi có script (818 khi không có); script bắt đầu ngay dưới ảnh. Bấm ảnh (cả hai kiểu) thì phóng to che cả header và thanh phát, âm chạy tiếp; ✕ hoặc Esc quay lại.
+- Sửa lỗi `0.12.64`: chữ script và quiz ở một màn rộng bằng đúng hai màn (đo: 844 và 857 ở cả hai).
+- Đã chạy: `tsc -b`, eslint các tệp sửa (0 lỗi), `npm run build`, thao tác và chụp hình trên máy chủ thử. **Chưa chạy test** (viết thêm ca ở `audioKit.test.ts`, `audioFrame.test.ts`, chưa chạy).
+
+### Tự quyết (chờ duyệt)
+1. Khung phóng to dùng lại khung xem ảnh sẵn có nên có thêm nút phóng / thu và kéo dời; nền đặc theo màu thẻ của theme.
+2. Cuộn chuột chỉ phóng khi đã bấm chọn khung xem trước (để cuộn trang không đổi ảnh); thêm thanh trượt "Phóng" và phím mũi tên.
+3. Đổi ảnh thì giữ kiểu khung đang chọn, tâm và độ phóng về mặc định. Về Normal rồi lưu thì không giữ tâm đã chỉnh.
+
+### Đề nghị sửa đặc tả (chờ lệnh ghi)
+- §11.7: thêm khung ảnh Normal / Fit ngang (908, cao tối đa 400 khi có script, kéo dời tâm và phóng 100–250 % ở màn sửa) và bấm ảnh để phóng to che cả khung.
+
+- 27/11/2026 (phiên 51) `0.12.65` · khung ảnh Audio, sửa lệch cột chữ; chưa chạy test.
+
+## Thảo luận: khung ảnh của Audio (phiên 51, 27/11/2026; đã code ở `0.12.65`)
 
 Người dùng yêu cầu:
 1. Ở cài đặt nội dung, mục ảnh có thêm kiểu "Normal" và "Fit ngang", và cho chỉnh khung ảnh ngay trong app.

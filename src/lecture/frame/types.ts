@@ -17,6 +17,16 @@ export interface FrameCommand {
   icon?: string;
 }
 
+/** Ảnh đang thấy trong khung, bấm để phóng to; vị trí theo đơn vị logic của khung. */
+export interface FramePicture {
+  id: string;
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface FrameKind<S> {
   /** Trạng thái mặc định; mở lại khung thì về đây (không lưu). */
   initial: S;
@@ -33,6 +43,8 @@ export interface FrameKind<S> {
   openMask: (s: S, key: string) => S;
   /** Cỡ chữ của khối script, quiz (1 = 100 %). */
   zoom: (s: S) => number;
+  /** Ảnh bấm được trong layer đang vẽ (`layer` trả về); không có thì null. */
+  picture: (layer: Layer) => FramePicture | null;
   /** Quiz đang phải hiện đáp án. */
   reveal: (s: S) => string[];
 }

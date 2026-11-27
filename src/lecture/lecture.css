@@ -2097,7 +2097,8 @@ div.lt-lesson__title {
 /* Quiz trong khung Audio: nội dung ở cột giữa rộng bằng một nửa khung (908 / 1840 ở khung 1920); cỡ chữ theo
    vai trò: câu hỏi Tiêu đề 3, đáp án Thân, A–D, số câu, điểm và nút theo Nhãn. */
 [data-oid='au_quiz'] :is(.lq-head, .lq-main, .lq-foot) {
-  padding-inline: max(var(--lc-pad), calc((100% - 908px) / 2));
+  /* Trừ đệm của card: chữ ở một màn rộng đúng bằng ở nửa khung (904 = nửa khung 908 trừ viền card). */
+  padding-inline: max(var(--lc-pad), calc((100% - 904px) / 2 + var(--lc-pad)));
 }
 [data-oid='au_quiz'] .lq-prompt {
   align-items: flex-start;
@@ -2222,6 +2223,20 @@ div.lt-lesson__title {
 }
 .lt-framemenu__btn:disabled > .lt-framemenu__face {
   opacity: 0.35;
+}
+
+/* Ảnh của khung tương tác: cả ảnh là nút phóng to. */
+.lt-framepic {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.lt-framepic:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 2px;
 }
 
 /* Thanh phát nằm trên thân khung: tên của nút tốc độ không bị khối quiz che. */

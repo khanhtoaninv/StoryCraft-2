@@ -207,7 +207,8 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           fontSize={fontSize}
           mask={ctx.scriptMask}
           // Khung rộng hơn một nửa thì chữ nằm ở cột giữa.
-          padding={`${pad}px max(${pad}px, calc((100% - ${HALF_W * u}px) / 2))`}
+          // Trừ đệm của card: chữ ở một màn rộng đúng bằng ở nửa khung.
+          padding={`${pad}px max(${pad}px, calc((100% - ${HALF_W * u}px) / 2 + ${pad}px))`}
           lineHeight={type.roles.body.line}
           onJump={track ? (t) => track.jump(t) : undefined}
           testId="script-box-body"

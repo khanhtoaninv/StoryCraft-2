@@ -8,6 +8,34 @@ export interface AudioImage {
   name: string;
   mime: string;
   size: number;
+  /** Kiểu khung ảnh khi trình chiếu; không ghi = Normal (cả ảnh, thu gọn). `wide` = Fit ngang. */
+  fit?: 'wide';
+  /** Tâm và độ phóng của ảnh trong khung Fit ngang (cùng dạng khung cắt của Hình); ảnh gốc giữ nguyên. */
+  crop?: ImageCrop;
+}
+/** Tâm (x %, y %) và độ phóng 1–2,5. */
+export interface ImageCrop {
+  x: number;
+  y: number;
+  zoom: number;
+}
+export const CROP_ZOOM_MAX = 2.5;
+export const CENTER_CROP: ImageCrop = { x: 50, y: 50, zoom: 1 };
+
+/** Phần "khung ảnh" đã chuẩn hóa: Normal không ghi gì; Fit ngang giữ giữa, không phóng thì không ghi khung cắt. */
+export function imageFraming(fit: unknown, crop: unknown): Pick<AudioImage, 'fit' | 'crop'> {
+  if (fit !== 'wide') return {};
+  if (!isObj(crop)) return { fit };
+  const clamp = (v: unknown, min: number, max: number, or: number) =>
+    typeof v === 'number' && Number.isFinite(v)
+      ? Math.round(Math.min(max, Math.max(min, v)) * 100) / 100
+      : or;
+  const c = {
+    x: clamp(crop.x, 0, 100, 50),
+    y: clamp(crop.y, 0, 100, 50),
+    zoom: clamp(crop.zoom, 1, CROP_ZOOM_MAX, 1),
+  };
+  return c.x === 50 && c.y === 50 && c.zoom === 1 ? { fit } : { fit, crop: c };
 }
 export interface AudioQuestion {
   id: string;
@@ -136,6 +164,7 @@ export function checkInteractive(v: unknown): Checked<AudioInteractive> {
       name: text(i.name, 200) || 'anh',
       mime: i.mime,
       size: num(i.size) ?? 0,
+      ...imageFraming(i.fit, i.crop),
     };
   }
   const script = checkScript(v.script);

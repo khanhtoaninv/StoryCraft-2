@@ -1101,6 +1101,7 @@ export function Player({
                 onClose={() => setImgZ(null)}
                 bounds={imgBounds}
                 full={!!imgBounds && imgView.full}
+                cover={!!framed}
                 onFull={(full) => setImgZ((v) => v && { ...v, full })}
               />
             )}
@@ -1177,6 +1178,8 @@ export function Player({
                 empty={framed.empty(baseLayerNow!, frameState!, narrow)}
                 pages={nav}
                 onStep={step}
+                picture={framed.picture(framedLayer!)}
+                onPicture={(p) => ctx.onZoomImage(p.src, p.id)}
               />
             )}
             <Confetti course={course} n={st.celebrate} />
