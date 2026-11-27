@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Gộp main ở 0.12.61 (phiên 51, 27/11/2026; lệnh "Gộp main"; chỉ tài liệu)
+
+- 27/11/2026 (phiên 51) `0.12.61` · gộp `main` cục bộ (fast-forward), chưa đẩy.
+
 ## Test mức 2 của 0.12.61 (phiên 51, 27/11/2026; lệnh "Chạy test mức 2"; không đổi mã)
 
 - Đơn vị 827/827. Máy chủ 162/162.

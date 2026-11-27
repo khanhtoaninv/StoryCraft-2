@@ -47,7 +47,7 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 51: mã `0.12.60` **đã gộp `main` cục bộ**; kết quả test và `0.12.61` chỉ ở nhánh `claude/mo-phien-ff3a70`. Chưa đẩy.
+- Phiên 51: tới `0.12.61` kèm kết quả test, nhánh `claude/mo-phien-ff3a70` **đã gộp `main` cục bộ**. Chưa đẩy.
 - Nhánh `claude/mo-phien-5392cb` (phiên 50) **đã gộp `main` cục bộ** tới `0.12.58` kèm bàn giao. **Chưa đẩy** GitHub (`origin/main` còn ở `7d2247a`).
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
