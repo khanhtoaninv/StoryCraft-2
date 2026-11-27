@@ -2,6 +2,73 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đề nghị bổ sung đặc tả: Video tương tác (phiên 52, 27/11/2026; **chờ duyệt**; chưa sửa `SPEC.md`, chưa code)
+
+- Bản phác người dùng khen "rất ok": https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab (riêng tư; bản 4 là bản sau chỉnh nền tối 60%). Chỗ lệch thì đề nghị này thắng.
+
+### Đề nghị sửa đặc tả
+
+#### A. §11.7: thêm "Video: tạo và sửa"
+- Tải tệp video lên là có ngay Video, phát được. **Script, CC, Quiz tùy chọn, chỉ tạo khi bấm**; app không tự gọi dịch vụ. Loại giữ nguyên là Video. Quyền, chia sẻ, kiểm duyệt như §11.7 "Cơ chế chung". Mục Link không thuộc phần này.
+- **Một màn sửa, một nút "Lưu"** như Audio: Tên, tệp video ("Đổi tệp": bỏ script, CC, mốc, quiz, hỏi trước), Script, Quiz; chân màn có "Xem khi dạy".
+- **Script:** tạo, dán, soạn như Audio (§12.4). Hai thẻ: **Script (câu)** và **Phụ đề CC**.
+- **Quiz:** trắc nghiệm 4 đáp án. Mỗi video chọn **một kiểu**: **Quiz trên video** hoặc **Quiz riêng**. Đổi kiểu vẫn giữ mốc, câu hỏi, vị trí icon.
+- **Dạng câu chung cả quiz:** Chọn một hoặc Chọn nhiều, đặt cạnh nút **Gen Quiz**. Về "Chọn một" khi có câu nhiều đáp án đúng thì hỏi, giữ đáp án đúng đầu tiên.
+- **Gen Quiz:** như gợi ý câu hỏi của Audio (cần script; số câu, độ khó; hủy được; câu mới là Nháp; Lưu mới dùng khi dạy). Ở Quiz trên video, câu mới gắn mốc ở **cuối câu script làm căn cứ** (đã có mốc cách dưới 1 giây thì dùng mốc đó).
+
+**Mốc (Quiz trên video)**
+- Kéo thanh thời gian rồi bấm **Set Cue**; có −1s, +1s. Mốc đánh số 1, 2, 3 theo thời gian, kéo dời được. Set Cue cách mốc có sẵn dưới 1 giây thì chọn mốc đó.
+- Xóa mốc **chỉ bằng ✕ trên mốc** ở thanh thời gian (hỏi). Câu của mốc không mất, chuyển vào thẻ **"Chưa chọn mốc"** (viền cảnh báo) và không hiện khi dạy.
+- Câu hỏi gom theo **thẻ mốc** ("Mốc N · thời gian", các câu bên trong, nút "Thêm câu"). Số câu đánh lại từ 1 trong mỗi thẻ. Ô chọn mốc trong câu để chuyển mốc (đổi mốc thì icon về vị trí mặc định).
+- **Liên kết hai chiều:** bấm mốc thì cuộn tới thẻ; bấm vào thẻ thì video và thanh thời gian tới mốc. Mốc và thẻ đang chọn cùng viền xanh.
+- Màn rộng: video đứng yên bên trái, thẻ mốc cuộn bên phải; màn hẹp xếp dọc.
+- Mốc có từ 2 câu: **kéo icon số** tới vị trí mong muốn trên video (dùng được phím mũi tên).
+
+#### B. §11.7: thêm "Video: khi dạy"
+**Chung**
+- Khung như Audio: header (tên, menu chỉ icon), thân, hàng chân (thanh phát, tốc độ Chậm · Vừa · Nhanh cùng icon của Audio, chuyển trang). Bấm video để phát / dừng.
+- Mở lại về mặc định: chỉ video và thanh phát; Script, CC, Quiz tắt; Dừng ở mốc bật; Lần lượt; Vừa; 100 %.
+- Script nằm dưới video; tô câu và từ đang đọc, bấm dòng để phát từ đó, che chữ `[ ]` (§12.4).
+
+**Quiz trên video** (chỉ một màn, video lớn)
+- Menu: Script, CC, **Dừng ở mốc**, Hiện chữ, Hiện đáp án, Làm lại, A− A A+. Thanh phát hiện số mốc; bấm số thì nhảy tới và mở mốc. Mốc chưa có câu không hiện, không dừng.
+- Chạy tới mốc thì video dừng. **1 câu:** popup tự mở (câu đã làm thì chỉ hiện icon). **Từ 2 câu:** nền tối 60 % trên video, hiện icon số; bấm icon mở popup; câu đã làm hiện ✓.
+- **Popup:** nền tối **60 %** phủ cả khung, không cộng dồn với lớp tối của icon. Đóng bằng ✕, Esc hoặc bấm vùng tối. Mốc nhiều câu có nút câu trước / sau.
+- Đóng popup **không tự chạy tiếp**: về màn icon (kể cả mốc 1 câu), bấm **"Tiếp tục"**.
+- Tua qua mốc không bị chặn. Tắt "Dừng ở mốc" thì video chạy liền.
+
+**Quiz riêng**
+- Không tự dừng, không popup; tua tự do; mở Quiz lúc nào cũng được.
+- Menu: Script, CC, Hiện chữ, **Quiz**, **Lần lượt / Chung màn**, **Tất cả / Từng câu**, Hiện đáp án, Làm lại, A− A A+.
+- **Chung màn:** hai nửa bằng nhau; trái video trên, script dưới; phải quiz. Màn hẹp tự về Lần lượt.
+- **Lần lượt:** trang 1 video và script, trang 2 quiz; **video, script, quiz rộng bằng một nửa của Chung màn**, giữa khung. Sang trang quiz thì video tạm dừng, giữ vị trí.
+- **Phóng to video** (cả hai bố cục): nút ở góc trên bên phải video; video phủ toàn khung, thanh phát và tốc độ nổi ở dưới, CC vẫn hiện, script / menu / nút trang bị che. Bấm lại hoặc Esc để thu.
+
+#### C. §12.4: Phụ đề CC
+- Chữ lấy từ script (**một bản chữ**: sửa ở thẻ nào cũng đổi cả hai); **ngắt dòng riêng** với script. Mặc định mỗi cụm tối đa **5 chữ**, ưu tiên ngắt ở dấu câu.
+- Enter ngắt, Backspace nối. Ngắt câu ở Script thì CC ngắt theo; nối câu ở Script thì CC giữ chỗ ngắt cũ; thẻ CC không nối được qua hai câu. Sửa chữ một câu chỉ chia lại CC của câu đó.
+- Hiển thị: chữ trắng, viền đen, bóng đen, **nền vàng sau chữ đang đọc**; chữ trong `[ ]` cũng bị che; ẩn khi đang dừng ở mốc.
+- CC cần script **có thời gian**; chưa có thì nút mờ.
+
+#### D. Các mục khác
+- §11.6 bảng "Sửa": tách **Video** khỏi dòng "PDF, Video, Hình ảnh…", mở màn sửa theo §11.7.
+- §7.2: thêm token theme cho CC (chữ, viền, nền chữ đang đọc), mặc định trắng / đen / vàng (thành phần bài giảng không dùng mã màu cứng).
+- §10.3 mục B ("Video có mốc dừng để chèn câu hỏi"): trỏ sang §11.7. `KE-HOACH-DUNG.md`: ghi việc và tiêu chí nghiệm thu vào mốc được chọn (điểm 1 dưới).
+- Dữ liệu tương tác của Video (kiểu quiz, dạng câu, mốc, mốc và vị trí icon của câu, chỗ ngắt CC) lưu kèm mục thư viện; định dạng chốt ở kế hoạch.
+- **Để sau:** YouTube / link, rẽ nhánh, câu tự gõ / kéo thả, mốc chỉ nhắc "dừng nghĩ".
+
+### Cần người dùng chốt
+1. **Mốc làm:** đề xuất làm ngay trong mốc 12, tiếp sau Audio.
+2. **Chấm quiz:** đề xuất dùng Quiz Card như Audio (chọn rồi bấm Submit). Bản phác đang chấm ngay khi bấm ở "Chọn một".
+3. **Tệp lớn:** video tải lên tối đa 50 MB, dịch vụ tạo script nhận tối đa 25 MB. Đề xuất app tách tiếng khỏi video rồi mới gửi (cách tách chốt ở kế hoạch). Phương án đơn giản: tệp trên 25 MB chỉ dán / gõ script.
+4. **Dạng câu của Audio:** đề xuất giữ như hiện nay (từng câu), chỉ Video đặt chung cả quiz.
+5. **Ảnh bìa:** đề xuất bản đầu lấy khung hình đầu video, chưa có "Đổi ảnh bìa".
+
+### Tự quyết khi viết (chờ duyệt)
+- Đổi tệp video thì bỏ phần tương tác (theo Audio); nút gợi ý của Video gọi là "Gen Quiz"; CC cần script có thời gian; mốc chưa có câu không hiện khi dạy.
+
+- 27/11/2026 (phiên 52) · thảo luận, dựng bản phác và soạn đề nghị đặc tả Video tương tác; chưa code.
+
 ## Test mức 3 của 0.12.67 (phiên 51, 27/11/2026; lệnh "xong việc, thì cho chạy test mức 3"; không đổi mã)
 
 - Đơn vị 839/839. Máy chủ 167/167 (gồm cả phần `0.12.66`).
