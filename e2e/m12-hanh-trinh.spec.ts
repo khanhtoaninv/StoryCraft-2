@@ -35,9 +35,13 @@ test('KB1a.2 thẻ buổi chưa dạy: thêm link qua bộ chọn, Lesson Plan �
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
   await page.getByRole('tab', { name: 'Bài giảng' }).click();
   await page.getByTestId('items-add').click();
-  await page.getByTestId('pick-src-link').click();
-  await page.getByTestId('pick-link-url').fill('https://www.youtube.com/watch?v=abc');
-  await page.getByRole('button', { name: 'Thêm link vào danh sách chọn' }).click();
+  // Link dán vào được lưu ở "Của tôi" rồi mới thêm vào buổi.
+  await page.getByTestId('pick-src-mine').click();
+  await page.getByTestId('pick-link').click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByLabel('Link (https://…)').fill('https://www.youtube.com/watch?v=abc');
+  await dialog.getByRole('button', { name: 'Lưu và chọn' }).click();
+  await expect(page.getByTestId('pick-chosen')).toContainText('youtube');
   await page.getByTestId('pick-done').click();
   await expect(page.getByTestId('item-row')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Thông tin' }).click();

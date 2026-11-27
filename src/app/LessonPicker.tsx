@@ -1,32 +1,36 @@
 // "+ Nội dung" của lesson (Học vụ, Admin; kế hoạch GT-6, GT-23, GT-24): chỉ lấy ở "Hệ thống" và "Chung" (ở Chung
-// chỉ mục đã được chấp nhận). Chọn mục cha lấy cả mục con. Mục của người khác thêm vào lesson sẽ thành tài nguyên
-// Hệ thống: hộp báo trước.
+// chỉ mục đã được chấp nhận). Tick mục cha thì mục con được tick theo (bỏ lại từng mục được). Mục của người khác
+// thêm vào lesson sẽ thành tài nguyên Hệ thống: hộp báo trước. Khung chung `ContentPicker`.
 import { useEffect, useState } from 'react';
-import { KIND_NAME, type ItemKind, type KhoItem, type LibApi } from '../core/serverLib';
+import type { KhoItem, LibApi } from '../core/serverLib';
 import { toast } from '../ui/overlay';
-import { Drawer, Empty } from './OpsKit';
+import { ContentPicker, type PickEntry } from './ContentPicker';
 import { guard } from './resourceActions';
 
-const fold = (x: string) =>
-  x.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+type Tab = 'system' | 'public';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'system', label: 'Hệ thống' },
+  { id: 'public', label: 'Chung' },
+];
 const originOf = (x: KhoItem) => x.originId ?? x.id;
 
 export function LessonPicker({
   lib,
   have,
+  context,
   onPick,
   onClose,
 }: {
   lib: LibApi;
   /** Dòng bài đã có trong lesson. */
   have: string[];
+  /** Lesson đang thêm (mã, tên). */
+  context?: string;
   onPick: (list: KhoItem[]) => void;
   onClose: () => void;
 }) {
-  const [tab, setTab] = useState<'system' | 'public'>('system');
-  const [lists, setLists] = useState<{ system: KhoItem[]; public: KhoItem[] } | null>(null);
-  const [q, setQ] = useState('');
-  const [kind, setKind] = useState<ItemKind | ''>('');
+  const [tab, setTab] = useState<Tab>('system');
+  const [lists, setLists] = useState<Record<Tab, KhoItem[]> | null>(null);
   const [chosen, setChosen] = useState<KhoItem[]>([]);
   useEffect(() => {
     void Promise.all([lib.library('', '', { scope: 'system' }), lib.library()]).then(
@@ -42,135 +46,93 @@ export function LessonPicker({
     );
   }, [lib]);
 
-  const needle = fold(q.trim().replace(/^#/, ''));
-  const rows = (lists?.[tab] ?? []).filter(
-    (x) =>
-      (!kind || x.kind === kind) &&
-      (!needle || [x.title, x.ownerName, ...(x.tags ?? [])].some((s) => fold(s).includes(needle))),
+  const pool = [...(lists?.system ?? []), ...(lists?.public ?? [])];
+  const entryOf = (x: KhoItem): PickEntry => ({
+    key: x.id,
+    ref: x.id,
+    origin: originOf(x),
+    kind: x.kind,
+    title: x.title,
+    by: x.ownerName,
+    at: x.doneAt,
+    tags: x.tags ?? [],
+    parent: x.parent,
+    had: have.includes(originOf(x)),
+  });
+  const kidsOf = (origin: string) => pool.filter((p) => p.parent?.originId === origin);
+  /** Mục con đã tick của set nào còn thiếu mục chưa được chấp nhận. */
+  const skipped = chosen.reduce(
+    (n, x) => n + (x.allChildren ? Math.max(0, x.allChildren - kidsOf(originOf(x)).length) : 0),
+    0,
   );
-  const on = (x: KhoItem) => chosen.some((c) => c.id === x.id);
   const moved = chosen.filter((x) => !x.system).length;
 
-  const add = () =>
+  const toggle = (e: PickEntry) => {
+    const x = pool.find((p) => p.id === e.key);
+    if (!x) return;
+    const kids = kidsOf(originOf(x));
+    if (chosen.some((c) => c.id === x.id)) {
+      const drop = new Set([x.id, ...kids.map((k) => k.id)]);
+      return setChosen((c) => c.filter((y) => !drop.has(y.id)));
+    }
+    const take = (list: KhoItem[]) =>
+      setChosen((c) => [
+        ...c,
+        ...list.filter((y) => !have.includes(originOf(y)) && !c.some((z) => z.id === y.id)),
+      ]);
+    if (!kids.length) return take([x]);
+    // Mục con theo đúng thứ tự của set.
     void guard(async () => {
-      const pool = [...(lists?.system ?? []), ...(lists?.public ?? [])];
-      const out: KhoItem[] = [];
-      let skipped = 0;
-      for (const x of chosen) {
-        out.push(x);
-        if (!x.allChildren) continue;
-        const set = await lib.setOf(x.id);
-        for (const child of set.children) {
-          const found = pool.find((p) => originOf(p) === child.originId);
-          if (found) out.push(found);
-          else skipped++;
-        }
-      }
-      if (skipped) toast(`${skipped} mục con chưa được chấp nhận nên chưa thêm.`, 'warn');
-      const seen = new Set(have);
-      onPick(out.filter((x) => !seen.has(originOf(x)) && !!seen.add(originOf(x))));
-      onClose();
+      const order = await lib.setOf(x.id).then(
+        (s) => s.children.map((k) => k.originId),
+        () => [] as string[],
+      );
+      take([
+        x,
+        ...[...kids].sort((a, b) => order.indexOf(originOf(a)) - order.indexOf(originOf(b))),
+      ]);
     });
+  };
+
+  const add = () => {
+    const seen = new Set(have);
+    onPick(chosen.filter((x) => !seen.has(originOf(x)) && !!seen.add(originOf(x))));
+    onClose();
+  };
 
   return (
-    <Drawer title="Thêm nội dung vào lesson" onClose={onClose} testId="lesson-picker" wide>
-      <div className="acc-chips" role="tablist" aria-label="Nguồn">
-        {(
-          [
-            ['system', 'Hệ thống'],
-            ['public', 'Chung'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            className="acc-tab"
-            aria-selected={tab === id}
-            data-testid={`pick-tab-${id}`}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="lib-bar">
-        <input
-          className="ui-input"
-          type="search"
-          aria-label="Tìm theo tên, tag, tác giả"
-          placeholder="Tìm theo tên, #tag, tác giả"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <select
-          className="ui-input"
-          aria-label="Loại"
-          value={kind}
-          onChange={(e) => setKind(e.target.value as ItemKind | '')}
-        >
-          <option value="">Mọi loại</option>
-          {(Object.keys(KIND_NAME) as ItemKind[]).map((k) => (
-            <option key={k} value={k}>
-              {KIND_NAME[k]}
-            </option>
-          ))}
-        </select>
-      </div>
-      {!lists ? (
-        <p className="acc-muted">Đang tải…</p>
-      ) : rows.length === 0 ? (
-        <Empty title="Không có mục nào" />
-      ) : (
-        <ul className="ops-list">
-          {rows.map((x) => {
-            const had = have.includes(originOf(x));
-            return (
-              <li key={x.id} data-testid="pick-row" data-id={originOf(x)}>
-                <label className="acc-row acc-check">
-                  <input
-                    type="checkbox"
-                    checked={had || on(x)}
-                    disabled={had}
-                    onChange={() =>
-                      setChosen((c) => (on(x) ? c.filter((y) => y.id !== x.id) : [...c, x]))
-                    }
-                  />
-                  <span>
-                    <b>{x.title}</b>{' '}
-                    <span className="acc-muted">
-                      {[
-                        KIND_NAME[x.kind],
-                        x.ownerName,
-                        x.parent ? `trong set ${x.parent.title}` : '',
-                        x.allChildren ? `${x.allChildren} mục con` : '',
-                        had ? 'đã có' : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {moved > 0 && (
-        <p className="acc-warn" role="status" data-testid="pick-moved">
-          {moved} mục ở Chung sẽ chuyển vào Hệ thống (cả set): rời "Của tôi" của tác giả, tác giả
-          không sửa được nữa. Mục đang công khai vẫn công khai.
-        </p>
-      )}
-      <button
-        type="button"
-        className="ui-btn ui-btn--primary"
-        data-testid="pick-add"
-        disabled={!chosen.length}
-        onClick={add}
-      >
-        Thêm {chosen.length || ''} mục
-      </button>
-    </Drawer>
+    <ContentPicker
+      title="Thêm nội dung vào lesson"
+      context={context}
+      testId="lesson-picker"
+      tabs={TABS}
+      tab={tab}
+      onTab={(id) => setTab(id as Tab)}
+      tabTest="pick-tab"
+      entries={lists ? lists[tab].map(entryOf) : null}
+      chosen={chosen.map((x) => ({
+        entry: entryOf(x),
+        from: x.system ? 'Hệ thống' : 'Chung',
+      }))}
+      onToggle={toggle}
+      notice={
+        <>
+          {skipped > 0 && (
+            <p className="acc-warn" role="status">
+              {skipped} mục con chưa được chấp nhận nên không thêm được.
+            </p>
+          )}
+          {moved > 0 && (
+            <p className="acc-warn" role="status" data-testid="pick-moved">
+              {moved} mục ở Chung sẽ chuyển vào Hệ thống (cả set): rời "Của tôi" của tác giả, tác
+              giả không sửa được nữa. Mục đang công khai vẫn công khai.
+            </p>
+          )}
+        </>
+      }
+      addTest="pick-add"
+      onAdd={add}
+      onClose={onClose}
+    />
   );
 }

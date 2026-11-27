@@ -467,8 +467,11 @@ export const JOURNEY_H: Record<string, Handler> = {
         row.lesson_ref ?? null,
       ],
     );
+    // `only`: hộp chọn gửi đúng các mục đã tick, không kéo theo set.
     const added =
-      row.kind === 'lesson' || row.kind === 'item' ? await addSet(c, row, (n?.n ?? 0) + 1) : 0;
+      c.body.only !== true && (row.kind === 'lesson' || row.kind === 'item')
+        ? await addSet(c, row, (n?.n ?? 0) + 1)
+        : 0;
     return { ...itemOut(row), added };
   },
 

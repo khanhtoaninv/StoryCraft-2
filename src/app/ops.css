@@ -731,32 +731,6 @@ a.acc-sumcard:hover {
   flex-direction: column;
   gap: var(--ui-space-2);
 }
-/* S1b: bộ chọn chung. */
-.ops-picker {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--ui-space-3);
-}
-.ops-picker__list {
-  max-height: 52vh;
-  overflow: auto;
-}
-.ops-picker__preview {
-  border-left: 1px solid var(--ui-border);
-  padding-left: var(--ui-space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-}
-@media (max-width: 720px) {
-  .ops-picker {
-    grid-template-columns: 1fr;
-  }
-  .ops-picker__preview {
-    border-left: 0;
-    padding-left: 0;
-  }
-}
 /* S1b: Thư viện dạng thẻ. */
 .kho-card {
   gap: var(--ui-space-2);
@@ -1400,13 +1374,7 @@ button.brief-card:hover {
   gap: var(--ui-space-2);
   min-width: 0;
 }
-.pickbox__two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-3);
-}
-.pickbox__lessons,
-.pickbox__set {
+.pickbox__lessons {
   max-height: 52vh;
   margin: 0;
   padding: 0;
@@ -1416,36 +1384,9 @@ button.brief-card:hover {
 .pickbox__lessons .gt-node {
   width: 100%;
 }
-.pickbox__foot {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  gap: var(--ui-space-3);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--ui-space-2) 0;
-  background: var(--ui-bg);
-}
-.pick-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-2);
-  align-items: center;
-}
-.pick-bar .acc-inline {
-  flex: 1 1 320px;
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-.pick-bar .acc-inline .ui-input {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-}
 @media (max-width: 720px) {
   .pickbox,
-  .work-box,
-  .pickbox__two {
+  .work-box {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1918,62 +1859,237 @@ button.brief-card:hover {
   font-weight: 400;
   color: var(--ui-textMuted);
 }
-.pickbox__lesson {
-  border-bottom: 1px solid var(--ui-border);
+/* Hộp chọn nội dung: ngăn rộng, danh sách cuộn bên trong, chân hộp ghim đáy. */
+.ops-drawer__panel--pick {
+  width: min(1080px, 100%);
 }
-.pickbox__lesson:last-child {
-  border-bottom: 0;
+.ops-drawer__panel--pick .ops-drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
-.pickbox__lesson > .gt-node {
-  flex-wrap: nowrap;
+.ops-drawer__panel--pick .pickbox {
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
 }
-.pickbox__n {
-  flex: none;
-  font-size: var(--ui-size-xs);
+.ops-drawer__panel--pick .pickbox__main {
+  min-height: 0;
+  overflow-y: auto;
+}
+.ops-drawer__panel--pick .pickbox__main > * {
+  flex-shrink: 0;
+}
+.pickbox__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  align-items: center;
+  width: 100%;
+}
+.pickbox__foot > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pickbox__foot > p {
+  flex: 1 1 100%;
+  margin: 0;
 }
 .pickbox__setlist {
   display: flex;
   flex-direction: column;
-  margin: 0 0 var(--ui-space-2);
-  padding: 0 0 0 var(--ui-space-5);
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0 var(--ui-space-3) var(--ui-space-3) var(--ui-space-6);
   list-style: none;
 }
 .pickbox__item {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  min-height: 32px;
+  gap: var(--ui-space-3);
+  min-height: 52px;
   min-width: 0;
+}
+.pickc-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.pickc-top .pickc-search {
+  flex: 1 1 200px;
+  width: auto;
+}
+.ops-drawer__panel--pick .pickbox__main > .pickc-body {
+  display: flex;
+  flex: 1 1 0;
+  gap: var(--ui-space-3);
+  min-height: 160px;
+}
+.pickc-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+.pickc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0 var(--ui-space-1) 0 0;
+  list-style: none;
+}
+.pickc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: 60px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
   cursor: pointer;
 }
-.pickbox__item-name {
-  flex: 1 1 auto;
+.pickc-row--sub {
+  margin-inline-start: var(--ui-space-6);
+}
+.pickc-row[data-on='true'] {
+  border-color: var(--ui-primary);
+}
+.pickc-row[aria-current='true'] {
+  background: var(--ui-selection);
+}
+.pickc-row > input {
+  flex: none;
+}
+.pickc-row .kho-card__cover,
+.pickbox__item .kho-card__cover {
+  flex: none;
+  width: 56px;
+  height: 44px;
+}
+.pickc-row .kho-card__cover > span,
+.pickbox__item .kho-card__cover > span {
+  display: none;
+}
+.pickc-row__text {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
   min-width: 0;
+}
+.pickc-row__text > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pick-row {
-  justify-content: flex-start;
-  cursor: pointer;
-  border-radius: var(--ui-radius-sm);
+.pickc-row__text .acc-muted {
+  font-size: var(--ui-size-xs);
 }
-.pick-row[aria-current='true'] {
-  background: var(--ui-selection);
-}
-.pick-row__text {
+.pickc-row__tags {
   display: flex;
+  gap: var(--ui-space-1);
+}
+.pickc-had {
+  flex: none;
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.pickc-set {
+  flex: none;
+  gap: var(--ui-space-1);
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.pickc-view {
+  display: flex;
+  flex: none;
   flex-direction: column;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  gap: var(--ui-space-2);
+  width: 320px;
+  padding: var(--ui-space-3);
+  overflow-y: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
 }
-.pick-row__text .acc-muted {
-  font-size: var(--ui-size-sm);
+.pickc-view__media .ops-preview {
+  height: 200px;
 }
-.pick-chosen {
-  flex: 1 1 auto;
-  min-width: 0;
+.pickc-view__media .res-media {
+  max-height: 200px;
+}
+.pickc-view__acts {
+  display: flex;
   flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  justify-content: flex-end;
+  margin-top: auto;
+}
+.pickc-foot {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--ui-space-3);
+  align-items: center;
+}
+.pickc-chosen {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  align-items: center;
+  max-height: 64px;
+  min-width: 0;
+  overflow-y: auto;
+}
+.pickc-chip {
+  display: inline-flex;
+  gap: var(--ui-space-1);
+  align-items: center;
+  min-height: 28px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-size-xs);
+  cursor: pointer;
+}
+.pickc-chip:focus-visible,
+.pickc-set:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.ops-drawer__panel--pick .pickbox__lessons {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  max-height: none;
+  min-height: 160px;
+}
+.pickbox__lesson {
+  flex: none;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.pickbox__lesson:has(> .gt-node[aria-expanded='true']) {
+  border-color: var(--ui-primary);
+}
+.pickbox__lesson > .gt-node {
+  flex-wrap: nowrap;
+  width: 100%;
+  min-height: 48px;
+}
+.pickbox__n {
+  flex: none;
+  font-size: var(--ui-size-xs);
 }
 .pickbox__main .work-box {
   grid-template-columns: 200px minmax(0, 1fr);

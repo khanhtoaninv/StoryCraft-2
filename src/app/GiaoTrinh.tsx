@@ -859,6 +859,12 @@ export function GiaoTrinh() {
         <LessonPicker
           lib={lib}
           have={cur.units[picking.ui].lessons[picking.li].items}
+          context={[
+            cur.units[picking.ui].lessons[picking.li].code,
+            cur.units[picking.ui].lessons[picking.li].name,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           onClose={() => setPicking(null)}
           onPick={(picked) => {
             const k = cur.units[picking.ui].lessons[picking.li];

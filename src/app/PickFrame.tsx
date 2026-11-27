@@ -18,7 +18,9 @@ const GROUP_TEST: Record<PickGroup, string> = {
 
 /** "Buổi 26/11 · Unit 2": dòng phụ của tiêu đề hộp. */
 export function sessionLabel(at: number | null | undefined, unit?: string | null) {
-  const d = at ? new Date(at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : '';
+  const d = at
+    ? new Date(at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
+    : '';
   return [d ? `Buổi ${d}` : 'Buổi chưa xếp ngày', unit].filter(Boolean).join(' · ');
 }
 
@@ -63,6 +65,8 @@ export function PickFrame({
       testId={testId}
       label={session ? `${title} · ${session}` : title}
       wide
+      className="ops-drawer__panel--pick"
+      footer={foot && <div className="pickbox__foot">{foot}</div>}
     >
       <div className={onGroup || side ? 'pickbox' : 'pickbox pickbox--solo'}>
         {(onGroup || side) && (
@@ -85,7 +89,6 @@ export function PickFrame({
         )}
         <div className="pickbox__main">{children}</div>
       </div>
-      {foot && <div className="pickbox__foot">{foot}</div>}
     </Drawer>
   );
 }

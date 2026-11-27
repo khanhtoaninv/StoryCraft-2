@@ -344,6 +344,7 @@ export function Drawer({
   wide,
   label,
   footer,
+  className,
 }: {
   title: ReactNode;
   onClose: () => void;
@@ -354,6 +355,7 @@ export function Drawer({
   label?: string;
   /** Hàng nút cố định ở chân ngăn (không cuộn theo nội dung). */
   footer?: ReactNode;
+  className?: string;
 }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -367,7 +369,9 @@ export function Drawer({
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <aside
-        className={`ops-drawer__panel${wide ? ' ops-drawer__panel--wide' : ''}`}
+        className={['ops-drawer__panel', wide && 'ops-drawer__panel--wide', className]
+          .filter(Boolean)
+          .join(' ')}
         role="dialog"
         aria-modal="true"
         aria-label={label ?? (typeof title === 'string' ? title : undefined)}

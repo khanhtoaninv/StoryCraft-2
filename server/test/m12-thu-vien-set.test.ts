@@ -147,6 +147,18 @@ describe('buổi học', () => {
     const add = await gv.post(`${base}/sessions/${ses.id}/items`, { kind: 'item', ref: p.id });
     expect(add.status, add.text).toBe(200);
     expect(add.data.added).toBe(1);
+    // Hộp chọn (`only`): chỉ mục đã tick, không kéo theo set.
+    const p2 = await link(author, 'Cha chỉ một');
+    const k2 = await link(author, 'Con không kèm');
+    await children(author, p2.id, [k2.originId]);
+    await share(author, p2.id, true, true);
+    const one = await gv.post(`${base}/sessions/${ses.id}/items`, {
+      kind: 'item',
+      ref: p2.id,
+      only: true,
+    });
+    expect(one.status, one.text).toBe(200);
+    expect(one.data.added).toBe(0);
     await share(author, p.id, false);
     await share(author, k.id, false);
     expect((await gv.get(`/lib/items/${p.id}`)).status).toBe(200);

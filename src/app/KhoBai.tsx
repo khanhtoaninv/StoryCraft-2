@@ -406,10 +406,11 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         add('parent', 'Thêm vào set…', () => setPicker({ mode: 'parent', item: x }));
     }
     if (own && !waiting && !course) add('copy', 'Nhân bản', () => act(() => lib.copyItem(x.id)));
-    if (course && author && !x.system)
+    // Bài app Hệ thống: bản sao luôn về "Của tôi", bản gốc không đổi (SPEC 3.1).
+    if (course && author)
       add(
         'clone',
-        own ? 'Nhân bản' : 'Nhân bản về Của tôi',
+        own && !x.system ? 'Nhân bản' : 'Nhân bản về Của tôi',
         () => void guard(() => cloneCourse(x)),
       );
     if (own && course) add('export', 'Xuất', () => void guard(() => exportEntry(lib, x.id)));

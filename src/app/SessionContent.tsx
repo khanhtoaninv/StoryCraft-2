@@ -29,7 +29,7 @@ export function openItem(sid: string, cid: string, it: Pick<SessionItem, 'kind' 
   window.open(`/api/v1/schools/${sid}/classes/${cid}/files/${it.ref}/raw`, '_blank', 'noopener');
 }
 
-/** Thêm các mục đã chọn vào buổi (nhóm Thư viện mặc định). */
+/** Thêm đúng các mục đã tick ở hộp chọn vào buổi (nhóm Thư viện; không kéo theo set). */
 export async function addItems(base: string, list: Picked[]) {
   let n = 0;
   for (const p of list) {
@@ -38,6 +38,7 @@ export async function addItems(base: string, list: Picked[]) {
       ref: p.ref,
       title: p.title,
       group: 'library',
+      only: true,
     });
     if (!r.ok) toast(`${p.title}: ${r.message}`, 'error');
     else n++;
@@ -393,7 +394,7 @@ export function SessionContent({
 
       {picking && (
         <ResourcePicker
-          sources={['library', 'mine', ...(manager ? (['system'] as const) : []), 'class', 'link']}
+          sources={[...(manager ? (['system'] as const) : []), 'library', 'mine', 'class']}
           sid={sid}
           cid={cid}
           title="Chọn từ Thư viện"

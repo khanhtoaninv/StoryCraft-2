@@ -4,13 +4,13 @@
 > Lịch sử đầy đủ: `docs/nhat-ky/LICH-SU.md` (tra bằng `grep -n "^## " docs/nhat-ky/LICH-SU.md`). Đặc tả: `docs/SPEC.md` (đọc theo mục; bản 3.2). Các mốc: `docs/KE-HOACH-DUNG.md`. Mô hình vận hành: `docs/MO-HINH-VAN-HANH.md` (bản chụp rev 25; `SPEC.md` thắng khi lệch). Kiến trúc 3.2: `docs/KIEN-TRUC.md` 12.8.
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.56` (phiên 50, 27/11/2026): sửa lỗi, **test mức 2**: đơn vị 815/815, máy chủ 152/152, trình duyệt `m12-*` 88 đạt / 6 đỏ / 3 bỏ qua, 4 tệp đỏ chạy 1 luồng đạt 20/20. Đầy đủ gần nhất `0.12.47`: 731 đạt, 8 đỏ. Chrome thật: đặt `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.57` (phiên 50, 27/11/2026): hộp chọn nội dung mới, **chưa chạy test**. Test gần nhất `0.12.56` **mức 2**: đơn vị 815/815, máy chủ 152/152, trình duyệt `m12-*` 88 đạt / 6 đỏ / 3 bỏ qua, 4 tệp đỏ chạy 1 luồng đạt 20/20. Đầy đủ gần nhất `0.12.47`: 731 đạt, 8 đỏ. Chrome thật: đặt `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** bản 3.0 và 3.2 (`0.12.22`–`0.12.30`) đã code, chạy test; chờ kiểm tay và duyệt mốc.
 - **Phiên 49:** sửa UI theo bản phác (`0.12.32`–`0.12.41`), chấm lại 18 màn: 7,7/10.
 
 ## Việc dở dang (bước kế tiếp)
 - **Giáo trình, Thư viện, Kiểm duyệt (`0.12.52`–`0.12.56`):** đã code theo `docs/KE-HOACH-GIAO-TRINH-KIEM-DUYET.md`. Di chuyển `sys/0013`, `sch/0015`. **Còn:** test mức 3, xem trên màn thật. Tự quyết: `LICH-SU.md` "Đợt 0.12.52", "0.12.55".
-- **Hộp chọn nội dung (lesson, buổi):** đã rà, có bản phác `https://claude.ai/artifact/1XbSrMKKNogPx1Yq6EJrRr`; chờ duyệt 4 điểm rồi mới code (`LICH-SU.md` "Đợt 0.12.56").
+- **Hộp chọn nội dung (`0.12.57`):** đã code theo bản phác `https://claude.ai/artifact/1XbSrMKKNogPx1Yq6EJrRr`, kèm khôi phục "Nhân bản về Của tôi" với bài Hệ thống. **Còn:** test, xem trên màn thật (`LICH-SU.md` "Đợt 0.12.57").
 - **Thư viện (`0.12.51`):** khóa, tag, set, "+ Tạo mới"; di chuyển `sys/0012`. Chưa xem trên màn thật.
 - **Lịch dạy và Trang buổi (`0.12.50`):** 2 lỗi và ca `m12-lich` đã sửa ở `0.12.51`, test đạt; chưa xem trên màn thật. Di chuyển `sch/0014`.
 - **Kế hoạch UI 8,5 (đã duyệt 26/11):** `docs/KE-HOACH-UI-MOC-12-DAT-8-5.md`. **Đã code cả 6 đợt** A–F `0.12.42`–`0.12.47` (`LICH-SU.md` "Đợt A 0.12.42" và "Đợt B–F", có 11 Tự quyết).
@@ -29,7 +29,7 @@
 6. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- Bài app Hệ thống: giáo viên có được "Nhân bản về Của tôi" không (từ `0.12.52` không).
+- Tự quyết `0.12.57` (10 mục).
 - Tự quyết `0.12.55` (8 mục), `0.12.52` (13 mục), `0.12.51` (12 mục), `0.12.50` (16 mục).
 - Tự quyết `0.12.43`–`0.12.47` (`LICH-SU.md` "Đợt B–F").
 - Tự quyết `0.12.42`: đọc bài qua thư viện chung cả khi có "Của tôi"; không thêm "thử lại" ở `Teach`; test tràn không bắt chữ cắt "…".
@@ -48,6 +48,6 @@
 - Mở phiên: so rev với sinceRev; không đổi thì bỏ qua. Phiên 36–48 chưa so.
 
 ## Git
-- Phiên 50, nhánh `claude/mo-phien-5392cb`: đã gộp `main` cục bộ đến `0.12.55`; `0.12.56` chưa gộp. Chưa đẩy.
+- Phiên 50, nhánh `claude/mo-phien-5392cb`: đã gộp `main` cục bộ đến `0.12.55`; `0.12.56`, `0.12.57` chưa gộp. Chưa đẩy.
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

@@ -3076,3 +3076,31 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Bản phác riêng tư: `https://claude.ai/artifact/1XbSrMKKNogPx1Yq6EJrRr`. Chờ duyệt 4 điểm: bỏ tab Link (link dán lưu vào Của tôi); bỏ lọc Khối, Chủ đề; Học vụ chọn mục cha thì chọn cả con, giáo viên chỉ lấy mục đã tick; giữ nguyên hộp Sản phẩm học sinh.
 
 - 27/11/2026 (phiên 50) `0.12.56` · sửa lỗi, test mức 2: đơn vị 815/815, máy chủ 152/152, trình duyệt m12 88 đạt / 6 đỏ / 3 bỏ qua (4 tệp đỏ chạy lại 1 luồng 20/20).
+
+## Đợt 0.12.57: hộp chọn nội dung theo bản phác (phiên 50, 27/11/2026; lệnh "code để triển khai bản phác thảo vào app, kết hợp khôi phục quyền Nhân bản về của tôi, và sửa các lỗi")
+
+- Hộp chung `ContentPicker.tsx` cho "Thêm nội dung vào lesson" và "Chọn từ Thư viện": tab nguồn, ô tìm, chip loại, sắp xếp, hàng có hình loại / tag / Set / "Đã có", khung xem bên phải, chân hộp ghim đáy liệt kê mục đã chọn kèm nguồn.
+- Theo bản phác: bỏ tab Link ("Dán link…" trong Của tôi, lưu vào Của tôi rồi chọn); bỏ lọc Khối, Chủ đề (lọc theo tag); Học vụ tick mục cha thì mục con tick theo; giáo viên chỉ lấy mục đã tick; hộp Sản phẩm học sinh giữ nội dung.
+- "Chọn từ giáo trình": hàng lesson dạng thẻ, tài nguyên có hình loại, tab và ô tìm một hàng, nút Hủy.
+- Máy chủ: `POST …/sessions/:seid/items` nhận `only: true` (không tự thêm cả set). "Dùng cho buổi" ở Thư viện vẫn thêm cả set.
+- Giáo viên lại "Nhân bản về Của tôi" được với bài app Hệ thống (bản gốc không đổi).
+- Lỗi đã sửa: hàng hộp Thư viện lệch; lọc ẩn vẫn tác dụng; tìm không dấu sót "đ", không tìm tag, tác giả; ô tìm bị bóp; nút thêm không ghim đáy; ca KB1b.2 rời trang trước khi ghi xong.
+- Chưa sửa: các ca `m12-van-hanh`, `m12-ui-tran`, `m12-ui-khong-tran` đỏ khi chạy song song (chạy riêng đạt; chưa rõ nguyên nhân).
+- Ca kiểm: thêm `e2e/m12-hop-chon.spec.ts` (2 ca), 1 ca nhân bản ở `m12-thu-vien-the`; sửa `m12-hanh-trinh`, `m12-ui-dat-8-5`, `server/test/m12-thu-vien-set`. **Chưa chạy test** (chỉ biên dịch, lint, build).
+
+### Tự quyết (chờ duyệt)
+1. Lệnh code bản phác được hiểu là duyệt cả 4 điểm đã nêu.
+2. Thêm `only` ở máy chủ thay vì đổi mặc định, để "Dùng cho buổi" giữ cách cũ.
+3. Bấm vào hàng cũng mở khung xem (bản phác chỉ có nút "Xem").
+4. Hiện 24 mục đầu, "Xem thêm" như Thư viện.
+5. Set mặc định thu; đang lọc mà mục con khớp thì tự mở.
+6. Cảnh báo mục con chưa được chấp nhận hiện ở chân hộp khi tick (trước: thông báo khi bấm thêm).
+7. Giáo viên không thấy mục bị từ chối, đang chờ duyệt ở mọi tab.
+8. "Dán link…" dùng hộp thoại; tên trống thì lấy link.
+9. Tệp của lớp xem tại chỗ, lọc theo loại như mục thư viện.
+10. Hộp Sản phẩm học sinh theo khung chung mới (rộng hơn, chân ghim đáy).
+
+### Đề nghị sửa đặc tả
+- SPEC 3.1 (bộ chọn): nguồn "Link" không còn là tab; link dán được lưu vào "Của tôi". Thêm mục cha qua bộ chọn không kéo theo mục con.
+
+- 27/11/2026 (phiên 50) `0.12.57` · hộp chọn nội dung theo bản phác, khôi phục nhân bản bài Hệ thống; chưa chạy test.

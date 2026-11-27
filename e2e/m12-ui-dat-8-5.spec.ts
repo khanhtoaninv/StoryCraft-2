@@ -150,7 +150,7 @@ test('D màn 6a–6c: một khung chung, tiêu đề nêu buổi, cột nhóm; 6
   await expect(b.getByRole('button', { name: 'Xem trước' })).toHaveCount(0);
   const row = b.getByTestId('pick-row').first();
   if (await row.count()) {
-    await row.click();
+    await row.getByTestId('pick-view').click();
     await expect(row).toHaveAttribute('aria-current', 'true');
     await expect(b.getByTestId('pick-preview')).toContainText(
       (await row.locator('b').textContent())!,

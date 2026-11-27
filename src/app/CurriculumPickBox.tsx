@@ -8,6 +8,7 @@ import type { LessonHead } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
 import { Badge } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
+import { KindCover } from './resourceActions';
 
 export interface LessonHistory {
   /** Lesson đã tick "Đã dạy xong" ở một buổi nào đó. */
@@ -104,6 +105,9 @@ export function CurriculumPickBox({
             </span>
             <span className="acc-muted"> · chỉ trỏ tới tài nguyên của lesson, không sao chép</span>
           </span>
+          <button type="button" className="ui-btn" onClick={onClose}>
+            Hủy
+          </button>
           <button
             type="button"
             className="ui-btn ui-btn--primary"
@@ -119,34 +123,36 @@ export function CurriculumPickBox({
       {branches && branches.length === 0 && (
         <p className="acc-muted">Lớp chưa được gán giáo trình. Vận hành gán ở Cài đặt lớp.</p>
       )}
-      {(branches?.length ?? 0) > 1 && (
-        <div className="ops-tabs" role="group" aria-label="Giáo trình đã gán cho lớp">
-          {branches!.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              className="ops-tab"
-              aria-pressed={b.id === bid}
-              aria-selected={b.id === bid}
-              onClick={() => {
-                setBid(b.id);
-                setChosen(null);
-              }}
-            >
-              {b.name}
-            </button>
-          ))}
-        </div>
-      )}
-      <input
-        className="ui-input"
-        type="search"
-        placeholder="Tìm lesson theo mã, tên, unit…"
-        aria-label="Tìm lesson"
-        data-testid="curriculum-box-search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <div className="pickc-top">
+        {(branches?.length ?? 0) > 1 && (
+          <div className="acc-tabs" role="group" aria-label="Giáo trình đã gán cho lớp">
+            {branches!.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                className="acc-tab"
+                aria-pressed={b.id === bid}
+                aria-selected={b.id === bid}
+                onClick={() => {
+                  setBid(b.id);
+                  setChosen(null);
+                }}
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <input
+          className="ui-input pickc-search"
+          type="search"
+          placeholder="Tìm lesson theo mã, tên, unit…"
+          aria-label="Tìm lesson"
+          data-testid="curriculum-box-search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </div>
       <ul className="pickbox__lessons" data-testid="curriculum-box-set">
         {shown.map((l) => {
           const st = lessonStatus(history, l.id);
@@ -175,12 +181,15 @@ export function CurriculumPickBox({
                     return (
                       <li key={r} className={i ? 'gt-row--sub' : undefined}>
                         <span className="pickbox__item">
-                          <span className="pickbox__item-name">{it?.title ?? 'Mục không còn'}</span>
-                          {it && <Badge>{KIND_NAME[it.kind]}</Badge>}
+                          {it && <KindCover kind={it.kind} />}
+                          <span className="pickc-row__text">
+                            <b>{it?.title ?? 'Mục không còn'}</b>
+                            {it && <span className="acc-muted">{KIND_NAME[it.kind]}</span>}
+                          </span>
                           {it && (
                             <button
                               type="button"
-                              className="acc-link"
+                              className="ui-btn ui-btn--line"
                               onClick={() =>
                                 it.kind === 'course' || it.kind === 'storyline'
                                   ? teach(it)

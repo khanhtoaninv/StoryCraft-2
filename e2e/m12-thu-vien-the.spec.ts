@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
+import { approvedLesson } from './m12UiKit';
 import { sessionsOn } from './m12Ux';
 
 const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
@@ -40,6 +41,28 @@ test('KB1b.2 Dùng cho buổi…: chọn buổi → mục hiện ở thẻ buổ
   const title = (await first.locator('.lib-card__title').textContent()) ?? '';
   await first.getByTestId('kho-use').click();
   await page.getByTestId('use-session').first().getByRole('button').click();
+  // Chờ ghi xong rồi mới rời trang (rời sớm thì lượt thêm bị bỏ dở).
+  await expect(page.getByText(/Đã gắn .* vào buổi/)).toBeVisible();
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
   await expect(page.getByTestId('session-items').first()).toContainText(title.trim());
+});
+
+test('bài app Hệ thống: giáo viên "Nhân bản về Của tôi", bản gốc không đổi', async ({ page }) => {
+  const owner = await freshSchool();
+  const s = await freshSchool();
+  const title = `Hệ thống ${Math.random().toString(36).slice(2, 8)}`;
+  const source = await approvedLesson(owner.teacher.email, title);
+  const hv = await as('hocvu@thu.local');
+  const copy = (await hv.post(`/lib/items/${source}/system-copy`, {})) as any;
+  await hv.post(`/lib/items/${copy.id}/share`, { shared: true });
+  await hv.dispose();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/kho');
+  await page.getByTestId('lib-search').fill(title);
+  const card = page.locator(`[data-testid="kho-item"][data-id="${copy.id}"]`);
+  await card.getByTestId('more').click();
+  await expect(page.getByTestId('lib-act-clone')).toHaveText('Nhân bản về Của tôi');
+  await page.getByTestId('lib-act-clone').click();
+  await expect(page).toHaveURL(/#\/c\//);
+  await expect(page).not.toHaveURL(new RegExp(copy.id));
 });
