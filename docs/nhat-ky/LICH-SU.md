@@ -30,6 +30,12 @@ Còn chờ đồng ý: hạ thanh phát và nút chuyển trang về cao 56; d�
 ### Đề nghị sửa đặc tả (chờ lệnh ghi)
 1. §11.7: chữ trong khung Audio dùng mật độ Gọn như trang tài liệu; hai nửa bằng nhau; một màn thì khung rộng đủ hai nửa, nội dung ở cột giữa rộng bằng một nửa.
 
+**Bổ sung (27/11/2026, người dùng):**
+- Câu hỏi quiz đánh số `Q1`, `Q2`… trong khung chữ nhật đặc nền; màu nền = màu chữ tên bài.
+- Mọi nút menu chỉ còn icon, kể cả Chậm | Vừa | Nhanh; đưa chuột vào hiện tên chức năng.
+
+Đề nghị kèm (chờ đồng ý): bỏ chữ "Câu x/y" (đã có số Q); icon tốc độ rùa / người đi bộ / thỏ; A− A A+ giữ ký hiệu chữ; màn cảm ứng không rê chuột được thì nhấn giữ để hiện tên. Sửa §11.7: tốc độ "nhãn chỉ gồm chữ" thành icon có tên khi rê.
+
 ## Chạy test mức 2 cho 0.12.63 (phiên 51, 27/11/2026; lệnh "chạy nền test mức 2"; kho sạch)
 
 - Đơn vị 836/836. Máy chủ: lần đầu 159 đạt, 8 chưa chạy (`m12-chuyen`: `wrangler dev` dừng khi khởi động); chạy lại tệp đó đạt 8/8.
