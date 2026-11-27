@@ -17,6 +17,8 @@ export interface LibEntry extends LinkInfo {
   title: string;
   ownerId: string;
   visibility: Visibility;
+  /** Ảnh bìa tải lên của Video. */
+  coverUrl?: string;
 }
 
 export const isManagerMe = (me: Me | null) => !!me && (me.user.academic || me.user.sysAdmin);

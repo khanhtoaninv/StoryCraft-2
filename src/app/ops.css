@@ -754,6 +754,14 @@ a.acc-sumcard:hover {
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
 }
+.kho-card__cover--image {
+  overflow: hidden;
+}
+.kho-card__cover--image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .kho-card__title {
   font-size: 15px;
 }

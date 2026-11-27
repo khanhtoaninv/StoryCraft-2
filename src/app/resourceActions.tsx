@@ -95,7 +95,14 @@ const KIND_PATH: Record<ItemKind, string> = {
 };
 
 /** Ảnh đại diện theo loại (không để ô xám trống). */
-export function KindCover({ kind }: { kind: ItemKind }) {
+export function KindCover({ kind, image }: { kind: ItemKind; image?: string }) {
+  // Video có ảnh bìa tải lên thì thẻ hiện ảnh đó.
+  if (image)
+    return (
+      <span className="kho-card__cover kho-card__cover--image" data-kind={kind}>
+        <img src={image} alt="" loading="lazy" data-testid="kho-cover" />
+      </span>
+    );
   return (
     <span className="kho-card__cover" data-kind={kind}>
       <svg

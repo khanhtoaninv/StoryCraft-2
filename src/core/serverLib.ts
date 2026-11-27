@@ -117,6 +117,8 @@ export interface SetInfo {
 /** Một mục của thư viện chung (đã chia sẻ, bản mới nhất của dòng bài). */
 export interface KhoItem extends LinkInfo {
   kind: ItemKind;
+  /** Ảnh bìa tải lên của Video. */
+  coverUrl?: string;
   id: string;
   title: string;
   rev: number;
@@ -180,6 +182,8 @@ export interface MyItem extends LinkInfo {
   pendingPublic?: boolean;
   size?: number;
   url?: string | null;
+  /** Ảnh bìa tải lên của Video. */
+  coverUrl?: string;
 }
 
 /** Trang Kiểm duyệt: bài trình duyệt, tài nguyên mới, tài nguyên bị từ chối. */

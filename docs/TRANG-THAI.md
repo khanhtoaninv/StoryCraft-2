@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.69` (phiên 51, 27/11/2026): **mức 3** (27/11): đơn vị 839/839, máy chủ 167/167, trình duyệt 723 đạt / 20 đỏ / 3 bỏ qua / 4 không chạy; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.70` (phiên 51, 27/11/2026): **mức 3** (27/11): đơn vị 839/839, máy chủ 167/167, trình duyệt 723 đạt / 20 đỏ / 3 bỏ qua / 4 không chạy; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.62`; chờ sửa lỗi test, kiểm tay, duyệt mốc.
 
 - `0.12.62` (SPEC 3.4, `KE-HOACH-SAU-KIEM-TAY-AUDIO.md`, cả bốn đợt): hộp giữa màn + "Sửa" tài nguyên; khung Audio mới, che chữ `[ ]`; khóa OpenAI ở Admin (`sys/0015`, gỡ `@anthropic-ai/sdk`: nên `npm install`); theme chung ở Admin.

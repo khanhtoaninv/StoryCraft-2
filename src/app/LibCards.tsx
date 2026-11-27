@@ -161,7 +161,7 @@ export function LibCardBox({
         data-testid="kho-open"
         onClick={onOpen}
       >
-        <KindCover kind={item.kind} />
+        <KindCover kind={item.kind} image={item.coverUrl} />
       </button>
       <div className="lib-card__text">
         <button type="button" className="lib-card__title" onClick={onOpen}>

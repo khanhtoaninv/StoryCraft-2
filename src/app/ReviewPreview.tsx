@@ -17,6 +17,7 @@ export function openPreview(item: MyItem) {
 export function MediaFrame({
   kind,
   title,
+  cover,
   frame,
   fileUrl,
   url,
@@ -28,6 +29,8 @@ export function MediaFrame({
   fileUrl?: string | null;
   url?: string | null;
   loading?: boolean;
+  /** Ảnh bìa tải lên của Video. */
+  cover?: string;
 }) {
   const src = frame ?? (kind === 'pdf' ? fileUrl : null);
   return (
@@ -37,7 +40,7 @@ export function MediaFrame({
       ) : kind === 'image' && fileUrl ? (
         <img className="pv-fill pv-fill--fit" src={fileUrl} alt={title} />
       ) : kind === 'video' && fileUrl ? (
-        <video className="pv-fill pv-fill--fit" src={fileUrl} controls />
+        <video className="pv-fill pv-fill--fit" src={fileUrl} poster={cover} controls />
       ) : (
         <div className="pv-center">
           <KindCover kind={kind} />
@@ -87,6 +90,7 @@ export function ReviewPreview({
         title={item.title}
         frame={framed ? `${location.pathname}#/${hash}/${encodeURIComponent(item.id)}` : undefined}
         fileUrl={info?.fileUrl}
+        cover={info?.coverUrl}
         url={info?.url}
         loading={loading}
       />

@@ -192,6 +192,17 @@ export async function namesOf(c: Ctx, ids: (string | null | undefined)[]) {
   return out;
 }
 
+/** Ảnh bìa tải lên của mục Video, để hiện trên thẻ Thư viện (SPEC §11.7); không có thì không gửi khóa. */
+export function coverOf(r: ItemRow): { coverUrl?: string } {
+  if (r.kind !== 'video' || !r.interactive?.includes('"cover":')) return {};
+  const hash = readVideo(r.interactive).cover?.hash;
+  return hash
+    ? {
+        coverUrl: `/api/v1/lib/items/${encodeURIComponent(r.id)}/image?v=${hash.slice(0, 12)}`,
+      }
+    : {};
+}
+
 /** Dòng cho danh sách "Của tôi" (kiểu `CourseMeta` của app, thêm trạng thái thư viện). */
 export const itemMeta = (r: ItemRow, names: Map<string, string>) => ({
   id: r.id,
@@ -208,6 +219,7 @@ export const itemMeta = (r: ItemRow, names: Map<string, string>) => ({
   ownerName: names.get(r.owner_id) ?? '',
   visibility: r.visibility,
   pendingPublic: !!r.pending_public,
+  ...coverOf(r),
   ...(r.deleted_at !== null ? { deletedAt: r.deleted_at } : {}),
 });
 
@@ -860,6 +872,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       visibility: r.visibility,
       libStatus: r.status,
       lessons: usedIn.get(r.origin_id) ?? 0,
+      ...coverOf(r),
     }));
     return withLinks(c, rows, list);
   },

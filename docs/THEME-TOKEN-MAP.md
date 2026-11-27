@@ -50,6 +50,8 @@ Quy tắc:
 | Quiz Card, Quiz | Phản hồi | Chữ `quiz.okText`, `quiz.noText`, `quiz.failText`; màu `quiz.ok`, `quiz.no`; âm `quiz.soundCorrect`, `quiz.soundWrong`; pháo giấy dùng màu theme |
 | Icon Note, khung Note, Script | Khung, chữ | `color.card`, `color.ink`, `color.line`, `radius.card`, `text.S` / `text.M`, `font.heading`, `font.body` |
 | Khung nổi (Video, ảnh phóng to) | Nền tối, nút | `color.overlay`; nút điều khiển theo `color.card` / `color.ink` |
+| Video trong khung tương tác | Phụ đề CC | `caption.text`, `caption.edge` (viền, bóng), `caption.mark` (nền chữ đang đọc); vắng mặt thì trắng, đen, vàng |
+| Video trong khung tương tác | Nền tối ở mốc, popup, icon số | `color.overlay`, `color.primary`, `color.onPrimary`, `color.card` |
 | Layer Bài học | Menu trái, menu phải, ✕, menu Task | `lesson.menuBg`, `lesson.menuText`, `lesson.menuActiveBg`, `lesson.menuActiveText`; chữ `font.body`, `weight.button`, `text.M` |
 | Layer Bài học | Khung nội dung | `lesson.frameBg`, `lesson.frameRadius`, `lesson.framePad`; viền `border.thick`, `color.line` |
 | Layer Bài học | Focus, họa tiết nền | `lesson.focusDim`, `color.overlay`; `lesson.decor`, `lesson.decorOpacity` |

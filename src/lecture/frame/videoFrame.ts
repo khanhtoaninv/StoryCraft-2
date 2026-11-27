@@ -356,7 +356,8 @@ export function tickVideo(
 
 function commands(layer: Layer, s: VideoState, narrow: boolean): FrameCommand[] {
   const f = facts(layer.objects, s, narrow);
-  const textOff = !f.script && !f.quiz && s.pop === null;
+  // Quiz trên video chỉ hiện trong popup (che menu) nên chỉnh cỡ chữ trước.
+  const textOff = !f.script && !f.quiz && !(f.mode === 'cue' && f.hasQuiz);
   const show = (c: Omit<FrameCommand, 'group'>): FrameCommand => ({ ...c, group: 'show' });
   const zoom: FrameCommand[] = [
     {

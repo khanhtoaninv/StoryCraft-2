@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.70: Video đợt 2 và 3, khung dạy (phiên 52, 28/11/2026)
+
+- Phần lớn khung dạy đã dựng cùng đợt 0 (Quiz riêng, Quiz trên video, CC, phóng to, mốc, popup); đợt này thêm: ảnh bìa tải lên hiện trên thẻ Thư viện và khung xem trước (điểm chốt 2), A− A+ dùng được ở Quiz trên video, token `caption.*` ghi vào `THEME-TOKEN-MAP.md`. Gộp hai đợt một phiên bản vì đợt 3 không còn thay đổi riêng.
+- Tự quyết: (1) số trên mốc đánh theo các mốc đang hiện (mốc chưa có câu không chiếm số); (2) popup rộng bằng một nửa Chung màn, câu trước / sau dùng nút sẵn của Quiz Card; (3) bấm số mốc trên thanh phát vẫn mở mốc khi "Dừng ở mốc" tắt; (4) video đã hết thì "Tiếp tục" không phát lại từ đầu; (5) thanh thời gian chưa kéo được trước lần phát đầu (như Audio).
+
+- 28/11/2026 (phiên 52) · `0.12.70`: Video đợt 2–3, khung dạy; chưa test.
+
 ## Đợt 0.12.69: Video đợt 1, dữ liệu và máy chủ (phiên 52, 28/11/2026)
 
 - Máy chủ: phần tương tác nhận cả Video (đọc, lưu, ảnh bìa, gợi ý câu, đổi tệp thì bỏ); đường mới `POST /lib/items/:iid/transcribe` nhận một đoạn tiếng, quyền như sửa mục, không lưu.
