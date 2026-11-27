@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import type { KhoItem, LibApi } from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { ContentPicker, type PickEntry } from './ContentPicker';
-import { guard } from './resourceActions';
 
 type Tab = 'system' | 'public';
 const TABS: { id: Tab; label: string }[] = [
@@ -32,6 +31,8 @@ export function LessonPicker({
   const [tab, setTab] = useState<Tab>('system');
   const [lists, setLists] = useState<Record<Tab, KhoItem[]> | null>(null);
   const [chosen, setChosen] = useState<KhoItem[]>([]);
+  /** Số set đang chờ tải thứ tự: chưa cho bấm thêm. */
+  const [sorting, setSorting] = useState(0);
   useEffect(() => {
     void Promise.all([lib.library('', '', { scope: 'system' }), lib.library()]).then(
       ([system, open]) =>
@@ -80,18 +81,27 @@ export function LessonPicker({
         ...c,
         ...list.filter((y) => !have.includes(originOf(y)) && !c.some((z) => z.id === y.id)),
       ]);
-    if (!kids.length) return take([x]);
-    // Mục con theo đúng thứ tự của set.
-    void guard(async () => {
-      const order = await lib.setOf(x.id).then(
-        (s) => s.children.map((k) => k.originId),
-        () => [] as string[],
-      );
-      take([
-        x,
-        ...[...kids].sort((a, b) => order.indexOf(originOf(a)) - order.indexOf(originOf(b))),
-      ]);
-    });
+    // Tick ngay cả cha lẫn con; thứ tự của set tải sau rồi xếp lại tại chỗ.
+    take([x, ...kids]);
+    if (kids.length < 2) return;
+    setSorting((n) => n + 1);
+    void lib
+      .setOf(x.id)
+      .then(
+        (s) => {
+          const order = s.children.map((k) => k.originId);
+          const ids = new Set(kids.map((k) => k.id));
+          setChosen((c) => {
+            const sorted = c
+              .filter((y) => ids.has(y.id))
+              .sort((a, b) => order.indexOf(originOf(a)) - order.indexOf(originOf(b)));
+            let i = 0;
+            return c.map((y) => (ids.has(y.id) ? sorted[i++]! : y));
+          });
+        },
+        () => {}, // không tải được thì giữ thứ tự đang có
+      )
+      .finally(() => setSorting((n) => n - 1));
   };
 
   const add = () => {
@@ -131,6 +141,7 @@ export function LessonPicker({
         </>
       }
       addTest="pick-add"
+      busy={sorting > 0}
       onAdd={add}
       onClose={onClose}
     />

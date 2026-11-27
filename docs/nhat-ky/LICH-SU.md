@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.58: ô tick mục cha ở hộp chọn của Học vụ (phiên 50, 27/11/2026; lệnh "Code sửa lỗi")
+
+- `LessonPicker`: tick mục cha thì cha và mục con được tick ngay; thứ tự của set tải sau rồi xếp lại tại chỗ. Trong lúc chờ, nút "Thêm" khóa.
+- Đã chạy: `tsc -b`, eslint, prettier tệp sửa, `vite build`. **Chưa chạy test** (ca `m12-hop-chon` của Học vụ chưa chạy lại).
+
+### Tự quyết (chờ duyệt)
+1. Khóa nút "Thêm" trong lúc tải thứ tự set, để không thêm vào lesson sai thứ tự; tải lỗi thì giữ thứ tự đang có.
+
+- 27/11/2026 (phiên 50) `0.12.58` · tick mục cha đổi ngay ở hộp chọn của Học vụ; chưa chạy test.
+
 ## Test mức 2 của 0.12.57 (phiên 50, 27/11/2026; lệnh "gộp main, sửa đặc tả và sau đó chạy test 2"; không đổi mã)
 
 - Đơn vị 815/815. Máy chủ 152/152.
