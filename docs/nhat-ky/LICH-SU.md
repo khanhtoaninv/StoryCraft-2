@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: khung ảnh Fit ngang và dạng câu Quiz của Audio (phiên 51, 27/11/2026; chưa chốt, chưa code)
+
+1. Khung ảnh. Người dùng: cài đặt Fit ngang thì khi dạy cũng phải Fit ngang, Normal cũng vậy. Đã xem mục "Hello Puppy" (ảnh vuông 1254, `wide`, phóng 159 %, có script): màn sửa xem trước khung 908 × 400, còn màn dạy khi chưa bật Script vẽ khung 908 × 818 nên cắt khác hẳn. Do thiết kế `0.12.65` (cao tối đa 400 chỉ khi có script đang hiện). Hướng: một tỉ lệ khung 908 : 400 ở mọi nơi; khi chỉ có ảnh thì (A) giữ 908 × 400 ở giữa, hoặc (B, đề nghị) phóng đều tới đủ bề ngang 1840 × 811.
+2. Quiz. Thêm "Dạng câu": Chọn một (ô tròn) / Chọn nhiều (ô vuông) cạnh Số câu, Độ khó. Hiểu: áp cho câu AI tạo, đổi được từng câu ở màn sửa, thể hiện cả ở màn sửa lẫn khi dạy. Đề nghị: ô tròn / vuông thay vòng tròn quanh chữ A–D (giữ chữ); AI tạo 2–3 đáp án đúng; chấm theo "Chọn nhiều" sẵn có của Quiz Card. Cần sửa §11.7 (đang ghi một đáp án đúng).
+
 ## Đợt 0.12.66: "Đang dùng ở" nhanh hơn (phiên 51, 27/11/2026; lệnh "code")
 
 - Chậm do mỗi lần hỏi phải đánh thức kho của **mọi** trường (đo: khoảng 80–170 ms mỗi trường chưa chạy sẵn).
