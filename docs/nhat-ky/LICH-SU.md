@@ -18,7 +18,8 @@ Cách hiểu đã nêu (chờ xác nhận):
 **Bổ sung (người dùng):** "Fit ngang" = ảnh rộng bằng khung script; yêu cầu rà kỹ vì khung Audio có mấy khung script.
 
 Rà `layoutAudio`, `ScriptObjView` (khung 1920): thẻ script một màn rộng 1840 (cao 514 khi có ảnh, 818 khi không); cột chữ ảo giữa thẻ đó; thẻ script hai màn 908. "Script nổi" của bài thường không dùng ở khung này. Màn hẹp dùng như một màn.
-Đề xuất: Fit ngang rộng 908 ở cả hai chế độ (và khi chỉ hiện ảnh), cao tối đa 400 khi có script. Chờ chốt 908 hay 1840.
+Đề xuất: Fit ngang rộng 908 ở cả hai chế độ (và khi chỉ hiện ảnh), cao tối đa 400 khi có script.
+**Chốt:** người dùng để tôi quyết ("Tùy bạn quyết"): Fit ngang rộng **908**, cao tối đa 400 khi có script; ảnh phóng to che cả header và thanh phát, âm chạy tiếp. Chờ lệnh "code".
 Lỗi của `0.12.64` thấy khi rà: cột một màn không trừ đệm thẻ nên chữ script rộng hơn hai màn 40 px (884 so 844), quiz cũng rộng hơn (908 so khoảng 857). Sửa khi code.
 - Phóng to: hiện trọn ảnh (không cắt), che toàn khung gồm cả thanh phát; âm đang phát chạy tiếp; ✕ hoặc Esc để quay lại.
 
