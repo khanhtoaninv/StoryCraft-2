@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: khung ảnh của Audio (phiên 51, 27/11/2026; chưa chốt, chưa code)
+
+Người dùng yêu cầu:
+1. Ở cài đặt nội dung, mục ảnh có thêm kiểu "Normal" và "Fit ngang", và cho chỉnh khung ảnh ngay trong app.
+2. Khi trình chiếu, bấm ảnh thì phóng to ra toàn khung tương tác, che cả header; bấm nút ✕ để quay lại.
+
+Cách hiểu đã nêu (chờ xác nhận):
+- "Cài đặt nội dung" = màn Sửa Audio, mục Ảnh.
+- Normal = như hiện nay (ảnh nguyên vẹn, thu nhỏ, giữa khung). Fit ngang = ảnh rộng hết bề ngang khung, phần thừa theo chiều cao bị che.
+- Chỉnh khung ảnh: đổi chiều cao khung, kéo và phóng ảnh để chọn phần hiện, có xem trước; tệp gốc giữ nguyên; lưu bằng nút "Lưu".
+- Phóng to: hiện trọn ảnh (không cắt), che toàn khung gồm cả thanh phát; âm đang phát chạy tiếp; ✕ hoặc Esc để quay lại.
+
 ## Đợt 0.12.64: chỉnh khung Audio và màn sửa (phiên 51, 27/11/2026; lệnh "ok, code toàn bộ")
 
 - Khung Audio: mật độ Gọn (`layer.density` của course tạm; đo trên trình duyệt thử đúng bảng: 35 / 28 / 26 / 24); hai nửa 908, một màn rộng 1840 với cột nội dung 908; thanh phát, tốc độ, chuyển trang cao 56; menu và tốc độ chỉ icon, tên hiện khi rê / bàn phím / nhấn giữ (`frame/tip.tsx`, `frame/holdTip.ts`); nhãn Q1, Q2…, bỏ "Câu x/y" và nút làm lại trong quiz; "Hiện đáp án" icon bóng đèn; "Nghe lại từ đầu" icon mới.
