@@ -2033,14 +2033,99 @@ div.lt-lesson__title {
 .lt-track__speeds {
   flex: none;
   display: flex;
-  overflow: hidden;
 }
 .lt-track__speed {
   height: 100%;
+}
+.lt-track__speed:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.lt-track__speed:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.lt-track__icon,
+.lt-framemenu__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lt-track__icon > svg,
+.lt-framemenu__face > svg {
+  width: 100%;
+  height: 100%;
+}
+/* Tên của nút chỉ có icon. */
+.lt-tipped {
+  position: relative;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.lt-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.5em);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: none;
   white-space: nowrap;
+  font-weight: 400;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.lt-track .lt-tip {
+  top: auto;
+  bottom: calc(100% + 0.5em);
+}
+.lt-framemenu__group:last-child .lt-framemenu__btn:last-child .lt-tip,
+.lt-track__speed:last-child .lt-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.lt-tipped[data-tip] > .lt-tip,
+.lt-tipped:focus-visible > .lt-tip {
+  display: block;
+}
+@media (hover: hover) {
+  .lt-tipped:hover > .lt-tip {
+    display: block;
+  }
 }
 .lt-track__speed + .lt-track__speed {
   border-left: 2px solid;
+}
+/* Quiz trong khung Audio: nội dung ở cột giữa rộng bằng một nửa khung (908 / 1840 ở khung 1920); cỡ chữ theo
+   vai trò: câu hỏi Tiêu đề 3, đáp án Thân, A–D, số câu, điểm và nút theo Nhãn. */
+[data-oid='au_quiz'] :is(.lq-head, .lq-main, .lq-foot) {
+  padding-inline: max(var(--lc-pad), calc((100% - 908px) / 2));
+}
+[data-oid='au_quiz'] .lq-prompt {
+  align-items: flex-start;
+}
+[data-oid='au_quiz'] .lq-prompt__text {
+  font-size: var(--ts-h3, 1.25em);
+  line-height: var(--tl-h3, 1.28);
+  font-weight: var(--tw-h3, 600);
+}
+[data-oid='au_quiz'] .lq-qtag {
+  flex: none;
+  font-size: var(--ts-label, 0.93em);
+  font-weight: var(--tw-label, 600);
+  line-height: var(--tl-label, 1.25);
+  /* Giữa dòng đầu của câu hỏi. */
+  margin-top: 0.2em;
+  padding: 0.1em 0.45em;
+  border-radius: 0.3em;
+  background: var(--lc-ink);
+  color: var(--lc-fill);
+  font-variant-numeric: tabular-nums;
+}
+[data-oid='au_quiz'] .lq-opt {
+  font-weight: var(--tw-body, 400);
+  line-height: var(--tl-body, 1.4);
+}
+[data-oid='au_quiz'] :is(.lq-opt__key, .lq-score, .lq-btn) {
+  font-weight: var(--tw-label, 600);
 }
 /* Chữ che trong script: ô rộng đúng bằng chữ, chữ bên trong không vẽ. */
 .lt-mask {
@@ -2089,16 +2174,21 @@ div.lt-lesson__title {
 }
 .lt-framemenu__group {
   display: flex;
-  overflow: hidden;
+}
+.lt-framemenu__btn:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.lt-framemenu__btn:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.lt-framemenu__btn:only-child {
+  border-radius: 999px;
 }
 .lt-framemenu__btn {
   white-space: nowrap;
 }
 .lt-framemenu__btn + .lt-framemenu__btn {
   border-left: 2px solid;
-}
-.lt-framemenu__icon {
-  display: inline-flex;
 }
 .lt-frameempty {
   position: absolute;
@@ -2125,7 +2215,16 @@ div.lt-lesson__title {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Chỉ mờ mặt nút: tên vẫn đọc được. */
 .lt-framemenu__btn:disabled {
-  opacity: 0.35;
+  opacity: 1;
   cursor: default;
+}
+.lt-framemenu__btn:disabled > .lt-framemenu__face {
+  opacity: 0.35;
+}
+
+/* Thanh phát nằm trên thân khung: tên của nút tốc độ không bị khối quiz che. */
+.lt-slide [data-oid='au_bar'] {
+  z-index: 4;
 }

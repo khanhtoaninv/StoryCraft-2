@@ -308,7 +308,7 @@ export function AudioEditor({
   const idle = busy === null;
 
   return (
-    <Card title="Tệp âm, ảnh, script, quiz" testId="audio-editor">
+    <Card title="Tệp âm, ảnh, script, quiz" testId="audio-editor" className="aud-editor">
       <p className="acc-muted">
         Ảnh, script, quiz đều tùy chọn. Khi dạy, giáo viên bật script, quiz ở menu của khung.
       </p>

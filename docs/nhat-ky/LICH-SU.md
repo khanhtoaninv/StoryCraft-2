@@ -2,7 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Thảo luận: chỉnh Audio tương tác sau kiểm tay (phiên 51, 27/11/2026; chưa chốt, chưa code)
+## Đợt 0.12.64: chỉnh khung Audio và màn sửa (phiên 51, 27/11/2026; lệnh "ok, code toàn bộ")
+
+- Khung Audio: mật độ Gọn (`layer.density` của course tạm; đo trên trình duyệt thử đúng bảng: 35 / 28 / 26 / 24); hai nửa 908, một màn rộng 1840 với cột nội dung 908; thanh phát, tốc độ, chuyển trang cao 56; menu và tốc độ chỉ icon, tên hiện khi rê / bàn phím / nhấn giữ (`frame/tip.tsx`, `frame/holdTip.ts`); nhãn Q1, Q2…, bỏ "Câu x/y" và nút làm lại trong quiz; "Hiện đáp án" icon bóng đèn; "Nghe lại từ đầu" icon mới.
+- Màn sửa: gạch ngang giữa các mục, gọn khoảng trống; đang lưu thì khóa phần nhập tới khi đọc lại xong (sửa lỗi mất thay đổi); ca `m12-audio` chờ lưu xong.
+- SPEC §11.7 sửa theo đề nghị đã duyệt (bản 3.5).
+- **Không làm "dời nút ✕":** trong mã của app không có nút ✕ nào trên header khung Audio. Đoán ✕ trong ảnh là nút thoát toàn màn hình do trình duyệt tự hiện khi chuột lên mép trên; app không dời được. Chờ người dùng xác nhận.
+- Đã chạy: `tsc -b`, eslint các tệp sửa (0 lỗi), `npm run build`, chụp hình trên máy chủ thử. **Chưa chạy test** (đã sửa ca `m12-audio` và `audioFrame.test.ts`, chưa chạy).
+
+### Tự quyết (chờ duyệt)
+1. Tên khi rê chuột dùng khung chữ riêng theo theme (hiện ngay, dùng được khi nhấn giữ), không dùng chú thích sẵn của trình duyệt. Nút đang mờ thì rê chuột vẫn hiện tên; nhấn giữ nút mờ chưa chắc hiện.
+2. Chữ trên nhãn Q lấy màu nền thẻ của theme (trắng ở theme mặc định).
+
+- 27/11/2026 (phiên 51) `0.12.64` · khung Audio và màn sửa sau kiểm tay; chưa chạy test.
+
+## Thảo luận: chỉnh Audio tương tác sau kiểm tay (phiên 51, 27/11/2026; đã code ở `0.12.64`)
 
 Người dùng yêu cầu:
 1. Màn sửa: đường gạch ngang phân mục Tệp âm / Ảnh / Script / Quiz; thu gọn khoảng trống.

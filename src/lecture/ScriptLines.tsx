@@ -33,6 +33,7 @@ export function ScriptLines({
   t,
   fontSize,
   padding,
+  lineHeight = 1.5,
   onJump,
   mask,
   testId = 'script-body',
@@ -44,6 +45,7 @@ export function ScriptLines({
   t: number | null;
   fontSize: number;
   padding: string;
+  lineHeight?: number;
   /** Bấm một dòng có thời gian; vắng mặt thì không bấm được. */
   onJump?: (t: number) => void;
   /** Vắng mặt: khối tự giữ (mở lên là đang che). */
@@ -101,7 +103,7 @@ export function ScriptLines({
     const dim = cur >= 0 && !on;
     return {
       fontSize,
-      lineHeight: 1.5,
+      lineHeight,
       margin: `0 0 ${sp.sm * u}px`,
       padding: `${sp.xs * u}px ${sp.sm * u}px`,
       borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.4,

@@ -85,6 +85,8 @@ async function upload(page: Page, email: string) {
 /** Lưu màn sửa và chờ ghi xong. */
 async function save(page: Page) {
   await page.getByTestId('edit-save').click();
+  // Nút mờ cả khi đang lưu: chờ nhãn về "Lưu" (màn đã đọc lại bản vừa lưu).
+  await expect(page.getByTestId('edit-save')).toHaveText('Lưu');
   await expect(page.getByTestId('edit-save')).toBeDisabled();
 }
 
@@ -131,7 +133,11 @@ test('tải tệp âm là dạy được ngay: chỉ thanh phát, lệnh chưa d
   await expect(page.getByTestId('frame-line')).toBeVisible();
   await expect(page.getByTestId('frame-empty')).toBeVisible();
   await expect(page.getByTestId('track-clock')).toHaveText('0:00 / 0:20');
-  await expect(page.getByTestId('track-speed-0.8')).toHaveText('Chậm');
+  // Nút menu chỉ có icon; tên hiện khi rê chuột.
+  await expect(page.getByTestId('track-speed-0.8')).toHaveAccessibleName('Chậm (0,8×)');
+  await expect(page.getByTestId('frame-script').locator('.lt-tip')).toBeHidden();
+  await page.getByTestId('track-speed-0.8').hover();
+  await expect(page.getByTestId('track-speed-0.8').locator('.lt-tip')).toBeVisible();
   await disabled(page, 'mask');
   for (const c of ['script', 'quiz', 'split', 'reveal', 'retry', 'bigger']) await disabled(page, c);
   await page.getByTestId('track-play').click();
@@ -201,6 +207,8 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await page.getByTestId('frame-quiz').click();
   await expect(page.getByTestId('play-count')).toHaveText('2 / 2');
   await expect(page.locator('.lq-q')).toHaveCount(2);
+  await expect(page.getByTestId('quiz-qtag')).toHaveText(['Q1', 'Q2']);
+  await expect(page.locator('.lq-num, .lq-icon')).toHaveCount(0);
   await page.locator('.lq-opt', { hasText: 'Đáp án 2' }).click();
   await page.getByTestId('frame-split').click();
   await expect(page.getByTestId('script-box')).toBeVisible();

@@ -1517,6 +1517,8 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   });
   const mode = quiz.feedback?.mode ?? 'bar';
 
+  /** Quiz trong khung tương tác (SPEC §11.7): số câu dạng Q1, Q2…; "Làm lại" nằm ở menu khung. */
+  const inFrame = !!env.obj.config?.inFrame;
   const block = ({ q, i }: { q: Question; i: number }) => {
     const qs = run.qs[q.id];
     return (
@@ -1539,6 +1541,11 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
         )}
         {(show('q') || show('aud')) && (
           <div className="lc-row lq-prompt">
+            {inFrame && (
+              <span className="lq-qtag" data-testid="quiz-qtag">
+                Q{i + 1}
+              </span>
+            )}
             {show('aud') && (
               <CardSound
                 env={env}
@@ -1652,7 +1659,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
                 : ''}
             </span>
           )}
-          {live && (
+          {live && !inFrame && (
             <button
               type="button"
               className="lq-icon"

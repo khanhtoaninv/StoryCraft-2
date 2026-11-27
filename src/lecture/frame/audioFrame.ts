@@ -34,7 +34,7 @@ const quizData = (questions: AudioQuestion[]): QuizData => ({
   preset: 'choice-abcd',
   parts: {
     chip: false,
-    num: true,
+    num: false,
     score: true,
     prog: false,
     q: true,
@@ -114,8 +114,11 @@ export function audioCourse(src: AudioSource, theme: Theme): Course {
     objects.push(
       box(AUDIO_IDS.quiz, 'quizCard', 'Quiz', {
         quiz: quizData(data.quiz) as unknown as Record<string, unknown>,
+        // Trong khung: số câu dạng Q1, Q2…; "Làm lại" chỉ ở menu khung.
+        config: { inFrame: true },
       }),
     );
+  slide.layers[0].density = AUDIO_DENSITY;
   slide.layers[0].objects = layoutAudio(course, objects, INITIAL, false, true);
   return course;
 }
@@ -169,14 +172,20 @@ function facts(objs: Obj[], s: AudioState, narrow: boolean) {
 type Rect = { x: number; y: number; w: number; h: number };
 const W = 1920;
 const M = 40;
+/** Mật độ chữ của khung (Gọn, SPEC §11.7). */
+export const AUDIO_DENSITY = 'compact';
 /** Đường kẻ dưới header (tên và menu của khung). */
 export const HEAD_LINE = 118;
 const TOP = HEAD_LINE + 24;
-export const BAR_H = 80;
+/** Hàng chân cao bằng viên ở menu. */
+export const BAR_H = 56;
 export const BAR_Y = 1080 - M - BAR_H;
 /** Chỗ của cụm chuyển trang ở bên phải hàng chân. */
 export const PAGER_W = 220;
 const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
+/** Khe giữa hai nửa ở Chung màn; mỗi nửa rộng `HALF_W`. */
+const GAP = 24;
+export const HALF_W = (AREA.w - GAP) / 2;
 /** Chiều cao ảnh khi đứng trên script. */
 const PIC_H = 280;
 
@@ -186,10 +195,6 @@ function contain(r: Rect, ratio: number): Rect {
   const h = w / ratio;
   return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h };
 }
-const centered = (r: Rect, max: number): Rect => {
-  const w = Math.min(r.w, max);
-  return { ...r, x: r.x + (r.w - w) / 2, w };
-};
 
 /**
  * Các đối tượng đang thấy với vị trí theo bố cục (hàm thuần). `keep`: giữ cả đối tượng đang ẩn (course tạm
@@ -222,10 +227,10 @@ export function layoutAudio(
     else if (f.script) at.set(AUDIO_IDS.script, r);
   };
   if (f.split) {
-    listen({ ...AREA, w: 900 });
-    at.set(AUDIO_IDS.quiz, { ...AREA, x: AREA.x + 924, w: AREA.w - 924 });
-  } else if (quizPage) at.set(AUDIO_IDS.quiz, centered(AREA, 1400));
-  else listen(f.image && !f.script ? AREA : centered(AREA, 1500));
+    listen({ ...AREA, w: HALF_W });
+    at.set(AUDIO_IDS.quiz, { ...AREA, x: AREA.x + HALF_W + GAP, w: HALF_W });
+  } else if (quizPage) at.set(AUDIO_IDS.quiz, AREA);
+  else listen(AREA);
   return objs.flatMap((o) => {
     const r = at.get(o.id);
     if (!r) return keep ? [o] : [];
@@ -312,7 +317,7 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
     {
       id: 'reveal',
       label: 'Hiện đáp án',
-      icon: 'check',
+      icon: 'bulb',
       group: 'task',
       active: s.reveal,
       disabled: !f.quiz,

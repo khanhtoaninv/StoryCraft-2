@@ -167,6 +167,7 @@ function Form({
   const save = () =>
     void guard(async () => {
       setBusy('save');
+      let next: ItemInfo | null;
       try {
         const patch: Parameters<LibApi['patchItem']>[1] = {};
         if (changed('title')) patch.title = form.title.trim();
@@ -186,10 +187,11 @@ function Form({
           });
         if (changed('tags')) await lib.setTags(item.id, tagList(form.tags));
         toast('Đã lưu.');
+        // Giữ khóa tới khi đọc lại xong (màn dựng lại bản nháp theo bản đã lưu).
+        next = await reload();
       } finally {
         setBusy(null);
       }
-      const next = await reload();
       if (!next) return;
       // Mục bị từ chối: chỉ hỏi chia sẻ lại khi nội dung đã đổi.
       if (next.rejected != null && !next.rejectedSame && next.visibility !== 'public')
@@ -232,71 +234,73 @@ function Form({
         <span>Sửa</span>
       </p>
       <div className="res-main edit-page" data-testid="resource-edit">
-        <Card title="Thông tin">
-          <div className="res-edit">
-            {field('title', 'Tên', 200)}
-            {kind === 'link' && field('url', 'Địa chỉ link')}
-            {kind !== 'audio' && (
-              <>
-                <label className="ops-field">
-                  <span className="ops-field__label">Mô tả ngắn</span>
-                  <textarea
-                    className="ui-input ops-note-input"
-                    maxLength={1000}
-                    value={form.description}
-                    data-testid="edit-description"
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+        <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
+          <Card title="Thông tin">
+            <div className="res-edit">
+              {field('title', 'Tên', 200)}
+              {kind === 'link' && field('url', 'Địa chỉ link')}
+              {kind !== 'audio' && (
+                <>
+                  <label className="ops-field">
+                    <span className="ops-field__label">Mô tả ngắn</span>
+                    <textarea
+                      className="ui-input ops-note-input"
+                      maxLength={1000}
+                      value={form.description}
+                      data-testid="edit-description"
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    />
+                  </label>
+                  {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
+                </>
+              )}
+            </div>
+          </Card>
+          {draft && audio ? (
+            <AudioEditor
+              lib={lib}
+              id={item.id}
+              view={audio}
+              draft={draft}
+              setDraft={(v) => setDraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
+            />
+          ) : (
+            kind !== 'link' &&
+            kind !== 'storyline' && (
+              <Card title="Tệp" testId="edit-file-card">
+                <ReviewPreview item={item} bare />
+                <p className="acc-row">
+                  {file && (
+                    <span>
+                      Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    disabled={busy !== null}
+                    data-testid="edit-replace"
+                    onClick={() => picker.current?.click()}
+                  >
+                    {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                  </button>
+                  <input
+                    ref={picker}
+                    type="file"
+                    hidden
+                    accept={ACCEPT[kind]}
+                    data-testid="edit-replace-file"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (f) replace(f);
+                    }}
                   />
-                </label>
-                {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
-              </>
-            )}
-          </div>
-        </Card>
-        {draft && audio ? (
-          <AudioEditor
-            lib={lib}
-            id={item.id}
-            view={audio}
-            draft={draft}
-            setDraft={(v) => setDraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
-          />
-        ) : (
-          kind !== 'link' &&
-          kind !== 'storyline' && (
-            <Card title="Tệp" testId="edit-file-card">
-              <ReviewPreview item={item} bare />
-              <p className="acc-row">
-                {file && (
-                  <span>
-                    Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  disabled={busy !== null}
-                  data-testid="edit-replace"
-                  onClick={() => picker.current?.click()}
-                >
-                  {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                </button>
-                <input
-                  ref={picker}
-                  type="file"
-                  hidden
-                  accept={ACCEPT[kind]}
-                  data-testid="edit-replace-file"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = '';
-                    if (f) replace(f);
-                  }}
-                />
-              </p>
-            </Card>
-          )
-        )}
+                </p>
+              </Card>
+            )
+          )}
+        </fieldset>
         {kind === 'storyline' && (
           <p className="acc-muted">
             Đổi gói Storyline: mục Hệ thống dùng "Tải gói mới thay thế…" ở Thư viện; mục khác tải

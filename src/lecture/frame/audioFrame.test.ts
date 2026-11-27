@@ -69,8 +69,12 @@ describe('course tạm của Audio', () => {
     s = AUDIO_FRAME.goPage(s, 0);
     expect(ids(view(layer, s))).toContain(AUDIO_IDS.script);
     expect(ids(view(layer, s))).not.toContain(AUDIO_IDS.quiz);
+    // Một màn: rộng bằng mép ngoài của hai nửa.
+    expect(box(view(layer, s), AUDIO_IDS.script)).toMatchObject({ x: 40, w: 1840 });
     s = run(layer, s, 'split');
     const l = view(layer, s);
+    expect(box(l, AUDIO_IDS.script).w).toBe(908);
+    expect(box(l, AUDIO_IDS.quiz)).toMatchObject({ x: 972, w: 908 });
     expect(box(l, AUDIO_IDS.quiz).x).toBeGreaterThan(
       box(l, AUDIO_IDS.script).x + box(l, AUDIO_IDS.script).w - 1,
     );

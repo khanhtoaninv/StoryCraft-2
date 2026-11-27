@@ -1,10 +1,12 @@
 // Phần khung quanh nội dung của tài nguyên tương tác (SPEC §11.7), theo theme bài giảng: header (tên và menu,
 // đường kẻ ngang), biểu tượng khi thân trống, cụm chuyển trang ở hàng chân.
 import type { Course } from '../../core/types';
-import { docSizes } from '../FloatView';
+import { DEFAULT_TYPE, roleSize, typeOf } from '../../core/typeScale';
 import { LectureIcon } from '../icons';
 import { colorOf, fontFamily, unit } from '../theme';
-import { BAR_H, BAR_Y, HEAD_LINE, PAGER_W } from './audioFrame';
+import { AUDIO_DENSITY, BAR_H, BAR_Y, HEAD_LINE, PAGER_W } from './audioFrame';
+import { longPress } from './holdTip';
+import { Tip } from './tip';
 import type { FrameCommand } from './types';
 
 export function FrameMenu({
@@ -25,6 +27,8 @@ export function FrameMenu({
 }) {
   const theme = course.theme;
   const u = unit(course.frame);
+  const type = typeOf(theme) ?? DEFAULT_TYPE;
+  const size = (role: 'h3' | 'label') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
   const line = colorOf(theme, 'line');
   const pill = {
     borderRadius: 999,
@@ -65,7 +69,11 @@ export function FrameMenu({
           className="lt-framehead__title"
           data-testid="frame-title"
           title={course.title}
-          style={{ fontSize: Math.min(docSizes(course).p * 1.25, 52 * u), fontWeight: 700 }}
+          style={{
+            fontSize: size('h3'),
+            fontWeight: type.roles.h3.w,
+            lineHeight: type.roles.h3.line,
+          }}
         >
           {course.title}
         </h1>
@@ -84,34 +92,36 @@ export function FrameMenu({
                   <button
                     key={c.id}
                     type="button"
-                    className="lt-btn lt-framemenu__btn"
+                    className="lt-btn lt-framemenu__btn lt-tipped"
+                    {...longPress}
                     data-testid={`frame-${c.id}`}
                     aria-pressed={c.active === undefined ? undefined : c.active}
-                    title={c.title ?? c.label}
                     aria-label={c.title ?? c.label}
                     disabled={c.disabled}
                     onClick={() => onRun(c.id)}
                     style={{
                       height: 56 * u,
                       minWidth: 56 * u,
-                      gap: 8 * u,
                       padding: `0 ${13 * u}px`,
                       borderColor: line,
-                      fontSize: 20 * u,
-                      fontWeight: 600,
+                      fontSize: size('label'),
+                      fontWeight: type.roles.label.w,
                       background: c.active ? colorOf(theme, 'primary') : 'transparent',
                       color: colorOf(theme, c.active ? 'onPrimary' : 'ink'),
                     }}
                   >
-                    {c.icon && (
+                    {/* Nút chỉ có icon (A− A A+ là ký hiệu chữ); tên hiện khi rê chuột / nhấn giữ. */}
+                    {c.icon ? (
                       <span
-                        className="lt-framemenu__icon"
-                        style={{ width: 22 * u, height: 22 * u }}
+                        className="lt-framemenu__face"
+                        style={{ width: 28 * u, height: 28 * u }}
                       >
                         <LectureIcon name={c.icon} />
                       </span>
+                    ) : (
+                      <span className="lt-framemenu__face">{c.label}</span>
                     )}
-                    {c.label}
+                    <Tip theme={theme} u={u} text={c.title ?? c.label} />
                   </button>
                 ))}
             </div>

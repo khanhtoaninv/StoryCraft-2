@@ -3010,3 +3010,26 @@ button.kho-card__open:focus-visible,
   padding: var(--ui-space-1) var(--ui-space-3);
   border-radius: var(--ui-radius-pill);
 }
+
+/* Màn sửa: gạch ngang giữa các mục Tệp âm / Ảnh / Script / Quiz, khoảng trống gọn (cách gạch 16). */
+.aud-editor p {
+  margin: 0;
+}
+.aud-editor > .acc-h3 {
+  margin: var(--ui-space-1) calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-1));
+  padding: var(--ui-space-4) var(--ui-space-4) 0;
+  border-top: 1px solid var(--ui-border);
+}
+.aud-editor > .aud-quiz:empty {
+  display: none;
+}
+/* Đang lưu thì khóa cả phần nhập: thay đổi lúc này sẽ mất khi màn đọc lại. */
+.edit-lock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

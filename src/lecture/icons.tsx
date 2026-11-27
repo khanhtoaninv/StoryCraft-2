@@ -102,6 +102,26 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   split: <path d="M3.500 5h17v14h-17zM12 5v14" />,
   list: <path d="M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01" />,
   single: <path d="M4 7h16v10H4zM8 12h8" />,
+  rewind: <path d="M6 5v14M18 5.500v13L9.500 12z" />,
+  // Tốc độ phát: rùa, người đi bộ, thỏ.
+  turtle: (
+    <>
+      <path d="M4 15.500a6.500 6.500 0 0 1 13 0zM6.500 15.500V18M14.500 15.500V18M4 15.500 2.500 16.500" />
+      <path d="M17 14h2.500a2 2 0 0 0 0-4H19a2 2 0 0 0-2 2zM19.500 12h.01" />
+    </>
+  ),
+  walk: (
+    <>
+      <circle cx="13" cy="4.500" r="1.700" />
+      <path d="m12.500 8-1.500 6 3 2.500 1 4.500M11 14l-2.500 6.500M12.500 8 9 10v3M12.500 8l2.500 3.500 3 1" />
+    </>
+  ),
+  rabbit: (
+    <>
+      <path d="M12.500 9C10 7 8.500 3.500 10 3s3.500 2.500 4 5.500M14.500 8.500c0-3 1.500-6 3-5.500s.5 4-1 6" />
+      <path d="M14 9a4 4 0 0 1 4 4c0 1.500-1.200 2.500-3 2.500 0 3-2 5-5 5H5.500c0-2 1-3 2.500-3.200C6 15 6.500 11.500 10 10.500c1.500-.5 2.800-1.500 4-1.500zM15.500 12h.01" />
+    </>
+  ),
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
@@ -139,6 +159,10 @@ const CONTROL_ICONS = new Set([
   'split',
   'list',
   'single',
+  'rewind',
+  'turtle',
+  'walk',
+  'rabbit',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

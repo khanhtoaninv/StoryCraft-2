@@ -1,8 +1,12 @@
 // Đối tượng `audioBar` (thanh phát kèm tốc độ) và `script` (khối script cố định) của một tệp âm (SPEC §11.7,
 // §12.4). Cả hai dùng chung bộ phát của trình dạy (một âm một lúc) qua `ctx.track`; khi soạn chỉ vẽ tĩnh.
 import { useEffect, useState } from 'react';
+import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
-import { docSizes } from './FloatView';
+import { HALF_W } from './frame/audioFrame';
+import { longPress } from './frame/holdTip';
+import { Tip } from './frame/tip';
+import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
 import { assetSrc, type ViewCtx } from './ObjectView';
 import { assetIdOf } from './script';
@@ -81,7 +85,8 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const frac = st && st.d > 0 ? Math.min(1, st.t / st.d) : 0;
   const playing = !!st && !st.paused;
   const size = CONTROL_PX * u;
-  const fs = Math.min(docSizes(ctx.course).p * 0.75, 30 * u);
+  const type = typeOf(theme) ?? DEFAULT_TYPE;
+  const fs = roleSize(type, 'aux', ctx.density ?? 1) * u;
   // Viên bo tròn, cùng kiểu với menu của khung.
   const pill = {
     background: colorOf(theme, 'card'),
@@ -103,7 +108,7 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       <div
         className="lt-track__pill"
         data-testid="track-pill"
-        style={{ ...pill, gap: sp.sm * u, padding: `0 ${sp.md * u}px 0 ${12 * u}px` }}
+        style={{ ...pill, gap: sp.sm * u, padding: `0 ${sp.md * u}px 0 0` }}
       >
         <ControlButton
           theme={theme}
@@ -116,7 +121,7 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         <ControlButton
           theme={theme}
           u={u}
-          icon="replay"
+          icon="rewind"
           label="Nghe lại từ đầu"
           plain
           onClick={() => track?.reset()}
@@ -143,9 +148,10 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           <button
             key={s.rate}
             type="button"
-            className="lt-btn lt-track__speed"
+            className="lt-btn lt-track__speed lt-tipped"
             aria-pressed={rate === s.rate}
-            title={`${s.name} (${s.label})`}
+            aria-label={`${s.name} (${s.label})`}
+            {...longPress}
             data-testid={`track-speed-${s.rate}`}
             onClick={() => {
               track?.setRate(s.rate);
@@ -157,11 +163,12 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
               background: rate === s.rate ? colorOf(theme, 'primary') : 'transparent',
               color: colorOf(theme, rate === s.rate ? 'onPrimary' : 'ink'),
               borderColor: colorOf(theme, 'line'),
-              fontSize: fs,
-              fontWeight: 700,
             }}
           >
-            {s.name}
+            <span className="lt-track__icon" style={{ width: 28 * u, height: 28 * u }}>
+              <LectureIcon name={s.icon} />
+            </span>
+            <Tip theme={theme} u={u} text={`${s.name} (${s.label})`} />
           </button>
         ))}
       </div>
@@ -176,7 +183,9 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const { st } = useTrack(track);
   const asset = ctx.course.library[assetIdOf(refOf(obj)) ?? ''];
   const script = asset?.script;
-  const fontSize = docSizes(ctx.course).p * (ctx.textZoom ?? 1);
+  const type = typeOf(theme) ?? DEFAULT_TYPE;
+  const fontSize = roleSize(type, 'body', ctx.density ?? 1) * u * (ctx.textZoom ?? 1);
+  const pad = theme.tokens.space.md * u;
   return (
     <div
       className="lt-scriptbox"
@@ -197,7 +206,9 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           t={st ? st.t : null}
           fontSize={fontSize}
           mask={ctx.scriptMask}
-          padding={`${theme.tokens.space.md * u}px`}
+          // Khung rộng hơn một nửa thì chữ nằm ở cột giữa.
+          padding={`${pad}px max(${pad}px, calc((100% - ${HALF_W * u}px) / 2))`}
+          lineHeight={type.roles.body.line}
           onJump={track ? (t) => track.jump(t) : undefined}
           testId="script-box-body"
         />
