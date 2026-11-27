@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.71: Video đợt 4, màn sửa: tệp, ảnh bìa, Script và Phụ đề CC (phiên 52, 28/11/2026)
+
+- Màn sửa Video: "Đổi tệp" (hỏi), ảnh bìa (khung đầu / tải lên), tạo script tự động hoặc dán chữ (tách tiếng trong trình duyệt, cắt đoạn ≤ 10 phút, hủy được), hai thẻ Script (câu) và Phụ đề CC, "Xem khi dạy", một nút "Lưu". Tải video lên thì mở thẳng màn sửa như Audio.
+- Tự quyết: (1) sửa chữ ở thẻ Script thì phụ đề câu đó chia lại tự động, sửa chữ ở thẻ CC thì giữ chỗ ngắt; (2) sửa chữ ở thẻ CC đưa câu về chữ thường (mất đậm / nghiêng nếu có); (3) mô tả, tag của Video sửa ở trang Chi tiết như Audio.
+
+- 28/11/2026 (phiên 52) · `0.12.71`: Video đợt 4, màn sửa Script / CC; chưa test.
+
 ## Đợt 0.12.70: Video đợt 2 và 3, khung dạy (phiên 52, 28/11/2026)
 
 - Phần lớn khung dạy đã dựng cùng đợt 0 (Quiz riêng, Quiz trên video, CC, phóng to, mốc, popup); đợt này thêm: ảnh bìa tải lên hiện trên thẻ Thư viện và khung xem trước (điểm chốt 2), A− A+ dùng được ở Quiz trên video, token `caption.*` ghi vào `THEME-TOKEN-MAP.md`. Gộp hai đợt một phiên bản vì đợt 3 không còn thay đổi riêng.

@@ -418,6 +418,29 @@ export class LibApi {
       ),
     );
   }
+  /** Chép lời một đoạn tiếng tách từ video (SPEC §12.4); máy chủ không lưu. */
+  async transcribe(id: string, chunk: Blob, signal?: AbortSignal): Promise<AudioScript> {
+    let res: Response;
+    try {
+      // Cookie phiên do trình duyệt tự gửi (cùng gốc).
+      res = await fetch(`/api/v1/lib/items/${enc(id)}/transcribe`, {
+        method: 'POST',
+        headers: { 'content-type': 'audio/wav' },
+        body: chunk,
+        signal,
+      });
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') throw e;
+      throw new Error('Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.', { cause: e });
+    }
+    const body = (await res.json().catch(() => null)) as {
+      script?: AudioScript;
+      message?: string;
+    } | null;
+    if (!res.ok || !body?.script)
+      throw new Error(body?.message ?? `Máy chủ báo lỗi ${res.status}.`);
+    return body.script;
+  }
   /** Chủ mục đổi tên, địa chỉ link, tệp (đã tải lên). */
   async patchItem(
     id: string,

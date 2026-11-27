@@ -257,8 +257,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         setBusy(null);
       }
       added(f.name);
-      // Audio: mở màn sửa, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
-      if (k === 'audio') go(editHash(id));
+      // Audio, Video: mở màn sửa, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
+      if (k === 'audio' || k === 'video') go(editHash(id));
     });
   const addLink = () =>
     void guard(async () => {

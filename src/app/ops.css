@@ -2952,6 +2952,16 @@ button.kho-card__open:focus-visible,
 .aud-grow {
   flex: 1;
 }
+.vid-captions__chunks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.aud-lines li.vid-captions__line {
+  align-items: flex-start;
+}
 .aud-quiz .aud-qtype {
   width: auto;
 }

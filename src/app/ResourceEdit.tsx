@@ -1,9 +1,16 @@
-// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio: tên, tệp âm, ảnh, script, quiz. PDF, video, ảnh, HTML, link:
+// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio: tên, tệp âm, ảnh, script, quiz; Video: tên, tệp, ảnh bìa,
+// script, quiz. PDF, ảnh, HTML, link:
 // tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa bấm thì chưa đổi gì;
 // rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { questionError } from '../core/audioKit';
-import { KIND_NAME, type AudioView, type ItemInfo, type LibApi } from '../core/serverLib';
+import {
+  KIND_NAME,
+  type AudioView,
+  type ItemInfo,
+  type LibApi,
+  type VideoView,
+} from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
@@ -17,6 +24,7 @@ import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Card } from './OpsKit';
 import { editCourse, guard, resourceHash } from './resourceActions';
 import { ReviewPreview } from './ReviewPreview';
+import { VideoEditor, videoData, videoDraft, type VideoDraft } from './VideoEditor';
 import './ops.css';
 
 const tagList = (t: string) =>
@@ -36,6 +44,8 @@ interface Loaded {
   item: ItemInfo;
   /** Phần tương tác (mục Audio). */
   audio: AudioView | null;
+  /** Phần tương tác (mục Video). */
+  video: VideoView | null;
   /** Đổi sau mỗi lần đọc lại: màn dựng lại bản nháp. */
   seq: number;
 }
@@ -50,7 +60,8 @@ export function ResourceEdit({ id }: { id: string }) {
     try {
       const item = await lib.item(id);
       const audio = item.kind === 'audio' ? await lib.audio(id) : null;
-      setData({ item, audio, seq: ++seq.current });
+      const video = item.kind === 'video' ? await lib.video(id) : null;
+      setData({ item, audio, video, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -88,11 +99,14 @@ function Form({
   data: Loaded;
   reload: () => Promise<ItemInfo | null>;
 }) {
-  const { item, audio } = data;
+  const { item, audio, video } = data;
+  /** Mục có phần tương tác (Audio, Video). */
+  const media = audio ?? video;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const [form, setForm] = useState(() => formOf(item));
   const [draft, setDraft] = useState<AudioDraft | null>(() => (audio ? audioDraft(audio) : null));
+  const [vdraft, setVdraft] = useState<VideoDraft | null>(() => (video ? videoDraft(video) : null));
   /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
   const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
@@ -101,11 +115,16 @@ function Form({
   const start = formOf(item);
   const changed = (k: keyof typeof start) => form[k].trim() !== start[k].trim();
   const partsChanged =
-    !!audio &&
-    !!draft &&
-    (!!draft.file ||
-      JSON.stringify(draftData(draft)) !== JSON.stringify(draftData(audioDraft(audio))) ||
-      draft.quiz.some((q) => q.draft));
+    (!!audio &&
+      !!draft &&
+      (!!draft.file ||
+        JSON.stringify(draftData(draft)) !== JSON.stringify(draftData(audioDraft(audio))) ||
+        draft.quiz.some((q) => q.draft))) ||
+    (!!video &&
+      !!vdraft &&
+      (!!vdraft.file ||
+        JSON.stringify(videoData(vdraft)) !== JSON.stringify(videoData(videoDraft(video))) ||
+        vdraft.quiz.some((q) => q.draft)));
   const dirty =
     (Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged;
   useLeaveGuard(dirty);
@@ -113,9 +132,9 @@ function Form({
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
   const keeper = item.system ? manager : item.ownerId === me?.user.id;
   const waiting = item.submit === 'wait';
-  // Audio: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
-  const open = audio ? audio.canEdit : item.system || isDraft(item);
-  const badQuiz = draft?.quiz.some((q) => questionError(q)) ?? false;
+  // Audio, Video: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
+  const open = media ? media.canEdit : item.system || isDraft(item);
+  const badQuiz = (draft ?? vdraft)?.quiz.some((q) => questionError(q)) ?? false;
   const valid = !!form.title.trim() && (item.kind !== 'link' || !!form.url.trim()) && !badQuiz;
   const kind = item.kind;
 
@@ -172,10 +191,11 @@ function Form({
         const patch: Parameters<LibApi['patchItem']>[1] = {};
         if (changed('title')) patch.title = form.title.trim();
         if (kind === 'link' && changed('url')) patch.url = form.url.trim();
-        if (draft) {
+        const parts = draft ?? vdraft;
+        if (parts) {
           // Một lần lưu: tên, tệp, ảnh, script, quiz.
-          if (draft.file) patch.file = draft.file;
-          if (partsChanged) patch.interactive = draftData(draft);
+          if (parts.file) patch.file = parts.file;
+          if (partsChanged) patch.interactive = draft ? draftData(draft) : videoData(vdraft!);
         } else if (file) patch.file = file;
         if (Object.keys(patch).length) await lib.patchItem(item.id, patch);
         if (changed('description'))
@@ -239,7 +259,7 @@ function Form({
             <div className="res-edit">
               {field('title', 'Tên', 200)}
               {kind === 'link' && field('url', 'Địa chỉ link')}
-              {kind !== 'audio' && (
+              {kind !== 'audio' && kind !== 'video' && (
                 <>
                   <label className="ops-field">
                     <span className="ops-field__label">Mô tả ngắn</span>
@@ -263,6 +283,14 @@ function Form({
               view={audio}
               draft={draft}
               setDraft={(v) => setDraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
+            />
+          ) : vdraft && video ? (
+            <VideoEditor
+              lib={lib}
+              id={item.id}
+              view={video}
+              draft={vdraft}
+              setDraft={(v) => setVdraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
             />
           ) : (
             kind !== 'link' &&
@@ -316,7 +344,7 @@ function Form({
           >
             Đóng
           </button>
-          {audio && (
+          {media && (
             <button
               type="button"
               className="ui-btn ui-btn--line"
