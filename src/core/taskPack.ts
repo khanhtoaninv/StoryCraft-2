@@ -333,12 +333,15 @@ function stubCourse(
 const versionError = (v: unknown) =>
   `formatVersion = ${JSON.stringify(v)} không được hỗ trợ (cần ${FORMAT_VERSION}).`;
 
+/** Bản 11 chỉ thêm loại đối tượng: tệp xuất ở bản 10 đọc được nguyên. */
+const readable = (v: unknown) => v === 10 || v === FORMAT_VERSION;
+
 /** Đọc tệp `.task.json`: kiểm loại tệp, `formatVersion`, cấu trúc; lỗi thì không ghi gì. */
 export function readTaskFile(text: string, host: Course): ReadResult<TaskFile> {
   const data = parse(text) as Partial<TaskFile> | undefined;
   if (!data || typeof data !== 'object' || data.storycraft !== TASK_FILE)
     return { ok: false, errors: ['Tệp không phải tệp Task của StoryCraft (.task.json).'] };
-  if (data.formatVersion !== FORMAT_VERSION)
+  if (!readable(data.formatVersion))
     return { ok: false, errors: [versionError(data.formatVersion)] };
   if (!Array.isArray(data.layers) || !Array.isArray(data.triggers))
     return { ok: false, errors: ['Tệp Task thiếu danh sách layer hoặc trigger.'] };
@@ -390,7 +393,7 @@ export function readTemplatesFile(text: string, host: Course): ReadResult<Templa
   const data = parse(text) as Partial<TemplatesFile> | undefined;
   if (!data || typeof data !== 'object' || data.storycraft !== TEMPLATES_FILE)
     return { ok: false, errors: ['Tệp không phải tệp mẫu của StoryCraft (.mau.json).'] };
-  if (data.formatVersion !== FORMAT_VERSION)
+  if (!readable(data.formatVersion))
     return { ok: false, errors: [versionError(data.formatVersion)] };
   if (!Array.isArray(data.templates) || !data.templates.length)
     return { ok: false, errors: ['Tệp mẫu không có mẫu nào.'] };

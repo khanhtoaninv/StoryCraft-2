@@ -371,6 +371,12 @@ export const ROUTES: RouteDef[] = [
   d('libSetPut', 'PUT', '/lib/items/:iid/set', 'lib', 'library.read'),
   d('libParentPut', 'PUT', '/lib/items/:iid/parent', 'lib', 'library.read'),
   d('libItemFile', 'GET', '/lib/items/:iid/file', 'lib', 'library.read'),
+  // Audio tương tác (SPEC §11.7; `audio.ts`). Quyền sửa kiểm trong hàm xử lý như sửa tệp của mục.
+  d('libAudioGet', 'GET', '/lib/items/:iid/interactive', 'lib', 'library.read'),
+  d('libAudioPut', 'PUT', '/lib/items/:iid/interactive', 'lib', 'library.read'),
+  d('libAudioImage', 'GET', '/lib/items/:iid/image', 'lib', 'library.read'),
+  d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
+  d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),
   d('storylineFile', 'GET', '/sl/:slid/:tok/*file', 'token'),
   // Mẫu của tôi, Take note theo tài khoản (B1).
   d('myTemplates', 'GET', '/me/templates', 'lib', 'note.own'),

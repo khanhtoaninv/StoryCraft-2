@@ -2,10 +2,11 @@
 // `ServerTemplates` thực thi `TemplateStorage`, `ServerNotes` thực thi `NoteStorage` (SPEC §11.1: lớp lưu
 // thay được, phần còn lại của app không đổi). Không import app (KIEN-TRUC 3).
 import { api, type ApiResult } from './apiClient';
+import type { AudioInteractive, AudioQuestion, QuizProvider, SuggestLevel } from './audioKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
-import type { Course, Template } from './types';
+import type { AudioScript, Course, Template } from './types';
 
 type CallApi = typeof api;
 const enc = encodeURIComponent;
@@ -37,6 +38,21 @@ export const STATUS_NAME: Record<LibStatus, string> = {
   needs_fix: 'Đề nghị sửa',
   approved: 'Đã duyệt',
 };
+
+/** Phần tương tác của một mục Audio (SPEC §11.7). */
+export interface AudioView {
+  id: string;
+  title: string;
+  audio: { url: string; name: string; mime: string; size: number };
+  imageUrl: string | null;
+  data: AudioInteractive;
+  canEdit: boolean;
+  /** Người quản mục đang bị chặn sửa: lý do. */
+  editReason: string | null;
+  /** Dịch vụ máy chủ đã cài khóa; null khi không sửa được. */
+  services: { stt: boolean; openai: boolean; claude: boolean } | null;
+  updatedAt: number;
+}
 
 /** Chế độ hiển thị (bản 3.2 D1). */
 export type Visibility = 'private' | 'curriculum' | 'public';
@@ -340,8 +356,58 @@ export class LibApi {
   async copyItem(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));
   }
-  /** Chủ mục đổi tên, địa chỉ link. */
-  async patchItem(id: string, v: { title?: string; url?: string }) {
+  // ----- Audio tương tác (SPEC §11.7) -----
+  async audio(id: string): Promise<AudioView> {
+    return must(await this.call<AudioView>('GET', `/lib/items/${enc(id)}/interactive`));
+  }
+  async saveAudio(id: string, data: AudioInteractive) {
+    must(await this.call('PUT', `/lib/items/${enc(id)}/interactive`, { data }));
+  }
+  async audioScript(
+    id: string,
+    v: { mode: 'auto' | 'paste'; text?: string },
+    signal?: AbortSignal,
+  ): Promise<{ script: AudioScript }> {
+    return must(
+      await this.call<{ script: AudioScript }>(
+        'POST',
+        `/lib/items/${enc(id)}/script`,
+        v,
+        {},
+        signal,
+      ),
+    );
+  }
+  async audioSuggest(
+    id: string,
+    v: {
+      script: AudioScript;
+      count: number;
+      level: SuggestLevel;
+      provider: QuizProvider;
+      avoid: string[];
+    },
+    signal?: AbortSignal,
+  ): Promise<{ questions: AudioQuestion[] }> {
+    return must(
+      await this.call<{ questions: AudioQuestion[] }>(
+        'POST',
+        `/lib/items/${enc(id)}/quiz-suggest`,
+        v,
+        {},
+        signal,
+      ),
+    );
+  }
+  /** Chủ mục đổi tên, địa chỉ link, tệp (đã tải lên). */
+  async patchItem(
+    id: string,
+    v: {
+      title?: string;
+      url?: string;
+      file?: { hash: string; size: number; name: string; mime: string };
+    },
+  ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));
   }
   async rename(id: string, title: string) {

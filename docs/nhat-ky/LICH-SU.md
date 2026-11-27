@@ -2,6 +2,30 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.60: Audio tương tác (phiên 51, 27/11/2026; lệnh "Cho code tất cả các đợt, sau đó cho test mức 3"; gộp `main` theo lệnh "gộp main")
+
+- Người dùng chốt: thuộc **mốc 12**; câu hỏi theo ngôn ngữ script; chọn OpenAI hoặc Claude Haiku 5.5; đổi tệp thì bỏ cả ảnh, script, quiz; menu có "Hiện đáp án", "Làm lại"; giữ hộp xác nhận gửi ra ngoài; đồng ý cài `@anthropic-ai/sdk`.
+- Dữ liệu: cột `library_items.interactive` (`sys/0014`); `formatVersion` 11 (đối tượng `audioBar`, `script`; quiz thêm `scroll`, `nav`); bản 10 tự chuyển.
+- Máy chủ: đọc / lưu phần tương tác, ảnh, tạo script (tự động / dán chữ), gợi ý câu hỏi; khóa chỉ ở máy chủ (`server/.dev.vars`, mẫu `.dev.vars.example`); tệp thư viện hỗ trợ tải từng đoạn (Range).
+- App: khung dạy `#/au/<id>` dùng trình phát (menu khung, tốc độ 0,8 / 1 / 1,2, cỡ chữ 70–200 %, Lần lượt / Chung màn); soạn ở trang Chi tiết (`AudioEditor`).
+- Tài liệu: SPEC §11.7 và `KE-HOACH-DUNG.md` chuyển sang mốc 12.
+- Đã chạy: `tsc -b`, eslint. Ca mới: đơn vị 11/11, máy chủ 8/9, trình duyệt 2/3; 2 ca đỏ do câu kiểm sai (header khóa Claude; thuộc tính đáp án đã chọn), đã sửa ca, **chưa chạy lại**. **Chưa chạy mức 3** (người dùng ngắt). Chưa thử khóa thật, chưa xem hình thức khung.
+
+### Tự quyết (chờ duyệt)
+1. Mô hình OpenAI cho gợi ý câu hỏi: `gpt-6-luna` (chi phí thấp; đổi bằng biến `OPENAI_QUIZ_MODEL`); chưa gọi thử với dịch vụ thật.
+2. Không lưu cờ nháp: câu gợi ý hiện "Nháp" tới khi bấm "Lưu quiz".
+3. Ảnh lưu ngay khi chọn; script và quiz có nút Lưu riêng.
+4. Hai đối tượng mới `audioBar`, `script` chưa chèn được từ trình soạn.
+5. "Hủy" khi đang tạo chỉ bỏ qua kết quả.
+6. Tải âm lên xong thì mở trang Chi tiết; khung xem nhỏ vẫn là trình phát âm thường.
+7. Tệp bài / mẫu Task bản 10 vẫn nhập được.
+8. Một hộp xác nhận chung cho gửi âm thanh và chữ.
+9. Quiz trong khung: mỗi câu 2 lượt, chuyển câu tự do.
+10. "Màn hẹp" là tỉ lệ khung nhìn dưới 1,1.
+11. Xem trước mục Audio cũng ghi sự kiện học tập như khi dạy.
+
+- 27/11/2026 (phiên 51) `0.12.60` · Audio tương tác (mốc 12); ca mới còn 2 ca chưa chạy lại, chưa chạy mức 3; gộp `main` cục bộ, chưa đẩy.
+
 ## Bàn giao sang phiên mới (phiên 50, 27/11/2026; lệnh "cập nhật mọi thông tin, gộp main để chuẩn bị sang phiên mới"; chỉ tài liệu, `version` giữ `0.12.58`)
 
 - Viết lại `TRANG-THAI.md`; ghi "đã áp vào SPEC 3.3" ở ba kế hoạch (Lịch dạy, Thư viện, Giáo trình và Kiểm duyệt); đánh dấu `KIEM-TAY-MOC-12.md` đã cũ so với app; `CLAUDE.md` mục Git ghi nghĩa lệnh "gộp main".

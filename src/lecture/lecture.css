@@ -2005,3 +2005,56 @@ div.lt-lesson__title {
   font-size: 0.7em;
   line-height: 0;
 }
+
+/* Thanh phát và khối script đặt trên slide (SPEC §11.7). */
+.lt-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+.lt-track__time {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.lt-track__clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lt-track__speeds {
+  display: flex;
+}
+.lt-track__speed {
+  white-space: nowrap;
+}
+.lt-scriptbox {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lt-scriptbox__empty {
+  margin: auto;
+  opacity: 0.6;
+}
+
+/* Menu khung tương tác (SPEC §11.7): góc phải trên. */
+.lt-framemenu {
+  position: absolute;
+  display: flex;
+  z-index: 3;
+}
+.lt-framemenu__group {
+  display: flex;
+  overflow: hidden;
+}
+.lt-framemenu__btn {
+  white-space: nowrap;
+}
+.lt-framemenu__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

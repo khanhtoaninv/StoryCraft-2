@@ -4,6 +4,7 @@ import { localCtx, SessionLog, type EventSink } from '../core/events';
 import type { CourseStorage, NoteBox } from '../core/storage';
 import type { Course } from '../core/types';
 import { validateCourse } from '../core/validate';
+import type { FrameType } from '../lecture/frame/registry';
 import { Player } from './Player';
 
 export function Teach({
@@ -13,9 +14,13 @@ export function Teach({
   events,
   onExit,
   embedded,
+  frame,
 }: {
   id: string;
-  storage: CourseStorage;
+  /** Nơi đọc course: kho bài, hoặc course tạm của tài nguyên tương tác (SPEC §11.7). */
+  storage: { load: (id: string) => Promise<unknown>; prefetch?: CourseStorage['prefetch'] };
+  /** Khung tương tác của tài nguyên. */
+  frame?: FrameType;
   notes: NoteBox;
   /** Nơi ghi sự kiện học tập (mốc 8). Không truyền thì buổi dạy không ghi sự kiện. */
   events?: EventSink;
@@ -107,6 +112,7 @@ export function Teach({
       exitLabel={embedded ? (full ? 'Thoát toàn màn hình' : 'Toàn màn hình') : undefined}
       notes={notes}
       log={log ?? undefined}
+      frame={frame}
     />
   );
 }

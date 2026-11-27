@@ -179,6 +179,7 @@ export class Sound {
     const el = new Audio(src);
     this.el = el;
     this.current = ref;
+    this.applyRate(el, ref);
     el.onended = () => {
       if (this.el !== el) return;
       this.el = null;
@@ -223,6 +224,23 @@ export class Sound {
   }
   /** Đầu khoảng đang phát (Nghe lại về đây). */
   private from = 0;
+
+  /** Tốc độ phát đã chọn của từng tệp (SPEC §11.7); tệp không chọn thì 1. */
+  private rates = new Map<string, number>();
+  rateOf = (ref: string) => this.rates.get(ref) ?? 1;
+  setRate = (ref: string, rate: number) => {
+    this.rates.set(ref, rate);
+    if (this.el && this.current === ref) this.applyRate(this.el, ref);
+  };
+  private applyRate(el: HTMLAudioElement, ref: string) {
+    const rate = this.rateOf(ref);
+    // Đổi tốc độ nhưng giữ cao độ giọng. `defaultPlaybackRate` để tải tệp xong không đặt lại tốc độ.
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+  }
+  /** Thẻ âm đang phát (cho kiểm tự động đọc đồng hồ, tốc độ). */
+  element = () => this.el;
 
   /** Vị trí của tệp âm đang phát (giây); null khi không có hoặc là giọng máy (không tua được). */
   position = (): { t: number; d: number } | null => {

@@ -376,11 +376,17 @@ const BOX2: [string, string][] = [
   // Đợt 26: ô Đúng / Sai lớn theo khối chứa (trước đây 1,6 em cứng).
   [".lq-tf[data-view='big'] .lq-tf__btn", ".lq-tf[data-view='big'] .lq-tf__btn"],
 ];
-export function useBox2(ref: RefObject<HTMLElement | null>, course: Course, cap?: number) {
+export function useBox2(
+  ref: RefObject<HTMLElement | null>,
+  course: Course,
+  cap?: number,
+  /** Quiz cuộn trong khung: chữ theo cỡ đã chọn, không co theo ô. */
+  off?: boolean,
+) {
   useLayoutEffect(() => {
     const root = ref.current;
     const type = typeOf(course.theme);
-    if (!root || !type) return;
+    if (!root || !type || off) return;
     const u = unit(course.frame);
     for (const [sel, boxSel] of BOX2) {
       const els = [...root.querySelectorAll<HTMLElement>(sel)];

@@ -732,6 +732,14 @@ function v9to10(data: Raw, report?: MigrateReport): Raw {
   return { ...out, formatVersion: 10 };
 }
 
+/**
+ * Bản 10 → 11 (SPEC §11.7): thêm loại đối tượng `audioBar`, `script` và khóa `scroll`, `nav` của Quiz Card; bản
+ * 10 không có các phần này nên chỉ đổi số.
+ */
+function v10to11(data: Raw): Raw {
+  return { ...data, formatVersion: 11 };
+}
+
 /** Điều hàm chuyển làm được, để báo người dùng lúc mở bài (Q4: số tài nguyên trùng đã gộp). */
 export interface MigrateReport {
   mergedAssets: number;
@@ -747,6 +755,7 @@ const STEPS: Record<number, (d: Raw, report?: MigrateReport) => Raw> = {
   7: v7to8,
   8: v8to9,
   9: v9to10,
+  10: v10to11,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

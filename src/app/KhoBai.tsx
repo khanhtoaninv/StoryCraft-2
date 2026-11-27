@@ -45,19 +45,18 @@ import { UseForSession } from './UseForSession';
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: { kind: ItemKind; id: string }) {
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
-  go(
-    item.kind === 'storyline'
-      ? `#/sl/${encodeURIComponent(item.id)}`
-      : `#/play/${encodeURIComponent(item.id)}`,
-  );
+  const at = item.kind === 'storyline' ? 'sl' : item.kind === 'audio' ? 'au' : 'play';
+  go(`#/${at}/${encodeURIComponent(item.id)}`);
 }
 
-/** Mở mục ngoài app (PDF, video, audio, ảnh, HTML, link) ở thẻ mới. */
+/** Mở mục ngoài app (PDF, video, ảnh, HTML, link) ở thẻ mới; Audio mở ở khung nghe. */
 export async function viewItem(id: string) {
   const lib = libApi();
   if (!lib) return;
   try {
     const it = await lib.item(id);
+    // Audio mở ở khung nghe của app (SPEC §11.7), không mở thẻ mới.
+    if (it.kind === 'audio') return go(`#/au/${encodeURIComponent(id)}`);
     const href = it.url ?? it.fileUrl;
     if (href) window.open(href, '_blank', 'noopener');
   } catch (e) {
@@ -245,12 +244,16 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       const k = kindOfFile(f);
       if (!k) throw new Error(FILE_MSG);
       setBusy(`Đang tải "${f.name}"…`);
+      let id: string;
       try {
-        await shelve((await uploadFileItem(lib, f, k)).id);
+        id = (await uploadFileItem(lib, f, k)).id;
+        await shelve(id);
       } finally {
         setBusy(null);
       }
       added(f.name);
+      // Audio: sang trang Chi tiết, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
+      if (k === 'audio') go(`#/thu-vien/${encodeURIComponent(id)}`);
     });
   const addLink = () =>
     void guard(async () => {
@@ -359,6 +362,13 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           }),
         );
       if (author && !x.system) add('teach', 'Dạy', () => teach(x));
+    }
+    if (x.kind === 'audio') {
+      if (author) add('teach', 'Dạy', () => teach(x));
+      if (own && !waiting)
+        add('interactive', 'Ảnh, script, quiz…', () =>
+          go(`#/thu-vien/${encodeURIComponent(x.id)}`),
+        );
     }
     if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));

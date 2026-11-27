@@ -92,7 +92,7 @@ export function ReviewPreview({
       />
       {!bare && (
         <div className="acc-row">
-          {framed ? (
+          {framed || item.kind === 'audio' ? (
             <button type="button" className="ui-btn ui-btn--line" onClick={() => teach(item)}>
               Xem trước toàn màn hình
             </button>

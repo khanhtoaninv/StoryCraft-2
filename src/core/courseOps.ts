@@ -2,6 +2,7 @@
 import { autoBorder } from './autoStyle';
 import { newId } from './ids';
 import { kindRoom, layerKind } from './layerKinds';
+import { FORMAT_VERSION } from './types';
 import type {
   Box,
   Course,
@@ -66,7 +67,7 @@ export function newScene(name: string): Scene {
 
 export function newCourse(title: string, ratio: Ratio, theme: Theme): Course {
   return {
-    formatVersion: 10,
+    formatVersion: FORMAT_VERSION,
     id: newId('c'),
     title,
     frame: frameFor(ratio),
@@ -227,6 +228,8 @@ const TYPE_NAMES: Record<ObjType, string> = {
   textEntry: 'Nhập chữ',
   hotspotQuiz: 'Vùng bấm',
   freequiz: 'FreeQuiz',
+  audioBar: 'Thanh phát',
+  script: 'Script',
 };
 export const typeName = (t: ObjType) => TYPE_NAMES[t];
 

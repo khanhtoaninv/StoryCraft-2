@@ -48,19 +48,24 @@ export function kindOfFile(f: { name: string; type: string }): FileKind | null {
 const hexOf = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Tải một tệp lên kho (băm, chỉ gửi khi máy chủ chưa có) rồi tạo mục. Mục mới đang khóa. */
+/** Tải một tệp lên kho (băm, chỉ gửi khi máy chủ chưa có); trả mô tả tệp để gắn vào mục. */
+export async function uploadBlob(lib: NonNullable<ReturnType<typeof libApi>>, f: File) {
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
+  if ((await lib.missing([hash])).length) await lib.putBlob(hash, bytes);
+  const ext = (/\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? '').toLowerCase();
+  return { hash, size: bytes.length, name: f.name, mime: f.type || MIME[ext] || '' };
+}
+
+/** Tải một tệp rồi tạo mục. Mục mới đang khóa. */
 export async function uploadFileItem(
   lib: NonNullable<ReturnType<typeof libApi>>,
   f: File,
   kind: FileKind,
 ) {
-  const bytes = new Uint8Array(await f.arrayBuffer());
-  const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
-  if ((await lib.missing([hash])).length) await lib.putBlob(hash, bytes);
-  const ext = (/\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? '').toLowerCase();
   return lib.createItem({
     kind,
     title: f.name.replace(/\.[^.]+$/, '') || f.name,
-    file: { hash, size: bytes.length, name: f.name, mime: f.type || MIME[ext] || '' },
+    file: await uploadBlob(lib, f),
   });
 }

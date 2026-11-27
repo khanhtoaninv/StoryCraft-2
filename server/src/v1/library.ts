@@ -86,6 +86,8 @@ export interface ItemRow {
   ruled: number;
   /** Dấu nội dung (`libFlags.markOf`). */
   content_mark?: string | null;
+  /** Phần tương tác của mục Audio (SPEC §11.7), JSON. */
+  interactive?: string | null;
 }
 
 const MSG = {

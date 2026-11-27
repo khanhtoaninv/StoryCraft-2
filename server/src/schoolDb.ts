@@ -110,9 +110,10 @@ export interface SchoolStore {
 export function schoolDb(ns: DurableObjectNamespace<SchoolDb>, schoolId: string): SchoolStore {
   const stub = ns.get(ns.idFromName(`school:${schoolId}`));
   return {
-    all: async <T>(sql: string, params: SqlValue[] = []) => (await stub.all(sql, params)) as T[],
+    all: async <T>(sql: string, params: SqlValue[] = []) =>
+      (await stub.all(sql, params)) as unknown as T[],
     first: async <T>(sql: string, params: SqlValue[] = []) =>
-      (await stub.first(sql, params)) as T | null,
+      (await stub.first(sql, params)) as unknown as T | null,
     run: (sql, params = []) => stub.run(sql, params),
     batch: (list) => stub.batch(list),
     migrations: () => stub.migrations(),

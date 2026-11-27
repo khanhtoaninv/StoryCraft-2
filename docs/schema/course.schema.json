@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 10 },
+    "formatVersion": { "const": 11 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -195,7 +195,9 @@
       "required": ["id", "type", "name", "x", "y", "w", "h"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz", "freequiz"] },
+        "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz", "freequiz",
+            "audioBar",
+            "script"] },
         "name": { "type": "string" },
         "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
         "rot": { "type": "number" },
@@ -326,6 +328,8 @@
         },
         "passPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "pages": { "enum": ["one", "all", "auto", "manual"], "description": "0.10.12: Trang câu hỏi (một câu một trang / cùng trang / tự ngắt / ngắt tay)" },
+        "scroll": { "type": "boolean", "description": "bản 11: nội dung dài thì cuộn trong khung, không tự ẩn phần" },
+        "nav": { "type": "boolean", "description": "bản 11: một câu một trang thì có nút câu trước / sau, không cần làm xong" },
         "shuffle": { "type": "boolean" },
         "feedback": {
           "type": "object",

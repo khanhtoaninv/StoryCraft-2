@@ -10,6 +10,7 @@ export async function api<T>(
   path: string,
   body?: unknown,
   headers: Record<string, string> = {},
+  signal?: AbortSignal,
 ): Promise<ApiResult<T>> {
   try {
     const r = await fetch(`/api/v1${path}`, {
@@ -17,6 +18,7 @@ export async function api<T>(
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json', ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
     const data = (await r.json().catch(() => null)) as Record<string, unknown> | null;
     if (r.ok) return { ok: true, data: data as T };

@@ -43,7 +43,12 @@ export interface Server {
 }
 
 /** Chạy máy chủ thử; `persist` là thư mục dữ liệu giả lập (giữ qua lần chạy lại). */
-export async function startServer(port: number, persist: string): Promise<Server> {
+export async function startServer(
+  port: number,
+  persist: string,
+  /** Biến thêm của Worker (ví dụ khóa và địa chỉ của dịch vụ giả). */
+  vars: Record<string, string> = {},
+): Promise<Server> {
   const child = spawn(
     process.execPath,
     [
@@ -59,6 +64,7 @@ export async function startServer(port: number, persist: string): Promise<Server
       persist,
       '--var',
       'THU_KIEM:1',
+      ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`]),
     ],
     {
       env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },

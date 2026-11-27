@@ -1,0 +1,9 @@
+# Chép tệp này thành `server/.dev.vars` rồi tự điền khóa (tệp `.dev.vars` không được commit), sau đó chạy lại
+# `npm run dev:server`. Chạy thật trên Cloudflare: `npx wrangler secret put OPENAI_API_KEY --config
+# server/wrangler.toml --env that` (tương tự ANTHROPIC_API_KEY).
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+
+# Tùy chọn: đổi mô hình gợi ý câu hỏi (mặc định gpt-6-luna và claude-haiku-5-5).
+# OPENAI_QUIZ_MODEL=
+# CLAUDE_QUIZ_MODEL=

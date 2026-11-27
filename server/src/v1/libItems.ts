@@ -321,10 +321,24 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     }
     const mark =
       url !== row.url || file !== row.file ? `m_${randomHex(8)}` : (row.content_mark ?? null);
+    // Đổi tệp âm sang nội dung khác: ảnh, script, quiz đi theo tệp cũ bị bỏ hết (SPEC §11.7; app hỏi trước).
+    const hashOf = (f: string | null) => (f ? (JSON.parse(f) as { hash?: string }).hash : null);
+    const dropped = row.kind === 'audio' && hashOf(file) !== hashOf(row.file);
     await sys(c).run(
       `UPDATE library_items SET title = ?, url = ?, file = ?, size = ?, entry = ?, token = ?,
-       content_mark = ?, updated_at = ? WHERE id = ?`,
-      [title, url, file, size, entry, token, mark, now(), row.id],
+       content_mark = ?, updated_at = ?, interactive = ? WHERE id = ?`,
+      [
+        title,
+        url,
+        file,
+        size,
+        entry,
+        token,
+        mark,
+        now(),
+        dropped ? null : (row.interactive ?? null),
+        row.id,
+      ],
     );
     return { ok: true };
   },
@@ -333,13 +347,37 @@ export const LIB_ITEM_H: Record<string, Handler> = {
   async libItemFile(c) {
     const row = await itemOf(c, c.params.iid);
     const f = row.file ? (JSON.parse(row.file) as { hash?: string; mime?: string }) : null;
-    const obj = f?.hash ? await c.env.R2.get(`assets/${f.hash}`) : null;
-    if (!f?.hash || !obj || row.kind === 'storyline') throw fail(404, 'file', 'Không có tệp này.');
+    if (!f?.hash || row.kind === 'storyline') throw fail(404, 'file', 'Không có tệp này.');
+    const key = `assets/${f.hash}`;
+    // Audio, video: trình phát cần đọc từng khúc (`Range`) để tua tới giữa tệp.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(c.req.headers.get('range') ?? '');
+    const total = m ? (await c.env.R2.head(key))?.size : undefined;
+    let range: { offset: number; length: number } | null = null;
+    if (m && total !== undefined && (m[1] || m[2])) {
+      const from = m[1] ? Number(m[1]) : Math.max(0, total - Number(m[2]));
+      const to = m[1] && m[2] ? Math.min(total - 1, Number(m[2])) : total - 1;
+      if (from > to || from >= total)
+        return new Response(null, {
+          status: 416,
+          headers: { 'content-range': `bytes */${total}` },
+        });
+      range = { offset: from, length: to - from + 1 };
+    }
+    const obj = await c.env.R2.get(key, range ? { range } : undefined);
+    if (!obj) throw fail(404, 'file', 'Không có tệp này.');
     return new Response(obj.body, {
+      status: range ? 206 : 200,
       headers: {
         'content-type': f.mime ?? 'application/octet-stream',
         'x-content-type-options': 'nosniff',
         'cache-control': 'private, max-age=3600',
+        'accept-ranges': 'bytes',
+        ...(range
+          ? {
+              'content-range': `bytes ${range.offset}-${range.offset + range.length - 1}/${total}`,
+              'content-length': String(range.length),
+            }
+          : {}),
         ...(row.kind === 'html' ? { 'content-security-policy': SL_CSP } : {}),
       },
     });

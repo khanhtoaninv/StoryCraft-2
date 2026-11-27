@@ -1332,3 +1332,12 @@
 .lfd:not([data-live]) .lfd-page {
   pointer-events: none;
 }
+
+/* Bản 11 (SPEC §11.7): quiz cuộn trong khung của nó, không co và không ẩn câu. */
+.lq[data-scroll] .lq-main {
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+.lq[data-scroll] .lq-main > .lq-q {
+  flex: none;
+}

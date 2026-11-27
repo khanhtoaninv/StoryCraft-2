@@ -1,0 +1,101 @@
+// Khung Audio (SPEC §11.7): course tạm hợp lệ; mặc định chỉ thanh phát (kèm ảnh); lệnh menu và bố cục.
+import { describe, expect, it } from 'vitest';
+import { validateCourse } from '../../core/validate';
+import { migrateCourse } from '../../core/migrate';
+import type { Layer } from '../../core/types';
+import { schoolTheme } from '../schoolTheme';
+import { AUDIO_FRAME, AUDIO_IDS, audioCourse, INITIAL, type AudioState } from './audioFrame';
+
+const full = () =>
+  audioCourse(
+    {
+      id: 'it_abc',
+      title: 'Bài <nghe> & đọc',
+      audioUrl: '/a.mp3',
+      imageUrl: '/a.png',
+      imageRatio: 2,
+      data: {
+        v: 1,
+        image: { hash: 'a'.repeat(64), name: 'a.png', mime: 'image/png', size: 1 },
+        script: { lines: [{ t0: 0, t1: 2, html: 'Hello' }] },
+        quiz: [
+          { id: 'q_1', q: 'A?', options: ['1', '2', '3', '4'], answer: 1 },
+          { id: 'q_2', q: 'B?', options: ['1', '2', '3', '4'], answer: 0 },
+        ],
+      },
+    },
+    schoolTheme(),
+  );
+const bare = () =>
+  audioCourse({ id: 'it_b', title: 'Chỉ âm', audioUrl: '/a.mp3', data: { v: 1 } }, schoolTheme());
+const base = (c: ReturnType<typeof full>) => c.scenes[0].slides[0].layers[0];
+const ids = (l: Layer) => l.objects.map((o) => o.id).sort();
+const view = (l: Layer, s: AudioState, narrow = false) => AUDIO_FRAME.layer(full(), l, s, narrow);
+const run = (l: Layer, s: AudioState, ...cmds: string[]) =>
+  cmds.reduce((x, id) => AUDIO_FRAME.run(l, x, id, false).state, s);
+const box = (l: Layer, id: string) => l.objects.find((o) => o.id === id)!;
+
+describe('course tạm của Audio', () => {
+  it('hợp lệ với schema, không đổi khi lưu / đọc lại; mục chỉ có tệp âm cũng chạy', () => {
+    for (const c of [full(), bare()]) {
+      const v = validateCourse(c);
+      expect(v.ok ? [] : v.errors).toEqual([]);
+    }
+    expect(full().id).toBe('it_abc');
+    expect(ids(base(bare()))).toEqual([AUDIO_IDS.bar, AUDIO_IDS.title].sort());
+    expect(migrateCourse({ formatVersion: 10 })).toEqual({ formatVersion: 11 });
+  });
+  it('mặc định: chỉ thanh phát và ảnh, một trang; ảnh giữ tỉ lệ', () => {
+    const l = view(base(full()), INITIAL);
+    expect(ids(l)).toEqual([AUDIO_IDS.bar, AUDIO_IDS.image, AUDIO_IDS.title].sort());
+    const img = box(l, AUDIO_IDS.image);
+    expect(img.w / img.h).toBeCloseTo(2, 1);
+    expect(AUDIO_FRAME.pages(base(full()), INITIAL, false)).toEqual({ page: 0, count: 1 });
+  });
+  it('lệnh chưa dùng được thì mờ', () => {
+    const off = AUDIO_FRAME.commands(base(bare()), INITIAL, false)
+      .filter((c) => c.disabled)
+      .map((c) => c.id);
+    for (const id of ['script', 'quiz', 'split', 'reveal', 'retry', 'smaller', 'bigger'])
+      expect(off).toContain(id);
+  });
+  it('Lần lượt: trang nghe rồi trang quiz; Chung màn: trái nghe, phải quiz; màn hẹp về Lần lượt', () => {
+    const layer = base(full());
+    let s = run(layer, INITIAL, 'script', 'quiz');
+    expect(AUDIO_FRAME.pages(layer, s, false)).toEqual({ page: 1, count: 2 });
+    expect(ids(view(layer, s))).toContain(AUDIO_IDS.quiz);
+    expect(ids(view(layer, s))).not.toContain(AUDIO_IDS.script);
+    s = AUDIO_FRAME.goPage(s, 0);
+    expect(ids(view(layer, s))).toContain(AUDIO_IDS.script);
+    expect(ids(view(layer, s))).not.toContain(AUDIO_IDS.quiz);
+    s = run(layer, s, 'split');
+    const l = view(layer, s);
+    expect(box(l, AUDIO_IDS.quiz).x).toBeGreaterThan(
+      box(l, AUDIO_IDS.script).x + box(l, AUDIO_IDS.script).w - 1,
+    );
+    expect(AUDIO_FRAME.pages(layer, s, false).count).toBe(1);
+    expect(AUDIO_FRAME.pages(layer, s, true).count).toBe(2);
+    expect(AUDIO_FRAME.commands(layer, s, true).find((c) => c.id === 'split')!.disabled).toBe(true);
+    // Mọi đối tượng nằm trong khung.
+    for (const o of l.objects) {
+      expect(o.x).toBeGreaterThanOrEqual(0);
+      expect(o.x + o.w).toBeLessThanOrEqual(1920);
+      expect(o.y + o.h).toBeLessThanOrEqual(1080);
+    }
+  });
+  it('Tất cả / Từng câu, Hiện đáp án, Làm lại, cỡ chữ 70–200 %', () => {
+    const layer = base(full());
+    const s = run(layer, INITIAL, 'quiz', 'one', 'reveal');
+    expect(box(view(layer, s), AUDIO_IDS.quiz).quiz).toMatchObject({ pages: 'one' });
+    expect(AUDIO_FRAME.reveal(s)).toEqual([AUDIO_IDS.quiz]);
+    expect(AUDIO_FRAME.run(layer, s, 'retry', false)).toMatchObject({
+      resetQuiz: AUDIO_IDS.quiz,
+      state: { reveal: false },
+    });
+    expect(run(layer, s, ...Array<string>(20).fill('bigger')).zoom).toBe(200);
+    expect(run(layer, s, ...Array<string>(20).fill('smaller')).zoom).toBe(70);
+    expect(run(layer, s, 'bigger', 'normal').zoom).toBe(100);
+    // Tắt quiz thì thôi hiện đáp án.
+    expect(AUDIO_FRAME.reveal(run(layer, s, 'quiz'))).toEqual([]);
+  });
+});

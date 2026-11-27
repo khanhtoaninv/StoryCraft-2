@@ -43,6 +43,9 @@ import {
   type SizeLevel,
 } from '../lecture/LessonHeader';
 import { LevelProbe } from '../lecture/SlideView';
+import { FrameMenu } from '../lecture/frame/FrameMenu';
+import { FRAMES, type FrameType } from '../lecture/frame/registry';
+import type { TrackAudio } from '../lecture/track';
 import { densityK, TYPE_BASES, typeOf } from '../core/typeScale';
 import { densityInfo } from '../lecture/density';
 import { LESSON_BTN, LESSON_MENU_INSET } from '../lecture/lessonLayout';
@@ -63,19 +66,26 @@ declare global {
   }
 }
 
+/** Khung hẹp hơn tỉ lệ này (rộng / cao) thì khung tương tác không chia đôi màn (SPEC §11.7). */
+const NARROW_RATIO = 1.1;
+
 function useFit(frame: Course['frame']) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(el.clientWidth / frame.w, el.clientHeight / frame.h));
+    const fit = () => {
+      setScale(Math.min(el.clientWidth / frame.w, el.clientHeight / frame.h));
+      setNarrow(el.clientHeight > 0 && el.clientWidth / el.clientHeight < NARROW_RATIO);
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, [frame.w, frame.h]);
-  return { ref, scale };
+  return { ref, scale, narrow };
 }
 
 export function Player({
@@ -86,6 +96,7 @@ export function Player({
   exitLabel,
   notes,
   log,
+  frame: frameType,
 }: {
   course: Course;
   startSlideId?: string | null;
@@ -97,6 +108,8 @@ export function Player({
   notes: NoteBox;
   /** Nhật ký sự kiện học tập của buổi dạy (mốc 8); chỉ chế độ Dạy truyền. */
   log?: SessionLog;
+  /** Khung tương tác của tài nguyên (SPEC §11.7): menu khung, bố cục đổi khi dạy. */
+  frame?: FrameType;
 }) {
   const { rt, sound, links, events } = useMemo(() => {
     const sound = new Sound();
@@ -237,7 +250,9 @@ export function Player({
   // Đợt 23: Block đang phóng to (id, lượt khung nổi lúc mở, cỡ đo trên trang). Đổi Task (lượt đổi) thì đóng.
   const [bz, setBz] = useState<{ id: string; gen: number; w: number; h: number } | null>(null);
   const bzOpen = useRef(false);
-  const { ref: fitRef, scale } = useFit(course.frame);
+  const { ref: fitRef, scale, narrow } = useFit(course.frame);
+  const frameKind = frameType ? FRAMES[frameType] : null;
+  const [frameState, setFrameState] = useState(() => frameKind?.initial ?? null);
   const rootRef = useRef<HTMLDivElement>(null);
   // Đưa tiêu điểm vào trình dạy để phím không rơi vào nút của trình soạn phía dưới.
   useEffect(() => rootRef.current?.focus(), []);
@@ -332,6 +347,8 @@ export function Player({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openSharedId]);
 
+  const stepRef = useRef<(dir: 'prev' | 'next') => void>((dir) => rt.goSlide(dir));
+
   const closeQuick = useCallback(() => {
     setFullOf(null);
     setBigNote(null);
@@ -392,10 +409,10 @@ export function Player({
       const onControl = ['BUTTON', 'A'].includes(t.tagName);
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !onControl)) {
         e.preventDefault();
-        rt.goSlide('next');
+        stepRef.current('next');
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault();
-        rt.goSlide('prev');
+        stepRef.current('prev');
       }
     };
     window.addEventListener('keydown', onKey);
@@ -554,46 +571,53 @@ export function Player({
     },
   };
 
-  /** Tệp âm của khung Script: dùng chung bộ phát (một âm một lúc). */
-  const scriptAudio = useMemo<ScriptAudio | null>(() => {
-    if (!scriptView) return null;
-    const { ref, source } = scriptView;
-    const mine = () => sound.current === ref;
-    const start = () =>
-      sound.play(
-        ref,
-        (r) => assetSrc(course, r),
-        source,
-        () => source && rt.fire('mediaEnd', source),
-      );
-    return {
-      state: () => {
-        if (!mine()) return null;
-        const p = sound.position();
-        return { paused: sound.isPaused(), t: p?.t ?? 0, d: p?.d ?? 0 };
-      },
-      play: () => {
-        if (!mine()) start();
-        else if (sound.isPaused()) sound.togglePause();
-      },
-      pause: () => {
-        if (mine() && !sound.isPaused()) sound.togglePause();
-      },
-      stop: () => {
-        if (mine()) sound.stop();
-      },
-      reset: () => (mine() ? sound.restart() : start()),
-      seek: (frac) => {
-        if (mine()) sound.seek(frac);
-      },
-      jump: (t) => {
-        if (!mine()) start();
-        sound.seekTime(t);
-      },
-    };
+  /** Điều khiển một tệp âm: dùng chung bộ phát (một âm một lúc). */
+  const trackOf = useCallback(
+    (ref: string, source: string | null): TrackAudio => {
+      const mine = () => sound.current === ref;
+      const play = () =>
+        sound.play(
+          ref,
+          (r) => assetSrc(course, r),
+          source,
+          () => source && rt.fire('mediaEnd', source),
+        );
+      return {
+        state: () => {
+          if (!mine()) return null;
+          const p = sound.position();
+          return { paused: sound.isPaused(), t: p?.t ?? 0, d: p?.d ?? 0 };
+        },
+        play: () => {
+          if (!mine()) play();
+          else if (sound.isPaused()) sound.togglePause();
+        },
+        pause: () => {
+          if (mine() && !sound.isPaused()) sound.togglePause();
+        },
+        stop: () => {
+          if (mine()) sound.stop();
+        },
+        reset: () => (mine() ? sound.restart() : play()),
+        seek: (frac) => {
+          if (mine()) sound.seek(frac);
+        },
+        jump: (t) => {
+          if (!mine()) play();
+          sound.seekTime(t);
+        },
+        rate: () => sound.rateOf(ref),
+        setRate: (rate) => sound.setRate(ref, rate),
+      };
+    },
+    [sound, course, rt],
+  );
+  const scriptAudio = useMemo<ScriptAudio | null>(
+    () => (scriptView ? trackOf(scriptView.ref, scriptView.source) : null),
     // Khung mới (tệp / nguồn khác) thì điều khiển mới; đổi toàn màn hình không tạo lại.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scriptView?.ref, scriptView?.source, sound, course, rt]);
+    [scriptView?.ref, scriptView?.source, trackOf],
+  );
 
   /** ✕ của menu dọc bên phải: đóng khung nổi trên cùng; không có khung nổi thì trả false. */
   function closeFloatFirst(): boolean {
@@ -647,6 +671,41 @@ export function Player({
   const { w, h } = course.frame;
   const index = rt.slideIndex;
   const tools = toolsFor(slide);
+  const baseLayerNow = layers.find((l) => l.base) ?? null;
+  const framed = frameKind && frameState && baseLayerNow ? frameKind : null;
+  const framePages = framed ? framed.pages(baseLayerNow!, frameState!, narrow) : null;
+  const framedLayer = framed ? framed.layer(course, baseLayerNow!, frameState!, narrow) : null;
+  const playCtx = {
+    ...ctx,
+    track: trackOf,
+    ...(framed
+      ? {
+          textZoom: framed.zoom(frameState!),
+          quizReveal: {
+            ...ctx.quizReveal,
+            ...Object.fromEntries(framed.reveal(frameState!).map((id) => [id, true])),
+          },
+        }
+      : {}),
+  };
+  const runFrame = (id: string) => {
+    if (!framed) return;
+    const out = framed.run(baseLayerNow!, frameState!, id, narrow);
+    if (out.resetQuiz) rt.quizAct(out.resetQuiz, { t: 'reset' });
+    setFrameState(out.state);
+  };
+  /** Trước / sau: trang của khung tương tác nếu có, không thì slide. */
+  const nav = framePages
+    ? { at: framePages.page, count: framePages.count }
+    : { at: index, count: rt.slideCount };
+  const step = (dir: 'prev' | 'next') => {
+    if (!framed) return rt.goSlide(dir);
+    const to = nav.at + (dir === 'prev' ? -1 : 1);
+    if (to >= 0 && to < nav.count) setFrameState(framed.goPage(frameState!, to));
+  };
+  useEffect(() => {
+    stepRef.current = step;
+  });
 
   // Khung bài học khi dạy (SPEC §6.11): bài học đang thấy, Task đang hiện và các khung nổi tự dựng
   // của Task. Khung (tên bài, hai menu, ✕, Focus, thanh Task) vẽ ngay trên nhóm layer đó; layer
@@ -754,7 +813,7 @@ export function Player({
     }
     setBz({ id, gen: rt.getState().floatGen, w: r.width * k, h: r.height * k });
   };
-  const aaCtx = aaLevel ? { ...ctx, course: courseAtBase(course, baseOf(aaLevel)) } : ctx;
+  const aaCtx = aaLevel ? { ...playCtx, course: courseAtBase(course, baseOf(aaLevel)) } : playCtx;
   const taskCtx = {
     ...aaCtx,
     zoomable: zoomIds,
@@ -806,7 +865,7 @@ export function Player({
           lesson={lesson}
           shared={sharedL}
           box={sharedBox}
-          ctx={ctx}
+          ctx={playCtx}
           head={
             head ? { mark: sharedMark, menuRoom: (LESSON_MENU_INSET + LESSON_BTN + 12) * fu } : null
           }
@@ -977,7 +1036,7 @@ export function Player({
                     <LayerView
                       key={l.id}
                       layer={l.id === task?.id && taskView ? taskView : l}
-                      ctx={l.id === task?.id ? taskCtx : ctx}
+                      ctx={l.id === task?.id ? taskCtx : playCtx}
                       pass
                       clip={
                         lesson && l.parent === lesson.id ? lessonBounds(course, lesson) : undefined
@@ -990,8 +1049,8 @@ export function Player({
                   view = (
                     <LayerView
                       key={l.id}
-                      layer={l}
-                      ctx={ctx}
+                      layer={l.base && framedLayer ? framedLayer : l}
+                      ctx={playCtx}
                       pass={float || (!l.base && l.props?.blockBelow === false)}
                       paused={l.base && paused}
                     >
@@ -1106,31 +1165,42 @@ export function Player({
                   />
                 );
               })}
+            {framed && (
+              <FrameMenu
+                course={course}
+                commands={framed.commands(baseLayerNow!, frameState!, narrow)}
+                onRun={runFrame}
+              />
+            )}
             <Confetti course={course} n={st.celebrate} />
           </div>
         </div>
       </div>
       <div className="pl__bar" data-testid="play-bar" role="toolbar" aria-label="Thanh công cụ dạy">
         {mode === 'preview' && <span className="pl__tag">Xem trước</span>}
-        <button
-          type="button"
-          className="ui-btn"
-          disabled={index <= 0}
-          onClick={() => rt.goSlide('prev')}
-        >
-          ‹ Trước
-        </button>
-        <span className="pl__count" data-testid="play-count">
-          {index + 1} / {rt.slideCount}
-        </span>
-        <button
-          type="button"
-          className="ui-btn"
-          disabled={index >= rt.slideCount - 1}
-          onClick={() => rt.goSlide('next')}
-        >
-          Sau ›
-        </button>
+        {(!framed || nav.count > 1) && (
+          <>
+            <button
+              type="button"
+              className="ui-btn"
+              disabled={nav.at <= 0}
+              onClick={() => step('prev')}
+            >
+              ‹ Trước
+            </button>
+            <span className="pl__count" data-testid="play-count">
+              {nav.at + 1} / {nav.count}
+            </span>
+            <button
+              type="button"
+              className="ui-btn"
+              disabled={nav.at >= nav.count - 1}
+              onClick={() => step('next')}
+            >
+              Sau ›
+            </button>
+          </>
+        )}
         <span className="pl__name">{slide.name}</span>
         <span className="pl__spacer" />
         {tools.map((t) => (

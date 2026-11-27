@@ -4,14 +4,15 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.3** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.59` (phiên 51, 27/11/2026), **chưa chạy test**. Test gần nhất `0.12.57` **mức 2**: đơn vị 815/815, máy chủ 152/152, trình duyệt 9 tệp 47 đạt / 1 đỏ / 2 bỏ qua (lỗi đó đã sửa ở `0.12.58`). Đầy đủ gần nhất `0.12.47`: 731 đạt, 8 đỏ. Chrome thật: đặt `PW_CHROMIUM`.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.59`; chờ test mức 3, kiểm tay, duyệt mốc.
-- **Phiên 50:** UI 8,5 (`0.12.42`–`0.12.49`); Lịch dạy, Trang buổi (`0.12.50`); Thư viện (`0.12.51`); Giáo trình, Kiểm duyệt (`0.12.52`–`0.12.56`); hộp chọn nội dung (`0.12.57`–`0.12.58`); đặc tả 3.3.
+- **Phiên bản app:** `0.12.60` (phiên 51, 27/11/2026), **chưa chạy mức 3**. Đã biên dịch, lint; ca mới: đơn vị 11/11, máy chủ 8/9, trình duyệt 2/3 (2 ca đỏ do câu kiểm sai, đã sửa, **chưa chạy lại**). Test gần nhất của cả bộ: `0.12.57` mức 2 (đơn vị 815/815, máy chủ 152/152, trình duyệt 47 đạt / 1 đỏ / 2 bỏ qua). Đầy đủ gần nhất `0.12.47`: 731 đạt, 8 đỏ. Chrome thật: `PW_CHROMIUM`.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.60` (gồm Audio tương tác, SPEC §11.7); chờ test mức 3, kiểm tay, duyệt mốc.
 
 - **Phiên 51:** `0.12.59` thụt mục con trong set, khung xem trước chung, "Chi tiết" theo mục đang chọn, chủ bài sửa thông tin tại trang Chi tiết, hàng tài nguyên chung (Giáo trình, hộp chọn, trang buổi).
+- `0.12.60`: Audio tương tác (ảnh, script, quiz tay / AI; khung dạy `#/au/<id>`); `formatVersion` 11; di chuyển `sys/0014`; thư viện mới `@anthropic-ai/sdk` (**cần `npm install`**).
 
 ## Việc dở dang (bước kế tiếp)
-1. **Chạy test:** mức 2 cho `0.12.59` (gồm cả `0.12.58`) hoặc mức 3; mức 3 cần trước khi đẩy git.
+1. **Chạy test mức 3** cho `0.12.58`–`0.12.60` (người dùng đã ra lệnh rồi ngắt giữa chừng): chạy lại `m12-audio` (máy chủ, trình duyệt) rồi cả bộ; cần trước khi đẩy git.
+   - Audio: thử khóa thật (người dùng tự điền `server/.dev.vars` theo `.dev.vars.example`; mô hình OpenAI `gpt-6-luna` chưa gọi thật) và xem khung dạy trên màn thật (chưa xem).
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
 3. **Chụp, chấm lại 18 màn** (1280, 1440) theo `KE-HOACH-UI-MOC-12-DAT-8-5.md`; người dùng tự chấm màn 2, 5, 9. Chuẩn đã duyệt: TB ≥ 8,5, không màn < 8.
 4. **Kiểm tay** `KIEM-TAY-MOC-12.md` (viết cho `0.12.41`, **cần cập nhật theo SPEC 3.3** trước khi dùng; demo `DEMO.md`), diễn tập bước 6, chấm 4 vai (GV, VH ≥ 7.5; HV, Admin ≥ 7.0), duyệt mốc 12.
@@ -25,14 +26,14 @@
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- Tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
+- Tự quyết `0.12.60`; tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
 - Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `0.12.57` (10), `0.12.55` (8), `0.12.52` (13), `0.12.51` (12), `0.12.50` (16), `0.12.43`–`0.12.47` ("Đợt B–F").
 - Tự quyết `0.12.42`, `0.12.35`–`0.12.39` (tệp sản phẩm phải đăng nhập mới mở; Admin không "Xóa tài khoản").
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 
 ## Thảo luận chưa chốt
-- **Tài nguyên tương tác** (phiên 51): Audio **đã vào SPEC §11.7** (mốc 13), theme chung §7.6; còn mở: "Chốt khi triển khai" ở §11.7, khung cho Video / Ảnh / PDF. Kế hoạch (chờ duyệt, 7 câu hỏi): `KE-HOACH-AUDIO-TUONG-TAC.md`.
+- **Tài nguyên tương tác:** Audio đã code (`0.12.60`); còn mở: khung cho Video / Ảnh / PDF (SPEC §11.7), bài từ Text; theme chung §7.6.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
@@ -46,7 +47,7 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 51: `0.12.59` nhánh `claude/mo-phien-ff3a70` **đã gộp `main` cục bộ**, chưa đẩy.
+- Phiên 51: tới `0.12.60`, nhánh `claude/mo-phien-ff3a70` **đã gộp `main` cục bộ**, chưa đẩy.
 - Nhánh `claude/mo-phien-5392cb` (phiên 50) **đã gộp `main` cục bộ** tới `0.12.58` kèm bàn giao. **Chưa đẩy** GitHub (`origin/main` còn ở `7d2247a`).
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

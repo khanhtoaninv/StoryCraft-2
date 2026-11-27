@@ -994,7 +994,7 @@ Tài nguyên giáo viên thêm vào một buổi lưu ở **Của tôi** (Riêng
 Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không còn dùng (hỏi). Tài nguyên dùng ở nhiều chỗ chỉ lưu một lần. **Bản 2.5:** xóa = đưa vào **Thùng rác 30 ngày** (khôi phục, xóa hẳn có hỏi; quá hạn tự xóa hẳn khi mở thư viện; tệp trong thùng rác không được dùng lại khi tải lên trùng); mục **Không dùng**; sắp theo Tên / Ngày tải lên (`asset.added`); xem Lưới / Hàng (nhớ theo máy); **Đổi tệp** (thay bằng tệp cùng loại, giữ id, hỏi nêu số chỗ dùng); tên tệp ở Panel bấm mở thư viện tại tệp đó; nút "Chọn từ thư viện…" ở mọi chỗ tải ảnh / âm / video (đi qua đường tải lên, trùng nội dung thì dùng lại tài nguyên).
 
 
-### 11.7 Tài nguyên tương tác (thêm 27/11/2026, chưa làm; mốc 13)
+### 11.7 Tài nguyên tương tác (thêm 27/11/2026; mốc 12, code ở `0.12.60`)
 
 **Cơ chế chung**
 - Đưa một tệp lên là có ngay tài nguyên dạy học. Mỗi loại tệp có thể có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có. Mọi tài khoản tạo được mục loại đó đều tạo và sửa phần tương tác như nhau, bằng biểu mẫu, không mở trình soạn.
@@ -1019,7 +1019,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Tốc độ phát** (cạnh thanh phát): Chậm 0,8× · Vừa 1× · Nhanh 1,2×, giữ cao độ giọng. **Tô chữ PHẢI đúng theo tốc độ đang chọn:** vị trí tô lấy từ đồng hồ của chính tệp âm, không dùng đồng hồ riêng; đổi tốc độ giữa chừng không lệch.
 - **Nội dung dài:** script và danh sách câu hỏi cuộn trong khung của nó (lăn chuột); script tự cuộn theo dòng đang đọc, người dùng cuộn tay thì tạm ngừng tự cuộn rồi tiếp tục.
 - Bản phác: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6` (đặc tả thắng khi lệch).
-- Chốt khi triển khai: ngôn ngữ câu hỏi AI gợi ý (đề xuất: theo ngôn ngữ script); mô hình AI; đổi tệp âm thì script và quiz cũ giữ hay bỏ; có lệnh "Hiện đáp án" / "Làm lại" trên menu khung không.
+- **Đã chốt khi triển khai (27/11/2026):** câu hỏi AI gợi ý theo ngôn ngữ của script; người soạn chọn **OpenAI** (một mô hình chi phí vừa phải) hoặc **Claude** (Haiku 5.5); đổi tệp âm thì **bỏ cả ảnh, script và quiz** (hỏi trước); menu khung có thêm **Hiện đáp án**, **Làm lại**; lần đầu gửi nội dung ra dịch vụ ngoài thì hỏi xác nhận (mỗi tài khoản trên máy đó).
 
 ---
 

@@ -1,0 +1,110 @@
+// Audio tương tác (SPEC §11.7): kiểm dữ liệu, canh chữ dán theo âm, lọc câu hỏi gợi ý.
+import { describe, expect, it } from 'vitest';
+import {
+  alignPasted,
+  checkInteractive,
+  filterSuggestions,
+  questionError,
+  readInteractive,
+  suggestPrompt,
+} from './audioKit';
+import type { ScriptWord } from './types';
+
+const q = (id: string, over: Record<string, unknown> = {}) => ({
+  id,
+  q: 'Con gì kêu meo?',
+  options: ['Mèo', 'Chó', 'Gà', 'Vịt'],
+  answer: 0,
+  ...over,
+});
+
+describe('dữ liệu phần tương tác', () => {
+  it('nhận đủ ảnh, script, quiz; bỏ khóa lạ và dòng trống', () => {
+    const r = checkInteractive({
+      v: 1,
+      la: 1,
+      image: { hash: 'a'.repeat(64), name: 'a.png', mime: 'image/png', size: 3 },
+      script: {
+        lines: [
+          { t0: 0, t1: 1, html: 'Hello' },
+          { t0: 1, t1: 2, html: '  ' },
+        ],
+      },
+      quiz: [q('q_1', { line: 0, draft: true })],
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value).not.toHaveProperty('la');
+    expect(r.value.script?.lines).toHaveLength(1);
+    expect(r.value.quiz?.[0]).toEqual(q('q_1', { line: 0 }));
+  });
+  it('từ chối câu thiếu / trùng đáp án, mã trùng, ảnh SVG, thời gian sai', () => {
+    const bad = [
+      { v: 1, quiz: [q('a', { options: ['x', 'y', 'z'] })] },
+      { v: 1, quiz: [q('a', { options: ['x', 'X', 'y', 'z'] })] },
+      { v: 1, quiz: [q('a', { answer: 4 })] },
+      { v: 1, quiz: [q('a'), q('a')] },
+      { v: 1, image: { hash: 'a'.repeat(64), name: 'a', mime: 'image/svg+xml' } },
+      { v: 1, script: { lines: [{ t0: -1, t1: 0, html: 'x' }] } },
+      { v: 2 },
+    ];
+    for (const x of bad) expect(checkInteractive(x).ok).toBe(false);
+    expect(readInteractive('{hỏng')).toEqual({ v: 1 });
+    expect(questionError(q('a', { q: ' ' }))).toBe('Thiếu câu hỏi.');
+  });
+});
+
+describe('canh chữ dán theo âm', () => {
+  const heard: ScriptWord[] = ['hello', 'i', 'am', 'tom', 'i', 'like', 'cats'].map((w, i) => ({
+    w,
+    t0: i,
+    t1: i + 0.8,
+  }));
+  it('giữ nguyên chữ dán, lấy thời gian của từ khớp, nội suy từ không khớp', () => {
+    const s = alignPasted('Hello, I am Tom!\nI really like cats.', heard);
+    expect(s.lines.map((l) => l.html)).toEqual(['Hello, I am Tom!', 'I really like cats.']);
+    expect(s.lines[0].t0).toBe(0);
+    expect(s.lines[1].t0).toBe(4);
+    expect(s.lines[1].t1).toBeCloseTo(6.8);
+    const really = s.words!.find((w) => w.w === 'really')!;
+    expect(really.t0).toBeGreaterThanOrEqual(4.8);
+    expect(really.t1).toBeLessThanOrEqual(5);
+    // Thời gian không đi lùi, mỗi dòng đủ từ để tô.
+    const starts = s.words!.map((w) => w.t0);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(s.words).toHaveLength(8);
+  });
+  it('chữ không phải của tệp thì báo lỗi', () => {
+    expect(() => alignPasted('Xin chào các bạn học sinh', heard)).toThrow(/không khớp/);
+    expect(() => alignPasted('   ', heard)).toThrow();
+  });
+});
+
+describe('câu hỏi gợi ý', () => {
+  it('loại câu sai dạng, giữ đúng số câu, bỏ dòng căn cứ ngoài script', () => {
+    let n = 0;
+    const out = filterSuggestions(
+      {
+        questions: [
+          { question: 'A?', options: ['1', '2', '3', '4'], answer: 2, line: 1 },
+          { question: 'B?', options: ['1', '1', '3', '4'], answer: 0, line: 0 },
+          { question: 'C?', options: ['1', '2', '3'], answer: 0, line: 0 },
+          { question: 'D?', options: ['1', '2', '3', '4'], answer: 7, line: 0 },
+          { question: 'E?', options: ['1', '2', '3', '4'], answer: 3, line: 9 },
+          { question: 'F?', options: ['1', '2', '3', '4'], answer: 1, line: 0 },
+        ],
+      },
+      { lines: 2, count: 2, newId: () => `q_${++n}` },
+    );
+    expect(out.map((x) => x.q)).toEqual(['A?', 'E?']);
+    expect(out[0].line).toBe(1);
+    expect(out[1].line).toBeUndefined();
+    expect(filterSuggestions(null, { lines: 1, count: 3, newId: () => 'x' })).toEqual([]);
+  });
+  it('lời nhắc yêu cầu cùng ngôn ngữ với script và tránh câu đã có', () => {
+    const p = suggestPrompt(['Hello'], 3, 'hard', ['Cũ?']);
+    expect(p.system).toContain('same language as the script');
+    expect(p.user).toContain('[0] Hello');
+    expect(p.user).toContain('- Cũ?');
+  });
+});

@@ -1,5 +1,5 @@
 import type { TextRoleKey } from './typeScale';
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 9).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 11).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -79,7 +79,11 @@ export type ObjType =
   | 'textEntry'
   | 'hotspotQuiz'
   /** FreeQuiz: gắn tương tác lên đối tượng thường của layer (`config`: src/lecture/card/freeQuizLogic.ts). */
-  | 'freequiz';
+  | 'freequiz'
+  /** Bản 11 (SPEC §11.7): thanh phát của một tệp âm (`config.src`) kèm nút tốc độ. */
+  | 'audioBar'
+  /** Bản 11: khối script đặt cố định trên slide, tô theo tệp âm `config.src`. */
+  | 'script';
 
 export type SizeMode = 'fixed' | 'fill' | 'hug';
 export interface Sizing {
@@ -372,7 +376,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 10;
+  formatVersion: 11;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -386,4 +390,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 10;
+export const FORMAT_VERSION = 11;

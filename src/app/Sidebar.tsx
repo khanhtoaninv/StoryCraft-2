@@ -60,6 +60,8 @@ export const KIND_ICON: Record<ObjType, IconName> = {
   textEntry: 'quiz',
   hotspotQuiz: 'quiz',
   freequiz: 'quiz',
+  audioBar: 'audio',
+  script: 'text',
 };
 /** Token màu loại đối tượng của UI app (`--ui-kind-*`). */
 export const kindVar = (t: ObjType) => {

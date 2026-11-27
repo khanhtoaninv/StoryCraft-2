@@ -13,10 +13,11 @@ import {
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
+import { AudioEditor } from './AudioEditor';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { LibStatusBadge } from './libTabs';
-import { NeedSchool } from './KhoBai';
+import { NeedSchool, teach } from './KhoBai';
 import { submitEntry, trashEntry, withdrawEntry } from './libActions';
 import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
@@ -188,6 +189,16 @@ export function ResourceDetail({ id }: { id: string }) {
               {draft ? 'Sửa' : 'Mở soạn'}
             </button>
           )}
+          {item.kind === 'audio' && author && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="res-teach"
+              onClick={() => teach(item)}
+            >
+              Dạy
+            </button>
+          )}
           {teacher && !waiting && item.rejected == null && (
             <button
               type="button"
@@ -228,6 +239,15 @@ export function ResourceDetail({ id }: { id: string }) {
           <section className="acc-card res-preview" data-testid="res-preview">
             <ReviewPreview key={`${item.id}:${item.updatedAt}`} item={item} />
           </section>
+          {item.kind === 'audio' && (
+            <AudioEditor
+              key={item.id}
+              lib={lib}
+              id={item.id}
+              rev={`${item.updatedAt}:${visibility}:${item.submit ?? ''}:${item.system ? 1 : 0}`}
+              onChanged={load}
+            />
+          )}
           <Card title="Thông tin">
             {keeper ? (
               <ResourceInfoForm

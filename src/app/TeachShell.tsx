@@ -9,6 +9,7 @@ import type { ItemInfo } from '../core/serverLib';
 import { Teach } from '../player/Teach';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
+import { AudioPlay } from './AudioPlay';
 import { sessionHash } from './sessionLinks';
 import { eventSink, libApi, notes, storage } from './ctx';
 import type { Journey, JourneySession } from './journeyTypes';
@@ -123,6 +124,9 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
         : item?.kind === 'link'
           ? item.ref
           : null;
+  // Mục Audio mở ở khung nghe (SPEC §11.7).
+  const audioId =
+    item?.kind === 'item' && info?.id === item.ref && info.kind === 'audio' ? info.id : null;
   return (
     <div className="teach-shell" data-testid="teach-shell">
       <div className="teach-shell__stage">
@@ -142,7 +146,8 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             embedded
           />
         )}
-        {item && item.kind !== 'lesson' && viewUrl && (
+        {audioId && <AudioPlay key={item!.key} id={audioId} embedded onExit={() => setBar(true)} />}
+        {item && item.kind !== 'lesson' && viewUrl && !audioId && (
           <iframe key={item.key} className="teach-shell__frame" src={viewUrl} title={item.title} />
         )}
         {item && item.kind !== 'lesson' && !viewUrl && <div className="loading">Đang mở…</div>}
@@ -199,7 +204,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             <span className="teach-bar__joined" data-testid="bar-joined">
               Đã vào {joined}
             </span>
-            {item && item.kind !== 'lesson' && viewUrl && (
+            {item && item.kind !== 'lesson' && viewUrl && !audioId && (
               <a
                 className="ui-btn ui-btn--line"
                 href={viewUrl}

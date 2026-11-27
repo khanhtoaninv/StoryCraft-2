@@ -31,6 +31,7 @@ import {
 import { CONSENT_H, logAccess, studentActor } from './consent';
 import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
+import { AUDIO_H } from './audio';
 import { LIB_ITEM_H } from './libItems';
 import { LIB_REVIEW_H } from './libReview';
 import { LIB_SHARE_H } from './libShare';
@@ -72,6 +73,16 @@ export interface V1Env {
   DEV_TOOLS?: string;
   /** Mã cho lệnh tạo quản trị hệ thống đầu tiên (`npm run tao-quan-tri`). Không đặt thì đường tắt. */
   BOOTSTRAP_TOKEN?: string;
+  /**
+   * Khóa dịch vụ của chủ sản phẩm (SPEC §11.7): đặt bằng `wrangler secret put`, trên máy ở `server/.dev.vars`.
+   * Không trả về trình duyệt. Địa chỉ gốc và tên mô hình đổi được (kiểm trỏ sang dịch vụ giả).
+   */
+  OPENAI_API_KEY?: string;
+  OPENAI_BASE_URL?: string;
+  OPENAI_QUIZ_MODEL?: string;
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_BASE_URL?: string;
+  CLAUDE_QUIZ_MODEL?: string;
 }
 
 const MIN = 60_000;
@@ -1745,6 +1756,7 @@ const H: Record<string, Handler> = {
   ...LIB_COURSE_H,
   ...LIB_FLOW_H,
   ...LIB_ITEM_H,
+  ...AUDIO_H,
   ...LIB_SHARE_H,
   ...LIB_REVIEW_H,
   ...LIB_DEV_H,

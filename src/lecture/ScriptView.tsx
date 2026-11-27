@@ -3,26 +3,15 @@
 // dưới thanh), dưới là khối script: đọc tới đâu tô chữ tới đó (từng từ khi có thời gian từng từ, kể cả
 // dòng có định dạng; không thì cả dòng), dòng khác mỏng và mờ hơn; bấm dòng thì nhảy tới.
 // Script nhập tay (chưa có thời gian) chỉ để hiển thị: không tô, không nhảy.
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import type { AudioScript, Course } from '../core/types';
 import { docSizes, FloatFrame, type FloatBounds } from './FloatView';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
-import { RichText, runNode } from './RichText';
-import { activeLine, activeWord, isTimed, lineWords, wordPieces, wordStarts } from './script';
+import { ScriptLines } from './ScriptLines';
+import type { ScriptAudio } from './track';
 import { colorOf, fontFamily, unit } from './theme';
 
-/** Điều khiển tệp âm của khung script (trình dạy cấp, dùng chung cơ chế "một âm một lúc"). */
-export interface ScriptAudio {
-  /** Tệp của script đang phát (kể cả đang tạm dừng) thì có vị trí; không thì null. */
-  state: () => { paused: boolean; t: number; d: number } | null;
-  play: () => void;
-  pause: () => void;
-  stop: () => void;
-  reset: () => void;
-  seek: (frac: number) => void;
-  /** Nhảy tới `t` giây (bấm một dòng): chưa phát thì phát. */
-  jump: (t: number) => void;
-}
+export type { ScriptAudio } from './track';
 
 const clock = (t: number) => {
   const s = Number.isFinite(t) ? Math.max(0, Math.floor(t)) : 0;
@@ -72,65 +61,10 @@ export function QuickScript({
     return () => clearInterval(timer);
   }, [audio]);
 
-  const lines = script.lines;
-  const t = st?.t ?? -1;
-  const cur = st ? activeLine(lines, t) : -1;
+  const t = st ? st.t : null;
 
-  // Dòng đang đọc luôn nằm trong vùng nhìn thấy của khối script.
-  const bodyRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const body = bodyRef.current;
-    const el = body?.querySelector<HTMLElement>(`[data-line="${cur}"]`);
-    if (!body || !el) return;
-    const top = el.offsetTop;
-    if (top < body.scrollTop || top + el.offsetHeight > body.scrollTop + body.clientHeight)
-      body.scrollTo({ top: Math.max(0, top - body.clientHeight / 3) });
-  }, [cur]);
-
-  const accent = colorOf(theme, 'accent');
   const fs = (full ? sz.h1 : sz.p * 1.1) * SCRIPT_ZOOMS[zoom];
   const btn = CONTROL_PX * u;
-  const lineStyle = (i: number, timed: boolean): CSSProperties => {
-    const on = i === cur;
-    // Có dòng đang đọc thì các dòng khác mỏng và mờ hơn (SPEC §10.4).
-    const dim = cur >= 0 && !on;
-    return {
-      fontSize: fs,
-      lineHeight: 1.5,
-      margin: `0 0 ${sp.sm * u}px`,
-      padding: `${sp.xs * u}px ${sp.sm * u}px`,
-      borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.4,
-      background: on ? `color-mix(in srgb, ${accent} 22%, transparent)` : 'transparent',
-      opacity: dim ? 0.55 : 1,
-      fontWeight: dim ? 300 : undefined,
-      cursor: timed ? 'pointer' : 'default',
-      transition: 'opacity 0.2s',
-    };
-  };
-  const wordOn: CSSProperties = {
-    background: accent,
-    color: colorOf(theme, 'onAccent'),
-    borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.25,
-  };
-  /** Dòng đang đọc của script có thời gian từng từ thì tô từng từ (giữ định dạng của chữ). */
-  const lineBody = (i: number) => {
-    const l = lines[i];
-    if (i === cur && script.words?.length) {
-      const { pieces, lens } = wordPieces(l.html);
-      if (lens.length) {
-        const k = activeWord(wordStarts(l, lineWords(script.words, l), lens), t);
-        return pieces.map((p, j) =>
-          p.word < 0
-            ? runNode(p.run, theme, j, p.text)
-            : runNode(p.run, theme, j, p.text, p.word === k ? wordOn : undefined, {
-                'data-word': String(p.word),
-                'data-on': p.word === k ? '1' : undefined,
-              }),
-        );
-      }
-    }
-    return <RichText content={l.html} theme={theme} />;
-  };
   const frac = st && st.d > 0 ? Math.min(1, st.t / st.d) : 0;
   const textBtn = (
     label: string,
@@ -277,44 +211,15 @@ export function QuickScript({
             {clock(st?.t ?? 0)} / {clock(st?.d || dur)}
           </span>
         </div>
-        <div
-          className="lt-script__body"
-          ref={bodyRef}
-          data-testid="script-body"
-          style={{
-            padding: full ? `${pad}px max(${pad}px, calc((100% - ${1100 * u}px) / 2))` : `${pad}px`,
-          }}
-        >
-          {lines.map((l, i) => {
-            const timed = isTimed(l);
-            return (
-              <p
-                key={i}
-                className="lt-script__line"
-                data-line={i}
-                data-on={i === cur ? '1' : undefined}
-                data-dim={cur >= 0 && i !== cur ? '1' : undefined}
-                role={timed ? 'button' : undefined}
-                tabIndex={timed ? 0 : undefined}
-                title={timed ? 'Nghe từ dòng này' : undefined}
-                style={lineStyle(i, timed)}
-                onClick={timed ? () => audio.jump(l.t0) : undefined}
-                onKeyDown={
-                  timed
-                    ? (e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          audio.jump(l.t0);
-                        }
-                      }
-                    : undefined
-                }
-              >
-                {lineBody(i)}
-              </p>
-            );
-          })}
-        </div>
+        <ScriptLines
+          theme={theme}
+          u={u}
+          script={script}
+          t={t}
+          fontSize={fs}
+          padding={full ? `${pad}px max(${pad}px, calc((100% - ${1100 * u}px) / 2))` : `${pad}px`}
+          onJump={audio.jump}
+        />
       </div>
     </FloatFrame>
   );

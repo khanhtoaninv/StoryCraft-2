@@ -5,6 +5,7 @@ import { childrenOf } from '../core/courseOps';
 import type { BlockLayout, Course, ImageItem, Layer, Obj, Theme } from '../core/types';
 import { objAudio, type AudioCtl } from './audio';
 import { AudioBadge, AudioCtlBar, stopEvents } from './AudioBadge';
+import { AudioBarView, ScriptObjView } from './AudioTrack';
 import { CardView } from './card/CardView';
 import { isQuizType, type QuizAction, type QuizRun } from './card/quiz';
 import { QuizObjView, QuizView } from './card/QuizView';
@@ -12,6 +13,7 @@ import { FreeQuizLayer } from './card/FreeQuizLayer';
 import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
+import type { TrackAudio } from './track';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
 import { roleSize, typeOf } from '../core/typeScale';
@@ -84,6 +86,10 @@ export interface ViewCtx {
   onBadge?: (id: string) => void;
   /** Khi dạy: điều khiển âm đang phát (thanh thời gian, nghe lại). */
   audioCtl?: AudioCtl;
+  /** Khi dạy: điều khiển một tệp âm cho thanh phát / khối script đặt trên slide (`source` = id đối tượng). */
+  track?: (ref: string, source: string) => TrackAudio;
+  /** Khi dạy: cỡ chữ giáo viên chọn cho khối script và quiz cuộn (1 = 100 %). */
+  textZoom?: number;
   /** Khi dạy: đối tượng bấm được (con trỏ tay). */
   clickable?: (id: string) => boolean;
   /** Khi dạy: đối tượng có âm đang phát. */
@@ -571,6 +577,19 @@ export function ObjectView({
         ) : null;
       break;
     }
+    case 'audioBar':
+    case 'script':
+      style.background = undefined;
+      style.border = undefined;
+      style.boxShadow = undefined;
+      style.overflow = 'visible';
+      body =
+        obj.type === 'audioBar' ? (
+          <AudioBarView obj={obj} ctx={ctx} />
+        ) : (
+          <ScriptObjView obj={obj} ctx={ctx} />
+        );
+      break;
     case 'freequiz':
       // FreeQuiz không có khung: chỉ lớp tương tác chồng lên các đáp án, nằm trên các đối tượng khác.
       cls += ' lt-freequiz';

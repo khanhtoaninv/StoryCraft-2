@@ -1,6 +1,8 @@
-# Kế hoạch triển khai: Audio tương tác (SPEC §11.7; mốc 13, việc 10)
+# Kế hoạch triển khai: Audio tương tác (SPEC §11.7; mốc 12)
 
-Lập 27/11/2026, **chờ duyệt, chưa code**. Đặc tả thắng khi mâu thuẫn. Bản phác: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6`.
+Lập 27/11/2026. **Đã code đợt 0–5 ở `0.12.60`** (cách A), còn đợt 6 (test mức 3, xem tay, thử khóa thật). Đặc tả thắng khi mâu thuẫn. Bản phác: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6`.
+
+**Người dùng chốt 7 câu ở mục 5 (27/11/2026):** (1) code mọi đợt rồi test mức 3; (2) thuộc mốc 12; (3) theo ngôn ngữ script; (4) chọn OpenAI (chi phí vừa) hoặc Claude Haiku 5.5; (5) đổi tệp thì bỏ cả ảnh, script, quiz; (6) có; (7) giữ. Mục 4, 5 dưới đây là bản trước khi chốt.
 
 ## 1. Hiện trạng mã
 

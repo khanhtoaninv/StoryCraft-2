@@ -155,6 +155,10 @@ export function quizPages(quiz: QuizData, mode: QuizPages, per = Infinity): numb
 export interface QuizData {
   form: QuizForm;
   preset: string;
+  /** Bản 11: nội dung dài thì cuộn trong khung, không tự ẩn phần. */
+  scroll?: boolean;
+  /** Bản 11: một câu một trang thì có nút câu trước / sau, không cần làm xong. */
+  nav?: boolean;
   layout?: 'column' | 'row' | 'cover';
   scale?: number;
   /** Đợt 21: cỡ chữ riêng (Theo slide / A1–A4); vắng = Theo khung. */

@@ -1423,7 +1423,9 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const ref = useRootRef();
   // Đợt 21: Cỡ chữ riêng (Theo slide / A1–A4) thì kéo góc chỉ đổi khung, chữ giữ nguyên.
   const fixed = sizedScale(quiz, ctx.course.theme);
-  const scale = fixed ?? liveScale(env, quiz.scale ?? DEFAULT_SCALE);
+  const scale =
+    (fixed ?? liveScale(env, quiz.scale ?? DEFAULT_SCALE)) *
+    (quiz.scroll ? (ctx.textZoom ?? 1) : 1);
   const { vars, fontPx, small } = lookVars(
     ctx.course.theme,
     ctx.course.frame,
@@ -1435,10 +1437,10 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
   const on = (k: string) => quizPartOn(quiz, k);
   const { hidden, over } = useFit(
     ref,
-    hideOrder(QUIZ_PARTS, on),
+    quiz.scroll ? [] : hideOrder(QUIZ_PARTS, on),
     `${JSON.stringify(quiz)}|${run.at}|${ctx.density ?? 1}`,
   );
-  useBox2(ref, ctx.course, fixed !== null ? fontPx * 1.25 : undefined);
+  useBox2(ref, ctx.course, fixed !== null ? fontPx * 1.25 : undefined, quiz.scroll);
   const show = (k: string) => on(k) && !hidden.includes(k);
   const look = (quiz.look ?? {}) as Record<string, unknown>;
   const optAuto = useOptAuto(ref, `${JSON.stringify(quiz)}|${run.at}|${hidden.join()}`, {
@@ -1604,6 +1606,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
       data-preset={quiz.preset}
       data-layout={quiz.layout === 'row' ? 'row' : 'column'}
       data-all={all ? '1' : undefined}
+      data-scroll={quiz.scroll ? '1' : undefined}
       data-over={!ctx.play && over ? '1' : undefined}
       data-hid={hidden.length ? hidden.join(' ') : undefined}
       data-small-card={!ctx.play && small ? '1' : undefined}
@@ -1811,7 +1814,30 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             ‹
           </button>
         )}
-        {live && done && pageIdx < pages.length - 1 && !showSum && (
+        {live && quiz.nav && !exam && pages.length > 1 && !showSum && (
+          <>
+            {(['prev', 'next'] as const).map((dir) => {
+              const to = pageIdx + (dir === 'prev' ? -1 : 1);
+              return (
+                <button
+                  key={dir}
+                  type="button"
+                  className="lq-btn lq-btn--line"
+                  data-testid={`quiz-${dir}`}
+                  aria-label={dir === 'prev' ? 'Câu trước' : 'Câu sau'}
+                  disabled={to < 0 || to >= pages.length}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    act({ t: 'go', at: firstOf(to) });
+                  }}
+                >
+                  {dir === 'prev' ? '‹' : '›'}
+                </button>
+              );
+            })}
+          </>
+        )}
+        {live && done && pageIdx < pages.length - 1 && !showSum && !(quiz.nav && !exam) && (
           <button
             type="button"
             className="lq-btn"
