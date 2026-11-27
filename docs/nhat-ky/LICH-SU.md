@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả: cỡ khung Video (phiên 52, 27/11/2026; người dùng: "Duyệt, cập nhật SPEC"; chưa code)
+
+- Người dùng thấy bản phác để khung Video + Script của Quiz trên video khác Quiz riêng, yêu cầu làm giống Quiz riêng. Bản phác bản 5 đã sửa và được duyệt (`LtMBk2Z6koqcfUwFcV4Yab`).
+- `SPEC.md` 3.6 §11.7 và tiêu chí ở `KE-HOACH-DUNG.md` mốc 12: một màn thì video, script, quiz rộng bằng một nửa Chung màn; nút phóng to cho cả hai kiểu quiz. Thay ý "video lớn" và "chỉ Quiz riêng có phóng to" ở mục đề nghị bên dưới.
+- Tự quyết (theo bản phác đã duyệt): đang mở popup thì Esc đóng popup trước; icon số co theo video.
+
+- 27/11/2026 (phiên 52) · SPEC 3.6: khung Video của hai kiểu quiz cùng cỡ; chưa code.
+
 ## Đề nghị bổ sung đặc tả: Video tương tác (phiên 52, 27/11/2026; **đã duyệt, đã vào `SPEC.md` bản 3.6**; chưa code)
 
 - Bản phác người dùng khen "rất ok": https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab (riêng tư; bản 4 là bản sau chỉnh nền tối 60%). Chỗ lệch thì đề nghị này thắng.

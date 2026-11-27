@@ -1078,7 +1078,9 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
 - Khung theo "Cơ chế chung" và Audio: header (tên, menu chỉ icon), thân, hàng chân (thanh phát, cụm tốc độ Chậm · Vừa · Nhanh cùng icon của Audio, chuyển trang khi có 2 trang). Bấm video để phát / dừng. A− A A+, Hiện đáp án, Làm lại, số câu Q1, Q2…, nội dung dài như Audio; chấm bằng Quiz Card (chọn rồi bấm **Submit**).
 - **Mặc định lúc mở:** chỉ video và thanh phát; Script, CC, Quiz tắt; Dừng ở mốc bật; Lần lượt; tốc độ Vừa; cỡ chữ 100 %.
 - Script nằm **dưới video**; tô câu và từ đang đọc, bấm dòng để phát từ đó, che chữ `[ ]` (§12.4).
-- **Quiz trên video** (chỉ một màn, video lớn):
+- **Cỡ khung (cả hai kiểu quiz):** ở bố cục một màn (Quiz trên video; Quiz riêng khi Lần lượt), video, script và quiz **rộng bằng một nửa của Chung màn**, đặt giữa khung; bật hay tắt script video vẫn cùng bề rộng.
+- **Phóng to video** (cả hai kiểu quiz, mọi bố cục): nút ở góc trên bên phải video; video phủ toàn khung, thanh phát và tốc độ nổi ở dưới, CC vẫn hiện; script, menu, nút chuyển trang bị che. Bấm lại nút đó hoặc Esc để thu. Ở Quiz trên video, khi đang phóng to vẫn dùng được icon số, popup và "Tiếp tục"; đang mở popup thì Esc đóng popup trước, lần sau mới thu video. Icon số co theo cỡ video.
+- **Quiz trên video** (chỉ một màn):
   - Menu: **Script, CC, Dừng ở mốc, Hiện chữ**, Hiện đáp án, Làm lại, A− A A+. Thanh phát hiện số mốc; bấm số thì nhảy tới và mở mốc. Mốc chưa có câu không hiện, không dừng.
   - Chạy tới mốc thì video dừng. **Mốc 1 câu:** popup câu hỏi tự mở (câu đã làm thì chỉ hiện icon). **Mốc từ 2 câu:** nền tối 60 % trên video, hiện icon số; bấm icon mở popup; câu đã làm hiện ✓.
   - **Popup:** nền tối **60 %** phủ cả khung, không cộng dồn với lớp tối của màn icon. Đóng bằng ✕, Esc hoặc bấm vùng tối. Mốc nhiều câu có nút câu trước / sau.
@@ -1088,8 +1090,7 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
   - Không tự dừng, không popup; tua tự do; mở Quiz lúc nào cũng được.
   - Menu: **Script, CC, Hiện chữ, Quiz, Lần lượt / Chung màn, Tất cả / Từng câu**, Hiện đáp án, Làm lại, A− A A+.
   - **Chung màn:** hai nửa bằng nhau; trái video trên, script dưới; phải quiz. Màn hẹp tự về Lần lượt.
-  - **Lần lượt:** trang 1 video và script, trang 2 quiz; video, script, quiz **rộng bằng một nửa của Chung màn**, đặt giữa khung. Sang trang quiz thì video tạm dừng, giữ vị trí.
-  - **Phóng to video** (cả hai bố cục): nút ở góc trên bên phải video; video phủ toàn khung, thanh phát và tốc độ nổi ở dưới, CC vẫn hiện; script, menu, nút chuyển trang bị che. Bấm lại nút đó hoặc Esc để thu.
+  - **Lần lượt:** trang 1 video và script, trang 2 quiz (cỡ như "Cỡ khung" ở trên). Sang trang quiz thì video tạm dừng, giữ vị trí.
 - **Để sau:** YouTube / link, rẽ nhánh, câu tự gõ / kéo thả, mốc chỉ nhắc "dừng nghĩ".
 
 ---
