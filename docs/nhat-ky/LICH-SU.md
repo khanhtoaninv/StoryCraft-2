@@ -3024,3 +3024,10 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - Đã chạy: build kiểu, prettier, eslint tệp đã sửa. **Chưa chạy test.**
 
 - 27/11/2026 (phiên 50) `0.12.54` · khôi phục, xóa hẳn mục Hệ thống đã xóa; chưa chạy test.
+
+## Test mức 1 của 0.12.54 (phiên 50, 27/11/2026; lệnh "Chạy test mức 1"; không đổi mã)
+
+- Đơn vị 813/815. Đỏ: `courseCheck`, `tokensScan` (do Windows như trước).
+- Máy chủ 152/152 ca đạt. `mang`, `phong` vẫn bị báo lỗi ở mức tệp: các ca bên trong chạy xong (3 và 12), bước dọn thư mục tạm sau cùng (`rmSync`) bị Windows từ chối (EPERM). Các lần trước ghi "hỏng cả tệp" cho hai tệp này.
+
+- 27/11/2026 (phiên 50) `0.12.54` · test mức 1: đơn vị 813/815, máy chủ 152/152.
