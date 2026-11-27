@@ -3016,3 +3016,11 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - **Lỗi tìm thấy khi đọc mã, chưa sửa, chờ "code":** mục **Hệ thống** đã xóa thì Học vụ không khôi phục, không xóa hẳn được (`mayRead` trong `library.ts` chặn mục đã xóa trước khi xét vai; Thùng rác vẫn liệt kê mục). Có từ `0.12.52`. Chưa có ca kiểm.
 
 - 27/11/2026 (phiên 50) `0.12.53` · sửa mất mốc kỳ, đổi hiển thị mục chờ duyệt; ca máy chủ theo luật mới; chưa chạy test.
+
+## Đợt 0.12.54: Thùng rác của mục Hệ thống (phiên 50, 27/11/2026; lệnh "code sửa tiếp")
+
+- Học vụ, Admin khôi phục, xóa hẳn được mục Hệ thống đã xóa (`itemOf` trong `library.ts`). Tác giả vẫn không.
+- Thêm bước kiểm vào `m12-thu-vien` (link / PDF) và `m12-giao-trinh` (bài app).
+- Đã chạy: build kiểu, prettier, eslint tệp đã sửa. **Chưa chạy test.**
+
+- 27/11/2026 (phiên 50) `0.12.54` · khôi phục, xóa hẳn mục Hệ thống đã xóa; chưa chạy test.

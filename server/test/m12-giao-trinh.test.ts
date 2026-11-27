@@ -128,6 +128,12 @@ describe('cây giáo trình chung', () => {
     const after = await read();
     expect(after.units[0].lessons[0].items).toEqual([ok]);
     expect(after.items[ok]).toBeNull();
+    // Học vụ khôi phục bài: lesson có bài lại. Xóa lại rồi xóa hẳn.
+    expect((await hv.post(`/lib/courses/${ok}/restore`)).status).toBe(200);
+    expect((await read()).items[ok]).toMatchObject({ id: ok });
+    expect((await hv.call('DELETE', `/lib/items/${ok}`)).status).toBe(200);
+    expect((await hv.call('DELETE', `/lib/courses/${ok}`)).status).toBe(200);
+    expect((await read()).items[ok]).toBeNull();
     // Lưu lại giáo trình vẫn được (lesson cũ thiếu bài không chặn lưu).
     expect((await save('Movers 2')).status).toBe(200);
   });

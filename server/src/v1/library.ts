@@ -151,8 +151,11 @@ export async function itemOf(
   opts: { deleted?: boolean; own?: boolean } = {},
 ): Promise<ItemRow> {
   const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [id]);
-  if (!row || (row.deleted_at !== null && !opts.deleted) || !(await mayRead(c, row)))
-    throw fail(404, 'item', MSG.item);
+  if (!row || (row.deleted_at !== null && !opts.deleted)) throw fail(404, 'item', MSG.item);
+  // Thùng rác của mục Hệ thống do Học vụ, Admin quản (khôi phục, xóa hẳn); `mayRead` chỉ cho chủ mục.
+  const binned =
+    row.deleted_at !== null && isManager(c) && !!(await flagOf(c, row.origin_id))?.system;
+  if (!binned && !(await mayRead(c, row))) throw fail(404, 'item', MSG.item);
   if (opts.own && !(await mayOwn(c, row))) throw fail(403, 'forbidden', MSG.owner);
   return row;
 }

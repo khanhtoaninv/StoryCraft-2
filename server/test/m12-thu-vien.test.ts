@@ -335,6 +335,14 @@ describe('mục ngoài app (P5), bài Storyline (B3)', () => {
     expect((await gv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(403);
     expect((await hv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(200);
     expect((await gvB.get(`/lib/items/${item.data.id}`)).status).toBe(404);
+    // Học vụ khôi phục, xóa hẳn được mục Hệ thống đã xóa; tác giả thì không.
+    const bin = `/lib/items/${item.data.id}`;
+    expect((await gv.post(`${bin}/restore`)).status).toBe(404);
+    expect((await hv.post(`${bin}/restore`)).status).toBe(200);
+    expect((await gvB.get(bin)).status).toBe(200);
+    expect((await hv.call('DELETE', bin)).status).toBe(200);
+    expect((await hv.call('DELETE', `${bin}/purge`)).status).toBe(200);
+    expect((await hv.post(`${bin}/restore`)).status).toBe(404);
     const tmp = await gv.post('/lib/items', { kind: 'link', title: 'Tạm', url: 'https://a.vn' });
     expect((await gv.call('DELETE', `/lib/items/${tmp.data.id}`)).status).toBe(200);
   });
