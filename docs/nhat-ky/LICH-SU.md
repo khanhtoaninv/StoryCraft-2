@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 3 của 0.12.67 (phiên 51, 27/11/2026; lệnh "xong việc, thì cho chạy test mức 3"; không đổi mã)
+
+- Đơn vị 839/839. Máy chủ 167/167 (gồm cả phần `0.12.66`).
+- Trình duyệt (750 ca, cổng 4173/8887, 2 luồng, kho sạch): **723 đạt, 20 đỏ, 3 bỏ qua, 4 không chạy** (23,2 phút). **Lượt đầu không xanh.**
+- Chạy lại 8 tệp có ca đỏ (43 ca, 1 luồng, kho sạch mới): 41 đạt, 0 đỏ, 2 bỏ qua (4,8 phút).
+- Ca đỏ đều ở tệp mốc 12 (cuộn trang, kiểm duyệt, đạt 8,5, giáo trình, học sinh, tràn, vận hành), phần lớn quá hạn 30 giây; không ca Audio nào đỏ. Đoán do máy chủ thử chậm khi chạy đủ bộ; `0.12.66` chưa làm hết hiện tượng này (26 → 20 ca đỏ, một lượt mỗi bên nên chưa kết luận được). Chưa sửa.
+- Chưa có ca trình duyệt cho câu "Chọn nhiều", kéo dời tâm và phóng to ảnh Audio: cần xem tay. Chưa gọi dịch vụ gợi ý thật.
+
+- 27/11/2026 (phiên 51) `0.12.67` · test mức 3: đơn vị 839/839, máy chủ 167/167, trình duyệt 723/20/3 (+4 không chạy), chạy lại đạt hết.
+
 ## Đợt 0.12.67: khung ảnh Fit ngang một cỡ, câu "Chọn một" / "Chọn nhiều" (phiên 51, 27/11/2026; lệnh "code đi")
 
 - Chốt khung ảnh: người dùng trả lời "B, nhưng chỉ phóng cho cân đối, lấy khung 2 màn làm chuẩn (không phóng ra hết màn hình)". Hiểu là Fit ngang **908 × 400 ở mọi bố cục**, kể cả màn chỉ có ảnh (trước cao tới 818 nên cắt khác màn Sửa).
