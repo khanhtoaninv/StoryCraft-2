@@ -2,7 +2,7 @@
 // - Tệp di chuyển `sch/0009`–`0012` trên dữ liệu `0.12.21` (SQLite của Node): số dòng giữ nguyên; điểm danh có
 //   phép / không phép thành Vắng kèm lý do; PIN xóa; buổi đang dạy thành Live Course (Q9); buổi đã dạy theo
 //   lesson có `session_lessons` xong (Q8); mục buổi cũ thuộc nhóm Thư viện; xếp lớp cũ đang học.
-// - Lệnh chuyển (`POST /sys/convert32`): sao lưu lần đầu; giáo trình dạng cũ ghi lại dạng 3.2 (Level, mã lesson,
+// - Lệnh chuyển (`POST /sys/convert32`): sao lưu lần đầu; giáo trình dạng cũ ghi lại dạng mới (Unit › Lesson, mã lesson,
 //   định mức Unit); điểm danh, PIN còn sót được sửa; số dòng trước / sau khớp; chạy lần hai không đổi gì, không
 //   sao lưu lại; chỉ Admin; khôi phục bản sao lưu trước khi chuyển vẫn được.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
@@ -207,15 +207,18 @@ describe('lệnh chuyển lên bản 3.2', () => {
       for (const t of Object.values(p.tables) as any[]) expect(t.after).toBe(t.before + t.added);
   });
 
-  it('giáo trình cũ thành Level › Unit › Lesson, định mức Unit, mã lesson', async () => {
+  it('giáo trình cũ thành Unit › Lesson, định mức Unit, mã lesson', async () => {
     const hv = await login(srv, data.academic);
     const r = await hv.get('/curricula');
     expect(r.status).toBe(200);
     const cur = (r.data as any[]).find((x) => x.id === 'cur_cu');
-    expect(cur.levels).toHaveLength(1);
+    expect(cur.levels).toBeUndefined();
     const units = cur.units as any[];
     expect(units.map((u) => u.quota)).toEqual([5, 1]);
-    expect(units[0].codes[0]).toMatch(/^[A-Z0-9]+-1-1-1$/);
+    expect(units[0].lessons.map((k: any) => k.id)).toEqual(['lib_x1', 'lib_x2']);
+    expect(units[0].lessons[0].items).toEqual(['lib_x1']);
+    expect(units[0].lessons[0].code).toMatch(/^[A-Z0-9]+-1-1$/);
+    expect(cur.milestones).toEqual([{ kind: 'mid', after: 'u1' }]);
   });
 
   it('chạy lần hai không đổi gì, không sao lưu lại', async () => {

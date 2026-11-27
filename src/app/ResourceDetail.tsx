@@ -364,7 +364,7 @@ export function ResourceDetail({ id }: { id: string }) {
               name="res-visibility"
               legend="Chế độ hiển thị"
               testId="res-vis"
-              disabled={!manager}
+              disabled={!manager || waiting}
               value={chosen}
               onChange={setPickVis}
               options={(Object.keys(VISIBILITY_NAME) as Visibility[]).map((v) => ({
@@ -374,7 +374,11 @@ export function ResourceDetail({ id }: { id: string }) {
                 current: v === visibility,
               }))}
             />
-            {manager ? (
+            {manager && waiting ? (
+              <p className="acc-muted" data-testid="res-vis-wait">
+                Mục đang chờ duyệt: duyệt hoặc trả lại ở Kiểm duyệt rồi mới đổi được.
+              </p>
+            ) : manager ? (
               <button
                 type="button"
                 className="ui-btn ui-btn--primary"

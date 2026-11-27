@@ -331,6 +331,7 @@ export const LIB_SHARE_H: Record<string, Handler> = {
     const row = await itemOf(c, c.params.iid);
     const shared = c.body.shared === true;
     if (isManager(c)) {
+      await notWaiting(c, row.origin_id);
       const changed = await managerShare(c, row, shared ? 'public' : 'private');
       // Khóa mục đang nằm trong giáo trình: còn "Theo giáo trình".
       const after = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [

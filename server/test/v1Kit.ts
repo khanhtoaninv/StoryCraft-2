@@ -79,6 +79,28 @@ export async function openLive(c: V1, school: string, classId: string): Promise<
   return r.data.joinCode;
 }
 
+/** Unit của giáo trình: mỗi mã bài thành một lesson (mã nội bộ = mã bài, như dữ liệu chuyển đổi). */
+export const unitOf = (id: string, refs: string[], names: string[] = refs) => ({
+  id,
+  code: `M-${id}`,
+  name: id,
+  lessons: refs.map((ref, i) => ({
+    id: ref,
+    code: `M-${id}-${i + 1}`,
+    name: names[i],
+    items: [ref],
+  })),
+});
+
+/** Học vụ chấp nhận một mục ở "Tài nguyên mới". */
+export async function accept(hv: V1, originId: string) {
+  const fresh = (await hv.get('/lib/queue')).data.fresh as { originId: string; mark: string }[];
+  const x = fresh.find((m) => m.originId === originId);
+  if (!x) throw new Error(`Mục ${originId} không ở Tài nguyên mới.`);
+  const r = await hv.post('/lib/review/accept', { list: [{ originId, mark: x.mark }] });
+  if (r.status !== 200) throw new Error(`Không chấp nhận được: ${r.text}`);
+}
+
 export async function seed(srv: Server): Promise<Seed> {
   const r = await new V1(srv.base).post('/dev/seed', { second: true });
   if (r.status !== 200) throw new Error(`Nạp dữ liệu thử lỗi: ${r.text}`);

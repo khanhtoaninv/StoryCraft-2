@@ -831,6 +831,8 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const row = await itemOf(c, c.params.iid);
     const v = str(c.body.visibility, 20) as Visibility;
     if (!VISIBILITIES.includes(v)) throw fail(400, 'visibility', 'Chế độ hiển thị không đúng.');
+    // Mục đang chờ duyệt: duyệt hoặc trả lại trước (C5).
+    await notWaiting(c, row.origin_id);
     // Mục cha có mục con: mọi con theo cha.
     const kids = await sys(c).first('SELECT 1 FROM library_sets WHERE parent = ?', [row.origin_id]);
     if (kids && v !== 'curriculum') {

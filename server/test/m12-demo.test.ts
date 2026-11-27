@@ -3,8 +3,8 @@
 // - bước 1 chỉ có Admin; bước 2 có trường, Học vụ, Vận hành (`vanhanh@`), Quản lý hai vai cũng là giáo viên,
 //   4 giáo viên, 1 giáo viên chờ nhận lời mời; bước 3 có lớp, học sinh không PIN, học hai lớp, chuyển lớp hẹn
 //   ngày, chuyển lớp chờ duyệt, bảo lưu, ngừng học;
-// - bước 4: giáo trình Level › Unit › Lesson có mã, định mức, set con trỏ (một tài nguyên ở hai set), link riêng;
-//   thư viện ba chế độ, chờ Công khai, trả sửa; lịch theo giai đoạn;
+// - bước 4: giáo trình Unit › Lesson có mã, định mức, một tài nguyên ở hai lesson; thư viện Chung, Hệ thống,
+//   Tài nguyên mới; lịch theo giai đoạn;
 // - bước 5: buổi đã dạy, điểm danh ba trạng thái, lesson dạy dở, Live Course / Live Quiz, nhiều sản phẩm một
 //   em, mục thêm nhanh, báo cáo nháp / đã chốt;
 // - nạp lại cho cùng kết quả; nạp bước thấp hơn xóa phần của bước cao; dữ liệu `seed:server` không bị đụng.
@@ -103,13 +103,17 @@ describe('dữ liệu demo theo tình huống', () => {
     const titles = JSON.stringify((await hv.get('/lib/library')).data);
     expect(titles).toContain('Starters 1: Hello!');
     expect(titles).toContain('Movers 6: Holidays');
-    // Mục để riêng không hiện ở thư viện; luồng duyệt tạm bỏ nên hàng chờ rỗng.
+    // Mục để riêng không hiện ở thư viện.
     expect(titles).not.toContain('Phonics 1');
-    expect((await hv.get('/lib/queue')).data).toHaveLength(0);
-    // Ba chế độ hiển thị.
+    // Kiểm duyệt: mục thầy Minh tạo sau lượt chấp nhận còn ở Tài nguyên mới.
+    const queue = (await hv.get('/lib/queue')).data;
+    expect(queue.submitted).toEqual([]);
+    expect(queue.fresh.map((x: any) => x.title)).toContain('Trò chơi từ vựng của thầy Minh');
+    // Thư viện Chung chỉ mục công khai; mục "Theo giáo trình" nằm ở Hệ thống.
     const lib = (await hv.get('/lib/library')).data as any[];
-    const vis = new Set(lib.map((x) => x.visibility));
-    expect(vis.has('curriculum') && vis.has('public')).toBe(true);
+    expect(new Set(lib.map((x) => x.visibility))).toEqual(new Set(['public']));
+    const shelf = (await hv.get('/lib/library?scope=system')).data as any[];
+    expect(shelf.map((x) => x.visibility)).toContain('curriculum');
     const minh = await login(srv, 'gv.minh@demo.local');
     const mine = JSON.stringify((await minh.get('/lib/mine')).data);
     expect(mine).toContain('Trò chơi từ vựng của thầy Minh');
@@ -120,16 +124,16 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(new Set(lib.map((x) => x.kind))).toEqual(
       new Set(['course', 'audio', 'image', 'pdf', 'html', 'link']),
     );
-    // Giáo trình Level › Unit › Lesson: mã lesson, định mức, một tài nguyên ở hai set, link riêng.
+    // Giáo trình Unit › Lesson: mã, định mức, một tài nguyên ở hai lesson.
     const cur = ((await hv.get('/curricula')).data as any[]).find((x) =>
       x.name.includes('Starters'),
     );
-    expect(cur.levels).toHaveLength(2);
     expect(cur.units.map((u: any) => u.quota)).toEqual([4, 5, 6, 8]);
-    expect(cur.units[0].codes[0]).toBe('ST-1-1-1');
-    const sets = cur.units[0].sets as any[][];
-    expect(sets[0][0].ref).toBe(sets[1][0].ref);
-    expect(sets[0].some((x) => x.kind === 'own')).toBe(true);
+    expect(cur.units[0].code).toBe('ST-1');
+    const [first, second] = cur.units[0].lessons;
+    expect(first.code).toBe('ST-1-1');
+    expect(first.items).toHaveLength(3);
+    expect(second.items[1]).toBe(first.items[1]);
     expect(r.data.counts.branches).toBe(3);
     expect(r.data.counts.schedules).toBe(10);
     expect(r.data.counts.phases).toBe(5);

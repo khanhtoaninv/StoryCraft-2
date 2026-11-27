@@ -241,9 +241,10 @@ describe('lệnh chuyển dữ liệu mốc 11', () => {
   });
 
   it('giáo trình: lesson thành tham chiếu theo dòng bài; mẫu và note theo tài khoản', async () => {
-    const list = (await gv.get('/curricula')).data as any[];
+    // Giáo viên chỉ nhận giáo trình của lớp mình: đọc bằng Admin.
+    const list = (await admin.get('/curricula')).data as any[];
     const cur = list.find((x) => x.name === 'Giáo trình cũ');
-    expect(cur.units.map((u: any) => u.lessons)).toEqual([
+    expect(cur.units.map((u: any) => u.lessons.map((k: any) => k.id))).toEqual([
       ['m11_c1', 'm11_sl'],
       ['m11_c3', 'khong_co'],
     ]);

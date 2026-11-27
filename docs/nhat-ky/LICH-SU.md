@@ -3006,3 +3006,13 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
   2. Máy chủ cho Học vụ đổi chế độ hiển thị / khóa mục **đang chờ duyệt**; mục vẫn ẩn. Thẻ "Chế độ hiển thị" ở trang Chi tiết bấm được.
 
 - 27/11/2026 (phiên 50) `0.12.52` · test mức 1: đơn vị 812/815, máy chủ 129/152; 2 lỗi mã chờ sửa.
+
+## Đợt 0.12.53: sửa 2 lỗi sau test, cập nhật ca máy chủ (phiên 50, 27/11/2026; lệnh "code")
+
+- Ghi giáo trình không gửi `milestones` thì giữ mốc cũ (gửi mảng rỗng mới bỏ).
+- Mục đang chờ duyệt: máy chủ chặn đổi chế độ hiển thị và icon khóa của Học vụ (409); trang Chi tiết khóa thẻ "Chế độ hiển thị", có dòng giải thích.
+- Viết lại theo luật mới 10 tệp ca máy chủ đỏ ở mức 1; thêm `unitOf`, `accept` vào `v1Kit`.
+- Đã chạy: build kiểu, prettier, eslint tệp đã sửa. **Chưa chạy test.**
+- **Lỗi tìm thấy khi đọc mã, chưa sửa, chờ "code":** mục **Hệ thống** đã xóa thì Học vụ không khôi phục, không xóa hẳn được (`mayRead` trong `library.ts` chặn mục đã xóa trước khi xét vai; Thùng rác vẫn liệt kê mục). Có từ `0.12.52`. Chưa có ca kiểm.
+
+- 27/11/2026 (phiên 50) `0.12.53` · sửa mất mốc kỳ, đổi hiển thị mục chờ duyệt; ca máy chủ theo luật mới; chưa chạy test.

@@ -241,7 +241,7 @@ function readName(v: unknown, what: string) {
 }
 
 /** Kiểm thân yêu cầu: Unit, lesson phải có mã và tên; mã không trùng. */
-function checkUnits(body: Record<string, unknown>, name: string): CData {
+function checkUnits(body: Record<string, unknown>, name: string, before: CData): CData {
   if (!Array.isArray(body.units) || body.units.length > MAX_UNITS)
     throw fail(400, 'units', 'Danh sách Unit không hợp lệ.');
   for (const u of body.units as Record<string, unknown>[]) {
@@ -260,7 +260,8 @@ function checkUnits(body: Record<string, unknown>, name: string): CData {
     }
   }
   const data = normalizeData(
-    { code: body.code, units: body.units, milestones: body.milestones },
+    // Không gửi `milestones` thì giữ mốc đang có (gửi mảng rỗng mới là bỏ mốc).
+    { code: body.code, units: body.units, milestones: body.milestones ?? before.milestones },
     name,
   );
   const ids = allLessons(data).map((k) => k.id);
@@ -357,7 +358,7 @@ export const CURRICULUM_H: Record<string, Handler> = {
     const old = await rowOf(c);
     const name = readName(c.body.name, 'giáo trình');
     const before = parse(old);
-    const data = checkUnits(c.body, name);
+    const data = checkUnits(c.body, name, before);
     const had = new Set(allRefs(before));
     await takeIntoLessons(
       c,

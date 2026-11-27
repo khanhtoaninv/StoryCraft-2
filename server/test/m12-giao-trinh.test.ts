@@ -1,8 +1,9 @@
 // Mốc 12 đợt 3: cây giáo trình chung ở `sys` (SPEC §11.5 bản 3.0; KIEN-TRUC 12.2). Thay phần giáo trình theo
 // trường của `m11-kho.test.ts`.
 // - Một mục nằm ở 2 lesson của 2 giáo trình mà chỉ một dòng `library_items` (tham chiếu, không chép).
-// - Giáo viên, Vận hành gọi đường sửa giáo trình bị 403; chỉ gắn được bài đã duyệt.
-// - Gỡ mục khỏi thư viện thì giáo trình báo lesson thiếu bài, không lỗi; duyệt bản mới thì lesson dùng bản mới.
+// - Giáo viên, Vận hành gọi đường sửa giáo trình bị 403; giáo viên chỉ nhận giáo trình của lớp mình; mục đang
+//   chờ duyệt không vào lesson được.
+// - Xóa mục thì giáo trình báo lesson thiếu bài, không lỗi; bản mới được cho dùng thì lesson dùng bản mới.
 // - Mốc giữa / cuối kỳ sau một unit.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Course } from '../../src/core/types';
 import { startServer, type Server } from './serverKit';
-import { login, seed, type Seed, type SeedSchool, type V1 } from './v1Kit';
+import { login, seed, unitOf, type Seed, type SeedSchool, type V1 } from './v1Kit';
 
 const PORT = 8810;
 let srv: Server;
@@ -54,29 +55,28 @@ describe('cây giáo trình chung', () => {
     expect(s1.units).toEqual([]);
     const save1 = await hv.call('PUT', `/curricula/${s1.id}`, {
       name: 'Starters',
-      units: [
-        { id: 'u1', name: 'Unit 1 · Hello', lessons: [c1, c2] },
-        { id: 'u2', name: 'Unit 2', lessons: [] },
-      ],
+      units: [unitOf('u1', [c1, c2]), unitOf('u2', [])],
     });
     expect(save1.status, save1.text).toBe(200);
-    // Lesson nhận cả dạng `{ ref }` như dữ liệu lưu.
     const save2 = await hv.call('PUT', `/curricula/${s2.id}`, {
       name: 'Phonics',
-      units: [{ id: 'p1', name: 'Phonics 1', lessons: [{ ref: c1 }] }],
+      units: [unitOf('p1', [c1])],
     });
     expect(save2.status, save2.text).toBe(200);
-    // Mọi người lớn đọc được, kể cả giáo viên trường khác.
-    for (const who of [gv, qt, gvB]) {
+    const ids = (u: any) => u.lessons.map((k: any) => k.items);
+    // Học vụ, Vận hành đọc mọi giáo trình; giáo viên chưa có lớp dùng thì không nhận.
+    for (const who of [hv, qt]) {
       const list = (await who.get('/curricula')).data as any[];
       const st = list.find((x) => x.id === s1.id);
-      expect(st.units[0].lessons).toEqual([c1, c2]);
+      expect(ids(st.units[0])).toEqual([[c1], [c2]]);
       expect(st.items[c1]).toMatchObject({ id: c1, title: 'Hello song', kind: 'course', rev: 1 });
-      expect(list.find((x) => x.id === s2.id).units[0].lessons).toEqual([c1]);
+      expect(ids(list.find((x) => x.id === s2.id).units[0])).toEqual([[c1]]);
     }
-    // Một mục ở 2 lesson của 2 giáo trình: chỉ một dòng library_items.
+    for (const who of [gv, gvB])
+      expect(((await who.get('/curricula')).data as any[]).map((x) => x.id)).not.toContain(s1.id);
+    // Một mục ở 2 lesson của 2 giáo trình: chỉ một dòng library_items (nay ở Hệ thống).
     expect(
-      ((await gv.get('/lib/mine')).data as any[]).filter((x) => x.originId === c1),
+      ((await hv.get('/lib/library?scope=system')).data as any[]).filter((x) => x.originId === c1),
     ).toHaveLength(1);
     // Giáo viên, Vận hành không sửa được.
     for (const who of [gv, qt]) {
@@ -93,7 +93,7 @@ describe('cây giáo trình chung', () => {
     ).toBe(200);
   });
 
-  it('chỉ gắn được bài đã duyệt; gỡ khỏi thư viện thì báo thiếu bài, không lỗi; bản mới thay bản cũ', async () => {
+  it('mục chờ duyệt không vào lesson; bản mới thay bản cũ; xóa mục thì báo thiếu bài, không lỗi', async () => {
     const gv = await login(srv, A.users.teacher);
     const hv = await login(srv, data.academic);
     const ok = await approved(gv, hv, 'My family');
@@ -102,50 +102,40 @@ describe('cây giáo trình chung', () => {
       client: 'k',
       course: { ...SAMPLE, id: draft, title: 'Nháp', status: 'draft', doneAt: null },
     });
-    // Bản 3.2 D1: bài Riêng tư đưa được vào lesson (thành Theo giáo trình, `m12-ban32`); bài đang chờ duyệt
-    // thì không.
     await gv.post(`/lib/items/${draft}/submit`, { client: 'k' });
     const cu = (await hv.post('/curricula', { name: 'Movers' })).data;
     const bad = await hv.call('PUT', `/curricula/${cu.id}`, {
       name: 'Movers',
-      units: [{ id: 'u1', name: 'U1', lessons: [ok, draft] }],
+      units: [unitOf('u1', [ok, draft])],
     });
     expect(bad.status).toBe(422);
     expect(bad.data.miss).toEqual([draft]);
-    const units = [{ id: 'u1', name: 'U1', lessons: [ok] }];
-    expect((await hv.call('PUT', `/curricula/${cu.id}`, { name: 'Movers', units })).status).toBe(
-      200,
-    );
-    // Học vụ gỡ bài khỏi thư viện: giáo trình còn lesson, báo thiếu bài.
-    expect(
-      (await hv.post(`/lib/items/${ok}/review`, { decision: 'unpublish', note: 'Sai ảnh' })).status,
-    ).toBe(200);
-    const after = ((await gv.get('/curricula')).data as any[]).find((x) => x.id === cu.id);
-    expect(after.units[0].lessons).toEqual([ok]);
+    const units = [unitOf('u1', [ok])];
+    const save = (name: string) => hv.call('PUT', `/curricula/${cu.id}`, { name, units });
+    expect((await save('Movers')).status).toBe(200);
+    const read = async () =>
+      ((await hv.get('/curricula')).data as any[]).find((x) => x.id === cu.id);
+    // Học vụ làm bản mới rồi cho lớp dùng: lesson dùng bản mới.
+    const rev2 = await hv.post(`/lib/courses/${ok}/new-rev`, { id: `${ok}_r2` });
+    expect(rev2.status, rev2.text).toBe(200);
+    expect((await read()).items[ok]).toMatchObject({ id: ok, rev: 1 });
+    const apply = await hv.post(`/lib/items/${ok}_r2/apply`);
+    expect(apply.status, apply.text).toBe(200);
+    expect((await read()).items[ok]).toMatchObject({ id: `${ok}_r2`, rev: 2 });
+    // Xóa cả hai bản: giáo trình còn lesson, báo thiếu bài.
+    for (const id of [`${ok}_r2`, ok])
+      expect((await hv.call('DELETE', `/lib/items/${id}`)).status).toBe(200);
+    const after = await read();
+    expect(after.units[0].lessons[0].items).toEqual([ok]);
     expect(after.items[ok]).toBeNull();
     // Lưu lại giáo trình vẫn được (lesson cũ thiếu bài không chặn lưu).
-    expect((await hv.call('PUT', `/curricula/${cu.id}`, { name: 'Movers 2', units })).status).toBe(
-      200,
-    );
-    // Giáo viên sửa, trình lại, duyệt: lesson có bài lại. Rồi Bản mới duyệt xong thay bản cũ.
-    await gv.post(`/lib/items/${ok}/submit`, { client: 'k' });
-    await hv.post(`/lib/items/${ok}/review`, { decision: 'approve' });
-    const rev2 = await gv.post(`/lib/courses/${ok}/new-rev`, { id: `${ok}_r2` });
-    expect(rev2.status, rev2.text).toBe(200);
-    await gv.post(`/lib/items/${ok}_r2/submit`, { client: 'k' });
-    await hv.post(`/lib/items/${ok}_r2/review`, { decision: 'approve' });
-    const now = ((await gv.get('/curricula')).data as any[]).find((x) => x.id === cu.id);
-    expect(now.items[ok]).toMatchObject({ id: `${ok}_r2`, rev: 2 });
+    expect((await save('Movers 2')).status).toBe(200);
   });
 
   it('mốc giữa / cuối kỳ sau một unit; mỗi loại một mốc; xóa unit thì bỏ mốc của nó', async () => {
     const hv = await login(srv, data.academic);
     const cu = (await hv.post('/curricula', { name: 'Flyers' })).data;
-    const units = [
-      { id: 'u1', name: 'U1', lessons: [] },
-      { id: 'u2', name: 'U2', lessons: [] },
-      { id: 'u3', name: 'U3', lessons: [] },
-    ];
+    const units = [unitOf('u1', []), unitOf('u2', []), unitOf('u3', [])];
     const r = await hv.call('PUT', `/curricula/${cu.id}`, {
       name: 'Flyers',
       units,
@@ -174,6 +164,13 @@ describe('cây giáo trình chung', () => {
       units: units.slice(0, 2),
     });
     expect(cut.data.milestones).toEqual([{ kind: 'mid', after: 'u1' }]);
+    // Gửi danh sách rỗng thì bỏ hết mốc.
+    const none = await hv.call('PUT', `/curricula/${cu.id}`, {
+      name: 'Flyers',
+      units: units.slice(0, 2),
+      milestones: [],
+    });
+    expect(none.data.milestones).toEqual([]);
     expect((await hv.call('DELETE', `/curricula/${cu.id}`)).status).toBe(200);
   });
 });

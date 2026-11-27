@@ -1,7 +1,7 @@
 // Mốc 12 đợt 2 (thay `m11-kho.test.ts`: Kho bài theo trường của bản 2 thành thư viện chung ở `sys`):
-// - Luồng Trình duyệt → Học vụ Đề nghị sửa (kèm ghi chú) → giáo viên sửa → Trình lại → Duyệt → giáo viên
+// - Luồng Trình duyệt → Học vụ Trả lại (kèm ghi chú) → giáo viên sửa → Trình lại → Duyệt → giáo viên
 //   trường khác thấy và mở được bài cùng tài nguyên (B2).
-// - Bài chờ duyệt / đã duyệt khóa, kể cả qua API; bài `needs_fix` chủ bài vẫn mở được; Bản mới.
+// - Bài chờ duyệt khóa, kể cả qua API; bài bị trả lại chủ bài vẫn mở được; Bản mới của bài Hệ thống.
 // - "Của tôi" của người khác không thấy; Học vụ / Admin không đọc dữ liệu học sinh (K4).
 // - Mẫu của tôi, Take note đi theo tài khoản (B1); mục ngoài app (P5), bài Storyline (B3); "Của lớp".
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
@@ -72,7 +72,7 @@ const STORY = {
 };
 
 describe('luồng duyệt và thư viện chung', () => {
-  it('trường A soạn → Trình duyệt → Đề nghị sửa → sửa → Trình lại → Duyệt → trường B mở được bài cùng ảnh', async () => {
+  it('trường A soạn → Trình duyệt → Trả lại → sửa → Trình lại → Duyệt → trường B mở được bài cùng ảnh', async () => {
     const gv = await login(srv, A.users.teacher);
     const hv = await login(srv, data.academic);
     const gvB = await login(srv, B.users.teacher);
@@ -80,24 +80,25 @@ describe('luồng duyệt và thư viện chung', () => {
     c.library.a_png = { name: 'chấm.png', type: 'image', src: PNG };
     expect((await put(gv, c)).status).toBe(200);
     expect((await gv.get('/lib/mine')).data.find((m: any) => m.id === c.id).libStatus).toBe('my');
-    // Chưa trình: Học vụ, giáo viên trường B không thấy.
-    expect((await hv.get(`/lib/courses/${c.id}`)).status).toBe(404);
+    // Chưa trình: giáo viên trường B không thấy; Học vụ đọc được để lướt Tài nguyên mới.
+    expect((await hv.get(`/lib/courses/${c.id}`)).status).toBe(200);
     expect((await gvB.get(`/lib/courses/${c.id}`)).status).toBe(404);
     expect((await submit(gv, c.id)).status).toBe(200);
-    const q = (await hv.get('/lib/queue')).data as any[];
+    const q = (await hv.get('/lib/queue')).data.submitted as any[];
     expect(q.find((x) => x.id === c.id)).toMatchObject({
       kind: 'course',
       ownerName: 'Giáo viên A',
     });
-    // Học vụ xem trước được (chỉ đọc); Đề nghị sửa phải có ghi chú.
+    // Học vụ xem trước được (chỉ đọc); Trả lại phải có ghi chú.
     expect((await hv.get(`/lib/courses/${c.id}`)).status).toBe(200);
     expect((await review(hv, c.id, 'fix')).status).toBe(400);
     expect((await review(hv, c.id, 'fix', 'Thêm phụ đề')).status).toBe(200);
-    // Bài Đề nghị sửa: chủ bài vẫn mở, sửa được; thấy ghi chú.
+    // Bài bị trả lại: chủ bài vẫn mở, sửa được; thấy ghi chú.
     const mine = (await gv.get('/lib/mine')).data.find((m: any) => m.id === c.id);
     expect(mine).toMatchObject({
-      libStatus: 'needs_fix',
-      reviewNote: 'Thêm phụ đề',
+      libStatus: 'my',
+      submit: 'back',
+      submitNote: 'Thêm phụ đề',
       status: 'draft',
     });
     const open = (await gv.get(`/lib/courses/${c.id}`)).data;
@@ -130,7 +131,7 @@ describe('luồng duyệt và thư viện chung', () => {
     expect((await qt.get('/lib/library')).status).toBe(200);
   });
 
-  it('bài chờ duyệt / đã duyệt khóa, kể cả qua API; Rút lại; chỉ Học vụ / Admin duyệt', async () => {
+  it('bài chờ duyệt khóa, kể cả qua API; Rút lại; chỉ Học vụ / Admin duyệt', async () => {
     const gv = await login(srv, A.users.teacher);
     const gv2 = await login(srv, A.users.teacher2);
     const qt = await login(srv, A.users.ops);
@@ -153,7 +154,6 @@ describe('luồng duyệt và thư viện chung', () => {
     expect((await submit(gv2, c.id)).status).toBe(404);
     expect((await submit(gv, c.id)).status).toBe(200);
     const got = (await gv.get(`/lib/courses/${c.id}`)).data;
-    expect(got.course.status).toBe('done');
     const [, patches] = produceWithPatches(got.course as Course, (d) => {
       d.title = 'Sửa lén';
     }) as unknown as [Course, Patch[]];
@@ -176,15 +176,14 @@ describe('luồng duyệt và thư viện chung', () => {
     expect((await put(gv, { ...back.course, title: 'Đã sửa' })).status).toBe(200);
     expect((await submit(gv, c.id)).status).toBe(200);
     expect((await review(sys, c.id, 'approve')).status).toBe(200);
-    // Học vụ gỡ khỏi thư viện: về Đề nghị sửa, không còn trong thư viện.
+    // Học vụ khóa lại: không còn trong thư viện, giáo viên khác không mở được.
     const hv = await login(srv, data.academic);
-    expect((await review(hv, c.id, 'unpublish')).status).toBe(400);
-    expect((await review(hv, c.id, 'unpublish', 'Ảnh sai bản quyền')).status).toBe(200);
+    expect((await hv.post(`/lib/items/${c.id}/share`, { shared: false })).status).toBe(200);
     expect(((await gv2.get('/lib/library')).data as any[]).some((x) => x.id === c.id)).toBe(false);
     expect((await gv2.get(`/lib/courses/${c.id}`)).status).toBe(404);
   });
 
-  it('Bản mới: rev + 1 cùng dòng bài; duyệt bản mới thì thư viện dùng bản mới, bản cũ còn đọc được', async () => {
+  it('Bản mới của bài Hệ thống: Học vụ làm rev + 1; cho dùng thì thư viện đổi, bản cũ còn đọc được', async () => {
     const gv = await login(srv, A.users.teacher);
     const hv = await login(srv, data.academic);
     const c = fresh('Unit 1');
@@ -192,18 +191,18 @@ describe('luồng duyệt và thư viện chung', () => {
     expect((await gv.post(`/lib/courses/${c.id}/new-rev`, {})).status).toBe(409);
     await submit(gv, c.id);
     await review(hv, c.id, 'approve');
-    const r = await gv.post(`/lib/courses/${c.id}/new-rev`, { id: 'c_tv_rev2' });
+    // Đã thành Hệ thống: tác giả không làm bản mới được nữa.
+    expect((await gv.post(`/lib/courses/${c.id}/new-rev`, {})).status).toBe(403);
+    const r = await hv.post(`/lib/courses/${c.id}/new-rev`, { id: 'c_tv_rev2' });
     expect(r.status, r.text).toBe(200);
     expect(r.data).toMatchObject({ id: 'c_tv_rev2', rev: 2 });
-    const next = (await gv.get('/lib/courses/c_tv_rev2')).data;
+    const next = (await hv.get('/lib/courses/c_tv_rev2')).data;
     expect(next.course).toMatchObject({ rev: 2, from: c.id, status: 'draft', title: 'Unit 1' });
     expect(next.item).toMatchObject({ libStatus: 'my', originId: c.id });
     let lib = (await gv.get('/lib/library')).data as any[];
     expect(lib.find((x) => x.originId === c.id)).toMatchObject({ id: c.id, rev: 1 });
-    await submit(gv, 'c_tv_rev2');
-    const q = (await hv.get('/lib/queue')).data as any[];
-    expect(q.find((x) => x.id === 'c_tv_rev2')).toMatchObject({ fromRev: 1 });
-    await review(hv, 'c_tv_rev2', 'approve');
+    const apply = await hv.post('/lib/items/c_tv_rev2/apply');
+    expect(apply.status, apply.text).toBe(200);
     lib = (await gv.get('/lib/library')).data as any[];
     expect(lib.filter((x) => x.originId === c.id).map((x) => x.id)).toEqual(['c_tv_rev2']);
     // Buổi cũ giữ bản 1: vẫn đọc được.
@@ -332,8 +331,9 @@ describe('mục ngoài app (P5), bài Storyline (B3)', () => {
       kind: 'link',
       url: 'https://wordwall.net/vi/resource/1',
     });
-    // Mục nào của mình cũng xóa được (vào Thùng rác), mục đã chia sẻ cũng vậy.
-    expect((await gv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(200);
+    // Đã duyệt thành Hệ thống: tác giả không xóa được, Học vụ xóa được. Mục còn của mình thì tự xóa.
+    expect((await gv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(403);
+    expect((await hv.call('DELETE', `/lib/items/${item.data.id}`)).status).toBe(200);
     expect((await gvB.get(`/lib/items/${item.data.id}`)).status).toBe(404);
     const tmp = await gv.post('/lib/items', { kind: 'link', title: 'Tạm', url: 'https://a.vn' });
     expect((await gv.call('DELETE', `/lib/items/${tmp.data.id}`)).status).toBe(200);

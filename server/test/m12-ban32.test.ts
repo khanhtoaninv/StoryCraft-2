@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer, type Server } from './serverKit';
-import { login, openLive, seed, V1, type Seed } from './v1Kit';
+import { accept, login, openLive, seed, unitOf, V1, type Seed } from './v1Kit';
 
 const PORT = 8830;
 let srv: Server;
@@ -136,26 +136,26 @@ describe('đợt 2 · chế độ hiển thị và ba quyết định duyệt (D
     const pub = await draft(gvA, 'Bài công khai');
     const cur = await draft(gvA, 'Bài theo giáo trình');
     const fix = await draft(gvA, 'Bài trả sửa');
-    // Riêng tư: chỉ chủ bài; Học vụ chưa thấy khi chưa trình.
+    // Riêng tư: giáo viên khác không thấy; Học vụ đọc được để lướt Tài nguyên mới.
     expect((await gvB.get(`/lib/items/${pub}`)).status).toBe(404);
-    expect((await hv.get(`/lib/items/${pub}`)).status).toBe(404);
+    expect((await hv.get(`/lib/items/${pub}`)).status).toBe(200);
     for (const id of [pub, cur, fix])
       expect((await gvA.post(`/lib/items/${id}/submit`, { client: 'k' })).status).toBe(200);
-    const mine = (await gvA.get('/lib/mine')).data as { id: string; pendingPublic: boolean }[];
-    expect(mine.find((x) => x.id === pub)!.pendingPublic).toBe(true);
+    const mine = (await gvA.get('/lib/mine')).data as { id: string; submit: string }[];
+    expect(mine.find((x) => x.id === pub)!.submit).toBe('wait');
 
     expect(
       (await hv.post(`/lib/items/${pub}/review`, { decision: 'approve' })).data.visibility,
     ).toBe('public');
     expect(
       (await hv.post(`/lib/items/${cur}/review`, { decision: 'curriculum' })).data.visibility,
-    ).toBe('curriculum');
+    ).toBe('private');
     expect((await hv.post(`/lib/items/${fix}/review`, { decision: 'fix' })).status).toBe(400);
     expect(
       (await hv.post(`/lib/items/${fix}/review`, { decision: 'fix', note: 'Sửa ảnh' })).status,
     ).toBe(200);
 
-    // Công khai: mọi giáo viên. Theo giáo trình: chưa lớp nào được gán thì giáo viên trường B không thấy.
+    // Công khai: mọi giáo viên. Duyệt chưa công khai: giáo viên trường B không thấy.
     expect((await gvB.get(`/lib/items/${pub}`)).status).toBe(200);
     expect((await gvB.get(`/lib/items/${cur}`)).status).toBe(404);
     expect((await gvB.get(`/lib/items/${fix}`)).status).toBe(404);
@@ -168,7 +168,7 @@ describe('đợt 2 · chế độ hiển thị và ba quyết định duyệt (D
     const cuid = made.data.id as string;
     const put = await hv.call('PUT', `/curricula/${cuid}`, {
       name: 'GT hiển thị',
-      units: [{ id: 'u1', name: 'Unit 1', lessons: [cur] }],
+      units: [unitOf('u1', [cur])],
     });
     expect(put.status, put.text).toBe(200);
     expect(
@@ -179,26 +179,39 @@ describe('đợt 2 · chế độ hiển thị và ba quyết định duyệt (D
       ).status,
     ).toBe(200);
     expect((await gvB.get(`/lib/items/${cur}`)).status).toBe(200);
+    // Mục "Theo giáo trình" không hiện ở Chung; Học vụ thấy ở Hệ thống, tác giả không còn ở "Của tôi".
     sys = (await gvB.get('/lib/library')).data;
-    const row = sys.find((x) => x.id === cur) as unknown as { visibility: string; lessons: number };
-    expect(row.visibility).toBe('curriculum');
-    expect(row.lessons).toBe(1);
+    expect(sys.some((x) => x.id === cur)).toBe(false);
+    const shelf = (await hv.get('/lib/library?scope=system')).data as { id: string }[];
+    expect(shelf.find((x) => x.id === cur)).toMatchObject({ visibility: 'curriculum', lessons: 1 });
+    const after = (await gvA.get('/lib/mine')).data as { id: string }[];
+    expect(after.some((x) => x.id === cur)).toBe(false);
   });
 
-  it('Học vụ đưa bài Riêng tư của giáo viên vào lesson: bài thành Theo giáo trình, chủ bài giữ nguyên', async () => {
+  it('lesson chỉ nhận mục đã chấp nhận; mục của giáo viên vào lesson thành Hệ thống, chủ bài giữ nguyên', async () => {
     const gvA = await login(srv, A().users.teacher);
     const hv = await login(srv, data.academic);
-    const id = await draft(gvA, 'Bài riêng vào lesson');
+    const id = await draft(gvA, 'Bài vào lesson');
     const made = await hv.post('/curricula', { name: 'GT riêng' });
-    const put = await hv.call('PUT', `/curricula/${made.data.id}`, {
-      name: 'GT riêng',
-      units: [{ id: 'u1', name: 'Unit 1', lessons: [id] }],
-    });
-    expect(put.status, put.text).toBe(200);
+    const put = () =>
+      hv.call('PUT', `/curricula/${made.data.id}`, {
+        name: 'GT riêng',
+        units: [unitOf('u1', [id])],
+      });
+    expect((await put()).status).toBe(422);
+    expect((await gvA.post(`/lib/items/${id}/share`, { shared: true, client: 'k' })).status).toBe(
+      200,
+    );
+    await accept(hv, id);
+    const ok = await put();
+    expect(ok.status, ok.text).toBe(200);
     const it2 = await gvA.get(`/lib/items/${id}`);
-    expect(it2.data.visibility).toBe('curriculum');
-    expect(it2.data.ownerId).toBe(A().userIds.teacher);
-    expect(it2.data.libStatus).toBe('approved');
+    expect(it2.data).toMatchObject({
+      visibility: 'public',
+      system: true,
+      ownerId: A().userIds.teacher,
+      libStatus: 'approved',
+    });
   });
 
   it('giáo viên không đổi được chế độ; Học vụ đổi được', async () => {
@@ -209,6 +222,12 @@ describe('đợt 2 · chế độ hiển thị và ba quyết định duyệt (D
       (await gvA.call('PATCH', `/lib/items/${id}/visibility`, { visibility: 'public' })).status,
     ).toBe(403);
     await gvA.post(`/lib/items/${id}/submit`, { client: 'k' });
+    // Đang chờ duyệt: chưa đổi được chế độ, cũng không đổi bằng icon khóa.
+    expect(
+      (await hv.call('PATCH', `/lib/items/${id}/visibility`, { visibility: 'public' })).status,
+    ).toBe(409);
+    expect((await hv.post(`/lib/items/${id}/share`, { shared: true })).status).toBe(409);
+    expect((await hv.post(`/lib/items/${id}/review`, { decision: 'curriculum' })).status).toBe(200);
     expect(
       (await hv.call('PATCH', `/lib/items/${id}/visibility`, { visibility: 'public' })).status,
     ).toBe(200);
@@ -226,8 +245,8 @@ async function approvedCourse(c: V1, hv: V1, title: string) {
   return id;
 }
 
-describe('đợt 3 · kho giáo trình Level › Unit › Lesson, set con trỏ (D2)', () => {
-  it('cây 4 tầng, mã lesson, định mức Unit; một tài nguyên ở hai set chỉ một dòng; sửa một chỗ cả hai đổi', async () => {
+describe('đợt 3 · kho giáo trình Unit › Lesson, tài nguyên là con trỏ', () => {
+  it('mã, định mức Unit; một tài nguyên ở hai lesson chỉ một dòng; sửa một chỗ cả hai đổi', async () => {
     const gv = await login(srv, A().users.teacher);
     const hv = await login(srv, data.academic);
     const main1 = await approvedCourse(gv, hv, 'Lesson chính 1');
@@ -235,55 +254,34 @@ describe('đợt 3 · kho giáo trình Level › Unit › Lesson, set con trỏ 
     const shared = await approvedCourse(gv, hv, 'Tài nguyên dùng chung');
     const cu = (await hv.post('/curricula', { name: 'Oxford World' })).data;
     expect(cu.code).toBe('OW');
-    const body = {
+    const unit = (n: number, quota: number, main: string) => ({
+      id: `u${n}`,
+      code: `OW-${n}`,
+      name: `Unit ${n}`,
+      quota,
+      lessons: [{ id: main, code: `OW-${n}-1`, name: `Lesson ${n}`, items: [main, shared] }],
+    });
+    const put = await hv.call('PUT', `/curricula/${cu.id}`, {
       name: 'Oxford World',
       code: 'OW',
-      levels: [
-        { id: 'L1', code: '', name: 'Level 1' },
-        { id: 'L2', code: '', name: 'Level 2' },
-      ],
-      units: [
-        {
-          id: 'u1',
-          name: 'Unit 1',
-          levelId: 'L1',
-          quota: 6,
-          lessons: [main1],
-          sets: [[{ ref: shared, kind: 'pointer' }]],
-        },
-        {
-          id: 'u2',
-          name: 'Unit 1',
-          levelId: 'L2',
-          quota: 4,
-          lessons: [main2],
-          sets: [[{ ref: shared, kind: 'pointer' }]],
-        },
-      ],
-      milestones: [],
-    };
-    const put = await hv.call('PUT', `/curricula/${cu.id}`, body);
+      units: [unit(1, 6, main1), unit(2, 4, main2)],
+    });
     expect(put.status, put.text).toBe(200);
-    expect(put.data.levels).toHaveLength(2);
-    expect(put.data.units.map((u: { codes: string[] }) => u.codes[0])).toEqual([
-      'OW-1-1-1',
-      'OW-2-1-1',
-    ]);
     expect(put.data.units.map((u: { quota: number }) => u.quota)).toEqual([6, 4]);
-    // Không còn số buổi của lesson.
-    expect(put.data.units.every((u: { counts: number[] }) => u.counts.every((n) => n === 1))).toBe(
-      true,
-    );
-    // Một dòng thư viện cho tài nguyên ở hai set.
+    expect(put.data.units.map((u: { lessons: { code: string }[] }) => u.lessons[0].code)).toEqual([
+      'OW-1-1',
+      'OW-2-1',
+    ]);
+    // Một dòng thư viện cho tài nguyên ở hai lesson.
     const lib = (await gv.get('/lib/library')).data as { originId: string }[];
     expect(lib.filter((r) => r.originId === shared)).toHaveLength(1);
-    // Bản mới của tài nguyên được duyệt: cả hai set dùng bản mới.
-    const rev2 = await gv.post(`/lib/courses/${shared}/new-rev`, { id: `${shared}_r2` });
+    // Học vụ làm bản mới của tài nguyên Hệ thống rồi cho lớp dùng: cả hai lesson dùng bản mới.
+    const rev2 = await hv.post(`/lib/courses/${shared}/new-rev`, { id: `${shared}_r2` });
     expect(rev2.status, rev2.text).toBe(200);
-    await gv.post(`/lib/items/${shared}_r2/submit`, { client: 'k' });
-    await hv.post(`/lib/items/${shared}_r2/review`, { decision: 'approve' });
+    const apply = await hv.post(`/lib/items/${shared}_r2/apply`);
+    expect(apply.status, apply.text).toBe(200);
     const now = (
-      (await gv.get('/curricula')).data as { id: string; items: Record<string, { rev: number }> }[]
+      (await hv.get('/curricula')).data as { id: string; items: Record<string, { rev: number }> }[]
     ).find((x) => x.id === cu.id)!;
     expect(now.items[shared].rev).toBe(2);
   });
@@ -295,11 +293,11 @@ describe('đợt 3 · kho giáo trình Level › Unit › Lesson, set con trỏ 
     const a = await approvedCourse(gv, hv, 'Trùng mã 1');
     const b = await approvedCourse(gv, hv, 'Trùng mã 2');
     const cu = (await hv.post('/curricula', { name: 'Trùng' })).data;
-    const bad = await hv.call('PUT', `/curricula/${cu.id}`, {
-      name: 'Trùng',
-      units: [{ id: 'u1', name: 'U1', lessons: [a, b], codes: ['T-1', 'T-1'] }],
-    });
+    const unit = unitOf('u1', [a, b]);
+    unit.lessons[1].code = unit.lessons[0].code;
+    const bad = await hv.call('PUT', `/curricula/${cu.id}`, { name: 'Trùng', units: [unit] });
     expect(bad.status).toBe(400);
+    expect(bad.data.error).toBe('code');
     for (const c of [gv, ops])
       expect((await c.call('PUT', `/curricula/${cu.id}`, { name: 'X', units: [] })).status).toBe(
         403,
@@ -413,7 +411,7 @@ describe('đợt 5 · tiến độ theo lesson, "Cần biết trước khi dạy
     const cu = (await hv.post('/curricula', { name: 'GT tiến độ' })).data;
     await hv.call('PUT', `/curricula/${cu.id}`, {
       name: 'GT tiến độ',
-      units: [{ id: 'u1', name: 'Unit 1', quota: 4, lessons: [l1, l2] }],
+      units: [{ ...unitOf('u1', [l1, l2]), quota: 4 }],
     });
     const k = (
       await ops.post(`/schools/${A().id}/classes`, {
@@ -465,15 +463,22 @@ describe('đợt 5 · tiến độ theo lesson, "Cần biết trước khi dạy
 });
 
 describe('đợt 6 · chuẩn bị buổi ba nhóm, chế độ buổi (D7, D8)', () => {
-  it('thêm mục ba nhóm, nhóm Giáo trình không nhận link; thứ tự giữ; một em hai sản phẩm; chế độ Live Quiz lưu vào buổi', async () => {
+  it('thêm mục; nhóm Giáo trình đi theo lesson; thứ tự giữ; một em hai sản phẩm; chế độ Live Quiz lưu vào buổi', async () => {
     const gv = await login(srv, A().users.teacher);
     const hv = await login(srv, data.academic);
     const ops = await login(srv, A().users.ops);
     const c1 = await approvedCourse(gv, hv, 'Chuẩn bị 1');
+    const gt = (await hv.post('/curricula', { name: 'GT chuẩn bị' })).data;
+    const saved = await hv.call('PUT', `/curricula/${gt.id}`, {
+      name: 'GT chuẩn bị',
+      units: [unitOf('u1', [c1])],
+    });
+    expect(saved.status, saved.text).toBe(200);
     const k = (
       await ops.post(`/schools/${A().id}/classes`, {
         name: 'Lớp chuẩn bị',
         homeroomId: A().userIds.teacher,
+        curricula: [gt.id],
       })
     ).data;
     await ops.post(`/schools/${A().id}/enroll`, {
@@ -512,34 +517,29 @@ describe('đợt 6 · chuẩn bị buổi ba nhóm, chế độ buổi (D7, D8)'
       group: 'library',
     });
     expect(b.data.group).toBe('library');
-    expect(
-      (
-        await gv.post(`${base}/items`, {
-          kind: 'link',
-          ref: 'https://x.vn',
-          title: 'X',
-          group: 'curriculum',
-        })
-      ).status,
-    ).toBe(400);
-    const cu = await gv.post(`${base}/items`, {
-      kind: 'lesson',
-      ref: c1,
-      title: 'Mục set',
+    // Thêm lẻ vào nhóm Giáo trình thì rơi về nhóm Thư viện.
+    const x = await gv.post(`${base}/items`, {
+      kind: 'link',
+      ref: 'https://x.vn',
+      title: 'X',
       group: 'curriculum',
-      lessonRef: c1,
     });
-    expect(cu.data).toMatchObject({ group: 'curriculum', lessonRef: c1 });
-    // Đổi thứ tự trong nhóm Thư viện: giữ sau khi tải lại.
-    await gv.call('PUT', `${base}/items`, { order: [cu.data.id, b.data.id, a.data.id] });
-    const j = (await gv.get(`${S}/journey`)).data.sessions.find(
-      (x: { id: string }) => x.id === ses.id,
-    );
+    expect(x.data.group).toBe('library');
     expect(
-      j.items
-        .filter((x: { group: string }) => x.group === 'library')
-        .map((x: { id: string }) => x.id),
-    ).toEqual([b.data.id, a.data.id]);
+      (await gv.post(`${base}/lesson-links`, { curriculumId: gt.id, lessonId: c1 })).status,
+    ).toBe(200);
+    // Đổi thứ tự trong nhóm Thư viện: giữ sau khi tải lại.
+    await gv.call('PUT', `${base}/items`, { order: [x.data.id, b.data.id, a.data.id] });
+    const j = (await gv.get(`${S}/journey`)).data.sessions.find(
+      (s: { id: string }) => s.id === ses.id,
+    );
+    const group = (g: string) => j.items.filter((i: { group: string }) => i.group === g);
+    expect(group('library').map((i: { id: string }) => i.id)).toEqual([
+      x.data.id,
+      b.data.id,
+      a.data.id,
+    ]);
+    expect(group('curriculum')).toMatchObject([{ ref: c1, lessonRef: c1 }]);
     // Một em hai sản phẩm (buổi chưa dạy).
     const st = A().students[0].id;
     for (const t of ['Tranh', 'Bài nói'])

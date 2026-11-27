@@ -1,7 +1,7 @@
 // Mốc 12 đợt 7: màn Hôm nay và lịch tuần (SPEC §15 bản 3.0). Thước đo của đợt (phía máy chủ):
 // - giáo viên dạy 2 trường thấy đủ buổi của cả hai trong một lần gọi, kể cả buổi dạy thay;
 // - buổi dạy thay hết hạn không hiện; buổi của lớp không phải của mình không hiện;
-// - việc tồn: bài bị Đề nghị sửa, buổi đã qua chưa chốt; lịch tuần của trường cho Vận hành.
+// - bài bị trả lại hiện ở "Của tôi"; việc tồn: buổi đã qua chưa chốt; lịch tuần của trường cho Vận hành.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -110,7 +110,7 @@ describe('Hôm nay của giáo viên dạy 2 trường', () => {
     expect(week.sessions.some((s: any) => s.id === a.ses.id)).toBe(true);
   });
 
-  it('việc tồn: bài bị Đề nghị sửa; buổi đã qua chưa dạy; Vận hành xem lịch tuần của trường', async () => {
+  it('bài bị trả lại; việc tồn: buổi đã qua chưa dạy; Vận hành xem lịch tuần của trường', async () => {
     const gv = await login(srv, A.users.teacher);
     const hv = await login(srv, data.academic);
     const id = 'c_homnay1';
@@ -142,9 +142,13 @@ describe('Hôm nay của giáo viên dạy 2 trường', () => {
       ],
     });
     const week = (await gv.get('/me/week?days=1')).data;
-    expect(week.needsFix).toEqual([
-      expect.objectContaining({ id, title: 'Bài cần sửa', note: 'Thiếu ảnh' }),
-    ]);
+    // Bài bị trả lại chỉ hiện trên thẻ ở "Của tôi", không thành việc tồn.
+    expect(week.needsFix).toEqual([]);
+    const mine = (await gv.get('/lib/mine')).data as any[];
+    expect(mine.find((x) => x.id === id)).toMatchObject({
+      submit: 'back',
+      submitNote: 'Thiếu ảnh',
+    });
     expect(week.pending.map((s: any) => [s.className, s.status])).toEqual([['Lớp tồn', 'planned']]);
     // Lịch tuần của trường: Vận hành thấy mọi lớp; giáo viên không gọi được.
     const sw = await qt.get(`/schools/${A.id}/week?from=${y}&days=2`);

@@ -213,9 +213,10 @@ describe('bài giảng trên máy chủ', () => {
       expect(theirs.status).toBe(200);
       expect(theirs.data.map((m: any) => m.id)).not.toContain(own.id);
       expect((await put(c, A.id, fresh('Không được soạn'))).status).toBe(403);
-      // Bài chưa trình: Học vụ, Vận hành cũng không đọc được.
-      expect((await c.get(`/lib/courses/${own.id}`)).status).toBe(404);
     }
+    // Bài chưa trình: Học vụ đọc được (lướt Tài nguyên mới), Vận hành thì không.
+    expect((await hv.get(`/lib/courses/${own.id}`)).status).toBe(200);
+    expect((await qt.get(`/lib/courses/${own.id}`)).status).toBe(404);
   });
 
   it('Thùng rác: xóa → khôi phục; xóa hẳn chỉ bài đã ở Thùng rác, gỡ cả bản chụp R2', async () => {

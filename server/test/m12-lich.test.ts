@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Course } from '../../src/core/types';
 import { localDate, localWeekday } from '../../src/core/schedule';
 import { startServer, type Server } from './serverKit';
-import { login, seed, V1, type Seed, type SeedSchool } from './v1Kit';
+import { login, seed, unitOf, V1, type Seed, type SeedSchool } from './v1Kit';
 
 const PORT = 8812;
 const DAY = 86_400_000;
@@ -55,15 +55,21 @@ async function twoBranchClass(name: string) {
   for (let i = 1; i <= 10; i++) ph.push(await approved(gv, hv, `Phonics ${i}`));
   const c1 = (await hv.post('/curricula', { name: `Starters ${name}` })).data;
   const c2 = (await hv.post('/curricula', { name: `Phonics ${name}` })).data;
-  for (const [c, list] of [
-    [c1, st],
-    [c2, ph],
+  for (const [c, list, label] of [
+    [c1, st, 'Starters'],
+    [c2, ph, 'Phonics'],
   ] as const)
     expect(
       (
         await hv.call('PUT', `/curricula/${c.id}`, {
           name: c.name,
-          units: [{ id: 'u1', name: 'Unit 1', lessons: list }],
+          units: [
+            unitOf(
+              'u1',
+              list,
+              list.map((_, i) => `${label} ${i + 1}`),
+            ),
+          ],
         })
       ).status,
     ).toBe(200);
