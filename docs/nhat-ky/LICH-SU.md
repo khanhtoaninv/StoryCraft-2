@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 2 của 0.12.61 (phiên 51, 27/11/2026; lệnh "Chạy test mức 2"; không đổi mã)
+
+- Đơn vị 827/827. Máy chủ 162/162.
+- Trình duyệt (`m7-soan`, `m2-editor`, `m12-lich`, `m12-ui-chuan-bi`, `m12-ui-sau-buoi`, `m12-ui-khong-tran`; 1 luồng, kho sạch, cổng 4173/8887): **48 đạt, 1 bỏ qua** (4 phút). `m7-soan` ca kéo Task đã đạt.
+
+- 27/11/2026 (phiên 51) `0.12.61` · test mức 2: đơn vị 827/827, máy chủ 162/162, trình duyệt 48 đạt / 1 bỏ qua.
+
 ## Đợt 0.12.61: sửa kéo đổi thứ tự Task ở thanh bên trình soạn (phiên 51, 27/11/2026; lệnh "Có, sửa đi")
 
 - **Lỗi app (từ `0.12.50`, `e8c0d41`):** `ops.css` của Trang buổi dùng trùng tên lớp với thanh bên trình soạn (`sb-row`, `sb-count`, `sb-head`, `sb-kind`). Hàng ở thanh bên bị cho xuống dòng nên phình 32 → 62 px khi rê chuột, kéo Task không đổi được thứ tự.
