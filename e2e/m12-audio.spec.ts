@@ -225,12 +225,6 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await expect(page.locator('.lq-opt[data-mark]')).toHaveCount(0);
   await expect(page.locator('.lq-opt[data-sel]')).toHaveCount(0);
 
-  // Màn hẹp: Chung màn tự về Lần lượt.
-  await page.setViewportSize({ width: 700, height: 900 });
-  await expect(page.getByTestId('frame-split')).toBeDisabled();
-  await expect(page.getByTestId('play-count')).toContainText('/ 2');
-  await page.setViewportSize({ width: 1280, height: 720 });
-
   // Mở lại thì về mặc định.
   await page.reload();
   await expect(page).toHaveURL(new RegExp(`#/au/${id}$`));
@@ -238,6 +232,14 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await expect(page.getByTestId('script-box')).toHaveCount(0);
   await expect(page.locator('.lq')).toHaveCount(0);
   await expect(page.getByTestId('track-speed-1')).toHaveAttribute('aria-pressed', 'true');
+
+  // Màn hẹp: Chung màn tự về Lần lượt. Sau khi tải lại không còn toàn màn hình nên đổi được cỡ cửa sổ.
+  await page.getByTestId('frame-script').click();
+  await page.getByTestId('frame-quiz').click();
+  await expect(page.getByTestId('frame-split')).toBeEnabled();
+  await page.setViewportSize({ width: 700, height: 900 });
+  await expect(page.getByTestId('frame-split')).toBeDisabled();
+  await expect(page.getByTestId('play-count')).toContainText('/ 2');
 });
 
 test('đổi tệp âm hỏi trước rồi bỏ ảnh, script, quiz; gỡ ảnh, xóa script đều hỏi', async ({

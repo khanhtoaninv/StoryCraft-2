@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 3 của 0.12.60 (phiên 51, 27/11/2026; lệnh "Chạy test mức 3"; không đổi mã app)
+
+- Đơn vị 826/826. Máy chủ 162/162.
+- Trình duyệt (cổng 4173/8887, 2 luồng, kho sạch): **738 đạt, 16 đỏ, 3 bỏ qua** (24,1 phút).
+- Đợt trình duyệt đầu bị bỏ (313 đạt, 428 đỏ): máy chủ thử tắt đột ngột lúc app của người dùng khởi động lại (suy từ giờ trong nhật ký wrangler).
+- Chạy lại 1 luồng trên kho đã phình: nhiều đỏ thêm (trang Chi tiết không hiện kịp; chậm khi dữ liệu phình, đã gặp từ `0.12.47`). Trên kho sạch: `m12-audio` 3/3; 9 tệp còn lại 54 đạt, 1 đỏ, 2 bỏ qua.
+- Còn đỏ: `m7-soan` ca 2 "kéo đổi thứ tự" (Task không đổi chỗ). Đỏ 3/3 lần lặp và đỏ cả trên `d283a0e` (`0.12.59`), nên không do `0.12.60`. Chưa rõ nguyên nhân, chưa sửa.
+- Sửa ca kiểm mới `e2e/m12-audio.spec.ts`: phần màn hẹp chuyển xuống sau khi tải lại (đang toàn màn hình thì không đổi được cỡ cửa sổ, thoát thì đóng màn dạy).
+- Chưa kiểm bằng máy: hình thức khung dạy, khóa dịch vụ thật.
+
+- 27/11/2026 (phiên 51) `0.12.60` · test mức 3: đơn vị 826/826, máy chủ 162/162, trình duyệt 738/16/3, chạy lại còn 1 đỏ.
+
 ## Đợt 0.12.60: Audio tương tác (phiên 51, 27/11/2026; lệnh "Cho code tất cả các đợt, sau đó cho test mức 3"; gộp `main` theo lệnh "gộp main")
 
 - Người dùng chốt: thuộc **mốc 12**; câu hỏi theo ngôn ngữ script; chọn OpenAI hoặc Claude Haiku 5.5; đổi tệp thì bỏ cả ảnh, script, quiz; menu có "Hiện đáp án", "Làm lại"; giữ hộp xác nhận gửi ra ngoài; đồng ý cài `@anthropic-ai/sdk`.
