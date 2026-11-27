@@ -25,7 +25,6 @@
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- Tự quyết khi viết SPEC §11.7 (`LICH-SU.md` "Sửa đặc tả: Audio tương tác").
 - Tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
 - Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `0.12.57` (10), `0.12.55` (8), `0.12.52` (13), `0.12.51` (12), `0.12.50` (16), `0.12.43`–`0.12.47` ("Đợt B–F").

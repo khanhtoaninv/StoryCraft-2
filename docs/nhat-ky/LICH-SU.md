@@ -3185,4 +3185,4 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 
 ## Sửa đặc tả: Audio tương tác, theme chung (phiên 51, 27/11/2026; người dùng: "Bổ sung phần này vào đặc tả", "Viết vào đặc tả")
 - SPEC §7.6 (theme chung do Admin), §11.7 (tài nguyên tương tác, Audio), bổ sung §10.3 mục B và §12.4; `KE-HOACH-DUNG.md` mốc 13 (việc 10, tiêu chí), mốc 18 (việc 3).
-- **Tự quyết khi viết (cần xác nhận):** quyền sửa phần tương tác theo quyền sửa mục; Quiz cố định 4 đáp án như bản phác; Script soạn theo §12.4; câu trả về sai dạng bị loại; hủy được khi đang tạo; khóa không gửi xuống trình duyệt; tiêu chí nghiệm thu ở mốc 13.
+- **Tự quyết khi viết (người dùng đồng ý cả 6 ngày 27/11/2026):** quyền sửa phần tương tác theo quyền sửa mục; Quiz cố định 4 đáp án như bản phác; Script soạn theo §12.4; câu trả về sai dạng bị loại; hủy được khi đang tạo; khóa không gửi xuống trình duyệt; tiêu chí nghiệm thu ở mốc 13.
