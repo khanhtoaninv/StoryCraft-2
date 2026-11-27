@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage, seedOnce } from './m11Kit';
-import { lessonInSession } from './m12UiKit';
+import { approvedLesson, lessonInSession, unitOf } from './m12UiKit';
 import { sessionsOn, startTodayLive } from './m12Ux';
 
 const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
@@ -107,13 +107,13 @@ test.skip('C màn 9: thẻ quyết định, dòng chủ bài và số lớp, nú
 test('D màn 3: hàng lesson một dòng có số mục; cây ghi số mục; khung lesson có đường dẫn và giải thích', async ({
   page,
 }) => {
+  const s = await freshSchool();
+  const ref = await approvedLesson(s.teacher.email, 'Bài của lesson');
   const hv = await as('hocvu@thu.local');
-  const lib = ((await hv.get('/lib/library')) as any[]).filter((x) => x.kind === 'course');
-  test.skip(lib.length < 1, 'thư viện chưa có bài');
   const cu = await hv.post('/curricula', { name: `UI D ${Date.now()}` });
   await hv.put(`/curricula/${cu.id}`, {
     name: cu.name,
-    units: [{ id: 'u1', name: 'Unit 1', lessons: [lib[0].originId ?? lib[0].id], counts: [1] }],
+    units: [unitOf('u1', [{ name: 'Lesson một', items: [ref] }])],
   });
   await loginPage(page, 'hocvu@thu.local');
   await page.goto(`/#/giao-trinh?gt=${cu.id}&muc=u.u1`);

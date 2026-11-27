@@ -1,5 +1,5 @@
 // 0.12.37 (sửa UI mốc 12 đợt 6): 3 thẻ buổi gần nhất và thẻ dang dở hiện ngay; Trang buổi bốn tab,
-// 2, "Bắt đầu buổi" ở trên; chế độ buổi là nút chia đoạn; hộp giáo trình có ô tìm và đếm; tải lên sản phẩm.
+// 2, "Bắt đầu buổi" ở trên; chế độ buổi là nút chia đoạn; hộp giáo trình có ô tìm và dòng chọn; tải lên sản phẩm.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
@@ -53,7 +53,7 @@ test('Trang buổi: bốn tab, nút Bắt đầu trong màn đầu, hai danh sá
   await expect(page.getByTestId('item-row')).toHaveCount(0);
   await page.getByTestId('prep-add-curriculum').click();
   await expect(page.getByTestId('curriculum-box-search')).toBeVisible();
-  await expect(page.getByTestId('curriculum-box-count')).toHaveText('Đã chọn 0 mục');
+  await expect(page.getByTestId('curriculum-box-count')).toHaveText('Chưa chọn lesson');
   await expect(page.getByTestId('curriculum-box').locator('input[type="checkbox"]')).toHaveCount(0);
   await page.getByTestId('curriculum-box').getByRole('button', { name: 'Đóng' }).click();
   await page.getByTestId('prep-work-add').click();

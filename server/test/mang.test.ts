@@ -19,7 +19,12 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await srv?.stop();
-  rmSync(persist, { recursive: true, force: true });
+  // Windows còn giữ tệp một lúc sau khi máy chủ dừng: thử lại; vẫn kẹt thì để hệ điều hành dọn.
+  try {
+    rmSync(persist, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  } catch {
+    /* thư mục tạm */
+  }
 });
 
 const openBuoi = async () => (await api(srv, 'buoi', {})).data;

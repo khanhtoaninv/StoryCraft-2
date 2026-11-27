@@ -24,6 +24,34 @@ export async function lessonInSession(s: Fresh, sesId: string, title = 'Bài chi
   return id;
 }
 
+/** Bài của giáo viên `email` đã được Học vụ duyệt (vào Hệ thống, thêm được vào lesson); trả mã dòng bài. */
+export async function approvedLesson(email: string, title: string) {
+  const id = `c_ap_${Math.random().toString(36).slice(2, 8)}`;
+  const gv = await as(email);
+  await gv.put(`/lib/courses/${id}`, {
+    client: 'e2e',
+    course: { ...SAMPLE, id, title, status: 'draft', doneAt: null },
+  });
+  await gv.post(`/lib/items/${id}/submit`, { client: 'e2e' });
+  await gv.dispose();
+  const hv = await as('hocvu@thu.local');
+  await hv.post(`/lib/items/${id}/review`, { decision: 'approve' });
+  await hv.dispose();
+  return id;
+}
+
+/** Thân một Unit của giáo trình: mỗi lesson giữ các tài nguyên `items`. */
+export const unitOf = (id: string, lessons: { name: string; items: string[] }[]) => ({
+  id,
+  code: `M-${id}`,
+  name: 'Unit 1',
+  lessons: lessons.map((k, i) => ({
+    id: `ls_${id}_${Math.random().toString(36).slice(2, 8)}`,
+    code: `M-${id}-${i + 1}`,
+    ...k,
+  })),
+});
+
 /** Điểm giữa của phần tử đang thật sự là phần tử đó (không bị lớp khác che). */
 export async function expectOnTop(el: Locator) {
   await expect(el).toBeVisible();

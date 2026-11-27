@@ -1159,7 +1159,8 @@ a.acc-sumcard:hover {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: var(--ui-space-3);
-  height: max(360px, calc(100vh - 290px));
+  /* Phần trên khung: tiêu đề, tab "Soạn / Đang chạy", dòng giải thích, tab giáo trình. */
+  height: max(360px, calc(100vh - 390px));
 }
 .gt-tree,
 .gt-pane {

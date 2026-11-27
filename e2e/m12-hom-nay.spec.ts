@@ -103,5 +103,5 @@ test('mỗi vai trò vào đúng trang đầu khi đăng nhập', async ({ page 
   await expect(page.getByTestId('nav-week')).toBeVisible();
   await page.getByTestId('account-logout').click();
   await signIn('hocvu@thu.local');
-  await expect(page).toHaveURL(/#\/cho-duyet$/);
+  await expect(page).toHaveURL(/#\/giao-trinh\/dang-chay$/);
 });

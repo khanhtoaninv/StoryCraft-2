@@ -3053,3 +3053,26 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 8. Ngăn xem không thêm mô tả: mục chờ kiểm không có ô nhập mô tả.
 
 - 27/11/2026 (phiên 50) `0.12.55` · dựng lại trang Kiểm duyệt theo bố cục Thư viện; chưa chạy test.
+
+## Đợt 0.12.56: sửa lỗi kiểm, test mức 2 (phiên 50, 27/11/2026; lệnh "code sửa lỗi, sau đó chạy test cấp 2")
+
+- App: trang Giáo trình của Học vụ dài hơn một màn ở 1280 × 820 (hàng tab "Soạn giáo trình / Đang chạy" chưa được trừ vào chiều cao hai cột): đổi `.gt-two` trong `ops.css`.
+- Ca kiểm do Windows: `courseCheck` (CRLF), `tokensScan` (dấu gạch ngược), `mang`, `phong` (EPERM khi dọn thư mục tạm).
+- Ca trình duyệt viết theo luật cũ: `m12-giao-trinh` viết lại theo Unit › Lesson và hộp "+ Nội dung"; sửa `m12-hom-nay`, `m12-thu-vien-the`, `m12-ui-chuan-bi`, `m12-ui-dat-8-5`, `m12-ui-khong-tran`, `m12-ui-giao-trinh`, `m12-ui-tran`, `m12-dien-tap` (mấy ca trước bị bỏ qua vì thiếu dữ liệu nay tự tạo); thêm `approvedLesson`, `unitOf` ở `m12UiKit`.
+- Thêm `e2e/m12-kiem-duyet.spec.ts` (4 ca).
+- Đính chính: "màn 390 px lưới Thư viện tràn ngang" không phải lỗi. App đặt rộng tối thiểu 1024 px (SPEC §8.1); ca mới kiểm ở 1024 px, đạt.
+
+### Kết quả (mức 2)
+- Đơn vị: xem dòng lịch sử. Máy chủ: 152/152 ca; sau khi sửa dọn thư mục tạm, `mang` và `phong` chạy lại 15/15.
+- Trình duyệt `m12-*`, 2 luồng, kho sạch, cổng 4173/8887: **88 đạt, 6 đỏ, 3 bỏ qua** (10,3 phút). Chạy lại 4 tệp có ca đỏ, 1 luồng: 20 đạt, 1 bỏ qua. Chưa có lượt toàn bộ nào sạch trong một lần; 6 ca đỏ nghi chập chờn khi chạy song song.
+- Trên kho đã chạy một lượt (dữ liệu phình) nhiều ca hết giờ (18 đỏ / 43).
+- 3 ca bỏ qua của màn Duyệt bài cũ (tắt chủ ý).
+
+### Chờ quyết
+- Từ `0.12.52`, bài app thuộc Hệ thống không còn "Nhân bản về Của tôi" cho giáo viên. SPEC §11 (bản 3.1) cho phép, kế hoạch mới không nói. Chưa đổi app.
+
+### Thảo luận: hộp chọn nội dung (chưa code)
+- Người dùng báo hộp "Thêm nội dung vào lesson" và các hộp chọn khi soạn buổi sơ sài, không nhất quán. Rà mã thấy: hàng ở "Chọn từ Thư viện" lệch do `.ops-list > li` đè `.pick-row`; lọc Khối / Chủ đề còn tác dụng khi ô đã ẩn; tìm không dấu bỏ sót "đ", không tìm tag, tác giả; nút thêm của hộp lesson không ghim đáy.
+- Bản phác riêng tư: `https://claude.ai/artifact/1XbSrMKKNogPx1Yq6EJrRr`. Chờ duyệt 4 điểm: bỏ tab Link (link dán lưu vào Của tôi); bỏ lọc Khối, Chủ đề; Học vụ chọn mục cha thì chọn cả con, giáo viên chỉ lấy mục đã tick; giữ nguyên hộp Sản phẩm học sinh.
+
+- 27/11/2026 (phiên 50) `0.12.56` · sửa lỗi, test mức 2: đơn vị 815/815, máy chủ 152/152, trình duyệt m12 88 đạt / 6 đỏ / 3 bỏ qua (4 tệp đỏ chạy lại 1 luồng 20/20).

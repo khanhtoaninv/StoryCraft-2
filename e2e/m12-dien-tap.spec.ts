@@ -6,28 +6,22 @@
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 import { sessionsOn } from './m12Ux';
+import { approvedLesson, unitOf } from './m12UiKit';
 
 test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố → xem lại', async ({ page }) => {
   test.setTimeout(120_000);
   const s = await freshSchool(['Nguyễn An', 'Trần Bình']);
-  // Học vụ (dữ liệu thử): giáo trình 2 lesson (dạng cũ có số buổi: thành định mức Unit 3).
-  const hv = await as('hocvu@thu.local').catch(() => null);
-  test.skip(!hv, 'dữ liệu thử chưa có tài khoản Học vụ');
-  const lib = ((await hv!.get('/lib/library')) as any[]).filter((x) => x.kind === 'course');
-  test.skip(lib.length < 2, 'thư viện chưa đủ bài');
-  const cu = await hv!.post('/curricula', { name: `Diễn tập ${Date.now()}` });
-  await hv!.put(`/curricula/${cu.id}`, {
-    name: cu.name,
-    units: [
-      {
-        id: 'u1',
-        name: 'Unit 1',
-        lessons: [lib[0].originId ?? lib[0].id, lib[1].originId ?? lib[1].id],
-        counts: [2, 1],
-      },
-    ],
-  });
-  await hv!.dispose();
+  // Học vụ duyệt hai bài rồi dựng giáo trình hai lesson.
+  const one = await approvedLesson(s.teacher.email, 'Diễn tập một');
+  const two = await approvedLesson(s.teacher.email, 'Diễn tập hai');
+  const hv = await as('hocvu@thu.local');
+  const cu = await hv.post('/curricula', { name: `Diễn tập ${Date.now()}` });
+  const lessons = [
+    { name: 'Lesson một', items: [one] },
+    { name: 'Lesson hai', items: [two] },
+  ];
+  await hv.put(`/curricula/${cu.id}`, { name: cu.name, units: [unitOf('u1', lessons)] });
+  await hv.dispose();
   const qt = await as(s.admin.email);
   await qt.put(`/schools/${s.sid}/classes/${s.classId}/curricula`, {
     curricula: [{ curriculumId: cu.id, isDefault: true }],

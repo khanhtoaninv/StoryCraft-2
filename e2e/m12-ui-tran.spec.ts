@@ -4,7 +4,7 @@
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 import { sessionsOn } from './m12Ux';
-import { expectNoOverflow, expectSelectsReadable } from './m12UiKit';
+import { approvedLesson, expectNoOverflow, expectSelectsReadable, unitOf } from './m12UiKit';
 
 test.use({ viewport: { width: 1280, height: 820 } });
 
@@ -34,15 +34,19 @@ test('Trang lớp mở ở đầu trang; bảng lịch đọc đủ chữ, khôn
 });
 
 test('Giáo trình: hàng bài và set không tràn khỏi Unit', async ({ page }) => {
+  const s = await freshSchool();
+  const ref = await approvedLesson(s.teacher.email, 'Bài có tên rất dài để kiểm hàng của set');
   const hv = await as('hocvu@thu.local');
-  const all = (await hv.get('/curricula')) as any[];
-  await hv.dispose();
-  test.skip(
-    !all.some((c) => c.units.some((u: any) => u.lessons.length)),
-    'chưa có giáo trình có bài',
-  );
+  const cu = await hv.post('/curricula', { name: `UI tràn ${Date.now()}` });
+  const lesson = { name: 'Lesson có tên rất dài để kiểm tự cắt dòng', items: [ref] };
+  await hv.put(`/curricula/${cu.id}`, { name: cu.name, units: [unitOf('u1', [lesson])] });
   await loginPage(page, 'hocvu@thu.local');
-  await page.goto('/#/giao-trinh');
-  await expect(page.getByTestId('gt')).toBeVisible();
+  await page.goto(`/#/giao-trinh?gt=${cu.id}&muc=u.u1`);
+  await expect(page.getByTestId('gt-lesson')).toHaveCount(1);
   await expectNoOverflow(page, '[data-testid="gt"]');
+  await page.getByTestId('gt-lesson-open').click();
+  await expect(page.getByTestId('gt-set-item')).toHaveCount(1);
+  await expectNoOverflow(page, '[data-testid="gt"]');
+  await hv.del(`/curricula/${cu.id}`);
+  await hv.dispose();
 });

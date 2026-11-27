@@ -2,7 +2,7 @@
 // cho mã màu viết cứng (#RRGGBB, rgb(), hsl()) trong thành phần và CSS. Màu hợp lệ đi qua `colorOf`,
 // token, `currentColor`, `color-mix(… token …)`. Xem bảng docs/THEME-TOKEN-MAP.md.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = 'src/lecture';
@@ -11,7 +11,8 @@ const SKIP = (p: string) => p.includes('/themes/') || /\.test\.tsx?$/.test(p);
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
-    const p = join(dir, name);
+    // Windows nối bằng dấu gạch ngược; so tên bằng `/`.
+    const p = join(dir, name).split(sep).join('/');
     if (statSync(p).isDirectory()) return files(p);
     return /\.(tsx?|css)$/.test(name) && !SKIP(p) ? [p] : [];
   });

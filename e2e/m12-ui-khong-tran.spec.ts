@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 import { sessionsOn, startTodayLive } from './m12Ux';
+import { approvedLesson, unitOf } from './m12UiKit';
 
 const SAMPLE = JSON.parse(readFileSync('docs/vi-du/course-mau.json', 'utf8'));
 const SIZES = [
@@ -115,21 +116,15 @@ for (const size of SIZES) {
       });
       await gv.post(`/lib/items/${id}/submit`, { client: 'e2e' });
       await gv.dispose();
-      // Màn 3 phải kiểm khi có dữ liệu: tự tạo một giáo trình (Unit có lesson lấy từ thư viện chung nếu có).
+      // Màn 3 phải kiểm khi có dữ liệu: tự tạo một giáo trình có hai lesson.
+      const refs = [
+        await approvedLesson(s.teacher.email, `Bài một ${id}`),
+        await approvedLesson(s.teacher.email, `Bài hai có tên rất dài để kiểm tự cắt dòng ${id}`),
+      ];
       const hv = await as('hocvu@thu.local');
-      const lib = ((await hv.get('/lib/library')) as any[]).filter((x) => x.kind === 'course');
       const cu = await hv.post('/curricula', { name: `Tràn ${id}` });
-      await hv.put(`/curricula/${cu.id}`, {
-        name: cu.name,
-        units: [
-          {
-            id: 'u1',
-            name: 'Unit 1',
-            lessons: lib.slice(0, 2).map((x) => x.originId ?? x.id),
-            counts: lib.slice(0, 2).map(() => 1),
-          },
-        ],
-      });
+      const lessons = refs.map((r, i) => ({ name: `Lesson ${i + 1} của ${id}`, items: [r] }));
+      await hv.put(`/curricula/${cu.id}`, { name: cu.name, units: [unitOf('u1', lessons)] });
       await loginPage(page, 'hocvu@thu.local');
 
       await page.goto('/#/kho');

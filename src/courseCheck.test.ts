@@ -11,7 +11,9 @@ import { validateCourse } from './core/validate';
 
 describe('bộ kiểm schema sinh sẵn cho máy chủ', () => {
   it('tệp sinh ra khớp schema hiện tại', () => {
-    expect(readFileSync(OUT, 'utf8')).toBe(genCourseCheck());
+    // Windows có thể lấy tệp ra với CRLF.
+    const lf = (s: string) => s.split(/\r?\n/).join('|');
+    expect(lf(readFileSync(OUT, 'utf8'))).toBe(lf(genCourseCheck()));
   });
   it('cho cùng kết quả với bộ kiểm của app', () => {
     expect(validateWith(check, sample).ok).toBe(true);
