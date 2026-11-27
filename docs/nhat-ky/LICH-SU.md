@@ -12,6 +12,8 @@ Cách hiểu đã nêu (chờ xác nhận):
 - "Cài đặt nội dung" = màn Sửa Audio, mục Ảnh.
 - Normal = như hiện nay (ảnh nguyên vẹn, thu nhỏ, giữa khung). Fit ngang = ảnh rộng hết bề ngang khung, phần thừa theo chiều cao bị che.
 - Chỉnh khung ảnh: đổi chiều cao khung, kéo và phóng ảnh để chọn phần hiện, có xem trước; tệp gốc giữ nguyên; lưu bằng nút "Lưu".
+- Đọc "(nhưng trong app)" là "như trong app": dùng lại cách cắt ảnh của trình soạn bài (kéo dời, cuộn phóng 100–250 %, SPEC "khung cắt").
+- Cần chốt: có script thì khung ảnh Fit ngang rất dẹt (1840 × 280), ảnh bị che nhiều.
 - Phóng to: hiện trọn ảnh (không cắt), che toàn khung gồm cả thanh phát; âm đang phát chạy tiếp; ✕ hoặc Esc để quay lại.
 
 ## Đợt 0.12.64: chỉnh khung Audio và màn sửa (phiên 51, 27/11/2026; lệnh "ok, code toàn bộ")
