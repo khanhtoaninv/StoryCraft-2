@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 2 của 0.12.57 (phiên 50, 27/11/2026; lệnh "gộp main, sửa đặc tả và sau đó chạy test 2"; không đổi mã)
+
+- Đơn vị 815/815. Máy chủ 152/152.
+- Trình duyệt 9 tệp (`m12-hop-chon`, `m12-giao-trinh`, `m12-hanh-trinh`, `m12-thu-vien-the`, `m12-thu-vien`, `m12-ui-dat-8-5`, `m12-ui-khong-tran`, `m12-ui-chuan-bi`, `m12-ui-tran`), 2 luồng, kho mới, cổng 4173/8887: **47 đạt, 1 đỏ, 2 bỏ qua** (5,4 phút). 2 ca bỏ qua của màn Duyệt bài cũ (tắt chủ ý).
+- Ca đỏ: `m12-hop-chon` "Học vụ: tick mục cha…". **Lỗi app:** `LessonPicker` chờ `GET /lib/items/:id/set` rồi mới đổi ô tick, nên bấm mục cha thì ô chưa tick ngay. Bản sao tạm đổi `check()` thành `click()` (chờ kết quả): cả tệp đạt 4/4 (lặp 2 lần), tức phần còn lại chạy đúng. Chưa sửa mã, chờ "code".
+
+- 27/11/2026 (phiên 50) `0.12.57` · test mức 2: đơn vị 815/815, máy chủ 152/152, trình duyệt 47 đạt / 1 đỏ / 2 bỏ qua.
+
 ## Sửa đặc tả bản 3.3 (phiên 50, 27/11/2026; lệnh "gộp main, sửa đặc tả và sau đó chạy test 2"; chỉ tài liệu, `version` giữ `0.12.57`)
 
 - Gộp `main` cục bộ đến `0.12.57` (`b244623`, fast-forward). Chưa đẩy.
