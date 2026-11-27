@@ -24,7 +24,7 @@ Lập 27/11/2026 từ `0.12.61`. **Chưa code, chờ lệnh.** Đặc tả thắ
 | 4g | Thời lượng (đang "0:00 / 0:00") | Hiện ngay khi mở | §11.7 | 2 |
 | 5 | Ngăn trượt phải ra giữa màn hình, toàn app | Hộp giữa màn; gồm cột "Chi tiết" của Admin; **không đổi** Panel trình soạn và khung nổi khi dạy | §9.2 (15) | 1 |
 
-### Bổ sung: script khi phát và khi soạn (người dùng đồng ý 27/11/2026; chưa ghi vào SPEC)
+### Bổ sung: script khi phát và khi soạn (người dùng đồng ý 27/11/2026; SPEC §10.4, §11.7, §12.4)
 
 Áp cho **cả Audio tương tác và script trong bài soạn bằng app**.
 
@@ -35,7 +35,7 @@ Lập 27/11/2026 từ `0.12.61`. **Chưa code, chờ lệnh.** Đặc tả thắ
 | S3 | Dòng đang phát luôn ở **vị trí thứ 2** của khung script (dòng vừa đọc ở trên); dòng đầu nằm trên cùng. Dòng xuống hàng tính là một dòng; cuối bài vẫn ở vị trí 2, dưới để trống. Cuộn tay thì tạm ngừng tự cuộn như hiện nay | 2 |
 | S4 | Soạn `[chữ]` hoặc `[cụm nhiều từ]`: khi hiển thị che chữ, không hiện dấu ngoặc; ô che rộng **theo độ dài chữ**. Bài có ngoặc thì **mở lên là đang che**; nút trên menu mở / che tất cả (không có ngoặc thì mờ). **Bấm một ô** chỉ mở ô đó, không nhảy âm. Đọc tới chữ đang che thì tô ô, không lộ chữ. Ngoặc không ảnh hưởng canh thời gian, không gửi sang dịch vụ AI | 2 |
 
-Tự điền, chờ duyệt: ngoặc rỗng hoặc thiếu một nửa thì hiện như chữ thường.
+Tự điền, đã duyệt 27/11/2026: ngoặc rỗng hoặc thiếu một nửa thì hiện như chữ thường.
 
 ## 2. Các đợt (mỗi đợt một lệnh "code", tăng phiên bản)
 
@@ -104,7 +104,7 @@ Thêm: bấm dòng thì phát từ đó; dòng đang đọc ở vị trí 2 kể
 - Trước đợt 3: tự điền một dòng `SETTINGS_KEY` (chuỗi ngẫu nhiên) vào `server/.dev.vars`; chạy thật dùng `wrangler secret`. Mất hoặc đổi chuỗi này thì nhập lại khóa OpenAI.
 - Sau đợt 3: tự nhập khóa OpenAI ở Cài đặt › API.
 
-## 4. Điều tôi tự điền, chưa bàn (chờ duyệt)
+## 4. Điều tôi tự điền (người dùng duyệt 27/11/2026)
 1. **Storyline:** "Sửa" chỉ đổi tên, mô tả, tag; đổi gói giữ luật hiện nay (chỉ mục Hệ thống; giáo viên tải lại thành mục mới).
 2. "Sửa" cho mục Hệ thống thuộc Học vụ, Admin; giữ "Đổi tên", "Sửa mô tả".
 3. Màn sửa Audio chỉ có tên, tệp, ảnh, script, quiz; mô tả ở trang Chi tiết, tag ở "Gắn tag". Phần soạn Audio rời trang Chi tiết.

@@ -11,7 +11,7 @@
 - `0.12.60`: Audio tương tác (ảnh, script, quiz tay / AI; khung dạy `#/au/<id>`); `formatVersion` 11; di chuyển `sys/0014`; thư viện mới `@anthropic-ai/sdk` (**cần `npm install`**).
 
 ## Việc dở dang (bước kế tiếp)
-0. **Chờ lệnh code đợt 1** của `KE-HOACH-SAU-KIEM-TAY-AUDIO.md` (SPEC 3.4, 4 đợt `0.12.62`–`0.12.65`: hộp giữa màn + "Sửa" → khung Audio → khóa OpenAI ở Admin → theme chung); duyệt 7 điểm tự điền (mục 4). Bổ sung S1–S4 (script) đã đồng ý, chưa vào SPEC.
+0. **Chờ lệnh code đợt 1** của `KE-HOACH-SAU-KIEM-TAY-AUDIO.md` (SPEC 3.4, 4 đợt `0.12.62`–`0.12.65`: hộp giữa màn + "Sửa" → khung Audio → khóa OpenAI ở Admin → theme chung); gồm cả S1–S4 (script). Điểm tự điền đã duyệt, đã vào SPEC.
 1. **Xem tay Trang buổi** (đầu ngăn, tab Thông tin) sau `0.12.61`; chạy mức 3 trước khi đẩy git.
    - Audio: thử khóa thật (người dùng tự điền `server/.dev.vars` theo `.dev.vars.example`; mô hình OpenAI `gpt-6-luna` chưa gọi thật) và xem khung dạy trên màn thật.
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.

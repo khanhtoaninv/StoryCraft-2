@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt và ghi đặc tả: script và các điểm tự điền (phiên 51, 27/11/2026; lệnh "Đồng ý, ghi và duyệt"; chỉ tài liệu)
+
+- Ghi S1–S4 vào SPEC §10.4, §11.7, §12.4; ghi thêm phạm vi màn sửa Audio vào §11.7.
+- **Đã duyệt:** 7 điểm ở mục 4 của `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md` và điểm "ngoặc rỗng / thiếu một nửa". Thay cho hai mục chờ duyệt / chờ ghi ngay dưới.
+
+- 27/11/2026 (phiên 51) `0.12.61` · ghi script vào SPEC 3.4, duyệt điểm tự điền; chưa code.
+
 ## Bổ sung script khi phát và khi soạn (phiên 51, 27/11/2026; thảo luận; chỉ tài liệu)
 
 - Người dùng nêu 4 ý và đồng ý cách hiểu cùng 4 đề xuất: S1–S4 ở `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
