@@ -253,7 +253,10 @@ function Form({
         <span aria-hidden="true">›</span>
         <span>Sửa</span>
       </p>
-      <div className="res-main edit-page" data-testid="resource-edit">
+      <div
+        className={video ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
+        data-testid="resource-edit"
+      >
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
           <Card title="Thông tin">
             <div className="res-edit">

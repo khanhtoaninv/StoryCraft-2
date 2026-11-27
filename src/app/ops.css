@@ -2952,6 +2952,141 @@ button.kho-card__open:focus-visible,
 .aud-grow {
   flex: 1;
 }
+/* Mốc của Video: video đứng yên bên trái, thẻ mốc cuộn bên phải (SPEC §11.7). */
+.vid-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ui-space-4);
+  align-items: start;
+}
+.vid-board__player {
+  position: sticky;
+  top: var(--ui-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.vid-board__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+  max-height: 75vh;
+  overflow: auto;
+}
+@media (max-width: 960px) {
+  .vid-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vid-board__player {
+    position: static;
+  }
+  .vid-board__cards {
+    max-height: none;
+    overflow: visible;
+  }
+}
+.vid-stage {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceHover);
+}
+.vid-stage > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vid-icon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ui-surface);
+  border-radius: 50%;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-weight: 700;
+  cursor: grab;
+  touch-action: none;
+}
+.vid-time {
+  position: relative;
+  height: 56px;
+  margin-inline: 12px;
+}
+.vid-time__range {
+  width: 100%;
+  margin: 0;
+}
+.vid-mark {
+  position: absolute;
+  top: 24px;
+  display: flex;
+  align-items: center;
+  transform: translateX(-12px);
+}
+.vid-mark__no {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--ui-border);
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-size: var(--ui-size-xs);
+  font-weight: 700;
+  cursor: grab;
+  touch-action: none;
+}
+.vid-mark[data-on] .vid-mark__no {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px var(--ui-primary);
+}
+.vid-mark__del {
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-textMuted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.vid-mark__del:hover {
+  color: var(--ui-danger);
+}
+.vid-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 2px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.vid-card[data-on] {
+  border-color: var(--ui-primary);
+}
+.vid-card--loose {
+  border-color: var(--ui-warning);
+}
+.vid-card h4 {
+  margin: 0;
+}
+.vid-card__title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.aud-editor .aud-suggest label .ui-input {
+  width: auto;
+}
 .vid-captions__chunks {
   display: flex;
   flex: 1;
@@ -2977,6 +3112,10 @@ button.kho-card__open:focus-visible,
 /* Màn sửa tài nguyên (SPEC §11.6): một cột, chân màn ghim đáy. */
 .edit-page {
   max-width: 880px;
+}
+/* Video: video và thẻ mốc đứng cạnh nhau. */
+.edit-page.edit-page--wide {
+  max-width: 1200px;
 }
 .edit-foot {
   position: sticky;

@@ -1,5 +1,5 @@
-// Phần soạn của mục Video ở màn sửa (SPEC §11.7, §12.4): tệp video, ảnh bìa, script và phụ đề CC; đều tùy chọn,
-// chỉ tải / tạo khi người dùng bấm. Mọi thay đổi nằm trong bản nháp của màn sửa, một nút "Lưu" ghi tất cả.
+// Phần soạn của mục Video ở màn sửa (SPEC §11.7, §12.4): tệp video, ảnh bìa, script, phụ đề CC và quiz; đều tùy
+// chọn, chỉ tải / tạo khi người dùng bấm. Mọi thay đổi nằm trong bản nháp của màn sửa, một nút "Lưu" ghi tất cả.
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { alignPasted, type AudioImage } from '../core/audioKit';
 import type { LibApi, VideoView } from '../core/serverLib';
@@ -22,6 +22,7 @@ import { Card, Tabs } from './OpsKit';
 import { ask, Running, ScriptLinesEdit, ScriptMaker, useService } from './partsEdit';
 import { guard } from './resourceActions';
 import { VideoCaptions } from './VideoCaptions';
+import { VideoQuizEditor } from './VideoQuizEditor';
 import { videoScript } from './videoAudio';
 
 /** Câu đang soạn: `draft` = câu AI gợi ý chưa lưu. */
@@ -96,7 +97,7 @@ export function VideoEditor({
 }) {
   const account = useAccount();
   const user = account.status === 'in' ? account.me.user.id : '';
-  const { busy, setBusy, call, cancel } = useService<'file' | 'cover' | 'script'>(user);
+  const { busy, setBusy, call, cancel } = useService<'file' | 'cover' | 'script' | 'quiz'>(user);
   const [paste, setPaste] = useState<string | null>(null);
   const [tab, setTab] = useState<'script' | 'cc'>('script');
   const [step, setStep] = useState('');
@@ -220,7 +221,8 @@ export function VideoEditor({
   return (
     <Card title="Video, ảnh bìa, script, quiz" testId="video-editor" className="aud-editor">
       <p className="acc-muted">
-        Ảnh bìa, script, quiz đều tùy chọn. Khi dạy, giáo viên bật script, phụ đề ở menu của khung.
+        Ảnh bìa, script, quiz đều tùy chọn. Khi dạy, giáo viên bật script, phụ đề, quiz ở menu của
+        khung.
       </p>
       <p className="acc-row">
         <span>
@@ -349,6 +351,20 @@ export function VideoEditor({
           </p>
         </>
       )}
+
+      <VideoQuizEditor
+        // Đổi tệp thì mốc đang chọn, video xem trước làm lại từ đầu.
+        key={draft.file?.hash ?? 'saved'}
+        lib={lib}
+        id={id}
+        videoUrl={videoUrl}
+        draft={draft}
+        setDraft={setDraft}
+        ready={ready}
+        busy={busy}
+        call={call}
+        cancel={cancel}
+      />
     </Card>
   );
 }

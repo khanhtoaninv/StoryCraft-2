@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.72: Video đợt 5, màn sửa: Quiz (phiên 52, 28/11/2026)
+
+- Chọn kiểu quiz (đổi kiểu giữ mốc, câu, vị trí icon), một dạng câu, "Gen Quiz" (câu mới gắn mốc cuối câu căn cứ; tạo lại giữ mốc), Set Cue và ±1s, kéo mốc, ✕ trên mốc (hỏi; câu chuyển sang "Chưa chọn mốc"), thẻ mốc, liên kết hai chiều, kéo icon số (phím mũi tên).
+- Tự quyết: (1) kéo mốc không cho tới cách mốc khác dưới 1 giây; (2) màn sửa Video rộng tới 1200 px; (3) video xem trước chỉ hiện ở Quiz trên video.
+
+- Ca kiểm mới (chưa chạy): `e2e/m12-video.spec.ts`.
+
+- 28/11/2026 (phiên 52) · `0.12.72`: Video đợt 5, màn sửa Quiz; chưa test.
+
 ## Đợt 0.12.71: Video đợt 4, màn sửa: tệp, ảnh bìa, Script và Phụ đề CC (phiên 52, 28/11/2026)
 
 - Màn sửa Video: "Đổi tệp" (hỏi), ảnh bìa (khung đầu / tải lên), tạo script tự động hoặc dán chữ (tách tiếng trong trình duyệt, cắt đoạn ≤ 10 phút, hủy được), hai thẻ Script (câu) và Phụ đề CC, "Xem khi dạy", một nút "Lưu". Tải video lên thì mở thẳng màn sửa như Audio.
