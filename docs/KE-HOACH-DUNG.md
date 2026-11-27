@@ -152,6 +152,10 @@ Nguyên tắc cho mọi mốc:
 7. **Điện thoại làm điều khiển** (cần máy chủ, làm khi có mốc 11): lật trang, xem ghi chú bài, chấm có mặt, cộng điểm đội.
 8. **Một chạm vào dạy:** từ màn hình Hôm nay (mốc 12) bấm "Bắt đầu buổi" thì mở bài theo lộ trình và bật thanh công cụ; **không tự hiện mã / QR** (chỉ khi bật Live, mốc 14).
 9. **Ngăn Quản lớp (bản 3.2), bốn tab:** **Nội dung buổi** (cây ba nhóm như màn chuẩn bị, bấm một mục là chiếu và ghi "đã chiếu", chip sản phẩm học sinh bấm chiếu, kéo đổi thứ tự, **"+ Thêm nhanh"** chọn từ Giáo trình / Thư viện / Sản phẩm học sinh với Chiếu ngay, Sau mục đang chiếu, Cuối buổi; nội dung tự gán vào buổi); **Học sinh** (điểm danh ba biểu tượng, ghi chú nhanh, sao, Chiếu bài của em); **Gamification** (hai đội chia tự động hoặc tay, +1/+2/+5, gọi ngẫu nhiên không lặp và loại em vắng, đếm ngược; điểm lưu theo buổi, không cộng dồn buổi sau, tổng sao ở hồ sơ); **Live** (hiện chế độ; mở được ở mốc 14).
+10. **Audio tương tác** (SPEC §11.7; cần máy chủ): sổ đăng ký khung theo loại; course tạm dựng từ mục Audio; tạo / sửa Ảnh, Script (tự sinh, dán chữ rồi canh thời gian; khóa ở máy chủ), Quiz (nhập tay, AI gợi ý từ script, chuyển từ mốc 18); khung dạy với menu, Lần lượt / Chung màn, tốc độ, cỡ chữ.
+
+**Audio tương tác hoàn thành khi:** tải một tệp âm là dạy được ngay, không có lời gọi dịch vụ nào trước khi người dùng bấm; script tự sinh và script từ chữ dán đều tô chạy theo âm; đổi tốc độ 0,8 / 1 / 1,2 giữa chừng chữ tô vẫn khớp (kiểm tự động); câu quiz nháp không hiện khi dạy; khóa dịch vụ không xuất hiện ở trình duyệt (kiểm tự động); mở lại khung thì về mặc định; course tạm hợp lệ với schema.
+
 **Hoàn thành khi:** mỗi công cụ bật bằng 1 bấm (kiểm số bấm); vẽ không làm chậm bài (≥ 50 khung hình / giây trên slide 200 đối tượng); nét vẽ không lọt vào course hay tệp xuất; chuyển đi rồi quay lại slide thấy lại nét vẽ. Tải một tệp zip Storyline thật của chủ sản phẩm → giải nén → bài chạy đủ (hình, âm, video, chuyển slide) trong khung, thanh công cụ dùng được trên bài; zip thiếu tệp khởi chạy thì báo rõ.; mỗi mức nội dung ngoài (A, B, C) có ít nhất một bài thật chạy được trong khung với thanh công cụ; chuyển PDF 30 trang thành 30 slide dưới 30 giây; hẹn giờ, gọi tên ngẫu nhiên, chia nhóm, khen thưởng mỗi thao tác tối đa 2 bấm; điện thoại điều khiển lật trang dưới 1 giây. **Bản 3.2, thêm:** bấm một mục ở tab Nội dung buổi chiếu ngay và đánh dấu đã chiếu; thêm nhanh từ Thư viện trong lúc dạy làm mục xuất hiện ở đúng nhóm của buổi và ở màn Sau buổi; điểm danh ở tab Học sinh và ở màn Sau buổi cùng một dữ liệu; hai đội và sao ghi vào buổi, không sang buổi sau; không hiện mã / QR khi chưa bật Live.
 
 ## Mốc 14 · Lớp học trực tiếp (trước bản 3.0 là 12b)
@@ -222,7 +226,7 @@ Mốc 17 có thể bắt đầu ngay sau mốc 13 với game chỉ dùng màn ch
 **Làm:**
 1. **Giọng đọc chất lượng cao** từ dịch vụ ngoài: "Tạo" giọng đọc thành tệp lưu vào thư viện (§12.1, hiện là KHUNG).
 2. **Chấm phát âm:** đối tượng / kiểu câu mới: học sinh đọc vào mic máy mình, app chấm độ đúng và chỉ ra âm sai; ghi thành sự kiện.
-3. **AI hỗ trợ soạn:** từ một đoạn văn / bài trong sách / danh sách từ → sinh câu hỏi FreeQuiz, Quiz Card, Task gợi ý; người soạn duyệt trước khi chèn.
+3. **AI hỗ trợ soạn:** từ một đoạn văn / bài trong sách / danh sách từ → sinh câu hỏi FreeQuiz, Quiz Card, Task gợi ý; người soạn duyệt trước khi chèn. (Gợi ý Quiz từ script của tài nguyên Audio đã chuyển lên mốc 13, SPEC §11.7; mốc này dùng lại phần gọi AI ở máy chủ.)
 4. **Phiên âm bản ghi lớp** (nếu mốc 19 cho thấy có giá trị): tỉ lệ giáo viên nói / học sinh nói, câu hỏi của giáo viên.
 4b. **AI soạn nháp nhận xét học sinh** (bản 3.0): từ dữ liệu buổi, gợi ý nhận xét; giáo viên duyệt và sửa trước khi lưu.
 5. Chọn nhà cung cấp, ước chi phí, kiểm điều kiện xử lý giọng nói trẻ em.

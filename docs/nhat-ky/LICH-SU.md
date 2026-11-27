@@ -3164,3 +3164,25 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - SPEC 11.3: chủ bài sửa thông tin mô tả của mục mình tại trang Chi tiết (trước: Học vụ).
 
 - 27/11/2026 (phiên 51) `0.12.59` · set thụt mục con, khung xem trước chung, chủ bài sửa thông tin, hàng tài nguyên chung; chưa chạy test.
+
+## Thảo luận: tài nguyên tương tác (phiên 51, 27/11/2026; chưa code; **đã vào đặc tả §11.7**)
+- **Ý tưởng:** đưa tệp lên là có ngay tài nguyên dạy học hoàn chỉnh. Mỗi loại (Audio, Video, Ảnh, PDF…) có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có; mọi vai tạo, sửa được bằng biểu mẫu; **loại giữ nguyên** (tạo từ Audio vẫn là Audio).
+- **Lưu (cách A, đã chốt):** dữ liệu tương tác kèm mục thư viện; script đúng dạng §12.4 để dùng chung với bài app.
+- **Dựng (đã chốt):** nền app cũ. Dữ liệu → course ảo trong bộ nhớ (không lưu, không mở trình soạn) → trình phát sẵn có; được theme (§7.6), tô script, chấm Quiz Card, công cụ mốc 13, Live mốc 14, sự kiện. Nền thiếu gì thì thêm vào nền (ví dụ Script đặt cố định trong slide, hiện chỉ có ở khung nổi). Màn hẹp: Chung màn tự về Lần lượt.
+- **Giao diện:** lớp bài giảng, theo theme course chung do Admin (đã ghi SPEC §7.6).
+- **Audio, loại đầu tiên:** tải âm lên, thêm tùy chọn Ảnh, Script, Quiz (không bắt chọn "mặc định / tương tác" trước). Bố cục **Lần lượt** (trang 1 ảnh + script, trang 2 quiz) hoặc **Chung màn** (trái ảnh + script, phải quiz); chọn bố cục do giáo viên đổi khi dạy (xem dưới).
+  - **Không tự động (đã chốt):** tải tệp âm lên chỉ tạo Audio mặc định; Ảnh, Script, Quiz chỉ được tải / tạo khi người dùng bấm (không tự gọi dịch vụ tạo script hay quiz).
+  - Script: tự sinh bằng Whisper **gọi từ máy chủ, khóa của chủ sản phẩm, chủ sản phẩm trả phí, không giới hạn** (thay khóa lưu ở trình duyệt sc.stt cho tài nguyên thư viện). Thêm: **dán chữ có sẵn rồi app tự canh thời gian theo âm** (khớp chữ dán với từ Whisper trả).
+  - Quiz: MCQ theo dạng dữ liệu Quiz Card; nhập tay hoặc **AI gợi ý từ script** (đã chốt đưa lên mốc 13; gọi từ máy chủ, cùng khóa). Chỉ chạy khi bấm; cần có script; chọn số câu (3 / 5 / 8, mặc định 5) và độ khó (Dễ / Vừa / Khó); câu mới là **Nháp** kèm câu căn cứ, sửa, xóa, tạo lại từng câu; tạo thêm thì nối vào sau, không ghi đè; câu sai dạng bị loại; **bấm Lưu mới dùng khi dạy**. Sửa mục đã chia sẻ / Hệ thống tạo bản mới; xem trước không lộ đáp án.
+  - **Khi dạy:** giáo viên đổi bằng một menu kiểu Menu Task (§6.10, lệnh đăng ký được): **Ẩn / hiện script** (ẩn lúc đầu để nghe trước), **hiện / ẩn quiz**, **bố cục** (Lần lượt / Chung màn) và **chế độ câu hỏi** (tất cả một màn / từng câu).
+  - **Tốc độ phát:** Chậm 0,8× · Vừa 1× (mặc định) · Nhanh 1,2× (**đã chốt**; thay 0,75 / 1,25 để giọng ít gợn), giữ cao độ giọng. **Tô chữ phải chạy đúng theo tốc độ đang chọn (yêu cầu của người dùng):** lấy vị trí từ chính đồng hồ của tệp âm (`currentTime`), không dùng đồng hồ riêng; đổi tốc độ giữa chừng không lệch; có kiểm tự động. **Cỡ chữ A− A A+:** áp cho script và quiz, 70–200 %, bước 10 %, A về 100 % (cùng khoảng với Task chung §6.11). Cả hai do giáo viên đổi khi dạy, mở lại thì về mặc định.
+  - **Mặc định lúc mở (đã chốt):** chỉ thanh phát audio (kèm ảnh nếu có), bố cục Lần lượt; script, quiz, Chung màn do giáo viên tự bật bằng menu.
+  - **Nội dung dài (đã chốt):** script, danh sách câu hỏi dài thì hiện trong khung, lăn chuột để cuộn (script vẫn tự cuộn theo dòng đang đọc).
+- **Xếp mốc đề xuất:** Ảnh, Script, Lần lượt, Quiz (nhập tay và AI gợi ý), Chung màn: mốc 13 (mục B "Nhúng tệp: audio"). Đã sửa `KE-HOACH-DUNG.md` mốc 13 và 18.
+- **Phạm vi đợt thảo luận:** chỉ tài nguyên tạo từ tệp Audio. Ngôn ngữ câu hỏi khi AI gợi ý (mặc định đề xuất: theo ngôn ngữ script), mô hình AI cụ thể và bài tạo từ Text: để sau.
+- **Tự quyết (người dùng giao "tùy bạn"):** khung tương tác của Video, Ảnh, PDF để sau, dùng cùng cơ chế (sổ đăng ký khung theo loại, course ảo); lý do: làm xong Audio rồi rút khuôn chung.
+- **Bản phác:** https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6 (riêng tư; tạo / sửa và khi dạy).
+
+## Sửa đặc tả: Audio tương tác, theme chung (phiên 51, 27/11/2026; người dùng: "Bổ sung phần này vào đặc tả", "Viết vào đặc tả")
+- SPEC §7.6 (theme chung do Admin), §11.7 (tài nguyên tương tác, Audio), bổ sung §10.3 mục B và §12.4; `KE-HOACH-DUNG.md` mốc 13 (việc 10, tiêu chí), mốc 18 (việc 3).
+- **Tự quyết khi viết (cần xác nhận):** quyền sửa phần tương tác theo quyền sửa mục; Quiz cố định 4 đáp án như bản phác; Script soạn theo §12.4; câu trả về sai dạng bị loại; hủy được khi đang tạo; khóa không gửi xuống trình duyệt; tiêu chí nghiệm thu ở mốc 13.

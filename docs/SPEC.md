@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.3 (27/11/2026: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn; bản 3.2 duyệt 25/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.3 (27/11/2026: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, theme chung của trường, Audio tương tác; bản 3.2 duyệt 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -686,6 +686,14 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 - "Thiếu khóa thì lấy theme mặc định" và bộ màu "Mặc định" từ bản 2.4 nghĩa là Soft Mono.
 - Hiệu ứng tôn trọng `prefers-reduced-motion`, trừ khi người dùng chọn "Không giảm" ở tùy chọn **Giảm chuyển động** của app (mục 10.2).
 
+### 7.6 Theme chung của trường (thêm 27/11/2026, chưa làm)
+- Khi vận hành, mọi giao diện bài giảng của một trường dùng **một theme course chung do Admin chọn**: bài app, khung tương tác của tài nguyên tạo từ app (ví dụ Audio có ảnh, script, quiz) và mọi chỗ xem trước, chiếu. Mục đích: đổi theme theo sự kiện (Halloween, Tết…) thì giao diện bài giảng của cả trung tâm đổi cùng lúc, nhất quán.
+- Admin chọn theme và bộ màu (§7.4) ở phần quản trị trường; đổi xong thì mọi bài, mọi tài nguyên mở lần sau theo theme mới, không hỏi từng bài. Giáo viên, Học vụ, Vận hành không chọn theme; menu Theme trong trình soạn chỉ cho xem theme đang dùng.
+- "Mỗi bài một theme" (`course.theme`, §7.4) là chỗ thử theme khi dựng app, không dùng khi vận hành. `course.theme` vẫn giữ làm bản sao để xuất tệp và mở cục bộ.
+- Chỉnh riêng của đối tượng vẫn áp trên theme chung (thứ tự §7.3).
+- Không áp cho bài đưa từ ngoài (Storyline, PDF, HTML, link): chúng tự vẽ giao diện. UI app và khung trình chiếu không đổi theo (§1.2).
+- Chốt khi triển khai: chỉnh riêng màu của bài cũ lệch với theme sự kiện thì giữ hay có "Về theme" hàng loạt; có hẹn lịch đổi theme (tự đổi rồi tự trả) không; trường mới dùng Soft Mono.
+
 ---
 
 ### 7.5 Thang chữ theo vai trò (bản 2.6; mốc 10, đợt 14–19)
@@ -889,7 +897,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 ### 10.3 Khung trình chiếu, thanh công cụ giảng bài và chế độ Dạy trực tiếp (bản 2.0; mốc 13, 14 từ bản 3.0)
 - **Khung trình chiếu chung (bản 3.0):** mọi bài, làm bằng app hay đưa từ ngoài vào, chạy trong cùng một khung; khung lo điều hướng, công cụ lớp học, điểm danh và ghi nhận buổi. Công cụ nằm trên khung, không nằm trong nội dung. Ba mức đưa nội dung ngoài vào:
   - **A. Chuyển thành trang (khuyên dùng):** PDF, ảnh (PowerPoint, Canva, Google Slides xuất PDF trước); mỗi trang thành một slide; chèn được slide hoạt động của app vào giữa. Dùng được toàn bộ công cụ, ghi tiến độ "đã dạy tới trang X".
-  - **B. Nhúng tệp:** video, audio, PDF tương tác, HTML (kể cả bài Storyline §16c), lưu trong thư viện, phát trong khung. Video có mốc dừng để chèn câu hỏi.
+  - **B. Nhúng tệp:** video, audio, PDF tương tác, HTML (kể cả bài Storyline §16c), lưu trong thư viện, phát trong khung. Video có mốc dừng để chèn câu hỏi. Audio có khung tương tác riêng (§11.7).
   - **C. Nhúng link:** Google Slides, Canva, YouTube, trang web. App không điều khiển được bên trong link; trang chặn nhúng thì mở tab riêng, có cảnh báo.
   Bài đưa từ ngoài vào là một mục trong thư viện như bài làm bằng app: cùng quy tắc chia sẻ và kiểm duyệt (§11.3), gắn được vào lesson, ghi được vào buổi.
 - **Thanh công cụ giảng bài** là một lớp **ngoài bài giảng**: không thuộc dữ liệu course, không theo token theme của bài (thuộc giao diện app, §1.2), nhưng **nối dữ liệu** với bài và lớp. Hai nhóm: **Trình chiếu** (bút, dạ quang, tẩy, đèn soi, phóng to vùng, chữ, che / hiện, hẹn giờ, màn đen / trắng, bảng trắng) và **Quản lớp**, một ngăn bên phải có 4 tab: **Nội dung buổi** (cây 3 nhóm như §16.1, bấm một mục là chiếu, thêm nhanh từ Thư viện khi đang dạy), **Học sinh** (điểm danh, ghi chú nhanh, sao), **Gamification** (đội, điểm, gọi ngẫu nhiên, đếm ngược) và **Live** (chế độ, mã, em đã vào, mở quiz). Giáo viên làm mọi việc trên một màn hình, không đóng mở cửa sổ khác. Kết quả tự ghi vào dữ liệu buổi. **Bản 3.2:** danh sách công cụ Trình chiếu là tạm thời, chốt ở mốc 13.
@@ -986,6 +994,33 @@ Tài nguyên giáo viên thêm vào một buổi lưu ở **Của tôi** (Riêng
 Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải lên, đổi tên, xem nơi dùng, xóa tài nguyên không còn dùng (hỏi). Tài nguyên dùng ở nhiều chỗ chỉ lưu một lần. **Bản 2.5:** xóa = đưa vào **Thùng rác 30 ngày** (khôi phục, xóa hẳn có hỏi; quá hạn tự xóa hẳn khi mở thư viện; tệp trong thùng rác không được dùng lại khi tải lên trùng); mục **Không dùng**; sắp theo Tên / Ngày tải lên (`asset.added`); xem Lưới / Hàng (nhớ theo máy); **Đổi tệp** (thay bằng tệp cùng loại, giữ id, hỏi nêu số chỗ dùng); tên tệp ở Panel bấm mở thư viện tại tệp đó; nút "Chọn từ thư viện…" ở mọi chỗ tải ảnh / âm / video (đi qua đường tải lên, trùng nội dung thì dùng lại tài nguyên).
 
 
+### 11.7 Tài nguyên tương tác (thêm 27/11/2026, chưa làm; mốc 13)
+
+**Cơ chế chung**
+- Đưa một tệp lên là có ngay tài nguyên dạy học. Mỗi loại tệp có thể có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có. Mọi tài khoản tạo được mục loại đó đều tạo và sửa phần tương tác như nhau, bằng biểu mẫu, không mở trình soạn.
+- **Loại không đổi:** mục tạo từ Audio vẫn là Audio trong Thư viện. Phần tương tác lưu kèm mục thư viện; quyền sửa, chia sẻ, kiểm duyệt, Vô hiệu theo mục đó (§11.3, §11.6).
+- **Dựng bằng nền bài giảng:** từ dữ liệu của mục, app dựng một **course tạm trong bộ nhớ** (không lưu, không mở trình soạn) rồi chạy bằng trình phát bài giảng. Course tạm PHẢI hợp lệ với schema. Theme (§7.6), tô script, chấm Quiz Card, công cụ trình chiếu (§10.3), lớp trực tiếp và sự kiện học tập dùng chung. Nền thiếu gì thì thêm vào nền để bài app cũng dùng được, không vá riêng trong khung.
+- Các khung khai báo qua **sổ đăng ký theo loại** (thành phần được thêm, bố cục, lệnh menu). Audio làm đầu tiên; Video, Ảnh, PDF làm sau theo cùng cơ chế.
+
+**Audio: tạo và sửa**
+- Tải tệp âm lên thì có ngay Audio mặc định. **Ảnh, Script, Quiz đều tùy chọn và chỉ tải / tạo khi người dùng bấm**; app không tự gọi dịch vụ nào lúc tải lên. Không hỏi trước "mặc định hay tương tác", không chọn bố cục.
+- **Ảnh:** một ảnh đại diện cho bài nghe; gỡ được.
+- **Script** (dữ liệu, soạn và xóa theo §12.4), hai cách: **Tạo script tự động**; hoặc **Dán chữ có sẵn** rồi app canh thời gian theo âm (khớp chữ dán với từ dịch vụ trả về, giữ nguyên chữ dán). Dịch vụ được gọi **từ máy chủ bằng khóa của chủ sản phẩm** (chủ sản phẩm trả phí, app không đặt giới hạn lượng dùng); khóa không gửi xuống trình duyệt. Giới hạn cỡ tệp của dịch vụ vẫn áp dụng và báo rõ.
+- **Quiz:** trắc nghiệm 4 đáp án, một đáp án đúng, theo dạng dữ liệu Quiz Card (§5). Thêm tay, hoặc **Gợi ý câu hỏi từ script** (AI, gọi từ máy chủ, cùng khóa):
+  - chỉ chạy khi bấm; chưa có script thì nút mờ; chọn số câu (3 / 5 / 8, mặc định 5) và độ khó (Dễ / Vừa / Khó); hủy được khi đang tạo;
+  - câu mới là **Nháp**, kèm câu trong script làm căn cứ; sửa, xóa (hỏi), tạo lại từng câu; tạo thêm thì nối vào sau, không ghi đè; câu trả về sai dạng (thiếu hoặc trùng đáp án) bị loại;
+  - **bấm Lưu mới dùng khi dạy**; câu còn nháp không hiện trong khung dạy. Lỗi dịch vụ thì báo rõ, không mất câu đang có.
+- Xem trước dành cho học sinh không lộ đáp án.
+
+**Audio: khi dạy**
+- **Mặc định lúc mở:** chỉ thanh phát (kèm ảnh nếu có), bố cục Lần lượt, tốc độ Vừa, cỡ chữ 100 %. Mọi lựa chọn dưới đây do giáo viên đổi khi dạy, mở lại thì về mặc định.
+- **Menu khung** ở góc phải trên, dựng như Menu Task (§6.10, lệnh đăng ký được): **Script** (hiện / ẩn), **Quiz** (hiện / ẩn), **bố cục** (Lần lượt / Chung màn), **câu hỏi** (Tất cả / Từng câu), **A− A A+** (cỡ chữ của script và quiz, 70–200 %, bước 10 %, A về 100 %). Lệnh chưa dùng được (chưa có script, chưa có quiz) thì mờ.
+- **Lần lượt:** trang 1 ảnh và script, trang 2 quiz. **Chung màn:** trái ảnh và script, phải quiz. Thanh phát luôn hiện. Màn hẹp thì Chung màn tự về Lần lượt. Không có ảnh thì chỉ có script.
+- **Tốc độ phát** (cạnh thanh phát): Chậm 0,8× · Vừa 1× · Nhanh 1,2×, giữ cao độ giọng. **Tô chữ PHẢI đúng theo tốc độ đang chọn:** vị trí tô lấy từ đồng hồ của chính tệp âm, không dùng đồng hồ riêng; đổi tốc độ giữa chừng không lệch.
+- **Nội dung dài:** script và danh sách câu hỏi cuộn trong khung của nó (lăn chuột); script tự cuộn theo dòng đang đọc, người dùng cuộn tay thì tạm ngừng tự cuộn rồi tiếp tục.
+- Bản phác: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6` (đặc tả thắng khi lệch).
+- Chốt khi triển khai: ngôn ngữ câu hỏi AI gợi ý (đề xuất: theo ngôn ngữ script); mô hình AI; đổi tệp âm thì script và quiz cũ giữ hay bỏ; có lệnh "Hiện đáp án" / "Làm lại" trên menu khung không.
+
 ---
 
 ## 12. Tính năng phụ
@@ -1015,6 +1050,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Khi dạy:** nút Script mở khung (mục 10.4); tô chữ theo thời gian **tô từng từ khi có `words`, kể cả dòng có Đậm / Nghiêng / Gạch chân** (so khớp theo văn bản thuần, tô chữ giữ nguyên định dạng; dòng lệch số từ thì dùng thời gian từng từ ước lượng theo độ dài chữ trong khoảng thời gian của dòng); không có `words` thì tô cả dòng. **Script nhập tay (chưa có thời gian) chỉ để hiển thị:** khi dạy hiện nội dung bình thường, không tô gì, không chạy theo âm. Dòng đang đọc rõ hơn; dòng đã qua và chưa tới mỏng và mờ hơn (mục 10.4).
 - **Task chung (bản 2.5):** "Nghe" từng câu dùng Script của Audio: dòng Script khớp câu trong bài khi trùng ≥ 60 % số từ thì tô câu đang đọc theo thời gian và tự cuộn; không có Script thì giọng máy đọc lần lượt các câu (tạm).
 - **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**
+  - Cách giữ khóa và gửi tệp ở hai gạch đầu dòng ngay dưới áp cho trình soạn bài. **Tài nguyên thư viện (§11.7) gọi từ máy chủ bằng khóa của chủ sản phẩm.**
   - App chưa có máy chủ nên người dùng nhập **địa chỉ dịch vụ và khóa API** ở "Cài đặt app"; lưu **cục bộ trong trình duyệt** (`sc.stt`), **không** nằm trong course, không xuất / nhập cùng course, không hiện lại sau khi lưu (chỉ cho thay hoặc xóa).
   - Trình duyệt gửi tệp âm trực tiếp tới dịch vụ; lần đầu có hộp xác nhận nói rõ âm thanh được gửi ra ngoài thiết bị. Chưa có khóa thì nút Tạo script hướng tới Cài đặt app; lỗi mạng / khóa sai thì báo rõ, không làm mất script đang có; hủy được khi đang xử lý.
   - Kết quả có thời gian từng dòng (và từng từ nếu dịch vụ trả). **Nhà cung cấp: OpenAI** (người dùng chọn 14/11/2026): gọi `POST /v1/audio/transcriptions` với mô hình `whisper-1`, `response_format = verbose_json`, `timestamp_granularities = [segment, word]` để có thời gian từng dòng và từng từ; địa chỉ mặc định `https://api.openai.com`, cho đổi (nhập địa chỉ khác tương thích). Tệp âm tối đa 25 MB: lớn hơn thì báo rõ, không gửi. Khóa là của người dùng (trả phí theo phút âm thanh). Người dùng xác nhận gọi OpenAI từ trình duyệt chạy được (14/11/2026).
