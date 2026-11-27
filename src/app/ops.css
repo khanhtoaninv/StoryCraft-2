@@ -2423,7 +2423,7 @@ button.brief-card:hover {
   flex: 1 1 160px;
   min-width: 0;
 }
-.sb-row--lesson > .ops-field {
+.ses-row--lesson > .ops-field {
   flex-basis: 140px;
 }
 .ses-count {
