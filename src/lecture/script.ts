@@ -1,5 +1,6 @@
 // Script của tệp âm khi dạy và khi soạn (SPEC §12.4): thời gian từng dòng, dòng / từ đang đọc,
 // ngắt và gộp dòng. Chữ mỗi dòng là chữ có định dạng như Text (src/lecture/rich.ts).
+import { MARK } from '../core/scriptMask';
 import type { ScriptLine, ScriptWord } from '../core/types';
 import { parseRich, plainText, type Run } from './rich';
 
@@ -54,6 +55,38 @@ export function wordPieces(html: string): { pieces: WordPiece[]; lens: number[] 
     }
   }
   return { pieces, lens };
+}
+
+/** Mảnh chữ kèm số nhóm che (null = chữ hiện bình thường). */
+export interface MaskPiece extends WordPiece {
+  mask: number | null;
+}
+
+/** Chia mảnh chữ theo ngoặc vuông: bỏ hai dấu ngoặc, đánh số phần nằm trong từng cặp. */
+export function maskPieces(pieces: WordPiece[]): MaskPiece[] {
+  const text = pieces.map((p) => p.text).join('');
+  const marks = [...text.matchAll(MARK)].map((m) => [m.index, m.index + m[0].length - 1]);
+  const out: MaskPiece[] = [];
+  let at = 0;
+  for (const p of pieces) {
+    const end = at + p.text.length;
+    const cuts = [at, end];
+    for (const [a, b] of marks)
+      for (const x of [a, a + 1, b, b + 1]) if (x > at && x < end) cuts.push(x);
+    const points = [...new Set(cuts)].sort((x, y) => x - y);
+    for (let i = 0; i + 1 < points.length; i++) {
+      const from = points[i];
+      if (marks.some(([a, b]) => from === a || from === b)) continue;
+      const k = marks.findIndex(([a, b]) => from > a && from < b);
+      out.push({
+        ...p,
+        text: p.text.slice(from - at, points[i + 1] - at),
+        mask: k < 0 ? null : k,
+      });
+    }
+    at = end;
+  }
+  return out;
 }
 
 /**

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Obj } from '../core/types';
 import { docSizes } from './FloatView';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
-import type { ViewCtx } from './ObjectView';
+import { assetSrc, type ViewCtx } from './ObjectView';
 import { assetIdOf } from './script';
 import { ScriptLines } from './ScriptLines';
 import type { TrackAudio, TrackState } from './track';
@@ -50,16 +50,44 @@ function useObjTrack(obj: Obj, ctx: ViewCtx) {
   return track;
 }
 
+/** Tổng thời lượng đọc từ phần đầu của tệp, để hiện ngay khi mở (chưa cần bấm phát). */
+function useLength(obj: Obj, ctx: ViewCtx) {
+  const src = ctx.play ? assetSrc(ctx.course, refOf(obj)) : null;
+  const [len, setLen] = useState(0);
+  useEffect(() => {
+    if (!src) return;
+    const el = new Audio();
+    el.preload = 'metadata';
+    el.onloadedmetadata = () => {
+      if (Number.isFinite(el.duration)) setLen(el.duration);
+    };
+    el.src = src;
+    return () => {
+      el.onloadedmetadata = null;
+      el.removeAttribute('src');
+      el.load();
+    };
+  }, [src]);
+  return len;
+}
+
 export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const theme = ctx.course.theme;
   const u = unit(ctx.course.frame);
   const sp = theme.tokens.space;
   const track = useObjTrack(obj, ctx);
   const { st, rate, dur, setRate } = useTrack(track);
+  const length = useLength(obj, ctx);
   const frac = st && st.d > 0 ? Math.min(1, st.t / st.d) : 0;
   const playing = !!st && !st.paused;
   const size = CONTROL_PX * u;
-  const fs = docSizes(ctx.course).p * 0.75;
+  const fs = Math.min(docSizes(ctx.course).p * 0.75, 30 * u);
+  // Viên bo tròn, cùng kiểu với menu của khung.
+  const pill = {
+    background: colorOf(theme, 'card'),
+    borderRadius: 999,
+    boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}`,
+  };
   return (
     <div
       className="lt-track"
@@ -67,53 +95,50 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       aria-label="Thanh phát audio"
       data-testid="track-bar"
       style={{
-        background: colorOf(theme, 'card'),
         color: colorOf(theme, 'ink'),
         fontFamily: fontFamily(theme.tokens.font.body),
-        borderRadius: (theme.tokens.radius.card ?? 0) * u,
-        boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}`,
         gap: sp.md * u,
-        padding: `0 ${sp.lg * u}px`,
       }}
     >
-      <ControlButton
-        theme={theme}
-        u={u}
-        icon={playing ? 'pause' : 'play'}
-        label={playing ? 'Tạm dừng' : st ? 'Phát tiếp' : 'Phát'}
-        onClick={() => (playing ? track?.pause() : track?.play())}
-        testId="track-play"
-      />
-      <ControlButton
-        theme={theme}
-        u={u}
-        icon="replay"
-        label="Nghe lại từ đầu"
-        plain
-        onClick={() => track?.reset()}
-        testId="track-reset"
-      />
-      <input
-        type="range"
-        className="lt-track__time"
-        aria-label="Thời gian"
-        data-testid="track-seek"
-        min={0}
-        max={1000}
-        value={Math.round(frac * 1000)}
-        disabled={!st || !(st.d > 0)}
-        style={{ accentColor: colorOf(theme, 'primary') }}
-        onChange={(e) => track?.seek(Number(e.target.value) / 1000)}
-      />
-      <span className="lt-track__clock" style={{ fontSize: fs }} data-testid="track-clock">
-        {clock(st?.t ?? 0)} / {clock(st?.d || dur)}
-      </span>
       <div
-        className="lt-track__speeds"
-        role="group"
-        aria-label="Tốc độ phát"
-        style={{ gap: 6 * u }}
+        className="lt-track__pill"
+        data-testid="track-pill"
+        style={{ ...pill, gap: sp.sm * u, padding: `0 ${sp.md * u}px 0 ${12 * u}px` }}
       >
+        <ControlButton
+          theme={theme}
+          u={u}
+          icon={playing ? 'pause' : 'play'}
+          label={playing ? 'Tạm dừng' : st ? 'Phát tiếp' : 'Phát'}
+          onClick={() => (playing ? track?.pause() : track?.play())}
+          testId="track-play"
+        />
+        <ControlButton
+          theme={theme}
+          u={u}
+          icon="replay"
+          label="Nghe lại từ đầu"
+          plain
+          onClick={() => track?.reset()}
+          testId="track-reset"
+        />
+        <input
+          type="range"
+          className="lt-track__time"
+          aria-label="Thời gian"
+          data-testid="track-seek"
+          min={0}
+          max={1000}
+          value={Math.round(frac * 1000)}
+          disabled={!st || !(st.d > 0)}
+          style={{ accentColor: colorOf(theme, 'primary') }}
+          onChange={(e) => track?.seek(Number(e.target.value) / 1000)}
+        />
+        <span className="lt-track__clock" style={{ fontSize: fs }} data-testid="track-clock">
+          {clock(st?.t ?? 0)} / {clock(st?.d || dur || length)}
+        </span>
+      </div>
+      <div className="lt-track__speeds" role="group" aria-label="Tốc độ phát" style={pill}>
         {SPEEDS.map((s) => (
           <button
             key={s.rate}
@@ -127,17 +152,16 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
               setRate(s.rate);
             }}
             style={{
-              height: size,
-              padding: `0 ${sp.sm * u}px`,
-              borderRadius: size / 2,
-              background: colorOf(theme, rate === s.rate ? 'primary' : 'card'),
+              minWidth: size,
+              padding: `0 ${sp.md * u}px`,
+              background: rate === s.rate ? colorOf(theme, 'primary') : 'transparent',
               color: colorOf(theme, rate === s.rate ? 'onPrimary' : 'ink'),
-              boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, rate === s.rate ? 'primary' : 'line')}`,
+              borderColor: colorOf(theme, 'line'),
               fontSize: fs,
               fontWeight: 700,
             }}
           >
-            {s.name} {s.label}
+            {s.name}
           </button>
         ))}
       </div>
@@ -172,6 +196,7 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           script={script}
           t={st ? st.t : null}
           fontSize={fontSize}
+          mask={ctx.scriptMask}
           padding={`${theme.tokens.space.md * u}px`}
           onJump={track ? (t) => track.jump(t) : undefined}
           testId="script-box-body"

@@ -681,6 +681,10 @@ export function Player({
     ...(framed
       ? {
           textZoom: framed.zoom(frameState!),
+          scriptMask: {
+            ...framed.mask(frameState!),
+            open: (key: string) => setFrameState((v) => v && framed.openMask(v, key)),
+          },
           quizReveal: {
             ...ctx.quizReveal,
             ...Object.fromEntries(framed.reveal(frameState!).map((id) => [id, true])),
@@ -1170,6 +1174,9 @@ export function Player({
                 course={course}
                 commands={framed.commands(baseLayerNow!, frameState!, narrow)}
                 onRun={runFrame}
+                empty={framed.empty(baseLayerNow!, frameState!, narrow)}
+                pages={nav}
+                onStep={step}
               />
             )}
             <Confetti course={course} n={st.celebrate} />
@@ -1178,7 +1185,8 @@ export function Player({
       </div>
       <div className="pl__bar" data-testid="play-bar" role="toolbar" aria-label="Thanh công cụ dạy">
         {mode === 'preview' && <span className="pl__tag">Xem trước</span>}
-        {(!framed || nav.count > 1) && (
+        {/* Khung tương tác chuyển trang ở hàng chân của khung. */}
+        {!framed && (
           <>
             <button
               type="button"

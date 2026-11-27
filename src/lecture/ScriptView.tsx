@@ -4,6 +4,7 @@
 // dòng có định dạng; không thì cả dòng), dòng khác mỏng và mờ hơn; bấm dòng thì nhảy tới.
 // Script nhập tay (chưa có thời gian) chỉ để hiển thị: không tô, không nhảy.
 import { useEffect, useState } from 'react';
+import { hasMarks } from '../core/scriptMask';
 import type { AudioScript, Course } from '../core/types';
 import { docSizes, FloatFrame, type FloatBounds } from './FloatView';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
@@ -50,6 +51,9 @@ export function QuickScript({
   // Thời lượng biết được lần gần nhất (đồng hồ khi đã dừng).
   const [dur, setDur] = useState(0);
   const [zoom, setZoom] = useState(ZOOM_DEFAULT);
+  // Che chữ trong ngoặc: mở khung là đang che.
+  const [shown, setShown] = useState({ all: false, opened: [] as string[] });
+  const marked = script.lines.some((l) => hasMarks(l.html));
   useEffect(() => {
     const read = () => {
       const s = audio.state();
@@ -190,6 +194,16 @@ export function QuickScript({
               zoom >= SCRIPT_ZOOMS.length - 1,
               'script-zoom-in',
             )}
+            <ControlButton
+              theme={theme}
+              u={u}
+              icon="eye"
+              label={shown.all ? 'Che chữ' : 'Hiện chữ'}
+              plain={!shown.all}
+              disabled={!marked}
+              onClick={() => setShown({ all: !shown.all, opened: [] })}
+              testId="script-mask"
+            />
           </div>
           <input
             type="range"
@@ -219,6 +233,10 @@ export function QuickScript({
           fontSize={fs}
           padding={full ? `${pad}px max(${pad}px, calc((100% - ${1100 * u}px) / 2))` : `${pad}px`}
           onJump={audio.jump}
+          mask={{
+            ...shown,
+            open: (key) => setShown((v) => ({ ...v, opened: [...v.opened, key] })),
+          }}
         />
       </div>
     </FloatFrame>

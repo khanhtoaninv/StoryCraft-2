@@ -3,6 +3,7 @@
 // Gen → OpenAI đọc thành tệp mp3, gán cho nút Audio (tên tệp hiện ở dòng Tệp); chữ đầu vào thành
 // script nhập tay của tệp mới (Script trình chiếu nằm riêng ở dưới). Một nút Audio chỉ có một âm:
 // tải lên hoặc tạo âm, đổi sang cách kia thì phải gỡ âm đang có (có hỏi).
+import { stripMarks } from '../core/scriptMask';
 import { useState } from 'react';
 import { TTS_DEFAULT_VOICE, TTS_MAX_CHARS, TTS_VOICES } from '../core/tts';
 import type { Obj } from '../core/types';
@@ -23,7 +24,7 @@ import {
 function initialText(src: unknown): string {
   if (typeof src !== 'string' || !src.startsWith('asset:')) return '';
   const lines = store.course.library[src.slice(6)]?.script?.lines ?? [];
-  return lines.map((l) => plainText(l.html)).join('\n');
+  return stripMarks(lines.map((l) => plainText(l.html)).join('\n'));
 }
 
 /**

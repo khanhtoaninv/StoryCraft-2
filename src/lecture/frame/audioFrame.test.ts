@@ -42,12 +42,13 @@ describe('course tạm của Audio', () => {
       expect(v.ok ? [] : v.errors).toEqual([]);
     }
     expect(full().id).toBe('it_abc');
-    expect(ids(base(bare()))).toEqual([AUDIO_IDS.bar, AUDIO_IDS.title].sort());
+    expect(ids(base(bare()))).toEqual([AUDIO_IDS.bar]);
+    expect(AUDIO_FRAME.empty(base(bare()), INITIAL, false)).toBe(true);
     expect(migrateCourse({ formatVersion: 10 })).toEqual({ formatVersion: 11 });
   });
   it('mặc định: chỉ thanh phát và ảnh, một trang; ảnh giữ tỉ lệ', () => {
     const l = view(base(full()), INITIAL);
-    expect(ids(l)).toEqual([AUDIO_IDS.bar, AUDIO_IDS.image, AUDIO_IDS.title].sort());
+    expect(ids(l)).toEqual([AUDIO_IDS.bar, AUDIO_IDS.image].sort());
     const img = box(l, AUDIO_IDS.image);
     expect(img.w / img.h).toBeCloseTo(2, 1);
     expect(AUDIO_FRAME.pages(base(full()), INITIAL, false)).toEqual({ page: 0, count: 1 });
@@ -82,6 +83,36 @@ describe('course tạm của Audio', () => {
       expect(o.x + o.w).toBeLessThanOrEqual(1920);
       expect(o.y + o.h).toBeLessThanOrEqual(1080);
     }
+  });
+  it('ảnh ở trên script; thanh phát ở hàng chân, chừa chỗ cho nút chuyển trang', () => {
+    const layer = base(full());
+    const s = run(layer, INITIAL, 'script');
+    const l = view(layer, s);
+    const img = box(l, AUDIO_IDS.image);
+    expect(box(l, AUDIO_IDS.script).y).toBeGreaterThanOrEqual(img.y + img.h);
+    const two = view(layer, run(layer, s, 'quiz'));
+    expect(box(two, AUDIO_IDS.bar).w).toBeLessThan(box(l, AUDIO_IDS.bar).w);
+    expect(box(two, AUDIO_IDS.bar).y).toBe(box(l, AUDIO_IDS.bar).y);
+  });
+  it('script không có ngoặc thì lệnh "Hiện chữ" mờ; có ngoặc thì mở tất cả, che lại', () => {
+    const off = AUDIO_FRAME.commands(base(full()), INITIAL, false).find((c) => c.id === 'mask')!;
+    expect(off.disabled).toBe(true);
+    const marked = base(
+      audioCourse(
+        {
+          id: 'it_m',
+          title: 'Che',
+          audioUrl: '/a.mp3',
+          data: { v: 1, script: { lines: [{ t0: 0, t1: 1, html: 'a [cat]' }] } },
+        },
+        schoolTheme(),
+      ),
+    );
+    let s = AUDIO_FRAME.openMask(INITIAL, '0:0');
+    expect(AUDIO_FRAME.mask(s)).toEqual({ all: false, opened: ['0:0'] });
+    s = run(marked, s, 'mask');
+    expect(AUDIO_FRAME.mask(s)).toEqual({ all: true, opened: [] });
+    expect(AUDIO_FRAME.mask(run(marked, s, 'mask')).all).toBe(false);
   });
   it('Tất cả / Từng câu, Hiện đáp án, Làm lại, cỡ chữ 70–200 %', () => {
     const layer = base(full());

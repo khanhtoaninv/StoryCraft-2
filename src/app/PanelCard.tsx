@@ -2,6 +2,7 @@
 // điều khiển riêng của dạng, kiểu ("về theme" từng ô), câu và đáp án, chấm.
 // Content Card và Quiz Card chia cấp (SPEC §8.5.1): `CardPanel` là cấp card, `CardSubPanel` là
 // Panel riêng của một Phần, một Câu, một Đáp án.
+import { stripMarks } from '../core/scriptMask';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { SoundSection } from './PanelInteract';
@@ -1784,7 +1785,7 @@ function ReadFields({ o, card }: { o: Obj; card: CardData }) {
                 });
                 if (!r.ok) return;
               }
-              const text = asset.script!.lines.map((l) => plainText(l.html)).join(' ');
+              const text = stripMarks(asset.script!.lines.map((l) => plainText(l.html)).join(' '));
               setCardPath(o.id, 'text.body', text);
             })()
           }

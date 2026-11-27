@@ -13,6 +13,8 @@ export interface FrameCommand {
   active?: boolean;
   /** Chưa dùng được (chưa có nội dung): mờ. */
   disabled?: boolean;
+  /** Tên hình trong bộ icon của bài giảng; nút cỡ chữ chỉ có chữ. */
+  icon?: string;
 }
 
 export interface FrameKind<S> {
@@ -24,6 +26,11 @@ export interface FrameKind<S> {
   goPage: (s: S, page: number) => S;
   commands: (layer: Layer, s: S, narrow: boolean) => FrameCommand[];
   run: (layer: Layer, s: S, id: string, narrow: boolean) => { state: S; resetQuiz?: string };
+  /** Thân khung không có gì để hiện: vẽ biểu tượng của loại. */
+  empty: (layer: Layer, s: S, narrow: boolean) => boolean;
+  /** Chữ che của script: đang mở tất cả, các ô đã mở. */
+  mask: (s: S) => { all: boolean; opened: readonly string[] };
+  openMask: (s: S, key: string) => S;
   /** Cỡ chữ của khối script, quiz (1 = 100 %). */
   zoom: (s: S) => number;
   /** Quiz đang phải hiện đáp án. */

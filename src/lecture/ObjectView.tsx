@@ -13,6 +13,7 @@ import { FreeQuizLayer } from './card/FreeQuizLayer';
 import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
+import type { ScriptMask } from './ScriptLines';
 import type { TrackAudio } from './track';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
@@ -90,6 +91,8 @@ export interface ViewCtx {
   track?: (ref: string, source: string) => TrackAudio;
   /** Khi dạy: cỡ chữ giáo viên chọn cho khối script và quiz cuộn (1 = 100 %). */
   textZoom?: number;
+  /** Khi dạy trong khung tương tác: che / mở chữ trong ngoặc của khối script. */
+  scriptMask?: ScriptMask;
   /** Khi dạy: đối tượng bấm được (con trỏ tay). */
   clickable?: (id: string) => boolean;
   /** Khi dạy: đối tượng có âm đang phát. */

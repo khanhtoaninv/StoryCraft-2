@@ -12,6 +12,7 @@ import {
   suggestPrompt,
   type SuggestLevel,
 } from '../../../src/core/audioKit';
+import { stripMarks } from '../../../src/core/scriptMask';
 import { parseTranscription, STT_MAX_BYTES, STT_MODEL } from '../../../src/core/stt';
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
@@ -290,7 +291,8 @@ export const AUDIO_H: Record<string, Handler> = {
           .map((x: unknown) => str(x, 300))
           .filter(Boolean)
       : [];
-    const lines = script.value.lines.map((l) => l.html.replace(/<[^>]*>/g, ''));
+    // Dấu ngoặc của chữ che không gửi sang dịch vụ.
+    const lines = script.value.lines.map((l) => stripMarks(l.html.replace(/<[^>]*>/g, '')));
     if (lines.join(' ').length > 60_000)
       throw fail(413, 'size', 'Script quá dài để gợi ý câu hỏi.');
     const prompt = suggestPrompt(lines, count, level, avoid);

@@ -91,6 +91,17 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
     </>
   ),
   marker: <path d="M14.500 4.500l5 5L11 18H6v-5zM4 21h16" />,
+  // Menu của khung tương tác (SPEC §11.7).
+  quiz: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01" />
+    </>
+  ),
+  pages: <path d="M4 7.500h12v13H4zM8 3.500h12v13" />,
+  split: <path d="M3.500 5h17v14h-17zM12 5v14" />,
+  list: <path d="M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01" />,
+  single: <path d="M4 7h16v10H4zM8 12h8" />,
 };
 /** Icon dùng cho điều khiển của trình dạy, không cho người soạn chọn làm đối tượng Icon. */
 const CONTROL_ICONS = new Set([
@@ -123,6 +134,11 @@ const CONTROL_ICONS = new Set([
   'frame',
   'evidence',
   'marker',
+  'quiz',
+  'pages',
+  'split',
+  'list',
+  'single',
 ]);
 export const LECTURE_ICON_NAMES = Object.keys(LECTURE_ICONS).filter((n) => !CONTROL_ICONS.has(n));
 

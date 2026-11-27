@@ -2007,9 +2007,16 @@ div.lt-lesson__title {
 }
 
 /* Thanh phát và khối script đặt trên slide (SPEC §11.7). */
+/* Hàng chân của khung Audio: viên thanh phát và cụm tốc độ. */
 .lt-track {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+.lt-track__pill {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
@@ -2024,10 +2031,27 @@ div.lt-lesson__title {
   white-space: nowrap;
 }
 .lt-track__speeds {
+  flex: none;
   display: flex;
+  overflow: hidden;
 }
 .lt-track__speed {
+  height: 100%;
   white-space: nowrap;
+}
+.lt-track__speed + .lt-track__speed {
+  border-left: 2px solid;
+}
+/* Chữ che trong script: ô rộng đúng bằng chữ, chữ bên trong không vẽ. */
+.lt-mask {
+  border-radius: 0.3em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lt-mask__text {
+  visibility: hidden;
 }
 .lt-scriptbox {
   position: absolute;
@@ -2041,17 +2065,64 @@ div.lt-lesson__title {
   opacity: 0.6;
 }
 
-/* Menu khung tương tác (SPEC §11.7): góc phải trên. */
-.lt-framemenu {
+/* Header của khung tương tác (SPEC §11.7): tên bên trái, menu bên phải, đường kẻ ngang bên dưới. */
+.lt-framehead {
   position: absolute;
   display: flex;
+  align-items: center;
   z-index: 3;
+}
+.lt-framehead__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-frameline {
+  position: absolute;
+}
+.lt-framemenu {
+  flex: none;
+  display: flex;
 }
 .lt-framemenu__group {
   display: flex;
   overflow: hidden;
 }
 .lt-framemenu__btn {
+  white-space: nowrap;
+}
+.lt-framemenu__btn + .lt-framemenu__btn {
+  border-left: 2px solid;
+}
+.lt-framemenu__icon {
+  display: inline-flex;
+}
+.lt-frameempty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.lt-framepager {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 3;
+}
+.lt-framepager__dot {
+  border-radius: 50%;
+}
+.lt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 .lt-framemenu__btn:disabled {

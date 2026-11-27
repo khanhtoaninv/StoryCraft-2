@@ -3,12 +3,12 @@
 // trên bản vẽ của layer nên âm đang phát và câu đã chọn giữ nguyên.
 import { readInteractive, type AudioInteractive, type AudioQuestion } from '../../core/audioKit';
 import { newCourse } from '../../core/courseOps';
+import { hasMarks } from '../../core/scriptMask';
 import type { Course, Layer, Obj, Theme } from '../../core/types';
 import type { QuizData } from '../card/quiz';
 import type { FrameCommand, FrameKind } from './types';
 
 export const AUDIO_IDS = {
-  title: 'au_title',
   bar: 'au_bar',
   image: 'au_image',
   script: 'au_script',
@@ -94,13 +94,7 @@ export function audioCourse(src: AudioSource, theme: Theme): Course {
     ...extra,
   });
   const sound = 'asset:au_sound';
-  const objects: Obj[] = [
-    box(AUDIO_IDS.title, 'text', 'Tên bài', {
-      text: escapeText(src.title || 'Audio'),
-      style: { role: 'h3', bold: true, valign: 'middle' },
-    }),
-    box(AUDIO_IDS.bar, 'audioBar', 'Thanh phát', { config: { src: sound } }),
-  ];
+  const objects: Obj[] = [box(AUDIO_IDS.bar, 'audioBar', 'Thanh phát', { config: { src: sound } })];
   if (src.imageUrl)
     objects.push(
       box(AUDIO_IDS.image, 'image', 'Ảnh', {
@@ -108,8 +102,14 @@ export function audioCourse(src: AudioSource, theme: Theme): Course {
         config: { ratio: src.imageRatio && src.imageRatio > 0 ? src.imageRatio : 4 / 3 },
       }),
     );
-  if (data.script)
-    objects.push(box(AUDIO_IDS.script, 'script', 'Script', { config: { src: sound } }));
+  if (data.script) {
+    const masks = data.script.lines.some((l) => hasMarks(l.html));
+    objects.push(
+      box(AUDIO_IDS.script, 'script', 'Script', {
+        config: { src: sound, ...(masks ? { masks } : {}) },
+      }),
+    );
+  }
   if (data.quiz?.length)
     objects.push(
       box(AUDIO_IDS.quiz, 'quizCard', 'Quiz', {
@@ -119,9 +119,6 @@ export function audioCourse(src: AudioSource, theme: Theme): Course {
   slide.layers[0].objects = layoutAudio(course, objects, INITIAL, false, true);
   return course;
 }
-
-/** Chữ thường thành chữ của Text (không để dấu < > bị hiểu là định dạng). */
-const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // ---------- Trạng thái khi dạy (không lưu, mở lại về mặc định) ----------
 
@@ -133,6 +130,10 @@ export interface AudioState {
   oneByOne: boolean;
   zoom: number;
   reveal: boolean;
+  /** Mở tất cả chữ che của script. */
+  mask: boolean;
+  /** Các ô che đã mở riêng. */
+  opened: string[];
 }
 
 export const INITIAL: AudioState = {
@@ -143,6 +144,8 @@ export const INITIAL: AudioState = {
   oneByOne: false,
   zoom: 100,
   reveal: false,
+  mask: false,
+  opened: [],
 };
 
 const find = (objs: Obj[], id: string) => objs.find((o) => o.id === id);
@@ -159,16 +162,23 @@ function facts(objs: Obj[], s: AudioState, narrow: boolean) {
   // Lần lượt: trang nghe (ảnh, script) rồi trang quiz.
   const pages = quiz && listen && !split ? 2 : 1;
   const page = Math.min(Math.max(0, s.page), pages - 1);
-  return { image, hasScript, hasQuiz, script, quiz, listen, split, pages, page };
+  const marks = !!find(objs, AUDIO_IDS.script)?.config?.masks;
+  return { image, hasScript, hasQuiz, script, quiz, listen, split, pages, page, marks };
 }
 
 type Rect = { x: number; y: number; w: number; h: number };
 const W = 1920;
 const M = 40;
-const TOP = 132;
-const BAR_H = 120;
-const BAR_Y = 1080 - M - BAR_H;
+/** Đường kẻ dưới header (tên và menu của khung). */
+export const HEAD_LINE = 118;
+const TOP = HEAD_LINE + 24;
+export const BAR_H = 80;
+export const BAR_Y = 1080 - M - BAR_H;
+/** Chỗ của cụm chuyển trang ở bên phải hàng chân. */
+export const PAGER_W = 220;
 const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
+/** Chiều cao ảnh khi đứng trên script. */
+const PIC_H = 280;
 
 /** Ảnh nằm gọn giữa vùng `r`, giữ tỉ lệ. */
 function contain(r: Rect, ratio: number): Rect {
@@ -195,27 +205,27 @@ export function layoutAudio(
   void course;
   const f = facts(objs, s, narrow);
   const at = new Map<string, Rect>();
-  at.set(AUDIO_IDS.title, { x: M, y: 24, w: 620, h: 88 });
-  const empty = !f.listen && !f.quiz;
-  at.set(AUDIO_IDS.bar, { x: M, y: empty ? (1080 - BAR_H) / 2 : BAR_Y, w: W - M * 2, h: BAR_H });
+  at.set(AUDIO_IDS.bar, {
+    x: M,
+    y: BAR_Y,
+    w: W - M * 2 - (f.pages > 1 ? PAGER_W + 24 : 0),
+    h: BAR_H,
+  });
   const ratio = Number(find(objs, AUDIO_IDS.image)?.config?.ratio) || 4 / 3;
   const quizPage = f.quiz && (!f.listen || (!f.split && f.page === 1));
-  if (f.split) {
-    const left: Rect = { ...AREA, w: 900 };
-    const right: Rect = { ...AREA, x: AREA.x + 924, w: AREA.w - 924 };
+  /** Ảnh (thu nhỏ) ở trên, script chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa. */
+  const listen = (r: Rect) => {
     if (f.image && f.script) {
-      const top = { ...left, h: 300 };
-      at.set(AUDIO_IDS.image, contain(top, ratio));
-      at.set(AUDIO_IDS.script, { ...left, y: left.y + 324, h: left.h - 324 });
-    } else if (f.image) at.set(AUDIO_IDS.image, contain(left, ratio));
-    else at.set(AUDIO_IDS.script, left);
-    at.set(AUDIO_IDS.quiz, right);
+      at.set(AUDIO_IDS.image, contain({ ...r, h: PIC_H }, ratio));
+      at.set(AUDIO_IDS.script, { ...r, y: r.y + PIC_H + 24, h: r.h - PIC_H - 24 });
+    } else if (f.image) at.set(AUDIO_IDS.image, contain(r, ratio));
+    else if (f.script) at.set(AUDIO_IDS.script, r);
+  };
+  if (f.split) {
+    listen({ ...AREA, w: 900 });
+    at.set(AUDIO_IDS.quiz, { ...AREA, x: AREA.x + 924, w: AREA.w - 924 });
   } else if (quizPage) at.set(AUDIO_IDS.quiz, centered(AREA, 1400));
-  else if (f.image && f.script) {
-    at.set(AUDIO_IDS.image, contain({ ...AREA, w: 700 }, ratio));
-    at.set(AUDIO_IDS.script, { ...AREA, x: AREA.x + 724, w: AREA.w - 724 });
-  } else if (f.image) at.set(AUDIO_IDS.image, contain(AREA, ratio));
-  else if (f.script) at.set(AUDIO_IDS.script, centered(AREA, 1500));
+  else listen(f.image && !f.script ? AREA : centered(AREA, 1500));
   return objs.flatMap((o) => {
     const r = at.get(o.id);
     if (!r) return keep ? [o] : [];
@@ -242,6 +252,7 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
     {
       id: 'script',
       label: 'Script',
+      icon: 'script',
       group: 'show',
       active: f.script,
       disabled: !f.hasScript,
@@ -250,14 +261,25 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
     {
       id: 'quiz',
       label: 'Quiz',
+      icon: 'quiz',
       group: 'show',
       active: f.quiz,
       disabled: !f.hasQuiz,
       title: f.hasQuiz ? 'Hiện / ẩn quiz' : 'Mục chưa có quiz',
     },
     {
+      id: 'mask',
+      label: 'Hiện chữ',
+      icon: 'eye',
+      group: 'show',
+      active: f.marks && s.mask,
+      disabled: !f.marks,
+      title: f.marks ? 'Hiện / che chữ trong ngoặc' : 'Script không có chữ che',
+    },
+    {
       id: 'seq',
       label: 'Lần lượt',
+      icon: 'pages',
       group: 'layout',
       active: !f.split,
       disabled: !f.quiz,
@@ -265,15 +287,37 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
     {
       id: 'split',
       label: 'Chung màn',
+      icon: 'split',
       group: 'layout',
       active: f.split,
       disabled: !f.quiz || !f.listen || narrow,
       title: narrow ? 'Màn hẹp: chỉ xem lần lượt' : 'Chung màn',
     },
-    { id: 'all', label: 'Tất cả', group: 'qmode', active: !s.oneByOne, disabled: !f.quiz },
-    { id: 'one', label: 'Từng câu', group: 'qmode', active: s.oneByOne, disabled: !f.quiz },
-    { id: 'reveal', label: 'Hiện đáp án', group: 'task', active: s.reveal, disabled: !f.quiz },
-    { id: 'retry', label: 'Làm lại', group: 'task', disabled: !f.quiz },
+    {
+      id: 'all',
+      label: 'Tất cả',
+      icon: 'list',
+      group: 'qmode',
+      active: !s.oneByOne,
+      disabled: !f.quiz,
+    },
+    {
+      id: 'one',
+      label: 'Từng câu',
+      icon: 'single',
+      group: 'qmode',
+      active: s.oneByOne,
+      disabled: !f.quiz,
+    },
+    {
+      id: 'reveal',
+      label: 'Hiện đáp án',
+      icon: 'check',
+      group: 'task',
+      active: s.reveal,
+      disabled: !f.quiz,
+    },
+    { id: 'retry', label: 'Làm lại', icon: 'replay', group: 'task', disabled: !f.quiz },
     {
       id: 'smaller',
       label: 'A−',
@@ -318,6 +362,8 @@ export function runAudio(
         state: { ...s, quiz, page: quiz && listen ? 1 : 0, reveal: quiz ? s.reveal : false },
       };
     }
+    case 'mask':
+      return { state: { ...s, mask: !s.mask, opened: [] } };
     case 'seq':
       return { state: { ...s, split: false } };
     case 'split':
@@ -352,6 +398,12 @@ export const AUDIO_FRAME: FrameKind<AudioState> = {
   goPage: (s, page) => ({ ...s, page }),
   commands,
   run: runAudio,
+  empty: (layer, s, narrow) => {
+    const f = facts(layer.objects, s, narrow);
+    return !f.image && !f.script && !f.quiz;
+  },
+  mask: (s) => ({ all: s.mask, opened: s.opened }),
+  openMask: (s, key) => ({ ...s, opened: [...s.opened, key] }),
   zoom: (s) => s.zoom / 100,
   reveal: (s) => (s.reveal && s.quiz ? [AUDIO_IDS.quiz] : []),
 };
