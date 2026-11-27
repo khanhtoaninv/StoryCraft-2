@@ -4,6 +4,7 @@ import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
 import { eventSink, libApi, notes, openForEdit, storage, store, useEditor, whereNow } from './ctx';
 import { askReshare, leftEditing } from './editEntry';
+import { blockLeave } from './leaveGuard';
 import { themed } from './systemTheme';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
@@ -48,6 +49,8 @@ export function App() {
 
   useEffect(() => {
     const onHash = (e: HashChangeEvent) => {
+      // Màn sửa còn thay đổi chưa lưu: hỏi trước, chưa đổi màn.
+      if (blockLeave(e.oldURL)) return;
       // Rời nơi sửa một mục đã "khóa lại để sửa" thì hỏi chia sẻ lại.
       const left = leftEditing(new URL(e.oldURL).hash, location.hash);
       const lib = libApi();
@@ -137,6 +140,7 @@ export function App() {
           storage={storage}
           notes={notes}
           events={eventSink}
+          prepare={themed}
           onExit={goHome}
         />
       ) : route && openId === decodeURIComponent(route) ? (

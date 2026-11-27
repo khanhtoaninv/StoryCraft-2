@@ -329,8 +329,10 @@ test('Enter ngắt, Backspace gộp dòng; chữ trong ngoặc bị che; bấm d
     .poll(() =>
       page.evaluate(() => {
         const body = document.querySelector('[data-testid="script-box-body"]')!;
-        const on = body.querySelector('[data-line][data-on]')!;
-        const prev = on.previousElementSibling!;
+        const on = body.querySelector('[data-line][data-on]');
+        const prev = on?.previousElementSibling;
+        // Chưa tô tới dòng có dòng trên (âm vừa bắt đầu): đợi lượt sau.
+        if (!prev) return false;
         const top = body.getBoundingClientRect().top;
         const gap = prev.getBoundingClientRect().top - top;
         return gap > -4 && gap < prev.getBoundingClientRect().height;

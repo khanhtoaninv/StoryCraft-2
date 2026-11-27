@@ -1,5 +1,4 @@
 // Chế độ Dạy (SPEC §10.1): nạp course từ kho lưu trữ, chạy toàn màn hình, không có công cụ soạn.
-import { themed } from '../app/systemTheme';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { localCtx, SessionLog, type EventSink } from '../core/events';
 import type { CourseStorage, NoteBox } from '../core/storage';
@@ -10,6 +9,7 @@ import { Player } from './Player';
 
 export function Teach({
   id,
+  prepare,
   storage,
   notes,
   events,
@@ -20,6 +20,8 @@ export function Teach({
   id: string;
   /** Nơi đọc course: kho bài, hoặc course tạm của tài nguyên tương tác (SPEC §11.7). */
   storage: { load: (id: string) => Promise<unknown>; prefetch?: CourseStorage['prefetch'] };
+  /** Chỉnh bài trước khi vẽ (app áp theme chung của hệ thống, SPEC §7.6). Phải là hàm cố định. */
+  prepare?: (course: Course) => Promise<Course>;
   /** Khung tương tác của tài nguyên. */
   frame?: FrameType;
   notes: NoteBox;
@@ -36,8 +38,7 @@ export function Teach({
   useEffect(() => {
     let stale = false;
     void storage.load(id).then(async (loaded) => {
-      // Vẽ theo theme chung của hệ thống (SPEC §7.6).
-      const data = loaded ? await themed(loaded as Course) : loaded;
+      const data = loaded && prepare ? await prepare(loaded as Course) : loaded;
       if (stale) return;
       const v = data ? validateCourse(data) : null;
       if (v?.ok && events) {
@@ -54,7 +55,7 @@ export function Teach({
     return () => {
       stale = true;
     };
-  }, [id, storage, events]);
+  }, [id, storage, events, prepare]);
 
   // Kết thúc buổi khi đóng tab hoặc khi rời màn Dạy. Đóng trễ một nhịp: React (chế độ phát triển)
   // gỡ rồi gắn lại hiệu ứng ngay, lúc đó không được kết thúc buổi.

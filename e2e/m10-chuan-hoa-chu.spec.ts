@@ -1,15 +1,6 @@
 // Mốc 10 · đợt 14–16 · Chuẩn hóa chữ (SPEC §7.5, docs/KE-HOACH-CHUAN-HOA-CHU.md).
 import { expect, test, type Locator, type Page } from './fixtures';
-import {
-  addObjects,
-  canvas,
-  course,
-  courseMenu,
-  createCourse,
-  editCourse,
-  objByName,
-  objEl,
-} from './helpers';
+import { addObjects, canvas, course, createCourse, editCourse, objByName, objEl } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
@@ -90,25 +81,7 @@ const normalDensity = (page: Page) =>
   );
 const quizRoot = (page: Page) => canvas(page).locator('[data-oid="qz"] .lq').first();
 
-test('đợt 14: course mới có cỡ gốc 32; đổi cỡ gốc ở Menu course, hoàn tác về như cũ', async ({
-  page,
-}) => {
-  await createCourse(page);
-  await normalDensity(page);
-  expect(await typeBase(page)).toBe(32);
-  await addObjects(page, TEXTS);
-  await near(await objEl(page, 'T1'), 60);
-  await courseMenu(page, /Cỡ gốc 48/);
-  expect(await typeBase(page)).toBe(48);
-  await near(await objEl(page, 'T1'), 90);
-  await page.keyboard.press('Control+z');
-  expect(await typeBase(page)).toBe(32);
-  await near(await objEl(page, 'T1'), 60);
-});
-
-test('đợt 14: course cũ (theme chưa có type) vẽ như cũ; chọn cỡ gốc thì dùng thang mới', async ({
-  page,
-}) => {
+test('đợt 14: course cũ (theme chưa có type) vẽ như cũ', async ({ page }) => {
   await createCourse(page);
   await normalDensity(page);
   await addObjects(page, [...TEXTS, quizCard()]);
@@ -117,13 +90,6 @@ test('đợt 14: course cũ (theme chưa có type) vẽ như cũ; chọn cỡ g�
   // Thang cũ: vai trò bị bỏ qua, bậc M = 50; card 16 × 1,5 = 24.
   await near(await objEl(page, 'T1'), 50);
   await near(quizRoot(page), 24);
-  await page.getByRole('button', { name: 'Menu course' }).click();
-  await expect(page.getByRole('menuitem', { name: /Course đang dùng cỡ chữ cũ/ })).toBeDisabled();
-  await page.keyboard.press('Escape');
-  await courseMenu(page, /Cỡ gốc 40/);
-  expect(await typeBase(page)).toBe(40);
-  await near(await objEl(page, 'T1'), 75);
-  await near(quizRoot(page), 40);
 });
 
 test('đợt 15: Text theo vai trò; Lệnh nghiêng màu phụ; Text chưa gán giữ bậc cũ; Nút theo khối', async ({

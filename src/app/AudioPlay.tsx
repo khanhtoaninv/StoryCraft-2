@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { audioCourse } from '../lecture/frame/audioFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { Teach } from '../player/Teach';
+import { themed } from './systemTheme';
 import { go } from './accountRoutes';
 import { eventSink, libApi, notes } from './ctx';
 import { systemTheme } from './systemTheme';
@@ -85,6 +86,7 @@ export function AudioPlay({
       storage={storage}
       notes={notes}
       events={eventSink}
+      prepare={themed}
       onExit={exit}
       embedded={embedded}
       frame="audio"

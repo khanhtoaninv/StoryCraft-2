@@ -2,6 +2,22 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.63: sửa lỗi sau test mức 3 (phiên 51, 27/11/2026; lệnh "Code sửa các lỗi")
+
+- Rời màn sửa khi chưa lưu mà không hỏi: hai bộ nghe địa chỉ chạy theo thứ tự đăng ký nên màn sửa bị gỡ trước khi chặn. Nay `App` gọi `blockLeave` (`leaveGuard.ts`) trước khi đổi màn.
+- `Teach.tsx` thôi import `src/app`: nơi gọi truyền `prepare={themed}`.
+- Ca cũ: bỏ 3 ca đổi theme (`dot-dl-5`), 1 ca đổi cỡ gốc và nửa ca còn lại (`m10-chuan-hoa-chu`). `m12-audio` "vị trí 2": đợi tô tới dòng có dòng trên (chưa chắc đủ, chờ chạy).
+- 28 ca chưa phân loại: **chưa sửa**. Dựng lại trên kho thử của lần chạy (145 kho trường): `GET /lib/items/:id/usage` mất 23 s và làm các lệnh sau phải chờ, trang Chi tiết đứng ở "Đang tải…". Đây là chậm đã gặp từ `0.12.47` (hỏi từng trường), đợt này không sửa đoạn đó. Đoán phần lớn 28 ca do vậy; chỉ chạy lại trên kho sạch mới phân định được.
+- Đã chạy: `tsc -b`, eslint (0 lỗi), `npm run build`, thử tay bằng trình duyệt tự động trên máy chủ thử việc hỏi khi rời màn sửa (hỏi; "Thôi" ở lại; "Bỏ thay đổi" thì đi). **Chưa chạy test.**
+
+### Tự quyết (chờ duyệt)
+1. Bỏ các ca test của tính năng đã bỏ theo SPEC 3.4 thay vì viết lại.
+
+### Đề nghị (chờ lệnh)
+1. Làm nhanh "Đang dùng ở" khi nhiều trường (bảng chỉ mục ở `sys` thay cho hỏi từng trường).
+
+- 27/11/2026 (phiên 51) `0.12.63` · sửa lỗi sau test mức 3; chưa chạy test.
+
 ## Chạy test mức 3 cho 0.12.62 (phiên 51, 27/11/2026)
 
 - Đơn vị 835/836; máy chủ 167/167; trình duyệt 717 đạt, 34 lỗi, 3 bỏ qua (29,5 phút, kho sạch). **Chưa đạt.** Chưa sửa mã.

@@ -7,6 +7,7 @@ import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import type { ItemInfo } from '../core/serverLib';
 import { Teach } from '../player/Teach';
+import { themed } from './systemTheme';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
@@ -142,6 +143,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             storage={storage}
             notes={notes}
             events={eventSink}
+            prepare={themed}
             onExit={() => setBar(true)}
             embedded
           />
