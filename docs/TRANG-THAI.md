@@ -51,6 +51,6 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 51: đã gộp tới `0.12.65` vào `main` cục bộ (lệnh "gộp main" lần hai; `0.12.66`, `0.12.67` và các bàn giao test chưa gộp). Chưa đẩy.
+- Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). Chưa đẩy.
 - Nhánh `claude/mo-phien-5392cb` (phiên 50) **đã gộp `main` cục bộ** tới `0.12.58` kèm bàn giao. **Chưa đẩy** GitHub (`origin/main` còn ở `7d2247a`).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
