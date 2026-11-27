@@ -2,6 +2,17 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 3 của 0.12.65 (phiên 51, 27/11/2026; lệnh "chay test muc 3"; không đổi mã)
+
+- Đơn vị 838/838. Máy chủ 167/167.
+- Trình duyệt (750 ca, cổng 4173/8887, 2 luồng, kho sạch): **721 đạt, 26 đỏ, 3 bỏ qua** (27,3 phút).
+- Chạy lại 12 tệp có ca đỏ (62 ca, 1 luồng, kho sạch mới): 59 đạt, 1 đỏ, 2 bỏ qua (8,1 phút). Ca còn đỏ `m11-dang-nhap` "máy dùng chung" chạy riêng 5 lần: đạt 5/5. Mọi ca đỏ đều đã đạt khi chạy lại; **lượt đầu không xanh**.
+- Phần lớn 26 ca đỏ ở đoạn cuối các tệp mốc 12; đoán do máy chủ thử chậm khi dữ liệu phình ("Đang dùng ở", đã gặp từ `0.12.47`), chưa chứng minh.
+- `m11-dang-nhap`: lần đỏ thấy ô đăng nhập bị trống lại sau khi đăng xuất; đoán ca bấm tiếp khi đăng xuất chưa xong. Chưa sửa.
+- Chưa có ca trình duyệt cho kéo dời tâm ảnh và phóng to ảnh Audio: cần xem tay.
+
+- 27/11/2026 (phiên 51) `0.12.65` · test mức 3: đơn vị 838/838, máy chủ 167/167, trình duyệt 721/26/3, chạy lại đạt hết.
+
 ## Đợt 0.12.65: khung ảnh của Audio (phiên 51, 27/11/2026; lệnh "code cả 4 mục")
 
 - Màn Sửa, mục Ảnh: chọn **Normal** / **Fit ngang**; ở Fit ngang có khung xem trước đúng tỉ lệ trình chiếu, kéo dời tâm, phóng 100–250 %, "Đặt lại" (`AudioPicture.tsx`). Dữ liệu ghi thêm `image.fit`, `image.crop` ở phần tương tác của mục (không đụng course, không đổi `formatVersion`).
