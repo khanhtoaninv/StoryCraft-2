@@ -353,20 +353,24 @@
   background: var(--ui-surfaceAlt);
 }
 
-/* Ngăn bên phải. */
+/* Hộp chi tiết ở giữa màn (SPEC §9.2 quy tắc 15): đầu và chân cố định, thân cuộn. */
 .ops-drawer {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-4);
   background: var(--ui-scrim);
 }
 .ops-drawer__panel {
   display: flex;
   flex-direction: column;
   width: min(560px, 100%);
-  height: 100%;
+  max-height: min(90vh, 100%);
+  overflow: hidden;
+  border-radius: var(--ui-radius-lg);
   background: var(--ui-bg);
   box-shadow: var(--ui-shadowPop);
   font-family: var(--ui-font);
@@ -376,6 +380,7 @@
   width: min(880px, 100%);
 }
 .ops-drawer__head {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -386,7 +391,9 @@
 }
 .ops-drawer__body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  min-height: 0;
   gap: var(--ui-space-3);
   padding: var(--ui-space-4);
   overflow-y: auto;
@@ -1863,6 +1870,7 @@ button.brief-card:hover {
 /* Hộp chọn nội dung: ngăn rộng, danh sách cuộn bên trong, chân hộp ghim đáy. */
 .ops-drawer__panel--pick {
   width: min(1080px, 100%);
+  height: min(90vh, 100%);
 }
 .ops-drawer__panel--pick .ops-drawer__body {
   flex: 1;
@@ -2173,15 +2181,12 @@ button.brief-card:hover {
   border-color: var(--ui-textMuted);
 }
 
-/* 0.12.47 (đợt F): Admin: chi tiết là cột phải cố định, bảng co lại; vai xuống dòng. */
+/* Admin, "Người quản": bảng vai (vai xuống dòng); chi tiết mở ở hộp giữa màn. */
 .sys-two {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ui-gap);
   align-items: start;
-}
-.sys-two--open {
-  grid-template-columns: minmax(0, 1fr) 340px;
 }
 .sys-two__table {
   min-width: 0;
@@ -2208,26 +2213,10 @@ button.brief-card:hover {
   align-self: flex-start;
   text-align: left;
 }
-.sys-side {
-  position: sticky;
-  top: var(--ui-gap);
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-  min-width: 0;
-}
 .sys-side__who > * {
   max-width: none;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-@media (max-width: 900px) {
-  .sys-two--open {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sys-side {
-    position: static;
-  }
 }
 /* Màn 10: tóm tắt lịch theo giai đoạn; buổi sắp tới cùng một bố cục. */
 .sched-phases td,
@@ -2388,6 +2377,7 @@ button.brief-card:hover {
 }
 [data-testid='session-panel'] .ops-drawer__panel {
   width: min(980px, 100%);
+  height: min(90vh, 100%);
 }
 .ses-head {
   display: flex;
@@ -2873,6 +2863,7 @@ button.kho-card__open:focus-visible,
   max-width: 100%;
 }
 .ops-drawer__foot {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-2);
@@ -2960,4 +2951,26 @@ button.kho-card__open:focus-visible,
   margin: 0;
   color: var(--ui-danger);
   font-size: 12px;
+}
+
+/* Màn sửa tài nguyên (SPEC §11.6): một cột, chân màn ghim đáy. */
+.edit-page {
+  max-width: 880px;
+}
+.edit-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.edit-foot > .aud-error {
+  margin: 0 auto 0 0;
 }

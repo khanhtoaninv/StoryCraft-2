@@ -75,7 +75,7 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
     if (!at) return;
     skipBlur.current = true;
     editScript(assetId, 'Ngắt dòng script', (ls) => {
-      const [a, b] = splitLine({ ...ls[i] }, at.before, at.after);
+      const [a, b] = splitLine({ ...ls[i] }, at.before, at.after, asset.script?.words);
       return [...ls.slice(0, i), a, b, ...ls.slice(i + 1)];
     });
     setFocusAt({ i: i + 1, end: false });

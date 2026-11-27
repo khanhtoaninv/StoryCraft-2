@@ -247,7 +247,7 @@ test('E màn 15: tab Hoạt động có nút điểm danh viền rỗng, gửi p
 
 // ---------- Đợt F (0.12.47): màn 8, 10, 11a–11c, 12, 16A ----------
 
-test('F màn 8: chi tiết là cột phải không đè bảng; có trạng thái, Đặt lại mật khẩu, Khóa', async ({
+test('F màn 8: chi tiết là hộp giữa màn; có trạng thái, Đặt lại mật khẩu, Khóa', async ({
   page,
 }) => {
   await freshSchool();
@@ -257,10 +257,11 @@ test('F màn 8: chi tiết là cột phải không đè bảng; có trạng thá
   await row.click();
   const side = page.getByTestId('sys-person-drawer');
   await expect(side).toBeVisible();
-  await expect(page.locator('.ops-drawer')).toHaveCount(0);
-  const t = (await page.getByTestId('sys-people').boundingBox())!;
   const d = (await side.boundingBox())!;
-  expect(d.x).toBeGreaterThanOrEqual(t.x + t.width - 1);
+  const view = page.viewportSize()!;
+  expect(Math.abs(d.x + d.width / 2 - view.width / 2)).toBeLessThanOrEqual(2);
+  expect(Math.abs(d.y + d.height / 2 - view.height / 2)).toBeLessThanOrEqual(2);
+  expect(d.height).toBeLessThanOrEqual(view.height);
   await expect(side.getByTestId('sys-person-status')).toBeVisible();
   await expect(side.getByTestId('sys-person-reset')).toBeVisible();
   await expect(

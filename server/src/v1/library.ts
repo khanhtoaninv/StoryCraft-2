@@ -12,6 +12,7 @@
 // Trình duyệt, Hệ thống, Kiểm duyệt: `libReview.ts`, trạng thái ở `libFlags.ts`.
 import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
+import { checkInteractive, readInteractive } from '../../../src/core/audioKit';
 import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
 import type { Asset, Course } from '../../../src/core/types';
@@ -351,6 +352,24 @@ export async function registerAsset(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [itemId, hash, a.name, a.kind, a.size, a.mime, me(c), now()],
   );
+}
+
+/** Phần tương tác của mục Audio trước khi ghi: kiểm dạng, ghi tệp ảnh mới vào kho của mục (SPEC §11.7). */
+export async function checkedInteractive(c: Ctx, row: ItemRow, input: unknown) {
+  const checked = checkInteractive(input);
+  if (!checked.ok) throw fail(422, 'invalid', checked.error);
+  const data = checked.value;
+  if (data.image) {
+    const { hash, name, mime } = data.image;
+    const head = await c.env.R2.head(`assets/${hash}`);
+    if (!head) throw fail(422, 'blob', 'Ảnh chưa tải lên xong. Thử lại.');
+    // Chỉ gắn ảnh mà người gọi vừa tải hoặc mục đã có (không mượn băm của người khác).
+    const old = readInteractive(row.interactive).image?.hash;
+    data.image.size = head.size;
+    if (hash !== old)
+      await registerAsset(c, row.id, hash, { name, kind: 'image', size: head.size, mime });
+  }
+  return data;
 }
 
 /**

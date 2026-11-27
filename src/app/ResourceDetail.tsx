@@ -13,7 +13,6 @@ import {
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
-import { AudioEditor } from './AudioEditor';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { LibStatusBadge } from './libTabs';
@@ -22,6 +21,7 @@ import { submitEntry, trashEntry, withdrawEntry } from './libActions';
 import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
+import { editEntry, isDraft } from './editEntry';
 import { cloneCourse, editCourse, editItemInfo, guard, newRevision } from './resourceActions';
 import { ResourceInfoForm } from './ResourceInfo';
 import { ReviewPreview } from './ReviewPreview';
@@ -109,7 +109,7 @@ export function ResourceDetail({ id }: { id: string }) {
   const mine = !item.system && item.ownerId === me?.user.id;
   const keeper = item.system ? manager : mine;
   const waiting = item.submit === 'wait';
-  const draft = item.libStatus === 'my' || item.libStatus === 'needs_fix';
+  const draft = isDraft(item);
   const visibility: Visibility = item.visibility ?? 'private';
 
   const submit = () =>
@@ -144,7 +144,9 @@ export function ResourceDetail({ id }: { id: string }) {
       itemKind: item.kind,
     });
   const canClone = item.kind === 'course' && !mine && author;
-  const canOpen = item.kind === 'course' && keeper && !waiting;
+  const canEdit = keeper && !waiting;
+  // Bài app Hệ thống đang dùng: chỉ mở xem trong trình soạn, sửa qua "Bản mới".
+  const viewOnly = item.kind === 'course' && item.system && !draft;
   const canRev =
     item.kind === 'course' &&
     keeper &&
@@ -180,13 +182,19 @@ export function ResourceDetail({ id }: { id: string }) {
               Nhân bản về Của tôi
             </button>
           )}
-          {canOpen && (
+          {canEdit && (
             <button
               type="button"
               className="ui-btn ui-btn--line"
-              onClick={() => void guard(() => editCourse(item.id))}
+              data-testid="res-edit-open"
+              onClick={() =>
+                void guard(async () => {
+                  if (viewOnly) await editCourse(item.id);
+                  else if (await editEntry(lib, me, item.id)) load();
+                })
+              }
             >
-              {draft ? 'Sửa' : 'Mở soạn'}
+              {viewOnly ? 'Mở soạn' : 'Sửa'}
             </button>
           )}
           {item.kind === 'audio' && author && (
@@ -239,15 +247,6 @@ export function ResourceDetail({ id }: { id: string }) {
           <section className="acc-card res-preview" data-testid="res-preview">
             <ReviewPreview key={`${item.id}:${item.updatedAt}`} item={item} />
           </section>
-          {item.kind === 'audio' && (
-            <AudioEditor
-              key={item.id}
-              lib={lib}
-              id={item.id}
-              rev={`${item.updatedAt}:${visibility}:${item.submit ?? ''}:${item.system ? 1 : 0}`}
-              onChanged={load}
-            />
-          )}
           <Card title="Thông tin">
             {keeper ? (
               <ResourceInfoForm

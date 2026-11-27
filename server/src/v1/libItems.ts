@@ -22,6 +22,7 @@ import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { flagOf, setFlag } from './libFlags';
 import {
+  checkedInteractive,
   editable,
   itemMeta,
   itemOf,
@@ -85,7 +86,7 @@ function readUrl(v: unknown) {
 }
 
 /** Tệp đã tải lên R2 (băm, cỡ, tên) của mục ngoài app, kiểm loại. */
-async function readFile(c: Ctx, kind: keyof typeof FILE_KINDS, v: unknown) {
+export async function readFile(c: Ctx, kind: keyof typeof FILE_KINDS, v: unknown) {
   const o = (v ?? {}) as Record<string, unknown>;
   const hash = str(o.hash, 64);
   const size = Number(o.size);
@@ -300,8 +301,12 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     await notWaiting(c, row.origin_id);
     if (row.kind === 'course') throw fail(400, 'kind', 'Bài app sửa trong trình soạn.');
     const system = !!(await flagOf(c, row.origin_id))?.system;
+    // Màn sửa Audio gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
+    const parts = c.body.interactive !== undefined;
+    if (parts && row.kind !== 'audio')
+      throw fail(400, 'kind', 'Chỉ mục Audio có ảnh, script, quiz.');
     const changed =
-      c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined;
+      c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
     if (row.kind === 'storyline' && changed && !system)
       throw fail(400, 'kind', 'Bài Storyline tải lại thành mục mới.');
     if (changed && !system && !editable(row))
@@ -319,8 +324,13 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       ({ file, entry, size } = await readPack(c, c.body.files));
       token = randomHex(16);
     }
+    const given = parts
+      ? JSON.stringify(await checkedInteractive(c, row, c.body.interactive))
+      : null;
     const mark =
-      url !== row.url || file !== row.file ? `m_${randomHex(8)}` : (row.content_mark ?? null);
+      url !== row.url || file !== row.file || parts
+        ? `m_${randomHex(8)}`
+        : (row.content_mark ?? null);
     // Đổi tệp âm sang nội dung khác: ảnh, script, quiz đi theo tệp cũ bị bỏ hết (SPEC §11.7; app hỏi trước).
     const hashOf = (f: string | null) => (f ? (JSON.parse(f) as { hash?: string }).hash : null);
     const dropped = row.kind === 'audio' && hashOf(file) !== hashOf(row.file);
@@ -336,7 +346,7 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         token,
         mark,
         now(),
-        dropped ? null : (row.interactive ?? null),
+        parts ? given : dropped ? null : (row.interactive ?? null),
         row.id,
       ],
     );

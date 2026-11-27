@@ -2,7 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
-import { eventSink, notes, openForEdit, storage, store, useEditor, whereNow } from './ctx';
+import { eventSink, libApi, notes, openForEdit, storage, store, useEditor, whereNow } from './ctx';
+import { askReshare, leftEditing } from './editEntry';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
@@ -45,7 +46,11 @@ export function App() {
   };
 
   useEffect(() => {
-    const onHash = () => {
+    const onHash = (e: HashChangeEvent) => {
+      // Rời nơi sửa một mục đã "khóa lại để sửa" thì hỏi chia sẻ lại.
+      const left = leftEditing(new URL(e.oldURL).hash, location.hash);
+      const lib = libApi();
+      if (left && lib) void askReshare(lib, left);
       setRoute(idFromHash());
       setPlayId(playFromHash());
       setDay(dayFromHash());

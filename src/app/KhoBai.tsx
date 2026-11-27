@@ -38,7 +38,8 @@ import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
-import { cloneCourse, editCourse, editItemInfo, guard, newRevision } from './resourceActions';
+import { editEntry, editHash } from './editEntry';
+import { cloneCourse, editItemInfo, guard, newRevision } from './resourceActions';
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
 
@@ -252,8 +253,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         setBusy(null);
       }
       added(f.name);
-      // Audio: sang trang Chi tiết, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
-      if (k === 'audio') go(`#/thu-vien/${encodeURIComponent(id)}`);
+      // Audio: mở màn sửa, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
+      if (k === 'audio') go(editHash(id));
     });
   const addLink = () =>
     void guard(async () => {
@@ -350,10 +351,16 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           {label}
         </button>,
       );
+    const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
+    // "Sửa" cho mọi mục mình quản (SPEC §11.6). Bài app Hệ thống đang dùng thì sửa qua "Bản mới".
+    if (own && !waiting && (course ? edits && (!x.system || draft) : true))
+      add('edit', 'Sửa', () =>
+        act(async () => {
+          await editEntry(lib, me, x.id);
+        }),
+      );
     if (edits && course) {
-      const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
-      if (draft) add('edit', 'Sửa bài', () => void guard(() => editCourse(x.id)));
-      else add('rev', 'Bản mới (để sửa)', () => void guard(() => newRevision(x)));
+      if (!draft) add('rev', 'Bản mới (để sửa)', () => void guard(() => newRevision(x)));
       if (x.system && draft && x.rev > 1)
         add('apply', 'Cho lớp dùng bản này', () =>
           act(async () => {
@@ -363,13 +370,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         );
       if (author && !x.system) add('teach', 'Dạy', () => teach(x));
     }
-    if (x.kind === 'audio') {
-      if (author) add('teach', 'Dạy', () => teach(x));
-      if (own && !waiting)
-        add('interactive', 'Ảnh, script, quiz…', () =>
-          go(`#/thu-vien/${encodeURIComponent(x.id)}`),
-        );
-    }
+    if (x.kind === 'audio' && author) add('teach', 'Dạy', () => teach(x));
     if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));

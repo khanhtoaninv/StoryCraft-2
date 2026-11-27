@@ -4,7 +4,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import {
   alignPasted,
-  checkInteractive,
   checkScript,
   filterSuggestions,
   readInteractive,
@@ -17,7 +16,8 @@ import { parseTranscription, STT_MAX_BYTES, STT_MODEL } from '../../../src/core/
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
-import { editable, itemOf, notWaiting, registerAsset, sys, type ItemRow } from './library';
+import { checkedInteractive, editable, itemOf, notWaiting, sys, type ItemRow } from './library';
+import { readFile } from './libItems';
 import { owns } from './libShare';
 
 const OPENAI_URL = 'https://api.openai.com';
@@ -217,19 +217,7 @@ export const AUDIO_H: Record<string, Handler> = {
   /** Lưu toàn bộ phần tương tác. Đổi nội dung nên đổi dấu `content_mark`. */
   async libAudioPut(c) {
     const { row } = await editItem(c);
-    const checked = checkInteractive(c.body.data);
-    if (!checked.ok) throw fail(422, 'invalid', checked.error);
-    const data = checked.value;
-    if (data.image) {
-      const { hash, name, mime } = data.image;
-      const head = await c.env.R2.head(`assets/${hash}`);
-      if (!head) throw fail(422, 'blob', 'Ảnh chưa tải lên xong. Thử lại.');
-      // Chỉ gắn ảnh mà người gọi vừa tải hoặc mục đã có (không mượn băm của người khác).
-      const old = readInteractive(row.interactive).image?.hash;
-      data.image.size = head.size;
-      if (hash !== old)
-        await registerAsset(c, row.id, hash, { name, kind: 'image', size: head.size, mime });
-    }
+    const data = await checkedInteractive(c, row, c.body.data);
     await sys(c).run(
       'UPDATE library_items SET interactive = ?, content_mark = ?, updated_at = ? WHERE id = ?',
       [JSON.stringify(data), `m_${randomHex(8)}`, Date.now(), row.id],
@@ -251,9 +239,13 @@ export const AUDIO_H: Record<string, Handler> = {
     });
   },
 
-  /** Tạo script: `auto` từ âm thanh; `paste` canh chữ người dùng dán theo âm. */
+  /**
+   * Tạo script: `auto` từ âm thanh; `paste` canh chữ người dùng dán theo âm. `file`: tệp âm vừa chọn ở màn sửa,
+   * chưa lưu vào mục.
+   */
   async libAudioScript(c) {
-    const { file } = await editItem(c);
+    const got = await editItem(c);
+    const file = c.body.file ? await readFile(c, 'audio', c.body.file) : got.file;
     const mode = str(c.body.mode, 10);
     if (mode !== 'auto' && mode !== 'paste') throw fail(400, 'mode', 'Cách tạo script không có.');
     const pasted = str(c.body.text, 60_000);

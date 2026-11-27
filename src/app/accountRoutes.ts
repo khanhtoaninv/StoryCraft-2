@@ -14,6 +14,7 @@ export type AccountRoute =
   | { k: 'cards' }
   | { k: 'kho'; mine?: boolean; system?: boolean }
   | { k: 'resource'; id: string }
+  | { k: 'resourceEdit'; id: string }
   | { k: 'review' }
   | { k: 'curricula'; running?: boolean }
   | { k: 'storyline'; id: string }
@@ -61,6 +62,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'invite', token: m[1] };
   m = /^\/thu-vien\/([\w-]+)$/.exec(h);
   if (m) return { k: 'resource', id: m[1] };
+  m = /^\/thu-vien\/([\w-]+)\/sua$/.exec(h);
+  if (m) return { k: 'resourceEdit', id: m[1] };
   m = /^\/sl\/([\w-]+)$/.exec(h);
   if (m) return { k: 'storyline', id: m[1] };
   m = /^\/au\/([\w-]+)$/.exec(h);

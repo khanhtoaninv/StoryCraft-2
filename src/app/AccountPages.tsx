@@ -19,6 +19,7 @@ import { KhoBai } from './KhoBai';
 import { CurriculaPage } from './CurriculaPage';
 import { KiemDuyet } from './KiemDuyet';
 import { AudioPlay } from './AudioPlay';
+import { ResourceEdit } from './ResourceEdit';
 import { StorylinePlay } from './StorylinePlay';
 import { AccessLog } from './AccessLog';
 import { ImportLocal } from './ImportLocal';
@@ -75,6 +76,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <CurriculaPage running={route.running} />;
     case 'storyline':
       return <StorylinePlay id={route.id} />;
+    case 'resourceEdit':
+      return <ResourceEdit key={route.id} id={route.id} />;
     case 'audio':
       return <AudioPlay key={route.id} id={route.id} />;
     case 'import':

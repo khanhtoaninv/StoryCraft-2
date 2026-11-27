@@ -78,11 +78,17 @@ export function activeWord(starts: number[], t: number): number {
   return k;
 }
 
-/** Ngắt một dòng thành hai tại chỗ con trỏ; dòng có thời gian thì chia thời gian theo độ dài chữ. */
+const countWords = (html: string) => plainText(html).split(/\s+/).filter(Boolean).length;
+
+/**
+ * Ngắt một dòng thành hai tại chỗ con trỏ. Dòng có thời gian: ngắt giữa hai từ và có mốc từng từ thì cắt ở mốc
+ * của từ đầu nửa sau; không thì chia theo độ dài chữ.
+ */
 export function splitLine(
   line: ScriptLine,
   before: string,
   after: string,
+  words?: ScriptWord[],
 ): [ScriptLine, ScriptLine] {
   // Khoảng trắng ở chỗ ngắt bỏ đi (gộp lại thì tự thêm một dấu cách).
   before = before.replace(/\s+$/, '');
@@ -94,7 +100,10 @@ export function splitLine(
     ];
   const a = plainText(before).length;
   const b = plainText(after).length;
-  const cut = line.t0 + ((line.t1 - line.t0) * a) / Math.max(1, a + b);
+  const mine = lineWords(words, line);
+  const head = countWords(before);
+  const exact = head > 0 && head < mine.length && head + countWords(after) === mine.length;
+  const cut = exact ? mine[head].t0 : line.t0 + ((line.t1 - line.t0) * a) / Math.max(1, a + b);
   return [
     { t0: line.t0, t1: cut, html: before },
     { t0: cut, t1: line.t1, html: after },

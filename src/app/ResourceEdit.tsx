@@ -1,0 +1,339 @@
+// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio: tên, tệp âm, ảnh, script, quiz. PDF, video, ảnh, HTML, link:
+// tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa bấm thì chưa đổi gì;
+// rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { questionError } from '../core/audioKit';
+import { KIND_NAME, type AudioView, type ItemInfo, type LibApi } from '../core/serverLib';
+import { toast } from '../ui/overlay';
+import { useAccount } from './accountState';
+import { Shell } from './AccountShell';
+import { go } from './accountRoutes';
+import { AudioEditor, audioDraft, draftData, type AudioDraft } from './AudioEditor';
+import { libApi } from './ctx';
+import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
+import { NeedSchool, teach } from './KhoBai';
+import { useLeaveGuard } from './leaveGuard';
+import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
+import { Card } from './OpsKit';
+import { editCourse, guard, resourceHash } from './resourceActions';
+import { ReviewPreview } from './ReviewPreview';
+import './ops.css';
+
+const tagList = (t: string) =>
+  t
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+const formOf = (it: ItemInfo) => ({
+  title: it.title,
+  description: it.description ?? '',
+  tags: (it.tags ?? []).join(', '),
+  url: it.url ?? '',
+});
+
+interface Loaded {
+  item: ItemInfo;
+  /** Phần tương tác (mục Audio). */
+  audio: AudioView | null;
+  /** Đổi sau mỗi lần đọc lại: màn dựng lại bản nháp. */
+  seq: number;
+}
+
+export function ResourceEdit({ id }: { id: string }) {
+  const lib = libApi();
+  const [data, setData] = useState<Loaded | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const seq = useRef(0);
+  const load = useCallback(async () => {
+    if (!lib) return null;
+    try {
+      const item = await lib.item(id);
+      const audio = item.kind === 'audio' ? await lib.audio(id) : null;
+      setData({ item, audio, seq: ++seq.current });
+      setError(null);
+      return item;
+    } catch (e) {
+      setError((e as Error).message);
+      return null;
+    }
+  }, [lib, id]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!lib) return <NeedSchool title="Sửa tài nguyên" />;
+  if (error || !data)
+    return (
+      <Shell title="Sửa tài nguyên">
+        {error ? (
+          <p className="acc-warn" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="acc-muted">Đang tải…</p>
+        )}
+        <a href="#/kho">Về Thư viện</a>
+      </Shell>
+    );
+  return <Form key={data.seq} lib={lib} data={data} reload={load} />;
+}
+
+function Form({
+  lib,
+  data,
+  reload,
+}: {
+  lib: LibApi;
+  data: Loaded;
+  reload: () => Promise<ItemInfo | null>;
+}) {
+  const { item, audio } = data;
+  const account = useAccount();
+  const me = account.status === 'in' ? account.me : null;
+  const [form, setForm] = useState(() => formOf(item));
+  const [draft, setDraft] = useState<AudioDraft | null>(() => (audio ? audioDraft(audio) : null));
+  /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
+  const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
+  const [busy, setBusy] = useState<'file' | 'save' | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
+  const start = formOf(item);
+  const changed = (k: keyof typeof start) => form[k].trim() !== start[k].trim();
+  const partsChanged =
+    !!audio &&
+    !!draft &&
+    (!!draft.file ||
+      JSON.stringify(draftData(draft)) !== JSON.stringify(draftData(audioDraft(audio))) ||
+      draft.quiz.some((q) => q.draft));
+  const dirty =
+    (Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged;
+  useLeaveGuard(dirty);
+
+  const manager = !!me && (me.user.academic || me.user.sysAdmin);
+  const keeper = item.system ? manager : item.ownerId === me?.user.id;
+  const waiting = item.submit === 'wait';
+  // Audio: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
+  const open = audio ? audio.canEdit : item.system || isDraft(item);
+  const badQuiz = draft?.quiz.some((q) => questionError(q)) ?? false;
+  const valid = !!form.title.trim() && (item.kind !== 'link' || !!form.url.trim()) && !badQuiz;
+  const kind = item.kind;
+
+  if (kind === 'course' || !keeper || waiting || !open)
+    return (
+      <Shell title={`Sửa: ${item.title}`}>
+        <Card title="Chưa sửa được" testId="edit-locked">
+          <p className="acc-muted">
+            {kind === 'course'
+              ? 'Bài app sửa trong trình soạn.'
+              : !keeper
+                ? 'Bạn không có quyền sửa mục này.'
+                : waiting
+                  ? 'Mục đang chờ duyệt: rút lại rồi mới sửa được.'
+                  : 'Mục đang chia sẻ: khóa lại để sửa.'}
+          </p>
+          <p className="acc-row">
+            {kind === 'course' && keeper && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                onClick={() => void guard(() => editCourse(item.id))}
+              >
+                Mở trình soạn
+              </button>
+            )}
+            {kind !== 'course' && keeper && !waiting && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                data-testid="edit-unlock"
+                onClick={() =>
+                  void guard(async () => {
+                    if (await editEntry(lib, me, item.id)) await reload();
+                  })
+                }
+              >
+                Khóa lại để sửa
+              </button>
+            )}
+            <a className="ui-btn ui-btn--line" href={resourceHash(item.id)}>
+              Về trang Chi tiết
+            </a>
+          </p>
+        </Card>
+      </Shell>
+    );
+
+  const save = () =>
+    void guard(async () => {
+      setBusy('save');
+      try {
+        const patch: Parameters<LibApi['patchItem']>[1] = {};
+        if (changed('title')) patch.title = form.title.trim();
+        if (kind === 'link' && changed('url')) patch.url = form.url.trim();
+        if (draft) {
+          // Một lần lưu: tên, tệp, ảnh, script, quiz.
+          if (draft.file) patch.file = draft.file;
+          if (partsChanged) patch.interactive = draftData(draft);
+        } else if (file) patch.file = file;
+        if (Object.keys(patch).length) await lib.patchItem(item.id, patch);
+        if (changed('description'))
+          await lib.setInfo(item.id, {
+            grade: item.grade ?? '',
+            topic: item.topic ?? '',
+            minutes: item.minutes ?? null,
+            description: form.description,
+          });
+        if (changed('tags')) await lib.setTags(item.id, tagList(form.tags));
+        toast('Đã lưu.');
+      } finally {
+        setBusy(null);
+      }
+      const next = await reload();
+      if (!next) return;
+      // Mục bị từ chối: chỉ hỏi chia sẻ lại khi nội dung đã đổi.
+      if (next.rejected != null && !next.rejectedSame && next.visibility !== 'public')
+        markReshare(next.id, next.title);
+      await askReshare(lib, next.id);
+    });
+
+  const replace = (f: File) =>
+    void guard(async () => {
+      if (kindOfFile(f) !== kind) throw new Error(`Chọn tệp ${KIND_NAME[kind]}.`);
+      setBusy('file');
+      try {
+        setFile(await uploadBlob(lib, f));
+      } finally {
+        setBusy(null);
+      }
+    });
+
+  const field = (key: keyof typeof start, label: string, max?: number) => (
+    <label className="ops-field">
+      <span className="ops-field__label">{label}</span>
+      <input
+        className="ui-input"
+        maxLength={max}
+        value={form[key]}
+        data-testid={`edit-${key}`}
+        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+      />
+    </label>
+  );
+
+  return (
+    <Shell title={`Sửa: ${item.title}`}>
+      <p className="ops-crumbs">
+        <a href="#/kho/cua-toi">Thư viện</a>
+        <span aria-hidden="true">›</span>
+        <a href={resourceHash(item.id)}>{KIND_NAME[kind]}</a>
+        <span aria-hidden="true">›</span>
+        <span>Sửa</span>
+      </p>
+      <div className="res-main edit-page" data-testid="resource-edit">
+        <Card title="Thông tin">
+          <div className="res-edit">
+            {field('title', 'Tên', 200)}
+            {kind === 'link' && field('url', 'Địa chỉ link')}
+            {kind !== 'audio' && (
+              <>
+                <label className="ops-field">
+                  <span className="ops-field__label">Mô tả ngắn</span>
+                  <textarea
+                    className="ui-input ops-note-input"
+                    maxLength={1000}
+                    value={form.description}
+                    data-testid="edit-description"
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  />
+                </label>
+                {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
+              </>
+            )}
+          </div>
+        </Card>
+        {draft && audio ? (
+          <AudioEditor
+            lib={lib}
+            id={item.id}
+            view={audio}
+            draft={draft}
+            setDraft={(v) => setDraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
+          />
+        ) : (
+          kind !== 'link' &&
+          kind !== 'storyline' && (
+            <Card title="Tệp" testId="edit-file-card">
+              <ReviewPreview item={item} bare />
+              <p className="acc-row">
+                {file && (
+                  <span>
+                    Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  disabled={busy !== null}
+                  data-testid="edit-replace"
+                  onClick={() => picker.current?.click()}
+                >
+                  {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                </button>
+                <input
+                  ref={picker}
+                  type="file"
+                  hidden
+                  accept={ACCEPT[kind]}
+                  data-testid="edit-replace-file"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) replace(f);
+                  }}
+                />
+              </p>
+            </Card>
+          )
+        )}
+        {kind === 'storyline' && (
+          <p className="acc-muted">
+            Đổi gói Storyline: mục Hệ thống dùng "Tải gói mới thay thế…" ở Thư viện; mục khác tải
+            lại thành mục mới.
+          </p>
+        )}
+        <div className="edit-foot">
+          {badQuiz && <p className="aud-error">Có câu hỏi chưa đủ nội dung.</p>}
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => go(resourceHash(item.id))}
+          >
+            Đóng
+          </button>
+          {audio && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={dirty}
+              title={dirty ? 'Lưu trước để xem' : undefined}
+              data-testid="edit-teach"
+              onClick={() => teach(item)}
+            >
+              Xem khi dạy
+            </button>
+          )}
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            data-testid="edit-save"
+            disabled={!dirty || !valid || busy !== null}
+            onClick={save}
+          >
+            {busy === 'save' ? 'Đang lưu…' : 'Lưu'}
+          </button>
+        </div>
+      </div>
+    </Shell>
+  );
+}

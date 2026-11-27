@@ -365,7 +365,12 @@ export class LibApi {
   }
   async audioScript(
     id: string,
-    v: { mode: 'auto' | 'paste'; text?: string },
+    v: {
+      mode: 'auto' | 'paste';
+      text?: string;
+      /** Tệp âm vừa chọn ở màn sửa, chưa lưu vào mục. */
+      file?: { hash: string; size: number; name: string; mime: string };
+    },
     signal?: AbortSignal,
   ): Promise<{ script: AudioScript }> {
     return must(
@@ -406,6 +411,8 @@ export class LibApi {
       title?: string;
       url?: string;
       file?: { hash: string; size: number; name: string; mime: string };
+      /** Mục Audio: ảnh, script, quiz ghi cùng lần lưu. */
+      interactive?: AudioInteractive;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

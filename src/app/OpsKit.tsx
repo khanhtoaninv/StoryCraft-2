@@ -335,7 +335,7 @@ export function ChoiceCards<T extends string>({
   );
 }
 
-/** Ngăn chi tiết bên phải (phủ màn hẹp). Esc hoặc bấm nền để đóng. */
+/** Hộp chi tiết ở giữa màn (SPEC §9.2 quy tắc 15). Esc, nút đóng hoặc bấm nền để đóng. */
 export function Drawer({
   title,
   onClose,
@@ -358,7 +358,9 @@ export function Drawer({
   className?: string;
 }) {
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Hộp xác nhận đang chồng lên thì Esc thuộc về hộp đó.
+    const k = (e: KeyboardEvent) =>
+      e.key === 'Escape' && !document.querySelector('[role="alertdialog"]') && onClose();
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, [onClose]);

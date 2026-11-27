@@ -200,6 +200,22 @@ describe('lưu và quyền', () => {
     expect((await read(gv, id)).data.data).toEqual({ v: 1 });
   });
 
+  it('màn sửa lưu một lần: tên, tệp, phần tương tác; dữ liệu sai thì không đổi gì', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const { id } = await audio(gv);
+    const next = await fileOf(gv, `tệp-mới-${id}`, 'moi.mp3', 'audio/mpeg');
+    const patch = (body: unknown) => gv.call('PATCH', `/lib/items/${id}`, body);
+    const bad = { v: 1, quiz: [{ ...QUIZ[0], answer: 9 }] };
+    expect((await patch({ title: 'Mới', file: next, interactive: bad })).status).toBe(422);
+    expect((await read(gv, id)).data.title).not.toBe('Mới');
+    const interactive = { v: 1, script: SCRIPT, quiz: QUIZ };
+    expect((await patch({ title: 'Mới', file: next, interactive })).status).toBe(200);
+    const r = (await read(gv, id)).data;
+    expect(r).toMatchObject({ title: 'Mới', audio: { name: 'moi.mp3' }, data: interactive });
+    await gv.post(`/lib/items/${id}/share`, { shared: true });
+    expect((await patch({ interactive })).status).toBe(409);
+  });
+
   it('tệp âm đọc được từng khúc (tua giữa tệp)', async () => {
     const gv = await login(srv, A.users.teacher);
     const { id, file } = await audio(gv);

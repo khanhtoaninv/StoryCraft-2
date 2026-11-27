@@ -1,14 +1,14 @@
 // "Người quản" của Admin (màn 8 bản phác; bảng 12.4 hàng 1): bảng có cột vai, trạng thái, đăng nhập cuối; bấm
-// hàng mở ngăn chi tiết có ô tick vai (Học vụ; Vận hành theo trường; cũng là giáo viên) và Ngừng / Mở lại tài
+// hàng mở hộp chi tiết có ô tick vai (Học vụ; Vận hành theo trường; cũng là giáo viên) và Ngừng / Mở lại tài
 // khoản. Admin không xem dữ liệu học sinh (K4).
-// 0.12.47 (màn 8): chi tiết là cột phải cố định (bảng co lại, không đè); có trạng thái, "Đặt lại mật khẩu" và
+// SPEC §9.2 (15): chi tiết là hộp ở giữa màn; có trạng thái, "Đặt lại mật khẩu" và
 // "Khóa / Mở khóa" (cùng đường máy chủ với màn Tài khoản người dùng); vai xuống dòng thay vì cắt. Không sửa họ tên,
 // email người khác (đặc tả chưa có).
 import { useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { showInviteLinks } from './AccountShell';
-import { Avatar, Badge } from './OpsKit';
+import { Avatar, Badge, Drawer } from './OpsKit';
 import { showLink } from './SysPages';
 
 export interface Person {
@@ -180,7 +180,7 @@ export function AdminPeople({
         </button>
       </div>
       <p className="acc-muted">Bấm một người để gán vai. Một người giữ được nhiều vai.</p>
-      <div className={open ? 'sys-two sys-two--open' : 'sys-two'}>
+      <div className="sys-two">
         <div className="sys-two__table">
           <table className="acc-table sys-table" data-testid="sys-people">
             <thead>
@@ -188,7 +188,7 @@ export function AdminPeople({
                 <th>Người</th>
                 <th>Vai</th>
                 <th>Trạng thái</th>
-                {!open && <th>Đăng nhập cuối</th>}
+                <th>Đăng nhập cuối</th>
               </tr>
             </thead>
             <tbody>
@@ -219,7 +219,7 @@ export function AdminPeople({
                       {p.status === 'active' ? 'Đang dùng' : 'Đã ngừng'}
                     </Badge>
                   </td>
-                  {!open && <td className="acc-muted">{when(p.lastLoginAt)}</td>}
+                  <td className="acc-muted">{when(p.lastLoginAt)}</td>
                 </tr>
               ))}
               {invites.map((i) => (
@@ -233,29 +233,19 @@ export function AdminPeople({
                   <td>
                     <Badge tone="warn">Chờ nhận lời mời</Badge>
                   </td>
-                  {!open && <td>—</td>}
+                  <td>—</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         {open && (
-          <aside
-            className="acc-card sys-side"
-            data-testid="sys-person-drawer"
-            aria-label={`Chi tiết ${open.name}`}
+          <Drawer
+            title="Chi tiết"
+            label={`Chi tiết ${open.name}`}
+            testId="sys-person-drawer"
+            onClose={() => setOpenId(null)}
           >
-            <div className="acc-row acc-row--between">
-              <h3 className="acc-h2">Chi tiết</h3>
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                aria-label="Đóng"
-                onClick={() => setOpenId(null)}
-              >
-                Đóng
-              </button>
-            </div>
             <div className="enroll-head">
               <Avatar name={open.name} size={48} />
               <span className="ops-person__text sys-side__who">
@@ -343,7 +333,7 @@ export function AdminPeople({
                 ))}
             </div>
             <p className="acc-muted">Sửa họ tên, email: người dùng tự sửa ở trang Tài khoản.</p>
-          </aside>
+          </Drawer>
         )}
       </div>
       <p className="acc-muted">
