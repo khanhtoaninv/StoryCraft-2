@@ -14,7 +14,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 - Gộp `main` cục bộ đến `0.12.57` (`b244623`, fast-forward). Chưa đẩy.
 - **ĐÃ ÁP** vào `SPEC.md` bản 3.3 mọi đề nghị đang chờ của `0.12.50`–`0.12.57` (Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn): §0.2, §0.4, §10.3, §11.1, §11.3, §11.5, §11.6, §15, §16.0, §16.1, §18, §21. `KIEN-TRUC.md` thêm 12.9. Đề nghị nào bị đợt sau thay (tạm bỏ duyệt, set ban đầu của lesson) thì ghi theo bản mới nhất.
-- Chưa đưa vào đặc tả: các mục "Tự quyết" còn chờ duyệt; đề nghị cũ trước bản 3.0 chưa từng được duyệt.
+- Chưa đưa vào đặc tả: đề nghị cũ trước bản 3.0 chưa từng được duyệt; phần lớn mục "Tự quyết" còn chờ duyệt.
+- **Cần người dùng xác nhận:** bản 3.3 có ghi theo hành vi app 7 điểm còn là "Tự quyết": `0.12.50` #2 (thể loại có Ôn tập, Kiểm tra), #10 (buổi đang dạy mở tab Hoạt động); `0.12.51` #4 (giáo viên không xóa mục đang trong giáo trình); `0.12.52` #5 (mục con chưa được chấp nhận không vào lesson), #12 (nhóm Giáo trình chỉ nhận cả lesson); `0.12.57` #7 (giáo viên không thấy mục bị từ chối, chờ duyệt trong bộ chọn), #9 (nguồn "Của lớp" xem, lọc trong bộ chọn). Câu "+ Thêm nhanh" ở §16.1 giữ từ bản 3.2, chưa đối chiếu mã.
 
 - 27/11/2026 (phiên 50) đặc tả bản 3.3 theo `0.12.50`–`0.12.57`; gộp `main` cục bộ.
 
