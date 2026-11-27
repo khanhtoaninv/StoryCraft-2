@@ -52,6 +52,8 @@ export interface AudioInteractive {
   v: 1;
   image?: AudioImage | null;
   script?: AudioScript | null;
+  /** Dạng câu chung của cả quiz (có quiz thì luôn ghi). */
+  qtype?: QuestionType;
   quiz?: AudioQuestion[];
 }
 
@@ -80,6 +82,9 @@ export const asType = (answer: number | number[], type: QuestionType): number | 
   const marks = [answer].flat();
   return type === 'many' ? marks : (marks[0] ?? 0);
 };
+/** Dạng câu của một quiz chưa ghi dạng chung: có câu "Chọn nhiều" thì cả quiz là "Chọn nhiều". */
+export const quizType = (quiz: Pick<AudioQuestion, 'answer'>[]): QuestionType =>
+  quiz.some((q) => typeOf(q) === 'many') ? 'many' : 'one';
 export const emptyInteractive = (): AudioInteractive => ({ v: 1 });
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -193,7 +198,14 @@ export function checkInteractive(v: unknown): Checked<AudioInteractive> {
   if (script.value) out.script = script.value;
   const quiz = checkQuiz(v.quiz);
   if (!quiz.ok) return quiz;
-  if (quiz.value.length) out.quiz = quiz.value;
+  if (quiz.value.length) {
+    // Một dạng câu cho cả quiz (SPEC §11.7); dữ liệu cũ chưa ghi dạng thì suy ra, không mất đáp án.
+    const qtype = v.qtype === 'one' || v.qtype === 'many' ? v.qtype : quizType(quiz.value);
+    if (qtype === 'one' && quiz.value.some((q) => [q.answer].flat().length > 1))
+      return bad('Quiz "Chọn một" không nhận câu có nhiều đáp án đúng.');
+    out.qtype = qtype;
+    out.quiz = quiz.value.map((q) => ({ ...q, answer: asType(q.answer, qtype) }));
+  }
   if (new TextEncoder().encode(JSON.stringify(out)).length > MAX_INTERACTIVE_BYTES)
     return bad('Script và quiz quá dài.');
   return { ok: true, value: out };

@@ -14,6 +14,7 @@ import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
 import type { ScriptMask } from './ScriptLines';
+import { StageVideoView } from './StageVideo';
 import type { TrackAudio } from './track';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
@@ -93,6 +94,10 @@ export interface ViewCtx {
   textZoom?: number;
   /** Khi dạy trong khung tương tác: che / mở chữ trong ngoặc của khối script. */
   scriptMask?: ScriptMask;
+  /** Khung tương tác video: báo thẻ video vừa gắn (null = gỡ) để thanh phát và script dùng chung. */
+  mountVideo?: (ref: string, el: HTMLVideoElement | null) => void;
+  /** Khung tương tác: gửi một lệnh của khung từ đối tượng (icon số, phóng to, mốc trên thanh phát). */
+  frameRun?: (id: string) => void;
   /** Khi dạy: đối tượng bấm được (con trỏ tay). */
   clickable?: (id: string) => boolean;
   /** Khi dạy: đối tượng có âm đang phát. */
@@ -582,6 +587,7 @@ export function ObjectView({
     }
     case 'audioBar':
     case 'script':
+    case 'stageVideo':
       style.background = undefined;
       style.border = undefined;
       style.boxShadow = undefined;
@@ -589,6 +595,8 @@ export function ObjectView({
       body =
         obj.type === 'audioBar' ? (
           <AudioBarView obj={obj} ctx={ctx} />
+        ) : obj.type === 'stageVideo' ? (
+          <StageVideoView obj={obj} ctx={ctx} />
         ) : (
           <ScriptObjView obj={obj} ctx={ctx} />
         );

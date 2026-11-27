@@ -18,7 +18,10 @@ export function FrameMenu({
   onStep,
   picture,
   onPicture,
+  bare,
 }: {
+  /** Video đang phóng to: ẩn header và cụm chuyển trang. */
+  bare?: boolean;
   course: Course;
   commands: FrameCommand[];
   onRun: (id: string) => void;
@@ -55,6 +58,7 @@ export function FrameMenu({
       <LectureIcon name={dir === 'prev' ? 'left' : 'right'} />
     </button>
   );
+  if (bare) return null;
   return (
     <>
       <div

@@ -20,6 +20,7 @@ export type AccountRoute =
   | { k: 'storyline'; id: string }
   | { k: 'import' }
   | { k: 'audio'; id: string }
+  | { k: 'video'; id: string }
   | { k: 'accessLog'; sid: string }
   | { k: 'teacher'; sid: string; uid: string }
   | { k: 'sysTab'; tab: SysTab }
@@ -68,6 +69,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'storyline', id: m[1] };
   m = /^\/au\/([\w-]+)$/.exec(h);
   if (m) return { k: 'audio', id: m[1] };
+  m = /^\/vd\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'video', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
   if (m) return { k: 'accessLog', sid: m[1] };
   // Địa chỉ "Sau buổi" cũ mở tab Hoạt động của Trang buổi.

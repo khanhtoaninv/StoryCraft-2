@@ -43,9 +43,12 @@ import {
   type SizeLevel,
 } from '../lecture/LessonHeader';
 import { LevelProbe } from '../lecture/SlideView';
+import { CuePopup } from '../lecture/frame/CuePopup';
 import { FrameMenu } from '../lecture/frame/FrameMenu';
 import { FRAMES, type FrameType } from '../lecture/frame/registry';
+import type { FrameKind } from '../lecture/frame/types';
 import type { TrackAudio } from '../lecture/track';
+import { videoTrack } from './videoTrack';
 import { densityK, TYPE_BASES, typeOf } from '../core/typeScale';
 import { densityInfo } from '../lecture/density';
 import { LESSON_BTN, LESSON_MENU_INSET } from '../lecture/lessonLayout';
@@ -251,8 +254,31 @@ export function Player({
   const [bz, setBz] = useState<{ id: string; gen: number; w: number; h: number } | null>(null);
   const bzOpen = useRef(false);
   const { ref: fitRef, scale, narrow } = useFit(course.frame);
-  const frameKind = frameType ? FRAMES[frameType] : null;
-  const [frameState, setFrameState] = useState(() => frameKind?.initial ?? null);
+  // Mỗi khung có kiểu trạng thái riêng; trình dạy chỉ chuyển nó qua lại cho đúng khung đó.
+  const frameKind = frameType ? (FRAMES[frameType] as unknown as FrameKind<object>) : null;
+  const [frameState, setFrameState] = useState<object | null>(() => frameKind?.initial ?? null);
+  // Bản mới nhất của trạng thái cho vòng đọc đồng hồ video và phím Esc.
+  const frameNow = useRef(frameState);
+  useEffect(() => {
+    frameNow.current = frameState;
+  }, [frameState]);
+  // Thẻ video đang gắn trong khung (theo tham chiếu tài nguyên): thanh phát, script điều khiển chính nó.
+  const [videos] = useState(() => new Map<string, HTMLVideoElement>());
+  const [videoOff] = useState(() => new Map<string, () => void>());
+  const mountVideo = useCallback(
+    (ref: string, el: HTMLVideoElement | null) => {
+      videoOff.get(ref)?.();
+      videoOff.delete(ref);
+      videos.delete(ref);
+      if (!el) return;
+      videos.set(ref, el);
+      // Một âm một lúc: video phát thì âm khác dừng.
+      const onPlay = () => sound.claim(el, () => el.pause());
+      el.addEventListener('play', onPlay);
+      videoOff.set(ref, () => el.removeEventListener('play', onPlay));
+    },
+    [sound, videos, videoOff],
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   // Đưa tiêu điểm vào trình dạy để phím không rơi vào nút của trình soạn phía dưới.
   useEffect(() => rootRef.current?.focus(), []);
@@ -379,6 +405,15 @@ export function Player({
         setBz(null);
         return;
       }
+      // Khung tương tác lùi một tầng (đóng popup, rồi thu video).
+      if (e.key === 'Escape' && frameNow.current) {
+        const back = frameKind?.escape?.(frameNow.current);
+        if (back) {
+          frameNow.current = back;
+          setFrameState(back);
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         if (rt.getState().quick) {
           if (quickFull && (!note || noteBig) && quickKey) setFullOf({ id: quickKey, full: false });
@@ -429,6 +464,7 @@ export function Player({
     anyFull,
     zoomFull,
     closeQuick,
+    frameKind,
   ]);
 
   const slide = rt.slide;
@@ -574,6 +610,9 @@ export function Player({
   /** Điều khiển một tệp âm: dùng chung bộ phát (một âm một lúc). */
   const trackOf = useCallback(
     (ref: string, source: string | null): TrackAudio => {
+      // Video của khung tương tác: điều khiển chính thẻ video đang hiện.
+      if (course.library[assetIdOf(ref) ?? '']?.type === 'video' && frameType === 'video')
+        return videoTrack(() => videos.get(ref) ?? null, sound, ref);
       const mine = () => sound.current === ref;
       const play = () =>
         sound.play(
@@ -610,7 +649,7 @@ export function Player({
         setRate: (rate) => sound.setRate(ref, rate),
       };
     },
-    [sound, course, rt],
+    [sound, course, rt, frameType, videos],
   );
   const scriptAudio = useMemo<ScriptAudio | null>(
     () => (scriptView ? trackOf(scriptView.ref, scriptView.source) : null),
@@ -674,12 +713,64 @@ export function Player({
   const baseLayerNow = layers.find((l) => l.base) ?? null;
   const framed = frameKind && frameState && baseLayerNow ? frameKind : null;
   const framePages = framed ? framed.pages(baseLayerNow!, frameState!, narrow) : null;
-  const framedLayer = framed ? framed.layer(course, baseLayerNow!, frameState!, narrow) : null;
+  const framedLayer = framed
+    ? framed.layer(course, baseLayerNow!, frameState!, narrow, run.quiz)
+    : null;
+  const popup = framed ? (framed.popup?.(baseLayerNow!, frameState!) ?? null) : null;
+  const mustPause = framed?.mustPause?.(baseLayerNow!, frameState!, narrow) ?? false;
+  const frameBase = useRef(baseLayerNow);
+  useEffect(() => {
+    frameBase.current = baseLayerNow;
+  });
+  // Sang trang khác thì video tạm dừng, giữ vị trí.
+  useEffect(() => {
+    if (mustPause && frameKind?.media) videos.get(frameKind.media)?.pause();
+  }, [mustPause, frameKind, videos]);
+  // Mở popup: đưa Quiz Card tới đúng câu.
+  const popupKey = popup?.key ?? null;
+  useEffect(() => {
+    if (popup) rt.quizAct(popup.card.id, { t: 'go', at: popup.at });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [popupKey]);
+  // Đồng hồ video đọc theo từng khung hình để dừng đúng mốc ở mọi tốc độ.
+  useEffect(() => {
+    const media = frameKind?.media;
+    if (!frameKind?.tick || !media) return;
+    let raf = 0;
+    let prev: number | null = null;
+    const read = () => {
+      raf = requestAnimationFrame(read);
+      const el = videos.get(media);
+      const base = frameBase.current;
+      const state = frameNow.current;
+      if (!el || !base || !state) return;
+      const t = el.currentTime;
+      const out = frameKind.tick!(
+        base,
+        state,
+        { prev: prev ?? t, t, playing: !el.paused, seeking: el.seeking, ended: el.ended },
+        rt.run.quiz,
+      );
+      prev = t;
+      if (!out) return;
+      if (out.stopAt !== undefined) {
+        el.pause();
+        el.currentTime = out.stopAt;
+        prev = out.stopAt;
+      }
+      frameNow.current = out.state;
+      setFrameState(out.state);
+    };
+    read();
+    return () => cancelAnimationFrame(raf);
+  }, [frameKind, rt, videos]);
   const playCtx = {
     ...ctx,
     track: trackOf,
     ...(framed
       ? {
+          mountVideo,
+          frameRun: (id: string) => runFrame(id),
           textZoom: framed.zoom(frameState!),
           scriptMask: {
             ...framed.mask(frameState!),
@@ -687,16 +778,26 @@ export function Player({
           },
           quizReveal: {
             ...ctx.quizReveal,
-            ...Object.fromEntries(framed.reveal(frameState!).map((id) => [id, true])),
+            ...Object.fromEntries(
+              framed.reveal(frameState!, baseLayerNow!).map((id) => [id, true]),
+            ),
           },
         }
       : {}),
   };
   const runFrame = (id: string) => {
     if (!framed) return;
-    const out = framed.run(baseLayerNow!, frameState!, id, narrow);
-    if (out.resetQuiz) rt.quizAct(out.resetQuiz, { t: 'reset' });
+    const out = framed.run(baseLayerNow!, frameState!, id, narrow, run.quiz);
+    for (const q of [out.resetQuiz ?? []].flat()) rt.quizAct(q, { t: 'reset' });
+    frameNow.current = out.state;
     setFrameState(out.state);
+    const el = framed.media ? videos.get(framed.media) : null;
+    if (el && out.media) {
+      if (out.media.play === false) el.pause();
+      if (out.media.seek !== undefined) el.currentTime = out.media.seek;
+      // Video đã hết thì không tự chạy lại từ đầu.
+      if (out.media.play && !el.ended) void el.play().catch(() => undefined);
+    }
   };
   /** Trước / sau: trang của khung tương tác nếu có, không thì slide. */
   const nav = framePages
@@ -1180,6 +1281,15 @@ export function Player({
                 onStep={step}
                 picture={framed.picture(framedLayer!)}
                 onPicture={(p) => ctx.onZoomImage(p.src, p.id)}
+                bare={framed.bare?.(frameState!)}
+              />
+            )}
+            {popup && (
+              <CuePopup
+                popup={popup}
+                layer={baseLayerNow!}
+                ctx={playCtx}
+                onClose={() => runFrame('close')}
               />
             )}
             <Confetti course={course} n={st.celebrate} />

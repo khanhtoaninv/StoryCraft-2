@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 11 },
+    "formatVersion": { "const": 12 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -197,7 +197,8 @@
         "id": { "$ref": "#/$defs/id" },
         "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz", "freequiz",
             "audioBar",
-            "script"] },
+            "script",
+            "stageVideo"] },
         "name": { "type": "string" },
         "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
         "rot": { "type": "number" },

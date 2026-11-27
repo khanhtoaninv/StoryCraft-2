@@ -61,6 +61,7 @@ export const KIND_ICON: Record<ObjType, IconName> = {
   hotspotQuiz: 'quiz',
   freequiz: 'quiz',
   audioBar: 'audio',
+  stageVideo: 'video',
   script: 'text',
 };
 /** Token màu loại đối tượng của UI app (`--ui-kind-*`). */

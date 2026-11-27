@@ -43,21 +43,25 @@ import { cloneCourse, editItemInfo, guard, newRevision } from './resourceActions
 import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
 
+/** Đường khung tương tác theo loại mục (SPEC §11.7). */
+const FRAME_PATH: Partial<Record<ItemKind, string>> = { audio: 'au', video: 'vd' };
+
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: { kind: ItemKind; id: string }) {
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
-  const at = item.kind === 'storyline' ? 'sl' : item.kind === 'audio' ? 'au' : 'play';
+  const at = item.kind === 'storyline' ? 'sl' : (FRAME_PATH[item.kind] ?? 'play');
   go(`#/${at}/${encodeURIComponent(item.id)}`);
 }
 
-/** Mở mục ngoài app (PDF, video, ảnh, HTML, link) ở thẻ mới; Audio mở ở khung nghe. */
+/** Mở mục ngoài app (PDF, ảnh, HTML, link) ở thẻ mới; Audio, Video mở ở khung tương tác của app. */
 export async function viewItem(id: string) {
   const lib = libApi();
   if (!lib) return;
   try {
     const it = await lib.item(id);
-    // Audio mở ở khung nghe của app (SPEC §11.7), không mở thẻ mới.
-    if (it.kind === 'audio') return go(`#/au/${encodeURIComponent(id)}`);
+    // Audio, Video mở ở khung của app (SPEC §11.7), không mở thẻ mới.
+    const at = FRAME_PATH[it.kind];
+    if (at) return go(`#/${at}/${encodeURIComponent(id)}`);
     const href = it.url ?? it.fileUrl;
     if (href) window.open(href, '_blank', 'noopener');
   } catch (e) {
@@ -370,7 +374,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         );
       if (author && !x.system) add('teach', 'Dạy', () => teach(x));
     }
-    if (x.kind === 'audio' && author) add('teach', 'Dạy', () => teach(x));
+    if ((x.kind === 'audio' || x.kind === 'video') && author) add('teach', 'Dạy', () => teach(x));
     if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));

@@ -50,6 +50,8 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   expand: <path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4" />,
   shrink: <path d="M9 5v4H5M15 5v4h4M9 19v-4H5M15 19v-4h4" />,
   script: <path d="M4 6h16M4 10h16M4 14h10M4 18h7" />,
+  cc: <path d="M3.5 6h17v12h-17zM10.5 10.2a2.6 2.6 0 1 0 0 3.6M17 10.2a2.6 2.6 0 1 0 0 3.6" />,
+  stopat: <path d="M6 20V4M6 5h11l-2.5 3.5L17 12H6" />,
   bulb: (
     <path d="M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z" />
   ),
@@ -141,6 +143,8 @@ const CONTROL_ICONS = new Set([
   'expand',
   'shrink',
   'script',
+  'cc',
+  'stopat',
   'focus',
   'book',
   'flame',

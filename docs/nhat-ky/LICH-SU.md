@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.68: Video đợt 0, thử khung (phiên 52, 28/11/2026; người dùng: "thực hiện code đợt 0 … đạt thì code đợt 1-5"; kế hoạch **đã duyệt**, chốt cả hai đề xuất mục 6)
+
+- Đối tượng `stageVideo` (phát tại chỗ), khung Video (`videoFrame`), popup mốc, bộ điều khiển phát cho video, `videoKit`; đường `#/vd/<mục>`. Course `formatVersion` 12 (chỉ thêm loại đối tượng; hàm chuyển 11 → 12).
+- Bốn rủi ro: (1) video không bị dựng lại khi đổi bố cục, phóng to: **đạt**; (2) Quiz Card trong popup mở đúng câu theo icon, giữ đáp án: **đạt**, dùng lệnh chuyển câu có sẵn, không sửa nền chấm; (3) dừng đúng mốc ở 1,2× (lệch < 0,2 giây): **đạt**, đọc đồng hồ theo từng khung hình; (4) Esc khi toàn màn hình: giữ như kế hoạch (Esc rời toàn màn hình là thoát Dạy; dùng ✕, bấm nền, nút thu), ca kiểm tự động chỉ kiểm Esc ngoài toàn màn hình.
+- Ca thử `e2e/m12-video-khung.spec.ts` (cổng riêng 4173 / 8887, Chromium của Playwright): đạt 1/1. Bộ kiểm chung chưa chạy.
+
+- 28/11/2026 (phiên 52) · `0.12.68`: Video đợt 0, thử khung; đạt bốn rủi ro; bộ kiểm chưa chạy.
+
 ## Kế hoạch Video tương tác (phiên 52, 27/11/2026; người dùng: "Soạn kế hoạch"; chờ duyệt, chưa code)
 
 - `docs/KE-HOACH-VIDEO-TUONG-TAC.md`: bảy đợt (0 thử khung → 6 nghiệm thu); tự quyết ở mục 5, hai điểm cần chốt ở mục 6.

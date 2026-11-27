@@ -740,6 +740,11 @@ function v10to11(data: Raw): Raw {
   return { ...data, formatVersion: 11 };
 }
 
+/** Bản 11 → 12 (SPEC §11.7): thêm loại đối tượng `stageVideo`; bản 11 không có nên chỉ đổi số. */
+function v11to12(data: Raw): Raw {
+  return { ...data, formatVersion: 12 };
+}
+
 /** Điều hàm chuyển làm được, để báo người dùng lúc mở bài (Q4: số tài nguyên trùng đã gộp). */
 export interface MigrateReport {
   mergedAssets: number;
@@ -756,6 +761,7 @@ const STEPS: Record<number, (d: Raw, report?: MigrateReport) => Raw> = {
   8: v8to9,
   9: v9to10,
   10: v10to11,
+  11: v11to12,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

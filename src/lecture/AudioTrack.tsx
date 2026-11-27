@@ -20,6 +20,14 @@ const clock = (t: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+/** Mốc dừng hiện trên thanh thời gian (Video, Quiz trên video). */
+export interface BarCue {
+  id: string;
+  no: number;
+  t: number;
+  on?: boolean;
+}
+
 /** Trạng thái phát, đọc theo đồng hồ của tệp âm (đọc lại nhiều lần mỗi giây). */
 function useTrack(track: TrackAudio | null) {
   const [st, setSt] = useState<TrackState | null>(null);
@@ -87,6 +95,8 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const size = CONTROL_PX * u;
   const type = typeOf(theme) ?? DEFAULT_TYPE;
   const fs = roleSize(type, 'aux', ctx.density ?? 1) * u;
+  const cues = (obj.config?.cues as BarCue[] | undefined) ?? [];
+  const total = st?.d || dur || length;
   // Viên bo tròn, cùng kiểu với menu của khung.
   const pill = {
     background: colorOf(theme, 'card'),
@@ -127,20 +137,46 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           onClick={() => track?.reset()}
           testId="track-reset"
         />
-        <input
-          type="range"
-          className="lt-track__time"
-          aria-label="Thời gian"
-          data-testid="track-seek"
-          min={0}
-          max={1000}
-          value={Math.round(frac * 1000)}
-          disabled={!st || !(st.d > 0)}
-          style={{ accentColor: colorOf(theme, 'primary') }}
-          onChange={(e) => track?.seek(Number(e.target.value) / 1000)}
-        />
+        <span className="lt-track__line">
+          <input
+            type="range"
+            className="lt-track__time"
+            aria-label="Thời gian"
+            data-testid="track-seek"
+            min={0}
+            max={1000}
+            value={Math.round(frac * 1000)}
+            disabled={!st || !(st.d > 0)}
+            style={{ accentColor: colorOf(theme, 'primary') }}
+            onChange={(e) => track?.seek(Number(e.target.value) / 1000)}
+          />
+          {total > 0 &&
+            cues.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className="lt-btn lt-track__cue"
+                data-testid={`track-cue-${c.no}`}
+                aria-label={`Mốc ${c.no} (${clock(c.t)})`}
+                title={`Mốc ${c.no} · ${clock(c.t)}`}
+                aria-pressed={!!c.on}
+                onClick={() => ctx.frameRun?.(`cue:${c.id}`)}
+                style={{
+                  left: `${Math.min(100, (c.t / total) * 100)}%`,
+                  width: 30 * u,
+                  height: 30 * u,
+                  fontSize: 18 * u,
+                  background: colorOf(theme, c.on ? 'primary' : 'card'),
+                  color: colorOf(theme, c.on ? 'onPrimary' : 'ink'),
+                  border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'primary')}`,
+                }}
+              >
+                {c.no}
+              </button>
+            ))}
+        </span>
         <span className="lt-track__clock" style={{ fontSize: fs }} data-testid="track-clock">
-          {clock(st?.t ?? 0)} / {clock(st?.d || dur || length)}
+          {clock(st?.t ?? 0)} / {clock(total)}
         </span>
       </div>
       <div className="lt-track__speeds" role="group" aria-label="Tốc độ phát" style={pill}>

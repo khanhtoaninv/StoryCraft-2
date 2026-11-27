@@ -2020,6 +2020,24 @@ div.lt-lesson__title {
   display: flex;
   align-items: center;
 }
+.lt-track__line {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.lt-track__cue {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
 .lt-track__time {
   flex: 1;
   min-width: 0;
@@ -2248,7 +2266,106 @@ div.lt-lesson__title {
   outline-offset: 2px;
 }
 
+/* Video trong khung tương tác (SPEC §11.7): cỡ chữ, icon số co theo bề rộng video (`cqw`). */
+.lt-stagevideo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.lt-stagevideo > video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+.lt-stagevideo__dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+}
+.lt-stagevideo__cc {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 6%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.28em;
+  font-size: 4.2cqw;
+  line-height: 1.35;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+/* Phóng to: chừa chỗ cho thanh phát nổi ở dưới. */
+.lt-stagevideo[data-full] .lt-stagevideo__cc {
+  bottom: 13%;
+}
+.lt-stagevideo__cc > span {
+  padding: 0 0.12em;
+  border-radius: 0.18em;
+}
+.lt-stagevideo__cc .lt-mask {
+  pointer-events: auto;
+}
+.lt-stagevideo__icon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 8cqw;
+  height: 8cqw;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 3.8cqw;
+  font-weight: 800;
+}
+.lt-stagevideo__tool {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.lt-stagevideo__resume {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.lt-stagevideo[data-full] .lt-stagevideo__resume {
+  bottom: 13%;
+}
+.lt-cuepop {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
+.lt-cuepop__box {
+  position: absolute;
+  overflow: hidden;
+}
+.lt-cuepop__box > .lt-layer {
+  position: absolute;
+  inset: 0;
+}
+.lt-cuepop__close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
 /* Thanh phát nằm trên thân khung: tên của nút tốc độ không bị khối quiz che. */
+.lt-slide [data-oid='vd_bar'],
 .lt-slide [data-oid='au_bar'] {
   z-index: 4;
 }

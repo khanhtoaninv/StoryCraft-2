@@ -2,6 +2,7 @@
 // `ServerTemplates` thực thi `TemplateStorage`, `ServerNotes` thực thi `NoteStorage` (SPEC §11.1: lớp lưu
 // thay được, phần còn lại của app không đổi). Không import app (KIEN-TRUC 3).
 import { api, type ApiResult } from './apiClient';
+import type { VideoInteractive } from './videoKit';
 import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from './audioKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
@@ -53,6 +54,12 @@ export interface AudioView {
   services: { ready: boolean } | null;
   updatedAt: number;
 }
+
+/** Phần tương tác của một mục Video: như Audio, tệp là video, ảnh là ảnh bìa tải lên. */
+export type VideoView = Omit<AudioView, 'audio' | 'data'> & {
+  video: AudioView['audio'];
+  data: VideoInteractive;
+};
 
 /** Chế độ hiển thị (bản 3.2 D1). */
 export type Visibility = 'private' | 'curriculum' | 'public';
@@ -356,7 +363,10 @@ export class LibApi {
   async copyItem(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));
   }
-  // ----- Audio tương tác (SPEC §11.7) -----
+  // ----- Audio, Video tương tác (SPEC §11.7) -----
+  async video(id: string): Promise<VideoView> {
+    return must(await this.call<VideoView>('GET', `/lib/items/${enc(id)}/interactive`));
+  }
   async audio(id: string): Promise<AudioView> {
     return must(await this.call<AudioView>('GET', `/lib/items/${enc(id)}/interactive`));
   }
@@ -411,8 +421,8 @@ export class LibApi {
       title?: string;
       url?: string;
       file?: { hash: string; size: number; name: string; mime: string };
-      /** Mục Audio: ảnh, script, quiz ghi cùng lần lưu. */
-      interactive?: AudioInteractive;
+      /** Mục Audio, Video: phần tương tác ghi cùng lần lưu. */
+      interactive?: AudioInteractive | VideoInteractive;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

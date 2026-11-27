@@ -197,7 +197,7 @@ export function ResourceDetail({ id }: { id: string }) {
               {viewOnly ? 'Mở soạn' : 'Sửa'}
             </button>
           )}
-          {item.kind === 'audio' && author && (
+          {(item.kind === 'audio' || item.kind === 'video') && author && (
             <button
               type="button"
               className="ui-btn ui-btn--line"

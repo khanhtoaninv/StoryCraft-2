@@ -34,7 +34,7 @@ export interface AudioSource {
   data: AudioInteractive;
 }
 
-const quizData = (questions: AudioQuestion[]): QuizData => ({
+export const quizData = (questions: AudioQuestion[]): QuizData => ({
   form: 'choice',
   preset: 'choice-abcd',
   parts: {
@@ -188,7 +188,7 @@ const M = 40;
 export const AUDIO_DENSITY = 'compact';
 /** Đường kẻ dưới header (tên và menu của khung). */
 export const HEAD_LINE = 118;
-const TOP = HEAD_LINE + 24;
+export const TOP = HEAD_LINE + 24;
 /** Hàng chân cao bằng viên ở menu. */
 export const BAR_H = 56;
 export const BAR_Y = 1080 - M - BAR_H;
@@ -196,7 +196,7 @@ export const BAR_Y = 1080 - M - BAR_H;
 export const PAGER_W = 220;
 const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
 /** Khe giữa hai nửa ở Chung màn; mỗi nửa rộng `HALF_W`. */
-const GAP = 24;
+export const GAP = 24;
 export const HALF_W = (AREA.w - GAP) / 2;
 /** Chiều cao ảnh khi đứng trên script. */
 const PIC_H = 280;

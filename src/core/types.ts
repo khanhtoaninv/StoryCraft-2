@@ -1,5 +1,5 @@
 import type { TextRoleKey } from './typeScale';
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 11).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 12).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -11,6 +11,8 @@ export interface ThemeTokens {
   space: Record<string, number>;
   radius: Record<string, number>;
   border?: { thin: number; thick: number; color: string };
+  /** Phụ đề CC của Video (SPEC §7.2); vắng mặt thì trắng, viền đen, nền vàng. */
+  caption?: { text?: string; edge?: string; mark?: string };
   shadow?: Record<string, string>;
   [group: string]: unknown;
 }
@@ -82,6 +84,7 @@ export type ObjType =
   | 'freequiz'
   /** Bản 11 (SPEC §11.7): thanh phát của một tệp âm (`config.src`) kèm nút tốc độ. */
   | 'audioBar'
+  | 'stageVideo'
   /** Bản 11: khối script đặt cố định trên slide, tô theo tệp âm `config.src`. */
   | 'script';
 
@@ -376,7 +379,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 11;
+  formatVersion: 12;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -390,4 +393,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 11;
+export const FORMAT_VERSION = 12;
