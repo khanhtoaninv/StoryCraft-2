@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đề nghị bổ sung đặc tả: Video tương tác (phiên 52, 27/11/2026; **chờ duyệt**; chưa sửa `SPEC.md`, chưa code)
+## Đề nghị bổ sung đặc tả: Video tương tác (phiên 52, 27/11/2026; **người dùng đã chốt 5 điểm, chờ lệnh ghi vào `SPEC.md`**; chưa code)
 
 - Bản phác người dùng khen "rất ok": https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab (riêng tư; bản 4 là bản sau chỉnh nền tối 60%). Chỗ lệch thì đề nghị này thắng.
 
@@ -57,15 +57,16 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Dữ liệu tương tác của Video (kiểu quiz, dạng câu, mốc, mốc và vị trí icon của câu, chỗ ngắt CC) lưu kèm mục thư viện; định dạng chốt ở kế hoạch.
 - **Để sau:** YouTube / link, rẽ nhánh, câu tự gõ / kéo thả, mốc chỉ nhắc "dừng nghĩ".
 
-### Cần người dùng chốt
-1. **Mốc làm:** đề xuất làm ngay trong mốc 12, tiếp sau Audio.
-2. **Chấm quiz:** đề xuất dùng Quiz Card như Audio (chọn rồi bấm Submit). Bản phác đang chấm ngay khi bấm ở "Chọn một".
-3. **Tệp lớn:** video tải lên tối đa 50 MB, dịch vụ tạo script nhận tối đa 25 MB. Đề xuất app tách tiếng khỏi video rồi mới gửi (cách tách chốt ở kế hoạch). Phương án đơn giản: tệp trên 25 MB chỉ dán / gõ script.
-4. **Dạng câu của Audio:** đề xuất giữ như hiện nay (từng câu), chỉ Video đặt chung cả quiz.
-5. **Ảnh bìa:** đề xuất bản đầu lấy khung hình đầu video, chưa có "Đổi ảnh bìa".
+### Người dùng đã chốt (27/11/2026; thắng các mục trên nếu lệch)
+1. **Mốc làm:** mốc 12, tiếp sau Audio.
+2. **Chấm quiz:** dùng Quiz Card như Audio (chọn rồi bấm Submit). Bản phác chấm ngay khi bấm ở "Chọn một": không theo.
+3. **Tạo script cho Video:** người dùng chỉ tải video lên; khi bấm tạo script, **app tự tách tiếng** rồi gửi đi, người dùng không phải làm gì. Đề xuất: tệp tiếng chỉ dùng tạm, không lưu thành mục Audio trong Thư viện. Cách tách, và video dài mà tiếng tách ra vẫn trên 25 MB, giải quyết ở kế hoạch.
+4. **Dạng câu: một dạng cho cả quiz, cả Video lẫn Audio.** Sửa §11.7 Audio: ô "Dạng câu" đặt cho cả quiz (thay dạng từng câu của `0.12.67`); gợi ý, tạo lại, thêm tay đều theo dạng đó.
+5. **Ảnh bìa Video:** hai cách: **khung hình đầu** (mặc định) hoặc **tải ảnh lên**.
 
 ### Tự quyết khi viết (chờ duyệt)
-- Đổi tệp video thì bỏ phần tương tác (theo Audio); nút gợi ý của Video gọi là "Gen Quiz"; CC cần script có thời gian; mốc chưa có câu không hiện khi dạy.
+- Đổi tệp video thì bỏ phần tương tác (theo Audio), ảnh bìa tải lên cũng bỏ, về khung hình đầu; nút gợi ý của Video gọi là "Gen Quiz"; CC cần script có thời gian; mốc chưa có câu không hiện khi dạy.
+- Audio đã lưu có lẫn hai dạng câu: có một câu "Chọn nhiều" thì cả quiz là "Chọn nhiều" (không mất đáp án đúng nào).
 
 - 27/11/2026 (phiên 52) · thảo luận, dựng bản phác và soạn đề nghị đặc tả Video tương tác; chưa code.
 
