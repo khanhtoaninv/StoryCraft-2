@@ -174,6 +174,11 @@ export interface ItemInfo extends MyItem {
   fileUrl: string | null;
   launchUrl: string | null;
   entry: string | null;
+  /** Thông tin mô tả (S1b). */
+  grade?: string | null;
+  topic?: string | null;
+  minutes?: number | null;
+  description?: string | null;
 }
 
 /** Bản đang dùng của một dòng bài (bản đã duyệt mới nhất); null = thiếu bài (đã gỡ khỏi thư viện). */
@@ -334,6 +339,10 @@ export class LibApi {
   }
   async copyItem(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));
+  }
+  /** Chủ mục đổi tên, địa chỉ link. */
+  async patchItem(id: string, v: { title?: string; url?: string }) {
+    must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));
   }
   async rename(id: string, title: string) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, { title }));

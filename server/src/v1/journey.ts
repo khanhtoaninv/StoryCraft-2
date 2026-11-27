@@ -17,7 +17,7 @@ import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { disabledOf, flagOf, flags } from './libFlags';
 import { lessonItems, lessonMap, linksOf, parseLessonItemId, removedOf } from './lessonLinks';
-import { isManager, mayRead, type ItemRow as LibRow } from './library';
+import { isManager, mayRead, namesOf, type ItemRow as LibRow } from './library';
 import { loadLinks, seen } from './libShare';
 import {
   branchesOfClass,
@@ -181,18 +181,23 @@ async function addSet(c: Ctx, parent: ItemRow, count: number): Promise<number> {
  * hiệu (Học vụ / Admin vẫn mở được nên không đánh dấu).
  */
 export async function itemInfo(c: Ctx, rows: ItemRow[]) {
-  const out = new Map<string, { itemKind: string; disabled: string | null }>();
+  const out = new Map<string, { itemKind: string; disabled: string | null; by: string | null }>();
   const all = isManager(c) ? null : await flags(c);
-  type Found = { id: string; kind: string; origin_id?: string };
+  type Found = { id: string; kind: string; origin_id?: string; owner_id?: string };
   const look = async (list: ItemRow[], query: (ids: string[]) => Promise<Found[]>) => {
     const ids = [...new Set(list.map((r) => r.ref))];
     const found = new Map<string, Found>();
     for (let i = 0; i < ids.length; i += 90)
       for (const x of await query(ids.slice(i, i + 90))) found.set(x.id, x);
+    const names = await namesOf(
+      c,
+      [...found.values()].map((x) => x.owner_id),
+    );
     for (const r of list) {
       const x = found.get(r.ref);
       if (x)
         out.set(r.id, {
+          by: names.get(x.owner_id ?? '') ?? null,
           itemKind: x.kind,
           disabled: x.origin_id ? disabledOf(all?.get(x.origin_id), r.grp === 'curriculum') : null,
         });
@@ -203,7 +208,7 @@ export async function itemInfo(c: Ctx, rows: ItemRow[]) {
     async (ids) =>
       (
         await c.env.SYS.prepare(
-          `SELECT id, kind, origin_id FROM library_items WHERE id IN (${inList(ids.length)})`,
+          `SELECT id, kind, origin_id, owner_id FROM library_items WHERE id IN (${inList(ids.length)})`,
         )
           .bind(...ids)
           .all<Found>()
@@ -325,6 +330,7 @@ export const JOURNEY_H: Record<string, Handler> = {
             ...(items.get(s.id) ?? []).map((r) => ({
               ...itemOut(r),
               itemKind: info.get(r.id)?.itemKind ?? null,
+              by: info.get(r.id)?.by ?? null,
               disabled: info.get(r.id)?.disabled ?? null,
             })),
           ],

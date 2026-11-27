@@ -1,14 +1,58 @@
-// Xem trước hiện ngay ở màn Duyệt bài (màn 9): bài giảng và Storyline chạy trong khung; PDF, video, audio xem
-// tại chỗ; link, HTML mở thẻ mới.
+// Khung xem trước chung của mọi loại tài nguyên (ngăn xem, Kiểm duyệt, hộp chọn, trang Chi tiết): bài giảng,
+// Storyline và PDF chạy kín khung; ảnh, video vừa khung; audio, link, HTML hiện biểu tượng loại ở giữa. Nút mở
+// luôn nằm ngay dưới khung.
 import { useEffect, useState } from 'react';
-import type { ItemInfo, MyItem } from '../core/serverLib';
+import type { ItemInfo, ItemKind, MyItem } from '../core/serverLib';
 import { libApi } from './ctx';
 import { teach, viewItem } from './KhoBai';
+import { KindCover } from './resourceActions';
 
 /** Mở xem thử toàn màn hình (bài giảng, Storyline) hoặc ở thẻ mới (mục khác). */
 export function openPreview(item: MyItem) {
   if (item.kind === 'course' || item.kind === 'storyline') teach(item);
   else void viewItem(item.id);
+}
+
+/** Nội dung trong khung. `frame`: địa chỉ chạy bài trong khung (bài giảng, Storyline). */
+export function MediaFrame({
+  kind,
+  title,
+  frame,
+  fileUrl,
+  url,
+  loading,
+}: {
+  kind: ItemKind;
+  title: string;
+  frame?: string;
+  fileUrl?: string | null;
+  url?: string | null;
+  loading?: boolean;
+}) {
+  const src = frame ?? (kind === 'pdf' ? fileUrl : null);
+  return (
+    <div className="pv-frame" data-testid="preview-frame" data-kind={kind}>
+      {src ? (
+        <iframe className="pv-fill" title={`Xem trước ${title}`} src={src} />
+      ) : kind === 'image' && fileUrl ? (
+        <img className="pv-fill pv-fill--fit" src={fileUrl} alt={title} />
+      ) : kind === 'video' && fileUrl ? (
+        <video className="pv-fill pv-fill--fit" src={fileUrl} controls />
+      ) : (
+        <div className="pv-center">
+          <KindCover kind={kind} />
+          {kind === 'audio' && fileUrl && <audio className="pv-audio" src={fileUrl} controls />}
+          {loading ? (
+            <p className="acc-muted">Đang tải…</p>
+          ) : url ? (
+            <p className="res-url">{url}</p>
+          ) : (
+            !(kind === 'audio' && fileUrl) && <p className="acc-muted">Mục này mở ở thẻ mới.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** `bare`: không có hàng nút bên dưới (màn Duyệt bài đặt nút "Mở xem thử" ở hàng tiêu đề). */
@@ -19,43 +63,33 @@ export function ReviewPreview({
   item: Pick<MyItem, 'id' | 'kind' | 'title'>;
   bare?: boolean;
 }) {
-  const [info, setInfo] = useState<ItemInfo | null>(null);
+  // Kết quả đọc mục, nhớ kèm mã để không hiện nhầm mục cũ; đọc lỗi thì `info` là null.
+  const [got, setGot] = useState<{ id: string; info: ItemInfo | null } | null>(null);
   const framed = item.kind === 'course' || item.kind === 'storyline';
   useEffect(() => {
     if (framed) return;
     let stale = false;
+    const done = (info: ItemInfo | null) => !stale && setGot({ id: item.id, info });
     void libApi()
       ?.item(item.id)
-      .then(
-        (x) => !stale && setInfo(x),
-        () => undefined,
-      );
+      .then(done, () => done(null));
     return () => {
       stale = true;
     };
   }, [item.id, framed]);
+  const info = got?.id === item.id ? got.info : null;
+  const loading = !framed && got?.id !== item.id;
   const hash = item.kind === 'course' ? 'play' : 'sl';
   return (
     <div className="review-preview" data-testid="queue-preview">
-      {framed ? (
-        <iframe
-          className="ops-preview"
-          title={`Xem trước ${item.title}`}
-          src={`${location.pathname}#/${hash}/${encodeURIComponent(item.id)}`}
-        />
-      ) : info?.kind === 'pdf' && info.fileUrl ? (
-        <iframe className="ops-preview" title={`Xem trước ${item.title}`} src={info.fileUrl} />
-      ) : info?.kind === 'image' && info.fileUrl ? (
-        <img className="res-media res-media--img" src={info.fileUrl} alt={item.title} />
-      ) : info?.kind === 'video' && info.fileUrl ? (
-        <video className="res-media" src={info.fileUrl} controls />
-      ) : info?.kind === 'audio' && info.fileUrl ? (
-        <audio className="res-media" src={info.fileUrl} controls />
-      ) : info?.url ? (
-        <p className="res-url">{info.url}</p>
-      ) : (
-        <p className="acc-muted">Mục này mở ở thẻ mới.</p>
-      )}
+      <MediaFrame
+        kind={item.kind}
+        title={item.title}
+        frame={framed ? `${location.pathname}#/${hash}/${encodeURIComponent(item.id)}` : undefined}
+        fileUrl={info?.fileUrl}
+        url={info?.url}
+        loading={loading}
+      />
       {!bare && (
         <div className="acc-row">
           {framed ? (

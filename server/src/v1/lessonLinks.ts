@@ -6,7 +6,7 @@ import { schoolDb, type SchoolStore } from '../schoolDb';
 import type { Ctx } from './api';
 import { approvedByOrigin, readCurricula } from './curricula';
 import { disabledOf, flags } from './libFlags';
-import { isManager, sys } from './library';
+import { isManager, namesOf, sys } from './library';
 
 const inList = (n: number) => Array.from({ length: n }, () => '?').join(',');
 
@@ -73,6 +73,10 @@ export async function lessonItems(c: Ctx, store: SchoolStore, sessionIds: string
     links.flatMap((l) => lessons.get(`${l.curriculum_id}~${l.lesson_id}`)?.items ?? []),
   );
   const all = isManager(c) ? null : await flags(c);
+  const names = await namesOf(
+    c,
+    [...have.values()].map((x) => x.owner_id),
+  );
   const items = new Map<string, LessonSessionItem[]>();
   const heads = new Map<string, LessonHead[]>();
   for (const l of links) {
@@ -108,6 +112,7 @@ export async function lessonItems(c: Ctx, store: SchoolStore, sessionIds: string
           lessonRef: l.lesson_id,
           curriculumId: l.curriculum_id,
           itemKind: it.kind,
+          by: names.get(it.owner_id) ?? null,
           disabled: disabledOf(all?.get(origin), true),
           sub: i > 0,
         },
@@ -127,6 +132,8 @@ export interface LessonSessionItem {
   lessonRef: string;
   curriculumId: string;
   itemKind: string;
+  /** Tác giả của tài nguyên. */
+  by: string | null;
   disabled: string | null;
   /** Không phải tài nguyên trên cùng của lesson (hiện thụt một cấp). */
   sub: boolean;

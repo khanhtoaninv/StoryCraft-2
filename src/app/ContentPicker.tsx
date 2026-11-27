@@ -10,7 +10,7 @@ import { Tags } from './LibParts';
 import { Empty } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
 import { KindCover } from './resourceActions';
-import { ReviewPreview } from './ReviewPreview';
+import { MediaFrame, ReviewPreview } from './ReviewPreview';
 
 export interface PickEntry {
   /** Khóa riêng trong hộp (cũng là khóa của mục đã chọn). */
@@ -61,15 +61,14 @@ function openFull(e: PickEntry) {
 /** Tệp, link của lớp: xem tại chỗ (mục thư viện dùng `ReviewPreview`). */
 function FilePreview({ entry }: { entry: PickEntry }) {
   const { url, fileUrl } = entry.file!;
-  if (entry.kind === 'image' && fileUrl)
-    return <img className="res-media res-media--img" src={fileUrl} alt={entry.title} />;
-  if (entry.kind === 'video' && fileUrl)
-    return <video className="res-media" src={fileUrl} controls />;
-  if (entry.kind === 'audio' && fileUrl)
-    return <audio className="res-media" src={fileUrl} controls />;
-  if (entry.kind === 'pdf' && fileUrl)
-    return <iframe className="ops-preview" title={`Xem trước ${entry.title}`} src={fileUrl} />;
-  return <p className="res-url">{url}</p>;
+  return (
+    <MediaFrame
+      kind={entry.kind}
+      title={entry.title}
+      fileUrl={fileUrl}
+      url={entry.kind === 'link' ? url : null}
+    />
+  );
 }
 
 export function ContentPicker({

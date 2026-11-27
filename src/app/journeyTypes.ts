@@ -12,6 +12,8 @@ export interface SessionItem {
   lessonRef?: string | null;
   /** Loại tài nguyên (video, audio, pdf, link…) để vẽ biểu tượng. */
   itemKind?: string | null;
+  /** Tác giả của tài nguyên thư viện. */
+  by?: string | null;
   /** Giáo trình của mục đến từ lesson (mục cố định thì không có). */
   curriculumId?: string;
   /** Không phải tài nguyên trên cùng của lesson (hiện thụt một cấp). */

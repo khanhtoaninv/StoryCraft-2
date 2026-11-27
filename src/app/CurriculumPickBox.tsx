@@ -3,12 +3,12 @@
 // nguyên. Thêm một lesson là thêm đủ tài nguyên; lesson đã bỏ bớt mục thì "Thêm lại" lấy lại đủ.
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
-import { KIND_NAME, type Curriculum } from '../core/serverLib';
+import type { Curriculum } from '../core/serverLib';
 import type { LessonHead } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
 import { Badge } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
-import { KindCover } from './resourceActions';
+import { ResourceLine } from './ResourceLine';
 
 export interface LessonHistory {
   /** Lesson đã tick "Đã dạy xong" ở một buổi nào đó. */
@@ -181,11 +181,11 @@ export function CurriculumPickBox({
                     return (
                       <li key={r} className={i ? 'gt-row--sub' : undefined}>
                         <span className="pickbox__item">
-                          {it && <KindCover kind={it.kind} />}
-                          <span className="pickc-row__text">
-                            <b>{it?.title ?? 'Mục không còn'}</b>
-                            {it && <span className="acc-muted">{KIND_NAME[it.kind]}</span>}
-                          </span>
+                          <ResourceLine
+                            kind={it?.kind}
+                            title={it?.title ?? 'Mục không còn'}
+                            by={it?.ownerName}
+                          />
                           {it && (
                             <button
                               type="button"

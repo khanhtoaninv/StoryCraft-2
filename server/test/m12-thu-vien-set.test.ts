@@ -47,6 +47,23 @@ describe('khóa, tag, set', () => {
     expect((await gvB.get(`/lib/items/${x.id}`)).status).toBe(404);
   });
 
+  it('chủ mục sửa thông tin mô tả của mình; người khác không; Học vụ sửa được', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const gvB = await login(srv, B.users.teacher);
+    const hv = await login(srv, data.academic);
+    const x = await link(gv, 'Thông tin');
+    const info = (c: V1, description: string) =>
+      c.call('PATCH', `/lib/items/${x.id}/info`, { description, grade: 'Khối 3', minutes: 20 });
+    expect((await info(gv, 'Của chủ')).status).toBe(200);
+    const got = (await gv.get(`/lib/items/${x.id}`)).data;
+    expect([got.description, got.grade, got.minutes]).toEqual(['Của chủ', 'Khối 3', 20]);
+    // Mục riêng tư: người khác không thấy; mở khóa rồi thì thấy nhưng không sửa được.
+    expect((await info(gvB, 'Lạ')).status).toBe(404);
+    await share(gv, x.id, true);
+    expect((await info(gvB, 'Lạ')).status).toBe(403);
+    expect((await info(hv, 'Của Học vụ')).status).toBe(200);
+  });
+
   it('tag viết thường, không trùng, tối đa 10; tìm thư viện theo tag', async () => {
     const gv = await login(srv, A.users.teacher);
     const x = await link(gv, 'Có tag');

@@ -17,7 +17,7 @@ import { go } from './accountRoutes';
 import { clientId, setWhere, storage } from './ctx';
 import { lockState, ownsEntry, toggleLock, type LibEntry } from './libActions';
 import { Drawer, Empty } from './OpsKit';
-import { guard, KindCover, resourceHash } from './resourceActions';
+import { guard, resourceHash } from './resourceActions';
 import { ReviewPreview } from './ReviewPreview';
 
 /** Icon khóa của một mục: bấm được (chủ mục, Học vụ) hoặc chỉ để xem. */
@@ -192,14 +192,7 @@ export function LibDrawer({
         </p>
       )}
       <div className="lib-preview">
-        {cur.kind === 'link' || cur.kind === 'html' ? (
-          <>
-            <KindCover kind={cur.kind} />
-            <ReviewPreview key={cur.id} item={cur} />
-          </>
-        ) : (
-          <ReviewPreview key={cur.id} item={cur} />
-        )}
+        <ReviewPreview key={cur.id} item={cur} />
       </div>
       {kids.length > 0 && (
         <>
@@ -209,7 +202,7 @@ export function LibDrawer({
               Kéo nút 6 chấm để xếp thứ tự (hoặc chọn nút rồi bấm mũi tên lên, xuống).
             </p>
           )}
-          <ul className="lib-set" data-testid="lib-set">
+          <ul className="lib-set lib-set--tree" data-testid="lib-set">
             {list.map((x, i) => {
               const movable = own && i > 0;
               return (
@@ -300,7 +293,7 @@ export function LibDrawer({
           type="button"
           className="ui-btn ui-btn--line"
           data-testid="lib-detail"
-          onClick={() => go(resourceHash(item.id))}
+          onClick={() => go(resourceHash(cur.id))}
         >
           Chi tiết
         </button>

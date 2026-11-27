@@ -6,7 +6,7 @@ import { useEffect, useState, type DragEvent } from 'react';
 import type { CLesson, CMilestone, CUnit, LessonInfo } from '../core/curriculumData';
 import { QUOTA_MAX, QUOTA_MIN } from '../core/curriculumData';
 import { newId } from '../core/ids';
-import { KIND_NAME, type Curriculum, type LessonItem } from '../core/serverLib';
+import type { Curriculum, LessonItem } from '../core/serverLib';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
@@ -17,6 +17,7 @@ import { CurriculumTree, parseSel, selText, type GtSel } from './CurriculumTree'
 import { NeedSchool, teach, viewItem } from './KhoBai';
 import { LessonPicker } from './LessonPicker';
 import { Badge } from './OpsKit';
+import { ResourceLine } from './ResourceLine';
 import { resourceHash } from './resourceActions';
 
 /** Mục đang chọn ghi trên địa chỉ (`?gt=<giáo trình>&muc=<mục>`). */
@@ -795,11 +796,11 @@ export function GiaoTrinh() {
                               className={i ? 'gt-row gt-row--sub' : 'gt-row'}
                               data-testid="gt-set-item"
                             >
-                              <span className="gt-row__name">
-                                <span title={it?.title}>{it?.title ?? 'Mục không còn'}</span>
-                                {it && <Badge>{KIND_NAME[it.kind]}</Badge>}
-                                {it?.ownerName && <span className="acc-muted">{it.ownerName}</span>}
-                              </span>
+                              <ResourceLine
+                                kind={it?.kind}
+                                title={it?.title ?? 'Mục không còn'}
+                                by={it?.ownerName}
+                              />
                               <span className="gt-acts">
                                 {openButton(it)}
                                 {canEdit && it && (

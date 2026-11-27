@@ -150,6 +150,10 @@ const fileUrl = (id: string) => `/api/v1/lib/items/${encodeURIComponent(id)}/fil
 function itemOut(r: ItemRow, names: Map<string, string>) {
   return {
     ...itemMeta(r, names),
+    grade: r.grade ?? null,
+    topic: r.topic ?? null,
+    minutes: r.minutes ?? null,
+    description: r.description ?? null,
     size: r.size,
     url: r.kind === 'link' ? r.url : null,
     fileUrl: Object.hasOwn(FILE_KINDS, r.kind) ? fileUrl(r.id) : null,

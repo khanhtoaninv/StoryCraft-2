@@ -4,8 +4,8 @@
 // bị vô hiệu hiện mờ, không mở được, chỉ còn nút "Bỏ". Chỉ lưu con trỏ.
 import { useCallback, useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
-import type { Curriculum, ItemKind } from '../core/serverLib';
-import { Icon, type IconName } from '../ui/Icon';
+import { KIND_NAME, type Curriculum, type ItemKind } from '../core/serverLib';
+import { Icon } from '../ui/Icon';
 import { useAccount } from './accountState';
 import { isManagerMe } from './libActions';
 import { IconButton } from '../ui/IconButton';
@@ -18,6 +18,7 @@ import { teach, viewItem } from './KhoBai';
 import type { Person } from './MentionArea';
 import { Avatar, Badge } from './OpsKit';
 import { sessionLabel, type PickGroup } from './PickFrame';
+import { ResourceLine } from './ResourceLine';
 import { ResourcePicker, type Picked } from './ResourcePicker';
 import { removeWork, StudentWorkBox, type PrepWork } from './StudentWorkBox';
 
@@ -46,20 +47,12 @@ export async function addItems(base: string, list: Picked[]) {
   if (n) toast(`Đã thêm ${n} mục vào buổi.`);
 }
 
-/** Biểu tượng theo loại tài nguyên. */
-const KIND_ICONS: Record<string, IconName> = {
-  link: 'link',
-  video: 'video',
-  audio: 'audio',
-  image: 'image',
-  pdf: 'text',
-  course: 'layers',
-  lesson: 'layers',
-  storyline: 'play',
-  html: 'block',
+/** Loại để vẽ biểu tượng; tệp của lớp chưa rõ loại thì vẽ như tài liệu. */
+const kindOf = (it: SessionItem): ItemKind => {
+  const k = it.itemKind ?? '';
+  if (Object.hasOwn(KIND_NAME, k)) return k as ItemKind;
+  return it.kind === 'lesson' ? 'course' : it.kind === 'link' ? 'link' : 'pdf';
 };
-const iconOf = (it: SessionItem): IconName =>
-  KIND_ICONS[it.itemKind ?? it.kind] ?? (it.kind === 'file' ? 'text' : 'tag');
 
 const Grip = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -212,14 +205,18 @@ export function SessionContent({
           </button>
         )}
         <span
-          className="sb-kind"
+          className="sb-item__name"
           title={ITEM_KIND_NAME[it.kind]}
           data-testid="item-kind"
           data-kind={it.itemKind ?? it.kind}
         >
-          <Icon name={iconOf(it)} />
+          <ResourceLine
+            kind={kindOf(it)}
+            title={it.title}
+            by={it.by}
+            meta={it.kind === 'file' ? ITEM_KIND_NAME.file : undefined}
+          />
         </span>
-        <span className="sb-item__name">{it.title}</span>
         {it.disabled && (
           <span data-testid="item-disabled">
             <Badge tone={it.disabled === 'rejected' ? 'bad' : 'warn'}>
@@ -234,7 +231,7 @@ export function SessionContent({
               className="ui-btn ui-btn--line"
               onClick={() => openItem(sid, cid, it)}
             >
-              Mở
+              Xem
             </button>
           )}
           {editable && (

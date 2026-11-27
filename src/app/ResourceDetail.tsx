@@ -2,37 +2,28 @@
 // ở" (lesson của giáo trình, lớp; chỉ là con trỏ); phải là chế độ hiển thị và thao tác. Chủ bài chỉ "Trình
 // duyệt công khai"; Học vụ / Admin đổi chế độ trực tiếp. Máy chủ chỉ trả tên trường và lớp (K4), không có buổi.
 import { useCallback, useEffect, useState } from 'react';
-import { allSlides } from '../core/courseOps';
 import {
   KIND_NAME,
   VISIBILITY_NAME,
   type Curriculum,
   type ItemInfo,
   type ItemUsage,
-  type KhoItem,
   type Visibility,
 } from '../core/serverLib';
-import type { Course } from '../core/types';
-import { SlideThumb } from '../lecture/SlideView';
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { LibStatusBadge } from './libTabs';
-import { NeedSchool, teach } from './KhoBai';
+import { NeedSchool } from './KhoBai';
 import { submitEntry, trashEntry, withdrawEntry } from './libActions';
 import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
-import {
-  cloneCourse,
-  editCourse,
-  editItemInfo,
-  guard,
-  KindCover,
-  newRevision,
-} from './resourceActions';
+import { cloneCourse, editCourse, editItemInfo, guard, newRevision } from './resourceActions';
+import { ResourceInfoForm } from './ResourceInfo';
+import { ReviewPreview } from './ReviewPreview';
 import { UseForSession } from './UseForSession';
 import './ops.css';
 
@@ -73,10 +64,8 @@ export function ResourceDetail({ id }: { id: string }) {
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const [item, setItem] = useState<ItemInfo | null>(null);
-  const [extra, setExtra] = useState<KhoItem | null>(null);
   const [usage, setUsage] = useState<ItemUsage | null>(null);
   const [places, setPlaces] = useState<Place[] | null>(null);
-  const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [using, setUsing] = useState<Picked | null>(null);
   const [pickVis, setPickVis] = useState<Visibility | ''>('');
@@ -86,16 +75,11 @@ export function ResourceDetail({ id }: { id: string }) {
       (it) => {
         setItem(it);
         setError(null);
-        void lib.library().then(
-          (all) => setExtra(all.find((x) => x.originId === it.originId) ?? null),
-          () => setExtra(null),
-        );
         void lib.curricula().then(
           (cs) => setPlaces(lessonPlaces(cs, it.originId)),
           () => setPlaces([]),
         );
         void lib.usage(it.id).then(setUsage, () => setUsage({ curricula: [], classes: [] }));
-        if (it.kind === 'course') void lib.course(it.id).then(setCourse, () => setCourse(null));
       },
       (e: Error) => setError(e.message),
     );
@@ -126,9 +110,6 @@ export function ResourceDetail({ id }: { id: string }) {
   const waiting = item.submit === 'wait';
   const draft = item.libStatus === 'my' || item.libStatus === 'needs_fix';
   const visibility: Visibility = item.visibility ?? 'private';
-  const playable = item.kind === 'course' || item.kind === 'storyline';
-  const slide = course ? allSlides(course)[0] : undefined;
-  const href = item.url ?? item.fileUrl;
 
   const submit = () =>
     guard(async () => {
@@ -170,10 +151,10 @@ export function ResourceDetail({ id }: { id: string }) {
     !waiting &&
     item.libStatus === 'approved';
   const canDelete = keeper && !waiting;
-  const facts = [extra?.grade, extra?.topic, extra?.minutes ? `${extra.minutes} phút` : null]
+  const facts = [item.grade, item.topic, item.minutes ? `${item.minutes} phút` : null]
     .filter(Boolean)
     .join(' · ');
-  const description = extra?.description || facts;
+  const description = item.description || facts;
 
   return (
     <Shell title={item.title}>
@@ -245,43 +226,21 @@ export function ResourceDetail({ id }: { id: string }) {
       <div className="res-two" data-testid="resource-detail">
         <div className="res-main">
           <section className="acc-card res-preview" data-testid="res-preview">
-            {item.kind === 'course' && course && slide ? (
-              <SlideThumb course={course} slide={slide} width={560} />
-            ) : item.kind === 'pdf' && item.fileUrl ? (
-              <iframe className="res-frame" src={item.fileUrl} title={item.title} />
-            ) : item.kind === 'image' && item.fileUrl ? (
-              <img className="res-media res-media--img" src={item.fileUrl} alt={item.title} />
-            ) : item.kind === 'video' && item.fileUrl ? (
-              <video className="res-media" src={item.fileUrl} controls />
-            ) : item.kind === 'audio' && item.fileUrl ? (
-              <audio className="res-media" src={item.fileUrl} controls />
-            ) : (
-              <KindCover kind={item.kind} />
-            )}
-            {item.kind === 'link' && item.url && <p className="res-url">{item.url}</p>}
-            <div className="acc-row">
-              {playable ? (
-                <button type="button" className="ui-btn ui-btn--line" onClick={() => teach(item)}>
-                  Xem
-                </button>
-              ) : (
-                href && (
-                  <a
-                    className="ui-btn ui-btn--line"
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Mở thẻ mới
-                  </a>
-                )
-              )}
-            </div>
+            <ReviewPreview key={`${item.id}:${item.updatedAt}`} item={item} />
           </section>
           <Card title="Thông tin">
-            <p className={description ? undefined : 'acc-muted'} data-testid="res-desc">
-              {description || 'Chưa có mô tả.'}
-            </p>
+            {keeper ? (
+              <ResourceInfoForm
+                key={`${item.id}:${JSON.stringify([item.title, item.url, item.description, item.grade, item.topic, item.minutes, item.tags, item.submit])}`}
+                lib={lib}
+                item={item}
+                onSaved={load}
+              />
+            ) : (
+              <p className={description ? undefined : 'acc-muted'} data-testid="res-desc">
+                {description || 'Chưa có mô tả.'}
+              </p>
+            )}
             <dl className="ops-kv" data-testid="res-info">
               <dt>Loại</dt>
               <dd>
@@ -298,7 +257,7 @@ export function ResourceDetail({ id }: { id: string }) {
                   <dd>{size(item.size)}</dd>
                 </>
               )}
-              {extra?.description && facts && (
+              {!keeper && item.description && facts && (
                 <>
                   <dt>Khối · chủ đề</dt>
                   <dd>{facts}</dd>
@@ -412,7 +371,7 @@ export function ResourceDetail({ id }: { id: string }) {
               </button>
             )}
           </Card>
-          {manager && item.libStatus === 'approved' && (
+          {manager && !keeper && item.libStatus === 'approved' && (
             <Card title="Học vụ" testId="res-academic">
               <button
                 type="button"
@@ -420,7 +379,7 @@ export function ResourceDetail({ id }: { id: string }) {
                 data-testid="kho-info"
                 onClick={() =>
                   void guard(async () => {
-                    if (await editItemInfo(lib, { ...item, ...extra, id: item.id })) load();
+                    if (await editItemInfo(lib, item)) load();
                   })
                 }
               >

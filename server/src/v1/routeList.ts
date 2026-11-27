@@ -347,7 +347,8 @@ export const ROUTES: RouteDef[] = [
   d('libSystemApply', 'POST', '/lib/items/:iid/apply', 'lib', 'library.manage'),
   d('libLibrary', 'GET', '/lib/library', 'lib', 'library.read'),
   // S1b: thông tin mô tả (Học vụ), nơi đang dùng mục (trước khi gỡ).
-  d('libItemInfo', 'PATCH', '/lib/items/:iid/info', 'lib', 'library.manage'),
+  // Chủ mục kiểm trong hàm xử lý; Học vụ / Admin sửa mọi mục.
+  d('libItemInfo', 'PATCH', '/lib/items/:iid/info', 'lib', 'library.read'),
   // Bản 3.2 D1: Học vụ đổi chế độ hiển thị (Riêng tư / Theo giáo trình / Công khai).
   d('libVisibility', 'PATCH', '/lib/items/:iid/visibility', 'lib', 'library.manage'),
   d('libUsage', 'GET', '/lib/items/:iid/usage', 'lib', 'library.read'),

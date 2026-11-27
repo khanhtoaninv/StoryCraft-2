@@ -1089,17 +1089,17 @@ a.acc-sumcard:hover {
   min-width: 0;
 }
 .res-preview {
-  align-items: center;
   overflow: hidden;
 }
-.res-preview .kho-card__cover {
-  width: 100%;
-  height: 220px;
+.res-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
 }
-.res-frame {
-  width: 100%;
-  height: 420px;
-  border: 0;
+.res-edit__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--ui-space-3);
 }
 .res-media {
   width: 100%;
@@ -1653,12 +1653,13 @@ button.brief-card:hover {
   min-width: 0;
   padding-inline: var(--ui-space-2);
 }
-.gt-row--sub,
+/* Phải mạnh hơn `.ops-list > li` (đặt lại padding). */
+.ops-list > li.gt-row--sub,
+.pickbox__setlist > li.gt-row--sub,
 .sb-tab .ops-list > li.sb-item--sub {
   padding-inline-start: var(--ui-space-5);
 }
-.sb-item--off .sb-item__name,
-.sb-item--off .sb-kind {
+.sb-item--off .sb-item__name {
   opacity: 0.45;
 }
 .lib-status {
@@ -1951,7 +1952,7 @@ button.brief-card:hover {
   cursor: pointer;
 }
 .pickc-row--sub {
-  margin-inline-start: var(--ui-space-6);
+  margin-inline-start: var(--ui-space-5);
 }
 .pickc-row[data-on='true'] {
   border-color: var(--ui-primary);
@@ -1963,14 +1964,22 @@ button.brief-card:hover {
   flex: none;
 }
 .pickc-row .kho-card__cover,
-.pickbox__item .kho-card__cover {
+.res-line .kho-card__cover {
   flex: none;
   width: 56px;
   height: 44px;
 }
 .pickc-row .kho-card__cover > span,
-.pickbox__item .kho-card__cover > span {
+.res-line .kho-card__cover > span {
   display: none;
+}
+/* Một tài nguyên trong danh sách: cùng cách trình bày ở Giáo trình, hộp chọn, tab Bài giảng. */
+.res-line {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-width: 0;
 }
 .pickc-row__text {
   display: flex;
@@ -2017,11 +2026,9 @@ button.brief-card:hover {
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
 }
-.pickc-view__media .ops-preview {
+/* Khung xem trong hộp chọn thấp hơn (ngăn bên hẹp). */
+.pickc-view__media .pv-frame {
   height: 200px;
-}
-.pickc-view__media .res-media {
-  max-height: 200px;
 }
 .pickc-view__acts {
   display: flex;
@@ -2475,9 +2482,9 @@ button.brief-card:hover {
   border-radius: var(--ui-radius-sm);
 }
 .sb-item__name {
+  display: flex;
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .sb-hw {
   display: flex;
@@ -2773,6 +2780,57 @@ button.kho-card__open:focus-visible,
   display: flex;
   align-items: center;
   gap: var(--ui-space-2);
+}
+/* Mục con thụt một cấp dưới mục cha. */
+.lib-set--tree li + li {
+  margin-inline-start: var(--ui-space-5);
+}
+/* Khung xem trước chung của mọi loại tài nguyên. */
+.review-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.pv-frame {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.pv-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pv-fill--fit {
+  object-fit: contain;
+}
+.pv-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-3);
+  height: 100%;
+  padding: var(--ui-space-3);
+  overflow: auto;
+  text-align: center;
+}
+.pv-center > * {
+  flex: none;
+  max-width: 100%;
+  margin: 0;
+}
+.pv-center .kho-card__cover {
+  width: 120px;
+}
+.pv-audio {
+  width: min(420px, 100%);
 }
 .lib-grip {
   display: inline-flex;

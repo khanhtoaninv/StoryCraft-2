@@ -25,7 +25,7 @@ import { schoolDb } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
 import { disabledOf, flagOf, flags, markOf, opened } from './libFlags';
-import { managerShare, trashItem, withLinks } from './libShare';
+import { managerShare, owns, trashItem, withLinks } from './libShare';
 import { reachOrigins, refCounts, taughtRefs, VISIBILITIES, type Visibility } from './visibility';
 
 enablePatches();
@@ -176,6 +176,15 @@ export async function userNames(c: Ctx, ids: (string | null | undefined)[]) {
     .all<{ id: string; name: string }>();
   for (const u of res.results) names.set(u.id, u.name);
   return names;
+}
+
+/** Như `userNames`, danh sách dài thì hỏi từng đợt (D1 giới hạn số tham số). */
+export async function namesOf(c: Ctx, ids: (string | null | undefined)[]) {
+  const list = [...new Set(ids.filter((x): x is string => !!x))];
+  const out = new Map<string, string>();
+  for (let i = 0; i < list.length; i += 90)
+    for (const [k, v] of await userNames(c, list.slice(i, i + 90))) out.set(k, v);
+  return out;
 }
 
 /** Dòng cho danh sách "Của tôi" (kiểu `CourseMeta` của app, thêm trạng thái thư viện). */
@@ -852,12 +861,17 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     return { ok: true, visibility: v };
   },
 
-  /** S1b: Học vụ sửa thông tin mô tả của mục thư viện (không đụng dữ liệu course). */
+  /**
+   * Thông tin mô tả của mục thư viện (không đụng dữ liệu course). Học vụ / Admin sửa mọi mục; chủ mục sửa mục của
+   * mình khi không chờ duyệt (mục đã thành Hệ thống thì chỉ Học vụ / Admin).
+   */
   async libItemInfo(c) {
-    const row = await sys(c).first<ItemRow>('SELECT * FROM library_items WHERE id = ?', [
-      c.params.iid,
-    ]);
-    if (!row || row.deleted_at !== null) throw fail(404, 'item', MSG.item);
+    const row = await itemOf(c, c.params.iid);
+    if (!isManager(c)) {
+      if (!(await owns(c, row)))
+        throw fail(403, 'forbidden', 'Chỉ chủ mục hoặc Học vụ sửa thông tin.');
+      await notWaiting(c, row.origin_id);
+    }
     const minutes = Number(c.body.minutes);
     await sys(c).run(
       'UPDATE library_items SET grade = ?, topic = ?, minutes = ?, description = ? WHERE origin_id = ?',

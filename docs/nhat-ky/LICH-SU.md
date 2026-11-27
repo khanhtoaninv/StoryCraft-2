@@ -3142,3 +3142,25 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - SPEC 3.1 (bộ chọn): nguồn "Link" không còn là tab; link dán được lưu vào "Của tôi". Thêm mục cha qua bộ chọn không kéo theo mục con.
 
 - 27/11/2026 (phiên 50) `0.12.57` · hộp chọn nội dung theo bản phác, khôi phục nhân bản bài Hệ thống; chưa chạy test.
+
+## Đợt 0.12.59: set, khung xem trước, trang Chi tiết, hàng tài nguyên (phiên 51, 27/11/2026; người dùng nêu 4 vấn đề, lệnh "code đi")
+
+- Ngăn xem set: mục con thụt 24 px dưới mục cha.
+- Khung xem trước chung (`MediaFrame` trong `ReviewPreview.tsx`) cho ngăn Thư viện, Kiểm duyệt, hộp chọn, trang Chi tiết: cao 420 px (hộp chọn 200 px), nút mở dưới khung.
+- "Chi tiết" mở đúng mục đang hiện ở khung xem (cha hoặc con).
+- Trang Chi tiết: người quản mục sửa tên, địa chỉ link, mô tả, khối, chủ đề, thời lượng, tag ngay ở thẻ "Thông tin" (`ResourceInfo.tsx`). Máy chủ: `PATCH /lib/items/:iid/info` cho chủ mục (không chờ duyệt); `GET /lib/items/:iid` trả thêm thông tin mô tả.
+- Hàng tài nguyên chung (`ResourceLine.tsx`): Giáo trình, hộp chọn từ giáo trình, tab Bài giảng của buổi (biểu tượng loại, tên đậm, "Loại · Tác giả"); mục con thụt 24 px (Giáo trình trước đó mất khoảng thụt do CSS bị ghi đè); trang buổi đổi nút "Mở" thành "Xem". Máy chủ trả thêm tác giả (`by`) của mục trong buổi.
+- Ca kiểm: thêm 1 ca quyền sửa thông tin ở `server/test/m12-thu-vien-set`. **Chưa chạy test** (chỉ biên dịch, lint, build).
+
+### Tự quyết (chờ duyệt)
+1. Trang Chi tiết xem trước bài app bằng khung chạy bài (trước: ảnh slide đầu); nút "Xem" thành "Xem trước toàn màn hình" / "Mở thẻ mới".
+2. Khung trong hộp chọn thấp hơn (200 px) vì ngăn bên hẹp.
+3. Tag nhập một ô, cách nhau bằng dấu phẩy.
+4. Học vụ xem mục không do mình quản vẫn dùng thẻ "Học vụ · Sửa mô tả" như cũ.
+5. Nút ở Giáo trình giữ "Dạy" cho bài app, Storyline; "Xem" vẫn mở toàn màn / thẻ mới.
+6. Chưa thay tệp (PDF, ảnh, audio, video) tại trang Chi tiết.
+
+### Đề nghị sửa đặc tả
+- SPEC 11.3: chủ bài sửa thông tin mô tả của mục mình tại trang Chi tiết (trước: Học vụ).
+
+- 27/11/2026 (phiên 51) `0.12.59` · set thụt mục con, khung xem trước chung, chủ bài sửa thông tin, hàng tài nguyên chung; chưa chạy test.
