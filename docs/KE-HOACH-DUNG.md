@@ -143,6 +143,10 @@ Nguyên tắc cho mọi mốc:
 
 **Audio tương tác hoàn thành khi:** tải một tệp âm là dạy được ngay, không có lời gọi dịch vụ nào trước khi người dùng bấm; script tự sinh và script từ chữ dán đều tô chạy theo âm; đổi tốc độ 0,8 / 1 / 1,2 giữa chừng chữ tô vẫn khớp (kiểm tự động); câu quiz nháp không hiện khi dạy; khóa dịch vụ không xuất hiện ở trình duyệt (kiểm tự động); mở lại khung thì về mặc định; course tạm hợp lệ với schema.
 
+**Thêm vào mốc 12 (27/11/2026, người dùng chốt; SPEC 3.6; chưa code): Video tương tác** (SPEC §11.7, §12.4; cần máy chủ; làm tiếp sau Audio): khung Video theo sổ đăng ký; màn sửa (ảnh bìa, Script, Phụ đề CC, Quiz trên video / Quiz riêng, Set Cue, thẻ mốc, vị trí icon); tách tiếng để tạo script; khung dạy; một dạng câu cho cả quiz (cả Audio); token theme `caption.*`.
+
+**Video tương tác hoàn thành khi:** tải một tệp video là dạy được ngay, không có lời gọi dịch vụ nào trước khi người dùng bấm; tạo script từ tệp video mà người dùng không phải chuẩn bị tệp tiếng; CC mỗi cụm mặc định tối đa 5 chữ, ngắt / nối không đổi chỗ ngắt câu của Script ngoài các trường hợp ở §12.4, chữ đang đọc tô đúng ở cả ba tốc độ (kiểm tự động); Set Cue, kéo, xóa mốc đánh số lại đúng, câu mất mốc không hiện khi dạy; tới mốc thì dừng, mốc 1 câu mở popup, mốc nhiều câu hiện icon đúng vị trí đã đặt, đóng popup không tự phát; Quiz riêng đúng Lần lượt / Chung màn / phóng to; một quiz chỉ có một dạng câu, mục Audio cũ lẫn dạng chuyển đúng không mất đáp án; câu nháp không hiện khi dạy; mở lại khung thì về mặc định; course tạm hợp lệ với schema.
+
 **Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; code ở `0.12.62`, chưa test):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
 
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)

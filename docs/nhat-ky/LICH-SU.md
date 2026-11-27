@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đề nghị bổ sung đặc tả: Video tương tác (phiên 52, 27/11/2026; **người dùng đã chốt 5 điểm, chờ lệnh ghi vào `SPEC.md`**; chưa code)
+## Đề nghị bổ sung đặc tả: Video tương tác (phiên 52, 27/11/2026; **đã duyệt, đã vào `SPEC.md` bản 3.6**; chưa code)
 
 - Bản phác người dùng khen "rất ok": https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab (riêng tư; bản 4 là bản sau chỉnh nền tối 60%). Chỗ lệch thì đề nghị này thắng.
 
@@ -68,7 +68,12 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Đổi tệp video thì bỏ phần tương tác (theo Audio), ảnh bìa tải lên cũng bỏ, về khung hình đầu; nút gợi ý của Video gọi là "Gen Quiz"; CC cần script có thời gian; mốc chưa có câu không hiện khi dạy.
 - Audio đã lưu có lẫn hai dạng câu: có một câu "Chọn nhiều" thì cả quiz là "Chọn nhiều" (không mất đáp án đúng nào).
 
-- 27/11/2026 (phiên 52) · thảo luận, dựng bản phác và soạn đề nghị đặc tả Video tương tác; chưa code.
+### Ghi vào đặc tả (người dùng: "Đồng ý, ghi SPEC")
+- Đồng ý tệp tiếng tách từ video chỉ dùng tạm; đồng ý các tự quyết ở trên.
+- Đã sửa: `SPEC.md` bản 3.6 (§7.2, §10.3, §11.6, §11.7, §12.4); `KE-HOACH-DUNG.md` mốc 12.
+- Chưa làm ở bước kế hoạch: cách tách tiếng, định dạng dữ liệu, khóa token `caption.*` trong schema theme, khung `FrameKind` dùng chung.
+
+- 27/11/2026 (phiên 52) · thảo luận, dựng bản phác, đề nghị đặc tả Video tương tác và ghi vào SPEC 3.6; chưa code.
 
 ## Test mức 3 của 0.12.67 (phiên 51, 27/11/2026; lệnh "xong việc, thì cho chạy test mức 3"; không đổi mã)
 
