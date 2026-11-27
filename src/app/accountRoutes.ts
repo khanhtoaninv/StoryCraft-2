@@ -26,7 +26,7 @@ export type AccountRoute =
   | { k: 'reset'; token: string };
 
 /** Mục của trang Admin (S4): mỗi mục một địa chỉ. */
-export const SYS_TABS = ['truong', 'tai-khoan', 'nhat-ky'] as const;
+export const SYS_TABS = ['truong', 'tai-khoan', 'nhat-ky', 'cai-dat'] as const;
 export type SysTab = (typeof SYS_TABS)[number];
 
 /** Mục của trang trường (Vận hành; phiên 47): mỗi mục một địa chỉ, menu bên trái trỏ tới. */

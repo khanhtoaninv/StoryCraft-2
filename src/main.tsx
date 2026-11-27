@@ -7,6 +7,13 @@ import './ui/tokens.css';
 import './ui/base.css';
 import { App } from './app/App';
 
+// Khóa dịch vụ từng lưu trong trình duyệt (trước SPEC 3.4) được xóa.
+try {
+  localStorage.removeItem('sc.stt');
+} catch {
+  /* trình duyệt chặn lưu */
+}
+
 const root = createRoot(document.getElementById('root')!);
 // Màn học sinh (#/hoc, mốc 11 đợt 4) và màn thử máy chủ (#/thu/…, mốc 8 đợt 4, gỡ ở mốc 12) tải mã
 // riêng bằng import động: không kéo theo trình soạn (KIEN-TRUC 3).

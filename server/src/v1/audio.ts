@@ -1,30 +1,23 @@
 // Audio tương tác (SPEC §11.7): đọc / lưu ảnh, script, quiz của một mục Audio; gọi dịch vụ chuyển giọng nói
-// thành chữ và gợi ý câu hỏi bằng khóa của chủ sản phẩm. Khóa chỉ nằm ở biến bí mật của Worker, không bao giờ
-// trả về trình duyệt. Script và câu gợi ý trả về cho app xem trước, KHÔNG tự lưu.
-import Anthropic from '@anthropic-ai/sdk';
+// thành chữ và gợi ý câu hỏi bằng khóa Admin nhập (`aiService.ts`); khóa không bao giờ trả về trình duyệt. Script và câu gợi ý trả về cho app xem trước, KHÔNG tự lưu.
 import {
   alignPasted,
   checkScript,
   filterSuggestions,
   readInteractive,
   SUGGEST_COUNTS,
-  SUGGEST_SCHEMA,
   suggestPrompt,
   type SuggestLevel,
 } from '../../../src/core/audioKit';
 import { stripMarks } from '../../../src/core/scriptMask';
-import { parseTranscription, STT_MAX_BYTES, STT_MODEL } from '../../../src/core/stt';
 import { randomHex } from '../secret';
+import { askQuiz, transcribeBytes } from './aiService';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { checkedInteractive, editable, itemOf, notWaiting, sys, type ItemRow } from './library';
 import { readFile } from './libItems';
 import { owns } from './libShare';
-
-const OPENAI_URL = 'https://api.openai.com';
-/** Mô hình gợi ý câu hỏi mặc định (chi phí thấp); đổi bằng biến `OPENAI_QUIZ_MODEL`, `CLAUDE_QUIZ_MODEL`. */
-export const OPENAI_QUIZ_MODEL = 'gpt-6-luna';
-export const CLAUDE_QUIZ_MODEL = 'claude-haiku-5-5';
+import { savedKey } from './settings';
 
 interface FileInfo {
   hash: string;
@@ -61,132 +54,13 @@ async function editItem(c: Ctx) {
 }
 
 const base = (c: Ctx) => `/api/v1/lib/items/${encodeURIComponent(c.params.iid)}`;
-const services = (c: Ctx) => ({
-  stt: !!c.env.OPENAI_API_KEY,
-  openai: !!c.env.OPENAI_API_KEY,
-  claude: !!c.env.ANTHROPIC_API_KEY,
-});
-
-const openaiUrl = (c: Ctx, path: string) =>
-  `${(c.env.OPENAI_BASE_URL || OPENAI_URL).replace(/\/+$/, '')}${path}`;
-
-const NO_KEY = (name: string, variable: string) =>
-  fail(503, 'nokey', `Máy chủ chưa cài khóa ${name} (biến ${variable}). Báo người quản trị.`);
-
-/** Gọi một dịch vụ ngoài; lỗi mạng và mã lỗi đổi thành thông báo tiếng Việt, không kèm khóa. */
-async function callService(url: string, init: RequestInit, who: string): Promise<unknown> {
-  let res: Response;
-  try {
-    res = await fetch(url, init);
-  } catch {
-    throw fail(502, 'service', `Không gọi được dịch vụ ${who}. Thử lại sau.`);
-  }
-  if (res.status === 401 || res.status === 403)
-    throw fail(502, 'serviceAuth', `Khóa ${who} ở máy chủ không đúng hoặc không có quyền.`);
-  if (!res.ok) throw fail(502, 'service', `Dịch vụ ${who} báo lỗi ${res.status}. Thử lại sau.`);
-  try {
-    return await res.json();
-  } catch {
-    throw fail(502, 'service', `Dịch vụ ${who} trả về dữ liệu không đọc được.`);
-  }
-}
+/** Admin đã nhập khóa dịch vụ chưa. */
+const services = async (c: Ctx) => ({ ready: !!(await savedKey(c.env)) });
 
 async function transcribeFile(c: Ctx, file: FileInfo) {
-  const key = c.env.OPENAI_API_KEY;
-  if (!key) throw NO_KEY('OpenAI', 'OPENAI_API_KEY');
-  if (file.size > STT_MAX_BYTES)
-    throw fail(
-      413,
-      'toolarge',
-      'Tệp âm lớn hơn 25 MB: dịch vụ không nhận. Hãy cắt ngắn tệp rồi thử lại.',
-    );
   const obj = await c.env.R2.get(`assets/${file.hash}`);
   if (!obj) throw fail(404, 'file', 'Không có tệp âm.');
-  const form = new FormData();
-  form.append('file', new Blob([await obj.arrayBuffer()], { type: file.mime }), file.name);
-  form.append('model', STT_MODEL);
-  form.append('response_format', 'verbose_json');
-  form.append('timestamp_granularities[]', 'segment');
-  form.append('timestamp_granularities[]', 'word');
-  const json = await callService(
-    openaiUrl(c, '/v1/audio/transcriptions'),
-    { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: form },
-    'OpenAI',
-  );
-  return parseTranscription(json);
-}
-
-type Prompt = ReturnType<typeof suggestPrompt>;
-
-async function askOpenAi(c: Ctx, p: Prompt): Promise<unknown> {
-  const key = c.env.OPENAI_API_KEY;
-  if (!key) throw NO_KEY('OpenAI', 'OPENAI_API_KEY');
-  const json = (await callService(
-    openaiUrl(c, '/v1/chat/completions'),
-    {
-      method: 'POST',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: c.env.OPENAI_QUIZ_MODEL || OPENAI_QUIZ_MODEL,
-        messages: [
-          { role: 'system', content: p.system },
-          { role: 'user', content: p.user },
-        ],
-        response_format: {
-          type: 'json_schema',
-          json_schema: { name: 'quiz', strict: true, schema: SUGGEST_SCHEMA },
-        },
-      }),
-    },
-    'OpenAI',
-  )) as { choices?: { message?: { content?: string } }[] };
-  return parseJson(json.choices?.[0]?.message?.content, 'OpenAI');
-}
-
-async function askClaude(c: Ctx, p: Prompt): Promise<unknown> {
-  const apiKey = c.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw NO_KEY('Claude', 'ANTHROPIC_API_KEY');
-  const client = new Anthropic({
-    apiKey,
-    ...(c.env.ANTHROPIC_BASE_URL ? { baseURL: c.env.ANTHROPIC_BASE_URL } : {}),
-    maxRetries: 1,
-  });
-  try {
-    const res = await client.messages.create({
-      model: c.env.CLAUDE_QUIZ_MODEL || CLAUDE_QUIZ_MODEL,
-      max_tokens: 16000,
-      system: p.system,
-      messages: [{ role: 'user', content: p.user }],
-      output_config: {
-        format: {
-          type: 'json_schema',
-          schema: SUGGEST_SCHEMA as unknown as Record<string, unknown>,
-        },
-      },
-    });
-    if (res.stop_reason === 'refusal')
-      throw fail(502, 'service', 'Claude từ chối tạo câu hỏi cho nội dung này.');
-    if (res.stop_reason === 'max_tokens')
-      throw fail(502, 'service', 'Claude trả lời bị cắt ngang. Thử giảm số câu.');
-    const block = res.content.find((b) => b.type === 'text');
-    return parseJson(block?.type === 'text' ? block.text : undefined, 'Claude');
-  } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
-      throw fail(502, 'serviceAuth', 'Khóa Claude ở máy chủ không đúng hoặc không có quyền.');
-    if (e instanceof Anthropic.APIConnectionError)
-      throw fail(502, 'service', 'Không gọi được dịch vụ Claude. Thử lại sau.');
-    if (e instanceof Anthropic.APIError)
-      throw fail(502, 'service', `Dịch vụ Claude báo lỗi ${e.status}. Thử lại sau.`);
-    throw e;
-  }
-}
-
-function parseJson(s: string | undefined, who: string): unknown {
-  try {
-    return JSON.parse(s ?? '');
-  } catch {
-    throw fail(502, 'service', `Dịch vụ ${who} trả về dữ liệu không đọc được.`);
-  }
+  return transcribeBytes(c, await obj.arrayBuffer(), file.name, file.mime);
 }
 
 export const AUDIO_H: Record<string, Handler> = {
@@ -210,7 +84,7 @@ export const AUDIO_H: Record<string, Handler> = {
       canEdit: !editReason,
       /** Người quản mục nhưng đang bị chặn sửa: lý do để hiện. */
       editReason: (await owns(c, row)) ? editReason : null,
-      services: editReason ? null : services(c),
+      services: editReason ? null : await services(c),
       updatedAt: row.updated_at,
     };
   },
@@ -282,9 +156,6 @@ export const AUDIO_H: Record<string, Handler> = {
     const level = str(c.body.level, 10) as SuggestLevel;
     if (!['easy', 'medium', 'hard'].includes(level))
       throw fail(400, 'level', 'Độ khó không hợp lệ.');
-    const provider = str(c.body.provider, 10);
-    if (provider !== 'openai' && provider !== 'claude')
-      throw fail(400, 'provider', 'Dịch vụ không có.');
     const avoid = Array.isArray(c.body.avoid)
       ? c.body.avoid
           .slice(0, 60)
@@ -296,7 +167,7 @@ export const AUDIO_H: Record<string, Handler> = {
     if (lines.join(' ').length > 60_000)
       throw fail(413, 'size', 'Script quá dài để gợi ý câu hỏi.');
     const prompt = suggestPrompt(lines, count, level, avoid);
-    const raw = provider === 'claude' ? await askClaude(c, prompt) : await askOpenAi(c, prompt);
+    const raw = await askQuiz(c, prompt);
     const questions = filterSuggestions(raw, {
       lines: lines.length,
       count,

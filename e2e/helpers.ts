@@ -1,6 +1,7 @@
 // Trợ giúp cho kiểm trình duyệt: dựng course, đọc trạng thái, thao tác chuột theo đơn vị logic.
 import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { freshSchool, loginPage } from './m11Kit';
 
 export const SAMPLE_PATH = 'docs/vi-du/course-mau.json';
 export const sampleCourse = () => JSON.parse(readFileSync(SAMPLE_PATH, 'utf8'));
@@ -18,14 +19,26 @@ export interface Rect {
 export async function createCourse(
   page: Page,
   title = 'Course kiểm thử',
-  opts: { ratio?: string; theme?: string } = {},
+  opts: { ratio?: string; theme?: string; at?: string } = {},
 ) {
-  await page.goto('/');
+  await page.goto(opts.at ?? '/');
   await page.getByLabel('Tên course mới').fill(title);
   if (opts.ratio) await page.getByLabel('Tỉ lệ khung').selectOption(opts.ratio);
   if (opts.theme) await page.getByLabel('Theme').selectOption({ label: opts.theme });
   await page.getByRole('button', { name: 'Tạo course' }).click();
   await expect(page.getByTestId('canvas')).toBeVisible();
+}
+
+/**
+ * Đăng nhập một giáo viên, course vẫn lưu trên máy, rồi tạo course: tạo script, Tạo âm cần đăng nhập
+ * (SPEC §12.4).
+ */
+export async function createCourseSignedIn(page: Page) {
+  const s = await freshSchool();
+  await loginPage(page, s.teacher.email);
+  await page.addInitScript(() => localStorage.setItem('sc.where', 'local'));
+  await page.goto('about:blank');
+  await createCourse(page, 'Course kiểm thử', { at: '/#/soan' });
 }
 
 /** Nhập course mẫu từ màn danh sách (chưa mở). */

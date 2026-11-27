@@ -9,6 +9,7 @@ import { TTS_DEFAULT_VOICE, TTS_MAX_CHARS, TTS_VOICES } from '../core/tts';
 import type { Obj } from '../core/types';
 import { plainText } from '../lecture/rich';
 import { confirmDialog } from '../ui/overlay';
+import { AiLoginNote, useAiAvailable } from './aiUse';
 import { store } from './ctx';
 import { setProps } from './commands';
 import { assetName } from './panelKit';
@@ -76,6 +77,7 @@ export function SpeechSection({
   const [text, setText] = useState(() => initialText(src));
   const [voice, setVoice] = useState<string>(TTS_DEFAULT_VOICE);
   const busy = useScriptRunning(speechKey(o.id, tag));
+  const ai = useAiAvailable();
   const n = text.trim().length;
   const over = n > TTS_MAX_CHARS;
 
@@ -84,6 +86,7 @@ export function SpeechSection({
     await generateSpeech(o.id, text, voice, target, tag);
   };
 
+  if (!ai) return <AiLoginNote what="tạo âm từ chữ" />;
   if (!open && !busy)
     return (
       <button
@@ -171,7 +174,7 @@ export function SpeechSection({
       <p className="pn-note">
         {over
           ? `Chữ dài quá ${TTS_MAX_CHARS} ký tự: hãy chia nhỏ (không gửi đi).`
-          : 'Chữ được gửi tới OpenAI (dùng khóa ở mục Script trình chiếu). Gen xong, chữ này thành Script trình chiếu ở dưới.'}
+          : 'Chữ được gửi tới OpenAI qua máy chủ. Gen xong, chữ này thành Script trình chiếu ở dưới.'}
       </p>
     </div>
   );

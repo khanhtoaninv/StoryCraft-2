@@ -75,6 +75,11 @@ export const ROUTES: RouteDef[] = [
   d('sysUserLock', 'POST', '/sys/users/:uid/lock', 'sys', 'school.create'),
   d('sysUserReset', 'POST', '/sys/users/:uid/reset', 'sys', 'school.create'),
   d('sysLogList', 'GET', '/sys/log', 'sys', 'school.create'),
+  // Cài đặt của hệ thống (SPEC §15): khóa dịch vụ.
+  d('sysApiGet', 'GET', '/sys/settings/api', 'sys', 'school.create'),
+  d('sysApiPut', 'PUT', '/sys/settings/api', 'sys', 'school.create'),
+  d('sysApiDelete', 'DELETE', '/sys/settings/api', 'sys', 'school.create'),
+  d('sysApiTest', 'POST', '/sys/settings/api/test', 'sys', 'school.create'),
 
   d('school', 'GET', '/schools/:sid', 'school', 'school.read'),
   d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'people.manage', true),
@@ -377,6 +382,9 @@ export const ROUTES: RouteDef[] = [
   d('libAudioImage', 'GET', '/lib/items/:iid/image', 'lib', 'library.read'),
   d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
   d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),
+  // Trình soạn bài app: tạo script, Tạo âm qua máy chủ (SPEC §12.4; `aiService.ts`).
+  d('aiTranscribe', 'POST', '/ai/transcribe', 'lib', 'course.author', false, true),
+  d('aiSpeech', 'POST', '/ai/speech', 'lib', 'course.author'),
   d('storylineFile', 'GET', '/sl/:slid/:tok/*file', 'token'),
   // Mẫu của tôi, Take note theo tài khoản (B1).
   d('myTemplates', 'GET', '/me/templates', 'lib', 'note.own'),

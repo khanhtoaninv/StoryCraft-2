@@ -13,7 +13,6 @@ import { login, seed, type Seed, type SeedSchool, type V1 } from './v1Kit';
 const PORT = 8826;
 const FAKE_PORT = 8827;
 const OPENAI_KEY = 'sk-test-openai-bimat';
-const CLAUDE_KEY = 'sk-ant-test-bimat';
 let srv: Server;
 let fake: Http;
 let data: Seed;
@@ -50,7 +49,7 @@ beforeAll(async () => {
       const url = req.url ?? '';
       calls.push({
         url,
-        auth: String(req.headers.authorization ?? req.headers['x-api-key'] ?? ''),
+        auth: String(req.headers.authorization ?? ''),
         body: Buffer.concat(chunks).toString('utf8'),
       });
       const send = (status: number, body: unknown) => {
@@ -65,30 +64,22 @@ beforeAll(async () => {
       if (url.startsWith('/v1/audio/transcriptions')) return send(200, HEARD);
       if (url.startsWith('/v1/chat/completions'))
         return send(200, { choices: [{ message: { content: JSON.stringify(QUESTIONS) } }] });
-      if (url.startsWith('/v1/messages'))
-        return send(200, {
-          id: 'msg_1',
-          type: 'message',
-          role: 'assistant',
-          model: 'claude-haiku-5-5',
-          content: [{ type: 'text', text: JSON.stringify(QUESTIONS) }],
-          stop_reason: 'end_turn',
-          stop_sequence: null,
-          usage: { input_tokens: 1, output_tokens: 1 },
-        });
+      if (url.startsWith('/v1/audio/speech')) return send(200, 'ID3-giả');
+      if (url === '/v1/models') return send(200, { data: [] });
       send(404, {});
     });
   });
   await new Promise<void>((r) => fake.listen(FAKE_PORT, '127.0.0.1', r));
   const url = `http://127.0.0.1:${FAKE_PORT}`;
   srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m12-au-')), {
-    OPENAI_API_KEY: OPENAI_KEY,
+    SETTINGS_KEY: 'bi-mat-may-chu-kiem-0123456789',
     OPENAI_BASE_URL: url,
-    ANTHROPIC_API_KEY: CLAUDE_KEY,
-    ANTHROPIC_BASE_URL: url,
   });
   data = await seed(srv);
   [A, B] = data.schools;
+  const admin = await login(srv, data.sysAdmin);
+  const put = await admin.call('PUT', '/sys/settings/api', { key: OPENAI_KEY });
+  if (put.status !== 200) throw new Error(`Không lưu được khóa thử: ${put.text}`);
 });
 afterAll(async () => {
   await srv?.stop();
@@ -129,10 +120,9 @@ describe('lưu và quyền', () => {
     const r = await read(gv, id);
     expect(r.status).toBe(200);
     expect(r.data).toMatchObject({ data: { v: 1 }, canEdit: true, imageUrl: null });
-    expect(r.data.services).toEqual({ stt: true, openai: true, claude: true });
+    expect(r.data.services).toEqual({ ready: true });
     expect(calls.length).toBe(before);
     expect(r.text).not.toContain(OPENAI_KEY);
-    expect(r.text).not.toContain(CLAUDE_KEY);
   });
 
   it('chủ mục lưu ảnh, script, quiz; người khác không thấy mục đang khóa', async () => {
@@ -237,24 +227,93 @@ describe('lưu và quyền', () => {
   });
 });
 
-describe('gọi dịch vụ bằng khóa ở máy chủ', () => {
+describe('khóa dịch vụ do Admin nhập', () => {
+  const api = (c: V1, method: string, body?: unknown) => c.call(method, '/sys/settings/api', body);
+
+  it('chỉ Admin đọc, lưu, thử, gỡ; không trả lại khóa; ghi nhật ký không kèm khóa', async () => {
+    const admin = await login(srv, data.sysAdmin);
+    for (const email of [A.users.teacher, A.users.ops, data.academic]) {
+      const c = await login(srv, email);
+      expect((await api(c, 'GET')).status).toBe(403);
+      expect((await api(c, 'PUT', { key: OPENAI_KEY })).status).toBe(403);
+      expect((await api(c, 'DELETE')).status).toBe(403);
+      expect((await c.post('/sys/settings/api/test')).status).toBe(403);
+    }
+    expect((await api(admin, 'PUT', { key: 'có dấu cách' })).status).toBe(400);
+    const got = await api(admin, 'GET');
+    expect(got.data).toMatchObject({ ready: true, saved: true, last4: OPENAI_KEY.slice(-4) });
+    expect(got.text).not.toContain(OPENAI_KEY);
+    expect((await admin.post('/sys/settings/api/test')).status).toBe(200);
+    expect(calls.at(-1)).toMatchObject({ url: '/v1/models', auth: `Bearer ${OPENAI_KEY}` });
+    const log = await admin.get('/sys/log');
+    expect(log.text).toContain('settings.openai.save');
+    expect(log.text).not.toContain(OPENAI_KEY);
+    // Trong D1 chỉ có bản mã hóa.
+    const gv = await login(srv, A.users.teacher);
+    expect((await read(gv, (await audio(gv)).id)).text).not.toContain(OPENAI_KEY);
+  });
+
+  it('chưa có khóa thì báo rõ, không gọi dịch vụ; gỡ khóa rồi nhập lại', async () => {
+    const admin = await login(srv, data.sysAdmin);
+    const gv = await login(srv, A.users.teacher);
+    const { id } = await audio(gv);
+    expect((await api(admin, 'DELETE')).data).toMatchObject({ saved: false, last4: null });
+    const before = calls.length;
+    expect((await read(gv, id)).data.services).toEqual({ ready: false });
+    for (const r of [
+      await gv.post(`/lib/items/${id}/script`, { mode: 'auto' }),
+      await gv.post('/ai/speech', { text: 'Hi', voice: 'alloy' }),
+    ]) {
+      expect(r.status).toBe(503);
+      expect(r.data.message).toContain('Admin chưa nhập khóa');
+    }
+    expect(calls.length).toBe(before);
+    expect((await api(admin, 'PUT', { key: OPENAI_KEY })).status).toBe(200);
+  });
+
+  it('trình soạn: tạo script và tạo âm qua máy chủ; giới hạn chữ; không phải người soạn thì bị chặn', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const send = (c: V1) =>
+      fetch(`${srv.base}/api/v1/ai/transcribe?name=tom.mp3`, {
+        method: 'POST',
+        headers: { cookie: c.cookie, 'content-type': 'audio/mpeg' },
+        body: bytesOf('ID3-tom') as BodyInit,
+      });
+    const r = await send(gv);
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    expect(JSON.parse(text).script.lines).toHaveLength(2);
+    expect(text).not.toContain(OPENAI_KEY);
+    expect(calls.at(-1)!.body).toContain('whisper-1');
+    const speech = await gv.post('/ai/speech', { text: 'Hello', voice: 'nova' });
+    expect(speech.status).toBe(200);
+    expect(JSON.parse(calls.at(-1)!.body)).toMatchObject({ model: 'tts-1', input: 'Hello' });
+    expect((await gv.post('/ai/speech', { text: 'a'.repeat(4097), voice: 'nova' })).status).toBe(
+      413,
+    );
+    expect((await gv.post('/ai/speech', { text: 'Hi', voice: 'x' })).status).toBe(400);
+    const ops = await login(srv, A.users.ops);
+    expect((await send(ops)).status).toBe(403);
+  });
+});
+
+describe('gọi dịch vụ cho Audio', () => {
   const script = (c: V1, id: string, body: unknown) => c.post(`/lib/items/${id}/script`, body);
   const suggest = (c: V1, id: string, over: Record<string, unknown> = {}) =>
     c.post(`/lib/items/${id}/quiz-suggest`, {
       script: {
         lines: [
-          { t0: 0, t1: 2, html: 'Hello, I am Tom.' },
+          { t0: 0, t1: 2, html: 'Hello, I am [Tom].' },
           { t0: 2, t1: 4, html: 'I like cats.' },
         ],
       },
       count: 3,
       level: 'medium',
-      provider: 'openai',
       avoid: [],
       ...over,
     });
 
-  it('tạo script tự động và canh chữ dán; không tự lưu; khóa chỉ gửi tới dịch vụ', async () => {
+  it('tạo script tự động và canh chữ dán; không tự lưu; tệp vừa chọn chưa lưu cũng chạy', async () => {
     const gv = await login(srv, A.users.teacher);
     const { id } = await audio(gv);
     const auto = await script(gv, id, { mode: 'auto' });
@@ -266,41 +325,35 @@ describe('gọi dịch vụ bằng khóa ở máy chủ', () => {
     const last = calls.at(-1)!;
     expect(last.auth).toBe(`Bearer ${OPENAI_KEY}`);
     expect(last.body).toContain('whisper-1');
-    const paste = await script(gv, id, { mode: 'paste', text: 'Hello I am Tom\nI like cats' });
+    const paste = await script(gv, id, { mode: 'paste', text: 'Hello I am [Tom]\nI like cats' });
     expect(paste.data.script.lines.map((l: any) => l.html)).toEqual([
-      'Hello I am Tom',
+      'Hello I am [Tom]',
       'I like cats',
     ]);
     expect((await script(gv, id, { mode: 'paste', text: 'hoàn toàn khác hẳn' })).status).toBe(422);
+    const next = await fileOf(gv, `tệp-chưa-lưu-${id}`, 'chua-luu.mp3', 'audio/mpeg');
+    expect((await script(gv, id, { mode: 'auto', file: next })).status).toBe(200);
+    expect(calls.at(-1)!.body).toContain(`tệp-chưa-lưu-${id}`);
     expect((await read(gv, id)).data.data).toEqual({ v: 1 });
     for (const r of [auto, paste]) expect(r.text).not.toContain(OPENAI_KEY);
   });
 
-  it('gợi ý câu hỏi bằng OpenAI và Claude Haiku 5.5; câu sai dạng bị loại; không tự lưu', async () => {
+  it('gợi ý câu hỏi; không gửi dấu ngoặc; câu sai dạng bị loại; không tự lưu', async () => {
     const gv = await login(srv, A.users.teacher);
     const { id } = await audio(gv);
-    for (const provider of ['openai', 'claude']) {
-      const r = await suggest(gv, id, { provider });
-      expect(r.status, r.text).toBe(200);
-      expect(r.data.questions.map((x: any) => x.q)).toEqual(['Who is it?', 'Likes?']);
-      expect(r.text).not.toContain(OPENAI_KEY);
-      expect(r.text).not.toContain(CLAUDE_KEY);
-      const sent = calls.at(-1)!;
-      const body = JSON.parse(sent.body);
-      if (provider === 'claude') {
-        expect(sent.url).toContain('/v1/messages');
-        expect(sent.auth).toContain(CLAUDE_KEY);
-        expect(body.model).toBe('claude-haiku-5-5');
-        expect(body.output_config.format.type).toBe('json_schema');
-      } else {
-        expect(sent.url).toContain('/v1/chat/completions');
-        expect(body.model).toBe('gpt-6-luna');
-        expect(body.response_format.type).toBe('json_schema');
-      }
-    }
+    const r = await suggest(gv, id);
+    expect(r.status, r.text).toBe(200);
+    expect(r.data.questions.map((x: any) => x.q)).toEqual(['Who is it?', 'Likes?']);
+    expect(r.text).not.toContain(OPENAI_KEY);
+    const sent = calls.at(-1)!;
+    const body = JSON.parse(sent.body);
+    expect(sent.url).toContain('/v1/chat/completions');
+    expect(body.model).toBe('gpt-6-luna');
+    expect(body.response_format.type).toBe('json_schema');
+    expect(body.messages[1].content).toContain('I am Tom.');
+    expect(body.messages[1].content).not.toContain('[Tom]');
     expect((await read(gv, id)).data.data).toEqual({ v: 1 });
     expect((await suggest(gv, id, { script: null })).status).toBe(400);
-    expect((await suggest(gv, id, { provider: 'khac' })).status).toBe(400);
   });
 
   it('lỗi dịch vụ báo rõ, không kèm khóa', async () => {
@@ -309,15 +362,13 @@ describe('gọi dịch vụ bằng khóa ở máy chủ', () => {
     for (const [status, run] of [
       [500, () => script(gv, id, { mode: 'auto' })],
       [401, () => suggest(gv, id)],
-      [401, () => suggest(gv, id, { provider: 'claude' })],
-      [400, () => suggest(gv, id, { provider: 'claude' })],
+      [400, () => suggest(gv, id)],
     ] as const) {
       failNext = status;
       const r = await run();
       expect(r.status, r.text).toBe(502);
-      expect(r.data.message).toMatch(/OpenAI|Claude/);
+      expect(r.data.message).toContain('OpenAI');
       expect(r.text).not.toContain(OPENAI_KEY);
-      expect(r.text).not.toContain(CLAUDE_KEY);
     }
   });
 });

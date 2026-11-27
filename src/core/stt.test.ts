@@ -1,15 +1,7 @@
-// Tự sinh script bằng dịch vụ OpenAI (SPEC §12.4): đọc kết quả, gửi yêu cầu, báo lỗi.
+// Tự sinh script cho tệp âm (SPEC §12.4): đọc kết quả, gửi qua máy chủ, báo lỗi.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import sample from '../../docs/vi-du/course-mau.json';
-import {
-  dataUrlToBlob,
-  maskKey,
-  parseTranscription,
-  SttError,
-  STT_MAX_BYTES,
-  transcribe,
-  transcriptionUrl,
-} from './stt';
+import { dataUrlToBlob, parseTranscription, SttError, STT_MAX_BYTES, transcribe } from './stt';
 import type { Course } from './types';
 import { validateCourse } from './validate';
 
@@ -55,63 +47,53 @@ describe('script của tệp âm', () => {
     expect(validateCourse(c).ok).toBe(true);
   });
 
-  it('đổi data URL thành Blob; địa chỉ lệnh; che khóa', async () => {
+  it('đổi data URL thành Blob', async () => {
     const b = dataUrlToBlob('data:audio/mpeg;base64,AAEC')!;
     expect(b.type).toBe('audio/mpeg');
     expect(new Uint8Array(await b.arrayBuffer())).toEqual(new Uint8Array([0, 1, 2]));
     expect(dataUrlToBlob('https://x')).toBeNull();
-    expect(transcriptionUrl('https://api.openai.com/')).toBe(
-      'https://api.openai.com/v1/audio/transcriptions',
-    );
-    expect(maskKey('sk-abcdefghijklmn')).toBe('sk-…klmn');
   });
 });
 
-describe('gọi dịch vụ', () => {
-  const cfg = { url: 'https://api.openai.com', key: 'sk-test-123456' };
+describe('gọi qua máy chủ', () => {
   const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/mpeg' });
 
-  it('gửi đúng khóa, mô hình, định dạng và trả script', async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ text: 'Hi', segments: [{ start: 0, end: 1, text: 'Hi' }] }), {
-          status: 200,
-        }),
-    );
+  it('gửi tệp tới máy chủ, không kèm khóa; trả script', async () => {
+    const script = { lines: [{ t0: 0, t1: 1, html: 'Hi' }] };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ script })));
     vi.stubGlobal('fetch', fetchMock);
-    const s = await transcribe(blob, 'tom.mp3', cfg);
-    expect(s.lines).toEqual([{ t0: 0, t1: 1, html: 'Hi' }]);
+    expect(await transcribe(blob, 'tom a.mp3')).toEqual(script);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://api.openai.com/v1/audio/transcriptions');
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer sk-test-123456');
-    const form = init.body as FormData;
-    expect(form.get('model')).toBe('whisper-1');
-    expect(form.get('response_format')).toBe('verbose_json');
-    expect(form.getAll('timestamp_granularities[]')).toEqual(['segment', 'word']);
+    expect(url).toBe('/api/v1/ai/transcribe?name=tom%20a.mp3');
+    expect(init.headers).toEqual({ 'content-type': 'audio/mpeg' });
+    expect(init.body).toBe(blob);
   });
 
-  it('khóa sai, lỗi máy chủ, mất mạng, tệp quá lớn: báo lỗi rõ', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('{}', { status: 401 })),
-    );
-    await expect(transcribe(blob, 'a.mp3', cfg)).rejects.toMatchObject({ code: 'auth' });
+  it('chưa có khóa, lỗi máy chủ, mất mạng, tệp quá lớn: báo lỗi rõ', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(
-        async () => new Response(JSON.stringify({ error: { message: 'quota' } }), { status: 429 }),
+        async () =>
+          new Response(JSON.stringify({ error: 'nokey', message: 'Admin chưa nhập khóa.' }), {
+            status: 503,
+          }),
       ),
     );
-    await expect(transcribe(blob, 'a.mp3', cfg)).rejects.toThrow(/429: quota/);
+    await expect(transcribe(blob, 'a.mp3')).rejects.toMatchObject({
+      code: 'nokey',
+      message: 'Admin chưa nhập khóa.',
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 500 })),
+    );
+    await expect(transcribe(blob, 'a.mp3')).rejects.toThrow(/500/);
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
     );
-    await expect(transcribe(blob, 'a.mp3', cfg)).rejects.toMatchObject({ code: 'network' });
+    await expect(transcribe(blob, 'a.mp3')).rejects.toMatchObject({ code: 'network' });
     const big = { size: STT_MAX_BYTES + 1 } as Blob;
-    await expect(transcribe(big, 'a.mp3', cfg)).rejects.toBeInstanceOf(SttError);
-    await expect(transcribe(blob, 'a.mp3', { ...cfg, key: '' })).rejects.toMatchObject({
-      code: 'nokey',
-    });
+    await expect(transcribe(big, 'a.mp3')).rejects.toBeInstanceOf(SttError);
   });
 });

@@ -1,39 +1,25 @@
 // Đợt 0.6.24 (kiểm tay lần 4, F14; SPEC §12.4 bản 1.4): Tạo âm từ script cho đối tượng Audio.
 // Dịch vụ OpenAI được giả lập bằng page.route nên kiểm không gọi mạng thật và không tốn phí.
 import { expect, test, type Page } from './fixtures';
-import { course, createCourse, dialog, objByName, pickFromSplit } from './helpers';
+import { course, createCourseSignedIn, dialog, objByName, pickFromSplit } from './helpers';
 
 test.use({ viewport: { width: 1600, height: 900 } });
-test.beforeEach(async ({ page }) => createCourse(page));
+test.beforeEach(async ({ page }) => createCourseSignedIn(page));
 
-const API = 'https://api.openai.com/v1/audio/speech';
+const API = '**/api/v1/ai/speech';
 const panel = (page: Page) => page.getByTestId('panel');
 const tts = (page: Page) => panel(page).getByTestId('tts-section');
 
-async function withKey(page: Page, consent = false) {
-  await page.evaluate(
-    (c) =>
-      localStorage.setItem(
-        'sc.stt',
-        JSON.stringify({
-          url: 'https://api.openai.com',
-          key: 'sk-test-abcdefgh1234',
-          ttsConsent: c,
-        }),
-      ),
-    consent,
-  );
-}
+/** Đã đồng ý gửi chữ từ trước (không hỏi lại). */
+const agreed = (page: Page) =>
+  page.evaluate(() => localStorage.setItem('sc.ai.consent', JSON.stringify({ tts: true })));
 
 test('F14: nhập chữ, chọn giọng, Tạo âm: hỏi đồng ý gửi chữ, gán tệp mp3 cho Audio, chữ thành script; hoàn tác một bước', async ({
   page,
 }) => {
   await pickFromSplit(page, 'Media', 'Audio');
-  await withKey(page);
   let body: Record<string, unknown> = {};
-  let auth = '';
   await page.route(API, async (route) => {
-    auth = route.request().headers()['authorization'] ?? '';
     body = JSON.parse(route.request().postData() ?? '{}');
     await route.fulfill({
       status: 200,
@@ -53,13 +39,7 @@ test('F14: nhập chữ, chọn giọng, Tạo âm: hỏi đồng ý gửi chữ
   await dialog(page).getByRole('button', { name: 'Đồng ý, tạo âm' }).click();
 
   await expect(page.getByTestId('media-name')).toHaveText('Hello, I am Tom. I.mp3');
-  expect(auth).toBe('Bearer sk-test-abcdefgh1234');
-  expect(body).toEqual({
-    model: 'tts-1',
-    input: 'Hello, I am Tom.\nI like cats.',
-    voice: 'nova',
-    response_format: 'mp3',
-  });
+  expect(body).toEqual({ text: 'Hello, I am Tom.\nI like cats.', voice: 'nova' });
   const src = (await objByName(page, 'Audio')).config.src as string;
   expect(src).toMatch(/^asset:/);
   const a = (await course(page)).library[src.slice(6)];
@@ -72,7 +52,7 @@ test('F14: nhập chữ, chọn giọng, Tạo âm: hỏi đồng ý gửi chữ
   ]);
   await expect(panel(page).getByTestId('script-lines').locator('li')).toHaveCount(2);
   expect(
-    JSON.parse((await page.evaluate(() => localStorage.getItem('sc.stt'))) ?? '{}').ttsConsent,
+    JSON.parse((await page.evaluate(() => localStorage.getItem('sc.ai.consent'))) ?? '{}').tts,
   ).toBe(true);
 
   await page.keyboard.press('Control+z');
@@ -83,7 +63,7 @@ test('F14: chữ dài hơn 4096 ký tự thì không bấm được, không gử
   page,
 }) => {
   await pickFromSplit(page, 'Media', 'Audio');
-  await withKey(page, true);
+  await agreed(page);
   let calls = 0;
   await page.route(API, async (route) => {
     calls++;

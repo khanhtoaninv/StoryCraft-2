@@ -1,10 +1,9 @@
-// Mục "Script" của tệp âm trên Panel (SPEC §12.4): khóa OpenAI, Tạo script (có script rồi thì nút
+// Mục "Script" của tệp âm trên Panel (SPEC §12.4): Tạo script (có script rồi thì nút
 // thành Xóa script), nhập / dán tay, sửa chữ từng dòng (đậm / nghiêng / gạch chân như trình soạn blog,
 // không chèn media), ngắt dòng (Enter hoặc nút Ngắt dòng), gộp dòng (Backspace ở đầu dòng), xóa dòng.
 // Các dòng nằm trong một card viền mờ.
 // Mọi thay đổi đi qua hàm chỉnh sửa trung tâm (editScript / store.edit).
 import { useEffect, useRef, useState } from 'react';
-import { maskKey } from '../core/stt';
 import type { ScriptLine } from '../core/types';
 import { plainText } from '../lecture/rich';
 import { RichText } from '../lecture/RichText';
@@ -12,6 +11,7 @@ import { isTimed, mergeLines, splitLine } from '../lecture/script';
 import { IconButton } from '../ui/IconButton';
 import { readPref, writePref } from '../ui/prefs';
 import { confirmDialog } from '../ui/overlay';
+import { AiLoginNote, useAiAvailable } from './aiUse';
 import { store, useEditor } from './ctx';
 import { applyInline, caretSplit, contentFromDom } from '../lecture/richEdit';
 import {
@@ -21,9 +21,7 @@ import {
   fmtTime,
   generateScript,
   pasteScript,
-  setupSttKey,
   useScriptRunning,
-  useSttConfig,
 } from './scriptOps';
 
 const splitAtCaret = (root: HTMLElement) => caretSplit(root, store.course.theme);
@@ -33,7 +31,7 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
   useEditor((s) => s.course);
   const assetId = typeof src === 'string' && src.startsWith('asset:') ? src.slice(6) : '';
   const running = useScriptRunning(assetId);
-  const cfg = useSttConfig();
+  const ai = useAiAvailable();
   const listRef = useRef<HTMLOListElement>(null);
   /** Đang ngắt / gộp: bỏ qua lần rời ô (nội dung đã ghi theo DOM lúc ngắt). */
   const skipBlur = useRef(false);
@@ -124,12 +122,6 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
   return (
     <div className="pn-script" data-testid="script-section" data-asset={assetId}>
       <h4 className="pn-subhead">{title}</h4>
-      <p className="pn-note" data-testid="stt-key">
-        {cfg ? `Khóa OpenAI: ${maskKey(cfg.key)}` : 'Chưa có khóa OpenAI.'}{' '}
-        <button type="button" className="pn-link" onClick={() => void setupSttKey()}>
-          {cfg ? 'Đổi khóa…' : 'Nhập khóa…'}
-        </button>
-      </p>
       {running ? (
         <div className="pn-script__busy" role="status" data-testid="script-busy">
           <span>Đang tạo script…</span>
@@ -150,7 +142,7 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
         >
           Xóa script
         </button>
-      ) : (
+      ) : ai ? (
         <button
           type="button"
           className="ui-btn ui-btn--line pn-wide"
@@ -159,6 +151,8 @@ export function ScriptSection({ src, title = 'Script' }: { src: unknown; title?:
         >
           Tạo script
         </button>
+      ) : (
+        <AiLoginNote what="tạo script tự động" />
       )}
       <button
         type="button"

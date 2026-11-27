@@ -1,60 +1,17 @@
-// Tự sinh script cho tệp âm bằng dịch vụ chuyển giọng nói thành chữ của OpenAI (SPEC §12.4).
-// Khóa API là cài đặt của app trên máy người dùng (localStorage `sc.stt`), KHÔNG nằm trong course.
+// Tạo script từ âm và tạo âm từ chữ bằng OpenAI (SPEC §12.4). Mọi lời gọi đi qua máy chủ bằng khóa Admin
+// nhập; trình duyệt không giữ khóa. Tệp này dùng chung cho app và máy chủ (không đụng DOM ở mức tệp).
 import type { AudioScript } from './types';
 
-export interface SttConfig {
-  /** Địa chỉ gốc của dịch vụ (mặc định OpenAI); cho đổi sang dịch vụ tương thích. */
-  url: string;
-  key: string;
-  /** Người dùng đã đồng ý gửi âm thanh ra ngoài thiết bị (hỏi lần đầu). */
-  consent?: boolean;
-  /** Người dùng đã đồng ý gửi chữ ra ngoài để tạo âm (Gen Âm, hỏi lần đầu). */
-  ttsConsent?: boolean;
-}
-
-export const STT_DEFAULT_URL = 'https://api.openai.com';
 export const STT_MODEL = 'whisper-1';
 /** Giới hạn tệp của dịch vụ OpenAI. */
 export const STT_MAX_BYTES = 25 * 1024 * 1024;
 
-const STORE_KEY = 'sc.stt';
-
-export function readStt(): SttConfig | null {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw) as Partial<SttConfig>;
-    if (!v || typeof v.key !== 'string' || !v.key) return null;
-    return {
-      url: typeof v.url === 'string' && v.url ? v.url : STT_DEFAULT_URL,
-      key: v.key,
-      consent: !!v.consent,
-      ...(v.ttsConsent ? { ttsConsent: true } : {}),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function writeStt(cfg: SttConfig | null): void {
-  try {
-    if (cfg) localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
-    else localStorage.removeItem(STORE_KEY);
-  } catch {
-    /* bỏ qua */
-  }
-}
-
-/** Hiện khóa đã lưu dưới dạng che (không hiện lại khóa thật). */
-export function maskKey(key: string): string {
-  if (key.length <= 8) return '••••';
-  return `${key.slice(0, 3)}…${key.slice(-4)}`;
-}
-
-/** Địa chỉ đầy đủ của lệnh chuyển giọng nói thành chữ. */
-export function transcriptionUrl(base: string): string {
-  return `${base.trim().replace(/\/+$/, '')}/v1/audio/transcriptions`;
-}
+export const TTS_MODEL = 'tts-1';
+export const TTS_FORMAT = 'mp3';
+/** Giới hạn chữ của dịch vụ. */
+export const TTS_MAX_CHARS = 4096;
+/** Các giọng của mô hình tts-1. */
+export const TTS_VOICES = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'] as const;
 
 /** Đổi chuỗi data URL (tệp âm trong thư viện) thành Blob để gửi đi. */
 export function dataUrlToBlob(dataUrl: string): Blob | null {
@@ -106,57 +63,52 @@ export function parseTranscription(json: unknown, duration?: number): AudioScrip
 export class SttError extends Error {
   constructor(
     message: string,
-    readonly code: 'nokey' | 'toolarge' | 'nofile' | 'auth' | 'network' | 'server' | 'aborted',
+    readonly code: 'nokey' | 'toolarge' | 'nofile' | 'network' | 'server' | 'aborted',
   ) {
     super(message);
   }
 }
 
-/** Gửi tệp âm tới dịch vụ và trả về script. Lỗi thì ném `SttError` có thông báo tiếng Việt. */
+/** Gọi một đường dịch vụ của máy chủ. Lỗi thì ném `SttError` có thông báo tiếng Việt. */
+export async function aiFetch(path: string, init: RequestInit, aborted: string): Promise<Response> {
+  let res: Response;
+  try {
+    // Cookie phiên do trình duyệt tự gửi (cùng gốc).
+    res = await fetch(`/api/v1/ai/${path}`, { method: 'POST', ...init });
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw new SttError(aborted, 'aborted');
+    throw new SttError('Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.', 'network');
+  }
+  if (res.ok) return res;
+  const body = (await res.json().catch(() => null)) as {
+    error?: string;
+    message?: string;
+  } | null;
+  throw new SttError(
+    body?.message ?? `Máy chủ báo lỗi ${res.status}.`,
+    body?.error === 'nokey' ? 'nokey' : 'server',
+  );
+}
+
+/** Gửi tệp âm qua máy chủ và nhận script. */
 export async function transcribe(
   audio: Blob,
   fileName: string,
-  cfg: SttConfig,
   signal?: AbortSignal,
 ): Promise<AudioScript> {
-  if (!cfg.key) throw new SttError('Chưa nhập khóa API của OpenAI.', 'nokey');
   if (audio.size > STT_MAX_BYTES)
     throw new SttError(
       'Tệp âm lớn hơn 25 MB: dịch vụ không nhận. Hãy cắt ngắn tệp rồi thử lại.',
       'toolarge',
     );
-  const form = new FormData();
-  form.append('file', audio, fileName || 'audio');
-  form.append('model', STT_MODEL);
-  form.append('response_format', 'verbose_json');
-  form.append('timestamp_granularities[]', 'segment');
-  form.append('timestamp_granularities[]', 'word');
-  let res: Response;
-  try {
-    res = await fetch(transcriptionUrl(cfg.url), {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${cfg.key}` },
-      body: form,
+  const res = await aiFetch(
+    `transcribe?name=${encodeURIComponent(fileName || 'audio')}`,
+    {
+      headers: { 'content-type': audio.type || 'application/octet-stream' },
+      body: audio,
       signal,
-    });
-  } catch (e) {
-    if ((e as Error)?.name === 'AbortError') throw new SttError('Đã hủy tạo script.', 'aborted');
-    throw new SttError(
-      'Không gọi được dịch vụ (mất mạng, hoặc trình duyệt chặn gọi tới địa chỉ này).',
-      'network',
-    );
-  }
-  if (res.status === 401 || res.status === 403)
-    throw new SttError('Khóa API không đúng hoặc không có quyền.', 'auth');
-  if (!res.ok) {
-    let detail = '';
-    try {
-      const body = (await res.json()) as { error?: { message?: string } };
-      detail = body?.error?.message ?? '';
-    } catch {
-      /* bỏ qua */
-    }
-    throw new SttError(`Dịch vụ báo lỗi ${res.status}${detail ? `: ${detail}` : ''}.`, 'server');
-  }
-  return parseTranscription(await res.json());
+    },
+    'Đã hủy tạo script.',
+  );
+  return ((await res.json()) as { script: AudioScript }).script;
 }

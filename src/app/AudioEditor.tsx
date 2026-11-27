@@ -14,13 +14,11 @@ import {
   LEVEL_NAME,
   MAX_QUESTIONS,
   OPTION_COUNT,
-  PROVIDER_NAME,
   questionError,
   SUGGEST_COUNTS,
   type AudioImage,
   type AudioInteractive,
   type AudioQuestion,
-  type QuizProvider,
   type SuggestLevel,
 } from '../core/audioKit';
 import { newId } from '../core/ids';
@@ -89,7 +87,7 @@ async function consent(user: string) {
   }
   const r = await confirmDialog({
     title: 'Gửi nội dung ra dịch vụ ngoài?',
-    body: 'Tệp âm hoặc script của bài được gửi tới dịch vụ trí tuệ nhân tạo bên ngoài (OpenAI, Claude) để tạo script, gợi ý câu hỏi. Không gửi nội dung có thông tin riêng của học sinh.',
+    body: 'Tệp âm hoặc script của bài được gửi tới dịch vụ trí tuệ nhân tạo bên ngoài (OpenAI) để tạo script, gợi ý câu hỏi. Không gửi nội dung có thông tin riêng của học sinh.',
     confirmLabel: 'Đồng ý gửi',
   });
   if (!r.ok) return false;
@@ -124,7 +122,6 @@ export function AudioEditor({
   const [busy, setBusy] = useState<'image' | 'script' | 'quiz' | 'file' | null>(null);
   const [count, setCount] = useState<number>(5);
   const [level, setLevel] = useState<SuggestLevel>('medium');
-  const [provider, setProvider] = useState<QuizProvider>('openai');
   /** Lệnh gọi dịch vụ đang chạy; "Hủy" làm kết quả về sau bị bỏ. */
   const running = useRef<AbortController | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -143,8 +140,7 @@ export function AudioEditor({
   const services = view.services;
   const script = draft.script;
   const quiz = draft.quiz;
-  const providers = (['openai', 'claude'] as const).filter((p) => services?.[p]);
-  const chosen: QuizProvider = providers.includes(provider) ? provider : (providers[0] ?? provider);
+  const ready = !!services?.ready;
   const patch = (p: Partial<AudioDraft>) => setDraft((d) => ({ ...d, ...p }));
 
   // ----- Tệp âm, ảnh -----
@@ -292,7 +288,6 @@ export function AudioEditor({
             script,
             count: replace ? 1 : count,
             level,
-            provider: chosen,
             avoid: quiz.map((q) => q.q).filter(Boolean),
           },
           signal,
@@ -389,16 +384,16 @@ export function AudioEditor({
       </p>
 
       <h3 className="acc-h3">Script</h3>
-      {services && !services.stt && (
+      {services && !ready && (
         <p className="acc-muted" data-testid="audio-no-stt">
-          Máy chủ chưa cài khóa dịch vụ nên chưa tạo script được. Báo người quản trị.
+          Admin chưa nhập khóa dịch vụ nên chưa tạo script, gợi ý câu hỏi được.
         </p>
       )}
       <p className="acc-row">
         <button
           type="button"
           className="ui-btn ui-btn--line"
-          disabled={!idle || !services?.stt}
+          disabled={!idle || !ready}
           data-testid="audio-script-auto"
           onClick={() => void makeScript('auto')}
         >
@@ -407,7 +402,7 @@ export function AudioEditor({
         <button
           type="button"
           className="ui-btn ui-btn--line"
-          disabled={!idle || !services?.stt}
+          disabled={!idle || !ready}
           aria-expanded={paste !== null}
           data-testid="audio-script-paste"
           onClick={() => setPaste(paste === null ? '' : null)}
@@ -523,26 +518,10 @@ export function AudioEditor({
             ))}
           </select>
         </label>
-        <label>
-          Dịch vụ{' '}
-          <select
-            className="ui-input"
-            value={chosen}
-            data-testid="audio-provider"
-            onChange={(e) => setProvider(e.target.value as QuizProvider)}
-          >
-            {(Object.keys(PROVIDER_NAME) as QuizProvider[]).map((k) => (
-              <option key={k} value={k} disabled={!services?.[k]}>
-                {PROVIDER_NAME[k]}
-                {services?.[k] ? '' : ' (chưa cài khóa)'}
-              </option>
-            ))}
-          </select>
-        </label>
         <button
           type="button"
           className="ui-btn ui-btn--line"
-          disabled={!idle || !script || !providers.length}
+          disabled={!idle || !script || !ready}
           title={script ? undefined : 'Cần có script'}
           data-testid="audio-suggest"
           onClick={() => suggest()}
@@ -572,7 +551,7 @@ export function AudioEditor({
                 <b>Câu {i + 1}</b>
                 {q.draft && <Badge tone="info">Nháp</Badge>}
                 <span className="aud-grow" />
-                {script && providers.length > 0 && q.draft && (
+                {script && ready && q.draft && (
                   <button
                     type="button"
                     className="ui-btn ui-btn--line"

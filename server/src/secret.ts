@@ -50,6 +50,43 @@ export async function verifySecret(secret: string, stored: string | null): Promi
   return same(await pbkdf2(secret, m[2], Number(m[1])), m[3]);
 }
 
+const aesKey = async (secret: string) =>
+  crypto.subtle.importKey(
+    'raw',
+    await crypto.subtle.digest('SHA-256', enc.encode(secret)),
+    'AES-GCM',
+    false,
+    ['encrypt', 'decrypt'],
+  );
+const unhex = (s: string) => new Uint8Array((s.match(/../g) ?? []).map((x) => parseInt(x, 16)));
+
+/** Mã hóa một chuỗi để cất ở máy chủ: `v1$<iv>$<chữ mã>` (AES-GCM). */
+export async function sealSecret(secret: string, text: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const out = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    await aesKey(secret),
+    enc.encode(text),
+  );
+  return `v1$${hex(iv)}$${hex(out)}`;
+}
+
+/** Giải mã; sai bí mật hoặc dữ liệu hỏng thì null. */
+export async function openSecret(secret: string, sealed: string): Promise<string | null> {
+  const m = /^v1\$([0-9a-f]{24})\$([0-9a-f]+)$/.exec(sealed);
+  if (!m) return null;
+  try {
+    const out = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: unhex(m[1]) },
+      await aesKey(secret),
+      unhex(m[2]),
+    );
+    return new TextDecoder().decode(out);
+  } catch {
+    return null;
+  }
+}
+
 /** PIN ngẫu nhiên 4 số (0000–9999). */
 export function randomPin(): string {
   return String(crypto.getRandomValues(new Uint32Array(1))[0] % 10_000).padStart(4, '0');

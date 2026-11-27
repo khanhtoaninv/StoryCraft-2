@@ -1,18 +1,9 @@
-// Lệnh của script tệp âm (SPEC §12.4): nhập khóa OpenAI, tự sinh script, xóa script.
-// Khóa lưu cục bộ trong trình duyệt (`sc.stt`); script lưu vào course qua hàm chỉnh sửa trung tâm.
+// Lệnh của script tệp âm (SPEC §12.4): tự sinh script, Tạo âm (gọi qua máy chủ), xóa script.
+// Script lưu vào course qua hàm chỉnh sửa trung tâm.
 import { resolveSrc } from '../core/assetUrl';
 import { withHash } from '../core/assetHash';
 import { useSyncExternalStore } from 'react';
-import {
-  dataUrlToBlob,
-  maskKey,
-  readStt,
-  STT_DEFAULT_URL,
-  SttError,
-  transcribe,
-  writeStt,
-  type SttConfig,
-} from '../core/stt';
+import { dataUrlToBlob, SttError, transcribe } from '../core/stt';
 import { blobToDataUrl, speechFileName, synthesize, TTS_MAX_CHARS } from '../core/tts';
 import { newId } from '../core/ids';
 import { draftLayer } from '../core/store';
@@ -39,55 +30,26 @@ export function useScriptRunning(assetId: string): boolean {
   return running.has(assetId);
 }
 
-/* ---- Khóa API ---- */
-let keyVersion = 0;
-export function useSttConfig(): SttConfig | null {
-  useSyncExternalStore(subscribe, () => version + keyVersion);
-  return readStt();
-}
-
-/** Hộp nhập khóa OpenAI (Cài đặt app). Trả về cấu hình sau khi lưu, hoặc null nếu bỏ qua / xóa. */
-export async function setupSttKey(): Promise<SttConfig | null> {
-  const cur = readStt();
-  const r = await confirmDialog({
-    title: 'Khóa API của OpenAI (tạo script)',
-    body:
-      'Dùng để tự sinh script cho âm thanh. Khóa chỉ lưu trong trình duyệt trên máy này, không nằm trong course và không xuất theo course. ' +
-      (cur
-        ? `Khóa đang dùng: ${maskKey(cur.key)}. Nhập khóa mới để thay.`
-        : 'Lấy khóa ở trang quản lý API của OpenAI (bắt đầu bằng "sk-").'),
-    input: { label: 'Khóa API', value: '', type: 'password', placeholder: 'sk-…' },
-    confirmLabel: 'Lưu khóa',
-    extraLabel: cur ? 'Xóa khóa' : undefined,
-  });
-  if (r.extra) {
-    const sure = await confirmDialog({
-      title: 'Xóa khóa OpenAI?',
-      body: 'Sau khi xóa, muốn tạo script phải nhập lại khóa. Script đã tạo vẫn giữ nguyên.',
-      confirmLabel: 'Xóa',
-      danger: true,
-    });
-    if (sure.ok) {
-      writeStt(null);
-      keyVersion++;
-      emit();
-      toast('Đã xóa khóa OpenAI khỏi trình duyệt.');
-    }
-    return null;
+/* ---- Đồng ý gửi ra ngoài (hỏi lần đầu, nhớ theo máy) ---- */
+const CONSENT = 'sc.ai.consent';
+type Sent = 'stt' | 'tts';
+async function consent(kinds: Sent[], title: string, body: string, confirmLabel: string) {
+  let done: Partial<Record<Sent, boolean>> = {};
+  try {
+    done = JSON.parse(localStorage.getItem(CONSENT) ?? '{}') as typeof done;
+  } catch {
+    /* không đọc được thì hỏi */
   }
-  if (!r.ok) return null;
-  const key = r.value.trim();
-  if (!key) {
-    if (cur) return cur;
-    toast('Chưa nhập khóa.', 'warn');
-    return null;
+  if (kinds.every((k) => done[k])) return true;
+  const r = await confirmDialog({ title, body, confirmLabel });
+  if (!r.ok) return false;
+  try {
+    for (const k of kinds) done[k] = true;
+    localStorage.setItem(CONSENT, JSON.stringify(done));
+  } catch {
+    /* lần sau hỏi lại */
   }
-  const next: SttConfig = { url: cur?.url ?? STT_DEFAULT_URL, key, consent: cur?.consent };
-  writeStt(next);
-  keyVersion++;
-  emit();
-  toast(`Đã lưu khóa OpenAI (${maskKey(key)}).`);
-  return next;
+  return true;
 }
 
 /** Tự sinh script cho tài nguyên âm `assetId` bằng OpenAI. */
@@ -95,19 +57,15 @@ export async function generateScript(assetId: string): Promise<void> {
   if (running.has(assetId)) return;
   const asset = store.course.library[assetId];
   if (!asset || asset.type !== 'audio') return toast('Không tìm thấy tệp âm.', 'error');
-  let cfg = readStt();
-  if (!cfg) cfg = await setupSttKey();
-  if (!cfg) return;
-  if (!cfg.consent) {
-    const ok = await confirmDialog({
-      title: 'Gửi âm thanh tới OpenAI?',
-      body: `Tệp "${asset.name}" sẽ được gửi tới dịch vụ của OpenAI để chuyển thành chữ. Phí tính vào khóa API của bạn (theo số phút âm thanh).`,
-      confirmLabel: 'Đồng ý, tạo script',
-    });
-    if (!ok.ok) return;
-    cfg = { ...cfg, consent: true };
-    writeStt(cfg);
-  }
+  if (
+    !(await consent(
+      ['stt'],
+      'Gửi âm thanh tới OpenAI?',
+      `Tệp "${asset.name}" sẽ được gửi tới dịch vụ của OpenAI để chuyển thành chữ.`,
+      'Đồng ý, tạo script',
+    ))
+  )
+    return;
   if (asset.script?.lines.length) {
     const again = await confirmDialog({
       title: 'Tạo lại script?',
@@ -127,7 +85,7 @@ export async function generateScript(assetId: string): Promise<void> {
   running.set(assetId, ctrl);
   emit();
   try {
-    const script = await transcribe(blob, asset.name, cfg, ctrl.signal);
+    const script = await transcribe(blob, asset.name, ctrl.signal);
     if (!script.lines.length) {
       toast('Dịch vụ không nghe được lời nào trong tệp này.', 'warn');
       return;
@@ -141,7 +99,6 @@ export async function generateScript(assetId: string): Promise<void> {
     const err = e as SttError;
     if (err.code === 'aborted') toast('Đã hủy tạo script.');
     else toast(`Không tạo được script: ${err.message ?? String(e)}`, 'error');
-    if (err.code === 'auth') void setupSttKey();
   } finally {
     running.delete(assetId);
     emit();
@@ -251,25 +208,21 @@ export async function generateSpeech(
     toast(`Chữ dài ${input.length} ký tự, tối đa ${TTS_MAX_CHARS}: chưa gửi đi.`, 'error');
     return false;
   }
-  let cfg = readStt();
-  if (!cfg) cfg = await setupSttKey();
-  if (!cfg) return false;
-  if (!cfg.ttsConsent) {
-    const ok = await confirmDialog({
-      title: 'Gửi chữ tới OpenAI?',
-      body: `Đoạn chữ (${input.length} ký tự) sẽ được gửi tới dịch vụ của OpenAI để đọc thành âm thanh. Phí tính vào khóa API của bạn (theo số ký tự).`,
-      confirmLabel: 'Đồng ý, tạo âm',
-    });
-    if (!ok.ok) return false;
-    cfg = { ...cfg, ttsConsent: true };
-    writeStt(cfg);
-  }
+  if (
+    !(await consent(
+      ['tts'],
+      'Gửi chữ tới OpenAI?',
+      `Đoạn chữ (${input.length} ký tự) sẽ được gửi tới dịch vụ của OpenAI để đọc thành âm thanh.`,
+      'Đồng ý, tạo âm',
+    ))
+  )
+    return false;
   const { slideId, layerId } = store.getState();
   const ctrl = new AbortController();
   running.set(key, ctrl);
   emit();
   try {
-    const blob = await synthesize(input, voice, cfg, ctrl.signal);
+    const blob = await synthesize(input, voice, ctrl.signal);
     const src = await blobToDataUrl(blob);
     const lines = linesFromText(input);
     let done = false;
@@ -315,7 +268,6 @@ export async function generateSpeech(
     const err = e as SttError;
     if (err.code === 'aborted') toast('Đã hủy tạo âm.');
     else toast(`Không tạo được âm: ${err.message ?? String(e)}`, 'error');
-    if (err.code === 'auth') void setupSttKey();
     return false;
   } finally {
     running.delete(key);
@@ -344,30 +296,26 @@ export async function generateReadAudio(
     toast(`Bài đọc dài ${input.length} ký tự, tối đa ${TTS_MAX_CHARS}: chưa gửi đi.`, 'error');
     return false;
   }
-  let cfg = readStt();
-  if (!cfg) cfg = await setupSttKey();
-  if (!cfg) return false;
-  if (!cfg.ttsConsent || !cfg.consent) {
-    const ok = await confirmDialog({
-      title: 'Gửi bài đọc tới OpenAI?',
-      body: `Chữ của bài (${input.length} ký tự) được gửi tới OpenAI để đọc thành âm (một lần cho cả bài), rồi âm vừa tạo được gửi lại để lấy thời gian từng từ. Phí tính vào khóa API của bạn.`,
-      confirmLabel: 'Đồng ý, tạo âm',
-    });
-    if (!ok.ok) return false;
-    cfg = { ...cfg, ttsConsent: true, consent: true };
-    writeStt(cfg);
-  }
+  if (
+    !(await consent(
+      ['tts', 'stt'],
+      'Gửi bài đọc tới OpenAI?',
+      `Chữ của bài (${input.length} ký tự) được gửi tới OpenAI để đọc thành âm (một lần cho cả bài), rồi âm vừa tạo được gửi lại để lấy thời gian từng từ.`,
+      'Đồng ý, tạo âm',
+    ))
+  )
+    return false;
   const { slideId, layerId } = store.getState();
   const ctrl = new AbortController();
   running.set(key, ctrl);
   emit();
   try {
-    const blob = await synthesize(input, voice, cfg, ctrl.signal);
+    const blob = await synthesize(input, voice, ctrl.signal);
     const src = await blobToDataUrl(blob);
     const name = speechFileName(input);
     let script: Awaited<ReturnType<typeof transcribe>> | null = null;
     try {
-      script = await transcribe(blob, name, cfg, ctrl.signal);
+      script = await transcribe(blob, name, ctrl.signal);
     } catch (e) {
       if ((e as SttError).code === 'aborted') throw e;
       toast(`Đã có âm nhưng chưa lấy được thời gian: ${(e as Error).message}`, 'warn');
@@ -398,7 +346,6 @@ export async function generateReadAudio(
     const err = e as SttError;
     if (err.code === 'aborted') toast('Đã hủy tạo âm.');
     else toast(`Không tạo được âm: ${err.message ?? String(e)}`, 'error');
-    if (err.code === 'auth') void setupSttKey();
     return false;
   } finally {
     running.delete(key);

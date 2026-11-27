@@ -14,6 +14,7 @@ import sys0011 from '../migrations/sys/0011_dien_thoai.sql';
 import sys0012 from '../migrations/sys/0012_thu_vien.sql';
 import sys0013 from '../migrations/sys/0013_kiem_duyet.sql';
 import sys0014 from '../migrations/sys/0014_audio_tuong_tac.sql';
+import sys0015 from '../migrations/sys/0015_cai_dat.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
@@ -50,6 +51,7 @@ export const SYS_MIGRATIONS: Migration[] = [
   { id: '0012_thu_vien', sql: sys0012 },
   { id: '0013_kiem_duyet', sql: sys0013 },
   { id: '0014_audio_tuong_tac', sql: sys0014 },
+  { id: '0015_cai_dat', sql: sys0015 },
 ];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },

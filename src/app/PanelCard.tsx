@@ -3,6 +3,7 @@
 // Content Card và Quiz Card chia cấp (SPEC §8.5.1): `CardPanel` là cấp card, `CardSubPanel` là
 // Panel riêng của một Phần, một Câu, một Đáp án.
 import { stripMarks } from '../core/scriptMask';
+import { AiLoginNote, useAiAvailable } from './aiUse';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CARD_SOUND, QUESTION_LEVEL } from '../core/cardParts';
 import { SoundSection } from './PanelInteract';
@@ -1721,6 +1722,7 @@ function ReadFields({ o, card }: { o: Obj; card: CardData }) {
   );
   const vocab = card.read?.vocab ?? [];
   const [add, setAdd] = useState('');
+  const ai = useAiAvailable();
   return (
     <>
       <h4 className="pn-subhead">Âm của bài đọc</h4>
@@ -1759,7 +1761,8 @@ function ReadFields({ o, card }: { o: Obj; card: CardData }) {
           })()
         }
       />
-      {aid && (
+      {!ai && <AiLoginNote what="tạo âm và mốc thời gian" />}
+      {ai && aid && (
         <button
           type="button"
           className="ui-btn ui-btn--line pn-wide"
@@ -1827,7 +1830,7 @@ function ReadFields({ o, card }: { o: Obj; card: CardData }) {
             Hủy
           </button>
         </div>
-      ) : (
+      ) : !ai ? null : (
         <button
           type="button"
           className="ui-btn ui-btn--primary pn-wide"
@@ -1885,6 +1888,7 @@ function ReadFields({ o, card }: { o: Obj; card: CardData }) {
 function VocabFields({ o, v, i, list }: { o: Obj; v: ReadVocab; i: number; list: ReadVocab[] }) {
   const base = `read.vocab.${i}`;
   const busy = useScriptRunning(speechKey(o.id, base));
+  const ai = useAiAvailable();
   return (
     <div className="pn-speech" data-testid="vocab-item" data-word={v.word}>
       <div className="pn-speech__row">
@@ -1927,25 +1931,27 @@ function VocabFields({ o, v, i, list }: { o: Obj; v: ReadVocab; i: number; list:
       />
       <AssetRowLite o={o} label="Ảnh" type="image" path={`${base}.img`} value={v.img} />
       <AssetRowLite o={o} label="Phát âm" type="audio" path={`${base}.audio`} value={v.audio} />
-      <button
-        type="button"
-        className="ui-btn ui-btn--line pn-wide"
-        disabled={busy || !v.word.trim()}
-        onClick={() =>
-          void (async () => {
-            if (!(await confirmReplaceAudio(v.audio, 'gen'))) return;
-            await generateSpeech(
-              o.id,
-              v.word,
-              TTS_DEFAULT_VOICE,
-              { kind: 'card', path: `${base}.audio` },
-              base,
-            );
-          })()
-        }
-      >
-        {busy ? 'Đang tạo âm…' : 'Gen phát âm từ chữ'}
-      </button>
+      {ai && (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line pn-wide"
+          disabled={busy || !v.word.trim()}
+          onClick={() =>
+            void (async () => {
+              if (!(await confirmReplaceAudio(v.audio, 'gen'))) return;
+              await generateSpeech(
+                o.id,
+                v.word,
+                TTS_DEFAULT_VOICE,
+                { kind: 'card', path: `${base}.audio` },
+                base,
+              );
+            })()
+          }
+        >
+          {busy ? 'Đang tạo âm…' : 'Gen phát âm từ chữ'}
+        </button>
+      )}
     </div>
   );
 }

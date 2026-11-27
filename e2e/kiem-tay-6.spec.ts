@@ -1,12 +1,13 @@
 // Đợt 0.6.26 (kiểm tay 0.6.25): H7 bấm phần Quiz Card thì đưa cả khối lên đầu Panel; H6 kéo mép dưới
 // ảnh để đổi chiều cao ngay trên màn thao tác (bấm đúp về mặc định); phần chưa có nội dung thì không
 // hiện khung trên màn thao tác; Gen Âm cho mọi nút âm (Hình, Content Card, Quiz Card).
-// Dịch vụ OpenAI được giả lập bằng page.route nên kiểm không gọi mạng thật.
+// Đường tạo âm của máy chủ được giả lập bằng page.route nên kiểm không gọi dịch vụ thật.
 import { expect, test, type Page } from './fixtures';
 import {
   addObjects,
   canvas,
   createCourse,
+  createCourseSignedIn,
   dialog,
   editCourse,
   objByName,
@@ -23,7 +24,7 @@ test.beforeEach(async ({ page }) => createCourse(page));
 const panel = (page: Page) => page.getByTestId('panel');
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const API = 'https://api.openai.com/v1/audio/speech';
+const API = '**/api/v1/ai/speech';
 
 async function insert(page: Page, tl: 'Quiz Card' | 'Content Card', preset: string) {
   await tool(page, tl).click();
@@ -210,24 +211,12 @@ test('H6: ảnh chung của Quiz Card kéo được mép dưới (shared.imgH, %
   expect((await objByName(page, card.name)).quiz.shared.imgH ?? null).toBeNull();
 });
 
+/** Đăng nhập, course trên máy, đã đồng ý gửi chữ; giả đường tạo âm của máy chủ. */
 async function withKey(page: Page) {
-  await page.evaluate(() =>
-    localStorage.setItem(
-      'sc.stt',
-      JSON.stringify({
-        url: 'https://api.openai.com',
-        key: 'sk-test-abcdefgh1234',
-        ttsConsent: true,
-      }),
-    ),
-  );
+  await createCourseSignedIn(page);
+  await page.evaluate(() => localStorage.setItem('sc.ai.consent', JSON.stringify({ tts: true })));
   await page.route(API, async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'audio/mpeg',
-      headers: { 'access-control-allow-origin': '*' },
-      body: Buffer.from('ID3-giả'),
-    });
+    await route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from('ID3-giả') });
   });
 }
 /** Mở khối Tạo âm đầu tiên còn đóng rồi Gen; `nth` = số thứ tự của khối đó trong Panel (khối đã mở vẫn còn). */

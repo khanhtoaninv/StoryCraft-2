@@ -7,6 +7,7 @@ import {
   addObjects,
   canvas,
   createCourse,
+  createCourseSignedIn,
   dialog,
   editCourse,
   objByName,
@@ -341,20 +342,11 @@ test('E2 / E7 / mục lục: màu chữ trong Note; khung nhỏ chữ nhỏ hơn
 test('F1 / F4: Tạo âm nằm dưới Tải âm lên, mở ra Script đầu vào + Giọng đọc + Gen; Script trình chiếu riêng ở dưới; một nút một âm', async ({
   page,
 }) => {
+  await createCourseSignedIn(page);
   await pickFromSplit(page, 'Media', 'Audio');
-  await page.evaluate(() =>
-    localStorage.setItem(
-      'sc.stt',
-      JSON.stringify({ url: 'https://api.openai.com', key: 'sk-test-abcd1234', ttsConsent: true }),
-    ),
-  );
-  await page.route('https://api.openai.com/v1/audio/speech', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'audio/mpeg',
-      headers: { 'access-control-allow-origin': '*' },
-      body: Buffer.from('ID3'),
-    }),
+  await page.evaluate(() => localStorage.setItem('sc.ai.consent', JSON.stringify({ tts: true })));
+  await page.route('**/api/v1/ai/speech', (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from('ID3') }),
   );
   const p = panel(page);
   // Thứ tự: Tải âm thanh lên → Tạo âm… (khối đóng sẵn).

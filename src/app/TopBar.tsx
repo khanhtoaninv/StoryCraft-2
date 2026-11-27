@@ -28,7 +28,6 @@ import { assetLib, useAssetLib } from './assetLibState';
 import { go } from './accountRoutes';
 import { retryEdit, store, useEditor, useWhere } from './ctx';
 import { inlineAssets } from '../core/assetUrl';
-import { setupSttKey } from './scriptOps';
 import { openPreview } from './interact';
 
 const STATUS = {
@@ -157,12 +156,6 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       ariaLabel: `Giảm chuyển động: ${l.toLowerCase()}${motion === v ? ' ✓' : ''}`,
       hint: 'Hiệu ứng của bài giảng. "Theo hệ điều hành": Windows › Cài đặt › Trợ năng › Hiệu ứng hình ảnh; macOS › Cài đặt › Trợ năng › Màn hình › Giảm chuyển động.',
     })),
-    {
-      id: 'stt-key',
-      group: 'Cài đặt app',
-      label: 'Khóa OpenAI (tạo script)…',
-      hint: 'Khóa API để tự sinh script cho âm thanh; chỉ lưu trong trình duyệt trên máy này.',
-    },
     { id: 'export', label: 'Xuất course (JSON)' },
     {
       id: 'assets',
@@ -221,8 +214,7 @@ export function TopBar({ mode, onToggleMode, sbOpen, pnOpen, onSidebar, onPanel,
       const next = id.slice(7) as MotionPref;
       setMotion(next);
       setMotionPref(next);
-    } else if (id === 'stt-key') void setupSttKey();
-    else if (id === 'assets') assetLib.open();
+    } else if (id === 'assets') assetLib.open();
     else if (id === 'kho') go('#/kho');
     else if (id === 'giaotrinh') go('#/giao-trinh');
     else if (id === 'export') void exportFile();

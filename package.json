@@ -23,7 +23,6 @@
     "test:load": "vitest run --config server/vitest.load.config.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/lexend": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",

@@ -7,11 +7,13 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import type { SysTab } from './accountRoutes';
 import { Badge, Card, Empty, Stat, Stats } from './OpsKit';
+import { ApiSettings } from './SysSettings';
 
 const TITLE: Record<SysTab, string> = {
   truong: 'Trường',
   'tai-khoan': 'Tài khoản người dùng',
   'nhat-ky': 'Nhật ký hệ thống',
+  'cai-dat': 'Cài đặt',
 };
 const STATUS_NAME: Record<string, string> = {
   active: 'Đang hoạt động',
@@ -32,6 +34,7 @@ export function SysPages({ tab }: { tab: SysTab }) {
             {tab === 'truong' && <Schools />}
             {tab === 'tai-khoan' && <Users />}
             {tab === 'nhat-ky' && <SysLog />}
+            {tab === 'cai-dat' && <ApiSettings />}
           </Shell>
         )
       }
@@ -408,6 +411,8 @@ const LOG_VERB: Record<string, string> = {
   'user.reset': 'tạo liên kết đặt lại mật khẩu cho',
   'user.lock': 'khóa tài khoản',
   'user.unlock': 'mở khóa tài khoản',
+  'settings.openai.save': 'lưu khóa dịch vụ',
+  'settings.openai.remove': 'gỡ khóa dịch vụ',
 };
 
 function SysLog() {

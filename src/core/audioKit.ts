@@ -40,12 +40,6 @@ export const LEVEL_NAME: Record<SuggestLevel, string> = {
   medium: 'Vừa',
   hard: 'Khó',
 };
-export type QuizProvider = 'openai' | 'claude';
-export const PROVIDER_NAME: Record<QuizProvider, string> = {
-  openai: 'OpenAI',
-  claude: 'Claude',
-};
-
 export const emptyInteractive = (): AudioInteractive => ({ v: 1 });
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -276,7 +270,7 @@ export function alignPasted(pasted: string, heard: ScriptWord[], duration = 0): 
 
 // ---------- Câu hỏi gợi ý (AI) ----------
 
-/** Dạng JSON yêu cầu dịch vụ trả về (dùng cho cả OpenAI và Claude). */
+/** Dạng JSON yêu cầu dịch vụ trả về. */
 export const SUGGEST_SCHEMA = {
   type: 'object',
   additionalProperties: false,
