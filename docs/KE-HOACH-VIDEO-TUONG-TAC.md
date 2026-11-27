@@ -1,6 +1,6 @@
 # Kế hoạch triển khai: Video tương tác (SPEC 3.6 §11.7, §12.4; mốc 12)
 
-Lập 27/11/2026 từ bản `0.12.67`. **Chờ duyệt, chưa code.** Đặc tả thắng khi mâu thuẫn. Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (riêng tư).
+Lập 27/11/2026 từ bản `0.12.67`. **Đã duyệt 28/11/2026** (cả hai đề xuất mục 6). Đợt 0–5 đã code (`0.12.68`–`0.12.72`); đợt 2–3 chung `0.12.70`; đợt 0 đạt bốn rủi ro; **đợt 6 (nghiệm thu) chưa làm**. Đặc tả thắng khi mâu thuẫn. Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (riêng tư).
 
 ## 1. Hiện trạng mã
 

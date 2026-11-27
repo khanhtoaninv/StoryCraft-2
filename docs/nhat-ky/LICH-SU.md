@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đề nghị sửa đặc tả sau code Video (phiên 52, chờ duyệt)
+
+- `SPEC.md` §11.7, §12.4, §7.2, §11.6: bỏ nhãn "chưa làm" của Video khi nghiệm thu xong.
+- §11.7: ghi các tự quyết ở đợt `0.12.70`–`0.12.72` nếu được duyệt.
+
 ## Đợt 0.12.72: Video đợt 5, màn sửa: Quiz (phiên 52, 28/11/2026)
 
 - Chọn kiểu quiz (đổi kiểu giữ mốc, câu, vị trí icon), một dạng câu, "Gen Quiz" (câu mới gắn mốc cuối câu căn cứ; tạo lại giữ mốc), Set Cue và ±1s, kéo mốc, ✕ trên mốc (hỏi; câu chuyển sang "Chưa chọn mốc"), thẻ mốc, liên kết hai chiều, kéo icon số (phím mũi tên).

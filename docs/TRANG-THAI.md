@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.72` (phiên 51, 27/11/2026): **mức 3** (27/11): đơn vị 839/839, máy chủ 167/167, trình duyệt 723 đạt / 20 đỏ / 3 bỏ qua / 4 không chạy; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.62`; chờ sửa lỗi test, kiểm tay, duyệt mốc.
-
-- `0.12.62` (SPEC 3.4, `KE-HOACH-SAU-KIEM-TAY-AUDIO.md`, cả bốn đợt): hộp giữa màn + "Sửa" tài nguyên; khung Audio mới, che chữ `[ ]`; khóa OpenAI ở Admin (`sys/0015`, gỡ `@anthropic-ai/sdk`: nên `npm install`); theme chung ở Admin.
+- **Phiên bản app:** `0.12.72` (phiên 52, 28/11/2026): **chưa chạy bộ kiểm**. Mức 3 gần nhất ở `0.12.67` (27/11): đơn vị 839/839, máy chủ 167/167, trình duyệt 723 đạt / 20 đỏ / 3 bỏ qua / 4 không chạy; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
+- Bản này đổi course sang `formatVersion` 12.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.72`; chờ sửa lỗi test, kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
+- **Video (`0.12.68`–`0.12.72`, phiên 52):** code đợt 0–5, **chưa chạy bộ kiểm** (chỉ ca thử đợt 0 đạt). Kế: người dùng chọn mức test → xem tay → đợt 6 (`KE-HOACH-VIDEO-TUONG-TAC.md`). Chưa xem trên màn thật, chưa thử khóa thật, video dài, MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -26,6 +26,7 @@
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
+- `0.12.70`–`0.12.72`: tự quyết Video (`LICH-SU.md`).
 - `0.12.67`: 5 tự quyết, đề nghị sửa §11.7. `0.12.66`: 3 tự quyết, đề nghị sửa `KIEN-TRUC.md`.
 - `0.12.65`: 3 tự quyết, đề nghị sửa §11.7. `0.12.64`: 2 tự quyết.
 - `0.12.63`: 1 tự quyết.
@@ -37,7 +38,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 
 ## Thảo luận chưa chốt
-- **Tài nguyên tương tác:** Audio đã code (`0.12.60`); **Video:** đã vào SPEC 3.6 §11.7 (bản phác riêng tư `LtMBk2Z6koqcfUwFcV4Yab`); kế hoạch `KE-HOACH-VIDEO-TUONG-TAC.md` **chờ duyệt** (2 điểm chốt ở mục 6) → code; còn mở: Ảnh / PDF (§11.7), Audio từ chữ, bài từ Text.
+- **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ, bài từ Text.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
