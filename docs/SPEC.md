@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.3 (27/11/2026: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, theme chung của trường, Audio tương tác; bản 3.2 duyệt 25/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.4 (27/11/2026: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -650,7 +650,7 @@ App PHẢI kiểm các luật dưới khi nhập tệp (báo lỗi rõ, không m
 Đặc tả chỉ nêu **cấu trúc**; nội dung các theme cụ thể thiết kế riêng sau.
 
 ### 7.1 Theme là gì
-Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diện bài giảng. Đổi theme của course → mọi slide, layer, đối tượng, card, Task đổi theo ngay, trừ những giá trị người soạn đã chỉnh riêng.
+Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diện bài giảng. Đổi theme → mọi slide, layer, đối tượng, card, Task đổi theo ngay, trừ những giá trị người soạn đã chỉnh riêng. **Bản 3.4:** theme đang dùng là **theme chung của hệ thống** do Admin chọn (§7.6), không chọn theo từng bài.
 
 ### 7.2 Nhóm token
 | Nhóm | Ví dụ khóa |
@@ -667,45 +667,54 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 - Mỗi thuộc tính giao diện của đối tượng có hai trạng thái: **theo theme** (lưu tên token hoặc không lưu gì) hoặc **chỉnh riêng** (lưu giá trị). Panel PHẢI cho thấy trạng thái này (ví dụ chấm nhỏ cạnh ô đã chỉnh riêng) và có "về theme" từng ô và cả đối tượng.
 - Giá trị suy ra (ví dụ bo góc theo cạnh ngắn, màu chữ tự đủ tương phản trên nền) tính lúc vẽ, không lưu. Viền và bóng suy từ màu nền khi khối có màu nền chỉnh riêng và chưa chọn màu viền / bóng; bóng theo kích thước (hệ số 0,5–2 theo cạnh ngắn).
 - **Chữ (bản 2.6):** vai trò, mật độ và cỡ theo khối chứa là giá trị suy ra (không lưu) trừ khi người soạn chỉnh tay; có "Về chuẩn" từng ô.
-- **Chọn màu là chỉnh riêng:** chọn bất kỳ màu nào (kể cả màu trong bảng theme) là chỉnh riêng và lưu **mã màu**; chỉ ô chưa chạm mới theo theme. Dữ liệu cũ đang là token giữ nguyên là token cho tới khi chọn lại. Đổi theme khi có chỉnh riêng thì hỏi (giữ chỉnh riêng, hoặc đưa tất cả về theme) (bản 1.11); "Về theme" có cho từng ô, đối tượng, cả slide (Panel Slide) và cả course (Menu course). Ô màu ở Panel hiện "tên · #MÃ" cho màu theme (chú thích ở bảng màu, quick menu cũng vậy) và mã cho màu riêng.
+- **Chọn màu là chỉnh riêng:** chọn bất kỳ màu nào (kể cả màu trong bảng theme) là chỉnh riêng và lưu **mã màu**; chỉ ô chưa chạm mới theo theme. Dữ liệu cũ đang là token giữ nguyên là token cho tới khi chọn lại. Đổi theme chung không hỏi và giữ chỉnh riêng (bản 3.4, §7.6; thay câu hỏi của bản 1.11); "Về theme" có cho từng ô, đối tượng, cả slide (Panel Slide) và cả course (Menu course). Ô màu ở Panel hiện "tên · #MÃ" cho màu theme (chú thích ở bảng màu, quick menu cũng vậy) và mã cho màu riêng.
 - **Auto (card, Quiz Card):** màu chữ và màu nhấn chưa chỉnh riêng là **Auto**: giữ màu theme nếu đủ tương phản với nền (chữ ≥ 4,5 : 1, màu nhấn ≥ 3 : 1), không thì lấy màu khác của theme đạt ngưỡng; bảng màu có nút "Auto". **Nền** của card có ô "Không nền" (trắng gạch chéo đỏ) ở đầu bảng màu và phần "Ảnh nền" ở cuối bảng.
 - Thứ tự áp: theme → chỉnh riêng của Task (`look`, chỉ khung Task) → chỉnh riêng của đối tượng.
 
 ### 7.4 Vòng đời theme
-- Course lưu **bản sao** theme đang dùng (`course.theme`, có `id`, `name`, `version`, `tokens`).
-- Theme có sẵn của app có số bản; khi app có bản theme mới, course hỏi "Cập nhật theme" (không tự đổi).
-- **Bộ màu (bản 1.11):** menu Theme có mục Bộ màu: 6 bộ có sẵn và "Tự chọn màu chủ đạo" (sinh màu phụ / nhấn bằng xoay sắc độ 150° / 40°). Bộ màu ghi đè token màu của theme course và lưu tên bộ ở `theme.palette`; "Mặc định" lấy đúng màu của theme mặc định; màu thưởng, đúng, sai giữ cố định (đạt 4,5 : 1). Đổi bộ màu hỏi như đổi theme.
+- Course lưu **bản sao** theme (`course.theme`, có `id`, `name`, `version`, `tokens`) để xuất tệp và mở cục bộ. Khi có đăng nhập, bài vẽ theo theme chung (§7.6), không theo bản sao.
+- **Bản 3.4 (chưa làm):** chọn theme, bộ màu, nhập / xuất theme chỉ ở **Cài đặt › Theme** của Admin (§7.6, §15). Trình soạn **không còn nút và menu Theme**; bỏ câu hỏi "Cập nhật theme" theo từng course.
+- **Bộ màu (bản 1.11):** 6 bộ có sẵn và "Tự chọn màu chủ đạo" (sinh màu phụ / nhấn bằng xoay sắc độ 150° / 40°). Bộ màu ghi đè token màu của theme đang chọn và lưu tên bộ ở `theme.palette`; "Mặc định" lấy đúng màu của theme mặc định; màu thưởng, đúng, sai giữ cố định (đạt 4,5 : 1).
 - Nhập / xuất theme dạng tệp JSON; khi nhập PHẢI kiểm hợp lệ (đủ khóa bắt buộc, kiểu giá trị, tương phản chữ / nền đạt mức tối thiểu); thiếu khóa thì lấy theme mặc định.
 - Cảnh báo chữ nhỏ khi chiếu: dưới ngưỡng (24 px ở khung 1080) thì báo khi soạn.
 - **Theme có sẵn (bản 2.4):**
   | Theme | id | Vai trò | Nét chính |
   |---|---|---|---|
   | **Soft Mono** | `soft-mono` | **Mặc định** cho course mới; `theme-mac-dinh.json` | Trung tính, cùng tinh thần UI app (§9) nhưng là bộ token riêng của bài giảng (§1.2): nền xám nhạt, thẻ trắng, chữ và nút chính gần đen, một màu nhấn xanh; font **Inter**; màu thưởng / đúng / sai **làm mềm** (vẫn đạt 4,5 : 1). Bo, viền, bóng, chuyển động giữ như Ấm áp. |
-  | **Ấm áp** | `default` | Lựa chọn | Theme mặc định cũ (đến bản 2.3): nền kem, Nunito, chính xanh, màu rõ cho tiểu học. Giữ `id` cũ để course đã có không bị hỏi "Cập nhật theme". |
+  | **Ấm áp** | `default` | Lựa chọn | Theme mặc định cũ (đến bản 2.3): nền kem, Nunito, chính xanh, màu rõ cho tiểu học. Giữ `id` cũ cho course đã có. |
   | Biển đêm | `ocean` | Lựa chọn (theme kiểm đổi theme) | Nền xanh đậm, Lexend. |
 - "Thiếu khóa thì lấy theme mặc định" và bộ màu "Mặc định" từ bản 2.4 nghĩa là Soft Mono.
 - Hiệu ứng tôn trọng `prefers-reduced-motion`, trừ khi người dùng chọn "Không giảm" ở tùy chọn **Giảm chuyển động** của app (mục 10.2).
 
-### 7.6 Theme chung của trường (thêm 27/11/2026, chưa làm)
-- Khi vận hành, mọi giao diện bài giảng của một trường dùng **một theme course chung do Admin chọn**: bài app, khung tương tác của tài nguyên tạo từ app (ví dụ Audio có ảnh, script, quiz) và mọi chỗ xem trước, chiếu. Mục đích: đổi theme theo sự kiện (Halloween, Tết…) thì giao diện bài giảng của cả trung tâm đổi cùng lúc, nhất quán.
-- Admin chọn theme và bộ màu (§7.4) ở phần quản trị trường; đổi xong thì mọi bài, mọi tài nguyên mở lần sau theo theme mới, không hỏi từng bài. Giáo viên, Học vụ, Vận hành không chọn theme; menu Theme trong trình soạn chỉ cho xem theme đang dùng.
-- "Mỗi bài một theme" (`course.theme`, §7.4) là chỗ thử theme khi dựng app, không dùng khi vận hành. `course.theme` vẫn giữ làm bản sao để xuất tệp và mở cục bộ.
-- Chỉnh riêng của đối tượng vẫn áp trên theme chung (thứ tự §7.3).
-- Không áp cho bài đưa từ ngoài (Storyline, PDF, HTML, link): chúng tự vẽ giao diện. UI app và khung trình chiếu không đổi theo (§1.2).
-- Chốt khi triển khai: chỉnh riêng màu của bài cũ lệch với theme sự kiện thì giữ hay có "Về theme" hàng loạt; có hẹn lịch đổi theme (tự đổi rồi tự trả) không; trường mới dùng Soft Mono.
+### 7.6 Theme chung của hệ thống (bản 3.4, thay "theme chung của trường"; chưa làm)
+- **Một theme cho toàn hệ thống** (không theo trường), **Admin** chọn ở **Cài đặt › Theme** (§15): theme, bộ màu hoặc màu tự chọn (§7.4), **cỡ chữ gốc** (§7.5) kèm gợi ý theo phòng học, chữ chiếu xa, nhập / xuất theme. Lưu thì hỏi xác nhận một lần; mọi bài, mọi tài nguyên **mở lần sau** theo theme mới, không hỏi từng bài. Mục đích: đổi theme theo sự kiện (Halloween, Tết…) thì cả hệ thống đổi cùng lúc.
+- **Áp cho mọi nội dung app tự vẽ:** bài làm từ app và mọi **khung tương tác** (khung trích một phần của app để trình bày tài nguyên, §11.7), kể cả xem trước, ảnh thu nhỏ, trình chiếu và tệp xuất. PDF đặt trong khung tương tác (làm sau): khung theo theme, trang PDF giữ nguyên. **Không áp** cho nội dung tự vẽ giao diện (Storyline, HTML, link và tệp mở ngoài khung). UI app và khung trình chiếu không đổi theo (§1.2).
+- Giáo viên, Học vụ, Vận hành **không chọn theme**; trình soạn không có menu Theme. Menu course giữ **"Chuẩn hóa chữ"** và **"Đưa cả course về theme"**.
+- Chỉnh riêng của đối tượng vẫn áp trên theme chung (thứ tự §7.3); đổi theme chung không xóa chỉnh riêng. Muốn bỏ chỉnh riêng thì dùng "Về theme" ở từng bài.
+- **Cỡ chữ:**
+
+| Bài | Màu, phông, hình khối | Cỡ chữ |
+|---|---|---|
+| Bài mới (thang chữ theo vai trò, §7.5) | Theo theme chung | **Theo cỡ chữ gốc Admin chọn**; chữ đã chỉnh cỡ tay giữ cỡ chỉnh tay |
+| Dữ liệu bài cũ (theme lưu trong bài chưa có `type`, dùng S / M / L / XL) | Theo theme chung | **Giữ cỡ cũ**; chạy "Chuẩn hóa chữ" thì theo cỡ gốc Admin chọn |
+
+- Theme chung chỉ đổi cách vẽ: mở bài không làm bài thành "đã sửa"; bài đang khóa hay đang chia sẻ cũng vẽ theo theme mới. Bản sao `course.theme` được cập nhật khi bài được lưu lại và khi xuất tệp.
+- Admin chưa chọn gì thì theme chung là **Soft Mono**, cỡ gốc 32.
+- "Dùng trên máy" (không đăng nhập) vẽ theo bản sao `course.theme` của bài; bài mới tạo ở chế độ này dùng Soft Mono, không đổi theme được.
+- Chưa làm trong bản này: hẹn lịch đổi theme; "Về theme" hàng loạt cho nhiều bài.
 
 ---
 
 ### 7.5 Thang chữ theo vai trò (bản 2.6; mốc 10, đợt 14–19)
 Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`. Mọi chữ bài giảng suy từ **một cỡ gốc**.
-- **Token `type`:** `type.base` = cỡ gốc ở khung 1080, chọn **32 / 40 / 48 / 56**, **mặc định 32**, chọn ở cài đặt theme theo từng course (kèm gợi ý "Phòng học" theo AVIXA DISCAS: phần tử ≥ khoảng cách người xa nhất ÷ 200; chỉ gợi ý). Mỗi vai trò có hệ số, mũ α (co phi tuyến theo mật độ), sàn, độ đậm, khoảng dòng, khoảng cách chữ (bảng ở kế hoạch).
+- **Token `type`:** `type.base` = cỡ gốc ở khung 1080, chọn **32 / 40 / 48 / 56**, **mặc định 32**, **Admin chọn một cỡ cho cả hệ thống ở Cài đặt › Theme** (bản 3.4, §7.6; kèm gợi ý "Phòng học" theo AVIXA DISCAS: phần tử ≥ khoảng cách người xa nhất ÷ 200; chỉ gợi ý). Mỗi vai trò có hệ số, mũ α (co phi tuyến theo mật độ), sàn, độ đậm, khoảng dòng, khoảng cách chữ (bảng ở kế hoạch).
 - **Công thức:** cỡ = max(sàn, base × hệ số × mật độ^α), nhân `u` (cạnh ngắn khung / 1080).
 - **9 vai trò** (hệ số): Tiêu đề lớn / Số lớn 2,5; Tiêu đề 1 1,875; Tiêu đề 2 1,5; Tiêu đề 3 1,25; Nhấn 1; Thân 1; Lệnh 0,92; Nhãn / Nút 0,83; Phụ 0,75. Ở base 32, mật độ Vừa: Phụ 24, Nhãn 27, Lệnh 29, Thân 32, H3 40, H2 48, H1 60, Lớn 80.
 - **3 chế độ:** (1) **Theo vai trò** trên trang tài liệu (Task, Task chung, Note, Script, Lesson plan; lớp thường là tài liệu nếu có Block ≥ 2 từ hoặc ≥ 3 đối tượng chữ); (2) **Theo khối chứa** cho Nút, chữ trên Hình, mặt Flashcard, ô màu / ảnh, ô đáp án FreeQuiz, nhãn Audio / Video: bậc XS–XL lớn nhất không quá 0,45 chiều cao khối và vừa bề ngang, anh em cùng cỡ; (3) **Tự do**, không đụng.
-- **3 tầng:** thang của course → mật độ của trang (suy ra, §6.5) → chỉnh tay từng đối tượng.
-- **Course cũ** (theme chưa có `type`) giữ cách vẽ cũ cho tới khi bấm **"Chuẩn hóa chữ"** (§8.5) hoặc "Cập nhật theme"; `formatVersion` giữ nguyên. Bậc S / M / L / XL không đổi máy móc sang vai trò.
+- **3 tầng:** thang chung (cỡ gốc §7.6) → mật độ của trang (suy ra, §6.5) → chỉnh tay từng đối tượng.
+- **Course cũ** (theme chưa có `type`) giữ cỡ chữ cũ cho tới khi bấm **"Chuẩn hóa chữ"** (§8.5; màu, phông theo theme chung §7.6); `formatVersion` giữ nguyên. Bậc S / M / L / XL không đổi máy móc sang vai trò.
 - **Khoảng bậc tối thiểu (bản 2.7):** giữa hai vai trò liền nhau cỡ cách nhau ít nhất Phụ→Nhãn 1,08; Nhãn→Lệnh và Lệnh→Thân 1,04; Thân→H3 1,15; H3→H2 1,12; H2→H1 1,15; H1→Lớn 1,2 (hằng trong mã). Khoảng dòng: Lớn 1,2, H1 1,22, H2 1,25, H3 1,28, Nhãn 1,25.
-- **Chữ chiếu xa (bản 2.7):** token tùy chọn `type.far` (Thân / Lệnh / Phụ +100, Nhấn 700), mặc định tắt, bật ở Menu course. Token tùy chọn `type.dyn`: khoảng cách chữ theo cỡ kiểu Inter Dynamic Metrics (kẹp −0,022 … +0,01; font không phải Inter × 0,5); theme / course cũ không có thì giữ `track`.
+- **Chữ chiếu xa (bản 2.7):** token tùy chọn `type.far` (Thân / Lệnh / Phụ +100, Nhấn 700), mặc định tắt, Admin bật ở Cài đặt › Theme (bản 3.4). Token tùy chọn `type.dyn`: khoảng cách chữ theo cỡ kiểu Inter Dynamic Metrics (kẹp −0,022 … +0,01; font không phải Inter × 0,5); theme / course cũ không có thì giữ `track`.
 - **Gợi ý vai trò (bản 2.7):** Text chưa gán vai trò có nút "Áp" gợi ý vai trò gần nhất ở Panel, không tự đổi.
 - **Cân chiều cao chữ x** giữa font bằng `font-size-adjust` theo Inter. Ngưỡng cảnh báo chữ nhỏ giữ 24 px.
 - **Ngoài phạm vi:** cỡ chữ cho màn nhỏ khi dạy (mốc 14).
@@ -717,7 +726,7 @@ Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`. M
 ### 8.1 Bố cục màn hình
 | Vùng | Nội dung |
 |---|---|
-| Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Theme, Tỉ lệ khung, Giảm chuyển động, Cài đặt app, Nhập / Xuất, Kho bài, Giáo trình). **Cửa sổ tối thiểu 1024 px rộng:** thanh trên không được tràn; hẹp thì rút gọn tên course trước, rồi rút gọn nhãn nút (Theme, Xem trước); nút menu course (biểu tượng ba gạch) và Hoàn thành luôn nằm trong màn hình, nút menu course có viền / nền đủ thấy rõ |
+| Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Tỉ lệ khung, Chuẩn hóa chữ, Đưa cả course về theme, Giảm chuyển động, Nhập / Xuất, Kho bài, Giáo trình). **Cửa sổ tối thiểu 1024 px rộng:** thanh trên không được tràn; hẹp thì rút gọn tên course trước, rồi rút gọn nhãn nút (Theme, Xem trước); nút menu course (biểu tượng ba gạch) và Hoàn thành luôn nằm trong màn hình, nút menu course có viền / nền đủ thấy rõ |
 | Thanh bên trái | Hai nửa: Scene / Slide (trên); Layer và đối tượng của slide đang mở (dưới); kéo chia lại được, nhớ tỉ lệ |
 | Dưới màn thao tác | Thanh Trash nằm ngang (mục 8.8) |
 | Thanh công cụ | Các nhóm chèn và dàn trang (mục 8.3) |
@@ -854,7 +863,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 
 ### 9.2 Quy tắc
 1. **Kiểu và bố cục:** phẳng, không gradient. Thanh trên, thanh bên, màn thao tác, Panel là các **khối nổi** (nền `ui.surface`, viền 1 px, bo 14 px) trên nền xám `ui.bg`, khe và lề ngoài 8 px. Bóng chỉ cho thành phần nổi (menu, Quick menu, hộp thoại, thông báo).
-2. **Màu:** khung app **đơn sắc** (đen, trắng, xám trung tính) để nhường màu cho bài giảng. Nút chính dùng `ui.primary` / `ui.onPrimary` (đen / trắng ở sáng, đảo lại ở tối); **mỗi vùng chỉ một nút chính**. **Một màu nhấn** xanh `ui.accent` chỉ cho thao tác: khung chọn, tay nắm, đường gióng, nhãn cỡ, vùng thả, vòng tiêu điểm, chấm "chỉnh riêng"; không dùng cho nút, chữ, nền mục chọn. Khung chọn trên màn thao tác có viền sáng hai bên để thấy trên mọi nền bài giảng. Cam `ui.warning` chỉ cho cảnh báo, đỏ `ui.danger` cho xóa / lỗi. **Bản 3.1, màn vận hành** (trường, lớp, hồ sơ, bảng điều khiển buổi): thêm màu trạng thái xanh `ui.ok` (`ui.okSoft`) và `ui.warningSoft`, luôn kèm chữ, không chỉ màu. Khung màn vận hành: **menu theo vai bên trái**, đường dẫn ngược trên đầu trang, ngăn bên (drawer) cho chi tiết; bộ thành phần dữ liệu dùng chung: bảng có tìm không dấu / lọc / sắp / chọn nhiều / phân trang, thẻ số liệu, thanh tiến độ, huy hiệu trạng thái; ưu tiên màn laptop, phần điện thoại làm cho Hôm nay và Trong buổi.
+2. **Màu:** khung app **đơn sắc** (đen, trắng, xám trung tính) để nhường màu cho bài giảng. Nút chính dùng `ui.primary` / `ui.onPrimary` (đen / trắng ở sáng, đảo lại ở tối); **mỗi vùng chỉ một nút chính**. **Một màu nhấn** xanh `ui.accent` chỉ cho thao tác: khung chọn, tay nắm, đường gióng, nhãn cỡ, vùng thả, vòng tiêu điểm, chấm "chỉnh riêng"; không dùng cho nút, chữ, nền mục chọn. Khung chọn trên màn thao tác có viền sáng hai bên để thấy trên mọi nền bài giảng. Cam `ui.warning` chỉ cho cảnh báo, đỏ `ui.danger` cho xóa / lỗi. **Bản 3.1, màn vận hành** (trường, lớp, hồ sơ, bảng điều khiển buổi): thêm màu trạng thái xanh `ui.ok` (`ui.okSoft`) và `ui.warningSoft`, luôn kèm chữ, không chỉ màu. Khung màn vận hành: **menu theo vai bên trái**, đường dẫn ngược trên đầu trang, **hộp giữa màn hình** cho chi tiết (bản 3.4, quy tắc 15); bộ thành phần dữ liệu dùng chung: bảng có tìm không dấu / lọc / sắp / chọn nhiều / phân trang, thẻ số liệu, thanh tiến độ, huy hiệu trạng thái; ưu tiên màn laptop, phần điện thoại làm cho Hôm nay và Trong buổi.
 3. **Hình khối:** bo 6 / 10 / 14 px (nhỏ / ô nhập / khối), menu 12, hộp thoại 16; nút, badge, ô tìm, Quick menu bo tròn hẳn (viên thuốc). Ô nhập nền xám không viền; viền hiện khi di chuột, khi gõ có viền và vòng màu nhấn. Mục đang chọn trong danh sách: nền xám `ui.selection` và chữ đậm.
 4. **Chữ:** họ **Inter** (có bộ chữ tiếng Việt). Chữ nhỏ nhất **12 px**: chữ Panel 12–13 px, tiêu đề mục 12 px màu phụ, viết thường (không chữ hoa), chữ nội dung hộp thoại 14–16 px; dòng 1,4–1,5; số trong ô / cột dùng chữ số đều.
 5. **Mật độ:** dày, bậc 4 px; hàng 32 px; nút cao 32 px (trong Panel / Quick menu 28 px).
@@ -867,6 +876,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 12. Màu loại đối tượng (chấm đầu Panel, cây Layer) là màu của UI app; không dùng màu làm tín hiệu duy nhất (kèm icon hoặc chữ).
 13. **Quick menu** (§8.4.1) là thành phần UI của app: dùng token UI, vùng bấm ≥ 24 px, tiêu điểm bàn phím rõ, đóng bằng Esc.
 14. **Mục chưa làm (bản 3.1):** việc của các mốc sau gom về một mục **"Sắp có"** đóng sẵn ở cuối trang, ghi rõ mốc; không đặt giữa luồng, không có tab hay nút giả bấm không ra gì (duyệt 25/11/2026).
+15. **Không có ngăn trượt phải (bản 3.4; chưa làm):** mọi chỗ trước đây mở ngăn trượt từ mép phải (xem mục thư viện, gắn tag, set, tạo bài, "Dùng cho buổi", Trang buổi, hồ sơ giáo viên / học sinh, gán lớp, đổi trạng thái, dạy thay, các hộp chọn nội dung) và cột "Chi tiết" ở Tài khoản người dùng của Admin đều là **hộp ở giữa màn hình**: lớp mờ phía sau, đầu và chân cố định, thân cuộn, đóng bằng nút đóng hoặc Esc. Áp cho toàn app. Chỗ nào trong đặc tả ghi "ngăn", "ngăn xem", "ngăn chọn" hiểu là hộp này. **Không đổi:** Panel bên phải của trình soạn (§8.5) và khung nổi khi dạy (§10.4).
 
 ### 9.3 Bộ token UI (tối thiểu)
 `ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.surfaceHover`, `ui.border`, `ui.borderStrong`, `ui.text`, `ui.textMuted`, `ui.primary`, `ui.onPrimary`, `ui.accent`, `ui.accentSoft`, `ui.onAccent` (chữ trên nền nhấn), `ui.danger`, `ui.dangerSoft`, `ui.onDanger` (chữ trên nút xóa), `ui.halo` (viền sáng quanh khung chọn), `ui.scrim` (lớp mờ sau hộp thoại), `ui.warning`, `ui.focus` (bằng `ui.accent`), `ui.selection`; `ui.space.1…6`; `ui.radius.xs/sm/md/lg/pill`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH` (32), `ui.ctlH` (28: nút và ô trong Panel và Quick menu; Panel giữ hàng 28 và rộng mặc định 320), `ui.gap` (8); `ui.shadow`, `ui.shadowPop`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token màu có giá trị sáng và tối; giá trị cụ thể ở skill `storycraft-soft-mono`.
@@ -938,7 +948,7 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 - Vòng đời (bản 2.x, dùng khi chạy cục bộ): **Nháp** → "Hoàn thành" → bài vào Kho bài, **bị khóa** (không sửa, không hoàn tác), dạy được ngay → "Mở khóa" về nháp, hoặc "Bản mới" (tạo course mới `rev + 1`, `from` = id bản trước).
 - Danh sách Kho bài: tên, bản, ngày hoàn thành; Dạy, Mở, Bản mới.
 - **Trên máy chủ (bản 3.0, sửa bản 3.3): một thư viện chung cho mọi trường.** Giáo viên soạn bài trong **"Của tôi"** (bằng app, hoặc đưa nội dung / link từ ngoài theo §10.3); bài dùng được ngay cho lớp mình.
-- **Chia sẻ bằng khóa:** khóa đóng = **Riêng tư** (chỉ chủ mục thấy, dùng cho lớp mình dạy; mặc định của mục mới, kể cả mục Học vụ và Vận hành tạo); khóa mở = **Công khai** (mọi người thấy ở "Chung"). Chủ mục tự chia sẻ **không cần duyệt**; mở khóa thì hỏi một lần, nhắc không chia sẻ tệp có ảnh hoặc tên học sinh. Khóa lại mục lớp khác đang dùng thì hỏi kèm số lớp; buổi đã thêm vẫn mở được. Bài app đã chia sẻ thì khóa nội dung, sửa bằng "Bản mới" (lớp dùng bản mới nhất; buổi và báo cáo cũ vẫn ghi `rev` đã dùng).
+- **Chia sẻ bằng khóa:** khóa đóng = **Riêng tư** (chỉ chủ mục thấy, dùng cho lớp mình dạy; mặc định của mục mới, kể cả mục Học vụ và Vận hành tạo); khóa mở = **Công khai** (mọi người thấy ở "Chung"). Chủ mục tự chia sẻ **không cần duyệt**; mở khóa thì hỏi một lần, nhắc không chia sẻ tệp có ảnh hoặc tên học sinh. Khóa lại mục lớp khác đang dùng thì hỏi kèm số lớp; buổi đã thêm vẫn mở được. Bài app đã chia sẻ thì khóa nội dung: bấm **"Sửa"** (§11.6, bản 3.4) để khóa lại rồi sửa; mục Hệ thống sửa bằng "Bản mới" (lớp dùng bản mới nhất; buổi và báo cáo cũ vẫn ghi `rev` đã dùng).
 - **Theo giáo trình:** mục nằm trong lesson thì lớp được gán giáo trình thấy dù mục đang khóa (§11.5).
 - **Trình duyệt (tùy chọn):** giáo viên gửi bài để đưa vào Hệ thống (ví dụ theo yêu cầu của Học vụ); chỉ trình ở mục cha, cả set đi theo. Hộp hỏi ghi rõ mục ẩn ngay và số buổi bị ảnh hưởng. Đang chờ: chỉ Học vụ, Admin dùng được; tác giả xem và rút lại được, không sửa; không ai đổi khóa. Học vụ **Duyệt** (ô "Công khai ngay" không tick sẵn) hoặc **Trả lại** kèm ghi chú bắt buộc (mục ở lại "Của tôi", sửa rồi gửi lại). Vận hành không có nút Trình duyệt.
 - **Tài nguyên Hệ thống:** mục được duyệt, được đưa vào lesson, hoặc Học vụ tự đưa vào mục của mình. Mục rời "Của tôi" của người tạo, vẫn ghi tên tác giả. Chỉ Học vụ, Admin đổi tên, gắn tag, quản set, đổi quyền, sửa nội dung (kể cả bài app; Storyline thì tải lại thay thế), xóa, khôi phục. Giáo viên "Xem" và, với bài app mình thấy được, "Nhân bản về Của tôi" (bản gốc không đổi). Muốn sửa mục của giáo viên đang ở Chung, Học vụ nhân bản vào Hệ thống rồi sửa. **Cho phép tác giả sửa:** chỉ khi mục không còn ở lesson nào; mục về "Của tôi" của tác giả, đang khóa.
@@ -987,6 +997,18 @@ Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong
 - Thẻ: ảnh theo loại, tên, người tạo và ngày, tag, khóa, "Dùng cho buổi", "Xem" (mở ngăn xem thử, tag, set), "⋯".
 - **Tag:** chủ mục (mục Hệ thống: Học vụ) đặt; gợi ý tag đã có; không phân biệt hoa thường; tối đa 10 tag, mỗi tag 30 ký tự; bấm tag là lọc, nhiều tag lọc đồng thời.
 - **Set:** một cha nhiều con (tối đa 30), mỗi con một cha, một cấp, cha và con cùng chủ; chỉ chủ mục cha sửa. Thẻ cha ghi "Set N", thẻ con ghi "Trong set". Set do Học vụ bật công khai hoặc khóa thì mọi mục con theo mục cha. "Dùng cho buổi" ở mục cha thêm cả set; chọn qua bộ chọn thì chỉ thêm đúng mục đã tick.
+- **Sửa (bản 3.4; chưa làm):** menu "⋯" của mọi mục **do tài khoản đó tạo** (mọi loại) có **"Sửa"**; mục Hệ thống thì Học vụ, Admin (§11.3). "Sửa" thay các mục "Sửa bài", "Ảnh, script, quiz…".
+
+| Loại | "Sửa" mở |
+|---|---|
+| Bài app | Trình soạn |
+| Audio | **Một màn sửa**: tên, tệp âm, ảnh, script, quiz; **một nút "Lưu"** (§11.7) |
+| PDF, Video, Hình ảnh, HTML, Link | Màn sửa: tên, mô tả, tag, địa chỉ link (mục Link), **"Đổi tệp"** (mục có tệp); một nút "Lưu" |
+| Storyline | Màn sửa: tên, mô tả, tag; đổi gói theo §11.3 (chỉ mục Hệ thống tải lại thay thế) |
+
+  - **Mục đang chia sẻ:** bấm "Sửa" thì hỏi **"Khóa lại để sửa?"** (kèm số lớp đang dùng, §11.3); đồng ý thì khóa và mở thẳng màn sửa. Lưu xong (bài app: rời trình soạn) thì hỏi **"Chia sẻ lại?"**.
+  - **Mục đang chờ duyệt:** không sửa (rút lại trước). Mục mà người đó không được đổi khóa (theo giáo trình, set do Học vụ đặt) thì "Sửa" báo lý do, không tự khóa.
+  - Mục bị từ chối: sửa được; chỉ hỏi chia sẻ lại khi nội dung đã đổi.
 - **Xóa:** vào Thùng rác 30 ngày (bài app, tệp, link), hỏi kèm số buổi và set đang dùng. Mục đang nằm trong giáo trình thì giáo viên không xóa được.
 
 Tài nguyên giáo viên thêm vào một buổi lưu ở **Của tôi** (Riêng tư) rồi trỏ vào buổi. **Sản phẩm học sinh** (Canva, Google Slides, video thuyết trình, ảnh, tệp) gắn với học sinh trong một buổi (§16.1), không thuộc Thư viện.
@@ -998,14 +1020,16 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 
 **Cơ chế chung**
 - Đưa một tệp lên là có ngay tài nguyên dạy học. Mỗi loại tệp có thể có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có. Mọi tài khoản tạo được mục loại đó đều tạo và sửa phần tương tác như nhau, bằng biểu mẫu, không mở trình soạn.
+- **Header của khung (bản 3.4; chưa làm):** mọi khung tương tác có **header** gồm **tên tài nguyên** (trái) và **các nút menu của khung** (phải), ngăn với nội dung bên dưới bằng **một đường kẻ ngang**. Không có dòng phụ dưới tên (không ghi loại, thời lượng).
 - **Loại không đổi:** mục tạo từ Audio vẫn là Audio trong Thư viện. Phần tương tác lưu kèm mục thư viện; quyền sửa, chia sẻ, kiểm duyệt, Vô hiệu theo mục đó (§11.3, §11.6).
 - **Dựng bằng nền bài giảng:** từ dữ liệu của mục, app dựng một **course tạm trong bộ nhớ** (không lưu, không mở trình soạn) rồi chạy bằng trình phát bài giảng. Course tạm PHẢI hợp lệ với schema. Theme (§7.6), tô script, chấm Quiz Card, công cụ trình chiếu (§10.3), lớp trực tiếp và sự kiện học tập dùng chung. Nền thiếu gì thì thêm vào nền để bài app cũng dùng được, không vá riêng trong khung.
 - Các khung khai báo qua **sổ đăng ký theo loại** (thành phần được thêm, bố cục, lệnh menu). Audio làm đầu tiên; Video, Ảnh, PDF làm sau theo cùng cơ chế.
 
 **Audio: tạo và sửa**
+- **Màn sửa (bản 3.4; chưa làm):** một màn theo bản phác: Tên, tệp âm (kèm "Đổi tệp"), Ảnh, Script, Quiz; chân màn có "Xem khi dạy" và **một nút "Lưu"** cho mọi thay đổi (thay các nút lưu riêng; chưa bấm Lưu thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi). Mở từ "Sửa" ở Thư viện (§11.6) và ngay sau khi tải tệp âm mới.
 - Tải tệp âm lên thì có ngay Audio mặc định. **Ảnh, Script, Quiz đều tùy chọn và chỉ tải / tạo khi người dùng bấm**; app không tự gọi dịch vụ nào lúc tải lên. Không hỏi trước "mặc định hay tương tác", không chọn bố cục.
 - **Ảnh:** một ảnh đại diện cho bài nghe; gỡ được.
-- **Script** (dữ liệu, soạn và xóa theo §12.4), hai cách: **Tạo script tự động**; hoặc **Dán chữ có sẵn** rồi app canh thời gian theo âm (khớp chữ dán với từ dịch vụ trả về, giữ nguyên chữ dán). Dịch vụ được gọi **từ máy chủ bằng khóa của chủ sản phẩm** (chủ sản phẩm trả phí, app không đặt giới hạn lượng dùng); khóa không gửi xuống trình duyệt. Giới hạn cỡ tệp của dịch vụ vẫn áp dụng và báo rõ.
+- **Script** (dữ liệu, soạn và xóa theo §12.4), hai cách: **Tạo script tự động**; hoặc **Dán chữ có sẵn** rồi app canh thời gian theo âm (khớp chữ dán với từ dịch vụ trả về, giữ nguyên chữ dán). Dịch vụ được gọi **từ máy chủ bằng khóa OpenAI do Admin nhập** (§12.4; chủ sản phẩm trả phí, app không đặt giới hạn lượng dùng); khóa không gửi xuống trình duyệt. Giới hạn cỡ tệp của dịch vụ vẫn áp dụng và báo rõ.
 - **Quiz:** trắc nghiệm 4 đáp án, một đáp án đúng, theo dạng dữ liệu Quiz Card (§5). Thêm tay, hoặc **Gợi ý câu hỏi từ script** (AI, gọi từ máy chủ, cùng khóa):
   - chỉ chạy khi bấm; chưa có script thì nút mờ; chọn số câu (3 / 5 / 8, mặc định 5) và độ khó (Dễ / Vừa / Khó); hủy được khi đang tạo;
   - câu mới là **Nháp**, kèm câu trong script làm căn cứ; sửa, xóa (hỏi), tạo lại từng câu; tạo thêm thì nối vào sau, không ghi đè; câu trả về sai dạng (thiếu hoặc trùng đáp án) bị loại;
@@ -1013,13 +1037,16 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - Xem trước dành cho học sinh không lộ đáp án.
 
 **Audio: khi dạy**
+- **Bố cục khung (bản 3.4; chưa làm):** theo bản phác, ba phần từ trên xuống: **header** (tên và menu, đường kẻ ngang) · **thân** (ảnh, script, quiz) · **hàng chân** (thanh phát, cụm tốc độ, chuyển trang khi có 2 trang).
 - **Mặc định lúc mở:** chỉ thanh phát (kèm ảnh nếu có), bố cục Lần lượt, tốc độ Vừa, cỡ chữ 100 %. Mọi lựa chọn dưới đây do giáo viên đổi khi dạy, mở lại thì về mặc định.
-- **Menu khung** ở góc phải trên, dựng như Menu Task (§6.10, lệnh đăng ký được): **Script** (hiện / ẩn), **Quiz** (hiện / ẩn), **bố cục** (Lần lượt / Chung màn), **câu hỏi** (Tất cả / Từng câu), **A− A A+** (cỡ chữ của script và quiz, 70–200 %, bước 10 %, A về 100 %). Lệnh chưa dùng được (chưa có script, chưa có quiz) thì mờ.
-- **Lần lượt:** trang 1 ảnh và script, trang 2 quiz. **Chung màn:** trái ảnh và script, phải quiz. Thanh phát luôn hiện. Màn hẹp thì Chung màn tự về Lần lượt. Không có ảnh thì chỉ có script.
-- **Tốc độ phát** (cạnh thanh phát): Chậm 0,8× · Vừa 1× · Nhanh 1,2×, giữ cao độ giọng. **Tô chữ PHẢI đúng theo tốc độ đang chọn:** vị trí tô lấy từ đồng hồ của chính tệp âm, không dùng đồng hồ riêng; đổi tốc độ giữa chừng không lệch.
+- **Menu khung** ở bên phải header, lệnh đăng ký được như Menu Task (§6.10); nút **nhỏ gọn, bo tròn dạng viên, có icon, cùng kiểu với thanh phát**, lựa chọn cùng nhóm ghép liền thành cụm. Gồm: **Script** (hiện / ẩn), **Quiz** (hiện / ẩn), **bố cục** (Lần lượt / Chung màn), **câu hỏi** (Tất cả / Từng câu), **A− A A+** (cỡ chữ của script và quiz, 70–200 %, bước 10 %, A về 100 %), **Hiện đáp án**, **Làm lại**. Lệnh chưa dùng được (chưa có script, chưa có quiz) thì mờ.
+- **Lần lượt:** trang 1 ảnh và script (ảnh ở trên, thu nhỏ; script bên dưới chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa), trang 2 quiz. **Chung màn:** cột trái ảnh và script (xếp như trên), cột phải quiz. Thanh phát luôn hiện ở hàng chân. Màn hẹp thì Chung màn tự về Lần lượt. Không có ảnh thì chỉ có script; không đang hiện cả ảnh, script lẫn quiz thì thân hiện biểu tượng âm thanh.
+- **Thanh phát (bản 3.4; chưa làm):** viên bo tròn, **thấp** hơn bản `0.12.61`: phát / dừng, **nghe lại từ đầu**, thanh thời gian, thời gian đã phát / tổng. **Tổng thời lượng hiện ngay khi mở**, không đợi bấm phát.
+- **Tốc độ phát** là cụm riêng **bên ngoài thanh phát**, nhãn chỉ gồm chữ **Chậm | Vừa | Nhanh** (tương ứng 0,8× · 1× · 1,2×), giữ cao độ giọng. **Tô chữ PHẢI đúng theo tốc độ đang chọn:** vị trí tô lấy từ đồng hồ của chính tệp âm, không dùng đồng hồ riêng; đổi tốc độ giữa chừng không lệch.
 - **Nội dung dài:** script và danh sách câu hỏi cuộn trong khung của nó (lăn chuột); script tự cuộn theo dòng đang đọc, người dùng cuộn tay thì tạm ngừng tự cuộn rồi tiếp tục.
 - Bản phác: `https://claude.ai/artifact/9aShuBaSWL7vYcRx7S2hT6` (đặc tả thắng khi lệch).
-- **Đã chốt khi triển khai (27/11/2026):** câu hỏi AI gợi ý theo ngôn ngữ của script; người soạn chọn **OpenAI** (một mô hình chi phí vừa phải) hoặc **Claude** (Haiku 5.5); đổi tệp âm thì **bỏ cả ảnh, script và quiz** (hỏi trước); menu khung có thêm **Hiện đáp án**, **Làm lại**; lần đầu gửi nội dung ra dịch vụ ngoài thì hỏi xác nhận (mỗi tài khoản trên máy đó).
+- **Đã chốt khi triển khai (27/11/2026):** câu hỏi AI gợi ý theo ngôn ngữ của script; sinh câu hỏi chỉ dùng **OpenAI** (một mô hình chi phí vừa phải; bản 3.4 bỏ lựa chọn Claude, nhà cung cấp khác nghiên cứu sau); đổi tệp âm thì **bỏ cả ảnh, script và quiz** (hỏi trước); menu khung có thêm **Hiện đáp án**, **Làm lại**; lần đầu gửi nội dung ra dịch vụ ngoài thì hỏi xác nhận (mỗi tài khoản trên máy đó).
+- **Để sau:** tạo Audio từ chữ ngay ở Thư viện (thuộc một dạng tài nguyên khác).
 
 ---
 
@@ -1045,17 +1072,21 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - Mọi thay đổi qua `edit` (hoàn tác được).
 
 ### 12.4 Script của Audio
+- **Khóa dịch vụ (bản 3.4; chưa làm):**
+  - **Một khóa OpenAI cho cả hệ thống**, Admin tự nhập ở **Cài đặt › API** (§15), dùng cho **tạo script (Whisper)**, **Tạo âm** và **sinh câu hỏi** (§11.7), ở cả trình soạn bài app lẫn tài nguyên tương tác.
+  - Khóa mã hóa khi lưu ở máy chủ; sau khi lưu chỉ hiện 4 ký tự cuối; cho thay, gỡ (hỏi) và **"Thử khóa"**. Khóa không gửi xuống trình duyệt, không nằm trong course, tệp xuất hay nhật ký.
+  - **Mọi lời gọi đi qua máy chủ.** Bỏ ô nhập địa chỉ / khóa của từng người ("Cài đặt app"); khóa cũ đã lưu trong trình duyệt được xóa.
+  - Dùng được khi **đang đăng nhập** và **Admin đã nhập khóa**; chưa có khóa thì các nút này báo "Admin chưa nhập khóa". Không đặt giới hạn lượng dùng.
+  - **"Dùng trên máy"** (không đăng nhập) **không có** tạo script tự động và Tạo âm; vẫn phát âm và script đã có, tải âm lên, gõ / dán script tay, đọc bằng giọng máy của trình duyệt (§12.1).
 - **Dữ liệu:** script thuộc tệp âm: `library["a_…"].script = { lines: [{ t0, t1, html }], words?: [{ w, t0, t1 }] }` (giây; `html` là văn bản có định dạng như Text). Dùng chung mọi nơi dùng tệp đó (nút loa của Hình / Text, Audio, layer Audio). Khóa tùy chọn, dữ liệu cũ vẫn hợp lệ nên `formatVersion` giữ 3 (làm ở 0.6.16).
 - **Soạn (Panel › Audio › Script):** nhập hoặc dán tay; **Tạo script** tự sinh; sửa chữ từng dòng; ngắt / gộp dòng; định dạng như trình soạn blog đơn giản (như Note, không chèn media); xóa script (hỏi). Nội dung các dòng nằm trong **một card có viền mờ**. Nút **Tạo script** đổi thành **Xóa script** khi đã có script (bấm thì hỏi rồi xóa hết, nút trở lại Tạo script). **Bỏ** nút "Gộp dòng n với dòng dưới" (biểu tượng link) cho đỡ rối; vẫn gộp bằng Backspace ở đầu dòng.
 - **Khi dạy:** nút Script mở khung (mục 10.4); tô chữ theo thời gian **tô từng từ khi có `words`, kể cả dòng có Đậm / Nghiêng / Gạch chân** (so khớp theo văn bản thuần, tô chữ giữ nguyên định dạng; dòng lệch số từ thì dùng thời gian từng từ ước lượng theo độ dài chữ trong khoảng thời gian của dòng); không có `words` thì tô cả dòng. **Script nhập tay (chưa có thời gian) chỉ để hiển thị:** khi dạy hiện nội dung bình thường, không tô gì, không chạy theo âm. Dòng đang đọc rõ hơn; dòng đã qua và chưa tới mỏng và mờ hơn (mục 10.4).
 - **Task chung (bản 2.5):** "Nghe" từng câu dùng Script của Audio: dòng Script khớp câu trong bài khi trùng ≥ 60 % số từ thì tô câu đang đọc theo thời gian và tự cuộn; không có Script thì giọng máy đọc lần lượt các câu (tạm).
 - **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**
-  - Cách giữ khóa và gửi tệp ở hai gạch đầu dòng ngay dưới áp cho trình soạn bài. **Tài nguyên thư viện (§11.7) gọi từ máy chủ bằng khóa của chủ sản phẩm.**
-  - App chưa có máy chủ nên người dùng nhập **địa chỉ dịch vụ và khóa API** ở "Cài đặt app"; lưu **cục bộ trong trình duyệt** (`sc.stt`), **không** nằm trong course, không xuất / nhập cùng course, không hiện lại sau khi lưu (chỉ cho thay hoặc xóa).
-  - Trình duyệt gửi tệp âm trực tiếp tới dịch vụ; lần đầu có hộp xác nhận nói rõ âm thanh được gửi ra ngoài thiết bị. Chưa có khóa thì nút Tạo script hướng tới Cài đặt app; lỗi mạng / khóa sai thì báo rõ, không làm mất script đang có; hủy được khi đang xử lý.
-  - Kết quả có thời gian từng dòng (và từng từ nếu dịch vụ trả). **Nhà cung cấp: OpenAI** (người dùng chọn 14/11/2026): gọi `POST /v1/audio/transcriptions` với mô hình `whisper-1`, `response_format = verbose_json`, `timestamp_granularities = [segment, word]` để có thời gian từng dòng và từng từ; địa chỉ mặc định `https://api.openai.com`, cho đổi (nhập địa chỉ khác tương thích). Tệp âm tối đa 25 MB: lớn hơn thì báo rõ, không gửi. Khóa là của người dùng (trả phí theo phút âm thanh). Người dùng xác nhận gọi OpenAI từ trình duyệt chạy được (14/11/2026).
+  - Máy chủ gửi tệp âm tới dịch vụ bằng khóa chung (trên). Lần đầu có hộp xác nhận nói rõ âm thanh được gửi ra ngoài; lỗi mạng / khóa sai thì báo rõ, không làm mất script đang có; hủy được khi đang xử lý.
+  - Kết quả có thời gian từng dòng (và từng từ nếu dịch vụ trả). **Nhà cung cấp: OpenAI** (người dùng chọn 14/11/2026): `POST /v1/audio/transcriptions` với mô hình `whisper-1`, `response_format = verbose_json`, `timestamp_granularities = [segment, word]`; địa chỉ dịch vụ và tên mô hình là cấu hình máy chủ. Tệp âm tối đa 25 MB: lớn hơn thì báo rõ, không gửi.
 - **Script và Gen Âm ở mọi chỗ có âm (0.6.25 / 0.6.26):** mọi âm trong card (Content Card, Flashcard, Quiz Card: âm câu hỏi, âm chung…) có Script; khối script của card có nút thu gọn. Nút **Tạo âm…** đặt ngay dưới nút Tải âm lên ở mọi ô âm (nút Audio, âm thứ n của Hình / Text, ô âm của card); khối Gen gồm Script đầu vào, Giọng đọc, nút Gen. **Một chỗ một âm:** tải lên hoặc Gen đè lên âm đang có thì hỏi "Thay âm đang có?" (đổi cách thì gỡ âm cũ); một nút Audio chỉ có một âm. Script trình chiếu của card riêng cho từng chỗ.
-- **Tạo âm từ script (Gen Âm, thêm 14/11/2026):** Panel Audio có mục **Tạo âm từ script**: nhập chữ (hoặc dán), chọn giọng, bấm Tạo → app gọi `POST /v1/audio/speech` của OpenAI (mô hình `tts-1`, định dạng `mp3`, chữ tối đa 4096 ký tự, vượt thì báo rõ không gửi), lưu kết quả vào thư viện như một tệp âm tải lên và gán cho đối tượng. Dùng chung khóa và hộp xác nhận gửi ra ngoài (nói rõ **chữ** được gửi). Sau khi có âm vẫn bấm **Tạo script** như bình thường để có thời gian và chạy highlight; chữ đã nhập làm script nhập tay ban đầu nếu chưa có script.
+- **Tạo âm từ script (Gen Âm, thêm 14/11/2026):** Panel Audio có mục **Tạo âm từ script**: nhập chữ (hoặc dán), chọn giọng, bấm Tạo → máy chủ gọi `POST /v1/audio/speech` của OpenAI (mô hình `tts-1`, định dạng `mp3`, chữ tối đa 4096 ký tự, vượt thì báo rõ không gửi), lưu kết quả vào thư viện như một tệp âm tải lên và gán cho đối tượng. Dùng chung khóa và hộp xác nhận gửi ra ngoài (nói rõ **chữ** được gửi). Sau khi có âm vẫn bấm **Tạo script** như bình thường để có thời gian và chạy highlight; chữ đã nhập làm script nhập tay ban đầu nếu chưa có script.
 
 ---
 
@@ -1064,7 +1095,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu chí dưới; mỗi chương trên là nguồn chi tiết.
 0. **Chữ (bản 2.6):** sau "Chuẩn hóa chữ", 7 điều kiểm đạt: sàn theo vai trò, thứ bậc đúng, không tràn, không ngắt giữa từ, anh em cùng cỡ, tương phản ≥ 4,5 : 1, chiều cao chữ x cân giữa font.
 1. **Dữ liệu:** tạo course trắng → thêm scene, slide, layer các loại, đối tượng mọi loại, trigger, biến → xuất JSON → nhập lại → giống hệt (so sâu).
-2. **Theme:** đổi theme course → mọi đối tượng theo theme đổi giao diện; đối tượng có ô chỉnh riêng giữ ô đó; "về theme" xóa chỉnh riêng; UI app không đổi một điểm ảnh nào.
+2. **Theme:** đổi theme chung (§7.6) → mọi đối tượng theo theme đổi giao diện; đối tượng có ô chỉnh riêng giữ ô đó; "về theme" xóa chỉnh riêng; UI app không đổi một điểm ảnh nào.
 3. **Panel theo ngữ cảnh:** với mỗi dòng của bảng 8.5 và 6.8, chọn đúng thứ đó → Panel hiện đúng các mục; Esc lùi đúng một cấp; breadcrumb đúng.
 4. **Thao tác:** kéo, đổi cỡ, xoay, bắt dính, chọn nhiều, nhóm / vào nhóm, sao chép / cắt / dán (kể cả sang slide khác), hoàn tác 100 bước.
 5. **Xóa:** mọi loại xóa hỏi đúng quy tắc 8.8; Trash khôi phục đúng.
@@ -1116,7 +1147,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 - **Hồ sơ học sinh** thuộc trường, do Vận hành lập, sửa (không xóa, kể cả đã nghỉ học; chỉ chuyển sang Đã ngừng học): thông tin cơ bản, liên hệ phụ huynh, các lớp đã và đang học, ghi chú (§18). Học sinh học ở hai trường có hai hồ sơ riêng. **Bản 3.2:** một học sinh học được nhiều lớp; gán lớp, chuyển lớp, bảo lưu, ngừng học chỉ làm ở mục Học sinh (§16.0). Hồ sơ và ghi chú đi theo học sinh, dữ liệu buổi ở lớp cũ giữ nguyên. Portfolio (sản phẩm theo buổi, nhận xét, điểm, sao) nằm trong hồ sơ. Phụ huynh không có tài khoản.
 - **Vận hành** nhập danh sách giáo viên, học sinh, lịch lớp từ Excel. Không có thẻ đăng nhập học sinh (bản 3.2: học sinh không đăng nhập, chỉ vào buổi Live bằng mã + chọn tên).
 - **Dữ liệu trên máy chủ:** thư viện chung, giáo trình (dùng cho mọi trường); tài nguyên "Của tôi", "Của lớp"; Take note theo tài khoản; lớp, buổi, sự kiện, bản ghi theo trường. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md`.
-- **Admin chi tiết (bản 3.1):** Admin có bốn màn: **Hệ thống** (người quản: Học vụ, Vận hành); **Trường** (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Vận hành; đổi tên, khóa, lưu trữ, mở lại, đều có hỏi; tạo trường kèm mời Vận hành trong một bước); **Tài khoản người dùng** (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa); **Nhật ký hệ thống** (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản). Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại (duyệt 25/11/2026).
+- **Admin chi tiết (bản 3.1, thêm Cài đặt ở bản 3.4):** Admin có năm màn: **Hệ thống** (người quản: Học vụ, Vận hành); **Trường** (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Vận hành; đổi tên, khóa, lưu trữ, mở lại, đều có hỏi; tạo trường kèm mời Vận hành trong một bước); **Tài khoản người dùng** (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa); **Nhật ký hệ thống** (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản; bản 3.4: lưu / gỡ khóa dịch vụ, đổi theme chung); **Cài đặt** (chưa làm) gồm hai thẻ **API** (khóa OpenAI, §12.4) và **Theme** (§7.6), chỉ Admin vào được. Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại (duyệt 25/11/2026).
 - **Giáo viên (bản 3.2):** Vận hành tạo, sửa, ngừng; xóa luôn hỏi xác nhận; giáo viên đã có buổi dạy thì chỉ ngừng, không xóa hẳn. Gán vai với lớp: chủ nhiệm, hoặc dạy thay theo buổi hay khoảng ngày.
 - **Bài Storyline:** loại bài riêng, xem §16c.
 - Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập. Sau mốc 11 vẫn giữ lối "Dùng trên máy" (không đăng nhập, IndexedDB) để mở tệp cũ; dữ liệu không tự lên máy chủ.

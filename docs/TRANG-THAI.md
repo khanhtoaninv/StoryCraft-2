@@ -1,16 +1,17 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.3** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.4** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
 - **Phiên bản app:** `0.12.61` (phiên 51, 27/11/2026). **Mức 2 đạt:** đơn vị 827/827, máy chủ 162/162, trình duyệt 6 tệp 48 đạt / 1 bỏ qua. Mức 3 chạy ở `0.12.60`: trình duyệt 738 đạt / 16 đỏ / 3 bỏ qua; chạy lại trên kho sạch còn 1 đỏ (đã sửa ở `0.12.61`). Chrome thật: `PW_CHROMIUM`.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.60` (gồm Audio tương tác, SPEC §11.7); `0.12.61` sửa kéo thả; đã test mức 3 ở `0.12.60`, chờ kiểm tay, duyệt mốc.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.60` (gồm Audio tương tác, SPEC §11.7); `0.12.61` sửa kéo thả; đã test mức 3 ở `0.12.60`, đã kiểm tay Audio (ra SPEC 3.4), chờ kiểm tay phần còn lại, duyệt mốc.
 
 - **Phiên 51:** `0.12.59` thụt mục con trong set, khung xem trước chung, "Chi tiết" theo mục đang chọn, chủ bài sửa thông tin tại trang Chi tiết, hàng tài nguyên chung (Giáo trình, hộp chọn, trang buổi).
 - `0.12.60`: Audio tương tác (ảnh, script, quiz tay / AI; khung dạy `#/au/<id>`); `formatVersion` 11; di chuyển `sys/0014`; thư viện mới `@anthropic-ai/sdk` (**cần `npm install`**).
 
 ## Việc dở dang (bước kế tiếp)
+0. **Chờ lệnh code đợt 1** của `KE-HOACH-SAU-KIEM-TAY-AUDIO.md` (SPEC 3.4, 4 đợt `0.12.62`–`0.12.65`: hộp giữa màn + "Sửa" → khung Audio → khóa OpenAI ở Admin → theme chung); duyệt 7 điểm tự điền (mục 4).
 1. **Xem tay Trang buổi** (đầu ngăn, tab Thông tin) sau `0.12.61`; chạy mức 3 trước khi đẩy git.
    - Audio: thử khóa thật (người dùng tự điền `server/.dev.vars` theo `.dev.vars.example`; mô hình OpenAI `gpt-6-luna` chưa gọi thật) và xem khung dạy trên màn thật.
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
@@ -33,7 +34,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 
 ## Thảo luận chưa chốt
-- **Tài nguyên tương tác:** Audio đã code (`0.12.60`); còn mở: khung cho Video / Ảnh / PDF (SPEC §11.7), bài từ Text; theme chung §7.6.
+- **Tài nguyên tương tác:** Audio đã code (`0.12.60`); còn mở: khung cho Video / Ảnh / PDF (SPEC §11.7), Audio từ chữ, bài từ Text.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 

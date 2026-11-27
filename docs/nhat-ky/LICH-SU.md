@@ -2,6 +2,17 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.4 và kế hoạch sau kiểm tay Audio (phiên 51, 27/11/2026; thảo luận, người dùng yêu cầu "chốt đặc tả và lập kế hoạch"; chỉ tài liệu)
+
+- Người dùng kiểm tay Audio, nêu 5 việc; chốt: một khóa OpenAI do Admin nhập (tạm bỏ Claude); "Dùng trên máy" không có tạo script, Tạo âm; một theme toàn hệ thống ở Cài đặt Admin, chỉ dữ liệu bài cũ giữ cỡ chữ; "Sửa" ở menu thẻ; khung Audio có header, không dòng phụ, giữ "Nghe lại từ đầu", Chậm | Vừa | Nhanh; ngăn trượt phải thành hộp giữa màn.
+- Nguyên nhân "không sửa được": mục đang chia sẻ bị khóa phần soạn, chỉ báo bằng một dòng nhỏ.
+- SPEC: §7.1, §7.3–7.6, §8.1, §9.2 (quy tắc 15), §11.3, §11.6, §11.7, §12.4, §13, §15. Kế hoạch 4 đợt `0.12.62`–`0.12.65`: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
+
+### Tự quyết (chờ duyệt)
+1. Bảy điểm ở mục 4 của kế hoạch (Storyline, quyền và phạm vi màn sửa, khóa lại để sửa, thân khung Audio, cách giữ khóa, theme).
+
+- 27/11/2026 (phiên 51) `0.12.61` · SPEC 3.4 và kế hoạch sau kiểm tay Audio; chưa code, chưa chạy test.
+
 ## Gộp main ở 0.12.61 (phiên 51, 27/11/2026; lệnh "Gộp main"; chỉ tài liệu)
 
 - 27/11/2026 (phiên 51) `0.12.61` · gộp `main` cục bộ (fast-forward), chưa đẩy.
