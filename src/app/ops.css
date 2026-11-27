@@ -2389,14 +2389,14 @@ button.brief-card:hover {
 [data-testid='session-panel'] .ops-drawer__panel {
   width: min(980px, 100%);
 }
-.sb-head {
+.ses-head {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-2);
   align-items: center;
   justify-content: space-between;
 }
-.sb-head__plan {
+.ses-head__plan {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-2);
@@ -2413,20 +2413,20 @@ button.brief-card:hover {
 .sb-tab > * {
   min-width: 0;
 }
-.sb-row {
+.ses-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-3);
   align-items: flex-end;
 }
-.sb-row > .ops-field {
+.ses-row > .ops-field {
   flex: 1 1 160px;
   min-width: 0;
 }
 .sb-row--lesson > .ops-field {
   flex-basis: 140px;
 }
-.sb-count {
+.ses-count {
   flex: none;
   min-height: var(--ui-rowH);
   display: inline-flex;
@@ -2470,16 +2470,6 @@ button.brief-card:hover {
   background: transparent;
   color: var(--ui-textMuted);
   cursor: grab;
-}
-.sb-kind {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
 }
 .sb-item__name {
   display: flex;

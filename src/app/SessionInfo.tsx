@@ -208,7 +208,7 @@ export function SessionInfo({
             </>
           )}
         </dl>
-        <div className="sb-row">
+        <div className="ses-row">
           <label className="ops-field">
             <span className="ops-field__label">Hình thức</span>
             <select
@@ -267,7 +267,7 @@ export function SessionInfo({
       </section>
 
       <section className="acc-card" data-testid="sb-content">
-        <div className="sb-row sb-row--lesson">
+        <div className="ses-row ses-row--lesson">
           <label className="ops-field">
             <span className="ops-field__label">Thể loại</span>
             <select
@@ -286,7 +286,7 @@ export function SessionInfo({
           </label>
           {kind === 'auto' && main?.unit && (
             <span
-              className={main.unit.over ? 'sb-count acc-warn' : 'sb-count'}
+              className={main.unit.over ? 'ses-count acc-warn' : 'ses-count'}
               data-testid="prep-unit"
               title={main.unit.unitName}
             >

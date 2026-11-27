@@ -239,8 +239,8 @@ export function SessionPanel({
         </span>
         {s.substituteId && <Badge tone="warn">{teacherName}</Badge>}
       </div>
-      <div className="session-actions sb-head" data-testid="session-actions">
-        <span className="sb-head__plan" data-testid="panel-lesson">
+      <div className="session-actions ses-head" data-testid="session-actions">
+        <span className="ses-head__plan" data-testid="panel-lesson">
           <b>{s.lesson.kind === 'lesson' ? 'Bài của buổi' : 'Theo kế hoạch'}:</b> {lessonText(s)}
           {s.lesson.items.map(
             (i) =>

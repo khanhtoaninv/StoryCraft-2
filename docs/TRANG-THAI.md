@@ -4,14 +4,14 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.3** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.60` (phiên 51, 27/11/2026). **Đã chạy mức 3:** đơn vị 826/826, máy chủ 162/162, trình duyệt 757 ca: 738 đạt, 16 đỏ, 3 bỏ qua; chạy lại ca đỏ 1 luồng trên kho sạch còn **1 đỏ** (`m7-soan` ca 2, kéo Task; đỏ cả trên `0.12.59`). Chrome thật: `PW_CHROMIUM`.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.60` (gồm Audio tương tác, SPEC §11.7); đã test mức 3, chờ kiểm tay, duyệt mốc.
+- **Phiên bản app:** `0.12.61` (phiên 51, 27/11/2026), **chưa chạy test**. Mức 3 chạy ở `0.12.60`: đơn vị 826/826, máy chủ 162/162, trình duyệt 738 đạt / 16 đỏ / 3 bỏ qua; chạy lại 1 luồng trên kho sạch còn 1 đỏ (`m7-soan` ca 2, sửa ở `0.12.61`). Chrome thật: `PW_CHROMIUM`.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.60` (gồm Audio tương tác, SPEC §11.7); `0.12.61` sửa kéo thả; đã test mức 3 ở `0.12.60`, chờ kiểm tay, duyệt mốc.
 
 - **Phiên 51:** `0.12.59` thụt mục con trong set, khung xem trước chung, "Chi tiết" theo mục đang chọn, chủ bài sửa thông tin tại trang Chi tiết, hàng tài nguyên chung (Giáo trình, hộp chọn, trang buổi).
 - `0.12.60`: Audio tương tác (ảnh, script, quiz tay / AI; khung dạy `#/au/<id>`); `formatVersion` 11; di chuyển `sys/0014`; thư viện mới `@anthropic-ai/sdk` (**cần `npm install`**).
 
 ## Việc dở dang (bước kế tiếp)
-1. **Còn sau test mức 3:** sửa `m7-soan` ca 2 (chưa rõ lỗi app hay ca kiểm; chờ "code").
+1. **Chạy test cho `0.12.61`** (`m7-soan`, các ca Trang buổi) và xem tay Trang buổi (tab Thông tin, đầu ngăn).
    - Audio: thử khóa thật (người dùng tự điền `server/.dev.vars` theo `.dev.vars.example`; mô hình OpenAI `gpt-6-luna` chưa gọi thật) và xem khung dạy trên màn thật.
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
 3. **Chụp, chấm lại 18 màn** (1280, 1440) theo `KE-HOACH-UI-MOC-12-DAT-8-5.md`; người dùng tự chấm màn 2, 5, 9. Chuẩn đã duyệt: TB ≥ 8,5, không màn < 8.
@@ -47,7 +47,7 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 51: mã `0.12.60` **đã gộp `main` cục bộ**; commit kết quả test chỉ ở nhánh `claude/mo-phien-ff3a70`. Chưa đẩy.
+- Phiên 51: mã `0.12.60` **đã gộp `main` cục bộ**; kết quả test và `0.12.61` chỉ ở nhánh `claude/mo-phien-ff3a70`. Chưa đẩy.
 - Nhánh `claude/mo-phien-5392cb` (phiên 50) **đã gộp `main` cục bộ** tới `0.12.58` kèm bàn giao. **Chưa đẩy** GitHub (`origin/main` còn ở `7d2247a`).
 - Thư mục chính còn thay đổi chưa commit ở `package-lock.json` (có sẵn, không đụng).
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

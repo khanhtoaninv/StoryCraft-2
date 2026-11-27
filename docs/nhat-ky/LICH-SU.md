@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.61: sửa kéo đổi thứ tự Task ở thanh bên trình soạn (phiên 51, 27/11/2026; lệnh "Có, sửa đi")
+
+- **Lỗi app (từ `0.12.50`, `e8c0d41`):** `ops.css` của Trang buổi dùng trùng tên lớp với thanh bên trình soạn (`sb-row`, `sb-count`, `sb-head`, `sb-kind`). Hàng ở thanh bên bị cho xuống dòng nên phình 32 → 62 px khi rê chuột, kéo Task không đổi được thứ tự.
+- Chẩn đoán trên trình duyệt: ghi đè riêng phần xuống dòng thì cùng thao tác kéo cho đúng thứ tự.
+- Sửa: lớp của Trang buổi đổi sang `ses-*`; bỏ khối `.sb-kind` không còn ai dùng. Trang buổi thôi nhận kiểu của thanh bên (con trỏ tay, nền di chuột ở hàng ô nhập; đầu ngăn dính).
+- Kiểm mới `src/app/cssNames.test.ts`. Đã chạy `tsc -b`, eslint, `vite build`. **Chưa chạy test.**
+
+### Tự quyết (chờ duyệt)
+1. Không giữ lại các kiểu Trang buổi đang nhận nhầm từ thanh bên (coi là ngoài ý muốn); cần xem tay.
+
+- 27/11/2026 (phiên 51) `0.12.61` · sửa trùng tên lớp CSS làm hỏng kéo thả ở thanh bên; chưa chạy test.
+
 ## Test mức 3 của 0.12.60 (phiên 51, 27/11/2026; lệnh "Chạy test mức 3"; không đổi mã app)
 
 - Đơn vị 826/826. Máy chủ 162/162.
