@@ -23,6 +23,7 @@ import check from '../gen/courseCheck.js';
 import { hex, randomHex } from '../secret';
 import { d1Store, type Store } from '../sysStore';
 import { schoolDb } from '../schoolDb';
+import { schoolsUsing } from '../schoolRefs';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
 import { disabledOf, flagOf, flags, markOf, opened } from './libFlags';
@@ -931,9 +932,10 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const schools = await sys(c).all<{ id: string; name: string }>(
       "SELECT id, name FROM schools WHERE status != 'deleted'",
     );
-    // Mỗi trường một truy vấn (gộp hai nguồn bằng UNION), các trường hỏi song song: hỏi lần lượt thì trang
-    // Chi tiết chậm theo số trường và chặn cả thao tác khác của người dùng (0.12.40). Trường có dùng mục mới
-    // hỏi thêm danh sách buổi (0.12.48): buổi chứa mục thì lớp của buổi đã có ở truy vấn đầu.
+    // Chỉ hỏi trường có trỏ tới mục hay giáo trình chứa mục (sổ `school_refs`, 0.12.66): đánh thức mọi kho
+    // trường thì chậm theo số trường. Mỗi trường một truy vấn (gộp hai nguồn bằng UNION), các trường hỏi song
+    // song (0.12.40). Trường có dùng mục mới hỏi thêm danh sách buổi (0.12.48): buổi chứa mục thì lớp của
+    // buổi đã có ở truy vấn đầu.
     const q = (n: number) => Array.from({ length: n }, () => '?').join(',');
     const sql =
       (cur.length
@@ -965,9 +967,13 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       klass: string;
       grp: string;
     };
+    const using = await schoolsUsing(c.env.SYS, (id) => schoolDb(c.env, id), schools, [
+      ...ids,
+      ...cur.map((x) => x.id),
+    ]);
     const per = await Promise.all(
-      schools.map(async (sc) => {
-        const db = schoolDb(c.env.SCHOOL_DB, sc.id);
+      using.map(async (sc) => {
+        const db = schoolDb(c.env, sc.id);
         const rows = await db.all<{ name: string }>(sql, args);
         const fixed = rows.length ? await db.all<Used>(sessSql, ids) : [];
         const fixedIds = rows.length

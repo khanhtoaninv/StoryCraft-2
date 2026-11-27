@@ -372,7 +372,7 @@ export async function createSchool(env: V1Env, name: string, id = `sch_${randomH
     .bind(id, name, `school:${id}`, now(), 'active')
     .run();
   // Gọi một lần để Durable Object của trường được tạo và chạy tệp di chuyển ngay.
-  await schoolDb(env.SCHOOL_DB, id).migrations();
+  await schoolDb(env, id).migrations();
   return { id, name };
 }
 
@@ -519,7 +519,7 @@ async function studentJoin(c: Ctx) {
     .bind(schoolId)
     .first<SchoolRow>();
   if (!school) throw bad;
-  const store = schoolDb(c.env.SCHOOL_DB, school.id);
+  const store = schoolDb(c.env, school.id);
   const j = await store.first<{ session_id: string; student_id: string }>(
     'SELECT session_id, student_id FROM joins WHERE token_hash = ?',
     [await sha256(token)],
@@ -1727,7 +1727,7 @@ const BASE_H: Record<string, Handler> = {
     const sid = c.url.searchParams.get('school');
     return {
       sys: sys.results.map((r) => r.id),
-      school: sid ? await schoolDb(c.env.SCHOOL_DB, sid).migrations() : null,
+      school: sid ? await schoolDb(c.env, sid).migrations() : null,
     };
   },
 
@@ -1742,7 +1742,7 @@ const BASE_H: Record<string, Handler> = {
     const sid = str(c.body.school);
     const stid = str(c.body.student);
     if (sid && stid)
-      await schoolDb(c.env.SCHOOL_DB, sid).run(
+      await schoolDb(c.env, sid).run(
         'UPDATE students SET pin_locked_until = 0, pin_fail = 0 WHERE id = ?',
         [stid],
       );
@@ -1807,7 +1807,7 @@ async function sessionByCode(env: V1Env, code: string) {
   if (jc?.status === 'maintenance')
     throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
   if (!jc || jc.status !== 'active') throw fail(404, 'code', MSG.code);
-  const store = schoolDb(env.SCHOOL_DB, jc.school_id);
+  const store = schoolDb(env, jc.school_id);
   const ses = await store.first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [jc.session_id]);
   if (!ses || ses.status === 'done' || ses.status === 'cancelled')
     throw fail(404, 'code', MSG.code);
@@ -1897,7 +1897,7 @@ async function seed(env: V1Env, second = false) {
     ['b', 'B'],
   ] as const) {
     const id = `thu-${k}`;
-    const store = schoolDb(env.SCHOOL_DB, id);
+    const store = schoolDb(env, id);
     const has = await env.SYS.prepare('SELECT id FROM schools WHERE id = ?').bind(id).first();
     if (!has) await createSchool(env, `Trường Thử ${label}`, id);
     const users: Partial<Record<SeedRole, string>> = {
@@ -1993,7 +1993,7 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
     throw fail(423, 'school-locked', 'Trường đang bị khóa hoặc đã lưu trữ. Liên hệ Admin.');
   if (school.status === 'maintenance' && c.req.method !== 'GET')
     throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
-  const store = schoolDb(c.env.SCHOOL_DB, school.id);
+  const store = schoolDb(c.env, school.id);
   const { homeroom, subs } = roles.includes('teacher')
     ? await teacherClasses(store, u.id)
     : { homeroom: [], subs: [] };

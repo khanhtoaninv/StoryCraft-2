@@ -77,7 +77,7 @@ export async function runBackup(env: V1Env, at = Date.now()) {
   ).results;
   const files: string[] = [];
   for (const s of schools) {
-    const tables = await schoolDb(env.SCHOOL_DB, s.id).dump();
+    const tables = await schoolDb(env, s.id).dump();
     const key = schoolKey(stamp, s.id);
     await putJson(env.R2, key, {
       format: BACKUP_FORMAT,
@@ -133,7 +133,7 @@ const setStatus = (env: V1Env, id: string, status: string) =>
  * bucket dự phòng còn thì chép về (`recovered`); không còn ở đâu thì báo (`missing`).
  */
 async function crossCheck(env: V1Env, school: string) {
-  const store = schoolDb(env.SCHOOL_DB, school);
+  const store = schoolDb(env, school);
   const keys = [
     ...(await store.all<{ k: string }>('SELECT r2_key AS k FROM courses WHERE r2_key IS NOT NULL')),
     ...(await store.all<{ k: string }>(
@@ -162,7 +162,7 @@ async function crossCheck(env: V1Env, school: string) {
  * Mã đã có trường khác dùng (hiếm: mã 6 số được cấp lại trong lúc chờ khôi phục) thì giữ cho trường kia.
  */
 async function syncJoinCodes(env: V1Env, school: string) {
-  const live = await schoolDb(env.SCHOOL_DB, school).all<{
+  const live = await schoolDb(env, school).all<{
     id: string;
     class_id: string | null;
     join_code: string;
@@ -211,7 +211,7 @@ export const OPS_H: Record<string, Handler> = {
     const before = s.status === 'maintenance' ? 'active' : s.status;
     await setStatus(c.env, s.id, 'maintenance');
     try {
-      const store = schoolDb(c.env.SCHOOL_DB, s.id);
+      const store = schoolDb(c.env, s.id);
       const counts = await store.restore(file.tables, ['access_log']);
       await syncJoinCodes(c.env, s.id);
       const { missing, recovered } = await crossCheck(c.env, s.id);

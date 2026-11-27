@@ -392,7 +392,7 @@ async function moveNotes(m: Mover, t: TableCount, errors: string[]) {
 
 /** Chuyển một trường (chạy lại được: dòng đã chép thì bỏ qua). */
 export async function convertSchool(env: V1Env, school: { id: string; name: string }) {
-  const store = schoolDb(env.SCHOOL_DB, school.id);
+  const store = schoolDb(env, school.id);
   await store.migrations(); // khởi động kho (chạy tệp di chuyển còn thiếu, gồm `sch/0007`)
   const m = new Mover(env, school.id, store);
   await m.load();
@@ -464,7 +464,7 @@ export const CONVERT_H: Record<string, Handler> = {
   devSchoolSql: async (c) => {
     const school = String(c.body.school ?? '');
     const list = Array.isArray(c.body.stmts) ? c.body.stmts : [];
-    const store = schoolDb(c.env.SCHOOL_DB, school);
+    const store = schoolDb(c.env, school);
     let n = 0;
     for (const s of list as { sql: string; params?: (string | number | null)[] }[])
       n += await store.run(String(s.sql), s.params ?? []);

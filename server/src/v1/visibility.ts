@@ -53,7 +53,7 @@ async function loadTaught(c: Ctx): Promise<Map<string, Via>> {
   ).results;
   const out = new Map<string, Via>();
   for (const { school_id } of schools) {
-    const rows = await schoolDb(c.env.SCHOOL_DB, school_id).all<{ ref: string; grp: string }>(
+    const rows = await schoolDb(c.env, school_id).all<{ ref: string; grp: string }>(
       `SELECT DISTINCT i.ref, i.grp FROM session_items i JOIN sessions s ON s.id = i.session_id
        JOIN classes k ON k.id = s.class_id WHERE i.kind IN ('lesson', 'item') AND (k.homeroom_id = ?
        OR (s.substitute_id = ? AND s.status != 'cancelled' AND s.edit_until > ?))`,
@@ -62,7 +62,7 @@ async function loadTaught(c: Ctx): Promise<Map<string, Via>> {
     for (const r of rows)
       if (out.get(r.ref) !== 'lesson') out.set(r.ref, r.grp === 'curriculum' ? 'lesson' : 'own');
     // Tài nguyên đến từ lesson của buổi (tính lúc đọc).
-    const links = await schoolDb(c.env.SCHOOL_DB, school_id).all<{
+    const links = await schoolDb(c.env, school_id).all<{
       curriculum_id: string;
       lesson_id: string;
     }>(
@@ -134,7 +134,7 @@ async function load(c: Ctx): Promise<Set<string>> {
   for (const m of ms)
     bySchool.set(m.school_id, (bySchool.get(m.school_id) ?? new Set()).add(m.role));
   for (const [sid, roles] of bySchool) {
-    const store = schoolDb(c.env.SCHOOL_DB, sid);
+    const store = schoolDb(c.env, sid);
     const rows = roles.has('ops')
       ? await store.all<{ curriculum_id: string }>(
           `SELECT DISTINCT x.curriculum_id FROM class_curricula x JOIN classes k ON k.id = x.class_id

@@ -135,7 +135,7 @@ export async function convertSchool32(
   school: { id: string; name: string },
   first: boolean,
 ): Promise<Report32> {
-  const store = schoolDb(env.SCHOOL_DB, school.id);
+  const store = schoolDb(env, school.id);
   await store.migrations(); // chạy tệp di chuyển còn thiếu (`sch/0009`–`0012`)
   const errors: string[] = [];
   const before = await counts(store, SCH_TABLES);

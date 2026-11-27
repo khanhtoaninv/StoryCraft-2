@@ -794,7 +794,7 @@ export const SESSION_H: Record<string, Handler> = {
     }[] = [];
     const today = atLocal(localDate(now()), '00:00');
     for (const sc of schools) {
-      const store = schoolDb(c.env.SCHOOL_DB, sc.id);
+      const store = schoolDb(c.env, sc.id);
       // S2a: nhắc nhở của Vận hành gửi tới mình (chốt buổi).
       for (const n of await store.all<{
         id: string;
@@ -910,14 +910,14 @@ export const SESSION_H: Record<string, Handler> = {
 
   /** Chỉ trên máy: điểm danh của một buổi (kiểm; giao diện ở mốc 14). */
   devAttendance: async (c) => {
-    const store = schoolDb(c.env.SCHOOL_DB, str(c.url.searchParams.get('school'), 64));
+    const store = schoolDb(c.env, str(c.url.searchParams.get('school'), 64));
     return store.all('SELECT * FROM attendance WHERE session_id = ? ORDER BY at', [
       str(c.url.searchParams.get('session'), 64),
     ]);
   },
   /** Chỉ trên máy: tên cột từng bảng của kho trường (kiểm bảng khung). */
   devSchoolTables: async (c) => {
-    const store = schoolDb(c.env.SCHOOL_DB, str(c.url.searchParams.get('school'), 64));
+    const store = schoolDb(c.env, str(c.url.searchParams.get('school'), 64));
     const out: Record<string, string[]> = {};
     for (const { name } of await store.all<{ name: string }>(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'",
@@ -942,7 +942,7 @@ export const SESSION_H: Record<string, Handler> = {
 
   /** Chỉ trên máy: dời giờ một buổi về trước `ms` (đồng hồ giả cho kiểm hạn dạy thay). */
   devSessionShift: async (c) => {
-    const store = schoolDb(c.env.SCHOOL_DB, str(c.body.school, 64));
+    const store = schoolDb(c.env, str(c.body.school, 64));
     const ms = Number(c.body.ms) || 0;
     await store.run(
       `UPDATE sessions SET scheduled_at = scheduled_at - ?, edit_until = edit_until - ?,

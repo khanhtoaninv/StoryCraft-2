@@ -242,7 +242,7 @@ async function wipe(env: V1Env) {
        OR parent NOT IN (SELECT origin_id FROM library_items)`,
     ),
   ]);
-  await schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID).restore({});
+  await schoolDb(env, DEMO_SCHOOL_ID).restore({});
 }
 
 async function step1(env: V1Env) {
@@ -304,7 +304,7 @@ async function step3(env: V1Env) {
     await ops.post(`${S}/classes/${made.id}/students`, { names: k.students });
   }
   // Học sinh vào lớp từ 3 tuần trước (trước buổi đã dạy đầu tiên): danh sách của buổi theo ngày buổi (D4).
-  await schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID).run(
+  await schoolDb(env, DEMO_SCHOOL_ID).run(
     'UPDATE student_classes SET from_at = ? WHERE to_at IS NULL',
     [Date.parse(`${dateAt(-22)}T00:00:00`)],
   );
@@ -646,7 +646,7 @@ async function step4(env: V1Env) {
 }
 
 async function step5(env: V1Env) {
-  const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
+  const store = schoolDb(env, DEMO_SCHOOL_ID);
   const ops = await login(env, 'ops');
   const classes = (await ops.get(`${S}/classes`)) as { id: string; name: string }[];
   const teacherOf = Object.fromEntries(CLASSES.map((k) => [k.name, k.teacher])) as Record<
@@ -874,7 +874,7 @@ export async function demoRun(env: V1Env, step: number) {
   const run =
     step === 6 ? [step1, step2, step6] : [step1, step2, step3, step4, step5].slice(0, step);
   for (const f of run) await f(env);
-  const store = schoolDb(env.SCHOOL_DB, DEMO_SCHOOL_ID);
+  const store = schoolDb(env, DEMO_SCHOOL_ID);
   const n = async (sql: string) => (await store.first<{ n: number }>(sql))?.n ?? 0;
   const counts = {
     classes: await n('SELECT count(*) AS n FROM classes'),

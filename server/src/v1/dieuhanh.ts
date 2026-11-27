@@ -319,7 +319,7 @@ export const OPS2_H: Record<string, Handler> = {
     const t = now();
     // Mỗi trường là một Durable Object riêng: đọc song song theo lô để không nối đuôi chờ nhau.
     const one = async (sc: { id: string; name: string }) => {
-      const store = schoolDb(c.env.SCHOOL_DB, sc.id);
+      const store = schoolDb(c.env, sc.id);
       const rows = await store.all<{ class_id: string; curriculum_id: string; name: string }>(
         `SELECT x.class_id, x.curriculum_id, k.name FROM class_curricula x JOIN classes k ON k.id = x.class_id
          WHERE k.status = 'open'`,
@@ -382,7 +382,7 @@ export const OPS2_H: Record<string, Handler> = {
       .bind(c.params.sid)
       .first<{ id: string }>();
     if (!sc) throw fail(404, 'school', 'Không có trường này.');
-    const n = await schoolDb(c.env.SCHOOL_DB, sc.id).run(
+    const n = await schoolDb(c.env, sc.id).run(
       "UPDATE notices SET done_at = ? WHERE id = ? AND kind = 'academic' AND done_at IS NULL",
       [now(), c.params.nid],
     );

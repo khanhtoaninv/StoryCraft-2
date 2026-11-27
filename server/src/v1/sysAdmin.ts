@@ -53,7 +53,7 @@ export const SYS2_H: Record<string, Handler> = {
           .bind(r.id)
           .all<{ role: string; name: string }>()
       ).results;
-      const store = schoolDb(c.env.SCHOOL_DB, r.id);
+      const store = schoolDb(c.env, r.id);
       const n = async (sql: string, p: (string | number)[] = []) =>
         (await store.first<{ n: number }>(sql, p))?.n ?? 0;
       return {

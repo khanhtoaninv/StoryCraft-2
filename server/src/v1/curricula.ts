@@ -120,7 +120,7 @@ async function moveClasses(env: V1Env, old: string, parts: { id: string; data: C
     "SELECT id FROM schools WHERE status != 'deleted'",
   );
   for (const sc of schools) {
-    const db = schoolDb(env.SCHOOL_DB, sc.id);
+    const db = schoolDb(env, sc.id);
     const used = await db.all<{ class_id: string }>(
       'SELECT class_id FROM class_curricula WHERE curriculum_id = ?',
       [old],
@@ -218,7 +218,7 @@ async function myReach(c: Ctx) {
   ).results;
   const classes = new Map<string, string[]>();
   for (const sid of new Set(ms.filter((m) => m.role === 'teacher').map((m) => m.school_id))) {
-    const rows = await schoolDb(c.env.SCHOOL_DB, sid).all<{
+    const rows = await schoolDb(c.env, sid).all<{
       curriculum_id: string;
       name: string;
     }>(
@@ -417,7 +417,7 @@ export const CURRICULUM_H: Record<string, Handler> = {
     );
     const list: { school: string; classId: string; name: string; done: number }[] = [];
     for (const sc of schools) {
-      const rows = await schoolDb(c.env.SCHOOL_DB, sc.id).all<{
+      const rows = await schoolDb(c.env, sc.id).all<{
         id: string;
         name: string;
         done: number;

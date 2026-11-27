@@ -2,6 +2,23 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.66: "Đang dùng ở" nhanh hơn (phiên 51, 27/11/2026; lệnh "code")
+
+- Chậm do mỗi lần hỏi phải đánh thức kho của **mọi** trường (đo: khoảng 80–170 ms mỗi trường chưa chạy sẵn).
+- Thêm bảng `school_refs` ở `sys` (`sys/0016`): mỗi trường đang trỏ tới mục, giáo trình nào. `libUsage` chỉ hỏi trường có dùng. `schoolDb` bỏ dòng của trường khi ghi vào `session_items`, `session_lesson_links`, `class_curricula` hoặc khôi phục trường; lần hỏi sau đọc lại (`server/src/schoolRefs.ts`). `schoolDb(env, id)` thay cho `schoolDb(env.SCHOOL_DB, id)`.
+- Đo trên kho thử 145 trường: lần đầu 24,3 giây, các lần sau 0,1 giây; mục mới thêm vào buổi thì số đổi ngay (0 → 1).
+- Đã chạy: `tsc` máy chủ, eslint `server/src` (0 lỗi), đo trên máy chủ thử. **Chưa chạy test** (thêm 2 câu kiểm ở `m12-thu-vien-set.test.ts`, chưa chạy).
+
+### Tự quyết (chờ duyệt)
+1. Bộ đệm có hạn 24 giờ rồi đọc lại (phòng dữ liệu trường đổi ngoài `schoolDb`, ví dụ chạy lùi bản cũ). Vì vậy lần hỏi đầu sau cập nhật và lần đầu mỗi ngày vẫn chậm như cũ nếu có rất nhiều trường.
+2. Chỉ đổi "Đang dùng ở". Sửa / tách giáo trình vẫn hỏi lần lượt từng trường.
+3. Khôi phục tay D1 `sys` thì xóa bảng `school_refs` (chỉ là bộ đệm).
+
+### Đề nghị sửa đặc tả (chờ lệnh ghi)
+- `KIEN-TRUC.md` (bảng của `sys`): thêm `school_refs(school_id, gen, refs, at)`, chỉ chứa mã mục và mã giáo trình.
+
+- 27/11/2026 (phiên 51) `0.12.66` · "Đang dùng ở" chỉ hỏi trường có dùng; chưa chạy test.
+
 ## Test mức 3 của 0.12.65 (phiên 51, 27/11/2026; lệnh "chay test muc 3"; không đổi mã)
 
 - Đơn vị 838/838. Máy chủ 167/167.

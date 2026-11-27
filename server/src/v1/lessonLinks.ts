@@ -167,7 +167,7 @@ export async function releaseLessons(c: Ctx, curriculumId: string, lessons: CLes
   );
   const byId = new Map(lessons.map((k) => [k.id, k]));
   for (const sc of await schoolsOf(c)) {
-    const db = schoolDb(c.env.SCHOOL_DB, sc.id);
+    const db = schoolDb(c.env, sc.id);
     const links = (
       await db.all<LinkRow>(
         'SELECT * FROM session_lesson_links WHERE curriculum_id = ? AND gone = 0',
@@ -211,7 +211,7 @@ export async function releaseLessons(c: Ctx, curriculumId: string, lessons: CLes
 export async function linkCounts(c: Ctx, curriculumId: string) {
   const out: Record<string, number> = {};
   for (const sc of await schoolsOf(c))
-    for (const r of await schoolDb(c.env.SCHOOL_DB, sc.id).all<{ lesson_id: string; n: number }>(
+    for (const r of await schoolDb(c.env, sc.id).all<{ lesson_id: string; n: number }>(
       `SELECT lesson_id, count(*) AS n FROM session_lesson_links
        WHERE curriculum_id = ? AND gone = 0 GROUP BY lesson_id`,
       [curriculumId],

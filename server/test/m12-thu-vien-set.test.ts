@@ -161,9 +161,13 @@ describe('buổi học', () => {
     const k = await link(author, 'Con vào buổi');
     await children(author, p.id, [k.originId]);
     await share(author, p.id, true, true);
+    // "Đang dùng ở" nhớ trường nào dùng mục (`school_refs`): hỏi trước rồi thêm thì số vẫn phải đổi.
+    const used = async () => (await author.get(`/lib/items/${p.id}/usage`)).data.sessionCount;
+    expect(await used()).toBe(0);
     const add = await gv.post(`${base}/sessions/${ses.id}/items`, { kind: 'item', ref: p.id });
     expect(add.status, add.text).toBe(200);
     expect(add.data.added).toBe(1);
+    expect(await used()).toBe(1);
     // Hộp chọn (`only`): chỉ mục đã tick, không kéo theo set.
     const p2 = await link(author, 'Cha chỉ một');
     const k2 = await link(author, 'Con không kèm');
