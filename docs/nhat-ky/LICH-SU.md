@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.69: Video đợt 1, dữ liệu và máy chủ (phiên 52, 28/11/2026)
+
+- Máy chủ: phần tương tác nhận cả Video (đọc, lưu, ảnh bìa, gợi ý câu, đổi tệp thì bỏ); đường mới `POST /lib/items/:iid/transcribe` nhận một đoạn tiếng, quyền như sửa mục, không lưu.
+- **Một dạng câu cho cả quiz của Audio:** chọn ở hàng gợi ý (bỏ ô dạng từng câu); đổi về "Chọn một" khi có câu nhiều đáp án thì hỏi; mục cũ lẫn dạng đọc thành "Chọn nhiều", không mất đáp án.
+- Tách phần dùng chung của màn sửa Audio sang `partsEdit.tsx`. Ca kiểm mới (chưa chạy): `videoKit.test.ts`, thêm vào `server/test/m12-audio.test.ts`.
+
+- 28/11/2026 (phiên 52) · `0.12.69`: Video đợt 1, dữ liệu và máy chủ; một dạng câu cho Audio; chưa test.
+
 ## Đợt 0.12.68: Video đợt 0, thử khung (phiên 52, 28/11/2026; người dùng: "thực hiện code đợt 0 … đạt thì code đợt 1-5"; kế hoạch **đã duyệt**, chốt cả hai đề xuất mục 6)
 
 - Đối tượng `stageVideo` (phát tại chỗ), khung Video (`videoFrame`), popup mốc, bộ điều khiển phát cho video, `videoKit`; đường `#/vd/<mục>`. Course `formatVersion` 12 (chỉ thêm loại đối tượng; hàm chuyển 11 → 12).

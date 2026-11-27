@@ -301,10 +301,10 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     await notWaiting(c, row.origin_id);
     if (row.kind === 'course') throw fail(400, 'kind', 'Bài app sửa trong trình soạn.');
     const system = !!(await flagOf(c, row.origin_id))?.system;
-    // Màn sửa Audio gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
+    // Màn sửa Audio, Video gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
     const parts = c.body.interactive !== undefined;
-    if (parts && row.kind !== 'audio')
-      throw fail(400, 'kind', 'Chỉ mục Audio có ảnh, script, quiz.');
+    const media = row.kind === 'audio' || row.kind === 'video';
+    if (parts && !media) throw fail(400, 'kind', 'Chỉ mục Audio, Video có phần tương tác.');
     const changed =
       c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
     if (row.kind === 'storyline' && changed && !system)
@@ -331,9 +331,10 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       url !== row.url || file !== row.file || parts
         ? `m_${randomHex(8)}`
         : (row.content_mark ?? null);
-    // Đổi tệp âm sang nội dung khác: ảnh, script, quiz đi theo tệp cũ bị bỏ hết (SPEC §11.7; app hỏi trước).
+    // Đổi sang tệp có nội dung khác: ảnh (ảnh bìa), script, mốc, quiz đi theo tệp cũ bị bỏ hết (SPEC §11.7;
+    // app hỏi trước).
     const hashOf = (f: string | null) => (f ? (JSON.parse(f) as { hash?: string }).hash : null);
-    const dropped = row.kind === 'audio' && hashOf(file) !== hashOf(row.file);
+    const dropped = media && hashOf(file) !== hashOf(row.file);
     await sys(c).run(
       `UPDATE library_items SET title = ?, url = ?, file = ?, size = ?, entry = ?, token = ?,
        content_mark = ?, updated_at = ?, interactive = ? WHERE id = ?`,

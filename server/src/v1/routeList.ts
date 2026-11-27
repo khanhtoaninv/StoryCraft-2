@@ -384,6 +384,7 @@ export const ROUTES: RouteDef[] = [
   d('libAudioPut', 'PUT', '/lib/items/:iid/interactive', 'lib', 'library.read'),
   d('libAudioImage', 'GET', '/lib/items/:iid/image', 'lib', 'library.read'),
   d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
+  d('libTranscribe', 'POST', '/lib/items/:iid/transcribe', 'lib', 'library.read', false, true),
   d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),
   // Trình soạn bài app: tạo script, Tạo âm qua máy chủ (SPEC §12.4; `aiService.ts`).
   d('aiTranscribe', 'POST', '/ai/transcribe', 'lib', 'course.author', false, true),

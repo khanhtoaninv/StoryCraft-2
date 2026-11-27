@@ -387,3 +387,58 @@ describe('gọi dịch vụ cho Audio', () => {
     }
   });
 });
+
+describe('Video (SPEC §11.7)', () => {
+  const video = async (c: V1) => {
+    const file = await fileOf(c, `WEBM-hình-${++n}-0123456789`, 'bai.webm', 'video/webm');
+    const r = await c.post('/lib/items', { kind: 'video', title: `Xem ${n}`, file });
+    expect(r.status).toBe(200);
+    return { id: r.data.id as string, file };
+  };
+  const chunk = (c: V1, id: string) =>
+    fetch(`${srv.base}/api/v1/lib/items/${id}/transcribe`, {
+      method: 'POST',
+      headers: { cookie: c.cookie, 'content-type': 'audio/wav' },
+      body: bytesOf('RIFF-tiếng') as BodyInit,
+    });
+  const DATA = {
+    v: 1,
+    quizMode: 'cue',
+    qtype: 'one',
+    script: { lines: [{ t0: 0, t1: 1, html: 'Hello there', cc: [1] }] },
+    cues: [{ id: 'c_1', t: 1 }],
+    quiz: [{ ...QUIZ[0], cue: 'c_1' }],
+  };
+
+  it('lưu ảnh bìa, script, mốc; đổi tệp thì bỏ hết', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const { id } = await video(gv);
+    const first = await read(gv, id);
+    expect(first.data).toMatchObject({ data: { v: 1, quizMode: 'cue' }, imageUrl: null });
+    expect(first.data.video.name).toBe('bai.webm');
+    const cover = await fileOf(gv, `bìa-${id}`, 'bia.png', 'image/png');
+    expect((await save(gv, id, { ...DATA, cover })).status).toBe(200);
+    const r = (await read(gv, id)).data;
+    expect(r.data).toMatchObject(DATA);
+    const pic = await fetch(`${srv.base}${r.imageUrl}`, { headers: { cookie: gv.cookie } });
+    expect(await pic.text()).toBe(`bìa-${id}`);
+    const next = await fileOf(gv, `video-khác-${id}`, 'moi.webm', 'video/webm');
+    expect((await gv.call('PATCH', `/lib/items/${id}`, { file: next })).status).toBe(200);
+    expect((await read(gv, id)).data.data).toEqual({ v: 1, quizMode: 'cue', qtype: 'one' });
+  });
+
+  it('chép lời một đoạn tiếng: quyền như sửa mục, không lưu gì', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const ops = await login(srv, A.users.ops);
+    const other = await login(srv, B.users.teacher);
+    const { id } = await video(gv);
+    const ok = await chunk(gv, id);
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as any).script.lines).toHaveLength(2);
+    expect((await read(gv, id)).data.data.script).toBeUndefined();
+    expect((await chunk(other, id)).status).toBeGreaterThanOrEqual(403);
+    // Vận hành không có quyền soạn bài nhưng tạo, sửa được Video của mình.
+    const own = await video(ops);
+    expect((await chunk(ops, own.id)).status).toBe(200);
+  });
+});

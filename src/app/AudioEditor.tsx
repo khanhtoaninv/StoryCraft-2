@@ -1,45 +1,38 @@
 // Phần soạn của mục Audio ở màn sửa (SPEC §11.7): tệp âm, ảnh, script, quiz; đều tùy chọn và chỉ tải / tạo khi
 // người dùng bấm. Mọi thay đổi nằm trong bản nháp của màn sửa, một nút "Lưu" ghi tất cả. Dòng script: Enter ngắt,
 // Backspace ở đầu dòng gộp (§12.4). Mọi thao tác xóa đều hỏi (§8.8).
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type KeyboardEvent,
-  type SetStateAction,
-} from 'react';
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   asType,
   emptyInteractive,
   imageFraming,
-  LEVEL_NAME,
   MAX_QUESTIONS,
-  OPTION_COUNT,
-  questionError,
-  SUGGEST_COUNTS,
-  TYPE_NAME,
-  typeOf,
   type AudioImage,
   type AudioInteractive,
   type AudioQuestion,
   type QuestionType,
   type SuggestLevel,
 } from '../core/audioKit';
-import { newId } from '../core/ids';
 import type { AudioView, LibApi } from '../core/serverLib';
 import type { AudioScript } from '../core/types';
-import { plainText } from '../lecture/rich';
 import { mergeLines, splitLine } from '../lecture/script';
-import { confirmDialog, toast } from '../ui/overlay';
-import { IconButton } from '../ui/IconButton';
+import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { AudioPicture } from './AudioPicture';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
-import { Badge, Card } from './OpsKit';
+import { Card } from './OpsKit';
+import {
+  ask,
+  blankQuestion,
+  confirmType,
+  QuestionFields,
+  QuizSettings,
+  Running,
+  ScriptLinesEdit,
+  ScriptMaker,
+  useService,
+} from './partsEdit';
 import { guard } from './resourceActions';
-
-const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /** Câu đang soạn: `draft` = câu AI gợi ý chưa lưu. */
 export type DraftQuestion = AudioQuestion & { draft?: boolean };
@@ -51,6 +44,8 @@ export interface AudioDraft {
   /** Ảnh để xem trước (đường của máy chủ, hoặc ảnh vừa chọn). */
   imageUrl: string | null;
   script: AudioScript | null;
+  /** Dạng câu chung của cả quiz. */
+  qtype: QuestionType;
   quiz: DraftQuestion[];
 }
 
@@ -59,6 +54,7 @@ export const audioDraft = (v: AudioView): AudioDraft => ({
   image: v.data.image ?? null,
   imageUrl: v.imageUrl,
   script: v.data.script ?? null,
+  qtype: v.data.qtype ?? 'one',
   quiz: v.data.quiz ?? [],
 });
 
@@ -71,56 +67,16 @@ export function draftData(d: AudioDraft): AudioInteractive {
     out.image = { hash, name, mime, size, ...imageFraming(fit, crop) };
   }
   if (d.script?.lines.some((l) => l.html.trim())) out.script = d.script;
-  if (d.quiz.length)
+  if (d.quiz.length) {
+    out.qtype = d.qtype;
     out.quiz = d.quiz.map((q) => {
       const x: DraftQuestion = { ...q };
       delete x.draft;
       return x;
     });
+  }
   return out;
 }
-
-const blank = (): DraftQuestion => ({
-  id: newId('q'),
-  q: '',
-  options: Array.from({ length: OPTION_COUNT }, () => ''),
-  answer: 0,
-});
-
-/** Xác nhận gửi nội dung ra dịch vụ ngoài: hỏi lần đầu của mỗi tài khoản trên máy này. */
-async function consent(user: string) {
-  const key = `sc.audio.consent.${user}`;
-  try {
-    if (localStorage.getItem(key)) return true;
-  } catch {
-    /* không đọc được thì hỏi */
-  }
-  const r = await confirmDialog({
-    title: 'Gửi nội dung ra dịch vụ ngoài?',
-    body: 'Tệp âm hoặc script của bài được gửi tới dịch vụ trí tuệ nhân tạo bên ngoài (OpenAI) để tạo script, gợi ý câu hỏi. Không gửi nội dung có thông tin riêng của học sinh.',
-    confirmLabel: 'Đồng ý gửi',
-  });
-  if (!r.ok) return false;
-  try {
-    localStorage.setItem(key, '1');
-  } catch {
-    /* lần sau hỏi lại */
-  }
-  return true;
-}
-
-/** Bật / tắt một đáp án đúng của câu "Chọn nhiều". */
-const toggle = (marks: number[], k: number) =>
-  marks.includes(k) ? marks.filter((a) => a !== k) : [...marks, k].sort((a, b) => a - b);
-
-const typeOptions = (Object.keys(TYPE_NAME) as QuestionType[]).map((k) => (
-  <option key={k} value={k}>
-    {TYPE_NAME[k]}
-  </option>
-));
-
-const ask = async (title: string, body: string, confirmLabel = 'Xóa') =>
-  (await confirmDialog({ title, body, confirmLabel, danger: true })).ok;
 
 export function AudioEditor({
   lib,
@@ -139,24 +95,11 @@ export function AudioEditor({
   const account = useAccount();
   const user = account.status === 'in' ? account.me.user.id : '';
   const [paste, setPaste] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'image' | 'script' | 'quiz' | 'file' | null>(null);
+  const { busy, setBusy, call, cancel } = useService<'image' | 'script' | 'quiz' | 'file'>(user);
   const [count, setCount] = useState<number>(5);
   const [level, setLevel] = useState<SuggestLevel>('medium');
-  const [type, setType] = useState<QuestionType>('one');
-  /** Lệnh gọi dịch vụ đang chạy; "Hủy" làm kết quả về sau bị bỏ. */
-  const running = useRef<AbortController | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const audioInput = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLOListElement>(null);
-  /** Dòng và vị trí con trỏ cần đặt sau khi ngắt / gộp. */
-  const [caret, setCaret] = useState<{ i: number; at: number } | null>(null);
-  useEffect(() => () => running.current?.abort(), []);
-  useEffect(() => {
-    if (!caret) return;
-    const el = list.current?.querySelectorAll<HTMLInputElement>('input')[caret.i];
-    el?.focus();
-    el?.setSelectionRange(caret.at, caret.at);
-  }, [caret]);
 
   const services = view.services;
   const script = draft.script;
@@ -180,7 +123,7 @@ export function AudioEditor({
       setBusy('file');
       try {
         const file = await uploadBlob(lib, f);
-        setDraft({ file, image: null, imageUrl: null, script: null, quiz: [] });
+        setDraft({ file, image: null, imageUrl: null, script: null, qtype: 'one', quiz: [] });
         setPaste(null);
       } finally {
         setBusy(null);
@@ -202,35 +145,6 @@ export function AudioEditor({
   const removeImage = async () => {
     if (await ask('Gỡ ảnh?', 'Bài nghe không còn ảnh đại diện.', 'Gỡ ảnh'))
       patch({ image: null, imageUrl: null });
-  };
-
-  // ----- Gọi dịch vụ (hủy được) -----
-  const call = <T,>(
-    kind: 'script' | 'quiz',
-    run: (signal: AbortSignal) => Promise<T>,
-    done: (v: T) => void,
-  ) =>
-    void guard(async () => {
-      if (!(await consent(user))) return;
-      const ctl = new AbortController();
-      running.current = ctl;
-      setBusy(kind);
-      try {
-        const v = await run(ctl.signal);
-        if (!ctl.signal.aborted) done(v);
-      } catch (e) {
-        if (!ctl.signal.aborted) throw e;
-      } finally {
-        if (running.current === ctl) {
-          running.current = null;
-          setBusy(null);
-        }
-      }
-    });
-  const cancel = () => {
-    running.current?.abort();
-    running.current = null;
-    setBusy(null);
   };
 
   // ----- Script -----
@@ -256,38 +170,6 @@ export function AudioEditor({
     );
   };
   const lines = script?.lines ?? [];
-  const setLines = (next: AudioScript['lines']) =>
-    script && patch({ script: { ...script, lines: next } });
-  const setLine = (i: number, html: string) =>
-    setLines(lines.map((l, k) => (k === i ? { ...l, html } : l)));
-  const dropLine = async (i: number) => {
-    if (!(await ask('Xóa dòng script?', plainText(lines[i].html)))) return;
-    setLines(lines.filter((_, k) => k !== i));
-  };
-  const onLineKey = (e: KeyboardEvent<HTMLInputElement>, i: number) => {
-    const el = e.currentTarget;
-    const from = el.selectionStart ?? 0;
-    const to = el.selectionEnd ?? from;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const [a, b] = splitLine(
-        lines[i],
-        el.value.slice(0, from),
-        el.value.slice(to),
-        script?.words,
-      );
-      setLines([...lines.slice(0, i), a, b, ...lines.slice(i + 1)]);
-      setCaret({ i: i + 1, at: 0 });
-    } else if (e.key === 'Backspace' && i > 0 && from === 0 && to === 0) {
-      e.preventDefault();
-      setLines([
-        ...lines.slice(0, i - 1),
-        mergeLines(lines[i - 1], lines[i]),
-        ...lines.slice(i + 1),
-      ]);
-      setCaret({ i: i - 1, at: lines[i - 1].html.length });
-    }
-  };
   const removeScript = async () => {
     if (await ask('Xóa script?', 'Toàn bộ script của bài nghe bị xóa khi bấm "Lưu".'))
       patch({ script: null });
@@ -311,8 +193,7 @@ export function AudioEditor({
             script,
             count: replace ? 1 : count,
             level,
-            // "Tạo lại" giữ dạng của câu đang thay.
-            type: replace ? typeOf(replace) : type,
+            type: draft.qtype,
             avoid: quiz.map((q) => q.q).filter(Boolean),
           },
           signal,
@@ -329,6 +210,14 @@ export function AudioEditor({
         toast('Câu gợi ý là bản nháp: xem lại rồi bấm "Lưu".');
       },
     );
+  };
+  const setType = async (type: QuestionType) => {
+    if (!(await confirmType(quiz, type))) return;
+    setDraft((d) => ({
+      ...d,
+      qtype: type,
+      quiz: d.quiz.map((q) => ({ ...q, answer: asType(q.answer, type) })),
+    }));
   };
   const idle = busy === null;
 
@@ -414,89 +303,30 @@ export function AudioEditor({
           Admin chưa nhập khóa dịch vụ nên chưa tạo script, gợi ý câu hỏi được.
         </p>
       )}
-      <p className="acc-row">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          disabled={!idle || !ready}
-          data-testid="audio-script-auto"
-          onClick={() => void makeScript('auto')}
-        >
-          Tạo script tự động
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          disabled={!idle || !ready}
-          aria-expanded={paste !== null}
-          data-testid="audio-script-paste"
-          onClick={() => setPaste(paste === null ? '' : null)}
-        >
-          Dán chữ có sẵn
-        </button>
-        {busy === 'script' && (
-          <>
-            <span role="status">Đang tạo script…</span>
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="audio-cancel"
-              onClick={cancel}
-            >
-              Hủy
-            </button>
-          </>
-        )}
-      </p>
-      {paste !== null && (
-        <div className="aud-paste">
-          <label className="acc-field">
-            <span>Chữ của bài nghe (mỗi dòng một dòng script)</span>
-            <textarea
-              className="ui-input"
-              rows={6}
-              value={paste}
-              data-testid="audio-paste-text"
-              onChange={(e) => setPaste(e.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!idle || !paste.trim()}
-            data-testid="audio-paste-go"
-            onClick={() => void makeScript('paste')}
-          >
-            Canh thời gian theo âm
-          </button>
-        </div>
-      )}
+      <ScriptMaker
+        tid="audio"
+        disabled={!idle || !ready}
+        paste={paste}
+        setPaste={setPaste}
+        onMake={(mode) => void makeScript(mode)}
+        running={
+          busy === 'script' && <Running tid="audio" text="Đang tạo script…" onCancel={cancel} />
+        }
+      />
       {script && (
         <>
           <p className="acc-muted">
             Enter ngắt dòng tại con trỏ, Backspace ở đầu dòng gộp với dòng trên. Chữ trong [ ] được
             che khi dạy.
           </p>
-          <ol className="aud-lines" data-testid="audio-lines" ref={list}>
-            {lines.map((l, i) => (
-              <li key={i}>
-                <span className="aud-time">{l.t1 > l.t0 ? clock(l.t0) : '—'}</span>
-                <input
-                  className="ui-input"
-                  aria-label={`Dòng ${i + 1}`}
-                  value={l.html}
-                  data-testid="audio-line"
-                  onKeyDown={(e) => onLineKey(e, i)}
-                  onChange={(e) => setLine(i, e.target.value)}
-                />
-                <IconButton
-                  icon="trash"
-                  label={`Xóa dòng ${i + 1}`}
-                  onClick={() => void dropLine(i)}
-                />
-              </li>
-            ))}
-          </ol>
+          <ScriptLinesEdit
+            tid="audio"
+            lines={lines}
+            onChange={(next) => patch({ script: { ...script, lines: next } })}
+            split={(l, a, b) => splitLine(l, a, b, script.words)}
+            merge={mergeLines}
+            edit={(l, html) => ({ ...l, html })}
+          />
           <p className="acc-row">
             <button
               type="button"
@@ -513,47 +343,15 @@ export function AudioEditor({
 
       <h3 className="acc-h3">Quiz</h3>
       <div className="acc-row aud-suggest">
-        <label>
-          Số câu{' '}
-          <select
-            className="ui-input"
-            value={count}
-            data-testid="audio-count"
-            onChange={(e) => setCount(Number(e.target.value))}
-          >
-            {SUGGEST_COUNTS.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Độ khó{' '}
-          <select
-            className="ui-input"
-            value={level}
-            data-testid="audio-level"
-            onChange={(e) => setLevel(e.target.value as SuggestLevel)}
-          >
-            {(Object.keys(LEVEL_NAME) as SuggestLevel[]).map((k) => (
-              <option key={k} value={k}>
-                {LEVEL_NAME[k]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Dạng câu{' '}
-          <select
-            className="ui-input"
-            value={type}
-            data-testid="audio-type"
-            onChange={(e) => setType(e.target.value as QuestionType)}
-          >
-            {typeOptions}
-          </select>
-        </label>
+        <QuizSettings
+          tid="audio"
+          count={count}
+          setCount={setCount}
+          level={level}
+          setLevel={setLevel}
+          type={draft.qtype}
+          onType={(t) => void setType(t)}
+        />
         <button
           type="button"
           className="ui-btn ui-btn--line"
@@ -564,105 +362,25 @@ export function AudioEditor({
         >
           Gợi ý câu hỏi từ script
         </button>
-        {busy === 'quiz' && (
-          <>
-            <span role="status">Đang tạo câu hỏi…</span>
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="audio-cancel"
-              onClick={cancel}
-            >
-              Hủy
-            </button>
-          </>
-        )}
+        {busy === 'quiz' && <Running tid="audio" text="Đang tạo câu hỏi…" onCancel={cancel} />}
       </div>
       <ol className="aud-quiz">
-        {quiz.map((q, i) => {
-          const error = questionError(q);
-          return (
-            <li key={q.id} data-testid="audio-question">
-              <p className="acc-row">
-                <b>Câu {i + 1}</b>
-                {q.draft && <Badge tone="info">Nháp</Badge>}
-                <span className="aud-grow" />
-                <select
-                  className="ui-input aud-qtype"
-                  aria-label={`Dạng của câu ${i + 1}`}
-                  value={typeOf(q)}
-                  data-testid="audio-q-type"
-                  onChange={(e) =>
-                    change(q.id, { answer: asType(q.answer, e.target.value as QuestionType) })
-                  }
-                >
-                  {typeOptions}
-                </select>
-                {script && ready && q.draft && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    disabled={!idle}
-                    data-testid="audio-regen"
-                    onClick={() => suggest(q)}
-                  >
-                    Tạo lại
-                  </button>
-                )}
-                <IconButton
-                  icon="trash"
-                  label={`Xóa câu ${i + 1}`}
-                  onClick={() => void dropQuestion(q, i)}
-                />
-              </p>
-              <input
-                className="ui-input"
-                aria-label={`Câu hỏi ${i + 1}`}
-                placeholder="Câu hỏi"
-                value={q.q}
-                data-testid="audio-q"
-                onChange={(e) => change(q.id, { q: e.target.value })}
-              />
-              {q.options.map((o, k) => (
-                <label key={k} className="aud-option">
-                  <input
-                    type={Array.isArray(q.answer) ? 'checkbox' : 'radio'}
-                    name={`answer-${q.id}`}
-                    aria-label={
-                      Array.isArray(q.answer)
-                        ? `Câu ${i + 1}: ${'ABCD'[k]} là đáp án đúng`
-                        : `Đáp án đúng của câu ${i + 1} là ${'ABCD'[k]}`
-                    }
-                    checked={[q.answer].flat().includes(k)}
-                    onChange={() =>
-                      change(q.id, {
-                        answer: Array.isArray(q.answer) ? toggle(q.answer, k) : k,
-                      })
-                    }
-                  />
-                  <span>{'ABCD'[k]}</span>
-                  <input
-                    className="ui-input"
-                    aria-label={`Câu ${i + 1}, đáp án ${'ABCD'[k]}`}
-                    value={o}
-                    data-testid="audio-opt"
-                    onChange={(e) =>
-                      change(q.id, {
-                        options: q.options.map((x, j) => (j === k ? e.target.value : x)),
-                      })
-                    }
-                  />
-                </label>
-              ))}
-              {q.line != null && lines[q.line] && (
-                <p className="acc-muted" data-testid="audio-source">
-                  Căn cứ ({clock(lines[q.line].t0)}): {plainText(lines[q.line].html)}
-                </p>
-              )}
-              {error && <p className="aud-error">{error}</p>}
-            </li>
-          );
-        })}
+        {quiz.map((q, i) => (
+          <li key={q.id} data-testid="audio-question">
+            <QuestionFields
+              tid="audio"
+              q={q}
+              no={i + 1}
+              type={draft.qtype}
+              draft={q.draft}
+              lines={lines}
+              onChange={(p) => change(q.id, p)}
+              onDrop={() => void dropQuestion(q, i)}
+              onRegen={script && ready && q.draft ? () => suggest(q) : undefined}
+              regenOff={!idle}
+            />
+          </li>
+        ))}
       </ol>
       <p className="acc-row">
         <button
@@ -670,7 +388,7 @@ export function AudioEditor({
           className="ui-btn ui-btn--line"
           disabled={quiz.length >= MAX_QUESTIONS}
           data-testid="audio-add-question"
-          onClick={() => patch({ quiz: [...quiz, blank()] })}
+          onClick={() => patch({ quiz: [...quiz, blankQuestion(draft.qtype)] })}
         >
           + Thêm câu
         </button>

@@ -1,0 +1,422 @@
+// Phần soạn dùng chung của màn sửa Audio và Video (SPEC §11.7, §12.4): gọi dịch vụ (hỏi trước, hủy được), tạo
+// script (tự động / dán chữ), các dòng script (Enter ngắt, Backspace gộp), tùy chọn tạo quiz và một câu hỏi.
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  LEVEL_NAME,
+  OPTION_COUNT,
+  questionError,
+  SUGGEST_COUNTS,
+  TYPE_NAME,
+  type AudioQuestion,
+  type QuestionType,
+  type SuggestLevel,
+} from '../core/audioKit';
+import { newId } from '../core/ids';
+import type { ScriptLine } from '../core/types';
+import { plainText } from '../lecture/rich';
+import { confirmDialog } from '../ui/overlay';
+import { IconButton } from '../ui/IconButton';
+import { Badge } from './OpsKit';
+import { guard } from './resourceActions';
+
+export const clock = (t: number) =>
+  `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/** Hỏi trước một thao tác mất dữ liệu (§8.8). */
+export const ask = async (title: string, body: string, confirmLabel = 'Xóa') =>
+  (await confirmDialog({ title, body, confirmLabel, danger: true })).ok;
+
+/** Xác nhận gửi nội dung ra dịch vụ ngoài: hỏi lần đầu của mỗi tài khoản trên máy này. */
+async function consent(user: string) {
+  const key = `sc.audio.consent.${user}`;
+  try {
+    if (localStorage.getItem(key)) return true;
+  } catch {
+    /* không đọc được thì hỏi */
+  }
+  const r = await confirmDialog({
+    title: 'Gửi nội dung ra dịch vụ ngoài?',
+    body: 'Tệp âm (với video: phần tiếng tách từ video) hoặc script của bài được gửi tới dịch vụ trí tuệ nhân tạo bên ngoài (OpenAI) để tạo script, gợi ý câu hỏi. Không gửi nội dung có thông tin riêng của học sinh.',
+    confirmLabel: 'Đồng ý gửi',
+  });
+  if (!r.ok) return false;
+  try {
+    localStorage.setItem(key, '1');
+  } catch {
+    /* lần sau hỏi lại */
+  }
+  return true;
+}
+
+/** Lệnh gọi dịch vụ đang chạy; "Hủy" làm kết quả về sau bị bỏ. */
+export function useService<K extends string>(user: string) {
+  const [busy, setBusy] = useState<K | null>(null);
+  const running = useRef<AbortController | null>(null);
+  useEffect(() => () => running.current?.abort(), []);
+  const call = <T,>(kind: K, run: (signal: AbortSignal) => Promise<T>, done: (v: T) => void) =>
+    void guard(async () => {
+      if (!(await consent(user))) return;
+      const ctl = new AbortController();
+      running.current = ctl;
+      setBusy(kind);
+      try {
+        const v = await run(ctl.signal);
+        if (!ctl.signal.aborted) done(v);
+      } catch (e) {
+        if (!ctl.signal.aborted) throw e;
+      } finally {
+        if (running.current === ctl) {
+          running.current = null;
+          setBusy(null);
+        }
+      }
+    });
+  const cancel = () => {
+    running.current?.abort();
+    running.current = null;
+    setBusy(null);
+  };
+  return { busy, setBusy, call, cancel };
+}
+
+export function Running({
+  text,
+  tid,
+  onCancel,
+}: {
+  text: string;
+  tid: string;
+  onCancel: () => void;
+}) {
+  return (
+    <>
+      <span role="status">{text}</span>
+      <button
+        type="button"
+        className="ui-btn ui-btn--line"
+        data-testid={`${tid}-cancel`}
+        onClick={onCancel}
+      >
+        Hủy
+      </button>
+    </>
+  );
+}
+
+/** Hai cách tạo script: tự động, hoặc dán chữ rồi canh thời gian. */
+export function ScriptMaker({
+  tid,
+  disabled,
+  paste,
+  setPaste,
+  onMake,
+  running,
+}: {
+  tid: string;
+  disabled: boolean;
+  /** null = chưa mở ô dán. */
+  paste: string | null;
+  setPaste: (v: string | null) => void;
+  onMake: (mode: 'auto' | 'paste') => void;
+  running: ReactNode;
+}) {
+  return (
+    <>
+      <p className="acc-row">
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          disabled={disabled}
+          data-testid={`${tid}-script-auto`}
+          onClick={() => onMake('auto')}
+        >
+          Tạo script tự động
+        </button>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          disabled={disabled}
+          aria-expanded={paste !== null}
+          data-testid={`${tid}-script-paste`}
+          onClick={() => setPaste(paste === null ? '' : null)}
+        >
+          Dán chữ có sẵn
+        </button>
+        {running}
+      </p>
+      {paste !== null && (
+        <div className="aud-paste">
+          <label className="acc-field">
+            <span>Chữ của bài nghe (mỗi dòng một dòng script)</span>
+            <textarea
+              className="ui-input"
+              rows={6}
+              value={paste}
+              data-testid={`${tid}-paste-text`}
+              onChange={(e) => setPaste(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={disabled || !paste.trim()}
+            data-testid={`${tid}-paste-go`}
+            onClick={() => onMake('paste')}
+          >
+            Canh thời gian theo âm
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Các dòng script: sửa chữ, Enter ngắt tại con trỏ, Backspace ở đầu dòng gộp với dòng trên, xóa dòng (hỏi). */
+export function ScriptLinesEdit<L extends ScriptLine>({
+  tid,
+  lines,
+  onChange,
+  split,
+  merge,
+  edit,
+}: {
+  tid: string;
+  lines: L[];
+  onChange: (next: L[]) => void;
+  split: (line: L, before: string, after: string) => [L, L];
+  merge: (a: L, b: L) => L;
+  /** Sửa chữ một dòng. */
+  edit: (line: L, html: string) => L;
+}) {
+  const list = useRef<HTMLOListElement>(null);
+  /** Dòng và vị trí con trỏ cần đặt sau khi ngắt / gộp. */
+  const [caret, setCaret] = useState<{ i: number; at: number } | null>(null);
+  useEffect(() => {
+    if (!caret) return;
+    const el = list.current?.querySelectorAll<HTMLInputElement>('input')[caret.i];
+    el?.focus();
+    el?.setSelectionRange(caret.at, caret.at);
+  }, [caret]);
+  const dropLine = async (i: number) => {
+    if (!(await ask('Xóa dòng script?', plainText(lines[i].html)))) return;
+    onChange(lines.filter((_, k) => k !== i));
+  };
+  const onKey = (e: KeyboardEvent<HTMLInputElement>, i: number) => {
+    const el = e.currentTarget;
+    const from = el.selectionStart ?? 0;
+    const to = el.selectionEnd ?? from;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const [a, b] = split(lines[i], el.value.slice(0, from), el.value.slice(to));
+      onChange([...lines.slice(0, i), a, b, ...lines.slice(i + 1)]);
+      setCaret({ i: i + 1, at: 0 });
+    } else if (e.key === 'Backspace' && i > 0 && from === 0 && to === 0) {
+      e.preventDefault();
+      onChange([...lines.slice(0, i - 1), merge(lines[i - 1], lines[i]), ...lines.slice(i + 1)]);
+      setCaret({ i: i - 1, at: lines[i - 1].html.length });
+    }
+  };
+  return (
+    <ol className="aud-lines" data-testid={`${tid}-lines`} ref={list}>
+      {lines.map((l, i) => (
+        <li key={i}>
+          <span className="aud-time">{l.t1 > l.t0 ? clock(l.t0) : '—'}</span>
+          <input
+            className="ui-input"
+            aria-label={`Dòng ${i + 1}`}
+            value={l.html}
+            data-testid={`${tid}-line`}
+            onKeyDown={(e) => onKey(e, i)}
+            onChange={(e) => onChange(lines.map((x, k) => (k === i ? edit(x, e.target.value) : x)))}
+          />
+          <IconButton icon="trash" label={`Xóa dòng ${i + 1}`} onClick={() => void dropLine(i)} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export const blankQuestion = (type: QuestionType): AudioQuestion => ({
+  id: newId('q'),
+  q: '',
+  options: Array.from({ length: OPTION_COUNT }, () => ''),
+  answer: type === 'many' ? [] : 0,
+});
+
+/** Số câu, độ khó của lần gợi ý, và dạng câu chung của cả quiz. */
+export function QuizSettings({
+  tid,
+  count,
+  setCount,
+  level,
+  setLevel,
+  type,
+  onType,
+}: {
+  tid: string;
+  count: number;
+  setCount: (n: number) => void;
+  level: SuggestLevel;
+  setLevel: (l: SuggestLevel) => void;
+  type: QuestionType;
+  onType: (t: QuestionType) => void;
+}) {
+  return (
+    <>
+      <label>
+        Số câu{' '}
+        <select
+          className="ui-input"
+          value={count}
+          data-testid={`${tid}-count`}
+          onChange={(e) => setCount(Number(e.target.value))}
+        >
+          {SUGGEST_COUNTS.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Độ khó{' '}
+        <select
+          className="ui-input"
+          value={level}
+          data-testid={`${tid}-level`}
+          onChange={(e) => setLevel(e.target.value as SuggestLevel)}
+        >
+          {(Object.keys(LEVEL_NAME) as SuggestLevel[]).map((k) => (
+            <option key={k} value={k}>
+              {LEVEL_NAME[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Dạng câu (cả quiz){' '}
+        <select
+          className="ui-input"
+          value={type}
+          data-testid={`${tid}-type`}
+          onChange={(e) => onType(e.target.value as QuestionType)}
+        >
+          {(Object.keys(TYPE_NAME) as QuestionType[]).map((k) => (
+            <option key={k} value={k}>
+              {TYPE_NAME[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+
+/** Đổi dạng câu của cả quiz; về "Chọn một" mà có câu nhiều đáp án đúng thì hỏi. false = người dùng thôi. */
+export async function confirmType(quiz: AudioQuestion[], type: QuestionType) {
+  if (type === 'many' || !quiz.some((q) => [q.answer].flat().length > 1)) return true;
+  return ask(
+    'Đổi quiz về "Chọn một"?',
+    'Câu có nhiều đáp án đúng chỉ giữ đáp án đúng đầu tiên.',
+    'Đổi dạng',
+  );
+}
+
+/** Bật / tắt một đáp án đúng của câu "Chọn nhiều". */
+const toggle = (marks: number[], k: number) =>
+  marks.includes(k) ? marks.filter((a) => a !== k) : [...marks, k].sort((a, b) => a - b);
+
+/** Một câu của quiz: câu hỏi, bốn đáp án, đáp án đúng, câu script làm căn cứ. */
+export function QuestionFields({
+  tid,
+  q,
+  no,
+  type,
+  draft,
+  lines,
+  onChange,
+  onDrop,
+  onRegen,
+  regenOff,
+  extra,
+}: {
+  tid: string;
+  q: AudioQuestion;
+  /** Số của câu (trong quiz, hoặc trong thẻ mốc). */
+  no: number;
+  type: QuestionType;
+  /** Câu AI gợi ý chưa lưu. */
+  draft?: boolean;
+  lines: ScriptLine[];
+  onChange: (p: Partial<AudioQuestion>) => void;
+  onDrop: () => void;
+  onRegen?: () => void;
+  regenOff?: boolean;
+  /** Ô thêm ở hàng đầu (chọn mốc của câu). */
+  extra?: ReactNode;
+}) {
+  const error = questionError(q);
+  const many = type === 'many';
+  const marks = [q.answer].flat();
+  return (
+    <>
+      <p className="acc-row">
+        <b>Câu {no}</b>
+        {draft && <Badge tone="info">Nháp</Badge>}
+        <span className="aud-grow" />
+        {extra}
+        {onRegen && (
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={regenOff}
+            data-testid={`${tid}-regen`}
+            onClick={onRegen}
+          >
+            Tạo lại
+          </button>
+        )}
+        <IconButton icon="trash" label={`Xóa câu ${no}`} onClick={onDrop} />
+      </p>
+      <input
+        className="ui-input"
+        aria-label={`Câu hỏi ${no}`}
+        placeholder="Câu hỏi"
+        value={q.q}
+        data-testid={`${tid}-q`}
+        onChange={(e) => onChange({ q: e.target.value })}
+      />
+      {q.options.map((o, k) => (
+        <label key={k} className="aud-option">
+          <input
+            type={many ? 'checkbox' : 'radio'}
+            name={`answer-${q.id}`}
+            aria-label={
+              many
+                ? `Câu ${no}: ${'ABCD'[k]} là đáp án đúng`
+                : `Đáp án đúng của câu ${no} là ${'ABCD'[k]}`
+            }
+            checked={marks.includes(k)}
+            onChange={() => onChange({ answer: many ? toggle(marks, k) : k })}
+          />
+          <span>{'ABCD'[k]}</span>
+          <input
+            className="ui-input"
+            aria-label={`Câu ${no}, đáp án ${'ABCD'[k]}`}
+            value={o}
+            data-testid={`${tid}-opt`}
+            onChange={(e) =>
+              onChange({ options: q.options.map((x, j) => (j === k ? e.target.value : x)) })
+            }
+          />
+        </label>
+      ))}
+      {q.line != null && lines[q.line] && (
+        <p className="acc-muted" data-testid={`${tid}-source`}>
+          Căn cứ ({clock(lines[q.line].t0)}): {plainText(lines[q.line].html)}
+        </p>
+      )}
+      {error && <p className="aud-error">{error}</p>}
+    </>
+  );
+}
