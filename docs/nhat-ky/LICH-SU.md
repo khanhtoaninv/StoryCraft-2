@@ -42,6 +42,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 Bài quá 4096 ký tự vẫn tạo từng phần rồi ghép (đề xuất 9 ở trên; cắt ở cuối đoạn). Khung "Soạn 2" đã sửa theo (bản phác bản 5); nhãn thẻ bước còn là "Âm và script".
 
+**Kế hoạch code (đề xuất 28/11/2026, chờ duyệt; trước đợt 1 phải duyệt đặc tả §11.7):** năm đợt, mỗi đợt một lệnh "code". (1) loại mục Reading, dữ liệu, màn soạn bài đọc, định dạng H1–H3, `[x]`, `[[x]]`, bảng từ mới nhập tay; (2) khung khi dạy một / hai màn, từ ẩn, khung từ mới; (3) âm cả bài, ghép bài dài, tự lấy mốc, tô chữ; (4) quiz, câu dẫn chứng, Gen Quiz; (5) AI: ước lượng cấp, chuyển cấp, nội dung / ảnh / âm từ mới.
+
 **Bước kế:** người dùng góp ý bản phác, rồi đề xuất đặc tả §11.7.
 
 **Đã rà (đề xuất):** dùng lại khung tương tác (§11.7), Tạo âm và canh thời gian giữ chữ gốc (§12.4), che `[ ]`, từ mới của Card Đọc (`readModel.ts`), gợi ý câu hỏi kèm câu căn cứ. Mới: chuyển cấp, H1–H3 (đổi schema, tăng `formatVersion`), `[[x]]`, câu dẫn chứng gắn vào dòng script. Tạo âm giới hạn 4096 ký tự, bài B2 / C1 có thể vượt: tạo theo đoạn rồi ghép. Nên chốt chữ trước khi tạo âm.
