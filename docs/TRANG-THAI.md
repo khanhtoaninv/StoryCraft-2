@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.9** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.79` (phiên 52, 28/11/2026; mức 2 đạt: đơn vị 873/873, máy chủ 172/172, trình duyệt 26/26). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 ca đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
+- **Phiên bản app:** `0.12.79` (phiên 52, 28/11/2026; mức 2: đơn vị 873/873, máy chủ 172/172, trình duyệt 26/26). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 ca đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
 - Bản này đổi course sang `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.79`; chờ kiểm tay, duyệt mốc.
 
@@ -39,6 +39,7 @@
 
 ## Thảo luận chưa chốt
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
+- **Reading Get Scripts, Soạn bài đọc:** chờ duyệt (`LICH-SU.md` "Thảo luận: Reading").
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
@@ -52,5 +53,5 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 52: đã gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Đã gộp tới `0.12.78` vào `main` cục bộ, chưa đẩy. Mức 3 chưa chạy từ `0.12.74`.
+- Phiên 52: đã gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Đã gộp tới `0.12.79` vào `main` cục bộ, chưa đẩy. Mức 3 chưa chạy từ `0.12.74`.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

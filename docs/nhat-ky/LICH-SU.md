@@ -2,6 +2,22 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: Reading "Get Scripts" và "Soạn bài đọc" (phiên 52, 28/11/2026; chưa code, chưa sửa đặc tả)
+
+**Yêu cầu:** bước 1 thêm "Get Scripts": đưa một trang PDF, link báo hoặc link video, app lấy chữ bản đầu; các bước sau giữ nguyên. Chữ lấy về có thể mới là thông tin, chưa phải bài đọc có tính học thuật.
+
+**Người dùng đã đồng ý:** soạn bài **chỉ dùng dữ kiện trong tư liệu**, không cho AI thêm kiến thức nền.
+
+**Đề xuất, chờ duyệt:**
+- Luồng: Get Scripts → Tư liệu (sửa, cắt bớt, thêm nguồn) → Soạn bài đọc → xem trước cạnh tư liệu, sửa → Dùng. Tư liệu đã là bài đọc tốt thì dùng nguyên.
+- "Soạn bài đọc" mở rộng "chuyển cấp": cấp; thể loại (thông tin, giải thích; nguyên nhân, kết quả; vấn đề, giải pháp; so sánh; nêu quan điểm); trọng tâm không bắt buộc. Bố cục: tên bài, mở bài, thân (mỗi đoạn một ý), kết; từ nối, văn phong khách quan.
+- Thiếu tư liệu thì viết ngắn hơn và báo thiếu gì; AI soát lại, tô câu không thấy căn cứ; Nguồn ghi "Adapted from …".
+- PDF: AI (khóa OpenAI) đọc trang đã chọn. Link báo: máy chủ tải, tách thân bài bằng mã. Video: đợt 1 dán bản chép lời, đợt 2 tự động bằng Gemini (khóa Google, video công khai, bản thử); không tự cào phụ đề; API YouTube chỉ cho video có quyền sửa. Link tệp mp3 / mp4 ≤ 25 MB dùng chép lời đang có.
+- Hỏi trước khi thay chữ đang có; quá 20.000 ký tự thì cho chọn bớt; Nguồn trống thì tự điền.
+- Đặc tả §11.7 đang để "tạo Reading từ địa chỉ bài báo" là để sau: cần sửa khi duyệt.
+
+**Chưa trả lời:** chia hai đợt cho video; danh sách thể loại.
+
 ## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
 
 Đã làm (SPEC 3.9, §11.7): loại mục Reading trong "+ Tạo mới" và bộ lọc; màn sửa bốn bước (bài gốc, Nguồn, đánh giá và chuyển cấp; âm cả bài, ghép bài dài, lấy mốc, sửa mốc; ô soạn có B I U H1–H3 màu, `[x]`, `[[x]]`, bảng từ mới; quiz và câu dẫn chứng); khung dạy `#/rd/<mục>` (tô câu, từ ẩn, khung từ mới, dẫn chứng, "Xem trong bài", Lần lượt / Chung màn); máy chủ `reading.ts` (tám đường mới) và chặn chia sẻ khi thiếu Nguồn. Một commit cho cả năm đợt (các đợt dùng chung tệp lõi). Tệp kiểm mới, chưa chạy: `readingKit.test.ts`, `m12-reading.test.ts`, `m12-reading.spec.ts`. Đã chạy: build, lint.
