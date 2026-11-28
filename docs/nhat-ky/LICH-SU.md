@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đối chiếu bản phác Reading với app `0.12.81` (28/11/2026; người dùng yêu cầu; chưa code)
+
+Bản phác `CbdMm4EVyR7v2YPirRhMgc`, 7 màn. Màn 6 (ảnh), 7 (in): đã code, lệch chi tiết trình bày. Màn 2–5 (đánh giá, so hai bản, điểm ở Kiểm duyệt, Dạng bài) và phần chấm ở màn 1 (ô "Từ / cấu trúc cần học", "Soạn và chấm bài", gợi ý "Bài cần có"): **chưa code**, thuộc `DE-XUAT-READING-CHAM-BAI.md` đang chờ duyệt, chưa vào `SPEC.md`.
+
+- 28/11/2026 (phiên 52) · đối chiếu bản phác Reading với app; chưa code.
+
 ## Đọc đặc tả tiết kiệm token (28/11/2026; người dùng duyệt; chỉ tài liệu)
 
 - `SPEC.md` §11.7: 18 dòng chữ đậm đổi thành tiêu đề `####`; chữ giữ nguyên, bản đặc tả không đổi (3.11). Mục con dài nhất còn khoảng 3.800 ký tự (cả §11.7 khoảng 31.000).
