@@ -38,7 +38,7 @@
 
 ## Thảo luận chưa chốt
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
-- **Reading** (bài đọc tương tác, người dùng nêu 28/11/2026): chờ duyệt bản phác `4cHXSSbw28GNkkztwomDEJ` (riêng tư; `LICH-SU.md`); phần âm đã duyệt.
+- **Reading** (bài đọc tương tác, người dùng nêu 28/11/2026): chờ duyệt đề xuất đặc tả (`LICH-SU.md`); bản phác `4cHXSSbw28GNkkztwomDEJ`.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
