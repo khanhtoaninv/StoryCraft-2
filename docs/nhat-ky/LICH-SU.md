@@ -25,6 +25,10 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Người dùng chốt:** tối đa 5 nguồn, tổng tư liệu khoảng 60.000 ký tự; bài đọc đầu ra vẫn tối đa 20.000.
 - Đề xuất: mỗi link một dòng, trộn được PDF, báo, video; app tự lấy chữ (AI không tự mở link); mỗi nguồn giữ riêng (xem, sửa, bỏ), nguồn lỗi thì dán tay, không chặn nguồn khác; soạn thành một bài: báo số liệu mâu thuẫn, không tự chọn; ý trùng viết một lần; báo nguồn lạc chủ đề; khi soạn ghi câu lấy từ nguồn nào (học sinh không thấy); Nguồn liệt kê đủ.
 
+**Ảnh minh họa ở bước Trình bày:**
+- **Người dùng yêu cầu:** thêm ảnh minh họa ở một vị trí trong bài, không chèn vào trong dòng chữ; chỉ để minh họa, không ảnh hưởng việc đọc và tô câu.
+- Đề xuất, chờ duyệt: ảnh đứng thành hàng riêng giữa hai đoạn; ảnh không thuộc câu nào (không đọc, không tô, không đổi mốc, dẫn chứng, âm, kết quả AI); cỡ Nhỏ / Vừa / Rộng, căn giữa, chú thích không bắt buộc; ảnh tải lên, từ Thư viện hoặc AI tạo; chừa sẵn chỗ theo tỉ lệ để tự cuộn không giật; bấm phóng to; gỡ có hỏi.
+
 **Chưa trả lời:** chia hai đợt cho video; danh sách thể loại.
 
 ## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
