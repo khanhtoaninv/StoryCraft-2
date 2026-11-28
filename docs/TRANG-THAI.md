@@ -1,7 +1,7 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.10** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.10**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
 - **Phiên bản app:** `0.12.80` (phiên 52, 28/11/2026). Mức 2: đơn vị 886/886, máy chủ 174/174, trình duyệt 28/28 (sau sửa tệp kiểm). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
@@ -10,7 +10,7 @@
 
 ## Việc dở dang (bước kế tiếp)
 - **Chấm điểm bài đọc, cài đặt Dạng bài:** `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
-- **Ảnh trong bài đọc:** đã chốt (`DE-XUAT-READING-ANH.md`); chưa ghi SPEC, chưa code.
+- **Ảnh, in / PDF bài đọc:** đã chốt (`DE-XUAT-READING-ANH.md`, `-IN.md`); chưa ghi SPEC, chưa code.
 - **Reading từ tư liệu** (SPEC 3.10): code đủ 5 đợt `0.12.80`, đạt mức 2; chờ xem tay, thử khóa thật, ~10 tư liệu thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
 - **Reading** (SPEC 3.9): code đủ 5 đợt `0.12.79`, đạt mức 2; chờ xem tay, thử khóa thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
@@ -47,7 +47,7 @@
 ## Bản phác (`https://claude.ai/artifact/…`)
 - Riêng tư: hộp chọn `1XbSrMKKNogPx1Yq6EJrRr`, Giáo trình `HCJcRciPxk5WE7stXeSEDr`, Kiểm duyệt `9chZvT34UF6X8SDURA4YM8`.
 - **Ai có link đều xem được** (hỏi trước khi đăng thêm): Thư viện `ANJQSi4yxivibeBtPxqDu3`, Lịch dạy `7SpQfVATPUcpd65QqZSpd1`.
-- Riêng tư: Reading soạn, chấm, ảnh `CbdMm4EVyR7v2YPirRhMgc`.
+- Riêng tư: Reading soạn, chấm, ảnh, in `CbdMm4EVyR7v2YPirRhMgc`.
 - 14 màn mốc 12: `8sCAmDPrQAv9ag6sB5rnUK`.
 
 ## Đợt dùng thử theo đối tượng

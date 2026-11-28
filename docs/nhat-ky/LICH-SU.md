@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## In, tải PDF bài đọc: đã chốt (phiên 52, 28/11/2026; chỉ tài liệu)
+
+Người dùng nêu: thêm nút in hoặc tải PDF cho bài đọc để giáo viên chủ động. Đồng ý: một nút "In / PDF", màn xem trước A4 có tùy chọn, in qua trình duyệt. Ghi ở `docs/DE-XUAT-READING-IN.md`; vẽ thêm màn vào bản phác. Chưa ghi `SPEC.md`, chưa code.
+
+- 28/11/2026 (phiên 52): chốt đề xuất in, tải PDF bài đọc.
+
 ## Ảnh trong bài đọc: đã chốt (phiên 52, 28/11/2026; chỉ tài liệu)
 
 Người dùng nêu: dán ảnh từ ngoài vào bước Trình bày, bấm ảnh ra quick menu, tay cầm co kéo, nháy đúp dời tâm. Chốt: mặc định bo góc, có viền, không bóng; quick menu chỉ Tỷ lệ và S, M, L, XL. Ghi ở `docs/DE-XUAT-READING-ANH.md`; vẽ thêm màn bước 3 vào bản phác (đã đăng). Chưa ghi `SPEC.md`, chưa code.
