@@ -3053,7 +3053,7 @@ button.kho-card__open:focus-visible,
   border: 0;
   background: transparent;
   color: var(--ui-textMuted);
-  font-size: 11px;
+  font-size: var(--ui-size-xs);
   cursor: pointer;
 }
 .vid-mark__del:hover {

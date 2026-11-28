@@ -2,6 +2,29 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 3 của 0.12.73 (phiên 52, 28/11/2026; lệnh "Code, rồi test mức 3")
+
+- Đơn vị **849/849**, máy chủ **169/169**, trình duyệt **729 đạt / 20 đỏ / 3 bỏ qua** (24,6 phút). Chạy lại 20 ca đỏ trên kho sạch, `--workers=1`: **20/20 đạt**.
+- 20 ca đỏ đều thuộc màn mốc 12 cũ (không có ca Video, Audio): chập chờn khi chạy cả bộ, nguyên nhân chưa chứng minh.
+- 28/11/2026 (phiên 52) `0.12.73` · test mức 3: mọi ca đều đạt (20 ca đạt ở lượt chạy lại).
+
+## Thảo luận: màn sửa Video và Set Cue (phiên 52, 28/11/2026; chưa code, chưa vào đặc tả)
+
+- Người dùng nêu: mốc đang rơi giữa câu; Gen Quiz và Set Cue đặt mốc ở cuối câu; gom theo mốc, liên kết hai chiều Mốc ↔ Câu hỏi ↔ Script; script liên kết hai chiều với thanh thời gian; thẻ Phụ đề CC trình bày như Script; bố cục hai khối (trái Video, chọn kiểu quiz, Gen Quiz, câu hỏi; phải Script / CC); mốc hiện dần khoảng 1 giây.
+- Đã đề xuất và người dùng cho dựng bản phác: Set Cue / kéo mốc về cuối câu, nút "Câu trước / Câu sau" thay ±1s; ghép script thành câu trọn (dòng nhận giọng có thể ngắt giữa câu), bài cũ có nút "Ghép thành câu"; hiệu ứng ở màn dạy; chưa có thời gian thì đặt mốc tự do; màn hẹp xếp dọc.
+- Thêm trong bản phác, chờ duyệt: khối video đứng yên khi cuộn (màn đủ cao); nút "+ Mốc" ở dòng script; chọn mốc thì video về đầu đoạn.
+- Bản phác (riêng tư): https://claude.ai/artifact/1Dm4CttnqyKP7ctVZafASn
+- Hỏi riêng: giới hạn tải 50 MB (`SL_MAX_FILE`, dùng chung mọi tệp). Đã nêu cách nén / tăng ~90 MB / tải theo khúc; chưa chốt.
+
+## Đợt 0.12.73: sửa 4 lỗi test mức 3 của Video (phiên 52, 28/11/2026; lệnh "Code, rồi test mức 3")
+
+- Phụ đề CC trống: `maskedWords` thiếu `\` trong biểu thức tách từ.
+- Hai bài mẫu `docs/vi-du/` lên `formatVersion` 12.
+- Nút xóa mốc: chữ theo token cỡ nhỏ nhất (trước 11 px).
+- Màu mặc định của phụ đề chuyển sang `src/lecture/themes/caption.json` (không đổi hình thức).
+
+- 28/11/2026 (phiên 52) · `0.12.73`: sửa 4 lỗi test của Video.
+
 ## Test mức 3 của 0.12.72 (phiên 52, 28/11/2026; lệnh "Chạy test mức 3"; không đổi mã app)
 
 - Đơn vị **839/849** (10 đỏ), máy chủ **169/169**, trình duyệt **726 đạt / 23 đỏ / 3 bỏ qua** (25,5 phút, cổng 4173/8887). Chạy lại 23 ca đỏ trên kho sạch, `--workers=1`: **19 đạt, 4 đỏ**.

@@ -152,7 +152,7 @@ export const withBreaks = (line: ScriptLine, cc: number[] | undefined): VideoLin
 export function maskedWords(html: string): { text: string; mask: number | null }[] {
   const plain = lineText(html);
   const marks = [...plain.matchAll(MARK)].map((m) => [m.index, m.index + m[0].length - 1]);
-  return [...plain.matchAll(/S+/g)].map((m) => {
+  return [...plain.matchAll(/\S+/g)].map((m) => {
     const from = m.index;
     const to = from + m[0].length - 1;
     const hit = marks.findIndex(([a, b]) => to >= a && from <= b);
