@@ -25,7 +25,11 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 9. Bài dài quá 4096 ký tự: tạo âm theo đoạn rồi ghép.
 10. Ô "Nguồn" bài báo, bắt buộc khi chia sẻ.
 
-**Bước kế:** bản phác màn soạn và màn trình chiếu, rồi ghi đặc tả (chờ duyệt).
+**Bản phác (28/11/2026, "Vẽ ngay"; riêng tư, chờ duyệt):** https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ — sáu khung: soạn bốn bước (bài gốc và chuyển cấp; âm và script; trình bày và từ mới; quiz và câu dẫn chứng), khi dạy một màn (khung từ mới, từ ẩn) và hai màn (tô câu dẫn chứng sau Submit). Chưa kiểm hình trên màn thật.
+
+**Tự đặt trong bản phác (chờ duyệt):** màn soạn chia bốn thẻ bước, một nút Lưu chung; nút định dạng "[x] Từ ẩn", "[[x]] Từ mới"; hộp dẫn chứng ở cột phải, bấm câu để chọn / bỏ; nguồn bài hiện nhỏ cuối bài đọc; câu đang đọc tô vàng, câu dẫn chứng tô xanh lá; khung từ mới ở góc phải.
+
+**Bước kế:** người dùng góp ý bản phác, rồi đề xuất đặc tả §11.7.
 
 **Đã rà (đề xuất):** dùng lại khung tương tác (§11.7), Tạo âm và canh thời gian giữ chữ gốc (§12.4), che `[ ]`, từ mới của Card Đọc (`readModel.ts`), gợi ý câu hỏi kèm câu căn cứ. Mới: chuyển cấp, H1–H3 (đổi schema, tăng `formatVersion`), `[[x]]`, câu dẫn chứng gắn vào dòng script. Tạo âm giới hạn 4096 ký tự, bài B2 / C1 có thể vượt: tạo theo đoạn rồi ghép. Nên chốt chữ trước khi tạo âm.
 
