@@ -153,7 +153,8 @@ describe('âm và AI', () => {
     const parts = speechParts(BODY, 40);
     expect(parts.every((p) => p.length <= 40)).toBe(true);
     expect(parts.join(' ')).not.toMatch(/[[\]]/);
-    expect(parts[0]).toBe('A roof garden');
+    expect(parts[0]).toBe('A roof garden\n\nStudents plant herbs.');
+    expect(parts[1]).toBe('They water the plants daily.');
     expect(speechParts(BODY)).toHaveLength(1);
   });
 

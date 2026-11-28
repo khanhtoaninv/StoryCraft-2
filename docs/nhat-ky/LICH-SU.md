@@ -2,9 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt"; chưa chạy test)
+## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
 
 Đã làm (SPEC 3.9, §11.7): loại mục Reading trong "+ Tạo mới" và bộ lọc; màn sửa bốn bước (bài gốc, Nguồn, đánh giá và chuyển cấp; âm cả bài, ghép bài dài, lấy mốc, sửa mốc; ô soạn có B I U H1–H3 màu, `[x]`, `[[x]]`, bảng từ mới; quiz và câu dẫn chứng); khung dạy `#/rd/<mục>` (tô câu, từ ẩn, khung từ mới, dẫn chứng, "Xem trong bài", Lần lượt / Chung màn); máy chủ `reading.ts` (tám đường mới) và chặn chia sẻ khi thiếu Nguồn. Một commit cho cả năm đợt (các đợt dùng chung tệp lõi). Tệp kiểm mới, chưa chạy: `readingKit.test.ts`, `m12-reading.test.ts`, `m12-reading.spec.ts`. Đã chạy: build, lint.
+
+**Test mức 2 (28/11/2026):** đơn vị 873/873, máy chủ 172/172, trình duyệt 26/26 (`m12-reading`, `m12-audio`, `m12-video`, `m12-video-khung`, `m12-sua-cai-dat`, `m12-thu-vien`, `m12-thu-vien-the`, `m12-kiem-duyet`; cổng riêng, Chrome thật). Lượt đơn vị đầu đỏ 2: kỳ vọng sai trong `readingKit.test.ts` (đã sửa tệp kiểm, mã app giữ nguyên) và ca đo tốc độ `sync.test.ts` #4 (chạy lại đạt).
 
 **Tự quyết (chờ duyệt):**
 1. Bài đọc khi dạy dùng đối tượng khối script (`config.reading`): không đổi cấu trúc course, `formatVersion` giữ 12 (kế hoạch dự kiến 13), không cần di chuyển dữ liệu.
@@ -23,7 +25,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 **Chưa làm:** tiêu chí hoàn thành Reading ở `KE-HOACH-DUNG.md`; nhãn thẻ bước trên bản phác.
 
-- 28/11/2026 (phiên 52) · `0.12.79`: Reading đủ năm đợt; chưa chạy test.
+- 28/11/2026 (phiên 52) · `0.12.79`: Reading đủ năm đợt; đạt mức 2.
 
 ## Sửa đặc tả bản 3.9: Reading (phiên 52, 28/11/2026; "Duyệt cả")
 
