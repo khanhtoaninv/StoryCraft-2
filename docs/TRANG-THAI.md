@@ -51,5 +51,5 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 52: đã gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Đã gộp `0.12.77` vào `main` cục bộ, chưa đẩy; `0.12.78` chưa gộp. Mức 3 chưa chạy từ `0.12.74`.
+- Phiên 52: đã gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Đã gộp tới `0.12.78` vào `main` cục bộ, chưa đẩy. Mức 3 chưa chạy từ `0.12.74`.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
