@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.75` (phiên 52, 28/11/2026), chưa chạy test. Mức 3 gần nhất ở `0.12.73`: đơn vị 849/849, máy chủ 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt 20/20. Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.75` (phiên 52, 28/11/2026), **mức 2:** đơn vị 853/854 (ca đo giờ, chạy lại đạt), máy chủ 169/169, trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: đơn vị 849/849, máy chủ 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt 20/20. Chrome thật: `PW_CHROMIUM`.
 - Bản này đổi course sang `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.75`; chờ kiểm tay, duyệt mốc.
 
@@ -19,6 +19,7 @@
 - Cách chụp, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt. Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
 
 ## Việc khác còn lại
+- Chờ code: cửa sổ `node.exe` khi test (`serverKit.ts`).
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
 3. Chạy đủ bộ e2e vẫn đỏ vài chục ca mốc 12 do quá hạn (chạy lại thì đạt), nguyên nhân chưa chứng minh; `m11-dang-nhap` "máy dùng chung" chập chờn.
@@ -53,5 +54,5 @@
 
 ## Git
 - Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
-- Phiên 52: đã gộp tới `0.12.74` vào `main` cục bộ (còn 1 ca đỏ `m12-video`). Chưa đẩy.
+- Phiên 52: đã gộp tới `0.12.74` vào `main` cục bộ. `0.12.75` chưa gộp. Chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 2 của 0.12.75 (phiên 52, 28/11/2026)
+
+- Đơn vị 853/854: đỏ `sync.test.ts` "#4 … tăng ≤ 20%" (ca đo thời gian; chạy lại riêng tệp đạt 12/12). Máy chủ 169/169.
+- Trình duyệt 10/10 (`m12-video`, `m12-video-khung`, `m12-audio`, `script-audio`).
+- Phát hiện: chạy test máy chủ trên Windows bật liên tục cửa sổ `node.exe` vì `server/test/serverKit.ts` dùng `detached: true`; chưa sửa.
+
 ## Đợt 0.12.75: khối video không che nút (phiên 52, 28/11/2026; lệnh "code sửa theo đề nghị rồi test lại ở mức 2")
 
 - Lỗi: ở cửa sổ cao 720, khối video đứng yên cộng thanh Lưu cuối trang che hàng "Gen Quiz".
