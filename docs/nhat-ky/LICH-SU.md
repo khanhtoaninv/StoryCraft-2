@@ -19,6 +19,8 @@ Người dùng nêu:
 - Script: bỏ nút xóa dòng (còn tách, gộp) và bỏ nút "Xóa script".
 - Cần sửa SPEC §11.7, §12.4 khi code.
 
+**Thêm (người dùng, kèm ảnh): chỉnh chiều cao khung Script / CC cho đẹp, hợp UI chung.** Nguyên nhân thấy trong mã: thanh thẻ `.ops-tabs` (có `overflow-x: auto`) bị ép thấp trong cột flex `.vid-script` có `max-height`, nên chữ bị cắt và hiện mũi tên cuộn. Đề xuất (chờ chốt): thanh thẻ và hàng nút giữ nguyên chiều cao; màn rộng khung cao đúng phần cửa sổ còn lại trên thanh Lưu, chỉ danh sách dòng cuộn; chưa có script thì cao theo nội dung; mở "Dán script" thì ô dán chiếm chỗ danh sách; nhãn "Chữ của bài nghe" ở Video đổi thành "Chữ của video".
+
 ## Sửa đặc tả bản 3.7 (phiên 52, 28/11/2026; lệnh "cập nhật đặc tả, gộp main, đẩy git"; chỉ tài liệu, `version` giữ `0.12.76`)
 
 - Hiểu lệnh là duyệt và ghi các đề nghị đang chờ của Audio, Video: `0.12.59` (người quản sửa thông tin mô tả), `0.12.62` (bỏ nhãn "chưa làm" của 3.4, bỏ nút Theme ở thanh trên), `0.12.65`, `0.12.67` (khung ảnh, ô chọn đáp án), `0.12.66` (`school_refs` vào `KIEN-TRUC.md`), `0.12.70`–`0.12.75` (màn sửa và khung dạy Video, script theo câu trọn; gồm tự quyết hiện trên màn hình).
