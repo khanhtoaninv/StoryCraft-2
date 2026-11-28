@@ -13,7 +13,19 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 4. Chuyển cấp là viết lại theo độ dài (số từ): Pre A1 60; A1 90–150; A2 190–250; B1 "30–400" (nghi gõ thiếu, chờ xác nhận 300–400); B2 500–650; C1 600–900.
 5. Tên chính thức: **Reading**.
 
-**Chờ xác nhận:** hai câu trả lời "Ok" (ảnh từ mới: AI tạo hay tải lên; dạng câu: thêm Đúng / Sai / Không có thông tin hay không); B1; bài gốc ngắn hơn mức đích; tiêu chí ngoài số từ; thời điểm tô câu dẫn chứng; nguồn bài.
+**Đã duyệt cả 10 đề xuất (28/11/2026, "Đồng ý cả 10"):**
+1. B1: 300–400 từ.
+2. Ảnh từ mới: AI tạo khi bấm, hoặc tải lên / chọn từ thư viện.
+3. Quiz: chỉ trắc nghiệm 4 đáp án như Audio (chưa có Đúng / Sai / Không có thông tin).
+4. Tiêu chí viết lại (số từ · từ mỗi câu · ngữ pháp tối đa, cộng dồn): Pre A1 khoảng 60 · 4–6 · be, have, hiện tại đơn; A1 90–150 · 6–8 · hiện tại tiếp diễn, can; A2 190–250 · 8–11 · quá khứ đơn, tương lai, so sánh; B1 300–400 · 11–15 · hiện tại hoàn thành, điều kiện loại 1; B2 500–650 · 14–18 · bị động, điều kiện 2–3, mệnh đề quan hệ; C1 600–900 · 16–22 · không giới hạn.
+5. Bài gốc ngắn hơn mức đích: AI chỉ dùng thông tin trong bài, thiếu số từ thì báo.
+6. Đánh giá bài gốc Pre A1–C2 (ghi "ước lượng"); chuyển về Pre A1–C1.
+7. Câu dẫn chứng chỉ tô sau Submit hoặc "Hiện đáp án".
+8. Khung nổi từ mới có nút nghe từ và nghe giải thích; bấm nghe thì bài đang phát tạm dừng.
+9. Bài dài quá 4096 ký tự: tạo âm theo đoạn rồi ghép.
+10. Ô "Nguồn" bài báo, bắt buộc khi chia sẻ.
+
+**Bước kế:** bản phác màn soạn và màn trình chiếu, rồi ghi đặc tả (chờ duyệt).
 
 **Đã rà (đề xuất):** dùng lại khung tương tác (§11.7), Tạo âm và canh thời gian giữ chữ gốc (§12.4), che `[ ]`, từ mới của Card Đọc (`readModel.ts`), gợi ý câu hỏi kèm câu căn cứ. Mới: chuyển cấp, H1–H3 (đổi schema, tăng `formatVersion`), `[[x]]`, câu dẫn chứng gắn vào dòng script. Tạo âm giới hạn 4096 ký tự, bài B2 / C1 có thể vượt: tạo theo đoạn rồi ghép. Nên chốt chữ trước khi tạo âm.
 
