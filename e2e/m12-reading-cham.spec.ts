@@ -96,6 +96,10 @@ async function fakeAi(
   return { sent, state };
 }
 
+/** Lần gọi dịch vụ đầu tiên của tài khoản trên máy này: app hỏi đồng ý gửi nội dung ra ngoài. */
+const agree = (page: Page) =>
+  page.getByRole('alertdialog').getByRole('button', { name: 'Đồng ý gửi' }).click();
+
 /** Mục Reading mới, đã dán một nguồn, đang ở màn "Soạn bài đọc". */
 async function newReading(page: Page) {
   const s = await freshSchool();
@@ -114,6 +118,7 @@ test('"Soạn và chấm bài": Bài cần có, bảng điểm, Xem tiêu chí, 
   await expect(page.getByTestId('reading-need')).toContainText('Bài cần có:');
   await page.getByTestId('reading-targets').fill('grow\n\ngrow');
   await page.getByTestId('reading-compose').click();
+  await agree(page);
 
   await expect(page.getByTestId('reading-label')).toContainText('Đạt');
   await expect(page.getByTestId('reading-tab-grade')).toContainText('·');
@@ -166,6 +171,7 @@ test('"Viết lại": hai bản cạnh nhau, chỉ thay khi chọn "Dùng bản 
   });
   await newReading(page);
   await page.getByTestId('reading-compose').click();
+  await agree(page);
   await page.getByTestId('reading-rewrite-note').fill('thêm câu bị động');
   await page.getByTestId('reading-rewrite').click();
 
@@ -230,6 +236,7 @@ test('trang mục: "Chưa chấm", "Chấm bài" qua hộp chọn; trình duyệ
   await page.getByTestId('reading-grade-level').selectOption('B1');
   await page.getByTestId('reading-grade-targets').fill('beans');
   await page.getByTestId('reading-grade-run').click();
+  await agree(page);
   await expect(card.getByTestId('reading-grade-chip')).toContainText('Đạt');
   expect(ai.sent.grade[0]).toEqual({ level: 'B1', genre: 'info', targets: ['beans'] });
   await card.getByTestId('reading-grade-chip').click();
@@ -272,6 +279,7 @@ test('Kiểm duyệt: cột Cấp · Thể loại, Đánh giá; chấm tại ch�
 
   await row.getByTestId('review-grade').click();
   await page.getByTestId('reading-grade-run').click();
+  await agree(page);
   const chip = row.getByTestId('reading-grade-chip');
   await expect(chip).toContainText('Chưa đạt');
   // Chấm xong thì khung bên phải tự mở; bấm ô đánh giá để đóng, mở.
@@ -389,6 +397,7 @@ test('Dạng bài, "Thử": chấm và câu hỏi của hai bản cạnh nhau, k
   await page.getByTestId('sys-reading-try-open').click();
   await page.getByTestId('sys-reading-sample').fill(MATERIAL);
   await page.getByTestId('sys-reading-run').click();
+  await agree(page);
   const tried = page.getByTestId('sys-reading-tried');
   await expect(tried.getByRole('region', { name: 'Bản đang dùng' })).toContainText('Đạt');
   await expect(tried.getByRole('region', { name: 'Bản đang sửa' })).toContainText('Chưa đạt');
