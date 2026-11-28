@@ -31,6 +31,7 @@ Dữ liệu Reading bản 1 → 2 (bài gốc thành một nguồn; tự chuyể
 **Chưa làm:** chưa thử khóa thật (chép PDF, soạn, soát, ảnh); chưa xem hình thức; chưa thử với link, PDF thật.
 
 - 28/11/2026 (phiên 52) · `0.12.80`: Reading từ tư liệu đủ năm đợt; chưa chạy test.
+- 28/11/2026 (phiên 52) · `0.12.80`, "gộp main, test mức 2": gộp `main` cục bộ tới commit mã. Đơn vị 886/886. Máy chủ 173/174, sửa kỳ vọng cũ (mục Reading mới là bản 2), tệp `m12-reading` chạy lại 5/5. Trình duyệt (`m12-reading`, `audio`, `sua-cai-dat`, `thu-vien`, `thu-vien-the`, `kiem-duyet`, `admin`) 27/28, ảnh mẫu trong tệp kiểm bị hỏng, thay ảnh, `m12-reading` chạy lại 2/2. Không sửa mã app.
 
 ## Sửa đặc tả bản 3.10: Reading từ tư liệu (phiên 52, 28/11/2026; người dùng "Duyệt cả"; chưa code)
 

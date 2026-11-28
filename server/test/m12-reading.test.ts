@@ -142,7 +142,7 @@ describe('Reading ở máy chủ', () => {
     const other = await login(srv, B.users.teacher);
     const id = await reading(gv);
     const first = await gv.get(`/lib/items/${id}/interactive`);
-    expect(first.data).toMatchObject({ data: { v: 1, blocks: [] }, canEdit: true });
+    expect(first.data).toMatchObject({ data: { v: 2, materials: [], blocks: [] }, canEdit: true });
     expect(first.text).not.toContain(OPENAI_KEY);
     const file = await fileOf(gv, `ID3-${id}`, 'r.mp3', 'audio/mpeg');
     const part = () =>

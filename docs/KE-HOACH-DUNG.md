@@ -149,7 +149,7 @@ Nguyên tắc cho mọi mốc:
 
 **Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.9; đã code `0.12.79`, đạt mức 2): Reading** (SPEC §11.7; cần máy chủ). Năm đợt, mỗi đợt một lệnh "code": (1) loại mục, dữ liệu, màn soạn bài đọc, định dạng H1–H3, `[x]`, `[[x]]`, bảng từ mới nhập tay; (2) khung khi dạy, từ ẩn, khung từ mới; (3) âm cả bài, ghép bài dài, tự lấy mốc, tô chữ; (4) quiz, câu dẫn chứng, Gen Quiz; (5) AI: ước lượng cấp, chuyển cấp, nội dung / ảnh / âm từ mới.
 
-**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.10; đã code `0.12.80`, chưa chạy test): Reading từ tư liệu** (SPEC §11.7; cần máy chủ; chi tiết `DE-XUAT-READING-TU-LIEU.md`, đặc tả thắng khi lệch). Năm đợt, mỗi đợt một lệnh "code", xong khi:
+**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.10; đã code `0.12.80`, đạt test mức 2): Reading từ tư liệu** (SPEC §11.7; cần máy chủ; chi tiết `DE-XUAT-READING-TU-LIEU.md`, đặc tả thắng khi lệch). Năm đợt, mỗi đợt một lệnh "code", xong khi:
 1. **Ảnh minh họa:** chèn, chuyển, đổi cỡ, gỡ được; khi dạy tô câu đúng như lúc không có ảnh.
 2. **Tư liệu nhiều nguồn, dán chữ, link báo, tự điền Nguồn:** mục cũ mở được, không mất chữ; link lỗi dán tay được; địa chỉ nội bộ bị chặn.
 3. **PDF một trang, bản chép lời video, link tệp âm / video:** mỗi loại ra chữ; AI đổi từ khi chia câu thì bỏ kết quả.
