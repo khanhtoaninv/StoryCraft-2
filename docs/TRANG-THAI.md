@@ -9,6 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.76`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
+- **Chờ lệnh "code":** Video / Audio: Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, bỏ xóa script (`LICH-SU.md` "Thảo luận: Hoàn tác…").
 - **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
@@ -37,7 +38,6 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
 
 ## Thảo luận chưa chốt
-- **Video / Audio:** Hoàn tác, xóa mốc ba nơi, Gen Quiz tạo lại, bỏ xóa dòng script (`LICH-SU.md`).
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ, bài từ Text.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.

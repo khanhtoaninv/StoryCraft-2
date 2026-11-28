@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Thảo luận: Hoàn tác, xóa mốc, Gen Quiz, script (phiên 52, 28/11/2026; Video, có thể áp cho Audio; chưa chốt, chưa code)
+## Thảo luận: Hoàn tác, xóa mốc, Gen Quiz, script (phiên 52, 28/11/2026; Video, có thể áp cho Audio; đã duyệt, chưa code)
 
 Người dùng nêu:
 1. Xóa mốc, câu, script, phụ đề không khôi phục được (cần Ctrl+Z).
@@ -10,7 +10,14 @@ Người dùng nêu:
 3. Bấm "Gen Quiz" lần nữa thì hỏi, rồi xóa hết câu và mốc cũ để tạo lại.
 4. Script không cho xóa dòng, chỉ gộp / tách. Hỏi: nút "Xóa script" có cần không.
 
-Đối chiếu mã: xóa mốc hiện không xóa câu (chuyển xuống thẻ "Chưa chọn mốc" ở cuối; `m12-video` có kiểm). Đề xuất đã nêu trong phiên, chờ người dùng chốt.
+Đối chiếu mã: xóa mốc hiện không xóa câu (chuyển xuống thẻ "Chưa chọn mốc" ở cuối; `m12-video` có kiểm).
+
+**Đã duyệt (người dùng: "Đồng ý tất cả"), áp cho màn sửa Video và Audio, không đụng script ở trình soạn bài:**
+- Hoàn tác: Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z), hai nút cạnh "Lưu"; mọi thay đổi ở màn sửa; gõ liên tục là một bước; dùng được tới khi rời màn, kể cả sau khi Lưu. Vẫn hỏi trước khi xóa.
+- Xóa mốc ở thanh thời gian (✕ hiện ở mốc đang chọn / rê chuột), dòng script, đầu thẻ; chỉ xóa mốc. Câu không có mốc đứng riêng từng câu ở đầu danh sách, viền cảnh báo "Không hiện khi dạy".
+- Gen Quiz khi đã có câu / mốc: hỏi (ghi số câu, số mốc, gồm câu soạn tay), thay hết chỉ khi câu mới đã về. "Tạo lại" từng câu, "+ Thêm câu" giữ. Audio cũng thay hết.
+- Script: bỏ nút xóa dòng (còn tách, gộp) và bỏ nút "Xóa script".
+- Cần sửa SPEC §11.7, §12.4 khi code.
 
 ## Sửa đặc tả bản 3.7 (phiên 52, 28/11/2026; lệnh "cập nhật đặc tả, gộp main, đẩy git"; chỉ tài liệu, `version` giữ `0.12.76`)
 
