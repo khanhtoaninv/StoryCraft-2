@@ -158,7 +158,7 @@ Nguyên tắc cho mọi mốc:
 
 Sau đợt 5 thử khoảng 10 tư liệu thật, người dùng chấm rồi chỉnh tiêu chí mặc định. Test tự động dùng dịch vụ giả, không đo chất lượng bài AI viết.
 
-**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.11; code ở `0.12.81`, chưa test): ảnh trong bài đọc, in / PDF** (SPEC §11.7; chi tiết `KE-HOACH-READING-ANH-IN.md`, đặc tả thắng khi lệch). Năm đợt, xong khi:
+**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.11; code ở `0.12.81`, đạt mức 2): ảnh trong bài đọc, in / PDF** (SPEC §11.7; chi tiết `KE-HOACH-READING-ANH-IN.md`, đặc tả thắng khi lệch). Năm đợt, xong khi:
 1. **Khung ảnh chung, khi dạy:** bài cũ mở ra ảnh giữ bề rộng, có bo, viền; tự cuộn không giật; phóng to thấy ảnh gốc; chuyển dữ liệu bài đọc cũ không mất phần nào.
 2. **Ảnh trong ô soạn:** gõ, xóa, tách, gộp đoạn quanh ảnh không mất, không nhảy sai ảnh; quick menu, chú thích, xóa, Hoàn tác đúng; Lưu mở lại giữ nguyên.
 3. **Tay cầm, dời tâm, kéo đổi chỗ:** 8 tay cầm đúng quy tắc; một lần kéo một bước Hoàn tác; Audio kéo tâm như cũ.

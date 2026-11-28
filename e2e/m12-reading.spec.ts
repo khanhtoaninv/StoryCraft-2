@@ -192,8 +192,12 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
   await page.keyboard.press('Control+a');
   await page.keyboard.type('Only line.');
   await expect(figure).toHaveCount(1);
+  // Hai bước: ký tự đầu thay cả bài (đổi cấu trúc), rồi phần gõ tiếp.
+  await page.getByTestId('edit-undo').click();
+  await expect(text).toHaveText('O');
   await page.getByTestId('edit-undo').click();
   await expect(text).toContainText('Third paragraph.');
+  await expect(figure).toHaveCount(1);
 
   const frame = page.getByTestId('reading-picture-frame');
   await frame.click();
@@ -208,6 +212,8 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
   await drag(page, page.getByTestId('reading-handle-s'), 0, 40);
   await expect(page.getByTestId('reading-picture-ratio')).toContainText('Tự do');
   await page.getByTestId('edit-undo').click();
+  // Bấm ra ngoài ảnh thì bỏ chọn: chọn lại để xem tỷ lệ.
+  await frame.click();
   await expect(page.getByTestId('reading-picture-ratio')).toContainText('16:9');
 
   await frame.dblclick();
@@ -220,7 +226,7 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
 
   await frame.press('Alt+ArrowDown');
   expect(await order()).toEqual([
-    'First paragraph.',
+    'First paragraph. More',
     'Second paragraph.',
     'ảnh',
     'Third paragraph.',

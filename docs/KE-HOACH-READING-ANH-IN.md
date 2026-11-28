@@ -1,6 +1,6 @@
 # Kế hoạch code: ảnh trong bài đọc; in, tải PDF
 
-**Trạng thái:** lập và chốt ngày 28/11/2026, đã ghi `SPEC.md` bản 3.11, **code đủ năm đợt ở `0.12.81`, chưa chạy test**. Gốc: `DE-XUAT-READING-ANH.md`, `DE-XUAT-READING-IN.md` (đối chiếu mã `0.12.80`). Không gồm chấm điểm bài đọc (chưa duyệt).
+**Trạng thái:** lập và chốt ngày 28/11/2026, đã ghi `SPEC.md` bản 3.11, **code đủ năm đợt ở `0.12.81`, đạt test mức 2**. Gốc: `DE-XUAT-READING-ANH.md`, `DE-XUAT-READING-IN.md` (đối chiếu mã `0.12.80`). Không gồm chấm điểm bài đọc (chưa duyệt).
 
 ## 0. Bảy điểm đã chốt
 

@@ -12,6 +12,8 @@ Theo `KE-HOACH-READING-ANH-IN.md` (SPEC 3.11). Đã typecheck, lint (0 lỗi, 2 
 - **In / PDF:** đường `#/rd/<mục>/in`, `ReadingPrint.tsx`, `readingPrint.ts`; nút ở trang xem bài và màn sửa.
 - **Tệp kiểm (viết, chưa chạy):** `readingPicture.test.ts`, `readingPrint.test.ts`, `accountRoutes.test.ts`, `server/test/m12-reading.test.ts`, `e2e/m12-reading.spec.ts` (3 ca mới).
 
+**Test mức 2 (28/11/2026):** đơn vị 906/906, máy chủ 174/174, trình duyệt 30/30 (8 tệp, cổng 4173/8887). Lượt đầu đỏ 1 ca mới ở `m12-reading` do ca viết sai, sửa ca, không sửa mã app: chọn hết rồi gõ là hai bước Hoàn tác; bấm ngoài ảnh thì bỏ chọn; chữ gõ trước vẫn còn.
+
 **Tự quyết (chờ duyệt):**
 1. Ô chú thích luôn có dưới ảnh; chữ gợi ý chỉ hiện khi rê chuột hoặc đang chọn ảnh.
 2. Ảnh sát mép trên ô soạn thì quick menu nằm trong ảnh; nút ✕ ở góc dưới phải ảnh để không đè menu.
@@ -25,6 +27,7 @@ Theo `KE-HOACH-READING-ANH-IN.md` (SPEC 3.11). Đã typecheck, lint (0 lỗi, 2 
 **Đề nghị sửa đặc tả (chờ duyệt):** §11.7, tiêu đề mục Reading đổi "phần của bản 3.11 chưa code" thành "bản 3.11 code `0.12.81`".
 
 - 28/11/2026 (phiên 52) · `0.12.81`: ảnh trong bài đọc, in / PDF đủ năm đợt; chưa chạy test.
+- 28/11/2026 (phiên 52) · `0.12.81`: đạt test mức 2 (906/906, 174/174, trình duyệt 30/30).
 
 ## Sửa đặc tả bản 3.11: ảnh trong bài đọc, in / PDF (phiên 52, 28/11/2026; chỉ tài liệu)
 
