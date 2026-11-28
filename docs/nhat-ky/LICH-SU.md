@@ -2,6 +2,23 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản 3.12, sửa đặc tả: chấm điểm bài đọc, Dạng bài (28/11/2026; người dùng "Duyệt cả 7"; chưa code)
+
+Duyệt 7 điểm ở mục 9 `DE-XUAT-READING-CHAM-BAI.md`; cả đề xuất vào `SPEC.md` §11.7 (mục mới "Reading: chấm bài", "Cài đặt › Dạng bài", "tiêu chí chấm và câu hỏi mặc định"), §11.3, §15.
+
+**Chi tiết tự thêm khi ghi đặc tả (chờ xác nhận):**
+1. Nút soạn đổi thành "Soạn và chấm bài"; chọn thể loại thì hiện "Bài cần có" (theo bản phác màn 1).
+2. Tối đa 8 tiêu chí chính (theo bản phác màn 5); tiêu chí 1 không ẩn được vì nhãn dựa vào nó.
+3. "Điểm cũ" khi đổi chữ bài, cấp, thể loại, từ cần học; đổi định dạng, ảnh, âm, quiz thì không.
+4. Nhân bản mục giữ kết quả chấm.
+5. Giáo viên, người duyệt xem tiêu chí qua liên kết "Xem tiêu chí" trong kết quả chấm.
+6. Bản mới của "Viết lại" được soát và chấm rồi mới đặt cạnh bản đang có.
+7. Nút "Đánh giá" cấp của nguồn (đã có) giữ nguyên tên, dù gần với "ô đánh giá".
+
+**Chưa đưa vào đặc tả** (chỉ có ở bản phác): chế độ "Xem đánh dấu / Sửa chữ" tô câu ngay trong bản xem trước; khung màn soạn riêng toàn màn hình; dòng "Cần xem trước" ở Kiểm duyệt.
+
+- 28/11/2026 (phiên 52) · tài liệu: đặc tả bản 3.12, chấm điểm bài đọc.
+
 ## Đối chiếu bản phác Reading với app `0.12.81` (28/11/2026; người dùng yêu cầu; chưa code)
 
 Bản phác `CbdMm4EVyR7v2YPirRhMgc`, 7 màn. Màn 6 (ảnh), 7 (in): đã code, lệch chi tiết trình bày. Màn 2–5 (đánh giá, so hai bản, điểm ở Kiểm duyệt, Dạng bài) và phần chấm ở màn 1 (ô "Từ / cấu trúc cần học", "Soạn và chấm bài", gợi ý "Bài cần có"): **chưa code**, thuộc `DE-XUAT-READING-CHAM-BAI.md` đang chờ duyệt, chưa vào `SPEC.md`.

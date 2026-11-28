@@ -1,6 +1,6 @@
 # Đề xuất: chấm điểm bài đọc, cài đặt Dạng bài
 
-> **Chờ duyệt** (phiên 52, 28/11/2026). Chưa ghi vào `SPEC.md`, chưa code.
+> **Đã duyệt** (28/11/2026, "Duyệt cả 7"), đã ghi `SPEC.md` bản 3.12 (đặc tả thắng khi lệch); chưa code.
 > Đánh dấu **✔** là đã đồng ý khi thảo luận. Mục 9 là chi tiết mới thêm khi viết, cần xem.
 
 ## 1. Tóm tắt
