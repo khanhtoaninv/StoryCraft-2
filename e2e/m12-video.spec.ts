@@ -133,6 +133,16 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await expect(page.getByTestId('video-loose')).toHaveCount(0);
   await page.keyboard.press('Control+y');
   await expect(loose).toContainText('Không hiện khi dạy');
+  // Kéo nhãn mốc sang dòng khác: mốc về cuối câu đó, Hoàn tác lấy lại.
+  const from = (await page.getByTestId('video-line-mark-1').boundingBox())!;
+  const to = (await page.getByTestId('video-line').first().boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByTestId('video-card-1')).toContainText('Mốc 1 · 0:03');
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('video-card-1')).toContainText('Mốc 1 · 0:07');
   await page.getByTestId('video-seek').fill('2');
   await page.getByTestId('video-set-cue').click();
   await page.getByTestId('video-loose').getByTestId('video-q-cue').selectOption({ label: 'Mốc 1' });

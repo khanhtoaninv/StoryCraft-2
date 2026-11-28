@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.78: kéo mốc sang câu khác, ô phụ đề cao bằng nút Mốc (phiên 52, 28/11/2026; lệnh "code đi đã")
+
+- Khung Script: kéo nhãn "◆ Mốc N", thả vào dòng khác thì mốc về cuối câu chứa dòng đó (`cueDrag.ts`); dòng nhận mốc được tô; tới mép khung tự cuộn; câu đích đã có mốc thì báo, không chuyển; bấm không kéo vẫn chọn mốc; Ctrl+Z lấy lại.
+- Ô cụm phụ đề, nhãn Mốc, nút ✕ cùng cao 26 px.
+- Sửa lỗi test mức 2 của `0.12.77`: chữ ✕ trên thanh thời gian 10 px → 12 px.
+- Kiểm: build, lint không lỗi; chạy kịch bản tạm trên máy chủ tạm (kéo, hoàn tác, tự cuộn, đo chiều cao), không phải bộ test. **Chưa chạy test**; đã viết `cueDrag.test.ts`, thêm bước kéo vào `m12-video`. Chưa thử bằng cảm ứng.
+- Thả vào khoảng trống giữa các nhóm hoặc dưới dòng cuối: không chuyển (không có dòng nào được tô).
+
+**Tự quyết:** thả vào dòng ngắt giữa câu thì mốc về cuối **câu** chứa dòng đó (giữ quy tắc mốc chỉ ở cuối câu).
+
+**Đề nghị sửa đặc tả (chờ duyệt), §11.7:** thêm "Ở khung Script, kéo nhãn Mốc sang dòng khác để chuyển mốc về cuối câu chứa dòng đó; câu hỏi đi theo; chỗ đã có mốc thì không chuyển."
+
+- 28/11/2026 (phiên 52) · `0.12.78`: kéo mốc ở khung Script, ô phụ đề cao bằng nút Mốc, sửa chữ 10 px; chưa chạy test.
+
 ## Đợt 0.12.77: Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, khung Script (phiên 52, 28/11/2026; lệnh "code các nội dung trên đi")
 
 - Hoàn tác / Làm lại ở màn sửa Audio, Video (`editHistory.ts`, trạng thái ở `ResourceEdit.tsx`): Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, hai nút cạnh "Lưu".
@@ -3749,7 +3763,7 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - **Tự quyết khi viết (người dùng đồng ý cả 6 ngày 27/11/2026):** quyền sửa phần tương tác theo quyền sửa mục; Quiz cố định 4 đáp án như bản phác; Script soạn theo §12.4; câu trả về sai dạng bị loại; hủy được khi đang tạo; khóa không gửi xuống trình duyệt; tiêu chí nghiệm thu ở mốc 13.
 - 27/11/2026 (phiên 51) · lập kế hoạch triển khai Audio tương tác (`docs/KE-HOACH-AUDIO-TUONG-TAC.md`), chờ duyệt; chưa code.
 
-## Thảo luận: kéo mốc sang câu khác trong khung Script (phiên 52, 28/11/2026; Video; người dùng nêu, chưa code)
+## Thảo luận: kéo mốc sang câu khác trong khung Script (phiên 52, 28/11/2026; Video; người dùng nêu, code ở `0.12.78`)
 Yêu cầu: "cho phép kéo mốc để đưa lên câu khác trong card Scripts".
 
 Đề xuất cách làm (chờ lệnh "code"):

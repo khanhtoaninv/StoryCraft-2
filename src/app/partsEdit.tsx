@@ -208,6 +208,7 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   after,
   groups,
   now,
+  drop,
   onPick,
   listId = `${tid}-lines`,
 }: {
@@ -223,6 +224,8 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   groups?: LineGroup[];
   /** Dòng đang phát. */
   now?: number;
+  /** Dòng sẽ nhận mốc đang kéo. */
+  drop?: number;
   /** Chọn một dòng: bấm giờ (`jump`) hoặc đưa con trỏ vào ô. */
   onPick?: (i: number, jump: boolean) => void;
   listId?: string;
@@ -280,7 +283,12 @@ export function ScriptLinesEdit<L extends ScriptLine>({
       },
     };
     return (
-      <li key={i} data-row={i} data-now={now === i ? '1' : undefined}>
+      <li
+        key={i}
+        data-row={i}
+        data-now={now === i ? '1' : undefined}
+        data-drop={drop === i ? '1' : undefined}
+      >
         {onPick && l.t1 > l.t0 ? (
           <button
             type="button"

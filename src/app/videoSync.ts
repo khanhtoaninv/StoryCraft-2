@@ -114,6 +114,12 @@ export function useVideoSync(draft: VideoDraft, setDraft: Dispatch<SetStateActio
     pause();
     if (!put(id, to)) toast(snapped ? 'Cuối câu đó đã có mốc.' : 'Chỗ đó đã có mốc.');
   };
+  /** Thả mốc `id` vào cuối câu `at` (kéo ở khung Script). */
+  const move = (id: string, at: number) => {
+    const cue = draft.cues.find((c) => c.id === id);
+    if (!cue || Math.abs(cue.t - at) < 0.05) return;
+    if (!put(id, at)) toast('Cuối câu đó đã có mốc.');
+  };
   const removeCue = async (id: string, no: number, count: number) => {
     const body = count
       ? `${count} câu của mốc không mất: đứng riêng ở đầu danh sách và không hiện khi dạy.`
@@ -159,6 +165,7 @@ export function useVideoSync(draft: VideoDraft, setDraft: Dispatch<SetStateActio
     drag,
     stepTo,
     step,
+    move,
     removeCue,
     tick,
   };

@@ -2986,6 +2986,7 @@ button.kho-card__open:focus-visible,
   margin: 0;
 }
 .vid-script {
+  --vid-chipH: 26px;
   position: sticky;
   top: var(--ui-space-3);
   max-height: calc(100vh - 84px);
@@ -3067,7 +3068,8 @@ button.kho-card__open:focus-visible,
   min-width: 68px;
 }
 .vid-chip {
-  padding: 2px var(--ui-space-2);
+  height: var(--vid-chipH);
+  padding: 0 var(--ui-space-2);
   border: 1px solid var(--ui-primary);
   border-radius: var(--ui-radius-pill);
   background: var(--ui-primary);
@@ -3080,6 +3082,28 @@ button.kho-card__open:focus-visible,
 .vid-chipset {
   display: inline-flex;
   gap: 2px;
+}
+.vid-chipset[data-dragging] {
+  opacity: 0.5;
+}
+/* Kéo nhãn mốc sang câu khác; cảm ứng: chạm giữ nhãn để kéo, không cuộn trang. */
+.vid-chip--drag {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.vid-script__list[data-dragging],
+.vid-script__list[data-dragging] * {
+  cursor: grabbing;
+}
+.vid-script .aud-lines li[data-drop] {
+  background: var(--ui-accentSoft);
+  box-shadow: 0 0 0 2px var(--ui-accent);
+}
+/* Mỗi ô phụ đề cao bằng nhãn mốc. */
+.vid-chunks .ui-input {
+  flex: none;
+  height: var(--vid-chipH);
 }
 .vid-chip--x {
   min-width: 24px;
@@ -3259,7 +3283,7 @@ button.vid-group__head {
   border-radius: 50%;
   background: var(--ui-surface);
   color: var(--ui-danger);
-  font-size: 10px;
+  font-size: var(--ui-size-xs);
   line-height: 1;
   cursor: pointer;
 }

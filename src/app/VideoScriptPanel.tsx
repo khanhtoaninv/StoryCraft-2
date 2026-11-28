@@ -16,6 +16,7 @@ import {
 } from '../core/videoKit';
 import { activeLine, isTimed, mergeLines, splitLine } from '../lecture/script';
 import { toast } from '../ui/overlay';
+import { useCueDrag } from './cueDrag';
 import { Tabs } from './OpsKit';
 import {
   ask,
@@ -163,6 +164,7 @@ export function VideoScriptPanel({
     if (cueMode) play.setSel(cues[groupOf(l)]?.cue.id ?? null);
   };
   const chunks = useCaptionChunks(lines, setLines, (i) => pick(i, false));
+  const cueDrag = useCueDrag(box, lines, play.ends, play.pause, play.move);
 
   // Video chạy tới dòng khác thì cuộn theo (đang gõ trong khung thì để yên).
   useEffect(() => {
@@ -215,12 +217,17 @@ export function VideoScriptPanel({
       return (
         <span className="vid-end">
           {here.map((g) => (
-            <span key={g.cue.id} className="vid-chipset">
+            <span
+              key={g.cue.id}
+              className="vid-chipset"
+              data-dragging={cueDrag.dragging === g.cue.id ? '1' : undefined}
+            >
               <button
                 type="button"
-                className="vid-chip"
+                className="vid-chip vid-chip--drag"
+                title="Kéo sang câu khác để chuyển mốc"
                 data-testid={`video-line-mark-${g.no}`}
-                onClick={() => play.select(g.cue.id, true)}
+                {...cueDrag.handle(g.cue.id, () => play.select(g.cue.id, true))}
               >
                 ◆ Mốc {g.no}
               </button>
@@ -315,7 +322,11 @@ export function VideoScriptPanel({
               </button>
             </p>
           )}
-          <div className="vid-script__list" ref={box}>
+          <div
+            className="vid-script__list"
+            ref={box}
+            data-dragging={cueDrag.dragging ? '1' : undefined}
+          >
             <ScriptLinesEdit
               tid="video"
               listId={tab === 'cc' ? 'video-captions' : undefined}
@@ -325,6 +336,7 @@ export function VideoScriptPanel({
               after={cueMode ? cueEnd : undefined}
               groups={groups}
               now={timed ? now : undefined}
+              drop={cueDrag.over ?? undefined}
               onPick={timed ? pick : undefined}
               onChange={setLines}
               split={(l, a, b) => splitVideoLine(l, a, b, script.words)}
