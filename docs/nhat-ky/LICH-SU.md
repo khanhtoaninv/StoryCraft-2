@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 2 của 0.12.74 (phiên 52, 28/11/2026; lệnh "Chạy test mức 2"; không đổi mã app)
+
+- Đơn vị **854/854**, máy chủ **169/169**, trình duyệt (`m12-video`, `m12-video-khung`, `m12-audio`, `script-audio`) **9 đạt / 1 đỏ**.
+- Đỏ: `m12-video`, không bấm được "Gen Quiz" ở cửa sổ 1280 × 720. Lỗi thật của màn: khối video đứng yên (cao 367) cùng chân màn chỉ chừa khoảng 280 cho phần dưới, che nút khi trang tự cuộn tới.
+- Chạy tạm ca đó ở cửa sổ cao 719 (video không đứng yên): đạt, nên các bước sau không có lỗi khác.
+- Đề nghị sửa (chờ lệnh code): chỉ đứng yên khi màn cao ≥ 820, video thấp hơn (30vh); thêm bước kiểm ở màn cao.
+- 28/11/2026 (phiên 52) `0.12.74` · test mức 2: 1 ca đỏ do bố cục ở màn cao 720.
+
 ## Đợt 0.12.74: màn sửa Video hai khối, mốc ở cuối câu (phiên 52, 28/11/2026; lệnh "code hết các nội dung trên")
 
 - Mốc: Gen Quiz, "Set Cue", kéo mốc đặt ở cuối câu; thẻ mốc có "‹ Câu trước" / "Câu sau ›" (bỏ nút ±1s cạnh Set Cue). Chưa có script có thời gian: đặt tự do, thẻ có −1s / +1s.
