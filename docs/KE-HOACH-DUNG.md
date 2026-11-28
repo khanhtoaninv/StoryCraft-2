@@ -147,6 +147,8 @@ Nguyên tắc cho mọi mốc:
 
 **Video tương tác hoàn thành khi:** tải một tệp video là dạy được ngay, không có lời gọi dịch vụ nào trước khi người dùng bấm; tạo script từ tệp video mà người dùng không phải chuẩn bị tệp tiếng; CC mỗi cụm mặc định tối đa 5 chữ, ngắt / nối không đổi chỗ ngắt câu của Script ngoài các trường hợp ở §12.4, chữ đang đọc tô đúng ở cả ba tốc độ (kiểm tự động); Set Cue, kéo, xóa mốc đánh số lại đúng, câu mất mốc không hiện khi dạy; tới mốc thì dừng, mốc 1 câu mở popup, mốc nhiều câu hiện icon đúng vị trí đã đặt, đóng popup không tự phát; Quiz riêng đúng Lần lượt / Chung màn; ở một màn, video và script cùng cỡ giữa hai kiểu quiz; phóng to / thu đúng ở cả hai kiểu; một quiz chỉ có một dạng câu, mục Audio cũ lẫn dạng chuyển đúng không mất đáp án; câu nháp không hiện khi dạy; mở lại khung thì về mặc định; course tạm hợp lệ với schema.
 
+**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.9, chưa code): Reading** (SPEC §11.7; cần máy chủ). Năm đợt, mỗi đợt một lệnh "code": (1) loại mục, dữ liệu, màn soạn bài đọc, định dạng H1–H3, `[x]`, `[[x]]`, bảng từ mới nhập tay; (2) khung khi dạy, từ ẩn, khung từ mới; (3) âm cả bài, ghép bài dài, tự lấy mốc, tô chữ; (4) quiz, câu dẫn chứng, Gen Quiz; (5) AI: ước lượng cấp, chuyển cấp, nội dung / ảnh / âm từ mới.
+
 **Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; code ở `0.12.62`, chưa test):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
 
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)

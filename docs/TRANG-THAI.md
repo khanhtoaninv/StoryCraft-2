@@ -1,7 +1,7 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.8** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.9** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
 - **Phiên bản app:** `0.12.78` (phiên 52, 28/11/2026; **chưa chạy test**; mức 2 ở `0.12.77` dở: đơn vị 858/859). Mức 1 ở `0.12.76`: 854/854, 169/169. Mức 2 ở `0.12.75`: trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
@@ -9,6 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.78`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
+- **Reading** (SPEC 3.9, §11.7): chờ lệnh "code" đợt 1/5 (`KE-HOACH-DUNG.md` mốc 12).
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): **chờ test**, xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
 - **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
@@ -38,7 +39,6 @@
 
 ## Thảo luận chưa chốt
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
-- **Reading** (bài đọc tương tác, người dùng nêu 28/11/2026): chờ duyệt đề xuất đặc tả (`LICH-SU.md`); bản phác `4cHXSSbw28GNkkztwomDEJ`.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 

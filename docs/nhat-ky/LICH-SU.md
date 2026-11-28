@@ -2,7 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đề nghị sửa đặc tả: Reading (phiên 52, 28/11/2026; lệnh "Duyệt, viết đề xuất"; CHỜ DUYỆT, chưa vào `SPEC.md`, chưa code)
+## Sửa đặc tả bản 3.9: Reading (phiên 52, 28/11/2026; "Duyệt cả")
+
+- `SPEC.md`: §11.6 (loại và "+ Tạo mới" Reading), §11.7 (cơ chế chung, mục "Reading"), §12.4 (khóa dịch vụ). `KE-HOACH-DUNG.md`: Reading vào mốc 12, năm đợt.
+- Bản phác chưa sửa theo: nhãn thẻ bước còn "Âm và script" (đặc tả: "2 Âm"); đặc tả thắng khi lệch.
+- 28/11/2026 (phiên 52): đặc tả 3.9, chỉ tài liệu.
+
+## Đề nghị sửa đặc tả: Reading (phiên 52, 28/11/2026; lệnh "Duyệt, viết đề xuất"; ĐÃ DUYỆT cả 23 điểm, "Duyệt cả", 28/11/2026; đã vào `SPEC.md` bản 3.9; chưa code)
 
 Dấu **★n** = điểm mới tôi tự đặt, cần duyệt. Còn lại là điều đã chốt hoặc lấy theo Audio đang chạy.
 
@@ -127,7 +133,7 @@ Bài quá 4096 ký tự vẫn tạo từng phần rồi ghép (đề xuất 9 �
 
 **Kế hoạch code (đã duyệt 28/11/2026, "Duyệt, viết đề xuất"; trước đợt 1 phải duyệt đặc tả §11.7):** năm đợt, mỗi đợt một lệnh "code". (1) loại mục Reading, dữ liệu, màn soạn bài đọc, định dạng H1–H3, `[x]`, `[[x]]`, bảng từ mới nhập tay; (2) khung khi dạy một / hai màn, từ ẩn, khung từ mới; (3) âm cả bài, ghép bài dài, tự lấy mốc, tô chữ; (4) quiz, câu dẫn chứng, Gen Quiz; (5) AI: ước lượng cấp, chuyển cấp, nội dung / ảnh / âm từ mới.
 
-**Bước kế:** duyệt mục "Đề nghị sửa đặc tả: Reading" ở trên (người dùng đã duyệt kế hoạch code 28/11/2026).
+**Bước kế:** chờ lệnh "code" đợt 1 (đặc tả bản 3.9; kế hoạch ở `KE-HOACH-DUNG.md` mốc 12).
 
 **Đã rà (đề xuất):** dùng lại khung tương tác (§11.7), Tạo âm và canh thời gian giữ chữ gốc (§12.4), che `[ ]`, từ mới của Card Đọc (`readModel.ts`), gợi ý câu hỏi kèm câu căn cứ. Mới: chuyển cấp, H1–H3 (đổi schema, tăng `formatVersion`), `[[x]]`, câu dẫn chứng gắn vào dòng script. Tạo âm giới hạn 4096 ký tự, bài B2 / C1 có thể vượt: tạo theo đoạn rồi ghép. Nên chốt chữ trước khi tạo âm.
 
