@@ -8,7 +8,9 @@ import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
 import type { ComposeLevel, LevelRule, Review, SourceText } from './readingCompose';
-import type { ReadingData, ReadingQuestion } from './readingKit';
+import type { GradeView } from './readingGrade';
+import type { Block, ReadingData, ReadingQuestion } from './readingKit';
+import type { ScoreRules } from './readingRubric';
 import type { AudioScript, Course, ScriptWord, Template } from './types';
 
 type CallApi = typeof api;
@@ -215,6 +217,8 @@ export interface ItemUsage {
 
 /** Một mục của "Của tôi" (mọi trạng thái) hoặc hàng chờ duyệt. */
 export interface MyItem extends LinkInfo {
+  /** Mục Reading ở Kiểm duyệt: cấp, thể loại, kết quả chấm. */
+  reading?: { level: string | null; genre: string | null; grade: GradeView | null };
   deletedAt?: number;
   id: string;
   kind: ItemKind;
@@ -240,6 +244,20 @@ export interface MyItem extends LinkInfo {
 }
 
 /** Trang Kiểm duyệt: bài trình duyệt, tài nguyên mới, tài nguyên bị từ chối. */
+export interface ReadingChoices {
+  genres: { id: string; name: string; elements: string[] }[];
+  levels: LevelRule[];
+  score: ScoreRules;
+}
+export interface GradeRequest {
+  level: string;
+  genre: string;
+  targets: string[];
+  blocks?: Block[];
+  sources?: SourceText[];
+  warnings?: { sentence: number; kind: string }[];
+}
+
 export interface ReviewQueue {
   wait: number;
   submitted: MyItem[];
@@ -474,18 +492,48 @@ export class LibApi {
   readingPunctuate(id: string, text: string, signal?: AbortSignal) {
     return this.readingAsk<{ text: string }>(id, 'punctuate', { text }, signal);
   }
-  /** Thể loại đang hiện và bảng độ dài theo cấp. */
+  /** Thể loại đang hiện, độ dài theo cấp và tiêu chí chấm (chỉ xem). */
   async readingCriteria() {
+    return must(await this.call<ReadingChoices>('GET', '/lib/reading/criteria'));
+  }
+  /** Kết quả chấm của mục. */
+  async readingGrades(id: string) {
     return must(
-      await this.call<{ genres: { id: string; name: string }[]; levels: LevelRule[] }>(
-        'GET',
-        '/lib/reading/criteria',
-      ),
+      await this.call<{
+        plan: { level?: string; genre?: string; targets?: string[] };
+        current: GradeView | null;
+        pending: GradeView[];
+      }>('GET', `/lib/items/${enc(id)}/reading/grade`),
     );
+  }
+  /** Chấm bài: gửi `blocks` là chấm bản đang soạn, không gửi là bản đã lưu. */
+  readingGrade(id: string, ask: GradeRequest, signal?: AbortSignal) {
+    return this.readingAsk<{ grade: GradeView }>(id, 'grade', ask, signal);
+  }
+  readingRewrite(
+    id: string,
+    v: {
+      sources: SourceText[];
+      blocks: Block[];
+      level: string;
+      genre: string;
+      focus: string;
+      targets: string[];
+      note: string;
+    },
+    signal?: AbortSignal,
+  ) {
+    return this.readingAsk<{ text: string; missing: string[] }>(id, 'rewrite', v, signal);
   }
   readingCompose(
     id: string,
-    v: { sources: SourceText[]; level: ComposeLevel; genre: string; focus: string },
+    v: {
+      sources: SourceText[];
+      level: ComposeLevel;
+      genre: string;
+      focus: string;
+      targets: string[];
+    },
     signal?: AbortSignal,
   ) {
     return this.readingAsk<{ text: string; missing: string[] }>(id, 'compose', v, signal);
@@ -529,6 +577,9 @@ export class LibApi {
       type: QuestionType;
       avoid: string[];
       role?: string;
+      /** Cấp và thể loại của bài. */
+      cefr?: string;
+      genre?: string;
     },
     signal?: AbortSignal,
   ) {

@@ -15,6 +15,7 @@ import {
   SL_MAX_TOTAL,
   type StorylineFile,
 } from '../../../src/core/storyline';
+import type { ReadingData } from '../../../src/core/readingKit';
 import type { Asset, Template } from '../../../src/core/types';
 import { hex, randomHex } from '../secret';
 import { can } from '../can';
@@ -35,6 +36,7 @@ import {
   type ItemRow,
 } from './library';
 import { owns, withLinks } from './libShare';
+import { adoptGrade } from './readingGrades';
 
 const now = () => Date.now();
 const me = (c: Ctx) => c.user!.id;
@@ -390,6 +392,7 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         row.id,
       ],
     );
+    if (row.kind === 'reading' && given) await adoptGrade(c, row, JSON.parse(given) as ReadingData);
     return { ok: true };
   },
 

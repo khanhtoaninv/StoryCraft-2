@@ -2,6 +2,115 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.83: chấm bài đọc, Dạng bài, đợt 1–4 (phiên 52, 28/11/2026; SPEC 3.12, 3.13; đạt mức 2)
+
+**Đã code** (người dùng "code tất cả các đợt đi"; `KE-HOACH-DUNG.md`):
+1. Cài đặt › Dạng bài (chỉ Admin): bốn mục, thẻ mở / thu gọn, "Tiêu chí mặc định" theo mục, "Bản cũ", bản lưu cũ lấy mặc định ở mục chưa có; Gen Quiz, tạo lại câu theo cách viết câu hỏi và thể loại. Thẻ Cài đặt: Theme, Dịch vụ AI, Dạng bài.
+2. Chấm bài: máy chủ gọi AI, tính điểm, gán nhãn, lưu ở cột `library_items.reading_grade` (di chuyển `sys/0017_cham_bai`); nhân bản giữ kết quả. Màn 1 thêm "Bài cần có", "Từ / cấu trúc cần học", "Soạn và chấm bài"; màn 2 mới (Cách soạn, Xem đánh dấu / Sửa chữ, thẻ Đánh giá / Tư liệu), "Chấm bài", "Điểm cũ", "Chấm theo tiêu chí cũ", "Xem tiêu chí".
+3. Ô đánh giá ở trang mục; Kiểm duyệt "Bài trình duyệt" thành bảng có hai cột mới và khung bên phải; nhắc khi trình duyệt; "Viết lại" và màn so hai bản.
+4. "Thử": soạn, chấm, tạo câu hỏi; bản đang dùng cạnh bản đang sửa.
+- Phần tương tác Reading thêm `genre`, `focus`, `targets` (không đổi `formatVersion` course).
+- Bỏ `ReadingCriteriaSettings.tsx` (thay bằng `DangBaiSettings.tsx`).
+- Đã chạy typecheck, lint, build: đạt. **Chưa chạy test.** Kiểm mới viết, chưa chạy: `src/core/readingGrade.test.ts`, một ca trong `server/test/m12-reading.test.ts`; chưa viết kiểm trình duyệt cho đợt 1–4.
+
+**Test mức 2 (29/11/2026, "test mức 2"):** đơn vị 915/915; máy chủ 175/175; trình duyệt 31/31 (`m12-reading`, `m12-kiem-duyet`, `m12-sua-cai-dat`, `m12-thu-vien`, `m12-thu-vien-the`, `m12-ui-thu-vien`, `m12-audio`, `m12-video`; cổng 4173 / 8887). Sửa hai ca cũ theo hành vi mới: câu lệnh Gen Quiz lấy theo cách viết câu hỏi (`readingKit.test.ts`); danh sách thể loại trả thêm "yếu tố" (`m12-reading.test.ts`, sửa xong chạy lại riêng tệp 6/6). Không sửa mã app. Một lượt đơn vị có 1 ca đỏ chưa ghi được tên; 4 lượt sau đều đạt.
+
+**Kiểm trình duyệt viết thêm (29/11/2026, đạt mức 2):** `e2e/m12-reading-cham.spec.ts`, 6 ca: soạn và chấm, "Viết lại", trang mục và nhắc khi trình duyệt, bảng Kiểm duyệt, Dạng bài (lưu, mặc định theo mục, bản cũ), "Thử". Đường AI, đường điểm và Cài đặt giả ngay ở trình duyệt (không ghi tiêu chí chung của máy chủ thử); quyền và cách lưu điểm vẫn kiểm ở test máy chủ. Chạy mức 2: đơn vị 915/915, máy chủ 175/175, `m12-reading-cham` 6/6 (lượt đầu 1/6 vì ca thiếu bước "Đồng ý gửi", sửa ca, không sửa mã app). Một lượt đơn vị đỏ ở ca đo tốc độ `sync.test.ts` #4 (0,581 so với ngưỡng 0,578 ms), chạy lại đạt.
+
+**Đặc tả đã đọc:** §11.3 (Trình duyệt, Kiểm duyệt), §11.7 toàn bộ Reading (gồm chấm bài, Dạng bài, tiêu chí soạn, tiêu chí chấm và câu hỏi); `DE-XUAT-READING-CHAM-BAI.md`.
+
+**Đối chiếu bản phác** (`Soan`, `Main`, `SoSanh`, `Duyet`, `CaiDat`, 1440 × 900, AI giả, cổng 5273 / 8987). **Còn khác, chờ duyệt:**
+1. Cài đặt vẫn nằm trong khung trang tài khoản (thanh trên, thanh bên, đường dẫn); bản phác vẽ header riêng.
+2. Kiểm duyệt: giữ khung Thư viện (tab, ô tìm, chip loại, lọc tác giả) và nút Duyệt / Xem / Trả lại trên từng hàng; "Tài nguyên mới", "Bị từ chối" và ngăn xem chưa có cột mới (ngăn xem hiện bảng điểm).
+3. Thẻ tiêu chí thêm ô "Tên", ô "Ẩn"; dưới màn có "Phần khóa" (đặc tả).
+4. Bảng điểm thêm hàng "Cần kiểm tra (n)", "Xem tiêu chí" (đặc tả).
+5. Màn 1 khi bấm "Soạn lại từ đầu" có thêm liên kết "Về bản xem trước" / "Về bài đọc".
+
+## Tự quyết (đợt 0.12.83)
+1. Một bản tiêu chí chung cho bốn mục, một danh sách 20 bản; "Lưu" ghi mọi mục đang sửa.
+2. Ngưỡng nhãn và "Cần xem trước" xét các tiêu chí chính (tiêu chí 4 là trung bình), không xét riêng 4a, 4b, 4c. Bảng điểm không hiện dòng gộp của tiêu chí 4 (theo bản phác).
+3. Tiêu chí 1 dùng kết quả soát: máy chủ tự dò số, tên riêng; từ trình duyệt chỉ nhận số câu và loại cảnh báo.
+4. 4c: AI nêu chữ trong câu, mã kiểm chữ đó có trong câu (dùng được cho cả cấu trúc ngữ pháp).
+5. Chấm bản chưa lưu: máy chủ giữ tối đa 4 kết quả chờ, lưu đúng bản đó thì thành kết quả của mục.
+6. "Sửa chữ" của bài đã dùng chuyển sang bước 3.
+7. Bài đã dùng lưu thêm "Trọng tâm" để thanh "Cách soạn" hiện lại.
+8. "Chấm lại" ở màn soạn chạy ngay theo thanh "Cách soạn"; ở trang mục, Kiểm duyệt thì hỏi lại cấp, thể loại.
+
+- 28/11/2026 (phiên 52) · `0.12.83`: chấm bài đọc, Dạng bài, đợt 1–4; typecheck, lint, build đạt; đạt mức 2 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 31/31.
+
+## Đợt 0.12.82: Reading giao diện theo bản phác, đợt 0 (phiên 53, 28/11/2026; SPEC 3.13; test mức 2 đạt)
+
+**Đã code** (`KE-HOACH-DUNG.md`, đợt 0):
+- Khung soạn Reading toàn màn hình cho bốn bước: header ←, tên sửa tại chỗ, bước dạng viên, "Xem khi dạy", "In / PDF", "Chưa lưu", "Hoàn tác", "Làm lại", "Lưu" (nút phụ); khối nổi; dưới 1100 px cột phải xuống dưới.
+- Màn 1: khối Tư liệu (hàng thêm, hàng nguồn thu gọn được) và khối Soạn bài đọc (dải cấp, Thể loại, Trọng tâm, nút chính, Nguồn ở đáy).
+- Màn 6: thanh công cụ ("Màu ▾", đếm ảnh), bài cột giữa, dòng hướng dẫn đáy; ✕ góc trên phải; thanh dời tâm tối có thanh trượt; thẻ từ mới 72 px, nút nhỏ.
+- Màn 7: header, dải chọn "Từ ẩn" / "Cỡ chữ", trang xem trước thu 0,68 (hai trang cạnh nhau khi đủ chỗ), bảng từ kẻ viền, số trang góc phải.
+- Sửa lỗi có sẵn: chạy dev (StrictMode), ảnh vừa chèn không hiện trong ô soạn tới lần vẽ sau (`ReadingRich.tsx`).
+- Sửa `e2e/m12-reading.spec.ts` theo giao diện mới.
+- Test mức 2 (28/11/2026): đơn vị 906/906, máy chủ 174/174, trình duyệt 12/12 (`m12-reading`, `m12-audio`, `m12-video`, `m12-sua-cai-dat`; cổng 4173 / 8887).
+
+**Đặc tả đã đọc:** §1, §8.8, §9, §10.4 (đầu mục), §11.1, §11.7 (cơ chế chung, Audio, Video, toàn bộ Reading).
+
+**Đối chiếu bản phác** (`Soan`, `TrinhBay`, `InPDF`, 1440 × 900; bộ dựng mẫu tự viết, cổng 5273 / 8987). **Còn khác, chờ duyệt:**
+1. Ô soạn vẫn hiện dấu `[x]`, `[[x]]`; bản phác vẽ từ mới xanh gạch chân (đổi thì phải làm lại ô soạn).
+2. Quick menu ảnh nổi đè lên đoạn trên; bản phác chừa chỗ (chừa chỗ thì ảnh nhảy khi chọn).
+3. Không có dòng "N câu còn Nháp không được in": bản đã lưu không bao giờ còn câu Nháp. Đề nghị bỏ khỏi đặc tả.
+4. Thẻ từ thêm "Gen nội dung" (đặc tả) nên hàng nút xuống dòng; thêm "Trong bài: …" khi khác ô Từ.
+5. Màn 1 chưa có "Bài cần có", "Từ / cấu trúc cần học", nút vẫn "Soạn bài đọc" (thuộc đợt 1–2).
+6. Màn 2 chưa làm (đợt 2): khi có bản xem trước hoặc bài đọc, tạm hiện thêm cột giữa.
+7. Khung soạn không có thanh trên của app nên không hiện số phiên bản (xem ở Thư viện).
+
+## Tự quyết (đợt 0.12.82)
+1. "Âm từ", "Âm giải thích", ô ảnh từ và "Màu ▾" mở khung nổi nhỏ chứa các lệnh cũ (nghe, tạo, tải, Thư viện, gỡ).
+2. "Thêm": mọi dòng là link thì lấy từ link, còn lại thành một nguồn "Dán chữ"; "PDF…" mở thẳng hộp chọn tệp.
+3. Chưa có nguồn thì vẫn có ô chữ lớn để gõ; số từ của tư liệu chuyển thành chú thích khi rê vào dòng đếm.
+4. "←" luôn về Thư viện; bỏ đường dẫn tới trang Chi tiết và nút "Đóng" (mô tả, tag vào từ Thư viện).
+5. Nút chính từng bước: "Soạn bài đọc" (có bản xem trước thì "Dùng làm bài đọc"), "Tạo âm", "Gen nội dung cả bảng", "Gen Quiz".
+6. Chưa phóng thì thanh dời tâm ghi "Cuộn chuột để phóng rồi kéo" (SPEC 3.11), đã phóng thì "Kéo ảnh để dời tâm · phóng".
+7. Dải cấp bỏ số từ trong nút (ghi một dòng dưới, theo bản phác); bỏ gợi ý "giữ khổ A4, tỷ lệ 100 %" ở màn in; cỡ pt thành chú thích khi rê.
+
+- 28/11/2026 (phiên 53) · `0.12.82`: đợt 0 giao diện Reading theo bản phác; test mức 2 đạt 1092/1092; gộp `main` cục bộ, chưa đẩy.
+
+## Bản 3.13, sửa đặc tả: giao diện Reading bám bản phác (28/11/2026; người dùng "đồng ý với các tự thêm, nhưng hãy đảm bảo bám sát UI/UX của bản phác thảo"; chưa code)
+
+- 7 chi tiết tự thêm của bản 3.12: **đã duyệt**.
+- Ghi vào `SPEC.md` mục "Reading: giao diện theo bản phác" (7 màn), gồm cả ba phần trước chỉ có ở bản phác (Xem đánh dấu / Sửa chữ, khung soạn toàn màn hình, "Cần xem trước") và các chỗ app đang lệch ở màn 6, 7 (thay tự quyết 2 của `0.12.81`: ✕ về góc trên phải).
+- Chụp bản phác (bản `1795875076-864f`) vào `docs/ban-phac/reading/`. `CLAUDE.md`: thêm nguyên tắc "Bám bản phác". `KE-HOACH-DUNG.md`: thêm đợt 0.
+
+**Chi tiết tự thêm cho phần bản phác không vẽ (chờ xác nhận):**
+1. "Xem khi dạy", "Làm lại" nằm ở header; tên bài sửa tại header.
+2. Cảnh báo soát vào hàng "Cảnh báo soát (n)" trong thẻ Đánh giá, câu liên quan tô ở "Xem đánh dấu".
+3. Bài đã dùng: giữ bố cục màn 2.
+4. Nút nguồn "Đánh giá", "Lấy lại" ở hàng nguồn; nút "Gen nội dung" ở thẻ từ.
+5. Kiểm duyệt: loại khác ghi "–" ở cột mới.
+6. Cài đặt: thẻ khóa đổi tên "Dịch vụ AI" theo bản phác.
+7. Dời tâm: có thanh trượt như bản phác, vẫn cuộn chuột được. Hỏi xóa ảnh giữ kiểu hộp chung (§8.8), không phải khung nhỏ dưới ảnh.
+
+- 28/11/2026 (phiên 52) · tài liệu: đặc tả bản 3.13, giao diện Reading theo bản phác.
+
+## Bản 3.12, sửa đặc tả: chấm điểm bài đọc, Dạng bài (28/11/2026; người dùng "Duyệt cả 7"; chưa code)
+
+Duyệt 7 điểm ở mục 9 `DE-XUAT-READING-CHAM-BAI.md`; cả đề xuất vào `SPEC.md` §11.7 (mục mới "Reading: chấm bài", "Cài đặt › Dạng bài", "tiêu chí chấm và câu hỏi mặc định"), §11.3, §15.
+
+**Chi tiết tự thêm khi ghi đặc tả (chờ xác nhận):**
+1. Nút soạn đổi thành "Soạn và chấm bài"; chọn thể loại thì hiện "Bài cần có" (theo bản phác màn 1).
+2. Tối đa 8 tiêu chí chính (theo bản phác màn 5); tiêu chí 1 không ẩn được vì nhãn dựa vào nó.
+3. "Điểm cũ" khi đổi chữ bài, cấp, thể loại, từ cần học; đổi định dạng, ảnh, âm, quiz thì không.
+4. Nhân bản mục giữ kết quả chấm.
+5. Giáo viên, người duyệt xem tiêu chí qua liên kết "Xem tiêu chí" trong kết quả chấm.
+6. Bản mới của "Viết lại" được soát và chấm rồi mới đặt cạnh bản đang có.
+7. Nút "Đánh giá" cấp của nguồn (đã có) giữ nguyên tên, dù gần với "ô đánh giá".
+
+**Chưa đưa vào đặc tả** (chỉ có ở bản phác): chế độ "Xem đánh dấu / Sửa chữ" tô câu ngay trong bản xem trước; khung màn soạn riêng toàn màn hình; dòng "Cần xem trước" ở Kiểm duyệt.
+
+- 28/11/2026 (phiên 52) · tài liệu: đặc tả bản 3.12, chấm điểm bài đọc.
+
+## Đối chiếu bản phác Reading với app `0.12.81` (28/11/2026; người dùng yêu cầu; chưa code)
+
+Bản phác `CbdMm4EVyR7v2YPirRhMgc`, 7 màn. Màn 6 (ảnh), 7 (in): đã code, lệch chi tiết trình bày. Màn 2–5 (đánh giá, so hai bản, điểm ở Kiểm duyệt, Dạng bài) và phần chấm ở màn 1 (ô "Từ / cấu trúc cần học", "Soạn và chấm bài", gợi ý "Bài cần có"): **chưa code**, thuộc `DE-XUAT-READING-CHAM-BAI.md` đang chờ duyệt, chưa vào `SPEC.md`.
+
+- 28/11/2026 (phiên 52) · đối chiếu bản phác Reading với app; chưa code.
+
 ## Đọc đặc tả tiết kiệm token (28/11/2026; người dùng duyệt; chỉ tài liệu)
 
 - `SPEC.md` §11.7: 18 dòng chữ đậm đổi thành tiêu đề `####`; chữ giữ nguyên, bản đặc tả không đổi (3.11). Mục con dài nhất còn khoảng 3.800 ký tự (cả §11.7 khoảng 31.000).

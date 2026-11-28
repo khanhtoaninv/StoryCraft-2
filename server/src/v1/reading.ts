@@ -19,12 +19,33 @@ import {
   type QuizRole,
 } from '../../../src/core/readingAi';
 import {
+  checkByCode,
+  COMPOSE_LEVELS,
   composePrompt,
+  ISSUE_KINDS,
+  ISSUE_NAME,
   readCompose,
   readReview,
   reviewPrompt,
+  type IssueKind,
+  type SourceText,
 } from '../../../src/core/readingCompose';
 import {
+  criteriaMark,
+  feedbackOf,
+  gradePrompt,
+  isOld,
+  NOTE_MAX,
+  readGrade,
+  sameAsk,
+  targetList,
+  textMark,
+  type GradeAsk,
+} from '../../../src/core/readingGrade';
+import {
+  blockText,
+  checkReading,
+  hasBody,
   keyOf,
   MATERIAL_TOTAL,
   readingFiles,
@@ -35,6 +56,7 @@ import {
 } from '../../../src/core/readingKit';
 import { PAGE_MAX_BYTES, PDF_MAX_BYTES, sameWords } from '../../../src/core/readingSources';
 import { STT_MAX_BYTES } from '../../../src/core/stt';
+import { can } from '../can';
 import { randomHex } from '../secret';
 import { askJson, drawImage, speak, transcribeBytes } from './aiService';
 import type { Ctx, Handler } from './api';
@@ -42,6 +64,8 @@ import { editItem } from './audio';
 import { fail, str } from './http';
 import { itemOf, type ItemRow } from './library';
 import { serveBlob } from './libItems';
+import { owns } from './libShare';
+import { keepGrade, readGrades, viewOf } from './readingGrades';
 import { composeAsk, criteriaOf, sourcesOf } from './readingSettings';
 import { decodePage, fetchPublic } from './webFetch';
 
@@ -62,7 +86,141 @@ function base64(bytes: Uint8Array): string {
   return btoa(out);
 }
 
+/** Mục Reading người gọi xem được. */
+async function readingItem(c: Ctx): Promise<ItemRow> {
+  const row = await itemOf(c, c.params.iid);
+  if (row.kind !== 'reading') throw fail(400, 'kind', 'Mục này không phải Reading.');
+  return row;
+}
+
+/** Tư liệu để chấm: bài không có tư liệu vẫn chấm được. */
+function materialsOf(v: unknown): SourceText[] {
+  const list = (Array.isArray(v) ? v : []).filter((x) =>
+    String((x as SourceText | null)?.text ?? '').trim(),
+  );
+  return list.length ? sourcesOf(list) : [];
+}
+
 export const READING_H: Record<string, Handler> = {
+  /** Kết quả chấm của mục (giáo viên, người duyệt; học sinh không có đường này). */
+  async libReadingGrades(c) {
+    const row = await readingItem(c);
+    const criteria = await criteriaOf(c.env);
+    const data = readReading(row.interactive);
+    const all = readGrades(row.reading_grade);
+    return {
+      /** Cấp, thể loại đang ghi cùng bài (điền sẵn hộp "Chấm bài"). */
+      plan: {
+        level: data.bodyLevel ?? all.current?.level,
+        genre: data.genre ?? all.current?.genre,
+        targets: data.targets ?? all.current?.targets,
+      },
+      current: all.current ? viewOf(all.current, criteria, data) : null,
+      // Kết quả của bản chưa lưu chỉ người quản mục cần.
+      pending: (await owns(c, row)) ? all.pending.map((g) => viewOf(g, criteria, data)) : [],
+    };
+  },
+
+  /**
+   * Chấm bài. Có `blocks`: bản đang soạn (người sửa được mục); không có: bản đã lưu (chủ mục, Học vụ, Admin).
+   * Máy chủ tự tính điểm, gán nhãn và lưu.
+   */
+  async libReadingGrade(c) {
+    const draft = c.body.blocks !== undefined;
+    const row = draft ? await editReading(c) : await readingItem(c);
+    if (!draft && !(await owns(c, row)) && !can(c.principal!, 'library.manage'))
+      throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+    const saved = readReading(row.interactive);
+    let blocks = saved.blocks;
+    if (draft) {
+      const made = checkReading({ v: 3, blocks: c.body.blocks });
+      if (!made.ok) throw fail(422, 'invalid', made.error);
+      blocks = made.value.blocks;
+    }
+    if (!hasBody(blocks)) throw fail(400, 'text', 'Chưa có bài đọc để chấm.');
+    const criteria = await criteriaOf(c.env);
+    const level = str(c.body.level, 10);
+    const index = (COMPOSE_LEVELS as readonly string[]).indexOf(level);
+    if (index < 0) throw fail(400, 'level', 'Chọn cấp của bài.');
+    const genre = str(c.body.genre, 40);
+    if (!criteria.genres.some((g) => g.id === genre && !g.hidden))
+      throw fail(400, 'genre', 'Chọn thể loại của bài.');
+    const sources = materialsOf(draft ? c.body.sources : saved.materials);
+    // Cảnh báo cho tiêu chí 1: phần máy chủ tự đo, cộng loại cảnh báo của lượt soát (không nhận chữ tự do).
+    const text = blocks.map(blockText).join('\n');
+    const measured = sources.length
+      ? checkByCode(text, sources, criteria.levels[index]).unknown.map(
+          (u) => `sentence ${u.sentence}: "${u.token}" is not in the sources`,
+        )
+      : [];
+    const noted = (Array.isArray(c.body.warnings) ? c.body.warnings : [])
+      .slice(0, 60)
+      .flatMap((x: unknown) => {
+        const o = (x ?? {}) as { sentence?: unknown; kind?: unknown };
+        return Number.isInteger(o.sentence) && (ISSUE_KINDS as readonly unknown[]).includes(o.kind)
+          ? [`sentence ${o.sentence as number}: ${ISSUE_NAME[o.kind as IssueKind]}`]
+          : [];
+      });
+    const ask: GradeAsk = {
+      blocks,
+      level,
+      genre,
+      targets: targetList(c.body.targets),
+      sources,
+      warnings: [...measured, ...noted].slice(0, 60),
+    };
+    const all = readGrades(row.reading_grade);
+    const mark = criteriaMark(criteria, level, genre);
+    const had = [all.current, ...all.pending].some(
+      (g) =>
+        !!g &&
+        g.mark === mark &&
+        sameAsk(g, { blocks, bodyLevel: level, genre, targets: ask.targets }),
+    );
+    if (had) throw fail(409, 'same', 'Bài chưa đổi nên không chấm lại.');
+    const grade = readGrade(await askJson(c, gradePrompt(ask, criteria)), ask, criteria, {
+      at: Date.now(),
+      by: c.user!.name,
+    });
+    if (!grade) throw empty();
+    await keepGrade(c, row.id, grade);
+    return { grade: viewOf(grade, criteria, saved) };
+  },
+
+  /** "Viết lại": soạn bản mới theo nhận xét của kết quả chấm bản đang có; không tự lưu. */
+  async libReadingRewrite(c) {
+    const row = await editReading(c);
+    const made = checkReading({ v: 3, blocks: c.body.blocks });
+    if (!made.ok) throw fail(422, 'invalid', made.error);
+    const { blocks } = made.value;
+    const criteria = await criteriaOf(c.env);
+    const ask = composeAsk(c.body, criteria);
+    const all = readGrades(row.reading_grade);
+    const subject = { blocks, bodyLevel: ask.level, genre: ask.genre, targets: ask.targets };
+    const grade = [...all.pending, all.current].find(
+      (g) => !!g && g.text === textMark(blocks) && !isOld(g, subject),
+    );
+    if (!grade) throw fail(409, 'nograde', 'Chấm bài đang có trước khi viết lại.');
+    const current = blocks
+      .map((b) => `${b.h ? `${'#'.repeat(b.h)} ` : ''}${blockText(b)}`)
+      .join('\n');
+    const out = readCompose(
+      await askJson(
+        c,
+        composePrompt(ask, criteria, {
+          text: stripReading(current),
+          feedback: feedbackOf(grade),
+          note: str(c.body.note, NOTE_MAX)
+            .replace(/[\r\n]+/g, ' ')
+            .trim(),
+        }),
+        criteria.model,
+      ),
+    );
+    if (!out.text) throw empty();
+    return out;
+  },
+
   /** Một tệp của bài Reading (âm, ảnh, âm từ mới), theo quyền đọc mục. */
   async libReadingFile(c) {
     const row = await itemOf(c, c.params.iid);
@@ -266,12 +424,17 @@ export const READING_H: Record<string, Handler> = {
           .map((x: unknown) => str(x, 300))
           .filter(Boolean)
       : [];
+    const criteria = await criteriaOf(c.env);
+    const cefr = str(c.body.cefr, 10);
     const prompt = readingQuizPrompt(sentences, {
       count,
       level,
       type,
       avoid,
       role: role || undefined,
+      rules: criteria.question,
+      cefr: (COMPOSE_LEVELS as readonly string[]).includes(cefr) ? cefr : undefined,
+      genre: criteria.genres.find((g) => g.id === c.body.genre),
     });
     const questions = readQuiz(await askJson(c, prompt), {
       keys: sentences.map(keyOf),

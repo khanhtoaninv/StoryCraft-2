@@ -158,6 +158,15 @@ Nguyên tắc cho mọi mốc:
 
 Sau đợt 5 thử khoảng 10 tư liệu thật, người dùng chấm rồi chỉnh tiêu chí mặc định. Test tự động dùng dịch vụ giả, không đo chất lượng bài AI viết.
 
+**Thêm vào mốc 12 (28/11/2026, người dùng duyệt; SPEC 3.12, 3.13; đợt 0 ở `0.12.82`, đợt 1–4 ở `0.12.83` đạt mức 2): chấm điểm bài đọc, Dạng bài, giao diện theo bản phác** (SPEC §11.7; chia đợt theo `DE-XUAT-READING-CHAM-BAI.md` mục 10, đặc tả thắng khi lệch). Năm đợt, **mỗi đợt có giao diện phải khớp bản phác** (SPEC "Reading: giao diện theo bản phác", bản 3.13): chụp từng màn của đợt ở 1440 × 900, đặt cạnh bản phác, sửa hết chỗ lệch ngoài các mục đặc tả cho phép, báo lại kèm ảnh. Xong khi:
+0. **Khung và màn đã có (bản 3.13):** khung màn soạn toàn màn hình cho bốn bước; màn 1 phần tư liệu, màn 6, màn 7 đúng bản phác; không mất chức năng đang có.
+1. **Cài đặt › Dạng bài** (màn 5): chỉ Admin; bốn mục sửa, lưu, "Dùng lại bản này" được; "Tiêu chí mặc định" chỉ đổi mục đang mở; tiêu chí đã lưu từ trước không mất; Gen Quiz theo cách viết câu hỏi và có đủ câu về thể loại; quiz Audio, Video không đổi.
+2. **Chấm và ô đánh giá** (màn 1, 2): máy chủ tính điểm, nhãn đúng bảng; trình duyệt không ghi được; "Soạn và chấm bài", "Chấm bài", "Điểm cũ", "Chấm theo tiêu chí cũ"; ô "Từ / cấu trúc cần học"; học sinh và khung dạy không thấy.
+3. **Trang mục, Kiểm duyệt, Viết lại** (màn 3, 4): ô đánh giá ở hai nơi; gửi duyệt nhắc mà không chặn; hai bản đặt cạnh nhau, chỉ thay khi giáo viên chọn.
+4. **Thử:** thử chấm, thử câu hỏi, hai bản cạnh nhau, không ghi vào bài.
+
+Test tự động dùng dịch vụ giả, không đo độ đúng của điểm AI; sau khi code nên chấm tay khoảng 10 bài để chỉnh thang.
+
 **Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.11; code ở `0.12.81`, đạt mức 2): ảnh trong bài đọc, in / PDF** (SPEC §11.7; chi tiết `KE-HOACH-READING-ANH-IN.md`, đặc tả thắng khi lệch). Năm đợt, xong khi:
 1. **Khung ảnh chung, khi dạy:** bài cũ mở ra ảnh giữ bề rộng, có bo, viền; tự cuộn không giật; phóng to thấy ảnh gốc; chuyển dữ liệu bài đọc cũ không mất phần nào.
 2. **Ảnh trong ô soạn:** gõ, xóa, tách, gộp đoạn quanh ảnh không mất, không nhảy sai ảnh; quick menu, chú thích, xóa, Hoàn tác đúng; Lưu mở lại giữ nguyên.

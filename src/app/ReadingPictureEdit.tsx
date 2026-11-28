@@ -10,7 +10,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { CENTER_CROP, imageFraming, type ImageCrop } from '../core/audioKit';
+import { CENTER_CROP, CROP_ZOOM_MAX, imageFraming, type ImageCrop } from '../core/audioKit';
 import {
   CAPTION_MAX,
   HANDLES,
@@ -319,7 +319,7 @@ export function ReadingPictureEdit({
             ✕
           </button>
         )}
-        {active && (
+        {active && !cropping && (
           <div
             ref={menu}
             className="rd-quick"
@@ -327,82 +327,95 @@ export function ReadingPictureEdit({
             aria-label="Chỉnh ảnh"
             data-testid="reading-picture-menu"
           >
-            {cropping ? (
-              <>
-                <span className="rd-quick__hint">Cuộn chuột để phóng rồi kéo</span>
-                <button
-                  type="button"
-                  className="rd-quick__btn"
-                  disabled={!picture.crop}
-                  data-testid="reading-crop-reset"
-                  onClick={() => actions.patch(id, { crop: undefined }, true)}
-                >
-                  Đặt lại
-                </button>
-                <button
-                  type="button"
-                  className="rd-quick__btn"
-                  data-testid="reading-crop-done"
-                  onClick={() => {
-                    setMode('pick');
-                    frame.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  Xong
-                </button>
-              </>
-            ) : (
-              <>
-                <span className="rd-quick__ratio">
-                  <button
-                    type="button"
-                    className="rd-quick__btn"
-                    aria-haspopup="menu"
-                    aria-expanded={ratios}
-                    data-testid="reading-picture-ratio"
-                    onClick={() => setRatios((v) => !v)}
-                  >
-                    Tỷ lệ: {ratioName(shown.ratio)} ▾
-                  </button>
-                  {ratios && (
-                    <span className="rd-quick__list" role="menu" aria-label="Tỷ lệ">
-                      {PICTURE_RATIOS.map((r) => (
-                        <button
-                          key={r.name}
-                          type="button"
-                          className="rd-quick__item"
-                          role="menuitemradio"
-                          aria-checked={ratioName(shown.ratio) === r.name}
-                          onClick={() => {
-                            setRatios(false);
-                            actions.patch(id, { ratio: r.ratio }, true);
-                          }}
-                        >
-                          {r.name}
-                        </button>
-                      ))}
-                    </span>
-                  )}
+            <span className="rd-quick__ratio">
+              <button
+                type="button"
+                className="rd-quick__btn"
+                aria-haspopup="menu"
+                aria-expanded={ratios}
+                data-testid="reading-picture-ratio"
+                onClick={() => setRatios((v) => !v)}
+              >
+                Tỷ lệ: <b>{ratioName(shown.ratio)}</b> ▾
+              </button>
+              {ratios && (
+                <span className="rd-quick__list" role="menu" aria-label="Tỷ lệ">
+                  {PICTURE_RATIOS.map((r) => (
+                    <button
+                      key={r.name}
+                      type="button"
+                      className="rd-quick__item"
+                      role="menuitemradio"
+                      aria-checked={ratioName(shown.ratio) === r.name}
+                      onClick={() => {
+                        setRatios(false);
+                        actions.patch(id, { ratio: r.ratio }, true);
+                      }}
+                    >
+                      {r.name}
+                    </button>
+                  ))}
                 </span>
-                <span className="rd-quick__line" />
-                {PICTURE_PRESETS.map((s) => (
-                  <button
-                    key={s.name}
-                    type="button"
-                    className="rd-quick__btn"
-                    aria-pressed={shown.width === s.width}
-                    title={`Rộng ${s.width} % cột chữ`}
-                    data-testid={`reading-picture-size-${s.name}`}
-                    onClick={() => actions.patch(id, { width: s.width }, true)}
-                  >
-                    {s.name}
-                  </button>
-                ))}
-              </>
-            )}
+              )}
+            </span>
+            <span className="rd-quick__line" />
+            {PICTURE_PRESETS.map((s) => (
+              <button
+                key={s.name}
+                type="button"
+                className="rd-quick__btn"
+                aria-pressed={shown.width === s.width}
+                title={`Rộng ${s.width} % cột chữ`}
+                data-testid={`reading-picture-size-${s.name}`}
+                onClick={() => actions.patch(id, { width: s.width }, true)}
+              >
+                {s.name}
+              </button>
+            ))}
           </div>
         )}
       </div>
+      {cropping && (
+        <div className="rd-crop" role="toolbar" aria-label="Dời tâm ảnh">
+          <span>
+            {crop.zoom > 1 ? 'Kéo ảnh để dời tâm · phóng' : 'Cuộn chuột để phóng rồi kéo'}
+          </span>
+          <input
+            type="range"
+            min={100}
+            max={CROP_ZOOM_MAX * 100}
+            value={Math.round(crop.zoom * 100)}
+            aria-label="Phóng ảnh"
+            data-testid="reading-crop-zoom"
+            onChange={(e) =>
+              actions.patch(id, {
+                crop: cleanCrop({ ...crop, zoom: Number(e.target.value) / 100 }),
+              })
+            }
+          />
+          <span className="rd-num">{Math.round(crop.zoom * 100)} %</span>
+          <button
+            type="button"
+            className="rd-crop__reset"
+            disabled={!picture.crop}
+            data-testid="reading-crop-reset"
+            onClick={() => actions.patch(id, { crop: undefined }, true)}
+          >
+            Đặt lại
+          </button>
+          <button
+            type="button"
+            className="rd-crop__done"
+            data-testid="reading-crop-done"
+            onClick={() => {
+              setMode('pick');
+              frame.current?.focus({ preventScroll: true });
+            }}
+          >
+            Xong (Esc)
+          </button>
+        </div>
+      )}
       <input
         className="rd-fig__caption"
         aria-label={`Chú thích ảnh ${n}`}

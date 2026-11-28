@@ -3,6 +3,7 @@
 // `readingCompose.ts`. Hàm thuần, dùng ở máy chủ.
 import { filterSuggestions, OPTION_COUNT, type QuestionType, type SuggestLevel } from './audioKit';
 import { LEVELS, type Level, type ReadingQuestion } from './readingKit';
+import { DEFAULT_QUESTION, genreQuota, type QuestionRules } from './readingRubric';
 
 export interface Prompt {
   name: string;
@@ -132,17 +133,11 @@ export const ROLE_NAME: Record<QuizRole, string> = {
 export const roleOf = (i: number, n: number): QuizRole =>
   i === 0 ? 'overview' : i === n - 1 ? 'critical' : 'detail';
 
-const LEVEL_PROMPT: Record<SuggestLevel, string> = {
-  easy: 'easy: the answer is stated directly in the text',
-  medium: 'medium: the reader has to understand a detail or paraphrase',
-  hard: 'hard: the reader has to infer or connect two parts of the text',
-};
-const ROLE_PROMPT: Record<QuizRole, string> = {
-  overview: 'an overview question about the main idea of the whole text',
-  detail: 'a detail question about one idea of the text',
-  critical:
-    'a hard critical-thinking question: the reader has to judge, infer or evaluate, based on the text',
-};
+/** Thể loại của bài, để quiz có câu hỏi về đặc trưng thể loại. */
+export interface QuizGenre {
+  name: string;
+  hints: string;
+}
 
 export function readingQuizPrompt(
   sentences: string[],
@@ -153,20 +148,33 @@ export function readingQuizPrompt(
     avoid: string[];
     /** Tạo lại một câu: vai của câu đó. */
     role?: QuizRole;
+    /** Cách viết câu hỏi đang dùng (Cài đặt › Dạng bài). */
+    rules?: QuestionRules;
+    /** Cấp và thể loại của bài. */
+    cefr?: string;
+    genre?: QuizGenre;
   },
 ): Prompt {
-  const { count, level, type, avoid, role } = opts;
+  const { count, level, type, avoid, role, cefr, genre } = opts;
+  const q = opts.rules ?? DEFAULT_QUESTION;
+  const roleText: Record<QuizRole, string> = {
+    overview: `an overview question (${q.roles.overview})`,
+    detail: `a detail question (${q.roles.detail})`,
+    critical: `a critical-thinking question (${q.roles.critical})`,
+  };
+  const quota = genre?.hints ? genreQuota(count) : 0;
   const plan = role
-    ? [`Write 1 question: ${ROLE_PROMPT[role]}.`]
+    ? [`Write 1 question: ${roleText[role]}.`]
     : [
         `Write ${count} questions in this order.`,
-        `Question 1 is ${ROLE_PROMPT.overview}.`,
-        ...(count > 2
+        `Question 1 is ${roleText.overview}.`,
+        ...(count > 2 ? [`Questions 2 to ${count - 1} are each ${roleText.detail}.`] : []),
+        ...(count > 1 ? [`Question ${count} is ${roleText.critical}; it is always hard.`] : []),
+        ...(quota
           ? [
-              `Questions 2 to ${count - 1} are detail questions that follow the order of ideas in the text.`,
+              `At least ${quota} of the questions must be about the features of the genre "${genre!.name}": ${genre!.hints}`,
             ]
           : []),
-        ...(count > 1 ? [`Question ${count} is ${ROLE_PROMPT.critical}; it is always hard.`] : []),
       ];
   return {
     name: 'quiz',
@@ -193,10 +201,13 @@ export function readingQuizPrompt(
         : `Each question has exactly ${OPTION_COUNT} different options and exactly one correct option. Vary the position of the correct option.`,
       'Base every question on the text only.',
       DATA,
-    ].join(' '),
+      'Question writing rules set by the school:',
+      q.rules,
+    ].join('\n'),
     user: [
       ...plan,
-      `General difficulty: ${LEVEL_PROMPT[level]}.`,
+      `General difficulty: ${level}: ${q.difficulty[level]}.`,
+      ...(cefr ? [`The text is written for ${cefr} (CEFR) learners.`] : []),
       ...(avoid.length
         ? ['Do not repeat these existing questions:', ...avoid.map((q) => `- ${q}`)]
         : []),

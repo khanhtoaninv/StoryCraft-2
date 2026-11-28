@@ -1,33 +1,56 @@
-/* In, tải PDF bài đọc: màn xem trước và bản in. Mọi quy tắc gắn với `.rp` nên chỉ áp ở màn này. */
 .rp {
   position: fixed;
   inset: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 308px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--ui-gap);
   padding: var(--ui-gap);
   background: var(--ui-bg);
   color: var(--ui-text);
 }
+.rp-head,
 .rp-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-3);
-  padding: var(--ui-space-4);
-  overflow: auto;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
 }
-.rp-side :is(h2, p) {
+.rp-head {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-topH);
+  padding: var(--ui-space-2) 14px;
+}
+.rp-head h1 {
+  margin: 0;
+  font-size: var(--ui-size-md);
+}
+.rp-head__back {
+  width: var(--ui-rowH);
+  padding: 0;
+}
+.rp-head__grow {
+  flex: 1;
+}
+.rp-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: 14px;
+  overflow: auto;
+}
+.rp-side p {
   margin: 0;
 }
-.rp-side h2 {
-  font-size: 16px;
-}
-.rp-side .ui-btn--primary {
-  flex: none;
+.rp-side__foot {
+  margin-top: auto !important;
+  padding-top: var(--ui-space-3);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
 }
 .rp-group {
   display: flex;
@@ -39,10 +62,16 @@
 }
 .rp-group legend {
   margin-bottom: var(--ui-space-1);
-  padding: 0;
+  padding: 10px 0 0;
   color: var(--ui-textMuted);
   font-size: var(--ui-size-xs);
   font-weight: 500;
+}
+.rp-group legend.rp-group__title {
+  padding-top: 0;
+  color: var(--ui-text);
+  font-size: var(--ui-size-md);
+  font-weight: 600;
 }
 .rp-group:disabled,
 .rp-check:has(:disabled) {
@@ -51,27 +80,74 @@
 .rp-check {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  min-height: 28px;
+  gap: 10px;
+  min-height: var(--ui-rowH);
   cursor: pointer;
 }
 .rp-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
   accent-color: var(--ui-primary);
 }
-.rp-pages {
+.rp-seg {
   display: flex;
-  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--ui-surfaceAlt);
+}
+.rp-seg__item {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: var(--ui-ctlH);
+  border-radius: 9px;
+  cursor: pointer;
+}
+/* Nút tròn ẩn nhưng vẫn nhận bàn phím và cả vùng bấm. */
+.rp-seg__item input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.rp-seg__item:has(:checked) {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-weight: 600;
+}
+.rp-seg__item:has(:focus-visible) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.rp-pages {
+  --rp-scale: 0.68;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
   gap: var(--ui-space-4);
   padding: var(--ui-space-4);
   overflow: auto;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-border);
+}
+/* Chỗ của một trang sau khi thu nhỏ. */
+.rp-sheet {
+  flex: none;
+  width: calc(210mm * var(--rp-scale));
+  height: calc(297mm * var(--rp-scale));
 }
 .rp-page {
   position: relative;
-  flex: none;
   box-sizing: border-box;
   width: 210mm;
   height: 297mm;
-  margin: 0 auto;
+  transform: scale(var(--rp-scale));
+  transform-origin: top left;
   padding: 14mm 16mm;
   overflow: hidden;
   box-shadow: var(--ui-shadowPop);
@@ -87,11 +163,10 @@
 }
 .rp-num {
   position: absolute;
-  right: 0;
+  right: 16mm;
   bottom: 5mm;
-  left: 0;
   font-size: 9pt;
-  text-align: center;
+  text-align: right;
 }
 .rp-measure {
   position: absolute;
@@ -103,7 +178,8 @@
   display: flow-root;
   padding-bottom: 0.7em;
 }
-.rp-item--cut {
+.rp-item--cut,
+.rp-item--row {
   padding-bottom: 0;
 }
 .rp-item :is(h1, h2, h3, h4, p, ol, figure) {
@@ -136,7 +212,8 @@
 .rp-name span {
   flex: 1;
   padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--ui-ink);
+  border-bottom: 1px dotted var(--ui-ink);
+  font-size: 0.85em;
 }
 .rp-name .rp-name__wide {
   flex: 3;
@@ -152,30 +229,44 @@
 }
 .rp-source {
   font-size: 0.8em;
+  opacity: 0.75;
 }
 .rp-section {
-  padding-bottom: 0.2em;
-  border-bottom: 1px solid var(--ui-ink);
-  font-size: 1.2em;
+  font-size: 1.15em;
 }
 .rp-note {
   font-style: italic;
 }
+/* Bảng từ mới kẻ viền. */
 .rp-vocab {
+  --rp-rule: 1px solid color-mix(in srgb, var(--ui-ink) 40%, var(--ui-paper));
   display: grid;
   grid-template-columns: 26% 22% minmax(0, 1fr);
-  gap: 0.8em;
+  border: var(--rp-rule);
+  font-size: 0.92em;
   overflow-wrap: anywhere;
 }
+.rp-vocab > * {
+  padding: 0.3em 0.6em;
+}
+.rp-vocab > * + * {
+  border-left: var(--rp-rule);
+}
+.rp-item--row + .rp-item .rp-vocab {
+  border-top: 0;
+}
+.rp-question p {
+  font-weight: 700;
+}
 .rp-question ol {
-  padding: 0 0 0 1.4em;
+  padding: 0;
   list-style: none;
 }
 
 @media (max-width: 800px) {
   .rp {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
   .rp-side {
     max-height: 45vh;
@@ -202,6 +293,7 @@
     padding: 0;
     background: var(--ui-paper);
   }
+  .rp-head,
   .rp-side,
   .rp-measure {
     display: none;
@@ -210,8 +302,14 @@
     display: block;
     padding: 0;
     overflow: visible;
+    background: none;
+  }
+  .rp-sheet {
+    width: auto;
+    height: auto;
   }
   .rp-page {
+    transform: none;
     /* Thấp hơn khổ giấy một chút để làm tròn không đẻ ra trang trắng. */
     height: 296.5mm;
     margin: 0;
@@ -220,7 +318,7 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .rp-page:last-child {
+  .rp-sheet:last-child > .rp-page {
     break-after: auto;
   }
 }

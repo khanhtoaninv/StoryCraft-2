@@ -178,7 +178,7 @@ describe('âm và AI', () => {
       type: 'one',
       avoid: [],
     });
-    expect(p.user).toContain('Question 5 is a hard critical-thinking');
+    expect(p.user).toMatch(/Question 5 is a critical-thinking question .*it is always hard/);
     const q = readQuiz(
       {
         questions: [

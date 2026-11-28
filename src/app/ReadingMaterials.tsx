@@ -1,6 +1,7 @@
-// Tư liệu của Reading (SPEC §11.7, bước 1): tối đa 5 nguồn (chỉ một thì hiện như một ô chữ), "Thêm nguồn" từ chữ dán,
-// link báo, một trang PDF, bản chép lời video hoặc link tệp âm / video. Nguồn lỗi hiện lý do và ô dán tay.
-import { useRef, useState } from 'react';
+// Tư liệu của Reading (SPEC §11.7, bước 1): tối đa 5 nguồn, mỗi nguồn một hàng thu gọn được. Hàng thêm nhận chữ
+// dán, link báo, link tệp âm / video; "PDF…" lấy một trang, "Bản chép lời video…" mở ô dán. Nguồn lỗi hiện lý do và
+// ô dán tay.
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { newId } from '../core/ids';
 import {
   countWords,
@@ -18,13 +19,8 @@ import { guard } from './resourceActions';
 import type { ReadingStep } from './readingDraft';
 import { articleFrom, openPdf, type PdfFile } from './readingExtract';
 
-type Mode = 'paste' | 'link' | 'pdf' | 'video';
-const MODES: [Mode, string][] = [
-  ['paste', 'Dán chữ'],
-  ['link', 'Link'],
-  ['pdf', 'PDF'],
-  ['video', 'Bản chép lời video'],
-];
+/** Số có dấu cách hàng nghìn: "7 190". */
+const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 interface Failed {
   url: string;
   why: string;
@@ -47,17 +43,25 @@ export function ReadingMaterials({
   setDraft,
   service,
   ready,
+  off,
+  setOff,
   onUse,
-}: ReadingStep & { onUse: (m: Material) => void }) {
+}: ReadingStep & {
+  /** Nguồn bỏ chọn khi soạn. */
+  off: string[];
+  setOff: Dispatch<SetStateAction<string[]>>;
+  onUse: (m: Material) => void;
+}) {
   const { busy, setBusy, call, cancel } = service;
   const idle = busy === null;
   const list = draft.materials;
   const total = materialsLength(list);
   const over = total - MATERIAL_TOTAL;
-  const single = list.length <= 1;
-  const [shown, setShown] = useState<string[]>([]);
-  const [adding, setAdding] = useState(false);
-  const [mode, setMode] = useState<Mode>('link');
+  /** Hàng nguồn người dùng đã mở / thu; chưa bấm thì mở nguồn đầu. */
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  /** Ô phụ đang mở dưới hàng thêm. */
+  const [panel, setPanel] = useState<'pdf' | 'video' | null>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const [links, setLinks] = useState('');
   const [failed, setFailed] = useState<Failed[]>([]);
   const [video, setVideo] = useState({ url: '', text: '' });
@@ -75,7 +79,7 @@ export function ReadingMaterials({
     setDraft((d) =>
       d.materials.length >= MATERIALS_MAX ? d : { ...d, materials: [...d.materials, made] },
     );
-    setShown((s) => [...s, made.id]);
+    setToggled((s) => ({ ...s, [made.id]: true }));
     return made;
   };
   const patch = (mid: string, v: Partial<Material>) =>
@@ -154,10 +158,10 @@ export function ReadingMaterials({
       setFailed(bad);
       setLinks('');
       if (tube) {
-        setMode('video');
+        setPanel('video');
         setVideo({ url: tube, text: '' });
         toast('Link YouTube: dán bản chép lời của video vào ô bên dưới.', 'warn');
-      } else if (!bad.length) setAdding(false);
+      }
     };
     // Chỉ chép lời tệp âm mới gửi ra dịch vụ ngoài nên mới cần hỏi trước.
     if (work.some((u) => linkKind(u) === 'media')) {
@@ -175,6 +179,15 @@ export function ReadingMaterials({
           setBusy(null);
         }
       });
+  };
+  /** "Thêm": toàn link thì lấy từ link, còn lại là một nguồn chữ dán. */
+  const addTyped = () => {
+    const text = links.trim();
+    if (!text) return;
+    if (linkLines(text).every((x) => /^https?:\/\/\S+$/i.test(x))) return fetchLinks();
+    if (!room()) return full();
+    add({ type: 'paste', name: 'Dán chữ', text });
+    setLinks('');
   };
   const halt = () => {
     stop.current?.abort();
@@ -209,6 +222,7 @@ export function ReadingMaterials({
     void guard(async () => {
       if (f.size > PDF_MAX_BYTES) throw new Error('Tệp PDF tối đa 20 MB.');
       setPdf({ name: f.name, file: await openPdf(f), page: '1' });
+      setPanel('pdf');
     });
   const takePage = () => {
     if (!pdf) return;
@@ -228,7 +242,7 @@ export function ReadingMaterials({
           text: r.text,
           cite: `${pdf.name.replace(/\.pdf$/i, '')}, p. ${n}`,
         });
-        setAdding(false);
+        setPanel(null);
       },
     );
   };
@@ -245,7 +259,7 @@ export function ReadingMaterials({
       ...(url ? { cite: `Video: ${url}` } : {}),
     });
     setVideo({ url: '', text: '' });
-    setAdding(false);
+    setPanel(null);
   };
   const punctuate = (m: Material) => {
     setProgress('Đang chia câu, đoạn…');
@@ -262,79 +276,114 @@ export function ReadingMaterials({
       (r) => patch(m.id, { level: r.level }),
     );
 
-  const tools = (m: Material) => (
-    <>
-      {m.level && (
-        <span className="rd-level" data-testid="reading-level">
-          {m.level} · ước lượng
+  const isOpen = (m: Material, i: number) => toggled[m.id] ?? i === 0;
+  /** Hàng của một nguồn: ô chọn dùng, tên, loại, số ký tự, cảnh báo, các nút. */
+  const row = (m: Material, i: number) => {
+    const open = isOpen(m, i);
+    // Tên nguồn PDF kèm ", trang N": trên hàng ghi số trang cạnh loại.
+    const page = m.type === 'pdf' ? /^(.*), trang (\d+)$/.exec(m.name) : null;
+    return (
+      <div className="rd-src">
+        <input
+          type="checkbox"
+          checked={!off.includes(m.id)}
+          aria-label={`Dùng nguồn ${i + 1} để soạn`}
+          data-testid="reading-pick-source"
+          onChange={(e) =>
+            setOff((v) => (e.target.checked ? v.filter((x) => x !== m.id) : [...v, m.id]))
+          }
+        />
+        <b className="rd-src__name">
+          {i + 1}. {page ? page[1] : m.name}
+        </b>
+        <span className="acc-muted rd-num">
+          {MATERIAL_NAME[m.type]}
+          {page ? ` trang ${page[2]}` : ''} · {grouped(m.text.length)} ký tự
         </span>
-      )}
-      <button
-        type="button"
-        className="ui-btn ui-btn--line"
-        disabled={!idle || !ready || !m.text.trim()}
-        data-testid="reading-estimate"
-        onClick={() => estimate(m)}
-      >
-        {m.level ? 'Đánh giá lại' : 'Đánh giá'}
-      </button>
-      <button
-        type="button"
-        className="ui-btn ui-btn--line"
-        disabled={!idle || !m.text.trim() || m.text.length > TEXT_MAX}
-        title={
-          m.text.length > TEXT_MAX
-            ? `Chỉ nguồn không quá ${TEXT_MAX} ký tự mới làm thẳng bài đọc`
-            : undefined
-        }
-        data-testid="reading-use-original"
-        onClick={() => onUse(m)}
-      >
-        Dùng nguyên
-      </button>
-      {m.type === 'video' && (
+        {m.type === 'pdf' && <span className="rd-alert">AI chép, cần soát</span>}
+        {m.level && (
+          <span className="rd-level" data-testid="reading-level">
+            {m.level} · ước lượng
+          </span>
+        )}
+        <span className="aud-grow" />
         <button
           type="button"
-          className="ui-btn ui-btn--line"
+          className="ui-btn rd-flat"
+          aria-expanded={open}
+          data-testid="reading-open"
+          onClick={() => setToggled((s) => ({ ...s, [m.id]: !open }))}
+        >
+          {open ? 'Thu gọn' : 'Xem'}
+        </button>
+        <button
+          type="button"
+          className="ui-btn rd-flat"
           disabled={!idle || !ready || !m.text.trim()}
-          data-testid="reading-punctuate"
-          onClick={() => punctuate(m)}
+          data-testid="reading-estimate"
+          onClick={() => estimate(m)}
         >
-          Chia câu, đoạn
+          {m.level ? 'Đánh giá lại' : 'Đánh giá'}
         </button>
-      )}
-      {m.url && (m.type === 'article' || m.type === 'media') && (
+        {m.url && (m.type === 'article' || m.type === 'media') && (
+          <button
+            type="button"
+            className="ui-btn rd-flat"
+            disabled={!idle || (m.type === 'media' && !ready)}
+            data-testid="reading-refetch"
+            onClick={() => void refetch(m)}
+          >
+            Lấy lại
+          </button>
+        )}
         <button
           type="button"
-          className="ui-btn ui-btn--line"
-          disabled={!idle || (m.type === 'media' && !ready)}
-          data-testid="reading-refetch"
-          onClick={() => void refetch(m)}
+          className="ui-btn rd-flat"
+          disabled={!idle || !m.text.trim() || m.text.length > TEXT_MAX}
+          title={
+            m.text.length > TEXT_MAX
+              ? `Chỉ nguồn không quá ${TEXT_MAX} ký tự mới làm thẳng bài đọc`
+              : undefined
+          }
+          data-testid="reading-use-original"
+          onClick={() => onUse(m)}
         >
-          Lấy lại
+          Dùng nguyên
         </button>
-      )}
-      <button
-        type="button"
-        className="ui-btn ui-btn--danger-line"
-        disabled={!idle}
-        data-testid="reading-drop"
-        onClick={() => void drop(m)}
-      >
-        Bỏ…
-      </button>
-    </>
-  );
-  const note = (m: Material) =>
-    m.type === 'pdf' && <span className="rd-wait">AI chép, cần soát</span>;
+        {m.type === 'video' && (
+          <button
+            type="button"
+            className="ui-btn rd-flat"
+            disabled={!idle || !ready || !m.text.trim()}
+            data-testid="reading-punctuate"
+            onClick={() => punctuate(m)}
+          >
+            Chia câu, đoạn
+          </button>
+        )}
+        <button
+          type="button"
+          className="ui-btn rd-flat rd-flat--danger"
+          disabled={!idle}
+          data-testid="reading-drop"
+          onClick={() => void drop(m)}
+        >
+          Bỏ…
+        </button>
+      </div>
+    );
+  };
 
   return (
     <>
       <p className="acc-row">
-        <b>Tư liệu</b>
-        <span className="acc-muted" data-testid="reading-total">
-          {list.length} / {MATERIALS_MAX} nguồn · {total} / {MATERIAL_TOTAL} ký tự ·{' '}
-          {countWords(list.map((m) => m.text).join(' '))} từ
+        <b className="rd-title">Tư liệu</b>
+        <span
+          className="acc-muted rd-num"
+          title={`${countWords(list.map((m) => m.text).join(' '))} từ`}
+          data-testid="reading-total"
+        >
+          {list.length} / {MATERIALS_MAX} nguồn · {grouped(total)} / {grouped(MATERIAL_TOTAL)} ký tự
         </span>
       </p>
       {over > 0 && (
@@ -342,208 +391,140 @@ export function ReadingMaterials({
           Tư liệu dư {over} ký tự. Bớt chữ rồi mới lưu và soạn bài được.
         </p>
       )}
-      {single ? (
-        <>
-          {list[0] && list[0].type !== 'paste' && (
-            <p className="acc-row">
-              <span className="rd-chip">{MATERIAL_NAME[list[0].type]}</span>
-              <span>{list[0].name}</span>
-              {note(list[0])}
-            </p>
-          )}
-          <textarea
-            className="ui-input rd-original"
-            aria-label="Chữ tư liệu"
-            placeholder="Dán tư liệu tiếng Anh vào đây, hoặc bấm Thêm nguồn"
-            value={list[0]?.text ?? ''}
-            data-testid="reading-original"
-            onChange={(e) => typeSingle(e.target.value)}
-          />
-          {list[0] && <p className="acc-row">{tools(list[0])}</p>}
-        </>
-      ) : (
-        <ol className="rd-materials">
-          {list.map((m, i) => {
-            const open = shown.includes(m.id);
-            return (
-              <li key={m.id} data-testid="reading-material">
-                <p className="acc-row">
-                  <b>{i + 1}</b>
-                  <span className="rd-chip">{MATERIAL_NAME[m.type]}</span>
-                  <span className="rd-materials__name">{m.name}</span>
-                  <span className="acc-muted">{m.text.length} ký tự</span>
-                  {note(m)}
-                </p>
-                <p className="acc-row">
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    aria-expanded={open}
-                    data-testid="reading-open"
-                    onClick={() =>
-                      setShown((s) => (open ? s.filter((x) => x !== m.id) : [...s, m.id]))
-                    }
-                  >
-                    {open ? 'Thu gọn' : 'Xem'}
-                  </button>
-                  {tools(m)}
-                </p>
-                {open && (
-                  <textarea
-                    className="ui-input rd-original"
-                    aria-label={`Chữ của nguồn ${i + 1}`}
-                    value={m.text}
-                    data-testid="reading-material-text"
-                    onChange={(e) => setText(m.id, e.target.value)}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <p className="acc-row">
+      <div className="rd-addbar">
+        <textarea
+          className="ui-input rd-addbar__input"
+          rows={1}
+          aria-label="Dán link hoặc chữ (mỗi link một dòng)"
+          placeholder="Dán link báo, link tệp, hoặc đoạn chữ vào đây…"
+          value={links}
+          data-testid="reading-links"
+          data-own-undo
+          onChange={(e) => setLinks(e.target.value)}
+        />
+        <button
+          type="button"
+          className="ui-btn ui-btn--soft"
+          disabled={!idle || !links.trim() || !room()}
+          title={room() ? undefined : `Tối đa ${MATERIALS_MAX} nguồn`}
+          data-testid="reading-get"
+          onClick={addTyped}
+        >
+          Thêm
+        </button>
         <button
           type="button"
           className="ui-btn ui-btn--line"
-          aria-expanded={adding}
           disabled={!room()}
-          title={room() ? undefined : `Tối đa ${MATERIALS_MAX} nguồn`}
-          data-testid="reading-add-source"
-          onClick={() => setAdding(!adding)}
+          title="Tệp PDF tối đa 20 MB; tệp không được lưu lại"
+          data-testid="reading-mode-pdf"
+          onClick={() => pdfInput.current?.click()}
         >
-          Thêm nguồn
+          PDF…
         </button>
-        {busy === 'source' && <Running tid="reading" text={progress} onCancel={halt} />}
-        {busy === 'level' && <Running tid="reading" text="Đang đánh giá…" onCancel={cancel} />}
-      </p>
-      {adding && (
-        <div className="rd-add" data-testid="reading-add-panel">
-          <div className="rd-steps" role="group" aria-label="Loại nguồn">
-            {MODES.map(([m, name]) => (
-              <button
-                key={m}
-                type="button"
-                className="rd-step"
-                aria-current={mode === m ? 'step' : undefined}
-                data-testid={`reading-mode-${m}`}
-                onClick={() => {
-                  if (m !== 'paste') return setMode(m);
-                  add({ type: 'paste', name: 'Dán chữ', text: '' });
-                  setAdding(false);
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {mode === 'link' && (
-            <>
-              <label className="acc-field">
-                <span>Link bài báo hoặc link tệp âm, video (mỗi dòng một link)</span>
-                <textarea
-                  className="ui-input rd-links"
-                  rows={3}
-                  value={links}
-                  data-testid="reading-links"
-                  data-own-undo
-                  onChange={(e) => setLinks(e.target.value)}
-                />
-              </label>
-              <p className="acc-row">
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  disabled={!idle || !links.trim()}
-                  data-testid="reading-get"
-                  onClick={fetchLinks}
-                >
-                  Lấy
-                </button>
-              </p>
-            </>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          aria-expanded={panel === 'video'}
+          disabled={!room()}
+          data-testid="reading-mode-video"
+          onClick={() => setPanel(panel === 'video' ? null : 'video')}
+        >
+          Bản chép lời video…
+        </button>
+        <input
+          ref={pdfInput}
+          type="file"
+          hidden
+          accept="application/pdf,.pdf"
+          data-testid="reading-pdf"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) choosePdf(f);
+          }}
+        />
+      </div>
+      {(busy === 'source' || busy === 'level') && (
+        <p className="acc-row">
+          {busy === 'source' ? (
+            <Running tid="reading" text={progress} onCancel={halt} />
+          ) : (
+            <Running tid="reading" text="Đang đánh giá…" onCancel={cancel} />
           )}
-          {mode === 'pdf' && (
-            <>
-              <label className="acc-field">
-                <span>Tệp PDF (tối đa 20 MB; tệp không được lưu lại)</span>
-                <input
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  data-testid="reading-pdf"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = '';
-                    if (f) choosePdf(f);
-                  }}
-                />
-              </label>
-              {pdf && (
-                <p className="acc-row">
-                  <span>
-                    {pdf.name}: {pdf.file.pages} trang
-                  </span>
-                  <label className="acc-row">
-                    Trang
-                    <input
-                      className="ui-input rd-page"
-                      type="number"
-                      min={1}
-                      max={pdf.file.pages}
-                      value={pdf.page}
-                      data-testid="reading-pdf-page"
-                      data-own-undo
-                      onChange={(e) => setPdf({ ...pdf, page: e.target.value })}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    disabled={!idle || !ready}
-                    data-testid="reading-pdf-take"
-                    onClick={takePage}
-                  >
-                    Lấy trang này
-                  </button>
-                </p>
-              )}
-            </>
-          )}
-          {mode === 'video' && (
-            <>
-              <label className="acc-field">
-                <span>Link video</span>
-                <input
-                  className="ui-input"
-                  value={video.url}
-                  data-testid="reading-video-url"
-                  data-own-undo
-                  onChange={(e) => setVideo({ ...video, url: e.target.value })}
-                />
-              </label>
-              <label className="acc-field">
-                <span>Bản chép lời (app tự bỏ mốc giờ)</span>
-                <textarea
-                  className="ui-input rd-original"
-                  value={video.text}
-                  data-testid="reading-video-text"
-                  data-own-undo
-                  onChange={(e) => setVideo({ ...video, text: e.target.value })}
-                />
-              </label>
-              <p className="acc-row">
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  disabled={!video.text.trim()}
-                  data-testid="reading-video-take"
-                  onClick={takeVideo}
-                >
-                  Thêm bản chép lời
-                </button>
-              </p>
-            </>
-          )}
+        </p>
+      )}
+      {panel === 'pdf' && pdf && (
+        <div className="rd-add">
+          <p className="acc-row">
+            <span>
+              {pdf.name}: {pdf.file.pages} trang
+            </span>
+            <label className="acc-row">
+              Trang
+              <input
+                className="ui-input rd-page"
+                type="number"
+                min={1}
+                max={pdf.file.pages}
+                value={pdf.page}
+                data-testid="reading-pdf-page"
+                data-own-undo
+                onChange={(e) => setPdf({ ...pdf, page: e.target.value })}
+              />
+            </label>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!idle || !ready}
+              data-testid="reading-pdf-take"
+              onClick={takePage}
+            >
+              Lấy trang này
+            </button>
+            <button type="button" className="ui-btn rd-flat" onClick={() => setPanel(null)}>
+              Đóng
+            </button>
+          </p>
+        </div>
+      )}
+      {panel === 'video' && (
+        <div className="rd-add">
+          <label className="rd-field">
+            <span className="rd-field__label">Link video</span>
+            <input
+              className="ui-input"
+              value={video.url}
+              data-testid="reading-video-url"
+              data-own-undo
+              onChange={(e) => setVideo({ ...video, url: e.target.value })}
+            />
+          </label>
+          <label className="rd-field">
+            <span className="rd-field__label">Bản chép lời (app tự bỏ mốc giờ)</span>
+            <textarea
+              className="ui-input rd-links"
+              rows={6}
+              value={video.text}
+              data-testid="reading-video-text"
+              data-own-undo
+              onChange={(e) => setVideo({ ...video, text: e.target.value })}
+            />
+          </label>
+          <p className="acc-row">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!video.text.trim()}
+              data-testid="reading-video-take"
+              onClick={takeVideo}
+            >
+              Thêm bản chép lời
+            </button>
+            <button type="button" className="ui-btn rd-flat" onClick={() => setPanel(null)}>
+              Đóng
+            </button>
+          </p>
         </div>
       )}
       {failed.map((f, i) => (
@@ -588,6 +569,38 @@ export function ReadingMaterials({
           </button>
         </div>
       ))}
+      {list.length <= 1 ? (
+        <>
+          {list[0] ? row(list[0], 0) : null}
+          {(!list[0] || isOpen(list[0], 0)) && (
+            <textarea
+              className="ui-input rd-original rd-source-text"
+              aria-label="Chữ tư liệu"
+              placeholder="Chưa có nguồn nào. Gõ hoặc dán tư liệu tiếng Anh vào đây."
+              value={list[0]?.text ?? ''}
+              data-testid="reading-original"
+              onChange={(e) => typeSingle(e.target.value)}
+            />
+          )}
+        </>
+      ) : (
+        <ol className="rd-materials">
+          {list.map((m, i) => (
+            <li key={m.id} data-open={isOpen(m, i)} data-testid="reading-material">
+              {row(m, i)}
+              {isOpen(m, i) && (
+                <textarea
+                  className="ui-input rd-original rd-source-text"
+                  aria-label={`Chữ của nguồn ${i + 1}`}
+                  value={m.text}
+                  data-testid="reading-material-text"
+                  onChange={(e) => setText(m.id, e.target.value)}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
     </>
   );
 }

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thêm tư liệu, chọn cách soạn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#18181B}a:hover{color:#0B6FBA}
+button,input,textarea{font:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#F4F4F5;color:#18181B;font:13px/1.45 Inter,system-ui,sans-serif">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<button type="button" aria-label="Về Thư viện" style="width:32px;height:32px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">←</button>
+<strong style="font-size:15px">Reading mới</strong>
+<nav aria-label="Các bước soạn" style="display:flex;gap:4px;padding:3px;border-radius:999px;background:#F0F0F2">
+<span style="padding:4px 12px;border-radius:999px;background:#18181B;color:#fff;font-weight:600">1 Bài đọc</span>
+<span style="padding:4px 12px;color:#6B6B74">2 Âm</span>
+<span style="padding:4px 12px;color:#6B6B74">3 Trình bày, từ mới</span>
+<span style="padding:4px 12px;color:#6B6B74">4 Quiz</span>
+</nav>
+<span style="flex:1"></span>
+<button type="button" style="height:32px;padding:0 16px;border:0;border-radius:999px;background:#F0F0F2;font-weight:500">Lưu</button>
+</header>
+
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+<main aria-label="Tư liệu" style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:16px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<b style="font-size:14px">Tư liệu</b>
+<span style="color:#6B6B74;font-variant-numeric:tabular-nums">2 / 5 nguồn · 7 190 / 60 000 ký tự</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:1px dashed #D4D4D8;border-radius:12px">
+<input aria-label="Dán link hoặc chữ" placeholder="Dán link báo, link tệp, hoặc đoạn chữ vào đây…" style="flex:1 1 320px;height:36px;padding:0 12px;border:1px solid transparent;border-radius:10px;background:#F0F0F2">
+<button type="button" style="height:36px;padding:0 16px;border:0;border-radius:999px;background:#F0F0F2;font-weight:500">Thêm</button>
+<button type="button" style="height:36px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">PDF…</button>
+<button type="button" style="height:36px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Bản chép lời video…</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border:1px solid #E4E4E7;border-radius:10px">
+<input type="checkbox" checked aria-label="Dùng nguồn 1 để soạn" style="accent-color:#18181B">
+<b>1. City Science Weekly</b><span style="color:#6B6B74">Link báo · 4 210 ký tự</span><span style="flex:1"></span>
+<button type="button" style="border:0;background:transparent">Thu gọn</button><button type="button" style="border:0;background:transparent">Dùng nguyên</button><button type="button" style="border:0;background:transparent;color:#DC2626">Bỏ…</button>
+</div>
+<textarea aria-label="Chữ nguồn 1" style="flex:1;min-height:300px;padding:14px;border:1px solid #E4E4E7;border-radius:10px;line-height:1.7;resize:vertical">Bees visit flowers to collect nectar and pollen. As they move between plants, they carry pollen that many crops need in order to produce fruit.
+
+Farmers in several countries say they now see fewer bees. Researchers point to several possible causes: fewer wild flowers, some pesticides, and diseases spread by mites.
+
+Where bees are scarce, harvests of some fruit can fall, and growers may pay to bring hives from other regions.</textarea>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border:1px solid #E4E4E7;border-radius:10px">
+<input type="checkbox" checked aria-label="Dùng nguồn 2 để soạn" style="accent-color:#18181B">
+<b>2. Green Farm Report</b><span style="color:#6B6B74">PDF trang 3 · 2 980 ký tự</span><span style="color:#C2410C">AI chép, cần soát</span><span style="flex:1"></span>
+<button type="button" style="border:0;background:transparent">Xem</button><button type="button" style="border:0;background:transparent">Dùng nguyên</button><button type="button" style="border:0;background:transparent;color:#DC2626">Bỏ…</button>
+</div>
+</main>
+
+<aside aria-label="Soạn bài đọc" style="flex:1 1 400px;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:12px;padding:14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<b style="font-size:14px">Soạn bài đọc</b>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="color:#6B6B74;font-size:12px;font-weight:500">Cấp</span>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:3px;border-radius:12px;background:#F0F0F2;text-align:center">
+<span style="padding:5px 0">Pre A1</span><span style="padding:5px 0">A1</span><span style="padding:5px 0">A2</span><span style="padding:5px 0;border-radius:9px;background:#18181B;color:#fff;font-weight:600">B1</span><span style="padding:5px 0">B2</span><span style="padding:5px 0">C1</span>
+</div>
+<span style="color:#6B6B74;font-size:12px">300–400 từ · 11–15 từ mỗi câu</span>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px"><span style="color:#6B6B74;font-size:12px;font-weight:500">Thể loại</span>
+<select style="height:32px;padding:0 10px;border:0;border-radius:10px;background:#F0F0F2;font:inherit"><option>Nguyên nhân, kết quả</option></select></label>
+<div style="padding:8px 10px;border-radius:10px;background:#F0F0F2;font-size:12px">Bài cần có: hiện tượng · nguyên nhân · kết quả · từ nối nhân quả</div>
+<label style="display:flex;flex-direction:column;gap:6px"><span style="color:#6B6B74;font-size:12px;font-weight:500">Trọng tâm (không bắt buộc)</span>
+<input value="why bees are declining" style="height:32px;padding:0 12px;border:0;border-radius:10px;background:#F0F0F2"></label>
+<label style="display:flex;flex-direction:column;gap:6px"><span style="color:#6B6B74;font-size:12px;font-weight:500">Từ / cấu trúc cần học (không bắt buộc, mỗi dòng một mục)</span>
+<textarea rows="3" style="padding:8px 12px;border:0;border-radius:10px;background:#F0F0F2">as a result
+consequently
+because of</textarea></label>
+<button type="button" style="height:36px;border:0;border-radius:999px;background:#18181B;color:#fff;font-weight:600">Soạn và chấm bài</button>
+<label style="display:flex;flex-direction:column;gap:6px;margin-top:auto"><span style="color:#6B6B74;font-size:12px;font-weight:500">Nguồn ghi cuối bài (để trống thì tự điền)</span>
+<input placeholder="Tên báo, địa chỉ, ngày đăng" style="height:32px;padding:0 12px;border:0;border-radius:10px;background:#F0F0F2"></label>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

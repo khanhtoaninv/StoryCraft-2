@@ -1,11 +1,12 @@
-// Cài đặt của Admin (SPEC §15): thẻ API (khóa OpenAI dùng cho cả hệ thống, §12.4; khóa gửi lên một lần, sau khi
-// lưu chỉ hiện 4 ký tự cuối), thẻ Theme (§7.6) và thẻ Soạn bài đọc (§11.7).
+// Cài đặt của Admin (SPEC §15): thẻ Theme (§7.6), thẻ Dịch vụ AI (khóa OpenAI dùng cho cả hệ thống, §12.4; khóa gửi
+// lên một lần, sau khi lưu chỉ hiện 4 ký tự cuối) và thẻ Dạng bài (§11.7).
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Badge, Card, Tabs } from './OpsKit';
-import { ReadingCriteriaSettings } from './ReadingCriteriaSettings';
+import { DangBaiSettings } from './DangBaiSettings';
 import { ThemeSettings } from './ThemeSettings';
+import './reading-grade.css';
 
 interface KeyStatus {
   ready: boolean;
@@ -19,19 +20,21 @@ export function Settings() {
   const [tab, setTab] = useState('api');
   return (
     <>
-      <Tabs
-        label="Cài đặt"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: 'api', label: 'API' },
-          { id: 'theme', label: 'Theme' },
-          { id: 'reading', label: 'Soạn bài đọc' },
-        ]}
-      />
+      <div className="set-tabs">
+        <Tabs
+          label="Cài đặt"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'theme', label: 'Theme' },
+            { id: 'api', label: 'Dịch vụ AI' },
+            { id: 'reading', label: 'Dạng bài' },
+          ]}
+        />
+      </div>
       {tab === 'api' && <ApiSettings />}
       {tab === 'theme' && <ThemeSettings />}
-      {tab === 'reading' && <ReadingCriteriaSettings />}
+      {tab === 'reading' && <DangBaiSettings />}
     </>
   );
 }

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bản soạn và đánh giá</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#18181B}a:hover{color:#0B6FBA}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #0B8CE9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#F4F4F5;color:#18181B;font:13px/1.45 Inter,system-ui,sans-serif">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<button type="button" aria-label="Về Thư viện" style="width:32px;height:32px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">←</button>
+<strong style="font-size:15px">Why Bees Matter</strong>
+<nav aria-label="Các bước soạn" style="display:flex;gap:4px;padding:3px;border-radius:999px;background:#F0F0F2">
+<span style="padding:4px 12px;border-radius:999px;background:#18181B;color:#fff;font-weight:600">1 Bài đọc</span>
+<span style="padding:4px 12px">2 Âm</span>
+<span style="padding:4px 12px">3 Trình bày, từ mới</span>
+<span style="padding:4px 12px">4 Quiz</span>
+</nav>
+<span style="flex:1"></span>
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">In / PDF</button>
+<span style="color:#6B6B74">Chưa lưu</span>
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Hoàn tác</button>
+<button type="button" style="height:32px;padding:0 16px;border:0;border-radius:999px;background:#F0F0F2;font-weight:500">Lưu</button>
+</header>
+
+<section aria-label="Cách soạn" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<span style="padding:5px 12px;border-radius:10px;background:#F0F0F2"><span style="color:#6B6B74">Cấp</span> <b>B1</b> · 300–400 từ ▾</span>
+<span style="padding:5px 12px;border-radius:10px;background:#F0F0F2"><span style="color:#6B6B74">Thể loại</span> <b>Nguyên nhân, kết quả</b> ▾</span>
+<span style="padding:5px 12px;border-radius:10px;background:#F0F0F2"><span style="color:#6B6B74">Trọng tâm</span> why bees are declining</span>
+<span style="padding:5px 12px;border-radius:10px;background:#F0F0F2"><span style="color:#6B6B74">Cần học</span> <b>3 mục</b> ▾</span>
+<span style="flex:1"></span>
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Soạn lại từ đầu</button>
+<button type="button" style="height:32px;padding:0 18px;border:0;border-radius:999px;background:#18181B;color:#fff;font-weight:600">Dùng làm bài đọc</button>
+</section>
+
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+<main aria-label="Bản xem trước" style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #E4E4E7">
+<b>Bản xem trước</b>
+<span style="padding:1px 8px;border:1px solid #C2410C;border-radius:999px;color:#C2410C;font-size:12px;font-weight:600">Chờ xác nhận</span>
+<span style="color:#6B6B74">318 từ · 13 từ mỗi câu</span>
+<span style="flex:1"></span>
+<div role="group" aria-label="Chế độ" style="display:flex;gap:2px;padding:3px;border-radius:999px;background:#F0F0F2">
+<span style="padding:2px 12px;border-radius:999px;background:#fff;font-weight:600">Xem đánh dấu</span>
+<span style="padding:2px 12px">Sửa chữ</span>
+</div>
+</div>
+<article style="width:100%;max-width:680px;margin:0 auto;box-sizing:border-box;padding:20px 24px;font-size:16px;line-height:1.85">
+<h1 style="margin:0 0 12px;font-size:24px">Why Bees Matter</h1>
+<p style="margin:0 0 12px">Bees visit flowers to collect food. While they do this, they move pollen from one flower to another. Many fruits and vegetables depend on this work. In recent years, farmers in several countries have reported that they see fewer bees.</p>
+<h2 style="margin:0 0 8px;font-size:18px">What is causing the problem?</h2>
+<p style="margin:0 0 12px"><span style="{{ s1 }}">One cause is the loss of wild flowers.</span> When fields are used for a single crop, bees have less food. <span style="{{ s2 }}">Scientists have shown that some pesticides are the reason bees die.</span> Diseases carried by small insects called mites also weaken whole colonies.</p>
+<h2 style="margin:0 0 8px;font-size:18px">What are the results?</h2>
+<p style="margin:0 0 12px">As a result, some farms produce less fruit. <span style="{{ s3 }}">Consequently, growers must pay to bring in hives from other regions.</span> If the number of bees continues to fall, some foods may become more expensive.</p>
+<p style="margin:0;color:#6B6B74;font-size:13px">Adapted from City Science Weekly; Green Farm Report</p>
+</article>
+</main>
+
+<aside aria-label="Tư liệu và đánh giá" style="flex:1 1 400px;max-width:100%;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<div role="tablist" style="display:flex;gap:4px;padding:8px;border-bottom:1px solid #E4E4E7">
+<button type="button" role="tab" aria-selected="{{ isGrade }}" onClick="{{ toGrade }}" style="{{ tabGrade }}">Đánh giá · 8,6</button>
+<button type="button" role="tab" aria-selected="{{ isSource }}" onClick="{{ toSource }}" style="{{ tabSource }}">Tư liệu · 2</button>
+</div>
+
+<sc-if value="{{ isGrade }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px">
+<div style="display:flex;align-items:center;gap:14px">
+<span style="font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">8,6</span>
+<div style="display:flex;flex-direction:column;gap:3px">
+<span style="align-self:flex-start;padding:2px 10px;border-radius:999px;background:#18181B;color:#fff;font-size:12px;font-weight:600">✓ Đạt</span>
+<span style="color:#6B6B74;font-size:12px">Chấm lúc 14:05 · 1 cờ cần kiểm tra</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<div style="border-top:1px solid #E4E4E7">
+<button type="button" aria-expanded="{{ r.open }}" onClick="{{ r.pick }}" style="{{ r.style }}">
+<span style="flex:1;text-align:left">{{ r.name }}</span>
+<span aria-hidden="true" style="width:72px;height:6px;border-radius:999px;background:#E4E4E7;overflow:hidden"><span style="{{ r.bar }}"></span></span>
+<b style="{{ r.num }}">{{ r.score }}</b>
+<span aria-hidden="true" style="width:12px;color:#6B6B74">{{ r.mark }}</span>
+</button>
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;padding:2px 8px 10px">
+<span>{{ r.why }}</span>
+<sc-if value="{{ r.quote }}" hint-placeholder-val="{{ true }}"><span style="padding:6px 8px;border-radius:8px;background:#F0F0F2">“{{ r.quote }}”</span></sc-if>
+<sc-if value="{{ r.fix }}" hint-placeholder-val="{{ true }}"><span><b>Cách sửa:</b> {{ r.fix }}</span></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:10px;border:1px solid #E4E4E7;border-radius:12px">
+<label for="note" style="color:#6B6B74;font-size:12px;font-weight:500">Chưa ưng? Dặn thêm cho lần viết lại (không bắt buộc)</label>
+<div style="display:flex;gap:8px">
+<input id="note" placeholder="Ví dụ: thêm câu bị động" style="flex:1;min-width:0;height:32px;padding:0 12px;border:1px solid transparent;border-radius:10px;background:#F0F0F2;font:inherit">
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff;font-weight:500">Viết lại</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSource }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px;padding:14px">
+<div style="padding:10px;border:1px solid #E4E4E7;border-radius:10px"><b>1. City Science Weekly</b><div style="color:#6B6B74">Link báo · 4 210 ký tự · Xem · Sửa · Bỏ</div></div>
+<div style="padding:10px;border:1px solid #E4E4E7;border-radius:10px"><b>2. Green Farm Report</b><div style="color:#6B6B74">PDF trang 3 · AI chép, cần soát · 2 980 ký tự</div></div>
+<button type="button" style="height:32px;border:1px dashed #D4D4D8;border-radius:10px;background:#fff">+ Thêm nguồn</button>
+</div>
+</sc-if>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'grade', open: 'c1' }; }
+  renderVals() {
+    const open = this.state.open;
+    const data = [
+      { id: 'c1', name: '1. Chính xác thông tin', score: 9, why: 'Một câu khẳng định mạnh hơn tư liệu. Cờ: số liệu theo năm, cần kiểm tra.', quote: 'Scientists have shown that some pesticides are the reason bees die.', fix: 'Viết "Some studies suggest that ... may harm bees."' },
+      { id: 'c2', name: '2. Trình độ ngôn ngữ', score: 8, why: 'Đúng độ dài B1. Vượt cấp: "consequently", "colonies".', quote: 'Consequently, growers must pay to bring in hives from other regions.', fix: 'Dùng "So" hoặc giải thích "colonies".' },
+      { id: 'c3', name: '3. Mạch lạc, rõ nghĩa', score: 9, why: 'Ý chính rõ, các đoạn nối liền.', quote: 'One cause is the loss of wild flowers.', fix: 'Thêm câu chuyển trước đoạn kết quả.' },
+      { id: 'a', name: '4a. Đặc trưng thể loại', score: 10, why: 'Đủ 4/4: hiện tượng, nguyên nhân, kết quả, từ nối nhân quả.', quote: '', fix: '' },
+      { id: 'b', name: '4b. Ngữ liệu đặt câu hỏi', score: 8, why: 'Đạt 4/5 câu hỏi thử, 2 câu về nhân quả. Bấm "Xem 5 câu" để đọc.', quote: '', fix: 'Thêm một chi tiết về mites để hỏi được câu thứ năm.' },
+      { id: 'c', name: '4c. Ngôn ngữ trọng tâm', score: 7, why: 'Có "as a result", "consequently". Thiếu cấu trúc "because of".', quote: '', fix: 'Dùng "because of" ở đoạn nguyên nhân.' },
+    ];
+    const rows = data.map((d) => {
+      const on = open === d.id;
+      return Object.assign({}, d, {
+        open: on,
+        mark: on ? '▴' : '▾',
+        pick: () => this.setState({ open: on ? '' : d.id }),
+        style: 'display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 8px;border:0;background:' + (on ? '#E9E9EC' : 'transparent') + ';border-radius:8px;font-weight:' + (on ? '600' : '400'),
+        bar: 'display:block;height:6px;width:' + d.score * 10 + '%;background:' + (d.score < 8 ? '#C2410C' : '#18181B'),
+        num: 'width:20px;text-align:right;font-variant-numeric:tabular-nums;color:' + (d.score < 8 ? '#C2410C' : '#18181B'),
+      });
+    });
+    const hl = (id) => open === id ? 'background:#DCEFFC;outline:2px solid #0B8CE9;border-radius:3px' : '';
+    const tab = (on) => 'height:30px;padding:0 14px;border:0;border-radius:999px;background:' + (on ? '#18181B' : 'transparent') + ';color:' + (on ? '#fff' : '#18181B') + ';font-weight:' + (on ? '600' : '500');
+    const isGrade = this.state.tab === 'grade';
+    return {
+      rows,
+      s1: hl('c3'), s2: hl('c1'), s3: hl('c2'),
+      isGrade, isSource: !isGrade,
+      tabGrade: tab(isGrade), tabSource: tab(!isGrade),
+      toGrade: () => this.setState({ tab: 'grade' }),
+      toSource: () => this.setState({ tab: 'source' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -359,6 +359,103 @@ function Form({
     </label>
   );
 
+  const teachButton = (
+    <button
+      type="button"
+      className="ui-btn ui-btn--line"
+      disabled={dirty}
+      title={dirty ? 'Lưu trước để xem' : undefined}
+      data-testid="edit-teach"
+      onClick={() => teach(item)}
+    >
+      Xem khi dạy
+    </button>
+  );
+  const historyButtons = (icons: boolean) =>
+    (['undo', 'redo'] as const).map((k) => (
+      <button
+        key={k}
+        type="button"
+        className="ui-btn ui-btn--line"
+        title={k === 'undo' ? 'Ctrl+Z' : 'Ctrl+Y'}
+        data-testid={`edit-${k}`}
+        disabled={saving || !(k === 'undo' ? history.past : history.future).length}
+        onClick={() => step(k === 'undo')}
+      >
+        {icons && <Icon name={k} />}
+        {k === 'undo' ? 'Hoàn tác' : 'Làm lại'}
+      </button>
+    ));
+  const saveButton = (className: string) => (
+    <button
+      type="button"
+      className={className}
+      data-testid="edit-save"
+      disabled={!dirty || !valid || busy !== null}
+      onClick={save}
+    >
+      {busy === 'save' ? 'Đang lưu…' : 'Lưu'}
+    </button>
+  );
+
+  // Reading soạn toàn màn hình (SPEC §11.7): không thanh bên, thẻ "Thông tin" và hàng nút chân màn.
+  if (rdraft && reading)
+    return (
+      <div className="rd-screen" data-testid="resource-edit">
+        <ReadingEditor
+          lib={lib}
+          id={item.id}
+          view={reading}
+          draft={rdraft}
+          setDraft={setRdraft}
+          locked={saving}
+          seal={() => setHistory((h) => (h.last ? { ...h, last: null } : h))}
+          back={
+            <button
+              type="button"
+              className="ui-btn ui-btn--line rd-head__back"
+              aria-label="Về Thư viện"
+              title="Về Thư viện"
+              data-testid="edit-back"
+              onClick={() => go('#/kho/cua-toi')}
+            >
+              ←
+            </button>
+          }
+          title={
+            <input
+              className="rd-head__title"
+              aria-label="Tên"
+              maxLength={200}
+              disabled={saving}
+              value={form.title}
+              data-testid="edit-title"
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          }
+          actions={
+            <>
+              {badQuiz && <span className="aud-error">Có câu hỏi chưa đủ nội dung.</span>}
+              {teachButton}
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                disabled={dirty}
+                title={dirty ? 'Lưu trước để in' : undefined}
+                data-testid="edit-print"
+                onClick={() => go(printHash(item.id))}
+              >
+                In / PDF
+              </button>
+              {dirty && <span className="acc-muted">Chưa lưu</span>}
+              {historyButtons(false)}
+              {saveButton('ui-btn ui-btn--soft')}
+            </>
+          }
+        />
+      </div>
+    );
+
   return (
     <Shell title={`Sửa: ${item.title}`}>
       <p className="ops-crumbs">
@@ -369,7 +466,7 @@ function Form({
         <span>Sửa</span>
       </p>
       <div
-        className={video || reading ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
+        className={video ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
         data-testid="resource-edit"
       >
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
@@ -398,16 +495,6 @@ function Form({
             <AudioEditor lib={lib} id={item.id} view={audio} draft={draft} setDraft={setDraft} />
           ) : vdraft && video ? (
             <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
-          ) : rdraft && reading ? (
-            <ReadingEditor
-              lib={lib}
-              id={item.id}
-              view={reading}
-              draft={rdraft}
-              setDraft={setRdraft}
-              locked={saving}
-              seal={() => setHistory((h) => (h.last ? { ...h, last: null } : h))}
-            />
           ) : (
             kind !== 'link' &&
             kind !== 'storyline' && (
@@ -460,54 +547,9 @@ function Form({
           >
             Đóng
           </button>
-          {media && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              disabled={dirty}
-              title={dirty ? 'Lưu trước để xem' : undefined}
-              data-testid="edit-teach"
-              onClick={() => teach(item)}
-            >
-              Xem khi dạy
-            </button>
-          )}
-          {rdraft && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              disabled={dirty}
-              title={dirty ? 'Lưu trước để in' : undefined}
-              data-testid="edit-print"
-              onClick={() => go(printHash(item.id))}
-            >
-              In / PDF
-            </button>
-          )}
-          {undoable &&
-            (['undo', 'redo'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className="ui-btn ui-btn--line"
-                title={k === 'undo' ? 'Ctrl+Z' : 'Ctrl+Y'}
-                data-testid={`edit-${k}`}
-                disabled={saving || !(k === 'undo' ? history.past : history.future).length}
-                onClick={() => step(k === 'undo')}
-              >
-                <Icon name={k} />
-                {k === 'undo' ? 'Hoàn tác' : 'Làm lại'}
-              </button>
-            ))}
-          <button
-            type="button"
-            className="ui-btn ui-btn--primary"
-            data-testid="edit-save"
-            disabled={!dirty || !valid || busy !== null}
-            onClick={save}
-          >
-            {busy === 'save' ? 'Đang lưu…' : 'Lưu'}
-          </button>
+          {media && teachButton}
+          {undoable && historyButtons(true)}
+          {saveButton('ui-btn ui-btn--primary')}
         </div>
       </div>
     </Shell>

@@ -10,6 +10,16 @@ import {
   type Sentence,
 } from './readingKit';
 import type { Prompt } from './readingAi';
+import {
+  checkQuestion,
+  checkScore,
+  DEFAULT_QUESTION,
+  DEFAULT_SCORE,
+  DESC_MAX,
+  GENRE_DEFAULTS,
+  type QuestionRules,
+  type ScoreRules,
+} from './readingRubric';
 
 /** Danh sách cấp soạn bài (cố định). */
 export const COMPOSE_LEVELS = ['Pre A1', 'A1', 'A2', 'B1', 'B2', 'C1'] as const;
@@ -28,15 +38,34 @@ export interface Genre {
   id: string;
   name: string;
   layout: string;
+  /** Yếu tố bắt buộc, dùng khi chấm 4a; trống thì bỏ 4a. */
+  elements: string[];
+  /** Gợi ý câu hỏi về thể loại. */
+  hints: string;
   hidden?: true;
 }
+export const ELEMENTS_MAX = 12;
 export interface Criteria {
   rules: string;
   genres: Genre[];
   levels: LevelRule[];
   /** Mô hình viết bài; trống thì theo máy chủ. */
   model: string;
+  /** Tiêu chí chấm (bản 3.12). */
+  score: ScoreRules;
+  /** Cách viết câu hỏi (bản 3.12). */
+  question: QuestionRules;
 }
+
+/** Bốn mục của Cài đặt › Dạng bài › Reading. */
+export const SECTIONS = ['write', 'genre', 'score', 'question'] as const;
+export type Section = (typeof SECTIONS)[number];
+export const SECTION_NAME: Record<Section, string> = {
+  write: 'Soạn bài',
+  genre: 'Thể loại',
+  score: 'Chấm bài',
+  question: 'Câu hỏi',
+};
 
 export const RULES_MAX = 4000;
 export const GENRES_MAX = 10;
@@ -44,7 +73,9 @@ export const VERSIONS_MAX = 20;
 export const TRY_MAX = 20_000;
 export const FOCUS_MAX = 200;
 
-export const DEFAULT_CRITERIA: Criteria = {
+const BASE: Omit<Criteria, 'genres' | 'score' | 'question'> & {
+  genres: Omit<Genre, 'elements' | 'hints'>[];
+} = {
   rules: [
     '1. Viết bài đọc tiếng Anh cho người học, văn phong khách quan, trung tính.',
     '2. Có tên bài. Đoạn mở cho biết bài nói về vấn đề gì. Mỗi đoạn thân một ý, câu đầu là câu chủ đề. Đoạn kết tóm lại ý chính, không thêm ý mới.',
@@ -124,6 +155,21 @@ export const DEFAULT_CRITERIA: Criteria = {
   model: '',
 };
 
+export const DEFAULT_CRITERIA: Criteria = {
+  ...BASE,
+  genres: BASE.genres.map((g) => ({ ...g, ...GENRE_DEFAULTS[g.id] })),
+  score: DEFAULT_SCORE,
+  question: DEFAULT_QUESTION,
+};
+
+/** Đưa riêng một mục về nội dung mặc định, giữ ba mục còn lại. */
+export function withDefault(c: Criteria, section: Section): Criteria {
+  const d = DEFAULT_CRITERIA;
+  if (section === 'write') return { ...c, rules: d.rules, levels: d.levels, model: d.model };
+  if (section === 'genre') return { ...c, genres: d.genres };
+  return section === 'score' ? { ...c, score: d.score } : { ...c, question: d.question };
+}
+
 /** Phần khóa: Admin xem được, không sửa. */
 export const LOCKED_RULES = [
   'Chỉ dùng dữ kiện trong tư liệu; không bịa số liệu, tên, trích dẫn.',
@@ -165,7 +211,21 @@ export function checkCriteria(v: unknown): Checked<Criteria> {
     const name = str(g.name, 80);
     const layout = str(g.layout, 600);
     if (!name || !layout) return bad('Thể loại cần tên và bố cục đoạn thân.');
-    genres.push({ id: g.id, name, layout, ...(g.hidden ? { hidden: true as const } : {}) });
+    // Bản lưu từ trước chưa có hai mục này: thể loại có sẵn lấy mặc định.
+    const known = GENRE_DEFAULTS[g.id];
+    const elements = (Array.isArray(g.elements) ? g.elements : (known?.elements ?? []))
+      .map((x: unknown) => str(x, 200))
+      .filter(Boolean)
+      .slice(0, ELEMENTS_MAX);
+    const hints = typeof g.hints === 'string' ? str(g.hints, DESC_MAX) : (known?.hints ?? '');
+    genres.push({
+      id: g.id,
+      name,
+      layout,
+      elements,
+      hints,
+      ...(g.hidden ? { hidden: true as const } : {}),
+    });
   }
   if (!genres.some((g) => !g.hidden)) return bad('Cần còn ít nhất một thể loại đang hiện.');
   const list = Array.isArray(v.levels) ? v.levels : [];
@@ -183,7 +243,14 @@ export function checkCriteria(v: unknown): Checked<Criteria> {
   }
   const model = str(v.model, 80);
   if (model && !/^[\w.:-]+$/.test(model)) return bad('Tên mô hình không hợp lệ.');
-  return { ok: true, value: { rules, genres, levels, model } };
+  const score = checkScore(v.score);
+  if (!score.ok) return score;
+  const question = checkQuestion(v.question);
+  if (!question.ok) return question;
+  return {
+    ok: true,
+    value: { rules, genres, levels, model, score: score.value, question: question.value },
+  };
 }
 
 // ---------- Viết ----------
@@ -197,6 +264,8 @@ export interface ComposeAsk {
   level: ComposeLevel;
   genre: string;
   focus: string;
+  /** Từ / cấu trúc cần học. */
+  targets?: string[];
 }
 
 const object = (properties: Record<string, object>) => ({
@@ -216,7 +285,14 @@ const fenced = (list: SourceText[]) =>
     '</source>',
   ]);
 
-export function composePrompt(ask: ComposeAsk, c: Criteria): Prompt {
+/** "Viết lại": bài đang có, nhận xét của các tiêu chí dưới 9 và lời dặn thêm. */
+export interface Rewrite {
+  text: string;
+  feedback: string[];
+  note: string;
+}
+
+export function composePrompt(ask: ComposeAsk, c: Criteria, again?: Rewrite): Prompt {
   const i = COMPOSE_LEVELS.indexOf(ask.level);
   const rule = c.levels[i];
   const genre = c.genres.find((g) => g.id === ask.genre) ?? c.genres[0];
@@ -255,6 +331,21 @@ export function composePrompt(ask: ComposeAsk, c: Criteria): Prompt {
       `Structure for this level: ${rule.layout}.`,
       `Genre: ${genre.name}. Body paragraphs: ${genre.layout}.`,
       ...(ask.focus ? [`Focus on: ${ask.focus}`] : []),
+      ...(ask.targets?.length
+        ? [
+            `Use these words or structures naturally, only where the facts allow: ${ask.targets.join('; ')}`,
+          ]
+        : []),
+      ...(again
+        ? [
+            'Rewrite the current passage to fix the reviewer comments. Keep what is already good. Use only facts from the sources.',
+            ...again.feedback.map((x) => `- ${x.replace(/\s+/g, ' ')}`),
+            ...(again.note ? [`Extra request from the teacher: ${again.note}`] : []),
+            '<current>',
+            again.text.replace(/<\/?(current|source)\b[^>]*>/gi, ' '),
+            '</current>',
+          ]
+        : []),
       ...fenced(ask.sources),
     ].join('\n'),
   };

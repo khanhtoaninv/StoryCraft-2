@@ -311,8 +311,8 @@ export async function copyItem(c: Ctx, row: ItemRow): Promise<ItemRow> {
     await sys(c).batch([
       {
         sql: `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url,
-              file, entry, token, size, interactive, visibility)
-              VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, ?, 'private')`,
+              file, entry, token, size, interactive, reading_grade, visibility)
+              VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'private')`,
         params: [
           id,
           id,
@@ -326,6 +326,8 @@ export async function copyItem(c: Ctx, row: ItemRow): Promise<ItemRow> {
           row.kind === 'storyline' ? randomHex(16) : null,
           row.size,
           row.interactive ?? null,
+          // Nhân bản giữ kết quả chấm.
+          row.reading_grade ?? null,
         ],
       },
       {

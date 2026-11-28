@@ -140,6 +140,10 @@ export interface ReadingData {
   source: string;
   /** Cấp của bài đọc. */
   bodyLevel?: string;
+  /** Thể loại (mã ở Cài đặt › Dạng bài), trọng tâm, từ / cấu trúc cần học (bản 3.12). */
+  genre?: string;
+  focus?: string;
+  targets?: string[];
   blocks: Block[];
   images: Picture[];
   vocab: Vocab[];
@@ -842,6 +846,16 @@ export function checkReading(input: unknown): Checked<ReadingData> {
     vocab: [],
   };
   if ((LEVELS as readonly unknown[]).includes(v.bodyLevel)) out.bodyLevel = v.bodyLevel as string;
+  if (typeof v.genre === 'string' && ID.test(v.genre)) out.genre = v.genre;
+  const focus = str(v.focus, 200)
+    .replace(/[\r\n]+/g, ' ')
+    .trim();
+  if (focus) out.focus = focus;
+  const targets = (Array.isArray(v.targets) ? v.targets : [])
+    .map((x) => str(x, 100).replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .slice(0, 20);
+  if (targets.length) out.targets = [...new Set(targets)];
   const vocab = Array.isArray(v.vocab) ? v.vocab : [];
   if (vocab.length > VOCAB_MAX) return bad(`Bảng từ mới quá ${VOCAB_MAX} từ.`);
   const ids = new Set<string>();

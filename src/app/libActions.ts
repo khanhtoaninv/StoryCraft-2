@@ -64,9 +64,19 @@ export function lockState(me: Me | null, it: LibEntry): LockState {
 /** Trình duyệt: hỏi trước, nói rõ mục ẩn ngay và số buổi đang dùng bị vô hiệu (KD-3). */
 export async function submitEntry(lib: LibApi, it: LibEntry) {
   const sessions = (await lib.usage(it.id).catch(() => null))?.sessionCount ?? 0;
+  // Bài đọc chưa có điểm hoặc điểm cũ: nhắc, không chặn.
+  const graded =
+    it.kind === 'reading' ? (await lib.readingGrades(it.id).catch(() => null))?.current : undefined;
+  const remind =
+    graded === null
+      ? 'Bài đọc chưa được chấm.'
+      : graded && (graded.oldText || graded.oldCriteria)
+        ? 'Điểm của bài đọc đã cũ.'
+        : '';
   const r = await confirmDialog({
     title: `Trình duyệt "${it.title}"?`,
     body: [
+      remind,
       'Mục ẩn ngay: chỉ Học vụ, Quản trị dùng được đến khi có quyết định.',
       sessions ? `${sessions} buổi đang dùng mục này sẽ bị vô hiệu hóa.` : '',
       it.allChildren ? `Cả set (${it.allChildren} mục con) đi theo.` : '',

@@ -64,6 +64,8 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
             type,
             avoid: quiz.map((q) => q.q).filter(Boolean),
             role: replace ? roleOf(index, quiz.length) : undefined,
+            cefr: draft.bodyLevel,
+            genre: draft.genre,
           },
           signal,
         ),
@@ -115,7 +117,7 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
           />
           <button
             type="button"
-            className="ui-btn ui-btn--line"
+            className="ui-btn ui-btn--primary"
             disabled={!idle || !ready || !list.length}
             data-testid="reading-quiz-gen"
             onClick={() => void make()}

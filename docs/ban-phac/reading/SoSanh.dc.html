@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Viết lại: so hai bản</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#18181B}a:hover{color:#0B6FBA}
+button{font:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#F4F4F5;color:#18181B;font:13px/1.45 Inter,system-ui,sans-serif">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<strong style="font-size:15px">Chọn bản nào?</strong>
+<span style="color:#6B6B74">Bản mới viết theo nhận xét của tiêu chí 2, 4b, 4c</span>
+<span style="flex:1"></span>
+<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" checked style="accent-color:#18181B"> Tô chỗ khác nhau</label>
+</header>
+
+<section aria-label="Điểm hai bản" style="overflow-x:auto;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<table style="width:100%;min-width:760px;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums">
+<thead><tr style="color:#6B6B74;font-size:12px"><th style="padding:8px 14px;text-align:left;font-weight:500">Bản</th><th style="font-weight:500">Chung</th><th style="font-weight:500">1. Chính xác</th><th style="font-weight:500">2. Trình độ</th><th style="font-weight:500">3. Mạch lạc</th><th style="font-weight:500">4a. Thể loại</th><th style="font-weight:500">4b. Câu hỏi</th><th style="font-weight:500">4c. Trọng tâm</th></tr></thead>
+<tbody>
+<tr style="border-top:1px solid #E4E4E7"><td style="padding:9px 14px;text-align:left"><b>Đang có</b></td><td><b style="font-size:18px">8,6</b></td><td>9</td><td>8</td><td>9</td><td>10</td><td>8</td><td>7</td></tr>
+<tr style="border-top:1px solid #E4E4E7;background:#F0F0F2"><td style="padding:9px 14px;text-align:left"><b>Bản mới</b></td><td><b style="font-size:18px">9,3</b> <span style="font-size:12px">▲ 0,7</span></td><td><b>10</b> ▲</td><td><b>9</b> ▲</td><td>8 <span style="color:#C2410C">▼</span></td><td>10</td><td><b>10</b> ▲</td><td><b>10</b> ▲</td></tr>
+</tbody>
+</table>
+</section>
+
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:8px">
+<article aria-label="Bản đang có" style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:18px 24px;background:#fff;border:1px solid #E4E4E7;border-radius:14px;font-size:15px;line-height:1.8">
+<div style="display:flex;align-items:center;gap:10px;font-size:13px"><b>Đang có</b><span style="color:#6B6B74">318 từ</span><span style="flex:1"></span><button type="button" style="height:32px;padding:0 16px;border:1px solid #E4E4E7;border-radius:999px;background:#fff;font-weight:500">Giữ bản này</button></div>
+<h2 style="margin:0;font-size:19px">What is causing the problem?</h2>
+<p style="margin:0">One cause is the loss of wild flowers. When fields are used for a single crop, bees have less food. <span style="background:#FDE7D7">Scientists have shown that some pesticides are the reason bees die.</span> Diseases carried by small insects called mites also weaken whole colonies.</p>
+<h2 style="margin:0;font-size:19px">What are the results?</h2>
+<p style="margin:0">As a result, some farms produce less fruit. <span style="background:#FDE7D7">Consequently, growers must pay to bring in hives from other regions.</span> If the number of bees continues to fall, some foods may become more expensive.</p>
+</article>
+<article aria-label="Bản mới" style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:18px 24px;background:#fff;border:2px solid #18181B;border-radius:14px;font-size:15px;line-height:1.8">
+<div style="display:flex;align-items:center;gap:10px;font-size:13px"><b>Bản mới</b><span style="color:#6B6B74">336 từ</span><span style="flex:1"></span><button type="button" style="height:32px;padding:0 18px;border:0;border-radius:999px;background:#18181B;color:#fff;font-weight:600">Dùng bản mới</button></div>
+<h2 style="margin:0;font-size:19px">What is causing the problem?</h2>
+<p style="margin:0">One cause is the loss of wild flowers. When fields are used for a single crop, bees have less food. <span style="background:#DCEFFC">Some studies suggest that certain pesticides may also harm bees.</span> Diseases carried by small insects called mites weaken whole groups of bees. <span style="background:#DCEFFC">A weak group collects less food because of these diseases.</span></p>
+<h2 style="margin:0;font-size:19px">What are the results?</h2>
+<p style="margin:0">As a result, some farms produce less fruit. <span style="background:#DCEFFC">So growers must pay to bring in hives from other regions.</span> If the number of bees continues to fall, some foods may become more expensive.</p>
+</article>
+</div>
+<p style="margin:0;padding:0 6px;color:#6B6B74">Bản không được chọn bị bỏ. Bài đã có âm, từ mới hoặc ảnh thì app hỏi trước khi thay.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
