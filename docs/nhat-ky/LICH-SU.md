@@ -27,7 +27,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 **Ảnh minh họa ở bước Trình bày:**
 - **Người dùng yêu cầu:** thêm ảnh minh họa ở một vị trí trong bài, không chèn vào trong dòng chữ; chỉ để minh họa, không ảnh hưởng việc đọc và tô câu.
-- Đề xuất, chờ duyệt: ảnh đứng thành hàng riêng giữa hai đoạn; ảnh không thuộc câu nào (không đọc, không tô, không đổi mốc, dẫn chứng, âm, kết quả AI); cỡ Nhỏ / Vừa / Rộng, căn giữa, chú thích không bắt buộc; ảnh tải lên, từ Thư viện hoặc AI tạo; chừa sẵn chỗ theo tỉ lệ để tự cuộn không giật; bấm phóng to; gỡ có hỏi.
+- **Người dùng chốt:** ảnh đứng thành hàng riêng giữa hai đoạn.
+- Đề xuất kèm theo, chờ duyệt: ảnh không thuộc câu nào (không đọc, không tô, không đổi mốc, dẫn chứng, âm, kết quả AI); cỡ Nhỏ / Vừa / Rộng, căn giữa, chú thích không bắt buộc; ảnh tải lên, từ Thư viện hoặc AI tạo; chừa sẵn chỗ theo tỉ lệ để tự cuộn không giật; bấm phóng to; gỡ có hỏi.
 
 **Chưa trả lời:** chia hai đợt cho video; danh sách thể loại.
 
