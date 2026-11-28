@@ -2,6 +2,17 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.75: khối video không che nút (phiên 52, 28/11/2026; lệnh "code sửa theo đề nghị rồi test lại ở mức 2")
+
+- Lỗi: ở cửa sổ cao 720, khối video đứng yên cộng thanh Lưu cuối trang che hàng "Gen Quiz".
+- Sửa: video chỉ đứng yên khi cửa sổ rộng ≥ 861 và cao ≥ **820** (trước 720); khung hình cao tối đa **30%** cửa sổ (trước 34%). Thấp hơn thì cuộn theo trang.
+- `m12-video` thêm bước: cao 720 thì cuộn theo trang; cao 820 thì đứng yên, bấm được "Gen Quiz" và ô câu hỏi.
+
+### Tự quyết (chờ duyệt)
+1. Ngưỡng 820 và 30% (thay ý "đứng yên khi cao ≥ 720" ở tự quyết `0.12.74`).
+
+- 28/11/2026 (phiên 52) · `0.12.75`: khối video chỉ đứng yên khi cửa sổ cao ≥ 820.
+
 ## Test mức 2 của 0.12.74 (phiên 52, 28/11/2026; lệnh "Chạy test mức 2"; không đổi mã app)
 
 - Đơn vị **854/854**, máy chủ **169/169**, trình duyệt (`m12-video`, `m12-video-khung`, `m12-audio`, `script-audio`) **9 đạt / 1 đỏ**.

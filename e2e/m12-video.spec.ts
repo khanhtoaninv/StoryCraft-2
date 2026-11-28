@@ -126,6 +126,16 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await expect(page.getByTestId('video-loose')).toHaveCount(0);
   await save(page);
 
+  // Cửa sổ thấp: khối video cuộn theo trang. Đủ cao: đứng yên mà không che hàng Gen Quiz và ô câu hỏi.
+  const place = () =>
+    page.getByTestId('video-player').evaluate((el) => getComputedStyle(el).position);
+  expect(await place()).toBe('static');
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await expect.poll(place).toBe('sticky');
+  await page.getByTestId('video-suggest').click({ trial: true });
+  await page.getByTestId('video-q').last().click({ trial: true });
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   await page.getByTestId('edit-teach').click();
   await expect(page).toHaveURL(new RegExp(`#/vd/${id}$`));
   await expect(page.getByTestId('stage-video')).toBeVisible();

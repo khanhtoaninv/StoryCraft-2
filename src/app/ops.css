@@ -3125,18 +3125,18 @@ button.vid-group__head {
   gap: var(--ui-space-2);
 }
 /* Màn rộng và đủ cao: khối video đứng yên, câu hỏi cuộn bên dưới. */
-@media (min-width: 861px) and (min-height: 720px) {
+@media (min-width: 861px) and (min-height: 820px) {
   .vid-player {
     position: sticky;
     top: var(--ui-space-3);
     z-index: 4;
   }
   .vid-player .vid-stage {
-    width: min(100%, calc(34vh * var(--vid-ratio, 1.7778)));
+    width: min(100%, calc(30vh * var(--vid-ratio, 1.7778)));
     margin-inline: auto;
   }
   .vid-card {
-    scroll-margin-top: calc(34vh + 150px);
+    scroll-margin-top: calc(30vh + 150px);
   }
 }
 @media (max-width: 860px) {
