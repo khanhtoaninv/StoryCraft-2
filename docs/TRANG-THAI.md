@@ -9,7 +9,8 @@
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.80`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chấm điểm bài đọc, cài đặt Dạng bài:** đề xuất `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
+- **Chấm điểm bài đọc, cài đặt Dạng bài:** `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
+- **Ảnh trong bài đọc:** đã chốt (`DE-XUAT-READING-ANH.md`); chưa ghi SPEC, chưa code.
 - **Reading từ tư liệu** (SPEC 3.10): code đủ 5 đợt `0.12.80`, đạt mức 2; chờ xem tay, thử khóa thật, ~10 tư liệu thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
 - **Reading** (SPEC 3.9): code đủ 5 đợt `0.12.79`, đạt mức 2; chờ xem tay, thử khóa thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
@@ -20,13 +21,13 @@
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
 3. **Chụp, chấm lại 18 màn** (1280, 1440) theo `KE-HOACH-UI-MOC-12-DAT-8-5.md`; người dùng tự chấm màn 2, 5, 9. Chuẩn đã duyệt: TB ≥ 8,5, không màn < 8.
 4. **Kiểm tay** `KIEM-TAY-MOC-12.md` (viết cho `0.12.41`, **cần cập nhật theo SPEC 3.3** trước khi dùng; demo `DEMO.md`), diễn tập bước 6, chấm 4 vai (GV, VH ≥ 7.5; HV, Admin ≥ 7.0), duyệt mốc 12.
-- Cách chụp, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt. Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
+- E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. 5173/8787 là của người dùng, không dùng / tắt. Không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
 
 ## Việc khác còn lại
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
-3. Chạy đủ bộ e2e vẫn đỏ vài chục ca mốc 12 do quá hạn (chạy lại thì đạt), chưa rõ vì sao; `m11-dang-nhap` "máy dùng chung" chập chờn.
-4. Bảng bài / mẫu / giáo trình mốc 11 ở kho trường (chỉ đọc): bỏ sau khi chuyển trên máy chủ thật. Làm nóng đệm `0.11.6` (`Teach.tsx`): mốc 13.
+3. Đủ bộ e2e còn đỏ vài chục ca mốc 12 do quá hạn (chạy lại đạt); `m11-dang-nhap` "máy dùng chung" chập chờn.
+4. Bảng mốc 11 ở kho trường: bỏ sau khi chuyển máy chủ thật. Làm nóng đệm (`Teach.tsx`): mốc 13.
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10 (`DocBlock` K29, K32…).
 
 ## Chờ duyệt
@@ -40,18 +41,19 @@
 
 ## Thảo luận chưa chốt
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
-- Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
+- Take note chèn ảnh; chế độ đọc. FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
 ## Bản phác (`https://claude.ai/artifact/…`)
 - Riêng tư: hộp chọn `1XbSrMKKNogPx1Yq6EJrRr`, Giáo trình `HCJcRciPxk5WE7stXeSEDr`, Kiểm duyệt `9chZvT34UF6X8SDURA4YM8`.
 - **Ai có link đều xem được** (hỏi trước khi đăng thêm): Thư viện `ANJQSi4yxivibeBtPxqDu3`, Lịch dạy `7SpQfVATPUcpd65QqZSpd1`.
+- Riêng tư: Reading soạn, chấm, ảnh `CbdMm4EVyR7v2YPirRhMgc`.
 - 14 màn mốc 12: `8sCAmDPrQAv9ag6sB5rnUK`.
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Phiên 36–50 chưa so.
+- Phiên 36–52 chưa so.
 
 ## Git
 - Phiên 52: gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Gộp `0.12.80` vào `main` cục bộ, chưa đẩy.
-- Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
+- Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*`.

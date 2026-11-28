@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Ảnh trong bài đọc: đã chốt (phiên 52, 28/11/2026; chỉ tài liệu)
+
+Người dùng nêu: dán ảnh từ ngoài vào bước Trình bày, bấm ảnh ra quick menu, tay cầm co kéo, nháy đúp dời tâm. Chốt: mặc định bo góc, có viền, không bóng; quick menu chỉ Tỷ lệ và S, M, L, XL. Ghi ở `docs/DE-XUAT-READING-ANH.md`; vẽ thêm màn bước 3 cho bản phác (chờ đăng). Chưa ghi `SPEC.md`, chưa code.
+
+- 28/11/2026 (phiên 52): chốt đề xuất ảnh trong bài đọc.
+
 ## Đề xuất chấm điểm bài đọc, cài đặt Dạng bài (phiên 52, 28/11/2026; chỉ tài liệu)
 
 Người dùng nêu bảng tiêu chí chấm (thang 10), ô đánh giá ở mỗi bài, gen lại khi chưa ưng. Đã đồng ý: đặt ở phần cài đặt của Admin (Dạng bài › Reading), sáu đề xuất khi phân tích, nội dung mặc định có sẵn trong app với nút "Tiêu chí mặc định", gồm cả cách viết câu hỏi. Viết `docs/DE-XUAT-READING-CHAM-BAI.md`, chờ duyệt; chưa ghi `SPEC.md`, chưa code.
