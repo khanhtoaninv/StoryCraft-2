@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch code ảnh, in / PDF bài đọc (phiên 52, 28/11/2026; chỉ tài liệu)
+
+Người dùng yêu cầu lên kế hoạch code đúng, đủ, chính xác. Viết `docs/KE-HOACH-READING-ANH-IN.md` (dữ liệu Reading bản 2 → 3, năm đợt, kiểm), đối chiếu mã `0.12.80`; 7 điểm cần duyệt ở mục 0, trong đó quy tắc "câu Nháp không in" không xảy ra được với bản đã lưu. Chờ duyệt; chưa ghi `SPEC.md`, chưa code.
+
+- 28/11/2026 (phiên 52): kế hoạch code ảnh, in / PDF bài đọc, chờ duyệt.
+
 ## In, tải PDF bài đọc: đã chốt (phiên 52, 28/11/2026; chỉ tài liệu)
 
 Người dùng nêu: thêm nút in hoặc tải PDF cho bài đọc để giáo viên chủ động. Đồng ý: một nút "In / PDF", màn xem trước A4 có tùy chọn, in qua trình duyệt. Ghi ở `docs/DE-XUAT-READING-IN.md`; vẽ thêm màn vào bản phác. Chưa ghi `SPEC.md`, chưa code.

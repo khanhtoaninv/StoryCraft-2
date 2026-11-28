@@ -10,7 +10,7 @@
 
 ## Việc dở dang (bước kế tiếp)
 - **Chấm điểm bài đọc, cài đặt Dạng bài:** `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
-- **Ảnh, in / PDF bài đọc:** đã chốt (`DE-XUAT-READING-ANH.md`, `-IN.md`); chưa ghi SPEC, chưa code.
+- **Ảnh, in / PDF bài đọc:** `KE-HOACH-READING-ANH-IN.md` **chờ duyệt**; chưa code.
 - **Reading từ tư liệu** (SPEC 3.10): code đủ 5 đợt `0.12.80`, đạt mức 2; chờ xem tay, thử khóa thật, ~10 tư liệu thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
 - **Reading** (SPEC 3.9): code đủ 5 đợt `0.12.79`, đạt mức 2; chờ xem tay, thử khóa thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
