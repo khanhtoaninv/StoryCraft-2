@@ -106,7 +106,7 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
 
   // Xóa mốc: câu không mất, sang "Chưa chọn mốc"; chọn lại mốc.
   await page.getByTestId('video-mark-del-1').click();
-  await page.getByRole('button', { name: 'Xóa mốc' }).click();
+  await page.getByRole('button', { name: 'Xóa mốc', exact: true }).click();
   await expect(page.getByTestId('video-loose').getByTestId('video-question')).toHaveCount(1);
   await page.getByTestId('video-seek').fill('2');
   await page.getByTestId('video-set-cue').click();

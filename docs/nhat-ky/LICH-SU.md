@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 3 của 0.12.72 (phiên 52, 28/11/2026; lệnh "Chạy test mức 3"; không đổi mã app)
+
+- Đơn vị **839/849** (10 đỏ), máy chủ **169/169**, trình duyệt **726 đạt / 23 đỏ / 3 bỏ qua** (25,5 phút, cổng 4173/8887). Chạy lại 23 ca đỏ trên kho sạch, `--workers=1`: **19 đạt, 4 đỏ**.
+- Nguyên nhân (chưa sửa, chờ lệnh "code"):
+  1. `src/core/videoKit.ts` `maskedWords` viết `/S+/g` thay `/\S+/g`: phụ đề CC khi dạy trống. Đỏ: 1 đơn vị, `e2e/m12-video`.
+  2. `docs/vi-du/course-mau.json`, `course-thu-nghiem.json` còn `formatVersion` 11. Đỏ: 7 đơn vị (`core`, `lesson`, `assetHash`), 3 ca `m1-data`.
+  3. `src/app/ops.css` `.vid-mark__del` chữ 11 px (tối thiểu 12). Đỏ: 1 đơn vị `tokens`.
+  4. `src/lecture/themes/caption.ts` có mã màu cứng. Đỏ: 1 đơn vị `tokens`.
+- 19 ca mốc 12 đạt khi chạy lại: chập chờn khi chạy cả bộ (như các lượt trước).
+- Sửa ca kiểm `e2e/m12-video.spec.ts` (chọn nút "Xóa mốc" đúng tên). Ca này dừng ở bước phụ đề: **các bước sau chưa được kiểm**.
+- 28/11/2026 (phiên 52) `0.12.72` · test mức 3: chưa đạt.
+
 ## Đề nghị sửa đặc tả sau code Video (phiên 52, chờ duyệt)
 
 - `SPEC.md` §11.7, §12.4, §7.2, §11.6: bỏ nhãn "chưa làm" của Video khi nghiệm thu xong.

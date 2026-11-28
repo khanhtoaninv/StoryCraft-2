@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.72` (phiên 52, 28/11/2026): **chưa chạy bộ kiểm**. Mức 3 gần nhất ở `0.12.67` (27/11): đơn vị 839/839, máy chủ 167/167, trình duyệt 723 đạt / 20 đỏ / 3 bỏ qua / 4 không chạy; chạy lại ca đỏ trên kho sạch đều đạt. Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.72` (phiên 52, 28/11/2026): **mức 3 chưa đạt** (đơn vị 839/849, máy chủ 169/169, trình duyệt 726 đạt / 23 đỏ / 3 bỏ qua; chạy lại còn 4 đỏ). Chrome thật: `PW_CHROMIUM`.
 - Bản này đổi course sang `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.72`; chờ sửa lỗi test, kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **Video (`0.12.68`–`0.12.72`, phiên 52):** code đợt 0–5, **chưa chạy bộ kiểm** (chỉ ca thử đợt 0 đạt). Kế: người dùng chọn mức test → xem tay → đợt 6 (`KE-HOACH-VIDEO-TUONG-TAC.md`). Chưa xem trên màn thật, chưa thử khóa thật, video dài, MOV.
+- **Video (`0.12.68`–`0.12.72`):** kế: "code" sửa 4 nguyên nhân đỏ (`LICH-SU.md` "Test mức 3 của 0.12.72"; nặng nhất: phụ đề CC trống) → test lại → xem tay → đợt 6. Chưa xem màn thật, chưa thử khóa thật, video dài, MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -53,5 +53,5 @@
 
 ## Git
 - Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
-- Phiên 52: đã gộp `0.12.72` vào `main` cục bộ (lệnh "gộp main", chưa chạy bộ kiểm). Chưa đẩy.
+- Phiên 52: đã gộp mã `0.12.72` vào `main` cục bộ (lệnh "gộp main", trước khi test). Chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
