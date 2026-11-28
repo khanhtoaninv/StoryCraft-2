@@ -1589,6 +1589,19 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           submit={() => act(all ? { t: 'submit', ids: pageIds } : { t: 'submit', q: q.id })}
           reveal={reveal(q)}
         />
+        {inFrame && (env.obj.config?.seeIn as string[] | undefined)?.includes(q.id) && (
+          <button
+            type="button"
+            className="lt-btn lq-see"
+            data-testid="quiz-see"
+            onClick={(e) => {
+              e.stopPropagation();
+              ctx.frameRun?.(`see:${q.id}`);
+            }}
+          >
+            Xem trong bài
+          </button>
+        )}
         {show('hint') && !!q.hint && (qs.hint || !ctx.play) && (
           <Txt
             env={env}

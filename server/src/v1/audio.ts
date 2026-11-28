@@ -13,6 +13,7 @@ import {
 import { stripMarks } from '../../../src/core/scriptMask';
 import { STT_MAX_BYTES } from '../../../src/core/stt';
 import { readVideo } from '../../../src/core/videoKit';
+import { readReading } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
 import { askQuiz, transcribeBytes } from './aiService';
 import type { Ctx, Handler } from './api';
@@ -29,12 +30,20 @@ interface FileInfo {
   size: number;
 }
 
-/** Mục có phần tương tác: Audio hoặc Video có tệp. */
-async function mediaItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo }> {
+/** Mục có phần tương tác: Audio, Video có tệp, hoặc Reading (không có tệp chính). */
+async function mediaItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo | null }> {
   const row = await itemOf(c, c.params.iid);
+  if (row.kind === 'reading') return { row, file: null };
   if ((row.kind !== 'audio' && row.kind !== 'video') || !row.file)
     throw fail(400, 'kind', 'Mục này không phải Audio hay Video.');
   return { row, file: JSON.parse(row.file) as FileInfo };
+}
+
+/** Mục Audio, Video có tệp. */
+async function fileItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo }> {
+  const got = await mediaItem(c);
+  if (!got.file) throw fail(400, 'kind', 'Mục này không phải Audio hay Video.');
+  return { row: got.row, file: got.file };
 }
 
 /** Phần tương tác đang lưu và ảnh đi kèm (ảnh của Audio, ảnh bìa tải lên của Video). */
@@ -59,13 +68,14 @@ async function canEdit(c: Ctx, row: ItemRow): Promise<string | null> {
   return null;
 }
 
-async function editItem(c: Ctx) {
-  const got = await mediaItem(c);
-  if (!(await owns(c, got.row))) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
-  await notWaiting(c, got.row.origin_id);
-  const why = await canEdit(c, got.row);
+/** Mục có phần tương tác mà người gọi đang sửa được. */
+export async function editItem(c: Ctx): Promise<ItemRow> {
+  const { row } = await mediaItem(c);
+  if (!(await owns(c, row))) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+  await notWaiting(c, row.origin_id);
+  const why = await canEdit(c, row);
   if (why) throw fail(409, 'done', why);
-  return got;
+  return row;
 }
 
 const base = (c: Ctx) => `/api/v1/lib/items/${encodeURIComponent(c.params.iid)}`;
@@ -82,11 +92,20 @@ export const AUDIO_H: Record<string, Handler> = {
   /** Phần tương tác của mục (theo quyền đọc mục), kèm đường tệp âm, ảnh. */
   async libAudioGet(c) {
     const { row, file } = await mediaItem(c);
-    const { data, image } = partsOf(row);
     const editReason = await canEdit(c, row);
-    return {
+    const common = {
       id: row.id,
       title: row.title,
+      canEdit: !editReason,
+      /** Người quản mục nhưng đang bị chặn sửa: lý do để hiện. */
+      editReason: (await owns(c, row)) ? editReason : null,
+      services: editReason ? null : await services(c),
+      updatedAt: row.updated_at,
+    };
+    if (!file) return { ...common, data: readReading(row.interactive) };
+    const { data, image } = partsOf(row);
+    return {
+      ...common,
       // Khóa theo loại mục: `audio` hoặc `video`.
       [row.kind]: {
         // `?v=` đổi khi đổi tệp: trình duyệt không dùng bản đệm của tệp cũ.
@@ -97,17 +116,12 @@ export const AUDIO_H: Record<string, Handler> = {
       },
       imageUrl: image ? `${base(c)}/image?v=${image.hash.slice(0, 12)}` : null,
       data,
-      canEdit: !editReason,
-      /** Người quản mục nhưng đang bị chặn sửa: lý do để hiện. */
-      editReason: (await owns(c, row)) ? editReason : null,
-      services: editReason ? null : await services(c),
-      updatedAt: row.updated_at,
     };
   },
 
   /** Lưu toàn bộ phần tương tác. Đổi nội dung nên đổi dấu `content_mark`. */
   async libAudioPut(c) {
-    const { row } = await editItem(c);
+    const row = await editItem(c);
     const data = await checkedInteractive(c, row, c.body.data);
     await sys(c).run(
       'UPDATE library_items SET interactive = ?, content_mark = ?, updated_at = ? WHERE id = ?',
@@ -117,7 +131,7 @@ export const AUDIO_H: Record<string, Handler> = {
   },
 
   async libAudioImage(c) {
-    const { row } = await mediaItem(c);
+    const { row } = await fileItem(c);
     const { image } = partsOf(row);
     const obj = image ? await c.env.R2.get(`assets/${image.hash}`) : null;
     if (!image || !obj) throw fail(404, 'file', 'Không có ảnh.');
@@ -135,8 +149,9 @@ export const AUDIO_H: Record<string, Handler> = {
    * chưa lưu vào mục.
    */
   async libAudioScript(c) {
-    const got = await editItem(c);
+    await editItem(c);
     // Video: trình duyệt tách tiếng rồi gửi từng đoạn (`libTranscribe`).
+    const got = await fileItem(c);
     if (got.row.kind !== 'audio') throw fail(400, 'kind', 'Mục này không phải Audio.');
     const file = c.body.file ? await readFile(c, 'audio', c.body.file) : got.file;
     const mode = str(c.body.mode, 10);

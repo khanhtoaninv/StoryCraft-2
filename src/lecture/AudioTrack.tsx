@@ -29,7 +29,7 @@ export interface BarCue {
 }
 
 /** Trạng thái phát, đọc theo đồng hồ của tệp âm (đọc lại nhiều lần mỗi giây). */
-function useTrack(track: TrackAudio | null) {
+export function useTrack(track: TrackAudio | null) {
   const [st, setSt] = useState<TrackState | null>(null);
   const [rate, setRate] = useState(1);
   const [dur, setDur] = useState(0);
@@ -50,7 +50,7 @@ function useTrack(track: TrackAudio | null) {
 
 const refOf = (obj: Obj) => (typeof obj.config?.src === 'string' ? obj.config.src : null);
 
-function useObjTrack(obj: Obj, ctx: ViewCtx) {
+export function useObjTrack(obj: Obj, ctx: ViewCtx) {
   const ref = refOf(obj);
   const make = ctx.play ? ctx.track : undefined;
   const [track, setTrack] = useState<TrackAudio | null>(null);

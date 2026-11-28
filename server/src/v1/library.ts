@@ -14,6 +14,7 @@ import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
 import { checkInteractive, readInteractive, type AudioImage } from '../../../src/core/audioKit';
 import { checkVideo, readVideo } from '../../../src/core/videoKit';
+import { checkReading, readingFiles } from '../../../src/core/readingKit';
 import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
 import type { Asset, Course } from '../../../src/core/types';
@@ -48,6 +49,7 @@ export const ITEM_KINDS = [
   'pdf',
   'link',
   'html',
+  'reading',
 ] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
@@ -380,6 +382,21 @@ export async function checkedInteractive(c: Ctx, row: ItemRow, input: unknown) {
     if (hash !== old)
       await registerAsset(c, row.id, hash, { name, kind: 'image', size: head.size, mime });
   };
+  if (row.kind === 'reading') {
+    const checked = checkReading(input);
+    if (!checked.ok) throw fail(422, 'invalid', checked.error);
+    for (const f of readingFiles(checked.value)) {
+      const head = await c.env.R2.head(`assets/${f.hash}`);
+      if (!head) throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
+      await registerAsset(c, row.id, f.hash, {
+        name: f.name,
+        kind: f.kind,
+        size: head.size,
+        mime: f.mime,
+      });
+    }
+    return checked.value;
+  }
   if (row.kind === 'video') {
     const checked = checkVideo(input);
     if (!checked.ok) throw fail(422, 'invalid', checked.error);

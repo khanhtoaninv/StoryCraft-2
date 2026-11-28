@@ -2,6 +2,29 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt"; chưa chạy test)
+
+Đã làm (SPEC 3.9, §11.7): loại mục Reading trong "+ Tạo mới" và bộ lọc; màn sửa bốn bước (bài gốc, Nguồn, đánh giá và chuyển cấp; âm cả bài, ghép bài dài, lấy mốc, sửa mốc; ô soạn có B I U H1–H3 màu, `[x]`, `[[x]]`, bảng từ mới; quiz và câu dẫn chứng); khung dạy `#/rd/<mục>` (tô câu, từ ẩn, khung từ mới, dẫn chứng, "Xem trong bài", Lần lượt / Chung màn); máy chủ `reading.ts` (tám đường mới) và chặn chia sẻ khi thiếu Nguồn. Một commit cho cả năm đợt (các đợt dùng chung tệp lõi). Tệp kiểm mới, chưa chạy: `readingKit.test.ts`, `m12-reading.test.ts`, `m12-reading.spec.ts`. Đã chạy: build, lint.
+
+**Tự quyết (chờ duyệt):**
+1. Bài đọc khi dạy dùng đối tượng khối script (`config.reading`): không đổi cấu trúc course, `formatVersion` giữ 12 (kế hoạch dự kiến 13), không cần di chuyển dữ liệu.
+2. Mốc thời gian và dẫn chứng đi theo chữ của câu: tách, gộp hoặc đổi chữ câu dẫn chứng thì "Cần chọn lại".
+3. Bước 1 chỉ đặt bài đọc; sửa chữ ở bước 3. Bản chuyển cấp sửa dạng chữ (`#`, `##` là tiêu đề).
+4. Màu chữ: năm màu theme (nhấn, xanh lá, đỏ, phụ, xám).
+5. Từ đã có nội dung mà gõ sửa mất dấu: dòng giữ ở cuối bảng, ghi "Không còn trong bài", xóa tay. Âm từ, âm giải thích gỡ được (hỏi).
+6. Đường tạo âm riêng cho Reading (đường của trình soạn bài chỉ cho người soạn bài).
+7. Ảnh: `gpt-image-2.6-flare` 1024², chất lượng thấp, webp (đổi bằng `OPENAI_IMAGE_MODEL`; `gpt-image-1` đã ngừng 23/10/2026). Chữ dùng cùng mô hình với quiz.
+8. Thiếu Nguồn cũng chặn Học vụ duyệt công khai / đổi sang Công khai; không chặn đưa vào giáo trình.
+9. Tắt Quiz thì không tô dẫn chứng.
+10. Ảnh chọn từ Thư viện được chép thành tệp của bài.
+11. Sửa bài gốc thì bỏ cấp ước lượng. Bước đang mở và bản chuyển đang chờ giữ qua lần Lưu, không ghi lên máy chủ.
+
+**Đề nghị sửa đặc tả (chờ duyệt):** §11.7, tiêu đề mục Reading đổi "mốc 12, chưa code" thành "mốc 12, code `0.12.79`"; thêm điểm 8 vào "Nguồn bắt buộc khi chia sẻ".
+
+**Chưa làm:** tiêu chí hoàn thành Reading ở `KE-HOACH-DUNG.md`; nhãn thẻ bước trên bản phác.
+
+- 28/11/2026 (phiên 52) · `0.12.79`: Reading đủ năm đợt; chưa chạy test.
+
 ## Sửa đặc tả bản 3.9: Reading (phiên 52, 28/11/2026; "Duyệt cả")
 
 - `SPEC.md`: §11.6 (loại và "+ Tạo mới" Reading), §11.7 (cơ chế chung, mục "Reading"), §12.4 (khóa dịch vụ). `KE-HOACH-DUNG.md`: Reading vào mốc 12, năm đợt.

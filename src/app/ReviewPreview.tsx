@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { ItemInfo, ItemKind, MyItem } from '../core/serverLib';
 import { libApi } from './ctx';
-import { teach, viewItem } from './KhoBai';
+import { isFramed, teach, viewItem } from './KhoBai';
 import { KindCover } from './resourceActions';
 
 /** Mở xem thử toàn màn hình (bài giảng, Storyline) hoặc ở thẻ mới (mục khác). */
@@ -50,7 +50,8 @@ export function MediaFrame({
           ) : url ? (
             <p className="res-url">{url}</p>
           ) : (
-            !(kind === 'audio' && fileUrl) && <p className="acc-muted">Mục này mở ở thẻ mới.</p>
+            !(kind === 'audio' && fileUrl) &&
+            kind !== 'reading' && <p className="acc-muted">Mục này mở ở thẻ mới.</p>
           )}
         </div>
       )}
@@ -96,7 +97,7 @@ export function ReviewPreview({
       />
       {!bare && (
         <div className="acc-row">
-          {framed || item.kind === 'audio' || item.kind === 'video' ? (
+          {framed || isFramed(item.kind) ? (
             <button type="button" className="ui-btn ui-btn--line" onClick={() => teach(item)}>
               Xem trước toàn màn hình
             </button>

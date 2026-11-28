@@ -22,6 +22,7 @@ import {
   copyItem,
   loadLinks,
   managerShare,
+  needSource,
   rowsOf,
   withLinks,
   type Links,
@@ -144,6 +145,7 @@ export const LIB_REVIEW_H: Record<string, Handler> = {
     const set = setOf(L, row.origin_id);
     for (const o of set) {
       const latest = (await rowsOf(c, [o])).get(o)?.[0];
+      if (latest) needSource([latest]);
       if (latest?.kind === 'course') await noOtherHolder(c, latest, str(c.body.client, 64));
     }
     await setFlag(c, set, { submit_state: 'wait', submit_note: null, submitted_at: now() });

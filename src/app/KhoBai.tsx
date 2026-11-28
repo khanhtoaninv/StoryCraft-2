@@ -44,7 +44,7 @@ import { readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
-const FRAME_PATH: Partial<Record<ItemKind, string>> = { audio: 'au', video: 'vd' };
+const FRAME_PATH: Partial<Record<ItemKind, string>> = { reading: 'rd', audio: 'au', video: 'vd' };
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: { kind: ItemKind; id: string }) {
@@ -53,7 +53,10 @@ export function teach(item: { kind: ItemKind; id: string }) {
   go(`#/${at}/${encodeURIComponent(item.id)}`);
 }
 
-/** Mở mục ngoài app (PDF, ảnh, HTML, link) ở thẻ mới; Audio, Video mở ở khung tương tác của app. */
+/** Loại mục mở bằng khung tương tác của app (SPEC §11.7). */
+export const isFramed = (kind: ItemKind) => kind in FRAME_PATH;
+
+/** Mở mục ngoài app (PDF, ảnh, HTML, link) ở thẻ mới; Reading, Audio, Video mở ở khung của app. */
 export async function viewItem(id: string) {
   const lib = libApi();
   if (!lib) return;
@@ -260,6 +263,14 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       // Audio, Video: mở màn sửa, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
       if (k === 'audio' || k === 'video') go(editHash(id));
     });
+  /** Reading bắt đầu từ chữ: tạo mục trống rồi mở màn sửa. */
+  const addReading = () =>
+    void guard(async () => {
+      const made = await lib.createItem({ kind: 'reading', title: 'Reading mới' });
+      await shelve(made.id);
+      added(made.title);
+      go(editHash(made.id));
+    });
   const addLink = () =>
     void guard(async () => {
       const d = await confirmDialog({
@@ -374,7 +385,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         );
       if (author && !x.system) add('teach', 'Dạy', () => teach(x));
     }
-    if ((x.kind === 'audio' || x.kind === 'video') && author) add('teach', 'Dạy', () => teach(x));
+    if (isFramed(x.kind) && author) add('teach', 'Dạy', () => teach(x));
     if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));
@@ -516,6 +527,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                 onClick={() => {
                   if (k === 'course') setCreating(true);
                   else if (k === 'link') addLink();
+                  else if (k === 'reading') addReading();
                   else if (k === 'storyline') zip.current?.click();
                   else if (file.current) {
                     file.current.accept = ACCEPT[k] ?? '';

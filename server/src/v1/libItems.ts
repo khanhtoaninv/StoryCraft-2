@@ -145,6 +145,44 @@ export const launchUrl = (r: Pick<ItemRow, 'id' | 'token' | 'entry'>) =>
 const SL_CSP =
   "sandbox allow-scripts allow-forms allow-popups allow-pointer-lock allow-modals; frame-ancestors 'self'";
 
+/** Trả một tệp trong kho. Audio, video: trình phát cần đọc từng khúc (`Range`) để tua tới giữa tệp. */
+export async function serveBlob(
+  c: Ctx,
+  hash: string,
+  mime: string,
+  extra: Record<string, string> = {},
+): Promise<Response> {
+  const key = `assets/${hash}`;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(c.req.headers.get('range') ?? '');
+  const total = m ? (await c.env.R2.head(key))?.size : undefined;
+  let range: { offset: number; length: number } | null = null;
+  if (m && total !== undefined && (m[1] || m[2])) {
+    const from = m[1] ? Number(m[1]) : Math.max(0, total - Number(m[2]));
+    const to = m[1] && m[2] ? Math.min(total - 1, Number(m[2])) : total - 1;
+    if (from > to || from >= total)
+      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}` } });
+    range = { offset: from, length: to - from + 1 };
+  }
+  const obj = await c.env.R2.get(key, range ? { range } : undefined);
+  if (!obj) throw fail(404, 'file', 'Không có tệp này.');
+  return new Response(obj.body, {
+    status: range ? 206 : 200,
+    headers: {
+      'content-type': mime,
+      'x-content-type-options': 'nosniff',
+      'cache-control': 'private, max-age=3600',
+      'accept-ranges': 'bytes',
+      ...(range
+        ? {
+            'content-range': `bytes ${range.offset}-${range.offset + range.length - 1}/${total}`,
+            'content-length': String(range.length),
+          }
+        : {}),
+      ...extra,
+    },
+  });
+}
+
 const fileUrl = (id: string) => `/api/v1/lib/items/${encodeURIComponent(id)}/file`;
 
 /** Mô tả một mục cho app: thêm đường mở tệp / chiếu / link. */
@@ -259,7 +297,7 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       if (!can(c.principal!, 'course.author'))
         throw fail(403, 'forbidden', 'Chỉ giáo viên tạo bài Storyline.');
       Object.assign(base, await readPack(c, c.body.files), { token: randomHex(16) });
-    } else throw fail(400, 'kind', 'Loại mục không có.');
+    } else if (kind !== 'reading') throw fail(400, 'kind', 'Loại mục không có.');
     // Mục mới của mọi vai đều khóa (C7, C8); Học vụ / Admin đánh dấu đưa vào Hệ thống ngay khi tạo (KD-7).
     await sys(c).run(
       `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
@@ -304,7 +342,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     // Màn sửa Audio, Video gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
     const parts = c.body.interactive !== undefined;
     const media = row.kind === 'audio' || row.kind === 'video';
-    if (parts && !media) throw fail(400, 'kind', 'Chỉ mục Audio, Video có phần tương tác.');
+    if (parts && !media && row.kind !== 'reading')
+      throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading có phần tương tác.');
     const changed =
       c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
     if (row.kind === 'storyline' && changed && !system)
@@ -359,39 +398,9 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     const row = await itemOf(c, c.params.iid);
     const f = row.file ? (JSON.parse(row.file) as { hash?: string; mime?: string }) : null;
     if (!f?.hash || row.kind === 'storyline') throw fail(404, 'file', 'Không có tệp này.');
-    const key = `assets/${f.hash}`;
-    // Audio, video: trình phát cần đọc từng khúc (`Range`) để tua tới giữa tệp.
-    const m = /^bytes=(\d*)-(\d*)$/.exec(c.req.headers.get('range') ?? '');
-    const total = m ? (await c.env.R2.head(key))?.size : undefined;
-    let range: { offset: number; length: number } | null = null;
-    if (m && total !== undefined && (m[1] || m[2])) {
-      const from = m[1] ? Number(m[1]) : Math.max(0, total - Number(m[2]));
-      const to = m[1] && m[2] ? Math.min(total - 1, Number(m[2])) : total - 1;
-      if (from > to || from >= total)
-        return new Response(null, {
-          status: 416,
-          headers: { 'content-range': `bytes */${total}` },
-        });
-      range = { offset: from, length: to - from + 1 };
-    }
-    const obj = await c.env.R2.get(key, range ? { range } : undefined);
-    if (!obj) throw fail(404, 'file', 'Không có tệp này.');
-    return new Response(obj.body, {
-      status: range ? 206 : 200,
-      headers: {
-        'content-type': f.mime ?? 'application/octet-stream',
-        'x-content-type-options': 'nosniff',
-        'cache-control': 'private, max-age=3600',
-        'accept-ranges': 'bytes',
-        ...(range
-          ? {
-              'content-range': `bytes ${range.offset}-${range.offset + range.length - 1}/${total}`,
-              'content-length': String(range.length),
-            }
-          : {}),
-        ...(row.kind === 'html' ? { 'content-security-policy': SL_CSP } : {}),
-      },
-    });
+    const csp: Record<string, string> =
+      row.kind === 'html' ? { 'content-security-policy': SL_CSP } : {};
+    return serveBlob(c, f.hash, f.mime ?? 'application/octet-stream', csp);
   },
 
   /** Một tệp của bài Storyline (đường có mã ngẫu nhiên; khung chiếu sandbox nên không có cookie). */

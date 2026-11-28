@@ -1,5 +1,5 @@
 // Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio: tên, tệp âm, ảnh, script, quiz; Video: tên, tệp, ảnh bìa,
-// script, quiz. PDF, ảnh, HTML, link:
+// script, quiz; Reading: tên và bốn bước soạn. PDF, ảnh, HTML, link:
 // tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa bấm thì chưa đổi gì;
 // rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
 import {
@@ -16,8 +16,11 @@ import {
   type AudioView,
   type ItemInfo,
   type LibApi,
+  type ReadingView,
   type VideoView,
 } from '../core/serverLib';
+import { readingData, readingDraft, type ReadingDraft } from './readingDraft';
+import { ReadingEditor } from './ReadingEditor';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
@@ -57,6 +60,7 @@ interface Snap {
   form: ReturnType<typeof formOf>;
   audio: AudioDraft | null;
   video: VideoDraft | null;
+  reading: ReadingDraft | null;
 }
 
 interface Loaded {
@@ -65,6 +69,8 @@ interface Loaded {
   audio: AudioView | null;
   /** Phần tương tác (mục Video). */
   video: VideoView | null;
+  /** Phần tương tác (mục Reading). */
+  reading: ReadingView | null;
   /** Đổi sau mỗi lần đọc lại: màn dựng lại bản nháp. */
   seq: number;
 }
@@ -83,6 +89,7 @@ export function ResourceEdit({ id }: { id: string }) {
       const item = await lib.item(id);
       const audio = item.kind === 'audio' ? await lib.audio(id) : null;
       const video = item.kind === 'video' ? await lib.video(id) : null;
+      const reading = item.kind === 'reading' ? await lib.reading(id) : null;
       const url = audio?.audio.url ?? video?.video.url ?? null;
       // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
       const keep = url === media.current;
@@ -91,9 +98,10 @@ export function ResourceEdit({ id }: { id: string }) {
         form: formOf(item),
         audio: audio ? audioDraft(audio) : null,
         video: video ? videoDraft(video) : null,
+        reading: reading ? readingDraft(reading) : null,
       };
       setHistory((h) => rebase(h, saved, keep));
-      setData({ item, audio, video, seq: ++seq.current });
+      setData({ item, audio, video, reading, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -144,12 +152,12 @@ function Form({
   history: History<Snap>;
   setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
-  const { item, audio, video } = data;
-  /** Mục có phần tương tác (Audio, Video). */
-  const media = audio ?? video;
+  const { item, audio, video, reading } = data;
+  /** Mục có phần tương tác (Audio, Video, Reading). */
+  const media = audio ?? video ?? reading;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
-  const { form, audio: draft, video: vdraft } = history.present;
+  const { form, audio: draft, video: vdraft, reading: rdraft } = history.present;
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
     const at = stamp();
@@ -168,6 +176,12 @@ function Form({
       const next = typeof v === 'function' ? v(s.video) : v;
       return next === s.video ? s : { ...s, video: next };
     });
+  const setRdraft: Dispatch<SetStateAction<ReadingDraft>> = (v) =>
+    change((s) => {
+      if (!s.reading) return s;
+      const next = typeof v === 'function' ? v(s.reading) : v;
+      return next === s.reading ? s : { ...s, reading: next };
+    });
   /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
   const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
@@ -185,13 +199,17 @@ function Form({
       !!vdraft &&
       (!!vdraft.file ||
         JSON.stringify(videoData(vdraft)) !== JSON.stringify(videoData(videoDraft(video))) ||
-        vdraft.quiz.some((q) => q.draft)));
+        vdraft.quiz.some((q) => q.draft))) ||
+    (!!reading &&
+      !!rdraft &&
+      (JSON.stringify(readingData(rdraft)) !== JSON.stringify(readingData(readingDraft(reading))) ||
+        rdraft.quiz.some((q) => q.draft)));
   const dirty =
     (Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged;
   useLeaveGuard(dirty);
   const saving = busy === 'save';
-  /** Màn sửa Audio, Video có Hoàn tác. */
-  const undoable = !!(audio ?? video);
+  /** Màn sửa Audio, Video, Reading có Hoàn tác. */
+  const undoable = !!media;
   const step = (back: boolean) => {
     // Ô cụm phụ đề đang gõ giữ chữ riêng: rời ô trước để hiện đúng bản lấy lại.
     const el = document.activeElement;
@@ -212,7 +230,7 @@ function Form({
       if (!back && k !== 'y' && !(k === 'z' && e.shiftKey)) return;
       // Hộp thoại đang mở, hoặc ô nằm ngoài bản nháp (ô "Dán script"): để trình duyệt xử lý.
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
-      if (e.target instanceof Element && e.target.closest('.aud-paste')) return;
+      if (e.target instanceof Element && e.target.closest('.aud-paste, [data-own-undo]')) return;
       e.preventDefault();
       latest.current(back);
     };
@@ -225,7 +243,7 @@ function Form({
   const waiting = item.submit === 'wait';
   // Audio, Video: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
   const open = media ? media.canEdit : item.system || isDraft(item);
-  const badQuiz = (draft ?? vdraft)?.quiz.some((q) => questionError(q)) ?? false;
+  const badQuiz = (draft ?? vdraft ?? rdraft)?.quiz.some((q) => questionError(q)) ?? false;
   const valid = !!form.title.trim() && (item.kind !== 'link' || !!form.url.trim()) && !badQuiz;
   const kind = item.kind;
 
@@ -287,6 +305,8 @@ function Form({
           // Một lần lưu: tên, tệp, ảnh, script, quiz.
           if (parts.file) patch.file = parts.file;
           if (partsChanged) patch.interactive = draft ? draftData(draft) : videoData(vdraft!);
+        } else if (rdraft) {
+          if (partsChanged) patch.interactive = readingData(rdraft);
         } else if (file) patch.file = file;
         if (Object.keys(patch).length) await lib.patchItem(item.id, patch);
         if (changed('description'))
@@ -345,7 +365,7 @@ function Form({
         <span>Sửa</span>
       </p>
       <div
-        className={video ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
+        className={video || reading ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
         data-testid="resource-edit"
       >
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
@@ -353,7 +373,7 @@ function Form({
             <div className="res-edit">
               {field('title', 'Tên', 200)}
               {kind === 'link' && field('url', 'Địa chỉ link')}
-              {kind !== 'audio' && kind !== 'video' && (
+              {!media && (
                 <>
                   <label className="ops-field">
                     <span className="ops-field__label">Mô tả ngắn</span>
@@ -374,6 +394,15 @@ function Form({
             <AudioEditor lib={lib} id={item.id} view={audio} draft={draft} setDraft={setDraft} />
           ) : vdraft && video ? (
             <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
+          ) : rdraft && reading ? (
+            <ReadingEditor
+              lib={lib}
+              id={item.id}
+              view={reading}
+              draft={rdraft}
+              setDraft={setRdraft}
+              locked={saving}
+            />
           ) : (
             kind !== 'link' &&
             kind !== 'storyline' && (

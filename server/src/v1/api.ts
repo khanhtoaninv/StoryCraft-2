@@ -35,6 +35,7 @@ import { AI_H } from './aiService';
 import { AUDIO_H } from './audio';
 import { SETTINGS_H } from './settings';
 import { LIB_ITEM_H } from './libItems';
+import { READING_H } from './reading';
 import { LIB_REVIEW_H } from './libReview';
 import { LIB_SHARE_H } from './libShare';
 import { OPS_H } from './ops';
@@ -82,6 +83,7 @@ export interface V1Env {
   SETTINGS_KEY?: string;
   OPENAI_BASE_URL?: string;
   OPENAI_QUIZ_MODEL?: string;
+  OPENAI_IMAGE_MODEL?: string;
 }
 
 const MIN = 60_000;
@@ -1756,6 +1758,7 @@ const H: Record<string, Handler> = {
   ...LIB_FLOW_H,
   ...LIB_ITEM_H,
   ...AUDIO_H,
+  ...READING_H,
   ...AI_H,
   ...SETTINGS_H,
   ...LIB_SHARE_H,

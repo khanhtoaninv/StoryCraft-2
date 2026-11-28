@@ -13,6 +13,8 @@ export interface ThemeTokens {
   border?: { thin: number; thick: number; color: string };
   /** Phụ đề CC của Video (SPEC §7.2); vắng mặt thì trắng, viền đen, nền vàng. */
   caption?: { text?: string; edge?: string; mark?: string };
+  /** Bài đọc Reading (SPEC §11.7); vắng mặt thì vàng, xanh lá, xanh biển. */
+  reading?: { now?: string; evidence?: string; word?: string };
   shadow?: Record<string, string>;
   [group: string]: unknown;
 }

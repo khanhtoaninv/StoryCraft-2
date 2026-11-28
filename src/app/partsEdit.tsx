@@ -43,7 +43,7 @@ async function consent(user: string) {
   }
   const r = await confirmDialog({
     title: 'Gửi nội dung ra dịch vụ ngoài?',
-    body: 'Tệp âm (với video: phần tiếng tách từ video) hoặc script của bài được gửi tới dịch vụ trí tuệ nhân tạo bên ngoài (OpenAI) để tạo script, gợi ý câu hỏi. Không gửi nội dung có thông tin riêng của học sinh.',
+    body: 'Tệp âm (với video: phần tiếng tách từ video), script hoặc chữ của bài đọc được gửi tới dịch vụ trí tuệ nhân tạo bên ngoài (OpenAI) để tạo script, âm, ảnh, nội dung và câu hỏi. Không gửi nội dung có thông tin riêng của học sinh.',
     confirmLabel: 'Đồng ý gửi',
   });
   if (!r.ok) return false;

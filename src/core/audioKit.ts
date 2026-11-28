@@ -224,14 +224,15 @@ export function readInteractive(raw: string | null | undefined): AudioInteractiv
 
 // ---------- Canh chữ dán theo âm ----------
 
-const norm = (s: string) =>
+/** Từ để so khớp: chỉ chữ và số, chữ thường. */
+export const normWord = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFC')
     .replace(/[^\p{L}\p{N}]+/gu, '');
 
 /** Cặp (chỉ số từ dán, chỉ số từ nghe được) khớp nhau, giữ thứ tự (dãy con chung dài nhất). */
-function matchWords(a: string[], b: string[]): [number, number][] {
+export function matchWords(a: string[], b: string[]): [number, number][] {
   const n = a.length;
   const m = b.length;
   // Bảng (n+1) × (m+1) trong một mảng phẳng; bài quá dài thì khớp tham lam.
@@ -280,10 +281,10 @@ export function alignPasted(pasted: string, heard: ScriptWord[], duration = 0): 
   const tokens = rows.flatMap((row, line) => row.split(/\s+/).map((w) => ({ w, line })));
   if (!tokens.length) throw new Error('Chưa có chữ để canh.');
   const pairs = matchWords(
-    tokens.map((t) => norm(t.w)),
-    heard.map((h) => norm(h.w)),
+    tokens.map((t) => normWord(t.w)),
+    heard.map((h) => normWord(h.w)),
   );
-  const real = tokens.filter((t) => norm(t.w)).length;
+  const real = tokens.filter((t) => normWord(t.w)).length;
   if (pairs.length < Math.max(1, Math.floor(real * 0.2)))
     throw new Error(
       'Chữ dán không khớp với âm thanh (khớp được quá ít từ). Kiểm tra lại chữ hoặc dùng "Tạo script tự động".',

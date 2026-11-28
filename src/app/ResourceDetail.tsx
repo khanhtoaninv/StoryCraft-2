@@ -16,7 +16,7 @@ import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { LibStatusBadge } from './libTabs';
-import { NeedSchool, teach } from './KhoBai';
+import { isFramed, NeedSchool, teach } from './KhoBai';
 import { submitEntry, trashEntry, withdrawEntry } from './libActions';
 import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
@@ -197,7 +197,7 @@ export function ResourceDetail({ id }: { id: string }) {
               {viewOnly ? 'Mở soạn' : 'Sửa'}
             </button>
           )}
-          {(item.kind === 'audio' || item.kind === 'video') && author && (
+          {isFramed(item.kind) && author && (
             <button
               type="button"
               className="ui-btn ui-btn--line"

@@ -7,25 +7,77 @@ import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
-import type { AudioScript, Course, Template } from './types';
+import type { ReadingData, ReadingQuestion } from './readingKit';
+import type { AudioScript, Course, ScriptWord, Template } from './types';
 
 type CallApi = typeof api;
 const enc = encodeURIComponent;
 
+/** Chia sẻ, trình duyệt một Reading chưa ghi Nguồn: app mở màn sửa tại ô Nguồn. */
+export class NeedSource extends Error {
+  constructor(
+    message: string,
+    readonly item: string,
+  ) {
+    super(message);
+  }
+}
+
 function must<T>(r: ApiResult<T>): T {
-  if (!r.ok) throw new Error(r.message);
+  if (!r.ok) {
+    if (r.error === 'source') throw new NeedSource(r.message, String(r.extra.item ?? ''));
+    throw new Error(r.message);
+  }
   return r.data;
 }
+
+/** Tệp gửi, nhận trả về dạng tệp (âm, ảnh do máy chủ tạo). */
+async function fileFrom(path: string, body: unknown, signal?: AbortSignal): Promise<Blob> {
+  let res: Response;
+  try {
+    // Cookie phiên do trình duyệt tự gửi (cùng gốc).
+    res = await fetch(`/api/v1${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e;
+    throw new Error('Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.', { cause: e });
+  }
+  if (!res.ok) {
+    const b = (await res.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(b?.message ?? `Máy chủ báo lỗi ${res.status}.`);
+  }
+  return res.blob();
+}
+
+/** Phần tương tác của một mục Reading (SPEC §11.7). */
+export interface ReadingView {
+  id: string;
+  title: string;
+  data: ReadingData;
+  canEdit: boolean;
+  editReason: string | null;
+  services: { ready: boolean } | null;
+  updatedAt: number;
+}
+
+/** Đường phát một tệp của bài Reading (đã lưu trong mục). */
+export const readingFileUrl = (id: string, hash: string) =>
+  `/api/v1/lib/items/${enc(id)}/part/${hash}`;
 
 // ---------- Thư viện chung, "Của tôi", luồng duyệt (mốc 12 đợt 2) ----------
 
 export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
 export type ItemKind =
-  'course' | 'storyline' | 'audio' | 'image' | 'video' | 'pdf' | 'link' | 'html';
+  'course' | 'storyline' | 'reading' | 'audio' | 'image' | 'video' | 'pdf' | 'link' | 'html';
 /** Theo thứ tự chip lọc và menu "Tạo mới". */
 export const KIND_NAME: Record<ItemKind, string> = {
   course: 'Bài app',
   storyline: 'Storyline',
+  reading: 'Reading',
   audio: 'Audio',
   image: 'Hình ảnh',
   video: 'Video',
@@ -367,6 +419,61 @@ export class LibApi {
   async copyItem(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));
   }
+  // ----- Reading tương tác (SPEC §11.7) -----
+  async reading(id: string): Promise<ReadingView> {
+    return must(await this.call<ReadingView>('GET', `/lib/items/${enc(id)}/interactive`));
+  }
+  private async readingAsk<T>(id: string, what: string, body: unknown, signal?: AbortSignal) {
+    return must(
+      await this.call<T>('POST', `/lib/items/${enc(id)}/reading/${what}`, body, {}, signal),
+    );
+  }
+  readingSpeech(id: string, text: string, voice: string, signal?: AbortSignal) {
+    return fileFrom(`/lib/items/${enc(id)}/reading/speech`, { text, voice }, signal);
+  }
+  readingImage(id: string, word: string, explain: string, signal?: AbortSignal) {
+    return fileFrom(`/lib/items/${enc(id)}/reading/image`, { word, explain }, signal);
+  }
+  readingTimes(
+    id: string,
+    file: { hash: string; name: string; mime: string },
+    signal?: AbortSignal,
+  ) {
+    return this.readingAsk<{ words: ScriptWord[] }>(id, 'times', file, signal);
+  }
+  readingLevel(id: string, text: string, signal?: AbortSignal) {
+    return this.readingAsk<{ level: string }>(id, 'level', { text }, signal);
+  }
+  readingRewrite(id: string, text: string, level: string, signal?: AbortSignal) {
+    return this.readingAsk<{ text: string }>(id, 'rewrite', { text, level }, signal);
+  }
+  readingVocab(
+    id: string,
+    words: { word: string; sentence: string }[],
+    level: string,
+    signal?: AbortSignal,
+  ) {
+    return this.readingAsk<{ items: { ipa: string; explain: string }[] }>(
+      id,
+      'vocab',
+      { words, level },
+      signal,
+    );
+  }
+  readingQuiz(
+    id: string,
+    v: {
+      sentences: string[];
+      count: number;
+      level: SuggestLevel;
+      type: QuestionType;
+      avoid: string[];
+      role?: string;
+    },
+    signal?: AbortSignal,
+  ) {
+    return this.readingAsk<{ questions: ReadingQuestion[] }>(id, 'quiz', v, signal);
+  }
   // ----- Audio, Video tương tác (SPEC §11.7) -----
   async video(id: string): Promise<VideoView> {
     return must(await this.call<VideoView>('GET', `/lib/items/${enc(id)}/interactive`));
@@ -448,8 +555,8 @@ export class LibApi {
       title?: string;
       url?: string;
       file?: { hash: string; size: number; name: string; mime: string };
-      /** Mục Audio, Video: phần tương tác ghi cùng lần lưu. */
-      interactive?: AudioInteractive | VideoInteractive;
+      /** Mục Audio, Video, Reading: phần tương tác ghi cùng lần lưu. */
+      interactive?: AudioInteractive | VideoInteractive | ReadingData;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

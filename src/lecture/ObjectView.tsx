@@ -14,6 +14,7 @@ import { LectureIcon } from './icons';
 import { substVars } from './rich';
 import { RichText } from './RichText';
 import type { ScriptMask } from './ScriptLines';
+import { ReadingView } from './ReadingView';
 import { StageVideoView } from './StageVideo';
 import type { TrackAudio } from './track';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
@@ -595,6 +596,8 @@ export function ObjectView({
       body =
         obj.type === 'audioBar' ? (
           <AudioBarView obj={obj} ctx={ctx} />
+        ) : obj.type === 'script' && obj.config?.reading ? (
+          <ReadingView obj={obj} ctx={ctx} />
         ) : obj.type === 'stageVideo' ? (
           <StageVideoView obj={obj} ctx={ctx} />
         ) : (

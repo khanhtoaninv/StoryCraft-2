@@ -11,6 +11,8 @@ import { themed } from './systemTheme';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
+import { isFramed } from './KhoBai';
+import { ReadingPlay } from './ReadingPlay';
 import { VideoPlay } from './VideoPlay';
 import { sessionHash } from './sessionLinks';
 import { eventSink, libApi, notes, storage } from './ctx';
@@ -128,8 +130,9 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           : null;
   // Mục Audio, Video mở ở khung tương tác (SPEC §11.7).
   const mine = item?.kind === 'item' && info?.id === item.ref ? info : null;
-  const framed = mine?.kind === 'audio' || mine?.kind === 'video' ? mine : null;
-  const Framed = framed?.kind === 'video' ? VideoPlay : AudioPlay;
+  const framed = mine && isFramed(mine.kind) ? mine : null;
+  const Framed =
+    framed?.kind === 'video' ? VideoPlay : framed?.kind === 'reading' ? ReadingPlay : AudioPlay;
   return (
     <div className="teach-shell" data-testid="teach-shell">
       <div className="teach-shell__stage">
@@ -154,7 +157,9 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
         {item && item.kind !== 'lesson' && viewUrl && !framed && (
           <iframe key={item.key} className="teach-shell__frame" src={viewUrl} title={item.title} />
         )}
-        {item && item.kind !== 'lesson' && !viewUrl && <div className="loading">Đang mở…</div>}
+        {item && item.kind !== 'lesson' && !viewUrl && !framed && (
+          <div className="loading">Đang mở…</div>
+        )}
       </div>
       {code && (
         <div

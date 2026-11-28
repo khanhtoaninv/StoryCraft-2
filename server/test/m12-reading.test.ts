@@ -1,0 +1,172 @@
+// Reading tương tác (SPEC §11.7) ở máy chủ: tạo mục trống, lưu, quyền, tệp của bài, Nguồn bắt buộc khi chia sẻ, các
+// đường AI qua dịch vụ GIẢ (không gọi dịch vụ thật), khóa không lộ.
+
+import { createHash } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { createServer, type Server as Http } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startServer, type Server } from './serverKit';
+import { login, seed, type Seed, type SeedSchool, type V1 } from './v1Kit';
+
+const PORT = 8836;
+const FAKE_PORT = 8837;
+const OPENAI_KEY = 'sk-test-openai-bimat';
+let srv: Server;
+let fake: Http;
+let data: Seed;
+let A: SeedSchool;
+let B: SeedSchool;
+const calls: { url: string; body: string }[] = [];
+
+/** Câu trả lời của mô hình viết chữ theo tên dạng JSON được yêu cầu. */
+const ANSWERS: Record<string, unknown> = {
+  level: { level: 'B2' },
+  rewrite: {
+    blocks: [
+      { type: 'title', text: 'A garden' },
+      { type: 'paragraph', text: 'We grow beans.' },
+    ],
+  },
+  vocabulary: { items: [{ index: 0, ipa: '/biːn/', explain: 'A small seed you can eat.' }] },
+  quiz: {
+    questions: [{ question: 'About?', options: ['a', 'b', 'c', 'd'], answer: 0, evidence: [0] }],
+  },
+};
+
+beforeAll(async () => {
+  fake = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => chunks.push(c));
+    req.on('end', () => {
+      const url = req.url ?? '';
+      const body = Buffer.concat(chunks).toString('utf8');
+      calls.push({ url, body });
+      const send = (status: number, out: unknown) => {
+        res.writeHead(status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(out));
+      };
+      if (url.startsWith('/v1/chat/completions')) {
+        const name = JSON.parse(body).response_format.json_schema.name as string;
+        return send(200, { choices: [{ message: { content: JSON.stringify(ANSWERS[name]) } }] });
+      }
+      if (url.startsWith('/v1/audio/speech')) return send(200, 'ID3-giả');
+      if (url.startsWith('/v1/audio/transcriptions'))
+        return send(200, {
+          segments: [{ start: 0, end: 1, text: ' We grow beans.' }],
+          words: [{ word: 'We', start: 0, end: 0.3 }],
+        });
+      if (url.startsWith('/v1/images/generations'))
+        return send(200, { data: [{ b64_json: Buffer.from('ảnh-giả').toString('base64') }] });
+      if (url === '/v1/models') return send(200, { data: [] });
+      send(404, {});
+    });
+  });
+  await new Promise<void>((r) => fake.listen(FAKE_PORT, '127.0.0.1', r));
+  srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m12-rd-')), {
+    SETTINGS_KEY: 'bi-mat-may-chu-kiem-0123456789',
+    OPENAI_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
+  });
+  data = await seed(srv);
+  [A, B] = data.schools;
+  const admin = await login(srv, data.sysAdmin);
+  const put = await admin.call('PUT', '/sys/settings/api', { key: OPENAI_KEY });
+  if (put.status !== 200) throw new Error(`Không lưu được khóa thử: ${put.text}`);
+});
+afterAll(async () => {
+  await srv?.stop();
+  await new Promise((r) => fake?.close(r));
+});
+
+const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
+async function fileOf(c: V1, text: string, name: string, mime: string) {
+  const b = new TextEncoder().encode(text);
+  const put = await fetch(`${srv.base}/api/v1/lib/blobs/${sha(b)}`, {
+    method: 'PUT',
+    headers: { cookie: c.cookie, 'content-type': 'application/octet-stream' },
+    body: b as BodyInit,
+  });
+  expect(put.status).toBe(200);
+  return { hash: sha(b), size: b.length, name, mime };
+}
+async function reading(c: V1) {
+  const r = await c.post('/lib/items', { kind: 'reading', title: 'Reading mới' });
+  expect(r.status).toBe(200);
+  return r.data.id as string;
+}
+const save = (c: V1, id: string, d: unknown) =>
+  c.call('PUT', `/lib/items/${id}/interactive`, { data: d });
+const base = (extra: object = {}) => ({
+  v: 1,
+  original: 'We grow beans.',
+  source: '',
+  blocks: [{ runs: [{ t: 'We grow [[beans]].' }] }],
+  vocab: [],
+  ...extra,
+});
+
+describe('Reading ở máy chủ', () => {
+  it('tạo mục trống, lưu, đọc lại; người khác không thấy; tệp chỉ phát khi bài dùng', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const other = await login(srv, B.users.teacher);
+    const id = await reading(gv);
+    const first = await gv.get(`/lib/items/${id}/interactive`);
+    expect(first.data).toMatchObject({ data: { v: 1, blocks: [] }, canEdit: true });
+    expect(first.text).not.toContain(OPENAI_KEY);
+    const file = await fileOf(gv, `ID3-${id}`, 'r.mp3', 'audio/mpeg');
+    const part = () =>
+      fetch(`${srv.base}/api/v1/lib/items/${id}/part/${file.hash}`, {
+        headers: { cookie: gv.cookie },
+      });
+    expect((await part()).status).toBe(404);
+    expect((await save(gv, id, base({ audio: { file, spoken: 'we grow beans' } }))).status).toBe(
+      200,
+    );
+    expect(await (await part()).text()).toBe(`ID3-${id}`);
+    expect((await other.get(`/lib/items/${id}/interactive`)).status).toBe(404);
+    expect((await save(gv, id, base({ original: 'a'.repeat(20_001) }))).status).toBe(422);
+  });
+
+  it('Nguồn bắt buộc khi chia sẻ và trình duyệt', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const id = await reading(gv);
+    await save(gv, id, base());
+    const share = await gv.post(`/lib/items/${id}/share`, { shared: true });
+    expect(share.status).toBe(409);
+    expect(share.data).toMatchObject({ error: 'source', item: id });
+    expect((await gv.post(`/lib/items/${id}/submit`, {})).data.error).toBe('source');
+    await save(gv, id, base({ source: 'BBC, 2026' }));
+    expect((await gv.post(`/lib/items/${id}/share`, { shared: true })).status).toBe(200);
+  });
+
+  it('các đường AI trả kết quả xem trước, không tự lưu', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const id = await reading(gv);
+    const ask = (what: string, body: unknown) => gv.post(`/lib/items/${id}/reading/${what}`, body);
+    expect((await ask('level', { text: 'We grow beans.' })).data).toEqual({ level: 'B2' });
+    expect((await ask('rewrite', { text: 'We grow beans.', level: 'A2' })).data.text).toBe(
+      '# A garden\n\nWe grow beans.',
+    );
+    expect(
+      (await ask('vocab', { words: [{ word: 'beans', sentence: 'We grow [[beans]].' }] })).data
+        .items[0].ipa,
+    ).toBe('/biːn/');
+    const quiz = await ask('quiz', {
+      sentences: ['We grow [[beans]].'],
+      count: 3,
+      level: 'easy',
+      type: 'one',
+      avoid: [],
+    });
+    expect(quiz.data.questions[0].evidence).toEqual(['we grow beans']);
+    expect(calls.at(-1)!.body).not.toContain('[[');
+    expect((await ask('speech', { text: 'Hi', voice: 'alloy' })).status).toBe(200);
+    expect((await ask('image', { word: 'bean', explain: '' })).status).toBe(200);
+    const file = await fileOf(gv, `ID3-times-${id}`, 'r.mp3', 'audio/mpeg');
+    expect((await ask('times', file)).data.words).toHaveLength(1);
+    expect((await gv.get(`/lib/items/${id}/interactive`)).data.data.blocks).toEqual([]);
+    const other = await login(srv, B.users.teacher);
+    expect((await other.post(`/lib/items/${id}/reading/level`, { text: 'x' })).status).toBe(404);
+  });
+});

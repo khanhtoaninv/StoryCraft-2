@@ -5,6 +5,7 @@
 // - Set: một cha nhiều con, một con một cha, một cấp, cha và con cùng chủ.
 // - Học vụ đổi khóa mục cha: mọi con theo cha (`ruled = 1`), chủ set là giáo viên không tự đổi.
 import { unlockDone } from '../../../src/core/courseLife';
+import { readReading } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
@@ -34,6 +35,15 @@ export const MAX_CHILDREN = 30;
 const now = () => Date.now();
 const me = (c: Ctx) => c.user!.id;
 const inList = (n: number) => Array.from({ length: n }, () => '?').join(',');
+
+/** Reading phải có Nguồn mới chia sẻ, trình duyệt được (SPEC §11.7). */
+export function needSource(rows: ItemRow[]) {
+  for (const r of rows)
+    if (r.kind === 'reading' && !readReading(r.interactive).source)
+      throw fail(409, 'source', `"${r.title}" cần Nguồn của bài trước khi chia sẻ.`, {
+        item: r.id,
+      });
+}
 
 /** Người quản mục: mục Hệ thống thì Học vụ / Admin; mục khác thì chủ mục. */
 export async function owns(c: Ctx, r: Pick<ItemRow, 'owner_id' | 'origin_id'>) {
@@ -221,9 +231,10 @@ export async function managerShare(c: Ctx, row: ItemRow, visibility: ItemRow['vi
   }
   const kids = (L.children.get(row.origin_id) ?? []).map((o) => L.rows.get(o)![0]);
   const targets = [row, ...kids];
+  const shared = visibility === 'public';
+  if (shared) needSource(targets);
   await checkHolders(c, targets);
   const used = await lessonCounts(c);
-  const shared = visibility === 'public';
   for (const t of targets)
     await applyShare(c, t, shared, kids.length > 0 || !!t.ruled, used.has(t.origin_id));
   return targets.length;
@@ -363,6 +374,7 @@ export const LIB_SHARE_H: Record<string, Handler> = {
             `"${t.title}" bị từ chối: sửa nội dung rồi mới mở khóa lại được.`,
           );
       }
+    if (shared) needSource(targets);
     await checkHolders(c, targets);
     const used = await lessonCounts(c);
     for (const t of targets) await applyShare(c, t, shared, false, used.has(t.origin_id));

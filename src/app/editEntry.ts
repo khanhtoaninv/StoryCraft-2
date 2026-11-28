@@ -1,7 +1,7 @@
 // "Sửa" một mục thư viện (SPEC §11.6): bài app mở trình soạn, mục khác mở màn sửa. Mục đang chia sẻ thì hỏi
 // "Khóa lại để sửa?"; lưu xong hoặc rời màn sửa / trình soạn thì hỏi "Chia sẻ lại?".
 import type { Me } from '../core/apiClient';
-import type { ItemInfo, LibApi } from '../core/serverLib';
+import { NeedSource, type ItemInfo, type LibApi } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { clientId, store } from './ctx';
@@ -9,6 +9,33 @@ import { isManagerMe, lockState } from './libActions';
 import { editCourse, newRevision } from './resourceActions';
 
 export const editHash = (id: string) => `#/thu-vien/${encodeURIComponent(id)}/sua`;
+
+/** Màn sửa Reading mở thẳng ô Nguồn (một lần). */
+const SOURCE_KEY = 'sc.reading.source';
+export function goToSource(id: string) {
+  try {
+    sessionStorage.setItem(SOURCE_KEY, id);
+  } catch {
+    /* mở màn sửa, người dùng tự tìm ô Nguồn */
+  }
+  go(editHash(id));
+}
+export function wantsSource(id: string) {
+  try {
+    return sessionStorage.getItem(SOURCE_KEY) === id;
+  } catch {
+    return false;
+  }
+}
+export function takeSourceFocus(id: string) {
+  try {
+    if (sessionStorage.getItem(SOURCE_KEY) !== id) return false;
+    sessionStorage.removeItem(SOURCE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Nội dung của mục đang sửa được (đang khóa). Mục Hệ thống: Học vụ, Admin sửa bất cứ lúc nào. */
 export const isDraft = (it: Pick<ItemInfo, 'libStatus'>) =>
@@ -50,6 +77,7 @@ export async function askReshare(lib: LibApi, id: string) {
     return true;
   } catch (e) {
     toast(`Chưa chia sẻ lại được: ${(e as Error).message}`, 'error');
+    if (e instanceof NeedSource) goToSource(e.item);
     return false;
   }
 }

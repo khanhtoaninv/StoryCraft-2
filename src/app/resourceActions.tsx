@@ -1,10 +1,11 @@
 // Việc trên một mục thư viện dùng chung giữa thẻ (Thư viện) và trang Chi tiết tài nguyên: nhân bản, bản mới,
 // sửa mô tả, gỡ khỏi thư viện; ảnh đại diện theo loại. Mỗi việc tự báo kết quả; trả true khi đã đổi dữ liệu.
-import { KIND_NAME, type ItemKind, type LibApi } from '../core/serverLib';
+import { KIND_NAME, NeedSource, type ItemKind, type LibApi } from '../core/serverLib';
 import { newId } from '../core/ids';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { newCourseRev, setWhere, storage } from './ctx';
+import { goToSource } from './editEntry';
 
 /** Chạy một việc, lỗi thì báo bằng toast. */
 export async function guard(fn: () => Promise<unknown>) {
@@ -12,6 +13,8 @@ export async function guard(fn: () => Promise<unknown>) {
     await fn();
   } catch (e) {
     toast(`Không thực hiện được: ${(e as Error).message}`, 'error');
+    // Reading thiếu Nguồn: mở màn sửa tại ô Nguồn.
+    if (e instanceof NeedSource) goToSource(e.item);
   }
 }
 
@@ -88,6 +91,7 @@ const KIND_PATH: Record<ItemKind, string> = {
   storyline: 'M4 4h16v16H4zM4 9h16M9 9v11',
   pdf: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
   video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3z',
+  reading: 'M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13',
   audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9h.01',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',

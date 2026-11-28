@@ -386,6 +386,15 @@ export const ROUTES: RouteDef[] = [
   d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
   d('libTranscribe', 'POST', '/lib/items/:iid/transcribe', 'lib', 'library.read', false, true),
   d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),
+  // Reading tương tác (SPEC §11.7; `reading.ts`). Phần tương tác đọc, lưu ở `/interactive` như Audio.
+  d('libReadingFile', 'GET', '/lib/items/:iid/part/:hash', 'lib', 'library.read'),
+  d('libReadingSpeech', 'POST', '/lib/items/:iid/reading/speech', 'lib', 'library.read'),
+  d('libReadingTimes', 'POST', '/lib/items/:iid/reading/times', 'lib', 'library.read'),
+  d('libReadingLevel', 'POST', '/lib/items/:iid/reading/level', 'lib', 'library.read'),
+  d('libReadingRewrite', 'POST', '/lib/items/:iid/reading/rewrite', 'lib', 'library.read'),
+  d('libReadingVocab', 'POST', '/lib/items/:iid/reading/vocab', 'lib', 'library.read'),
+  d('libReadingImage', 'POST', '/lib/items/:iid/reading/image', 'lib', 'library.read'),
+  d('libReadingQuiz', 'POST', '/lib/items/:iid/reading/quiz', 'lib', 'library.read'),
   // Trình soạn bài app: tạo script, Tạo âm qua máy chủ (SPEC §12.4; `aiService.ts`).
   d('aiTranscribe', 'POST', '/ai/transcribe', 'lib', 'course.author', false, true),
   d('aiSpeech', 'POST', '/ai/speech', 'lib', 'course.author'),

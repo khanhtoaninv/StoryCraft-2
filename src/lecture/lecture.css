@@ -2166,6 +2166,58 @@ div.lt-lesson__title {
 .lt-mask__text {
   visibility: hidden;
 }
+
+/* Bài đọc Reading khi dạy (SPEC §11.7). */
+.lt-reading__sentence {
+  border-radius: 0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lt-reading__sentence[role='button'] {
+  cursor: pointer;
+}
+.lt-reading__sentence + .lt-reading__sentence {
+  margin-left: 0;
+}
+.lt-reading__word {
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lt-reading__card {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  text-align: left;
+  line-height: 1.4;
+}
+.lt-reading__card img {
+  align-self: center;
+  max-width: 100%;
+  object-fit: contain;
+}
+.lt-reading__close {
+  position: absolute;
+}
+.lt-reading__actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.lt-reading__listen {
+  display: inline-flex;
+  align-items: center;
+}
+[data-oid='au_quiz'] .lq-see {
+  align-self: flex-start;
+  margin-top: 0.4em;
+  padding: 0.2em 0.9em;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: var(--ts-label, 0.93em);
+}
 .lt-scriptbox {
   position: absolute;
   inset: 0;

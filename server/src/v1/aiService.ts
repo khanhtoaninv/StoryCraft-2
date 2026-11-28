@@ -2,6 +2,7 @@
 // Tạo âm, gợi ý câu hỏi. Lỗi đổi thành thông báo tiếng Việt, không kèm khóa. Địa chỉ dịch vụ và tên mô hình là
 // cấu hình máy chủ.
 import type { suggestPrompt } from '../../../src/core/audioKit';
+import type { Prompt } from '../../../src/core/readingAi';
 import {
   parseTranscription,
   STT_MAX_BYTES,
@@ -18,6 +19,8 @@ import { savedKey } from './settings';
 const OPENAI_URL = 'https://api.openai.com';
 /** Mô hình gợi ý câu hỏi mặc định (chi phí thấp); đổi bằng biến `OPENAI_QUIZ_MODEL`. */
 export const OPENAI_QUIZ_MODEL = 'gpt-6-luna';
+/** Mô hình tạo ảnh từ mới của Reading; đổi bằng biến `OPENAI_IMAGE_MODEL`. */
+export const OPENAI_IMAGE_MODEL = 'gpt-image-2.6-flare';
 const TOO_BIG = 'Tệp âm lớn hơn 25 MB: dịch vụ không nhận. Hãy cắt ngắn tệp rồi thử lại.';
 
 const openaiUrl = (c: Ctx, path: string) =>
@@ -72,7 +75,11 @@ export async function transcribeBytes(c: Ctx, bytes: ArrayBuffer, name: string, 
   return parseTranscription(await jsonOf(res));
 }
 
-export async function askQuiz(c: Ctx, p: ReturnType<typeof suggestPrompt>): Promise<unknown> {
+export const askQuiz = (c: Ctx, p: ReturnType<typeof suggestPrompt>): Promise<unknown> =>
+  askJson(c, { name: 'quiz', ...p });
+
+/** Hỏi mô hình viết chữ, nhận về đúng dạng JSON đã khai. */
+export async function askJson(c: Ctx, p: Prompt): Promise<unknown> {
   const res = await callOpenAi(c, '/v1/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -84,7 +91,7 @@ export async function askQuiz(c: Ctx, p: ReturnType<typeof suggestPrompt>): Prom
       ],
       response_format: {
         type: 'json_schema',
-        json_schema: { name: 'quiz', strict: true, schema: p.schema },
+        json_schema: { name: p.name, strict: true, schema: p.schema },
       },
     }),
   });
@@ -94,6 +101,53 @@ export async function askQuiz(c: Ctx, p: ReturnType<typeof suggestPrompt>): Prom
   } catch {
     throw unreadable();
   }
+}
+
+/** Tạo âm từ chữ: trả tệp mp3. */
+export async function speak(c: Ctx, text: unknown, voiceName: unknown): Promise<Response> {
+  const input = str(text, TTS_MAX_CHARS + 1).trim();
+  if (!input) throw fail(400, 'text', 'Chưa có chữ để tạo âm.');
+  if (input.length > TTS_MAX_CHARS)
+    throw fail(413, 'toolarge', `Chữ dài quá ${TTS_MAX_CHARS} ký tự: hãy chia nhỏ.`);
+  const voice = str(voiceName, 20);
+  if (!(TTS_VOICES as readonly string[]).includes(voice))
+    throw fail(400, 'voice', 'Giọng đọc không có.');
+  const res = await callOpenAi(c, '/v1/audio/speech', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: TTS_MODEL, input, voice, response_format: TTS_FORMAT }),
+  });
+  return new Response(await res.arrayBuffer(), {
+    headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store' },
+  });
+}
+
+/** Tạo một ảnh vuông từ mô tả: trả tệp webp. */
+export async function drawImage(c: Ctx, prompt: string): Promise<Response> {
+  const res = await callOpenAi(c, '/v1/images/generations', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: c.env.OPENAI_IMAGE_MODEL || OPENAI_IMAGE_MODEL,
+      prompt,
+      n: 1,
+      size: '1024x1024',
+      quality: 'low',
+      output_format: 'webp',
+      output_compression: 80,
+    }),
+  });
+  const json = (await jsonOf(res)) as { data?: { b64_json?: string }[] };
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(json.data?.[0]?.b64_json ?? ''), (ch) => ch.charCodeAt(0));
+  } catch {
+    throw unreadable();
+  }
+  if (!bytes.length) throw unreadable();
+  return new Response(bytes as BodyInit, {
+    headers: { 'content-type': 'image/webp', 'cache-control': 'no-store' },
+  });
 }
 
 /** Hai đường của trình soạn bài app. */
@@ -109,22 +163,7 @@ export const AI_H: Record<string, Handler> = {
     return { script: await transcribeBytes(c, bytes, name, mime) };
   },
 
-  /** Tạo âm từ chữ: trả tệp mp3. */
   async aiSpeech(c) {
-    const input = str(c.body.text, TTS_MAX_CHARS + 1).trim();
-    if (!input) throw fail(400, 'text', 'Chưa có chữ để tạo âm.');
-    if (input.length > TTS_MAX_CHARS)
-      throw fail(413, 'toolarge', `Chữ dài quá ${TTS_MAX_CHARS} ký tự: hãy chia nhỏ.`);
-    const voice = str(c.body.voice, 20);
-    if (!(TTS_VOICES as readonly string[]).includes(voice))
-      throw fail(400, 'voice', 'Giọng đọc không có.');
-    const res = await callOpenAi(c, '/v1/audio/speech', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ model: TTS_MODEL, input, voice, response_format: TTS_FORMAT }),
-    });
-    return new Response(await res.arrayBuffer(), {
-      headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store' },
-    });
+    return speak(c, c.body.text, c.body.voice);
   },
 };
