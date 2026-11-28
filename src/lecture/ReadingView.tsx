@@ -1,8 +1,8 @@
 // Bài đọc Reading khi dạy (SPEC §11.7): tô cả câu đang đọc và tự cuộn, bấm câu thì phát từ đó, từ ẩn che, từ mới
-// mở khung ở góc phải, tô câu dẫn chứng, Nguồn ở cuối bài.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// mở khung ở góc phải, tô câu dẫn chứng, ảnh minh họa (bấm để phóng to), Nguồn ở cuối bài.
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { sentenceAt } from '../core/readingKit';
+import { PICTURE_WIDTH, sentenceAt } from '../core/readingKit';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
 import { useObjTrack, useTrack } from './AudioTrack';
@@ -41,6 +41,50 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const hold = useRef(0);
   const [open, setOpen] = useState<{ word: ReadingWord; host: Element } | null>(null);
   const mask = ctx.scriptMask;
+  const [zoomed, setZoomed] = useState<{ src: string; caption?: string; host: Element } | null>(
+    null,
+  );
+  /** Ảnh đứng sau `n` đoạn. */
+  const pictures = (n: number) =>
+    doc.images
+      .filter((p) => p.after === n)
+      .map((p) => (
+        <figure
+          key={p.id}
+          className="lt-reading__figure"
+          data-testid="reading-figure"
+          style={{
+            width: `${PICTURE_WIDTH[p.size]}%`,
+            margin: `0 auto ${theme.tokens.space.sm * u}px`,
+          }}
+        >
+          <button
+            type="button"
+            className="lt-reading__zoom"
+            aria-label={`Phóng to ảnh${p.caption ? `: ${p.caption}` : ''}`}
+            // Chừa sẵn chỗ theo tỉ lệ ảnh để tự cuộn không giật.
+            style={{ aspectRatio: `${p.w} / ${p.h}` }}
+            onClick={(e) => {
+              const host = e.currentTarget.closest('.lt-frame');
+              if (host) setZoomed({ src: p.src, caption: p.caption, host });
+            }}
+            // Phím cách không chuyển trang.
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()}
+          >
+            <img
+              src={p.src}
+              alt={p.caption ?? ''}
+              style={{ borderRadius: radius * 0.5 }}
+              draggable={false}
+            />
+          </button>
+          {p.caption && (
+            <figcaption style={{ fontSize: size('aux'), color: colorOf(theme, 'muted') }}>
+              {p.caption}
+            </figcaption>
+          )}
+        </figure>
+      ));
 
   const line = (i: number) => body.current?.querySelector<HTMLElement>(`[data-s="${i}"]`) ?? null;
   // Tự cuộn theo câu đang đọc; người dùng vừa cuộn tay thì tạm ngừng.
@@ -175,64 +219,68 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         onTouchMove={pause}
         onPointerDown={(e) => e.target === e.currentTarget && pause()}
       >
+        {pictures(0)}
         {doc.blocks.map((b, i) => {
           const Tag = b.h ? (`h${b.h + 1}` as 'h2' | 'h3' | 'h4') : 'p';
           const role = b.h === 1 ? 'h2' : b.h === 2 ? 'h3' : 'body';
           return (
-            <Tag
-              key={i}
-              style={{
-                margin: `0 0 ${theme.tokens.space.sm * u}px`,
-                fontSize: size(role),
-                fontWeight: b.h ? type.roles.h3.w : undefined,
-              }}
-            >
-              {blockParts(b, i, doc.sentences).map((part, n) => {
-                const s = part.sentence;
-                if (s === null)
-                  return <span key={n}>{part.groups.map((g, k) => group(g, k, false))}</span>;
-                const reading = s === now;
-                const proof = doc.evidence.includes(s);
-                const jump = times && track ? () => track.jump(times[s].t0) : null;
-                return (
-                  <span
-                    key={n}
-                    className="lt-reading__sentence"
-                    data-s={s}
-                    data-on={reading ? '1' : undefined}
-                    data-proof={proof ? '1' : undefined}
-                    role={jump ? 'button' : undefined}
-                    tabIndex={jump ? 0 : undefined}
-                    title={jump ? 'Nghe từ câu này' : undefined}
-                    style={{
-                      background: reading ? colors.now : proof ? colors.evidence : undefined,
-                      outline: reading && proof ? `${3 * u}px solid ${colors.evidence}` : undefined,
-                    }}
-                    onClick={
-                      jump
-                        ? () => {
-                            hold.current = 0;
-                            jump();
-                          }
-                        : undefined
-                    }
-                    onKeyDown={
-                      jump
-                        ? (e) => {
-                            if (e.key !== 'Enter' && e.key !== ' ') return;
-                            e.preventDefault();
-                            // Phím cách không chuyển trang.
-                            e.stopPropagation();
-                            jump();
-                          }
-                        : undefined
-                    }
-                  >
-                    {part.groups.map((g, k) => group(g, k, reading))}
-                  </span>
-                );
-              })}
-            </Tag>
+            <Fragment key={i}>
+              <Tag
+                style={{
+                  margin: `0 0 ${theme.tokens.space.sm * u}px`,
+                  fontSize: size(role),
+                  fontWeight: b.h ? type.roles.h3.w : undefined,
+                }}
+              >
+                {blockParts(b, i, doc.sentences).map((part, n) => {
+                  const s = part.sentence;
+                  if (s === null)
+                    return <span key={n}>{part.groups.map((g, k) => group(g, k, false))}</span>;
+                  const reading = s === now;
+                  const proof = doc.evidence.includes(s);
+                  const jump = times && track ? () => track.jump(times[s].t0) : null;
+                  return (
+                    <span
+                      key={n}
+                      className="lt-reading__sentence"
+                      data-s={s}
+                      data-on={reading ? '1' : undefined}
+                      data-proof={proof ? '1' : undefined}
+                      role={jump ? 'button' : undefined}
+                      tabIndex={jump ? 0 : undefined}
+                      title={jump ? 'Nghe từ câu này' : undefined}
+                      style={{
+                        background: reading ? colors.now : proof ? colors.evidence : undefined,
+                        outline:
+                          reading && proof ? `${3 * u}px solid ${colors.evidence}` : undefined,
+                      }}
+                      onClick={
+                        jump
+                          ? () => {
+                              hold.current = 0;
+                              jump();
+                            }
+                          : undefined
+                      }
+                      onKeyDown={
+                        jump
+                          ? (e) => {
+                              if (e.key !== 'Enter' && e.key !== ' ') return;
+                              e.preventDefault();
+                              // Phím cách không chuyển trang.
+                              e.stopPropagation();
+                              jump();
+                            }
+                          : undefined
+                      }
+                    >
+                      {part.groups.map((g, k) => group(g, k, reading))}
+                    </span>
+                  );
+                })}
+              </Tag>
+              {pictures(i + 1)}
+            </Fragment>
           );
         })}
         {doc.source && (
@@ -256,6 +304,91 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           />,
           open.host,
         )}
+      {zoomed &&
+        createPortal(<Zoomed {...zoomed} ctx={ctx} onClose={() => setZoomed(null)} />, zoomed.host)}
+    </div>
+  );
+}
+
+/** Ảnh minh họa phóng to: đóng bằng ✕, Esc hoặc bấm nền; âm không dừng. */
+function Zoomed({
+  src,
+  caption,
+  ctx,
+  onClose,
+}: {
+  src: string;
+  caption?: string;
+  ctx: ViewCtx;
+  onClose: () => void;
+}) {
+  const theme = ctx.course.theme;
+  const u = unit(ctx.course.frame);
+  const type = typeOf(theme) ?? DEFAULT_TYPE;
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      close.current();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, []);
+  return (
+    <div
+      className="lt-reading__zoomed"
+      role="dialog"
+      aria-label={caption ?? 'Ảnh minh họa'}
+      data-testid="reading-zoomed"
+      style={{
+        background: `color-mix(in srgb, ${colorOf(theme, 'overlay')} 80%, transparent)`,
+        padding: 40 * u,
+        gap: 16 * u,
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <img src={src} alt={caption ?? ''} />
+      {caption && (
+        <p
+          style={{
+            margin: 0,
+            padding: `${8 * u}px ${20 * u}px`,
+            borderRadius: 999,
+            background: colorOf(theme, 'card'),
+            color: colorOf(theme, 'ink'),
+            fontFamily: fontFamily(theme.tokens.font.body),
+            fontSize: roleSize(type, 'body', 1) * u,
+          }}
+        >
+          {caption}
+        </p>
+      )}
+      <button
+        type="button"
+        className="lt-btn lt-reading__close"
+        aria-label="Đóng ảnh"
+        title="Đóng"
+        autoFocus
+        data-testid="reading-zoomed-close"
+        onClick={onClose}
+        style={{
+          border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
+          background: colorOf(theme, 'card'),
+          color: colorOf(theme, 'ink'),
+          borderRadius: 999,
+          top: 24 * u,
+          right: 24 * u,
+          width: 64 * u,
+          height: 64 * u,
+          padding: 16 * u,
+        }}
+      >
+        <LectureIcon name="close" />
+      </button>
     </div>
   );
 }

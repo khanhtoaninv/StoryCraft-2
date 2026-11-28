@@ -4,15 +4,15 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.10** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.79` (phiên 52, 28/11/2026; mức 2: đơn vị 873/873, máy chủ 172/172, trình duyệt 26/26). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
-- Bản này đổi course sang `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.79`; chờ kiểm tay, duyệt mốc.
+- **Phiên bản app:** `0.12.80` (phiên 52, 28/11/2026; **chưa chạy test**). Mức 2 gần nhất `0.12.79`: đơn vị 873/873, máy chủ 172/172, trình duyệt 26/26. Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome.
+- Course: `formatVersion` 12.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.80`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **Reading từ tư liệu** (SPEC 3.10): chưa code; 5 đợt ở `KE-HOACH-DUNG.md`, đầu: ảnh minh họa.
+- **Reading từ tư liệu** (SPEC 3.10): code đủ 5 đợt `0.12.80`, **chờ test**, xem tay, thử khóa thật, ~10 tư liệu thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
 - **Reading** (SPEC 3.9): code đủ 5 đợt `0.12.79`, đạt mức 2; chờ xem tay, thử khóa thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
-- **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
+- **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -30,13 +30,12 @@
 
 ## Chờ duyệt
 - Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
-- `0.12.63`: 1 tự quyết.
 - Tự quyết `0.12.62` (8) và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.62").
-- Tự quyết `0.12.60`; tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
+- Tự quyết `0.12.60`, `0.12.63`; tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
 - Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `0.12.57` (10), `0.12.55` (8), `0.12.52` (13), `0.12.51` (12), `0.12.50` (16), `0.12.43`–`0.12.47` ("Đợt B–F").
 - Tự quyết `0.12.42`, `0.12.35`–`0.12.39` (tệp sản phẩm phải đăng nhập mới mở; Admin không "Xóa tài khoản").
-- Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`. Để sau: Phụ đạo (mốc 16), báo cáo (mốc 15), bản điện thoại.
+- Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`.
 
 ## Thảo luận chưa chốt
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
@@ -53,5 +52,5 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 52: gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Đã gộp tới `0.12.79` vào `main` cục bộ, chưa đẩy. Mức 3 chưa chạy từ `0.12.74`.
+- Phiên 52: gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Gộp `0.12.79` vào `main` cục bộ, chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).

@@ -10,6 +10,7 @@ import {
   vocabFilled,
   type Block,
   type FileRef,
+  type Picture,
   type ReadingData,
   type Sentence,
   type SentenceTime,
@@ -47,6 +48,8 @@ export interface ReadingDoc {
   times: SentenceTime[] | null;
   /** Chỉ từ đã có nội dung (từ trống hiện như chữ thường). */
   words: ReadingWord[];
+  /** Ảnh minh họa, theo thứ tự trong bài. */
+  images: (Omit<Picture, 'file'> & { src: string })[];
   source: string;
   /** Chỉ số các câu dẫn chứng đang tô. */
   evidence: number[];
@@ -94,6 +97,7 @@ export function readingCourse(src: ReadingSource, theme: Theme): Course {
       wordAudio: url(v.wordAudio),
       explainAudio: url(v.explainAudio),
     })),
+    images: data.images.map(({ file, ...p }) => ({ ...p, src: src.fileUrl(file) })),
     source: data.source,
     evidence: [],
     focus: null,

@@ -36,6 +36,7 @@ import { AUDIO_H } from './audio';
 import { SETTINGS_H } from './settings';
 import { LIB_ITEM_H } from './libItems';
 import { READING_H } from './reading';
+import { CRITERIA_H } from './readingSettings';
 import { LIB_REVIEW_H } from './libReview';
 import { LIB_SHARE_H } from './libShare';
 import { OPS_H } from './ops';
@@ -84,6 +85,9 @@ export interface V1Env {
   OPENAI_BASE_URL?: string;
   OPENAI_QUIZ_MODEL?: string;
   OPENAI_IMAGE_MODEL?: string;
+  /** Chỉ dùng khi kiểm: địa chỉ phân giải tên miền khác, và "host:cổng" được tải dù là nội bộ (`webFetch.ts`). */
+  DNS_URL?: string;
+  FETCH_ALLOW?: string;
 }
 
 const MIN = 60_000;
@@ -1759,6 +1763,7 @@ const H: Record<string, Handler> = {
   ...LIB_ITEM_H,
   ...AUDIO_H,
   ...READING_H,
+  ...CRITERIA_H,
   ...AI_H,
   ...SETTINGS_H,
   ...LIB_SHARE_H,

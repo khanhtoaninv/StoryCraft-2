@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { blockParts } from '../lecture/readingPieces';
 import { layoutReading, readingCourse, runReading } from '../lecture/frame/readingFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
-import { readingQuizPrompt, readQuiz, readRewrite, roleOf } from './readingAi';
+import { readingQuizPrompt, readQuiz, roleOf } from './readingAi';
+import { readCompose } from './readingCompose';
 import {
   blockText,
   checkReading,
@@ -144,7 +145,12 @@ describe('từ mới và dữ liệu', () => {
     expect(
       checkReading({ ...data, audio: { file: { ...file, mime: 'text/html' }, spoken: '' } }).ok,
     ).toBe(false);
-    expect(checkReading({ ...data, original: 'a'.repeat(20_001) }).ok).toBe(false);
+    // Dữ liệu bản 1: bài gốc thành một nguồn.
+    expect(out.value.v).toBe(2);
+    expect(out.value.materials).toEqual([
+      { id: 'm_goc', type: 'paste', name: 'Bài gốc', text: 'x' },
+    ]);
+    expect(checkReading({ ...data, original: 'a'.repeat(60_001) }).ok).toBe(false);
   });
 });
 
@@ -185,20 +191,21 @@ describe('âm và AI', () => {
     expect(q).toHaveLength(1);
     expect(q[0].evidence).toEqual(['two']);
     expect(
-      readRewrite({
+      readCompose({
         blocks: [
           { type: 'title', text: 'T' },
           { type: 'paragraph', text: 'A [b].' },
         ],
-      }),
+      }).text,
     ).toBe('# T\n\nA b.');
   });
 });
 
 describe('khung dạy', () => {
   const data: ReadingData = {
-    v: 1,
-    original: '',
+    v: 2,
+    materials: [],
+    images: [],
     source: 'BBC',
     blocks: BODY,
     vocab: [],

@@ -61,16 +61,55 @@ export type ReadingQuestion = AudioQuestion & {
   /** Câu dẫn chứng, ghi bằng khóa câu (đi theo câu khi sửa bài). */
   evidence?: string[];
 };
-export interface ReadingData {
-  v: 1;
-  /** Bài gốc và nguồn. */
-  original: string;
-  source: string;
-  /** Cấp ước lượng của bài gốc. */
+
+/** Loại nguồn tư liệu: dán chữ, link báo, một trang PDF, bản chép lời video, link tệp âm / video. */
+export const MATERIAL_TYPES = ['paste', 'article', 'pdf', 'video', 'media'] as const;
+export type MaterialType = (typeof MATERIAL_TYPES)[number];
+export const MATERIAL_NAME: Record<MaterialType, string> = {
+  paste: 'Dán chữ',
+  article: 'Link báo',
+  pdf: 'PDF',
+  video: 'Bản chép lời video',
+  media: 'Link tệp âm, video',
+};
+/** Một nguồn tư liệu (chỉ giáo viên thấy). */
+export interface Material {
+  id: string;
+  type: MaterialType;
+  name: string;
+  text: string;
+  /** Địa chỉ của link; dùng khi "Lấy lại". */
+  url?: string;
+  /** Cách ghi nguồn cuối bài; trống thì không đưa vào Nguồn. */
+  cite?: string;
+  /** Cấp ước lượng của nguồn. */
   level?: string;
-  /** Cấp của bài đọc (khi dùng bản chuyển cấp). */
+}
+export type PictureSize = 's' | 'm' | 'l';
+export const PICTURE_SIZE: Record<PictureSize, string> = { s: 'Nhỏ', m: 'Vừa', l: 'Rộng' };
+/** Bề rộng ảnh theo phần trăm cột chữ. */
+export const PICTURE_WIDTH: Record<PictureSize, number> = { s: 40, m: 65, l: 100 };
+/** Ảnh minh họa đứng thành hàng riêng; không thuộc câu nào. */
+export interface Picture {
+  id: string;
+  file: FileRef;
+  /** Kích thước gốc, để chừa chỗ đúng tỉ lệ khi dạy. */
+  w: number;
+  h: number;
+  size: PictureSize;
+  caption?: string;
+  /** Số đoạn đứng trước ảnh: 0 là đầu bài. */
+  after: number;
+}
+export interface ReadingData {
+  v: 2;
+  materials: Material[];
+  /** Nguồn ghi cuối bài. */
+  source: string;
+  /** Cấp của bài đọc. */
   bodyLevel?: string;
   blocks: Block[];
+  images: Picture[];
   vocab: Vocab[];
   audio?: ReadingAudio | null;
   qtype?: QuestionType;
@@ -78,7 +117,11 @@ export interface ReadingData {
 }
 
 export const TEXT_MAX = 20_000;
-export const SOURCE_MAX = 500;
+export const SOURCE_MAX = 1500;
+export const MATERIALS_MAX = 5;
+export const MATERIAL_TOTAL = 60_000;
+export const IMAGES_MAX = 10;
+export const CAPTION_MAX = 200;
 export const VOCAB_MAX = 50;
 export const BLOCK_MAX = 1000;
 /** Câu khớp dưới tỉ lệ này thì "cần kiểm tra". */
@@ -88,48 +131,18 @@ export const TEXT_COLORS = ['accent', 'success', 'danger', 'secondary', 'muted']
 
 export const LEVELS = ['Pre A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Level = (typeof LEVELS)[number];
-/** Chuyển cấp: số từ, số từ mỗi câu, ngữ pháp tối đa (cộng dồn). */
-export const TARGETS = [
-  {
-    level: 'Pre A1',
-    words: [50, 70],
-    show: '~60',
-    per: '4–6',
-    grammar: 'be, have, present simple',
-  },
-  { level: 'A1', words: [90, 150], show: '90–150', per: '6–8', grammar: 'present continuous, can' },
-  {
-    level: 'A2',
-    words: [190, 250],
-    show: '190–250',
-    per: '8–11',
-    grammar: 'past simple, future forms, comparatives',
-  },
-  {
-    level: 'B1',
-    words: [300, 400],
-    show: '300–400',
-    per: '11–15',
-    grammar: 'present perfect, first conditional',
-  },
-  {
-    level: 'B2',
-    words: [500, 650],
-    show: '500–650',
-    per: '14–18',
-    grammar: 'passive, second and third conditionals, relative clauses',
-  },
-  { level: 'C1', words: [600, 900], show: '600–900', per: '16–22', grammar: 'no limit' },
-] as const;
-export type TargetLevel = (typeof TARGETS)[number]['level'];
 
 export const emptyReading = (): ReadingData => ({
-  v: 1,
-  original: '',
+  v: 2,
+  materials: [],
   source: '',
   blocks: [],
+  images: [],
   vocab: [],
 });
+
+/** Tổng số ký tự tư liệu. */
+export const materialsLength = (list: Material[]) => list.reduce((n, m) => n + m.text.length, 0);
 
 // ---------- Dấu và chữ ----------
 
@@ -492,6 +505,61 @@ export function insertText(blocks: Block[], sel: Sel, text: string): { blocks: B
   };
 }
 
+// ---------- Ảnh minh họa ----------
+
+/**
+ * Giữ ảnh đúng chỗ khi sửa chữ: ảnh trước đoạn đổi đứng yên, ảnh sau đoạn đổi đi theo số đoạn thêm / bớt, ảnh
+ * nằm giữa phần đổi thì dồn về cuối phần đó.
+ */
+export function movePictures(before: Block[], after: Block[], images: Picture[]): Picture[] {
+  if (!images.length) return images;
+  const same = (a: Block, b: Block) => blockText(a) === blockText(b);
+  const max = Math.min(before.length, after.length);
+  let head = 0;
+  while (head < max && same(before[head], after[head])) head++;
+  let tail = 0;
+  while (
+    tail < max - head &&
+    same(before[before.length - 1 - tail], after[after.length - 1 - tail])
+  )
+    tail++;
+  const delta = after.length - before.length;
+  return images.map((p) => {
+    if (p.after <= head) return p;
+    const at =
+      p.after >= before.length - tail ? p.after + delta : Math.min(p.after, after.length - tail);
+    const next = Math.max(0, Math.min(after.length, at));
+    return next === p.after ? p : { ...p, after: next };
+  });
+}
+
+/** Ảnh theo thứ tự hiện trong bài. */
+export const picturesInOrder = (images: Picture[]) => [...images].sort((a, b) => a.after - b.after);
+
+/** Chuyển một ảnh lên hoặc xuống một chỗ (qua ảnh cùng hàng, hoặc qua một đoạn). */
+export function shiftPicture(
+  images: Picture[],
+  id: string,
+  step: -1 | 1,
+  blocks: number,
+): Picture[] {
+  const list = picturesInOrder(images);
+  const i = list.findIndex((p) => p.id === id);
+  if (i < 0) return images;
+  const other = list[i + step];
+  if (other && other.after === list[i].after) {
+    [list[i], list[i + step]] = [list[i + step], list[i]];
+    return list;
+  }
+  const to = list[i].after + step;
+  if (to < 0 || to > blocks) return images;
+  const [moved] = list.splice(i, 1);
+  // Đi xuống thì đứng đầu hàng mới, đi lên thì đứng cuối.
+  const at = list.findIndex((p) => (step > 0 ? p.after >= to : p.after > to));
+  list.splice(at < 0 ? list.length : at, 0, { ...moved, after: to });
+  return list;
+}
+
 // ---------- Kiểm dữ liệu ----------
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -537,24 +605,106 @@ function checkBlocks(v: unknown): Block[] | null {
   return out;
 }
 
+const ID = /^[\w-]{1,40}$/;
+
+function checkMaterials(v: unknown): Checked<Material[]> {
+  if (v === undefined) return { ok: true, value: [] };
+  if (!Array.isArray(v)) return bad('Tư liệu không đúng dạng.');
+  if (v.length > MATERIALS_MAX) return bad(`Tối đa ${MATERIALS_MAX} nguồn.`);
+  const out: Material[] = [];
+  const ids = new Set<string>();
+  for (const x of v) {
+    if (!isObj(x) || typeof x.id !== 'string' || !ID.test(x.id) || ids.has(x.id))
+      return bad('Tư liệu: mã không hợp lệ.');
+    if (typeof x.text !== 'string' || !(MATERIAL_TYPES as readonly unknown[]).includes(x.type))
+      return bad('Tư liệu không đúng dạng.');
+    ids.add(x.id);
+    const m: Material = {
+      id: x.id,
+      type: x.type as MaterialType,
+      name: str(x.name, 200).trim(),
+      text: x.text,
+    };
+    const url = str(x.url, 2000).trim();
+    const cite = str(x.cite, 600).trim();
+    if (url) m.url = url;
+    if (cite) m.cite = cite;
+    if ((LEVELS as readonly unknown[]).includes(x.level)) m.level = x.level as string;
+    out.push(m);
+  }
+  const over = materialsLength(out) - MATERIAL_TOTAL;
+  if (over > 0) return bad(`Tư liệu quá ${MATERIAL_TOTAL} ký tự (dư ${over}).`);
+  return { ok: true, value: out };
+}
+
+/** `before(n)`: số đoạn còn lại trong n đoạn đầu (đoạn trống bị bỏ). */
+function checkPictures(v: unknown, before: (n: number) => number): Checked<Picture[]> {
+  if (v === undefined) return { ok: true, value: [] };
+  if (!Array.isArray(v)) return bad('Ảnh minh họa không đúng dạng.');
+  if (v.length > IMAGES_MAX) return bad(`Tối đa ${IMAGES_MAX} ảnh minh họa.`);
+  const out: Picture[] = [];
+  const ids = new Set<string>();
+  const side = (n: unknown) => Math.min(20_000, Math.max(1, Math.round(num(n) ?? 1)));
+  for (const x of v) {
+    const file = isObj(x) ? fileRef(x.file, 'image') : null;
+    if (!isObj(x) || !file || typeof x.id !== 'string' || !ID.test(x.id) || ids.has(x.id))
+      return bad('Ảnh minh họa không hợp lệ.');
+    ids.add(x.id);
+    const p: Picture = {
+      id: x.id,
+      file,
+      w: side(x.w),
+      h: side(x.h),
+      size: x.size === 's' || x.size === 'l' ? x.size : 'm',
+      after: before(Math.floor(num(x.after) ?? 0)),
+    };
+    const caption = str(x.caption, CAPTION_MAX)
+      .replace(/[\r\n]+/g, ' ')
+      .trim();
+    if (caption) p.caption = caption;
+    out.push(p);
+  }
+  return { ok: true, value: picturesInOrder(out) };
+}
+
+/** Dữ liệu bản 1 (một ô "Bài gốc"): bài gốc thành một nguồn. */
+function upgrade(v: Record<string, unknown>): Record<string, unknown> {
+  if (v.v !== 1) return v;
+  const text = typeof v.original === 'string' ? v.original : '';
+  return {
+    ...v,
+    v: 2,
+    materials: text.trim()
+      ? [{ id: 'm_goc', type: 'paste', name: 'Bài gốc', text, level: v.level }]
+      : [],
+  };
+}
+
 /** Kiểm toàn bộ phần tương tác trước khi ghi; bỏ khóa lạ, đoạn trống. */
-export function checkReading(v: unknown): Checked<ReadingData> {
-  if (!isObj(v) || v.v !== 1) return bad('Dữ liệu Reading không đúng dạng.');
-  const original = typeof v.original === 'string' ? v.original : '';
-  if (original.length > TEXT_MAX) return bad(`Bài gốc quá ${TEXT_MAX} ký tự.`);
+export function checkReading(input: unknown): Checked<ReadingData> {
+  if (!isObj(input) || (input.v !== 1 && input.v !== 2))
+    return bad('Dữ liệu Reading không đúng dạng.');
+  const v = upgrade(input);
+  const materials = checkMaterials(v.materials);
+  if (!materials.ok) return materials;
   const blocks = checkBlocks(v.blocks ?? []);
   if (!blocks) return bad('Bài đọc không đúng dạng.');
   if (bodyText(blocks).length > TEXT_MAX) return bad(`Bài đọc quá ${TEXT_MAX} ký tự.`);
+  const rawBlocks = (Array.isArray(v.blocks) ? v.blocks : []) as unknown[];
+  const images = checkPictures(
+    v.images,
+    (n) => checkBlocks(rawBlocks.slice(0, n))?.length ?? blocks.length,
+  );
+  if (!images.ok) return images;
   const out: ReadingData = {
-    v: 1,
-    original,
+    v: 2,
+    materials: materials.value,
     source: str(v.source, SOURCE_MAX).trim(),
     blocks,
+    images: images.value,
     vocab: [],
   };
-  const isLevel = (x: unknown): x is string => (LEVELS as readonly unknown[]).includes(x);
-  if (isLevel(v.level)) out.level = v.level;
-  if (isLevel(v.bodyLevel)) out.bodyLevel = v.bodyLevel;
+  if ((LEVELS as readonly unknown[]).includes(v.bodyLevel)) out.bodyLevel = v.bodyLevel as string;
   const vocab = Array.isArray(v.vocab) ? v.vocab : [];
   if (vocab.length > VOCAB_MAX) return bad(`Bảng từ mới quá ${VOCAB_MAX} từ.`);
   const ids = new Set<string>();
@@ -644,6 +794,7 @@ export function readingFiles(d: ReadingData): (FileRef & { kind: 'image' | 'audi
     if (f) out.push({ ...f, kind });
   };
   add(d.audio?.file, 'audio');
+  for (const p of d.images) add(p.file, 'image');
   for (const v of d.vocab) {
     add(v.image, 'image');
     add(v.wordAudio, 'audio');

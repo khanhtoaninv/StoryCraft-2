@@ -78,16 +78,28 @@ export async function transcribeBytes(c: Ctx, bytes: ArrayBuffer, name: string, 
 export const askQuiz = (c: Ctx, p: ReturnType<typeof suggestPrompt>): Promise<unknown> =>
   askJson(c, { name: 'quiz', ...p });
 
-/** Hỏi mô hình viết chữ, nhận về đúng dạng JSON đã khai. */
-export async function askJson(c: Ctx, p: Prompt): Promise<unknown> {
+/** Mô hình viết chữ theo cấu hình máy chủ. */
+export const textModel = (c: Ctx) => c.env.OPENAI_QUIZ_MODEL || OPENAI_QUIZ_MODEL;
+
+/** Hỏi mô hình viết chữ, nhận về đúng dạng JSON đã khai. `model` trống thì theo máy chủ. */
+export async function askJson(c: Ctx, p: Prompt, model = ''): Promise<unknown> {
+  const user = p.pdf
+    ? [
+        { type: 'text', text: p.user },
+        {
+          type: 'file',
+          file: { filename: p.pdf.name, file_data: `data:application/pdf;base64,${p.pdf.data}` },
+        },
+      ]
+    : p.user;
   const res = await callOpenAi(c, '/v1/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: c.env.OPENAI_QUIZ_MODEL || OPENAI_QUIZ_MODEL,
+      model: model || textModel(c),
       messages: [
         { role: 'system', content: p.system },
-        { role: 'user', content: p.user },
+        { role: 'user', content: user },
       ],
       response_format: {
         type: 'json_schema',
@@ -122,8 +134,8 @@ export async function speak(c: Ctx, text: unknown, voiceName: unknown): Promise<
   });
 }
 
-/** Tạo một ảnh vuông từ mô tả: trả tệp webp. */
-export async function drawImage(c: Ctx, prompt: string): Promise<Response> {
+/** Tạo một ảnh từ mô tả (mặc định vuông): trả tệp webp. */
+export async function drawImage(c: Ctx, prompt: string, size = '1024x1024'): Promise<Response> {
   const res = await callOpenAi(c, '/v1/images/generations', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -131,7 +143,7 @@ export async function drawImage(c: Ctx, prompt: string): Promise<Response> {
       model: c.env.OPENAI_IMAGE_MODEL || OPENAI_IMAGE_MODEL,
       prompt,
       n: 1,
-      size: '1024x1024',
+      size,
       quality: 'low',
       output_format: 'webp',
       output_compression: 80,

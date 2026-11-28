@@ -20,6 +20,7 @@ import {
   type VideoView,
 } from '../core/serverLib';
 import { readingData, readingDraft, type ReadingDraft } from './readingDraft';
+import { MATERIAL_TOTAL, materialsLength } from '../core/readingKit';
 import { ReadingEditor } from './ReadingEditor';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
@@ -244,7 +245,10 @@ function Form({
   // Audio, Video: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
   const open = media ? media.canEdit : item.system || isDraft(item);
   const badQuiz = (draft ?? vdraft ?? rdraft)?.quiz.some((q) => questionError(q)) ?? false;
-  const valid = !!form.title.trim() && (item.kind !== 'link' || !!form.url.trim()) && !badQuiz;
+  // Tư liệu của Reading quá giới hạn thì chưa lưu được.
+  const tooLong = !!rdraft && materialsLength(rdraft.materials) > MATERIAL_TOTAL;
+  const valid =
+    !!form.title.trim() && (item.kind !== 'link' || !!form.url.trim()) && !badQuiz && !tooLong;
   const kind = item.kind;
 
   if (kind === 'course' || !keeper || waiting || !open)

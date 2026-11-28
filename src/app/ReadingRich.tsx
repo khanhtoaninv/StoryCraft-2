@@ -168,7 +168,13 @@ export function ReadingRich({
   disabled,
   onChange,
   allow,
+  pictures,
+  onPicture,
 }: {
+  /** Số đoạn đứng trước từng ảnh minh họa (để đánh dấu chỗ có ảnh). */
+  pictures: number[];
+  /** "Chèn ảnh" dưới đoạn đang có con trỏ. */
+  onPicture: (after: number) => void;
   blocks: Block[];
   disabled: boolean;
   onChange: (next: Block[], drop?: string[]) => void;
@@ -193,6 +199,15 @@ export function ReadingRich({
       after.current = null;
     }
   }, [blocks]);
+
+  // Đánh dấu đoạn có ảnh đứng trước / sau (chỉ là thuộc tính, không đổi chữ của ô).
+  useLayoutEffect(() => {
+    root.current?.childNodes.forEach((n, i) => {
+      if (!(n instanceof Element)) return;
+      n.toggleAttribute('data-pic-before', i === 0 && pictures.includes(0));
+      n.toggleAttribute('data-pic-after', pictures.includes(i + 1));
+    });
+  });
 
   /** Dữ liệu đang hiện và vùng chọn; chưa bấm vào ô thì null. */
   const read = () => {
@@ -322,6 +337,19 @@ export function ReadingRich({
           run={() => void mark('vocab')}
         >
           [[x]] Từ mới
+        </Tool>
+        <span className="rd-tools__line" />
+        <Tool
+          id="picture"
+          label="Chèn ảnh"
+          extra="rd-tool--mark"
+          off={disabled}
+          run={() => {
+            const got = read();
+            if (got) onPicture(got.sel.to.block + 1);
+          }}
+        >
+          Chèn ảnh
         </Tool>
       </div>
       <div

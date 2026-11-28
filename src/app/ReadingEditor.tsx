@@ -17,13 +17,13 @@ import {
   type ReadingStep,
 } from './readingDraft';
 import { ReadingQuizStep } from './ReadingQuizStep';
-import { ReadingSourceStep, type Rewrite } from './ReadingSourceStep';
+import { ReadingSourceStep, type Preview } from './ReadingSourceStep';
 import { ReadingTextStep } from './ReadingTextStep';
 import './reading-edit.css';
 
 const STEPS = ['1 Bài đọc', '2 Âm', '3 Trình bày, từ mới', '4 Quiz'];
-/** Bước và bản chuyển cấp đang chờ của từng mục: giữ qua lần dựng lại màn sau khi Lưu. */
-const kept = new Map<string, { step: number; rewrite: Rewrite | null }>();
+/** Bước và bản soạn đang chờ của từng mục: giữ qua lần dựng lại màn sau khi Lưu. */
+const kept = new Map<string, { step: number; preview: Preview | null }>();
 
 export function ReadingEditor({
   lib,
@@ -45,11 +45,11 @@ export function ReadingEditor({
   const service = useService<ReadingJob>(user);
   const [step, setStep] = useState(() => (wantsSource(id) ? 0 : (kept.get(id)?.step ?? 0)));
   const [voice, setVoice] = useState<string>(TTS_DEFAULT_VOICE);
-  /** Bản chuyển cấp đang chờ xác nhận (không lưu). */
-  const [rewrite, setRewrite] = useState<Rewrite | null>(() => kept.get(id)?.rewrite ?? null);
+  /** Bản soạn đang chờ xác nhận (không lưu). */
+  const [preview, setPreview] = useState<Preview | null>(() => kept.get(id)?.preview ?? null);
   useEffect(() => {
-    kept.set(id, { step, rewrite });
-  }, [id, step, rewrite]);
+    kept.set(id, { step, preview });
+  }, [id, step, preview]);
   /** Đường xem trước của tệp vừa tải lên trong lần mở này. */
   const [urls] = useState(() => new Map<string, string>());
   const ready = !!view.services?.ready;
@@ -91,7 +91,7 @@ export function ReadingEditor({
           Admin chưa nhập khóa dịch vụ nên chưa dùng được các nút tạo bằng AI.
         </p>
       )}
-      {at === 0 && <ReadingSourceStep {...shared} rewrite={rewrite} setRewrite={setRewrite} />}
+      {at === 0 && <ReadingSourceStep {...shared} preview={preview} setPreview={setPreview} />}
       {at === 1 && <ReadingAudioStep {...shared} />}
       {at === 2 && <ReadingTextStep {...shared} />}
       {at === 3 && <ReadingQuizStep {...shared} />}

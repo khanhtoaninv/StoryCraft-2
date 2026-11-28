@@ -66,6 +66,139 @@
   line-height: 1.7;
   resize: vertical;
 }
+.rd-materials,
+.rd-pictures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-materials > li,
+.rd-add,
+.rd-compose,
+.rd-images {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.rd-materials p,
+.rd-add .acc-row,
+.rd-compose .acc-row,
+.rd-images .acc-row {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.rd-materials__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rd-links {
+  height: auto;
+  padding-block: var(--ui-space-2);
+  resize: vertical;
+}
+.rd-page {
+  width: 80px;
+}
+.rd-grow {
+  flex: 1;
+  min-width: 160px;
+}
+.rd-pictures > li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--ui-space-3);
+}
+.rd-pictures img {
+  width: 96px;
+  height: 72px;
+  border-radius: var(--ui-radius-md);
+  object-fit: cover;
+}
+.rd-pictures > li > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.rd-size {
+  width: auto;
+}
+.rd-text [data-pic-before]::before,
+.rd-text [data-pic-after]::after {
+  display: block;
+  margin: var(--ui-space-1) 0;
+  padding: var(--ui-space-1);
+  border: 1px dashed var(--ui-borderStrong);
+  border-radius: var(--ui-radius-md);
+  font-size: var(--ui-size-xs);
+  font-weight: 400;
+  text-align: center;
+  content: 'Ảnh minh họa';
+}
+.rd-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.rd-check__list ul {
+  margin: var(--ui-space-1) 0 0;
+  padding-left: var(--ui-space-5);
+}
+.rd-check__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  max-height: 420px;
+  margin: 0;
+  padding: var(--ui-space-3);
+  overflow: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  line-height: 1.7;
+  list-style: none;
+}
+.rd-check__text li[data-h] {
+  font-weight: 700;
+}
+.rd-check__text li[data-warn] {
+  border-left: 3px solid var(--ui-warning);
+  padding-left: var(--ui-space-2);
+}
+.rd-check__why {
+  display: block;
+  color: var(--ui-warning);
+  font-size: var(--ui-size-xs);
+}
+.rd-table {
+  overflow-x: auto;
+}
+.rd-table table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+.rd-table :is(th, td) {
+  padding: var(--ui-space-1);
+  border-bottom: 1px solid var(--ui-border);
+  text-align: left;
+  vertical-align: top;
+}
+.rd-table textarea {
+  width: 100%;
+}
+.rd-pair {
+  display: flex;
+  gap: var(--ui-space-1);
+}
+.rd-pair .ui-input {
+  width: 72px;
+}
 .rd-level,
 .rd-wait,
 .rd-chip {

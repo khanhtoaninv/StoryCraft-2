@@ -1,9 +1,10 @@
 // Cài đặt của Admin (SPEC §15): thẻ API (khóa OpenAI dùng cho cả hệ thống, §12.4; khóa gửi lên một lần, sau khi
-// lưu chỉ hiện 4 ký tự cuối) và thẻ Theme (§7.6).
+// lưu chỉ hiện 4 ký tự cuối), thẻ Theme (§7.6) và thẻ Soạn bài đọc (§11.7).
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Badge, Card, Tabs } from './OpsKit';
+import { ReadingCriteriaSettings } from './ReadingCriteriaSettings';
 import { ThemeSettings } from './ThemeSettings';
 
 interface KeyStatus {
@@ -25,9 +26,12 @@ export function Settings() {
         items={[
           { id: 'api', label: 'API' },
           { id: 'theme', label: 'Theme' },
+          { id: 'reading', label: 'Soạn bài đọc' },
         ]}
       />
-      {tab === 'api' ? <ApiSettings /> : <ThemeSettings />}
+      {tab === 'api' && <ApiSettings />}
+      {tab === 'theme' && <ThemeSettings />}
+      {tab === 'reading' && <ReadingCriteriaSettings />}
     </>
   );
 }
@@ -79,8 +83,8 @@ function ApiSettings() {
   return (
     <Card title="Khóa OpenAI" testId="sys-api">
       <p className="acc-muted">
-        Một khóa cho cả hệ thống: tạo script (Whisper), Tạo âm và gợi ý câu hỏi. Khóa được mã hóa ở
-        máy chủ, không gửi xuống trình duyệt.
+        Một khóa cho cả hệ thống: tạo script (Whisper), Tạo âm, gợi ý câu hỏi và các việc AI của
+        Reading. Khóa được mã hóa ở máy chủ, không gửi xuống trình duyệt.
       </p>
       {error && (
         <p className="acc-warn" role="alert">

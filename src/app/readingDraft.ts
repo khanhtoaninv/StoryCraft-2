@@ -41,7 +41,8 @@ export function readingData(d: ReadingDraft): ReadingData {
   return checked.ok ? checked.value : raw;
 }
 
-export type ReadingJob = 'level' | 'rewrite' | 'audio' | 'times' | 'vocab' | 'quiz' | 'file';
+export type ReadingJob =
+  'source' | 'level' | 'compose' | 'picture' | 'audio' | 'times' | 'vocab' | 'quiz' | 'file';
 
 /** Những gì các bước của màn sửa dùng chung. */
 export interface ReadingStep {

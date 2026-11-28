@@ -1,6 +1,6 @@
 # Đề xuất: Reading từ tư liệu, soạn bài đọc, ảnh minh họa
 
-> **Đã duyệt cả (28/11/2026)**, đã ghi vào `SPEC.md` bản 3.10 và `KE-HOACH-DUNG.md`; chưa code. Đặc tả thắng khi lệch.
+> **Đã duyệt cả (28/11/2026)**, đã ghi vào `SPEC.md` bản 3.10 và `KE-HOACH-DUNG.md`; đã code `0.12.80`, chưa chạy test. Đặc tả thắng khi lệch.
 > Đã chốt khi thảo luận (đánh dấu **✔**). Phần còn lại là đề xuất.
 
 ## 1. Tóm tắt

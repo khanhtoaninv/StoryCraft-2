@@ -7,6 +7,7 @@ import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
+import type { ComposeLevel, LevelRule, Review, SourceText } from './readingCompose';
 import type { ReadingData, ReadingQuestion } from './readingKit';
 import type { AudioScript, Course, ScriptWord, Template } from './types';
 
@@ -434,6 +435,68 @@ export class LibApi {
   readingImage(id: string, word: string, explain: string, signal?: AbortSignal) {
     return fileFrom(`/lib/items/${enc(id)}/reading/image`, { word, explain }, signal);
   }
+  /** Ảnh minh họa của bài theo mô tả giáo viên gõ. */
+  readingPicture(id: string, description: string, signal?: AbortSignal) {
+    return fileFrom(`/lib/items/${enc(id)}/reading/image`, { description }, signal);
+  }
+  /** Tải trang của một link báo. */
+  readingFetch(id: string, url: string, signal?: AbortSignal) {
+    return this.readingAsk<{ html: string; url: string; plain: boolean }>(
+      id,
+      'fetch',
+      { url },
+      signal,
+    );
+  }
+  readingMedia(id: string, url: string, signal?: AbortSignal) {
+    return this.readingAsk<{ text: string }>(id, 'media', { url }, signal);
+  }
+  /** Chép chữ một trang PDF (tệp một trang app đã tách). */
+  async readingPdf(id: string, page: Uint8Array, signal?: AbortSignal): Promise<{ text: string }> {
+    let r: Response;
+    try {
+      r = await fetch(`/api/v1/lib/items/${enc(id)}/reading/pdf`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/pdf' },
+        body: page as BodyInit,
+        signal,
+      });
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') throw e;
+      throw new Error('Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.', { cause: e });
+    }
+    const body = (await r.json().catch(() => null)) as { text?: string; message?: string } | null;
+    if (!r.ok || typeof body?.text !== 'string')
+      throw new Error(body?.message ?? `Máy chủ báo lỗi ${r.status}.`);
+    return { text: body.text };
+  }
+  readingPunctuate(id: string, text: string, signal?: AbortSignal) {
+    return this.readingAsk<{ text: string }>(id, 'punctuate', { text }, signal);
+  }
+  /** Thể loại đang hiện và bảng độ dài theo cấp. */
+  async readingCriteria() {
+    return must(
+      await this.call<{ genres: { id: string; name: string }[]; levels: LevelRule[] }>(
+        'GET',
+        '/lib/reading/criteria',
+      ),
+    );
+  }
+  readingCompose(
+    id: string,
+    v: { sources: SourceText[]; level: ComposeLevel; genre: string; focus: string },
+    signal?: AbortSignal,
+  ) {
+    return this.readingAsk<{ text: string; missing: string[] }>(id, 'compose', v, signal);
+  }
+  readingCheck(
+    id: string,
+    v: { sources: SourceText[]; sentences: string[]; genre: string; focus: string },
+    signal?: AbortSignal,
+  ) {
+    return this.readingAsk<{ review: Review }>(id, 'check', v, signal);
+  }
   readingTimes(
     id: string,
     file: { hash: string; name: string; mime: string },
@@ -443,9 +506,6 @@ export class LibApi {
   }
   readingLevel(id: string, text: string, signal?: AbortSignal) {
     return this.readingAsk<{ level: string }>(id, 'level', { text }, signal);
-  }
-  readingRewrite(id: string, text: string, level: string, signal?: AbortSignal) {
-    return this.readingAsk<{ text: string }>(id, 'rewrite', { text, level }, signal);
   }
   readingVocab(
     id: string,

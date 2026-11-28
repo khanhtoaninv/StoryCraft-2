@@ -1,71 +1,158 @@
-// Bước 1 của Reading (SPEC §11.7): bài gốc, Nguồn, ước lượng cấp, chuyển cấp, và chọn bài đọc.
+// Bước 1 của Reading (SPEC §11.7): Tư liệu → Soạn bài đọc → Bản xem trước → Dùng làm bài đọc; Nguồn ghi cuối bài.
 import { useEffect, useRef, useState } from 'react';
+import {
+  checkByCode,
+  COMPOSE_LEVELS,
+  DEFAULT_CRITERIA,
+  FOCUS_MAX,
+  warningCount,
+  wordsShown,
+  type ComposeLevel,
+  type LevelRule,
+  type Review,
+  type SourceText,
+} from '../core/readingCompose';
 import {
   bodyText,
   countWords,
   hasBody,
   marksIn,
-  sentencesOf,
+  MATERIAL_TOTAL,
+  materialsLength,
   SOURCE_MAX,
   syncVocab,
-  TARGETS,
   TEXT_MAX,
   textToBlocks,
-  type TargetLevel,
+  type Material,
 } from '../core/readingKit';
+import { autoSource } from '../core/readingSources';
 import { newId } from '../core/ids';
 import { toast } from '../ui/overlay';
 import { takeSourceFocus } from './editEntry';
 import { ask, Running } from './partsEdit';
+import { ReadingCheck } from './ReadingCheck';
+import { ReadingMaterials } from './ReadingMaterials';
 import type { ReadingStep } from './readingDraft';
 
-/** Bản chuyển cấp chờ xác nhận: chữ nhiều dòng, sửa được. */
-export interface Rewrite {
-  level: TargetLevel;
+/** Bản soạn chờ xác nhận: chữ nhiều dòng, sửa được (không lưu). */
+export interface Preview {
+  level: ComposeLevel;
+  genre: string;
+  focus: string;
+  /** Mã các nguồn đã dùng, theo số thứ tự khi soạn. */
+  used: string[];
   text: string;
+  missing: string[];
+  review: Review | null;
+  /** Chữ lúc soát: sửa khác đi thì kết quả soát cũ không dùng. */
+  reviewed: string;
 }
 
-function stats(text: string) {
-  const blocks = textToBlocks(text);
-  const body = sentencesOf(blocks.filter((b) => !b.h));
-  const words = countWords(bodyText(blocks.filter((b) => !b.h)));
-  return { words, per: body.length ? Math.round(words / body.length) : 0 };
+interface Choices {
+  genres: { id: string; name: string }[];
+  levels: LevelRule[];
 }
+const DEFAULTS: Choices = {
+  genres: DEFAULT_CRITERIA.genres,
+  levels: DEFAULT_CRITERIA.levels,
+};
 
-export function ReadingSourceStep({
-  lib,
-  id,
-  draft,
-  setDraft,
-  service,
-  ready,
-  rewrite,
-  setRewrite,
-}: ReadingStep & { rewrite: Rewrite | null; setRewrite: (v: Rewrite | null) => void }) {
+export function ReadingSourceStep(
+  p: ReadingStep & { preview: Preview | null; setPreview: (v: Preview | null) => void },
+) {
+  const { lib, id, draft, setDraft, service, ready, preview, setPreview } = p;
   const { busy, call, cancel } = service;
   const idle = busy === null;
-  const [level, setLevel] = useState<TargetLevel>(rewrite?.level ?? 'A2');
-  const source = useRef<HTMLInputElement>(null);
+  const [level, setLevel] = useState<ComposeLevel>(preview?.level ?? 'A2');
+  const [genre, setGenre] = useState(preview?.genre ?? 'info');
+  const [focus, setFocus] = useState(preview?.focus ?? '');
+  /** Nguồn bỏ chọn khi soạn (mặc định dùng tất cả). */
+  const [off, setOff] = useState<string[]>([]);
+  const [choices, setChoices] = useState<Choices>(DEFAULTS);
+  useEffect(() => {
+    let stale = false;
+    lib
+      .readingCriteria()
+      .then((c) => !stale && setChoices(c))
+      .catch(() => undefined);
+    return () => {
+      stale = true;
+    };
+  }, [lib]);
+  const genreId = choices.genres.some((g) => g.id === genre)
+    ? genre
+    : (choices.genres[0]?.id ?? 'info');
+  /** Độ dài đang áp cho cấp được chọn. */
+  const levelRule = choices.levels.find((l) => l.level === level);
+  const source = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (takeSourceFocus(id)) source.current?.focus();
   }, [id]);
-  const original = draft.original.trim();
 
-  const estimate = () =>
+  const filled = draft.materials.filter((m) => m.text.trim());
+  const picked = filled.filter((m) => !off.includes(m.id));
+  const tooLong = materialsLength(draft.materials) > MATERIAL_TOTAL;
+  const asText = (list: Material[]): SourceText[] =>
+    list.map((m) => ({ name: m.name, text: m.text }));
+
+  /** Soạn (hoặc soát lại) rồi soát lần hai; lỗi khi soát thì bản soạn vẫn còn. */
+  const check = (next: Preview, list: Material[], signal: AbortSignal) =>
+    lib
+      .readingCheck(
+        id,
+        {
+          sources: asText(list),
+          sentences: checkByCode(next.text, asText(list), choices.levels[0]).sentences.map(
+            (s) => s.text,
+          ),
+          genre: next.genre,
+          focus: next.focus,
+        },
+        signal,
+      )
+      .then((r) => ({ ...next, review: r.review, reviewed: next.text }));
+  const compose = () => {
+    const list = picked;
+    const ask = { level, genre: genreId, focus: focus.trim() };
     call(
-      'level',
-      (signal) => lib.readingLevel(id, draft.original, signal),
-      (r) => setDraft((d) => ({ ...d, level: r.level })),
+      'compose',
+      async (signal) => {
+        const out = await lib.readingCompose(id, { sources: asText(list), ...ask }, signal);
+        const next: Preview = {
+          ...ask,
+          used: list.map((m) => m.id),
+          text: out.text,
+          missing: out.missing,
+          review: null,
+          reviewed: '',
+        };
+        if (!signal.aborted) setPreview(next);
+        return check(next, list, signal);
+      },
+      setPreview,
     );
-  const convert = (to: TargetLevel) =>
-    call(
-      'rewrite',
-      (signal) => lib.readingRewrite(id, draft.original, to, signal),
-      (r) => setRewrite({ level: to, text: r.text }),
-    );
+  };
+
+  const usedBy = (v: Preview) =>
+    v.used
+      .map((mid) => draft.materials.find((m) => m.id === mid))
+      .filter((m): m is Material => !!m);
+  const used = preview ? usedBy(preview) : [];
+  const rule = preview ? choices.levels[COMPOSE_LEVELS.indexOf(preview.level)] : null;
+  const code = preview && rule ? checkByCode(preview.text, asText(used), rule) : null;
+  const fresh = preview && preview.reviewed === preview.text ? preview.review : null;
+
+  const recheck = () => {
+    if (preview) call('compose', (signal) => check(preview, used, signal), setPreview);
+  };
 
   /** Đặt bài đọc; đang có bài thì hỏi, nêu rõ phần bị ảnh hưởng. */
-  const use = async (text: string, bodyLevel: string | undefined) => {
+  const apply = async (
+    text: string,
+    bodyLevel: string | undefined,
+    from: Material[],
+    adapted: boolean,
+  ) => {
     const blocks = textToBlocks(text);
     if (!blocks.length) return toast('Bài đang trống.', 'warn');
     if (bodyText(blocks).length > TEXT_MAX)
@@ -74,9 +161,14 @@ export function ReadingSourceStep({
       const hidden = draft.blocks.some((b) =>
         marksIn(b.runs.map((r) => r.t).join('')).some((m) => m.kind === 'hidden'),
       );
+      const lost = [
+        draft.vocab.length ? 'từ mới' : '',
+        hidden ? 'từ ẩn' : '',
+        draft.images.length ? `${draft.images.length} ảnh minh họa` : '',
+      ].filter(Boolean);
       const effects = [
         draft.audio ? 'Âm sẽ không còn khớp.' : '',
-        draft.vocab.length || hidden ? 'Từ mới, từ ẩn của bản cũ bị bỏ.' : '',
+        lost.length ? `Bị bỏ: ${lost.join(', ')} của bản cũ.` : '',
         draft.quiz.some((q) => q.evidence?.length) ? 'Câu dẫn chứng cần chọn lại.' : '',
         draft.quiz.length ? 'Câu hỏi được giữ.' : '',
       ].filter(Boolean);
@@ -90,149 +182,180 @@ export function ReadingSourceStep({
     setDraft((d) => ({
       ...d,
       blocks,
+      images: [],
       bodyLevel,
+      source: d.source.trim() ? d.source : autoSource(from, adapted).slice(0, SOURCE_MAX),
       vocab: syncVocab(blocks, [], () => newId('v')),
     }));
-    setRewrite(null);
+    setPreview(null);
     toast('Đã đặt bài đọc. Xem ở bước 3, rồi bấm "Lưu".');
   };
+  const applyPreview = async () => {
+    if (!preview || !code) return;
+    const n = warningCount(code, fresh, preview.missing);
+    const note = [
+      n ? `Bản soạn còn ${n} cảnh báo.` : '',
+      fresh ? '' : 'Bản này chưa được AI soát.',
+    ].filter(Boolean);
+    if (note.length && !(await ask('Dùng bản soạn này?', note.join(' '), 'Vẫn dùng'))) return;
+    await apply(preview.text, preview.level, used, true);
+  };
 
-  const target = rewrite ? TARGETS.find((t) => t.level === rewrite.level)! : null;
-  const now = rewrite ? stats(rewrite.text) : null;
   return (
     <div className="rd-two">
-      <section className="rd-pane" aria-label="Bài gốc">
-        <p className="acc-row">
-          <b>Bài gốc</b>
-          <span className="acc-muted">{countWords(draft.original)} từ</span>
-          <span className="aud-grow" />
-          {draft.level && (
-            <span className="rd-level" data-testid="reading-level">
-              {draft.level} · ước lượng
-            </span>
+      <section className="rd-pane" aria-label="Tư liệu và soạn bài">
+        <ReadingMaterials {...p} onUse={(m) => void apply(m.text, m.level, [m], false)} />
+        <div className="rd-compose" role="group" aria-label="Soạn bài đọc">
+          <b>Soạn bài đọc</b>
+          {filled.length > 1 && (
+            <p className="acc-row" role="group" aria-label="Nguồn dùng để soạn">
+              <span className="acc-muted">Dùng</span>
+              {filled.map((m) => (
+                <label key={m.id} className="acc-row">
+                  <input
+                    type="checkbox"
+                    checked={!off.includes(m.id)}
+                    data-testid="reading-pick-source"
+                    onChange={(e) =>
+                      setOff((v) => (e.target.checked ? v.filter((x) => x !== m.id) : [...v, m.id]))
+                    }
+                  />
+                  {draft.materials.indexOf(m) + 1}. {m.name}
+                </label>
+              ))}
+            </p>
           )}
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!idle || !ready || !original}
-            data-testid="reading-estimate"
-            onClick={estimate}
-          >
-            {draft.level ? 'Đánh giá lại' : 'Đánh giá'}
-          </button>
-          {busy === 'level' && <Running tid="reading" text="Đang đánh giá…" onCancel={cancel} />}
-        </p>
+          <div className="rd-levels" role="radiogroup" aria-label="Cấp của bài (số từ)">
+            {choices.levels.map((t) => (
+              <button
+                key={t.level}
+                type="button"
+                role="radio"
+                aria-checked={level === t.level}
+                className="rd-levelpick"
+                data-testid={`reading-to-${t.level.replace(' ', '')}`}
+                onClick={() => setLevel(t.level)}
+              >
+                <b>{t.level}</b>
+                <span>{wordsShown(t)}</span>
+              </button>
+            ))}
+          </div>
+          {levelRule && (
+            <p className="acc-muted" data-testid="reading-level-rule">
+              Cấp {levelRule.level}: {wordsShown(levelRule)} từ, {levelRule.per[0]}–
+              {levelRule.per[1]} từ mỗi câu.
+            </p>
+          )}
+          <label className="acc-field">
+            <span>Thể loại</span>
+            <select
+              className="ui-input"
+              value={genreId}
+              data-testid="reading-genre"
+              onChange={(e) => setGenre(e.target.value)}
+            >
+              {choices.genres.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="acc-field">
+            <span>Trọng tâm (không bắt buộc)</span>
+            <input
+              className="ui-input"
+              maxLength={FOCUS_MAX}
+              value={focus}
+              data-testid="reading-focus"
+              data-own-undo
+              onChange={(e) => setFocus(e.target.value)}
+            />
+          </label>
+          <p className="acc-row">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!idle || !ready || !picked.length || tooLong}
+              data-testid="reading-compose"
+              onClick={compose}
+            >
+              {preview ? 'Soạn lại' : 'Soạn bài đọc'}
+            </button>
+            {busy === 'compose' && (
+              <Running tid="reading" text="Đang soạn và soát…" onCancel={cancel} />
+            )}
+          </p>
+        </div>
         <label className="acc-field">
-          <span>Nguồn (bắt buộc khi chia sẻ)</span>
-          <input
+          <span>Nguồn ghi cuối bài (bắt buộc khi chia sẻ; để trống thì app tự điền)</span>
+          <textarea
             ref={source}
-            className="ui-input"
+            className="ui-input rd-links"
+            rows={2}
             maxLength={SOURCE_MAX}
             placeholder="Tên báo, địa chỉ bài báo, ngày đăng"
             value={draft.source}
             data-testid="reading-source"
-            onChange={(e) => setDraft((d) => ({ ...d, source: e.target.value }))}
+            onChange={(e) =>
+              setDraft((d) => ({ ...d, source: e.target.value.replace(/[\r\n]+/g, ' ') }))
+            }
           />
         </label>
-        <textarea
-          className="ui-input rd-original"
-          aria-label="Chữ bài gốc"
-          placeholder="Dán bài gốc tiếng Anh vào đây"
-          maxLength={TEXT_MAX}
-          value={draft.original}
-          data-testid="reading-original"
-          onChange={(e) => setDraft((d) => ({ ...d, original: e.target.value, level: undefined }))}
-        />
-        <div className="rd-levels" role="radiogroup" aria-label="Chuyển sang cấp (số từ)">
-          {TARGETS.map((t) => (
-            <button
-              key={t.level}
-              type="button"
-              role="radio"
-              aria-checked={level === t.level}
-              className="rd-levelpick"
-              data-testid={`reading-to-${t.level.replace(' ', '')}`}
-              onClick={() => setLevel(t.level)}
-            >
-              <b>{t.level}</b>
-              <span>{t.show}</span>
-            </button>
-          ))}
-        </div>
-        <p className="acc-row">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!idle || !ready || !original}
-            data-testid="reading-convert"
-            onClick={() => convert(level)}
-          >
-            Chuyển cấp
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!idle || !original}
-            data-testid="reading-use-original"
-            onClick={() => void use(draft.original, draft.level)}
-          >
-            Không chuyển, dùng bài gốc
-          </button>
-          {busy === 'rewrite' && (
-            <Running tid="reading" text="Đang chuyển cấp…" onCancel={cancel} />
-          )}
-        </p>
       </section>
-      <section className="rd-pane" aria-label="Bản chuyển cấp">
-        {rewrite && target && now ? (
+      <section className="rd-pane" aria-label="Bản xem trước">
+        {preview && code && rule ? (
           <>
             <p className="acc-row">
-              <b>Bản chuyển {rewrite.level}</b>
+              <b>Bản xem trước {preview.level}</b>
               <span className="rd-wait">Chờ xác nhận</span>
               <span className="aud-grow" />
-              <span className="acc-muted" data-testid="reading-rewrite-stats">
-                {now.words} / {target.show} từ · trung bình {now.per} từ mỗi câu
+              <span className="acc-muted" data-testid="reading-preview-stats">
+                {code.words} / {wordsShown(rule)} từ · trung bình {code.per} từ mỗi câu
               </span>
             </p>
-            {now.words < target.words[0] && (
-              <p className="aud-error" role="status">
-                Bản chuyển đạt {now.words} từ, ít hơn mức của cấp {rewrite.level}: bài gốc không đủ
-                thông tin, app không thêm điều ngoài bài.
-              </p>
-            )}
             <textarea
               className="ui-input rd-original"
-              aria-label="Chữ bản chuyển, sửa được"
-              value={rewrite.text}
-              data-testid="reading-rewrite-text"
+              aria-label="Chữ bản xem trước, sửa được"
+              value={preview.text}
+              data-testid="reading-preview-text"
               // Chữ ngoài bản nháp: Ctrl+Z do trình duyệt xử lý.
               data-own-undo
-              onChange={(e) => setRewrite({ ...rewrite, text: e.target.value })}
+              onChange={(e) => setPreview({ ...preview, text: e.target.value })}
             />
-            <p className="acc-muted">
-              Dòng bắt đầu bằng # là tên bài, ## là tiêu đề nhỏ. Chỉ dùng thông tin có trong bài
-              gốc.
-            </p>
+            <p className="acc-muted">Dòng bắt đầu bằng # là tên bài, ## là tiêu đề nhỏ.</p>
             <p className="acc-row">
               <button
                 type="button"
                 className="ui-btn ui-btn--line"
-                disabled={!idle || !ready || !original}
-                data-testid="reading-reconvert"
-                onClick={() => convert(rewrite.level)}
+                disabled={!idle || !ready || !used.length || preview.reviewed === preview.text}
+                data-testid="reading-recheck"
+                onClick={recheck}
               >
-                Chuyển lại
+                Soát lại
               </button>
               <button
                 type="button"
                 className="ui-btn ui-btn--line"
                 disabled={!idle}
-                data-testid="reading-use-rewrite"
-                onClick={() => void use(rewrite.text, rewrite.level)}
+                data-testid="reading-use-preview"
+                onClick={() => void applyPreview()}
               >
                 Dùng làm bài đọc
               </button>
             </p>
+            {!fresh && idle && (
+              <p className="acc-muted">
+                Bản này chưa được AI soát (hoặc đã sửa sau khi soát). Bấm "Soát lại".
+              </p>
+            )}
+            <ReadingCheck
+              code={code}
+              review={fresh}
+              missing={preview.missing}
+              names={used.map((m) => m.name)}
+            />
           </>
         ) : (
           <>
@@ -255,7 +378,7 @@ export function ReadingSourceStep({
               </>
             ) : (
               <p className="acc-muted">
-                Chưa có bài đọc. Dán bài gốc rồi bấm "Chuyển cấp" hoặc "Không chuyển, dùng bài gốc".
+                Chưa có bài đọc. Thêm tư liệu rồi bấm "Soạn bài đọc" hoặc "Dùng nguyên".
               </p>
             )}
           </>

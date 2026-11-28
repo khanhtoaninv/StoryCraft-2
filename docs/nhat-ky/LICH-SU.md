@@ -2,6 +2,36 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.80: Reading từ tư liệu, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt"; chưa chạy test)
+
+Đã làm (SPEC 3.10, §11.7):
+1. Ảnh minh họa: "Chèn ảnh" (tải lên, Thư viện, AI theo mô tả), cỡ, chú thích, lên / xuống, gỡ; khi dạy chừa chỗ theo tỉ lệ, bấm phóng to.
+2. Tư liệu tối đa 5 nguồn, 60 000 ký tự; dán chữ, link báo (máy chủ tải, trình duyệt tách thân bài), tự điền Nguồn.
+3. PDF một trang (AI chép), bản chép lời video (bỏ mốc giờ, "Chia câu, đoạn", so từng từ), link tệp âm / video.
+4. "Soạn bài đọc" và soát (mã và AI lần hai) thay "Chuyển cấp".
+5. Cài đặt › Soạn bài đọc: sửa tiêu chí, Thử, 20 bản gần nhất, Về mặc định, Nhật ký hệ thống.
+
+Dữ liệu Reading bản 1 → 2 (bài gốc thành một nguồn; tự chuyển khi đọc; course không đổi). Thêm gói `@mozilla/readability` 0.6, `pdf-lib` 1.17. Đường máy chủ mới: `reading/fetch`, `media`, `pdf`, `punctuate`, `compose`, `check`, `/lib/reading/criteria`, `/sys/settings/reading` (bỏ `reading/rewrite`). Biến `FETCH_ALLOW`, `DNS_URL` chỉ dùng khi kiểm. Một commit cho cả năm đợt. Tệp kiểm viết thêm / sửa, chưa chạy: `readingSources.test.ts`, `readingKit.test.ts`, `m12-reading.test.ts`, `m12-reading.spec.ts`. Đã chạy: build, lint.
+
+**Tự quyết (chờ duyệt):**
+1. Tiêu chí lưu trong bảng `system_settings` sẵn có, không thêm bảng (đề xuất dự kiến bảng mới).
+2. Màn sửa không vẽ ảnh trong ô soạn: danh sách ảnh nằm dưới ô, trong bài có vạch "Ảnh minh họa". Ảnh AI cỡ 1536×1024.
+3. Chặn link: thêm chặn cổng riêng, link kèm tên đăng nhập; tên miền được tra qua DNS `1.1.1.1` (tên miền gửi tới Cloudflare), tra không được thì từ chối. Còn khe hở đổi DNS giữa lúc tra và lúc tải khi máy chủ chạy trên máy trong mạng nội bộ.
+4. Nhận link tệp âm / video theo đuôi tên (`.mp3`, `.mp4`…); link khác coi là bài báo. Thân bài dưới 200 ký tự coi là không tách được.
+5. "Lấy lại" có ở nguồn link báo, link tệp; luôn hỏi.
+6. Nguồn tự điền lúc bấm "Dùng làm bài đọc" / "Dùng nguyên" khi ô trống; nguồn dán chữ, bản chép lời không có link không ghi gì.
+7. Soát hiện ở danh sách câu dưới ô bản xem trước (ô sửa được không tô). "Soát lại" bật khi bản chưa soát hoặc đã sửa.
+8. Soát tên riêng bằng mã bỏ qua từ đầu câu và tiêu đề; Pre A1 "khoảng 60" tính 50–70.
+9. Mô hình Admin chọn chỉ dùng để viết; soát dùng mô hình máy chủ.
+10. "Thử" gọi AI cho cả hai bản; thể loại chưa lưu chỉ chạy bản đang sửa.
+11. Thể loại đã lưu chỉ ẩn; thể loại mới chưa lưu thì xóa được.
+
+**Đề nghị sửa đặc tả (chờ duyệt):** §11.7, tiêu đề mục Reading đổi "phần của bản 3.10 chưa code" thành "bản 3.10 code `0.12.80`"; thêm điểm 3 vào bảng "Link báo".
+
+**Chưa làm:** chưa thử khóa thật (chép PDF, soạn, soát, ảnh); chưa xem hình thức; chưa thử với link, PDF thật.
+
+- 28/11/2026 (phiên 52) · `0.12.80`: Reading từ tư liệu đủ năm đợt; chưa chạy test.
+
 ## Sửa đặc tả bản 3.10: Reading từ tư liệu (phiên 52, 28/11/2026; người dùng "Duyệt cả"; chưa code)
 
 Duyệt đủ 5 điểm của `DE-XUAT-READING-TU-LIEU.md`: video đợt này chỉ bản chép lời và link tệp; năm thể loại và tiêu chí mặc định; PDF một trang mỗi nguồn; giới hạn (10 ảnh, 10 thể loại, 20 bản lịch sử, Nguồn 1 500 ký tự); năm đợt code. Đã ghi `SPEC.md` §11.7, §12.4, §15 và `KE-HOACH-DUNG.md`. Đề nghị sửa đặc tả và tự quyết của `0.12.79` vẫn chờ duyệt.

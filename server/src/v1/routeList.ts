@@ -83,6 +83,10 @@ export const ROUTES: RouteDef[] = [
   d('sysApiDelete', 'DELETE', '/sys/settings/api', 'sys', 'school.create'),
   d('sysApiTest', 'POST', '/sys/settings/api/test', 'sys', 'school.create'),
   d('sysThemePut', 'PUT', '/sys/settings/theme', 'sys', 'school.create'),
+  // Tiêu chí soạn bài đọc (SPEC §11.7): chỉ Admin.
+  d('sysReadingGet', 'GET', '/sys/settings/reading', 'sys', 'school.create'),
+  d('sysReadingPut', 'PUT', '/sys/settings/reading', 'sys', 'school.create'),
+  d('sysReadingTry', 'POST', '/sys/settings/reading/try', 'sys', 'school.create'),
 
   d('school', 'GET', '/schools/:sid', 'school', 'school.read'),
   d('inviteCreate', 'POST', '/schools/:sid/invites', 'school', 'people.manage', true),
@@ -391,7 +395,14 @@ export const ROUTES: RouteDef[] = [
   d('libReadingSpeech', 'POST', '/lib/items/:iid/reading/speech', 'lib', 'library.read'),
   d('libReadingTimes', 'POST', '/lib/items/:iid/reading/times', 'lib', 'library.read'),
   d('libReadingLevel', 'POST', '/lib/items/:iid/reading/level', 'lib', 'library.read'),
-  d('libReadingRewrite', 'POST', '/lib/items/:iid/reading/rewrite', 'lib', 'library.read'),
+  d('libReadingFetch', 'POST', '/lib/items/:iid/reading/fetch', 'lib', 'library.read'),
+  d('libReadingMedia', 'POST', '/lib/items/:iid/reading/media', 'lib', 'library.read'),
+  d('libReadingPdf', 'POST', '/lib/items/:iid/reading/pdf', 'lib', 'library.read', false, true),
+  d('libReadingPunctuate', 'POST', '/lib/items/:iid/reading/punctuate', 'lib', 'library.read'),
+  d('libReadingCompose', 'POST', '/lib/items/:iid/reading/compose', 'lib', 'library.read'),
+  d('libReadingCheck', 'POST', '/lib/items/:iid/reading/check', 'lib', 'library.read'),
+  // Tên thể loại và bảng độ dài đang dùng (giáo viên xem, không sửa).
+  d('readingCriteria', 'GET', '/lib/reading/criteria', 'lib', 'library.read'),
   d('libReadingVocab', 'POST', '/lib/items/:iid/reading/vocab', 'lib', 'library.read'),
   d('libReadingImage', 'POST', '/lib/items/:iid/reading/image', 'lib', 'library.read'),
   d('libReadingQuiz', 'POST', '/lib/items/:iid/reading/quiz', 'lib', 'library.read'),

@@ -3,6 +3,46 @@
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
 
+// Một điểm ảnh PNG.
+const DOT = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWMJ4wAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test('hai nguồn tư liệu, ảnh minh họa, phóng to khi dạy', async ({ page }) => {
+  test.setTimeout(90_000);
+  const s = await freshSchool();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/kho/cua-toi');
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-reading').click();
+  await page.getByTestId('reading-original').fill('Students plant herbs.');
+  await page.getByTestId('reading-add-source').click();
+  await page.getByTestId('reading-mode-video').click();
+  await page.getByTestId('reading-video-url').fill('https://youtu.be/abc');
+  await page.getByTestId('reading-video-text').fill('0:01\nthey water them');
+  await page.getByTestId('reading-video-take').click();
+  await expect(page.getByTestId('reading-material')).toHaveCount(2);
+  await expect(page.getByTestId('reading-material-text').last()).toHaveValue('they water them');
+  await page.getByTestId('reading-use-original').first().click();
+  await page.getByTestId('reading-step-3').click();
+  await page.getByTestId('reading-editor-text').click();
+  await page.getByTestId('reading-fmt-picture').click();
+  await page
+    .getByTestId('reading-picture-file')
+    .setInputFiles({ name: 'cham.png', mimeType: 'image/png', buffer: DOT });
+  await expect(page.getByTestId('reading-picture')).toHaveCount(1);
+  await page.getByTestId('reading-picture-caption').fill('A herb');
+  await page.getByTestId('edit-save').click();
+  await expect(page.getByTestId('edit-save')).toBeDisabled();
+  await page.getByTestId('edit-teach').click();
+  await expect(page.getByTestId('reading-figure')).toContainText('A herb');
+  await page.getByTestId('reading-figure').getByRole('button').click();
+  await expect(page.getByTestId('reading-zoomed')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('reading-zoomed')).toHaveCount(0);
+});
+
 test('soạn Reading rồi dạy', async ({ page }) => {
   test.setTimeout(90_000);
   const s = await freshSchool();

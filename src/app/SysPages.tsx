@@ -414,6 +414,8 @@ const LOG_VERB: Record<string, string> = {
   'settings.openai.save': 'lưu khóa dịch vụ',
   'settings.openai.remove': 'gỡ khóa dịch vụ',
   'settings.theme.save': 'đổi theme chung thành',
+  'settings.reading.save': 'lưu tiêu chí soạn bài đọc',
+  'settings.reading.default': 'đưa tiêu chí soạn bài đọc về mặc định',
 };
 
 function SysLog() {

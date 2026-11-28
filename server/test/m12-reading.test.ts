@@ -23,12 +23,22 @@ const calls: { url: string; body: string }[] = [];
 /** Câu trả lời của mô hình viết chữ theo tên dạng JSON được yêu cầu. */
 const ANSWERS: Record<string, unknown> = {
   level: { level: 'B2' },
-  rewrite: {
+  compose: {
     blocks: [
       { type: 'title', text: 'A garden' },
       { type: 'paragraph', text: 'We grow beans.' },
     ],
+    missing: [],
   },
+  review: {
+    issues: [],
+    from: [{ sentence: 1, sources: [1] }],
+    missing: [],
+    conflicts: [],
+    offTopic: [],
+  },
+  page: { text: 'Beans grow fast.' },
+  punctuate: { text: 'We grow beans.' },
   vocabulary: { items: [{ index: 0, ipa: '/biːn/', explain: 'A small seed you can eat.' }] },
   quiz: {
     questions: [{ question: 'About?', options: ['a', 'b', 'c', 'd'], answer: 0, evidence: [0] }],
@@ -43,6 +53,23 @@ beforeAll(async () => {
       const url = req.url ?? '';
       const body = Buffer.concat(chunks).toString('utf8');
       calls.push({ url, body });
+      // Trang web và tệp âm giả cho đường tải link.
+      if (url === '/bai') {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        return res.end('<html><body><p>Bean news</p></body></html>');
+      }
+      if (url === '/vong') {
+        res.writeHead(302, { location: 'http://127.0.0.1:1/bi-mat' });
+        return res.end();
+      }
+      if (url === '/am.mp3') {
+        res.writeHead(200, { 'content-type': 'audio/mpeg' });
+        return res.end('ID3-giả');
+      }
+      if (url.startsWith('/dns')) {
+        res.writeHead(200, { 'content-type': 'application/dns-json' });
+        return res.end(JSON.stringify({ Answer: [{ type: 1, data: '127.0.0.1' }] }));
+      }
       const send = (status: number, out: unknown) => {
         res.writeHead(status, { 'content-type': 'application/json' });
         res.end(JSON.stringify(out));
@@ -67,6 +94,8 @@ beforeAll(async () => {
   srv = await startServer(PORT, mkdtempSync(join(tmpdir(), 'sc-m12-rd-')), {
     SETTINGS_KEY: 'bi-mat-may-chu-kiem-0123456789',
     OPENAI_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
+    FETCH_ALLOW: `127.0.0.1:${FAKE_PORT}`,
+    DNS_URL: `http://127.0.0.1:${FAKE_PORT}/dns`,
   });
   data = await seed(srv);
   [A, B] = data.schools;
@@ -98,8 +127,9 @@ async function reading(c: V1) {
 const save = (c: V1, id: string, d: unknown) =>
   c.call('PUT', `/lib/items/${id}/interactive`, { data: d });
 const base = (extra: object = {}) => ({
-  v: 1,
-  original: 'We grow beans.',
+  v: 2,
+  materials: [{ id: 'm1', type: 'paste', name: 'Dán chữ', text: 'We grow beans.' }],
+  images: [],
   source: '',
   blocks: [{ runs: [{ t: 'We grow [[beans]].' }] }],
   vocab: [],
@@ -125,7 +155,15 @@ describe('Reading ở máy chủ', () => {
     );
     expect(await (await part()).text()).toBe(`ID3-${id}`);
     expect((await other.get(`/lib/items/${id}/interactive`)).status).toBe(404);
-    expect((await save(gv, id, base({ original: 'a'.repeat(20_001) }))).status).toBe(422);
+    const long = [{ id: 'm1', type: 'paste', name: 'x', text: 'a'.repeat(60_001) }];
+    expect((await save(gv, id, base({ materials: long }))).status).toBe(422);
+    // Dữ liệu bản 1 vẫn lưu được, thành bản 2.
+    const old = { v: 1, original: 'Old text.', source: '', blocks: [], vocab: [] };
+    expect((await save(gv, id, old)).status).toBe(200);
+    expect((await gv.get(`/lib/items/${id}/interactive`)).data.data).toMatchObject({
+      v: 2,
+      materials: [{ text: 'Old text.' }],
+    });
   });
 
   it('Nguồn bắt buộc khi chia sẻ và trình duyệt', async () => {
@@ -140,14 +178,83 @@ describe('Reading ở máy chủ', () => {
     expect((await gv.post(`/lib/items/${id}/share`, { shared: true })).status).toBe(200);
   });
 
+  it('tải link: lấy được trang, chặn địa chỉ nội bộ kể cả sau chuyển hướng', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const id = await reading(gv);
+    const ask = (what: string, url: string) => gv.post(`/lib/items/${id}/reading/${what}`, { url });
+    const site = `http://127.0.0.1:${FAKE_PORT}`;
+    expect((await ask('fetch', `${site}/bai`)).data.html).toContain('Bean news');
+    expect((await ask('media', `${site}/am.mp3`)).data.text).toBe('We grow beans.');
+    expect((await ask('media', `${site}/bai`)).status).toBe(422);
+    for (const bad of [
+      `${site}/vong`,
+      'http://127.0.0.1:1/',
+      'http://localhost/',
+      'http://169.254.169.254/latest',
+      // Tên miền trỏ vào mạng nội bộ.
+      'http://ten-mien.example.com/',
+      'file:///etc/passwd',
+    ])
+      expect((await ask('fetch', bad)).status, bad).toBe(422);
+    const pdf = (body: string) =>
+      fetch(`${srv.base}/api/v1/lib/items/${id}/reading/pdf`, {
+        method: 'POST',
+        headers: { cookie: gv.cookie, 'content-type': 'application/pdf' },
+        body,
+      });
+    expect(await (await pdf('%PDF-1.7 x')).json()).toEqual({ text: 'Beans grow fast.' });
+    expect((await pdf('không phải pdf')).status).toBe(400);
+  });
+
+  it('tiêu chí soạn bài: chỉ Admin sửa; giáo viên xem thể loại, độ dài', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const admin = await login(srv, data.sysAdmin);
+    expect((await gv.get('/sys/settings/reading')).status).toBe(403);
+    const first = (await admin.get('/sys/settings/reading')).data;
+    expect(first).toMatchObject({ isDefault: true, versions: [] });
+    const criteria = {
+      ...first.criteria,
+      genres: first.criteria.genres.map((g: { id: string }) => ({ ...g, hidden: g.id !== 'info' })),
+    };
+    const put = (v: unknown) => admin.call('PUT', '/sys/settings/reading', { criteria: v });
+    expect((await put({ ...criteria, rules: '' })).status).toBe(422);
+    expect((await put(criteria)).data.isDefault).toBe(false);
+    expect((await gv.get('/lib/reading/criteria')).data.genres).toEqual([
+      { id: 'info', name: 'Thông tin, giải thích' },
+    ]);
+    const id = await reading(gv);
+    const compose = await gv.post(`/lib/items/${id}/reading/compose`, {
+      sources: [{ name: 'S', text: 'x' }],
+      level: 'A2',
+      genre: 'cause',
+    });
+    expect(compose.data.error).toBe('genre');
+    const tried = await admin.post('/sys/settings/reading/try', {
+      text: 'We grow beans.',
+      level: 'A2',
+      genre: 'info',
+      criteria: null,
+    });
+    expect(tried.data.text).toContain('We grow beans.');
+    expect((await put(null)).data).toMatchObject({ isDefault: true });
+    expect((await admin.get('/sys/settings/reading')).data.versions).toHaveLength(2);
+  });
+
   it('các đường AI trả kết quả xem trước, không tự lưu', async () => {
     const gv = await login(srv, A.users.teacher);
     const id = await reading(gv);
     const ask = (what: string, body: unknown) => gv.post(`/lib/items/${id}/reading/${what}`, body);
     expect((await ask('level', { text: 'We grow beans.' })).data).toEqual({ level: 'B2' });
-    expect((await ask('rewrite', { text: 'We grow beans.', level: 'A2' })).data.text).toBe(
-      '# A garden\n\nWe grow beans.',
-    );
+    const sources = [{ name: 'S', text: 'We grow beans.' }];
+    expect(
+      (await ask('compose', { sources, level: 'A2', genre: 'info', focus: '' })).data.text,
+    ).toBe('# A garden\n\nWe grow beans.');
+    expect(
+      (await ask('check', { sources, sentences: ['A garden', 'We grow beans.'], genre: 'info' }))
+        .data.review.from,
+    ).toEqual([[], [1]]);
+    expect((await ask('punctuate', { text: 'we grow beans' })).data.text).toBe('We grow beans.');
+    expect((await ask('punctuate', { text: 'we grow peas' })).data.error).toBe('changed');
     expect(
       (await ask('vocab', { words: [{ word: 'beans', sentence: 'We grow [[beans]].' }] })).data
         .items[0].ipa,

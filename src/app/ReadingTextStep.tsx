@@ -3,7 +3,9 @@
 import { useRef, useState } from 'react';
 import {
   blockText,
+  IMAGES_MAX,
   keyOf,
+  movePictures,
   sentencesOf,
   syncVocab,
   VOCAB_MAX,
@@ -20,6 +22,7 @@ import { ACCEPT, kindOfFile } from './libUpload';
 import { ask, Running } from './partsEdit';
 import { guard } from './resourceActions';
 import { ReadingImagePick } from './ReadingImagePick';
+import { ReadingImages } from './ReadingImages';
 import { ReadingRich } from './ReadingRich';
 import type { ReadingStep } from './readingDraft';
 
@@ -59,6 +62,8 @@ export function ReadingTextStep(p: ReadingStep) {
   const picker = useRef<HTMLInputElement>(null);
   const target = useRef<{ row: string; slot: Slot } | null>(null);
   const [accept, setAccept] = useState('');
+  /** Đang chèn ảnh minh họa sau bao nhiêu đoạn. */
+  const [inserting, setInserting] = useState<number | null>(null);
 
   const marks = vocabMarks(draft.blocks);
   const surface = new Map(marks.map((m) => [m.mark, m.surface]));
@@ -72,6 +77,7 @@ export function ReadingTextStep(p: ReadingStep) {
     setDraft((d) => ({
       ...d,
       blocks,
+      images: movePictures(d.blocks, blocks, d.images),
       vocab: syncVocab(
         blocks,
         d.vocab.filter((v) => !drop.includes(v.id)),
@@ -109,7 +115,7 @@ export function ReadingTextStep(p: ReadingStep) {
         lib.readingVocab(
           id,
           rows.map((v) => ({ word: v.word, sentence: sentenceOf(v) })),
-          draft.bodyLevel ?? draft.level ?? '',
+          draft.bodyLevel ?? draft.materials.find((m) => m.level)?.level ?? '',
           signal,
         ),
       (r) =>
@@ -235,11 +241,23 @@ export function ReadingTextStep(p: ReadingStep) {
   return (
     <div className="rd-two">
       <section className="rd-pane">
-        <ReadingRich blocks={draft.blocks} disabled={locked} onChange={setBlocks} allow={allow} />
+        <ReadingRich
+          blocks={draft.blocks}
+          disabled={locked}
+          onChange={setBlocks}
+          allow={allow}
+          pictures={draft.images.map((x) => x.after)}
+          onPicture={(after) => {
+            if (draft.images.length >= IMAGES_MAX)
+              return toast(`Tối đa ${IMAGES_MAX} ảnh minh họa.`, 'warn');
+            setInserting(after);
+          }}
+        />
         <p className="acc-muted">
           Bôi chọn chữ rồi bấm nút; bấm lại để bỏ. Đã đánh {marks.length} từ mới.{' '}
           {draft.blocks.reduce((n, b) => n + blockText(b).length, 0)} ký tự.
         </p>
+        <ReadingImages {...p} at={inserting} onDone={() => setInserting(null)} />
       </section>
       <section className="rd-pane" aria-label="Bảng từ mới">
         <p className="acc-row">
