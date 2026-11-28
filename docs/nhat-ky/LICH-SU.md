@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đề xuất chấm điểm bài đọc, cài đặt Dạng bài (phiên 52, 28/11/2026; chỉ tài liệu)
+
+Người dùng nêu bảng tiêu chí chấm (thang 10), ô đánh giá ở mỗi bài, gen lại khi chưa ưng. Đã đồng ý: đặt ở phần cài đặt của Admin (Dạng bài › Reading), sáu đề xuất khi phân tích, nội dung mặc định có sẵn trong app với nút "Tiêu chí mặc định", gồm cả cách viết câu hỏi. Viết `docs/DE-XUAT-READING-CHAM-BAI.md`, chờ duyệt; chưa ghi `SPEC.md`, chưa code.
+
+- 28/11/2026 (phiên 52): đề xuất chấm điểm bài đọc, chờ duyệt.
+
 ## Đợt 0.12.80: Reading từ tư liệu, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt"; chưa chạy test)
 
 Đã làm (SPEC 3.10, §11.7):
