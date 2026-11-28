@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 1 của 0.12.76 (phiên 52, 28/11/2026)
+
+- Đơn vị 854/854, máy chủ 169/169 (290 giây). Sau khi chạy không còn tiến trình `workerd` nào do test để lại.
+- Việc hết cửa sổ `node.exe` chờ người dùng xác nhận bằng mắt.
+
 ## Đợt 0.12.76: test máy chủ không bật cửa sổ trên Windows (phiên 52, 28/11/2026; lệnh "Code, sửa lỗi đó")
 
 - `server/test/serverKit.ts`: trên Windows không dùng `detached` (mỗi lần bật mở một cửa sổ `node.exe`), thêm `windowsHide`; dừng máy chủ thử bằng `taskkill /T /F` để tắt cả cây tiến trình (trước chỉ tắt tiến trình đầu). Linux / macOS giữ như cũ.
