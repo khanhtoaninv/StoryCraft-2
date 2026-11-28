@@ -32,6 +32,7 @@ export function ReadingEditor({
   draft,
   setDraft,
   locked,
+  seal,
 }: {
   lib: LibApi;
   id: string;
@@ -39,6 +40,7 @@ export function ReadingEditor({
   draft: ReadingDraft;
   setDraft: Dispatch<SetStateAction<ReadingDraft>>;
   locked: boolean;
+  seal: () => void;
 }) {
   const account = useAccount();
   const user = account.status === 'in' ? account.me.user.id : '';
@@ -62,6 +64,7 @@ export function ReadingEditor({
     service,
     ready,
     locked,
+    seal,
     fileUrl: urlOf(id, urls),
     put: putFile(lib, urls),
     voice,

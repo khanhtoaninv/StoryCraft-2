@@ -30,11 +30,19 @@ const isPlain = (v: unknown): v is Obj =>
 const byId = (v: unknown[]): v is { id: string }[] =>
   v.every((x) => isPlain(x) && typeof x.id === 'string');
 
+/** Kết quả so hai bản. */
+interface Found {
+  paths: string[];
+  shape: boolean;
+  /** Danh sách có `id` đổi thứ tự. */
+  moved: boolean;
+}
+
 /**
  * Các chỗ khác nhau giữa hai bản. `shape` = có thêm / bớt phần tử, hoặc đổi giữa có và không (không gộp được).
  * Danh sách có `id` so theo `id` (mốc kéo qua nhau chỉ đổi thứ tự).
  */
-function diff(a: unknown, b: unknown, path: string, out: { paths: string[]; shape: boolean }) {
+function diff(a: unknown, b: unknown, path: string, out: Found) {
   if (Object.is(a, b)) return;
   const name = path.slice(path.lastIndexOf('.') + 1);
   if (WHOLE.has(name)) {
@@ -44,6 +52,7 @@ function diff(a: unknown, b: unknown, path: string, out: { paths: string[]; shap
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) out.shape = true;
     else if (byId(a) && byId(b)) {
+      if (b.some((x, i) => x.id !== a[i].id)) out.moved = true;
       const old = new Map(a.map((x) => [x.id, x]));
       for (const x of b) {
         if (old.has(x.id)) diff(old.get(x.id), x, `${path}.${x.id}`, out);
@@ -64,9 +73,11 @@ function diff(a: unknown, b: unknown, path: string, out: { paths: string[]; shap
 
 /** Ghi một lần đổi; nội dung không đổi thì không tạo bước. */
 export function record<T>(h: History<T>, next: T, at: number): History<T> {
-  const found = { paths: [] as string[], shape: false };
+  const found: Found = { paths: [], shape: false, moved: false };
   diff(h.present, next, '', found);
-  if (!found.paths.length && !found.shape) return next === h.present ? h : { ...h, present: next };
+  // Chỉ đổi thứ tự (hai ảnh cùng chỗ đổi cho nhau) cũng là một bước riêng.
+  if (!found.paths.length && !found.shape && !found.moved)
+    return next === h.present ? h : { ...h, present: next };
   // Chỗ ngắt phụ đề đổi theo chữ đang gõ; chỉ đổi chỗ ngắt (Enter, Backspace) là một thao tác riêng.
   const typed = found.paths.filter((p) => !p.endsWith('.cc'));
   const key = found.shape || !typed.length ? null : typed.sort().join('|');

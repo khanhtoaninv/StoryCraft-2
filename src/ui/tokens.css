@@ -5,6 +5,9 @@
  */
 :root {
   --ui-font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  /* Giấy in (SPEC 11.7): chữ đen nền trắng ở cả hai chế độ. */
+  --ui-paper: #ffffff;
+  --ui-ink: #000000;
   --ui-size-xs: 12px;
   --ui-size-sm: 13px;
   --ui-size-md: 14px;

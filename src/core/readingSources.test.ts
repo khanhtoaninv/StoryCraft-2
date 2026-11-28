@@ -24,7 +24,7 @@ const pic = (id: string, after: number): Picture => ({
   file: { hash: 'b'.repeat(64), size: 1, name: 'a.png', mime: 'image/png' },
   w: 400,
   h: 300,
-  size: 'm',
+  width: 60,
   after,
 });
 

@@ -13,7 +13,7 @@ import {
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
-import { go } from './accountRoutes';
+import { go, printHash } from './accountRoutes';
 import { canAuthor, libApi } from './ctx';
 import { LibStatusBadge } from './libTabs';
 import { isFramed, NeedSchool, teach } from './KhoBai';
@@ -206,6 +206,11 @@ export function ResourceDetail({ id }: { id: string }) {
             >
               Dạy
             </button>
+          )}
+          {item.kind === 'reading' && (
+            <a className="ui-btn ui-btn--line" data-testid="res-print" href={printHash(item.id)}>
+              In / PDF
+            </a>
           )}
           {teacher && !waiting && item.rejected == null && (
             <button

@@ -142,7 +142,7 @@ describe('Reading ở máy chủ', () => {
     const other = await login(srv, B.users.teacher);
     const id = await reading(gv);
     const first = await gv.get(`/lib/items/${id}/interactive`);
-    expect(first.data).toMatchObject({ data: { v: 2, materials: [], blocks: [] }, canEdit: true });
+    expect(first.data).toMatchObject({ data: { v: 3, materials: [], blocks: [] }, canEdit: true });
     expect(first.text).not.toContain(OPENAI_KEY);
     const file = await fileOf(gv, `ID3-${id}`, 'r.mp3', 'audio/mpeg');
     const part = () =>
@@ -157,11 +157,25 @@ describe('Reading ở máy chủ', () => {
     expect((await other.get(`/lib/items/${id}/interactive`)).status).toBe(404);
     const long = [{ id: 'm1', type: 'paste', name: 'x', text: 'a'.repeat(60_001) }];
     expect((await save(gv, id, base({ materials: long }))).status).toBe(422);
-    // Dữ liệu bản 1 vẫn lưu được, thành bản 2.
+    // Dữ liệu bản 2: ảnh giữ bề rộng; khung (tỷ lệ, tâm) lưu và đọc lại được.
+    const photo = await fileOf(gv, `PNG-${id}`, 'a.png', 'image/png');
+    const pic = { id: 'p1', file: photo, w: 400, h: 300, size: 's', after: 1 };
+    expect((await save(gv, id, base({ images: [pic] }))).status).toBe(200);
+    const read = async () => (await gv.get(`/lib/items/${id}/interactive`)).data.data;
+    expect((await read()).images[0]).toMatchObject({ width: 40, after: 1 });
+    const framed = { ...pic, width: 90, ratio: 1, crop: { x: 20, y: 50, zoom: 1.5 } };
+    expect((await save(gv, id, { ...base({ images: [framed] }), v: 3 })).status).toBe(200);
+    expect((await read()).images[0]).toMatchObject({
+      width: 90,
+      ratio: 1,
+      crop: { x: 20, y: 50, zoom: 1.5 },
+    });
+    expect((await read()).images[0]).not.toHaveProperty('size');
+    // Dữ liệu bản 1 vẫn lưu được, thành bản đang dùng.
     const old = { v: 1, original: 'Old text.', source: '', blocks: [], vocab: [] };
     expect((await save(gv, id, old)).status).toBe(200);
     expect((await gv.get(`/lib/items/${id}/interactive`)).data.data).toMatchObject({
-      v: 2,
+      v: 3,
       materials: [{ text: 'Old text.' }],
     });
   });

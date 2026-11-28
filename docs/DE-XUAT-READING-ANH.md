@@ -1,6 +1,6 @@
 # Đề xuất: ảnh trong bài đọc (Reading, bước 3)
 
-**Trạng thái:** người dùng đã chốt ngày 28/11/2026; đã ghi `SPEC.md` bản 3.11 (đặc tả thắng khi lệch), chưa code.
+**Trạng thái:** người dùng đã chốt ngày 28/11/2026; đã ghi `SPEC.md` bản 3.11 (đặc tả thắng khi lệch), code ở `0.12.81`.
 
 ## 1. Hiện có (`0.12.80`, SPEC §11.7)
 Ảnh minh họa đứng hàng riêng giữa hai đoạn, ba cỡ Nhỏ / Vừa / Rộng; thêm bằng Tải ảnh lên, Thư viện, AI tạo; ảnh nằm ở danh sách dưới khung chữ.

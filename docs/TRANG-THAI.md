@@ -4,15 +4,15 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.11**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.80` (phiên 52, 28/11/2026). Mức 2: đơn vị 886/886, máy chủ 174/174, trình duyệt 28/28 (sau sửa tệp kiểm). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
+- **Phiên bản app:** `0.12.81` (phiên 52, 28/11/2026; chưa chạy test). `0.12.80` đạt mức 2: đơn vị 886/886, máy chủ 174/174, trình duyệt 28/28 (sau sửa tệp kiểm). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt, 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.80`; chờ kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.81`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chấm điểm bài đọc, cài đặt Dạng bài:** `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
-- **Ảnh, in / PDF bài đọc** (SPEC 3.11): chờ lệnh "code" (`KE-HOACH-READING-ANH-IN.md`).
-- **Reading từ tư liệu** (SPEC 3.10): code đủ 5 đợt `0.12.80`, đạt mức 2; chờ xem tay, thử khóa thật, ~10 tư liệu thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
-- **Reading** (SPEC 3.9): code đủ 5 đợt `0.12.79`, đạt mức 2; chờ xem tay, thử khóa thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
+- **Chấm điểm bài đọc, Dạng bài:** `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
+- **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, **chưa test** (chờ chọn mức); chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
+- **Reading từ tư liệu** (SPEC 3.10): `0.12.80`, đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
+- **Reading** (SPEC 3.9): `0.12.79`, đạt mức 2; chờ xem tay, thử khóa, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
 - **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
@@ -55,5 +55,5 @@
 - Phiên 36–52 chưa so.
 
 ## Git
-- Phiên 52: gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Gộp `0.12.80` vào `main` cục bộ, chưa đẩy.
+- Phiên 52: gộp tới SPEC 3.7 (`0.12.76`) vào `main`, **đã đẩy** `claude/audio-video-interactive-f16e5a` và `main`. Gộp `0.12.80` vào `main` cục bộ, chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*`.

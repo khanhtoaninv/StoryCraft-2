@@ -146,7 +146,7 @@ describe('từ mới và dữ liệu', () => {
       checkReading({ ...data, audio: { file: { ...file, mime: 'text/html' }, spoken: '' } }).ok,
     ).toBe(false);
     // Dữ liệu bản 1: bài gốc thành một nguồn.
-    expect(out.value.v).toBe(2);
+    expect(out.value.v).toBe(3);
     expect(out.value.materials).toEqual([
       { id: 'm_goc', type: 'paste', name: 'Bài gốc', text: 'x' },
     ]);
@@ -203,7 +203,7 @@ describe('âm và AI', () => {
 
 describe('khung dạy', () => {
   const data: ReadingData = {
-    v: 2,
+    v: 3,
     materials: [],
     images: [],
     source: 'BBC',

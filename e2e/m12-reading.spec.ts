@@ -1,5 +1,6 @@
 // Reading tương tác (SPEC §11.7; mốc 12): tạo từ "+ Tạo mới", dùng bài gốc, đánh từ ẩn và từ mới, một nút Lưu;
 // khung dạy: từ ẩn, khung từ mới, dẫn chứng sau Submit, "Xem trong bài". Chưa gọi dịch vụ nào.
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
 
@@ -114,4 +115,217 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await page.getByTestId('frame-split').click();
   await expect(page.getByTestId('reading-box')).toBeVisible();
   await expect(page.locator('.lq')).toBeVisible();
+});
+
+/** Một mục Reading mới đã có bài đọc, đang ở bước 3. */
+async function atStep3(page: Page, text: string) {
+  const s = await freshSchool();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/kho/cua-toi');
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-reading').click();
+  await page.getByTestId('reading-original').fill(text);
+  await page.getByTestId('reading-use-original').click();
+  await page.getByTestId('reading-step-3').click();
+}
+/** Đặt con trỏ cuối đoạn thứ `n` (từ 0) của ô soạn. */
+const caretAtEnd = (page: Page, n: number) =>
+  page.getByTestId('reading-editor-text').evaluate((root, i) => {
+    const p = [...root.children].filter((x) => !x.hasAttribute('data-pic'))[i];
+    (root as HTMLElement).focus();
+    getSelection()!.selectAllChildren(p);
+    getSelection()!.collapseToEnd();
+  }, n);
+const addPicture = async (page: Page) => {
+  await page.getByTestId('reading-fmt-picture').click();
+  await page
+    .getByTestId('reading-picture-file')
+    .setInputFiles({ name: 'cham.png', mimeType: 'image/png', buffer: DOT });
+};
+/** Bề rộng khung ảnh so với cột chữ (%). */
+const widthOfPicture = (page: Page) =>
+  page.getByTestId('reading-picture').evaluate((el) => {
+    const box = el.querySelector<HTMLElement>('.rd-fig__box')!;
+    return Math.round((box.getBoundingClientRect().width / el.clientWidth) * 100);
+  });
+const drag = async (page: Page, from: Locator, dx: number, dy: number) => {
+  const b = (await from.boundingBox())!;
+  const x = b.x + b.width / 2;
+  const y = b.y + b.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 6 });
+  await page.mouse.up();
+};
+
+test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển chỗ, gỡ', async ({ page }) => {
+  test.setTimeout(120_000);
+  await atStep3(page, 'First paragraph.\nSecond paragraph.\nThird paragraph.');
+  await caretAtEnd(page, 0);
+  await addPicture(page);
+  const figure = page.getByTestId('reading-picture');
+  const text = page.getByTestId('reading-editor-text');
+  const order = () =>
+    text.evaluate((root) =>
+      [...root.children].map((x) => (x.hasAttribute('data-pic') ? 'ảnh' : x.textContent)),
+    );
+  await expect(page.getByTestId('reading-picture-menu')).toBeVisible();
+  await expect(page.getByTestId('reading-picture-count')).toHaveText('1 / 10 ảnh.');
+  expect(await widthOfPicture(page)).toBe(60);
+  expect(await order()).toEqual([
+    'First paragraph.',
+    'ảnh',
+    'Second paragraph.',
+    'Third paragraph.',
+  ]);
+
+  // Gõ, tách, gộp đoạn quanh ảnh: ảnh còn nguyên.
+  await caretAtEnd(page, 0);
+  await page.keyboard.type(' More');
+  await page.keyboard.press('Delete');
+  await expect(figure).toHaveCount(1);
+  await expect(text).toContainText('MoreSecond paragraph.');
+  await page.getByTestId('edit-undo').click();
+  await expect(text).toContainText('Second paragraph.');
+  await page.keyboard.press('Escape');
+  await text.click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('Only line.');
+  await expect(figure).toHaveCount(1);
+  await page.getByTestId('edit-undo').click();
+  await expect(text).toContainText('Third paragraph.');
+
+  const frame = page.getByTestId('reading-picture-frame');
+  await frame.click();
+  await page.getByTestId('reading-picture-size-S').click();
+  expect(await widthOfPicture(page)).toBe(40);
+  await page.getByTestId('reading-picture-ratio').click();
+  await page.getByRole('menuitemradio', { name: '16:9' }).click();
+  await expect(page.getByTestId('reading-picture-ratio')).toContainText('16:9');
+  await drag(page, page.getByTestId('reading-handle-se'), 60, 0);
+  expect(await widthOfPicture(page)).toBeGreaterThan(45);
+  await expect(page.getByTestId('reading-picture-ratio')).toContainText('16:9');
+  await drag(page, page.getByTestId('reading-handle-s'), 0, 40);
+  await expect(page.getByTestId('reading-picture-ratio')).toContainText('Tự do');
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('reading-picture-ratio')).toContainText('16:9');
+
+  await frame.dblclick();
+  await expect(page.getByTestId('reading-crop-done')).toBeVisible();
+  await page.mouse.wheel(0, -400);
+  await expect(page.getByTestId('reading-crop-reset')).toBeEnabled();
+  await frame.press('ArrowLeft');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('reading-picture-size-S')).toBeVisible();
+
+  await frame.press('Alt+ArrowDown');
+  expect(await order()).toEqual([
+    'First paragraph.',
+    'Second paragraph.',
+    'ảnh',
+    'Third paragraph.',
+  ]);
+  const first = (await text.locator('p').first().boundingBox())!;
+  const now = (await frame.boundingBox())!;
+  await drag(page, frame, 0, first.y + 2 - (now.y + now.height / 2));
+  expect((await order())[0]).toBe('ảnh');
+
+  await page.getByTestId('reading-picture-caption').fill('A herb');
+  await page.getByTestId('edit-save').click();
+  await expect(page.getByTestId('edit-save')).toBeDisabled();
+  await page.getByTestId('reading-step-3').click();
+  await expect(page.getByTestId('reading-picture-caption')).toHaveValue('A herb');
+  await expect(figure).toHaveCount(1);
+
+  await frame.click();
+  await frame.press('Delete');
+  await page.getByRole('button', { name: 'Gỡ', exact: true }).click();
+  await expect(figure).toHaveCount(0);
+  await page.getByTestId('edit-undo').click();
+  await expect(figure).toHaveCount(1);
+});
+
+test('dán, thả ảnh vào bài; dán ảnh vào ô của từ mới', async ({ page }) => {
+  test.setTimeout(90_000);
+  await atStep3(page, 'Students plant [[herbs]].');
+  /** Bắn sự kiện dán / thả mang một ảnh (và chữ nếu có). */
+  const send = (testId: string, type: 'paste' | 'drop', words = '') =>
+    page.getByTestId(testId).evaluate(
+      (el, a) => {
+        const data = new DataTransfer();
+        const bytes = Uint8Array.from(atob(a.png), (c) => c.charCodeAt(0));
+        data.items.add(new File([bytes], 'dan.png', { type: 'image/png' }));
+        if (a.words) data.setData('text/plain', a.words);
+        const box = el.getBoundingClientRect();
+        el.dispatchEvent(
+          a.type === 'paste'
+            ? new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+            : new DragEvent('drop', {
+                dataTransfer: data,
+                bubbles: true,
+                cancelable: true,
+                clientY: box.bottom - 2,
+              }),
+        );
+      },
+      { png: DOT.toString('base64'), type, words },
+    );
+  const figure = page.getByTestId('reading-picture');
+  await caretAtEnd(page, 0);
+  await send('reading-editor-text', 'paste', ' Daily');
+  await expect(page.getByTestId('reading-editor-text')).toContainText('Daily');
+  await expect(figure).toHaveCount(0);
+  await caretAtEnd(page, 0);
+  await send('reading-editor-text', 'paste');
+  await expect(figure).toHaveCount(1);
+  await send('reading-editor-text', 'drop');
+  await expect(figure).toHaveCount(2);
+  await send('reading-image-cell', 'paste');
+  await expect(page.getByTestId('reading-vocab-row').locator('img')).toHaveCount(1);
+});
+
+test('in / PDF: nút ở hai chỗ, tùy chọn đổi trang, PDF đúng số trang', async ({ page }) => {
+  test.setTimeout(120_000);
+  const long = Array.from(
+    { length: 40 },
+    (_, i) => `Paragraph ${i + 1}. ${'Students plant [herbs] in the garden. '.repeat(4)}`,
+  ).join('\n');
+  await atStep3(page, long);
+  await expect(page.getByTestId('edit-print')).toBeDisabled();
+  await page.getByTestId('edit-save').click();
+  await expect(page.getByTestId('edit-print')).toBeEnabled();
+  await page.getByTestId('edit-print').click();
+  const sheets = page.getByTestId('print-page');
+  await expect(page.getByTestId('print-go')).toBeEnabled();
+  const medium = await sheets.count();
+  expect(medium).toBeGreaterThan(1);
+  await page.getByTestId('print-size-l').check();
+  await expect.poll(() => sheets.count()).toBeGreaterThan(medium);
+  await page.getByTestId('print-blank').check();
+  await expect(sheets.first()).toContainText('__________');
+  await page.getByTestId('print-answers').check();
+  await expect(sheets.last()).toContainText('Từ điền: herbs');
+  for (const size of ['s', 'm', 'l']) {
+    await page.getByTestId(`print-size-${size}`).check();
+    await expect(page.getByTestId('print-go')).toBeEnabled();
+    // Mọi mục nằm trong phần chữ của trang.
+    await expect
+      .poll(() =>
+        sheets.evaluateAll((list) =>
+          list.every((p) => {
+            const body = p.querySelector('.rp-body')!.getBoundingClientRect();
+            const page = p.getBoundingClientRect();
+            return body.bottom <= page.bottom - 40;
+          }),
+        ),
+      )
+      .toBe(true);
+    const count = await sheets.count();
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(count);
+  }
+  await page.getByRole('button', { name: 'Quay lại' }).click();
+  await page.getByRole('link', { name: 'Reading', exact: true }).click();
+  await page.getByTestId('res-print').click();
+  await expect(page.getByTestId('reading-print')).toBeVisible();
 });

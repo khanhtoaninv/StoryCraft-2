@@ -1,14 +1,10 @@
 // Mục Ảnh ở màn sửa Audio (SPEC §11.7): chọn kiểu khung Normal / Fit ngang; ở Fit ngang xem trước đúng khung
 // trình chiếu, kéo để dời tâm ảnh, phóng 100–250 %. Chỉ ghi tâm và độ phóng vào bản nháp; tệp ảnh giữ nguyên.
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState } from 'react';
 import { CENTER_CROP, CROP_ZOOM_MAX, type AudioImage, type ImageCrop } from '../core/audioKit';
 import { HALF_W, WIDE_H } from '../lecture/frame/audioFrame';
 import { cropCss } from '../lecture/ObjectView';
-
-/** Bước dời tâm bằng phím mũi tên (%). */
-const KEY_STEP = 2;
-const percent = (v: number) => Math.round(Math.min(100, Math.max(0, v)) * 100) / 100;
-const zoomIn = (v: number) => Math.round(Math.min(CROP_ZOOM_MAX, Math.max(1, v)) * 100) / 100;
+import { useCropFrame, zoomIn } from './cropFrame';
 
 export function AudioPicture({
   image,
@@ -30,68 +26,13 @@ export function AudioPicture({
   const frameH = Math.min(HALF_W / ratio, WIDE_H);
   const set = (p: Partial<ImageCrop>) => onChange({ fit: 'wide', crop: { ...crop, ...p } });
 
-  // Cuộn chuột trên khung đang chọn thì phóng (nghe trực tiếp để chặn được cuộn trang).
-  const wheel = useRef<(e: WheelEvent) => void>(() => {});
-  useEffect(() => {
-    wheel.current = (e) => {
-      if (disabled || document.activeElement !== box.current) return;
-      e.preventDefault();
-      set({ zoom: zoomIn(crop.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)) });
-    };
+  const frame = useCropFrame({
+    box,
+    natural,
+    crop,
+    disabled: !!disabled,
+    onChange: (c) => onChange({ fit: 'wide', crop: c }),
   });
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const on = (e: WheelEvent) => wheel.current(e);
-    el.addEventListener('wheel', on, { passive: false });
-    return () => el.removeEventListener('wheel', on);
-  }, [wide]);
-
-  /** Kéo: ảnh đi theo con trỏ (tính theo phần ảnh đang thừa ra ngoài khung). */
-  const drag = (e: PointerEvent<HTMLDivElement>) => {
-    if (disabled || !natural || e.button !== 0) return;
-    e.preventDefault();
-    const el = e.currentTarget;
-    el.focus();
-    el.setPointerCapture(e.pointerId);
-    const r = el.getBoundingClientRect();
-    const cover = Math.max(r.width / natural.w, r.height / natural.h);
-    const over = {
-      x: natural.w * cover * crop.zoom - r.width,
-      y: natural.h * cover * crop.zoom - r.height,
-    };
-    const start = { x: e.clientX, y: e.clientY, c: crop };
-    const move = (ev: globalThis.PointerEvent) =>
-      onChange({
-        fit: 'wide',
-        crop: {
-          zoom: start.c.zoom,
-          x:
-            over.x > 0.5 ? percent(start.c.x - ((ev.clientX - start.x) / over.x) * 100) : start.c.x,
-          y:
-            over.y > 0.5 ? percent(start.c.y - ((ev.clientY - start.y) / over.y) * 100) : start.c.y,
-        },
-      });
-    const up = () => {
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-  };
-  const key = (e: KeyboardEvent) => {
-    const d = {
-      ArrowLeft: { x: percent(crop.x - KEY_STEP) },
-      ArrowRight: { x: percent(crop.x + KEY_STEP) },
-      ArrowUp: { y: percent(crop.y - KEY_STEP) },
-      ArrowDown: { y: percent(crop.y + KEY_STEP) },
-    }[e.key];
-    if (!d || disabled) return;
-    e.preventDefault();
-    set(d);
-  };
   const measure = (img: HTMLImageElement) => {
     if (img.naturalWidth && img.naturalHeight)
       setSize({ url, w: img.naturalWidth, h: img.naturalHeight });
@@ -133,8 +74,8 @@ export function AudioPicture({
             aria-label="Khung ảnh Fit ngang: kéo để dời tâm, phím mũi tên để chỉnh"
             data-testid="audio-crop"
             style={{ aspectRatio: `${HALF_W} / ${Math.round(frameH)}` }}
-            onPointerDown={drag}
-            onKeyDown={key}
+            onPointerDown={frame.onPointerDown}
+            onKeyDown={frame.onArrow}
           >
             <img
               src={url}

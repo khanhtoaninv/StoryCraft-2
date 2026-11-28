@@ -1,6 +1,6 @@
 # Đề xuất: in, tải PDF bài đọc
 
-**Trạng thái:** người dùng đã đồng ý ngày 28/11/2026; đã ghi `SPEC.md` bản 3.11 (đặc tả thắng khi lệch), chưa code.
+**Trạng thái:** người dùng đã đồng ý ngày 28/11/2026; đã ghi `SPEC.md` bản 3.11 (đặc tả thắng khi lệch), code ở `0.12.81`.
 
 ## 1. Chỗ bấm
 Nút **"In / PDF"** ở trang xem bài trong Thư viện và cạnh "Xem khi dạy" ở thanh nút dưới của màn soạn Reading. Chỉ in bản đã lưu (còn thay đổi chưa lưu thì nút mờ "Lưu trước để in"). Giáo viên và người xem được bài dùng được; học sinh không có nút này.

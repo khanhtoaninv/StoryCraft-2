@@ -2,7 +2,7 @@
 // mở khung ở góc phải, tô câu dẫn chứng, ảnh minh họa (bấm để phóng to), Nguồn ở cuối bài.
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { PICTURE_WIDTH, sentenceAt } from '../core/readingKit';
+import { sentenceAt } from '../core/readingKit';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
 import { useObjTrack, useTrack } from './AudioTrack';
@@ -10,8 +10,8 @@ import { BAR_Y, HALF_W } from './frame/audioFrame';
 import type { ReadingDoc, ReadingWord } from './frame/readingFrame';
 import { LectureIcon } from './icons';
 import type { ViewCtx } from './ObjectView';
+import { ReadingFigure } from './ReadingFigure';
 import { blockParts, type Group } from './readingPieces';
-
 import { SCROLL_HOLD_MS } from './ScriptLines';
 import { readingColors } from './themes/reading';
 import { colorOf, fontFamily, unit } from './theme';
@@ -54,7 +54,7 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           className="lt-reading__figure"
           data-testid="reading-figure"
           style={{
-            width: `${PICTURE_WIDTH[p.size]}%`,
+            width: `${p.width}%`,
             margin: `0 auto ${theme.tokens.space.sm * u}px`,
           }}
         >
@@ -62,8 +62,6 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
             type="button"
             className="lt-reading__zoom"
             aria-label={`Phóng to ảnh${p.caption ? `: ${p.caption}` : ''}`}
-            // Chừa sẵn chỗ theo tỉ lệ ảnh để tự cuộn không giật.
-            style={{ aspectRatio: `${p.w} / ${p.h}` }}
             onClick={(e) => {
               const host = e.currentTarget.closest('.lt-frame');
               if (host) setZoomed({ src: p.src, caption: p.caption, host });
@@ -71,12 +69,8 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
             // Phím cách không chuyển trang.
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()}
           >
-            <img
-              src={p.src}
-              alt={p.caption ?? ''}
-              style={{ borderRadius: radius * 0.5 }}
-              draggable={false}
-            />
+            {/* Khung chừa sẵn chỗ đúng tỷ lệ để tự cuộn không giật. */}
+            <ReadingFigure picture={p} src={p.src} alt={p.caption ?? ''} theme={theme} scale={u} />
           </button>
           {p.caption && (
             <figcaption style={{ fontSize: size('aux'), color: colorOf(theme, 'muted') }}>

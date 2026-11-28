@@ -2,6 +2,30 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.81: ảnh trong bài đọc, in / PDF, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt"; chưa chạy test)
+
+Theo `KE-HOACH-READING-ANH-IN.md` (SPEC 3.11). Đã typecheck, lint (0 lỗi, 2 cảnh báo cũ), build; chưa chạy test, chưa mở thử trên trình duyệt.
+
+- **Dữ liệu:** Reading bản 2 → 3 (`readingKit.ts`): ảnh bỏ `size`, thêm `width`, `ratio`, `crop`; bản 1, 2 tự chuyển. Course không đổi.
+- **Khung ảnh chung:** `ReadingFigure.tsx` dùng khi dạy, soạn, in.
+- **Ô soạn:** ảnh hiện giữa các đoạn (`ReadingRich.tsx`, `ReadingPictureEdit.tsx`): quick menu, 8 tay cầm, dời tâm, kéo đổi chỗ, Alt+↑ / ↓, ✕; dán, thả ảnh; dán ảnh vào ô từ mới. Bỏ danh sách ảnh. Phần kéo tâm dùng chung với Audio (`cropFrame.ts`).
+- **In / PDF:** đường `#/rd/<mục>/in`, `ReadingPrint.tsx`, `readingPrint.ts`; nút ở trang xem bài và màn sửa.
+- **Tệp kiểm (viết, chưa chạy):** `readingPicture.test.ts`, `readingPrint.test.ts`, `accountRoutes.test.ts`, `server/test/m12-reading.test.ts`, `e2e/m12-reading.spec.ts` (3 ca mới).
+
+**Tự quyết (chờ duyệt):**
+1. Ô chú thích luôn có dưới ảnh; chữ gợi ý chỉ hiện khi rê chuột hoặc đang chọn ảnh.
+2. Ảnh sát mép trên ô soạn thì quick menu nằm trong ảnh; nút ✕ ở góc dưới phải ảnh để không đè menu.
+3. Cảm ứng: chạm ảnh chưa chọn chỉ chọn (vẫn cuộn được); kéo đổi chỗ sau khi đã chọn.
+4. Thả tệp: ảnh vào dưới đoạn đang ở dưới con trỏ. Dán hoặc thả tệp không phải ảnh thì báo lỗi.
+5. Hoàn tác: hai ảnh cùng chỗ đổi cho nhau cũng là một bước (`editHistory.ts`, áp cho mọi danh sách chỉ đổi thứ tự).
+6. In: ô "Đáp án" bật được khi có câu hỏi, hoặc có từ ẩn đang chừa chỗ trống; đáp án câu hỏi có cả khi tắt "Câu hỏi".
+7. In: "Quay lại" về màn trước; mở thẳng bằng địa chỉ thì về trang xem bài. Tên tệp PDF lấy theo tên bài.
+8. Rời màn sửa sang In / PDF thì lịch sử Hoàn tác bắt đầu lại (như "Xem khi dạy").
+
+**Đề nghị sửa đặc tả (chờ duyệt):** §11.7, tiêu đề mục Reading đổi "phần của bản 3.11 chưa code" thành "bản 3.11 code `0.12.81`".
+
+- 28/11/2026 (phiên 52) · `0.12.81`: ảnh trong bài đọc, in / PDF đủ năm đợt; chưa chạy test.
+
 ## Sửa đặc tả bản 3.11: ảnh trong bài đọc, in / PDF (phiên 52, 28/11/2026; chỉ tài liệu)
 
 Người dùng: "hãy tự quyết các đề xuất" (7 điểm mục 0 của `KE-HOACH-READING-ANH-IN.md`). Ghi `SPEC.md` bản 3.11 (§11.7), tiêu chí ở `KE-HOACH-DUNG.md`, sửa hai đề xuất. Chưa code.

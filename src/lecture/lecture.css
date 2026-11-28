@@ -2219,12 +2219,6 @@ div.lt-lesson__title {
   background: transparent;
   cursor: zoom-in;
 }
-.lt-reading__zoom img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 .lt-reading__zoomed {
   position: absolute;
   inset: 0;

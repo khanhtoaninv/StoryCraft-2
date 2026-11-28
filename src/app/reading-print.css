@@ -1,0 +1,226 @@
+/* In, tải PDF bài đọc: màn xem trước và bản in. Mọi quy tắc gắn với `.rp` nên chỉ áp ở màn này. */
+.rp {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--ui-gap);
+  padding: var(--ui-gap);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+.rp-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  overflow: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.rp-side :is(h2, p) {
+  margin: 0;
+}
+.rp-side h2 {
+  font-size: 16px;
+}
+.rp-side .ui-btn--primary {
+  flex: none;
+}
+.rp-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rp-group legend {
+  margin-bottom: var(--ui-space-1);
+  padding: 0;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  font-weight: 500;
+}
+.rp-group:disabled,
+.rp-check:has(:disabled) {
+  opacity: 0.45;
+}
+.rp-check {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 28px;
+  cursor: pointer;
+}
+.rp-check input {
+  accent-color: var(--ui-primary);
+}
+.rp-pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4);
+  overflow: auto;
+}
+.rp-page {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  padding: 14mm 16mm;
+  overflow: hidden;
+  box-shadow: var(--ui-shadowPop);
+}
+/* Giấy: chữ đen nền trắng ở cả hai chế độ của app. */
+.rp-page,
+.rp-measure {
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  color-scheme: light;
+  font-family: var(--ui-font);
+  line-height: 1.5;
+}
+.rp-num {
+  position: absolute;
+  right: 0;
+  bottom: 5mm;
+  left: 0;
+  font-size: 9pt;
+  text-align: center;
+}
+.rp-measure {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  visibility: hidden;
+}
+.rp-item {
+  display: flow-root;
+  padding-bottom: 0.7em;
+}
+.rp-item--cut {
+  padding-bottom: 0;
+}
+.rp-item :is(h1, h2, h3, h4, p, ol, figure) {
+  margin: 0;
+}
+.rp-title {
+  font-size: 1.7em;
+  line-height: 1.25;
+}
+.rp-h1 {
+  font-size: 1.35em;
+  line-height: 1.3;
+}
+.rp-h2 {
+  font-size: 1.2em;
+  line-height: 1.3;
+}
+.rp-h3 {
+  font-size: 1.05em;
+}
+.rp-text,
+.rp-item :is(h1, h2, h3, h4) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rp-name {
+  display: flex;
+  gap: 1.5em;
+}
+.rp-name span {
+  flex: 1;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--ui-ink);
+}
+.rp-name .rp-name__wide {
+  flex: 3;
+}
+.rp-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.rp-figure figcaption {
+  font-size: 0.85em;
+}
+.rp-source {
+  font-size: 0.8em;
+}
+.rp-section {
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--ui-ink);
+  font-size: 1.2em;
+}
+.rp-note {
+  font-style: italic;
+}
+.rp-vocab {
+  display: grid;
+  grid-template-columns: 26% 22% minmax(0, 1fr);
+  gap: 0.8em;
+  overflow-wrap: anywhere;
+}
+.rp-question ol {
+  padding: 0 0 0 1.4em;
+  list-style: none;
+}
+
+@media (max-width: 800px) {
+  .rp {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .rp-side {
+    max-height: 45vh;
+  }
+}
+
+@media print {
+  html:has(.rp),
+  body:has(> .rp) {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: var(--ui-paper);
+  }
+  body:has(> .rp) > :not(.rp) {
+    display: none !important;
+  }
+  .rp {
+    position: static;
+    display: block;
+    padding: 0;
+    background: var(--ui-paper);
+  }
+  .rp-side,
+  .rp-measure {
+    display: none;
+  }
+  .rp-pages {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+  .rp-page {
+    /* Thấp hơn khổ giấy một chút để làm tròn không đẻ ra trang trắng. */
+    height: 296.5mm;
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rp-page:last-child {
+    break-after: auto;
+  }
+}

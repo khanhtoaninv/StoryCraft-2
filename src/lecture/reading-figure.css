@@ -1,0 +1,21 @@
+/* Khung ảnh minh họa của Reading: dùng khi dạy, ở màn soạn và bản in (màu viền, bo đặt theo theme tại chỗ). */
+.lt-figure {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.lt-figure__clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* Giữ phần cắt đúng góc bo cả khi ảnh được phóng. */
+  isolation: isolate;
+}
+.lt-figure__clip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

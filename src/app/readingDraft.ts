@@ -55,6 +55,8 @@ export interface ReadingStep {
   ready: boolean;
   /** Đang lưu: khóa phần nhập. */
   locked: boolean;
+  /** Lần đổi sau mở một bước Hoàn tác mới (không gộp với lần trước). */
+  seal: () => void;
   /** Đường nghe / xem một tệp của bài, kể cả tệp chưa lưu. */
   fileUrl: (f: FileRef) => string;
   /** Tải tệp lên kho (chưa gắn vào mục). */

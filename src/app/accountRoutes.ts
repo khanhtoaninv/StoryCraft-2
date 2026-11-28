@@ -21,6 +21,7 @@ export type AccountRoute =
   | { k: 'import' }
   | { k: 'audio'; id: string }
   | { k: 'reading'; id: string }
+  | { k: 'readingPrint'; id: string }
   | { k: 'video'; id: string }
   | { k: 'accessLog'; sid: string }
   | { k: 'teacher'; sid: string; uid: string }
@@ -72,6 +73,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'audio', id: m[1] };
   m = /^\/rd\/([\w-]+)$/.exec(h);
   if (m) return { k: 'reading', id: m[1] };
+  m = /^\/rd\/([\w-]+)\/in$/.exec(h);
+  if (m) return { k: 'readingPrint', id: m[1] };
   m = /^\/vd\/([\w-]+)$/.exec(h);
   if (m) return { k: 'video', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
@@ -123,6 +126,9 @@ export function homeOf(me: {
   if (me.user.sysAdmin) return '#/he-thong';
   return '#/tai-khoan';
 }
+
+/** Màn xem trước bản in của một bài đọc. */
+export const printHash = (id: string) => `#/rd/${id}/in`;
 
 export const go = (hash: string) => {
   location.hash = hash;

@@ -1,17 +1,31 @@
 // Ô soạn bài đọc của Reading (SPEC §11.7): gõ trực tiếp, định dạng B, I, U, H1–H3, màu theo theme, đánh `[x]` Từ
 // ẩn và `[[x]]` Từ mới. Dữ liệu là danh sách đoạn (`readingKit.ts`); mọi thao tác định dạng tính trên dữ liệu rồi
-// vẽ lại, gõ chữ thì đọc lại từ ô.
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+// vẽ lại, gõ chữ thì đọc lại từ ô. Ảnh minh họa hiện ngay giữa các đoạn: mỗi ảnh một nút giữ chỗ không sửa chữ được,
+// React vẽ ảnh vào đó nên phím, dán trong ảnh và chú thích không lọt vào ô soạn.
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import {
   blockText,
   formatRange,
   insertText,
   normalizeBlocks,
+  picturesInOrder,
   setHeading,
   TEXT_COLORS,
   toggleMark,
   type Block,
   type Mark,
+  type Picture,
   type Pos,
   type Run,
   type Sel,
@@ -19,6 +33,7 @@ import {
 import { escapeHtml } from '../core/richText';
 import { colorOf, DEFAULT_THEME } from '../lecture/theme';
 import { toast } from '../ui/overlay';
+import { afterAt, blockNodes, isHolder } from './readingDom';
 
 export const COLOR_NAME: Record<(typeof TEXT_COLORS)[number], string> = {
   accent: 'Màu nhấn',
@@ -50,7 +65,7 @@ const clean = (t: string) => t.replace(/\u00a0/g, ' ').replace(/[\r\n]+/g, ' ');
 /** Đọc lại danh sách đoạn từ ô soạn. */
 function parse(root: HTMLElement): Block[] {
   const out: Block[] = [];
-  root.childNodes.forEach((node) => {
+  blockNodes(root).forEach((node) => {
     if (!(node instanceof Element)) {
       const t = clean(node.textContent ?? '');
       if (t) out.push({ runs: [{ t }] });
@@ -78,18 +93,24 @@ function parse(root: HTMLElement): Block[] {
   return normalizeBlocks(out);
 }
 
-/** Vị trí (đoạn, ký tự) của một điểm trong ô. */
+/** Vị trí (đoạn, ký tự) của một điểm trong ô; điểm ở chỗ ảnh tính là cuối đoạn đứng trước. */
 function posOf(root: HTMLElement, node: Node, offset: number): Pos {
-  const kids = [...root.childNodes];
+  const kids = blockNodes(root);
+  const endOf = (n: number): Pos =>
+    n <= 0 ? { block: 0, at: 0 } : { block: n - 1, at: kids[n - 1]?.textContent?.length ?? 0 };
+  const blocksBefore = (i: number) =>
+    [...root.childNodes].slice(0, i).filter((x) => !isHolder(x)).length;
   if (node === root) {
-    const i = Math.min(offset, kids.length - 1);
-    const end = offset >= kids.length;
-    return { block: Math.max(0, i), at: end ? (kids[i]?.textContent?.length ?? 0) : 0 };
+    const child = root.childNodes[offset];
+    if (!child || isHolder(child)) return endOf(blocksBefore(offset));
+    return { block: blocksBefore(offset), at: 0 };
   }
-  const block = kids.findIndex((k) => k.contains(node));
-  if (block < 0) return { block: 0, at: 0 };
+  const top = [...root.childNodes].findIndex((k) => k.contains(node));
+  if (top < 0) return { block: 0, at: 0 };
+  const block = blocksBefore(top);
+  if (isHolder(root.childNodes[top])) return endOf(block);
   const r = document.createRange();
-  r.selectNodeContents(kids[block]);
+  r.selectNodeContents(root.childNodes[top]);
   r.setEnd(node, offset);
   return { block, at: r.toString().length };
 }
@@ -107,7 +128,8 @@ function selectionIn(root: HTMLElement): Sel | null {
 
 function select(root: HTMLElement, sel: Sel) {
   const point = (p: Pos): [Node, number] => {
-    const el = root.childNodes[Math.min(p.block, root.childNodes.length - 1)];
+    const kids = blockNodes(root);
+    const el = kids[Math.min(p.block, kids.length - 1)];
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let left = p.at;
     let last: Node | null = null;
@@ -129,6 +151,46 @@ function select(root: HTMLElement, sel: Sel) {
 
 const collapsed = (s: Sel) => s.from.block === s.to.block && s.from.at === s.to.at;
 const caret = (p: Pos): Sel => ({ from: p, to: p });
+
+/** Vùng chọn qua nhiều đoạn hoặc chạm ảnh: để trình duyệt tự sửa thì mất ảnh, nên app tự sửa. */
+function crosses(root: HTMLElement, sel: Sel): boolean {
+  const r = window.getSelection()!.getRangeAt(0);
+  if (r.startContainer === root || r.endContainer === root) return true;
+  if (r.collapsed) return false;
+  return (
+    sel.from.block !== sel.to.block ||
+    [...root.children].some((k) => isHolder(k) && r.intersectsNode(k))
+  );
+}
+
+/** Bấm ba lần chọn cả đoạn kéo tới đầu đoạn sau: tính tới cuối đoạn đang chọn. */
+function trimmed(blocks: Block[], sel: Sel): Sel {
+  const { from, to } = sel;
+  if (to.at > 0 || to.block <= from.block) return sel;
+  const block = to.block - 1;
+  return { from, to: { block, at: blockText(blocks[block]).length } };
+}
+
+/** Nút giữ chỗ của một ảnh: React vẽ ảnh vào đây, ô soạn đặt nút vào đúng chỗ giữa các đoạn. */
+function Holder({
+  id,
+  mount,
+  children,
+}: {
+  id: string;
+  mount: (id: string, node: HTMLElement) => () => void;
+  children: ReactNode;
+}) {
+  const [node] = useState(() => {
+    const el = document.createElement('div');
+    el.className = 'rd-holder';
+    el.setAttribute('contenteditable', 'false');
+    el.dataset.pic = id;
+    return el;
+  });
+  useLayoutEffect(() => mount(id, node), [id, mount, node]);
+  return createPortal(children, node);
+}
 
 /** Một nút của thanh định dạng. */
 function Tool({
@@ -168,13 +230,19 @@ export function ReadingRich({
   disabled,
   onChange,
   allow,
-  pictures,
+  images,
+  picture,
   onPicture,
+  onFiles,
 }: {
-  /** Số đoạn đứng trước từng ảnh minh họa (để đánh dấu chỗ có ảnh). */
-  pictures: number[];
+  /** Ảnh minh họa của bài. */
+  images: Picture[];
+  /** Phần vẽ của một ảnh trong ô; `n` đếm từ 1. */
+  picture: (p: Picture, n: number) => ReactNode;
   /** "Chèn ảnh" dưới đoạn đang có con trỏ. */
   onPicture: (after: number) => void;
+  /** Dán hoặc thả tệp vào bài: chèn dưới `after` đoạn. */
+  onFiles: (files: File[], after: number) => void;
   blocks: Block[];
   disabled: boolean;
   onChange: (next: Block[], drop?: string[]) => void;
@@ -188,7 +256,7 @@ export function ReadingRich({
     const el = root.current;
     if (!el) return;
     if (
-      el.childNodes.length &&
+      blockNodes(el).length &&
       JSON.stringify(parse(el)) === JSON.stringify(normalizeBlocks(blocks))
     )
       return;
@@ -200,13 +268,40 @@ export function ReadingRich({
     }
   }, [blocks]);
 
-  // Đánh dấu đoạn có ảnh đứng trước / sau (chỉ là thuộc tính, không đổi chữ của ô).
+  const holders = useRef(new Map<string, HTMLElement>());
+  const mount = useCallback((id: string, node: HTMLElement) => {
+    const map = holders.current;
+    map.set(id, node);
+    return () => {
+      map.delete(id);
+      node.remove();
+    };
+  }, []);
+  const ordered = picturesInOrder(images);
+  // Đặt ảnh vào đúng chỗ. Chỉ chuyển nút giữ chỗ, không đụng đoạn văn nên con trỏ ở nguyên.
   useLayoutEffect(() => {
-    root.current?.childNodes.forEach((n, i) => {
-      if (!(n instanceof Element)) return;
-      n.toggleAttribute('data-pic-before', i === 0 && pictures.includes(0));
-      n.toggleAttribute('data-pic-after', pictures.includes(i + 1));
-    });
+    const el = root.current;
+    if (!el) return;
+    const paragraphs = blockNodes(el);
+    for (let after = 0; after <= paragraphs.length; after++) {
+      let next: ChildNode | null = paragraphs[after] ?? null;
+      const row = ordered.filter((p) => Math.min(p.after, paragraphs.length) === after);
+      for (let i = row.length - 1; i >= 0; i--) {
+        const node = holders.current.get(row[i].id);
+        if (!node) continue;
+        if (node.parentNode !== el || node.nextSibling !== next) {
+          // Chuyển nút làm mất tiêu điểm: đặt lại cho ảnh đang thao tác bằng phím.
+          const focus = document.activeElement;
+          const held = focus instanceof HTMLElement && node.contains(focus) ? focus : null;
+          el.insertBefore(node, next);
+          if (held) {
+            held.focus({ preventScroll: true });
+            node.scrollIntoView({ block: 'nearest' });
+          }
+        }
+        next = node;
+      }
+    }
   });
 
   /** Dữ liệu đang hiện và vùng chọn; chưa bấm vào ô thì null. */
@@ -250,6 +345,28 @@ export function ReadingRich({
     apply(out.blocks, caret(out.at));
   };
 
+  const cut = (now: Block[], from: Pos, to: Pos, text = '') => {
+    const out = insertText(now, { from, to }, text);
+    apply(out.blocks, caret(out.at));
+  };
+  /** Xóa lùi / xóa tới ở mép đoạn: gộp hai đoạn (ảnh ở giữa được giữ). true: đã xử lý. */
+  const edge = (el: HTMLElement, sel: Sel, back: boolean) => {
+    const now = parse(el);
+    const { block, at } = sel.from;
+    if (back ? at > 0 : at < blockText(now[block] ?? { runs: [] }).length) return false;
+    if (back && block > 0)
+      cut(now, { block: block - 1, at: blockText(now[block - 1]).length }, sel.from);
+    else if (!back && now[block + 1]) cut(now, sel.from, { block: block + 1, at: 0 });
+    // Mép đầu, cuối bài: không làm gì, tránh trình duyệt xóa ảnh đứng đó.
+    return true;
+  };
+  /** Dữ liệu và vùng cần sửa khi vùng chọn đi qua nhiều đoạn. */
+  const wide = (el: HTMLElement, sel: Sel) => {
+    const parsed = parse(el);
+    const now: Block[] = parsed.length ? parsed : [{ runs: [] }];
+    return { now, ...trimmed(now, sel) };
+  };
+
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'b' || k === 'i' || k === 'u')) {
@@ -264,25 +381,93 @@ export function ReadingRich({
     const el = e.currentTarget;
     const sel = selectionIn(el);
     if (!sel) return;
-    const now = parse(el);
-    const cut = (from: Pos, to: Pos) => {
-      e.preventDefault();
-      const out = insertText(now, { from, to }, '');
-      apply(out.blocks, caret(out.at));
-    };
     if (!collapsed(sel)) {
-      if (sel.from.block !== sel.to.block) cut(sel.from, sel.to);
-      return;
+      if (!crosses(el, sel)) return;
+      e.preventDefault();
+      const all = wide(el, sel);
+      return cut(all.now, all.from, all.to);
     }
-    const { block, at } = sel.from;
-    if (e.key === 'Backspace' && at === 0 && block > 0)
-      cut({ block: block - 1, at: blockText(now[block - 1]).length }, sel.from);
-    else if (e.key === 'Delete' && now[block + 1] && at === blockText(now[block]).length)
-      cut(sel.from, { block: block + 1, at: 0 });
+    // Con trỏ đứng ngoài đoạn văn (cạnh ảnh): đưa vào đoạn trước, tránh trình duyệt xóa ảnh.
+    if (window.getSelection()?.getRangeAt(0).startContainer === el) {
+      e.preventDefault();
+      return select(el, sel);
+    }
+    if (edge(el, sel, e.key === 'Backspace')) e.preventDefault();
+  };
+
+  // Gõ đè, xóa qua menu hoặc bàn phím cảm ứng không đi qua phím: chặn ở `beforeinput`.
+  const before = useRef<(e: InputEvent) => void>(() => {});
+  useEffect(() => {
+    before.current = (e) => {
+      const el = root.current;
+      // Ô chú thích của ảnh nằm trong ô soạn nhưng tự lo chữ của nó.
+      if (!el || disabled || e.target !== el) return;
+      const sel = selectionIn(el);
+      if (!sel) return;
+      const gone = e.inputType.startsWith('delete');
+      if (crosses(el, sel)) {
+        e.preventDefault();
+        const newline = e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak';
+        const typed = e.inputType.startsWith('insert')
+          ? (e.data ?? e.dataTransfer?.getData('text/plain') ?? '')
+          : '';
+        const text = newline ? '\n' : typed;
+        if (!gone && !text) return;
+        const all = wide(el, sel);
+        cut(all.now, all.from, all.to, text);
+      } else if (gone && collapsed(sel) && edge(el, sel, e.inputType.endsWith('Backward')))
+        e.preventDefault();
+    };
+  });
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const on = (e: InputEvent) => before.current(e);
+    el.addEventListener('beforeinput', on);
+    return () => el.removeEventListener('beforeinput', on);
+  }, []);
+
+  /** Cắt vùng chạm ảnh: chép chữ rồi tự xóa. */
+  const onCut = (e: ClipboardEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const sel = selectionIn(el);
+    if (!sel || window.getSelection()?.isCollapsed || !crosses(el, sel)) return;
+    e.preventDefault();
+    const { now, from, to } = wide(el, sel);
+    const text = now
+      .slice(from.block, to.block + 1)
+      .map((b, i) =>
+        blockText(b).slice(i === 0 ? from.at : 0, from.block + i === to.block ? to.at : undefined),
+      )
+      .join('\n');
+    e.clipboardData.setData('text/plain', text);
+    cut(now, from, to);
+  };
+  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    // Có chữ thì chỉ lấy chữ; chỉ có ảnh thì chèn ảnh.
+    const text = e.clipboardData.getData('text/plain');
+    if (text) return put(text);
+    const files = [...e.clipboardData.files];
+    if (!files.length) return;
+    const got = read();
+    if (got) onFiles(files, got.sel.to.block + 1);
+  };
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    // Chữ kéo thả không nhận; tệp thì chèn dưới đoạn đang ở dưới con trỏ.
+    e.preventDefault();
+    const el = root.current;
+    const files = [...e.dataTransfer.files];
+    if (el && !disabled && files.length) onFiles(files, afterAt(el, e.clientY));
   };
 
   return (
-    <div className="rd-rich">
+    <div
+      className="rd-rich"
+      // Đặt ở lớp ngoài để thả tệp lên một ảnh cũng nhận.
+      onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
+      onDrop={onDrop}
+    >
       <div className="rd-tools" role="toolbar" aria-label="Trình bày bài đọc">
         <Tool id="b" label="Đậm" extra="rd-tool--b" off={disabled} run={() => inline('b')}>
           B
@@ -369,12 +554,14 @@ export function ReadingRich({
         spellCheck={false}
         onInput={(e) => onChange(parse(e.currentTarget))}
         onKeyDown={onKey}
-        onPaste={(e) => {
-          e.preventDefault();
-          put(e.clipboardData.getData('text/plain'));
-        }}
-        onDrop={(e) => e.preventDefault()}
+        onPaste={onPaste}
+        onCut={onCut}
       />
+      {ordered.map((p, i) => (
+        <Holder key={p.id} id={p.id} mount={mount}>
+          {picture(p, i + 1)}
+        </Holder>
+      ))}
     </div>
   );
 }

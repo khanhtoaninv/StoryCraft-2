@@ -1,18 +1,23 @@
 // Bước 3 của Reading (SPEC §11.7): trình bày bài đọc và Bảng từ mới (ảnh, từ, phiên âm, giải thích, âm). Ảnh, âm,
 // nội dung chỉ tạo khi bấm.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import {
   blockText,
   IMAGES_MAX,
   keyOf,
   movePictures,
+  movePictureTo,
+  PICTURE_DEFAULT_WIDTH,
+  picturesInOrder,
   sentencesOf,
+  shiftPicture,
   syncVocab,
   VOCAB_MAX,
   vocabFilled,
   vocabMarks,
   type Block,
   type FileRef,
+  type Picture,
   type Vocab,
 } from '../core/readingKit';
 import { newId } from '../core/ids';
@@ -21,8 +26,10 @@ import { toast } from '../ui/overlay';
 import { ACCEPT, kindOfFile } from './libUpload';
 import { ask, Running } from './partsEdit';
 import { guard } from './resourceActions';
+import { sizeOf } from './readingDom';
 import { ReadingImagePick } from './ReadingImagePick';
-import { ReadingImages } from './ReadingImages';
+import { ReadingImages, type NewPicture } from './ReadingImages';
+import { ReadingPictureEdit, type PictureActions } from './ReadingPictureEdit';
 import { ReadingRich } from './ReadingRich';
 import type { ReadingStep } from './readingDraft';
 
@@ -53,7 +60,7 @@ function Btn({
 }
 
 export function ReadingTextStep(p: ReadingStep) {
-  const { lib, id, draft, setDraft, service, ready, locked, fileUrl, put, voice } = p;
+  const { lib, id, draft, setDraft, service, ready, locked, seal, fileUrl, put, voice } = p;
   const { busy, setBusy, call, cancel } = service;
   const idle = busy === null;
   /** Dòng đang tạo (để hiện tiến trình ở đúng chỗ). */
@@ -64,6 +71,21 @@ export function ReadingTextStep(p: ReadingStep) {
   const [accept, setAccept] = useState('');
   /** Đang chèn ảnh minh họa sau bao nhiêu đoạn. */
   const [inserting, setInserting] = useState<number | null>(null);
+  /** Ảnh minh họa đang chọn trong ô soạn. */
+  const [selected, setSelected] = useState<string | null>(null);
+
+  // Thả tệp trượt ra ngoài ô soạn không làm trình duyệt mở tệp.
+  useEffect(() => {
+    const stop = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+    };
+    addEventListener('dragover', stop);
+    addEventListener('drop', stop);
+    return () => {
+      removeEventListener('dragover', stop);
+      removeEventListener('drop', stop);
+    };
+  }, []);
 
   const marks = vocabMarks(draft.blocks);
   const surface = new Map(marks.map((m) => [m.mark, m.surface]));
@@ -100,6 +122,96 @@ export function ReadingTextStep(p: ReadingStep) {
       'Phiên âm, giải thích, ảnh và âm của từ này bị xóa.',
     );
     return ok ? filled.map((v) => v.id) : null;
+  };
+
+  // ---------- Ảnh minh họa ----------
+
+  const full = () => toast(`Tối đa ${IMAGES_MAX} ảnh minh họa.`, 'warn');
+  /** Chèn ảnh (đã tải lên) dưới `after` đoạn; ảnh đầu được chọn sẵn. */
+  const insert = (after: number, list: NewPicture[]) => {
+    const made = list.map((x) => ({ id: newId('p'), ...x }));
+    seal();
+    setDraft((d) => ({
+      ...d,
+      images: picturesInOrder([
+        ...d.images,
+        ...made.slice(0, Math.max(0, IMAGES_MAX - d.images.length)).map((x) => ({
+          ...x,
+          width: PICTURE_DEFAULT_WIDTH,
+          // Bài có thể ngắn đi trong lúc tải.
+          after: Math.min(after, d.blocks.length),
+        })),
+      ]),
+    }));
+    setInserting(null);
+    setSelected(made[0]?.id ?? null);
+  };
+  /** Tệp ảnh dán, thả hoặc tải lên: chèn theo thứ tự tới đủ số tối đa. */
+  const addFiles = (after: number, files: File[]) => {
+    if (locked) return;
+    if (!idle) return toast('Đang có việc chạy, chờ xong rồi thêm ảnh.', 'warn');
+    const good = files.filter((f) => kindOfFile(f) === 'image');
+    if (good.length < files.length) toast('Chỉ nhận ảnh PNG, JPG, GIF, WebP.', 'error');
+    if (!good.length) return;
+    const room = IMAGES_MAX - draft.images.length;
+    if (room <= 0) return full();
+    if (good.length > room)
+      toast(`Tối đa ${IMAGES_MAX} ảnh minh họa: ${good.length - room} ảnh chưa được chèn.`, 'warn');
+    void guard(async () => {
+      setBusy('file');
+      const made: NewPicture[] = [];
+      try {
+        for (const f of good.slice(0, room)) {
+          const size = await sizeOf(f);
+          made.push({ file: await put(f), ...size });
+        }
+      } finally {
+        setBusy(null);
+        // Ảnh đã tải xong vẫn được giữ khi ảnh sau bị lỗi.
+        if (made.length) insert(after, made);
+      }
+    });
+  };
+  const patchPicture = (pid: string, v: Partial<Picture>) =>
+    setDraft((d) => ({
+      ...d,
+      images: d.images.map((x) => {
+        if (x.id !== pid) return x;
+        const next = { ...x, ...v };
+        if (next.ratio === undefined) delete next.ratio;
+        if (next.crop === undefined) delete next.crop;
+        return next;
+      }),
+    }));
+  const pictureActions: PictureActions = {
+    select: (pid) => setSelected(pid),
+    patch: (pid, v, step) => {
+      if (step) seal();
+      patchPicture(pid, v);
+      if (step) seal();
+    },
+    remove: (pid) =>
+      void ask('Gỡ ảnh minh họa?', 'Ảnh và chú thích của ảnh bị gỡ khỏi bài.', 'Gỡ').then((ok) => {
+        if (!ok) return;
+        setDraft((d) => ({ ...d, images: d.images.filter((x) => x.id !== pid) }));
+        setSelected(null);
+      }),
+    shift: (pid, step) => {
+      seal();
+      setDraft((d) => {
+        const images = shiftPicture(d.images, pid, step, d.blocks.length);
+        return images === d.images ? d : { ...d, images };
+      });
+      seal();
+    },
+    move: (pid, after, index) => {
+      seal();
+      setDraft((d) => {
+        const images = movePictureTo(d.images, pid, after, index);
+        return images === d.images ? d : { ...d, images };
+      });
+      seal();
+    },
   };
 
   const sentences = sentencesOf(draft.blocks);
@@ -186,6 +298,19 @@ export function ReadingTextStep(p: ReadingStep) {
     if (picker.current) picker.current.accept = types;
     picker.current?.click();
   };
+  /** Dán ảnh vào ô ảnh của một từ. */
+  const pasteImage = (v: Vocab, e: ClipboardEvent) => {
+    e.preventDefault();
+    if (locked) return;
+    const f = [...e.clipboardData.files].find((x) => kindOfFile(x) === 'image');
+    if (!f) return toast('Bảng tạm không có ảnh PNG, JPG, GIF, WebP.', 'warn');
+    if (!idle) return toast('Đang có việc chạy, chờ xong rồi dán.', 'warn');
+    void replaceOk(v, 'image').then((ok) => {
+      if (!ok) return;
+      target.current = { row: v.id, slot: 'image' };
+      upload(f);
+    });
+  };
   const upload = (f: File) =>
     void guard(async () => {
       const at = target.current;
@@ -246,18 +371,40 @@ export function ReadingTextStep(p: ReadingStep) {
           disabled={locked}
           onChange={setBlocks}
           allow={allow}
-          pictures={draft.images.map((x) => x.after)}
+          images={draft.images}
+          picture={(x, n) => (
+            <ReadingPictureEdit
+              picture={x}
+              n={n}
+              src={fileUrl(x.file)}
+              selected={selected === x.id}
+              disabled={locked}
+              actions={pictureActions}
+            />
+          )}
           onPicture={(after) => {
-            if (draft.images.length >= IMAGES_MAX)
-              return toast(`Tối đa ${IMAGES_MAX} ảnh minh họa.`, 'warn');
+            if (draft.images.length >= IMAGES_MAX) return full();
             setInserting(after);
           }}
+          onFiles={(files, after) => addFiles(after, files)}
         />
         <p className="acc-muted">
           Bôi chọn chữ rồi bấm nút; bấm lại để bỏ. Đã đánh {marks.length} từ mới.{' '}
-          {draft.blocks.reduce((n, b) => n + blockText(b).length, 0)} ký tự.
+          {draft.blocks.reduce((n, b) => n + blockText(b).length, 0)} ký tự.{' '}
+          <span data-testid="reading-picture-count">
+            {draft.images.length} / {IMAGES_MAX} ảnh.
+          </span>{' '}
+          Dán hoặc kéo thả ảnh vào bài; bấm ảnh để chỉnh, nháy đúp để dời tâm.
         </p>
-        <ReadingImages {...p} at={inserting} onDone={() => setInserting(null)} />
+        {inserting !== null && (
+          <ReadingImages
+            {...p}
+            at={inserting}
+            onFile={(f) => addFiles(inserting, [f])}
+            onMade={(x) => insert(inserting, [x])}
+            onClose={() => setInserting(null)}
+          />
+        )}
       </section>
       <section className="rd-pane" aria-label="Bảng từ mới">
         <p className="acc-row">
@@ -294,11 +441,21 @@ export function ReadingTextStep(p: ReadingStep) {
           {draft.vocab.map((v) => (
             <li key={v.id} data-testid="reading-vocab-row" data-busy={working === v.id && !idle}>
               <div className="rd-vocab__pic">
-                {v.image ? (
-                  <img src={fileUrl(v.image)} alt={`Ảnh của từ ${v.word}`} />
-                ) : (
-                  <span>Không có ảnh</span>
-                )}
+                <div
+                  className="rd-vocab__cell"
+                  tabIndex={0}
+                  role="group"
+                  aria-label={`Ô ảnh của từ ${v.word}: bấm rồi Ctrl+V để dán ảnh`}
+                  title="Bấm rồi Ctrl+V để dán ảnh"
+                  data-testid="reading-image-cell"
+                  onPaste={(e) => pasteImage(v, e)}
+                >
+                  {v.image ? (
+                    <img src={fileUrl(v.image)} alt={`Ảnh của từ ${v.word}`} />
+                  ) : (
+                    <span>Không có ảnh</span>
+                  )}
+                </div>
                 <Btn
                   label={'Gen ảnh'}
                   run={() => void drawing(v)}

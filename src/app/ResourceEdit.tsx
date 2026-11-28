@@ -26,7 +26,7 @@ import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
-import { go } from './accountRoutes';
+import { go, printHash } from './accountRoutes';
 import { AudioEditor, audioDraft, draftData, type AudioDraft } from './AudioEditor';
 import { libApi } from './ctx';
 import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
@@ -406,6 +406,7 @@ function Form({
               draft={rdraft}
               setDraft={setRdraft}
               locked={saving}
+              seal={() => setHistory((h) => (h.last ? { ...h, last: null } : h))}
             />
           ) : (
             kind !== 'link' &&
@@ -469,6 +470,18 @@ function Form({
               onClick={() => teach(item)}
             >
               Xem khi dạy
+            </button>
+          )}
+          {rdraft && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={dirty}
+              title={dirty ? 'Lưu trước để in' : undefined}
+              data-testid="edit-print"
+              onClick={() => go(printHash(item.id))}
+            >
+              In / PDF
             </button>
           )}
           {undoable &&

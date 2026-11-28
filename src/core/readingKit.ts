@@ -5,6 +5,7 @@ import {
   alignPasted,
   asType,
   checkQuiz,
+  imageFraming,
   MAX_INTERACTIVE_BYTES,
   MAX_WORDS,
   matchWords,
@@ -12,8 +13,10 @@ import {
   quizType,
   type AudioQuestion,
   type Checked,
+  type ImageCrop,
   type QuestionType,
 } from './audioKit';
+import { autoBorder, autoRadius } from './autoStyle';
 import type { ScriptWord } from './types';
 import { endsSentence } from './videoKit';
 
@@ -85,10 +88,34 @@ export interface Material {
   /** Cấp ước lượng của nguồn. */
   level?: string;
 }
-export type PictureSize = 's' | 'm' | 'l';
-export const PICTURE_SIZE: Record<PictureSize, string> = { s: 'Nhỏ', m: 'Vừa', l: 'Rộng' };
-/** Bề rộng ảnh theo phần trăm cột chữ. */
-export const PICTURE_WIDTH: Record<PictureSize, number> = { s: 40, m: 65, l: 100 };
+/** Cỡ ảnh chọn nhanh: bề rộng theo phần trăm cột chữ. */
+export const PICTURE_PRESETS = [
+  { name: 'S', width: 40 },
+  { name: 'M', width: 60 },
+  { name: 'L', width: 80 },
+  { name: 'XL', width: 100 },
+] as const;
+export const PICTURE_DEFAULT_WIDTH = 60;
+export const PICTURE_MIN_WIDTH = 20;
+export const PICTURE_MAX_WIDTH = 100;
+/** Tỷ lệ (rộng : cao) cho phép của khung ảnh. */
+export const RATIO_MIN = 0.25;
+export const RATIO_MAX = 4;
+/** Tỷ lệ chọn nhanh; không có `ratio` = tỷ lệ gốc của ảnh. */
+export const PICTURE_RATIOS: { name: string; ratio?: number }[] = [
+  { name: 'Gốc' },
+  { name: '16:9', ratio: 1.7778 },
+  { name: '4:3', ratio: 1.3333 },
+  { name: '1:1', ratio: 1 },
+  { name: '3:4', ratio: 0.75 },
+];
+/** Tên tỷ lệ đang dùng; không trùng mẫu nào thì "Tự do". */
+export const ratioName = (ratio: number | undefined) =>
+  PICTURE_RATIOS.find((r) =>
+    r.ratio === undefined || ratio === undefined
+      ? r.ratio === ratio
+      : Math.abs(r.ratio - ratio) < 0.005,
+  )?.name ?? 'Tự do';
 /** Ảnh minh họa đứng thành hàng riêng; không thuộc câu nào. */
 export interface Picture {
   id: string;
@@ -96,13 +123,18 @@ export interface Picture {
   /** Kích thước gốc, để chừa chỗ đúng tỉ lệ khi dạy. */
   w: number;
   h: number;
-  size: PictureSize;
+  /** Bề rộng theo phần trăm cột chữ (20–100). */
+  width: number;
+  /** Rộng : cao của khung; không có = tỷ lệ gốc. */
+  ratio?: number;
+  /** Tâm và độ phóng của ảnh trong khung; không có = giữa, 100 %. */
+  crop?: ImageCrop;
   caption?: string;
   /** Số đoạn đứng trước ảnh: 0 là đầu bài. */
   after: number;
 }
 export interface ReadingData {
-  v: 2;
+  v: 3;
   materials: Material[];
   /** Nguồn ghi cuối bài. */
   source: string;
@@ -133,7 +165,7 @@ export const LEVELS = ['Pre A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Level = (typeof LEVELS)[number];
 
 export const emptyReading = (): ReadingData => ({
-  v: 2,
+  v: 3,
   materials: [],
   source: '',
   blocks: [],
@@ -560,6 +592,90 @@ export function shiftPicture(
   return list;
 }
 
+/**
+ * Kéo thả: đưa ảnh tới sau `after` đoạn, đứng thứ `index` trong các ảnh cùng chỗ. Không đổi chỗ thì trả nguyên
+ * danh sách.
+ */
+export function movePictureTo(
+  images: Picture[],
+  id: string,
+  after: number,
+  index: number,
+): Picture[] {
+  const list = picturesInOrder(images);
+  const from = list.findIndex((p) => p.id === id);
+  if (from < 0) return images;
+  const [moved] = list.splice(from, 1);
+  let at = list.findIndex((p) => p.after >= after);
+  if (at < 0) at = list.length;
+  const row = list.filter((p) => p.after === after).length;
+  at += Math.max(0, Math.min(row, index));
+  if (at === from && moved.after === after) return images;
+  list.splice(at, 0, moved.after === after ? moved : { ...moved, after });
+  return list;
+}
+
+// ---------- Khung ảnh ----------
+
+type Framed = Pick<Picture, 'w' | 'h' | 'width' | 'ratio'>;
+
+/** Rộng : cao của khung. */
+export const pictureRatio = (p: Pick<Picture, 'w' | 'h' | 'ratio'>) => p.ratio ?? p.w / p.h;
+
+/** Khung của ảnh trong cột rộng `column` (đơn vị logic): cỡ, bo góc và viền theo công thức chung của app. */
+export function pictureBox(p: Framed, column: number) {
+  const w = (column * p.width) / 100;
+  const h = w / pictureRatio(p);
+  const side = Math.min(w, h);
+  return { w, h, radius: autoRadius(side), border: autoBorder(side) };
+}
+
+const within = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const round4 = (v: number) => Math.round(v * 10_000) / 10_000;
+const widthOf = (percent: number) =>
+  within(Math.round(percent), PICTURE_MIN_WIDTH, PICTURE_MAX_WIDTH);
+
+/** Tay cầm: bốn góc và bốn cạnh (n trên, s dưới, e phải, w trái). */
+export const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const;
+export type Handle = (typeof HANDLES)[number];
+
+/**
+ * Kéo một tay cầm đi (dx, dy) điểm ảnh trong cột rộng `column`. Góc đổi bề rộng, giữ tỷ lệ; cạnh trái, phải đổi
+ * bề rộng, giữ cao; cạnh trên, dưới đổi cao. Ảnh căn giữa nên bề rộng đổi gấp đôi quãng kéo ngang.
+ */
+export function resizePicture(
+  p: Framed,
+  handle: Handle,
+  dx: number,
+  dy: number,
+  column: number,
+): Pick<Picture, 'width' | 'ratio'> {
+  const ratio = pictureRatio(p);
+  const w = (column * p.width) / 100;
+  const h = w / ratio;
+  const sx = handle.includes('e') ? 1 : handle.includes('w') ? -1 : 0;
+  const sy = handle.includes('s') ? 1 : handle.includes('n') ? -1 : 0;
+  const keep = { width: p.width, ratio: p.ratio };
+  if (sx && sy) {
+    const byX = 2 * dx * sx;
+    const byY = dy * sy * ratio;
+    const grow = Math.abs(byX) >= Math.abs(byY) ? byX : byY;
+    return { ...keep, width: widthOf(((w + grow) / column) * 100) };
+  }
+  if (sx) {
+    if (!dx) return keep;
+    const px = within(w + 2 * dx * sx, h * RATIO_MIN, h * RATIO_MAX);
+    const width = widthOf((px / column) * 100);
+    return {
+      width,
+      ratio: round4(within((column * width) / 100 / h, RATIO_MIN, RATIO_MAX)),
+    };
+  }
+  if (!dy) return keep;
+  const next = Math.max(1, h + dy * sy);
+  return { ...keep, ratio: round4(within(w / next, RATIO_MIN, RATIO_MAX)) };
+}
+
 // ---------- Kiểm dữ liệu ----------
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -655,9 +771,13 @@ function checkPictures(v: unknown, before: (n: number) => number): Checked<Pictu
       file,
       w: side(x.w),
       h: side(x.h),
-      size: x.size === 's' || x.size === 'l' ? x.size : 'm',
+      width: widthOf(num(x.width) ?? PICTURE_DEFAULT_WIDTH),
       after: before(Math.floor(num(x.after) ?? 0)),
     };
+    const ratio = num(x.ratio);
+    if (ratio) p.ratio = round4(within(ratio, RATIO_MIN, RATIO_MAX));
+    const crop = imageFraming('wide', x.crop).crop;
+    if (crop) p.crop = crop;
     const caption = str(x.caption, CAPTION_MAX)
       .replace(/[\r\n]+/g, ' ')
       .trim();
@@ -667,8 +787,25 @@ function checkPictures(v: unknown, before: (n: number) => number): Checked<Pictu
   return { ok: true, value: picturesInOrder(out) };
 }
 
+/** Cỡ ảnh của bản 2 (Nhỏ, Vừa, Rộng) thành bề rộng. */
+const OLD_WIDTH: Record<string, number> = { s: 40, m: 65, l: 100 };
+
+/** Chuyển dữ liệu cũ lên bản đang dùng: 1 → 2 → 3. */
+const upgrade = (v: Record<string, unknown>) => toV3(toV2(v));
+
+/** Bản 2 → 3: ảnh bỏ `size`, giữ bề rộng đang có. */
+function toV3(v: Record<string, unknown>): Record<string, unknown> {
+  if (v.v !== 2) return v;
+  const images = Array.isArray(v.images)
+    ? v.images.map((x: unknown) =>
+        isObj(x) ? { ...x, width: OLD_WIDTH[String(x.size)] ?? OLD_WIDTH.m } : x,
+      )
+    : v.images;
+  return { ...v, v: 3, images };
+}
+
 /** Dữ liệu bản 1 (một ô "Bài gốc"): bài gốc thành một nguồn. */
-function upgrade(v: Record<string, unknown>): Record<string, unknown> {
+function toV2(v: Record<string, unknown>): Record<string, unknown> {
   if (v.v !== 1) return v;
   const text = typeof v.original === 'string' ? v.original : '';
   return {
@@ -682,7 +819,7 @@ function upgrade(v: Record<string, unknown>): Record<string, unknown> {
 
 /** Kiểm toàn bộ phần tương tác trước khi ghi; bỏ khóa lạ, đoạn trống. */
 export function checkReading(input: unknown): Checked<ReadingData> {
-  if (!isObj(input) || (input.v !== 1 && input.v !== 2))
+  if (!isObj(input) || (input.v !== 1 && input.v !== 2 && input.v !== 3))
     return bad('Dữ liệu Reading không đúng dạng.');
   const v = upgrade(input);
   const materials = checkMaterials(v.materials);
@@ -697,7 +834,7 @@ export function checkReading(input: unknown): Checked<ReadingData> {
   );
   if (!images.ok) return images;
   const out: ReadingData = {
-    v: 2,
+    v: 3,
     materials: materials.value,
     source: str(v.source, SOURCE_MAX).trim(),
     blocks,
