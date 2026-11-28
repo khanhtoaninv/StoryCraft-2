@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.82: Reading giao diện theo bản phác, đợt 0 (phiên 53, 28/11/2026; SPEC 3.13; chưa chạy test)
+## Đợt 0.12.82: Reading giao diện theo bản phác, đợt 0 (phiên 53, 28/11/2026; SPEC 3.13; test mức 2 đạt)
 
 **Đã code** (`KE-HOACH-DUNG.md`, đợt 0):
 - Khung soạn Reading toàn màn hình cho bốn bước: header ←, tên sửa tại chỗ, bước dạng viên, "Xem khi dạy", "In / PDF", "Chưa lưu", "Hoàn tác", "Làm lại", "Lưu" (nút phụ); khối nổi; dưới 1100 px cột phải xuống dưới.
@@ -10,7 +10,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Màn 6: thanh công cụ ("Màu ▾", đếm ảnh), bài cột giữa, dòng hướng dẫn đáy; ✕ góc trên phải; thanh dời tâm tối có thanh trượt; thẻ từ mới 72 px, nút nhỏ.
 - Màn 7: header, dải chọn "Từ ẩn" / "Cỡ chữ", trang xem trước thu 0,68 (hai trang cạnh nhau khi đủ chỗ), bảng từ kẻ viền, số trang góc phải.
 - Sửa lỗi có sẵn: chạy dev (StrictMode), ảnh vừa chèn không hiện trong ô soạn tới lần vẽ sau (`ReadingRich.tsx`).
-- Sửa `e2e/m12-reading.spec.ts` theo giao diện mới (chưa chạy).
+- Sửa `e2e/m12-reading.spec.ts` theo giao diện mới.
+- Test mức 2 (28/11/2026): đơn vị 906/906, máy chủ 174/174, trình duyệt 12/12 (`m12-reading`, `m12-audio`, `m12-video`, `m12-sua-cai-dat`; cổng 4173 / 8887).
 
 **Đặc tả đã đọc:** §1, §8.8, §9, §10.4 (đầu mục), §11.1, §11.7 (cơ chế chung, Audio, Video, toàn bộ Reading).
 
@@ -32,7 +33,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 6. Chưa phóng thì thanh dời tâm ghi "Cuộn chuột để phóng rồi kéo" (SPEC 3.11), đã phóng thì "Kéo ảnh để dời tâm · phóng".
 7. Dải cấp bỏ số từ trong nút (ghi một dòng dưới, theo bản phác); bỏ gợi ý "giữ khổ A4, tỷ lệ 100 %" ở màn in; cỡ pt thành chú thích khi rê.
 
-- 28/11/2026 (phiên 53) · `0.12.82`: đợt 0 giao diện Reading theo bản phác; chưa chạy test.
+- 28/11/2026 (phiên 53) · `0.12.82`: đợt 0 giao diện Reading theo bản phác; test mức 2 đạt 1092/1092; gộp `main` cục bộ, chưa đẩy.
 
 ## Bản 3.13, sửa đặc tả: giao diện Reading bám bản phác (28/11/2026; người dùng "đồng ý với các tự thêm, nhưng hãy đảm bảo bám sát UI/UX của bản phác thảo"; chưa code)
 
