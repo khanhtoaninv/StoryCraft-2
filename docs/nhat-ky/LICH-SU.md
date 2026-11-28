@@ -21,6 +21,10 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Đề xuất trang **Cài đặt › Soạn bài đọc**: quy tắc chung, thể loại, bảng cấp, mô hình AI; phần khóa (chỉ dùng dữ kiện, định dạng trả về) chỉ xem; thử trước khi lưu; lịch sử, quay lại bản cũ hoặc mặc định; chỉ áp cho bài soạn sau đó; bản mặc định ghi vào đặc tả.
 - **Người dùng chốt:** chỉ Admin sửa trang này (đề xuất áp chung cả hệ thống).
 
+**Nhiều nguồn một lần:**
+- **Người dùng chốt:** tối đa 5 nguồn, tổng tư liệu khoảng 60.000 ký tự; bài đọc đầu ra vẫn tối đa 20.000.
+- Đề xuất: mỗi link một dòng, trộn được PDF, báo, video; app tự lấy chữ (AI không tự mở link); mỗi nguồn giữ riêng (xem, sửa, bỏ), nguồn lỗi thì dán tay, không chặn nguồn khác; soạn thành một bài: báo số liệu mâu thuẫn, không tự chọn; ý trùng viết một lần; báo nguồn lạc chủ đề; khi soạn ghi câu lấy từ nguồn nào (học sinh không thấy); Nguồn liệt kê đủ.
+
 **Chưa trả lời:** chia hai đợt cho video; danh sách thể loại.
 
 ## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
