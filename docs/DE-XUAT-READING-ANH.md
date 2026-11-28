@@ -32,4 +32,4 @@ Hiện đúng khung đã chỉnh, bo và viền theo theme; bấm phóng to thì
 Mỗi ảnh thêm bề rộng (%), tỷ lệ, khung cắt `{x, y, zoom}`; thay `size`. Ảnh cũ giữ bề rộng đang có (40 / 65 / 100 %) và nhận bo, viền mặc định. Khi code: tăng phiên bản dữ liệu bài đọc, viết hàm chuyển cũ → mới.
 
 ## 6. Bản phác
-`https://claude.ai/artifact/CbdMm4EVyR7v2YPirRhMgc` (riêng tư), màn "6 · Bước 3: trình bày ảnh, từ mới". Màn này đã vẽ, chờ đăng. Trong bản phác, tay cầm chỉ để xem.
+`https://claude.ai/artifact/CbdMm4EVyR7v2YPirRhMgc` (riêng tư), màn "6 · Bước 3: trình bày ảnh, từ mới". Trong bản phác, tay cầm chỉ để xem.
