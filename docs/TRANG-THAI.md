@@ -1,7 +1,7 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.10**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.11**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
 - **Phiên bản app:** `0.12.80` (phiên 52, 28/11/2026). Mức 2: đơn vị 886/886, máy chủ 174/174, trình duyệt 28/28 (sau sửa tệp kiểm). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
@@ -10,7 +10,7 @@
 
 ## Việc dở dang (bước kế tiếp)
 - **Chấm điểm bài đọc, cài đặt Dạng bài:** `DE-XUAT-READING-CHAM-BAI.md` **chờ duyệt** (mục 9); chưa code.
-- **Ảnh, in / PDF bài đọc:** `KE-HOACH-READING-ANH-IN.md` **chờ duyệt**; chưa code.
+- **Ảnh, in / PDF bài đọc** (SPEC 3.11): chờ lệnh "code" (`KE-HOACH-READING-ANH-IN.md`).
 - **Reading từ tư liệu** (SPEC 3.10): code đủ 5 đợt `0.12.80`, đạt mức 2; chờ xem tay, thử khóa thật, ~10 tư liệu thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
 - **Reading** (SPEC 3.9): code đủ 5 đợt `0.12.79`, đạt mức 2; chờ xem tay, thử khóa thật; chờ duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, xóa / kéo mốc, Gen Quiz thay hết, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng); tự quyết và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
@@ -52,7 +52,6 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Phiên 36–52 chưa so.
 
 ## Git
 - Phiên 52: gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Gộp `0.12.80` vào `main` cục bộ, chưa đẩy.

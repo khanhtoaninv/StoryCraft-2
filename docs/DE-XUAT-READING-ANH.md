@@ -1,6 +1,6 @@
 # Đề xuất: ảnh trong bài đọc (Reading, bước 3)
 
-**Trạng thái:** người dùng đã chốt ngày 28/11/2026. Chưa ghi `SPEC.md`, chưa code.
+**Trạng thái:** người dùng đã chốt ngày 28/11/2026; đã ghi `SPEC.md` bản 3.11 (đặc tả thắng khi lệch), chưa code.
 
 ## 1. Hiện có (`0.12.80`, SPEC §11.7)
 Ảnh minh họa đứng hàng riêng giữa hai đoạn, ba cỡ Nhỏ / Vừa / Rộng; thêm bằng Tải ảnh lên, Thư viện, AI tạo; ảnh nằm ở danh sách dưới khung chữ.
@@ -14,10 +14,10 @@
 | Bấm ảnh | Khung chọn, tay cầm, quick menu |
 | Quick menu | Chỉ **Tỷ lệ** (Gốc, 16:9, 4:3, 1:1, 3:4) và **S · M · L · XL** |
 | Cỡ | Theo bề rộng cột chữ: S 40 %, M 60 % (mặc định), L 80 %, XL 100 % |
-| Tay cầm | Góc: giữ tỷ lệ. Cạnh: đổi rộng hoặc cao, tỷ lệ thành "Tự do". Rộng 20–100 % |
-| Nháy đúp | Kéo dời tâm ảnh so với khung; cuộn chuột phóng 100–250 %; Esc xong; "Đặt lại" |
+| Tay cầm | Góc: giữ tỷ lệ. Cạnh: đổi rộng hoặc cao, tỷ lệ thành "Tự do" (rộng : cao 1 : 4 đến 4 : 1). Rộng 20–100 % |
+| Nháy đúp | Kéo dời tâm ảnh so với khung; cuộn chuột phóng 100–250 % (không tự phóng, có gợi ý); Esc xong; "Đặt lại" |
 | Chú thích | Gõ ngay dưới ảnh |
-| Chuyển chỗ | Kéo ảnh lên, xuống giữa các đoạn |
+| Chuyển chỗ | Kéo ảnh lên, xuống giữa các đoạn; bàn phím Alt+↑ / Alt+↓ |
 | Xóa | Phím Delete hoặc ✕ ở góc ảnh, có hỏi; Hoàn tác được |
 | Thay ảnh | Xóa rồi dán ảnh mới |
 | Bảng từ mới | Ô ảnh chỉ thêm dán Ctrl+V |

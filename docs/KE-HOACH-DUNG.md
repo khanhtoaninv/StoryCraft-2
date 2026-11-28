@@ -158,6 +158,13 @@ Nguyên tắc cho mọi mốc:
 
 Sau đợt 5 thử khoảng 10 tư liệu thật, người dùng chấm rồi chỉnh tiêu chí mặc định. Test tự động dùng dịch vụ giả, không đo chất lượng bài AI viết.
 
+**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.11; chưa code): ảnh trong bài đọc, in / PDF** (SPEC §11.7; chi tiết `KE-HOACH-READING-ANH-IN.md`, đặc tả thắng khi lệch). Năm đợt, xong khi:
+1. **Khung ảnh chung, khi dạy:** bài cũ mở ra ảnh giữ bề rộng, có bo, viền; tự cuộn không giật; phóng to thấy ảnh gốc; chuyển dữ liệu bài đọc cũ không mất phần nào.
+2. **Ảnh trong ô soạn:** gõ, xóa, tách, gộp đoạn quanh ảnh không mất, không nhảy sai ảnh; quick menu, chú thích, xóa, Hoàn tác đúng; Lưu mở lại giữ nguyên.
+3. **Tay cầm, dời tâm, kéo đổi chỗ:** 8 tay cầm đúng quy tắc; một lần kéo một bước Hoàn tác; Audio kéo tâm như cũ.
+4. **Dán, kéo thả:** dán, thả ảnh vào đúng chỗ; dán chữ kèm ảnh chỉ lấy chữ; ô ảnh từ mới dán được.
+5. **In / PDF:** nút ở hai chỗ, đúng quyền; tùy chọn đổi đúng nội dung; PDF lưu từ Chrome có số trang, chỗ ngắt như xem trước ở cả ba cỡ chữ.
+
 **Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; code ở `0.12.62`, chưa test):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
 
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)

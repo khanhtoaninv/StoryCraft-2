@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.10 (28/11/2026: Reading từ tư liệu, soạn bài đọc, tiêu chí do Admin đặt, ảnh minh họa, chưa code; bản 3.9 cùng ngày: tài nguyên tương tác Reading; bản 3.8 cùng ngày: Hoàn tác ở màn sửa Audio và Video, xóa mốc ba nơi, Gen Quiz thay cả quiz, bỏ xóa dòng và xóa script ở hai màn đó; bản 3.7 cùng ngày: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.11 (28/11/2026: ảnh trong bài đọc thao tác trực tiếp, in / PDF bài đọc, chưa code; bản 3.10 cùng ngày: Reading từ tư liệu, soạn bài đọc, tiêu chí do Admin đặt, ảnh minh họa, code ở `0.12.80`; bản 3.9 cùng ngày: tài nguyên tương tác Reading; bản 3.8 cùng ngày: Hoàn tác ở màn sửa Audio và Video, xóa mốc ba nơi, Gen Quiz thay cả quiz, bỏ xóa dòng và xóa script ở hai màn đó; bản 3.7 cùng ngày: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -1103,9 +1103,9 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
   - **Lần lượt:** trang 1 video và script, trang 2 quiz (cỡ như "Cỡ khung" ở trên). Sang trang quiz thì video tạm dừng, giữ vị trí.
 - **Để sau:** YouTube / link, rẽ nhánh, câu tự gõ / kéo thả, mốc chỉ nhắc "dừng nghĩ".
 
-**Reading (bản 3.9, thêm ở bản 3.10; mốc 12; phần của bản 3.10 chưa code)**
+**Reading (bản 3.9, thêm ở bản 3.10, 3.11; mốc 12; phần của bản 3.11 chưa code)**
 
-Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ` (đặc tả thắng khi lệch).
+Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (bản 3.11): `https://claude.ai/artifact/CbdMm4EVyR7v2YPirRhMgc`, màn 6, 7 (đặc tả thắng khi lệch).
 
 **Reading: chung**
 - Reading là loại tài nguyên mới: bài đọc **tiếng Anh** kèm âm, từ ẩn, từ mới, quiz. Mọi nội dung bài, giải thích, câu hỏi bằng tiếng Anh; chữ của app bằng tiếng Việt.
@@ -1115,7 +1115,7 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ` (đặc tả th
 
 **Reading: màn sửa**
 - Bốn thẻ bước: **1 Bài đọc · 2 Âm · 3 Trình bày, từ mới · 4 Quiz** (nhãn "2 Âm"; chuyển thẻ tự do, chỉ thẻ 2–4 cần đã có bài đọc).
-- Chung: tên bài, **một nút "Lưu"**, Hoàn tác / Làm lại như Audio, "Xem khi dạy"; rời màn khi chưa lưu thì hỏi; đang lưu thì khóa phần nhập.
+- Chung: tên bài, **một nút "Lưu"**, Hoàn tác / Làm lại như Audio, "Xem khi dạy"; rời màn khi chưa lưu thì hỏi; đang lưu thì khóa phần nhập. Cạnh "Xem khi dạy" có **"In / PDF"** (bản 3.11).
 
 **Reading: bước 1, tư liệu và bài đọc (bản 3.10)**
 - Thứ tự trên màn: **Tư liệu → Soạn bài đọc → Bản xem trước → Dùng làm bài đọc**.
@@ -1163,10 +1163,19 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ` (đặc tả th
 **Reading: bước 3, trình bày và từ mới**
 - Thanh định dạng: **B, I, U, H1, H2, H3, Màu** (màu theo theme như Text), **`[x]` Từ ẩn**, **`[[x]]` Từ mới**. Bôi chọn rồi bấm; bấm lại thì bỏ; hai dấu không lồng hay chồng nhau.
 - Đánh `[[x]]` thì thêm từ vào **Bảng từ mới** (chỉ có ở màn sửa), theo thứ tự trong bài. Cùng một từ đánh nhiều chỗ dùng chung một dòng; ô "Từ" sửa được (ví dụ trong bài "herbs", từ "herb"); bỏ dấu cuối cùng của từ đã có nội dung thì hỏi rồi xóa dòng.
-- Mỗi từ: **ảnh** (tùy chọn: "Gen ảnh", tải lên hoặc chọn từ Thư viện; gỡ được), **từ, phiên âm, giải thích**, **âm của từ, âm giải thích**.
+- Mỗi từ: **ảnh** (tùy chọn: "Gen ảnh", tải lên, chọn từ Thư viện, hoặc bấm ô ảnh rồi Ctrl+V, đã có ảnh thì hỏi thay (bản 3.11); gỡ được), **từ, phiên âm, giải thích**, **âm của từ, âm giải thích**.
 - **"Gen nội dung"** từng từ hoặc cả bảng: phiên âm và giải thích ngắn. Giải thích viết ở cấp của bài; cả bảng chỉ điền ô trống, gen lại ô đã có thì hỏi.
 - Ảnh, âm chỉ tạo khi bấm. Từ chưa có tệp âm thì nút nghe dùng giọng máy của trình duyệt (§12.1).
-- **Ảnh minh họa (bản 3.10):** đứng thành **hàng riêng giữa hai đoạn** (cả đầu và cuối bài), không chen vào dòng chữ. "Chèn ảnh" đặt dưới đoạn đang có con trỏ; chuyển lên, xuống. Ảnh tải lên, chọn từ Thư viện hoặc AI tạo theo mô tả giáo viên gõ. Cỡ Nhỏ / Vừa (mặc định) / Rộng, căn giữa; chú thích một dòng không bắt buộc; tối đa 10 ảnh. Gỡ hỏi trước; Hoàn tác được. Ảnh và chú thích **không thuộc câu nào**: không đọc, không tô, không đổi âm, mốc, dẫn chứng; đánh giá cấp, từ mới, quiz bỏ qua.
+- **Ảnh minh họa (bản 3.10, 3.11):** đứng thành **hàng riêng giữa hai đoạn** (cả đầu và cuối bài), căn giữa, không chen vào dòng chữ; chú thích một dòng không bắt buộc; tối đa 10 ảnh (hiện "n / 10 ảnh"). Ảnh và chú thích **không thuộc câu nào**: không đọc, không tô, không đổi âm, mốc, dẫn chứng; đánh giá cấp, từ mới, quiz bỏ qua.
+  - **Hiện ngay trong bài** ở ô soạn, mọi thao tác làm trên ảnh (không có danh sách ảnh riêng); chú thích gõ ngay dưới ảnh. Gõ, xóa, tách, gộp đoạn quanh ảnh không làm mất ảnh.
+  - **Thêm:** "Chèn ảnh" (tải lên, chọn từ Thư viện, AI tạo theo mô tả giáo viên gõ), dán Ctrl+V hoặc kéo thả tệp PNG, JPG, GIF, WebP: ảnh vào dưới đoạn đang có con trỏ, cỡ M, được chọn sẵn. Dán thứ có cả chữ thì chỉ lấy chữ. Nhiều ảnh chèn theo thứ tự tới đủ 10, báo phần dư.
+  - **Mặc định:** bo góc, có viền, không bóng; bo = 12 % cạnh ngắn (4–48), viền = cạnh ngắn / 80 (2–6), màu theo theme.
+  - **Bấm ảnh:** khung chọn, 8 tay cầm, nút ✕, quick menu chỉ **Tỷ lệ** (Gốc, 16:9, 4:3, 1:1, 3:4) và **S · M · L · XL** (40 / 60 / 80 / 100 % bề rộng cột chữ; mặc định M). Đổi cỡ giữ tỷ lệ; đổi tỷ lệ giữ bề rộng, tâm. Esc hoặc bấm ra ngoài thì bỏ chọn.
+  - **Tay cầm:** góc đổi bề rộng, giữ tỷ lệ; cạnh đổi rộng hoặc cao, tỷ lệ thành "Tự do". Bề rộng 20–100 %; kéo cạnh thì rộng : cao trong khoảng 1 : 4 đến 4 : 1.
+  - **Dời tâm:** nháy đúp, rồi kéo hoặc phím mũi tên; cuộn chuột phóng 100–250 % (không tự phóng, hiện gợi ý "Cuộn chuột để phóng rồi kéo"); "Đặt lại"; Esc hoặc "Xong".
+  - **Chuyển chỗ:** kéo ảnh giữa các đoạn (có vạch báo chỗ thả) hoặc Alt+↑ / Alt+↓.
+  - **Gỡ:** phím Delete hoặc ✕, hỏi trước. Mọi thao tác Hoàn tác được; một lần kéo là một bước. Thay ảnh: xóa rồi thêm ảnh mới.
+  - Chỉ lưu bề rộng, tỷ lệ, tâm, độ phóng; tệp ảnh gốc không đổi. Ảnh của bản 3.10 giữ bề rộng đang có (40 / 65 / 100 %).
 
 **Reading: bước 4, quiz**
 - Như quiz của Audio: trắc nghiệm 4 đáp án; dạng chung Chọn một / Chọn nhiều; số câu 3 / 5 / 8; độ khó Dễ / Vừa / Khó; thêm tay; tạo lại từng câu; câu AI mới là **Nháp**; "Gen Quiz" khi đã có câu thì hỏi rồi thay cả quiz.
@@ -1184,9 +1193,32 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ` (đặc tả th
 - **Từ mới:** chữ xanh biển, gạch chân; bấm ra khung nổi: ảnh (nếu có) trên cùng, rồi từ, phiên âm, giải thích, nút nghe từ và nghe giải thích. Bấm nghe thì bài đang phát tạm dừng. Khung ở góc phải, đóng bằng ✕, Esc hoặc bấm ra ngoài, bài không tự phát tiếp; bấm từ mới không nhảy âm; từ chưa có nội dung nào hiện như chữ thường.
 - **Dẫn chứng:** chỉ tô sau **Submit** câu đó hoặc **"Hiện đáp án"**; "Làm lại" thì bỏ tô. Chung màn thì bài tự cuộn tới câu dẫn chứng vừa mở; Lần lượt có nút "Xem trong bài" về trang 1 tại câu đó.
 - **Nguồn** hiện chữ nhỏ cuối bài đọc.
-- **Ảnh minh họa (bản 3.10):** chừa sẵn chỗ theo tỉ lệ ảnh để tự cuộn không giật; bấm để phóng to, ✕ hoặc Esc đóng, âm không dừng.
+- **Ảnh minh họa (bản 3.10, 3.11):** hiện đúng khung đã chỉnh (bề rộng, tỷ lệ, tâm, bo, viền); chừa sẵn chỗ theo tỉ lệ khung để tự cuộn không giật; bấm để phóng to xem cả ảnh gốc, ✕ hoặc Esc đóng, âm không dừng.
 - Màu tô câu đang đọc (vàng), dẫn chứng (xanh lá), từ mới (xanh biển) là token theme.
 - Xem trước dành cho học sinh không lộ đáp án và dẫn chứng.
+
+**Reading: in, tải PDF (bản 3.11)**
+- Nút **"In / PDF"** ở trang xem bài trong Thư viện (ai mở được bài đều dùng được; học sinh không có) và cạnh "Xem khi dạy" ở màn sửa. Chỉ in **bản đã lưu**: còn thay đổi chưa lưu thì nút mờ "Lưu trước để in". Chưa có bài đọc thì báo, không in.
+- Màn xem trước: tùy chọn bên trái, các trang **A4 dọc** bên phải, "Quay lại", **"In / Lưu PDF"** mở hộp in của trình duyệt. Không có nút tải thẳng tệp PDF.
+
+| Tùy chọn | Mặc định |
+|---|---|
+| Tên bài, bài đọc, Nguồn | luôn in |
+| Ảnh minh họa (đúng khung đã chỉnh, giữ bo, viền, chú thích) | bật |
+| Bảng từ mới: từ, phiên âm, giải thích | bật |
+| Câu hỏi | bật |
+| Đáp án cho giáo viên (trang riêng cuối) | tắt |
+| Từ ẩn: hiện chữ / chừa chỗ trống | hiện chữ |
+| Dòng "Họ tên, Lớp, Ngày" | bật |
+| Cỡ chữ: Nhỏ 12 / Vừa 14 / Lớn 16 pt | Vừa |
+
+- Không nhớ tùy chọn giữa các lần mở; phần bài không có nội dung thì ô mờ.
+- Thứ tự: Họ tên, Lớp, Ngày → tên bài → bài và ảnh → Nguồn → "New words" (từ có phiên âm hoặc giải thích) → "Questions" (A–D) → "Đáp án (dành cho giáo viên)". Quiz "Chọn nhiều" ghi thêm "Choose all correct answers."
+- Chữ đen nền trắng; giữ B, I, U, H1–H3; từ mới in đậm gạch chân; không in dấu ngoặc.
+- Chừa chỗ trống: các chỗ dài bằng nhau; trang đáp án thêm "Từ điền". Bảng từ mới vẫn theo tùy chọn của nó.
+- Chia trang: xem trước đúng như bản in. Ảnh, hàng bảng, một câu hỏi không bị cắt; tiêu đề đi cùng đoạn sau; ảnh cao hơn trang thì thu lại; lề 14 mm (trên, dưới), 16 mm (trái, phải); có số trang.
+- Nút in mờ tới khi phông và ảnh tải xong; ảnh lỗi thì báo, "Thử lại".
+- Không in điểm đánh giá, tư liệu, âm.
 
 **Reading: dịch vụ ngoài**
 - Theo §12.4: gọi từ máy chủ bằng khóa chung, cần đăng nhập; lần đầu hỏi xác nhận; chỉ chạy khi bấm (riêng lấy mốc tự chạy sau khi bấm "Tạo âm" / "Tải âm lên"); hủy được; lỗi thì không mất nội dung đang có. Mô hình viết chữ, tạo ảnh là cấu hình máy chủ (mô hình viết bài đọc đổi được ở Cài đặt › Soạn bài đọc, bản 3.10).

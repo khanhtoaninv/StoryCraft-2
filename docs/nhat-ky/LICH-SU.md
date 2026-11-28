@@ -2,11 +2,25 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.11: ảnh trong bài đọc, in / PDF (phiên 52, 28/11/2026; chỉ tài liệu)
+
+Người dùng: "hãy tự quyết các đề xuất" (7 điểm mục 0 của `KE-HOACH-READING-ANH-IN.md`). Ghi `SPEC.md` bản 3.11 (§11.7), tiêu chí ở `KE-HOACH-DUNG.md`, sửa hai đề xuất. Chưa code.
+
+**Tự quyết** (người dùng giao quyết; xem lại khi duyệt mốc):
+1. Chỉ in bản đã lưu, bỏ dòng báo câu Nháp. Lý do: bản đã lưu không còn cờ Nháp.
+2. "In / PDF" ở thanh nút dưới, cạnh "Xem khi dạy". Lý do: màn sửa không có nút ở thanh trên.
+3. Nháy đúp không tự phóng, hiện gợi ý. Lý do: không đổi ảnh khi người dùng chưa làm gì.
+4. Alt+↑ / Alt+↓ chuyển ảnh. Lý do: giữ cách làm bằng bàn phím khi bỏ danh sách ảnh.
+5. Kéo cạnh: rộng : cao 1 : 4 đến 4 : 1. Lý do: tránh khung thành một vạch.
+6. "Chọn nhiều" in "Choose all correct answers." Lý do: bản giấy không có chỗ khác để báo.
+7. Cỡ chữ in 12 / 14 / 16 pt, lề 14 / 16 mm. Lý do: đọc được trên giấy, theo tỷ lệ bản phác.
+
 ## Kế hoạch code ảnh, in / PDF bài đọc (phiên 52, 28/11/2026; chỉ tài liệu)
 
 Người dùng yêu cầu lên kế hoạch code đúng, đủ, chính xác. Viết `docs/KE-HOACH-READING-ANH-IN.md` (dữ liệu Reading bản 2 → 3, năm đợt, kiểm), đối chiếu mã `0.12.80`; 7 điểm cần duyệt ở mục 0, trong đó quy tắc "câu Nháp không in" không xảy ra được với bản đã lưu. Chờ duyệt; chưa ghi `SPEC.md`, chưa code.
 
 - 28/11/2026 (phiên 52): kế hoạch code ảnh, in / PDF bài đọc, chờ duyệt.
+- 28/11/2026 (phiên 52): đặc tả bản 3.11, tự quyết 7 điểm.
 
 ## In, tải PDF bài đọc: đã chốt (phiên 52, 28/11/2026; chỉ tài liệu)
 

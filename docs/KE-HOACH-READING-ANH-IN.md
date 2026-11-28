@@ -1,10 +1,12 @@
 # Kế hoạch code: ảnh trong bài đọc; in, tải PDF
 
-**Trạng thái:** lập ngày 28/11/2026, **chờ duyệt**. Chưa ghi `SPEC.md`, chưa code. Gốc: `DE-XUAT-READING-ANH.md`, `DE-XUAT-READING-IN.md` (đối chiếu mã `0.12.80`). Không gồm chấm điểm bài đọc (chưa duyệt).
+**Trạng thái:** lập và chốt ngày 28/11/2026, đã ghi `SPEC.md` bản 3.11, **chờ lệnh "code"**. Gốc: `DE-XUAT-READING-ANH.md`, `DE-XUAT-READING-IN.md` (đối chiếu mã `0.12.80`). Không gồm chấm điểm bài đọc (chưa duyệt).
 
-## 0. Điểm cần duyệt trước khi code
+## 0. Bảy điểm đã chốt
 
-| # | Vấn đề | Đề nghị |
+Người dùng giao quyết ("hãy tự quyết các đề xuất"); chọn đúng đề nghị ở cả 7 điểm.
+
+| # | Vấn đề | Quyết định |
 |---|---|---|
 | 1 | Đề xuất in viết "câu Nháp không in, báo số câu", nhưng bài **đã lưu không còn câu Nháp** (`readingData` bỏ cờ nháp khi Lưu) | Chỉ in bản đã lưu: còn thay đổi chưa lưu thì nút mờ "Lưu trước để in" (như "Xem khi dạy"). **Bỏ dòng báo câu Nháp** |
 | 2 | Bản phác đặt "In / PDF" ở thanh trên; màn sửa thật chỉ có thanh nút dưới | Đặt cạnh "Xem khi dạy" |
@@ -93,7 +95,7 @@ Phần khó nhất: ô soạn là một vùng `contentEditable`, hiện coi **m�
 
 ## 7. Thứ tự, phiên bản
 
-0. Duyệt kế hoạch, điểm mục 0 → ghi `SPEC.md` bản 3.11 (§11.7: ảnh minh họa, bước 3, khi dạy, in / PDF) và `KE-HOACH-DUNG.md` (tiêu chí), sửa hai đề xuất theo điểm đã duyệt.
+0. Đã xong: `SPEC.md` bản 3.11 (§11.7), tiêu chí ở `KE-HOACH-DUNG.md`, hai đề xuất đã sửa theo mục 0.
 1. Đợt 1 → 2 → 3 → 4 → 5. Đợt 5 chỉ cần đợt 1, có thể làm sớm nếu cần in trước.
 2. Mỗi lệnh "code" tăng một số, từ `0.12.81`; gõ "code tất cả các đợt" thì một số. Xong thì dừng, build và lint, chưa chạy test.
 
