@@ -19,7 +19,7 @@
 - Cách chụp, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt. Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
 
 ## Việc khác còn lại
-- `0.12.76` sửa cửa sổ `node.exe`: chờ người dùng xác nhận.
+- `0.12.76`: người dùng xác nhận hết cửa sổ `node.exe` khi test.
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
 3. Chạy đủ bộ e2e vẫn đỏ vài chục ca mốc 12 do quá hạn (chạy lại thì đạt), chưa rõ vì sao; `m11-dang-nhap` "máy dùng chung" chập chờn.

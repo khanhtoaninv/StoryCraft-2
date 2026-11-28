@@ -5,7 +5,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 ## Test mức 1 của 0.12.76 (phiên 52, 28/11/2026)
 
 - Đơn vị 854/854, máy chủ 169/169 (290 giây). Sau khi chạy không còn tiến trình `workerd` nào do test để lại.
-- Việc hết cửa sổ `node.exe` chờ người dùng xác nhận bằng mắt.
+- Người dùng xác nhận không còn thấy cửa sổ `node.exe`.
 
 ## Đợt 0.12.76: test máy chủ không bật cửa sổ trên Windows (phiên 52, 28/11/2026; lệnh "Code, sửa lỗi đó")
 
