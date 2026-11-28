@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.6 (27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.7 (28/11/2026: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -686,7 +686,7 @@ Một bộ **token** (giá trị có tên) quyết định toàn bộ giao diệ
 - "Thiếu khóa thì lấy theme mặc định" và bộ màu "Mặc định" từ bản 2.4 nghĩa là Soft Mono.
 - Hiệu ứng tôn trọng `prefers-reduced-motion`, trừ khi người dùng chọn "Không giảm" ở tùy chọn **Giảm chuyển động** của app (mục 10.2).
 
-### 7.6 Theme chung của hệ thống (bản 3.4, thay "theme chung của trường"; chưa làm)
+### 7.6 Theme chung của hệ thống (bản 3.4, thay "theme chung của trường")
 - **Một theme cho toàn hệ thống** (không theo trường), **Admin** chọn ở **Cài đặt › Theme** (§15): theme, bộ màu hoặc màu tự chọn (§7.4), **cỡ chữ gốc** (§7.5) kèm gợi ý theo phòng học, chữ chiếu xa, nhập / xuất theme. Lưu thì hỏi xác nhận một lần; mọi bài, mọi tài nguyên **mở lần sau** theo theme mới, không hỏi từng bài. Mục đích: đổi theme theo sự kiện (Halloween, Tết…) thì cả hệ thống đổi cùng lúc.
 - **Áp cho mọi nội dung app tự vẽ:** bài làm từ app và mọi **khung tương tác** (khung trích một phần của app để trình bày tài nguyên, §11.7), kể cả xem trước, ảnh thu nhỏ, trình chiếu và tệp xuất. PDF đặt trong khung tương tác (làm sau): khung theo theme, trang PDF giữ nguyên. **Không áp** cho nội dung tự vẽ giao diện (Storyline, HTML, link và tệp mở ngoài khung). UI app và khung trình chiếu không đổi theo (§1.2).
 - Giáo viên, Học vụ, Vận hành **không chọn theme**; trình soạn không có menu Theme. Menu course giữ **"Chuẩn hóa chữ"** và **"Đưa cả course về theme"**.
@@ -726,7 +726,7 @@ Nguồn: `docs/RA-SOAT-CHU.md`, kế hoạch `docs/KE-HOACH-CHUAN-HOA-CHU.md`. M
 ### 8.1 Bố cục màn hình
 | Vùng | Nội dung |
 |---|---|
-| Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Tỉ lệ khung, Chuẩn hóa chữ, Đưa cả course về theme, Giảm chuyển động, Nhập / Xuất, Kho bài, Giáo trình). **Cửa sổ tối thiểu 1024 px rộng:** thanh trên không được tràn; hẹp thì rút gọn tên course trước, rồi rút gọn nhãn nút (Theme, Xem trước); nút menu course (biểu tượng ba gạch) và Hoàn thành luôn nằm trong màn hình, nút menu course có viền / nền đủ thấy rõ |
+| Thanh trên | Tên course, trạng thái lưu, Hoàn tác / Làm lại, Xem trước, Hoàn thành (Kho bài), menu course (Tỉ lệ khung, Chuẩn hóa chữ, Đưa cả course về theme, Giảm chuyển động, Nhập / Xuất, Kho bài, Giáo trình). **Cửa sổ tối thiểu 1024 px rộng:** thanh trên không được tràn; hẹp thì rút gọn tên course trước, rồi rút gọn nhãn nút (Xem trước); nút menu course (biểu tượng ba gạch) và Hoàn thành luôn nằm trong màn hình, nút menu course có viền / nền đủ thấy rõ |
 | Thanh bên trái | Hai nửa: Scene / Slide (trên); Layer và đối tượng của slide đang mở (dưới); kéo chia lại được, nhớ tỉ lệ |
 | Dưới màn thao tác | Thanh Trash nằm ngang (mục 8.8) |
 | Thanh công cụ | Các nhóm chèn và dàn trang (mục 8.3) |
@@ -876,7 +876,7 @@ Một ô tìm kiếm nổi giữa màn hình (như Ctrl K của Figma, VS Code):
 12. Màu loại đối tượng (chấm đầu Panel, cây Layer) là màu của UI app; không dùng màu làm tín hiệu duy nhất (kèm icon hoặc chữ).
 13. **Quick menu** (§8.4.1) là thành phần UI của app: dùng token UI, vùng bấm ≥ 24 px, tiêu điểm bàn phím rõ, đóng bằng Esc.
 14. **Mục chưa làm (bản 3.1):** việc của các mốc sau gom về một mục **"Sắp có"** đóng sẵn ở cuối trang, ghi rõ mốc; không đặt giữa luồng, không có tab hay nút giả bấm không ra gì (duyệt 25/11/2026).
-15. **Không có ngăn trượt phải (bản 3.4; chưa làm):** mọi chỗ trước đây mở ngăn trượt từ mép phải (xem mục thư viện, gắn tag, set, tạo bài, "Dùng cho buổi", Trang buổi, hồ sơ giáo viên / học sinh, gán lớp, đổi trạng thái, dạy thay, các hộp chọn nội dung) và cột "Chi tiết" ở Tài khoản người dùng của Admin đều là **hộp ở giữa màn hình**: lớp mờ phía sau, đầu và chân cố định, thân cuộn, đóng bằng nút đóng hoặc Esc. Áp cho toàn app. Chỗ nào trong đặc tả ghi "ngăn", "ngăn xem", "ngăn chọn" hiểu là hộp này. **Không đổi:** Panel bên phải của trình soạn (§8.5) và khung nổi khi dạy (§10.4).
+15. **Không có ngăn trượt phải (bản 3.4):** mọi chỗ trước đây mở ngăn trượt từ mép phải (xem mục thư viện, gắn tag, set, tạo bài, "Dùng cho buổi", Trang buổi, hồ sơ giáo viên / học sinh, gán lớp, đổi trạng thái, dạy thay, các hộp chọn nội dung) và cột "Chi tiết" ở Tài khoản người dùng của Admin đều là **hộp ở giữa màn hình**: lớp mờ phía sau, đầu và chân cố định, thân cuộn, đóng bằng nút đóng hoặc Esc. Áp cho toàn app. Chỗ nào trong đặc tả ghi "ngăn", "ngăn xem", "ngăn chọn" hiểu là hộp này. **Không đổi:** Panel bên phải của trình soạn (§8.5) và khung nổi khi dạy (§10.4).
 
 ### 9.3 Bộ token UI (tối thiểu)
 `ui.bg`, `ui.surface`, `ui.surfaceAlt`, `ui.surfaceHover`, `ui.border`, `ui.borderStrong`, `ui.text`, `ui.textMuted`, `ui.primary`, `ui.onPrimary`, `ui.accent`, `ui.accentSoft`, `ui.onAccent` (chữ trên nền nhấn), `ui.danger`, `ui.dangerSoft`, `ui.onDanger` (chữ trên nút xóa), `ui.halo` (viền sáng quanh khung chọn), `ui.scrim` (lớp mờ sau hộp thoại), `ui.warning`, `ui.focus` (bằng `ui.accent`), `ui.selection`; `ui.space.1…6`; `ui.radius.xs/sm/md/lg/pill`; `ui.font`, `ui.size.xs/sm/md`; `ui.rowH` (32), `ui.ctlH` (28: nút và ô trong Panel và Quick menu; Panel giữ hàng 28 và rộng mặc định 320), `ui.gap` (8); `ui.shadow`, `ui.shadowPop`; `ui.kind.<loại>` (màu loại đối tượng); `ui.hotspotFill` (tấm Hotspot khi soạn). Mỗi token màu có giá trị sáng và tối; giá trị cụ thể ở skill `storycraft-soft-mono`.
@@ -997,19 +997,20 @@ Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong
 - Thẻ: ảnh theo loại, tên, người tạo và ngày, tag, khóa, "Dùng cho buổi", "Xem" (mở ngăn xem thử, tag, set), "⋯".
 - **Tag:** chủ mục (mục Hệ thống: Học vụ) đặt; gợi ý tag đã có; không phân biệt hoa thường; tối đa 10 tag, mỗi tag 30 ký tự; bấm tag là lọc, nhiều tag lọc đồng thời.
 - **Set:** một cha nhiều con (tối đa 30), mỗi con một cha, một cấp, cha và con cùng chủ; chỉ chủ mục cha sửa. Thẻ cha ghi "Set N", thẻ con ghi "Trong set". Set do Học vụ bật công khai hoặc khóa thì mọi mục con theo mục cha. "Dùng cho buổi" ở mục cha thêm cả set; chọn qua bộ chọn thì chỉ thêm đúng mục đã tick.
-- **Sửa (bản 3.4; chưa làm):** menu "⋯" của mọi mục **do tài khoản đó tạo** (mọi loại) có **"Sửa"**; mục Hệ thống thì Học vụ, Admin (§11.3). "Sửa" thay các mục "Sửa bài", "Ảnh, script, quiz…".
+- **Sửa (bản 3.4):** menu "⋯" của mọi mục **do tài khoản đó tạo** (mọi loại) có **"Sửa"**; mục Hệ thống thì Học vụ, Admin (§11.3). "Sửa" thay các mục "Sửa bài", "Ảnh, script, quiz…".
 
 | Loại | "Sửa" mở |
 |---|---|
 | Bài app | Trình soạn |
 | Audio | **Một màn sửa**: tên, tệp âm, ảnh, script, quiz; **một nút "Lưu"** (§11.7) |
-| Video (bản 3.6; chưa làm) | **Một màn sửa**: tên, tệp video, ảnh bìa, script, quiz; **một nút "Lưu"** (§11.7) |
+| Video (bản 3.6) | **Một màn sửa**: tên, tệp video, ảnh bìa, script, quiz; **một nút "Lưu"** (§11.7) |
 | PDF, Hình ảnh, HTML, Link | Màn sửa: tên, mô tả, tag, địa chỉ link (mục Link), **"Đổi tệp"** (mục có tệp); một nút "Lưu" |
 | Storyline | Màn sửa: tên, mô tả, tag; đổi gói theo §11.3 (chỉ mục Hệ thống tải lại thay thế) |
 
   - **Mục đang chia sẻ:** bấm "Sửa" thì hỏi **"Khóa lại để sửa?"** (kèm số lớp đang dùng, §11.3); đồng ý thì khóa và mở thẳng màn sửa. Lưu xong (bài app: rời trình soạn) thì hỏi **"Chia sẻ lại?"**.
   - **Mục đang chờ duyệt:** không sửa (rút lại trước). Mục mà người đó không được đổi khóa (theo giáo trình, set do Học vụ đặt) thì "Sửa" báo lý do, không tự khóa.
   - Mục bị từ chối: sửa được; chỉ hỏi chia sẻ lại khi nội dung đã đổi.
+  - **Thông tin mô tả (bản 3.7):** người quản mục sửa tên, địa chỉ link, mô tả, khối, chủ đề, thời lượng, tag ngay ở thẻ "Thông tin" của trang Chi tiết, không chờ duyệt.
 - **Xóa:** vào Thùng rác 30 ngày (bài app, tệp, link), hỏi kèm số buổi và set đang dùng. Mục đang nằm trong giáo trình thì giáo viên không xóa được.
 
 Tài nguyên giáo viên thêm vào một buổi lưu ở **Của tôi** (Riêng tư) rồi trỏ vào buổi. **Sản phẩm học sinh** (Canva, Google Slides, video thuyết trình, ảnh, tệp) gắn với học sinh trong một buổi (§16.1), không thuộc Thư viện.
@@ -1021,28 +1022,30 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 
 **Cơ chế chung**
 - Đưa một tệp lên là có ngay tài nguyên dạy học. Mỗi loại tệp có thể có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có. Mọi tài khoản tạo được mục loại đó đều tạo và sửa phần tương tác như nhau, bằng biểu mẫu, không mở trình soạn.
-- **Header của khung (bản 3.4; chưa làm):** mọi khung tương tác có **header** gồm **tên tài nguyên** (trái) và **các nút menu của khung** (phải), ngăn với nội dung bên dưới bằng **một đường kẻ ngang**. Không có dòng phụ dưới tên (không ghi loại, thời lượng).
+- **Header của khung (bản 3.4):** mọi khung tương tác có **header** gồm **tên tài nguyên** (trái) và **các nút menu của khung** (phải), ngăn với nội dung bên dưới bằng **một đường kẻ ngang**. Không có dòng phụ dưới tên (không ghi loại, thời lượng).
 - **Loại không đổi:** mục tạo từ Audio vẫn là Audio trong Thư viện. Phần tương tác lưu kèm mục thư viện; quyền sửa, chia sẻ, kiểm duyệt, Vô hiệu theo mục đó (§11.3, §11.6).
 - **Dựng bằng nền bài giảng:** từ dữ liệu của mục, app dựng một **course tạm trong bộ nhớ** (không lưu, không mở trình soạn) rồi chạy bằng trình phát bài giảng. Course tạm PHẢI hợp lệ với schema. Theme (§7.6), tô script, chấm Quiz Card, công cụ trình chiếu (§10.3), lớp trực tiếp và sự kiện học tập dùng chung. Nền thiếu gì thì thêm vào nền để bài app cũng dùng được, không vá riêng trong khung.
 - Các khung khai báo qua **sổ đăng ký theo loại** (thành phần được thêm, bố cục, lệnh menu). Audio làm đầu tiên, tiếp theo là Video (bản 3.6); Ảnh, PDF làm sau theo cùng cơ chế.
 
 **Audio: tạo và sửa**
-- **Màn sửa (bản 3.4; chưa làm):** một màn theo bản phác: Tên, tệp âm (kèm "Đổi tệp"), Ảnh, Script, Quiz; chân màn có "Xem khi dạy" và **một nút "Lưu"** cho mọi thay đổi (thay các nút lưu riêng; chưa bấm Lưu thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi). Mở từ "Sửa" ở Thư viện (§11.6) và ngay sau khi tải tệp âm mới. Mô tả vẫn sửa ở trang Chi tiết, tag ở "Gắn tag"; phần soạn ảnh, script, quiz chuyển từ trang Chi tiết sang màn này, trang Chi tiết có nút "Sửa".
+- **Màn sửa (bản 3.4):** một màn theo bản phác: Tên, tệp âm (kèm "Đổi tệp"), Ảnh, Script, Quiz; chân màn có "Xem khi dạy" và **một nút "Lưu"** cho mọi thay đổi (thay các nút lưu riêng; chưa bấm Lưu thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi). Mở từ "Sửa" ở Thư viện (§11.6) và ngay sau khi tải tệp âm mới. Mô tả vẫn sửa ở trang Chi tiết, tag ở "Gắn tag"; phần soạn ảnh, script, quiz chuyển từ trang Chi tiết sang màn này, trang Chi tiết có nút "Sửa".
 - Tải tệp âm lên thì có ngay Audio mặc định. **Ảnh, Script, Quiz đều tùy chọn và chỉ tải / tạo khi người dùng bấm**; app không tự gọi dịch vụ nào lúc tải lên. Không hỏi trước "mặc định hay tương tác", không chọn bố cục.
 - **Ảnh:** một ảnh đại diện cho bài nghe; gỡ được.
+- **Khung ảnh (bản 3.7):** chọn **Normal** hoặc **Fit ngang**. Fit ngang: khung rộng 908, cao tối đa 400, giống nhau ở mọi bố cục; màn sửa có khung xem trước đúng tỉ lệ trình chiếu, **kéo dời tâm** (dùng được phím mũi tên), **phóng 100–250 %**, "Đặt lại". Đổi ảnh thì giữ kiểu khung, tâm và độ phóng về mặc định. Khi dạy, **bấm ảnh** (cả hai kiểu) thì phóng to che cả header và thanh phát, âm chạy tiếp; ✕ hoặc Esc quay lại.
 - **Script** (dữ liệu, soạn và xóa theo §12.4), hai cách: **Tạo script tự động**; hoặc **Dán chữ có sẵn** rồi app canh thời gian theo âm (khớp chữ dán với từ dịch vụ trả về, giữ nguyên chữ dán). Dịch vụ được gọi **từ máy chủ bằng khóa OpenAI do Admin nhập** (§12.4; chủ sản phẩm trả phí, app không đặt giới hạn lượng dùng); khóa không gửi xuống trình duyệt. Giới hạn cỡ tệp của dịch vụ vẫn áp dụng và báo rõ.
-- **Quiz:** trắc nghiệm 4 đáp án, theo dạng dữ liệu Quiz Card (§5). **Dạng câu đặt một lần cho cả quiz (bản 3.6; chưa làm):** **Chọn một** (một đáp án đúng) hoặc **Chọn nhiều** (đúng khi chọn đủ và không thừa); gợi ý, tạo lại, thêm tay đều theo dạng đó. Đổi về "Chọn một" khi có câu nhiều đáp án đúng thì hỏi, giữ đáp án đúng đầu tiên. Mục đã lưu lẫn hai dạng, có ít nhất một câu "Chọn nhiều", thì cả quiz là "Chọn nhiều". Thêm tay, hoặc **Gợi ý câu hỏi từ script** (AI, gọi từ máy chủ, cùng khóa):
+- **Quiz:** trắc nghiệm 4 đáp án, theo dạng dữ liệu Quiz Card (§5). **Dạng câu đặt một lần cho cả quiz (bản 3.6):** **Chọn một** (một đáp án đúng) hoặc **Chọn nhiều** (đúng khi chọn đủ và không thừa); gợi ý, tạo lại, thêm tay đều theo dạng đó. Đổi về "Chọn một" khi có câu nhiều đáp án đúng thì hỏi, giữ đáp án đúng đầu tiên. Mục đã lưu lẫn hai dạng, có ít nhất một câu "Chọn nhiều", thì cả quiz là "Chọn nhiều". Thêm tay, hoặc **Gợi ý câu hỏi từ script** (AI, gọi từ máy chủ, cùng khóa):
   - chỉ chạy khi bấm; chưa có script thì nút mờ; chọn số câu (3 / 5 / 8, mặc định 5) và độ khó (Dễ / Vừa / Khó); hủy được khi đang tạo;
   - câu mới là **Nháp**, kèm câu trong script làm căn cứ; sửa, xóa (hỏi), tạo lại từng câu; tạo thêm thì nối vào sau, không ghi đè; câu trả về sai dạng (thiếu hoặc trùng đáp án) bị loại;
   - **bấm Lưu mới dùng khi dạy**; câu còn nháp không hiện trong khung dạy. Lỗi dịch vụ thì báo rõ, không mất câu đang có.
 - Xem trước dành cho học sinh không lộ đáp án.
+- **Ô chọn đáp án (bản 3.7):** trong khung Audio, vòng quanh chữ A–D là **ô tròn** (Chọn một) hoặc **ô vuông** (Chọn nhiều), đã chọn thì tô đặc.
 
 **Audio: khi dạy**
-- **Bố cục khung (bản 3.4; chưa làm):** theo bản phác, ba phần từ trên xuống: **header** (tên và menu, đường kẻ ngang) · **thân** (ảnh, script, quiz) · **hàng chân** (thanh phát, cụm tốc độ, chuyển trang khi có 2 trang).
+- **Bố cục khung (bản 3.4):** theo bản phác, ba phần từ trên xuống: **header** (tên và menu, đường kẻ ngang) · **thân** (ảnh, script, quiz) · **hàng chân** (thanh phát, cụm tốc độ, chuyển trang khi có 2 trang).
 - **Mặc định lúc mở:** chỉ thanh phát (kèm ảnh nếu có), bố cục Lần lượt, tốc độ Vừa, cỡ chữ 100 %. Mọi lựa chọn dưới đây do giáo viên đổi khi dạy, mở lại thì về mặc định.
 - **Menu khung** ở bên phải header, lệnh đăng ký được như Menu Task (§6.10); nút **nhỏ gọn, bo tròn dạng viên, chỉ có icon (bản 3.5; A− A A+ giữ ký hiệu chữ), cùng kiểu với thanh phát**; **tên chức năng hiện khi rê chuột** hoặc dùng bàn phím, màn cảm ứng thì **nhấn giữ** (nhấn giữ không chạy lệnh); lựa chọn cùng nhóm ghép liền thành cụm. Gồm: **Script** (hiện / ẩn), **Quiz** (hiện / ẩn), **bố cục** (Lần lượt / Chung màn), **câu hỏi** (Tất cả / Từng câu), **A− A A+** (cỡ chữ của script và quiz, 70–200 %, bước 10 %, A về 100 %), **Hiện đáp án**, **Làm lại**. Lệnh chưa dùng được (chưa có script, chưa có quiz) thì mờ.
 - **Lần lượt:** trang 1 ảnh và script (ảnh ở trên, thu nhỏ; script bên dưới chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa), trang 2 quiz. **Chung màn:** cột trái ảnh và script (xếp như trên), cột phải quiz. Thanh phát luôn hiện ở hàng chân. Màn hẹp thì Chung màn tự về Lần lượt. Không có ảnh thì chỉ có script; không đang hiện cả ảnh, script lẫn quiz thì thân hiện biểu tượng âm thanh.
-- **Thanh phát (bản 3.4; chưa làm):** viên bo tròn, **thấp** hơn bản `0.12.61`: phát / dừng, **nghe lại từ đầu**, thanh thời gian, thời gian đã phát / tổng. **Tổng thời lượng hiện ngay khi mở**, không đợi bấm phát.
+- **Thanh phát (bản 3.4):** viên bo tròn, **thấp** hơn bản `0.12.61`: phát / dừng, **nghe lại từ đầu**, thanh thời gian, thời gian đã phát / tổng. **Tổng thời lượng hiện ngay khi mở**, không đợi bấm phát.
 - **Tốc độ phát** là cụm riêng **bên ngoài thanh phát**, ba nút **chỉ có icon** (bản 3.5: rùa · người đi bộ · thỏ), tên **Chậm | Vừa | Nhanh** (0,8× · 1× · 1,2×) hiện như nút ở menu, giữ cao độ giọng. **Tô chữ PHẢI đúng theo tốc độ đang chọn:** vị trí tô lấy từ đồng hồ của chính tệp âm, không dùng đồng hồ riêng; đổi tốc độ giữa chừng không lệch.
 - **Chiều cao hàng chân (bản 3.5):** thanh phát, cụm tốc độ và nút chuyển trang cao bằng viên ở menu. Icon "nghe lại từ đầu" khác icon "Làm lại".
 - **Bề rộng (bản 3.5):** hai nửa ở Chung màn **bằng nhau**. Chỉ hiện một phần (script hoặc quiz, ở Lần lượt) thì khung **rộng đủ hai nửa** (bằng mép ngoài của Chung màn), chữ và câu hỏi nằm trong **cột giữa rộng bằng một nửa**.
@@ -1054,12 +1057,14 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Đã chốt khi triển khai (27/11/2026):** câu hỏi AI gợi ý theo ngôn ngữ của script; sinh câu hỏi chỉ dùng **OpenAI** (một mô hình chi phí vừa phải; bản 3.4 bỏ lựa chọn Claude, nhà cung cấp khác nghiên cứu sau); đổi tệp âm thì **bỏ cả ảnh, script và quiz** (hỏi trước); menu khung có thêm **Hiện đáp án**, **Làm lại**; lần đầu gửi nội dung ra dịch vụ ngoài thì hỏi xác nhận (mỗi tài khoản trên máy đó).
 - **Để sau:** tạo Audio từ chữ ngay ở Thư viện (thuộc một dạng tài nguyên khác).
 
-**Video (bản 3.6; mốc 12, chưa làm)**
+**Video (bản 3.6, sửa ở 3.7; mốc 12, code `0.12.68`–`0.12.75`)**
 Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả thắng khi lệch; riêng cách chấm quiz và "Đổi ảnh bìa" theo đặc tả).
 
 **Video: tạo và sửa**
 - Tải tệp video lên là có ngay Video, phát được. **Script, CC, Quiz tùy chọn, chỉ tạo khi bấm**; app không tự gọi dịch vụ. Loại giữ nguyên là Video. Quyền, chia sẻ, kiểm duyệt theo "Cơ chế chung". Mục Link không thuộc phần này.
-- **Một màn sửa, một nút "Lưu"** như Audio: Tên, tệp video, Ảnh bìa, Script, Quiz; chân màn có "Xem khi dạy". **"Đổi tệp"** thì bỏ ảnh bìa tải lên, script, CC, mốc và quiz (hỏi trước), ảnh bìa về khung hình đầu.
+- **Một màn sửa, một nút "Lưu"** như Audio: Tên, tệp video, Ảnh bìa, Script, Quiz; chân màn có "Xem khi dạy". Tải video lên thì mở thẳng màn sửa; mô tả, tag sửa ở trang Chi tiết như Audio. **"Đổi tệp"** thì bỏ ảnh bìa tải lên, script, CC, mốc và quiz (hỏi trước), ảnh bìa về khung hình đầu.
+- **Bố cục màn sửa (bản 3.7):** trên cùng là khung "Video, ảnh bìa". Dưới là hai khối: **trái** video với thanh thời gian, chọn kiểu quiz, hàng Số câu · Độ khó · Dạng · **Gen Quiz**, rồi câu hỏi; **phải** hai thẻ Script / Phụ đề CC, trình bày cùng một kiểu dòng. Màn hẹp xếp dọc. Khối video **đứng yên khi cuộn** nếu cửa sổ rộng ≥ 861 và cao ≥ 820 (khung hình cao tối đa 30 % cửa sổ); thấp hơn thì cuộn theo trang.
+- **Liên kết video ↔ script (bản 3.7):** video chạy thì dòng script đang đọc sáng và khung tự cuộn; chọn dòng thì video tới đầu dòng.
 - **Ảnh bìa:** hai cách: **khung hình đầu** của video (mặc định) hoặc **tải ảnh lên**.
 - **Script:** tạo, dán, soạn như Audio (§12.4). Hai thẻ: **Script (câu)** và **Phụ đề CC** (§12.4).
 - **Quiz:** trắc nghiệm 4 đáp án, theo dạng dữ liệu Quiz Card (§5). Mỗi video chọn **một kiểu**: **Quiz trên video** hoặc **Quiz riêng**. Đổi kiểu vẫn giữ mốc, câu hỏi, vị trí icon.
@@ -1067,11 +1072,11 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
 - **Gen Quiz:** như gợi ý câu hỏi của Audio (cần script; số câu, độ khó; hủy được; tạo lại từng câu; câu mới là Nháp; bấm Lưu mới dùng khi dạy). Ở Quiz trên video, câu mới gắn mốc ở **cuối câu script làm căn cứ** (đã có mốc cách dưới 1 giây thì dùng mốc đó).
 
 **Mốc của Video (Quiz trên video)**
-- Kéo thanh thời gian rồi bấm **Set Cue**; có −1s, +1s. Mốc đánh số 1, 2, 3 theo thời gian, kéo dời được. Set Cue cách mốc có sẵn dưới 1 giây thì chọn mốc đó.
-- Xóa mốc **chỉ bằng ✕ trên mốc** ở thanh thời gian (hỏi). Câu của mốc không mất, chuyển vào thẻ **"Chưa chọn mốc"** (viền cảnh báo) và không hiện khi dạy.
+- **Mốc nằm ở cuối câu (bản 3.7):** Set Cue, kéo mốc và Gen Quiz đều đặt mốc ở cuối câu script. Set Cue bấm trong 0,3 giây đầu của câu sau hoặc ở khoảng lặng thì lấy cuối câu vừa xong. Thẻ mốc có **"‹ Câu trước" / "Câu sau ›"**. Chưa có script có thời gian thì đặt mốc tự do, thẻ có −1s / +1s.
+- Mốc đánh số 1, 2, 3 theo thời gian, kéo dời được. Set Cue vào chỗ đã có mốc (cách dưới 1 giây) thì chọn mốc đó; kéo hoặc dời mốc không được tới chỗ đã có mốc khác.
+- Xóa mốc bằng **nút xóa ở đầu thẻ mốc** (hỏi). Câu của mốc không mất, chuyển vào thẻ **"Chưa chọn mốc"** (đặt cuối, viền cảnh báo) và không hiện khi dạy.
 - Câu hỏi gom theo **thẻ mốc** ("Mốc N · thời gian", các câu bên trong, nút "Thêm câu"). Số câu đánh từ 1 trong mỗi thẻ. Ô chọn mốc trong câu để chuyển mốc (đổi mốc thì icon của câu về vị trí mặc định).
-- **Liên kết hai chiều:** bấm mốc trên thanh thời gian thì cuộn tới thẻ; bấm vào thẻ thì video và thanh thời gian tới mốc. Mốc và thẻ đang chọn cùng viền xanh.
-- Màn rộng: video đứng yên bên trái, thẻ mốc cuộn bên phải; màn hẹp xếp dọc.
+- **Liên kết hai chiều Mốc ↔ Câu hỏi ↔ Script:** bấm mốc trên thanh thời gian thì cuộn tới thẻ; bấm tên thẻ hoặc nền thẻ thì video tới **đầu đoạn** của mốc (bấm ô nhập trong thẻ chỉ chọn mốc, không dời video). Ở thẻ Script, dòng **gom theo mốc**, dòng kết thúc câu có **"+ Mốc"** hoặc **"◆ Mốc N"**. Mốc, thẻ và nhóm dòng đang chọn được tô cùng nhau.
 - Mốc có từ 2 câu: trên video hiện icon số, **kéo icon** tới vị trí mong muốn (dùng được phím mũi tên).
 
 **Video: khi dạy**
@@ -1086,6 +1091,8 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
   - **Popup:** nền tối **60 %** phủ cả khung, không cộng dồn với lớp tối của màn icon. Đóng bằng ✕, Esc hoặc bấm vùng tối. Mốc nhiều câu có nút câu trước / sau.
   - Đóng popup **không tự chạy tiếp**: về màn icon (kể cả mốc 1 câu), bấm **"Tiếp tục"** để phát.
   - Tua qua mốc không bị chặn. Tắt "Dừng ở mốc" thì video chạy liền.
+  - **Hiện dần (bản 3.7):** lớp tối, icon số, nút "Tiếp tục" và popup sáng dần trong 1 giây; bật "Giảm chuyển động" thì hiện ngay.
+  - Số trên mốc đánh theo các mốc đang hiện. Popup rộng bằng một nửa của Chung màn. Bấm số mốc trên thanh phát vẫn mở mốc khi "Dừng ở mốc" tắt. Video đã hết thì "Tiếp tục" không phát lại từ đầu.
 - **Quiz riêng:**
   - Không tự dừng, không popup; tua tự do; mở Quiz lúc nào cũng được.
   - Menu: **Script, CC, Hiện chữ, Quiz, Lần lượt / Chung màn, Tất cả / Từng câu**, Hiện đáp án, Làm lại, A− A A+.
@@ -1117,7 +1124,7 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
 - Mọi thay đổi qua `edit` (hoàn tác được).
 
 ### 12.4 Script của Audio
-- **Khóa dịch vụ (bản 3.4; chưa làm):**
+- **Khóa dịch vụ (bản 3.4):**
   - **Một khóa OpenAI cho cả hệ thống**, Admin tự nhập ở **Cài đặt › API** (§15), dùng cho **tạo script (Whisper)**, **Tạo âm** và **sinh câu hỏi** (§11.7), ở cả trình soạn bài app lẫn tài nguyên tương tác.
   - Khóa mã hóa khi lưu ở máy chủ; sau khi lưu chỉ hiện 4 ký tự cuối; cho thay, gỡ (hỏi) và **"Thử khóa"**. Khóa không gửi xuống trình duyệt, không nằm trong course, tệp xuất hay nhật ký.
   - **Mọi lời gọi đi qua máy chủ.** Bỏ ô nhập địa chỉ / khóa của từng người ("Cài đặt app"); khóa cũ đã lưu trong trình duyệt được xóa.
@@ -1125,16 +1132,18 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
   - **"Dùng trên máy"** (không đăng nhập) **không có** tạo script tự động và Tạo âm; vẫn phát âm và script đã có, tải âm lên, gõ / dán script tay, đọc bằng giọng máy của trình duyệt (§12.1).
 - **Dữ liệu:** script thuộc tệp âm: `library["a_…"].script = { lines: [{ t0, t1, html }], words?: [{ w, t0, t1 }] }` (giây; `html` là văn bản có định dạng như Text). Dùng chung mọi nơi dùng tệp đó (nút loa của Hình / Text, Audio, layer Audio). Khóa tùy chọn, dữ liệu cũ vẫn hợp lệ nên `formatVersion` giữ 3 (làm ở 0.6.16).
 - **Soạn (Panel › Audio › Script):** nhập hoặc dán tay; **Tạo script** tự sinh; sửa chữ từng dòng; ngắt / gộp dòng; định dạng như trình soạn blog đơn giản (như Note, không chèn media); xóa script (hỏi). Nội dung các dòng nằm trong **một card có viền mờ**. Nút **Tạo script** đổi thành **Xóa script** khi đã có script (bấm thì hỏi rồi xóa hết, nút trở lại Tạo script). **Bỏ** nút "Gộp dòng n với dòng dưới" (biểu tượng link) cho đỡ rối; vẫn gộp bằng Backspace ở đầu dòng.
-- **Khi phát và khi soạn (bản 3.4, thêm; chưa làm hết).** Áp cho cả Audio tương tác (§11.7) và script trong bài soạn bằng app, ở khung Script nổi lẫn khối script đặt trên slide:
+- **Khi phát và khi soạn (bản 3.4, thêm).** Áp cho cả Audio tương tác (§11.7) và script trong bài soạn bằng app, ở khung Script nổi lẫn khối script đặt trên slide:
   - **Bấm một dòng** có thời gian thì phát từ dòng đó và **chạy tiếp** các dòng sau; đang dừng cũng phát. Dòng chưa có thời gian không bấm được.
   - **Mọi chỗ soạn script:** **Enter** ngắt dòng tại con trỏ; **Backspace** ở đầu dòng gộp với dòng trên. Ngắt thì thời gian chia theo mốc từng từ (không có thì theo độ dài chữ); gộp thì nối hai khoảng thời gian.
   - **Vị trí dòng đang phát:** luôn ở **vị trí thứ 2** của khung script (dòng vừa đọc nằm trên nó); riêng dòng đầu nằm trên cùng. Một dòng script xuống nhiều hàng vẫn tính là một dòng; tới cuối bài vẫn giữ vị trí này, phía dưới để trống. Người dùng cuộn tay thì tạm ngừng tự cuộn rồi tiếp tục.
   - **Che / hiện chữ:** khi soạn gõ `[chữ]` hoặc `[cụm nhiều từ]`. Khi hiển thị, phần trong ngoặc bị **che** (không hiện dấu ngoặc), ô che rộng **theo độ dài chữ**. Bài có ngoặc thì **mở lên là đang che**; một nút trên menu của khung mở tất cả / che lại, bài không có ngoặc thì nút mờ. **Bấm một ô che** chỉ mở ô đó, không nhảy âm. Mở lại khung thì che lại. Đọc tới chữ đang che thì tô ô che, không lộ chữ. Dấu ngoặc không ảnh hưởng canh thời gian theo âm, không gửi sang dịch vụ AI hay giọng đọc. Ngoặc rỗng hoặc thiếu một nửa thì hiện như chữ thường.
 - **Khi dạy:** nút Script mở khung (mục 10.4); tô chữ theo thời gian **tô từng từ khi có `words`, kể cả dòng có Đậm / Nghiêng / Gạch chân** (so khớp theo văn bản thuần, tô chữ giữ nguyên định dạng; dòng lệch số từ thì dùng thời gian từng từ ước lượng theo độ dài chữ trong khoảng thời gian của dòng); không có `words` thì tô cả dòng. **Script nhập tay (chưa có thời gian) chỉ để hiển thị:** khi dạy hiện nội dung bình thường, không tô gì, không chạy theo âm. Dòng đang đọc rõ hơn; dòng đã qua và chưa tới mỏng và mờ hơn (mục 10.4).
 - **Task chung (bản 2.5):** "Nghe" từng câu dùng Script của Audio: dòng Script khớp câu trong bài khi trùng ≥ 60 % số từ thì tô câu đang đọc theo thời gian và tự cuộn; không có Script thì giọng máy đọc lần lượt các câu (tạm).
-- **Phụ đề CC của Video (bản 3.6; chưa làm):**
+- **Phụ đề CC của Video (bản 3.6):**
+  - **Script theo câu trọn (bản 3.7):** script tạo tự động của Video thì mỗi dòng một câu trọn (kết câu ở dấu `. ! ? …`, trừ chữ viết tắt như Mr., Dr., e.g.; không có dấu câu thì mỗi dòng là một câu). Chữ dán giữ cách xuống dòng của người dán. Script có dòng ngắt giữa câu thì có nút **"Ghép thành câu"** (câu hỏi giữ đúng dòng căn cứ). Dòng có định dạng hoặc ngoặc `[ ]` vắt qua dấu câu không bị tách.
   - Chữ lấy từ script (**một bản chữ**: sửa ở thẻ nào cũng đổi cả hai); **ngắt dòng riêng** với script. Mặc định mỗi cụm tối đa **5 chữ**, ưu tiên ngắt ở dấu câu.
   - **Enter** ngắt, **Backspace** nối. Ngắt câu ở thẻ Script thì CC ngắt theo; nối câu ở thẻ Script thì CC giữ chỗ ngắt cũ; thẻ CC không nối qua hai câu. Sửa chữ một câu chỉ chia lại CC của câu đó.
+  - Sửa chữ ở thẻ CC thì giữ chỗ ngắt, câu về chữ thường (mất đậm / nghiêng nếu có).
   - Hiển thị trên video: chữ trắng, viền đen, bóng đen, **nền vàng sau chữ đang đọc** (token theme `caption.*`, §7.2); chữ trong `[ ]` cũng bị che; ẩn khi đang dừng ở mốc.
   - CC cần script **có thời gian**; chưa có thì nút CC mờ.
 - **Tự sinh (dịch vụ chuyển giọng nói thành chữ, nhà cung cấp đám mây):**

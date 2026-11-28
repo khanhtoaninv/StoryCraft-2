@@ -96,6 +96,7 @@
 | Mẫu của công ty (bản 2) | `company_templates(id, kind, name, tags, version, data, updated_at)` | PK `id` | Mọi người dùng đã đăng nhập |
 | Game | `games(id, name, version, content_schema, runs_on)` | PK `id` | Mọi người dùng đã đăng nhập |
 | Nội dung game theo bài | `game_contents(id, game_id, course_origin, data, updated_by, updated_at)` | PK `id`; chỉ mục (`course_origin`, `game_id`) | Mọi người dùng đã đăng nhập; sửa: quản trị hệ thống + người được giao |
+| Trường đang dùng mục (bản đệm, `sys/0016`) | `school_refs(school_id, gen, refs, at)`: mỗi trường đang trỏ tới mục, giáo trình nào; chỉ chứa mã; hạn 24 giờ, xóa được rồi đọc lại | PK `school_id` | Hệ thống (không ai xem) |
 
 ### 4.2 Kho SQLite của trường (DO `SchoolDb`; tên cũ D1 `sch_<trường>`)
 

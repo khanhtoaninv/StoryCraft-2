@@ -1,7 +1,7 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.7** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
 - **Phiên bản app:** `0.12.76` (phiên 52, 28/11/2026; chỉ sửa mã test), **mức 1:** 854/854, 169/169. Mức 2 ở `0.12.75`: trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.76`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **Video:** `0.12.74` đã code màn sửa hai khối, mốc ở cuối câu, hiệu ứng 1 giây (`LICH-SU.md` "Đợt 0.12.74"); `0.12.75` sửa khối video che nút → xem màn thật, duyệt, sửa SPEC §11.7 / §12.4. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
+- **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -27,9 +27,7 @@
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- `0.12.75`: 1 tự quyết. `0.12.74`: 5 tự quyết, đề nghị sửa §11.7, §12.4. `0.12.70`–`0.12.72`: tự quyết Video.
-- `0.12.67`: 5 tự quyết, đề nghị sửa §11.7. `0.12.66`: 3 tự quyết, đề nghị sửa `KIEN-TRUC.md`.
-- `0.12.65`: 3 tự quyết, đề nghị sửa §11.7. `0.12.64`: 2 tự quyết.
+- Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
 - `0.12.63`: 1 tự quyết.
 - Tự quyết `0.12.62` (8) và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.62").
 - Tự quyết `0.12.60`; tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
@@ -54,5 +52,5 @@
 
 ## Git
 - Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
-- Phiên 52: đã gộp tới `0.12.74` vào `main` cục bộ. `0.12.75`, `0.12.76` chưa gộp. Chưa đẩy.
+- Phiên 52: đã gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Mức 3 chưa chạy cho `0.12.74`–`0.12.76`.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
