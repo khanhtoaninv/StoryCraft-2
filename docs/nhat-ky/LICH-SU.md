@@ -2,6 +2,38 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.83: chấm bài đọc, Dạng bài, đợt 1–4 (phiên 52, 28/11/2026; SPEC 3.12, 3.13; chưa chạy test)
+
+**Đã code** (người dùng "code tất cả các đợt đi"; `KE-HOACH-DUNG.md`):
+1. Cài đặt › Dạng bài (chỉ Admin): bốn mục, thẻ mở / thu gọn, "Tiêu chí mặc định" theo mục, "Bản cũ", bản lưu cũ lấy mặc định ở mục chưa có; Gen Quiz, tạo lại câu theo cách viết câu hỏi và thể loại. Thẻ Cài đặt: Theme, Dịch vụ AI, Dạng bài.
+2. Chấm bài: máy chủ gọi AI, tính điểm, gán nhãn, lưu ở cột `library_items.reading_grade` (di chuyển `sys/0017_cham_bai`); nhân bản giữ kết quả. Màn 1 thêm "Bài cần có", "Từ / cấu trúc cần học", "Soạn và chấm bài"; màn 2 mới (Cách soạn, Xem đánh dấu / Sửa chữ, thẻ Đánh giá / Tư liệu), "Chấm bài", "Điểm cũ", "Chấm theo tiêu chí cũ", "Xem tiêu chí".
+3. Ô đánh giá ở trang mục; Kiểm duyệt "Bài trình duyệt" thành bảng có hai cột mới và khung bên phải; nhắc khi trình duyệt; "Viết lại" và màn so hai bản.
+4. "Thử": soạn, chấm, tạo câu hỏi; bản đang dùng cạnh bản đang sửa.
+- Phần tương tác Reading thêm `genre`, `focus`, `targets` (không đổi `formatVersion` course).
+- Bỏ `ReadingCriteriaSettings.tsx` (thay bằng `DangBaiSettings.tsx`).
+- Đã chạy typecheck, lint, build: đạt. **Chưa chạy test.** Kiểm mới viết, chưa chạy: `src/core/readingGrade.test.ts`, một ca trong `server/test/m12-reading.test.ts`; chưa viết kiểm trình duyệt cho đợt 1–4.
+
+**Đặc tả đã đọc:** §11.3 (Trình duyệt, Kiểm duyệt), §11.7 toàn bộ Reading (gồm chấm bài, Dạng bài, tiêu chí soạn, tiêu chí chấm và câu hỏi); `DE-XUAT-READING-CHAM-BAI.md`.
+
+**Đối chiếu bản phác** (`Soan`, `Main`, `SoSanh`, `Duyet`, `CaiDat`, 1440 × 900, AI giả, cổng 5273 / 8987). **Còn khác, chờ duyệt:**
+1. Cài đặt vẫn nằm trong khung trang tài khoản (thanh trên, thanh bên, đường dẫn); bản phác vẽ header riêng.
+2. Kiểm duyệt: giữ khung Thư viện (tab, ô tìm, chip loại, lọc tác giả) và nút Duyệt / Xem / Trả lại trên từng hàng; "Tài nguyên mới", "Bị từ chối" và ngăn xem chưa có cột mới (ngăn xem hiện bảng điểm).
+3. Thẻ tiêu chí thêm ô "Tên", ô "Ẩn"; dưới màn có "Phần khóa" (đặc tả).
+4. Bảng điểm thêm hàng "Cần kiểm tra (n)", "Xem tiêu chí" (đặc tả).
+5. Màn 1 khi bấm "Soạn lại từ đầu" có thêm liên kết "Về bản xem trước" / "Về bài đọc".
+
+## Tự quyết (đợt 0.12.83)
+1. Một bản tiêu chí chung cho bốn mục, một danh sách 20 bản; "Lưu" ghi mọi mục đang sửa.
+2. Ngưỡng nhãn và "Cần xem trước" xét các tiêu chí chính (tiêu chí 4 là trung bình), không xét riêng 4a, 4b, 4c. Bảng điểm không hiện dòng gộp của tiêu chí 4 (theo bản phác).
+3. Tiêu chí 1 dùng kết quả soát: máy chủ tự dò số, tên riêng; từ trình duyệt chỉ nhận số câu và loại cảnh báo.
+4. 4c: AI nêu chữ trong câu, mã kiểm chữ đó có trong câu (dùng được cho cả cấu trúc ngữ pháp).
+5. Chấm bản chưa lưu: máy chủ giữ tối đa 4 kết quả chờ, lưu đúng bản đó thì thành kết quả của mục.
+6. "Sửa chữ" của bài đã dùng chuyển sang bước 3.
+7. Bài đã dùng lưu thêm "Trọng tâm" để thanh "Cách soạn" hiện lại.
+8. "Chấm lại" ở màn soạn chạy ngay theo thanh "Cách soạn"; ở trang mục, Kiểm duyệt thì hỏi lại cấp, thể loại.
+
+- 28/11/2026 (phiên 52) · `0.12.83`: chấm bài đọc, Dạng bài, đợt 1–4; typecheck, lint, build đạt; chưa chạy test.
+
 ## Đợt 0.12.82: Reading giao diện theo bản phác, đợt 0 (phiên 53, 28/11/2026; SPEC 3.13; test mức 2 đạt)
 
 **Đã code** (`KE-HOACH-DUNG.md`, đợt 0):

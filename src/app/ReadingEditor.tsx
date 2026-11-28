@@ -109,7 +109,14 @@ export function ReadingEditor({
       {/* Đang lưu thì khóa phần nhập. */}
       <fieldset className="rd-lock" disabled={locked} data-testid="edit-fields">
         <div className="rd-body" data-testid="reading-editor">
-          {at === 0 && <ReadingSourceStep {...shared} preview={preview} setPreview={setPreview} />}
+          {at === 0 && (
+            <ReadingSourceStep
+              {...shared}
+              preview={preview}
+              setPreview={setPreview}
+              goText={() => setStep(2)}
+            />
+          )}
           {at === 1 && (
             <div className="rd-block rd-block--main aud-editor">
               <ReadingAudioStep {...shared} />

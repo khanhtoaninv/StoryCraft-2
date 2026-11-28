@@ -13,7 +13,7 @@ import {
 import { stripMarks } from '../../../src/core/scriptMask';
 import { STT_MAX_BYTES } from '../../../src/core/stt';
 import { readVideo } from '../../../src/core/videoKit';
-import { readReading } from '../../../src/core/readingKit';
+import { readReading, type ReadingData } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
 import { askQuiz, transcribeBytes } from './aiService';
 import type { Ctx, Handler } from './api';
@@ -21,6 +21,7 @@ import { fail, str } from './http';
 import { checkedInteractive, editable, itemOf, notWaiting, sys, type ItemRow } from './library';
 import { readFile } from './libItems';
 import { owns } from './libShare';
+import { adoptGrade } from './readingGrades';
 import { savedKey } from './settings';
 
 interface FileInfo {
@@ -127,6 +128,7 @@ export const AUDIO_H: Record<string, Handler> = {
       'UPDATE library_items SET interactive = ?, content_mark = ?, updated_at = ? WHERE id = ?',
       [JSON.stringify(data), `m_${randomHex(8)}`, Date.now(), row.id],
     );
+    if (row.kind === 'reading') await adoptGrade(c, row, data as ReadingData);
     return { ok: true };
   },
 

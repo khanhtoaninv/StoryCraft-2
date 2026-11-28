@@ -10,14 +10,27 @@ import {
   readCompose,
   readReview,
   reviewPrompt,
+  SECTION_NAME,
+  SECTIONS,
   TRY_MAX,
   VERSIONS_MAX,
+  withDefault,
   type ComposeAsk,
   type ComposeLevel,
   type Criteria,
+  type Section,
   type SourceText,
 } from '../../../src/core/readingCompose';
-import { MATERIAL_TOTAL, MATERIALS_MAX, stripReading } from '../../../src/core/readingKit';
+import { readQuiz, readingQuizPrompt } from '../../../src/core/readingAi';
+import { gradePrompt, readGrade, targetList } from '../../../src/core/readingGrade';
+import {
+  keyOf,
+  MATERIAL_TOTAL,
+  MATERIALS_MAX,
+  sentencesOf,
+  stripReading,
+  textToBlocks,
+} from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
 import { askJson, textModel } from './aiService';
 import type { Ctx, Handler, V1Env } from './api';
@@ -34,8 +47,18 @@ interface Version {
   criteria: Criteria | null;
 }
 
+/** Bản lưu từ trước chưa có mục mới thì mục đó lấy mặc định. */
+function filled(c: Criteria | null): Criteria | null {
+  if (!c) return null;
+  const r = checkCriteria(c);
+  return r.ok ? r.value : DEFAULT_CRITERIA;
+}
+
 const versionsOf = async (env: V1Env) =>
-  (await readSetting<{ versions: Version[] }>(env, KEY))?.value.versions ?? [];
+  ((await readSetting<{ versions: Version[] }>(env, KEY))?.value.versions ?? []).map((v) => ({
+    ...v,
+    criteria: filled(v.criteria),
+  }));
 
 /** Bản đang dùng. */
 export const criteriaOf = async (env: V1Env): Promise<Criteria> =>
@@ -71,6 +94,7 @@ export function composeAsk(body: Record<string, unknown>, c: Criteria): ComposeA
     focus: str(body.focus, FOCUS_MAX)
       .replace(/[\r\n]+/g, ' ')
       .trim(),
+    targets: targetList(body.targets),
   };
 }
 
@@ -82,29 +106,42 @@ function checked(v: unknown): Criteria {
 
 async function state(c: Ctx) {
   const versions = await versionsOf(c.env);
+  const criteria = versions[0]?.criteria ?? DEFAULT_CRITERIA;
   return {
-    criteria: versions[0]?.criteria ?? DEFAULT_CRITERIA,
-    isDefault: !versions[0]?.criteria,
+    criteria,
+    isDefault: JSON.stringify(criteria) === JSON.stringify(checked(DEFAULT_CRITERIA)),
     versions,
     serverModel: textModel(c),
   };
 }
 
 export const CRITERIA_H: Record<string, Handler> = {
-  /** Giáo viên: tên thể loại đang hiện và bảng độ dài theo cấp. */
+  /** Giáo viên, người duyệt: thể loại đang hiện, độ dài theo cấp, tiêu chí chấm (chỉ xem). */
   async readingCriteria(c) {
     const now = await criteriaOf(c.env);
     return {
-      genres: now.genres.filter((g) => !g.hidden).map(({ id, name }) => ({ id, name })),
+      genres: now.genres
+        .filter((g) => !g.hidden)
+        .map(({ id, name, elements }) => ({ id, name, elements })),
       levels: now.levels,
+      score: now.score,
     };
   },
 
   sysReadingGet: (c) => state(c),
 
-  /** Lưu bản mới; `criteria: null` là "Về mặc định". */
+  /**
+   * Lưu bản mới. `section`: "Tiêu chí mặc định" của một mục (đưa riêng mục đó về mặc định, giữ các mục khác);
+   * `criteria: null`: mọi mục về mặc định.
+   */
   async sysReadingPut(c) {
-    const next = c.body.criteria === null ? null : checked(c.body.criteria);
+    const section = str(c.body.section, 20) as Section | '';
+    if (section && !SECTIONS.includes(section)) throw fail(400, 'section', 'Mục không có.');
+    const next = section
+      ? checked(withDefault(await criteriaOf(c.env), section))
+      : c.body.criteria === null
+        ? null
+        : checked(c.body.criteria);
     const old = await versionsOf(c.env);
     const version: Version = {
       id: `rc_${randomHex(6)}`,
@@ -113,24 +150,71 @@ export const CRITERIA_H: Record<string, Handler> = {
       criteria: next,
     };
     await writeSetting(c, KEY, { versions: [version, ...old].slice(0, VERSIONS_MAX) });
-    await sysLog(c, next ? 'settings.reading.save' : 'settings.reading.default', {
+    await sysLog(c, next && !section ? 'settings.reading.save' : 'settings.reading.default', {
       kind: 'setting',
-      id: 'Soạn bài đọc',
+      id: section ? `Dạng bài: ${SECTION_NAME[section]}` : 'Dạng bài: Reading',
     });
     return state(c);
   },
 
-  /** "Thử": soạn và soát tư liệu mẫu bằng bản gửi lên (`null`: bản đang dùng). Không lưu vào bài nào. */
+  /**
+   * "Thử" bằng bản gửi lên (`null`: bản đang dùng), không lưu vào bài nào. `what`: `compose` soạn và soát tư liệu
+   * mẫu; `grade` chấm bài mẫu; `quiz` tạo câu hỏi cho bài mẫu.
+   */
   async sysReadingTry(c) {
     const criteria = c.body.criteria ? checked(c.body.criteria) : await criteriaOf(c.env);
+    const what = str(c.body.what, 10) || 'compose';
+    if (!['compose', 'grade', 'quiz'].includes(what)) throw fail(400, 'what', 'Cách thử không có.');
     const text = str(c.body.text, TRY_MAX + 1).trim();
-    if (text.length > TRY_MAX) throw fail(413, 'size', `Tư liệu thử tối đa ${TRY_MAX} ký tự.`);
+    if (text.length > TRY_MAX) throw fail(413, 'size', `Bài mẫu tối đa ${TRY_MAX} ký tự.`);
+    const empty = () => fail(502, 'service', 'Dịch vụ không trả về nội dung dùng được. Thử lại.');
     const ask = composeAsk({ ...c.body, sources: [{ name: 'Mẫu', text }] }, criteria);
+    const genre = criteria.genres.find((g) => g.id === ask.genre)!;
+    if (what === 'grade') {
+      const material = str(c.body.material, TRY_MAX).trim();
+      const gradeAsk = {
+        blocks: textToBlocks(text),
+        level: ask.level,
+        genre: ask.genre,
+        targets: ask.targets ?? [],
+        sources: material ? [{ name: 'Tư liệu mẫu', text: material }] : [],
+        warnings: [],
+      };
+      const grade = readGrade(
+        await askJson(c, gradePrompt(gradeAsk, criteria)),
+        gradeAsk,
+        criteria,
+        { at: Date.now(), by: c.user!.name },
+      );
+      if (!grade) throw empty();
+      return { grade };
+    }
+    if (what === 'quiz') {
+      const sentences = sentencesOf(textToBlocks(text)).map((s) => s.text);
+      const count = [3, 5, 8].includes(Number(c.body.count)) ? Number(c.body.count) : 5;
+      const asked = str(c.body.difficulty, 10);
+      const prompt = readingQuizPrompt(sentences, {
+        count,
+        level: asked === 'easy' || asked === 'hard' ? asked : 'medium',
+        type: 'one',
+        avoid: [],
+        rules: criteria.question,
+        cefr: ask.level,
+        genre,
+      });
+      const questions = readQuiz(await askJson(c, prompt), {
+        keys: sentences.map(keyOf),
+        count,
+        type: 'one',
+        newId: () => `q_${randomHex(6)}`,
+      });
+      if (!questions.length) throw empty();
+      return { questions };
+    }
     const out = readCompose(await askJson(c, composePrompt(ask, criteria), criteria.model));
-    if (!out.text) throw fail(502, 'service', 'Dịch vụ không trả về nội dung dùng được. Thử lại.');
+    if (!out.text) throw empty();
     const rule = criteria.levels[COMPOSE_LEVELS.indexOf(ask.level)];
     const sentences = checkByCode(out.text, ask.sources, rule).sentences.map((s) => s.text);
-    const genre = criteria.genres.find((g) => g.id === ask.genre)!;
     const review = readReview(
       await askJson(c, reviewPrompt(ask.sources, sentences, genre, ask.focus)),
       sentences.length,

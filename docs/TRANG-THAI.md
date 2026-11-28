@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.13**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.82` (phiên 53, 28/11/2026), mức 2 đạt: đơn vị 906/906, máy chủ 174/174, trình duyệt 12/12. Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt, 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
+- **Phiên bản app:** `0.12.83` (phiên 52, 28/11/2026), chưa chạy test. `0.12.82` đạt mức 2 (906/906, 174/174, 12/12). Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt, 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.82`; chờ kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.83`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đợt 0 code ở `0.12.82`, đã gộp `main` cục bộ, chưa đẩy. Kế tiếp: duyệt 7 chỗ còn khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82"); rồi đợt 1–4 chờ lệnh "code". Chờ xác nhận: `LICH-SU.md` "Bản 3.13".
+- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đủ đợt 0–4 (`0.12.82`, `0.12.83`); chờ lệnh "chạy test" (chưa có kiểm trình duyệt cho đợt 1–4), xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài. Chờ xác nhận: "Bản 3.13".
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
 - **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79", "Đợt 0.12.80").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").

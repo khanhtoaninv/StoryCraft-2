@@ -43,6 +43,13 @@ const ANSWERS: Record<string, unknown> = {
   quiz: {
     questions: [{ question: 'About?', options: ['a', 'b', 'c', 'd'], answer: 0, evidence: [0] }],
   },
+  grade: {
+    criteria: ['c1', 'c2', 'c3'].map((id) => ({ id, score: 9, why: 'ok', quote: '', fix: '' })),
+    flags: [],
+    elements: [],
+    targets: [],
+    questions: [],
+  },
 };
 
 beforeAll(async () => {
@@ -252,6 +259,37 @@ describe('Reading ở máy chủ', () => {
     expect(tried.data.text).toContain('We grow beans.');
     expect((await put(null)).data).toMatchObject({ isDefault: true });
     expect((await admin.get('/sys/settings/reading')).data.versions).toHaveLength(2);
+  });
+
+  it('chấm bài: máy chủ lưu kết quả, trình duyệt không ghi được; bản chưa đổi không chấm lại', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const id = await reading(gv);
+    await save(gv, id, base());
+    const ask = { level: 'A2', genre: 'info', targets: [] };
+    const run = () => gv.post(`/lib/items/${id}/reading/grade`, ask);
+    const read = async () => (await gv.get(`/lib/items/${id}/reading/grade`)).data;
+    expect((await read()).current).toBeNull();
+    expect((await run()).data.grade.score).toBeGreaterThan(1);
+    expect((await run()).data.error).toBe('same');
+    // Dữ liệu gửi lên kèm điểm bị bỏ.
+    await save(gv, id, base({ grade: { score: 10 }, blocks: [{ runs: [{ t: 'New text.' }] }] }));
+    expect((await read()).current).toMatchObject({ oldText: true });
+    // Chấm bản đang soạn: chờ tới khi lưu đúng bản đó.
+    const blocks = [{ runs: [{ t: 'Draft text.' }] }];
+    await gv.post(`/lib/items/${id}/reading/grade`, { ...ask, blocks });
+    expect((await read()).pending).toHaveLength(1);
+    await save(gv, id, base({ blocks }));
+    expect((await read()).current).toMatchObject({ oldText: false });
+    // Nhân bản giữ kết quả; người trường khác không xem được.
+    const other = await login(srv, B.users.teacher);
+    expect((await other.get(`/lib/items/${id}/reading/grade`)).status).toBe(404);
+    // Viết lại cần tư liệu và kết quả chấm của bản đang có.
+    const rewrite = await gv.post(`/lib/items/${id}/reading/rewrite`, {
+      ...ask,
+      sources: [{ name: 'S', text: 'x' }],
+      blocks: [{ runs: [{ t: 'Not graded.' }] }],
+    });
+    expect(rewrite.data.error).toBe('nograde');
   });
 
   it('các đường AI trả kết quả xem trước, không tự lưu', async () => {

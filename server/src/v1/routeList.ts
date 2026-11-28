@@ -401,6 +401,9 @@ export const ROUTES: RouteDef[] = [
   d('libReadingPunctuate', 'POST', '/lib/items/:iid/reading/punctuate', 'lib', 'library.read'),
   d('libReadingCompose', 'POST', '/lib/items/:iid/reading/compose', 'lib', 'library.read'),
   d('libReadingCheck', 'POST', '/lib/items/:iid/reading/check', 'lib', 'library.read'),
+  d('libReadingGrades', 'GET', '/lib/items/:iid/reading/grade', 'lib', 'library.read'),
+  d('libReadingGrade', 'POST', '/lib/items/:iid/reading/grade', 'lib', 'library.read'),
+  d('libReadingRewrite', 'POST', '/lib/items/:iid/reading/rewrite', 'lib', 'library.read'),
   // Tên thể loại và bảng độ dài đang dùng (giáo viên xem, không sửa).
   d('readingCriteria', 'GET', '/lib/reading/criteria', 'lib', 'library.read'),
   d('libReadingVocab', 'POST', '/lib/items/:iid/reading/vocab', 'lib', 'library.read'),

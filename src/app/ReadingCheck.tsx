@@ -32,6 +32,7 @@ export function ReadingCheck({
   review,
   missing,
   names,
+  listOnly,
 }: {
   code: CodeCheck;
   /** null: chưa soát bằng AI hoặc bản đã sửa sau khi soát. */
@@ -40,6 +41,8 @@ export function ReadingCheck({
   missing: string[];
   /** Tên các nguồn đã dùng, theo số thứ tự. */
   names: string[];
+  /** Màn soạn: chỉ các danh sách; câu có cảnh báo tô ngay trong bản đọc. */
+  listOnly?: boolean;
 }) {
   return (
     <div className="rd-check" data-testid="reading-check">
@@ -56,10 +59,12 @@ export function ReadingCheck({
         tid="reading-check-off"
       />
       <p className="acc-muted">
-        Chữ tô vàng là số, tên riêng không thấy trong tư liệu. Cảnh báo chỉ để trợ giúp, giáo viên
-        là người duyệt.
+        {listOnly
+          ? 'Câu có cảnh báo được tô trong "Xem đánh dấu".'
+          : 'Chữ tô vàng là số, tên riêng không thấy trong tư liệu.'}{' '}
+        Cảnh báo chỉ để trợ giúp, giáo viên là người duyệt.
       </p>
-      <ol className="rd-check__text">
+      <ol className="rd-check__text" hidden={listOnly}>
         {code.sentences.map((s, i) => {
           const tokens = code.unknown.filter((u) => u.sentence === i).map((u) => u.token);
           const issues = review?.issues.filter((x) => x.sentence === i) ?? [];

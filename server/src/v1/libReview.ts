@@ -2,6 +2,7 @@
 // - Trình duyệt ở mục cha, cả set đi theo; mục ẩn ngay. Học vụ Duyệt (kèm Công khai ngay hay không) hoặc Trả lại.
 // - Kiểm duyệt phần 2 "Tài nguyên mới": mục của giáo viên, Vận hành chưa lướt (hoặc đã đổi nội dung); mặc định
 //   đạt, chỉ Từ chối khi có vấn đề. Mục của người kiêm Học vụ / Admin coi như đã chấp nhận.
+import { readReading } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
 import { can } from '../can';
 import type { Ctx, Handler } from './api';
@@ -27,6 +28,8 @@ import {
   withLinks,
   type Links,
 } from './libShare';
+import { readGrades, viewOf } from './readingGrades';
+import { criteriaOf } from './readingSettings';
 
 const now = () => Date.now();
 const me = (c: Ctx) => c.user!.id;
@@ -109,11 +112,27 @@ async function describe(c: Ctx, rows: ItemRow[]) {
     rows.map((r) => r.owner_id),
   );
   const all = await flags(c);
+  const criteria = rows.some((r) => r.kind === 'reading') ? await criteriaOf(c.env) : null;
+  /** Mục Reading: cấp, thể loại và kết quả chấm cho cột của trang Kiểm duyệt. */
+  const reading = (r: ItemRow) => {
+    if (r.kind !== 'reading' || !criteria) return {};
+    const data = readReading(r.interactive);
+    const grade = readGrades(r.reading_grade).current;
+    const genre = criteria.genres.find((g) => g.id === (data.genre ?? grade?.genre));
+    return {
+      reading: {
+        level: data.bodyLevel ?? grade?.level ?? null,
+        genre: genre?.name ?? grade?.genreName ?? null,
+        grade: grade ? viewOf(grade, criteria, data) : null,
+      },
+    };
+  };
   const list = rows.map((r) => ({
     ...itemMeta(r, names),
     url: r.kind === 'link' ? r.url : null,
     size: r.size,
     submittedAt: all.get(r.origin_id)?.submitted_at ?? null,
+    ...reading(r),
   }));
   return withLinks(c, rows, list);
 }

@@ -24,7 +24,9 @@ import {
 } from './LibCards';
 import { LibDrawer, LockButton } from './LibParts';
 import { LibStatusBadge, LibTabs } from './libTabs';
+import { ReviewGradeSide, ReviewTable } from './KiemDuyetTable';
 import { Empty } from './OpsKit';
+import { ReadingGradeBox, useSavedGrade } from './ReadingGradeBox';
 import { guard, resourceHash } from './resourceActions';
 import { reviewChanged } from './reviewCount';
 
@@ -60,7 +62,9 @@ const metaOf = (part: Part, x: Card) =>
   `${x.ownerName} · ${part === 'submitted' ? 'gửi ' : ''}${libDay(x.at)}`;
 
 function Queue({ me }: { me: Me }) {
-  const lib = libApi();
+  const lib = libApi()!;
+  /** Mục Reading đang mở khung đánh giá. */
+  const [graded, setGraded] = useState<string | null>(null);
   const [data, setData] = useState<ReviewQueue | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [part, setPart] = useState<Part>('submitted');
@@ -75,7 +79,7 @@ function Queue({ me }: { me: Me }) {
   const [rev, setRev] = useState(0);
 
   const load = useCallback(() => {
-    void lib?.reviewQueue().then(
+    void lib.reviewQueue().then(
       (d) => {
         setError(null);
         setData(d);
@@ -86,6 +90,10 @@ function Queue({ me }: { me: Me }) {
     );
   }, [lib]);
   useEffect(load, [load]);
+  const grading = useSavedGrade(lib, (id) => {
+    setGraded(id);
+    load();
+  });
 
   const all = (data?.[part] ?? []).map((x) => toCard(part, x));
   const match = matcher(q);
@@ -120,8 +128,6 @@ function Queue({ me }: { me: Me }) {
       }
       load();
     });
-
-  if (!lib) return null;
 
   const approve = (x: Card) =>
     decide(x.id, async () => {
@@ -267,6 +273,16 @@ function Queue({ me }: { me: Me }) {
     else go(resourceHash(id));
   };
   const current = PARTS.find((p) => p.id === part)!;
+  const rate = part === 'submitted' ? shown.find((x) => x.id === graded) : undefined;
+  const raw = (id: string) => data?.[part].find((x) => x.id === id);
+  const runGrade = (id: string) => {
+    const r = raw(id)?.reading;
+    grading.ask(id, {
+      level: r?.level ?? undefined,
+      genre: r?.grade?.genre,
+      targets: r?.grade?.targets,
+    });
+  };
 
   return (
     <Shell title="Thư viện">
@@ -365,8 +381,31 @@ function Queue({ me }: { me: Me }) {
         !error && <p className="acc-muted">Đang tải…</p>
       ) : (
         <section aria-label={current.label} data-testid={`review-${part}`}>
+          {grading.ui}
           {shown.length === 0 ? (
             <Empty title={all.length ? 'Không có mục nào khớp' : current.empty} />
+          ) : part === 'submitted' ? (
+            <div className="kd-two">
+              <ReviewTable
+                list={shown.slice(0, limit).flatMap((x) => raw(x.id) ?? [])}
+                open={rate?.id ?? null}
+                busy={grading.busy}
+                onGrade={(id) => setGraded((v) => (v === id ? null : id))}
+                onRun={(x) => runGrade(x.id)}
+                actions={(x) => cardActions(shown.find((c) => c.id === x.id)!)}
+              />
+              {rate && raw(rate.id)?.reading?.grade && (
+                <ReviewGradeSide
+                  title={rate.title}
+                  grade={raw(rate.id)!.reading!.grade!}
+                  onClose={() => setGraded(null)}
+                  onRead={() => setOpen(rate.id)}
+                  onBack={() => back(rate)}
+                  onApprove={() => approve(rate)}
+                  rerun={() => runGrade(rate.id)}
+                />
+              )}
+            </div>
           ) : (
             <div className={view === 'grid' ? 'acc-cards kho-grid' : 'lib-list'} data-view={view}>
               {shown.slice(0, limit).map((x) => (
@@ -416,6 +455,9 @@ function Queue({ me }: { me: Me }) {
                 {shown.indexOf(viewing) + 1} / {shown.length}
               </p>
               <LibStatusBadge item={viewing} />
+              {viewing.kind === 'reading' && (
+                <ReadingGradeBox lib={lib} id={viewing.id} canRun startOpen />
+              )}
             </>
           }
           footer={drawerActions(viewing)}

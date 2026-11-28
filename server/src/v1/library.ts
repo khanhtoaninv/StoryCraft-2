@@ -93,6 +93,8 @@ export interface ItemRow {
   content_mark?: string | null;
   /** Phần tương tác của mục Audio (SPEC §11.7), JSON. */
   interactive?: string | null;
+  /** Kết quả chấm bài đọc (`readingGrades.ts`), JSON. */
+  reading_grade?: string | null;
 }
 
 const MSG = {

@@ -23,6 +23,7 @@ import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
 import { editEntry, isDraft } from './editEntry';
 import { cloneCourse, editCourse, editItemInfo, guard, newRevision } from './resourceActions';
+import { ReadingGradeBox } from './ReadingGradeBox';
 import { ResourceInfoForm } from './ResourceInfo';
 import { ReviewPreview } from './ReviewPreview';
 import { UseForSession } from './UseForSession';
@@ -289,6 +290,16 @@ export function ResourceDetail({ id }: { id: string }) {
               )}
             </dl>
           </Card>
+          {item.kind === 'reading' && (
+            <Card title="Đánh giá" testId="res-grade">
+              <ReadingGradeBox
+                key={`${item.id}:${item.updatedAt}`}
+                lib={lib}
+                id={item.id}
+                canRun={(keeper || manager) && !(waiting && !manager)}
+              />
+            </Card>
+          )}
           <Card title="Đang dùng ở" testId="res-usage">
             <p className="acc-muted">
               Lesson và buổi chỉ trỏ tới mục này: sửa mục thì mọi nơi thấy bản mới.
