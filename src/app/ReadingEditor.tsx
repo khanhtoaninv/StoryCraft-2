@@ -1,12 +1,11 @@
 // Màn sửa Reading (SPEC §11.7): bốn thẻ bước "1 Bài đọc · 2 Âm · 3 Trình bày, từ mới · 4 Quiz". Mọi thay đổi nằm
 // trong bản nháp của màn sửa, một nút "Lưu" ghi tất cả; AI chỉ chạy khi bấm.
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { hasBody } from '../core/readingKit';
 import type { LibApi, ReadingView } from '../core/serverLib';
 import { TTS_DEFAULT_VOICE } from '../core/tts';
 import { useAccount } from './accountState';
 import { wantsSource } from './editEntry';
-import { Card } from './OpsKit';
 import { useService } from './partsEdit';
 import { ReadingAudioStep } from './ReadingAudioStep';
 import {
@@ -33,6 +32,9 @@ export function ReadingEditor({
   setDraft,
   locked,
   seal,
+  back,
+  title,
+  actions,
 }: {
   lib: LibApi;
   id: string;
@@ -41,6 +43,10 @@ export function ReadingEditor({
   setDraft: Dispatch<SetStateAction<ReadingDraft>>;
   locked: boolean;
   seal: () => void;
+  /** Header của khung soạn: nút về, tên bài sửa tại chỗ, các nút bên phải. */
+  back: ReactNode;
+  title: ReactNode;
+  actions: ReactNode;
 }) {
   const account = useAccount();
   const user = account.status === 'in' ? account.me.user.id : '';
@@ -72,32 +78,51 @@ export function ReadingEditor({
   };
   const at = body ? step : 0;
   return (
-    <Card title="Bài đọc, âm, từ mới, quiz" testId="reading-editor" className="aud-editor">
-      <nav className="rd-steps" aria-label="Các bước soạn">
-        {STEPS.map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            className="rd-step"
-            aria-current={at === i ? 'step' : undefined}
-            disabled={i > 0 && !body}
-            title={i > 0 && !body ? 'Cần có bài đọc' : undefined}
-            data-testid={`reading-step-${i + 1}`}
-            onClick={() => setStep(i)}
-          >
-            {name}
-          </button>
-        ))}
-      </nav>
+    <>
+      <header className="rd-head">
+        {back}
+        {title}
+        <nav className="rd-steps" aria-label="Các bước soạn">
+          {STEPS.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              className="rd-step"
+              aria-current={at === i ? 'step' : undefined}
+              disabled={locked || (i > 0 && !body)}
+              title={i > 0 && !body ? 'Cần có bài đọc' : undefined}
+              data-testid={`reading-step-${i + 1}`}
+              onClick={() => setStep(i)}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
+        <span className="aud-grow" />
+        {actions}
+      </header>
       {view.services && !ready && (
-        <p className="acc-muted" data-testid="reading-no-key">
+        <p className="rd-note acc-muted" data-testid="reading-no-key">
           Admin chưa nhập khóa dịch vụ nên chưa dùng được các nút tạo bằng AI.
         </p>
       )}
-      {at === 0 && <ReadingSourceStep {...shared} preview={preview} setPreview={setPreview} />}
-      {at === 1 && <ReadingAudioStep {...shared} />}
-      {at === 2 && <ReadingTextStep {...shared} />}
-      {at === 3 && <ReadingQuizStep {...shared} />}
-    </Card>
+      {/* Đang lưu thì khóa phần nhập. */}
+      <fieldset className="rd-lock" disabled={locked} data-testid="edit-fields">
+        <div className="rd-body" data-testid="reading-editor">
+          {at === 0 && <ReadingSourceStep {...shared} preview={preview} setPreview={setPreview} />}
+          {at === 1 && (
+            <div className="rd-block rd-block--main aud-editor">
+              <ReadingAudioStep {...shared} />
+            </div>
+          )}
+          {at === 2 && <ReadingTextStep {...shared} />}
+          {at === 3 && (
+            <div className="rd-block rd-block--main aud-editor">
+              <ReadingQuizStep {...shared} />
+            </div>
+          )}
+        </div>
+      </fieldset>
+    </>
   );
 }

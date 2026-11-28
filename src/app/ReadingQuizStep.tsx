@@ -115,7 +115,7 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
           />
           <button
             type="button"
-            className="ui-btn ui-btn--line"
+            className="ui-btn ui-btn--primary"
             disabled={!idle || !ready || !list.length}
             data-testid="reading-quiz-gen"
             onClick={() => void make()}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import {
   blockText,
   IMAGES_MAX,
+  TEXT_MAX,
   keyOf,
   movePictures,
   movePictureTo,
@@ -21,6 +22,7 @@ import {
   type Vocab,
 } from '../core/readingKit';
 import { newId } from '../core/ids';
+import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
 import { ACCEPT, kindOfFile } from './libUpload';
@@ -30,6 +32,7 @@ import { sizeOf } from './readingDom';
 import { ReadingImagePick } from './ReadingImagePick';
 import { ReadingImages, type NewPicture } from './ReadingImages';
 import { ReadingPictureEdit, type PictureActions } from './ReadingPictureEdit';
+import { ReadingPop } from './ReadingPop';
 import { ReadingRich } from './ReadingRich';
 import type { ReadingStep } from './readingDraft';
 
@@ -40,16 +43,19 @@ function Btn({
   run,
   off,
   tid,
+  kind = 'ui-btn--line rd-mini',
 }: {
   label: string;
   run: () => void;
   off: boolean;
   tid: string;
+  /** Lớp kiểu của nút. */
+  kind?: string;
 }) {
   return (
     <button
       type="button"
-      className="ui-btn ui-btn--line"
+      className={`ui-btn ${kind}`}
       disabled={off}
       data-testid={tid}
       onClick={run}
@@ -333,39 +339,128 @@ export function ReadingTextStep(p: ReadingStep) {
       setDraft((d) => ({ ...d, vocab: d.vocab.filter((x) => x.id !== v.id) }));
   };
 
+  /** "Âm từ", "Âm giải thích": mở khung nghe, tạo, tải, gỡ. */
   const sound = (v: Vocab, slot: 'wordAudio' | 'explainAudio', what: string) => {
     const f = v[slot];
     const text = slot === 'wordAudio' ? v.word : v.explain;
     return (
-      <p className="acc-row">
-        <span className="rd-slot">{what}</span>
-        {f && <audio className="rd-clip" controls preload="none" src={fileUrl(f)} />}
-        <Btn
-          label={'Gen âm'}
-          run={() => void speaking(v, slot)}
-          off={!idle || !ready || !text}
-          tid={`reading-${slot}-gen`}
-        />
-        <Btn
-          label={'Tải lên'}
-          run={() => void choose(v, slot)}
-          off={!idle}
-          tid={`reading-${slot}-upload`}
-        />
-        {f && (
-          <IconButton
-            icon="trash"
-            label={`Gỡ ${what.toLowerCase()} của "${v.word}"`}
-            onClick={() => void detach(v, slot, what.toLowerCase())}
-          />
+      <ReadingPop
+        name={`${what} của từ ${v.word}`}
+        face={
+          <>
+            {f && <Icon name="check" />}
+            {what}
+          </>
+        }
+        button={{
+          className: 'ui-btn ui-btn--line rd-mini',
+          title: f ? 'Đã có âm' : 'Chưa có âm',
+          'data-testid': `reading-${slot}`,
+        }}
+      >
+        {(close) => (
+          <>
+            {f && <audio className="rd-clip" controls preload="none" src={fileUrl(f)} />}
+            <Btn
+              label={'Gen âm'}
+              run={() => {
+                close();
+                void speaking(v, slot);
+              }}
+              off={!idle || !ready || !text}
+              tid={`reading-${slot}-gen`}
+            />
+            <Btn
+              label={'Tải lên'}
+              run={() => {
+                close();
+                void choose(v, slot);
+              }}
+              off={!idle}
+              tid={`reading-${slot}-upload`}
+            />
+            {f && (
+              <Btn
+                label="Gỡ âm…"
+                run={() => {
+                  close();
+                  void detach(v, slot, what.toLowerCase());
+                }}
+                off={!idle}
+                tid={`reading-${slot}-remove`}
+              />
+            )}
+          </>
         )}
-      </p>
+      </ReadingPop>
     );
   };
 
+  /** Ô ảnh vuông: bấm rồi Ctrl+V, hoặc chọn tệp, ảnh Thư viện, gỡ. */
+  const imageCell = (v: Vocab) => (
+    <div className="rd-vocab__pic" onPaste={(e) => pasteImage(v, e)}>
+      <ReadingPop
+        name={`Ảnh của từ ${v.word}`}
+        face={
+          v.image ? (
+            <img src={fileUrl(v.image)} alt={`Ảnh của từ ${v.word}`} />
+          ) : (
+            <span>
+              Ảnh
+              <br />
+              Ctrl+V
+            </span>
+          )
+        }
+        button={{
+          className: 'rd-vocab__cell',
+          'aria-label': `Ảnh của từ ${v.word}: bấm rồi dán Ctrl+V, hoặc chọn tệp`,
+          title: 'Bấm rồi Ctrl+V để dán ảnh',
+          'data-testid': 'reading-image-cell',
+        }}
+      >
+        {(close) => (
+          <>
+            <Btn
+              label={'Chọn tệp'}
+              run={() => {
+                close();
+                void choose(v, 'image');
+              }}
+              off={!idle}
+              tid="reading-image-upload"
+            />
+            <Btn
+              label={'Thư viện'}
+              run={() => {
+                close();
+                void replaceOk(v, 'image').then((ok) => ok && setPicking(v.id));
+              }}
+              off={!idle}
+              tid="reading-image-library"
+            />
+            {v.image && (
+              <Btn
+                label="Gỡ ảnh…"
+                run={() => {
+                  close();
+                  void detach(v, 'image', 'ảnh');
+                }}
+                off={!idle}
+                tid="reading-image-remove"
+              />
+            )}
+          </>
+        )}
+      </ReadingPop>
+    </div>
+  );
+
+  const length = draft.blocks.reduce((n, b) => n + blockText(b).length, 0);
+
   return (
-    <div className="rd-two">
-      <section className="rd-pane">
+    <>
+      <section className="rd-block rd-block--main rd-block--text" aria-label="Bài đọc">
         <ReadingRich
           blocks={draft.blocks}
           disabled={locked}
@@ -388,14 +483,6 @@ export function ReadingTextStep(p: ReadingStep) {
           }}
           onFiles={(files, after) => addFiles(after, files)}
         />
-        <p className="acc-muted">
-          Bôi chọn chữ rồi bấm nút; bấm lại để bỏ. Đã đánh {marks.length} từ mới.{' '}
-          {draft.blocks.reduce((n, b) => n + blockText(b).length, 0)} ký tự.{' '}
-          <span data-testid="reading-picture-count">
-            {draft.images.length} / {IMAGES_MAX} ảnh.
-          </span>{' '}
-          Dán hoặc kéo thả ảnh vào bài; bấm ảnh để chỉnh, nháy đúp để dời tâm.
-        </p>
         {inserting !== null && (
           <ReadingImages
             {...p}
@@ -405,14 +492,24 @@ export function ReadingTextStep(p: ReadingStep) {
             onClose={() => setInserting(null)}
           />
         )}
+        {length > TEXT_MAX && (
+          <p className="rd-hint aud-error" role="alert">
+            Bài dài {length} ký tự, tối đa {TEXT_MAX}.
+          </p>
+        )}
+        <p className="rd-hint">
+          Bấm ảnh: tay cầm góc giữ tỷ lệ, tay cầm cạnh đổi rộng hoặc cao. Nháy đúp: dời tâm. Kéo ảnh
+          lên, xuống: đổi chỗ giữa các đoạn. Delete hoặc ✕: xóa, có hỏi.
+        </p>
       </section>
-      <section className="rd-pane" aria-label="Bảng từ mới">
+      <aside className="rd-block rd-block--side rd-block--vocab" aria-label="Bảng từ mới">
         <p className="acc-row">
-          <b>Bảng từ mới</b>
-          <span className="acc-muted">{draft.vocab.length} từ · theo thứ tự trong bài</span>
+          <b className="rd-title">Bảng từ mới</b>
+          <span className="acc-muted">{draft.vocab.length} từ</span>
           <span className="aud-grow" />
           <Btn
             label={'Gen nội dung cả bảng'}
+            kind="ui-btn--primary"
             run={() => {
               if (!missing.length) return toast('Mọi ô phiên âm, giải thích đã có nội dung.');
               content(missing, false);
@@ -420,8 +517,12 @@ export function ReadingTextStep(p: ReadingStep) {
             off={!idle || !ready || !draft.vocab.length}
             tid="reading-vocab-all"
           />
-          {busy === 'vocab' && <Running tid="reading" text="Đang tạo…" onCancel={cancel} />}
         </p>
+        {busy === 'vocab' && (
+          <p className="acc-row">
+            <Running tid="reading" text="Đang tạo…" onCancel={cancel} />
+          </p>
+        )}
         <input
           ref={picker}
           type="file"
@@ -440,53 +541,11 @@ export function ReadingTextStep(p: ReadingStep) {
         <ol className="rd-vocab">
           {draft.vocab.map((v) => (
             <li key={v.id} data-testid="reading-vocab-row" data-busy={working === v.id && !idle}>
-              <div className="rd-vocab__pic">
-                <div
-                  className="rd-vocab__cell"
-                  tabIndex={0}
-                  role="group"
-                  aria-label={`Ô ảnh của từ ${v.word}: bấm rồi Ctrl+V để dán ảnh`}
-                  title="Bấm rồi Ctrl+V để dán ảnh"
-                  data-testid="reading-image-cell"
-                  onPaste={(e) => pasteImage(v, e)}
-                >
-                  {v.image ? (
-                    <img src={fileUrl(v.image)} alt={`Ảnh của từ ${v.word}`} />
-                  ) : (
-                    <span>Không có ảnh</span>
-                  )}
-                </div>
-                <Btn
-                  label={'Gen ảnh'}
-                  run={() => void drawing(v)}
-                  off={!idle || !ready || !v.word}
-                  tid="reading-image-gen"
-                />
-                <Btn
-                  label={'Tải ảnh'}
-                  run={() => void choose(v, 'image')}
-                  off={!idle}
-                  tid="reading-image-upload"
-                />
-                <Btn
-                  label={'Thư viện'}
-                  run={() => void replaceOk(v, 'image').then((ok) => ok && setPicking(v.id))}
-                  off={!idle}
-                  tid="reading-image-library"
-                />
-                {v.image && (
-                  <Btn
-                    label="Gỡ ảnh…"
-                    run={() => void detach(v, 'image', 'ảnh')}
-                    off={!idle}
-                    tid="reading-image-remove"
-                  />
-                )}
-              </div>
+              {imageCell(v)}
               <div className="rd-vocab__body">
                 <div className="rd-vocab__head">
                   <input
-                    className="ui-input"
+                    className="ui-input rd-vocab__word"
                     aria-label="Từ"
                     value={v.word}
                     maxLength={200}
@@ -504,8 +563,8 @@ export function ReadingTextStep(p: ReadingStep) {
                   />
                 </div>
                 <textarea
-                  className="ui-input"
-                  rows={2}
+                  className="ui-input rd-vocab__explain"
+                  rows={1}
                   aria-label={`Giải thích của ${v.word}`}
                   placeholder="Giải thích (tiếng Anh)"
                   value={v.explain}
@@ -513,34 +572,41 @@ export function ReadingTextStep(p: ReadingStep) {
                   data-testid="reading-explain"
                   onChange={(e) => patch(v.id, { explain: e.target.value })}
                 />
-                <p className="acc-row">
-                  {surface.has(v.mark) ? (
-                    <span className="acc-muted">Trong bài: {surface.get(v.mark)}</span>
-                  ) : (
+                {!surface.has(v.mark) ? (
+                  <p className="acc-row">
                     <span className="aud-error">Không còn trong bài</span>
-                  )}
-                  <span className="aud-grow" />
+                    <IconButton
+                      icon="trash"
+                      label={`Xóa từ "${v.word}"`}
+                      onClick={() => void remove(v)}
+                    />
+                  </p>
+                ) : (
+                  surface.get(v.mark) !== v.word && (
+                    <p className="acc-muted">Trong bài: {surface.get(v.mark)}</p>
+                  )
+                )}
+                <div className="rd-vocab__acts">
+                  {sound(v, 'wordAudio', 'Âm từ')}
+                  {sound(v, 'explainAudio', 'Âm giải thích')}
+                  <Btn
+                    label={'Gen ảnh'}
+                    run={() => void drawing(v)}
+                    off={!idle || !ready || !v.word}
+                    tid="reading-image-gen"
+                  />
                   <Btn
                     label={'Gen nội dung'}
                     run={() => void one(v)}
                     off={!idle || !ready || !v.word}
                     tid="reading-vocab-one"
                   />
-                  {!surface.has(v.mark) && (
-                    <IconButton
-                      icon="trash"
-                      label={`Xóa từ "${v.word}"`}
-                      onClick={() => void remove(v)}
-                    />
-                  )}
-                </p>
-                {sound(v, 'wordAudio', 'Âm từ')}
-                {sound(v, 'explainAudio', 'Âm giải thích')}
+                </div>
               </div>
             </li>
           ))}
         </ol>
-      </section>
+      </aside>
       {picking && (
         <ReadingImagePick
           lib={lib}
@@ -559,6 +625,6 @@ export function ReadingTextStep(p: ReadingStep) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }

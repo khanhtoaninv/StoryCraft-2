@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import {
   blockText,
   formatRange,
+  IMAGES_MAX,
   insertText,
   normalizeBlocks,
   picturesInOrder,
@@ -34,6 +35,7 @@ import { escapeHtml } from '../core/richText';
 import { colorOf, DEFAULT_THEME } from '../lecture/theme';
 import { toast } from '../ui/overlay';
 import { afterAt, blockNodes, isHolder } from './readingDom';
+import { ReadingPop } from './ReadingPop';
 
 export const COLOR_NAME: Record<(typeof TEXT_COLORS)[number], string> = {
   accent: 'Màu nhấn',
@@ -274,7 +276,10 @@ export function ReadingRich({
     map.set(id, node);
     return () => {
       map.delete(id);
-      node.remove();
+      // Gỡ sau: StrictMode chạy lại hiệu ứng ngay (gắn lại cùng nút), gỡ liền thì ảnh vừa thêm biến khỏi ô.
+      queueMicrotask(() => {
+        if (map.get(id) !== node) node.remove();
+      });
     };
   }, []);
   const ordered = picturesInOrder(images);
@@ -484,26 +489,49 @@ export function ReadingRich({
             H{h}
           </Tool>
         ))}
-        <span className="rd-tools__line" />
-        <span className="rd-colors" role="group" aria-label="Màu chữ">
-          {TEXT_COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="rd-color"
-              aria-label={COLOR_NAME[c]}
-              title={COLOR_NAME[c]}
-              disabled={disabled}
-              data-testid={`reading-color-${c}`}
-              style={{ background: colorOf(DEFAULT_THEME, c) }}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => inline({ c })}
-            />
-          ))}
-          <Tool id="color-none" label="Màu mặc định" off={disabled} run={() => inline({ c: null })}>
-            Bỏ màu
-          </Tool>
-        </span>
+        <ReadingPop
+          name="Màu chữ"
+          face="Màu ▾"
+          button={{
+            className: 'rd-tool',
+            disabled,
+            'data-testid': 'reading-fmt-color',
+            // Giữ vùng đang chọn trong ô.
+            onMouseDown: (e) => e.preventDefault(),
+          }}
+        >
+          {(close) => (
+            <span className="rd-colors">
+              {TEXT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className="rd-color"
+                  aria-label={COLOR_NAME[c]}
+                  title={COLOR_NAME[c]}
+                  data-testid={`reading-color-${c}`}
+                  style={{ background: colorOf(DEFAULT_THEME, c) }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    inline({ c });
+                    close();
+                  }}
+                />
+              ))}
+              <Tool
+                id="color-none"
+                label="Màu mặc định"
+                off={disabled}
+                run={() => {
+                  inline({ c: null });
+                  close();
+                }}
+              >
+                Bỏ màu
+              </Tool>
+            </span>
+          )}
+        </ReadingPop>
         <span className="rd-tools__line" />
         <Tool
           id="hidden"
@@ -523,11 +551,10 @@ export function ReadingRich({
         >
           [[x]] Từ mới
         </Tool>
-        <span className="rd-tools__line" />
         <Tool
           id="picture"
           label="Chèn ảnh"
-          extra="rd-tool--mark"
+          extra="rd-tool--line"
           off={disabled}
           run={() => {
             const got = read();
@@ -536,6 +563,13 @@ export function ReadingRich({
         >
           Chèn ảnh
         </Tool>
+        <span className="aud-grow" />
+        <span className="rd-tools__hint">
+          Dán ảnh: Ctrl+V ·{' '}
+          <span data-testid="reading-picture-count">
+            {images.length} / {IMAGES_MAX} ảnh
+          </span>
+        </span>
       </div>
       <div
         ref={root}

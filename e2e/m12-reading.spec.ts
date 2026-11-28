@@ -18,7 +18,6 @@ test('hai nguồn tư liệu, ảnh minh họa, phóng to khi dạy', async ({ p
   await page.getByTestId('lib-create').click();
   await page.getByTestId('lib-create-reading').click();
   await page.getByTestId('reading-original').fill('Students plant herbs.');
-  await page.getByTestId('reading-add-source').click();
   await page.getByTestId('reading-mode-video').click();
   await page.getByTestId('reading-video-url').fill('https://youtu.be/abc');
   await page.getByTestId('reading-video-text').fill('0:01\nthey water them');
@@ -170,7 +169,7 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
       [...root.children].map((x) => (x.hasAttribute('data-pic') ? 'ảnh' : x.textContent)),
     );
   await expect(page.getByTestId('reading-picture-menu')).toBeVisible();
-  await expect(page.getByTestId('reading-picture-count')).toHaveText('1 / 10 ảnh.');
+  await expect(page.getByTestId('reading-picture-count')).toHaveText('1 / 10 ảnh');
   expect(await widthOfPicture(page)).toBe(60);
   expect(await order()).toEqual([
     'First paragraph.',
@@ -321,7 +320,9 @@ test('in / PDF: nút ở hai chỗ, tùy chọn đổi trang, PDF đúng số tr
           list.every((p) => {
             const body = p.querySelector('.rp-body')!.getBoundingClientRect();
             const page = p.getBoundingClientRect();
-            return body.bottom <= page.bottom - 40;
+            // Trang xem trước thu nhỏ: so theo tỷ lệ đang hiện.
+            const scale = page.height / (p as HTMLElement).offsetHeight;
+            return body.bottom <= page.bottom - 40 * scale;
           }),
         ),
       )
@@ -331,7 +332,10 @@ test('in / PDF: nút ở hai chỗ, tùy chọn đổi trang, PDF đúng số tr
     expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(count);
   }
   await page.getByRole('button', { name: 'Quay lại' }).click();
-  await page.getByRole('link', { name: 'Reading', exact: true }).click();
+  // Từ màn soạn về Thư viện rồi in từ trang Chi tiết.
+  const id = /thu-vien\/([\w-]+)\/sua/.exec(page.url())![1];
+  await page.getByTestId('edit-back').click();
+  await page.goto(`/#/thu-vien/${id}`);
   await page.getByTestId('res-print').click();
   await expect(page.getByTestId('reading-print')).toBeVisible();
 });

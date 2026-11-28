@@ -1,5 +1,5 @@
-// In, tải PDF một bài đọc (SPEC §11.7; `#/rd/<mục>/in`): tùy chọn bên trái, các trang A4 bên phải; "In / Lưu PDF"
-// mở hộp in của trình duyệt. App đo chiều cao từng mục rồi tự chia trang, nên xem trước đúng như bản in. Chỉ đọc
+// In, tải PDF một bài đọc (SPEC §11.7; `#/rd/<mục>/in`): header, tùy chọn bên trái, các trang A4 bên phải; "In / Lưu
+// PDF" mở hộp in của trình duyệt. App đo chiều cao từng mục rồi tự chia trang, nên xem trước đúng như bản in. Chỉ đọc
 // bản đã lưu.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -96,6 +96,7 @@ function Item({
     case 'note':
       return <p className="rp-note">{item.text}</p>;
     case 'vocab':
+      // Mỗi từ là một hàng của bảng kẻ viền.
       return (
         <div className="rp-vocab">
           <b>{item.word}</b>
@@ -267,18 +268,58 @@ export function ReadingPrint({ id }: { id: string }) {
       {label}
     </label>
   );
+  /** Một lựa chọn của dải chọn. */
+  const choice = (
+    name: string,
+    label: string,
+    checked: boolean,
+    tid: string,
+    pick: () => void,
+    title?: string,
+  ) => (
+    <label key={tid} className="rp-seg__item" title={title}>
+      <input type="radio" name={name} checked={checked} data-testid={tid} onChange={pick} />
+      <span>{label}</span>
+    </label>
+  );
+  const rowClass = (list: PrintItem[], i: number, cut: boolean) => {
+    // Các hàng của bảng từ mới đứng liền nhau.
+    if (list[i].k === 'vocab' && list[i + 1]?.k === 'vocab') return 'rp-item rp-item--row';
+    return cut ? 'rp-item rp-item--cut' : 'rp-item';
+  };
 
   return createPortal(
     <div className="rp" data-testid="reading-print">
       {/* Khổ giấy chỉ đặt khi đang ở màn này. */}
       <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
+      <header className="rp-head">
+        <button
+          type="button"
+          className="ui-btn ui-btn--line rp-head__back"
+          aria-label="Quay lại bài đọc"
+          title="Quay lại bài đọc"
+          onClick={back}
+        >
+          ←
+        </button>
+        <h1>In / Tải PDF</h1>
+        {view && has?.body && (
+          <span className="acc-muted" role="status" data-testid="print-count">
+            {view.title} · A4 dọc · {shown ? `${shown.pages.length} trang` : 'đang chia trang…'}
+          </span>
+        )}
+        <span className="rp-head__grow" />
+        <button
+          type="button"
+          className="ui-btn ui-btn--primary"
+          disabled={!shown || failed}
+          data-testid="print-go"
+          onClick={() => window.print()}
+        >
+          In / Lưu PDF
+        </button>
+      </header>
       <aside className="rp-side" aria-label="Tùy chọn in">
-        <p>
-          <button type="button" className="ui-btn ui-btn--line" onClick={back}>
-            Quay lại
-          </button>
-        </p>
-        <h2>In / PDF</h2>
         {!lib ? (
           <p className="acc-warn" role="alert">
             Cần đăng nhập để in bài.
@@ -296,7 +337,8 @@ export function ReadingPrint({ id }: { id: string }) {
         ) : (
           <>
             <fieldset className="rp-group">
-              <legend>Nội dung</legend>
+              <legend className="rp-group__title">Nội dung</legend>
+              <p className="acc-muted">Bài đọc, tiêu đề, nguồn: luôn in</p>
               {check('images', 'Ảnh minh họa', has.images)}
               {check('vocab', 'Bảng từ mới', has.vocab)}
               {check('questions', 'Câu hỏi', has.questions)}
@@ -305,37 +347,36 @@ export function ReadingPrint({ id }: { id: string }) {
                 'Đáp án cho giáo viên (trang riêng)',
                 has.questions || (has.hidden && options.blank),
               )}
-              {check('nameLine', 'Dòng "Họ tên, Lớp, Ngày"', true)}
+              {check('nameLine', 'Dòng Họ tên, Lớp, Ngày', true)}
             </fieldset>
             <fieldset className="rp-group" disabled={!has.hidden}>
               <legend>Từ ẩn</legend>
-              {[false, true].map((blank) => (
-                <label key={String(blank)} className="rp-check">
-                  <input
-                    type="radio"
-                    name="print-hidden"
-                    checked={options.blank === blank}
-                    data-testid={blank ? 'print-blank' : 'print-show'}
-                    onChange={() => setOptions((o) => ({ ...o, blank }))}
-                  />
-                  {blank ? 'Chừa chỗ trống' : 'Hiện chữ'}
-                </label>
-              ))}
+              <div className="rp-seg">
+                {[false, true].map((blank) =>
+                  choice(
+                    'print-hidden',
+                    blank ? 'Chừa trống' : 'Hiện chữ',
+                    options.blank === blank,
+                    blank ? 'print-blank' : 'print-show',
+                    () => setOptions((o) => ({ ...o, blank })),
+                  ),
+                )}
+              </div>
             </fieldset>
             <fieldset className="rp-group">
               <legend>Cỡ chữ</legend>
-              {PRINT_SIZES.map((s) => (
-                <label key={s.id} className="rp-check">
-                  <input
-                    type="radio"
-                    name="print-size"
-                    checked={options.size === s.id}
-                    data-testid={`print-size-${s.id}`}
-                    onChange={() => setOptions((o) => ({ ...o, size: s.id }))}
-                  />
-                  {s.name} ({s.pt} pt)
-                </label>
-              ))}
+              <div className="rp-seg">
+                {PRINT_SIZES.map((s) =>
+                  choice(
+                    'print-size',
+                    s.name,
+                    options.size === s.id,
+                    `print-size-${s.id}`,
+                    () => setOptions((o) => ({ ...o, size: s.id })),
+                    `${s.pt} pt`,
+                  ),
+                )}
+              </div>
             </fieldset>
             {failed && (
               <p className="acc-warn" role="alert" data-testid="print-failed">
@@ -349,43 +390,32 @@ export function ReadingPrint({ id }: { id: string }) {
                 </button>
               </p>
             )}
-            <p className="acc-muted" role="status" data-testid="print-count">
-              {shown ? `${shown.pages.length} trang A4` : 'Đang chia trang…'}
-            </p>
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              disabled={!shown || failed}
-              data-testid="print-go"
-              onClick={() => window.print()}
-            >
-              In / Lưu PDF
-            </button>
-            <p className="acc-muted">
-              Trong hộp in, chọn máy in hoặc "Lưu thành PDF", giữ khổ A4 và tỷ lệ 100 %.
+            <p className="rp-side__foot">
+              Để tải tệp: bấm "In / Lưu PDF", trong hộp in chọn "Lưu thành PDF".
             </p>
           </>
         )}
       </aside>
-      <main className="rp-pages" style={{ fontSize: `${pt}pt` }}>
+      <main className="rp-pages" aria-label="Xem trước trang in" style={{ fontSize: `${pt}pt` }}>
         {has?.body &&
           shown?.pages.map((parts, n) => (
-            <section key={`${attempt}-${n}`} className="rp-page" data-testid="print-page">
-              <div className="rp-body">
-                {parts.map((p) => (
-                  // Phần đầu của đoạn bị cắt không chừa khoảng dưới (khoảng đó đi theo phần cuối).
-                  <div
-                    key={`${p.i}-${p.from ?? 0}`}
-                    className={p.to === undefined ? 'rp-item' : 'rp-item rp-item--cut'}
-                  >
-                    <Item item={shown.items[p.i]} src={src} from={p.from} to={p.to} />
-                  </div>
-                ))}
-              </div>
-              <span className="rp-num">
-                {n + 1} / {shown.pages.length}
-              </span>
-            </section>
+            // Xem trước thu nhỏ cả trang (không dàn lại chữ), nên đúng như bản in.
+            <div key={`${attempt}-${n}`} className="rp-sheet">
+              <section className="rp-page" data-testid="print-page">
+                <div className="rp-body">
+                  {parts.map((p) => (
+                    // Phần đầu của đoạn bị cắt không chừa khoảng dưới (khoảng đó đi theo phần cuối).
+                    <div
+                      key={`${p.i}-${p.from ?? 0}`}
+                      className={rowClass(shown.items, p.i, p.to !== undefined)}
+                    >
+                      <Item item={shown.items[p.i]} src={src} from={p.from} to={p.to} />
+                    </div>
+                  ))}
+                </div>
+                <span className="rp-num">{n + 1}</span>
+              </section>
+            </div>
           ))}
       </main>
       <div
@@ -395,7 +425,7 @@ export function ReadingPrint({ id }: { id: string }) {
         style={{ fontSize: `${pt}pt`, width: WIDTH }}
       >
         {items.map((x, i) => (
-          <div key={i} className="rp-item">
+          <div key={i} className={rowClass(items, i, false)}>
             <Item item={x} src={src} />
           </div>
         ))}

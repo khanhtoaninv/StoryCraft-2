@@ -84,7 +84,7 @@ export function ReadingSourceStep(
     : (choices.genres[0]?.id ?? 'info');
   /** Độ dài đang áp cho cấp được chọn. */
   const levelRule = choices.levels.find((l) => l.level === level);
-  const source = useRef<HTMLTextAreaElement>(null);
+  const source = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (takeSourceFocus(id)) source.current?.focus();
   }, [id]);
@@ -201,101 +201,158 @@ export function ReadingSourceStep(
     await apply(preview.text, preview.level, used, true);
   };
 
+  const shownCurrent = !preview && hasBody(draft.blocks);
   return (
-    <div className="rd-two">
-      <section className="rd-pane" aria-label="Tư liệu và soạn bài">
-        <ReadingMaterials {...p} onUse={(m) => void apply(m.text, m.level, [m], false)} />
-        <div className="rd-compose" role="group" aria-label="Soạn bài đọc">
-          <b>Soạn bài đọc</b>
-          {filled.length > 1 && (
-            <p className="acc-row" role="group" aria-label="Nguồn dùng để soạn">
-              <span className="acc-muted">Dùng</span>
-              {filled.map((m) => (
-                <label key={m.id} className="acc-row">
-                  <input
-                    type="checkbox"
-                    checked={!off.includes(m.id)}
-                    data-testid="reading-pick-source"
-                    onChange={(e) =>
-                      setOff((v) => (e.target.checked ? v.filter((x) => x !== m.id) : [...v, m.id]))
-                    }
-                  />
-                  {draft.materials.indexOf(m) + 1}. {m.name}
-                </label>
-              ))}
+    <>
+      <section className="rd-block rd-block--main" aria-label="Tư liệu">
+        <ReadingMaterials
+          {...p}
+          off={off}
+          setOff={setOff}
+          onUse={(m) => void apply(m.text, m.level, [m], false)}
+        />
+      </section>
+      {preview && code && rule && (
+        <section className="rd-block rd-block--main" aria-label="Bản xem trước">
+          <p className="acc-row">
+            <b className="rd-title">Bản xem trước {preview.level}</b>
+            <span className="rd-wait">Chờ xác nhận</span>
+            <span className="aud-grow" />
+            <span className="acc-muted" data-testid="reading-preview-stats">
+              {code.words} / {wordsShown(rule)} từ · trung bình {code.per} từ mỗi câu
+            </span>
+          </p>
+          <textarea
+            className="ui-input rd-original"
+            aria-label="Chữ bản xem trước, sửa được"
+            value={preview.text}
+            data-testid="reading-preview-text"
+            // Chữ ngoài bản nháp: Ctrl+Z do trình duyệt xử lý.
+            data-own-undo
+            onChange={(e) => setPreview({ ...preview, text: e.target.value })}
+          />
+          <p className="acc-muted">Dòng bắt đầu bằng # là tên bài, ## là tiêu đề nhỏ.</p>
+          <p className="acc-row">
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              disabled={!idle || !ready || !used.length || preview.reviewed === preview.text}
+              data-testid="reading-recheck"
+              onClick={recheck}
+            >
+              Soát lại
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              disabled={!idle}
+              data-testid="reading-use-preview"
+              onClick={() => void applyPreview()}
+            >
+              Dùng làm bài đọc
+            </button>
+          </p>
+          {!fresh && idle && (
+            <p className="acc-muted">
+              Bản này chưa được AI soát (hoặc đã sửa sau khi soát). Bấm "Soát lại".
             </p>
           )}
-          <div className="rd-levels" role="radiogroup" aria-label="Cấp của bài (số từ)">
+          <ReadingCheck
+            code={code}
+            review={fresh}
+            missing={preview.missing}
+            names={used.map((m) => m.name)}
+          />
+        </section>
+      )}
+      {shownCurrent && (
+        <section className="rd-block rd-block--main" aria-label="Bài đọc hiện tại">
+          <p className="acc-row">
+            <b className="rd-title">Bài đọc hiện tại</b>
+            <span className="acc-muted">{countWords(bodyText(draft.blocks))} từ</span>
+          </p>
+          <div className="rd-current" data-testid="reading-current">
+            {draft.blocks.map((b, i) => (
+              <p key={i} data-h={b.h}>
+                {b.runs.map((r) => r.t).join('')}
+              </p>
+            ))}
+          </div>
+          <p className="acc-muted">Sửa chữ và trình bày ở bước 3.</p>
+        </section>
+      )}
+      <aside className="rd-block rd-block--side" aria-label="Soạn bài đọc">
+        <b className="rd-title">Soạn bài đọc</b>
+        <div className="rd-field">
+          <span className="rd-field__label">Cấp</span>
+          <div className="rd-seg" role="radiogroup" aria-label="Cấp của bài">
             {choices.levels.map((t) => (
               <button
                 key={t.level}
                 type="button"
                 role="radio"
                 aria-checked={level === t.level}
-                className="rd-levelpick"
+                className="rd-seg__item"
                 data-testid={`reading-to-${t.level.replace(' ', '')}`}
                 onClick={() => setLevel(t.level)}
               >
-                <b>{t.level}</b>
-                <span>{wordsShown(t)}</span>
+                {t.level}
               </button>
             ))}
           </div>
           {levelRule && (
-            <p className="acc-muted" data-testid="reading-level-rule">
-              Cấp {levelRule.level}: {wordsShown(levelRule)} từ, {levelRule.per[0]}–
-              {levelRule.per[1]} từ mỗi câu.
-            </p>
+            <span className="rd-field__label" data-testid="reading-level-rule">
+              {wordsShown(levelRule)} từ · {levelRule.per[0]}–{levelRule.per[1]} từ mỗi câu
+            </span>
           )}
-          <label className="acc-field">
-            <span>Thể loại</span>
-            <select
-              className="ui-input"
-              value={genreId}
-              data-testid="reading-genre"
-              onChange={(e) => setGenre(e.target.value)}
-            >
-              {choices.genres.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="acc-field">
-            <span>Trọng tâm (không bắt buộc)</span>
-            <input
-              className="ui-input"
-              maxLength={FOCUS_MAX}
-              value={focus}
-              data-testid="reading-focus"
-              data-own-undo
-              onChange={(e) => setFocus(e.target.value)}
-            />
-          </label>
-          <p className="acc-row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              disabled={!idle || !ready || !picked.length || tooLong}
-              data-testid="reading-compose"
-              onClick={compose}
-            >
-              {preview ? 'Soạn lại' : 'Soạn bài đọc'}
-            </button>
-            {busy === 'compose' && (
-              <Running tid="reading" text="Đang soạn và soát…" onCancel={cancel} />
-            )}
-          </p>
         </div>
-        <label className="acc-field">
-          <span>Nguồn ghi cuối bài (bắt buộc khi chia sẻ; để trống thì app tự điền)</span>
-          <textarea
+        <label className="rd-field">
+          <span className="rd-field__label">Thể loại</span>
+          <select
+            className="ui-input"
+            value={genreId}
+            data-testid="reading-genre"
+            onChange={(e) => setGenre(e.target.value)}
+          >
+            {choices.genres.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="rd-field">
+          <span className="rd-field__label">Trọng tâm (không bắt buộc)</span>
+          <input
+            className="ui-input"
+            maxLength={FOCUS_MAX}
+            value={focus}
+            data-testid="reading-focus"
+            data-own-undo
+            onChange={(e) => setFocus(e.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className={preview ? 'ui-btn ui-btn--line rd-run' : 'ui-btn ui-btn--primary rd-run'}
+          disabled={!idle || !ready || !picked.length || tooLong}
+          data-testid="reading-compose"
+          onClick={compose}
+        >
+          {preview ? 'Soạn lại' : 'Soạn bài đọc'}
+        </button>
+        {busy === 'compose' && (
+          <p className="acc-row">
+            <Running tid="reading" text="Đang soạn và soát…" onCancel={cancel} />
+          </p>
+        )}
+        <label className="rd-field rd-field--end">
+          <span className="rd-field__label">Nguồn ghi cuối bài (để trống thì tự điền)</span>
+          <input
             ref={source}
-            className="ui-input rd-links"
-            rows={2}
+            className="ui-input"
             maxLength={SOURCE_MAX}
-            placeholder="Tên báo, địa chỉ bài báo, ngày đăng"
+            placeholder="Tên báo, địa chỉ, ngày đăng"
             value={draft.source}
             data-testid="reading-source"
             onChange={(e) =>
@@ -303,87 +360,7 @@ export function ReadingSourceStep(
             }
           />
         </label>
-      </section>
-      <section className="rd-pane" aria-label="Bản xem trước">
-        {preview && code && rule ? (
-          <>
-            <p className="acc-row">
-              <b>Bản xem trước {preview.level}</b>
-              <span className="rd-wait">Chờ xác nhận</span>
-              <span className="aud-grow" />
-              <span className="acc-muted" data-testid="reading-preview-stats">
-                {code.words} / {wordsShown(rule)} từ · trung bình {code.per} từ mỗi câu
-              </span>
-            </p>
-            <textarea
-              className="ui-input rd-original"
-              aria-label="Chữ bản xem trước, sửa được"
-              value={preview.text}
-              data-testid="reading-preview-text"
-              // Chữ ngoài bản nháp: Ctrl+Z do trình duyệt xử lý.
-              data-own-undo
-              onChange={(e) => setPreview({ ...preview, text: e.target.value })}
-            />
-            <p className="acc-muted">Dòng bắt đầu bằng # là tên bài, ## là tiêu đề nhỏ.</p>
-            <p className="acc-row">
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                disabled={!idle || !ready || !used.length || preview.reviewed === preview.text}
-                data-testid="reading-recheck"
-                onClick={recheck}
-              >
-                Soát lại
-              </button>
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                disabled={!idle}
-                data-testid="reading-use-preview"
-                onClick={() => void applyPreview()}
-              >
-                Dùng làm bài đọc
-              </button>
-            </p>
-            {!fresh && idle && (
-              <p className="acc-muted">
-                Bản này chưa được AI soát (hoặc đã sửa sau khi soát). Bấm "Soát lại".
-              </p>
-            )}
-            <ReadingCheck
-              code={code}
-              review={fresh}
-              missing={preview.missing}
-              names={used.map((m) => m.name)}
-            />
-          </>
-        ) : (
-          <>
-            <p className="acc-row">
-              <b>Bài đọc hiện tại</b>
-              {hasBody(draft.blocks) && (
-                <span className="acc-muted">{countWords(bodyText(draft.blocks))} từ</span>
-              )}
-            </p>
-            {hasBody(draft.blocks) ? (
-              <>
-                <div className="rd-current" data-testid="reading-current">
-                  {draft.blocks.map((b, i) => (
-                    <p key={i} data-h={b.h}>
-                      {b.runs.map((r) => r.t).join('')}
-                    </p>
-                  ))}
-                </div>
-                <p className="acc-muted">Sửa chữ và trình bày ở bước 3.</p>
-              </>
-            ) : (
-              <p className="acc-muted">
-                Chưa có bài đọc. Thêm tư liệu rồi bấm "Soạn bài đọc" hoặc "Dùng nguyên".
-              </p>
-            )}
-          </>
-        )}
-      </section>
-    </div>
+      </aside>
+    </>
   );
 }

@@ -157,7 +157,7 @@ export function ReadingAudioStep({
         </label>
         <button
           type="button"
-          className="ui-btn ui-btn--line"
+          className="ui-btn ui-btn--primary"
           disabled={!idle || !ready}
           data-testid="reading-make-audio"
           onClick={() => void make()}
