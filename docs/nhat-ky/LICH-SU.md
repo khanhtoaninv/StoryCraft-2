@@ -2,7 +2,25 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Thảo luận: Hoàn tác, xóa mốc, Gen Quiz, script (phiên 52, 28/11/2026; Video, có thể áp cho Audio; đã duyệt, chưa code)
+## Đợt 0.12.77: Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, khung Script (phiên 52, 28/11/2026; lệnh "code các nội dung trên đi")
+
+- Hoàn tác / Làm lại ở màn sửa Audio, Video (`editHistory.ts`, trạng thái ở `ResourceEdit.tsx`): Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, hai nút cạnh "Lưu".
+- Xóa mốc ở đầu thẻ, thanh thời gian, dòng script; câu không mốc đứng riêng ở đầu danh sách.
+- "Gen Quiz" / "Gợi ý câu hỏi từ script": hỏi rồi thay cả quiz (và mốc) khi câu mới về.
+- Bỏ nút xóa dòng, "Xóa script" ở hai màn (Panel của trình soạn bài giữ nguyên).
+- Khung Script: thanh thẻ không còn bị ép; cao tới sát thanh Lưu; ô dán thế chỗ danh sách; nhãn "Chữ của video".
+- Đặc tả lên **bản 3.8** (§11.7, §12.4; theo đề nghị đã duyệt).
+- Kiểm: build, lint không lỗi; chụp màn Video 1280×820, 1440×900 bằng máy chủ tạm (không phải chạy bộ test). **Chưa chạy test**; đã viết `editHistory.test.ts`, sửa `m12-audio`, `m12-video`. Chưa chụp màn Audio.
+- Thấy khi chụp, có từ trước, chưa sửa: chữ "Quiz trên video" bị cắt thành "Quiz trên …"; ở bề rộng 800 cả app rộng 1024 (cuộn ngang).
+
+**Tự quyết:**
+1. Đã Lưu một tệp âm / video khác thì bỏ các bước Hoàn tác cũ (bước cũ đi theo tệp trước, app không giữ được tệp đó để gắn lại).
+2. "Gần nhau thành một bước" = cùng một chỗ, cách nhau dưới 1 giây; giữ tối đa 200 bước.
+3. Ctrl+Z trong ô "Dán script" và khi đang mở hộp thoại để trình duyệt xử lý.
+
+- 28/11/2026 (phiên 52) · `0.12.77`: Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, khung Script; đặc tả 3.8; chưa chạy test.
+
+## Thảo luận: Hoàn tác, xóa mốc, Gen Quiz, script (phiên 52, 28/11/2026; Video, có thể áp cho Audio; đã duyệt, code ở `0.12.77`)
 
 Người dùng nêu:
 1. Xóa mốc, câu, script, phụ đề không khôi phục được (cần Ctrl+Z).

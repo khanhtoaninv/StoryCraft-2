@@ -78,8 +78,19 @@ export function VideoQuizEditor({
     }));
   };
 
-  const suggest = (replace?: DraftVideoQuestion) => {
+  /** Không có `replace`: tạo lại cả quiz, câu và mốc cũ chỉ bị thay khi câu mới đã về. */
+  const suggest = async (replace?: DraftVideoQuestion) => {
     if (!script) return;
+    if (
+      !replace &&
+      (quiz.length || draft.cues.length) &&
+      !(await ask(
+        'Tạo lại toàn bộ quiz?',
+        `Đang có ${quiz.length} câu hỏi (gồm cả câu soạn tay) và ${draft.cues.length} mốc. Tất cả được thay khi câu mới về.`,
+        'Tạo lại',
+      ))
+    )
+      return;
     call(
       'quiz',
       (signal) =>
@@ -106,16 +117,17 @@ export function VideoQuizEditor({
                 x.id === replace.id ? { ...made[0], id: x.id, cue: x.cue, pos: x.pos } : x,
               ),
             };
-          const room = made.slice(0, MAX_QUESTIONS - d.quiz.length);
-          if (d.quizMode !== 'cue') return { ...d, quiz: [...d.quiz, ...room] };
+          if (!made.length) return d;
+          const fresh = made.slice(0, MAX_QUESTIONS);
+          if (d.quizMode !== 'cue') return { ...d, cues: [], quiz: fresh };
           const placed = placeQuestions(
-            d.cues,
-            room,
+            [],
+            fresh,
             d.script?.lines ?? [],
             () => newId('c'),
             d.script?.words,
           );
-          return { ...d, cues: placed.cues, quiz: [...d.quiz, ...placed.questions] };
+          return { ...d, cues: placed.cues, quiz: placed.questions };
         });
         toast('Câu gợi ý là bản nháp: xem lại rồi bấm "Lưu".');
       },
@@ -123,10 +135,11 @@ export function VideoQuizEditor({
   };
 
   /** Một câu trong thẻ mốc hoặc trong danh sách. */
-  const card = (q: DraftVideoQuestion, no: number) => (
+  const card = (q: DraftVideoQuestion, no: number, loose?: boolean) => (
     <li
       key={q.id}
       data-testid="video-question"
+      data-loose={loose ? '1' : undefined}
       ref={(el) => {
         if (el && added.current === q.id) {
           added.current = null;
@@ -134,6 +147,7 @@ export function VideoQuizEditor({
         }
       }}
     >
+      {loose && <p className="vid-loose__note">Không hiện khi dạy: chọn mốc cho câu này.</p>}
       <QuestionFields
         tid="video"
         q={q}
@@ -143,7 +157,7 @@ export function VideoQuizEditor({
         lines={lines}
         onChange={(p) => change(q.id, p)}
         onDrop={() => void drop(q, no)}
-        onRegen={script && ready && q.draft ? () => suggest(q) : undefined}
+        onRegen={script && ready && q.draft ? () => void suggest(q) : undefined}
         regenOff={!idle}
         extra={
           quizMode === 'cue' && (
@@ -210,10 +224,10 @@ export function VideoQuizEditor({
         <button
           type="button"
           className="ui-btn ui-btn--primary"
-          disabled={!idle || !script || !ready || quiz.length >= MAX_QUESTIONS}
+          disabled={!idle || !script || !ready}
           title={script ? 'Gợi ý câu hỏi từ script' : 'Cần có script'}
           data-testid="video-suggest"
-          onClick={() => suggest()}
+          onClick={() => void suggest()}
         >
           Gen Quiz
         </button>

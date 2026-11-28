@@ -116,7 +116,7 @@ export function useVideoSync(draft: VideoDraft, setDraft: Dispatch<SetStateActio
   };
   const removeCue = async (id: string, no: number, count: number) => {
     const body = count
-      ? `${count} câu của mốc không mất: chuyển vào "Chưa chọn mốc" và không hiện khi dạy.`
+      ? `${count} câu của mốc không mất: đứng riêng ở đầu danh sách và không hiện khi dạy.`
       : 'Mốc chưa có câu.';
     if (!(await ask(`Xóa mốc ${no}?`, body, 'Xóa mốc'))) return;
     setDraft((d) => ({

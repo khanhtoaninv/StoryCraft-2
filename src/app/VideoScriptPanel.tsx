@@ -130,10 +130,6 @@ export function VideoScriptPanel({
       },
     );
   };
-  const removeScript = async () => {
-    if (await ask('Xóa script?', 'Toàn bộ script và phụ đề CC của video bị xóa khi bấm "Lưu".'))
-      patch({ script: null });
-  };
   /** "Ghép thành câu": câu hỏi giữ đúng dòng làm căn cứ. */
   const merge = () => {
     setDraft((d) => {
@@ -219,15 +215,26 @@ export function VideoScriptPanel({
       return (
         <span className="vid-end">
           {here.map((g) => (
-            <button
-              key={g.cue.id}
-              type="button"
-              className="vid-chip"
-              data-testid={`video-line-mark-${g.no}`}
-              onClick={() => play.select(g.cue.id, true)}
-            >
-              ◆ Mốc {g.no}
-            </button>
+            <span key={g.cue.id} className="vid-chipset">
+              <button
+                type="button"
+                className="vid-chip"
+                data-testid={`video-line-mark-${g.no}`}
+                onClick={() => play.select(g.cue.id, true)}
+              >
+                ◆ Mốc {g.no}
+              </button>
+              <button
+                type="button"
+                className="vid-chip vid-chip--x"
+                aria-label={`Xóa mốc ${g.no} ở script`}
+                title={`Xóa mốc ${g.no}`}
+                data-testid={`video-line-mark-x-${g.no}`}
+                onClick={() => void play.removeCue(g.cue.id, g.no, g.questions.length)}
+              >
+                ✕
+              </button>
+            </span>
           ))}
         </span>
       );
@@ -258,12 +265,19 @@ export function VideoScriptPanel({
       setPaste={setPaste}
       onMake={(mode) => void makeScript(mode)}
       running={busy === 'script' && <Running tid="video" text={step} onCancel={cancel} />}
+      pasteLabel="Chữ của video (mỗi dòng một dòng script)"
     />
   );
   const broken = brokenLines(lines);
 
   return (
-    <section className="vid-panel vid-script" aria-label="Script và phụ đề">
+    <section
+      className="vid-panel vid-script"
+      aria-label="Script và phụ đề"
+      // Có script: khung cao bằng phần cửa sổ còn lại; đang dán: ô dán chiếm chỗ danh sách.
+      data-full={script ? '1' : undefined}
+      data-pasting={paste !== null ? '1' : undefined}
+    >
       {script ? (
         <Tabs
           label="Kiểu xem script"
@@ -286,7 +300,7 @@ export function VideoScriptPanel({
       {!script && (
         <p className="acc-muted">Video chưa có script. Có script thì mốc tự đặt ở cuối câu.</p>
       )}
-      {script && (
+      {script && paste === null && (
         <>
           {broken > 0 && (
             <p className="vid-banner">
@@ -323,17 +337,6 @@ export function VideoScriptPanel({
             {tab === 'script'
               ? 'Enter ngắt câu tại con trỏ, Backspace ở đầu câu gộp với câu trên. Chữ trong [ ] được che khi dạy.'
               : 'Mỗi ô là một cụm phụ đề. Enter ngắt cụm, Backspace ở đầu ô nối với cụm trước trong cùng câu.'}
-          </p>
-          <p className="acc-row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--danger-line"
-              disabled={!idle}
-              data-testid="video-script-delete"
-              onClick={() => void removeScript()}
-            >
-              Xóa script…
-            </button>
           </p>
         </>
       )}

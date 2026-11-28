@@ -2,7 +2,14 @@
 // script, quiz. PDF, ảnh, HTML, link:
 // tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa bấm thì chưa đổi gì;
 // rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import { questionError } from '../core/audioKit';
 import {
   KIND_NAME,
@@ -11,6 +18,7 @@ import {
   type LibApi,
   type VideoView,
 } from '../core/serverLib';
+import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
@@ -18,6 +26,7 @@ import { go } from './accountRoutes';
 import { AudioEditor, audioDraft, draftData, type AudioDraft } from './AudioEditor';
 import { libApi } from './ctx';
 import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
+import { rebase, record, redo, undo, type History } from './editHistory';
 import { NeedSchool, teach } from './KhoBai';
 import { useLeaveGuard } from './leaveGuard';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
@@ -40,6 +49,16 @@ const formOf = (it: ItemInfo) => ({
   url: it.url ?? '',
 });
 
+/** Giờ của một lần đổi (để gộp bước). */
+const stamp = () => Date.now();
+
+/** Bản nháp của cả màn sửa: một bước Hoàn tác lấy lại cả ba phần. */
+interface Snap {
+  form: ReturnType<typeof formOf>;
+  audio: AudioDraft | null;
+  video: VideoDraft | null;
+}
+
 interface Loaded {
   item: ItemInfo;
   /** Phần tương tác (mục Audio). */
@@ -55,12 +74,25 @@ export function ResourceEdit({ id }: { id: string }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
+  const [history, setHistory] = useState<History<Snap> | null>(null);
+  /** Đường tệp âm / video đang lưu. */
+  const media = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!lib) return null;
     try {
       const item = await lib.item(id);
       const audio = item.kind === 'audio' ? await lib.audio(id) : null;
       const video = item.kind === 'video' ? await lib.video(id) : null;
+      const url = audio?.audio.url ?? video?.video.url ?? null;
+      // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
+      const keep = url === media.current;
+      media.current = url;
+      const saved: Snap = {
+        form: formOf(item),
+        audio: audio ? audioDraft(audio) : null,
+        video: video ? videoDraft(video) : null,
+      };
+      setHistory((h) => rebase(h, saved, keep));
       setData({ item, audio, video, seq: ++seq.current });
       setError(null);
       return item;
@@ -74,7 +106,7 @@ export function ResourceEdit({ id }: { id: string }) {
   }, [load]);
 
   if (!lib) return <NeedSchool title="Sửa tài nguyên" />;
-  if (error || !data)
+  if (error || !data || !history)
     return (
       <Shell title="Sửa tài nguyên">
         {error ? (
@@ -87,26 +119,55 @@ export function ResourceEdit({ id }: { id: string }) {
         <a href="#/kho">Về Thư viện</a>
       </Shell>
     );
-  return <Form key={data.seq} lib={lib} data={data} reload={load} />;
+  return (
+    <Form
+      key={data.seq}
+      lib={lib}
+      data={data}
+      reload={load}
+      history={history}
+      setHistory={(f) => setHistory((h) => h && f(h))}
+    />
+  );
 }
 
 function Form({
   lib,
   data,
   reload,
+  history,
+  setHistory,
 }: {
   lib: LibApi;
   data: Loaded;
   reload: () => Promise<ItemInfo | null>;
+  history: History<Snap>;
+  setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
   const { item, audio, video } = data;
   /** Mục có phần tương tác (Audio, Video). */
   const media = audio ?? video;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
-  const [form, setForm] = useState(() => formOf(item));
-  const [draft, setDraft] = useState<AudioDraft | null>(() => (audio ? audioDraft(audio) : null));
-  const [vdraft, setVdraft] = useState<VideoDraft | null>(() => (video ? videoDraft(video) : null));
+  const { form, audio: draft, video: vdraft } = history.present;
+  /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
+  const change = (f: (s: Snap) => Snap) => {
+    const at = stamp();
+    setHistory((h) => record(h, f(h.present), at));
+  };
+  const setForm = (next: Snap['form']) => change((s) => ({ ...s, form: next }));
+  const setDraft: Dispatch<SetStateAction<AudioDraft>> = (v) =>
+    change((s) => {
+      if (!s.audio) return s;
+      const next = typeof v === 'function' ? v(s.audio) : v;
+      return next === s.audio ? s : { ...s, audio: next };
+    });
+  const setVdraft: Dispatch<SetStateAction<VideoDraft>> = (v) =>
+    change((s) => {
+      if (!s.video) return s;
+      const next = typeof v === 'function' ? v(s.video) : v;
+      return next === s.video ? s : { ...s, video: next };
+    });
   /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
   const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
@@ -128,6 +189,36 @@ function Form({
   const dirty =
     (Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged;
   useLeaveGuard(dirty);
+  const saving = busy === 'save';
+  /** Màn sửa Audio, Video có Hoàn tác. */
+  const undoable = !!(audio ?? video);
+  const step = (back: boolean) => {
+    // Ô cụm phụ đề đang gõ giữ chữ riêng: rời ô trước để hiện đúng bản lấy lại.
+    const el = document.activeElement;
+    if (el instanceof HTMLElement && el.dataset.chunk !== undefined) el.blur();
+    setHistory(back ? undo : redo);
+  };
+  const keys = undoable && !saving;
+  const latest = useRef(step);
+  useEffect(() => {
+    latest.current = step;
+  });
+  useEffect(() => {
+    if (!keys) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      const back = k === 'z' && !e.shiftKey;
+      if (!back && k !== 'y' && !(k === 'z' && e.shiftKey)) return;
+      // Hộp thoại đang mở, hoặc ô nằm ngoài bản nháp (ô "Dán script"): để trình duyệt xử lý.
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      if (e.target instanceof Element && e.target.closest('.aud-paste')) return;
+      e.preventDefault();
+      latest.current(back);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [keys]);
 
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
   const keeper = item.system ? manager : item.ownerId === me?.user.id;
@@ -280,21 +371,9 @@ function Form({
             </div>
           </Card>
           {draft && audio ? (
-            <AudioEditor
-              lib={lib}
-              id={item.id}
-              view={audio}
-              draft={draft}
-              setDraft={(v) => setDraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
-            />
+            <AudioEditor lib={lib} id={item.id} view={audio} draft={draft} setDraft={setDraft} />
           ) : vdraft && video ? (
-            <VideoEditor
-              lib={lib}
-              id={item.id}
-              view={video}
-              draft={vdraft}
-              setDraft={(v) => setVdraft((d) => (d ? (typeof v === 'function' ? v(d) : v) : d))}
-            />
+            <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
           ) : (
             kind !== 'link' &&
             kind !== 'storyline' && (
@@ -359,6 +438,21 @@ function Form({
               Xem khi dạy
             </button>
           )}
+          {undoable &&
+            (['undo', 'redo'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="ui-btn ui-btn--line"
+                title={k === 'undo' ? 'Ctrl+Z' : 'Ctrl+Y'}
+                data-testid={`edit-${k}`}
+                disabled={saving || !(k === 'undo' ? history.past : history.future).length}
+                onClick={() => step(k === 'undo')}
+              >
+                <Icon name={k} />
+                {k === 'undo' ? 'Hoàn tác' : 'Làm lại'}
+              </button>
+            ))}
           <button
             type="button"
             className="ui-btn ui-btn--primary"

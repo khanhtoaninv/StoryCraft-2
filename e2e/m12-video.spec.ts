@@ -86,20 +86,20 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.getByRole('tab', { name: 'Script', exact: true }).click();
   await expect(page.getByTestId('video-line')).toHaveCount(2);
 
-  // Mốc: Set Cue, mốc gần dưới 1 giây thì chọn mốc cũ; thêm câu trong thẻ; Gen Quiz gắn mốc cuối câu căn cứ.
+  // Mốc: Gen Quiz gắn mốc cuối câu căn cứ; Set Cue, mốc gần dưới 1 giây thì chọn mốc cũ; thêm câu trong thẻ.
+  await page.getByTestId('video-suggest').click();
+  await expect(page.getByTestId('video-card-1')).toContainText('Mốc 1 · 0:07');
   await page.getByTestId('video-seek').fill('2');
   await page.getByTestId('video-set-cue').click();
   await page.getByTestId('video-seek').fill('2.5');
   await page.getByTestId('video-set-cue').click();
-  await expect(page.getByTestId('video-mark-2')).toHaveCount(0);
+  await expect(page.getByTestId('video-mark-3')).toHaveCount(0);
   // Mốc đặt ở cuối câu đang nói, và dòng đó ở khung Script mang nhãn mốc.
   await expect(page.getByTestId('video-card-1')).toContainText('Mốc 1 · 0:03');
   await expect(page.getByTestId('video-group-1')).toContainText('dừng ở 0:03');
   await expect(page.getByTestId('video-line-mark-1')).toBeVisible();
   await page.getByTestId('video-card-add-1').click();
   await fill(page, 'video-card-1', 'Câu thứ nhất');
-  await page.getByTestId('video-suggest').click();
-  await expect(page.getByTestId('video-card-2')).toContainText('Mốc 2');
   await page.getByTestId('video-card-add-2').click();
   await fill(page, 'video-card-2', 'Câu thêm tay');
   await page
@@ -116,15 +116,39 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.getByTestId('video-time').nth(1).click();
   await expect(page.getByTestId('video-clock')).toContainText('0:03');
 
-  // Xóa mốc: câu không mất, sang "Chưa chọn mốc"; chọn lại mốc.
-  await page.getByTestId('video-mark-del-1').click();
+  // Xóa mốc ở ba nơi (đầu thẻ, thanh thời gian, dòng script): câu không mất, đứng riêng; Hoàn tác / Làm lại.
+  const loose = page.getByTestId('video-loose').getByTestId('video-question');
+  for (const from of ['video-mark-del-1', 'video-mark-x-1']) {
+    if (from === 'video-mark-x-1') await page.getByTestId('video-mark-1').hover();
+    await page.getByTestId(from).click();
+    await page.getByRole('button', { name: 'Xóa mốc', exact: true }).click();
+    await expect(loose).toHaveCount(1);
+    await page.getByTestId('edit-undo').click();
+    await expect(page.getByTestId('video-loose')).toHaveCount(0);
+  }
+  await page.getByTestId('video-line-mark-x-1').click();
   await page.getByRole('button', { name: 'Xóa mốc', exact: true }).click();
-  await expect(page.getByTestId('video-loose').getByTestId('video-question')).toHaveCount(1);
+  await expect(loose).toHaveCount(1);
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('video-loose')).toHaveCount(0);
+  await page.keyboard.press('Control+y');
+  await expect(loose).toContainText('Không hiện khi dạy');
   await page.getByTestId('video-seek').fill('2');
   await page.getByTestId('video-set-cue').click();
   await page.getByTestId('video-loose').getByTestId('video-q-cue').selectOption({ label: 'Mốc 1' });
   await expect(page.getByTestId('video-loose')).toHaveCount(0);
+
+  // Gen Quiz lần nữa: hỏi rồi thay hết; Hoàn tác lấy lại. Không còn nút xóa dòng, xóa script.
+  await page.getByTestId('video-suggest').click();
+  await expect(page.getByRole('alertdialog')).toContainText('3 câu hỏi');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo lại' }).click();
+  await expect(page.getByTestId('video-question')).toHaveCount(1);
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('video-question')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: /^Xóa (dòng|script)/ })).toHaveCount(0);
   await save(page);
+  // Hoàn tác còn dùng được sau khi Lưu.
+  await expect(page.getByTestId('edit-undo')).toBeEnabled();
 
   // Cửa sổ thấp: khối video cuộn theo trang. Đủ cao: đứng yên mà không che hàng Gen Quiz và ô câu hỏi.
   const place = () =>

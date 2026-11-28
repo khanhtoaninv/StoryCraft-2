@@ -119,7 +119,9 @@ export function ScriptMaker({
   setPaste,
   onMake,
   running,
+  pasteLabel = 'Chữ của bài nghe (mỗi dòng một dòng script)',
 }: {
+  pasteLabel?: string;
   tid: string;
   /** Chữ trên hai nút. */
   names?: [string, string];
@@ -157,7 +159,7 @@ export function ScriptMaker({
       {paste !== null && (
         <div className="aud-paste">
           <label className="acc-field">
-            <span>Chữ của bài nghe (mỗi dòng một dòng script)</span>
+            <span>{pasteLabel}</span>
             <textarea
               className="ui-input"
               rows={6}
@@ -193,7 +195,7 @@ export interface LineGroup {
   lines: number[];
 }
 
-/** Các dòng script: sửa chữ, Enter ngắt tại con trỏ, Backspace ở đầu dòng gộp với dòng trên, xóa dòng (hỏi). */
+/** Các dòng script: sửa chữ, Enter ngắt tại con trỏ, Backspace ở đầu dòng gộp với dòng trên (không xóa dòng). */
 export function ScriptLinesEdit<L extends ScriptLine>({
   tid,
   lines,
@@ -213,7 +215,7 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   lines: L[];
   /** Ô chữ tự xuống dòng (câu dài vẫn thấy trọn). */
   multiline?: boolean;
-  /** Thay ô chữ và nút xóa của dòng (thẻ Phụ đề CC). */
+  /** Thay ô chữ của dòng (thẻ Phụ đề CC). */
   body?: (i: number) => ReactNode;
   /** Phần thêm cuối dòng. */
   after?: (i: number) => ReactNode;
@@ -246,10 +248,6 @@ export function ScriptLinesEdit<L extends ScriptLine>({
       el.style.height = `${el.scrollHeight + 2}px`;
     });
   });
-  const dropLine = async (i: number) => {
-    if (!(await ask('Xóa dòng script?', plainText(lines[i].html)))) return;
-    onChange(lines.filter((_, k) => k !== i));
-  };
   const onKey = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, i: number) => {
     const el = e.currentTarget;
     const from = el.selectionStart ?? 0;
@@ -298,9 +296,6 @@ export function ScriptLinesEdit<L extends ScriptLine>({
         )}
         {body ? body(i) : multiline ? <textarea rows={1} {...field} /> : <input {...field} />}
         {after?.(i)}
-        {!body && (
-          <IconButton icon="trash" label={`Xóa dòng ${i + 1}`} onClick={() => void dropLine(i)} />
-        )}
       </li>
     );
   };

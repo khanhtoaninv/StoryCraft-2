@@ -1,15 +1,15 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.7** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.8** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.76` (phiên 52, 28/11/2026; chỉ sửa mã test), **mức 1:** 854/854, 169/169. Mức 2 ở `0.12.75`: trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
+- **Phiên bản app:** `0.12.77` (phiên 52, 28/11/2026; **chưa chạy test**). Mức 1 ở `0.12.76`: 854/854, 169/169. Mức 2 ở `0.12.75`: trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
 - Bản này đổi course sang `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.76`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chờ lệnh "code":** Video / Audio: Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, bỏ xóa script, chiều cao khung Script (`LICH-SU.md` "Thảo luận: Hoàn tác…").
+- **`0.12.77`** (Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, bỏ xóa script, khung Script): **chờ test**, xem tay; 3 tự quyết (`LICH-SU.md` "Đợt 0.12.77").
 - **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).

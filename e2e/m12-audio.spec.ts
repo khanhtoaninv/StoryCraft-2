@@ -163,18 +163,27 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đồng ý gửi' }).click();
   await expect(page.getByTestId('audio-line')).toHaveCount(20);
 
-  // Một câu nhập tay, một câu AI (nháp, có câu căn cứ); câu thiếu đáp án thì chưa lưu được.
+  // Một câu AI (nháp, có câu căn cứ), một câu nhập tay; câu thiếu đáp án thì chưa lưu được.
+  await page.getByTestId('audio-suggest').click();
+  await expect(page.getByTestId('audio-question')).toHaveCount(1);
   await page.getByTestId('audio-add-question').click();
   await expect(page.getByTestId('edit-save')).toBeDisabled();
-  const first = page.getByTestId('audio-question').first();
-  await first.getByTestId('audio-q').fill('Who?');
-  for (let i = 0; i < 4; i++) await first.getByTestId('audio-opt').nth(i).fill(`Đáp án ${i}`);
-  await page.getByTestId('audio-suggest').click();
-  await expect(page.getByTestId('audio-question')).toHaveCount(2);
-  const ai = page.getByTestId('audio-question').nth(1);
+  const manual = page.getByTestId('audio-question').nth(1);
+  await manual.getByTestId('audio-q').fill('Who?');
+  for (let i = 0; i < 4; i++) await manual.getByTestId('audio-opt').nth(i).fill(`Đáp án ${i}`);
+  const ai = page.getByTestId('audio-question').first();
   await expect(ai).toContainText('Nháp');
   await expect(ai.getByTestId('audio-source')).toContainText('Line 2 here');
   expect(calls).toEqual(['script', 'quiz']);
+  // Gợi ý lần nữa: hỏi rồi thay cả quiz; Hoàn tác lấy lại. Không còn nút xóa dòng, xóa script.
+  await page.getByTestId('audio-suggest').click();
+  await expect(page.getByRole('alertdialog')).toContainText('2 câu hỏi');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo lại' }).click();
+  await expect(page.getByTestId('audio-question')).toHaveCount(1);
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('audio-question')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Xóa (dòng|script)/ })).toHaveCount(0);
+  calls.pop();
   // Chưa bấm Lưu thì máy chủ chưa đổi gì.
   const api = () => page.request.get(`/api/v1/lib/items/${id}/interactive`).then((r) => r.json());
   expect((await api()).data).toEqual({ v: 1 });
@@ -220,7 +229,7 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await page.getByTestId('frame-one').click();
   await expect(page.locator('.lq-q')).toHaveCount(1);
   await page.getByTestId('quiz-next').click();
-  await expect(page.locator('.lq-q')).toContainText('Which line?');
+  await expect(page.locator('.lq-q')).toContainText('Who?');
   await page.getByTestId('frame-all').click();
 
   // Cỡ chữ đổi cả script và quiz.

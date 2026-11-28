@@ -170,10 +170,6 @@ export function AudioEditor({
     );
   };
   const lines = script?.lines ?? [];
-  const removeScript = async () => {
-    if (await ask('Xóa script?', 'Toàn bộ script của bài nghe bị xóa khi bấm "Lưu".'))
-      patch({ script: null });
-  };
 
   // ----- Quiz -----
   const change = (qid: string, p: Partial<DraftQuestion>) =>
@@ -182,8 +178,19 @@ export function AudioEditor({
     if (!(await ask(`Xóa câu ${i + 1}?`, q.q || 'Câu chưa có nội dung.'))) return;
     setDraft((d) => ({ ...d, quiz: d.quiz.filter((x) => x.id !== q.id) }));
   };
-  const suggest = (replace?: DraftQuestion) => {
+  /** Không có `replace`: tạo lại cả quiz, câu cũ chỉ bị thay khi câu mới đã về. */
+  const suggest = async (replace?: DraftQuestion) => {
     if (!script) return;
+    if (
+      !replace &&
+      quiz.length &&
+      !(await ask(
+        'Tạo lại toàn bộ quiz?',
+        `Đang có ${quiz.length} câu hỏi (gồm cả câu soạn tay). Tất cả được thay khi câu mới về.`,
+        'Tạo lại',
+      ))
+    )
+      return;
     call(
       'quiz',
       (signal) =>
@@ -205,7 +212,9 @@ export function AudioEditor({
           ...d,
           quiz: replace
             ? d.quiz.map((x) => (x.id === replace.id ? { ...made[0], id: replace.id } : x))
-            : [...d.quiz, ...made].slice(0, MAX_QUESTIONS),
+            : made.length
+              ? made.slice(0, MAX_QUESTIONS)
+              : d.quiz,
         }));
         toast('Câu gợi ý là bản nháp: xem lại rồi bấm "Lưu".');
       },
@@ -327,17 +336,6 @@ export function AudioEditor({
             merge={mergeLines}
             edit={(l, html) => ({ ...l, html })}
           />
-          <p className="acc-row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--danger-line"
-              disabled={!idle}
-              data-testid="audio-script-delete"
-              onClick={() => void removeScript()}
-            >
-              Xóa script…
-            </button>
-          </p>
         </>
       )}
 
@@ -358,7 +356,7 @@ export function AudioEditor({
           disabled={!idle || !script || !ready}
           title={script ? undefined : 'Cần có script'}
           data-testid="audio-suggest"
-          onClick={() => suggest()}
+          onClick={() => void suggest()}
         >
           Gợi ý câu hỏi từ script
         </button>
@@ -376,7 +374,7 @@ export function AudioEditor({
               lines={lines}
               onChange={(p) => change(q.id, p)}
               onDrop={() => void dropQuestion(q, i)}
-              onRegen={script && ready && q.draft ? () => suggest(q) : undefined}
+              onRegen={script && ready && q.draft ? () => void suggest(q) : undefined}
               regenOff={!idle}
             />
           </li>

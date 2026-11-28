@@ -2988,11 +2988,33 @@ button.kho-card__open:focus-visible,
 .vid-script {
   position: sticky;
   top: var(--ui-space-3);
-  max-height: calc(100vh - 168px);
+  max-height: calc(100vh - 84px);
 }
-.vid-script__list {
+.vid-script[data-full] {
+  height: calc(100vh - 84px);
+}
+/* Thanh thẻ, hàng nút giữ chiều cao của mình; chỉ danh sách dòng (hoặc ô dán) co giãn. */
+.vid-script > * {
+  flex-shrink: 0;
+}
+.vid-script[data-full] > .aud-paste {
   flex: 1;
-  min-height: 200px;
+  min-height: 0;
+}
+.vid-script[data-full] > .aud-paste .acc-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.vid-script[data-full] > .aud-paste textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+}
+.vid-script > .vid-script__list {
+  flex: 1 1 0;
+  min-height: 120px;
   padding: 2px;
   overflow: auto;
 }
@@ -3054,6 +3076,17 @@ button.kho-card__open:focus-visible,
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+}
+.vid-chipset {
+  display: inline-flex;
+  gap: 2px;
+}
+.vid-chip--x {
+  min-width: 24px;
+  padding-inline: 0;
+  border-color: var(--ui-border);
+  background: transparent;
+  color: var(--ui-danger);
 }
 .vid-chip--add {
   border-style: dashed;
@@ -3143,9 +3176,17 @@ button.vid-group__head {
   .vid-cols {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vid-script {
+  .vid-script,
+  .vid-script[data-full] {
     position: static;
+    height: auto;
     max-height: 560px;
+  }
+  .vid-script > .vid-script__list {
+    flex-basis: auto;
+  }
+  .vid-script[data-full] > .aud-paste textarea {
+    min-height: 120px;
   }
 }
 .vid-stage {
@@ -3193,13 +3234,45 @@ button.vid-group__head {
   height: 6px;
   background: var(--ui-border);
 }
-.vid-mark {
+.vid-markbox {
   position: absolute;
   top: 22px;
   width: 24px;
   height: 24px;
-  padding: 0;
   transform: translateX(-12px);
+}
+.vid-markbox[data-on],
+.vid-markbox:hover,
+.vid-markbox:focus-within {
+  z-index: 2;
+}
+/* ✕ nhỏ: hiện ở mốc đang chọn, đang trỏ chuột hoặc đang có tiêu điểm. */
+.vid-mark-x {
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  display: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--ui-danger);
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-danger);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+.vid-markbox[data-on] > .vid-mark-x,
+.vid-markbox:hover > .vid-mark-x,
+.vid-markbox:focus-within > .vid-mark-x {
+  display: block;
+}
+.vid-mark {
+  display: block;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: 2px solid var(--ui-border);
   border-radius: 50%;
   background: var(--ui-surface);
@@ -3231,11 +3304,15 @@ button.vid-group__head {
 .vid-card[data-on] {
   border-color: var(--ui-primary);
 }
-.vid-card--loose {
-  border-color: var(--ui-warning);
+.aud-quiz.vid-loose > li {
+  border: 2px solid var(--ui-warning);
+  background: var(--ui-surface);
 }
-.vid-card h4 {
+.vid-loose__note {
   margin: 0;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  font-weight: 700;
 }
 .vid-card__title {
   padding: 0;
