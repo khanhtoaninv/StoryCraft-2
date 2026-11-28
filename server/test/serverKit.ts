@@ -1,6 +1,6 @@
 // Dụng cụ cho kiểm máy chủ thử: chạy `wrangler dev` thật (Worker + LiveRoom + D1 + R2 giả lập) trong
 // tiến trình con, gọi HTTP và WebSocket như máy giáo viên / học sinh.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
@@ -34,6 +34,20 @@ function wranglerPath(): string {
 }
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const WINDOWS = process.platform === 'win32';
+
+/** Gửi tín hiệu dừng cho cả cây tiến trình của máy chủ thử. Windows dùng `taskkill /T` (luôn dừng ngay). */
+function signal(child: ChildProcess, name: 'SIGTERM' | 'SIGKILL') {
+  try {
+    if (!WINDOWS) process.kill(-child.pid!, name);
+    else if (spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], HIDDEN).status !== 0)
+      child.kill(name);
+  } catch {
+    child.kill(name);
+  }
+}
+const HIDDEN = { stdio: 'ignore', windowsHide: true } as const;
 
 export interface Server {
   base: string;
@@ -69,7 +83,10 @@ export async function startServer(
     {
       env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
-      detached: true,
+      // Nhóm tiến trình riêng để dừng cả cây. Windows không có nhóm kiểu này, và `detached` ở đó mở một cửa sổ
+      // console cho mỗi lần bật.
+      detached: !WINDOWS,
+      windowsHide: true,
     },
   );
   let out = '';
@@ -101,18 +118,9 @@ export async function startServer(
     async stop() {
       if (exited) return;
       // Dừng cả nhóm tiến trình (wrangler + workerd) để giải phóng cổng.
-      try {
-        process.kill(-child.pid!, 'SIGTERM');
-      } catch {
-        child.kill('SIGTERM');
-      }
+      signal(child, 'SIGTERM');
       await Promise.race([exit, sleep(10_000)]);
-      if (!exited)
-        try {
-          process.kill(-child.pid!, 'SIGKILL');
-        } catch {
-          /* đã dừng */
-        }
+      if (!exited) signal(child, 'SIGKILL');
       await exit;
     },
   };

@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.75` (phiên 52, 28/11/2026), **mức 2:** đơn vị 853/854 (ca đo giờ, chạy lại đạt), máy chủ 169/169, trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: đơn vị 849/849, máy chủ 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt 20/20. Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.76` (phiên 52, 28/11/2026; chỉ sửa mã test, chưa chạy). **Mức 2 ở `0.12.75`:** đơn vị 853/854 (ca đo giờ, chạy lại đạt), máy chủ 169/169, trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
 - Bản này đổi course sang `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.75`; chờ kiểm tay, duyệt mốc.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.76`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **Video:** `0.12.74` đã code màn sửa hai khối, mốc ở cuối câu, hiệu ứng 1 giây (`LICH-SU.md` "Đợt 0.12.74"); `0.12.75` sửa khối video che nút → xem màn thật, duyệt, sửa SPEC §11.7 / §12.4. Chưa chốt giới hạn tải 50 MB. Chưa thử khóa thật, video dài, MOV.
+- **Video:** `0.12.74` đã code màn sửa hai khối, mốc ở cuối câu, hiệu ứng 1 giây (`LICH-SU.md` "Đợt 0.12.74"); `0.12.75` sửa khối video che nút → xem màn thật, duyệt, sửa SPEC §11.7 / §12.4. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -19,10 +19,10 @@
 - Cách chụp, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt. Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
 
 ## Việc khác còn lại
-- Chờ code: cửa sổ `node.exe` khi test (`serverKit.ts`).
+- `0.12.76` sửa cửa sổ `node.exe`: chờ test xác nhận.
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
-3. Chạy đủ bộ e2e vẫn đỏ vài chục ca mốc 12 do quá hạn (chạy lại thì đạt), nguyên nhân chưa chứng minh; `m11-dang-nhap` "máy dùng chung" chập chờn.
+3. Chạy đủ bộ e2e vẫn đỏ vài chục ca mốc 12 do quá hạn (chạy lại thì đạt), chưa rõ vì sao; `m11-dang-nhap` "máy dùng chung" chập chờn.
 4. Bảng bài / mẫu / giáo trình mốc 11 ở kho trường (chỉ đọc): bỏ sau khi chuyển trên máy chủ thật. Làm nóng đệm `0.11.6` (`Teach.tsx`): mốc 13.
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
@@ -54,5 +54,5 @@
 
 ## Git
 - Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
-- Phiên 52: đã gộp tới `0.12.74` vào `main` cục bộ. `0.12.75` chưa gộp. Chưa đẩy.
+- Phiên 52: đã gộp tới `0.12.74` vào `main` cục bộ. `0.12.75`, `0.12.76` chưa gộp. Chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
