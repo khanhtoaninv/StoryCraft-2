@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.83: chấm bài đọc, Dạng bài, đợt 1–4 (phiên 52, 28/11/2026; SPEC 3.12, 3.13; chưa chạy test)
+## Đợt 0.12.83: chấm bài đọc, Dạng bài, đợt 1–4 (phiên 52, 28/11/2026; SPEC 3.12, 3.13; đạt mức 2)
 
 **Đã code** (người dùng "code tất cả các đợt đi"; `KE-HOACH-DUNG.md`):
 1. Cài đặt › Dạng bài (chỉ Admin): bốn mục, thẻ mở / thu gọn, "Tiêu chí mặc định" theo mục, "Bản cũ", bản lưu cũ lấy mặc định ở mục chưa có; Gen Quiz, tạo lại câu theo cách viết câu hỏi và thể loại. Thẻ Cài đặt: Theme, Dịch vụ AI, Dạng bài.
@@ -12,6 +12,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Phần tương tác Reading thêm `genre`, `focus`, `targets` (không đổi `formatVersion` course).
 - Bỏ `ReadingCriteriaSettings.tsx` (thay bằng `DangBaiSettings.tsx`).
 - Đã chạy typecheck, lint, build: đạt. **Chưa chạy test.** Kiểm mới viết, chưa chạy: `src/core/readingGrade.test.ts`, một ca trong `server/test/m12-reading.test.ts`; chưa viết kiểm trình duyệt cho đợt 1–4.
+
+**Test mức 2 (29/11/2026, "test mức 2"):** đơn vị 915/915; máy chủ 175/175; trình duyệt 31/31 (`m12-reading`, `m12-kiem-duyet`, `m12-sua-cai-dat`, `m12-thu-vien`, `m12-thu-vien-the`, `m12-ui-thu-vien`, `m12-audio`, `m12-video`; cổng 4173 / 8887). Sửa hai ca cũ theo hành vi mới: câu lệnh Gen Quiz lấy theo cách viết câu hỏi (`readingKit.test.ts`); danh sách thể loại trả thêm "yếu tố" (`m12-reading.test.ts`, sửa xong chạy lại riêng tệp 6/6). Không sửa mã app. Một lượt đơn vị có 1 ca đỏ chưa ghi được tên; 4 lượt sau đều đạt.
 
 **Đặc tả đã đọc:** §11.3 (Trình duyệt, Kiểm duyệt), §11.7 toàn bộ Reading (gồm chấm bài, Dạng bài, tiêu chí soạn, tiêu chí chấm và câu hỏi); `DE-XUAT-READING-CHAM-BAI.md`.
 
@@ -32,7 +34,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 7. Bài đã dùng lưu thêm "Trọng tâm" để thanh "Cách soạn" hiện lại.
 8. "Chấm lại" ở màn soạn chạy ngay theo thanh "Cách soạn"; ở trang mục, Kiểm duyệt thì hỏi lại cấp, thể loại.
 
-- 28/11/2026 (phiên 52) · `0.12.83`: chấm bài đọc, Dạng bài, đợt 1–4; typecheck, lint, build đạt; chưa chạy test.
+- 28/11/2026 (phiên 52) · `0.12.83`: chấm bài đọc, Dạng bài, đợt 1–4; typecheck, lint, build đạt; đạt mức 2 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 31/31.
 
 ## Đợt 0.12.82: Reading giao diện theo bản phác, đợt 0 (phiên 53, 28/11/2026; SPEC 3.13; test mức 2 đạt)
 

@@ -241,7 +241,12 @@ describe('Reading ở máy chủ', () => {
     expect((await put({ ...criteria, rules: '' })).status).toBe(422);
     expect((await put(criteria)).data.isDefault).toBe(false);
     expect((await gv.get('/lib/reading/criteria')).data.genres).toEqual([
-      { id: 'info', name: 'Thông tin, giải thích' },
+      {
+        id: 'info',
+        name: 'Thông tin, giải thích',
+        // Bản lưu không khai mục này thì lấy mặc định; hộp "Chấm bài" cần để hiện cho giáo viên.
+        elements: ['đối tượng được giới thiệu', 'ít nhất 2 khía cạnh'],
+      },
     ]);
     const id = await reading(gv);
     const compose = await gv.post(`/lib/items/${id}/reading/compose`, {
