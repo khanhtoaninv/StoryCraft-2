@@ -53,5 +53,5 @@
 
 ## Git
 - Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
-- Phiên 52: `main` cục bộ mới tới mã `0.12.72` (lỗi phụ đề CC); `0.12.73`, `0.12.74` chưa gộp. Chưa đẩy.
+- Phiên 52: đã gộp tới `0.12.74` vào `main` cục bộ (còn 1 ca đỏ `m12-video`). Chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
