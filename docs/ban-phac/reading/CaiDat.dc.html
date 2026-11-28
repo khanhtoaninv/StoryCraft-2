@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cài đặt Dạng bài</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#18181B}a:hover{color:#0B6FBA}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid #0B8CE9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#F4F4F5;color:#18181B;font:13px/1.45 Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<strong style="font-size:15px">Cài đặt</strong>
+<span style="color:#6B6B74">Theme</span><span style="color:#6B6B74">Dịch vụ AI</span><span style="padding:4px 12px;border-radius:999px;background:#18181B;color:#fff;font-weight:600">Dạng bài</span>
+</header>
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+<nav aria-label="Dạng bài" style="flex:1 1 220px;max-width:100%;display:flex;flex-direction:column;gap:4px;padding:10px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<b style="padding:6px 10px">Reading</b>
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+<button type="button" aria-current="{{ s.on }}" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.name }}</button>
+</sc-for>
+<span style="padding:6px 10px;color:#6B6B74">Audio (sau)</span>
+<span style="padding:6px 10px;color:#6B6B74">Video (sau)</span>
+</nav>
+
+<main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #E4E4E7">
+<b style="font-size:14px">{{ title }}</b>
+<span style="color:#6B6B74">Đang dùng bản mặc định</span>
+<span style="flex:1"></span>
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Tiêu chí mặc định</button>
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Bản cũ (0)</button>
+<button type="button" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:#F0F0F2">Thử</button>
+<button type="button" style="height:32px;padding:0 18px;border:0;border-radius:999px;background:#18181B;color:#fff;font-weight:600">Lưu</button>
+</div>
+
+<sc-if value="{{ isScore }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px;padding:14px 16px">
+<div style="border:1px solid #18181B;border-radius:12px">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#E9E9EC;border-radius:11px 11px 0 0"><b style="flex:1">1. Độ chính xác thông tin</b><span style="color:#6B6B74">Hiện · Thu gọn ▴</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px">
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">Mô tả</span><input value="Thông tin đúng theo tư liệu; thì động từ không làm sai nghĩa; tiêu đề, đề mục khớp nội dung" style="height:32px;padding:0 12px;border:0;border-radius:10px;background:#F0F0F2"></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">9–10</span><textarea rows="3" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">Mọi câu có căn cứ; thì, tiêu đề đúng</textarea></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">7–8</span><textarea rows="3" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">1 chỗ lệch nhỏ, không đổi nghĩa chính</textarea></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">5–6</span><textarea rows="3" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">Nhiều chỗ lệch nhỏ, hoặc tiêu đề không khớp</textarea></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">1–4</span><textarea rows="3" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">Có thông tin sai, bịa hoặc đảo nghĩa</textarea></label>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:10px;padding:9px 12px;border:1px solid #E4E4E7;border-radius:12px"><b style="flex:1">2. Trình độ ngôn ngữ</b><span style="color:#6B6B74">Mở ▾</span></div>
+<div style="display:flex;gap:10px;padding:9px 12px;border:1px solid #E4E4E7;border-radius:12px"><b style="flex:1">3. Mạch lạc, rõ nghĩa</b><span style="color:#6B6B74">Mở ▾</span></div>
+<div style="display:flex;gap:10px;padding:9px 12px;border:1px solid #E4E4E7;border-radius:12px"><b style="flex:1">4. Đáp ứng mục tiêu học tập · 4a, 4b, 4c</b><span style="color:#6B6B74">Mở ▾</span></div>
+<button type="button" style="height:32px;border:1px dashed #D4D4D8;border-radius:10px;background:#fff">+ Thêm tiêu chí (tối đa 8)</button>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:10px 12px;border-radius:12px;background:#F0F0F2">
+<b>Nhãn</b><span><b>Đạt:</b> chung ≥ <input aria-label="Đạt: điểm chung" value="8" style="width:44px;height:28px;text-align:center;border:0;border-radius:8px"> chính xác ≥ <input aria-label="Đạt: chính xác" value="8" style="width:44px;height:28px;text-align:center;border:0;border-radius:8px"> không tiêu chí &lt; <input aria-label="Đạt: sàn" value="6" style="width:44px;height:28px;text-align:center;border:0;border-radius:8px"></span>
+<span><b>Chưa đạt:</b> chính xác &lt; <input aria-label="Chưa đạt: chính xác" value="7" style="width:44px;height:28px;text-align:center;border:0;border-radius:8px"> hoặc có tiêu chí &lt; <input aria-label="Chưa đạt: sàn" value="5" style="width:44px;height:28px;text-align:center;border:0;border-radius:8px"></span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isQuestion }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:14px 16px">
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">Quy tắc viết câu hỏi</span><textarea rows="9" style="padding:10px 12px;border:0;border-radius:10px;background:#F0F0F2;line-height:1.7">1. Câu hỏi và đáp án bằng tiếng Anh, chỉ dựa trên bài đọc.
+2. Từ vựng, ngữ pháp trong câu hỏi không khó hơn cấp của bài.
+3. Mỗi câu hỏi một ý; không hai câu cùng một ý.
+4. Đáp án sai phải hợp lý nhưng sai rõ ràng theo bài.
+5. Các đáp án cùng kiểu, độ dài gần nhau.
+6. Không dùng "All of the above", "None of the above".
+7. Hạn chế câu phủ định; nếu dùng thì viết hoa "NOT".
+8. Câu mức Vừa, Khó không chép nguyên câu trong bài.</textarea></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">Câu đầu: Tổng quan</span><textarea rows="2" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">Hỏi ý chính của cả bài</textarea></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">Câu giữa: Chi tiết</span><textarea rows="2" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">Hỏi một ý, theo thứ tự trong bài</textarea></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span style="color:#6B6B74;font-size:12px">Câu cuối: Phản biện</span><textarea rows="2" style="padding:8px 10px;border:0;border-radius:10px;background:#F0F0F2">Xét đoán, suy luận, đánh giá; luôn Khó</textarea></label>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+<div style="padding:24px 16px;color:#6B6B74">{{ otherText }}</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { at: 'score' }; }
+  renderVals() {
+    const at = this.state.at;
+    const list = [['write', 'Soạn bài'], ['genre', 'Thể loại'], ['score', 'Chấm bài'], ['question', 'Câu hỏi']];
+    const sections = list.map(([id, name]) => ({
+      name,
+      on: at === id,
+      pick: () => this.setState({ at: id }),
+      style: 'height:32px;padding:0 10px 0 22px;border:0;border-radius:8px;text-align:left;background:' + (at === id ? '#E9E9EC' : 'transparent') + ';font-weight:' + (at === id ? '600' : '400'),
+    }));
+    const found = list.find((x) => x[0] === at);
+    return {
+      sections,
+      title: found[1],
+      isScore: at === 'score',
+      isQuestion: at === 'question',
+      isOther: at === 'write' || at === 'genre',
+      otherText: at === 'write' ? 'Quy tắc chung, bảng cấp, mô hình viết: giữ như màn hiện có.' : 'Mỗi thể loại: tên, bố cục, yếu tố bắt buộc, gợi ý câu hỏi; cùng kiểu thẻ mở / thu gọn.',
+    };
+  }
+}
+</script>
+</body>
+</html>

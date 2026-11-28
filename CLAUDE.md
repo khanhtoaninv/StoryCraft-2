@@ -47,6 +47,7 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - **Mọi thay đổi dữ liệu course đi qua hàm chỉnh sửa trung tâm** (`SPEC.md` 1.4). Không sửa thẳng dữ liệu.
 - **UI của app** theo `SPEC.md` mục 9 và skill `.claude/skills/storycraft-soft-mono` (tham khảo thêm `ui-ux-pro-max`) (quy tắc của đặc tả thắng khi mâu thuẫn). **Giao diện bài giảng** chỉ lấy giá trị từ token theme; không mã màu / cỡ cứng trong thành phần bài giảng. Hai lớp không dùng chung token.
 - **Mọi thao tác xóa phải hỏi xác nhận** (quy tắc đầy đủ ở `SPEC.md` 8.8).
+- **Bám bản phác:** màn có bản phác đã duyệt (đặc tả dẫn tới) thì đọc tệp bản phác của màn đó trước khi code (`docs/ban-phac/`); code đúng bố cục, vị trí, nhãn, điều khiển. Code xong chụp từng màn, đối chiếu với bản phác, sửa chỗ lệch; không tự lệch, không bỏ sót phần đã vẽ. Cần lệch thì hỏi. Báo cáo nêu màn đã đối chiếu và chỗ còn khác.
 - Dữ liệu course phải hợp lệ với `docs/schema/course.schema.json`; đổi cấu trúc dữ liệu thì cập nhật schema, tăng `formatVersion`, viết hàm chuyển cũ → mới, và ghi vào nhật ký.
 
 ## Phiên bản

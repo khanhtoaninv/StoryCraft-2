@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xem trước in, PDF</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#18181B}a:hover{color:#0B6FBA}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid #0B8CE9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#F4F4F5;color:#18181B;font:13px/1.45 Inter,system-ui,sans-serif">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<button type="button" aria-label="Quay lại bài đọc" style="width:32px;height:32px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">←</button>
+<strong style="font-size:15px">In / Tải PDF</strong>
+<span style="color:#6B6B74">Why Bees Matter · A4 dọc · {{ pageCount }} trang</span>
+<span style="flex:1"></span>
+<button type="button" style="height:32px;padding:0 18px;border:0;border-radius:999px;background:#18181B;color:#fff;font-weight:600">In / Lưu PDF</button>
+</header>
+
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+<aside aria-label="Tùy chọn in" style="flex:1 1 280px;max-width:100%;display:flex;flex-direction:column;gap:4px;padding:14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<b style="font-size:14px;margin-bottom:4px">Nội dung</b>
+<span style="color:#6B6B74;padding-bottom:4px">Bài đọc, tiêu đề, nguồn: luôn in</span>
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
+<label style="display:flex;align-items:center;gap:10px;min-height:32px"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.flip }}" style="width:16px;height:16px;accent-color:#18181B"> {{ c.name }}</label>
+</sc-for>
+<sc-if value="{{ questions }}" hint-placeholder-val="{{ true }}"><span style="padding:6px 10px;border:1px solid #C2410C;border-radius:10px;color:#C2410C">2 câu còn Nháp không được in</span></sc-if>
+
+<b style="font-size:12px;color:#6B6B74;font-weight:500;margin-top:10px">Từ ẩn</b>
+<div role="group" aria-label="Từ ẩn" style="display:flex;gap:2px;padding:3px;border-radius:12px;background:#F0F0F2">
+<sc-for list="{{ hides }}" as="h" hint-placeholder-count="2"><button type="button" aria-pressed="{{ h.on }}" onClick="{{ h.pick }}" style="{{ h.style }}">{{ h.name }}</button></sc-for>
+</div>
+
+<b style="font-size:12px;color:#6B6B74;font-weight:500;margin-top:10px">Cỡ chữ</b>
+<div role="group" aria-label="Cỡ chữ" style="display:flex;gap:2px;padding:3px;border-radius:12px;background:#F0F0F2">
+<sc-for list="{{ fonts }}" as="f" hint-placeholder-count="3"><button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.name }}</button></sc-for>
+</div>
+<span style="margin-top:auto;color:#6B6B74;font-size:12px">Để tải tệp: bấm "In / Lưu PDF", trong hộp in chọn "Lưu thành PDF".</span>
+</aside>
+
+<main aria-label="Xem trước trang in" style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:16px;padding:16px;background:#E4E4E7;border-radius:14px;color:#000">
+
+<section aria-label="Trang 1" style="width:540px;max-width:100%;min-height:764px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:36px 40px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)">
+<sc-if value="{{ name }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:12px;font-size:11px"><span style="flex:3;border-bottom:1px dotted #000">Họ tên:</span><span style="flex:1;border-bottom:1px dotted #000">Lớp:</span><span style="flex:1;border-bottom:1px dotted #000">Ngày:</span></div>
+</sc-if>
+<div style="{{ body }}">
+<h1 style="margin:4px 0 8px;font-size:1.55em;line-height:1.3">Why Bees Matter</h1>
+<p style="margin:0 0 10px">Bees visit flowers to collect food. While they do this, they move <b style="text-decoration:underline">{{ pollen }}</b> from one flower to another. Many fruits and vegetables depend on this work.</p>
+<sc-if value="{{ picture }}" hint-placeholder-val="{{ true }}">
+<div style="width:60%;aspect-ratio:3/2;margin:0 auto 10px;overflow:hidden;border:3px solid #D4D4D8;border-radius:26px">
+<svg viewBox="0 0 600 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block">
+<rect width="600" height="400" fill="#CFE8F7"></rect><rect y="285" width="600" height="115" fill="#9CCB7A"></rect>
+<g fill="#F29BB5"><circle cx="170" cy="215" r="34"></circle><circle cx="215" cy="248" r="34"></circle><circle cx="198" cy="300" r="34"></circle><circle cx="142" cy="300" r="34"></circle><circle cx="125" cy="248" r="34"></circle></g>
+<circle cx="170" cy="262" r="30" fill="#F6C945"></circle>
+<ellipse cx="410" cy="188" rx="76" ry="48" fill="#F6C945"></ellipse><path d="M392 142v92M428 142v92" stroke="#2B2B2B" stroke-width="16"></path><circle cx="338" cy="184" r="28" fill="#2B2B2B"></circle>
+</svg>
+</div>
+</sc-if>
+<h2 style="margin:0 0 4px;font-size:1.15em">What is causing the problem?</h2>
+<p style="margin:0 0 10px">One cause is the loss of wild flowers. When fields are used for a single crop, bees have less food. Diseases carried by small insects called <b style="text-decoration:underline">mites</b> also weaken whole <b style="text-decoration:underline">{{ colonies }}</b>.</p>
+<h2 style="margin:0 0 4px;font-size:1.15em">What are the results?</h2>
+<p style="margin:0 0 10px">As a result, some farms produce less fruit. So growers must pay to bring in hives from other regions.</p>
+<p style="margin:0;color:#444;font-size:.8em">Adapted from City Science Weekly; Green Farm Report</p>
+</div>
+<span style="margin-top:auto;text-align:right;font-size:10px;color:#444">1</span>
+</section>
+
+<sc-if value="{{ second }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Trang 2" style="width:540px;max-width:100%;min-height:764px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;padding:36px 40px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)">
+<sc-if value="{{ vocab }}" hint-placeholder-val="{{ true }}">
+<div style="{{ body }}">
+<h2 style="margin:0 0 6px;font-size:1.15em">New words</h2>
+<table style="width:100%;border-collapse:collapse;font-size:.92em">
+<tbody>
+<tr><td style="border:1px solid #999;padding:4px 8px"><b>pollen</b></td><td style="border:1px solid #999;padding:4px 8px">/ˈpɒlən/</td><td style="border:1px solid #999;padding:4px 8px">a fine powder that flowers make</td></tr>
+<tr><td style="border:1px solid #999;padding:4px 8px"><b>mite</b></td><td style="border:1px solid #999;padding:4px 8px">/maɪt/</td><td style="border:1px solid #999;padding:4px 8px">a very small animal like a spider</td></tr>
+<tr><td style="border:1px solid #999;padding:4px 8px"><b>colony</b></td><td style="border:1px solid #999;padding:4px 8px">/ˈkɒləni/</td><td style="border:1px solid #999;padding:4px 8px">a group of bees that live together</td></tr>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{ questions }}" hint-placeholder-val="{{ true }}">
+<div style="{{ body }}">
+<h2 style="margin:0 0 6px;font-size:1.15em">Questions</h2>
+<p style="margin:0 0 4px"><b>1. What is the text mainly about?</b></p>
+<p style="margin:0 0 10px">A. How to keep bees at home<br>B. Why fewer bees is a problem<br>C. How flowers grow in fields<br>D. Where farmers sell fruit</p>
+<p style="margin:0 0 4px"><b>2. According to the text, what carries some diseases?</b></p>
+<p style="margin:0 0 10px">A. Mites<br>B. Wild flowers<br>C. Farmers<br>D. Fruit trees</p>
+<p style="margin:0 0 4px"><b>3. Why might some foods become more expensive?</b></p>
+<p style="margin:0">A. Farmers grow more crops<br>B. Bees eat the fruit<br>C. Bee numbers keep falling<br>D. Hives become cheaper</p>
+</div>
+</sc-if>
+<span style="margin-top:auto;text-align:right;font-size:10px;color:#444">2</span>
+</section>
+</sc-if>
+
+<sc-if value="{{ answers }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Trang đáp án" style="width:540px;max-width:100%;min-height:764px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:36px 40px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)">
+<div style="{{ body }}">
+<h2 style="margin:0 0 8px;font-size:1.15em">Đáp án (dành cho giáo viên)</h2>
+<p style="margin:0">1. B<br>2. A<br>3. C</p>
+<sc-if value="{{ blank }}" hint-placeholder-val="{{ false }}"><p style="margin:10px 0 0">Từ điền: pollen, colonies</p></sc-if>
+</div>
+<span style="margin-top:auto;text-align:right;font-size:10px;color:#444">{{ pageCount }}</span>
+</section>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picture: true, vocab: true, questions: true, answers: false, name: true, blank: false, font: 'm' }; }
+  renderVals() {
+    const s = this.state;
+    const flip = (k) => () => this.setState({ [k]: !this.state[k] });
+    const checks = [['picture', 'Ảnh minh họa'], ['vocab', 'Bảng từ mới'], ['questions', 'Câu hỏi'], ['answers', 'Đáp án cho giáo viên (trang riêng)'], ['name', 'Dòng Họ tên, Lớp, Ngày']]
+      .map(([k, name]) => ({ name, on: s[k], flip: flip(k) }));
+    const seg = (on) => 'flex:1;height:28px;padding:0 8px;border:0;border-radius:9px;background:' + (on ? '#18181B' : 'transparent') + ';color:' + (on ? '#fff' : '#18181B') + ';font-weight:' + (on ? '600' : '400');
+    const hides = [[false, 'Hiện chữ'], [true, 'Chừa trống']].map(([v, name]) => ({ name, on: s.blank === v, style: seg(s.blank === v), pick: () => this.setState({ blank: v }) }));
+    const fonts = [['s', 'Nhỏ'], ['m', 'Vừa'], ['l', 'Lớn']].map(([v, name]) => ({ name, on: s.font === v, style: seg(s.font === v), pick: () => this.setState({ font: v }) }));
+    const second = s.vocab || s.questions;
+    return {
+      checks, hides, fonts, second,
+      picture: s.picture, vocab: s.vocab, questions: s.questions, answers: s.answers, name: s.name, blank: s.blank,
+      pageCount: 1 + (second ? 1 : 0) + (s.answers ? 1 : 0),
+      pollen: s.blank ? '__________' : 'pollen',
+      colonies: s.blank ? '__________' : 'colonies',
+      body: 'font-size:' + { s: 11, m: 13, l: 15 }[s.font] + 'px;line-height:1.7',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.81`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chấm điểm bài đọc, Dạng bài:** đã duyệt, SPEC 3.12; chờ lệnh "code" (4 đợt, `KE-HOACH-DUNG.md`). Chờ xác nhận chi tiết tự thêm (`LICH-SU.md` "Bản 3.12").
+- **Chấm điểm, giao diện Reading:** SPEC 3.12, 3.13 đã ghi; chờ lệnh "code" (5 đợt, `KE-HOACH-DUNG.md`). Chờ xác nhận: `LICH-SU.md` "Bản 3.13".
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
 - **Reading từ tư liệu** (SPEC 3.10): `0.12.80`, đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.80").
 - **Reading** (SPEC 3.9): `0.12.79`, đạt mức 2; chờ xem tay, thử khóa, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79").

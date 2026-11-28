@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Người duyệt xem điểm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#18181B}a:hover{color:#0B6FBA}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #0B8CE9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#F4F4F5;color:#18181B;font:13px/1.45 Inter,system-ui,sans-serif">
+<header style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<strong style="font-size:15px">Kiểm duyệt</strong><span style="color:#6B6B74">3 bài đọc chờ duyệt</span>
+</header>
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+<section aria-label="Danh sách chờ duyệt" style="flex:999 1 620px;min-width:0;overflow-x:auto;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<table style="width:100%;min-width:600px;border-collapse:collapse">
+<thead><tr style="color:#6B6B74;font-size:12px;text-align:left"><th style="padding:10px 14px;font-weight:500">Bài</th><th style="font-weight:500">Người gửi</th><th style="font-weight:500">Cấp · Thể loại</th><th style="font-weight:500">Đánh giá</th></tr></thead>
+<tbody>
+<tr style="border-top:1px solid #E4E4E7;background:#E9E9EC"><td style="padding:12px 14px"><b>A Greener School</b></td><td>Giáo viên A</td><td>A2 · Vấn đề, giải pháp</td><td><button type="button" onClick="{{ toggle }}" aria-expanded="{{ open }}" style="padding:3px 12px;border:1px solid #C2410C;border-radius:999px;background:#fff;color:#C2410C;font-weight:600">7,8 · Cần xem lại</button></td></tr>
+<tr style="border-top:1px solid #E4E4E7"><td style="padding:12px 14px"><b>Why Bees Matter</b></td><td>Giáo viên B</td><td>B1 · Nguyên nhân, kết quả</td><td><span style="padding:3px 12px;border-radius:999px;background:#18181B;color:#fff;font-weight:600">✓ 9,3 · Đạt</span></td></tr>
+<tr style="border-top:1px solid #E4E4E7"><td style="padding:12px 14px"><b>City or Village?</b></td><td>Giáo viên C</td><td>A2 · So sánh</td><td><span style="padding:3px 12px;border:1px dashed #D4D4D8;border-radius:999px;color:#6B6B74">Chưa chấm</span> <button type="button" style="margin-left:6px;border:0;background:transparent;text-decoration:underline">Chấm bài</button></td></tr>
+</tbody>
+</table>
+</section>
+
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<aside aria-label="Kết quả đánh giá" style="flex:1 1 420px;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px;background:#fff;border:1px solid #E4E4E7;border-radius:14px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="font-size:36px;font-weight:700;line-height:1">7,8</span>
+<div style="flex:1"><b>A Greener School</b><div style="color:#C2410C;font-weight:600">! Cần xem lại</div></div>
+<button type="button" onClick="{{ toggle }}" aria-label="Đóng" style="width:32px;height:32px;border:0;border-radius:999px;background:#F0F0F2">✕</button>
+</div>
+<div style="padding:8px 10px;border:1px solid #C2410C;border-radius:10px"><b>Cần xem trước:</b> tiêu chí 1 được 7. Một con số không thấy trong tư liệu.</div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;column-gap:12px;font-variant-numeric:tabular-nums">
+<span>1. Chính xác thông tin</span><b style="color:#C2410C">7</b>
+<span>2. Trình độ ngôn ngữ</span><b>8</b>
+<span>3. Mạch lạc, rõ nghĩa</span><b>8</b>
+<span>4a. Đặc trưng thể loại <span style="color:#6B6B74">3/4, thiếu tác động</span></span><b>8</b>
+<span>4b. Ngữ liệu đặt câu hỏi <span style="color:#6B6B74">4/5</span></span><b>8</b>
+<span style="color:#6B6B74">4c. Ngôn ngữ trọng tâm (không áp dụng)</span><span style="color:#6B6B74">–</span>
+</div>
+<span style="padding:6px 8px;border-radius:8px;background:#F0F0F2">“Last year the school saved 40% of its water.”</span>
+<button type="button" style="align-self:flex-start;height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Mở bài đọc và nhận xét</button>
+<div style="display:flex;gap:8px;margin-top:auto">
+<button type="button" style="height:32px;padding:0 14px;border:1px solid #E4E4E7;border-radius:999px;background:#fff">Trả lại…</button>
+<span style="flex:1"></span>
+<button type="button" style="height:32px;padding:0 18px;border:0;border-radius:999px;background:#18181B;color:#fff;font-weight:600">Duyệt</button>
+</div>
+</aside>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: true }; }
+  renderVals() { return { open: this.state.open, toggle: () => this.setState({ open: !this.state.open }) }; }
+}
+</script>
+</body>
+</html>

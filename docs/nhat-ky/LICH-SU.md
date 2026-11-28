@@ -2,6 +2,23 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản 3.13, sửa đặc tả: giao diện Reading bám bản phác (28/11/2026; người dùng "đồng ý với các tự thêm, nhưng hãy đảm bảo bám sát UI/UX của bản phác thảo"; chưa code)
+
+- 7 chi tiết tự thêm của bản 3.12: **đã duyệt**.
+- Ghi vào `SPEC.md` mục "Reading: giao diện theo bản phác" (7 màn), gồm cả ba phần trước chỉ có ở bản phác (Xem đánh dấu / Sửa chữ, khung soạn toàn màn hình, "Cần xem trước") và các chỗ app đang lệch ở màn 6, 7 (thay tự quyết 2 của `0.12.81`: ✕ về góc trên phải).
+- Chụp bản phác (bản `1795875076-864f`) vào `docs/ban-phac/reading/`. `CLAUDE.md`: thêm nguyên tắc "Bám bản phác". `KE-HOACH-DUNG.md`: thêm đợt 0.
+
+**Chi tiết tự thêm cho phần bản phác không vẽ (chờ xác nhận):**
+1. "Xem khi dạy", "Làm lại" nằm ở header; tên bài sửa tại header.
+2. Cảnh báo soát vào hàng "Cảnh báo soát (n)" trong thẻ Đánh giá, câu liên quan tô ở "Xem đánh dấu".
+3. Bài đã dùng: giữ bố cục màn 2.
+4. Nút nguồn "Đánh giá", "Lấy lại" ở hàng nguồn; nút "Gen nội dung" ở thẻ từ.
+5. Kiểm duyệt: loại khác ghi "–" ở cột mới.
+6. Cài đặt: thẻ khóa đổi tên "Dịch vụ AI" theo bản phác.
+7. Dời tâm: có thanh trượt như bản phác, vẫn cuộn chuột được. Hỏi xóa ảnh giữ kiểu hộp chung (§8.8), không phải khung nhỏ dưới ảnh.
+
+- 28/11/2026 (phiên 52) · tài liệu: đặc tả bản 3.13, giao diện Reading theo bản phác.
+
 ## Bản 3.12, sửa đặc tả: chấm điểm bài đọc, Dạng bài (28/11/2026; người dùng "Duyệt cả 7"; chưa code)
 
 Duyệt 7 điểm ở mục 9 `DE-XUAT-READING-CHAM-BAI.md`; cả đề xuất vào `SPEC.md` §11.7 (mục mới "Reading: chấm bài", "Cài đặt › Dạng bài", "tiêu chí chấm và câu hỏi mặc định"), §11.3, §15.
