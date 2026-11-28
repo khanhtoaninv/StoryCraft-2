@@ -2,6 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: tài nguyên tương tác "Reading" (phiên 52, 28/11/2026; người dùng nêu; chưa code, chưa vào đặc tả)
+
+**Ý tưởng** (mục mới trong "+ Tạo mới" của Thư viện): dán một bài báo tiếng Anh → (1) ước lượng cấp độ, viết lại theo cấp muốn chọn, giáo viên sửa rồi xác nhận làm bài đọc; được bỏ qua → (2) tạo âm cả bài, rồi tạo script để tô chữ, bấm câu để nghe; thanh định dạng B, I, U, H1, H2, H3, màu, `[x]`, `[[x]]` → (3) `[x]` từ ẩn (bấm mở), `[[x]]` từ mới (ảnh, từ, phiên âm, giải thích; gen nội dung bằng AI; gen âm cho từ và giải thích) → (4) Quiz: số câu, dạng, độ khó; câu đầu hỏi tổng quan, câu giữa hỏi ý, câu cuối tư duy phản biện; mỗi câu có câu dẫn chứng, được tô khi hiển thị. Hiển thị: 1 màn (âm, bài đọc) hoặc 2 màn (trái âm, bài đọc; phải quiz).
+
+**Người dùng chốt:**
+1. Mọi nội dung bằng tiếng Anh.
+2. Bảng từ mới chỉ ở phần soạn (cài đặt). Khi trình chiếu, từ mới màu xanh biển, gạch chân; bấm ra khung nổi: ảnh (nếu có) trên cùng, rồi từ, phiên âm, giải thích.
+3. Một màn / hai màn như Audio (một màn: quiz ở trang 2).
+4. Chuyển cấp là viết lại theo độ dài (số từ): Pre A1 60; A1 90–150; A2 190–250; B1 "30–400" (nghi gõ thiếu, chờ xác nhận 300–400); B2 500–650; C1 600–900.
+5. Tên chính thức: **Reading**.
+
+**Chờ xác nhận:** hai câu trả lời "Ok" (ảnh từ mới: AI tạo hay tải lên; dạng câu: thêm Đúng / Sai / Không có thông tin hay không); B1; bài gốc ngắn hơn mức đích; tiêu chí ngoài số từ; thời điểm tô câu dẫn chứng; nguồn bài.
+
+**Đã rà (đề xuất):** dùng lại khung tương tác (§11.7), Tạo âm và canh thời gian giữ chữ gốc (§12.4), che `[ ]`, từ mới của Card Đọc (`readModel.ts`), gợi ý câu hỏi kèm câu căn cứ. Mới: chuyển cấp, H1–H3 (đổi schema, tăng `formatVersion`), `[[x]]`, câu dẫn chứng gắn vào dòng script. Tạo âm giới hạn 4096 ký tự, bài B2 / C1 có thể vượt: tạo theo đoạn rồi ghép. Nên chốt chữ trước khi tạo âm.
+
 ## Đợt 0.12.78: kéo mốc sang câu khác, ô phụ đề cao bằng nút Mốc (phiên 52, 28/11/2026; lệnh "code đi đã")
 
 - Khung Script: kéo nhãn "◆ Mốc N", thả vào dòng khác thì mốc về cuối câu chứa dòng đó (`cueDrag.ts`); dòng nhận mốc được tô; tới mép khung tự cuộn; câu đích đã có mốc thì báo, không chuyển; bấm không kéo vẫn chọn mốc; Ctrl+Z lấy lại.
