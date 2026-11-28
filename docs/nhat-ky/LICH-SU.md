@@ -3748,3 +3748,18 @@ Lệnh "Code cả 3 đợt kèm sửa lỗi 0.12.50" (26/11). Kế hoạch: `doc
 - SPEC §7.6 (theme chung do Admin), §11.7 (tài nguyên tương tác, Audio), bổ sung §10.3 mục B và §12.4; `KE-HOACH-DUNG.md` mốc 13 (việc 10, tiêu chí), mốc 18 (việc 3).
 - **Tự quyết khi viết (người dùng đồng ý cả 6 ngày 27/11/2026):** quyền sửa phần tương tác theo quyền sửa mục; Quiz cố định 4 đáp án như bản phác; Script soạn theo §12.4; câu trả về sai dạng bị loại; hủy được khi đang tạo; khóa không gửi xuống trình duyệt; tiêu chí nghiệm thu ở mốc 13.
 - 27/11/2026 (phiên 51) · lập kế hoạch triển khai Audio tương tác (`docs/KE-HOACH-AUDIO-TUONG-TAC.md`), chờ duyệt; chưa code.
+
+## Thảo luận: kéo mốc sang câu khác trong khung Script (phiên 52, 28/11/2026; Video; người dùng nêu, chưa code)
+Yêu cầu: "cho phép kéo mốc để đưa lên câu khác trong card Scripts".
+
+Đề xuất cách làm (chờ lệnh "code"):
+- Kéo nhãn "◆ Mốc N", thả vào dòng khác (trên hoặc dưới): mốc về **cuối câu đó**; câu hỏi đi theo mốc; số mốc xếp lại theo thời gian.
+- Câu đích đã có mốc: không chuyển, báo "Cuối câu đó đã có mốc.".
+- Không hỏi (không phải xóa); Ctrl+Z là một bước.
+- Khi kéo: tô dòng đích; tới mép danh sách thì tự cuộn. Bấm (không kéo) vẫn chọn mốc như cũ.
+- Dòng không có thời gian: không thả được.
+- Khi code cần ghi vào đặc tả §11.7.
+
+## Test mức 2 cho `0.12.77` (phiên 52, 28/11/2026; bị ngắt giữa chừng)
+- Đơn vị: **đạt 858/859, lỗi 1** (`src/ui/tokens.test.ts`: `ops.css` có cỡ chữ 10 px, tối thiểu 12). Chưa sửa.
+- Máy chủ: bị ngắt, chưa có kết quả. Trình duyệt: chưa chạy.

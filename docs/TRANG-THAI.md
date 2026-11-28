@@ -4,12 +4,13 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.8** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.77` (phiên 52, 28/11/2026; **chưa chạy test**). Mức 1 ở `0.12.76`: 854/854, 169/169. Mức 2 ở `0.12.75`: trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
+- **Phiên bản app:** `0.12.77` (phiên 52, 28/11/2026; **mức 2 dở**: đơn vị 858/859). Mức 1 ở `0.12.76`: 854/854, 169/169. Mức 2 ở `0.12.75`: trình duyệt 10/10. Mức 3 gần nhất ở `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt. `PW_CHROMIUM`: Chrome thật.
 - Bản này đổi course sang `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.76`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **`0.12.77`** (Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, bỏ xóa script, khung Script): **chờ test**, xem tay; 3 tự quyết (`LICH-SU.md` "Đợt 0.12.77").
+- **`0.12.77`** (Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, bỏ xóa script, khung Script): **lỗi cỡ chữ 10 px** (`ops.css`); còn test máy chủ, trình duyệt; xem tay; 3 tự quyết (`LICH-SU.md` "Đợt 0.12.77").
+- **Chờ "code":** kéo nhãn mốc sang câu khác ở khung Script (`LICH-SU.md` "Thảo luận: kéo mốc…").
 - **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
@@ -20,7 +21,6 @@
 - Cách chụp, e2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. Cổng 5173/8787 là của người dùng, không dùng / tắt. Tạm, không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
 
 ## Việc khác còn lại
-- `0.12.76`: người dùng xác nhận hết cửa sổ `node.exe` khi test.
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
 3. Chạy đủ bộ e2e vẫn đỏ vài chục ca mốc 12 do quá hạn (chạy lại thì đạt), chưa rõ vì sao; `m11-dang-nhap` "máy dùng chung" chập chờn.
@@ -52,6 +52,5 @@
 - Mở phiên: so rev; không đổi thì bỏ qua. Phiên 36–50 chưa so.
 
 ## Git
-- Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
 - Phiên 52: đã gộp tới SPEC 3.7 (`0.12.76`) vào `main` và **đã đẩy** nhánh `claude/audio-video-interactive-f16e5a`, `main` (lệnh "đẩy git"). Đã gộp `0.12.77` vào `main` cục bộ, chưa đẩy. Mức 3 chưa chạy từ `0.12.74`.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
