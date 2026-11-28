@@ -2952,39 +2952,200 @@ button.kho-card__open:focus-visible,
 .aud-grow {
   flex: 1;
 }
-/* Mốc của Video: video đứng yên bên trái, thẻ mốc cuộn bên phải (SPEC §11.7). */
-.vid-board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--ui-space-4);
-  align-items: start;
-}
-.vid-board__player {
-  position: sticky;
-  top: var(--ui-space-3);
+/* Màn sửa Video (SPEC §11.7): trái là video và quiz, phải là Script / Phụ đề CC đứng yên khi cuộn. */
+.vid-editor {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-2);
+  gap: var(--ui-gap);
   min-width: 0;
 }
-.vid-board__cards {
+.vid-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  align-items: start;
+}
+.vid-left,
+.vid-cards {
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-3);
   min-width: 0;
-  max-height: 75vh;
+}
+.vid-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.vid-panel p {
+  margin: 0;
+}
+.vid-script {
+  position: sticky;
+  top: var(--ui-space-3);
+  max-height: calc(100vh - 168px);
+}
+.vid-script__list {
+  flex: 1;
+  min-height: 200px;
+  padding: 2px;
   overflow: auto;
 }
-@media (max-width: 960px) {
-  .vid-board {
+.vid-script .aud-script {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.vid-script .aud-lines {
+  max-height: none;
+  overflow: visible;
+}
+.vid-script .aud-lines li {
+  align-items: flex-start;
+  border-radius: var(--ui-radius-md);
+}
+.vid-script .aud-lines li[data-now] {
+  background: var(--ui-surfaceHover);
+}
+.vid-script textarea.ui-input {
+  height: auto;
+  min-height: var(--ui-rowH);
+  padding-block: var(--ui-space-1);
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+.aud-time--go {
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.vid-chunks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.vid-end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: center;
+  gap: var(--ui-space-1);
+  min-width: 68px;
+}
+.vid-chip {
+  padding: 2px var(--ui-space-2);
+  border: 1px solid var(--ui-primary);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-size: var(--ui-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.vid-chip--add {
+  border-style: dashed;
+  border-color: var(--ui-border);
+  background: transparent;
+  color: var(--ui-textMuted);
+}
+/* Máy có chuột: nút "+ Mốc" hiện khi trỏ hoặc đang ở dòng đó. */
+@media (hover: hover) {
+  .vid-chip--add {
+    opacity: 0;
+  }
+  .aud-lines li:hover .vid-chip--add,
+  .aud-lines li:focus-within .vid-chip--add {
+    opacity: 1;
+  }
+}
+.vid-group {
+  padding: var(--ui-space-1);
+  border: 2px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.vid-group[data-on] {
+  border-color: var(--ui-primary);
+}
+.vid-group[data-free] {
+  border-style: dashed;
+}
+.vid-group__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--ui-space-1);
+  border: 0;
+  background: transparent;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+  font-weight: 700;
+  text-align: left;
+}
+button.vid-group__head {
+  cursor: pointer;
+}
+.vid-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-warning);
+  border-radius: var(--ui-radius-md);
+}
+.vid-modes {
+  flex: none;
+  align-self: flex-start;
+}
+.vid-modes .ui-seg__btn {
+  padding-inline: var(--ui-space-3);
+}
+.vid-panel.vid-gen {
+  flex-direction: row;
+}
+.vid-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+/* Màn rộng và đủ cao: khối video đứng yên, câu hỏi cuộn bên dưới. */
+@media (min-width: 861px) and (min-height: 720px) {
+  .vid-player {
+    position: sticky;
+    top: var(--ui-space-3);
+    z-index: 4;
+  }
+  .vid-player .vid-stage {
+    width: min(100%, calc(34vh * var(--vid-ratio, 1.7778)));
+    margin-inline: auto;
+  }
+  .vid-card {
+    scroll-margin-top: calc(34vh + 150px);
+  }
+}
+@media (max-width: 860px) {
+  .vid-cols {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vid-board__player {
+  .vid-script {
     position: static;
-  }
-  .vid-board__cards {
-    max-height: none;
-    overflow: visible;
+    max-height: 560px;
   }
 }
 .vid-stage {
@@ -3015,24 +3176,30 @@ button.kho-card__open:focus-visible,
 }
 .vid-time {
   position: relative;
-  height: 56px;
+  flex: 1;
+  height: 48px;
+  min-width: 0;
   margin-inline: 12px;
 }
 .vid-time__range {
   width: 100%;
   margin: 0;
 }
+/* Vạch cuối câu và mốc nằm dưới thanh thời gian. */
+.vid-tick {
+  position: absolute;
+  top: 18px;
+  width: 2px;
+  height: 6px;
+  background: var(--ui-border);
+}
 .vid-mark {
   position: absolute;
-  top: 24px;
-  display: flex;
-  align-items: center;
-  transform: translateX(-12px);
-}
-.vid-mark__no {
+  top: 22px;
   width: 24px;
   height: 24px;
   padding: 0;
+  transform: translateX(-12px);
   border: 2px solid var(--ui-border);
   border-radius: 50%;
   background: var(--ui-surface);
@@ -3042,22 +3209,9 @@ button.kho-card__open:focus-visible,
   cursor: grab;
   touch-action: none;
 }
-.vid-mark[data-on] .vid-mark__no {
+.vid-mark[data-on] {
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px var(--ui-primary);
-}
-.vid-mark__del {
-  width: 20px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ui-textMuted);
-  font-size: var(--ui-size-xs);
-  cursor: pointer;
-}
-.vid-mark__del:hover {
-  color: var(--ui-danger);
 }
 .vid-card {
   display: flex;
@@ -3065,7 +3219,14 @@ button.kho-card__open:focus-visible,
   gap: var(--ui-space-2);
   padding: var(--ui-space-3);
   border: 2px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.vid-card p {
+  margin: 0;
+}
+.vid-card__head {
+  flex-wrap: wrap;
 }
 .vid-card[data-on] {
   border-color: var(--ui-primary);
@@ -3084,18 +3245,9 @@ button.kho-card__open:focus-visible,
   font: inherit;
   cursor: pointer;
 }
+.vid-gen label .ui-input,
 .aud-editor .aud-suggest label .ui-input {
   width: auto;
-}
-.vid-captions__chunks {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  min-width: 0;
-}
-.aud-lines li.vid-captions__line {
-  align-items: flex-start;
 }
 .aud-quiz .aud-qtype {
   width: auto;
@@ -3113,7 +3265,7 @@ button.kho-card__open:focus-visible,
 .edit-page {
   max-width: 880px;
 }
-/* Video: video và thẻ mốc đứng cạnh nhau. */
+/* Video: video và script đứng cạnh nhau. */
 .edit-page.edit-page--wide {
   max-width: 1200px;
 }

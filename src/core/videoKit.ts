@@ -164,6 +164,124 @@ export function maskedWords(html: string): { text: string; mask: number | null }
   });
 }
 
+// ---------- Câu trọn ----------
+
+const timed = (l: ScriptLine) => l.t1 > l.t0;
+const ABBR = /^(mr|mrs|ms|dr|prof|sr|jr|st|vs|e\.g|i\.e)\.$/i;
+/** Từ này khép một câu (dấu . ! ? … ở cuối, trừ vài chữ viết tắt). */
+export const endsSentence = (word: string) => /[.!?…]["'”’»)\]]*$/.test(word) && !ABBR.test(word);
+
+/** Khoảng thời gian từng từ của dòng: lấy thời gian thật khi khớp số từ, không thì chia theo độ dài chữ. */
+function tokenTimes(line: ScriptLine, tokens: string[], words?: ScriptWord[]) {
+  const mine = (words ?? []).filter((w) => w.t0 >= line.t0 - 0.05 && w.t0 < line.t1);
+  if (mine.length === tokens.length) return mine.map((w) => ({ t0: w.t0, t1: w.t1 }));
+  const total = tokens.reduce((n, w) => n + w.length, 0) || 1;
+  let at = line.t0;
+  return tokens.map((w) => {
+    const t0 = at;
+    at += ((line.t1 - line.t0) * w.length) / total;
+    return { t0, t1: at };
+  });
+}
+
+/** Script có dấu kết câu ở đâu đó; không có thì coi mỗi dòng là một câu. */
+const punctuated = (lines: ScriptLine[]) =>
+  lines.some((l) => lineTokens(l.html).some(endsSentence));
+
+/** Các câu của script theo thời gian (chỉ phần có thời gian). Mốc đặt ở `t1` của câu. */
+export function sentences(script: VideoScript | null | undefined): { t0: number; t1: number }[] {
+  const lines = (script?.lines ?? []).filter(timed);
+  const marks = punctuated(lines);
+  const out: { t0: number; t1: number }[] = [];
+  const r = (t: number) => Math.round(t * 1000) / 1000;
+  let from: number | null = null;
+  lines.forEach((line, i) => {
+    const tokens = lineTokens(line.html);
+    const times = tokenTimes(line, tokens, script!.words);
+    tokens.forEach((w, j) => {
+      from ??= j ? times[j].t0 : line.t0;
+      const last = j === tokens.length - 1;
+      const end = marks ? endsSentence(w) || (last && i === lines.length - 1) : last;
+      if (!end) return;
+      out.push({ t0: r(from), t1: r(last ? line.t1 : times[j].t1) });
+      from = null;
+    });
+  });
+  return out;
+}
+
+export const sentenceEnds = (script: VideoScript | null | undefined) =>
+  sentences(script).map((s) => s.t1);
+
+/** Chạy lố qua đầu câu sau chừng này (giây) vẫn tính là đang ở cuối câu trước. */
+const LATE = 0.3;
+/** "Set Cue" lúc `t`: cuối câu đang nói (đang ở khoảng lặng thì cuối câu vừa xong). Không có câu thì giữ `t`. */
+export function snapCue(list: { t0: number; t1: number }[], t: number): number {
+  if (!list.length) return t;
+  let k = 0;
+  while (k + 1 < list.length && list[k + 1].t0 <= t) k++;
+  if (k > 0 && t < list[k].t0 + LATE) k--;
+  return list[k].t1;
+}
+/** Cuối câu gần `t` nhất (kéo mốc). */
+export const nearestEnd = (ends: number[], t: number) =>
+  ends.length ? ends.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a)) : t;
+/** Cuối câu liền trước (`by` = -1) hoặc liền sau (1) vị trí `t`; null = hết. */
+export const stepEnd = (ends: number[], t: number, by: -1 | 1): number | null =>
+  (by < 0 ? [...ends].reverse().find((x) => x < t - 0.05) : ends.find((x) => x > t + 0.05)) ?? null;
+
+/** Số dòng đang ngắt giữa câu (dòng cuối không tính). */
+export function brokenLines(lines: VideoLine[]): number {
+  if (!punctuated(lines.filter(timed))) return 0;
+  return lines.filter(
+    (l, i) => timed(l) && i < lines.length - 1 && !endsSentence(lineTokens(l.html).at(-1) ?? ''),
+  ).length;
+}
+
+/** Ngắt một dòng chữ thuần ở các dấu kết câu giữa dòng (không ngắt dòng có định dạng hay giữa cặp ngoặc). */
+function cutLine(line: VideoLine, words?: ScriptWord[]): VideoLine[] {
+  if (/[<&]/.test(line.html)) return [line];
+  const tokens = lineTokens(line.html);
+  const times = tokenTimes(line, tokens, words);
+  let open = 0;
+  for (let j = 0; j + 1 < tokens.length; j++) {
+    open += tokens[j].split('[').length - tokens[j].split(']').length;
+    if (open > 0 || !endsSentence(tokens[j])) continue;
+    const [a, b] = splitBreaks(line, j + 1);
+    const head = { t0: line.t0, t1: times[j].t1, html: tokens.slice(0, j + 1).join(' ') };
+    const tail = { t0: times[j + 1].t0, t1: line.t1, html: tokens.slice(j + 1).join(' ') };
+    return [withBreaks(head, a), ...cutLine(withBreaks(tail, b), words)];
+  }
+  return [line];
+}
+
+/**
+ * Gom script thành mỗi dòng một câu trọn. `at[i]` = dòng mới chứa phần cuối của dòng cũ `i` (để câu hỏi giữ
+ * đúng câu làm căn cứ). Script không có dấu câu thì giữ nguyên.
+ */
+export function mergeSentences(script: VideoScript): { script: VideoScript; at: number[] } {
+  if (!punctuated(script.lines.filter(timed))) return { script, at: script.lines.map((_, i) => i) };
+  const lines: VideoLine[] = [];
+  const at: number[] = [];
+  /** Dòng cuối cùng còn chờ phần còn lại của câu. */
+  let open = false;
+  for (const line of script.lines) {
+    for (const part of timed(line) ? cutLine(line, script.words) : [line]) {
+      const prev = lines[lines.length - 1];
+      if (open && prev && timed(part)) {
+        const cc = prev.cc || part.cc ? mergeBreaks(prev, part) : undefined;
+        lines[lines.length - 1] = withBreaks(
+          { t0: prev.t0, t1: Math.max(prev.t1, part.t1), html: `${prev.html} ${part.html}` },
+          cc,
+        );
+      } else lines.push(part);
+      open = timed(part) && !endsSentence(lineTokens(part.html).at(-1) ?? '');
+    }
+    at.push(lines.length - 1);
+  }
+  return { script: { ...script, lines }, at };
+}
+
 // ---------- Mốc ----------
 
 export const sortCues = (cues: VideoCue[]) => [...cues].sort((a, b) => a.t - b.t);
@@ -205,7 +323,7 @@ export function cueGroups(data: Pick<VideoInteractive, 'cues' | 'quiz'>): CueGro
 }
 
 /**
- * Câu mới gợi ý (Quiz trên video): gắn mốc ở cuối câu script làm căn cứ; đã có mốc cách dưới 1 giây thì dùng
+ * Câu mới gợi ý (Quiz trên video): gắn mốc ở cuối câu trọn chứa dòng script làm căn cứ; đã có mốc cách dưới 1 giây thì dùng
  * mốc đó. Câu không có căn cứ để chưa chọn mốc.
  */
 export function placeQuestions(
@@ -213,15 +331,19 @@ export function placeQuestions(
   questions: VideoQuestion[],
   lines: VideoLine[],
   newId: () => string,
+  words?: ScriptWord[],
 ): { cues: VideoCue[]; questions: VideoQuestion[] } {
   const out = [...cues];
+  const ends = sentenceEnds({ lines, words });
   const placed = questions.map((q) => {
     const line = q.line === null || q.line === undefined ? undefined : lines[q.line];
     if (!line || !(line.t1 > line.t0) || q.cue) return q;
-    let cue = cueNear(out, line.t1);
+    // Dòng căn cứ dừng giữa câu thì mốc lùi tới cuối câu đó.
+    const end = ends.find((t) => t >= line.t1 - 0.05) ?? line.t1;
+    let cue = cueNear(out, end);
     if (!cue) {
       if (out.length >= MAX_CUES) return q;
-      cue = { id: newId(), t: Math.round(line.t1 * 10) / 10 };
+      cue = { id: newId(), t: end };
       out.push(cue);
     }
     return { ...q, cue: cue.id };

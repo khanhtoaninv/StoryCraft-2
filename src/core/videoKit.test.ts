@@ -14,6 +14,13 @@ import {
   joinScripts,
   maskedWords,
   mergeBreaks,
+  mergeSentences,
+  sentenceEnds,
+  sentences,
+  snapCue,
+  stepEnd,
+  brokenLines,
+  nearestEnd,
   placeQuestions,
   readVideo,
   splitBreaks,
@@ -140,5 +147,58 @@ describe('tiếng tách từ video', () => {
         { at: 600, script: s },
       ]).lines.map((l) => l.t0),
     ).toEqual([1, 601]);
+  });
+});
+
+describe('mốc ở cuối câu', () => {
+  const script = {
+    lines: [
+      { t0: 0, t1: 2, html: 'First, look at the elephant' },
+      { t0: 2, t1: 6, html: 'by the pool. It is big.' },
+      { t0: 6, t1: 8, html: 'Mr. Brown likes it.' },
+    ],
+  };
+  it('câu kết ở dấu câu, kể cả giữa dòng; chữ viết tắt không kết câu', () => {
+    const list = sentences(script);
+    expect(list).toHaveLength(3);
+    expect(list[0].t1).toBeGreaterThan(2);
+    expect(list[0].t1).toBeLessThan(6);
+    expect(list[2]).toEqual({ t0: 6, t1: 8 });
+    expect(brokenLines(script.lines)).toBe(1);
+  });
+  it('script không có dấu câu: mỗi dòng một câu', () => {
+    const plain = { lines: [line('one two'), { t0: 4, t1: 7, html: 'three' }] };
+    expect(sentenceEnds(plain)).toEqual([4, 7]);
+    expect(mergeSentences(plain).script).toBe(plain);
+    expect(brokenLines(plain.lines)).toBe(0);
+  });
+  it('Set Cue lùi tới cuối câu đang nói, vừa qua câu thì lấy câu trước', () => {
+    const list = [
+      { t0: 0, t1: 3 },
+      { t0: 3.5, t1: 7 },
+    ];
+    expect(snapCue(list, 1)).toBe(3);
+    expect(snapCue(list, 3.2)).toBe(3);
+    expect(snapCue(list, 3.6)).toBe(3);
+    expect(snapCue(list, 5)).toBe(7);
+    expect(snapCue([], 5)).toBe(5);
+    expect(nearestEnd([3, 7], 4.9)).toBe(3);
+    expect(stepEnd([3, 7], 3, 1)).toBe(7);
+    expect(stepEnd([3, 7], 3, -1)).toBeNull();
+  });
+  it('ghép thành câu trọn, câu hỏi đi theo dòng chứa căn cứ', () => {
+    const made = mergeSentences(script);
+    expect(made.script.lines.map((l) => l.html)).toEqual([
+      'First, look at the elephant by the pool.',
+      'It is big.',
+      'Mr. Brown likes it.',
+    ]);
+    expect(made.at).toEqual([0, 1, 2]);
+    expect(made.script.lines[0].t0).toBe(0);
+    expect(made.script.lines[1].t1).toBe(6);
+  });
+  it('câu gợi ý có căn cứ dừng giữa câu thì mốc ở cuối câu đó', () => {
+    const out = placeQuestions([], [q('a', 0, { line: 0 })], script.lines, () => 'c');
+    expect(out.cues[0].t).toBe(sentenceEnds(script)[0]);
   });
 });

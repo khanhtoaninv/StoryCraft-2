@@ -1,10 +1,10 @@
-// Phần Quiz của màn sửa Video (SPEC §11.7): kiểu quiz, dạng câu chung, "Gen Quiz"; ở Quiz trên video có Set Cue,
-// thẻ mốc, liên kết hai chiều giữa mốc trên thanh thời gian và thẻ, kéo icon số trên video.
-import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
+// Cột trái của màn sửa Video (SPEC §11.7): khối video, kiểu quiz, dạng câu chung, "Gen Quiz", rồi các câu hỏi
+// (ở Quiz trên video là thẻ mốc).
+import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { asType, MAX_QUESTIONS, type QuestionType, type SuggestLevel } from '../core/audioKit';
 import { newId } from '../core/ids';
 import type { LibApi } from '../core/serverLib';
-import { cueGroups, MAX_CUES, placeQuestions, type QuizMode } from '../core/videoKit';
+import { placeQuestions, type QuizMode } from '../core/videoKit';
 import { toast } from '../ui/overlay';
 import {
   ask,
@@ -14,8 +14,9 @@ import {
   QuizSettings,
   Running,
 } from './partsEdit';
-import { VideoCueBoard } from './VideoCueBoard';
+import { VideoCueCards, VideoPlayerBox } from './VideoCueBoard';
 import type { DraftVideoQuestion, VideoDraft } from './VideoEditor';
+import type { VideoPlay } from './videoSync';
 
 const MODES: [QuizMode, string, string][] = [
   ['cue', 'Quiz trên video', 'Video tự dừng ở mốc, câu hỏi hiện ngay trên video.'],
@@ -25,25 +26,30 @@ const MODES: [QuizMode, string, string][] = [
 export function VideoQuizEditor({
   lib,
   id,
+  videoRef,
   videoUrl,
   draft,
   setDraft,
   ready,
-  busy,
-  call,
-  cancel,
+  service,
+  play,
 }: {
   lib: LibApi;
   id: string;
+  videoRef: RefObject<HTMLVideoElement | null>;
   videoUrl: string | null;
   draft: VideoDraft;
   setDraft: Dispatch<SetStateAction<VideoDraft>>;
   /** Dịch vụ đã cài khóa. */
   ready: boolean;
-  busy: string | null;
-  call: <T>(kind: 'quiz', run: (signal: AbortSignal) => Promise<T>, done: (v: T) => void) => void;
-  cancel: () => void;
+  service: {
+    busy: string | null;
+    call: <T>(kind: 'quiz', run: (signal: AbortSignal) => Promise<T>, done: (v: T) => void) => void;
+    cancel: () => void;
+  };
+  play: VideoPlay;
 }) {
+  const { busy, call, cancel } = service;
   const [count, setCount] = useState<number>(5);
   const [level, setLevel] = useState<SuggestLevel>('medium');
   const { script, quiz, quizMode, qtype } = draft;
@@ -102,7 +108,13 @@ export function VideoQuizEditor({
             };
           const room = made.slice(0, MAX_QUESTIONS - d.quiz.length);
           if (d.quizMode !== 'cue') return { ...d, quiz: [...d.quiz, ...room] };
-          const placed = placeQuestions(d.cues, room, d.script?.lines ?? [], () => newId('c'));
+          const placed = placeQuestions(
+            d.cues,
+            room,
+            d.script?.lines ?? [],
+            () => newId('c'),
+            d.script?.words,
+          );
           return { ...d, cues: placed.cues, quiz: [...d.quiz, ...placed.questions] };
         });
         toast('Câu gợi ý là bản nháp: xem lại rồi bấm "Lưu".');
@@ -110,7 +122,6 @@ export function VideoQuizEditor({
     );
   };
 
-  const groups = cueGroups(draft);
   /** Một câu trong thẻ mốc hoặc trong danh sách. */
   const card = (q: DraftVideoQuestion, no: number) => (
     <li
@@ -142,10 +153,13 @@ export function VideoQuizEditor({
               value={q.cue ?? ''}
               data-testid="video-q-cue"
               // Đổi mốc thì icon về chỗ mặc định.
-              onChange={(e) => change(q.id, { cue: e.target.value || undefined, pos: undefined })}
+              onChange={(e) => {
+                change(q.id, { cue: e.target.value || undefined, pos: undefined });
+                if (e.target.value) play.setSel(e.target.value);
+              }}
             >
               <option value="">Chưa chọn mốc</option>
-              {groups.map((g) => (
+              {play.groups.map((g) => (
                 <option key={g.cue.id} value={g.cue.id}>
                   Mốc {g.no}
                 </option>
@@ -158,26 +172,34 @@ export function VideoQuizEditor({
   );
 
   return (
-    <>
-      <h3 className="acc-h3">Quiz</h3>
-      <div className="acc-row" role="radiogroup" aria-label="Kiểu quiz">
+    <div className="vid-left">
+      <VideoPlayerBox
+        videoRef={videoRef}
+        videoUrl={videoUrl}
+        draft={draft}
+        setDraft={setDraft}
+        play={play}
+      />
+      <div className="ui-seg vid-modes" role="radiogroup" aria-label="Kiểu quiz">
         {MODES.map(([k, name, hint]) => (
-          <label key={k} title={hint}>
-            <input
-              type="radio"
-              name="video-quiz-mode"
-              checked={quizMode === k}
-              data-testid={`video-mode-${k}`}
-              onChange={() => setDraft((d) => ({ ...d, quizMode: k }))}
-            />{' '}
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            className="ui-seg__btn"
+            title={hint}
+            aria-checked={quizMode === k}
+            data-testid={`video-mode-${k}`}
+            onClick={() => setDraft((d) => ({ ...d, quizMode: k }))}
+          >
             {name}
-          </label>
+          </button>
         ))}
       </div>
-      <p className="acc-muted">{MODES.find((m) => m[0] === quizMode)![2]}</p>
-      <div className="acc-row aud-suggest">
+      <div className="vid-panel acc-row aud-suggest vid-gen">
         <QuizSettings
           tid="video"
+          typeName="Dạng"
           count={count}
           setCount={setCount}
           level={level}
@@ -187,7 +209,7 @@ export function VideoQuizEditor({
         />
         <button
           type="button"
-          className="ui-btn ui-btn--line"
+          className="ui-btn ui-btn--primary"
           disabled={!idle || !script || !ready || quiz.length >= MAX_QUESTIONS}
           title={script ? 'Gợi ý câu hỏi từ script' : 'Cần có script'}
           data-testid="video-suggest"
@@ -199,16 +221,9 @@ export function VideoQuizEditor({
       </div>
 
       {quizMode === 'cue' ? (
-        <VideoCueBoard
-          videoUrl={videoUrl}
-          draft={draft}
-          setDraft={setDraft}
-          full={draft.cues.length >= MAX_CUES}
-          question={card}
-          onAdd={add}
-        />
+        <VideoCueCards draft={draft} play={play} question={card} onAdd={add} />
       ) : (
-        <>
+        <div className="vid-panel">
           <ol className="aud-quiz">{quiz.map((q, i) => card(q, i + 1))}</ol>
           <p className="acc-row">
             <button
@@ -221,8 +236,8 @@ export function VideoQuizEditor({
               + Thêm câu
             </button>
           </p>
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
 }

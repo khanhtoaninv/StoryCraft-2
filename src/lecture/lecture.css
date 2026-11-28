@@ -2363,6 +2363,19 @@ div.lt-lesson__title {
   place-items: center;
   border-radius: 50%;
 }
+/* Đến mốc: lớp tối, icon số, nút Tiếp tục và popup câu hỏi sáng dần trong 1 giây để người xem không bị giật
+   mình. "Giảm chuyển động" tắt hiệu ứng (luật chung của khung). */
+.lt-stagevideo__dim,
+.lt-stagevideo__icon,
+.lt-stagevideo__resume,
+.lt-cuepop {
+  animation: lt-cuefade 1s ease both;
+}
+@keyframes lt-cuefade {
+  from {
+    opacity: 0;
+  }
+}
 
 /* Thanh phát nằm trên thân khung: tên của nút tốc độ không bị khối quiz che. */
 .lt-slide [data-oid='vd_bar'],

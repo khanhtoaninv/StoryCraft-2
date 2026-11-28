@@ -2,6 +2,27 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.74: màn sửa Video hai khối, mốc ở cuối câu (phiên 52, 28/11/2026; lệnh "code hết các nội dung trên")
+
+- Mốc: Gen Quiz, "Set Cue", kéo mốc đặt ở cuối câu; thẻ mốc có "‹ Câu trước" / "Câu sau ›" (bỏ nút ±1s cạnh Set Cue). Chưa có script có thời gian: đặt tự do, thẻ có −1s / +1s.
+- Script: tạo tự động thì mỗi dòng một câu trọn; script cũ / dán có dòng ngắt giữa câu thì có nút "Ghép thành câu" (câu hỏi giữ đúng dòng căn cứ).
+- Màn sửa: khung "Video, ảnh bìa" ở trên; trái là video (đứng yên khi màn rộng ≥ 861, cao ≥ 720), con nhộng Quiz trên video / Quiz riêng, hàng Số câu · Độ khó · Dạng · Gen Quiz, thẻ mốc; phải là Script / Phụ đề CC đứng yên, cùng kiểu dòng. Màn hẹp xếp dọc.
+- Liên kết hai chiều: video chạy thì dòng script sáng và khung tự cuộn; chọn dòng thì video tới đầu dòng; dòng gom theo mốc, có "+ Mốc" / "◆ Mốc N"; chọn mốc thì video tới đầu đoạn của mốc.
+- Màn dạy: lớp tối, icon số, nút Tiếp tục, popup sáng dần 1 giây ("Giảm chuyển động" thì tắt).
+- Không đổi dạng dữ liệu. Đã thêm ca đơn vị (câu, mốc) và sửa `m12-video`; **chưa chạy**. Build đạt, ESLint 0 lỗi. Chưa xem màn thật.
+
+### Tự quyết (chờ duyệt)
+1. Kết câu: dấu `. ! ? …`, trừ vài chữ viết tắt (Mr., Dr., e.g.…). Script không có dấu câu: mỗi dòng là một câu.
+2. "Set Cue" bấm trong 0,3 giây đầu của câu sau, hoặc ở khoảng lặng, lấy cuối câu vừa xong.
+3. Chữ dán giữ cách xuống dòng của người dán (không tự ghép). Dòng có định dạng hoặc ngoặc `[ ]` vắt qua dấu câu không bị tách.
+4. Nút xóa mốc chuyển từ thanh thời gian lên đầu thẻ; thẻ "Chưa chọn mốc" chuyển xuống cuối.
+5. Bấm vào ô nhập trong thẻ chỉ chọn mốc, không dời video.
+
+### Đề nghị sửa đặc tả
+- §11.7 (màn sửa Video, mốc, hiệu ứng khi dạy) và §12.4 (script Video theo câu trọn) theo các gạch đầu dòng trên.
+
+- 28/11/2026 (phiên 52) · `0.12.74`: màn sửa Video hai khối, mốc ở cuối câu; chưa chạy test.
+
 ## Test mức 3 của 0.12.73 (phiên 52, 28/11/2026; lệnh "Code, rồi test mức 3")
 
 - Đơn vị **849/849**, máy chủ **169/169**, trình duyệt **729 đạt / 20 đỏ / 3 bỏ qua** (24,6 phút). Chạy lại 20 ca đỏ trên kho sạch, `--workers=1`: **20/20 đạt**.

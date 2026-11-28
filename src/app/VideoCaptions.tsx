@@ -1,7 +1,7 @@
-// Thẻ "Phụ đề CC" của màn sửa Video (SPEC §12.4): cùng một bản chữ với thẻ Script, ngắt cụm riêng. Enter ngắt cụm
-// tại con trỏ, Backspace ở đầu cụm nối với cụm trước trong cùng câu (không nối qua hai câu). Sửa chữ ở đây giữ
-// nguyên chỗ ngắt của câu.
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+// Thẻ "Phụ đề CC" của màn sửa Video (SPEC §12.4): cùng một bản chữ, cùng kiểu dòng với thẻ Script, ngắt cụm
+// riêng. Enter ngắt cụm tại con trỏ, Backspace ở đầu cụm nối với cụm trước trong cùng câu (không nối qua hai
+// câu). Sửa chữ ở đây giữ nguyên chỗ ngắt của câu.
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import {
   breakChunk,
   breaksOf,
@@ -10,7 +10,6 @@ import {
   lineTokens,
   type VideoLine,
 } from '../core/videoKit';
-import { clock } from './partsEdit';
 
 /** Ô đang gõ: câu, từ đầu cụm và chữ đang hiện (giữ dấu cách vừa gõ). */
 interface Typing {
@@ -19,19 +18,17 @@ interface Typing {
   value: string;
 }
 
-export function VideoCaptions({
-  lines,
-  onChange,
-}: {
-  lines: VideoLine[];
-  onChange: (next: VideoLine[]) => void;
-}) {
-  const box = useRef<HTMLOListElement>(null);
+/** Trả về hàm dựng các ô cụm phụ đề của một câu. */
+export function useCaptionChunks(
+  lines: VideoLine[],
+  onChange: (next: VideoLine[]) => void,
+  onFocus: (line: number) => void,
+) {
   const [typing, setTyping] = useState<Typing | null>(null);
   const [caret, setCaret] = useState<{ key: string; at: number } | null>(null);
   useEffect(() => {
     if (!caret) return;
-    const el = box.current?.querySelector<HTMLInputElement>(`[data-chunk="${caret.key}"]`);
+    const el = document.querySelector<HTMLInputElement>(`[data-chunk="${caret.key}"]`);
     el?.focus();
     el?.setSelectionRange(caret.at, caret.at);
   }, [caret]);
@@ -75,38 +72,32 @@ export function VideoCaptions({
     }
   };
 
-  return (
-    <ol className="aud-lines vid-captions" data-testid="video-captions" ref={box}>
-      {lines.map((l, i) => {
-        const words = lineTokens(l.html);
-        return (
-          <li key={i} className="vid-captions__line">
-            <span className="aud-time">{l.t1 > l.t0 ? clock(l.t0) : '—'}</span>
-            <span className="vid-captions__chunks">
-              {chunksOf(l).map(([from, to], k) => {
-                const mine = typing?.line === i && typing.from === from;
-                return (
-                  <input
-                    key={from}
-                    className="ui-input"
-                    aria-label={`Câu ${i + 1}, cụm phụ đề ${k + 1}`}
-                    data-chunk={`${i}:${from}`}
-                    data-testid="video-chunk"
-                    value={mine ? typing.value : words.slice(from, to).join(' ')}
-                    onKeyDown={(e) => onKey(e, i, from)}
-                    onChange={(e) => write(i, from, to, e.target.value)}
-                    onBlur={() => {
-                      if (!mine) return;
-                      setTyping(null);
-                      if (!lineTokens(typing.value).length) commit(i, from, to, []);
-                    }}
-                  />
-                );
-              })}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return (i: number) => {
+    const words = lineTokens(lines[i].html);
+    return (
+      <span className="vid-chunks">
+        {chunksOf(lines[i]).map(([from, to], k) => {
+          const mine = typing?.line === i && typing.from === from;
+          return (
+            <input
+              key={from}
+              className="ui-input"
+              aria-label={`Câu ${i + 1}, cụm phụ đề ${k + 1}`}
+              data-chunk={`${i}:${from}`}
+              data-testid="video-chunk"
+              value={mine ? typing.value : words.slice(from, to).join(' ')}
+              onFocus={() => onFocus(i)}
+              onKeyDown={(e) => onKey(e, i, from)}
+              onChange={(e) => write(i, from, to, e.target.value)}
+              onBlur={() => {
+                if (!mine) return;
+                setTyping(null);
+                if (!lineTokens(typing.value).length) commit(i, from, to, []);
+              }}
+            />
+          );
+        })}
+      </span>
+    );
+  };
 }

@@ -1,6 +1,13 @@
 // Phần soạn dùng chung của màn sửa Audio và Video (SPEC §11.7, §12.4): gọi dịch vụ (hỏi trước, hủy được), tạo
 // script (tự động / dán chữ), các dòng script (Enter ngắt, Backspace gộp), tùy chọn tạo quiz và một câu hỏi.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   LEVEL_NAME,
   OPTION_COUNT,
@@ -106,6 +113,7 @@ export function Running({
 /** Hai cách tạo script: tự động, hoặc dán chữ rồi canh thời gian. */
 export function ScriptMaker({
   tid,
+  names = ['Tạo script tự động', 'Dán chữ có sẵn'],
   disabled,
   paste,
   setPaste,
@@ -113,6 +121,8 @@ export function ScriptMaker({
   running,
 }: {
   tid: string;
+  /** Chữ trên hai nút. */
+  names?: [string, string];
   disabled: boolean;
   /** null = chưa mở ô dán. */
   paste: string | null;
@@ -130,7 +140,7 @@ export function ScriptMaker({
           data-testid={`${tid}-script-auto`}
           onClick={() => onMake('auto')}
         >
-          Tạo script tự động
+          {names[0]}
         </button>
         <button
           type="button"
@@ -140,7 +150,7 @@ export function ScriptMaker({
           data-testid={`${tid}-script-paste`}
           onClick={() => setPaste(paste === null ? '' : null)}
         >
-          Dán chữ có sẵn
+          {names[1]}
         </button>
         {running}
       </p>
@@ -171,6 +181,18 @@ export function ScriptMaker({
   );
 }
 
+/** Một nhóm dòng script (đoạn của một mốc). */
+export interface LineGroup {
+  key: string;
+  head: ReactNode;
+  /** Đang chọn. */
+  on?: boolean;
+  /** Đoạn chưa thuộc mốc nào. */
+  free?: boolean;
+  /** Chỉ số các dòng trong nhóm. */
+  lines: number[];
+}
+
 /** Các dòng script: sửa chữ, Enter ngắt tại con trỏ, Backspace ở đầu dòng gộp với dòng trên, xóa dòng (hỏi). */
 export function ScriptLinesEdit<L extends ScriptLine>({
   tid,
@@ -179,29 +201,56 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   split,
   merge,
   edit,
+  multiline,
+  body,
+  after,
+  groups,
+  now,
+  onPick,
+  listId = `${tid}-lines`,
 }: {
   tid: string;
   lines: L[];
+  /** Ô chữ tự xuống dòng (câu dài vẫn thấy trọn). */
+  multiline?: boolean;
+  /** Thay ô chữ và nút xóa của dòng (thẻ Phụ đề CC). */
+  body?: (i: number) => ReactNode;
+  /** Phần thêm cuối dòng. */
+  after?: (i: number) => ReactNode;
+  /** Chia dòng theo nhóm. */
+  groups?: LineGroup[];
+  /** Dòng đang phát. */
+  now?: number;
+  /** Chọn một dòng: bấm giờ (`jump`) hoặc đưa con trỏ vào ô. */
+  onPick?: (i: number, jump: boolean) => void;
+  listId?: string;
   onChange: (next: L[]) => void;
   split: (line: L, before: string, after: string) => [L, L];
   merge: (a: L, b: L) => L;
   /** Sửa chữ một dòng. */
   edit: (line: L, html: string) => L;
 }) {
-  const list = useRef<HTMLOListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   /** Dòng và vị trí con trỏ cần đặt sau khi ngắt / gộp. */
   const [caret, setCaret] = useState<{ i: number; at: number } | null>(null);
   useEffect(() => {
     if (!caret) return;
-    const el = list.current?.querySelectorAll<HTMLInputElement>('input')[caret.i];
+    const el = list.current?.querySelector<HTMLInputElement>(`[data-line="${caret.i}"]`);
     el?.focus();
     el?.setSelectionRange(caret.at, caret.at);
   }, [caret]);
+  // Ô chữ nhiều dòng cao vừa nội dung.
+  useLayoutEffect(() => {
+    list.current?.querySelectorAll('textarea').forEach((el) => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight + 2}px`;
+    });
+  });
   const dropLine = async (i: number) => {
     if (!(await ask('Xóa dòng script?', plainText(lines[i].html)))) return;
     onChange(lines.filter((_, k) => k !== i));
   };
-  const onKey = (e: KeyboardEvent<HTMLInputElement>, i: number) => {
+  const onKey = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, i: number) => {
     const el = e.currentTarget;
     const from = el.selectionStart ?? 0;
     const to = el.selectionEnd ?? from;
@@ -216,23 +265,64 @@ export function ScriptLinesEdit<L extends ScriptLine>({
       setCaret({ i: i - 1, at: lines[i - 1].html.length });
     }
   };
-  return (
-    <ol className="aud-lines" data-testid={`${tid}-lines`} ref={list}>
-      {lines.map((l, i) => (
-        <li key={i}>
-          <span className="aud-time">{l.t1 > l.t0 ? clock(l.t0) : '—'}</span>
-          <input
-            className="ui-input"
-            aria-label={`Dòng ${i + 1}`}
-            value={l.html}
-            data-testid={`${tid}-line`}
-            onKeyDown={(e) => onKey(e, i)}
-            onChange={(e) => onChange(lines.map((x, k) => (k === i ? edit(x, e.target.value) : x)))}
-          />
+  const row = (i: number) => {
+    const l = lines[i];
+    const time = l.t1 > l.t0 ? clock(l.t0) : '—';
+    const field = {
+      className: 'ui-input',
+      'aria-label': `Dòng ${i + 1}`,
+      value: l.html,
+      'data-line': i,
+      'data-testid': `${tid}-line`,
+      onKeyDown: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => onKey(e, i),
+      onFocus: () => onPick?.(i, false),
+      onChange: (e: { target: { value: string } }) => {
+        const html = e.target.value.replace(/[\r\n]+/g, ' ');
+        onChange(lines.map((x, k) => (k === i ? edit(x, html) : x)));
+      },
+    };
+    return (
+      <li key={i} data-row={i} data-now={now === i ? '1' : undefined}>
+        {onPick && l.t1 > l.t0 ? (
+          <button
+            type="button"
+            className="aud-time aud-time--go"
+            aria-label={`Tới ${time}`}
+            data-testid={`${tid}-time`}
+            onClick={() => onPick(i, true)}
+          >
+            {time}
+          </button>
+        ) : (
+          <span className="aud-time">{time}</span>
+        )}
+        {body ? body(i) : multiline ? <textarea rows={1} {...field} /> : <input {...field} />}
+        {after?.(i)}
+        {!body && (
           <IconButton icon="trash" label={`Xóa dòng ${i + 1}`} onClick={() => void dropLine(i)} />
-        </li>
-      ))}
-    </ol>
+        )}
+      </li>
+    );
+  };
+  return (
+    <div className="aud-script" data-testid={listId} ref={list}>
+      {groups ? (
+        groups.map((g) => (
+          <section
+            key={g.key}
+            className="vid-group"
+            data-group={g.key}
+            data-on={g.on ? '1' : undefined}
+            data-free={g.free ? '1' : undefined}
+          >
+            {g.head}
+            <ol className="aud-lines">{g.lines.map(row)}</ol>
+          </section>
+        ))
+      ) : (
+        <ol className="aud-lines">{lines.map((_, i) => row(i))}</ol>
+      )}
+    </div>
   );
 }
 
@@ -252,8 +342,10 @@ export function QuizSettings({
   setLevel,
   type,
   onType,
+  typeName = 'Dạng câu (cả quiz)',
 }: {
   tid: string;
+  typeName?: string;
   count: number;
   setCount: (n: number) => void;
   level: SuggestLevel;
@@ -294,7 +386,7 @@ export function QuizSettings({
         </select>
       </label>
       <label>
-        Dạng câu (cả quiz){' '}
+        {typeName}{' '}
         <select
           className="ui-input"
           value={type}

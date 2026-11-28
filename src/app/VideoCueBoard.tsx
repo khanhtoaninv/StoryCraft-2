@@ -1,115 +1,49 @@
-// Mốc của Video ở màn sửa (SPEC §11.7): video đứng yên bên trái với thanh thời gian, Set Cue và icon số; thẻ mốc
-// cuộn bên phải (màn hẹp xếp dọc). Mốc và thẻ đang chọn cùng viền; bấm bên này thì bên kia đi theo.
+// Mốc của Video ở màn sửa (SPEC §11.7): khối video với thanh thời gian, Set Cue và icon số; thẻ mốc nằm dưới.
+// Mốc và thẻ đang chọn cùng viền; bấm bên này thì bên kia đi theo.
 import {
   useRef,
   useState,
-  type Dispatch,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
   type SetStateAction,
+  type Dispatch,
 } from 'react';
-import { newId } from '../core/ids';
-import { cueGroups, cueNear, defaultPos, sortCues, type CuePos } from '../core/videoKit';
-import { toast } from '../ui/overlay';
-import { ask, clock } from './partsEdit';
+import { defaultPos, lineText, type CuePos } from '../core/videoKit';
+import { IconButton } from '../ui/IconButton';
+import { clock } from './partsEdit';
 import type { DraftVideoQuestion, VideoDraft } from './VideoEditor';
+import type { VideoPlay } from './videoSync';
 
-const round = (t: number) => Math.round(t * 10) / 10;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 /** Kéo quá chừng này (px) mới coi là dời mốc, không phải bấm. */
 const DRAG_PX = 4;
+/** Số chữ cuối của đoạn script hiện trên thẻ mốc. */
+const EXCERPT = 110;
 
-export function VideoCueBoard({
+export function VideoPlayerBox({
+  videoRef,
   videoUrl,
   draft,
   setDraft,
-  full,
-  question,
-  onAdd,
+  play,
 }: {
+  videoRef: RefObject<HTMLVideoElement | null>;
   videoUrl: string | null;
   draft: VideoDraft;
   setDraft: Dispatch<SetStateAction<VideoDraft>>;
-  /** Đã đủ số mốc tối đa. */
-  full: boolean;
-  question: (q: DraftVideoQuestion, no: number) => ReactNode;
-  onAdd: (cue: string) => void;
+  play: VideoPlay;
 }) {
-  const video = useRef<HTMLVideoElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const cards = useRef<HTMLDivElement>(null);
-  const [t, setT] = useState(0);
-  const [dur, setDur] = useState(0);
   const [ratio, setRatio] = useState(16 / 9);
-  const [playing, setPlaying] = useState(false);
-  const [sel, setSel] = useState<string | null>(null);
-  const drag = useRef<{ id: string; x: number; moved: boolean } | null>(null);
-
-  const groups = cueGroups(draft);
-  const loose = draft.quiz.filter((q) => !draft.cues.some((c) => c.id === q.cue));
-  const chosen = groups.find((g) => g.cue.id === sel) ?? null;
-  const length = Math.max(dur, ...draft.cues.map((c) => c.t), 0.1);
-
-  const seek = (to: number) => {
-    const el = video.current;
-    const at = clamp(to, 0, length);
-    if (el) el.currentTime = at;
-    setT(at);
-  };
-  /** Chọn một mốc: video, thanh thời gian tới mốc; cuộn tới thẻ khi chọn từ thanh thời gian. */
-  const select = (cue: string, at: number, scroll: boolean) => {
-    setSel(cue);
-    video.current?.pause();
-    seek(at);
-    if (scroll)
-      requestAnimationFrame(() =>
-        cards.current
-          ?.querySelector(`[data-cue="${cue}"]`)
-          ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
-      );
-  };
-  const setCue = () => {
-    const at = round(video.current?.currentTime ?? t);
-    const near = cueNear(draft.cues, at);
-    if (near) {
-      select(near.id, near.t, true);
-      toast('Đã có mốc cách dưới 1 giây: chọn mốc đó.');
-      return;
-    }
-    const cue = { id: newId('c'), t: at };
-    setDraft((d) => ({ ...d, cues: sortCues([...d.cues, cue]) }));
-    select(cue.id, at, true);
-  };
-  /** Dời mốc; không cho chồng lên mốc khác (cách dưới 1 giây). */
-  const move = (id: string, to: number) => {
-    const at = round(clamp(to, 0, length));
-    if (
-      cueNear(
-        draft.cues.filter((c) => c.id !== id),
-        at,
-      )
-    )
-      return;
-    setDraft((d) => ({
-      ...d,
-      cues: sortCues(d.cues.map((c) => (c.id === id ? { ...c, t: at } : c))),
-    }));
-    seek(at);
-  };
-  const removeCue = async (id: string, no: number, count: number) => {
-    const body = count
-      ? `${count} câu của mốc không mất: chuyển vào "Chưa chọn mốc" và không hiện khi dạy.`
-      : 'Mốc chưa có câu.';
-    if (!(await ask(`Xóa mốc ${no}?`, body, 'Xóa mốc'))) return;
-    setDraft((d) => ({
-      ...d,
-      cues: d.cues.filter((c) => c.id !== id),
-      quiz: d.quiz.map((q) => (q.cue === id ? { ...q, cue: undefined, pos: undefined } : q)),
-    }));
-    setSel(null);
-  };
+  const dragging = useRef<{ id: string; x: number; moved: boolean } | null>(null);
+  const { t, length, sel } = play;
+  const cueMode = draft.quizMode === 'cue';
+  const chosen = cueMode ? (play.groups.find((g) => g.cue.id === sel) ?? null) : null;
+  const left = (at: number) => `${(at / length) * 100}%`;
 
   const timeAt = (x: number) => {
     const r = track.current!.getBoundingClientRect();
@@ -117,14 +51,14 @@ export function VideoCueBoard({
   };
   const markerDown = (e: PointerEvent, id: string) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id, x: e.clientX, moved: false };
+    dragging.current = { id, x: e.clientX, moved: false };
   };
   const markerMove = (e: PointerEvent) => {
-    const d = drag.current;
+    const d = dragging.current;
     if (!d || (!d.moved && Math.abs(e.clientX - d.x) < DRAG_PX)) return;
     d.moved = true;
-    setSel(d.id);
-    move(d.id, timeAt(e.clientX));
+    play.pause();
+    play.drag(d.id, timeAt(e.clientX));
   };
 
   // ----- Icon số trên video (mốc từ 2 câu) -----
@@ -166,47 +100,65 @@ export function VideoCueBoard({
   };
 
   return (
-    <div className="vid-board" data-testid="video-cue-board">
-      <div className="vid-board__player">
-        <div className="vid-stage" ref={stage} style={{ aspectRatio: String(ratio) }}>
-          {videoUrl && (
-            <video
-              ref={video}
-              src={videoUrl}
-              preload="metadata"
-              playsInline
-              data-testid="video-preview"
-              onLoadedMetadata={(e) => {
-                const el = e.currentTarget;
-                if (Number.isFinite(el.duration)) setDur(el.duration);
-                if (el.videoHeight) setRatio(el.videoWidth / el.videoHeight);
-              }}
-              onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-            />
-          )}
-          {chosen &&
-            chosen.questions.length > 1 &&
-            chosen.questions.map((q, k) => {
-              const pos = q.pos ?? defaultPos(k, chosen.questions.length);
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  className="vid-icon"
-                  style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                  aria-label={`Icon câu ${k + 1}: kéo hoặc dùng phím mũi tên`}
-                  data-testid={`video-pos-${k + 1}`}
-                  onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-                  onPointerMove={(e) => iconMove(e, q.id)}
-                  onKeyDown={(e) => iconKey(e, q.id, pos)}
-                >
-                  {k + 1}
-                </button>
-              );
-            })}
-        </div>
+    <div className="vid-panel vid-player" data-testid="video-player">
+      <div
+        className="vid-stage"
+        ref={stage}
+        style={{ aspectRatio: String(ratio), '--vid-ratio': ratio } as CSSProperties}
+      >
+        {videoUrl && (
+          <video
+            ref={videoRef}
+            src={videoUrl}
+            preload="metadata"
+            playsInline
+            data-testid="video-preview"
+            onLoadedMetadata={(e) => {
+              const el = e.currentTarget;
+              if (Number.isFinite(el.duration)) play.setDur(el.duration);
+              if (el.videoHeight) setRatio(el.videoWidth / el.videoHeight);
+            }}
+            onTimeUpdate={(e) => play.tick(e.currentTarget.currentTime, !e.currentTarget.paused)}
+            onPlay={() => play.setPlaying(true)}
+            onPause={() => play.setPlaying(false)}
+          />
+        )}
+        {chosen &&
+          chosen.questions.length > 1 &&
+          chosen.questions.map((q, k) => {
+            const pos = q.pos ?? defaultPos(k, chosen.questions.length);
+            return (
+              <button
+                key={q.id}
+                type="button"
+                className="vid-icon"
+                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                aria-label={`Icon câu ${k + 1}: kéo hoặc dùng phím mũi tên`}
+                data-testid={`video-pos-${k + 1}`}
+                onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+                onPointerMove={(e) => iconMove(e, q.id)}
+                onKeyDown={(e) => iconKey(e, q.id, pos)}
+              >
+                {k + 1}
+              </button>
+            );
+          })}
+      </div>
+      <div className="vid-bar">
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          disabled={!videoUrl}
+          data-testid="video-play"
+          onClick={() => {
+            const el = videoRef.current;
+            if (!el) return;
+            if (el.paused) void el.play().catch(() => undefined);
+            else el.pause();
+          }}
+        >
+          {play.playing ? 'Tạm dừng' : 'Phát'}
+        </button>
         <div className="vid-time" ref={track}>
           <input
             type="range"
@@ -217,132 +169,149 @@ export function VideoCueBoard({
             step={0.1}
             value={Math.min(t, length)}
             data-testid="video-seek"
-            onChange={(e) => seek(Number(e.target.value))}
+            onChange={(e) => play.seek(Number(e.target.value))}
           />
-          {groups.map((g) => (
-            <span
-              key={g.cue.id}
-              className="vid-mark"
-              data-on={g.cue.id === sel ? '1' : undefined}
-              style={{ left: `${(g.cue.t / length) * 100}%` }}
-            >
+          {play.ends.map((end, i) => (
+            <i key={i} className="vid-tick" aria-hidden="true" style={{ left: left(end) }} />
+          ))}
+          {cueMode &&
+            play.groups.map((g) => (
               <button
+                key={g.cue.id}
                 type="button"
-                className="vid-mark__no"
+                className="vid-mark"
+                style={{ left: left(g.cue.t) }}
+                data-on={g.cue.id === sel ? '1' : undefined}
                 aria-label={`Mốc ${g.no} (${clock(g.cue.t)}): kéo hoặc dùng phím mũi tên để dời`}
                 aria-pressed={g.cue.id === sel}
                 data-testid={`video-mark-${g.no}`}
                 onPointerDown={(e) => markerDown(e, g.cue.id)}
                 onPointerMove={markerMove}
                 onPointerUp={() => {
-                  if (drag.current && !drag.current.moved) select(g.cue.id, g.cue.t, true);
-                  drag.current = null;
+                  if (dragging.current && !dragging.current.moved) play.select(g.cue.id, true);
+                  dragging.current = null;
                 }}
                 // Bấm bằng bàn phím (không có sự kiện con trỏ).
-                onClick={(e) => e.detail === 0 && select(g.cue.id, g.cue.t, true)}
+                onClick={(e) => e.detail === 0 && play.select(g.cue.id, true)}
                 onKeyDown={(e) => {
                   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
                   e.preventDefault();
-                  setSel(g.cue.id);
-                  move(g.cue.id, g.cue.t + (e.key === 'ArrowLeft' ? -0.5 : 0.5));
+                  play.step(g.cue.id, e.key === 'ArrowLeft' ? -1 : 1, 0.5);
                 }}
               >
                 {g.no}
               </button>
-              <button
-                type="button"
-                className="vid-mark__del"
-                aria-label={`Xóa mốc ${g.no}`}
-                title={`Xóa mốc ${g.no}`}
-                data-testid={`video-mark-del-${g.no}`}
-                onClick={() => void removeCue(g.cue.id, g.no, g.questions.length)}
-              >
-                ✕
-              </button>
-            </span>
-          ))}
+            ))}
         </div>
+        <span className="aud-time" data-testid="video-clock">
+          {clock(t)} / {clock(play.dur)}
+        </span>
+      </div>
+      {cueMode && (
         <p className="acc-row">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!videoUrl}
-            data-testid="video-play"
-            onClick={() => {
-              const el = video.current;
-              if (!el) return;
-              if (el.paused) void el.play().catch(() => undefined);
-              else el.pause();
-            }}
-          >
-            {playing ? 'Tạm dừng' : 'Phát'}
-          </button>
-          <span className="aud-time" data-testid="video-clock">
-            {clock(t)} / {clock(dur)}
+          <span className="acc-muted">
+            {play.snapped
+              ? 'Mốc luôn nằm ở cuối câu.'
+              : 'Chưa có script có thời gian: mốc đặt tại chỗ đang dừng.'}
           </span>
           <span className="aud-grow" />
           <button
             type="button"
-            className="ui-btn ui-btn--line"
-            data-testid="video-back"
-            onClick={() => seek((video.current?.currentTime ?? t) - 1)}
-          >
-            −1s
-          </button>
-          <button
-            type="button"
             className="ui-btn ui-btn--primary"
-            disabled={!videoUrl || full}
+            disabled={!videoUrl || play.full}
             data-testid="video-set-cue"
-            onClick={setCue}
+            onClick={play.setCue}
           >
             Set Cue
           </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function VideoCueCards({
+  draft,
+  play,
+  question,
+  onAdd,
+}: {
+  draft: VideoDraft;
+  play: VideoPlay;
+  question: (q: DraftVideoQuestion, no: number) => ReactNode;
+  onAdd: (cue: string) => void;
+}) {
+  const { groups, sel, snapped } = play;
+  const loose = draft.quiz.filter((q) => !draft.cues.some((c) => c.id === q.cue));
+  const lines = draft.script?.lines ?? [];
+  /** Phần cuối của đoạn script từ mốc trước tới mốc này. */
+  const excerpt = (from: number, to: number) => {
+    const text = lines
+      .filter((l) => l.t1 > l.t0 && l.t0 + 0.05 >= from && l.t0 + 0.05 < to)
+      .map((l) => lineText(l.html))
+      .join(' ');
+    return text.length > EXCERPT ? `… ${text.slice(-EXCERPT)}` : text;
+  };
+  return (
+    <div className="vid-cards" data-testid="video-cue-board">
+      {!groups.length && !loose.length && (
+        <p className="acc-muted">Chưa có mốc. Bấm "Set Cue" hoặc "Gen Quiz".</p>
+      )}
+      {groups.map((g, i) => {
+        const on = g.cue.id === sel;
+        const text = excerpt(i ? groups[i - 1].cue.t : 0, g.cue.t);
+        const move = (by: -1 | 1, name: string, tid: string) => (
           <button
             type="button"
             className="ui-btn ui-btn--line"
-            data-testid="video-forward"
-            onClick={() => seek((video.current?.currentTime ?? t) + 1)}
+            disabled={play.stepTo(g.cue.t, by) === null}
+            aria-label={`${name} của mốc ${g.no}`}
+            data-testid={`video-card-${tid}-${g.no}`}
+            onClick={() => play.step(g.cue.id, by)}
           >
-            +1s
+            {name}
           </button>
-        </p>
-      </div>
-      <div className="vid-board__cards" ref={cards}>
-        {!groups.length && !loose.length && (
-          <p className="acc-muted">
-            Chưa có mốc. Kéo thanh thời gian tới chỗ muốn dừng rồi bấm "Set Cue", hoặc bấm "Gen
-            Quiz".
-          </p>
-        )}
-        {loose.length > 0 && (
-          <section className="vid-card vid-card--loose" data-testid="video-loose">
-            <h4>Chưa chọn mốc</h4>
-            <p className="acc-muted">Các câu này không hiện khi dạy. Chọn mốc cho từng câu.</p>
-            <ol className="aud-quiz">{loose.map((q, i) => question(q, i + 1))}</ol>
-          </section>
-        )}
-        {groups.map((g) => (
+        );
+        return (
           <section
             key={g.cue.id}
             className="vid-card"
-            data-cue={g.cue.id}
-            data-on={g.cue.id === sel ? '1' : undefined}
+            data-card={g.cue.id}
+            data-on={on ? '1' : undefined}
             data-testid={`video-card-${g.no}`}
-            // Bấm hoặc đưa tiêu điểm vào thẻ thì video tới mốc.
-            onPointerDown={() => g.cue.id !== sel && select(g.cue.id, g.cue.t, false)}
-            onFocus={() => g.cue.id !== sel && select(g.cue.id, g.cue.t, false)}
+            // Bấm vào nền thẻ thì video tới đầu đoạn; vào ô nhập, nút thì chỉ chọn mốc.
+            onClick={(e) => {
+              if (!(e.target as Element).closest('input, select, label, button'))
+                play.select(g.cue.id);
+            }}
+            onFocus={(e) => {
+              if ((e.target as Element).matches('input, select')) play.setSel(g.cue.id);
+            }}
           >
-            <h4>
+            <div className="acc-row vid-card__head">
               <button
                 type="button"
                 className="vid-card__title"
-                onClick={() => select(g.cue.id, g.cue.t, false)}
+                onClick={() => play.select(g.cue.id)}
               >
                 Mốc {g.no} · {clock(g.cue.t)}
               </button>
-            </h4>
-            <ol className="aud-quiz">{g.questions.map((q, i) => question(q, i + 1))}</ol>
+              <span className="aud-grow" />
+              {move(-1, snapped ? '‹ Câu trước' : '−1s', 'prev')}
+              {move(1, snapped ? 'Câu sau ›' : '+1s', 'next')}
+              <IconButton
+                icon="trash"
+                label={`Xóa mốc ${g.no}`}
+                data-testid={`video-mark-del-${g.no}`}
+                onClick={() => void play.removeCue(g.cue.id, g.no, g.questions.length)}
+              />
+            </div>
+            {text && (
+              <p className="acc-muted" data-testid={`video-card-text-${g.no}`}>
+                {text}
+              </p>
+            )}
+            <ol className="aud-quiz">{g.questions.map((q, k) => question(q, k + 1))}</ol>
             <p className="acc-row">
               <button
                 type="button"
@@ -354,8 +323,15 @@ export function VideoCueBoard({
               </button>
             </p>
           </section>
-        ))}
-      </div>
+        );
+      })}
+      {loose.length > 0 && (
+        <section className="vid-card vid-card--loose" data-testid="video-loose">
+          <h4>Chưa chọn mốc</h4>
+          <p className="acc-muted">Các câu này không hiện khi dạy. Chọn mốc cho từng câu.</p>
+          <ol className="aud-quiz">{loose.map((q, i) => question(q, i + 1))}</ol>
+        </section>
+      )}
     </div>
   );
 }

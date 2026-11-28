@@ -83,7 +83,7 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   expect(calls).toEqual(['transcribe RIFF']);
   await page.getByRole('tab', { name: 'Phụ đề CC' }).click();
   await expect(page.getByTestId('video-chunk').first()).toHaveValue('one two three four five');
-  await page.getByRole('tab', { name: 'Script (câu)' }).click();
+  await page.getByRole('tab', { name: 'Script', exact: true }).click();
   await expect(page.getByTestId('video-line')).toHaveCount(2);
 
   // Mốc: Set Cue, mốc gần dưới 1 giây thì chọn mốc cũ; thêm câu trong thẻ; Gen Quiz gắn mốc cuối câu căn cứ.
@@ -92,6 +92,10 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.getByTestId('video-seek').fill('2.5');
   await page.getByTestId('video-set-cue').click();
   await expect(page.getByTestId('video-mark-2')).toHaveCount(0);
+  // Mốc đặt ở cuối câu đang nói, và dòng đó ở khung Script mang nhãn mốc.
+  await expect(page.getByTestId('video-card-1')).toContainText('Mốc 1 · 0:03');
+  await expect(page.getByTestId('video-group-1')).toContainText('dừng ở 0:03');
+  await expect(page.getByTestId('video-line-mark-1')).toBeVisible();
   await page.getByTestId('video-card-add-1').click();
   await fill(page, 'video-card-1', 'Câu thứ nhất');
   await page.getByTestId('video-suggest').click();
@@ -103,6 +107,14 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
     .getByRole('button', { name: /^Mốc 2/ })
     .click();
   await page.getByTestId('video-pos-1').press('ArrowUp');
+
+  // "Câu trước / Câu sau" dời mốc theo câu; chỗ đã có mốc thì không chồng.
+  await expect(page.getByTestId('video-card-prev-1')).toBeDisabled();
+  await page.getByTestId('video-card-next-1').click();
+  await expect(page.getByTestId('video-card-1')).toContainText('Mốc 1 · 0:03');
+  // Chọn dòng script thì video tới đầu dòng.
+  await page.getByTestId('video-time').nth(1).click();
+  await expect(page.getByTestId('video-clock')).toContainText('0:03');
 
   // Xóa mốc: câu không mất, sang "Chưa chọn mốc"; chọn lại mốc.
   await page.getByTestId('video-mark-del-1').click();

@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.6** (đọc theo mục). Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8, 12.9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.73` (phiên 52, 28/11/2026). **Mức 3:** đơn vị 849/849, máy chủ 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt 20/20. Chrome thật: `PW_CHROMIUM`.
+- **Phiên bản app:** `0.12.74` (phiên 52, 28/11/2026), **chưa chạy test**. Mức 3 gần nhất ở `0.12.73`: đơn vị 849/849, máy chủ 169/169, trình duyệt 729 đạt / 20 đỏ / 3 bỏ qua; chạy lại 20 ca đỏ đạt 20/20. Chrome thật: `PW_CHROMIUM`.
 - Bản này đổi course sang `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.73`; chờ kiểm tay, duyệt mốc.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.74`; chờ kiểm tay, duyệt mốc.
 
 ## Việc dở dang (bước kế tiếp)
-- **Video:** chờ người dùng duyệt bản phác màn sửa mới `1Dm4CttnqyKP7ctVZafASn` (riêng tư; `LICH-SU.md` "Thảo luận: màn sửa Video") → SPEC → kế hoạch → code. Chưa chốt giới hạn tải 50 MB. Chưa xem màn thật, chưa thử khóa thật, video dài, MOV.
+- **Video:** `0.12.74` đã code màn sửa hai khối, mốc ở cuối câu, hiệu ứng 1 giây (`LICH-SU.md` "Đợt 0.12.74") → chạy test, xem màn thật, duyệt, sửa SPEC §11.7 / §12.4. Chưa chốt giới hạn tải 50 MB. Chưa thử khóa thật, video dài, MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -26,7 +26,7 @@
 5. Còn mở: mẫu báo cáo chi tiết, bộ khởi đầu, dạy thử; nền mốc 10 (tay chữ / header / Aa / ảnh card / Submit; máy chiếu thật; `DocBlock` K29, K32).
 
 ## Chờ duyệt
-- `0.12.70`–`0.12.72`: tự quyết Video (`LICH-SU.md`).
+- `0.12.74`: 5 tự quyết, đề nghị sửa §11.7, §12.4. `0.12.70`–`0.12.72`: tự quyết Video.
 - `0.12.67`: 5 tự quyết, đề nghị sửa §11.7. `0.12.66`: 3 tự quyết, đề nghị sửa `KIEN-TRUC.md`.
 - `0.12.65`: 3 tự quyết, đề nghị sửa §11.7. `0.12.64`: 2 tự quyết.
 - `0.12.63`: 1 tự quyết.
@@ -53,5 +53,5 @@
 
 ## Git
 - Phiên 51: đã gộp tới `0.12.67` vào `main` cục bộ (lệnh "gộp main" lần ba, sau test mức 3). **Đã đẩy** nhánh `claude/mo-phien-ff3a70` và `main` lên GitHub (lệnh "đẩy git").
-- Phiên 52: `main` cục bộ mới tới mã `0.12.72` (lỗi phụ đề CC); `0.12.73` chưa gộp. Chưa đẩy.
+- Phiên 52: `main` cục bộ mới tới mã `0.12.72` (lỗi phụ đề CC); `0.12.73`, `0.12.74` chưa gộp. Chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*` (git chưa đặt danh tính).
