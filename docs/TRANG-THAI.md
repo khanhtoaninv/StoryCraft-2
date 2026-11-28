@@ -39,7 +39,7 @@
 
 ## Thảo luận chưa chốt
 - **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
-- **Reading Get Scripts, Soạn bài đọc:** chờ duyệt (`LICH-SU.md` "Thảo luận: Reading").
+- **Reading từ tư liệu:** chờ duyệt `DE-XUAT-READING-TU-LIEU.md`.
 - Take note chèn ảnh; chế độ đọc (bậc 2). FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 

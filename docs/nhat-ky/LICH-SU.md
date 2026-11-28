@@ -30,7 +30,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Người dùng chốt:** ảnh đứng thành hàng riêng giữa hai đoạn.
 - Đề xuất kèm theo, chờ duyệt: ảnh không thuộc câu nào (không đọc, không tô, không đổi mốc, dẫn chứng, âm, kết quả AI); cỡ Nhỏ / Vừa / Rộng, căn giữa, chú thích không bắt buộc; ảnh tải lên, từ Thư viện hoặc AI tạo; chừa sẵn chỗ theo tỉ lệ để tự cuộn không giật; bấm phóng to; gỡ có hỏi.
 
-**Chưa trả lời:** chia hai đợt cho video; danh sách thể loại.
+**Đề xuất đặc tả (chờ duyệt, 28/11/2026):** `docs/DE-XUAT-READING-TU-LIEU.md` (gộp các điểm trên; năm đợt code).
 
 ## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
 
