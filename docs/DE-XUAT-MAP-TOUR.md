@@ -1,0 +1,52 @@
+# Đề xuất: Map tour
+
+Thảo luận 29/11/2026. **Đã chốt tách thành loại tài nguyên riêng; chi tiết còn thảo luận. Chưa code, chưa đưa vào `SPEC.md`.**
+Bản phác (cần mạng): [ban-phac/map-tour/](ban-phac/map-tour/README.md); chạy `ban-phac/mo-tuong-tac.cmd` rồi bấm "Thử bản đồ 3D" (`http://localhost:8899/map-tour/ban-do-3d.html`).
+
+## 1. Ý tưởng
+Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**. Là một loại tài nguyên tương tác trong Thư viện (`SPEC.md` §11.7), tách khỏi [Ảnh tương tác](DE-XUAT-ANH-TUONG-TAC.md) (ở đó bản đồ chỉ để định vị).
+
+## 2. Đã chốt
+- Loại tài nguyên riêng, bản đồ 3D.
+- Dùng chung với Ảnh tương tác: bản đồ vector (MapLibre GL JS, OpenFreeMap, OpenStreetMap, ghi nguồn), tên "Quần đảo Hoàng Sa / Trường Sa (Việt Nam)" do app ghi; thẻ nội dung, quiz.
+- Làm sau Ảnh tương tác.
+
+## 3. Đã thử trong bản phác (chờ duyệt)
+- Điểm đánh số trên bản đồ; điểm có quiz khác hình; đã xem / đã làm có ✓.
+- Mỗi điểm một góc nhìn (mức phóng, nghiêng, xoay) và một thẻ: ảnh / video, chữ, nút Nghe, quiz.
+- Tự tham quan: máy quay bay qua từng điểm; chuyển điểm bằng ◀ ▶, Page Up / Page Down; Toàn cảnh, Làm lại, 3D, Bay quanh, toàn màn hình.
+- Tự quyết: thẻ nằm bên trái (thay khung nổi nền đen); tự tham quan dừng ở điểm có quiz chờ trả lời.
+- Mẫu Văn Miếu: 8 điểm theo tọa độ OpenStreetMap; chữ, quiz là mẫu, chưa kiểm; chưa có ảnh; đọc bằng giọng của máy nếu có.
+
+## 4. Giới hạn về "tái hiện không gian"
+- Dữ liệu OpenStreetMap chỉ dựng khối nhà và bố cục, không có mái, kiến trúc. Bán kính 400 m (29/11/2026): Văn Miếu 309 nhà, 56 có chiều cao / số tầng, 0 có dạng mái; Đại Nội Huế 140 / 14 / 0; Big Ben 182 / 89 / 17.
+- Phóng gần hai quần đảo gần như chỉ thấy mặt biển.
+
+## 5. Cách tăng độ giống thật (đang thảo luận)
+| Cách | Cần | Lưu ý |
+|---|---|---|
+| Ảnh, video thật ở từng điểm | tư liệu được phép dùng | rẻ nhất |
+| Ảnh 360° | ảnh tự chụp hoặc được phép | cần thêm thư viện xem |
+| Mô hình 3D (glTF) đặt lên bản đồ | mô hình từng công trình | tốn công; mô hình cung An Định (CyArk) cấm dùng thương mại; chưa thấy mô hình Văn Miếu miễn phí |
+| Địa hình nổi | dữ liệu độ cao | hợp bài địa lý; kiểm giấy phép |
+
+## 6. Câu hỏi còn mở
+- Cách soạn: đặt điểm, lưu góc nhìn từng điểm, sắp thứ tự.
+- Số điểm tối đa; một hay nhiều câu quiz mỗi điểm.
+- Có làm bản đồ phẳng dự phòng cho máy yếu không.
+- Cách giữ khung nhìn giống nhau trên màn to, nhỏ.
+
+## 7. Cấu trúc dữ liệu gợi ý
+```text
+{ v: 1,
+  overview: { lat, lng, zoom, bearing, pitch },
+  stops: [ { id, name, lat, lng,
+             view: { zoom, bearing, pitch },
+             info: { media, title, body, audio } } ],
+  qtype,
+  quiz: [ { id, stop, q, options[4], answer } ] }
+```
+
+## 8. Còn phải kiểm trước khi code
+- Mạng và máy chiếu của lớp (WebGL, tải bản đồ 3D).
+- Giọng đọc tiếng Việt: app tạo tệp âm như Audio, không dựa vào giọng của máy.

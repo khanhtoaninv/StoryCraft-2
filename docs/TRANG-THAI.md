@@ -40,7 +40,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`.
 
 ## Thảo luận chưa chốt
-- **Tài nguyên tương tác:** còn mở: Ảnh / PDF (§11.7), Audio từ chữ.
+- **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. Còn mở: PDF, Audio từ chữ.
 - Take note chèn ảnh; chế độ đọc. FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 

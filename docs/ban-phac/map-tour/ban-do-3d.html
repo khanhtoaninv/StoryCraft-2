@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phác thảo Bản đồ 3D</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;gap:8px;padding:8px;background:#F4F4F5;color:#18181B;font:14px/1.45 Inter,system-ui,sans-serif}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #E4E4E7;border-radius:14px;padding:8px 12px}
+button{font:inherit;font-size:13px;font-weight:500;color:inherit;cursor:pointer;border:1px solid #E4E4E7;background:#fff;border-radius:999px;min-height:32px;padding:0 14px}
+button:hover{background:#F0F0F2}
+button[aria-pressed=true]{background:#18181B;border-color:#18181B;color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid #0B8CE9;outline-offset:2px}
+.grow{flex:1}.muted{color:#6B6B74;font-size:12px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#wrap{flex:1;position:relative;min-height:320px;border-radius:14px;overflow:hidden;border:1px solid #E4E4E7}
+#map{position:absolute;inset:0}
+#note{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#dfe6e8;z-index:2}
+#note[hidden]{display:none}
+[hidden]{display:none!important}
+.stop{position:relative;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;background:#2563EB;color:#fff;font-size:16px;font-weight:700;box-shadow:0 3px 10px #0007}
+.stop:hover{background:#1d4ed8}
+.stop.quiz{background:#E11D48;border-radius:12px}
+.stop.seen::after{content:'✓';position:absolute;right:-8px;bottom:-8px;background:#15803D;border:2px solid #fff;border-radius:999px;width:19px;height:19px;font-size:11px;line-height:15px}
+.stop.now{outline:4px solid #F59E0B;outline-offset:3px}
+#card{position:absolute;z-index:3;left:12px;top:12px;bottom:64px;width:min(380px,calc(100% - 72px));background:#FFF9EF;color:#23303D;border-radius:16px;box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;overflow:hidden;font-size:calc(16px * var(--fs,1))}
+#card header{display:flex;gap:8px;align-items:center;padding:12px 14px 6px}
+#card h2{margin:0;font-size:1.25em;flex:1}
+#card .body{overflow:auto;padding:0 16px 16px;flex:1}
+.photo{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;background:#e9e2d3;border-radius:12px;font-size:13px;color:#5b5648;padding:12px}
+.opts{display:grid;gap:8px;margin-bottom:10px}
+.opts button{border-radius:12px;min-height:44px;text-align:left;font-size:1em;border:2px solid #d6cfc0}
+.opts button.pick{border-color:#2563EB;background:#e3edff}
+.opts button.right{border-color:#15803D;background:#dcfce7}
+.opts button.wrong{border-color:#E11D48;background:#ffe4e6}
+#tour{position:absolute;z-index:3;left:12px;bottom:12px;max-width:calc(100% - 24px);display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:999px;box-shadow:0 4px 18px #0004;padding:6px 10px}
+#tour button.main{background:#18181B;border-color:#18181B;color:#fff}
+@media(max-width:700px){#card{top:auto;height:55%;width:calc(100% - 24px)}#tour{border-radius:16px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>Bản đồ 3D</strong><span class="muted">bản phác thử, dữ liệu OpenStreetMap, chữ tham quan là mẫu</span>
+  <span class="grow"></span>
+  <span id="places" style="display:contents"></span>
+</div>
+<div id="wrap"><div id="map"></div>
+<aside id="card" hidden aria-live="polite"></aside>
+<div id="tour" hidden>
+  <button id="auto" class="main">▶ Tự tham quan</button>
+  <button id="prev" aria-label="Điểm trước">◀</button><strong id="count"></strong><button id="next" aria-label="Điểm sau">▶</button>
+  <button id="voice" aria-pressed="true">Đọc to</button>
+  <button id="home">Toàn cảnh</button>
+  <button id="again">Làm lại</button>
+</div><div id="note">Đang tải bản đồ…</div></div>
+<div class="bar">
+  <button id="three" aria-pressed="true">3D</button>
+  <button id="orbit" aria-pressed="false">Bay quanh</button>
+  <button data-turn="-30">⟲ Xoay trái</button><button data-turn="30">Xoay phải ⟳</button>
+  <label><input type="checkbox" id="vi" checked> Tên tiếng Việt, tên quần đảo do app ghi</label>
+  <span class="grow"></span>
+  <span class="muted">Kéo để dời · cuộn để phóng · giữ chuột phải rồi kéo để xoay, nghiêng</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const PLACES = {
+  'Văn Miếu':      {center:[105.8355, 21.0285], zoom:17.2, pitch:60, bearing:-12},
+  'Đại Nội Huế':   {center:[107.5779, 16.4693], zoom:16.3, pitch:60, bearing:35},
+  'Big Ben':       {center:[-0.1246, 51.5007],  zoom:16.8, pitch:60, bearing:20},
+  'Biển Đông':     {center:[112.5, 13.5],       zoom:4.7,  pitch:0,  bearing:0}
+};
+/* Vùng hai quần đảo: trong vùng này ẩn mọi chữ lấy từ dữ liệu, app tự ghi tên */
+const ISLANDS = {type:'MultiPolygon', coordinates:[
+  [[[110.8,15.2],[113.4,15.2],[113.4,17.4],[110.8,17.4],[110.8,15.2]]],
+  [[[111,7],[114.5,7],[116.5,9],[117.8,11.5],[116,12.2],[111.5,12.2],[109.8,10.5],[109.8,8],[111,7]]]
+]};
+const OWN = {type:'FeatureCollection', features:[
+  ['Quần đảo Hoàng Sa\n(Việt Nam)', 112.7, 16.45],
+  ['Quần đảo Trường Sa\n(Việt Nam)', 113.3, 9.7]
+].map(([name, x, y]) => ({type:'Feature', properties:{name}, geometry:{type:'Point', coordinates:[x, y]}}))};
+
+let map, spin = 0;
+const original = {};
+const viName = ['coalesce', ['get','name:vi'], ['get','name:latin'], ['get','name']];
+
+function applyNames(on) {
+  for (const [id, text] of Object.entries(original))
+    map.setLayoutProperty(id, 'text-field', on ? ['case', ['within', ISLANDS], '', viName] : text);
+  if (map.getLayer('own')) map.setLayoutProperty('own', 'visibility', on ? 'visible' : 'none');
+}
+function stopSpin() { cancelAnimationFrame(spin); spin = 0; $('#orbit').setAttribute('aria-pressed', false); }
+function startSpin() {
+  $('#orbit').setAttribute('aria-pressed', true);
+  let last = performance.now();
+  const step = t => { map.setBearing(map.getBearing() + (t - last) * 0.006); last = t; spin = requestAnimationFrame(step); };
+  spin = requestAnimationFrame(step);
+}
+function set3d(on) {
+  $('#three').setAttribute('aria-pressed', on);
+  if (map.getLayer('building-3d')) map.setLayoutProperty('building-3d', 'visibility', on ? 'visible' : 'none');
+  map.easeTo({pitch: on ? 60 : 0, bearing: on ? map.getBearing() : 0, duration:700});
+}
+
+
+/* ===== Chuyến tham quan Văn Miếu: điểm đánh số, mỗi điểm một góc nhìn, một thẻ nội dung, có thể kèm quiz =====
+   Tọa độ lấy từ OpenStreetMap. Chữ là nội dung MẪU, giáo viên cần kiểm lại trước khi dạy. */
+const STOPS = [
+  {name:'Hồ Văn', at:[105.835155,21.026619], zoom:17.8, text:'Hồ Văn nằm phía trước cổng chính, bên kia đường. Giữa hồ có gò Kim Châu.'},
+  {name:'Văn Miếu Môn', at:[105.835516,21.027647], zoom:18.6, text:'Đây là cổng chính vào Văn Miếu. Từ cổng này, các công trình nối nhau theo một trục thẳng.'},
+  {name:'Đại Trung Môn', at:[105.835741,21.028175], zoom:18.5, text:'Qua cổng này là khu vườn thứ hai, nhiều cây xanh và yên tĩnh.'},
+  {name:'Khuê Văn Các', at:[105.835889,21.028583], zoom:18.8, text:'Khuê Văn Các là gác gỗ dựng năm 1805, thời nhà Nguyễn. Hình ảnh gác này là biểu tượng của Hà Nội.',
+    quiz:{q:'Khuê Văn Các được dựng vào thời nào?', o:['Thời Lý','Thời Trần','Thời Lê','Thời Nguyễn'], a:3}},
+  {name:'Giếng Thiên Quang, bia Tiến sĩ', at:[105.835968,21.028757], zoom:18.6, text:'Giếng Thiên Quang là hồ nước hình vuông. Hai bên là 82 bia đá ghi tên người đỗ tiến sĩ ở các khoa thi từ năm 1442 đến năm 1779. UNESCO đã ghi các bia này vào danh sách Ký ức Thế giới.',
+    quiz:{q:'Có bao nhiêu bia Tiến sĩ?', o:['28','52','82','100'], a:2}},
+  {name:'Đại Thành Môn', at:[105.836039,21.028988], zoom:18.7, text:'Cổng Đại Thành dẫn vào khu thờ chính.'},
+  {name:'Đại Bái Đường', at:[105.836166,21.029291], zoom:18.7, text:'Đại Bái Đường là nơi hành lễ. Phía sau là Thượng Điện, nơi thờ Khổng Tử.'},
+  {name:'Khu Thái Học', at:[105.836433,21.029979], zoom:18.2, text:'Quốc Tử Giám được lập năm 1076, được coi là trường đại học đầu tiên của Việt Nam. Khu Thái Học hiện nay được xây lại gần đây, khoảng năm 2000.'}
+];
+const BEARING = 22; /* hướng trục chính của khu di tích */
+let at = -1, auto = false, voice = true, timer = 0, ready = false;
+let seenStops = new Set(), picks = {}, marked = {}, markers = [];
+
+const inTour = () => !$('#tour').hidden;
+const hush = () => { clearTimeout(timer); window.speechSynthesis?.cancel(); };
+function paint() {
+  markers.forEach((m, i) => { m.el.classList.toggle('now', i === at); m.el.classList.toggle('seen', seenStops.has(i) && (!STOPS[i].quiz || marked[i])); });
+  $('#count').textContent = at < 0 ? `${STOPS.length} điểm` : `${at + 1} / ${STOPS.length}`;
+  $('#prev').disabled = at <= 0; $('#next').disabled = at >= STOPS.length - 1;
+  $('#auto').textContent = auto ? '❚❚ Tạm dừng' : at < 0 ? '▶ Tự tham quan' : '▶ Đi tiếp';
+}
+function card() {
+  const c = $('#card'), s = STOPS[at]; c.hidden = !s; if (!s) return;
+  const q = s.quiz, g = marked[at];
+  const keep = c.querySelector('.body')?.scrollTop || 0, same = c.dataset.at === String(at);
+  c.dataset.at = at;
+  c.innerHTML = `<header><h2>${at + 1}. ${s.name}</h2><button data-c="close" aria-label="Đóng">✕</button></header><div class="body">
+    <div class="photo">Chỗ đặt ảnh hoặc video của điểm này<br>(bản phác chưa có ảnh)</div><p>${s.text}</p>
+    <p><button data-c="say">▶ Nghe</button></p>
+    ${q ? `<p><strong>${q.q}</strong></p><div class="opts">${q.o.map((o, j) => `<button data-o="${j}" aria-pressed="${picks[at] === j}" class="${g ? (j === q.a ? 'right' : picks[at] === j ? 'wrong' : '') : picks[at] === j ? 'pick' : ''}">${'ABCD'[j]}. ${o}</button>`).join('')}</div>
+    ${g ? `<strong>${picks[at] === q.a ? 'Đúng' : 'Chưa đúng'}</strong>` : `<button data-c="submit" ${picks[at] === undefined ? 'disabled' : ''}>Submit</button>`}` : ''}</div>`;
+  if (same) c.querySelector('.body').scrollTop = keep;
+}
+/* đọc bằng giọng của máy (app thật dùng âm đã tạo); gọi done khi đọc xong hoặc hết thời gian đọc */
+function say(done) {
+  hush();
+  const s = STOPS[at], wait = Math.max(5000, s.text.length * 75);
+  const vi = window.speechSynthesis?.getVoices().find(v => v.lang.toLowerCase().startsWith('vi'));
+  let ended = false; const end = () => { if (ended) return; ended = true; clearTimeout(timer); done?.(); };
+  if (voice && vi) {
+    const u = new SpeechSynthesisUtterance(`${s.name}. ${s.text}`); u.voice = vi; u.lang = vi.lang;
+    u.onend = () => { timer = setTimeout(end, 1200); };
+    window.speechSynthesis.speak(u); timer = setTimeout(end, wait * 2.5);
+  } else if (done) timer = setTimeout(end, wait);
+}
+function onward() {
+  if (!auto) return;
+  const s = STOPS[at];
+  if (s.quiz && !marked[at]) { auto = false; return paint(); } /* chờ trả lời */
+  if (at >= STOPS.length - 1) { auto = false; return paint(); }
+  go(at + 1);
+}
+function go(i) {
+  if (!ready) return;
+  hush(); stopSpin(); at = i; seenStops.add(i); card(); paint();
+  const s = STOPS[i], wide = $('#wrap').clientWidth > 700;
+  map.stop();
+  map.once('moveend', () => { if (at !== i) return; if (auto) say(onward); else if (voice) say(); });
+  map.flyTo({center:s.at, zoom:s.zoom, pitch:62, bearing:BEARING, padding:{left:wide ? 390 : 0, top:0, right:0, bottom:wide ? 0 : Math.round($('#wrap').clientHeight * .5)}, duration:2600});
+}
+function overview() {
+  hush(); auto = false; at = -1; card(); paint();
+  map.flyTo({...PLACES['Văn Miếu'], padding:{left:0, top:0, right:0, bottom:0}, duration:1800});
+}
+function showTour(on) {
+  hush(); auto = false; at = -1;
+  $('#tour').hidden = !on; $('#card').hidden = true;
+  markers.forEach(m => m.marker.getElement().style.display = on ? '' : 'none');
+  map.setPadding({left:0, top:0, right:0, bottom:0});
+  paint();
+}
+function setupTour() {
+  markers = STOPS.map((s, i) => {
+    const el = document.createElement('button');
+    el.className = 'stop' + (s.quiz ? ' quiz' : ''); el.textContent = i + 1; el.title = s.name; el.setAttribute('aria-label', `Điểm ${i + 1}: ${s.name}`);
+    el.onclick = () => { auto = false; go(i); };
+    /* maplibre đặt lớp riêng lên phần tử gốc, nên nút nằm trong một khung bọc */
+    const box = document.createElement('div'); box.append(el);
+    return {el, marker:new maplibregl.Marker({element:box}).setLngLat(s.at).addTo(map)};
+  });
+  ready = true; showTour(true);
+}
+$('#auto').onclick = () => { auto = !auto; if (!auto) { hush(); return paint(); } const s = STOPS[at]; go(at < 0 || (at === STOPS.length - 1) ? 0 : s.quiz && !marked[at] ? at : at + 1); };
+$('#prev').onclick = () => { auto = false; go(at - 1); };
+$('#next').onclick = () => { auto = false; go(at + 1); };
+$('#voice').onclick = e => { voice = !voice; e.target.setAttribute('aria-pressed', voice); if (!voice) window.speechSynthesis?.cancel(); };
+$('#home').onclick = () => ready && overview();
+$('#again').onclick = () => { if (!ready) return; seenStops = new Set(); picks = {}; marked = {}; overview(); };
+$('#card').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c === 'close') { hush(); auto = false; at = -1; map.easeTo({padding:{left:0, top:0, right:0, bottom:0}}); }
+  if (b.dataset.c === 'say' && !window.speechSynthesis?.getVoices().some(v => v.lang.toLowerCase().startsWith('vi'))) { b.textContent = 'Máy này không có giọng đọc tiếng Việt'; return; }
+  if (b.dataset.c === 'say') { auto = false; const was = voice; voice = true; say(); voice = was; paint(); return; }
+  if (b.dataset.c === 'submit') marked[at] = true;
+  if (b.dataset.o !== undefined && !marked[at]) picks[at] = +b.dataset.o;
+  card(); paint();
+};
+document.addEventListener('keydown', e => {
+  if (!ready || !inTour()) return;
+  if (e.key === 'Escape' && at >= 0) $('#card [data-c=close]')?.click();
+  if (e.key === 'PageDown' && at < STOPS.length - 1) { e.preventDefault(); $('#next').click(); }
+  if (e.key === 'PageUp' && at > 0) { e.preventDefault(); $('#prev').click(); }
+});
+
+function start() {
+  if (!window.maplibregl) { $('#note').textContent = 'Không tải được thư viện bản đồ. Kiểm tra mạng.'; return; }
+  try {
+    map = new maplibregl.Map({container:'map', style:'https://tiles.openfreemap.org/styles/liberty', maxPitch:75, ...PLACES['Văn Miếu']});
+  } catch (e) { $('#note').textContent = 'Máy này không chạy được bản đồ 3D (cần WebGL).'; return; }
+  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'top-right');
+  map.addControl(new maplibregl.FullscreenControl({container:$('#wrap')}), 'top-right');
+  new ResizeObserver(() => map.resize()).observe($('#wrap'));
+  map.on('load', () => {
+    map.resize();
+    for (const l of map.getStyle().layers) {
+      const text = l.layout?.['text-field'];
+      if (text && JSON.stringify(text).includes('name')) original[l.id] = text;
+    }
+    map.addSource('own', {type:'geojson', data:OWN});
+    map.addLayer({id:'own', type:'symbol', source:'own', minzoom:3,
+      layout:{'text-field':['get','name'], 'text-font':['Noto Sans Bold'], 'text-size':['interpolate',['linear'],['zoom'],2,7,4.5,13], 'text-allow-overlap':true, 'text-ignore-placement':true},
+      paint:{'text-color':'#7a1f1f', 'text-halo-color':'#fff', 'text-halo-width':2}});
+    applyNames($('#vi').checked);
+    setupTour();
+    $('#note').hidden = true;
+  });
+  map.on('error', e => { if (!map.isStyleLoaded() && !$('#note').hidden) $('#note').textContent = 'Không tải được bản đồ. Kiểm tra mạng.'; console.warn(e.error?.message); });
+  ['mousedown','touchstart','wheel'].forEach(n => map.on(n, stopSpin));
+}
+
+$('#places').innerHTML = Object.keys(PLACES).map((k, i) => `<button data-place="${k}" aria-pressed="${!i}">${k}</button>`).join('');
+$('#places').onclick = e => {
+  const k = e.target.dataset.place; if (!k || !map) return;
+  stopSpin();
+  if (ready) showTour(k === 'Văn Miếu');
+  document.querySelectorAll('[data-place]').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === k));
+  const three = PLACES[k].pitch > 0;
+  $('#three').setAttribute('aria-pressed', three);
+  if (map.getLayer('building-3d')) map.setLayoutProperty('building-3d', 'visibility', 'visible');
+  map.flyTo({...PLACES[k], duration:2500});
+};
+$('#three').onclick = () => map && (stopSpin(), set3d($('#three').getAttribute('aria-pressed') !== 'true'));
+$('#orbit').onclick = () => map && (spin ? stopSpin() : startSpin());
+document.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => map && (stopSpin(), map.easeTo({bearing: map.getBearing() + +b.dataset.turn, duration:500})));
+$('#vi').onchange = e => map && applyNames(e.target.checked);
+start();
+</script>
+</body>
+</html>

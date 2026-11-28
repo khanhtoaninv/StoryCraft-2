@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phác thảo Ảnh tương tác</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+:root{--bg:#F4F4F5;--surface:#fff;--alt:#F0F0F2;--hover:#E7E7EA;--border:#E4E4E7;--text:#18181B;--muted:#6B6B74;--primary:#18181B;--on:#fff;--accent:#0B8CE9;--danger:#DC2626;
+--t-bg:#FFF9EF;--t-text:#23303D;--info:#2563EB;--quiz:#E11D48;--map:#0F8A5F;--ok:#15803D;--fs:1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif;padding:8px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--border);background:var(--surface);border-radius:999px;min-height:32px;padding:0 14px;font-size:13px;font-weight:500}
+button:hover{background:var(--alt)}
+button.primary,button.on{background:var(--primary);color:var(--on);border-color:var(--primary)}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.grow{flex:1}
+.muted{color:var(--muted);font-size:12px}
+[hidden]{display:none!important}
+
+/* Khi dạy */
+.frame{background:var(--t-bg);color:var(--t-text);border-radius:14px;border:1px solid var(--border);display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:460px;position:relative;overflow:hidden}
+.fhead{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative}
+.fhead h1{margin:0;font-size:22px;flex:1}
+.menu{position:absolute;right:12px;top:52px;background:var(--surface);color:var(--text);border-radius:12px;box-shadow:0 8px 30px #0003;padding:6px;z-index:30;width:250px}
+.menu label,.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;border-radius:8px;min-height:32px;padding:0 10px;background:none;font-size:13px;cursor:pointer}
+.menu label:hover,.menu button:hover{background:var(--alt)}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px}
+.stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#e9e2d3;min-height:200px}
+.stage.drag{cursor:grabbing}.stage.adding{cursor:crosshair}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;width:1200px;height:750px}
+.world>*{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:700;font-size:20px;box-shadow:0 3px 12px #0006;display:grid;place-items:center}
+.pin.info{background:var(--info)}.pin.quiz{background:var(--quiz);border-radius:14px}.pin.map{background:var(--map);border-radius:50% 50% 50% 4px}
+.pin:hover{filter:brightness(1.1)}
+.pin:hover.info{background:var(--info)}.pin:hover.quiz{background:var(--quiz)}.pin:hover.map{background:var(--map)}
+.pin .n{position:absolute;right:-8px;top:-8px;background:#fff;color:#111;border-radius:999px;font-size:12px;min-width:20px;line-height:20px}
+.pin .v{position:absolute;right:-8px;bottom:-8px;background:var(--ok);border:2px solid #fff;border-radius:999px;font-size:11px;width:20px;line-height:16px}
+.pin .l{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#fffD;color:#111;border-radius:8px;padding:1px 8px;font-size:14px;white-space:nowrap;font-weight:600}
+.pin.sel{outline:3px solid var(--accent);outline-offset:4px}
+.ffoot{display:flex;align-items:center;gap:8px;padding:8px 16px;flex-wrap:wrap}
+
+/* Khung nổi */
+.overlay{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:50;padding:16px}
+.pop{background:var(--t-bg);color:var(--t-text);border-radius:18px;width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;font-size:calc(17px * var(--fs))}
+.pop.full{position:fixed;inset:0;width:100%;max-height:none;border-radius:0}
+.phead{display:flex;gap:8px;align-items:center;padding:10px 14px}
+.phead h2{margin:0;font-size:1.25em;flex:1}
+.pbody{overflow:auto;padding:0 18px 18px;flex:1;min-height:0}
+.media{position:relative;border-radius:12px;overflow:hidden;background:#222}
+.media>svg,.media>img,.media>video{display:block;width:100%;aspect-ratio:16/10;object-fit:contain}
+.media .fs{position:absolute;right:8px;bottom:8px}
+.media.full{position:fixed;inset:0;z-index:70;border-radius:0;display:grid;place-items:center}
+.media.full>*:first-child{height:100%;aspect-ratio:auto}
+.fake{display:grid!important;place-items:center;color:#fff;font-size:20px;aspect-ratio:16/10}
+.q{margin:0 0 18px}.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{border-radius:12px;min-height:48px;font-size:1em;text-align:left;border:2px solid #d6cfc0}
+.opts button.pick{border-color:var(--info);background:#e3edff}
+.opts button.right{border-color:var(--ok);background:#dcfce7}
+.opts button.wrong{border-color:var(--quiz);background:#ffe4e6}
+.mapbox{position:relative;width:min(100%,calc(58vh * 1.6));aspect-ratio:16/10;margin:0 auto;overflow:hidden;border-radius:12px;touch-action:none;cursor:grab;background:#dfe6e8;user-select:none;flex:none}
+.pop.full .mapbox{width:100%;aspect-ratio:auto;flex:1;min-height:0}
+.maphost{position:absolute!important;inset:0}
+.mapnote{z-index:2;position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:14px;color:#23303d;background:#dfe6e8}
+.picker{background:var(--surface);color:var(--text);border-radius:16px;padding:14px;width:min(860px,100%);max-height:96vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.picker h2{margin:0;font-size:16px;flex:1}
+.picker .mapbox{width:min(100%,max(360px,calc((96vh - 240px) * 1.6)));outline:3px solid var(--map)}
+.picker .maplibregl-canvas{cursor:crosshair}
+.picker .inline input[type=text]{flex:1;width:auto;min-width:180px}
+.mapbox.mini{width:100%;margin:6px 0;cursor:default}
+
+/* Màn sửa */
+.edit{display:grid;grid-template-columns:1fr 360px;gap:8px;height:calc(100vh - 96px);min-height:520px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tools{display:flex;gap:6px;padding:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)}
+.panel{overflow:auto;padding:12px;flex:1}
+.row{display:flex;gap:8px;align-items:center;width:100%;border:0;border-radius:8px;text-align:left}
+.row.on{background:var(--hover);color:var(--text)}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.field{display:block;margin:10px 0}
+.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+input[type=text],select,textarea,.rich{width:100%;background:var(--alt);border:1px solid transparent;border-radius:10px;min-height:32px;padding:5px 12px}
+.rich{min-height:90px}
+.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0}
+.card .inline{margin-top:6px}.card .inline input[type=text]{flex:1;width:auto}
+.badge{background:var(--alt);border-radius:999px;padding:1px 8px;font-size:12px}
+.dialog{background:var(--surface);border-radius:16px;padding:20px;width:min(400px,100%)}
+.dialog h2{margin:0 0 8px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--primary);color:var(--on);border-radius:999px;padding:8px 18px;z-index:90}
+@media(max-width:860px){.edit{grid-template-columns:1fr;height:auto}.edit .stage{height:50vh}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <strong>Ảnh tương tác</strong><span class="muted">bản phác, dữ liệu mẫu, không lưu</span> <a href="../map-tour/ban-do-3d.html" target="_blank" class="muted">Thử bản đồ 3D</a>
+  <span class="grow"></span>
+  <button id="tabTeach" class="on">Khi dạy</button>
+  <button id="tabEdit">Tạo và sửa</button>
+</div>
+
+<section id="teach" class="frame">
+  <div class="fhead"><h1 id="ttl"></h1><button id="menuBtn" aria-label="Menu" title="Menu">☰</button>
+    <div class="menu" id="menu" hidden></div></div>
+  <div class="stage" id="tStage"></div>
+  <div class="ffoot">
+    <button data-z="out" aria-label="Thu nhỏ">−</button><span id="tPct"></span><button data-z="in" aria-label="Phóng to">+</button><button data-z="reset">Đặt lại</button>
+    <span class="grow"></span><span id="progress"></span>
+  </div>
+</section>
+
+<section id="edit" class="edit" hidden>
+  <div class="box">
+    <div class="tools">
+      <span class="muted">Thêm icon:</span>
+      <button data-add="info">+ Thông tin</button><button data-add="quiz">+ Quiz</button><button data-add="map">+ Map</button>
+      <span class="grow"></span>
+      <button id="changeImg">Đổi ảnh</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </div>
+    <div class="stage" id="eStage"></div>
+    <div class="tools"><button data-z="out" aria-label="Thu nhỏ">−</button><span id="ePct"></span><button data-z="in" aria-label="Phóng to">+</button><button data-z="reset">Đặt lại</button><span class="muted" id="hint"></span></div>
+  </div>
+  <div class="box">
+    <div class="tools"><button id="undo">Hoàn tác</button><button id="redo">Làm lại</button><span class="grow"></span><button id="preview">Xem khi dạy</button><button id="save" class="primary">Lưu</button></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</section>
+
+<div id="layer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAMES = {info:'Thông tin', quiz:'Quiz', map:'Map'}, ICON = {info:'i', quiz:'?', map:'⌖'};
+const uid = () => 'p' + Math.random().toString(36).slice(2, 8);
+
+/* ảnh mẫu vẽ sẵn */
+const PARK = `<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+<rect width="1200" height="750" fill="#bfe6ff"/><circle cx="1060" cy="110" r="62" fill="#ffd23f"/>
+<g fill="#fff"><ellipse cx="260" cy="120" rx="90" ry="34"/><ellipse cx="320" cy="100" rx="60" ry="36"/><ellipse cx="720" cy="170" rx="80" ry="28"/></g>
+<path d="M0 360Q300 270 620 360T1200 330V750H0Z" fill="#8fd16a"/><path d="M430 750Q560 560 540 450Q530 400 620 360L680 362Q620 430 650 500Q720 620 700 750Z" fill="#ecd9a8"/>
+<rect x="150" y="300" width="46" height="220" fill="#8a5a35"/><g fill="#3f9b46"><circle cx="170" cy="260" r="110"/><circle cx="100" cy="320" r="70"/><circle cx="250" cy="310" r="76"/></g>
+<ellipse cx="935" cy="590" rx="210" ry="90" fill="#58b7e8"/><g fill="#fff"><ellipse cx="920" cy="575" rx="45" ry="26"/><circle cx="962" cy="548" r="18"/></g><path d="M978 548l24 6-24 8z" fill="#f59e0b"/>
+<g stroke="#7a4a2a" stroke-width="14" fill="none"><path d="M300 600H480M300 640H480M315 600V690M465 600V690M300 555H480"/></g>
+<g stroke="#d1495b" stroke-width="10" fill="none"><path d="M770 440L820 270L870 440M800 270H1010M960 270L1010 440M860 270V390M920 270V390"/></g><rect x="848" y="390" width="86" height="14" fill="#23303d"/>
+<g><circle cx="610" cy="520" r="26" fill="#f2c29b"/><path d="M580 548h62l14 80h-90z" fill="#ef476f"/><path d="M595 628v54M628 628v54" stroke="#23303d" stroke-width="12"/><circle cx="710" cy="650" r="30" fill="#c58b52"/><circle cx="740" cy="620" r="19" fill="#c58b52"/></g>
+</svg>`;
+const DUCK = `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" fill="#58b7e8"/><ellipse cx="150" cy="125" rx="80" ry="45" fill="#fff"/><circle cx="215" cy="80" r="32" fill="#fff"/><circle cx="225" cy="72" r="5" fill="#111"/><path d="M243 80l42 10-42 14z" fill="#f59e0b"/></svg>`;
+
+let data = {
+  title:'At the park', img:null, qtype:'one', next:4,
+  pins:[
+    {id:'a', type:'info', x:77, y:76, label:'Duck', info:{media:'image', title:'A duck', body:'This is a <b>duck</b>. It can <span style="color:#2563eb">swim</span> in the pond.', audio:'ok'}},
+    {id:'b', type:'quiz', x:74, y:42, label:'Swing', info:null},
+    {id:'c', type:'map', x:14, y:32, label:'Hyde Park', map:{pin:{lat:51.5073, lng:-0.1657}, view:{n:51.5164, s:51.4982, w:-0.1892, e:-0.1422}}},
+    {id:'d', type:'info', x:51, y:66, label:'Girl', info:{media:'none', title:'A girl and her dog', body:'The girl is <i>walking</i> with her dog.', audio:'none'}},
+    {id:'e', type:'map', x:36, y:18, label:'Việt Nam', map:{pin:null, view:{n:24.5, s:7.5, w:93, e:123}}}
+  ],
+  quiz:[
+    {id:'q1', pin:'b', q:'What is this?', o:['A swing','A slide','A bench','A pond'], a:[0], draft:false},
+    {id:'q2', pin:'b', q:'What colour is the swing?', o:['Blue','Red','Green','Yellow'], a:[1], draft:false}
+  ]
+};
+let seen = {}, picks = {}, graded = {}, show = {info:true, quiz:true, map:true, label:false}, reveal = false, fs = 1;
+let sel = null, adding = null, undoS = [], redoS = [];
+
+const done = p => p.type === 'quiz' ? !!graded[p.id] : !!seen[p.id];
+
+/* Thu phóng chung: ảnh biến đổi, icon đặt theo toạ độ màn hình nên giữ nguyên cỡ */
+function Stage(el, editing) {
+  const st = {s:1, x:0, y:0, base:1};
+  el.innerHTML = '<div class="world"></div><div class="pins"></div>';
+  const world = el.firstChild, layer = el.lastChild;
+  const size = () => data.img ? [data.img.w, data.img.h] : [1200, 750];
+  st.fit = () => { const [w,h] = size(); st.base = Math.min(el.clientWidth / w, el.clientHeight / h) || 1; st.s = 1; st.x = (el.clientWidth - w*st.base)/2; st.y = (el.clientHeight - h*st.base)/2; st.place(); };
+  st.render = () => {
+    const [w,h] = size();
+    world.style.width = w+'px'; world.style.height = h+'px';
+    world.innerHTML = data.img ? `<img alt="" src="${data.img.url}">` : PARK;
+    layer.innerHTML = data.pins.map((p,i) => (!editing && !show[p.type]) ? '' :
+      `<button class="pin ${p.type} ${editing && sel === p.id ? 'sel':''}" data-id="${p.id}" aria-label="${NAMES[p.type]} ${i+1} ${esc(p.label)}">${ICON[p.type]}<span class="n">${i+1}</span>${!editing && done(p) ? '<span class="v">✓</span>':''}${(show.label || editing) && p.label ? `<span class="l">${esc(p.label)}</span>`:''}</button>`).join('');
+    st.place();
+  };
+  st.place = () => {
+    const [w,h] = size(), k = st.base * st.s;
+    world.style.transform = `translate(${st.x}px,${st.y}px) scale(${k})`;
+    layer.querySelectorAll('.pin').forEach(b => { const p = data.pins.find(p => p.id === b.dataset.id); b.style.left = st.x + p.x/100*w*k + 'px'; b.style.top = st.y + p.y/100*h*k + 'px'; });
+    $(editing ? '#ePct' : '#tPct').textContent = Math.round(st.s*100) + '%';
+  };
+  st.zoom = (f, cx = el.clientWidth/2, cy = el.clientHeight/2) => { const s = Math.min(6, Math.max(1, st.s*f)), r = s/st.s; st.x = cx - (cx-st.x)*r; st.y = cy - (cy-st.y)*r; st.s = s; if (s === 1) st.fit(); else st.place(); };
+  const pct = e => { const r = el.getBoundingClientRect(), [w,h] = size(), k = st.base*st.s; return [(e.clientX-r.left-st.x)/(w*k)*100, (e.clientY-r.top-st.y)/(h*k)*100]; };
+  el.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(); st.zoom(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+  const pts = new Map(); let start = null, moved = false, pinId = null, snap = null;
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { start = [e.clientX, e.clientY]; moved = false; pinId = e.target.closest('.pin')?.dataset.id || null; snap = null; }
+  });
+  el.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const old = pts.get(e.pointerId), now = [e.clientX, e.clientY];
+    if (pts.size === 2) {
+      const other = [...pts].find(([id]) => id !== e.pointerId)[1];
+      const d = a => Math.hypot(a[0]-other[0], a[1]-other[1]), r = el.getBoundingClientRect();
+      pts.set(e.pointerId, now); moved = true;
+      st.zoom(d(now)/(d(old)||1), (now[0]+other[0])/2 - r.left, (now[1]+other[1])/2 - r.top); return;
+    }
+    if (!moved && Math.hypot(now[0]-start[0], now[1]-start[1]) < 6) return;
+    moved = true; el.classList.add('drag');
+    if (editing && pinId) {
+      if (!snap) { snap = JSON.stringify(data); sel = pinId; }
+      const p = data.pins.find(p => p.id === pinId), [x,y] = pct(e);
+      p.x = Math.min(100, Math.max(0,x)); p.y = Math.min(100, Math.max(0,y)); st.place();
+    } else { st.x += now[0]-old[0]; st.y += now[1]-old[1]; st.place(); }
+    pts.set(e.pointerId, now);
+  });
+  const up = e => {
+    if (!pts.delete(e.pointerId) || pts.size) return;
+    el.classList.remove('drag');
+    if (snap) { undoS.push(snap); redoS = []; renderEdit(); return; }
+    if (moved || e.type === 'pointercancel') return;
+    if (!editing) { if (pinId) openPin(pinId); return; }
+    if (pinId) { sel = pinId; renderEdit(); return; }
+    if (adding) addPin(adding, ...pct(e));
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  /* bàn phím: Enter / Space trên icon */
+  el.addEventListener('click', e => { const b = e.target.closest('.pin'); if (b && e.detail === 0) { if (editing) { sel = b.dataset.id; renderEdit(); } else openPin(b.dataset.id); } });
+  new ResizeObserver(() => st.fit()).observe(el);
+  return st;
+}
+const T = Stage($('#tStage'), false), E = Stage($('#eStage'), true);
+
+function renderTeach() {
+  $('#ttl').textContent = data.title;
+  T.render();
+  const info = data.pins.filter(p => p.type !== 'quiz'), qz = data.pins.filter(p => p.type === 'quiz');
+  $('#progress').textContent = `Đã xem ${info.filter(done).length}/${info.length} · Quiz ${qz.filter(done).length}/${qz.length}`;
+  document.documentElement.style.setProperty('--fs', fs);
+}
+function renderMenu() {
+  $('#menu').innerHTML = Object.entries({info:'Icon Thông tin', quiz:'Icon Quiz', map:'Icon Map', label:'Tên icon'}).map(([k,v]) => `<label><input type="checkbox" data-show="${k}" ${show[k]?'checked':''}>${v}</label>`).join('') +
+    `<hr><button data-m="reveal">${reveal ? '✓ ' : ''}Hiện đáp án</button><button data-m="redo">Làm lại</button><button data-m="reset">Đặt lại thu phóng</button><hr><div class="inline" style="padding:0 10px"><span class="grow">Cỡ chữ</span><button data-m="smaller">A−</button><button data-m="bigger">A+</button></div>`;
+}
+$('#menuBtn').onclick = () => { renderMenu(); $('#menu').hidden = !$('#menu').hidden; };
+$('#menu').onclick = e => {
+  const m = e.target.dataset.m, k = e.target.dataset.show;
+  if (k) show[k] = e.target.checked;
+  if (m === 'reveal') reveal = !reveal;
+  if (m === 'redo') { seen = {}; picks = {}; graded = {}; reveal = false; }
+  if (m === 'reset') T.fit();
+  if (m === 'smaller') fs = Math.max(.85, fs - .15);
+  if (m === 'bigger') fs = Math.min(1.6, fs + .15);
+  if (m || k) { renderTeach(); if (m) renderMenu(); }
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu,#menuBtn')) $('#menu').hidden = true; });
+
+/* Khung nổi khi dạy */
+let open = null, lastFocus = null;
+function openPin(id) {
+  const p = data.pins.find(p => p.id === id); lastFocus = id; open = {p, full:false};
+  if (p.type !== 'quiz') seen[id] = true;
+  renderTeach(); renderPop();
+}
+function closeLayer() { $('#layer').innerHTML = ''; const had = open; had?.map?.destroy(); pick?.map.destroy(); open = null; pick = null; if (had) { renderTeach(); $(`#tStage .pin[data-id="${lastFocus}"]`)?.focus(); } }
+function renderPop() {
+  const p = open.p; let head = esc(p.label || NAMES[p.type]), body = '', extra = '';
+  if (p.type === 'info') {
+    const i = p.info; head = esc(i.title);
+    const media = i.media === 'none' ? '' : `<div class="media">${i.media === 'image' ? DUCK : '<div class="fake">▶ Video (minh họa)</div>'}<button class="fs" data-p="mfull">Toàn màn hình</button></div>`;
+    const text = i.body ? `<div style="margin-top:12px">${i.body}</div>` : '';
+    body = media + text || '<p>(Icon chưa có nội dung)</p>';
+    if (i.audio !== 'none') extra = '<button data-p="play">▶ Nghe</button>';
+  }
+  if (p.type === 'quiz') {
+    const qs = data.quiz.filter(q => q.pin === p.id && !q.draft), g = graded[p.id];
+    body = qs.map((q,n) => `<div class="q"><p>${n+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j) => {
+      const mine = (picks[q.id]||[]).includes(j); let c = mine ? 'pick' : '';
+      if (reveal && q.a.includes(j)) c = 'right'; else if (g && mine) c = q.a.includes(j) ? 'right' : 'wrong';
+      return `<button class="${c}" data-q="${q.id}" data-o="${j}" aria-pressed="${mine}">${'ABCD'[j]}. ${esc(o)}</button>`; }).join('')}</div></div>`).join('');
+    if (qs.length) {
+      const score = qs.filter(q => String([...(picks[q.id]||[])].sort()) === String([...q.a].sort())).length;
+      body += `<div class="inline">${g ? `<strong>Đúng ${score}/${qs.length}</strong><button data-p="again">Làm lại</button>` : `<button class="primary" data-p="submit" ${qs.every(q => picks[q.id]?.length) ? '' : 'disabled'}>Submit</button>`}</div>`;
+    } else body = '<p>(Chưa có câu hỏi đã duyệt)</p>';
+  }
+  if (p.type === 'map') {
+    body = '<div class="mapbox" id="mapbox"></div>';
+    extra = `<button data-p="mhome">Về khung đã lưu</button><button data-p="pfull">${open.full ? 'Thu nhỏ' : 'Toàn màn hình'}</button>`;
+  }
+  const keep = $('.pbody')?.scrollTop || 0;
+  $('#layer').innerHTML = `<div class="overlay"><div class="pop ${open.full?'full':''}" role="dialog" aria-modal="true" aria-label="${head}"><div class="phead"><h2>${head}</h2>${extra}<button data-p="close" aria-label="Đóng">✕</button></div><div class="pbody" ${open.full?'style="display:flex;flex-direction:column"':''}>${body}</div></div></div>`;
+  $('.pbody').scrollTop = keep;
+  if (p.type === 'map') {
+    if (!p.map.view) $('#mapbox').innerHTML = '<div class="mapnote">Icon chưa chọn vị trí.</div>';
+    else { open.map ||= MapView(p.map.view); open.map.attach($('#mapbox'), p.map.pin); }
+  }
+  $('[data-p=close]').focus();
+}
+/* ===== Bản đồ vector PHẲNG (MapLibre + OpenFreeMap, dữ liệu OpenStreetMap), chỉ để định vị =====
+   Lưu KHUNG NHÌN (cạnh bắc, nam, tây, đông), không lưu mức phóng: khung to hay nhỏ đều thấy đủ vùng đó. */
+const ISLANDS = {type:'MultiPolygon', coordinates:[
+  [[[110.8,15.2],[113.4,15.2],[113.4,17.4],[110.8,17.4],[110.8,15.2]]],
+  [[[111,7],[114.5,7],[116.5,9],[117.8,11.5],[116,12.2],[111.5,12.2],[109.8,10.5],[109.8,8],[111,7]]]
+]};
+const OWN = {type:'FeatureCollection', features:[['Quần đảo Hoàng Sa\n(Việt Nam)', 112.7, 16.45], ['Quần đảo Trường Sa\n(Việt Nam)', 113.3, 9.7]]
+  .map(([name, x, y]) => ({type:'Feature', properties:{name}, geometry:{type:'Point', coordinates:[x, y]}}))};
+let styleJob = null;
+/* sửa kiểu bản đồ TRƯỚC khi vẽ để chữ gốc không kịp hiện: tên tiếng Việt, ẩn chữ ở hai quần đảo, bỏ nhà 3D */
+function mapStyle() {
+  styleJob ||= fetch('https://tiles.openfreemap.org/styles/liberty').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(st => {
+    st.layers = st.layers.filter(l => l.type !== 'fill-extrusion');
+    for (const l of st.layers) {
+      if (l.id === 'building') delete l.maxzoom;
+      const t = l.layout?.['text-field'];
+      if (t && JSON.stringify(t).includes('name')) l.layout['text-field'] = ['case', ['within', ISLANDS], '', ['coalesce', ['get','name:vi'], ['get','name:latin'], ['get','name']]];
+    }
+    st.sources.own = {type:'geojson', data:OWN};
+    st.layers.push({id:'own', type:'symbol', source:'own', minzoom:2, layout:{'text-field':['get','name'], 'text-font':['Noto Sans Bold'], 'text-size':['interpolate',['linear'],['zoom'],2,7,4.5,13], 'text-allow-overlap':true, 'text-ignore-placement':true},
+      paint:{'text-color':'#7a1f1f', 'text-halo-color':'#fff', 'text-halo-width':2}});
+    return st;
+  }).catch(e => { styleJob = null; throw e; });
+  return styleJob;
+}
+function MapView(view, opts = {}) {
+  const m = {view:{...view}, ready:false, marker:null};
+  let map = null, pin = null, dead = false;
+  const host = document.createElement('div'); host.className = 'maphost';
+  const note = document.createElement('div'); note.className = 'mapnote'; note.textContent = 'Đang tải bản đồ…';
+  const bounds = v => [[v.w, v.s], [v.e <= v.w ? v.e + 360 : v.e, v.n]];
+  const fit = () => map?.fitBounds(bounds(m.view), {padding:0, animate:false});
+  const fail = t => { note.textContent = t; note.hidden = false; };
+  /* vùng đang thấy trong khung */
+  m.visible = () => { if (!map) return m.view; const b = map.getBounds(), r = v => +v.toFixed(5), lng = v => r(((v + 180) % 360 + 360) % 360 - 180);
+    return {n:r(b.getNorth()), s:r(b.getSouth()), w:lng(b.getWest()), e:lng(b.getEast())}; };
+  m.draw = () => {
+    if (!map) return;
+    if (pin) { pin.remove(); pin = null; }
+    if (m.marker) pin = new maplibregl.Marker({color:'#E11D48'}).setLngLat([m.marker.lng, m.marker.lat]).addTo(map);
+    opts.onmove?.();
+  };
+  m.set = v => { m.view = {...v}; fit(); };
+  m.go = (lat, lng, z) => { if (!map) return; map.jumpTo({center:[lng, lat], zoom:z ?? Math.max(map.getZoom(), 11) + (map.getZoom() < 11 ? 3 : 0)}); m.view = m.visible(); };
+  m.keep = () => { m.view = m.visible(); };
+  m.destroy = () => { dead = true; map?.remove(); map = null; };
+  m.attach = (box, marker) => {
+    m.box = box; m.marker = marker;
+    box.innerHTML = ''; box.append(host, note);
+    if (map) { map.resize(); fit(); m.draw(); }
+    new ResizeObserver(() => { if (map && box.contains(host)) { map.resize(); fit(); opts.onmove?.(); } }).observe(box);
+    if (map || m.loading) return;
+    if (!window.maplibregl) return fail('Không tải được thư viện bản đồ. Kiểm tra mạng.');
+    m.loading = true;
+    mapStyle().then(style => {
+      if (dead) return;
+      try { map = new maplibregl.Map({container:host, style:structuredClone(style), bounds:bounds(m.view), fitBoundsOptions:{padding:0}, interactive:!opts.still, dragRotate:false, pitchWithRotate:false, maxPitch:0, attributionControl:{compact:!!opts.still}}); }
+      catch { return fail('Máy này không chạy được bản đồ (cần WebGL).'); }
+      if (!opts.still) { map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right'); }
+      map.on('load', () => { map.resize(); fit(); m.ready = true; note.hidden = true; if (opts.still) host.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'); m.draw(); });
+      map.on('moveend', e => { if (e.originalEvent) m.view = m.visible(); opts.onmove?.(); });
+      map.on('click', e => { const c = e.lngLat.wrap(); opts.onpick?.({lat:+c.lat.toFixed(5), lng:+c.lng.toFixed(5)}); });
+    }).catch(() => { m.loading = false; fail('Không tải được bản đồ. Kiểm tra mạng.'); });
+  };
+  return m;
+}
+
+/* ===== Màn chọn vị trí: khung xem trước cùng tỉ lệ 16:10 với khung khi dạy ===== */
+let pick = null;
+const WORLD = {n:72, s:-55, w:-170, e:170};
+const SAMPLES = {'Việt Nam trong khu vực':{n:24.5, s:7.5, w:93, e:123}, 'Hà Nội':{n:21.09, s:20.98, w:105.74, e:105.96}, 'Hyde Park':{n:51.5164, s:51.4982, w:-0.1892, e:-0.1422}};
+function openPicker(p) {
+  pick = {p, marker: p.map.pin ? {...p.map.pin} : null};
+  $('#layer').innerHTML = `<div class="overlay"><div class="picker" role="dialog" aria-modal="true" aria-label="Chọn vị trí và tầm nhìn">
+    <div class="inline"><h2>Chọn vị trí và tầm nhìn</h2><button data-k="close" aria-label="Đóng">✕</button></div>
+    <div class="inline"><input type="text" id="paste" placeholder="Dán tọa độ hoặc link Google Maps, ví dụ 21.0285, 105.8542" aria-label="Tọa độ hoặc link"><button data-k="go">Đi tới</button></div>
+    <div class="inline"><span class="muted">Thử nhanh (chỉ có ở bản phác):</span>${Object.keys(SAMPLES).map(k => `<button data-s="${k}">${k}</button>`).join('')}<button data-k="world">Thế giới</button></div>
+    <div class="muted"><strong>Khung viền xanh là đúng những gì hiện khi dạy.</strong> Kéo để dời, cuộn hoặc + / − để chỉnh tầm nhìn, bấm lên bản đồ để đặt ghim.</div>
+    <div class="mapbox" id="pmap"></div>
+    <div class="inline"><span class="muted grow" id="pinfo"></span><button data-k="nopin">Bỏ ghim</button><button data-k="close">Hủy</button><button data-k="ok" class="primary" disabled>Dùng khung nhìn này</button></div></div></div>`;
+  pick.map = MapView(p.map.view || WORLD, {onmove:pickInfo, onpick:c => { pick.marker = pick.map.marker = c; pick.map.draw(); }});
+  pick.map.attach($('#pmap'), pick.marker);
+  $('#paste').focus();
+}
+function pickInfo() {
+  if (!$('#pinfo')) return;
+  const m = pick.map, v = m.visible(), span = ((v.e - v.w) + 360) % 360 || 360;
+  const km = Math.round(span * 111.32 * Math.cos((v.n + v.s)/2 * Math.PI/180));
+  $('#pinfo').textContent = `Bề ngang tầm nhìn ≈ ${km >= 1 ? km.toLocaleString('vi-VN') + ' km' : 'dưới 1 km'} · Ghim: ${pick.marker ? pick.marker.lat + ', ' + pick.marker.lng : 'không có'}`;
+  $('[data-k=nopin]').disabled = !pick.marker;
+  $('[data-k=ok]').disabled = !m.ready;
+}
+function readPlace(s) {
+  const m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || s.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) || s.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if (!m || Math.abs(m[1]) > 85 || Math.abs(m[2]) > 180) return null;
+  return {lat:+m[1], lng:+m[2], z: s.match(/@[-\d.]+,[-\d.]+,(\d+(?:\.\d+)?)z/)?.[1]};
+}
+function pickerClick(b) {
+  const k = b.dataset.k, m = pick.map;
+  if (k === 'close') return closeLayer();
+  if (b.dataset.s) { m.set(SAMPLES[b.dataset.s]); return m.draw(); }
+  if (k === 'world') { m.set(WORLD); return m.draw(); }
+  if (k === 'nopin') { pick.marker = m.marker = null; return m.draw(); }
+  if (k === 'go') {
+    const c = readPlace($('#paste').value); if (!c) return toast('Không đọc được tọa độ.');
+    pick.marker = m.marker = {lat:c.lat, lng:c.lng};
+    /* link có mức phóng thì theo link (MapLibre lệch 1 mức so với Google Maps) */
+    m.go(c.lat, c.lng, c.z ? +c.z - 1 : undefined); return m.draw();
+  }
+  if (k === 'ok') { const p = pick.p, view = m.visible(), marker = pick.marker; closeLayer(); change(() => { p.map.view = view; p.map.pin = marker; }); }
+}
+
+$('#layer').addEventListener('click', e => {
+  if (pick) { const b = e.target.closest('button'); if (b) pickerClick(b); return; }
+  if (!open) return;
+  if (e.target.classList.contains('overlay')) return closeLayer();
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.p, p = open.p;
+  if (a === 'close') return closeLayer();
+  if (a === 'mfull') { const m = b.closest('.media'); b.textContent = m.classList.toggle('full') ? 'Thu nhỏ' : 'Toàn màn hình'; return; }
+  if (a === 'play') { b.textContent = b.textContent.includes('Nghe') ? '❚❚ Đang đọc (minh họa)' : '▶ Nghe'; return; }
+  if (a === 'mhome') return open.map.set(p.map.view);
+  if (a === 'pfull') { open.map?.keep(); open.full = !open.full; return renderPop(); }
+  if (a === 'submit') { graded[p.id] = true; renderTeach(); return renderPop(); }
+  if (a === 'again') { delete graded[p.id]; data.quiz.filter(q => q.pin === p.id).forEach(q => delete picks[q.id]); reveal = false; renderTeach(); return renderPop(); }
+  if (b.dataset.q && !graded[p.id]) {
+    const id = b.dataset.q, j = +b.dataset.o, cur = picks[id] || [];
+    picks[id] = data.qtype === 'one' ? [j] : cur.includes(j) ? cur.filter(x => x !== j) : [...cur, j];
+    renderPop();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'paste') return $('[data-k=go]').click();
+  if (e.key !== 'Escape') return;
+  if (pick) return closeLayer();
+  const m = $('.media.full');
+  if (m) { m.classList.remove('full'); m.querySelector('.fs').textContent = 'Toàn màn hình'; }
+  else if (open?.full) { open.map?.keep(); open.full = false; renderPop(); }
+  else if (open) closeLayer();
+  else if ($('#layer').firstChild) $('#layer').innerHTML = '';
+  else if (adding) { adding = null; renderEdit(); }
+});
+
+/* Màn sửa */
+const change = fn => { undoS.push(JSON.stringify(data)); redoS = []; fn(); renderEdit(); };
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); }
+function ask(title, text, buttons) {
+  $('#layer').innerHTML = `<div class="overlay"><div class="dialog" role="alertdialog" aria-modal="true"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p><div class="inline" style="justify-content:flex-end">${buttons.map((b,i) => `<button data-i="${i}" class="${b.c||''}">${b.t}</button>`).join('')}</div></div></div>`;
+  $('#layer').querySelectorAll('button').forEach(el => el.onclick = () => { $('#layer').innerHTML = ''; buttons[el.dataset.i].f?.(); });
+  $('#layer button').focus();
+}
+function addPin(type, x, y) {
+  if (x < 0 || x > 100 || y < 0 || y > 100) return;
+  if (data.pins.length >= 30) return toast('Tối đa 30 icon mỗi ảnh.');
+  adding = null;
+  change(() => { const id = uid(); data.pins.push({id, type, x, y, label:'', info: type === 'info' ? {media:'none', title:'', body:'', audio:'none'} : null, map: type === 'map' ? {pin:null, view:null} : null}); sel = id; });
+  if (type === 'map') openPicker(data.pins.at(-1));
+}
+let mini = null;
+function renderEdit() {
+  E.render();
+  $('#eStage').classList.toggle('adding', !!adding);
+  document.querySelectorAll('[data-add]').forEach(b => b.classList.toggle('on', b.dataset.add === adding));
+  $('#hint').textContent = adding ? `Bấm lên ảnh để đặt icon ${NAMES[adding]}.` : 'Kéo icon để dời.';
+  $('#undo').disabled = !undoS.length; $('#redo').disabled = !redoS.length;
+  const p = data.pins.find(p => p.id === sel);
+  let h = `<label class="field"><span>Tên bài</span><input type="text" data-f="title" value="${esc(data.title)}"></label>
+  <label class="field"><span>Dạng câu quiz (cả ảnh)</span><select data-f="qtype"><option value="one" ${data.qtype==='one'?'selected':''}>Chọn một</option><option value="many" ${data.qtype==='many'?'selected':''}>Chọn nhiều</option></select></label>
+  <div class="muted">Icon (${data.pins.length}/30)</div>` + data.pins.map((q,i) => `<button class="row ${q.id===sel?'on':''}" data-sel="${q.id}"><span class="dot" style="background:var(--${q.type})"></span>${i+1}. ${NAMES[q.type]} · ${esc(q.label || '(chưa đặt tên)')}</button>`).join('');
+  if (p) {
+    h += `<hr style="border:0;border-top:1px solid var(--border);margin:12px -12px"><label class="field"><span>Tên icon</span><input type="text" data-f="label" value="${esc(p.label)}"></label>`;
+    if (p.type === 'info') {
+      const i = p.info;
+      h += `<div class="field"><span>Ảnh / Video</span><div class="inline">${[['none','Không có'],['image','Ảnh'],['video','Video tải lên'],['youtube','YouTube']].map(([k,v]) => `<button class="${i.media===k?'on':''}" data-media="${k}">${v}</button>`).join('')}</div></div>
+      ${i.media === 'youtube' ? '<label class="field"><span>Link YouTube</span><input type="text" placeholder="https://youtu.be/…"></label>' : ''}
+      <label class="field"><span>Title</span><input type="text" data-f="ititle" value="${esc(i.title)}"></label>
+      <div class="field"><span>Content</span><div class="inline" style="margin-bottom:6px"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="foreColor" data-v="#2563eb" style="color:#2563eb">A</button><button data-cmd="foreColor" data-v="#e11d48" style="color:#e11d48">A</button></div><div class="rich" contenteditable="true" id="rich">${i.body}</div></div>
+      <div class="field"><span>Âm đọc tiêu đề và nội dung</span><div class="inline"><button data-a="gen">Gen</button><span class="badge" id="astate">${{none:'Chưa có âm', ok:'Đã có âm', stale:'Âm không còn khớp'}[i.audio]}</span></div></div>`;
+    }
+    if (p.type === 'quiz') {
+      h += data.quiz.filter(q => q.pin === p.id).map((q,n) => `<div class="card"><div class="inline"><strong class="grow">Câu ${n+1}</strong>${q.draft ? '<span class="badge">Nháp</span><button data-ok="'+q.id+'">Duyệt</button>' : ''}<button class="danger" data-delq="${q.id}">Xóa…</button></div>
+      <input type="text" data-qq="${q.id}" value="${esc(q.q)}" placeholder="Câu hỏi" aria-label="Câu hỏi" style="margin-top:6px">
+      ${q.o.map((o,j) => `<div class="inline"><input type="${data.qtype==='one'?'radio':'checkbox'}" name="r${q.id}" data-ans="${q.id}" data-j="${j}" ${q.a.includes(j)?'checked':''} aria-label="Đáp án đúng ${'ABCD'[j]}"><input type="text" data-opt="${q.id}" data-j="${j}" value="${esc(o)}" placeholder="Đáp án ${'ABCD'[j]}"></div>`).join('')}</div>`).join('') +
+      '<div class="inline"><button data-a="addq">+ Câu hỏi</button><button data-a="aiq">AI Gen</button><span class="muted">Từ chữ của icon Thông tin</span></div>';
+    }
+    if (p.type === 'map') {
+      h += `<div class="field"><span>Xem trước (đúng như khi dạy)</span>${p.map.view ? '<div class="mapbox mini" id="mini"></div>' : '<div>Chưa chọn vị trí.</div>'}
+      <div class="muted">${p.map.pin ? `Ghim: ${p.map.pin.lat}, ${p.map.pin.lng}` : 'Không có ghim'}</div></div><button class="primary" data-a="loc">${p.map.view ? 'Sửa vị trí, tầm nhìn' : 'Chọn vị trí'}</button>`;
+    }
+    h += '<div style="margin-top:16px"><button class="danger" data-a="delpin">Xóa icon…</button></div>';
+  }
+  mini?.destroy(); mini = null;
+  $('#panel').innerHTML = h;
+  if ($('#mini')) { mini = MapView(p.map.view, {still:true}); mini.attach($('#mini'), p.map.pin); }
+}
+const pin = () => data.pins.find(p => p.id === sel);
+const stale = i => { if (i.audio === 'ok') i.audio = 'stale'; };
+$('#panel').addEventListener('change', e => {
+  const d = e.target.dataset, v = e.target.value, p = pin();
+  if (e.target.id === 'rich') return;
+  /* ô chữ: không dựng lại bảng, để cú bấm ngay sau khi gõ không bị mất */
+  const typed = e.target.type === 'text';
+  const apply = fn => { if (!typed) return change(fn); undoS.push(JSON.stringify(data)); redoS = []; fn(); E.render(); $('#undo').disabled = false; $('#redo').disabled = true;
+    if (d.f === 'label') $(`.row[data-sel="${sel}"]`).lastChild.textContent = `${data.pins.indexOf(p)+1}. ${NAMES[p.type]} · ${v || '(chưa đặt tên)'}`;
+    if (d.f === 'ititle') $('#astate').textContent = {none:'Chưa có âm', stale:'Âm không còn khớp'}[p.info.audio]; };
+  apply(() => {
+    if (d.f === 'title') data.title = v;
+    if (d.f === 'qtype') { data.qtype = v; if (v === 'one') data.quiz.forEach(q => q.a = q.a.slice(0,1)); }
+    if (d.f === 'label') p.label = v;
+    if (d.f === 'ititle') { p.info.title = v; stale(p.info); }
+    const q = data.quiz.find(q => q.id === (d.qq || d.opt || d.ans));
+    if (d.qq) q.q = v;
+    if (d.opt) q.o[+d.j] = v;
+    if (d.ans) { const j = +d.j; q.a = data.qtype === 'one' ? [j] : e.target.checked ? [...q.a, j] : q.a.filter(x => x !== j); }
+  });
+});
+$('#panel').addEventListener('focusout', e => {
+  if (e.target.id !== 'rich') return;
+  const p = pin(), html = e.target.innerHTML;
+  if (p && html !== p.info.body) { undoS.push(JSON.stringify(data)); redoS = []; p.info.body = html; stale(p.info); $('#astate').textContent = {none:'Chưa có âm', stale:'Âm không còn khớp'}[p.info.audio]; $('#undo').disabled = false; }
+});
+$('#panel').addEventListener('mousedown', e => { const b = e.target.closest('[data-cmd]'); if (b) { e.preventDefault(); document.execCommand(b.dataset.cmd, false, b.dataset.v); } });
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, p = pin();
+  if (d.sel) { sel = d.sel; renderEdit(); }
+  if (d.media) change(() => p.info.media = d.media);
+  if (d.ok) change(() => data.quiz.find(q => q.id === d.ok).draft = false);
+  if (d.delq) ask('Xóa câu hỏi này?', 'Câu hỏi và 4 đáp án sẽ bị xóa.', [{t:'Hủy'}, {t:'Xóa', c:'danger', f:() => change(() => data.quiz = data.quiz.filter(q => q.id !== d.delq))}]);
+  if (d.a === 'gen') change(() => p.info.audio = 'ok');
+  if (d.a === 'addq' || d.a === 'aiq') {
+    if (data.quiz.length >= 50) return toast('Tối đa 50 câu mỗi ảnh.');
+    const ai = d.a === 'aiq';
+    change(() => data.quiz.push({id:uid(), pin:p.id, q: ai ? 'Where can the duck swim?' : '', o: ai ? ['In the pond','On the swing','In the tree','On the bench'] : ['','','',''], a:[0], draft:ai}));
+  }
+  if (d.a === 'loc') openPicker(p);
+  if (d.a === 'delpin') ask(`Xóa icon "${p.label || NAMES[p.type]}"?`, p.type === 'quiz' ? 'Các câu hỏi của icon cũng bị xóa.' : 'Nội dung của icon cũng bị xóa.', [{t:'Hủy'}, {t:'Xóa', c:'danger', f:() => change(() => { data.pins = data.pins.filter(q => q.id !== p.id); data.quiz = data.quiz.filter(q => q.pin !== p.id); sel = null; })}]);
+});
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { adding = adding === b.dataset.add ? null : b.dataset.add; renderEdit(); });
+$('#undo').onclick = () => { redoS.push(JSON.stringify(data)); data = JSON.parse(undoS.pop()); renderEdit(); E.fit(); };
+$('#redo').onclick = () => { undoS.push(JSON.stringify(data)); data = JSON.parse(redoS.pop()); renderEdit(); E.fit(); };
+$('#save').onclick = () => toast('Bản phác: không lưu thật.');
+$('#changeImg').onclick = () => $('#file').click();
+$('#file').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const apply = keep => { change(() => { data.img = {url, w:im.naturalWidth, h:im.naturalHeight}; if (!keep) { data.pins = []; data.quiz = []; sel = null; } }); E.fit(); };
+    ask('Đổi ảnh: giữ các icon?', 'Giữ thì icon đứng theo cùng tỉ lệ trên ảnh mới. Bỏ thì xóa mọi icon và câu hỏi.', [{t:'Hủy'}, {t:'Bỏ icon', c:'danger', f:() => apply(false)}, {t:'Giữ icon', c:'primary', f:() => apply(true)}]);
+  };
+  im.onerror = () => toast('Không đọc được ảnh.');
+  im.src = url;
+};
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const S = b.closest('#edit') ? E : T; if (b.dataset.z === 'reset') S.fit(); else S.zoom(b.dataset.z === 'in' ? 1.3 : 1/1.3); });
+function tab(edit) {
+  $('#teach').hidden = edit; $('#edit').hidden = !edit; $('#tabEdit').classList.toggle('on', edit); $('#tabTeach').classList.toggle('on', !edit);
+  adding = null; if (edit) { renderEdit(); E.fit(); } else { seen = {}; picks = {}; graded = {}; reveal = false; renderTeach(); T.fit(); }
+}
+$('#tabTeach').onclick = $('#preview').onclick = () => tab(false);
+$('#tabEdit').onclick = () => tab(true);
+renderTeach(); T.fit();
+</script>
+</body>
+</html>

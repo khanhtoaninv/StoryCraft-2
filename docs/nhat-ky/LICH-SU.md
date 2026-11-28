@@ -4077,3 +4077,26 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 ## Test mức 2 cho `0.12.77` (phiên 52, 28/11/2026; bị ngắt giữa chừng)
 - Đơn vị: **đạt 858/859, lỗi 1** (`src/ui/tokens.test.ts`: `ops.css` có cỡ chữ 10 px, tối thiểu 12). Chưa sửa.
 - Máy chủ: bị ngắt, chưa có kết quả. Trình duyệt: chưa chạy.
+
+## Thảo luận Ảnh tương tác (28/11/2026, chưa code)
+- Người dùng đề xuất ảnh gắn icon Thông tin, Quiz, Map; đã chốt các điểm và chọn OpenStreetMap. Ghi ở `docs/DE-XUAT-ANH-TUONG-TAC.md`.
+- Bản phác chạy được: `docs/phac/anh-tuong-tac.html` (tệp cục bộ, chưa đăng lên mạng; chờ xem).
+- Tự quyết trong bản phác (chờ duyệt): phóng tối đa 600 %; Submit bật khi trả lời hết các câu của icon; câu AI gợi ý phải bấm "Duyệt" mới hiện khi dạy; chuyển sang "Khi dạy" thì làm lại từ đầu.
+- **Đề nghị sửa đặc tả:** thêm Ảnh tương tác vào §11.7 sau khi duyệt bản phác.
+- 28/11/2026 `0.12.81` · Ảnh tương tác: chốt đề xuất, dựng bản phác; chưa code.
+
+### Bổ sung Map (28/11/2026, chưa code)
+- Người dùng yêu cầu: lấy vị trí và tầm nhìn sao cho trình chiếu ra đúng tỉ lệ đó; lấy tọa độ phải có màn xem trước.
+- Bản phác: bản đồ thật từ `tile.openstreetmap.org`, màn "Chọn vị trí và tầm nhìn", mở bằng `docs/phac/mo-ban-phac.cmd` (cổng 8899).
+- Tự quyết (chờ duyệt): lưu khung nhìn thay mức phóng; khung 16:10; cỡ ảnh bản đồ tính theo bề rộng chuẩn 720 px (chữ giống màn xem trước, phóng lớn hơi mờ); ghim không bắt buộc.
+- Thấy: vùng Hoàng Sa, Trường Sa ghi chữ Trung ("西沙区", "南沙区"). Chờ chọn nguồn bản đồ.
+
+### Thử bản đồ 3D (29/11/2026, chưa code)
+- Bản phác `docs/phac/ban-do-3d.html` (MapLibre 5.24.1, OpenFreeMap, cần mạng): Văn Miếu, Đại Nội Huế, Big Ben, Biển Đông. Ngoài đề xuất đã chốt, chờ xem.
+- Dữ liệu trong bán kính 400 m: Văn Miếu 309 nhà, 56 có chiều cao / số tầng, 0 có dạng mái; Đại Nội 140 / 14 / 0; Big Ben 182 / 89 / 17. Địa điểm Việt Nam chỉ ra khối, không thấy kiến trúc.
+- Tên tiếng Việt: dùng `name:vi`, ẩn chữ dữ liệu trong vùng hai quần đảo, app tự ghi "Quần đảo Hoàng Sa / Trường Sa (Việt Nam)". Phóng gần vùng đảo gần như chỉ thấy mặt biển.
+- 29/11/2026: người dùng đồng ý về cơ bản đổi icon Map sang bản đồ vector (nhìn phẳng, nút 3D, tên Hoàng Sa, Trường Sa do app ghi); đã sửa đề xuất. Cách tăng độ sinh động: đang thảo luận.
+- 29/11/2026: thêm vào ban-do-3d.html chuyến tham quan Văn Miếu (8 điểm đánh số theo tọa độ OpenStreetMap, thẻ nội dung, 2 quiz, tự tham quan). Chữ là mẫu, chưa có ảnh; đọc bằng giọng của máy (nếu có). Tự quyết (chờ duyệt): thẻ nằm bên trái thay khung nổi nền đen; tự tham quan dừng ở điểm có quiz.
+- 29/11/2026: người dùng chốt tách hai loại tài nguyên: **Ảnh tương tác** (icon Map chỉ định vị, bản đồ phẳng) và **Map tour** (bản đồ 3D, `docs/DE-XUAT-MAP-TOUR.md`). Đề nghị sửa đặc tả §11.7: thêm cả hai sau khi duyệt. Chưa code.
+- 29/11/2026: bản phác Ảnh tương tác chuyển sang bản đồ vector phẳng (MapLibre, OpenFreeMap, tên tiếng Việt, bỏ nhà 3D). Khác bản trước: màn lớn hiện thêm tên địa danh so với khung nhỏ.
+- 29/11/2026: bàn giao sang phiên mới: `docs/BAN-GIAO-ANH-TUONG-TAC.md`; bản phác chuyển từ `docs/phac/` sang `docs/ban-phac/anh-tuong-tac/`, `docs/ban-phac/map-tour/` (mở bằng `docs/ban-phac/mo-tuong-tac.cmd`), thêm README mô tả màn và hành vi. Đường dẫn `docs/phac/` ở các dòng trên là cũ. Chưa code.
