@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: Hoàn tác, xóa mốc, Gen Quiz, script (phiên 52, 28/11/2026; Video, có thể áp cho Audio; chưa chốt, chưa code)
+
+Người dùng nêu:
+1. Xóa mốc, câu, script, phụ đề không khôi phục được (cần Ctrl+Z).
+2. Xóa mốc được ở thanh thời gian (✕ nhỏ), ở Script (✕ nhỏ) và ở khung câu hỏi; chỉ xóa mốc; câu không có mốc đứng độc lập ngoài thẻ mốc, chọn mốc nào thì vào thẻ đó.
+3. Bấm "Gen Quiz" lần nữa thì hỏi, rồi xóa hết câu và mốc cũ để tạo lại.
+4. Script không cho xóa dòng, chỉ gộp / tách. Hỏi: nút "Xóa script" có cần không.
+
+Đối chiếu mã: xóa mốc hiện không xóa câu (chuyển xuống thẻ "Chưa chọn mốc" ở cuối; `m12-video` có kiểm). Đề xuất đã nêu trong phiên, chờ người dùng chốt.
+
 ## Sửa đặc tả bản 3.7 (phiên 52, 28/11/2026; lệnh "cập nhật đặc tả, gộp main, đẩy git"; chỉ tài liệu, `version` giữ `0.12.76`)
 
 - Hiểu lệnh là duyệt và ghi các đề nghị đang chờ của Audio, Video: `0.12.59` (người quản sửa thông tin mô tả), `0.12.62` (bỏ nhãn "chưa làm" của 3.4, bỏ nút Theme ở thanh trên), `0.12.65`, `0.12.67` (khung ảnh, ô chọn đáp án), `0.12.66` (`school_refs` vào `KIEN-TRUC.md`), `0.12.70`–`0.12.75` (màn sửa và khung dạy Video, script theo câu trọn; gồm tự quyết hiện trên màn hình).
