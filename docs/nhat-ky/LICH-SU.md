@@ -3760,6 +3760,8 @@ Yêu cầu: "cho phép kéo mốc để đưa lên câu khác trong card Scripts
 - Dòng không có thời gian: không thả được.
 - Khi code cần ghi vào đặc tả §11.7.
 
+Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở rộng chiều cao mỗi ô của phần CC bằng với chiều cao của nút Mốc cho cân đối". Đề xuất: mỗi ô cụm phụ đề cao đúng bằng nhãn "◆ Mốc N" (dùng chung một giá trị), chữ giữ cỡ cũ, canh giữa theo chiều dọc; chỉ thẻ "Phụ đề CC".
+
 ## Test mức 2 cho `0.12.77` (phiên 52, 28/11/2026; bị ngắt giữa chừng)
 - Đơn vị: **đạt 858/859, lỗi 1** (`src/ui/tokens.test.ts`: `ops.css` có cỡ chữ 10 px, tối thiểu 12). Chưa sửa.
 - Máy chủ: bị ngắt, chưa có kết quả. Trình duyệt: chưa chạy.

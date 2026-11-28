@@ -10,7 +10,7 @@
 
 ## Việc dở dang (bước kế tiếp)
 - **`0.12.77`** (Hoàn tác, xóa mốc ba nơi, Gen Quiz thay hết, bỏ xóa script, khung Script): **lỗi cỡ chữ 10 px** (`ops.css`); còn test máy chủ, trình duyệt; xem tay; 3 tự quyết (`LICH-SU.md` "Đợt 0.12.77").
-- **Chờ "code":** kéo nhãn mốc sang câu khác ở khung Script (`LICH-SU.md` "Thảo luận: kéo mốc…").
+- **Chờ "code":** kéo mốc sang câu khác, ô CC cao bằng nút Mốc (`LICH-SU.md` "Thảo luận: kéo mốc…").
 - **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB. Chưa thử MOV.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật) và xác nhận nút ✕ trên header.
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
