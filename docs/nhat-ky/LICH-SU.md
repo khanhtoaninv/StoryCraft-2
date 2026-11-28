@@ -29,6 +29,19 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 **Tự đặt trong bản phác (chờ duyệt):** màn soạn chia bốn thẻ bước, một nút Lưu chung; nút định dạng "[x] Từ ẩn", "[[x]] Từ mới"; hộp dẫn chứng ở cột phải, bấm câu để chọn / bỏ; nguồn bài hiện nhỏ cuối bài đọc; câu đang đọc tô vàng, câu dẫn chứng tô xanh lá; khung từ mới ở góc phải.
 
+**Âm và mốc thời gian, bước 2 (28/11/2026, "Duyệt cả 9"; người dùng nêu thêm: sửa bài thì tạo lại âm cho **cả bài**, bỏ phương án tạo lại từng đoạn):**
+1. Chỉ còn "Tạo âm" và "Tải âm lên"; bỏ nút "Tạo script" riêng.
+2. Có âm là app tự lấy mốc (Whisper), giữ nguyên chữ đã duyệt; hiện "Đang lấy mốc thời gian…".
+3. Xong báo số câu khớp / cần kiểm tra, bấm thì mở đúng câu.
+4. Có "Nghe thử" và "Lấy mốc lại".
+5. Danh sách câu và thời gian thu gọn, mở khi cần sửa mốc.
+6. Lấy mốc lỗi: giữ âm, "Thử lại"; bài phát được nhưng chưa tô chữ.
+7. Đổi định dạng, `[x]`, `[[x]]`, tách / gộp câu: không phải chạy lại.
+8. Đổi từ: báo "Âm không còn khớp", chọn "Tạo lại âm" hoặc "Giữ âm cũ"; app không tự tạo lại.
+9. Âm tải lên: sửa chữ cho đúng lời đọc thì chỉ cần "Lấy mốc lại".
+
+Bài quá 4096 ký tự vẫn tạo từng phần rồi ghép (đề xuất 9 ở trên; cắt ở cuối đoạn). Khung "Soạn 2" đã sửa theo (bản phác bản 5); nhãn thẻ bước còn là "Âm và script".
+
 **Bước kế:** người dùng góp ý bản phác, rồi đề xuất đặc tả §11.7.
 
 **Đã rà (đề xuất):** dùng lại khung tương tác (§11.7), Tạo âm và canh thời gian giữ chữ gốc (§12.4), che `[ ]`, từ mới của Card Đọc (`readModel.ts`), gợi ý câu hỏi kèm câu căn cứ. Mới: chuyển cấp, H1–H3 (đổi schema, tăng `formatVersion`), `[[x]]`, câu dẫn chứng gắn vào dòng script. Tạo âm giới hạn 4096 ký tự, bài B2 / C1 có thể vượt: tạo theo đoạn rồi ghép. Nên chốt chữ trước khi tạo âm.
