@@ -16,6 +16,11 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Hỏi trước khi thay chữ đang có; quá 20.000 ký tự thì cho chọn bớt; Nguồn trống thì tự điền.
 - Đặc tả §11.7 đang để "tạo Reading từ địa chỉ bài báo" là để sau: cần sửa khi duyệt.
 
+**Độ tin cậy và cách đổi tiêu chí:**
+- Bài AI soạn là bản nháp, giáo viên duyệt. Đề xuất kiểm: app đếm số từ, độ dài câu; dò số và tên riêng không có trong tư liệu; AI soát câu thiếu căn cứ; rủi ro nhất là lệch ý (mức chắc chắn, nhân quả, ý của ai). Thử khoảng 10 tư liệu thật trước khi chốt tiêu chí.
+- Đề xuất trang **Cài đặt › Soạn bài đọc**: quy tắc chung, thể loại, bảng cấp, mô hình AI; phần khóa (chỉ dùng dữ kiện, định dạng trả về) chỉ xem; thử trước khi lưu; lịch sử, quay lại bản cũ hoặc mặc định; chỉ áp cho bài soạn sau đó; bản mặc định ghi vào đặc tả.
+- **Người dùng chốt:** chỉ Admin sửa trang này (đề xuất áp chung cả hệ thống).
+
 **Chưa trả lời:** chia hai đợt cho video; danh sách thể loại.
 
 ## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
