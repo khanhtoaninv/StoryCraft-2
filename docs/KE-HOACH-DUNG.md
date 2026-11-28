@@ -149,6 +149,15 @@ Nguyên tắc cho mọi mốc:
 
 **Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.9; đã code `0.12.79`, đạt mức 2): Reading** (SPEC §11.7; cần máy chủ). Năm đợt, mỗi đợt một lệnh "code": (1) loại mục, dữ liệu, màn soạn bài đọc, định dạng H1–H3, `[x]`, `[[x]]`, bảng từ mới nhập tay; (2) khung khi dạy, từ ẩn, khung từ mới; (3) âm cả bài, ghép bài dài, tự lấy mốc, tô chữ; (4) quiz, câu dẫn chứng, Gen Quiz; (5) AI: ước lượng cấp, chuyển cấp, nội dung / ảnh / âm từ mới.
 
+**Thêm vào mốc 12 (28/11/2026, người dùng chốt; SPEC 3.10, chưa code): Reading từ tư liệu** (SPEC §11.7; cần máy chủ; chi tiết `DE-XUAT-READING-TU-LIEU.md`, đặc tả thắng khi lệch). Năm đợt, mỗi đợt một lệnh "code", xong khi:
+1. **Ảnh minh họa:** chèn, chuyển, đổi cỡ, gỡ được; khi dạy tô câu đúng như lúc không có ảnh.
+2. **Tư liệu nhiều nguồn, dán chữ, link báo, tự điền Nguồn:** mục cũ mở được, không mất chữ; link lỗi dán tay được; địa chỉ nội bộ bị chặn.
+3. **PDF một trang, bản chép lời video, link tệp âm / video:** mỗi loại ra chữ; AI đổi từ khi chia câu thì bỏ kết quả.
+4. **Soạn bài đọc và soát:** soạn từ nhiều nguồn theo thể loại, trọng tâm; cảnh báo hiện đúng chỗ; thay bài đang có thì hỏi.
+5. **Cài đặt › Soạn bài đọc:** chỉ Admin; đổi tiêu chí áp cho lần soạn sau; Thử không ghi vào bài; quay lại bản cũ được.
+
+Sau đợt 5 thử khoảng 10 tư liệu thật, người dùng chấm rồi chỉnh tiêu chí mặc định. Test tự động dùng dịch vụ giả, không đo chất lượng bài AI viết.
+
 **Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; code ở `0.12.62`, chưa test):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
 
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)

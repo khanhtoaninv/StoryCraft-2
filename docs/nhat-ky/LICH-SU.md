@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.10: Reading từ tư liệu (phiên 52, 28/11/2026; người dùng "Duyệt cả"; chưa code)
+
+Duyệt đủ 5 điểm của `DE-XUAT-READING-TU-LIEU.md`: video đợt này chỉ bản chép lời và link tệp; năm thể loại và tiêu chí mặc định; PDF một trang mỗi nguồn; giới hạn (10 ảnh, 10 thể loại, 20 bản lịch sử, Nguồn 1 500 ký tự); năm đợt code. Đã ghi `SPEC.md` §11.7, §12.4, §15 và `KE-HOACH-DUNG.md`. Đề nghị sửa đặc tả và tự quyết của `0.12.79` vẫn chờ duyệt.
+
+- 28/11/2026 (phiên 52): SPEC 3.10 (chỉ tài liệu).
+
 ## Thảo luận: Reading "Get Scripts" và "Soạn bài đọc" (phiên 52, 28/11/2026; chưa code, chưa sửa đặc tả)
 
 **Yêu cầu:** bước 1 thêm "Get Scripts": đưa một trang PDF, link báo hoặc link video, app lấy chữ bản đầu; các bước sau giữ nguyên. Chữ lấy về có thể mới là thông tin, chưa phải bài đọc có tính học thuật.
@@ -30,7 +36,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Người dùng chốt:** ảnh đứng thành hàng riêng giữa hai đoạn.
 - Đề xuất kèm theo, chờ duyệt: ảnh không thuộc câu nào (không đọc, không tô, không đổi mốc, dẫn chứng, âm, kết quả AI); cỡ Nhỏ / Vừa / Rộng, căn giữa, chú thích không bắt buộc; ảnh tải lên, từ Thư viện hoặc AI tạo; chừa sẵn chỗ theo tỉ lệ để tự cuộn không giật; bấm phóng to; gỡ có hỏi.
 
-**Đề xuất đặc tả (chờ duyệt, 28/11/2026):** `docs/DE-XUAT-READING-TU-LIEU.md` (gộp các điểm trên; năm đợt code).
+**Đề xuất đặc tả (đã duyệt 28/11/2026, SPEC 3.10):** `docs/DE-XUAT-READING-TU-LIEU.md` (gộp các điểm trên; năm đợt code).
 
 ## Đợt 0.12.79: Reading, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt")
 

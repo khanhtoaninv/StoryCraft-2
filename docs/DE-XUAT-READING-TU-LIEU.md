@@ -1,6 +1,6 @@
 # Đề xuất: Reading từ tư liệu, soạn bài đọc, ảnh minh họa
 
-> Chờ duyệt (28/11/2026). Chưa sửa `SPEC.md`, chưa code. Duyệt xong mới ghi vào đặc tả (§11.7, §12.4, §15) và `KE-HOACH-DUNG.md`.
+> **Đã duyệt cả (28/11/2026)**, đã ghi vào `SPEC.md` bản 3.10 và `KE-HOACH-DUNG.md`; chưa code. Đặc tả thắng khi lệch.
 > Đã chốt khi thảo luận (đánh dấu **✔**). Phần còn lại là đề xuất.
 
 ## 1. Tóm tắt
@@ -151,7 +151,7 @@ Mỗi đợt một lệnh "code".
 - 60.000 ký tự mỗi lần soạn (cộng lần soát) tốn phí và chờ lâu hơn nhiều so với một bài.
 - Nội dung lấy từ báo, sách có bản quyền: ghi Nguồn không thay cho quyền sử dụng; người soạn chịu trách nhiệm.
 
-## 10. Cần bạn duyệt
+## 10. Các điểm đã duyệt
 
 1. Video đợt này chỉ dán bản chép lời và link tệp; Gemini để sau.
 2. Năm thể loại và tiêu chí mặc định (mục 5).
