@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.83`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đủ đợt 0–4 (`0.12.82`, `0.12.83`); đạt mức 2, chưa có kiểm trình duyệt cho màn mới của đợt 1–4; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài. Chờ xác nhận: "Bản 3.13".
+- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đủ đợt 0–4 (`0.12.82`, `0.12.83`); đạt mức 2; `e2e/m12-reading-cham.spec.ts` (màn mới) viết xong, chưa chạy; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài. Chờ xác nhận: "Bản 3.13".
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
 - **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79", "Đợt 0.12.80").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").

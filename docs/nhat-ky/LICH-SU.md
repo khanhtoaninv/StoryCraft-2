@@ -15,6 +15,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 
 **Test mức 2 (29/11/2026, "test mức 2"):** đơn vị 915/915; máy chủ 175/175; trình duyệt 31/31 (`m12-reading`, `m12-kiem-duyet`, `m12-sua-cai-dat`, `m12-thu-vien`, `m12-thu-vien-the`, `m12-ui-thu-vien`, `m12-audio`, `m12-video`; cổng 4173 / 8887). Sửa hai ca cũ theo hành vi mới: câu lệnh Gen Quiz lấy theo cách viết câu hỏi (`readingKit.test.ts`); danh sách thể loại trả thêm "yếu tố" (`m12-reading.test.ts`, sửa xong chạy lại riêng tệp 6/6). Không sửa mã app. Một lượt đơn vị có 1 ca đỏ chưa ghi được tên; 4 lượt sau đều đạt.
 
+**Kiểm trình duyệt viết thêm (29/11/2026, chưa chạy):** `e2e/m12-reading-cham.spec.ts`, 6 ca: soạn và chấm, "Viết lại", trang mục và nhắc khi trình duyệt, bảng Kiểm duyệt, Dạng bài (lưu, mặc định theo mục, bản cũ), "Thử". Đường AI, đường điểm và Cài đặt giả ngay ở trình duyệt (không ghi tiêu chí chung của máy chủ thử); quyền và cách lưu điểm vẫn kiểm ở test máy chủ.
+
 **Đặc tả đã đọc:** §11.3 (Trình duyệt, Kiểm duyệt), §11.7 toàn bộ Reading (gồm chấm bài, Dạng bài, tiêu chí soạn, tiêu chí chấm và câu hỏi); `DE-XUAT-READING-CHAM-BAI.md`.
 
 **Đối chiếu bản phác** (`Soan`, `Main`, `SoSanh`, `Duyet`, `CaiDat`, 1440 × 900, AI giả, cổng 5273 / 8987). **Còn khác, chờ duyệt:**
