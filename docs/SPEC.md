@@ -1020,14 +1020,14 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 
 ### 11.7 Tài nguyên tương tác (thêm 27/11/2026; mốc 12, code ở `0.12.60`)
 
-**Cơ chế chung**
+#### Cơ chế chung
 - Đưa một tệp lên là có ngay tài nguyên dạy học (riêng **Reading**, bản 3.9, bắt đầu từ chữ, không cần tải tệp). Mỗi loại tệp có thể có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có. Mọi tài khoản tạo được mục loại đó đều tạo và sửa phần tương tác như nhau, bằng biểu mẫu, không mở trình soạn.
 - **Header của khung (bản 3.4):** mọi khung tương tác có **header** gồm **tên tài nguyên** (trái) và **các nút menu của khung** (phải), ngăn với nội dung bên dưới bằng **một đường kẻ ngang**. Không có dòng phụ dưới tên (không ghi loại, thời lượng).
 - **Loại không đổi:** mục tạo từ Audio vẫn là Audio trong Thư viện. Phần tương tác lưu kèm mục thư viện; quyền sửa, chia sẻ, kiểm duyệt, Vô hiệu theo mục đó (§11.3, §11.6).
 - **Dựng bằng nền bài giảng:** từ dữ liệu của mục, app dựng một **course tạm trong bộ nhớ** (không lưu, không mở trình soạn) rồi chạy bằng trình phát bài giảng. Course tạm PHẢI hợp lệ với schema. Theme (§7.6), tô script, chấm Quiz Card, công cụ trình chiếu (§10.3), lớp trực tiếp và sự kiện học tập dùng chung. Nền thiếu gì thì thêm vào nền để bài app cũng dùng được, không vá riêng trong khung.
 - Các khung khai báo qua **sổ đăng ký theo loại** (thành phần được thêm, bố cục, lệnh menu). Audio làm đầu tiên, tiếp theo là Video (bản 3.6), Reading (bản 3.9); Ảnh, PDF làm sau theo cùng cơ chế.
 
-**Audio: tạo và sửa**
+#### Audio: tạo và sửa
 - **Màn sửa (bản 3.4):** một màn theo bản phác: Tên, tệp âm (kèm "Đổi tệp"), Ảnh, Script, Quiz; chân màn có "Xem khi dạy" và **một nút "Lưu"** cho mọi thay đổi (thay các nút lưu riêng; chưa bấm Lưu thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi). Mở từ "Sửa" ở Thư viện (§11.6) và ngay sau khi tải tệp âm mới.
 - **Hoàn tác (bản 3.8; màn sửa Audio và Video):** **Ctrl+Z / Ctrl+Y** (Ctrl+Shift+Z) và hai nút **"Hoàn tác" / "Làm lại"** cạnh "Lưu", cho mọi thay đổi trên màn; gõ liên tục một chỗ (hay kéo một mốc) là một bước. Dùng được tới khi rời màn, kể cả sau khi Lưu; riêng khi đã Lưu một **tệp âm / video khác** thì không lùi qua lần đổi tệp. Thao tác xóa vẫn hỏi trước (§8.8). Trong ô "Dán script", Ctrl+Z hoàn tác chữ đang dán như ô nhập thường. Mô tả vẫn sửa ở trang Chi tiết, tag ở "Gắn tag"; phần soạn ảnh, script, quiz chuyển từ trang Chi tiết sang màn này, trang Chi tiết có nút "Sửa".
 - Tải tệp âm lên thì có ngay Audio mặc định. **Ảnh, Script, Quiz đều tùy chọn và chỉ tải / tạo khi người dùng bấm**; app không tự gọi dịch vụ nào lúc tải lên. Không hỏi trước "mặc định hay tương tác", không chọn bố cục.
@@ -1042,7 +1042,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - Xem trước dành cho học sinh không lộ đáp án.
 - **Ô chọn đáp án (bản 3.7):** trong khung Audio, vòng quanh chữ A–D là **ô tròn** (Chọn một) hoặc **ô vuông** (Chọn nhiều), đã chọn thì tô đặc.
 
-**Audio: khi dạy**
+#### Audio: khi dạy
 - **Bố cục khung (bản 3.4):** theo bản phác, ba phần từ trên xuống: **header** (tên và menu, đường kẻ ngang) · **thân** (ảnh, script, quiz) · **hàng chân** (thanh phát, cụm tốc độ, chuyển trang khi có 2 trang).
 - **Mặc định lúc mở:** chỉ thanh phát (kèm ảnh nếu có), bố cục Lần lượt, tốc độ Vừa, cỡ chữ 100 %. Mọi lựa chọn dưới đây do giáo viên đổi khi dạy, mở lại thì về mặc định.
 - **Menu khung** ở bên phải header, lệnh đăng ký được như Menu Task (§6.10); nút **nhỏ gọn, bo tròn dạng viên, chỉ có icon (bản 3.5; A− A A+ giữ ký hiệu chữ), cùng kiểu với thanh phát**; **tên chức năng hiện khi rê chuột** hoặc dùng bàn phím, màn cảm ứng thì **nhấn giữ** (nhấn giữ không chạy lệnh); lựa chọn cùng nhóm ghép liền thành cụm. Gồm: **Script** (hiện / ẩn), **Quiz** (hiện / ẩn), **bố cục** (Lần lượt / Chung màn), **câu hỏi** (Tất cả / Từng câu), **A− A A+** (cỡ chữ của script và quiz, 70–200 %, bước 10 %, A về 100 %), **Hiện đáp án**, **Làm lại**. Lệnh chưa dùng được (chưa có script, chưa có quiz) thì mờ.
@@ -1059,10 +1059,10 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Đã chốt khi triển khai (27/11/2026):** câu hỏi AI gợi ý theo ngôn ngữ của script; sinh câu hỏi chỉ dùng **OpenAI** (một mô hình chi phí vừa phải; bản 3.4 bỏ lựa chọn Claude, nhà cung cấp khác nghiên cứu sau); đổi tệp âm thì **bỏ cả ảnh, script và quiz** (hỏi trước); menu khung có thêm **Hiện đáp án**, **Làm lại**; lần đầu gửi nội dung ra dịch vụ ngoài thì hỏi xác nhận (mỗi tài khoản trên máy đó).
 - **Để sau:** tạo Audio từ chữ ngay ở Thư viện (thuộc một dạng tài nguyên khác).
 
-**Video (bản 3.6, sửa ở 3.7; mốc 12, code `0.12.68`–`0.12.75`)**
+#### Video (bản 3.6, sửa ở 3.7; mốc 12, code `0.12.68`–`0.12.75`)
 Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả thắng khi lệch; riêng cách chấm quiz và "Đổi ảnh bìa" theo đặc tả).
 
-**Video: tạo và sửa**
+#### Video: tạo và sửa
 - Tải tệp video lên là có ngay Video, phát được. **Script, CC, Quiz tùy chọn, chỉ tạo khi bấm**; app không tự gọi dịch vụ. Loại giữ nguyên là Video. Quyền, chia sẻ, kiểm duyệt theo "Cơ chế chung". Mục Link không thuộc phần này.
 - **Một màn sửa, một nút "Lưu"** như Audio: Tên, tệp video, Ảnh bìa, Script, Quiz; chân màn có "Xem khi dạy". Tải video lên thì mở thẳng màn sửa; mô tả, tag sửa ở trang Chi tiết như Audio. **"Đổi tệp"** thì bỏ ảnh bìa tải lên, script, CC, mốc và quiz (hỏi trước), ảnh bìa về khung hình đầu.
 - **Bố cục màn sửa (bản 3.7):** trên cùng là khung "Video, ảnh bìa". Dưới là hai khối: **trái** video với thanh thời gian, chọn kiểu quiz, hàng Số câu · Độ khó · Dạng · **Gen Quiz**, rồi câu hỏi; **phải** hai thẻ Script / Phụ đề CC, trình bày cùng một kiểu dòng. Màn hẹp xếp dọc. **Khung Script (bản 3.8):** thanh thẻ và hàng nút luôn hiện đủ; có script thì khung cao bằng phần cửa sổ phía trên thanh Lưu, chỉ danh sách dòng cuộn; chưa có script thì cao theo nội dung; mở "Dán script" thì ô dán thế chỗ danh sách; màn hẹp khung cao tối đa 560. Khối video **đứng yên khi cuộn** nếu cửa sổ rộng ≥ 861 và cao ≥ 820 (khung hình cao tối đa 30 % cửa sổ); thấp hơn thì cuộn theo trang.
@@ -1074,7 +1074,7 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
 - **Gen Quiz:** như gợi ý câu hỏi của Audio (cần script; số câu, độ khó; hủy được; tạo lại từng câu; câu mới là Nháp; bấm Lưu mới dùng khi dạy). Ở Quiz trên video, câu mới gắn mốc ở **cuối câu script làm căn cứ** (hai câu có cuối câu cách dưới 1 giây thì chung mốc).
 - **Gen Quiz khi đã có câu hoặc mốc (bản 3.8):** hỏi trước (ghi số câu, số mốc), rồi **thay cả quiz và mốc**, chỉ thay khi câu mới đã về.
 
-**Mốc của Video (Quiz trên video)**
+#### Mốc của Video (Quiz trên video)
 - **Mốc nằm ở cuối câu (bản 3.7):** Set Cue, kéo mốc và Gen Quiz đều đặt mốc ở cuối câu script. Set Cue bấm trong 0,3 giây đầu của câu sau hoặc ở khoảng lặng thì lấy cuối câu vừa xong. Thẻ mốc có **"‹ Câu trước" / "Câu sau ›"**. Chưa có script có thời gian thì đặt mốc tự do, thẻ có −1s / +1s.
 - Mốc đánh số 1, 2, 3 theo thời gian, kéo dời được. Set Cue vào chỗ đã có mốc (cách dưới 1 giây) thì chọn mốc đó; kéo hoặc dời mốc không được tới chỗ đã có mốc khác.
 - **Xóa mốc (bản 3.8)** ở ba nơi, đều hỏi: nút xóa ở đầu thẻ mốc; **✕ nhỏ trên thanh thời gian** (hiện ở mốc đang chọn hoặc đang trỏ chuột); **✕ cạnh "◆ Mốc N"** ở khung Script. Chỉ xóa mốc: câu của mốc không mất, **đứng riêng từng câu ở đầu danh sách** (viền cảnh báo, ghi "Không hiện khi dạy"); chọn mốc cho câu nào thì câu đó vào thẻ mốc ấy.
@@ -1082,7 +1082,7 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
 - **Liên kết hai chiều Mốc ↔ Câu hỏi ↔ Script:** bấm mốc trên thanh thời gian thì cuộn tới thẻ; bấm tên thẻ hoặc nền thẻ thì video tới **đầu đoạn** của mốc (bấm ô nhập trong thẻ chỉ chọn mốc, không dời video). Ở thẻ Script, dòng **gom theo mốc**, dòng kết thúc câu có **"+ Mốc"** hoặc **"◆ Mốc N"**. Mốc, thẻ và nhóm dòng đang chọn được tô cùng nhau.
 - Mốc có từ 2 câu: trên video hiện icon số, **kéo icon** tới vị trí mong muốn (dùng được phím mũi tên).
 
-**Video: khi dạy**
+#### Video: khi dạy
 - Khung theo "Cơ chế chung" và Audio: header (tên, menu chỉ icon), thân, hàng chân (thanh phát, cụm tốc độ Chậm · Vừa · Nhanh cùng icon của Audio, chuyển trang khi có 2 trang). Bấm video để phát / dừng. A− A A+, Hiện đáp án, Làm lại, số câu Q1, Q2…, nội dung dài như Audio; chấm bằng Quiz Card (chọn rồi bấm **Submit**).
 - **Mặc định lúc mở:** chỉ video và thanh phát; Script, CC, Quiz tắt; Dừng ở mốc bật; Lần lượt; tốc độ Vừa; cỡ chữ 100 %.
 - Script nằm **dưới video**; tô câu và từ đang đọc, bấm dòng để phát từ đó, che chữ `[ ]` (§12.4).
@@ -1103,21 +1103,21 @@ Bản phác: `https://claude.ai/artifact/LtMBk2Z6koqcfUwFcV4Yab` (đặc tả th
   - **Lần lượt:** trang 1 video và script, trang 2 quiz (cỡ như "Cỡ khung" ở trên). Sang trang quiz thì video tạm dừng, giữ vị trí.
 - **Để sau:** YouTube / link, rẽ nhánh, câu tự gõ / kéo thả, mốc chỉ nhắc "dừng nghĩ".
 
-**Reading (bản 3.9, thêm ở bản 3.10, 3.11; mốc 12; phần của bản 3.11 chưa code)**
+#### Reading (bản 3.9, thêm ở bản 3.10, 3.11; mốc 12; phần của bản 3.11 chưa code)
 
 Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (bản 3.11): `https://claude.ai/artifact/CbdMm4EVyR7v2YPirRhMgc`, màn 6, 7 (đặc tả thắng khi lệch).
 
-**Reading: chung**
+#### Reading: chung
 - Reading là loại tài nguyên mới: bài đọc **tiếng Anh** kèm âm, từ ẩn, từ mới, quiz. Mọi nội dung bài, giải thích, câu hỏi bằng tiếng Anh; chữ của app bằng tiếng Việt.
 - "+ Tạo mới" › Reading tạo mục ở "Của tôi" rồi mở màn sửa (tên tạm "Reading mới", sửa ngay trên đầu màn). Quyền, chia sẻ, kiểm duyệt, Vô hiệu, nhân bản như mục thư viện khác.
 - Dữ liệu lưu kèm mục: tư liệu, nguồn, cấp ước lượng, bài đọc và ảnh minh họa, bảng từ mới, âm và mốc, quiz. Không lưu bố cục, tốc độ, cỡ chữ.
 - Giới hạn: tư liệu tổng 60 000 ký tự (bản 3.10); bài đọc tối đa 20 000 ký tự; bảng từ mới tối đa 50 từ.
 
-**Reading: màn sửa**
+#### Reading: màn sửa
 - Bốn thẻ bước: **1 Bài đọc · 2 Âm · 3 Trình bày, từ mới · 4 Quiz** (nhãn "2 Âm"; chuyển thẻ tự do, chỉ thẻ 2–4 cần đã có bài đọc).
 - Chung: tên bài, **một nút "Lưu"**, Hoàn tác / Làm lại như Audio, "Xem khi dạy"; rời màn khi chưa lưu thì hỏi; đang lưu thì khóa phần nhập. Cạnh "Xem khi dạy" có **"In / PDF"** (bản 3.11).
 
-**Reading: bước 1, tư liệu và bài đọc (bản 3.10)**
+#### Reading: bước 1, tư liệu và bài đọc (bản 3.10)
 - Thứ tự trên màn: **Tư liệu → Soạn bài đọc → Bản xem trước → Dùng làm bài đọc**.
 - **Tư liệu** (thay ô "Bài gốc"): tối đa **5 nguồn**, tổng tối đa **60 000 ký tự**; chỉ một nguồn thì hiện như một ô chữ. Mỗi nguồn có tên, loại, số ký tự, chữ **sửa được**; Xem, Bỏ (hỏi), Lấy lại (hỏi trước khi thay chữ đã sửa). Quá tổng giới hạn: báo số ký tự dư, không tự cắt; chưa bớt thì chưa lưu, chưa soạn được. Tư liệu lưu kèm mục, học sinh không thấy; tệp PDF không lưu. Bài gốc của mục cũ thành một nguồn.
 - **"Thêm nguồn"** (Get Scripts), ô link nhận nhiều dòng, mỗi dòng một link; nguồn lỗi hiện lý do và ô dán tay, không chặn nguồn khác:
@@ -1151,7 +1151,7 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (b�
 - Ý trùng giữa các nguồn chỉ viết một lần. Cảnh báo **không chặn**: còn cảnh báo thì "Dùng làm bài đọc" nêu số lượng và hỏi. Sửa bản xem trước thì có nút "Soát lại".
 - Thay bài đọc đang có thì hỏi trước, nêu rõ phần bị ảnh hưởng: âm không còn khớp; từ mới, từ ẩn, **ảnh minh họa** của bản cũ bị bỏ; dẫn chứng cần chọn lại; câu hỏi được giữ.
 
-**Reading: bước 2, âm**
+#### Reading: bước 2, âm
 - Một âm cho cả bài: **"Tạo âm"** (chọn giọng) hoặc **"Tải âm lên"**. Thay âm đang có thì hỏi.
 - Âm đọc tiêu đề nhỏ trong bài, không đọc tên bài và Nguồn. Dấu `[ ]`, `[[ ]]` không gửi đi.
 - Bài quá 4096 ký tự: app tạo từng phần (cắt ở cuối đoạn, đoạn quá dài thì cuối câu) rồi ghép thành một tệp; một phần lỗi thì không đổi âm đang có.
@@ -1160,7 +1160,7 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (b�
 - Lấy mốc lỗi: giữ âm, "Thử lại"; bài phát được nhưng chưa tô chữ. Tệp quá 25 MB: giữ âm, báo không lấy được mốc.
 - Đổi định dạng, `[x]`, `[[x]]`, tách / gộp câu: không phải chạy lại. **Đổi từ:** báo "Âm không còn khớp", chọn **"Tạo lại âm"** (cả bài) hoặc **"Giữ âm cũ"**; app không tự tạo lại. Âm tải lên: sửa chữ cho đúng lời đọc rồi "Lấy mốc lại".
 
-**Reading: bước 3, trình bày và từ mới**
+#### Reading: bước 3, trình bày và từ mới
 - Thanh định dạng: **B, I, U, H1, H2, H3, Màu** (màu theo theme như Text), **`[x]` Từ ẩn**, **`[[x]]` Từ mới**. Bôi chọn rồi bấm; bấm lại thì bỏ; hai dấu không lồng hay chồng nhau.
 - Đánh `[[x]]` thì thêm từ vào **Bảng từ mới** (chỉ có ở màn sửa), theo thứ tự trong bài. Cùng một từ đánh nhiều chỗ dùng chung một dòng; ô "Từ" sửa được (ví dụ trong bài "herbs", từ "herb"); bỏ dấu cuối cùng của từ đã có nội dung thì hỏi rồi xóa dòng.
 - Mỗi từ: **ảnh** (tùy chọn: "Gen ảnh", tải lên, chọn từ Thư viện, hoặc bấm ô ảnh rồi Ctrl+V, đã có ảnh thì hỏi thay (bản 3.11); gỡ được), **từ, phiên âm, giải thích**, **âm của từ, âm giải thích**.
@@ -1177,13 +1177,13 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (b�
   - **Gỡ:** phím Delete hoặc ✕, hỏi trước. Mọi thao tác Hoàn tác được; một lần kéo là một bước. Thay ảnh: xóa rồi thêm ảnh mới.
   - Chỉ lưu bề rộng, tỷ lệ, tâm, độ phóng; tệp ảnh gốc không đổi. Ảnh của bản 3.10 giữ bề rộng đang có (40 / 65 / 100 %).
 
-**Reading: bước 4, quiz**
+#### Reading: bước 4, quiz
 - Như quiz của Audio: trắc nghiệm 4 đáp án; dạng chung Chọn một / Chọn nhiều; số câu 3 / 5 / 8; độ khó Dễ / Vừa / Khó; thêm tay; tạo lại từng câu; câu AI mới là **Nháp**; "Gen Quiz" khi đã có câu thì hỏi rồi thay cả quiz.
 - Gen Quiz cần bài đọc (không cần âm). **Câu đầu hỏi tổng quan; các câu giữa hỏi ý theo thứ tự trong bài; câu cuối là câu tư duy phản biện** (luôn ở mức khó, dù chọn độ khó nào).
 - **Câu dẫn chứng:** AI chọn kèm câu hỏi (không hoặc nhiều câu); giáo viên bấm "Chọn câu" rồi bấm câu trong bài để chọn / bỏ. Câu soạn tay có thể không có dẫn chứng.
 - Sửa bài thì dẫn chứng đi theo câu; câu dẫn chứng bị đổi chữ hoặc mất thì báo "Cần chọn lại" và không tô câu đó. Đổi định dạng không ảnh hưởng.
 
-**Reading: khi dạy**
+#### Reading: khi dạy
 - Khung theo "Cơ chế chung": header (tên, menu), thân, hàng chân (thanh phát, tốc độ Chậm · Vừa · Nhanh, chuyển trang).
 - Menu: **Che / hiện chữ, Quiz, Lần lượt / Chung màn, Tất cả / Từng câu, A− A A+, Hiện đáp án, Làm lại**; lệnh chưa dùng được thì mờ.
 - Mở lên luôn hiện bài đọc; bố cục Lần lượt, Quiz bật nếu có; tốc độ Vừa; cỡ chữ 100 %.
@@ -1197,7 +1197,7 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (b�
 - Màu tô câu đang đọc (vàng), dẫn chứng (xanh lá), từ mới (xanh biển) là token theme.
 - Xem trước dành cho học sinh không lộ đáp án và dẫn chứng.
 
-**Reading: in, tải PDF (bản 3.11)**
+#### Reading: in, tải PDF (bản 3.11)
 - Nút **"In / PDF"** ở trang xem bài trong Thư viện (ai mở được bài đều dùng được; học sinh không có) và cạnh "Xem khi dạy" ở màn sửa. Chỉ in **bản đã lưu**: còn thay đổi chưa lưu thì nút mờ "Lưu trước để in". Chưa có bài đọc thì báo, không in.
 - Màn xem trước: tùy chọn bên trái, các trang **A4 dọc** bên phải, "Quay lại", **"In / Lưu PDF"** mở hộp in của trình duyệt. Không có nút tải thẳng tệp PDF.
 
@@ -1220,11 +1220,11 @@ Bản phác: `https://claude.ai/artifact/4cHXSSbw28GNkkztwomDEJ`; ảnh, in (b�
 - Nút in mờ tới khi phông và ảnh tải xong; ảnh lỗi thì báo, "Thử lại".
 - Không in điểm đánh giá, tư liệu, âm.
 
-**Reading: dịch vụ ngoài**
+#### Reading: dịch vụ ngoài
 - Theo §12.4: gọi từ máy chủ bằng khóa chung, cần đăng nhập; lần đầu hỏi xác nhận; chỉ chạy khi bấm (riêng lấy mốc tự chạy sau khi bấm "Tạo âm" / "Tải âm lên"); hủy được; lỗi thì không mất nội dung đang có. Mô hình viết chữ, tạo ảnh là cấu hình máy chủ (mô hình viết bài đọc đổi được ở Cài đặt › Soạn bài đọc, bản 3.10).
 - **Để sau:** câu Đúng / Sai / Không có thông tin; tạo lại âm từng đoạn; tự đọc link YouTube (cần dịch vụ khác, thử độ chính xác trước); ảnh nằm cạnh đoạn văn.
 
-**Reading: tiêu chí soạn bài (bản 3.10)**
+#### Reading: tiêu chí soạn bài (bản 3.10)
 - **Cài đặt › Soạn bài đọc** (thẻ thứ ba, §15), **chỉ Admin**, áp chung cả hệ thống.
 - Sửa được: quy tắc chung (tối đa 4 000 ký tự); thể loại (thêm, sửa, ẩn; tối đa 10, còn ít nhất 1); bảng cấp (số từ, từ mỗi câu, ngữ pháp, bố cục; danh sách cấp cố định); mô hình viết bài (trống thì theo máy chủ). Viết bằng lời thường, tiếng Việt hoặc tiếng Anh.
 - **Phần khóa** (xem được, không sửa): xem cuối mục này.

@@ -5,7 +5,7 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 
 ### 1. Mở phiên (khi người dùng ra lệnh mở phiên)
 1. Đọc `docs/TRANG-THAI.md` trước (mốc hiện tại, việc dở dang, thảo luận chưa chốt, việc chờ duyệt, sinceRev). Đây là tệp duy nhất bắt buộc đọc; không đọc `docs/nhat-ky/LICH-SU.md` khi mở phiên.
-2. Đọc `docs/SPEC.md` và `docs/KE-HOACH-DUNG.md` theo mục liên quan đến việc sắp làm (tra mục lục theo `grep -n "^#" <tệp>`). Chỉ đọc toàn bộ khi bắt đầu mốc mới.
+2. Đọc `docs/SPEC.md` và `docs/KE-HOACH-DUNG.md` theo mục liên quan đến việc sắp làm (cách đọc đặc tả: mục "Đọc đặc tả").
 3. Chạy `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
 4. Nếu `docs/TRANG-THAI.md` có mục "Đợt dùng thử theo đối tượng": so rev hiện tại của doc Claude Docs gốc với `sinceRev`. Không đổi thì bỏ qua, không đọc `docs/Y-KIEN-DUNG-THU.md`. Có đổi thì đọc `docs/Y-KIEN-DUNG-THU.md` và chỉ phần chênh lệch từ `sinceRev`, gồm ý kiến người dùng mới nhập và phần "Kiểm tra lại các điều chỉnh đã code". Không tạo lại doc, không ghi đè dòng Ý kiến của người dùng. Báo: đã nhập tới đâu, ý kiến mới, mục chờ kiểm lại. Chỉ đồng bộ (chép vào bản chụp) khi người dùng nói "đồng bộ".
 5. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
@@ -28,6 +28,17 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 2. Commit cục bộ (thông điệp theo mục Git).
 3. **Đẩy git** lên nhánh phiên, rồi **gộp vào `main`** và đẩy `main`. Lệnh "đóng phiên" là sự cho phép đẩy và gộp; không cần hỏi lại. Gặp xung đột hoặc kiểm đỏ thì dừng và báo, không ép gộp.
 4. Báo ngắn: đã ghi gì, commit nào, đã gộp `main` chưa, việc dở dang cho phiên sau.
+
+## Đọc đặc tả
+`SPEC.md` rất lớn: đọc đúng mục để đỡ tốn token, nhưng **chất lượng đứng trước tiết kiệm**.
+- **Tra mục lục** (`grep -n "^#" docs/SPEC.md`), đọc theo khoảng dòng. Phần đã đọc còn trong phiên và tệp chưa đổi thì không đọc lại; bị nén mất chi tiết thì đọc lại.
+- **Luôn đọc** quy tắc chung áp cho việc đang làm: mục 1; 8.8 khi có thao tác xóa; mục 9 khi sửa UI app; mục "chung" của tính năng (ví dụ "Reading: chung", "Cơ chế chung").
+- **Dò chéo** trước khi code: tìm từ khóa của việc đó trong toàn `SPEC.md`, mở các mục có kết quả liên quan.
+- **Theo tham chiếu:** gặp "§x.y" liên quan thì đọc mục đó.
+- **Báo rõ:** kế hoạch code và báo cáo sau khi code liệt kê các mục đặc tả đã đọc.
+- **Không đoán:** không chắc thì đọc thêm, kể cả cả khối lớn.
+- **Đọc rộng** (cả chương liên quan; cả tệp khi bắt đầu mốc mới) khi đổi cấu trúc dữ liệu hoặc sửa phần dùng chung nhiều tính năng.
+- Đặc tả viết thêm: mục con dài đặt tiêu đề `####`, không dùng dòng chữ đậm thay tiêu đề. Không lập bản tóm tắt đặc tả riêng.
 
 ## Nguyên tắc làm việc
 - **Đặc tả là nguồn sự thật.** Không tự thêm tính năng ngoài đặc tả. Điều đặc tả chưa nói: chọn phương án đơn giản nhất, nhất quán với nguyên tắc ở `SPEC.md` mục 1, ghi vào `docs/nhat-ky/LICH-SU.md` mục "Tự quyết" (kèm lý do) và hỏi lại khi duyệt mốc.

@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đọc đặc tả tiết kiệm token (28/11/2026; người dùng duyệt; chỉ tài liệu)
+
+- `SPEC.md` §11.7: 18 dòng chữ đậm đổi thành tiêu đề `####`; chữ giữ nguyên, bản đặc tả không đổi (3.11). Mục con dài nhất còn khoảng 3.800 ký tự (cả §11.7 khoảng 31.000).
+- `CLAUDE.md`: thêm mục "Đọc đặc tả" (đọc theo mục, kèm chốt chặn chất lượng).
+- 28/11/2026 (phiên 52) · tài liệu: tiêu đề mục con §11.7, quy tắc đọc đặc tả.
+
 ## Đợt 0.12.81: ảnh trong bài đọc, in / PDF, đủ năm đợt (phiên 52, 28/11/2026; lệnh "code tất cả các đợt"; chưa chạy test)
 
 Theo `KE-HOACH-READING-ANH-IN.md` (SPEC 3.11). Đã typecheck, lint (0 lỗi, 2 cảnh báo cũ), build; chưa chạy test, chưa mở thử trên trình duyệt.
