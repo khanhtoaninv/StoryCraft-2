@@ -4209,3 +4209,12 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - 29/11/2026: người dùng chốt tách hai loại tài nguyên: **Ảnh tương tác** (icon Map chỉ định vị, bản đồ phẳng) và **Map tour** (bản đồ 3D, `docs/DE-XUAT-MAP-TOUR.md`). Đề nghị sửa đặc tả §11.7: thêm cả hai sau khi duyệt. Chưa code.
 - 29/11/2026: bản phác Ảnh tương tác chuyển sang bản đồ vector phẳng (MapLibre, OpenFreeMap, tên tiếng Việt, bỏ nhà 3D). Khác bản trước: màn lớn hiện thêm tên địa danh so với khung nhỏ.
 - 29/11/2026: bàn giao sang phiên mới: `docs/BAN-GIAO-ANH-TUONG-TAC.md`; bản phác chuyển từ `docs/phac/` sang `docs/ban-phac/anh-tuong-tac/`, `docs/ban-phac/map-tour/` (mở bằng `docs/ban-phac/mo-tuong-tac.cmd`), thêm README mô tả màn và hành vi. Đường dẫn `docs/phac/` ở các dòng trên là cũ. Chưa code.
+
+## Test mức 3 của 0.12.83 (phiên 54, Chủ nhật 29/11/2026; lệnh "chạy test mức 3"; không đổi mã)
+
+- Cổng riêng 4173 / 8887, `--workers=2`, Chrome thật 158, kho dữ liệu mới. Đơn vị **915/915**, máy chủ **175/175**.
+- Trình duyệt lượt 1 (28,8 phút): **727 đạt, 28 đỏ, 3 bỏ qua, 5 không chạy**. Chạy lại 28 ca đỏ và 5 ca chưa chạy, kho sạch, `--workers=1`: **31 đạt, 2 đỏ**. Chưa đọc nguyên nhân từng ca đỏ lượt 1.
+- `m11-quet-qr`: Chrome thật báo "Không mở được camera"; chạy riêng bằng Chromium của Playwright thì **đạt**. Do môi trường.
+- `m12-dieu-hanh-ngay` KB2a.2: **còn đỏ, lỗi ca kiểm theo ngày**. Ca tạo buổi ngày +1..+3 rồi tìm `week-item` ở lịch tuần hiện tại; chạy Chủ nhật thì cả ba buổi thuộc tuần sau. Ảnh chụp trang cho thấy "Buổi tới" 30/11 có nhãn "Dạy thay". Hướng sửa (chờ lệnh code): kiểm "Buổi tới", hoặc bấm "Tuần sau" khi cần.
+- Cộng sau chạy lại: **759 đạt, 1 đỏ, 3 bỏ qua**.
+- 29/11/2026 (phiên 54) `0.12.83` · test mức 3: chưa đạt (1 ca đỏ do ca kiểm phụ thuộc ngày chạy).

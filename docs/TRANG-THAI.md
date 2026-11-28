@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.13**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.83` (phiên 52, 28/11/2026), đạt mức 2 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 31/31. Mức 3 gần nhất `0.12.73`: 849/849, 169/169, trình duyệt 729 đạt, 20 đỏ chạy lại đạt. `PW_CHROMIUM`: Chrome thật.
+- **Phiên bản app:** `0.12.83`. Mức 3 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 759 đạt / 1 đỏ (KB2a.2, ca kiểm hỏng khi chạy Chủ nhật) / 3 bỏ qua. Chrome thật; riêng ca QR cần Chromium của Playwright.
 - Course: `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.83`; chờ kiểm tay, duyệt.
 
@@ -25,7 +25,7 @@
 ## Việc khác còn lại
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
-3. Đủ bộ e2e còn đỏ vài chục ca mốc 12 do quá hạn (chạy lại đạt); `m11-dang-nhap` "máy dùng chung" chập chờn.
+3. E2e đầy đủ 2 luồng: ~28 ca đỏ lượt đầu (đa số mốc 12), chạy riêng thì đạt (trừ 2 ca ở trên).
 4. Bảng mốc 11 ở kho trường: bỏ sau khi chuyển máy chủ thật. Làm nóng đệm (`Teach.tsx`): mốc 13.
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10 (`DocBlock` K29, K32…).
 
