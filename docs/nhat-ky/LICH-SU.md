@@ -4240,3 +4240,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - **Tự quyết:** không có. **Đề nghị sửa đặc tả:** không có.
 - 29/11/2026 `0.12.85` · sửa lệnh `demo -- tong`; chưa chạy test.
 - 29/11/2026 `0.12.85` · test mức 1: đơn vị 915/915, máy chủ 175/175. Gộp `main` cục bộ, chưa đẩy.
+- 29/11/2026 `0.12.85` · sau khi ghi kết quả, `TRANG-THAI.md` vượt 6 KB (`process.test` đỏ 1 ca), đã lỡ gộp `main` cục bộ; rút gọn tệp, chạy lại đơn vị rồi gộp lại.

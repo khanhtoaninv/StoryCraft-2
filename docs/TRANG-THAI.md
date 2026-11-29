@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.13**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.85` (sửa `demo -- tong`), đạt mức 1: đơn vị 915/915, máy chủ 175/175. `0.12.84` đạt mức 2 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 4/4. Mức 3 ở `0.12.83`: trình duyệt 759 đạt / 1 đỏ (KB2a.2, đã sửa) / 3 bỏ qua.
+- **Phiên bản app:** `0.12.85` (sửa `demo -- tong`), đạt mức 1: đơn vị 915/915, máy chủ 175/175. Mức 3 ở `0.12.83`: trình duyệt 759 đạt / 1 đỏ (KB2a.2, đã sửa ở `0.12.84`) / 3 bỏ qua.
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.84` (phiên 54 chỉ sửa ca kiểm); chờ kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.85`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đủ đợt 0–4 (`0.12.82`, `0.12.83`); đạt mức 2; màn mới (`m12-reading-cham`) 6/6; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài. Chờ xác nhận: "Bản 3.13".
@@ -54,6 +54,5 @@
 - Phiên 36–54 chưa so; phiên 54 đọc được doc nhưng kết quả không có số rev.
 
 ## Git
-- `0.12.85`: nhánh `claude/phien-55-demo-tong`, gộp `main` cục bộ, chưa đẩy.
-- Phiên 54 (29/11/2026): đẩy `claude/phien-54-test-muc-3`, gộp vào `main`, **đã đẩy** `main` (tới `0.12.84`).
+- Đã đẩy `main` tới `0.12.84` (phiên 54). `0.12.85`: nhánh `claude/phien-55-demo-tong`, gộp `main` cục bộ, chưa đẩy.
 - Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*`.
