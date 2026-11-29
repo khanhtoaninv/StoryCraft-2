@@ -11,6 +11,7 @@ export type HtmlAdd =
   { title: string; url: string } | { title: string; pack: HtmlPack & { entry: string } };
 
 const baseName = (n: string) => n.replace(/\.(zip|html?)$/i, '');
+const OK_FILE = /\.(zip|html?)$/i;
 
 export function HtmlAddDialog({
   onClose,
@@ -26,6 +27,8 @@ export function HtmlAddDialog({
   const [entry, setEntry] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
+  /** Đang kéo tệp qua hộp. */
+  const [over, setOver] = useState(false);
 
   const pick = async (f: File | undefined) => {
     setPack(null);
@@ -43,6 +46,25 @@ export function HtmlAddDialog({
     } finally {
       setReading(false);
     }
+  };
+
+  /** Tệp kéo thả vào hộp: chỉ nhận một tệp .zip / .html, rồi đọc như khi bấm chọn tệp. */
+  const drop = (list: FileList) => {
+    setSource('file');
+    if (list.length !== 1) {
+      setPack(null);
+      setEntry(null);
+      setError('Chỉ thả một tệp mỗi lần.');
+      return;
+    }
+    const f = list[0];
+    if (!OK_FILE.test(f.name)) {
+      setPack(null);
+      setEntry(null);
+      setError('Chỉ nhận tệp .zip hoặc .html.');
+      return;
+    }
+    void pick(f);
   };
 
   const linkOk = /^https?:\/\/[^\s]+$/i.test(url.trim());
@@ -71,6 +93,20 @@ export function HtmlAddDialog({
         aria-modal="true"
         aria-labelledby="html-dlg-title"
         data-testid="html-add"
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+        }}
+        onDrop={(e) => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          setOver(false);
+          drop(e.dataTransfer.files);
+        }}
       >
         <h2 id="html-dlg-title" className="ui-dialog__title">
           Thêm bài HTML
@@ -96,8 +132,12 @@ export function HtmlAddDialog({
         </div>
 
         {source === 'file' ? (
-          <div className="ui-dialog__field">
+          <div
+            className={`ui-dialog__field html-dlg__drop${over ? ' is-over' : ''}`}
+            data-testid="html-drop"
+          >
             <span>Tệp</span>
+            <p className="html-dlg__hint">Kéo tệp zip hoặc .html thả vào đây, hoặc bấm chọn tệp.</p>
             <input
               type="file"
               accept=".zip,.html,.htm"

@@ -1594,12 +1594,13 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             type="button"
             className="lt-btn lq-see"
             data-testid="quiz-see"
+            aria-pressed={!!(env.obj.config?.proofOn as string[] | undefined)?.includes(q.id)}
             onClick={(e) => {
               e.stopPropagation();
               ctx.frameRun?.(`see:${q.id}`);
             }}
           >
-            Xem trong bài
+            Evidence
           </button>
         )}
         {show('hint') && !!q.hint && (qs.hint || !ctx.play) && (

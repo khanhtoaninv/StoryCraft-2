@@ -1,17 +1,25 @@
 // Bài đọc Reading khi dạy (SPEC §11.7): tô cả câu đang đọc và tự cuộn, bấm câu thì phát từ đó, từ ẩn che, từ mới
 // mở khung ở góc phải, tô câu dẫn chứng, ảnh minh họa (bấm để phóng to), Nguồn ở cuối bài.
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { sentenceAt } from '../core/readingKit';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
 import { useObjTrack, useTrack } from './AudioTrack';
-import { BAR_Y, HALF_W } from './frame/audioFrame';
+import { HALF_W } from './frame/audioFrame';
 import type { ReadingDoc, ReadingWord } from './frame/readingFrame';
 import { LectureIcon } from './icons';
 import type { ViewCtx } from './ObjectView';
 import { ReadingFigure } from './ReadingFigure';
-import { blockParts, type Group } from './readingPieces';
+import {
+  blockParts,
+  EDGE,
+  placeCard,
+  spokenWord,
+  wordLens,
+  type Anchor,
+  type Group,
+} from './readingPieces';
 import { SCROLL_HOLD_MS } from './ScriptLines';
 import { readingColors } from './themes/reading';
 import { colorOf, fontFamily, unit } from './theme';
@@ -39,7 +47,9 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const now = st && times ? sentenceAt(times, st.t) : -1;
   const body = useRef<HTMLDivElement>(null);
   const hold = useRef(0);
-  const [open, setOpen] = useState<{ word: ReadingWord; host: Element } | null>(null);
+  const [open, setOpen] = useState<{ word: ReadingWord; host: Element; anchor: Anchor } | null>(
+    null,
+  );
   const mask = ctx.scriptMask;
   const [zoomed, setZoomed] = useState<{ src: string; caption?: string; host: Element } | null>(
     null,
@@ -107,9 +117,40 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     hold.current = Date.now() + SCROLL_HOLD_MS;
   };
 
-  const group = (g: Group, k: number, reading: boolean): ReactNode => {
+  /** Tô từng chữ đang đọc: `k` là chữ đang đọc, `n` đếm chữ đã đi qua, `in` đang ở giữa một chữ. */
+  type Spoken = { k: number; n: number; in: boolean };
+  const spoken = (wm: Spoken | null, text: string): ReactNode => {
+    if (!wm) return text;
+    return text.split(/(\s+)/).map((piece, i) => {
+      if (!piece) return null;
+      if (/^\s+$/.test(piece)) {
+        wm.in = false;
+        return piece;
+      }
+      if (!wm.in) {
+        wm.n++;
+        wm.in = true;
+      }
+      if (wm.n !== wm.k) return piece;
+      return (
+        <span
+          key={i}
+          className="lt-reading__spoken"
+          data-testid="reading-spoken"
+          style={{
+            background: colorOf(theme, 'accent'),
+            color: colorOf(theme, 'onAccent'),
+            borderRadius: radius * 0.25,
+          }}
+        >
+          {piece}
+        </span>
+      );
+    });
+  };
+  const group = (g: Group, k: number, reading: boolean, wm: Spoken | null = null): ReactNode => {
     const nodes = g.runs.map((r, j) => {
-      let node: ReactNode = r.t;
+      let node: ReactNode = spoken(wm, r.t);
       if (r.u) node = <u>{node}</u>;
       if (r.i) node = <i>{node}</i>;
       if (r.b) node = <b>{node}</b>;
@@ -160,7 +201,23 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
     if (!word) return <span key={k}>{nodes}</span>;
     const show = (el: Element) => {
       const host = el.closest('.lt-frame');
-      if (host) setOpen({ word, host });
+      if (!host) return;
+      // Vị trí của từ trong khung dạy (px của khung; khung có thể bị co dãn).
+      const h = host.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const f = host instanceof HTMLElement && host.offsetWidth ? h.width / host.offsetWidth : 1;
+      setOpen({
+        word,
+        host,
+        anchor: {
+          x: (r.left - h.left) / f,
+          y: (r.top - h.top) / f,
+          w: r.width / f,
+          h: r.height / f,
+          hostW: h.width / f,
+          hostH: h.height / f,
+        },
+      });
     };
     return (
       <span
@@ -233,6 +290,22 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
                   const reading = s === now;
                   const proof = doc.evidence.includes(s);
                   const jump = times && track ? () => track.jump(times[s].t0) : null;
+                  // Câu đang đọc có mốc từng từ thì tô từng chữ (như Audio tương tác), vẫn tô cả câu.
+                  const wm: Spoken | null =
+                    reading && times && st && doc.heard
+                      ? {
+                          k: spokenWord(
+                            wordLens(
+                              part.groups.map((g) => g.runs.map((r) => r.t).join('')).join(''),
+                            ),
+                            doc.heard,
+                            times[s],
+                            st.t,
+                          ),
+                          n: -1,
+                          in: false,
+                        }
+                      : null;
                   return (
                     <span
                       key={n}
@@ -268,7 +341,7 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
                           : undefined
                       }
                     >
-                      {part.groups.map((g, k) => group(g, k, reading))}
+                      {part.groups.map((g, k) => group(g, k, reading, wm))}
                     </span>
                   );
                 })}
@@ -291,6 +364,7 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           <WordCard
             key={open.word.mark}
             word={open.word}
+            anchor={open.anchor}
             ctx={ctx}
             playing={!!st && !st.paused}
             onSpeak={() => track?.pause()}
@@ -387,15 +461,17 @@ function Zoomed({
   );
 }
 
-/** Khung từ mới ở góc phải: ảnh, từ, phiên âm, giải thích, nghe từ và nghe giải thích. */
+/** Khung từ mới nổi gần từ, nền tối phủ khung: ảnh 4:3 sát mép trên, từ, phiên âm, giải thích; loa trước chữ. */
 function WordCard({
   word,
+  anchor,
   ctx,
   playing,
   onSpeak,
   onClose,
 }: {
   word: ReadingWord;
+  anchor: Anchor;
   ctx: ViewCtx;
   /** Bài đang phát: âm của khung dừng. */
   playing: boolean;
@@ -405,9 +481,18 @@ function WordCard({
   const theme = ctx.course.theme;
   const u = unit(ctx.course.frame);
   const type = typeOf(theme) ?? DEFAULT_TYPE;
-  const size = (role: 'h2' | 'body' | 'label') => roleSize(type, role, 1) * u;
+  // Cùng thang cỡ chữ với bài đọc: từ như tiêu đề nhỏ, phiên âm chữ phụ, giải thích như chữ thường.
+  const size = (role: 'h3' | 'body' | 'aux') =>
+    roleSize(type, role, ctx.density ?? 1) * u * (ctx.textZoom ?? 1);
   const box = useRef<HTMLDivElement>(null);
   const clip = useRef<HTMLAudioElement | null>(null);
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const width = 520 * u;
+  // Đo khung rồi đặt gần từ; hiện sau khi có chỗ để không nhảy.
+  useLayoutEffect(() => {
+    const h = box.current?.offsetHeight ?? 0;
+    setAt(placeCard(anchor, width, h));
+  }, [anchor, width]);
   const hush = () => {
     clip.current?.pause();
     clip.current = null;
@@ -428,16 +513,8 @@ function WordCard({
       e.stopPropagation();
       close.current();
     };
-    const out = (e: PointerEvent) => {
-      const t = e.target as Element;
-      if (!box.current?.contains(t) && !t.closest('.lt-reading__word')) close.current();
-    };
     window.addEventListener('keydown', key, true);
-    document.addEventListener('pointerdown', out, true);
-    return () => {
-      window.removeEventListener('keydown', key, true);
-      document.removeEventListener('pointerdown', out, true);
-    };
+    return () => window.removeEventListener('keydown', key, true);
   }, []);
   /** Tệp âm nếu có; chưa có thì giọng máy của trình duyệt đọc. */
   const say = (url: string | null, text: string) => {
@@ -458,82 +535,99 @@ function WordCard({
     color: colorOf(theme, 'ink'),
     borderRadius: 999,
   };
-  const listen = (id: string, label: string, url: string | null, text: string) => (
+  /** Nút loa tròn đứng trước chữ của nó. */
+  const speaker = (id: string, label: string, url: string | null, text: string) => (
     <button
       type="button"
       className="lt-btn lt-reading__listen"
       data-testid={id}
+      aria-label={label}
+      title={label}
       disabled={!url && !text}
       onClick={() => say(url, text)}
-      style={{
-        ...pill,
-        height: 56 * u,
-        gap: 10 * u,
-        padding: `0 ${20 * u}px`,
-        fontSize: size('label'),
-      }}
+      style={{ ...pill, width: 52 * u, height: 52 * u, padding: 13 * u, flex: 'none' }}
     >
-      <span style={{ width: 28 * u, height: 28 * u }}>
-        <LectureIcon name="volume" />
-      </span>
-      {label}
+      <LectureIcon name="volume" />
     </button>
   );
+  const radius = (theme.tokens.radius.card ?? 0) * u;
   return (
     <div
-      ref={box}
-      className="lt-reading__card"
-      role="dialog"
-      aria-label={`Từ mới: ${word.word}`}
-      data-testid="reading-card"
-      style={{
-        right: 40 * u,
-        bottom: (1080 - BAR_Y + 24) * u,
-        width: 520 * u,
-        maxHeight: (BAR_Y - 160) * u,
-        gap: 14 * u,
-        padding: 28 * u,
-        borderRadius: (theme.tokens.radius.card ?? 0) * u,
-        background: colorOf(theme, 'card'),
-        color: colorOf(theme, 'ink'),
-        boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}, 0 ${12 * u}px ${40 * u}px color-mix(in srgb, ${colorOf(theme, 'overlay')} 25%, transparent)`,
-        fontFamily: fontFamily(theme.tokens.font.body),
-      }}
+      className="lt-reading__backdrop"
+      data-testid="reading-backdrop"
+      style={{ background: `color-mix(in srgb, ${colorOf(theme, 'overlay')} 60%, transparent)` }}
+      // Bấm nền tối thì đóng; không chạm được nội dung bên dưới.
+      onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.stopPropagation()}
     >
-      <button
-        type="button"
-        className="lt-btn lt-reading__close"
-        aria-label="Đóng"
-        title="Đóng"
-        data-testid="reading-card-close"
-        onClick={onClose}
+      <div
+        ref={box}
+        className="lt-reading__card"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Từ mới: ${word.word}`}
+        data-testid="reading-card"
         style={{
-          ...pill,
-          top: 12 * u,
-          right: 12 * u,
-          width: 56 * u,
-          height: 56 * u,
-          padding: 14 * u,
+          left: at?.left ?? 0,
+          top: at?.top ?? 0,
+          visibility: at ? 'visible' : 'hidden',
+          width,
+          maxHeight: anchor.hostH - 2 * EDGE,
+          borderRadius: radius,
+          background: colorOf(theme, 'card'),
+          color: colorOf(theme, 'ink'),
+          boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}, 0 ${12 * u}px ${40 * u}px color-mix(in srgb, ${colorOf(theme, 'overlay')} 25%, transparent)`,
+          fontFamily: fontFamily(theme.tokens.font.body),
         }}
       >
-        <LectureIcon name="close" />
-      </button>
-      {word.image && (
-        <img
-          src={word.image}
-          alt=""
-          style={{ maxHeight: 300 * u, borderRadius: (theme.tokens.radius.card ?? 0) * u * 0.5 }}
-        />
-      )}
-      <strong style={{ fontSize: size('h2'), paddingRight: 64 * u }}>{word.word}</strong>
-      {word.ipa && (
-        <span style={{ fontSize: size('body'), color: colorOf(theme, 'muted') }}>{word.ipa}</span>
-      )}
-      {word.explain && <p style={{ margin: 0, fontSize: size('body') }}>{word.explain}</p>}
-      <div className="lt-reading__actions" style={{ gap: 14 * u }}>
-        {listen('reading-say-word', 'Nghe từ', word.wordAudio, word.word)}
-        {word.explain &&
-          listen('reading-say-explain', 'Nghe giải thích', word.explainAudio, word.explain)}
+        <button
+          type="button"
+          className="lt-btn lt-reading__close"
+          aria-label="Đóng"
+          title="Đóng"
+          data-testid="reading-card-close"
+          onClick={onClose}
+          style={{
+            ...pill,
+            top: 12 * u,
+            right: 12 * u,
+            width: 52 * u,
+            height: 52 * u,
+            padding: 13 * u,
+          }}
+        >
+          <LectureIcon name="close" />
+        </button>
+        {word.image && (
+          // Ảnh 4:3 sát mép trên, trái, phải của khung (khung cắt góc theo bo).
+          <img
+            src={word.image}
+            alt=""
+            data-testid="reading-card-image"
+            style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
+          />
+        )}
+        <div className="lt-reading__text" style={{ gap: 14 * u, padding: 28 * u }}>
+          <div className="lt-reading__row" style={{ gap: 14 * u }}>
+            {speaker('reading-say-word', 'Nghe từ', word.wordAudio, word.word)}
+            <div className="lt-reading__col" style={{ gap: 4 * u }}>
+              <strong style={{ fontSize: size('h3'), fontWeight: type.roles.h3.w }}>
+                {word.word}
+              </strong>
+              {word.ipa && (
+                <span style={{ fontSize: size('aux'), color: colorOf(theme, 'muted') }}>
+                  {word.ipa}
+                </span>
+              )}
+            </div>
+          </div>
+          {word.explain && (
+            <div className="lt-reading__row" style={{ gap: 14 * u }}>
+              {speaker('reading-say-explain', 'Nghe giải thích', word.explainAudio, word.explain)}
+              <p style={{ margin: 0, fontSize: size('body') }}>{word.explain}</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

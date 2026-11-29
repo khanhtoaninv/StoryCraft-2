@@ -183,6 +183,39 @@ test('bài Storyline: tải zip mẫu → vào "Của tôi", xem thử mở đú
   );
 });
 
+test('hộp "Thêm bài HTML": kéo thả tệp vào được; sai loại hoặc nhiều tệp thì báo lỗi', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  await home(page, s.teacher.email);
+  await page.getByTestId('lib-create').click();
+  await page.getByTestId('lib-create-storyline').click();
+  const zone = page.getByTestId('html-add');
+  /** Thả các tệp vào hộp bằng sự kiện kéo thả thật của trình duyệt. */
+  const dropFiles = (files: { name: string; type: string; text: string }[]) =>
+    zone.evaluate((el, list) => {
+      const dt = new DataTransfer();
+      for (const f of list) dt.items.add(new File([f.text], f.name, { type: f.type }));
+      el.dispatchEvent(
+        new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }),
+      );
+      el.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }),
+      );
+    }, files);
+  await dropFiles([{ name: 'a.txt', type: 'text/plain', text: 'x' }]);
+  await expect(page.getByText('Chỉ nhận tệp .zip hoặc .html.')).toBeVisible();
+  await dropFiles([
+    { name: 'a.html', type: 'text/html', text: '<p>1</p>' },
+    { name: 'b.html', type: 'text/html', text: '<p>2</p>' },
+  ]);
+  await expect(page.getByText('Chỉ thả một tệp mỗi lần.')).toBeVisible();
+  await dropFiles([{ name: 'Bai tha.html', type: 'text/html', text: '<p>Xin chào</p>' }]);
+  await expect(page.getByTestId('html-pack')).toContainText('Tệp mở bài: Bai tha.html');
+  await expect(page.getByTestId('html-title')).toHaveValue('Bai tha');
+  await expect(page.getByTestId('html-add-ok')).toBeEnabled();
+});
+
 test('zip thiếu tệp khởi chạy báo lỗi rõ, không thêm bài', async ({ page }) => {
   const s = await freshSchool();
   await home(page, s.teacher.email);

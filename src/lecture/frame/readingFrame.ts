@@ -15,7 +15,7 @@ import {
   type Sentence,
   type SentenceTime,
 } from '../../core/readingKit';
-import type { Course, Layer, Obj, Theme } from '../../core/types';
+import type { Course, Layer, Obj, ScriptWord, Theme } from '../../core/types';
 import {
   AUDIO_DENSITY,
   AUDIO_IDS,
@@ -46,6 +46,8 @@ export interface ReadingDoc {
   blocks: Block[];
   sentences: Sentence[];
   times: SentenceTime[] | null;
+  /** Từ nghe được kèm giây (tô từng chữ khi đọc); null: chưa có thì chỉ tô cả câu. */
+  heard: ScriptWord[] | null;
   /** Chỉ từ đã có nội dung (từ trống hiện như chữ thường). */
   words: ReadingWord[];
   /** Ảnh minh họa, theo thứ tự trong bài. */
@@ -88,6 +90,7 @@ export function readingCourse(src: ReadingSource, theme: Theme): Course {
     blocks: data.blocks,
     sentences,
     times: sentenceTimes(sentences, data.audio),
+    heard: data.audio?.heard?.length ? data.audio.heard : null,
     words: data.vocab.filter(vocabFilled).map((v) => ({
       mark: v.mark,
       word: v.word,
@@ -153,8 +156,10 @@ export interface ReadingState {
   /** Mở tất cả từ ẩn. */
   mask: boolean;
   opened: string[];
-  /** Lần bấm "Xem trong bài" gần nhất. */
+  /** Lần bấm "Evidence" gần nhất (bật): bài cuộn tới câu dẫn chứng. */
   see: { q: string; n: number } | null;
+  /** Các câu hỏi đang bật "Evidence" (tô dẫn chứng của câu đó trong bài). */
+  proof: string[];
 }
 
 /** Mở lên luôn hiện bài đọc; Lần lượt; Quiz bật nếu có. */
@@ -168,6 +173,7 @@ export const READING_INITIAL: ReadingState = {
   mask: false,
   opened: [],
   see: null,
+  proof: [],
 };
 
 const find = (objs: Obj[], id: string) => objs.find((o) => o.id === id);
@@ -187,7 +193,7 @@ function facts(objs: Obj[], s: ReadingState, narrow: boolean) {
 const M = 40;
 const AREA = { x: M, y: TOP, w: 1920 - M * 2, h: BAR_Y - TOP - 24 };
 
-/** Câu hỏi đã Submit (hoặc đang "Hiện đáp án") có câu dẫn chứng. */
+/** Câu hỏi đã Submit (hoặc đang "Hiện đáp án") có câu dẫn chứng: các câu này có nút "Evidence". */
 function shownEvidence(objs: Obj[], s: ReadingState, runs: QuizRuns): string[] {
   const map = (find(objs, AUDIO_IDS.quiz)?.config?.evidence ?? {}) as Record<string, number[]>;
   return Object.keys(map).filter((q) => s.reveal || runs[AUDIO_IDS.quiz]?.qs[q]?.done);
@@ -216,7 +222,9 @@ export function layoutReading(
 
   const map = (find(objs, AUDIO_IDS.quiz)?.config?.evidence ?? {}) as Record<string, number[]>;
   const shown = f.quiz ? shownEvidence(objs, s, runs) : [];
-  const evidence = [...new Set(shown.flatMap((q) => map[q]))].sort((a, b) => a - b);
+  // Chỉ tô dẫn chứng của câu đã bật "Evidence" (và còn được phép xem).
+  const on = shown.filter((q) => s.proof.includes(q));
+  const evidence = [...new Set(on.flatMap((q) => map[q]))].sort((a, b) => a - b);
 
   return objs.flatMap((o) => {
     const r = at.get(o.id);
@@ -230,7 +238,7 @@ export function layoutReading(
     };
     const doc = docOf(o);
     if (o.id === AUDIO_IDS.script && doc) {
-      const see = s.see && shown.includes(s.see.q) ? s.see : null;
+      const see = s.see && on.includes(s.see.q) ? s.see : null;
       placed.config = {
         ...o.config,
         reading: { ...doc, evidence, focus: see ? { at: map[see.q][0], n: see.n } : null },
@@ -238,8 +246,8 @@ export function layoutReading(
     }
     if (o.id === AUDIO_IDS.quiz && o.quiz) {
       placed.quiz = { ...o.quiz, pages: s.oneByOne ? 'one' : 'all' };
-      // Chung màn thì bài tự cuộn; Lần lượt có nút "Xem trong bài".
-      placed.config = { ...o.config, seeIn: f.split ? [] : shown };
+      // Nút "Evidence" ở câu đã Submit; `proofOn`: câu đang bật.
+      placed.config = { ...o.config, seeIn: shown, proofOn: on };
     }
     return [placed];
   });
@@ -319,10 +327,20 @@ export function runReading(
   id: string,
   narrow: boolean,
 ): { state: ReadingState; resetQuiz?: string } {
-  if (id.startsWith('see:'))
+  if (id.startsWith('see:')) {
+    // Bấm "Evidence": bật thì tô dẫn chứng (Lần lượt thì sang trang bài đọc), bấm lại thì tắt.
+    const q = id.slice(4);
+    if (s.proof.includes(q))
+      return { state: { ...s, proof: s.proof.filter((x) => x !== q), see: null } };
     return {
-      state: { ...s, page: 0, see: { q: id.slice(4), n: (s.see?.n ?? 0) + 1 } },
+      state: {
+        ...s,
+        page: s.split ? s.page : 0,
+        proof: [...s.proof, q],
+        see: { q, n: (s.see?.n ?? 0) + 1 },
+      },
     };
+  }
   const cmd = commands(layer, s, narrow).find((c) => c.id === id);
   if (!cmd || cmd.disabled) return { state: s };
   switch (id) {
@@ -346,7 +364,10 @@ export function runReading(
     case 'reveal':
       return { state: { ...s, reveal: !s.reveal, see: null } };
     case 'retry':
-      return { state: { ...s, reveal: false, see: null }, resetQuiz: AUDIO_IDS.quiz };
+      return {
+        state: { ...s, reveal: false, see: null, proof: [] },
+        resetQuiz: AUDIO_IDS.quiz,
+      };
     case 'smaller':
       return { state: { ...s, zoom: Math.max(ZOOM_MIN, s.zoom - ZOOM_STEP) } };
     case 'bigger':

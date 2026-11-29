@@ -467,6 +467,22 @@ body:has(.acc):has([aria-modal='true']) {
   background: var(--ui-selection);
   font-weight: 600;
 }
+.html-dlg__drop {
+  padding: var(--ui-space-3);
+  border: 2px dashed var(--ui-borderStrong);
+  border-radius: var(--ui-radius-md);
+  transition:
+    border-color 150ms,
+    background 150ms;
+}
+.html-dlg__drop.is-over {
+  border-color: var(--ui-accent);
+  background: var(--ui-selection);
+}
+.html-dlg__hint {
+  margin: 0;
+  color: var(--ui-textMuted);
+}
 .html-dlg__pack p {
   margin: 0 0 var(--ui-space-2);
 }

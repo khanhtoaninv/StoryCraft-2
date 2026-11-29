@@ -240,11 +240,20 @@ describe('khung dạy', () => {
       mask: false,
       opened: [],
       see: null,
+      proof: [] as string[],
     };
     expect(doc(layoutReading(layer.objects, base, false)).evidence).toEqual([]);
-    expect(doc(layoutReading(layer.objects, { ...base, reveal: true }, false)).evidence).toEqual([
-      2,
-    ]);
+    // Hiện đáp án chỉ cho phép nút Evidence; chưa bật thì chưa tô.
+    expect(doc(layoutReading(layer.objects, { ...base, reveal: true }, false)).evidence).toEqual(
+      [],
+    );
+    expect(
+      doc(layoutReading(layer.objects, { ...base, reveal: true, proof: ['q1'] }, false)).evidence,
+    ).toEqual([2]);
+    // Chưa Submit hay Hiện đáp án thì bật cũng không tô.
+    expect(doc(layoutReading(layer.objects, { ...base, proof: ['q1'] }, false)).evidence).toEqual(
+      [],
+    );
     const seq = layoutReading(
       layer.objects,
       { ...base, split: false, reveal: true, page: 1 },
@@ -252,7 +261,18 @@ describe('khung dạy', () => {
     );
     expect(seq.map((o) => o.id)).toEqual(['au_quiz']);
     expect(seq[0].config!.seeIn).toEqual(['q1']);
+    // Chung màn cũng có nút Evidence.
+    const both = layoutReading(layer.objects, { ...base, reveal: true }, false);
+    expect(both.find((o) => o.id === 'au_quiz')!.config!.seeIn).toEqual(['q1']);
+    // Bật: Lần lượt sang trang bài đọc; bấm lại thì tắt.
     const seen = runReading(layer, { ...base, split: false, page: 1 }, 'see:q1', false);
-    expect(seen.state).toMatchObject({ page: 0, see: { q: 'q1', n: 1 } });
+    expect(seen.state).toMatchObject({ page: 0, proof: ['q1'], see: { q: 'q1', n: 1 } });
+    const off = runReading(layer, seen.state, 'see:q1', false);
+    expect(off.state).toMatchObject({ proof: [], see: null });
+    // Chung màn: không đổi trang.
+    const side = runReading(layer, { ...base, split: true, page: 0 }, 'see:q1', false);
+    expect(side.state).toMatchObject({ page: 0, proof: ['q1'] });
+    // Làm lại bỏ hết Evidence.
+    expect(runReading(layer, side.state, 'retry', false).state.proof).toEqual([]);
   });
 });

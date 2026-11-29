@@ -2183,9 +2183,14 @@ div.lt-lesson__title {
   text-decoration: underline;
   cursor: pointer;
 }
+/* Nền tối phủ khung dạy khi mở từ mới: chặn thao tác bên dưới. */
+.lt-reading__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
 .lt-reading__card {
   position: absolute;
-  z-index: 30;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -2193,20 +2198,32 @@ div.lt-lesson__title {
   line-height: 1.4;
 }
 .lt-reading__card img {
-  align-self: center;
-  max-width: 100%;
-  object-fit: contain;
+  flex: none;
+}
+.lt-reading__text {
+  display: flex;
+  flex-direction: column;
+}
+.lt-reading__row {
+  display: flex;
+  align-items: flex-start;
+}
+.lt-reading__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lt-reading__spoken {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .lt-reading__close {
   position: absolute;
 }
-.lt-reading__actions {
-  display: flex;
-  flex-wrap: wrap;
-}
 .lt-reading__listen {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
 .lt-reading__figure {
   text-align: center;
@@ -2243,6 +2260,10 @@ div.lt-lesson__title {
   background: transparent;
   color: inherit;
   font-size: var(--ts-label, 0.93em);
+}
+[data-oid='au_quiz'] .lq-see[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-weight: 700;
 }
 .lt-scriptbox {
   position: absolute;

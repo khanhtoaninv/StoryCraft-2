@@ -103,14 +103,27 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await expect(page.getByTestId('reading-mask')).toHaveCount(0);
   await page.getByTestId('reading-word').click();
   await expect(page.getByTestId('reading-card')).toContainText('Plants used in food.');
+  // Khung từ mới có nền tối phủ khung, bấm nền thì đóng; có loa trước từ và trước giải thích.
+  await expect(page.getByTestId('reading-say-word')).toBeVisible();
+  await expect(page.getByTestId('reading-say-explain')).toBeVisible();
+  await expect(page.getByText('Nghe từ', { exact: true })).toHaveCount(0);
+  await page.getByTestId('reading-backdrop').click({ position: { x: 5, y: 5 } });
+  await expect(page.getByTestId('reading-card')).toHaveCount(0);
+  await page.getByTestId('reading-word').click();
+  await expect(page.getByTestId('reading-card')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('reading-card')).toHaveCount(0);
   await expect(page.locator('[data-proof]')).toHaveCount(0);
   await page.getByTestId('frame-page-next').click();
   await page.getByText('Answer 0').click();
   await page.getByRole('button', { name: 'Submit' }).click();
+  // Submit chưa tô dẫn chứng; bấm Evidence mới tô, bấm lại thì bỏ tô.
   await page.getByTestId('quiz-see').click();
   await expect(page.locator('[data-proof]')).toHaveText('Students plant herbs.');
+  await page.getByTestId('frame-page-next').click();
+  await expect(page.getByTestId('quiz-see')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('quiz-see').click();
+  await expect(page.locator('[data-proof]')).toHaveCount(0);
   await page.getByTestId('frame-split').click();
   await expect(page.getByTestId('reading-box')).toBeVisible();
   await expect(page.locator('.lq')).toBeVisible();
