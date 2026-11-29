@@ -317,7 +317,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label><input type="checkbox" id="topt-spot"> Làm nổi chỗ đang nói</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang · [ ] phóng vùng nhìn trước / sau ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào vùng: hiện riêng (không ẩn lại) · nút Audio / Video trên phiếu: bấm để nghe / xem · toàn trang: cuộn chuột phóng, kéo dời · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
+  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang · [ ] phóng vùng nhìn trước / sau ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào đáp án: lần 1 hiện, lần 2 ẩn · nút Audio / Video trên phiếu: bấm để nghe / xem · toàn trang: cuộn chuột phóng, kéo dời · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -812,8 +812,8 @@ function hideAll(){var s=T.st,G=T.G[s.pi];pushT();
 function resetAll(){pushT();T.st=freshState();apply()}
 function toggleStep(id){
   var s=T.st,g=T.G[s.pi].filter(function(x){return x.regs.some(function(r){return r.id===id})})[0];if(!g)return;
-  if(isOn(g))return; /* bấm lại không ẩn: tránh mất đáp án khi bấm liên tục; muốn ẩn dùng Backspace hoặc A */
   pushT();
+  if(isOn(g)){g.regs.forEach(function(r){delete s.shown[r.id]});s.cur=[];apply();return} /* bấm lần 2 vào cùng chỗ: ẩn đáp án */
   g.regs.forEach(function(r){s.shown[r.id]=1});
   s.cur=g.regs.map(function(r){return r.id});apply()}
 $('#teach').onclick=openTeach;$('#texit').onclick=closeTeach;
@@ -821,7 +821,7 @@ $('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver
 $('#tpages').addEventListener('click',function(e){var b=e.target.closest('.pgb');if(b)goPage(+b.dataset.pg)});
 $('#topt-spot').onchange=function(){if(T)apply()};
 $('#topt-clip').onchange=function(){if(T)apply()};
-/* chuột: bấm vùng = hiện riêng (không ẩn lại); trong toàn trang bấm vào phần = phóng tới; kéo = dời; cuộn = phóng; bấm đúp = toàn trang */
+/* chuột: bấm đáp án = hiện, bấm lại = ẩn; trong toàn trang bấm vào phần = phóng tới; kéo = dời; cuộn = phóng; bấm đúp = toàn trang */
 var dr=null;
 tstage.addEventListener('pointerdown',function(e){if(!T||tov.hidden)return;
   if(e.target.closest&&e.target.closest('.mbar'))return; /* thanh Audio: để các nút và thanh thời gian tự xử lý */
