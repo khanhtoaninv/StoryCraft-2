@@ -202,7 +202,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .rg.link line{stroke:#16a34a;stroke-width:3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:stroke}
 .rg.link.bad line{stroke:#e11d48}
 .rg.link line.hit{stroke:transparent;stroke-width:16}
-.rg.link .bd,.rg.link .rs,.rg.link .rx{pointer-events:auto}
+.rg.link .bd,.rg.link .rx{pointer-events:auto}
+.rg.link .rs{display:none}
 #ov .rg.link.sel{outline:1.5px dashed var(--accent);outline-offset:2px}
 .chip.link::before{background:var(--ring)}
 .qm .mcnt{font:600 12px Inter,system-ui,sans-serif;padding:0 8px;color:var(--muted)}
@@ -549,6 +550,10 @@ function renderOv(){
     if(r.kind==='fill'){e.style.fontSize=fillFs(r)+'px';if(r.h>=36)e.classList.add('ml');e.innerHTML=r.text?esc(r.text):'<em>gõ đáp án</em>'}
     if(r.kind==='link')e.innerHTML=linkSvg(r);else if(r.kind==='ring'&&r.shape==='tick')e.innerHTML=tickHtml(r);if(r.kind==='paint')e.style.setProperty('--pc',r.color||'#ef4444');
     e.insertAdjacentHTML('beforeend','<b class="bd">'+r.step+'</b>'+(isSel&&!inMulti(r.id)?'<i class="rs"></i>':'')+(r.lock?'':'<button type="button" class="rx" title="Xóa đáp án" aria-label="Xóa đáp án">✕</button>'));
+    if(r.kind==='link'){ /* số thứ tự ở điểm đầu, nút ✕ ở điểm cuối của đường nối */
+      var lu=r.d==='up',lL=!r.fl,lsx=lL?0:100,lsy=lu?(lL?100:0):(lL?0:100),lbd=e.querySelector('.bd'),lrx=e.querySelector('.rx');
+      if(lbd){lbd.style.left=lsx+'%';lbd.style.top=lsy+'%';lbd.style.margin='-8px 0 0 -8px'}
+      if(lrx){lrx.style.right='auto';lrx.style.left=(100-lsx)+'%';lrx.style.top=(100-lsy)+'%';lrx.style.margin='-8px 0 0 -8px'}}
     if(S.editing===r.id&&!r.lock){var inp=document.createElement(r.kind==='fill'&&r.h>=36?'textarea':'input');inp.className='in';inp.value=r.text;inp.defaultValue=r.text;inp.setAttribute('aria-label','Đáp án');e.appendChild(inp);
       setTimeout(function(){inp.focus();inp.select()},0);bindInput(inp,r.id)}
     ov.appendChild(e)});
@@ -675,7 +680,7 @@ function union(list){var x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;list.forEach(function(r){
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function addRegion(kind,rect,label){pushH();
   if((kind==='fill'||kind==='ring')&&DSZ!=='s'&&rect.h<=SZH.s+1){var c0=rect.y+rect.h/2;rect.h=SZH[DSZ];rect.y=Math.max(0,Math.round(c0-rect.h/2))}
-  var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};if(rect.d)r.d=rect.d;if(kind==='link')r.ok=true;if(kind==='paint')r.color=S.color||'#ef4444';if(kind==='ring'&&S.shapeDef)r.shape=S.shapeDef;
+  var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};if(rect.d)r.d=rect.d;if(rect.fl)r.fl=true;if(kind==='link')r.ok=true;if(kind==='paint')r.color=S.color||'#ef4444';if(kind==='ring'&&S.shapeDef)r.shape=S.shapeDef;
   S.regions.push(r);S.sel={t:'r',id:r.id};S.editing=kind==='fill'?r.id:null;renderAll()}
 function addView(rect){pushH();var v={id:uid(),x:rect.x,y:rect.y,w:Math.max(60,rect.w),h:Math.max(40,rect.h)};
   S.views.push(v);S.sel={t:'v',id:v.id};renderAll()}
@@ -700,7 +705,7 @@ function finishDraw(e,a,b){
       var C=rectOf(el);addRegion('cover',{x:C.x-2,y:C.y-1,w:C.w+4,h:C.h+2},el.textContent.trim().slice(0,28))}
     else addRegion('cover',rect,'vùng che')}
   else if(t==='link'){if(tiny){toast('Kéo từ điểm đầu tới điểm cuối của đường nối');return}
-    addRegion('link',{x:rect.x,y:rect.y,w:Math.max(rect.w,4),h:Math.max(rect.h,4),d:((b.x-a.x)*(b.y-a.y)>=0)?'dn':'up'},'')}
+    addRegion('link',{x:rect.x,y:rect.y,w:Math.max(rect.w,4),h:Math.max(rect.h,4),d:((b.x-a.x)*(b.y-a.y)>=0)?'dn':'up',fl:b.x<a.x},'')}
   else if(t==='paint'){if(tiny){toast('Kéo khung quanh phần cần tô màu');return}addRegion('paint',rect,'')}
   else if(t==='hot'){addHot(tiny?{x:Math.max(0,a.x-70),y:Math.max(0,a.y-50),w:140,h:100}:rect)}
   else if(t==='view'){
