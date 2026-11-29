@@ -195,7 +195,13 @@ function Editor({
   const [box, setBox] = useState({ W: 640, H: 700 });
 
   const page = useMemo<PdfPage>(
-    () => data.pages[Math.min(pi, data.pages.length - 1)] ?? { n: 1, views: [], regions: [], media: [] },
+    () =>
+      data.pages[Math.min(pi, data.pages.length - 1)] ?? {
+        n: 1,
+        views: [],
+        regions: [],
+        media: [],
+      },
     [data.pages, pi],
   );
   const safePi = Math.min(pi, Math.max(0, data.pages.length - 1));
@@ -997,7 +1003,7 @@ function Editor({
                     />
                   </svg>
                 )}
-                {selBox && selItems.length > 0 && (
+                {selBox && selItems.length > 0 && !editing && (
                   <QuickBar
                     box={selBox}
                     items={selItems}
