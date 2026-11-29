@@ -4218,3 +4218,8 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - `m12-dieu-hanh-ngay` KB2a.2: **còn đỏ, lỗi ca kiểm theo ngày**. Ca tạo buổi ngày +1..+3 rồi tìm `week-item` ở lịch tuần hiện tại; chạy Chủ nhật thì cả ba buổi thuộc tuần sau. Ảnh chụp trang cho thấy "Buổi tới" 30/11 có nhãn "Dạy thay". Hướng sửa (chờ lệnh code): kiểm "Buổi tới", hoặc bấm "Tuần sau" khi cần.
 - Cộng sau chạy lại: **759 đạt, 1 đỏ, 3 bỏ qua**.
 - 29/11/2026 (phiên 54) `0.12.83` · test mức 3: chưa đạt (1 ca đỏ do ca kiểm phụ thuộc ngày chạy).
+
+## Đợt 0.12.84: sửa ca KB2a.2 phụ thuộc ngày chạy (phiên 54, 29/11/2026; lệnh "code sửa")
+
+- `e2e/m12-dieu-hanh-ngay.spec.ts` KB2a.2: kiểm người dạy thay ở "Buổi tới" (`today-session` có chữ "Dạy thay"), thay cho `week-item` của lịch tuần hiện tại. Không đổi mã app.
+- 29/11/2026 (phiên 54) `0.12.84` · sửa ca kiểm KB2a.2; chưa chạy test.

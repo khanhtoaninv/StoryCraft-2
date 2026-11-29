@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.13**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.83`. Mức 3 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 759 đạt / 1 đỏ (KB2a.2, ca kiểm hỏng khi chạy Chủ nhật) / 3 bỏ qua. Chrome thật; riêng ca QR cần Chromium của Playwright.
+- **Phiên bản app:** `0.12.84` (chỉ sửa ca KB2a.2, chưa chạy test). Mức 3 ở `0.12.83` (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 759 đạt / 1 đỏ (KB2a.2, ca kiểm hỏng khi chạy Chủ nhật) / 3 bỏ qua. Chrome thật; riêng ca QR cần Chromium của Playwright.
 - Course: `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.83`; chờ kiểm tay, duyệt.
 

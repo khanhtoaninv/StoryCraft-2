@@ -51,7 +51,8 @@ test('KB2a.2 trang giáo viên → Xếp dạy thay theo khoảng ngày → ngư
   await page.context().clearCookies();
   await loginPage(page, `hoa-${tag}@e2e.local`);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('week-item').first()).toBeVisible();
+  // Kiểm ở "Buổi tới" (14 ngày): lịch tuần hiện tại không có buổi nào khi ca chạy vào Chủ nhật.
+  await expect(page.getByTestId('today-session')).toContainText('Dạy thay');
 });
 
 test('KB2b.1 lịch tuần lọc theo giáo viên', async ({ page }) => {
