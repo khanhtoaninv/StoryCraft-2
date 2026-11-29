@@ -15,7 +15,7 @@ Ngày 29/11/2026. Nguồn: yêu cầu của người dùng ("gom nhóm bằng fo
 | Phạm vi | Thư mục có ở **Của tôi** (mọi tài khoản có Thư viện) và **Hệ thống** (Học vụ, Admin quản). **Chung** vẫn phẳng, lọc bằng chip, tag, tác giả | Không đụng luồng công khai, trình duyệt; mỗi tab đã có chủ rõ |
 | Riêng tư | Thư mục **không chia sẻ**: người khác không thấy cấu trúc. Mục công khai vẫn hiện ở Chung bình thường | Đơn giản, không lộ cách sắp xếp riêng |
 | Lồng nhau | Tối đa **3 cấp** (gốc › A › B › C) | Đủ cho Khối › Unit › Kỹ năng, không rối |
-| Số lượng | ≤ 200 thư mục mỗi tài khoản (mỗi tab); tên ≤ 60 ký tự, không trùng tên cùng cấp | Chặn lạm dụng |
+| Số lượng | ≤ 200 thư mục mỗi tài khoản (mỗi tab); ≤ 1.000 mục mỗi thư mục; tên ≤ 60 ký tự, không trùng tên cùng cấp | Chặn lạm dụng (Kahoot cũng đặt giới hạn rõ) |
 | Một mục | Nằm một thư mục. Mục con của Set **không** đặt riêng: cả Set theo mục cha | Giữ đúng §11.6 (set cùng chủ, cùng nơi) |
 | Tên gọi | "Thư mục" (nút "Thư mục mới") | Quen thuộc; "Set" đã dùng cho bộ có con |
 | Xóa thư mục | Hỏi xác nhận (§8.8) nêu số mục và thư mục con. **Mục và thư mục con dời lên một cấp, không bị xóa.** Muốn xóa mục thì chọn mục | An toàn, không mất dữ liệu hàng loạt |
@@ -64,5 +64,6 @@ Ngày 29/11/2026. Nguồn: yêu cầu của người dùng ("gom nhóm bằng fo
 4. Chấp nhận thứ tự: đợt 1 máy chủ trước, giao diện sau; tab Hệ thống và bộ chọn ở đợt 4?
 
 ## 8. Để sau (chưa làm)
+- **Thư mục chung của tổ chức** (kiểu Kahoot "Organization's folders", Quizizz "Share collection" quyền xem / sửa): Hệ thống do Học vụ quản đã đóng vai này; mở rộng cho bộ môn là việc sau.
 - **Bộ sưu tập công khai** ở Chung (thư mục chia sẻ chỉ xem) nếu giáo viên cần chia cả nhóm.
 - Sắp xếp thư mục bằng kéo; màu thư mục; thư mục thông minh theo tag.
