@@ -28,8 +28,8 @@ test('tạo thư mục, chuyển mục bằng menu, mở thư mục, đường d
   // Tạo thư mục từ "+ Tạo mới".
   await page.getByTestId('lib-create').click();
   await page.getByTestId('lib-create-folder').click();
-  await page.getByRole('dialog').getByRole('textbox').fill(`Unit ${tag}`);
-  await page.getByRole('dialog').getByRole('button', { name: 'Tạo' }).click();
+  await page.getByRole('alertdialog').getByRole('textbox').fill(`Unit ${tag}`);
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo' }).click();
   const folder = page.getByTestId('lib-folder').filter({ hasText: `Unit ${tag}` });
   await expect(folder).toBeVisible();
   await expect(folder).toContainText('0 mục');
@@ -54,8 +54,8 @@ test('tạo thư mục, chuyển mục bằng menu, mở thư mục, đường d
   // Xóa thư mục: có hộp xác nhận, bài A về gốc, không bị xóa.
   await folder.getByTestId('lib-folder-more').click();
   await page.getByTestId('folder-act-delete').click();
-  await expect(page.getByRole('dialog')).toContainText('không bị xóa');
-  await page.getByRole('dialog').getByRole('button', { name: 'Xóa thư mục' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('không bị xóa');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa thư mục' }).click();
   await expect(page.getByTestId('lib-folder')).toHaveCount(0);
   await expect(card(page, a.id)).toBeVisible();
   expect(((await gv.get('/lib/folders?scope=mine')) as any[]).length).toBe(0);
