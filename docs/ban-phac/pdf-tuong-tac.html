@@ -115,6 +115,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .mb.hot .rs{pointer-events:auto}
 .mph{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pgrid{display:grid;gap:14px}
+.ptab{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--alt);position:sticky;top:0;z-index:2}
+.ptab button{flex:1;min-width:0;border:0;background:transparent;color:var(--muted);font:500 12.5px/1 var(--font);padding:8px 6px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ptab button:hover{color:var(--text)}
+.ptab button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ptab button b{font-weight:500;color:var(--muted);margin-left:3px;font-size:11.5px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sech .hr{display:flex;align-items:center;gap:6px}
 .drop{display:flex;align-items:center;justify-content:center;height:44px;margin-top:6px;border:1.5px dashed #d4d4d8;border-radius:10px;background:var(--alt);cursor:pointer;color:var(--text);font-size:13px}
 .drop:hover{border-color:var(--accent)}
 .thumb{margin-top:8px;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#fff}
@@ -270,6 +277,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     </section>
     <aside class="panel block">
     <div class="pgrid" id="pmain">
+      <div class="ptab" id="ptab" role="tablist" aria-label="Nhóm panel"></div>
+      <div class="pgrid" id="sec-r">
       <div id="psel" hidden></div>
       <div class="try"><b>Thử nhanh</b>
         <ol>
@@ -281,11 +290,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <div><h4><span>Các bước dạy (đáp án)</span><span class="hr"><span id="nsteps"></span><i class="tgs" data-grp="r"></i></span></h4>
         <div class="row2" style="margin-top:6px"><button class="btn sm alt" id="auto" type="button">Sắp lại theo vị trí</button></div>
         <ol class="steps" id="steps"></ol></div>
-      <div><h4><span>Vùng nhìn</span><span class="hr"><span id="nviews"></span><i class="tgs" data-grp="v"></i></span></h4><ul class="vlist" id="vlist"></ul></div>
+      </div>
+      <div class="pgrid" id="sec-v">
+      <div><h4><span>Vùng nhìn</span><span class="hr"><span id="nviews"></span><i class="tgs" data-grp="v"></i></span></h4><ul class="vlist" id="vlist"></ul>
+        <p class="muted" style="margin:6px 0 0;font-size:12px">Ổ khóa góc phải trên: khóa hết vùng nhìn cho khỏi kéo nhầm (vùng chỉ còn đường viền). Lúc dạy vẫn dùng bình thường.</p></div>
+      </div>
+      <div class="pgrid" id="sec-m">
       <div><h4><span>Audio, Video, Ảnh</span><span class="hr"><span id="nmedia"></span><i class="tgs" data-grp="m"></i></span></h4>
         <div class="row2" style="margin-top:6px"><button class="btn sm alt" id="addA" type="button">+ Audio</button><button class="btn sm alt" id="addV" type="button">+ Video</button><button class="btn sm alt" id="addH" type="button">+ Ảnh</button></div>
         <ul class="vlist" id="mlist"></ul>
         <p class="muted" style="margin:6px 0 0;font-size:12px">Bấm một mục để mở panel riêng (tải lên, script). Ổ khóa: không kéo nhầm được; con mắt: ẩn khi soạn (lúc dạy vẫn hiện). Kéo nút trên trang để đặt chỗ; đặt trong vùng nhìn muốn chiếu, vì lúc chiếu vùng nhìn phần ngoài bị cắt.</p></div>
+      </div>
     </div>
     <div class="pgrid" id="pmedia" hidden></div>
     </aside>
@@ -363,7 +378,7 @@ var PAGE2=''
 +'<div class="sec"><h3>C. Think and write.</h3><p>Where would you take photos in your city? Why?</p><div class="ln"></div><div class="ln"></div>'
 +'<div class="model" data-seed="p7">Sample answer: I would take photos at the old bridge because it is beautiful at sunset.</div></div>';
 var PAGES=[PAGE1,PAGE2];
-var S={pages:[],pi:0,regions:[],views:[],tool:'sel',sel:null,editing:null,hist:[],nid:1,snap:true,guides:[]};
+var S={pages:[],pi:0,regions:[],views:[],tab:"r",tool:'sel',sel:null,editing:null,hist:[],nid:1,snap:true,guides:[]};
 var pg=$('#pg'),ov=$('#ov'),pv=$('#pv');
 function uid(){return 'x'+(S.nid++)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -504,10 +519,16 @@ function quick(it){
   m.style.top=(it.y>46?it.y-42:it.y+it.h+10)+'px';
   return m}
 function chipText(r){return r.kind==='fill'?(r.text||'… (chưa có đáp án)'):(r.kind==='cover'?'Che: '+(r.label||'vùng'):'Khoanh: '+(r.label||'vùng'))}
+var TABS=[['v','Vùng chọn'],['r','Đáp án'],['m','Media']],lastSelKey='';
+function renderTabs(){var n={v:S.views.length,r:groups().length,m:pageMedia().length};
+  $('#ptab').innerHTML=TABS.map(function(x){return'<button type="button" role="tab" data-tab="'+x[0]+'" aria-selected="'+(S.tab===x[0])+'" class="'+(S.tab===x[0]?'on':'')+'">'+x[1]+'<b>'+n[x[0]]+'</b></button>'}).join('');
+  TABS.forEach(function(x){$('#sec-'+x[0]).hidden=S.tab!==x[0]})}
+$('#ptab').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;lastSelKey=S.sel?S.sel.t+S.sel.id:'';renderPanel()});
 function renderPanel(){
+  var sk=S.sel?S.sel.t+S.sel.id:'';if(sk!==lastSelKey){lastSelKey=sk;if(S.sel)S.tab=S.sel.t==='v'?'v':S.sel.t==='m'?'m':'r'}
   var sm=selMedia();$('#pmain').hidden=!!sm;$('#pmedia').hidden=!sm;
   if(sm){renderMediaPanel(sm);$('#undo').disabled=!S.hist.length;return}
-  renderSteps();renderSel();renderVlist();renderMediaList();renderGrp();
+  renderTabs();renderSteps();renderSel();renderVlist();renderMediaList();renderGrp();
   $('#undo').disabled=!S.hist.length}
 var TI={lock:'<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>',
   unlock:'<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 014.7-1.2"/></svg>',
@@ -980,7 +1001,7 @@ function renderMediaList(){var ml=pageMedia();$('#nmedia').textContent=ml.length
   $('#mlist').innerHTML=ml.length?ml.map(function(m){return'<li data-id="'+m.id+'" class="'+(S.sel&&S.sel.t==='m'&&S.sel.id===m.id?'sel ':'')+(m.hide?'off':'')+'"><span>'+mName(m)+(m.kind==='hot'?(m.name?' · '+esc(m.name):''):((m.lines||[]).length?' · có script':''))+'</span>'+tgs([m])+'<button type="button" class="x" title="Xóa" aria-label="Xóa">✕</button></li>'}).join(''):'<li class="empty">Chưa có Audio, Video hay Ảnh.</li>'}
 function renderMediaPanel(m){var k=m.kind,title=k==='audio'?'Audio':k==='video'?'Video':'Ảnh';
   var last=k==='hot'?(m.name||'Ảnh mẫu'):(m.file||'Chưa có tệp');
-  var h='<nav class="crumb" aria-label="Đường dẫn"><button type="button" class="cb" data-pa="back">Trang '+(S.pi+1)+'</button><i>›</i><button type="button" class="cb" data-pa="back">'+title+'</button><i>›</i><b title="'+esc(last)+'">'+esc(last)+'</b>'+tgs([m])+'</nav>';
+  var h='<nav class="crumb" aria-label="Đường dẫn"><button type="button" class="cb" data-pa="back">Media</button><i>›</i><button type="button" class="cb" data-pa="back">'+title+'</button><i>›</i><b title="'+esc(last)+'">'+esc(last)+'</b>'+tgs([m])+'</nav>';
   var dis=m.lock?' disabled':'';
   if(k==='hot'){
     h+='<div class="cmp"><label class="drop sm"><input type="file" accept="image/*" data-pf="img" hidden><span>Tải ảnh lên</span></label><span class="fi">'+esc(m.name||'Chưa tải, đang dùng ảnh mẫu')+'</span></div>'
