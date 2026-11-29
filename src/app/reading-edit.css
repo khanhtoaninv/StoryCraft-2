@@ -1109,3 +1109,8 @@
     max-height: 70vh;
   }
 }
+.rd-quick__btn:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

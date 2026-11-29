@@ -328,15 +328,14 @@ export function runReading(
   narrow: boolean,
 ): { state: ReadingState; resetQuiz?: string } {
   if (id.startsWith('see:')) {
-    // Bấm "Evidence": bật thì tô dẫn chứng (Lần lượt thì sang trang bài đọc), bấm lại thì tắt.
+    // Bấm "Evidence": mỗi lúc chỉ một câu được tô; bấm lại thì tắt; "see:" (rỗng) tắt hết (đổi câu).
     const q = id.slice(4);
-    if (s.proof.includes(q))
-      return { state: { ...s, proof: s.proof.filter((x) => x !== q), see: null } };
+    if (!q || s.proof.includes(q)) return { state: { ...s, proof: [], see: null } };
     return {
       state: {
         ...s,
         page: s.split ? s.page : 0,
-        proof: [...s.proof, q],
+        proof: [q],
         see: { q, n: (s.see?.n ?? 0) + 1 },
       },
     };

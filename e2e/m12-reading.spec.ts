@@ -37,8 +37,15 @@ test('hai nguồn tư liệu, ảnh minh họa, phóng to khi dạy', async ({ p
   await expect(page.getByTestId('edit-save')).toBeDisabled();
   await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('reading-figure')).toContainText('A herb');
-  await page.getByTestId('reading-figure').getByRole('button').click();
+  // Icon nhỏ ở góc ảnh mở toàn màn hình; thu phóng, kéo tâm; Space không chuyển slide.
+  await page.getByTestId('reading-figure-full').click();
   await expect(page.getByTestId('reading-zoomed')).toBeVisible();
+  const img = page.getByTestId('reading-zoomed-img');
+  await expect(img).toHaveAttribute('data-k', '1.00');
+  await page.getByTestId('reading-zoomed-in').click();
+  await expect(img).toHaveAttribute('data-k', '1.50');
+  await page.getByTestId('reading-zoomed-reset').click();
+  await expect(img).toHaveAttribute('data-k', '1.00');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('reading-zoomed')).toHaveCount(0);
 });
@@ -103,6 +110,14 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await expect(page.getByTestId('reading-mask')).toHaveCount(0);
   await page.getByTestId('reading-word').click();
   await expect(page.getByTestId('reading-card')).toContainText('Plants used in food.');
+  // Ảnh từ mới (nếu có) cũng có icon toàn màn hình; Esc đóng ảnh trước khung.
+  if (await page.getByTestId('reading-card-full').count()) {
+    await page.getByTestId('reading-card-full').click();
+    await expect(page.getByTestId('reading-zoomed')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('reading-zoomed')).toHaveCount(0);
+    await expect(page.getByTestId('reading-card')).toBeVisible();
+  }
   // Khung từ mới có nền tối phủ khung, bấm nền thì đóng; có loa trước từ và trước giải thích.
   await expect(page.getByTestId('reading-say-word')).toBeVisible();
   await expect(page.getByTestId('reading-say-explain')).toBeVisible();
@@ -213,6 +228,9 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
 
   const frame = page.getByTestId('reading-picture-frame');
   await frame.click();
+  await page.getByTestId('reading-picture-size-S').click();
+  await page.getByTestId('reading-picture-fit').click();
+  expect(await widthOfPicture(page)).toBe(100);
   await page.getByTestId('reading-picture-size-S').click();
   expect(await widthOfPicture(page)).toBe(40);
   await page.getByTestId('reading-picture-ratio').click();

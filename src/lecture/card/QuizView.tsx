@@ -1519,6 +1519,15 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
 
   /** Quiz trong khung tương tác (SPEC §11.7): số câu dạng Q1, Q2…; "Làm lại" nằm ở menu khung. */
   const inFrame = !!env.obj.config?.inFrame;
+  // Chuyển sang câu khác thì tắt Evidence (mỗi lúc chỉ một câu được tô).
+  const proofOn = ((env.obj.config?.proofOn as string[] | undefined) ?? []).length > 0;
+  const lastAt = useRef(at);
+  useEffect(() => {
+    if (lastAt.current === at) return;
+    lastAt.current = at;
+    if (inFrame && proofOn) ctx.frameRun?.('see:');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
   const block = ({ q, i }: { q: Question; i: number }) => {
     const qs = run.qs[q.id];
     return (

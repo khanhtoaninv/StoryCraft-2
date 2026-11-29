@@ -1,6 +1,15 @@
 // Bài đọc Reading khi dạy (SPEC §11.7): tô cả câu đang đọc và tự cuộn, bấm câu thì phát từ đó, từ ẩn che, từ mới
 // mở khung ở góc phải, tô câu dẫn chứng, ảnh minh họa (bấm để phóng to), Nguồn ở cuối bài.
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { sentenceAt } from '../core/readingKit';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
@@ -54,6 +63,18 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const [zoomed, setZoomed] = useState<{ src: string; caption?: string; host: Element } | null>(
     null,
   );
+  /** Icon nhỏ "toàn màn hình" ở góc ảnh. */
+  const fullStyle: CSSProperties = {
+    top: 8 * u,
+    right: 8 * u,
+    width: 44 * u,
+    height: 44 * u,
+    padding: 10 * u,
+    border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
+    background: colorOf(theme, 'card'),
+    color: colorOf(theme, 'ink'),
+    borderRadius: 999,
+  };
   /** Ảnh đứng sau `n` đoạn. */
   const pictures = (n: number) =>
     doc.images
@@ -68,20 +89,24 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
             margin: `0 auto ${theme.tokens.space.sm * u}px`,
           }}
         >
-          <button
-            type="button"
-            className="lt-reading__zoom"
-            aria-label={`Phóng to ảnh${p.caption ? `: ${p.caption}` : ''}`}
-            onClick={(e) => {
-              const host = e.currentTarget.closest('.lt-frame');
-              if (host) setZoomed({ src: p.src, caption: p.caption, host });
-            }}
-            // Phím cách không chuyển trang.
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()}
-          >
+          <div className="lt-reading__pic">
             {/* Khung chừa sẵn chỗ đúng tỷ lệ để tự cuộn không giật. */}
             <ReadingFigure picture={p} src={p.src} alt={p.caption ?? ''} theme={theme} scale={u} />
-          </button>
+            <button
+              type="button"
+              className="lt-btn lt-reading__full"
+              aria-label={`Xem ảnh toàn màn hình${p.caption ? `: ${p.caption}` : ''}`}
+              title="Xem toàn màn hình"
+              data-testid="reading-figure-full"
+              onClick={(e) => {
+                const host = e.currentTarget.closest('.lt-frame');
+                if (host) setZoomed({ src: p.src, caption: p.caption, host });
+              }}
+              style={fullStyle}
+            >
+              <LectureIcon name="expand" />
+            </button>
+          </div>
           {p.caption && (
             <figcaption style={{ fontSize: size('aux'), color: colorOf(theme, 'muted') }}>
               {p.caption}
@@ -116,6 +141,35 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const pause = () => {
     hold.current = Date.now() + SCROLL_HOLD_MS;
   };
+  // Phím cách: tạm dừng / phát tiếp audio bài đọc (không khi đang gõ, đang ở nút, hay có ảnh / khung từ mới mở).
+  const space = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    space.current = () => {
+      if (!track) return false;
+      // Đang xem ảnh / khung từ mới: phím cách không làm gì (cũng không chuyển slide).
+      if (open || zoomed) return true;
+      if (st && !st.paused) track.pause();
+      else track.play();
+      return true;
+    };
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (
+        t &&
+        (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(t.tagName))
+      )
+        return;
+      if (!space.current()) return;
+      e.preventDefault();
+      // Không chuyển slide.
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, []);
 
   /** Tô từng chữ đang đọc: `k` là chữ đang đọc, `n` đếm chữ đã đi qua, `in` đang ở giữa một chữ. */
   type Spoken = { k: number; n: number; in: boolean };
@@ -368,6 +422,11 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
             ctx={ctx}
             playing={!!st && !st.paused}
             onSpeak={() => track?.pause()}
+            onFull={() =>
+              open.word.image &&
+              setZoomed({ src: open.word.image, caption: open.word.word, host: open.host })
+            }
+            fullStyle={fullStyle}
             onClose={() => setOpen(null)}
           />,
           open.host,
@@ -378,7 +437,13 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   );
 }
 
-/** Ảnh minh họa phóng to: đóng bằng ✕, Esc hoặc bấm nền; âm không dừng. */
+/** Cỡ phóng tối đa của ảnh toàn màn hình. */
+const VIEW_MAX = 8;
+
+/**
+ * Ảnh xem toàn màn hình: thu phóng bằng con lăn hoặc nút +/−, kéo để dời tâm khi đã phóng; đóng bằng ✕, Esc hoặc
+ * bấm nền; âm không dừng.
+ */
 function Zoomed({
   src,
   caption,
@@ -397,6 +462,14 @@ function Zoomed({
   useEffect(() => {
     close.current = onClose;
   });
+  const box = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ k: 1, x: 0, y: 0 });
+  const zoomBy = (f: number) =>
+    setView((v) => {
+      const k = Math.min(VIEW_MAX, Math.max(1, v.k * f));
+      // Về 1 thì ảnh về giữa khung.
+      return k === 1 ? { k, x: 0, y: 0 } : { ...v, k };
+    });
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -406,8 +479,49 @@ function Zoomed({
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   }, []);
+  // Con lăn phóng / thu (không cuộn bài bên dưới).
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, []);
+  const drag = (e: PointerEvent<HTMLImageElement>) => {
+    if (view.k <= 1) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const start = { x: e.clientX, y: e.clientY, v: view };
+    // Toạ độ chuột là px màn hình; khung dạy có thể co dãn.
+    const host = box.current;
+    const f = host && host.offsetWidth ? host.getBoundingClientRect().width / host.offsetWidth : 1;
+    const move = (ev: globalThis.PointerEvent) =>
+      setView({
+        ...start.v,
+        x: start.v.x + (ev.clientX - start.x) / f,
+        y: start.v.y + (ev.clientY - start.y) / f,
+      });
+    const up = () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+  };
+  const pill = {
+    border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
+    background: colorOf(theme, 'card'),
+    color: colorOf(theme, 'ink'),
+    borderRadius: 999,
+  };
+  const round = { ...pill, width: 64 * u, height: 64 * u, padding: 16 * u };
   return (
     <div
+      ref={box}
       className="lt-reading__zoomed"
       role="dialog"
       aria-label={caption ?? 'Ảnh minh họa'}
@@ -419,7 +533,19 @@ function Zoomed({
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <img src={src} alt={caption ?? ''} />
+      <img
+        src={src}
+        alt={caption ?? ''}
+        data-testid="reading-zoomed-img"
+        data-k={view.k.toFixed(2)}
+        draggable={false}
+        onPointerDown={drag}
+        style={{
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`,
+          cursor: view.k > 1 ? 'grab' : 'default',
+          touchAction: 'none',
+        }}
+      />
       {caption && (
         <p
           style={{
@@ -435,6 +561,48 @@ function Zoomed({
           {caption}
         </p>
       )}
+      <div className="lt-reading__zoombar" style={{ gap: 12 * u, bottom: 24 * u }}>
+        <button
+          type="button"
+          className="lt-btn"
+          aria-label="Thu nhỏ"
+          title="Thu nhỏ"
+          data-testid="reading-zoomed-out"
+          disabled={view.k <= 1}
+          onClick={() => zoomBy(1 / 1.5)}
+          style={round}
+        >
+          <LectureIcon name="zoomOut" />
+        </button>
+        <button
+          type="button"
+          className="lt-btn"
+          aria-label="Vừa khung"
+          title="Về cỡ vừa khung"
+          data-testid="reading-zoomed-reset"
+          onClick={() => setView({ k: 1, x: 0, y: 0 })}
+          style={{
+            ...pill,
+            height: 64 * u,
+            padding: `0 ${22 * u}px`,
+            fontSize: roleSize(type, 'aux', 1) * u,
+          }}
+        >
+          {Math.round(view.k * 100)} %
+        </button>
+        <button
+          type="button"
+          className="lt-btn"
+          aria-label="Phóng to"
+          title="Phóng to"
+          data-testid="reading-zoomed-in"
+          disabled={view.k >= VIEW_MAX}
+          onClick={() => zoomBy(1.5)}
+          style={round}
+        >
+          <LectureIcon name="zoomIn" />
+        </button>
+      </div>
       <button
         type="button"
         className="lt-btn lt-reading__close"
@@ -443,17 +611,7 @@ function Zoomed({
         autoFocus
         data-testid="reading-zoomed-close"
         onClick={onClose}
-        style={{
-          border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
-          background: colorOf(theme, 'card'),
-          color: colorOf(theme, 'ink'),
-          borderRadius: 999,
-          top: 24 * u,
-          right: 24 * u,
-          width: 64 * u,
-          height: 64 * u,
-          padding: 16 * u,
-        }}
+        style={{ ...round, top: 24 * u, right: 24 * u }}
       >
         <LectureIcon name="close" />
       </button>
@@ -468,6 +626,8 @@ function WordCard({
   ctx,
   playing,
   onSpeak,
+  onFull,
+  fullStyle,
   onClose,
 }: {
   word: ReadingWord;
@@ -476,6 +636,9 @@ function WordCard({
   /** Bài đang phát: âm của khung dừng. */
   playing: boolean;
   onSpeak: () => void;
+  /** Mở ảnh từ mới toàn màn hình. */
+  onFull: () => void;
+  fullStyle: CSSProperties;
   onClose: () => void;
 }) {
   const theme = ctx.course.theme;
@@ -509,6 +672,9 @@ function WordCard({
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // Đang xem ảnh toàn màn hình thì Esc đóng ảnh trước.
+      if (box.current?.closest('.lt-frame')?.querySelector('[data-testid="reading-zoomed"]'))
+        return;
       // Esc đóng khung này trước, không lùi tiếp.
       e.stopPropagation();
       close.current();
@@ -600,12 +766,25 @@ function WordCard({
         </button>
         {word.image && (
           // Ảnh 4:3 sát mép trên, trái, phải của khung (khung cắt góc theo bo).
-          <img
-            src={word.image}
-            alt=""
-            data-testid="reading-card-image"
-            style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
-          />
+          <div className="lt-reading__pic">
+            <img
+              src={word.image}
+              alt=""
+              data-testid="reading-card-image"
+              style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
+            />
+            <button
+              type="button"
+              className="lt-btn lt-reading__full"
+              aria-label="Xem ảnh toàn màn hình"
+              title="Xem toàn màn hình"
+              data-testid="reading-card-full"
+              onClick={onFull}
+              style={fullStyle}
+            >
+              <LectureIcon name="expand" />
+            </button>
+          </div>
         )}
         <div className="lt-reading__text" style={{ gap: 14 * u, padding: 28 * u }}>
           <div className="lt-reading__row" style={{ gap: 14 * u }}>

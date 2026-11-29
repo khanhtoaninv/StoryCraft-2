@@ -272,6 +272,13 @@ describe('khung dạy', () => {
     // Chung màn: không đổi trang.
     const side = runReading(layer, { ...base, split: true, page: 0 }, 'see:q1', false);
     expect(side.state).toMatchObject({ page: 0, proof: ['q1'] });
+    // Mỗi lúc chỉ một câu: bật câu khác thay câu cũ; "see:" (rỗng, khi đổi câu) tắt hết.
+    const other = runReading(layer, seen.state, 'see:q2', false);
+    expect(other.state.proof).toEqual(['q2']);
+    expect(runReading(layer, seen.state, 'see:', false).state).toMatchObject({
+      proof: [],
+      see: null,
+    });
     // Làm lại bỏ hết Evidence.
     expect(runReading(layer, side.state, 'retry', false).state.proof).toEqual([]);
   });

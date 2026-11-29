@@ -14,6 +14,7 @@ import { CENTER_CROP, CROP_ZOOM_MAX, imageFraming, type ImageCrop } from '../cor
 import {
   CAPTION_MAX,
   HANDLES,
+  PICTURE_MAX_WIDTH,
   PICTURE_PRESETS,
   PICTURE_RATIOS,
   ratioName,
@@ -23,6 +24,7 @@ import {
 } from '../core/readingKit';
 import { figureColumn, ReadingFigure } from '../lecture/ReadingFigure';
 import { DEFAULT_THEME } from '../lecture/theme';
+import { Icon } from '../ui/Icon';
 import { useCropFrame } from './cropFrame';
 import { dropSlot, type DropSlot } from './readingDom';
 
@@ -372,6 +374,18 @@ export function ReadingPictureEdit({
                 {s.name}
               </button>
             ))}
+            <span className="rd-quick__line" />
+            <button
+              type="button"
+              className="rd-quick__btn"
+              aria-pressed={shown.width === PICTURE_MAX_WIDTH}
+              aria-label="Vừa bề ngang bài đọc"
+              title="Vừa bề ngang bài đọc (rộng 100 % cột chữ)"
+              data-testid="reading-picture-fit"
+              onClick={() => actions.patch(id, { width: PICTURE_MAX_WIDTH }, true)}
+            >
+              <Icon name="fitWidth" />
+            </button>
           </div>
         )}
       </div>

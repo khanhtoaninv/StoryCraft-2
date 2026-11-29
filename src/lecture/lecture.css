@@ -2228,13 +2228,27 @@ div.lt-lesson__title {
 .lt-reading__figure {
   text-align: center;
 }
-.lt-reading__zoom {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
+.lt-reading__pic {
+  position: relative;
+}
+.lt-reading__full {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+}
+.lt-reading__full:hover,
+.lt-reading__full:focus-visible {
+  opacity: 1;
+}
+.lt-reading__zoombar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
 }
 .lt-reading__zoomed {
   position: absolute;
@@ -2244,6 +2258,9 @@ div.lt-lesson__title {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+.lt-reading__zoomed {
+  overflow: hidden;
 }
 .lt-reading__zoomed img {
   min-height: 0;
