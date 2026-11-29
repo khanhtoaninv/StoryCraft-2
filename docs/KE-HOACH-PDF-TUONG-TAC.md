@@ -1,6 +1,6 @@
 # Kế hoạch triển khai: PDF tương tác (mốc 12; chưa có trong SPEC)
 
-Lập 29/11/2026 từ bản `0.12.88` (nhánh `claude/html-resource-deployment-c9b537`). **Chờ duyệt, chưa code.** Bản phác chuẩn: `docs/ban-phac/pdf-tuong-tac.html` (artifact `https://claude.ai/artifact/AUMXHau89kQw3Xkp4KCQvV`, riêng tư, bản 33). Điều đã chốt khi thảo luận: `LICH-SU.md` mục "Thảo luận: PDF tương tác". Quy tắc "Bám bản phác" (`CLAUDE.md`) áp dụng: code đúng bố cục, vị trí, nhãn, điều khiển; chụp từng màn đối chiếu.
+Lập 29/11/2026 từ bản `0.12.88` (nhánh `claude/html-resource-deployment-c9b537`). **Đã duyệt 29/11/2026 ("Duyệt theo đề xuất", cả 6 điểm mục 7); chưa code. Việc kế: duyệt đề nghị sửa đặc tả (`LICH-SU.md`), rồi lệnh "code" cho đợt 0.** Bản phác chuẩn: `docs/ban-phac/pdf-tuong-tac.html` (artifact `https://claude.ai/artifact/AUMXHau89kQw3Xkp4KCQvV`, riêng tư, bản 33). Điều đã chốt khi thảo luận: `LICH-SU.md` mục "Thảo luận: PDF tương tác". Quy tắc "Bám bản phác" (`CLAUDE.md`) áp dụng: code đúng bố cục, vị trí, nhãn, điều khiển; chụp từng màn đối chiếu.
 
 **Mục tiêu:** mọi thứ đã vẽ trong bản phác chạy được trong app, trên PDF thật, bằng giao diện Soft Mono của app. Không thêm, không bỏ (danh sách đầy đủ ở Phụ lục A, dùng làm tiêu chí nghiệm thu).
 

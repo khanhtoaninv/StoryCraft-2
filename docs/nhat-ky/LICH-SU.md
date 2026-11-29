@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đề nghị sửa đặc tả: PDF tương tác (29/11/2026; người dùng "Duyệt theo đề xuất" kế hoạch; CHỜ DUYỆT bản đề nghị này; chưa vào `SPEC.md`, chưa code)
+Kế hoạch đã duyệt: `docs/KE-HOACH-PDF-TUONG-TAC.md` (cả 6 điểm mục 7 theo đề xuất). Bản phác: `https://claude.ai/artifact/AUMXHau89kQw3Xkp4KCQvV` (đặc tả thắng khi lệch). Đề nghị thêm mục "PDF (bản 3.14)" vào §11.7 sau Video, gồm:
+1. **Cơ chế:** PDF là loại có khung tương tác như Audio, Video, Reading; loại vẫn là PDF; phần tương tác lưu ở `interactive` của mục (dạng JSON ở mục 2.2 của kế hoạch), quyền, chia sẻ, kiểm duyệt theo "Cơ chế chung". Tọa độ theo tỷ lệ trang.
+2. **Lệch §11.7 "course tạm":** màn Dạy PDF là thành phần riêng (như HtmlPlay §16c), không đổi schema course, `formatVersion` giữ 12. Dùng lại khung nổi, script, thanh phát; theme theo token app ở chế độ tối.
+3. **Lệch §8.8:** nút ✕ trên ô đáp án xóa ngay kèm thông báo Hoàn tác; "Xóa hết ở trang này" vẫn hỏi xác nhận.
+4. **Màn sửa:** một nút "Lưu", Hoàn tác / Làm lại (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), "Dạy ▶" mở từ trang đang soạn; tám công cụ, chọn nhiều, Quick menu, panel bốn nhóm (Đáp án, Vùng chọn, Media, Trang); khóa / ẩn từng mục; ô mặc định cỡ S, Đánh dấu và Nối mặc định là đúng.
+5. **Tìm chỗ trống:** nhận chuỗi từ 3 gạch dưới liền nhau và `....` từ chữ thật của PDF; loại dòng Name / Date / Parent / Score ở đầu trang chỉ khi trang có tiêu đề "DAILY WORKSHEET", loại "Score ___ / N", loại chữ gạch dưới trong bài đọc; ô trắng đè lên tranh phải kéo tay.
+6. **Màn Dạy:** luôn mở bằng toàn trang, trang đứng yên (không kéo, không cuộn phóng); chỉ nút Phóng mới phóng vùng nhìn, cố định, ✕ hoặc Esc thoát; Trang đơn / Trang đôi (D); bỏ qua trang; bước hiện bằng Space, lùi bằng Backspace, bấm đáp án hiện / ẩn; bút tạm (P, X); Audio, Video, Ảnh trên phiếu theo §10.4.
+7. **PDF chưa có phần tương tác:** "Dạy" mở màn Dạy (chỉ trang), "Xem" vẫn mở thẻ mới.
+8. **Để sau:** OCR cho PDF ảnh (miễn phí, trong trình duyệt, chỉ là gợi ý "chưa kiểm", sửa được), học sinh làm và nộp, xuất PDF có / không đáp án, sự kiện lớp và công cụ §10.3 trong màn Dạy PDF.
+9. **Phụ thuộc mới:** `pdfjs-dist`, nạp lười.
+
 ## Thảo luận: PDF tương tác, phiếu bài tập chiếu lớp (29/11/2026; người dùng "đồng ý"; chưa code, chưa sửa SPEC)
 Chốt hướng. PDF xuất từ file (có lớp chữ), dùng chiếu lớp (giáo viên hiện đáp án), độ bao phủ dạng bài cao nhất.
 - **Một cơ chế "vùng" đặt theo tỷ lệ trang** (không phụ thuộc cỡ màn hình), mỗi trang PDF là ảnh nền. Ba loại: **Điền** (đáp án đã gõ hiện đúng chỗ trống, cỡ chữ khớp), **Khoanh** (viền / nền màu quanh đáp án đúng: chọn A/B/C, đúng/sai, gạch chân, nối hai đầu), **Che** (khung phủ che sẵn, mở ra khi bấm).
