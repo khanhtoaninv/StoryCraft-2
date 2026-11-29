@@ -4233,3 +4233,9 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Đợt dùng thử: chưa so được rev (kết quả đọc của connector không có số rev), chưa đọc `Y-KIEN-DUNG-THU.md`. Khi mở phiên, trợ lý gửi nhầm một lệnh ghi tới doc dùng thử; connector từ chối, doc không đổi.
 - Ghi thêm cách chạy lại ca đỏ và ca QR vào `docs/CHUP-CHAM-LAI-UI.md`.
 - 29/11/2026 (phiên 54) đóng phiên ở `0.12.84`.
+
+## Đợt 0.12.85: `demo -- tong` nạp đúng bước 5 (29/11/2026; lệnh "code")
+
+- Lỗi: `server/scripts/demo.mjs` lấy số bước (6) làm "tổng" nên nạp bước diễn tập (trường trống). Sửa: `tong` nạp bước 5, khớp `docs/DEMO.md` và nút "Nạp dữ liệu Demo tổng". Không đổi mã app, máy chủ.
+- **Tự quyết:** không có. **Đề nghị sửa đặc tả:** không có.
+- 29/11/2026 `0.12.85` · sửa lệnh `demo -- tong`; chưa chạy test.

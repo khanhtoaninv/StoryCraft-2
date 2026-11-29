@@ -1,6 +1,8 @@
 // Nạp dữ liệu demo theo tình huống vào máy chủ đang chạy trên máy (`npm run dev:server` trước).
 // Dùng: `npm run demo -- buoc 3` (nạp tới bước 3), `npm run demo -- tong` (cả 5 bước), `npm run demo` (liệt kê).
 // Mỗi lần nạp xóa demo cũ rồi dựng lại. Thêm `--url <địa chỉ>` nếu máy chủ không ở cổng 8787.
+// "Demo tổng" là bước 5 (như nút ở màn đăng nhập, `DemoPanel.tsx`); bước 6 là diễn tập (trường trống).
+const TOTAL = 5;
 const args = process.argv.slice(2);
 const urlAt = args.indexOf('--url');
 const base = urlAt >= 0 ? args[urlAt + 1] : 'http://127.0.0.1:8787';
@@ -27,7 +29,7 @@ if (cmd !== 'buoc' && cmd !== 'tong') {
   for (const s of info.steps) console.log(`  ${s.step}. ${s.title}\n     ${s.note}`);
   process.exit(0);
 }
-const step = cmd === 'tong' ? info.steps.length : Number(args[1]);
+const step = cmd === 'tong' ? TOTAL : Number(args[1]);
 if (!Number.isInteger(step) || step < 1 || step > info.steps.length) {
   console.error(`Bước phải từ 1 đến ${info.steps.length}.`);
   process.exit(1);
