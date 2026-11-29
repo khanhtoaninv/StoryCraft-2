@@ -193,6 +193,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .vw .vk{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 #ov .rg .rx{position:absolute;right:-7px;top:-7px;width:15px;height:15px;padding:0;border-radius:50%;border:1px solid rgba(24,24,27,.45);background:#fff;color:#3f3f46;font:600 9px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:4;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 #ov .rg .rx:hover{background:#dc2626;border-color:#dc2626;color:#fff}
+#ov .rg.fill{border-width:1px}
+#ov .rg.ring{border-width:1.5px;border-radius:9px}
+#ov .rg.cover{border-width:1px}
+.qm .szg{display:inline-flex;gap:1px}
+.qm .szg button{min-width:26px;padding:0 6px;font-weight:600}
 .vw .vk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .vw.lk .vk{background:var(--accent);color:#fff}
 .rg.lk,.mb.lk{pointer-events:none}.mb.lk .rs{display:none}
@@ -510,17 +515,21 @@ function commitEdit(id,val,advance,back){
     if(nx&&nx!==r){S.sel={t:'r',id:nx.id};S.editing=nx.id}
     else toast('Đã nhập hết các ô Điền')}
   renderAll()}
+var SZH={s:18,m:26,l:38};
+function szOf(r){return r.h<=21?'s':r.h<=31?'m':'l'}
+function setSz(r,z){var c=r.y+r.h/2;r.h=SZH[z];r.y=Math.max(0,Math.min(PH-r.h,Math.round(c-r.h/2)))}
 function quick(it){
   var m=document.createElement('div');m.className='qm';
   if(S.sel.t==='r'){
     m.innerHTML=[['fill','Điền'],['ring','Khoanh'],['cover','Che']].map(function(k){return'<button type="button" data-qa="kind" data-k="'+k[0]+'" class="'+(it.kind===k[0]?'on':'')+'">'+k[1]+'</button>'}).join('')
      +(it.kind==='ring'?'<i></i><button type="button" class="okb'+(it.ok===true?' on':'')+'" data-qa="ok" title="Đáp án đúng: khoanh xanh">✓ Đúng</button><button type="button" class="badb'+(it.ok===true?'':' on')+'" data-qa="bad" title="Đáp án sai: khoanh đỏ">✗ Sai</button>':'')
+     +'<i></i><span class="szg" title="Chiều cao ô: S nhỏ, M vừa, L lớn">'+[['s','S'],['m','M'],['l','L']].map(function(z){return'<button type="button" data-qa="sz" data-z="'+z[0]+'" class="'+(szOf(it)===z[0]?'on':'')+'">'+z[1]+'</button>'}).join('')+'</span>'
      +'<i></i>'+(it.step>1?'<button type="button" data-qa="merge" title="Hiện cùng lúc với bước trước">Cùng bước trước</button>':'')
      +(S.regions.some(function(x){return x!==it&&x.step===it.step})?'<button type="button" data-qa="split" title="Tách thành bước riêng">Tách bước</button>':'')
      +(it.kind==='fill'?'<button type="button" data-qa="edit">Sửa chữ</button>':'')
      +'<i></i><button type="button" class="del" data-qa="del">Xóa</button>'}
   else m.innerHTML='<button type="button" class="del" data-qa="del">Xóa vùng nhìn</button>';
-  m.style.left=Math.max(0,Math.min(it.x,PW-(S.sel.t==='r'?(it.kind==='ring'?440:330):130)))+'px';
+  m.style.left=Math.max(0,Math.min(it.x,PW-(S.sel.t==='r'?(it.kind==='ring'?540:430):130)))+'px';
   m.style.top=(it.y>46?it.y-42:it.y+it.h+10)+'px';
   return m}
 function chipText(r){return r.kind==='fill'?(r.text||'… (chưa có đáp án)'):(r.kind==='cover'?'Che: '+(r.label||'vùng'):'Khoanh: '+(r.label||'vùng'))}
@@ -647,6 +656,7 @@ ov.addEventListener('click',function(e){
   else if(a==='merge'){pushH();it.step=it.step-1.5;renderAll()}
   else if(a==='split'){pushH();it.step=it.step+.5;renderAll()}
   else if(a==='edit'){S.editing=it.id;renderAll()}
+  else if(a==='sz'){if(szOf(it)!==b.dataset.z){pushH();setSz(it,b.dataset.z)}renderAll()}
   else if(a==='del')delSel()});
 function delSel(){var it=getSel();if(!it)return;
   if(it.lock){toast('Đang khóa. Bấm ổ khóa để mở rồi mới xóa được.');return}var pre=snap(),t=S.sel.t;
@@ -660,11 +670,17 @@ $('#tools').addEventListener('click',function(e){var b=e.target.closest('button'
   if(b.dataset.tool){S.tool=b.dataset.tool;S.editing=null;renderAll()}
   else if(b.dataset.act==='find')findBlanks();
   else if(b.dataset.act==='paste'){$('#paste').hidden=false;$('#pasteTx').focus()}});
+function blankH(el,all){ /* cao theo cỡ chữ của dòng, rồi co lại nếu dòng trên / dưới sát quá */
+  var R=rectOf(el),fs=parseFloat(getComputedStyle(el).fontSize)||14,h=Math.round(fs*1.85),cy=R.y+R.h/2;
+  all.forEach(function(o){if(o===el)return;var Q=rectOf(o),d=Math.abs(Q.y+Q.h/2-cy);
+    if(d>4&&Q.x<R.x+R.w&&Q.x+Q.w>R.x)h=Math.min(h,Math.round(d-1))});
+  return Math.max(14,Math.min(40,h))}
 function findBlanks(){
-  var made=[],cnt=0;
-  pg.querySelectorAll('.blk').forEach(function(el){var R=rectOf(el),c={x:R.x+R.w/2,y:R.y+R.h/2};
+  var made=[],cnt=0,all=Array.prototype.slice.call(pg.querySelectorAll('.blk'));
+  all.forEach(function(el){var R=rectOf(el),c={x:R.x+R.w/2,y:R.y+R.h/2};
     var ex=S.regions.some(function(r){return r.kind==='fill'&&c.x>=r.x&&c.x<=r.x+r.w&&c.y>=r.y&&c.y<=r.y+r.h});
-    if(!ex)made.push({x:R.x-3,y:R.y-5,w:Math.max(R.w+6,118),h:R.h+9})});
+    var h=blankH(el,all);
+    if(!ex)made.push({x:R.x-3,y:Math.round(c.y-h/2),w:Math.max(R.w+6,118),h:h})});
   if(!made.length){toast('Không còn chỗ trống nào chưa có ô');return}
   pushH();made.forEach(function(m){S.regions.push({id:uid(),kind:'fill',x:m.x,y:m.y,w:m.w,h:m.h,text:'',label:'',step:maxStep()+1});cnt++});
   var f=S.regions.filter(function(r){return r.kind==='fill'&&!r.text})[0];
