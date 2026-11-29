@@ -354,9 +354,9 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     const system = !!(await flagOf(c, row.origin_id))?.system;
     // Màn sửa Audio, Video gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
     const parts = c.body.interactive !== undefined;
-    const media = row.kind === 'audio' || row.kind === 'video';
-    if (parts && !media && row.kind !== 'reading')
-      throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading có phần tương tác.');
+    const media = row.kind === 'audio' || row.kind === 'video' || row.kind === 'pdf';
+    if (parts && !media && row.kind !== 'reading' && row.kind !== 'pdf')
+      throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading, PDF có phần tương tác.');
     const changed =
       c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
     if (row.kind === 'storyline' && !row.url && changed && !system)

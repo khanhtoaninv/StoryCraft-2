@@ -63,6 +63,8 @@ interface Toast {
   id: number;
   text: string;
   kind: 'info' | 'error' | 'warn';
+  /** Nút hành động trong thông báo (ví dụ "Hoàn tác"). */
+  action?: { label: string; run: () => void };
 }
 
 let pending: Pending | null = null;
@@ -83,9 +85,9 @@ export function confirmDialog(opts: ConfirmOptions): Promise<ConfirmResult> {
   });
 }
 
-export function toast(text: string, kind: Toast['kind'] = 'info') {
+export function toast(text: string, kind: Toast['kind'] = 'info', action?: Toast['action']) {
   const id = ++seq;
-  toasts = [...toasts, { id, text, kind }];
+  toasts = [...toasts, { id, text, kind, action }];
   emit();
   setTimeout(
     () => {
@@ -314,6 +316,19 @@ export function OverlayHost() {
         {toasts.map((t) => (
           <div key={t.id} className={`ui-toast ui-toast--${t.kind}`}>
             {t.text}
+            {t.action && (
+              <button
+                type="button"
+                className="ui-toast__act"
+                onClick={() => {
+                  t.action!.run();
+                  toasts = toasts.filter((x) => x.id !== t.id);
+                  emit();
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
           </div>
         ))}
       </div>

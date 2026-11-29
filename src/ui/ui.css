@@ -210,6 +210,18 @@ textarea.ui-input {
   font-weight: 500;
   max-width: 560px;
 }
+.ui-toast__act {
+  margin-left: var(--ui-space-3);
+  padding: 2px var(--ui-space-3);
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--ui-size-sm);
+  font-weight: 500;
+  pointer-events: auto;
+  cursor: pointer;
+}
 .ui-toast--error {
   background: var(--ui-danger);
 }

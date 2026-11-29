@@ -14,6 +14,7 @@ import { AudioPlay } from './AudioPlay';
 import { isFramed } from './KhoBai';
 import { ReadingPlay } from './ReadingPlay';
 import { VideoPlay } from './VideoPlay';
+import { PdfPlay } from './PdfPlay';
 import { sessionHash } from './sessionLinks';
 import { eventSink, libApi, notes, storage } from './ctx';
 import type { Journey, JourneySession } from './journeyTypes';
@@ -132,7 +133,13 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const mine = item?.kind === 'item' && info?.id === item.ref ? info : null;
   const framed = mine && isFramed(mine.kind) ? mine : null;
   const Framed =
-    framed?.kind === 'video' ? VideoPlay : framed?.kind === 'reading' ? ReadingPlay : AudioPlay;
+    framed?.kind === 'video'
+      ? VideoPlay
+      : framed?.kind === 'reading'
+        ? ReadingPlay
+        : framed?.kind === 'pdf'
+          ? PdfPlay
+          : AudioPlay;
   return (
     <div className="teach-shell" data-testid="teach-shell">
       <div className="teach-shell__stage">

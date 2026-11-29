@@ -3,6 +3,7 @@
 // thay được, phần còn lại của app không đổi). Không import app (KIEN-TRUC 3).
 import { api, type ApiResult } from './apiClient';
 import type { VideoInteractive } from './videoKit';
+import type { PdfData } from './pdfKit';
 import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from './audioKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
@@ -113,6 +114,12 @@ export interface AudioView {
 export type VideoView = Omit<AudioView, 'audio' | 'data'> & {
   video: AudioView['audio'];
   data: VideoInteractive;
+};
+
+/** Phần tương tác của một mục PDF: tệp là PDF, dữ liệu là các trang đã soạn (SPEC §11.7 "PDF"). */
+export type PdfView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
+  pdf: AudioView['audio'];
+  data: PdfData;
 };
 
 /** Chế độ hiển thị (bản 3.2 D1). */
@@ -591,6 +598,12 @@ export class LibApi {
   async video(id: string): Promise<VideoView> {
     return must(await this.call<VideoView>('GET', `/lib/items/${enc(id)}/interactive`));
   }
+  async pdf(id: string): Promise<PdfView> {
+    return must(await this.call<PdfView>('GET', `/lib/items/${enc(id)}/interactive`));
+  }
+  async savePdf(id: string, data: PdfData) {
+    must(await this.call('PUT', `/lib/items/${enc(id)}/interactive`, { data }));
+  }
   async audio(id: string): Promise<AudioView> {
     return must(await this.call<AudioView>('GET', `/lib/items/${enc(id)}/interactive`));
   }
@@ -669,7 +682,7 @@ export class LibApi {
       url?: string;
       file?: { hash: string; size: number; name: string; mime: string };
       /** Mục Audio, Video, Reading: phần tương tác ghi cùng lần lưu. */
-      interactive?: AudioInteractive | VideoInteractive | ReadingData;
+      interactive?: AudioInteractive | VideoInteractive | ReadingData | PdfData;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

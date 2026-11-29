@@ -23,6 +23,8 @@ export type AccountRoute =
   | { k: 'reading'; id: string }
   | { k: 'readingPrint'; id: string }
   | { k: 'video'; id: string }
+  | { k: 'pdf'; id: string }
+  | { k: 'pdfEdit'; id: string }
   | { k: 'accessLog'; sid: string }
   | { k: 'teacher'; sid: string; uid: string }
   | { k: 'sysTab'; tab: SysTab }
@@ -77,6 +79,10 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'readingPrint', id: m[1] };
   m = /^\/vd\/([\w-]+)$/.exec(h);
   if (m) return { k: 'video', id: m[1] };
+  m = /^\/pf\/([\w-]+)(?:\?p=\d+)?$/.exec(h);
+  if (m) return { k: 'pdf', id: m[1] };
+  m = /^\/thu-vien\/([\w-]+)\/phieu$/.exec(h);
+  if (m) return { k: 'pdfEdit', id: m[1] };
   m = /^\/truong\/([\w-]+)\/nhat-ky$/.exec(h);
   if (m) return { k: 'accessLog', sid: m[1] };
   // Địa chỉ "Sau buổi" cũ mở tab Hoạt động của Trang buổi.

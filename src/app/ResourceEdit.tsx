@@ -23,7 +23,7 @@ import { readingData, readingDraft, type ReadingDraft } from './readingDraft';
 import { MATERIAL_TOTAL, materialsLength } from '../core/readingKit';
 import { ReadingEditor } from './ReadingEditor';
 import { Icon } from '../ui/Icon';
-import { toast } from '../ui/overlay';
+import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go, printHash } from './accountRoutes';
@@ -338,6 +338,15 @@ function Form({
   const replace = (f: File) =>
     void guard(async () => {
       if (kindOfFile(f) !== kind) throw new Error(`Chọn tệp ${KIND_NAME[kind]}.`);
+      if (kind === 'pdf') {
+        const ok = await confirmDialog({
+          title: 'Đổi tệp PDF?',
+          body: 'Phần tương tác đã soạn (ô đáp án, vùng nhìn, media) sẽ bị bỏ khi lưu, vì trang của tệp mới khác.',
+          confirmLabel: 'Đổi tệp',
+          danger: true,
+        });
+        if (!ok.ok) return;
+      }
       setBusy('file');
       try {
         setFile(await uploadBlob(lib, f));
@@ -498,37 +507,59 @@ function Form({
           ) : (
             kind !== 'link' &&
             kind !== 'storyline' && (
-              <Card title="Tệp" testId="edit-file-card">
-                <ReviewPreview item={item} bare />
-                <p className="acc-row">
-                  {file && (
-                    <span>
-                      Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--line"
-                    disabled={busy !== null}
-                    data-testid="edit-replace"
-                    onClick={() => picker.current?.click()}
-                  >
-                    {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                  </button>
-                  <input
-                    ref={picker}
-                    type="file"
-                    hidden
-                    accept={ACCEPT[kind]}
-                    data-testid="edit-replace-file"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = '';
-                      if (f) replace(f);
-                    }}
-                  />
-                </p>
-              </Card>
+              <>
+                {kind === 'pdf' && (
+                  <Card title="Phiếu tương tác" testId="edit-pdf-card">
+                    <p className="acc-muted">
+                      Đặt ô đáp án, vùng nhìn, audio, video trên từng trang để chiếu lớp và hiện đáp
+                      án từng bước.
+                    </p>
+                    <p className="acc-row">
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--primary"
+                        disabled={dirty}
+                        title={dirty ? 'Lưu trước khi soạn phiếu' : undefined}
+                        data-testid="edit-pdf-open"
+                        onClick={() => go(`#/thu-vien/${encodeURIComponent(item.id)}/phieu`)}
+                      >
+                        Soạn trên trang
+                      </button>
+                    </p>
+                  </Card>
+                )}
+                <Card title="Tệp" testId="edit-file-card">
+                  <ReviewPreview item={item} bare />
+                  <p className="acc-row">
+                    {file && (
+                      <span>
+                        Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      disabled={busy !== null}
+                      data-testid="edit-replace"
+                      onClick={() => picker.current?.click()}
+                    >
+                      {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                    </button>
+                    <input
+                      ref={picker}
+                      type="file"
+                      hidden
+                      accept={ACCEPT[kind]}
+                      data-testid="edit-replace-file"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) replace(f);
+                      }}
+                    />
+                  </p>
+                </Card>
+              </>
             )
           )}
         </fieldset>

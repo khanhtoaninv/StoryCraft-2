@@ -12,6 +12,7 @@ import {
 } from '../../../src/core/audioKit';
 import { stripMarks } from '../../../src/core/scriptMask';
 import { STT_MAX_BYTES } from '../../../src/core/stt';
+import { readPdf } from '../../../src/core/pdfKit';
 import { readVideo } from '../../../src/core/videoKit';
 import { readReading, type ReadingData } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
@@ -35,8 +36,8 @@ interface FileInfo {
 async function mediaItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo | null }> {
   const row = await itemOf(c, c.params.iid);
   if (row.kind === 'reading') return { row, file: null };
-  if ((row.kind !== 'audio' && row.kind !== 'video') || !row.file)
-    throw fail(400, 'kind', 'Mục này không phải Audio hay Video.');
+  if ((row.kind !== 'audio' && row.kind !== 'video' && row.kind !== 'pdf') || !row.file)
+    throw fail(400, 'kind', 'Mục này không phải Audio, Video hay PDF.');
   return { row, file: JSON.parse(row.file) as FileInfo };
 }
 
@@ -49,6 +50,7 @@ async function fileItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo }> {
 
 /** Phần tương tác đang lưu và ảnh đi kèm (ảnh của Audio, ảnh bìa tải lên của Video). */
 function partsOf(row: ItemRow) {
+  if (row.kind === 'pdf') return { data: readPdf(row.interactive), image: null };
   if (row.kind === 'video') {
     const data = readVideo(row.interactive);
     return { data, image: data.cover ?? null };

@@ -45,7 +45,7 @@ import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUplo
 import { UseForSession } from './UseForSession';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
-const FRAME_PATH: Partial<Record<ItemKind, string>> = { reading: 'rd', audio: 'au', video: 'vd' };
+const FRAME_PATH: Partial<Record<ItemKind, string>> = { reading: 'rd', audio: 'au', video: 'vd', pdf: 'pf' };
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: { kind: ItemKind; id: string }) {
@@ -65,7 +65,8 @@ export async function viewItem(id: string) {
     const it = await lib.item(id);
     // Audio, Video mở ở khung của app (SPEC §11.7), không mở thẻ mới.
     const at = FRAME_PATH[it.kind];
-    if (at) return go(`#/${at}/${encodeURIComponent(id)}`);
+    // PDF: "Xem" vẫn mở thẻ mới; "Dạy" mở màn Dạy PDF (SPEC §11.7 "PDF").
+    if (at && it.kind !== 'pdf') return go(`#/${at}/${encodeURIComponent(id)}`);
     const href = it.url ?? it.fileUrl;
     if (href) window.open(href, '_blank', 'noopener');
   } catch (e) {

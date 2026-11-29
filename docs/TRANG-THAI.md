@@ -1,16 +1,17 @@
 # Trạng thái hiện tại
 
 > Tệp duy nhất bắt buộc đọc khi mở phiên. Ghi đè khi đóng phiên. Giữ dưới 6 KB.
-> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.13**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
+> Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.14**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.88` (Evidence một câu, fit ngang, Space, ảnh toàn màn hình), đạt mức 2 (924/924, 175/175, e2e 16/16).
+- **Phiên bản app:** `0.12.89` (PDF tương tác, đợt 0–6), **chưa chạy test**. Mức 2 gần nhất: `0.12.88` (924/924, 175/175, e2e 16/16).
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.88`; chờ kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.89`; chờ test, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **`0.12.88`** (`LICH-SU.md` "Đợt 0.12.88"): đạt mức 2; chờ xem tay. **HTML `0.12.86`**: chờ xem tay (hộp, viên nhộng, 5 vị trí).
-- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đủ đợt 0–4 (`0.12.82`, `0.12.83`); đạt mức 2; màn mới (`m12-reading-cham`) 6/6; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài. Chờ xác nhận: "Bản 3.13".
+- **PDF tương tác `0.12.89`** (SPEC 3.14; `KE-HOACH-PDF-TUONG-TAC.md`; `LICH-SU.md` "Đợt 0.12.89"): code đợt 0–6, chưa test, chưa thử phiếu thật. Kế: test mức 3, xem tay, đối chiếu bản phác (Phụ lục A), duyệt tự quyết.
+- **`0.12.88`**, **HTML `0.12.86`**: đạt mức 2; chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
+- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài.
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
 - **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79", "Đợt 0.12.80").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
@@ -40,7 +41,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`.
 
 ## Thảo luận chưa chốt
-- **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. **PDF tương tác** đã chốt hướng (`LICH-SU.md` "Thảo luận: PDF tương tác"), chờ lệnh viết SPEC. Còn mở: Audio từ chữ.
+- **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. Còn mở: Audio từ chữ.
 - Take note chèn ảnh; chế độ đọc. FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
@@ -55,4 +56,4 @@
 - Phiên 36–54 chưa so; phiên 54 đọc được doc, không có số rev.
 
 ## Git
-- Đã đẩy `main` tới `0.12.84`; `0.12.87` gộp cục bộ. `0.12.88`: nhánh phiên `html-resource-deployment-c9b537`.
+- Đã đẩy `main` tới `0.12.84`; `0.12.87` gộp cục bộ. `0.12.88`–`0.12.89`: nhánh phiên `html-resource-deployment-c9b537`.

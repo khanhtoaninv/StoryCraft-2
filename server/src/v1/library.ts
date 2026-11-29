@@ -14,6 +14,7 @@ import { applyPatches, enablePatches, type Patch } from 'immer';
 import { assetBytes } from '../../../src/core/assetHash';
 import { checkInteractive, readInteractive, type AudioImage } from '../../../src/core/audioKit';
 import { checkVideo, readVideo } from '../../../src/core/videoKit';
+import { checkPdf, pdfFiles } from '../../../src/core/pdfKit';
 import { checkReading, readingFiles } from '../../../src/core/readingKit';
 import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
@@ -387,6 +388,21 @@ export async function checkedInteractive(c: Ctx, row: ItemRow, input: unknown) {
     const checked = checkReading(input);
     if (!checked.ok) throw fail(422, 'invalid', checked.error);
     for (const f of readingFiles(checked.value)) {
+      const head = await c.env.R2.head(`assets/${f.hash}`);
+      if (!head) throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
+      await registerAsset(c, row.id, f.hash, {
+        name: f.name,
+        kind: f.kind,
+        size: head.size,
+        mime: f.mime,
+      });
+    }
+    return checked.value;
+  }
+  if (row.kind === 'pdf') {
+    const checked = checkPdf(input);
+    if (!checked.ok) throw fail(422, 'invalid', checked.error);
+    for (const f of pdfFiles(checked.value)) {
       const head = await c.env.R2.head(`assets/${f.hash}`);
       if (!head) throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
       await registerAsset(c, row.id, f.hash, {
