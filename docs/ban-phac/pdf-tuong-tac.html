@@ -174,9 +174,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .spot{position:absolute;border-radius:10px;box-shadow:0 0 0 5000px rgba(10,10,20,.52);transition:left .45s,top .45s,width .45s,height .45s,opacity .3s;pointer-events:none;z-index:30}
 .ptabs{margin-left:auto;display:inline-flex;gap:2px}
 .tvw{position:absolute;display:none;z-index:7;pointer-events:none}
-.tvw .tz{position:absolute;right:6px;top:4px;width:30px;height:30px;border-radius:50%;border:2px solid #18181b;background:#fff;color:#18181b;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.tvw .tz:hover{background:#18181b;color:#fff}
-.tvw .tz svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tvw .tz{position:absolute;right:6px;top:4px;width:22px;height:22px;border-radius:6px;border:1px solid rgba(24,24,27,.35);background:rgba(255,255,255,.88);color:#3f3f46;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;opacity:.8;transition:opacity .15s,background .15s,color .15s}
+.tvw .tz:hover,.tvw .tz:focus-visible{opacity:1;background:#18181b;color:#fff;border-color:#18181b}
+.tvw .tz svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .over .tvw{display:block}
 .tc .rg{cursor:pointer;z-index:3}
 .drag .tworld{transition:none!important}
@@ -577,7 +577,7 @@ function openTeach(){
   S.pages.forEach(function(d,pi){
     var w=document.createElement('div');w.className='tworld tc page';w.innerHTML=PAGES[pi];
     var vs=pageViews(pi);T.V.push(vs);
-    vs.forEach(function(v,i){var e=document.createElement('div');e.className='tvw';box(e,v);e.innerHTML='<button type="button" class="tz" data-vi="'+i+'" title="Phóng vào '+v.name+'" aria-label="Phóng vào '+v.name+'"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L18 18M9 6.5v5M6.5 9h5"/></svg></button>';w.appendChild(e)});
+    vs.forEach(function(v,i){var e=document.createElement('div');e.className='tvw';box(e,v);e.innerHTML='<button type="button" class="tz" data-vi="'+i+'" title="Phóng vào '+v.name+'" aria-label="Phóng vào '+v.name+'"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>';w.appendChild(e)});
     normOf(d.regions);
     d.regions.forEach(function(r){var e=document.createElement('div');e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'');e.dataset.id=r.id;box(e,r);
       if(r.kind==='fill'){e.style.fontSize=Math.max(11,Math.min(r.h*.7,17))+'px';e.textContent=r.text}w.appendChild(e)});
