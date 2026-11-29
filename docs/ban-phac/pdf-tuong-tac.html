@@ -116,6 +116,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .vw{position:absolute;border:1.5px dashed var(--accent);background:rgba(11,140,233,.045);border-radius:4px;cursor:move}
 .vw.sel{border-style:solid;background:rgba(11,140,233,.08)}
 .vl{position:absolute;left:0;top:-19px;background:var(--accent);color:#fff;font:600 10.5px/17px Arial,sans-serif;padding:0 7px;border-radius:999px 999px 999px 0;white-space:nowrap;pointer-events:none}
+.rs.rt,.rs.rb{right:auto;bottom:auto;left:50%;margin-left:-20px;width:40px;height:11px;border-radius:6px;cursor:ns-resize}
+.rs.rt{top:-6px}.rs.rb{top:auto;bottom:-6px}
 .rs{position:absolute;right:-6px;bottom:-6px;width:11px;height:11px;background:#fff;border:2px solid var(--accent);border-radius:3px;cursor:nwse-resize}
 .in{position:absolute;inset:0;width:100%;height:100%;border:0;outline:2px solid var(--accent);background:#fff;color:#1d4ed8;font:600 15px "Segoe Print","Bradley Hand","Comic Sans MS",cursive;padding:0 5px;z-index:9}
 .qm{position:absolute;z-index:20;display:flex;gap:2px;align-items:center;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow);color:var(--text);font:500 12px Inter,system-ui,sans-serif;white-space:nowrap}
@@ -171,8 +173,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .tc .rg.cover.on{opacity:0}
 .spot{position:absolute;border-radius:10px;box-shadow:0 0 0 5000px rgba(10,10,20,.52);transition:left .45s,top .45s,width .45s,height .45s,opacity .3s;pointer-events:none;z-index:30}
 .ptabs{margin-left:auto;display:inline-flex;gap:2px}
-.tvw{position:absolute;display:none;border:2px dashed rgba(11,140,233,.85);background:rgba(11,140,233,.05);border-radius:6px;z-index:2;pointer-events:none}
-.tvw .vl{font-size:15px;line-height:23px;top:-25px;padding:0 9px}
+.tvw{position:absolute;display:none;z-index:7;pointer-events:none}
+.tvw .tz{position:absolute;right:6px;top:4px;width:30px;height:30px;border-radius:50%;border:2px solid #18181b;background:#fff;color:#18181b;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tvw .tz:hover{background:#18181b;color:#fff}
+.tvw .tz svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .over .tvw{display:block}
 .tc .rg{cursor:pointer;z-index:3}
 .drag .tworld{transition:none!important}
@@ -251,7 +255,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   </div>
   <div class="tbar">
     <label><input type="checkbox" id="topt-clip" checked> Chỉ chiếu nội dung của vùng nhìn</label>
-    <label><input type="checkbox" id="topt-spot" checked> Làm nổi chỗ đang nói</label>
+    <label><input type="checkbox" id="topt-spot"> Làm nổi chỗ đang nói</label>
     <label><input type="checkbox" id="topt-pause" checked> Dừng xem câu hỏi khi sang vùng mới</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
@@ -356,7 +360,7 @@ function seed(){
       o.id=uid();o.step=st+1;regions.push(o)});
     pg.querySelectorAll('.sec').forEach(function(el){var R=rectOf(el);views.push({id:uid(),x:16,y:R.y-6,w:568,h:R.h+10})});
     var s0=pg.querySelector('.sec'),R0=s0?rectOf(s0):{x:16,y:80,w:568,h:100},media=[];
-    media.push(i===0?{id:uid(),kind:'audio',x:PW-76,y:R0.y-4,script:true}:{id:uid(),kind:'video',x:PW-150,y:R0.y-4});
+    media.push(i===0?{id:uid(),kind:'audio',x:PW-124,y:R0.y-4,script:true}:{id:uid(),kind:'video',x:PW-196,y:R0.y-4});
     S.pages.push({regions:regions,views:views,media:media})});
   S.pi=0;S.regions=S.pages[0].regions;S.views=S.pages[0].views;mountPage();
   renderAll()}
@@ -385,7 +389,7 @@ function box(el,r){el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r
 function renderOv(){
   ov.innerHTML='';
   vsort().forEach(function(v,i){var e=document.createElement('div');e.className='vw'+(S.sel&&S.sel.t==='v'&&S.sel.id===v.id?' sel':'');
-    e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span>'+(e.classList.contains('sel')?'<i class="rs"></i>':'');ov.appendChild(e)});
+    e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span>'+(e.classList.contains('sel')?'<i class="rs rt"></i><i class="rs rb"></i>':'');ov.appendChild(e)});
   groups();
   S.regions.forEach(function(r){var e=document.createElement('div');var isSel=S.sel&&S.sel.t==='r'&&S.sel.id===r.id;
     e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'')+(isSel?' sel':'');e.dataset.t='r';e.dataset.id=r.id;box(e,r);
@@ -449,7 +453,8 @@ function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function addRegion(kind,rect,label){pushH();
   var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};
   S.regions.push(r);S.sel={t:'r',id:r.id};S.editing=kind==='fill'?r.id:null;renderAll()}
-function addView(rect){pushH();var v={id:uid(),x:rect.x,y:rect.y,w:rect.w,h:rect.h};S.views.push(v);S.sel={t:'v',id:v.id};renderAll()}
+function addView(rect){pushH();var v={id:uid(),x:16,y:rect.y,w:PW-32,h:Math.max(40,rect.h)}; /* vùng nhìn rộng bằng phần lề trang, chỉ kéo cạnh trên / dưới */
+  S.views.push(v);S.sel={t:'v',id:v.id};renderAll()}
 function finishDraw(e,a,b){
   var rect={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)},tiny=rect.w<6&&rect.h<6,els=under(e),t=S.tool,el;
   function wordsIn(r){return Array.prototype.slice.call(pg.querySelectorAll('.w')).map(function(w){return{rect:rectOf(w),el:w}}).filter(function(o){return hit(o.rect,r)})}
@@ -473,7 +478,7 @@ function finishDraw(e,a,b){
   else if(t==='view'){
     if(tiny){el=els.filter(function(x){return x.classList&&x.classList.contains('sec')})[0];
       if(!el){toast('Bấm vào một phần của phiếu, hoặc kéo khung');return}
-      var V=rectOf(el);addView({x:V.x-20,y:V.y-6,w:V.w+40,h:V.h+10})}
+      var V=rectOf(el);addView({y:V.y-6,h:V.h+10})}
     else addView(rect)}}
 ov.addEventListener('pointerdown',function(e){
   if(e.target.closest('.qm')||e.target.closest('.in'))return;
@@ -481,10 +486,14 @@ ov.addEventListener('pointerdown',function(e){
   var el=e.target.closest('.rg,.vw'),p=pt(e);
   if(el){
     var t=el.dataset.t,it=find(t,el.dataset.id);S.sel={t:t,id:it.id};if(S.editing&&S.editing!==it.id)S.editing=null;
-    var resizing=!!e.target.closest('.rs'),pre=snap(),st={x:p.x,y:p.y,ix:it.x,iy:it.y,iw:it.w,ih:it.h},moved=false;
+    var rsEl=e.target.closest('.rs'),resizing=!!rsEl,topEdge=!!(rsEl&&rsEl.classList.contains('rt')),pre=snap(),st={x:p.x,y:p.y,ix:it.x,iy:it.y,iw:it.w,ih:it.h},moved=false;
     ov.setPointerCapture(e.pointerId);renderAll();
     var mv=function(ev){var q=pt(ev),dx=q.x-st.x,dy=q.y-st.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;if(!moved)return;
-      if(resizing){it.w=Math.max(24,st.iw+dx);it.h=Math.max(16,st.ih+dy)}else{it.x=st.ix+dx;it.y=st.iy+dy}renderOv()};
+      if(t==='v'){ /* vùng nhìn: rộng cố định; kéo cạnh trên / dưới hoặc dời lên xuống */
+        if(!resizing)it.y=st.iy+dy;
+        else if(topEdge){var ny=Math.min(st.iy+dy,st.iy+st.ih-30);it.y=ny;it.h=st.ih-(ny-st.iy)}
+        else it.h=Math.max(30,st.ih+dy)}
+      else if(resizing){it.w=Math.max(24,st.iw+dx);it.h=Math.max(16,st.ih+dy)}else{it.x=st.ix+dx;it.y=st.iy+dy}renderOv()};
     var up=function(){ov.removeEventListener('pointermove',mv);ov.removeEventListener('pointerup',up);
       if(moved){pushH(pre);}renderAll()};
     ov.addEventListener('pointermove',mv);ov.addEventListener('pointerup',up);e.preventDefault();return}
@@ -568,7 +577,7 @@ function openTeach(){
   S.pages.forEach(function(d,pi){
     var w=document.createElement('div');w.className='tworld tc page';w.innerHTML=PAGES[pi];
     var vs=pageViews(pi);T.V.push(vs);
-    vs.forEach(function(v,i){var e=document.createElement('div');e.className='tvw';box(e,v);e.innerHTML='<span class="vl">'+v.name+'</span>';w.appendChild(e)});
+    vs.forEach(function(v,i){var e=document.createElement('div');e.className='tvw';box(e,v);e.innerHTML='<button type="button" class="tz" data-vi="'+i+'" title="Phóng vào '+v.name+'" aria-label="Phóng vào '+v.name+'"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L18 18M9 6.5v5M6.5 9h5"/></svg></button>';w.appendChild(e)});
     normOf(d.regions);
     d.regions.forEach(function(r){var e=document.createElement('div');e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'');e.dataset.id=r.id;box(e,r);
       if(r.kind==='fill'){e.style.fontSize=Math.max(11,Math.min(r.h*.7,17))+'px';e.textContent=r.text}w.appendChild(e)});
@@ -691,6 +700,7 @@ tstage.addEventListener('pointermove',function(e){if(!dr)return;var dx=e.clientX
   setCam({k:T.cam.k,tx:dr.tx+dx,ty:dr.ty+dy},false)});
 tstage.addEventListener('pointerup',function(e){
   if(!dr)return;var d=dr;dr=null;tstage.classList.remove('drag');if(d.moved)return;
+  var tz=d.t.closest&&d.t.closest('.tz');if(tz){T.lastNav=Date.now();goView(T.st.pi,+tz.dataset.vi);return}
   var mb=d.t.closest&&d.t.closest('.mb');if(mb){mediaClick(mb.dataset.id);return}
   var rg=d.t.closest&&d.t.closest('.rg'),s=T.st;
   if(rg){toggleStep(rg.dataset.id);return}
@@ -814,7 +824,7 @@ function dragMedia(e,el){var m=pageMedia().filter(function(x){return x.id===el.d
     m.x=Math.max(0,Math.min(PW-44,st.ix+dx));m.y=Math.max(0,Math.min(PH-44,st.iy+dy));el.style.left=m.x+'px';el.style.top=m.y+'px'};
   var up=function(){ov.removeEventListener('pointermove',mv);ov.removeEventListener('pointerup',up);if(moved)pushH(pre);renderAll()};
   ov.addEventListener('pointermove',mv);ov.addEventListener('pointerup',up);e.preventDefault()}
-function addMedia(kind){pushH();pageMedia().push({id:uid(),kind:kind,x:kind==='audio'?PW-76:PW-150,y:60,script:kind==='audio'});renderAll()}
+function addMedia(kind){pushH();pageMedia().push({id:uid(),kind:kind,x:kind==='audio'?PW-124:PW-196,y:60,script:kind==='audio'});renderAll()}
 function renderMediaList(){var ml=pageMedia();$('#nmedia').textContent=ml.length+' · trang '+(S.pi+1);
   $('#mlist').innerHTML=ml.length?ml.map(function(m){return'<li data-id="'+m.id+'"><span>'+(m.kind==='audio'?'Audio <label style="font-size:12px"><input type="checkbox" data-sc'+(m.script?' checked':'')+'> có script</label>':'Video')+'</span><button type="button" title="Xóa" aria-label="Xóa">✕</button></li>'}).join(''):'<li class="empty">Chưa có Audio hay Video.</li>'}
 $('#addA').onclick=function(){addMedia('audio')};$('#addV').onclick=function(){addMedia('video')};
