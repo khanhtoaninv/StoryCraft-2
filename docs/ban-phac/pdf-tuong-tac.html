@@ -385,6 +385,7 @@ textarea.in{padding:3px 6px;line-height:1.25;resize:none;font-size:15px}
     <div class="cnt" id="tcnt"></div>
     <button class="btn pri" id="tnext" type="button">Tiếp ▶ <kbd style="background:#d4d4d8;color:#18181b">Space</kbd></button>
     <span class="tsep2"></span>
+    <button class="btn" id="tmode" type="button">Trang đơn <kbd>D</kbd></button>
     <button class="btn" id="tover" type="button">Toàn trang <kbd>G</kbd></button>
     <button class="btn" id="tall" type="button">Hiện hết <kbd>A</kbd></button>
     <button class="btn" id="tpen-b" type="button">Bút <kbd>P</kbd></button><button class="btn" id="tpen-x" type="button" hidden>Xóa nét <kbd>X</kbd></button>
@@ -395,7 +396,7 @@ textarea.in{padding:3px 6px;line-height:1.25;resize:none;font-size:15px}
     <label><input type="checkbox" id="topt-spot"> Làm nổi chỗ đang nói</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · P bút vẽ tạm (tự xóa khi sang bước khác), X xóa nét · bấm vào đáp án: lần 1 hiện, lần 2 ẩn · nút Audio / Video trên phiếu: bấm để nghe / xem · toàn trang: cuộn chuột phóng, kéo dời · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
+  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · P bút vẽ tạm (tự xóa khi sang bước khác), X xóa nét · bấm vào đáp án: lần 1 hiện, lần 2 ẩn · nút Audio / Video trên phiếu: bấm để nghe / xem · D đổi Trang đơn / Trang đôi (hai trang cạnh nhau khi xem toàn trang) · trang đứng yên, không kéo, không cuộn phóng · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -936,13 +937,16 @@ window.addEventListener('keydown',function(e){
 
 /* ---- Dạy ---- */
 var tov=$('#tov'),tstage=$('#tstage'),T=null;
-function fullRect(){return{x:0,y:0,w:PW,h:PH}}
+var GAP=24;
+function fullRect(two){return{x:0,y:0,w:two?PW*2+GAP:PW,h:PH}}
+/* Trang đôi: ghép theo thứ tự các trang có dạy (1-2, 3-4…); trang lẻ cuối đứng một mình bên trái */
+function spreadOf(pi){var act=[];S.pages.forEach(function(p,i){if(!p.skip)act.push(i)});var pos=act.indexOf(pi);if(pos<0)return[pi];pos-=pos%2;return act[pos+1]===undefined?[act[pos]]:[act[pos],act[pos+1]]}
 function pageViews(pi){return vsortOf(S.pages[pi].views).map(function(v,i){return{id:v.id,x:v.x,y:v.y,w:v.w,h:v.h,name:'Vùng nhìn '+(i+1)}})}
 function freshState(){return{p:-1,pi:0,vi:-1,over:true,cur:[],shown:{}}}
 function openTeach(){
   savePage();
   tstage.querySelectorAll('.tworld').forEach(function(n){n.remove()});
-  T={worlds:[],G:[],V:[],hist:[],lastPi:-1,lastNav:0,cam:{k:1,tx:0,ty:0}};
+  T={worlds:[],G:[],V:[],hist:[],lastPi:-1,lastNav:0,cam:{k:1,tx:0,ty:0},mode:T&&T.mode||'one',vis:[],lastSet:[]};
   S.pages.forEach(function(d,pi){
     var w=document.createElement('div');w.className='tworld tc page';w.innerHTML=pageHtml(pi);
     var vs=pageViews(pi);T.V.push(vs);
@@ -975,25 +979,27 @@ function buildEvents(){
   return ev}
 function fit(v,pad,cap){var sw=tstage.clientWidth,sh=tstage.clientHeight,k=Math.min(sw/(v.w+pad*2),sh/(v.h+pad*2),cap);
   return{k:k,tx:(sw-v.w*k)/2-v.x*k,ty:(sh-v.h*k)/2-v.y*k}}
-function setCam(c,anim,clip){var w=T.worlds[T.st.pi];T.cam=c;
-  if(!anim)w.style.transition='none';
-  w.style.transform='translate('+c.tx+'px,'+c.ty+'px) scale('+c.k+')';
-  if(clip!==undefined)w.style.clipPath=clip;
-  if(!anim){void w.offsetWidth;w.style.transition=''}}
+function setCam(c,anim,clip){T.cam=c;
+  T.vis.forEach(function(pj,i){var w=T.worlds[pj];
+    if(!anim)w.style.transition='none';
+    w.style.transform='translate('+(c.tx+i*(PW+GAP)*c.k)+'px,'+c.ty+'px) scale('+c.k+')';
+    if(clip!==undefined)w.style.clipPath=clip;
+    if(!anim){void w.offsetWidth;w.style.transition=''}})}
 function regOf(pi,id){return S.pages[pi].regions.filter(function(r){return r.id===id})[0]}
 function isOn(g){return g.regs.every(function(r){return T.st.shown[r.id]})}
 function apply(){
   var s=T.st,w=T.worlds[s.pi],G=T.G[s.pi];
   if(MP&&MP.pi!==s.pi&&!FL)mpStop(); /* đổi trang thì dừng âm của trang cũ */
-  T.worlds.forEach(function(x,i){x.style.display=i===s.pi?'block':'none'});
+  var two=T.mode==='two'&&s.over;T.vis=two?spreadOf(s.pi):[s.pi];
+  T.worlds.forEach(function(x,i){x.style.display=T.vis.indexOf(i)>=0?'block':'none'});
   tstage.classList.toggle('over',s.over);
   var psig=JSON.stringify([s.p,s.pi,s.vi,s.over]);if(psig!==PEN.sig){PEN.sig=psig;penClear()} /* sang bước khác thì nét bút tự xóa */
-  w.querySelectorAll('.rg').forEach(function(e){e.classList.toggle('on',!!s.shown[e.dataset.id])});
+  T.vis.forEach(function(pj){T.worlds[pj].querySelectorAll('.rg').forEach(function(e){e.classList.toggle('on',!!s.shown[e.dataset.id])})});
   var v=(!s.over&&s.vi>=0)?T.V[s.pi][s.vi]:null;
   // Chỉ chiếu nội dung của vùng nhìn: phần trang ngoài vùng bị cắt bỏ để học sinh khỏi bị nhiễu.
   var clip=(v&&$('#topt-clip').checked)?'inset('+v.y+'px '+(PW-v.x-v.w)+'px '+(PH-v.y-v.h)+'px '+v.x+'px)':'inset(0px 0px 0px 0px)';
-  setCam(v?fit(v,20,2.3):fit(fullRect(),s.over?12:10,3),T.lastPi===s.pi,clip);
-  T.lastPi=s.pi;
+  setCam(v?fit(v,20,2.3):fit(fullRect(two),s.over?12:10,3),T.lastSet.indexOf(s.pi)>=0,clip);
+  T.lastPi=s.pi;T.lastSet=T.vis.slice();
   var tc=$('#tclose');if(v){tc.hidden=false;tc.style.left=(T.cam.tx+(v.x+v.w)*T.cam.k-34)+'px';tc.style.top=(T.cam.ty+v.y*T.cam.k+6)+'px'}else tc.hidden=true;
   var sp=w.querySelector('.spot'),regs=s.cur.map(function(id){return regOf(s.pi,id)}).filter(Boolean);
   if($('#topt-spot').checked&&regs.length&&!s.over){var U=union(regs),line=U.h<40;
@@ -1001,8 +1007,9 @@ function apply(){
   else sp.style.opacity=0;
   var total=0,seen=0;T.G.forEach(function(g2,pj){if(S.pages[pj].skip)return;g2.forEach(function(g){total++;if(isOn(g))seen++})});
   var vname=s.over?'Toàn trang':(s.vi>=0?T.V[s.pi][s.vi].name:'Cả trang');
-  $('#tcnt').innerHTML=(total?'Bước '+seen+' / '+total:'Chưa có bước')+'<small>Trang '+(s.pi+1)+'/'+S.pages.length+' · '+vname+'</small>';
+  $('#tcnt').innerHTML=(total?'Bước '+seen+' / '+total:'Chưa có bước')+'<small>Trang '+(two?T.vis.map(function(x){return x+1}).join('–'):s.pi+1)+'/'+S.pages.length+' · '+vname+'</small>';
   $('#tprev').disabled=!T.hist.length;
+  $('#tmode').innerHTML=T.mode==='two'?'Trang đôi <kbd>D</kbd>':'Trang đơn <kbd>D</kbd>';$('#tmode').title=T.mode==='two'?'Đang xem hai trang cạnh nhau. Bấm để xem từng trang':'Đang xem từng trang. Bấm để xem hai trang cạnh nhau';$('#tmode').classList.toggle('pri',T.mode==='two');
   $('#tover').innerHTML='Toàn trang <kbd>G</kbd>';$('#tover').disabled=!!s.over;
   $('#tall').innerHTML='Hiện hết <kbd>A</kbd>';$('#tall').disabled=!!(G.length&&G.every(isOn));
   $('#tpages').querySelectorAll('.pgb').forEach(function(b){b.classList.toggle('on',+b.dataset.pg===s.pi)});
@@ -1046,6 +1053,7 @@ function viewStep(d){
   else L.forEach(function(x,j){if(x[0]<=s.pi)t=j});
   if(t<0||t>=L.length){toast(d>0?'Đây là vùng nhìn cuối':'Đây là vùng nhìn đầu');return}
   goView(L[t][0],L[t][1])}
+function toggleMode(){T.mode=T.mode==='two'?'one':'two';apply();toast(T.mode==='two'?'Trang đôi: hai trang cạnh nhau (chỉ khi xem toàn trang)':'Trang đơn: từng trang một')}
 function toggleOver(){if(T.st.over)return;pushT();T.st.over=true;T.st.vi=-1;T.st.cur=[];apply()}
 function toggleAll(){pushT();var s=T.st,G=T.G[s.pi],all=G.every(isOn);
   G.forEach(function(g){g.regs.forEach(function(r){if(all)delete s.shown[r.id];else s.shown[r.id]=1})});s.cur=[];apply()}
@@ -1070,7 +1078,7 @@ tpen.addEventListener('pointermove',function(e){if(!pdn)return;var r=tpen.getBou
 tpen.addEventListener('pointerup',function(){pdn=null});
 $('#tpen-b').onclick=function(){setPen(!PEN.on)};$('#tpen-x').onclick=penClear;
 $('#teach').onclick=openTeach;$('#texit').onclick=closeTeach;
-$('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver;$('#tall').onclick=showAll;
+$('#tmode').onclick=toggleMode;$('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver;$('#tall').onclick=showAll;
 $('#tpages').addEventListener('click',function(e){var b=e.target.closest('.pgb');if(b)goPage(+b.dataset.pg)});
 $('#topt-spot').onchange=function(){if(T)apply()};
 $('#topt-clip').onchange=function(){if(T)apply()};
@@ -1079,21 +1087,17 @@ var dr=null;
 tstage.addEventListener('pointerdown',function(e){if(!T||tov.hidden)return;
   if(e.target.closest&&e.target.closest('.mbar'))return; /* thanh Audio: để các nút và thanh thời gian tự xử lý */
   dr={x:e.clientX,y:e.clientY,tx:T.cam.tx,ty:T.cam.ty,moved:false,t:e.target};tstage.setPointerCapture(e.pointerId)});
-tstage.addEventListener('pointermove',function(e){if(!dr||!T.st.over)return; /* đang phóng vùng nhìn: cố định, không kéo */var dx=e.clientX-dr.x,dy=e.clientY-dr.y;
-  if(!dr.moved&&Math.abs(dx)+Math.abs(dy)<5)return;dr.moved=true;tstage.classList.add('drag');
-  setCam({k:T.cam.k,tx:dr.tx+dx,ty:dr.ty+dy},false)});
+tstage.addEventListener('pointermove',function(e){if(dr&&Math.abs(e.clientX-dr.x)+Math.abs(e.clientY-dr.y)>=5)dr.moved=true}); /* trang đứng yên: không kéo dời, không cuộn phóng */
 tstage.addEventListener('pointerup',function(e){
   if(!dr)return;var d=dr;dr=null;tstage.classList.remove('drag');if(d.moved)return;
   if(d.t.closest&&d.t.closest('#tclose')){toggleOver();return}
+  var wd=d.t.closest&&d.t.closest('.tworld'),pj=wd?T.worlds.indexOf(wd):-1;if(pj>=0&&T.vis.indexOf(pj)>=0)T.st.pi=pj; /* trang đôi: bấm trang nào thì tính cho trang đó */
   var tz=d.t.closest&&d.t.closest('.tz');if(tz){T.lastNav=Date.now();goView(T.st.pi,+tz.dataset.vi);return}
   var mb=d.t.closest&&d.t.closest('.mb');if(mb){mediaClick(mb.dataset.id);return}
   var rg=d.t.closest&&d.t.closest('.rg'),s=T.st;
   if(rg){toggleStep(rg.dataset.id);return}
   /* bấm vào chỗ trống của trang: không làm gì; chỉ nút Phóng ở góc vùng nhìn mới phóng vào */});
-tstage.addEventListener('wheel',function(e){if(!T||tov.hidden)return;e.preventDefault();if(!T.st.over)return; /* đang phóng vùng nhìn: không cuộn phóng */
-  var r=tstage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,c=T.cam,k1=Math.max(.2,Math.min(6,c.k*(e.deltaY<0?1.15:1/1.15)));
-  tstage.classList.add('drag');setCam({k:k1,tx:px-(px-c.tx)*k1/c.k,ty:py-(py-c.ty)*k1/c.k},false);
-  clearTimeout(T.wt);T.wt=setTimeout(function(){tstage.classList.remove('drag')},160)},{passive:false});
+tstage.addEventListener('wheel',function(e){if(!T||tov.hidden)return;e.preventDefault()},{passive:false});
 /* Không dùng bấm đúp để về toàn trang: bấm liên tiếp lỡ tay sẽ nhảy khỏi vùng nhìn. Dùng G hoặc nút Toàn trang. */
 window.addEventListener('resize',function(){if(!tov.hidden&&T){size();apply()}});
 window.addEventListener('keydown',function(e){
@@ -1111,6 +1115,7 @@ window.addEventListener('keydown',function(e){
   else if(k===' '||k==='ArrowRight'||k==='PageDown')next();
   else if(k==='Backspace'||k==='ArrowLeft'||k==='PageUp')prev();
   else if(k==='g'||k==='G'||k==='0')toggleOver();
+  else if(k==='d'||k==='D')toggleMode();
   else if(k==='.')pageBy(1);
   else if(k===',')pageBy(-1);
   else if(/^[1-9]$/.test(k))goPage(+k-1);
