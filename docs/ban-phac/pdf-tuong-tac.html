@@ -215,7 +215,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label><input type="checkbox" id="topt-pause" checked> Dừng xem câu hỏi khi sang vùng mới</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · G toàn trang · [ ] vùng nhìn trước / sau · , . hoặc phím 1–9 đổi trang · A hiện / ẩn hết trang · bấm vào vùng: hiện / ẩn riêng · cuộn chuột: phóng · kéo: dời · bấm đúp: toàn trang</p>
+  <p class="thelp">Space tiếp · Backspace lùi · G toàn trang · [ ] vùng nhìn trước / sau · , . hoặc phím 1–9 đổi trang · A hiện / ẩn hết trang · bấm vào vùng: hiện riêng (không ẩn lại) · cuộn chuột: phóng · kéo: dời · bấm đúp: toàn trang</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -615,16 +615,17 @@ function toggleAll(){pushT();var s=T.st,G=T.G[s.pi],all=G.every(isOn);
 function resetAll(){pushT();T.st=freshState();apply()}
 function toggleStep(id){
   var s=T.st,g=T.G[s.pi].filter(function(x){return x.regs.some(function(r){return r.id===id})})[0];if(!g)return;
-  pushT();var on=isOn(g);
-  g.regs.forEach(function(r){if(on)delete s.shown[r.id];else s.shown[r.id]=1});
-  s.cur=on?[]:g.regs.map(function(r){return r.id});apply()}
+  if(isOn(g))return; /* bấm lại không ẩn: tránh mất đáp án khi bấm liên tục; muốn ẩn dùng Backspace hoặc A */
+  pushT();
+  g.regs.forEach(function(r){s.shown[r.id]=1});
+  s.cur=g.regs.map(function(r){return r.id});apply()}
 $('#teach').onclick=openTeach;$('#texit').onclick=closeTeach;
 $('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver;$('#tall').onclick=toggleAll;
 $('#tpages').addEventListener('click',function(e){var b=e.target.closest('.pgb');if(b)goPage(+b.dataset.pg)});
 $('#topt-spot').onchange=function(){if(T)apply()};
 $('#topt-clip').onchange=function(){if(T)apply()};
 $('#topt-pause').onchange=function(){if(!T)return;T.ev=buildEvents();T.st.p=pFor(T.st.pi,T.st.vi,T.st.over)};
-/* chuột: bấm vùng = hiện / ẩn riêng; trong toàn trang bấm vào phần = phóng tới; kéo = dời; cuộn = phóng; bấm đúp = toàn trang */
+/* chuột: bấm vùng = hiện riêng (không ẩn lại); trong toàn trang bấm vào phần = phóng tới; kéo = dời; cuộn = phóng; bấm đúp = toàn trang */
 var dr=null;
 tstage.addEventListener('pointerdown',function(e){if(!T||tov.hidden)return;
   dr={x:e.clientX,y:e.clientY,tx:T.cam.tx,ty:T.cam.ty,moved:false,t:e.target};tstage.setPointerCapture(e.pointerId)});
