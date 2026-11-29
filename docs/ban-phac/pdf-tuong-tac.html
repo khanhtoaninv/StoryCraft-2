@@ -127,7 +127,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 /* ---- Dạy ---- */
 .tov{position:fixed;inset:0;z-index:40;background:#0e0e11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;color:#f4f4f5}
 .tstage{position:relative;overflow:hidden;background:#e9e4d8;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);flex:none}
-.tworld{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .6s cubic-bezier(.4,.1,.2,1);box-shadow:0 2px 20px rgba(0,0,0,.25)}
+.tworld{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .6s cubic-bezier(.4,.1,.2,1),clip-path .6s cubic-bezier(.4,.1,.2,1);box-shadow:0 2px 20px rgba(0,0,0,.25)}
 .tc .rg.fill,.tc .rg.ring{opacity:0;transform:translateY(5px) scale(.96);transition:opacity .3s,transform .3s}
 .tc .rg.ring{transform:scale(1.18)}
 .tc .rg.on{opacity:1;transform:none}
@@ -210,6 +210,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <span class="tpages" id="tpages" aria-label="Trang"></span>
   </div>
   <div class="tbar">
+    <label><input type="checkbox" id="topt-clip" checked> Chỉ chiếu nội dung của vùng nhìn</label>
     <label><input type="checkbox" id="topt-spot" checked> Làm nổi chỗ đang nói</label>
     <label><input type="checkbox" id="topt-pause" checked> Dừng xem câu hỏi khi sang vùng mới</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
@@ -550,9 +551,10 @@ function buildEvents(){
   return ev}
 function fit(v,pad,cap){var sw=tstage.clientWidth,sh=tstage.clientHeight,k=Math.min(sw/(v.w+pad*2),sh/(v.h+pad*2),cap);
   return{k:k,tx:(sw-v.w*k)/2-v.x*k,ty:(sh-v.h*k)/2-v.y*k}}
-function setCam(c,anim){var w=T.worlds[T.st.pi];T.cam=c;
+function setCam(c,anim,clip){var w=T.worlds[T.st.pi];T.cam=c;
   if(!anim)w.style.transition='none';
   w.style.transform='translate('+c.tx+'px,'+c.ty+'px) scale('+c.k+')';
+  if(clip!==undefined)w.style.clipPath=clip;
   if(!anim){void w.offsetWidth;w.style.transition=''}}
 function regOf(pi,id){return S.pages[pi].regions.filter(function(r){return r.id===id})[0]}
 function isOn(g){return g.regs.every(function(r){return T.st.shown[r.id]})}
@@ -562,7 +564,9 @@ function apply(){
   tstage.classList.toggle('over',s.over);
   w.querySelectorAll('.rg').forEach(function(e){e.classList.toggle('on',!!s.shown[e.dataset.id])});
   var v=(!s.over&&s.vi>=0)?T.V[s.pi][s.vi]:null;
-  setCam(v?fit(v,20,2.3):fit(fullRect(),s.over?12:10,3),T.lastPi===s.pi);
+  // Chỉ chiếu nội dung của vùng nhìn: phần trang ngoài vùng bị cắt bỏ để học sinh khỏi bị nhiễu.
+  var clip=(v&&$('#topt-clip').checked)?'inset('+v.y+'px '+(PW-v.x-v.w)+'px '+(PH-v.y-v.h)+'px '+v.x+'px)':'inset(0px 0px 0px 0px)';
+  setCam(v?fit(v,20,2.3):fit(fullRect(),s.over?12:10,3),T.lastPi===s.pi,clip);
   T.lastPi=s.pi;
   var sp=w.querySelector('.spot'),regs=s.cur.map(function(id){return regOf(s.pi,id)}).filter(Boolean);
   if($('#topt-spot').checked&&regs.length&&!s.over){var U=union(regs),line=U.h<40;
@@ -618,6 +622,7 @@ $('#teach').onclick=openTeach;$('#texit').onclick=closeTeach;
 $('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver;$('#tall').onclick=toggleAll;
 $('#tpages').addEventListener('click',function(e){var b=e.target.closest('.pgb');if(b)goPage(+b.dataset.pg)});
 $('#topt-spot').onchange=function(){if(T)apply()};
+$('#topt-clip').onchange=function(){if(T)apply()};
 $('#topt-pause').onchange=function(){if(!T)return;T.ev=buildEvents();T.st.p=pFor(T.st.pi,T.st.vi,T.st.over)};
 /* chuột: bấm vùng = hiện / ẩn riêng; trong toàn trang bấm vào phần = phóng tới; kéo = dời; cuộn = phóng; bấm đúp = toàn trang */
 var dr=null;
