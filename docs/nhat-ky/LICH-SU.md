@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đề nghị sửa đặc tả: PDF tương tác (29/11/2026; người dùng "Duyệt theo đề xuất" kế hoạch; CHỜ DUYỆT bản đề nghị này; chưa vào `SPEC.md`, chưa code)
+## Đề nghị sửa đặc tả: PDF tương tác (29/11/2026; người dùng "Duyệt theo đề xuất" kế hoạch; ĐÃ DUYỆT và vào `SPEC.md` bản 3.14 mục §11.7 "PDF", người dùng "đưa vào spec và code tất cả các đợt" 29/11/2026)
 Kế hoạch đã duyệt: `docs/KE-HOACH-PDF-TUONG-TAC.md` (cả 6 điểm mục 7 theo đề xuất). Bản phác: `https://claude.ai/artifact/AUMXHau89kQw3Xkp4KCQvV` (đặc tả thắng khi lệch). Đề nghị thêm mục "PDF (bản 3.14)" vào §11.7 sau Video, gồm:
 1. **Cơ chế:** PDF là loại có khung tương tác như Audio, Video, Reading; loại vẫn là PDF; phần tương tác lưu ở `interactive` của mục (dạng JSON ở mục 2.2 của kế hoạch), quyền, chia sẻ, kiểm duyệt theo "Cơ chế chung". Tọa độ theo tỷ lệ trang.
 2. **Lệch §11.7 "course tạm":** màn Dạy PDF là thành phần riêng (như HtmlPlay §16c), không đổi schema course, `formatVersion` giữ 12. Dùng lại khung nổi, script, thanh phát; theme theo token app ở chế độ tối.
