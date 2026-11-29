@@ -4264,4 +4264,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - **Đặc tả đã đọc:** mục Reading (chung, khi dạy, bước 3), §9.
 - **Tự quyết:** (1) "Fit ngang" = ảnh rộng 100 % cột chữ (giữ tỷ lệ), cùng giá trị với XL. (2) Icon góc thay cách bấm vào thân ảnh để phóng; ảnh xem toàn màn hình vừa khung, thu phóng 100–800 %, kéo khi đã phóng. (3) Space chỉ nhận khi không gõ, không đứng ở nút / liên kết; đang xem ảnh hoặc khung từ mới thì Space không làm gì và không chuyển slide. (4) Bấm ảnh từ mới toàn màn hình thì khung từ mới giữ nguyên bên dưới; Esc đóng ảnh trước.
 - **Đề nghị sửa đặc tả:** (a) dẫn chứng: mỗi lúc một câu, mất khi đổi câu; (b) quick menu ảnh bài đọc: thêm nút fit ngang; (c) khung dạy Reading: Space tạm dừng / phát audio; (d) ảnh bài đọc và từ mới: icon toàn màn hình, thu phóng và kéo tâm.
-- 29/11/2026 `0.12.88` · Reading: Evidence một câu, fit ngang, Space, ảnh toàn màn hình; chưa chạy test (typecheck app và eslint sạch).
+- 29/11/2026 `0.12.88` · Reading: Evidence một câu, fit ngang, Space, ảnh toàn màn hình; đạt mức 2 (924/924, 175/175, e2e 16/16).
