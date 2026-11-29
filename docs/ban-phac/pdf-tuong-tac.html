@@ -245,6 +245,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .tbar .cnt{min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
 .tbar .cnt small{display:block;color:#a1a1aa}
 .tbar kbd{font:inherit;font-size:11px;background:#3a3a42;border-radius:5px;padding:1px 6px}
+.tclose{position:absolute;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(20,20,26,.82);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;z-index:41}
+.tclose:hover,.tclose:focus-visible{background:#fff;color:#18181b}
+.tclose svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .tdone{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(20,20,26,.82);color:#fff;border-radius:999px;padding:5px 14px;font-size:12px;display:none;z-index:40;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.tworld,.tc .rg,.spot{transition:none!important}}
 </style>
@@ -299,7 +302,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </div>
 
 <div class="tov" id="tov" hidden>
-  <div class="tstage" id="tstage"><div class="tworld tc page" id="tworld"></div><div class="tdone" id="tdone">Hết phiếu · Backspace để lùi, Shift+Home để dạy lại</div></div>
+  <div class="tstage" id="tstage"><div class="tworld tc page" id="tworld"></div><button class="tclose" id="tclose" type="button" hidden title="Quay lại toàn trang (Esc)" aria-label="Quay lại toàn trang"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></button><div class="tdone" id="tdone">Hết phiếu · Backspace để lùi, Shift+Home để dạy lại</div></div>
   <div class="tbar">
     <button class="btn" id="tprev" type="button">◀ Lùi <kbd>Backspace</kbd></button>
     <div class="cnt" id="tcnt"></div>
@@ -314,7 +317,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label><input type="checkbox" id="topt-spot"> Làm nổi chỗ đang nói</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang · [ ] phóng vùng nhìn trước / sau ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào vùng: hiện riêng (không ẩn lại) · nút Audio / Video trên phiếu: bấm để nghe / xem · cuộn chuột: phóng · kéo: dời</p>
+  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang · [ ] phóng vùng nhìn trước / sau ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào vùng: hiện riêng (không ẩn lại) · nút Audio / Video trên phiếu: bấm để nghe / xem · toàn trang: cuộn chuột phóng, kéo dời · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -748,6 +751,7 @@ function apply(){
   var clip=(v&&$('#topt-clip').checked)?'inset('+v.y+'px '+(PW-v.x-v.w)+'px '+(PH-v.y-v.h)+'px '+v.x+'px)':'inset(0px 0px 0px 0px)';
   setCam(v?fit(v,20,2.3):fit(fullRect(),s.over?12:10,3),T.lastPi===s.pi,clip);
   T.lastPi=s.pi;
+  var tc=$('#tclose');if(v){tc.hidden=false;tc.style.left=(T.cam.tx+(v.x+v.w)*T.cam.k-34)+'px';tc.style.top=(T.cam.ty+v.y*T.cam.k+6)+'px'}else tc.hidden=true;
   var sp=w.querySelector('.spot'),regs=s.cur.map(function(id){return regOf(s.pi,id)}).filter(Boolean);
   if($('#topt-spot').checked&&regs.length&&!s.over){var U=union(regs),line=U.h<40;
     box(sp,line?{x:28,y:U.y-6,w:PW-56,h:U.h+12}:{x:U.x-12,y:U.y-8,w:U.w+24,h:U.h+16});sp.style.opacity=1}
@@ -822,17 +826,18 @@ var dr=null;
 tstage.addEventListener('pointerdown',function(e){if(!T||tov.hidden)return;
   if(e.target.closest&&e.target.closest('.mbar'))return; /* thanh Audio: để các nút và thanh thời gian tự xử lý */
   dr={x:e.clientX,y:e.clientY,tx:T.cam.tx,ty:T.cam.ty,moved:false,t:e.target};tstage.setPointerCapture(e.pointerId)});
-tstage.addEventListener('pointermove',function(e){if(!dr)return;var dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+tstage.addEventListener('pointermove',function(e){if(!dr||!T.st.over)return; /* đang phóng vùng nhìn: cố định, không kéo */var dx=e.clientX-dr.x,dy=e.clientY-dr.y;
   if(!dr.moved&&Math.abs(dx)+Math.abs(dy)<5)return;dr.moved=true;tstage.classList.add('drag');
   setCam({k:T.cam.k,tx:dr.tx+dx,ty:dr.ty+dy},false)});
 tstage.addEventListener('pointerup',function(e){
   if(!dr)return;var d=dr;dr=null;tstage.classList.remove('drag');if(d.moved)return;
+  if(d.t.closest&&d.t.closest('#tclose')){toggleOver();return}
   var tz=d.t.closest&&d.t.closest('.tz');if(tz){T.lastNav=Date.now();goView(T.st.pi,+tz.dataset.vi);return}
   var mb=d.t.closest&&d.t.closest('.mb');if(mb){mediaClick(mb.dataset.id);return}
   var rg=d.t.closest&&d.t.closest('.rg'),s=T.st;
   if(rg){toggleStep(rg.dataset.id);return}
   /* bấm vào chỗ trống của trang: không làm gì; chỉ nút Phóng ở góc vùng nhìn mới phóng vào */});
-tstage.addEventListener('wheel',function(e){if(!T||tov.hidden)return;e.preventDefault();
+tstage.addEventListener('wheel',function(e){if(!T||tov.hidden)return;e.preventDefault();if(!T.st.over)return; /* đang phóng vùng nhìn: không cuộn phóng */
   var r=tstage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,c=T.cam,k1=Math.max(.2,Math.min(6,c.k*(e.deltaY<0?1.15:1/1.15)));
   tstage.classList.add('drag');setCam({k:k1,tx:px-(px-c.tx)*k1/c.k,ty:py-(py-c.ty)*k1/c.k},false);
   clearTimeout(T.wt);T.wt=setTimeout(function(){tstage.classList.remove('drag')},160)},{passive:false});
@@ -861,7 +866,7 @@ window.addEventListener('keydown',function(e){
   else if(k==='a')showAll();      /* chỉ hiện; ẩn hết cần Shift+A để không lỡ tay mất đáp án */
   else if(k==='A')hideAll();
   else if(k==='Home'&&e.shiftKey)resetAll();
-  else if(k==='Escape')closeTeach();
+  else if(k==='Escape'){if(!T.st.over)toggleOver();else closeTeach()}
   else ok=false;
   if(ok){e.preventDefault();e.stopPropagation()}},true);
 // Phím cách nhả ra không bấm nút đang có tiêu điểm (tránh tiến hai lần).
