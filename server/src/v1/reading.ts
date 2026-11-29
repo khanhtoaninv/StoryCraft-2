@@ -42,6 +42,7 @@ import {
   textMark,
   type GradeAsk,
 } from '../../../src/core/readingGrade';
+import { pdfFiles, readPdf } from '../../../src/core/pdfKit';
 import {
   blockText,
   checkReading,
@@ -224,8 +225,10 @@ export const READING_H: Record<string, Handler> = {
   /** Một tệp của bài Reading (âm, ảnh, âm từ mới), theo quyền đọc mục. */
   async libReadingFile(c) {
     const row = await itemOf(c, c.params.iid);
-    if (row.kind !== 'reading') throw fail(404, 'file', 'Không có tệp này.');
-    const file = readingFiles(readReading(row.interactive)).find((f) => f.hash === c.params.hash);
+    if (row.kind !== 'reading' && row.kind !== 'pdf') throw fail(404, 'file', 'Không có tệp này.');
+    const files =
+      row.kind === 'pdf' ? pdfFiles(readPdf(row.interactive)) : readingFiles(readReading(row.interactive));
+    const file = files.find((f) => f.hash === c.params.hash);
     if (!file) throw fail(404, 'file', 'Không có tệp này.');
     return serveBlob(c, file.hash, file.mime);
   },

@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.14**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.89` (PDF tương tác, đợt 0–6), **chưa chạy test**. Mức 2 gần nhất: `0.12.88` (924/924, 175/175, e2e 16/16).
+- **Phiên bản app:** `0.12.89` (PDF tương tác, đợt 0–6), đạt mức 2 (942/942, 181/181, e2e 27/27).
 - Course: `formatVersion` 12.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.89`; chờ test, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **PDF tương tác `0.12.89`** (SPEC 3.14; `KE-HOACH-PDF-TUONG-TAC.md`; `LICH-SU.md` "Đợt 0.12.89"): code đợt 0–6, chưa test, chưa thử phiếu thật. Kế: test mức 3, xem tay, đối chiếu bản phác (Phụ lục A), duyệt tự quyết.
+- **PDF tương tác `0.12.89`** (SPEC 3.14; `KE-HOACH-PDF-TUONG-TAC.md`; `LICH-SU.md` "Đợt 0.12.89"): code đợt 0–6; đạt mức 2 (942/942, 181/181, e2e 27/27; không có e2e riêng cho PDF); chưa thử phiếu thật. Kế: viết e2e PDF, test mức 3, xem tay, đối chiếu bản phác (Phụ lục A), duyệt tự quyết.
 - **`0.12.88`**, **HTML `0.12.86`**: đạt mức 2; chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài.
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").

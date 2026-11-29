@@ -184,7 +184,8 @@ describe('hình học', () => {
     const others = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.05 }];
     const near = snapRect({ x: 0.302, y: 0.5, w: 0.1, h: 0.02 }, others);
     expect(near.rect.x).toBeCloseTo(0.3, 5);
-    expect(near.gx).toContain(0.3);
+    expect(near.gx).toHaveLength(1);
+    expect(near.gx[0]).toBeCloseTo(0.3, 5);
     const far = snapRect({ x: 0.35, y: 0.5, w: 0.1, h: 0.02 }, others);
     expect(far.rect.x).toBeCloseTo(0.35, 5);
     expect(far.gx).toEqual([]);
