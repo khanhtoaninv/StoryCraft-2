@@ -40,7 +40,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`.
 
 ## Thảo luận chưa chốt
-- **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. Còn mở: PDF, Audio từ chữ.
+- **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. **PDF tương tác** đã chốt hướng (`LICH-SU.md` "Thảo luận: PDF tương tác"), chờ lệnh viết SPEC. Còn mở: Audio từ chữ.
 - Take note chèn ảnh; chế độ đọc. FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
@@ -56,4 +56,3 @@
 
 ## Git
 - Đã đẩy `main` tới `0.12.84`; `0.12.87` gộp cục bộ. `0.12.88`: nhánh phiên `html-resource-deployment-c9b537`.
-- Commit bằng biến `GIT_AUTHOR_*`, `GIT_COMMITTER_*`.

@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận: PDF tương tác, phiếu bài tập chiếu lớp (29/11/2026; người dùng "đồng ý"; chưa code, chưa sửa SPEC)
+Chốt hướng. PDF xuất từ file (có lớp chữ), dùng chiếu lớp (giáo viên hiện đáp án), độ bao phủ dạng bài cao nhất.
+- **Một cơ chế "vùng" đặt theo tỷ lệ trang** (không phụ thuộc cỡ màn hình), mỗi trang PDF là ảnh nền. Ba loại: **Điền** (đáp án đã gõ hiện đúng chỗ trống, cỡ chữ khớp), **Khoanh** (viền / nền màu quanh đáp án đúng: chọn A/B/C, đúng/sai, gạch chân, nối hai đầu), **Che** (khung phủ che sẵn, mở ra khi bấm).
+- **Thứ tự hiện:** mặc định trên xuống, trái sang; mỗi vùng đổi được bước hoặc gộp cùng bước. Space hiện bước tiếp, Backspace lùi (cùng phím với Reading).
+- **Vùng nhìn:** kéo khung để app phóng đến từng phần trang (A4 chiếu màn ngang bị nhỏ); Space đi tiếp phần kế. **Làm ngay đợt đầu.** Kèm làm mờ phần còn lại.
+- **Ít thao tác nhờ lớp chữ:** bấm thẳng vào từ / dòng để Khoanh; nút "Tìm chỗ trống" (`____`, `....`) đề nghị khung Điền, Tab sang ô kế, dán danh sách đáp án (mỗi dòng một đáp án) gán theo thứ tự; Che bằng kéo khung.
+- **Để sau:** đường nối kẻ; xuất PDF có / không đáp án; bút khoanh tạm khi dạy; OCR cho PDF scan; học sinh làm trên máy, nộp, chấm (không thuộc đợt này).
+- Thứ tự đợt: 1 = nền + Điền / Khoanh / Che + thứ tự + vùng nhìn; 2 = nối, xuất, bút; 3 = tự tìm, OCR.
+
 ## Đợt 0.12.83: chấm bài đọc, Dạng bài, đợt 1–4 (phiên 52, 28/11/2026; SPEC 3.12, 3.13; đạt mức 2)
 
 **Đã code** (người dùng "code tất cả các đợt đi"; `KE-HOACH-DUNG.md`):
