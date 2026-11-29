@@ -4223,3 +4223,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 
 - `e2e/m12-dieu-hanh-ngay.spec.ts` KB2a.2: kiểm người dạy thay ở "Buổi tới" (`today-session` có chữ "Dạy thay"), thay cho `week-item` của lịch tuần hiện tại. Không đổi mã app.
 - 29/11/2026 (phiên 54) `0.12.84` · sửa ca kiểm KB2a.2; chưa chạy test.
+- 29/11/2026 (phiên 54) `0.12.84` · test mức 2: đơn vị 915/915 (lượt đầu đỏ 1 ca đo tốc độ `sync.test.ts` #4, 0,551 ms so ngưỡng 0,539 ms; chạy lại đạt), máy chủ 175/175, trình duyệt `m12-dieu-hanh-ngay` 4/4 (chạy Chủ nhật). Đẩy git: nhánh phiên và `main`.
