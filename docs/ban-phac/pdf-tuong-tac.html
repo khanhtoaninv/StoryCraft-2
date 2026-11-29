@@ -190,6 +190,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .vw{z-index:1}.mb.hot{z-index:2}#ov .rg{z-index:3}#ov .rg.sel{z-index:5}
 .vw.lk{background:transparent;border:1px solid rgba(11,140,233,.55);pointer-events:none}
 .vw.lk .vl{opacity:.7}
+.vw .vk{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.vw .vk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vw.lk .vk{background:var(--accent);color:#fff}
 .rg.lk,.mb.lk{pointer-events:none}.mb.lk .rs{display:none}
 .hr{display:flex;align-items:center;gap:4px}
 .tgs{display:inline-flex;font-style:normal}
@@ -465,7 +468,7 @@ function box(el,r){el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r
 function renderOv(){
   ov.innerHTML='';
   vsort().forEach(function(v,i){if(v.hide)return;var e=document.createElement('div');e.className='vw'+(v.lock?' lk':'')+(S.sel&&S.sel.t==='v'&&S.sel.id===v.id&&!v.lock?' sel':'');
-    e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span>'+(e.classList.contains('sel')?'<i class="rs rt"></i><i class="rs rb"></i><i class="rs rl"></i><i class="rs rr"></i>':'');ov.appendChild(e)});
+    e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span><button type="button" class="vk" title="'+(v.lock?'Mở khóa vùng nhìn':'Khóa vùng nhìn')+'" aria-label="'+(v.lock?'Mở khóa vùng nhìn':'Khóa vùng nhìn')+'">'+(v.lock?TI.lock:TI.unlock)+'</button>'+(e.classList.contains('sel')?'<i class="rs rt"></i><i class="rs rb"></i><i class="rs rl"></i><i class="rs rr"></i>':'');ov.appendChild(e)});
   (S.guides||[]).forEach(function(g){var e=document.createElement('div');e.className='sg';
     if(g.x!=null){e.style.left=g.x+'px';e.style.top='0';e.style.width='1px';e.style.height=PH+'px'}else{e.style.top=g.y+'px';e.style.left='0';e.style.height='1px';e.style.width=PW+'px'}ov.appendChild(e)});
   groups();
@@ -598,6 +601,7 @@ function finishDraw(e,a,b){
     else addView(rect)}}
 ov.addEventListener('pointerdown',function(e){
   if(e.target.closest('.qm')||e.target.closest('.in'))return;
+  var vk=e.target.closest('.vk');if(vk){var vv=find('v',vk.parentNode.dataset.id);if(vv){pushH();toggleFlag([vv],'lock');renderAll()}e.preventDefault();e.stopPropagation();return}
   var mbd=e.target.closest('.mb');if(mbd&&!mbd.classList.contains('lk')){dragMedia(e,mbd);return}
   var el=e.target.closest('.rg,.vw'),p=pt(e);
   if(el&&el.classList.contains('vw')&&S.tool!=='sel'&&S.tool!=='view')el=null;
