@@ -30,6 +30,7 @@ import { schoolsUsing } from '../schoolRefs';
 import type { Ctx, Handler } from './api';
 import { fail, json, str } from './http';
 import { disabledOf, flagOf, flags, markOf, opened } from './libFlags';
+import { withFolders } from './libFolders';
 import { managerShare, owns, trashItem, withLinks } from './libShare';
 import { reachOrigins, refCounts, taughtRefs, VISIBILITIES, type Visibility } from './visibility';
 
@@ -548,10 +549,14 @@ export const LIB_COURSE_H: Record<string, Handler> = {
       [me(c)],
     );
     const names = await userNames(c, [me(c)]);
-    return withLinks(
+    return withFolders(
       c,
       rows,
-      rows.map((r) => itemMeta(r, names)),
+      await withLinks(
+        c,
+        rows,
+        rows.map((r) => itemMeta(r, names)),
+      ),
     );
   },
 
@@ -752,6 +757,7 @@ export async function purge(c: Ctx, row: ItemRow) {
       'DELETE FROM library_tags WHERE origin_id = ?1',
       'DELETE FROM library_sets WHERE (child = ?1 OR parent = ?1)',
       'DELETE FROM library_flags WHERE origin_id = ?1',
+      'DELETE FROM library_placement WHERE origin_id = ?1',
     ].map((sql) => ({
       sql: `${sql} AND NOT EXISTS (SELECT 1 FROM library_items WHERE origin_id = ?1)`,
       params: [row.origin_id],
@@ -908,7 +914,8 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       lessons: usedIn.get(r.origin_id) ?? 0,
       ...coverOf(r),
     }));
-    return withLinks(c, rows, list);
+    const linked = await withLinks(c, rows, list);
+    return system ? withFolders(c, rows, linked) : linked;
   },
 
   /**

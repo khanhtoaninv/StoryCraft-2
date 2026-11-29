@@ -56,6 +56,11 @@ export async function setFlag(c: Ctx, origins: string[], patch: Patch) {
       ],
     })),
   );
+  // Vào / ra Hệ thống thì thôi ở thư mục cũ (thư mục thuộc nơi cũ): về gốc nơi mới.
+  if ('system' in patch)
+    await d1Store(c.env.SYS).batch(
+      list.map((o) => ({ sql: 'DELETE FROM library_placement WHERE origin_id = ?', params: [o] })),
+    );
   memo.delete(c);
 }
 

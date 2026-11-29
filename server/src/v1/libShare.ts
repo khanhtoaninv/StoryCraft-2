@@ -250,6 +250,8 @@ async function moveChild(c: Ctx, L: Links, child: ItemRow, parent: ItemRow | nul
       await sys(c).run('UPDATE library_items SET ruled = 0 WHERE origin_id = ?', [child.origin_id]);
     return;
   }
+  // Mục con theo mục cha: không có thư mục riêng.
+  await sys(c).run('DELETE FROM library_placement WHERE origin_id = ?', [child.origin_id]);
   await sys(c).run(
     `INSERT INTO library_sets (child, parent, pos) VALUES (?, ?, ?)
      ON CONFLICT(child) DO UPDATE SET parent = excluded.parent, pos = excluded.pos`,

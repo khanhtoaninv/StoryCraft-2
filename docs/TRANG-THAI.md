@@ -4,14 +4,15 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.14**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.89` (PDF tương tác, đợt 0–6), đạt mức 2 (942/942, 181/181, e2e 27/27).
+- **Phiên bản app:** `0.12.90` (Thư mục Thư viện, đợt 0–5), chưa test mức 2/3. Mức 2 gần nhất `0.12.89` (942, 181, e2e 27).
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.89`; chờ test, kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.90`; chờ test, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **PDF tương tác `0.12.89`** (SPEC 3.14; `KE-HOACH-PDF-TUONG-TAC.md`; `LICH-SU.md` "Đợt 0.12.89"): code đợt 0–6; đạt mức 2 (942/942, 181/181, e2e 27/27; không có e2e riêng cho PDF); chưa thử phiếu thật. Kế: viết e2e PDF, test mức 3, xem tay, đối chiếu bản phác (Phụ lục A), duyệt tự quyết.
+- **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; chạy riêng `folderKit` 8/8, máy chủ 40/40; e2e `m12-thu-muc.spec.ts` chưa chạy. Kế: test mức 2/3, xem tay, duyệt đề nghị SPEC và tự quyết.
+- **PDF tương tác `0.12.89`** (SPEC 3.14; `LICH-SU.md` "Đợt 0.12.89"): đạt mức 2; chưa e2e riêng, chưa thử phiếu thật. Kế: e2e PDF, mức 3, xem tay, đối chiếu bản phác, duyệt tự quyết.
 - **`0.12.88`**, **HTML `0.12.86`**: đạt mức 2; chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
-- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài.
+- **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md`); chấm tay ~10 bài.
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
 - **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79", "Đợt 0.12.80").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
@@ -33,12 +34,10 @@
 
 ## Chờ duyệt
 - Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
-- Tự quyết `0.12.62` (8) và đề nghị sửa đặc tả (`LICH-SU.md` "Đợt 0.12.62").
-- Tự quyết `0.12.60`, `0.12.63`; tự quyết và đề nghị sửa đặc tả `0.12.59` (`LICH-SU.md`).
+- Tự quyết `0.12.62` (8), `0.12.60`, `0.12.63`, `0.12.59` và đề nghị sửa đặc tả (`LICH-SU.md`).
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
 - Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `0.12.57` (10), `0.12.55` (8), `0.12.52` (13), `0.12.51` (12), `0.12.50` (16), `0.12.43`–`0.12.47` ("Đợt B–F").
-- Tự quyết `0.12.42`, `0.12.35`–`0.12.39` (tệp sản phẩm phải đăng nhập mới mở; Admin không "Xóa tài khoản").
-- Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`.
+- Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`, `0.12.35`–`0.12.39`, `0.12.42`.
 
 ## Thảo luận chưa chốt
 - **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. Còn mở: Audio từ chữ.
@@ -56,4 +55,4 @@
 - Phiên 36–54 chưa so; phiên 54 đọc được doc, không có số rev.
 
 ## Git
-- Đã đẩy `main` tới `0.12.84`; `0.12.87` gộp cục bộ. `0.12.88`–`0.12.89`: nhánh phiên `html-resource-deployment-c9b537`.
+- Đã đẩy `main` tới `0.12.84`; `0.12.87` gộp cục bộ. `0.12.88`–`0.12.90`: nhánh phiên `html-resource-deployment-c9b537`.

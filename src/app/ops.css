@@ -3489,3 +3489,138 @@ button.vid-group__head {
 .edit-lock:disabled .aud-crop {
   pointer-events: none;
 }
+
+/* Thư mục trong Thư viện (SPEC §11.6 "Thư mục"). */
+.lib-folders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.lib-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+  color: var(--ui-textMuted);
+}
+.lib-crumbs__seg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.lib-crumb {
+  padding: 2px var(--ui-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-size-sm);
+  cursor: pointer;
+}
+.lib-crumb:hover {
+  background: var(--ui-surfaceAlt);
+}
+.lib-crumb[aria-current='page'] {
+  font-weight: 600;
+}
+.lib-crumb.is-over,
+.lib-folder.is-over {
+  border-color: var(--ui-accent);
+  background: var(--ui-accentSoft);
+}
+.lib-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--ui-space-2);
+}
+.lib-folder {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-width: 0;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.lib-folder__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: var(--ui-space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lib-folder__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.lib-pick {
+  position: absolute;
+  top: var(--ui-space-2);
+  left: var(--ui-space-2);
+  z-index: 1;
+}
+.lib-row .lib-pick {
+  position: static;
+}
+.acc-card:has(> .lib-pick) {
+  position: relative;
+}
+.lib-card__path {
+  font-size: var(--ui-size-xs);
+  color: var(--ui-textMuted);
+}
+.lib-pickbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-selection);
+}
+.lib-mv {
+  max-height: 50vh;
+  margin: 0 0 var(--ui-space-3);
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.lib-mv__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lib-mv__row:hover:not(:disabled) {
+  background: var(--ui-surfaceAlt);
+}
+.lib-mv__row[aria-selected='true'] {
+  background: var(--ui-selection);
+  font-weight: 600;
+}
+.lib-mv__row:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -38,6 +38,7 @@ import { LIB_ITEM_H } from './libItems';
 import { READING_H } from './reading';
 import { CRITERIA_H } from './readingSettings';
 import { LIB_REVIEW_H } from './libReview';
+import { LIB_FOLDER_H } from './libFolders';
 import { LIB_SHARE_H } from './libShare';
 import { OPS_H } from './ops';
 import { CONVERT_H } from './convert';
@@ -1767,6 +1768,7 @@ const H: Record<string, Handler> = {
   ...AI_H,
   ...SETTINGS_H,
   ...LIB_SHARE_H,
+  ...LIB_FOLDER_H,
   ...LIB_REVIEW_H,
   ...LIB_DEV_H,
   ...CURRICULUM_H,

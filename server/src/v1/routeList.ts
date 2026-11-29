@@ -382,6 +382,12 @@ export const ROUTES: RouteDef[] = [
   d('libSetGet', 'GET', '/lib/items/:iid/set', 'lib', 'library.read'),
   d('libSetPut', 'PUT', '/lib/items/:iid/set', 'lib', 'library.read'),
   d('libParentPut', 'PUT', '/lib/items/:iid/parent', 'lib', 'library.read'),
+  // Thư mục (`libFolders.ts`; chủ thư mục kiểm trong hàm xử lý).
+  d('libFolderList', 'GET', '/lib/folders', 'lib', 'library.read'),
+  d('libFolderCreate', 'POST', '/lib/folders', 'lib', 'library.read'),
+  d('libFolderMove', 'POST', '/lib/folders/move-items', 'lib', 'library.read'),
+  d('libFolderPatch', 'PATCH', '/lib/folders/:fid', 'lib', 'library.read'),
+  d('libFolderDelete', 'DELETE', '/lib/folders/:fid', 'lib', 'library.read'),
   d('libItemFile', 'GET', '/lib/items/:iid/file', 'lib', 'library.read'),
   // Audio tương tác (SPEC §11.7; `audio.ts`). Quyền sửa kiểm trong hàm xử lý như sửa tệp của mục.
   d('libAudioGet', 'GET', '/lib/items/:iid/interactive', 'lib', 'library.read'),

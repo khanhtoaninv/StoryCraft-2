@@ -3,7 +3,14 @@
 // tài khoản, không có quyền thì ẩn nút. Chủ mục tự chia sẻ bằng khóa; set một cha nhiều con; "+ Tạo mới".
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { importCourseJson } from '../core/io';
-import { KIND_NAME, type ItemKind, type KhoItem, type MyItem } from '../core/serverLib';
+import { pathLabel, placeTargets } from '../core/folderKit';
+import {
+  KIND_NAME,
+  type FolderInfo,
+  type ItemKind,
+  type KhoItem,
+  type MyItem,
+} from '../core/serverLib';
 import { TRASH_DAYS } from '../core/storage';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
@@ -34,6 +41,7 @@ import {
   type LibSort,
 } from './LibCards';
 import { LibTabs, type LibTab } from './libTabs';
+import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { MoreMenu } from './OpsKit';
@@ -45,7 +53,12 @@ import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUplo
 import { UseForSession } from './UseForSession';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
-const FRAME_PATH: Partial<Record<ItemKind, string>> = { reading: 'rd', audio: 'au', video: 'vd', pdf: 'pf' };
+const FRAME_PATH: Partial<Record<ItemKind, string>> = {
+  reading: 'rd',
+  audio: 'au',
+  video: 'vd',
+  pdf: 'pf',
+};
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: { kind: ItemKind; id: string }) {
@@ -148,6 +161,27 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [tagging, setTagging] = useState<LibCard | null>(null);
   const [creating, setCreating] = useState(false);
   const [addingHtml, setAddingHtml] = useState(false);
+  // Thư mục (SPEC §11.6): chỉ ở "Của tôi" và Hệ thống.
+  const scope = tab === 'mine' ? 'mine' : tab === 'system' ? 'system' : null;
+  // Trạng thái theo tab / phạm vi: đổi tab thì về gốc, bỏ chọn (không cần effect).
+  const [fold, setFold] = useState<{ scope: string | null; list: FolderInfo[] }>({
+    scope: null,
+    list: [],
+  });
+  const folders = fold.scope === scope ? fold.list : [];
+  const [openState, setOpenState] = useState<{ tab: string; id: string | null }>({ tab, id: null });
+  const openAt = openState.tab === tab ? openState.id : null;
+  const setOpenAt = (id: string | null) => setOpenState({ tab, id });
+  const [pickState, setPickState] = useState<{ tab: string; ids: string[] }>({ tab, ids: [] });
+  const picked = pickState.tab === tab ? pickState.ids : [];
+  const setPicked = (f: string[] | ((p: string[]) => string[])) =>
+    setPickState((s0) => ({
+      tab,
+      ids: typeof f === 'function' ? f(s0.tab === tab ? s0.ids : []) : f,
+    }));
+  const [moving, setMoving] = useState<
+    { kind: 'items'; ids: string[] } | { kind: 'folder'; f: FolderInfo } | null
+  >(null);
   const zip = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const json = useRef<HTMLInputElement>(null);
@@ -178,6 +212,11 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         setData({ tab, cards: [] });
       },
     );
+    if (scope)
+      void lib.folders(scope).then(
+        (r) => !stale && setFold({ scope, list: r }),
+        () => !stale && setFold({ scope, list: [] }),
+      );
     if (tab !== 'sys')
       void lib.trash().then(
         (r) => !stale && setTrash(r),
@@ -186,17 +225,25 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     return () => {
       stale = true;
     };
-  }, [lib, tab, rev]);
-
+  }, [lib, tab, scope, rev]);
   if (!lib) return <NeedSchool title="Thư viện" />;
 
   const all = data?.tab === tab ? data.cards : null;
   const match = matcher(q);
+  const foldersOn = !!scope;
+  /** Đang tìm / lọc: quét mọi thư mục, hiện đường dẫn (SPEC §11.6). */
+  const searching = !!q.trim() || !!kind || filter.length > 0;
+  const here = folders.some((f) => f.id === openAt) ? openAt : null;
+  const byOrigin = new Map((all ?? []).map((x) => [x.originId, x]));
+  /** Thư mục của thẻ; mục con của set theo mục cha. */
+  const folderOf = (x: LibCard): string | null =>
+    x.folder ?? (x.parent ? (byOrigin.get(x.parent.originId)?.folder ?? null) : null);
   const shown =
     all &&
     sortCards(
       all.filter(
         (x) =>
+          (!foldersOn || searching || folderOf(x) === here) &&
           (!kind || x.kind === kind) &&
           filter.every((t) => x.tags?.includes(t)) &&
           match([x.title, x.ownerName, x.topic ?? '', x.description ?? '', ...(x.tags ?? [])]),
@@ -229,6 +276,72 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       itemKind: x.kind,
     });
   };
+  // ----- Thư mục -----
+  const rootName = tab === 'system' ? 'Hệ thống' : 'Của tôi';
+  /** Mục chuyển được: của mình (hoặc Hệ thống với Học vụ), không phải mục con của set. */
+  const movable = (x: LibCard) => foldersOn && !x.hasParent && ownsEntry(me, x);
+  const newFolder = () =>
+    void guard(async () => {
+      if (!scope) return;
+      const d = await confirmDialog({
+        title: 'Thư mục mới',
+        input: { label: 'Tên thư mục', value: '', required: true },
+        confirmLabel: 'Tạo',
+      });
+      if (!d.ok) return;
+      await lib.createFolder(scope, d.value, here);
+      refresh();
+    });
+  const renameFolder = (f: FolderInfo) =>
+    void guard(async () => {
+      const d = await confirmDialog({
+        title: 'Đổi tên thư mục',
+        input: { label: 'Tên thư mục', value: f.name, required: true },
+        confirmLabel: 'Đổi tên',
+      });
+      if (!d.ok || d.value.trim() === f.name) return;
+      await lib.patchFolder(f.id, { name: d.value });
+      refresh();
+    });
+  const removeFolder = (f: FolderInfo) =>
+    void guard(async () => {
+      const subs = folders.filter((x) => x.parent === f.id).length;
+      const d = await confirmDialog({
+        title: `Xóa thư mục "${f.name}"?`,
+        body: `Thư mục có ${f.items} mục và ${subs} thư mục con. Mục và thư mục con được dời lên một cấp, không bị xóa.`,
+        confirmLabel: 'Xóa thư mục',
+        danger: true,
+      });
+      if (!d.ok) return;
+      await lib.deleteFolder(f.id);
+      if (openAt === f.id) setOpenAt(f.parent);
+      refresh();
+    });
+  /** Chuyển mục (mã mục) vào thư mục; null = ra gốc. */
+  const moveItems = (ids: string[], folder: string | null) =>
+    void guard(async () => {
+      await lib.moveToFolder(ids, folder);
+      toast(
+        folder
+          ? `Đã chuyển ${ids.length} mục vào "${folders.find((f) => f.id === folder)?.name ?? ''}".`
+          : `Đã chuyển ${ids.length} mục ra ${rootName}.`,
+      );
+      setPicked([]);
+      refresh();
+    });
+  const movePicked = (folder: string | null) => {
+    const m = moving;
+    setMoving(null);
+    if (!m) return;
+    if (m.kind === 'items') return moveItems(m.ids, folder);
+    void guard(async () => {
+      await lib.patchFolder(m.f.id, { parent: folder });
+      refresh();
+    });
+  };
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
   const act = (fn: () => Promise<boolean | void>) =>
     void guard(async () => {
       if ((await fn()) !== false) refresh();
@@ -448,6 +561,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     if (own && !waiting && !course) add('rename', 'Đổi tên', () => act(() => renameEntry(lib, x)));
     if (own && x.system && x.kind === 'storyline')
       add('replace', 'Tải gói mới thay thế…', () => replaceZip(x));
+    if (movable(x))
+      add('move', 'Chuyển vào thư mục…', () => setMoving({ kind: 'items', ids: [x.id] }));
     if (canTag) add('tags', 'Gắn tag', () => setTagging(x));
     if (own && !waiting) {
       if (!x.hasParent) add('child', '+ Thêm mục con', () => setPicker({ mode: 'child', item: x }));
@@ -490,6 +605,19 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       onOpen={() => openItem(x.id)}
       onOpenParent={openItem}
       onTag={addTag}
+      pick={
+        movable(x) ? { checked: picked.includes(x.id), onToggle: () => toggle(x.id) } : undefined
+      }
+      onDrag={
+        movable(x)
+          ? (e) => {
+              const ids = picked.includes(x.id) ? picked : [x.id];
+              e.dataTransfer.setData(DRAG_ITEMS, JSON.stringify(ids));
+              e.dataTransfer.effectAllowed = 'move';
+            }
+          : undefined
+      }
+      path={foldersOn && searching && folderOf(x) ? pathLabel(folders, folderOf(x)) : undefined}
       lock={<LockButton lib={lib} me={me} item={x} onChanged={refresh} />}
       actions={
         <>
@@ -546,6 +674,16 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                 />
                 Đưa vào Hệ thống
               </label>
+            )}
+            {foldersOn && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="lib-create-folder"
+                onClick={newFolder}
+              >
+                Thư mục mới
+              </button>
             )}
             {/* Bài app, Storyline chỉ người soạn bài. */}
             {KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline')).map((k) => (
@@ -627,6 +765,38 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         view={view}
         onView={toggleView}
       />
+      {foldersOn && !searching && (
+        <FolderStrip
+          root={rootName}
+          folders={folders}
+          at={here}
+          onGo={(id) => {
+            setOpenAt(id);
+            setPicked([]);
+            setLimit(PAGE);
+          }}
+          onDropItems={(folder, ids) => moveItems(ids, folder)}
+          onRename={renameFolder}
+          onMove={(f) => setMoving({ kind: 'folder', f })}
+          onRemove={removeFolder}
+        />
+      )}
+      {picked.length > 0 && (
+        <div className="lib-pickbar" role="status" data-testid="lib-pickbar">
+          <b>Đã chọn {picked.length} mục</b>
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            data-testid="lib-pick-move"
+            onClick={() => setMoving({ kind: 'items', ids: picked })}
+          >
+            Chuyển vào thư mục…
+          </button>
+          <button type="button" className="ui-btn ui-btn--line" onClick={() => setPicked([])}>
+            Bỏ chọn
+          </button>
+        </div>
+      )}
       {filter.length > 0 && (
         <div className="lib-filter" data-testid="lib-filter">
           <b>Đang lọc theo tag:</b>
@@ -661,7 +831,9 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       {shown?.length === 0 && !error && (
         <p className="acc-muted">
           {all?.length
-            ? 'Không có mục nào khớp.'
+            ? foldersOn && !searching && here
+              ? 'Thư mục trống. Kéo mục vào đây hoặc dùng "Chuyển vào thư mục…".'
+              : 'Không có mục nào khớp.'
             : tab === 'mine'
               ? 'Chưa có mục nào. Bấm "+ Tạo mới".'
               : tab === 'system'
@@ -772,6 +944,32 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           item={fresh(tagging)}
           onClose={() => setTagging(null)}
           onChanged={refresh}
+        />
+      )}
+      {moving && (
+        <MoveDialog
+          title={
+            moving.kind === 'folder'
+              ? `Chuyển thư mục "${moving.f.name}" vào…`
+              : `Chuyển ${moving.ids.length} mục vào thư mục…`
+          }
+          root={rootName}
+          folders={folders}
+          allowed={
+            moving.kind === 'folder'
+              ? placeTargets(folders, moving.f.id)
+              : [null, ...folders.map((f) => f.id)]
+          }
+          current={
+            moving.kind === 'folder'
+              ? moving.f.parent
+              : (() => {
+                  const c = all?.find((x) => x.id === moving.ids[0]);
+                  return c ? folderOf(c) : null;
+                })()
+          }
+          onPick={movePicked}
+          onClose={() => setMoving(null)}
         />
       )}
       {creating && <NewCourseDrawer onClose={() => setCreating(false)} />}

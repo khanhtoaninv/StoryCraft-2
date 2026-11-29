@@ -130,8 +130,20 @@ export const VISIBILITY_NAME: Record<Visibility, string> = {
   public: 'Công khai',
 };
 
+/** Một thư mục của Thư viện (SPEC §11.6 "Thư mục"): `items` là số dòng bài ngay trong thư mục. */
+export interface FolderInfo {
+  id: string;
+  parent: string | null;
+  name: string;
+  pos: number;
+  items: number;
+}
+export type FolderScope = 'mine' | 'system';
+
 /** Tag, set và giáo trình của một dòng bài (máy chủ gắn vào mỗi mục). */
 export interface LinkInfo {
+  /** Thư mục chứa mục (null = gốc); chỉ có ở "Của tôi" và Hệ thống. Mục con của set theo mục cha. */
+  folder?: string | null;
   tags?: string[];
   /** Mục cha người gọi thấy. */
   parent?: { id: string; originId: string; title: string } | null;
@@ -443,6 +455,25 @@ export class LibApi {
   }
   async trash(): Promise<MyItem[]> {
     return must(await this.call<MyItem[]>('GET', '/lib/trash'));
+  }
+  // ----- Thư mục (SPEC §11.6 "Thư mục") -----
+  async folders(scope: FolderScope): Promise<FolderInfo[]> {
+    return must(await this.call<FolderInfo[]>('GET', `/lib/folders?scope=${scope}`));
+  }
+  async createFolder(scope: FolderScope, name: string, parent: string | null): Promise<FolderInfo> {
+    return must(await this.call<FolderInfo>('POST', '/lib/folders', { scope, name, parent }));
+  }
+  /** Đổi tên hoặc dời (`parent`); chỉ gửi điều cần đổi. */
+  async patchFolder(id: string, patch: { name?: string; parent?: string | null }) {
+    must(await this.call('PATCH', `/lib/folders/${enc(id)}`, patch));
+  }
+  /** Xóa thư mục: mục và thư mục con dời lên một cấp. */
+  async deleteFolder(id: string): Promise<{ moved: number; folders: number }> {
+    return must(await this.call('DELETE', `/lib/folders/${enc(id)}`));
+  }
+  /** Chuyển mục (mã mục, tối đa 100) vào thư mục; `folder` null = ra gốc. */
+  async moveToFolder(ids: string[], folder: string | null) {
+    must(await this.call('POST', '/lib/folders/move-items', { ids, folder }));
   }
   async copyItem(id: string) {
     must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));

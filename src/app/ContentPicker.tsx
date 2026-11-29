@@ -26,6 +26,8 @@ export interface PickEntry {
   at: number;
   tags: string[];
   parent?: { originId: string; title: string } | null;
+  /** Thư mục chứa mục (Của tôi, Hệ thống); null = gốc. */
+  folder?: string | null;
   /** Chữ thêm ở dòng phụ (trạng thái khóa…). */
   state?: string;
   /** Đã có sẵn: không chọn lại. */

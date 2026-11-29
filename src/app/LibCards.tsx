@@ -1,6 +1,6 @@
 // Phần dùng chung của các trang dạng Thư viện (Thư viện, Kiểm duyệt; kế hoạch TV-1): tìm, chip loại, sắp xếp,
 // lưới / hàng, thẻ, "Xem thêm".
-import { useState, type ReactNode } from 'react';
+import { useState, type DragEvent, type ReactNode } from 'react';
 import { KIND_NAME, type ItemKind } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
 import type { LibEntry } from './libActions';
@@ -133,6 +133,9 @@ export function LibCardBox({
   lock,
   actions,
   testId,
+  pick,
+  onDrag,
+  path,
 }: {
   item: LibEntry;
   view: LibView;
@@ -144,6 +147,12 @@ export function LibCardBox({
   lock: ReactNode;
   actions: ReactNode;
   testId: string;
+  /** Ô chọn nhiều (thư mục: chuyển nhiều mục một lần). */
+  pick?: { checked: boolean; onToggle: () => void };
+  /** Kéo thẻ thả lên thư mục. */
+  onDrag?: (e: DragEvent) => void;
+  /** Đường dẫn thư mục khi đang tìm / lọc ("Unit 3 › Reading"). */
+  path?: string;
 }) {
   const sets = item.children ?? 0;
   const tags = item.tags ?? [];
@@ -153,7 +162,19 @@ export function LibCardBox({
       data-testid={testId}
       data-id={item.id}
       data-kind={item.kind}
+      draggable={!!onDrag}
+      onDragStart={onDrag}
     >
+      {pick && (
+        <input
+          type="checkbox"
+          className="lib-pick"
+          aria-label={`Chọn: ${item.title}`}
+          checked={pick.checked}
+          data-testid="lib-pick"
+          onChange={pick.onToggle}
+        />
+      )}
       <button
         type="button"
         className={sets ? 'kho-card__open kho-card__open--set' : 'kho-card__open'}
@@ -168,6 +189,11 @@ export function LibCardBox({
           {item.title}
         </button>
         <span className="acc-muted">{meta}</span>
+        {path && (
+          <span className="lib-card__path" data-testid="lib-card-path">
+            {path}
+          </span>
+        )}
         {item.parent && (
           <button
             type="button"

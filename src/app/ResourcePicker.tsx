@@ -3,7 +3,8 @@
 // tick. Chỉ lưu con trỏ. Khung chung `ContentPicker`.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
-import type { ItemKind, KhoItem, MyItem } from '../core/serverLib';
+import { pathLabel } from '../core/folderKit';
+import type { FolderInfo, ItemKind, KhoItem, MyItem } from '../core/serverLib';
 import { okUrl } from '../core/workMatch';
 import { confirmDialog, toast } from '../ui/overlay';
 import { ContentPicker, type PickChosen, type PickEntry } from './ContentPicker';
@@ -50,6 +51,7 @@ const fromKho = (x: KhoItem): PickEntry => ({
   at: x.doneAt,
   tags: x.tags ?? [],
   parent: x.parent,
+  folder: x.folder ?? null,
 });
 const fromMine = (x: MyItem): PickEntry => ({
   key: `l:${x.id}`,
@@ -61,6 +63,7 @@ const fromMine = (x: MyItem): PickEntry => ({
   at: x.updatedAt,
   tags: x.tags ?? [],
   parent: x.parent,
+  folder: x.folder ?? null,
   state: (x.visibility ?? 'private') === 'private' ? 'Đang khóa' : 'Đang chia sẻ',
 });
 const fromFile = (f: ClassFile): PickEntry => ({
@@ -101,6 +104,9 @@ export function ResourcePicker({
   const [lists, setLists] = useState<Partial<Record<PickSource, PickEntry[]>>>({});
   const [chosen, setChosen] = useState<PickChosen[]>([]);
   const [busy, setBusy] = useState(false);
+  // Thư mục (Của tôi, Hệ thống): lọc theo thư mục; "Thêm cả thư mục" chọn mọi mục ngay trong thư mục.
+  const [folders, setFolders] = useState<Partial<Record<PickSource, FolderInfo[]>>>({});
+  const [folderSel, setFolderSel] = useState<{ src: PickSource; id: string }>({ src: 'mine', id: '' });
   const upload = useRef<HTMLInputElement>(null);
   const missing = !lists[src];
 
@@ -126,6 +132,30 @@ export function ResourcePicker({
     );
   }, [src, sid, cid, missing]);
 
+  const fscope = src === 'mine' ? 'mine' : src === 'system' ? 'system' : null;
+  const fmissing = !!fscope && !folders[src];
+  useEffect(() => {
+    const L = libApi();
+    if (!fscope || !fmissing || !L) return;
+    void L.folders(fscope).then(
+      (r) => setFolders((f) => ({ ...f, [src]: r })),
+      () => setFolders((f) => ({ ...f, [src]: [] })),
+    );
+  }, [src, fscope, fmissing]);
+  const flist = (fscope && folders[src]) || [];
+  const sel = folderSel.src === src && flist.some((f) => f.id === folderSel.id) ? folderSel.id : '';
+  const all = lists[src] ?? null;
+  const originFolder = new Map((all ?? []).map((e) => [e.origin, e.folder ?? null]));
+  /** Thư mục của mục; mục con của set theo mục cha. */
+  const inFolder = (e: PickEntry) =>
+    e.folder ?? (e.parent ? (originFolder.get(e.parent.originId) ?? null) : null);
+  const shown = all && sel ? all.filter((e) => inFolder(e) === sel) : all;
+  const addFolder = () => {
+    const add = (shown ?? []).filter((e) => !e.had && !chosen.some((x) => x.entry.key === e.key));
+    if (!add.length) return toast('Không còn mục nào để thêm trong thư mục này.', 'warn');
+    setChosen((c) => [...c, ...add.map((entry) => ({ entry, from: SOURCE_NAME[src] }))]);
+    toast(`Đã chọn ${add.length} mục trong thư mục.`);
+  };
   const toggle = (e: PickEntry) =>
     setChosen((c) =>
       c.some((x) => x.entry.key === e.key)
@@ -208,42 +238,74 @@ export function ResourcePicker({
       tab={src}
       onTab={(id) => setSrc(id as PickSource)}
       tabTest="pick-src"
-      entries={lists[src] ?? null}
+      entries={shown}
       chosen={chosen}
       onToggle={toggle}
       tools={
-        src === 'mine' && (
+        (src === 'mine' || !!flist.length) && (
           <span className="acc-row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="pick-upload"
-              disabled={busy}
-              onClick={() => upload.current?.click()}
-            >
-              Tải lên…
-            </button>
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="pick-link"
-              disabled={busy}
-              onClick={addLink}
-            >
-              Dán link…
-            </button>
-            <input
-              ref={upload}
-              type="file"
-              hidden
-              accept={FILE_ACCEPT}
-              data-testid="pick-file"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void uploadMine(f);
-                e.target.value = '';
-              }}
-            />
+            {flist.length > 0 && (
+              <>
+                <select
+                  className="ui-input"
+                  aria-label="Thư mục"
+                  value={sel}
+                  data-testid="pick-folder"
+                  onChange={(e) => setFolderSel({ src, id: e.target.value })}
+                >
+                  <option value="">Mọi thư mục</option>
+                  {flist.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {pathLabel(flist, f.id)}
+                    </option>
+                  ))}
+                </select>
+                {sel && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="pick-folder-all"
+                    onClick={addFolder}
+                  >
+                    Chọn cả thư mục
+                  </button>
+                )}
+              </>
+            )}
+            {src === 'mine' && (
+              <>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="pick-upload"
+                  disabled={busy}
+                  onClick={() => upload.current?.click()}
+                >
+                  Tải lên…
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="pick-link"
+                  disabled={busy}
+                  onClick={addLink}
+                >
+                  Dán link…
+                </button>
+                <input
+                  ref={upload}
+                  type="file"
+                  hidden
+                  accept={FILE_ACCEPT}
+                  data-testid="pick-file"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadMine(f);
+                    e.target.value = '';
+                  }}
+                />
+              </>
+            )}
           </span>
         )
       }
