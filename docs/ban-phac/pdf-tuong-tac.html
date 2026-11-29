@@ -215,7 +215,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label><input type="checkbox" id="topt-pause" checked> Dừng xem câu hỏi khi sang vùng mới</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · G toàn trang · [ ] vùng nhìn trước / sau · , . hoặc phím 1–9 đổi trang · A hiện / ẩn hết trang · bấm vào vùng: hiện riêng (không ẩn lại) · cuộn chuột: phóng · kéo: dời · bấm đúp: toàn trang</p>
+  <p class="thelp">Space tiếp · Backspace lùi · G toàn trang · [ ] vùng nhìn trước / sau · , . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào vùng: hiện riêng (không ẩn lại) · cuộn chuột: phóng · kéo: dời · bấm đúp: toàn trang</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -612,6 +612,10 @@ function viewStep(d){
 function toggleOver(){pushT();T.st.over=!T.st.over;T.st.cur=[];apply()}
 function toggleAll(){pushT();var s=T.st,G=T.G[s.pi],all=G.every(isOn);
   G.forEach(function(g){g.regs.forEach(function(r){if(all)delete s.shown[r.id];else s.shown[r.id]=1})});s.cur=[];apply()}
+function showAll(){var s=T.st,G=T.G[s.pi];if(G.every(isOn))return;pushT();
+  G.forEach(function(g){g.regs.forEach(function(r){s.shown[r.id]=1})});s.cur=[];apply()}
+function hideAll(){var s=T.st,G=T.G[s.pi];pushT();
+  G.forEach(function(g){g.regs.forEach(function(r){delete s.shown[r.id]})});s.cur=[];apply()}
 function resetAll(){pushT();T.st=freshState();apply()}
 function toggleStep(id){
   var s=T.st,g=T.G[s.pi].filter(function(x){return x.regs.some(function(r){return r.id===id})})[0];if(!g)return;
@@ -659,8 +663,9 @@ window.addEventListener('keydown',function(e){
   else if(k==='.')pageBy(1);
   else if(k===',')pageBy(-1);
   else if(/^[1-9]$/.test(k))goPage(+k-1);
-  else if(k==='a'||k==='A')toggleAll();
-  else if(k==='Home')resetAll();
+  else if(k==='a')showAll();      /* chỉ hiện; ẩn hết cần Shift+A để không lỡ tay mất đáp án */
+  else if(k==='A')hideAll();
+  else if(k==='Home'&&e.shiftKey)resetAll();
   else if(k==='Escape')closeTeach();
   else ok=false;
   if(ok){e.preventDefault();e.stopPropagation()}},true);
