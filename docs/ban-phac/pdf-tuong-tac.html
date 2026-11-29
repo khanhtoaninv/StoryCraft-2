@@ -680,7 +680,7 @@ function union(list){var x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;list.forEach(function(r){
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function addRegion(kind,rect,label){pushH();
   if((kind==='fill'||kind==='ring')&&DSZ!=='s'&&rect.h<=SZH.s+1){var c0=rect.y+rect.h/2;rect.h=SZH[DSZ];rect.y=Math.max(0,Math.round(c0-rect.h/2))}
-  var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};if(rect.d)r.d=rect.d;if(rect.fl)r.fl=true;if(kind==='link')r.ok=true;if(kind==='paint')r.color=S.color||'#ef4444';if(kind==='ring'&&S.shapeDef)r.shape=S.shapeDef;
+  var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};if(rect.d)r.d=rect.d;if(rect.fl)r.fl=true;if(kind==='link'||kind==='ring')r.ok=true; /* mặc định là đáp án đúng */if(kind==='paint')r.color=S.color||'#ef4444';if(kind==='ring'&&S.shapeDef)r.shape=S.shapeDef;
   S.regions.push(r);S.sel={t:'r',id:r.id};S.editing=kind==='fill'?r.id:null;renderAll()}
 function addView(rect){pushH();var v={id:uid(),x:rect.x,y:rect.y,w:Math.max(60,rect.w),h:Math.max(40,rect.h)};
   S.views.push(v);S.sel={t:'v',id:v.id};renderAll()}
@@ -773,7 +773,7 @@ ov.addEventListener('pointerdown',function(e){
 ov.addEventListener('dblclick',function(e){var el=e.target.closest('.rg.fill');if(el){S.sel={t:'r',id:el.dataset.id};S.editing=el.dataset.id;renderAll()}});
 ov.addEventListener('click',function(e){
   var b=e.target.closest('[data-qa]');if(!b)return;if(b.dataset.qa.indexOf('mu-')===0){multiAct(b.dataset.qa,b);return}var it=getSel();if(!it)return;var a=b.dataset.qa;
-  if(a==='kind'){pushH();it.kind=b.dataset.k;if(it.kind==='fill'&&!it.text)S.editing=it.id;renderAll()}
+  if(a==='kind'){pushH();it.kind=b.dataset.k;if(it.kind==='ring'&&it.ok===undefined)it.ok=true;if(it.kind==='fill'&&!it.text)S.editing=it.id;renderAll()}
   else if(a==='ok'||a==='bad'){var v=(a==='ok');if((it.ok===true)!==v){pushH();it.ok=v}renderAll()}
   else if(a==='shape'){pushH();if(b.dataset.s==='ring')delete it.shape;else it.shape=b.dataset.s;S.shapeDef=b.dataset.s==='ring'?'':b.dataset.s;renderAll()}
   else if(a==='pcol'){pushH();it.color=b.dataset.c;S.color=b.dataset.c;renderAll()}
