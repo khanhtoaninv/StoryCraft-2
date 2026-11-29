@@ -191,6 +191,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .vw.lk{background:transparent;border:1px solid rgba(11,140,233,.55);pointer-events:none}
 .vw.lk .vl{opacity:.7}
 .vw .vk{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#ov .rg .rx{position:absolute;right:-7px;top:-7px;width:15px;height:15px;padding:0;border-radius:50%;border:1px solid rgba(24,24,27,.45);background:#fff;color:#3f3f46;font:600 9px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:4;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+#ov .rg .rx:hover{background:#dc2626;border-color:#dc2626;color:#fff}
 .vw .vk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .vw.lk .vk{background:var(--accent);color:#fff}
 .rg.lk,.mb.lk{pointer-events:none}.mb.lk .rs{display:none}
@@ -475,7 +477,7 @@ function renderOv(){
   S.regions.forEach(function(r){if(r.hide)return;var e=document.createElement('div');var isSel=S.sel&&S.sel.t==='r'&&S.sel.id===r.id&&!r.lock;
     e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'')+(isSel?' sel':'')+(r.lock?' lk':'');e.dataset.t='r';e.dataset.id=r.id;box(e,r);
     if(r.kind==='fill'){e.style.fontSize=Math.max(11,Math.min(r.h*.7,17))+'px';e.innerHTML=r.text?esc(r.text):'<em>gõ đáp án</em>'}
-    e.insertAdjacentHTML('beforeend','<b class="bd">'+r.step+'</b>'+(isSel?'<i class="rs"></i>':''));
+    e.insertAdjacentHTML('beforeend','<b class="bd">'+r.step+'</b>'+(isSel?'<i class="rs"></i>':'')+(r.lock?'':'<button type="button" class="rx" title="Xóa đáp án" aria-label="Xóa đáp án">✕</button>'));
     if(S.editing===r.id&&!r.lock){var inp=document.createElement('input');inp.className='in';inp.value=r.text;inp.setAttribute('aria-label','Đáp án');e.appendChild(inp);
       setTimeout(function(){inp.focus();inp.select()},0);bindInput(inp,r.id)}
     ov.appendChild(e)});
@@ -601,6 +603,7 @@ function finishDraw(e,a,b){
     else addView(rect)}}
 ov.addEventListener('pointerdown',function(e){
   if(e.target.closest('.qm')||e.target.closest('.in'))return;
+  var rx=e.target.closest('.rx');if(rx){var rr=find('r',rx.parentNode.dataset.id);if(rr){S.sel={t:'r',id:rr.id};S.editing=null;delSel()}e.preventDefault();e.stopPropagation();return}
   var vk=e.target.closest('.vk');if(vk){var vv=find('v',vk.parentNode.dataset.id);if(vv){pushH();toggleFlag([vv],'lock');renderAll()}e.preventDefault();e.stopPropagation();return}
   var mbd=e.target.closest('.mb');if(mbd&&!mbd.classList.contains('lk')){dragMedia(e,mbd);return}
   var el=e.target.closest('.rg,.vw'),p=pt(e);
