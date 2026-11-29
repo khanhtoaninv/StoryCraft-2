@@ -12,7 +12,7 @@ export async function uploadClassFile(sid: string, cid: string, f: File, title?:
   const lib = libApi();
   // Lớp nhận mọi loại ảnh (kể cả loại thư viện không nhận).
   const kind = f.type.startsWith('image/') ? 'image' : kindOfFile(f);
-  if (!lib || !kind || kind === 'html') throw new Error('Chỉ nhận ảnh, PDF, video, audio.');
+  if (!lib || !kind) throw new Error('Chỉ nhận ảnh, PDF, video, audio.');
   const bytes = new Uint8Array(await f.arrayBuffer());
   const hash = hexOf(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
   if ((await lib.missing([hash])).length) await lib.putBlob(hash, bytes);

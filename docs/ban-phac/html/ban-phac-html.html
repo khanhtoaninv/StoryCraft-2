@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="vi" data-ui-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản phác: mục HTML (zip, tệp lẻ, link) và khung chiếu</title>
+<style>
+/* Token UI app (Soft Mono, SPEC §9.3). Bản phác chỉ dùng token, không màu lạ. */
+:root,[data-ui-theme=light]{color-scheme:light;--bg:#F4F4F5;--surface:#fff;--alt:#F0F0F2;--hover:#E7E7EA;--border:#E4E4E7;--strong:#D4D4D8;--text:#18181B;--muted:#6B6B74;--primary:#18181B;--onPrimary:#fff;--accent:#0B8CE9;--accentSoft:rgb(11 140 233/14%);--selection:#E9E9EC;--danger:#DC2626;--dangerSoft:#FEF2F2;--warning:#EA580C;--warnSoft:#FFF4EC;--scrim:rgb(9 9 11/36%);--pop:0 8px 24px rgb(0 0 0/10%),0 1px 3px rgb(0 0 0/6%)}
+[data-ui-theme=dark]{color-scheme:dark;--bg:#0A0A0B;--surface:#18181B;--alt:#27272A;--hover:#323238;--border:#2E2E33;--strong:#3F3F46;--text:#FAFAFA;--muted:#A1A1AA;--primary:#FAFAFA;--onPrimary:#18181B;--accent:#3BADFF;--accentSoft:rgb(59 173 255/18%);--selection:#2E2E33;--danger:#F87171;--dangerSoft:rgb(248 113 113/12%);--warning:#FB923C;--warnSoft:rgb(251 146 60/12%);--scrim:rgb(0 0 0/55%);--pop:0 8px 24px rgb(0 0 0/50%),0 0 0 1px #2E2E33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 'Inter Variable',Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.top h1{font-size:14px;margin:0;font-weight:700}
+.muted{color:var(--muted)}
+.sp{flex:1}
+.blk{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.blk>h2{margin:0 0 4px;font-size:14px;font-weight:600}
+.blk>p.note{margin:0 0 12px;color:var(--muted);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.cap{font-size:12px;color:var(--muted);font-weight:500;margin:0 0 6px}
+/* nút */
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:1px solid transparent;border-radius:999px;font-weight:500;background:var(--alt)}
+.btn:hover{background:var(--hover)}
+.btn.main{background:var(--primary);color:var(--onPrimary)}
+.btn.main:hover{opacity:.88}
+.btn.line{background:var(--surface);border-color:var(--border)}
+.btn.line:hover{background:var(--alt)}
+.btn.off{opacity:.4;cursor:not-allowed}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbtn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--border);background:var(--surface)}
+.iconbtn:hover{background:var(--alt)}
+/* hộp thoại */
+.scrim{background:var(--scrim);border-radius:14px;padding:24px 16px;display:grid;place-items:center;min-height:100%}
+.dlg{width:100%;max-width:520px;background:var(--surface);border-radius:16px;box-shadow:var(--pop);padding:20px;display:flex;flex-direction:column;gap:14px}
+.dlg h3{margin:0;font-size:16px;font-weight:600}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.seg{display:inline-flex;padding:3px;background:var(--alt);border-radius:999px;align-self:flex-start}
+.seg span{padding:4px 14px;border-radius:999px;font-weight:500;color:var(--muted)}
+.seg span.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgb(0 0 0/8%)}
+.drop{border:1.5px dashed var(--strong);border-radius:14px;padding:22px 16px;display:grid;justify-items:center;gap:6px;text-align:center}
+.drop .ico{width:20px;height:20px;color:var(--muted)}
+label.f{display:grid;gap:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.in{height:32px;padding:0 12px;background:var(--alt);border:1px solid transparent;border-radius:10px;color:var(--text);font-weight:400;font-size:13px;display:flex;align-items:center}
+.in.focus{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px var(--accentSoft)}
+.in.err{border-color:var(--danger)}
+.errtxt{font-size:12px;color:var(--danger);font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:999px;background:var(--alt);font-size:12px;font-weight:500}
+.chip.dark{background:var(--primary);color:var(--onPrimary)}
+.file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+.file b{font-weight:600}
+.list{display:grid;gap:2px}
+.li{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px}
+.li.sel{background:var(--selection);font-weight:600}
+.radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--strong);flex:none}
+.li.sel .radio{border:5px solid var(--primary)}
+.warn{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;background:var(--warnSoft)}
+.warn .ico{color:var(--warning);margin-top:2px}
+.warn b{display:block;font-size:13px;font-weight:600}
+.warn span{font-size:12px;color:var(--muted)}
+details.rules{border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+details.rules summary{cursor:pointer;font-weight:500}
+details.rules ul{margin:8px 0 2px;padding-left:18px;color:var(--muted);font-size:12px}
+details.rules li{margin:2px 0}
+code{font:12px ui-monospace,Consolas,monospace;background:var(--alt);padding:1px 5px;border-radius:6px}
+/* khung chiếu */
+.play{position:relative;aspect-ratio:16/9;background:var(--alt);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.play .page{position:absolute;inset:0;display:grid;place-items:center;color:#555;background:#fff;font-family:Georgia,serif}
+.play .page div{text-align:center}
+.play .page small{display:block;font:12px Inter,system-ui,sans-serif;color:#6B6B74;margin-top:6px}
+.play .exit{position:absolute;top:10px;right:10px}
+.overlay{position:absolute;left:12px;right:12px;bottom:10px;height:44px;border:1.5px dashed var(--accent);border-radius:999px;background:var(--accentSoft);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);font-size:12px;font-weight:500}
+.overlay.side{left:auto;top:56px;bottom:56px;width:150px;height:auto;border-radius:14px;flex-direction:column;text-align:center;padding:8px}
+.stack{display:grid;gap:6px;font-size:12px}
+.stack div{padding:8px 12px;border-radius:10px;border:1px solid var(--border)}
+.stack .l3{border:1.5px dashed var(--accent);background:var(--accentSoft)}
+.stack .l2{border-style:dashed;border-color:var(--strong)}
+.blocked{display:grid;place-items:center;text-align:center;gap:10px;padding:24px;height:100%;background:var(--surface)}
+/* màn sửa, thẻ */
+.edit{display:grid;gap:14px;max-width:520px}
+.card{width:220px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.card .th{height:110px;background:var(--alt);display:grid;place-items:center;color:var(--muted)}
+.card .th .ico{width:28px;height:28px}
+.card .bd{padding:10px 12px;display:grid;gap:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.pill-note{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted)}
+.tag{color:var(--muted);font-size:12px}
+.play2{position:relative;aspect-ratio:16/9;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff}
+.play2 .page2{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#555;font-family:Georgia,serif}
+.play2 .page2 small{display:block;font:12px Inter,system-ui,sans-serif;color:#6B6B74;margin-top:6px}
+.handle{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:44px;height:24px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);opacity:.7;box-shadow:var(--pop)}
+.handle:hover{opacity:1}
+.fhead{position:absolute;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--pop)}
+
+.orbx{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;box-shadow:var(--pop);opacity:.65}
+.orbx .dot{position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.capx{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;max-width:calc(100% - 12px);padding:0 4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;box-shadow:var(--pop)}
+.capx .g{display:flex;align-items:center;gap:2px}
+.capx .nm{font-weight:600;padding:0 8px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.capx .orbx{position:static;transform:none;box-shadow:none;border-color:transparent;background:var(--primary);color:var(--onPrimary);opacity:1;margin:3px 4px}
+.capx .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.cbx{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:999px;background:transparent}
+.cbx.on{background:var(--primary);color:var(--onPrimary)}
+.popx{position:absolute;top:64px;left:50%;transform:translateX(-50%);min-width:230px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--pop);padding:6px;display:grid;gap:2px}
+.popx h4{margin:4px 10px 6px;font-size:12px;font-weight:500;color:var(--muted)}
+.popx div{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:8px}
+.popx div.cur{background:var(--selection);font-weight:600}
+table.cmp{width:100%;min-width:760px;border-collapse:collapse;font-size:12px}
+table.cmp th{text-align:left;font-weight:500;color:var(--muted);padding:8px 10px}
+table.cmp td{padding:10px;border-top:1px solid var(--border);vertical-align:top}
+.frame2{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.frame2 .fh{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-bottom:1px solid var(--border)}
+.frame2 .fb{aspect-ratio:16/8;display:grid;place-items:center;text-align:center;background:#fff;color:#555}
+.pillgrp{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--border);border-radius:999px}
+.pbtn{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:999px;background:transparent}
+.pbtn:hover{background:var(--alt)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM10 3v3M12 6v3M10 9v3M12 12v3"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM12 16v4M8 20h8"/></symbol>
+    <symbol id="i-spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M4 20h16M6 14l7-7 5 5-6 6H8z"/></symbol>
+    <symbol id="i-rank" viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-info"viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Bản phác · mục HTML</h1>
+    <span class="muted">zip một hay nhiều tệp, tệp lẻ, link dán vào; chiếu trong một khung</span>
+    <span class="sp"></span>
+    <button class="btn line" type="button" id="theme"><svg class="ico"><use href="#i-sun"/></svg>Sáng / tối</button>
+  </header>
+
+  <!-- 0. CẤU TRÚC HIỆN CÓ -->
+  <section class="blk" aria-labelledby="h0">
+    <h2 id="h0">0. Cấu trúc hiện có của các tài nguyên tương tác (rà soát mã, 29/11/2026)</h2>
+    <p class="note">Audio, Video, Reading chạy cùng một đường: <code>InteractivePlay</code> dựng course tạm trong bộ nhớ, trình dạy (<code>Teach</code>) chạy với một khung khai báo ở sổ đăng ký (<code>FRAMES</code>). Các loại ngoài khung (PDF, Storyline, HTML, link) đang hiện bằng một iframe trần trong <code>TeachShell</code>, chưa có header hay menu.</p>
+    <div style="overflow-x:auto">
+    <table class="cmp">
+      <thead><tr><th>Loại</th><th>Cách chiếu</th><th>Header · menu</th><th>Hàng chân</th><th>Theme</th></tr></thead>
+      <tbody>
+        <tr><td><b>Audio</b></td><td>course tạm + khung <code>audio</code></td><td>tên (trái), menu chỉ icon (phải), đường kẻ ngang: Script, Quiz, bố cục, câu hỏi, A− A A+, Hiện đáp án, Làm lại</td><td>thanh phát, tốc độ, chuyển trang</td><td>theme chung (§7.6)</td></tr>
+        <tr><td><b>Video</b></td><td>course tạm + khung <code>video</code></td><td>như Audio, thêm CC, Dừng ở mốc, phóng to</td><td>như Audio; mốc có popup quiz</td><td>theme chung</td></tr>
+        <tr><td><b>Reading</b></td><td>course tạm + khung <code>reading</code></td><td>như Audio, thêm Che / hiện chữ; từ mới, dẫn chứng</td><td>thanh phát (nếu có âm), tốc độ, chuyển trang</td><td>theme chung</td></tr>
+        <tr><td><b>Storyline, PDF, link</b></td><td>iframe trần trong khung buổi</td><td>không có</td><td>không có</td><td>không áp (§7.6)</td></tr>
+        <tr><td><b>HTML (mới)</b></td><td>iframe sandbox phủ kín khung; icon nổi mở viên nhộng (mục 2c)</td><td>không có header; lệnh của HTML nằm trong viên nhộng cùng công cụ trình chiếu</td><td>không</td><td>nội dung HTML không áp; viên nhộng theo token UI app</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="pill-note">Quy tắc dùng cho phác thảo: nút menu nhỏ gọn bo tròn, chỉ icon, tên hiện khi rê chuột (SPEC §11.7 Audio, bản 3.5); header ngăn nội dung bằng một đường kẻ ngang, không có dòng phụ dưới tên.</p>
+  </section>
+
+  <!-- 1. HỘP THÊM -->
+  <section class="blk" aria-labelledby="h1">
+    <h2 id="h1">1. Thêm bài HTML (Thư viện › Của tôi › + Tạo mới › HTML)</h2>
+    <p class="note">Hộp giữa màn (SPEC §9.2 mục 15). Ba trạng thái: chưa chọn, zip có nhiều tệp HTML, dán link. <b>Lệch cần duyệt:</b> hộp rộng 520 px (quy tắc chung ≤ 400) vì có danh sách tệp.</p>
+    <div class="cols">
+
+      <div>
+        <p class="cap">A. Tải tệp · chưa chọn</p>
+        <div class="scrim"><div class="dlg">
+          <h3>Thêm bài HTML</h3>
+          <div class="seg" role="tablist"><span class="on">Tải tệp</span><span>Dán link</span></div>
+          <div class="drop">
+            <svg class="ico"><use href="#i-upload"/></svg>
+            <b>Kéo thả vào đây hoặc chọn tệp</b>
+            <span class="muted">.zip (một hay nhiều tệp) hoặc một tệp .html · tối đa 500 MB</span>
+            <button class="btn line" type="button">Chọn tệp…</button>
+          </div>
+          <details class="rules" open>
+            <summary>Quy cách đặt tên và đóng gói</summary>
+            <ul>
+              <li>Zip có <b>đúng một</b> tệp HTML: dùng tệp đó, tên tùy ý.</li>
+              <li>Nhiều tệp HTML: tên chuẩn <code>story.html</code>, <code>index_lms.html</code>, <code>index.html</code>, <code>index.htm</code>. Không có thì bạn chọn tệp mở đầu.</li>
+              <li>Nén <b>nội dung</b> thư mục; tệp khởi chạy ở gốc hoặc trong một thư mục bọc ngoài.</li>
+              <li>Đường dẫn tương đối (<code>css/style.css</code>), không bắt đầu bằng <code>/</code>.</li>
+              <li>Tên tệp khớp hoa thường; nên dùng chữ không dấu, số, <code>-</code>, <code>_</code>, không khoảng trắng.</li>
+              <li>Không đặt mật khẩu cho zip. Tối đa 5000 tệp, 50 MB mỗi tệp.</li>
+            </ul>
+          </details>
+          <div class="foot"><button class="btn" type="button">Hủy</button><button class="btn main off" type="button" disabled>Tiếp</button></div>
+        </div></div>
+      </div>
+
+      <div>
+        <p class="cap">B. Tải tệp · zip có nhiều tệp HTML, không có tên chuẩn</p>
+        <div class="scrim"><div class="dlg">
+          <h3>Thêm bài HTML</h3>
+          <div class="seg"><span class="on">Tải tệp</span><span>Dán link</span></div>
+          <div class="file"><svg class="ico"><use href="#i-zip"/></svg><div><b>bai-hoc-5.zip</b><div class="muted">38 tệp · 12,4 MB</div></div><span class="sp"></span><button class="iconbtn" type="button" aria-label="Bỏ tệp này" title="Bỏ tệp này"><svg class="ico"><use href="#i-x"/></svg></button></div>
+          <div>
+            <p class="cap">Chọn tệp mở đầu (không thấy tên chuẩn)</p>
+            <div class="list" role="radiogroup">
+              <div class="li sel"><span class="radio"></span>intro.html</div>
+              <div class="li"><span class="radio"></span>unit1.html</div>
+              <div class="li"><span class="radio"></span>unit2.html</div>
+            </div>
+          </div>
+          <div class="warn"><svg class="ico"><use href="#i-warn"/></svg><div><b>2 chỗ dùng đường dẫn bắt đầu bằng “/”</b><span>Ví dụ <code>/css/main.css</code> trong intro.html. Bài có thể mất kiểu hoặc hình. Vẫn tải lên được.</span></div></div>
+          <label class="f">Tên bài<div class="in focus">Bài học 5: Animals</div></label>
+          <div class="foot"><button class="btn" type="button">Hủy</button><button class="btn main" type="button">Tải lên</button></div>
+        </div></div>
+      </div>
+
+      <div>
+        <p class="cap">C. Dán link</p>
+        <div class="scrim"><div class="dlg">
+          <h3>Thêm bài HTML</h3>
+          <div class="seg"><span>Tải tệp</span><span class="on">Dán link</span></div>
+          <label class="f">Địa chỉ (https)<div class="in focus">https://vi-du.com/bai-hoc/animals</div></label>
+          <div class="muted" style="font-size:12px;display:flex;gap:8px"><svg class="ico" style="margin-top:2px"><use href="#i-info"/></svg>Chiếu trong khung. Trang chặn nhúng thì mở ở tab riêng, có cảnh báo. App không điều khiển được bên trong trang.</div>
+          <label class="f">Tên bài<div class="in">Animals (trang ngoài)</div></label>
+          <label class="f">Tag<div class="in muted">#animals #a2</div></label>
+          <div class="foot"><button class="btn" type="button">Hủy</button><button class="btn main" type="button">Thêm</button></div>
+        </div></div>
+      </div>
+
+      <div>
+        <p class="cap">D. Lỗi thường gặp (hiện ngay trong hộp, chưa tải gì lên)</p>
+        <div class="scrim"><div class="dlg">
+          <h3>Thêm bài HTML</h3>
+          <div class="seg"><span class="on">Tải tệp</span><span>Dán link</span></div>
+          <div class="file" style="border-color:var(--danger)"><svg class="ico" style="color:var(--danger)"><use href="#i-zip"/></svg><div><b>bai-cu.zip</b><div class="errtxt">Không thấy tệp HTML nào trong tệp zip. Hãy nén cả nội dung thư mục chứa trang.</div></div></div>
+          <div class="file" style="border-color:var(--danger)"><svg class="ico" style="color:var(--danger)"><use href="#i-link"/></svg><div><b>http://vi-du.com</b><div class="errtxt">Chỉ nhận địa chỉ bắt đầu bằng https://.</div></div></div>
+          <div class="foot"><button class="btn" type="button">Hủy</button><button class="btn main off" type="button" disabled>Tiếp</button></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. KHUNG CHIẾU -->
+  <section class="blk" aria-labelledby="h2">
+    <h2 id="h2">2. Khung chiếu bài HTML</h2>
+    <p class="note">Toàn màn hình. Nội dung HTML là lớp nền; thanh công cụ trình chiếu và quản lớp (mục 13) là lớp phủ đặt <b>trên</b> khung, ngoài iframe. Hiện mới làm khung và chỗ gắn lớp phủ.</p>
+    <div class="cols">
+      <div>
+        <p class="cap">A. Đang chiếu · chỗ gắn lớp phủ (đường nét đứt = mốc 13, chưa làm)</p>
+        <div class="play" aria-label="Khung chiếu">
+          <div class="page"><div style="font-size:26px">Nội dung trang HTML<small>trong iframe chạy kín (sandbox), không đọc được dữ liệu app</small></div></div>
+          <div class="overlay side"><svg class="ico"><use href="#i-pen"/></svg>Quản lớp<span class="muted">Sắp có · mốc 13</span></div>
+          <div class="overlay">Công cụ trình chiếu: bút, dạ quang, đèn soi, hẹn giờ… · <span class="muted">Sắp có · mốc 13</span></div>
+        </div>
+        <span class="pill-note">Hình minh họa chỗ gắn lớp phủ. Nút thoát nằm trong header (mục 2b), không có nút thoát riêng.</span>
+      </div>
+      <div>
+        <p class="cap">B. Thứ tự lớp (dưới lên trên)</p>
+        <div class="stack">
+          <div class="l3"><b>3 · Lớp công cụ</b> (mốc 13): thanh công cụ, ngăn quản lớp. Nằm trong khung bọc ngoài.</div>
+          <div class="l2"><b>2 · Lớp vẽ</b> (mốc 13): nét bút, dạ quang, đèn soi. Chỉ nhận chuột khi đang bật bút; lúc đó iframe tạm ngưng nhận chuột.</div>
+          <div><b>1 · Khung HTML</b> (đợt này): iframe sandbox. Toàn màn hình áp cho khung bọc ngoài, không áp riêng iframe.</div>
+        </div>
+        <p class="cap" style="margin-top:14px">C. Link bị chặn nhúng</p>
+        <div class="play" style="aspect-ratio:16/7">
+          <div class="blocked">
+            <svg class="ico" style="width:24px;height:24px;color:var(--warning)"><use href="#i-warn"/></svg>
+            <div><b>Trang này không cho nhúng vào khung</b><div class="muted" style="margin-top:4px">Bạn có thể mở ở tab riêng. Công cụ trình chiếu sẽ không dùng được trên tab đó.</div></div>
+            <div style="display:flex;gap:8px"><button class="btn main" type="button"><svg class="ico"><use href="#i-ext"/></svg>Mở ở tab mới</button><button class="btn line" type="button">Quay lại</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2b. KHUNG: NỘI DUNG FULL, HEADER NỔI -->
+  <section class="blk" aria-labelledby="h2b">
+    <h2 id="h2b">2b. (Đã loại, giữ để so sánh) Header nổi lên khi cần</h2>
+    <p class="note">Nội dung HTML phủ kín cả khung; header (tên, menu icon) <b>không chiếm chỗ</b>: ẩn mặc định, gọi ra thì nổi đè lên nội dung. Áp cho gói zip, tệp lẻ và link. Header dùng token UI app (nội dung HTML không áp theme, §7.6).</p>
+    <div class="cols">
+      <div>
+        <p class="cap">A. Header ẩn (mặc định): chỉ có một nút nhỏ ở giữa mép trên</p>
+        <div class="play2">
+          <div class="page2"><div style="font-size:26px">Nội dung trang HTML<small>phủ kín khung</small></div></div>
+          <button class="handle" type="button" aria-label="Hiện thanh tiêu đề" title="Hiện thanh tiêu đề"><svg class="ico"><use href="#i-chev-d"/></svg></button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">B. Header hiện (nổi đè lên nội dung)</p>
+        <div class="play2">
+          <div class="page2"><div style="font-size:26px">Nội dung trang HTML<small>phủ kín khung</small></div></div>
+          <div class="fhead">
+            <b>Bài học 5: Animals</b><span class="sp"></span>
+            <span class="pillgrp"><button class="pbtn" type="button" aria-label="Làm lại" title="Làm lại"><svg class="ico"><use href="#i-refresh"/></svg></button><button class="pbtn" type="button" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="ico"><use href="#i-full"/></svg></button><button class="pbtn" type="button" aria-label="Mở ở tab mới" title="Mở ở tab mới"><svg class="ico"><use href="#i-ext"/></svg></button></span>
+            <button class="pbtn" type="button" aria-label="Ẩn thanh tiêu đề" title="Ẩn thanh tiêu đề"><svg class="ico"><use href="#i-chev-u"/></svg></button>
+            <button class="pbtn" type="button" aria-label="Thoát bài HTML" title="Thoát bài HTML"><svg class="ico"><use href="#i-x"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">C. Cách gọi header ra và ẩn đi</p>
+        <div class="stack">
+          <div><b>Nút ở giữa mép trên</b> (A): bấm để hiện, bấm nút mũi tên lên để ẩn. Luôn dùng được: chuột, cảm ứng, bàn phím (Tab tới nút, Enter; Esc ẩn header).</div>
+          <div><b>Rê chuột vào dải mỏng 12 px ở mép trên</b>: header tự hiện, rời ra vài giây thì tự ẩn. Dải này là phần tử của app nằm trên iframe, nên bắt được chuột; nhưng cảm ứng không có “rê” nên cần nút ở trên.</div>
+          <div><b>Vì sao không chỉ hover:</b> chuột đã vào trong iframe (nội dung HTML từ nguồn khác) thì trang cha không nhận được sự kiện chuột, và máy cảm ứng không có hover.</div>
+          <div><b>Menu:</b> Làm lại, Toàn màn hình; “Mở ở tab mới” chỉ với bài nguồn là link. Toàn màn hình áp cho khung bọc ngoài để lớp phủ mục 13 không biến mất.</div>
+          <div><b>Thoát bài:</b> nút ✕ ở cuối bên phải của header (sau nút ẩn), kèm Esc khi không toàn màn hình. Header đang ẩn thì Esc gọi header ra trước, Esc lần hai mới thoát.</div>
+          <div><b>Khi dạy:</b> lúc trình chiếu, header ẩn là mặc định; công cụ mục 13 (thấp hơn, ở lớp 3) không đè header.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2c. ICON NỔI, VIÊN NHỘNG (ĐÃ CHỌN) -->
+  <section class="blk" aria-labelledby="h2c">
+    <h2 id="h2c">2c. Icon nổi: bấm biểu tượng thì thanh viên nhộng vươn ra hai bên (ĐÃ CHỌN)</h2>
+    <p class="note">Nội dung HTML phủ kín khung, không có header. “Viên nhộng” là <b>thanh công cụ nhỏ bung ra từ biểu tượng tròn</b> ở giữa mép trên, không phải hình dạng của khung bài giảng. Chung một chỗ cho lệnh của bài HTML và công cụ trình chiếu, quản lớp của mục 13.</p>
+    <div class="cols">
+      <div>
+        <p class="cap">A. Thu gọn (mặc định): chỉ một biểu tượng tròn mờ, vùng bấm 44 px</p>
+        <div class="play2"><div class="page2"><div style="font-size:26px">Nội dung trang HTML<small>phủ kín khung</small></div></div>
+          <div class="orbx"><svg class="ico"><use href="#i-tools"/></svg></div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">B. Đã bấm: viên nhộng vươn ra hai bên, biểu tượng ở giữa thành nút đóng</p>
+        <div class="play2"><div class="page2"><div style="font-size:26px">Nội dung trang HTML<small>phủ kín khung</small></div></div>
+          <div class="capx">
+            <div class="g"><span class="nm">Bài học 5: Animals</span><span class="sep"></span><span class="cbx" title="Bút"><svg class="ico"><use href="#i-pen"/></svg></span><span class="cbx" title="Đèn soi"><svg class="ico"><use href="#i-spot"/></svg></span><span class="cbx" title="Xóa nét"><svg class="ico"><use href="#i-erase"/></svg></span></div>
+            <div class="orbx"><svg class="ico"><use href="#i-x"/></svg></div>
+            <div class="g"><span class="cbx" title="Bảng xếp hạng"><svg class="ico"><use href="#i-rank"/></svg></span><span class="cbx" title="Bài trong set"><svg class="ico"><use href="#i-list"/></svg></span><span class="sep"></span><span class="cbx" title="Làm lại"><svg class="ico"><use href="#i-refresh"/></svg></span><span class="cbx" title="Toàn màn hình"><svg class="ico"><use href="#i-full"/></svg></span><span class="cbx" title="Mở ở tab mới"><svg class="ico"><use href="#i-ext"/></svg></span><span class="cbx" title="Thoát bài HTML"><svg class="ico"><use href="#i-x"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">C. Chọn “Bài trong set”: danh sách nhỏ hiện dưới viên nhộng</p>
+        <div class="play2"><div class="page2"><div style="font-size:26px">Nội dung trang HTML<small>phủ kín khung</small></div></div>
+          <div class="capx">
+            <div class="g"><span class="nm">Bài học 5: Animals</span><span class="sep"></span><span class="cbx" title="Bút"><svg class="ico"><use href="#i-pen"/></svg></span><span class="cbx" title="Đèn soi"><svg class="ico"><use href="#i-spot"/></svg></span><span class="cbx" title="Xóa nét"><svg class="ico"><use href="#i-erase"/></svg></span></div>
+            <div class="orbx"><svg class="ico"><use href="#i-x"/></svg></div>
+            <div class="g"><span class="cbx" title="Bảng xếp hạng"><svg class="ico"><use href="#i-rank"/></svg></span><span class="cbx on" title="Bài trong set"><svg class="ico"><use href="#i-list"/></svg></span><span class="sep"></span><span class="cbx" title="Làm lại"><svg class="ico"><use href="#i-refresh"/></svg></span><span class="cbx" title="Toàn màn hình"><svg class="ico"><use href="#i-full"/></svg></span><span class="cbx" title="Mở ở tab mới"><svg class="ico"><use href="#i-ext"/></svg></span><span class="cbx" title="Thoát bài HTML"><svg class="ico"><use href="#i-x"/></svg></span></div>
+          </div>
+          <div class="popx"><h4>Bài trong set</h4><div>Bài học 4: Colors</div><div class="cur">Bài học 5: Animals (đang chiếu)</div><div>Trò chơi ghép chữ</div></div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">D. Đang dùng Bút: viên nhộng thu lại, biểu tượng có chấm xanh</p>
+        <div class="play2"><div class="page2"><div style="font-size:26px">Nội dung trang HTML<small>phủ kín khung</small></div></div>
+          <div class="orbx"><svg class="ico"><use href="#i-tools"/></svg><span class="dot"></span></div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Quy tắc</p>
+        <div class="stack">
+          <div><b>Một lần bấm</b> mở viên nhộng, <b>một lần bấm</b> chọn công cụ: đủ trong luật “2 lần bấm” của buổi dạy.</div>
+          <div><b>Mới mở bài:</b> viên nhộng bung 3 giây rồi tự thu để biết nó có đó. Chọn Bút hoặc Đèn soi thì tự thu; không dùng 5 giây thì tự thu.</div>
+          <div><b>Trái:</b> tên bài, Bút, Đèn soi, Xóa nét. <b>Phải:</b> Bảng xếp hạng, Bài trong set | Làm lại, Toàn màn hình, Mở ở tab mới (chỉ với link), Thoát.</div>
+          <div><b>Esc:</b> bung hoặc thu. Thoát chỉ bằng nút ✕ trong viên nhộng.</div>
+          <div><b>Còn mở:</b> cho kéo biểu tượng đổi chỗ và nhớ vị trí (vì giữa mép trên có thể đè tiêu đề của bài); bản trải nghiệm chưa làm việc này.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2d. 5 VỊ TRÍ CỦA BIỂU TƯỢNG -->
+  <section class="blk" aria-labelledby="h2d">
+    <h2 id="h2d">2d. Kéo biểu tượng vào một trong 5 vị trí (không kéo tự do)</h2>
+    <p class="note">Mặc định giữa cạnh trên. Kéo thì hiện 5 điểm hút, thả gần điểm nào hút vào điểm đó và nhớ cho lần sau (theo từng máy). <b>Không có góc trên phải</b> vì đó là chỗ thường có nút của bài giảng. Cạnh trái, phải: viên nhộng nằm dọc. Cạnh dưới: danh sách hiện lên phía trên. Góc trên trái: viên nhộng vươn một phía sang phải.</p>
+    <div class="cols">
+      <div><p class="cap">Giữa cạnh trên (mặc định)</p><div class="play2"><div class="orbx"><svg class="ico"><use href="#i-tools"/></svg></div></div></div>
+      <div><p class="cap">Giữa cạnh dưới</p><div class="play2"><div class="orbx" style="top:auto;bottom:8px"><svg class="ico"><use href="#i-tools"/></svg></div></div></div>
+      <div><p class="cap">Giữa cạnh trái</p><div class="play2"><div class="orbx" style="top:50%;left:8px;transform:translateY(-50%)"><svg class="ico"><use href="#i-tools"/></svg></div></div></div>
+      <div><p class="cap">Giữa cạnh phải</p><div class="play2"><div class="orbx" style="top:50%;left:auto;right:8px;transform:translateY(-50%)"><svg class="ico"><use href="#i-tools"/></svg></div></div></div>
+      <div><p class="cap">Góc trên trái</p><div class="play2"><div class="orbx" style="left:8px;transform:none"><svg class="ico"><use href="#i-tools"/></svg></div></div></div>
+      <div><p class="cap">Góc trên phải: không cho đặt</p><div class="play2"><div class="orbx" style="left:auto;right:8px;transform:none;border-style:dotted;opacity:.4">×</div></div></div>
+    </div>
+  </section>
+
+  <!-- 3. MÀN SỬA + THẺ -->
+  <section class="blk" aria-labelledby="h3">
+    <h2 id="h3">3. Màn sửa và thẻ trong Thư viện</h2>
+    <p class="note">Màn sửa theo SPEC §11.6: tên, mô tả, tag, nguồn; một nút “Lưu”, chưa bấm thì chưa đổi gì. Nhãn loại là “HTML” (bỏ “Storyline” làm tên loại).</p>
+    <div class="cols">
+      <div class="edit">
+        <p class="cap" style="margin:0">Sửa bài HTML (nguồn là tệp)</p>
+        <label class="f">Tên<div class="in focus">Bài học 5: Animals</div></label>
+        <label class="f">Mô tả<div class="in muted" style="height:64px;align-items:flex-start;padding-top:8px">Bài tương tác về động vật, xuất từ Storyline.</div></label>
+        <label class="f">Tag<div class="in muted">#animals #a2</div></label>
+        <div>
+          <p class="cap">Nguồn</p>
+          <div class="file"><svg class="ico"><use href="#i-zip"/></svg><div><b>bai-hoc-5.zip</b><div class="muted">38 tệp · 12,4 MB · mở bằng <code>story.html</code></div></div><span class="sp"></span><button class="btn line" type="button">Đổi gói…</button></div>
+        </div>
+        <label class="f">Tệp mở đầu (chỉ hiện khi gói có nhiều tệp HTML)<div class="in" style="justify-content:space-between">story.html<svg class="ico"><use href="#i-code"/></svg></div></label>
+        <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button">Hủy</button><button class="btn main" type="button">Lưu</button></div>
+        <p class="pill-note" style="margin:0">Nguồn là link: ô “Địa chỉ” thay cho dòng Nguồn, không có “Đổi gói”.</p>
+      </div>
+      <div>
+        <p class="cap">Thẻ trong Thư viện (chip loại: …Reading, Audio, Hình ảnh, Video, PDF, Link, <b>HTML</b>)</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <div class="card"><div class="th"><svg class="ico"><use href="#i-code"/></svg></div><div class="bd"><b>Bài học 5: Animals</b><div style="display:flex;gap:6px;align-items:center"><span class="chip">HTML</span><span class="tag">Gói zip · 38 tệp</span></div></div></div>
+          <div class="card"><div class="th"><svg class="ico"><use href="#i-link"/></svg></div><div class="bd"><b>Animals (trang ngoài)</b><div style="display:flex;gap:6px;align-items:center"><span class="chip">HTML</span><span class="tag">Link</span></div></div></div>
+          <div class="card"><div class="th"><svg class="ico"><use href="#i-code"/></svg></div><div class="bd"><b>Trò chơi ghép chữ</b><div style="display:flex;gap:6px;align-items:center"><span class="chip">HTML</span><span class="tag">Một tệp</span></div></div></div>
+        </div>
+        <p class="pill-note">Chấm loại luôn kèm icon và chữ (không dùng màu một mình).</p>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+  const r = document.documentElement;
+  document.getElementById('theme').addEventListener('click', () => {
+    r.dataset.uiTheme = r.dataset.uiTheme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+</body>
+</html>

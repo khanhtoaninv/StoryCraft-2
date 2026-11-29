@@ -75,18 +75,17 @@ export const readingFileUrl = (id: string, hash: string) =>
 
 export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
 export type ItemKind =
-  'course' | 'storyline' | 'reading' | 'audio' | 'image' | 'video' | 'pdf' | 'link' | 'html';
+  'course' | 'storyline' | 'reading' | 'audio' | 'image' | 'video' | 'pdf' | 'link';
 /** Theo thứ tự chip lọc và menu "Tạo mới". */
 export const KIND_NAME: Record<ItemKind, string> = {
   course: 'Bài app',
-  storyline: 'Storyline',
+  storyline: 'HTML',
   reading: 'Reading',
   audio: 'Audio',
   image: 'Hình ảnh',
   video: 'Video',
   pdf: 'PDF',
   link: 'Link',
-  html: 'HTML',
 };
 export const STATUS_NAME: Record<LibStatus, string> = {
   my: 'Đang soạn',
@@ -309,8 +308,10 @@ export interface StorylineInfo {
   entry: string;
   size: number;
   ownerName: string;
-  /** Đường chiếu bài (cùng gốc với app, có mã riêng của bài). */
+  /** Đường chiếu bài (cùng gốc với app, có mã riêng của bài), hoặc địa chỉ web khi nguồn là link. */
   url: string;
+  /** Nguồn link (trang web dán vào): có nút "Mở ở tab mới". */
+  isLink: boolean;
 }
 
 export interface NewItem {
@@ -397,10 +398,11 @@ export class LibApi {
     must(await this.call('POST', `/lib/items/${enc(id)}/release`, {}));
   }
   /** Storyline Hệ thống: tải gói mới thay thế. */
-  async replaceStoryline(id: string, files: StorylineFile[]) {
+  async replaceStoryline(id: string, files: StorylineFile[], entry?: string) {
     must(
       await this.call('PATCH', `/lib/items/${enc(id)}`, {
         files: files.map(({ path, hash, size }) => ({ path, hash, size })),
+        ...(entry ? { entry } : {}),
       }),
     );
   }
@@ -712,6 +714,7 @@ export class LibApi {
       size: it.size,
       ownerName: it.ownerName,
       url: it.launchUrl ?? '',
+      isLink: !!it.url,
     };
   }
   /** Băm nào máy chủ chưa có. */
@@ -772,12 +775,23 @@ export class LibApi {
   async deleteCurriculum(id: string) {
     must(await this.call('DELETE', `/curricula/${enc(id)}`));
   }
-  async createStoryline(title: string, files: StorylineFile[]) {
+  async createStoryline(title: string, files: StorylineFile[], entry?: string) {
     return must(
       await this.call<{ id: string; entry: string; launchUrl: string }>('POST', '/lib/items', {
         kind: 'storyline',
         title,
         files: files.map(({ path, hash, size }) => ({ path, hash, size })),
+        ...(entry ? { entry } : {}),
+      }),
+    );
+  }
+  /** Mục HTML nguồn link: khung chiếu mở thẳng địa chỉ (trang không cho nhúng thì không hiện được). */
+  async createHtmlLink(title: string, url: string) {
+    return must(
+      await this.call<{ id: string; launchUrl: string }>('POST', '/lib/items', {
+        kind: 'storyline',
+        title,
+        url,
       }),
     );
   }

@@ -375,9 +375,48 @@ describe('mục ngoài app (P5), bài Storyline (B3)', () => {
     const gvB = await login(srv, B.users.teacher);
     expect((await gvB.get(`/lib/items/${id}`)).status).toBe(404);
     // Thiếu tệp khởi chạy; tệp sai băm; tệp chưa tải.
-    const noEntry = await uploadZip(gv, { 'a/khac.html': strToU8('x'), 'a/b.js': strToU8('y') });
+    const two = { 'a/khac.html': strToU8('x'), 'a/nua.html': strToU8('z'), 'a/b.js': strToU8('y') };
+    const noEntry = await uploadZip(gv, two);
     expect(noEntry.res.status).toBe(422);
-    expect(noEntry.res.data.message).toMatch(/story\.html, index_lms\.html hoặc index\.html/);
+    expect(noEntry.res.data.message).toMatch(
+      /story\.html, index_lms\.html, index\.html hoặc index\.htm/,
+    );
+    // Gói chỉ có một tệp HTML (tên bất kỳ): dùng tệp đó. Nhiều tệp: người tải chọn, tệp chọn phải là HTML trong gói.
+    const one = await uploadZip(gv, { 'a/khac.html': strToU8('x'), 'a/b.js': strToU8('y') });
+    expect(one.res.data.entry).toBe('a/khac.html');
+    const list = Object.entries(two).map(([path, b]) => ({ path, hash: sha(b), size: b.length }));
+    expect(
+      (
+        await gv.post('/lib/items', {
+          kind: 'storyline',
+          title: 'Chọn',
+          files: list,
+          entry: 'a/b.js',
+        })
+      ).status,
+    ).toBe(422);
+    const picked = await gv.post('/lib/items', {
+      kind: 'storyline',
+      title: 'Chọn',
+      files: list,
+      entry: 'a/nua.html',
+    });
+    expect(picked.data.entry).toBe('a/nua.html');
+    // HTML nguồn link: không có gói; khung chiếu mở thẳng địa chỉ.
+    const link = await gv.post('/lib/items', {
+      kind: 'storyline',
+      title: 'Web',
+      url: 'https://example.com/bai',
+    });
+    expect([link.data.launchUrl, link.data.url, link.data.entry]).toEqual([
+      'https://example.com/bai',
+      'https://example.com/bai',
+      null,
+    ]);
+    expect(
+      (await gv.post('/lib/items', { kind: 'storyline', title: 'Xấu', url: 'ftp://x' })).status,
+    ).toBe(400);
+    expect((await gv.post('/lib/items', { kind: 'html', title: 'Cũ', file: {} })).status).toBe(400);
     expect((await putBlob(gv, strToU8('nội dung'), 'f'.repeat(64))).status).toBe(400);
     const notUp = await gv.post('/lib/items', {
       kind: 'storyline',

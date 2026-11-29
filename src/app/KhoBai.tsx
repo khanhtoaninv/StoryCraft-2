@@ -40,7 +40,8 @@ import { MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
 import { editEntry, editHash } from './editEntry';
 import { cloneCourse, editItemInfo, guard, newRevision } from './resourceActions';
-import { readStorylineZip, uploadStoryline } from './storylineUpload';
+import { HtmlAddDialog, type HtmlAdd } from './HtmlAddDialog';
+import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
@@ -145,6 +146,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [picker, setPicker] = useState<{ mode: 'child' | 'parent'; item: LibCard } | null>(null);
   const [tagging, setTagging] = useState<LibCard | null>(null);
   const [creating, setCreating] = useState(false);
+  const [addingHtml, setAddingHtml] = useState(false);
   const zip = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const json = useRef<HTMLInputElement>(null);
@@ -291,14 +293,41 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       });
       added(title ?? '');
     });
+  /** Thêm bài HTML từ hộp thoại: link, hoặc gói (zip, tệp lẻ) đã đọc kèm tệp khởi chạy đã chọn. */
+  const addHtml = (v: HtmlAdd) => {
+    setAddingHtml(false);
+    void guard(async () => {
+      setBusy('Đang tải…');
+      try {
+        const made =
+          'url' in v
+            ? await lib.createHtmlLink(v.title, v.url)
+            : await uploadStoryline(lib, v.title, v.pack, (d, n) =>
+                setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
+              );
+        await shelve(made.id);
+      } finally {
+        setBusy(null);
+      }
+      added(v.title);
+    });
+  };
+  /** Đường tắt: thả thẳng một tệp zip hoặc .html (có tên chuẩn); nhiều tệp HTML thì dùng hộp "Thêm bài HTML". */
   const uploadZip = (f: File) =>
     void guard(async () => {
-      setBusy('Đang giải nén…');
-      const title = f.name.replace(/\.zip$/i, '') || 'Bài Storyline';
+      setBusy('Đang đọc…');
+      const title = f.name.replace(/\.(zip|html?)$/i, '') || 'Bài HTML';
       try {
-        const pack = await readStorylineZip(new Uint8Array(await f.arrayBuffer()));
-        const made = await uploadStoryline(lib, title, pack, (d, n) =>
-          setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
+        const pack = await readHtmlPack(f);
+        if (!pack.entry)
+          throw new Error(
+            'Gói có nhiều tệp HTML: thêm bằng "+ Tạo mới › HTML" để chọn tệp mở bài.',
+          );
+        const made = await uploadStoryline(
+          lib,
+          title,
+          { files: pack.files, entry: pack.entry },
+          (d, n) => setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
         );
         await shelve(made.id);
       } finally {
@@ -322,7 +351,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     void guard(async () => {
       const d = await confirmDialog({
         title: `Thay nội dung "${x.title}"`,
-        fields: [{ label: 'Gói Storyline (zip)', value: '', type: 'file', accept: '.zip' }],
+        fields: [{ label: 'Gói HTML (zip)', value: '', type: 'file', accept: '.zip' }],
         confirmLabel: 'Thay',
       });
       const f = d.files?.[0];
@@ -528,7 +557,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                   if (k === 'course') setCreating(true);
                   else if (k === 'link') addLink();
                   else if (k === 'reading') addReading();
-                  else if (k === 'storyline') zip.current?.click();
+                  else if (k === 'storyline') setAddingHtml(true);
                   else if (file.current) {
                     file.current.accept = ACCEPT[k] ?? '';
                     file.current.click();
@@ -553,7 +582,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         <input
           ref={zip}
           type="file"
-          accept=".zip,application/zip"
+          accept=".zip,.html,.htm,application/zip"
           hidden
           data-testid="sl-file"
           onChange={(e) => {
@@ -745,6 +774,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         />
       )}
       {creating && <NewCourseDrawer onClose={() => setCreating(false)} />}
+      {addingHtml && <HtmlAddDialog onClose={() => setAddingHtml(false)} onAdd={addHtml} />}
       {using && me && <UseForSession me={me} item={using} onClose={() => setUsing(null)} />}
     </Shell>
   );

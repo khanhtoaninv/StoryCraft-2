@@ -23,7 +23,7 @@ import { ReadingPlay } from './ReadingPlay';
 import { ReadingPrint } from './ReadingPrint';
 import { VideoPlay } from './VideoPlay';
 import { ResourceEdit } from './ResourceEdit';
-import { StorylinePlay } from './StorylinePlay';
+import { HtmlPlay } from './HtmlPlay';
 import { AccessLog } from './AccessLog';
 import { ImportLocal } from './ImportLocal';
 import { DemoPanel } from './DemoPanel';
@@ -78,7 +78,7 @@ export function AccountPages({ route }: { route: AccountRoute }) {
     case 'curricula':
       return <CurriculaPage running={route.running} />;
     case 'storyline':
-      return <StorylinePlay id={route.id} />;
+      return <HtmlPlay id={route.id} />;
     case 'resourceEdit':
       return <ResourceEdit key={route.id} id={route.id} />;
     case 'audio':

@@ -17,6 +17,7 @@ import sys0014 from '../migrations/sys/0014_audio_tuong_tac.sql';
 import sys0015 from '../migrations/sys/0015_cai_dat.sql';
 import sys0016 from '../migrations/sys/0016_so_dung.sql';
 import sys0017 from '../migrations/sys/0017_cham_bai.sql';
+import sys0018 from '../migrations/sys/0018_gop_html.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
@@ -56,6 +57,7 @@ export const SYS_MIGRATIONS: Migration[] = [
   { id: '0015_cai_dat', sql: sys0015 },
   { id: '0016_so_dung', sql: sys0016 },
   { id: '0017_cham_bai', sql: sys0017 },
+  { id: '0018_gop_html', sql: sys0018 },
 ];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },

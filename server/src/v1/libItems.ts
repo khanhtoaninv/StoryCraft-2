@@ -8,6 +8,7 @@
 import {
   cleanPath,
   findEntry,
+  htmlPaths,
   mimeOf,
   NO_ENTRY_MSG,
   SL_MAX_FILE,
@@ -46,14 +47,13 @@ const HASH = /^[0-9a-f]{64}$/;
 const FILE_MAX = SL_MAX_FILE;
 
 /** Loại tệp ngoài app → kiểu MIME chấp nhận (theo đuôi tên tệp khi trình duyệt không báo). */
-type FileKind = 'pdf' | 'video' | 'audio' | 'image' | 'html';
+type FileKind = 'pdf' | 'video' | 'audio' | 'image';
 const FILE_KINDS: Record<FileKind, (mime: string) => boolean> = {
   // Không nhận SVG (chạy được mã khi mở thẳng).
   image: (m) => ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(m),
   pdf: (m) => m === 'application/pdf',
   video: (m) => m.startsWith('video/'),
   audio: (m) => m.startsWith('audio/'),
-  html: (m) => m === 'text/html',
 };
 const EXT_MIME: Record<string, string> = {
   png: 'image/png',
@@ -124,9 +124,14 @@ function readSlFiles(v: unknown): StorylineFile[] {
 }
 
 /** Gói Storyline đã tải lên: danh sách tệp (theo đường dẫn), tệp khởi chạy, tổng cỡ. */
-async function readPack(c: Ctx, v: unknown) {
+async function readPack(c: Ctx, v: unknown, chosen?: unknown) {
   const files = readSlFiles(v);
-  const entry = findEntry(files.map((f) => f.path));
+  const given = typeof chosen === 'string' ? cleanPath(chosen) : null;
+  // Người tải chọn tệp khởi chạy khi gói không có tên chuẩn: phải là tệp HTML có trong gói.
+  const entry =
+    given && htmlPaths(files.map((f) => f.path)).includes(given)
+      ? given
+      : findEntry(files.map((f) => f.path));
   if (!entry) throw fail(422, 'entry', NO_ENTRY_MSG);
   for (const h of new Set(files.map((f) => f.hash)))
     if (!(await c.env.R2.head(`assets/${h}`)))
@@ -196,9 +201,10 @@ function itemOut(r: ItemRow, names: Map<string, string>) {
     minutes: r.minutes ?? null,
     description: r.description ?? null,
     size: r.size,
-    url: r.kind === 'link' ? r.url : null,
+    url: r.kind === 'link' || r.kind === 'storyline' ? r.url : null,
     fileUrl: Object.hasOwn(FILE_KINDS, r.kind) ? fileUrl(r.id) : null,
-    launchUrl: r.kind === 'storyline' ? launchUrl(r) : null,
+    // HTML nguồn link: khung chiếu mở thẳng địa chỉ đó; nguồn zip, tệp lẻ: đường chiếu có mã.
+    launchUrl: r.kind === 'storyline' ? (r.url ?? launchUrl(r)) : null,
     entry: r.kind === 'storyline' ? r.entry : null,
   };
 }
@@ -281,8 +287,9 @@ export const LIB_ITEM_H: Record<string, Handler> = {
   },
 
   /**
-   * Thêm mục ngoài app vào "Của tôi" (P5): `link` (`url`), `pdf` / `video` / `audio` / `image` / `html` (`file`: băm,
-   * cỡ, tên, kiểu), `storyline` (`files`: danh sách tệp của gói zip). Tệp tải lên trước qua `/lib/blobs`.
+   * Thêm mục ngoài app vào "Của tôi" (P5): `link` (`url`), `pdf` / `video` / `audio` / `image` (`file`: băm,
+   * cỡ, tên, kiểu), `storyline` = loại HTML (`files`: tệp của gói zip hoặc một tệp HTML lẻ, `entry`: tệp khởi chạy do người tải chọn;
+   hoặc `url`: trang web dán link). Tệp tải lên trước qua `/lib/blobs`.
    */
   async libItemCreate(c) {
     const kind = str(c.body.kind, 20) as ItemKind;
@@ -298,7 +305,11 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     } else if (kind === 'storyline') {
       if (!can(c.principal!, 'course.author'))
         throw fail(403, 'forbidden', 'Chỉ giáo viên tạo bài Storyline.');
-      Object.assign(base, await readPack(c, c.body.files), { token: randomHex(16) });
+      if (c.body.url !== undefined) base.url = readUrl(c.body.url);
+      else
+        Object.assign(base, await readPack(c, c.body.files, c.body.entry), {
+          token: randomHex(16),
+        });
     } else if (kind !== 'reading') throw fail(400, 'kind', 'Loại mục không có.');
     // Mục mới của mọi vai đều khóa (C7, C8); Học vụ / Admin đánh dấu đưa vào Hệ thống ngay khi tạo (KD-7).
     await sys(c).run(
@@ -348,21 +359,22 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading có phần tương tác.');
     const changed =
       c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
-    if (row.kind === 'storyline' && changed && !system)
-      throw fail(400, 'kind', 'Bài Storyline tải lại thành mục mới.');
+    if (row.kind === 'storyline' && !row.url && changed && !system)
+      throw fail(400, 'kind', 'Bài HTML tải lại thành mục mới.');
     if (changed && !system && !editable(row))
       throw fail(409, 'done', 'Mục đang chia sẻ: khóa lại rồi sửa link / tệp.');
     const title = c.body.title === undefined ? row.title : readTitle(c.body.title);
     let { url, file, size, entry, token } = row;
-    if (row.kind === 'link' && c.body.url !== undefined) url = readUrl(c.body.url);
+    if ((row.kind === 'link' || (row.kind === 'storyline' && row.url)) && c.body.url !== undefined)
+      url = readUrl(c.body.url);
     if (Object.hasOwn(FILE_KINDS, row.kind) && c.body.file !== undefined) {
       const f = await readFile(c, row.kind as keyof typeof FILE_KINDS, c.body.file);
       file = JSON.stringify(f);
       size = f.size;
       await registerAsset(c, row.id, f.hash, { name: f.name, kind: row.kind, size, mime: f.mime });
     }
-    if (row.kind === 'storyline' && c.body.files !== undefined) {
-      ({ file, entry, size } = await readPack(c, c.body.files));
+    if (row.kind === 'storyline' && !row.url && c.body.files !== undefined) {
+      ({ file, entry, size } = await readPack(c, c.body.files, c.body.entry));
       token = randomHex(16);
     }
     const given = parts
@@ -396,14 +408,12 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  /** Tệp của mục ngoài app (PDF, video, audio, ảnh, HTML). HTML chạy trong khung cô lập. */
+  /** Tệp của mục ngoài app (PDF, video, audio, ảnh). */
   async libItemFile(c) {
     const row = await itemOf(c, c.params.iid);
     const f = row.file ? (JSON.parse(row.file) as { hash?: string; mime?: string }) : null;
     if (!f?.hash || row.kind === 'storyline') throw fail(404, 'file', 'Không có tệp này.');
-    const csp: Record<string, string> =
-      row.kind === 'html' ? { 'content-security-policy': SL_CSP } : {};
-    return serveBlob(c, f.hash, f.mime ?? 'application/octet-stream', csp);
+    return serveBlob(c, f.hash, f.mime ?? 'application/octet-stream');
   },
 
   /** Một tệp của bài Storyline (đường có mã ngẫu nhiên; khung chiếu sandbox nên không có cookie). */

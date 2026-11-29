@@ -1,0 +1,211 @@
+/* Khung chiếu bài HTML: biểu tượng nổi và viên nhộng (bản phác docs/ban-phac/html, mục 2c, 2d). Màu, cỡ lấy từ token UI. */
+.hc {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  --hc-w: 190px;
+}
+.hc__bar {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 0 44px 0;
+  align-items: center;
+  pointer-events: auto;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  transition:
+    grid-template-columns 200ms,
+    grid-template-rows 200ms,
+    background 150ms,
+    box-shadow 150ms,
+    border-color 150ms;
+}
+.hc.is-open .hc__bar {
+  grid-template-columns: var(--hc-w) 44px var(--hc-w);
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadowPop);
+}
+.hc__side {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.hc.is-open .hc__side {
+  opacity: 1;
+}
+.hc__side--a {
+  justify-content: flex-end;
+}
+.hc__name {
+  padding: 0 var(--ui-space-2);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hc__orb {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ui-border);
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadowPop);
+  opacity: 0.6;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 150ms;
+}
+.hc__orb:hover,
+.hc__orb:focus-visible {
+  opacity: 1;
+}
+.hc.is-open .hc__orb {
+  opacity: 1;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  border-color: transparent;
+  box-shadow: none;
+}
+.hc__btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-text);
+}
+.hc__btn:hover {
+  background: var(--ui-surfaceAlt);
+}
+.hc__btn[aria-pressed='true'] {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+}
+@media (pointer: coarse) {
+  .hc__btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* 5 vị trí */
+.hc--top .hc__bar {
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hc--bottom .hc__bar {
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hc--tl .hc__bar {
+  top: 8px;
+  left: 8px;
+}
+.hc--tl .hc__orb {
+  order: -1;
+}
+.hc--tl .hc__bar {
+  grid-template-columns: 44px 0 0;
+}
+.hc--tl.is-open .hc__bar {
+  grid-template-columns: 44px var(--hc-w) var(--hc-w);
+}
+.hc--tl .hc__side--a {
+  justify-content: flex-start;
+}
+.hc--left .hc__bar,
+.hc--right .hc__bar {
+  top: calc(50% - 22px);
+  grid-template-columns: 44px;
+  grid-template-rows: 44px 0;
+}
+.hc--left .hc__bar {
+  left: 8px;
+}
+.hc--right .hc__bar {
+  right: 8px;
+}
+.hc--left.is-open .hc__bar,
+.hc--right.is-open .hc__bar {
+  grid-template-columns: 44px;
+  grid-template-rows: 44px var(--hc-w);
+}
+.hc--left .hc__side,
+.hc--right .hc__side {
+  flex-direction: column;
+}
+.hc--left .hc__side--a,
+.hc--right .hc__side--a {
+  display: none;
+}
+.hc--left .hc__orb,
+.hc--right .hc__orb {
+  order: -1;
+}
+
+/* Kéo thả */
+.hc.is-dragging .hc__bar {
+  visibility: hidden;
+}
+.hc__snap {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--ui-borderStrong);
+  border-radius: 50%;
+  color: var(--ui-textMuted);
+  background: color-mix(in srgb, var(--ui-surface) 70%, transparent);
+  pointer-events: none;
+}
+.hc__snap.is-near {
+  border: 2px solid var(--ui-accent);
+  background: var(--ui-selection);
+}
+.hc__snap.is-no {
+  opacity: 0.55;
+  border-style: dotted;
+}
+.hc__ghost {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  box-shadow: var(--ui-shadowPop);
+  pointer-events: none;
+}
+.hc__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc__bar,
+  .hc__side,
+  .hc__orb {
+    transition: none;
+  }
+}

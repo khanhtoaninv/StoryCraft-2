@@ -1,4 +1,4 @@
-// Tải một tệp thành mục thư viện (mốc 12 đợt 2; SPEC §10.3 mức A, B, C; P5): PDF, video, audio, ảnh, HTML.
+// Tải một tệp thành mục thư viện (mốc 12 đợt 2; SPEC §10.3 mức A, B, C; P5): PDF, video, audio, ảnh (HTML có mục riêng).
 import type { ItemKind, NewItem } from '../core/serverLib';
 import type { libApi } from './ctx';
 
@@ -18,8 +18,6 @@ const MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
   gif: 'image/gif',
   webp: 'image/webp',
-  html: 'text/html',
-  htm: 'text/html',
 };
 
 /** Đuôi tệp nhận theo loại (thuộc tính `accept`). */
@@ -28,10 +26,9 @@ export const ACCEPT: Partial<Record<ItemKind, string>> = {
   image: '.png,.jpg,.jpeg,.gif,.webp',
   video: '.mp4,.webm,.mov',
   pdf: '.pdf',
-  html: '.html,.htm',
 };
 export const FILE_ACCEPT = Object.values(ACCEPT).join(',');
-export const FILE_MSG = 'Chỉ nhận audio, ảnh (PNG, JPG, GIF, WebP), video, PDF, HTML.';
+export const FILE_MSG = 'Chỉ nhận audio, ảnh (PNG, JPG, GIF, WebP), video, PDF. Bài HTML thêm ở mục HTML.';
 
 /** Loại mục theo kiểu tệp; không nhận thì null. */
 export function kindOfFile(f: { name: string; type: string }): FileKind | null {
@@ -41,7 +38,6 @@ export function kindOfFile(f: { name: string; type: string }): FileKind | null {
   if (t.startsWith('video/')) return 'video';
   if (t.startsWith('audio/')) return 'audio';
   if (['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(t)) return 'image';
-  if (t === 'text/html') return 'html';
   return null;
 }
 

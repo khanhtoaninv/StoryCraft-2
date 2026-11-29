@@ -189,11 +189,15 @@ test('zip thiếu tệp khởi chạy báo lỗi rõ, không thêm bài', async 
   await page.getByTestId('sl-file').setInputFiles({
     name: 'thieu.zip',
     mimeType: 'application/zip',
-    buffer: Buffer.from(zipSync({ 'bai/khac.html': strToU8('x'), 'bai/a.js': strToU8('y') })),
+    buffer: Buffer.from(
+      zipSync({
+        'bai/khac.html': strToU8('x'),
+        'bai/nua.html': strToU8('z'),
+        'bai/a.js': strToU8('y'),
+      }),
+    ),
   });
-  await expect(
-    page.getByText(/Không thấy tệp khởi chạy \(story\.html, index_lms\.html hoặc index\.html\)/),
-  ).toBeVisible();
+  await expect(page.getByText(/Gói có nhiều tệp HTML: thêm bằng/)).toBeVisible();
   await page.getByTestId('sl-file').setInputFiles({
     name: 'hong.zip',
     mimeType: 'application/zip',

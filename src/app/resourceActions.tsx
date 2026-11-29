@@ -88,14 +88,13 @@ export async function editItemInfo(
 /** Nét vẽ theo loại tài nguyên (khung 24 × 24, nét 1,5 px như bộ icon của app). */
 const KIND_PATH: Record<ItemKind, string> = {
   course: 'M3 5h18v12H3zM8 21h8M12 17v4M10 8l5 3-5 3z',
-  storyline: 'M4 4h16v16H4zM4 9h16M9 9v11',
+  storyline: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   pdf: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
   video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3z',
   reading: 'M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13',
   audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9h.01',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  html: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
 };
 
 /** Ảnh đại diện theo loại (không để ô xám trống). */

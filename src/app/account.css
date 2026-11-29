@@ -315,7 +315,7 @@ body:has(.acc):has([aria-modal='true']) {
   cursor: grab;
 }
 
-/* Chiếu bài Storyline (đợt 7): khung phủ kín màn, nút thoát nổi ở góc. */
+/* Chiếu bài HTML (đợt 7): khung phủ kín màn; viên nhộng ở htmlPlay.css. */
 .sl-play {
   position: fixed;
   inset: 0;
@@ -330,14 +330,6 @@ body:has(.acc):has([aria-modal='true']) {
 }
 .sl-play__msg {
   padding: var(--ui-space-4);
-}
-.sl-play__exit {
-  position: absolute;
-  top: var(--ui-space-2);
-  right: var(--ui-space-2);
-  border-radius: var(--ui-radius-pill);
-  background: var(--ui-surface);
-  box-shadow: var(--ui-shadow);
 }
 /* Hai cột co giãn (danh sách + chi tiết; mốc 12): xuống dòng khi hẹp. */
 .acc-split {
@@ -460,4 +452,56 @@ body:has(.acc):has([aria-modal='true']) {
 }
 .acc-demo__row small {
   color: var(--ui-text-2);
+}
+
+/* Hộp "Thêm bài HTML": rộng 400 px (SPEC §9). */
+.html-dlg {
+  width: min(400px, calc(100vw - 32px));
+}
+.html-dlg__src {
+  display: flex;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-3);
+}
+.html-dlg__src .ui-btn[aria-pressed='true'] {
+  background: var(--ui-selection);
+  font-weight: 600;
+}
+.html-dlg__pack p {
+  margin: 0 0 var(--ui-space-2);
+}
+.html-dlg__list {
+  list-style: none;
+  margin: 0 0 var(--ui-space-2);
+  padding: 0;
+  max-height: 160px;
+  overflow: auto;
+}
+.html-dlg__list label {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-2);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.html-dlg__list label:hover {
+  background: var(--ui-surfaceAlt);
+}
+.html-dlg__list label.is-on {
+  background: var(--ui-selection);
+  font-weight: 600;
+}
+.html-dlg__list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.html-dlg__warn {
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-warning);
+  border-radius: 8px;
+  color: var(--ui-warning);
+  font-size: 12px;
 }

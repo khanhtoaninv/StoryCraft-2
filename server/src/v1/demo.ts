@@ -417,11 +417,13 @@ async function sampleItem(
   const f = sampleFiles()[kind];
   const hash = hex(await crypto.subtle.digest('SHA-256', f.bytes));
   await env.R2.put(`assets/${hash}`, f.bytes);
-  const it = await a.post('/lib/items', {
-    kind,
-    title,
-    file: { hash, size: f.bytes.length, name: f.name, mime: f.mime },
-  });
+  // Tệp HTML lẻ là một gói HTML có một tệp (loại HTML gộp, SPEC §16c).
+  const it = await a.post(
+    '/lib/items',
+    kind === 'html'
+      ? { kind: 'storyline', title, files: [{ path: f.name, hash, size: f.bytes.length }] }
+      : { kind, title, file: { hash, size: f.bytes.length, name: f.name, mime: f.mime } },
+  );
   await a.put(`/lib/items/${it.id}/tags`, { tags });
   if (share) await a.post(`/lib/items/${it.id}/share`, { shared: true });
   return it as { id: string; originId: string };

@@ -122,7 +122,7 @@ describe('dữ liệu demo theo tình huống', () => {
     const parent = lib.find((x) => x.title.startsWith('Movers 1'));
     expect([parent.children, parent.allChildren]).toEqual([2, 2]);
     expect(new Set(lib.map((x) => x.kind))).toEqual(
-      new Set(['course', 'audio', 'image', 'pdf', 'html', 'link']),
+      new Set(['course', 'audio', 'image', 'pdf', 'storyline', 'link']),
     );
     // Giáo trình Unit › Lesson: mã, định mức, một tài nguyên ở hai lesson.
     const cur = ((await hv.get('/curricula')).data as any[]).find((x) =>

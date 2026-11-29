@@ -48,7 +48,6 @@ export const ITEM_KINDS = [
   'video',
   'pdf',
   'link',
-  'html',
   'reading',
 ] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
