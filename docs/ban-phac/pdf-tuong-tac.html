@@ -445,7 +445,7 @@ function seed(){
       var R=rectOf(el),o;
       if(el.classList.contains('blk'))o={kind:'fill',x:R.x-3,y:Math.round(R.y+R.h/2-9),w:Math.max(R.w+6,118),h:18,text:el.dataset.a,label:''};
       else if(el.classList.contains('model'))o={kind:'cover',x:R.x,y:R.y,w:R.w,h:R.h,text:'',label:'Đáp án gợi ý'};
-      else o={kind:'ring',x:R.x-4,y:R.y-1,w:R.w+8,h:R.h+2,text:'',label:el.textContent.trim(),ok:true};
+      else o={kind:'ring',x:R.x-4,y:Math.round(R.y+R.h/2-9),w:R.w+8,h:18,text:'',label:el.textContent.trim(),ok:true};
       o.id=uid();o.step=st+1;regions.push(o)});
     pg.querySelectorAll('.sec').forEach(function(el){var R=rectOf(el);views.push({id:uid(),x:16,y:R.y-6,w:568,h:R.h+10})});
     var s0=pg.querySelector('.sec'),R0=s0?rectOf(s0):{x:16,y:80,w:568,h:100},media=[];
@@ -607,9 +607,9 @@ function finishDraw(e,a,b){
   else if(t==='ring'){
     if(tiny){el=els.filter(function(x){return x.classList&&x.classList.contains('u')})[0]||els.filter(function(x){return x.classList&&x.classList.contains('w')})[0];
       if(!el){toast('Bấm vào một từ hoặc lựa chọn');return}
-      var Q=rectOf(el);addRegion('ring',{x:Q.x-4,y:Q.y-1,w:Q.w+8,h:Q.h+2},el.textContent.trim())}
+      var Q=rectOf(el);addRegion('ring',{x:Q.x-4,y:Math.round(Q.y+Q.h/2-SZH.s/2),w:Q.w+8,h:SZH.s},el.textContent.trim())}
     else{var ws=wordsIn(rect);
-      if(ws.length){var U=union(ws.map(function(o){return o.rect}));addRegion('ring',{x:U.x-4,y:U.y-1,w:U.w+8,h:U.h+2},ws.map(function(o){return o.el.textContent}).join(' '))}
+      if(ws.length){var U=union(ws.map(function(o){return o.rect}));addRegion('ring',{x:U.x-4,y:U.h<30?Math.round(U.y+U.h/2-SZH.s/2):U.y-1,w:U.w+8,h:U.h<30?SZH.s:U.h+2},ws.map(function(o){return o.el.textContent}).join(' '))}
       else addRegion('ring',rect,'vùng khoanh')}}
   else if(t==='cover'){
     if(tiny){el=els.filter(function(x){return (x.classList&&x.classList.contains('model'))||(x.matches&&x.matches('#pg p, #pg .box, #pg .ln'))})[0];
