@@ -6,7 +6,7 @@
 ## Bàn giao
 - **Phiên bản app:** `0.12.84`, đạt mức 2 (29/11/2026): đơn vị 915/915, máy chủ 175/175, trình duyệt 4/4. Mức 3 ở `0.12.83`: trình duyệt 759 đạt / 1 đỏ (KB2a.2, đã sửa) / 3 bỏ qua. Riêng ca QR cần Chromium của Playwright.
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.83`; chờ kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: chỉ duyệt phần nền. **Mốc 12:** đã code tới `0.12.84` (phiên 54 chỉ sửa ca kiểm); chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13): đủ đợt 0–4 (`0.12.82`, `0.12.83`); đạt mức 2; màn mới (`m12-reading-cham`) 6/6; chờ xem tay, duyệt chỗ khác bản phác và tự quyết (`LICH-SU.md` "Đợt 0.12.82", "Đợt 0.12.83"); chấm tay ~10 bài. Chờ xác nhận: "Bản 3.13".
@@ -25,7 +25,7 @@
 ## Việc khác còn lại
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
 2. Triển khai dữ liệu thật: trên bản `0.12.21` chạy `npm run van-hanh -- sao-luu` trước, rồi `chuyen-32`; cần Cloudflare (Q8).
-3. E2e đầy đủ 2 luồng: ~28 ca đỏ lượt đầu (đa số mốc 12), chạy riêng thì đạt (trừ 2 ca ở trên).
+3. E2e đầy đủ 2 luồng: ~28 ca đỏ lượt đầu (đa số mốc 12), chạy lại riêng thì đạt. `sync.test.ts` #4 (đo tốc độ) chập chờn.
 4. Bảng mốc 11 ở kho trường: bỏ sau khi chuyển máy chủ thật. Làm nóng đệm (`Teach.tsx`): mốc 13.
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10 (`DocBlock` K29, K32…).
 
@@ -51,7 +51,7 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Phiên 36–52 chưa so; phiên 53 không mở được doc (không có quyền).
+- Phiên 36–54 chưa so; phiên 54 đọc được doc nhưng kết quả không có số rev.
 
 ## Git
 - Phiên 54 (29/11/2026): đẩy `claude/phien-54-test-muc-3`, gộp vào `main`, **đã đẩy** `main` (tới `0.12.84`).

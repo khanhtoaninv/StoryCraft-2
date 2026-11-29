@@ -4224,3 +4224,12 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - `e2e/m12-dieu-hanh-ngay.spec.ts` KB2a.2: kiểm người dạy thay ở "Buổi tới" (`today-session` có chữ "Dạy thay"), thay cho `week-item` của lịch tuần hiện tại. Không đổi mã app.
 - 29/11/2026 (phiên 54) `0.12.84` · sửa ca kiểm KB2a.2; chưa chạy test.
 - 29/11/2026 (phiên 54) `0.12.84` · test mức 2: đơn vị 915/915 (lượt đầu đỏ 1 ca đo tốc độ `sync.test.ts` #4, 0,551 ms so ngưỡng 0,539 ms; chạy lại đạt), máy chủ 175/175, trình duyệt `m12-dieu-hanh-ngay` 4/4 (chạy Chủ nhật). Đẩy git: nhánh phiên và `main`.
+
+## Đóng phiên 54 (29/11/2026)
+
+- Đã làm: test mức 3 cho `0.12.83`; sửa ca KB2a.2 (`0.12.84`); test mức 2; đẩy nhánh `claude/phien-54-test-muc-3` và `main`. Không đổi mã app ngoài số phiên bản.
+- **Tự quyết:** KB2a.2 kiểm người dạy thay ở "Buổi tới" thay vì lịch tuần (lý do: đúng với mọi ngày chạy; không đổi ý ca kiểm).
+- **Đề nghị sửa đặc tả:** không có.
+- Đợt dùng thử: chưa so được rev (kết quả đọc của connector không có số rev), chưa đọc `Y-KIEN-DUNG-THU.md`. Khi mở phiên, trợ lý gửi nhầm một lệnh ghi tới doc dùng thử; connector từ chối, doc không đổi.
+- Ghi thêm cách chạy lại ca đỏ và ca QR vào `docs/CHUP-CHAM-LAI-UI.md`.
+- 29/11/2026 (phiên 54) đóng phiên ở `0.12.84`.

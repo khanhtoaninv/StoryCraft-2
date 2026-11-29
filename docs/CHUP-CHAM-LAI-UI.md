@@ -19,7 +19,9 @@
 `src/app/ReviewPreview.tsx` hiện `iframe` tới `#/<play>/<id>`. Trong khung, `src/player/Teach.tsx` đọc bài một lần; `storage.load` ở `src/app/ctx.ts` chỉ đọc thư viện chung khi `lib` đã được `choose()` đặt. Nguyên nhân **nhiều khả năng** là đọc trước khi có `lib` (khung chỉ gọi `GET /me`), chưa chứng minh.
 
 ## E2e trên cổng riêng
-Tạo hai tệp tạm ở gốc repo, chạy `npx playwright test -c playwright.tam.config.ts --workers=2`, đổi thư mục `--persist-to` thành thư mục mới cho mỗi bản (dữ liệu phình làm chậm). Lượt đầy đủ khoảng 18 phút.
+Tạo hai tệp tạm ở gốc repo, chạy `npx playwright test -c playwright.tam.config.ts --workers=2`, đổi thư mục `--persist-to` thành thư mục mới cho mỗi bản (dữ liệu phình làm chậm). Lượt đầy đủ khoảng 18 phút (phiên 54: 29 phút).
+
+Ca đỏ ở lượt đầu: chạy lại bằng `--last-failed --workers=1` trên thư mục `--persist-to` mới. `PW_CHROMIUM` trỏ Chrome thật (158) thì `m11-quet-qr` báo "Không mở được camera": chạy riêng ca này với Chromium của Playwright (bỏ `PW_CHROMIUM`).
 
 `playwright.tam.config.ts`:
 ```ts
