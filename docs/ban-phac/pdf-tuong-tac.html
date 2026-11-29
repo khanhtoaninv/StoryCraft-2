@@ -143,7 +143,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .ed .rg.cover{opacity:.82}
 .ed .rg.cover::after{content:"Che";position:absolute;right:6px;top:3px;font:600 10px Arial,sans-serif;color:#5b6070}
 .ed .rg.sel{outline:2px solid var(--accent);outline-offset:2px;z-index:5}
-.bd{position:absolute;left:-9px;top:-11px;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:var(--primary);color:var(--onp);font:600 11px/19px Arial,sans-serif;text-align:center;pointer-events:none}
+.bd{position:absolute;left:-8px;top:-9px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:var(--primary);color:var(--onp);font:600 9.5px/16px Arial,sans-serif;text-align:center;pointer-events:none}
 .vw{position:absolute;border:1.5px dashed var(--accent);background:rgba(11,140,233,.045);border-radius:4px;cursor:move}
 .vw.sel{border-style:solid;background:rgba(11,140,233,.08)}
 .vl{position:absolute;left:0;top:-19px;background:var(--accent);color:#fff;font:600 10.5px/17px Arial,sans-serif;padding:0 7px;border-radius:999px 999px 999px 0;white-space:nowrap;pointer-events:none}
@@ -445,6 +445,7 @@ var pg=$('#pg'),ov=$('#ov'),pv=$('#pv');
 function uid(){return 'x'+(S.nid++)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function snap(){savePage();return JSON.stringify({pages:S.pages,pi:S.pi})}
+var OC={id:'',t:0};
 function pushH(pre){S.hist.push(pre||snap());S.redo=[];if(S.hist.length>80)S.hist.shift()}
 function load(o){S.pages=o.pages;S.pi=o.pi;S.regions=S.pages[S.pi].regions;S.views=S.pages[S.pi].views;S.sel=null;S.multi=[];S.editing=null;mountPage()}
 function undo(){var h=S.hist.pop();if(!h){toast('Không còn gì để hoàn tác');return}S.redo.push(snap());load(JSON.parse(h));renderAll()}
@@ -725,6 +726,10 @@ ov.addEventListener('pointerdown',function(e){
       var u1=function(){ov.removeEventListener('pointermove',m1);ov.removeEventListener('pointerup',u1);if(mv0)pushH(pre0);else{S.multi=[];S.sel={t:'r',id:it.id}}renderAll()};
       ov.addEventListener('pointermove',m1);ov.addEventListener('pointerup',u1);e.preventDefault();return}
     S.multi=[];S.sel={t:t,id:it.id};if(S.editing&&S.editing!==it.id)S.editing=null;
+    /* nháy đúp ô Điền để gõ đáp án: tự nhận hai lần bấm liền nhau, vì bấm lần 1 dựng lại lớp phủ nên sự kiện dblclick của trình duyệt không bắn */
+    if(t==='r'&&it.kind==='fill'&&!it.lock&&!e.target.closest('.rs')){var nowc=Date.now();
+      if(OC.id===it.id&&nowc-OC.t<450){OC={id:'',t:0};S.editing=it.id;renderAll();e.preventDefault();return}
+      OC={id:it.id,t:nowc}}
     var rsEl=e.target.closest('.rs'),resizing=!!rsEl,side=rsEl?['rt','rb','rl','rr'].filter(function(c){return rsEl.classList.contains(c)})[0]:null,pre=snap(),st={x:p.x,y:p.y,ix:it.x,iy:it.y,iw:it.w,ih:it.h},moved=false;
     ov.setPointerCapture(e.pointerId);renderAll();
     var mv=function(ev){var q=pt(ev),dx=q.x-st.x,dy=q.y-st.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;if(!moved)return;
