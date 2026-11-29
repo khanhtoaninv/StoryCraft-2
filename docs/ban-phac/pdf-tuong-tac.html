@@ -116,8 +116,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .vw{position:absolute;border:1.5px dashed var(--accent);background:rgba(11,140,233,.045);border-radius:4px;cursor:move}
 .vw.sel{border-style:solid;background:rgba(11,140,233,.08)}
 .vl{position:absolute;left:0;top:-19px;background:var(--accent);color:#fff;font:600 10.5px/17px Arial,sans-serif;padding:0 7px;border-radius:999px 999px 999px 0;white-space:nowrap;pointer-events:none}
-.rs.rt,.rs.rb{right:auto;bottom:auto;left:50%;margin-left:-20px;width:40px;height:11px;border-radius:6px;cursor:ns-resize}
-.rs.rt{top:-6px}.rs.rb{top:auto;bottom:-6px}
+.rs.rt,.rs.rb,.rs.rl,.rs.rr{right:auto;bottom:auto;border-radius:6px}
+.rs.rt,.rs.rb{left:50%;margin-left:-20px;width:40px;height:10px;cursor:ns-resize}
+.rs.rl,.rs.rr{top:50%;margin-top:-20px;width:10px;height:40px;cursor:ew-resize}
+.rs.rt{top:-6px}.rs.rb{top:auto;bottom:-6px}.rs.rl{left:-6px}.rs.rr{left:auto;right:-6px}
+.sg{position:absolute;background:var(--accent);pointer-events:none;z-index:15}
+.tl[data-act=snap][aria-pressed=true]{background:var(--primary);color:var(--onp)}
 .rs{position:absolute;right:-6px;bottom:-6px;width:11px;height:11px;background:#fff;border:2px solid var(--accent);border-radius:3px;cursor:nwse-resize}
 .in{position:absolute;inset:0;width:100%;height:100%;border:0;outline:2px solid var(--accent);background:#fff;color:#1d4ed8;font:600 15px "Segoe Print","Bradley Hand","Comic Sans MS",cursive;padding:0 5px;z-index:9}
 .qm{position:absolute;z-index:20;display:flex;gap:2px;align-items:center;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow);color:var(--text);font:500 12px Inter,system-ui,sans-serif;white-space:nowrap}
@@ -305,7 +309,7 @@ var PAGE2=''
 +'<div class="sec"><h3>C. Think and write.</h3><p>Where would you take photos in your city? Why?</p><div class="ln"></div><div class="ln"></div>'
 +'<div class="model" data-seed="p7">Sample answer: I would take photos at the old bridge because it is beautiful at sunset.</div></div>';
 var PAGES=[PAGE1,PAGE2];
-var S={pages:[],pi:0,regions:[],views:[],tool:'sel',sel:null,editing:null,hist:[],nid:1};
+var S={pages:[],pi:0,regions:[],views:[],tool:'sel',sel:null,editing:null,hist:[],nid:1,snap:true,guides:[]};
 var pg=$('#pg'),ov=$('#ov'),pv=$('#pv');
 function uid(){return 'x'+(S.nid++)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -378,18 +382,21 @@ var HINT={
   fill:'<b>Điền:</b> bấm vào chỗ trống ____ (hoặc kéo khung) rồi gõ đáp án. Enter hoặc Tab sang ô kế.',
   ring:'<b>Khoanh:</b> bấm vào từ hay lựa chọn để khoanh; kéo qua nhiều từ để khoanh cả cụm. Hai đầu của câu nối cho cùng một bước.',
   cover:'<b>Che:</b> bấm vào một đoạn hoặc kéo khung phủ lên phần có sẵn đáp án. Lúc dạy, Space sẽ mở ra.',
-  view:'<b>Vùng nhìn:</b> bấm vào một phần (A, B, C…) hoặc kéo khung. Lúc dạy, app phóng đến vùng này cho cả lớp đọc.'};
+  view:'<b>Vùng nhìn:</b> bấm vào một phần (A, B, C…) hoặc kéo khung. Chọn vùng rồi kéo thân để dời, kéo tay nắm bốn cạnh để chỉnh; bật Hít cạnh thì cạnh tự dính vào vùng khác và lề trang (đường xanh báo). Lúc dạy, app phóng đến vùng này cho cả lớp đọc.'};
 function renderTools(){
   $('#tools').innerHTML=TOOLS.map(function(t){return'<button type="button" class="tl" data-tool="'+t[0]+'" aria-pressed="'+(S.tool===t[0])+'"><svg viewBox="0 0 20 20">'+ICON[t[0]]+'</svg>'+t[1]+' <kbd>'+t[2]+'</kbd></button>'}).join('')
    +'<span class="tsep"></span><button type="button" class="tl" data-act="find"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/></svg>Tìm chỗ trống</button>'
    +'<button type="button" class="tl" data-act="paste"><svg viewBox="0 0 20 20"><rect x="5" y="4" width="10" height="13" rx="2"/><path d="M8 4V3h4v1M8 9h4M8 12h4"/></svg>Dán đáp án</button>'
+   +'<button type="button" class="tl" data-act="snap" aria-pressed="'+S.snap+'" title="Khi dời hay kéo vùng nhìn, cạnh tự hít vào cạnh vùng khác và lề trang"><svg viewBox="0 0 20 20"><path d="M3 4v12M17 4v12M3 10h5M17 10h-5"/></svg>Hít cạnh</button>'
    +'<span class="ptabs">'+PAGES.map(function(_,i){return'<button type="button" class="tl" data-page="'+i+'" aria-pressed="'+(S.pi===i)+'">Trang '+(i+1)+'</button>'}).join('')+'</span>';
   $('#hint').innerHTML=HINT[S.tool]}
 function box(el,r){el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.w+'px';el.style.height=r.h+'px'}
 function renderOv(){
   ov.innerHTML='';
   vsort().forEach(function(v,i){var e=document.createElement('div');e.className='vw'+(S.sel&&S.sel.t==='v'&&S.sel.id===v.id?' sel':'');
-    e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span>'+(e.classList.contains('sel')?'<i class="rs rt"></i><i class="rs rb"></i>':'');ov.appendChild(e)});
+    e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span>'+(e.classList.contains('sel')?'<i class="rs rt"></i><i class="rs rb"></i><i class="rs rl"></i><i class="rs rr"></i>':'');ov.appendChild(e)});
+  (S.guides||[]).forEach(function(g){var e=document.createElement('div');e.className='sg';
+    if(g.x!=null){e.style.left=g.x+'px';e.style.top='0';e.style.width='1px';e.style.height=PH+'px'}else{e.style.top=g.y+'px';e.style.left='0';e.style.height='1px';e.style.width=PW+'px'}ov.appendChild(e)});
   groups();
   S.regions.forEach(function(r){var e=document.createElement('div');var isSel=S.sel&&S.sel.t==='r'&&S.sel.id===r.id;
     e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'')+(isSel?' sel':'');e.dataset.t='r';e.dataset.id=r.id;box(e,r);
@@ -453,7 +460,7 @@ function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function addRegion(kind,rect,label){pushH();
   var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};
   S.regions.push(r);S.sel={t:'r',id:r.id};S.editing=kind==='fill'?r.id:null;renderAll()}
-function addView(rect){pushH();var v={id:uid(),x:16,y:rect.y,w:PW-32,h:Math.max(40,rect.h)}; /* vùng nhìn rộng bằng phần lề trang, chỉ kéo cạnh trên / dưới */
+function addView(rect){pushH();var v={id:uid(),x:rect.x,y:rect.y,w:Math.max(60,rect.w),h:Math.max(40,rect.h)};
   S.views.push(v);S.sel={t:'v',id:v.id};renderAll()}
 function finishDraw(e,a,b){
   var rect={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)},tiny=rect.w<6&&rect.h<6,els=under(e),t=S.tool,el;
@@ -478,7 +485,7 @@ function finishDraw(e,a,b){
   else if(t==='view'){
     if(tiny){el=els.filter(function(x){return x.classList&&x.classList.contains('sec')})[0];
       if(!el){toast('Bấm vào một phần của phiếu, hoặc kéo khung');return}
-      var V=rectOf(el);addView({y:V.y-6,h:V.h+10})}
+      var V=rectOf(el);addView({x:16,y:V.y-6,w:PW-32,h:V.h+10})}
     else addView(rect)}}
 ov.addEventListener('pointerdown',function(e){
   if(e.target.closest('.qm')||e.target.closest('.in'))return;
@@ -486,16 +493,28 @@ ov.addEventListener('pointerdown',function(e){
   var el=e.target.closest('.rg,.vw'),p=pt(e);
   if(el){
     var t=el.dataset.t,it=find(t,el.dataset.id);S.sel={t:t,id:it.id};if(S.editing&&S.editing!==it.id)S.editing=null;
-    var rsEl=e.target.closest('.rs'),resizing=!!rsEl,topEdge=!!(rsEl&&rsEl.classList.contains('rt')),pre=snap(),st={x:p.x,y:p.y,ix:it.x,iy:it.y,iw:it.w,ih:it.h},moved=false;
+    var rsEl=e.target.closest('.rs'),resizing=!!rsEl,side=rsEl?['rt','rb','rl','rr'].filter(function(c){return rsEl.classList.contains(c)})[0]:null,pre=snap(),st={x:p.x,y:p.y,ix:it.x,iy:it.y,iw:it.w,ih:it.h},moved=false;
     ov.setPointerCapture(e.pointerId);renderAll();
     var mv=function(ev){var q=pt(ev),dx=q.x-st.x,dy=q.y-st.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;if(!moved)return;
-      if(t==='v'){ /* vùng nhìn: rộng cố định; kéo cạnh trên / dưới hoặc dời lên xuống */
-        if(!resizing)it.y=st.iy+dy;
-        else if(topEdge){var ny=Math.min(st.iy+dy,st.iy+st.ih-30);it.y=ny;it.h=st.ih-(ny-st.iy)}
-        else it.h=Math.max(30,st.ih+dy)}
+      if(t==='v'){ /* vùng nhìn: dời tự do, kéo bốn cạnh, hít cạnh các vùng khác và lề trang */
+        var X=[0,16,PW-16,PW],Y=[0,PH],g=[];
+        S.views.forEach(function(o){if(o!==it){X.push(o.x,o.x+o.w);Y.push(o.y,o.y+o.h)}});
+        var sn=function(v,L){if(!S.snap)return null;var r=null;L.forEach(function(l){var d=Math.abs(l-v);if(d<=7&&(!r||d<r.d))r={d:d,l:l}});return r};
+        var gx=function(v){var r=sn(v,X);if(r){g.push({x:r.l});return r.l}return v};
+        var gy=function(v){var r=sn(v,Y);if(r){g.push({y:r.l});return r.l}return v};
+        if(!resizing){
+          var nx=st.ix+dx,ny=st.iy+dy,a1=sn(nx,X),a2=sn(nx+it.w,X),b1=sn(ny,Y),b2=sn(ny+it.h,Y);
+          if(a1&&(!a2||a1.d<=a2.d)){nx=a1.l;g.push({x:a1.l})}else if(a2){nx=a2.l-it.w;g.push({x:a2.l})}
+          if(b1&&(!b2||b1.d<=b2.d)){ny=b1.l;g.push({y:b1.l})}else if(b2){ny=b2.l-it.h;g.push({y:b2.l})}
+          it.x=nx;it.y=ny}
+        else if(side==='rr'){var nr=gx(st.ix+st.iw+dx);it.w=Math.max(60,nr-it.x)}
+        else if(side==='rl'){var nl=Math.min(gx(st.ix+dx),st.ix+st.iw-60);it.x=nl;it.w=st.ix+st.iw-nl}
+        else if(side==='rb'){var nb=gy(st.iy+st.ih+dy);it.h=Math.max(30,nb-it.y)}
+        else{var nt=Math.min(gy(st.iy+dy),st.iy+st.ih-30);it.y=nt;it.h=st.iy+st.ih-nt}
+        S.guides=g}
       else if(resizing){it.w=Math.max(24,st.iw+dx);it.h=Math.max(16,st.ih+dy)}else{it.x=st.ix+dx;it.y=st.iy+dy}renderOv()};
     var up=function(){ov.removeEventListener('pointermove',mv);ov.removeEventListener('pointerup',up);
-      if(moved){pushH(pre);}renderAll()};
+      if(moved){pushH(pre);}S.guides=[];renderAll()};
     ov.addEventListener('pointermove',mv);ov.addEventListener('pointerup',up);e.preventDefault();return}
   if(S.tool==='sel'){S.sel=null;S.editing=null;renderAll();return}
   var a=p;ov.setPointerCapture(e.pointerId);pv.style.display='block';
@@ -519,6 +538,7 @@ function delSel(){var it=getSel();if(!it)return;var pre=snap(),t=S.sel.t;
 $('#tools').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.page){gotoPage(+b.dataset.page);return}
   if(b.dataset.tool){S.tool=b.dataset.tool;S.editing=null;renderAll()}
+  else if(b.dataset.act==='snap'){S.snap=!S.snap;renderAll()}
   else if(b.dataset.act==='find')findBlanks();
   else if(b.dataset.act==='paste'){$('#paste').hidden=false;$('#pasteTx').focus()}});
 function findBlanks(){
