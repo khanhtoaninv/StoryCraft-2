@@ -560,7 +560,7 @@ function toggleFlag(list,flag){var on=!list.every(function(x){return x[flag]});l
   if(S.sel&&S.sel.t!=='m'&&list.some(function(x){return x.id===S.sel.id}))S.sel=null;S.editing=null;return on}
 function grpList(g){return g==='r'?S.regions:g==='v'?S.views:pageMedia()}
 function renderGrp(){Array.prototype.forEach.call(document.querySelectorAll('.tgs[data-grp]'),function(el){el.innerHTML=tgs(grpList(el.dataset.grp))})}
-function renderSel(){var d=$('#psel'),it=S.sel&&S.sel.t==='r'?find('r',S.sel.id):null;
+function renderSel(){var d=$('#psel'),it=null; /* thẻ riêng đã bỏ: sửa đáp án ngay trong danh sách bước (bấm đúp), thẻ làm danh sách bị đẩy xuống giữa hai lần bấm */
   if(!it){d.hidden=true;d.innerHTML='';return}
   d.hidden=false;var kn=it.kind==='fill'?'Điền':it.kind==='ring'?'Khoanh':'Che';
   var h='<div class="pcard"><div class="mph"><b>Bước '+it.step+' · '+kn+'</b><span class="tgs">'+tgs([it])+'</span></div>';
@@ -704,7 +704,7 @@ $('#pasteOk').onclick=function(){
   if(!f.length){toast('Chưa có ô Điền nào. Bấm Tìm chỗ trống trước.');$('#paste').hidden=true;return}
   pushH();lines.forEach(function(l,i){if(f[i])f[i].text=l});$('#paste').hidden=true;renderAll();
   toast('Đã gán '+Math.min(lines.length,f.length)+' đáp án'+(lines.length>f.length?' ('+(lines.length-f.length)+' dòng thừa bỏ qua)':''))};
-var PE=null;
+var PE=null,LC={n:0,t:0};
 function gOf(r){return groups().filter(function(g){return g.regs.indexOf(r)>=0})[0]}
 function peFocus(){var i=$('#steps .pe input.pin:not([disabled])');if(i){i.focus();i.select()}}
 $('#steps').addEventListener('dblclick',function(e){var li=e.target.closest('li[data-n]');if(!li||e.target.closest('.ped,.sa'))return;
@@ -724,6 +724,8 @@ $('#steps').addEventListener('click',function(e){
   if(e.target.closest('[data-pdone]')){S.pedit=null;renderAll();return}
   var pk=e.target.closest('[data-pk]');if(pk){var rk=find('r',pk.dataset.id),vk=pk.dataset.pk==='ok';if(rk&&(rk.ok===true)!==vk){pushH();rk.ok=vk}renderAll();return}
   if(e.target.closest('.ped'))return;if(S.pedit&&S.pedit!==n)S.pedit=null;
+  /* tự nhận bấm đúp: bấm lần 1 dựng lại danh sách nên sự kiện dblclick của trình duyệt không bắn */
+  var now=Date.now();if(LC.n===n&&now-LC.t<500&&!e.target.closest('.sa')){LC={n:0,t:0};var r2=S.regions.filter(function(x){return x.step===n})[0];S.pedit=n;if(r2)S.sel={t:'r',id:r2.id};renderAll();peFocus();return}LC={n:n,t:now};
   var tg=e.target.closest('.tg');
   if(tg){var rs=S.regions.filter(function(r){return r.step===n});pushH();toggleFlag(rs,tg.dataset.tg);renderAll();return}
   if(b){pushH();var d=b.dataset.sa==='up'?-1:1;if(n+d<1||n+d>maxStep())return;
