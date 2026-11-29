@@ -199,7 +199,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </div>
 
 <div class="tov" id="tov" hidden>
-  <div class="tstage" id="tstage"><div class="tworld tc page" id="tworld"></div><div class="tdone" id="tdone">Hết phiếu · Backspace để lùi, Home để dạy lại</div></div>
+  <div class="tstage" id="tstage"><div class="tworld tc page" id="tworld"></div><div class="tdone" id="tdone">Hết phiếu · Backspace để lùi, Shift+Home để dạy lại</div></div>
   <div class="tbar">
     <button class="btn" id="tprev" type="button">◀ Lùi <kbd>Backspace</kbd></button>
     <div class="cnt" id="tcnt"></div>
@@ -215,7 +215,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label><input type="checkbox" id="topt-pause" checked> Dừng xem câu hỏi khi sang vùng mới</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · G toàn trang · [ ] vùng nhìn trước / sau · , . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào vùng: hiện riêng (không ẩn lại) · cuộn chuột: phóng · kéo: dời · bấm đúp: toàn trang</p>
+  <p class="thelp">Space tiếp · Backspace lùi · G toàn trang · [ ] vùng nhìn trước / sau · , . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào vùng: hiện riêng (không ẩn lại) · cuộn chuột: phóng · kéo: dời</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -577,7 +577,7 @@ function apply(){
   $('#tcnt').innerHTML=(total?'Bước '+seen+' / '+total:'Chưa có bước')+'<small>Trang '+(s.pi+1)+'/'+S.pages.length+' · '+vname+'</small>';
   $('#tprev').disabled=!T.hist.length;
   $('#tover').innerHTML=(s.over?'Về vùng nhìn':'Toàn trang')+' <kbd>G</kbd>';
-  $('#tall').innerHTML=(G.length&&G.every(isOn)?'Ẩn hết':'Hiện hết')+' <kbd>A</kbd>';
+  $('#tall').innerHTML='Hiện hết <kbd>A</kbd>';$('#tall').disabled=!!(G.length&&G.every(isOn));
   $('#tpages').querySelectorAll('.pgb').forEach(function(b){b.classList.toggle('on',+b.dataset.pg===s.pi)});
   $('#tdone').style.display=(T.ev.length&&s.p>=T.ev.length-1)?'block':'none'}
 function pushT(){T.hist.push(JSON.stringify(T.st));if(T.hist.length>120)T.hist.shift()}
@@ -589,16 +589,19 @@ function next(){
   var E=T.ev,s=T.st,p=s.p;
   while(p<E.length-1){p++;var ev=E[p];
     if(ev.st&&isOn(ev.st))continue;
-    pushT();s=T.st;s.p=p;s.pi=ev.pi;s.over=!!ev.over;s.vi=ev.over?-1:ev.vi;s.cur=[];
+    pushT();s=T.st;s.p=p;s.pi=ev.pi;s.over=!!ev.over;s.vi=ev.over?-1:ev.vi;s.cur=[];if(!ev.over&&ev.vi>=0)(s.lv=s.lv||{})[ev.pi]=ev.vi;
     if(ev.st){ev.st.regs.forEach(function(r){s.shown[r.id]=1});s.cur=ev.st.regs.map(function(r){return r.id})}
     apply();return}
   s.p=E.length-1;apply()}
 function prev(){var h=T.hist.pop();if(!h)return;T.st=JSON.parse(h);apply()}
 function goPage(i){var s=T.st;if(i<0||i>=S.pages.length){toast(i<0?'Đây là trang đầu':'Đây là trang cuối');return}
   if(i===s.pi&&s.over)return;
-  pushT();s.pi=i;s.over=true;s.vi=-1;s.cur=[];s.p=pFor(i,-1,true);apply()}
+  pushT();var lv=(s.lv&&s.lv[i]!=null)?s.lv[i]:-1; /* trang đã xem dở thì quay lại đúng vùng nhìn, không về toàn trang */
+  s.pi=i;s.cur=[];
+  if(lv>=0&&T.V[i][lv]){s.over=false;s.vi=lv;s.p=pFor(i,lv,false)}else{s.over=true;s.vi=-1;s.p=pFor(i,-1,true)}
+  apply()}
 function pageBy(d){goPage(T.st.pi+d)}
-function goView(pi,vi){pushT();var s=T.st;s.pi=pi;s.vi=vi;s.over=false;s.cur=[];s.p=pFor(pi,vi,false);apply()}
+function goView(pi,vi){pushT();var s=T.st;s.pi=pi;s.vi=vi;s.over=false;(s.lv=s.lv||{})[pi]=vi;s.cur=[];s.p=pFor(pi,vi,false);apply()}
 function viewStep(d){
   var s=T.st,L=[],i=-1,t=-1;
   T.V.forEach(function(vs,pi){vs.forEach(function(_,vi){L.push([pi,vi])})});
@@ -624,7 +627,7 @@ function toggleStep(id){
   g.regs.forEach(function(r){s.shown[r.id]=1});
   s.cur=g.regs.map(function(r){return r.id});apply()}
 $('#teach').onclick=openTeach;$('#texit').onclick=closeTeach;
-$('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver;$('#tall').onclick=toggleAll;
+$('#tnext').onclick=next;$('#tprev').onclick=prev;$('#tover').onclick=toggleOver;$('#tall').onclick=showAll;
 $('#tpages').addEventListener('click',function(e){var b=e.target.closest('.pgb');if(b)goPage(+b.dataset.pg)});
 $('#topt-spot').onchange=function(){if(T)apply()};
 $('#topt-clip').onchange=function(){if(T)apply()};
@@ -647,7 +650,7 @@ tstage.addEventListener('wheel',function(e){if(!T||tov.hidden)return;e.preventDe
   var r=tstage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,c=T.cam,k1=Math.max(.2,Math.min(6,c.k*(e.deltaY<0?1.15:1/1.15)));
   tstage.classList.add('drag');setCam({k:k1,tx:px-(px-c.tx)*k1/c.k,ty:py-(py-c.ty)*k1/c.k},false);
   clearTimeout(T.wt);T.wt=setTimeout(function(){tstage.classList.remove('drag')},160)},{passive:false});
-tstage.addEventListener('dblclick',function(e){if(!T||Date.now()-T.lastNav<600||(e.target.closest&&e.target.closest('.rg')))return;if(!T.st.over)toggleOver()});
+/* Không dùng bấm đúp để về toàn trang: bấm liên tiếp lỡ tay sẽ nhảy khỏi vùng nhìn. Dùng G hoặc nút Toàn trang. */
 window.addEventListener('resize',function(){if(!tov.hidden&&T){size();apply()}});
 window.addEventListener('keydown',function(e){
   if(tov.hidden||!T)return;
