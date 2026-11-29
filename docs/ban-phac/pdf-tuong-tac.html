@@ -352,7 +352,7 @@ function seed(){
       var R=rectOf(el),o;
       if(el.classList.contains('blk'))o={kind:'fill',x:R.x-3,y:R.y-5,w:Math.max(R.w+6,118),h:R.h+9,text:el.dataset.a,label:''};
       else if(el.classList.contains('model'))o={kind:'cover',x:R.x,y:R.y,w:R.w,h:R.h,text:'',label:'Đáp án gợi ý'};
-      else o={kind:'ring',x:R.x-4,y:R.y-1,w:R.w+8,h:R.h+2,text:'',label:el.textContent.trim()};
+      else o={kind:'ring',x:R.x-4,y:R.y-1,w:R.w+8,h:R.h+2,text:'',label:el.textContent.trim(),ok:true};
       o.id=uid();o.step=st+1;regions.push(o)});
     pg.querySelectorAll('.sec').forEach(function(el){var R=rectOf(el);views.push({id:uid(),x:16,y:R.y-6,w:568,h:R.h+10})});
     var s0=pg.querySelector('.sec'),R0=s0?rectOf(s0):{x:16,y:80,w:568,h:100},media=[];
@@ -388,7 +388,7 @@ function renderOv(){
     e.dataset.t='v';e.dataset.id=v.id;box(e,v);e.innerHTML='<span class="vl">Vùng nhìn '+(i+1)+'</span>'+(e.classList.contains('sel')?'<i class="rs"></i>':'');ov.appendChild(e)});
   groups();
   S.regions.forEach(function(r){var e=document.createElement('div');var isSel=S.sel&&S.sel.t==='r'&&S.sel.id===r.id;
-    e.className='rg '+r.kind+(r.kind==='ring'&&r.ok===false?' bad':'')+(isSel?' sel':'');e.dataset.t='r';e.dataset.id=r.id;box(e,r);
+    e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'')+(isSel?' sel':'');e.dataset.t='r';e.dataset.id=r.id;box(e,r);
     if(r.kind==='fill'){e.style.fontSize=Math.max(11,Math.min(r.h*.7,17))+'px';e.innerHTML=r.text?esc(r.text):'<em>gõ đáp án</em>'}
     e.insertAdjacentHTML('beforeend','<b class="bd">'+r.step+'</b>'+(isSel?'<i class="rs"></i>':''));
     if(S.editing===r.id){var inp=document.createElement('input');inp.className='in';inp.value=r.text;inp.setAttribute('aria-label','Đáp án');e.appendChild(inp);
@@ -418,7 +418,7 @@ function quick(it){
   var m=document.createElement('div');m.className='qm';
   if(S.sel.t==='r'){
     m.innerHTML=[['fill','Điền'],['ring','Khoanh'],['cover','Che']].map(function(k){return'<button type="button" data-qa="kind" data-k="'+k[0]+'" class="'+(it.kind===k[0]?'on':'')+'">'+k[1]+'</button>'}).join('')
-     +(it.kind==='ring'?'<i></i><button type="button" class="okb'+(it.ok===false?'':' on')+'" data-qa="ok" title="Đáp án đúng: khoanh xanh">✓ Đúng</button><button type="button" class="badb'+(it.ok===false?' on':'')+'" data-qa="bad" title="Đáp án sai: khoanh đỏ">✗ Sai</button>':'')
+     +(it.kind==='ring'?'<i></i><button type="button" class="okb'+(it.ok===true?' on':'')+'" data-qa="ok" title="Đáp án đúng: khoanh xanh">✓ Đúng</button><button type="button" class="badb'+(it.ok===true?'':' on')+'" data-qa="bad" title="Đáp án sai: khoanh đỏ">✗ Sai</button>':'')
      +'<i></i>'+(it.step>1?'<button type="button" data-qa="merge" title="Hiện cùng lúc với bước trước">Cùng bước trước</button>':'')
      +(S.regions.some(function(x){return x!==it&&x.step===it.step})?'<button type="button" data-qa="split" title="Tách thành bước riêng">Tách bước</button>':'')
      +(it.kind==='fill'?'<button type="button" data-qa="edit">Sửa chữ</button>':'')
@@ -497,7 +497,7 @@ ov.addEventListener('dblclick',function(e){var el=e.target.closest('.rg.fill');i
 ov.addEventListener('click',function(e){
   var b=e.target.closest('[data-qa]');if(!b)return;var it=getSel();if(!it)return;var a=b.dataset.qa;
   if(a==='kind'){pushH();it.kind=b.dataset.k;if(it.kind==='fill'&&!it.text)S.editing=it.id;renderAll()}
-  else if(a==='ok'||a==='bad'){var v=(a==='ok');if((it.ok!==false)!==v){pushH();it.ok=v}renderAll()}
+  else if(a==='ok'||a==='bad'){var v=(a==='ok');if((it.ok===true)!==v){pushH();it.ok=v}renderAll()}
   else if(a==='merge'){pushH();it.step=it.step-1.5;renderAll()}
   else if(a==='split'){pushH();it.step=it.step+.5;renderAll()}
   else if(a==='edit'){S.editing=it.id;renderAll()}
@@ -570,7 +570,7 @@ function openTeach(){
     var vs=pageViews(pi);T.V.push(vs);
     vs.forEach(function(v,i){var e=document.createElement('div');e.className='tvw';box(e,v);e.innerHTML='<span class="vl">'+v.name+'</span>';w.appendChild(e)});
     normOf(d.regions);
-    d.regions.forEach(function(r){var e=document.createElement('div');e.className='rg '+r.kind+(r.kind==='ring'&&r.ok===false?' bad':'');e.dataset.id=r.id;box(e,r);
+    d.regions.forEach(function(r){var e=document.createElement('div');e.className='rg '+r.kind+(r.kind==='ring'&&r.ok!==true?' bad':'');e.dataset.id=r.id;box(e,r);
       if(r.kind==='fill'){e.style.fontSize=Math.max(11,Math.min(r.h*.7,17))+'px';e.textContent=r.text}w.appendChild(e)});
     (d.media||[]).forEach(function(m){w.appendChild(mkBadge(m,false))});
     var sp=document.createElement('div');sp.className='spot';w.appendChild(sp);
