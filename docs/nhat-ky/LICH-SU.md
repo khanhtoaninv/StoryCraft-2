@@ -9,6 +9,7 @@ Chốt hướng. PDF xuất từ file (có lớp chữ), dùng chiếu lớp (gi
 - **Vùng nhìn:** kéo khung để app phóng đến từng phần trang (A4 chiếu màn ngang bị nhỏ); Space đi tiếp phần kế. **Làm ngay đợt đầu.** Kèm làm mờ phần còn lại.
 - **Ít thao tác nhờ lớp chữ:** bấm thẳng vào từ / dòng để Khoanh; nút "Tìm chỗ trống" (`____`, `....`) đề nghị khung Điền, Tab sang ô kế, dán danh sách đáp án (mỗi dòng một đáp án) gán theo thứ tự; Che bằng kéo khung.
 - **Để sau:** đường nối kẻ; xuất PDF có / không đáp án; bút khoanh tạm khi dạy; OCR cho PDF scan; học sinh làm trên máy, nộp, chấm (không thuộc đợt này).
+- **Điều khiển khi dạy (bản phác, 29/11/2026):** có nhiều trang. Space / → / PageDown tiếp; Backspace / ← / PageUp lùi (hoàn tác mọi thao tác điều khiển). **G** (hoặc 0, bấm đúp) toàn trang ↔ vùng nhìn; **[ ]** vùng nhìn trước / sau; **, .** hoặc Ctrl+←→ hoặc phím **1–9** đổi trang (mở bằng toàn trang); **A** hiện / ẩn hết trang; **Home** về đầu. Bấm vào vùng = hiện / ẩn riêng bước đó (dạy không theo thứ tự); trong toàn trang bấm vào một phần = phóng tới; cuộn chuột phóng, kéo dời. Bước đã hiện tay thì Space bỏ qua. Mỗi trang bắt đầu bằng toàn trang. Chờ người dùng thử rồi chốt.
 - Thứ tự đợt: 1 = nền + Điền / Khoanh / Che + thứ tự + vùng nhìn; 2 = nối, xuất, bút; 3 = tự tìm, OCR.
 
 ## Đợt 0.12.83: chấm bài đọc, Dạng bài, đợt 1–4 (phiên 52, 28/11/2026; SPEC 3.12, 3.13; đạt mức 2)
