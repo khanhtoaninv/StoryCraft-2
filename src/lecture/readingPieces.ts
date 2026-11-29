@@ -62,7 +62,7 @@ export function blockParts(block: Block, index: number, sentences: Sentence[]): 
 /** Độ dài (ký tự) từng từ của chữ một câu, tách theo khoảng trắng như dịch vụ chép lại. */
 export const wordLens = (text: string) =>
   text
-    .split(/s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .map((w) => w.length);
 
