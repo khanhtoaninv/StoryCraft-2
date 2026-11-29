@@ -197,6 +197,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .vw.lk .vl{opacity:.7}
 .vw .vl{left:auto;right:34px;top:5px;height:24px;line-height:24px;padding:0 9px;border-radius:999px;font-size:11px}
 .vw .vk{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#chk .warnb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--warning,#ea580c);border-radius:10px;font-size:12.5px;color:var(--text)}
 #ov .rg .rx{position:absolute;right:-6px;top:-9px;width:16px;height:16px;padding:0;border:0;background:transparent;color:#dc2626;font:700 13px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:4;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}
 #ov .rg .rx:hover{color:#991b1b;transform:scale(1.2)}
 #ov .rg.fill{border-width:1px}
@@ -296,6 +297,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="ptab" id="ptab" role="tablist" aria-label="Nhóm panel"></div>
       <div class="pgrid" id="sec-r">
       <div id="psel" hidden></div>
+      <div id="chk"></div>
       <div class="try"><b>Thử nhanh</b>
         <ol>
           <li>Bấm <b>Dạy ▶</b>: Space hiện đáp án, Backspace lùi.</li>
@@ -308,7 +310,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         <ol class="steps" id="steps"></ol></div>
       </div>
       <div class="pgrid" id="sec-v">
-      <div><h4><span>Vùng nhìn</span><span class="hr"><span id="nviews"></span><i class="tgs" data-grp="v"></i></span></h4><ul class="vlist" id="vlist"></ul>
+      <div><h4><span>Vùng nhìn</span><span class="hr"><span id="nviews"></span><i class="tgs" data-grp="v"></i></span></h4><div class="row2" style="margin-top:6px"><button class="btn sm alt" id="vAuto" type="button">Tự chia theo bài</button><button class="btn sm alt" id="vCopy" type="button">Chép sang trang trống</button></div><ul class="vlist" id="vlist"></ul>
         <p class="muted" style="margin:6px 0 0;font-size:12px">Ổ khóa góc phải trên: khóa hết vùng nhìn cho khỏi kéo nhầm (vùng chỉ còn đường viền). Lúc dạy vẫn dùng bình thường.</p></div>
       </div>
       <div class="pgrid" id="sec-m">
@@ -348,7 +350,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label><input type="checkbox" id="topt-spot"> Làm nổi chỗ đang nói</label>
     <button class="btn" id="texit" type="button">Thoát <kbd>Esc</kbd></button>
   </div>
-  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang · [ ] phóng vùng nhìn trước / sau ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào đáp án: lần 1 hiện, lần 2 ẩn · nút Audio / Video trên phiếu: bấm để nghe / xem · toàn trang: cuộn chuột phóng, kéo dời · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
+  <p class="thelp">Space tiếp · Backspace lùi · nút Phóng ở góc vùng nhìn: chiếu riêng vùng đó · G về toàn trang ·, . hoặc phím 1–9 đổi trang · A hiện hết trang · Shift+A ẩn hết trang · Shift+Home về đầu · bấm vào đáp án: lần 1 hiện, lần 2 ẩn · nút Audio / Video trên phiếu: bấm để nghe / xem · toàn trang: cuộn chuột phóng, kéo dời · đang phóng vùng: cố định, nút ✕ hoặc Esc về toàn trang</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -449,7 +451,7 @@ function seed(){
       o.id=uid();o.step=st+1;regions.push(o)});
     pg.querySelectorAll('.sec').forEach(function(el){var R=rectOf(el);views.push({id:uid(),x:16,y:R.y-6,w:568,h:R.h+10})});
     var s0=pg.querySelector('.sec'),R0=s0?rectOf(s0):{x:16,y:80,w:568,h:100},media=[];
-    media.push(i===0?{id:uid(),kind:'audio',x:PW-124,y:R0.y-4,file:'conversation.mp3',lines:SA.lines.map(function(l){return l[1]})}:{id:uid(),kind:'video',x:PW-130,y:R0.y-6,file:'hue-weekend.mp4'});
+    media.push(i===0?{id:uid(),kind:'audio',x:PW-124,y:R0.y+26,file:'conversation.mp3',lines:SA.lines.map(function(l){return l[1]})}:{id:uid(),kind:'video',x:PW-130,y:R0.y+22,file:'hue-weekend.mp4'});
     var pc=pg.querySelector('.pic');if(pc){var Rp=rectOf(pc);media.push({id:uid(),kind:'hot',x:Rp.x-3,y:Rp.y-3,w:Rp.w+6,h:Rp.h+6,name:'Perfume River (ảnh mẫu)'})}
     S.pages.push({regions:regions,views:views,media:media})});
   S.pi=0;S.regions=S.pages[0].regions;S.views=S.pages[0].views;mountPage();
@@ -522,8 +524,9 @@ function commitEdit(id,val,advance,back){
     else toast('Đã nhập hết các ô Điền')}
   renderAll()}
 var SZH={s:18,m:26,l:38};
+var DSZ='s';try{DSZ=localStorage.getItem('sc-dsz')||'s'}catch(_){} /* cỡ ô vừa chọn, ô mới vẽ theo */
 function szOf(r){return r.h<=21?'s':r.h<=31?'m':'l'}
-function setSz(r,z){var c=r.y+r.h/2;r.h=SZH[z];r.y=Math.max(0,Math.min(PH-r.h,Math.round(c-r.h/2)))}
+function setSz(r,z){DSZ=z;try{localStorage.setItem('sc-dsz',z)}catch(_){}var c=r.y+r.h/2;r.h=SZH[z];r.y=Math.max(0,Math.min(PH-r.h,Math.round(c-r.h/2)))}
 function quick(it){
   var m=document.createElement('div');m.className='qm';
   if(S.sel.t==='r'){
@@ -548,8 +551,20 @@ function renderPanel(){
   var sk=S.sel?S.sel.t+S.sel.id:'';if(sk!==lastSelKey){lastSelKey=sk;if(S.sel)S.tab=S.sel.t==='v'?'v':S.sel.t==='m'?'m':'r'}
   var sm=selMedia();$('#pmain').hidden=!!sm;$('#pmedia').hidden=!sm;
   if(sm){renderMediaPanel(sm);$('#undo').disabled=!S.hist.length;return}
-  renderTabs();renderSteps();renderSel();renderVlist();renderMediaList();renderGrp();
+  renderChk();renderTabs();renderSteps();renderSel();renderVlist();renderMediaList();renderGrp();
   $('#undo').disabled=!S.hist.length}
+function emptyFills(){var o=[];S.pages.forEach(function(p,i){(p.regions||[]).forEach(function(r){if(r.kind==='fill'&&!r.text)o.push({pi:i,r:r})})});return o}
+function renderChk(){var e=emptyFills(),d=$('#chk');
+  d.innerHTML=e.length?'<div class="warnb"><span><b>'+e.length+' ô Điền chưa có đáp án</b>'+(new Set(e.map(function(x){return x.pi})).size>1?' (nhiều trang)':'')+'</span><button type="button" class="btn sm alt" id="chkGo">Tới ô đầu</button></div>':''}
+$('#chk').addEventListener('click',function(e){if(!e.target.closest('#chkGo'))return;var f=emptyFills()[0];if(!f)return;gotoPage(f.pi);S.sel={t:'r',id:f.r.id};S.editing=f.r.id;renderAll()});
+$('#vAuto').onclick=function(){var made=[];
+  Array.prototype.forEach.call(pg.querySelectorAll('.sec'),function(el){var V=rectOf(el),cy=V.y+V.h/2;
+    if(S.views.some(function(v){return cy>=v.y&&cy<=v.y+v.h}))return;made.push({x:16,y:V.y-6,w:PW-32,h:V.h+10})});
+  if(!made.length){toast('Không còn phần nào chưa có vùng nhìn');return}
+  pushH();made.forEach(function(r){S.views.push({id:uid(),x:r.x,y:r.y,w:Math.max(60,r.w),h:Math.max(40,r.h)})});renderAll();toast('Đã chia '+made.length+' vùng nhìn theo bài',undo)};
+$('#vCopy').onclick=function(){if(!S.views.length){toast('Trang này chưa có vùng nhìn để chép');return}savePage();var n=0,pre=snap();
+  S.pages.forEach(function(p,i){if(i===S.pi||(p.views||[]).length)return;p.views=S.views.map(function(v){return{id:uid(),x:v.x,y:v.y,w:v.w,h:v.h}});n++});
+  if(!n){toast('Không có trang nào còn trống vùng nhìn');return}S.hist.push(pre);renderAll();toast('Đã chép vùng nhìn sang '+n+' trang trống',undo)};
 var TI={lock:'<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>',
   unlock:'<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 014.7-1.2"/></svg>',
   eye:'<svg viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>',
@@ -592,6 +607,7 @@ function under(e){return document.elementsFromPoint(e.clientX,e.clientY)}
 function union(list){var x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;list.forEach(function(r){x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h)});return{x:x1,y:y1,w:x2-x1,h:y2-y1}}
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function addRegion(kind,rect,label){pushH();
+  if((kind==='fill'||kind==='ring')&&DSZ!=='s'&&rect.h<=SZH.s+1){var c0=rect.y+rect.h/2;rect.h=SZH[DSZ];rect.y=Math.max(0,Math.round(c0-rect.h/2))}
   var r={id:uid(),kind:kind,x:rect.x,y:rect.y,w:rect.w,h:rect.h,text:'',label:label||'',step:maxStep()+1};
   S.regions.push(r);S.sel={t:'r',id:r.id};S.editing=kind==='fill'?r.id:null;renderAll()}
 function addView(rect){pushH();var v={id:uid(),x:rect.x,y:rect.y,w:Math.max(60,rect.w),h:Math.max(40,rect.h)};
@@ -789,7 +805,7 @@ function openTeach(){
     var sp=document.createElement('div');sp.className='spot';w.appendChild(sp);
     tstage.insertBefore(w,$('#tdone'));T.worlds.push(w);T.G.push(groupsOf(d.regions))});
   $('#tpages').innerHTML=S.pages.map(function(_,i){return'<button type="button" class="pgb" data-pg="'+i+'" title="Trang '+(i+1)+'">'+(i+1)+'</button>'}).join('');
-  T.ev=buildEvents();T.st=freshState();
+  T.ev=buildEvents();T.st=freshState();T.st.pi=S.pi;T.st.p=pFor(S.pi,-1,true); /* dạy từ trang đang soạn */
   tov.hidden=false;document.documentElement.style.overflow='hidden';
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   size();apply()}
@@ -934,8 +950,6 @@ window.addEventListener('keydown',function(e){
   else if(k===' '||k==='ArrowRight'||k==='PageDown')next();
   else if(k==='Backspace'||k==='ArrowLeft'||k==='PageUp')prev();
   else if(k==='g'||k==='G'||k==='0')toggleOver();
-  else if(k===']')viewStep(1);
-  else if(k==='[')viewStep(-1);
   else if(k==='.')pageBy(1);
   else if(k===',')pageBy(-1);
   else if(/^[1-9]$/.test(k))goPage(+k-1);
