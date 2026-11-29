@@ -4239,3 +4239,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Lỗi: `server/scripts/demo.mjs` lấy số bước (6) làm "tổng" nên nạp bước diễn tập (trường trống). Sửa: `tong` nạp bước 5, khớp `docs/DEMO.md` và nút "Nạp dữ liệu Demo tổng". Không đổi mã app, máy chủ.
 - **Tự quyết:** không có. **Đề nghị sửa đặc tả:** không có.
 - 29/11/2026 `0.12.85` · sửa lệnh `demo -- tong`; chưa chạy test.
+- 29/11/2026 `0.12.85` · test mức 1: đơn vị 915/915, máy chủ 175/175. Gộp `main` cục bộ, chưa đẩy.
