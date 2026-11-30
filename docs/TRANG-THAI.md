@@ -14,9 +14,9 @@
 - **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
 - **PDF tương tác `0.12.89`** (SPEC 3.14; `LICH-SU.md` "Đợt 0.12.89"): đạt mức 2; chưa e2e riêng, chưa thử phiếu thật. Kế: e2e PDF, mức 3, xem tay, đối chiếu bản phác, duyệt tự quyết.
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md`); chấm tay ~10 bài.
-- **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
-- **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79", "Đợt 0.12.80").
-- **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
+- **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết.
+- **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết.
+- **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt.
 - **Video** `0.12.75` (SPEC 3.7): xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật).
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
