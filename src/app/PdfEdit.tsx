@@ -1971,6 +1971,10 @@ function QuickBar(props: {
     </span>
   );
   const [open, setOpen] = useState(false);
+  // Chỉ chọn ô Điền / Đánh dấu: có nút đưa chiều cao về cỡ S ngay khi menu còn thu gọn.
+  const quickS = items.every(
+    (i) => i.kind === 'region' && (i.v.kind === 'fill' || i.v.kind === 'ring'),
+  );
   return (
     <div
       className={`pe-quick pe-ui${open ? '' : ' pe-quick--shut'}`}
@@ -1980,6 +1984,18 @@ function QuickBar(props: {
       data-testid="pdf-quick"
       onPointerDown={(e) => e.stopPropagation()}
     >
+      {!open && quickS && (
+        <button
+          type="button"
+          className="ui-iconbtn"
+          aria-label="Đưa chiều cao về cỡ S"
+          title="Cỡ S"
+          data-testid="q-quick-s"
+          onClick={() => props.onSize('S')}
+        >
+          S
+        </button>
+      )}
       <button
         type="button"
         className="ui-iconbtn"

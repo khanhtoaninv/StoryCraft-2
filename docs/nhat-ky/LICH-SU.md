@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.107: PDF: vị trí nút x của media, nút Video nhỏ lại, nút S ở menu nhanh (30/11/2026; người dùng "Code cả 4 điểm")
+- **Yêu cầu:** (1) ✕ của Audio, Video, Ảnh không đè lên nút; (2) nút Video cao bằng 3/4 đường kính nút Audio; (3) thu nhỏ tam giác trong nút Video; (4) menu nhanh của ô Điền, Đánh dấu có nút S bên trái (…).
+- **Mã:** `pdf.css`: ✕ Audio / Video bám góc trên phải của nút (theo `--u`), tâm ngoài nút; ✕ Ảnh như ô đáp án; nút Video 36 × 27 (soạn và dạy), bo 6, đệm 4,5 (tam giác cao khoảng 13 px trên trang rộng 600). `PdfEdit.tsx`: nút `q-quick-s` khi menu thu gọn. Thêm 1 ca ở `e2e/m12-pdf.spec.ts`.
+- **Tự quyết (đã nêu trước khi code, người dùng không đổi):** chọn nhiều toàn ô Điền / Đánh dấu cũng hiện S; mở (…) thì ẩn nút S riêng; bấm S đặt luôn cỡ mặc định cho ô vẽ sau (như nút S cũ). **Đề nghị sửa đặc tả:** không có.
+- 30/11/2026 `0.12.107` · chưa chạy test.
+
 ## Đợt 0.12.106: PDF: nút x cho Ảnh / Audio / Video, Tô màu chọn kiểu viền đậm, nút 6 chấm ở panel (30/11/2026; người dùng "có, làm luôn")
 - **Mã:** `PdfEdit.tsx`: nút `pdf-media-del` trong khối media (xóa qua `remove`, có thể hoàn tác, giống ô đáp án). `PdfPanel.tsx`: `Grip` (6 chấm) trước hàng bước, vùng nhìn, media, trang; kéo thả đổi chỗ đã có từ trước (`useDragRows`). `pdf.css`: `.pe-rg--paint.pe-sel` viền đậm trong, không khung ngoài.
 - **Tự quyết:** xóa media dùng chung `remove` (không hộp xác nhận, hoàn tác được như ô đáp án). **Đề nghị sửa đặc tả:** không có.

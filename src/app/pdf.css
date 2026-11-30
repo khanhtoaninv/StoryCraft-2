@@ -282,10 +282,11 @@
   flex: none;
 }
 .pf-mb__btn--video {
-  width: calc(48px * var(--u, 1));
-  height: calc(36px * var(--u, 1));
-  padding: calc(4px * var(--u, 1));
-  border-radius: calc(8px * var(--u, 1));
+  width: calc(36px * var(--u, 1));
+  min-width: 0;
+  height: calc(27px * var(--u, 1));
+  padding: calc(4.5px * var(--u, 1));
+  border-radius: calc(6px * var(--u, 1));
 }
 .pf-mb__btn--video svg {
   width: 100%;
@@ -805,10 +806,11 @@
   flex: none;
 }
 .pe-mb--video {
-  width: calc(48px * var(--u, 1));
-  height: calc(36px * var(--u, 1));
-  padding: calc(4px * var(--u, 1));
-  border-radius: calc(8px * var(--u, 1));
+  width: calc(36px * var(--u, 1));
+  min-width: 0;
+  height: calc(27px * var(--u, 1));
+  padding: calc(4.5px * var(--u, 1));
+  border-radius: calc(6px * var(--u, 1));
 }
 .pe-mb--video svg {
   width: 100%;
@@ -1428,11 +1430,18 @@
 .pe-row:active .pe-grip {
   cursor: grabbing;
 }
-/* Nút x của Ảnh / Audio / Video nằm sát góc trên phải khung. */
-.pe-media .pe-x {
-  right: 2px;
-  top: 2px;
+/* Nút x: Ảnh lòi ra góc trên phải khung (như ô đáp án); Audio / Video bám góc trên phải của nút
+   (nửa rộng, nửa cao của nút theo --u), tâm nằm ngoài nút. */
+.pe-media--audio .pe-x,
+.pe-media--video .pe-x {
+  right: auto;
+  transform: translate(-50%, -50%);
 }
-.pe-media--image .pe-x {
-  right: 30px;
+.pe-media--audio .pe-x {
+  left: calc(50% + 18px * var(--u, 1));
+  top: calc(50% - 18px * var(--u, 1));
+}
+.pe-media--video .pe-x {
+  left: calc(50% + 18px * var(--u, 1) + 3px);
+  top: calc(50% - 13.5px * var(--u, 1) - 3px);
 }

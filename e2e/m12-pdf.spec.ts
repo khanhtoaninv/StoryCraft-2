@@ -673,6 +673,40 @@ test('soạn: Xóa ô trống chỉ trong trang đang thao tác (chỉ ô Điề
   await gv.dispose();
 });
 
+test('soạn: menu nhanh thu gọn có nút S đưa ô Đánh dấu về cỡ S; nút Video 36 × 27', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  const data = {
+    v: 1,
+    pages: [
+      {
+        n: 1,
+        views: [],
+        regions: [{ id: 'r1', kind: 'ring', x: 0.2, y: 0.2, w: 0.2, h: 0.1, step: 1 }],
+        media: [{ id: 'm1', kind: 'video', x: 0.5, y: 0.5, w: 0.075, h: 0.052 }],
+      },
+    ],
+  };
+  await gv.put(`/lib/items/${id}/interactive`, { data });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await page.getByRole('listitem').filter({ hasText: 'Đánh dấu' }).click();
+  const ring = page.getByTestId('pdf-rg-ring');
+  const paper = (await page.getByTestId('pdf-page').boundingBox())!;
+  await page.getByTestId('q-quick-s').click();
+  await expect
+    .poll(async () => (await ring.boundingBox())!.height / paper.height)
+    .toBeCloseTo(18 / 848, 2);
+  await page.getByTestId('q-more').click();
+  await expect(page.getByTestId('q-quick-s')).toHaveCount(0);
+  const btn = (await page.getByTestId('pdf-media-mark').locator('.pe-mb').boundingBox())!;
+  expect(btn.height / btn.width).toBeCloseTo(0.75, 1);
+  const x = (await page.getByTestId('pdf-media-del').boundingBox())!;
+  expect(x.x + x.width / 2).toBeGreaterThan(btn.x + btn.width);
+  expect(x.y + x.height / 2).toBeLessThan(btn.y);
+  await gv.dispose();
+});
+
 test('soạn: Khối Ảnh có nút x xóa; hàng panel có nút 6 chấm', async ({ page }) => {
   const { gv, id } = await setup(page);
   const data = {
